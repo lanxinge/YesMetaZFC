@@ -11,7 +11,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 若整个模型由可良序的传递种子生成，则每个集合遗传地由序数和同一个固定参数定义。 -/
-theorem la_wellordered_seed_choice_l {S μ f : M.Domain} (hS : M.TransitiveSet S)
+theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
     (oμ : M.IsOrdinal μ) (inj : M.IsSetInjectionFromTo I f S μ)
     (all : ∀ x, La_d S x) : M.SatisfiesSentence Axioms.choice := by
   obtain_dep ⟨A,pair⟩ := (I).total S f
@@ -23,7 +23,7 @@ theorem la_wellordered_seed_choice_l {S μ f : M.Domain} (hS : M.TransitiveSet S
     exact ob_closed_l Z A φ ρ (Fin.cases (ob_ordinal_l Z A (oμ.mem aμ)) (fun _ => ofn)) (fun x => by
       simp only [schema_eval, φ, Formula.satisfies_orderedPairMem_iff I]
       exact ⟨fun xa => inj.2 x y α xa ya,fun eq => eq.symm ▸ ya⟩)
-  obtain_dep ⟨T,insert⟩ := KP.exists_insert K S S
+  obtainₛ T, insert := ⟪S ∪ {S}⟫
   have seed : Hb_d A S := ⟨T,fun x hx y hy => (insert y).mpr (Or.inl
     (((insert x).mp hx).elim (fun xS => hS x xS y hy) (fun eq => eq ▸ hy))),
     (insert S).mpr (Or.inr rfl),fun x hx =>

@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 以恒等函数为代表的种子，在坍塌后恰为旧临界点，并检验旧测度的成员。 -/
-theorem Dj_succ_d.seed_l (Z : M.Models ZF) {D X U b Y V j A B : M.Domain}
+theoremₛ Dj_succ_d.seed_l (Z : M.Models ZF) {D X U b Y V j A B}
     (next : Dj_succ_d D X U b Y V j) (stage : Dj_stage_d D X U)
     (AB : Rd_entry_d A B j) (sub : M.MemberSubset A D) : M.mem A U ↔ M.mem D B := by
   let k := ZF.modelsKP Z

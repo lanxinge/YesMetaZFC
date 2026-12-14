@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 将一个指定的遗传可数对象及内部计数证书共同送入实际加强。 -/
-theorem co_prepared_counted_in_l {ω Ω Λ m B₀ K₀ z p x : M.Domain}
+theoremₛ co_prepared_counted_in_l {ω Ω Λ m B₀ K₀ z p x}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ t, ¬ M.mem t z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -38,7 +38,7 @@ theorem co_prepared_counted_in_l {ω Ω Λ m B₀ K₀ z p x : M.Domain}
   exact ⟨q,Q,⟨U,uD,H,hD,good⟩,pq⟩
 
 /-- 收回的计数图属于目标条件，故该条件自身判定指定序数小于它的 ω₁。 -/
-theorem co_counted_below_height_l {ω Ω z q α : M.Domain}
+theoremₛ co_counted_below_height_l {ω Ω z q α}
     (Q : Co_pmax_condition_d Z ω Ω z q) (oa : M.IsOrdinal α) (count : Kh_counted_in_d Q.D ω α) :
     M.mem α Q.k.val := by
   obtain_dep ⟨A,aD,h,hD,cov⟩ := count
@@ -59,8 +59,8 @@ theorem co_counted_below_height_l {ω Ω z q α : M.Domain}
   exact (mem a Q.k).mp ((Q.height.2 a ord).mpr (co_injection_restrict_l Q.kpD sub atW))
 
 /-- 行内高度以下的每个序数都有行内可数传递覆盖。使用其上的一个内部可数序数作覆盖。 -/
-theorem co_below_height_counted_l {ω Ω z q α : M.Domain}
-    (Q : Co_pmax_condition_d Z ω Ω z q) (aκ : M.mem α Q.k.val) : Kh_counted_in_d Q.D ω α := by
+theoremₛ co_below_height_counted_l {ω Ω z q α}
+    (Q) (aκ : M.mem α Q.k.val) : Kh_counted_in_d Q.D ω α := by
   let L := smdl_structure_l I (R := Q.R) Q.src.1.2.1
   let a : L.Domain := ⟨α,Q.transitive _ Q.k.property _ aκ⟩
   have mem (x y : L.Domain) := smem_member_l I Q.src.1 Q.src.2 x y
@@ -74,14 +74,10 @@ theorem co_below_height_counted_l {ω Ω z q α : M.Domain}
     fun s _ t _ i _ si ti => ext.2 s t i si ti⟩
 
 /-- 母背景中的任意条件都有精确高于指定可数序数的实际严格加强。 -/
-theorem co_prepared_height_l {ω Ω Λ m B₀ K₀ z p α : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ t, ¬ M.mem t z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (P : Co_pmax_condition_d Z ω Ω z p) (aΩ : M.mem α Ω) :
+theoremₛ co_prepared_height_l {ω Ω Λ m B₀ K₀ z p α}
+    (wf hw zero hΩ hΛ wΛ cof Λm meas baire tc P) (aΩ : M.mem α Ω) :
     ∃ q, ∃ Q : Co_pmax_condition_d Z ω Ω z q, M.mem α Q.k.val ∧ Co_pmax_lt_d Z P Q := by
-  obtain_dep ⟨f,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,f,id.1⟩ hΩ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
   have small := (hH α).mp (ZF.h_ordinal_l I Z reg.isLimitOrdinal hH aΩ)
@@ -92,7 +88,7 @@ variable (k : M.Models KP) in
 private set_predicate Co_above_height_d / co_above_height_m (ω α p) in M using k, k.1 :=
   ⟪∃ D U a κ, rt_tuple_sat_l(consₛ(D,consₛ(U,constₛ(1,a))),p) ∧ Cl_upper_height_d(D,ω,κ) ∧ α ∈ κ⟫
 
-private theorem co_above_height_iff_l (W : M.Models ZF) {ω Ω z p α : M.Domain} (Q : Co_pmax_condition_d W ω Ω z p) :
+private theoremₛ co_above_height_iff_l (W : M.Models ZF) {ω Ω z p α} (Q : Co_pmax_condition_d W ω Ω z p) :
     Co_above_height_d ω α p ↔ M.mem α Q.k.val := by
   constructor
   · rintro ⟨D,U,a,κ,code,height,ha⟩
@@ -104,7 +100,7 @@ private theorem co_above_height_iff_l (W : M.Models ZF) {ω Ω z p α : M.Domain
 
 /-- 对每个旧 α<ω₁，从实际 L(ℝ) 偏序中分离出高条件的稠密集。
     任意原泛型在每个已有条件以下都命中这一高度要求。 -/
-theorem co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -145,11 +141,7 @@ theorem co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,inner,outer,?_⟩
   intro α hα
   have aΩ : M.mem (e α) (e k) := mem.mpr hα
-  let ρ : Env N 2 := ⟨fun i => [w,α].get i,fun _ => α⟩
-  let φ : UnarySchema 2 := {code := closedₛ co_above_height_m (.bound 1) (.bound 2) .newest}
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d W φ ρ B
-  have read p : N.mem p D ↔ N.mem p B ∧ Co_above_height_d w α p :=
-    (hD p).trans (and_congr_right fun _ => readₛ co_above_height_sat_l L (ρ.push p) ..)
+  obtainₛ D, read := ⟪p ∈ B | Co_above_height_d(w, α, p)⟫
   have highCode p : N.mem p D ↔ ∃ Q : Co_pmax_condition_d W w k z₀ p, N.mem α Q.k.val := by
     constructor
     · intro dp

@@ -13,10 +13,10 @@ open Definitional.Project Model.SmallGraph
 universe u
 
 /-- 若 ZFC 一致，则全部外部可数且可计算饱和的 ZFC 世界组成一个复宇宙。 -/
-theorem gh_model_exists_l (h : Consistent ZFC) :
+theoremₛ gh_model_exists_l (h : Consistent ZFC) :
     ∃ (ω : SG_set.{u}) (hw : sg_structure.IsOmega ω),
       Mv_axioms_d (gh_sg_m hw) (Gh_family_d (gh_sg_m hw)) := by
-  obtain ⟨ω,hw⟩ := ZF.exists_omega (ZFC.models_zf_l sg_project_zfc)
+  obtainₛ ω, hw := ⟪ωₛ[sg_structure.{u}]⟫ via sg_project_zfc.{u}
   refine ⟨ω,hw,{
     inhabited := gh_family_inhabited_l hw h
     worlds := fun c hc => ?_

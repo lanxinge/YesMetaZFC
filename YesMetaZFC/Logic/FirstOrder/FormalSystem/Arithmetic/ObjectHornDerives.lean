@@ -14,7 +14,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem Expr.evaluate_open {T : SetTheory} (C : CertificateCore T)
+theoremₛ Expr.evaluate_open {T : SetTheory} (C : CertificateCore T)
     {free : SetContext} {Γ : Context signature free}
     {n : Nat} (expr : Expr n) (env : Fin n → Nat) :
     Derives T Γ (expr.term (fun i => numₘ(env i)) ≐ₘ numₘ(expr.eval env)) := by
@@ -23,7 +23,7 @@ theorem Expr.evaluate_open {T : SetTheory} (C : CertificateCore T)
   apply FirstOrder.Derives.context_weaken (Γ := []) (by simp)
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using h
 
-theorem allOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ allOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (formulas : List (SetOpenFormula free))
     (h : ∀ φ, φ ∈ formulas → Derives T Γ φ) : Derives T Γ (allOf formulas) := by
   induction formulas with
@@ -32,7 +32,7 @@ theorem allOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature 
     exact FirstOrder.Derives.conj_intro (h head List.mem_cons_self)
       (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
 
-theorem allOf_elim {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ allOf_elim {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
     (h : Derives T Γ (allOf formulas)) (hφ : φ ∈ formulas) : Derives T Γ φ := by
   induction formulas with
@@ -42,15 +42,15 @@ theorem allOf_elim {T : SetTheory} {free : SetContext} {Γ : Context signature f
     | head => exact FirstOrder.Derives.conj_elim_left h
     | tail _ hφ => exact ih (FirstOrder.Derives.conj_elim_right h) hφ
 
-theorem anyOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ anyOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
-    (hφ : φ ∈ formulas) (h : Derives T Γ φ) : Derives T Γ (anyOf formulas) := by
+    (hφ) (h : Derives T Γ φ) : Derives T Γ (anyOf formulas) := by
   induction hφ with
   | head _ => exact FirstOrder.Derives.disj_intro_left h
   | tail _ _ ih => exact FirstOrder.Derives.disj_intro_right ih
 
-theorem anyOf_negative {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (formulas : List (SetOpenFormula free))
+theoremₛ anyOf_negative {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+    (formulas)
     (h : ∀ φ, φ ∈ formulas → Derives T Γ (¬ₘ φ)) : Derives T Γ (¬ₘ anyOf formulas) := by
   induction formulas with
   | nil => exact FirstOrder.Derives.neg_intro (FirstOrder.Derives.assumption List.mem_cons_self)
@@ -64,27 +64,27 @@ noncomputable def numeralSubstitution {n : Nat} {free : SetContext} (values : Fi
     cases sort
     exact numₘ(values (project_bound_index entry))
 
-@[simp] theorem numeralSubstitution_variable {n : Nat} {free : SetContext}
+@[simp] theoremₛ numeralSubstitution_variable {n} {free}
     (values : Fin n → Nat) (index : Fin n) :
     @numeralSubstitution n free values (sort := SetSort.set) (project_bound_variable index) =
       numₘ(values index) := by simp [numeralSubstitution]
 
-theorem numeralSubstitution_cons {n : Nat} {free : SetContext} (values : Fin (n + 1) → Nat) :
+theoremₛ numeralSubstitution_cons {n} {free} (values : Fin (n + 1) → Nat) :
     @numeralSubstitution (n + 1) free values =
       (fun {sort} entry => VariableSubstitution.cons (numₘ(values 0))
         (@numeralSubstitution n free (fun i => values i.succ)) (sort := sort) entry) := by
   funext sort entry
   cases entry <;> rfl
 
-@[simp] theorem numeralSubstitution_zero {free : SetContext} (values : Fin 0 → Nat) :
+@[simp] theoremₛ numeralSubstitution_zero {free} (values : Fin 0 → Nat) :
     @numeralSubstitution 0 free values = (fun {sort} entry => VariableSubstitution.empty (sort := sort) entry) := by
   funext sort entry
   cases entry
 
-theorem quantify_positive {T : SetTheory} {sourceFree free : SetContext}
+theoremₛ quantify_positive {T : SetTheory} {sourceFree free : SetContext}
     {Γ : Context signature free} (n : Nat) (bound : SetOpenTerm sourceFree)
     (body : SetFormula (project_bound_context n) sourceFree)
-    (fs : VariableSubstitution signature sourceFree [] free) (values : Fin n → Nat)
+    (fs : VariableSubstitution signature sourceFree [] free) (values)
     (hBound : ∀ i, Derives T Γ
       ((numₘ(values i)) ∈ₘ bound.substituteMapped VariableSubstitution.empty fs))
     (hBody : Derives T Γ (body.substituteMapped (numeralSubstitution values) fs)) :
@@ -107,11 +107,9 @@ theorem quantify_positive {T : SetTheory} {sourceFree free : SetContext}
       Formula.LevyBound.membership_substituteMapped, Term.substituteMapped_weakenBound,
       Term.embedBoundClosed_substituteMapped, inner] using! hExists
 
-theorem quantify_negative {T : SetTheory} (C : FiniteCore T)
-    {sourceFree free : SetContext} {Γ : Context signature free}
-    (n : Nat) (bound : SetOpenTerm sourceFree)
-    (body : SetFormula (project_bound_context n) sourceFree)
-    (fs : VariableSubstitution signature sourceFree [] free) (limit : Nat)
+theoremₛ quantify_negative {T} (C : FiniteCore T)
+    {sourceFree free} {Γ}
+    (n bound body fs) (limit : Nat)
     (hBound : bound.substituteMapped VariableSubstitution.empty fs = numₘ(limit))
     (hBody : ∀ values : Fin n → Nat, (∀ i, values i < limit) →
       Derives T Γ (¬ₘ body.substituteMapped (numeralSubstitution values) fs)) :
@@ -135,7 +133,7 @@ theorem quantify_negative {T : SetTheory} (C : FiniteCore T)
       Formula.LevyBound.membership_substituteMapped, Term.substituteMapped_weakenBound,
       Term.embedBoundClosed_substituteMapped, hBound, inner] using! hReject
 
-theorem Rule.positive_matrix {T : SetTheory}
+theoremₛ Rule.positive_matrix {T : SetTheory}
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     {free : SetContext} {Γ : Context signature free}
     (rule : Rule) (root : Nat) (trace : SetOpenTerm free) (values : Fin rule.arity → Nat)
@@ -151,9 +149,9 @@ theorem Rule.positive_matrix {T : SetTheory}
         (numeral_mem_of_lt hSuccessor (Nat.lt_succ_of_le (hBound i)))
   · simpa [Rule.matrix_substituteMapped, Term.substituteMapped, VariableSubstitution.cons] using hMatrix
 
-theorem Rule.negative_matrix {T : SetTheory} (C : FiniteCore T)
-    {free : SetContext} {Γ : Context signature free}
-    (rule : Rule) (root : Nat) (trace : SetOpenTerm free)
+theoremₛ Rule.negative_matrix {T} (C : FiniteCore T)
+    {free} {Γ}
+    (rule root trace)
     (hMatrix : ∀ values : Fin rule.arity → Nat, (∀ i, values i ≤ root) →
       Derives T Γ (¬ₘ rule.matrix (fun i => numₘ(values i)) (numₘ(root)) trace)) :
     Derives T Γ (¬ₘ rule.template (numₘ(root)) trace) := by
@@ -164,7 +162,7 @@ theorem Rule.negative_matrix {T : SetTheory} (C : FiniteCore T)
     simpa [Rule.matrix_substituteMapped, Term.substituteMapped, VariableSubstitution.cons] using
       hMatrix values (fun i => Nat.le_of_lt_succ (hValues i))
 
-private theorem numeral_ne_open {T : SetTheory} (C : NumeralArithmetic T)
+private theoremₛ numeral_ne_open {T : SetTheory} (C : NumeralArithmetic T)
     {free : SetContext} {Γ : Context signature free} {left right : Nat} (h : left ≠ right) :
     Derives T Γ (¬ₘ ((numₘ(left)) ≐ₘ numₘ(right))) := by
   have h := FirstOrder.Derives.free_renaming
@@ -172,7 +170,7 @@ private theorem numeral_ne_open {T : SetTheory} (C : NumeralArithmetic T)
   apply FirstOrder.Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using h
 
-private theorem numeral_not_mem_open {T : SetTheory} (A : ArithmeticSupport T)
+private theoremₛ numeral_not_mem_open {T : SetTheory} (A : ArithmeticSupport T)
     {free : SetContext} {Γ : Context signature free} {left right : Nat} (h : ¬ left < right) :
     Derives T Γ (¬ₘ ((numₘ(left)) ∈ₘ numₘ(right))) := by
   have h := FirstOrder.Derives.free_renaming
@@ -183,11 +181,11 @@ private theorem numeral_not_mem_open {T : SetTheory} (A : ArithmeticSupport T)
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped,
     Arguments.renameMapped] using h
 
-theorem Rule.positive {T : SetTheory} (C : CertificateCore T)
-    (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
-    {free : SetContext} {Γ : Context signature free}
-    (rule : Rule) (root : Nat) (trace : SetOpenTerm free) (values : Fin rule.arity → Nat)
-    (hBound : ∀ i, values i ≤ root) (hHead : root = rule.head.eval values)
+theoremₛ Rule.positive .. (C : CertificateCore T)
+    (hSuccessor)
+    {free} {Γ}
+    (rule root trace) (values : Fin rule.arity → Nat)
+    (hBound) (hHead : root = rule.head.eval values)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises →
       Derives T Γ (numₘ(premise.eval values) ∈ₘ trace)) :
@@ -214,9 +212,9 @@ theorem Rule.positive {T : SetTheory} (C : CertificateCore T)
         (hPremises premise hPremise)
 
 /-- 头码和守卫的有限判定自动消去；调用方只负责真正递归的失败前提。 -/
-theorem Rule.negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (rule : Rule) (root : Nat) (trace : SetOpenTerm free)
+theoremₛ Rule.negative .. (C : CertificateCore T) (A)
+    {free} {Γ}
+    (rule root trace)
     (hReject : ∀ values : Fin rule.arity → Nat, (∀ i, values i ≤ root) →
       root = rule.head.eval values →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →

@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在较晚极限行中重做逐阶段计数，并从同一份内部历史得到满射和支配俱乐部。 -/
-theorem Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) : Cl_chain_cuts_d Z δ N := by
   intro i Y iy
@@ -54,9 +54,8 @@ theorem Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X : M.Domain}
   exact_pack ⟨j,w 12,β,π,f,jw,ordβ,cut,club⟩
 
 /-- 对任意许可的共同正规超滤子，识别共同商的完整临界初段并给出可数序型。 -/
-theorem Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+theoremₛ Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U}
+    (wf hw zero ef h)
     (sub : M.MemberSubset U X) (ultra : Sf_ultra_d X δ U) (norm : Cl_normal_d X δ U)
     (avoid : ∀ j V A, Rd_entry_d j V J → M.mem A V → ¬ M.mem A U) :
     ∃ W R G c P C T k b B Θ e,
@@ -90,15 +89,14 @@ theorem Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U : M.Domain}
     obtain_dep ⟨θ,hθ,xt⟩ := (un x).mp hx
     obtain_dep ⟨j,D,jd,r⟩ := (heights θ).mp hθ
     exact (h.union x).mpr ⟨j,(h.models.2 j).mpr ⟨D,jd⟩,D,jd,((r x).mp xt).1⟩
-  obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection Z I support
+  obtainₛ f, hf := ⟪Θ ↪ X⟫ using I via support
   obtain_dep ⟨g,hg⟩ := h.count
   exact_pack ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,heights,rel,pool,model,kb,read,cut,un,ord,iso,
     ZF.exists_compositionInjection Z I hf hg⟩
 
 /-- 使指定正集进入共同正规超滤子，再形成同一个具有真实临界初段的原共同商。 -/
-theorem Cl_limit_row_table_d.critical_l {ω Ω z δ a E F N J X i Y L p : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+theoremₛ Cl_limit_row_table_d.critical_l {ω Ω z δ a E F N J X i Y L p}
+    (wf hw zero ef h)
     (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) (py : M.mem p Y) (pos : Id_pos_d δ L p) :
     ∃ U W R G c P C T k b B Θ e,
       M.mem p U ∧ M.MemberSubset U X ∧ Sf_ultra_d X δ U ∧ Cl_normal_d X δ U ∧

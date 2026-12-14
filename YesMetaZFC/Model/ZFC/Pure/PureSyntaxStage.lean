@@ -34,14 +34,14 @@ noncomputable def relationCovered : RelationSymbol → Bool
   | .isTermCodeAt | .isTermListCodeAt | .isFormulaCodeAt => true
   | symbol => PureRoundTwoStage.relationCovered symbol
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureRoundTwoStage.functional hℳ
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ where
   function := (E hℳ).function
   relation := relations hℳ (state hℳ)
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) where
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) where
   function symbol args output := by
     change (PureRoundTwoStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues interpretation args))) ↔ _
     exact (PureRoundTwoStage.realizes hℳ).function symbol args output
@@ -64,7 +64,7 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) w
         cases tail
         balance [graph2_correct]
 
-theorem satisfaction (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ satisfaction (hℳ) {parameters} (body : Formula S [] parameters)
     (args : Values (E hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) ↔
       PredicateExpansion.evaluate (relations hℳ (state hℳ)) (templateEnv args : Env (E hℳ).model [] parameters) body := by
@@ -72,7 +72,7 @@ theorem satisfaction (hℳ : Theory.Models ℳ theory) {parameters : SortContext
   rw [← PredicateExpansion.with_templateEnv] at h
   exact h
 
-theorem term_definition (hℳ : Theory.Models ℳ theory) (depth code : Carrier ℳ) :
+theoremₛ term_definition (hℳ) (depth code : Carrier ℳ) :
     (FormalSystem.term_code_at_definition_instance (.fvar .here) (.fvar (.there .here))).satisfies
       (templateEnv (.cons depth (.cons code .nil)) : Env (expansion hℳ).model [] [s,s]) := by
   change membership ℳ (tuple hℳ .term depth (zero hℳ) code) (state hℳ) ↔ _
@@ -82,14 +82,14 @@ theorem term_definition (hℳ : Theory.Models ℳ theory) (depth code : Carrier 
   rw [zero_eq hℳ]
   exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
 
-theorem term_list_definition (hℳ : Theory.Models ℳ theory) (depth length code : Carrier ℳ) :
+theoremₛ term_list_definition (hℳ) (depth length code : Carrier ℳ) :
     (FormalSystem.term_list_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons depth (.cons length (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
   change membership ℳ (tuple hℳ .termList depth length code) (state hℳ) ↔ _
   exact (equation hℳ .termList depth length code).trans
     (satisfaction hℳ (FormalSystem.term_list_code_at_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))) (.cons depth (.cons length (.cons code .nil)))).symm
 
-theorem formula_definition (hℳ : Theory.Models ℳ theory) (depth code : Carrier ℳ) :
+theoremₛ formula_definition (hℳ depth code) :
     (FormalSystem.formula_code_at_definition_instance (.fvar .here) (.fvar (.there .here))).satisfies
       (templateEnv (.cons depth (.cons code .nil)) : Env (expansion hℳ).model [] [s,s]) := by
   change membership ℳ (tuple hℳ .formula depth (zero hℳ) code) (state hℳ) ↔ _
@@ -99,10 +99,10 @@ theorem formula_definition (hℳ : Theory.Models ℳ theory) (depth code : Carri
   rw [zero_eq hℳ]
   exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
 
-theorem dependencies_covered (kind : Kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
+theoremₛ dependencies_covered (kind : Kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
 
 /-- 旧正文的纯翻译相同就可在新阶段逐参数传输。 -/
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) .. (body)
     (hTranslate : openFormula interpretation body = openFormula PureRoundTwoStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (E hℳ).model [] parameters) ↔

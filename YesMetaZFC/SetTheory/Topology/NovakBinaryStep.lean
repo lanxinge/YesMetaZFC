@@ -21,7 +21,7 @@ private set_predicate Nv_label_d / nv_label_m (n z o g t C) in M using I :=
       (Formula.satisfies_orderedPairMem_iff(n, o, t) ∧ Formula.satisfies_extensionalEq_iff_eq(C, B)))⟫
 
 /-- 给每个节点选一对后继，按新坐标的值把两个后继分配给两条延拓。 -/
-theorem nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
+theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ) (wk : M.mem ω κ)
     (mat : Nv_refining_matrix_d I ω κ T) (xi : Sp_inf_d I ω X)
     (ia : M.PairMember I i A T) (sw : M.CardinalLessOrEqual I S ω)
@@ -34,7 +34,7 @@ theorem nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
         Fe_subset_d I ω C B := by
   let h := ZFC.models_zf_l Z
   obtain ⟨j, L, ij, jl, split⟩ := nv_split_level_l I Z hw reg wk mat xi ia sw ff.1 hits
-  obtain ⟨Q, qq⟩ := ZF.exists_cartesianProduct h I L L
+  obtainₛ Q, qq := ⟪L × L⟫ using I
   let φ : BinarySchema 4 := {code := closedₛ (nv_pair_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X |>.push f |>.push L
@@ -44,32 +44,31 @@ theorem nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     obtain ⟨C, D, cl, dl, ne, c, d⟩ := split s B sb
     obtain ⟨p, pp⟩ := I.total C D
     exact ⟨p, (qq p).mpr ⟨C, cl, D, dl, pp⟩, (sat s p).mpr ⟨B, C, D, sb, cl, dl, ne, c, d, pp⟩⟩)
-  let ψ : BinarySchema 4 := {code := closedₛ (nv_label_m (𝒞 := 𝒞)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let η := (⟨fun _ => n, fun _ => n⟩ : Env M 1).push z |>.push o |>.push g
-  have read t C : ψ.denote η t C ↔ Nv_label_d I n z o g t C := readₛ nv_label_sat_l I h.1 ..
   have restrict (t : M.Domain) (tr : M.mem t R) : ∃ s, M.mem s S ∧ M.IsRestrictionOf I s t n := by
-    obtain ⟨s, st⟩ := ZF.exists_restriction h I t n
+    obtainₛ s, st := ⟪t ↾ n⟫ using I
     exact ⟨s, (sd s).mpr (st.isSetFunctionFromTo ((rd t).mp tr) (fun x hx => (nm x).mpr (Or.inl hx))), st⟩
-  have decode {t C} (tc : ψ.denote η t C) : ∃ s B a, M.PairMember I s B f ∧
+  have decode {t C} (tc : Nv_label_d I n z o g t C) : ∃ s B a, M.PairMember I s B f ∧
       M.IsRestrictionOf I s t n ∧ M.PairMember I n a t ∧ M.mem C L ∧ Nv_child_d I ω X B C := by
-    obtain ⟨s, p, A', B', st, sp, pp, last⟩ := (read t C).mp tc
+    obtain ⟨s, p, A', B', st, sp, pp, last⟩ := tc
     obtain ⟨B, U, V, sb, ul, vl, ne, u, v, uv⟩ := (sat s p).mp (choice s p sp)
     obtain ⟨au, bv⟩ := I.injective pp uv
     rcases last with ⟨tz, e⟩ | ⟨to', e⟩
     · exact ⟨s, B, z, sb, st, tz, (e.trans au).symm ▸ ul, (e.trans au).symm ▸ u⟩
     · exact ⟨s, B, o, sb, st, to', (e.trans bv).symm ▸ vl, (e.trans bv).symm ▸ v⟩
-  have total t (tr : M.mem t R) : ∃ C, ψ.denote η t C := by
+  obtainₛ F, fi, edge := ⟪t ∈ R ↦ C ∈ L | Nv_label_d(n, z, o, g, t, C)⟫ using I
+  case total =>
+    intro t tr
     obtain ⟨s, ss, st⟩ := restrict t tr
     obtain ⟨p, _, sp⟩ := gg.2.2 s ss
     obtain ⟨_, A', B', _, _, _, _, _, _, pp⟩ := (sat s p).mp (choice s p sp)
     obtain ⟨a, ad, na⟩ := ((rd t).mp tr).2.2 n nm.predecessor_mem
     exact ((letters a).mp ad).elim
-      (fun eq => ⟨A', (read t A').mpr ⟨s, p, A', B', st, sp, pp, Or.inl ⟨eq ▸ na, rfl⟩⟩⟩)
-      (fun eq => ⟨B', (read t B').mpr ⟨s, p, A', B', st, sp, pp, Or.inr ⟨eq ▸ na, rfl⟩⟩⟩)
-  have unique t (tr : M.mem t R) C E (tc : ψ.denote η t C) (te : ψ.denote η t E) : C = E := by
-    obtain ⟨s, p, A', B', st, sp, pp, last⟩ := (read t C).mp tc
-    obtain ⟨s', p', U, V, st', sp', pp', last'⟩ := (read t E).mp te
+      (fun eq => ⟨A', ⟨s, p, A', B', st, sp, pp, Or.inl ⟨eq ▸ na, rfl⟩⟩⟩)
+      (fun eq => ⟨B', ⟨s, p, A', B', st, sp, pp, Or.inr ⟨eq ▸ na, rfl⟩⟩⟩)
+  case unique =>
+    intro t tr C E tc te
+    obtain ⟨s, p, A', B', st, sp, pp, last⟩ := tc
+    obtain ⟨s', p', U, V, st', sp', pp', last'⟩ := te
     have eq := st.eq h.1 st'
     subst s'
     have eq := gg.1.2 s p p' sp sp'
@@ -82,10 +81,10 @@ theorem nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     · exact (zo (((rd t).mp tr).1.2 n z o tz to'')).elim
     · exact (zo (((rd t).mp tr).1.2 n o z to' tz').symm).elim
     · exact eq.trans eq'.symm
-  obtain ⟨F, fi, edge⟩ := ZF.exists_setFunctionFromTo_of_denote h I ψ η
-    (source := R) (target := L) total unique (fun t C _ tc => by
-      obtain ⟨_, _, _, _, _, _, cl, _⟩ := decode tc
-      exact cl)
+  case bound =>
+    intro t C _ tc
+    obtain ⟨_, _, _, _, _, _, cl, _⟩ := decode tc
+    exact cl
   have inj : M.IsSetInjectionFromTo I F R L := ⟨fi, by
       intro t u C tc uc
       obtain ⟨tr, tc⟩ := (edge t C).mp tc
@@ -98,8 +97,8 @@ theorem nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
       subst B'
       have eq := ff.2 s s' B sb sb'
       subst s'
-      obtain ⟨r, p, U, V, rt, rp, pp, last⟩ := (read t C).mp tc
-      obtain ⟨r', p', U', V', ru, rp', pp', last'⟩ := (read u C).mp uc
+      obtain ⟨r, p, U, V, rt, rp, pp, last⟩ := tc
+      obtain ⟨r', p', U', V', ru, rp', pp', last'⟩ := uc
       have eq := rt.eq h.1 st
       subst r
       have eq := ru.eq h.1 su

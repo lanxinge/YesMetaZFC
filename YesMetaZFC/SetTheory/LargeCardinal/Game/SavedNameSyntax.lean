@@ -43,7 +43,7 @@ noncomputable def tg_saved_code0_m : Formula 1 59 :=
   tg_saved_code_body_m (.bound 54) (.bound 55) (.bound 56) (.bound 57) (.bound 58)
     (fun i => .bound (i.castAdd 5))
 
-theorem tg_saved_code0_closed_l : tg_saved_code0_m.FreeClosed := by
+theoremₛ tg_saved_code0_closed_l : tg_saved_code0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_saved_code0_m]
 
 noncomputable def Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Domain) : Prop :=
@@ -52,7 +52,7 @@ noncomputable def Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Doma
 noncomputable def tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term d) : Formula 1 d :=
   tg_saved_code0_m.bind (Fin.addCases (m := 54) (n := 5) v (fun i : Fin 5 => [Y,R,ω,V,q].get i))
 
-@[simp] theorem tg_saved_code_closed_l {d} (Y R ω V q : Term d) (v : Fin 54 → Term d)
+@[simp] theoremₛ tg_saved_code_closed_l {d} (Y R ω V q : Term d) (v : Fin 54 → Term d)
     (hY : Y.freeSupport = []) (hR : R.freeSupport = []) (hw : ω.freeSupport = [])
     (hV : V.freeSupport = []) (hq : q.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_saved_code_m Y R ω V q v).FreeClosed := by
@@ -63,7 +63,7 @@ noncomputable def tg_saved_code_m {d} (Y R ω V q : Term d) (v : Fin 54 → Term
   · simp only [Fin.addCases_right]
     exact Fin.cases hY (Fin.cases hR (Fin.cases hw (Fin.cases hV (Fin.cases hq (fun k => Fin.elim0 k))))) j
 
-theorem tg_saved_code_sat_l {d} (ρ : Env M d) (Y R ω V q : Term d) (v : Fin 54 → Term d) :
+theoremₛ tg_saved_code_sat_l .. (ρ : Env M d) (Y R ω V q v) :
     Formula.satisfies ρ (tg_saved_code_m Y R ω V q v) ↔
       Tg_saved_code_d (Y.eval ρ) (R.eval ρ) (ω.eval ρ) (V.eval ρ) (q.eval ρ) (fun i => (v i).eval ρ) := by
   rw [tg_saved_code_m, Formula.satisfies_bind, Tg_saved_code_d]
@@ -74,8 +74,8 @@ theorem tg_saved_code_sat_l {d} (ρ : Env M d) (Y R ω V q : Term d) (v : Fin 54
     rfl)
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))) i
 
-theorem tg_saved_code_read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {Y R ω V q : M.Domain} {v : Fin 54 → M.Domain} :
+theoremₛ tg_saved_code_read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    {Y R ω V q} {v} :
     Tg_saved_code_d Y R ω V q v ↔ Rf_ext_d I Y R ∧ Rf_tuple_d I Y R (Fin.cases ω (Fin.cases V v)) q := by
   let η : Env M 59 :=
     ⟨Fin.addCases (m := 54) (n := 5) v (fun j : Fin 5 => [Y,R,ω,V,q].get j), fun _ => q⟩
@@ -90,15 +90,15 @@ theorem tg_saved_code_read_l (I : kpair_convention_l.Interpretation M) (hE : Ext
   rfl
 
 /-- 同一存档码只给出一份坐标表，比较仍在原关系中进行。 -/
-theorem Tg_saved_code_d.inj_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {Y R ω V ω' V' q : M.Domain} {v w : Fin 54 → M.Domain}
+theoremₛ Tg_saved_code_d.inj_l (I hE)
+    {Y R ω V ω' V' q} {v w}
     (a : Tg_saved_code_d Y R ω V q v) (b : Tg_saved_code_d Y R ω' V' q w) :
     (Fin.cases ω (Fin.cases V v) : Fin 56 → M.Domain) = Fin.cases ω' (Fin.cases V' w) := by
   obtain_dep ⟨ext, a⟩ := (tg_saved_code_read_l I hE).mp a
   balance [a.inj_l, ((tg_saved_code_read_l I hE).mp b).2]
 
-theorem Tg_saved_code_d.values_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {Y R ω V q : M.Domain} {v : Fin 54 → M.Domain} (h : Tg_saved_code_d Y R ω V q v) :
+theoremₛ Tg_saved_code_d.values_l (I hE)
+    {Y R ω V q} {v} (h : Tg_saved_code_d Y R ω V q v) :
     ∀ i, M.mem (v i) Y := by
   obtain_dep ⟨m, _⟩ := ((tg_saved_code_read_l I hE).mp h).2
   exact fun i => m i.succ.succ.succ
@@ -123,15 +123,15 @@ set_predicate Tg_saved_name_d / tg_saved_name_m (S X R w U q p) in M using I :=
 
 end
 
-theorem Tg_saved_name_d.of_code_l (hE : Extensional M)
-    {S X R w U q p : M.Domain} {v : Fin 54 → M.Domain}
+theoremₛ Tg_saved_name_d.of_code_l (hE : Extensional M)
+    {S X R w U q p} {v}
     (code : Tg_saved_code_d X R w U q v) (name : M.PairMember I S (v 19) p) :
     Tg_saved_name_d I S X R w U q p := by
   intro u pack
   have eq : v 19 = u 19 := congrFun (code.inj_l I hE pack) 21
   exact eq ▸ name
 
-theorem Tg_archive_row_d.eq_l {a b : Tg_archive_row_d M.Domain} (h : a.values_d = b.values_d) : a = b := by
+theoremₛ Tg_archive_row_d.eq_l {a b : Tg_archive_row_d M.Domain} (h : a.values_d = b.values_d) : a = b := by
   cases a; cases b
   congr 1 <;> first
     | exact congrFun h 0 | exact congrFun h 1 | exact congrFun h 2
@@ -143,7 +143,7 @@ noncomputable def Tg_archive_names_d (S H : M.Domain) : Prop :=
   ∀ m r, ∀ a : Tg_archive_row_d M.Domain, M.PairMember I m r H → Rt_tuple_d a.values_d r →
     Tg_saved_name_d I S a.X a.R a.w a.U a.q a.p
 
-theorem Tg_archive_names_d.push_l {S H H' m r : M.Domain} {a : Tg_archive_row_d M.Domain}
+theoremₛ Tg_archive_names_d.push_l {S H H' m r : M.Domain} {a : Tg_archive_row_d M.Domain}
     (old : Tg_archive_names_d I S H) (code : Rt_tuple_d a.values_d r)
     (name : Tg_saved_name_d I S a.X a.R a.w a.U a.q a.p)
     (entries : ∀ k s, M.PairMember I k s H' ↔ M.PairMember I k s H ∨ k = m ∧ s = r) :
@@ -165,7 +165,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-@[simp] theorem tg_saved_name_closed_l {d} (S X R w U q p : Term d)
+@[simp] theoremₛ tg_saved_name_closed_l {d} (S X R w U q p : Term d)
     (hS : S.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hw : w.freeSupport = []) (hU : U.freeSupport = []) (hq : q.freeSupport = [])
     (hp : p.freeSupport = []) : (tg_saved_name_m S X R w U q p).FreeClosed := by

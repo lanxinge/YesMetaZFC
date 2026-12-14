@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B : M.Domain}
+theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
     (hΩ : M.IsOmega Ω) (source : Smdl_d I c Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I Ω Y S)
     (native : (smdl_structure_l I (R := S) source.2.1).Models ZF)
@@ -36,35 +36,11 @@ theorem Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B : M.Domain}
   have codes := (rc_family_native_l I source.2.1 hN.1 d ft).mp family
   obtain_dep ⟨F,K,space,inputs,countK⟩ := rr_power_function_count_l hZF source.2.1 native
     ω δ d P hω hδ small power carrier count
-  let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨H,hH⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases A (fun _ => T),fun _ => C⟩ C
-  have members x : M.mem x H ↔ M.mem x C ∧ Rd_entry_d x A T :=
-    (hH x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  let ρ : Env M 5 := ⟨fun i => [Y,S,t,G,p].get i,fun _ => Y⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ Formula.existsMem (.bound 5)
-      (.conj (rc_graph_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)
-        (rd_entry0_m .newest (.bound 1) (.bound 7))) }
-  have sat f E : φ.denote ρ f E ↔ ∃ g, M.mem g G ∧ Rc_graph_d I Y S t f g ∧ Rd_entry_d g E p := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      rc_graph_sat_l I hZF.1,rd_entry0_sat_l hZF.1]
-    rfl
+  obtainₛ H, members := ⟪x ∈ C | rd_entry0_sat_l(x, A, T)⟫
   have function f (hf : M.mem f K) : Fn0_d d P (⟨f,((inputs f).mp hf).1⟩ : N.Domain) :=
     fn0_of_function_l hN ((space _).mp ((inputs f).mp hf).2)
-  have total f (hf : M.mem f K) : ∃ E, φ.denote ρ f E := by
-    let f' : N.Domain := ⟨f,((inputs f).mp hf).1⟩
-    obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF source.2.1 hN.1 d P f' (function f hf) ft domain
-    have graph := (rc_graph_native_l I source.2.1 hN.1 ft fg f').mpr read
-    have hg := (codes g).mpr ⟨fg,P,f',function f hf,read⟩
-    obtain_dep ⟨E,_,gE⟩ := model.map.projection.2.2 g hg
-    exact ⟨E,(sat f E).mpr ⟨g,hg,graph,gE⟩⟩
-  have unique f (_ : M.mem f K) E E' (h : φ.denote ρ f E) (h' : φ.denote ρ f E') : E = E' := by
-    obtain_dep ⟨g,hg,graph,gE⟩ := (sat f E).mp h
-    obtain_dep ⟨g',hg',graph',gE'⟩ := (sat f E').mp h'
-    have eq := graph.unique_l I hZF.1 ft (model.map.functions g hg) (model.map.functions g' hg') graph'
-    exact model.map.projection.1.2 g E E' gE (eq.symm ▸ gE')
-  have target f E (hf : M.mem f K) (h : φ.denote ρ f E) : M.mem E H := by
-    obtain_dep ⟨g,hg,graph,gE⟩ := (sat f E).mp h
+  have target f E (hf : M.mem f K) (h : ∃ g, M.mem g G ∧ Rc_graph_d I Y S t f g ∧ Rd_entry_d g E p) : M.mem E H := by
+    obtain_dep ⟨g,hg,graph,gE⟩ := h
     obtain_dep ⟨k,hk,constant,kA⟩ := value
     have fg := model.map.functions g hg
     have read := (rc_graph_native_l I source.2.1 hN.1 ft fg
@@ -76,12 +52,27 @@ theorem Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B : M.Domain}
     obtain_dep ⟨y,hy,sy⟩ := fg.2.1 s hs
     exact_pack ⟨y,hy,P.val,P.property,sy,constant s hs,
       ((function f hf).bound_l ((read s ⟨x,hx⟩ ⟨y,hy⟩ sx).mp sy)).2⟩
-  obtain_dep ⟨q,fq,law⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique target
+  let I₀ := I
+  obtainₛ q, fq, law := ⟪f ∈ K ↦ E ∈ H | ∃ g ∈ G, Rc_graph_d(Y, S, t, f, g) ∧ Rd_entry_d(g, E, p)⟫ using I₀
+  case total =>
+    intro f hf
+    let f' : N.Domain := ⟨f,((inputs f).mp hf).1⟩
+    obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF source.2.1 hN.1 d P f' (function f hf) ft domain
+    have graph := (rc_graph_native_l I source.2.1 hN.1 ft fg f').mpr read
+    have hg := (codes g).mpr ⟨fg,P,f',function f hf,read⟩
+    obtain_dep ⟨E,_,gE⟩ := model.map.projection.2.2 g hg
+    exact ⟨E,⟨g,hg,graph,gE⟩⟩
+  case unique =>
+    intro f _ E E' h h'
+    obtain_dep ⟨g,hg,graph,gE⟩ := h
+    obtain_dep ⟨g',hg',graph',gE'⟩ := h'
+    have eq := graph.unique_l I hZF.1 ft (model.map.functions g hg) (model.map.functions g' hg') graph'
+    exact model.map.projection.1.2 g E E' gE (eq.symm ▸ gE')
   have onto E (hE : M.mem E H) : ∃ f, M.mem f K ∧ Rd_entry_d f E q := by
     obtain_dep ⟨g,hg,gE,_,f,ff,graph⟩ := rc_bounded_representative_l hZF hΩ source ext theory
       d ft domain base proper codes model ⟨P.property,value⟩ ((members E).mp hE).2
     have hf := (inputs f.val).mpr ⟨f.property,(space f).mpr (fn0_function_l hN ff)⟩
-    exact ⟨f.val,hf,(law f.val E).mpr ⟨hf,(sat f.val E).mpr ⟨g,hg,graph,gE⟩⟩⟩
+    exact ⟨f.val,hf,(law f.val E).mpr ⟨hf,⟨g,hg,graph,gE⟩⟩⟩
   exact ⟨H,members,by balance [ZF.ordinal_image_bound_l, hΩ.isOrdinal, ZF.modelsKP]⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -19,7 +19,7 @@ variable (k : M.Models KP) in
 private set_predicate Rk_pool_d / rk_pool_m (T p) in M using k, k.1 :=
   ⟪∃ U ∈ T, ∃ D ∈ T, ∃ f ∈ T, Rk_table_d(U,D,f) ∧ p ∈ f⟫
 
-private theorem rk_merge_local_l (Z : M.Models ZF) {P a C T : M.Domain}
+private theoremₛ rk_merge_local_l (Z : M.Models ZF) {P a C T}
     (oa : M.IsOrdinal a) (lev : Ja_value_d P a C) (hT : M.mem T C) (tr : M.TransitiveSet T)
     (loc : ∀ x, M.mem x T → Rk_local_d T x) : ∃ E g, M.mem E C ∧ M.mem g C ∧ Rk_table_d T E g := by
   let k := ZF.modelsKP Z
@@ -80,9 +80,9 @@ variable (k : M.Models KP) in
 private set_predicate Rk_available_d / rk_available_m (C T) in M using k, k.1 :=
   ⟪∃ E ∈ C, ∃ g ∈ C, Rk_table_d(T,E,g)⟫
 
-private theorem rk_macro_local_l (Z : M.Models ZF) {P a C T W : M.Domain}
-    (oa : M.IsOrdinal a) (lev : Ja_value_d P a C) (hT : M.mem T C) (tr : M.TransitiveSet T)
-    (stage : Ja_step_d P T W) (inc : M.MemberSubset W C) (loc : ∀ x, M.mem x T → Rk_local_d T x) :
+private theoremₛ rk_macro_local_l (Z) {P a C T W}
+    (oa lev hT tr)
+    (stage : Ja_step_d P T W) (inc : M.MemberSubset W C) (loc) :
     ∀ x, M.mem x W → Rk_local_d C x := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -117,8 +117,7 @@ private theorem rk_macro_local_l (Z : M.Models ZF) {P a C T W : M.Domain}
   exact ⟨U, inc U (inside i U iu).1, D, hd, f, hf, xu, tab⟩
 
 /-- 任意带谓词 Jensen 层都有内部秩证书，背景只用 ZF。 -/
-theorem ja_rank_local_l (Z : M.Models ZF) {P a C x : M.Domain} (oa : M.IsOrdinal a)
-    (lev : Ja_value_d P a C) (hx : M.mem x C) : Rk_local_d C x := by
+theoremₛ ja_rank_local_l (Z) {P a C x} (oa lev) (hx : M.mem x C) : Rk_local_d C x := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z

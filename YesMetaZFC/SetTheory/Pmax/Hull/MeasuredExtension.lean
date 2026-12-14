@@ -24,7 +24,7 @@ private set_predicate Mh_zip_node_d / mh_zip_node_m (ω P Q s r t) in M :=
     ∀ i ∈ ω, ∀ a ∈ ω, ∀ b ∈ P, rd_entry0_sat_l(i,a,s) ∧ rd_entry0_sat_l(i,b,r) →
       ∃ p ∈ Q, kpair0_sat_l(p,a,b) ∧ rd_entry0_sat_l(i,p,t)⟫
 
-private theorem mh_zip_node_delta_l {n} (ω P Q s r t : Term n) : (mh_zip_node_m ω P Q s r t).IsDelta0 := by
+private theoremₛ mh_zip_node_delta_l {n} (ω P Q s r t : Term n) : (mh_zip_node_m ω P Q s r t).IsDelta0 := by
   refine .conj ?_ ?_
   · refine .forallMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ ?_))))
     exact .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))
@@ -37,7 +37,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 配对节点的传递闭包由函数图界住，真实节点沿原初等性进入壳。 -/
-theorem mh_zip_node_mem_l {ω χ H c R Y d S P Q n s r t : M.Domain}
+theoremₛ mh_zip_node_mem_l {ω χ H c R Y d S P Q n s r t}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R Y S) (elem : Selem_d I ω c d)
     (wY : M.mem ω Y) (pY : M.mem P Y) (qY : M.mem Q Y) (sY : M.mem s Y) (rY : M.mem r Y)
@@ -95,7 +95,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 较长前缀到较短前缀的限制函数属于旧壳，所以同枝的评价壳递增。 -/
-theorem mh_eval_prefix_l {ω χ c d H R X S P n m D E a b A B : M.Domain}
+theoremₛ mh_eval_prefix_l {ω χ c d H R X S P n m D E a b A B}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (dX : M.mem D X) (eX : M.mem E X) (ds : M.IsFunctionSpace I D n P) (es : M.IsFunctionSpace I E m P)
@@ -147,7 +147,7 @@ private set_predicate Mh_thread_test_d / mh_thread_test_m (ω P Q T x N X n B) i
 end
 
 /-- 将真正的树截面与旧壳中所有测度一集共同交，再向同一完备塔索取线程。 -/
-theorem mh_measured_branch_l {ω P Q T F x U_t X σ μ j : M.Domain}
+theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω Q F)
     (fx : Fn0_d ω ω x) (measured : Td_measured_projection_d ω P Q T U_t x)
     (pool : Rq_complete_pool_d ω P σ U_t) (μσ : M.mem μ σ) (small : M.IsSetInjectionFromTo I j X μ) :
@@ -180,22 +180,17 @@ theorem mh_measured_branch_l {ω P Q T F x U_t X σ μ j : M.Domain}
     intro n nw
     obtain_dep ⟨B,sec⟩ := sections n nw
     obtain_dep ⟨U,D,_,nU,_,bU,_,ultra,complete,_,_,_⟩ := typed sec
-    obtain_dep ⟨J,cap⟩ := KP.intersection_exists_d kp X U
-    obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I (fun A h => ((cap A).mp h).1)
-    obtain_dep ⟨k,ki⟩ := ZF.exists_compositionInjection Z I ii small
+    obtainₛ J, cap := ⟪z ∈ X | z ∈ U⟫
+    obtainₛ i, ii := ⟪J ↪ X⟫ using I via (fun A h => ((cap A).mp h).1)
+    obtainₛ k, ki := ⟪j ∘ i⟫ via ii, small
     -- 交集用真实的 J 到 U 的包含图；空迹的交就是原载体。
-    let ψ : BinarySchema 0 := BinarySchema.identityValue
-    let η : Env M 0 := ⟨Fin.elim0,fun _ => X⟩
-    have same V W : ψ.denote η V W ↔ V = W := Formula.denote_identityValue_iff Z.1 ..
-    obtain_dep ⟨p,pp,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := J) (target := U)
-      (fun V _ => ⟨V,(same V V).mpr rfl⟩)
-      (fun V _ A B va vb => ((same V A).mp va).symm.trans ((same V B).mp vb))
-      (fun V A vJ va => (same V A).mp va ▸ ((cap V).mp vJ).2)
+    obtainₛ p, pp, graph := ⟪V ∈ J ↦ W ∈ U | V = W⟫ using I
+    case bound => exact fun V A vJ va => va ▸ ((cap V).mp vJ).2
     obtain_dep ⟨A,aU,a⟩ := nm_indexed_intersection_l Z ultra.1.2.1 complete μσ ki (fn0_of_function_l kp pp)
     obtain_dep ⟨L,lU,lb,la⟩ := ultra.1.2.2.2 B A bU aU
     refine ⟨L,(sat n L).mpr ⟨U,B,nU,sec,lU,lb,fun V vX vU r rL => ?_⟩⟩
     have vJ := (cap V).mpr ⟨vX,vU⟩
-    exact ((a r).mp (la r rL)).2 V V ((graph V V).mpr ⟨vJ,(same V V).mpr rfl⟩))
+    exact ((a r).mp (la r rL)).2 V V ((graph V V).mpr ⟨vJ,rfl⟩))
   have test n B (nB : Rd_entry_d n B E) := (sat n B).mp (read n B nB)
   obtain_dep ⟨b,fb,hit⟩ := thread C E (fn0_of_function_l kp fn) (fun n B nB => by
     obtain_dep ⟨U,_,nU,_,bU,_,_⟩ := test n B nB
@@ -236,7 +231,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 旧初等壳含滤子时，也含这个滤子的真实载体。 -/
-theorem mh_filter_domain_mem_l {ω c d H R X S D U : M.Domain}
+theoremₛ mh_filter_domain_mem_l {ω c d H R X S D U}
     (hw : M.IsOmega ω) (tr : M.TransitiveSet H) (model : Smem_d I c H R)
     (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (uX : M.mem U X) (filter : FilterZF.IsFilter_d (ℳ := M) D U) : M.mem D X := by
@@ -256,10 +251,10 @@ theorem mh_filter_domain_mem_l {ω c d H R X S D U : M.Domain}
 
 /-- 一条旧壳测度迹上的共同点已经保持任意小集合的迹。
     大纤维的值和该纤维集合自身均由原初等性取回。 -/
-theorem mh_eval_measure_trace_l {ω χ c d H R X S D U C σ ν j a Y : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
-    (dX : M.mem D X) (uX : M.mem U X) (cX : M.mem C X)
+theoremₛ mh_eval_measure_trace_l {ω χ c d H R X S D U C σ ν j a Y}
+    (hw) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
+    (model sub elem)
+    (dX : M.mem D X) (uX) (cX : M.mem C X)
     (ultra : FilterZF.Maximal_d (ℳ := M) D U) (complete : Ed_complete_d σ D U)
     (νσ : M.mem ν σ) (small : M.IsSetInjectionFromTo I j C ν)
     (ad : M.mem a D) (hit : ∀ E, M.mem E X → M.mem E U → M.mem a E)
@@ -309,7 +304,7 @@ private set_predicate Mh_eval_row_d / mh_eval_row_m (X H P b n A) in M :=
 
 /-- 给定一个实数的实际集中完备塔，扩壳捕获同一分支的全部有限节点。
     旧壳和小集合分别有严格低于完备界的实际大小界。 -/
-theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j k : M.Domain}
+theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j k}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (wX : M.mem ω X) (pX : M.mem P X) (qX : M.mem Q X) (cX : M.mem C X)
@@ -333,31 +328,31 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
       (ab : M.MemberSubset a b) (rb : M.MemberSubset r b) : a = r :=
     ((ds_restrict_iff_l I (fn0_function_l kp fa) bf.1).mpr ab).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fr) bf.1).mpr rb)
-  let ρ : Env M 4 := ⟨fun i => [b,P,H,X].get i,fun _ => X⟩
-  let φ : BinarySchema 4 := {code := closedₛ (mh_eval_row_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n A : φ.denote ρ n A ↔ Mh_eval_row_d X H P b n A := readₛ mh_eval_row_sat_l Z.1 ..
-  obtain_dep ⟨B,pow⟩ := ZF.exists_powerSet Z H
-  obtain_dep ⟨G,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := B) (by
+  obtainₛ B, pow := ⟪𝒫(H)⟫
+  obtainₛ G, fn, graph := ⟪n ∈ ω ↦ A ∈ B | Mh_eval_row_d(X, H, P, b, n, A)⟫ using I
+  case total =>
     intro n nw
     obtain_dep ⟨U,D,r,_,ds,_,_,rD,rb,_⟩ := stages n nw
     obtain_dep ⟨A,ev⟩ := mh_eval_exists_l Z D H X r
-    exact ⟨A,(sat n A).mpr ⟨D,r,ds,(ds r).mp rD,rb,ev⟩⟩)
-    (fun n _ A B ha hb => by
-      obtain_dep ⟨D,r,ds,fr,rb,ev⟩ := (sat n A).mp ha
-      obtain_dep ⟨E,s,es,fs,sb,ev'⟩ := (sat n B).mp hb
-      have eq := Z.1.eq_of_same_members E D (fun z => (es z).trans (ds z).symm)
-      subst E
-      have eq := same fs fr sb rb
-      subst s
-      exact Z.1.eq_of_same_members A B (fun y => (ev y).trans (ev' y).symm))
-    (fun n A _ ha => (pow A).mpr (fun y hy => by
-      obtain_dep ⟨_,_,_,_,_,ev⟩ := (sat n A).mp ha
-      balance [ev.subset_l]))
+    exact ⟨A,⟨D,r,ds,(ds r).mp rD,rb,ev⟩⟩
+  case unique =>
+    intro n _ A B ha hb
+    obtain_dep ⟨D,r,ds,fr,rb,ev⟩ := ha
+    obtain_dep ⟨E,s,es,fs,sb,ev'⟩ := hb
+    have eq := Z.1.eq_of_same_members E D (fun z => (es z).trans (ds z).symm)
+    subst E
+    have eq := same fs fr sb rb
+    subst s
+    exact Z.1.eq_of_same_members A B (fun y => (ev y).trans (ev' y).symm)
+  case bound =>
+    exact fun n A _ ha => (pow A).mpr (fun y hy => by
+      obtain_dep ⟨_,_,_,_,_,ev⟩ := ha
+      balance [ev.subset_l])
   have atStage {n A} (na : Rd_entry_d n A G) : ∃ D r, Rq_words_d n P D ∧ M.mem D X ∧ M.mem r D ∧
       M.MemberSubset r b ∧ Mh_eval_d D H X r A ∧
       ∀ y, M.mem y A ∧ M.mem y C ↔ M.mem y X ∧ M.mem y C := by
     obtain_dep ⟨nw,h⟩ := (graph n A).mp na
-    obtain_dep ⟨D,r,ds,fr,rb,ev⟩ := (sat n A).mp h
+    obtain_dep ⟨D,r,ds,fr,rb,ev⟩ := h
     obtain_dep ⟨U,E,s,u_t,es,ultra,complete,sE,sb,test⟩ := stages n nw
     have eq := Z.1.eq_of_same_members E D (fun z => (es z).trans (ds z).symm)
     subst E
@@ -373,8 +368,8 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     have fr := space ds r |>.mp rD
     have fs := space es s |>.mp sE
     balance [mh_eval_prefix_l, space, ds_prefix_mono_l, Iff.mpr, ds_restrict_iff_l, bf.1, fs.1]
-  obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  obtain_dep ⟨Y,union⟩ := KP.exists_union kp E
+  obtainₛ E, range := ⟪ranₛ(G)⟫
+  obtainₛ Y, union := ⟪⋃E⟫
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain_dep ⟨A₀,_,oa⟩ := fn.2.2 o ow
   have aE := (range A₀).mpr ⟨o,oa⟩

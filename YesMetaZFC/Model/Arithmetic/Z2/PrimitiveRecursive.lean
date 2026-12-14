@@ -14,7 +14,7 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hZ₂ : Theory.Models ℳ theory_m)
 include hZ₂
 
-theorem graph_m (c : code_m) : ∃ X : set_l ℳ, ∀ x y p : num_l ℳ,
+theoremₛ graph_m (c : code_m) : ∃ X : set_l ℳ, ∀ x y p : num_l ℳ,
     Arithmetic.Pairing.graph_l (ℳ := reduct_m ℳ) x y p →
       (mem_l p X ↔ Arithmetic.PrimitiveRecursive.relation_l (ℳ := reduct_m ℳ) c x y) := by
   let φ : OpenFormula Logic.Arithmetic.signature_m [.num] :=
@@ -38,7 +38,7 @@ theorem graph_m (c : code_m) : ∃ X : set_l ℳ, ∀ x y p : num_l ℳ,
     exact hc
   · intro h; exact ⟨x, y, hp, h⟩
 
-theorem function_m (c : code_m) : ∃ X : set_l ℳ,
+theoremₛ function_m (c) : ∃ X : set_l ℳ,
     (∀ x y p : num_l ℳ, Arithmetic.Pairing.graph_l (ℳ := reduct_m ℳ) x y p →
       (mem_l p X ↔ Arithmetic.PrimitiveRecursive.relation_l (ℳ := reduct_m ℳ) c x y)) ∧
     ∀ x : num_l ℳ, ∃ y p : num_l ℳ,
@@ -51,7 +51,7 @@ theorem function_m (c : code_m) : ∃ X : set_l ℳ,
   obtain ⟨p, hp⟩ := Arithmetic.Pairing.total_m (ℳ := reduct_m ℳ) x y
   exact ⟨y, p, hp, (hX x y p hp).mpr hy, fun z q hq hz => h z ((hX x z q hq).mp hz)⟩
 
-theorem unique_m (c : code_m) {X Y : set_l ℳ}
+theoremₛ unique_m (c) {X Y}
     (hX : ∀ x y p, Arithmetic.Pairing.graph_l (ℳ := reduct_m ℳ) x y p →
       (mem_l p X ↔ Arithmetic.PrimitiveRecursive.relation_l (ℳ := reduct_m ℳ) c x y))
     (hY : ∀ x y p, Arithmetic.Pairing.graph_l (ℳ := reduct_m ℳ) x y p →

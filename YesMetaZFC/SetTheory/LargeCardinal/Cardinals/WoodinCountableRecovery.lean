@@ -11,7 +11,7 @@ local_alias "K" => ZF.modelsKP hZF
 local_alias "I" => kp_pair_l K
 
 /-- 背景可数子集及其实际编号图皆属于同一强超幂。 -/
-theorem Wd_closed_strength_d.countable_l {ω κ L X R A V N S B i κ' Y : M.Domain}
+theoremₛ Wd_closed_strength_d.countable_l {ω κ L X R A V N S B i κ' Y}
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ')
     (hω : M.IsOmega ω) (sub : M.MemberSubset Y N) (small : M.IsAtMostCountable I ω Y) :
     M.mem Y N ∧ ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g Y ω := by
@@ -34,7 +34,7 @@ theorem Wd_closed_strength_d.countable_l {ω κ L X R A V N S B i κ' Y : M.Doma
     let C' : 𝒩.Domain := ⟨C, hC⟩
     have entry := rt_entry_l h.transitive nn hZF.1
     have rfn := fn0_function_l (ZF.modelsKP hN) ((rt_fn_l h.transitive nn hZF.1 Ω C' F).mpr cf)
-    obtain_dep ⟨D, range⟩ := ZF.exists_range_of_setFunction hN J rfn.1 rfn.2.1
+    obtainₛ D, range := ⟪ranₛ(F)⟫
     -- 传递性回收值域见证的全部坐标，故内外值域相同。
     have eq : D.val = Y := hZF.1.eq_of_same_members D.val Y (fun x => by
       constructor

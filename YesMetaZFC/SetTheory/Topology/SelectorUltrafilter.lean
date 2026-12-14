@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 下降链的每个指标集上若无正交选择器，存在自由超滤子使所有选择器遇到指定族。 -/
-theorem bl_selector_ultra_l (Z : M.Models ZFC) {ω P C D L S} (hω : M.IsOmega ω)
+theoremₛ bl_selector_ultra_l (Z : M.Models ZFC) {ω P C D L S} (hω : M.IsOmega ω)
     (hC : Bl_seq_d I ω P C) (hD : M.MemberSubset D ω)
     (linear : ∀ A, M.mem A S → ∀ B, M.mem B S → M.MemberSubset A B ∨ M.MemberSubset B A)
     (ne : ∃ A, M.mem A S)
@@ -22,7 +22,7 @@ theorem bl_selector_ultra_l (Z : M.Models ZFC) {ω P C D L S} (hω : M.IsOmega �
   obtain ⟨p, hp, hdp, sub, avoid⟩ := fi_ideal_chain_l Z hω hD hj linear ne
     (fun A ha => ⟨(hit A ha).1, fun hj => (hit A ha).2 ((read A).mp hj).2⟩)
   have inter E (he : M.mem E p) : ∃ U, M.mem U p ∧ ∀ i, M.mem i U ↔ M.mem i E ∧ M.mem i D := by
-    obtain ⟨U, hU⟩ := KP.intersection_exists_d K E D
+    obtainₛ U, hU := ⟪z ∈ E | z ∈ D⟫
     exact ⟨U, inter_mem_d hp.1 he hdp hU, hU⟩
   refine ⟨p, hp, hdp, sub, ?_, ?_⟩
   · intro E he hep
@@ -40,15 +40,15 @@ theorem bl_selector_ultra_l (Z : M.Models ZFC) {ω P C D L S} (hω : M.IsOmega �
     exact ⟨B, hb, fun x hx => orth x (sub x hx)⟩
 
 /-- 在超滤子指标集上有共有限迹的成员，其完整迹属于该超滤子。 -/
-theorem bl_trace_positive_l (Z : M.Models ZF) {ω C D a p} (hC : ∀ i, Bl_trace_d I C a i → M.mem i ω)
+theoremₛ bl_trace_positive_l (Z : M.Models ZF) {ω C D a p} (hC : ∀ i, Bl_trace_d I C a i → M.mem i ω)
     (hp : Maximal_d ω p) (free : ∀ E, Finite_d I ω E → ¬ M.mem E p)
     (hd : M.mem D p) {F} (hF : Finite_d I ω F)
     (trace : ∀ i, M.mem i D → ¬ M.mem i F → Bl_trace_d I C a i) : Psi_positive_d I C p a := by
   let K := ZF.modelsKP Z
   obtain ⟨T, hT⟩ := bl_trace_exists_l I Z ω C a
-  obtain ⟨E, hE⟩ := KP.intersection_exists_d K F ω
-  obtain ⟨V, hV⟩ := KP.difference_exists_d K E ω
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet Z ω
+  obtainₛ E, hE := ⟪z ∈ F | z ∈ ω⟫
+  obtainₛ V, hV := ⟪z ∈ ω | z ∉ E⟫
+  obtainₛ P, hP := ⟪𝒫(ω)⟫
   have es : M.MemberSubset E ω := fun x hx => ((hE x).mp hx).2
   have vp := (maximal_decides_d K hP hp es hV).resolve_left
     (free E (ZF.finite_subset_l I Z hF (fun x hx => ((hE x).mp hx).1)))
@@ -59,7 +59,7 @@ theorem bl_trace_positive_l (Z : M.Models ZF) {ω C D a p} (hC : ∀ i, Bl_trace
     (fun i hi => ((hT i).mp hi).1), fun i => (hT i).trans ⟨And.right, fun hi => ⟨hC i hi, hi⟩⟩⟩
 
 /-- 选择器遇到的正迹子族已经足以确定整个 AD 族的超滤极限。 -/
-theorem psi_selector_acc_l (Z : M.Models ZF) {ω A X τ H σ P C p F} (hω : M.IsOmega ω)
+theoremₛ psi_selector_acc_l (Z : M.Models ZF) {ω A X τ H σ P C p F} (hω : M.IsOmega ω)
     (hA : Fe_ad_d I ω A) (hΨ : Psi_space_d I ω A X τ) (hτ : Top_d X τ)
     (hH : Vt_space_d X τ H) (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U)
     (hC : Bl_seq_d I ω P C) (hP : M.IsPowerSetOf P ω) (hp : Maximal_d ω p)

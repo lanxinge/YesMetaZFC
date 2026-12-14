@@ -23,7 +23,7 @@ local_alias "E" => extension_l M hZF B R z G
 include O hZF
 
 /-- 每个二步泛型都分解出第一阶段扩张上的实际泛型，不要求外部良基性或可数性。 -/
-theorem two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
     (hV : Generic_d M C S C V) {Q D : (E).Domain}
     (hA : Qval_d M B R z G A Q) (hT : Qval_d M B R z G T D) :
@@ -98,10 +98,9 @@ theorem two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d
       (qval_mem_forcing_l O hZF hU htv hf).mp ⟨d, hvQ.1, htF⟩⟩
 
 /-- 一次提取两阶段泛型与第二阶段合法条件序；名称解释和关系限制均自动完成。 -/
-theorem two_step_factors_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_factors_l (h L)
     (hT : Name_d M B T)
-    (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
-    (hV : Generic_d M C S C V) : Generic_d M B R z G ∧
+    (hP hV) : Generic_d M B R z G ∧
       ∃ Q D J : (E).Domain, Qval_d M B R z G A Q ∧ Qval_d M B R z G T D ∧
         (∀ p q, Entry_d E p q J ↔ p ∈ Q ∧ q ∈ Q ∧ Entry_d E p q D) ∧
         Cond_order_d E Q J Q ∧ Generic_d E Q J Q (Second_generic_d M hZF B R z G V Q D) ∧
@@ -142,7 +141,7 @@ local_alias "E" => extension_l M hZF B R z G
 include O hZF
 
 /-- 分解后重组精确恢复原泛型滤子，适用于名称有重复代表的预序。 -/
-theorem two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hV : Generic_d M C S C V) {Q D : (E).Domain}
     (hA : Qval_d M B R z G A Q) (hT : Qval_d M B R z G T D) (x : M.Domain) :
     V x ↔ Compose_generic_d M B R z C G (Second_generic_d M hZF B R z G V Q D) x := by

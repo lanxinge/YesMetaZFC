@@ -12,7 +12,7 @@ local_alias "s" => sort_m.num
 
 noncomputable def countable_d (S : (Nat → Bool) → Prop) : Prop := ∃ e : Nat → {X // S X}, Function.Surjective e
 
-private theorem level_m (i : Nat) : fst_l i ≤ 2*i := by
+private theoremₛ level_m (i : Nat) : fst_l i ≤ 2*i := by
   have h := (pair_le (fst_l i) (snd_l i)).1
   rw [pair_unpair_l] at h
   omega
@@ -20,7 +20,7 @@ private theorem level_m (i : Nat) : fst_l i ≤ 2*i := by
 private noncomputable def body_l (i : Nat) : Formula (fin_l (2*i)) [s] [] :=
   (incl_l (level_m i)).fm ((fm_at (const_m (fst_l i)) [s] [] (snd_l i)).getD .truth)
 
-private theorem body_hit {m : Nat} (q : Formula (fin_l m) [s] []) (i : Nat)
+private theoremₛ body_hit {m} (q : Formula (fin_l m) [s] []) (i)
     (e : i = pair_l m (fm_code (const_m m) q)) : (all_l (2*i)).fm (body_l i) = (all_l m).fm q := by
   subst i
   let j := fm_code (const_m m) q
@@ -34,7 +34,7 @@ private theorem body_hit {m : Nat} (q : Formula (fin_l m) [s] []) (i : Nat)
     _ = _ := by simp [read,j]
 
 /-- 每阶段把一个集内实数和一个存在见证放进扩张。最终取见证常量的初等子模型。 -/
-theorem scott_realize_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (hc : countable_d S) :
+theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
     ∃ A : Structure.{0,0,0,0} signature_m, Theory.Models A Logic.Arithmetic.PA.theory_m ∧
       (∃ e : Nat → num_l A, Function.Surjective e) ∧ (∃ a : num_l A, ¬ Numeral.Std_d a) ∧
       ∀ X, ssy_d A X ↔ S X := by
@@ -154,7 +154,7 @@ theorem scott_realize_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (hc : cou
   exact ⟨A,ha,⟨C,surj⟩,⟨b,non⟩,ssy⟩
 
 /-- Scott 定理。可数 Scott 集恰是可数非标准 PA 模型的标准系统。 -/
-theorem scott_iff_m (S : (Nat → Bool) → Prop) : Scott_d S ∧ countable_d S ↔
+theoremₛ scott_iff_m (S : (Nat → Bool) → Prop) : Scott_d S ∧ countable_d S ↔
     ∃ A : Structure.{0,0,0,0} signature_m, Theory.Models A Logic.Arithmetic.PA.theory_m ∧
       (∃ e : Nat → num_l A, Function.Surjective e) ∧ (∃ a : num_l A, ¬ Numeral.Std_d a) ∧
       ∀ X, ssy_d A X ↔ S X := by

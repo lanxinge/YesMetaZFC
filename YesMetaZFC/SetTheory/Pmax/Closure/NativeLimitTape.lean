@@ -12,8 +12,8 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 在原条件中写入极限行表，原递归在所有旧坐标上的限制精确保持。 -/
-theorem Co_pmax_condition_d.tape_limit_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
-    {ω₀ z₀ E S F α : W[P.src,P.R].Domain}
+theoremₛ Co_pmax_condition_d.tape_limit_l {ω Ω z q} (P : Co_pmax_condition_d Z ω Ω z q)
+    {ω₀ z₀ E S F α}
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E.val)
     (roots : ∀ i p, Rd_entry_d i p E.val → Nonempty (Co_pmax_condition_d Z ω Ω z p))

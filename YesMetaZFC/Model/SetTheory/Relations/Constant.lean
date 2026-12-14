@@ -13,7 +13,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem sc_constant_raw_l (ext : Extensional M) (ρ : Env M 0)
+theoremₛ sc_constant_raw_l (ext : Extensional M) (ρ : Env M 0)
     (algebra : Formula.satisfies ρ sc_algebra_m) (d x : M.Domain) :
     ∃ B f, Fn0_d d B f ∧ ∀ s, M.mem s d → Rd_entry_d s x f := by
   obtain_dep ⟨B, hB⟩ := algebra.1.1 x x
@@ -37,7 +37,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原关系分离在已有乘积中产生同一结构的恒等图。 -/
-theorem sc_identity_raw_l {ω c Y S : M.Domain}
+theoremₛ sc_identity_raw_l {ω c Y S}
     (hω : M.IsOmega ω) (model : Smdl_d I c Y S) (theory : Sc_theory_d I ω Y S)
     (en : Extensional (smdl_structure_l I (R := S) model.2.1))
     (d : (smdl_structure_l I (R := S) model.2.1).Domain) :

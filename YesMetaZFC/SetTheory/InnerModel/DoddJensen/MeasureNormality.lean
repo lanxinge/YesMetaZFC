@@ -17,12 +17,12 @@ set_predicate Dj_local_normal_d / dj_local_normal_m (D B P Q) in M :=
     (∀ i ∈ A, ∀ y ∈ B, rd_entry0_sat_l(i, y, f) → y ∈ i) →
     ∃ y ∈ D, ∃ E ∈ Q, ∀ i ∈ E, rd_entry0_sat_l(i, y, f)⟫
 
-theorem dj_local_normal_delta_l {n} (D B P Q : Term n) : (dj_local_normal_m D B P Q).IsDelta0 :=
+theoremₛ dj_local_normal_delta_l {n} (D B P Q : Term n) : (dj_local_normal_m D B P Q).IsDelta0 :=
   .forallMem _ (.forallMem _ (.imp (fn0_delta_l ..)
     (.imp (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _))))
       (.existsMem _ (.existsMem _ (.forallMem _ (rd_entry0_delta_l ..)))))))
 
-theorem dj_local_normal_l (k : M.Models KP) {X D U B L P Q : M.Domain}
+theoremₛ dj_local_normal_l (k : M.Models KP) {X D U B L P Q}
     (tx : M.TransitiveSet X) (tb : M.TransitiveSet B) (hB : M.mem B X) (hDB : M.mem D B) (hL : M.mem L X)
     (hU : Sf_ultra_d X D U) (hn : Dj_press_down_d X D U)
     (fib : ∀ E, M.mem E L ↔ ∃ f y, M.mem f B ∧ M.mem y B ∧ Rd_fiber_d f y E)
@@ -37,13 +37,13 @@ theorem dj_local_normal_l (k : M.Models KP) {X D U B L P Q : M.Domain}
   exact ⟨y, hy, V, hq.2 V hV big, fun i hi => (v i).mp hi⟩
 
 /-- 目标正规性只施加于目标层已有的函数，并为每个回归函数给出实际的大纤维。 -/
-theorem dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
+theoremₛ dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
     (pred : Dj_collapse_pred_d U p F Y V) (hd : Dj_real_const_d D p F D d)
-    (hn : Dj_press_down_d X D U) : Dj_press_down_d Y d V := by
+    (hn) : Dj_press_down_d Y d V := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have cl := ja_value_closed_l K oa hX

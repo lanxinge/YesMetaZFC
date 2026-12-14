@@ -23,18 +23,18 @@ variable {ω χ H : M.Domain} (hω : M.IsOmega ω)
 include hω lim hωχ hH
 
 /-- 遗传小名称可取共同的遗传小闭支撑。 -/
-theorem h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.mem s H) (htH : M.mem t H) :
+theoremₛ h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.mem s H) (htH : M.mem t H) :
     ∃ S, M.mem s S ∧ M.mem t S ∧ Supp_d M B S ∧ M.mem S H := by
   obtain_dep ⟨A, hsA, htA, hA⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF)) (KP.exists_union (ZF.modelsKP hZF)) hs ht
   obtain_dep ⟨T,α,hT,αχ,f,hf⟩ := (hH s).mp hsH
   obtain_dep ⟨U,β,hU,βχ,g,hg⟩ := (hH t).mp htH
   obtain_dep ⟨ν,νχ,inf,⟨j,hj⟩,⟨k,hk⟩⟩ := ZF.common_cardinal_l I hZF lim.1 hωχ αχ βχ
-  obtain_dep ⟨W,hu⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) T U
+  obtainₛ W, hu := ⟪T ∪ U⟫
   have trW : M.TransitiveSet W := fun x hx y hy => (hu y).mpr (((hu x).mp hx).elim
     (fun xt => .inl (hT.1 x xt y hy)) (fun xu => .inr (hU.1 x xu y hy)))
   have size := ZF.infinite_union_two_l I hZF hω inf (ZF.exists_compositionInjection hZF I hf hj)
     (ZF.exists_compositionInjection hZF I hg hk) hu
-  obtain_dep ⟨S, hS⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) A W
+  obtainₛ S, hS := ⟪z ∈ A | z ∈ W⟫
   refine ⟨S, (hS s).mpr ⟨hsA,(hu s).mpr (.inl hT.2.1)⟩,
     (hS t).mpr ⟨htA,(hu t).mpr (.inr hU.2.1)⟩, ?_,
     (hH S).mpr (ZF.hmem_of_subset_l I hZF lim trW (fun a ha => ((hS a).mp ha).2) νχ size)⟩
@@ -45,10 +45,10 @@ theorem h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.mem
   exact ⟨a, b, hpa, (hS a).mpr ⟨haA, trW v (trW p (trW u huT p hp) v hvp) a hav⟩, hb⟩
 
 /-- 有界三元关系只占据 B×(S×S)；这是其遗传小性的精确集合界。 -/
-theorem h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
+theoremₛ h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
     (hF : ∀ v, M.mem v F → ∃ p s t, M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Triple_d M v p s t) : M.mem F H := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I S S
-  obtain_dep ⟨Q, hQ⟩ := ZF.exists_cartesianProduct hZF I B P
+  obtainₛ P, hP := ⟪S × S⟫ using I
+  obtainₛ Q, hQ := ⟪B × P⟫ using I
   apply ZF.h_subsets_l I hZF lim hH
     (ZF.h_product_limit_l hZF hω lim hωχ hH hB (ZF.h_product_limit_l hZF hω lim hωχ hH hS hS hP) hQ) F
   intro v hv
@@ -56,8 +56,7 @@ theorem h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
   exact (hQ v).mpr ⟨p, hp, a, (hP a).mpr ⟨s, hs, t, ht, ha⟩, hv⟩
 
 /-- 等号力迫的双模拟证书可取在 H(χ) 中。 -/
-theorem h_eq_witness_l {B R z p s t} (hB : M.mem B H) (hs : Name_d M B s) (ht : Name_d M B t)
-    (hsH : M.mem s H) (htH : M.mem t H) (h : Eq_force_d M B R z p s t) :
+theoremₛ h_eq_witness_l {B R z p s t} (hB hs ht hsH htH) (h : Eq_force_d M B R z p s t) :
     ∃ F, M.mem F H ∧ Bisim_d M B R z F ∧ Rel_d M F p s t := by
   obtain_dep ⟨S, hsS, htS, hS, hSH⟩ := h_support_l hZFC hω lim hωχ hH hs ht hsH htH
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
@@ -106,7 +105,7 @@ local_alias "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
 local_alias "htr" => ZF.h_transitive_l I hZF hH
 include hω hχ hωχ hH hT
 
-theorem smem_name_l (B t : (L).Domain) : Name_d L B t ↔ Name_d M B.val t.val := by
+theoremₛ smem_name_l (B t : (L).Domain) : Name_d L B t ↔ Name_d M B.val t.val := by
   constructor
   · rintro ⟨S, ht, hS⟩
     exact ⟨S.val, (smem_member_l I hM hT t S).mp ht, (smem_supp_l I hM hT htr B S).mp hS⟩
@@ -115,7 +114,7 @@ theorem smem_name_l (B t : (L).Domain) : Name_d L B t ↔ Name_d M B.val t.val :
     let S' : (L).Domain := ⟨S, hSH⟩
     exact ⟨S', (smem_member_l I hM hT t S').mpr htS, (smem_supp_l I hM hT htr B S').mpr hS⟩
 
-theorem smem_eq_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
+theoremₛ smem_eq_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
     Eq_force_d L B R z p s t ↔ Eq_force_d M B.val R.val z.val p.val s.val t.val := by
   constructor
   · rintro ⟨hp, F, hF, hst⟩
@@ -127,7 +126,7 @@ theorem smem_eq_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) (
     exact ⟨(smem_member_l I hM hT p B).mpr h.1, F', (smem_bisim_l I hM hT htr B R z F').mpr hF,
       (smem_rel_l I hM hT htr F' p s t).mpr hst⟩
 
-theorem smem_mem_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
+theoremₛ smem_mem_force_l (B R z p s t hs ht) :
     Mem_force_d L B R z p s t ↔ Mem_force_d M B.val R.val z.val p.val s.val t.val := by
   constructor
   · rintro ⟨hp, h⟩
@@ -148,7 +147,7 @@ theorem smem_mem_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) 
       (smem_entry_l I hM hT htr a' b' t).mpr hab, (smem_entry_l I hM hT htr r' b' R).mpr hrb,
       by balance [Iff.mpr, smem_eq_force_l, (name_entry_l M ht hab).1]⟩
 
-theorem smem_wit_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
+theoremₛ smem_wit_l (B R z p s t hs ht) :
     Wit_d L false B R z p s t ↔ Wit_d M false B.val R.val z.val p.val s.val t.val := by
   constructor
   · rintro ⟨a, b, hab, hpb, he⟩

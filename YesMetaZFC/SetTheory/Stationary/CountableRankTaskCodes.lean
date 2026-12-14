@@ -13,13 +13,13 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实参数列和公式的程序码均有可数传递闭包，包含模型内部的全部有限长度。 -/
-theorem cr_task_tc_countable_l {ω B J x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cr_task_tc_countable_l {ω B J x} (hw : M.IsOmega ω)
     (space : Baire_d I ω B) (tasks : Cr_task_domain_d I ω B J) (hx : M.mem x J) :
     ∃ S, Tc_d (M := M) x S ∧ M.CardinalLessOrEqual I S ω := by
   obtain ⟨κ,hκ⟩ := ZF.exists_hartogsNumber Z I ω
-  have id := (ZF.exists_identityBijection Z I ω).imp fun _ h => h.1
-  have wκ := (hκ.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr id
-  have reg := ZFC.hartogs_regular_l I hZFC hw ⟨ZF.omega_cardinal_l I Z hw,id⟩ hκ
+  obtainₛ f₀, id := ⟪idₛ(ω)⟫ using I
+  have wκ := (hκ.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr ⟨f₀, id.1⟩
+  have reg := ZFC.hartogs_regular_l I hZFC hw ⟨ZF.omega_cardinal_l I Z hw, f₀, id.1⟩ hκ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
   have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hH wκ
   have trans := ZF.h_transitive_l I Z hH
@@ -75,9 +75,9 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "J" => kp_pair_l (ZF.modelsKP NZ)
 
 /-- 单射到实际固定的 ω，保证小集合在原始直极限中没有新增元素。 -/
-theorem cr_countable_image_l {w p : (N).Domain} (iw : Cr_image_d hZFC h ω w)
+theoremₛ cr_countable_image_l {w p} (iw : Cr_image_d hZFC h ω w)
     (nums : ∀ r, (N).mem r w → ∃ n, M.mem n ω ∧ Cr_image_d hZFC h n r)
-    {u : M.Domain} (ip : Cr_image_d hZFC h u p) (size : M.CardinalLessOrEqual I u ω) :
+    {u} (ip : Cr_image_d hZFC h u p) (size : M.CardinalLessOrEqual I u ω) :
     ∀ r, (N).mem r p ↔ ∃ v, M.mem v u ∧ Cr_image_d hZFC h v r := by
   obtain_dep ⟨f,hf⟩ := size
   obtain_dep ⟨q,iq⟩ := cr_image_total_l hZFC h f
@@ -115,15 +115,15 @@ theorem cr_countable_image_l {w p : (N).Domain} (iw : Cr_image_d hZFC h ω w)
   exact ⟨v,hv,(ft.2 t r s ts rs) ▸ it⟩
 
 /-- 对实际传递闭包作外部良基归纳，逐点固定所有地面遗传可数对象。 -/
-theorem cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
+theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     (lim : M.IsLimitOrdinal m) (above : M.mem ω m)
-    {A q C S j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b w : (N).Domain} (ib : Cr_image_d hZFC h W b) (iw : Cr_image_d hZFC h ω w)
+    {A q C S j D F} (quot : Fe_quotient_d Z (G := G) e W A q C S)
+    {b w} (ib : Cr_image_d hZFC h W b) (iw)
     (tb : (N).TransitiveSet b) (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b)
     (wc : Cr_rank_copy_d hZFC h e q j F w (e ω))
-    {u T : M.Domain} (hu : M.mem u W) (acc : Acc M.mem u) (tc : Tc_d (M := M) u T)
-    (size : M.CardinalLessOrEqual I T ω) {p : (N).Domain} (ip : Cr_image_d hZFC h u p) :
+    {u T} (hu : M.mem u W) (acc : Acc M.mem u) (tc : Tc_d (M := M) u T)
+    (size : M.CardinalLessOrEqual I T ω) {p} (ip) :
     Cr_rank_copy_d hZFC h e q j F p (e u) := by
   have nums r (hr : (N).mem r w) : ∃ n, M.mem n ω ∧ Cr_image_d hZFC h n r := by
     obtain_dep ⟨x,rx⟩ := (rel.left r).mp (tb w ((rel.left w).mpr ⟨_,wc⟩) r hr)
@@ -138,7 +138,7 @@ theorem cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     | intro v _ ih =>
       intro hv hW r ir
       obtain_dep ⟨x,rx⟩ := (rel.left r).mp ((cr_image_member_l hZFC h ir ib).mpr hW)
-      obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection Z I (tc.1 v hv)
+      obtainₛ f, hf := ⟪v ↪ T⟫ using I via (tc.1 v hv)
       obtain_dep ⟨g,hg⟩ := size
       have small := ZF.exists_compositionInjection Z I hf hg
       have members := cr_countable_image_l hZFC h iw nums ir small
@@ -158,14 +158,10 @@ theorem cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   balance [fixed, tc.2.1]
 
 /-- SH16 的实际地面迹使用逐点固定的任务码，而无需重新编号。 -/
-theorem cr_rank_ground_trace_l (z : E.Models ZF) (e : M.Domain → E.Domain)
-    (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    (lim : M.IsLimitOrdinal m) (above : M.mem ω m) (acc : Acc M.mem W)
-    {A q C S j D F BN : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b w r d : (N).Domain} (ib : Cr_image_d hZFC h W b)
-    (tb : (N).TransitiveSet b) (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b)
-    (wc : Cr_rank_copy_d hZFC h e q j F w (e ω)) (dc : Cr_rank_copy_d hZFC h e q j F d BN)
-    {Jg dg : M.Domain} (ground : Cr_ground_blueprint_d hZFC h w r d Jg dg) :
+theoremₛ cr_rank_ground_trace_l (z e ei ef lim above) (acc : Acc M.mem W)
+    {A q C S j D F BN} (quot)
+    {b w r d} (ib tb td rel wc) (dc : Cr_rank_copy_d hZFC h e q j F d BN)
+    {Jg dg} (ground : Cr_ground_blueprint_d hZFC h w r d Jg dg) :
     ∀ u, M.mem u Jg → (M.mem u dg ↔ E.mem (e u) BN) := by
   obtain_dep ⟨iw,_,id,hJ,_,B,_,_,_,_,_,hb,_,_,_,tasks,_⟩ := ground
   intro u hu

@@ -21,7 +21,7 @@ private set_predicate ct_sharp_family_native_d / ct_sharp_family_m (ω B μ κ D
 
 end
 
-private theorem ct_sharp_family_sat_l (Z : M.Models ZF) {n} (ρ : Env M n) (ω B μ κ D : Term n) :
+private theoremₛ ct_sharp_family_sat_l (Z : M.Models ZF) {n} (ρ : Env M n) (ω B μ κ D : Term n) :
     Formula.satisfies ρ (ct_sharp_family_m ω B μ κ D) ↔
       ∀ δ, M.mem δ (κ.eval ρ) → M.mem (ω.eval ρ) δ →
         M.IsRegularCardinal (kp_pair_l (ZF.modelsKP Z)) δ → M.mem (μ.eval ρ) δ →
@@ -37,7 +37,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 先由地面测度选定实数 sharp。将它的塔像放到指定检查高度，
     由塔扩张的精确实数集和序数界读取短层证书。 -/
-theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
     (std : Omega_std_d ω)
     (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)

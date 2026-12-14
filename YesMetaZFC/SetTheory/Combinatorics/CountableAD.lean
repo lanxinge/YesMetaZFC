@@ -14,11 +14,11 @@ private set_predicate Fe_row_range_d / fe_row_range_m (ω f i A) in M using I :=
     Formula.satisfies_orderedPairMem_iff(p, x, f)⟫
 
 /-- 自然数对的内部单射把互不相交的无限行送到自然数集内。 -/
-theorem fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
+theoremₛ fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     ∃ A, Fe_ad_d I ω A ∧ M.Equinumerous I ω A := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct h I ω ω
+  obtainₛ P, hP := ⟪ω × ω⟫ using I
   have le := ZF.exists_inclusionInjection h I (source := ω) (target := ω) (fun _ => id)
   obtain ⟨f, hf⟩ := ZF.countable_product_l I h hw le le hP
   let φ : BinarySchema 2 := {code := closedₛ (fe_row_range_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -29,15 +29,15 @@ theorem fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
   obtain ⟨A, q, hq, read⟩ := ZFC.collect_choice_l I Z φ ρ ω (by
     intro i hi
     obtain ⟨W, hW⟩ := ZF.exists_cartesianRow h I i ω
-    obtain ⟨g, hg⟩ := ZF.exists_restriction h I f W
+    obtainₛ g, hg := ⟪f ↾ W⟫ using I
     have gt := hg.isSetFunctionFromTo hf.1 (sub hi hW)
-    obtain ⟨B, hB⟩ := ZF.exists_range_of_setFunction h I gt.1 gt.2.1
+    obtainₛ B, hB := ⟪ranₛ(g)⟫
     exact ⟨B, (sat i B).mpr fun x => (hB x).trans ⟨fun ⟨p, hx⟩ => by
       obtain ⟨hp, hx⟩ := (hg.2 p x).mp hx
       obtain ⟨j, hj, hp⟩ := (hW p).mp hp
       exact ⟨j, hj, p, hp, hx⟩,
       fun ⟨j, hj, p, hp, hx⟩ => ⟨p, (hg.2 p x).mpr ⟨(hW p).mpr ⟨j, hj, hp⟩, hx⟩⟩⟩⟩)
-  obtain ⟨B, hB⟩ := ZF.exists_range_of_setFunction h I hq.1 hq.2.1
+  obtainₛ B, hB := ⟪ranₛ(q)⟫
   have qB : M.IsSetFunctionFromTo I q ω B := ⟨hq.1, hq.2.1, fun i hi =>
     (hq.2.2 i hi).imp fun X hx => ⟨(hB X).mpr ⟨i, hx.2⟩, hx.2⟩⟩
   have src {i X} (hx : M.PairMember I i X q) := (sat i X).mp (read i X hx)
@@ -49,7 +49,7 @@ theorem fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     exact (I.injective hp (e.symm ▸ hr)).1
   have bω {i X} (ix : M.PairMember I i X q) : M.Equinumerous I ω X := by
     obtain ⟨W, hW⟩ := ZF.exists_cartesianRow h I i ω
-    obtain ⟨g, hg⟩ := ZF.exists_restriction h I f W
+    obtainₛ g, hg := ⟪f ↾ W⟫ using I
     have gt := hg.isSetFunctionFromTo hf.1 (sub (qB.input_mem_of_pairMember ix) hW)
     have out {p x} (hx : M.PairMember I p x g) : M.mem x X := by
       obtain ⟨hp, hx⟩ := (hg.2 p x).mp hx
@@ -60,7 +60,7 @@ theorem fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
         hf.2 p r x ((hg.2 p x).mp hx).2 ((hg.2 r x).mp hy).2⟩, fun x hx => ?_⟩
     obtain ⟨j, hj, p, hp, hx⟩ := (src ix x).mp hx
     exact ⟨p, (hW p).mpr ⟨j, hj, hp⟩, (hg.2 p x).mpr ⟨(hW p).mpr ⟨j, hj, hp⟩, hx⟩⟩
-  obtain ⟨O, hO⟩ := KP.exists_empty K
+  obtainₛ O, hO := ⟪∅[M]⟫
   refine ⟨B, ⟨?_, ?_⟩, q, ⟨qB, ?_⟩, fun X hx => ((hB X).mp hx).imp fun i hi =>
     ⟨qB.input_mem_of_pairMember hi, hi⟩⟩
   · intro X hx

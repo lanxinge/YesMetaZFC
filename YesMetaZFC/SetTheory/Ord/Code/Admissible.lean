@@ -10,7 +10,7 @@ universe u v
 variable {M : Structure.{u}} {L : Structure.{v}}
 
 /-- KP 加分离中的集合良序有实际的序数坍塌和双射图。 -/
-theorem wc_wellorder_l (K : L.Models KP) (sep : Sep_schema_d L) {X R : L.Domain}
+theoremₛ wc_wellorder_l (K : L.Models KP) (sep : Sep_schema_d L) {X R}
     (o : L.IsSetCodedWellOrder (kp_pair_l K) R X) :
     ∃ A F, L.IsOrdinal A ∧ L.IsSetBijectionFromTo (kp_pair_l K) F X A ∧
       ∀ a b x y, Rd_entry_d a x F → Rd_entry_d b y F → (Rd_entry_d a b R ↔ L.mem x y) := by
@@ -52,14 +52,14 @@ theorem wc_wellorder_l (K : L.Models KP) (sep : Sep_schema_d L) {X R : L.Domain}
     (fun h => h.elim Or.inr (fun yx => (min y yB yx).elim))⟩
 
 /-- 方块和坍塌都在弱模型中构造。背景只用于确定有界配对比较是良序。 -/
-theorem oc_admissible_square_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_d L)
+theoremₛ oc_admissible_square_l (Z : M.Models ZF) (K sep)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a v, M.mem v (e a) ↔ ∃ b, L.mem b a ∧ e b = v)
-    {t : L.Domain} (ot : L.IsOrdinal t) :
+    {t} (ot : L.IsOrdinal t) :
     ∃ X η F, Oc_square_d t X η F ∧ L.IsSetBijectionFromTo (kp_pair_l K) F X η := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain ⟨X,pr⟩ := KP.kprod_exists_l K t t
+  obtainₛ X, pr := ⟪t ×ₖ t⟫
   have g := (oc_grid_read_l K.1 (KP.exists_pair K)).mpr pr
   let ρ : Env L 1 := ⟨fun _ => t,fun _ => t⟩
   let φ : Delta0BinarySchema 1 := {

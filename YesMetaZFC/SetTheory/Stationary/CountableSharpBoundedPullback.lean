@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 给定偏序大小界 ν，在地面先固定实际拉回及其序数互补树。
     对全部大小至多 ν 的偏序统一产生名字预算，新输入沿同一张地面有限表求值。 -/
-theorem cr_lr_bounded_trees_l {ω η o κ δ ζ m ν : M.Domain}
+theoremₛ cr_lr_bounded_trees_l {ω η o κ δ ζ m ν}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
     (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
     (meas : Measurable_d I m) (acc : Acc M.mem m)
@@ -72,8 +72,8 @@ theorem cr_lr_bounded_trees_l {ω η o κ δ ζ m ν : M.Domain}
   · intro Q R qν ord G gen
     obtain_dep ⟨f,fq⟩ := qν
     obtain ⟨i,iν⟩ := νκ
-    obtain_dep ⟨S,prod⟩ := ZF.exists_cartesianProduct Z I ω Q
-    obtain_dep ⟨W,power⟩ := ZF.exists_powerSet Z S
+    obtainₛ S, prod := ⟪ω × Q⟫ using I
+    obtainₛ W, power := ⟪𝒫(S)⟫
     have sκ := ZF.infinite_product_l I Z hw inf wκ (ZF.exists_compositionInjection Z I fq iν) prod
     obtain_dep ⟨μ,μβ,size⟩ := ZF.strong_power_bound_l I Z strongβ κβ sκ power
     let E := extension_l M Z Q R Q G

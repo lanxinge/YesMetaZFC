@@ -7,13 +7,13 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
-theorem cl_height0_delta_l {n} (D ω k : Term n) : (cl_upper_height_m D ω k).IsDelta0 :=
+theoremₛ cl_height0_delta_l {n} (D ω k : Term n) : (cl_upper_height_m D ω k).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.conj (KP.ord0_delta_l ..)
     (.forallMem _ (.imp (KP.ord0_delta_l _) (.iff (.mem ..) (.existsMem _ (co_inj0_delta_l ..)))))))
 
-theorem cl_height0_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_height0_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (ef : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {D ω κ : W.Domain} : Cl_upper_height_d D ω κ ↔ Cl_upper_height_d (e D) (e ω) (e κ) := by
+    {D ω κ} : Cl_upper_height_d D ω κ ↔ Cl_upper_height_d (e D) (e ω) (e κ) := by
   let ρ : Env W 3 := ⟨Fin.cases D (Fin.cases ω (fun _ => κ)),fun _ => D⟩
   exact (cl_upper_height_sat_l k ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((delta0_image_l e ei ef (cl_height0_delta_l ..) ρ).trans (cl_upper_height_sat_l K (image_env_l e ρ) ..))
@@ -26,14 +26,14 @@ set_predicate Cl_record0_d / cl_record0_m (ω z δ a p v:19) in M using K,K.1 :=
       rt_tuple0_sat_l(consₛ(D,consₛ(v[8] ,constₛ(1,v[16] ))),p) ∧
       Co_member0_d(v[9] ,D,S) ∧ Cl_upper_height_d(D,ω,v[7] )⟫
 
-theorem cl_record0_delta_l {n} (ω z δ a p : Term n) (v : Fin 19 → Term n) :
+theoremₛ cl_record0_delta_l {n} (ω z δ a p : Term n) (v : Fin 19 → Term n) :
     (cl_record0_m ω z δ a p v).IsDelta0 := by
   refine .conj (co_strength_check0_delta_l ..) (.conj (.atom ..) (.conj (.atom ..) (.conj (.atom ..)
     (.conj (rd_entry0_delta_l ..) ?_))))
   iterate 4 apply Formula.IsDelta0.existsMem
   exact .conj (rt_tuple0_delta_l ..) (.conj (co_member0_delta_l ..) (cl_height0_delta_l ..))
 
-theorem cl_record0_iff_l (K : M.Models KP) {ω z δ a p : M.Domain} {v : Fin 19 → M.Domain} :
+theoremₛ cl_record0_iff_l (K) {ω z δ a p : M.Domain} {v : Fin 19 → M.Domain} :
     Cl_record0_d ω z δ a p v ↔ Cl_limit_record_d ω z δ a p v := by
   constructor
   · rintro ⟨h,zv,dv,av,edge,_,_,D,_,_,_,S,_,tag,model,height⟩
@@ -45,8 +45,7 @@ theorem cl_record0_iff_l (K : M.Models KP) {ω z δ a p : M.Domain} {v : Fin 19 
     exact_pack ⟨h,zv,dv,av,edge,A,ha,D,da,B,hb,S,sb,tag,model,height⟩
 
 /-- 根模型两坐标受其原配对码界定，整个原档案可沿成员满嵌入双向运输。 -/
-theorem cl_limit_record_image_l (K : M.Models KP) (k : W.Models KP)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
+theoremₛ cl_limit_record_image_l (K k e ei)
     (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
     {ω z δ a p : W.Domain} {v : Fin 19 → W.Domain} :
     Cl_limit_record_d ω z δ a p v ↔ Cl_limit_record_d (e ω) (e z) (e δ) (e a) (e p) (fun i => e (v i)) := by
@@ -60,9 +59,8 @@ theorem cl_limit_record_image_l (K : M.Models KP) (k : W.Models KP)
   exact (cl_record0_iff_l k).symm.trans (source.symm.trans
     ((delta0_image_l e ei full (cl_record0_delta_l ..) ρ).trans (target.trans (cl_record0_iff_l K))))
 
-theorem cl_tuple_image_l (ext : Extensional M) (wk : Extensional W)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
+theoremₛ cl_tuple_image_l (ext : Extensional M) (wk : Extensional W)
+    (e ei full)
     {n : Nat} {v : Fin (n+1) → W.Domain} {p : W.Domain} :
     Rt_tuple_d v p ↔ Rt_tuple_d (fun i => e (v i)) (e p) := by
   let ρ : Env W (n+1) := ⟨v,fun _ => p⟩
@@ -72,9 +70,8 @@ theorem cl_tuple_image_l (ext : Extensional M) (wk : Extensional W)
       (rt_tuple0_sat_l ext (image_env_l e (ρ.push p)) t .newest))
 
 /-- 只要原配对本身已在工作模型，其两个坐标也有实际原像。 -/
-theorem cl_pair_coordinates_l (e : W.Domain → M.Domain)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {p : W.Domain} {x y : M.Domain} (tag : KPair_d M (e p) x y) : (∃ a, e a = x) ∧ (∃ b, e b = y) := by
+theoremₛ cl_pair_coordinates_l (e full)
+    {p} {x y} (tag : KPair_d M (e p) x y) : (∃ a, e a = x) ∧ (∃ b, e b = y) := by
   have own t (ht : t = x ∨ t = y) : ∃ a, e a = t := by
     obtain_dep ⟨w,wp,tw⟩ := (kpair_union_l M tag t).mpr ht
     obtain ⟨u,_,rfl⟩ := (full p w).mp wp
@@ -82,9 +79,8 @@ theorem cl_pair_coordinates_l (e : W.Domain → M.Domain)
   exact ⟨own x (.inl rfl),own y (.inr rfl)⟩
 
 /-- 归档元组在模型内时，所有外部读出的坐标都有实际原像。 -/
-theorem cl_tuple_coordinates_l (e : W.Domain → M.Domain)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {n : Nat} {v : Fin (n+1) → M.Domain} {p : W.Domain} (tag : Rt_tuple_d v (e p)) :
+theoremₛ cl_tuple_coordinates_l (e full)
+    {n} {v} {p} (tag : Rt_tuple_d v (e p)) :
     ∃ w : Fin (n+1) → W.Domain, (fun i => e (w i)) = v := by
   induction n generalizing p with
   | zero =>
@@ -96,10 +92,8 @@ theorem cl_tuple_coordinates_l (e : W.Domain → M.Domain)
     exact ⟨Fin.cases a w,funext (Fin.cases ea (fun i => congrFun ew i))⟩
 
 /-- 原加强档案全部列和上方载体的成员约束都随成员满包含双向保持。 -/
-theorem cl_chain_archive_image_l (K : M.Models KP) (k : W.Models KP)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {ω z c κ J a q : W.Domain} {v : Fin 19 → W.Domain} :
+theoremₛ cl_chain_archive_image_l (K k e ei full)
+    {ω z c κ J a q} {v} :
     Cl_chain_archive_d ω z c κ J a q v ↔
       Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) (fun i => e (v i)) := by
   let ρ : Env W 19 := ⟨v,fun _ => q⟩
@@ -137,10 +131,8 @@ theorem cl_chain_archive_image_l (K : M.Models KP) (k : W.Models KP)
     exact ⟨w 0,(tuple _).mpr tag,fun i => (image_member_l e ei full).mp (own i),check.mpr cert,(shape _).mpr sh⟩
 
 /-- 任意目标档案的原上方条件码在源中时，全部列随原上方载体回收。 -/
-theorem cl_chain_archive_pull_l (K : M.Models KP) (k : W.Models KP)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {ω z c κ J a q : W.Domain} {v : Fin 19 → M.Domain}
+theoremₛ cl_chain_archive_pull_l (K k e ei full)
+    {ω z c κ J a q} {v}
     (h : Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) v) :
     ∃ w, Cl_chain_archive_d ω z c κ J a q w ∧ ∀ i, e (w i) = v i := by
   obtain_dep ⟨D,tag,own,cert,shape⟩ := h

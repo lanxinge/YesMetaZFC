@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 整个函数族的正规超幂在背景内部坍塌。旧低秩层逐点固定，
 恒等代表坍塌为原临界点，常值临界点则严格增长。 -/
-theorem nm_rank_step_l {ω κ U V c X R : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
+theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
     (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
     (rank : V_d I κ V) (source : Smem_d I c X R) (trans : M.TransitiveSet X) (inκ : M.mem κ X) :
@@ -24,10 +24,10 @@ theorem nm_rank_step_l {ω κ U V c X R : M.Domain} (hw : M.IsOmega ω) (wκ : M
       (∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ B, Rd_entry_d x B i ∧ Rd_entry_d B y F) ∧
       Rd_entry_d κ K j ∧ M.mem κ K ∧
       ∀ x, M.mem x X → M.mem x V → Rd_entry_d x x j := by
-  obtain_dep ⟨G,space⟩ := ZF.exists_functionSpace Z I κ X
+  obtainₛ G, space := ⟪κ ⟶ X⟫ using I
   have funs f (hf : M.mem f G) := fn0_of_function_l (ZF.modelsKP Z) ((space f).mp hf)
   have constant x (hx : M.mem x X) : ∃ f, M.mem f G ∧ Rs_const_d κ x f := by
-    obtain_dep ⟨f,hf,spec⟩ := ZF.exists_constantFunction Z I (source := κ) hx
+    obtainₛ f, hf, spec := ⟪κ ↦ x⟫ using I via hx
     exact ⟨f,(space f).mpr hf,fun i hi => (spec i x).mpr ⟨hi,rfl⟩⟩
   obtain_dep ⟨b,p,C,T,model⟩ := rp_model_exists_l I Z hU.1.base_l funs
     ((constant κ inκ).imp fun _ h => h.1) R

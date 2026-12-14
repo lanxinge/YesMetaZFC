@@ -18,9 +18,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem er_copy_measure_l
-    {ω c N T c' N' T' σ X R Y S π Γ Γ' k k' κ κ' z z' n m d d' y y'
-      F F' b b' u u' D E i i' t t' U V A A' B B' : M.Domain}
+theoremₛ er_copy_measure_l
+    {ω c N T c' N' T' σ X R Y S π Γ Γ' k k' κ κ' z z' n m d d' y y' F F' b b' u u' D E i i' t t' U V A A' B B'}
     (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
     (map : Smap_d I ω c c' N N' σ) (ext : Rf_ext_d I N T)
     (agree : Er_agree_d I ω N T κ z Γ X R k)
@@ -88,8 +87,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_code_d.copy_l
-    {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' z z' L L' a a' o o' n : M.Domain}
+theoremₛ Er_code_d.copy_l
+    {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' z z' L L' a a' o o' n}
     (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
     (map : Smap_d I ω c c' N N' σ)
     (hN : (smdl_structure_l I (R := T) mx.2.1).Models KP)

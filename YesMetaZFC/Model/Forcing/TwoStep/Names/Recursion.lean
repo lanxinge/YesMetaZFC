@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 
 section _merged_0_Syntax
@@ -51,7 +51,7 @@ private set_predicate curry_unique_native_d / curry_unique_m (B C x) in M satisf
 
 end
 
-theorem curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Domain) :
+theoremₛ curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Domain) :
     ∀ s t, Curry_d M B C x s → Curry_d M B C x t → s = t := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
   let φ : UnarySchema 2 := { code := closedₛ curry_unique_m (.bound 2) (.bound 1) .newest }
@@ -72,7 +72,7 @@ theorem curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Domain
     exact hE.eq_of_same_members s t (fun v => ⟨sub hH hJ hs ht v, sub hJ hH ht hs v⟩)))
   exact fun s t hs ht => (hφ x).mp (hall x) s t ⟨hs, ht⟩
 
-theorem curry_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {B C x t} (h : Curry_d M B C x t) (v) :
+theoremₛ curry_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {B C x t} (h : Curry_d M B C x t) v :
     M.mem v t ↔ ∃ a c u p s k, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧
       Curry_d M B C a u ∧ Nkpair_d M B u s k ∧ KPair_d M v k p := by
   obtain_dep ⟨H, hH, ht⟩ := h
@@ -85,7 +85,7 @@ theorem curry_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {B C x t} (h : Curry
     have he := curry_unique_l M hE hI B C a u u' hau ⟨H, hH, hau'⟩
     exact ((hH.2 x t ht).2 v).mpr ⟨a, c, u', p, s, k, hac, hc, hcp, hau', he ▸ hk, hv⟩
 
-theorem curry_union_l (hE : Extensional M) (hI : Mem_ind_d M) {B C A H}
+theoremₛ curry_union_l (hE hI) {B C A H}
     (hA : ∀ J, M.mem J A → Curry_graph_d M B C J) (hH : M.IsUnionOf H A) : Curry_graph_d M B C H := by
   constructor
   · intro v hv
@@ -107,7 +107,7 @@ theorem curry_union_l (hE : Extensional M) (hI : Mem_ind_d M) {B C A H}
         have he := curry_unique_l M hE hI B C a u u' ⟨F, hA F hF, hau⟩ ⟨J, hj, hau'⟩
         exact ((hj.2 x t ht).2 v).mpr ⟨a, c, u', p, s, k, hac, hc, hcp, hau', he ▸ hk, hv⟩
 
-theorem curry_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
+theoremₛ curry_adjoin_l (hE hI)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) (hU : ∀ F, ∃ S, M.IsUnionOf S F)
     {B C H x t} (hH : Curry_graph_d M B C H) (ht : Curry_step_d M B C H x t) : Curry_d M B C x t := by
   obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l M hE hP).total x t
@@ -146,8 +146,8 @@ theorem curry_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
     · balance [step, hH.2]
     · exact step ht
 
-theorem curry_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (hP : ∀ a b, ∃ p, Pair_d M p a b) {B C x t} (h : Curry_d M B C x t) (k p) :
+theoremₛ curry_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
+    (hP : ∀ a b, ∃ p, Pair_d M p a b) {B C x t} (h : Curry_d M B C x t) k p :
     Entry_d M k p t ↔ ∃ a c u s, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧
       Curry_d M B C a u ∧ Nkpair_d M B u s k := by
   constructor

@@ -6,7 +6,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Domain}
+theoremₛ di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Domain}
     {relation : M.Domain → M.Domain → Prop}
     (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C S) (hf : Fn0_d A Y f)
     (comm : ∀ x y u v, Rd_entry_d x y T → Rd_entry_d x u f → Rd_entry_d y v f → u = v)
@@ -44,7 +44,7 @@ theorem di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Dom
         (fiber x y i u v hxi hyi hxu hyv).2)
 
 /-- 同一指标上的相容分量嵌入诱导两个实际直极限之间的关系嵌入。 -/
-theorem di_copy_l (Z : M.Models ZF) {J L A p H R q C S A' p' H' R' q' C' S' f : M.Domain}
+theoremₛ di_copy_l (Z : M.Models ZF) {J L A p H R q C S A' p' H' R' q' C' S' f}
     (s : Di_system_d J L A p H R) (t : Di_system_d J L A' p' H' R')
     (l : Di_limit_d A p H R q C S) (l' : Di_limit_d A' p' H' R' q' C' S')
     (f_inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f A A')
@@ -91,7 +91,7 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem di_limit_iso_l {A p T R q C S Y V e r : M.Domain} (limit : Di_limit_d A p T R q C S)
+theoremₛ di_limit_iso_l {A p T R q C S Y V e r} (limit : Di_limit_d A p T R q C S)
     (he : M.IsSetBijectionFromTo I e C Y) (hr : Fn0_d A Y r)
     (rs : ∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ x, Rd_entry_d a x q ∧ Rd_entry_d x y e)
     (rel : M.IsSetRelationOn I V Y)

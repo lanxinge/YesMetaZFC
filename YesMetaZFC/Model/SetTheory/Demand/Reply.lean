@@ -6,7 +6,7 @@ import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Relations.OmegaCut
 import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 同一树中两组辅助字母的最小载体
 
@@ -27,13 +27,13 @@ set_predicate Td_letter_check_d / td_letter_m (S z) in M using side satisfies td
   ⟪∃ q ∈ S, ∃ i p x a b t, rd_entry0_sat_l(i, p, q) ∧ kpair0_sat_l(p, x, t) ∧
     kpair0_sat_l(t, a, b) ∧ Formula.satisfies_extensionalEq_iff_eq(z, (if side then b else a))⟫
 
-theorem td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side : Bool) (S z : Term d) :
+theoremₛ td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side : Bool) (S z : Term d) :
     Formula.satisfies ρ (td_letter_m side S z) ↔ Td_letter_d side (S.eval ρ) (z.eval ρ) := by
   simp (disch := assumption) only [td_letter_read_l (side := side), Td_letter_check_d, Td_letter_d]
   exact ⟨fun ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩ => ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩,
       fun ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩ => ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩⟩
 
-theorem Td_letter_d.mem_l {side : Bool} {S z X : M.Domain}
+theoremₛ Td_letter_d.mem_l {side} {S z X}
     (h : Td_letter_d side S z) (trans : M.TransitiveSet X) (hS : M.mem S X) : M.mem z X := by
   obtain_dep ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩ := h
   have hqX := trans S hS q hq
@@ -45,9 +45,9 @@ theorem Td_letter_d.mem_l {side : Bool} {S z X : M.Domain}
   | true => exact eq.symm ▸ pair.2
 
 /-- 实际出现值的全部见证都在树的传递容器中，无需源的替换或幂集。 -/
-theorem td_letter_source_l {X : M.Domain} (trans : M.TransitiveSet X)
-    (nx : Nonempty {x // M.mem x X}) (hE : Extensional M) {d}
-    (ρ : Env (rt_model_l X nx) d) (side : Bool) (S z : Term d) :
+theoremₛ td_letter_source_l .. (trans)
+    (nx : Nonempty {x // M.mem x X}) (hE)
+    (ρ : Env (rt_model_l X nx) d) (side S z) :
     Formula.satisfies ρ (td_letter_m side S z) ↔ Td_letter_d side (S.eval ρ).val (z.eval ρ).val := by
   have entry {n} (η : Env (rt_model_l X nx) n) (a b f : Term n) :
       Formula.satisfies η (rd_entry0_m a b f) ↔
@@ -81,7 +81,7 @@ set_predicate Td_alphabet_d / td_alphabet_m (S A B) in M :=
   ⟪(∀ z, z ∈ A ↔ td_letter_sat_l[false] (S, z)) ∧ (∀ z, z ∈ B ↔ td_letter_sat_l[true] (S, z))⟫
 
 /-! 同一树上的最小字母域由外延性唯一确定。 -/
-theorem Td_alphabet_d.ext_l (hE : Extensional M)
+theoremₛ Td_alphabet_d.ext_l (hE)
     {S A B A' B' : M.Domain}
     (h : Td_alphabet_d S A B) (h' : Td_alphabet_d S A' B') :
     A = A' ∧ B = B' := by
@@ -96,22 +96,19 @@ theorem Td_alphabet_d.ext_l (hE : Extensional M)
       fun hz => (h.2 z).mpr ((h'.2 z).mp hz)⟩
 
 /-- 两个最小辅助字母载体由同一树的传递闭包内实际分离。 -/
-theorem td_alphabet_exists_l (hZF : M.Models ZF) (S : M.Domain) : ∃ A B, Td_alphabet_d S A B := by
+theoremₛ td_alphabet_exists_l (hZF : M.Models ZF) (S : M.Domain) : ∃ A B, Td_alphabet_d S A B := by
   obtain_dep ⟨T,trans,hST,_⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF S
   have build (side : Bool) : ∃ A, ∀ z, M.mem z A ↔ Td_letter_d side S z := by
-    let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
-    let φ : UnarySchema 1 := { code := closedₛ td_letter_m side (.bound 1) .newest }
-    obtain_dep ⟨A,ha⟩ := ZF.separation_exists_d hZF φ ρ T
+    obtainₛ A, ha := ⟪z ∈ T | td_letter_sat_l[side] (S, z)⟫
     refine ⟨A,fun z => (ha z).trans ?_⟩
-    have read : φ.denote ρ z ↔ Td_letter_d side S z := readₛ td_letter_sat_l hZF.1 ..
-    exact ⟨fun hz => read.mp hz.2, fun hz => ⟨hz.mem_l trans hST,read.mpr hz⟩⟩
+    exact ⟨And.right, fun hz => ⟨hz.mem_l trans hST,hz⟩⟩
   obtain_dep ⟨A,ha⟩ := build false
   obtain_dep ⟨B,hb⟩ := build true
   exact ⟨A,B,ha,hb⟩
 
 /-- 同一完整节点的两张辅助图自动落在从该树恢复的对应最小字母载体。 -/
-theorem Td_alphabet_d.node_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {S A B k s a b : M.Domain} (alph : Td_alphabet_d S A B) (node : Tg_node_d I k S s a b) :
+theoremₛ Td_alphabet_d.node_l (I : kpair_convention_l.Interpretation M) (hE)
+    {S A B k s a b} (alph : Td_alphabet_d S A B) (node : Tg_node_d I k S s a b) :
     (∀ i z, Rd_entry_d i z a → M.mem z A) ∧ (∀ i z, Rd_entry_d i z b → M.mem z B) := by
   obtain_dep ⟨hs,ha,hb,q,hq,join⟩ := node
   have codes : I.Codes = KPair_d M := by
@@ -144,11 +141,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Td_alphabet_d.source_l
+theoremₛ Td_alphabet_d.source_l
     (hE : Extensional M)
-    {X : M.Domain} (trans : M.TransitiveSet X)
+    {X} (trans : M.TransitiveSet X)
     (nx : Nonempty {x : M.Domain // M.mem x X})
-    {S A B : M.Domain} (hS : M.mem S X) (hA : M.mem A X) (hB : M.mem B X)
+    {S A B} (hS : M.mem S X) (hA : M.mem A X) (hB : M.mem B X)
     (alphabet : Td_alphabet_d S A B) :
     Td_alphabet_d (M := rt_model_l X nx)
       ⟨S, hS⟩ ⟨A, hA⟩ ⟨B, hB⟩ := by
@@ -175,12 +172,12 @@ theorem Td_alphabet_d.source_l
     change M.mem z.val B ↔ Td_letter_d (M := N) true ⟨S, hS⟩ z
     exact (alphabet.2 z.val).trans (letter true z).symm
 
-theorem Td_alphabet_d.carrier_mem_l
+theoremₛ Td_alphabet_d.carrier_mem_l
     (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF)
-    {δ V S T A B : M.Domain} (hV : V_d I δ V)
+    {δ V S T A B} (hV : V_d I δ V)
     (hδ : M.IsLimitOrdinal δ) (hT : M.mem T V)
     (transT : M.TransitiveSet T) (hST : M.mem S T)
-    (alphabet : Td_alphabet_d S A B) :
+    (alphabet) :
     M.mem A V ∧ M.mem B V := by
   obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hT
   have hPm : M.mem P V := by balance [v_power_mem_l]
@@ -197,11 +194,10 @@ theorem Td_alphabet_d.carrier_mem_l
 
 先把根的幂集放回同一极限层，再从该幂集的层展开取得一个传递层；
 这样不需要外部可数性或额外的传递闭包假设。 -/
-theorem Td_alphabet_d.carrier_mem_rank_l
-    (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF)
-    {δ V S A B : M.Domain} (hV : V_d I δ V)
-    (hδ : M.IsLimitOrdinal δ) (hS : M.mem S V)
-    (alphabet : Td_alphabet_d S A B) :
+theoremₛ Td_alphabet_d.carrier_mem_rank_l
+    (I hZF)
+    .. (hV hδ) (hS : M.mem S V)
+    (alphabet) :
     M.mem A V ∧ M.mem B V := by
   obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hS
   have hPV : M.mem P V := by balance [v_power_mem_l]
@@ -245,7 +241,7 @@ set_predicate Td_tree_formula_d / td_tree_m (ω A S) in M using I satisfies td_t
     OrderedPairConvention.Interpretation.satisfies_code_iff(t, a, b))) ∧ (∀ q ∈ S, ∀ t n, n ∈ ω →
     tg_graph_sat_l(n, t) → t ⊆ q → t ∈ S)⟫
 
-theorem td_tree_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ td_tree_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (ω A S : Term d) :
     Formula.satisfies ρ (td_tree_m ω A S) ↔ Td_tree_d I (ω.eval ρ) (A.eval ρ) (S.eval ρ) := by
   simp only [td_tree_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
@@ -256,8 +252,8 @@ theorem td_tree_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensiona
     fun h => ⟨h.nodes,fun q hq t n => h.restriction q t n hq⟩⟩
 
 /-- 原有限列空间、笛卡尔积及树封闭性实际产生内在树证书。 -/
-theorem td_tree_of_l (I : kpair_convention_l.Interpretation M)
-    {ω X A B P Y F S : M.Domain} (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
+theoremₛ td_tree_of_l (I)
+    {ω X A B P Y F S} (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (pair : M.IsCartesianProduct I P A B) (triple : M.IsCartesianProduct I Y X P) : Td_tree_d I ω X S := by
   refine ⟨?_,?_⟩
   · intro q hq
@@ -276,11 +272,11 @@ theorem td_tree_of_l (I : kpair_convention_l.Interpretation M)
     exact tree.2 q hq t ((space t).mpr ⟨n,hn,ft⟩) sub
 
 /-- 真正秩层对已有对象的子集封闭，完整有限限制因而能双向读出。 -/
-theorem td_tree_source_l {X : M.Domain} (trans : M.TransitiveSet X)
-    (nx : Nonempty {x // M.mem x X}) (hE : Extensional M)
+theoremₛ td_tree_source_l {X} (trans : M.TransitiveSet X)
+    (nx : Nonempty {x // M.mem x X}) (hE)
     (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
     (subsets : ∀ a b, M.mem a X → M.MemberSubset b a → M.mem b X)
-    {d} (ρ : Env (rt_model_l X nx) d) (ω A S : Term d) :
+    {d} (ρ : Env (rt_model_l X nx) d) (ω A S) :
     Formula.satisfies ρ (td_tree_m ω A S) ↔
       Td_tree_d (kpair_interpretation_l M hE hP) (ω.eval ρ).val (A.eval ρ).val (S.eval ρ).val := by
   let I := kpair_interpretation_l M hE hP
@@ -321,12 +317,12 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 内在树实际恢复通常表示，并使两个辅助域恰为该树的最小出现域。 -/
-theorem Td_tree_d.space_l {ω X S : M.Domain} (tree : Td_tree_d I ω X S) (hω : M.IsOmega ω) :
+theoremₛ Td_tree_d.space_l {ω X S} (tree : Td_tree_d I ω X S) (hω : M.IsOmega ω) :
     ∃ A B P Y F, Td_alphabet_d S A B ∧ M.IsCartesianProduct I P A B ∧
       M.IsCartesianProduct I Y X P ∧ Fseq_space_d I ω Y F ∧ Tree_d F S := by
   obtain_dep ⟨A,B,alph⟩ := td_alphabet_exists_l hZF S
-  obtain_dep ⟨P,pair⟩ := ZF.exists_cartesianProduct hZF I A B
-  obtain_dep ⟨Y,triple⟩ := ZF.exists_cartesianProduct hZF I X P
+  obtainₛ P, pair := ⟪A × B⟫ using I
+  obtainₛ Y, triple := ⟪X × P⟫ using I
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hω Y
   have members q (hq : M.mem q S) : M.mem q F := by
     obtain_dep ⟨n,hn,graph,triples⟩ := tree.nodes q hq
@@ -369,7 +365,7 @@ set_predicate Td_pending_query_d / td_pending_query0_m (ω A e n j U D k q) boun
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_pending_source_l {ν X : M.Domain} (rank : V_d I ν X)
+theoremₛ td_pending_source_l {ν X} (rank : V_d I ν X)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (ω A k S p : Term d) :
     Formula.satisfies ρ (td_pending_m ω A k S p) ↔
       Td_pending_d I (ω.eval ρ).val (A.eval ρ).val (k.eval ρ).val (S.eval ρ).val (p.eval ρ).val := by
@@ -389,14 +385,14 @@ theorem td_pending_source_l {ν X : M.Domain} (rank : V_d I ν X)
     fun ⟨z,hz,letter⟩ => ⟨⟨z,(hz.mem_l M trans (p.eval ρ).property).2⟩,hz,letter⟩⟩
 
 /-- 已选第一辅助字母真实出现，完整树的限制封闭性因此给出空根。 -/
-theorem Td_pending_d.root_l {ω A k S p e : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Td_pending_d.root_l {ω A k S p e} (hω : M.IsOmega ω)
     (pending : Td_pending_d I ω A k S p) (empty : ∀ x, ¬ M.mem x e) : M.mem e S := by
   obtain_dep ⟨tree,z,_,q,i,t,x,a,b,v,hq,_⟩ := pending
   exact tree.restriction q e e hq (num_mem_l hZF.1 hω (show Num_d 0 e from empty))
     (tg_graph_empty_l I empty) (fun x hx => (empty x hx).elim)
 
 /-- 查询码保留原第一字母表 A；不依赖所选 z 或具体实现模型。 -/
-theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tt_demand_pending_query_l {ω A e n j U D k} (hω)
     (hn : M.mem n ω) (he : M.mem e n) (hj : M.mem j n)
     (pool : Tt_pool_d I ω n U D) (hωU : M.mem ω U) (hAU : M.mem A U) (hk : M.mem k U) :
     ∃ q, Td_pending_query_d I ω A e n j U D k q := by
@@ -407,7 +403,7 @@ theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega
   obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i => (I).total (a i) (a i))
   obtain_dep ⟨J,column,original,params⟩ := columns U N names v
     (fun i => (names (v i)).mpr (Or.inr (Or.inr ⟨a i,ha i,hv i⟩)))
-  obtain ⟨z₀,empty⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z₀, empty := ⟪∅[M]⟫
   have base : Sfm_d I ω z₀ z₀ := ⟨num_mem_l hZF.1 hω (show Num_d 0 z₀ from empty),
     Structure.IsSequenceOfLength.empty I empty,fun _ _ h => h.elim fun p hp => (empty p hp.2).elim⟩
   let φ : Formula 1 5 := td_pending_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
@@ -434,7 +430,7 @@ theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega
   have vars i x (hx : Rd_entry_d i x r) : Rd_entry_d i x f₁ :=
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have constants i : Rd_entry_d (σ i) (a i) f₁ := value (σ i) (v i) (a i) (params i) (Or.inr (Or.inr (hv i)))
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   have hf₁ := (hE f₁).mpr ff₁
   let nx : Nonempty {x // M.mem x X} := ⟨⟨S,(type.tuple.bound_l rS).2⟩⟩
   let ρ : Env (rt_model_l X nx) 5 := ⟨fun i =>
@@ -452,12 +448,11 @@ theorem tt_demand_pending_query_l {ω A e n j U D k : M.Domain} (hω : M.IsOmega
       ((sc_sat_decode_l I hZF hω code).trans read)))
 
 /-- 同一实际树、元组和已选 z 直接生成含完整待回应查询的真实类型。 -/
-theorem tt_demand_pending_realize_l
-    {ω e n j U k ν X c R r δ S p z U₁ U₂ A P Y F : M.Domain}
-    (hω : M.IsOmega ω) (hn : M.mem n ω) (he : M.mem e n) (hj : M.mem j n)
-    (rank : V_d I ν X) (model : Smem_d I c X R) (tuple : Fn0_d n X r)
+theoremₛ tt_demand_pending_realize_l
+    {ω e n j U k ν X c R r δ S p z U₁ U₂ A P Y F}
+    (hω hn he hj rank) (model : Smem_d I c X R) (tuple : Fn0_d n X r)
     (point : M.mem δ X) (constants : M.MemberSubset U X)
-    (hωU : M.mem ω U) (hAU : M.mem A U) (hk : M.mem k U)
+    (hωU hAU hk)
     (rS : Rd_entry_d e S r) (rp : Rd_entry_d j p r)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (pair : M.IsCartesianProduct I P U₁ U₂) (triple : M.IsCartesianProduct I Y A P)
@@ -483,13 +478,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem td_pending_query0_closed_l : td_pending_query0_m.FreeClosed := by
+theoremₛ td_pending_query0_closed_l : td_pending_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_pending_query0_m,Definitional.Formula.FreeClosed]
 
 noncomputable def td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula 1 d :=
   td_pending_query0_m.bind (fun i => [ω,A,e,n,j,U,D,k,q].get i)
 
-@[simp] theorem td_pending_query_m_freeClosed {d} (ω A e n j U D k q : Term d)
+@[simp] theoremₛ td_pending_query_m_freeClosed {d} (ω A e n j U D k q : Term d)
     (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (he : e.freeSupport = [])
     (hn : n.freeSupport = []) (hj : j.freeSupport = []) (hU : U.freeSupport = [])
     (hD : D.freeSupport = []) (hk : k.freeSupport = []) (hq : q.freeSupport = []) :
@@ -498,8 +493,8 @@ noncomputable def td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula
   exact Fin.cases hω (Fin.cases hA (Fin.cases he (Fin.cases hn (Fin.cases hj
     (Fin.cases hU (Fin.cases hD (Fin.cases hk (Fin.cases hq (fun i => Fin.elim0 i)))))))))
 
-theorem td_pending_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
-    (ω A e n j U D k q : Term d) :
+theoremₛ td_pending_query_sat_l (hKP : M.Models KP) .. (ρ : Env M d)
+    (ω A e n j U D k q) :
     Formula.satisfies ρ (td_pending_query_m ω A e n j U D k q) ↔
       Td_pending_query_d I (ω.eval ρ) (A.eval ρ) (e.eval ρ) (n.eval ρ)
         (j.eval ρ) (U.eval ρ) (D.eval ρ) (k.eval ρ) (q.eval ρ) := by
@@ -519,7 +514,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
 include hKP
 
-theorem Td_pending_query_d.scope_l {ω A e n j U D k q V W : M.Domain}
+theoremₛ Td_pending_query_d.scope_l {ω A e n j U D k q V W}
     (small : Tt_pool_d I ω n U D) (large : Tt_pool_d I ω n V W)
     (sub : M.MemberSubset U V) (query : Td_pending_query_d I ω A e n j U D k q) :
     Td_pending_query_d I ω A e n j V W k q := by
@@ -541,9 +536,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原 dcp 的实际类型消费原 subtype 查询，产生较低实现及严格高度下降。 -/
-theorem td_reply_read_l
-    {ω A k e j l n m κ τ U D V W B C v w b a z η Y c R r δ α q₁ q₂ q₃ : M.Domain}
-    {σ : Fin 7 → M.Domain}
+theoremₛ td_reply_read_l
+    {ω A k e j l n m κ τ U D V W B C v w b a z η Y c R r δ α q₁ q₂ q₃}
+    {σ}
     (hw : M.IsOmega ω) (prog : Ts_program_d hZF ω n b σ a z)
     (hY : V_d I η Y) (model : Smem_d I c Y R)
     (type : Tt_realized_d I ω c Y R n r δ U D v) (oldHeight : M.SuccessorOf η α)

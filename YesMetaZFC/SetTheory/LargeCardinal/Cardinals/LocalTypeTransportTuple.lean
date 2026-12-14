@@ -32,10 +32,10 @@ variable (hZF : M.Models ZF)
 
 include hZF in
 /-- 一个实际完整类型在无界多个高度重复；参数秩与所有内部查询均固定。 -/
-theorem li_unbounded_l {ω e γ U D : M.Domain} (hω : M.IsOmega ω) (hU : V_d I γ U) :
+theoremₛ li_unbounded_l {ω e γ U D} (hω : M.IsOmega ω) (hU : V_d I γ U) :
     ∃ t, ∀ β, M.IsOrdinal β → ∃ ν, M.IsOrdinal ν ∧ M.mem γ ν ∧ M.mem β ν ∧
       Li_type_d I ω e U D ν t := by
-  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF D
+  obtainₛ P, power := ⟪𝒫(D)⟫
   let φ : BinarySchema 4 := { code := closedₛ li_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases U (Fin.cases e (fun _ => ω))), fun _ => ω⟩
   have read ν t : φ.denote ρ ν t ↔ Li_type_d I ω e U D ν t := readₛ li_type_sat_l I (ZF.modelsKP hZF) ..
@@ -50,7 +50,7 @@ theorem li_unbounded_l {ω e γ U D : M.Domain} (hω : M.IsOmega ω) (hU : V_d I
 
 include hZF in
 /-- 自动构造原参数带及无界多对局部不可分辨序数，并保留 ν+ω<μ 的明确间隔。 -/
-theorem li_indiscernibles_l {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) :
+theoremₛ li_indiscernibles_l {ω δ} (hω) (hδ : M.IsOrdinal δ) :
     ∃ e γ U D, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ M.IsOrdinalAddition I γ δ ω ∧
       V_d I γ U ∧ Tt_pool_d I ω e U D ∧ ∀ α, M.IsOrdinal α →
         ∃ ν μ ξ, M.mem α ν ∧ M.mem δ ν ∧ M.IsOrdinalAddition I ξ ν ω ∧ M.mem ξ μ ∧
@@ -74,7 +74,7 @@ theorem li_indiscernibles_l {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsO
     hν, hμ, hμ.transitive ξ hξμ ν hνξ, t, low, high⟩
 
 /-- 原定义的逐公式读取：同一完整类型使 (ν,a₀,…,aₖ₋₁) 与 (μ,a₀,…,aₖ₋₁) 真值相同。 -/
-theorem Li_pair_d.read_l {ω e U D ν μ : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Li_pair_d.read_l {ω e U D ν μ} (hω)
     (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω) (pool : Tt_pool_d (kp_pair_l (ZF.modelsKP hZF)) ω e U D)
     (h : Li_pair_d (kp_pair_l (ZF.modelsKP hZF)) ω e U D ν μ) :
     let Q := kp_pair_l (ZF.modelsKP hZF)
@@ -116,7 +116,7 @@ variable (hZF : M.Models ZF)
 include hZF
 
 /-- 任意实际不可分辨序数对给出原定义中的字典序最小对。 -/
-theorem li_least_l {ω e U D δ ν μ : M.Domain} (hδν : M.mem δ ν) (h : Li_pair_d I ω e U D ν μ) :
+theoremₛ li_least_l {ω e U D δ ν μ} (hδν : M.mem δ ν) (h : Li_pair_d I ω e U D ν μ) :
     ∃ a b, Li_least_d I ω e U D δ a b := by
   let φ : BinarySchema 5 := {
     code := closedₛ .conj (.mem (.bound 6) .newest)
@@ -139,7 +139,7 @@ theorem li_least_l {ω e U D δ ν μ : M.Domain} (hδν : M.mem δ ν) (h : Li_
     exact second x hxa ((read b x).mpr ⟨hx, eq ▸ hxy⟩)
 
 /-- 同一固定语言下的最小序数对字面唯一。 -/
-theorem Li_least_d.unique_l {ω e U D δ ν μ a b : M.Domain}
+theoremₛ Li_least_d.unique_l {ω e U D δ ν μ a b}
     (h : Li_least_d I ω e U D δ ν μ) (k : Li_least_d I ω e U D δ a b) : ν = a ∧ μ = b := by
   have eqμ : μ = b := by
     rcases h.2.1.2.1.trichotomy hZF.1 k.2.1.2.1 (KP.difference_exists_d (ZF.modelsKP hZF))
@@ -156,7 +156,7 @@ theorem Li_least_d.unique_l {ω e U D δ ν μ a b : M.Domain}
   · exact ((h.2.2 a μ k.1 k.2.1).2 rfl gt).elim
 
 /-- 给定 δ 后自动构造原参数带、查询域及字典序最小局部不可分辨对。 -/
-theorem li_canonical_l {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) :
+theoremₛ li_canonical_l {ω δ} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) :
     ∃ e γ U D ν μ, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ M.IsOrdinalAddition I γ δ ω ∧
       V_d I γ U ∧ Tt_pool_d I ω e U D ∧ Li_least_d I ω e U D δ ν μ := by
   obtain_dep ⟨e, γ, U, D, he, heω, sum, hU, pool, pairs⟩ := li_indiscernibles_l I hZF hω hδ
@@ -178,7 +178,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Li_pair_d.finite_gap_l {ω e γ U D ν μ k β : M.Domain}
+theoremₛ Li_pair_d.finite_gap_l {ω e γ U D ν μ k β}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
     (hU : V_d I γ U) (hwU : M.mem ω U) (pool : Tt_pool_d I ω e U D)
     (pair : Li_pair_d I ω e U D ν μ) (hk : M.mem k ω) (sum : M.IsOrdinalAddition I β ν k) : M.mem β μ := by
@@ -222,7 +222,7 @@ variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一次生成固定名字域；随后任意内部有限后继层及名字列都自动取得同一完整类型。 -/
-theorem Li_pair_d.finite_types_l {ω e γ W F δ ν μ : M.Domain}
+theoremₛ Li_pair_d.finite_types_l {ω e γ W F δ ν μ}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
     (hδ : M.IsLimitOrdinal δ) (hωδ : M.mem ω δ) (band : M.IsOrdinalAddition Q γ δ ω)
     (hW : V_d Q γ W) (pool₀ : Tt_pool_d Q ω e W F) (hδν : M.mem δ ν)
@@ -313,7 +313,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意内部有限元组均自动命名；原常量域、全部查询及完整类型集合字面不变。 -/
-theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t : M.Domain}
+theoremₛ Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
     (hδ : M.IsLimitOrdinal δ) (hωδ : M.mem ω δ) (hγ : M.IsLimitOrdinal γ)
     (hW : V_d Q γ W) (hδW : M.mem δ W) (pool₀ : Tt_pool_d Q ω e W F)
@@ -398,8 +398,7 @@ theorem Li_pair_d.transport_l {ω e γ W F δ ν μ κ k n β C A c R s B U D t 
       high.mp (same.mp (low.mpr type.truth))⟩⟩
 
 /-- 最小局部不可分辨对自动具备全部内部有限后继层的类型搬运实例。 -/
-theorem li_canonical_finite_l {ω δ : M.Domain} (hω : M.IsOmega ω)
-    (hδ : M.IsLimitOrdinal δ) (hωδ : M.mem ω δ) :
+theoremₛ li_canonical_finite_l .. (hω hδ hωδ) :
     ∃ e γ W F ν μ C P Z, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ M.IsOrdinalAddition Q γ δ ω ∧
       V_d Q γ W ∧ Tt_pool_d Q ω e W F ∧ Li_least_d Q ω e W F δ ν μ ∧ V_d Q δ C ∧
       (∀ x, M.mem x P ↔ M.mem x C ∨ x = δ) ∧ Tn_names_d e P Z ∧
@@ -412,8 +411,7 @@ theorem li_canonical_finite_l {ω δ : M.Domain} (hω : M.IsOmega ω)
   exact_pack ⟨e, γ, W, F, ν, μ, C, P, Z, he, heω, band, hw, pool, least, hc, params, names, all⟩
 
 /-- 参数带可取任意 θ≥δ；自动选出最小对后，直接搬运已有元组和原完整类型。 -/
-theorem li_canonical_transport_l {ω δ θ : M.Domain} (hω : M.IsOmega ω)
-    (hδ : M.IsLimitOrdinal δ) (hωδ : M.mem ω δ) (hθ : M.IsOrdinal θ) (hδθ : δ = θ ∨ M.mem δ θ) :
+theoremₛ li_canonical_transport_l {ω δ θ} (hω hδ hωδ) (hθ : M.IsOrdinal θ) (hδθ : δ = θ ∨ M.mem δ θ) :
     ∃ e γ W F ν μ C, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ M.IsOrdinalAddition Q γ θ ω ∧
       V_d Q γ W ∧ Tt_pool_d Q ω e W F ∧ Li_least_d Q ω e W F θ ν μ ∧ V_d Q δ C ∧
       ∀ κ k n β A c R s B U D t, M.mem κ δ → M.mem k ω → M.mem e k →

@@ -27,27 +27,27 @@ noncomputable abbrev succ (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ
 noncomputable abbrev value (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) : Carrier ℳ :=
   (PureDifferenceStage.expansion hℳ).function .application (.cons function (.cons input .nil))
 
-theorem omega_project (hℳ : Theory.Models ℳ theory) :
+theoremₛ omega_project (hℳ : Theory.Models ℳ theory) :
     (Project.FirstOrderSemantics.reduct ℳ).IsOmega (omega hℳ) :=
   (PureOmegaAndReverse.omega_correct hℳ _).mp
     (((PureDifferenceStage.realizes hℳ).function .omega .nil _).mpr rfl)
 
-theorem zero_spec (hℳ : Theory.Models ℳ theory) : ∀ element, ¬ membership ℳ element (zero hℳ) :=
+theoremₛ zero_spec (hℳ) : ∀ element, ¬ membership ℳ element (zero hℳ) :=
   (PureFunctionDefinitions.empty_correct _).mp
     (((PureDifferenceStage.realizes hℳ).function .emptySet .nil _).mpr rfl)
 
-theorem succ_spec (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ succ_spec (hℳ) (input : Carrier ℳ) :
     ∀ element, membership ℳ element (succ hℳ input) ↔ membership ℳ element input ∨ element = input :=
   (PureFunctionDefinitions.successor_correct _ input).mp
     (((PureDifferenceStage.realizes hℳ).function .successor (.cons input .nil) _).mpr rfl)
 
-theorem succ_project (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ succ_project (hℳ input) :
     (Project.FirstOrderSemantics.reduct ℳ).SuccessorOf (succ hℳ input) input :=
   fun element => (succ_spec hℳ input element).trans
     (or_congr Iff.rfl (PureStageSemantics.same_members_iff hℳ element input).symm)
 
 /-- 当前核的任意纯公式都可用于模型内部的自然数归纳。 -/
-theorem pure_induction (hℳ : Theory.Models ℳ theory)
+theoremₛ pure_induction (hℳ)
     {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
     (args : Values ℳ.Carrier parameters)
     (hZero : body.satisfies (templateEnv (.cons (zero hℳ) args)))
@@ -67,7 +67,7 @@ theorem pure_induction (hℳ : Theory.Models ℳ theory)
     exact hEqual.symm ▸ hStep input hInput hProperty
 
 /-- 源公式经当前纯翻译后也获得同一内部归纳接口。 -/
-theorem source_induction (hℳ : Theory.Models ℳ theory)
+theoremₛ source_induction (hℳ)
     {parameters : SortContext S} (body : Formula S [] (s :: parameters))
     (args : Values (PureDifferenceStage.expansion hℳ).model.Carrier parameters)
     (hZero : body.satisfies (templateEnv (.cons (zero hℳ) args) : Env (PureDifferenceStage.expansion hℳ).model [] (s :: parameters)))
@@ -82,8 +82,8 @@ theorem source_induction (hℳ : Theory.Models ℳ theory)
     (fun input hInput hProperty => (hCorrect _).mpr (hStep input hInput ((hCorrect _).mp hProperty)))
   exact fun input hInput => (hCorrect input).mp (hInduction input hInput)
 
-theorem application_member (hℳ : Theory.Models ℳ theory)
-    {function source target input : Carrier ℳ}
+theoremₛ application_member (hℳ)
+    {function source target input}
     (hMapping : PureMappingDefinitions.IsMapping ℳ function source target)
     (hInput : membership ℳ input source) :
     PureKuratowski.PairMember ℳ input (value hℳ function input) function :=
@@ -95,8 +95,8 @@ noncomputable def equalValues : Formula S [] [s,s,s] :=
     (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here))
 
 /-- ω 上两个递推函数具有相同初值且保持相等时，整个函数图相等。 -/
-theorem omega_recurrence_ext (hℳ : Theory.Models ℳ theory)
-    {first second target : Carrier ℳ}
+theoremₛ omega_recurrence_ext (hℳ)
+    {first second target}
     (hFirst : PureMappingDefinitions.IsMapping ℳ first (omega hℳ) target)
     (hSecond : PureMappingDefinitions.IsMapping ℳ second (omega hℳ) target)
     (hZero : value hℳ first (zero hℳ) = value hℳ second (zero hℳ))
@@ -114,8 +114,8 @@ noncomputable def equalValuesWithin : Formula S [] [s,s,s,s] :=
       (Nonlogical.BasicSetTheory.function_application_term (.fvar (.there (.there .here))) (.fvar .here)))
 
 /-- 后继落在自然数的后继内，则其前驱已落在该自然数内。 -/
-theorem predecessor_mem (hℳ : Theory.Models ℳ theory)
-    {length input : Carrier ℳ} (hLength : membership ℳ length (omega hℳ))
+theoremₛ predecessor_mem (hℳ)
+    {length input} (hLength : membership ℳ length (omega hℳ))
     (hInput : membership ℳ (succ hℳ input) (succ hℳ length)) : membership ℳ input length := by
   have hSelf := (succ_spec hℳ input input).mpr (Or.inr rfl)
   rcases (succ_spec hℳ length (succ hℳ input)).mp hInput with hLess | hEqual
@@ -124,11 +124,11 @@ theorem predecessor_mem (hℳ : Theory.Models ℳ theory)
   · exact hEqual ▸ hSelf
 
 /-- 内部有限长度上的递推唯一性；长度可以是模型的非标准自然数。 -/
-theorem finite_recurrence_ext (hℳ : Theory.Models ℳ theory)
-    {length first second target : Carrier ℳ} (hLength : membership ℳ length (omega hℳ))
+theoremₛ finite_recurrence_ext (hℳ)
+    {length first second target} (hLength)
     (hFirst : PureMappingDefinitions.IsMapping ℳ first (succ hℳ length) target)
     (hSecond : PureMappingDefinitions.IsMapping ℳ second (succ hℳ length) target)
-    (hZero : value hℳ first (zero hℳ) = value hℳ second (zero hℳ))
+    (hZero)
     (hStep : ∀ input, membership ℳ input length →
       value hℳ first input = value hℳ second input →
         value hℳ first (succ hℳ input) = value hℳ second (succ hℳ input)) : first = second := by

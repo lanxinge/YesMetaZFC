@@ -21,19 +21,19 @@ noncomputable def lookup (table index : Nat) : Option Nat :=
   else none
 termination_by table
 
-@[simp] theorem lookup_cons_zero (first rest : Nat) :
+@[simp] theoremₛ lookup_cons_zero (first rest : Nat) :
     lookup (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value first rest) + 1) 0 = some first := by
   rw [lookup.eq_def]
   simp [head, tail, payload, ProofCode.godel_unpair_value_pair]
 
-@[simp] theorem lookup_cons_succ (first rest index : Nat) :
+@[simp] theoremₛ lookup_cons_succ (first rest index : Nat) :
     lookup (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value first rest) + 1) (index + 1) =
       lookup rest index := by
   rw [lookup.eq_def]
   simp only [head, tail, payload, Nat.add_sub_cancel, ProofCode.godel_unpair_value_pair, ite_true]
   balance [dite_eq_left, tail_lt_cons]
 
-@[simp] theorem lookup_list (values : List Nat) (index : Nat) :
+@[simp] theoremₛ lookup_list (values : List Nat) (index) :
     lookup (listValue values) index = values[index]? := by
   induction values generalizing index with
   | nil =>

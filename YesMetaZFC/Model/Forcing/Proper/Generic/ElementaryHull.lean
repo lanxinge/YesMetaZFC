@@ -17,7 +17,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 自动构造内部初等 N、主加强，以及每个泛型中的可数初等 N[G]；不交付未实现的闭包参数。 -/
-theorem ng_elementary_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
+theoremₛ ng_elementary_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
     (hA : M.CardinalLessOrEqual I A ω) (hp : M.mem p B) (hpz : p ≠ z) :
     ∃ X c T N d S q, M.TransitiveSet X ∧ Smem_d I c X T ∧ Ssub_d I c d X T N S ∧
       Selem_d I ω c d ∧ M.MemberSubset A N ∧ M.CardinalLessOrEqual I N ω ∧
@@ -29,8 +29,8 @@ theorem ng_elementary_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B
           (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x) ∧
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧ Smem_d J c' Y T' ∧
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
-  obtain_dep ⟨P, hPow⟩ := ZF.exists_powerSet hZF B
-  obtain_dep ⟨Q, hQ⟩ := KP.exists_pair (ZF.modelsKP hZF) P A
+  obtainₛ P, hPow := ⟪𝒫(B)⟫
+  obtainₛ Q, hQ := ⟪{P, A}⟫
   obtain_dep ⟨α, X, hV, hQX⟩ := ZF.v_cover_l I hZF Q
   have hX := v_transitive_l I hV
   have hPX := hX Q hQX P ((hQ P).mpr (Or.inl rfl))

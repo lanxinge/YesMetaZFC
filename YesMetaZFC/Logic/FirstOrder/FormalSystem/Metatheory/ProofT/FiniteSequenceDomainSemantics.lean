@@ -20,10 +20,10 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private theorem standard_sequence_pair_condition_index_mem
-    {T : SetTheory} (A : ArithmeticSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+private theoremₛ standard_sequence_pair_condition_index_mem
+    {T} (A : ArithmeticSupport T)
+    {free} {Γ}
+    (start : Nat) {elements}
     (index value : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       standard_sequence_pair_member_condition
@@ -70,11 +70,11 @@ private theorem standard_sequence_pair_condition_index_mem
         simpa [Nat.succ_eq_add_one, Nat.add_assoc,
           Nat.add_comm, Nat.add_left_comm] using hTailResult
 
-theorem standard_sequence_from_domain_mem_implies_numeral_mem
+theoremₛ standard_sequence_from_domain_mem_implies_numeral_mem
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
-    (index : SetOpenTerm free) :
+    (start) {elements : List (SetOpenTerm free)}
+    (index) :
     Γ ⊢ₘ[T]
       (index ∈ₘ domₘ(standard_sequence_from start elements)) ⟶ₘ
         (index ∈ₘ numₘ(start + elements.length)) := by
@@ -192,10 +192,10 @@ theorem standard_sequence_from_domain_mem_implies_numeral_mem
 
 /-! ## 有效点进入定义域 -/
 
-theorem standard_sequence_from_getElem?_domain_mem
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ standard_sequence_from_getElem?_domain_mem
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     {index : Nat} {element : SetOpenTerm free}
     (hGet : elements[index]? = some element) :
     Γ ⊢ₘ[T]
@@ -227,10 +227,10 @@ theorem standard_sequence_from_getElem?_domain_mem
   simpa [sequence, input] using
     (FirstOrder.Derives.imp_elim hGraphDomain hGraph)
 
-theorem standard_sequence_from_index_domain_mem_of_lt
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ standard_sequence_from_index_domain_mem_of_lt
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     (index : Nat) (hIndex : index < elements.length) :
     Γ ⊢ₘ[T]
       numₘ(start + index) ∈ₘ
@@ -241,8 +241,8 @@ theorem standard_sequence_from_index_domain_mem_of_lt
     (Γ := Γ) S start hGet
 
 /-- 从零开始的规范有限图定义域恰为其外部列表区间。 -/
-theorem standard_sequence_domain_eq
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ standard_sequence_domain_eq
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
     {elements : List (SetOpenTerm free)} :
     Γ ⊢ₘ[T]
@@ -319,12 +319,12 @@ theorem standard_sequence_domain_eq
 
 /-! ## 有效点的函数值 -/
 
-theorem standard_sequence_from_getElem?_apply_eq
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
-    {index : Nat} {element : SetOpenTerm free}
-    (hGet : elements[index]? = some element) :
+theoremₛ standard_sequence_from_getElem?_apply_eq
+    {T} (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (start) {elements}
+    {index} {element}
+    (hGet) :
     Γ ⊢ₘ[T]
       element ≐ₘ
         (standard_sequence_from start elements ·ₘ

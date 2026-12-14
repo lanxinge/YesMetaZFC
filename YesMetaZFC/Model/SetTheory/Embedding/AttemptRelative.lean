@@ -40,7 +40,7 @@ structure At_node_d (ω A R B S e τ n p : M.Domain) : Prop where
 variable (hZF : M.Models ZF)
 local_alias "I₀" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem At_node_d.prefix_l {ω A R B S e τ n m p s : M.Domain}
+theoremₛ At_node_d.prefix_l {ω A R B S e τ n m p s}
     (h : At_node_d I₀ ω A R B S e τ m p) (hn : M.mem n ω) (hs : Fn0_d n B s)
     (sub : M.MemberSubset s p) : At_node_d I₀ ω A R B S e τ n s := by
   have res := (Descriptive.ds_restrict_iff_l I₀ (fn0_function_l (ZF.modelsKP hZF) hs)
@@ -60,7 +60,7 @@ theorem At_node_d.prefix_l {ω A R B S e τ n m p s : M.Domain}
       exact ⟨k, hnm k hk, y, hy, hik, (entry k y hk).mp hky, hiy⟩⟩
     balance [h.elementary, hq.mono_target_l]
 
-theorem at_node_of_l {ω c d A R B S j e τ n p : M.Domain}
+theoremₛ at_node_of_l {ω c d A R B S j e τ n p}
     (hω : M.IsOmega ω) (hm : Smdl_d I₀ c A R) (hn : Smdl_d I₀ d B S)
     (hj : Smap_d I₀ ω c d A B j) (he : Fn0_d ω A e)
     (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j)
@@ -104,10 +104,10 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 include hZF in
-theorem at_index_bound_l {ω b q : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b ω)
+theoremₛ at_index_bound_l {ω b q} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (hq : Fn0_d b ω q) : ∃ n, M.mem n ω ∧ Fn0_d b n q := by
   have hf := fn0_function_l (ZF.modelsKP hZF) hq
-  obtain_dep ⟨D, hD⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
+  obtainₛ D, hD := ⟪ranₛ(q)⟫
   have fd := hq.retarget_l (fun i x h => (hD x).mpr ⟨i, h⟩)
   have finite : Finite_d I ω D := ⟨b, hb, ZF.ordinal_image_bound_l I hZF ((hω.isOrdinal (ZF.modelsKP hZF)).mem hb)
     (ZF.exists_inclusionInjection hZF I (source := b) (fun _ h => h)) (fn0_function_l (ZF.modelsKP hZF) fd)
@@ -120,7 +120,7 @@ theorem at_index_bound_l {ω b q : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b 
   exact ⟨n, hn, fd.mono_target_l sub⟩
 
 include hZF in
-theorem at_upper_l {ω i k : M.Domain} (hω : M.IsOmega ω) (hi : M.mem i ω) (hk : M.mem k ω) :
+theoremₛ at_upper_l {ω i k} (hω) (hi : M.mem i ω) (hk : M.mem k ω) :
     ∃ n, M.mem n ω ∧ M.mem i n ∧ M.mem k n := by
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi k hk with eq | hik | hki
   · have eq := hZF.1.eq_of_same_members i k eq
@@ -132,8 +132,8 @@ theorem at_upper_l {ω i k : M.Domain} (hω : M.IsOmega ω) (hi : M.mem i ω) (h
   · obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 i hi
     exact ⟨n, hnω, hn.predecessor_mem, (hn k).mpr (Or.inl hki)⟩
 
-theorem at_decode_l {ω c d A R B S e τ ι g j : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smdl_d I c A R) (hn : Smdl_d I d B S)
+theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
+    (hω) (hm : Smdl_d I c A R) (hn : Smdl_d I d B S)
     (he : Fn0_d ω A e) (hι : Fn0_d A ω ι)
     (hsect : ∀ x i, Rd_entry_d x i ι → Rd_entry_d i x e)
     (hg : Fn0_d ω B g) (hj : Cp0_d A ω B ι g j)
@@ -166,8 +166,8 @@ theorem at_decode_l {ω c d A R B S e τ ι g j : M.Domain}
     obtain_dep ⟨l, F, r, code⟩ := (hC a).mp ha
     obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
     have sub := hω.transitive (ZF.modelsKP hZF) b hb
-    obtain_dep ⟨s, hs⟩ := ZF.exists_restriction hZF I f b
-    obtain_dep ⟨t, ht⟩ := ZF.exists_restriction hZF I v b
+    obtainₛ s, hs := ⟪f ↾ b⟫ using I
+    obtainₛ t, ht := ⟪v ↾ b⟫ using I
     have sf := fn0_of_function_l (ZF.modelsKP hZF) (hs.isSetFunctionFromTo hf sub)
     have tf := fn0_of_function_l (ZF.modelsKP hZF) (ht.isSetFunctionFromTo hv sub)
     obtain_dep ⟨q, hq⟩ := cp0_exists_l (ZF.modelsKP hZF) sf hι
@@ -185,10 +185,10 @@ theorem at_decode_l {ω c d A R B S e τ ι g j : M.Domain}
       have huv := assign u (sub u hu) x y ((hs.2 u x).mp hux).2 hxy
       exact ⟨i, (qn.bound_l hui).2, y, hy, hui,
         (res.2 i y).mpr ⟨(qn.bound_l hui).2, (hj.value_l hι hg hxi).mp hxy⟩, (ht.2 u y).mpr ⟨hu, huv⟩⟩⟩
-    obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I b A
-    obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I b B
-    obtain ⟨E₀, hE₀⟩ := ZF.exists_functionSpace hZF I ω A
-    obtain ⟨D₀, hD₀⟩ := ZF.exists_functionSpace hZF I ω B
+    obtainₛ E, hE := ⟪b ⟶ A⟫ using I
+    obtainₛ D, hD := ⟪b ⟶ B⟫ using I
+    obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
+    obtainₛ D₀, hD₀ := ⟪ω ⟶ B⟫ using I
     have left := ssat_spaces_l I hZF (R := R) code.2.1 bound hE₀ hE sub (fun _ h => h) code.2.2
       ((hE₀ f).mpr hf) ((hE s).mpr (fn0_function_l (ZF.modelsKP hZF) sf))
       (fun i x hi => ((hs.2 i x).trans (and_iff_right hi)).symm)
@@ -216,11 +216,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem at_coherent_delta_l {d} (n A B e p : Term d) : (at_coherent_m n A B e p).IsDelta0 :=
+theoremₛ at_coherent_delta_l {d} (n A B e p : Term d) : (at_coherent_m n A B e p).IsDelta0 :=
   .forallMem _ (.forallMem _ (.iff (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
 
-theorem at_prescribed_delta_l {d} (n A B e τ p : Term d) : (at_prescribed_m n A B e τ p).IsDelta0 :=
+theoremₛ at_prescribed_delta_l {d} (n A B e τ p : Term d) : (at_prescribed_m n A B e τ p).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
 
@@ -232,7 +232,7 @@ set_predicate At_test_d / at_test_m (ω A B e n p Q b l E D C H C' H') in M :=
     at_fn(b, n, q) → at_comp(b, ω, A, q, e, s) → at_comp(b, n, B, q, p, t) →
       (Fv_at_d(C, H, r, s) ↔ Fv_at_d(C', H', r, t))⟫
 
-theorem at_test_delta_l {d} (ω A B e n p Q b l E D C H C' H' : Term d) :
+theoremₛ at_test_delta_l {d} (ω A B e n p Q b l E D C H C' H' : Term d) :
     (at_test_m ω A B e n p Q b l E D C H C' H').IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.imp (fn0_delta_l ..)
     (.imp (cp0_delta_l ..) (.imp (cp0_delta_l ..) (.iff (fv_at_delta_l ..) (fv_at_delta_l ..))))))))
@@ -242,7 +242,7 @@ set_predicate At_cert_d / at_cert_m (ω A R B S e n p Q J K b l L F E D C H C' H
   ⟪Fv_space_d(b, A, J, E) ∧ Fv_space_d(b, B, K, D) ∧ Fv_eval_d(b, A, R, E, l, L, F, C, H) ∧
     Fv_eval_d(b, B, S, D, l, L, F, C', H') ∧ At_test_d(ω, A, B, e, n, p, Q, b, l, E, D, C, H, C', H')⟫
 
-theorem at_cert_delta_l {d} (ω A R B S e n p Q J K b l L F E D C H C' H' : Term d) :
+theoremₛ at_cert_delta_l {d} (ω A R B S e n p Q J K b l L F E D C H C' H' : Term d) :
     (at_cert_m ω A R B S e n p Q J K b l L F E D C H C' H').IsDelta0 :=
   .conj (fv_space_delta_l ..) (.conj (fv_space_delta_l ..) (.conj (fv_eval_delta_l ..)
     (.conj (fv_eval_delta_l ..) (at_test_delta_l ..))))
@@ -276,7 +276,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term d)
+theoremₛ at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term d)
     (hω : M.IsOmega (ω.eval ρ)) (hn : M.mem (n.eval ρ) (ω.eval ρ))
     (hQ : Fseq_space_d I (ω.eval ρ) (ω.eval ρ) (Q.eval ρ))
     (hJ : Fseq_space_d I (ω.eval ρ) (A.eval ρ) (J.eval ρ))
@@ -287,7 +287,7 @@ theorem at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term d)
   simp only [at_elementary_read_l (ZF.modelsKP hZF), At_elementary_check_d, At_witness_d]
   constructor
   · intro h b l F E D q s t hb hF bound hE hD hq hs ht r hr
-    obtain_dep ⟨L, range⟩ := ZF.exists_range_of_setFunction hZF I hF.2.1.2.1 hF.2.1.2.2
+    obtainₛ L, range := ⟪ranₛ(F)⟫ via hF.2.1.2
     have fn : Fn0_d l L F := fn0_of_function_l (ZF.modelsKP hZF)
       ⟨hF.2.1.2.1, hF.2.1.2.2, fun a ha => ((hF.2.1.2.2 a).mp ha).imp
         fun x hx => ⟨(range x).mpr ⟨a, hx⟩, hx⟩⟩
@@ -308,9 +308,9 @@ theorem at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term d)
     obtain_dep ⟨hF, bound⟩ := program.read_l hZF hω
     have evaluate A R : ∃ E C H, M.IsFunctionSpace I E b A ∧
         Fv_eval_d (ZF.modelsKP hZF) b A R E l L F C H := by
-      obtain_dep ⟨E, space⟩ := ZF.exists_functionSpace hZF I b A
+      obtainₛ E, space := ⟪b ⟶ A⟫ using I
       obtain_dep ⟨H, ev⟩ := seval_exists_l I hZF A R E F hF.2.1.1
-      obtain_dep ⟨C, range⟩ := ZF.exists_range_of_setFunction hZF I ev.1.2.1 ev.1.2.2
+      obtainₛ C, range := ⟪ranₛ(H)⟫ via ev.1.2
       exact ⟨E, C, H, space, fv_eval_of_l hZF hω program space ev
         (fn0_of_function_l (ZF.modelsKP hZF) ⟨ev.1.2.1, ev.1.2.2, fun a ha =>
           ((ev.1.2.2 a).mp ha).imp fun x hx => ⟨(range x).mpr ⟨a, hx⟩, hx⟩⟩)⟩
@@ -339,7 +339,7 @@ noncomputable def At_relative_d (hKP : M.Models KP) (Z ω A R B S e n p Q J K : 
     ∃ E D C H C' H', M.mem E Z ∧ M.mem D Z ∧ M.mem C Z ∧ M.mem H Z ∧ M.mem C' Z ∧ M.mem H' Z ∧
       At_cert_d hKP ω A R B S e n p Q J K b l L F E D C H C' H'
 
-theorem at_relative_sat_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ at_relative_sat_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (hz : Nonempty {x : M.Domain // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d)
     (ω A R B S e n p Q J K : Term d) :
     Formula.satisfies ρ (at_elementary_m ω A R B S e n p Q J K) ↔ At_relative_d hKP Z
@@ -370,8 +370,7 @@ theorem at_relative_sat_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveS
       h b.val l.val L.val F.val b.property l.property L.property F.property hp
     exact_pack ⟨⟨E, hE⟩, ⟨D, hD⟩, ⟨C, hC⟩, ⟨H, hH⟩, ⟨C', hC'⟩, ⟨H', hH'⟩, cert⟩
 
-theorem at_node_relative_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
-    (hz : Nonempty {x : M.Domain // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d)
+theoremₛ at_node_relative_l (hKP) .. (hZ hz) (ρ)
     (ω A R B S e τ p Q J K : Term d) : Formula.satisfies ρ (at_node_m ω A R B S e τ p Q J K) ↔
     ∃ n, M.mem n (ω.eval ρ).val ∧ Fn0_d n (B.eval ρ).val (p.eval ρ).val ∧
       At_coherent_d n (A.eval ρ).val (B.eval ρ).val (e.eval ρ).val (p.eval ρ).val ∧

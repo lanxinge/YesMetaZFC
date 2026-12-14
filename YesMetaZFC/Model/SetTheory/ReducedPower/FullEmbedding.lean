@@ -16,26 +16,22 @@ section Matrix
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rp_matrix_l {ω D X G E a : M.Domain}
+theoremₛ rp_matrix_l {ω D X G E a}
     (hG : M.IsFunctionSpace I G D X) (hE : M.IsFunctionSpace I E ω X)
     (ha : M.IsSetFunctionFromTo I a ω G) :
     ∃ V, M.IsSetFunctionFromTo I V D E ∧ ∀ v f, Rd_entry_d v f V → Rp_column_d I ω a v f := by
-  let ρ := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a).push E
-  let φ : BinarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (rp_column_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest) }
-  have sat v f : φ.denote ρ v f ↔ M.mem f E ∧ Rp_column_d I ω a v f := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      rp_column_sat_l I hZF.1]; rfl
-  obtain_dep ⟨V, hV, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
-    (fun v hv => by
-      obtain_dep ⟨f, hf, hc⟩ := rp_column_exists_l I hZF hG ha hv
-      exact ⟨f, (sat v f).mpr ⟨(hE f).mpr (fn0_function_l (ZF.modelsKP hZF) hf), hc⟩⟩)
-    (fun v _ f g hf hg => rp_column_unique_l I hZF.1 ha
-      (fn0_of_function_l (ZF.modelsKP hZF) ((hE f).mp ((sat v f).mp hf).1))
-      (fn0_of_function_l (ZF.modelsKP hZF) ((hE g).mp ((sat v g).mp hg).1))
-      ((sat v f).mp hf).2 ((sat v g).mp hg).2)
-    (fun v f _ hf => ((sat v f).mp hf).1)
-  exact ⟨V, hV, fun v f hv => ((sat v f).mp ((spec v f).mp hv).2).2⟩
+  let I₀ := I
+  obtainₛ V, hV, spec := ⟪v ∈ D ↦ f ∈ E | f ∈ E ∧ Rp_column_d(ω, a, v, f)⟫ using I₀
+  case total =>
+    intro v hv
+    obtain_dep ⟨f, hf, hc⟩ := rp_column_exists_l I hZF hG ha hv
+    exact ⟨f, ⟨(hE f).mpr (fn0_function_l (ZF.modelsKP hZF) hf), hc⟩⟩
+  case unique =>
+    exact fun v _ f g hf hg => rp_column_unique_l I hZF.1 ha
+      (fn0_of_function_l (ZF.modelsKP hZF) ((hE f).mp hf.1))
+      (fn0_of_function_l (ZF.modelsKP hZF) ((hE g).mp hg.1))
+      hf.2 hg.2
+  exact ⟨V, hV, fun v f hv => (((spec v f).mp hv).2).2⟩
 
 end Matrix
 section Elementary
@@ -45,7 +41,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定普通公式的实际代表图，在同一约化幂中读出逐点真值。
 把有限参数表延拓，再转置成已有 Łoś 定理所用的赋值矩阵。 -/
-theorem rp_full_source_l {ω D X U R c d G p C T : M.Domain}
+theoremₛ rp_full_source_l {ω D X U R c d G p C T}
     (hw : M.IsOmega ω) (ultra : Maximal_d (ℳ := M) D U) (source : Smdl_d I c X R)
     (model : Rp_model_d I D X U R d G p C T) (space : M.IsFunctionSpace I G D X)
     {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (f : Fin n → M.Domain)
@@ -58,7 +54,7 @@ theorem rp_full_source_l {ω D X U R c d G p C T : M.Domain}
   obtain_dep ⟨z,l,F,k,v,code,hv,compile⟩ := source_compile_l I hZF hw φ closed
   have hvω i := num_mem_l hZF.1 hw (hv i)
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l kp (hv i) (eq.symm ▸ hv j))
-  obtain_dep ⟨K,hK⟩ := ZF.exists_functionSpace hZF I ω G
+  obtainₛ K, hK := ⟪ω ⟶ G⟫ using I
   have nonempty : ∃ f, M.mem f G := by
     obtain_dep ⟨a,ha⟩ := model.code.2.1
     obtain_dep ⟨f,fa⟩ := (model.map.range a).mp ha
@@ -66,16 +62,16 @@ theorem rp_full_source_l {ω D X U R c d G p C T : M.Domain}
   obtain_dep ⟨g,hg,tab⟩ := senv_params_l I hZF hK nonempty v f inj hvω
     (fun i => model.map.projection.input_mem_of_pairMember (hf i))
   have fg := (hK g).mp hg
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨V,hV,col⟩ := rp_matrix_l hZF space hE fg
-  obtain_dep ⟨e,he,table⟩ := ZF.exists_compositionFunction hZF I fg model.map.projection
+  obtainₛ e, he, table := ⟪p ∘ g⟫ via fg, model.map.projection
   have eval : Rp_eval_d I ω D p V e := by
     intro j hj
     obtain_dep ⟨g',hg',jg⟩ := fg.2.2 j hj
     obtain_dep ⟨b,_,gb⟩ := model.map.projection.2.2 g' hg'
     exact ⟨g',b,gb,(table j b).mpr ⟨hj,g',jg,gb⟩,fun t ht w tw x => (col t w tw j hj g' jg x).symm⟩
   obtain_dep ⟨A,hA⟩ := scode_exists_l I hZF hw
-  obtain_dep ⟨B,hB⟩ := ZF.exists_functionSpace hZF I ω C
+  obtainₛ B, hB := ⟪ω ⟶ C⟫ using I
   have target := (satisfies_decode_l I hZF.1 model.code code hB).trans
     (compile C T model.code.2.1 B hB e ((hB e).mpr he) ρ
       (fun i => (table (v i) (ρ.bound i).val).mpr ⟨hvω i,f i,tab i,hf i⟩))
@@ -99,16 +95,16 @@ theorem rp_full_source_l {ω D X U R c d G p C T : M.Domain}
   · rintro ⟨η,pt,sat⟩
     exact ⟨w,tw,(read η pt).mpr sat⟩
 
-theorem rp_full_constant_l {ω D X U R c d G p C T j : M.Domain}
-    (hω : M.IsOmega ω) (hU : Maximal_d (ℳ := M) D U) (hs : Smdl_d I c X R)
+theoremₛ rp_full_constant_l {ω D X U R c d G p C T j}
+    (hω) (hU : Maximal_d (ℳ := M) D U) (hs : Smdl_d I c X R)
     (hm : Rp_model_d I D X U R d G p C T) (hG : ∀ f, Fn0_d D X f → M.mem f G)
     (hj : M.IsSetInjectionFromTo I j X C)
     (spec : ∀ x B, Rd_entry_d x B j ↔ M.mem x X ∧ ∃ f,
       M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p) : Smap_d I ω c d X C j := by
   obtain_dep ⟨A, hA⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   refine ⟨hj, A, hA, fun z f e hz hf he hfe => ?_⟩
-  obtain_dep ⟨V, hV, vs⟩ := ZF.exists_constantFunction hZF I (source := D) ((hE f).mpr hf)
+  obtainₛ V, hV, vs := ⟪D ↦ f⟫ using I via ((hE f).mpr hf)
   have eval : Rp_eval_d I ω D p V e := by
     intro i hi
     obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
@@ -127,32 +123,27 @@ theorem rp_full_constant_l {ω D X U R c d G p C T j : M.Domain}
   exact ((vs v g).mp hvg).2 ▸ ht
 
 /-- 完整代表族的常值初等嵌入及其精确图。 -/
-theorem rp_full_diagonal_l {ω D X U R c d G p C T : M.Domain}
-    (hw : M.IsOmega ω) (ultra : Maximal_d (ℳ := M) D U) (source : Smdl_d I c X R)
-    (model : Rp_model_d I D X U R d G p C T) (space : M.IsFunctionSpace I G D X) :
+theoremₛ rp_full_diagonal_l ..
+    (hw ultra source model space) :
     ∃ j, Smap_d I ω c d X C j ∧ ∀ x B, Rd_entry_d x B j ↔
       M.mem x X ∧ ∃ f, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p := by
   let kp := ZF.modelsKP hZF
   have full f := (space f).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  let ρ : Env M 2 := ⟨Fin.cases G (fun _ => D),fun _ => X⟩
-  let φ : BinarySchema 2 := {code := closedₛ .conj (.mem .newest (.bound 2)) (rs_const_m (.bound 3) (.bound 1) .newest)}
-  have sat x f : φ.denote ρ x f ↔ M.mem f G ∧ Rs_const_d D x f := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rs_const_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨k,fk,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := X) (target := G) (by
+  obtainₛ k, fk, read := ⟪x ∈ X ↦ f ∈ G | f ∈ G ∧ Rs_const_d(D, x, f)⟫ using I
+  case total =>
     intro x hx
-    obtain_dep ⟨f,ff,rows⟩ := ZF.exists_constantFunction hZF I (source := D) hx
-    exact ⟨f,(sat x f).mpr ⟨(space f).mpr ff,fun v hv => (rows v x).mpr ⟨hv,rfl⟩⟩⟩) (by
+    obtainₛ f, ff, rows := ⟪D ↦ x⟫ using I via hx
+    exact ⟨f,⟨(space f).mpr ff,fun v hv => (rows v x).mpr ⟨hv,rfl⟩⟩⟩
+  case unique =>
     intro x _ f g fx gx
-    obtain_dep ⟨fG,fc⟩ := (sat x f).mp fx
-    obtain_dep ⟨gG,gc⟩ := (sat x g).mp gx
-    exact rs_const_unique_l hZF.1 ((full f).mp fG) ((full g).mp gG) fc gc)
-    (fun x f _ h => ((sat x f).mp h).1)
-  obtain_dep ⟨j,fj,comp⟩ := ZF.exists_compositionFunction hZF I fk model.map.projection
+    obtain_dep ⟨fG,fc⟩ := fx
+    obtain_dep ⟨gG,gc⟩ := gx
+    exact rs_const_unique_l hZF.1 ((full f).mp fG) ((full g).mp gG) fc gc
+  obtainₛ j, fj, comp := ⟪p ∘ k⟫ via fk, model.map.projection
   have table x B : Rd_entry_d x B j ↔ M.mem x X ∧ ∃ f, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p :=
     (comp x B).trans (and_congr_right fun hx => exists_congr fun f =>
-      ⟨fun h => ⟨((sat x f).mp ((read x f).mp h.1).2).1,((sat x f).mp ((read x f).mp h.1).2).2,h.2⟩,
-        fun ⟨fG,fc,fp⟩ => ⟨(read x f).mpr ⟨hx,(sat x f).mpr ⟨fG,fc⟩⟩,fp⟩⟩)
+      ⟨fun h => ⟨(((read x f).mp h.1).2).1,(((read x f).mp h.1).2).2,h.2⟩,
+        fun ⟨fG,fc,fp⟩ => ⟨(read x f).mpr ⟨hx,⟨fG,fc⟩⟩,fp⟩⟩)
   have inj : M.IsSetInjectionFromTo I j X C := ⟨fj,fun x y B xB yB => by
     obtain_dep ⟨_,f,fG,fc,fp⟩ := (table x B).mp xB
     obtain_dep ⟨_,g,gG,gc,gp⟩ := (table y B).mp yB
@@ -163,23 +154,23 @@ theorem rp_full_diagonal_l {ω D X U R c d G p C T : M.Domain}
     exact ((space f).mp fG).1.2 v x z (fc v vd) vf |>.trans (((space g).mp gG).1.2 v z y vg (gc v vd))⟩
   exact ⟨j,rp_full_constant_l hZFC hw ultra source model (fun f => (full f).mpr) inj table,table⟩
 
-theorem rp_full_embedding_l
-    {ω X R s D E P Q U V t c d F G p q C N S T K j : M.Domain}
-    (hω : M.IsOmega ω) (hs : Smdl_d I s X R) (hP : M.IsPowerSetOf P D)
-    (hU : Maximal_d (ℳ := M) D U) (hV : Maximal_d (ℳ := M) E V) (ht : Push_d D E P Q U V t)
+theoremₛ rp_full_embedding_l
+    {ω X R s D E P Q U V t c d F G p q C N S T K j}
+    (hω) (hs : Smdl_d I s X R) (hP : M.IsPowerSetOf P D)
+    (hU) (hV : Maximal_d (ℳ := M) E V) (ht : Push_d D E P Q U V t)
     (hp : Rp_model_d I D X U R c F p C S) (hq : Rp_model_d I E X V R d G q N T)
     (hF : ∀ f, Fn0_d D X f → M.mem f F) (hG : ∀ f, Fn0_d E X f → M.mem f G)
     (hK : M.IsSetFunctionFromTo I K F G) (hk : ∀ f g, Rd_entry_d f g K → Cp0_d E D X t f g)
     (hj : M.IsSetInjectionFromTo I j C N) (lift : Rp_lift_d I K p q j) : Smap_d I ω c d C N j := by
   obtain_dep ⟨A, hA⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨H, hH⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ H, hH := ⟪ω ⟶ X⟫ using I
   refine ⟨hj, A, hA, fun z e₀ e₁ hz he₀ he₁ hh => ?_⟩
   obtain_dep ⟨a, ha, eval⟩ := rp_representatives_l I hZFC hp.map he₀
   have hF' : M.IsFunctionSpace I F D X := fun f =>
     ⟨fun hf => fn0_function_l (ZF.modelsKP hZF) (hp.map.functions f hf),
       fun hf => hF f (fn0_of_function_l (ZF.modelsKP hZF) hf)⟩
   obtain_dep ⟨W, hW, col⟩ := rp_matrix_l hZF hF' hH ha
-  obtain_dep ⟨W', hW', comp⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) ht.1) hW
+  obtainₛ W', hW', comp := ⟪W ∘ t⟫ via (fn0_function_l (ZF.modelsKP hZF) ht.1), hW
   have r₀ : Rp_eval_d I ω D p W e₀ := by
     intro i hi
     obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
@@ -196,14 +187,7 @@ theorem rp_full_embedding_l
     obtain_dep ⟨_, u, hvu, huw⟩ := (comp v w).mp hvw
     exact ((hk f g hfg).value_l ht.1 (hp.map.functions f hf) hvu).trans
       (col u w huw i hi f hif x).symm
-  let ρ := (((⟨fun _ => W, fun _ => W⟩ : Env M 1).push ω).push s).push z
-  let φ : UnarySchema 4 := {
-    code := closedₛ .existsE (.conj (rd_entry_m (.bound 1) .newest (.bound 5))
-      (satisfies_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) .newest)) }
-  obtain_dep ⟨B, bs⟩ := ZF.separation_exists_d hZF φ ρ D
-  have read v : M.mem v B ↔ M.mem v D ∧ ∃ f, Rd_entry_d v f W ∧ Satisfies_d I ω s z f := by
-    simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry_sat_l hZF.1, satisfies_sat_l I hZF.1] using! bs v
+  obtainₛ B, read := ⟪v ∈ D | ∃ f, Rd_entry_d(v, f, W) ∧ Satisfies_d(ω, s, z, f)⟫ using I
   obtain_dep ⟨B', _, pull, measure⟩ := ht.2 B ((hP B).mpr fun v hv => ((read v).mp hv).1)
   have read' v : M.mem v B' ↔ M.mem v E ∧ ∃ f, Rd_entry_d v f W' ∧ Satisfies_d I ω s z f := by
     refine (pull v).trans ⟨?_, ?_⟩

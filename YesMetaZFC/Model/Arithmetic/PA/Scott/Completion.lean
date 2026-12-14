@@ -29,7 +29,7 @@ private noncomputable def fin_ax {k : Nat} (a : Fin k → Option (Sentence σ)) 
     (a ⟨i,h⟩).attach.map (fun p => ⟨p.val,⟨⟨i,h⟩,p.property⟩⟩)
   else none
 
-private theorem fin_covers {k : Nat} (a : Fin k → Option (Sentence σ)) : (fin_ax a).Covers := by
+private theoremₛ fin_covers {k} (a : Fin k → Option (Sentence σ)) : (fin_ax a).Covers := by
   rintro p ⟨⟨i,h⟩,e⟩
   have out := Option.attach_eq_some (a ⟨i,h⟩) ⟨p,e⟩
   exact ⟨i,⟨⟨i,h⟩,e⟩,by simp [fin_ax,h,out]⟩
@@ -41,7 +41,7 @@ private noncomputable def ax_union {T U : Theory σ} (ax : Axioms T) (ay : Axiom
   | 1 => (ay (data_l n)).map (fun p => ⟨p.val,.inr p.property⟩)
   | _+2 => none
 
-private theorem union_covers {T U : Theory σ} {ax : Axioms T} {ay : Axioms U}
+private theoremₛ union_covers {T U : Theory σ} {ax : Axioms T} {ay : Axioms U}
     (hx : ax.Covers) (hy : ay.Covers) : (ax_union ax ay).Covers := by
   rintro p (hp|hp)
   · obtain_dep ⟨i,_,e⟩ := hx hp
@@ -66,12 +66,12 @@ noncomputable def tree_test_m (f : Stream d) (l : List Bool) : Bool :=
   (List.range (l.length+1)).all fun k => (List.range l.length).all fun i =>
     !(checked_l C (fun j : Fin k => f j) (l.take k) i)
 
-private theorem tree_test_iff (f : Stream d) (l : List Bool) :
+private theoremₛ tree_test_iff (f : Stream d) (l : List Bool) :
     tree_test_m C f l = true ↔ ∀ k ≤ l.length, ∀ i < l.length,
       checked_l C (fun j : Fin k => f j) (l.take k) i = false := by
   simp [tree_test_m,List.all_eq_true,Nat.lt_succ_iff]
 
-theorem tree_prefix_m (f : Stream d) {l : List Bool}
+theoremₛ tree_prefix_m (f) {l}
     (h : tree_test_m C f l = true) (k : Nat) : tree_test_m C f (l.take k) = true := by
   apply (tree_test_iff C f _).mpr
   intro j hj i hi
@@ -81,7 +81,7 @@ theorem tree_prefix_m (f : Stream d) {l : List Bool}
     (tree_test_iff C f _).mp h j (Nat.le_trans hj hl) i (Nat.lt_of_lt_of_le hi hl)
 
 /-- 长度为 n 的节点只读取公理流的前 n 项，包括以某一实数为 oracle 的实例。 -/
-theorem tree_agree_m {f g : Stream d} (l : List Bool) (e : ∀ i < l.length, f i = g i) :
+theoremₛ tree_agree_m {f g : Stream d} (l) (e : ∀ i < l.length, f i = g i) :
     tree_test_m C f l = tree_test_m C g l := by
   have eq : (tree_test_m C f l = true) ↔ (tree_test_m C g l = true) := by
     rw [tree_test_iff,tree_test_iff]
@@ -90,7 +90,7 @@ theorem tree_agree_m {f g : Stream d} (l : List Bool) (e : ∀ i < l.length, f i
         funext fun j => e j (Nat.lt_of_lt_of_le j.isLt hk)]
   cases v : tree_test_m C f l <;> cases w : tree_test_m C g l <;> simp_all
 
-theorem oracle_bound_m {X Y : Nat → Bool} (l : List Bool) (h : ∀ i < l.length, X i = Y i) :
+theoremₛ oracle_bound_m {X Y} (l) (h : ∀ i < l.length, X i = Y i) :
     tree_test_m C (oracle_l (d := d) C X) l = tree_test_m C (oracle_l (d := d) C Y) l :=
   tree_agree_m C l (fun i hi => by simp only [oracle_l,h i hi])
 
@@ -100,16 +100,16 @@ theorem oracle_bound_m {X Y : Nat → Bool} (l : List Bool) (h : ∀ i < l.lengt
 noncomputable def tree_nat_m (f : Stream d) (n : Nat) : Bool :=
   decide (bits_code_l (bits_read_l n) = n) && tree_test_m C f (bits_read_l n)
 
-@[simp] theorem tree_nat_code_m (f : Stream d) (l : List Bool) :
+@[simp] theoremₛ tree_nat_code_m (f l) :
     tree_nat_m C f (bits_code_l l) = tree_test_m C f l := by
   simp [tree_nat_m]
 
-theorem tree_nat_oracle_m {X Y : Nat → Bool} (n : Nat) (h : ∀ i < fst_l n, X i = Y i) :
+theoremₛ tree_nat_oracle_m {X Y} (n : Nat) (h : ∀ i < fst_l n, X i = Y i) :
     tree_nat_m C (oracle_l (d := d) C X) n = tree_nat_m C (oracle_l (d := d) C Y) n := by
   unfold tree_nat_m
   rw [oracle_bound_m C (bits_read_l n) (fun i hi => h i (by simpa [bits_read_l] using hi))]
 
-private theorem tree_of_model (f : Stream d)
+private theoremₛ tree_of_model (f)
     (M : Structure.{0,0,0,0} σ) (hM : Theory.Models M (stream_d f)) :
     ∃ r : Nat → Bool, ∀ n, tree_test_m C f (path_l r n) = true := by
   classical
@@ -134,7 +134,7 @@ private theorem tree_of_model (f : Stream d)
   · exact False.elim ((refute_sound C _ e).sound model Env.empty (fun _ h => (List.not_mem_nil h).elim))
 
 include C in
-theorem enumerated_model_m {T : Theory σ} (hT : Derives.Consistent T (free := []) []) :
+theoremₛ enumerated_model_m {T} (hT : Derives.Consistent T (free := []) []) :
     ∃ M : Structure.{0,0,0,0} σ, Theory.Models M T ∧ ∃ E : Nat → M.Carrier .num, Function.Surjective E := by
   let coding : Automation.SyntaxNatCoding.SymbolCoding σ := {
     sort := ⟨fun _ => 0,by intro a b _; cases a; cases b; rfl⟩
@@ -144,13 +144,13 @@ theorem enumerated_model_m {T : Theory σ} (hT : Derives.Consistent T (free := [
   exact ⟨M, hm, E .num, hE .num⟩
 
 include C in
-theorem model_m {T : Theory σ} (hT : Derives.Consistent T (free := []) []) :
+theoremₛ model_m .. (hT) :
     ∃ M : Structure.{0,0,0,0} σ, Theory.Models M T := by
   obtain_dep ⟨M, hm, _⟩ := enumerated_model_m C hT
   exact ⟨M, hm⟩
 
 /-- 一致性保证二叉树的每一层有节点。只在这个存在性证明中选取模型。 -/
-theorem tree_infinite_m (f : Stream d) (hT : Derives.Consistent (stream_d f) (free := []) []) :
+theoremₛ tree_infinite_m (f) (hT : Derives.Consistent (stream_d f) (free := []) []) :
     ∀ n, ∃ l : List Bool, l.length = n ∧ tree_test_m C f l = true := by
   obtain_dep ⟨M,hM⟩ := model_m C hT
   obtain_dep ⟨r,hr⟩ := tree_of_model C f M hM
@@ -159,7 +159,7 @@ theorem tree_infinite_m (f : Stream d) (hT : Derives.Consistent (stream_d f) (fr
 noncomputable def limit_d (f : Stream d) (r : Nat → Bool) : Theory σ :=
   (stream_d f).union (fun p => ∃ i, sign_l C i (r i) = p)
 
-private theorem limit_support (f : Stream d) (r : Nat → Bool) (l : List (Sentence σ))
+private theoremₛ limit_support (f) (r : Nat → Bool) (l : List (Sentence σ))
     (hl : ∀ p ∈ l, limit_d C f r p) :
     ∃ k, ∀ p ∈ l, stage_d C (fun j : Fin k => f j) (path_l r k) p := by
   have grow {a b : Nat} (e : a ≤ b) {p : Sentence σ} :
@@ -185,7 +185,7 @@ private theorem limit_support (f : Stream d) (r : Nat → Bool) (l : List (Sente
     · balance [grow, Nat.le_max_right, hk]
 
 /-- 分支不能产生反证。有限支持固定在一层，反证编号由更长的节点检查。 -/
-theorem limit_consistent_m (f : Stream d) {r : Nat → Bool}
+theoremₛ limit_consistent_m (f) {r}
     (hr : ∀ n, tree_test_m C f (path_l r n) = true) :
     Derives.Consistent (limit_d C f r) (free := []) [] := by
   intro hc
@@ -201,8 +201,8 @@ theorem limit_consistent_m (f : Stream d) {r : Nat → Bool}
   exact Bool.noConfusion (hi.symm.trans chk)
 
 /-- 分支直接给出理论的闭句判定码，同时保证完全性和演绎闭包。 -/
-theorem complete_m (f : Stream d) {r : Nat → Bool}
-    (hr : ∀ n, tree_test_m C f (path_l r n) = true) :
+theoremₛ complete_m (f) ..
+    (hr) :
     ∃ U : Theory σ, U.Extends (stream_d f) ∧ Derives.Consistent U (free := []) [] ∧
       (∀ p, Derives U [] p ↔ U p) ∧ (∀ p, U p ∨ U (.neg p)) ∧
       (∀ i, U (sentence_l C i) ↔ r i = true) := by
@@ -226,7 +226,7 @@ theorem complete_m (f : Stream d) {r : Nat → Bool}
 
 noncomputable def pa_stream_l (n : Nat) : Option (Sentence signature_m) := (pa_ax_m n).map Subtype.val
 
-theorem pa_stream_m (p : Sentence signature_m) :
+theoremₛ pa_stream_m (p : Sentence signature_m) :
     stream_d (d := signature_m.funcDomain) pa_stream_l p ↔ PA.theory_m p := by
   constructor
   · rintro ⟨i,e⟩
@@ -239,7 +239,7 @@ theorem pa_stream_m (p : Sentence signature_m) :
     obtain_dep ⟨i,_,e⟩ := pa_covers_m h
     exact ⟨i,by simp [pa_stream_l,e]⟩
 
-theorem pa_tree_infinite_m : ∀ n, ∃ l : List Bool,
+theoremₛ pa_tree_infinite_m : ∀ n, ∃ l : List Bool,
     l.length = n ∧ tree_test_m (d := signature_m.funcDomain) arith_m pa_stream_l l = true :=
   tree_infinite_m arith_m pa_stream_l (fun h => pa_consistent_m (h.theory_weaken (fun hp => (pa_stream_m _).mp hp)))
 
@@ -252,7 +252,7 @@ private noncomputable def sentence_p (i : Prog) : Prog :=
   let v := parse_p hC (lit 2) (lit 0) (lit 0) (lit 0) i
   .branch v (v.sub (lit 1)) (node (lit 0) (lit 0))
 
-@[simp] private theorem sentence_val (r : Nat → Nat) (e : Nat) (i : Prog) :
+@[simp] private theoremₛ sentence_val (r : Nat → Nat) (e : Nat) (i : Prog) :
     (sentence_p hC i).value r e = fm_code C (sentence_l (d := d) C (i.value r e)) := by
   let n := i.value r e
   have q : decode_l hC (n+1) (state_l 2 0 0 0 n) = opt_l (fm_code C) (fm_at (d := d) C [] [] n) :=
@@ -260,7 +260,7 @@ private noncomputable def sentence_p (i : Prog) : Prog :=
   simp [sentence_p,Prog.value,← show n = i.value r e from rfl,q,sentence_l]
   cases fm_at (d := d) C [] [] n <;> simp [opt_l,fm_code]
 
-theorem sentence_rec_m (h : SymbolRec C d) : Rec_d (fun i => fm_code C (sentence_l (d := d) C i)) := by
+theoremₛ sentence_rec_m (h : SymbolRec C d) : Rec_d (fun i => fm_code C (sentence_l (d := d) C i)) := by
   have e (i : Nat) : (sentence_p h (var 0)).compute 1 i = fm_code C (sentence_l (d := d) C i) := by
     rw [Prog.compute_step]
     simp
@@ -281,7 +281,7 @@ private noncomputable def ax_p : Prog :=
   n.guardP ((i.lt k).guardP (switch n.tag [read,sign]))
 
 private noncomputable def ax_num (z : Nat) : Nat := (ax_p hC hg).compute 1 z
-private theorem ax_rec : Rec_d (ax_num hC hg) := (ax_p hC hg).compute_rec (.const_m 1) .id_m
+private theoremₛ ax_rec : Rec_d (ax_num hC hg) := (ax_p hC hg).compute_rec (.const_m 1) .id_m
 
 private noncomputable def safe_l (z : Nat) : Nat :=
   let x := fst_l z
@@ -291,7 +291,7 @@ private noncomputable def safe_l (z : Nat) : Nat :=
   let i := snd_l z
   if proof_l hC (ax_rec hC hg) (pair_l k (pair_l a (snd_l n))) 0 (i+1) i = node_l 0 0+1 then 0 else 1
 
-private theorem safe_rec : Rec_d (safe_l hC hg) := by
+private theoremₛ safe_rec : Rec_d (safe_l hC hg) := by
   unfold safe_l
   have l : Rec_d fst_l := .prim_m .left
   have r : Rec_d snd_l := .prim_m .right
@@ -303,7 +303,7 @@ private theorem safe_rec : Rec_d (safe_l hC hg) := by
 private noncomputable def norm_l (n : Nat) : Nat := pair_l (fst_l n)
   (pack_l (fun i => if entry_l (snd_l n) i=1 then 1 else 0) (fst_l n))
 
-private theorem norm_rec : Rec_d norm_l := by
+private theoremₛ norm_rec : Rec_d norm_l := by
   unfold norm_l
   have l : Rec_d fst_l := .prim_m .left
   have r : Rec_d snd_l := .prim_m .right
@@ -319,14 +319,14 @@ private noncomputable def tree_num (z : Nat) : Nat :=
     if all_l (fun x => all_l (safe_l hC hg) x (fst_l (fst_l (fst_l x)))) z (j+1) = 1 then 1 else 0
   else 0
 
-private theorem tree_num_rec : Rec_d (tree_num hC hg) := by
+private theoremₛ tree_num_rec : Rec_d (tree_num hC hg) := by
   unfold tree_num
   have l : Rec_d fst_l := .prim_m .left
   have a := (safe_rec hC hg).all_m Rec_d.id_m l.fst_m.fst_m
   have b := a.all_m Rec_d.id_m (l.fst_m.add_m (.const_m 1))
   exact Rec_d.if_eq_m (norm_rec.comp_m l) l (b.eq_m (.const_m 1)) (.const_m 0)
 
-private theorem norm_eq (n : Nat) : norm_l n = bits_code_l (bits_read_l n) := by
+private theoremₛ norm_eq (n) : norm_l n = bits_code_l (bits_read_l n) := by
   unfold norm_l bits_code_l
   simp only [bits_read_l,path_length]
   apply congrArg (pair_l (fst_l n))
@@ -338,21 +338,21 @@ private theorem norm_eq (n : Nat) : norm_l n = bits_code_l (bits_read_l n) := by
   simp only [List.getElem?_eq_getElem hin,Option.getD_some]
   simp [bits_read_l]
 
-private theorem opt_map_m {α β : Type} (f : β → Nat) (g : α → β) (p : Option α) :
+private theoremₛ opt_map_m {α β} (f : β → Nat) (g : α → β) (p : Option α) :
     opt_l f (p.map g) = opt_l (f ∘ g) p := by cases p <;> rfl
 
-private theorem opt_attach_m {α : Type} (f : α → Nat) (p : Option α) :
+private theoremₛ opt_attach_m .. (f : α → Nat) (p) :
     opt_l (fun a : {x // p = some x} => f a.val) p.attach = opt_l f p := by cases p <;> rfl
 
 -- 取数值码时擦除有限公理的成员证明。
-private theorem fin_ax_code {k : Nat} (a : Fin k → Option (Sentence σ)) (i : Nat) :
+private theoremₛ fin_ax_code .. (a) (i : Nat) :
     opt_l (fun p : {p : Sentence σ // fin_d a p} => fm_code C p.val) (fin_ax a i) =
       if h : i < k then opt_l (fm_code C) (a ⟨i,h⟩) else 0 := by
   by_cases h : i < k
   · simp only [fin_ax,dite_eq_left h,opt_map_m,Function.comp_def,opt_attach_m]
   · simp [fin_ax,h,opt_l]
 
-private theorem ax_union_code {T U : Theory σ} (a : Axioms T) (b : Axioms U) (n : Nat) :
+private theoremₛ ax_union_code {T U} (a : Axioms T) (b : Axioms U) (n) :
     opt_l (fun p : {p : Sentence σ // T.union U p} => fm_code C p.val) (ax_union a b n) =
       if n = 0 then 0 else match tag_l n with
       | 0 => opt_l (fun p : {p : Sentence σ // T p} => fm_code C p.val) (a (data_l n))
@@ -364,7 +364,7 @@ private theorem ax_union_code {T U : Theory σ} (a : Axioms T) (b : Axioms U) (n
     | 0 | 1 => simp only [ax_union,ite_eq_right e,h,opt_map_m,Function.comp_def]
     | _+2 => simp [ax_union,e,h,opt_l]
 
-private theorem ax_num_eq (X : Nat → Bool) (f : Stream d)
+private theoremₛ ax_num_eq (X : Nat → Bool) (f : Stream d)
     (hf : ∀ i, g (pair_l (Oracle.bit_l X i) i) = opt_l (fm_code C) (f i)) (n a k : Nat) (hk : k ≤ fst_l n)
     (ha : ∀ j < fst_l n, entry_l a j = Oracle.bit_l X j) (z : Nat) :
     ax_num hC hg (pair_l (pair_l k (pair_l a (snd_l n))) z) =
@@ -399,9 +399,7 @@ private theorem ax_num_eq (X : Nat → Bool) (f : Stream d)
     | j+2 =>
       by_cases h : data_l z < k <;> simp [ax_p,ez,et,h]
 
-private theorem safe_eq (X : Nat → Bool) (f : Stream d)
-    (hf : ∀ i, g (pair_l (Oracle.bit_l X i) i) = opt_l (fm_code C) (f i)) (n a k i : Nat) (hk : k ≤ fst_l n)
-    (ha : ∀ j < fst_l n, entry_l a j = Oracle.bit_l X j) :
+private theoremₛ safe_eq (X f hf n a k i hk ha) :
     safe_l hC hg (pair_l (pair_l (pair_l n a) k) i) = 1 ↔
       checked_l C (fun j : Fin k => f j) ((bits_read_l n).take k) i = false := by
   let b : Fin k → Option (Sentence σ) := fun j => f j
@@ -423,9 +421,7 @@ private theorem safe_eq (X : Nat → Bool) (f : Stream d)
   balance [test]
 
 /-- 有限应答表上的普通递归程序与原二叉树判定器逐个节点相同。 -/
-private theorem tree_num_eq (X : Nat → Bool) (f : Stream d)
-    (hf : ∀ i, g (pair_l (Oracle.bit_l X i) i) = opt_l (fm_code C) (f i)) (n a : Nat)
-    (ha : ∀ j < fst_l n, entry_l a j = Oracle.bit_l X j) :
+private theoremₛ tree_num_eq (X f hf n a ha) :
     tree_num hC hg (pair_l n a) = Oracle.bit_l (tree_nat_m C f) n := by
   have core : all_l (fun x => all_l (safe_l hC hg) x (fst_l (fst_l (fst_l x)))) (pair_l n a) (fst_l n+1) = 1 ↔
       tree_test_m C f (bits_read_l n) = true := by
@@ -435,12 +431,12 @@ private theorem tree_num_eq (X : Nat → Bool) (f : Stream d)
   by_cases e : norm_l n = n <;> simp [tree_num,tree_nat_m,Oracle.bit_l,← norm_eq,e,core]
 
 /-- 流在地址 `i` 用递归译码器处理 oracle 的第 `i` 位。树只读取节点长度以内的地址。 -/
-theorem tree_stream_rec_m (h : SymbolRec C d) (X : Nat → Bool) (f : Stream d) {j : Nat → Nat} (hj : Rec_d j)
+theoremₛ tree_stream_rec_m (h X f) {j} (hj : Rec_d j)
     (hf : ∀ i, j (pair_l (Oracle.bit_l X i) i) = opt_l (fm_code C) (f i)) :
     Oracle.Rec_d X (Oracle.bit_l (tree_nat_m C f)) :=
   Oracle.bounded_m X (tree_num_rec h hj) .left (tree_num_eq h hj X f hf)
 
-theorem tree_oracle_rec_m (h : SymbolRec C d) (X : Nat → Bool) :
+theoremₛ tree_oracle_rec_m (h X) :
     Oracle.Rec_d X (Oracle.bit_l (tree_nat_m C (oracle_l (d := d) C X))) := by
   have p : Rec_d fst_l := .prim_m .left
   have q : Rec_d snd_l := .prim_m .right
@@ -452,7 +448,7 @@ end Numeric
 
 
 
-private theorem scott_tree_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (f : Stream d)
+private theoremₛ scott_tree_m {S} (hS : Scott_d S) (f)
     (ht : S (tree_nat_m C f)) (hc : Derives.Consistent (stream_d f) (free := []) []) :
     ∃ (r : Nat → Bool) (U : Theory σ), S r ∧ U.Extends (stream_d f) ∧
       Derives.Consistent U (free := []) [] ∧ (∀ p, Derives U [] p ↔ U p) ∧
@@ -468,18 +464,18 @@ private theorem scott_tree_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (f :
   exact ⟨r,U,hr,hU⟩
 
 /-- 对可由 oracle 逐项读出的公理流，有效完备化给出集内的完全一致扩张。 -/
-theorem scott_stream_m (hC : SymbolRec C d) {S : (Nat → Bool) → Prop} (hS : Scott_d S)
-    {X : Nat → Bool} (hx : S X) (f : Stream d) {g : Nat → Nat} (hg : Logic.Arithmetic.Recursive.Rec_d g)
+theoremₛ scott_stream_m (hC : SymbolRec C d) .. (hS)
+    {X} (hx : S X) (f) {g} (hg : Logic.Arithmetic.Recursive.Rec_d g)
     (hf : ∀ i, g (pair_l (Logic.Arithmetic.Recursive.Oracle.bit_l X i) i) = opt_l (fm_code C) (f i))
-    (hc : Derives.Consistent (stream_d f) (free := []) []) :
+    (hc) :
     ∃ (r : Nat → Bool) (U : Theory σ), S r ∧ U.Extends (stream_d f) ∧
       Derives.Consistent U (free := []) [] ∧ (∀ p, Derives U [] p ↔ U p) ∧
       (∀ p, U p ∨ U (.neg p)) ∧ (∀ i, U (sentence_l C i) ↔ r i = true) :=
   scott_tree_m C hS f (hS.down_m X _ hx (tree_stream_rec_m hC X f hg hf)) hc
 
 /-- 若 Scott 集中的 `X` 编码一致公理集，则该集中有一个完全一致扩张的逐闭句判定码。 -/
-theorem scott_complete_m (hC : SymbolRec C d) {S : (Nat → Bool) → Prop} (hS : Scott_d S)
-    {X : Nat → Bool} (hx : S X) (hc : Derives.Consistent (stream_d (oracle_l (d := d) C X)) (free := []) []) :
+theoremₛ scott_complete_m (hC) {S} (hS)
+    {X} (hx) (hc : Derives.Consistent (stream_d (oracle_l (d := d) C X)) (free := []) []) :
     ∃ (r : Nat → Bool) (U : Theory σ), S r ∧ U.Extends (stream_d (oracle_l C X)) ∧
       Derives.Consistent U (free := []) [] ∧ (∀ p, Derives U [] p ↔ U p) ∧
       (∀ p, U p ∨ U (.neg p)) ∧ (∀ i, U (sentence_l C i) ↔ r i = true) :=

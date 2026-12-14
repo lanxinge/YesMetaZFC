@@ -2,13 +2,13 @@ import YesMetaZFC.Model.SetTheory.Source.FinitePartial
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.Collection
 import YesMetaZFC.SetTheory.CumulativeFunction
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.HereditarySequences
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系中的指定有限序列空间
 
@@ -27,15 +27,15 @@ noncomputable def Sc_fseq_d (w A K X R : M.Domain) : Prop :=
   Rr_truth_d I (n := 2) X R (sc_fseq0_m (.bound 2) (.bound 1) .newest)
     (Fin.cases K (Fin.cases A (fun _ => w)))
 
-theorem Sc_fseq_d.bounds_l {w A K X R : M.Domain} (h : Sc_fseq_d I w A K X R) :
+theoremₛ Sc_fseq_d.bounds_l {w A K X R} (h : Sc_fseq_d I w A K X R) :
     M.mem w X ∧ M.mem A X ∧ M.mem K X := by
   obtain_dep ⟨b, _⟩ := h
   exact ⟨b 2, b 1, b 0⟩
 
-theorem Sc_fseq_d.mem_l {J : 𝒞.Interpretation M} {w A K X R : M.Domain}
+theoremₛ Sc_fseq_d.mem_l {J : 𝒞.Interpretation M} {w A K X R : M.Domain}
     (h : Sc_fseq_d J w A K X R) : M.mem K X := (h.bounds_l J).2.2
 
-theorem sc_fseq_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ sc_fseq_native_l {X R} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (w A K : (smdl_structure_l I (R := R) nx).Domain) :
     Sc_fseq_d I w.val A.val K.val X R ↔
@@ -52,7 +52,7 @@ theorem sc_fseq_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   rfl
 
 /-- 字面有限空间的完整性由有限图闭包保证，不把宿主有限性当作模型内有限性。 -/
-theorem sc_fseq_mem_l (hKP : M.Models KP) {ω c A K X R : M.Domain}
+theoremₛ sc_fseq_mem_l (hKP : M.Models KP) {ω c A K X R}
     (hω : M.IsOmega ω) (trans : M.TransitiveSet X) (model : Smem_d I c X R)
     (hw : M.mem ω X) (hA : M.mem A X) (hK : M.mem K X)
     (pair : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
@@ -96,7 +96,7 @@ set_predicate Sc_fseq_check_d / sc_fseq_m (w A K X R) in M using I, (2 : Nat),
     satisfies sc_fseq_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[K,A,w])⟫
 
-theorem sc_fseq_sat_l {d} (ρ : Env M d) (w A K X R : Term d) :
+theoremₛ sc_fseq_sat_l {d} (ρ : Env M d) (w A K X R : Term d) :
     Formula.satisfies ρ (sc_fseq_m (𝒞 := 𝒞) w A K X R) ↔
       Sc_fseq_d I (w.eval ρ) (A.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
   simp only [sc_fseq_read_l I, Sc_fseq_check_d, Sc_fseq_d]
@@ -117,18 +117,16 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Sc_collection_d.map_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
+theoremₛ Sc_collection_d.map_l (hZF : M.Models ZF) {ω c d X R Y S q}
     (hω : M.IsOmega ω) (source : Sc_collection_d I ω X R)
     (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S)
     (ex : Extensional (smdl_structure_l I (R := R) hm.2.1))
     (ey : Extensional (smdl_structure_l I (R := S) hn.2.1)) (hq : Smap_d I ω c d X Y q) :
     Sc_collection_d I ω Y S := (sc_collection_iff_l I hZF hω hm hn ex ey hq).mp source
 
-theorem Sc_collection_d.pull_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (target : Sc_collection_d I ω Y S)
-    (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S)
-    (ex : Extensional (smdl_structure_l I (R := R) hm.2.1))
-    (ey : Extensional (smdl_structure_l I (R := S) hn.2.1)) (hq : Smap_d I ω c d X Y q) :
+theoremₛ Sc_collection_d.pull_l (hZF) ..
+    (hω) (target : Sc_collection_d I ω Y S)
+    (hm hn ex ey hq) :
     Sc_collection_d I ω X R := (sc_collection_iff_l I hZF hω hm hn ex ey hq).mpr target
 
 section Pull
@@ -136,7 +134,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 源内的实际小集合从目标收集回拉；只有字面读取端需要传递性。 -/
-theorem smap_uniform_l {ω c d X R H S q E F n r i j f D} (hω : M.IsOmega ω)
+theoremₛ smap_uniform_l {ω c d X R H S q E F n r i j f D} (hω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (hn : Smdl_d I d H S)
     (ey : Extensional (smdl_structure_l I (R := S) hn.2.1)) (hq : Smap_d I ω c d X H q)
     (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F) (hr : M.mem r n)
@@ -149,10 +147,10 @@ theorem smap_uniform_l {ω c d X R H S q E F n r i j f D} (hω : M.IsOmega ω)
   exact (sc_uniform_mem_l I hZF.1 hX hm hD).mp uniform E F n r i j f D hE hF hr hi hj hij hf hD (fun _ h => h) hh
 end Pull
 
-theorem sc_h_collection_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_h_collection_l (hZFC : M.Models ZFC) {ω χ H} (hω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H) (R : M.Domain)
-    {c : M.Domain} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
+    {c} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
     Sc_collection_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω H R := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -163,10 +161,10 @@ theorem sc_h_collection_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.Is
   intro E F n r i j f A _ _ _ _ _ _ _ hA _ total
   balance [h_uniform_l]
 
-theorem sc_v_collection_l (hZFC : M.Models ZFC) {δ V : M.Domain}
+theoremₛ sc_v_collection_l (hZFC) {δ V}
     (hδ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) (ω R : M.Domain)
-    {c : M.Domain} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c V R) :
+    {c} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c V R) :
     Sc_collection_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V R := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -199,7 +197,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-@[simp] private theorem sc_space_closed_l {d} (E ω X : Term d)
+@[simp] private theoremₛ sc_space_closed_l {d} (E ω X : Term d)
     (he : E.freeSupport = []) (hw : ω.freeSupport = []) (hx : X.freeSupport = []) :
     (Formula.isFunctionSpace kpair_convention_l E ω X).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isFunctionSpace, Definitional.Formula.FreeClosed, he, hw, hx]
@@ -216,7 +214,7 @@ set_predicate Sc_collection0_formula_d / sc_collection0_m (Ω X R) in M using I 
   ⟪∀ A ∈ X, rf_small_sat_l(X, R, A) → sc_uniform0_formula_l(Ω, X, R, A)⟫
 
 /-- 同一原关系的全部小定义域与全部内部程序均由历史公式精确保存。 -/
-theorem sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (Ω X R : Term d) (ext : Rf_ext_d I (X.eval ρ) (R.eval ρ)) :
     Formula.satisfies ρ (sc_collection0_m Ω X R) ↔ Sc_collection_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) := by
   simp only [sc_collection0_m, sc_uniform0_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
@@ -261,7 +259,7 @@ variable (hKP : M.Models KP) in
 set_predicate Sc_seq_index_formula_d / sc_seq_index_m (ω A K) in M using hKP satisfies sc_seq_index_formula_l :=
   ⟪∀ x y, ω ⊆ x → sc_index_sat_l(x, A, y) → (∃ z, sc_index_sat_l(x, K, z))⟫
 
-theorem sc_seq_index_sat_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ sc_seq_index_sat_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (hz : Nonempty {x // M.mem x Z}) {n} (ρ : Env (rt_model_l Z hz) n) (ω A K : Term n) :
     Formula.satisfies ρ (sc_seq_index_m ω A K) ↔ ∀ μ e, M.mem μ Z → M.mem e Z →
       M.MemberSubset (ω.eval ρ).val μ → Sc_index_d μ (A.eval ρ).val e → ∃ f, M.mem f Z ∧ Sc_index_d μ (K.eval ρ).val f := by
@@ -283,14 +281,14 @@ variable (hKP : M.Models KP) in
 set_predicate Sc_seq0_formula_d / sc_seq0_m (x0) bound in M using hKP satisfies sc_seq0_formula_l :=
   ⟪∀ x, ∃ y, sc_fseq0_formula_l(x0, x, y) ∧ sc_seq_index_formula_l(x0, x, y)⟫
 
-theorem sc_seq0_closed_l : sc_seq0_m.FreeClosed := by
+theoremₛ sc_seq0_closed_l : sc_seq0_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_seq0_m, sc_fseq0_m, Definitional.Formula.FreeClosed]
 
 noncomputable def Sc_sequences_d (I : kpair_convention_l.Interpretation M) (w X R : M.Domain) : Prop :=
   Rr_truth_d I X R sc_seq0_m (fun _ : Fin 1 => w)
 
 /-- 所有新字母表的指定有限空间由同一原关系全称句子直接取得。 -/
-theorem Sc_sequences_d.space_l (I : kpair_convention_l.Interpretation M) {w X R A : M.Domain}
+theoremₛ Sc_sequences_d.space_l (I : kpair_convention_l.Interpretation M) {w X R A}
     (h : Sc_sequences_d I w X R) (hA : M.mem A X) : ∃ K, Sc_fseq_d I w A K X R := by
   obtain_dep ⟨hw, valid⟩ := h
   obtain_dep ⟨K, finite, _⟩ := valid ⟨A, hA⟩
@@ -300,8 +298,8 @@ theorem Sc_sequences_d.space_l (I : kpair_convention_l.Interpretation M) {w X R 
       (Fin.cases (Subtype.ext rfl) (fun _ => Subtype.ext rfl))))).mp finite
 
 /-- 实际隶属实例用有限函数闭性回收全部背景内部有限图。 -/
-theorem sc_sequences_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
-    {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
+theoremₛ sc_sequences_mem_l (I hKP)
+    {ω c X R} (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (hωX : M.mem ω X)
     (pair : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (un : ∀ a, M.mem a X → ∃ p, M.mem p X ∧ M.IsUnionOf p a) :
@@ -359,8 +357,8 @@ theorem sc_sequences_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Mo
       ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩), fun μ e hμ he => index A K μ e hA hK hμ he spec⟩
 
 /-- 背景程序的 ω 与公式参数中的内部自然数对象分别保留。 -/
-theorem sc_sequences_iff_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF)
-    {ω w w' c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_sequences_iff_l (I) (hZF : M.Models ZF)
+    {ω w w' c d X R Y S q} (hω)
     (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (image : M.PairMember I w w' q) : Sc_sequences_d I w X R ↔ Sc_sequences_d I w' Y S := by
   have hx := hq.1.1.input_mem_of_pairMember image
@@ -374,10 +372,10 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定有限列空间的实际像仍是完整有限列空间。 -/
-theorem Smap_d.sequences_l {ω c d X R Y S j A A' K K' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+theoremₛ Smap_d.sequences_l {ω c d X R Y S j A A' K K'}
+    (hω hX) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (theory : Sc_theory_d I ω Y S) (hωX : M.mem ω X)
+    (theory : Sc_theory_d I ω Y S) (hωX)
     (hA : Rd_entry_d A A' j) (hK : Rd_entry_d K K' j) (space : Fseq_space_d I ω A K) : Fseq_space_d I ω A' K' := by
   have hωj := hj.omega_l I hZF hω hX hY hm hn hωX
   let φ : Formula 1 4 := .iff (.mem .newest (.bound 1))
@@ -398,9 +396,9 @@ theorem Smap_d.sequences_l {ω c d X R Y S j A A' K K' : M.Domain}
     exact (read f (sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).union (hj.1.1.output_mem_of_pairMember hωj)
       (hY A' (hj.1.1.output_mem_of_pairMember hA)) hnω fn)).mpr ⟨n, hnω, fn⟩
 
-theorem Sc_sequences_d.small_l {ω c X R A K : M.Domain} (h : Sc_sequences_d I ω X R)
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (hωX : M.mem ω X) (hA : M.mem A X) (hK : M.mem K X) (seq : Fseq_space_d I ω A K)
+theoremₛ Sc_sequences_d.small_l {ω c X R A K} (h : Sc_sequences_d I ω X R)
+    (hω hX hm) (theory : Sc_theory_d I ω X R)
+    (hωX hA) (hK : M.mem K X) (seq : Fseq_space_d I ω A K)
     (small : Sc_small_d X A) : Sc_small_d X K := by
   obtain_dep ⟨μ, e, hμ, he, hw, idx⟩ := sc_infinite_index_l hZF hω hX hm theory hωX hA small
   have algebra := theory.algebra_l I (ZF.modelsKP hZF) hX hm
@@ -408,10 +406,10 @@ theorem Sc_sequences_d.small_l {ω c X R A K : M.Domain} (h : Sc_sequences_d I �
   obtain_dep ⟨f, hf, hi⟩ := read.2 A K μ e hA hK hμ he seq hw idx
   exact ⟨μ, f, hμ, hf, hi⟩
 
-theorem sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H} (hω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
-    {c R : M.Domain} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
+    {c R} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
     Sc_sequences_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω H R := by
   let hZF := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP hZF)
@@ -423,12 +421,12 @@ theorem sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsO
   exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hH hK
     (hf.1.mono_target_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.h_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hZF hH μ hμ)), by balance [Sc_index_d.of_injection_l, idx.ordinal]⟩
 
-theorem sc_v_sequences_l {ω δ V : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
-    (hωδ : M.mem ω δ) (hV : V_d I δ V) {c R : M.Domain} (model : Smem_d I c V R) : Sc_sequences_d I ω V R := by
+theoremₛ sc_v_sequences_l {ω δ V} (hω) (hδ : M.IsLimitOrdinal δ)
+    (hωδ : M.mem ω δ) (hV : V_d I δ V) {c R} (model : Smem_d I c V R) : Sc_sequences_d I ω V R := by
   have hωV := ZF.v_ordinal_mem_l I hZF hV hωδ
   have un a (ha : M.mem a V) : ∃ p, M.mem p V ∧ M.IsUnionOf p a := by
     obtain_dep ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
-    obtain_dep ⟨p, hp⟩ := KP.exists_union (ZF.modelsKP hZF) a
+    obtainₛ p, hp := ⟪⋃a⟫
     exact ⟨p, v_subset_mem_l I hV (ZF.v_mem_l I hZF hY hV hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
   refine_balance [Iff.mpr, sc_sequences_mem_l, ZF.modelsKP, v_transitive_l, sc_v_pair_l]
@@ -455,7 +453,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 相对化只需结构内部的传递性；背景结构本身可以是未坍塌的商关系。 -/
-theorem sc_relative_sat_l {C : M.Domain} (trans : M.TransitiveSet C)
+theoremₛ sc_relative_sat_l {C} (trans : M.TransitiveSet C)
     (nc : Nonempty {x // M.mem x C}) {n d} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env (rt_model_l C nc) n) (η : Env M d) (T : Term d) (a : Fin n → Term d)
     (hT : T.eval η = C) (params : ∀ i, (a i).eval η = (ρ.bound i).val) :
@@ -498,7 +496,7 @@ variable (hKP : M.Models KP) in
 set_predicate Sc_small0_formula_d / sc_small0_m (X A) in M using hKP satisfies sc_small0_formula_l :=
   ⟪∃ μ ∈ X, ∃ f ∈ X, sc_index_sat_l(μ, A, f)⟫
 
-theorem sc_small0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X A : Term d) :
+theoremₛ sc_small0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X A : Term d) :
     Formula.satisfies ρ (sc_small0_m X A) ↔ Sc_small_d (X.eval ρ) (A.eval ρ) := by
   simp only [sc_small0_m, Formula.satisfies_existsMem_iff, sc_index_sat_l hKP,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
@@ -518,11 +516,11 @@ set_predicate Sc_sequences0_formula_d / sc_sequences0_m (w X R) in M using I, sc
     satisfies sc_sequences0_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[w])⟫
 
-@[simp] theorem sc_sequences0_closed_l {d} (w X R : Term d)
+@[simp] theoremₛ sc_sequences0_closed_l {d} (w X R : Term d)
     (hw : w.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (sc_sequences0_m w X R).FreeClosed := by balance [sc_sequences0_m_freeClosed]
 
-theorem sc_sequences0_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (w X R : Term d) :
+theoremₛ sc_sequences0_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ w X R) :
     Formula.satisfies ρ (sc_sequences0_m w X R) ↔ Sc_sequences_d I (w.eval ρ) (X.eval ρ) (R.eval ρ) := by
   rw [sc_sequences0_read_l I]
   have row : Surface.sp_cons (w.eval ρ) Fin.elim0 = (fun _ : Fin 1 => w.eval ρ) :=

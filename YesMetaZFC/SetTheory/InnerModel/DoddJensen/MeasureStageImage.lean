@@ -23,7 +23,7 @@ private set_predicate Dj_stage_local_d / dj_stage_local_m (D X U) in M using k, 
       ∃ y ∈ D, ∃ V ∈ U, ∀ i ∈ V, rd_entry0_sat_l(i, y, f)) ∧
     (∀ x ∈ D, ∃ A ∈ U, ∀ i ∈ A, x ∈ i)⟫
 
-private theorem dj_stage_local_delta_l {n} (D X U : Term n) : (dj_stage_local_m D X U).IsDelta0 := by
+private theoremₛ dj_stage_local_delta_l {n} (D X U : Term n) : (dj_stage_local_m D X U).IsDelta0 := by
   refine .conj (KP.ord0_delta_l _) (.conj (.mem ..) (.conj ?_ (.conj ?_ (.conj ?_ (.conj ?_ (.conj ?_ ?_))))))
   · exact .conj (.forallMem _ (.atom ..)) (.conj (.mem ..)
       (.forallMem _ (.forallMem _ (.existsMem _ (.conj (.atom ..) (.atom ..))))))
@@ -36,7 +36,7 @@ private theorem dj_stage_local_delta_l {n} (D X U : Term n) : (dj_stage_local_m 
         (.existsMem _ (.existsMem _ (.forallMem _ (rd_entry0_delta_l ..)))))))
   · exact .forallMem _ (.existsMem _ (.forallMem _ (.mem ..)))
 
-private theorem dj_stage_local_iff_l {D X U : M.Domain} (level : Ra_level_d U X) :
+private theoremₛ dj_stage_local_iff_l {D X U : M.Domain} (level : Ra_level_d U X) :
     Dj_stage_local_d D X U ↔ Dj_stage_d D X U := by
   constructor
   · rintro ⟨oD, hD, base, proper, up, dec, normal, tails⟩
@@ -54,10 +54,10 @@ private theorem dj_stage_local_iff_l {D X U : M.Domain} (level : Ra_level_d U X)
       obtain_dep ⟨y, V, hy, hV, c⟩ := h.normal A f hA hf hfn (fun i y hi iy => g i hi y (hfn.bound_l iy).2 iy)
       exact ⟨y, hy, V, hV, c⟩
 
-theorem dj_stage_image_iff_l (k : M.Models KP) (l : N.Models KP)
+theoremₛ dj_stage_image_iff_l (k : M.Models KP) (l : N.Models KP)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {a D X U : M.Domain} (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) :
+    {a D X U} (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) :
     Dj_stage_d D X U ↔ Dj_stage_d (e D) (e X) (e U) := by
   let ρ : Env M 3 := ⟨fun i => [D, X, U].get i, fun _ => X⟩
   have s : Dj_stage_local_d D X U ↔ Dj_stage_local_d (e D) (e X) (e U) :=

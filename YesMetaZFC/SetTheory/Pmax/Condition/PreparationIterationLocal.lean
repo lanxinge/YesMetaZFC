@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 大遗传片段中的覆盖同时适用于任意临界点、窗口序数和理想参数。 -/
-theorem il_window_covers_large_l (CM : M.Models ZFC) {ω θ H c S : M.Domain}
+theoremₛ il_window_covers_large_l (CM : M.Models ZFC) {ω θ H c S}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ)
     (strong : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) θ)
     (layer : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) θ H)
@@ -40,7 +40,7 @@ theorem il_window_covers_large_l (CM : M.Models ZFC) {ω θ H c S : M.Domain}
     (ord κ oκ) (ord η oη) kp
   exact ⟨χ,D,P,eq.symm ▸ cov⟩
 
-private theorem co_iteration_local_valid_l : Co_large_sentence_d.{u} il_local_s := by
+private theoremₛ co_iteration_local_valid_l : Co_large_sentence_d.{u} il_local_s := by
   intro F CF ω θ H hw wθ lim strong layer nH
   let Z := ZFC.models_zf_l CF
   let I := kp_pair_l (ZF.modelsKP Z)
@@ -62,9 +62,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任意实际准备泛型下的大根直接具有局部下降秩及全称遗传覆盖，
     两者均沿原地面图取得同一条力迫句。 -/
-theorem co_preparation_iteration_local_l {ω μ σ θ H c S N d T j : M.Domain}
-    (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
-    (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ) (layer : H_d I θ H)
+theoremₛ co_preparation_iteration_local_l {ω μ σ θ H c S N d T j : M.Domain}
+    (hw) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
+    (strong) (cf : M.IsCofinality I σ θ) (layer)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H j)
     {Q R z b : (smdl_structure_l I (R := T) src.1.2.1).Domain}
     {Q' R' z' b' : (smdl_structure_l I (R := S) dst.1.2.1).Domain}

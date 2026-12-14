@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_mouse_lt_d.construct_l (Z : M.Models ZF) {ω s t : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_mouse_lt_d.construct_l (Z : M.Models ZF) {ω s t} (hw : M.IsOmega ω)
     (h : Dj_mouse_lt_d (ZF.modelsKP Z) ω s t) : Dj_mouse_construct_d t s := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
@@ -30,26 +30,25 @@ theorem Dj_mouse_lt_d.construct_l (Z : M.Models ZF) {ω s t : M.Domain} (hw : M.
   have cV := Relative.la_closed_l S K₀ .triple cκ cC cW (rd_triple_value_l Z.1 cv)
   exact Dj_mouse_construct_d.mono_l Z ⟨S, hS, cV⟩ recovered
 
-theorem Dj_mouse_lt_d.nesting_l (Z : M.Models ZF) {ω s t x : M.Domain} (hw : M.IsOmega ω)
-    (h : Dj_mouse_lt_d (ZF.modelsKP Z) ω s t) (hx : Dj_mouse_construct_d s x) : Dj_mouse_construct_d t x :=
+theoremₛ Dj_mouse_lt_d.nesting_l (Z) {ω s t x} (hw h) (hx : Dj_mouse_construct_d s x) : Dj_mouse_construct_d t x :=
   Dj_mouse_construct_d.mono_l Z (h.construct_l Z hw) hx
 
-theorem dj_mouse_compare_l (Z : M.Models ZFC) {ω s t : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_mouse_compare_l (Z : M.Models ZFC) {ω s t} (hw)
     (hs : Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω s)
     (ht : Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω t) :
     let k := ZF.modelsKP (ZFC.models_zf_l Z)
     s = t ∨ Dj_mouse_lt_d k ω s t ∨ Dj_mouse_lt_d k ω t s := by
   let Z₀ := ZFC.models_zf_l Z
-  obtain_dep ⟨B, hB⟩ := KP.exists_pair (ZF.modelsKP Z₀) s t
+  obtainₛ B, hB := ⟪{s, t}⟫
   have mice x (hx : M.mem x B) := ((hB x).mp hx).elim (fun eq => eq.symm ▸ hs) (fun eq => eq.symm ▸ ht)
   obtain_dep ⟨R, order, read⟩ := dj_mouse_wellorder_l Z hw mice
   exact (order.linear.2.2 s ((hB s).mpr (.inl rfl)) t ((hB t).mpr (.inr rfl))).imp
     (Z₀.1.eq_of_same_members s t) (fun h => h.imp (fun h => ((read s t).mp h).2.2) (fun h => ((read t s).mp h).2.2))
 
 /-- 任意有限个元素可以同放入一个真实鼠模型生成的相对模型。 -/
-theorem dj_constructible_common_l (Z : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_constructible_common_l (Z) .. (hw)
     (mouse : ∃ s, Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω s)
-    {n : Nat} (f : Fin n → M.Domain) (hf : ∀ i, Dj_constructible_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω (f i)) :
+    {n} (f : Fin n → M.Domain) (hf : ∀ i, Dj_constructible_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω (f i)) :
     ∃ t, Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω t ∧ ∀ i, Dj_mouse_construct_d t (f i) := by
   let Z₀ := ZFC.models_zf_l Z
   induction n with

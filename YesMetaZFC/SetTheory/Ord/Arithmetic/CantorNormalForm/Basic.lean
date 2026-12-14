@@ -53,7 +53,7 @@ noncomputable def IsCantorNormalForm {ℳ : Structure.{u}}
   ℳ.IsCantorNormalFormBelow 𝕀
     ω α α length exponents coefficients values
 /-- 序列追加后，旧定义域中的坐标仍只能来自旧序列。 -/
-theorem pairMember_old_of_append {ℳ : Structure.{u}}
+theoremₛ pairMember_old_of_append {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence appended length appendedValue index value : ℳ.Domain} (hLength : ℳ.IsOrdinal length) (hIndex : ℳ.mem index length) (hPairs : ∀ input output,
@@ -67,13 +67,11 @@ theorem pairMember_old_of_append {ℳ : Structure.{u}}
     exact False.elim <|
       hLength.wellOrder.linear.irrefl length hIndex hIndex
 /-- 序列追加后，新末索引上的坐标值等于追加值。 -/
-theorem pairMember_new_eq_of_append {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {sequence appended length appendedValue value : ℳ.Domain} (hSequence :
-      ℳ.IsSequenceOfLength 𝕀 sequence length) (hPairs : ∀ input output,
-      ℳ.PairMember 𝕀 input output appended ↔
-        ℳ.PairMember 𝕀 input output sequence ∨ (input = length ∧ output = appendedValue)) (hValue :
+theoremₛ pairMember_new_eq_of_append ..
+    {𝒞}
+    {𝕀}
+    {sequence appended length appendedValue value} (hSequence :
+      ℳ.IsSequenceOfLength 𝕀 sequence length) (hPairs) (hValue :
       ℳ.PairMember 𝕀 length value appended) :
     value = appendedValue := by
   rcases (hPairs length value).mp hValue with hOld | ⟨_, hValueEq⟩
@@ -135,7 +133,7 @@ noncomputable def isCantorNormalForm (𝒞 : OrderedPairConvention)
 derive_free_closed isCantorNormalForm
 /-- 单个正规形递推步骤的公式语义。 -/
 
-theorem satisfies_isCantorNormalFormStep_iff
+theoremₛ satisfies_isCantorNormalFormStep_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (ω α exponents coefficients values index : Term depth) :
@@ -198,10 +196,8 @@ theorem satisfies_isCantorNormalFormStep_iff
     balance [hEmpty]
 /-- 带环境上界的有限 Cantor 正规形公式与纸面结构一致。 -/
 
-theorem satisfies_isCantorNormalFormBelow_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (ω bound α length exponents coefficients values : Term depth) :
+theoremₛ satisfies_isCantorNormalFormBelow_iff
+    .. (𝕀 hExt) (env) (ω bound α length exponents coefficients values : Term depth) :
     satisfies env (isCantorNormalFormBelow 𝒞
           ω bound α length exponents coefficients values) ↔
       ℳ.IsCantorNormalFormBelow 𝕀 (ω.eval env) (bound.eval env) (α.eval env) (length.eval env) (exponents.eval env) (coefficients.eval env)
@@ -221,10 +217,8 @@ theorem satisfies_isCantorNormalFormBelow_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 普通有限 Cantor 正规形公式与纸面结构一致。 -/
 
-theorem satisfies_isCantorNormalForm_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (ω α length exponents coefficients values : Term depth) :
+theoremₛ satisfies_isCantorNormalForm_iff
+    .. (𝕀 hExt) (env ω α length exponents coefficients values) :
     satisfies env (isCantorNormalForm 𝒞
           ω α length exponents coefficients values) ↔
       ℳ.IsCantorNormalForm 𝕀 (ω.eval env) (α.eval env) (length.eval env) (exponents.eval env) (coefficients.eval env) (values.eval env) := by

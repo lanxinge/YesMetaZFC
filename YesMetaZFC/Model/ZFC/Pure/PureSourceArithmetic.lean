@@ -40,7 +40,7 @@ noncomputable def Iteration (𝒩 : Structure.{0,0,0,x} signature) (length initi
     (∀ input, mem 𝒩 input length → value 𝒩 sequence (suc 𝒩 input) = next (value 𝒩 sequence input)) ∧
       value 𝒩 sequence length = output
 
-theorem specification_semantics (operation : Operation) (left right output : 𝒩.Carrier .set) :
+theoremₛ specification_semantics (operation : Operation) (left right output : 𝒩.Carrier .set) :
     (PureArithmeticRecurrence.specification operation).satisfies
       (templateEnv (.cons output (.cons left (.cons right .nil))) : Env 𝒩 [] [.set,.set,.set]) ↔
     mem 𝒩 output (w 𝒩) ∧ ∃ sequence,
@@ -54,7 +54,7 @@ theorem specification_semantics (operation : Operation) (left right output : �
       natural_multiplication_graph_condition, natural_exponentiation_graph_condition,
       Formula.satisfies_existsFreeTop, Formula.satisfies_forallFreeTop, Formula.satisfies] <;> rfl
 
-theorem specification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
+theoremₛ specification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation)
     {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
     mem 𝒩 (arithmetic 𝒩 operation left right) (w 𝒩) ∧ ∃ sequence,
       Iteration 𝒩 (PureArithmeticRecurrence.length (ℳ := PureProjectEmbedding.reduct 𝒩) operation left right) (seed 𝒩 operation right)
@@ -80,18 +80,18 @@ theorem specification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operati
         (templateEnv (.cons (power 𝒩 left right) (.cons left (.cons right .nil)))) (by intro φ h; cases h)
     exact (h ⟨hLeft,hRight⟩).mp rfl
 
-theorem zero_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ zero_value (h𝒩) :
     z 𝒩 = PureNaturalInduction.zero (PureZFCModels.reduct_models h𝒩) :=
   (empty_agrees h𝒩).trans (zero_final _)
-theorem successor_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (input : 𝒩.Carrier .set) :
+theoremₛ successor_value (h𝒩) (input : 𝒩.Carrier .set) :
     suc 𝒩 input = PureNaturalInduction.succ (PureZFCModels.reduct_models h𝒩) input :=
   (successor_agrees h𝒩 input).trans (succ_final _ _)
-theorem omega_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ omega_value (h𝒩) :
     w 𝒩 = PureNaturalInduction.omega (PureZFCModels.reduct_models h𝒩) :=
   (omega_agrees h𝒩).trans (omega_final _)
 
 /-- 任意原递推图进入同一个纯集合函数唯一性接口。 -/
-theorem iteration_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ iteration_project (h𝒩)
     {length initial sequence output : 𝒩.Carrier .set} {next : 𝒩.Carrier .set → 𝒩.Carrier .set}
     (hLength : mem 𝒩 length (w 𝒩)) (hIteration : Iteration 𝒩 length initial next sequence output) :
     PureArithmeticRecurrence.Iteration (PureZFCModels.reduct_models h𝒩) length initial next sequence output := by
@@ -115,7 +115,7 @@ theorem iteration_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exact hStep
   · exact (hValue _ ((PureNaturalInduction.succ_spec hℳ length length).mpr (Or.inr rfl))).symm.trans hIteration.2.2.2
 
-theorem iteration_change_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ iteration_change_step (h𝒩)
     {length initial sequence output : 𝒩.Carrier .set} {first second : 𝒩.Carrier .set → 𝒩.Carrier .set}
     (hIteration : PureArithmeticRecurrence.Iteration (PureZFCModels.reduct_models h𝒩)
       length initial first sequence output)
@@ -132,8 +132,8 @@ theorem iteration_change_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact (hIteration.2.2.1 input hInput).trans (hStep _ hNatural)
 
 /-- 同步有限递推后，算术对应只依赖其自然数后继步的对应。 -/
-theorem arithmetic_agrees_of_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
-    {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩))
+theoremₛ arithmetic_agrees_of_step (h𝒩 operation)
+    .. (hLeft hRight)
     (hStep : ∀ current, mem 𝒩 current (w 𝒩) →
       step 𝒩 operation left right current = step (canonical h𝒩) operation left right current) :
     arithmetic 𝒩 operation left right = arithmetic (canonical h𝒩) operation left right := by
@@ -159,18 +159,18 @@ theorem arithmetic_agrees_of_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   exact (PureArithmeticRecurrence.iteration_unique (PureZFCModels.reduct_models h𝒩)
     (omega_value h𝒩 ▸ hLength) hFirstPure hSecondPure).2
 
-theorem addition_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
+theoremₛ addition_agrees (h𝒩)
+    .. (hLeft hRight) :
     sum 𝒩 left right = sum (canonical h𝒩) left right :=
   arithmetic_agrees_of_step h𝒩 .addition hLeft hRight (fun current _ => successor_agrees h𝒩 current)
 
-theorem multiplication_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
+theoremₛ multiplication_agrees (h𝒩)
+    .. (hLeft hRight) :
     product 𝒩 left right = product (canonical h𝒩) left right :=
   arithmetic_agrees_of_step h𝒩 .multiplication hLeft hRight (fun _ hCurrent => addition_agrees h𝒩 hCurrent hRight)
 
-theorem exponentiation_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
+theoremₛ exponentiation_agrees (h𝒩)
+    .. (hLeft hRight) :
     power 𝒩 left right = power (canonical h𝒩) left right :=
   arithmetic_agrees_of_step h𝒩 .exponentiation hLeft hRight (fun _ hCurrent => multiplication_agrees h𝒩 hCurrent hLeft)
 

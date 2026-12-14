@@ -13,17 +13,17 @@ universe x
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem minimum_linear_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ minimum_linear_order (hℳ : Theory.Models ℳ theory) :
     minimum_linear_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun output subset carrier relation =>
     PureStageTwoSemantics.minimum_definition_correct hℳ relation carrier subset output
 
-theorem minimum_natural_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ minimum_natural_order (hℳ) :
     minimum_natural_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun output subset carrier relation =>
     PureStageTwoSemantics.minimum_natural_definition_correct hℳ relation carrier subset output
 
-theorem maximum_natural_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ maximum_natural_order (hℳ) :
     maximum_natural_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun output subset carrier relation =>
     PureStageTwoSemantics.maximum_natural_definition_correct hℳ relation carrier subset output

@@ -19,7 +19,7 @@ noncomputable def num_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
   | 0, _, x => Formula.isEmpty x
   | k+1, _, x => .existsE (.conj (num_m k .newest) (Formula.isSuccessor x.weaken .newest))
 
-@[simp] theorem num_closed_l (k : Nat) {n} (x : Term n) (hx : x.freeSupport = []) :
+@[simp] theoremₛ num_closed_l (k : Nat) {n} (x : Term n) (hx : x.freeSupport = []) :
     (num_m k x).FreeClosed := by
   induction k generalizing n with
   | zero => balance [Formula.isEmpty_freeClosed]
@@ -27,7 +27,7 @@ noncomputable def num_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
     simp only [num_m, Definitional.Formula.FreeClosed]
     exact ⟨ih .newest rfl, Formula.isSuccessor_freeClosed _ _ (by simpa using hx) rfl⟩
 
-theorem num_sat_l (k : Nat) {n} (ρ : Env M n) (x : Term n) :
+theoremₛ num_sat_l (k) .. (ρ : Env M n) (x) :
     Formula.satisfies ρ (num_m k x) ↔ Num_d k (x.eval ρ) := by
   induction k generalizing n with
   | zero => exact Formula.satisfies_isEmpty_iff ρ x
@@ -40,17 +40,17 @@ noncomputable def num0_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
   | 0, _, x => Formula.forallMem x .falsum
   | k+1, _, x => Formula.existsMem x (.conj (num0_m k .newest) (KP.succ0_m x.weaken .newest))
 
-@[simp] theorem num0_closed_l (k : Nat) {n} (x : Term n) (hx : x.freeSupport = []) : (num0_m k x).FreeClosed := by
+@[simp] theoremₛ num0_closed_l (k) .. (x hx) : (num0_m k x).FreeClosed := by
   induction k generalizing n with
   | zero => simp -implicitDefEqProofs [num0_m, Definitional.Formula.FreeClosed, hx]
   | succ k ih => simp -implicitDefEqProofs [num0_m, Definitional.Formula.FreeClosed, hx, ih]
 
-theorem num0_delta_l (k : Nat) {n} (x : Term n) : (num0_m k x).IsDelta0 := by
+theoremₛ num0_delta_l (k) .. (x) : (num0_m k x).IsDelta0 := by
   induction k generalizing n with
   | zero => exact .forallMem _ .falsum
   | succ k ih => exact .existsMem _ (.conj (ih _) (KP.succ0_delta_l ..))
 
-theorem num0_sat_l (hE : Extensional M) (k : Nat) {n} (ρ : Env M n) (x : Term n) :
+theoremₛ num0_sat_l (hE : Extensional M) (k) .. (ρ x) :
     Formula.satisfies ρ (num0_m k x) ↔ Num_d k (x.eval ρ) := by
   induction k generalizing n with
   | zero => simp only [num0_m, Num_d, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
@@ -59,15 +59,15 @@ theorem num0_sat_l (hE : Extensional M) (k : Nat) {n} (ρ : Env M n) (x : Term n
       ih, KP.succ0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     exact ⟨fun ⟨y, _, hy⟩ => ⟨y, hy⟩, fun ⟨y, hy, hs⟩ => ⟨y, hs.predecessor_mem, hy, hs⟩⟩
 
-theorem num_exists_l (hKP : M.Models KP) (k : Nat) : ∃ x : M.Domain, Num_d k x := by
+theoremₛ num_exists_l (hKP : M.Models KP) (k) : ∃ x : M.Domain, Num_d k x := by
   induction k with
   | zero => exact KP.exists_empty hKP
   | succ k ih =>
     obtain ⟨x, hx⟩ := ih
-    obtain ⟨y, hy⟩ := KP.exists_successor hKP x
+    obtainₛ y, hy := ⟪succₛ(x)⟫
     exact ⟨y, x, hx, hy⟩
 
-theorem num_unique_l (hE : Extensional M) {k} {x y : M.Domain} (hx : Num_d k x) (hy : Num_d k y) : x = y := by
+theoremₛ num_unique_l (hE) {k} {x y : M.Domain} (hx : Num_d k x) (hy : Num_d k y) : x = y := by
   induction k generalizing x y with
   | zero => exact hE.eq_of_same_members x y (fun a => ⟨fun h => (hx a h).elim, fun h => (hy a h).elim⟩)
   | succ k ih =>
@@ -77,7 +77,7 @@ theorem num_unique_l (hE : Extensional M) {k} {x y : M.Domain} (hx : Num_d k x) 
     subst b
     exact hE.eq_of_same_members x y (fun a => (hxa a).trans (hyb a).symm)
 
-theorem num_lt_l (hE : Extensional M) {k l x y} (hx : Num_d k x) (hy : Num_d l y)
+theoremₛ num_lt_l (hE) {k l x y} (hx) (hy : Num_d l y)
     (h : k < l) : M.mem x y := by
   induction l generalizing y with
   | zero => omega
@@ -88,7 +88,7 @@ theorem num_lt_l (hE : Extensional M) {k l x y} (hx : Num_d k x) (hy : Num_d l y
       exact (num_unique_l hE ha hx) ▸ hya.predecessor_mem
     · exact (hya x).mpr (Or.inl (ih ha (by omega)))
 
-theorem num_injective_l (hKP : M.Models KP) {k l} {x : M.Domain} (hk : Num_d k x) (hl : Num_d l x) : k = l := by
+theoremₛ num_injective_l (hKP) {k l} {x : M.Domain} (hk : Num_d k x) (hl : Num_d l x) : k = l := by
   apply Classical.byContradiction
   intro h
   have he : M.mem x x := by
@@ -97,7 +97,7 @@ theorem num_injective_l (hKP : M.Models KP) {k l} {x : M.Domain} (hk : Num_d k x
     · balance [num_lt_l hKP.1 hl]
   balance [KP.mem_irrefl_d]
 
-theorem num_mem_l (hE : Extensional M) {ω k x} (hω : M.IsOmega ω) (hx : Num_d k x) : M.mem x ω := by
+theoremₛ num_mem_l (hE) {ω k x} (hω : M.IsOmega ω) (hx) : M.mem x ω := by
   induction k generalizing x with
   | zero =>
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
@@ -109,7 +109,7 @@ theorem num_mem_l (hE : Extensional M) {ω k x} (hω : M.IsOmega ω) (hx : Num_d
     exact he ▸ hyω
 
 /-- 第 k 个标准数码的成员，恰好是索引小于 k 的标准数码。 -/
-theorem num_members_l (hE : Extensional M) {k : Nat} {d x : M.Domain}
+theoremₛ num_members_l (hE) {k} {d x}
     (hd : Num_d k d) : M.mem x d ↔ ∃ i : Fin k, Num_d i.val x := by
   induction k generalizing d with
   | zero => exact ⟨fun hx => (hd x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩
@@ -125,12 +125,12 @@ theorem num_members_l (hE : Extensional M) {k : Nat} {d x : M.Domain}
       · exact Or.inr (fun v => (congrArg (M.mem v) (num_unique_l hE (e ▸ hi) ha)).to_iff)
       · exact Or.inl ⟨⟨i.val, by omega⟩, hi⟩
 
-theorem num_natural_l (hE : Extensional M) {k x} (hx : Num_d (M := M) k x) : KP.N0_d x := by
+theoremₛ num_natural_l (hE) .. (hx) : KP.N0_d x := by
   induction k generalizing x with
   | zero => exact KP.n0_empty_l hx
   | succ k ih => obtain_dep ⟨y, hy, hs⟩ := hx; exact KP.n0_succ_l hE (ih hy) hs
 
-theorem num_lt_iff_l (K : M.Models KP) {i j : Nat} {a b : M.Domain}
+theoremₛ num_lt_iff_l (K : M.Models KP) {i j} {a b}
     (ha : Num_d i a) (hb : Num_d j b) : M.mem a b ↔ i < j := by
   refine ⟨?_, num_lt_l K.1 ha hb⟩
   intro h

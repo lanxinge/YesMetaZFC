@@ -35,7 +35,7 @@ noncomputable def Ic_branch_limit_d (ω T Q G H Q' G' o A π α B : M.Domain) : 
 
 /-- 同一背景复制枝的良基性给出原枝良基性。原枝极限到背景极限的因子
     精确落在根秩段的像内，每个有限阶段的秩段像也在该层中。 -/
-theorem Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B : M.Domain}
+theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B}
     (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E L ω H T Q' G')
     (ho : ∀ a, ¬ M.mem a o) (first : Ic_at_d H o X A π z W α)
     (good : It_wf_branch_d Z ω ω T Q' G' B) :
@@ -93,25 +93,19 @@ theorem Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B : 
     refine_pack ⟨f,cᵢ,Rᵢ,hcᵢ,mxᵢ,fe,fe.1.1.1.1,fun x v => ?_⟩
     exact (values.2 x v).trans ⟨fun ⟨t,xt,tv⟩ => ⟨t,xt,((res.2 t v).mp tv).2⟩,
       fun ⟨t,xt,tv⟩ => ⟨t,xt,(res.2 t v).mpr ⟨pm.1.1.output_mem_of_pairMember xt,tv⟩⟩⟩
-  let ρ : Env M 2 := ⟨Fin.cases H (fun _ => P₂),fun _ => H⟩
-  let φ : BinarySchema 2 := { code := closedₛ ic_branch_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat i f : φ.denote ρ i f ↔ Ic_branch_leg_d H P₂ i f := by
-    exact readₛ ic_branch_leg_sat_l Z ..
-  have total i (hi : M.mem i B) : ∃ f, φ.denote ρ i f := by
+  obtainₛ J, js, P', fn, values := ⟪i ∈ B ↦ f | Ic_branch_leg_d(H, P₂, i, f)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨_,Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,atᵢ,_⟩ := hist.at_l Z (branch.subset i hi)
     obtain_dep ⟨g,hg⟩ := (cone₂.domain i).mp hi
     obtain_dep ⟨f,_,_,_,_,_,cmp⟩ := compose atᵢ hg
-    exact ⟨f,(sat i f).mpr ⟨Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,g,atᵢ,hg,cmp⟩⟩
-  have unique i f f' (hf : φ.denote ρ i f) (hf' : φ.denote ρ i f') : f = f' := by
-    obtain_dep ⟨_,_,_,_,_,_,g,atᵢ,hg,h⟩ := (sat i f).mp hf
-    obtain_dep ⟨_,_,_,_,_,_,g',atᵢ',hg',h'⟩ := (sat i f').mp hf'
+    exact ⟨f,⟨Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,g,atᵢ,hg,cmp⟩⟩
+  case unique =>
+    intro i _ f f' hf hf'
+    obtain_dep ⟨_,_,_,_,_,_,g,atᵢ,hg,h⟩ := hf
+    obtain_dep ⟨_,_,_,_,_,_,g',atᵢ',hg',h'⟩ := hf'
     obtain_dep ⟨_,_,eq,_,_,_⟩ := atᵢ.unique_l (ZF.modelsKP Z) hist.function atᵢ'
     exact h.unique_l Z.1 ((cone₂.function.2 i g' g hg' hg) ▸ eq.symm ▸ h')
-  obtain_dep ⟨J,js⟩ := ZF.exists_functionalImage Z φ ρ B total unique
-  obtain_dep ⟨P',fn,spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total (fun i _ f g => unique i f g)
-    (fun i f hi hf => (js f).mpr ⟨i,hi,hf⟩)
-  have values i f : Rd_entry_d i f P' ↔ M.mem i B ∧ Ic_branch_leg_d H P₂ i f :=
-    (spec i f).trans (and_congr_right fun _ => sat i f)
   have typed i f (hit : Rd_entry_d i f P') : ∀ c X R, Rd_entry_d i c Q → Smdl_d I c X R → Smap_d I ω c a₂ X A₂ f := by
     intro c X R hc mx
     obtain_dep ⟨_,Y,A,π,z,W,α,g,here,hg,h⟩ := (values i f).mp hit
@@ -197,7 +191,7 @@ structure Ic_rank_budget_d (ω P τ η W : M.Domain) : Prop where
   cover : ∃ κ Pκ μ, M.IsInfiniteCardinal I ω κ ∧ M.mem τ κ ∧ M.IsPowerSetOf Pκ κ ∧
     M.IsInfiniteCardinal I ω μ ∧ M.IsCardinalOf I μ Pκ ∧ M.IsHartogsNumber I η μ
 
-theorem ic_rank_budget_l (CM : M.Models ZFC) {ω P τ D : M.Domain}
+theoremₛ ic_rank_budget_l (CM : M.Models ZFC) {ω P τ D}
     (hw : M.IsOmega ω) (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P) (h : M.mem τ D) :
     ∃ η W, Ic_rank_budget_d Z ω P τ η W ∧ M.mem D W := by
   obtain_dep ⟨κ,Pκ,μ,η,W,kinf,τκ,powκ,minf,mc,har,reg,wη,rW,dW⟩ :=
@@ -229,8 +223,8 @@ noncomputable def Ic_rank_analysis_d (ω T Q G H Q' G' o A π α z W η : M.Doma
       ∀ b, It_wf_branch_d Z ω ω T Q' G' b → Ic_branch_limit_d Z ω T Q G H Q' G' o A π α b
 
 /-- 从已有复制的各秩段读出坏枝的逐结点序数下降。只用根秩的正则性。 -/
-theorem Ic_history_d.rank_descents_l (CM : M.Models ZFC)
-    {ω c T Q G E L H Q' G' o X A π α z W η : M.Domain}
+theoremₛ Ic_history_d.rank_descents_l (CM : M.Models ZFC)
+    {ω c T Q G E L H Q' G' o X A π α z W η}
     (tree : It_tree_d Z ω c ω T Q G E)
     (hist : Ic_history_d Z ω T Q G E L ω H T Q' G')
     (first : Ic_at_d H o X A π z W α)
@@ -275,12 +269,11 @@ theorem Ic_history_d.rank_descents_l (CM : M.Models ZFC)
     exact ⟨X,R,K,m,work,ranks⟩⟩
 
 /-- 直接在给定复制历史上排除所有共尾枝都坏的情形。整个论证在同一个根秩层内完成。 -/
-theorem Ic_history_d.rank_analysis_l (CM : M.Models ZFC)
-    {ω c T Q G E L H Q' G' o X A π α z W P τ η : M.Domain}
-    (tree : It_tree_d Z ω c ω T Q G E)
-    (hist : Ic_history_d Z ω T Q G E L ω H T Q' G')
+theoremₛ Ic_history_d.rank_analysis_l (CM)
+    {ω c T Q G E L H Q' G' o X A π α z W P τ η}
+    (tree hist)
     (first : Ic_at_d H o X A π z W α)
-    (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
+    (levels)
     (ho : ∀ x, ¬ M.mem x o) (budget : Ic_rank_budget_d Z ω P τ η W) :
     Ic_rank_analysis_d Z ω T Q G H Q' G' o A π α z W η := by
   let J := kp_pair_l (ZF.modelsKP Z)
@@ -299,7 +292,7 @@ theorem Ic_history_d.rank_analysis_l (CM : M.Models ZFC)
   have closed i X A π z W α hi row :=
     (hist.continuum_l Z CM tree ho first τclose power pc i X A π z W α hi row).1
   have sub b (hb : M.mem b B₀) := ((vectors.bad b).mp hb).1.subset
-  obtain_dep ⟨a,ai⟩ := ZF.exists_inclusionInjection Z J (fun b hb => (power b).mpr (sub b hb))
+  obtainₛ a, ai := ⟪B₀ ↪ P⟫ using J via (fun b hb => (power b).mpr (sub b hb))
   obtain_dep ⟨b,bi⟩ := Peq
   have bW₀ := τclose.small_set_l Z tree.omega workW.source.omega_mem workW.source.transitive mW workW.source.theory
     (ZF.exists_compositionInjection Z J ai bi.1) (fun b hb => τclose.real_l Z workW.source mW power size (sub b hb))
@@ -340,8 +333,8 @@ theorem Ic_history_d.rank_analysis_l (CM : M.Models ZFC)
     intro no
     have branch b : M.mem b B₀ ↔ It_branch_d ω T b :=
       (vectors.bad b).trans ⟨And.left,fun h => ⟨h,fun good => no ⟨b,good⟩⟩⟩
-    obtain_dep ⟨t,ti⟩ := ZF.exists_inclusionInjection Z J (kinf.1.1.transitive.memberSubset τκ)
-    obtain_dep ⟨r,ri⟩ := ZF.exists_compositionInjection Z J ai bi.1
+    obtainₛ t, ti := ⟪τ ↪ κ⟫ using J via (kinf.1.1.transitive.memberSubset τκ)
+    obtainₛ r, ri := ⟪b ∘ a⟫ via ai, bi.1
     obtain_dep ⟨V,R,θ,F,vW,hRW,θW,fW,cs,rs,ord,fn,strict⟩ :=
       it_vector_rank_mem_l Z CM tree.omega hist.diagram.order branch kinf powκ minf mc har
       reg rW workW.source.omega_mem bW₀ γη (ZF.exists_compositionInjection Z J ri ti)
@@ -364,8 +357,8 @@ noncomputable def Ic_rank_copy_d (ω X A π α T Q G E o D : M.Domain) : Prop :=
 
 /-- 从原可复制树及指定秩层的根嵌入构造实际复制历史。
     工作高度可在任意指定地面对象以上选取。 -/
-theorem It_copyable_d.rank_copy_l (CM : M.Models ZFC)
-    {ω c X R o α A a S π T Q G E D : M.Domain}
+theoremₛ It_copyable_d.rank_copy_l (CM)
+    {ω c X R o α A a S π T Q G E D}
     (tree : It_tree_d (ZFC.models_zf_l CM) ω c ω T Q G E)
     (copy : It_copyable_d (ZFC.models_zf_l CM) ω c T Q G E)
     (mx : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) c X R)
@@ -376,7 +369,7 @@ theorem It_copyable_d.rank_copy_l (CM : M.Models ZFC)
     Ic_rank_copy_d (ZFC.models_zf_l CM) ω X A π α T Q G E o D := by
   let Z := ZFC.models_zf_l CM
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z ω
+  obtainₛ P, power := ⟪𝒫(ω)⟫
   obtain ⟨τ,pc⟩ := ZFC.cardinal_rep_l J CM P
   obtain_dep ⟨B,_,members⟩ := ZF.finite_params_l J Z tree.omega (fun i : Fin 5 => [D,A,α,τ,T].get i)
   obtain_dep ⟨η,W,budget,bW⟩ := ic_rank_budget_l Z CM tree.omega power pc ((members τ).mpr ⟨3,rfl⟩)

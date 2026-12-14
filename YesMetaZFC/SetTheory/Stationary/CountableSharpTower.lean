@@ -11,7 +11,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "I₀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 在指定的短正则高度上，使用原正规测度及原蓝图构造 SH31 证书。 -/
-theorem cr_sharp_short_l {b w r t S X c H g R J d U δ μ : M.Domain}
+theoremₛ cr_sharp_short_l {b w r t S X c H g R J d U δ μ : M.Domain}
     (rank : V_d I₀ t b) (within : M.MemberSubset X b) (level : Ja_value_d S t X) (tc : Tc_d (M := M) r S)
     (src : Smem_d I₀ c X R) (space : Baire_d I₀ w r) (hδ : M.mem δ t) (above : M.mem w δ)
     (reg : M.IsRegularCardinal I₀ δ) (hμ : M.mem μ δ) (small : M.CardinalLessOrEqual I₀ r μ)
@@ -40,20 +40,20 @@ theorem cr_sharp_short_l {b w r t S X c H g R J d U δ μ : M.Domain}
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,C',_,_,e,_,_,_,_,lev,_,_,_,bij,normal,club,_,c',R',src',bp',ind',_⟩ :=
     height.relative_collapse_l Z₀ level tc ot space.1 real src weak family bp ind en.1.1 (measure.ultra.1.1 H large)
       ((ot.mem hδ).transitive w above) hwX zX nspace code sX sXS all std
-  obtain_dep ⟨u,hu⟩ := ZF.exists_identityBijection Z₀ I₀ w
+  obtainₛ u, hu := ⟪idₛ(w)⟫ using I₀
   have ne : ∃ x, M.mem x r := ⟨u,(space.2 u).mpr hu.1.1⟩
   exact_pack ⟨K,e,S,C',c',R',J,space.1,above,tc,real,ne,lev,src',tasks,club,bij.1.1,normal.1,bp',ind'⟩
 
 /-- 源蓝图的完整证书在地面任意合格短高度仍给出同一个集合。 -/
-theorem cr_baire_source_short_l {ω m W B S X c R H J d f U δ μ : M.Domain}
+theoremₛ cr_baire_source_short_l {ω m W B S X c R H J d f U δ μ}
     (rank : V_d I₀ m W) (meas : Measurable_d I₀ m) (hb : Baire_d I₀ ω B)
     (hS : M.mem S W) (tc : Tc_d B S) (level : Ja_value_d S m X)
-    (src : Smem_d I₀ c X R) (tasks : Cr_task_domain_d I₀ ω B J)
+    (src) (tasks : Cr_task_domain_d I₀ ω B J)
     (bp : Bp_set_d I₀ ω c X B B H J d) (ind : Mc_indiscernible_d I₀ ω c X B B H)
     (ready : Ep_ready_d I₀ ω m c X B B H) (en : M.IsSetBijectionFromTo I₀ f m H)
-    (inc : M.IsIncreasingOrdinalSequence I₀ f m) (measure : Nm_measure_d m U) (large : M.mem H U)
+    (inc : M.IsIncreasingOrdinalSequence I₀ f m) (measure : Nm_measure_d m U) (large)
     (std : Omega_std_d ω) (δm : M.mem δ m) (wδ : M.mem ω δ)
-    (reg : M.IsRegularCardinal I₀ δ) (μδ : M.mem μ δ) (small : M.CardinalLessOrEqual I₀ B μ) :
+    (reg) (μδ : M.mem μ δ) (small : M.CardinalLessOrEqual I₀ B μ) :
     Cr_sharp_club_d Z₀ ω B δ d := by
   obtain_dep ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC hb.1 meas
   let kp := ZF.modelsKP Z₀
@@ -82,7 +82,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC
 
 /-- 从原始低塔极限的短项坍塌得到同一个 B_N 的外层短层见证。
     只需把种子、短序数和实际 club 枚举放进秩段；其余蓝图资料由原公式在秩段内重建。 -/
-theorem cr_sharp_tower_l (zE : E.Models ZF) {e : M.Domain → E.Domain} {q j f D w₀ A BN : E.Domain}
+theoremₛ cr_sharp_tower_l (zE : E.Models ZF) {e : M.Domain → E.Domain} {q j f D w₀ A BN : E.Domain}
     {b t w r δ d : (N).Domain} (rel : Cr_rank_iso_d hZFC h e q j f D b) (trD : E.TransitiveSet D)
     (rank : V_d I t b) (lim : (N).IsLimitOrdinal t) (hδ : (N).mem δ t)
     (wc : Cr_rank_copy_d hZFC h e q j f w w₀) (rc : Cr_rank_copy_d hZFC h e q j f r A)
@@ -100,7 +100,7 @@ theorem cr_sharp_tower_l (zE : E.Models ZF) {e : M.Domain → E.Domain} {q j f D
   have rb := (rel.left r).mpr ⟨A,rc⟩
   have δb := ZF.v_ordinal_mem_l I NZ rank hδ
   have Hb := v_subset_mem_l I rank δb hH.1.1
-  obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct NZ I δ H
+  obtainₛ B, prod := ⟪δ × H⟫ using I via NZ
   have gb := v_subset_mem_l I rank (ZF.v_product_mem_l I NZ rank lim δb Hb prod) (by
     intro p hp
     obtain_dep ⟨i,u,pair⟩ := en.1.1 p hp
@@ -147,14 +147,12 @@ universe u₁
 variable {F : Structure.{u₁}}
 
 /-- 左侧在共同模型中重建原短层与原蓝图，club 和枚举为原 SH31 证书的实际值。 -/
-theorem cr_sharp_left_model_l (zE : E.Models ZF) (zF : F.Models ZF)
+theoremₛ cr_sharp_left_model_l (zE) (zF : F.Models ZF)
     {e : M.Domain → E.Domain} {q j f D w₀ A BN : E.Domain} {b t w r δ d : (N).Domain}
-    (rel : Cr_rank_iso_d hZFC h e q j f D b) (trD : E.TransitiveSet D) (rank : V_d I t b)
-    (lim : (N).IsLimitOrdinal t) (hδ : (N).mem δ t)
-    (wc : Cr_rank_copy_d hZFC h e q j f w w₀) (rc : Cr_rank_copy_d hZFC h e q j f r A)
-    (dc : Cr_rank_copy_d hZFC h e q j f d BN)
-    {nb : Nonempty {p // (N).mem p b}} (zb : (rt_model_l b nb).Models ZF)
-    {H g : (N).Domain} (short : Cr_sharp_at_d NZ w r δ d H g)
+    (rel trD) (rank : V_d I t b)
+    (lim hδ wc rc dc)
+    {nb : Nonempty {p // (N).mem p b}} (zb)
+    {H g : (N).Domain} (short)
     (l : E.Domain → F.Domain) (li : Function.Injective l)
     (lf : ∀ a x, F.mem x (l a) ↔ ∃ b, E.mem b a ∧ l b = x)
     {T : F.Domain} (trT : F.TransitiveSet T) (dT : F.MemberSubset (l D) T)

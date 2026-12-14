@@ -20,7 +20,7 @@ private set_predicate Ra_hprogram_d / ra_hprogram_m (ω C a) in M using k, k.1 :
   ⟪∃ m ∈ ω, ∃ F ∈ C, ∃ r ∈ m, ∃ b ∈ ω, ∃ T ∈ C, ∃ U ∈ C, kpair0_sat_l(a,F,r) ∧
     Fb_program_d(ω,b,m,C,F) ∧ Ss1_roots0_d(C,F,m,T,U) ∧ r ∈ U⟫
 
-private theorem ra_hprogram_delta_l {n} (ω C a : Term n) : (ra_hprogram_m ω C a).IsDelta0 := by
+private theoremₛ ra_hprogram_delta_l {n} (ω C a : Term n) : (ra_hprogram_m ω C a).IsDelta0 := by
   repeat apply Formula.IsDelta0.existsMem
   exact .conj (kpair0_delta_l ..) (.conj (fb_program_delta_l ..) (.conj (ss1_roots0_delta_l ..) (.mem ..)))
 
@@ -29,7 +29,7 @@ set_predicate Ra_hquery_d / ra_hquery_m (ω A C L E x) in M using k, k.1 :=
   ⟪x ∈ C ∧ ∃ u ∈ E, ∃ a ∈ C, ∃ i ∈ ω, ∃ n ∈ ω, ∃ s ∈ C,
     Ra_hprogram_d(ω,C,a) ∧ Fn0_d(n,E,s) ∧ Ra_sw_val0_d(A,C,L,u,a,i,s,x)⟫
 
-theorem ra_hquery_delta_l {n} (ω A C L E x : Term n) : (ra_hquery_m ω A C L E x).IsDelta0 := by
+theoremₛ ra_hquery_delta_l {n} (ω A C L E x : Term n) : (ra_hquery_m ω A C L E x).IsDelta0 := by
   refine .conj (.mem ..) ?_
   repeat apply Formula.IsDelta0.existsMem
   exact .conj (ra_hprogram_delta_l ..) (.conj (fn0_delta_l ..) (ra_sw_val0_delta_l ..))
@@ -40,7 +40,7 @@ local_alias "I" => kp_pair_l k
 variable (tr : M.TransitiveSet C) (cl : Rd_closed_d C) (nt : M.MemberSubset ω C)
 include hw tr cl nt
 
-private theorem ra_hprogram_l {a : M.Domain} :
+private theoremₛ ra_hprogram_l {a} :
     (M.mem a C ∧ Ra_hprogram_d k ω C a) ↔ ∃ m F r, Ss1_formula_d I ω a m F r := by
   constructor
   · rintro ⟨_, m, _, F, fc, r, rm, _, _, T, _, U, _, pair, prog, lab, ru⟩
@@ -60,7 +60,7 @@ private theorem ra_hprogram_l {a : M.Domain} :
     exact ⟨ac, m, mw, F, fc, r, form.2.2, b, bw, T, finite lab.1.1, U, finite lab.2.1,
       form.1, fb_program_of_l k form.2.1 bw bound (fn0_of_function_l k fn), (ss1_roots0_read_l tr fc).mpr lab, ru⟩
 
-theorem ra_hquery_l (ec : M.MemberSubset E C) :
+theoremₛ ra_hquery_l (ec : M.MemberSubset E C) :
     Ra_hquery_d k ω A C L E x ↔ Ra_sw_value_d k ω A C L E x := by
   constructor
   · rintro ⟨xc, u, ue, a, ac, i, iw, n, nw, s, _, pg, fn, val⟩

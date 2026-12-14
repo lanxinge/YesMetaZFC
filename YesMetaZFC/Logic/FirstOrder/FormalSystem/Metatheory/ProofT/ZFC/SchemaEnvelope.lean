@@ -29,7 +29,7 @@ noncomputable def decode (tag : Nat) : Tree → Option (Nat × Tree)
 noncomputable def check (tag : Nat) (input : Tree) : Bool := (decode tag input).isSome
 
 /-- 数值层反演同时固定外壳、参数和正文码，允许候选正文码是任意自然数。 -/
-theorem value_iff (tag : Nat) (input : Tree) (count bodyCode : Nat) :
+theoremₛ value_iff (tag : Nat) (input : Tree) (count bodyCode : Nat) :
     treeValue input = (pattern tag).eval count bodyCode ↔
       ∃ body, input = .node tag [leaf count, body] ∧ treeValue body = bodyCode := by
   cases input with
@@ -54,7 +54,7 @@ theorem value_iff (tag : Nat) (input : Tree) (count bodyCode : Nat) :
             | cons extra rest => simp [pattern, nodePattern, listPattern, Pattern.eval, treeValue,
                 forestValue, godel_pair_value_eq_iff, leaf]
 
-theorem decode_eq_some_iff (tag count : Nat) (input body : Tree) :
+theoremₛ decode_eq_some_iff (tag count) (input body : Tree) :
     decode tag input = some (count, body) ↔ input = .node tag [leaf count, body] := by
   cases input with
   | node inputTag fields =>
@@ -88,7 +88,7 @@ theorem decode_eq_some_iff (tag count : Nat) (input body : Tree) :
                   cases hShape
                   exact False.elim (h rfl)
 
-theorem check_eq_true_iff (tag : Nat) (input : Tree) :
+theoremₛ check_eq_true_iff (tag input) :
     check tag input = true ↔ ∃ count body, input = .node tag [leaf count, body] := by
   unfold check
   cases h : decode tag input with
@@ -102,20 +102,20 @@ theorem check_eq_true_iff (tag : Nat) (input : Tree) :
       simp only [Option.isSome_some, true_iff]
       exact ⟨decoded.1, decoded.2, (decode_eq_some_iff tag decoded.1 input decoded.2).mp h⟩
 
-private theorem leaf_bound (count : Nat) : count ≤ treeValue (leaf count) :=
+private theoremₛ leaf_bound (count) : count ≤ treeValue (leaf count) :=
   Nat.le_trans (left_le_godel_pair_value _ _) (Nat.le_succ _)
 
-private theorem head_bound (head : Tree) (tail : List Tree) :
+private theoremₛ head_bound (head : Tree) (tail : List Tree) :
     treeValue head ≤ forestValue (head :: tail) :=
   Nat.le_trans (left_le_godel_pair_value _ _)
     (Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _))
 
-private theorem tail_bound (head : Tree) (tail : List Tree) :
+private theoremₛ tail_bound (head tail) :
     forestValue tail ≤ forestValue (head :: tail) :=
   Nat.le_trans (right_le_godel_pair_value _ _)
     (Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _))
 
-private theorem fields_bound (tag : Nat) (fields : List Tree) :
+private theoremₛ fields_bound (tag) (fields : List Tree) :
     forestValue fields ≤ treeValue (.node tag fields) :=
   Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _)
 
@@ -123,10 +123,10 @@ private theorem fields_bound (tag : Nat) (fields : List Tree) :
 noncomputable def condition {bound free : SetContext} (tag : Nat) (input : SetTerm bound free) :
     SetFormula bound free := CodePattern.graph (pattern tag) input
 
-theorem condition_delta0 {bound free : SetContext} (tag : Nat) (input : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (tag) (input : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition tag input) := CodePattern.graph_delta0 _ _
 
-theorem positive (tag : Nat) (input : Tree) (h : check tag input = true) :
+theoremₛ positive (tag input) (h : check tag input = true) :
     Derives intrinsic_zfc_theory [] (condition tag (numₘ(treeValue input) : Code)) := by
   obtain ⟨count, body, rfl⟩ := (check_eq_true_iff tag input).mp h
   apply CodePattern.positive intrinsic_zfc_certificate_core
@@ -138,7 +138,7 @@ theorem positive (tag : Nat) (input : Tree) (h : check tag input = true) :
   · exact (value_iff tag _ count (treeValue body)).mpr ⟨body, rfl, rfl⟩
 
 /-- 任何外壳失败的原始树都得到对象否定；不需要理论一致性。 -/
-theorem negative (tag : Nat) (input : Tree) (h : check tag input = false) :
+theoremₛ negative (tag input) (h : check tag input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition tag (numₘ(treeValue input) : Code)) := by
   apply CodePattern.negative intrinsic_zfc_certificate_core
   intro count _ bodyCode _ hEq
@@ -147,13 +147,13 @@ theorem negative (tag : Nat) (input : Tree) (h : check tag input = false) :
   rw [h] at hTrue
   contradiction
 
-theorem positive_at_tree (tag : Nat) (input : Tree) (h : check tag input = true) :
+theoremₛ positive_at_tree (tag input) (h : check tag input = true) :
     Derives intrinsic_zfc_theory [] (condition tag (IntrinsicQuotation.tree input)) :=
   CodePattern.transport (pattern tag)
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
     (positive tag input h)
 
-theorem negative_at_tree (tag : Nat) (input : Tree) (h : check tag input = false) :
+theoremₛ negative_at_tree (tag input) (h : check tag input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition tag (IntrinsicQuotation.tree input)) :=
   CodePattern.transport_neg (pattern tag)
     (Metatheory.Derives.equality_symm (tree_evaluate intrinsic_zfc_certificate_core input))
@@ -165,17 +165,17 @@ noncomputable def zfcCheck (input : Tree) : Bool := check 8 input || check 9 inp
 noncomputable def zfcCondition {bound free : SetContext} (input : SetTerm bound free) :
     SetFormula bound free := condition 8 input ∨ₘ condition 9 input
 
-theorem zfcCondition_delta0 {bound free : SetContext} (input : SetTerm bound free) :
+theoremₛ zfcCondition_delta0 {bound free} (input) :
     Formula.IsDelta0 set_levy_bound (zfcCondition input) := by
   balance [Formula.IsDelta0.disj, condition_delta0]
 
-theorem zfc_positive (input : Tree) (h : zfcCheck input = true) :
+theoremₛ zfc_positive (input) (h : zfcCheck input = true) :
     Derives intrinsic_zfc_theory [] (zfcCondition (IntrinsicQuotation.tree input)) := by
   rcases Bool.or_eq_true_iff.mp h with h | h
   · balance [FirstOrder.Derives.disj_intro_left, positive_at_tree]
   · balance [FirstOrder.Derives.disj_intro_right, positive_at_tree]
 
-theorem zfc_negative (input : Tree) (h : zfcCheck input = false) :
+theoremₛ zfc_negative (input) (h : zfcCheck input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ zfcCondition (IntrinsicQuotation.tree input)) := by
   have hParts := Bool.or_eq_false_iff.mp h
   apply FirstOrder.Derives.neg_intro
@@ -187,7 +187,7 @@ theorem zfc_negative (input : Tree) (h : zfcCheck input = false) :
       (FirstOrder.Derives.context_weaken_cons (FirstOrder.Derives.context_weaken_cons
         (negative_at_tree 9 input hParts.2)))
 
-private theorem scalar_shape {input : Tree} {n : Nat}
+private theoremₛ scalar_shape {input} {n}
     (h : scalar input = some n) : input = leaf n := by
   cases input with
   | node tag fields =>
@@ -196,7 +196,7 @@ private theorem scalar_shape {input : Tree} {n : Nat}
       | cons _ _ => cases h
 
 /-- 解码成功后，固定公理已还原原树。模式还保留其参数数目、原始正文和解码证据。 -/
-theorem decode_shape_m {input : Tree} {c : ZFCAxiomCertificate}
+theoremₛ decode_shape_m {input} {c}
     (h : zfc_base_axiom_decode input = some c) :
     match (generalizing := false) c with
     | @ZFCAxiomCertificate.separation n s => ∃ b, input = .node 8 [leaf n, b] ∧ ProjectDecode.unarySchema n b = some s
@@ -215,14 +215,14 @@ theorem decode_shape_m {input : Tree} {c : ZFCAxiomCertificate}
     rw [scalar_shape hCount]
     exact ⟨body, rfl, hSchema⟩
 
-theorem check_of_separation_decode {input : Tree} {n : Nat}
+theoremₛ check_of_separation_decode {input} {n}
     (schema : _root_.YesMetaZFC.SetTheory.Definitional.Project.UnarySchema n)
     (h : zfc_base_axiom_decode input = some (.separation schema)) :
     check 8 input = true := by
   obtain ⟨b, rfl, _⟩ := decode_shape_m h
   rfl
 
-theorem check_of_collection_decode {input : Tree} {n : Nat}
+theoremₛ check_of_collection_decode {input} {n}
     (schema : _root_.YesMetaZFC.SetTheory.Definitional.Project.BinarySchema n)
     (h : zfc_base_axiom_decode input = some (.collection schema)) :
     check 9 input = true := by

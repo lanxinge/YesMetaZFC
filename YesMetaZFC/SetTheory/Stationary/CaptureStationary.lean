@@ -15,7 +15,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 任意可数参数和第一低塔条件都有一个同时捕获整条低塔列的真实大壳。 -/
-theorem sh14_capture_hull_l {ω η L o δ V b C : M.Domain}
+theoremₛ sh14_capture_hull_l {ω η L o δ V b C}
     (hω : M.IsOmega ω) (fn : M.IsSetFunctionFromTo 𝕀 η ω L)
     (woodin : ∀ i δ, Rd_entry_d i δ η → Woodin_d 𝕀 δ)
     (increasing : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
@@ -32,7 +32,7 @@ theorem sh14_capture_hull_l {ω η L o δ V b C : M.Domain}
   have hUV := ft_support_rank_l 𝕀 Z₀ rank hbV unionB
   let p : Fin 5 → M.Domain := fun i => [ω,η,T,b,U].get i
   obtain_dep ⟨A,finite,members⟩ := ZF.finite_params_l 𝕀 Z₀ hω p
-  obtain_dep ⟨S,join⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z₀) C A
+  obtainₛ S, join := ⟪C ∪ A⟫
   have small := ZF.countable_union_two_l 𝕀 Z₀ hω countC (ZF.finite_countable_l 𝕀 Z₀ hω finite) join
   obtain_dep ⟨χ,H,regular,above,hH,hSH⟩ := ZFC.h_cover_l 𝕀 hZFC hω S
   have trans := ZF.h_transitive_l 𝕀 Z₀ hH
@@ -91,7 +91,7 @@ variable {ω η L o δ V U : M.Domain}
 include hω fn woodin increasing empty eδ rank hη cover
 
 /-- 对任意实际有限元闭包函数，构造 SH14 点并保持指定低条件的捕获迹。 -/
-theorem sh14_closed_point_l {b S F : M.Domain} (condition : Ct_cond_d 𝕀 ω V b)
+theoremₛ sh14_closed_point_l {b S F} (condition : Ct_cond_d 𝕀 ω V b)
     (test : M.IsSetFunctionFromTo 𝕀 F S U) :
     ∃ X, Sh14_d 𝕀 ω η U X ∧ Fs_closed_d 𝕀 ω F X ∧ M.mem b X ∧
       ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
@@ -107,9 +107,9 @@ theorem sh14_closed_point_l {b S F : M.Domain} (condition : Ct_cond_d 𝕀 ω V 
   have xy : M.MemberSubset X Y := fun x hx => ((trace x).mp hx).1
   have xu : M.MemberSubset X U := fun x hx => ((trace x).mp hx).2
   obtain_dep ⟨j,ji⟩ := countY
-  obtain_dep ⟨k,ki⟩ := ZF.exists_inclusionInjection Z₀ 𝕀 xy
+  obtainₛ k, ki := ⟪X ↪ Y⟫ using 𝕀 via xy
   have countX := ZF.exists_compositionInjection Z₀ 𝕀 ki ji
-  obtain_dep ⟨identity,id⟩ := ZF.exists_identityBijection Z₀ 𝕀 ω
+  obtainₛ identity, id := ⟪idₛ(ω)⟫ using 𝕀
   have labels := ZF.countable_product_l 𝕀 Z₀ hω (scode_countable_l 𝕀 Z₀ hω skolem.codes) ⟨identity,id.1⟩ skolem.labels
   have closedY := ch_skolem_closed_l hZFC hω regular above hH mH subY eY hwY
     (params 1) (params 2) labels (fn0_of_function_l (ZF.modelsKP Z₀) skolem.graph)
@@ -138,41 +138,31 @@ theorem sh14_closed_point_l {b S F : M.Domain} (condition : Ct_cond_d 𝕀 ω V 
     hit.2.1,fun z hz x hx hxX => hit.2.2 z hz x hx (xy x hxX)⟩
 
 /-- 指定低条件下的全部合格捕获点实际组成可数平稳集。 -/
-theorem sh14_below_stationary_l {b : M.Domain} (condition : Ct_cond_d 𝕀 ω V b) :
+theoremₛ sh14_below_stationary_l .. (condition) :
     ∃ S A, Cs_stationary_d 𝕀 ω U S A ∧
       ∀ X, M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z₀ U
-  let φ : UnarySchema 4 := { code := closedₛ (.conj (sh14_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest)
-    (.conj (.mem (.bound 4) .newest) (Formula.existsMem (.bound 4) (ch_hit_m (.bound 5) (.bound 1) .newest)))) }
-  let ρ : Env M 4 := ⟨fun i => [ω,η,U,b].get i,fun _ => ω⟩
-  have sat X : φ.denote ρ X ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,sh14_sat_l 𝕀 Z₀.1,
-      Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,ch_hit_sat_l]; rfl
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z₀ φ ρ P
+  obtainₛ P, power := ⟪𝒫(U)⟫
+  obtainₛ A, sep := ⟪X ∈ P | Sh14_d(ω, η, U, X) ∧ b ∈ X ∧ ∃ t ∈ b, Ch_hit_d(b, X, t)⟫ using 𝕀
   have read X : M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-    exact (sep X).trans ((and_congr (power X) (sat X)).trans
+    exact (sep X).trans ((and_congr (power X) Iff.rfl).trans
       ⟨And.right,fun h => ⟨h.1.1.subset_l 𝕀,h⟩⟩)
   obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l 𝕀 Z₀ hω U
   have meet F (test : M.IsSetFunctionFromTo 𝕀 F S U) : ∃ X, M.mem X A ∧ Fs_closed_d 𝕀 ω F X := by
     obtain_dep ⟨X,good,closed,hb,hit⟩ := sh14_closed_point_l hZFC hω fn woodin increasing empty eδ rank hη cover condition test
     exact ⟨X,(read X).mpr ⟨good,hb,hit⟩,closed⟩
-  obtain_dep ⟨F,constant,_⟩ := ZF.exists_constantFunction Z₀ 𝕀 (source := S) hη
+  obtainₛ F, constant, _ := ⟪S ↦ η⟫ using 𝕀 via hη
   obtain_dep ⟨X,hX,_⟩ := meet F constant
   exact ⟨S,A,⟨⟨space,fun X hX => ((read X).mp hX).1.1.subset_l 𝕀,⟨X,hX⟩,meet⟩,
     fun X hX => ((read X).mp hX).1.2.1⟩,read⟩
 
 /-- 同一个 SH14 点集与第一低塔的每个条件都有实际平稳共同加强。 -/
-theorem sh14_stationary_l :
+theoremₛ sh14_stationary_l :
     ∃ S A, Cs_stationary_d 𝕀 ω U S A ∧ (∀ X, M.mem X A ↔ Sh14_d 𝕀 ω η U X) ∧
       ∀ b, Ct_cond_d 𝕀 ω V b → ∃ T B, Cs_stationary_d 𝕀 ω U T B ∧
         M.MemberSubset B A ∧ Ft_le_d (M := M) B b := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z₀ U
-  let φ : UnarySchema 3 := { code := closedₛ sh14_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
-  let ρ : Env M 3 := ⟨fun i => [ω,η,U].get i,fun _ => ω⟩
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z₀ φ ρ P
+  obtainₛ A, sep := ⟪X ∈ 𝒫(U) | Sh14_d(ω, η, U, X)⟫ using 𝕀
   have read X : M.mem X A ↔ Sh14_d 𝕀 ω η U X :=
-    (sep X).trans ((and_congr (power X) (readₛ sh14_sat_l 𝕀 Z₀.1 ..)).trans
-      ⟨And.right,fun h => ⟨h.1.subset_l 𝕀,h⟩⟩)
+    (sep X).trans ⟨And.right, fun h => ⟨h.1.subset_l 𝕀, h⟩⟩
   have below b (condition : Ct_cond_d 𝕀 ω V b) : ∃ T B, Cs_stationary_d 𝕀 ω U T B ∧
       M.MemberSubset B A ∧ Ft_le_d (M := M) B b := by
     obtain_dep ⟨T,B,stationary,member⟩ := sh14_below_stationary_l hZFC hω fn woodin increasing empty eδ rank hη cover condition

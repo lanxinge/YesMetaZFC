@@ -23,7 +23,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 自动读取任意内部层，连同其实际 Δ 类一起返回。 -/
-theorem phier_stage_l (hZF : M.Models ZF) {ω A B J H n}
+theoremₛ phier_stage_l (hZF : M.Models ZF) {ω A B J H n}
     (hH : Phier_d I ω A B J H) (hn : M.mem n ω) : ∃ p S P D,
       M.PairMember I n p H ∧ I.Codes p S P ∧
       (∀ K, M.mem K S ↔ Ps_d I ω A B J n K) ∧
@@ -35,7 +35,7 @@ theorem phier_stage_l (hZF : M.Models ZF) {ω A B J H n}
   exact_pack ⟨p, S, P, D, hnH, hp, hs, ht, hd⟩
 
 /-- 空间、编号、配对、全层函数图及 Baire/Cantor 的射影集合族同时实际构造。 -/
-theorem dst_projective_l (hZF : M.Models ZF) : ∃ ω A B C J H P Q,
+theoremₛ dst_projective_l (hZF) : ∃ ω A B C J H P Q,
     Baire_d I ω B ∧ Cantor_d I ω C ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧
     Npair_d I ω J ∧ Phier_d I ω A B J H ∧
     (∀ K, M.mem K P ↔ Projective_d I ω A B J K) ∧ ∀ K, M.mem K Q ↔ Rclass_d C P K := by
@@ -47,7 +47,7 @@ theorem dst_projective_l (hZF : M.Models ZF) : ∃ ω A B C J H P Q,
   exact_pack ⟨ω, A, B, C, J, H, P, Q, hB, ⟨hB.1, D, hD, hC⟩, hA, ha, hJ, hH, hP, hQ⟩
 
 /-- 从原 ZFC 模型实际构造空间及可数选择实例，直接启动每层的码运算。 -/
-theorem dst_countable_l (hZFC : M.Models ZFC) : ∃ ω A B J,
+theoremₛ dst_countable_l (hZFC : M.Models ZFC) : ∃ ω A B J,
     Baire_d I ω B ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧ Rcc_d I ω B ∧
     ∀ n t H, Pf_d I ω A n t H → ∀ b : Bool, ∃ q, Pjoin_d I b ω A B J n t H q := by
   have hZF := ZFC.models_zf_l hZFC
@@ -58,7 +58,7 @@ theorem dst_countable_l (hZFC : M.Models ZFC) : ∃ ω A B J,
     pjoin_exists_l I hZF hB hA ha hJ (fcc_real_l I hcc (fun i p hp => (h.2.2.2 i p hp).1)) h b⟩
 
 /-- 直接从 ZF 模型启动 Suslin 定理及任意非零内部层的通用集构造。 -/
-theorem dst_suslin_l (hZF : M.Models ZF) : ∃ ω A B J,
+theoremₛ dst_suslin_l (hZF) : ∃ ω A B J,
     Baire_d I ω B ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧
     (∀ K, Borel_d I ω A A B K ↔ An_d I ω A B J K ∧ Coan_d I ω A B J K) ∧
     (∀ n, M.mem n ω → (∃ i, M.mem i n) → ∃ U, Us_d I ω A B J n U) ∧

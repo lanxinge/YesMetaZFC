@@ -16,7 +16,7 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
 noncomputable def graph_l (n d q r : num_l ℳ) : Prop := add_l (mul_l q d) r = n ∧ lt_l r d
 
-theorem graph_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ graph_sat_m {Γ Δ} (η : Env ℳ Γ Δ)
     (n d q r : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.Division.graph_m n d q r).satisfies η ↔
       graph_l (n.eval η) (d.eval η) (q.eval η) (r.eval η) := by
@@ -24,15 +24,14 @@ theorem graph_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     add_m, mul_m, Term.eval, Arguments.eval]
   rfl
 
-theorem domain_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
-    (n d : Term signature_m Γ Δ .num) :
+theoremₛ domain_sat_m .. (η n d) :
     (Logic.Arithmetic.Division.domain_m n d).satisfies η ↔
       ∃ q r, graph_l (n.eval η) (d.eval η) q r := by
   simp only [Logic.Arithmetic.Division.domain_m, Formula.satisfies, graph_sat_m,
     Term.eval_weakenBound]
   rfl
 
-theorem exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     (n d : num_l ℳ) (hd : d ≠ zero_l ℳ) : ∃ q r, graph_l n d q r := by
   have hQ := q_models_m hPA
   have hd₁ := zero_lt_m (PA.qf_models_m hPA) hd
@@ -59,7 +58,7 @@ theorem exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     · exact ⟨q, succ_l r, (Q.add_succ_m hQ _ r).trans (congrArg succ_l h), hr⟩
 
 /-- 余数小于除数时，较小商的整段都位于较大商的段之前。 -/
-private theorem block_lt_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+private theoremₛ block_lt_m (hPA)
     (d q r a b : num_l ℳ) (hr : lt_l r d) (hqa : lt_l q a) :
     lt_l (add_l (mul_l q d) r) (add_l (mul_l a d) b) := by
   have h₁ : lt_l (add_l (mul_l q d) r) (mul_l (succ_l q) d) := by
@@ -68,7 +67,7 @@ private theorem block_lt_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m
   have h₂ := mul_le_mul_right_m (PA.qf_models_m hPA) d hqa
   exact le_trans_m (PA.qf_models_m hPA) h₁ (le_trans_m (PA.qf_models_m hPA) h₂ ⟨b, rfl⟩)
 
-theorem unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ unique_m (hPA)
     {n d q r a b : num_l ℳ} (hq : graph_l n d q r) (ha : graph_l n d a b) :
     q = a ∧ r = b := by
   have h : add_l (mul_l q d) r = add_l (mul_l a d) b := hq.1.trans ha.1.symm
@@ -87,14 +86,13 @@ theorem unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   subst a
   exact ⟨rfl, add_left_cancel_m (PA.qf_models_m hPA) _ h⟩
 
-theorem divisor_ne_zero_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-    {n d q r : num_l ℳ} (h : graph_l n d q r) : d ≠ zero_l ℳ := by
+theoremₛ divisor_ne_zero_m (hPA)
+    {n d q r} (h : graph_l n d q r) : d ≠ zero_l ℳ := by
   intro hd
   subst d
   balance [not_lt_of_le_m, PA.qf_models_m, zero_le_m, h.2]
 
-theorem exists_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-    (n d : num_l ℳ) (hd : d ≠ zero_l ℳ) :
+theoremₛ exists_unique_m (hPA n d hd) :
     ∃ q r, graph_l n d q r ∧ ∀ a b, graph_l n d a b → a = q ∧ b = r := by
   obtain_dep ⟨q, r, h⟩ := exists_m hPA n d hd
   exact ⟨q, r, h, fun a b h₁ => unique_m hPA h₁ h⟩

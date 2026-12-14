@@ -27,7 +27,7 @@ noncomputable def base_support {A O : Type u} {L : Type v} : Wt_term_m (A ⊕ O)
   | .app _ _ t => (List.ofFn fun i => (t i).base_support).flatten
 
 /-- 对项的生成元重新编号后，任何序数支撑都来自某个编号的实际像。 -/
-theorem ord_support_rename_l {G : Type w} {A O : Type u} {L : Type v} (f : G → A ⊕ O)
+theoremₛ ord_support_rename_l {G : Type w} {A O : Type u} {L : Type v} (f : G → A ⊕ O)
     (t : Wt_term_m G L) (P : O → Prop)
     (h : ∀ i x, f i = .inr x → P x) :
     ∀ x, x ∈ (t.subst (fun i => .gen (f i))).ord_support → P x := by
@@ -61,7 +61,7 @@ noncomputable def wt_parameters_expand_l {A O : Type u} {L : Type v} (b : List O
     (t : Wt_term_m (Fin (b.length + r.length)) L) : Wt_term_m (A ⊕ O) L :=
   t.subst (fun i => .gen (wt_parameter_gen_l b r i))
 
-private theorem fs_collect_l {X : Type u} {n : Nat} {P : Fin n → X → Prop}
+private theoremₛ fs_collect_l {X : Type u} {n : Nat} {P : Fin n → X → Prop}
     (h : ∀ i, ∃ x, P i x) : ∃ f : Fin n → X, ∀ i, P i (f i) := by
   induction n with
   | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i⟩
@@ -71,7 +71,7 @@ private theorem fs_collect_l {X : Type u} {n : Nat} {P : Fin n → X → Prop}
     exact ⟨Fin.cases x f, Fin.cases hx hf⟩
 
 /-- 有序插入同时删除相等项；三歧性的消去始终留在存在命题内。 -/
-private theorem fs_insert_l {O : Type u} (r : O → O → Prop)
+private theoremₛ fs_insert_l {O : Type u} (r : O → O → Prop)
     (trans : ∀ a b c, r a b → r b c → r a c)
     (compare : ∀ a b, a = b ∨ r a b ∨ r b a) (a : O) (b : List O)
     (hb : b.Pairwise r) : ∃ c : List O, c.Pairwise r ∧ ∀ x, x ∈ c ↔ x = a ∨ x ∈ b := by
@@ -95,9 +95,7 @@ private theorem fs_insert_l {O : Type u} (r : O → O → Prop)
       · simp only [List.mem_cons, member]
         exact or_left_comm
 
-private theorem fs_sort_l {O : Type u} (r : O → O → Prop)
-    (trans : ∀ a b c, r a b → r b c → r a c)
-    (compare : ∀ a b, a = b ∨ r a b ∨ r b a) (a : List O) :
+private theoremₛ fs_sort_l .. (r trans compare) (a : List O) :
     ∃ b : List O, b.Pairwise r ∧ ∀ x, x ∈ b ↔ x ∈ a := by
   induction a with
   | nil => exact ⟨[], .nil, fun _ => Iff.rfl⟩
@@ -107,7 +105,7 @@ private theorem fs_sort_l {O : Type u} (r : O → O → Prop)
     exact ⟨c, hc, fun y => (insert y).trans ((or_congr_right (member y)).trans List.mem_cons.symm)⟩
 
 /-- 支撑包含关系只在此局部构造中使用；公开入口实际产生共同支撑。 -/
-private theorem fs_reindex_l {A O : Type u} {L : Type v} (b : List O)
+private theoremₛ fs_reindex_l {A O : Type u} {L : Type v} (b)
     (t : Wt_term_m (A ⊕ O) L) (cover : ∀ a, a ∈ t.ord_support → a ∈ b) :
     ∃ s : Wt_term_m (A ⊕ Fin b.length) L, wt_expand_l b s = t := by
   induction t with
@@ -127,9 +125,8 @@ private theorem fs_reindex_l {A O : Type u} {L : Type v} (b : List O)
     exact congrArg (Wt_term_m.app l n) (funext hs)
 
 /-- 将项重编号到指定的序数与基集槽位。 -/
-theorem wt_parameters_reindex_l {A O : Type u} {L : Type v} (b : List O) (r : List A)
-    (t : Wt_term_m (A ⊕ O) L)
-    (cover : ∀ a, a ∈ t.ord_support → a ∈ b)
+theoremₛ wt_parameters_reindex_l {A O : Type u} {L : Type v} (b) (r : List A)
+    (t cover)
     (base : ∀ a, a ∈ t.base_support → a ∈ r) :
     ∃ s : Wt_term_m (Fin (b.length + r.length)) L, wt_parameters_expand_l b r s = t := by
   induction t with
@@ -156,7 +153,7 @@ theorem wt_parameters_reindex_l {A O : Type u} {L : Type v} (b : List O) (r : Li
     exact ⟨.app l n s, congrArg (Wt_term_m.app l n) (funext hs)⟩
 
 /-- 在实参数段前插一个输入槽，原项的解释对该槽的值保持不变。 -/
-theorem wt_parameters_cons_l {A O : Type u} {L : Type v} (b : List O) (r : List A)
+theoremₛ wt_parameters_cons_l {A O : Type u} {L : Type v} (b r)
     (t : Wt_term_m (Fin (b.length + r.length)) L) :
     ∃ t' : Wt_term_m (Fin (b.length + (r.length + 1))) L,
       ∀ x, wt_parameters_expand_l b (x :: r) t' = wt_parameters_expand_l b r t := by
@@ -174,7 +171,7 @@ theorem wt_parameters_cons_l {A O : Type u} {L : Type v} (b : List O) (r : List 
 variable {M : Structure.{u}}
 
 /-- 共同有限序数支撑可实际升序去重，输出保留每个原指标。 -/
-theorem wt_ordinal_sort_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdinal α)
+theoremₛ wt_ordinal_sort_l (hE : Extensional M) {α} (hα : M.IsOrdinal α)
     (a : List {x // M.mem x α}) : ∃ b : List {x // M.mem x α},
       b.Pairwise (fun x y => M.mem x.val y.val) ∧ ∀ x, x ∈ b ↔ x ∈ a := by
   let r (x y : {x // M.mem x α}) := M.mem x.val y.val
@@ -188,7 +185,7 @@ theorem wt_ordinal_sort_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdina
   balance [fs_sort_l r]
 
 /-- 真实序数载体上的两个项具有实际共同递增支撑及实际有限位置重索引。 -/
-theorem wt_common_support_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdinal α)
+theoremₛ wt_common_support_l (hE) {α : M.Domain} (hα)
     {A : Type u} {L : Type v} (s t : Wt_term_m (A ⊕ {x // M.mem x α}) L) :
     ∃ b : List {x // M.mem x α}, b.Pairwise (fun x y => M.mem x.val y.val) ∧
       (∀ x, x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support) ∧
@@ -201,8 +198,8 @@ theorem wt_common_support_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdi
   exact_pack ⟨b, hb, members, s₀, t₀, hs, ht⟩
 
 /-- 两个项共同重索引为纯有限槽：序数在前，基集参数在后，与内部真值编码一致。 -/
-theorem wt_common_parameters_l (hE : Extensional M) {α : M.Domain} (hα : M.IsOrdinal α)
-    {A : Type u} {L : Type v} (s t : Wt_term_m (A ⊕ {x // M.mem x α}) L) :
+theoremₛ wt_common_parameters_l (hE) {α : M.Domain} (hα)
+    {A : Type u} {L : Type v} (s t) :
     ∃ (b : List {x // M.mem x α}) (r : List A),
       b.Pairwise (fun x y => M.mem x.val y.val) ∧
       (∀ x, x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support) ∧
@@ -219,7 +216,7 @@ theorem wt_common_parameters_l (hE : Extensional M) {α : M.Domain} (hα : M.IsO
   exact_pack ⟨b, r, hb, members, rfl, s₀, t₀, hs, ht⟩
 
 /-- 严格递增且成员相同的支撑列相等，故共同排序与插入过程无关。 -/
-theorem wt_support_unique_l {α : M.Domain} (hα : M.IsOrdinal α)
+theoremₛ wt_support_unique_l {α : M.Domain} (hα)
     {b c : List {x // M.mem x α}}
     (hb : b.Pairwise (fun x y => M.mem x.val y.val))
     (hc : c.Pairwise (fun x y => M.mem x.val y.val))
@@ -236,8 +233,8 @@ open Definitional.Project
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 严格递增的外部有限元组实际产生内部序列，其索引与数码完全对应。 -/
-theorem wt_increasing_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M.IsOmega ω)
-    (hα : M.IsOrdinal α) {n : Nat} (b : Fin n → M.Domain) (sub : ∀ i, M.mem (b i) α)
+theoremₛ wt_increasing_sequence_l (hKP : M.Models KP) {ω α} (hω : M.IsOmega ω)
+    (hα) {n} (b : Fin n → M.Domain) (sub : ∀ i, M.mem (b i) α)
     (inc : ∀ i j, i < j → M.mem (b i) (b j)) :
     ∃ N s, Num_d n N ∧ Wt_seq_d I b s ∧
       M.IsSetFunctionFromTo I s N α ∧ M.IsIncreasingOrdinalSequence I s N := by
@@ -254,8 +251,7 @@ theorem wt_increasing_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M
     balance [inc, Iff.mp, num_lt_iff_l]
 
 /-- 已构造的外部有限支撑产生实际内部递增列，供全公式不可分辨性直接读取。 -/
-theorem wt_support_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M.IsOmega ω)
-    (hα : M.IsOrdinal α) (b : List {x // M.mem x α})
+theoremₛ wt_support_sequence_l (hKP) .. (hω hα) (b : List {x // M.mem x α})
     (inc : b.Pairwise (fun x y => M.mem x.val y.val)) :
     ∃ N s, Num_d b.length N ∧ Wt_seq_d I (fun i => (b.get i).val) s ∧
       M.IsSetFunctionFromTo I s N α ∧ M.IsIncreasingOrdinalSequence I s N :=
@@ -263,8 +259,8 @@ theorem wt_support_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M.Is
     (fun i j hij => (List.pairwise_iff_getElem.mp inc) i.val j.val i.isLt j.isLt hij)
 
 /-- 实际重索引保持求值，直接消费既有嵌套项代换定律。 -/
-theorem wt_expand_eval_l (hE : Extensional M) {T K : M.Domain} (hK : M.IsSetFunction I K)
-    {A O : Type u} (b : List O) (ρ : A ⊕ O → M.Domain)
+theoremₛ wt_expand_eval_l (hE) {T K} (hK : M.IsSetFunction I K)
+    {A O} (b) (ρ : A ⊕ O → M.Domain)
     (t : Wt_term_m (A ⊕ Fin b.length) {l // M.mem l T}) (x : M.Domain) :
     Wt_eval_d I K ρ (wt_expand_l b t) x ↔
       Wt_eval_d I K (fun a => ρ (Sum.map id b.get a)) t x :=
@@ -272,9 +268,9 @@ theorem wt_expand_eval_l (hE : Extensional M) {T K : M.Domain} (hK : M.IsSetFunc
     (fun a => .gen (Sum.map id b.get a)) t (fun _ _ => rfl) x
 
 /-- 纯有限槽规范项的值，恰为原项在同一序数列和基集参数列上的值。 -/
-theorem wt_parameters_eval_l (hE : Extensional M) {T K : M.Domain} (hK : M.IsSetFunction I K)
-    {A O : Type u} (b : List O) (r : List A) (ρ : A ⊕ O → M.Domain)
-    (t : Wt_term_m (Fin (b.length + r.length)) {l // M.mem l T}) (x : M.Domain) :
+theoremₛ wt_parameters_eval_l (hE) {T K} (hK)
+    {A O} (b r ρ)
+    (t : Wt_term_m (Fin (b.length + r.length)) {l // M.mem l T}) (x) :
     Wt_eval_d I K ρ (wt_parameters_expand_l b r t) x ↔
       Wt_eval_d I K (fun i => ρ (wt_parameter_gen_l b r i)) t x :=
   wt_eval_subst_l I hE hK (fun i => ρ (wt_parameter_gen_l b r i)) ρ

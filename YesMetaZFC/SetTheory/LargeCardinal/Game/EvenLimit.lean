@@ -10,7 +10,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem Tg_sequence_d.limit_values_l {ω c o C γ Z A D f B d N W P : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.limit_values_l {ω c o C γ Z A D f B d N W P : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_tree_d hZF ω c ω (U 0) (U 1) (U 2) (U 3))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val,by omega⟩ f x)
@@ -41,7 +41,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.control_const_l {ω c o C γ Z A D f B d N W P : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.control_const_l {ω c o C γ Z A D f B d N W P : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
@@ -91,7 +91,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.even_illfounded_l {ω c o C γ Z A D f B : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.even_illfounded_l {ω c o C γ Z A D f B : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
@@ -183,8 +183,7 @@ theorem Tg_sequence_d.even_illfounded_l {ω c o C γ Z A D f B : M.Domain} {U : 
     have image : Rd_entry_d z x l := ex ▸ hz'
     exact ⟨((elem ht pt hl).subset_l hZF hw wr.source.source.transitive nt wr.model target image hy).mp sub,
       fun eq => ne ((elem ht pt hl).1.2 z (w 38) y (eq ▸ image) hy)⟩
-  obtain_dep ⟨J, jf, js⟩ := ZF.exists_compositionFunction hZF I
-    (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
+  obtainₛ J, jf, js := ⟪H ∘ F⟫ via (fn0_function_l (ZF.modelsKP hZF) fn), (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E, wf, edges⟩ := wf_membership_l hZF α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
@@ -195,11 +194,9 @@ theorem Tg_sequence_d.even_illfounded_l {ω c o C γ Z A D f B : M.Domain} {U : 
     rank.proper x y a b xa yb step.1 step.2⟩
 
 /-- 同一共尾枝的原始直接极限实际存在，其商关系不良基。 -/
-theorem Tg_sequence_d.even_limit_l {ω c o C γ Z A D f B : M.Domain} {U : Fin 6 → M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f)
-    (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
-    (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
-    (b : It_branch_d ω (U 0) B) (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 64) f (U 0) x) :
+theoremₛ Tg_sequence_d.even_limit_l ..
+    (h tree columns)
+    (b : It_branch_d ω (U 0) B) (branch) :
     It_ill_branch_d hZF ω ω (U 0) (U 1) (U 2) B := by
   obtain_dep ⟨e, _, he⟩ := tree.tree.omega.1.1
   obtain_dep ⟨i, hi, _⟩ := b.cofinal e he

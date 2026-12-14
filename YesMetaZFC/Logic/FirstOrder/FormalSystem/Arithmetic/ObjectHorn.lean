@@ -47,8 +47,8 @@ noncomputable def Expr.variables {n : Nat} : Expr n → List (Fin n)
   | .succ body => body.variables
   | .pair left right => left.variables ++ right.variables
 
-theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
-    {index : Fin n} (h : index ∈ expr.variables) : env index ≤ expr.eval env := by
+theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
+    {index} (h : index ∈ expr.variables) : env index ≤ expr.eval env := by
   have append_cases (left right : List (Fin n))
       (h : index ∈ left ++ right) : index ∈ left ∨ index ∈ right := by
     induction left with
@@ -72,7 +72,7 @@ theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
     | inl h => balance [Nat.le_trans, ihLeft, ProofCode.left_le_godel_pair_value]
     | inr h => balance [Nat.le_trans, ihRight, ProofCode.right_le_godel_pair_value]
 
-@[simp] theorem Expr.term_substituteMapped {n : Nat} (expr : Expr n)
+@[simp] theoremₛ Expr.term_substituteMapped {n : Nat} (expr)
     {sb sf tb tf : SetContext} (env : Fin n → SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (expr.term env).substituteMapped bs fs =
@@ -84,8 +84,8 @@ theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
   | pair _ _ ihLeft ihRight =>
       exact congr (congrArg (fun left right => godel_pairₘ(left, right)) ihLeft) ihRight
 
-@[simp] theorem Expr.term_renameMapped {n : Nat} (expr : Expr n)
-    {sb sf tb tf : SetContext} (env : Fin n → SetTerm sb sf)
+@[simp] theoremₛ Expr.term_renameMapped {n : Nat} (expr)
+    {sb sf tb tf : SetContext} (env)
     (bs : VariableRenaming sb tb) (fs : VariableRenaming sf tf) :
     (expr.term env).renameMapped bs fs =
       expr.term (fun index => (env index).renameMapped bs fs) := by
@@ -96,8 +96,8 @@ theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
   | pair _ _ ihLeft ihRight =>
       exact congr (congrArg (fun left right => godel_pairₘ(left, right)) ihLeft) ihRight
 
-theorem Expr.evaluate {T : SetTheory} (C : CertificateCore T)
-    {n : Nat} (expr : Expr n) (env : Fin n → Nat) :
+theoremₛ Expr.evaluate {T} (C : CertificateCore T)
+    {n} (expr env) :
     Derives T [] ((expr.term (fun index => numₘ(env index)) : Code) ≐ₘ numₘ(expr.eval env)) := by
   induction expr with
   | literal _ | var _ => exact Metatheory.Derives.equality_refl _
@@ -113,8 +113,8 @@ noncomputable def anyOf {bound free : SetContext} : List (SetFormula bound free)
   | [] => .falsum
   | head :: tail => .disj head (anyOf tail)
 
-@[simp] theorem allOf_substituteMapped {sb sf tb tf : SetContext} (formulas : List (SetFormula sb sf))
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ allOf_substituteMapped {sb sf tb tf} (formulas : List (SetFormula sb sf))
+    (bs fs) :
     (allOf formulas).substituteMapped bs fs =
       allOf (formulas.map (fun φ => φ.substituteMapped bs fs)) := by
   induction formulas with
@@ -122,8 +122,7 @@ noncomputable def anyOf {bound free : SetContext} : List (SetFormula bound free)
   | cons head _ ih =>
       exact congrArg (Formula.conj (head.substituteMapped bs fs)) ih
 
-@[simp] theorem anyOf_substituteMapped {sb sf tb tf : SetContext} (formulas : List (SetFormula sb sf))
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ anyOf_substituteMapped {sb sf tb tf} (formulas bs fs) :
     (anyOf formulas).substituteMapped bs fs =
       anyOf (formulas.map (fun φ => φ.substituteMapped bs fs)) := by
   induction formulas with
@@ -131,7 +130,7 @@ noncomputable def anyOf {bound free : SetContext} : List (SetFormula bound free)
   | cons head _ ih =>
       exact congrArg (Formula.disj (head.substituteMapped bs fs)) ih
 
-theorem allOf_delta0 {bound free : SetContext} (formulas : List (SetFormula bound free))
+theoremₛ allOf_delta0 {bound free} (formulas : List (SetFormula bound free))
     (h : ∀ φ, φ ∈ formulas → Formula.IsDelta0 set_levy_bound φ) :
     Formula.IsDelta0 set_levy_bound (allOf formulas) := by
   induction formulas with
@@ -139,8 +138,7 @@ theorem allOf_delta0 {bound free : SetContext} (formulas : List (SetFormula boun
   | cons head tail ih =>
       exact .conj (h head List.mem_cons_self) (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
 
-theorem anyOf_delta0 {bound free : SetContext} (formulas : List (SetFormula bound free))
-    (h : ∀ φ, φ ∈ formulas → Formula.IsDelta0 set_levy_bound φ) :
+theoremₛ anyOf_delta0 {bound free} (formulas h) :
     Formula.IsDelta0 set_levy_bound (anyOf formulas) := by
   induction formulas with
   | nil => exact .falsum
@@ -156,7 +154,7 @@ noncomputable def quantify {free : SetContext} (count : Nat) (bound : SetOpenTer
       (Formula.LevyBound.boundedExists set_levy_bound
         (bound.embedBoundClosed (project_bound_context n)) body)
 
-theorem quantify_delta0 {free : SetContext} (count : Nat) (bound : SetOpenTerm free)
+theoremₛ quantify_delta0 {free} (count : Nat) (bound : SetOpenTerm free)
     (body : SetFormula (project_bound_context count) free)
     (h : Formula.IsDelta0 set_levy_bound body) :
     Formula.IsDelta0 set_levy_bound (quantify count bound body) := by
@@ -183,9 +181,9 @@ noncomputable def Rule.template (rule : Rule) : FormulaTemplate.Binary where
     (rule.matrix (fun index => .bvar (project_bound_variable index))
       (.fvar .here) (.fvar (.there .here)))
 
-@[simp] theorem Rule.matrix_substituteMapped (rule : Rule) {sb sf tb tf : SetContext}
+@[simp] theoremₛ Rule.matrix_substituteMapped (rule : Rule) {sb sf tb tf}
     (env : Fin rule.arity → SetTerm sb sf) (row trace : SetTerm sb sf)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+    (bs fs) :
     (rule.matrix env row trace).substituteMapped bs fs =
       rule.matrix (fun index => (env index).substituteMapped bs fs)
         (row.substituteMapped bs fs) (trace.substituteMapped bs fs) := by
@@ -219,7 +217,7 @@ noncomputable def Rule.template (rule : Rule) : FormulaTemplate.Binary where
       (rule.head.term_substituteMapped env bs fs)))
     (congr (congrArg Formula.conj (hGuards rule.guards)) (hPremises rule.premises))
 
-theorem Rule.matrix_delta0 (rule : Rule) {bound free : SetContext}
+theoremₛ Rule.matrix_delta0 (rule) {bound free}
     (env : Fin rule.arity → SetTerm bound free) (row trace : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (rule.matrix env row trace) := by
   apply Formula.IsDelta0.conj (.equal _ _) (Formula.IsDelta0.conj ?_ ?_)
@@ -232,21 +230,21 @@ theorem Rule.matrix_delta0 (rule : Rule) {bound free : SetContext}
     | nil => exact .truth
     | cons premise _ ih => exact .conj (.rel _ _) ih
 
-theorem Rule.template_delta0 (rule : Rule) :
+theoremₛ Rule.template_delta0 (rule) :
     Formula.IsDelta0 set_levy_bound rule.template.body :=
   quantify_delta0 _ _ _ (rule.matrix_delta0 _ _ _)
 
 noncomputable def step (rules : List Rule) : FormulaTemplate.Binary where
   body := anyOf (rules.map (fun rule => rule.template.body))
 
-@[simp] theorem step_apply (rules : List Rule) {bound free : SetContext}
-    (row trace : SetTerm bound free) :
+@[simp] theoremₛ step_apply (rules : List Rule) {bound free}
+    (row trace) :
     step rules row trace = anyOf (rules.map (fun rule => rule.template row trace)) := by
   induction rules with
   | nil => rfl
   | cons rule _ ih => exact congrArg (Formula.disj (rule.template row trace)) ih
 
-theorem step_delta0 (rules : List Rule) : Formula.IsDelta0 set_levy_bound (step rules).body := by
+theoremₛ step_delta0 (rules) : Formula.IsDelta0 set_levy_bound (step rules).body := by
   induction rules with
   | nil => exact .falsum
   | cons rule _ ih => exact .disj rule.template_delta0 ih
@@ -254,7 +252,7 @@ theorem step_delta0 (rules : List Rule) : Formula.IsDelta0 set_levy_bound (step 
 noncomputable def condition (rules : List Rule) {bound free : SetContext} (row : SetTerm bound free) :
     SetFormula bound free := ObjectTrace.condition (step rules) ωₘ row
 
-theorem condition_delta0 (rules : List Rule) {bound free : SetContext} (row : SetTerm bound free) :
+theoremₛ condition_delta0 (rules) {bound free} (row) :
     Formula.IsDelta0 set_levy_bound (condition rules row) :=
   ObjectTrace.condition_delta0 _ (step_delta0 rules) _ _
 

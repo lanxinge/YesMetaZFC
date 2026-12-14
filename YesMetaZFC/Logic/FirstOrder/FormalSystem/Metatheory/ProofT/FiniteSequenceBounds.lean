@@ -40,8 +40,8 @@ noncomputable def finite_sequence_value_bound_spec {bound free : SetContext}
   finite_sequence_graph_value_condition graph index value ∧ₘ
     finite_sequence_value_bound_condition graph limit index value
 
-@[simp] theorem finite_sequence_trace_bound_condition_eq
-    {bound free : SetContext}
+@[simp] theoremₛ finite_sequence_trace_bound_condition_eq
+    {bound free}
     (trace : SetTerm bound free) (limit : Nat)
     (index value : SetTerm bound free) :
     finite_sequence_trace_bound_condition trace limit index value =

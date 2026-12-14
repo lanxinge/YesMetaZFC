@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} (K : M.Models KP)
 
 /-- 对序数定义域的实际图取最小原像，把可能有重复的值域单射回原定义域。 -/
-theorem co_code_range_count_l {κ A G : M.Domain} (ord : M.IsOrdinal κ)
+theoremₛ co_code_range_count_l {κ A G} (ord : M.IsOrdinal κ)
     (ran : M.IsRangeOf (kp_pair_l K) A G) (fn : Fn0_d κ A G) :
     M.CardinalLessOrEqual (kp_pair_l K) A κ := by
   let φ : Delta0BinarySchema 1 := {
@@ -26,10 +26,7 @@ theorem co_code_range_count_l {κ A G : M.Domain} (ord : M.IsOrdinal κ)
       Formula.satisfies_neg_iff,rd_entry0_sat_l K.1]
     rfl
   have total d (dA : M.mem d A) : ∃ i, ψ.schema.denote ρ d i := by
-    let χ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
-    obtain_dep ⟨C,hC⟩ := KP.separation_exists_d K χ (ρ.push d) κ
-    have mem j : M.mem j C ↔ M.mem j κ ∧ Rd_entry_d j d G :=
-      (hC j).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ((ρ.push d).push j) .newest (.bound 1) (.bound 2))
+    obtainₛ C, mem := ⟪j ∈ κ | rd_entry0_sat_l(j, d, G)⟫ via₀ K
     obtain_dep ⟨i,id⟩ := (ran d).mp dA
     obtain_dep ⟨j,jC,least⟩ := ord.wellOrder.least C (fun a ha => ((mem a).mp ha).1)
       ⟨i,(mem i).mpr ⟨(fn.bound_l id).1,id⟩⟩
@@ -52,7 +49,7 @@ theorem co_code_range_count_l {κ A G : M.Domain} (ord : M.IsOrdinal κ)
 set_predicate Co_code_key0_d / co_code_key0_m (κ ω X C j) in M :=
   ⟪∃ p ∈ X, ∃ i ∈ κ, ∃ n ∈ ω, kpair0_sat_l(p,i,n) ∧ rd_entry0_sat_l(p,j,C)⟫
 
-theorem co_code_key0_delta_l {d} (κ ω X C j : Term d) : (co_code_key0_m κ ω X C j).IsDelta0 :=
+theoremₛ co_code_key0_delta_l {d} (κ ω X C j : Term d) : (co_code_key0_m κ ω X C j).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
 
 set_predicate Co_code_index_task_d / co_code_index_task_m (κ ω X C V B Y Z P j D) in M using (Extensional M) :=
@@ -60,7 +57,7 @@ set_predicate Co_code_index_task_d / co_code_index_task_m (κ ω X C V B Y Z P j
        Co_code_task0_d(V,B,Y,Z,P,i,n,D)) ∨
     (¬ Co_code_key0_d(κ,ω,X,C,j) ∧ Formula.satisfies_extensionalEq_iff_eq(D,P))⟫
 
-theorem co_code_index_task_delta_l {d} (κ ω X C V B Y Z P j D : Term d) :
+theoremₛ co_code_index_task_delta_l {d} (κ ω X C V B Y Z P j D : Term d) :
     (co_code_index_task_m κ ω X C V B Y Z P j D).IsDelta0 :=
   .disj (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (co_code_task0_delta_l ..))))))
@@ -68,9 +65,9 @@ theorem co_code_index_task_delta_l {d} (κ ω X C V B Y Z P j D : Term d) :
 
 /-- 用实际配对图压入 κ。每个编号的任务由同一个有界公式唯一确定，故可用 KP 的 Σ₁ 收集。
     空编号用整个偏序填充，重复任务用最小原像消去。 -/
-theorem co_code_tasks_l {ω κ B V Y Z P R X C : M.Domain}
+theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
     (O : Co_code_poset_d K ω κ B Y Z P R) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (wκ : M.MemberSubset ω κ) (ord : M.IsOrdinal κ) (pow : M.IsPowerSetOf V κ)
+    (wκ : M.MemberSubset ω κ) (ord) (pow : M.IsPowerSetOf V κ)
     (fn : Fn0_d κ Y Z) (rows : Co_ad_rows_d ω Z)
     (grid : Oc_grid_d κ X) (idx : M.IsSetInjectionFromTo (kp_pair_l K) C X κ) :
     ∃ A, M.CardinalLessOrEqual (kp_pair_l K) A κ ∧
@@ -156,7 +153,7 @@ variable {M : Structure.{u}} (K : M.Models KP)
 set_predicate Co_code_cofinal0_d / co_code_cofinal0_m (ω y z) in M :=
   ⟪∀ n ∈ ω, ∃ m ∈ y, n ∈ m ∧ m ∈ z⟫
 
-theorem co_code_cofinal0_delta_l {d} (ω y z : Term d) : (co_code_cofinal0_m ω y z).IsDelta0 :=
+theoremₛ co_code_cofinal0_delta_l {d} (ω y z : Term d) : (co_code_cofinal0_m ω y z).IsDelta0 :=
   .forallMem _ (.existsMem _ (.conj (.mem ..) (.mem ..)))
 
 set_predicate Co_code_real_d / co_code_real_m (ω B Z y) in M :=
@@ -166,19 +163,13 @@ set_predicate Co_code_real_member0_d / co_code_real_member0_m (V H m) in M :=
   ⟪∃ p ∈ H, ∃ s ∈ V, ∃ F ∈ V, kpair0_sat_l(p,s,F) ∧ m ∈ s⟫
 
 /-- 滤子的实数是所有有限干的并。正任务给无界性，负任务把交限制在一个固定有限干。 -/
-theorem co_code_filter_real_l {ω κ B V Y Z P R A H : M.Domain}
+theoremₛ co_code_filter_real_l {ω κ B V Y Z P R A H}
     (O : Co_code_poset_d K ω κ B Y Z P R) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) (fn : Fn0_d κ Y Z)
     (tasks : ∀ i, M.mem i κ → ∀ n, M.mem n ω → ∃ D, M.mem D A ∧ Co_code_task0_d V B Y Z P i n D)
     (filter : Poset_filter_d M P R P H) (meet : ∀ D, M.mem D A → ∃ p, M.mem p H ∧ M.mem p D) :
     ∃ y, Co_code_real_d ω B Z y := by
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ co_code_real_member0_m (.bound 1) (.bound 2) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem ..)))) }
-  let ρ : Env M 2 := ⟨fun i => [V,H].get i,fun _ => H⟩
-  obtain_dep ⟨y,hy⟩ := KP.separation_exists_d K φ ρ ω
-  have read m : M.mem m y ↔ M.mem m ω ∧ Co_code_real_member0_d V H m :=
-    (hy m).trans (and_congr_right fun _ => readₛ co_code_real_member0_sat_l (hE := K.1) (ρ.push m) (.bound 1) (.bound 2) .newest)
+  obtainₛ y, read := ⟪m ∈ ω | ∃ p ∈ H, ∃ s ∈ V, ∃ F ∈ V, kpair0_sat_l(p, s, F) ∧ m ∈ s⟫ via₀ K
   have hit i (iκ : M.mem i κ) n (nw : M.mem n ω) :
       ∃ p s F, M.mem p H ∧ KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F ∧ Co_code_hit0_d B Y Z i n s F := by
     obtain_dep ⟨D,dA,task⟩ := tasks i iκ n nw
@@ -225,9 +216,9 @@ theorem co_code_filter_real_l {ω κ B V Y Z P R A H : M.Domain}
     · exact no iB
 
 /-- 在原模型内调用 MA，得到任意源模型序数子集的实际 U2 编码。 -/
-theorem co_ad_ma_code_l (sep : Sep_schema_d M) (wf : WellFounded M.mem)
-    {ω κ B V Y Z X C : M.Domain} (hw : M.IsOmega ω) (wκ : M.MemberSubset ω κ)
-    (ord : M.IsOrdinal κ) (pow : M.IsPowerSetOf V κ) (fn : Fn0_d κ Y Z) (rows : Co_ad_rows_d ω Z)
+theoremₛ co_ad_ma_code_l (sep : Sep_schema_d M) (wf)
+    {ω κ B V Y Z X C} (hw wκ)
+    (ord : M.IsOrdinal κ) (pow fn) (rows : Co_ad_rows_d ω Z)
     (grid : Oc_grid_d κ X)
     (idx : M.IsSetInjectionFromTo (kp_pair_l K) C X κ)
     (ma : Co_ma_le_d (kp_pair_l K) ω κ) :

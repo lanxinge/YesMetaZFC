@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics
 open Logic.FirstOrder
 universe u
 
-theorem countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
+theoremₛ countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
     (a : Fin n → M.Domain) : ∃ A : Substructure_m (model_l M), A.Elementary_m ∧
       (∀ i, A.carrier .set (a i)) ∧ Extensional (reduct A.structure_m) ∧
         ∃ e : Nat → (reduct A.structure_m).Domain, Function.Surjective e := by
@@ -24,7 +24,7 @@ theorem countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensional M
   · balance [submodel_extensional_l]
 
 /-- 有限原赋值的全部自由闭合公式及任意原理论，在同一个实际可数模型中反射。 -/
-theorem countable_env_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n} (ρ : SetTheory.Env M n) :
+theoremₛ countable_env_l (M hE) {n} (ρ : SetTheory.Env M n) :
     ∃ N : SetTheory.Structure.{u}, Extensional N ∧ (∀ T : SetTheory.Theory, N.Models T ↔ M.Models T) ∧
       ∃ η : SetTheory.Env N n,
         (∀ φ : Project.Formula 1 n, φ.FreeClosed → (Project.Formula.satisfies ρ φ ↔ Project.Formula.satisfies η φ)) ∧
@@ -44,12 +44,12 @@ theorem countable_env_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n} (
   exact hs.symm.trans (ht.trans tr.symm)
 
 /-- 可数模型中的原公式后果反射到任意模型；指定理论随同有限参数一起保持。 -/
-theorem countable_consequence_l {Γ : SetTheory.Theory} {n} (φ ψ : Project.Formula 1 n)
+theoremₛ countable_consequence_l {Γ} {n} (φ ψ : Project.Formula 1 n)
     (hφ : φ.FreeClosed) (hψ : ψ.FreeClosed)
     (valid : ∀ N : SetTheory.Structure.{u}, N.Models Γ → ∀ e : Nat → N.Domain,
       Function.Surjective e → ∀ η : SetTheory.Env N n, Project.Formula.satisfies η φ →
         Project.Formula.satisfies η ψ)
-    {M : SetTheory.Structure.{u}} (hM : M.Models Γ) (ρ : SetTheory.Env M n)
+    {M} (hM : M.Models Γ) (ρ)
     (h : Project.Formula.satisfies ρ φ) : Project.Formula.satisfies ρ ψ := by
   obtain_dep ⟨N, _, hTheory, η, tr, e, he⟩ := countable_env_l M hM.1 ρ
   exact (tr ψ hψ).mpr (valid N ((hTheory Γ).mpr hM) e he η ((tr φ hφ).mp h))

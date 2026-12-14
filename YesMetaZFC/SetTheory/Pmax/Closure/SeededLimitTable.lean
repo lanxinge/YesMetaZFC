@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同一次共同超幂交付下一张可数行表，并把指定正集写入对应原条件的第一个尾段滤子。 -/
-theorem Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A : M.Domain}
+theoremₛ Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E)
@@ -66,11 +66,9 @@ theorem Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A : M.D
     exact_pack ⟨s,H,succ,sb,hh ▸ sH,aH,ej ▸ eg ▸ move,ej ▸ (cl_limit_record_root_height_l Z Q target).symm ▸ kg⟩
 
 /-- 指定正集的共同后继行表可直接交给原实数编码，第一滤子的读数来自这张表。 -/
-theorem Cl_limit_row_table_d.seeded_real_l {ω Ω z δ a E F N J X i Y L A : M.Domain}
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E)
-    (iy : Rd_entry_d i Y N) (iL : Rd_entry_d i L J) (ay : M.mem A Y) (pos : Id_pos_d δ L A) :
+theoremₛ Cl_limit_row_table_d.seeded_real_l ..
+    (h wf hw zero hΩ ef) (ed : M.IsDomainOf I ω E)
+    (iy iL ay pos) :
     ∃ β b F' N' J' V g d f₀ f₁ r D T k, M.mem β Ω ∧ Cl_limit_row_table_d CM ω Ω z β b E F' N' J' V ∧
       M.IsSetInjectionFromTo I g V ω ∧ Rt_tuple_d (fun j : Fin 10 => [ω,z,β,b,E,F',N',J',V,g].get j) d ∧
       Kc_index_d I ω f₀ f₁ ∧ Bc_binary_d ω r ∧ Kc_iso_d ω z f₀ f₁ r D T k d ∧

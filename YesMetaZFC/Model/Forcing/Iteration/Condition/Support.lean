@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Operations
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 有限支撑与可数支撑的共同封闭接口
 
@@ -21,16 +21,16 @@ set_predicate Row_supp_d / row_supp_m[𝒞] (ω p) in M using k, I, hE :=
   ⟪∃ D, coord_sat_l(p, D) ∧ supp_size_sat_l(ω, D)⟫
 
 
-theorem supp_size_subset_l (hZF : M.Models ZF) {k ω D E} (hD : Supp_size_d I k ω D)
+theoremₛ supp_size_subset_l (hZF : M.Models ZF) {k ω D E} (hD : Supp_size_d I k ω D)
     (hED : M.MemberSubset E D) : Supp_size_d I k ω E := by
   cases k with
   | false => exact ZF.finite_subset_l I hZF hD hED
   | true =>
-    obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I hED
+    obtainₛ f, hf := ⟪E ↪ D⟫ using I via hED
     obtain ⟨g, hg⟩ := hD
     balance [ZF.exists_compositionInjection]
 
-theorem row_supp_empty_l (hZF : M.Models ZF) {ω e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (k : Bool) :
+theoremₛ row_supp_empty_l (hZF) {ω e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (k : Bool) :
     Row_supp_d I k ω e := by
   have hd : Coord_d M e e := fun i => ⟨fun hi => False.elim (he i hi),
     fun ⟨s, v, _, hv⟩ => False.elim (he v hv)⟩
@@ -40,12 +40,12 @@ theorem row_supp_empty_l (hZF : M.Models ZF) {ω e} (hω : M.IsOmega ω) (he : �
   | true => balance [ZF.finite_countable_l, ZF.finite_empty_l]
 
 /-- 追加后的支撑是原支撑，或原支撑添加当前索引。 -/
-theorem row_append_supp_l (hZF : M.Models ZF) {k ω α t p s q} (hω : M.IsOmega ω)
+theoremₛ row_append_supp_l (hZF) {k ω α t p s q} (hω)
     (hp : Row_supp_d I k ω p) (h : Row_append_d M α t p s q) : Row_supp_d I k ω q := by
   rcases h with ⟨_, rfl⟩ | ⟨hs, v, hv, hq⟩
   · exact hp
   · obtain_dep ⟨D, hD, hd⟩ := hp
-    obtain ⟨E, hE⟩ := KP.exists_insert (ZF.modelsKP hZF) D α
+    obtainₛ E, hE := ⟪D ∪ {α}⟫
     have hh : Row_append_d M α t p s q := Or.inr ⟨hs, v, hv, hq⟩
     have he : Coord_d M q E := by
       intro i
@@ -63,8 +63,8 @@ theorem row_append_supp_l (hZF : M.Models ZF) {k ω α t p s q} (hω : M.IsOmega
     | false => balance [ZF.finite_insert_l]
     | true => exact ZF.countable_insert_l I hZF hω hd hE
 
-theorem row_restrict_supp_l (hZF : M.Models ZF) {k ω p q β}
-    (hp : Row_supp_d I k ω p) (hq : M.IsRestrictionOf
+theoremₛ row_restrict_supp_l (hZF) {k ω p q β}
+    (hp) (hq : M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q p β) : Row_supp_d I k ω q := by
   obtain_dep ⟨D, hD, hd⟩ := hp
   obtain ⟨E, hE⟩ := coord_exists_l M hZF q

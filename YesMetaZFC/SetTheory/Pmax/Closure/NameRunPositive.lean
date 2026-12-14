@@ -14,7 +14,7 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 固定旧正集在枚举中的一个槽位。在任意测试俱乐部上，读出该槽的一个到期点，
     并将保存的种子值识别为该点条件的规范原腿取值。 -/
-theorem Co_prepared_q_d.name_run_scheduled_image_l {ω Ω A z X p₀ u x U : M.Domain}
+theoremₛ Co_prepared_q_d.name_run_scheduled_image_l {ω Ω A z X p₀ u x U : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     {ρ : Env W[Q.src,Q.R] 10} (ew : ρ.bound 0 = Q.w) (ez : (ρ.bound 2).val = z)

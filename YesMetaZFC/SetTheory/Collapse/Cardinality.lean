@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G : M.Domain} (h : Mc_iso_d X B F)
+theoremₛ Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G} (h : Mc_iso_d X B F)
     (hg : M.IsSetInjectionFromTo (kp_pair_l hKP) G A B) :
     ∃ H, M.IsSetInjectionFromTo (kp_pair_l hKP) H A X := by
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases G (fun _ => F)), fun _ => B⟩

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Parser.Certificate
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Correctness
 /-! # 检查器恰好判定既有的内部语法高度关系 -/
@@ -9,7 +9,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem Po_arg_d.bound_l {T c x : M.Domain} {i} (hx : Po_arg_d i T c x) : M.mem x T := by
+theoremₛ Po_arg_d.bound_l {T c x} {i} (hx : Po_arg_d i T c x) : M.mem x T := by
   obtain_dep ⟨t, _, p, _, a, ha, b, hb, d, hd, _, _, rfl⟩ := hx
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hi with rfl | rfl | rfl
@@ -17,7 +17,7 @@ theorem Po_arg_d.bound_l {T c x : M.Domain} {i} (hx : Po_arg_d i T c x) : M.mem 
   · exact hb
   · exact hd
 
-theorem pg_level_rank_l (hM : M.Models KPi) {T n Y : M.Domain} (ht : M.TransitiveSet T)
+theoremₛ pg_level_rank_l (hM : M.Models KPi) {T n Y} (ht : M.TransitiveSet T)
     (hn : KP.N0_d n) (hy : Pg_level_d T n Y) (c : M.Domain) : M.mem c Y ↔ M.mem c T ∧ Ps_rank_d n c := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let φ : UnarySchema 1 := { code := closedₛ .imp (KP.n0_m .newest) (.forallE
@@ -57,8 +57,8 @@ theorem pg_level_rank_l (hM : M.Models KPi) {T n Y : M.Domain} (ht : M.Transitiv
       exact Or.inr ⟨k, a, (hf 0).bound_l, b, (hf 1).bound_l, d, (hf 2).bound_l,
         hc, child' (hf 0).bound_l ha, child' (hf 1).bound_l hb, child' (hf 2).bound_l hd⟩
 
-theorem pg_level_mono_l (hM : M.Models KPi) {T n m Y Z : M.Domain} (hnm : M.MemberSubset n m)
-    (hy : Pg_level_d T n Y) (hz : Pg_level_d T m Z) : M.MemberSubset Y Z := by
+theoremₛ pg_level_mono_l (hM) {T n m Y Z} (hnm : M.MemberSubset n m)
+    (hy) (hz : Pg_level_d T m Z) : M.MemberSubset Y Z := by
   obtain_dep ⟨V, hY, hV⟩ := pg_level_equation_l hM hy
   obtain_dep ⟨W, hZ, hW⟩ := pg_level_equation_l hM hz
   have sub c hc := (hW c).mpr (((hV c).mp hc).imp (fun n hn => ⟨hnm n hn.1, hn.2⟩))
@@ -70,8 +70,7 @@ theorem pg_level_mono_l (hM : M.Models KPi) {T n m Y Z : M.Domain} (hnm : M.Memb
   · exact Or.inl hl
   · exact Or.inr ⟨k, a, ha, b, hb, d, hd, hc, sub a haV, sub b hbV, sub d hdV⟩
 
-theorem pg_level_height_l (hM : M.Models KPi) {T n Y : M.Domain} (ht : M.TransitiveSet T)
-    (hn : KP.N0_d n) (hy : Pg_level_d T n Y) (c : M.Domain) : M.mem c Y ↔ M.mem c T ∧ Ps_height_d n c := by
+theoremₛ pg_level_height_l (hM) .. (ht hn hy c) : M.mem c Y ↔ M.mem c T ∧ Ps_height_d n c := by
   constructor
   · intro hc
     obtain_dep ⟨hcT, hc⟩ := (pg_level_rank_l hM ht hn hy c).mp hc
@@ -100,23 +99,23 @@ variable {M : Structure.{u}}
 set_predicate Pg_wit_d / pg_wit_m (T h Y W) in M :=
   ⟪S1_binary.matrix_anchor_l[(rc_value_s pg_op_s)] (constₛ(1,T), h, Y, W, T)⟫
 
-theorem pg_wit_value_l (hE : Extensional M) (T n Y : M.Domain) : (∃ W, Pg_wit_d T n Y W) ↔ Pg_level_d T n Y :=
+theoremₛ pg_wit_value_l (hE : Extensional M) (T n Y : M.Domain) : (∃ W, Pg_wit_d T n Y W) ↔ Pg_level_d T n Y :=
   ((rc_value_s pg_op_s).sat_l (rd_seed_env_l T) n Y).symm.trans (rc_value_sat_l hE pg_op_s (rd_seed_env_l T) n Y)
 
 noncomputable def Pg_bit_d (b : Bool) (P : Prop) : Prop := match b with | false => P | true => ¬ P
 noncomputable def pg_bit_m {n} (b : Bool) (φ : Formula 1 n) : Formula 1 n := match b with | false => φ | true => .neg φ
-@[simp] theorem pg_bit_closed_l {n} (b : Bool) (φ : Formula 1 n) (hc : φ.FreeClosed) : (pg_bit_m b φ).FreeClosed := by
+@[simp] theoremₛ pg_bit_closed_l {n} (b : Bool) (φ : Formula 1 n) (hc : φ.FreeClosed) : (pg_bit_m b φ).FreeClosed := by
   cases b
   · exact hc
   · simpa only [pg_bit_m, Definitional.Formula.FreeClosed] using hc
-theorem pg_bit_delta_l {n} (b : Bool) (φ : Formula 1 n) (hd : φ.IsDelta0) : (pg_bit_m b φ).IsDelta0 := by
+theoremₛ pg_bit_delta_l .. (b φ) (hd : φ.IsDelta0) : (pg_bit_m b φ).IsDelta0 := by
   cases b; exact hd; exact .neg hd
-theorem pg_bit_sat_l {n} (b : Bool) (ρ : Env M n) (φ : Formula 1 n) :
+theoremₛ pg_bit_sat_l .. (b) (ρ : Env M n) (φ) :
     Formula.satisfies ρ (pg_bit_m b φ) ↔ Pg_bit_d b (Formula.satisfies ρ φ) := by
   cases b
   · rfl
   · exact Formula.satisfies_neg_iff _ _
-theorem pg_bit_congr_l {P Q : Prop} (b : Bool) (h : P ↔ Q) : Pg_bit_d b P ↔ Pg_bit_d b Q := by
+theoremₛ pg_bit_congr_l {P Q} (b) (h : P ↔ Q) : Pg_bit_d b P ↔ Pg_bit_d b Q := by
   cases b
   · exact h
   · exact ⟨fun hn hq => hn (h.mpr hq), fun hn hp => hn (h.mp hp)⟩
@@ -138,7 +137,7 @@ noncomputable def pg_dec_s (b : Bool) : Delta0BinarySchema 1 where
       (.conj (rd_closure_s.matrix.delta0.bind_l _) (.conj ((rc_value_s pg_op_s).matrix.delta0.bind_l _)
         (pg_bit_delta_l _ _ (.conj (.mem _ _) (.mem _ _))))))))))))))
 
-theorem pg_dec_sat_l (hKP : M.Models KP) (b : Bool) (ρ : Env M 1) (v : M.Domain) :
+theoremₛ pg_dec_sat_l (hKP : M.Models KP) (b) (ρ : Env M 1) (v : M.Domain) :
     (∃ K, (pg_dec_s b).toBinarySchema.denote ρ v K) ↔ Pg_dec_d b (ρ.bound 0) v := by
   simp only [schema_read, pg_dec_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, KP.ord0_sat_l hKP, KP.n0_sat_l hKP.1, po_matrix_env_l rd_closure_s (jh_env_l v),
@@ -159,7 +158,7 @@ theorem pg_dec_sat_l (hKP : M.Models KP) (b : Bool) (ρ : Env M 1) (v : M.Domain
     exact_pack ⟨K, a, (hk a (by simp)).2, n, (hk n (by simp)).2, c, (hk c (by simp)).2, R, (hk R (by simp)).2,
       Y, (hk Y (by simp)).2, W, (hk W (by simp)).2, V, (hk V (by simp)).2, hv, ha, hn, hr, hy, hc⟩
 
-theorem pg_dec_correct_l (hM : M.Models KPi) (b : Bool) {T v a n c : M.Domain} (ht : M.TransitiveSet T)
+theoremₛ pg_dec_correct_l (hM : M.Models KPi) (b) {T v a n c} (ht : M.TransitiveSet T)
     (hv : Rd_triple_d v a n c) (ha : M.IsOrdinal a) (hn : KP.N0_d n) (hc : M.mem c T) :
     Pg_dec_d b T v ↔ Pg_bit_d b (Pn_valid_d v) := by
   have spec {R Y} (hr : Rd_closure_d a R) (hy : Pg_level_d T n Y) :
@@ -181,7 +180,7 @@ theorem pg_dec_correct_l (hM : M.Models KPi) (b : Bool) {T v a n c : M.Domain} (
     exact_pack ⟨a, n, c, R, Y, hv, ha, hn, hr, hy, (pg_bit_congr_l b (spec hr hy)).mp hd⟩
 
 noncomputable def pg_filter_s : S1_binary 1 := S1_binary.separate (pg_dec_s false) (pg_dec_s true)
-theorem pg_filter_sat_l (hM : M.Models KPi) {T B D : M.Domain} (ht : M.TransitiveSet T)
+theoremₛ pg_filter_sat_l (hM) {T B D} (ht)
     (hb : ∀ v, M.mem v B → ∃ a n c, Rd_triple_d v a n c ∧ M.IsOrdinal a ∧ KP.N0_d n ∧ M.mem c T) :
     pg_filter_s.schema.denote (rd_seed_env_l T) B D ↔ ∀ v, M.mem v D ↔ M.mem v B ∧ Pn_valid_d v := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -192,8 +191,7 @@ theorem pg_filter_sat_l (hM : M.Models KPi) {T B D : M.Domain} (ht : M.Transitiv
     rw [correct false v hv, correct true v hv]; exact ⟨fun h hn => hn h, Classical.not_not.mp⟩)]
   exact forall_congr' fun v => iff_congr Iff.rfl (and_congr_right fun hv => correct false v hv)
 
-theorem pg_filter_exists_l (hM : M.Models KPi) {T B : M.Domain} (ht : M.TransitiveSet T)
-    (hb : ∀ v, M.mem v B → ∃ a n c, Rd_triple_d v a n c ∧ M.IsOrdinal a ∧ KP.N0_d n ∧ M.mem c T) :
+theoremₛ pg_filter_exists_l (hM) .. (ht hb) :
     ∃ D, pg_filter_s.schema.denote (rd_seed_env_l T) B D := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have correct b v (hv : M.mem v B) : (∃ W, (pg_dec_s b).toBinarySchema.denote (rd_seed_env_l T) v W) ↔ Pg_bit_d b (Pn_valid_d v) := by

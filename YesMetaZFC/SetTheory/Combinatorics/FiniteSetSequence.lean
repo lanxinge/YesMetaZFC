@@ -16,7 +16,7 @@ private set_predicate Bl_thin_d / bl_thin_m (ω C F) in M using I :=
   ⟪∀ J, ¬ finite_sat_l(ω, J) → ∃ D, D ⊆ J ∧ ¬ finite_sat_l(ω, D) ∧ Bl_stable_d(C, D, F)⟫
 
 /-- 逐点二分后，有限个点在同一个无限指标集上分别稳定。 -/
-theorem bl_stabilize_l (Z : M.Models ZF) {ω C F J} (hω : M.IsOmega ω) (hf : Finite_d I ω F)
+theoremₛ bl_stabilize_l (Z : M.Models ZF) {ω C F J} (hω : M.IsOmega ω) (hf : Finite_d I ω F)
     (hj : ¬ Finite_d I ω J) : ∃ D, M.MemberSubset D J ∧ ¬ Finite_d I ω D ∧ Bl_stable_d I C D F := by
   let K := ZF.modelsKP Z
   let φ : UnarySchema 2 := {code := closedₛ (bl_thin_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
@@ -29,11 +29,7 @@ theorem bl_stabilize_l (Z : M.Models ZF) {ω C F J} (hω : M.IsOmega ω) (hf : F
     apply (r E).mpr
     intro J hj
     obtain ⟨B, hBJ, hb, hold⟩ := (r F).mp ih J hj
-    let ψ : UnarySchema 2 := {code := closedₛ (bl_point_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1))}
-    let η := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push x
-    obtain ⟨T, hT⟩ := ZF.separation_exists_d Z ψ η B
-    have ht i : M.mem i T ↔ M.mem i B ∧ Bl_point_d I C i x :=
-      (hT i).trans (and_congr_right fun _ => by exact readₛ bl_point_sat_l I _ _ _ _)
+    obtainₛ T, ht := ⟪i ∈ B | Bl_point_d(C, i, x)⟫ using I
     have lift D (hD : M.MemberSubset D B) (hd : ¬ Finite_d I ω D)
         (hx : (∀ i, M.mem i D → Bl_point_d I C i x) ∨ (∀ i, M.mem i D → ¬ Bl_point_d I C i x)) :
         ∃ D, M.MemberSubset D J ∧ ¬ Finite_d I ω D ∧ Bl_stable_d I C D E :=
@@ -42,7 +38,7 @@ theorem bl_stabilize_l (Z : M.Models ZF) {ω C F J} (hω : M.IsOmega ω) (hf : F
         (fun e => e.symm ▸ hx)⟩
     classical
     by_cases hf : Finite_d I ω T
-    · obtain ⟨D, hD⟩ := KP.difference_exists_d K T B
+    · obtainₛ D, hD := ⟪z ∈ B | z ∉ T⟫
       apply lift D (fun i hi => ((hD i).mp hi).1) ?_ (Or.inr (fun i hi h =>
         ((hD i).mp hi).2 ((ht i).mpr ⟨((hD i).mp hi).1, h⟩)))
       intro hd
@@ -65,7 +61,7 @@ set_predicate Bl_thin_state_d / bl_thin_state_m (B n i J) in M using I :=
     OrderedPairConvention.Interpretation.satisfies_code_iff(s, i, J)⟫
 
 /-- 有限集列的可数抽稀。每条保留尾部同时稳定当前有限集，后续选择全落在此前尾部内。 -/
-theorem bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
+theoremₛ bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω) (hP : M.IsPowerSetOf P ω)
     (hC : M.IsSetFunctionFromTo I C ω R) (hf : ∀ i F, M.PairMember I i F C → Finite_d I ω F) :
     ∃ S B, M.IsSetFunctionFromTo I B ω S ∧
       (∀ n, M.mem n ω → ∃ i J, Bl_thin_state_d I B n i J) ∧
@@ -75,23 +71,20 @@ theorem bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω : M.IsOmega ω) (hP : M
         M.mem j J ∧ M.MemberSubset D J := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
-  obtain ⟨Q, hQ⟩ := ZF.exists_cartesianProduct z I ω P
-  let φ : UnarySchema 2 := {code := closedₛ (bl_stage_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push C
-  obtain ⟨S, hS⟩ := ZF.separation_exists_d z φ ρ Q
+  obtainₛ Q, hQ := ⟪ω × P⟫ using I
+  obtainₛ S, hS := ⟪s ∈ Q | Bl_stage_d(ω, C, s)⟫ using I
   have stage s : M.mem s S ↔ Bl_stage_d I ω C s := by
-    have r : φ.denote ρ s ↔ Bl_stage_d I ω C s := readₛ bl_stage_sat_l I Z.1 _ _ _ _
-    refine (hS s).trans ⟨fun h => r.mp h.2, fun h => ⟨?_, r.mpr h⟩⟩
+    refine (hS s).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain ⟨i, hi, D, code, hd, _⟩ := h
     exact (hQ s).mpr ⟨i, hi, D, (hP D).mpr hd, code⟩
   have extend j J (hj : M.mem j ω) (hJ : M.MemberSubset J ω) (hjinf : ¬ Finite_d I ω J) :
       ∃ t D, M.mem t S ∧ I.Codes t j D ∧ M.MemberSubset D J := by
     obtain ⟨k, hk, hkω⟩ := hω.1.2 j hj
-    obtain ⟨Y, hY⟩ := KP.difference_exists_d K k J
+    obtainₛ Y, hY := ⟪z ∈ J | z ∉ k⟫
     have hy : ¬ Finite_d I ω Y := by
       intro hy
       classical
-      obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K k Y
+      obtainₛ U, hU := ⟪k ∪ Y⟫
       apply hjinf (ZF.finite_subset_l I z (ZF.finite_union_l I z hω
         ⟨k, hkω, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ hy hU) (fun x hx => (hU x).mpr ?_))
       exact (Classical.em (M.mem x k)).imp_right (fun h => (hY x).mpr ⟨hx, h⟩)
@@ -149,8 +142,7 @@ set_predicate Bl_parts_d / bl_parts_m (C B n t) in M using I :=
     (∀ x, x ∈ D ↔ x ∈ F ∧ ¬ x ∈ U)⟫
 
 /-- 有限集列的实际抽稀及分拆。每一对分量均为内部集合。 -/
-theorem bl_decompose_l (Z : M.Models ZFC) {ω P C R} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
-    (hC : M.IsSetFunctionFromTo I C ω R)
+theoremₛ bl_decompose_l (Z : M.Models ZFC) .. (hω hP hC)
     (hf : ∀ i F, M.PairMember I i F C → M.MemberSubset F ω ∧ Finite_d I ω F) :
     ∃ S B Q G, M.IsSetFunctionFromTo I B ω S ∧ M.IsCartesianProduct I Q P P ∧ M.IsSetFunctionFromTo I G ω Q ∧
       (∀ n t, M.PairMember I n t G → Bl_parts_d I C B n t) ∧
@@ -159,28 +151,20 @@ theorem bl_decompose_l (Z : M.Models ZFC) {ω P C R} (hω : M.IsOmega ω) (hP : 
         I.Codes u U D → I.Codes v U' D' → M.MemberSubset U U' ∧ (∀ x, M.mem x D → ¬ M.mem x D') := by
   let z := ZFC.models_zf_l Z
   obtain ⟨S, B, hB, ht, inv, link⟩ := bl_thinning_l I Z hω hP hC (fun i F h => (hf i F h).2)
-  obtain ⟨Q, hQ⟩ := ZF.exists_cartesianProduct z I P P
-  let φ : BinarySchema 2 := {code := closedₛ (bl_parts_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push B
-  have read n t : φ.denote ρ n t ↔ Bl_parts_d I C B n t := readₛ bl_parts_sat_l I _ _ _ _ _
-  obtain ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := ω) (target := Q) (by
+  obtainₛ Q, hQ := ⟪P × P⟫ using I
+  obtainₛ G, hG, hg := ⟪n ∈ ω ↦ t ∈ Q | Bl_parts_d(C, B, n, t)⟫ using I
+  case total =>
     intro n hn
     obtain ⟨i, J, h⟩ := ht n hn
     obtain ⟨F, _, hiF⟩ := hC.2.2 i (inv n i J h).1
-    let ψ : UnarySchema 2 := {code := closedₛ (Formula.forallMem (.bound 1)
-      (bl_point_m (𝒞 := 𝒞) (.bound 3) .newest (.bound 1)))}
-    let η := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push J
-    obtain ⟨U, hU⟩ := ZF.separation_exists_d z ψ η F
-    have r x : M.mem x U ↔ M.mem x F ∧ ∀ j, M.mem j J → Bl_point_d I C j x := by
-      refine (hU x).trans (and_congr_right fun _ => ?_)
-      simp only [ψ, schema_eval, Formula.satisfies_forallMem_iff, bl_point_sat_l I]
-      rfl
-    obtain ⟨D, hD⟩ := KP.difference_exists_d (ZF.modelsKP z) U F
+    obtainₛ U, r := ⟪x ∈ F | ∀ j ∈ J, bl_point_sat_l(C, j, x)⟫ using I
+    obtainₛ D, hD := ⟪z ∈ F | z ∉ U⟫
     obtain ⟨t, ht⟩ := I.total U D
-    exact ⟨t, (read n t).mpr ⟨U, D, i, J, F, ht, h, hiF, r, hD⟩⟩) (by
+    exact ⟨t, ⟨U, D, i, J, F, ht, h, hiF, r, hD⟩⟩
+  case unique =>
     intro n _ u v h g
-    obtain ⟨U, D, i, J, F, hu, ⟨s, hns, hs⟩, hiF, hU, hD⟩ := (read n u).mp h
-    obtain ⟨U', D', i', J', F', hv, ⟨s', hns', hs'⟩, hiF', hU', hD'⟩ := (read n v).mp g
+    obtain ⟨U, D, i, J, F, hu, ⟨s, hns, hs⟩, hiF, hU, hD⟩ := h
+    obtain ⟨U', D', i', J', F', hv, ⟨s', hns', hs'⟩, hiF', hU', hD'⟩ := g
     have e := hB.1.2 n s s' hns hns'
     subst s'
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
@@ -190,13 +174,14 @@ theorem bl_decompose_l (Z : M.Models ZFC) {ω P C R} (hω : M.IsOmega ω) (hP : 
     subst U'
     have e := Z.1.eq_of_same_members D D' (fun x => (hD x).trans (hD' x).symm)
     subst D'
-    balance [I.unique]) (by
+    balance [I.unique]
+  case bound =>
     intro n t _ h
-    obtain ⟨U, D, i, _, F, ht, _, hiF, hU, hD⟩ := (read n t).mp h
+    obtain ⟨U, D, i, _, F, ht, _, hiF, hU, hD⟩ := h
     have f := (hf i F hiF).1
     exact (hQ t).mpr ⟨U, (hP U).mpr (fun x hx => f x ((hU x).mp hx).1),
-      D, (hP D).mpr (fun x hx => f x ((hD x).mp hx).1), ht⟩)
-  have parts n t (h : M.PairMember I n t G) := (read n t).mp ((hg n t).mp h).2
+      D, (hP D).mpr (fun x hx => f x ((hD x).mp hx).1), ht⟩
+  have parts n t (h : M.PairMember I n t G) := ((hg n t).mp h).2
   refine ⟨S, B, Q, G, hB, hQ, hG, parts, fun n i J m j D h hi hj => (inv n i J hi).2.2.2.1 j
     (link n m i J j D h hi hj).1, ?_⟩
   intro n m u v U D U' D' h hu hv cu cv

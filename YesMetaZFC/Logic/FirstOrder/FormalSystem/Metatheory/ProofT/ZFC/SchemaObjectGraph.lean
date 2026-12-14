@@ -52,7 +52,7 @@ noncomputable def rules : List Rule :=
 noncomputable def condition {bound free : SetContext} (depth input : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 1 [depth, input])
 
-theorem condition_delta0 {bound free : SetContext} (depth input : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (depth input : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition depth input) :=
   ObjectHorn.condition_delta0 _ _
 end Body
@@ -126,7 +126,7 @@ noncomputable def condition {bound free : SetContext} (target table input output
     SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 5 [target, table, input, output])
 
-theorem condition_delta0 {bound free : SetContext} (target table input output : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (target table input output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition target table input output) :=
   ObjectHorn.condition_delta0 _ _
 end Rename

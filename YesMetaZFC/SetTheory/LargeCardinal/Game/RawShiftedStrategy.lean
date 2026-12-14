@@ -23,10 +23,10 @@ noncomputable def Tg_raw_shifted_d (ω o c X₀ R₀ γ₀ D₀ C₀ Y F S f : M
         Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ It_comp_d f j f' ∧ Tg_projection_d hZF ω Y' F' S' f'
 
 /-- 同一原并树同时满足实际临界界与全部良基分支的推送投影。 -/
-theorem Tg_raw_iteration_run_d.shifted_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H z Y₀ F₀ : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.shifted_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H z Y₀ F₀}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
     (root : Zc_model_d I ω c X₀ R₀)
     (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (numbers : Rr_layer_d I ω X₀ R₀ w₀ z) (space : Sc_fseq_d I w₀ Y₀ F₀ X₀ R₀)
@@ -42,11 +42,11 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 原辅助胜策自产树根并开始同次运行，给出一般原树的全分支策略。 -/
-theorem Tg_game_d.raw_shifted_strategy_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d J Ω c X R)
-    {p : Tg_params_d (smdl_structure_l J (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.raw_shifted_strategy_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d J Ω c X R)
+    {p}
     (numbers : Rr_layer_d J Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ Y T : (smdl_structure_l J (R := R) certificate.model.2.1).Domain}
+    {A F L G D B W O Z g σ Y T}
     (game : Tg_game_d (certificate.native_l J hZ hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l J hZ hΩ)))) p.δ)

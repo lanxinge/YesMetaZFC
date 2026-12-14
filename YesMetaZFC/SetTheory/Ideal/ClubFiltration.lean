@@ -23,7 +23,7 @@ private set_predicate Oc_filtration_at_d / oc_filtration_at_m (F x i) in M using
   ⟪∃ A, Formula.satisfies_orderedPairMem_iff(i,A,F) ∧ x ∈ A⟫
 
 /-- 小子集在某个统一阶段已经出现。 -/
-theorem oc_filtration_bound_l (Z : M.Models ZF) {κ X F Y μ}
+theoremₛ oc_filtration_bound_l (Z : M.Models ZF) {κ X F Y μ}
     (reg : M.IsRegularCardinal I κ) (fil : Oc_filtration_d I κ X F)
     (yx : M.MemberSubset Y X) (mk : M.mem μ κ) (size : M.CardinalLessOrEqual I Y μ) :
     ∃ i A, M.mem i κ ∧ M.PairMember I i A F ∧ M.MemberSubset Y A := by
@@ -36,8 +36,8 @@ theorem oc_filtration_bound_l (Z : M.Models ZF) {κ X F Y μ}
     obtain ⟨i,A,ia,xa⟩ := fil.2.2.2.2.2 x (yx x xy)
     exact ⟨i,(fil.2.1 i).mpr ⟨A,ia⟩,(sat x i).mpr ⟨A,ia,xa⟩⟩)
   obtain ⟨g',g'f,g'r⟩ := fn0_to_interp_l I Z gf
-  obtain ⟨q,qf,qr⟩ := ZF.exists_compositionFunction Z I fb.1.1 g'f
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I qf.1 qf.2.1
+  obtainₛ q, qf, qr := ⟪g' ∘ f⟫ via fb.1.1, g'f
+  obtainₛ R, rr := ⟪ranₛ(q)⟫
   obtain ⟨j,jk,bound⟩ := (reg.range_bounded_of_domain_mem Z I dk qf rr).exists_bound
   obtain ⟨i,ik,ji⟩ := reg.isLimitOrdinal.2.2 j jk
   obtain ⟨A,ia⟩ := (fil.2.1 i).mp ik
@@ -56,9 +56,8 @@ private set_predicate Oc_filtration_step_d / oc_filtration_step_m (Y F G i j) in
     B ⊆ A' ∧ ∀ x ∈ A, x ∈ Y → x ∈ B'⟫
 
 /-- Shelah 引理 4.3：一条连续列限制到子集后，在一个 club 上与该子集的连续列一致。 -/
-theorem oc_filtration_agree_l (Z : M.Models ZF) {ω κ X Y F G}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (yx : M.MemberSubset Y X) (ff : Oc_filtration_d I κ X F) (gg : Oc_filtration_d I κ Y G) :
+theoremₛ oc_filtration_agree_l (Z) {ω κ X Y F G}
+    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg yx) (ff : Oc_filtration_d I κ X F) (gg : Oc_filtration_d I κ Y G) :
     ∃ C, Oc_club_d κ C ∧ ∀ i A B, M.mem i C → M.PairMember I i A F → M.PairMember I i B G →
       ∀ x, M.mem x B ↔ M.mem x A ∧ M.mem x Y := by
   let kp := ZF.modelsKP Z
@@ -74,8 +73,8 @@ theorem oc_filtration_agree_l (Z : M.Models ZF) {ω κ X Y F G}
     obtain ⟨B,ib⟩ := (gg.2.1 i).mp ik
     obtain ⟨_,a,ak,aa⟩ := ff.2.2.1 i A ia
     obtain ⟨by',b,bk,bb⟩ := gg.2.2.1 i B ib
-    obtain ⟨T,t⟩ := KP.intersection_exists_d kp A Y
-    obtain ⟨f,fi⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((t x).mp hx).1)
+    obtainₛ T, t := ⟪z ∈ A | z ∈ Y⟫
+    obtainₛ f, fi := ⟪T ↪ A⟫ using I via (fun x hx => ((t x).mp hx).1)
     obtain ⟨g,gi⟩ := aa
     obtain ⟨j,A',jk,ja,bA'⟩ := oc_filtration_bound_l I Z reg ff (fun x hx => yx x (by' x hx)) bk bb
     obtain ⟨k,B',kk,kb,tB'⟩ := oc_filtration_bound_l I Z reg gg (fun x hx => ((t x).mp hx).2) ak

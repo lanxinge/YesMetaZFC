@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 对正规共尾列上每个适用归纳假设的点同时对齐，再证明直接闭集和例外闭集同值。 -/
-theorem oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
+theoremₛ oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (no : M.IsOrdinal ν) (αν : M.mem α ν) (cf : M.IsCofinality I η α)
     (hk : M.mem η κ) (Tt : Oc_small_ordinals_d I κ ν T)

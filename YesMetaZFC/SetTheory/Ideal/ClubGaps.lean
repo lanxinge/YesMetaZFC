@@ -19,15 +19,15 @@ set_predicate Oc_gap_base_d / oc_gap_base_m (C x a) in M :=
       (Formula.satisfies_extensionalEq_iff_eq(v,a) ∨ v ∈ a)⟫
 
 /-- 从闭无界集中读出严格上端点。若点不在首段，也读出其下端点。 -/
-theorem oc_gap_l (Z : M.Models KP) {γ C x} (go : M.IsOrdinal γ)
+theoremₛ oc_gap_l (Z : M.Models KP) {γ C x} (go : M.IsOrdinal γ)
     (club : Oc_club_d γ C) (xγ : M.mem x γ) :
     (∃ b, Oc_gap_top_d C x b) ∧
       ((∀ v, M.mem v C → M.mem x v) ∨ ∃ a, Oc_gap_base_d C x a) := by
   classical
   have sub := club.1.1
   let xo := go.mem xγ
-  obtain ⟨s,sx⟩ := KP.exists_successor Z x
-  obtain ⟨A,a⟩ := KP.difference_exists_d Z s C
+  obtainₛ s, sx := ⟪succₛ(x)⟫
+  obtainₛ A, a := ⟪z ∈ C | z ∉ s⟫
   have above v : M.mem v A ↔ M.mem v C ∧ M.mem x v := by
     refine (a v).trans (and_congr_right fun vC => ?_)
     refine ⟨fun n => (go.compare_eq_l Z.1 (sub v vC) xγ).elim
@@ -42,14 +42,14 @@ theorem oc_gap_l (Z : M.Models KP) {γ C x} (go : M.IsOrdinal γ)
   obtain ⟨b,bA,least⟩ := go.least_eq_l Z.1 (fun v hv => sub v ((above v).mp hv).1) nonempty
   refine ⟨⟨b,((above b).mp bA).1,((above b).mp bA).2,
     fun v vC xv => least v ((above v).mpr ⟨vC,xv⟩)⟩,?_⟩
-  obtain ⟨D,d⟩ := KP.intersection_exists_d Z C s
+  obtainₛ D, d := ⟪z ∈ C | z ∈ s⟫
   have below v : M.mem v D ↔ M.mem v C ∧ (v = x ∨ M.mem v x) :=
     (d v).trans (and_congr_right fun _ => (sx v).trans
       ⟨fun h => h.elim Or.inr (fun eq => Or.inl (Z.1.eq_of_same_members v x eq)),
         fun h => h.elim (fun eq => Or.inr (eq ▸ fun _ => Iff.rfl)) Or.inl⟩)
   by_cases hD : ∃ v, M.mem v D
   · obtain ⟨w,wD⟩ := hD
-    obtain ⟨u,hu⟩ := KP.exists_union Z D
+    obtainₛ u, hu := ⟪⋃D⟫
     have uSub : M.MemberSubset u x := fun v hv => by
       obtain ⟨t,tD,vt⟩ := (hu v).mp hv
       exact ((below t).mp tD).2.elim (fun e => e ▸ vt) (fun tx => xo.transitive t tx v vt)
@@ -82,8 +82,8 @@ theorem oc_gap_l (Z : M.Models KP) {γ C x} (go : M.IsOrdinal γ)
 
 
 /-- 在同一个相邻区间中，上端点也恰是下端点之后的第一个闭集成员。 -/
-theorem oc_gap_top_of_base_l (Z : M.Models KP) {γ C x a b}
-    (go : M.IsOrdinal γ) (sub : M.MemberSubset C γ) (xγ : M.mem x γ)
+theoremₛ oc_gap_top_of_base_l (Z) {γ C x a b}
+    (go) (sub : M.MemberSubset C γ) (xγ)
     (lo : Oc_gap_base_d C x a) (hi : Oc_gap_top_d C x b) : Oc_gap_top_d C a b := by
   have ab := lo.2.1.elim (fun e => e.symm ▸ hi.2.1)
     (fun ax => (go.mem (sub b hi.1)).transitive x hi.2.1 a ax)
@@ -95,8 +95,8 @@ theorem oc_gap_top_of_base_l (Z : M.Models KP) {γ C x a b}
     (fun e => (le (Or.inl e)).elim) (fun h => h.resolve_left (fun vx => le (Or.inr vx)))
 
 /-- 在累积点截断闭集后，该点以下的相邻区间逐点保留。 -/
-theorem oc_gap_restrict_l (Z : M.Models KP) {γ β C D x}
-    (go : M.IsOrdinal γ) (sub : M.MemberSubset C γ) (βγ : M.mem β γ) (xβ : M.mem x β)
+theoremₛ oc_gap_restrict_l (Z) {γ β C D x}
+    (go sub) (βγ : M.mem β γ) (xβ : M.mem x β)
     (acc : Oc_acc_d C β) (cut : ∀ v, M.mem v D ↔ M.mem v C ∧ M.mem v β) :
     (∀ b, Oc_gap_top_d C x b ↔ Oc_gap_top_d D x b) ∧
       (∀ a, Oc_gap_base_d C x a ↔ Oc_gap_base_d D x a) ∧

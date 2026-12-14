@@ -19,7 +19,7 @@ noncomputable def Gw_order_d (r : M.Domain → M.Domain → Prop) : Prop :=
 
 noncomputable def gw_pred_m {n} (φ : BinarySchema 0) (x y : Term n) : Formula 1 n := binary_pred_m φ Fin.elim0 x y
 derive_free_closed gw_pred_m
-theorem gw_pred_sat_l (φ : BinarySchema 0) (ρ : Env M 0) {n} (η : Env M n) (x y : Term n) :
+theoremₛ gw_pred_sat_l (φ : BinarySchema 0) (ρ : Env M 0) {n} (η : Env M n) (x y : Term n) :
     Formula.satisfies η (gw_pred_m φ x y) ↔ φ.denote ρ (x.eval η) (y.eval η) := by
   rw [gw_pred_m, binary_pred_sat_l]
   apply Iff.of_eq
@@ -38,7 +38,7 @@ noncomputable def gw_sentence_s (φ : BinarySchema 0) : Sentence := Sentence.ofF
           (.forallE (.existsE (.forallE (.iff (.mem .newest (.bound 1)) (gw_pred_m φ .newest (.bound 2)))))))
   (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
 
-theorem gw_sentence_sat_l (hE : Extensional M) (φ : BinarySchema 0) (ρ : Env M 0) :
+theoremₛ gw_sentence_sat_l (hE : Extensional M) (φ ρ) :
     Formula.satisfies ρ (gw_sentence_s φ).formula ↔ Gw_order_d (φ.denote ρ) := by
   simp only [gw_sentence_s, Sentence.ofFormula, Gw_order_d, Formula.satisfies_conj_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, gw_pred_sat_l φ ρ,

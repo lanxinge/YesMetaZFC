@@ -14,13 +14,13 @@ private noncomputable def drop_args (t : Nat) : Nat → Nat
 
 noncomputable def arg_l (t j : Nat) : Nat := tag_l (drop_args t j)
 
-private theorem data_rec : Rec_d data_l :=
+private theoremₛ data_rec : Rec_d data_l :=
   (Rec_d.id_m.sub_m (.const_m 1)).snd_m
 
-private theorem tag_rec : Rec_d tag_l :=
+private theoremₛ tag_rec : Rec_d tag_l :=
   (Rec_d.id_m.sub_m (.const_m 1)).fst_m
 
-private theorem arg_rec : Rec_d (fun z => arg_l (fst_l z) (snd_l z)) := by
+private theoremₛ arg_rec : Rec_d (fun z => arg_l (fst_l z) (snd_l z)) := by
   let step (z : Nat) := data_l (snd_l (snd_l z))
   have hs : Rec_d step := data_rec.comp_m ((Rec_d.prim_m .right).snd_m)
   have e (t j : Nat) : PrimitiveRecursive.run_l id step t j = drop_args t j := by
@@ -29,9 +29,9 @@ private theorem arg_rec : Rec_d (fun z => arg_l (fst_l z) (snd_l z)) := by
     | succ j ih => simp [PrimitiveRecursive.run_l,drop_args,step,ih]
   exact tag_rec.comp_m (by simpa only [e] using Rec_d.fold_m Rec_d.id_m hs)
 
-@[simp] theorem arg_node_zero_m (t u : Nat) : arg_l (node_l t u) 0 = t := tag_node _ _
+@[simp] theoremₛ arg_node_zero_m (t u : Nat) : arg_l (node_l t u) 0 = t := tag_node _ _
 
-@[simp] theorem arg_node_succ_m (t u j : Nat) : arg_l (node_l t u) (j+1) = arg_l u j := by
+@[simp] theoremₛ arg_node_succ_m (t u j : Nat) : arg_l (node_l t u) (j+1) = arg_l u j := by
   have e (j : Nat) : drop_args (node_l t u) (j+1) = drop_args u j := by
     induction j with
     | zero => exact data_node _ _
@@ -71,7 +71,7 @@ noncomputable def trans_l (k q m b a n : Nat) : Nat := trans_p.compute k (state_
 
 noncomputable def trans_at (m a n : Nat) : Nat := trans_l (n+1) 2 m 0 a n
 
-theorem trans_rec {m a n : Nat → Nat} (hm : Rec_d m) (ha : Rec_d a) (hn : Rec_d n) :
+theoremₛ trans_rec {m a n} (hm : Rec_d m) (ha : Rec_d a) (hn : Rec_d n) :
     Rec_d (fun z => trans_at (m z) (a z) (n z)) := trans_p.compute_rec (hn.add_m (.const_m 1))
       ((Rec_d.const_m 2).pair_m (hm.pair_m ((Rec_d.const_m 0).pair_m (ha.pair_m hn))))
 
@@ -92,11 +92,11 @@ noncomputable def lift_f {b c f : List sort_m} (ρ : VS (d := d) b c f) :
   | [] , _, i => ρ i
   | a::l, u, i => @Term.weakenBound σ (l++c) f u a (lift_f ρ l i)
 
-@[simp] private theorem lift_b_nil {b c f : List sort_m} (ρ : VS (d := d) b c f)
-    {u : sort_m} (i : Variable b u) : lift_b ρ [] i = ρ i := rfl
+@[simp] private theoremₛ lift_b_nil {b c f} (ρ : VS (d := d) b c f)
+    {u} (i : Variable b u) : lift_b ρ [] i = ρ i := rfl
 
-@[simp] private theorem lift_b_cons {b c f : List sort_m} (ρ : VS (d := d) b c f)
-    (a : sort_m) (l : List sort_m) {u : sort_m} (i : Variable (a::(l++b)) u) :
+@[simp] private theoremₛ lift_b_cons .. (ρ)
+    (a : sort_m) (l : List sort_m) {u} (i : Variable (a::(l++b)) u) :
     lift_b ρ (a::l) i = @VariableSubstitution.liftBound σ (l++b) (l++c) f a (fun j => lift_b ρ l j) u i := by
   cases i <;> rfl
 
@@ -104,12 +104,12 @@ noncomputable def Matches {b f c g : List sort_m} (m a : Nat) (ρ : VS (d := d) 
   (∀ l {u : sort_m} (i : Variable (l++b) u), tm_code C (lift_b ρ l i) = bound_l m l.length a i.index) ∧
   (∀ l {u : sort_m} (i : Variable f u), tm_code C (lift_f τ l i) = free_l m l.length a i.index)
 
-private theorem trans_step (k q m b a n : Nat) :
+private theoremₛ trans_step (k q m b a n : Nat) :
     trans_l (k+1) q m b a n = trans_p.value (trans_p.compute k) (pair_l (state_l q m b a n) 0) :=
   Prog.compute_step _ _ _
 
-private theorem trans_agree {b f c g : List sort_m} {m a : Nat}
-    {ρ : VS (d := d) b c g} {τ : VS (d := d) f c g} (h : Matches C m a ρ τ) (k : Nat) :
+private theoremₛ trans_agree {b f c g : List sort_m} {m a : Nat}
+    {ρ : VS (d := d) b c g} {τ : VS (d := d) f c g} (h : Matches C m a ρ τ) (k) :
     (∀ l {u : sort_m} (t : Term σ (l++b) f u), tm_code C t < k →
       trans_l k 0 m l.length a (tm_code C t) = tm_code C (t.substituteMapped (lift_b ρ l) (lift_f τ l))) ∧
     (∀ l {A : List sort_m} (ts : Arguments σ (l++b) f A), args_code C ts < k →
@@ -190,8 +190,8 @@ private theorem trans_agree {b f c g : List sort_m} {m a : Nat}
         congr 2
         exact Formula.substituteMapped_congr (fun i => lift_b_cons ρ u l i) (fun _ => rfl) p
 
-theorem trans_agrees_m {b f c g : List sort_m} {m a : Nat} {ρ : VS (d := d) b c g} {τ : VS (d := d) f c g}
-    (h : Matches C m a ρ τ) (p : Formula σ b f) :
+theoremₛ trans_agrees_m ..
+    (h) (p : Formula σ b f) :
     trans_at m a (fm_code C p) = fm_code C (p.substituteMapped ρ τ) := by
   have e : p.substituteMapped (fun i => lift_b ρ [] i) (fun i => lift_f τ [] i) = p.substituteMapped ρ τ := by
     apply Formula.substituteMapped_congr
@@ -204,12 +204,12 @@ private noncomputable def push_v {b : List sort_m} {u : sort_m} (v : Variable b 
   | [] => v
   | _::l => .there (push_v v l)
 
-@[simp] private theorem push_index {b : List sort_m} {u : sort_m} (v : Variable b u) (l : List sort_m) :
+@[simp] private theoremₛ push_index {b} {u} (v : Variable b u) (l) :
     (push_v v l).index = v.index+l.length := by
   induction l <;> simp [push_v,Variable.index,Nat.add_assoc, *]
 
-private theorem lift_none {c g : List sort_m} (ρ : VS (d := d) [] c g) (l : List sort_m)
-    {u : sort_m} (i : Variable (l++[]) u) :
+private theoremₛ lift_none {c g} (ρ : VS (d := d) [] c g) (l)
+    {u} (i : Variable (l++[]) u) :
     ∃ v : Variable (l++c) u, i.index = v.index ∧ lift_b ρ l i = .bvar v := by
   induction l with
   | nil => cases i
@@ -223,24 +223,24 @@ private theorem lift_none {c g : List sort_m} (ρ : VS (d := d) [] c g) (l : Lis
       rw [e]; rfl
 
 mutual
-private theorem open_code {f : List sort_m} (c : List sort_m) : ∀ {u : sort_m} (t : Term σ [] f u),
+private theoremₛ open_code {f : List sort_m} (c : List sort_m) : ∀ {u : sort_m} (t : Term σ [] f u),
     tm_code C (t.embedBoundClosed c) = tm_code C t
   | _, .bvar i => nomatch i
   | _, .fvar i => by rw [Term.embedBoundClosed_fvar]; rfl
   | _, .app j ts => by simp [tm_code,open_args c ts]
-private theorem open_args {f : List sort_m} (c : List sort_m) : ∀ {A : List sort_m} (ts : Arguments σ [] f A),
+private theoremₛ open_args {f : List sort_m} (c) : ∀ {A : List sort_m} (ts : Arguments σ [] f A),
     args_code C (ts.embedBoundClosed c) = args_code C ts
   | _, .nil => by rw [Arguments.embedBoundClosed_nil]; rfl
   | _, .cons t ts => by simp [args_code,open_code c t,open_args c ts]
 end
 
-private theorem lift_open {f g : List sort_m} (τ : VS (d := d) f [] g) (l : List sort_m)
-    {u : sort_m} (i : Variable f u) : lift_f τ l i = (τ i).embedBoundClosed (l++[]) := by
+private theoremₛ lift_open {f g} (τ : VS (d := d) f [] g) (l)
+    {u} (i : Variable f u) : lift_f τ l i = (τ i).embedBoundClosed (l++[]) := by
   induction l with
   | nil => rfl
   | cons a l ih => exact congrArg (fun t : Term σ (l++[]) g u => t.weakenBound a) ih
 
-theorem trans_free_m {f g : List sort_m} (p : Formula σ [] f) (τ : VS (d := d) f [] g) (a : Nat)
+theoremₛ trans_free_m {f g : List sort_m} (p : Formula σ [] f) (τ a)
     (h : ∀ {u : sort_m} (i : Variable f u), arg_l a i.index = tm_code C (τ i)) :
     trans_at 4 a (fm_code C p) = fm_code C (p.substituteFree τ) := by
   change _ = fm_code C (p.substituteMapped VariableSubstitution.boundId τ)
@@ -253,21 +253,21 @@ theorem trans_free_m {f g : List sort_m} (p : Formula σ [] f) (τ : VS (d := d)
     rw [lift_open,open_code]
     exact (h i).symm
 
-private theorem lift_bvar {f c g : List sort_m} (τ : VS (d := d) f c g) {u : sort_m}
-    (i : Variable f u) (j : Variable c u) (h : τ i = .bvar j) (l : List sort_m) :
+private theoremₛ lift_bvar {f c g} (τ : VS (d := d) f c g) {u}
+    (i) (j : Variable c u) (h : τ i = .bvar j) (l) :
     lift_f τ l i = .bvar (push_v j l) := by
   induction l with
   | nil => exact h
   | cons a l ih => exact congrArg (fun t : Term σ (l++c) g u => t.weakenBound a) ih
 
-private theorem lift_fvar {f c g : List sort_m} (τ : VS (d := d) f c g) {u : sort_m}
-    (i : Variable f u) (j : Variable g u) (h : τ i = .fvar j) (l : List sort_m) :
+private theoremₛ lift_fvar {f c g} (τ) {u}
+    (i) (j : Variable g u) (h : τ i = .fvar j) (l) :
     lift_f τ l i = .fvar j := by
   induction l with
   | nil => exact h
   | cons a l ih => exact congrArg (fun t : Term σ (l++c) g u => t.weakenBound a) ih
 
-private theorem lift_one {g : List sort_m} (t : Term σ [] g s) (l : List sort_m)
+private theoremₛ lift_one {g : List sort_m} (t : Term σ [] g s) (l)
     (i : Variable (l++[s]) s) :
     (i.index=l.length ∧ lift_b (VariableSubstitution.instantiateTop t) l i = t.embedBoundClosed (l++[])) ∨
     (∃ v : Variable (l++[]) s, i.index=v.index ∧ i.index<l.length ∧
@@ -283,7 +283,7 @@ private theorem lift_one {g : List sort_m} (t : Term σ [] g s) (l : List sort_m
       · exact .inr ⟨.there v,congrArg Nat.succ e,Nat.succ_lt_succ lt,
           congrArg (fun t : Term σ (l++[]) g s => t.weakenBound a) h⟩
 
-theorem trans_inst_m {g : List sort_m} (t : Term σ [] g s) (p : Formula σ [s] g) :
+theoremₛ trans_inst_m {g} (t) (p : Formula σ [s] g) :
     trans_at 3 (tm_code C t) (fm_code C p) = fm_code C (p.instantiateTop t) := by
   change _ = fm_code C (p.substituteMapped (VariableSubstitution.instantiateTop t) VariableSubstitution.freeId)
   refine trans_agrees_m C (b := [s]) (f := g) (c := []) (g := g)
@@ -299,7 +299,7 @@ theorem trans_inst_m {g : List sort_m} (t : Term σ [] g s) (p : Formula σ [s] 
     rw [lift_fvar (@VariableSubstitution.freeId σ [] g) i i rfl l]
     simp [free_l,tm_code]
 
-theorem trans_abs_m {g : List sort_m} (p : Formula σ [] (s::g)) :
+theoremₛ trans_abs_m {g : List sort_m} (p : Formula σ [] (s::g)) :
     trans_at 2 0 (fm_code C p) = fm_code C p.abstractFreeTop := by
   change _ = fm_code C (p.substituteMapped (@VariableSubstitution.abstractBound σ [] g s)
     (@VariableSubstitution.abstractFreeTop σ [] g s))
@@ -318,7 +318,7 @@ theorem trans_abs_m {g : List sort_m} (p : Formula σ [] (s::g)) :
       rw [lift_fvar (@VariableSubstitution.abstractFreeTop σ [] g s) (.there i) i rfl l]
       simp [free_l,tm_code,Variable.index]
 
-theorem trans_weak_m {g : List sort_m} (p : Formula σ [] g) :
+theoremₛ trans_weak_m {g : List sort_m} (p : Formula σ [] g) :
     trans_at 1 0 (fm_code C p) = fm_code C (p.weakenFree s) := by
   change _ = fm_code C (p.renameMapped VariableRenaming.id (VariableRenaming.weaken s))
   rw [Formula.renameMapped_eq_substituteMapped]
@@ -333,7 +333,7 @@ theorem trans_weak_m {g : List sort_m} (p : Formula σ [] g) :
       lift_fvar (fun v => .fvar (.there v)) i (.there i) rfl l]
     simp [free_l,tm_code,Variable.index]
 
-theorem trans_closed_m {g : List sort_m} (p : Sentence σ) :
+theoremₛ trans_closed_m {g : List sort_m} (p : Sentence σ) :
     trans_at 0 0 (fm_code C p) = fm_code C (p.fromSentence (free := g)) := by
   let r : VariableRenaming ([] : List sort_m) g := VariableRenaming.empty
   have e : p.renameMapped VariableRenaming.id r = p.fromSentence := by
@@ -352,7 +352,7 @@ theorem trans_closed_m {g : List sort_m} (p : Sentence σ) :
     simp [bound_l,tm_code,e]
   · intro l u i; cases i
 
-private theorem arg_at_code {g : List sort_m} : ∀ {f : List sort_m} (ts : Arguments σ [] g f)
+private theoremₛ arg_at_code {g : List sort_m} : ∀ {f : List sort_m} (ts : Arguments σ [] g f)
     {u : sort_m} (i : Variable f u), arg_l (args_code C ts) i.index = tm_code C (subst_of ts i)
   | _, .nil, _, i => nomatch i
   | _, .cons t ts, _, .here => arg_node_zero_m _ _
@@ -360,7 +360,7 @@ private theorem arg_at_code {g : List sort_m} : ∀ {f : List sort_m} (ts : Argu
     simp only [args_code,Variable.index,arg_node_succ_m]
     balance [arg_at_code]
 
-theorem trans_subst_m {f g : List sort_m} (p : Formula σ [] f) (ts : Arguments σ [] g f) :
+theoremₛ trans_subst_m {f g : List sort_m} (p) (ts : Arguments σ [] g f) :
     trans_at 4 (args_code C ts) (fm_code C p) = fm_code C (p.substituteFree (subst_of ts)) := by
   balance [trans_free_m, arg_at_code]
 

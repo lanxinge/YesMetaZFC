@@ -25,7 +25,7 @@ noncomputable def henkin_function_encode : HenkinFunc σ → Nat
   | .base function => pair 0 (coding.function.encode function)
   | .witness sort index => pair 1 (pair (coding.sort.encode sort) index)
 
-theorem henkin_function_encode_injective :
+theoremₛ henkin_function_encode_injective :
     Function.Injective (henkin_function_encode coding) := by
   intro left right hCode
   cases left <;> cases right
@@ -43,7 +43,7 @@ noncomputable def SymbolCoding.henkin : SymbolCoding (HSignature σ) where
   function := ⟨henkin_function_encode coding, henkin_function_encode_injective coding⟩
   relation := coding.relation
 
-private theorem variable_index_injective {S : Type}
+private theoremₛ variable_index_injective {S : Type}
     {context : List S} {sort : S} :
     Function.Injective (@Variable.index S context sort) := by
   intro left right hIndex
@@ -91,8 +91,8 @@ end
 
 mutual
 
-private theorem term_encode_eq_core (coding : SymbolCoding σ)
-    {bound free : SortContext σ} :
+private theoremₛ term_encode_eq_core (coding : SymbolCoding σ)
+    {bound free} :
     {leftSort rightSort : σ.SortSymbol} →
       (left : Term σ bound free leftSort) →
       (right : Term σ bound free rightSort) →
@@ -158,8 +158,8 @@ private theorem term_encode_eq_core (coding : SymbolCoding σ)
         rightArguments hArguments
       rfl
 
-private theorem arguments_encode_eq_core (coding : SymbolCoding σ)
-    {bound free : SortContext σ} :
+private theoremₛ arguments_encode_eq_core (coding : SymbolCoding σ)
+    {bound free} :
     {leftSorts rightSorts : List σ.SortSymbol} →
       (left : Arguments σ bound free leftSorts) →
       (right : Arguments σ bound free rightSorts) →
@@ -184,7 +184,7 @@ private theorem arguments_encode_eq_core (coding : SymbolCoding σ)
 
 end
 
-theorem term_encode_eq
+theoremₛ term_encode_eq
     {bound free : SortContext σ}
     {sort : σ.SortSymbol}
     {left right : Term σ bound free sort}
@@ -193,7 +193,7 @@ theorem term_encode_eq
     cases term_encode_eq_core coding left right hCode
     rfl
 
-theorem arguments_encode_eq
+theoremₛ arguments_encode_eq
     {bound free : SortContext σ}
     {sorts : List σ.SortSymbol}
     {left right : Arguments σ bound free sorts}
@@ -202,7 +202,7 @@ theorem arguments_encode_eq
     cases arguments_encode_eq_core coding left right hCode
     rfl
 
-private theorem equality_formula_eq_of_codes
+private theoremₛ equality_formula_eq_of_codes
     {bound free : SortContext σ}
     {leftSort rightSort : σ.SortSymbol}
     {left₁ left₂ :
@@ -240,8 +240,8 @@ noncomputable def formula_encode (coding : SymbolCoding σ)
   | .existsE sort body =>
       pair 10 (pair (coding.sort.encode sort) (formula_encode coding body))
 
-theorem formula_encode_injective
-    {bound free : SortContext σ} :
+theoremₛ formula_encode_injective
+    {bound free} :
     Function.Injective (@formula_encode σ coding bound free) := by
   intro left
   induction left <;> intro target hCode <;> cases target <;>

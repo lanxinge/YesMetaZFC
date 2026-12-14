@@ -17,7 +17,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K₀" => ZF.models_kpi_l Z
 
 /-- 比较层不一定严格低于最大层，故须在后继层中同时容纳层号本身。 -/
-theorem Dj_club_top_d.key_mem_l {a Y t v : M.Domain}
+theoremₛ Dj_club_top_d.key_mem_l {a Y t v}
     (top : Dj_club_top_d k κ F b B W) (oa : M.IsOrdinal a) (ba : M.mem b a)
     (ly : Ja_value_d F a Y) (key : Dj_mouse_key_d k ω κ F t v) : M.mem v Y := by
   obtain_dep ⟨D, X, U, _, m, _, c, ρ, q, tuple, data⟩ := key
@@ -42,7 +42,7 @@ local_alias "z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_club_top_d.small_mice_l {A : M.Domain} (hw : M.IsOmega ω) (wk : M.mem ω κ)
+theoremₛ Dj_club_top_d.small_mice_l {A} (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F)
     (top : Dj_club_top_d k κ F b B W)
     (fam : ∀ t, M.mem t A → Hmem_d I κ t ∧ Dj_mouse_code_d k ω t) : M.CardinalLessOrEqual I A κ := by
@@ -50,24 +50,24 @@ theorem Dj_club_top_d.small_mice_l {A : M.Domain} (hw : M.IsOmega ω) (wk : M.me
   have keys t (ta : M.mem t A) : ∃ v, Dj_mouse_key_d k ω κ F t v := by
     obtain_dep ⟨⟨T, μ, tc, mk, _, size⟩, D, X, U, tx, mouse⟩ := fam t ta
     have xt := (rd_triple_mem_l tx tc.1 tc.2.1).2.1
-    obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection z I (tc.1 X xt)
+    obtainₛ _, inc := ⟪X ↪ T⟫ using I via (tc.1 X xt)
     have small := ZF.exists_compositionInjection z I inc size
     obtain_dep ⟨c, ρ, q, data⟩ := mouse.regular_key_l C hw wk reg mk small club
     obtain_dep ⟨v, tuple⟩ := pc_triple_exists_l k c ρ q
     exact ⟨v, D, X, U, tx, mouse, ⟨μ, mk, small⟩, c, ρ, q, tuple, data⟩
-  let η : Env M 3 := ⟨Fin.cases ω (Fin.cases κ (fun _ => F)), fun _ => F⟩
-  let φ : BinarySchema 3 := ⟨closedₛ dj_mouse_key_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
-  have sat t v : φ.denote η t v ↔ Dj_mouse_key_d k ω κ F t v := readₛ dj_mouse_key_sat_l k ..
-  obtain_dep ⟨_, j⟩ := ZF.exists_setInjectionFromTo_of_denote z I φ η (source := A) (target := Y)
-    (fun t ta => (keys t ta).imp fun v h => (sat t v).mpr h)
-    (fun t _ u v hu hv => ((sat t u).mp hu).unique_l z ((sat t v).mp hv))
-    (fun t v _ h => top.key_mem_l z oa bs.predecessor_mem ly ((sat t v).mp h))
-    (fun s t v _ _ hs ht => ((sat s v).mp hs).injective_l z hw ((sat t v).mp ht))
+  obtainₛ g, fn, edge := ⟪t ∈ A ↦ v ∈ Y | Dj_mouse_key_d(ω, κ, F, t, v)⟫ using I
+  case unique => exact fun t _ u v hu hv => hu.unique_l z hv
+  case bound => exact fun t v _ h => top.key_mem_l z oa bs.predecessor_mem ly h
+  have j : M.IsSetInjectionFromTo I g A Y := by
+    refine ⟨fn, ?_⟩
+    intro s t v e₁ e₂
+    obtain ⟨_, hs⟩ := (edge s v).mp e₁
+    obtain ⟨_, ht⟩ := (edge t v).mp e₂
+    exact hs.injective_l z hw ht
   balance [ZF.exists_compositionInjection z]
 
 /-- 对每个正则不可数 κ，或者遗传小鼠模型至多有 κ 个，或者 κ 在 J[F] 中可测。 -/
-theorem dj_mice_bound_or_measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
-    (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F) :
+theoremₛ dj_mice_bound_or_measurable_l (hw wk reg club) :
     let N := ja_model_l z F
     (∃ A, M.CardinalLessOrEqual I A κ ∧ ∀ t, M.mem t A ↔ Hmem_d I κ t ∧ Dj_mouse_code_d k ω t) ∨
     (N.Models ZFC ∧ (∀ a, M.IsOrdinal a → ∃ x : N.Domain, x.val = a) ∧
@@ -75,11 +75,9 @@ theorem dj_mice_bound_or_measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   classical
   intro N
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I z reg.isCardinal
-  let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := ⟨closedₛ dj_mouse_code_m (.bound 1) .newest⟩
-  obtain_dep ⟨A, sep⟩ := ZF.separation_exists_d z φ η H
+  obtainₛ A, sep := ⟪t ∈ H | Dj_mouse_code_d(ω, t)⟫
   have read t : M.mem t A ↔ Hmem_d I κ t ∧ Dj_mouse_code_d k ω t :=
-    (sep t).trans (and_congr (hh t) (show φ.denote η t ↔ Dj_mouse_code_d k ω t from readₛ dj_mouse_code_sat_l k ..))
+    (sep t).trans (and_congr (hh t) Iff.rfl)
   by_cases ne : ∃ t, M.mem t A
   · obtain_dep ⟨t, ta⟩ := ne
     obtain_dep ⟨D, X, U, _, m⟩ := ((read t).mp ta).2

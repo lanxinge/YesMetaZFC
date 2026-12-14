@@ -16,12 +16,12 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev dom (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .domain (.cons a .nil)
 noncomputable abbrev ran (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) := 𝒩.funcInterp .range (.cons a .nil)
 
-theorem cartesian_value (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+theoremₛ cartesian_value (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
     ∀ element, membership ℳ element (prod (E hℳ).model a b) ↔
       ∃ left, membership ℳ left a ∧ ∃ right, membership ℳ right b ∧ PureKuratowski.Code ℳ element left right :=
   (PureMappingDefinitions.cartesian_correct _ a b).mp (cartesian_graph hℳ a b)
 
-theorem converse_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carrier s) :
+theoremₛ converse_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carrier s) :
     (relation_converse_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (prod 𝒩 (ran 𝒩 a) (dom 𝒩 a)) ∧
@@ -30,7 +30,7 @@ theorem converse_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carri
     relation_converse_graph_condition, Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem composition_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
+theoremₛ composition_semantics (𝒩) (a b output : 𝒩.Carrier s) :
     (relation_composition_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (prod 𝒩 (dom 𝒩 a) (ran 𝒩 b)) ∧
@@ -40,7 +40,7 @@ theorem composition_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.
     relation_composition_graph_condition, Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem membership_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carrier s) :
+theoremₛ membership_semantics (𝒩 a output) :
     (membership_relation_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (prod 𝒩 a a) ∧
@@ -49,7 +49,7 @@ theorem membership_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Car
     membership_relation_graph_condition, Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem image_semantics (𝒩 : Structure.{0,0,0,x} S) (function subset target output : 𝒩.Carrier s) :
+theoremₛ image_semantics (𝒩) (function subset target output : 𝒩.Carrier s) :
     (image_spec (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons target (.cons subset (.cons function .nil)))) : Env 𝒩 [] [s,s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element target ∧
@@ -58,7 +58,7 @@ theorem image_semantics (𝒩 : Structure.{0,0,0,x} S) (function subset target o
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem symmetric_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
+theoremₛ symmetric_semantics (𝒩 a b output) :
     (symmetric_difference_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (binUnion 𝒩 a b) ∧
@@ -67,7 +67,7 @@ theorem symmetric_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Ca
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem converse (hℳ : Theory.Models ℳ theory) :
+theoremₛ converse (hℳ) :
     relation_converse_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold relation_converse_definition_axiom
   apply close_of_curried
@@ -82,7 +82,7 @@ theorem converse (hℳ : Theory.Models ℳ theory) :
     (exists_congr (fun original => and_congr Iff.rfl
       ((PureCompletedStage.realizes hℳ).function .orderedPairReverse (.cons original .nil) element)))))
 
-theorem composition (hℳ : Theory.Models ℳ theory) :
+theoremₛ composition (hℳ) :
     relation_composition_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold relation_composition_definition_axiom
   apply close_of_curried
@@ -107,7 +107,7 @@ theorem composition (hℳ : Theory.Models ℳ theory) :
       (projection_value hℳ .range element _).mpr rfl, middle,
       (pair_member hℳ _ _ a).mp hFirst, by balance [Iff.mp, pair_member]⟩
 
-theorem membership_relation (hℳ : Theory.Models ℳ theory) :
+theoremₛ membership_relation (hℳ) :
     membership_relation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold membership_relation_definition_axiom
   apply close_of_curried
@@ -120,7 +120,7 @@ theorem membership_relation (hℳ : Theory.Models ℳ theory) :
     (exists_congr (fun left => exists_congr (fun right =>
       and_congr (ordered_value hℳ left right element).symm Iff.rfl)))))
 
-theorem image (hℳ : Theory.Models ℳ theory) :
+theoremₛ image (hℳ) :
     image_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold image_definition_axiom
   apply close_of_curried
@@ -133,7 +133,7 @@ theorem image (hℳ : Theory.Models ℳ theory) :
   exact forall_congr' (fun element => iff_congr Iff.rfl (and_congr Iff.rfl
     (exists_congr (fun input => and_congr Iff.rfl (pair_member hℳ input element function).symm))))
 
-theorem symmetric_difference (hℳ : Theory.Models ℳ theory) :
+theoremₛ symmetric_difference (hℳ) :
     symmetric_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold symmetric_difference_definition_axiom
   apply close_of_curried

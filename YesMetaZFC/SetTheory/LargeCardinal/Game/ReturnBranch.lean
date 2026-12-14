@@ -18,7 +18,7 @@ attribute [local simp] tg_return_node_m Fin.forall_fin_succ
 set_predicate Tg_return_row_d / tg_return_row_m (ω H π P i r) in M :=
   ⟪∃ m n S s t g, tg_return_node_sat_l(ω, H, π, P, m, i, n, S, s, t, g) ∧ rt_tuple_sat_l(rowₛ[n,S,s,t,g] , r)⟫
 
-@[simp] theorem tg_return_row_closed_l {d} (ω H π P i r : Term d)
+@[simp] theoremₛ tg_return_row_closed_l {d} (ω H π P i r : Term d)
     (hw : ω.freeSupport = []) (hH : H.freeSupport = []) (hπ : π.freeSupport = [])
     (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
     (tg_return_row_m ω H π P i r).FreeClosed := by
@@ -27,7 +27,7 @@ set_predicate Tg_return_row_d / tg_return_row_m (ω H π P i r) in M :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.return_unique_l {ω c o C γ Z A D f π P i m n : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.return_unique_l {ω c o C γ Z A D f π P i m n : M.Domain} {U : Fin 6 → M.Domain}
     {v w : Fin 5 → M.Domain} (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω)
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x) (archive : M.IsSetFunction I (U 5))
     (inj : ∀ a b x, Rd_entry_d a x π → Rd_entry_d b x π → a = b) (pf : M.IsSetFunction I P)
@@ -73,10 +73,9 @@ structure Tg_return_sequence_d (ω H π P N b D J F : M.Domain) : Prop where
     Rt_tuple_d v r → Rt_tuple_d w s → M.SuccessorOf (w 0) (v 0) ∧
       ∀ a : Fin 3, M.MemberSubset (v ([2,3,4].get a)) (w ([2,3,4].get a))
 
-theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Domain} {U : Fin 6 → M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f)
-    (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4)) (archive : M.IsSetFunction I (U 5))
-    (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
+theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
+    (h)
+    (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4)) (archive columns)
     (branch : It_branch_d ω (U 0) b) (tail : Tg_odd_tail_d ω (U 5) (U 0) (U 2) B b)
     (limit : Tg_odd_limit_d hZF ω (U 0) (U 2) b (U 5) π N P) :
     ∃ D' J F, Tg_return_sequence_d hZF ω (U 5) π P N b D' J F := by
@@ -89,25 +88,21 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
       (hv : Tg_return_node_d ω (U 5) π P m i (v 0) (v 1) (v 2) (v 3) (v 4))
       (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w := by
     balance [h.return_unique_l, limit.injective, limit.function, limit.legs]
-  let ρ : Env M 5 := ⟨fun i => [ω, U 5, π, P, J].get i, fun _ => ω⟩
-  let φ : BinarySchema 5 := { code := closedₛ set[7] ⟪∃ k,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ, k, ⌜(.bound 6 : Term 7)⌝ₛ) ∧
-    ⌜tg_return_row_m⌝ₚ(⌜(.bound 2 : Term 7)⌝ₛ, ⌜(.bound 3 : Term 7)⌝ₛ, ⌜(.bound 4 : Term 7)⌝ₛ,
-      ⌜(.bound 5 : Term 7)⌝ₛ, k, ⌜(.newest : Term 7)⌝ₛ)⟫ }
-  have sat i r : φ.denote ρ i r ↔ ∃ k, Rd_entry_d i k J ∧ Tg_return_row_d ω (U 5) π P k r := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, tg_return_row_sat_l hZF.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
-  have total i (hi : M.mem i ω) : ∃ r, φ.denote ρ i r := by
+  obtainₛ D', ds, F, ff, fs := ⟪i ∈ ω ↦ r |
+    ∃ k, Rd_entry_d(i, k, J) ∧ Tg_return_row_d(ω, ⌜U 5⌝ₛ, π, P, k, r)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨k, hk, hik⟩ := jf.2.1 i hi
     have odd : Tg_odd_node_d (U 5) k := (above i k hik).elim (fun eq => eq ▸ hzOdd) (fun zk => (late k hk zk).1.1)
     obtain_dep ⟨m, r, t, hr, pair⟩ := odd
     obtain_dep ⟨n, S, s, t, g, _, _, _, _, _, _, trace⟩ := nodes m k r t hk hr pair
     let v : Fin 5 → M.Domain := Fin.cases n (Fin.cases S (Fin.cases s (Fin.cases t (fun _ => g))))
     obtain_dep ⟨q, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
-    exact ⟨q, (sat i q).mpr ⟨k, hik, m, n, S, s, t, g, trace, code⟩⟩
-  have one i r s (hr : φ.denote ρ i r) (hs : φ.denote ρ i s) : r = s := by
-    obtain_dep ⟨k, hk, m, n, S, s₀, t₀, g, trace, code⟩ := (sat i r).mp hr
-    obtain_dep ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := (sat i s).mp hs
+    exact ⟨q, ⟨k, hik, m, n, S, s, t, g, trace, code⟩⟩
+  case unique =>
+    intro i _ r s hr hs
+    obtain_dep ⟨k, hk, m, n, S, s₀, t₀, g, trace, code⟩ := hr
+    obtain_dep ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := hs
     have eq := (fn0_function_l (ZF.modelsKP hZF) jf).1.2 i l k hl hk
     subst l
     let v : Fin 5 → M.Domain := Fin.cases n (Fin.cases S (Fin.cases s₀ (Fin.cases t₀ (fun _ => g))))
@@ -116,13 +111,10 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
     have left : Rt_tuple_d v r := code
     have right : Rt_tuple_d w s := code'
     exact rt_tuple_unique_l hZF.1 left (eq.symm ▸ right)
-  obtain_dep ⟨D', ds⟩ := ZF.exists_functionalImage hZF φ ρ ω total one
-  obtain_dep ⟨F, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun i _ => one i)
-    (fun i r hi hr => (ds r).mpr ⟨i, hi, hr⟩)
   have read i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) :
       ∃ k m, Rd_entry_d i k J ∧ Tg_return_node_d ω (U 5) π P m k (v 0) (v 1) (v 2) (v 3) (v 4) ∧
         M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧ Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) := by
-    obtain_dep ⟨k, hk, m, n, S, s, t, g, trace, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
+    obtain_dep ⟨k, hk, m, n, S, s, t, g, trace, pack⟩ := ((fs i r).mp hr).2
     have eq := rt_tuple_inj_l pack code
     have trace : Tg_return_node_d ω (U 5) π P m k (v 0) (v 1) (v 2) (v 3) (v 4) :=
       congrFun eq 0 ▸ congrFun eq 1 ▸ congrFun eq 2 ▸ congrFun eq 3 ▸ congrFun eq 4 ▸ trace
@@ -138,7 +130,7 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
     rw [eq]
     exact Fin.cases (limit.transitive ω limit.omega_mem n' hn) (Fin.cases hS (Fin.cases hs (Fin.cases ht (Fin.cases hg (fun a => Fin.elim0 a))))) a
   have coded i r (hr : Rd_entry_d i r F) : ∃ v : Fin 5 → M.Domain, Rt_tuple_d v r := by
-    obtain_dep ⟨_, _, _, n, S, s, t, g, _, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
+    obtain_dep ⟨_, _, _, n, S, s, t, g, _, pack⟩ := ((fs i r).mp hr).2
     exact ⟨_, pack⟩
   refine ⟨D', J, F, ⟨hw, limit.transitive, limit.omega_mem, jf, by balance [fn0_of_function_l] , coded, read, ?_⟩⟩
   intro i j r s v w succ hr hs code pack
@@ -179,7 +171,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_return_sequence_d.union_l {ω H π P N b D J F : M.Domain}
+theoremₛ Tg_return_sequence_d.union_l {ω H π P N b D J F}
     (h : Tg_return_sequence_d hZF ω H π P N b D J F) (a : Fin 3) : ∃ g, Tg_return_union_d hZF ω N F a g := by
   have sequence : Tg_node_sequence_d I ω N D F := {
     omega := h.omega
@@ -208,7 +200,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A : M.Domain} {g : Fin 3 → M.Domain}
+theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A : M.Domain} {g : Fin 3 → M.Domain}
     (h : Tg_return_sequence_d hZF ω H π P N b D J F) (xt : M.TransitiveSet X) (mx : Smem_d I c X R)
     (origin : Tg_return_tree_d hZF ω c X N H π P S S' σ x) (input : Fn0_d ω A x)
     (unions : ∀ a, Tg_return_union_d hZF ω N F a (g a)) :

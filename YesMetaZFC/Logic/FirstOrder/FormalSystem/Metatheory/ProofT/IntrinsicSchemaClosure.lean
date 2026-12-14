@@ -42,7 +42,7 @@ noncomputable def witness_closure
         (witness_closure rest body)
 
 /-- 任意有限存在闭包都是 `Sigma1`。 -/
-theorem witness_closure_sigma1
+theoremₛ witness_closure_sigma1
     {free outer inner : SetContext}
     (plan : WitnessPlan free outer inner)
     {body : SetFormula inner free}
@@ -79,7 +79,7 @@ noncomputable def bounded_witness_closure
         (bounded_witness_closure rest body)
 
 /-- 有界 witness 闭包保持 `Delta0`，不需要任何 fresh 或良构旁证。 -/
-theorem bounded_witness_closure_delta0
+theoremₛ bounded_witness_closure_delta0
     {free outer inner : SetContext}
     (plan : BoundedWitnessPlan free outer inner)
     {body : SetFormula inner free}
@@ -134,7 +134,7 @@ noncomputable def BoundedWitnessPlan.transport
         freeSubstitution := result.freeSubstitution }
 
 /-- 有界闭包与类型化替换交换，并返回同步运输后的计划。 -/
-theorem bounded_witness_closure_substituteMapped
+theoremₛ bounded_witness_closure_substituteMapped
     {sourceFree sourceOuter sourceInner targetFree targetOuter : SetContext}
     (plan : BoundedWitnessPlan sourceFree sourceOuter sourceInner)
     (body : SetFormula sourceInner sourceFree)
@@ -162,7 +162,7 @@ theorem bounded_witness_closure_substituteMapped
 引入最外层有界见证，并把该见证对后续界项与最终矩阵的影响统一交给
 `BoundedWitnessPlan.transport`。调用方不再手工维护 binder 位置或新鲜变量。
 -/
-theorem bounded_witness_closure_cons_intro
+theoremₛ bounded_witness_closure_cons_intro
     {T : SetTheory}
     {free inner : SetContext}
     {Γ : Context signature free}
@@ -235,7 +235,7 @@ noncomputable def BoundedWitnessAssignment.finalSubstitution
         assignment.2
 
 /-- 完整见证赋值把有界闭包直接归约为最终矩阵的一次替换。 -/
-theorem bounded_witness_closure_intro_assignment
+theoremₛ bounded_witness_closure_intro_assignment
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -245,7 +245,7 @@ theorem bounded_witness_closure_intro_assignment
       VariableSubstitution signature outer [] free}
     (assignment :
       BoundedWitnessAssignment T Γ plan outerSubstitution)
-    (body : SetFormula inner free)
+    (body)
     (hBody : Γ ⊢ₘ[T]
       body.substituteMapped assignment.finalSubstitution
         VariableSubstitution.freeId) :
@@ -287,7 +287,7 @@ theorem bounded_witness_closure_intro_assignment
         Term.substituteMapped_weakenBound] using! hExists
 
 /-- 有界 witness 闭包同时保持 `Sigma1`。 -/
-theorem bounded_witness_closure_sigma1
+theoremₛ bounded_witness_closure_sigma1
     {free outer inner : SetContext}
     (plan : BoundedWitnessPlan free outer inner)
     {body : SetFormula inner free}
@@ -314,8 +314,8 @@ noncomputable def weaken_bound_context
   | sort :: rest =>
       (weaken_bound_context rest term).weakenBound sort
 
-theorem weaken_bound_context_eq_embedBoundClosed
-    {free : SetContext}
+theoremₛ weaken_bound_context_eq_embedBoundClosed
+    {free}
     (bound : SetContext)
     (term : SetOpenTerm free) :
     weaken_bound_context bound term = term.embedBoundClosed bound := by
@@ -326,7 +326,7 @@ theorem weaken_bound_context_eq_embedBoundClosed
       exact congrArg (fun term => term.weakenBound sort) ih
 
 /-- 闭 bound 项进入任意 witness 上下文后，替换只作用于其 free 参数。 -/
-@[simp] theorem weaken_bound_context_substituteMapped
+@[simp] theoremₛ weaken_bound_context_substituteMapped
     {sourceFree targetFree sourceBound targetBound : SetContext}
     (term : SetOpenTerm sourceFree)
     (boundSubstitution :
@@ -370,8 +370,8 @@ noncomputable def BoundedTernaryBranch.condition_closed
       (weaken_bound_context branch.bound certificate)
       (weaken_bound_context branch.bound base))
 
-theorem BoundedTernaryBranch.condition_closed_delta0
-    {free : SetContext}
+theoremₛ BoundedTernaryBranch.condition_closed_delta0
+    {free}
     (branch : BoundedTernaryBranch free)
     (formula certificate base : SetOpenTerm free) :
     Formula.IsDelta0 set_levy_bound
@@ -383,10 +383,9 @@ theorem BoundedTernaryBranch.condition_closed_delta0
         (weaken_bound_context branch.bound certificate)
         (weaken_bound_context branch.bound base))
 
-theorem BoundedTernaryBranch.condition_closed_sigma1
-    {free : SetContext}
-    (branch : BoundedTernaryBranch free)
-    (formula certificate base : SetOpenTerm free) :
+theoremₛ BoundedTernaryBranch.condition_closed_sigma1
+    ..
+    (branch formula certificate base) :
     Formula.IsSigma1 set_levy_bound
       (branch.condition_closed formula certificate base) :=
   (branch.condition_closed_delta0 formula certificate base).to_sigma1
@@ -417,10 +416,10 @@ noncomputable def BoundedBinaryBranch.condition_closed
       (weaken_bound_context branch.bound formula)
       (weaken_bound_context branch.bound certificate))
 
-theorem BoundedBinaryBranch.condition_closed_delta0
-    {free : SetContext}
+theoremₛ BoundedBinaryBranch.condition_closed_delta0
+    ..
     (branch : BoundedBinaryBranch free)
-    (formula certificate : SetOpenTerm free) :
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (branch.condition_closed formula certificate) := by
   simpa [BoundedBinaryBranch.condition_closed] using
@@ -429,10 +428,9 @@ theorem BoundedBinaryBranch.condition_closed_delta0
         (weaken_bound_context branch.bound formula)
         (weaken_bound_context branch.bound certificate))
 
-theorem BoundedBinaryBranch.condition_closed_sigma1
-    {free : SetContext}
-    (branch : BoundedBinaryBranch free)
-    (formula certificate : SetOpenTerm free) :
+theoremₛ BoundedBinaryBranch.condition_closed_sigma1
+    ..
+    (branch formula certificate) :
     Formula.IsSigma1 set_levy_bound
       (branch.condition_closed formula certificate) :=
   (branch.condition_closed_delta0 formula certificate).to_sigma1
@@ -449,10 +447,10 @@ noncomputable def bounded_binary_condition_list
       branch.condition_closed formula certificate ∨ₘ
         bounded_binary_condition_list rest formula certificate
 
-theorem bounded_binary_condition_list_delta0
-    {free : SetContext}
+theoremₛ bounded_binary_condition_list_delta0
+    ..
     (branches : List (BoundedBinaryBranch free))
-    (formula certificate : SetOpenTerm free) :
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (bounded_binary_condition_list branches formula certificate) := by
   induction branches with
@@ -464,7 +462,7 @@ theorem bounded_binary_condition_list_delta0
           (branch.condition_closed_delta0 formula certificate)
           ih
 
-theorem bounded_binary_condition_list_of_mem
+theoremₛ bounded_binary_condition_list_of_mem
     {T : SetTheory}
     {free : SetContext}
     {branches : List (BoundedBinaryBranch free)}
@@ -487,7 +485,7 @@ theorem bounded_binary_condition_list_of_mem
           FirstOrder.Derives.disj_intro_right
             (ih hBranch)
 
-theorem bounded_binary_condition_list_neg
+theoremₛ bounded_binary_condition_list_neg
     {T : SetTheory}
     {free : SetContext}
     {branches : List (BoundedBinaryBranch free)}
@@ -528,10 +526,10 @@ noncomputable def bounded_condition_list
       branch.condition_closed formula certificate base ∨ₘ
         bounded_condition_list rest formula certificate base
 
-theorem bounded_condition_list_delta0
-    {free : SetContext}
+theoremₛ bounded_condition_list_delta0
+    ..
     (branches : List (BoundedTernaryBranch free))
-    (formula certificate base : SetOpenTerm free) :
+    (formula certificate base) :
     Formula.IsDelta0 set_levy_bound
       (bounded_condition_list branches formula certificate base) := by
   induction branches with
@@ -543,7 +541,7 @@ theorem bounded_condition_list_delta0
           (branch.condition_closed_delta0 formula certificate base)
           ih
 
-theorem bounded_condition_list_of_mem
+theoremₛ bounded_condition_list_of_mem
     {T : SetTheory}
     {free : SetContext}
     {branches : List (BoundedTernaryBranch free)}
@@ -565,7 +563,7 @@ theorem bounded_condition_list_of_mem
           FirstOrder.Derives.disj_intro_right
             (ih hBranch)
 
-theorem bounded_condition_list_neg
+theoremₛ bounded_condition_list_neg
     {T : SetTheory}
     {free : SetContext}
     {branches : List (BoundedTernaryBranch free)}

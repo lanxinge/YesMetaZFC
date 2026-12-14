@@ -13,7 +13,7 @@ noncomputable def listValue : List Nat → Nat
 
 noncomputable def nodeValue (tag : Nat) (fields : List Nat) : Nat := godel_pair_value tag (listValue fields) + 1
 
-@[simp] theorem Expr.list_term {n : Nat} {bound free : SetContext}
+@[simp] theoremₛ Expr.list_term {n} {bound free}
     (fields : List (Expr n)) (env : Fin n → SetTerm bound free) :
     (Expr.list fields).term env = structural_list_code_term (fields.map (Expr.term env)) := by
   induction fields with
@@ -21,24 +21,24 @@ noncomputable def nodeValue (tag : Nat) (fields : List Nat) : Nat := godel_pair_
   | cons head _ ih =>
       exact congrArg (fun tail => Sₘ(godel_pairₘ(numₘ(1), godel_pairₘ(head.term env, tail)))) ih
 
-@[simp] theorem Expr.node_term {n : Nat} {bound free : SetContext}
-    (tag : Nat) (fields : List (Expr n)) (env : Fin n → SetTerm bound free) :
+@[simp] theoremₛ Expr.node_term ..
+    (tag : Nat) (fields env) :
     (Expr.node (.literal tag) fields).term env =
       IntrinsicQuotation.node tag (fields.map (Expr.term env)) := by
   exact congrArg (fun tail => Sₘ(godel_pairₘ(numₘ(tag), tail))) (Expr.list_term fields env)
 
-@[simp] theorem Expr.list_eval {n : Nat} (fields : List (Expr n)) (env : Fin n → Nat) :
+@[simp] theoremₛ Expr.list_eval .. (fields) (env : Fin n → Nat) :
     (Expr.list fields).eval env = listValue (fields.map (Expr.eval env)) := by
   induction fields with
   | nil => rfl
   | cons head _ ih =>
       exact congrArg (fun tail => godel_pair_value 1 (godel_pair_value (head.eval env) tail) + 1) ih
 
-@[simp] theorem Expr.node_eval {n : Nat} (tag : Expr n) (fields : List (Expr n)) (env : Fin n → Nat) :
+@[simp] theoremₛ Expr.node_eval {n} (tag : Expr n) (fields env) :
     (Expr.node tag fields).eval env = nodeValue (tag.eval env) (fields.map (Expr.eval env)) := by
   exact congrArg (fun tail => godel_pair_value (tag.eval env) tail + 1) (Expr.list_eval fields env)
 
-theorem node_evaluate {T : SetTheory} (C : CertificateCore T) (tag : Nat) (fields : List Nat) :
+theoremₛ node_evaluate {T} (C : CertificateCore T) (tag) (fields : List Nat) :
     Derives T [] (IntrinsicQuotation.node tag (fields.map (fun n => (numₘ(n) : Code))) ≐ₘ numₘ(nodeValue tag fields)) := by
   have hTerms :
       (fields.map (Expr.literal (arity := 0))).map
@@ -57,7 +57,7 @@ theorem node_evaluate {T : SetTheory} (C : CertificateCore T) (tag : Nat) (field
   rw [Expr.node_term, Expr.node_eval, hTerms, hValues] at h
   exact h
 
-theorem numeral_list_evaluate {T : SetTheory} (C : CertificateCore T) (fields : List Nat) :
+theoremₛ numeral_list_evaluate {T} (C fields) :
     Derives T [] (structural_list_code_term (fields.map (fun n => (numₘ(n) : Code))) ≐ₘ numₘ(listValue fields)) := by
   have hTerms :
       (fields.map (Expr.literal (arity := 0))).map
@@ -83,7 +83,7 @@ inductive FieldEqualities (T : SetTheory) {free : SetContext} (Γ : Context sign
       (head : Derives T Γ (left ≐ₘ right)) (tail : FieldEqualities T Γ lefts rights) :
       FieldEqualities T Γ (left :: lefts) (right :: rights)
 
-theorem list_congr {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ list_congr {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {left right : List (SetOpenTerm free)}
     (h : FieldEqualities T Γ left right) :
     Derives T Γ (structural_list_code_term left ≐ₘ structural_list_code_term right) := by
@@ -93,32 +93,32 @@ theorem list_congr {T : SetTheory} {free : SetContext} {Γ : Context signature f
     balance [successor_term_congr_of_equality, IntrinsicPairing.pair_congr_of_equalities,
       Metatheory.Derives.equality_refl]
 
-theorem node_congr {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (tag : Nat) {left right : List (SetOpenTerm free)}
-    (h : FieldEqualities T Γ left right) :
+theoremₛ node_congr {T} {free} {Γ}
+    (tag) {left right}
+    (h) :
     Derives T Γ (IntrinsicQuotation.node tag left ≐ₘ IntrinsicQuotation.node tag right) := by
   balance [successor_term_congr_of_equality, IntrinsicPairing.pair_congr_of_equalities,
     Metatheory.Derives.equality_refl, list_congr]
 
-@[simp] theorem condition_instantiateTop (rules : List Rule) {free : SetContext} (point : SetOpenTerm free) :
+@[simp] theoremₛ condition_instantiateTop (rules : List Rule) {free} (point : SetOpenTerm free) :
     (condition rules (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop point =
       condition rules point := by balance [ObjectTrace.condition_substituteMapped]
 
-theorem transport {T : SetTheory} (rules : List Rule) {free : SetContext} {Γ : Context signature free}
+theoremₛ transport {T : SetTheory} (rules) {free : SetContext} {Γ : Context signature free}
     {left right : SetOpenTerm free} (hEq : Derives T Γ (left ≐ₘ right))
     (h : Derives T Γ (condition rules left)) : Derives T Γ (condition rules right) := by
   have h := FirstOrder.Derives.eq_subst (body := condition rules (.bvar .here)) hEq
     (by rw [condition_instantiateTop]; exact h)
   rwa [condition_instantiateTop] at h
 
-theorem transport_negative {T : SetTheory} (rules : List Rule) {free : SetContext} {Γ : Context signature free}
-    {left right : SetOpenTerm free} (hEq : Derives T Γ (left ≐ₘ right))
+theoremₛ transport_negative .. (rules) {free} {Γ}
+    {left right} (hEq)
     (h : Derives T Γ (¬ₘ condition rules left)) : Derives T Γ (¬ₘ condition rules right) := by
   have h := FirstOrder.Derives.eq_subst (body := .neg (condition rules (.bvar .here))) hEq
     (by rw [Formula.instantiateTop_neg, condition_instantiateTop]; exact h)
   rwa [Formula.instantiateTop_neg, condition_instantiateTop] at h
 
-@[simp] theorem listValue_eq_iff (left right : List Nat) :
+@[simp] theoremₛ listValue_eq_iff (left right : List Nat) :
     listValue left = listValue right ↔ left = right := by
   induction left generalizing right with
   | nil =>
@@ -150,7 +150,7 @@ theorem transport_negative {T : SetTheory} (rules : List Rule) {free : SetContex
         cases h
         rfl
 
-@[simp] theorem nodeValue_eq_iff (leftTag rightTag : Nat) (left right : List Nat) :
+@[simp] theoremₛ nodeValue_eq_iff (leftTag rightTag : Nat) (left right) :
     nodeValue leftTag left = nodeValue rightTag right ↔ leftTag = rightTag ∧ left = right := by
   constructor
   · intro h
@@ -159,7 +159,7 @@ theorem transport_negative {T : SetTheory} (rules : List Rule) {free : SetContex
   · rintro ⟨rfl, rfl⟩
     rfl
 
-theorem listValue_cons {input : List Nat} {head tail : Nat}
+theoremₛ listValue_cons {input} {head tail}
     (h : listValue input = godel_pair_value 1 (godel_pair_value head tail) + 1) :
     ∃ rest, input = head :: rest ∧ listValue rest = tail := by
   cases input with
@@ -171,7 +171,7 @@ theorem listValue_cons {input : List Nat} {head tail : Nat}
       (godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)).2
     exact ⟨rest, congrArg (fun h => h :: rest) hFields.1, hFields.2⟩
 
-@[simp] theorem treeValue_node (tag : Nat) (children : List NatPacket.Tree) :
+@[simp] theoremₛ treeValue_node (tag) (children : List NatPacket.Tree) :
     IntrinsicQuotation.treeValue (.node tag children) =
       nodeValue tag (children.map IntrinsicQuotation.treeValue) := by
   have hForest : IntrinsicQuotation.forestValue children =
@@ -184,12 +184,12 @@ theorem listValue_cons {input : List Nat} {head tail : Nat}
           (godel_pair_value (IntrinsicQuotation.treeValue head) tail) + 1) ih
   exact congrArg (fun payload => godel_pair_value tag payload + 1) hForest
 
-theorem tree_node_zero (input : NatPacket.Tree) (tag : Nat)
+theoremₛ tree_node_zero (input : NatPacket.Tree) (tag)
     (h : IntrinsicQuotation.treeValue input = nodeValue tag []) : input = .node tag [] := by
   apply IntrinsicQuotation.treeValue_injective
   simpa using h
 
-theorem tree_node_one (input : NatPacket.Tree) (tag value : Nat)
+theoremₛ tree_node_one (input) (tag value : Nat)
     (h : IntrinsicQuotation.treeValue input = nodeValue tag [value]) :
     ∃ body, input = .node tag [body] ∧ IntrinsicQuotation.treeValue body = value := by
   cases input with
@@ -203,7 +203,7 @@ theorem tree_node_one (input : NatPacket.Tree) (tag value : Nat)
       | nil => exact ⟨body, rfl, (List.cons.inj h).1⟩
       | cons _ _ => simp at h
 
-theorem tree_node_two (input : NatPacket.Tree) (tag leftValue rightValue : Nat)
+theoremₛ tree_node_two (input) (tag leftValue rightValue : Nat)
     (h : IntrinsicQuotation.treeValue input = nodeValue tag [leftValue, rightValue]) :
     ∃ left right, input = .node tag [left, right] ∧
       IntrinsicQuotation.treeValue left = leftValue ∧ IntrinsicQuotation.treeValue right = rightValue := by
@@ -221,12 +221,12 @@ theorem tree_node_two (input : NatPacket.Tree) (tag leftValue rightValue : Nat)
         | nil => exact ⟨left, right, rfl, (List.cons.inj h).1, (List.cons.inj (List.cons.inj h).2).1⟩
         | cons _ _ => simp at h
 
-theorem treeValue_node_zero {input : NatPacket.Tree} {tag : Nat}
-    (h : IntrinsicQuotation.treeValue input = nodeValue tag []) : input = .node tag [] := by
+theoremₛ treeValue_node_zero {input} {tag}
+    (h) : input = .node tag [] := by
   apply IntrinsicQuotation.treeValue_injective
   simpa using h
 
-theorem treeValue_node_one {input : NatPacket.Tree} {tag value : Nat}
+theoremₛ treeValue_node_one {input} {tag value}
     (h : IntrinsicQuotation.treeValue input = nodeValue tag [value]) :
     ∃ body, input = .node tag [body] ∧ IntrinsicQuotation.treeValue body = value := by
   cases input with
@@ -240,7 +240,7 @@ theorem treeValue_node_one {input : NatPacket.Tree} {tag value : Nat}
       | nil => exact ⟨head, rfl, (List.cons.inj hFields).1⟩
       | cons _ _ => simp at hFields
 
-theorem treeValue_node_two {input : NatPacket.Tree} {tag left right : Nat}
+theoremₛ treeValue_node_two {input} {tag left right}
     (h : IntrinsicQuotation.treeValue input = nodeValue tag [left, right]) :
     ∃ a b, input = .node tag [a, b] ∧ IntrinsicQuotation.treeValue a = left ∧
       IntrinsicQuotation.treeValue b = right := by
@@ -262,8 +262,7 @@ noncomputable def Expr.tag? {n : Nat} : Expr n → Option Nat
   | .succ (.pair (.literal tag) _) => some tag
   | _ => none
 
-theorem Expr.tag_of_eval {n : Nat} (expr : Expr n) (env : Fin n → Nat)
-    (tag : Nat) (fields : List Nat) (hTagged : expr.tag?.isSome)
+theoremₛ Expr.tag_of_eval {n} (expr : Expr n) (env tag fields) (hTagged : expr.tag?.isSome)
     (hEq : nodeValue tag fields = expr.eval env) : expr.tag? = some tag := by
   cases expr with
   | literal _ | var _ | pair _ _ => cases hTagged
@@ -278,21 +277,21 @@ theorem Expr.tag_of_eval {n : Nat} (expr : Expr n) (env : Fin n → Nat)
         exact congrArg some hTag.symm
 
 /-- 在有限规则表上一次检查所有行头的变量覆盖，再按成员关系取出所需行。 -/
-theorem variables_m {rs : List Rule} {r : Rule} (hr : r ∈ rs)
+theoremₛ variables_m {rs : List Rule} {r : Rule} (hr : r ∈ rs)
     (h : rs.all (fun a => decide (∀ i, i ∈ a.head.variables)) = true) :
     ∀ i, i ∈ r.head.variables :=
   of_decide_eq_true (List.all_eq_true.mp h r hr)
 
 /-- 用相同的成员关系读取行头标签的检查结果。 -/
-theorem tagged_m {rs : List Rule} {r : Rule} (hr : r ∈ rs)
+theoremₛ tagged_m .. (hr)
     (h : rs.all (fun a => a.head.tag?.isSome) = true) : r.head.tag?.isSome :=
   List.all_eq_true.mp h r hr
 
 noncomputable def rulesFor (rules : List Rule) (tag : Nat) : List Rule :=
   rules.filter (fun rule => rule.head.tag? == some tag)
 
-theorem matching_rule {rules : List Rule} (hTagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome)
-    {rule : Rule} (hRule : rule ∈ rules) (values : Fin rule.arity → Nat) (tag : Nat) (fields : List Nat)
+theoremₛ matching_rule {rules} (hTagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome)
+    {rule} (hRule : rule ∈ rules) (values : Fin rule.arity → Nat) (tag fields)
     (hHead : nodeValue tag fields = rule.head.eval values) : rule ∈ rulesFor rules tag := by
   apply List.mem_filter.mpr
   refine ⟨hRule, ?_⟩
@@ -300,8 +299,8 @@ theorem matching_rule {rules : List Rule} (hTagged : ∀ rule, rule ∈ rules �
   change decide (tag = tag) = true
   exact decide_eq_true rfl
 
-theorem Rejection.of_tagged {rules : List Rule}
-    (hTagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome) (tag : Nat) (fields : List Nat)
+theoremₛ Rejection.of_tagged {rules}
+    (hTagged tag fields)
     (reject : ∀ rule, rule ∈ rulesFor rules tag → ∀ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ nodeValue tag fields) → nodeValue tag fields = rule.head.eval values →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →

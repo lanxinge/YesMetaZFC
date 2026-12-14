@@ -33,7 +33,7 @@ noncomputable def line_instance
   verifier.line_condition sequence certificates (numₘ(index))
 
 /-- 序列条件在定义域成员处给出内在 checked 行实例。 -/
-theorem line_of_sequence
+theoremₛ line_of_sequence
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -80,19 +80,9 @@ theorem line_of_sequence
     indexVariable, Formula.LevyBound.boundedForall] using! hLine
 
 /-- 内在证明序列条件在具体定义域位置给出公式条件和 checked 行实例。 -/
-theorem formula_and_line_of_sequence
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (sequence certificates : SetOpenTerm free)
-    (index : Nat)
-    (hCondition :
-      Γ ⊢ₘ[T]
-        verifier.sequence_condition sequence certificates)
-    (hIndexDomain :
-      Γ ⊢ₘ[T]
-        numₘ(index) ∈ₘ domₘ(sequence)) :
+theoremₛ formula_and_line_of_sequence
+    ..
+    (verifier sequence certificates index hCondition hIndexDomain) :
     Γ ⊢ₘ[T]
       verifier.formula_condition
         (sequence ·ₘ numₘ(index)) ∧ₘ
@@ -153,15 +143,14 @@ theorem formula_and_line_of_sequence
   balance [FirstOrder.Derives.conj_intro]
 
 /-- 规范证明行图在有效外部行下标处直接给出 checked 行实例。 -/
-theorem line_of_proof_sequence_graph
-    {T : SetTheory}
+theoremₛ line_of_proof_sequence_graph
+    {T}
     (S : FiniteSequenceGraphSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (certificates : SetOpenTerm free)
+    {free}
+    {Γ}
+    (verifier certificates)
     (rows : List (List Nat))
-    (index : Nat)
+    (index)
     (hCondition :
       Γ ⊢ₘ[T]
         verifier.sequence_condition

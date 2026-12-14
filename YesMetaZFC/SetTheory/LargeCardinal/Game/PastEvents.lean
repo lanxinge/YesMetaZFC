@@ -17,12 +17,12 @@ noncomputable def Tg_saved_trace_d (Y R ω V q B T C c e a n h : M.Domain) : Pro
 set_predicate existing Tg_saved_trace_d / tg_saved_trace0_m (Y R ω V q B T C c e a n h) bound in M using I :=
   ⟪∃ v : 54, tg_saved_code_sat_l(Y, R, ω, V, q, v) ∧ tg_trace_sat_l(B, T, ω, C, c, e, a, n, h, v[41] , v[15] , v[11])⟫
 
-theorem tg_saved_trace0_closed_l : tg_saved_trace0_m.FreeClosed := tg_saved_trace0_m_freeClosed
+theoremₛ tg_saved_trace0_closed_l : tg_saved_trace0_m.FreeClosed := tg_saved_trace0_m_freeClosed
 
 noncomputable def tg_saved_trace_m {d} (Y R ω V q B T C c e a n h : Term d) : Formula 1 d :=
   tg_saved_trace0_m.bind (fun i => [Y,R,ω,V,q,B,T,C,c,e,a,n,h].get i)
 
-@[simp] theorem tg_saved_trace_closed_l {d} (Y R ω V q B T C c e a n h : Term d)
+@[simp] theoremₛ tg_saved_trace_closed_l {d} (Y R ω V q B T C c e a n h : Term d)
     (hY : Y.freeSupport = []) (hR : R.freeSupport = []) (hω : ω.freeSupport = []) (hV : V.freeSupport = [])
     (hq : q.freeSupport = []) (hB : B.freeSupport = []) (hT : T.freeSupport = []) (hC : C.freeSupport = [])
     (hc : c.freeSupport = []) (he : e.freeSupport = []) (ha : a.freeSupport = []) (hn : n.freeSupport = [])
@@ -32,7 +32,7 @@ noncomputable def tg_saved_trace_m {d} (Y R ω V q B T C c e a n h : Term d) : F
       (Fin.cases hC (Fin.cases hc (Fin.cases he (Fin.cases ha (Fin.cases hn (Fin.cases hh (fun i => Fin.elim0 i)))))))))))))) _).mpr
         tg_saved_trace0_closed_l
 
-theorem tg_saved_trace_sat_l {d} (ρ : Env M d) (Y R ω V q B T C c e a n h : Term d) :
+theoremₛ tg_saved_trace_sat_l .. (ρ : Env M d) (Y R ω V q B T C c e a n h) :
     Formula.satisfies ρ (tg_saved_trace_m Y R ω V q B T C c e a n h) ↔
       Tg_saved_trace_d I (Y.eval ρ) (R.eval ρ) (ω.eval ρ) (V.eval ρ) (q.eval ρ) (B.eval ρ) (T.eval ρ)
         (C.eval ρ) (c.eval ρ) (e.eval ρ) (a.eval ρ) (n.eval ρ) (h.eval ρ) := by
@@ -43,12 +43,12 @@ set_predicate Tg_past_events_d / tg_past_events_m (ω H B T C c e a h) in M usin
   ⟪∀ m i Y R μ K η D L V q, Tg_past_at_d(H, m, i, Y, R, μ, K, η, D, L, V, q) →
     tg_saved_trace_sat_l(Y, R, ω, V, q, B, T, C, c, e, a, m, h)⟫
 
-theorem tg_past_events_empty_l {ω H B T C c e a h : M.Domain} (empty : ∀ x, ¬ M.mem x H) :
+theoremₛ tg_past_events_empty_l {ω H B T C c e a h} (empty : ∀ x, ¬ M.mem x H) :
     Tg_past_events_d I ω H B T C c e a h :=
   fun _ _ _ _ _ _ _ _ _ _ _ ⟨_, ⟨p, _, hp⟩, _⟩ => (empty p hp).elim
 
 /-- 旧历史的逐点包含保持全部存档对应。 -/
-theorem Tg_past_events_d.mono_l (hE : Extensional M) {b X R ω H C : M.Domain}
+theoremₛ Tg_past_events_d.mono_l (hE : Extensional M) {b X R ω H C}
     (model : Smem_d I b X R) (xt : M.TransitiveSet X) (trans : M.TransitiveSet C)
     (nc : Nonempty {x // M.mem x C}) (J : kpair_convention_l.Interpretation (rt_model_l C nc))
     (c e a h h' : (rt_model_l C nc).Domain) (events : Tg_past_events_d I ω H X R C c.val e.val a.val h.val)
@@ -58,8 +58,8 @@ theorem Tg_past_events_d.mono_l (hE : Extensional M) {b X R ω H C : M.Domain}
   exact ⟨v, code, by balance [trace.mono_l]⟩
 
 /-- 每行的实际坐标像使整列对应沿同一原关系图搬运。 -/
-theorem Tg_past_events_d.map_l (hZF : M.Models ZF)
-    {ω H X R b Y S d j C C' c c' e e' a a' h h' : M.Domain}
+theoremₛ Tg_past_events_d.map_l (hZF : M.Models ZF)
+    {ω H X R b Y S d j C C' c c' e e' a a' h h'}
     (hw : M.IsOmega ω) (mx : Smdl_d I b X R) (my : Smdl_d I d Y S) (map : Smap_d I ω b d X Y j)
     (iω : M.PairMember I ω ω j) (iC : M.PairMember I C C' j) (ic : M.PairMember I c c' j)
     (ie : M.PairMember I e e' j) (ia : M.PairMember I a a' j) (ih : M.PairMember I h h' j)
@@ -74,7 +74,7 @@ theorem Tg_past_events_d.map_l (hZF : M.Models ZF)
   exact ⟨v, code, by balance [trace.map_l]⟩
 
 /-- 本次真实回答追加一行，旧行继续使用搬运并延长后的同一历史。 -/
-theorem Tg_past_events_d.push_l (hZF : M.Models ZF) {ω n H n' H' X T b C c e a h i Y R μ K η D L V q : M.Domain}
+theoremₛ Tg_past_events_d.push_l (hZF) {ω n H n' H' X T b C c e a h i Y R μ K η D L V q}
     (updated : Tg_past_d hZF ω n' H' X b) (succ : M.SuccessorOf n' n)
     (newest : Tg_past_at_d H' n i Y R μ K η D L V q)
     (entries : ∀ m r, M.mem m n → (Rd_entry_d m r H' ↔ Rd_entry_d m r H))

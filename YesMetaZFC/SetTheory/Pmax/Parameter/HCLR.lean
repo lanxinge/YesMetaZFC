@@ -20,9 +20,9 @@ local_alias "J" => kp_pair_l L
 include Z W ei ef
 
 /-- 对象在外层有可数传递覆盖时，只需三份实数的原像，就能在内层恢复同一坍塌根。 -/
-theorem kc_cover_range_l {ω z : M.Domain} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
+theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
     (reals : ∀ b, Fn0_d (e ω) (e ω) b → ∃ a, e a = b)
-    {T h x : N.Domain} (cover : Kc_cover_d (e ω) T h x) : ∃ a, e a = x := by
+    {T h x} (cover : Kc_cover_d (e ω) T h x) : ∃ a, e a = x := by
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
   obtain_dep ⟨f,g,index⟩ := kc_index_exists_l W hw
@@ -101,12 +101,11 @@ theorem kc_cover_range_l {ω z : M.Domain} (hw : N.IsOmega (e ω)) (zw : M.mem z
     ⟨e F₀,de ▸ moved,(entry z a F₀).mp za⟩ ⟨F,graph,code.root_l⟩⟩
 
 /-- 相同的实数提升为对完整遗传可数层的满覆盖。 -/
-theorem kc_hmem_range_l {ω z : M.Domain} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
-    (reals : ∀ b, Fn0_d (e ω) (e ω) b → ∃ a, e a = b) {Ω x : N.Domain}
+theoremₛ kc_hmem_range_l .. (hw zw reals) {Ω x}
     (hΩ : N.IsHartogsNumber J Ω (e ω)) (hc : Hmem_d J Ω x) : ∃ a, e a = x := by
   obtain_dep ⟨T,μ,tc,μΩ,⟨f,inj⟩⟩ := hc
   obtain_dep ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
-  obtain_dep ⟨h,ih⟩ := ZF.exists_compositionInjection W J inj ig
+  obtainₛ h, ih := ⟪g ∘ f⟫ via W, inj, ig
   exact kc_cover_range_l Z W e ei ef hw zw reals ⟨tc.1,tc.2.1,fn0_of_function_l L ih.1,
     fun a _ b _ i _ ai bi => ih.2 a b i ai bi⟩
 
@@ -126,19 +125,19 @@ local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 local_alias "J" => kp_pair_l (ZF.modelsKP W)
 
 /-- L(ℝ) 的字面包含保持给定集合的全部成员。 -/
-theorem lr_inclusion_full_l (a : (L).Domain) (y : M.Domain) :
+theoremₛ lr_inclusion_full_l (a : (L).Domain) (y : M.Domain) :
     M.mem y a.val ↔ ∃ b : (L).Domain, (L).mem b a ∧ b.val = y :=
   ⟨fun h => ⟨(⟨y,lr_transitive_l Z a.property h⟩ : (L).Domain),h,rfl⟩,
     fun ⟨_,h,eq⟩ => Eq.mp (congrArg (fun t => M.mem t a.val) eq) h⟩
 
 /-- 同一第一不可数序数上的遗传可数性在 L(ℝ) 和母背景间逐对象一致。 -/
-theorem lr_hc_agreement_l {ω Ω : M.Domain} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) :
+theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) :
     ∃ (w k : (L).Domain), w.val = ω ∧ k.val = Ω ∧ (L).IsOmega w ∧ (L).IsHartogsNumber J k w ∧
       ∀ x, Hmem_d I Ω x ↔ ∃ y : (L).Domain, y.val = x ∧ Hmem_d J k y := by
   let e : (L).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
-  obtain_dep ⟨w,ow⟩ := ZF.exists_omega W
+  obtainₛ w, ow := ⟪ωₛ[L]⟫ via W
   have image : M.IsOmega (e w) := image_omega_kp_l e ei ef W K ow
   have ew : e w = ω := image.eq_l Z.1 hw
   obtain_dep ⟨z,_,zw⟩ := ow.1.1
@@ -149,7 +148,7 @@ theorem lr_hc_agreement_l {ω Ω : M.Domain} (hw : M.IsOmega ω) (hΩ : M.IsHart
     kc_hmem_range_l W Z e ei ef image zw reals (ew.symm ▸ hΩ) h
   have card := hΩ.isCardinal Z I
   have wo : M.mem ω Ω := by
-    obtain_dep ⟨t,eq⟩ := ZF.exists_identityBijection Z I ω
+    obtainₛ t, eq := ⟪idₛ(ω)⟫ using I
     exact (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨t,eq.1⟩
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨card,ZF.exists_inclusionInjection Z I (hΩ.1.transitive.memberSubset wo)⟩
@@ -185,7 +184,7 @@ theorem lr_hc_agreement_l {ω Ω : M.Domain} (hw : M.IsOmega ω) (hΩ : M.IsHart
     obtain ⟨y,rfl⟩ := inside hx
     obtain_dep ⟨T,μ,tc,μΩ,⟨f,inj⟩⟩ := hx
     obtain_dep ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
-    obtain_dep ⟨h,count⟩ := ZF.exists_compositionInjection Z I inj ig
+    obtainₛ h, count := ⟪g ∘ f⟫ via inj, ig
     have TH := (hH T).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ v => v) wo ⟨h,count⟩)
     obtain ⟨A,rfl⟩ := inside ((hH T).mp TH)
     have size := injection ((hH h).mp (kq_function_hmem_l Z hw lim wo hH TH wH count.1))

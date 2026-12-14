@@ -12,10 +12,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem spred_sub_l (h : M.Models KP) {c d U A R X S : M.Domain}
+theoremₛ spred_sub_l (h : M.Models KP) {c d U A R X S}
     (hm : Spred_d I c U A R) (hs : Ssub_d I c d U R X S) :
     ∃ C, Spred_d I d X C S ∧ ∀ x, M.mem x C ↔ M.mem x X ∧ M.mem x A := by
-  obtain ⟨C, hC⟩ := KP.intersection_exists_d h X A
+  obtainₛ C, hC := ⟪z ∈ X | z ∈ A⟫
   refine ⟨C, ⟨hs.target, fun x hx => ((hC x).mp hx).1, fun x y => ?_⟩, hC⟩
   rw [hs.relation x y, hm.2.2 x y, hC x]
   constructor
@@ -24,8 +24,8 @@ theorem spred_sub_l (h : M.Models KP) {c d U A R X S : M.Domain}
   · rintro ⟨hx, hy, h⟩
     exact ⟨hx, hy, hs.subset x hx, hs.subset y hy, h.imp_right (fun h => ⟨h.1, h.2.2⟩)⟩
 
-theorem spred_sub_sigma1_l (Z : M.Models ZF) {ω c d U A R X S : M.Domain}
-    (hw : M.IsOmega ω) (hm : Spred_d I c U A R) (hs : Ssub_d I c d U R X S)
+theoremₛ spred_sub_sigma1_l (Z : M.Models ZF) {ω c d U A R X S}
+    (hw : M.IsOmega ω) (hm hs)
     (he : Selem_d I ω c d) : S1_sub_d X U := by
   let h := ZF.modelsKP Z
   obtain ⟨C, hc, _⟩ := spred_sub_l I h hm hs
@@ -42,7 +42,7 @@ theorem spred_sub_sigma1_l (Z : M.Models ZF) {ω c d U A R X S : M.Domain}
     (left.symm.trans (el.symm.trans (right.trans (Definitional.ClosedFormula.denote_iff p η).symm)))
 
 /-- 沿实际坍塌双射搬运谓词。逆映射与坍塌后的谓词同时构造。 -/
-theorem mc_spred_inverse_l (Z : M.Models ZF) {ω c X A R B F : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mc_spred_inverse_l (Z) {ω c X A R B F} (hw)
     (hm : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (hf : Mc_iso_d X B F) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ D d S j, Spred_d I d B D S ∧ Smap_d I ω d c B X j ∧
@@ -50,20 +50,15 @@ theorem mc_spred_inverse_l (Z : M.Models ZF) {ω c X A R B F : M.Domain} (hw : M
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let h := ZF.modelsKP Z
   let I := kp_pair_l h
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => F), fun _ => A⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry_m .newest (.bound 1) (.bound 3)) }
-  have sat y : φ.denote ρ y ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
-    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry_sat_l h.1]; rfl
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d Z φ ρ B
+  obtainₛ D, hD := ⟪y ∈ B | ∃ x ∈ A, Rd_entry_d(x, y, F)⟫
   have spec y : M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F :=
-    (hD y).trans (and_congr_right fun _ => sat y) |>.trans
+    hD y |>.trans
       ⟨And.right, fun ⟨x, hx, hxy⟩ => ⟨(hf.function.bound_l hxy).2, x, hx, hxy⟩⟩
   obtain ⟨x, hx⟩ := hm.1.2.1
   obtain_dep ⟨b, hb, _⟩ := hf.function.2.1 x hx
   obtain_dep ⟨d, S, hs⟩ := spred_exists_l I Z ⟨b, hb⟩ (fun y hy => ((hD y).mp hy).1)
   have bij := hf.bijection_l h
-  obtain_dep ⟨j, hj, hji⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ j, hj, hji := ⟪invₛ(F)⟫ via bij
   have mark x y (hxy : Rd_entry_d x y F) : M.mem x A ↔ M.mem y D := by
     refine ⟨fun hx => (spec y).mpr ⟨x, hx, hxy⟩, ?_⟩
     intro hy
@@ -83,7 +78,7 @@ theorem mc_spred_inverse_l (Z : M.Models ZF) {ω c X A R B F : M.Domain} (hw : M
       (rel a b x y ((hji x a).mp ha) ((hji y b).mp hb)).symm), hj, fun x y => hji y x, spec⟩
 
 /-- 在完整带谓词初等性下，源谓词只沿坍塌图在子结构中的成员搬运。 -/
-theorem spred_selem_collapse_l (Z : M.Models ZF) {ω c d U A R X S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ spred_selem_collapse_l (Z) {ω c d U A R X S} (hw)
     (hu : M.TransitiveSet U) (hm : Spred_d (kp_pair_l (ZF.modelsKP Z)) c U A R)
     (hs : Ssub_d (kp_pair_l (ZF.modelsKP Z)) c d U R X S)
     (he : Selem_d (kp_pair_l (ZF.modelsKP Z)) ω c d) :

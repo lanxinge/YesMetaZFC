@@ -22,7 +22,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem Td_retag_d.image_l {ω A S U V e o T U' V' : M.Domain}
+theoremₛ Td_retag_d.image_l {ω A S U V e o T U' V'}
     (r : Td_retag_d hM ω A S U V e o T U' V') (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω)) :
     Nonempty (Td_retag_d hN (j ω) (j A) (j S) (j U) (j V) (j e) (j o) (j T) (j U') (j V')) := by
   have member {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
@@ -82,7 +82,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_retag_d.native_map_l {Ω c d X R Y S j : M.Domain}
+theoremₛ Td_retag_d.native_map_l {Ω c d X R Y S j : M.Domain}
     (hw : M.IsOmega Ω) (source : Smdl_d I c X R) (target : Smdl_d I d Y S)
     (map : Smap_d I Ω c d X Y j)
     (hX : (smdl_structure_l I (R := R) source.2.1).Models ZF)
@@ -101,9 +101,8 @@ theorem Td_retag_d.native_map_l {Ω c d X R Y S j : M.Domain}
       (td_retag_m_freeClosed _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl) ρ η points).mp
       ((td_retag_sat_l hX ρ ..).mpr ⟨frame⟩))
 
-theorem Td_alphabet_d.native_map_l {Ω c d X R Y S j : M.Domain}
-    (hw : M.IsOmega Ω) (source : Smdl_d I c X R) (target : Smdl_d I d Y S)
-    (map : Smap_d I Ω c d X Y j)
+theoremₛ Td_alphabet_d.native_map_l {Ω c d X R Y S j : M.Domain}
+    (hw source target map)
     (hX : Extensional (smdl_structure_l I (R := R) source.2.1))
     (hY : Extensional (smdl_structure_l I (R := S) target.2.1))
     {v : Fin 3 → (smdl_structure_l I (R := R) source.2.1).Domain}
@@ -132,7 +131,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 合成图在实际三字母积内时，原实数的每个取值都在其第一因子内。 -/
-theorem Td_projection_d.input_l {ω X A U V P Y F S x : M.Domain}
+theoremₛ Td_projection_d.input_l {ω X A U V P Y F S x}
     (projection : Td_projection_d hZF ω U V Y F S x)
     (triple : M.IsCartesianProduct I Y A P) (fx : Fn0_d ω X x) : Fn0_d ω A x := by
   obtain_dep ⟨q,a,b,_,_,_,fq,_,join⟩ := projection
@@ -151,7 +150,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_retag_d.projection_l {ω A S U V e o T U' V' X x : M.Domain}
+theoremₛ Td_retag_d.projection_l {ω A S U V e o T U' V' X x}
     (r : Td_retag_d hZF ω A S U V e o T U' V') (hw : M.IsOmega ω)
     (fx : Fn0_d ω X x) (projection : Td_projection_d hZF ω U' V' r.Y' r.F' T x) :
     Td_projection_d hZF ω U V r.Y r.F S x := by
@@ -178,10 +177,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_fixed_gp_d.untag_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_m M} (hΩ : M.IsOmega Ω)
+theoremₛ Td_fixed_gp_d.untag_l {Ω c X R z f C} {μ} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
-    {ω A S U V e o T U' V' : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {ω A S U V e o T U' V'}
     (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω) (eqω : ω.val = Ω)
     (frame : Td_retag_d native ω A S U V e o T U' V')
     (alphabet : Td_alphabet_d S U V) (tagged : Td_alphabet_d T U' V')

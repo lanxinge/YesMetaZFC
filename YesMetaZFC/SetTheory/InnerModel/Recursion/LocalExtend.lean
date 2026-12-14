@@ -10,7 +10,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rd_entry_insert_l {F G p a y : M.Domain} (hg : ∀ z, M.mem z G ↔ M.mem z F ∨ z = p)
+theoremₛ rd_entry_insert_l {F G p a y} (hg : ∀ z, M.mem z G ↔ M.mem z F ∨ z = p)
     (hp : KPair_d M p a y) (b z : M.Domain) : Rd_entry_d b z G ↔ Rd_entry_d b z F ∨ (b = a ∧ z = y) := by
   constructor
   · rintro ⟨q, hq, hqG⟩
@@ -21,13 +21,13 @@ theorem rd_entry_insert_l {F G p a y : M.Domain} (hg : ∀ z, M.mem z G ↔ M.me
     · exact ⟨q, hq, (hg q).mpr (Or.inl hqF)⟩
     · exact ⟨p, hp, (hg p).mpr (Or.inr rfl)⟩
 
-theorem rd_insert_enclosed_l (hKP : M.Models KP) {C F p G : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rd_insert_enclosed_l (hKP : M.Models KP) {C F p G} (hC : Rd_closed_d C)
     (hF : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem F T)
-    (hp : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem p T) (hg : ∀ z, M.mem z G ↔ M.mem z F ∨ z = p) :
+    (hp : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem p T) (hg) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem G T := by
-  obtain ⟨P, hP⟩ := KP.exists_pair hKP p p
+  obtainₛ P, hP := ⟪{p, p}⟫
   have hPe := rd_fun_enclosed_l hKP hC hp hp hp (k := .pair) hP
-  obtain ⟨Z, hZ⟩ := KP.exists_pair hKP F P
+  obtainₛ Z, hZ := ⟪{F, P}⟫
   have hZe := rd_fun_enclosed_l hKP hC hF hPe hF (k := .pair) hZ
   apply rd_fun_enclosed_l hKP hC hZe hZe hZe (k := .union)
   intro x; apply (hg x).trans
@@ -40,7 +40,7 @@ theorem rd_insert_enclosed_l (hKP : M.Models KP) {C F p G : M.Domain} (hC : Rd_c
     · exact Or.inl hx
     · exact Or.inr (((hP x).mp hx).elim id id)
 
-theorem rc_local_extend_l (hKP : M.Models KP) {C A F T y : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
     (hc : M.TransitiveSet C) {n} {φ : S1_binary n} {ρ : Env M n} (h : Rc_cert_d φ ρ A F T)
     (hTC : M.mem T C) (hop : Si_cert_d C φ ρ F y) : Si_cert_d C (rc_value_s φ) ρ A y := by
   have hA : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem A B := ⟨T, hTC, h.trans, h.domain⟩

@@ -17,7 +17,7 @@ set_predicate Tg_root_square_native_d / tg_root_square_m (D p q g) in M satisfie
   ⟪∀ a ∈ D, ∀ x, esp_entry(a, x, p) → ∀ y,
     (esp_entry(x, y, g) ↔ esp_entry(a, y, q))⟫
 
-theorem tg_root_square_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D p q g : Term d) :
+theoremₛ tg_root_square_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D p q g : Term d) :
     Formula.satisfies ρ (tg_root_square_m D p q g) ↔
       Tg_root_square_d (D.eval ρ) (p.eval ρ) (q.eval ρ) (g.eval ρ) := by
   simp (disch := assumption) only [tg_root_square_read_l, Tg_root_square_native_d, Tg_root_square_d]
@@ -41,12 +41,12 @@ set_predicate Tg_root_slice_native_d / tg_root_slice_m (p:12) in M using I,
 
 end
 
-@[simp] theorem tg_root_slice_closed_l {d} (p : Fin 12 → Term d)
+@[simp] theoremₛ tg_root_slice_closed_l {d} (p : Fin 12 → Term d)
     (hp : ∀ i, (p i).freeSupport = []) : (tg_root_slice_m p).FreeClosed := by
   simp -implicitDefEqProofs [hp]
 
-theorem tg_root_slice_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (p : Fin 12 → Term d) :
+theoremₛ tg_root_slice_sat_l (I : kpair_convention_l.Interpretation M) (hE)
+    .. (ρ p) :
     Formula.satisfies ρ (tg_root_slice_m p) ↔
       Tg_root_slice_d I ((p 0).eval ρ) ((p 1).eval ρ) ((p 2).eval ρ) ((p 3).eval ρ)
         ((p 4).eval ρ) ((p 5).eval ρ) ((p 6).eval ρ) ((p 7).eval ρ) ((p 8).eval ρ)
@@ -73,12 +73,11 @@ set_predicate Tg_raw_saved_base_native_d / tg_raw_saved_base_m (p:12) in M using
 
 end
 
-@[simp] theorem tg_raw_saved_base_closed_l {d} (p : Fin 12 → Term d)
-    (hp : ∀ i, (p i).freeSupport = []) : (tg_raw_saved_base_m p).FreeClosed := by
+@[simp] theoremₛ tg_raw_saved_base_closed_l .. (p hp) : (tg_raw_saved_base_m p).FreeClosed := by
   simp -implicitDefEqProofs [tg_raw_saved_base_m,Definitional.Formula.FreeClosed,hp]
 
-theorem tg_raw_saved_base_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (p : Fin 12 → Term d) :
+theoremₛ tg_raw_saved_base_sat_l (I hE)
+    .. (ρ p) :
     Formula.satisfies ρ (tg_raw_saved_base_m p) ↔
       Tg_raw_saved_base_d I ((p 0).eval ρ) ((p 1).eval ρ) ((p 2).eval ρ) ((p 3).eval ρ)
         ((p 4).eval ρ) ((p 5).eval ρ) ((p 6).eval ρ) ((p 7).eval ρ) ((p 8).eval ρ)
@@ -101,13 +100,13 @@ set_predicate Tg_raw_cofinal_native_d / tg_raw_cofinal_m (w X R L) in M using I,
 
 end
 
-@[simp] theorem tg_raw_cofinal_closed_l {d} (w X R L : Term d)
+@[simp] theoremₛ tg_raw_cofinal_closed_l {d} (w X R L : Term d)
     (hw : w.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hL : L.freeSupport = []) :
     (tg_raw_cofinal_m w X R L).FreeClosed := by
   simp -implicitDefEqProofs [hw, hX, hR, hL]
 
-theorem tg_raw_cofinal_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (w X R L : Term d) :
+theoremₛ tg_raw_cofinal_sat_l (I hE)
+    .. (ρ w X R L) :
     Formula.satisfies ρ (tg_raw_cofinal_m w X R L) ↔
       Tg_raw_cofinal_d I (w.eval ρ) (X.eval ρ) (R.eval ρ) (L.eval ρ) := by
   simp only [tg_raw_cofinal_read_l I hE, Tg_raw_cofinal_native_d, Tg_raw_cofinal_d]

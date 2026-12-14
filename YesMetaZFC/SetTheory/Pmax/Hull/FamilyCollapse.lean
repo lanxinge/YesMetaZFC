@@ -114,7 +114,7 @@ structure Mh_family_capture_d (ω χ C a θ K b W P Q F A S μ : M.Domain) where
 
 /-- 从实际可数树族与共用测度池构造同步的大小模型。
     同一坍塌图给出树的背景投影与大模型内实际存在的投影集合。 -/
-theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ μ ν k : M.Domain}
+theoremₛ mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ μ ν k}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I Θ) (wΘ : M.mem ω Θ) (hH : H_d I Θ H)
     (outer : Smem_d I c H R) (low : Smem_d I a C T) (χlim : M.IsLimitOrdinal χ) (hC : H_d I χ C)
     (high : Smem_d I b K U) (lim : M.IsLimitOrdinal θ) (χθ : M.mem χ θ) (hK : H_d I θ K)
@@ -145,7 +145,7 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
   have χK := ZF.h_ordinal_l I Z lim hK χθ
   let p (i : Fin 4) := [K,A,χ,P].get i
   obtain_dep ⟨E,e,es⟩ := ZF.finite_params_l I Z hw p
-  obtain_dep ⟨S',ins⟩ := KP.exists_unionOfTwo kp S E
+  obtainₛ S', ins := ⟪S ∪ E⟫
   have eH : M.MemberSubset E H := fun x hx => by
     obtain ⟨i,rfl⟩ := (es x).mp hx
     exact Fin.cases kH (Fin.cases (trH K kH A aK) (Fin.cases (trH K kH χ χK) (Fin.cases pH (fun i => Fin.elim0 i)))) i
@@ -224,7 +224,7 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
       fun ⟨xd,xq⟩ => ⟨DN X xd,xq⟩⟩⟩
   have aD := (l₀.member_l I Z hw src₁ high al cl).mpr
   obtain_dep ⟨F',space'⟩ := ZF.fseq_space_exists_l I Z hw Q'
-  obtain_dep ⟨J,cut⟩ := ZF.exists_restriction Z I g W
+  obtainₛ J, cut := ⟪g ↾ W⟫ using I
   have re s (h : M.MemberSubset s A) x (xs : M.mem x s) := fn0_of_function_l kp ((reals.2 x).mp (h x xs))
   have reals' := rr A A' aa (re A (fun _ h => h))
   have capture T (tW : M.mem T W) (x : M.Domain) (hx : Tp_projection_d I ω ω Q F T x) : ∃ q,
@@ -300,15 +300,14 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
 
 /-- 任意实际模板族由有限字词空间统一界住。若字母表已在原强极限壳中，
     整个树族也在该壳中，可以直接用作同步扩壳的树族参数。 -/
-theorem mh_tree_family_hmem_l {ω θ K Q F W : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (strong : M.IsStrongLimitCardinal I θ)
-    (hK : H_d I θ K) (qK : M.mem Q K) (words : Fseq_space_d I ω Q F)
-    (trees : ∀ T, M.mem T W → Tree_d F T) : M.mem F K ∧ M.mem W K := by
+theoremₛ mh_tree_family_hmem_l {ω θ K Q F W}
+    (hw lim) (wθ : M.mem ω θ) (strong : M.IsStrongLimitCardinal I θ)
+    (hK qK words trees) : M.mem F K ∧ M.mem W K := by
   let kp := ZF.modelsKP Z
   have wK := ZF.h_ordinal_l I Z lim hK wθ
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I ω Q
+  obtainₛ P, prod := ⟪ω × Q⟫ using I
   have pK := ZF.h_product_limit_l Z hw lim wθ hK wK qK prod
-  obtain_dep ⟨A,pow⟩ := ZF.exists_powerSet Z P
+  obtainₛ A, pow := ⟪𝒫(P)⟫
   have aK := mh_power_hmem_l Z lim strong hK pK pow
   have fK := ZF.h_subsets_l I Z lim hK aK F fun s hs => by
     obtain_dep ⟨n,nw,fn⟩ := (words s).mp hs
@@ -317,7 +316,7 @@ theorem mh_tree_family_hmem_l {ω θ K Q F W : M.Domain}
     obtain_dep ⟨i,y,c⟩ := fn.1.1 p ps
     have edge : Rd_entry_d i y s := ⟨p,c,ps⟩
     exact (prod p).mpr ⟨i,by balance [hw.transitive, fn.input_mem_of_pairMember] ,y,fn.output_mem_of_pairMember edge,c⟩
-  obtain_dep ⟨B,bpow⟩ := ZF.exists_powerSet Z F
+  obtainₛ B, bpow := ⟪𝒫(F)⟫
   have bK := mh_power_hmem_l Z lim strong hK fK bpow
   exact ⟨fK,ZF.h_subsets_l I Z lim hK bK W fun t ht => (bpow t).mpr (trees t ht).1⟩
 

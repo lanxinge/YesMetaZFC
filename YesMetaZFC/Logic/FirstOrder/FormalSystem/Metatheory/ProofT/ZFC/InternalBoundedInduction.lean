@@ -13,13 +13,13 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem boundedAt_satisfies (env : Env 𝒩 [] free) (body : SetFormula [.set] free) (limit : SetOpenTerm free) :
+theoremₛ boundedAt_satisfies (env : Env 𝒩 [] free) (body : SetFormula [.set] free) (limit : SetOpenTerm free) :
     (ObjectBoundedReflection.allAt body limit).satisfies env ↔
       ∀ input, mem 𝒩 input (limit.eval env) → body.satisfies (env.pushBound input) := by
   simp only [ObjectBoundedReflection.allAt, Formula.satisfies, Arguments.eval, Term.eval_weakenBound]
   rfl
 
-theorem boundedBody_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula (.set :: free)) (limit : 𝒩.Carrier .set) :
+theoremₛ boundedBody_satisfies (env) (body : SetOpenFormula (.set :: free)) (limit : 𝒩.Carrier .set) :
     (ObjectBoundedReflection.allBody body).satisfies (env.pushFree limit) ↔
       ∀ input, mem 𝒩 input limit → body.satisfies (env.pushFree input) := by
   rw [ObjectBoundedReflection.allBody, boundedAt_satisfies]
@@ -28,7 +28,7 @@ theorem boundedBody_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula (.
   change (body.abstractFreeTop.weakenFree SetSort.set).satisfies ((env.pushBound input).pushFree limit) ↔ _
   rw [Formula.satisfies_weakenFree, Formula.satisfies_abstractFreeTop]
 
-theorem boundedNext_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula (.set :: free)) (limit : 𝒩.Carrier .set) :
+theoremₛ boundedNext_satisfies (env body limit) :
     (ObjectBoundedReflection.nextBody body).satisfies (env.pushFree limit) ↔
       ∀ input, mem 𝒩 input (suc 𝒩 limit) → body.satisfies (env.pushFree input) := by
   rw [ObjectBoundedReflection.nextBody, boundedAt_satisfies]
@@ -37,7 +37,7 @@ theorem boundedNext_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula (.
   change (body.abstractFreeTop.weakenFree SetSort.set).satisfies ((env.pushBound input).pushFree limit) ↔ _
   rw [Formula.satisfies_weakenFree, Formula.satisfies_abstractFreeTop]
 
-theorem bounded_zero_derives (body : SetOpenFormula (.set :: free)) :
+theoremₛ bounded_zero_derives (body) :
     Derives intrinsic_zfc_theory [] (ObjectBoundedReflection.zeroBody body) := by
   apply source_complete
   intro 𝒩 h𝒩 env
@@ -45,7 +45,7 @@ theorem bounded_zero_derives (body : SetOpenFormula (.set :: free)) :
   intro input hi
   exact False.elim (empty_spec h𝒩 input hi)
 
-theorem bounded_step_derives (body : SetOpenFormula (.set :: free)) :
+theoremₛ bounded_step_derives (body) :
     Derives intrinsic_zfc_theory [] (.imp (ObjectBoundedReflection.allBody body)
       (.imp body (ObjectBoundedReflection.nextBody body))) := by
   apply source_complete
@@ -62,15 +62,15 @@ theorem bounded_step_derives (body : SetOpenFormula (.set :: free)) :
   · balance [hAll]
   · exact hBody
 
-theorem boundedBody_code (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (named : 𝒩.Carrier .set) :
+theoremₛ boundedBody_code (body) (values : Nat → 𝒩.Carrier .set) (named : 𝒩.Carrier .set) :
     formula 𝒩 (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.allBody body) =
       ObjectBoundedReflection.allCode (node 𝒩) (formula 𝒩 values body.abstractFreeTop) named := by
   change ObjectBoundedReflection.allCode (node 𝒩)
     (ObjectCodeInstantiation.formula _ _ (body.abstractFreeTop.weakenFree SetSort.set)) named = _
   rw [ObjectCodeInstantiation.formula_weakenFree]
 
-theorem boundedNext_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (named : 𝒩.Carrier .set) :
+theoremₛ boundedNext_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (body values named) :
     formula 𝒩 (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.nextBody body) =
       formula 𝒩 (ObjectCodeInstantiation.prepend (PureSourceNumeralSyntax.next 𝒩 named) values) (ObjectBoundedReflection.allBody body) := by
   rw [boundedBody_code]
@@ -80,8 +80,7 @@ theorem boundedNext_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [ObjectCodeInstantiation.formula_weakenFree, successor_symbol h𝒩]
   rfl
 
-theorem bounded_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
+theoremₛ bounded_zero (h𝒩 body values) (hv : NumeralValues 𝒩 values)
     {named : 𝒩.Carrier .set} (hn : mem 𝒩 named (w 𝒩)) (hg : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) named) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.allBody body)) := by
   have he := (PureSourceNumeralSyntax.zero_iff h𝒩 hn).mp hg
@@ -95,9 +94,8 @@ theorem bounded_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     rw [hz]
   rwa [hc] at hp
 
-theorem bounded_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
+theoremₛ bounded_step (h𝒩 body values hv)
+    {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn)
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named)
     (hAll : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.allBody body)))
     (hBody : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) body)) :
@@ -128,10 +126,10 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free parameters : SetContext}
 
-theorem implication_satisfies {bound : SetContext} (env : Env 𝒩 bound parameters) (left right : SetFormula bound parameters) :
+theoremₛ implication_satisfies {bound : SetContext} (env : Env 𝒩 bound parameters) (left right : SetFormula bound parameters) :
     (Formula.imp left right).satisfies env ↔ (left.satisfies env → right.satisfies env) := Iff.rfl
 
-theorem bundleAt_satisfies (env : Env 𝒩 [] parameters) (body : SetOpenFormula (.set :: free))
+theoremₛ bundleAt_satisfies (env : Env 𝒩 [] parameters) (body : SetOpenFormula (.set :: free))
     (names : Nat → SetOpenTerm parameters) (limit : SetOpenTerm parameters) :
     (ObjectBoundedReflection.bundleAt ReducedProofPresentation.presentation.graph body names limit).satisfies env ↔
       ((∀ input, mem 𝒩 input (w 𝒩) → mem 𝒩 input (limit.eval env) →
@@ -144,22 +142,20 @@ theorem bundleAt_satisfies (env : Env 𝒩 [] parameters) (body : SetOpenFormula
     provableCode_satisfies, formula_eval, Term.eval_weakenFree, ObjectNumeralReflection.map_prepend]
   rfl
 
-theorem instance_provability_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {source target : Nat → 𝒩.Carrier .set} (hs : ∀ i, mem 𝒩 (source i) (w 𝒩)) (he : source = target)
+theoremₛ instance_provability_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    {source target} (hs : ∀ i, mem 𝒩 (source i) (w 𝒩)) (he : source = target)
     (body : SetOpenFormula free) :
     ProvableCode 𝒩 (formula 𝒩 source body) ↔ ProvableCode (canonical h𝒩) (formula (canonical h𝒩) target body) := by
   subst target
   exact (PureSourceLocalTests.provableCode_agreement h𝒩 (formula_natural h𝒩 hs body)).trans
     (iff_of_eq (congrArg (fun code : 𝒩.Carrier .set => ProvableCode (canonical h𝒩) code) (formula_agrees h𝒩 hs body)))
 
-theorem weakened_parameter_eval (args : Values 𝒩.Carrier parameters) (value : 𝒩.Carrier .set)
+theoremₛ weakened_parameter_eval (args : Values 𝒩.Carrier parameters) (value : 𝒩.Carrier .set)
     (input : SetOpenTerm parameters) :
     (input.weakenFree SetSort.set).eval (templateEnv (.cons value args) : Env 𝒩 [] _) = input.eval (templateEnv args) := by
   rw [ModelClosure.templateEnv_cons, Term.eval_weakenFree]
 
-theorem bundleAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (args : Values 𝒩.Carrier parameters) (body : SetOpenFormula (.set :: free))
-    (names : Nat → SetOpenTerm parameters)
+theoremₛ bundleAt_agrees (h𝒩 args body names)
     (hv : ∀ i, mem 𝒩 ((names i).eval (templateEnv args)) (w 𝒩))
     (he : ∀ i, (names i).eval (templateEnv args : Env 𝒩 [] parameters) =
       (names i).eval (templateEnv args : Env (canonical h𝒩) [] parameters))
@@ -205,13 +201,10 @@ theorem bundleAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 attribute [local irreducible] ObjectBoundedReflection.bundleAt Formula.satisfies
 
 /-- 所有内部输入实例的证明，组合为任意内部自然数界的全称证明。 -/
-theorem bounded_bundle_parameters (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (args : Values 𝒩.Carrier parameters) (body : SetOpenFormula (.set :: free))
-    (names : Nat → SetOpenTerm parameters)
+theoremₛ bounded_bundle_parameters (h𝒩 args body names)
     (hv : NumeralValues 𝒩 (fun i => (names i).eval (templateEnv args)))
-    (he : ∀ i, (names i).eval (templateEnv args : Env 𝒩 [] parameters) =
-      (names i).eval (templateEnv args : Env (canonical h𝒩) [] parameters))
-    {limit named : 𝒩.Carrier .set} (hl : mem 𝒩 limit (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
+    (he)
+    {limit named : 𝒩.Carrier .set} (hl) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 limit named)
     (hp : ∀ input, mem 𝒩 input (w 𝒩) → mem 𝒩 input limit →
       ∀ code, mem 𝒩 code (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 input code →

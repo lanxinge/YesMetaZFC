@@ -12,14 +12,14 @@ set_option autoImplicit false
 universe u v w
 variable {σ : Signature.{u,v,w}}
 
-theorem no_closed_term (hFunction : σ.FuncSymbol → False)
-    {sort : σ.SortSymbol} (term : Term σ [] [] sort) : False := by
+theoremₛ no_closed_term (hFunction : σ.FuncSymbol → False)
+    {sort} (term : Term σ [] [] sort) : False := by
   cases term with
   | bvar entry => cases entry
   | fvar entry => cases entry
   | app symbol _ => balance [hFunction]
 
-theorem exists_not_delta0 (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbol → False)
+theoremₛ exists_not_delta0 (ℬ : Formula.LevyBound σ) (hFunction)
     (sort : σ.SortSymbol) (body : Formula σ [sort] []) :
     ¬ Formula.IsDelta0 ℬ (.existsE sort body) := by
   intro h
@@ -27,15 +27,14 @@ theorem exists_not_delta0 (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbo
   | bounded_exists bound _ => balance [no_closed_term]
   | guarded_exists bound _ _ => balance [no_closed_term]
 
-theorem forall_not_delta0 (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbol → False)
-    (sort : σ.SortSymbol) (body : Formula σ [sort] []) :
+theoremₛ forall_not_delta0 (ℬ hFunction sort body) :
     ¬ Formula.IsDelta0 ℬ (.forallE sort body) := by
   intro h
   cases h with
   | bounded_forall bound _ => balance [no_closed_term]
 
 /-- 无零元关系和函数的签名中，任意闭 Δ₀ 公式或其否定都有普通逻辑推导。 -/
-theorem closed_decided (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbol → False)
+theoremₛ closed_decided (ℬ hFunction)
     (hRelation : ∀ symbol, σ.relDomain symbol ≠ []) (T : Theory σ)
     (formula : Sentence σ) (hDelta : Formula.IsDelta0 ℬ formula) :
     Derives T [] formula ∨ Derives T [] (.neg formula) := by

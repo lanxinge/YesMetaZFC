@@ -14,13 +14,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_rank_cut_at_d.subtype_native_l
-    {ω c X R c' Y S q Γ k N S₀ z c₁ L J O Z A p T V r o C W j q' p₀ : M.Domain}
+theoremₛ Er_rank_cut_at_d.subtype_native_l
+    {ω c X R c' Y S q Γ k N S₀ z c₁ L J O Z A p T V r o C W j q' p₀}
     (hω : M.IsOmega ω) (root : Zc_model_d I ω c X R)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (ground : (smdl_structure_l I (R := S₀) nx).Models ZF)
-    {U₀ w ξ ℓ e β X' K' jN R' cN dN N' T' U u A₀ :
-      (smdl_structure_l I (R := S₀) nx).Domain}
+    {U₀ w ξ ℓ e β X' K' jN R' cN dN N' T' U u A₀}
     (data : Er_rank_cut_at_d hZF ω c X R c' Y S q Γ k N S₀ z c₁ nx hN
       U₀ w ξ ℓ e β X' K' jN L J O Z A p T V r o C W j q' p₀)
     (source : Ep_source_d (kp_pair_l hN) w ξ K' X' R')

@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 对任意实际公式码，标准根的反编译只依赖程序。两边取相同的公式，
     再用原初等性比较由实际有限赋值补全的真值。 -/
-theorem ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
+theoremₛ ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
     (hC : Smem_d I c C R) (hX : Smem_d I d X S) (trC : M.TransitiveSet C) (trX : M.TransitiveSet X)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     {V : M.Domain → M.Domain → Prop}
@@ -84,8 +84,8 @@ theorem ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
         (satisfies_decode_l I z.1 hX.1 hA hE').symm))
 
 /-- 同一段实参数取固定值，序数前段沿实际嵌入搬运。保留拼接与补全后的全部公式真值。 -/
-theorem mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
-    (hC : Smem_d I c C R) (hX : Smem_d I d X S) (trC : M.TransitiveSet C) (trX : M.TransitiveSet X)
+theoremₛ mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
+    (hC hX trC trX)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
@@ -102,7 +102,7 @@ theorem mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
   have uX := K.1.output_mem_of_pairMember hu
   have pC := hp.mono_target_l I (fun x hx => K.1.input_mem_of_pairMember (fix x hx))
   obtain_dep ⟨l',q,hl,add,qf,pre,tail⟩ := ZF.fseq_join_l I z hw hn hm hs pC
-  obtain_dep ⟨q',q'f,comp⟩ := ZF.exists_compositionFunction z I qf K.1
+  obtainₛ q', q'f, comp := ⟪k ∘ q⟫ via qf, K.1
   have qmap i x y (ix : Rd_entry_d i x q) (iy : Rd_entry_d i y q') : Rd_entry_d x y k := by
     obtain_dep ⟨_,x',ix',xy⟩ := (comp i y).mp iy
     exact qf.1.2 i x' x ix' ix ▸ xy
@@ -139,16 +139,15 @@ theorem mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
 
 /-- 收缩到实际传递层后，原蓝图集合逐码读取坍塌后的不可分辨元。
     此处保持全部内部公式码、原参数图及原蓝图集合。 -/
-theorem bp_elementary_rebase_l
+theoremₛ bp_elementary_rebase_l
     {ω κ δ c C R d X S k B u H D K e J F A P T Q C₀ S₀ : M.Domain}
-    (hC : Smem_d I c C R) (hX : Smem_d I d X S) (trC : M.TransitiveSet C) (trX : M.TransitiveSet X)
+    (hC hX trC trX)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
-    (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
-      (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
+    (elem)
     (kf : M.IsSetInjectionFromTo I k C X)
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
-    (hw : M.IsOmega ω) (standard : Omega_std_d ω)
-    (hu : Rd_entry_d u u k) (fix : ∀ x, M.mem x B → Rd_entry_d x x k)
+    (hw standard)
+    (hu : Rd_entry_d u u k) (fix)
     (hκ : M.IsOrdinal κ) (hH : M.MemberSubset H κ)
     (hD : Bp_set_d I ω d X B u H J D) (ind : Mc_indiscernible_d I ω d X B u H)
     (family : Mc_family_d (ZF.modelsKP z) ω κ d X B u C₀ Q S₀ P T J A F)
@@ -164,7 +163,7 @@ theorem bp_elementary_rebase_l
       obtain_dep ⟨y,_,xy⟩ := cover x hx
       exact kf.1.input_mem_of_pairMember xy
     have sf := fn0_function_l kp (hs.retarget_l fun _ x hx => rt x (hs.bound_l hx).2)
-    obtain_dep ⟨t,tf,ts⟩ := ZF.exists_compositionFunction z I sf kf.1
+    obtainₛ t, tf, ts := ⟪k ∘ s⟫ via sf, kf.1
     have map i x y (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) : Rd_entry_d x y k := by
       obtain_dep ⟨_,x',ix',xy⟩ := (ts i y).mp iy
       exact sf.1.2 i x' x ix' ix ▸ xy
@@ -212,8 +211,8 @@ theorem bp_elementary_rebase_l
 
 /-- 两边的实际坍塌层分别由各自的项商产生。在同一个种子与同一高度下，
     层与任务池的唯一性允许使用两个实际 club 逐码比较原蓝图。 -/
-theorem bp_relative_club_eq_l {ω δ S B Y₀ Y₁ c₀ c₁ R₀ R₁ H₀ H₁ D₀ D₁ J₀ J₁ U₀ U₁ C₀ C₁ T₀ T₁ : M.Domain}
-    (hw : M.IsOmega ω) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
+theoremₛ bp_relative_club_eq_l {ω δ S B Y₀ Y₁ c₀ c₁ R₀ R₁ H₀ H₁ D₀ D₁ J₀ J₁ U₀ U₁ C₀ C₁ T₀ T₁}
+    (hw) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
     (lev₀ : Ja_value_d S δ Y₀) (lev₁ : Ja_value_d S δ Y₁)
     (src₀ : Smem_d I c₀ Y₀ R₀) (src₁ : Smem_d I c₁ Y₁ R₁)
     (code₀ : Scode_d I ω C₀) (code₁ : Scode_d I ω C₁)

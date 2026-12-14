@@ -58,7 +58,7 @@ noncomputable def set_reduct_iso_l : Str_iso ℳ (reduct_m (set_structure_l ℳ 
     | .zero, .nil | .succ, .cons _ .nil
     | .add, .cons _ (.cons _ .nil) | .mul, .cons _ (.cons _ .nil) => rfl
 
-theorem set_image_true_m (φ : Sentence σ) :
+theoremₛ set_image_true_m (φ : Sentence σ) :
     (Logic.Arithmetic.PA.Translation.formula_m φ).TrueIn (set_structure_l ℳ C hC) ↔ φ.TrueIn ℳ := by
   apply (sentence_sat_m φ).trans
   let e := set_reduct_iso_l ℳ (C := C) (hC := hC)

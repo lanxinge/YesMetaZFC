@@ -22,8 +22,8 @@ private set_predicate Dj_rep_edge_d / dj_rep_edge_m (p T f g) in M using e :=
   ⟪∃ X Y, rd_entry0_sat_l(f,X,p) ∧ rd_entry0_sat_l(g,Y,p) ∧ rd_entry0_sat_l(X,Y,T)⟫
 
 /-- 代表函数的定义域和实际值域界可沿有界初等图一起搬运。 -/
-theorem Dj_raw_d.copy_rep_l (Z : M.Models ZF)
-    {d Y B r₀ c₀ G₀ p₀ C₀ T₀ D X U r c G p C T A P a e V e' S j F F' : M.Domain}
+theoremₛ Dj_raw_d.copy_rep_l (Z : M.Models ZF)
+    {d Y B r₀ c₀ G₀ p₀ C₀ T₀ D X U r c G p C T A P a e V e' S j F F'}
     (raw₀ : Dj_raw_d d Y B r₀ c₀ G₀ p₀ C₀ T₀) (raw : Dj_raw_d D X U r c G p C T)
     (hy : Ja_value_d B a Y) (tx : M.TransitiveSet X)
     (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y P V)
@@ -45,14 +45,14 @@ theorem Dj_raw_d.copy_rep_l (Z : M.Models ZF)
   exact (raw.2.2.1 F').mpr ⟨g.inject.1.output_mem_of_pairMember ff,fn'.mono_target_l (tx W' w'X)⟩
 
 /-- 在实际代表族上复制逐点隶属；由目标商的良基性推出源商良基。 -/
-theorem Dj_raw_d.pullback_wf_l (Z : M.Models ZF)
-    {d Y B r₀ c₀ G₀ p₀ C₀ T₀ D X U r c G p C T A a e V d' S j : M.Domain}
-    (raw₀ : Dj_raw_d d Y B r₀ c₀ G₀ p₀ C₀ T₀) (raw : Dj_raw_d D X U r c G p C T)
-    (oa : M.IsOrdinal a) (hy : Ja_value_d B a Y) (tx : M.TransitiveSet X)
+theoremₛ Dj_raw_d.pullback_wf_l (Z)
+    {d Y B r₀ c₀ G₀ p₀ C₀ T₀ D X U r c G p C T A a e V d' S j}
+    (raw₀ raw)
+    (oa : M.IsOrdinal a) (hy tx)
     (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y B V)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U d' A S)
     (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) e V d' S j sy.1 sx.2.1)
-    (dd : Rd_entry_d d D j) (wf : Wf_rel_d C T) : Wf_rel_d C₀ T₀ := by
+    (dd) (wf : Wf_rel_d C T) : Wf_rel_d C₀ T₀ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
@@ -60,20 +60,13 @@ theorem Dj_raw_d.pullback_wf_l (Z : M.Models ZF)
   have cl := (ja_value_closed_l K oa hy).1
   have m₀ := (rp_model0_iff_l k).mp raw₀.2.2.2
   have m := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨J,jJ⟩ := ZF.exists_restriction Z I j G₀
+  obtainₛ J, jJ := ⟪j ↾ G₀⟫ using I
   have fn := jJ.isSetFunctionFromTo g.inject.1 (fun F h => ((raw₀.2.2.1 F).mp h).1)
   have fn' : M.IsSetFunctionFromTo I J G₀ G := ⟨fn.1,fn.2.1,fun F hF =>
     (fn.2.2 F hF).imp fun F' h => ⟨raw₀.copy_rep_l Z raw hy tx sy sx.2 g dd hF ((jJ.2 F F').mp h.2).2,h.2⟩⟩
-  obtain_dep ⟨q,hq,hqp⟩ := ZF.exists_compositionFunction Z I fn' m.map.projection
+  obtainₛ q, hq, hqp := ⟪p ∘ J⟫ via fn', m.map.projection
   -- 在代表族上读出源商的隶属，直接把每个代表送到目标商。
-  let ψ : BinarySchema 2 := {code := closedₛ dj_rep_edge_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  let θ : Env M 2 := ⟨Fin.cases p₀ (fun _ => T₀),fun _ => p₀⟩
-  obtain_dep ⟨P,_,hP⟩ := ZF.exists_setRelationOn_of_denote Z I ψ θ G₀
-  have edges f h : Rd_entry_d f h P ↔ M.mem f G₀ ∧ M.mem h G₀ ∧ Dj_rep_edge_d p₀ T₀ f h := by
-    have read : ψ.denote θ f h ↔ Dj_rep_edge_d p₀ T₀ f h := by
-      simp only [ψ,schema_read,dj_rep_edge_sat_l k.1]
-      rfl
-    exact (hP f h).trans (and_congr_right fun _ => and_congr_right fun _ => read)
+  obtainₛ P, _rel, edges := ⟪f, h ∈ G₀ | Dj_rep_edge_d(p₀, T₀, f, h)⟫ using I
   refine (wf_quotient_l Z (P := P) (fn0_of_function_l k m₀.map.projection)
     (fun a ha => (m₀.map.range a).mp ha) ?_).mpr (wf_of_map_l Z wf (fn0_of_function_l k hq) ?_)
   · intro F G u v fu gv
@@ -118,12 +111,12 @@ theorem Dj_raw_d.pullback_wf_l (Z : M.Models ZF)
     exact ⟨x,xX,y,yX,fx,hy,(raw.2.1 x y).mpr ⟨xX,yX,xy⟩⟩
 
 /-- 若目标有实际的规范后继，源单测度层也有良基的规范后继。 -/
-theorem Dj_stage_d.pullback_successor_l (Z : M.Models ZF)
-    {d Y B e V D X U c A R j D' X' U' i : M.Domain}
+theoremₛ Dj_stage_d.pullback_successor_l (Z)
+    {d Y B e V D X U c A R j D' X' U' i}
     (h₀ : Dj_stage_d d Y B) (h : Dj_stage_d D X U) (next : Dj_succ_d D X U D' X' U' i)
-    (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y B V)
+    (sy)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
-    (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) e V c R j sy.1 sx.2.1) (dd : Rd_entry_d d D j) :
+    (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) e V c R j sy.1 sx.2.1) (dd) :
     ∃ δ W P l, Dj_succ_d d Y B δ W P l ∧ Dj_stage_d δ W P := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z

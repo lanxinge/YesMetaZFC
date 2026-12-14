@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Coordinates
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Ord.OrderType
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意模型内集合良序的三元字典序
 
@@ -32,22 +32,22 @@ noncomputable def rw_lex_s : Delta0BinarySchema 2 where
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_triple0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.disj (rd_entry0_delta_l ..)
       (.conj (.atom _ _ _) (.disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (rd_entry0_delta_l ..))))))))))))
-theorem rw_lex_sat_l (hE : Extensional M) (ρ : Env M 2) (p q : M.Domain) :
+theoremₛ rw_lex_sat_l (hE : Extensional M) (ρ : Env M 2) (p q : M.Domain) :
     rw_lex_s.toBinarySchema.denote ρ p q ↔ Rw_lex_d (ρ.bound 0) (ρ.bound 1) p q := by
   simp only [schema_eval, rw_lex_s, Rw_lex_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, rd_triple0_sat_l hE,
     Formula.satisfies_extensionalEq_iff_eq hE, rd_entry0_sat_l hE]; rfl
 set_predicate Rw_lex_syntax_d / rw_lex_m (U R p q) in M satisfies rw_lex_anchor_read_l :=
   ⟪binary_pred_anchor_l[rw_lex_s.toBinarySchema] (consₛ(U,constₛ(1,R)), p, q, U)⟫
-@[simp] theorem rw_lex_closed_l {n} (U R p q : Term n)
+@[simp] theoremₛ rw_lex_closed_l {n} (U R p q : Term n)
     (hu : U.freeSupport = []) (hr : R.freeSupport = []) (hp : p.freeSupport = []) (hq : q.freeSupport = []) :
     (rw_lex_m U R p q).FreeClosed := binary_pred_closed_l _ _ _ _ (Fin.cases hu (fun _ => hr)) hp hq
-theorem rw_lex_delta_l {n} (U R p q : Term n) : (rw_lex_m U R p q).IsDelta0 := rw_lex_s.delta0.bind_l _
-theorem rw_lex_formula_l (hE : Extensional M) {n} (ρ : Env M n) (U R p q : Term n) :
+theoremₛ rw_lex_delta_l {n} (U R p q) : (rw_lex_m U R p q).IsDelta0 := rw_lex_s.delta0.bind_l _
+theoremₛ rw_lex_formula_l (hE) {n} (ρ : Env M n) (U R p q) :
     Formula.satisfies ρ (rw_lex_m U R p q) ↔ Rw_lex_d (U.eval ρ) (R.eval ρ) (p.eval ρ) (q.eval ρ) := by
   rw [rw_lex_m, binary_pred_sat_l, rw_lex_sat_l hE]; rfl
 
-theorem rw_lex_eq_l {U R p q a b c x y z : M.Domain} (hp : Rd_triple_d p a b c) (hq : Rd_triple_d q x y z) :
+theoremₛ rw_lex_eq_l {U R p q a b c x y z} (hp : Rd_triple_d p a b c) (hq : Rd_triple_d q x y z) :
     Rw_lex_d U R p q ↔ M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ M.mem x U ∧ M.mem y U ∧ M.mem z U ∧
       Po_lex_d (fun a b => Rd_entry_d a b R) a b c x y z := by
   constructor
@@ -58,22 +58,22 @@ theorem rw_lex_eq_l {U R p q a b c x y z : M.Domain} (hp : Rd_triple_d p a b c) 
   · rintro ⟨ha, hb, hc, hx, hy, hz, h⟩
     exact_pack ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩
 
-theorem rw_lex_irrefl_l (hKP : M.Models KP) {U R p : M.Domain}
+theoremₛ rw_lex_irrefl_l (hKP : M.Models KP) {U R p}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) : ¬ Rw_lex_d U R p p := by
   rintro ⟨a, ha, b, hb, c, hc, x, _, y, _, z, _, hp, hq, h⟩
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq hp
   exact h.elim (hr.linear.2.1.1 _ ha) (fun h => h.2.elim (hr.linear.2.1.1 _ hb) (fun h => hr.linear.2.1.1 _ hc h.2))
 
-theorem rw_lex_trans_l (hKP : M.Models KP) {U R p q r : M.Domain}
-    (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (h : Rw_lex_d U R p q) (g : Rw_lex_d U R q r) : Rw_lex_d U R p r := by
+theoremₛ rw_lex_trans_l (hKP) {U R p q r}
+    (hr) (h : Rw_lex_d U R p q) (g : Rw_lex_d U R q r) : Rw_lex_d U R p r := by
   obtain_dep ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩ := h
   obtain_dep ⟨x', _, y', _, z', _, s, hs, t, ht, v, hv, hq', hr', g⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq' hq
   exact_pack ⟨a, ha, b, hb, c, hc, s, hs, t, ht, v, hv, hp, hr', po_lex_trans_l
     (hr.linear.2.1.2 a ha x' hx s hs) (hr.linear.2.1.2 b hb y' hy t ht) (hr.linear.2.1.2 c hc z' hz v hv) h g⟩
 
-theorem rw_lex_compare_l (hKP : M.Models KP) {U R p q : M.Domain}
-    (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp : Rw_tuple_d U p) (hq : Rw_tuple_d U q) :
+theoremₛ rw_lex_compare_l (hKP) {U R p q}
+    (hr) (hp : Rw_tuple_d U p) (hq : Rw_tuple_d U q) :
     p = q ∨ Rw_lex_d U R p q ∨ Rw_lex_d U R q p := by
   obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := hp
   obtain_dep ⟨x, hx, y, hy, z, hz, hq⟩ := hq
@@ -95,8 +95,8 @@ theorem rw_lex_compare_l (hKP : M.Models KP) {U R p q : M.Domain}
   · exact Or.inr (Or.inl (go (Or.inl he)))
   · exact Or.inr (Or.inr (back (Or.inl he)))
 
-theorem rw_lex_min_l (hKP : M.Models KP) {U R X : M.Domain}
-    (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hx : ∀ p, M.mem p X → Rw_tuple_d U p)
+theoremₛ rw_lex_min_l (hKP) {U R X}
+    (hr) (hx : ∀ p, M.mem p X → Rw_tuple_d U p)
     (hn : ∃ p, M.mem p X) : Po_min_d (Rw_lex_d U R) X := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   have total (i : Fin 3) p (hp : M.mem p X) : ∃ a, Pn_proj_d i U p a := by

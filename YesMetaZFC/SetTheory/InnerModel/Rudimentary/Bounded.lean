@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # Jensen 运算图的有界表示
 
@@ -28,10 +28,10 @@ noncomputable def Ri_valid_d (p : M.Domain) : Prop := ∃ a b, KPair_d M p a b
 set_predicate Ri_valid_bounds_d / ri_valid_m (p) in M satisfies ri_valid_read_l :=
   ⟪∃ s ∈ p, ∃ a ∈ s, ∃ t ∈ p, ∃ b ∈ t, kpair0_sat_l(p, a, b)⟫
 
-theorem ri_valid_delta_l {n} (p : Term n) : (ri_valid_m p).IsDelta0 :=
+theoremₛ ri_valid_delta_l {n} (p : Term n) : (ri_valid_m p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
 
-theorem ri_valid_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p : Term n) :
+theoremₛ ri_valid_sat_l (hE : Extensional M) .. (ρ : Env M n) (p) :
     Formula.satisfies ρ (ri_valid_m p) ↔ Ri_valid_d (p.eval ρ) := by
   rw [ri_valid_read_l hE, Ri_valid_bounds_d, Ri_valid_d]
   constructor
@@ -46,11 +46,11 @@ set_predicate Ri_guard_d / ri_guard_m (a b) in M using hE :=
   ⟪if (match k with | .mid | .last | .range => true | _ => false) then ri_valid_sat_l(a)
     else (if (match k with | .mem => true | _ => false) then a ∈ b else ⊤)⟫
 
-@[simp] theorem ri_guard_closed_l {n} (k : Ri_sym) (a b : Term n)
+@[simp] theoremₛ ri_guard_closed_l {n} (k : Ri_sym) (a b : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) : (ri_guard_m k a b).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [ri_guard_m, Definitional.Formula.FreeClosed, ha, hb]
 
-theorem ri_guard_delta_l {n} (k : Ri_sym) (a b : Term n) : (ri_guard_m k a b).IsDelta0 := by
+theoremₛ ri_guard_delta_l .. (k a b) : (ri_guard_m k a b).IsDelta0 := by
   cases k <;> first | exact ri_valid_delta_l _ | exact .mem _ _ | exact .truth
 
 noncomputable def Ri_value_d : Ri_sym → M.Domain → M.Domain → M.Domain → M.Domain → Prop
@@ -81,12 +81,12 @@ noncomputable def ri_value_m {n} : Ri_sym → Term n → Term n → Term n → T
   | .mem, _, a, b, w => ri_mem_value_m a b w
   | .fibers, x, a, _, w => rd_fiber0_m x a w
 
-@[simp] theorem ri_value_closed_l {n} (k : Ri_sym) (x a b w : Term n)
-    (hx : x.freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hw : w.freeSupport = []) :
+@[simp] theoremₛ ri_value_closed_l .. (k) (x a b w : Term n)
+    (hx : x.freeSupport = []) (ha hb) (hw : w.freeSupport = []) :
     (ri_value_m k x a b w).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [ri_value_m, hx, ha, hb, hw]
 
-theorem ri_value_delta_l {n} (k : Ri_sym) (x a b w : Term n) : (ri_value_m k x a b w).IsDelta0 := by
+theoremₛ ri_value_delta_l .. (k x a b w) : (ri_value_m k x a b w).IsDelta0 := by
   cases k
   · exact kpair0_delta_l ..
   · exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_triple0_delta_l ..)))))
@@ -95,7 +95,7 @@ theorem ri_value_delta_l {n} (k : Ri_sym) (x a b w : Term n) : (ri_value_m k x a
   · exact .conj (.mem _ _) (kpair0_delta_l ..)
   · exact rd_fiber0_delta_l ..
 
-theorem ri_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Ri_sym) (x a b w : Term n) :
+theoremₛ ri_value_sat_l (hE) .. (ρ k x a b w) :
     Formula.satisfies ρ (ri_value_m k x a b w) ↔ Ri_value_d k (x.eval ρ) (a.eval ρ) (b.eval ρ) (w.eval ρ) := by
   cases k <;> simp only [ri_value_m, Ri_value_d, kpair0_sat_l hE, rd_fiber0_sat_l hE,
     ri_mid_value_sat_l hE, ri_last_value_sat_l hE, ri_range_value_sat_l hE, ri_mem_value_sat_l hE,
@@ -118,7 +118,7 @@ theorem ri_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Ri_sym) (x a
       obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
       exact ⟨s, hs, p, hp, h⟩
 
-theorem ri_total_l (hKP : M.Models KP) (k : Ri_sym) (x a b : M.Domain)
+theoremₛ ri_total_l (hKP : M.Models KP) (k) (x a b : M.Domain)
     (h : Ri_guard_d k a b) : ∃ w, Ri_value_d k x a b w := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have triple (p q r : M.Domain) : ∃ w, Rd_triple_d w p q r := by
@@ -133,7 +133,7 @@ theorem ri_total_l (hKP : M.Models KP) (k : Ri_sym) (x a b : M.Domain)
   | mem => exact (I.total a b).imp (fun _ hw => ⟨h, hw⟩)
   | fibers => balance [rd_fiber_exists_l]
 
-theorem ri_unique_l (hE : Extensional M) {k : Ri_sym} {x a b v w : M.Domain}
+theoremₛ ri_unique_l (hE) {k : Ri_sym} {x a b v w : M.Domain}
     (h : Ri_value_d k x a b v) (g : Ri_value_d k x a b w) : v = w := by
   have triple {v w a b c : M.Domain} (h : Rd_triple_d v a b c) (g : Rd_triple_d w a b c) : v = w := by
     obtain_dep ⟨p, hp, hv⟩ := h
@@ -152,7 +152,7 @@ theorem ri_unique_l (hE : Extensional M) {k : Ri_sym} {x a b v w : M.Domain}
   | mem => exact kpair_unique_l M hE h.2 g.2
   | fibers => exact hE.eq_of_same_members v w (fun t => (h t).trans (g t).symm)
 
-theorem ri_guard_of_value_l {k : Ri_sym} {x a b w : M.Domain} (h : Ri_value_d k x a b w) :
+theoremₛ ri_guard_of_value_l {k : Ri_sym} {x a b w : M.Domain} (h : Ri_value_d k x a b w) :
     Ri_guard_d k a b := by
   cases k with
   | prod | fibers => trivial
@@ -170,15 +170,15 @@ set_predicate Ri_image_bounds_d / ri_image_m (x y W) in M using hE satisfies ri_
     (∀ a ∈ (if (ri_left_l k true false) then x else y), ∀ b ∈ (if (ri_right_l k true false) then x else y),
       ri_guard_sat_l[k] (a, b) → ∃ t ∈ W, ri_value_sat_l[k] (x, a, b, t))⟫
 
-@[simp] theorem ri_image_closed_l {n} (k : Ri_sym) (x y W : Term n)
-    (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hW : W.freeSupport = []) :
+@[simp] theoremₛ ri_image_closed_l .. (k) (x y W : Term n)
+    (hx) (hy : y.freeSupport = []) (hW : W.freeSupport = []) :
     (ri_image_m k x y W).FreeClosed := by balance [ri_image_m_freeClosed]
 
-theorem ri_image_delta_l {n} (k : Ri_sym) (x y W : Term n) : (ri_image_m k x y W).IsDelta0 :=
+theoremₛ ri_image_delta_l {n} (k x y W) : (ri_image_m k x y W).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (ri_value_delta_l ..))))
     (.forallMem _ (.forallMem _ (.imp (ri_guard_delta_l ..) (.existsMem _ (ri_value_delta_l ..)))))
 
-theorem ri_image_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Ri_sym) (x y W : Term n) :
+theoremₛ ri_image_sat_l (hKP) {n} (ρ k x y W) :
     Formula.satisfies ρ (ri_image_m k x y W) ↔ Ri_image_d k (x.eval ρ) (y.eval ρ) (W.eval ρ) := by
   have hl : (if ri_left_l k true false then x.eval ρ else y.eval ρ) =
       ri_left_l k (x.eval ρ) (y.eval ρ) := by cases k <;> rfl
@@ -197,7 +197,7 @@ theorem ri_image_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Ri_sym) (x y 
 noncomputable def ri_symbol_l : Ri_sym → Rd_sym
   | .prod => .prod | .mid => .mid | .last => .last | .range => .range | .mem => .mem | .fibers => .fibers
 
-theorem ri_image_value_l (k : Ri_sym) (x y z W : M.Domain) :
+theoremₛ ri_image_value_l (k) (x y z W : M.Domain) :
     Ri_image_d k x y W ↔ Rd_fun_d (ri_symbol_l k) x y z W := by
   apply forall_congr'
   intro t

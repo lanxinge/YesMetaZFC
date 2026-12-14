@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
 import YesMetaZFC.SetTheory.Card.Properties.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.KP.Ordinal
 
 /-! # 连续共尾列，可在非极限项指定稠密集合 -/
@@ -23,7 +23,7 @@ private set_predicate Cf_normal_step_d / cf_normal_step_m (S f F x) in M using I
         ∀ y ∈ x, ¬ Cf_normal_pick_d(S,f,F,i,y)))⟫
 
 /-- 以给定共尾列为下界，在非极限位置取指定集合的下一点，在极限位置取并。 -/
-theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
+theoremₛ cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
     (cf : M.IsCofinality I κ α) (sub : M.MemberSubset S α)
     (un : ∀ x, M.mem x α → ∃ y, M.mem y S ∧ M.mem x y) :
     ∃ g, M.IsCofinalOrdinalSequence I g κ α ∧ M.IsContinuousOrdinalSequence I g κ ∧
@@ -42,7 +42,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
   have exists' F (below : M.IsSequenceInBelow I F κ α) :
       ∃ x, φ.denote ρ F x ∧ M.mem x α ∧ ∀ y, φ.denote ρ F y → y = x := by
     obtain ⟨_,i,ik,io,ff'⟩ := below
-    obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I ff'.1 ff'.2.1
+    obtainₛ R, rr := ⟪ranₛ(F)⟫
     obtain ⟨d,dα,db⟩ := (cf.range_bounded_of_domain_mem Z I ik ff' rr).exists_bound
     have data v (vR : M.mem v R) : M.mem v α :=
       ((rr v).mp vR).elim fun _ p => ff'.output_mem_of_pairMember p
@@ -53,7 +53,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
       obtain ⟨j,jd,c⟩ := (sat F z).mp h
       exact (jd.eq Z.1 ff'.2.1) ▸ c
     by_cases li : M.IsLimitOrdinal i
-    · obtain ⟨x,xu⟩ := KP.exists_union kp R
+    · obtainₛ x, xu := ⟪⋃R⟫
       have xo := Structure.IsOrdinal.of_union kp xu (fun v vR => ao.mem (data v vR))
       have xa := ordinal_down_l kp xo ao (fun a ax => by
         obtain ⟨v,vR,av⟩ := (xu a).mp ax
@@ -64,12 +64,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
       intro y hy
       exact Z.1.eq_of_same_members y x (fun a =>
         (((read y hy).resolve_right (fun h => h.1 li)).2 a).trans (hx a).symm)
-    · let ψ : UnarySchema 4 := {code := closedₛ (cf_normal_pick_m (𝒞 := 𝒞)
-        (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-      let η := ρ.push F |>.push i
-      have sat' x : ψ.denote η x ↔ Cf_normal_pick_d I S f F i x := readₛ cf_normal_pick_sat_l I ..
-      obtain ⟨A,aa⟩ := ZF.separation_exists_d Z ψ η α
-      have a_view x := (aa x).trans (and_congr_right fun _ => sat' x)
+    · obtainₛ A, a_view := ⟪x ∈ α | Cf_normal_pick_d(S, f, F, i, x)⟫ using I
       obtain ⟨y,yα,iy⟩ := ff.2.2 i ik
       have hi : ∃ x, M.mem x A := by
         have up {a} (ad : d = a ∨ M.mem d a) (ya : y = a ∨ M.mem y a) (aα : M.mem a α) :
@@ -113,7 +108,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
     obtain ⟨F,res,row⟩ := read j y jy
     exact ((row.resolve_left (fun h => non h.1)).2.1).2.2 i x ((res.2 i x).mpr ⟨ij,ix⟩)
   have succ {i} (ik : M.mem i κ) : ∃ j, M.mem j κ ∧ M.SuccessorOf j i := by
-    obtain ⟨j,s⟩ := KP.exists_successor kp i
+    obtainₛ j, s := ⟪succₛ(i)⟫
     obtain ⟨k,kk,ik'⟩ := kl.2.2 i ik
     exact ⟨j,ordinal_down_l kp (KP.successor_isOrdinal kp (ko.mem ik) s) ko
       (fun x hx => ((s x).mp hx).elim ((ko.mem kk).transitive i ik' x)
@@ -136,7 +131,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
       obtain ⟨v,vα,kv⟩ := gf.2.2 k kk
       exact (union x).mpr ⟨k,v,(res.2 k v).mpr ⟨kj,kv⟩,inc_succ s.predecessor_mem ix kv (nonlim s)⟩
     · balance [inc_succ]⟩
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I gf.1 gf.2.1
+  obtainₛ R, rr := ⟪ranₛ(g)⟫
   refine ⟨g,⟨al,inc,⟨ao,ord,R,rr,?_⟩,fun _ _ _ e => gf.output_mem_of_pairMember e⟩,
     ⟨ord,?_⟩,fun i x ix h => ?_⟩
   · intro x
@@ -155,7 +150,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
   · rintro i ik x ⟨lim,ix⟩
     obtain ⟨F,res,row⟩ := read i x ix
     have fF := res.isSetFunctionFromTo gf (ko.transitive i ik)
-    obtain ⟨U,uu⟩ := ZF.exists_range_of_setFunction Z I fF.1 fF.2.1
+    obtainₛ U, uu := ⟪ranₛ(F)⟫
     exact ⟨F,U,res,uu,fun a =>
       ((row.resolve_right (fun h => h.1 lim)).2 a).trans
         ⟨fun ⟨j,y,jy,ay⟩ => ⟨y,(uu y).mpr ⟨j,jy⟩,ay⟩,
@@ -165,7 +160,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
 
 
 /-- 读出连续共尾列在非零极限位置的实际共尾初段。 -/
-theorem cf_normal_prefix_l {κ α f i β}
+theoremₛ cf_normal_prefix_l {κ α f i β}
     (cf : M.IsCofinalOrdinalSequence I f κ α) (normal : M.IsContinuousOrdinalSequence I f κ)
     (lim : M.IsLimitOrdinal i) (ib : M.PairMember I i β f) :
     ∃ F R, M.IsRestrictionOf I F f i ∧ M.IsRangeOf I R F ∧ M.IsCofinalOrdinalSequence I F i β := by

@@ -15,7 +15,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZFC
 
-theorem mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d κ H X α Y)
+theoremₛ mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d κ H X α Y)
     (params : Fn0_d D Y f) : ∃ g, Fn0_d D X g ∧ ∀ i a, Rd_entry_d i a g →
       Fn0_d κ H a ∧ ∀ y, Rd_entry_d i y f → Rd_entry_d α y a := by
   let ρ : Env M 4 := ⟨Fin.cases α (Fin.cases f (Fin.cases H (fun _ => κ))), fun _ => H⟩
@@ -51,7 +51,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem mh_eval_elementary_l {ω χ c d H R X S κ α Y : M.Domain}
+theoremₛ mh_eval_elementary_l {ω χ c d H R X S κ α Y}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hκ : M.mem κ X) (hα : M.mem α κ) (eval : Mh_eval_d κ H X α Y) :
@@ -68,7 +68,7 @@ theorem mh_eval_elementary_l {ω χ c d H R X S κ α Y : M.Domain}
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hbi : b ≠ i := fun eq => ir i (eq ▸ hib)
   obtain_dep ⟨m, G, k, build, read⟩ := mh_eval_program_l I hZF hω code.2.1 code.2.2 hb bound hb (ir b) (i := i)
-  obtain_dep ⟨E, space⟩ := ZF.exists_functionSpace hZF I ω H
+  obtainₛ E, space := ⟪ω ⟶ H⟫ using I
   obtain_dep ⟨p, pf, representatives⟩ := mh_representatives_l hZFC eval (fn0_of_function_l (ZF.modelsKP hZF) params)
   have pX := fn0_function_l (ZF.modelsKP hZF) pf
   have pH := pX.mono_target_l I sub.subset

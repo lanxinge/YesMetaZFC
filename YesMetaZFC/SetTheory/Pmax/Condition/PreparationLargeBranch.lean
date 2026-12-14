@@ -10,11 +10,11 @@ variable {M : Structure.{u}}
 private noncomputable def co_large_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 1 :=
   co_close_params_m n (mb_class_branch_m T R H (fun i => .bound i.castSucc) (.bound (Fin.last n)))
 
-private theorem co_large_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
+private theoremₛ co_large_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
     (co_large_branch_m T R H).FreeClosed := co_close_params_closed_l _
       (mb_class_branch_closed_l T R H (fun i => .bound i.castSucc) (.bound (Fin.last n)) (fun _ => rfl) rfl)
 
-private theorem co_large_branch_valid_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
+private theoremₛ co_large_branch_valid_l .. (T R H) :
     Co_large_formula_d.{u} (co_large_branch_m T R H) := by
   intro E CE w σ θ Y hw wθ lim cf _ layer ny ρ small
   let Z := ZFC.models_zf_l CE
@@ -46,7 +46,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个大壳泛型中的高度是原序数的检查值，树参数遍历全部迫后元素。 -/
-theorem co_large_slice_branch_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
+theoremₛ co_large_slice_branch_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
     (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
     (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ) (layer : H_d I θ H)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H j)

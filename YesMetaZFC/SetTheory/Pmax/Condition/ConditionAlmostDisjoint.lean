@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem co_ad_height_omega_l {L : Structure.{u}} (k : L.Models KP) {w κ : L.Domain}
+private theoremₛ co_ad_height_omega_l {L : Structure.{u}} (k : L.Models KP) {w κ : L.Domain}
     (hw : L.IsOmega w) (height : L.IsHartogsNumber (kp_pair_l k) κ w) : L.mem w κ := by
   let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => w⟩
@@ -25,11 +25,11 @@ private theorem co_ad_height_omega_l {L : Structure.{u}} (k : L.Models KP) {w κ
 
 include Z in
 /-- 上一步运输过来的原规范族可在任意传递迭代行内重新用于 MA 编码。 -/
-theorem co_ad_native_code_l {L : Structure.{u}} (k : L.Models KP) (wf : WellFounded M.mem)
+theoremₛ co_ad_native_code_l .. (k) (wf : WellFounded M.mem)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a v, M.mem v (e a) ↔ ∃ b, L.mem b a ∧ e b = v)
-    (sep : Sep_schema_d L) {w κ V a x G B : L.Domain}
-    (hw : L.IsOmega w) (mw : M.IsOmega (e w)) (height : L.IsHartogsNumber (kp_pair_l k) κ w)
+    (sep : Sep_schema_d L) {w κ V a x G B}
+    (hw) (mw : M.IsOmega (e w)) (height)
     (pow : L.IsPowerSetOf V κ) (ma : Co_ma_le_d (kp_pair_l k) w κ)
     (aκ : L.MemberSubset a κ) (xw : L.MemberSubset x w) (norm : Co_ad_norm_d w κ a x G) :
     ∃ y, Co_code_real_d w B G y := by
@@ -42,8 +42,8 @@ theorem co_ad_native_code_l {L : Structure.{u}} (k : L.Models KP) (wf : WellFoun
   balance [co_ad_ma_code_l, height.1]
 
 /-- 直接取原条件的实数见证。构造只用条件的 KP、分离和相对 Hartogs 条款。 -/
-theorem Co_pmax_condition_d.ad_norm_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) :
+theoremₛ Co_pmax_condition_d.ad_norm_l {ω Ω z p} (P : Co_pmax_condition_d Z ω Ω z p)
+    (wf) (hw : M.IsOmega ω) :
     let L := smdl_structure_l I (R := P.R) P.src.1.2.1
     ∃ x G : L.Domain, Co_parameter_witness_d P.kpD P.w P.k P.a x ∧ Co_ad_norm_d P.w P.k P.a x G := by
   dsimp only
@@ -64,9 +64,8 @@ theorem Co_pmax_condition_d.ad_norm_l {ω Ω z p : M.Domain} (P : Co_pmax_condit
   exact ⟨x,G,⟨ak,xw,S,seed,count⟩,g⟩
 
 /-- 从原条件的 MA 及有界算术直接编码任意内部序数子集。 -/
-theorem Co_pmax_condition_d.ad_code_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    {x G B : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain}
+theoremₛ Co_pmax_condition_d.ad_code_l {ω Ω z p} (P wf hw)
+    {x G B}
     (witness : Co_parameter_witness_d P.kpD P.w P.k P.a x)
     (norm : Co_ad_norm_d P.w P.k P.a x G) :
     ∃ y, Co_code_real_d P.w B G y := by
@@ -82,13 +81,13 @@ theorem Co_pmax_condition_d.ad_code_l {ω Ω z p : M.Domain} (P : Co_pmax_condit
   exact co_ad_native_code_l Z P.kpD wf e ei full sep P.omega mw P.height pow ma witness.1 witness.2.1 norm
 
 /-- 一个实际原箭头把规范族、MA、分离及第一不可数序数一起送到同一传递迭代行。 -/
-theorem Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g : M.Domain}
-    (P : Co_pmax_condition_d Z ω Ω z p) (hw : M.IsOmega ω)
+theoremₛ Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g}
+    (P hw)
     (last : Smem_d I d Y S) (tr : M.TransitiveSet Y) (map : Smap_d I ω P.c d P.D Y j)
     (kk : Rd_entry_d P.k.val κ j) (ab : Rd_entry_d P.a.val b j)
-    {x G : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain}
+    {x G}
     (wit : Co_parameter_witness_d P.kpD P.w P.k P.a x)
-    (norm : Co_ad_norm_d P.w P.k P.a x G) (gg : Rd_entry_d G.val g j) :
+    (norm) (gg : Rd_entry_d G.val g j) :
     let N := smdl_structure_l I (R := S) last.1.2.1
     let k := map.native_models_l Z hw P.src.1 last.1 P.kpD
     let η : N.Domain := ⟨κ,map.1.1.output_mem_of_pairMember kk⟩
@@ -142,13 +141,10 @@ theorem Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g : M.Domain}
     sub 2 1 wit.1,sub 3 0 wit.2.1,nat⟩
 
 /-- 读出原规范族在实际末箭头下的像。 -/
-theorem Co_pmax_condition_d.ad_norm_end_l {ω Ω z p d Y S j κ b g : M.Domain}
-    (P : Co_pmax_condition_d Z ω Ω z p) (hw : M.IsOmega ω)
-    (last : Smem_d I d Y S) (tr : M.TransitiveSet Y) (map : Smap_d I ω P.c d P.D Y j)
-    (kk : Rd_entry_d P.k.val κ j) (ab : Rd_entry_d P.a.val b j)
-    {x G : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain}
-    (wit : Co_parameter_witness_d P.kpD P.w P.k P.a x)
-    (norm : Co_ad_norm_d P.w P.k P.a x G) (gg : Rd_entry_d G.val g j) :
+theoremₛ Co_pmax_condition_d.ad_norm_end_l ..
+    (P) (hw : M.IsOmega ω)
+    (last tr map kk ab)
+    (wit norm gg) :
     Co_ad_norm_d ω κ b x.val g := by
   obtain_dep ⟨wY,xY,_,_,_,_,_,_,native⟩ := P.ad_code_row_l Z hw last tr map kk ab wit norm gg
   let N := smdl_structure_l I (R := S) last.1.2.1
@@ -158,15 +154,14 @@ theorem Co_pmax_condition_d.ad_norm_end_l {ω Ω z p d Y S j κ b g : M.Domain}
   balance [co_ad_norm_image_l k, ZF.modelsKP, smem_full_l]
 
 /-- 同高度同参数的两条真实末箭头，对同一原规范族给出同一个实际末端图。 -/
-theorem Co_pmax_condition_d.ad_end_agree_l {ω Ω z p d e Y V S T j l κ b g h : M.Domain}
-    (P : Co_pmax_condition_d Z ω Ω z p) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ Co_pmax_condition_d.ad_end_agree_l {ω Ω z p d e Y V S T j l κ b g h}
+    (P wf hw)
     (left : Smem_d I d Y S) (right : Smem_d I e V T) (trY : M.TransitiveSet Y) (trV : M.TransitiveSet V)
     (jl : Smap_d I ω P.c d P.D Y j) (jr : Smap_d I ω P.c e P.D V l)
     (k₀ : Rd_entry_d P.k.val κ j) (k₁ : Rd_entry_d P.k.val κ l)
     (a₀ : Rd_entry_d P.a.val b j) (a₁ : Rd_entry_d P.a.val b l)
-    {x G : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain}
-    (witness : Co_parameter_witness_d P.kpD P.w P.k P.a x)
-    (norm : Co_ad_norm_d P.w P.k P.a x G) (gg : Rd_entry_d G.val g j) (hh : Rd_entry_d G.val h l) : g = h := by
+    {x G}
+    (witness norm gg) (hh : Rd_entry_d G.val h l) : g = h := by
   let L := smdl_structure_l I (R := P.R) P.src.1.2.1
   let k := ZF.modelsKP Z
   let f : L.Domain → M.Domain := Subtype.val

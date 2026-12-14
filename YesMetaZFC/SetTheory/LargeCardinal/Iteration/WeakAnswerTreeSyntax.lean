@@ -20,7 +20,7 @@ set_predicate It_branch_native_d / it_branch_m (α T B) in M satisfies it_branch
     (∀ i j, esp_entry(i, j, T) → j ∈ B → i ∈ B) ∧
     (∀ i ∈ α, ∃ j ∈ B, esp_eq(i, j) ∨ i ∈ j)⟫
 
-theorem it_branch_sat_l (hE : Extensional M) {d} (η : Env M d) (α T B : Term d) :
+theoremₛ it_branch_sat_l (hE : Extensional M) {d} (η : Env M d) (α T B : Term d) :
     Formula.satisfies η (it_branch_m α T B) ↔ It_branch_d (α.eval η) (T.eval η) (B.eval η) := by
   simp (disch := assumption) only [it_branch_read_l, It_branch_native_d]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.subset, h.chain, h.down, h.cofinal⟩⟩
@@ -32,7 +32,7 @@ set_predicate It_embedding_native_d / it_embedding_m (ω B Q G a N W P) in M usi
     ∀ i j f u v, It_map_d(G, i, j, f) → esp_entry(i, u, P) → esp_entry(j, v, P) →
       ∀ x y z, esp_entry(x, y, f) → esp_entry(y, z, v) → esp_entry(x, z, u)⟫
 
-theorem it_embedding_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+theoremₛ it_embedding_kp_sat_l (K : M.Models KP) .. (η) (ω B Q G a N W P : Term d) :
     Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
       It_embedding_d (kp_pair_l K) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
   rw [it_embedding_read_l K]
@@ -41,7 +41,7 @@ theorem it_embedding_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_embedding_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+theoremₛ it_embedding_sat_l .. (η ω B Q G a N W P) :
     Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
       It_embedding_d I (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
   balance [it_embedding_kp_sat_l]
@@ -51,13 +51,13 @@ set_predicate It_cone_native_d / it_cone_m (ω B Q G a N W P) in M using K, K.1 
   ⟪it_embedding_kp_sat_l(ω, B, Q, G, a, N, W, P) ∧
     (∀ y ∈ N, ∃ i f x, esp_entry(i, f, P) ∧ esp_entry(x, y, f))⟫
 
-theorem it_cone_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+theoremₛ it_cone_kp_sat_l (K) .. (η ω B Q G a N W P) :
     Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
       It_cone_d (kp_pair_l K) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
   simp only [it_cone_read_l K, It_cone_native_d]
   exact ⟨fun ⟨a, b⟩ => ⟨a, b⟩, fun h => ⟨h.toIt_embedding_d, h.cover⟩⟩
 
-theorem it_cone_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+theoremₛ it_cone_sat_l .. (η ω B Q G a N W P) :
     Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
       It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
   balance [it_cone_kp_sat_l]
@@ -68,7 +68,7 @@ set_predicate Wi_limit_native_d / wi_limit_m (ω B Q G c N W P) in M using hZF, 
     it_cone_sat_l(ω, B, Q, G, c, N, W, P) ∧
     (∀ i f, esp_entry(i, f, P) ↔ i ∈ B ∧ It_project_d(r, i, f))⟫
 
-theorem wi_limit_sat_l {d} (η : Env M d) (ω B Q G c N W P : Term d) :
+theoremₛ wi_limit_sat_l .. (η) (ω B Q G c N W P : Term d) :
     Formula.satisfies η (wi_limit_m ω B Q G c N W P) ↔
       Wi_limit_d hZF (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (c.eval η) (N.eval η) (W.eval η) (P.eval η) := by
   simp only [wi_limit_read_l hZF, Wi_limit_native_d, Wi_limit_d]
@@ -100,7 +100,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
     ⌜wf_rel_m⌝ₚ(⌜N⌝ₛ, ⌜W⌝ₛ)⟫
 derive_free_closed wi_limit_tree_m
 
-theorem wi_limit_tree_sat_l {d} (η : Env M d) (ω B T Q G c N W P : Term d) :
+theoremₛ wi_limit_tree_sat_l {d} (η : Env M d) (ω B T Q G c N W P : Term d) :
     Formula.satisfies η (wi_limit_tree_m ω B T Q G c N W P) ↔
       Wi_limit_tree_d hZF (ω.eval η) (B.eval η) (T.eval η) (Q.eval η) (G.eval η)
         (c.eval η) (N.eval η) (W.eval η) (P.eval η) := by
@@ -136,7 +136,7 @@ variable (I : kpair_convention_l.Interpretation M)
         ⌜rd_entry0_m⌝ₚ(x,y,⌜T⌝ₛ))⟫
 derive_free_closed di_elementary_m
 
-theorem di_elementary_sat_l {d} (hE : Extensional M) (η : Env M d)
+theoremₛ di_elementary_sat_l {d} (hE : Extensional M) (η : Env M d)
     (ω L A p T R : Term d) :
     Formula.satisfies η (di_elementary_m ω L A p T R) ↔
       Di_elementary_d I (ω.eval η) (L.eval η) (A.eval η) (p.eval η)
@@ -166,7 +166,7 @@ set_predicate Wi_state_native_d / wi_state_m (ω α T Q G a A S P) in M using I,
     shd_le(X, ω)) ∧
     it_embedding_sat_l(ω, α, Q, G, a, A, S, P)⟫
 
-theorem wi_state_sat_l {d} (η : Env M d) (ω α T Q G a A S P : Term d) :
+theoremₛ wi_state_sat_l {d} (η : Env M d) (ω α T Q G a A S P : Term d) :
     Formula.satisfies η (wi_state_m ω α T Q G a A S P) ↔
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (a.eval η) (A.eval η) (S.eval η) (P.eval η) := by
   simp only [wi_state_read_l hZF, Wi_state_native_d]
@@ -177,7 +177,7 @@ set_predicate Wi_keep_native_d / wi_keep_m (Q G P Q' G' P') in M satisfies wi_ke
     (∀ i j f, It_map_d(G, i, j, f) → It_map_d(G', i, j, f)) ∧
     (∀ i f, esp_entry(i, f, P) → esp_entry(i, f, P'))⟫
 
-theorem wi_keep_sat_l (hE : Extensional M) {d} (η : Env M d) (Q G P Q' G' P' : Term d) :
+theoremₛ wi_keep_sat_l (hE : Extensional M) .. (η) (Q G P Q' G' P' : Term d) :
     Formula.satisfies η (wi_keep_m Q G P Q' G' P') ↔
       Wi_keep_d (Q.eval η) (G.eval η) (P.eval η) (Q'.eval η) (G'.eval η) (P'.eval η) := by
   simp (disch := assumption) only [wi_keep_read_l, Wi_keep_native_d, Wi_keep_d]
@@ -185,14 +185,14 @@ theorem wi_keep_sat_l (hE : Extensional M) {d} (η : Env M d) (Q G P Q' G' P' : 
 set_predicate Wi_at_native_d / wi_at_m (H i T Q G P) in M satisfies wi_at_read_l :=
   ⟪∃ s, esp_entry(i, s, H) ∧ Rd_quad_d(s, T, Q, G, P)⟫
 
-theorem wi_at_sat_l (hE : Extensional M) {d} (η : Env M d) (H i T Q G P : Term d) :
+theoremₛ wi_at_sat_l (hE) .. (η) (H i T Q G P : Term d) :
     Formula.satisfies η (wi_at_m H i T Q G P) ↔ Wi_at_d (H.eval η) (i.eval η) (T.eval η) (Q.eval η) (G.eval η) (P.eval η) := by
   simp (disch := assumption) only [wi_at_read_l, Wi_at_native_d, Wi_at_d]
 
 set_predicate Wi_past_native_d / wi_past_m (H Q G P) in M satisfies wi_past_read_l :=
   ⟪∀ i U Q' G' P', wi_at_sat_l(H, i, U, Q', G', P') → wi_keep_sat_l(Q', G', P', Q, G, P)⟫
 
-theorem wi_past_sat_l (hE : Extensional M) {d} (η : Env M d) (H Q G P : Term d) :
+theoremₛ wi_past_sat_l (hE) .. (η H Q G P) :
     Formula.satisfies η (wi_past_m H Q G P) ↔ Wi_past_d (H.eval η) (Q.eval η) (G.eval η) (P.eval η) := by
   simp (disch := assumption) only [wi_past_read_l, Wi_past_native_d, Wi_past_d]
 
@@ -203,7 +203,7 @@ set_predicate Wi_history_native_d / wi_history_m (ω a A S α D H) in M using hZ
     (∀ i j T Q G P U Q' G' P', i ∈ j → wi_at_sat_l(H, i, T, Q, G, P) →
     wi_at_sat_l(H, j, U, Q', G', P') → wi_keep_sat_l(Q, G, P, Q', G', P'))⟫
 
-theorem wi_history_sat_l {d} (η : Env M d) (ω a A S α D H : Term d) :
+theoremₛ wi_history_sat_l .. (η) (ω a A S α D H : Term d) :
     Formula.satisfies η (wi_history_m ω a A S α D H) ↔
       Wi_history_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (α.eval η) (D.eval η) (H.eval η) := by
   simp only [wi_history_read_l hZF, Wi_history_native_d]
@@ -223,7 +223,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem wi_chain_past_l {ω D H : M.Domain} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
+theoremₛ wi_chain_past_l {ω D H} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
     (rows : ∀ i s, Rd_entry_d i s H → ∃ T Q G P, Rd_quad_d s T Q G P)
     (step : ∀ i j T Q G P U Q' G' P', M.SuccessorOf j i →
       Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P') :
@@ -284,7 +284,7 @@ set_predicate It_wf_branch_native_d / it_wf_branch_m (ω α T Q G B) in M using 
     Smdl_d(c, C, V) ∧
     Wf_rel_d(C, V))⟫
 
-theorem it_wf_branch_sat_l {d} (η : Env M d) (ω α T Q G B : Term d) :
+theoremₛ it_wf_branch_sat_l {d} (η : Env M d) (ω α T Q G B : Term d) :
     Formula.satisfies η (it_wf_branch_m ω α T Q G B) ↔
       It_wf_branch_d hZF (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (B.eval η) := by
   simp only [it_wf_branch_read_l hZF, It_wf_branch_native_d, It_wf_branch_d]
@@ -303,7 +303,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 set_predicate Wi_tree_native_d / wi_tree_m (t T Q G E L) in M satisfies wi_tree_read_l :=
   ⟪∃ p, eb_pair(p, E, L) ∧ Rd_quad_d(t, T, Q, G, p)⟫
 
-theorem wi_tree_sat_l (hE : Extensional M) {d} (η : Env M d) (t T Q G E L : Term d) :
+theoremₛ wi_tree_sat_l (hE : Extensional M) {d} (η : Env M d) (t T Q G E L : Term d) :
     Formula.satisfies η (wi_tree_m t T Q G E L) ↔
       Wi_tree_d (t.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) := by
   simp (disch := assumption) only [wi_tree_read_l, Wi_tree_native_d, Wi_tree_d]
@@ -314,7 +314,7 @@ set_predicate Wi_success_native_d / wi_success_m (ω α t B Q G) in M using hZF,
     wi_limit_sat_l(ω, B, Q₀, G₀, c, N, W, F) ∧ It_map_d(G, ξ, α, j) ∧
     (∀ o, Formula.satisfies_isEmpty_iff(o) → esp_entry(o, j, F))⟫
 
-theorem wi_success_sat_l {d} (η : Env M d) (ω α t B Q G : Term d) :
+theoremₛ wi_success_sat_l .. (η) (ω α t B Q G : Term d) :
     Formula.satisfies η (wi_success_m ω α t B Q G) ↔
       Wi_success_d hZF (ω.eval η) (α.eval η) (t.eval η) (B.eval η) (Q.eval η) (G.eval η) := by
   simp only [wi_success_read_l hZF, Wi_success_native_d, Wi_success_d]
@@ -325,7 +325,7 @@ set_predicate Wi_continuous_native_d / wi_continuous_m (ω a A S α H Q' G') in 
     wi_limit_sat_l(ω, α, Q, G, c, N, W, F) ∧
     (∀ i j, i ∈ α → (It_map_d(G', i, α, j) ↔ esp_entry(i, j, F)))⟫
 
-theorem wi_continuous_sat_l {d} (η : Env M d) (ω a A S α H Q' G' : Term d) :
+theoremₛ wi_continuous_sat_l .. (η) (ω a A S α H Q' G' : Term d) :
     Formula.satisfies η (wi_continuous_m ω a A S α H Q' G') ↔
       Wi_continuous_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (α.eval η) (H.eval η) (Q'.eval η) (G'.eval η) := by
   simp only [wi_continuous_read_l hZF, Wi_continuous_native_d, Wi_continuous_d]
@@ -342,7 +342,7 @@ set_predicate Wi_continuous_tree_native_d / wi_continuous_tree_m (ω a A S α H 
     (∀ i j, i ∈ α →
     (It_map_d(G', i, α, j) ↔ esp_entry(i, j, F)))⟫
 
-theorem wi_continuous_tree_sat_l {d} (η : Env M d) (ω a A S α H Q' G' : Term d) :
+theoremₛ wi_continuous_tree_sat_l .. (η ω a A S α H Q' G') :
     Formula.satisfies η (wi_continuous_tree_m ω a A S α H Q' G') ↔
       Wi_continuous_tree_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η)
         (α.eval η) (H.eval η) (Q'.eval η) (G'.eval η) := by
@@ -354,7 +354,7 @@ set_predicate Wi_answer_native_d / wi_answer_m (ω a A S o s₀ α H t B s) in M
     ((esp_eq(α, o) ∧ esp_eq(B, o) ∧ esp_eq(s, s₀)) ∨ wi_success_sat_l(ω, α, t, B, Q, G) ∨
     (Formula.satisfies_isLimitOrdinal_iff(α) ∧ esp_eq(B, o) ∧ wi_continuous_sat_l(ω, a, A, S, α, H, Q, G)))⟫
 
-theorem wi_answer_sat_l {d} (η : Env M d) (ω a A S o s₀ α H t B s : Term d) :
+theoremₛ wi_answer_sat_l .. (η) (ω a A S o s₀ α H t B s : Term d) :
     Formula.satisfies η (wi_answer_m ω a A S o s₀ α H t B s) ↔ Wi_answer_d hZF
       (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η) (α.eval η) (H.eval η) (t.eval η) (B.eval η) (s.eval η) := by
   simp only [wi_answer_read_l hZF, Wi_answer_native_d, Wi_answer_d]
@@ -383,7 +383,7 @@ variable (hZF : M.Models ZF)
     (∀ o, ⌜Formula.isEmpty⌝ₚ(o) → ⌜rd_entry0_m⌝ₚ(o,j,F))⟫
 derive_free_closed wi_success_tree_m
 
-theorem wi_success_tree_sat_l {d} (η : Env M d) (ω α t B Q G : Term d) :
+theoremₛ wi_success_tree_sat_l {d} (η : Env M d) (ω α t B Q G : Term d) :
     Formula.satisfies η (wi_success_tree_m ω α t B Q G) ↔
       Wi_success_tree_d hZF (ω.eval η) (α.eval η) (t.eval η) (B.eval η)
         (Q.eval η) (G.eval η) := by
@@ -419,7 +419,7 @@ set_predicate Wi_answer_tree_native_d / wi_answer_tree_m (ω a A S o s₀ α H t
     (Formula.satisfies_isLimitOrdinal_iff(α) ∧ esp_eq(B, o) ∧
     wi_continuous_tree_sat_l(ω, a, A, S, α, H, Q, G)))⟫
 
-theorem wi_answer_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ α H t B s : Term d) :
+theoremₛ wi_answer_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ α H t B s : Term d) :
     Formula.satisfies η (wi_answer_tree_m ω a A S o s₀ α H t B s) ↔
       Wi_answer_tree_d hZF
         (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)

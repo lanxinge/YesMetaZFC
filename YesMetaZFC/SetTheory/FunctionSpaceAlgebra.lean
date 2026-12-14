@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 import YesMetaZFC.SetTheory.TaggedUnionConstruction
 import YesMetaZFC.SetTheory.Card.Basic
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness.Standard
 /-!
 # 函数集的代数等势
 本层收集基数指数律所需的模型内部函数集双射。所有变换都先由对象语言可定义关系生成
@@ -146,7 +146,7 @@ noncomputable def uncurryFunctionValue (𝒞 : OrderedPairConvention) : BinarySc
 end BinarySchema
 namespace Formula
 /-- 常值函数族映射模式的纸面解释。 -/
-theorem denote_constantFunctionValue_iff
+theoremₛ denote_constantFunctionValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
     (BinarySchema.constantFunctionValue 𝒞).denote
         env input output ↔
@@ -168,8 +168,8 @@ theorem denote_constantFunctionValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 函数族固定坐标求值模式的纸面解释。 -/
-theorem denote_familyEvaluationValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (row output : ℳ.Domain) :
+theoremₛ denote_familyEvaluationValue_iff
+    .. (𝕀 env) (row output : ℳ.Domain) :
     (BinarySchema.familyEvaluationValue 𝒞).denote
         env row output ↔
       ∃ function,
@@ -183,8 +183,8 @@ theorem denote_familyEvaluationValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 左坐标投影值关系的纸面解释。 -/
-theorem denote_leftFunctionProjectionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (argument output : ℳ.Domain) :
+theoremₛ denote_leftFunctionProjectionValue_iff
+    .. (𝕀) (env : Env ℳ 1) (argument output : ℳ.Domain) :
     (BinarySchema.leftFunctionProjectionValue 𝒞).denote
         env argument output ↔
       ∃ productValue rightValue,
@@ -200,8 +200,8 @@ theorem denote_leftFunctionProjectionValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 右坐标投影值关系的纸面解释。 -/
-theorem denote_rightFunctionProjectionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (argument output : ℳ.Domain) :
+theoremₛ denote_rightFunctionProjectionValue_iff
+    .. (𝕀 env argument output) :
     (BinarySchema.rightFunctionProjectionValue 𝒞).denote
         env argument output ↔
       ∃ productValue leftValue,
@@ -217,8 +217,8 @@ theorem denote_rightFunctionProjectionValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 逐点合并值关系的纸面解释。 -/
-theorem denote_combineFunctionCoordinatesValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (argument output : ℳ.Domain) :
+theoremₛ denote_combineFunctionCoordinatesValue_iff
+    .. (𝕀 env argument output) :
     (BinarySchema.combineFunctionCoordinatesValue 𝒞).denote
         env argument output ↔
       ∃ leftValue rightValue,
@@ -235,8 +235,8 @@ theorem denote_combineFunctionCoordinatesValue_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push]
   rfl
 /-- 展平单点值关系的纸面解释。 -/
-theorem denote_uncurriedFunctionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (productValue output : ℳ.Domain) :
+theoremₛ denote_uncurriedFunctionValue_iff
+    .. (𝕀 env) (productValue output : ℳ.Domain) :
     (BinarySchema.uncurriedFunctionValue 𝒞).denote
         env productValue output ↔
       ∃ leftValue rightValue innerFunction,
@@ -253,8 +253,8 @@ theorem denote_uncurriedFunctionValue_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push]
   rfl
 /-- 截面单点值关系的纸面解释。 -/
-theorem denote_functionSectionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (leftValue output : ℳ.Domain) :
+theoremₛ denote_functionSectionValue_iff
+    .. (𝕀 env) (leftValue output : ℳ.Domain) :
     (BinarySchema.functionSectionValue 𝒞).denote
         env leftValue output ↔
       ∃ productValue,
@@ -270,9 +270,9 @@ theorem denote_functionSectionValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 截面函数公式与纸面语义一致。 -/
-theorem satisfies_isFunctionSection_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (sectionFunction flat left base rightValue : Term depth) :
+theoremₛ satisfies_isFunctionSection_iff
+    .. {𝒞} (𝕀 hExt)
+    {depth} (env : Env ℳ depth) (sectionFunction flat left base rightValue : Term depth) :
     satisfies env (isFunctionSection 𝒞 sectionFunction flat left base rightValue) ↔
       ℳ.IsFunctionSection 𝕀 (sectionFunction.eval env) (flat.eval env) (left.eval env) (base.eval env) (rightValue.eval env) := by
   simp only [isFunctionSection, Structure.IsFunctionSection,
@@ -285,9 +285,9 @@ theorem satisfies_isFunctionSection_iff
     Term.eval_bound_two_push,
      Definitional.Term.eval_weaken]
 /-- 展平函数公式与纸面语义一致。 -/
-theorem satisfies_isFunctionUncurrying_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (input output product base : Term depth) :
+theoremₛ satisfies_isFunctionUncurrying_iff
+    .. {𝒞} (𝕀 hExt)
+    {depth} (env) (input output product base : Term depth) :
     satisfies env (isFunctionUncurrying 𝒞 input output product base) ↔
       ℳ.IsFunctionUncurrying 𝕀 (input.eval env) (output.eval env) (product.eval env) (base.eval env) := by
   simp only [isFunctionUncurrying, Structure.IsFunctionUncurrying,
@@ -301,8 +301,8 @@ theorem satisfies_isFunctionUncurrying_iff
     Term.eval_bound_four_push,
      Definitional.Term.eval_weaken]
 /-- 截面函数 schema 的纸面解释。 -/
-theorem denote_functionSection_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 3) (rightValue sectionFunction : ℳ.Domain) :
+theoremₛ denote_functionSection_iff
+    .. (𝕀 hExt) (env : Env ℳ 3) (rightValue sectionFunction : ℳ.Domain) :
     (BinarySchema.functionSection 𝒞).denote
         env rightValue sectionFunction ↔
       ℳ.IsFunctionSection 𝕀
@@ -313,8 +313,8 @@ theorem denote_functionSection_iff
     Term.eval_bound_four_push] using!
       satisfies_isFunctionSection_iff 𝕀 hExt ((env.push rightValue).push sectionFunction) (.bound 0) (.bound 2) (.bound 3) (.bound 4) (.bound 1)
 /-- 整体展平 schema 的纸面解释。 -/
-theorem denote_uncurryFunctionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_uncurryFunctionValue_iff
+    {ℳ} {𝒞} (𝕀 hExt env input output) :
     (BinarySchema.uncurryFunctionValue 𝒞).denote
         env input output ↔
       ℳ.IsFunctionUncurrying 𝕀
@@ -324,9 +324,9 @@ theorem denote_uncurryFunctionValue_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push] using!
       satisfies_isFunctionUncurrying_iff 𝕀 hExt ((env.push input).push output) (.bound 1) (.bound 0) (.bound 2) (.bound 3)
 /-- 左坐标投影公式与纸面语义一致。 -/
-theorem satisfies_isLeftFunctionProjection_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (function input source left : Term depth) :
+theoremₛ satisfies_isLeftFunctionProjection_iff
+    .. {𝒞} (𝕀 hExt)
+    {depth} (env) (function input source left : Term depth) :
     satisfies env (isLeftFunctionProjection 𝒞 function input source left) ↔
       ℳ.IsLeftFunctionProjection 𝕀 (function.eval env) (input.eval env) (source.eval env) (left.eval env) := by
   simp only [isLeftFunctionProjection,
@@ -340,9 +340,9 @@ theorem satisfies_isLeftFunctionProjection_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
      Definitional.Term.eval_weaken]
 /-- 右坐标投影公式与纸面语义一致。 -/
-theorem satisfies_isRightFunctionProjection_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (function input source right : Term depth) :
+theoremₛ satisfies_isRightFunctionProjection_iff
+    .. {𝒞} (𝕀 hExt)
+    {depth} (env) (function input source right : Term depth) :
     satisfies env (isRightFunctionProjection 𝒞 function input source right) ↔
       ℳ.IsRightFunctionProjection 𝕀 (function.eval env) (input.eval env) (source.eval env) (right.eval env) := by
   simp only [isRightFunctionProjection,
@@ -356,8 +356,8 @@ theorem satisfies_isRightFunctionProjection_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
      Definitional.Term.eval_weaken]
 /-- 值域拆分模式的纸面解释。 -/
-theorem denote_splitFunctionCodomainValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 3) (input output : ℳ.Domain) :
+theoremₛ denote_splitFunctionCodomainValue_iff
+    {ℳ} {𝒞} (𝕀 hExt env input output) :
     (BinarySchema.splitFunctionCodomainValue 𝒞).denote
         env input output ↔
       ℳ.IsFunctionCodomainSplit 𝕀 (env.bound 0) (env.bound 1) (env.bound 2)
@@ -374,8 +374,8 @@ theorem denote_splitFunctionCodomainValue_iff
     Term.eval_bound_six_push]
   rfl
 /-- 并定义域函数拆分模式的纸面解释。 -/
-theorem denote_splitFunctionDomainValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_splitFunctionDomainValue_iff
+    {ℳ} {𝒞} (𝕀 env input output) :
     (BinarySchema.splitFunctionDomainValue 𝒞).denote
         env input output ↔
       ℳ.IsFunctionDomainSplit 𝕀 (env.bound 0) (env.bound 1) input output := by
@@ -395,7 +395,7 @@ namespace ZF
 /--
 非空定义域上的常值函数把目标集模型内部地单射到相应函数集。
 -/
-theorem exists_constantFunctionInjection
+theoremₛ exists_constantFunctionInjection
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {space source target : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceNonempty : ∃ argument, ℳ.mem argument source) :
@@ -411,8 +411,7 @@ theorem exists_constantFunctionInjection
       hZF 𝕀 (Definitional.Project.BinarySchema.constantFunctionValue 𝒞)
       env
   · intro input hInput
-    rcases exists_constantFunction hZF 𝕀 hInput with
-      ⟨constant, hConstant, hPairs⟩
+    obtainₛ constant, hConstant, hPairs := ⟪source ↦ input⟫ using 𝕀 via hInput
     exact ⟨constant, (Definitional.Project.Formula.denote_constantFunctionValue_iff
         𝕀 hZF.1 env input constant).mpr
           ⟨hConstant, hPairs⟩⟩
@@ -436,10 +435,10 @@ theorem exists_constantFunctionInjection
 /--
 对一个共同定义域的函数族，在固定坐标逐点求值得到模型内部函数。
 -/
-theorem exists_functionFamilyEvaluation
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {family familyDomain rows space functionDomain target input : ℳ.Domain} (hFamily :
+theoremₛ exists_functionFamilyEvaluation
+    .. (hZF)
+    {𝒞} (𝕀)
+    {family familyDomain rows space functionDomain target input} (hFamily :
       ℳ.IsSetFunctionFromTo 𝕀 family familyDomain space) (hRowsSubset :
       ℳ.MemberSubset rows familyDomain) (hSpace :
       ℳ.IsFunctionSpace 𝕀 space functionDomain target) (hInput : ℳ.mem input functionDomain) :
@@ -499,11 +498,10 @@ theorem exists_functionFamilyEvaluation
 /--
 以函数集为值域的嵌套函数集，与笛卡尔积定义域上的平坦函数集等势。
 -/
-theorem equinumerous_nestedFunctionSpace
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {innerSpace sourceSpace targetSpace
-      left right product base : ℳ.Domain} (hInnerSpace :
+theoremₛ equinumerous_nestedFunctionSpace
+    .. (hZF)
+    {𝒞} (𝕀)
+    {innerSpace sourceSpace targetSpace left right product base} (hInnerSpace :
       ℳ.IsFunctionSpace 𝕀 innerSpace left base) (hSourceSpace :
       ℳ.IsFunctionSpace 𝕀 sourceSpace right innerSpace) (hProduct :
       ℳ.IsCartesianProduct 𝕀 product left right) (hTargetSpace :
@@ -823,16 +821,14 @@ theorem equinumerous_nestedFunctionSpace
 /--
 取值于笛卡尔积的函数集与两个坐标函数集的笛卡尔积等势。
 -/
-theorem equinumerous_functionSpaceIntoProduct
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sourceSpace leftSpace rightSpace targetProduct
-      source product left right : ℳ.Domain} (hSourceSpace :
+theoremₛ equinumerous_functionSpaceIntoProduct
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sourceSpace leftSpace rightSpace targetProduct source product left right} (hSourceSpace :
       ℳ.IsFunctionSpace 𝕀 sourceSpace source product) (hLeftSpace :
       ℳ.IsFunctionSpace 𝕀 leftSpace source left) (hRightSpace :
       ℳ.IsFunctionSpace 𝕀 rightSpace source right) (hTargetProduct :
-      ℳ.IsCartesianProduct 𝕀 targetProduct leftSpace rightSpace) (hProduct :
-      ℳ.IsCartesianProduct 𝕀 product left right) :
+      ℳ.IsCartesianProduct 𝕀 targetProduct leftSpace rightSpace) (hProduct) :
     ℳ.Equinumerous 𝕀 sourceSpace targetProduct := by
   let env : Env ℳ 3 := {
     bound := Fin.cases source <|
@@ -1172,15 +1168,13 @@ theorem equinumerous_functionSpaceIntoProduct
 /--
 不交并上的函数集与两个分量函数集的笛卡尔积等势。
 -/
-theorem equinumerous_functionSpaceOverUnion
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sourceSpace leftSpace rightSpace targetProduct
-      source left right target : ℳ.Domain} (hSourceSpace :
+theoremₛ equinumerous_functionSpaceOverUnion
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sourceSpace leftSpace rightSpace targetProduct source left right target} (hSourceSpace :
       ℳ.IsFunctionSpace 𝕀 sourceSpace source target) (hLeftSpace :
       ℳ.IsFunctionSpace 𝕀 leftSpace left target) (hRightSpace :
-      ℳ.IsFunctionSpace 𝕀 rightSpace right target) (hTargetProduct :
-      ℳ.IsCartesianProduct 𝕀 targetProduct leftSpace rightSpace) (hSourceUnion :
+      ℳ.IsFunctionSpace 𝕀 rightSpace right target) (hTargetProduct) (hSourceUnion :
       ℳ.IsUnionOfTwo source left right) (hDisjoint :
       ℳ.IsDisjoint left right) :
     ℳ.Equinumerous 𝕀 sourceSpace targetProduct := by
@@ -1192,10 +1186,8 @@ theorem equinumerous_functionSpaceOverUnion
     Definitional.Project.BinarySchema.splitFunctionDomainValue]
   · intro input hInput
     have hInputFunction := (hSourceSpace input).mp hInput
-    rcases exists_restriction hZF 𝕀 input left with
-      ⟨leftFunction, hLeftRestriction⟩
-    rcases exists_restriction hZF 𝕀 input right with
-      ⟨rightFunction, hRightRestriction⟩
+    obtainₛ leftFunction, hLeftRestriction := ⟪input ↾ left⟫ using 𝕀
+    obtainₛ rightFunction, hRightRestriction := ⟪input ↾ right⟫ using 𝕀
     rcases 𝕀.total leftFunction rightFunction with
       ⟨output, hOutputCode⟩
     exact ⟨output, (Definitional.Project.Formula.denote_splitFunctionDomainValue_iff
@@ -1278,9 +1270,7 @@ theorem equinumerous_functionSpaceOverUnion
         rightFunction, hRightFunctionMem, hOutputCode⟩
     have hLeftFunction := (hLeftSpace leftFunction).mp hLeftFunctionMem
     have hRightFunction := (hRightSpace rightFunction).mp hRightFunctionMem
-    rcases KP.exists_unionOfTwo (modelsKP hZF)
-        leftFunction rightFunction with
-      ⟨input, hInputUnion⟩
+    obtainₛ input, hInputUnion := ⟪leftFunction ∪ rightFunction⟫
     have hInputFunction :=
       hInputUnion.functionFromTo_of_disjoint
         hSourceUnion hDisjoint hLeftFunction hRightFunction
@@ -1332,10 +1322,10 @@ theorem equinumerous_functionSpaceOverUnion
           ⟨leftFunction, rightFunction,
             hLeftRestriction, hRightRestriction, hOutputCode⟩⟩
 /-- 空定义域上的函数集与任意单元素集等势。 -/
-theorem equinumerous_functionSpaceFromEmpty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {space source target singleton value : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceEmpty : ∀ member, ¬ ℳ.mem member source)
+theoremₛ equinumerous_functionSpaceFromEmpty
+    {ℳ} (hZF)
+    {𝒞} (𝕀)
+    {space source target singleton value} (hSpace) (hSourceEmpty : ∀ member, ¬ ℳ.mem member source)
     (hSingleton : ℳ.IsSingletonOf singleton value) :
     ℳ.Equinumerous 𝕀 space singleton := by
   have hEmptyFunction :
@@ -1373,14 +1363,13 @@ theorem equinumerous_functionSpaceFromEmpty
       simpa [hEq] using hEmptyFunction
   balance [exists_bijectionBetweenSingletons]
 /-- 取值于单元素集的函数集与该单元素集等势。 -/
-theorem equinumerous_functionSpaceIntoSingleton
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {space source target value : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hTarget : ℳ.IsSingletonOf target value) :
+theoremₛ equinumerous_functionSpaceIntoSingleton
+    {ℳ} (hZF)
+    {𝒞} (𝕀)
+    {space source target value} (hSpace) (hTarget : ℳ.IsSingletonOf target value) :
     ℳ.Equinumerous 𝕀 space target := by
   have hValue : ℳ.mem value target := (hTarget value).mpr rfl
-  rcases exists_constantFunction hZF 𝕀 hValue with
-    ⟨constant, hConstant, hConstantPairs⟩
+  obtainₛ constant, hConstant, hConstantPairs := ⟪source ↦ value⟫ using 𝕀 via hValue
   have hSpaceSingleton : ℳ.IsSingletonOf space constant := by
     intro function
     rw [hSpace function]
@@ -1405,7 +1394,7 @@ theorem equinumerous_functionSpaceIntoSingleton
       simpa [hEq] using hConstant
   balance [exists_bijectionBetweenSingletons]
 /-- 非空定义域到空值域的函数集为空，并因而与该空值域等势。 -/
-theorem equinumerous_functionSpaceIntoEmpty_of_nonempty
+theoremₛ equinumerous_functionSpaceIntoEmpty_of_nonempty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {space source target : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceNonempty : ∃ member, ℳ.mem member source)

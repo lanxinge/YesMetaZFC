@@ -20,11 +20,11 @@ private set_predicate Ja_pick_d / ja_pick_m (Q ι p n) in M :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
+theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ν)
     (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
     ∃ E, Ja_enum_d I ν α Q E := by
-  obtain_dep ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I α ν
+  obtainₛ D, hd := ⟪α × ν⟫ using I
   let φ : BinarySchema 2 := { code := closedₛ ja_pick_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => ι), fun _ => ι⟩
   have sat p n : φ.denote ρ p n ↔ Ja_pick_d Q ι p n := readₛ ja_pick_sat_l hZF.1 ..
@@ -42,21 +42,18 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
     intro p n _ hn
     obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp hn
     exact inj.1.output_mem_of_pairMember hxn)
-  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-    (rd_entry0_m (.bound 1) .newest (.bound 4))) }
-  let η : Env M 2 := ⟨Fin.cases u (fun _ => ι), fun _ => ι⟩
-  have psat p x : ψ.denote η p x ↔ ∃ n, Rd_entry_d p n u ∧ Rd_entry_d x n ι := by
-    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨r, fr, rs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := D) (target := Z) (by
+  obtainₛ r, fr, rs := ⟪p ∈ D ↦ x ∈ Z | ∃ n, Rd_entry_d(p, n, u) ∧ Rd_entry_d(x, n, ι)⟫ using I
+  case total =>
     intro p hp
     obtain_dep ⟨n, _, hpn⟩ := fu.2.1 p hp
     obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp (us p n hpn)
-    exact ⟨x, (psat p x).mpr ⟨n, hpn, hxn⟩⟩) (by
+    exact ⟨x, ⟨n, hpn, hxn⟩⟩
+  case unique =>
     intro p _ x y hx hy
-    obtain_dep ⟨n, hpn, hxn⟩ := (psat p x).mp hx
-    obtain_dep ⟨m, hpm, hym⟩ := (psat p y).mp hy
-    exact inj.2 x y n hxn ((fn0_function_l (ZF.modelsKP hZF) fu).1.2 p m n hpm hpn ▸ hym))
-    (fun p x _ hx => ((psat p x).mp hx).elim fun n hn => inj.1.input_mem_of_pairMember hn.2)
+    obtain_dep ⟨n, hpn, hxn⟩ := hx
+    obtain_dep ⟨m, hpm, hym⟩ := hy
+    exact inj.2 x y n hxn ((fn0_function_l (ZF.modelsKP hZF) fu).1.2 p m n hpm hpn ▸ hym)
+  case bound => exact fun p x _ hx => hx.elim fun n hn => inj.1.input_mem_of_pairMember hn.2
   have coordinates p i k (hp : KPair_d M p i k) (hr : ∃ x, Rd_entry_d p x r) : M.mem i α ∧ M.mem k ν := by
     obtain_dep ⟨x, hx⟩ := hr
     obtain_dep ⟨i', hi, k', hk, hp'⟩ := (hd p).mp (fr.input_mem_of_pairMember hx)
@@ -64,7 +61,7 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
     exact ⟨ei ▸ hi, ek ▸ hk⟩
   have typed p i k c X R x (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
       (hpx : Rd_entry_d p x r) : M.mem x X := by
-    obtain_dep ⟨n, hpn, hxn⟩ := (psat p x).mp ((rs p x).mp hpx).2
+    obtain_dep ⟨n, hpn, hxn⟩ := ((rs p x).mp hpx).2
     obtain_dep ⟨i', k', c', X', R', y, hp', hc', mx', hy, hyn, _⟩ := (sat p n).mp (us p n hpn)
     obtain_dep ⟨ei, ek⟩ := kpair_injective_l M hp' hp
     subst i' k'
@@ -83,27 +80,23 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
     subst c'
     obtain_dep ⟨ex, er⟩ := kpair_injective_l M mx' mx
     subst X' R'
-    exact (rs p x).mpr ⟨hpD, (psat p x).mpr ⟨n, hpn, (pick x hx hxk).symm ▸ hxk⟩⟩
+    exact (rs p x).mpr ⟨hpD, ⟨n, hpn, (pick x hx hxk).symm ▸ hxk⟩⟩
   have row i c X R (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X R) :
       ∃ e, Fn0_d ν X e ∧ It_project_d r i e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ν ∧ Rd_entry_d n x e := by
-    let χ : BinarySchema 2 := { code := closedₛ .existsE (.conj (kpair_m .newest (.bound 3) (.bound 2))
-      (rd_entry0_m .newest (.bound 1) (.bound 4))) }
-    let δ : Env M 2 := ⟨Fin.cases i (fun _ => r), fun _ => r⟩
-    have cs n x : χ.denote δ n x ↔ ∃ p, KPair_d M p i n ∧ Rd_entry_d p x r := by
-      simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-        kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1]; rfl
-    obtain_dep ⟨e, fe, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ν) (target := X) (by
+    obtainₛ e, fe, es := ⟪n ∈ ν ↦ x ∈ X | ∃ p, KPair_d(p, i, n) ∧ Rd_entry_d(p, x, r)⟫ using I
+    case total =>
       intro n hn
       obtain_dep ⟨p, hp⟩ := (I).total i n
       obtain_dep ⟨x, _, hpx⟩ := fr.2.2 p ((hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, n, hn, hp⟩)
-      exact ⟨x, (cs n x).mpr ⟨p, hp, hpx⟩⟩) (by
+      exact ⟨x, ⟨p, hp, hpx⟩⟩
+    case unique =>
       intro n _ x y hx hy
-      obtain_dep ⟨p, hp, hpx⟩ := (cs n x).mp hx
-      obtain_dep ⟨q, hq, hqy⟩ := (cs n y).mp hy
-      exact fr.1.2 p x y hpx (kpair_unique_l M hZF.1 hq hp ▸ hqy))
-      (fun n x _ hx => ((cs n x).mp hx).elim fun p hp => typed p i n c X R x hp.1 hc mx.1 hp.2)
+      obtain_dep ⟨p, hp, hpx⟩ := hx
+      obtain_dep ⟨q, hq, hqy⟩ := hy
+      exact fr.1.2 p x y hpx (kpair_unique_l M hZF.1 hq hp ▸ hqy)
+    case bound => exact fun n x _ hx => hx.elim fun p hp => typed p i n c X R x hp.1 hc mx.1 hp.2
     have project : It_project_d r i e := ⟨fe.1.1, fun n x => (es n x).trans
-      ⟨fun h => (cs n x).mp h.2, fun ⟨p, hp, hpx⟩ => ⟨(coordinates p i n hp ⟨x, hpx⟩).2, (cs n x).mpr ⟨p, hp, hpx⟩⟩⟩⟩
+      ⟨fun h => h.2, fun ⟨p, hp, hpx⟩ => ⟨(coordinates p i n hp ⟨x, hpx⟩).2, ⟨p, hp, hpx⟩⟩⟩⟩
     refine ⟨e, by balance [fn0_of_function_l] , project, fun x hx => ?_⟩
     obtain_dep ⟨n, hn, hxn⟩ := inj.1.2.2 x (cover i c X R hc mx.1 x hx)
     obtain_dep ⟨p, hp⟩ := (I).total i n
@@ -119,16 +112,16 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
   obtain_dep ⟨f, ff, fp, onto⟩ := row i c X R hc mx
   exact fp.unique_l hZF.1 ((es i e).mp he).2 ▸ ⟨ff, onto⟩
 
-theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ω)
-    (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
+theoremₛ ja_enum_l {ω α T Q G Z ι} (hω : M.IsOmega ω)
+    (h) (inj : M.IsSetInjectionFromTo I ι Z ω)
+    (cover) :
     ∃ E, Ja_enum_d I ω α Q E := by balance [ja_enum_bound_l, hω.isOrdinal, ZF.modelsKP]
 
 /-! 阶段行与锥腿的复合在模型内部给出 `B × ν` 到极限载体的满射。
 代码只有阶段和行内编号；目标值由两张实际函数图唯一决定。
 这里不要求目标载体可数、传递或外部良基，也不选择外部代表。 -/
-theorem It_cone_d.enumeration_l {ω ν α T Q G B d N W P E : M.Domain}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
+theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
+    (h) (inside : M.MemberSubset B α)
     (en : Ja_enum_d I ν α Q E) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) :
     ∃ D f, M.IsCartesianProduct I D B ν ∧ M.IsSetFunctionFromTo I f D N ∧
       M.IsSetSurjectiveOnto I f D N ∧
@@ -136,54 +129,42 @@ theorem It_cone_d.enumeration_l {ω ν α T Q G B d N W P E : M.Domain}
         M.mem i B ∧ M.mem n ν ∧ KPair_d M p i n ∧
         Rd_entry_d i e E ∧ Rd_entry_d n x e ∧
         Rd_entry_d i g P ∧ Rd_entry_d x y g := by
-  obtain_dep ⟨D, product⟩ := ZF.exists_cartesianProduct hZF I B ν
-  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ i n e g x,
-    ⌜kpair_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ,i,n) ∧
-    ⌜rd_entry0_m⌝ₚ(i,e,⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(n,x,e) ∧
-    ⌜rd_entry0_m⌝ₚ(i,g,⌜(Term.bound 3 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(x,⌜(Term.newest : Term 4)⌝ₛ,g)⟫ }
-  let ρ : Env M 2 := ⟨Fin.cases E (fun _ => P), fun _ => P⟩
-  have sat p y : φ.denote ρ p y ↔ ∃ i n e g x,
-      KPair_d M p i n ∧ Rd_entry_d i e E ∧ Rd_entry_d n x e ∧
-        Rd_entry_d i g P ∧ Rd_entry_d x y g := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1,
-      Definitional.Term.eval_weaken]; rfl
+  obtainₛ D, product := ⟪B × ν⟫ using I
   have coordinates {p i n} (hp : M.mem p D) (pair : KPair_d M p i n) :
       M.mem i B ∧ M.mem n ν := by
     obtain_dep ⟨j, hj, k, hk, pair'⟩ := (product p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨hj, hk⟩
-  have target {p y} (hp : M.mem p D) (hy : φ.denote ρ p y) : M.mem y N := by
-    obtain_dep ⟨i, n, e, g, x, pair, _, _, hg, hxy⟩ := (sat p y).mp hy
+  have target {p y} (hp : M.mem p D) (hy : ∃ i n e g x, KPair_d M p i n ∧ Rd_entry_d i e E ∧ Rd_entry_d n x e ∧ Rd_entry_d i g P ∧ Rd_entry_d x y g) : M.mem y N := by
+    obtain_dep ⟨i, n, e, g, x, pair, _, _, hg, hxy⟩ := hy
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
     exact (cone.elementary i g c X R hg hc mx).1.1.output_mem_of_pairMember hxy
-  obtain_dep ⟨f, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := D) (target := N) (by
-      intro p hp
-      obtain_dep ⟨i, hi, n, hn, pair⟩ := (product p).mp hp
-      obtain_dep ⟨e, he⟩ := (en.domain i).mp (inside i hi)
-      obtain_dep ⟨g, hg⟩ := (cone.domain i).mp hi
-      obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
-      have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
-      obtain_dep ⟨x, hx, hnx⟩ := row.2.2 n hn
-      obtain_dep ⟨y, _, hxy⟩ := (cone.elementary i g c X R hg hc mx).1.1.2.2 x hx
-      exact ⟨y, (sat p y).mpr ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩) (by
-      intro p hp y z hy hz
-      obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := (sat p y).mp hy
-      obtain_dep ⟨i', n', e', g', x', pair', he', hnx', hg', hxz⟩ := (sat p z).mp hz
-      obtain_dep ⟨ei, en'⟩ := kpair_injective_l M pair' pair
-      subst i' n'
-      have ee := en.function.2 i e' e he' he
-      have eg := cone.function.2 i g' g hg' hg
-      subst e' g'
-      obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
-      have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
-      have ex := row.1.2 n x' x hnx' hnx
-      subst x'
-      exact (cone.elementary i g c X R hg hc mx).1.1.1.2 x y z hxy hxz)
-    (fun _ _ hp hy => target hp hy)
+  obtainₛ f, fn, graph := ⟪p ∈ D ↦ y ∈ N |
+    ∃ i n e g x, KPair_d(p, i, n) ∧ Rd_entry_d(i, e, E) ∧ Rd_entry_d(n, x, e) ∧ Rd_entry_d(i, g, P) ∧ Rd_entry_d(x, y, g)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨i, hi, n, hn, pair⟩ := (product p).mp hp
+    obtain_dep ⟨e, he⟩ := (en.domain i).mp (inside i hi)
+    obtain_dep ⟨g, hg⟩ := (cone.domain i).mp hi
+    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
+    have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
+    obtain_dep ⟨x, hx, hnx⟩ := row.2.2 n hn
+    obtain_dep ⟨y, _, hxy⟩ := (cone.elementary i g c X R hg hc mx).1.1.2.2 x hx
+    exact ⟨y, ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩
+  case unique =>
+    intro p hp y z hy hz
+    obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
+    obtain_dep ⟨i', n', e', g', x', pair', he', hnx', hg', hxz⟩ := hz
+    obtain_dep ⟨ei, en'⟩ := kpair_injective_l M pair' pair
+    subst i' n'
+    have ee := en.function.2 i e' e he' he
+    have eg := cone.function.2 i g' g hg' hg
+    subst e' g'
+    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
+    have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
+    have ex := row.1.2 n x' x hnx' hnx
+    subst x'
+    exact (cone.elementary i g c X R hg hc mx).1.1.1.2 x y z hxy hxz
   refine_pack ⟨D, f, product, fn, ?_, ?_⟩
   · intro y hy
     obtain_dep ⟨i, g, x, hg, hxy⟩ := cone.cover y hy
@@ -194,17 +175,17 @@ theorem It_cone_d.enumeration_l {ω ν α T Q G B d N W P E : M.Domain}
     obtain_dep ⟨n, hn, hnx⟩ := (en.rows i e c X R he hc mx.1).2 x hx
     obtain_dep ⟨p, pair⟩ := (I).total i n
     have hp := (product p).mpr ⟨i, hi, n, hn, pair⟩
-    exact ⟨p, hp, (graph p y).mpr ⟨hp, (sat p y).mpr ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩⟩
+    exact ⟨p, hp, (graph p y).mpr ⟨hp, ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩⟩
   · intro p y
     change M.PairMember I p y f ↔ _
     rw [graph]
     constructor
     · rintro ⟨hp, hy⟩
-      obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := (sat p y).mp hy
+      obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
       exact_pack ⟨i, n, e, g, x, (coordinates hp pair).1, (coordinates hp pair).2,
         pair, he, hnx, hg, hxy⟩
     · rintro ⟨i, n, e, g, x, hi, hn, pair, he, hnx, hg, hxy⟩
       exact ⟨(product p).mpr ⟨i, hi, n, hn, pair⟩,
-        (sat p y).mpr ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩
+        ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

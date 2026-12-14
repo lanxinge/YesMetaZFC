@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpPrefix
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 消去比较用全乘积泛型的存在前提 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -18,12 +18,12 @@ set_predicate Cr_top_native_d / cr_top_m (ω δ P R σ r) in M using hE, (cr_sha
 
 end
 
-theorem cr_top_m_closed_l {n} (ω δ P R σ r : Term n)
+theoremₛ cr_top_m_closed_l {n} (ω δ P R σ r : Term n)
     (hw : ω.freeSupport = []) (hd : δ.freeSupport = []) (hp : P.freeSupport = [])
     (ht : R.freeSupport = []) (hs : σ.freeSupport = []) (hr : r.freeSupport = []) :
     (cr_top_m ω δ P R σ r).FreeClosed := by balance [cr_top_m_freeClosed]
 
-theorem cr_top_sat_l {n} (z : M.Models ZF) (ρ : Env M n) (ω δ P R σ r : Term n) :
+theoremₛ cr_top_sat_l .. (z : M.Models ZF) (ρ : Env M n) (ω δ P R σ r) :
     Formula.satisfies ρ (cr_top_m ω δ P R σ r) ↔
       Cr_top_d (ω.eval ρ) (δ.eval ρ) (P.eval ρ) (R.eval ρ) (σ.eval ρ) (r.eval ρ) := by
   simp only [cr_top_m,Cr_top_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
@@ -44,19 +44,19 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 逐码比较只需要两个原乘积真值，不需要先生成完整任务域或第二份测度证书。 -/
-theorem cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r : M.Domain}
+theoremₛ cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r}
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I η ω W)
     (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
     (card : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I Q κ)
     (p : Fp_product_d Z ω η P R) (name : Rp_name_d Z ω η P σ)
     (O : Cond_order_d M Q T Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {S : M.Domain → Prop} (g : Generic_d M Q T Q S) (hb : S b)
+    {S} (g : Generic_d M Q T Q S) (hb : S b)
     (i : M.Domain → (ext M Z Q T Q S).Domain) (ii : Function.Injective i)
     (ifull : ∀ a x, (ext M Z Q T Q S).mem x (i a) ↔ ∃ y, M.mem y a ∧ i y = x)
     (checks : ∀ a t, Check_d M b a t → Qval_d M Q T Q S t (i a))
-    {K : (ext M Z Q T Q S).Domain → Prop}
+    {K}
     (k : Generic_d (ext M Z Q T Q S) (i P) (i R) (i P) K)
-    {σ' : (ext M Z Q T Q S).Domain}
+    {σ'}
     (name' : Rp_name_d (preserves_zf_l O Z g) (i ω) (i η) (i P) σ') :
     Cr_top_d ω δ P R σ r ↔ Cr_top_d (i ω) (i δ) (i P) (i R) σ' (i r) := by
   let E := ext M Z Q T Q S
@@ -109,13 +109,13 @@ private set_predicate Cr_small_output_fields_d / cr_small_output_m (ω A P R x r
 
 end
 
-private theorem cr_small_input_closed_l (s : Bool) : (cr_small_input_m s).FreeClosed :=
+private theoremₛ cr_small_input_closed_l (s : Bool) : (cr_small_input_m s).FreeClosed :=
   cr_small_input_m_freeClosed s
 
-private theorem cr_small_output_closed_l (s : Bool) : (cr_small_output_m s).FreeClosed :=
+private theoremₛ cr_small_output_closed_l (s) : (cr_small_output_m s).FreeClosed :=
   cr_small_output_m_freeClosed s
 
-private theorem cr_small_input_sat_l (z : M.Models ZF) (s : Bool) (ρ : Env M 19) :
+private theoremₛ cr_small_input_sat_l (z s) (ρ : Env M 19) :
     let a := ρ.bound
     let J := kp_pair_l (ZF.modelsKP z)
     Formula.satisfies ρ (cr_small_input_m s) ↔
@@ -134,7 +134,7 @@ private theorem cr_small_input_sat_l (z : M.Models ZF) (s : Bool) (ρ : Env M 19
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k⟩
     exact_pack ⟨a,b,c,d,e,f,g,h,i,j 0,j 1,j 2,j 3,j 4,j 5,k⟩
 
-private theorem cr_small_output_sat_l (z : M.Models ZF) (s : Bool) (ρ : Env M 6) :
+private theoremₛ cr_small_output_sat_l (z s) (ρ : Env M 6) :
     Formula.satisfies ρ (cr_small_output_m s) ↔
       ∀ σ, Rp_name_d z (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) σ →
         cr_sign_d s (Cr_top_d (ρ.bound 0) (ρ.bound 4) (ρ.bound 2) (ρ.bound 3) σ (ρ.bound 5)) :=
@@ -142,17 +142,12 @@ private theorem cr_small_output_sat_l (z : M.Models ZF) (s : Bool) (ρ : Env M 6
 
 /-- 从原小偏序的顶条件直接强迫逐码不变性。比较用的两个全乘积泛型由可数反例
     模型内部的原偏序产生，应用方毋须供应可数性、测度或额外泛型。 -/
-theorem cr_small_top_l {ω η P R W o κ Q T b σ δ r : M.Domain}
-    (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I η ω W)
-    (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
-    (card : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I Q κ)
-    (p : Fp_product_d Z ω η P R) (name : Rp_name_d Z ω η P σ)
-    (O : Cond_order_d M Q T Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {S : M.Domain → Prop} (g : Generic_d M Q T Q S) (hb : S b)
-    (i : M.Domain → (ext M Z Q T Q S).Domain)
+theoremₛ cr_small_top_l {ω η P R W o κ Q T b σ δ r}
+    (hw fa empty row card size p name O top)
+    {S} (g hb i)
     (ig : ∀ x, Gval_d M Q T Q S x (i x))
-    {σ' : (ext M Z Q T Q S).Domain}
-    (name' : Rp_name_d (preserves_zf_l O Z g) (i ω) (i η) (i P) σ') :
+    {σ'}
+    (name') :
     Cr_top_d ω δ P R σ r ↔ Cr_top_d (i ω) (i δ) (i P) (i R) σ' (i r) := by
   let targets : Fin 6 → M.Domain := fun j => [ω,η,P,R,δ,r].get j
   have hbQ := (g.proper b hb).1

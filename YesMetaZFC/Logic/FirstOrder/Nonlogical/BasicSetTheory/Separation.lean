@@ -87,7 +87,7 @@ noncomputable def separation_theory {free : SetContext}
   Theory.insert predicate.separation_axiom extensionality_theory
 
 /-- 已打开母集量词的分离公理可在任意母集项处实例化。 -/
-theorem separation_exists_of_open_axiom
+theoremₛ separation_exists_of_open_axiom
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (predicate : SetPredicate free) (source : SetOpenTerm free)
     (hAxiom : Γ ⊢ₘ[T] predicate.separation_open_axiom) :
@@ -108,9 +108,9 @@ theorem separation_exists_of_open_axiom
     FreshVariable.newest, Term.newestFree] using hInstance
 
 /-- 分离理论在任意局部上下文中给出指定母集的分离结果。 -/
-theorem separation_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (predicate : SetPredicate free) (source : SetOpenTerm free) :
+theoremₛ separation_exists_derives
+    .. {Γ}
+    (predicate source) :
     Γ ⊢ₘ[predicate.separation_theory]
       predicate.separation_exists source := by
   have hClosed :
@@ -129,9 +129,9 @@ theorem separation_exists_derives
   simpa only [subst_free] using hOpen
 
 /-- 同一谓词从同一母集分离出的两个结果相等。 -/
-theorem separation_unique
-    {free : SetContext} {Γ : Context signature free}
-    (predicate : SetPredicate free)
+theoremₛ separation_unique
+    .. {Γ}
+    (predicate)
     (source left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       predicate.separation_spec source left ⟶ₘ

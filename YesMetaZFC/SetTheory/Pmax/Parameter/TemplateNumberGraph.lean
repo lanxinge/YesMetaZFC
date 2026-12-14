@@ -27,23 +27,22 @@ structure Kq_num_domain_d (ω : M.Domain) (n : Nat) where
   separate : ∀ i, ¬ M.mem (tag i) B
   distinct : Function.Injective tag
 
-private theorem kq_fixed_digit_l {ω N t : M.Domain} (digits : Npair_d I ω N) (tw : M.mem t ω) :
+private theoremₛ kq_fixed_digit_l {ω N t} (digits : Npair_d I ω N) (tw : M.mem t ω) :
     ∃ g, M.IsSetInjectionFromTo I g ω ω ∧ ∀ a b, Rd_entry_d a b g ↔ Np_d I N t a b := by
-  let ρ : Env M 2 := ⟨fun i => [t,N].get i,fun _ => t⟩
-  let φ : BinarySchema 2 := {code := closedₛ np_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat a b : φ.denote ρ a b ↔ Np_d I N t a b := readₛ np_sat_l I ..
-  obtain_dep ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω)
-    (fun a aw => by
-      obtain_dep ⟨b,_,h⟩ := np_total_l I digits tw aw
-      exact ⟨b,(sat a b).mpr h⟩)
-    (fun a _ b c h h' => np_unique_l I digits ((sat a b).mp h) ((sat a c).mp h'))
-    (fun a b _ h => (np_type_l I digits ((sat a b).mp h)).2.2)
+  let I₀ := I
+  obtainₛ g, fg, read := ⟪a ∈ ω ↦ b ∈ ω | Np_d(N, t, a, b)⟫ using I₀
+  case total =>
+    intro a aw
+    obtain_dep ⟨b,_,h⟩ := np_total_l I digits tw aw
+    exact ⟨b,h⟩
+  case unique => exact fun a _ b c h h' => np_unique_l I digits h h'
+  case bound => exact fun a b _ h => (np_type_l I digits h).2.2
   have spec a b : Rd_entry_d a b g ↔ Np_d I N t a b :=
-    (read a b).trans ((and_congr_right fun _ => sat a b).trans
+    (read a b).trans (
       (and_iff_right_of_imp fun h => (np_type_l I digits h).2.1))
   exact ⟨g,⟨fg,fun a b c h h' => (np_injective_l I digits ((spec a c).mp h) ((spec b c).mp h')).2⟩,spec⟩
 
-theorem kq_num_domain_l (CM : M.Models ZFC) {ω N : M.Domain}
+theoremₛ kq_num_domain_l (CM : M.Models ZFC) {ω N}
     (hw : M.IsOmega ω) (digits : Npair_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω N)
     (n : Nat) : Nonempty (Kq_num_domain_d (ZFC.models_zf_l CM) ω n) := by
   let z := ZFC.models_zf_l CM
@@ -61,7 +60,7 @@ theorem kq_num_domain_l (CM : M.Models ZFC) {ω N : M.Domain}
     obtain_dep ⟨i,xi,ib⟩ := (comp.2 x b).mp hx
     obtain_dep ⟨j,yj,jb⟩ := (comp.2 y b).mp hy
     exact ij.2 x y i xi ((ifn.2 i j b ib jb).symm ▸ yj)
-  obtain_dep ⟨B,range⟩ := ZF.exists_range_of_setFunction z J fg.1 fg.2.1
+  obtainₛ B, range := ⟪ranₛ(g)⟫
   have subB b (hb : M.mem b B) : M.mem b ω := by
     obtain_dep ⟨x,xb⟩ := (range b).mp hb
     exact fg.output_mem_of_pairMember xb
@@ -71,7 +70,7 @@ theorem kq_num_domain_l (CM : M.Models ZFC) {ω N : M.Domain}
       exact ⟨b,(range b).mpr ⟨x,xb⟩,xb⟩⟩,injective⟩,fun b hb => by
       obtain_dep ⟨x,xb⟩ := (range b).mp hb
       exact ⟨x,fg.input_mem_of_pairMember xb,xb⟩⟩
-  obtain_dep ⟨H,bH⟩ := ZF.exists_inverseBijection z J bg
+  obtainₛ H, bH := ⟪invₛ(g)⟫ via bg
   have make (i : Fin n) : ∃ w b, Num_d i.val w ∧ M.mem b ω ∧ Np_d J N a w b := by
     obtain_dep ⟨w,nw⟩ := num_exists_l k i.val
     obtain_dep ⟨b,bw,ab⟩ := np_total_l J digits aw (num_mem_l z.1 hw nw)
@@ -101,13 +100,13 @@ theorem kq_num_domain_l (CM : M.Models ZFC) {ω N : M.Domain}
   obtain_dep ⟨m,mn⟩ := num_exists_l k n
   obtain_dep ⟨s,seq⟩ := wt_seq_exists_l J k q
   have fs := seq.function_l J k mn (fun i => (tag i).2.1)
-  obtain_dep ⟨T,rng⟩ := ZF.exists_range_of_setFunction z J fs.1 fs.2.1
+  obtainₛ T, rng := ⟪ranₛ(s)⟫
   have read x : M.mem x T ↔ ∃ i, q i = x := by
     refine (rng x).trans ⟨fun ⟨b,bx⟩ => ?_,fun ⟨i,e⟩ => ?_⟩
     · obtain_dep ⟨i,_,e⟩ := (seq.entries b x).mp bx
       exact ⟨i,e⟩
     · exact ⟨p i,(seq.entries (p i) x).mpr ⟨i,(tag i).1,e⟩⟩
-  obtain_dep ⟨D,union⟩ := KP.exists_unionOfTwo k B T
+  obtainₛ D, union := ⟪B ∪ T⟫
   have cover x := (union x).trans (or_congr_right (read x))
   exact ⟨⟨V,H,B,D,q,rank,bH,fun x h => ((cover x).mp h).elim (subB x)
     (fun ⟨i,e⟩ => e ▸ (tag i).2.1),cover,sep,inj⟩⟩
@@ -133,14 +132,14 @@ set_predicate Kq_slot_link_d / kq_slot_link_m (V H r a) in M :=
 set_predicate Kq_address_d / kq_address_m (V H a k b) in M :=
   ⟪∃ x ∈ V, rd_entry0_sat_l(a,x,H) ∧ kpair0_sat_l(x,k,b)⟫
 
-theorem kq_old_link_delta_l {d} (V H a b : Term d) : (kq_old_link_m V H a b).IsDelta0 :=
+theoremₛ kq_old_link_delta_l {d} (V H a b : Term d) : (kq_old_link_m V H a b).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))
 
-theorem kq_address_delta_l {d} (V H a k b : Term d) : (kq_address_m V H a k b).IsDelta0 :=
+theoremₛ kq_address_delta_l {d} (V H a k b : Term d) : (kq_address_m V H a k b).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))
 
 /-- 新参数图中每个旧编号到自由槽的边只需要读取源实数的一个字母。 -/
-theorem kq_slot_link_read_l {ω V H a f r x : M.Domain}
+theoremₛ kq_slot_link_read_l {ω V H a f r x}
     (fr : Fn0_d ω ω r) (fx : Fn0_d ω ω x) (slot : Fseq_recode_d I f x r) :
     Kq_slot_link_d V H r a ↔ ∃ k b d, M.mem k ω ∧ M.mem b ω ∧ M.mem d ω ∧
       Kq_address_d V H a k b ∧ Rd_entry_d k d x ∧ Rd_entry_d d b f := by
@@ -156,17 +155,14 @@ theorem kq_slot_link_read_l {ω V H a f r x : M.Domain}
 
 /-- 旧编号之间读取原固定边，参数槽的入边读取该槽实数图。
     整张新边图由有限次实际分离得到。 -/
-theorem kq_number_graph_l {V H D : M.Domain} {n : Nat} (t r : Fin n → M.Domain) :
+theoremₛ kq_number_graph_l {V H D} {n} (t r : Fin n → M.Domain) :
     ∃ R, M.IsSetRelationOn I R D ∧ ∀ a b, Rd_entry_d a b R ↔
       M.mem a D ∧ M.mem b D ∧ (Kq_old_link_d V H a b ∨ ∃ i, b = t i ∧ Kq_slot_link_d V H (r i) a) := by
   induction n with
   | zero =>
-    let ρ : Env M 2 := ⟨fun i => [V,H].get i,fun _ => V⟩
-    let φ : BinarySchema 2 := {code := closedₛ kq_old_link_m (.bound 2) (.bound 3) (.bound 1) .newest}
-    obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
-    have sat a b : φ.denote ρ a b ↔ Kq_old_link_d V H a b := readₛ kq_old_link_sat_l Z.1 ..
+    obtainₛ R, rel, read := ⟪a, b ∈ D | Kq_old_link_d(V, H, a, b)⟫ using I
     exact ⟨R,rel,fun a b => (read a b).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      (sat a b).trans ⟨Or.inl,fun h => h.elim id (fun ⟨i,_⟩ => Fin.elim0 i)⟩)⟩
+      ⟨Or.inl,fun h => h.elim id (fun ⟨i,_⟩ => Fin.elim0 i)⟩)⟩
   | succ n ih =>
     obtain_dep ⟨S,_,old⟩ := ih (fun i => t i.succ) (fun i => r i.succ)
     let ρ : Env M 5 := ⟨fun i => [S,V,H,r 0,t 0].get i,fun _ => V⟩

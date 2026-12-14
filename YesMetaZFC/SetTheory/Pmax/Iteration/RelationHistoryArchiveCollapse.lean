@@ -8,9 +8,9 @@ variable {M : Structure.{u}}
 
 /-- 从任一通过检验的档案恢复实际坏历史，且传递坍塌包含整个固定参数集。
     每个固定槽位由原编号读出同一个实际值。 -/
-theorem il_bad_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {ω P I J E S A k θ h : M.Domain} (rank : Wc_iso_d I J θ h) (ref : Wc_iso_d E S A k)
-    {fixed : List (Fin 22 × {j : M.Domain // M.mem j E})}
+theoremₛ il_bad_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {ω P I J E S A k θ h} (rank : Wc_iso_d I J θ h) (ref : Wc_iso_d E S A k)
+    {fixed}
     (archive : Il_bad_archive_d (kp_pair_l kp) ω P I J E S fixed) :
     ∃ (B p : M.Domain) (w : Fin 22 → M.Domain),
       M.TransitiveSet B ∧ M.MemberSubset A B ∧ M.mem p B ∧ (∀ i, M.mem (w i) B) ∧
@@ -29,8 +29,8 @@ theorem il_bad_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
   · exact fun q hq a ja => eq q.1 q.2.val a (atFixed q hq) ja
 
 /-- 地面公式读出的原参数值在坍塌后的坏历史中逐槽相等。 -/
-theorem il_param_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {ω P θ A : M.Domain} {want : List (Fin 22 × M.Domain)}
+theoremₛ il_param_archive_collapse_l (kp sep)
+    {ω P θ A} {want}
     (archive : Il_param_archive_d (kp_pair_l kp) ω P θ A want) :
     ∃ (B p : M.Domain) (w : Fin 22 → M.Domain),
       M.TransitiveSet B ∧ M.MemberSubset A B ∧ M.mem p B ∧ (∀ i, M.mem (w i) B) ∧
@@ -58,11 +58,11 @@ theorem il_param_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
 
 /-- 由带秩的实际坏窗口码直接生成地面公式所需档案。
     通过原参数匹配交换图，将实码的实际槽位值对回见证编号。 -/
-theorem il_param_archive_of_real_l (kp : M.Models KP) {ω b D R o P θ I J h A E S k H B K F : M.Domain}
+theoremₛ il_param_archive_of_real_l (kp) {ω b D R o P θ I J h A E S k H B K F : M.Domain}
     {v w : Fin 22 → M.Domain} (test : Il_bad_real_d (kp_pair_l kp) ω b D R o v)
     (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
     (iw : M.MemberSubset I ω) (ew : M.MemberSubset E ω)
-    (rank : Wc_iso_d I J θ h) (ref : Wc_iso_d E S A k) (ranked : Il_rank_num_d D R I J F)
+    (rank ref) (ranked : Il_rank_num_d D R I J F)
     (ext : Wc_ext_d D R) (matched : Il_anchor0_d E S D R H) (iso : Wc_iso_d D R B K)
     (cp : Cp0_d E D B H K k) (read : ∀ i, Rd_entry_d (v i) (w i) K)
     (want : List (Fin 22 × M.Domain)) (fixed : ∀ q ∈ want, M.mem q.2 A ∧ w q.1 = q.2) :

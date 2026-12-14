@@ -9,8 +9,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 读取一组已经落在实际坍塌域中的参数。所有闭自由变量的有界公式共用这一组值。 -/
-theorem cl_collapse_values_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
-    (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e) {n : Nat}
+theoremₛ cl_collapse_values_l {W R D Y e} (ne : ∃ x, M.mem x W)
+    (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e) {n}
     (v : Fin (n+1) → (smdl_structure_l I (R := R) ne).Domain) (owned : ∀ i, M.mem (v i).val D) :
     ∃ a : Fin (n+1) → M.Domain, (∀ i, Rd_entry_d (v i).val (a i) e) ∧
       ∀ φ : Formula 1 (n+1), φ.FreeClosed → φ.IsDelta0 →
@@ -22,9 +22,8 @@ theorem cl_collapse_values_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
     ⟨v,fun _ => v 0⟩ ⟨a,fun _ => a 0⟩ (fun i => (edges i).2)
 
 /-- 一个已解码的载体包含原始载体全部成员的坍塌值。 -/
-theorem cl_collapse_members_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
-    (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e)
-    {A : (smdl_structure_l I (R := R) ne).Domain} {a : M.Domain} (ha : Rd_entry_d A.val a e) :
+theoremₛ cl_collapse_members_l .. (ne init iso)
+    {A} {a} (ha : Rd_entry_d A.val a e) :
     ∀ x, M.mem x a ↔ ∃ b : (smdl_structure_l I (R := R) ne).Domain,
       (smdl_structure_l I (R := R) ne).mem b A ∧ Rd_entry_d b.val x e := by
   intro x
@@ -35,8 +34,7 @@ theorem cl_collapse_members_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
     exact ⟨b.val,(iso.function.bound_l bx).1,ba,bx⟩
 
 /-- 对同一个成员截面的旧坍塌，保留其全部旧值，并把指定该截面的对象解为旧传递像。 -/
-theorem cl_collapse_section_l {W R D Y e D₀ A f : M.Domain} (ne : ∃ x, M.mem x W)
-    (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e)
+theoremₛ cl_collapse_section_l {W R D Y e D₀ A f} (ne init iso)
     (initial : Cl_initial_d D₀ W R) (old : Wc_iso_d D₀ R A f)
     (a : (smdl_structure_l I (R := R) ne).Domain) (ad : M.mem a.val D)
     (carrier : ∀ x, M.mem x D₀ ↔ M.mem x W ∧ Rd_entry_d x a.val R) :
@@ -61,9 +59,9 @@ theorem cl_collapse_section_l {W R D Y e D₀ A f : M.Domain} (ne : ∃ x, M.mem
   exact ⟨eq ▸ aa,keep⟩
 
 /-- 原图上的有序对求值和同一坍塌中的实际求值完全对应。 -/
-theorem cl_collapse_entry_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
+theoremₛ cl_collapse_entry_l {W R D Y e : M.Domain} (ne)
     (ext : Extensional (smdl_structure_l I (R := R) ne))
-    (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e)
+    (init iso)
     {x y f : (smdl_structure_l I (R := R) ne).Domain} {a b g : M.Domain}
     (xa : Rd_entry_d x.val a e) (yb : Rd_entry_d y.val b e) (fg : Rd_entry_d f.val g e) :
     Rd_entry_d x y f ↔ Rd_entry_d a b g := by
@@ -78,7 +76,7 @@ theorem cl_collapse_entry_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
       (rd_entry0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)))
 
 /-- 严格前段的阶段序数与先前共同临界初段的精确序型一致。 -/
-theorem Cl_prefix_scope_d.length_read_l {W R B D Y e β f : M.Domain} {ne : ∃ x, M.mem x W}
+theoremₛ Cl_prefix_scope_d.length_read_l {W R B D Y e β f : M.Domain} {ne : ∃ x, M.mem x W}
     {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D Y e)
     (kp : (smdl_structure_l I (R := R) ne).Models KP)
@@ -107,11 +105,10 @@ theorem Cl_prefix_scope_d.length_read_l {W R B D Y e β f : M.Domain} {ne : ∃ 
   exact_pack ⟨α,be,ae,bLim,succ,cl_collapse_members_l Z ne scope.initial scope.iso be⟩
 
 /-- 严格早期的模型码解出实际传递成员模型，且完整保留原载体截面。 -/
-theorem Cl_prefix_scope_d.chart_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D Y e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP)
-    {i c X S : (smdl_structure_l I (R := R) ne).Domain}
+theoremₛ Cl_prefix_scope_d.chart_read_l .. {ne}
+    {w}
+    (scope kp)
+    {i c X S}
     (hi : (smdl_structure_l I (R := R) ne).mem i (w 10)) (ic : Rd_entry_d i c (w 3))
     (chart : Co_member0_d c X S) :
     ∃ d A T, Rd_entry_d c.val d e ∧ Rd_entry_d X.val A e ∧ Rd_entry_d S.val T e ∧
@@ -131,14 +128,14 @@ theorem Cl_prefix_scope_d.chart_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.m
   exact_pack ⟨a 0,a 1,a 2,edges 0,edges 1,edges 2,tr,sm,cl_collapse_members_l Z ne scope.initial scope.iso (edges 1)⟩
 
 /-- 从原档案解码任意两个严格早期行之间的实际函数，并保留全部逐点对应。 -/
-theorem Cl_prefix_scope_d.arrow_read_l {W R B D V e A C : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
+theoremₛ Cl_prefix_scope_d.arrow_read_l {W R B D V e A C} {ne}
+    {w}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
-    {i j c X S d Y T f : (smdl_structure_l I (R := R) ne).Domain}
-    (hi : (smdl_structure_l I (R := R) ne).mem i (w 10))
+    (kp cert)
+    {i j c X S d Y T f}
+    (hi)
     (hj : (smdl_structure_l I (R := R) ne).mem j (w 10))
-    (ic : Rd_entry_d i c (w 3)) (src : Co_member0_d c X S)
+    (ic) (src : Co_member0_d c X S)
     (jd : Rd_entry_d j d (w 3)) (dst : Co_member0_d d Y T)
     (leg : It_map0_d (w 4) i j f) (xa : Rd_entry_d X.val A e) (yc : Rd_entry_d Y.val C e) :
     ∃ g, Rd_entry_d f.val g e ∧ M.IsSetFunctionFromTo I g A C ∧
@@ -159,14 +156,12 @@ theorem Cl_prefix_scope_d.arrow_read_l {W R B D V e A C : M.Domain} {ne : ∃ x,
   exact ⟨g,fg,fn,fun _ _ _ _ x y => cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso x y fg⟩
 
 /-- 原档案的恒等腿在解码后是具有全内部初等性的实际恒等图。 -/
-theorem Cl_prefix_scope_d.identity_read_l {ω W R B D V e A g b : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (hw : M.IsOmega ω) (cert : Co_strength_check0_d w)
-    {i c X S f : (smdl_structure_l I (R := R) ne).Domain}
-    (hi : (smdl_structure_l I (R := R) ne).mem i (w 10))
-    (ic : Rd_entry_d i c (w 3)) (src : Co_member0_d c X S) (leg : It_map0_d (w 4) i i f)
-    (xa : Rd_entry_d X.val A e) (fg : Rd_entry_d f.val g e) :
+theoremₛ Cl_prefix_scope_d.identity_read_l {ω W R B D V e A g b} {ne}
+    {w}
+    (scope kp) (hw : M.IsOmega ω) (cert)
+    {i c X S f}
+    (hi ic src) (leg : It_map0_d (w 4) i i f)
+    (xa fg) :
     Smap_d I ω b b A A g ∧ ∀ x y, Rd_entry_d x y g ↔ M.mem x A ∧ x = y := by
   obtain_dep ⟨h,fh,hf,read⟩ := scope.arrow_read_l Z kp cert hi hi ic src ic src leg xa xa
   have eq := (fn0_function_l K scope.iso.function).1.2 f.val h g fh fg

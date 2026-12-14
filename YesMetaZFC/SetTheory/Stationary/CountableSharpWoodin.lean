@@ -14,10 +14,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 任意扩张谓词由实际地面名字编码。对同一个临界点和任意窗口，
     原滤子给出的提升图见证扩张内部的完整带谓词强性。 -/
-theorem cr_small_woodin_l {ω δ X Q T z b : M.Domain}
+theoremₛ cr_small_woodin_l {ω δ X Q T z b}
     (hw : M.IsOmega ω) (wd : Woodin_d I δ) (rank : V_d I δ X) (ad : Acc M.mem δ)
     (qX : M.mem Q X) (tX : M.mem T X) (zX : M.mem z X) (O : Cond_order_d M Q T z)
-    {G : M.Domain → Prop} (g : Generic_d M Q T z G) (gb : G b)
+    {G} (g : Generic_d M Q T z G) (gb : G b)
     (e : M.Domain → (extension_l M Z Q T z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z Q T z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M Q T z G t (e a)) :

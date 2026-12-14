@@ -19,10 +19,10 @@ noncomputable def Gh_agree_d {Δ : SortContext ℒ} (a : FirstOrder.Env (model_l
     (b : FirstOrder.Env (model_l N) [] Δ) : Prop :=
   ∀ φ : OpenFormula ℒ Δ, φ.satisfies a ↔ φ.satisfies b
 
-theorem Gh_agree_d.symm_l {Δ : SortContext ℒ} {a : FirstOrder.Env (model_l M) [] Δ}
+theoremₛ Gh_agree_d.symm_l {Δ : SortContext ℒ} {a : FirstOrder.Env (model_l M) [] Δ}
     {b : FirstOrder.Env (model_l N) [] Δ} (h : Gh_agree_d a b) : Gh_agree_d b a := fun φ => (h φ).symm
 
-private theorem list_conj_l {Δ : SortContext ℒ} (l : List (OpenFormula ℒ Δ))
+private theoremₛ list_conj_l {Δ} (l : List (OpenFormula ℒ Δ))
     (η : FirstOrder.Env (model_l M) [] Δ) :
     (l.foldr FirstOrder.Formula.conj .truth).satisfies η ↔ ∀ φ ∈ l, φ.satisfies η := by
   induction l with
@@ -31,12 +31,12 @@ private theorem list_conj_l {Δ : SortContext ℒ} (l : List (OpenFormula ℒ Δ
     change (a.satisfies η ∧ (l.foldr FirstOrder.Formula.conj .truth).satisfies η) ↔ _
     rw [ih, List.forall_mem_cons]
 
-private theorem agree_extend_l (K : M.Models KP) (L : N.Models KP) {w : M.Domain} {z : N.Domain}
+private theoremₛ agree_extend_l (K : M.Models KP) (L : N.Models KP) {w} {z}
     (hw : M.IsOmega w) (hz : N.IsOmega z)
     (S : Mv_saturated_d (model_l M)) (T : Mv_saturated_d (model_l N))
-    (tr : ∀ P, Mv_ssy_d M P → Mv_ssy_d N P) {Δ : SortContext ℒ}
-    {a : FirstOrder.Env (model_l M) [] Δ} {b : FirstOrder.Env (model_l N) [] Δ}
-    (h : Gh_agree_d a b) (x : M.Domain) :
+    (tr : ∀ P, Mv_ssy_d M P → Mv_ssy_d N P) {Δ}
+    {a} {b}
+    (h) (x : M.Domain) :
     ∃ y : N.Domain, Gh_agree_d (a.pushFree (sort := s) x) (b.pushFree (sort := s) y) := by
   obtain_dep ⟨y, realize⟩ := gh_ssy_realize_l L hz T b (fun φ => φ.satisfies (a.pushFree x))
     (tr _ (gh_type_ssy_l K hw S (a.pushFree x))) (by
@@ -54,7 +54,7 @@ noncomputable def gh_env_m {A : Type v} (f : A → M.Domain) : (l : List A) →
   | [] => FirstOrder.Env.empty
   | x :: l => (gh_env_m f l).pushFree (f x)
 
-private theorem matched_l (l : List (M.Domain × N.Domain)) (p : M.Domain × N.Domain) (h : p ∈ l) :
+private theoremₛ matched_l (l : List (M.Domain × N.Domain)) (p : M.Domain × N.Domain) (h : p ∈ l) :
     ∃ i : Variable (List.replicate l.length s) s, (gh_env_m Prod.fst l).freeVal i = p.1 ∧
       (gh_env_m Prod.snd l).freeVal i = p.2 := by
   induction l with
@@ -65,9 +65,9 @@ private theorem matched_l (l : List (M.Domain × N.Domain)) (p : M.Domain × N.D
     · obtain_dep ⟨i, il, ir⟩ := ih h
       exact ⟨.there i, il, ir⟩
 
-private theorem agree_atoms_l {l : List (M.Domain × N.Domain)}
+private theoremₛ agree_atoms_l {l}
     (h : Gh_agree_d (gh_env_m Prod.fst l) (gh_env_m Prod.snd l))
-    {a b : M.Domain × N.Domain} (ha : a ∈ l) (hb : b ∈ l) :
+    {a b} (ha : a ∈ l) (hb : b ∈ l) :
     (a.1 = b.1 ↔ a.2 = b.2) ∧ (M.mem a.1 b.1 ↔ N.mem a.2 b.2) := by
   obtain_dep ⟨i, im, jn⟩ := matched_l l a ha
   obtain_dep ⟨j, jm, kn⟩ := matched_l l b hb
@@ -81,13 +81,11 @@ private theorem agree_atoms_l {l : List (M.Domain × N.Domain)}
   exact ⟨e,r⟩
 
 /-- 从指定的初等有限匹配出发，构造带参数的隶属同构。 -/
-theorem gh_pointed_iso_l (K : M.Models KP) (L : N.Models KP) {w : M.Domain} {z : N.Domain}
-    (hw : M.IsOmega w) (hz : N.IsOmega z)
-    (S : Mv_saturated_d (model_l M)) (T : Mv_saturated_d (model_l N))
+theoremₛ gh_pointed_iso_l (K L) {w} {z}
+    (hw hz S T)
     (sys : ∀ P, Mv_ssy_d M P ↔ Mv_ssy_d N P)
     (a : Nat → M.Domain) (b : Nat → N.Domain) (ha : Function.Surjective a) (hb : Function.Surjective b)
-    (l : List (M.Domain × N.Domain))
-    (h : Gh_agree_d (gh_env_m Prod.fst l) (gh_env_m Prod.snd l)) :
+    (l h) :
     ∃ e : M.Domain → N.Domain, (Function.Injective e ∧ Function.Surjective e) ∧
       (∀ x y, M.mem x y ↔ N.mem (e x) (e y)) ∧
       ∀ p ∈ l, e p.1 = p.2 := by
@@ -126,9 +124,8 @@ theorem gh_pointed_iso_l (K : M.Models KP) (L : N.Models KP) {w : M.Domain} {z :
   exact ⟨x, (cmp (he x) ⟨n+1,hx⟩).1.mp rfl⟩
 
 /-- 可数可计算饱和模型在理论和标准系统相同时同构。 -/
-theorem gh_iso_l (K : M.Models KP) (L : N.Models KP) {w : M.Domain} {z : N.Domain}
-    (hw : M.IsOmega w) (hz : N.IsOmega z) (S : Mv_saturated_d (model_l M)) (T : Mv_saturated_d (model_l N))
-    (sys : ∀ P, Mv_ssy_d M P ↔ Mv_ssy_d N P)
+theoremₛ gh_iso_l (K L) ..
+    (hw hz S T sys)
     (a : ∃ e : Nat → M.Domain, Function.Surjective e) (b : ∃ e : Nat → N.Domain, Function.Surjective e)
     (theory : ∀ φ : Sentence ℒ, φ.TrueIn (model_l M) ↔ φ.TrueIn (model_l N)) :
     ∃ e : M.Domain → N.Domain, (Function.Injective e ∧ Function.Surjective e) ∧

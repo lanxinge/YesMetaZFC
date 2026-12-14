@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Inclusion
 import YesMetaZFC.Model.Forcing.Iteration.Names.Generic
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_GenericName
 /-! # 沿阶段包含保持名称被泛型接受
@@ -15,7 +15,7 @@ open SetTheory
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_gname_force_l (hZF : M.Models ZF) {α B R D V b γ δ p q τ}
+theoremₛ row_gname_force_l (hZF : M.Models ZF) {α B R D V b γ δ p q τ}
     (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     (hp : M.mem p B) (hq : Below_d M D V D q p)
@@ -50,7 +50,7 @@ set_predicate Row_quot_lower_d / row_quot_lower_m (α B R b D V N τ p q) in M u
 
 
 /-- 任意阶段的实际尾部加强迫使旧条件名称被泛型接受；无需分离性或额外融合假设。 -/
-theorem row_quot_accept_l (hZF : M.Models ZF) {α B R b D V N τ p q K γ}
+theoremₛ row_quot_accept_l (hZF : M.Models ZF) {α B R b D V N τ p q K γ}
     (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     (hτ : Name_d M B τ) (hq : M.mem q D)

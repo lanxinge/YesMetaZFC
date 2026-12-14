@@ -12,14 +12,14 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 任意内部 n∈ω 和实际二色集合 R 都有同一测度中的齐性集。 -/
-theorem mh_finite_l (hZF : M.Models ZF) {ω κ U n : M.Domain}
+theoremₛ mh_finite_l (hZF : M.Models ZF) {ω κ U n}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (normal : Nm_normal_d κ U) (hn : M.mem n ω) (R : M.Domain) :
     ∃ H, M.mem H U ∧ Mh_hom_d (kp_pair_l (ZF.modelsKP hZF)) n H R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF S
-  obtain ⟨R', hR'⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) R S
+  obtainₛ P, hP := ⟪𝒫(S)⟫
+  obtainₛ R', hR' := ⟪z ∈ R | z ∈ S⟫
   have hrP := (hP R').mpr (fun s hs => ((hR' s).mp hs).2)
   obtain_dep ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
   obtain_dep ⟨F, _, hnF⟩ := hQ.2.1 n hn
@@ -33,9 +33,9 @@ theorem mh_finite_l (hZF : M.Models ZF) {ω κ U n : M.Domain}
       fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l (hU.1.1 H hHU))⟩
 
 /-- 原有可测见证自动给正规测度及指定元数的实际齐性集。 -/
-theorem measurable_finite_homogeneous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hM : M.Models ZFDC) {ω κ n : M.Domain} (hω : M.IsOmega ω)
-    (hm : Measurable_d I κ) (hn : M.mem n ω) (R : M.Domain) :
+theoremₛ measurable_finite_homogeneous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+    (hM : M.Models ZFDC) {ω κ n : M.Domain} (hω)
+    (hm : Measurable_d I κ) (hn R) :
     ∃ U H, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem H U ∧
         Mh_hom_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) n H R := by

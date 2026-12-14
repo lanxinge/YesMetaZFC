@@ -16,7 +16,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
+theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hc : M.IsCofinalNondecreasingOrdinalSequence I A ω γ)
     (hQ : M.IsSetFunctionFromTo I Q ω X) (hj : M.mem j ω)
@@ -33,18 +33,14 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     · exact he ▸ (fun _ h => h)
     · exact (hc.1.1.mem (hA.output_mem_of_pairMember hk)).transitive.memberSubset hlt
   have coh := row_pr_coherent_l hZF hω h hA inc hQ hv hs
-  let η : Env M 1 := ⟨fun _ => j, fun _ => j⟩
-  let θ : UnarySchema 1 := { code := closedₛ .disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest) }
-  obtain_dep ⟨L, hL'⟩ := ZF.separation_exists_d hZF θ η ω
-  have hL i : M.mem i L ↔ M.mem i ω ∧ (M.mem j i ∨ j = i) := by
-    simpa only [schema_read, θ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hL' i
-  obtain_dep ⟨A', ha⟩ := ZF.exists_restriction hZF I A L
+  obtainₛ L, hL := ⟪i ∈ ω | (j ∈ i ∨ j = i)⟫
+  obtainₛ A', ha := ⟪A ↾ L⟫ using I
   have hA' := ha.isSetFunctionFromTo hA (fun i hi => ((hL i).mp hi).1)
-  obtain_dep ⟨J, hJ⟩ := ZF.exists_range_of_setFunction hZF I hA'.1 hA'.2.1
+  obtainₛ J, hJ := ⟪ranₛ(A')⟫
   have hAJ : M.IsSetFunctionFromTo I A' L J := ⟨hA'.1, hA'.2.1, fun i hi => by
     obtain_dep ⟨α, _, hiα⟩ := hA'.2.2 i hi
     exact ⟨α, (hJ α).mpr ⟨i, hiα⟩, hiα⟩⟩
-  obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I (fun i hi => ((hL i).mp hi).1)
+  obtainₛ f, hf := ⟪L ↪ ω⟫ using I via (fun i hi => ((hL i).mp hi).1)
   have hCount := ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) ⟨f, hf⟩ hAJ (by
     intro α hα
     obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
@@ -68,39 +64,31 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     · exact pick j hj (Or.inr (hZF.1.eq_of_same_members i j he)) (Or.inr rfl)
     · exact pick j hj (Or.inl hij) (Or.inr rfl)
     · exact pick i hiω (Or.inr rfl) (Or.inl hji)
-  let ρ : Env M 3 := ((⟨fun _ => L, fun _ => L⟩ : Env M 1).push A).push Q
-  let φ : BinarySchema 3 := {
-    code := closedₛ .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 7))
-      (.conj (entry_m (.bound 2) (.bound 4) (.bound 6))
-        (.conj (entry_m (.bound 2) (.bound 1) (.bound 5)) (kpair_m (.bound 1) (.bound 3) .newest)))))) }
-  have hφ α p : φ.denote ρ α p ↔ ∃ i x τ, M.mem i L ∧ Entry_d M i α A ∧ Entry_d M i x Q ∧ KPair_d M x p τ := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, entry_sat_l M hZF.1, kpair_sat_l M hZF.1]
-    rfl
-  have total α (hα : M.mem α J) : ∃ p, φ.denote ρ α p := by
+  obtainₛ Y, hY, W, hW, hw := ⟪α ∈ J ↦ p |
+    ∃ i x τ, i ∈ L ∧ Entry_d(i, α, A) ∧ Entry_d(i, x, Q) ∧ KPair_d(x, p, τ)⟫ using I
+  case total =>
+    intro α hα
     obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
     obtain ⟨hiL, hiα⟩ := (ha.2 i α).mp hi
     obtain_dep ⟨x, _, hx⟩ := hQ.2.2 i ((hL i).mp hiL).1
     obtain_dep ⟨_, _, _, _, _, _, p, τ, _, hxp, _⟩ := hv i x hx
-    exact ⟨p, (hφ α p).mpr ⟨i, x, τ, hiL, hiα, hx, hxp⟩⟩
-  have unique α (_ : M.mem α J) p q (hp : φ.denote ρ α p) (hq : φ.denote ρ α q) : p = q := by
-    obtain_dep ⟨i, x, τ, _, hiα, hix, hxp⟩ := (hφ α p).mp hp
-    obtain_dep ⟨k, y, σ, _, hkα, hky, hyq⟩ := (hφ α q).mp hq
+    exact ⟨p, ⟨i, x, τ, hiL, hiα, hx, hxp⟩⟩
+  case unique =>
+    intro α _ p q hp hq
+    obtain_dep ⟨i, x, τ, _, hiα, hix, hxp⟩ := hp
+    obtain_dep ⟨k, y, σ, _, hkα, hky, hyq⟩ := hq
     have hpq := coh i k x y α α p τ q σ hix hky hiα hkα hxp hyq (fun _ h => h)
     have hqq := coh k k y y α α q σ q σ hky hky hkα hkα hyq hyq (fun _ h => h)
     exact hpq.eq hZF.1 hqq
-  obtain_dep ⟨Y, hY⟩ := ZF.exists_functionalImageOn hZF φ ρ J total unique
-  obtain_dep ⟨W, hW, hw⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
-    (fun α p hα hp => (hY p).mpr ⟨α, hα, hp⟩)
   have edge α p : Entry_d M α p W ↔ ∃ i x τ,
       (M.mem j i ∨ j = i) ∧ Entry_d M i α A ∧ Entry_d M i x Q ∧ KPair_d M x p τ := by
     constructor
     · intro hp
-      obtain_dep ⟨i, x, τ, hi, hα, hx, hp⟩ := (hφ α p).mp ((hw α p).mp hp).2
+      obtain_dep ⟨i, x, τ, hi, hα, hx, hp⟩ := ((hw α p).mp hp).2
       exact_pack ⟨i, x, τ, ((hL i).mp hi).2, hα, hx, hp⟩
     · rintro ⟨i, x, τ, hi, hα, hx, hp⟩
       have hiL := (hL i).mpr ⟨hQ.input_mem_of_pairMember hx, hi⟩
-      exact (hw α p).mpr ⟨(hJ α).mpr ⟨i, (ha.2 i α).mpr ⟨hiL, hα⟩⟩, (hφ α p).mpr ⟨i, x, τ, hiL, hα, hx, hp⟩⟩
+      exact (hw α p).mpr ⟨(hJ α).mpr ⟨i, (ha.2 i α).mpr ⟨hiL, hα⟩⟩, ⟨i, x, τ, hiL, hα, hx, hp⟩⟩
   refine ⟨J, W, hCount, ⟨hW.1, hW.2.1, sub, cofinal, ?_, ?_⟩, edge⟩
   · intro α p hp
     obtain_dep ⟨i, x, τ, _, hα, hx, hxp⟩ := (edge α p).mp hp
@@ -130,7 +118,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_fuse_l {ω δ F G b γ F' G' P T D V N A E X Q}
+theoremₛ row_pr_fuse_l {ω δ F G b γ F' G' P T D V N A E X Q}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b) (hγδ : M.MemberSubset γ δ)
     (hF : M.IsRestrictionOf I F' F γ) (hG : M.IsRestrictionOf I G' G γ)
     (hS : Row_system_supp_d I true ω F)

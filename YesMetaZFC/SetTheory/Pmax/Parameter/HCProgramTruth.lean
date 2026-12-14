@@ -16,7 +16,7 @@ set_predicate Kh_program_cert_d / kh_program_cert_m (ω X R J L n F r f b E C H 
     Fv_eval_d(b,X,R,E,n,L,F,C,H) ∧ s ∈ E ∧
     (∀ i ∈ b, ∀ x ∈ X, rd_entry0_sat_l(i,x,f) ↔ rd_entry0_sat_l(i,x,s)) ∧ Fv_at_d(C,H,r,s)⟫
 
-theorem kh_program_cert_delta_l {d} (ω X R J L n F r f b E C H s : Term d) :
+theoremₛ kh_program_cert_delta_l {d} (ω X R J L n F r f b E C H s : Term d) :
     (kh_program_cert_m ω X R J L n F r f b E C H s).IsDelta0 :=
   .conj (fb_program_delta_l ..) (.conj (.mem ..) (.conj (fv_space_delta_l ..)
     (.conj (fv_eval_delta_l ..) (.conj (.mem ..)
@@ -41,18 +41,18 @@ local_alias "I" => kp_pair_l K
 
 /-- 真值表的每行是有限赋值空间的子集。其实际值域用内部程序长度计数，
     所以即使容纳所有满足赋值，值域和整张表也在原遗传片段中。 -/
-theorem kh_program_table_l {ω χ U X R J L n F b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kh_program_table_l {ω χ U X R J L n F b} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
     (jU : M.mem J U) (words : Fseq_space_d I ω X J) (program : Fb_program_d K ω b n L F) :
     ∃ E C H, M.mem E U ∧ M.mem C U ∧ M.mem H U ∧ M.IsFunctionSpace I E b X ∧
       Fv_eval_d K b X R E n L F C H := by
   let lim := reg.isLimitOrdinal
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I b X
+  obtainₛ E, space := ⟪b ⟶ X⟫ using I
   have finite := (fv_space_l K program.1 words).mpr space
   have eU := ZF.h_subsets_l I Z lim layer jU E finite.1
   have pg := (program.read_l Z hw).1
   obtain_dep ⟨H,run⟩ := seval_exists_l I Z X R E F pg.2.1.1
-  obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I run.1.2.1 run.1.2.2
+  obtainₛ C, range := ⟪ranₛ(H)⟫ via run.1.2
   have fn : M.IsSetFunctionFromTo I H n C :=
     ⟨run.1.2.1,run.1.2.2,fun i hi => (run.1.2.2 i).mp hi |>.imp fun B h => ⟨(range B).mpr ⟨i,h⟩,h⟩⟩
   have cert := fv_eval_of_l Z hw program space run (fn0_of_function_l K fn)
@@ -60,7 +60,7 @@ theorem kh_program_table_l {ω χ U X R J L n F b : M.Domain} (hw : M.IsOmega ω
     obtain_dep ⟨i,iB⟩ := (range B).mp BC
     obtain_dep ⟨a,aL,ia⟩ := program.2.2.1.2.1 i (fn.input_mem_of_pairMember iB)
     exact (cert.2 i (fn.input_mem_of_pairMember iB) a aL B BC ia iB).1
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I n
+  obtainₛ id, ii := ⟪idₛ(n)⟫ using I
   have count := ZF.ordinal_image_bound_l I Z pg.2.1.1 ⟨id,ii.1⟩ fn
     (fun B BC => ((range B).mp BC).imp fun i h => ⟨fn.input_mem_of_pairMember h,h⟩)
   have nχ := lim.1.transitive ω wχ n pg.1
@@ -71,9 +71,7 @@ theorem kh_program_table_l {ω χ U X R J L n F b : M.Domain} (hw : M.IsOmega ω
 
 /-- 对同一内部程序和完整赋值，有界真值证书可在同一个 Hχ 中取得，
     并且它精确读回原满足关系。 -/
-theorem kh_program_small_l {ω χ U X R J L n F r f E₀ : M.Domain} (hw : M.IsOmega ω)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
-    (jU : M.mem J U) (words : Fseq_space_d I ω X J) (pg : Sfm_d I ω n F)
+theoremₛ kh_program_small_l {ω χ U X R J L n F r f E₀} (hw reg wχ layer jU words) (pg : Sfm_d I ω n F)
     (fn : Fn0_d n L F) (hr : M.mem r n) (space₀ : M.IsFunctionSpace I E₀ ω X) (f₀ : M.mem f E₀) :
     Ssat_d I X R E₀ F n r f ↔ ∃ b E C H s, M.mem b U ∧ M.mem E U ∧ M.mem C U ∧ M.mem H U ∧
       M.mem s U ∧ Kh_program_cert_d K ω X R J L n F r f b E C H s := by
@@ -87,7 +85,7 @@ theorem kh_program_small_l {ω χ U X R J L n F r f E₀ : M.Domain} (hw : M.IsO
     obtain_dep ⟨b,hb,bound⟩ := sbound_exists_l I Z hw pg
     have pr := fb_program_of_l K pg hb bound fn
     obtain_dep ⟨E,C,H,eU,cU,hU,space,cert⟩ := kh_program_table_l CM hw reg wχ layer jU words pr
-    obtain_dep ⟨s,cut⟩ := ZF.exists_restriction Z I f b
+    obtainₛ s, cut := ⟪f ↾ b⟫ using I
     have sE := (space s).mpr (cut.isSetFunctionFromTo ff (hw.transitive K b hb))
     have agree : Senv_agree_d I b f s := fun i x hi => ((cut.2 i x).trans (and_iff_right hi)).symm
     have at₀ := (cert.truth_l Z hw pr space hr).mpr ((compare hb bound space sE agree).mp yes)
@@ -104,8 +102,7 @@ theorem kh_program_small_l {ω χ U X R J L n F r f E₀ : M.Domain} (hw : M.IsO
     balance [Iff.mpr, compare, pr.1, (pr.read_l Z hw).2, ((run.truth_l Z hw pr space hr).mp at₀)]
 
 /-- 在同一个遗传片段中解释完整查询。证书的所有存在量词确实落在这个片段内。 -/
-theorem kh_program_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U) (src : Smem_d I c U Q)
+theoremₛ kh_program_hc_l {ω χ U c Q E₀} (hw reg wχ layer) (src : Smem_d I c U Q)
     (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
     (w X R J L n F r f : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
     (we : w.val = ω) (words : Fseq_space_d I ω X.val J.val)
@@ -135,8 +132,8 @@ theorem kh_program_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
     exact_pack ⟨⟨b,bU⟩,⟨E,eU⟩,⟨C,cU⟩,⟨H,hU⟩,⟨s,sU⟩,(read ⟨b,bU⟩ ⟨E,eU⟩ ⟨C,cU⟩ ⟨H,hU⟩ ⟨s,sU⟩).mpr h⟩
 
 /-- 源中的实际函数资格与传递背景逐点一致。这里只用函数图的有界语法。 -/
-theorem kh_function_iff_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.TransitiveSet U)
-    (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
+theoremₛ kh_function_iff_l .. (src) (tr : M.TransitiveSet U)
+    (K₀)
     (a b f : (smdl_structure_l I (R := Q) src.1.2.1).Domain) :
     Fn0_d a b f ↔ Fn0_d a.val b.val f.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
@@ -145,9 +142,7 @@ theorem kh_function_iff_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.Tran
     ((smem_delta_image_l I src tr (fn0_delta_l ..) ρ).trans (fn0_sat_l Z.1 (image_env_l Subtype.val ρ) ..))
 
 /-- 同一有界程序的合法性在两个传递载体中逐项一致。 -/
-theorem kh_program_guard_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.TransitiveSet U)
-    (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
-    (w b n L F : (smdl_structure_l I (R := Q) src.1.2.1).Domain) :
+theoremₛ kh_program_guard_l {U c Q} (src tr K₀ w b n L F) :
     Fb_program_d K₀ w b n L F ↔ Fb_program_d K w.val b.val n.val L.val F.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
   let ρ : Env N 5 := ⟨fun i => [w,b,n,L,F].get i,fun _ => w⟩
@@ -156,16 +151,15 @@ theorem kh_program_guard_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.Tra
       (fb_program_sat_l K (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
 
 /-- 更新一份完整赋值时，实际更新图也属于原遗传片段。 -/
-theorem kh_update_exists_l {ω χ U X i f x : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
-    (wχ : M.mem ω χ) (layer : H_d I χ U) (xU : M.mem X U)
+theoremₛ kh_update_exists_l {ω χ U X i f x} (hw) (lim : M.IsLimitOrdinal χ)
+    (wχ layer) (xU : M.mem X U)
     (ff : M.IsSetFunctionFromTo I f ω X) (hi : M.mem i ω) (hx : M.mem x X) :
     ∃ g, M.mem g U ∧ Senv_update_d I f i x g ∧ M.IsSetFunctionFromTo I g ω X := by
   obtain_dep ⟨g,up,fn⟩ := senv_update_exists_l I Z ff hi hx
   exact ⟨g,kq_function_hmem_l Z hw lim wχ layer (ZF.h_ordinal_l I Z lim layer wχ) xU fn,up,fn⟩
 
 /-- 更新验证只检查实际定义域和值域，在同一个遗传片段中双向读取。 -/
-theorem kh_update_iff_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.TransitiveSet U)
-    (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
+theoremₛ kh_update_iff_l .. (src tr K₀)
     (w X i f x g : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
     (ff : M.IsSetFunctionFromTo I f.val w.val X.val) (hi : M.mem i.val w.val) (hx : M.mem x.val X.val) :
     Se_update0_d w X f i x g ↔ Senv_update_d I f.val i.val x.val g.val := by
@@ -178,14 +172,8 @@ theorem kh_update_iff_l {U c Q : M.Domain} (src : Smem_d I c U Q) (tr : M.Transi
         (se_update0_l K (fn0_of_function_l K ff) hi hx)))
 
 /-- 单次赋值更新的真值与原分离程序使用的查询逐值相同。 -/
-theorem kh_unary_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U) (src : Smem_d I c U Q)
-    (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
-    (w X R J L n F r i f x : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
-    (we : w.val = ω) (words : Fseq_space_d I ω X.val J.val)
-    (pg : Sfm_d I ω n.val F.val) (fn : Fn0_d n.val L.val F.val) (hr : M.mem r.val n.val)
-    (space₀ : M.IsFunctionSpace I E₀ ω X.val) (f₀ : M.mem f.val E₀)
-    (hi : M.mem i.val ω) (hx : M.mem x.val X.val) :
+theoremₛ kh_unary_hc_l {ω χ U c Q E₀} (hw reg wχ layer src K₀ w X R J L n F r i f x we words pg fn hr space₀ f₀)
+    (hi : M.mem i.val ω) (hx) :
     Kh_unary_d K₀ w X R J L n F r i f x ↔
       ∃ g, Senv_update_d I f.val i.val x.val g ∧ Ssat_d I X.val R.val E₀ F.val n.val r.val g := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
@@ -205,14 +193,10 @@ theorem kh_unary_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
     exact ⟨g,(read g).mpr up,code.mpr (eq ▸ h)⟩
 
 /-- 双次更新的有限证书精确读回原二元程序真值。 -/
-theorem kh_binary_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U) (src : Smem_d I c U Q)
-    (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
+theoremₛ kh_binary_hc_l {ω χ U c Q E₀} (hw reg wχ layer src K₀)
     (w X R J L n F r i j f x y : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
-    (we : w.val = ω) (words : Fseq_space_d I ω X.val J.val)
-    (pg : Sfm_d I ω n.val F.val) (fn : Fn0_d n.val L.val F.val) (hr : M.mem r.val n.val)
-    (space₀ : M.IsFunctionSpace I E₀ ω X.val) (f₀ : M.mem f.val E₀)
-    (hi : M.mem i.val ω) (hj : M.mem j.val ω) (hx : M.mem x.val X.val) (hy : M.mem y.val X.val) :
+    (we words pg fn hr space₀ f₀)
+    (hi : M.mem i.val ω) (hj : M.mem j.val ω) (hx) (hy : M.mem y.val X.val) :
     Kh_binary_d K₀ w X R J L n F r i j f x y ↔
       Sbin_d I X.val R.val E₀ F.val n.val r.val i.val j.val f.val x.val y.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
@@ -233,10 +217,7 @@ theorem kh_binary_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)
     exact ⟨g,(read g).mpr up,code.mpr h⟩
 
 /-- 在遗传片段中量化有限赋值时，所有背景有限函数都已经属于该片段。 -/
-theorem kh_words_iff_l {χ U c Q : M.Domain} (layer : H_d I χ U)
-    (reg : M.IsRegularCardinal I χ) (src : Smem_d I c U Q)
-    (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
-    (w X J : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
+theoremₛ kh_words_iff_l {χ U c Q} (layer reg src K₀ w X J)
     (hw : M.IsOmega w.val) (wχ : M.mem w.val χ) :
     Sh_sequences_check_d w X J ↔ Fseq_space_d I w.val X.val J.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1

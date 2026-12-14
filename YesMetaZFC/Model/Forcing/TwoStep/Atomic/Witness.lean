@@ -12,7 +12,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S : M.Domain} {U : M.Domain → Prop}
 
 /-- 匹配原名称条目时，自动取得第一坐标仍属于给定泛型的加强和子名称等号。 -/
-theorem two_step_eq_pick_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ two_step_eq_pick_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hU : Generic_d M B R z U) (h : Two_step_d M B R z b A T W C S)
     (L : Cond_order_d M C S C) (hT : Name_d M B T) {x y c a d w p s}
     (hx : Name_d M C x) (hy : Name_d M C y) (he : Eq_force_d M C S C c x y)

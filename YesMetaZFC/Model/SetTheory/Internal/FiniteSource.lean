@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Source.Basic
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Reflection.SkolemSyntax
 
 /-! # 内部公式程序的可组合构造
@@ -19,26 +19,25 @@ structure Sbuild_d (ω n F m G k : M.Domain) : Prop where
   span : M.MemberSubset n m
   root : M.mem k m
 
-theorem Sbuild_d.comp {ω n F m G k l H r} (h : Sbuild_d I ω n F m G k)
+theoremₛ Sbuild_d.comp {ω n F m G k l H r} (h : Sbuild_d I ω n F m G k)
     (g : Sbuild_d I ω m G l H r) : Sbuild_d I ω n F l H r := by
   refine ⟨g.program, ⟨h.cut.1, fun i a => ?_⟩, fun i hi => g.span i (h.span i hi), g.root⟩
   exact (h.cut.2 i a).trans ⟨fun hi => ⟨hi.1, ((g.cut.2 i a).mp hi.2).2⟩,
     fun hi => ⟨hi.1, (g.cut.2 i a).mpr ⟨h.span i hi.1, hi.2⟩⟩⟩
 
-theorem Sbuild_d.sat_l (hZF : M.Models ZF) {ω n F m G k i} (hF : Sfm_d I ω n F)
-    (h : Sbuild_d I ω n F m G k) (hi : M.mem i n) (X R E f : M.Domain) :
+theoremₛ Sbuild_d.sat_l (hZF : M.Models ZF) {ω n F m G k i} (hF : Sfm_d I ω n F)
+    (h) (hi : M.mem i n) (X R E f : M.Domain) :
     Ssat_d I X R E F n i f ↔ Ssat_d I X R E G m i f := ssat_prefix_l I hZF hF h.program h.cut hi f
 
-theorem sfm_node_build_l (hZF : M.Models ZF) {ω n F c} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hc : Sfm_node_d I ω n c) :
+theoremₛ sfm_node_build_l (hZF) {ω n F c} (hω : M.IsOmega ω)
+    (hF) (hc : Sfm_node_d I ω n c) :
     ∃ m G, Sbuild_d I ω n F m G n ∧ M.PairMember I n c G := by
   obtain_dep ⟨m, G, hm, hG, he⟩ := sfm_append_l I hZF hω hF hc
   have hp := sfm_append_prefix_l I hZF hF he
   exact ⟨m, G, ⟨hG, hp, sfm_prefix_subset_l I hF hG hp, hm.predecessor_mem⟩,
     (he n c).mpr (Or.inr ⟨rfl, rfl⟩)⟩
 
-theorem sfm_rel_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j ω) : ∃ m G,
+theoremₛ sfm_rel_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i ω) (hj : M.mem j ω) : ∃ m G,
     Sbuild_d I ω n F m G n ∧ ∀ X R E f x y, M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I i x f → M.PairMember I j y f → (Ssat_d I X R E G m n f ↔ M.PairMember I x y R) := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 0 i j
@@ -48,8 +47,7 @@ theorem sfm_rel_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
   balance [ssat_rel_l, h.program]
 
 /-- 真正的对象等号指令；不把成员外延等同预先解释为等号。 -/
-theorem sfm_eq_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j ω) : ∃ m G,
+theoremₛ sfm_eq_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i ω) (hj) : ∃ m G,
     Sbuild_d I ω n F m G n ∧ ∀ X R E f x y, M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I i x f → M.PairMember I j y f → (Ssat_d I X R E G m n f ↔ x = y) := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 1 i j
@@ -58,8 +56,7 @@ theorem sfm_eq_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
   obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E G h.program.2.1.1
   balance [ssat_eq_l, h.program]
 
-theorem sfm_nor_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_nor_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ ¬ (Ssat_d I X R E F n i f ∨ Ssat_d I X R E F n j f)) := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 2 i j
@@ -69,15 +66,13 @@ theorem sfm_nor_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
   exact (ssat_nor_l I hZF h.program hH he hc hf).trans
     (not_congr (or_congr (h.sat_l I hZF hF hi X R E f).symm (h.sat_l I hZF hF hj X R E f).symm))
 
-theorem sfm_neg_l (hZF : M.Models ZF) {ω n F i} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i n) : ∃ m G k,
+theoremₛ sfm_neg_l (hZF) {ω n F i} (hω hF) (hi : M.mem i n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ ¬ Ssat_d I X R E F n i f) := by
   obtain_dep ⟨m, G, k, h, he⟩ := sfm_nor_l I hZF hω hF hi hi
   exact ⟨m, G, k, h, fun X R E f hf => (he X R E f hf).trans (not_congr ⟨fun h => h.elim id id, Or.inl⟩)⟩
 
-theorem sfm_or_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_or_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ Ssat_d I X R E F n i f ∨ Ssat_d I X R E F n j f) := by
   obtain_dep ⟨m, G, k, h, he⟩ := sfm_nor_l I hZF hω hF hi hj
@@ -85,8 +80,7 @@ theorem sfm_or_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
   refine ⟨l, H, r, h.comp I g, fun X R E f hf => ?_⟩
   exact (hg X R E f hf).trans ((not_congr (he X R E f hf)).trans Classical.not_not)
 
-theorem sfm_and_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_and_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ Ssat_d I X R E F n i f ∧ Ssat_d I X R E F n j f) := by
   obtain_dep ⟨m, G, k, h, he⟩ := sfm_neg_l I hZF hω hF hi
@@ -98,8 +92,7 @@ theorem sfm_and_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
   classical
   simp only [not_or, Classical.not_not]
 
-theorem sfm_imp_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_imp_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ (Ssat_d I X R E F n i f → Ssat_d I X R E F n j f)) := by
   obtain_dep ⟨m, G, k, h, he⟩ := sfm_neg_l I hZF hω hF hi
@@ -112,8 +105,7 @@ theorem sfm_imp_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     · exact Or.inr (h hp)
     · exact Or.inl hp⟩
 
-theorem sfm_iff_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_iff_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i n) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ (Ssat_d I X R E F n i f ↔ Ssat_d I X R E F n j f)) := by
   obtain_dep ⟨m, G, k, h, he⟩ := sfm_imp_l I hZF hω hF hi hj
@@ -124,8 +116,7 @@ theorem sfm_iff_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     hg X R E f hf, ← h.sat_l I hZF hF hj X R E f, ← h.sat_l I hZF hF hi X R E f]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
 
-theorem sfm_ex_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_ex_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i ω) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
       (Ssat_d I X R E G m k f ↔ ∃ x g,
         M.mem x X ∧ Senv_update_d I f i x g ∧ Ssat_d I X R E F n j g) := by
@@ -137,8 +128,7 @@ theorem sfm_ex_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     and_congr_right fun _ => and_congr_right fun _ => (h.sat_l I hZF hF hj X R E g).symm)
 
 /-- 全称量词由或非与存在指令构造，规格覆盖每个实际单坐标更新。 -/
-theorem sfm_all_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j n) : ∃ m G k,
+theoremₛ sfm_all_l (hZF) {ω n F i j} (hω hF) (hi : M.mem i ω) (hj : M.mem j n) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.IsFunctionSpace I E ω X → M.mem f E →
       (Ssat_d I X R E G m k f ↔ ∀ x g, M.mem x X → Senv_update_d I f i x g → Ssat_d I X R E F n j g) := by
   obtain_dep ⟨m, G, k, h, ht⟩ := sfm_neg_l I hZF hω hF hj
@@ -172,14 +162,14 @@ noncomputable def Scompile_d {a d} (ω n F k : M.Domain) (v : Fin d → M.Domain
     ∀ ρ : Env (smdl_structure_l I (R := R) hX) d, (∀ i, M.PairMember I (v i) (ρ.bound i).val f) →
       (Ssat_d I X R E F n k f ↔ Definitional.Semantics.satisfies Semantics.interpretation ρ φ)
 
-theorem Scompile_d.extend_l (hZF : M.Models ZF) {a d ω n F m G k r v} {φ : Formula a d}
+theoremₛ Scompile_d.extend_l (hZF : M.Models ZF) {a d ω n F m G k r v} {φ : Formula a d}
     (hF : Sfm_d I ω n F) (h : Scompile_d I ω n F k v φ) (hb : Sbuild_d I ω n F m G r)
     (hk : M.mem k n) : Scompile_d I ω m G k v φ := by
   intro X R hX E hE f hf ρ hρ
   exact (hb.sat_l I hZF hF hk X R E f).symm.trans (h X R hX E hE f hf ρ hρ)
 
-theorem scompile_neg_l (hZF : M.Models ZF) {a d ω n F k v} {φ : Formula a d}
-    (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hk : M.mem k n) (h : Scompile_d I ω n F k v φ) :
+theoremₛ scompile_neg_l (hZF) ..
+    (hω : M.IsOmega ω) (hF hk h) :
     ∃ m G r, Sbuild_d I ω n F m G r ∧ Scompile_d I ω m G r v (.neg φ) := by
   obtain_dep ⟨m, G, r, hb, he⟩ := sfm_neg_l I hZF hω hF hk
   refine ⟨m, G, r, hb, fun X R hX E hE f hf ρ hρ => ?_⟩
@@ -187,8 +177,8 @@ theorem scompile_neg_l (hZF : M.Models ZF) {a d ω n F k v} {φ : Formula a d}
     (he X R E f hf).trans (not_congr (h X R hX E hE f hf ρ hρ))
 
 /-- 新变量不覆盖参数时，存在量词的程序构造与原 AST 的量词精确对应。 -/
-theorem scompile_ex_l (hZF : M.Models ZF) {a d ω n F k i} {v : Fin d → M.Domain} {φ : Formula a (d+1)}
-    (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hk : M.mem k n) (hi : M.mem i ω)
+theoremₛ scompile_ex_l (hZF) {a d ω n F k i} {v : Fin d → M.Domain} {φ : Formula a (d+1)}
+    (hω hF hk) (hi : M.mem i ω)
     (hv : ∀ j, v j ≠ i) (h : Scompile_d I ω n F k (Fin.cases i v) φ) :
     ∃ m G r, Sbuild_d I ω n F m G r ∧ Scompile_d I ω m G r v (.existsE φ) := by
   obtain_dep ⟨m, G, r, hb, he⟩ := sfm_ex_l I hZF hω hF hi hk
@@ -209,14 +199,14 @@ theorem scompile_ex_l (hZF : M.Models ZF) {a d ω n F k i} {v : Fin d → M.Doma
       (h X R hX E hE g ((hE g).mpr hgE) (ρ.push x) (params x.property hg)).mpr hx⟩
 
 /-- 任意有限参数赋值均由模型内实际函数图实现，不要求外部参数函数属于模型。 -/
-theorem senv_params_l (hZF : M.Models ZF) {ω X E} (hE : M.IsFunctionSpace I E ω X)
+theoremₛ senv_params_l (hZF) {ω X E} (hE : M.IsFunctionSpace I E ω X)
     (hX : ∃ x, M.mem x X) {d} (v p : Fin d → M.Domain)
     (hv : Function.Injective v) (hvω : ∀ i, M.mem (v i) ω) (hp : ∀ i, M.mem (p i) X) :
     ∃ f, M.mem f E ∧ ∀ i, M.PairMember I (v i) (p i) f := by
   induction d with
   | zero =>
     obtain_dep ⟨x, hx⟩ := hX
-    obtain_dep ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF I (source := ω) hx
+    obtainₛ f, hf, _ := ⟪ω ↦ x⟫ using I via hx
     exact ⟨f, (hE f).mpr hf, fun i => Fin.elim0 i⟩
   | succ d ih =>
     obtain_dep ⟨f, hf, he⟩ := ih (fun i => v i.succ) (fun i => p i.succ)
@@ -240,7 +230,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem true_compile_l (hZF : M.Models ZF) {d ω σ n F} (hω : M.IsOmega ω)
+private theoremₛ true_compile_l (hZF : M.Models ZF) {d ω σ n F} (hω : M.IsOmega ω)
     (v : Fin d → M.Domain) (hσ : M.mem σ ω) (hF : Sfm_d I ω n F) :
     ∃ m G k, Sbuild_d I ω n F m G k ∧ Scompile_d I ω m G k v (.truth : Formula 0 d) := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 1 σ σ
@@ -252,9 +242,8 @@ private theorem true_compile_l (hZF : M.Models ZF) {d ω σ n F} (hω : M.IsOmeg
   exact (ssat_eq_l I hZF h.program hH he hc hE hf hx hx).trans ⟨fun _ => trivial, fun _ => rfl⟩
 
 /-- 在任意已有合法程序后编译第 0 层 AST；同一输出对所有模型及参数赋值有效。 -/
-theorem source_compile_core_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
-    {d} (φ : Formula 0 d) (hφ : φ.FreeClosed) {σ n F} (v : Fin d → M.Domain)
-    (hσ : M.mem σ ω) (hv : ∀ i, M.mem (v i) σ) (hF : Sfm_d I ω n F) :
+theoremₛ source_compile_core_l (hZF) {ω} (hω)
+    {d} (φ : Formula 0 d) (hφ : φ.FreeClosed) {σ n F} (v hσ) (hv : ∀ i, M.mem (v i) σ) (hF) :
     ∃ m G k, Sbuild_d I ω n F m G k ∧ Scompile_d I ω m G k v φ := by
   induction φ generalizing σ n F <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case truth => balance [true_compile_l]
@@ -348,13 +337,13 @@ theorem source_compile_core_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
     exact hh.trans ⟨fun hn x => Classical.byContradiction (fun hx => hn ⟨x, hx⟩), fun h ⟨x, hx⟩ => hx (h x)⟩
 
 /-- 原 AST 一次编译成实际内部公式码，并给出规范参数编号及全模型语义对应。 -/
-theorem source_compile_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {a d}
+theoremₛ source_compile_l (hZF) .. (hω) {a d}
     (φ : Formula a d) (hφ : φ.FreeClosed) : ∃ c n F k, ∃ v : Fin d → M.Domain,
     Sformula_d I ω c n F k ∧ (∀ i, Num_d i.val (v i)) ∧ Scompile_d I ω n F k v φ := by
   -- 有限组数码只在存在命题中取见证，不从存在性证明提取模型数据。
   obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i : Fin d => num_exists_l (ZF.modelsKP hZF) i.val)
   obtain ⟨σ, hσ⟩ := num_exists_l (ZF.modelsKP hZF) d
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have hf : Sfm_d I ω e e := ⟨num_mem_l hZF.1 hω (show Num_d 0 e from he),
     Structure.IsSequenceOfLength.empty I he, fun _ _ h => h.elim fun p hp => (he p hp.2).elim⟩
   obtain_dep ⟨n, F, k, h, hc⟩ := source_compile_core_l I hZF hω (source_core_l φ) (source_core_closed_l φ hφ)
@@ -364,7 +353,7 @@ theorem source_compile_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {a d}
     fun X R hX E hE f hf ρ hρ => (hc X R hX E hE f hf ρ hρ).trans (source_core_sat_l φ ρ)⟩
 
 /-- 指定编码模型及原公式参数后，自动生成公式码、内部赋值和精确满足等价式。 -/
-theorem source_satisfaction_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmega ω)
+theoremₛ source_satisfaction_l (hZF) {ω c X R} (hω)
     (hM : Smdl_d I c X R) {d} (φ : Formula 1 d) (hφ : φ.FreeClosed)
     (ρ : Env (smdl_structure_l I (R := R) hM.2.1) d) : ∃ a E f,
       (∃ n F k, Sformula_d I ω a n F k) ∧ M.IsFunctionSpace I E ω X ∧ M.mem f E ∧
@@ -421,12 +410,12 @@ set_predicate Sr_rule_d / sr_rule_m (b T G c u) in M using I :=
       Sr_at_d[0] (G, a, i, b) ∧ Sr_at_d[2] (G, p, a, a) ∧ Sr_at_d[2] (G, q, v, v) ∧
       Sr_at_d[2] (G, t, p, q) ∧ Sr_at_d[3] (G, u, i, t))⟫
 
-theorem Sr_at_d.extend_l {ω m G l H z r i j : M.Domain} {a : Nat}
+theoremₛ Sr_at_d.extend_l {ω m G l H z r i j} {a}
     (h : Sr_at_d I a G r i j) (e : Sbuild_d I ω m G l H z) : Sr_at_d I a H r i j := by
   obtain_dep ⟨c, hc, hs⟩ := h
   exact ⟨c, ((e.cut.2 r c).mp hc).2, hs⟩
 
-theorem Sr_rule_d.mono_l {b T U G H c u : M.Domain} (h : Sr_rule_d I b T G c u)
+theoremₛ Sr_rule_d.mono_l {b T U G H c u} (h : Sr_rule_d I b T G c u)
     (map : ∀ i j, M.PairMember I i j T → M.PairMember I i j U)
     (program : ∀ i j, M.PairMember I i j G → M.PairMember I i j H) : Sr_rule_d I b U H c u := by
   have row {k r i j} (h : Sr_at_d I k G r i j) : Sr_at_d I k H r i j :=
@@ -449,22 +438,20 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sr_rel_add_l (hZF : M.Models ZF) {ω m G i j} (hω : M.IsOmega ω)
+theoremₛ sr_rel_add_l (hZF : M.Models ZF) {ω m G i j} (hω : M.IsOmega ω)
     (hG : Sfm_d I ω m G) (hi : M.mem i ω) (hj : M.mem j ω) :
     ∃ l H, Sbuild_d I ω m G l H m ∧ Sr_at_d I 0 H m i j := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 0 i j
   obtain_dep ⟨l, H, h, row⟩ := sfm_node_build_l I hZF hω hG (Or.inl ⟨i, j, hc, hi, hj⟩)
   exact_pack ⟨l, H, h, c, row, hc⟩
 
-theorem sr_nor_add_l (hZF : M.Models ZF) {ω m G i j} (hω : M.IsOmega ω)
-    (hG : Sfm_d I ω m G) (hi : M.mem i m) (hj : M.mem j m) :
+theoremₛ sr_nor_add_l (hZF) {ω m G i j} (hω hG) (hi : M.mem i m) (hj : M.mem j m) :
     ∃ l H, Sbuild_d I ω m G l H m ∧ Sr_at_d I 2 H m i j := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 2 i j
   obtain_dep ⟨l, H, h, row⟩ := sfm_node_build_l I hZF hω hG (Or.inr (Or.inr (Or.inl ⟨i, j, hc, hi, hj⟩)))
   exact_pack ⟨l, H, h, c, row, hc⟩
 
-theorem sr_ex_add_l (hZF : M.Models ZF) {ω m G i j} (hω : M.IsOmega ω)
-    (hG : Sfm_d I ω m G) (hi : M.mem i ω) (hj : M.mem j m) :
+theoremₛ sr_ex_add_l (hZF) {ω m G i j} (hω hG) (hi : M.mem i ω) (hj : M.mem j m) :
     ∃ l H, Sbuild_d I ω m G l H m ∧ Sr_at_d I 3 H m i j := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 3 i j
   obtain_dep ⟨l, H, h, row⟩ := sfm_node_build_l I hZF hω hG (Or.inr (Or.inr (Or.inr ⟨i, j, hc, hi, hj⟩)))
@@ -473,21 +460,20 @@ theorem sr_ex_add_l (hZF : M.Models ZF) {ω m G i j} (hω : M.IsOmega ω)
 set_predicate Sr_and_d / sr_and_m (G t u v) in M using I :=
   ⟪∃ a b, Sr_at_d[2] (G, a, u, u) ∧ Sr_at_d[2] (G, b, v, v) ∧ Sr_at_d[2] (G, t, a, b)⟫
 
-theorem Sr_and_d.extend_l {ω m G l H z t u v : M.Domain} (h : Sr_and_d I G t u v)
+theoremₛ Sr_and_d.extend_l {ω m G l H z t u v} (h : Sr_and_d I G t u v)
     (e : Sbuild_d I ω m G l H z) : Sr_and_d I H t u v := by
   obtain_dep ⟨a, b, ha, hb, ht⟩ := h
   exact ⟨a, b, ha.extend_l I e, hb.extend_l I e, ht.extend_l I e⟩
 
-theorem sr_and_build_l (hZF : M.Models ZF) {ω m G u v} (hω : M.IsOmega ω)
-    (hG : Sfm_d I ω m G) (hu : M.mem u m) (hv : M.mem v m) :
+theoremₛ sr_and_build_l (hZF) {ω m G u v} (hω hG) (hu : M.mem u m) (hv : M.mem v m) :
     ∃ l H t, Sbuild_d I ω m G l H t ∧ Sr_and_d I H t u v := by
   obtain_dep ⟨m₁, G₁, h₁, a₁⟩ := sr_nor_add_l I hZF hω hG hu hu
   obtain_dep ⟨m₂, G₂, h₂, a₂⟩ := sr_nor_add_l I hZF hω h₁.program (h₁.span v hv) (h₁.span v hv)
   obtain_dep ⟨l, H, h₃, a₃⟩ := sr_nor_add_l I hZF hω h₂.program (h₂.span m h₁.root) h₂.root
   exact_pack ⟨l, H, m₂, (h₁.comp I h₂).comp I h₃, m, m₁, a₁.extend_l I (h₂.comp I h₃), a₂.extend_l I h₃, a₃⟩
 
-theorem Sr_and_d.correct_l (hZF : M.Models ZF) {ω G m t u v X R E f : M.Domain}
-    (hG : Sfm_d I ω m G) (h : Sr_and_d I G t u v) (hf : M.mem f E) :
+theoremₛ Sr_and_d.correct_l (hZF) {ω G m t u v X R E f}
+    (hG h) (hf : M.mem f E) :
     Ssat_d I X R E G m t f ↔ Ssat_d I X R E G m u f ∧ Ssat_d I X R E G m v f := by
   obtain_dep ⟨a, b, ha, hb, ht⟩ := h
   obtain_dep ⟨ca, hca, oa⟩ := ha
@@ -515,7 +501,7 @@ set_predicate Sg_all_d / sg_all_m (ω b n m G u) in M using I :=
     (sfs_sat(X, R, E, G, m, u, f) ↔ ∀ i y, i ∈ n → sfs_entry(i, y, f) → sfs_entry(y, x, R))⟫
 
 /-- 自动编译所有 i<n 的关系断言 R(vᵢ,v_b)，允许内部非标准的 n。 -/
-theorem sg_all_build_l (hZF : M.Models ZF) {ω b n : M.Domain}
+theoremₛ sg_all_build_l (hZF : M.Models ZF) {ω b n}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
     ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_all_d I ω b n m G u := by
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => ω), fun _ => ω⟩
@@ -563,7 +549,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 有限原参数产生内部公式码和参数列，证书对载体、关系及候选值统一成立。 -/
-theorem source_finite_compile_l (hZF : M.Models ZF) {ω e B} (hω : M.IsOmega ω)
+theoremₛ source_finite_compile_l (hZF : M.Models ZF) {ω e B} (hω : M.IsOmega ω)
     (he : Num_d 0 e) (heB : M.mem e B) {d} (φ : Formula 1 (d+1)) (hφ : φ.FreeClosed)
     (p : Fin d → M.Domain) (hp : ∀ i, M.mem (p i) B) :
     ∃ a n s, (∃ m F k, Sformula_d I ω a m F k) ∧ M.mem n ω ∧
@@ -574,7 +560,7 @@ theorem source_finite_compile_l (hZF : M.Models ZF) {ω e B} (hω : M.IsOmega ω
             (Ssk_wit_d I ω c X e a e s y.val ↔ Formula.satisfies (η.push y) φ) := by
   obtain_dep ⟨a, m, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
   obtain_dep ⟨n, hn⟩ := num_exists_l (ZF.modelsKP hZF) (d+1)
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I n B
+  obtainₛ D, hD := ⟪n ⟶ B⟫ using I
   have hinj : Function.Injective v := by
     intro i j h
     exact Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
@@ -590,7 +576,7 @@ theorem source_finite_compile_l (hZF : M.Models ZF) {ω e B} (hω : M.IsOmega ω
     ⟨hsB.1, hsB.2.1, fun i hi => (hsB.2.2 i hi).elim fun z hz => ⟨z, hBX z hz.1, hz.2⟩⟩
   obtain_dep ⟨f, hf, hfX⟩ := senv_fill_exists_l I hZF hsX (hBX e heB)
   obtain_dep ⟨g, hg, hgX⟩ := senv_update_exists_l I hZF hfX heω y.property
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   refine (ssk_wit_decode_l I hZF.1 hnω hsX hf hg).trans
     ((satisfies_decode_l I hZF.1 hM ha hE).trans
       (hc X R hM.2.1 E hE g ((hE g).mpr hgX) (η.push y) ?_))

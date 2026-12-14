@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 共同商中常值行的成员恰由整个跨行函数池表示。传递原行给出成员向下封闭的截面。 -/
-theorem cl_member_row_l {X κ U R G c P C T A : M.Domain}
+theoremₛ cl_member_row_l {X κ U R G c P C T A}
     (cover : Cl_kp_cover_d Z X) (base : Base_d κ U) (Rmem : Rd_fun_d .mem X X X R)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
     (model : Rp_model_d I κ X U R c G P C T) (kX : M.mem κ X)
@@ -21,11 +21,7 @@ theorem cl_member_row_l {X κ U R G c P C T A : M.Domain}
   obtain_dep ⟨z,zA⟩ := ne
   obtain_dep ⟨g,gX,gf,constant⟩ := cl_constant_cover_l Z cover kX aX
   obtain_dep ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
-  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
-  obtain_dep ⟨D,cut⟩ := ZF.separation_exists_d Z ψ ρ C
-  have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+  obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have sub : M.MemberSubset A X := by
     obtain_dep ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [A] (by simpa using aX)
     exact fun t ht => ss t (tr A (own A (by simp)) t ht)

@@ -26,12 +26,12 @@ noncomputable abbrev Nr_columns_read_d (A k f : M.Domain) (cs : List (Nr_column 
   ∀ c ∈ cs, ∀ p, M.mem p c.source → ∀ x, (Nr_tag_value_d A k f c.tag p x ↔ Rd_entry_d p x c.graph)
 
 /-- 由原证书构造有限实际列族。各列来源是旧赋值域，标签恰好是编译器使用的标签。 -/
-theorem nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z one A k : M.Domain} {X Y : Nat → M.Domain}
+    {ω z one A k} {X Y}
     (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one) (grid : Nr_grid_d ω X Y)
     {n} (φ : Nr_formula n) (t : M.Domain) (l : Nr_trace M φ) (T : M.Domain) (c : Nr_trace M φ)
-    {D R : M.Domain} (check : c.check_d ω D R X φ T) :
+    {D R} (check : c.check_d ω D R X φ T) :
     ∃ cs : List (Nr_column M), cs.map Nr_column.tag = nr_tags_l M φ t l ∧
       (∀ a ∈ cs, Fn0_d a.source ω a.graph) ∧
       (∀ a ∈ cs, ∃ j, j ≤ n + φ.height_l ∧ a.source = X j) ∧

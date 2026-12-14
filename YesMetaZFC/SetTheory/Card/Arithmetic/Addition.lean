@@ -8,7 +8,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinalAddition
 /-- 固定两个输入基数时，基数加法的结果唯一。 -/
-theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {first second left right : ℳ.Domain} (hFirst : ℳ.IsCardinalAddition 𝕀 first left right) (hSecond : ℳ.IsCardinalAddition 𝕀 second left right) :
     first = second := by
@@ -38,9 +38,9 @@ theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hUnionEquinumerous.trans hZF 𝕀 <|
       hSecondCardinal.2.symm hZF 𝕀
 /-- 基数加法满足交换律。 -/
-theorem commutative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second left right : ℳ.Domain} (hFirst : ℳ.IsCardinalAddition 𝕀 first left right) (hSecond : ℳ.IsCardinalAddition 𝕀 second right left) :
+theoremₛ commutative .. (hZF)
+    {𝒞} (𝕀)
+    {first second left right} (hFirst) (hSecond : ℳ.IsCardinalAddition 𝕀 second right left) :
     first = second := by
   rcases hFirst with
     ⟨leftSet, rightSet, union,
@@ -50,10 +50,9 @@ theorem commutative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
       hRight, hLeft, hDisjoint.symm, hUnion.swap, hCardinal⟩
   · exact hSecond
 /-- `(3.3)`：基数加法满足结合律。 -/
-theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second third firstSecond secondThird
-      leftAssociated rightAssociated : ℳ.Domain} (hFirstSecond :
+theoremₛ associative .. (hZF)
+    {𝒞} (𝕀)
+    {first second third firstSecond secondThird leftAssociated rightAssociated} (hFirstSecond :
       ℳ.IsCardinalAddition 𝕀 firstSecond first second) (hLeftAssociated :
       ℳ.IsCardinalAddition 𝕀
         leftAssociated firstSecond third) (hSecondThird :
@@ -77,10 +76,8 @@ theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ⟨firstSet', secondThirdSet, rightUnion,
       hFirstSet', hSecondThirdSet, hRightDisjoint,
       hRightUnion, hRightCardinal⟩
-  rcases KP.exists_empty (ZF.modelsKP hZF) with
-    ⟨leftTag, hLeftTag⟩
-  rcases KP.exists_singleton (ZF.modelsKP hZF) leftTag with
-    ⟨rightTag, hRightTag⟩
+  obtainₛ leftTag, hLeftTag := ⟪∅[ℳ]⟫
+  obtainₛ rightTag, hRightTag := ⟪{leftTag}⟫
   have hTags : leftTag ≠ rightTag := by
     intro hEq
     have hMember : ℳ.mem leftTag rightTag := (hRightTag leftTag).mpr rfl

@@ -15,7 +15,7 @@ set_predicate Ja_order_least0_d / ja_order_least0_m (p:assign[n] S s x W) in M u
     rc_matrix_anchor_sat_l[ja_order_op_s] (rowₛ[s],b,q,T,s) ∧
     ∀ y ∈ U, pred_sat_l(p,y) → ¬ rd_entry0_sat_l(y,x,R)⟫
 
-theorem ja_order_least0_delta_l {n d} (φ : Delta0UnarySchema n) (p : Fin n → Term d) (S s x W : Term d) :
+theoremₛ ja_order_least0_delta_l {n d} (φ : Delta0UnarySchema n) (p : Fin n → Term d) (S s x W : Term d) :
     (ja_order_least0_m φ p S s x W).IsDelta0 := by
   refine .conj (φ.delta0.bind_l _) ?_
   iterate 7 apply Formula.IsDelta0.existsMem
@@ -25,7 +25,7 @@ theorem ja_order_least0_delta_l {n d} (φ : Delta0UnarySchema n) (p : Fin n → 
     .forallMem _ (.imp (φ.delta0.bind_l _) (.neg (rd_entry0_delta_l ..)))
 
 /-- 候选检查和最小性在同一实际层内有界。其余无界对象仅为两份递归证书的共同支撑。 -/
-theorem ja_order_least0_iff_l (K : M.Models KP) {n} (φ : Delta0UnarySchema n) (ρ : Env M n) {S s x : M.Domain} :
+theoremₛ ja_order_least0_iff_l (K : M.Models KP) .. (φ) (ρ : Env M n) {S s x} :
     Ja_order_least_d φ.toUnarySchema ρ S s x ↔ ∃ W, Ja_order_least0_d φ ρ S s x W := by
   have row (u : M.Domain) : Surface.sp_cons u Fin.elim0 = (fun _ : Fin 1 => u) :=
     funext (Fin.cases rfl (fun i => i.elim0))

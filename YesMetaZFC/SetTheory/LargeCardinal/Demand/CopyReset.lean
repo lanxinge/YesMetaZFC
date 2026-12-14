@@ -15,9 +15,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_copy_reset_l
-    {ω c₀ Xᵣ Rᵣ n m T Q G E c N R χ θ T₁ Q₁ G₁ E₁ θ₂ T₂ Q₂ G₂ E₂
-      q Γ ks zs Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' p l W V Δ t : M.Domain}
+theoremₛ td_copy_reset_l
+    {ω c₀ Xᵣ Rᵣ n m T Q G E c N R χ θ T₁ Q₁ G₁ E₁ θ₂ T₂ Q₂ G₂ E₂ q Γ ks zs Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' p l W V Δ t}
     (tree : It_tree_d hZF ω c₀ m T Q G E) (hm : M.SuccessorOf m n)
     (mn : Smdl_d I c N R) (node : Rd_entry_d n c Q)
     (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)

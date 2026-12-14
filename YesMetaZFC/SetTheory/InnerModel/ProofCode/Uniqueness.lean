@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Syntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Rules
 /-! # 构造推导的有界局部规则 -/
@@ -12,17 +12,17 @@ variable {M : Structure.{u}}
 set_predicate Pc_jh_d / pc_jh_m (W a x) in M :=
   ⟪S1_binary.matrix_anchor_l[(rc_value_s jh_op_s)] (rowₛ[], a, x, W, a)⟫
 
-theorem pc_jh_delta_l {n} (W a x : Term n) : (pc_jh_m W a x).IsDelta0 :=
+theoremₛ pc_jh_delta_l {n} (W a x : Term n) : (pc_jh_m W a x).IsDelta0 :=
   (rc_value_s jh_op_s).matrix.delta0.bind_l _
 
-theorem pc_jh_value_l (a x : M.Domain) : (∃ W, Pc_jh_d W a x) ↔ Jh_value_d a x :=
+theoremₛ pc_jh_value_l (a x : M.Domain) : (∃ W, Pc_jh_d W a x) ↔ Jh_value_d a x :=
   ((rc_value_s jh_op_s).sat_l (jh_env_l a) a x).symm
 
 variable (hKP : M.Models KP) in
 set_predicate Pc_base_d / pc_base_m (T c x) in M using hKP, hKP.1 :=
   ⟪∃ a ∈ T, pc_leaf_sat_l(T, c, a) ∧ KP.ord0_sat_l(a) ∧ (∃ W ∈ T, pc_jh_sat_l(W, a, x))⟫
 
-theorem pc_base_delta_l {n} (T c x : Term n) : (pc_base_m T c x).IsDelta0 :=
+theoremₛ pc_base_delta_l {n} (T c x : Term n) : (pc_base_m T c x).IsDelta0 :=
   .existsMem _ (.conj (pc_leaf_delta_l ..) (.conj (KP.ord0_delta_l _) (.existsMem _ (pc_jh_delta_l ..))))
 
 variable (hKP : M.Models KP) (k : Rd_sym) in
@@ -31,7 +31,7 @@ set_predicate Pc_apply_d / pc_apply_m (T F h c x) in M using hKP, hKP.1 :=
     pc_node_sat_l[k] (T, c, a, b, d) ∧ pc_read_sat_l(F, h, a, u) ∧
     pc_read_sat_l(F, h, b, v) ∧ pc_read_sat_l(F, h, d, w) ∧ rd_graph_sat_l[k] (u, v, w, x)⟫
 
-theorem pc_apply_delta_l {n} (T F h c x : Term n) (k : Rd_sym) : (pc_apply_m k T F h c x).IsDelta0 :=
+theoremₛ pc_apply_delta_l {n} (T F h c x : Term n) (k : Rd_sym) : (pc_apply_m k T F h c x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (pc_node_delta_l ..) (.conj (pc_read_delta_l ..) (.conj (pc_read_delta_l ..)
       (.conj (pc_read_delta_l ..) (rd_graph_delta_l ..))))))))))
@@ -46,10 +46,10 @@ noncomputable def Pc_step_d (T F h c x : M.Domain) : Prop := Pc_base_d T c x ∨
 set_predicate Pc_step_menu_d / pc_step_m (T F h c x) in M satisfies pc_step_read_l :=
   ⟪Pc_base_d(T, c, x) ∨ (⋁ˡ k ∈ rd_menu_l, pc_apply_sat_l[k] (T, F, h, c, x))⟫
 
-theorem pc_step_delta_l {n} (T F h c x : Term n) : (pc_step_m T F h c x).IsDelta0 :=
+theoremₛ pc_step_delta_l {n} (T F h c x) : (pc_step_m T F h c x).IsDelta0 :=
   .disj (pc_base_delta_l ..) (rd_any_delta_l _ _ (fun k => pc_apply_delta_l T F h c x k))
 
-theorem pc_step_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T F h c x : Term n) :
+theoremₛ pc_step_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T F h c x) :
     Formula.satisfies ρ (pc_step_m T F h c x) ↔ Pc_step_d (T.eval ρ) (F.eval ρ) (h.eval ρ) (c.eval ρ) (x.eval ρ) := by
   rw [pc_step_read_l hKP, Pc_step_menu_d, Pc_step_d]
   exact or_congr Iff.rfl ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩
@@ -83,11 +83,11 @@ set_predicate Pc_cert_fields_d / pc_cert_m (F T) in M satisfies pc_cert_read_l :
   ⟪Formula.satisfies_isTransitive_iff(T) ∧ F ∈ T ∧ (∀ p ∈ F,
     ∃ h ∈ T, ∃ c ∈ T, ∃ x ∈ T, rd_triple0_sat_l(p, h, c, x) ∧ KP.n0_sat_l(h) ∧ pc_step_sat_l(T, F, h, c, x))⟫
 
-theorem pc_cert_delta_l {n} (F T : Term n) : (pc_cert_m F T).IsDelta0 :=
+theoremₛ pc_cert_delta_l {n} (F T : Term n) : (pc_cert_m F T).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.forallMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_triple0_delta_l ..) (.conj (KP.n0_delta_l _) (pc_step_delta_l ..))))))))
 
-theorem pc_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (F T : Term n) :
+theoremₛ pc_cert_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (F T) :
     Formula.satisfies ρ (pc_cert_m F T) ↔ Pc_cert_d (F.eval ρ) (T.eval ρ) := by
   simp only [pc_cert_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
@@ -95,8 +95,8 @@ theorem pc_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (F T : Term n) :
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.trans, h.graph, h.row⟩⟩
 
-theorem Pc_trace_d.at_l {step : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
-    {F T h c x : M.Domain} (hf : Pc_trace_d step F T) (hx : Pc_at_d F h c x) :
+theoremₛ Pc_trace_d.at_l {step}
+    {F T h c x} (hf : Pc_trace_d step F T) (hx : Pc_at_d F h c x) :
     M.mem h T ∧ M.mem c T ∧ M.mem x T ∧ KP.N0_d h ∧ step T F h c x := by
   obtain_dep ⟨r, hr, hx⟩ := hx
   obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
@@ -111,7 +111,7 @@ noncomputable def pc_rank_s : S1_binary 1 where
       (pc_at_m .newest (.bound 4) (.bound 3) (.bound 2)))
     delta0 := deltaₛ .existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..)) }
 
-theorem pc_rank_sat_l (hKP : M.Models KP) (ρ : Env M 1) (c x : M.Domain) :
+theoremₛ pc_rank_sat_l (hKP) (ρ : Env M 1) (c x : M.Domain) :
     pc_rank_s.schema.denote ρ c x ↔ Pc_rank_d (ρ.bound 0) c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pc_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -121,7 +121,7 @@ theorem pc_rank_sat_l (hKP : M.Models KP) (ρ : Env M 1) (c x : M.Domain) :
 set_predicate Pc_rank_syntax_d / pc_rank_m (h c x) in M satisfies pc_rank_anchor_read_l :=
   ⟪binary_pred_anchor_l[pc_rank_s.schema] (constₛ(1,h), c, x, h)⟫
 
-theorem pc_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c x : Term n) :
+theoremₛ pc_rank_formula_l (hKP) {n} (ρ) (h c x : Term n) :
     Formula.satisfies ρ (pc_rank_m h c x) ↔ Pc_rank_d (h.eval ρ) (c.eval ρ) (x.eval ρ) := by
   rw [pc_rank_m, binary_pred_sat_l, pc_rank_sat_l hKP]
 
@@ -133,7 +133,7 @@ noncomputable def pc_eval_s : S1_binary 0 where
       (.conj (pc_cert_m .newest (.bound 2)) (pc_at_m .newest (.bound 1) (.bound 4) (.bound 3))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..))) }
 
-theorem pc_eval_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c x : M.Domain) :
+theoremₛ pc_eval_sat_l (hKP) (ρ : Env M 0) (c x) :
     pc_eval_s.schema.denote ρ c x ↔ Pc_eval_d c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pc_eval_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -144,7 +144,7 @@ theorem pc_eval_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c x : M.Domain) :
 set_predicate Pc_eval_syntax_d / pc_eval_m (c x) in M satisfies pc_eval_anchor_read_l :=
   ⟪binary_pred_anchor_l[pc_eval_s.schema] (rowₛ[], c, x, c)⟫
 
-theorem pc_eval_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (c x : Term n) :
+theoremₛ pc_eval_formula_l (hKP) {n} (ρ c x) :
     Formula.satisfies ρ (pc_eval_m c x) ↔ Pc_eval_d (c.eval ρ) (x.eval ρ) := by
   rw [pc_eval_m, binary_pred_sat_l, pc_eval_sat_l hKP]
 
@@ -163,7 +163,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
+theoremₛ pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
     (hx : Pc_rank_d h c x) (hy : Pc_eval_d c y) : x = y := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.forallE (.imp
@@ -202,7 +202,7 @@ theorem pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
     have hw := agree hd hd'; subst w'
     balance [rd_fun_unique_l hKP.1]
 
-theorem pc_eval_unique_l (hM : M.Models KPi) {c x y : M.Domain} (hx : Pc_eval_d c x) (hy : Pc_eval_d c y) : x = y :=
+theoremₛ pc_eval_unique_l (hM) {c x y} (hx : Pc_eval_d c x) (hy) : x = y :=
   hx.elim fun _ hx => pc_rank_unique_l hM hx hy
 
 end YesMetaZFC.SetTheory.InnerModel

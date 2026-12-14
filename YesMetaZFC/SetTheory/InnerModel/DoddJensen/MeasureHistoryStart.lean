@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 单点历史保存源层、测度和恒等箭头。 -/
-theorem dj_history_root_l (Z : M.Models ZF) {z D X U : M.Domain}
+theoremₛ dj_history_root_l (Z : M.Models ZF) {z D X U}
     (zero : ∀ x, ¬ M.mem x z) (stage : Dj_stage_d D X U) :
     let k := ZF.modelsKP Z
     ∃ β L Q G K V, M.SuccessorOf β z ∧ Dj_history_d k D X U β L Q G K V ∧

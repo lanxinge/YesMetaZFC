@@ -18,7 +18,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.natural_l {ω c d X R Y S q : M.Domain}
+theoremₛ Smap_d.natural_l {ω c d X R Y S q}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (hωX : M.mem ω X) : ∀ n, M.mem n ω → M.PairMember I n n q := by
@@ -51,9 +51,8 @@ theorem Smap_d.natural_l {ω c d X R Y S q : M.Domain}
       exact (read m).mpr (Structure.SuccessorOf.eq hZF.1 (tr.mp hs) hs ▸ hmm)
   exact fun n hn => (read n).mp (all n hn)
 
-theorem Smap_d.function_l {ω c d X R Y S q A A' B B' f f' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
+theoremₛ Smap_d.function_l {ω c d X R Y S q A A' B B' f f'}
+    (hω hX hY hm hn hq)
     (hA : M.PairMember I A A' q) (hB : M.PairMember I B B' q) (hf : M.PairMember I f f' q) :
     Fn0_d A B f ↔ Fn0_d A' B' f' := by
   have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 3) (fn0_m (.bound 2) (.bound 1) .newest)
@@ -63,10 +62,9 @@ theorem Smap_d.function_l {ω c d X R Y S q A A' B B' f f' : M.Domain}
   simp only [fn0_sat_l hZF.1] at tr
   exact tr
 
-theorem Smap_d.entry_l {ω c d X R Y S q a a' b b' f f' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
-    (ha : M.PairMember I a a' q) (hb : M.PairMember I b b' q) (hf : M.PairMember I f f' q) :
+theoremₛ Smap_d.entry_l {ω c d X R Y S q a a' b b' f f'}
+    (hω hX hY hm hn hq)
+    (ha : M.PairMember I a a' q) (hb : M.PairMember I b b' q) (hf) :
     Rd_entry_d a b f ↔ Rd_entry_d a' b' f' := by
   have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 3) (rd_entry0_m (.bound 2) (.bound 1) .newest)
     (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
@@ -75,19 +73,16 @@ theorem Smap_d.entry_l {ω c d X R Y S q a a' b b' f f' : M.Domain}
   simp only [rd_entry0_sat_l hZF.1] at tr
   exact tr
 
-theorem Smap_d.forall_delta_l {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
+theoremₛ Smap_d.forall_delta_l ..
+    (hω hX hY hm hn hq)
     {n} (φ : Formula 1 (n + 1)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) q) :
     (∀ x, M.mem x X → Formula.satisfies (ρ.push x) φ) ↔ ∀ y, M.mem y Y → Formula.satisfies (η.push y) φ := by
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   exact spred_forall_delta_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hq⟩ hX hY φ hc hd ρ η hp
 
-theorem Smap_d.subset_l {ω c d X R Y S q A A' B B' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
-    (hA : M.PairMember I A A' q) (hB : M.PairMember I B B' q) :
+theoremₛ Smap_d.subset_l ..
+    (hω hX hY hm hn hq hA hB) :
     M.MemberSubset A B ↔ M.MemberSubset A' B' := by
   have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 2) (Formula.subset (.bound 1) .newest)
     (by simp -implicitDefEqProofs) (.atom _ _ _) ⟨Fin.cases B (fun _ => A), fun _ => A⟩
@@ -95,9 +90,8 @@ theorem Smap_d.subset_l {ω c d X R Y S q A A' B B' : M.Domain}
   simp only [Formula.satisfies_subset_iff] at tr
   exact tr
 
-theorem Smap_d.composition_l {ω c d X R Y S q A A' B B' C C' t t' f f' g g' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
+theoremₛ Smap_d.composition_l {ω c d X R Y S q A A' B B' C C' t t' f f' g g'}
+    (hω hX hY hm hn hq)
     (hA : Rd_entry_d A A' q) (hB : Rd_entry_d B B' q) (hC : Rd_entry_d C C' q)
     (ht : Rd_entry_d t t' q) (hf : Rd_entry_d f f' q) (hg : Rd_entry_d g g' q) :
     Cp0_d A B C t f g ↔ Cp0_d A' B' C' t' f' g' := by
@@ -110,10 +104,8 @@ theorem Smap_d.composition_l {ω c d X R Y S q A A' B B' C C' t t' f f' g g' : M
   simp only [cp0_sat_l hZF.1] at tr
   exact tr
 
-theorem Smap_d.finite_fixed_l {ω c d X R Y S q n f : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
-    (hωX : M.mem ω X) (hnω : M.mem n ω) (hfX : M.mem f X) (hf : Fn0_d n ω f) : M.PairMember I f f q := by
+theoremₛ Smap_d.finite_fixed_l {ω c d X R Y S q n f}
+    (hω hX hY hm hn hq hωX) (hnω : M.mem n ω) (hfX : M.mem f X) (hf : Fn0_d n ω f) : M.PairMember I f f q := by
   obtain_dep ⟨f', _, hff⟩ := hq.1.1.2.2 f hfX
   have natural := hq.natural_l hZF hω hX hY hm hn hωX
   have hf' := (hq.function_l hZF hω hX hY hm hn (natural n hnω) (hq.omega_l I hZF hω hX hY hm hn hωX) hff).mp hf
@@ -122,10 +114,8 @@ theorem Smap_d.finite_fixed_l {ω c d X R Y S q n f : M.Domain}
     exact ⟨x, by balance [Iff.mp, hq.entry_l, natural, hω.transitive, ZF.modelsKP] , hix⟩)
   exact eq ▸ hff
 
-theorem Smap_d.finite_injection_l {ω c d X R Y S q n A A' f f' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
-    (hωX : M.mem ω X) (hnω : M.mem n ω) (hA : M.PairMember I A A' q) (hff : M.PairMember I f f' q)
+theoremₛ Smap_d.finite_injection_l {ω c d X R Y S q n A A' f f'}
+    (hω hX hY hm hn hq hωX hnω) (hA : M.PairMember I A A' q) (hff : M.PairMember I f f' q)
     (hf : M.IsSetInjectionFromTo I f n A) : M.IsSetInjectionFromTo I f' n A' := by
   have natural := hq.natural_l hZF hω hX hY hm hn hωX
   have hf' := fn0_function_l (ZF.modelsKP hZF) ((hq.function_l hZF hω hX hY hm hn (natural n hnω) hA hff).mp
@@ -154,7 +144,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.ordinal_l {ω c d X R Y S j a b : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Smap_d.ordinal_l {ω c d X R Y S j a b} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (hab : Rd_entry_d a b j) (ha : M.IsOrdinal a) : M.IsOrdinal b := by
   have tr := smap_delta_l I hZF hω hX hY hm hn hj (n := 1) (KP.ord0_m (.bound 0))
@@ -163,25 +153,21 @@ theorem Smap_d.ordinal_l {ω c d X R Y S j a b : M.Domain} (hω : M.IsOmega ω)
   exact (KP.ord0_sat_l (ZF.modelsKP hZF) ..).mp (tr.mp ((KP.ord0_sat_l (ZF.modelsKP hZF) ..).mpr ha))
 
 /-- 极限性在两侧传递模型中绝对，故随同一实际初等图保持。 -/
-theorem Smap_d.limit_l {ω c d X R Y S j a b : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (hj : Smap_d I ω c d X Y j) (hab : Rd_entry_d a b j) : M.IsLimitOrdinal a ↔ M.IsLimitOrdinal b := by
+theoremₛ Smap_d.limit_l .. (hω hX hY hm hn hj hab) : M.IsLimitOrdinal a ↔ M.IsLimitOrdinal b := by
   have hx := hj.1.1.input_mem_of_pairMember hab
   have hy := hj.1.1.output_mem_of_pairMember hab
   let nx : Nonempty {x // M.mem x X} := ⟨⟨a, hx⟩⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨b, hy⟩⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨a, hx⟩, fun _ => ⟨a, hx⟩⟩
   let η : Env (rt_model_l Y ny) 1 := ⟨fun _ => ⟨b, hy⟩, fun _ => ⟨b, hy⟩⟩
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩
     nx ny (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs) ρ η (fun _ => hab)
   simp only [Formula.satisfies_isLimitOrdinal_iff] at tr
   exact (rt_limit_l hX nx (ZF.modelsKP hZF) ⟨a, hx⟩).symm.trans
     (tr.trans (rt_limit_l hY ny (ZF.modelsKP hZF) ⟨b, hy⟩))
 
-theorem Smap_d.ordinal_le_l {ω c d X R Y S j a b : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (hj : Smap_d I ω c d X Y j) (hab : Rd_entry_d a b j) (ha : M.IsOrdinal a) : M.MemberSubset a b := by
+theoremₛ Smap_d.ordinal_le_l .. (hω hX hY hm hn hj hab ha) : M.MemberSubset a b := by
   let ρ : Env M 1 := ⟨fun _ => j, fun _ => j⟩
   let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE
     (.imp (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.subset (.bound 1) .newest))) }
@@ -201,9 +187,7 @@ theorem Smap_d.ordinal_le_l {ω c d X R Y S j a b : M.Domain} (hω : M.IsOmega �
     ((sat γ).mp (ih γ hγα) (hα.mem hγα) δ hγδ) hδβ
 
 /-- 返回目标传递时，原序数本身也属于目标；无需把目标视为背景秩层。 -/
-theorem Smap_d.ordinal_mem_l {ω c d X R Y S j a : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (hj : Smap_d I ω c d X Y j) (ha : M.mem a X) (oa : M.IsOrdinal a) : M.mem a Y := by
+theoremₛ Smap_d.ordinal_mem_l {ω c d X R Y S j a} (hω hX hY hm hn hj) (ha : M.mem a X) (oa : M.IsOrdinal a) : M.mem a Y := by
   obtain_dep ⟨b,hb,ab⟩ := hj.1.1.2.2 a ha
   have ob := hj.ordinal_l hZF hω hX hY hm hn ab oa
   have sub := hj.ordinal_le_l hZF hω hX hY hm hn ab oa
@@ -226,7 +210,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.exists_delta_l {ω c d X R Y S j : M.Domain}
+theoremₛ Smap_d.exists_delta_l {ω c d X R Y S j}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     {n} (φ : Formula 1 (n+1)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η : Env M n)
@@ -248,9 +232,8 @@ theorem Smap_d.exists_delta_l {ω c d X R Y S j : M.Domain}
       (tr.mp (fun x hx => (Formula.satisfies_neg_iff _ _).mpr (fun h => no ⟨x, hx, h⟩)) y hy) hs
 
 /-- 可数性见证属于目标时，其原像中有实际见证，且每个目标成员都有原像。 -/
-theorem Smap_d.countable_preimage_l {ω c d X R Y S j A B ι : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ Smap_d.countable_preimage_l {ω c d X R Y S j A B ι}
+    (hω hX hY hm hn hj)
     (hωX : M.mem ω X) (hAB : Rd_entry_d A B j) (hι : M.mem ι Y)
     (inj : M.IsSetInjectionFromTo I ι B ω) :
     ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo I f A ω ∧
@@ -290,9 +273,8 @@ theorem Smap_d.countable_preimage_l {ω c d X R Y S j A B ι : M.Domain}
   exact ⟨a, ha, gidx.injective b' (gn.bound_l hbn').1 b hb n hnω hbn' hbn ▸ hab⟩
 
 /-- 有序对属于初等像时，两个坐标也有实际原像。 -/
-theorem Smap_d.kpair_preimage_l {ω c d X R Y S j p q x y : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ Smap_d.kpair_preimage_l {ω c d X R Y S j p q x y}
+    (hω hX hY hm hn hj)
     (hp : Rd_entry_d p q j) (pair : KPair_d M q x y) :
     ∃ a b, M.mem a X ∧ M.mem b X ∧ KPair_d M p a b ∧ Rd_entry_d a x j ∧ Rd_entry_d b y j := by
   let φ : Formula 1 2 := Formula.existsMem (.bound 1)
@@ -319,10 +301,8 @@ theorem Smap_d.kpair_preimage_l {ω c d X R Y S j p q x y : M.Domain}
   exact_pack ⟨a, b, ha, hbX, code, hx, hy⟩
 
 /-- 源内可数的传递集合被逐点固定，目标中也有它到 ω 的实际单射。 -/
-theorem Smap_d.countable_fixed_l {ω c d X R Y S j A ι : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hωX : M.mem ω X) (hA : M.mem A X) (hAt : M.TransitiveSet A) (hι : M.mem ι X)
+theoremₛ Smap_d.countable_fixed_l {ω c d X R Y S j A ι}
+    (hω hX hY hm hn hj hωX) (hA : M.mem A X) (hAt : M.TransitiveSet A) (hι : M.mem ι X)
     (inj : M.IsSetInjectionFromTo I ι A ω) :
     Rd_entry_d A A j ∧ (∀ x, M.mem x A → Rd_entry_d x x j) ∧
       ∃ η, M.mem η Y ∧ M.IsSetInjectionFromTo I η A ω := by
@@ -368,7 +348,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-theorem Smap_d.fixed_subset_l {ω c d X R Y S j A B : M.Domain}
+theoremₛ Smap_d.fixed_subset_l {ω c d X R Y S j A B}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hA : Rd_entry_d A A j)
@@ -386,9 +366,8 @@ theorem Smap_d.fixed_subset_l {ω c d X R Y S j A B : M.Domain}
     ⟨fun hx => (mem x (inside x hx)).mpr hx, fun hx => (mem x (sub x hx)).mp hx⟩
   exact eq ▸ hBC
 
-theorem Smap_d.kpair_l {ω c d X R Y S j p a b q a' b' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ Smap_d.kpair_l {ω c d X R Y S j p a b q a' b'}
+    (hω hX hY hm hn hj)
     (hpq : Rd_entry_d p q j) (ha : Rd_entry_d a a' j) (hb : Rd_entry_d b b' j) :
     KPair_d M p a b ↔ KPair_d M q a' b' := by
   have tr := smap_delta_l I hZF hω hX hY hm hn hj (n := 3)
@@ -397,19 +376,15 @@ theorem Smap_d.kpair_l {ω c d X R Y S j p a b q a' b' : M.Domain}
     ⟨Fin.cases b' (Fin.cases a' (fun _ => q)), fun _ => q⟩ (Fin.cases hb (Fin.cases ha (fun _ => hpq)))
   simpa only [kpair0_sat_l hZF.1] using! tr
 
-theorem Smap_d.fixed_pair_l {ω c d X R Y S j p a b : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ Smap_d.fixed_pair_l {ω c d X R Y S j p a b}
+    (hω hX hY hm hn hj)
     (hp : M.mem p X) (pair : KPair_d M p a b)
     (ha : Rd_entry_d a a j) (hb : Rd_entry_d b b j) : Rd_entry_d p p j := by
   obtain_dep ⟨q, _, hpq⟩ := hj.1.1.2.2 p hp
   exact kpair_unique_l M hZF.1 ((hj.kpair_l hZF hω hX hY hm hn hpq ha hb).mp pair) pair ▸ hpq
 
-theorem Smap_d.fixed_relation_l {ω c d X R Y S j A f : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hA : Rd_entry_d A A j)
-    (point : ∀ x, M.mem x A → Rd_entry_d x x j) (hf : M.mem f X)
+theoremₛ Smap_d.fixed_relation_l {ω c d X R Y S j A f}
+    (hω hX hY hm hn hj hA point) (hf : M.mem f X)
     (rel : M.IsSetRelationOn I f A) : Rd_entry_d f f j := by
   obtain_dep ⟨g, _, hfg⟩ := hj.1.1.2.2 f hf
   let φ : Formula 1 2 := Formula.forallMem .newest (Formula.existsMem (.bound 2)
@@ -437,10 +412,8 @@ theorem Smap_d.fixed_relation_l {ω c d X R Y S j A f : M.Domain}
   exact eq ▸ hfg
 
 /-- 固定载体上的关系若属于初等像，其原像仍是同一张关系图。 -/
-theorem Smap_d.relation_preimage_l {ω c d X R Y S j A f g : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hA : Rd_entry_d A A j) (point : ∀ x, M.mem x A → Rd_entry_d x x j)
+theoremₛ Smap_d.relation_preimage_l {ω c d X R Y S j A f g}
+    (hω hX hY hm hn hj hA point)
     (hfg : Rd_entry_d f g j) (rel : M.IsSetRelationOn I g A) : f = g := by
   let φ : Formula 1 2 := Formula.forallMem .newest (Formula.existsMem (.bound 2)
     (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)))
@@ -461,11 +434,10 @@ theorem Smap_d.relation_preimage_l {ω c d X R Y S j A f g : M.Domain}
     (hj.1.1.input_mem_of_pairMember hfg) small) hfg
 
 /-- 值域无需整体固定；固定定义域和每个实际函数值已经足够。 -/
-theorem Smap_d.fixed_function_l {ω c d X R Y S j D B f : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ Smap_d.fixed_function_l {ω c d X R Y S j D B f}
+    (hω hX hY hm hn hj)
     (hD : Rd_entry_d D D j) (point : ∀ x, M.mem x D → Rd_entry_d x x j)
-    (hB : M.mem B X) (hf : M.mem f X) (fn : Fn0_d D B f)
+    (hB hf) (fn : Fn0_d D B f)
     (values : ∀ x y, Rd_entry_d x y f → Rd_entry_d y y j) : Rd_entry_d f f j := by
   obtain_dep ⟨C, _, hBC⟩ := hj.1.1.2.2 B hB
   obtain_dep ⟨g, _, hfg⟩ := hj.1.1.2.2 f hf
@@ -488,7 +460,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.fixed_fseq_l {ω c d X R Y S j A F : M.Domain}
+theoremₛ Smap_d.fixed_fseq_l {ω c d X R Y S j A F}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (source : Smem_d I c X R) (target : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (hω : M.mem ω X) (ha : Rd_entry_d A A j) (letters : ∀ x, M.mem x A → Rd_entry_d x x j)
@@ -537,7 +509,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.rank_fixed_l {ω c d X R Y S j κ ℓ V : M.Domain}
+theoremₛ Smap_d.rank_fixed_l {ω c d X R Y S j κ ℓ V}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hκ : Rd_entry_d κ ℓ j) (fixed : ∀ β, M.mem β κ → Rd_entry_d β β j)

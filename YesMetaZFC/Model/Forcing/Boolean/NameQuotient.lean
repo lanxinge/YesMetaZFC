@@ -16,11 +16,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem quotient_iteration_l {Q T w τ ν : M.Domain} (O : Cond_order_d M Q T w)
-    {H : M.Domain → Prop} (small : Generic_d M Q T w H) {c} (hc : H c)
-    {D V z : (extension_l M hZF Q T w H).Domain}
+theoremₛ quotient_iteration_l {Q T w τ ν} (O : Cond_order_d M Q T w)
+    {H} (small : Generic_d M Q T w H) {c} (hc : H c)
+    {D V z}
     (order : Cond_order_d (extension_l M hZF Q T w H) D V z)
-    {G : (extension_l M hZF Q T w H).Domain → Prop}
+    {G}
     (generic : Generic_d (extension_l M hZF Q T w H) D V z G)
     (excluded : ∀ x, (extension_l M hZF Q T w H).mem x D → x ≠ z)
     (value : Qval_d M Q T w H τ D) (relation : Qval_d M Q T w H ν V) :
@@ -88,9 +88,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
+theoremₛ Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
     (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hp : G p) :
+    {G} (generic : Generic_d M B R z G) (hp : G p) :
     ∃ H : M.Domain → Prop, ∃ small : Generic_d M Q T w H,
       (∀ q, H q ↔ ∃ a, Check_d M b q a ∧ ∃ r, G r ∧ Mem_force_d M B R z r a τ) ∧
       ∃ A J, M.MemberSubset A K ∧ (∃ a, M.mem a A ∧ ∃ q, H q ∧ M.mem q a) ∧

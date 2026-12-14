@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Atomic.Equivalence
 import YesMetaZFC.Model.Forcing.Atomic.Truth
 import YesMetaZFC.SetTheory.MembershipInduction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部名称的泛型商
 
@@ -32,18 +32,18 @@ noncomputable def qmem_l (x y : Name_quot_l M B R z U) : Prop :=
 noncomputable instance name_quot_membership_l : Membership (Name_quot_l M B R z U) (Name_quot_l M B R z U) where
   mem y x := qmem_l x y
 
-theorem qval_unique_l {t x y} (h : Qval_d M B R z U t x) (k : Qval_d M B R z U t y) : x = y := by
+theoremₛ qval_unique_l {t x y} (h : Qval_d M B R z U t x) (k : Qval_d M B R z U t y) : x = y := by
   obtain ⟨_, rfl⟩ := h
   obtain ⟨_, rfl⟩ := k
   rfl
 
-theorem qval_name_l {t x} (h : Qval_d M B R z U t x) : Name_d M B t :=
+theoremₛ qval_name_l .. (h) : Name_d M B t :=
   h.elim fun ht _ => ht
 
-theorem name_value_l {t} (ht : Name_d M B t) : ∃ x : Name_quot_l M B R z U, Qval_d M B R z U t x :=
+theoremₛ name_value_l {t} (ht : Name_d M B t) : ∃ x : Name_quot_l M B R z U, Qval_d M B R z U t x :=
   ⟨Quot.mk _ ⟨t, ht⟩, ht, rfl⟩
 
-theorem value_name_l (x : Name_quot_l M B R z U) : ∃ t, Name_d M B t ∧ Qval_d M B R z U t x := by
+theoremₛ value_name_l (x : Name_quot_l M B R z U) : ∃ t, Name_d M B t ∧ Qval_d M B R z U t x := by
   induction x using Quot.inductionOn with
   | h t => exact ⟨t.1, t.2, t.2, rfl⟩
 
@@ -63,14 +63,14 @@ noncomputable def name_setoid_l : Setoid {s // Name_d M B s} where
         (eq_force_lower_l O hZF s.2 t.2 p r h.1 ⟨hr'.1, hr'.2, hrp⟩ h)
         (eq_force_lower_l O hZF t.2 v.2 q r k.1 ⟨hr'.1, hr'.2, hrq⟩ k)⟩ }
 
-theorem qval_eq_l {s t x y} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) :
+theoremₛ qval_eq_l {s t x y} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) :
     (∃ p, U p ∧ Eq_force_d M B R z p s t) ↔ x = y := by
   obtain ⟨hs, rfl⟩ := hs
   obtain ⟨ht, rfl⟩ := ht
   exact ⟨fun h => Quot.sound (show Name_eq_d M B R z U ⟨s, hs⟩ ⟨t, ht⟩ from h),
     fun h => Quotient.exact (s := name_setoid_l O hZF hU) h⟩
 
-private theorem mem_quot_congr_l {s t a b : {s // Name_d M B s}}
+private theoremₛ mem_quot_congr_l {s t a b}
     (h : Name_eq_d M B R z U s a) (k : Name_eq_d M B R z U t b) :
     (∃ p, U p ∧ Mem_force_d M B R z p s.1 t.1) ↔ ∃ p, U p ∧ Mem_force_d M B R z p a.1 b.1 := by
   have forward {s t a b : {s // Name_d M B s}} (h : Name_eq_d M B R z U s a)
@@ -92,7 +92,7 @@ private theorem mem_quot_congr_l {s t a b : {s // Name_d M B s}}
         (eq_force_lower_l O hZF s.2 a.2 q w hs.1 ⟨hw'.1, hw'.2, hwq⟩ hs) hm')⟩
   exact ⟨forward h k, forward ((name_setoid_l O hZF hU).symm h) ((name_setoid_l O hZF hU).symm k)⟩
 
-theorem qval_mem_forcing_l {s t x y} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) :
+theoremₛ qval_mem_forcing_l {s t x y} (hs) (ht : Qval_d M B R z U t y) :
     (∃ p, U p ∧ Mem_force_d M B R z p s t) ↔ x ∈ y := by
   refine ⟨fun h => ⟨s, t, hs, ht, h⟩, ?_⟩
   rintro ⟨a, b, ha, hb, h⟩
@@ -101,7 +101,7 @@ theorem qval_mem_forcing_l {s t x y} (hs : Qval_d M B R z U s x) (ht : Qval_d M 
     (a := ⟨a, qval_name_l ha⟩) (b := ⟨b, qval_name_l hb⟩)
     ((qval_eq_l O hZF hU hs ha).mpr rfl) ((qval_eq_l O hZF hU ht hb).mpr rfl)).mpr h
 
-theorem qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
+theoremₛ qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
     ∃ s b, Entry_d M s b t ∧ U b ∧ Qval_d M B R z U s y := by
   constructor
   · intro h
@@ -121,8 +121,8 @@ theorem qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
       ⟨b, hb, by balance [mem_force_entry_l, qval_name_l, O.refl]⟩
 
 omit O hU in
-theorem zf_name_exists_l : ∃ t, Name_d M B t := by
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+theoremₛ zf_name_exists_l : ∃ t, Name_d M B t := by
+  obtainₛ e, he := ⟪∅[M]⟫
   exact ⟨e, by balance [name_empty_l, KP.exists_pair, ZF.modelsKP]⟩
 
 noncomputable abbrev extension_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF)
@@ -131,8 +131,8 @@ noncomputable abbrev extension_l (M : SetTheory.Structure.{u}) (hZF : M.Models Z
   nonempty := (zf_name_exists_l (B := B) hZF).elim fun t ht => ⟨Quot.mk _ ⟨t, ht⟩⟩
   mem x y := x ∈ y
 
-private theorem qwit_mem_l (k : Bool) {s t x y}
-    (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) :
+private theoremₛ qwit_mem_l (k : Bool) {s t x y}
+    (hs) (ht : Qval_d M B R z U t y) :
     (∃ p, U p ∧ Wit_d M k B R z p s t) ↔ x ∈ y := by
   constructor
   · rintro ⟨p, hp, a, b, ha, hpb, he⟩
@@ -157,7 +157,7 @@ private theorem qwit_mem_l (k : Bool) {s t x y}
     · balance [eq_force_symm_l, qval_name_l, (name_entry_l M (qval_name_l ht) ha).1]
 
 /-- 原子等号的反例稠密集保证商中的外延性。 -/
-theorem extension_ext_l : Extensional (extension_l M hZF B R z U) where
+theoremₛ extension_ext_l : Extensional (extension_l M hZF B R z U) where
   eq_of_same_members := by
     intro x y hxy
     obtain_dep ⟨s, hs, hsx⟩ := value_name_l x
@@ -212,14 +212,14 @@ variable {M : SetTheory.Structure.{u}}
 private noncomputable def member_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
   code := closedₛ Formula.forallMem .newest (pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) .newest)
 
-private theorem member_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
+private theoremₛ member_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
     (member_schema_m φ).denote ρ x ↔ ∀ y, M.mem y x → φ.denote ρ y := by
   simp only [schema_eval, member_schema_m, Formula.satisfies_forallMem_iff,
     pred_sat_l M]
   rfl
 
 /-- 将 P 加强为 P∧∀a∈x,P(a)∧∀a∈x,∀b∈a,P(b)，再消费原成员归纳模式。 -/
-theorem entry_ind_l (hI : Mem_ind_d M) {n} (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ entry_ind_l (hI : Mem_ind_d M) .. (φ ρ)
     (h : ∀ t, (∀ s b, Entry_d M s b t → φ.denote ρ s) → φ.denote ρ t) : ∀ t, φ.denote ρ t := by
   let ψ : UnarySchema n := {
     code := .conj φ.code (.conj (member_schema_m φ).code (member_schema_m (member_schema_m φ)).code) }
@@ -237,7 +237,7 @@ theorem entry_ind_l (hI : Mem_ind_d M) {n} (φ : UnarySchema n) (ρ : Env M n)
   exact fun t => ((he t).mp (hall t)).1
 
 /-- 模型内非空集合对条目关系有极小元，无须该关系在宿主中良基。 -/
-theorem entry_min_l (hZF : M.Models ZF) {D : M.Domain} (hn : ∃ t, M.mem t D) :
+theoremₛ entry_min_l (hZF : M.Models ZF) {D} (hn : ∃ t, M.mem t D) :
     ∃ t, M.mem t D ∧ ∀ s b, Entry_d M s b t → ¬ M.mem s D := by
   classical
   apply Classical.byContradiction
@@ -263,7 +263,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 include O hZF hU
 
 /-- 极小可能成员的可定义稠密集给出商模型的基础公理。 -/
-theorem internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
+theoremₛ internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
     (hn : ∃ x, (extension_l M hZF B R z U).mem x X) :
     ∃ x, (extension_l M hZF B R z U).mem x X ∧
       ∀ y, (extension_l M hZF B R z U).mem y X → ¬ (extension_l M hZF B R z U).mem y x := by
@@ -279,16 +279,7 @@ theorem internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
     rfl
   obtain_dep ⟨p, hp, a, ha, ham, hmin⟩ := generic_pick_l hZF hU hd hb (by
     intro q hq
-    let ρ := δ.push q
-    let ψ : UnarySchema 5 := {
-      code := closedₛ .existsE (.conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2))
-        (mem_force_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1) (.bound 3))) }
-    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ ρ S
-    have hd a : M.mem a D ↔ M.mem a S ∧ ∃ r, Below_d M B R z r q ∧ Mem_force_d M B R z r a t := by
-      rw [hD a]
-      simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-        below_sat_l M hZF.1, mem_force_sat_l M hZF.1]
-      rfl
+    obtainₛ D, hd := ⟪a ∈ S | ∃ r, Below_d(B, R, z, r, q) ∧ Mem_force_d(B, R, z, r, a, t)⟫
     obtain_dep ⟨a, ha, hmin⟩ := entry_min_l hZF ⟨s, (hd s).mpr
       ⟨(supp_entry_l M hS htS hs).1, q, below_refl_l O hq.1 hq.2.1,
         mem_force_entry_l O hZF hq.1 ⟨S, (supp_entry_l M hS htS hs).1, hS⟩
@@ -319,7 +310,7 @@ noncomputable def Miso_over_d {A : Sort k} (M : Structure.{u}) (N : Structure.{v
   ∃ f : M.Domain → N.Domain, (∀ a b, M.mem a b ↔ N.mem (f a) (f b)) ∧
     Function.Injective f ∧ Function.Surjective f ∧ ∀ x a, l x a ↔ r x (f a)
 
-theorem Miso_over_d.symm_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}}
+theoremₛ Miso_over_d.symm_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}}
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop}
     (h : Miso_over_d M N l r) : Miso_over_d N M r l := by
   obtain_dep ⟨f,mem,inj,onto,over⟩ := h
@@ -330,18 +321,18 @@ theorem Miso_over_d.symm_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}}
   · exact ((mem (g a) (g b)).trans (by rw [right,right])).symm
   · exact ((over x (g a)).trans (by rw [right])).symm
 
-theorem Miso_over_d.trans_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}} {K : Structure.{w}}
+theoremₛ Miso_over_d.trans_l {A : Sort k} {M : Structure.{u}} {N : Structure.{v}} {K : Structure.{w}}
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop} {s : A → K.Domain → Prop}
-    (h : Miso_over_d M N l r) (k : Miso_over_d N K r s) : Miso_over_d M K l s := by
+    (h) (k : Miso_over_d N K r s) : Miso_over_d M K l s := by
   obtain_dep ⟨f,hf,fi,fs,fr⟩ := h
   obtain_dep ⟨g,hg,gi,gs,gr⟩ := k
   exact ⟨g ∘ f,fun a b => (hf a b).trans (hg (f a) (f b)),gi.comp fi,gs.comp fs,
     fun x a => (fr x a).trans (gr x (f a))⟩
 
 /-- 同一参数族先经既有映射改指标，交换方程逐项保持。 -/
-theorem Miso_over_d.comp_l {A : Sort k} {D : Sort l} {M : Structure.{u}} {N : Structure.{v}}
+theoremₛ Miso_over_d.comp_l {A : Sort k} {D : Sort l} {M : Structure.{u}} {N : Structure.{v}}
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop}
-    (h : Miso_over_d M N l r) (j : D → A) :
+    (h) (j : D → A) :
     Miso_over_d M N (fun x => l (j x)) (fun x => r (j x)) := by
   obtain_dep ⟨f,mem,inj,onto,over⟩ := h
   exact ⟨f,mem,inj,onto,fun x => over (j x)⟩

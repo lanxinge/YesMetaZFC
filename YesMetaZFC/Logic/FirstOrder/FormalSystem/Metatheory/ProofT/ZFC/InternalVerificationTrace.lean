@@ -19,7 +19,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def verificationRoot (φ : SetSentence) : SetOpenTerm [.set] :=
   IntrinsicQuotation.node 1 [(.fvar .here), (IntrinsicQuotation.quote φ : SetOpenTerm []).weakenFree SetSort.set]
 
-theorem verificationMatrix_trace (φ : SetSentence) :
+theoremₛ verificationMatrix_trace (φ : SetSentence) :
     ReducedProvability.verificationMatrix φ =
       ObjectTrace.condition (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition)
         ωₘ (verificationRoot φ) := by
@@ -33,9 +33,9 @@ theorem verificationMatrix_trace (φ : SetSentence) :
   rfl
 
 /-- 各行检查的内部证明可装配成原 verificationMatrix 的内部证明。 -/
-theorem finite_verification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ finite_verification (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] [.set]) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (φ : SetSentence) (rows : List (SetOpenTerm [.set])) (hRoot : verificationRoot φ ∈ rows)
+    (φ) (rows : List (SetOpenTerm [.set])) (hRoot : verificationRoot φ ∈ rows)
     (hRows : ∀ row ∈ rows, TermEvaluates env values row)
     (hSteps : ∀ row ∈ rows, ProvableCode 𝒩 (formula 𝒩 values
       (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition row (ObjectFiniteSet.term rows)))) :

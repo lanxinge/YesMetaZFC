@@ -20,11 +20,11 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 include O
 
-private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Surjective e₀)
+private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Surjective e₀)
     {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
     (hb : M.mem b B) (hp : Below_d M B R z p b) (hu : Check_d M b X u) (hw : Check_d M b ω w)
     (hf : Inj_name_d M B R z p t w f) : ∃ q, Below_d M B R z q p ∧ Old_cover_d I ω B R z b X t u q := by
-  obtain_dep ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) X ω
+  obtainₛ P, hP := ⟪{X, ω}⟫
   obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b P
   obtain_dep ⟨u', hu'⟩ := hc X (hT.1 P hT.2.1 X ((hP X).mpr (Or.inl rfl)))
   obtain_dep ⟨w', hw'⟩ := hc ω (hT.1 P hT.2.1 ω ((hP ω).mpr (Or.inr rfl)))
@@ -36,8 +36,8 @@ private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Su
   obtain_dep ⟨χ, H, c, S, N, d, K, q, hχ, hωχ, hH, hM, hSub, hElem, hAN, hn, hqp, hm, hg⟩ :=
     ng_hchi_hull_l O hZFC hω hPr (ZF.finite_countable_l I hZF hω ha) hp.1 hp.2.1
   have memN i : M.mem (a i) N := hAN _ ((hA _).mpr ⟨i, rfl⟩)
-  obtain_dep ⟨Y, hY⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N X
-  obtain_dep ⟨g, hgN⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((hY x).mp hx).1)
+  obtainₛ Y, hY := ⟪z ∈ N | z ∈ X⟫
+  obtainₛ g, hgN := ⟪Y ↪ N⟫ using I via (fun x hx => ((hY x).mp hx).1)
   obtain_dep ⟨j, hj⟩ := hn
   have hCount := ZF.exists_compositionInjection hZF I hgN hj
   obtain_dep ⟨s, hs, hsn, _⟩ := zf_check_l M hZF hb Y
@@ -80,9 +80,7 @@ private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Su
   exact hYe ▸ (he Y x).mpr ⟨a, (hY a).mpr ⟨haN, haX⟩, hax⟩
 
 /-- 任意可数名称在旧集合中的部分，都可在加强条件下由实际旧可数集覆盖。 -/
-theorem proper_name_cover_l {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
-    (hb : M.mem b B) (hp : Below_d M B R z p b) (hu : Check_d M b X u) (hw : Check_d M b ω w)
-    (hf : Inj_name_d M B R z p t w f) : ∃ q, Below_d M B R z q p ∧ Old_cover_d I ω B R z b X t u q := by
+theoremₛ proper_name_cover_l .. (hω hPr hb hp hu hw hf) : ∃ q, Below_d M B R z q p ∧ Old_cover_d I ω B R z b X t u q := by
   let ρ : Env M 11 := ((((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push ω).push b).push X).push t).push u).push w).push f).push p
   let φ : Formula 1 11 := .conj (cond_order_m (.bound 10) (.bound 9) (.bound 8))
     (.conj (Formula.isOmega (.bound 7)) (.conj (proper_m (.bound 7) (.bound 10) (.bound 9) (.bound 8))
@@ -117,9 +115,7 @@ theorem proper_name_cover_l {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Prope
   obtain_dep ⟨O', hω', hPr', hb', hp', hu', hw', hf'⟩ := (raw V hV η).mp hs
   exact (result V hV η).mpr (countable_cover_l O' hV e he hω' hPr' hb' hp' hu' hw' hf')
 
-theorem proper_cover_dense_l {ω b X t u w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
-    (hb : M.mem b B) (hp : Below_d M B R z p b) (hu : Check_d M b X u) (hw : Check_d M b ω w)
-    (hf : Inj_name_d M B R z p t w f) : Dense_d M B R z (Old_cover_d I ω B R z b X t u) p := by
+theoremₛ proper_cover_dense_l .. (hω hPr hb hp hu hw hf) : Dense_d M B R z (Old_cover_d I ω B R z b X t u) p := by
   let ρ := fn_env_l t w f
   have hρ : ∀ a : Term 3, Name_d M B (a.eval ρ) := by
     intro a

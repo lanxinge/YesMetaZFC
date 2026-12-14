@@ -6,7 +6,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u v w
 
-theorem Miso_over_d.formula_l {A : Type w} {M : Structure.{u}} {N : Structure.{v}}
+theoremₛ Miso_over_d.formula_l {A : Type w} {M : Structure.{u}} {N : Structure.{v}}
     {l : A → M.Domain → Prop} {r : A → N.Domain → Prop} (iso : Miso_over_d M N l r)
     (j : A → M.Domain) (k : A → N.Domain) (hj : ∀ a, l a (j a)) (hk : ∀ a, r a (k a))
     (unique : ∀ a x y, r a x → r a y → x = y) {n} (φ : Formula 1 n) (v : Fin n → A) (a : A) :

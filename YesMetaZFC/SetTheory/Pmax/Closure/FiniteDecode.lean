@@ -11,14 +11,14 @@ noncomputable def Cl_support_d (W R H : M.Domain) : Nat → M.Domain → Prop
   | 0, x => M.mem x H
   | n+1, x => M.mem x W ∧ ∀ y, M.mem y W → Rd_entry_d y x R → Cl_support_d W R H n y
 
-theorem cl_support_step_l {W R H : M.Domain} (init : Cl_initial_d H W R)
+theoremₛ cl_support_step_l {W R H : M.Domain} (init : Cl_initial_d H W R)
     {n : Nat} {x : M.Domain} (hx : Cl_support_d W R H n x) : Cl_support_d W R H (n+1) x := by
   induction n generalizing x with
   | zero => exact ⟨init.1 x hx,fun y yw yx => init.2 x hx y yw yx⟩
   | succ n ih => exact ⟨hx.1,fun y yw yx => ih (hx.2 y yw yx)⟩
 
-theorem cl_support_mono_l {W R H : M.Domain} (init : Cl_initial_d H W R)
-    {m n : Nat} (mn : m ≤ n) {x : M.Domain} (hx : Cl_support_d W R H m x) : Cl_support_d W R H n x := by
+theoremₛ cl_support_mono_l .. (init)
+    {m n} (mn : m ≤ n) {x} (hx : Cl_support_d W R H m x) : Cl_support_d W R H n x := by
   induction mn with
   | refl => exact hx
   | step _ ih => balance [cl_support_step_l]
@@ -32,21 +32,13 @@ private set_predicate Cl_next0_d / cl_next0_m (W R D x) in M using (Extensional 
 
 include Z in
 /-- 每层由实际分离得到。若指定子集命中前一层，用其交取极小元；否则任一元素已极小。 -/
-theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf_rel_d H R) (n : Nat) :
+theoremₛ cl_support_set_l .. (init) (wf : Wf_rel_d H R) (n : Nat) :
     ∃ D, (∀ x, M.mem x D ↔ Cl_support_d W R H n x) ∧ Cl_initial_d D W R ∧ Wf_rel_d D R := by
   induction n with
   | zero => exact ⟨H,fun _ => Iff.rfl,init,wf⟩
   | succ n ih =>
     obtain_dep ⟨D,d,initial,well⟩ := ih
-    let φ : Delta0UnarySchema 3 := {
-      code := closedₛ cl_next0_m (.bound 1) (.bound 2) (.bound 3) .newest
-      delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)) }
-    let ρ : Env M 3 := ⟨fun i => [W,R,D].get i,fun _ => W⟩
-    obtain_dep ⟨E,cut⟩ := KP.separation_exists_d K φ ρ W
-    have sat x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y W → Rd_entry_d y x R → M.mem y D :=
-      readₛ cl_next0_sat_l Z.1 ..
-    have e x : M.mem x E ↔ M.mem x W ∧ ∀ y, M.mem y W → Rd_entry_d y x R → M.mem y D :=
-      (cut x).trans (and_congr_right fun _ => sat x)
+    obtainₛ E, e := ⟪x ∈ W | ∀ y ∈ W, rd_entry0_sat_l(y, x, R) → y ∈ D⟫ via₀ K
     have sub : M.MemberSubset D E := fun x hx => (e x).mpr
       ⟨initial.1 x hx,initial.2 x hx⟩
     have down : Cl_initial_d E W R := ⟨fun x hx => ((e x).mp hx).1,
@@ -54,7 +46,7 @@ theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf
     refine ⟨E,fun x => (e x).trans (and_congr_right fun _ =>
       ⟨fun h y yw yx => (d y).mp (h y yw yx),fun h y yw yx => (d y).mpr (h y yw yx)⟩),down,?_⟩
     intro U uE ne
-    obtain_dep ⟨A,cap⟩ := KP.intersection_exists_d K U D
+    obtainₛ A, cap := ⟪z ∈ U | z ∈ D⟫
     by_cases hA : ∃ y, M.mem y A
     · obtain_dep ⟨y,ya,min⟩ := well A (fun x xa => ((cap x).mp xa).2) hA
       obtain_dep ⟨yu,yd⟩ := (cap y).mp ya
@@ -64,7 +56,7 @@ theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf
         hA ⟨x,(cap x).mpr ⟨xu,((e y).mp (uE y yu)).2 x (down.1 x (uE x xu)) xy⟩⟩⟩
 
 /-- 只在实际初段上从外部良基性读取背景中的最小元判据。 -/
-theorem cl_wf_rel_of_well_l {B R : M.Domain}
+theoremₛ cl_wf_rel_of_well_l {B R}
     (well : WellFounded (fun x y : {a // M.mem a B} => Rd_entry_d x.val y.val R)) : Wf_rel_d B R := by
   rintro U sub ⟨a,au⟩
   have get (x : {a // M.mem a B}) (hx : M.mem x.val U) :
@@ -78,14 +70,14 @@ theorem cl_wf_rel_of_well_l {B R : M.Domain}
   exact get ⟨a,sub a au⟩ au
 
 /-- 共同 HC 和共同临界初段先合并，再坍塌其实际有限扩张。旧坍塌图在此扩张上保持。 -/
-theorem cl_support_collapse_l {W R H B : M.Domain} (ne : ∃ x, M.mem x W)
+theoremₛ cl_support_collapse_l {W R H B} (ne : ∃ x, M.mem x W)
     (ext : Extensional (smdl_structure_l I (R := R) ne))
     (hc : Cl_initial_d H W R) (hb : Cl_initial_d B W R)
-    (wh : Wf_rel_d H R) (wb : Wf_rel_d B R) (n : Nat) :
+    (wh : Wf_rel_d H R) (wb : Wf_rel_d B R) (n) :
     ∃ A D Y e, M.IsUnionOfTwo A H B ∧ Cl_initial_d A W R ∧
       (∀ x, M.mem x D ↔ Cl_support_d W R A n x) ∧ Cl_initial_d D W R ∧ Wc_iso_d D R Y e := by
-  obtain_dep ⟨P,pp⟩ := KP.exists_pair K H B
-  obtain_dep ⟨A,un⟩ := KP.exists_union K P
+  obtainₛ P, pp := ⟪{H, B}⟫
+  obtainₛ A, un := ⟪⋃P⟫
   have a x : M.mem x A ↔ M.mem x H ∨ M.mem x B := by
     constructor
     · rintro hx
@@ -114,8 +106,8 @@ theorem cl_support_collapse_l {W R H B : M.Domain} (ne : ∃ x, M.mem x W)
   exact_pack ⟨A,D,Y,e,a,adop,read,down,iso⟩
 
 /-- 有序对的两个坐标在同一成员界内时，编码只需在该界上升两层。 -/
-theorem cl_support_pair_l {W R H : M.Domain} (ne : ∃ x, M.mem x W)
-    {n : Nat} {p x y : (smdl_structure_l I (R := R) ne).Domain}
+theoremₛ cl_support_pair_l {W R H} (ne)
+    {n} {p x y}
     (pair : KPair_d (smdl_structure_l I (R := R) ne) p x y)
     (hx : Cl_support_d W R H n x.val) (hy : Cl_support_d W R H n y.val) :
     Cl_support_d W R H (n+2) p.val := by

@@ -22,7 +22,7 @@ namespace SG_set
 
 noncomputable def mk (G : WF_graph.{u}) : SG_set.{u} := Quotient.mk graph_setoid G
 
-theorem mk_eq {G H : WF_graph.{u}} : mk G = mk H ↔ G.toSG_graph.Bisim H.toSG_graph :=
+theoremₛ mk_eq {G H : WF_graph.{u}} : mk G = mk H ↔ G.toSG_graph.Bisim H.toSG_graph :=
   ⟨fun h => Quotient.exact h, fun h => Quotient.sound h⟩
 
 /-- 商上的成员关系，不读取任选的图代表。 -/
@@ -34,7 +34,7 @@ noncomputable instance sg_membership : Membership SG_set.{u} SG_set.{u} where
   mem y x := mem x y
 
 /-- 每个成员由同一小图中的一个根成员节点呈现。 -/
-theorem mem_mk (G : WF_graph.{u}) (x : SG_set.{u}) :
+theoremₛ mem_mk (G : WF_graph.{u}) (x : SG_set.{u}) :
     x ∈ mk G ↔ ∃ a, G.mem a G.root ∧ x = mk (G.at_node a) := by
   induction x using Quotient.inductionOn with
   | _ H =>
@@ -43,7 +43,7 @@ theorem mem_mk (G : WF_graph.{u}) (x : SG_set.{u}) :
         fun ⟨a, ha, h⟩ => ⟨a, ha, mk_eq.mp h⟩⟩
 
 /-- 模型外延性来自根成员的双向匹配，不把图呈现的字面相等当成集合等号。 -/
-theorem ext {x y : SG_set.{u}} (h : ∀ z, z ∈ x ↔ z ∈ y) : x = y := by
+theoremₛ ext {x y : SG_set.{u}} (h : ∀ z, z ∈ x ↔ z ∈ y) : x = y := by
   induction x using Quotient.inductionOn with
   | _ G =>
       induction y using Quotient.inductionOn with
@@ -61,7 +61,7 @@ theorem ext {x y : SG_set.{u}} (h : ∀ z, z ∈ x ↔ z ∈ y) : x = y := by
             exact ⟨a, ha, mk_eq.mp hab.symm⟩
 
 /-- 商成员关系的良基性由当前呈现图的节点归纳推出。 -/
-theorem mem_wf : WellFounded (fun x y : SG_set.{u} => x ∈ y) := by
+theoremₛ mem_wf : WellFounded (fun x y : SG_set.{u} => x ∈ y) := by
   refine ⟨fun x => ?_⟩
   induction x using Quotient.inductionOn with
   | _ G =>
@@ -76,13 +76,13 @@ theorem mem_wf : WellFounded (fun x y : SG_set.{u} => x ∈ y) := by
 
 noncomputable def empty : SG_set.{u} := mk WF_graph.empty
 
-theorem not_mem_empty (x : SG_set.{u}) : ¬ x ∈ empty := by
+theoremₛ not_mem_empty (x) : ¬ x ∈ empty := by
   intro h
   obtain_dep ⟨a, ha, _⟩ := (mem_mk WF_graph.empty x).mp h
   exact ha
 
 /-- 每个模型集合都具有 `Type u` 中的实际成员指标族，允许重复呈现。 -/
-theorem small_presentation (x : SG_set.{u}) :
+theoremₛ small_presentation (x) :
     ∃ (ι : Type u) (f : ι → SG_set.{u}), ∀ z, z ∈ x ↔ ∃ i, z = f i := by
   induction x using Quotient.inductionOn with
   | _ G =>
@@ -92,7 +92,7 @@ theorem small_presentation (x : SG_set.{u}) :
         ⟨fun ⟨a, ha, hz⟩ => ⟨⟨a, ha⟩, hz⟩, fun ⟨a, hz⟩ => ⟨a.1, a.2, hz⟩⟩
 
 /-- 已给出图呈现时，小收集完全由有根并合直接计算。 -/
-theorem mem_sum {ι : Type u} (F : ι → WF_graph.{u}) (z : SG_set.{u}) :
+theoremₛ mem_sum {ι} (F : ι → WF_graph.{u}) (z : SG_set.{u}) :
     z ∈ mk (WF_graph.root_sum F) ↔ ∃ i, z = mk (F i) := by
   induction z using Quotient.inductionOn with
   | _ G =>
@@ -108,7 +108,7 @@ theorem mem_sum {ι : Type u} (F : ι → WF_graph.{u}) (z : SG_set.{u}) :
 任意小指标族的值都可收集成模型集合。仅在此存在性证明内部使用 Lean 原生选择，
 选择每个给定商值的呈现；输出图由已经构造的 `root_sum` 给出。
 -/
-theorem small_collect {ι : Type u} (f : ι → SG_set.{u}) :
+theoremₛ small_collect {ι : Type u} (f : ι → SG_set.{u}) :
     ∃ x : SG_set.{u}, ∀ z, z ∈ x ↔ ∃ i, z = f i := by
   obtain ⟨F, hF⟩ := Classical.axiomOfChoice (fun i => Quotient.exists_rep (f i))
   refine ⟨mk (WF_graph.root_sum F), fun z => (mem_sum F z).trans ?_⟩

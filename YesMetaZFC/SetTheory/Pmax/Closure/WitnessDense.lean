@@ -11,18 +11,18 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 一个已准备条件的迹检验适用于一般加强档案的真实末行。 -/
-theorem Co_prepared_q_d.trace_archive_l {ω Ω A z X p₀ s x p r : M.Domain} {v : Fin 29 → M.Domain}
+theoremₛ Co_prepared_q_d.trace_archive_l {ω Ω A z X p₀ s x p r} {v}
     (Q : Co_prepared_q_d CM ω Ω A z X p₀ s x v) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (code : Rt_tuple_d (fun i : Fin 3 => [Q.D,Q.J.val,Q.a.val].get i) p)
-    (S : Co_pmax_condition_d Z ω Ω z r) {t : Fin 19 → M.Domain}
+    (S : Co_pmax_condition_d Z ω Ω z r) {t}
     (arc : Cl_chain_archive_d ω z Q.c Q.k.val Q.J.val Q.a.val r t) :
     ∃ B, M.mem B (t 12) ∧ Rd_entry_d Q.A₀ B (t 14) ∧
       ∀ a, M.mem a B ↔ M.mem a A ∧ M.mem a (t 12) := by
   obtain_dep ⟨_,row⟩ := (Q.condition_l CM code).row_l Z wf hw
   obtain_dep ⟨own,_,_,_,hist,_,tip,tr,src,last,_,_⟩ :=
     cl_chain_archive_read_l Z hw (Q.condition_l CM code) S row arc
-  obtain_dep ⟨e,he⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, he := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,he.1⟩
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
   have hα := Prep.h_ordinal_lt_of_mem_l CM (hΩ.isCardinal Z I) hH hist.diagram.order.ordinal
@@ -31,10 +31,9 @@ theorem Co_prepared_q_d.trace_archive_l {ω Ω A z X p₀ s x p r : M.Domain} {v
     hist.first hist.steps hist.limits tip tr src last
 
 /-- 在任意给定锥内取得地面严格加强。原根的末像与加强根的末像在同一复合档案中相合。 -/
-theorem cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x : M.Domain}
-    (d : Co_family_budget_d CM ω Ω Λ A) (wf : WellFounded M.mem)
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (S : Co_pmax_condition_d Z ω Ω z r)
+theoremₛ cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x}
+    (d : Co_family_budget_d CM ω Ω Λ A) (wf hw hΩ) (zero : ∀ y, ¬ M.mem y z)
+    (P : Co_pmax_condition_d Z ω Ω z p) (S)
     (below : p = r ∨ Co_pmax_lt_d Z P S) (xP : M.mem x P.D) (ψ : Co_matrix_m 2)
     (rank : V_d I d.η V) (bV : M.mem B V) (rV : M.mem R V)
     (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
@@ -51,8 +50,8 @@ theorem cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x : M.Domain}
           Cl_chain_archive_d ω z Q.c Q.k.val Q.J.val Q.a.val s u →
           ∃ A₁, M.mem A₁ (u 12) ∧ Rd_entry_d A₀ A₁ (u 14) ∧
             ∀ a, M.mem a A₁ ↔ M.mem a A ∧ M.mem a (u 12) := by
-  obtain ⟨S₀,pair⟩ := KP.kprod_exists_l K ω ω
-  obtain_dep ⟨L,letters⟩ := KP.kprod_exists_l K ω S₀
+  obtainₛ S₀, pair := ⟪ω ×ₖ ω⟫
+  obtainₛ L, letters := ⟪ω ×ₖ S₀⟫
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
   have extend {a y} (U : Co_pmax_condition_d Z ω Ω z a) (yU : M.mem y U.D) :
       ∃ (q s a₁ : M.Domain) (v : Fin 29 → M.Domain) (X p₀ : M.Domain)

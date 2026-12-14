@@ -12,14 +12,14 @@ local_alias "I" => kp_pair_l K
 
 /-- 整个原树族共用一次规范提升。地面任意一对互补树仍在原字母表上互补，
     原树族无需加入用于证明保持性的序数互补树。 -/
-theorem rq_forcing_family_l {ω P Q F W U A τ κ : M.Domain}
+theoremₛ rq_forcing_family_l {ω P Q F W U A τ κ}
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω Q F)
     (small : M.CardinalLessOrEqual I U ω) (pool : Rq_complete_pool_d ω P κ U)
     (family : ∀ T, M.mem T W → Tree_d F T ∧ ∀ x,
       Tp_projection_d I ω ω Q F T x → Td_measured_projection_d ω P Q T U x)
     (pow : M.IsPowerSetOf A ω) (size : M.CardinalLessOrEqual I A τ)
     (oκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (τκ : M.mem τ κ)
-    {B R P' W' μ b : M.Domain} (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    {B R P' W' μ b} (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ x y, (extension_l M Z B R B G).mem y (e x) ↔ ∃ d, M.mem d x ∧ e d = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))

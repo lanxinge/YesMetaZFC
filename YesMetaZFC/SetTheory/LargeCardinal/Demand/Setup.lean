@@ -35,7 +35,7 @@ set_predicate Td_query_packet_d / td_query_packet_m (ω e κ k s A c) in M using
 end
 
 /-- 请求实际生产全部五个查询，包码属于给定 Vδ；封装不使用选择公理。 -/
-theorem td_query_packet_exists_l (hZF : M.Models ZF) {ω e δ X κ k s A : M.Domain}
+theoremₛ td_query_packet_exists_l (hZF : M.Models ZF) {ω e δ X κ k s A}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (limit : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hkδ : M.mem κ δ)
     (request : Tg_query_request_d hZF ω κ k s A) :
@@ -109,7 +109,7 @@ noncomputable def Td_query_catalog_d (ω e δ X Γ : M.Domain) : Prop := Fn0_d X
   ∀ κ k s A x c, Rd_quad_d x κ k s A → M.mem κ δ → Tg_query_request_d hZF ω κ k s A →
     Rd_entry_d x c Γ → Td_query_packet_d hZF ω e κ k s A c
 
-theorem td_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
+theoremₛ td_query_catalog_l {ω e δ X} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
     (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hX : V_d I δ X) :
     ∃ Γ, Td_query_catalog_d hZFC ω e δ X Γ ∧ M.MemberSubset Γ X := by
   classical
@@ -148,9 +148,9 @@ theorem td_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
       (fn.input_mem_of_pairMember entry) (fn.output_mem_of_pairMember entry)
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
 
-theorem Td_query_catalog_d.get_l {ω e δ X Γ κ k s A : M.Domain}
+theoremₛ Td_query_catalog_d.get_l {ω e δ X Γ κ k s A}
     (table : Td_query_catalog_d hZFC ω e δ X Γ)
-    (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hX : V_d I δ X)
+    (hδ hwδ hX)
     (hk : M.mem κ δ) (request : Tg_query_request_d hZF ω κ k s A) :
     ∃ x c, Rd_quad_d x κ k s A ∧ Rd_entry_d x c Γ ∧ Td_query_packet_d hZF ω e κ k s A c := by
   obtain_dep ⟨limit, finite, B, U, rank, constants, hs, hA⟩ := request
@@ -183,8 +183,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一表项一次恢复两个查询池的完整语义，未重新选择任何查询码。 -/
-theorem Td_query_catalog_d.read_l
-    {ω e δ X Γ κ k s A B U Du Dw pn pm pp pb ph : M.Domain}
+theoremₛ Td_query_catalog_d.read_l
+    {ω e δ X Γ κ k s A B U Du Dw pn pm pp pb ph}
     (table : Td_query_catalog_d hZFC ω e δ X Γ) (hk : M.mem κ δ)
     (request : Tg_query_request_d hZF ω κ k s A)
     (data : Td_query_data_d Γ κ k s A B U Du Dw pn pm pp pb ph) :
@@ -235,7 +235,7 @@ structure Td_setup_d (p : Tg_params_d M.Domain) (X : M.Domain) : Prop where
   low : Tg_low_d hZF p.ω p.e p.δ p.S p.ν
 
 /-- 所有表在开局前实际取定，查询表由本游戏的完整查询包生产。 -/
-theorem td_setup_l {ω δ A S X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+theoremₛ td_setup_l {ω δ A S X} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hwδ : M.mem ω δ) (rank : V_d I δ X) (hA : M.mem A X) :
     ∃ p : Tg_params_d M.Domain, p.ω = ω ∧ p.δ = δ ∧ p.A = A ∧ p.S = S ∧ Td_setup_d hZFC p X := by
   obtain_dep ⟨e, ν, he, heω, low⟩ := tg_low_l hZF hω hδ.1 S

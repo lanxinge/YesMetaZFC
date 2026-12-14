@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sext_code_l {ω : M.Domain} (hω : M.IsOmega ω) : ∃ n F k,
+theoremₛ sext_code_l {ω} (hω : M.IsOmega ω) : ∃ n F k,
     Sfm_d I ω n F ∧ M.mem k n ∧ ∀ X R E f, (∃ x, M.mem x X) →
       M.IsFunctionSpace I E ω X → M.mem f E → (Ssat_d I X R E F n k f ↔ Wc_ext_d X R) := by
   let φ : Formula 1 2 := Formula.extensionalEq (.bound 0) (.bound 1)
@@ -57,12 +57,12 @@ theorem sext_code_l {ω : M.Domain} (hω : M.IsOmega ω) : ∃ n F k,
     exact (matrix X R E e hX hE ((hE e).mpr (he.function_l I hgf (hi 1) hy)) x y hx hy
       ((he.2 _ _).mpr (Or.inr ⟨ne, at₀ x g hg⟩)) ((he.2 _ _).mpr (Or.inl ⟨rfl, rfl⟩))).mpr (h x hx y hy)
 
-theorem Smap_d.extensional_l {ω c d X R Y S j : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Smap_d.extensional_l {ω c d X R Y S j} (hω)
     (hc : Smdl_d I c X R) (hd : Smdl_d I d Y S) (h : Smap_d I ω c d X Y j)
     (he : Wc_ext_d X R) : Wc_ext_d Y S := by
   obtain_dep ⟨n, F, k, hp, hk, spec⟩ := sext_code_l hZF hω
   obtain_dep ⟨E, hE, f, hf⟩ := senv_space_l I hZF ω hc.2.1
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF h.1.1 ((hE f).mp hf)
   exact (spec Y S K g hd.2.1 hK ((hK g).mpr hg)).mp
     ((h.ssat_l I hZF.1 hc hd hp hk hE hK hf ((hK g).mpr hg) hfg).mp ((spec X R E f hc.2.1 hE hf).mpr he))

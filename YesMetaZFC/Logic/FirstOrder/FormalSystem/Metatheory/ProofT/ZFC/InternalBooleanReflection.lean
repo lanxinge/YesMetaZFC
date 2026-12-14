@@ -12,7 +12,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem reflection_choice {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrier .set}
+theoremₛ reflection_choice {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrier .set}
     {body : SetOpenFormula free} (h : FormulaReflects env values body) :
     ∃ positive, (polarity positive body).satisfies env ∧ ProvableCode 𝒩 (formula 𝒩 values (polarity positive body)) := by
   classical
@@ -20,7 +20,7 @@ theorem reflection_choice {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrie
   · exact ⟨true, ht, h.1 ht⟩
   · exact ⟨false, ht, h.2 ht⟩
 
-theorem reflects_of_signed {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrier .set}
+theoremₛ reflects_of_signed {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrier .set}
     {body : SetOpenFormula free} (positive : Bool)
     (ht : (polarity positive body).satisfies env)
     (hp : ProvableCode 𝒩 (formula 𝒩 values (polarity positive body))) : FormulaReflects env values body := by
@@ -28,25 +28,23 @@ theorem reflects_of_signed {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carri
   | false => exact ⟨fun h => False.elim (ht h), fun _ => hp⟩
   | true => exact ⟨fun _ => hp, fun h => False.elim (h ht)⟩
 
-theorem reflection_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ reflection_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {left right : SetOpenFormula free} (hRule : Derives intrinsic_zfc_theory [] (.imp left right))
     (hp : ProvableCode 𝒩 (formula 𝒩 values left)) : ProvableCode 𝒩 (formula 𝒩 values right) := by
   balance [values_modus_ponens, specialize_values]
 
-theorem truth_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) :
+theoremₛ truth_reflection (h𝒩)
+    (env : Env 𝒩 [] free) (values hv) :
     FormulaReflects env values .truth :=
   reflects_of_signed true True.intro (specialize_values h𝒩 _ (source_complete (.truth : SetOpenFormula free) (fun _ _ _ => True.intro)) hv)
 
-theorem falsum_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) :
+theoremₛ falsum_reflection (h𝒩 env values hv) :
     FormulaReflects env values .falsum :=
   reflects_of_signed false (fun h => h) (specialize_values h𝒩 _ (source_complete (.neg (.falsum : SetOpenFormula free)) (fun _ _ _ h => h)) hv)
 
-theorem negation_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {body : SetOpenFormula free} (h : FormulaReflects env values body) : FormulaReflects env values (.neg body) := by
+theoremₛ negation_reflection (h𝒩 env values hv)
+    .. (h) : FormulaReflects env values (.neg body) := by
   classical
   constructor
   · exact h.2
@@ -71,8 +69,8 @@ noncomputable def BooleanConnective.value (operation : BooleanConnective) (left 
   | .imp => !left || right
   | .iff => left == right
 
-theorem boolean_signed_satisfies (operation : BooleanConnective) (first second : Bool)
-    (left right : SetOpenFormula free) (env : Env 𝒩 [] free) :
+theoremₛ boolean_signed_satisfies (operation : BooleanConnective) (first second : Bool)
+    (left right : SetOpenFormula free) (env) :
     (polarity first left).satisfies env → (polarity second right).satisfies env →
       (polarity (operation.value first second) (operation.apply left right)).satisfies env := by
   cases operation <;> cases first <;> cases second <;> intro hl hr
@@ -93,8 +91,7 @@ theorem boolean_signed_satisfies (operation : BooleanConnective) (first second :
   · exact fun h => hr (h.mp hl)
   · exact ⟨fun _ => hr, fun _ => hl⟩
 
-theorem boolean_rule_derives (operation : BooleanConnective) (first second : Bool)
-    (left right : SetOpenFormula free) :
+theoremₛ boolean_rule_derives (operation first second left right) :
     Derives intrinsic_zfc_theory [] (.imp (polarity first left) (.imp (polarity second right)
       (polarity (operation.value first second) (operation.apply left right)))) := by
   cases operation <;> cases first <;> cases second
@@ -102,9 +99,7 @@ theorem boolean_rule_derives (operation : BooleanConnective) (first second : Boo
   all_goals derive_prop
 
 /-- 合取、析取、蕴含与双条件都保持正负反射。 -/
-theorem boolean_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (operation : BooleanConnective) {left right : SetOpenFormula free}
+theoremₛ boolean_reflection (h𝒩 env values hv operation) {left right}
     (hl : FormulaReflects env values left) (hr : FormulaReflects env values right) :
     FormulaReflects env values (operation.apply left right) := by
   obtain_dep ⟨first, hFirst, hp⟩ := reflection_choice hl
@@ -113,8 +108,7 @@ theorem boolean_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   balance [values_modus_ponens, reflection_rule, boolean_rule_derives]
 
 /-- 已证明的逻辑等价同时传输正负反射，保留目标公式原来的 AST。 -/
-theorem reflection_of_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
+theoremₛ reflection_of_iff (h𝒩 env values hv)
     {left right : SetOpenFormula free} (hIff : Derives intrinsic_zfc_theory [] (.iff left right))
     (hLeft : FormulaReflects env values left) : FormulaReflects env values right := by
   have hs := hIff.sound h𝒩 env (by intro φ h; cases h)

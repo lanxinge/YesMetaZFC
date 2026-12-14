@@ -36,7 +36,7 @@ variable {ω χ H c R X d S κ D U e Q W b T : M.Domain}
 include hZFC hω limit rank power low sw ew
 
 /-- 小壳的低秩迹对实际 Kuratowski 配对闭合。 -/
-theorem ce_low_pair_l {a b : M.Domain} (haW : M.mem a W) (hbW : M.mem b W)
+theoremₛ ce_low_pair_l {a b} (haW : M.mem a W) (hbW : M.mem b W)
     (ha : M.mem a D) (hb : M.mem b D) :
     ∃ p, M.mem p W ∧ M.mem p D ∧ KPair_d M p a b := by
   have dt := v_transitive_l I rank
@@ -56,9 +56,9 @@ theorem ce_low_pair_l {a b : M.Domain} (haW : M.mem a W) (hbW : M.mem b W)
 include regular above hH model sub elem
 
 /-- 截值函数的图是 Vκ 的子集，故能在 W 中求值；这给出低秩迹的困难包含。 -/
-theorem ce_eval_low_l (hDX : M.mem D X)
+theoremₛ ce_eval_low_l (hDX : M.mem D X)
     (contain : ∀ x, M.mem x X → M.mem x U → M.mem x W)
-    {a A : M.Domain} (haW : M.mem a W) (ha : M.mem a D) (eval : Mh_eval_d D H X a A) :
+    {a A} (haW ha) (eval : Mh_eval_d D H X a A) :
     ∀ y, M.mem y A → M.mem y D → M.mem y W := by
   have ht := ZF.h_transitive_l I Z hH
   have dt := v_transitive_l I rank
@@ -78,8 +78,7 @@ theorem ce_eval_low_l (hDX : M.mem D X)
   balance [mh_function_value_mem_l Z, contain, cut.1, cut.2.1]
 
 /-- 实际评价扩壳同时保留无限基数界、完整初等性和精确低秩迹。 -/
-theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
-    (contain : ∀ x, M.mem x X → M.mem x U → M.mem x W)
+theoremₛ ce_end_extension_l {μ} (hDX contain)
     (inf : M.IsInfiniteCardinal I ω μ)
     (smallX : M.CardinalLessOrEqual I X μ) (smallW : M.CardinalLessOrEqual I W μ) :
     ∃ Y a B, Ssub_d I c a H R Y B ∧ Selem_d I ω c a ∧
@@ -95,24 +94,22 @@ theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
   obtain_dep ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ ρ₀ (fun _ => hDX)
     (ht D (sub.subset D hDX) z hzD) hzD
   have hoW := contain o hoX (du o hoD)
-  obtain_dep ⟨J,cap⟩ := KP.intersection_exists_d (ZF.modelsKP Z) W D
+  obtainₛ J, cap := ⟪z ∈ W | z ∈ D⟫
   have hoJ := (cap o).mpr ⟨hoW,hoD⟩
   -- 先构造 J 上的唯一评价壳图，再取实际值域及其并。
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z H
-  let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases H (fun _ => D)),fun _ => X⟩
-  let φ : BinarySchema 3 := { code := closedₛ mh_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read α A : φ.denote ρ α A ↔ Mh_eval_d D H X α A := readₛ mh_eval_sat_l Z.1 ..
-  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := J) (target := P)
-    (fun α _ => (mh_eval_exists_l Z D H X α).imp fun A h => (read α A).mpr h)
-    (fun α _ A B ha hb => Z.1.eq_of_same_members A B
-      (fun y => ((read α A).mp ha y).trans ((read α B).mp hb y).symm))
-    (fun α A _ h => (pow A).mpr ((read α A).mp h).subset_l)
-  obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  obtain_dep ⟨Y,union⟩ := KP.exists_union (ZF.modelsKP Z) E
+  obtainₛ P, pow := ⟪𝒫(H)⟫
+  obtainₛ F, fn, graph := ⟪α ∈ J ↦ A ∈ P | Mh_eval_d(D, H, X, α, A)⟫ using I
+  case total => exact fun α _ => mh_eval_exists_l Z D H X α
+  case unique =>
+    exact fun α _ A B ha hb => Z.1.eq_of_same_members A B
+      (fun y => (ha y).trans (hb y).symm)
+  case bound => exact fun α A _ h => (pow A).mpr h.subset_l
+  obtainₛ E, range := ⟪ranₛ(F)⟫
+  obtainₛ Y, union := ⟪⋃E⟫
   have member {α A} (edge : Rd_entry_d α A F) :
       M.mem α W ∧ M.mem α D ∧ Mh_eval_d D H X α A := by
     have h := (graph α A).mp edge
-    exact ⟨((cap α).mp h.1).1,((cap α).mp h.1).2,(read α A).mp h.2⟩
+    exact ⟨((cap α).mp h.1).1,((cap α).mp h.1).2,h.2⟩
   obtain_dep ⟨A₀,_,eo⟩ := fn.2.2 o hoJ
   have hA₀E := (range A₀).mpr ⟨o,eo⟩
   have directed : ∀ A B, M.mem A E → M.mem B E →
@@ -133,7 +130,7 @@ theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
     ((member eo).2.2.contains_l hZFC hω regular above hH model sub elem hDX hoD) x hx⟩
   -- 值域大小直接由定义域控制，不引入外部枚举或选择出的 Lean 数据。
   obtain_dep ⟨j,jf⟩ := smallW
-  obtain_dep ⟨k,kf⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((cap x).mp hx).1)
+  obtainₛ k, kf := ⟪J ↪ W⟫ using I via (fun x hx => ((cap x).mp hx).1)
   have smallJ := ZF.exists_compositionInjection Z I kf jf
   have fnE : M.IsSetFunctionFromTo I F J E := ⟨fn.1,fn.2.1,fun α hα =>
     (fn.2.2 α hα).imp fun A ha => ⟨(range A).mpr ⟨α,ha.2⟩,ha.2⟩⟩
@@ -156,10 +153,7 @@ theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
       ((member edge).2.2).point_l hZFC hω regular above hH model sub elem hDX hyD⟩,hyD⟩
 
 /-- 抬升小壳的实际捕获见证，并同时保留它与旧壳一致的任意指定低片段。 -/
-theorem ce_captured_extension_l {μ : M.Domain} (hDX : M.mem D X)
-    (contain : ∀ x, M.mem x X → M.mem x U → M.mem x W)
-    (inf : M.IsInfiniteCardinal I ω μ)
-    (smallX : M.CardinalLessOrEqual I X μ) (smallW : M.CardinalLessOrEqual I W μ) :
+theoremₛ ce_captured_extension_l .. (hDX contain inf smallX smallW) :
     ∃ Y a B, Ssub_d I c a H R Y B ∧ Selem_d I ω c a ∧
       M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y μ ∧
       (∀ y, M.mem y Y ∧ M.mem y D ↔ M.mem y W ∧ M.mem y D) ∧

@@ -13,13 +13,13 @@ attribute [local irreducible] ReducedNaturalProofPresentation.presentation PureR
 noncomputable def loebSentence_m (φ : Sentence ℒ) : Sentence ℒ :=
   PureRosser.translate (ReducedProvability.loebSentence_m (embed_m φ))
 
-theorem source_fixed_point_agreement_m (φ : Sentence ℒ) :
+theoremₛ source_fixed_point_agreement_m (φ : Sentence ℒ) :
     PureZFCModels.reduction.Agrees (ReducedProvability.loebSentence_m (embed_m φ))
       (loebSentence_m φ) :=
   agreement_of_iff_m (ReducedProvability.loeb_fixed_point_m (embed_m φ))
     (agreement_imp_m (source_agreement_m _) (embed_agreement_m φ))
 
-theorem loeb_fixed_point_m (φ : Sentence ℒ) :
+theoremₛ loeb_fixed_point_m (φ) :
     Derives PureModel.theory [] (.iff (loebSentence_m φ)
       (.imp (provable_m (loebSentence_m φ)) φ)) := by
   have hFixed := translate_derives_iff_imp_m (ReducedProvability.loeb_fixed_point_m (embed_m φ))
@@ -35,13 +35,13 @@ theorem loeb_fixed_point_m (φ : Sentence ℒ) :
       ((translate_embed_m φ).semantically_entails ℳ hℳ))
 
 /-- 裸 ZFC 的内部 Löb 公式。 -/
-theorem loeb_axiom_m (φ : Sentence ℒ) :
+theoremₛ loeb_axiom_m (φ) :
     Derives PureModel.theory []
       (.imp (provable_m (.imp (provable_m φ) φ)) (provable_m φ)) :=
   derivability_m.loeb_axiom_m φ (loebSentence_m φ) (loeb_fixed_point_m φ)
 
 /-- 裸 ZFC 若证明自身对纯句子 φ 的反射，便证明 φ。 -/
-theorem loeb_m (φ : Sentence ℒ)
+theoremₛ loeb_m (φ)
     (h : Derives PureModel.theory [] (.imp (provable_m φ) φ)) :
     Derives PureModel.theory [] φ :=
   derivability_m.loeb_m φ (loebSentence_m φ) (loeb_fixed_point_m φ) h

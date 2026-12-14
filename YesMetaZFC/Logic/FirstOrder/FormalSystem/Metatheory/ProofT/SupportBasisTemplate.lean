@@ -15,12 +15,12 @@ noncomputable def closedTemplate (kind : Kind) : SetSentence := Metatheory.Formu
 noncomputable def parameterTheory (kind : Kind) : SetTheory :=
   fun φ => ∃ parameters : SyntaxParameters.Parameters kind.arity, sentence kind parameters = φ
 
-theorem template_member (kind : Kind) : parameterTheory kind (closedTemplate kind) :=
+theoremₛ template_member (kind : Kind) : parameterTheory kind (closedTemplate kind) :=
   ⟨⟨List.replicate kind.arity SetSort.set,
     SyntaxEncode.substitutionArguments _ VariableSubstitution.freeId⟩, rfl⟩
 
 /-- 一个全称闭句即可生成该族全部项代入实例。 -/
-theorem sentence_of_closedTemplate {T : SetTheory} (kind : Kind)
+theoremₛ sentence_of_closedTemplate {T : SetTheory} (kind)
     (parameters : SyntaxParameters.Parameters kind.arity)
     (h : Derives T [] (closedTemplate kind)) : Derives T [] (sentence kind parameters) := by
   have hClosed : Derives T ([] : Context signature [])

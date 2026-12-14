@@ -18,8 +18,8 @@ open scoped Symbols
 
 /-! ## 定义公理实例化 -/
 
-theorem left_projection_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ left_projection_definition_instance_derives
+    {free} {Γ}
     (pair candidate : SetOpenTerm free) :
     Γ ⊢ₘ[left_projection_operator_theory]
       left_projection_definition_instance pair candidate := by
@@ -35,9 +35,9 @@ theorem left_projection_definition_instance_derives
   simpa only [subst_free, left_projection_definition_instance,
     left_projection_spec, intersection_member_condition] using hInstance
 
-theorem right_projection_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (pair candidate : SetOpenTerm free) :
+theoremₛ right_projection_definition_instance_derives
+    .. {Γ}
+    (pair candidate) :
     Γ ⊢ₘ[right_projection_operator_theory]
       right_projection_definition_instance pair candidate := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -52,9 +52,9 @@ theorem right_projection_definition_instance_derives
   simpa only [subst_free, right_projection_definition_instance,
     right_projection_spec] using hInstance
 
-theorem ordered_pair_reverse_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (pair candidate : SetOpenTerm free) :
+theoremₛ ordered_pair_reverse_definition_instance_derives
+    .. {Γ}
+    (pair candidate) :
     Γ ⊢ₘ[ordered_pair_reverse_operator_theory]
       ordered_pair_reverse_definition_instance pair candidate := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -72,7 +72,7 @@ theorem ordered_pair_reverse_definition_instance_derives
 /-! ## 有序对谓词 -/
 
 /-- 一个具体表示直接给出“是有序对”条件。 -/
-theorem is_ordered_pair_condition_intro
+theoremₛ is_ordered_pair_condition_intro
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (pair left right : SetOpenTerm free)
     (hRepresentation : Γ ⊢ₘ[T] pair ≐ₘ ⟨left, right⟩ₘ) :
@@ -86,9 +86,9 @@ theorem is_ordered_pair_condition_intro
   simpa only [subst_free] using hRepresentation
 
 /-- 每个规范构造的有序对都满足有序对谓词。 -/
-theorem ordered_pair_term_is_ordered_pair_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_term_is_ordered_pair_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_function_theory]
       is_ordered_pair_formula ⟨left, right⟩ₘ := by
   have hDefinition := is_ordered_pair_definition_instance_derives
@@ -103,9 +103,9 @@ theorem ordered_pair_term_is_ordered_pair_derives
 /-! ## 规范有序对上的投影 -/
 
 /-- 规范有序对满足第二坐标的右投影规格。 -/
-theorem ordered_pair_term_right_projection_spec
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_term_right_projection_spec
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       right_projection_spec ⟨left, right⟩ₘ right := by
   unfold right_projection_spec
@@ -116,9 +116,9 @@ theorem ordered_pair_term_right_projection_spec
       ⟨left, right⟩ₘ)
 
 /-- 左投影函数项在规范有序对上返回第一坐标。 -/
-theorem ordered_pair_term_left_projection_eq
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_term_left_projection_eq
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[left_projection_operator_theory]
       (⟨left, right⟩ₘ)₀ₘ ≐ₘ left := by
   let pair : SetOpenTerm free := ⟨left, right⟩ₘ
@@ -138,9 +138,9 @@ theorem ordered_pair_term_left_projection_eq
     (FirstOrder.Derives.iff_elim_right hGraph hSpec)
 
 /-- 右投影函数项在规范有序对上返回第二坐标。 -/
-theorem ordered_pair_term_right_projection_eq
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_term_right_projection_eq
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[right_projection_operator_theory]
       (⟨left, right⟩ₘ)₁ₘ ≐ₘ right := by
   let pair : SetOpenTerm free := ⟨left, right⟩ₘ
@@ -162,9 +162,9 @@ theorem ordered_pair_term_right_projection_eq
 /-! ## 谓词前提下的投影 -/
 
 /-- 有序对谓词前提下，左投影函数项满足左投影规格。 -/
-theorem is_ordered_pair_left_projection_term_spec
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_left_projection_term_spec
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[left_projection_operator_theory]
       is_ordered_pair_formula pair ⟶ₘ
         left_projection_spec pair (pair)₀ₘ := by
@@ -179,9 +179,9 @@ theorem is_ordered_pair_left_projection_term_spec
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 有序对谓词前提下，右投影函数项满足右投影规格。 -/
-theorem is_ordered_pair_right_projection_term_spec
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_right_projection_term_spec
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[right_projection_operator_theory]
       is_ordered_pair_formula pair ⟶ₘ
         right_projection_spec pair (pair)₁ₘ := by
@@ -196,9 +196,9 @@ theorem is_ordered_pair_right_projection_term_spec
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 有序对谓词推出左投影存在。 -/
-theorem is_ordered_pair_implies_left_projection_exists
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_implies_left_projection_exists
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[left_projection_operator_theory]
       is_ordered_pair_formula pair ⟶ₘ left_projection_exists pair := by
   apply FirstOrder.Derives.imp_intro
@@ -215,9 +215,9 @@ theorem is_ordered_pair_implies_left_projection_exists
   exact hSpec
 
 /-- 有序对谓词推出右投影存在。 -/
-theorem is_ordered_pair_implies_right_projection_exists
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_implies_right_projection_exists
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[right_projection_operator_theory]
       is_ordered_pair_formula pair ⟶ₘ right_projection_exists pair := by
   apply FirstOrder.Derives.imp_intro
@@ -234,9 +234,9 @@ theorem is_ordered_pair_implies_right_projection_exists
   exact hSpec
 
 /-- 任意左投影规格都直接给出左投影存在。 -/
-theorem left_projection_spec_implies_exists
+theoremₛ left_projection_spec_implies_exists
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (pair candidate : SetOpenTerm free)
+    (pair candidate)
     (hSpec : Γ ⊢ₘ[T] left_projection_spec pair candidate) :
     Γ ⊢ₘ[T] left_projection_exists pair := by
   unfold left_projection_exists
@@ -246,9 +246,9 @@ theorem left_projection_spec_implies_exists
   exact hSpec
 
 /-- 任意右投影规格都直接给出右投影存在。 -/
-theorem right_projection_spec_implies_exists
+theoremₛ right_projection_spec_implies_exists
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (pair candidate : SetOpenTerm free)
+    (pair candidate)
     (hSpec : Γ ⊢ₘ[T] right_projection_spec pair candidate) :
     Γ ⊢ₘ[T] right_projection_exists pair := by
   unfold right_projection_exists
@@ -258,9 +258,9 @@ theorem right_projection_spec_implies_exists
   exact hSpec
 
 /-- 同一个集合的两个右投影候选必相等。 -/
-theorem right_projection_unique
-    {free : SetContext} {Γ : Context signature free}
-    (pair left right : SetOpenTerm free) :
+theoremₛ right_projection_unique
+    .. {Γ}
+    (pair left right) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       right_projection_spec pair left ⟶ₘ
         right_projection_spec pair right ⟶ₘ (left ≐ₘ right) := by
@@ -339,9 +339,9 @@ theorem right_projection_unique
     ordered_pair_term_eq_iff_coordinates]
 
 /-- 任意满足有序对谓词的集合等于由自身两个投影重构的规范有序对。 -/
-theorem is_ordered_pair_eq_ordered_pair_projections
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_eq_ordered_pair_projections
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[right_projection_operator_theory]
       is_ordered_pair_formula pair ⟶ₘ
         (pair ≐ₘ ⟨(pair)₀ₘ, (pair)₁ₘ⟩ₘ) := by
@@ -431,16 +431,16 @@ theorem is_ordered_pair_eq_ordered_pair_projections
 /-! ## 有序对反转 -/
 
 /-- 反转函数项满足交换两个投影的规范规格。 -/
-theorem ordered_pair_reverse_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ ordered_pair_reverse_term_spec_derives
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[ordered_pair_reverse_operator_theory]
       ordered_pair_reverse_spec pair pair⁻¹ₘ := by
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
     ordered_pair_reverse_definition_instance_derives]
 
 /-- 同一个有序对的两个规范反转候选必相等。 -/
-theorem ordered_pair_reverse_unique
+theoremₛ ordered_pair_reverse_unique
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (pair first second : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -464,8 +464,8 @@ theorem ordered_pair_reverse_unique
   balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
 
 /-- 文献投影规格蕴含规范的反转等式规格。 -/
-theorem ordered_pair_reverse_paper_spec_implies_spec
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_reverse_paper_spec_implies_spec
+    {free} {Γ}
     (pair reverse : SetOpenTerm free) :
     Γ ⊢ₘ[right_projection_operator_theory]
       ordered_pair_reverse_paper_spec pair reverse ⟶ₘ
@@ -502,9 +502,9 @@ theorem ordered_pair_reverse_paper_spec_implies_spec
       hRepresentation hCoordinateEquality)
 
 /-- 文献投影规格下，反转候选仍保持唯一。 -/
-theorem ordered_pair_reverse_paper_unique
-    {free : SetContext} {Γ : Context signature free}
-    (pair first second : SetOpenTerm free) :
+theoremₛ ordered_pair_reverse_paper_unique
+    .. {Γ}
+    (pair first second) :
     Γ ⊢ₘ[right_projection_operator_theory]
       ordered_pair_reverse_paper_spec pair first ⟶ₘ
         ordered_pair_reverse_paper_spec pair second ⟶ₘ
@@ -547,9 +547,9 @@ theorem ordered_pair_reverse_paper_unique
     hSecondSpec
 
 /-- 文献投影规格把候选识别为反转函数项。 -/
-theorem ordered_pair_reverse_paper_spec_implies_eq_term
-    {free : SetContext} {Γ : Context signature free}
-    (pair candidate : SetOpenTerm free) :
+theoremₛ ordered_pair_reverse_paper_spec_implies_eq_term
+    .. {Γ}
+    (pair candidate) :
     Γ ⊢ₘ[ordered_pair_reverse_operator_theory]
       ordered_pair_reverse_paper_spec pair candidate ⟶ₘ
         (candidate ≐ₘ pair⁻¹ₘ) := by
@@ -571,9 +571,9 @@ theorem ordered_pair_reverse_paper_spec_implies_eq_term
     ordered_pair_reverse_definition_instance_derives (Γ := Γ) pair candidate]
 
 /-- 每个有序对都有交换两投影得到的文献反转候选。 -/
-theorem is_ordered_pair_implies_ordered_pair_reverse_exists
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_implies_ordered_pair_reverse_exists
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[right_projection_operator_theory]
       is_ordered_pair_formula pair ⟶ₘ
         ordered_pair_reverse_exists pair := by

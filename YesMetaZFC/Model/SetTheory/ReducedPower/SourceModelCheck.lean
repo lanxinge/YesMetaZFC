@@ -11,14 +11,14 @@ set_predicate Smdl0_d / smdl0_m (c X R) in M using hE :=
   ⟪kpair0_sat_l(c,X,R) ∧ (∃ x ∈ X, ⊤) ∧
     ∀ p ∈ R, ∃ x ∈ X, ∃ y ∈ X, kpair0_sat_l(p,x,y)⟫
 
-theorem smdl0_delta_l {n} (c X R : Term n) : (smdl0_m c X R).IsDelta0 :=
+theoremₛ smdl0_delta_l {n} (c X R : Term n) : (smdl0_m c X R).IsDelta0 :=
   .conj (kpair0_delta_l ..) (.conj (.existsMem _ .truth)
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))))
 
 variable (kp : M.Models KP)
 local_alias "I" => kp_pair_l kp
 
-theorem smdl0_iff_l {c X R : M.Domain} : Smdl0_d c X R ↔ Smdl_d I c X R := by
+theoremₛ smdl0_iff_l {c X R} : Smdl0_d c X R ↔ Smdl_d I c X R := by
   constructor
   · rintro ⟨code,ne,rule⟩
     refine ⟨code,ne.imp (fun _ h => h.1),fun p hp => ?_,?_⟩
@@ -39,7 +39,7 @@ set_predicate Rp_rel0_d / rp_rel0_m (Q U R f g) in M using hE :=
   ⟪∃ A ∈ U, ∀ i ∈ A, ∃ x ∈ Q, ∃ y ∈ Q,
     rd_entry0_sat_l(i,x,f) ∧ rd_entry0_sat_l(i,y,g) ∧ rd_entry0_sat_l(x,y,R)⟫
 
-theorem rp_rel0_delta_l {n} (Q U R f g : Term n) : (rp_rel0_m Q U R f g).IsDelta0 :=
+theoremₛ rp_rel0_delta_l {n} (Q U R f g : Term n) : (rp_rel0_m Q U R f g).IsDelta0 :=
   .existsMem _ (.forallMem _ (.existsMem _ (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
 
@@ -49,14 +49,14 @@ set_predicate Rp_map0_d / rp_map0_m (D Q U G p C) in M using hE :=
     ∀ f ∈ G, ∀ B ∈ C, rd_entry0_sat_l(f,B,p) →
     B ⊆ G ∧ ∀ g ∈ G, g ∈ B ↔ Rp_eq_d(Q,U,f,g)⟫
 
-theorem rp_map0_delta_l {n} (D Q U G p C : Term n) : (rp_map0_m D Q U G p C).IsDelta0 := by
+theoremₛ rp_map0_delta_l {n} (D Q U G p C : Term n) : (rp_map0_m D Q U G p C).IsDelta0 := by
   refine .conj (.forallMem _ (fn0_delta_l ..)) (.conj (fn0_delta_l ..) ?_)
   exact .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (rp_eq_delta_l ..)))))))
 
 /-- 从同一投影读取完整值域与每个等价类。类的全局等式由子集界恢复。 -/
-theorem rp_map0_iff_l {D Q U G p C : M.Domain} : Rp_map0_d D Q U G p C ↔ Rp_map_d I D Q U G p C := by
+theoremₛ rp_map0_iff_l {D Q U G p C} : Rp_map0_d D Q U G p C ↔ Rp_map_d I D Q U G p C := by
   constructor
   · rintro ⟨fs,fn,ran,classes⟩
     have cls {f B} (h : Rd_entry_d f B p) : Rp_class_d Q U G f B := by
@@ -84,13 +84,13 @@ set_predicate Rp_model0_d / rp_model0_m (D Q U R c G p C T) in M using hE :=
       rd_entry0_sat_l(f,B,p) → rd_entry0_sat_l(g,E,p) →
       (rd_entry0_sat_l(B,E,T) ↔ Rp_rel0_d(Q,U,R,f,g))⟫
 
-theorem rp_model0_delta_l {n} (D Q U R c G p C T : Term n) : (rp_model0_m D Q U R c G p C T).IsDelta0 :=
+theoremₛ rp_model0_delta_l {n} (D Q U R c G p C T : Term n) : (rp_model0_m D Q U R c G p C T).IsDelta0 :=
   .conj (rp_map0_delta_l ..) (.conj (smdl0_delta_l ..)
     (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.imp (rd_entry0_delta_l ..) (.iff (rd_entry0_delta_l ..) (rp_rel0_delta_l ..)))))))))
 
 /-- 检验精确恢复实际规范商，包括旧投影的核及原商关系。 -/
-theorem rp_model0_iff_l {D Q U R c G p C T : M.Domain} :
+theoremₛ rp_model0_iff_l {D Q U R c G p C T} :
     Rp_model0_d D Q U R c G p C T ↔ Rp_model_d I D Q U R c G p C T := by
   constructor
   · rintro ⟨map,code,rel⟩

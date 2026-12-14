@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem cl_identity_family_l {c X R κ t G : M.Domain}
+private theoremₛ cl_identity_family_l {c X R κ t G}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X) (kX : M.mem κ X)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (ft : Fn0_d κ X t)
@@ -62,10 +62,9 @@ private theorem cl_identity_family_l {c X R κ t G : M.Domain}
 
 /-- 原行的 κ 值代表恰好给出真实后继中 j(κ) 以下的全部序数。
     比较只读真实泛型滤子中的大集，值图保留原后继箭头。 -/
-theorem cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (dst : Smem_d I a Y S)
-    (tr : M.TransitiveSet X) (trY : M.TransitiveSet Y) (kX : M.mem κ X)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
+    (hw : M.IsOmega ω) (src) (dst : Smem_d I a Y S)
+    (tr) (trY : M.TransitiveSet Y) (kX kp)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
     (th : Sc_theory_d I ω X R) (unif : Sc_uniform_d I ω X R κ)
     (succ : Il_succ_d I ω c X R κ J H a Y S j) (oκ : M.IsOrdinal κ)
@@ -141,23 +140,16 @@ theorem cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F : M.Domain
       exact_pack ⟨z,tr κ kX z zκ,κ,kX,iz,constant i ik,(src.2 z κ).mpr ⟨tr κ kX z zκ,kX,zκ⟩⟩
     exact ⟨x,v,fx,xv,(calcRel fx cr xv rζ).mpr lt⟩
   -- 比较图的两段均来自规范商投影及其原目标换码。
-  let ψ : BinarySchema 4 := {code := closedₛ .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
-    (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m .newest (.bound 1) (.bound 6))))}
-  let η : Env M 4 := ⟨fun i => [ζ,C,p,ν].get i,fun _ => ν⟩
-  have reads f v : ψ.denote η f v ↔ M.mem v ζ ∧ ∃ x, M.mem x C ∧ Rd_entry_d f x p ∧ Rd_entry_d x v ν := by
-    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨V,vf,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := F) (target := ζ)
-    (fun f hf => by
-      obtain_dep ⟨x,v,fx,xv,hz⟩ := repr f hf
-      exact ⟨v,(reads f v).mpr ⟨hz,x,raw.model.map.projection.output_mem_of_pairMember fx,fx,xv⟩⟩)
-    (fun f _ v w ev ew => by
-      obtain_dep ⟨_,x,_,fx,xv⟩ := (reads f v).mp ev
-      obtain_dep ⟨_,y,_,fy,yw⟩ := (reads f w).mp ew
-      exact bij.1.1.1.2 x v w xv ((raw.model.map.projection.1.2 f x y fx fy).symm ▸ yw))
-    (fun f v _ h => ((reads f v).mp h).1)
-  have tab f v := (rows f v).trans (and_congr_right fun _ => reads f v)
+  obtainₛ V, vf, tab := ⟪f ∈ F ↦ v ∈ ζ | v ∈ ζ ∧ ∃ x ∈ C, Rd_entry_d(f, x, p) ∧ Rd_entry_d(x, v, ν)⟫ using I
+  case total =>
+    intro f hf
+    obtain_dep ⟨x,v,fx,xv,hz⟩ := repr f hf
+    exact ⟨v,⟨hz,x,raw.model.map.projection.output_mem_of_pairMember fx,fx,xv⟩⟩
+  case unique =>
+    intro f _ v w ev ew
+    obtain_dep ⟨_,x,_,fx,xv⟩ := ev
+    obtain_dep ⟨_,y,_,fy,yw⟩ := ew
+    exact bij.1.1.1.2 x v w xv ((raw.model.map.projection.1.2 f x y fx fy).symm ▸ yw)
   refine ⟨oz,V,fn0_of_function_l K vf,?_,?_⟩
   · intro v vz
     obtain_dep ⟨x,xC,xv⟩ := bij.2 v (trY ζ ζY v vz)
@@ -184,16 +176,11 @@ theorem cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F : M.Domain
     exact (calcRel fx gy xv yw).trans (point (toX f ((pool f).mp fF).2) (toX g ((pool g).mp gF).2))
 
 /-- 实际源泛型扩张坍塌同一比较关系。精确序数像是原后继的 j(κ)，由不增序数回到原行。 -/
-theorem cl_successor_ordinal_extension_l {ω c X R κ J H a Y S j ζ F : M.Domain}
-    (hw : M.IsOmega ω) (wf : _root_.WellFounded M.mem)
-    (src : Smem_d I c X R) (dst : Smem_d I a Y S)
-    (tr : M.TransitiveSet X) (trY : M.TransitiveSet Y) (kX : M.mem κ X) (jX : M.mem J X)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (th : Sc_theory_d I ω X R) (unif : Sc_uniform_d I ω X R κ)
-    (succ : Il_succ_d I ω c X R κ J H a Y S j) (oκ : M.IsOrdinal κ)
-    (ne : ∃ z, M.mem z κ) (kζ : Rd_entry_d κ ζ j) (fX : M.mem F X)
-    (pool : ∀ f, M.mem f F ↔ M.mem f X ∧ Fn0_d κ κ f) :
+theoremₛ cl_successor_ordinal_extension_l ..
+    (hw) (wf : _root_.WellFounded M.mem)
+    (src dst tr trY kX) (jX : M.mem J X)
+    (kp sep th unif succ oκ ne kζ) (fX : M.mem F X)
+    (pool) :
     M.mem ζ X ∧
     let L := smdl_structure_l I (R := R) src.1.2.1
     ∃ (wfL : _root_.WellFounded L.mem) (Q W : L.Domain),
@@ -250,7 +237,7 @@ theorem cl_successor_ordinal_extension_l {ω c X R κ J H a Y S j ζ F : M.Domai
       exact ⟨y₀,x₀,(ent i y₀ g).mpr iy,(ent i x₀ f).mpr ix,
         (cl_mem_graph_l kp t).mpr ⟨(mem x₀ k).mpr xκ,(mem y₀ k).mpr yκ,(mem x₀ y₀).mpr xy⟩⟩
   have empty : ∃ t, Name_d L Q t := by
-    obtain_dep ⟨s,hs⟩ := KP.exists_empty kp
+    obtainₛ s, hs := ⟪∅[L]⟫
     exact ⟨s,name_empty_l L (KP.exists_pair kp) Q s hs⟩
   have reflect (x : E.Domain) (o : E.IsOrdinal x) : ∃ α, L.IsOrdinal α ∧ e α = x := by
     obtain_dep ⟨α,oα,eq⟩ := weak_no_new_ordinals_l kp sep wfL empty (fun p => M.mem p.val H) x o

@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem bv_name_map_l {B R z : M.Domain} (O : Cond_order_d M B R z) (b τ Q : M.Domain) :
+theoremₛ bv_name_map_l {B R z} (O : Cond_order_d M B R z) (b τ Q : M.Domain) :
     ∃ K S e F, (∀ V, M.mem V K ↔ Ropen_d B R z V) ∧ (∀ p, ¬ M.mem p e) ∧
       (∀ U V, Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V) ∧
       BooleanZF.Cba_d I K S e ∧
@@ -59,14 +59,12 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 include hZF
 
-theorem ropen_condition_l {B R z p : M.Domain} (O : Cond_order_d M B R z) (hp : M.mem p B) (hz : p ≠ z) :
+theoremₛ ropen_condition_l {B R z p} (O : Cond_order_d M B R z) (hp : M.mem p B) (hz : p ≠ z) :
     ∃ U, Ropen_d B R z U ∧ M.mem p U ∧
       ∀ V, Ropen_d B R z V → M.mem p V → M.MemberSubset U V := by
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtainₛ D, members := ⟪q ∈ B | Below_d(B, R, z, q, p)⟫
   have read q : M.mem q D ↔ Below_d M B R z q p :=
-    ((members q).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans
+    (members q).trans
       ⟨And.right,fun h => ⟨h.1,h⟩⟩
   have lower : Lower_d M B R z (fun q => M.mem q D) :=
     fun r q _ hq hr => (read q).mpr (below_trans_l O hp hq ((read r).mp hr))
@@ -79,8 +77,7 @@ theorem ropen_condition_l {B R z p : M.Domain} (O : Cond_order_d M B R z) (hp : 
   obtain_dep ⟨s,hs,hD⟩ := dense r hr
   exact ⟨s,hs,valid.2.1 p s hp ((read s).mp hD) hV⟩
 
-theorem bv_local_kernel_l {B R z p : M.Domain} (O : Cond_order_d M B R z)
-    (hp : M.mem p B) (hz : p ≠ z) (b τ Q : M.Domain) :
+theoremₛ bv_local_kernel_l .. (O hp hz) (b τ Q : M.Domain) :
     ∃ K S e U A P N k J F,
       (∀ V, M.mem V K ↔ Ropen_d B R z V) ∧ (∀ r, ¬ M.mem r e) ∧
       (∀ V W, Entry_d M V W S ↔ M.mem V K ∧ M.mem W K ∧ M.MemberSubset V W) ∧
@@ -103,7 +100,7 @@ theorem bv_local_kernel_l {B R z p : M.Domain} (O : Cond_order_d M B R z)
   have hU := (family U).mpr regular
   obtain_dep ⟨A,P,N,k,J,interval,localAlgebra,project,projectValues,kernel,sup,complement,principal,restriction,reduced,bij⟩ :=
     algebra.project_kernel_l I hZF hU
-  obtain_dep ⟨F,fn,compose⟩ := ZF.exists_compositionFunction hZF I fn₀ project.function
+  obtainₛ F, fn, compose := ⟪P ∘ F₀⟫ via fn₀, project.function
   have graph q V : Entry_d M q V F ↔ M.mem q Q ∧ ∃ W,
       Bv_mem_d B R z b τ q W ∧ BooleanZF.Meet_d I K S W U V := by
     apply (compose q V).trans
@@ -144,15 +141,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF) {B R z : M.Domain} (O : Cond_order_d M B R z)
 include hZF O
 
-theorem ropen_condition_hit_l {p C : M.Domain} (hp : M.mem p B) (hz : p ≠ z)
+theoremₛ ropen_condition_hit_l {p C} (hp : M.mem p B) (hz : p ≠ z)
     (pC : M.mem p C) (minimal : ∀ V, Ropen_d B R z V → M.mem p V → M.MemberSubset C V)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) :
+    {G} (generic : Generic_d M B R z G) :
     (∃ q, G q ∧ M.mem q C) ↔ G p := by
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtainₛ D, members := ⟪q ∈ B | Below_d(B, R, z, q, p)⟫
   have read q : M.mem q D ↔ Below_d M B R z q p :=
-    ((members q).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+    (members q).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   obtain_dep ⟨V,regular,values⟩ := ropen_closure_l hZF O D
   have pV := (values p).mpr ⟨hp,hz,fun q hq => ⟨q,below_refl_l O hq.1 hq.2.1,(read q).mpr hq⟩⟩
   constructor
@@ -162,9 +157,9 @@ theorem ropen_condition_hit_l {p C : M.Domain} (hp : M.mem p B) (hz : p ≠ z)
   · exact fun h => ⟨p,h,pC⟩
 
 omit hZF O in
-theorem ropen_hit_inter_l {A C V : M.Domain} (left : Ropen_d B R z A) (right : Ropen_d B R z C)
+theoremₛ ropen_hit_inter_l {A C V} (left : Ropen_d B R z A) (right : Ropen_d B R z C)
     (inter : ∀ p, M.mem p V ↔ M.mem p A ∧ M.mem p C)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) :
+    {G} (generic) :
     (∃ p, G p ∧ M.mem p V) ↔ (∃ p, G p ∧ M.mem p A) ∧ ∃ p, G p ∧ M.mem p C := by
   constructor
   · rintro ⟨p,hp,hV⟩
@@ -175,9 +170,8 @@ theorem ropen_hit_inter_l {A C V : M.Domain} (left : Ropen_d B R z A) (right : R
     exact ⟨r,hr,(inter r).mpr ⟨left.2.1 p r (generic.proper p hp).1 ⟨pos.1,pos.2,rp⟩ pa,
       right.2.1 q r (generic.proper q hq).1 ⟨pos.1,pos.2,rq⟩ qc⟩⟩
 
-theorem ropen_countable_le_l (f : Nat → M.Domain) (onto : Function.Surjective f) {p C X Y : M.Domain}
-    (hp : M.mem p B) (hz : p ≠ z) (pC : M.mem p C)
-    (minimal : ∀ V, Ropen_d B R z V → M.mem p V → M.MemberSubset C V)
+theoremₛ ropen_countable_le_l (f : Nat → M.Domain) (onto : Function.Surjective f) {p C X Y}
+    (hp hz pC minimal)
     (left : Ropen_d B R z X) (right : Ropen_d B R z Y) (sub : M.MemberSubset X C)
     (test : ∀ G, Generic_d M B R z G → G p → (∃ q, G q ∧ M.mem q X) → ∃ q, G q ∧ M.mem q Y) :
     M.MemberSubset X Y := by

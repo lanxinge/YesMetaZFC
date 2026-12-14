@@ -15,14 +15,14 @@ private set_predicate Ra_app_value_d / ra_app_value_m (κ W g a x) in M :=
   ⟪(Fn0_d(κ,W,g) ∧ rd_entry0_sat_l(a,x,g)) ∨
     (¬ Fn0_d(κ,W,g) ∧ Formula.satisfies_extensionalEq_iff_eq(x,g))⟫
 
-private theorem ra_app_value_delta_l {d} (κ W g a x : Term d) : (ra_app_value_m κ W g a x).IsDelta0 :=
+private theoremₛ ra_app_value_delta_l {d} (κ W g a x : Term d) : (ra_app_value_m κ W g a x).IsDelta0 :=
   .disj (.conj (fn0_delta_l ..) (rd_entry0_delta_l ..)) (.conj (.neg (fn0_delta_l ..)) (.atom ..))
 
 private set_predicate Ra_app_cell_d / ra_app_cell_m (κ n P T W f p) in M :=
   ⟪∃ t ∈ T, ∃ x ∈ W, kpair0_sat_l(p,t,x) ∧ ∃ s ∈ P, ∃ a ∈ κ, ∃ g ∈ W,
     Ra_fs_append_d(n,s,t,a) ∧ rd_entry0_sat_l(s,g,f) ∧ Ra_app_value_d(κ,W,g,a,x)⟫
 
-private theorem ra_app_cell_delta_l {d} (κ n P T W f p : Term d) :
+private theoremₛ ra_app_cell_delta_l {d} (κ n P T W f p : Term d) :
     (ra_app_cell_m κ n P T W f p).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .conj (kpair0_delta_l ..) <| .existsMem _ <| .existsMem _ <|
     .existsMem _ <| .conj (ra_fs_append_delta_l ..) (.conj (rd_entry0_delta_l ..) (ra_app_value_delta_l ..))
@@ -32,13 +32,13 @@ set_predicate Ra_app_table_d / ra_app_table_m (κ n P T W f h) in M :=
     Ra_fs_append_d(n,s,t,a) → rd_entry0_sat_l(s,g,f) → Fn0_d(κ,W,g) →
     rd_entry0_sat_l(a,x,g) → rd_entry0_sat_l(t,x,h)⟫
 
-theorem ra_app_table_delta_l {d} (κ n P T W f h : Term d) : (ra_app_table_m κ n P T W f h).IsDelta0 :=
+theoremₛ ra_app_table_delta_l {d} (κ n P T W f h : Term d) : (ra_app_table_m κ n P T W f h).IsDelta0 :=
   .forallMem _ <| .forallMem _ <| .forallMem _ <| .forallMem _ <| .forallMem _ <|
     .imp (ra_fs_append_delta_l ..) <| .imp (rd_entry0_delta_l ..) <|
     .imp (fn0_delta_l ..) (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
 /-- 由后继列唯一恢复前缀和末坐标。 -/
-theorem Ra_fs_append_d.split_unique_l (k : M.Models KP) {κ n m s u t a b : M.Domain}
+theoremₛ Ra_fs_append_d.split_unique_l (k : M.Models KP) {κ n m s u t a b : M.Domain}
     (fs : Fn0_d n κ s) (fu : Fn0_d n κ u) (ft : Fn0_d m κ t)
     (p : Ra_fs_append_d n s t a) (q : Ra_fs_append_d n u t b) : s = u ∧ a = b := by
   refine ⟨fs.ext_l k.1 fu (fun i hi => ?_), (fn0_function_l k ft).1.2 n a b
@@ -48,7 +48,7 @@ theorem Ra_fs_append_d.split_unique_l (k : M.Models KP) {κ n m s u t a b : M.Do
   exact ((q.entry_l k.1).mp ((p.entry_l k.1).mpr (.inl ix))).elim id
     (fun eq => (KP.mem_irrefl_d k n (eq.1 ▸ hi)).elim)
 
-theorem ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f : M.Domain}
+theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
     (oa : M.IsOrdinal α) (lev : Ja_value_d U α X) (hk : M.mem κ X) (hn : M.mem n X)
     (hm : M.SuccessorOf m n) (hp : M.mem P X) (ht : M.mem T X)
     (sp : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) P n κ)

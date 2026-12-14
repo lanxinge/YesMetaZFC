@@ -17,7 +17,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def naturalBody : SetOpenFormula [.set] := (.fvar .here) ∈ₘ ωₘ
 noncomputable def successorNaturalBody : SetOpenFormula [.set] := Sₘ(.fvar .here) ∈ₘ ωₘ
 
-theorem natural_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ natural_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => numeral 𝒩 ObjectNumeralSyntax.zeroCode) naturalBody) := by
   have h := of_derives h𝒩 (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_infinity
     (infinity_zero_mem_omega (free := []) (Γ := [])))
@@ -30,7 +30,7 @@ theorem natural_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
   rw [hZero] at h
   exact h
 
-theorem natural_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ natural_successor (h𝒩)
     {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named)
     (hProof : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) naturalBody)) :
@@ -49,25 +49,22 @@ theorem natural_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact h
 
 /-- 任意内部数码（包括非标准数码）的自然数判断有当前证明谓词接受的证明。 -/
-theorem natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
-    (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
+theoremₛ natural (h𝒩)
+    .. (hInput hNamed hGraph) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) naturalBody) :=
   numeral_induction h𝒩 naturalBody (natural_zero h𝒩)
     (fun _ _ hi hn hg hp => natural_successor h𝒩 hi hn hg hp) hInput hNamed hGraph
 
 /-- 消去源定理的自然数前提，生成每个内部数码实例的证明。 -/
-theorem of_natural_derives (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ of_natural_derives (h𝒩)
     (body : SetOpenFormula [.set]) (hDerives : Derives intrinsic_zfc_theory [] (.imp naturalBody body))
-    {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
-    (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
+    .. (hInput hNamed hGraph) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) body) :=
   instance_modus_ponens h𝒩 naturalBody body hInput hNamed hGraph
     (natural h𝒩 hInput hNamed hGraph) (specialize h𝒩 _ hDerives hInput hNamed hGraph)
 
 /-- 上述统一构造本身可由源理论证明，不留下反射假设。 -/
-theorem onNaturals_derives (body : SetOpenFormula [.set])
-    (hDerives : Derives intrinsic_zfc_theory [] (.imp naturalBody body)) :
+theoremₛ onNaturals_derives (body hDerives) :
     Derives intrinsic_zfc_theory []
       (ObjectNumeralReflection.onNaturals ReducedProofPresentation.presentation.graph body) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
@@ -81,7 +78,7 @@ theorem onNaturals_derives (body : SetOpenFormula [.set])
   exact of_natural_derives h𝒩 body hDerives hInput hNamed hGraph
 
 /-- 每个内部数码可证明属于 ω 的闭句子版本。 -/
-theorem natural_derives : Derives intrinsic_zfc_theory []
+theoremₛ natural_derives : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.onNaturals ReducedProofPresentation.presentation.graph naturalBody) := by
   balance [onNaturals_derives, Derives.imp_intro, Derives.assumption, List.mem_cons_self]
 

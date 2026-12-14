@@ -12,7 +12,7 @@ private set_predicate Cl_indexed_product_d / cl_indexed_product_m (ω B P f j ν
     kpair0_sat_l(q,a,c) ∧ rd_entry0_sat_l(q,n,j)⟫
 
 /-- 用实际配对图把赋值的有序对编号。允许第一坐标集是编号域的子集。 -/
-private theorem cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q : W.Domain}
+private theoremₛ cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q}
     (pair : W.IsCartesianProduct (kp_pair_l K) P ν ν) (sub : W.MemberSubset ω ν)
     (index : W.IsSetInjectionFromTo (kp_pair_l K) j P ν)
     (count : W.IsSetInjectionFromTo (kp_pair_l K) f B ν)
@@ -54,44 +54,41 @@ private theorem cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q : W.Doma
   balance [kpair_unique_l, K.1]
 
 /-- 赋值图是可编号乘积的子集。κ 幂集足以构造所有内部完整赋值。 -/
-theorem cl_indexed_space_l (K : W.Models KP) {ω κ ν X P D j : W.Domain}
+theoremₛ cl_indexed_space_l (K) {ω κ ν X P D j}
     (pair : W.IsCartesianProduct (kp_pair_l K) D ν ν)
     (index : W.IsSetInjectionFromTo (kp_pair_l K) j D ν)
     (count : W.CardinalLessOrEqual (kp_pair_l K) X ν)
     (wν : W.MemberSubset ω ν) (sub : W.MemberSubset ν κ)
     (power : W.IsPowerSetOf P κ) : ∃ E, W.IsFunctionSpace (kp_pair_l K) E ω X := by
-  obtain_dep ⟨T,t⟩ := KP.kprod_exists_l K ω X
+  obtainₛ T, t := ⟪ω ×ₖ X⟫
   obtain_dep ⟨f,fi⟩ := count
   obtain_dep ⟨g,gi⟩ := cl_indexed_product_l K pair wν index fi t
   have inj : W.IsSetInjectionFromTo (kp_pair_l K) g T κ :=
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l sub),gi.2⟩
   obtain_dep ⟨B,b⟩ := co_power_of_index_l K inj power
-  let φ : Delta0UnarySchema 2 := {code := closedₛ fn0_m (.bound 1) (.bound 2) .newest,delta0 := deltaₛ fn0_delta_l ..}
-  let ρ : Env W 2 := ⟨Fin.cases ω (fun _ => X),fun _ => X⟩
-  obtain_dep ⟨E,hE⟩ := KP.separation_exists_d K φ ρ B
-  refine ⟨E,fun f => (hE f).trans ((and_congr_right fun _ => readₛ fn0_sat_l K.1 ..).trans
-    ⟨fun h => fn0_function_l K h.2,fun h => ?_⟩)⟩
+  obtainₛ E, hE := ⟪f ∈ B | Fn0_d(ω, X, f)⟫ via₀ K
+  refine ⟨E,fun f => (hE f).trans ⟨fun h => fn0_function_l K h.2,fun h => ?_⟩⟩
   have fn := fn0_of_function_l K h
   exact ⟨(b f).mpr (fun p pf => (t p).mpr (fn.1 p pf)),fn⟩
 
-theorem cl_countable_space_l (K : W.Models KP) {ω κ X P D j : W.Domain}
+theoremₛ cl_countable_space_l (K) {ω κ X P D j}
     (pair : W.IsCartesianProduct (kp_pair_l K) D ω ω)
     (index : W.IsSetInjectionFromTo (kp_pair_l K) j D ω)
     (count : W.CardinalLessOrEqual (kp_pair_l K) X ω) (sub : W.MemberSubset ω κ)
-    (power : W.IsPowerSetOf P κ) : ∃ E, W.IsFunctionSpace (kp_pair_l K) E ω X :=
+    (power) : ∃ E, W.IsFunctionSpace (kp_pair_l K) E ω X :=
   cl_indexed_space_l K pair index count (fun _ h => h) sub power
 
 /-- 实际条件已经拥有全部内部有限公式码。只使用其 κ 幂集与分离。 -/
-theorem co_scode_circle_l (Z : M.Models ZF) (K : W.Models KP)
+theoremₛ co_scode_circle_l (Z : M.Models ZF) (K)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a v, M.mem v (e a) ↔ ∃ b, W.mem b a ∧ e b = v)
-    {ω κ P : W.Domain} (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
-    (height : W.IsHartogsNumber (kp_pair_l K) κ ω) (power : W.IsPowerSetOf P κ)
+    {ω κ P} (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
+    (height : W.IsHartogsNumber (kp_pair_l K) κ ω) (power)
     (sep : Sep_schema_d W) : ∃ C, Scode_d (kp_pair_l K) ω C := by
   obtain_dep ⟨B,j,b,ij⟩ := co_ad_nat_index_l Z K sep e ei full hw nw
   have pair := (oc_grid_read_l K.1 (KP.exists_pair K)).mp b
-  obtain_dep ⟨Q,q⟩ := KP.kprod_exists_l K ω B
-  obtain_dep ⟨D,d⟩ := KP.kprod_exists_l K ω Q
+  obtainₛ Q, q := ⟪ω ×ₖ B⟫
+  obtainₛ D, d := ⟪ω ×ₖ Q⟫
   obtain_dep ⟨f,fi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij ij q
   obtain_dep ⟨g,gi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij fi d
   obtain_dep ⟨r,rf,read⟩ := fn0_identity_l K ω
@@ -100,7 +97,7 @@ theorem co_scode_circle_l (Z : M.Models ZF) (K : W.Models KP)
   have inj : W.IsSetInjectionFromTo (kp_pair_l K) g D κ :=
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l (height.1.transitive ω wκ)),gi.2⟩
   obtain_dep ⟨U,u⟩ := co_power_of_index_l K inj power
-  obtain_dep ⟨A,a⟩ := KP.kprod_exists_l K U ω
+  obtainₛ A, a := ⟪U ×ₖ ω⟫
   exact scode_collect_l (kp_pair_l K) K sep hw pair q d u a
 
 end YesMetaZFC.SetTheory.Pmax

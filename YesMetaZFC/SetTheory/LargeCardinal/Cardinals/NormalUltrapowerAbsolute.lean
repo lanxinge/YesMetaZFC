@@ -23,7 +23,7 @@ variable (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
   (target : (nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)).IsPowerSetOf Q B)
 include hω hωκ hκ hn complete normal rank power copy target
 
-theorem nu_power_forward_l {A : M.Domain} (hA : M.mem A P) :
+theoremₛ nu_power_forward_l {A} (hA : M.mem A P) :
     ∃ q, (N).mem q Q ∧ Nu_copy_d hZFC hU A q := by
   obtain_dep ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
   refine ⟨q, (target q).mpr (fun v hv => ?_), hc⟩
@@ -31,7 +31,7 @@ theorem nu_power_forward_l {A : M.Domain} (hA : M.mem A P) :
   exact (copy v).mpr ⟨x, ((power A).mp hA) x hx, image⟩
 
 omit hω hωκ hκ hn complete normal rank in
-theorem nu_power_backward_l {q : (N).Domain} (hq : (N).mem q Q) :
+theoremₛ nu_power_backward_l {q} (hq : (N).mem q Q) :
     ∃ A, M.mem A P ∧ Nu_copy_d hZFC hU A q := by
   obtain_dep ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
   refine ⟨A, (power A).mpr sub, fun v => ?_⟩
@@ -44,7 +44,7 @@ theorem nu_power_backward_l {q : (N).Domain} (hq : (N).mem q Q) :
 
 
 /-- 完整共同层的原公式同构真值；复杂度任意，量词遍历全部实际子集。 -/
-theorem nu_power_pure_truth_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ nu_power_pure_truth_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (ρ : Env (rt_model_l P ⟨⟨V, (power V).mpr (fun _ h => h)⟩⟩) n) (η : Env (rt_model_l Q ⟨⟨B, (target B).mpr (fun _ h => h)⟩⟩) n)
     (images : ∀ i, Nu_copy_d hZFC hU (ρ.bound i).val (η.bound i).val) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔
@@ -82,9 +82,8 @@ theorem nu_power_pure_truth_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
       obtain_dep ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
       balance [Iff.mpr, ih, η.push, Fin.cases, (all ⟨q, hq⟩)]
 
-theorem nu_power_truth_l {n : Nat} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env (rt_model_l P ⟨⟨V, (power V).mpr (fun _ h => h)⟩⟩) n) (η : Env (rt_model_l Q ⟨⟨B, (target B).mpr (fun _ h => h)⟩⟩) n)
-    (images : ∀ i, Nu_copy_d hZFC hU (ρ.bound i).val (η.bound i).val) :
+theoremₛ nu_power_truth_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (ρ η images) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ :=
   (source_core_sat_l φ ρ).symm.trans
     ((nu_power_pure_truth_l hZFC hU hω hωκ hκ hn complete normal rank power copy target
@@ -102,9 +101,9 @@ variable {ω κ U V : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
 local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
 
 /-- 同一副本关系的 Δ₀ 真值直接在两个完整模型中对应，无需切片模型公理。 -/
-theorem nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
+theoremₛ nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
     (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
-    (rank : V_d I κ V) {n : Nat} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
+    (rank : V_d I κ V) {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
     (ρ : Env M n) (η : Env (N) n)
     (bounds : ∀ i, M.MemberSubset (ρ.bound i) V)
     (images : ∀ i, Nu_copy_d hZFC hU (ρ.bound i) (η.bound i)) :

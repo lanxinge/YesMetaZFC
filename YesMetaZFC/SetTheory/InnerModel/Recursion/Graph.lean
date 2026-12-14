@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部递归证书中的有界函数图与限制 -/
 

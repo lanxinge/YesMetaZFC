@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z ω : M.Domain}
 
 /-- 任意 CCC 偏序满足原公式的 club 主条件 properness。 -/
-theorem ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.IsOmega ω)
+theoremₛ ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.IsOmega ω)
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z) :
     Proper_d (kpair_interpretation_l M hZFC.1
@@ -21,22 +21,12 @@ theorem ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.I
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro X hBX
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
-  let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push ω
-  let φ : UnarySchema 4 := {
-    code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1))
-      (Formula.forallMem (.bound 4) (.imp (.neg (Formula.extensionalEq .newest (.bound 3)))
-        (mstr_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest))) }
-  have hφ N : φ.denote ρ N ↔ M.CardinalLessOrEqual I N ω ∧
-      ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
-      Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1, mstr_sat_l M hZF.1]
-    rfl
-  obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ P
+  obtainₛ P, hP := ⟪𝒫(X)⟫
+  obtainₛ C, hC' := ⟪N ∈ P |
+    Formula.satisfies_cardinalLessOrEqual_iff(N, ω) ∧ ∀ p ∈ B, p ≠ z → Mstr_d(B, R, z, N, p)⟫ using I
   have hC N : M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω ∧
       ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
-    exact (hC' N).trans (and_congr (hP N) (hφ N))
+    exact (hC' N).trans (and_congr (hP N) Iff.rfl)
   refine ⟨C, ⟨fun N hN => ⟨((hC N).mp hN).1, ((hC N).mp hN).2.1⟩, ?_, ?_⟩,
     fun N hN p _ hp hz => ⟨p, below_refl_l O hp hz, ((hC N).mp hN).2.2 p hp hz⟩⟩
   · intro A hAX hA
@@ -53,7 +43,7 @@ theorem ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.I
       exact ⟨s, hsD, (hu s).mpr ⟨i, A, hi, hsA⟩, hrs⟩
 
 /-- properness 自动取得含给定可数种子的可数集合及给定条件的主加强。 -/
-theorem proper_mstr_l (hZF : M.Models ZF) (hω : M.IsOmega ω)
+theoremₛ proper_mstr_l (hZF : M.Models ZF) (hω)
     (h : Proper_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω B R z)
     {A p} (hA : M.CardinalLessOrEqual (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) A ω)
     (hp : M.mem p B) (hz : p ≠ z) : ∃ N q,
@@ -61,8 +51,8 @@ theorem proper_mstr_l (hZF : M.Models ZF) (hω : M.IsOmega ω)
     M.CardinalLessOrEqual (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) N ω ∧
     Below_d M B R z q p ∧ Mstr_d M B R z N q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨S, hS⟩ := KP.exists_insert (ZF.modelsKP hZF) A p
-  obtain ⟨X, hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B S
+  obtainₛ S, hS := ⟪A ∪ {p}⟫
+  obtainₛ X, hX := ⟪B ∪ S⟫
   obtain_dep ⟨C, hC, hm⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
   obtain_dep ⟨N, hN, hSN⟩ := hC.unbounded S (fun x hx => (hX x).mpr (Or.inr hx))
     (ZF.countable_insert_l I hZF hω hA hS)

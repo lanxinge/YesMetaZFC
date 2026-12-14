@@ -22,27 +22,27 @@ noncomputable def Graph (𝒩 : Structure.{0,0,0,x} signature) (input output : �
 noncomputable def next (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 2 [numeral 𝒩 ObjectNumeralSyntax.successorSymbol, output]
 
-theorem satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (input output : SetTerm bound free) :
     (ObjectNumeralSyntax.condition input output).satisfies env ↔ Graph 𝒩 (input.eval env) (output.eval env) := by
   simp only [ObjectNumeralSyntax.condition, ObjectHorn.condition, ObjectTrace.condition_satisfies,
     node_eval, List.map_cons, List.map_nil]
   rfl
 
-theorem next_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ next_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) : mem 𝒩 (next 𝒩 output) (w 𝒩) :=
   node_natural h𝒩 2 (by simpa only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
     forall_eq] using! And.intro (numeral_natural h𝒩 ObjectNumeralSyntax.successorSymbol) hOutput)
 
-theorem zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ zero (h𝒩) :
     Graph 𝒩 (z 𝒩) (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by
   have h := rule_intro h𝒩 ObjectNumeralSyntax.rules ObjectNumeralSyntax.zeroRule
     (by table_mem) Fin.elim0 (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
     (by intro guard hg; cases hg) (by intro premise hp; cases hp)
   simpa [ObjectNumeralSyntax.zeroRule, expr_node, exprValue, Graph, numeral] using! h
 
-theorem successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩))
+theoremₛ successor (h𝒩)
+    {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput)
     (hGraph : Graph 𝒩 input output) : Graph 𝒩 (suc 𝒩 input) (next 𝒩 output) := by
   have h := rule_intro h𝒩 ObjectNumeralSyntax.rules ObjectNumeralSyntax.successorRule
     (by table_mem) (fun i : Fin 2 => [input, output][i])
@@ -54,7 +54,7 @@ theorem successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa [ObjectNumeralSyntax.successorRule, expr_node, exprValue, Graph, next] using! h
 
 /-- 内部图在标准输入上与既有完整 AST 编码算法一致。 -/
-theorem standard_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number : Nat) :
+theoremₛ standard_graph (h𝒩) (number : Nat) :
     Graph 𝒩 (numeral 𝒩 number) (numeral 𝒩 (ObjectNumeralSyntax.value number)) := by
   induction number with
   | zero => exact zero h𝒩
@@ -67,9 +67,8 @@ theorem standard_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number
     exact hValue ▸ h
 
 /-- 任意接受轨迹的根恰为零行或带有前驱证书的后继行。 -/
-theorem cases_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩))
-    (hGraph : Graph 𝒩 input output) :
+theoremₛ cases_graph (h𝒩)
+    .. (hInput hOutput hGraph) :
     (input = z 𝒩 ∧ output = numeral 𝒩 ObjectNumeralSyntax.zeroCode) ∨
       ∃ predecessor previous, mem 𝒩 predecessor (w 𝒩) ∧ mem 𝒩 previous (w 𝒩) ∧
         input = suc 𝒩 predecessor ∧ output = next 𝒩 previous ∧ Graph 𝒩 predecessor previous := by
@@ -99,13 +98,13 @@ theorem cases_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exact Or.inr ⟨values 0, values 1, hNatural 0, hNatural 1, hParts.1, hParts.2,
       trace, hTrace, hPrevious, hClosed⟩
 
-theorem successor_ne_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (input : 𝒩.Carrier .set) :
+theoremₛ successor_ne_zero (h𝒩) (input : 𝒩.Carrier .set) :
     suc 𝒩 input ≠ z 𝒩 := by
   intro h
   exact empty_spec h𝒩 input (h ▸ (successor_spec h𝒩 input input).mpr (Or.inr rfl))
 
-theorem zero_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) :
+theoremₛ zero_iff (h𝒩)
+    .. (hOutput) :
     Graph 𝒩 (z 𝒩) output ↔ output = numeral 𝒩 ObjectNumeralSyntax.zeroCode := by
   constructor
   · intro h
@@ -115,8 +114,8 @@ theorem zero_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · rintro rfl
     exact zero h𝒩
 
-theorem successor_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩)) :
+theoremₛ successor_iff (h𝒩)
+    .. (hInput hOutput) :
     Graph 𝒩 (suc 𝒩 input) output ↔
       ∃ previous, mem 𝒩 previous (w 𝒩) ∧ Graph 𝒩 input previous ∧ output = next 𝒩 previous := by
   constructor
@@ -130,8 +129,8 @@ theorem successor_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · rintro ⟨previous, hp, hPrevious, rfl⟩
     balance [successor]
 
-theorem agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩)) :
+theoremₛ agrees (h𝒩)
+    .. (hInput hOutput) :
     Graph 𝒩 input output ↔ Graph (canonical h𝒩) input output := by
   let env : Env 𝒩 [] [.set,.set] := templateEnv (.cons input (.cons output .nil))
   let other : Env (canonical h𝒩) [] [.set,.set] := templateEnv (.cons input (.cons output .nil))

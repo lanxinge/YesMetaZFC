@@ -35,13 +35,13 @@ noncomputable def Rw_state_cert_d (T p q : M.Domain) : Prop := ∃ U, M.mem U T 
   ∃ S, M.mem S T ∧ ∃ W, M.mem W T ∧ Rp_proj_d false p U ∧ Rp_proj_d true p R ∧
     Rw_successor_cert_d W U R V S ∧ KPair_d M q V S
 
-theorem rw_state_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (p q T : M.Domain) :
+theoremₛ rw_state_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (p q T : M.Domain) :
     rw_state_s.matrix.toUnarySchema.denote ((ρ.push p).push q) T ↔ Rw_state_cert_d T p q := by
   simp only [schema_read, rw_state_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rp_proj_sat_l hKP.1, kpair0_sat_l hKP.1, rw_successor_matrix_formula_l hKP]
   rfl
 
-theorem rw_state_sat_l (hKP : M.Models KP) (ρ : Env M 0) (p q : M.Domain) :
+theoremₛ rw_state_sat_l (hKP ρ p q) :
     rw_state_s.schema.denote ρ p q ↔ Rw_state_d p q := by
   rw [S1_binary.sat_l]
   simp only [schema_read, rw_state_matrix_l hKP]
@@ -54,14 +54,14 @@ theorem rw_state_sat_l (hKP : M.Models KP) (ρ : Env M 0) (p q : M.Domain) :
     exact_pack ⟨T, U, (ht U (by simp)).2, R, (ht R (by simp)).2, V, (ht V (by simp)).2,
       S, (ht S (by simp)).2, W, (ht W (by simp)).2, hu, hr, hw, hq⟩
 
-theorem rw_state_total_l (hKP : M.Models KP) (p : M.Domain) : ∃ q, Rw_state_d p q := by
+theoremₛ rw_state_total_l (hKP p) : ∃ q, Rw_state_d p q := by
   obtain_dep ⟨U, hu⟩ := rp_proj_total_l hKP false p
   obtain_dep ⟨R, hr⟩ := rp_proj_total_l hKP true p
   obtain_dep ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
   obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total V S
   exact_pack ⟨q, U, R, V, S, hu, hr, h, hq⟩
 
-theorem rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_d p q) (g : Rw_state_d p r) : q = r := by
+theoremₛ rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_d p q) (g : Rw_state_d p r) : q = r := by
   obtain_dep ⟨U, R, V, S, hu, hr, h, hq⟩ := h
   obtain_dep ⟨U', R', V', S', hu', hr', g, hrq⟩ := g
   have he := rp_proj_unique_l hE hu hu'; subst U'
@@ -69,7 +69,7 @@ theorem rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_
   obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hE h g
   balance [kpair_unique_l]
 
-theorem rw_state_pair_l (hE : Extensional M) {p q U R V S : M.Domain}
+theoremₛ rw_state_pair_l (hE) {p q U R V S}
     (hp : KPair_d M p U R) (hq : KPair_d M q V S) : Rw_state_d p q ↔ Rw_successor_d U R V S := by
   constructor
   · rintro ⟨A, B, C, D, ha, hb, h, hq'⟩

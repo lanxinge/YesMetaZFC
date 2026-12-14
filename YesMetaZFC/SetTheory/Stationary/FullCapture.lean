@@ -14,7 +14,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 将所有截迹及其避免函数选成同一张内部表，供大壳整体携带。 -/
-theorem ft_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ft_woodin_club_table_l {ω δ V A J a} (hω : M.IsOmega ω)
     (hd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
     (fn : M.IsSetFunctionFromTo I A δ J)
     (tasks : ∀ n D, M.PairMember I n D A → Ft_predense_d I ω V D) :
@@ -27,10 +27,10 @@ theorem ft_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨κ,K,hκ,meas,rankK,haK,reflect⟩ :=
     ft_woodin_semiproper_l hZFC hω hd rank ha fn tasks
   obtain_dep ⟨_,_,_,_,reg,_,_,_⟩ := hd
-  obtain_dep ⟨U,pow⟩ := ZF.exists_powerSet Z₀ K
+  obtainₛ U, pow := ⟪𝒫(K)⟫
   obtain_dep ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
-  obtain_dep ⟨B,hB⟩ := ZF.exists_functionSpace Z₀ I T U
-  obtain_dep ⟨Q,hQ⟩ := ZF.exists_cartesianProduct Z₀ I U B
+  obtainₛ B, hB := ⟪T ⟶ U⟫ using I
+  obtainₛ Q, hQ := ⟪U × B⟫ using I
   let ρ : Env M 6 :=
     ⟨Fin.cases A (Fin.cases T (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))),fun _ => A⟩
   let φ : BinarySchema 6 := {
@@ -93,7 +93,7 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 在任意原条件下，用一个共同的秩界同时捕获所有出现在平稳点中的低下标。 -/
-theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
+theoremₛ ft_woodin_capture_l {ω δ V A J a b} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
     (rank : V_d I δ V) (ha : Ft_cond_d I ω V a) (hb : M.mem b V)
     (fn : M.IsSetFunctionFromTo I A δ J) (tasks : ∀ n D, Rd_entry_d n D A → Ft_predense_d I ω V D) :
     ∃ κ K c E U, M.mem κ δ ∧ V_d I κ K ∧ M.mem b K ∧ Ft_cond_d I ω V c ∧ Ft_le_d c a ∧
@@ -103,7 +103,7 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
   let kp := ZF.modelsKP Z
   have ⟨_,_,_,_,regδ,_,_,_⟩ := hd
   have limδ := regδ.isLimitOrdinal
-  obtain_dep ⟨p,pair⟩ := KP.exists_pair kp a b
+  obtainₛ p, pair := ⟪{a, b}⟫
   obtain_dep ⟨κ,K,U,T,C,Q,B,κδ,mκ,rK,pK,pow,space,prod,bf,table⟩ :=
     ft_woodin_club_table_l zC hw hd rank (ZF.v_doubleton_mem_l Z I limδ rank ha.1 hb pair) fn tasks
   have aK := v_transitive_l I rK p pK a ((pair a).mpr (.inl rfl))
@@ -145,15 +145,12 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
   obtain_dep ⟨ν,νκ,j,ji⟩ := ZFC.inaccessible_level_small_l I zC hw wκ regκ strong βκ rW
   obtain_dep ⟨μ,μκ,inf,⟨g,gi⟩,_⟩ := ZF.common_cardinal_l I Z regκ.isCardinal.1 wκ νκ νκ
   have small y (ya : M.mem y a) : M.CardinalLessOrEqual I y μ := by
-    obtain_dep ⟨h,hi⟩ := ZF.exists_inclusionInjection Z I (fun x hx => v_transitive_l I rW Xa xaW x (statA.2.1 y ya x hx))
-    obtain_dep ⟨i,ii⟩ := ZF.exists_compositionInjection Z I hi ji
+    obtainₛ h, hi := ⟪y ↪ W⟫ using I via (fun x hx => v_transitive_l I rW Xa xaW x (statA.2.1 y ya x hx))
+    obtainₛ i, ii := ⟪j ∘ h⟫ via hi, ji
     balance [ZF.exists_compositionInjection Z]
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z U
-  let ρ : Env M 2 := ⟨Fin.cases E (fun _ => a),fun _ => a⟩
-  let φ : UnarySchema 2 := {code := closedₛ (fsp_point_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)}
-  have sat x : φ.denote ρ x ↔ Fsp_point_d I a E x := readₛ fsp_point_sat_l I ..
-  obtain_dep ⟨c,sep⟩ := ZF.separation_exists_d Z φ ρ P
-  have law x : M.mem x c ↔ M.MemberSubset x U ∧ Fsp_point_d I a E x := (sep x).trans (and_congr (power x) (sat x))
+  obtainₛ P, power := ⟪𝒫(U)⟫
+  obtainₛ c, sep := ⟪x ∈ P | Fsp_point_d(a, E, x)⟫ using I
+  have law x : M.mem x c ↔ M.MemberSubset x U ∧ Fsp_point_d I a E x := (sep x).trans (and_congr (power x) Iff.rfl)
   have meets f (hf : M.IsSetFunctionFromTo I f T U) : ∃ x, M.mem x c ∧ Fs_closed_d I ω f x := by
     let b₀ : Fin 7 → M.Domain := fun i => [ω,κ,K,E,F,L,G].get i
     let t : Fin 2 → M.Domain := Fin.cases Xa (fun _ => f)
@@ -185,7 +182,7 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
         fun z hz v hv vx => hit.2.2 z hz v hv ((trace v).mp vx).1⟩
     exact ⟨x,(law x).mpr ⟨fun y hy => ((trace y).mp hy).2,⟨t,ta,ch_hit_of_trace_l ua old⟩,hit⟩,
       by balance [mh_trace_closed_l, keep.1, bX, fn0_of_function_l]⟩
-  obtain_dep ⟨f,cf,_⟩ := ZF.exists_constantFunction Z I (source := T) ((pow K).mpr (fun _ h => h))
+  obtainₛ f, cf, _ := ⟪T ↦ K⟫ using I via ((pow K).mpr (fun _ h => h))
   obtain_dep ⟨x,xc,_⟩ := meets f cf
   have stat : Fs_stationary_d I ω U T c := ⟨space,fun x hx => ((law x).mp hx).1,⟨x,xc⟩,meets⟩
   have uc := stat.union_l I Z hw

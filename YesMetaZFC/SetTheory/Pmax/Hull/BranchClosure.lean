@@ -16,7 +16,7 @@ variable {M : Structure.{u}}
 set_predicate Mb_comp_d / mb_comp_m (a b R) in M :=
   ⟪Formula.satisfies_extensionalEq_iff_eq(a,b) ∨ rd_entry0_sat_l(a,b,R) ∨ rd_entry0_sat_l(b,a,R)⟫
 
-theorem Mb_comp_d.symm_l {a b R : M.Domain} (h : Mb_comp_d a b R) : Mb_comp_d b a R :=
+theoremₛ Mb_comp_d.symm_l {a b R : M.Domain} (h : Mb_comp_d a b R) : Mb_comp_d b a R :=
   h.elim (fun e => .inl e.symm) (fun p => .inr p.symm)
 
 private set_predicate Mb_check_d / mb_check_m (e R t g i a) in M :=
@@ -37,14 +37,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include CM in
 /-- 递归只记每个索引的接收标志。最终链包含所有曾被接收的节点。 -/
-theorem mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
+theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   classical
   let kp := ZF.modelsKP Z
   obtain_dep ⟨τ,e,oτ,ef,es⟩ := ZFC.ordinal_enum_l CM I A
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
-  obtain_dep ⟨t,succ⟩ := KP.exists_successor kp o
+  obtainₛ o, empty := ⟪∅[M]⟫
+  obtainₛ t, succ := ⟪succₛ(o)⟫
   have ne : o ≠ t := fun e => empty o (e.symm ▸ succ.predecessor_mem)
-  obtain_dep ⟨F,flags⟩ := KP.exists_pair kp o t
+  obtainₛ F, flags := ⟪{o, t}⟫
   let ρ : Env M 4 := ⟨fun i => [e,R,o,t].get i,fun _ => o⟩
   let φ : BinarySchema 4 := {code := closedₛ mb_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
   have sat g v : φ.denote ρ g v ↔ Mb_step_d e R o t g v := readₛ mb_step_sat_l Z.1 ..
@@ -91,16 +91,7 @@ theorem mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
       exact check.mp (step.elim And.right fun no => (ne (no.1.symm.trans vt)).elim)
     · intro yes
       exact (step.elim And.left (fun h => (h.2 (check.mpr yes)).elim)) ▸ iv
-  let η : Env M 2 := ⟨Fin.cases e (fun _ => G),fun _ => t⟩
-  let ψ : UnarySchema 3 := {code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 1) (.bound 3))
-    (rd_entry0_m .newest (.bound 2) (.bound 4)))}
-  let η' := η.push t
-  have read a : ψ.denote η' a ↔ ∃ i, Rd_entry_d i a e ∧ Rd_entry_d i t G := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z ψ η' A
-  have row a : M.mem a B ↔ M.mem a A ∧ ∃ i, Rd_entry_d i a e ∧ Rd_entry_d i t G :=
-    (sep a).trans (and_congr Iff.rfl (read a))
+  obtainₛ B, row := ⟪a ∈ A | ∃ i, Rd_entry_d(i, a, e) ∧ Rd_entry_d(i, t, G)⟫
   refine ⟨B,fun a ha => ((row a).mp ha).1,?_,?_⟩
   · intro a ha b hb
     obtain_dep ⟨_,i,ia,it⟩ := (row a).mp ha
@@ -130,7 +121,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 定义在原片段的类树在背景中有实际节点集。极大链由高度单射界住并返回原片段。 -/
-theorem mb_h_branch_l {ω θ cf K c S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
     (hc : M.IsCofinality I cf θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (src : Smem_d I c K S)
     (κ : (smdl_structure_l I (R := S) src.1.2.1).Domain) (kθ : M.mem κ.val θ) (kc : M.mem κ.val cf) :
     Mb_branch_schema_d (smdl_structure_l I (R := S) src.1.2.1) κ := by
@@ -172,7 +163,7 @@ theorem mb_h_branch_l {ω θ cf K c S : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨i,ik,ih⟩ := levels.1 a ((node a).mp xA)
     exact ⟨i.val,(smem_member_l I src.1 src.2 i κ).mp ik,(read H a i).mpr ih⟩)
   obtain_dep ⟨B,chain⟩ := mb_chain_exists_l CM (A := A) (R := R₀)
-  obtain_dep ⟨g,cut⟩ := ZF.exists_restriction Z I f B
+  obtainₛ g, cut := ⟪f ↾ B⟫ using I
   have gf := cut.isSetFunctionFromTo ff chain.1
   have gi : M.IsSetInjectionFromTo I g B κ.val := by
     refine ⟨gf,fun x y i xi yi => ?_⟩
@@ -205,8 +196,7 @@ theorem mb_h_branch_l {ω θ cf K c S : M.Domain} (hw : M.IsOmega ω)
     balance [Iff.mpr, comp, (h y₀ ((mem y₀).mpr yb))]
 
 /-- 每个有限参数模式沿实际逆初等图送进同一个坍塌。 -/
-theorem mb_collapse_branch_l {ω θ cf K c R N d S j κ κ' : M.Domain} (hw : M.IsOmega ω)
-    (hc : M.IsCofinality I cf θ) (wθ : M.mem ω θ) (kθ : M.mem κ θ) (kc : M.mem κ cf) (hK : H_d I θ K)
+theoremₛ mb_collapse_branch_l {ω θ cf K c R N d S j κ κ'} (hw hc wθ) (kθ : M.mem κ θ) (kc : M.mem κ cf) (hK)
     (dst : Smem_d I c K R) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
     (map : Smap_d I ω d c N K j) (kk : Rd_entry_d κ' κ j) :
     Mb_branch_schema_d (smdl_structure_l I (R := S) src.1.2.1) ⟨κ',map.1.1.input_mem_of_pairMember kk⟩ := by

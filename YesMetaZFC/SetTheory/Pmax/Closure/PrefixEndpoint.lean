@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 用原普通可迭代性补足共尾并的真实极限行。
     若旧末阶段共尾且原根腿在这些阶段的临界点像恰等于索引，末根腿也精确给出该极限索引。 -/
-theorem cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H : M.Domain}
+theoremₛ cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (oΩ : M.IsOrdinal Ω) (δΩ : δ = Ω ∨ M.mem δ Ω) (lim : M.IsLimitOrdinal δ)
     (iterable : Co_iterable_d Z ω Ω z c κ J) (root : Co_row_d Z ω c X R κ J P)
@@ -67,10 +67,8 @@ theorem cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H : M.Domain
 
 /-- 从实际共尾前缀表直接取得长度 δ 的完整传递历史。
     所有登记的旧阶段逐行保留，末根腿把初始临界点送到 δ。 -/
-theorem cl_history_cofinal_end_l {ω Ω z c X R κ J P δ A Q₀ G₀ H₀ : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (oΩ : M.IsOrdinal Ω) (δΩ : δ = Ω ∨ M.mem δ Ω) (lim : M.IsLimitOrdinal δ)
-    (iterable : Co_iterable_d Z ω Ω z c κ J) (root : Co_row_d Z ω c X R κ J P)
+theoremₛ cl_history_cofinal_end_l {ω Ω z c X R κ J P δ A Q₀ G₀ H₀}
+    (hw zero oΩ δΩ lim iterable root)
     (qf : M.IsSetFunction I Q₀) (gf : M.IsSetFunction I G₀) (hf : M.IsSetFunction I H₀)
     (qd : M.IsDomainOf I A Q₀) (gd : M.IsDomainOf I A G₀) (hd : M.IsDomainOf I A H₀)
     (rows : ∀ n, M.mem n A → ∃ α T Q G H, Cl_prefix_row_d Z ω z c κ J δ Q₀ G₀ H₀ n α T Q G H)

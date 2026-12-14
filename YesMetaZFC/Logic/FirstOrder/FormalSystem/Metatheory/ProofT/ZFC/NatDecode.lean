@@ -14,17 +14,17 @@ noncomputable def intrinsic_zfc_nat_decode : Nat → Option IntrinsicClosedProof
 noncomputable def intrinsic_zfc_nat_check : Nat → SetSentence → Bool :=
   NatDecode.check intrinsic_zfc_axiom_decode
 
-theorem intrinsic_zfc_nat_decode_sound {code : Nat} {certificate : IntrinsicClosedProofCertificate}
+theoremₛ intrinsic_zfc_nat_decode_sound {code} {certificate}
     (hDecoded : intrinsic_zfc_nat_decode code = some certificate) :
     Derives intrinsic_zfc_theory [] certificate.conclusion :=
   NatDecode.decode_sound intrinsic_zfc_axiom_decode hDecoded
 
-theorem intrinsic_zfc_nat_check_sound {code : Nat} {formula : SetSentence}
+theoremₛ intrinsic_zfc_nat_check_sound {code} {formula}
     (hChecked : intrinsic_zfc_nat_check code formula = true) :
     Derives intrinsic_zfc_theory [] formula :=
   NatDecode.check_sound intrinsic_zfc_axiom_decode hChecked
 
-theorem intrinsic_zfc_nat_check_eq_true_iff (code : Nat) (formula : SetSentence) :
+theoremₛ intrinsic_zfc_nat_check_eq_true_iff (code : Nat) (formula : SetSentence) :
     intrinsic_zfc_nat_check code formula = true ↔
       ∃ certificate, intrinsic_zfc_nat_decode code = some certificate ∧ certificate.conclusion = formula := by
   balance [NatDecode.check_eq_true_iff]

@@ -13,27 +13,25 @@ private set_predicate Ev_cof_basis_at_d / ev_cof_basis_at_m (F i B) in M using I
 set_predicate Ev_cof_func_at_d / ev_cof_func_at_m (F i g) in M using I :=
   ⟪∃ p B, Ev_cof_at_d(F, i, p, B, g)⟫
 
-theorem ev_cof_functions_l (h : M.Models ZF) {ω N e Seed F γ}
+theoremₛ ev_cof_functions_l (h : M.Models ZF) {ω N e Seed F γ}
     (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ) :
     ∃ v, M.IsSetFunctionFromTo I v γ N ∧ ∀ i g, M.PairMember I i g v ↔ Ev_cof_func_at_d I F i g := by
-  let φ : BinarySchema 1 := {code := closedₛ (ev_cof_func_at_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  have sat i g : φ.denote ρ i g ↔ Ev_cof_func_at_d I F i g := readₛ ev_cof_func_at_sat_l I ..
-  obtain ⟨v, hv, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I φ ρ (source := γ) (target := N)
-    (fun i hi => (ev_cof_at_l I seq hi).elim fun p ⟨B, g, row⟩ => ⟨g, (sat i g).mpr ⟨p, B, row⟩⟩)
-    (fun i _ g f hg hf => by
-      obtain ⟨p, B, a⟩ := (sat i g).mp hg
-      obtain ⟨q, L, b⟩ := (sat i f).mp hf
-      exact (ev_cof_at_eq_l I seq.1.2.1 a b).2.2)
-    (fun i g _ hg => ((sat i g).mp hg).elim fun _ ⟨_, row⟩ => (ev_cof_read_l I h seq row).func)
-  exact ⟨v, hv, fun i g => (read i g).trans ⟨fun h => (sat i g).mp h.2, fun ⟨p, B, row⟩ =>
-    ⟨ev_cof_index_l I seq.1.2.2 row, (sat i g).mpr ⟨p, B, row⟩⟩⟩⟩
+  obtainₛ v, hv, read := ⟪i ∈ γ ↦ g ∈ N | Ev_cof_func_at_d(F, i, g)⟫ using I
+  case total => exact fun i hi => (ev_cof_at_l I seq hi).elim fun p ⟨B, g, row⟩ => ⟨g, ⟨p, B, row⟩⟩
+  case unique =>
+    intro i _ g f hg hf
+    obtain ⟨p, B, a⟩ := hg
+    obtain ⟨q, L, b⟩ := hf
+    exact (ev_cof_at_eq_l I seq.1.2.1 a b).2.2
+  case bound => exact fun i g _ hg => hg.elim fun _ ⟨_, row⟩ => (ev_cof_read_l I h seq row).func
+  exact ⟨v, hv, fun i g => (read i g).trans ⟨fun h => h.2, fun ⟨p, B, row⟩ =>
+    ⟨ev_cof_index_l I seq.1.2.2 row, ⟨p, B, row⟩⟩⟩⟩
 
 /-- 在任一 γ < d 阶段，所有旧滤基的并受 max(ω,|γ|) 控制，允许 d 为奇异基数。 -/
-theorem ev_cof_basis_union_l (Z : M.Models ZFC) {ω N e Seed F γ p μ B₀} (hw : M.IsOmega ω)
+theoremₛ ev_cof_basis_union_l (Z : M.Models ZFC) {ω N e Seed F γ p μ B₀} (hw : M.IsOmega ω)
     (μi : M.IsInfiniteCardinal I ω μ) (gs : M.CardinalLessOrEqual I γ μ)
     (basis : Ev_filter_basis_d Seed B₀) (bs : M.CardinalLessOrEqual I B₀ ω)
-    (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ)
+    (seq)
     (union : Ev_cof_filter_union_d I F Seed p) :
     ∃ B, Ev_filter_basis_d p B ∧ M.CardinalLessOrEqual I B μ := by
   let h := ZFC.models_zf_l Z
@@ -44,19 +42,19 @@ theorem ev_cof_basis_union_l (Z : M.Models ZFC) {ω N e Seed F γ p μ B₀} (hw
   obtain ⟨_, v, hv, pick⟩ := ZFC.collect_choice_l I Z φ ρ γ (fun i hi => by
     obtain ⟨p, B, g, row⟩ := ev_cof_at_l I seq hi
     exact ⟨B, (sat i B).mpr ⟨p, g, row⟩⟩)
-  obtain ⟨S, hS⟩ := ZF.exists_range_of_setFunction h I hv.1 hv.2.1
+  obtainₛ S, hS := ⟪ranₛ(v)⟫
   have fn : M.IsSetFunctionFromTo I v γ S := ⟨hv.1, hv.2.1, fun i hi =>
     (hv.2.2 i hi).imp fun B hb => ⟨(hS B).mpr ⟨i, hb.2⟩, hb.2⟩⟩
   have ss := ZF.ordinal_image_bound_l I h μi.1.1 gs fn
     (fun B hb => ((hS B).mp hb).imp fun i ib => ⟨fn.input_mem_of_pairMember ib, ib⟩)
-  obtain ⟨U, hU⟩ := KP.exists_union K S
+  obtainₛ U, hU := ⟪⋃S⟫
   have us := ZFC.infinite_union_l I Z hw μi ss hU (fun B hb => by
     obtain ⟨i, ib⟩ := (hS B).mp hb
     obtain ⟨q, g, row⟩ := (sat i B).mp (pick i B ib)
-    obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection h I (seq.1.1.transitive i (fn.input_mem_of_pairMember ib))
+    obtainₛ f, hf := ⟪i ↪ γ⟫ using I via (seq.1.1.transitive i (fn.input_mem_of_pairMember ib))
     obtain ⟨t, ht⟩ := gs
     exact (ev_cof_read_l I h seq row).budget μ μi (ZF.exists_compositionInjection h I hf ht))
-  obtain ⟨B, hB⟩ := KP.exists_unionOfTwo K B₀ U
+  obtainₛ B, hB := ⟪B₀ ∪ U⟫
   obtain ⟨f, hf⟩ := bs
   obtain ⟨g, hg⟩ := μi.2
   refine ⟨B, ⟨?_, ?_⟩, ZF.infinite_union_two_l I h hw μi (ZF.exists_compositionInjection h I hf hg) us hB⟩

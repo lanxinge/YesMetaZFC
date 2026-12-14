@@ -22,12 +22,12 @@ variable (e : M.Domain → N.Domain) (inj : Function.Injective e)
 include inj full powers
 
 /-- 旧乘积的每个新子图都能回拉，故两个旧集合之间的单射界绝对。 -/
-private theorem co_image_card_iff_l {A B : M.Domain} :
+private theoremₛ co_image_card_iff_l {A B} :
     M.CardinalLessOrEqual I A B ↔ N.CardinalLessOrEqual J (e A) (e B) := by
   refine ⟨fun ⟨f,ff⟩ => ⟨e f,image_injection_l e inj full ff⟩,?_⟩
   rintro ⟨g,gg⟩
   have mem {x y} : N.mem (e x) (e y) ↔ M.mem x y := image_member_l e inj full
-  obtain_dep ⟨P,hP⟩ := ZF.exists_cartesianProduct Z I A B
+  obtainₛ P, hP := ⟪A × B⟫ using I
   have prod : N.IsCartesianProduct J (e P) (e A) (e B) := image_product_l e inj full hP
   have gP : N.MemberSubset g (e P) := by
     intro q hq
@@ -60,7 +60,7 @@ private theorem co_image_card_iff_l {A B : M.Domain} :
     obtain ⟨x,hx,rfl⟩ := (full B b).mp bB
     exact ⟨x,hx,(edge a x).mpr h⟩
 
-private theorem co_image_capture_iff_l {κ A Y : M.Domain} :
+private theoremₛ co_image_capture_iff_l {κ A Y} :
     Sp_capture_d κ A Y ↔ Sp_capture_d (e κ) (e A) (e Y) := by
   have mem {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   constructor
@@ -78,7 +78,7 @@ private theorem co_image_capture_iff_l {κ A Y : M.Domain} :
     exact_pack ⟨W,d,wA,mem.mp by',fun x => mem.symm.trans ((spec (e x)).trans (and_congr mem mem)),mem.mp bb⟩
 
 /-- 旧载体内的保迹扩壳存在性在同一成员满嵌入下双向保持。 -/
-private theorem co_image_hull_exists_iff_l {ω κ c H R A X : M.Domain}
+private theoremₛ co_image_hull_exists_iff_l {ω κ c H R A X}
     (hw : M.IsOmega ω) (hwN : N.IsOmega (e ω)) (src : Smem_d I c H R) :
     (∃ Y, Sp_hull_ext_d I ω κ c H R A X Y) ↔
       ∃ Y, Sp_hull_ext_d J (e ω) (e κ) (e c) (e H) (e R) (e A) (e X) Y := by
@@ -108,8 +108,8 @@ private theorem co_image_hull_exists_iff_l {ω κ c H R A X : M.Domain}
       by balance [Iff.mpr, co_image_capture_iff_l]⟩
 
 /-- 原壳层的坏壳断言在保留旧集合子集的实际扩张中绝对。 -/
-theorem co_bad_hull_image_iff_l {ω κ H A X : M.Domain}
-    (hw : M.IsOmega ω) (hwN : N.IsOmega (e ω)) :
+theoremₛ co_bad_hull_image_iff_l {ω κ H A X}
+    (hw hwN) :
     Sp_bad_hull_d I ω κ H A X ↔ Sp_bad_hull_d J (e ω) (e κ) (e H) (e A) (e X) := by
   have sub := image_subset_iff_l e inj full (a := X) (b := H)
   have cnt := co_image_card_iff_l Z ZN e inj full powers (A := X) (B := ω)
@@ -127,8 +127,8 @@ theorem co_bad_hull_image_iff_l {ω κ H A X : M.Domain}
     balance [neg, image_smem_l, Iff.mp, co_image_hull_exists_iff_l]
 
 /-- 同一实际目录随幂闭值域比较保持精确成员规格。 -/
-theorem co_bad_catalog_image_iff_l {ω κ H A D : M.Domain}
-    (hw : M.IsOmega ω) (hwN : N.IsOmega (e ω)) :
+theoremₛ co_bad_catalog_image_iff_l {ω κ H A D}
+    (hw hwN) :
     Co_bad_catalog_d I ω κ H A D ↔ Co_bad_catalog_d J (e ω) (e κ) (e H) (e A) (e D) := by
   constructor
   · intro d X
@@ -157,11 +157,11 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际限制扩张的值域是外层的遗传小集合。旧集合的所有外层子集都能回拉。 -/
-theorem co_bad_rank_generic_l {ω χ W B R z b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_bad_rank_generic_l {ω χ W B R z b} (hw : M.IsOmega ω)
     (wχ : M.mem ω χ) (rχ : M.IsRegularCardinal I χ) (hered : H_d I χ W)
     (trans : M.TransitiveSet W) (nn : Nonempty {x // M.mem x W})
     (ZW : (rt_model_l W nn).Models ZF) (bW : M.mem B W) (rW : M.mem R W) (zW : M.mem z W)
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop}
+    (O : Cond_order_d M B R z) {G}
     (g : Generic_d M B R z G) (bg : G b) :
     let N := rt_model_l W nn
     let B₀ : N.Domain := ⟨B,bW⟩
@@ -192,7 +192,7 @@ theorem co_bad_rank_generic_l {ω χ W B R z b : M.Domain} (hw : M.IsOmega ω)
   have imageω {a : F.Domain} (wa : F.IsOmega a) : E.IsOmega (j a) :=
     image_omega_kp_l j inj full ZF₀ (ZF.modelsKP ZE) wa
   have ew : E.IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP, Z]
-  obtain ⟨v,vω⟩ := ZF.exists_omega ZF₀
+  obtainₛ v, vω := ⟪ωₛ[F]⟫
   have ve : j v = e ω := (imageω vω).eq_l ZE.1 ew
   have omega a (ha : j a = e ω) : F.IsOmega a := (inj (ha.trans ve.symm)).symm ▸ vω
   exact_pack ⟨O₀,g₀,j,e ω,ew,hv ω,omega,vals,fun a k H A D ha =>

@@ -20,36 +20,39 @@ local_alias "N" => rt_model_l B h.ne_l
 local_alias "l" => (KPi.models_iff_l.mp h.native).1
 include hw h
 
-theorem small_range_l {a b : M.Domain} (fix : Rd_entry_d μ μ j)
-    (point : ∀ i, M.mem i μ → Rd_entry_d i i j) (om : M.IsOrdinal μ)
+theoremₛ index_l {A B' a b}
     (mem : (⟨2, Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1),
       by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
-    (ab : Rd_entry_d a b j) (size : M.CardinalLessOrEqual I b μ) :
-    ∀ y, M.mem y b ↔ ∃ x, M.mem x a ∧ Rd_entry_d x y j := by
+    (ab : Rd_entry_d a b j) (mv : Rd_entry_d A B' j) (size : M.CardinalLessOrEqual I b B') :
+    ∃ f, M.mem f B ∧ M.IsSetInjectionFromTo I f a A := by
   let x : N.Domain := ⟨a, h.src_l ab⟩
-  let m : N.Domain := ⟨μ, h.src_l fix⟩
+  let m : N.Domain := ⟨A, h.src_l mv⟩
   let ρ : Env N 2 := ⟨Fin.cases x (fun _ => m), fun _ => x⟩
-  let η : Env M 2 := ⟨Fin.cases b (fun _ => μ), fun _ => b⟩
-  have mv := h.sat_l Z hw mem ρ η (Fin.cases ab (fun _ => fix))
+  let η : Env M 2 := ⟨Fin.cases b (fun _ => B'), fun _ => b⟩
+  have eq := h.sat_l Z hw mem ρ η (Fin.cases ab (fun _ => mv))
   have low : N.CardinalLessOrEqual (kp_pair_l l) x m :=
     (Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l l) l.1 ρ .newest (.bound 1)).mp
-      (mv.mpr ((Formula.satisfies_cardinalLessOrEqual_iff I Z.1 η .newest (.bound 1)).mpr size))
+      (eq.mpr ((Formula.satisfies_cardinalLessOrEqual_iff I Z.1 η .newest (.bound 1)).mpr size))
   obtain_dep ⟨f, ff⟩ := low
-  have inj := KP.kp_injection_image_l l k Subtype.val (fun _ _ h => Subtype.ext h)
-    (rt_model_full_l h.trans h.ne_l) ff
+  exact ⟨f.val, f.property, KP.kp_injection_image_l l k Subtype.val (fun _ _ h => Subtype.ext h)
+    (rt_model_full_l h.trans h.ne_l) ff⟩
+
+theoremₛ small_range_l .. (fix : Rd_entry_d μ μ j)
+    (point : ∀ i, M.mem i μ → Rd_entry_d i i j) (om : M.IsOrdinal μ)
+    (mem ab) (size : M.CardinalLessOrEqual I b μ) :
+    ∀ y, M.mem y b ↔ ∃ x, M.mem x a ∧ Rd_entry_d x y j := by
+  obtain_dep ⟨f, fb, inj⟩ := h.index_l Z hw mem ab fix size
   obtain_dep ⟨_, _, _, _, _, tv, src, dst, map, _⟩ := h.graph
-  obtain_dep ⟨_, _, _, _, read⟩ := map.index_image_l Z hw h.trans tv src dst ab fix point f.property om inj
+  obtain_dep ⟨_, _, _, _, read⟩ := map.index_image_l Z hw h.trans tv src dst ab fix point fb om inj
   exact read
 
-theorem critical_l (om : M.IsOrdinal μ) (hk : M.IsHartogsNumber I δ μ)
+theoremₛ critical_l (om) (hk : M.IsHartogsNumber I δ μ)
     (lim : M.IsLimitOrdinal δ) (size : M.CardinalLessOrEqual I B μ)
-    (fix : Rd_entry_d μ μ j) (point : ∀ i, M.mem i μ → Rd_entry_d i i j)
-    (mem : (⟨2, Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1),
-      by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) (move : Rd_entry_d κ δ j) :
+    (fix point mem) (move : Rd_entry_d κ δ j) :
     M.IsLimitOrdinal κ ∧ M.mem μ κ ∧ M.mem κ δ ∧ ∀ a, M.mem a κ → Rd_entry_d a a j := by
   have lk := (h.limit_l Z hw move).mpr lim
   have md := (hk.2 μ om).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
-  obtain_dep ⟨_, sub⟩ := ZF.exists_inclusionInjection Z I (h.trans κ (h.src_l move))
+  obtainₛ _, sub := ⟪κ ↪ B⟫ using I via (h.trans κ (h.src_l move))
   obtain_dep ⟨_, inj⟩ := size
   have kd := (hk.2 κ lk.1).mpr (ZF.exists_compositionInjection Z I sub inj)
   refine ⟨lk, (h.mem_l Z hw fix move).mpr md, kd, ?_⟩

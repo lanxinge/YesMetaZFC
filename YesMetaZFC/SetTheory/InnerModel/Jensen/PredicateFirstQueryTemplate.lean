@@ -27,7 +27,7 @@ set_predicate Ra_fq_matrix_d / ra_fq_matrix_m (P ι D j u N F r v:30) in M using
     kpair0_sat_l(v[14],v[13],v[3]) ∧ kpair0_sat_l(v[0],v[1],v[14]) ∧
     KP.ord0_native_sat_l(v[1]) ∧ KP.n0_sat_l(v[2]) ∧ Ss1_roots0_d(v[10],v[5],v[4],v[28],v[29]) ∧ v[6] ∈ v[29]⟫
 
-theorem ra_fq_matrix_delta_l {d} (P ι D j u N F r : Term d) (v : Fin 30 → Term d) :
+theoremₛ ra_fq_matrix_delta_l {d} (P ι D j u N F r : Term d) (v : Fin 30 → Term d) :
     (ra_fq_matrix_m P ι D j u N F r v).IsDelta0 :=
   .conj (KP.succ0_delta_l ..) <| .conj (.mem ..) <| .conj (fn0_delta_l ..) <| .conj (.atom ..) <| .conj
     (.forallMem _ (.imp (.neg (.mem ..)) (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..))))) <| .conj
@@ -53,12 +53,12 @@ private def pr_fq_sign_m {d} (o : Bool) (f : Formula 1 d) : Formula 1 d := if o 
 
 def Ra_fq_sign_d (o : Bool) (t : Prop) : Prop := if o then t else ¬ t
 
-theorem ra_fq_sign_congr_l (o : Bool) {P Q : Prop} (h : P ↔ Q) : Ra_fq_sign_d o P ↔ Ra_fq_sign_d o Q := by
+theoremₛ ra_fq_sign_congr_l (o : Bool) {P Q} (h : P ↔ Q) : Ra_fq_sign_d o P ↔ Ra_fq_sign_d o Q := by
   cases o
   · exact not_congr h
   · exact h
 
-private theorem pr_fq_sign_sat_l {d} (η : Env M d) (o : Bool) (f : Formula 1 d) :
+private theoremₛ pr_fq_sign_sat_l {d} (η : Env M d) (o) (f : Formula 1 d) :
     Formula.satisfies η (pr_fq_sign_m o f) ↔ (if o then Formula.satisfies η f else ¬ Formula.satisfies η f) := by
   cases o
   · exact Formula.satisfies_neg_iff ..
@@ -68,7 +68,7 @@ private theorem pr_fq_sign_sat_l {d} (η : Env M d) (o : Bool) (f : Formula 1 d)
 noncomputable def pr_fq_m (o : Bool) : Formula 1 8 := rt_exists_m 30
   (.conj (pr_fq_sign_m o (.mem .newest .newest)) (pr_base_m pr_fq_core_m))
 
-theorem pr_fq_sigma1_l (o : Bool) : Pr_sigma1_d (pr_fq_m o) := by
+theoremₛ pr_fq_sigma1_l (o) : Pr_sigma1_d (pr_fq_m o) := by
   have h : pr_fq_core_m.IsDelta0 := ra_fq_matrix_delta_l ..
   have a : Pr_delta_d (pr_fq_sign_m o (.mem (.newest : Term 38) .newest)) := by
     cases o
@@ -76,15 +76,15 @@ theorem pr_fq_sigma1_l (o : Bool) : Pr_sigma1_d (pr_fq_m o) := by
     · exact .predicate _
   exact ((Pr_sigma1_d.bounded (.conj a (.pure h))).rt_exists_l (n := 30))
 
-private theorem pr_fq_sign_closed_l {d} (o : Bool) (f : Formula 1 d) (h : f.FreeClosed) : (pr_fq_sign_m o f).FreeClosed := by
+private theoremₛ pr_fq_sign_closed_l .. (o f) (h : f.FreeClosed) : (pr_fq_sign_m o f).FreeClosed := by
   cases o <;> exact h
 
-theorem pr_fq_closed_l (o : Bool) : (pr_fq_m o).FreeClosed := by
+theoremₛ pr_fq_closed_l (o) : (pr_fq_m o).FreeClosed := by
   refine (rt_exists_closed_l _).mpr ⟨pr_fq_sign_closed_l o _ ⟨rfl,rfl⟩,pr_base_closed_l _ ?_⟩
   balance [ra_fq_matrix_m_freeClosed, Eq.refl]
 
-private theorem pr_fq_read_l (k : M.Models KP) {B Q d R : M.Domain} (hs : Spred_d (kp_pair_l k) d B Q R)
-    (tr : M.TransitiveSet B) (η : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) 8) (o : Bool) :
+private theoremₛ pr_fq_read_l (k : M.Models KP) {B Q d R} (hs : Spred_d (kp_pair_l k) d B Q R)
+    (tr : M.TransitiveSet B) (η : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) 8) (o) :
     Formula.satisfies η (pr_fq_m o) ↔ ∃ v : Fin 30 → {x // M.mem x B}, (if o then M.mem (v 0).val Q else ¬ M.mem (v 0).val Q) ∧
       Ra_fq_matrix_d k (η.bound 0).val (η.bound 1).val (η.bound 2).val (η.bound 3).val (η.bound 4).val
         (η.bound 5).val (η.bound 6).val (η.bound 7).val (fun i => (v i).val) := by
@@ -110,14 +110,14 @@ noncomputable def ra_fq_rel_m {d} (o : Bool) (B Q S : Term d) (v : Fin 7 → Ter
     (ra_fq_matrix_m (rt_lift_m 30 S) (rt_lift_m 30 (v 0)) (rt_lift_m 30 (v 1)) (rt_lift_m 30 (v 2))
       (rt_lift_m 30 (v 3)) (rt_lift_m 30 (v 4)) (rt_lift_m 30 (v 5)) (rt_lift_m 30 (v 6)) pr_fq_slots_l))
 
-theorem ra_fq_rel_delta_l {d} (o : Bool) (B Q S : Term d) (v : Fin 7 → Term d) : (ra_fq_rel_m o B Q S v).IsDelta0 := by
+theoremₛ ra_fq_rel_delta_l {d} (o) (B Q S : Term d) (v : Fin 7 → Term d) : (ra_fq_rel_m o B Q S v).IsDelta0 := by
   apply rt_bexists_delta_l
   refine .conj ?_ (ra_fq_matrix_delta_l ..)
   cases o
   · exact .neg (.mem ..)
   · exact .mem ..
 
-@[simp] theorem ra_fq_rel_m_freeClosed {d} (o : Bool) (B Q S : Term d) (v : Fin 7 → Term d)
+@[simp] theoremₛ ra_fq_rel_m_freeClosed .. (o B Q S v)
     (hB : B.freeSupport = []) (hQ : Q.freeSupport = []) (hS : S.freeSupport = [])
     (hv : ∀ j, (v j).freeSupport = []) : (ra_fq_rel_m o B Q S v).FreeClosed := by
   apply rt_bexists_closed_l _ _ hB
@@ -126,7 +126,7 @@ theorem ra_fq_rel_delta_l {d} (o : Bool) (B Q S : Term d) (v : Fin 7 → Term d)
   exact ⟨pr_fq_sign_closed_l o _ ⟨rfl,lift Q hQ⟩,ra_fq_matrix_m_freeClosed _ _ _ _ _ _ _ _ _ (lift S hS)
     (lift _ (hv 0)) (lift _ (hv 1)) (lift _ (hv 2)) (lift _ (hv 3)) (lift _ (hv 4)) (lift _ (hv 5)) (lift _ (hv 6)) (fun _ => rfl)⟩
 
-theorem ra_fq_rel_sat_l (k : M.Models KP) (o : Bool) {d} (η : Env M d) (B Q S : Term d) (v : Fin 7 → Term d) :
+theoremₛ ra_fq_rel_sat_l (k o) .. (η B Q S v) :
     Formula.satisfies η (ra_fq_rel_m o B Q S v) ↔ Ra_fq_rel_d k o (B.eval η) (Q.eval η) (S.eval η) (fun j => (v j).eval η) := by
   rw [ra_fq_rel_m,rt_bexists_sat_l]
   apply exists_congr
@@ -138,15 +138,14 @@ theorem ra_fq_rel_sat_l (k : M.Models KP) (o : Bool) {d} (η : Env M d) (B Q S :
 
 set_predicate_rule fq_rel := ra_fq_rel_sat_l
 
-theorem ra_fq_rel_read_l (k : M.Models KP) {B Q d R P : M.Domain} (hs : Spred_d (kp_pair_l k) d B Q R)
-    (tr : M.TransitiveSet B) (pB : M.mem P B) (v : Fin 7 → {x // M.mem x B}) (o : Bool) :
+theoremₛ ra_fq_rel_read_l (k) {B Q d R P} (hs tr) (pB : M.mem P B) (v : Fin 7 → {x // M.mem x B}) (o) :
     Ra_fq_rel_d k o B Q P (fun j => (v j).val) ↔ Formula.satisfies
       (⟨Fin.cases ⟨P,pB⟩ v,fun _ => ⟨P,pB⟩⟩ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) 8) (pr_fq_m o) := by
   refine Iff.trans ?_ (pr_fq_read_l k hs tr _ o).symm
   exact ⟨fun ⟨w,hw,h⟩ => ⟨fun i => ⟨w i,hw i⟩,h⟩,fun ⟨w,h⟩ => ⟨fun i => (w i).val,fun i => (w i).property,h⟩⟩
 
-private theorem pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q V W c C A R b : M.Domain}
-    (hw : M.IsOmega ω) {d : Nat} {φ : Formula 1 (2+d)} (v : Fin (2+d) → M.Domain)
+private theoremₛ pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q V W c C A R b}
+    (hw : M.IsOmega ω) {d} {φ} (v : Fin (2+d) → M.Domain)
     (hv : ∀ i, Num_d i.val (v i)) (kD : Num_d (2+d) K) (succ : M.SuccessorOf D K) (kn : M.mem K n)
     (nw : M.mem n ω) (hF : Sfm_d (kp_pair_l (ZF.modelsKP Z)) ω N F) (rn : M.mem r N)
     (form : Sformula_d (kp_pair_l (ZF.modelsKP Z)) ω s m G q)
@@ -155,7 +154,7 @@ private theorem pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q V W
     (comp : Pr_compile_d (kp_pair_l (ZF.modelsKP Z)) ω N F r v φ)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet C)
     (η : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 2)
-    {S : M.Domain} (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) S n C) (bC : M.mem b C)
+    {S} (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) S n C) (bC : M.mem b C)
     (bound : M.MemberSubset (η.bound 0).val b)
     (tail : ∀ x, M.mem x (η.bound 0).val ↔ ∃ i, M.mem i n ∧ ¬ M.mem i D ∧ Rd_entry_d i x S) :
     Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C (η.bound 1).val s K S b ↔ Formula.satisfies η (rt_exists_m d φ) := by
@@ -171,7 +170,7 @@ private theorem pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q V W
   have uk := num_lt_l Z.1 (hv u) kD u.isLt
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn p.property (ω := ω)
   obtain_dep ⟨h, upd, hh⟩ := senv_update_exists_l I Z ff kw bC
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω C
+  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
   have nk : n ≠ K := fun eq => KP.mem_irrefl_d k n (eq.symm ▸ kn)
   have np := (upd.2 n p.val).mpr (.inr ⟨nk, (fill.2 n p.val).mpr ⟨nw, .inr ⟨KP.mem_irrefl_d k n,rfl⟩⟩⟩)
   have kb := (upd.2 K b).mpr (.inl ⟨rfl,rfl⟩)
@@ -232,17 +231,17 @@ private theorem pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q V W
       rw [(slots w).2] at hu
       exact hu
 
-private theorem ra_program_scope_l {k : M.Models KP} {ω m F U : M.Domain} (f : Sfm_d (kp_pair_l k) ω m F)
+private theoremₛ ra_program_scope_l {k} {ω m F U} (f : Sfm_d (kp_pair_l k) ω m F)
     (tr : M.TransitiveSet U) (fU : M.mem F U) : Fn0_d m U F :=
   fn0_of_function_l k ⟨f.2.1.2.1,f.2.1.2.2,fun i hi =>
     ((f.2.1.2.2 i).mp hi).imp fun _ h => ⟨(rd_entry_transitive_l tr fU h).2,h⟩⟩
 
 /-- 固定程序后，查询行及有界证书在任一相应的低层存在。此构造不使用主码谓词。 -/
-theorem ja_fq_matrix_l (Z : M.Models ZF) {ω A β B ρ P ι D j u N F r T : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B)
+theoremₛ ja_fq_matrix_l (Z) {ω A β B ρ P ι D j u N F r T}
+    (hw) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B)
     (lim : M.IsLimitOrdinal ρ) (nat : M.MemberSubset ω B) (low : M.MemberSubset ρ B)
     (iD : M.SuccessorOf D ι) (iw : M.mem ι ω) (ji : M.mem j ι) (ui : M.mem u ι)
-    (hF : Sfm_d (kp_pair_l (ZF.modelsKP Z)) ω N F) (hT : Sb_roots_d (kp_pair_l (ZF.modelsKP Z)) F N T) (rT : M.mem r T)
+    (hF) (hT : Sb_roots_d (kp_pair_l (ZF.modelsKP Z)) F N T) (rT : M.mem r T)
     (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) (small : M.MemberSubset P ρ) :
     ∃ w : Fin 30 → {x // M.mem x B}, Ra_fq_matrix_d (ZF.modelsKP Z) P ι D j u N F r (fun l => (w l).val) := by
   let k := ZF.modelsKP Z
@@ -258,7 +257,7 @@ theorem ja_fq_matrix_l (Z : M.Models ZF) {ω A β B ρ P ι D j u N F r T : M.Do
   obtain_dep ⟨b,br,bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
   obtain_dep ⟨m,mw,le⟩ := fin
   obtain_dep ⟨n₀,s₀,n₀w,_,onto⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  obtain_dep ⟨sD,fD,const⟩ := ZF.exists_constantFunction Z I (source := D) br
+  obtainₛ sD, fD, const := ⟪D ↦ b⟫ using I via br
   obtain_dep ⟨n,s,nw,add,fn,head,rest⟩ := ZF.fseq_join_l I Z hw Dw n₀w fD (onto.1.1.mono_target_l I small)
   have Dn y (hy : M.mem y D) := (ZF.ordinalAddition_mem_iff Z I (ow.mem n₀w) add).mpr (.inl hy)
   have inn := Dn ι iD.predecessor_mem
@@ -303,7 +302,7 @@ theorem ja_fq_matrix_l (Z : M.Models ZF) {ω A β B ρ P ι D j u N F r T : M.Do
     (fun y hy => nat y (ow.transitive m g.program.1 y (ht y hy)))
   have qB := nat q (ow.transitive m g.program.1 q g.root)
   have head' j (hj : M.mem j D) := ((head.2 j b).mp ((const j b).mpr ⟨hj,rfl⟩)).2
-  obtain_dep ⟨d,bd⟩ := KP.exists_successor k b
+  obtainₛ d, bd := ⟪succₛ(b)⟫
   have dB' := rd_succ_closed_l k cl bB bd
   have fd := (fn0_of_function_l k fn).retarget_l (C := d) (by
     intro i x ix
@@ -323,11 +322,11 @@ theorem ja_fq_matrix_l (Z : M.Models ZF) {ω A β B ρ P ι D j u N F r T : M.Do
     (ss1_roots0_read_l trans gU).mpr hU,qU⟩
 
 /-- 固定矩阵只编译一次。低层有实际查询行，且任何通过核验的行都读取同一真值。 -/
-theorem Ra_r1_d.fixed_query_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R A' S : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.fixed_query_l (Z) {ω A α c C ρ p β B Q d R A' S}
+    (hw) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A' S) (pc : M.mem p C)
-    {l : Nat} {φ : Formula 1 (2+l)} (hp : Pr_delta_d φ) (cp : φ.FreeClosed) :
+    {l} {φ} (hp : Pr_delta_d φ) (cp : φ.FreeClosed) :
     let k := ZF.modelsKP Z
     let I := kp_pair_l k
     ∃ v : Fin 7 → {x // M.mem x B}, Ra_fq_params_d k ω (fun j => (v j).val) ∧
@@ -388,11 +387,9 @@ theorem Ra_r1_d.fixed_query_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R A' 
     (pr_template_read_l Z hw v hv kD iD ιn nw hF (hT.1 r rT) form g code comp hs tr η (fr.mono_target_l I ρC) (ρC _ br) subP tail')
 
 /-- 任意固定有界矩阵的有限序数参数查询，由第一归约中的同一个 Σ₁ 公式读取。 -/
-theorem Ra_r1_d.fixed_formula_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R A' S : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A' S) (pc : M.mem p C)
-    {l : Nat} {φ : Formula 1 (2+l)} (hp : Pr_delta_d φ) (cp : φ.FreeClosed) :
+theoremₛ Ra_r1_d.fixed_formula_l (Z) {ω A α c C ρ p β B Q d R A' S}
+    (hw oa hC hρ h hs pc)
+    {l} {φ} (hp cp) :
     let k := ZF.modelsKP Z
     let I := kp_pair_l k
     ∃ v : Fin 7 → {x // M.mem x B}, Ra_fq_params_d k ω (fun j => (v j).val) ∧

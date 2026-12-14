@@ -15,7 +15,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
-theorem rt_fs_trace_l (A f H : (N).Domain) :
+theoremₛ rt_fs_trace_l (A f H : (N).Domain) :
     Fs_trace_d J ⟨ω, hωY⟩ A f H ↔ Fs_trace_d K ω A.val f.val H.val := by
   have trans := v_transitive_l I hW
   have entry := rt_fp_entry_l I hZF hω hW hωY
@@ -49,7 +49,7 @@ theorem rt_fs_trace_l (A f H : (N).Domain) :
         ((entry i p H).mp hp) ((entry j q H).mp hq) ((entry i x f).mp hx))
 
 /-- 整条轨道是 A 的子集，确实属于当前外层，故不是仅有外向蕴含的相对化。 -/
-theorem rt_fs_code_l (A f n p : (N).Domain) {ν : M.Domain}
+theoremₛ rt_fs_code_l (A f n p : (N).Domain) {ν}
     (hV : V_d I ν A.val) (hων : M.MemberSubset ω ν) :
     Fs_code_d J ⟨ω, hωY⟩ A f n p ↔ Fs_code_d K ω A.val f.val n.val p.val := by
   have trace := rt_fs_trace_l I hZF hω hW hωY A f

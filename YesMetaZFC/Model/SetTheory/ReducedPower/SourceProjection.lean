@@ -12,7 +12,7 @@ open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sc_pull_l (hZF : M.Models ZF) {ω c X R E t A}
+theoremₛ sc_pull_l (hZF : M.Models ZF) {ω c X R E t A}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R)
     (hE : M.mem E X) (ht : M.mem t X) (hA : M.mem A X) : ∃ B, M.mem B X ∧ Pull_d E t A B := by
@@ -26,9 +26,8 @@ theorem sc_pull_l (hZF : M.Models ZF) {ω c X R E t A}
   simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]
   rfl
 
-theorem sc_equalizer_l (hZF : M.Models ZF) {ω c X R D f g}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
-    (theory : Sc_theory_d I ω X R)
+theoremₛ sc_equalizer_l (hZF) {ω c X R D f g}
+    (hω hX hm theory)
     (hD : M.mem D X) (hf : Sfun_d X D f) (hg : M.mem g X) : ∃ A, M.mem A X ∧
       ∀ v, M.mem v A ↔ M.mem v D ∧ ∃ x, M.mem x X ∧ Rd_entry_d v x f ∧ Rd_entry_d v x g := by
   obtain_dep ⟨hfX, C, hC, hFC⟩ := hf

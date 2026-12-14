@@ -19,15 +19,15 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在传递索引集上作内部成员归纳，把实际检查表收入同一个正则遗传片段。 -/
-private theorem co_check_table_hchi_l {ω η χ H X b W G : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ co_check_table_hchi_l {ω η χ H X b W G} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω η) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ)
     (ηχ : M.mem η χ) (hH : H_d I χ H) (bH : M.mem b H)
     (tr : M.TransitiveSet X) (tab : Check_table_d M I b X W G) (size : M.CardinalLessOrEqual I W η) :
     M.mem W H := by
-  obtain_dep ⟨U,hU⟩ := KP.exists_singleton K b
-  obtain_dep ⟨D,hD⟩ := ZF.exists_cartesianProduct Z I W U
+  obtainₛ U, hU := ⟪{b}⟫
+  obtainₛ D, hD := ⟪W × U⟫ using I
   have small : M.CardinalLessOrEqual I U η := by
-    obtain_dep ⟨e,he⟩ := KP.exists_empty K
+    obtainₛ e, he := ⟪∅[M]⟫
     exact ZF.infinite_insert_l I Z hw inf (ZF.exists_inclusionInjection Z I (source := e) (fun x hx => (he x hx).elim))
       (fun x => (hU x).trans (or_iff_right (he x)).symm)
   obtain_dep ⟨f,hf⟩ := ZF.infinite_product_l I Z hw inf size small hD
@@ -43,7 +43,7 @@ private theorem co_check_table_hchi_l {ω η χ H X b W G : M.Domain} (hw : M.Is
     apply (read x).mpr
     intro xX s cs
     have rows {p} (hp : M.mem p s) := (check_mem_l M Z.1 (check_ind_l M Z) cs p).mp hp
-    obtain ⟨g,hg⟩ := ZF.exists_inclusionInjection Z I (source := s) (target := D) (fun p hp => by
+    obtainₛ g, hg := ⟪s ↪ D⟫ using I via (fun p hp => by
       obtain_dep ⟨y,r,yx,cr,code⟩ := rows hp
       exact (hD p).mpr ⟨r,(tab.1 r).mpr ⟨y,tr x xX y yx,cr⟩,b,(hU b).mpr rfl,code⟩)
     apply ZFC.h_small_closed_l I CM hw reg wχ hH _ ηχ (ZF.exists_compositionInjection Z I hg hf)
@@ -57,7 +57,7 @@ private theorem co_check_table_hchi_l {ω η χ H X b W G : M.Domain} (hw : M.Is
 
 /-- 二步条件只用 `η+1` 上的检查名称。保留原坍缩和尾项的名称证书，
     使同一个二步偏序可直接用于原片段的旧非平稳理想保持。 -/
-theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
     (wη : M.mem ω η) (hκ : M.IsHartogsNumber I κ ω) (κη : M.mem κ η)
     (reg : M.IsRegularCardinal I η) (strong : M.IsStrongLimitCardinal I η)
     (rank : V_d I η V) (coll : Lcoll_d I ω κ η B R) :
@@ -75,7 +75,7 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨w,k,a,t,T,cw,ck,ca,ct,_,_,nT,force⟩ := co_levy_ma_tail_name_l CM hw wη hκ κη reg strong rank coll O bB empty
   obtain_dep ⟨pre,ccc,tailtop⟩ := co_ma_tail_structure_l Z.1 force
   have nz {p} (hp : M.mem p B) : p ≠ B := fun eq => KP.mem_irrefl_d K B (eq ▸ hp)
-  obtain_dep ⟨X,hX⟩ := KP.exists_insert K η η
+  obtainₛ X, hX := ⟪η ∪ {η}⟫
   obtain_dep ⟨W,G,tab⟩ := check_image_exists_l Z b X
   have tr : M.TransitiveSet X := fun x hx y hy => (hX y).mpr (.inl (by
     rcases (hX x).mp hx with xη | rfl
@@ -102,18 +102,18 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨x,hx⟩ := emb.total p hp (nz hp)
       exact ⟨x,(emb.domain p x hx).2.2.1,hx⟩
   obtain_dep ⟨BV,f,hf⟩ := lcoll_v_eta_equinum_l CM hw wη hκ κη reg strong rank coll
-  obtain_dep ⟨f',hf'⟩ := ZF.exists_inverseBijection Z I hf
-  obtain_dep ⟨G',hG'⟩ := ZF.exists_inverseBijection Z I tab.2.1
-  obtain_dep ⟨i,hi⟩ := ZF.exists_identityBijection Z I η
+  obtainₛ f', hf' := ⟪invₛ(f)⟫ via hf
+  obtainₛ G', hG' := ⟪invₛ(G)⟫ via tab.2.1
+  obtainₛ i, hi := ⟪idₛ(η)⟫ using I
   have inf : M.IsInfiniteCardinal I ω η := ⟨reg.isCardinal,
     ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wη)⟩
   obtain_dep ⟨g,hg⟩ := ZF.infinite_insert_l I Z hw inf ⟨i,hi.1⟩ hX
   have Wη := ZF.exists_compositionInjection Z I hG'.1 hg
-  obtain_dep ⟨D,hD⟩ := ZF.exists_cartesianProduct Z I B W
+  obtainₛ D, hD := ⟪B × W⟫ using I
   have sub : M.MemberSubset C D := fun x hx => by
     obtain_dep ⟨p,s,hps,hs,hp,_⟩ := (step.conditions x).mp hx
     exact (hD x).mpr ⟨p,hp.1,s,hs,hps⟩
-  obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ j, hj := ⟪C ↪ D⟫ using I via sub
   obtain_dep ⟨l,hl⟩ := ZF.infinite_product_l I Z hw inf ⟨f,hf.1⟩ Wη hD
   have eq := ZF.equinumerous_of_cardinalLessOrEqual Z I
     (ZF.exists_compositionInjection Z I hj hl) (ZF.exists_compositionInjection Z I hf'.1 inj)
@@ -132,7 +132,7 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
   have bH := ZF.h_transitive_l I Z hH η (ZF.h_ordinal_l I Z rχ.isLimitOrdinal hH ηχ) b bη
   have WH := co_check_table_hchi_l CM hw inf rχ wχ ηχ hH bH tr tab Wη
   obtain_dep ⟨e,he⟩ := ZFC.inaccessible_enumeration_l I CM hw wη reg strong rank
-  obtain_dep ⟨e',he'⟩ := ZF.exists_inverseBijection Z I he
+  obtainₛ e', he' := ⟪invₛ(e)⟫ via he
   have BH := (hH B).mpr (ZF.hmem_of_subset_l I Z rχ.isLimitOrdinal (v_transitive_l I rank) BV ηχ ⟨e',he'.1⟩)
   have DH := ZFC.h_product_l CM hw rχ wχ hH BH WH hD
   have CH := ZF.h_subsets_l I Z rχ.isLimitOrdinal hH DH C sub
@@ -163,15 +163,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 地面实际选择图与首段的名称求值图合成。每个值落在半适当性核中，
     且逐成员仍读取原阵列的同一条首段名称。 -/
-theorem co_safe_rows_array_l {ω κ b k δ E B R A : M.Domain}
+theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
     (rows : Co_safe_rows_d I ω κ b k δ E B R A)
     (total : ∀ n, M.mem n ω → ∃ U, Rd_entry_d n U A)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G) (bg : G b)
+    (O : Cond_order_d M B R B) {G} (g : Generic_d M B R B G) (bg : G b)
     (ck : Check_d M b κ k)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (ei : Function.Injective e)
     (ef : ∀ x y, (extension_l M Z B R B G).mem y (e x) ↔ ∃ a, M.mem a x ∧ e a = y)
     (ev : ∀ x t, Check_d M b x t → Qval_d M B R B G t (e x))
-    {ℓ W : (extension_l M Z B R B G).Domain}
+    {ℓ W}
     (lim : (extension_l M Z B R B G).IsLimitOrdinal ℓ)
     (kℓ : (extension_l M Z B R B G).mem (e κ) ℓ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) ℓ W) :
@@ -194,7 +194,7 @@ theorem co_safe_rows_array_l {ω κ b k δ E B R A : M.Domain}
     obtain_dep ⟨U,nU⟩ := total n nω
     obtain_dep ⟨t,V,cert⟩ := rows n nω U nU
     exact ⟨t,cert.2.1,(read n t).mpr ⟨U,nU,V,cert⟩⟩)
-  obtain_dep ⟨D,d⟩ := ZF.exists_range_of_setFunction Z I ff.1 ff.2.1
+  obtainₛ D, d := ⟪ranₛ(f)⟫
   have fD : M.IsSetFunctionFromTo I f ω D :=
     ⟨ff.1,ff.2.1,fun n hn => (ff.2.2 n hn).imp fun t h => ⟨(d t).mpr ⟨n,h.2⟩,h.2⟩⟩
   have source {n t} (nt : Rd_entry_d n t f) :=
@@ -204,7 +204,7 @@ theorem co_safe_rows_array_l {ω κ b k δ E B R A : M.Domain}
     obtain_dep ⟨_,_,_,_,_,_,nt,_⟩ := source h
     exact nt
   obtain_dep ⟨T,tRel,tRead⟩ := ng_graph_l O Z g (g.proper b bg).1 ds e ev
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet ZE (e κ)
+  obtainₛ P, pow := ⟪𝒫(e κ)⟫
   have pW := v_power_mem_l J rank lim (ZF.v_ordinal_mem_l J ZE rank kℓ) pow
   have eval {t} (ht : M.mem t D) :
       ∃ Y : F.Domain, F.mem Y W ∧ Qval_d M B R B G t Y := by
@@ -258,7 +258,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 一个低秩 nice 名称的每个支撑坐标都低于同一个较早秩段。
     因而这个名称本身在任何覆盖该段的初段坍缩中仍然是 nice 名称。 -/
-private theorem co_nice_early_l {ω κ η V B R b s : M.Domain}
+private theoremₛ co_nice_early_l {ω κ η V B R b s}
     (reg : M.IsLimitOrdinal η) (rank : V_d I η V) (col : Lcoll_d I ω κ η B R)
     (sV : M.mem s V) (nice : Lcoll_nice_sub_d M b κ B s) :
     ∃ ν, M.mem ν η ∧ ∀ δ B₀ R₀, M.IsOrdinal δ → M.mem ν δ →
@@ -278,15 +278,15 @@ private theorem co_nice_early_l {ω κ η V B R b s : M.Domain}
 
 /-- 任意实际 Lévy 泛型中的非平稳理想满足分割列刻画。
     对起始正集和整列分割统一选取中间坍缩，捕获的成员沿原名称回到外层分割。 -/
-theorem co_lcoll_precipitous_l {ω κ η V B R b : M.Domain}
+theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η)
-    (rank : V_d I η V) (col : Lcoll_d I ω κ η B R)
-    (empty : ∀ x, ¬ M.mem x b) {G : M.Domain → Prop} (g : Generic_d M B R B G)
+    (rank col)
+    (empty : ∀ x, ¬ M.mem x b) {G} (g : Generic_d M B R B G)
     (bg : G b)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R B G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ev : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
-    {J : (extension_l M Z B R B G).Domain} (ns : Ns_ideal_d (e κ) J) :
+    {J} (ns : Ns_ideal_d (e κ) J) :
     Id_precipitous_d (e ω) (e κ) J := by
   let O := (lcoll_on_order_l Z col).1
   let E := extension_l M Z B R B G
@@ -356,9 +356,9 @@ theorem co_lcoll_precipitous_l {ω κ η V B R b : M.Domain}
 
 /-- 同一个已构造的 MA 二步偏序保持真实非平稳理想的 precipitous 性，
     并沿实际二步商同构把非平稳理想和两个检查坐标一并送回。 -/
-theorem co_levy_ma_order_precipitous_l {ω κ η C S : M.Domain} (wd : Woodin_d I η)
+theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
     (data : Co_levy_ma_order_d I ω κ η C S) (L : Cond_order_d M C S C)
-    {U : M.Domain → Prop} (g : Generic_d M C S C U) :
+    {U} (g : Generic_d M C S C U) :
     let F := extension_l M Z C S C U
     ∃ w k NS : F.Domain, Gval_d M C S C U ω w ∧ Gval_d M C S C U κ k ∧
       Ns_ideal_d k NS ∧ Id_precipitous_d w k NS := by
@@ -398,7 +398,7 @@ theorem co_levy_ma_order_precipitous_l {ω κ η C S : M.Domain} (wd : Woodin_d 
     exact wEq ▸ cd A antD
   obtain_dep ⟨_,_,_,_,wκ,_⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   have wκE := (image_member_l e ei ef).mpr wκ
-  obtain_dep ⟨j,jj⟩ := ZF.exists_identityBijection Z₀ I₀ (e ω)
+  obtainₛ j, jj := ⟪idₛ(e ω)⟫ using I₀
   have kReg := ZFC.hartogs_regular_l I₀ C₀ wE ⟨ZF.omega_cardinal_l I₀ Z₀ wE,j,jj.1⟩ kE
   obtain ⟨NS₀,ns₀⟩ := ns_ideal_exists_l Z₀ (e κ)
   have prec₀ := co_lcoll_precipitous_l CM hw hκ wd rank coll empty g₀ bg e ei ef ev ns₀
@@ -425,8 +425,7 @@ theorem co_levy_ma_order_precipitous_l {ω κ η C S : M.Domain} (wd : Woodin_d 
 
 /-- 大小恰为 Woodin 高度的同一个实际偏序给出 MA 与真实 NS 的 precipitous 性。
     两个结论共用原二步泛型和同一组规范检查坐标。 -/
-theorem co_woodin_ma_preparation_l {ω κ η : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η) :
+theoremₛ co_woodin_ma_preparation_l .. (hw hκ wd) :
     ∃ C S d, ∃ O : Cond_order_d M C S C,
       Top_d C S d ∧ M.Equinumerous I C η ∧ Co_cut_order_d I ω C S C ∧
       Co_levy_ma_order_d I ω κ η C S ∧

@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.Model.SetTheory.Embedding.Elementary
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部同构保持全部公式码的真值
 
@@ -13,7 +13,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Smap_assign_d.update_l {ω j f g i x y f' g'} (h : Smap_assign_d I ω j f g)
+theoremₛ Smap_assign_d.update_l {ω j f g i x y f' g'} (h : Smap_assign_d I ω j f g)
     (hj : M.IsSetFunction I j) (hxy : M.PairMember I x y j)
     (hf : Senv_update_d I f i x f') (hg : Senv_update_d I g i y g') : Smap_assign_d I ω j f' g' := by
   intro k hk a b ha hb
@@ -30,14 +30,14 @@ set_predicate Smap_row_check_d / smap_row_m (ω X R E Y S K F n j r) in M using 
     ssat_sat_l(Y, S, K, F, n, r, g))⟫
 
 
-theorem smap_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R E Y S K F n j r : Term d) :
+theoremₛ smap_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R E Y S K F n j r : Term d) :
     Formula.satisfies ρ (smap_row_m (𝒞 := 𝒞) ω X R E Y S K F n j r) ↔
       Smap_row_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ) (Y.eval ρ) (S.eval ρ)
         (K.eval ρ) (F.eval ρ) (n.eval ρ) (j.eval ρ) (r.eval ρ) := by
   rw [smap_row_read_l I hE]
   exact ⟨fun h f g hf hg => h f hf g hg, fun h f hf g hg => h f g hf hg⟩
 
-theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
+theoremₛ smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
     (hj : M.IsSetBijectionFromTo I j X Y)
     (hm : ∀ a b x y, M.PairMember I a x j → M.PairMember I b y j →
       (M.PairMember I a b R ↔ M.PairMember I x y S))
@@ -92,13 +92,12 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
         (hfg.update_l I hj.1.1.1 hxy hu hv)).mpr ht⟩
 
 /-- 真实双射及原子关系同构自动给出全内部初等性。 -/
-theorem smap_of_iso_l (hZF : M.Models ZF) {ω c d X R Y S j} (hω : M.IsOmega ω)
+theoremₛ smap_of_iso_l (hZF) {ω c d X R Y S j} (hω : M.IsOmega ω)
     (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (hj : M.IsSetBijectionFromTo I j X Y)
-    (hm : ∀ a b x y, M.PairMember I a x j → M.PairMember I b y j →
-      (M.PairMember I a b R ↔ M.PairMember I x y S)) : Smap_d I ω c d X Y j := by
+    (hm) : Smap_d I ω c d X Y j := by
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   refine ⟨hj.1, C, hC, fun a f g ha hf hg hfg => ?_⟩
   obtain_dep ⟨n, F, r, hr⟩ := (hC a).mp ha
   exact (satisfies_decode_l I hZF.1 hX hr hE).trans
@@ -106,7 +105,7 @@ theorem smap_of_iso_l (hZF : M.Models ZF) {ω c d X R Y S j} (hω : M.IsOmega ω
       (satisfies_decode_l I hZF.1 hY hr hK).symm)
 
 /-- 初等嵌入的目标是一个初等子结构时，同一张图也是到大结构的初等嵌入。 -/
-theorem Smap_d.target_sub_l (hE : Extensional M) {ω c d e X Y R N S j}
+theoremₛ Smap_d.target_sub_l (hE) {ω c d e X Y R N S j}
     (h : Smap_d I ω e d X N j) (hs : Ssub_d I c d Y R N S) (he : Selem_d I ω c d) :
     Smap_d I ω e c X Y j := by
   obtain_dep ⟨hj, C, hC, hh⟩ := h
@@ -118,13 +117,13 @@ theorem Smap_d.target_sub_l (hE : Extensional M) {ω c d e X Y R N S j}
   exact (hh a f g ha hf hgN hfg).trans ((selem_decode_l I hE hs hC).mp he a g ha hgN).symm
 
 /-- 同一内部理论的全部赋值真值沿初等嵌入回拉；赋值复合由实际集合图构造。 -/
-theorem Smap_d.models_l (hZF : M.Models ZF) {ω c d X R Y S j T}
+theoremₛ Smap_d.models_l (hZF) {ω c d X R Y S j T}
     (h : Smap_d I ω c d X Y j) (hc : Smdl_d I c X R) (hd : Smdl_d I d Y S)
     (ht : Smodels_d I ω d T) : Smodels_d I ω c T := by
   obtain_dep ⟨Z, Q, K, C, hm, hK, hC, hTC, hT⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hd hm
   obtain_dep ⟨hj, A, hA, hh⟩ := h
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨X, R, E, C, hc, hE, hC, hTC, fun a ha f hf => ?_⟩
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1 ((hE f).mp hf)
   exact (hh a f g ((hA a).mpr ((hC a).mp (hTC a ha))) ((hE f).mp hf) hg hfg).mpr

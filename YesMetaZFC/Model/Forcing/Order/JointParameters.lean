@@ -20,7 +20,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem jt_params_l {ω X Q T B : M.Domain} (hw : M.IsOmega ω) (hQ : M.mem Q X) (hT : M.mem T X)
+theoremₛ jt_params_l {ω X Q T B} (hw : M.IsOmega ω) (hQ : M.mem Q X) (hT : M.mem T X)
     (fb : Fn0_d ω X B) : ∃ C, Jt_params_d ω X Q T C ∧
       ∀ i x, Rd_entry_d i x B → ∃ k, Rd_entry_d k x C := by
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
@@ -35,8 +35,7 @@ theorem jt_params_l {ω X Q T B : M.Domain} (hw : M.IsOmega ω) (hQ : M.mem Q X)
   exact ⟨k,(second.2 k x).mpr (Or.inr ⟨j,(first.2 j x).mpr (Or.inr ⟨i,ix,next⟩),next'⟩)⟩
 
 /-- 有限指定参数和原无限参数列一同登记，随后加入偏序的两项参数。 -/
-theorem jt_params_finite_l {ω X Q T B : M.Domain} (hw : M.IsOmega ω) (hQ : M.mem Q X) (hT : M.mem T X)
-    (fb : Fn0_d ω X B) {n} (s : Fin n → M.Domain) (inside : ∀ i, M.mem (s i) X) :
+theoremₛ jt_params_finite_l .. (hw hQ hT fb) {n} (s : Fin n → M.Domain) (inside : ∀ i, M.mem (s i) X) :
     ∃ C, Jt_params_d ω X Q T C ∧ (∀ i, ∃ k, Rd_entry_d k (s i) C) ∧
       ∀ i x, Rd_entry_d i x B → ∃ k, Rd_entry_d k x C := by
   obtain_dep ⟨o,empty,_⟩ := hw.1.1

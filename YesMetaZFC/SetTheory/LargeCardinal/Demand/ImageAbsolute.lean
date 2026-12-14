@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_image_absolute_l {ω η C : M.Domain}
+theoremₛ td_image_absolute_l {ω η C}
     (hω : M.IsOmega ω) (rankC : V_d I η C) (fs : Fs_read_d ω C)
     (nc : Nonempty {x // M.mem x C}) {s} (ρ : Env (rt_model_l C nc) s)
     (o κ δ q n m U E u τ D w b z pp pb ph : Term s) (σ : Fin 7 → Term s)
@@ -61,9 +61,9 @@ theorem td_image_absolute_l {ω η C : M.Domain}
     hU,hE,hu,⟨A,H,names,seq,product⟩,reply⟩
 
 /-- 完整轮自身提供 δ 的正则性及新域的极限性，不把它们交给调用方猜测。 -/
-theorem td_round_image_l {ω η C : M.Domain}
-    (hω : M.IsOmega ω) (rankC : V_d I η C) (limitC : M.IsLimitOrdinal η)
-    (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
+theoremₛ td_round_image_l ..
+    (hω rankC) (limitC : M.IsLimitOrdinal η)
+    (fs nc)
     (ρ : Env (rt_model_l C nc) 62) (valid : Formula.satisfies ρ td_round0_m)
     (hw : (ρ.bound 19).val = ω) :
     M.IsLimitOrdinal (ρ.bound 21).val ∧ M.IsLimitOrdinal (ρ.bound 0).val ∧

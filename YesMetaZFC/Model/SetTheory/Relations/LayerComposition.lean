@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Relations.Parity
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 
 /-! # 原关系模型中的全部内部有限支撑
@@ -14,7 +14,7 @@ namespace YesMetaZFC.SetTheory.Internal
 open Definitional.Project InnerModel
 universe u
 /-- 配对与并集足以追加新坐标，同时给出实际值域界。 -/
-private theorem rf_append_l {N : Structure.{u}} (ext : Extensional N)
+private theoremₛ rf_append_l {N : Structure.{u}} (ext : Extensional N)
     (pair : ∀ a b : N.Domain, ∃ p, Pair_d N p a b)
     (union : ∀ a : N.Domain, ∃ b, N.IsUnionOf b a)
     {i j B f : N.Domain} (fn : Fn0_d i B f) (step : N.SuccessorOf j i) (irr : ¬ N.mem i i) (v : N.Domain) :
@@ -68,7 +68,7 @@ private theorem rf_append_l {N : Structure.{u}} (ext : Extensional N)
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rr_layer_d.finite_function_l {ω Γ Y S H k n a : M.Domain}
+theoremₛ Rr_layer_d.finite_function_l {ω Γ Y S H k n a}
     (layer : Rr_layer_d I Γ Y S H k)
     (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
     (pair : ∀ a b : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain, ∃ p,
@@ -112,7 +112,7 @@ theorem Rr_layer_d.finite_function_l {ω Γ Y S H k n a : M.Domain}
     · intro n hn ih m hs
       apply (sat m).mpr
       intro a ha
-      obtain_dep ⟨g, hg⟩ := ZF.exists_restriction hZF I a n
+      obtainₛ g, hg := ⟪a ↾ n⟫ using I
       have fg := hg.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ha)
         (fun x hx => (hs x).mpr (Or.inl hx))
       obtain_dep ⟨i, f, hni, funf, graph⟩ := (sat n).mp ih g (fn0_of_function_l (ZF.modelsKP hZF) fg)
@@ -159,9 +159,8 @@ theorem Rr_layer_d.finite_function_l {ω Γ Y S H k n a : M.Domain}
   exact (sat n).mp (all n hn) a ha
 
 /-- 完整定义域坐标把背景取值界读回原模型；高层值无需低层实现。 -/
-theorem Rr_layer_d.function_range_l {Γ Y S H k D A g : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
+theoremₛ Rr_layer_d.function_range_l {Γ Y S H k D A g}
+    (layer ext)
     (d a f : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
     (hd : Rd_entry_d D d.val k) (fg : Fn0_d D A g)
     (bound : ∀ y, M.mem y A → Rd_entry_d y a.val S)
@@ -174,13 +173,11 @@ theorem Rr_layer_d.function_range_l {Γ Y S H k D A g : M.Domain}
     ((rf_val_native_l I _ ext x y f).mpr hxy))).2
 
 /-- 同一满定义域上的求值图唯一决定原模型函数码。 -/
-theorem Rr_layer_d.function_unique_l {Γ Y S H k D g : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
+theoremₛ Rr_layer_d.function_unique_l {Γ Y S H k D g}
+    (layer ext)
     (d f f' : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
-    (hd : Rd_entry_d D d.val k)
-    (fn : Rf_fun_d I Y S d.val f.val) (fn' : Rf_fun_d I Y S d.val f'.val)
-    (graph : Rc_graph_d I Y S k f.val g) (graph' : Rc_graph_d I Y S k f'.val g) : f = f' := by
+    (hd fn) (fn' : Rf_fun_d I Y S d.val f'.val)
+    (graph) (graph' : Rc_graph_d I Y S k f'.val g) : f = f' := by
   obtain_dep ⟨B, hf⟩ := (rf_fun_native_l I _ ext d f).mp fn
   obtain_dep ⟨B', hf'⟩ := (rf_fun_native_l I _ ext d f').mp fn'
   apply hf.ext_l ext hf'
@@ -191,14 +188,12 @@ theorem Rr_layer_d.function_unique_l {Γ Y S H k D g : M.Domain}
     ((graph s x.val y.val hsx).mpr ((rf_val_native_l I _ ext x y f).mpr hxy)))⟩
 
 /-- 原模型函数沿满定义域坐标读成实际图；包含内部有限支撑的反向解码。 -/
-theorem Rr_layer_d.function_decode_l {Γ Y S H k D A : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
-    (d a f : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
+theoremₛ Rr_layer_d.function_decode_l {Γ Y S H k D A}
+    (layer ext d a f)
     (hD : Rd_entry_d D d.val k) (fn : Fn0_d d a f)
     (carrier : ∀ x, M.mem x A ↔ M.mem x Y ∧ Rd_entry_d x a.val S) :
     ∃ g, Fn0_d D A g ∧ Rc_graph_d I Y S k f.val g := by
-  obtain_dep ⟨t, ht⟩ := ZF.exists_restriction hZF I k D
+  obtainₛ t, ht := ⟪k ↾ D⟫ using I
   have ft := fn0_of_function_l (ZF.modelsKP hZF) (ht.isSetFunctionFromTo layer.injection.1
     (layer.transitive D (layer.injection.1.input_mem_of_pairMember hD)))
   have domain s x (hsx : Rd_entry_d s x t) := (layer.predecessors D d.val hD x).mpr
@@ -224,12 +219,9 @@ theorem Rr_layer_d.function_decode_l {Γ Y S H k D A : M.Domain}
       exact hs (layer.injection.2 r s x hrx hsx ▸ hr)
 
 /-- 同一满坐标图精确反映单射性，包括不在旧参数像内的内部函数码。 -/
-theorem Rr_layer_d.function_injective_l {Γ Y S H k D g : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
-    (d a f : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
-    (hD : Rd_entry_d D d.val k) (fn : Fn0_d d a f) (fg : Fn0_d D Y g)
-    (graph : Rc_graph_d I Y S k f.val g) :
+theoremₛ Rr_layer_d.function_injective_l {Γ Y S H k D g}
+    (layer ext d a f hD) (fn : Fn0_d d a f) (fg : Fn0_d D Y g)
+    (graph) :
     (∀ s t y, Rd_entry_d s y g → Rd_entry_d t y g → s = t) ↔
       ∀ x z y, Rd_entry_d x y f → Rd_entry_d z y f → x = z := by
   constructor
@@ -251,14 +243,8 @@ theorem Rr_layer_d.function_injective_l {Γ Y S H k D g : M.Domain}
     exact layer.injection.2 s t z (eq ▸ hsx) htz
 
 /-- 背景有限重排先编码成原函数，再逐坐标读回同一支撑复合方程。 -/
-theorem Rr_layer_d.factor_l {ω Γ Y S H k m n r L A B : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
-    (pair : ∀ a b : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain, ∃ p,
-      Pair_d (smdl_structure_l I (R := S) ⟨H, layer.member⟩) p a b)
-    (union : ∀ a : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain, ∃ b,
-      (smdl_structure_l I (R := S) ⟨H, layer.member⟩).IsUnionOf b a)
-    (hω : M.IsOmega ω) (inside : M.MemberSubset ω Γ) (hm : M.mem m ω)
+theoremₛ Rr_layer_d.factor_l {ω Γ Y S H k m n r L A B}
+    (layer ext pair union hω inside) (hm : M.mem m ω)
     (m' n' ℓ a b : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
     (hmm : Rd_entry_d m m'.val k) (hnn : Rd_entry_d n n'.val k)
     (length : ∀ x, M.mem x L ↔ M.mem x Y ∧ Rd_entry_d x ℓ.val S)
@@ -315,7 +301,7 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定两端实际函数，有限编码自动确定其原定义域对应。 -/
-theorem Rr_finite_d.domain_l (hE : Extensional M) {ω L X R z a n : M.Domain}
+theoremₛ Rr_finite_d.domain_l (hE : Extensional M) {ω L X R z a n}
     (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l I (R := R) nx))
     (m B f : (smdl_structure_l I (R := R) nx).Domain)
     (fa : Fn0_d n L a) (fn : Fn0_d m B f) (code : Rr_finite_d I ω L X R z a f.val) :
@@ -326,7 +312,7 @@ theorem Rr_finite_d.domain_l (hE : Extensional M) {ω L X R z a n : M.Domain}
   obtain_dep ⟨C, fn'⟩ := (rf_fun_native_l I nx ext ⟨m', ff.1⟩ f).mp ff
   exact ⟨hn, (show m' = m.val from congrArg Subtype.val (fn'.domain_eq_l ext fn)) ▸ hnm⟩
 
-theorem Rr_finite_d.unique_l {ω Γ X R H k L g f f' : M.Domain}
+theoremₛ Rr_finite_d.unique_l {ω Γ X R H k L g f f'}
     (layer : Rr_layer_d Kp Γ X R H k)
     (ext : Extensional (smdl_structure_l Kp (R := R) ⟨H, layer.member⟩))
     (h : Rr_finite_d Kp ω L X R k g f) (h' : Rr_finite_d Kp ω L X R k g f') : f = f' := by
@@ -341,7 +327,7 @@ theorem Rr_finite_d.unique_l {ω Γ X R H k L g f f' : M.Domain}
 
 
 /-- 同一原函数码也唯一确定背景有限支撑；定义域之外由自然数坐标排除。 -/
-theorem Rr_finite_d.input_unique_l {ω L X R H k a b f : M.Domain}
+theoremₛ Rr_finite_d.input_unique_l {ω L X R H k a b f}
     (numbers : Rr_layer_d Kp ω X R H k)
     (h : Rr_finite_d Kp ω L X R k a f) (h' : Rr_finite_d Kp ω L X R k b f) : a = b := by
   obtain_dep ⟨m, m', _, fa, hm, _, ga⟩ := h
@@ -358,7 +344,7 @@ theorem Rr_finite_d.input_unique_l {ω L X R H k a b f : M.Domain}
 
 
 /-- 指定原生有限空间的全部成员，与全部背景内部有限图形成规范双射。 -/
-theorem Rr_layer_d.finite_codes_l {ω X R w k : M.Domain}
+theoremₛ Rr_layer_d.finite_codes_l {ω X R w k}
     (layer : Rr_layer_d Kp ω X R w k)
     (ext : Extensional (smdl_structure_l Kp (R := R) ⟨w, layer.member⟩))
     (pair : ∀ a b : (smdl_structure_l Kp (R := R) ⟨w, layer.member⟩).Domain, ∃ p,
@@ -376,28 +362,9 @@ theorem Rr_layer_d.finite_codes_l {ω X R w k : M.Domain}
           ∀ x z y, Rd_entry_d x y f → Rd_entry_d z y f → x = z) := by
   let N := smdl_structure_l Kp (R := R) ⟨w, layer.member⟩
   have nativeSpace := (sc_fseq_native_l Kp ⟨w, layer.member⟩ ext ⟨w, layer.member⟩ a B).mp finite
-  let η : Env M 2 := ⟨Fin.cases a.val (fun _ => R), fun _ => X⟩
-  let ψ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨L, ls⟩ := ZF.separation_exists_d hZF ψ η X
-  have length x : M.mem x L ↔ M.mem x X ∧ Rd_entry_d x a.val R :=
-    (ls x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ L, length := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜a.val⌝ₛ, R)⟫
   obtain_dep ⟨J, space⟩ := ZF.fseq_space_exists_l Kp hZF hω L
-  let η' : Env M 2 := ⟨Fin.cases B.val (fun _ => R), fun _ => X⟩
-  obtain_dep ⟨C, cs⟩ := ZF.separation_exists_d hZF ψ η' X
-  have carrier f : M.mem f C ↔ M.mem f X ∧ Rd_entry_d f B.val R :=
-    (cs f).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  let ρ : Env M 5 := ⟨Fin.cases k (Fin.cases R (Fin.cases X (Fin.cases L (fun _ => ω)))), fun _ => X⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ rr_finite_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat g f : φ.denote ρ g f ↔ Rr_finite_d Kp ω L X R k g f := readₛ rr_finite_sat_l Kp hZF.1 ..
-  have total g (hg : M.mem g J) : ∃ f, φ.denote ρ g f := by
-    obtain_dep ⟨n, hn, fg⟩ := (space g).mp hg
-    have fg := fn0_of_function_l (ZF.modelsKP hZF) fg
-    obtain_dep ⟨m, f, hm, fn, graph⟩ := layer.finite_function_l hZF ext pair union hω (fun _ h => h) hn
-      (fg.mono_target_l (fun x hx => ((length x).mp hx).1))
-    exact ⟨f, (sat g f).mpr ⟨n, m, hn, fg, hm, fn, graph⟩⟩
-  have unique g (_ : M.mem g J) f f' (hf : φ.denote ρ g f) (hf' : φ.denote ρ g f') : f = f' :=
-    ((sat g f).mp hf).unique_l hZF layer ext ((sat g f').mp hf')
+  obtainₛ C, carrier := ⟪f ∈ X | rd_entry0_sat_l(f, ⌜B.val⌝ₛ, R)⟫
   have values g f (h : Rr_finite_d Kp ω L X R k g f) : M.mem f C := by
     obtain_dep ⟨n, m, hn, fg, hm, fn, graph⟩ := h
     let m' : N.Domain := ⟨m, layer.injection.1.output_mem_of_pairMember hm⟩
@@ -406,14 +373,22 @@ theorem Rr_layer_d.finite_codes_l {ω X R w k : M.Domain}
       (fun x hx => ((length x).mp hx).2) fn graph
     exact (carrier f).mpr ⟨f'.property, (nativeSpace f').mpr ⟨m',
       (layer.image m).mpr ⟨n, hn, hm⟩, native⟩⟩
-  obtain_dep ⟨p, fp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ total unique
-    (fun g f _ h => values g f ((sat g f).mp h))
+  let I₀ := Kp
+  obtainₛ p, fp, ps := ⟪g ∈ J ↦ f ∈ C | Rr_finite_d(ω, L, X, R, k, g, f)⟫ using I₀
+  case total =>
+    intro g hg
+    obtain_dep ⟨n, hn, fg⟩ := (space g).mp hg
+    have fg := fn0_of_function_l (ZF.modelsKP hZF) fg
+    obtain_dep ⟨m, f, hm, fn, graph⟩ := layer.finite_function_l hZF ext pair union hω (fun _ h => h) hn
+      (fg.mono_target_l (fun x hx => ((length x).mp hx).1))
+    exact ⟨f, ⟨n, m, hn, fg, hm, fn, graph⟩⟩
+  case unique => exact fun g _ f f' hf hf' => hf.unique_l hZF layer ext hf'
   have graph g f : Rd_entry_d g f p ↔ Rr_finite_d Kp ω L X R k g f := by
     apply (ps g f).trans
-    refine ⟨fun h => (sat g f).mp h.2, fun h => ?_⟩
+    refine ⟨fun h => h.2, fun h => ?_⟩
     have code := h
     obtain_dep ⟨n, _, hn, fg, _⟩ := code
-    exact ⟨(space g).mpr ⟨n, hn, by balance [fn0_function_l]⟩, (sat g f).mpr h⟩
+    exact ⟨(space g).mpr ⟨n, hn, by balance [fn0_function_l]⟩, h⟩
   have injective : M.IsSetInjective Kp p := by
     intro g h f hgf hhf
     obtain_dep ⟨m, _, hm, fg, _, _, gg⟩ := (graph g f).mp hgf
@@ -458,7 +433,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 搬运原函数码后，完整自然数坐标直接给出目标支撑的编码。 -/
-theorem Rr_finite_d.image_l {ω c X R c' Y S q w v z t L L' n a a' f f' : M.Domain}
+theoremₛ Rr_finite_d.image_l {ω c X R c' Y S q w v z t L L' n a a' f f'}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I c' Y S)
     (map : Smap_d I ω c c' X Y q) (ext : Rf_ext_d I X R)
     (source : Rr_layer_d I ω X R w z) (target : Rr_layer_d I ω Y S v t)
@@ -495,13 +470,8 @@ theorem Rr_finite_d.image_l {ω c X R c' Y S q w v z t L L' n a a' f f' : M.Doma
   obtain_dep ⟨u, _, hiu⟩ := fa'.2.1 i hi
   exact ff'.unique_l I ext' (forward i x u hix hiu) value ▸ hiu
 
-theorem Rr_finite_d.map_l {ω c X R c' Y S q w v z t L L' n a a' f f' : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I c' Y S)
-    (map : Smap_d I ω c c' X Y q) (ext : Rf_ext_d I X R)
-    (source : Rr_layer_d I ω X R w z) (target : Rr_layer_d I ω Y S v t)
-    (fa : Fn0_d n L a) (fa' : Fn0_d n L' a')
-    (assign : Smap_assign_d I n q a a')
-    (code : Rr_finite_d I ω L X R z a f) (code' : Rr_finite_d I ω L' Y S t a' f') :
+theoremₛ Rr_finite_d.map_l {ω c X R c' Y S q w v z t L L' n a a' f f'}
+    (hω mx my map ext source target fa fa' assign code) (code' : Rr_finite_d I ω L' Y S t a' f') :
     Rd_entry_d f f' q := by
   have hf := code.elim fun _ h => h.elim fun _ h => h.2.2.2.1.mem_l I
   obtain_dep ⟨g, _, hfg⟩ := map.1.1.2.2 f hf
@@ -523,7 +493,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rr_layer_d.function_pull_l {Γ B X R H V z t D A : M.Domain}
+theoremₛ Rr_layer_d.function_pull_l {Γ B X R H V z t D A}
     (domain : Rr_layer_d I Γ X R H z) (range : Rr_layer_d I B X R V t)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨H,domain.member⟩))
     (d a f : (smdl_structure_l I (R := R) ⟨H,domain.member⟩).Domain)
@@ -541,17 +511,19 @@ theorem Rr_layer_d.function_pull_l {Γ B X R H V z t D A : M.Domain}
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rf_val_sat_l I]
     rfl
-  have total (i : M.Domain) (hi : M.mem i D) : ∃ x, φ.denote ρ i x := by
+  obtainₛ g, fg, graph := ⟪i ∈ D ↦ x ∈ A | read(i, x)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
       (domain.transitive D (domain.injection.1.input_mem_of_pairMember hD) i hi)
     have member : N.mem ⟨n,hn⟩ d := (domain.predecessors D d.val hD n).mpr ⟨i,hi,hin⟩
     obtain_dep ⟨y,hy,hny⟩ := fn.2.1 ⟨n,hn⟩ member
     obtain_dep ⟨x,hx,hxy⟩ := (range.predecessors A a.val hA y.val).mp hy
-    exact ⟨x,(read i x).mpr ⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩⟩
-  have unique (i : M.Domain) (_ : M.mem i D) (x x' : M.Domain)
-      (hx : φ.denote ρ i x) (hx' : φ.denote ρ i x') : x = x' := by
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := (read i x).mp hx
-    obtain_dep ⟨n',y',hin',hxy',val'⟩ := (read i x').mp hx'
+    exact ⟨x,⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩⟩
+  case unique =>
+    intro i _ x x' hx hx'
+    obtain_dep ⟨n,y,hin,hxy,val⟩ := hx
+    obtain_dep ⟨n',y',hin',hxy',val'⟩ := hx'
     have eq := domain.injection.1.1.2 i n' n hin' hin
     subst n'
     let n₀ : N.Domain := ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
@@ -562,19 +534,19 @@ theorem Rr_layer_d.function_pull_l {Γ B X R H V z t D A : M.Domain}
     have eq : y = y' := congrArg Subtype.val
       (fn.2.2 n₀ (fn.bound_l v₀).1 y₀ (fn.bound_l v₀).2 y₁ (fn.bound_l v₁).2 v₀ v₁)
     exact range.injection.2 x x' y' (eq ▸ hxy) hxy'
-  have values (i x : M.Domain) (_ : M.mem i D) (hx : φ.denote ρ i x) : M.mem x A := by
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := (read i x).mp hx
+  case bound =>
+    intro i x _ hx
+    obtain_dep ⟨n,y,hin,hxy,val⟩ := hx
     have native := (rf_val_native_l I _ ext
       ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
       ⟨y,range.injection.1.output_mem_of_pairMember hxy⟩ f).mp val
     obtain_dep ⟨x',hx',hx'y⟩ := (range.predecessors A a.val hA y).mp (fn.bound_l native).2
     exact (range.injection.2 x' x y hx'y hxy) ▸ hx'
-  obtain_dep ⟨g,fg,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique values
   refine ⟨g,by balance [fn0_of_function_l] ,?_⟩
   intro i n x y hin hxy
   constructor
   · intro hix
-    obtain_dep ⟨n',y',hin',hxy',val⟩ := (read i x).mp ((graph i x).mp hix).2
+    obtain_dep ⟨n',y',hin',hxy',val⟩ := ((graph i x).mp hix).2
     have en := domain.injection.1.1.2 i n' n hin' hin
     have ey := range.injection.1.1.2 x y' y hxy' hxy
     exact en ▸ ey ▸ val
@@ -584,7 +556,7 @@ theorem Rr_layer_d.function_pull_l {Γ B X R H V z t D A : M.Domain}
       ⟨y,range.injection.1.output_mem_of_pairMember hxy⟩ f).mp val
     obtain_dep ⟨i',hi',hi'n⟩ := (domain.predecessors D d.val hD n).mp (fn.bound_l native).1
     have hi : M.mem i D := (domain.injection.2 i' i n hi'n hin) ▸ hi'
-    exact (graph i x).mpr ⟨hi,(read i x).mpr ⟨n,y,hin,hxy,val⟩⟩
+    exact (graph i x).mpr ⟨hi,⟨n,y,hin,hxy,val⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -599,7 +571,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t : M.Domain}
+theoremₛ Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t}
     (domain : Rr_layer_d I Γ X R H z)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨H,domain.member⟩))
     (d a f : (smdl_structure_l I (R := R) ⟨H,domain.member⟩).Domain)
@@ -618,16 +590,19 @@ theorem Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t : M.Domain}
       Rd_entry_d i n z ∧ Rd_entry_d x y t ∧ Rf_val_d I X R n y f.val := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rf_val_sat_l I]; rfl
-  have total i (hi : M.mem i D) : ∃ x, φ.denote ρ i x := by
+  obtainₛ g, fg, graph := ⟪i ∈ D ↦ x ∈ A | read(i, x)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
       (domain.transitive D (domain.injection.1.input_mem_of_pairMember hD) i hi)
     have member : N.mem ⟨n,hn⟩ d := (domain.predecessors D d.val hD n).mpr ⟨i,hi,hin⟩
     obtain_dep ⟨y,hy,hny⟩ := fn.2.1 ⟨n,hn⟩ member
     obtain_dep ⟨x,_,hxy⟩ := letters.2 y.val ((carrier y.val).mpr ⟨y.property,hy⟩)
-    exact ⟨x,(read i x).mpr ⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩⟩
-  have unique i (_ : M.mem i D) x x' (hx : φ.denote ρ i x) (hx' : φ.denote ρ i x') : x = x' := by
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := (read i x).mp hx
-    obtain_dep ⟨n',y',hin',hxy',val'⟩ := (read i x').mp hx'
+    exact ⟨x,⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩⟩
+  case unique =>
+    intro i _ x x' hx hx'
+    obtain_dep ⟨n,y,hin,hxy,val⟩ := hx
+    obtain_dep ⟨n',y',hin',hxy',val'⟩ := hx'
     have eq := domain.injection.1.1.2 i n' n hin' hin
     subst n'
     let n₀ : N.Domain := ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
@@ -638,22 +613,22 @@ theorem Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t : M.Domain}
     have eq : y = y' := congrArg Subtype.val
       (fn.2.2 n₀ (fn.bound_l v₀).1 y₀ (fn.bound_l v₀).2 y₁ (fn.bound_l v₁).2 v₀ v₁)
     exact letters.1.2 x x' y' (eq ▸ hxy) hxy'
-  have values i x (_ : M.mem i D) (hx : φ.denote ρ i x) : M.mem x A := by
-    obtain_dep ⟨_,_,_,hxy,_⟩ := (read i x).mp hx
+  case bound =>
+    intro i x _ hx
+    obtain_dep ⟨_,_,_,hxy,_⟩ := hx
     exact letters.1.1.input_mem_of_pairMember hxy
-  obtain_dep ⟨g,fg,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique values
   refine ⟨g,by balance [fn0_of_function_l] ,?_⟩
   intro i n x y hin hxy
   constructor
   · intro hix
-    obtain_dep ⟨n',y',hin',hxy',val⟩ := (read i x).mp ((graph i x).mp hix).2
+    obtain_dep ⟨n',y',hin',hxy',val⟩ := ((graph i x).mp hix).2
     exact domain.injection.1.1.2 i n' n hin' hin ▸ letters.1.1.1.2 x y' y hxy' hxy ▸ val
   · intro val
     have native := (rf_val_native_l I _ ext
       ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
       ⟨y,((carrier y).mp (letters.1.1.output_mem_of_pairMember hxy)).1⟩ f).mp val
     obtain_dep ⟨i',hi',hi'n⟩ := (domain.predecessors D d.val hD n).mp (fn.bound_l native).1
-    exact (graph i x).mpr ⟨domain.injection.2 i' i n hi'n hin ▸ hi',(read i x).mpr ⟨n,y,hin,hxy,val⟩⟩
+    exact (graph i x).mpr ⟨domain.injection.2 i' i n hi'n hin ▸ hi',⟨n,y,hin,hxy,val⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -668,7 +643,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rr_layer_d.entry_l {Γ Y S H k A B F : M.Domain}
+theoremₛ Rr_layer_d.entry_l {Γ Y S H k A B F}
     (layer : Rr_layer_d I Γ Y S H k)
     (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
     (a b f : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
@@ -687,12 +662,11 @@ theorem Rr_layer_d.entry_l {Γ Y S H k A B F : M.Domain}
     (Fin.cases hF (Fin.cases hB (fun _ => hA)))
   exact (rd_entry0_sat_l hZF.1 ..).symm.trans (read.trans (rd_entry0_sat_l ext ..))
 
-theorem Rr_layer_d.low_composition_l {Γ Y S H k D E A Q F G : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
+theoremₛ Rr_layer_d.low_composition_l {Γ Y S H k D E A Q F G}
+    (layer ext)
     (d e a q f g : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
-    (hD : Rd_entry_d D d.val k) (hE : Rd_entry_d E e.val k) (hA : Rd_entry_d A a.val k)
-    (hQ : Rd_entry_d Q q.val k) (hF : Rd_entry_d F f.val k) (hG : Rd_entry_d G g.val k) :
+    (hD : Rd_entry_d D d.val k) (hE : Rd_entry_d E e.val k) (hA)
+    (hQ : Rd_entry_d Q q.val k) (hF) (hG : Rd_entry_d G g.val k) :
     Cp0_d D E A Q F G ↔ Cp0_d d e a q f g := by
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨D, layer.injection.1.input_mem_of_pairMember hD⟩⟩
   have read := rr_realize_delta_l I layer.transitive nx ⟨H, layer.member⟩ layer.injection layer.predecessors
@@ -711,11 +685,8 @@ theorem Rr_layer_d.low_composition_l {Γ Y S H k D E A Q F G : M.Domain}
   exact (cp0_sat_l hZF.1 ..).symm.trans (read.trans (cp0_sat_l ext ..))
 
 /-- 高值域以原对象码读取；两个定义域的完整前驱保证反向也覆盖全部内部坐标。 -/
-theorem Rr_layer_d.composition_l {Γ Y S H k D E A Q F G : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k)
-    (ext : Extensional (smdl_structure_l I (R := S) ⟨H, layer.member⟩))
-    (d e a q f g : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
-    (hD : Rd_entry_d D d.val k) (hE : Rd_entry_d E e.val k) (hQ : Rd_entry_d Q q.val k)
+theoremₛ Rr_layer_d.composition_l {Γ Y S H k D E A Q F G}
+    (layer ext d e a q f g hD hE hQ)
     (carrier : ∀ x, M.mem x A ↔ M.mem x Y ∧ Rd_entry_d x a.val S)
     (fg : Fn0_d D A G) (ng : Fn0_d d a g)
     (gf : Rc_graph_d I Y S k f.val F) (gg : Rc_graph_d I Y S k g.val G) :

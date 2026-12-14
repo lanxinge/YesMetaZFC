@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在一份给定的实际历史上，从相邻后继的种子固定性推到所有箭头。
     归纳域是背景内部序数，不需要外部良基性。每个极限用原图的满覆盖恢复锥。 -/
-theorem co_history_critical_continuous_l {ω α T Q G z c X R κ F : M.Domain}
+theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (src : Smdl_d I c X R)
@@ -45,7 +45,7 @@ theorem co_history_critical_continuous_l {ω α T Q G z c X R κ F : M.Domain}
     obtain_dep ⟨r,zr⟩ := (cone.domain z).mp zj
     obtain_dep ⟨_,g,zg,κb⟩ := (read j b).mp jb
     have eq := diag.map_unique_l Z zg ((legs z r).mp zr).2
-    obtain_dep ⟨U,cut⟩ := ZF.exists_restriction Z I F j
+    obtainₛ U, cut := ⟪F ↾ j⟫ using I
     have us : M.IsOrdinalValuedSequence I U j := by
       refine ⟨⟨lim.1,⟨cut.1,fun i a b ia ib => fn.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩,?_⟩,?_⟩
       · intro i
@@ -109,12 +109,11 @@ theorem co_history_critical_continuous_l {ω α T Q G z c X R κ F : M.Domain}
     (limitStep jα lim jb (fun k _ => all k)).2⟩
 
 /-- 从给定传递历史的原后继证书恢复实际滤子及临界点变化。 -/
-theorem co_history_successor_data_l {ω α T Q G z c X R κ J P H F i k g a : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
+theoremₛ co_history_successor_data_l {ω α T Q G z c X R κ J P H F i k g a}
+    (hw diag zc) (root : Co_row_d Z ω c X R κ J P)
+    (stage)
     (steps : Il_input_successors_d Z ω α Q G z κ J H)
-    (read : ∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p)
+    (read)
     (sk : M.SuccessorOf k i) (ig : It_map_d G i k g) (ia : Rd_entry_d i a F) :
     ∃ p W U b, It_map_d G z i p ∧ Rd_entry_d P W p ∧ Rd_entry_d k U H ∧
       Rd_entry_d k b F ∧ Rd_entry_d a b g ∧ M.mem a b ∧
@@ -137,12 +136,8 @@ theorem co_history_successor_data_l {ω α T Q G z c X R κ J P H F i k g a : M.
   exact_pack ⟨p,W,U,b,zp,pW,ku,(read k b).mpr ⟨kα,q,zq,κb⟩,ab,lt,fix,sub,seed⟩
 
 /-- 真实传递历史的临界点表严格递增且连续，每条原箭头固定其源临界点以下的序数。 -/
-theorem co_history_geometry_l {ω α T Q G z c X R κ J P H : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G) :
+theoremₛ co_history_geometry_l ..
+    (hw diag linear zero zc root stage steps limits) :
     ∃ F, M.IsIncreasingOrdinalSequence I F α ∧
       (∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p) ∧
       (∀ i j f a x, It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f) ∧
@@ -164,12 +159,8 @@ theorem co_history_geometry_l {ω α T Q G z c X R κ J P H : M.Domain}
   exact ⟨F,inc,read,fix,cont⟩
 
 /-- 原临界点表及其尾腿固定性。 -/
-theorem co_history_regular_l {ω α T Q G z c X R κ J P H : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G) :
+theoremₛ co_history_regular_l ..
+    (hw diag linear zero zc root stage steps limits) :
     ∃ F, M.IsIncreasingOrdinalSequence I F α ∧
       (∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p) ∧
       ∀ i j f a x, It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f := by
@@ -178,12 +169,8 @@ theorem co_history_regular_l {ω α T Q G z c X R κ J P H : M.Domain}
 
 /-- 在给定的实际传递历史中，任一后继滤子可由起始于该步源行的末腿读取。
     后继目标的临界点严格更大，所以所有后续箭头都固定用来读取的旧临界点。 -/
-theorem co_history_terminal_filter_l {ω α T Q G z c X R κ J P H : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G) :
+theoremₛ co_history_terminal_filter_l ..
+    (hw diag linear zero zc root stage steps limits) :
     ∀ i k l p r a W, M.SuccessorOf k i → It_map_d G z i p → It_map_d G i l r →
       Rd_entry_d i k T → Rd_entry_d k l T → Rd_entry_d κ a p → Rd_entry_d P W p →
       ∃ U, Rd_entry_d k U H ∧ M.MemberSubset U W ∧
@@ -214,13 +201,8 @@ theorem co_history_terminal_filter_l {ω α T Q G z c X R κ J P H : M.Domain}
   exact (n.member_l I Z hw sv so (fix k l f b a kf kb lt) vy').symm.trans (seed A v AW Av)
 
 /-- 末腿、末载体和源幂集已在加强模型中时，通过一次有界分离实际取回该步的原滤子。 -/
-theorem co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a W e Y S d D L : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)
-    (sk : M.SuccessorOf k i) (zp : It_map_d G z i p) (ir : It_map_d G i l r)
+theoremₛ co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a W e Y S d D L}
+    (hw diag linear zero zc root stage steps limits sk) (zp : It_map_d G z i p) (ir : It_map_d G i l r)
     (ik : Rd_entry_d i k T) (kl : Rd_entry_d k l T) (κa : Rd_entry_d κ a p) (pW : Rd_entry_d P W p)
     (le : Rd_entry_d l e Q) (target : Smdl_d I e Y S)
     (trD : M.TransitiveSet D) (dst : Smem_d I d D L)
@@ -254,14 +236,13 @@ theorem co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a W e
   exact ⟨U,ku,eq ▸ cD⟩
 
 /-- 在含 ω₁ 末行的真实历史中，构造临界点 club，且根临界点的末像精确等于 ω₁。 -/
-theorem co_history_omega_height_l {ω Ω α T Q G z c X R κ : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal Ω) (Ωα : M.mem Ω α)
-    (diag : It_diagram_d I ω α T Q G) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q)
+theoremₛ co_history_omega_height_l {ω Ω α T Q G z c X R κ}
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal Ω) (Ωα : M.mem Ω α)
+    (diag linear zero zc)
     (src : Smem_d I c X R) (tr : M.TransitiveSet X) (κX : M.mem κ X) (oκ : M.IsOrdinal κ)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
+    (stage)
     (count : ∀ i c X R, M.mem i Ω → Rd_entry_d i c Q → Smem_d I c X R → M.CardinalLessOrEqual I X ω)
-    (limits : Il_input_limits_d Z α Q G)
+    (limits)
     (succ : ∀ i j g p a b, M.SuccessorOf j i → It_map_d G i j g → It_map_d G z i p →
       Rd_entry_d κ a p → Rd_entry_d a b g → M.mem a b ∧ ∀ x, M.mem x a → Rd_entry_d x x g) :
     ∃ F U C r, M.IsRestrictionOf I U F Ω ∧ M.IsRangeOf I C U ∧ Oc_club_d Ω C ∧

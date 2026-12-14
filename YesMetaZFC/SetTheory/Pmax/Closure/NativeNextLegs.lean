@@ -15,9 +15,9 @@ private set_predicate Cl_leg_pick_d / cl_leg_pick_m (ω N N' j i f) in W using K
 
 /-- 所有箭头是原共同箭头的实际限制。利用工作条件已有的幂集、分离和分支，
     逐行回收背景的完整初等性，再在同一条件内统一选取整列。 -/
-theorem cl_native_next_legs_l (Z : M.Models ZF) (K : W.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_native_next_legs_l (Z : M.Models ZF) (K : W.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    (wf : WellFounded M.mem) (sep : Sep_schema_d W) {ω κ B C z E δ a F N J X β b F' N' J' V j : W.Domain}
+    (wf : WellFounded M.mem) (sep : Sep_schema_d W) {ω κ B C z E δ a F N J X β b F' N' J' V j}
     (hw : W.IsOmega ω) (nw : M.IsOmega (e ω)) (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ)
     (sub : W.MemberSubset ω κ) (power : W.IsPowerSetOf B κ) (codes : Scode_d (kp_pair_l K) ω C)
     (uniform : Sc_uniform_schema_d W ω) (old : Cl_countable_rows_native_d K ω z δ a E F N J X)

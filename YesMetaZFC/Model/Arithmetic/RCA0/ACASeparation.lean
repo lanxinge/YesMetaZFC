@@ -14,7 +14,7 @@ open Logic FirstOrder Logic.Arithmetic.Recursive.Oracle PA.Scott
 set_option autoImplicit false
 
 /-- 每个实数都属于某个遗漏其跳跃的可数 Scott 集。 -/
-theorem wkl_omits_jump_m (X : Nat → Bool) :
+theoremₛ wkl_omits_jump_m (X : Nat → Bool) :
     ∃ F, Scott_d F ∧ countable_d F ∧ F X ∧ ¬Family_d F (Jump.jump_d X) := by
   by_cases existsJ : ∃ J : Nat → Bool, ∀ i, Jump.jump_d X i ↔ J i=true
   · obtain ⟨J, eJ⟩ := existsJ
@@ -26,7 +26,7 @@ theorem wkl_omits_jump_m (X : Nat → Bool) :
   · obtain_dep ⟨F, hS, count, cover⟩ := countable_cover_m (fun _ => X)
     exact ⟨F, hS, count, cover 0, fun ⟨J, _, e⟩ => existsJ ⟨J, e⟩⟩
 
-theorem wkl_not_aca_m (X : Nat → Bool) : ∃ (F : (Nat → Bool) → Prop) (hF : ∃ Y, F Y), countable_d F ∧ F X ∧
+theoremₛ wkl_not_aca_m (X) : ∃ (F : (Nat → Bool) → Prop) (hF : ∃ Y, F Y), countable_d F ∧ F X ∧
     Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ∧
     ¬Theory.Models (omega_l hF) Logic.Arithmetic.ACA0.theory_m := by
   obtain_dep ⟨F, hS, count, hx, miss⟩ := wkl_omits_jump_m X
@@ -34,7 +34,7 @@ theorem wkl_not_aca_m (X : Nat → Bool) : ∃ (F : (Nat → Bool) → Prop) (hF
   exact miss (((ACA0.omega_aca_iff_jump_m _).mp h).2 X hx)
 
 /-- 可数的初始实数族可整体保留，同时使新模型不满足 ACA₀。 -/
-theorem countable_strict_extension_m {F : (Nat → Bool) → Prop} (hc : countable_d F) :
+theoremₛ countable_strict_extension_m {F} (hc : countable_d F) :
     ∃ (G : (Nat → Bool) → Prop) (hG : ∃ Y, G Y), countable_d G ∧ (∀ X, F X → G X) ∧
       Theory.Models (omega_l hG) Logic.Arithmetic.WKL0.theory_m ∧ ¬Theory.Models (omega_l hG) Logic.Arithmetic.ACA0.theory_m := by
   obtain ⟨e, he⟩ := hc
@@ -47,7 +47,7 @@ theorem countable_strict_extension_m {F : (Nat → Bool) → Prop} (hc : countab
   have same : R k = X := congrArg Subtype.val ek
   exact same ▸ ideal.down_m Z (R k) hz (Prim.row_m R k).rec_m
 
-theorem range_independent_m :
+theoremₛ range_independent_m :
     (¬Derives Logic.Arithmetic.WKL0.theory_m [] Logic.Arithmetic.ACA0.Range.range_m) ∧
     (¬Derives Logic.Arithmetic.WKL0.theory_m [] (.neg Logic.Arithmetic.ACA0.Range.range_m)) := by
   constructor

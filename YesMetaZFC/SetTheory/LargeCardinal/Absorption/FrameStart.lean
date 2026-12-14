@@ -14,11 +14,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ag_absorb_start_l {Ω c X R cY Y S θ π} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I cY Y S) (embed : Smap_d I Ω c cY X Y π)
-    {ω o δ B Z A W : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {ω o δ B Z A W}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (empty : ∀ x, ¬ (smdl_structure_l I (R := R) certificate.model.2.1).mem x o)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ)
@@ -91,11 +91,11 @@ theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω
     fun x fx => absorb p.Q.val x (fun _ h => h) smallQ fx⟩
 
 /-- 首次吸收实际完成一个坐标，并返回下一轮所需的模型、返回因子和背景泛型集合。 -/
-theorem ag_absorb_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ag_absorb_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I cY Y S) (embed : Smap_d I Ω c cY X Y π)
-    {ω o δ B Z A W : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {ω o δ B Z A W}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (empty : ∀ a, ¬ (smdl_structure_l I (R := R) certificate.model.2.1).mem a o)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ)
@@ -157,11 +157,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_frame_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ab_frame_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I cY Y S) (embed : Smap_d I Ω c cY X Y π)
-    {ω A : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {ω A}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) ω A)
     (fx : Fn0_d Ω Ω x) :
@@ -182,7 +182,7 @@ theorem ab_frame_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega �
   obtain_dep ⟨ω₀,Z,hw',above,_,_,rank,_⟩ := wd
   have ew := hw'.eq_l native.1 hw
   have letters := ZF.v_ordinal_mem_l J native rank (ew ▸ above)
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native J sequence.function sequence.domain
+  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
   have fa : N.IsSetFunctionFromTo J A ω W := ⟨sequence.function,sequence.domain,fun i hi => by
     obtain ⟨δ,edge⟩ := (sequence.domain i).mp hi
     exact ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩

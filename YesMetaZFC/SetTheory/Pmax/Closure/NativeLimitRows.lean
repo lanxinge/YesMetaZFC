@@ -24,7 +24,7 @@ noncomputable def Cl_native_limit_move_d {M : Structure.{u}} (k : M.Models KP)
 
 /-- 用同一批实际极限列和共同入腿恢复参数、临界点、模型及理想列。
     普通档案逐行取自晚行。自然数编号时另外返回可数行表。 -/
-theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
     {ω₀ z₀ E S F α ν : W[P.src,P.R].Domain}
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E.val)

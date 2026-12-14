@@ -14,7 +14,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 小秩模型中的实数检查子集名字、有限配对和检查名字共同覆盖所有 sharp 任务。
     池由地面分离形成，故在选择 H 之前就已固定。 -/
-theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
+theoremₛ cr_task_name_pool_l {ω P θ V c R}
     (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (rank : V_d I θ V) (lim : M.IsLimitOrdinal θ) (src : Smem_d I c V R)
     (native : (smdl_structure_l I (R := R) src.1.2.1).Models ZF) (wV : M.mem ω V) (pV : M.mem P V) :
@@ -32,11 +32,7 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
   have fi : Function.Injective f := fun _ _ eq => Subtype.ext eq
   have ff := smem_full_l I src tr
   have fm {a b : L.Domain} : M.mem (f a) (f b) ↔ L.mem a b := image_member_l f fi ff
-  let ρ : Env M 1 := ⟨fun _ => P,fun _ => V⟩
-  let φ : UnarySchema 1 := { code := closedₛ name_m (.bound 1) .newest }
-  obtain_dep ⟨W,sep⟩ := ZF.separation_exists_d z φ ρ V
-  have pool s : M.mem s W ↔ M.mem s V ∧ Name_d M P s :=
-    (sep s).trans (and_congr_right fun _ => readₛ name_sat_l M z.1 (ρ.push s) (.bound 1) .newest)
+  obtainₛ W, pool := ⟪s ∈ V | Name_d(P, s)⟫
   refine ⟨W,fun s hs => ((pool s).mp hs).1,fun s hs => ((pool s).mp hs).2,?_⟩
   intro R' b G O gen E w A J wval real tasks t ht
   let zE := preserves_zf_l O z gen
@@ -82,7 +78,7 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
     obtain_dep ⟨r,qr⟩ := name_value_l (R := R') (z := b) (U := G)
       (nkpair_name_l M z (qval_name_l ax) (qval_name_l dy) pq)
     exact ⟨q,kpair_unique_l E zE.1 (nkpair_val_l O z gen pq ax dy qr) pair ▸ qr⟩
-  obtain_dep ⟨U,prod⟩ := ZF.exists_cartesianProduct native K w₀ w₀
+  obtainₛ U, prod := ⟪w₀ × w₀⟫ using K
   obtain ⟨W₀,pool₀⟩ := ck_pool_exists_l native ((fm (a := p₀) (b := P₀)).mp pP) U
   have wp := Smem_d.check_pool_l z src tr rank native pool₀
   have prodM := image_product_l (hEN := z.1) (hPN := KP.exists_pair kp) f fi ff prod
@@ -164,7 +160,7 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
 
 /-- club 与序数枚举图只需旧的序数或平方作界。检查子集名字在低秩源内形成，
     原 H 的实际值可沿同一名字递归进入共同模型。 -/
-theorem cr_capture_bounded_value_l {F : Structure.{v}} (zF : F.Models ZF)
+theoremₛ cr_capture_bounded_value_l {F : Structure.{v}} (zF : F.Models ZF)
     {P R b μ V c S d : M.Domain} (rank : V_d I μ V) (lim : M.IsLimitOrdinal μ) (src : Smem_d I c V S)
     (native : (smdl_structure_l I (R := S) src.1.2.1).Models ZF) (PV : M.mem P V) (dV : M.mem d V)
     (acc : Acc M.mem V) (O : Cond_order_d M P R b) {G : M.Domain → Prop} (gen : Generic_d M P R b G)
@@ -200,18 +196,11 @@ theorem cr_capture_bounded_value_l {F : Structure.{v}} (zF : F.Models ZF)
   exact ⟨τ,τV,τx,val⟩
 
 /-- 原 H 扩张的实际 club 和枚举图，在比较高度低于秩界时一起进入共同传递模型。 -/
-theorem cr_capture_sharp_club_l {F : Structure.{v}} (zF : F.Models ZF)
-    {P R b μ V c S : M.Domain} (rank : V_d I μ V) (lim : M.IsLimitOrdinal μ) (src : Smem_d I c V S)
-    (native : (smdl_structure_l I (R := S) src.1.2.1).Models ZF) (PV : M.mem P V)
-    (acc : Acc M.mem V) (O : Cond_order_d M P R b) {G : M.Domain → Prop} (gen : Generic_d M P R b G)
-    (e : M.Domain → (extension_l M z P R b G).Domain) (base : ∀ a, Gval_d M P R b G a (e a))
-    (i : M.Domain → F.Domain) (ii : Function.Injective i)
-    (fi : ∀ a y, F.mem y (i a) ↔ ∃ x, M.mem x a ∧ i x = y)
-    (j : (extension_l M z P R b G).Domain → F.Domain)
-    (fj : ∀ a y, F.mem y (j a) ↔ ∃ x, (extension_l M z P R b G).mem x a ∧ j x = y)
-    {H T : F.Domain} (hH : F.MemberSubset H (i P)) (hits : ∀ p, G p ↔ F.mem (i p) H)
-    (tr : F.TransitiveSet T) (HT : F.mem H T) (fixed : ∀ a, M.mem a V → F.mem (i a) T)
-    {nt : Nonempty {x // F.mem x T}} (zT : (rt_model_l T nt).Models ZF)
+theoremₛ cr_capture_sharp_club_l {F : Structure.{v}} (zF)
+    {P R b μ V c S : M.Domain} (rank lim) (src : Smem_d I c V S)
+    (native PV acc O) {G : M.Domain → Prop} (gen e base i ii fi j fj)
+    {H T : F.Domain} (hH hits tr HT fixed)
+    {nt : Nonempty {x // F.mem x T}} (zT)
     {ω A δ D K g : (extension_l M z P R b G).Domain}
     (δμ : (extension_l M z P R b G).mem δ (e μ))
     (sharp : Cr_sharp_at_d (preserves_zf_l O z gen) ω A δ D K g) : F.mem (j K) T ∧ F.mem (j g) T := by
@@ -228,7 +217,7 @@ theorem cr_capture_sharp_club_l {F : Structure.{v}} (zF : F.Models ZF)
   have capture {b : M.Domain} {x : E.Domain} (bV : M.mem b V) (hx : E.MemberSubset x (e b)) : F.mem (j x) T :=
     (cr_capture_bounded_value_l z zF rank lim src native PV bV acc O gen e base i ii fi j fj hH hits tr HT fixed zT hx).elim
       fun _ h => h.2.2
-  obtain_dep ⟨b,prod⟩ := ZF.exists_cartesianProduct z I a a
+  obtainₛ b, prod := ⟪a × a⟫ using I
   have bV := ZF.v_product_mem_l I z rank lim aV aV prod
   have prod' := image_product_l (hEN := zE.1) (hPN := KP.exists_pair (ZF.modelsKP zE)) e ei ef prod
   refine ⟨capture aV club.1.1,capture bV ?_⟩
@@ -238,21 +227,19 @@ theorem cr_capture_sharp_club_l {F : Structure.{v}} (zF : F.Models ZF)
   exact (prod' v).mpr ⟨x,en.input_mem_of_pairMember entry,y,club.1.1 y (en.output_mem_of_pairMember entry),pair⟩
 
 /-- 从实际秩段生成任务名池，同时捕获右侧两张 club 资料。最终比较只在共同模型里用正则性。 -/
-theorem cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN : N.Models ZF) (zF : F.Models ZF)
+theoremₛ cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN : N.Models ZF) (zF)
     {P R b μ V c S θ V₀ c₀ S₀ w σw σA σδ : M.Domain} {G : M.Domain → Prop}
-    (O : Cond_order_d M P R b) (gen : Generic_d M P R b G)
+    (O gen)
     (rank : V_d I μ V) (lim : M.IsLimitOrdinal μ) (src : Smem_d I c V S)
-    (native : (smdl_structure_l I (R := S) src.1.2.1).Models ZF) (PV : M.mem P V) (acc : Acc M.mem V)
+    (native PV acc)
     (θμ : M.mem θ μ) (small : V_d I θ V₀) (lim₀ : M.IsLimitOrdinal θ) (src₀ : Smem_d I c₀ V₀ S₀)
     (native₀ : (smdl_structure_l I (R := S₀) src₀.1.2.1).Models ZF)
     (hw : M.IsOmega w) (w₀V : M.mem w V₀) (p₀V : M.mem P V₀)
-    (e : M.Domain → (extension_l M z P R b G).Domain) (base : ∀ a, Gval_d M P R b G a (e a))
-    (i : M.Domain → F.Domain) (ii : Function.Injective i) (fi : ∀ a y, F.mem y (i a) ↔ ∃ x, M.mem x a ∧ i x = y)
+    (e base i ii fi)
     (l : N.Domain → F.Domain) (li : Function.Injective l) (fl : ∀ a y, F.mem y (l a) ↔ ∃ x, N.mem x a ∧ l x = y)
-    (j : (extension_l M z P R b G).Domain → F.Domain) (ji : Function.Injective j)
-    (fj : ∀ a y, F.mem y (j a) ↔ ∃ x, (extension_l M z P R b G).mem x a ∧ j x = y)
-    {H T : F.Domain} (hH : F.MemberSubset H (i P)) (hits : ∀ p, G p ↔ F.mem (i p) H)
-    (tr : F.TransitiveSet T) (HT : F.mem H T) (fixed : ∀ a, M.mem a V → F.mem (i a) T)
+    (j) (ji : Function.Injective j)
+    (fj)
+    {H T : F.Domain} (hH hits tr HT fixed)
     {nt : Nonempty {x // F.mem x T}} (zt : (rt_model_l T nt).Models ZF)
     {ω₀ A₀ δ₀ d₀ H₀ g₀ : N.Domain} {A δ d H₁ g₁ : (extension_l M z P R b G).Domain}
     (wv : Qval_d M P R b G σw (e w)) (av : Qval_d M P R b G σA A) (dv : Qval_d M P R b G σδ δ)
@@ -260,7 +247,7 @@ theorem cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN : 
     (wT : F.mem (l ω₀) T) (aT : F.mem (l A₀) T) (δT : F.mem (l δ₀) T)
     (reg : (rt_model_l T nt).IsRegularCardinal (kp_pair_l (ZF.modelsKP zt)) ⟨l δ₀,δT⟩)
     (regH : (extension_l M z P R b G).IsRegularCardinal (kp_pair_l (ZF.modelsKP (preserves_zf_l O z gen))) δ)
-    (δμ : (extension_l M z P R b G).mem δ (e μ))
+    (δμ)
     (left : Cr_sharp_at_d zN ω₀ A₀ δ₀ d₀ H₀ g₀)
     (right : Cr_sharp_at_d (preserves_zf_l O z gen) (e w) A δ d H₁ g₁)
     (H₀T : F.mem (l H₀) T) (g₀T : F.mem (l g₀) T) :

@@ -31,7 +31,7 @@ noncomputable def interpretation : Interpretation S ℒ where
   function := functionGraph
   relation := PureSequenceStage.interpretation.relation
 
-theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.minimumDifference]
     (PureSequenceStage.functional hℳ) ?_ ?_
@@ -47,11 +47,11 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
-theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes .. (hℳ) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
-theorem transfer_from_sequence {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {parameters : SortContext S} (spec : Formula S [] parameters)
+theoremₛ transfer_from_sequence .. (hℳ)
+    {parameters} (spec : Formula S [] parameters)
     (hTranslate : openFormula interpretation spec = openFormula PureSequenceStage.interpretation spec)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     spec.satisfies (templateEnv args : Env (PureSequenceStage.expansion hℳ).model [] parameters) ↔
@@ -59,7 +59,7 @@ theorem transfer_from_sequence {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mo
   balance [transfer_regraph, PureSequenceStage.realizes hℳ, realizes hℳ]
 
 /-- 其余函数仍实现同一纯图；用图的唯一性比较选择值。 -/
-theorem function_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ function_preserved .. (hℳ)
     (symbol : Nonlogical.BasicSetTheory.FunctionSymbol) (hSymbol : symbol ≠ .minimumDifference)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureSequenceStage.expansion hℳ).function symbol args := by
@@ -70,14 +70,14 @@ theorem function_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models
     · simp [hSymbol]
   balance [function_regraph, PureSequenceStage.realizes, realizes]
 
-theorem relation_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ relation_preserved .. (hℳ)
     (symbol : Nonlogical.BasicSetTheory.RelationSymbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureSequenceStage.expansion hℳ).relation symbol args := by
   balance [relation_regraph, PureSequenceStage.realizes, realizes, Eq.refl]
 
 /-- 新的选择值在原 guard 下逐参数满足原最小差异点规格。 -/
-theorem minimum_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ minimum_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ)
     {relation carrier target first second : Carrier ℳ}
     (hOrder : (expansion hℳ).relation .isWellOrder (.cons relation (.cons carrier .nil)))
     (hFirst : (expansion hℳ).relation .isMapping (.cons first (.cons carrier (.cons target .nil))))
@@ -93,8 +93,8 @@ theorem minimum_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mod
     (transfer_from_sequence hℳ _ rfl (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil))))))
 
 /-- 任意源项与任意环境上的原定义实例。 -/
-theorem definition_instance_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {bound free : SortContext S} (env : Env (expansion hℳ).model bound free)
+theoremₛ definition_instance_correct .. (hℳ)
+    {bound free} (env : Env (expansion hℳ).model bound free)
     (relation carrier target first second output : Term S bound free s) :
     (Nonlogical.BasicSetTheory.minimum_difference_definition_instance relation carrier target first second output).satisfies env := by
   intro hGuard

@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 只用有界公式和背景模型的自然数归纳固定所有内部自然数。 -/
-theorem Spred_s0map_d.nat_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j : M.Domain}
+theoremₛ Spred_s0map_d.nat_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j}
     (hw : M.IsOmega ω) (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R)
     (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
@@ -58,11 +58,8 @@ private set_predicate Ra_fe_d / ra_fe_m (n P G) in M using k,k.1 :=
   ⟪fn0_sat_l(n,P,G) ∧ ∀ x ∈ P, ∃ i ∈ n, rd_entry0_sat_l(i,x,G)⟫
 
 /-- 低层的有界图逐点搬运有限枚举，给出像集的全部成员。 -/
-theorem Spred_s0map_d.finite_image_l (Z : M.Models ZF) {ω X A c R Y B d S j P Q : M.Domain}
-    (hw : M.IsOmega ω) (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R)
-    (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Rd_closed_d X) (nt : M.MemberSubset ω X)
+theoremₛ Spred_s0map_d.finite_image_l (Z) {ω X A c R Y B d S j P Q}
+    (hw sx sy f tx ty) (cl : Rd_closed_d X) (nt)
     (pq : Rd_entry_d P Q j) (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) :
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω Q ∧ (∀ y, M.mem y Q ↔ ∃ x, M.mem x P ∧ Rd_entry_d x y j) := by
   let k := ZF.modelsKP Z
@@ -105,11 +102,9 @@ theorem Spred_s0map_d.finite_image_l (Z : M.Models ZF) {ω X A c R Y B d S j P Q
     exact (dst.1.bound_l (arrow ix xy)).2
 
 /-- 有限语法数据与固定程序常数都在 Vω 中，由实际有界嵌入逐点固定。 -/
-theorem Spred_s0map_d.hf_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j V : M.Domain}
-    (hw : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) ω V)
-    (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Rd_closed_d X) (nt : M.MemberSubset ω X) :
+theoremₛ Spred_s0map_d.hf_fixed_l (Z) {ω X A c R Y B d S j V}
+    (hw) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) ω V)
+    (sx sy f tx ty cl nt) :
     ∀ x, M.mem x V → Rd_entry_d x x j := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

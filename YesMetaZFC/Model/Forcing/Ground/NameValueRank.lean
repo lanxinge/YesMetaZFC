@@ -21,7 +21,7 @@ end Syntax
 variable {M : Structure.{u}}
 
 /-- 单个低秩名称的原有支撑可截到包含该名称的传递秩层。 -/
-theorem np_small_support_l (hZF : M.Models ZF) {m V B t : M.Domain}
+theoremₛ np_small_support_l (hZF : M.Models ZF) {m V B t}
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) m V) (limit : M.IsLimitOrdinal m)
     (ht : M.mem t V) (name : Name_d M B t) :
     ∃ S, M.mem S V ∧ M.mem t S ∧ Supp_d M B S := by
@@ -33,10 +33,7 @@ theorem np_small_support_l (hZF : M.Models ZF) {m V B t : M.Domain}
   have hX := ZF.v_mem_l I hZF rankX rank hβ
   have tr := v_transitive_l I rankX
   obtain_dep ⟨S,htS,supp⟩ := name
-  let φ : UnarySchema 1 := { code := .mem 0 1 }
-  let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-  obtain_dep ⟨W,sep⟩ := ZF.separation_exists_d hZF φ ρ X
-  have read a : M.mem a W ↔ M.mem a X ∧ M.mem a S := sep a
+  obtainₛ W, read := ⟪a ∈ X | a ∈ S⟫
   refine ⟨W,v_subset_mem_l I rank hX (fun a ha => ((read a).mp ha).1),
     (read t).mpr ⟨htX,htS⟩,?_⟩
   intro a ha p hp
@@ -49,7 +46,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任何名字的实际取值留在同一旧序数给出的秩界内。 -/
-theorem name_value_rank_l {δ X B R z b : M.Domain} (rank : V_d I δ X) (O : Cond_order_d M B R z)
+theoremₛ name_value_rank_l {δ X B R z b : M.Domain} (rank : V_d I δ X) (O : Cond_order_d M B R z)
     {G : M.Domain → Prop} (g : Generic_d M B R z G) (gb : G b)
     (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
@@ -73,11 +70,7 @@ theorem name_value_rank_l {δ X B R z b : M.Domain} (rank : V_d I δ X) (O : Con
     have h := ei rs
     subst r
     exact ⟨α,((rf s α).mp ra).2,eq⟩
-  let ρ : Env E 2 := ⟨Fin.cases (e F) (fun _ => D),fun _ => D⟩
-  let φ : UnarySchema 2 := {code := closedₛ (nv_bad_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)}
-  have sat s : φ.denote ρ s ↔ Nv_bad_d J D (e F) s := readₛ nv_bad_sat_l J ZE.1 ..
-  obtain_dep ⟨K,sep⟩ := ZF.separation_exists_d ZE φ ρ (e S)
-  have bad s := (sep s).trans (and_congr_right fun _ => sat s)
+  obtainₛ K, bad := ⟪s ∈ (e S) | Nv_bad_d(D, ⌜e F⌝ₛ, s)⟫ using J
   have empty : ∀ s, ¬ E.mem s K := by
     intro s sk
     obtain_dep ⟨a,aK,least⟩ := entry_min_l ZE ⟨s,sk⟩

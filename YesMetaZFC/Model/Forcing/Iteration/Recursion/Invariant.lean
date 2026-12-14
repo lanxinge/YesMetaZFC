@@ -16,8 +16,8 @@ noncomputable def row_invariant_s {n} (φ : BinarySchema (n+4)) (k : Bool) : Una
     (Definitional.TermVector.boundParameters (n+2) 2) .newest (.bound 1))
     (.existsE (.existsE (row_good_m k (.bound 5) (.bound 4) (.bound 2) (.bound 3) (.bound 1) .newest)))) }
 
-theorem row_invariant_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) (ω e α) :
+theoremₛ row_invariant_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) ω e α :
     (row_invariant_s φ k).denote (row_op_env_l ρ ω e) α ↔
       ∀ S, M.IsRecursiveSequence I (Row_op_d I k ω e φ ρ) S α → ∃ F H, Row_good_d I k ω e S α F H := by
   have ho : (row_op_s φ k).denote (row_op_env_l ρ ω e) = Row_op_d I k ω e φ ρ :=
@@ -45,14 +45,14 @@ variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
 omit hZF in
-theorem successor_not_union_l {δ α} (hα : M.IsOrdinal α) (hδ : M.SuccessorOf δ α)
+theoremₛ successor_not_union_l {δ α} (hα : M.IsOrdinal α) (hδ : M.SuccessorOf δ α)
     (h : M.IsUnionOf δ δ) : False := by
   obtain_dep ⟨β, hβ, hαβ⟩ := (h α).mp hδ.predecessor_mem
   rcases (hδ β).mp hβ with hβα | hβα
   · balance [hα.wellOrder.linear.irrefl, hα.transitive]
   · balance [hα.wellOrder.linear.irrefl, Iff.mp, hβα]
 
-theorem row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F H e}
+theoremₛ row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F H e}
     (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e) (hSupp : Row_system_supp_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω F) :
     ∃ D V, Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V ∧
@@ -81,7 +81,7 @@ theorem row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F H e
     · exact (row_limit_unique_l (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) hZF.1 h' hSpec).2
 
 omit hZF in
-theorem row_op_decode_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e S c δ F H}
+theoremₛ row_op_decode_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e S c δ F H}
     (h : Row_good_d (kpair_interpretation_l M hE hP) k ω e S δ F H) (hc : Row_op_d (kpair_interpretation_l M hE hP) k ω e φ ρ S c) :
     ∃ D V, Row_action_d (kpair_interpretation_l M hE hP) φ k ρ ω δ F H e D V ∧ KPair_d M c D V := by
   rcases hc with ⟨δ', F', H', D, V, h', ha, hc⟩ | ⟨hn, _⟩
@@ -92,8 +92,8 @@ theorem row_op_decode_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
   · exact False.elim (hn ⟨δ, F, H, h⟩)
 
 /-- 对任意集合输入全定义；合法历史给出真正迭代阶段，无效历史只返回空集。 -/
-theorem row_op_total_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e}
-    (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ) (S : M.Domain) :
+theoremₛ row_op_total_l .. {φ} {ρ} {k ω e}
+    (hω hRule) (S : M.Domain) :
     ∃ c, Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c ∧ ∀ c', Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c' → c' = c := by
   classical
   by_cases hg : ∃ δ F H, Row_good_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e S δ F H
@@ -105,15 +105,15 @@ theorem row_op_total_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e}
     obtain_dep ⟨hd, hv⟩ := hu D' V' ha'
     subst D'; subst V'
     exact kpair_unique_l M hZF.1 hc' hc
-  · obtain_dep ⟨c, hc⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  · obtainₛ c, hc := ⟪∅[M]⟫
     refine ⟨c, Or.inr ⟨hg, hc⟩, fun c' h' => ?_⟩
     rcases h' with ⟨δ, F, H, _, _, hh, _⟩ | ⟨_, hc'⟩
     · exact False.elim (hg ⟨δ, F, H, hh⟩)
     · exact hZF.1.eq_of_same_members c' c (fun x => ⟨fun h => False.elim (hc' x h), fun h => False.elim (hc x h)⟩)
 
 /-- 真实递归轨迹上的一步同时返回实际偏序对与全部阶段保持性质。 -/
-theorem row_op_extend_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e S c δ F H}
-    (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
+theoremₛ row_op_extend_l .. {φ} {ρ} {k ω e S c δ F H}
+    (hω hRule)
     (h : Row_good_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e S δ F H) (hc : Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c) :
     ∃ D V, KPair_d M c D V ∧ Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V := by
   obtain_dep ⟨D, V, ha, he, hu⟩ := row_action_l hZF hω hRule h.2.2.1 h.2.2.2
@@ -137,7 +137,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_recursive_good_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e α S}
+theoremₛ row_recursive_good_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e α S}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
     (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
     (hRec : M.IsRecursiveSequence (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))

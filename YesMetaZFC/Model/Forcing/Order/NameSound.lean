@@ -12,8 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Nr_link_d.sound_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
-    de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An q' : M.Domain}
+theoremₛ Nr_link_d.sound_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An q'}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω P V : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)

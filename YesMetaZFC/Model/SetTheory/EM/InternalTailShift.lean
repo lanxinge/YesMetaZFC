@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 实际拼接保留两段的递增性，并精确读取首段、尾段的坐标。 -/
-theorem ep_join_l (z : M.Models ZF) {ω H h n a v : M.Domain}
+theoremₛ ep_join_l (z : M.Models ZF) {ω H h n a v}
     (hw : M.IsOmega ω) (hh : M.mem h ω) (hn : M.mem n ω)
     (ha : Ep_tuple_d (kp_pair_l (ZF.modelsKP z)) h H a)
     (hv : Ep_tuple_d (kp_pair_l (ZF.modelsKP z)) n H v)
@@ -61,9 +61,9 @@ theorem ep_join_l (z : M.Models ZF) {ω H h n a v : M.Domain}
       balance [hv.2.2]
 
 /-- 在极限序数内取实际长度为 n 的区间，随后沿任一递增图读出序数列。 -/
-theorem ep_run_l (z : M.Models ZF) {ω κ β H e δ n : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β) (sub : M.MemberSubset β κ)
-    (hd : M.mem δ β) (hn : M.mem n ω)
+theoremₛ ep_run_l (z) {ω κ β H e δ n}
+    (hw) (lim : M.IsLimitOrdinal β) (sub : M.MemberSubset β κ)
+    (hd : M.mem δ β) (hn)
     (en : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
     (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ) :
     ∃ t, Ep_tuple_d (kp_pair_l (ZF.modelsKP z)) n H t ∧ ∀ i x,
@@ -71,26 +71,24 @@ theorem ep_run_l (z : M.Models ZF) {ω κ β H e δ n : M.Domain}
         M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP z)) j δ i ∧ Rd_entry_d j x e := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  let φ : BinarySchema 1 := { code := closedₛ Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1) }
-  let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
-  have sat i j : φ.denote ρ i j ↔ M.IsOrdinalAddition I j δ i :=
-    readₛ Formula.satisfies_isOrdinalAddition_iff I z.1 ..
   have io i (hi : M.mem i n) := (hw.members_areOrdinals kp n hn).mem hi
-  obtain_dep ⟨f,ff,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := n) (target := β)
-    (fun i hi => (ZF.ordinalAddition_existsUnique z I δ (io i hi)).imp fun j hj => (sat i j).mpr hj.1)
-    (fun i hi x y hx hy => by
-      obtain_dep ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I δ (io i hi)
-      exact (u x ((sat i x).mp hx)).trans (u y ((sat i y).mp hy)).symm)
-    (fun i x hi hx => ZF.oa_finite_bound_l z I hw lim hd
-      ((hw.isOrdinal kp).transitive n hn i hi) ((sat i x).mp hx))
+  obtainₛ f, ff, graph := ⟪i ∈ n ↦ j ∈ β | Formula.satisfies_isOrdinalAddition_iff(j, δ, i)⟫ using I
+  case total => exact fun i hi => (ZF.ordinalAddition_existsUnique z I δ (io i hi)).imp fun j hj => hj.1
+  case unique =>
+    intro i hi x y hx hy
+    obtain_dep ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I δ (io i hi)
+    exact (u x hx).trans (u y hy).symm
+  case bound =>
+    exact fun i x hi hx => ZF.oa_finite_bound_l z I hw lim hd
+      ((hw.isOrdinal kp).transitive n hn i hi) hx
   obtain_dep ⟨t,ft,comp⟩ := ZF.exists_compositionFunction z I (ff.mono_target_l I sub) en
   have read i x : Rd_entry_d i x t ↔ M.mem i n ∧ ∃ j, M.mem j β ∧ M.IsOrdinalAddition I j δ i ∧ Rd_entry_d j x e := by
     refine (comp i x).trans ⟨?_,?_⟩
     · rintro ⟨_,j,ij,jx⟩
       have h := (graph i j).mp ij
-      exact ⟨h.1,j,ff.output_mem_of_pairMember ij,(sat i j).mp h.2,jx⟩
+      exact ⟨h.1,j,ff.output_mem_of_pairMember ij,h.2,jx⟩
     · rintro ⟨hi,j,_,add,jx⟩
-      exact ⟨hi,j,(graph i j).mpr ⟨hi,(sat i j).mpr add⟩,jx⟩
+      exact ⟨hi,j,(graph i j).mpr ⟨hi,add⟩,jx⟩
   refine ⟨t,⟨fn0_of_function_l kp ft,⟨⟨⟨hw.members_areOrdinals kp n hn,ft.1,ft.2.1⟩,?_⟩,?_⟩⟩,read⟩
   · intro i _ x ix
     obtain_dep ⟨_,j,hj,_,jx⟩ := (read i x).mp ix
@@ -111,7 +109,7 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem ep_eq_read_l (z : M.Models ZF) {ω κ c X u o p l w h n k a b s t j : M.Domain}
+private theoremₛ ep_eq_read_l (z : M.Models ZF) {ω κ c X u o p l w h n k a b s t j}
     (no : M.IsOrdinal n) (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP z)) k h n)
     (ft : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) t k κ)
     (hs : M.IsRestrictionOf (kp_pair_l (ZF.modelsKP z)) a s h)
@@ -140,7 +138,7 @@ private theorem ep_eq_read_l (z : M.Models ZF) {ω κ c X u o p l w h n k a b s 
     exact_pack ⟨a,b,s,t,x,aj,bj,sj,ft,ht,bt,ex,ey⟩
 
 set_option maxHeartbeats 500000 in
-private theorem ep_value_pool_l (z : M.Models ZF) {ω κ c X u o p l w h n k a S : M.Domain} :
+private theoremₛ ep_value_pool_l (z) {ω κ c X u o p l w h n k a S} :
     ∃ R, ∀ v y, Rd_entry_d v y R ↔ M.mem v S ∧ M.mem y κ ∧
       ∃ s, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) s k κ ∧
         M.IsRestrictionOf (kp_pair_l (ZF.modelsKP z)) a s h ∧
@@ -148,37 +146,25 @@ private theorem ep_value_pool_l (z : M.Models ZF) {ω κ c X u o p l w h n k a S
         Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w s y := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  let σ : Env M 13 := ⟨fun i => [ω,κ,c,X,u,o,p,l,w,h,n,k,a].get i,fun _ => a⟩
-  let φ : BinarySchema 13 := {
-    code := closedₛ .existsE (.conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 14) (.bound 4))
-      (.conj (Formula.isRestriction kpair_convention_l (.bound 15) .newest (.bound 12))
-        (.conj (fs_tail_m (𝒞 := kpair_convention_l) (.bound 12) (.bound 13) .newest (.bound 2))
-          (ep_eval_m (.bound 3) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10)
-            (.bound 11) .newest (.bound 1))))) }
-  have read v y : φ.denote σ v y ↔ ∃ s, M.IsSetFunctionFromTo I s k κ ∧
-      M.IsRestrictionOf I a s h ∧ Fs_tail_d I h n s v ∧ Ep_eval_d I ω c X u o p l w s y := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_isFunctionFromTo_iff I z.1,Formula.satisfies_isRestriction_iff I,fs_tail_sat_l I z.1,ep_eval_sat_l I z.1]
-    rfl
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct z I S κ
+  obtainₛ P, prod := ⟪S × κ⟫ using I
   -- 用有界积的分离得到实际关系图。
-  obtain_dep ⟨R,sep⟩ := ZF.separation_exists_d z (UnarySchema.relationMember kpair_convention_l φ) σ P
-  refine ⟨R,fun v y => ⟨?_,?_⟩⟩
-  · rintro ⟨r,vr,hr⟩
-    obtain_dep ⟨hp,hp'⟩ := (sep r).mp hr
-    obtain_dep ⟨v',hv,y',hy,pair⟩ := (prod r).mp hp
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M vr pair
-    obtain_dep ⟨v',y',ab,q⟩ := (Formula.satisfies_relationMember_iff I φ σ r).mp hp'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair ab
-    exact ⟨hv,hy,(read v y).mp q⟩
-  · rintro ⟨hv,hy,h⟩
-    obtain_dep ⟨r,vr⟩ := I.total v y
-    exact ⟨r,vr,(sep r).mpr ⟨(prod r).mpr ⟨v,hv,y,hy,vr⟩,
-      (Formula.satisfies_relationMember_iff I φ σ r).mpr ⟨v,y,vr,(read v y).mpr h⟩⟩⟩
+  obtainₛ R, sep := ⟪r ∈ P | ∃ v y, KPair_d(r, v, y) ∧
+    ∃ s, s :[_] k ⟶ κ ∧ Formula.satisfies_isRestriction_iff(a, s, h) ∧
+      Fs_tail_d(h, n, s, v) ∧ Ep_eval_d(ω, c, X, u, o, p, l, w, s, y)⟫ using I
+  refine ⟨R, fun v y => ⟨?_, ?_⟩⟩
+  · rintro ⟨r, vr, hr⟩
+    obtain_dep ⟨hp, v', y', ab, q⟩ := (sep r).mp hr
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M vr ab
+    obtain_dep ⟨v', hv, y', hy, pair⟩ := (prod r).mp hp
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M vr pair
+    exact ⟨hv, hy, q⟩
+  · rintro ⟨hv, hy, h⟩
+    obtain_dep ⟨r, vr⟩ := I.total v y
+    exact ⟨r, vr, (sep r).mpr ⟨(prod r).mpr ⟨v, hv, y, hy, vr⟩, v, y, vr, h⟩⟩
 
 /-- 同值替换只固定头部和内部模板。任一夹在头部与原尾部之间的同长度序数列都可替换原尾部。 -/
-theorem ep_shift_l (z : M.Models ZF)
-    {ω κ U H e b c X u o p T W l w h n k a v t s x zero : M.Domain}
+theoremₛ ep_shift_l (z)
+    {ω κ U H e b c X u o p T W l w h n k a v t s x zero}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (measure : Nm_measure_d κ U) (hH : M.mem H U)
     (en : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
     (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
@@ -186,7 +172,7 @@ theorem ep_shift_l (z : M.Models ZF)
     (hom : Ep_homogeneous_d (kp_pair_l (ZF.modelsKP z)) ω κ c X u o p T W H)
     (hh : M.mem h ω) (hn : M.mem n ω) (hl : M.mem l T) (hw₀ : M.mem w W)
     (hz : ∀ v, ¬ M.mem v zero) (nz : M.mem zero n)
-    (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP z)) k h n)
+    (add)
     (ha : Ep_tuple_d (kp_pair_l (ZF.modelsKP z)) h H a)
     (hv : Ep_tuple_d (kp_pair_l (ZF.modelsKP z)) n H v)
     (ht : Ep_tuple_d (kp_pair_l (ZF.modelsKP z)) n H t)
@@ -231,15 +217,12 @@ theorem ep_shift_l (z : M.Models ZF)
     (fun by₀ => (ord.mem ((ff ht).output_mem_of_pairMember zy)).transitive b by₀ x xb)
   have oldReg : Ep_reg_d I ω c X u o p l w h s := ⟨x,y,eval,(first tail).mpr zy,xy⟩
   obtain_dep ⟨D,hD,ds⟩ := nu_tail_l z ord measure.ultra measure.nonprincipal measure.complete bc
-  obtain_dep ⟨H',inter⟩ := KP.intersection_exists_d kp H D
+  obtainₛ H', inter := ⟪z ∈ H | z ∈ D⟫
   have hH' := FilterZF.inter_mem_d measure.ultra.1 hH hD inter
-  obtain_dep ⟨F,func⟩ := ZF.exists_functionSpace z I n H
-  let σ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z ψ σ F
+  obtainₛ F, func := ⟪n ⟶ H⟫ using I
+  obtainₛ S, sep := ⟪s ∈ F | Formula.satisfies_isIncreasingOrdinalSequence_iff(s, n)⟫ using I
   have typed s : M.mem s S ↔ Ep_tuple_d I n H s :=
-    (sep s).trans (and_congr ((func s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
-      (readₛ Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
+    (sep s).trans (and_congr ((func s).trans ⟨fn0_of_function_l kp, fn0_function_l kp⟩) Iff.rfl)
   obtain_dep ⟨R,read⟩ := ep_value_pool_l z (ω := ω) (κ := κ) (c := c) (X := X) (u := u) (o := o) (p := p)
     (l := l) (w := w) (h := h) (n := n) (k := k) (a := a) (S := S)
   have ready ξ (hξ : M.mem ξ H') : ∃ f y, M.mem f S ∧ Rd_entry_d zero ξ f ∧ Rd_entry_d f y R ∧ M.mem y ξ := by

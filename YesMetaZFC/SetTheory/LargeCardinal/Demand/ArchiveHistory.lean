@@ -14,8 +14,8 @@ variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 对实际已落下请求的合法回答，同时追加历史和原回合档案集合。 -/
-theorem Td_archive_d.answer_l
-    {Ω c₀ X₀ Da m cN N R z χ cA A RA qA zA L l U V Δ g i D₀ q d H : M.Domain}
+theoremₛ Td_archive_d.answer_l
+    {Ω c₀ X₀ Da m cN N R z χ cA A RA qA zA L l U V Δ g i D₀ q d H}
     (hΩ : M.IsOmega Ω) (hm : M.mem m Ω) (sequence : M.IsSequenceOfLength I Da m)
     (mn : Smdl_d I cN N R) (native : (smdl_structure_l I (R := R) mn.2.1).Models ZF)
     (ma : Smdl_d I cA A RA)
@@ -108,11 +108,11 @@ theorem Td_archive_d.answer_l
   · exact_pack ⟨s,tuple,source,l,V,Δ,g,common,upper,roots,view⟩
 
 /-- 实数阶段的两种所有权都调用原控制，再自动保持完整档案。 -/
-theorem Td_archive_d.digit_l
-    {Ω c₀ X₀ Da cN N R χ z D₀ q : M.Domain}
-    (mn : Smdl_d I cN N R) (native : (smdl_structure_l I (R := R) mn.2.1).Models ZF)
+theoremₛ Td_archive_d.digit_l
+    {Ω c₀ X₀ Da cN N R χ z D₀ q}
+    (mn native)
     (p : Tg_params_d (smdl_structure_l I (R := R) mn.2.1).Domain)
-    {X F L G J σ C i n h : (smdl_structure_l I (R := R) mn.2.1).Domain}
+    {X F L G J σ C i n h}
     (rules : Td_rules_d native p X F L J)
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP native)) false p.ω p.e X F L G J σ C)
     (hi : (smdl_structure_l I (R := R) mn.2.1).mem i p.ω)
@@ -147,19 +147,12 @@ theorem Td_archive_d.digit_l
       (fun x hx hxH => endt.subset_l K (⟨x,hx⟩ : Nn.Domain) hxH)⟩
 
 /-- 同一 II 策略产生下一辅助请求时，全部旧回合仍对应追加后的历史。 -/
-theorem Td_archive_d.aux_l
-    {Ω c₀ X₀ Da cN N R χ z D₀ q : M.Domain}
-    (mn : Smdl_d I cN N R) (native : (smdl_structure_l I (R := R) mn.2.1).Models ZF)
-    (p : Tg_params_d (smdl_structure_l I (R := R) mn.2.1).Domain)
-    {X F L G J σ C i n h : (smdl_structure_l I (R := R) mn.2.1).Domain}
-    (rules : Td_rules_d native p X F L J)
-    (control : Cg_control_d (kp_pair_l (ZF.modelsKP native)) false p.ω p.e X F L G J σ C)
-    (hi : (smdl_structure_l I (R := R) mn.2.1).mem i p.ω)
-    (hn : (smdl_structure_l I (R := R) mn.2.1).mem n p.ω)
-    (hh : (smdl_structure_l I (R := R) mn.2.1).mem h C)
-    (fn : Fn0_d i X h) (div : (smdl_structure_l I (R := R) mn.2.1).IsOrdinalDivision
+theoremₛ Td_archive_d.aux_l
+    ..
+    (mn native p)
+    (rules control hi hn hh fn) (div : (smdl_structure_l I (R := R) mn.2.1).IsOrdinalDivision
       (kp_pair_l (ZF.modelsKP native)) i p.c n p.e)
-    (old : Td_archive_d I Ω c₀ X₀ Ar Sr Da N R χ p.c.val p.e.val p.a.val z h.val D₀ q) :
+    (old) :
     let Nn := smdl_structure_l I (R := R) mn.2.1
     let K := kp_pair_l (ZF.modelsKP native)
     ∃ a t j : Nn.Domain,
@@ -176,15 +169,11 @@ theorem Td_archive_d.aux_l
       (fun x hx hxH => endt.subset_l K (⟨x,hx⟩ : Nn.Domain) hxH)⟩
 
 /-- 非重置指针从完整档案函数实际选中旧行，轮号由完整数字图解码。 -/
-theorem Td_archive_d.select_l
-    {Ω c₀ X₀ Da m cN N R χ z D₀ q : M.Domain}
-    (mn : Smdl_d I cN N R) (native : (smdl_structure_l I (R := R) mn.2.1).Models ZF)
-    (ι : Env (smdl_structure_l I (R := R) mn.2.1) 47)
-    (issued : Formula.satisfies ι td_issued0_m) (ne : ι.bound 23 ≠ ι.bound 1)
+theoremₛ Td_archive_d.select_l
+    {Ω c₀ X₀ Da m cN N R χ z D₀ q}
+    (mn native ι issued) (ne : ι.bound 23 ≠ ι.bound 1)
     (numbers : Rr_layer_d I Ω N R (ι.bound 0).val z)
-    (sequence : M.IsSequenceOfLength I Da m) (index : Rd_entry_d m (ι.bound 19).val z)
-    (old : Td_archive_d I Ω c₀ X₀ Ar Sr Da N R χ
-      (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val z (ι.bound 20).val D₀ q) :
+    (sequence index old) :
     ∃ n r, M.mem n m ∧ Rd_entry_d n (ι.bound 22).val z ∧ Rd_entry_d n r Da ∧
       Td_archive_entry_d I Ω c₀ X₀ Ar Sr N R χ
         (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val z (ι.bound 20).val n r D₀ q := by

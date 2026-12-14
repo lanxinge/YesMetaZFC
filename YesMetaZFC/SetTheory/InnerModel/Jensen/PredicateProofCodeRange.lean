@@ -12,7 +12,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem ra_pc_rud_range_l (k : M.Models KP) {c X A R d Y B S j a b e u v w t : M.Domain}
+private theoremₛ ra_pc_rud_range_l (k : M.Models KP) {c X A R d Y B S j a b e u v w t}
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S)
     (map : Spred_s1map_d I c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (cl : Rd_closed_d X) (f : Rd_sym) (au : M.PairMember I a u j) (bv : M.PairMember I b v j)
@@ -33,7 +33,7 @@ private set_predicate Ra_pc_preimage_d / ra_pc_preimage_m (F j n) in M using I :
   ⟪∀ c x, Pc_at_d(F, n, c, x) → ∃ a, Formula.satisfies_orderedPairMem_iff(a, c, j)⟫
 
 /-- 若某份局部推导的有限序数参数都在像中，推导的值也有原像。 -/
-theorem ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P : M.Domain}
+theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
     (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (hx : Ja_value_d A a X) (hy : Ja_value_d B b Y)
     (ed : Spred_s1_emb_d I X A Y B j) (h : Ra_pc_param_d (ZF.modelsKP Z) ω B Y y P)
     (cover : ∀ p, M.mem p P → ∃ q, M.PairMember I q p j) : ∃ x, M.PairMember I x y j := by
@@ -102,10 +102,8 @@ private set_predicate Ra_finite_range_d / ra_finite_range_m (j P) in M using I :
   ⟪(∀ a ∈ P, ∃ b, Formula.satisfies_orderedPairMem_iff(b, a, j)) → ∃ Q, Formula.satisfies_orderedPairMem_iff(Q, P, j)⟫
 
 /-- 一个内部有限集合的各元素都在像中时，集合本身也在像中。 -/
-theorem spred_s1_finite_range_l (Z : M.Models ZF) {ω c X A R d Y B S j P : M.Domain} (hw : M.IsOmega ω)
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S)
-    (map : Spred_s1map_d I c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (cl : Rd_closed_d X) (fin : Finite_d I ω P) (cover : ∀ p, M.mem p P → ∃ q, M.PairMember I q p j) :
+theoremₛ spred_s1_finite_range_l (Z) {ω c X A R d Y B S j P} (hw : M.IsOmega ω)
+    (sx sy map tx ty cl) (fin : Finite_d I ω P) (cover) :
     ∃ Q, M.PairMember I Q P j := by
   let k := ZF.modelsKP Z
   let φ : UnarySchema 1 := { code := closedₛ ra_finite_range_m (𝒞 := 𝒞) (.bound 1) .newest }
@@ -133,8 +131,8 @@ theorem spred_s1_finite_range_l (Z : M.Models ZF) {ω c X A R d Y B S j P : M.Do
     intro hc
     have p := (sat P).mp ih (fun b hb => hc b ((ins b).mpr (.inl hb)))
     have a' := hc a ((ins a).mpr (.inr rfl))
-    obtain_dep ⟨A, hA⟩ := KP.exists_pair k a a
-    obtain_dep ⟨B, hB⟩ := KP.exists_pair k P A
+    obtainₛ A, hA := ⟪{a, a}⟫
+    obtainₛ B, hB := ⟪{P, A}⟫
     have ar := rud .pair a' a' a' hA
     have br := rud .pair p ar p hB
     have v : Rd_fun_d .union B B B Q := fun t => (ins t).trans ⟨fun h => h.elim

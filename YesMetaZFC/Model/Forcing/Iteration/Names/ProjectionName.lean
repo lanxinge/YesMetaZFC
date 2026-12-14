@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Restriction
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 旧条件名称的前缀投影
 
@@ -20,23 +20,21 @@ set_predicate Row_proj_d / row_proj_m (β D E f) in M using I :=
     Formula.satisfies_isRestriction_iff(a, r, β))⟫
 
 
-theorem row_proj_exists_l (hZF : M.Models ZF) {β E S D V}
+theoremₛ row_proj_exists_l (hZF : M.Models ZF) {β E S D V}
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β E S D V) :
     ∃ f, Row_proj_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D E f := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
-  let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
-  have hφ r a : φ.denote ρ r a ↔ M.IsRestrictionOf I a r β := readₛ Formula.satisfies_isRestriction_iff I _ _ _ _
-  obtain_dep ⟨f, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
-    (fun r hr => (k.restrict r hr).elim fun a ha => ⟨a, (hφ r a).mpr ha.2⟩)
-    (fun r _ a b ha hb => ((hφ r a).mp ha).eq hZF.1 ((hφ r b).mp hb)) (by
-      intro r a hr ha
-      obtain_dep ⟨b, hb, hbr⟩ := k.restrict r hr
-      exact (((hφ r a).mp ha).eq hZF.1 hbr).symm ▸ hb)
-  exact ⟨f, hf, fun r a => (he r a).trans (and_congr_right fun _ => hφ r a)⟩
+  obtainₛ f, hf, he := ⟪r ∈ D ↦ a ∈ E | Formula.satisfies_isRestriction_iff(a, r, β)⟫ using I
+  case total => exact fun r hr => (k.restrict r hr).elim fun a ha => ⟨a, ha.2⟩
+  case unique => exact fun r _ a b ha hb => ha.eq hZF.1 hb
+  case bound =>
+    intro r a hr ha
+    obtain_dep ⟨b, hb, hbr⟩ := k.restrict r hr
+    exact (ha.eq hZF.1 hbr).symm ▸ hb
+  exact ⟨f, hf, he⟩
 
 /-- 自动构造前缀名称、实际限制函数及其函数值力迫；p 和 N 始终保持不变。 -/
-theorem row_project_name_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E T D V τ p K}
+theoremₛ row_project_name_l (hZF) {ω χ H c J d N S α B R b β E T D V τ p K}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y J ↔

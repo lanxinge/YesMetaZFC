@@ -22,7 +22,7 @@ noncomputable def projectionGraph (coordinate : RelationCoordinate) : Formula �
   | .range => PureRelationFunctions.graph .rightProjection
 
 /-- 关系中的成员均有合法编码，因此总化投影与坐标筛选精确一致。 -/
-theorem member_iff_projection (coordinate : RelationCoordinate) (relation element : Carrier ℳ)
+theoremₛ member_iff_projection (coordinate : RelationCoordinate) (relation element : Carrier ℳ)
     (hRelation : PureKuratowski.IsRelation ℳ relation) :
     Member ℳ coordinate relation element ↔
       ∃ pair, membership ℳ pair relation ∧
@@ -48,8 +48,8 @@ theorem member_iff_projection (coordinate : RelationCoordinate) (relation elemen
       exact ⟨left, pair, hCode, hPair⟩
 
 /-- 合法关系输入上，纯图保留原公理的投影条件和双重并集母集。 -/
-theorem coordinate_spec (coordinate : RelationCoordinate) (output relation union doubleUnion : Carrier ℳ)
-    (hRelation : PureKuratowski.IsRelation ℳ relation)
+theoremₛ coordinate_spec (coordinate) (output relation union doubleUnion : Carrier ℳ)
+    (hRelation)
     (hUnion : ∀ element, membership ℳ element union ↔
       ∃ member, membership ℳ member relation ∧ membership ℳ element member)
     (hDoubleUnion : ∀ element, membership ℳ element doubleUnion ↔
@@ -79,7 +79,7 @@ noncomputable def mappingCondition : Formula ℒ [] [setSort, setSort, setSort] 
         (.cons (.bvar .here) (.cons (.fvar (.there (.there .here))) .nil))
 
 /-- 实际坐标图填满原映射定义；此等价仅假定裸 ZFC 模型，不再外加坐标规格。 -/
-theorem mapping_definition (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
+theoremₛ mapping_definition (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
     PureMappingDefinitions.isMappingGraph.satisfies
         (templateEnv (.cons function (.cons source (.cons target .nil)))) ↔
       mappingCondition.satisfies (templateEnv (.cons function (.cons source (.cons target .nil)))) := by
@@ -103,7 +103,7 @@ theorem mapping_definition (hℳ : Theory.Models ℳ theory) (function source ta
     balance [Iff.mpr _ hFunction, PureMappingDefinitions.mapping_spec]
 
 /-- 函数求值现在直接消费实际定义域图中的成员证据。 -/
-theorem application_spec (function domain input output : Carrier ℳ)
+theoremₛ application_spec (function domain input output : Carrier ℳ)
     (hFunction : PureKuratowski.IsFunction ℳ function)
     (hDomain : (graph .domain).satisfies (templateEnv (.cons domain (.cons function .nil))))
     (hInput : membership ℳ input domain) :

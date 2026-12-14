@@ -15,7 +15,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 给每个小名称加上全部条件所得的载体名，属于同一包含名称层和偏序的极限秩窗。 -/
-theorem co_ng_name_rank_l {δ W B V μ : M.Domain} (rank : V_d I δ W)
+theoremₛ co_ng_name_rank_l {δ W B V μ} (rank : V_d I δ W)
     (lim : M.IsLimitOrdinal δ) (BV : M.mem B W) (VV : M.mem V W) (nμ : Ng_name_d M B V μ) :
     M.mem μ W := by
   obtain_dep ⟨U,uW,vU,bU⟩ := v_joint_bound_l I rank VV BV
@@ -25,9 +25,9 @@ theorem co_ng_name_rank_l {δ W B V μ : M.Domain} (rank : V_d I δ W)
   exact ⟨t,vU t tV,p,bU p pB,h⟩
 
 /-- 载体值的每个实际子集都可用载体名称的一个子集精确命名。 -/
-theorem co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
     {G : M.Domain → Prop} (g : Generic_d M B R z G)
-    (nμ : Ng_name_d M B V μ) {H Y : (extension_l M Z B R z G).Domain}
+    (nμ) {H Y : (extension_l M Z B R z G).Domain}
     (vμ : Qval_d M B R z G μ H) (vτ : Qval_d M B R z G τ Y)
     (sub : (extension_l M Z B R z G).MemberSubset Y H) :
     ∃ t, M.MemberSubset t μ ∧ Qval_d M B R z G t Y := by
@@ -76,7 +76,7 @@ noncomputable def co_bad_catalog_env_l (w k H A : M.Domain) : Env M 4 :=
 noncomputable def co_bad_test_m : Formula 1 5 :=
   sp_bad_hull_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
 
-@[simp] theorem co_bad_test_closed_l : co_bad_test_m.FreeClosed := by
+@[simp] theoremₛ co_bad_test_closed_l : co_bad_test_m.FreeClosed := by
   balance [sp_bad_hull_closed_l, Eq.refl]
 
 noncomputable def co_bad_test_env_l (w k H A a : M.Domain) : Env M 5 :=
@@ -93,9 +93,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
 /-- 在载体名的实际幂集上做一次加权分离。所有候选都已经是名称。 -/
-theorem co_bad_recipe_exists_l {B R z w k μ A : M.Domain} (nμ : Name_d M B μ) :
+theoremₛ co_bad_recipe_exists_l {B R z w k μ A} (nμ : Name_d M B μ) :
     ∃ D, Name_d M B D ∧ Co_bad_recipe_d B R z w k μ A D := by
-  obtain_dep ⟨S,hS⟩ := ZF.exists_powerSet Z μ
+  obtainₛ S, hS := ⟪𝒫(μ)⟫
   let ρ : Env M 7 := ⟨fun i => [B,R,z,w,k,μ,A].get i,fun _ => μ⟩
   let vs : Fin 5 → Term 9 :=
     Fin.cases (.bound 5) (Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 1))))
@@ -119,10 +119,10 @@ theorem co_bad_recipe_exists_l {B R z w k μ A : M.Domain} (nμ : Name_d M B μ)
     (co_bad_test_env_l w k μ A a) ξ (fun _ => rfl) p)
 
 /-- 实际目录名的秩由载体名和条件集控制，需要的只是一处极限秩窗。 -/
-theorem co_bad_recipe_rank_l {γ W B R z w k μ A D : M.Domain}
+theoremₛ co_bad_recipe_rank_l {γ W B R z w k μ A D}
     (rank : V_d I γ W) (lim : M.IsLimitOrdinal γ) (BW : M.mem B W) (μW : M.mem μ W)
     (nD : Name_d M B D) (recipe : Co_bad_recipe_d B R z w k μ A D) : M.mem D W := by
-  obtain_dep ⟨S,power⟩ := ZF.exists_powerSet Z μ
+  obtainₛ S, power := ⟪𝒫(μ)⟫
   have SW := v_power_mem_l I rank lim μW power
   obtain_dep ⟨U,uW,sU,bU⟩ := v_joint_bound_l I rank SW BW
   refine v_relation_mem_l I rank lim uW (fun q qD => ?_)
@@ -131,9 +131,9 @@ theorem co_bad_recipe_rank_l {γ W B R z w k μ A D : M.Domain}
   exact ⟨a,sU a ((power a).mpr aμ),p,bU p pB,h⟩
 
 /-- 从柱条件与原名字逐点读回目录。在反向用载体名的子集命名实际坏壳。 -/
-theorem co_bad_recipe_value_l {B R z w k μ A D V : M.Domain}
+theoremₛ co_bad_recipe_value_l {B R z w k μ A D V : M.Domain}
     (O : Cond_order_d M B R z) {G : M.Domain → Prop} (g : Generic_d M B R z G)
-    (nμ : Ng_name_d M B V μ) (recipe : Co_bad_recipe_d B R z w k μ A D)
+    (nμ : Ng_name_d M B V μ) (recipe)
     {ω κ H X Y : (extension_l M Z B R z G).Domain}
     (vw : Qval_d M B R z G w ω) (vk : Qval_d M B R z G k κ)
     (vμ : Qval_d M B R z G μ H) (vA : Qval_d M B R z G A X) (vD : Qval_d M B R z G D Y) :
@@ -172,8 +172,7 @@ private set_predicate Co_bad_recipe_data_d / co_bad_recipe_data_m
 
 include Z in
 /-- 同一组加权条目在每个正条件上力迫目录准确性。 -/
-theorem co_bad_recipe_force_l {B R z w k μ A D V p : M.Domain} (O : Cond_order_d M B R z)
-    (nμ : Ng_name_d M B V μ) (recipe : Co_bad_recipe_d B R z w k μ A D)
+theoremₛ co_bad_recipe_force_l {B R z w k μ A D V p} (O nμ recipe)
     (names : ∀ i, Name_d M B (((co_bad_catalog_env_l w k μ A).push D).bound i))
     (pB : M.mem p B) (pn : p ≠ z) :
     Forces_d M B R z co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ A).push D) p := by

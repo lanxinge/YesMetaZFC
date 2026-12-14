@@ -13,13 +13,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {X B F : M.Domain}
 
-theorem Mc_map_d.nonempty_l {X B F : M.Domain} (h : Mc_map_d X B F)
+theoremₛ Mc_map_d.nonempty_l {X B F} (h : Mc_map_d X B F)
     (hn : Nonempty {x : M.Domain // M.mem x X}) : Nonempty {x : M.Domain // M.mem x B} := by
   obtain ⟨x⟩ := hn
   obtain_dep ⟨y, hy, _⟩ := h.function.2.1 x.val x.property
   exact ⟨⟨y, hy⟩⟩
 
-theorem Mc_map_d.core_formula_l (h : Mc_map_d X B F)
+theoremₛ Mc_map_d.core_formula_l (h)
     (hX : Nonempty {x : M.Domain // M.mem x X}) (hB : Nonempty {x : M.Domain // M.mem x B})
     {n} (φ : Formula 0 n) (hφ : φ.FreeClosed) (ρ : Env (rt_model_l X hX) n) (η : Env (rt_model_l B hB) n)
     (he : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val F) :
@@ -58,17 +58,14 @@ theorem Mc_map_d.core_formula_l (h : Mc_map_d X B F)
       let x : (rt_model_l X hX).Domain := ⟨a, (h.function.bound_l ha).1⟩
       exact ⟨x, by balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases]⟩
 
-theorem Mc_map_d.formula_l (h : Mc_map_d X B F)
-    (hX : Nonempty {x : M.Domain // M.mem x X}) (hB : Nonempty {x : M.Domain // M.mem x B})
-    {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ : Env (rt_model_l X hX) n) (η : Env (rt_model_l B hB) n)
-    (he : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val F) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ :=
+theoremₛ Mc_map_d.formula_l (h hX hB)
+    .. (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ η he) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ :=
   (Internal.source_core_sat_l φ ρ).symm.trans ((h.core_formula_l hX hB (Internal.source_core_l φ)
     (Internal.source_core_closed_l φ hφ) ρ η he).trans (Internal.source_core_sat_l φ η))
 
 /-- 有限参数赋值可逐项回拉，不选择整个模型上的逆函数。 -/
-theorem Mc_map_d.params_l (h : Mc_map_d X B F)
-    (hX : Nonempty {x : M.Domain // M.mem x X}) (hB : Nonempty {x : M.Domain // M.mem x B})
-    {n} (η : Env (rt_model_l B hB) n) : ∃ ρ : Env (rt_model_l X hX) n,
+theoremₛ Mc_map_d.params_l (h hX hB)
+    .. (η) : ∃ ρ : Env (rt_model_l X hX) n,
       ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val F := by
   have hn := hX
   obtain ⟨u⟩ := hn

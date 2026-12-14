@@ -14,13 +14,13 @@ noncomputable def word_l (f : Nat → Bool) : Nat → Nat
   | 0 => 1
   | n+1 => let a := word_l f n; a+a+(f n).toNat
 
-theorem word_congr_m {f g : Nat → Bool} (n : Nat) (h : ∀ i < n, f i = g i) : word_l f n = word_l g n := by
+theoremₛ word_congr_m {f g} (n : Nat) (h : ∀ i < n, f i = g i) : word_l f n = word_l g n := by
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [word_l, word_l, ih (fun i hi => h i (Nat.lt_trans hi (Nat.lt_succ_self _))), h n (Nat.lt_succ_self _)]
 
-theorem word_bounds_m (f : Nat → Bool) (n : Nat) : 2^n ≤ word_l f n ∧ word_l f n < 2^(n+1) := by
+theoremₛ word_bounds_m (f : Nat → Bool) (n) : 2^n ≤ word_l f n ∧ word_l f n < 2^(n+1) := by
   induction n with
   | zero => simp [word_l]
   | succ n ih =>
@@ -28,13 +28,13 @@ theorem word_bounds_m (f : Nat → Bool) (n : Nat) : 2^n ≤ word_l f n ∧ word
     simp only [word_l, Nat.pow_succ] at ih ⊢
     constructor <;> omega
 
-theorem word_ne_zero_m (f : Nat → Bool) (n : Nat) : word_l f n ≠ 0 :=
+theoremₛ word_ne_zero_m (f n) : word_l f n ≠ 0 :=
   Nat.ne_of_gt (Nat.lt_of_lt_of_le (Nat.two_pow_pos n) (word_bounds_m f n).1)
 
-theorem word_height_m (f : Nat → Bool) (n : Nat) : (word_l f n).log2 = n :=
+theoremₛ word_height_m (f n) : (word_l f n).log2 = n :=
   (Nat.log2_eq_iff (word_ne_zero_m f n)).mpr (word_bounds_m f n)
 
-theorem word_bit_m (f : Nat → Bool) {i n : Nat} (hi : i < n) :
+theoremₛ word_bit_m (f) {i n} (hi : i < n) :
     (word_l f n).testBit (n-(i+1)) = f i := by
   induction n generalizing i with
   | zero => omega
@@ -50,7 +50,7 @@ theorem word_bit_m (f : Nat → Bool) {i n : Nat} (hi : i < n) :
       exact ih hk
 
 /-- 去掉最低位得到父节点，反复进行即可把每个正堆码还原成一个有限词。 -/
-theorem exists_word_m (a : Nat) (ha : 0 < a) : ∃ (f : Nat → Bool) (n : Nat), word_l f n = a := by
+theoremₛ exists_word_m (a : Nat) (ha : 0 < a) : ∃ (f : Nat → Bool) (n : Nat), word_l f n = a := by
   induction a using Nat.strongRecOn with
   | ind a ih =>
     by_cases e : a = 1

@@ -23,7 +23,7 @@ variable (sx : Spred_d I c X U R) (sy : Spred_d I d Y V S)
   (fix : ∀ x, M.mem x κ → Rd_entry_d x x j)
 include fix g tx ty
 
-theorem Spred_s0map_d.low_subset_l {A B : M.Domain} (kk : Rd_entry_d κ κ j)
+theoremₛ Spred_s0map_d.low_subset_l {A B} (kk : Rd_entry_d κ κ j)
     (ab : Rd_entry_d A B j) (sub : M.MemberSubset A κ ∨ M.MemberSubset B κ) : A = B := by
   have test := g.subset_l I k sx sy tx ty ab kk
   have ak := sub.elim id test.mpr
@@ -32,8 +32,8 @@ theorem Spred_s0map_d.low_subset_l {A B : M.Domain} (kk : Rd_entry_d κ κ j)
     ⟨fun h => (g.mem_l k sx sy (fix x (ak x h)) ab).mp h,
       fun h => (g.mem_l k sx sy (fix x (bk x h)) ab).mpr h⟩
 
-theorem Spred_s0map_d.low_relation_l {A B Q : M.Domain} (cl : Rd_closed_d X)
-    (sq : M.IsCartesianProduct I Q κ κ) (ab : Rd_entry_d A B j) (sub : M.MemberSubset B Q) : A = B := by
+theoremₛ Spred_s0map_d.low_relation_l {A B Q} (cl : Rd_closed_d X)
+    (sq : M.IsCartesianProduct I Q κ κ) (ab) (sub : M.MemberSubset B Q) : A = B := by
   have pair q (hq : M.mem q Q) : Rd_entry_d q q j := by
     obtain_dep ⟨x, xk, y, yk, xy⟩ := (sq q).mp hq
     have xx := fix x xk
@@ -61,7 +61,7 @@ local_alias "k" => ZF.modelsKP z
 local_alias "I" => kp_pair_l k
 
 /-- 第一核与偏 Skolem 壳等势，给种子加一个参数不增加无限基数界。 -/
-theorem Ra_c1_d.bound_l {ω μ A α C ρ p H B D j b : M.Domain}
+theoremₛ Ra_c1_d.bound_l {ω μ A α C ρ p H B D j b}
     (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     (core : Ra_c1_d k ω A α C ρ p H B D j b) (small : M.CardinalLessOrEqual I ρ μ) :
     M.CardinalLessOrEqual I B μ := by
@@ -71,8 +71,8 @@ theorem Ra_c1_d.bound_l {ω μ A α C ρ p H B D j b : M.Domain}
   obtain_dep ⟨_, hq⟩ := ZFC.fc_hull_bound_l I Z hw inf fn inf.2 tμ closed
   exact ZF.exists_compositionInjection z I core.range.1 hq
 
-theorem ja_subset_hull_l {ω μ κ F a X A : M.Domain}
-    (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
+theoremₛ ja_subset_hull_l {ω μ κ F a X A}
+    (hw inf)
     (ok : M.IsOrdinal κ) (small : M.CardinalLessOrEqual I κ μ)
     (pred : ∀ x, M.mem x F → M.MemberSubset x κ)
     (oa : M.IsOrdinal a) (lev : Ja_value_d F a X) (kx : M.mem κ X)

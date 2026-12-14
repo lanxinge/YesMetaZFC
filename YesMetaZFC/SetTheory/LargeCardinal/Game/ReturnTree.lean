@@ -20,7 +20,7 @@ noncomputable def Tg_archive_play_d (ω H G o X Z f : M.Domain) : Prop := ∀ m 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.archive_play_l {ω c o C γ Z A D H X R f : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.archive_play_l {ω c o C γ Z A D H X R f : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D H) (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val,by omega⟩ H x)
     (root : Rd_entry_d o c (U 1)) (mx : Smem_d I c X R)
@@ -97,7 +97,7 @@ noncomputable def Tg_return_tree_d (ω c X N H π P S S' σ f : M.Domain) : Prop
     (∀ m i n T s t g, Tg_return_node_d ω H π P m i n T s t g → T = S') ∧
     ∀ m i n T s t g, Tg_return_node_d ω H π P m i n T s t g → ∃ s₀, Rd_entry_d s s₀ σ ∧ M.MemberSubset s₀ f
 
-theorem Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f : M.Domain}
+theoremₛ Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f}
     (limit : Tg_return_model_d hZF ω o c X T Q G b π N P)
     (hw : M.IsOmega ω) (ho : ∀ x, ¬ M.mem x o) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
     (root : Rd_entry_d o c Q) (memS : M.mem S X) (preimage : ∃ a, Rd_entry_d a S π)

@@ -27,12 +27,12 @@ noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureRoundTwoStage.ex
 
 open PureSyntaxOperator (Kind tupleTerm tuple tag pair ambient pair_mem_product tag_natural)
 
-theorem zero_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .emptySet .nil = zero hℳ :=
+theoremₛ zero_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .emptySet .nil = zero hℳ :=
   PureSyntaxOperator.zero_eq hℳ
-theorem omega_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .omega .nil = omega hℳ :=
+theoremₛ omega_eq (hℳ) : (E hℳ).function .omega .nil = omega hℳ :=
   PureSyntaxOperator.omega_eq hℳ
 
-theorem tuple_eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ tuple_eval (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (kind : Kind) (depth length code : Term S bound free s) :
     (tupleTerm kind depth length code).eval env = tuple hℳ kind (depth.eval env) (length.eval env) (code.eval env) := by
   cases kind <;> rfl
@@ -64,8 +64,8 @@ noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier �
       tuple hℳ .formula depth (zero hℳ) code) state
   | symbol,args => (E hℳ).relation symbol args
 
-theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (state : Term S bound free s) (symbol : RelationSymbol)
+theoremₛ replace_correct (hℳ) ..
+    (env) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
   revert symbol
@@ -106,11 +106,11 @@ noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s] :=
 noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) (kind : Kind) (symbols depth length code : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons depth (.cons length (.cons code (.cons symbols .nil))))) (condition kind)
 
-theorem condition_positive (kind : Kind) : PredicateExpansion.positive selected (condition kind) = true := by cases kind <;> rfl
+theoremₛ condition_positive (kind) : PredicateExpansion.positive selected (condition kind) = true := by cases kind <;> rfl
 
-theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
+theoremₛ condition_mono (hℳ) {first second}
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
-    (kind : Kind) (symbols depth length code : Carrier ℳ) :
+    (kind) (symbols depth length code : Carrier ℳ) :
     Condition hℳ first kind symbols depth length code → Condition hℳ second kind symbols depth length code := by
   refine_balance [positive_m, relations, condition_positive]
   · rfl
@@ -133,7 +133,7 @@ noncomputable def Step (hℳ : Theory.Models ℳ theory) (symbols state output :
   ∃ kind depth length code, output = tuple hℳ kind depth length code ∧ Condition hℳ state kind symbols depth length code
 
 
-theorem branch_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols state output : Carrier ℳ) :
+theoremₛ branch_correct (hℳ kind) (symbols state output : Carrier ℳ) :
     (branch kind).satisfies (templateEnv (.cons output (.cons state (.cons symbols .nil))) : Env (E hℳ).model [] [s,s,s]) ↔
       ∃ depth length code, output = tuple hℳ kind depth length code ∧ Condition hℳ state kind symbols depth length code := by
   simp only [branch,Formula.satisfies_existsFreeTop,Formula.satisfies]
@@ -148,7 +148,7 @@ theorem branch_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols 
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
     balance [PredicateExpansion.evaluate_applyTemplate]
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (symbols state output : Carrier ℳ) :
+theoremₛ body_correct (hℳ symbols state output) :
     body.satisfies (templateEnv (.cons output (.cons state (.cons symbols .nil)))) ↔ Step hℳ symbols state output := by
   apply (openFormula_correct (E hℳ) (PureRoundTwoStage.realizes hℳ) step (.cons output (.cons state (.cons symbols .nil)))).trans
   change ((branch .term).satisfies _ ∨ (branch .termList).satisfies _ ∨ (branch .formula).satisfies _) ↔ _
@@ -165,14 +165,14 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (symbols state output : C
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
 
-theorem body_mono (hℳ : Theory.Models ℳ theory) (symbols first second : Carrier ℳ)
-    (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
+theoremₛ body_mono (hℳ) (symbols first second : Carrier ℳ)
+    (hSubset output) :
     PureLeastFixedPoint.Holds body (.cons symbols .nil) first output → PureLeastFixedPoint.Holds body (.cons symbols .nil) second output := by
   intro hOutput
   obtain_dep ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ symbols first output).mp hOutput
   exact (body_correct hℳ symbols second output).mpr ⟨kind,depth,length,code,hEqual,by balance [condition_mono]⟩
 
-theorem condition_bounded (hℳ : Theory.Models ℳ theory) {state : Carrier ℳ} (kind : Kind) {symbols depth length code : Carrier ℳ}
+theoremₛ condition_bounded (hℳ) {state} (kind) {symbols depth length code}
     (hCondition : Condition hℳ state kind symbols depth length code) :
     membership ℳ depth (omega hℳ) ∧ membership ℳ length (omega hℳ) ∧ membership ℳ code (omega hℳ) := by
   cases kind
@@ -189,12 +189,12 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) {state : Carrier ℳ
     rw [zero_eq hℳ,omega_eq hℳ] at hCondition
     exact ⟨hCondition.2.1.1,hCondition.1.symm ▸ zero_mem hℳ,hCondition.2.1.2⟩
 
-theorem body_bounded (hℳ : Theory.Models ℳ theory) (symbols state output : Carrier ℳ)
+theoremₛ body_bounded (hℳ symbols state output)
     (hOutput : PureLeastFixedPoint.Holds body (.cons symbols .nil) state output) : membership ℳ output (ambient hℳ) := by
   obtain_dep ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ symbols state output).mp hOutput
   have h := condition_bounded hℳ kind hCondition
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 
-theorem dependencies_covered : formulaCovered PureRoundTwoStage.functionCovered PureRoundTwoStage.relationCovered step = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureRoundTwoStage.functionCovered PureRoundTwoStage.relationCovered step = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRelatedSyntaxOperator

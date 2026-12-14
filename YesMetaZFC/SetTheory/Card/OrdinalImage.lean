@@ -1,7 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.FunctionConstruction
-import YesMetaZFC.SetTheory.Notation.Predicate
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness
 
 /-! # 可良序定义域的函数像基数界
 
@@ -18,52 +17,41 @@ set_predicate Ord_image_d / ord_image_m (G F x n) in M using I :=
   ⟪∃ a, Formula.satisfies_orderedPairMem_iff(a, n, G) ∧ Formula.satisfies_orderedPairMem_iff(a, x, F)⟫
 
 /-- 定义域可单射到序数 κ 时，任意满射的目标也可单射到 κ；不要求目标非空。 -/
-theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdinal κ)
+theoremₛ ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdinal κ)
     (hA : M.CardinalLessOrEqual I A κ) (hF : M.IsSetFunctionFromTo I F A B)
     (hs : M.IsSetSurjectiveOnto I F A B) : M.CardinalLessOrEqual I B κ := by
   obtain ⟨G, hG⟩ := hA
-  let ρ : Env M 3 := ((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push G).push F
-  let φ : BinarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 4)) (.conj (ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)
-      (.forallE (.imp (ord_image_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) .newest) (.neg (.mem .newest (.bound 1)))))) }
-  have hφ x n : φ.denote ρ x n ↔ M.mem n κ ∧ Ord_image_d I G F x n ∧
-      ∀ m, Ord_image_d I G F x m → ¬ M.mem m n := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      ord_image_sat_l I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff]
-    rfl
-  apply ZF.exists_setInjectionFromTo_of_denote hZF I φ ρ
-  · intro x hx
-    let η : Env M 3 := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push F).push x
-    let ψ : UnarySchema 3 := { code := closedₛ ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η κ
-    have hd n : M.mem n D ↔ M.mem n κ ∧ Ord_image_d I G F x n :=
-      by
-        rw [hD n]
-        simp only [schema_eval, ψ, ord_image_sat_l I]
-        rfl
+  obtainₛ g₀, fn, edge := ⟪x ∈ B ↦ n ∈ κ |
+    n ∈ κ ∧ Ord_image_d(G, F, x, n) ∧ ∀ m, Ord_image_d(G, F, x, m) → m ∉ n⟫ using I
+  case total =>
+    intro x hx
+    obtainₛ D, hd := ⟪n ∈ κ | Ord_image_d(G, F, x, n)⟫ using I
     obtain_dep ⟨a, ha, hax⟩ := hs x hx
     obtain_dep ⟨n, hn, han⟩ := hG.1.2.2 a ha
     obtain_dep ⟨m, hm, hmin⟩ := hκ.least_eq_l hZF.1 (fun i hi => ((hd i).mp hi).1) ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
     have hmκ := ((hd m).mp hm).1
-    refine ⟨m, (hφ x m).mpr ⟨hmκ, ((hd m).mp hm).2, fun j hj hjm => ?_⟩⟩
+    refine ⟨m, ⟨hmκ, ((hd m).mp hm).2, fun j hj hjm => ?_⟩⟩
     have hjκ := hj.elim fun a ha => hG.1.output_mem_of_pairMember ha.1
     rcases hmin j ((hd j).mpr ⟨hjκ, hj⟩) with he | hmj
     · subst j
       balance [hκ.wellOrder.linear.irrefl]
     · balance [hκ.wellOrder.linear.irrefl m, hκ.wellOrder.linear.trans]
-  · intro x _ n m hn hm
-    obtain_dep ⟨hnκ, hnx, hn⟩ := (hφ x n).mp hn
-    obtain_dep ⟨hmκ, hmx, hm⟩ := (hφ x m).mp hm
+  case unique =>
+    intro x _ n m hn hm
+    obtain_dep ⟨hnκ, hnx, hn⟩ := hn
+    obtain_dep ⟨hmκ, hmx, hm⟩ := hm
     rcases hκ.compare_eq_l hZF.1 hnκ hmκ with he | hnm | hmn
     · exact he
     · exact (hm n hnx hnm).elim
     · exact (hn m hmx hmn).elim
-  · exact fun x n _ hn => ((hφ x n).mp hn).1
-  · intro x y n _ _ hx hy
-    obtain_dep ⟨a, ha, hax⟩ := ((hφ x n).mp hx).2.1
-    obtain_dep ⟨b, hb, hby⟩ := ((hφ y n).mp hy).2.1
-    have he := hG.2 a b n ha hb
-    subst b
-    balance [hF.1.2]
+  refine ⟨g₀, fn, ?_⟩
+  intro x y n e₁ e₂
+  obtain ⟨_, hx⟩ := (edge x n).mp e₁
+  obtain ⟨_, hy⟩ := (edge y n).mp e₂
+  obtain_dep ⟨a, ha, hax⟩ := hx.2.1
+  obtain_dep ⟨b, hb, hby⟩ := hy.2.1
+  have he := hG.2 a b n ha hb
+  subst b
+  balance [hF.1.2]
 
 end YesMetaZFC.SetTheory

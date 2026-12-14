@@ -26,7 +26,7 @@ variable {Q D : (extension_l M hZF B R z U).Domain}
 local_alias "N" => extension_l E (preserves_zf_l O hZF hU) Q D Q H
 
 /-- 转换图唯一、两次商求值唯一，故原名称的复合值唯一。 -/
-theorem curry_value_unique_l {x} {v w : Name_quot_l E Q D Q H}
+theoremₛ curry_value_unique_l {x} {v w}
     (hv : Curry_val_d M hZF B R z C U Q D H x v)
     (hw : Curry_val_d M hZF B R z C U Q D H x w) : v = w := by
   obtain_dep ⟨t, a, ht, ha, hv⟩ := hv
@@ -39,7 +39,7 @@ theorem curry_value_unique_l {x} {v w : Name_quot_l E Q D Q H}
 
 include O hU
 /-- 对任意内部二步名称，一次取得双重解释的值及其唯一性。 -/
-theorem curry_value_l (h : Two_step_d M B R z b A T W C S) (hA : Qval_d M B R z U A Q)
+theoremₛ curry_value_l (h : Two_step_d M B R z b A T W C S) (hA : Qval_d M B R z U A Q)
     {x} (hx : Name_d M C x) : ∃ v : (N).Domain,
       Curry_val_d M hZF B R z C U Q D H x v ∧
       ∀ w, Curry_val_d M hZF B R z C U Q D H x w → w = v := by
@@ -55,8 +55,8 @@ variable (L : Cond_order_d (extension_l M hZF B R z U) Q D Q)
 include L hH
 
 /-- 两次求值的成员恰由组合滤子接受的原二步条目给出。 -/
-theorem curry_value_mem_l (h : Two_step_d M B R z b A T W C S)
-    {x} {v w : (N).Domain} (hv : Curry_val_d M hZF B R z C U Q D H x v) :
+theoremₛ curry_value_mem_l (h)
+    {x} {v w : (N).Domain} (hv) :
     w ∈ v ↔ ∃ a c, Entry_d M a c x ∧ Compose_generic_d M B R z C U H c ∧
       Curry_val_d M hZF B R z C U Q D H a w := by
   obtain_dep ⟨t, y, ht, hy, hv⟩ := hv
@@ -71,7 +71,7 @@ theorem curry_value_mem_l (h : Two_step_d M B R z b A T W C S)
       (curry_val_entry_l O hZF hU h ht hy).mpr ⟨s, c, u, p, d, hsc, hc, hcp, hp, hsu, hua, hdq⟩, hq, haw⟩
 
 /-- 在 Prop 内装配所有二步名称的求值函数，保留精确成员方程；不选择商代表。 -/
-theorem two_step_valuation_l (h : Two_step_d M B R z b A T W C S) (hA : Qval_d M B R z U A Q) :
+theoremₛ two_step_valuation_l (h hA) :
     ∃ e : {x // Name_d M C x} → (N).Domain,
       (∀ x, Curry_val_d M hZF B R z C U Q D H x.1 (e x)) ∧
       ∀ x w, w ∈ e x ↔ ∃ a : {a // Name_d M C a}, ∃ c,

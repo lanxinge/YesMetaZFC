@@ -9,14 +9,14 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 读取同步字母的标记列，同一实际函数也适用于有限词。 -/
-theorem Td_sync_tree_d.mark_map_l {ω H S F T : M.Domain} {μ : Td_mark_context_m M}
-    {p : Td_sync_tables_m M} (sync : Td_sync_tree_d Z ω μ p H S F T) :
+theoremₛ Td_sync_tree_d.mark_map_l {ω H S F T} {μ}
+    {p} (sync : Td_sync_tree_d Z ω μ p H S F T) :
     ∃ m, M.IsSetFunctionFromTo I m S μ.Y ∧
       ∀ n w h, M.IsSetFunctionFromTo I w n S → Fseq_recode_d I m w h →
         ∀ i u, Rd_entry_d i u h ↔ ∃ a k, Td_sync_at_d w i a u k := by
   obtain_dep ⟨_,g,_,fg,read⟩ := cl_pair_maps_l Z sync.alphabet
   obtain_dep ⟨f,_,ff,_,slot⟩ := cl_pair_maps_l Z sync.aux
-  obtain_dep ⟨m,fm,comp⟩ := ZF.exists_compositionFunction Z I fg ff
+  obtainₛ m, fm, comp := ⟪f ∘ g⟫ via fg, ff
   have image {a u v b k} (aS : M.mem a S) (ab : KPair_d M a b v) (vu : KPair_d M v u k) :
       Rd_entry_d a u m := by
     have av := (read a b v aS ab).2
@@ -49,9 +49,9 @@ structure Td_fiber_product_d (ω o L V Y H F₀ T G Gₘ U₀ P H' T' : M.Domain
 
 /-- 真实同步树上的每个有限标记选择同一份下降纤维。该乘积的完整分支
     恰好来自具有完备塔的同步分支。 -/
-theorem Td_sync_tree_d.fiber_product_l
-    {ω o D e F θ S₀ A J Y W H γ Gₘ U₀ C G P₀ V F₀ T B₀ P H' : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
+theoremₛ Td_sync_tree_d.fiber_product_l
+    {ω o D e F θ S₀ A J Y W H γ Gₘ U₀ C G P₀ V F₀ T B₀ P H'}
+    {μ} {p}
     (sync : Td_sync_tree_d Z ω μ p P₀ V F₀ T)
     (tab : Td_fiber_table_d Z o μ.Y J Y H γ μ.T Gₘ U₀ C G)
     (seeds : Td_seed_table_d Z D e F θ S₀ A J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y H)
@@ -63,17 +63,13 @@ theorem Td_sync_tree_d.fiber_product_l
     ∃ T', Td_fiber_product_d Z ω o μ.Y V Y H F₀ T G Gₘ U₀ P H' T' := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨m,fm,slot⟩ := sync.mark_map_l Z
-  let ρ : Env M 7 := ⟨fun i => [m,G,T,Y,V,P,ω].get i,fun _ => m⟩
-  let φ : UnarySchema 7 := {code := closedₛ (td_product_node_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat b : φ.denote ρ b ↔ Td_product_node_d Z ω P V Y T G m b := readₛ td_product_node_sat_l Z .. 
-  obtain_dep ⟨T',sep⟩ := ZF.separation_exists_d Z φ ρ H'
+  obtainₛ T', sep := ⟪b ∈ H' | Td_product_node_d(ω, P, V, Y, T, G, m, b)⟫
   have read b : M.mem b T' ↔ Td_product_node_d Z ω P V Y T G m b := by
-    refine (sep b).trans ⟨fun h => (sat b).mp h.2,?_⟩
+    refine (sep b).trans ⟨fun h => h.2,?_⟩
     intro h
     obtain_dep ⟨n,nw,w,a,s,R,fn,fw,fa,zip,wt,ms,sR,aR⟩ := h
     exact ⟨(space b).mpr ⟨n,nw,fn0_function_l kp fn⟩,
-      (sat b).mpr ⟨n,nw,w,a,s,R,fn,fw,fa,zip,wt,ms,sR,aR⟩⟩
+      ⟨n,nw,w,a,s,R,fn,fw,fa,zip,wt,ms,sR,aR⟩⟩
   have mark_hit {n w s} (nw : M.mem n ω) (fw : M.IsSetFunctionFromTo I w n V)
       (wt : M.mem w T) (ms : Fseq_recode_d I m w s) : M.mem s μ.T := by
     have fs := ms.function_l I Z fm fw
@@ -106,8 +102,8 @@ theorem Td_sync_tree_d.fiber_product_l
     let wf := fn0_function_l kp fw
     let af := fn0_function_l kp fa
     have kn := arity (fn0_function_l kp fb) fb' le
-    obtain_dep ⟨w',rw⟩ := ZF.exists_restriction Z I w k
-    obtain_dep ⟨a',ra⟩ := ZF.exists_restriction Z I a k
+    obtainₛ w', rw := ⟪w ↾ k⟫ using I
+    obtainₛ a', ra := ⟪a ↾ k⟫ using I
     have fw' := rw.isSetFunctionFromTo wf kn
     have fa' := ra.isSetFunctionFromTo af kn
     have wsub := (ds_restrict_iff_l I fw' wf.1).mp rw

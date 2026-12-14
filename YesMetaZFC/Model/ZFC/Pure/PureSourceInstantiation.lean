@@ -26,38 +26,38 @@ noncomputable abbrev formula (𝒩 : Structure.{0,0,0,x} signature) (values : Na
     {bound free : SetContext} (input : SetFormula bound free) : 𝒩.Carrier .set :=
   ObjectCodeInstantiation.formula (node 𝒩) values input
 
-theorem original_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (index : Nat) :
+theoremₛ original_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (index : Nat) :
     mem 𝒩 (originalValues 𝒩 index) (w 𝒩) :=
   node_natural h𝒩 1 (by simp [node_natural h𝒩 index (fields := []) (by simp)])
 
-theorem term_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ term_natural (h𝒩)
     {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) :
     mem 𝒩 (term 𝒩 values input) (w 𝒩) :=
   ObjectCodeInstantiation.term_property (node 𝒩) values (fun value => mem 𝒩 value (w 𝒩))
     (fun tag _ hFields => node_natural h𝒩 tag hFields) hValues input
 
-theorem arguments_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
+theoremₛ arguments_natural (h𝒩)
+    {values : Nat → 𝒩.Carrier .set} (hValues)
     {bound free sorts : SetContext} (input : Arguments signature bound free sorts) :
     ∀ value ∈ arguments 𝒩 values input, mem 𝒩 value (w 𝒩) :=
   ObjectCodeInstantiation.arguments_property (node 𝒩) values (fun value => mem 𝒩 value (w 𝒩))
     (fun tag _ hFields => node_natural h𝒩 tag hFields) hValues input
 
-theorem formula_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {bound free : SetContext} (input : SetFormula bound free) : mem 𝒩 (formula 𝒩 values input) (w 𝒩) :=
+theoremₛ formula_natural (h𝒩)
+    .. (hValues)
+    {bound free} (input : SetFormula bound free) : mem 𝒩 (formula 𝒩 values input) (w 𝒩) :=
   ObjectCodeInstantiation.formula_property (node 𝒩) values (fun value => mem 𝒩 value (w 𝒩))
     (fun tag _ hFields => node_natural h𝒩 tag hFields) hValues input
 
 mutual
-theorem tree_eval (input : NatPacket.Tree) : ObjectCodeInstantiation.tree (node 𝒩) input =
+theoremₛ tree_eval (input : NatPacket.Tree) : ObjectCodeInstantiation.tree (node 𝒩) input =
     (IntrinsicQuotation.tree input).eval (Env.empty : Env 𝒩 [] []) := by
   cases input with
   | node tag fields =>
     rw [IntrinsicQuotation.tree, node_eval]
     exact congrArg (node 𝒩 tag) (forest_eval fields)
-theorem forest_eval (input : List NatPacket.Tree) : ObjectCodeInstantiation.forest (node 𝒩) input =
+theoremₛ forest_eval (input : List NatPacket.Tree) : ObjectCodeInstantiation.forest (node 𝒩) input =
     (IntrinsicQuotation.forest input).map (fun value => value.eval (Env.empty : Env 𝒩 [] [])) := by
   cases input with
   | nil => rfl
@@ -65,21 +65,21 @@ theorem forest_eval (input : List NatPacket.Tree) : ObjectCodeInstantiation.fore
       tree_eval head, forest_eval tail]
 end
 
-theorem term_original_tree {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) :
+theoremₛ term_original_tree {bound free} {sort} (input) :
     term 𝒩 (originalValues 𝒩) input = ObjectCodeInstantiation.tree (node 𝒩) (SyntaxEncode.term input) := by
   balance [ObjectCodeInstantiation.term_original]
 
-theorem original_quote {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ original_quote {bound free} (input) :
     formula 𝒩 (originalValues 𝒩) input =
       (IntrinsicQuotation.quote input).eval (Env.empty : Env 𝒩 [] []) := by
   balance [Eq.trans, ObjectCodeInstantiation.formula_original, node, tree_eval]
 
-theorem tree_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (input : NatPacket.Tree) :
+theoremₛ tree_numeral (h𝒩 input) :
     ObjectCodeInstantiation.tree (node 𝒩) input = numeral 𝒩 (IntrinsicQuotation.treeValue input) :=
   (tree_eval input).trans ((IntrinsicQuotation.tree_evaluate intrinsic_zfc_certificate_core input).semantically_entails 𝒩 h𝒩)
 
 /-- 参数化码构造本身是对象项，其求值等于内部节点代数。 -/
-theorem formula_eval {bound free sb sf : SetContext} (env : Env 𝒩 bound free)
+theoremₛ formula_eval {bound free sb sf : SetContext} (env : Env 𝒩 bound free)
     (values : Nat → SetTerm bound free) (input : SetFormula sb sf) :
     (ObjectCodeInstantiation.formula IntrinsicQuotation.node values input).eval env =
       formula 𝒩 (fun i => (values i).eval env) input := by
@@ -96,9 +96,9 @@ theorem formula_eval {bound free sb sf : SetContext} (env : Env 𝒩 bound free)
     | cons h _ ih => simp only [List.map_cons, h, ih]
 
 /-- 只在实际自然数参数上比较两个节点代数，不要求全域编码函数一致。 -/
-theorem formula_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ formula_agrees (h𝒩)
+    {values} (hValues)
+    {bound free} (input) :
     formula 𝒩 values input = formula (PureSourceNumerals.canonical h𝒩) values input := by
   have h := ObjectCodeInstantiation.formula_rel (node 𝒩) (node (PureSourceNumerals.canonical h𝒩))
     values values (fun left right => mem 𝒩 left (w 𝒩) ∧ left = right) (by

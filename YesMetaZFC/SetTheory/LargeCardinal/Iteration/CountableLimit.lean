@@ -12,7 +12,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已有统一阶段枚举时，极限的可数性只需 ZF。 -/
-theorem It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
+theoremₛ It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
     {ω α T Q G B d N W P E : M.Domain}
     (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF0)) ω α T Q G)
     (inside : M.MemberSubset B α)
@@ -21,15 +21,15 @@ theorem It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF0)) ω B Q G d N W P) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) N ω := by
   obtain_dep ⟨D, f, product, fn, onto, _⟩ := cone.enumeration_l hZF0 diagram inside en
-  obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF0 (kp_pair_l (ZF.modelsKP hZF0)) ω
+  obtainₛ id, hid := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0))
   have count := ZF.countable_product_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hω
     countB ⟨id, hid.1⟩ product
   balance [ZF.ordinal_image_bound_l, ZF.modelsKP, hω.isOrdinal]
 
 /-- 可数指标上的可数模型锥由各腿的实际像覆盖，故其极限仍可数。 -/
-theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
-    (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
-    (inside : M.MemberSubset B α) (countB : M.CardinalLessOrEqual I B ω)
+theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
+    (hω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
+    (inside) (countB : M.CardinalLessOrEqual I B ω)
     (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) : M.CardinalLessOrEqual I N ω := by
   let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ f x,
@@ -62,23 +62,20 @@ theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
 
 这是强 cover-condensation 的目标入口：先证明目标集合 `U` 属于传递
 极限载体 `N`，再把 `N` 的可数注入限制到 `U`。 -/
-theorem It_cone_d.countable_member_l {ω α T Q G B d N W P U : M.Domain}
-    (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
-    (inside : M.MemberSubset B α) (countB : M.CardinalLessOrEqual I B ω)
-    (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
-    (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) (transitive : M.TransitiveSet N)
+theoremₛ It_cone_d.countable_member_l {ω α T Q G B d N W P U}
+    (hω diagram inside countB count cone) (transitive : M.TransitiveSet N)
     (hU : M.mem U N) : M.CardinalLessOrEqual I U ω := by
   obtain_dep ⟨g, hg⟩ := cone.countable_l hZFC hω diagram inside countB count
-  obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => transitive U hU x hx)
-  obtain_dep ⟨k, hk⟩ := ZF.exists_compositionInjection hZF I hf hg
+  obtainₛ f, hf := ⟪U ↪ N⟫ using I via (fun x hx => transitive U hU x hx)
+  obtainₛ k, hk := ⟪g ∘ f⟫ via hf, hg
   exact ⟨k, hk⟩
 
 /-! 内部可数且非空的集合自动拥有 ω 到它的满射。
 
 `CardinalLessOrEqual` 只给出单射；`injection_retract_l` 在像外返回固定成员，
 因而其反向函数在原单射像上仍是恒等，足以得到真正的满射，不引入截面选择。 -/
-theorem countable_surjection_zf_l {M : Structure} (hZF0 : M.Models ZF)
-    {ω X : M.Domain}
+theoremₛ countable_surjection_zf_l {M} (hZF0)
+    {ω X}
     (count : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) X ω)
     (nonempty : ∃ x, M.mem x X) :
     ∃ e, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF0)) e ω X ∧
@@ -93,11 +90,11 @@ theorem countable_surjection_zf_l {M : Structure} (hZF0 : M.Models ZF)
   exact ⟨i, hi, retract x i hix⟩
 
 /-- 可数列的返回极限可继续作为下一棵 nice ω 树的可数完整源。 -/
-theorem it_countable_limit_l {ω α T Q G B z c₀ d Y W P : M.Domain}
-    (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (branch : It_branch_d α T B)
+theoremₛ it_countable_limit_l {ω α T Q G B z c₀ d Y W P}
+    (hω diagram) (branch : It_branch_d α T B)
     (hz : M.mem z B) (hc : Rd_entry_d z c₀ Q) (source : It_source_d hZF ω c₀)
     (my : Smem_d I d Y W) (maps : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y W P)
-    (countB : M.CardinalLessOrEqual I B ω)
+    (countB)
     (count : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω) :
     ∃ L A p H R r c N V P' σ, It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N V ∧
       Smem_d I c N V ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G c N V P' ∧ (∃ K, Ep_source_d I ω ω K N V) ∧

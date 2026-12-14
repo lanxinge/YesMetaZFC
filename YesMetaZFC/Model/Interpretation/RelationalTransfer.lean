@@ -16,12 +16,12 @@ variable (functions : (symbol : σ.FuncSymbol) → Formula τ [] (I.sort (σ.fun
 variable (relations : (symbol : σ.RelSymbol) → Formula τ [] ((σ.relDomain symbol).map I.sort))
 variable {ℳ : Structure.{0,0,0,x} τ}
 
-theorem regraph_mapValues {sorts : SortContext σ}
+theoremₛ regraph_mapValues {sorts : SortContext σ}
     (args : Values (fun sort => ℳ.Carrier (I.sort sort)) sorts) :
     mapValues (regraph I functions relations) args = mapValues I args := rfl
 
 /-- 相同实际图的函数值由其实现唯一性保持。 -/
-theorem function_regraph (source : Expansion I ℳ) (hSource : Realizes source)
+theoremₛ function_regraph (source : Expansion I ℳ) (hSource : Realizes source)
     (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)
     (symbol : σ.FuncSymbol) (hGraph : functions symbol = I.function symbol)
     (args : Values source.model.Carrier (σ.funcDomain symbol)) :
@@ -33,9 +33,8 @@ theorem function_regraph (source : Expansion I ℳ) (hSource : Realizes source)
   balance [Iff.mp, hSource.function]
 
 /-- 任意开放正文的纯翻译相同即可直接跨阶段传输，无须逐层比较模型。 -/
-theorem transfer_regraph (source : Expansion I ℳ) (hSource : Realizes source)
-    (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)
-    {free : SortContext σ} (body : Formula σ [] free)
+theoremₛ transfer_regraph (source hSource target hTarget)
+    {free} (body : Formula σ [] free)
     (hTranslate : openFormula (regraph I functions relations) body = openFormula I body)
     (args : Values source.model.Carrier free) :
     body.satisfies (templateEnv args : Env source.model [] free) ↔
@@ -45,8 +44,7 @@ theorem transfer_regraph (source : Expansion I ℳ) (hSource : Realizes source)
   exact (openFormula_correct source hSource body args).symm.trans hNew
 
 /-- 相同实际关系图的实现直接保持；参数映射已在定义上与扩张层数无关。 -/
-theorem relation_regraph (source : Expansion I ℳ) (hSource : Realizes source)
-    (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)
+theoremₛ relation_regraph (source hSource target hTarget)
     (symbol : σ.RelSymbol) (hGraph : relations symbol = I.relation symbol)
     (args : Values source.model.Carrier (σ.relDomain symbol)) :
     target.relation symbol args ↔ source.relation symbol args := by
@@ -55,13 +53,12 @@ theorem relation_regraph (source : Expansion I ℳ) (hSource : Realizes source)
   rw [hGraph] at hNew
   balance [hNew.trans, hSource.relation]
 
-theorem transfer_covered (source : Expansion I ℳ) (hSource : Realizes source)
-    (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)
+theoremₛ transfer_covered (source hSource target hTarget)
     (fc : σ.FuncSymbol → Bool) (rc : σ.RelSymbol → Bool)
     (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol)
     (hRelations : ∀ symbol, rc symbol = true → relations symbol = I.relation symbol)
-    {free : SortContext σ} (body : Formula σ [] free)
-    (hCovered : formulaCovered fc rc body = true) (args : Values source.model.Carrier free) :
+    {free} (body)
+    (hCovered : formulaCovered fc rc body = true) (args) :
     body.satisfies (templateEnv args : Env source.model [] free) ↔
       body.satisfies (templateEnv args : Env target.model [] free) := by
   balance [transfer_regraph, openFormula_congr]

@@ -22,45 +22,41 @@ noncomputable def decodeTree : Tree → Option Certificate
     if h : index < basis.axioms.length then some (.inr ⟨index, h⟩) else none
   | input => (zfc_base_axiom_decode input).map Sum.inl
 
-theorem tree_roundtrip (certificate : Certificate) : decodeTree (encodeTree certificate) = some certificate := by
+theoremₛ tree_roundtrip (certificate : Certificate) : decodeTree (encodeTree certificate) = some certificate := by
   cases certificate with
-  | inl certificate =>
-    have h := congrArg (Option.map (Sum.inl : ZFCAxiomCertificate → Certificate))
-      (zfc_base_axiom_roundtrip certificate)
-    cases certificate <;>
-      simpa only [encodeTree, zfc_base_axiom_encode, leaf, decodeTree, Option.map_some] using h
-  | inr index => simp only [encodeTree, leaf, decodeTree, dite_eq_left index.isLt]
+  | inl c =>
+    refine Eq.trans ?_ (congrArg (Option.map Sum.inl) (zfc_base_axiom_roundtrip c))
+    cases c <;> rfl
+  | inr i =>
+    simp only [encodeTree, leaf, decodeTree.eq_def]
+    delta Certificate
+    generalize basis.axioms.length = n at i ⊢
+    exact dite_eq_left i.isLt
 
-theorem tree_canonical {input : Tree} {certificate : Certificate}
+theoremₛ tree_canonical {input} {certificate}
     (h : decodeTree input = some certificate) : encodeTree certificate = input := by
   unfold decodeTree at h
   split at h
   · split at h
-    · have h := Option.some.inj h
-      subst certificate
+    · cases h
       rfl
     · cases h
-  · obtain_dep ⟨source, hSource, hCertificate⟩ := Option.map_eq_some_iff.mp h
-    subst certificate
-    balance [zfc_base_axiom_encode_of_decode]
+  · obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact zfc_base_axiom_encode_of_decode hc
 
 noncomputable def encode (certificate : Certificate) : Nat := NatPacket.encode (encodeTree certificate)
 noncomputable def decode (packet : Nat) : Option Certificate := (NatPacket.decode packet).bind decodeTree
 
-theorem decode_encode (certificate : Certificate) : decode (encode certificate) = some certificate := by
+theoremₛ decode_encode (certificate) : decode (encode certificate) = some certificate := by
   simp only [decode, encode, NatPacket.decode_encode, Option.bind_some, tree_roundtrip]
 
-theorem decode_eq_some_iff (packet : Nat) (certificate : Certificate) :
+theoremₛ decode_eq_some_iff (packet : Nat) (certificate) :
     decode packet = some certificate ↔ encode certificate = packet := by
   constructor
   · intro h
-    obtain_dep ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
-    unfold encode
-    rw [tree_canonical hCertificate]
-    balance [NatPacket.encode_of_decode]
-  · intro h
-    rw [← h]
-    balance [decode_encode]
+    obtain ⟨_, hp, hc⟩ := Option.bind_eq_some_iff.mp h
+    exact (congrArg NatPacket.encode (tree_canonical hc)).trans (NatPacket.encode_of_decode hp)
+  · exact fun e => e ▸ decode_encode certificate
 
 /-- 实际解码后使用原有精确语法比较，不以对象公式的真假定义检查器。 -/
 noncomputable def checked (packet : Nat) (φ : SetSentence) : Bool :=
@@ -68,41 +64,29 @@ noncomputable def checked (packet : Nat) (φ : SetSentence) : Bool :=
   | none => false
   | some certificate => axiomPresentation.check certificate φ
 
-theorem checked_eq_true_iff (packet : Nat) (φ : SetSentence) :
+theoremₛ checked_eq_true_iff (packet) (φ : SetSentence) :
     checked packet φ = true ↔ ∃ certificate,
       encode certificate = packet ∧ axiomPresentation.sentence certificate = φ := by
-  have h : checked packet φ = true ↔ ∃ certificate,
-      decode packet = some certificate ∧ axiomPresentation.sentence certificate = φ := by
-    unfold checked
-    cases h : decode packet with
-    | none => simp
-    | some certificate =>
-      simp only [Option.some.injEq]
-      constructor
-      · intro hChecked
-        exact ⟨certificate, rfl, by balance [Iff.mp, axiomPresentation.check_eq_true_iff]⟩
-      · rintro ⟨other, hOther, hFormula⟩
-        subst other
-        balance [Iff.mpr, axiomPresentation.check_eq_true_iff]
-  simpa only [decode_eq_some_iff] using h
+  simp only [← decode_eq_some_iff, checked]
+  cases decode packet <;> simp
+  exact axiomPresentation.check_eq_true_iff _ _
 
 /-- 独立包检查器与公理对象表示的有限表、模式分支逐项一致。 -/
-theorem checked_agrees (packet : Nat) (φ : SetSentence) :
+theoremₛ checked_agrees (packet φ) :
     checked packet φ = ReducedAxioms.presentation.checked packet φ := by
+  have table (xs : List SetSentence) :
+      ObjectFiniteAxioms.checked xs key packet φ = true ↔
+        ∃ i : Fin xs.length, key i.val = packet ∧
+          (AxiomPresentation.union intrinsic_zfc_base_axiom_presentation
+            (ObjectFiniteAxioms.certificates xs)).sentence (.inr i) = φ := by
+    rw [ObjectFiniteAxioms.checked_eq_true_iff]
+    exact exists_congr fun _ => and_congr eq_comm Iff.rfl
   apply Bool.eq_iff_iff.mpr
-  rw [checked_eq_true_iff]
-  dsimp only [ReducedAxioms.presentation, Delta1AxiomPresentation.union,
-    BaseAxiomPacket.presentation, ObjectFiniteAxioms.presentation]
-  rw [Bool.or_eq_true_iff, BaseAxiomPacket.checked_eq_true_iff, ObjectFiniteAxioms.checked_eq_true_iff]
-  constructor
-  · rintro ⟨certificate, hPacket, hFormula⟩
-    cases certificate with
-    | inl certificate =>
-      exact Or.inl ⟨certificate, by balance [Iff.mpr, BaseAxiomPacket.decode_eq_some_iff] , hFormula⟩
-    | inr index => exact Or.inr ⟨index, hPacket.symm, hFormula⟩
-  · rintro (⟨certificate, hPacket, hFormula⟩ | ⟨index, hPacket, hFormula⟩)
-    · exact ⟨.inl certificate, (BaseAxiomPacket.decode_eq_some_iff packet certificate).mp hPacket, hFormula⟩
-    · exact ⟨.inr index, hPacket.symm, hFormula⟩
+  change checked packet φ = true ↔
+    (BaseAxiomPacket.checked packet φ || ObjectFiniteAxioms.checked basis.axioms key packet φ) = true
+  rw [checked_eq_true_iff, Sum.exists, Bool.or_eq_true_iff, BaseAxiomPacket.checked_eq_true_iff, table]
+  simp only [BaseAxiomPacket.decode_eq_some_iff]
+  exact Iff.rfl
 
 /-- 使用实际包解码器的完整公理基表示；目标理论仍明确保留为等价公理基。 -/
 noncomputable def presentation : Delta1AxiomPresentation intrinsic_zfc_theory ReducedAxioms.theory where

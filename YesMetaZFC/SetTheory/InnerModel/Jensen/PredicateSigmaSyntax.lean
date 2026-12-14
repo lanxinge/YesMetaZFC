@@ -26,7 +26,7 @@ inductive Pr_delta_d : {n : Nat} → Formula 1 n → Prop where
   | all {n} (s : Term n) {p : Formula 1 (n+1)} : Pr_delta_d p → Pr_delta_d (pr_all_m s p)
   | some {n} (s : Term n) {p : Formula 1 (n+1)} : Pr_delta_d p → Pr_delta_d (pr_some_m s p)
 
-theorem Pr_delta_d.cut {n} (x y : Term n) : Pr_delta_d (pr_cut_m x y) :=
+theoremₛ Pr_delta_d.cut {n} (x y : Term n) : Pr_delta_d (pr_cut_m x y) :=
   .conj (.all y (.conj (.member _ _) (.predicate _))) (.all x (.imp (.predicate _) (.member _ _)))
 
 inductive Pr_sigma1_d : {n : Nat} → Formula 1 n → Prop where
@@ -51,12 +51,12 @@ structure Spred_s1map_d {X Y : M.Domain} (c R d S j : M.Domain)
       (∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) →
       (Formula.satisfies ρ p ↔ Formula.satisfies η p)
 
-theorem Spred_s1map_d.s0_l {X Y c R d S j : M.Domain} {hx : Smdl_d I c X R} {hy : Smdl_d I d Y S}
+theoremₛ Spred_s1map_d.s0_l {X Y c R d S j : M.Domain} {hx : Smdl_d I c X R} {hy : Smdl_d I d Y S}
     (h : Spred_s1map_d I c R d S j hx hy) : Spred_s0map_d I c R d S j hx hy :=
   ⟨h.inject,fun p hp hd => h.source p hp (.bounded hd)⟩
 
 /-- 有界初等图把 Σ₁ 式的源见证逐个送到目标。 -/
-theorem Spred_s0map_d.sigma1_forward_l {X Y c R d S j : M.Domain}
+theoremₛ Spred_s0map_d.sigma1_forward_l {X Y c R d S j : M.Domain}
     {hx : Smdl_d I c X R} {hy : Smdl_d I d Y S} (f : Spred_s0map_d I c R d S j hx hy)
     {n} {p : Formula 1 n} (hp : Pr_sigma1_d p) :
     p.FreeClosed → ∀ (ρ : Env (smdl_structure_l I (R := R) hx.2.1) n)
@@ -84,17 +84,17 @@ structure Spred_s1sub_d {X R Y S c d : M.Domain} (sub : Ssub_d I c d X R Y S) : 
       (∀ i, (ρ.bound i).val = (η.bound i).val) →
       (Formula.satisfies ρ p ↔ Formula.satisfies η p)
 
-theorem spred_s1_of_emb_l (Z : M.Models ZF) {ω X A Y B j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ spred_s1_of_emb_l (Z : M.Models ZF) {ω X A Y B j} (hw : M.IsOmega ω)
     (he : Spred_emb_d I ω X A Y B j) : Spred_s1_emb_d I X A Y B j := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := he
   exact ⟨c, R, d, S, hx, hy, hj.1, fun p hp _ ρ η same => smap_source_l I Z hw hx.1 hy.1 hj p hp ρ η same⟩
 
-theorem spred_s1sub_of_selem_l (Z : M.Models ZF) {ω X R Y S c d : M.Domain} (hw : M.IsOmega ω)
+theoremₛ spred_s1sub_of_selem_l (Z) {ω X R Y S c d} (hw)
     (sub : Ssub_d I c d X R Y S) (he : Selem_d I ω c d) : Spred_s1sub_d I sub :=
   ⟨fun p hp _ ρ η same => selem_source_l I Z hw sub he p hp ρ η same⟩
 
 /-- 遗忘谓词后的 Σ₁ 见证接口。 -/
-theorem spred_s1sub_membership_l (h : M.Models KP) {c d U A R X S : M.Domain}
+theoremₛ spred_s1sub_membership_l (h : M.Models KP) {c d U A R X S}
     (hm : Spred_d I c U A R) (hs : Ssub_d I c d U R X S) (he : Spred_s1sub_d I hs) : S1_sub_d X U := by
   obtain ⟨B, hb, _⟩ := spred_sub_l I h hm hs
   refine ⟨hs.subset, hs.target.2.1.elim (fun x hx => ⟨⟨x, hx⟩⟩), ?_⟩
@@ -113,7 +113,7 @@ theorem spred_s1sub_membership_l (h : M.Models KP) {c d U A R X S : M.Domain}
     (left.symm.trans (el.symm.trans (right.trans (Definitional.ClosedFormula.denote_iff p η).symm)))
 
 /-- 实际坍塌逆图与 Σ₁ 初等包含复合，得到到原结构的 Σ₁ 初等嵌入。 -/
-theorem spred_s1sub_collapse_l (Z : M.Models ZF) {ω c d U A R X S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ spred_s1sub_collapse_l (Z) {ω c d U A R X S} (hw)
     (hu : M.TransitiveSet U) (hm : Spred_d (kp_pair_l (ZF.modelsKP Z)) c U A R)
     (hs : Ssub_d (kp_pair_l (ZF.modelsKP Z)) c d U R X S) (he : Spred_s1sub_d (kp_pair_l (ZF.modelsKP Z)) hs) :
     let I := kp_pair_l (ZF.modelsKP Z)

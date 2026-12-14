@@ -12,7 +12,7 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Internal.selem_high_hull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ Internal.selem_high_hull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (C : M.Models ZFC) {ω μ c X R A : M.Domain} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω μ) (tr : M.TransitiveSet X)
     (hm : Smdl_d I c X R) (ax : M.MemberSubset A X) (am : M.CardinalLessOrEqual I A μ) :
@@ -21,7 +21,7 @@ theorem Internal.selem_high_hull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Inte
   by_cases wm : M.mem ω μ
   · let Z := ZFC.models_zf_l C
     obtain_dep ⟨_, _, _, T, _, _, h⟩ := ssk_exists_l I C hw c hm.2.1
-    obtain_dep ⟨_, self⟩ := ZF.exists_identityBijection Z I ω
+    obtainₛ _f, self := ⟪idₛ(ω)⟫ using I
     obtain_dep ⟨_, small⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw h.codes) ⟨_, self.1⟩ h.labels
     obtain_dep ⟨_, inc⟩ := inf.2
     have tm : M.CardinalLessOrEqual I T μ := by balance [ZF.exists_compositionInjection]
@@ -38,7 +38,7 @@ def Lr_wide_d (ω κ : M.Domain) : Prop :=
 def Lr_trace_d (k : M.Models KP) (ω μ j : M.Domain) : Prop :=
   M.mem ω μ → ∀ x y, Rd_entry_d x y j → Fc_high_d (kp_pair_l k) μ y → Lr_wide_d ω x
 
-theorem ZF.lr_trace_l (Z : M.Models ZF) {ω μ B N j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ZF.lr_trace_l (Z : M.Models ZF) {ω μ B N j} (hw)
     (tr : M.TransitiveSet B) (bij : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) j B N)
     (rel : ∀ x y u v, Rd_entry_d x u j → Rd_entry_d y v j → (M.mem x y ↔ M.mem u v))
     (trace : M.mem ω μ → ∀ a, M.mem a N → Fc_high_d (kp_pair_l (ZF.modelsKP Z)) μ a →
@@ -48,8 +48,8 @@ theorem ZF.lr_trace_l (Z : M.Models ZF) {ω μ B N j : M.Domain} (hw : M.IsOmega
   let I := kp_pair_l k
   intro wm x y xy high f fn
   have fb := (fn0_function_l k fn).mono_target_l I (tr x (bij.1.1.input_mem_of_pairMember xy))
-  obtain_dep ⟨g, gf, comp⟩ := ZF.exists_compositionFunction Z I fb bij.1.1
-  obtain_dep ⟨D, ran⟩ := ZF.exists_range_of_setFunction Z I gf.1 gf.2.1
+  obtainₛ g, gf, comp := ⟪j ∘ f⟫ via fb, bij.1.1
+  obtainₛ D, ran := ⟪ranₛ(g)⟫
   have dw := ZF.range_size_l I Z (hw.isOrdinal k) (ZF.exists_inclusionInjection Z I (fun _ h => h)) gf ran
   have dn : M.MemberSubset D N := fun v hv => ((ran v).mp hv).elim fun _ iv => gf.output_mem_of_pairMember iv
   have dy : M.MemberSubset D y := by

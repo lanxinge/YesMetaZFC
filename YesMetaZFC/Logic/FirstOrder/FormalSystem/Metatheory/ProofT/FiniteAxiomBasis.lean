@@ -59,7 +59,7 @@ noncomputable def congr {T U : SetTheory} (basis : FiniteAxiomBasis T) (h : ∀ 
   sound φ hφ := (h φ).mp (basis.sound φ hφ)
   complete hφ := basis.complete ((h _).mpr hφ)
 
-theorem derives_iff {T : SetTheory} (basis : FiniteAxiomBasis T)
+theoremₛ derives_iff {T : SetTheory} (basis : FiniteAxiomBasis T)
     {free : SetContext} {Γ : Context signature free} {φ : SetOpenFormula free} :
     Derives basis.theory Γ φ ↔ Derives T Γ φ :=
   ⟨fun h => h.theory_weaken (basis.sound _), fun h => FirstOrder.Derives.theory_cut basis.complete h⟩

@@ -22,7 +22,7 @@ set_predicate Ep_window_source_d / ep_window_source_m (ω c X B κ e H R) in M u
     Formula.satisfies_isBijectionFromTo_iff(e,κ,H) ∧ Formula.satisfies_isIncreasingOrdinalSequence_iff(e,κ) ∧
     mc_indiscernible_sat_l(ω,c,X,B,B,H)⟫
 
-theorem Et_flat_d.seed_eval_l {ω c X u V C T S D f x : M.Domain}
+theoremₛ Et_flat_d.seed_eval_l {ω c X u V C T S D f x}
     (flat : Et_flat_d J ω c X u V C T S D f) :
     Et_seed_eval_d J ω c X u V x ↔ ∃ t, Rd_entry_d t x f := by
   constructor
@@ -51,7 +51,7 @@ set_predicate Ep_ordinal_windows_d / ep_ordinal_windows_m (ω c X B u δ e j) in
       (∀ x y ξ ζ, rd_entry0_sat_l(x,ξ,h) → rd_entry0_sat_l(y,ζ,h) → (x ∈ y ↔ ξ ∈ ζ))⟫
 
 /-- 直接限制原坍塌图；项取值的截口来自 SH30 的同一内部项域。 -/
-theorem ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L : M.Domain}
+theoremₛ ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L}
     (od : M.IsOrdinal δ) (sub : M.MemberSubset δ κ) (inc : M.IsIncreasingOrdinalSequence J e κ)
     (res : M.IsRestrictionOf J E e δ) (gb : M.IsSetBijectionFromTo J g O δ)
     (gm : ∀ x y a b, Rd_entry_d x a g → Rd_entry_d y b g → (M.mem x y ↔ M.mem a b))
@@ -74,8 +74,8 @@ theorem ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L : M.Domain}
   have bd := inc.2 i (sub i (od.transitive β βδ i iβ)) β (sub β βδ) iβ b d ie βe
   have bOrd := inc.1.2 i (sub i (od.transitive β βδ i iβ)) b ie
   have dOrd := inc.1.2 β (sub β βδ) d βe
-  obtain_dep ⟨P,ps⟩ := KP.intersection_exists_d K O b
-  obtain_dep ⟨h,hs⟩ := ZF.exists_restriction z J g P
+  obtainₛ P, ps := ⟪z ∈ O | z ∈ b⟫
+  obtainₛ h, hs := ⟪g ↾ P⟫ using J
   have hf := hs.isSetFunctionFromTo gb.1.1 (fun y hy => ((ps y).mp hy).1)
   have hr : M.IsSetFunctionFromTo J h P a := ⟨hf.1,hf.2.1,fun y hy => (hf.2.2 y hy).imp fun ξ hξ =>
     ⟨(gm y b ξ a ((hs.2 y ξ).mp hξ.2).2 ba).mp ((ps y).mp hy).2,hξ.2⟩⟩

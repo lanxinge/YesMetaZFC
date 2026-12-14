@@ -15,7 +15,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem proof_trace_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ proof_trace_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition) root) :
     CheckedProv 𝒩 ObjectProofTree.rules ReducedProofPresentation.rowTest.condition root :=
@@ -23,7 +23,7 @@ theorem proof_trace_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (InternalProofQueryReflection.currentRow h𝒩) (PureSourceLocalTests.currentRow h𝒩)
     ObjectCheckedReflection.proofPlan ObjectCheckedReflection.proof_valid hr hg
 
-theorem proof_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ proof_trace_values (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {root : SetOpenTerm free} (hr : TermEvaluates env values root)
     (ht : (ObjectCheckedTrace.condition ObjectProofTree.rules ReducedProofPresentation.rowTest.condition root).satisfies env) :
@@ -41,14 +41,14 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem proofTrace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ proofTrace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {bound free : SetContext} {root : SetTerm bound free} (hr : Evaluates 𝒩 root) :
     Positive 𝒩 (ObjectCheckedTrace.condition ObjectProofTree.rules ReducedProofPresentation.rowTest.condition root) := by
   intro target env values hv bs fs hb hf ht
   simp only [ObjectCheckedTrace.condition, ObjectTrace.condition_substituteMapped] at ht ⊢
   balance [proof_trace_values, hr]
 
-theorem proof_trace_positive_derives :
+theoremₛ proof_trace_positive_derives :
     Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph
       (ObjectCheckedTrace.condition ObjectProofTree.rules ReducedProofPresentation.rowTest.condition (.fvar .here))) :=
   positive_derives _ (fun _ h𝒩 => proofTrace h𝒩 (fvar _))

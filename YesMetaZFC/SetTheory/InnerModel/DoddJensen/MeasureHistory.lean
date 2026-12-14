@@ -48,7 +48,7 @@ structure Dj_history_d (k : M.Models KP) (D₀ X₀ U₀ α L Q G K U : M.Domain
     ∃ l q g a u P, Dj_prefix_d j L Q G K U l q g a u ∧ Dj_limit_succ_d j l q g a b Y W P ∧
       ∀ i f, Rd_entry_d i f P ↔ M.mem i j ∧ It_map_d G i j f
 
-theorem dj_history0_iff_l (k : M.Models KP) {D₀ X₀ U₀ α L Q G K U : M.Domain} :
+theoremₛ dj_history0_iff_l (k : M.Models KP) {D₀ X₀ U₀ α L Q G K U} :
     Dj_history0_d k D₀ X₀ U₀ α L Q G K U ↔ Dj_history_d k D₀ X₀ U₀ α L Q G K U := by
   constructor
   · rintro ⟨d, l, kf, kd, uf, ud, s, m, r, n, t⟩
@@ -60,12 +60,12 @@ theorem dj_history0_iff_l (k : M.Models KP) {D₀ X₀ U₀ α L Q G K U : M.Dom
         ⟨dj_stage0_iff_l.mpr (h.stages i a X V c R hi).1, (h.stages i a X V c R hi).2⟩,
       h.critical, h.root, h.successor, h.limit⟩
 
-theorem dj_history_read_l (k : M.Models KP) {n} (ρ : Env M n) (D₀ X₀ U₀ α L Q G K U : Term n) :
+theoremₛ dj_history_read_l (k) {n} (ρ : Env M n) (D₀ X₀ U₀ α L Q G K U : Term n) :
     Formula.satisfies ρ (dj_history_m D₀ X₀ U₀ α L Q G K U) ↔
       Dj_history_d k (D₀.eval ρ) (X₀.eval ρ) (U₀.eval ρ) (α.eval ρ) (L.eval ρ) (Q.eval ρ) (G.eval ρ) (K.eval ρ) (U.eval ρ) :=
   (dj_history_sat_l k ρ D₀ X₀ U₀ α L Q G K U).trans (dj_history0_iff_l k)
 
-theorem Dj_history_d.at_l {k : M.Models KP} {D₀ X₀ U₀ α L Q G K U i : M.Domain}
+theoremₛ Dj_history_d.at_l {k} {D₀ X₀ U₀ α L Q G K U i}
     (h : Dj_history_d k D₀ X₀ U₀ α L Q G K U) (hi : M.mem i α) :
     ∃ a X V c R, Dj_at_d Q K U i a X V c R := by
   obtain_dep ⟨a, ia⟩ := (h.index_domain i).mp hi
@@ -74,8 +74,8 @@ theorem Dj_history_d.at_l {k : M.Models KP} {D₀ X₀ U₀ α L Q G K U i : M.D
   obtain_dep ⟨X, R, sm⟩ := h.diagram.models i c ic
   exact ⟨a, X, V, c, R, ia, iv, ic, (smdl0_iff_l k).mpr sm⟩
 
-theorem Dj_history_d.prefix_l {k : M.Models KP} {D₀ X₀ U₀ α L Q G K U β l q g a u : M.Domain}
-    (h : Dj_history_d k D₀ X₀ U₀ α L Q G K U) (ob : M.IsOrdinal β) (sub : M.MemberSubset β α)
+theoremₛ Dj_history_d.prefix_l {k} {D₀ X₀ U₀ α L Q G K U β l q g a u}
+    (h) (ob : M.IsOrdinal β) (sub : M.MemberSubset β α)
     (p : Dj_prefix_d β L Q G K U l q g a u) : Dj_history_d k D₀ X₀ U₀ β l q g a u := by
   have ⟨diag, linear⟩ := p.rel_diagram_l k h.diagram (fun i j hi hj => h.linear i hi j hj) ob sub
   have ki := p.2.2.2.2.1.domain_l k h.index_domain sub

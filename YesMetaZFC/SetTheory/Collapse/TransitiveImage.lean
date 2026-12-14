@@ -9,7 +9,7 @@ open InnerModel Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Mc_iso_d.source_ext_l (k : M.Models KP) {H X F : M.Domain} (h : Mc_iso_d H X F)
+theoremₛ Mc_iso_d.source_ext_l (k : M.Models KP) {H X F} (h : Mc_iso_d H X F)
     (tr : M.TransitiveSet X) : Mc_ext_d H := by
   intro a ha b hb same
   obtain_dep ⟨x, hx, ax⟩ := h.function.2.1 a ha
@@ -20,9 +20,9 @@ theorem Mc_iso_d.source_ext_l (k : M.Models KP) {H X F : M.Domain} (h : Mc_iso_d
       ((same p (h.function.bound_l pz).1).trans (h.member p b z y pz by')))
   exact h.injective a b x ax (eq.symm ▸ by')
 
-theorem Mc_map_d.image_l (k : M.Models KP) (l : N.Models KP) (e : M.Domain → N.Domain)
+theoremₛ Mc_map_d.image_l (k) (l : N.Models KP) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {H X F : M.Domain} (h : Mc_map_d H X F) : Mc_map_d (e H) (e X) (e F) := by
+    {H X F} (h : Mc_map_d H X F) : Mc_map_d (e H) (e X) (e F) := by
   have f := fn0_function_l k h.function
   have read {a b : N.Domain} (ab : Rd_entry_d a b (e F)) := (image_entries_l e full f.1.1 a b).mp ab
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)

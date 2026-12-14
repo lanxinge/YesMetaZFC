@@ -23,7 +23,7 @@ noncomputable def name_structure : BV_str.{0, 0, 0, u+1, u} ℒ B where
 
 attribute [local implicit_reducible] name_structure
 
-theorem name_laws : BV_laws 𝔹.toBA_alg (name_structure 𝔹) where
+theoremₛ name_laws : BV_laws 𝔹.toBA_alg (name_structure 𝔹) where
   eq_refl := BV_graph.eq_refl 𝔹
   eq_symm := BV_graph.eq_symm 𝔹
   eq_trans := BV_graph.eq_trans 𝔹
@@ -42,7 +42,7 @@ theorem name_laws : BV_laws 𝔹.toBA_alg (name_structure 𝔹) where
 
 noncomputable abbrev name_model := BV_str.model 𝔹 (name_structure 𝔹)
 
-theorem name_rules : Sem_rules (name_model 𝔹) := BV_str.rules 𝔹 _ (name_laws 𝔹)
+theoremₛ name_rules : Sem_rules (name_model 𝔹) := BV_str.rules 𝔹 _ (name_laws 𝔹)
 
 end YesMetaZFC.Model.Boolean
 end _merged_0_NameModel
@@ -61,35 +61,35 @@ variable {B : Type u} (𝔹 : CB_alg B)
 noncomputable def Stable (p : BV_graph.{u, u} B → B) : Prop :=
   ∀ G H, 𝔹.le (𝔹.meet (bv_eq 𝔹 G H) (p G)) (p H)
 
-theorem stable_agree {p : BV_graph.{u, u} B → B} (hp : Stable 𝔹 p) (G H) :
+theoremₛ stable_agree {p : BV_graph.{u, u} B → B} (hp : Stable 𝔹 p) G H :
     𝔹.Agree (bv_eq 𝔹 G H) (p G) (p H) := by
   refine ⟨hp G H, ?_⟩
   rw [eq_symm]; exact hp H G
 
-theorem stable_const (b : B) : Stable 𝔹 (fun _ => b) := fun _ _ => 𝔹.meet_le_right _ _
-theorem stable_elem (K : BV_graph.{u, u} B) : Stable 𝔹 (fun G => bv_mem 𝔹 G K) :=
+theoremₛ stable_const (b : B) : Stable 𝔹 (fun _ => b) := fun _ _ => 𝔹.meet_le_right _ _
+theoremₛ stable_elem (K : BV_graph.{u, u} B) : Stable 𝔹 (fun G => bv_mem 𝔹 G K) :=
   fun G H => mem_left 𝔹 G H K
-theorem stable_set (K : BV_graph.{u, u} B) : Stable 𝔹 (fun G => bv_mem 𝔹 K G) :=
+theoremₛ stable_set (K) : Stable 𝔹 (fun G => bv_mem 𝔹 K G) :=
   fun G H => mem_right 𝔹 K G H
-theorem stable_eq (K : BV_graph.{u, u} B) : Stable 𝔹 (fun G => bv_eq 𝔹 K G) := by
+theoremₛ stable_eq (K) : Stable 𝔹 (fun G => bv_eq 𝔹 K G) := by
   intro G H; rw [𝔹.meet_comm]; exact eq_trans 𝔹 K G H
 
 section
 variable {p q : BV_graph.{u, u} B → B}
-theorem stable_neg (h : Stable 𝔹 p) : Stable 𝔹 (fun G => 𝔹.neg (p G)) :=
+theoremₛ stable_neg (h : Stable 𝔹 p) : Stable 𝔹 (fun G => 𝔹.neg (p G)) :=
   fun G H => (𝔹.agree_neg (stable_agree 𝔹 h G H)).1
-theorem stable_meet (h : Stable 𝔹 p) (k : Stable 𝔹 q) : Stable 𝔹 (fun G => 𝔹.meet (p G) (q G)) :=
+theoremₛ stable_meet (h) (k : Stable 𝔹 q) : Stable 𝔹 (fun G => 𝔹.meet (p G) (q G)) :=
   fun G H => (𝔹.agree_meet (stable_agree 𝔹 h G H) (stable_agree 𝔹 k G H)).1
-theorem stable_join (h : Stable 𝔹 p) (k : Stable 𝔹 q) : Stable 𝔹 (fun G => 𝔹.join (p G) (q G)) :=
+theoremₛ stable_join (h k) : Stable 𝔹 (fun G => 𝔹.join (p G) (q G)) :=
   fun G H => (𝔹.agree_join (stable_agree 𝔹 h G H) (stable_agree 𝔹 k G H)).1
-theorem stable_iff (h : Stable 𝔹 p) (k : Stable 𝔹 q) : Stable 𝔹 (fun G => 𝔹.iff (p G) (q G)) :=
+theoremₛ stable_iff (h k) : Stable 𝔹 (fun G => 𝔹.iff (p G) (q G)) :=
   fun G H => (𝔹.agree_iff (stable_agree 𝔹 h G H) (stable_agree 𝔹 k G H)).1
-theorem stable_imp (h : Stable 𝔹 p) (k : Stable 𝔹 q) : Stable 𝔹 (fun G => 𝔹.imp (p G) (q G)) :=
+theoremₛ stable_imp (h k) : Stable 𝔹 (fun G => 𝔹.imp (p G) (q G)) :=
   fun G H => (𝔹.agree_imp (stable_agree 𝔹 h G H) (stable_agree 𝔹 k G H)).1
-theorem stable_inf {ι : Sort _} (P : ι → BV_graph.{u, u} B → B) (h : ∀ i, Stable 𝔹 (P i)) :
+theoremₛ stable_inf {ι} (P : ι → BV_graph.{u, u} B → B) (h : ∀ i, Stable 𝔹 (P i)) :
     Stable 𝔹 (fun G => 𝔹.iInf (fun i => P i G)) :=
   fun G H => (𝔹.agree_iInf (fun i => stable_agree 𝔹 (h i) G H)).1
-theorem stable_sup {ι : Sort _} (P : ι → BV_graph.{u, u} B → B) (h : ∀ i, Stable 𝔹 (P i)) :
+theoremₛ stable_sup .. (P) (h : ∀ i, Stable 𝔹 (P i)) :
     Stable 𝔹 (fun G => 𝔹.iSup (fun i => P i G)) :=
   fun G H => (𝔹.agree_iSup (fun i => stable_agree 𝔹 (h i) G H)).1
 end
@@ -98,7 +98,7 @@ noncomputable def pair (G H : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (fun i : PUnit.{u+1} ⊕ PUnit.{u+1} => i.elim (fun _ => G) (fun _ => H))
     (fun _ => 𝔹.top)
 
-theorem pair_mem (G H K : BV_graph.{u, u} B) :
+theoremₛ pair_mem (G H K : BV_graph.{u, u} B) :
     bv_mem 𝔹 K (pair 𝔹 G H) = 𝔹.join (bv_eq 𝔹 K G) (bv_eq 𝔹 K H) := by
   rw [pair, sum_mem]
   simp only [BA_alg.top_meet]
@@ -110,7 +110,7 @@ theorem pair_mem (G H K : BV_graph.{u, u} B) :
     exact ⟨𝔹.le_iSup v (.inl .unit), 𝔹.le_iSup v (.inr .unit)⟩
 
 /-- 有界全称量词只需检查带权根成员。 -/
-theorem bounded_all (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) (c : B) :
+theoremₛ bounded_all (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) (c : B) :
     𝔹.le c (𝔹.iInf (fun H => 𝔹.imp (bv_mem 𝔹 H G) (p H))) ↔
       ∀ a : G.Child G.root, 𝔹.le (𝔹.meet c (G.val a G.root)) (p (G.at_node a)) := by
   rw [𝔹.le_iInf_iff]
@@ -129,7 +129,7 @@ noncomputable def sep (G : BV_graph.{u, u} B) (p : BV_graph.{u, u} B → B) : BV
   root_sum 𝔹.toSup_order (fun a : G.Child G.root => G.at_node a)
     (fun a => 𝔹.meet (G.val a G.root) (p (G.at_node a)))
 
-theorem sep_mem (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) (H) :
+theoremₛ sep_mem (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) H :
     bv_mem 𝔹 H (sep 𝔹 G p) = 𝔹.meet (bv_mem 𝔹 H G) (p H) := by
   rw [sep, sum_mem, 𝔹.meet_comm (bv_mem 𝔹 H G), bv_mem, 𝔹.meet_iSup]
   apply congrArg 𝔹.iSup
@@ -140,13 +140,13 @@ theorem sep_mem (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) (H) :
 noncomputable def subset (G H : BV_graph.{u, u} B) : B :=
   𝔹.iInf (fun K : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 K G) (bv_mem 𝔹 K H))
 
-theorem subset_use (G H K : BV_graph.{u, u} B) :
+theoremₛ subset_use (G H K) :
     𝔹.le (𝔹.meet (subset 𝔹 G H) (bv_mem 𝔹 K G)) (bv_mem 𝔹 K H) :=
   𝔹.imp_use (𝔹.le_trans (𝔹.meet_le_left _ _)
     (𝔹.iInf_le (fun J : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 J G) (bv_mem 𝔹 J H)) K))
     (𝔹.meet_le_right _ _)
 
-theorem subset_left (G H K : BV_graph.{u, u} B) :
+theoremₛ subset_left (G H K) :
     𝔹.le (𝔹.meet (bv_eq 𝔹 G H) (subset 𝔹 G K)) (subset 𝔹 H K) := by
   apply (𝔹.le_iInf_iff _ _).mpr
   intro J
@@ -166,7 +166,7 @@ noncomputable def subname (G : BV_graph.{u, u} B) (w : G.Child G.root → B) : B
 noncomputable def power (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   root_sum 𝔹.toSup_order (subname 𝔹 G) (fun _ => 𝔹.top)
 
-theorem subname_subset (G : BV_graph.{u, u} B) (w) : subset 𝔹 (subname 𝔹 G w) G = 𝔹.top := by
+theoremₛ subname_subset (G : BV_graph.{u, u} B) w : subset 𝔹 (subname 𝔹 G w) G = 𝔹.top := by
   apply (𝔹.top_le_iff _).mp
   apply (𝔹.le_iInf_iff _ _).mpr
   intro H
@@ -174,7 +174,7 @@ theorem subname_subset (G : BV_graph.{u, u} B) (w) : subset 𝔹 (subname 𝔹 G
   intro a
   exact 𝔹.le_trans (𝔹.meet_mono (𝔹.meet_le_left _ _) (𝔹.le_refl _)) (mem_intro 𝔹 H G a)
 
-theorem power_mem (G H : BV_graph.{u, u} B) : bv_mem 𝔹 H (power 𝔹 G) = subset 𝔹 H G := by
+theoremₛ power_mem (G H) : bv_mem 𝔹 H (power 𝔹 G) = subset 𝔹 H G := by
   rw [power, sum_mem]
   simp only [BA_alg.top_meet]
   apply 𝔹.le_antisymm
@@ -198,7 +198,7 @@ theorem power_mem (G H : BV_graph.{u, u} B) : bv_mem 𝔹 H (power 𝔹 G) = sub
 noncomputable def union (G : BV_graph.{u, u} B) : BV_graph.{u, u} B :=
   mix 𝔹 (fun a : G.Child G.root => G.at_node a) (fun a => G.val a G.root)
 
-theorem bounded_sup (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) :
+theoremₛ bounded_sup (G : BV_graph.{u, u} B) p (hp : Stable 𝔹 p) :
     𝔹.iSup (fun H => 𝔹.meet (bv_mem 𝔹 H G) (p H)) =
       𝔹.iSup (fun a : G.Child G.root => 𝔹.meet (G.val a G.root) (p (G.at_node a))) := by
   apply 𝔹.le_antisymm
@@ -214,13 +214,13 @@ theorem bounded_sup (G : BV_graph.{u, u} B) (p) (hp : Stable 𝔹 p) :
     exact 𝔹.le_trans (𝔹.meet_mono (mem_root 𝔹 G a) (𝔹.le_refl _))
       (𝔹.le_iSup (fun H => 𝔹.meet (bv_mem 𝔹 H G) (p H)) (G.at_node a))
 
-theorem union_mem (G H : BV_graph.{u, u} B) :
+theoremₛ union_mem (G H) :
     bv_mem 𝔹 H (union 𝔹 G) =
       𝔹.iSup (fun K : BV_graph.{u, u} B => 𝔹.meet (bv_mem 𝔹 K G) (bv_mem 𝔹 H K)) := by
   rw [union, mix_mem, bounded_sup 𝔹 G _ (fun K J => mem_right 𝔹 H K J)]
 
 /-- 最大值见证按原根成员小域收集，不要求二元关系具有函数性。 -/
-theorem collection (G : BV_graph.{u, u} B) (R : BV_graph.{u, u} B → BV_graph.{u, u} B → B)
+theoremₛ collection (G) (R : BV_graph.{u, u} B → BV_graph.{u, u} B → B)
     (hR : ∀ H, Stable 𝔹 (R H)) : ∃ C : BV_graph.{u, u} B,
       ∀ a : G.Child G.root, 𝔹.le (𝔹.iSup (R (G.at_node a)))
         (𝔹.iSup (fun H => 𝔹.meet (bv_mem 𝔹 H C) (R (G.at_node a) H))) := by

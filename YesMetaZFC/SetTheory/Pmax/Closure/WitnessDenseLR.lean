@@ -17,11 +17,11 @@ set_predicate Cl_archive_in_d / cl_archive_in_m (D ω z c κ J a q t:19) in M us
 set_predicate Cl_parameter_trace_d / cl_parameter_trace_m (A D A₀) in M :=
   ⟪(∀ y ∈ A₀, y ∈ A ∧ y ∈ D) ∧ (∀ y ∈ D, y ∈ A → y ∈ A₀)⟫
 
-theorem cl_parameter_trace_iff_l {A D A₀ : M.Domain} :
+theoremₛ cl_parameter_trace_iff_l {A D A₀} :
     Cl_parameter_trace_d A D A₀ ↔ ∀ a, M.mem a A₀ ↔ M.mem a A ∧ M.mem a D :=
   ⟨fun h a => ⟨h.1 a,fun p => h.2 a p.2 p.1⟩,fun h => ⟨fun a => (h a).mp,fun a y x => (h a).mpr ⟨x,y⟩⟩⟩
 
-private theorem cl_parameter_trace_delta_l {n} (A D A₀ : Term n) :
+private theoremₛ cl_parameter_trace_delta_l {n} (A D A₀ : Term n) :
     (cl_parameter_trace_m A D A₀).IsDelta0 :=
   .conj (.forallMem _ (.conj (.mem ..) (.mem ..))) (.forallMem _ (.imp (.mem ..) (.mem ..)))
 
@@ -29,7 +29,7 @@ variable (K : M.Models KP) in
 set_predicate Cl_trace_step_d / cl_trace_step_m (A D A₀ j) in M using K.1 :=
   ⟪∃ A₁ ∈ D, rd_entry0_sat_l(A₀,A₁,j) ∧ Cl_parameter_trace_d(A,D,A₁)⟫
 
-private theorem cl_trace_step_delta_l {n} (A D A₀ j : Term n) :
+private theoremₛ cl_trace_step_delta_l {n} (A D A₀ j : Term n) :
     (cl_trace_step_m A D A₀ j).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (cl_parameter_trace_delta_l ..))
 
@@ -49,18 +49,16 @@ set_predicate Cl_witness_pick_d[ψ] / cl_witness_pick_m[ψ] (ω z c κ J a B A q
       Cl_trace_cone_d(ω,z,C,t[10] ,t[18] ,t[17] ,B,A,A₀)⟫
 
 /-- 保有原判据的见证随满成员嵌入双向读取。 -/
-theorem co_witness_image_l (K : M.Models KP) (k : E.Models KP)
+theoremₛ co_witness_image_l (K : M.Models KP) (k : E.Models KP)
     (e : E.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, E.mem b a ∧ e b = x)
-    (ψ : Co_matrix_m 2) {Y κ j J A x : E.Domain} :
+    (ψ : Co_matrix_m 2) {Y κ j J A x} :
     Co_witness_in_d k ψ Y κ j J A x ↔ Co_witness_in_d K ψ (e Y) (e κ) (e j) (e J) (e A) (e x) := by
   let ρ : Env E 6 := ⟨fun i => [Y,κ,j,J,A,x].get i,fun _ => Y⟩
   exact (co_witness_sat_l k ψ ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
     ((delta0_image_l e ei ef (co_witness_delta_l ψ ..) ρ).trans (co_witness_sat_l K ψ (image_env_l e ρ) ..))
 
-theorem cl_trace_step_image_l (K : M.Models KP) (k : E.Models KP)
-    (e : E.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, E.mem b a ∧ e b = x) {A D A₀ j : E.Domain} :
+theoremₛ cl_trace_step_image_l (K k e ei ef) {A D A₀ j} :
     Cl_trace_step_d A D A₀ j ↔ Cl_trace_step_d (e A) (e D) (e A₀) (e j) := by
   let ρ : Env E 4 := ⟨fun i => [A,D,A₀,j].get i,fun _ => A⟩
   exact (cl_trace_step_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
@@ -75,13 +73,13 @@ local_alias "L" => InnerModel.Relative.lr_model_zf_l Z
 local_alias "k" => ZF.modelsKP L
 
 /-- 从原小偏序的力迫句得到原 L(ℝ) 内的稠密集。分离只用原偏序、实数集与根参数。 -/
-theorem cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z : M.Domain}
-    {w h z₀ B₀ R₀ p A₀ x : (N).Domain}
+theoremₛ cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z}
+    {w h z₀ B₀ R₀ p A₀ x}
     (d : Co_family_budget_d CM ω Ω Λ A₀.val) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
     (ew : w.val = ω) (eh : h.val = Ω) (ez : z₀.val = z)
     (inner : Co_pmax_poset_d L w h z₀ B₀ R₀) (outer : Co_pmax_poset_d Z ω Ω z B₀.val R₀.val)
-    (P : Co_pmax_condition_d L w h z₀ p) (xP : (N).mem x P.D) (ψ : Co_matrix_m 2)
+    (P : Co_pmax_condition_d L w h z₀ p) (xP : (N).mem x P.D) (ψ)
     (rank : V_d I d.η V) (bV : M.mem B V) (rV : M.mem R V)
     (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
     (prod : M.IsCartesianProduct I Y ω B) (pow' : M.IsPowerSetOf W' Y)
@@ -101,13 +99,9 @@ theorem cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z : M.Domain}
   have outer' : Co_pmax_poset_d Z (i w) (i h) (i z₀) (i B₀) (i R₀) := outer
   obtain ⟨P'⟩ := (outer'.carrier (i p)).mp (mem.mpr ((inner.carrier p).mpr ⟨P⟩))
   obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM i ii im P P'
-  let η : Env N 9 := ⟨fun j => [w,z₀,P.c,P.k.val,P.J.val,P.a.val,B₀,A₀,x].get j,fun _ => p⟩
-  let φ : UnarySchema 9 := {
-    code := closedₛ[cl_witness_pick_m_freeClosed ψ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl] cl_witness_pick_m ψ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) .newest (.bound 9) }
-  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d L φ η B₀
-  have cut q := (read q).trans (and_congr_right fun _ => readₛ cl_witness_pick_sat_l k ψ (η.push q)
-    (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 9))
+  have modelZF : (N).Models ZF := L
+  obtainₛ D, cut := ⟪q ∈ B₀ |
+    Cl_witness_pick_d[ψ] (w, z₀, ⌜P.c⌝ₛ, ⌜P.k.val⌝ₛ, ⌜P.J.val⌝ₛ, ⌜P.a.val⌝ₛ, B₀, A₀, q, x)⟫ via modelZF
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨S'⟩ := (outer'.carrier (i r)).mp (mem.mpr rp.1)
   have pr := (outer'.edges (i p) (i r) P' S').mp ((rd r p R₀).mp rp.2.2)

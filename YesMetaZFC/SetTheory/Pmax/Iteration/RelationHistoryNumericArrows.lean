@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "kp" => ZF.modelsKP Z
 
 /-- 原正集滤子在源行的实际双射下给出完整的目标泛型证书。 -/
-theorem il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H : M.Domain}
+theoremₛ il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y π) (bij : M.IsSetBijectionFromTo I π X Y)
     (kk : Rd_entry_d κ τ π) (jj : Rd_entry_d J K π)
@@ -49,12 +49,9 @@ theorem il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H : M.Domain}
 
 /-- 同时换码后继的源行与末行。新商取新源临界元素的真实成员截面，
     滤子逐点沿源双射运输，所得原后继箭头逐项等于两端双射下的换码。 -/
-theorem il_succ_recode_l
-    {ω c X R d Y S π κ τ J K H a₀ B₀ T₀ j₀ a₁ B₁ T₁ σ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
-    (map : Smap_d I ω c d X Y π) (bij : M.IsSetBijectionFromTo I π X Y)
-    (kk : Rd_entry_d κ τ π) (jj : Rd_entry_d J K π)
-    (kx : (smdl_structure_l I (R := R) src.2.1).Models KP)
+theoremₛ il_succ_recode_l
+    {ω c X R d Y S π κ τ J K H a₀ B₀ T₀ j₀ a₁ B₁ T₁ σ}
+    (hw src dst map bij kk jj kx)
     (th : Sc_theory_d I ω X R) (un : Sc_uniform_d I ω X R κ)
     (tgt : Smdl_d I a₁ B₁ T₁) (out : Smap_d I ω a₀ a₁ B₀ B₁ σ)
     (outBij : M.IsSetBijectionFromTo I σ B₀ B₁)
@@ -101,7 +98,7 @@ theorem il_succ_recode_l
   obtain_dep ⟨_,_,_,_,_,newUlt⟩ := il_rel_ultra_read_l Z hw dst τY kY thY unY power'
   obtain_dep ⟨_,e,_,eb,ee,_,_,comm⟩ := il_rel_ult_iso_l Z hw src dst map bij kk ext ft fu bd ud ot uonto fb onto
     (fun s s' x x' ss sx s'x' => chart s x s' x' sx ss s'x') old.base ultra.base meas oldUlt newUlt
-  obtain_dep ⟨e₀,e₀b,e₀'⟩ := ZF.exists_inverseBijectionWithPairs Z I eb
+  obtainₛ e₀, e₀b, e₀' := ⟪invₛ(e)⟫ via eb
   have e₀e := smap_of_iso_l I Z hw model.code oldUlt.model.code e₀b (fun x y s t xs yt =>
     (ee.relation_l I Z hw oldUlt.model.code model.code ((e₀' x s).mp xs) ((e₀' y t).mp yt)).symm)
   obtain_dep ⟨f,fe,fs⟩ := smap_comp_l I Z e₀e νelem
@@ -150,17 +147,17 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际双射的逆图保持同样的全内部初等性，条目由原图反转得到。 -/
-theorem il_recode_inverse_l {ω c X R d P S π : M.Domain}
+theoremₛ il_recode_inverse_l {ω c X R d P S π}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (dst : Smdl_d I d P S)
     (bij : M.IsSetBijectionFromTo I π X P) (map : Smap_d I ω c d X P π) :
     ∃ u, Smap_d I ω d c P X u ∧ ∀ y x, Rd_entry_d y x u ↔ Rd_entry_d x y π := by
-  obtain_dep ⟨u,ub,read⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ u, ub, read := ⟪invₛ(π)⟫ via bij
   exact ⟨u,smap_of_iso_l I Z hw dst src ub (fun x y p q xp yq =>
     (map.relation_l I Z hw src dst ((read x p).mp xp) ((read y q).mp yq)).symm),read⟩
 
 /-- 换码后的过渡图由两端双射与原箭头的精确复合确定。 -/
-theorem il_arrow_copy_l {ω c X R a Y d P S b Q π f σ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c X R) (src' : Smdl_d I d P S)
+theoremₛ il_arrow_copy_l {ω c X R a Y d P S b Q π f σ}
+    (hw src) (src' : Smdl_d I d P S)
     (pi : M.IsSetBijectionFromTo I π X P) (em : Smap_d I ω c d X P π)
     (map : Smap_d I ω c a X Y f) (out : Smap_d I ω a b Y Q σ) :
     ∃ l, Smap_d I ω d b P Q l ∧ Il_arrow_copy_d π f σ l := by
@@ -195,7 +192,7 @@ local_alias "Z" => ZFC.models_zf_l ZC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 沿原边集收集每个已换码的箭头，包含极限腿和根到各阶段的原箭头。 -/
-theorem il_history_recode_arrows_l {ω α T Q G E N : M.Domain}
+theoremₛ il_history_recode_arrows_l {ω α T Q G E N}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (rows : Il_recode_rows_d I ω α Q E N) : ∃ K, Il_recode_arrows_d I T E G K := by
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => G),fun _ => E⟩

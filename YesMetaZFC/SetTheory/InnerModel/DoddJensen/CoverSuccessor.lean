@@ -27,7 +27,7 @@ variable {d c P : D.Domain} (h : Dj_lift_d k ω μ d.val κ τ η B j A Φ)
 local_alias "r" => (⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩ : D.Domain)
 include h
 
-private theorem Dj_lift_d.full_power_l (agree : Dj_agree_d k ω κ Q A)
+private theoremₛ Dj_lift_d.full_power_l (agree : Dj_agree_d k ω κ Q A)
     (pow : Dj_power_d k ω d.val P.val) (sp : Rd_entry_d S P.val j) :
     ∃ s : D.Domain, s.val = S ∧ D.IsPowerSetOf s r := by
   have m := h.toLr_map_d
@@ -41,10 +41,10 @@ private theorem Dj_lift_d.full_power_l (agree : Dj_agree_d k ω κ Q A)
   have yd := (g.subset_l Z hw m.trans tr src dst xy h.move).mp small
   exact (m.mem_l Z hw xy sp).mpr ((pow y).mpr ⟨yd, h.target x.val y xa xy⟩)
 
-theorem Dj_lift_d.successor_l (agree : Dj_agree_d k ω κ Q A) (no : ¬ Im_measurable_d Z)
-    {w : D.Domain} (wo : D.IsOmega w) (inf : D.IsInfiniteCardinal J w d)
-    (next : D.IsHartogsNumber J c d) (pow : Dj_power_d k ω d.val P.val)
-    (sc : Rd_entry_d σ c.val j) (sp : Rd_entry_d S P.val j) :
+theoremₛ Dj_lift_d.successor_l (agree) (no : ¬ Im_measurable_d Z)
+    {w} (wo : D.IsOmega w) (inf : D.IsInfiniteCardinal J w d)
+    (next : D.IsHartogsNumber J c d) (pow)
+    (sc : Rd_entry_d σ c.val j) (sp) :
     ∃ t : D.Domain, t.val = σ ∧ D.IsHartogsNumber J t r := by
   have m := h.toLr_map_d
   have im := dj_core_inner_l Z ω

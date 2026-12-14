@@ -11,7 +11,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem pr_source_closed_l {a n} {p : Formula a n} (h : (source_core_l p).FreeClosed) : p.FreeClosed := by
+private theoremₛ pr_source_closed_l {a n} {p : Formula a n} (h : (source_core_l p).FreeClosed) : p.FreeClosed := by
   induction p <;> simp only [source_core_l, Definitional.Formula.FreeClosed] at h ⊢
   case atom r _ ts =>
     have hl : (ts 0).weaken.freeSupport = [] := by cases r <;> exact h.1.2
@@ -20,7 +20,7 @@ private theorem pr_source_closed_l {a n} {p : Formula a n} (h : (source_core_l p
       (Fin.cases ((Definitional.Term.freeSupport_weaken _).symm.trans hr) (fun i => i.elim0))
   all_goals first | exact h | exact ‹_ → _› h | exact ⟨‹_ → _› h.1, ‹_ → _› h.2⟩
 
-private theorem pr_core_closed_l {n} {p : Formula 0 n} (h : (spred_core_l p).FreeClosed) : p.FreeClosed := by
+private theoremₛ pr_core_closed_l {n} {p : Formula 0 n} (h : (spred_core_l p).FreeClosed) : p.FreeClosed := by
   induction p <;> simp only [spred_core_l, Definitional.Formula.FreeClosed] at h ⊢
   case mem => exact h.1
   case atom _ h₀ _ => have h₀ : (0 : Nat) < 0 := h₀; omega
@@ -35,7 +35,7 @@ def Pr_trace_read_d {n m} (r : Fin n → Fin m) (T : Term m) (p : Formula 1 n) (
     (∀ x, M.mem x B → (M.mem x A ↔ M.mem x (T.eval η))) →
     (Formula.satisfies ρ p ↔ Formula.satisfies η q)
 
-theorem pr_trace_delta_l {n} {p : Formula 1 n} (dp : Pr_delta_d p) :
+theoremₛ pr_trace_delta_l {n} {p} (dp : Pr_delta_d p) :
     p.FreeClosed → ∀ {m} (r : Fin n → Fin m) (T : Term m), T.freeSupport = [] →
       ∃ q : Formula 1 m, q.IsDelta0 ∧ q.FreeClosed ∧ Pr_trace_read_d I r T p q := by
   induction dp with

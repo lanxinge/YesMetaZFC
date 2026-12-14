@@ -22,7 +22,7 @@ universe u
 section UniquenessAndSub
 
 /-- `kpair_interpretation_l` 下 `I.Codes` 与 `KPair_d` 等价。 -/
-private theorem fac_kpair_iff_l {M : Structure.{u}} (hE : Extensional M)
+private theoremₛ fac_kpair_iff_l {M : Structure.{u}} (hE : Extensional M)
     (I : kpair_convention_l.Interpretation M) (p a b : M.Domain) :
     I.Codes p a b ↔ KPair_d M p a b := by
   let σ : Env M 3 := ((⟨fun _ => p, fun _ => p⟩ : Env M 1).push a).push b
@@ -30,7 +30,7 @@ private theorem fac_kpair_iff_l {M : Structure.{u}} (hE : Extensional M)
     (kpair_sat_l M hE σ (.bound 2) (.bound 1) .newest)
 
 /-- 任意两个定义在相同参数 `(ω, κ, J)` 上的 Lévy 坍缩偏序必外延相等。 -/
-theorem lcoll_on_unique_l {M : Structure.{u}} (hZF : M.Models ZF)
+theoremₛ lcoll_on_unique_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω κ J B₁ R₁ B₂ R₂ : M.Domain}
     (h1 : Lcoll_on_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω κ J B₁ R₁)
     (h2 : Lcoll_on_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω κ J B₂ R₂) :
@@ -51,15 +51,15 @@ theorem lcoll_on_unique_l {M : Structure.{u}} (hZF : M.Models ZF)
     exact (kpair_unique_l M hZF.1 hKv hKv') ▸ hv'R₁
 
 /-- 截断 Lévy 坍缩偏序 `Coll(ω₁, < α)` 的外延唯一性。 -/
-theorem lcoll_unique_l {M : Structure.{u}} (hZF : M.Models ZF)
-    {ω κ α B₁ R₁ B₂ R₂ : M.Domain}
+theoremₛ lcoll_unique_l .. (hZF)
+    {ω κ α B₁ R₁ B₂ R₂}
     (h1 : Lcoll_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω κ α B₁ R₁)
     (h2 : Lcoll_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω κ α B₂ R₂) :
     B₁ = B₂ ∧ R₁ = R₂ :=
   lcoll_on_unique_l hZF h1 h2
 
 /-- 指标含入 `J₁ ⊆ J₂` 诱导 Lévy 坍缩偏序及其序关系、下界、支撑与名字的全面单调提升。 -/
-theorem lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
+theoremₛ lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
     {I : kpair_convention_l.Interpretation M} {ω κ J₁ J₂ B₁ R₁ B₂ R₂ : M.Domain}
     (hSub : M.MemberSubset J₁ J₂)
     (h1 : Lcoll_on_d I ω κ J₁ B₁ R₁) (h2 : Lcoll_on_d I ω κ J₂ B₂ R₂) :
@@ -86,8 +86,8 @@ theorem lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
   exact ⟨hBB, hER, hBel, hSup, hNm⟩
 
 /-- `Lcoll_nice_sub_d` 随条件集包含关系 `B₁ ⊆ B₂` 单调保持。 -/
-theorem lcoll_on_sub_nice_l {M : Structure.{u}} (hKP : M.Models KP)
-    {e₀ κ B₁ B₂ τ : M.Domain} (hSubB : M.MemberSubset B₁ B₂)
+theoremₛ lcoll_on_sub_nice_l .. (hKP)
+    {e₀ κ B₁ B₂ τ} (hSubB : M.MemberSubset B₁ B₂)
     (hNice : Lcoll_nice_sub_d M e₀ κ B₁ τ) :
     Lcoll_nice_sub_d M e₀ κ B₂ τ := fun w hw => by
   obtain_dep ⟨α, s, q, hα, hs, hqB₁, _, hKp⟩ := hNice w hw
@@ -100,7 +100,7 @@ section InaccMembership
 
 /-- 不可达基数 `δ > κ > ω` 的累积层 `V_δ` 包含任意 `J ⊆ δ` 的坍缩条件本身，且任意真初段
     `J ⊆ α ∈ δ` 上的完整偏序 `(B_J, R_J)` 均作为集合元素落入 `V_δ`。 -/
-theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
+theoremₛ lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     {ω κ δ V_δ : M.Domain}
     (hω : M.IsOmega ω) (hωδ : M.mem ω δ)
     (hReg : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) δ)
@@ -132,16 +132,16 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   refine ⟨hPart1, fun α J B_J R_J hαδ hJα hCol => ?_⟩
   have hαV : M.mem α V_δ := by balance [ZF.v_ordinal_mem_l]
   have hκV : M.mem κ V_δ := by balance [ZF.v_ordinal_mem_l]
-  obtain ⟨U_α, hUα⟩ := KP.exists_union hKP α
+  obtainₛ U_α, hUα := ⟪⋃α⟫
   have hUα_sub : M.MemberSubset U_α α := fun y hy => by
     obtain_dep ⟨ξ, hξα, hyξ⟩ := (hUα y).mp hy
     exact (hReg.isCardinal.1.mem hαδ).transitive ξ hξα y hyξ
   have hUαV : M.mem U_α V_δ := by balance [v_subset_mem_l]
-  obtain_dep ⟨AxK, hAxK⟩ := ZF.exists_cartesianProduct hZF I α κ
+  obtainₛ AxK, hAxK := ⟪α × κ⟫ using I
   have hAxKV : M.mem AxK V_δ := by balance [ZFC.h_product_l]
-  obtain_dep ⟨Prod, hProd⟩ := ZF.exists_cartesianProduct hZF I AxK U_α
+  obtainₛ Prod, hProd := ⟪AxK × U_α⟫ using I
   have hProdV : M.mem Prod V_δ := by balance [ZFC.h_product_l]
-  obtain_dep ⟨P_prod, hPprod⟩ := ZF.exists_powerSet hZF Prod
+  obtainₛ P_prod, hPprod := ⟪𝒫(Prod)⟫
   have hPprodV : M.mem P_prod V_δ := by balance [v_power_mem_l, hReg.isLimitOrdinal]
   have hBV : M.mem B_J V_δ := v_subset_mem_l I hVδ hPprodV fun p hp => (hPprod p).mpr fun w hw => by
     obtain_dep ⟨hf, hdom, _⟩ := (hCol.1 p).mp hp
@@ -152,7 +152,7 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have huAxK : M.mem u AxK := (hAxK u).mpr ⟨ξ, hξα, γ, hγ, (fac_kpair_iff_l hZF.1 I u ξ γ).mpr hKu⟩
     have hyU : M.mem y U_α := (hUα y).mpr ⟨ξ, hξα, hy⟩
     exact (hProd w).mpr ⟨u, huAxK, y, hyU, (fac_kpair_iff_l hZF.1 I w u y).mpr hKw⟩
-  obtain_dep ⟨BxB, hBxB⟩ := ZF.exists_cartesianProduct hZF I B_J B_J
+  obtainₛ BxB, hBxB := ⟪B_J × B_J⟫ using I
   have hBxBV : M.mem BxB V_δ := by balance [ZFC.h_product_l]
   have hRV : M.mem R_J V_δ := v_subset_mem_l I hVδ hBxBV fun v hv => by
     obtain_dep ⟨p, q, hKv⟩ := hCol.2.1 v hv
@@ -164,7 +164,7 @@ end InaccMembership
 
 section FactorNameAgreement
 
-private theorem fac_kpair_map_l {M₁ M₂ : Structure.{u}}
+private theoremₛ fac_kpair_map_l {M₁ M₂ : Structure.{u}}
     (f : M₁.Domain → M₂.Domain)
     (hf : ∀ a y, M₂.mem y (f a) ↔ ∃ x, M₁.mem x a ∧ f x = y)
     {p x y : M₁.Domain} (hKp : KPair_d M₁ p x y) :
@@ -182,15 +182,14 @@ private theorem fac_kpair_map_l {M₁ M₂ : Structure.{u}}
       fun h => h.elim (fun e => ⟨s, (hp s).mpr (Or.inl rfl), e.symm⟩)
         (fun e => ⟨t, (hp t).mpr (Or.inr rfl), e.symm⟩)⟩
 
-private theorem fac_entry_map_l {M₁ M₂ : Structure.{u}}
-    (f : M₁.Domain → M₂.Domain)
-    (hf : ∀ a y, M₂.mem y (f a) ↔ ∃ x, M₁.mem x a ∧ f x = y)
-    {a b F : M₁.Domain} (hEnt : Entry_d M₁ a b F) :
+private theoremₛ fac_entry_map_l ..
+    (f hf)
+    {a b F} (hEnt : Entry_d M₁ a b F) :
     Entry_d M₂ (f a) (f b) (f F) := by
   obtain_dep ⟨p, hKp, hpF⟩ := hEnt
   exact ⟨f p, fac_kpair_map_l f hf hKp, (hf F (f p)).mpr ⟨p, hpF, rfl⟩⟩
 
-private theorem fac_kpair_iso_iff_l {E₁ E₂ : Structure.{u}}
+private theoremₛ fac_kpair_iso_iff_l {E₁ E₂ : Structure.{u}}
     (φ : E₁.Domain → E₂.Domain)
     (hMem : ∀ x y, E₁.mem x y ↔ E₂.mem (φ x) (φ y))
     (hInj : Function.Injective φ) (hSurj : Function.Surjective φ)
@@ -208,11 +207,9 @@ private theorem fac_kpair_iso_iff_l {E₁ E₂ : Structure.{u}}
       fun u => (hMem u t₁).trans ((ht₂ (φ u)).trans (or_congr hInj.eq_iff hInj.eq_iff)),
       fun u => (hMem u p).trans ((hp₂ (φ u)).trans (or_congr hInj.eq_iff hInj.eq_iff))⟩
 
-private theorem fac_entry_iso_iff_l {E₁ E₂ : Structure.{u}}
-    (φ : E₁.Domain → E₂.Domain)
-    (hMem : ∀ x y, E₁.mem x y ↔ E₂.mem (φ x) (φ y))
-    (hInj : Function.Injective φ) (hSurj : Function.Surjective φ)
-    {a b F : E₁.Domain} :
+private theoremₛ fac_entry_iso_iff_l ..
+    (φ hMem hInj hSurj)
+    {a b F} :
     Entry_d E₁ a b F ↔ Entry_d E₂ (φ a) (φ b) (φ F) :=
   ⟨fun ⟨p, hKp, hpF⟩ => ⟨φ p, (fac_kpair_iso_iff_l φ hMem hInj hSurj).mp hKp, (hMem p F).mp hpF⟩,
    fun ⟨p₂, hKp₂, hp₂F⟩ => by
@@ -221,7 +218,7 @@ private theorem fac_entry_iso_iff_l {E₁ E₂ : Structure.{u}}
 
 /-- 在 `Coll(ω₁, < δ)` 按 `α ⊆ δ` 分解的扩张中，任何 `B_α`-名字 `σ` 的大扩张求值
     经同构 `φ` 后与中间扩张求值再嵌入 `e_T` 完全重合：`φ([σ]_{G_δ}) = e_T([σ]_{G_α})`。 -/
-theorem lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
+theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     {ω κ α δ B_δ R_δ B_α R_α : M.Domain}
     (hSub : M.MemberSubset α δ)
     (hColδ : Lcoll_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω κ δ B_δ R_δ)
@@ -350,11 +347,9 @@ theorem lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
 
 /-- 对 `Ns_nice_array_d` 中按初段 `α ⊆ δ` 全部落入 `B_α`-名称层的第 `n` 行 `F_n`，
     构造其初段族的规范 `B_α`-名字 `A_α`，并保证在任意 `G_δ` 向 `G_α` 的分解下与大扩张中各成员完全同构对齐。 -/
-theorem lcoll_factor_nice_family_l {M : Structure.{u}} (hZFC : M.Models ZFC)
-    {ω κ α δ e₀ B_α R_α B_δ R_δ F_row : M.Domain}
-    (hSub : M.MemberSubset α δ)
-    (hColδ : Lcoll_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω κ δ B_δ R_δ)
-    (hColα : Lcoll_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω κ α B_α R_α)
+theoremₛ lcoll_factor_nice_family_l .. (hZFC)
+    {ω κ α δ e₀ B_α R_α B_δ R_δ F_row}
+    (hSub hColδ hColα)
     (he₀Bα : M.mem e₀ B_α)
     (hNice : ∀ ξ τ, M.mem ξ α → Entry_d M ξ τ F_row → Lcoll_nice_sub_d M e₀ κ B_α τ) :
     ∃ A_α, Ns_nice_fam_name_d M e₀ α F_row A_α ∧ Name_d M B_α A_α ∧

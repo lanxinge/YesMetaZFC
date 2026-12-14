@@ -14,7 +14,7 @@ variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 任意两段索引间的比较保持，只需 ZF；新旧主前缀可以跨越非相邻阶段。 -/
-theorem row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
+theoremₛ row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
     (hαβ : M.MemberSubset α β) (hβγ : M.MemberSubset β γ)
     (h : Row_stage_d M α B R b) (h' : Row_stage_d M β E S b) (L : Cond_order_d M F T F)
     (k : Row_link_d I α B R E S) (l : Row_link_d I β E S F T) (j : Row_link_d I γ F T D V)

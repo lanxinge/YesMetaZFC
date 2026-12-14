@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
+theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     (hw : Wf_rel_d T R) (hc : M.CardinalLessOrEqual I T ω) :
     ∃ κ L H, M.IsOrdinal κ ∧ M.CardinalLessOrEqual I κ ω ∧
       M.IsSetFunctionFromTo I L T κ ∧ M.IsSetFunctionFromTo I H T κ ∧
@@ -21,10 +21,10 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
   have ne : z ≠ o := fun e => hz z (e ▸ ho.predecessor_mem)
-  obtain_dep ⟨D, hd⟩ := KP.exists_pair (ZF.modelsKP hZF) z o
+  obtainₛ D, hd := ⟪{z, o}⟫
   have tags i : M.mem i D ↔ i = z ∨ i = o := hd i
-  obtain_dep ⟨E, he⟩ := ZF.exists_inclusionInjection hZF I (fun i hi => ((tags i).mp hi).elim (fun e => e ▸ hzω) (fun e => e ▸ hoω))
-  obtain_dep ⟨X, hx⟩ := ZF.exists_cartesianProduct hZF I T D
+  obtainₛ E, he := ⟪D ↪ ω⟫ using I via (fun i hi => ((tags i).mp hi).elim (fun e => e ▸ hzω) (fun e => e ▸ hoω))
+  obtainₛ X, hx := ⟪T × D⟫ using I
   have count := ZF.countable_product_l I hZF hω hc ⟨E, he⟩ hx
   let ρ : Env M 3 := ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push z).push o
   let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
@@ -51,13 +51,8 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     (hx p).mpr ⟨a, ha, i, hi, pp⟩
   have wf : Wf_rel_d X Q := by
     intro Y sub hn
-    let ψ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
-      (𝒞.code .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)))) }
-    let η : Env M 1 := ⟨fun _ => Y, fun _ => Y⟩
-    obtain_dep ⟨C, hc'⟩ := ZF.separation_exists_d hZF ψ η T
-    have ec a : M.mem a C ↔ M.mem a T ∧ ∃ i p, I.Codes p a i ∧ M.mem p Y := by
-      simpa only [ψ, schema_eval, Formula.satisfies_exists_iff,
-        Formula.satisfies_conj_iff, I.satisfies_code_iff, Formula.satisfies_mem_iff] using! hc' a
+    obtainₛ C, ec := ⟪a ∈ T |
+      ∃ i p, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, i) ∧ p ∈ Y⟫ using I
     obtain_dep ⟨p, hpY⟩ := hn
     obtain_dep ⟨a, ha, i, _, pp⟩ := (hx p).mp (sub p hpY)
     obtain_dep ⟨a, haC, least⟩ := hw C (fun a h => ((ec a).mp h).1) ⟨a, (ec a).mpr ⟨ha, i, p, pp, hpY⟩⟩
@@ -86,17 +81,19 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     have ep a α : ψ.denote η a α ↔ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
       simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-    obtain_dep ⟨H, hh, eh⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := T) (target := κ) (by
+    obtainₛ H, hh, eh := ⟪a ∈ T ↦ α ∈ κ | ep(a, α)⟫ using I
+    case total =>
       intro a ha
       obtain_dep ⟨p, pp⟩ := I.total a i
       obtain_dep ⟨α, _, hpa⟩ := hf.2.2 p (node ha hi pp)
-      exact ⟨α, (ep a α).mpr ⟨p, pp, hpa⟩⟩) (by
+      exact ⟨α, ⟨p, pp, hpa⟩⟩
+    case unique =>
       intro a _ α β ha hb
-      obtain_dep ⟨p, pp, hpa⟩ := (ep a α).mp ha
-      obtain_dep ⟨q, qq, hqb⟩ := (ep a β).mp hb
-      exact hf.1.2 p α β hpa (I.unique qq pp ▸ hqb))
-      (fun a α _ h => (ep a α).mp h |>.elim fun _ h => hf.output_mem_of_pairMember h.2)
-    exact ⟨H, hh, fun a α => (eh a α).trans (and_congr_right fun _ => ep a α)⟩
+      obtain_dep ⟨p, pp, hpa⟩ := ha
+      obtain_dep ⟨q, qq, hqb⟩ := hb
+      exact hf.1.2 p α β hpa (I.unique qq pp ▸ hqb)
+    case bound => exact fun a α _ h => h |>.elim fun _ h => hf.output_mem_of_pairMember h.2
+    exact ⟨H, hh, eh⟩
   obtain_dep ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
   obtain_dep ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))
   refine_pack ⟨κ, L, H, hk, hkω, hl, hh, fun a α β ha hb => ?_⟩

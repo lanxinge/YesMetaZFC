@@ -66,7 +66,7 @@ noncomputable def finite_sequence_graph_definition_instance {bound free : SetCon
 namespace FiniteSequenceGraphSupport
 
 /-- 有限序列图支撑沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (S : FiniteSequenceGraphSupport T)
     (hTU : Theory.Extends U T) :
@@ -81,14 +81,14 @@ theorem theory_weaken
   contains_finite_sequence_concatenation := fun hSentence =>
     hTU (S.contains_finite_sequence_concatenation hSentence)
 
-theorem weaken_finite_sequence_concatenation
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ weaken_finite_sequence_concatenation
+    {T : SetTheory} (S)
     {sentence : SetSentence}
     (hSentence : finite_sequence_concatenation_theory sentence) :
     T sentence :=
   S.contains_finite_sequence_concatenation hSentence
 
-theorem weaken_finite_sequence_formal_system
+theoremₛ weaken_finite_sequence_formal_system
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
   {sentence : SetSentence}
     (hSentence : finite_sequence_formal_system_theory sentence) :
@@ -100,7 +100,7 @@ end FiniteSequenceGraphSupport
 namespace FiniteSequenceEvaluationSupport
 
 /-- 有限序列求值支撑沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (S : FiniteSequenceEvaluationSupport T)
     (hTU : Theory.Extends U T) :

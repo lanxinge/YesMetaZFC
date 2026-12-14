@@ -19,7 +19,7 @@ structure Gm_world_m where
 noncomputable def Mv_iso_d (M : Structure.{u}) (N : Structure.{v}) : Prop :=
   Miso_over_d (A := Empty) M N (fun _ _ => False) (fun _ _ => False)
 
-theorem mv_iso_refl_l (M : Structure.{u}) : Mv_iso_d M M :=
+theoremₛ mv_iso_refl_l (M : Structure.{u}) : Mv_iso_d M M :=
   ⟨id, fun _ _ => Iff.rfl, fun _ _ e => e, fun x => ⟨x, rfl⟩, fun a => a.elim⟩
 
 noncomputable def Gm_step_d (W V : Gm_world_m.{u}) : Prop :=
@@ -34,7 +34,7 @@ inductive Gm_reach_d (W : Gm_world_m.{u}) : Gm_world_m.{u} → Prop
   | down {U V} : Gm_reach_d W U → Gm_step_d V U → Gm_reach_d W V
 
 /-- 脱殊复宇宙的最小性。 -/
-theorem gm_least_l {W : Gm_world_m.{u}} {C : Gm_world_m.{u} → Prop} (w : C W)
+theoremₛ gm_least_l {W : Gm_world_m.{u}} {C : Gm_world_m.{u} → Prop} (w : C W)
     (copy : ∀ {U V}, C U → Mv_iso_d U.model V.model → C V)
     (up : ∀ {U V}, C U → Gm_step_d U V → C V)
     (down : ∀ {U V}, C U → Gm_step_d V U → C V) {V} (h : Gm_reach_d W V) : C V := by
@@ -45,7 +45,7 @@ theorem gm_least_l {W : Gm_world_m.{u}} {C : Gm_world_m.{u} → Prop} (w : C W)
   | down _ e ih => balance [down]
 
 /-- 给定泛型即可形成扩张，对地模型的外部基数没有要求。 -/
-theorem gm_extension_l (W : Gm_world_m.{u}) {B R z G}
+theoremₛ gm_extension_l (W : Gm_world_m.{u}) {B R z G}
     (O : Cond_order_d W.model B R z) (g : Generic_d W.model B R z G) :
     ∃ V : Gm_world_m.{u}, V.model = extension_l W.model (ZFC.models_zf_l W.zfc) B R z G ∧
       Gm_step_d W V := by
@@ -56,7 +56,7 @@ noncomputable def Gm_truth_d (W : Gm_world_m.{u}) (φ : Sentence) : Prop :=
   ∀ V, Gm_reach_d W V → V.model.SatisfiesSentence φ
 
 /-- 同一脱殊复宇宙内有 CH 的两侧见证，并保留它们与原世界的一步关系。 -/
-theorem gm_ch_split_l (W : Gm_world_m.{u}) (s : Nat → W.model.Domain) (hs : Function.Surjective s) :
+theoremₛ gm_ch_split_l (W) (s : Nat → W.model.Domain) (hs : Function.Surjective s) :
     ∃ U V, Gm_step_d W U ∧ Gm_step_d W V ∧
       U.model.Models (ZFC_CH kpair_convention_l) ∧ V.model.Models (ZFC_not_CH kpair_convention_l) := by
   obtain_dep ⟨B, R, G, O, g, ch⟩ := ch_extension_l W.model W.zfc s hs
@@ -65,14 +65,14 @@ theorem gm_ch_split_l (W : Gm_world_m.{u}) (s : Nat → W.model.Domain) (hs : Fu
   obtain_dep ⟨V, v, wv⟩ := gm_extension_l W P h
   exact_pack ⟨U, V, wu, wv, u ▸ ch, v ▸ nch⟩
 
-theorem gm_countable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧
+theoremₛ gm_countable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧
     ∃ s : Nat → W.model.Domain, Function.Surjective s := by
   obtain_dep ⟨M, z, wf, c⟩ := countable_ground_l
   exact ⟨⟨M, z⟩, wf, c⟩
 
 open Model.SmallGraph in
 /-- 小图宇宙是外部不可数的地模型；若有枚举，收集其全像就会产生一个属于自己的集合。 -/
-theorem gm_uncountable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧
+theoremₛ gm_uncountable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧
     ∀ e : Nat → W.model.Domain, ¬ Function.Surjective e := by
   refine ⟨⟨sg_structure.{0}, sg_project_zfc⟩, SG_set.mem_wf, ?_⟩
   intro e onto

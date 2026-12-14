@@ -36,7 +36,7 @@ noncomputable def encode {free : SetContext} {formula : SetOpenFormula free} :
   | .equality_substitution _ left right body => .node 25 [SyntaxEncode.term left, SyntaxEncode.term right, SyntaxEncode.formula body]
   | .equality_reflexivity term => .node 26 [SyntaxEncode.term term]
 
-@[simp] theorem roundtrip {free : SetContext} {formula : SetOpenFormula free}
+@[simp] theoremₛ roundtrip {free : SetContext} {formula : SetOpenFormula free}
     (certificate : HilbertBaseAxiom signature formula) :
     LogicalAxiomDecode.decode free (encode certificate) = some ⟨formula, certificate⟩ := by
   cases certificate <;> (try cases ‹SetSort›) <;>

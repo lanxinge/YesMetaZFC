@@ -14,7 +14,7 @@ local_alias "σ" => Logic.Arithmetic.signature_m
 local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {M : Structure.{0,0,0,u} σ} {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
 
-theorem cut_exhausts_m (ind : Logic.Arithmetic.Z2.set_induction_m.TrueIn (Z2.set_structure_l M C hC))
+theoremₛ cut_exhausts_m (ind : Logic.Arithmetic.Z2.set_induction_m.TrueIn (Z2.set_structure_l M C hC))
     (cut : C (Numeral.Std_d (ℳ := M))) : ∀ a : num_l M, Numeral.Std_d a := by
   let X : Z2.set_l (Z2.set_structure_l M C hC) := ⟨Numeral.Std_d, cut⟩
   rw [Formula.TrueIn, Logic.Arithmetic.Z2.set_induction_m, Formula.satisfies_forallFreeTop] at ind
@@ -22,12 +22,12 @@ theorem cut_exhausts_m (ind : Logic.Arithmetic.Z2.set_induction_m.TrueIn (Z2.set
   exact ⟨⟨0, rfl⟩, fun _ ⟨k, e⟩ => ⟨k+1, congrArg succ_l e⟩⟩
 
 /-- 即使只有 RCA₀，真正非标准的数域也不能把标准截段作为内部集合。 -/
-theorem rca_excludes_cut_m (h : Theory.Models (Z2.set_structure_l M C hC) Logic.Arithmetic.RCA0.theory_m)
+theoremₛ rca_excludes_cut_m (h : Theory.Models (Z2.set_structure_l M C hC) Logic.Arithmetic.RCA0.theory_m)
     (hn : ∃ a : num_l M, ¬ Numeral.Std_d a) : ¬ C (Numeral.Std_d (ℳ := M)) := by
   obtain ⟨a, ha⟩ := hn
   exact fun cut => ha (cut_exhausts_m (Logic.Arithmetic.RCA0.set_induction_derives_m.sound h Env.empty) cut a)
 
-theorem full_induction_iff_m (M : Structure.{0,0,0,u} σ) :
+theoremₛ full_induction_iff_m (M : Structure.{0,0,0,u} σ) :
     Logic.Arithmetic.Z2.set_induction_m.TrueIn (full_l M) ↔ ∀ a : num_l M, Numeral.Std_d a := by
   refine ⟨fun h => cut_exhausts_m h trivial, ?_⟩
   intro std
@@ -41,7 +41,7 @@ theorem full_induction_iff_m (M : Structure.{0,0,0,u} σ) :
   | succ k ih => balance [step.2]
 
 /-- 给定 Robinson 的数公理，全谓词结构满足 Z₂ 恰好需要外部数码穷尽数域。 -/
-theorem full_z2_iff_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) :
+theoremₛ full_z2_iff_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) :
     Theory.Models (full_l M) Logic.Arithmetic.Z2.theory_m ↔ ∀ a : num_l M, Numeral.Std_d a := by
   refine ⟨fun h => (full_induction_iff_m M).mp (h _ .set_induction), ?_⟩
   intro std θ h
@@ -58,7 +58,7 @@ theorem full_z2_iff_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) :
       ⟨⟨fun n => φ.satisfies (η.pushFree (show Z2.num_l (full_l M) from n)), trivial⟩, fun _ => Iff.rfl⟩
 
 /-- 在给定数域上，每族指定谓词都能成为 ACA₀ 参数，当且仅当所有数都是标准数码。 -/
-theorem all_seeds_iff_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) :
+theoremₛ all_seeds_iff_m (hQ) :
     (∀ A : (num_l M → Prop) → Prop, Theory.Models (structure_l M A) Logic.Arithmetic.ACA0.theory_m) ↔
       ∀ a : num_l M, Numeral.Std_d a := by
   constructor

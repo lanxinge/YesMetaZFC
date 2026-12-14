@@ -16,7 +16,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_limit_thread_l {ω δ F G b β χ H N α B R D V p τ K}
+theoremₛ row_pr_limit_thread_l {ω δ F G b β χ H N α B R D V p τ K}
     (h : Row_system_d I δ F G b) (hN : Hsub_d I ω χ H N)
     (hFN : M.mem F N) (hGN : M.mem G N) (hωN : M.mem ω N)
     (hβ : M.IsLimitOrdinal β) (hβN : M.mem β N)

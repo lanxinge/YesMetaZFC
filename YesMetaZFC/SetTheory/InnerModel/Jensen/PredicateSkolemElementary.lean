@@ -11,11 +11,11 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 真正的内部赋值将每个外部写下的 Σ₁ 见证问题交给同一规范选择图。 -/
-theorem Ra_sw_closed_d.host_witness_l (Z : M.Models ZF) {ω A B α β c C R L H u : M.Domain}
+theoremₛ Ra_sw_closed_d.host_witness_l (Z : M.Models ZF) {ω A B α β c C R L H u}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β)
     (hL : Ra_order_value_d A β C L) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) (h : Ra_sw_closed_d (ZF.modelsKP Z) ω A C L H)
-    (hu : M.mem u H) {d} {p : Formula 1 (d+1)} (hp : Pr_sigma1_d p) (cp : p.FreeClosed)
+    (hu : M.mem u H) {d} {p} (hp : Pr_sigma1_d p) (cp : p.FreeClosed)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) d)
     (inside : ∀ j, M.mem (ρ.bound j).val H)
     (ex : ∃ x : {y // M.mem y C}, Formula.satisfies (ρ.push x) p) :
@@ -27,10 +27,9 @@ theorem Ra_sw_closed_d.host_witness_l (Z : M.Models ZF) {ω A B α β c C R L H 
   exact ⟨⟨y, h.1 y hy⟩, hy, (read ⟨y, h.1 y hy⟩).mp sat⟩
 
 /-- 有限基的唯一输出由同一规范见证函数回拉到闭壳。 -/
-theorem Ra_sw_closed_d.rud_l (Z : M.Models ZF) {ω A α β c C R L H u : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β)
-    (hL : Ra_order_value_d A β C L) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (h : Ra_sw_closed_d (ZF.modelsKP Z) ω A C L H) (hu : M.mem u H) : Rd_closed_d H := by
+theoremₛ Ra_sw_closed_d.rud_l (Z) {ω A α β c C R L H u}
+    (hw oa hC ob hL) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
+    (h hu) : Rd_closed_d H := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
@@ -54,18 +53,15 @@ theorem Ra_sw_closed_d.rud_l (Z : M.Models ZF) {ω A α β c C R L H u : M.Domai
   exact rd_fun_unique_l Z.1 ((read t).mp sat) val ▸ th
 
 /-- 规范闭壳的有界式用成员见证反射，外层存在量词再用同一张图选取见证。 -/
-theorem Ra_sw_closed_d.elementary_l (Z : M.Models ZF) {ω A B α β c C R L H u d S : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β)
-    (hL : Ra_order_value_d A β C L) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
-    (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) (h : Ra_sw_closed_d (ZF.modelsKP Z) ω A C L H)
-    (hu : M.mem u H) (sub : Ssub_d (kp_pair_l (ZF.modelsKP Z)) c d C R H S) :
+theoremₛ Ra_sw_closed_d.elementary_l (Z) {ω A B α β c C R L H u d S}
+    (hw oa hC ob hL) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
+    (same h hu) (sub : Ssub_d (kp_pair_l (ZF.modelsKP Z)) c d C R H S) :
     Spred_s1sub_d (kp_pair_l (ZF.modelsKP Z)) sub := by
   balance [spred_s1sub_of_witness_l, (h.host_witness_l Z hw oa hC ob hL hs same hu)]
 
 /-- 最小壳的实际逆坍塌是回到原相对层的 Σ₁ 初等嵌入。 -/
-theorem Ra_sw_hull_d.collapse_l (Z : M.Models ZF) {ω A α β c C R L T H u : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β)
-    (hL : Ra_order_value_d A β C L) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
+theoremₛ Ra_sw_hull_d.collapse_l (Z) {ω A α β c C R L T H u}
+    (hw oa hC ob hL hs)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) (hu : M.mem u T) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ B D F j b, M.IsOrdinal b ∧ Ja_value_d D b B ∧ M.MemberSubset b α ∧

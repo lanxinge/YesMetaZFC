@@ -51,7 +51,7 @@ end UnarySchema
 end Project
 end Definitional
 namespace ZF
-private theorem naturalAdditionLeft_denote_iff
+private theoremₛ naturalAdditionLeft_denote_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
     (Definitional.Project.BinarySchema.naturalAdditionLeft 𝒞).denote
@@ -62,9 +62,8 @@ private theorem naturalAdditionLeft_denote_iff
     Definitional.Project.Formula.satisfies_isOrdinalAddition_iff
       𝕀 hZF.1]
   rfl
-private theorem naturalAdditionRight_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
+private theoremₛ naturalAdditionRight_denote_iff
+    .. (hZF 𝕀 env input output) :
     (Definitional.Project.BinarySchema.naturalAdditionRight 𝒞).denote
         env input output ↔
       ℳ.IsOrdinalAddition 𝕀 output input (env.bound 0) := by
@@ -73,9 +72,8 @@ private theorem naturalAdditionRight_denote_iff
     Definitional.Project.Formula.satisfies_isOrdinalAddition_iff
       𝕀 hZF.1]
   rfl
-private theorem naturalMultiplicationLeft_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
+private theoremₛ naturalMultiplicationLeft_denote_iff
+    .. (hZF 𝕀 env input output) :
     (Definitional.Project.BinarySchema.naturalMultiplicationLeft 𝒞).denote
         env input output ↔
       ℳ.IsOrdinalMultiplication 𝕀 output (env.bound 0) input := by
@@ -84,9 +82,8 @@ private theorem naturalMultiplicationLeft_denote_iff
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hZF.1]
   rfl
-private theorem naturalMultiplicationRight_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
+private theoremₛ naturalMultiplicationRight_denote_iff
+    .. (hZF 𝕀 env input output) :
     (Definitional.Project.BinarySchema.naturalMultiplicationRight 𝒞).denote
         env input output ↔
       ℳ.IsOrdinalMultiplication 𝕀 output input (env.bound 0) := by
@@ -95,9 +92,8 @@ private theorem naturalMultiplicationRight_denote_iff
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hZF.1]
   rfl
-private theorem naturalMultiplicationSuccessorAdd_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+private theoremₛ naturalMultiplicationSuccessorAdd_denote_iff
+    .. (hZF 𝕀) (env : Env ℳ 2) (input output) :
     (Definitional.Project.BinarySchema.naturalMultiplicationSuccessorAdd 𝒞).denote
         env input output ↔
       ∃ previous,
@@ -119,9 +115,8 @@ private theorem naturalMultiplicationSuccessorAdd_denote_iff
     Definitional.Project.Term.eval_bound_three_push,
     Definitional.Term.eval_newest]
   rfl
-private theorem naturalMultiplicationAtSuccessor_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+private theoremₛ naturalMultiplicationAtSuccessor_denote_iff
+    .. (hZF 𝕀 env input output) :
     (Definitional.Project.BinarySchema.naturalMultiplicationAtSuccessor 𝒞).denote
         env input output ↔
       ℳ.IsOrdinalMultiplication 𝕀 output (env.bound 1) input := by
@@ -130,9 +125,8 @@ private theorem naturalMultiplicationAtSuccessor_denote_iff
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hZF.1]
   rfl
-private theorem natPrimeMultiplier_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 3) (multiplier : ℳ.Domain) :
+private theoremₛ natPrimeMultiplier_denote_iff
+    .. (hZF 𝕀) (env : Env ℳ 3) (multiplier : ℳ.Domain) :
     (Definitional.Project.UnarySchema.natPrimeMultiplier 𝒞).denote
         env multiplier ↔ (∃ member, ℳ.mem member multiplier) ∧
         ∃ product,
@@ -149,9 +143,8 @@ private theorem natPrimeMultiplier_denote_iff
     Definitional.Project.Term.eval_bound,
     Structure.IsNaturalDivisor]
   rfl
-private theorem natPrimePowerExponent_denote_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 3) (exponent : ℳ.Domain) :
+private theoremₛ natPrimePowerExponent_denote_iff
+    .. (hZF 𝕀 env) (exponent : ℳ.Domain) :
     (Definitional.Project.UnarySchema.natPrimePowerExponent 𝒞).denote
         env exponent ↔
       ∃ power,
@@ -173,7 +166,7 @@ private theorem natPrimePowerExponent_denote_iff
 end ZF
 namespace Structure
 /-- 左参数取后继时，自然数加法值也是原值的后继。 -/
-theorem natural_add_left_successor
+theoremₛ natural_add_left_successor
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ω predecessor successor right previous value : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPredecessor : ℳ.mem predecessor ω)
@@ -234,16 +227,12 @@ theorem natural_add_left_successor
   subst candidatePrevious
   exact hCandidateSuccessor
 /-- 作为后续整除证明的公共接口：自然数加法在模型内部交换。 -/
-theorem natural_add_comm
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω left right first second : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω) (hFirst : ℳ.IsOrdinalAddition 𝕀 first left right)
+theoremₛ natural_add_comm
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω left right first second} (hω) (hLeft : ℳ.mem left ω) (hRight) (hFirst : ℳ.IsOrdinalAddition 𝕀 first left right)
     (hSecond : ℳ.IsOrdinalAddition 𝕀 second right left) :
     first = second := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => left
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∀ firstValue secondValue,
       ℳ.IsOrdinalAddition 𝕀 firstValue left current →
@@ -251,30 +240,10 @@ theorem natural_add_comm
         firstValue = secondValue
   have hProperty : ∀ current, ℳ.mem current ω → property current := by
     apply hω.induction property
-    · rcases ZF.separation_exists_d hZF ((Definitional.Project.BinarySchema.naturalAdditionLeft 𝒞).agreeAt
-            (Definitional.Project.BinarySchema.naturalAdditionRight 𝒞))
-          env ω with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp only [Definitional.Project.Formula.satisfies_agreeAt_iff hZF.1,
-        property]
-      change (ℳ.mem current ω ∧ (∀ firstValue secondValue, (Definitional.Project.BinarySchema.naturalAdditionLeft 𝒞).denote
-                env current firstValue → (Definitional.Project.BinarySchema.naturalAdditionRight 𝒞).denote
-                env current secondValue →
-              firstValue = secondValue)) ↔ (ℳ.mem current ω ∧ property current)
-      constructor
-      · rintro ⟨hCurrent, hNot⟩
-        refine ⟨hCurrent, ?_⟩
-        intro firstValue secondValue hFirstValue hSecondValue
-        exact hNot firstValue secondValue ((ZF.naturalAdditionLeft_denote_iff hZF 𝕀 env
-            current firstValue).mpr hFirstValue) ((ZF.naturalAdditionRight_denote_iff hZF 𝕀 env
-            current secondValue).mpr hSecondValue)
-      · rintro ⟨hCurrent, hNot⟩
-        refine ⟨hCurrent, ?_⟩
-        intro firstValue secondValue hFirstValue hSecondValue
-        balance [hNot firstValue, Iff.mp, ZF.naturalAdditionLeft_denote_iff,
-          ZF.naturalAdditionRight_denote_iff]
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        ∀ y z, Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(y, left, x) →
+          Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(z, x, left) → y = z⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro empty hEmpty firstValue secondValue hFirstValue hSecondValue
       have hFirstEq := (ZF.ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hFirstValue
       have hSecondEq :=
@@ -304,11 +273,10 @@ theorem natural_add_comm
       balance [Structure.SuccessorOf.eq, hZF.1]
   balance [hProperty right hRight first]
 /-- 两个自然数分别取后继后，加法值仍可交换。 -/
-theorem natural_add_successor_swap
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω left right leftSuccessor rightSuccessor
-      baseFirst baseSecond first second : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω)
+theoremₛ natural_add_successor_swap
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω left right leftSuccessor rightSuccessor baseFirst baseSecond first second} (hω hLeft hRight)
     (hLeftSuccessor : ℳ.SuccessorOf leftSuccessor left) (hRightSuccessor : ℳ.SuccessorOf rightSuccessor right)
     (hBaseFirst : ℳ.IsOrdinalAddition 𝕀 baseFirst left right) (hBaseSecond : ℳ.IsOrdinalAddition 𝕀 baseSecond right left)
     (hFirst : ℳ.IsOrdinalAddition 𝕀 first left rightSuccessor) (hSecond : ℳ.IsOrdinalAddition 𝕀 second right leftSuccessor) :
@@ -336,11 +304,10 @@ theorem natural_add_successor_swap
   subst baseSecond
   balance [SuccessorOf.eq, hZF.1]
 /-- 乘法左因子的后继递推在自然数右参数上成立。 -/
-theorem natural_mul_left_successor_add
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω predecessor successor right previous value sum : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPredecessor : ℳ.mem predecessor ω)
-    (hSuccessor : ℳ.SuccessorOf successor predecessor) (hRight : ℳ.mem right ω) (hPrevious : ℳ.IsOrdinalMultiplication 𝕀
+theoremₛ natural_mul_left_successor_add
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω predecessor successor right previous value sum} (hω hPredecessor hSuccessor hRight) (hPrevious : ℳ.IsOrdinalMultiplication 𝕀
       previous predecessor right) (hValue : ℳ.IsOrdinalMultiplication 𝕀
       value successor right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum previous right) :
     value = sum := by
@@ -349,12 +316,6 @@ theorem natural_mul_left_successor_add
   have hSuccessorOrdinal :=
     KP.successor_isOrdinal (ZF.modelsKP hZF)
       hPredecessorOrdinal hSuccessor
-  let env : Env ℳ 2 := {
-    bound := fun
-      | 0 => predecessor
-      | 1 => successor
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∀ first second,
       ℳ.IsOrdinalMultiplication 𝕀
@@ -365,30 +326,11 @@ theorem natural_mul_left_successor_add
       first = second
   have hProperty : ∀ current, ℳ.mem current ω → property current := by
     apply hω.induction property
-    · rcases ZF.separation_exists_d hZF ((Definitional.Project.BinarySchema.naturalMultiplicationAtSuccessor
-            𝒞).agreeAt (Definitional.Project.BinarySchema.naturalMultiplicationSuccessorAdd
-              𝒞))
-          env ω with
-        ⟨closed, hClosed⟩
-      refine ⟨closed, fun current => ?_⟩
-      rw [hClosed current]
-      simp only [Definitional.Project.Formula.satisfies_agreeAt_iff hZF.1,
-        property]
-      change (ℳ.mem current ω ∧ (∀ first second, (Definitional.Project.BinarySchema.naturalMultiplicationAtSuccessor
-              𝒞).denote env current first → (Definitional.Project.BinarySchema.naturalMultiplicationSuccessorAdd
-              𝒞).denote env current second →
-              first = second)) ↔ (ℳ.mem current ω ∧ property current)
-      constructor
-      · rintro ⟨hCurrent, hAgree⟩
-        refine ⟨hCurrent, ?_⟩
-        intro first second hFirst hSecond
-        balance [hAgree, Iff.mpr, ZF.naturalMultiplicationAtSuccessor_denote_iff,
-          ZF.naturalMultiplicationSuccessorAdd_denote_iff]
-      · rintro ⟨hCurrent, hProperty⟩
-        refine ⟨hCurrent, ?_⟩
-        intro first second hFirst hSecond
-        balance [hProperty first, Iff.mp, ZF.naturalMultiplicationAtSuccessor_denote_iff,
-          ZF.naturalMultiplicationSuccessorAdd_denote_iff]
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        ∀ y z, Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(y, successor, x) →
+          (∃ p, Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(p, predecessor, x) ∧
+            Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(z, p, x)) → y = z⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro empty hEmpty first second hFirst hSecond
       have hFirstEmpty := (ZF.ordinalMultiplication_zero_iff
           hZF 𝕀 hSuccessorOrdinal hEmpty).mp hFirst
@@ -488,18 +430,14 @@ theorem natural_mul_left_successor_add
   exact hProperty right hRight value sum hValue
     ⟨previous, hPrevious, hSum⟩
 /-- 两个自然数的模型内部乘法交换。 -/
-theorem natural_mul_comm
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω left right first second : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω) (hFirst : ℳ.IsOrdinalMultiplication 𝕀
+theoremₛ natural_mul_comm
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω left right first second} (hω hLeft hRight) (hFirst : ℳ.IsOrdinalMultiplication 𝕀
       first left right) (hSecond : ℳ.IsOrdinalMultiplication 𝕀
       second right left) :
     first = second := by
   have hLeftOrdinal := hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft
-  let env : Env ℳ 1 := {
-    bound := fun _ => left
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∀ firstValue secondValue,
       ℳ.IsOrdinalMultiplication 𝕀
@@ -509,31 +447,10 @@ theorem natural_mul_comm
       firstValue = secondValue
   have hProperty : ∀ current, ℳ.mem current ω → property current := by
     apply hω.induction property
-    · rcases ZF.separation_exists_d hZF ((Definitional.Project.BinarySchema.naturalMultiplicationLeft
-            𝒞).agreeAt (Definitional.Project.BinarySchema.naturalMultiplicationRight
-              𝒞))
-          env ω with
-        ⟨closed, hClosed⟩
-      refine ⟨closed, fun current => ?_⟩
-      rw [hClosed current]
-      simp only [Definitional.Project.Formula.satisfies_agreeAt_iff hZF.1,
-        property]
-      change (ℳ.mem current ω ∧ (∀ firstValue secondValue, (Definitional.Project.BinarySchema.naturalMultiplicationLeft
-              𝒞).denote env current firstValue → (Definitional.Project.BinarySchema.naturalMultiplicationRight
-              𝒞).denote env current secondValue →
-              firstValue = secondValue)) ↔ (ℳ.mem current ω ∧ property current)
-      constructor
-      · rintro ⟨hCurrent, hAgree⟩
-        refine ⟨hCurrent, ?_⟩
-        intro firstValue secondValue hFirstValue hSecondValue
-        exact hAgree firstValue secondValue ((ZF.naturalMultiplicationLeft_denote_iff
-            hZF 𝕀 env current firstValue).mpr hFirstValue) ((ZF.naturalMultiplicationRight_denote_iff
-            hZF 𝕀 env current secondValue).mpr hSecondValue)
-      · rintro ⟨hCurrent, hProperty⟩
-        refine ⟨hCurrent, ?_⟩
-        intro firstValue secondValue hFirstValue hSecondValue
-        balance [hProperty firstValue, Iff.mp, ZF.naturalMultiplicationLeft_denote_iff,
-          ZF.naturalMultiplicationRight_denote_iff]
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        ∀ y z, Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(y, left, x) →
+          Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(z, x, left) → y = z⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro empty hEmpty firstValue secondValue
         hFirstValue hSecondValue
       have hFirstEmpty := (ZF.ordinalMultiplication_zero_iff
@@ -579,10 +496,10 @@ theorem natural_mul_comm
       exact hFirstEq.trans hSecondEq.symm
   balance [hProperty right hRight first]
 /-- 自然数的非零序数除法所产生的商仍属于 `ω`。 -/
-theorem nat_div_quotient_mem_omega
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω dividend divisor quotient remainder : ℳ.Domain} (hω : ℳ.IsOmega ω) (hDividend : ℳ.mem dividend ω) (hDivisor : ℳ.mem divisor ω)
+theoremₛ nat_div_quotient_mem_omega
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω dividend divisor quotient remainder} (hω) (hDividend : ℳ.mem dividend ω) (hDivisor : ℳ.mem divisor ω)
     (hDivisorNonempty : ∃ member, ℳ.mem member divisor) (hDivision :
       ℳ.IsOrdinalDivision 𝕀
         dividend divisor quotient remainder) :
@@ -614,10 +531,10 @@ theorem nat_div_quotient_mem_omega
         hDividendOrdinal.transitive
           product hProductDividend quotient hQuotientProduct
 /-- 自然数整除关系对被除数的右乘封闭。 -/
-theorem nat_dvd_mul_right
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω divisor factor right product : ℳ.Domain} (hω : ℳ.IsOmega ω) (hRight : ℳ.mem right ω) (hProduct :
+theoremₛ nat_dvd_mul_right
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω divisor factor right product} (hω hRight) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product factor right) (hDivides :
       ℳ.IsNaturalDivisor 𝕀 ω divisor factor) :
     ℳ.IsNaturalDivisor 𝕀 ω divisor product := by
@@ -651,10 +568,10 @@ theorem nat_dvd_mul_right
 若非零自然数同时整除一个和及其左项，则它也整除右余项。
 这是 Euclid 最小乘数下降中使用的加法消去律。
 -/
-theorem nat_dvd_add_right_cancel
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω divisor left right sum : ℳ.Domain} (hω : ℳ.IsOmega ω) (hDivisorNonempty : ∃ member, ℳ.mem member divisor) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω)
+theoremₛ nat_dvd_add_right_cancel
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω divisor left right sum} (hω hDivisorNonempty hLeft hRight)
     (hSum : ℳ.mem sum ω) (hAddition : ℳ.IsOrdinalAddition 𝕀 sum left right) (hDividesLeft : ℳ.IsNaturalDivisor 𝕀 ω divisor left)
     (hDividesSum : ℳ.IsNaturalDivisor 𝕀 ω divisor sum) :
     ℳ.IsNaturalDivisor 𝕀 ω divisor right := by
@@ -760,11 +677,10 @@ theorem nat_dvd_add_right_cancel
 `factor * blockBase` 与 `factor * multiplier`，则它也整除
 `factor * remainder`。该接口封装 Euclid 下降中的分配律计算。
 -/
-theorem nat_dvd_mul_remainder
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω divisor factor blockBase multiplier quotient remainder
-      factorBlock block total : ℳ.Domain} (hω : ℳ.IsOmega ω) (hDivisorNonempty : ∃ member, ℳ.mem member divisor) (hFactor : ℳ.mem factor ω)
+theoremₛ nat_dvd_mul_remainder
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω divisor factor blockBase multiplier quotient remainder factorBlock block total} (hω hDivisorNonempty) (hFactor : ℳ.mem factor ω)
     (hBlockBase : ℳ.mem blockBase ω) (hMultiplier : ℳ.mem multiplier ω) (hQuotient : ℳ.mem quotient ω) (hRemainder : ℳ.mem remainder ω) (hFactorBlock :
       ℳ.IsOrdinalMultiplication 𝕀
         factorBlock factor blockBase) (hBlock :
@@ -841,10 +757,10 @@ Euclid 引理：模型内部素数若整除两个自然数的乘积，则整除�
 余项整除引理说明该最小乘数整除所有候选乘数；它因而整除 `prime`，素性迫使它
 等于一或 `prime`，而“不整除左因子”的分支排除了一。
 -/
-theorem nat_prime_dvd_mul
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω one prime left right product : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPrime : ℳ.IsPrimeInOmega 𝕀 ω one prime) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω)
+theoremₛ nat_prime_dvd_mul
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω one prime left right product} (hω) (hPrime : ℳ.IsPrimeInOmega 𝕀 ω one prime) (hLeft hRight)
     (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) (hDividesProduct :
       ℳ.IsNaturalDivisor 𝕀 ω prime product) :
@@ -859,28 +775,11 @@ theorem nat_prime_dvd_mul
     have hLeftOrdinal :=
       hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft
     have hPrimeOrdinal := hPrime.prime_isOrdinal hZF hω
-    let env : Env ℳ 3 := {
-      bound := fun
-        | 0 => ω
-        | 1 => left
-        | 2 => prime
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases ZF.separation_exists_d hZF (Definitional.Project.UnarySchema.natPrimeMultiplier 𝒞)
-        env ω with
-      ⟨candidates, hCandidatesRaw⟩
-    have hCandidates (multiplier : ℳ.Domain) :
-        ℳ.mem multiplier candidates ↔
-          ℳ.mem multiplier ω ∧ (∃ member, ℳ.mem member multiplier) ∧
-            ∃ candidateProduct,
-              ℳ.IsOrdinalMultiplication 𝕀
-                candidateProduct left multiplier ∧
-              ℳ.IsNaturalDivisor 𝕀
-                ω prime candidateProduct := by
-      rw [hCandidatesRaw multiplier]
-      change (ℳ.mem multiplier ω ∧ (Definitional.Project.UnarySchema.natPrimeMultiplier 𝒞).denote
-            env multiplier) ↔ _
-      rw [ZF.natPrimeMultiplier_denote_iff hZF 𝕀 env multiplier]
+    obtainₛ candidates, hCandidates := ⟪m ∈ ω |
+      (∃ y, y ∈ m) ∧ ∃ p,
+        Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(p, left, m) ∧
+        prime ∈ ω ∧ ∃ q ∈ ω,
+          Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(p, prime, q)⟫ using 𝕀
     have hCandidatesSubset :
         ℳ.MemberSubset candidates ω := by
       intro multiplier hMultiplier
@@ -982,7 +881,7 @@ theorem nat_prime_dvd_mul
             simpa [hLeastEqOne] using hLeastProduct
           balance [ZF.ordinalMultiplication_one_right, hPrime.one_is_one]
         exact False.elim <| hDividesLeft <| by
-          simpa [hLeastProductEq] using
+          simpa [hLeastProductEq, Structure.IsNaturalDivisor] using
             hPrimeDividesLeastProduct
       · exact hLeastEqPrime
     have hLeastDividesRight :=
@@ -990,10 +889,8 @@ theorem nat_prime_dvd_mul
         hProduct hDividesProduct
     simpa [hLeastEqPrime] using hLeastDividesRight
 /-- 模型内部素数不整除一。 -/
-theorem nat_prime_not_dvd_one
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω one prime : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPrime : ℳ.IsPrimeInOmega 𝕀 ω one prime) :
+theoremₛ nat_prime_not_dvd_one
+    .. (hZF) (𝕀) (hω hPrime) :
     ¬ ℳ.IsNaturalDivisor 𝕀 ω prime one := by
   intro hDividesOne
   rcases hDividesOne with
@@ -1045,37 +942,18 @@ theorem nat_prime_not_dvd_one
 若模型内部素数整除一个自然数底数的任意幂，则它整除该底数。
 证明选取被整除幂的最小指数，并用 Euclid 引理下降到前一指数。
 -/
-theorem nat_prime_dvd_base_of_dvd_power
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω one prime base exponent power : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPrime : ℳ.IsPrimeInOmega 𝕀 ω one prime) (hBase : ℳ.mem base ω)
+theoremₛ nat_prime_dvd_base_of_dvd_power
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω one prime base exponent power} (hω hPrime) (hBase : ℳ.mem base ω)
     (hExponent : ℳ.mem exponent ω) (hPower :
       ℳ.IsOrdinalExponentiation 𝕀 power base exponent) (hDividesPower :
       ℳ.IsNaturalDivisor 𝕀 ω prime power) :
     ℳ.IsNaturalDivisor 𝕀 ω prime base := by
-  let env : Env ℳ 3 := {
-    bound := fun
-      | 0 => ω
-      | 1 => prime
-      | 2 => base
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases ZF.separation_exists_d hZF (Definitional.Project.UnarySchema.natPrimePowerExponent 𝒞)
-      env ω with
-    ⟨candidates, hCandidatesRaw⟩
-  have hCandidates (candidateExponent : ℳ.Domain) :
-      ℳ.mem candidateExponent candidates ↔
-        ℳ.mem candidateExponent ω ∧
-          ∃ candidatePower,
-            ℳ.IsOrdinalExponentiation 𝕀
-              candidatePower base candidateExponent ∧
-            ℳ.IsNaturalDivisor 𝕀
-              ω prime candidatePower := by
-    rw [hCandidatesRaw candidateExponent]
-    change (ℳ.mem candidateExponent ω ∧ (Definitional.Project.UnarySchema.natPrimePowerExponent 𝒞).denote
-          env candidateExponent) ↔ _
-    rw [ZF.natPrimePowerExponent_denote_iff
-      hZF 𝕀 env candidateExponent]
+  obtainₛ candidates, hCandidates := ⟪n ∈ ω |
+    ∃ p, Definitional.Project.Formula.satisfies_isOrdinalExponentiation_iff(p, base, n) ∧
+      prime ∈ ω ∧ ∃ q ∈ ω,
+        Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(p, prime, q)⟫ using 𝕀
   have hCandidatesSubset :
       ℳ.MemberSubset candidates ω := by
     intro candidateExponent hCandidate
@@ -1107,7 +985,7 @@ theorem nat_prime_dvd_base_of_dvd_power
       Structure.IsOrdinalOne.eq hZF.1
         hLeastPowerOne hPrime.one_is_one
     apply hPrime.nat_prime_not_dvd_one hZF 𝕀 hω
-    simpa [hLeastPowerEqOne] using hDividesLeastPower
+    simpa [hLeastPowerEqOne, Structure.IsNaturalDivisor] using hDividesLeastPower
   rcases hω.exists_predecessor_of_mem_of_nonempty
       hZF hLeastOmega hLeastNonempty with
     ⟨predecessor, hPredecessorOmega, hLeastSuccessor⟩
@@ -1145,11 +1023,11 @@ theorem nat_prime_dvd_base_of_dvd_power
 end IsPrimeInOmega
 namespace IsPrimePower
 /-- 正指数素数幂可被其底素数整除。 -/
-theorem prime_dvd_power_of_exponent_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ prime_dvd_power_of_exponent_nonempty
+    {ℳ : Structure.{u}} (hZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
-    {ω one power prime exponent : ℳ.Domain} (hω : ℳ.IsOmega ω) (hPower : ℳ.IsPrimePower 𝕀 ω one power prime exponent)
+    {ω one power prime exponent : ℳ.Domain} (hω) (hPower : ℳ.IsPrimePower 𝕀 ω one power prime exponent)
     (hExponentNonempty : ∃ member, ℳ.mem member exponent) :
     ℳ.IsNaturalDivisor 𝕀 ω prime power := by
   rcases hω.exists_predecessor_of_mem_of_nonempty
@@ -1184,12 +1062,12 @@ theorem prime_dvd_power_of_exponent_nonempty
 两个正指数素数幂若取值相同，则它们的底素数相同。
 双向使用 Euclid 下降后，两边素性将两个底数都压到平凡因子分支。
 -/
-theorem prime_eq_of_power_eq
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ prime_eq_of_power_eq
+    {ℳ : Structure.{u}} (hZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω one firstPower secondPower firstPrime secondPrime
-      firstExponent secondExponent : ℳ.Domain} (hω : ℳ.IsOmega ω) (hFirst :
+      firstExponent secondExponent : ℳ.Domain} (hω) (hFirst :
       ℳ.IsPrimePower 𝕀 ω one
         firstPower firstPrime firstExponent) (hSecond :
       ℳ.IsPrimePower 𝕀 ω one
@@ -1231,18 +1109,11 @@ theorem prime_eq_of_power_eq
     · exact hPrimeEq.symm
   · exact hPrimeEq
 /-- 不同素数的正指数幂互异。 -/
-theorem power_ne_of_prime_ne
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω one firstPower secondPower firstPrime secondPrime
-      firstExponent secondExponent : ℳ.Domain} (hω : ℳ.IsOmega ω) (hFirst :
-      ℳ.IsPrimePower 𝕀 ω one
-        firstPower firstPrime firstExponent) (hSecond :
-      ℳ.IsPrimePower 𝕀 ω one
-        secondPower secondPrime secondExponent) (hFirstExponentNonempty :
-      ∃ member, ℳ.mem member firstExponent) (hSecondExponentNonempty :
-      ∃ member, ℳ.mem member secondExponent) (hPrimeNe : firstPrime ≠ secondPrime) :
+theoremₛ power_ne_of_prime_ne
+    .. (hZF)
+    {𝒞}
+    {𝕀}
+    {ω one firstPower secondPower firstPrime secondPrime firstExponent secondExponent} (hω hFirst hSecond hFirstExponentNonempty hSecondExponentNonempty) (hPrimeNe : firstPrime ≠ secondPrime) :
     firstPower ≠ secondPower := by
   intro hPowerEq
   exact hPrimeNe <|

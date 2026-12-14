@@ -30,7 +30,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private theorem formula_code_at_of_equality
+private theoremₛ formula_code_at_of_equality
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -52,12 +52,9 @@ private theorem formula_code_at_of_equality
     simpa [body] using! hIffRaw
   balance [FirstOrder.Derives.iff_elim_left]
 
-private theorem successor_of_equality
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (left right : SetOpenTerm free)
-    (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
+private theoremₛ successor_of_equality
+    ..
+    (left right hEquality) :
     Γ ⊢ₘ[T] Sₘ(left) ≐ₘ Sₘ(right) := by
   let context : SetTerm [SetSort.set] free :=
     Sₘ((.bvar .here : SetTerm [SetSort.set] free))
@@ -70,7 +67,7 @@ private theorem successor_of_equality
     Metatheory.Derives.term_context_congr_of_equality
       (T := T) (Γ := Γ) context hEquality
 
-theorem fixed_row_instance
+theoremₛ fixed_row_instance
     (index : Nat)
     (hIndex : index < fixed_table.formula_elements.length) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -222,7 +219,7 @@ theorem fixed_row_instance
       (numₘ(row.1) : SetOpenTerm []) index
       hPayloadBound hCertificateValue hCondition)
 
-theorem fixed_sequence_condition :
+theoremₛ fixed_sequence_condition :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       checked_verifier.sequence_condition
         fixed_formula_sequence fixed_certificate_sequence := by

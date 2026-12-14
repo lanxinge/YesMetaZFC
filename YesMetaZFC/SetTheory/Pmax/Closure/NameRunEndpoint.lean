@@ -12,7 +12,7 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 任意旧根的全长普通迭代有实际传递末行。末腿将原高度送到 κ，
     其参数像逐成员等于整个原下降链的参数并。 -/
-theorem Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domain}
+theoremₛ Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω)

@@ -8,14 +8,14 @@ open Definitional.Project InnerModel Internal Descriptive LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem cl_name_counted_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω x : Term d) :
+theoremₛ cl_name_counted_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω x : Term d) :
     Formula.satisfies ρ (kh_counted_m ω x) ↔ Kh_counted_d (ω.eval ρ) (x.eval ρ) := by
   simp only [kh_counted_m,Kh_counted_d,Formula.satisfies_exists_iff,kc_cover_sat_l ext,
     Definitional.Term.eval_weaken,Term.eval_bound_one_push,Definitional.Term.eval_newest]
   rfl
 
-private theorem cl_name_hc_truth_l (ext : Extensional M) {n d} (φ : Kh_form_m n)
-    (ρ : Env M d) (v : Fin n → Term d) (ω A : Term d) :
+private theoremₛ cl_name_hc_truth_l (ext) {n d} (φ : Kh_form_m n)
+    (ρ) (v : Fin n → Term d) (ω A : Term d) :
     Formula.satisfies ρ (φ.native_l v ω A) ↔
       Kh_truth_d (A.eval ρ) (Kh_counted_d (ω.eval ρ)) φ (fun i => (v i).eval ρ) := by
   induction φ generalizing d with
@@ -38,7 +38,7 @@ private theorem cl_name_hc_truth_l (ext : Extensional M) {n d} (φ : Kh_form_m n
 noncomputable def cl_name_bit_m {n} (ω A z f g p α i : Term n) : Formula 1 n :=
   co_name_stage_form_l.native_l (fun j => [ω,z,f,g,p,α,i].get j) ω A
 
-theorem cl_name_bit_m_freeClosed {n} (ω A z f g p α i : Term n)
+theoremₛ cl_name_bit_m_freeClosed {n} (ω A z f g p α i : Term n)
     (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (hz : z.freeSupport = [])
     (hf : f.freeSupport = []) (hg : g.freeSupport = []) (hp : p.freeSupport = [])
     (hα : α.freeSupport = []) (hi : i.freeSupport = []) : (cl_name_bit_m ω A z f g p α i).FreeClosed :=
@@ -46,7 +46,7 @@ theorem cl_name_bit_m_freeClosed {n} (ω A z f g p α i : Term n)
     (Fin.cases hω (Fin.cases hz (Fin.cases hf (Fin.cases hg (Fin.cases hp (Fin.cases hα
       (Fin.cases hi (fun j => j.elim0)))))))) hω hA
 
-theorem cl_name_bit_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω A z f g p α i : Term d) :
+theoremₛ cl_name_bit_sat_l (ext) .. (ρ) (ω A z f g p α i : Term d) :
     Formula.satisfies ρ (cl_name_bit_m ω A z f g p α i) ↔
       Kh_truth_d (A.eval ρ) (Kh_counted_d (ω.eval ρ)) co_name_stage_form_l
         (fun j => [ω.eval ρ,z.eval ρ,f.eval ρ,g.eval ρ,p.eval ρ,α.eval ρ,i.eval ρ].get j) := by
@@ -65,7 +65,7 @@ local notation "I" => kp_pair_l k
 set_predicate Cl_name_coords_d / cl_name_coords_m (ω p D J a κ) in M using k,k.1 :=
   ⟪rt_tuple0_sat_l(consₛ(D,consₛ(J,constₛ(1,a))),p) ∧ Cl_upper_height_d(D,ω,κ)⟫
 
-theorem cl_name_coords_delta_l {n} (ω p D J a κ : Term n) : (cl_name_coords_m ω p D J a κ).IsDelta0 :=
+theoremₛ cl_name_coords_delta_l {n} (ω p D J a κ : Term n) : (cl_name_coords_m ω p D J a κ).IsDelta0 :=
   .conj (rt_tuple0_delta_l ..) (cl_height0_delta_l ..)
 
 set_predicate Cl_name_read_d / cl_name_read_m (F i p e) in M :=
@@ -108,7 +108,7 @@ noncomputable def cl_name_run_schema_l : BinarySchema 10 where
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl] cl_name_run_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
     (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest
 
-theorem cl_name_run_schema_sat_l (ρ : Env M 10) (F r : M.Domain) :
+theoremₛ cl_name_run_schema_sat_l (ρ : Env M 10) (F r : M.Domain) :
     cl_name_run_schema_l.denote ρ F r ↔ Cl_name_run_step_d k (ρ.bound 0) (ρ.bound 1)
       (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
       (ρ.bound 9) F r := by
@@ -127,7 +127,7 @@ variable {M : Structure.{u}} (k : M.Models KP)
 local notation "J" => kp_pair_l k
 
 /-- 每个递归值使用的前段正是全图在当前指标处的实际限制。 -/
-theorem cl_name_run_at_l {ρ : Env M 10} {F β i r : M.Domain}
+theoremₛ cl_name_run_at_l {ρ} {F β i r}
     (run : M.IsRecursiveSequence J (cl_name_run_schema_l.denote ρ) F β) (ir : Rd_entry_d i r F) :
     ∃ G, M.IsRestrictionOf J G F i ∧ M.mem i (ρ.bound 1) ∧
       ∃ p e D U a κ T, KPair_d M r p e ∧ Kh_counted_d (ρ.bound 0) p ∧ Kh_counted_d (ρ.bound 0) e ∧
@@ -152,8 +152,8 @@ theorem cl_name_run_at_l {ρ : Env M 10} {F β i r : M.Domain}
   exact_pack ⟨G,cut,jK,p,e,D,U,a,κ,T,rest⟩
 
 /-- 对实际运行前段投影两次，两个列的逐项配对值精确恢复原阶段。 -/
-theorem cl_name_run_columns_l {ρ : Env M 10} {F β : M.Domain}
-    (run : M.IsRecursiveSequence J (cl_name_run_schema_l.denote ρ) F β) :
+theoremₛ cl_name_run_columns_l ..
+    (run) :
     ∃ C E, M.IsSequenceOfLength J C β ∧ M.IsSequenceOfLength J E β ∧
       ∀ i p e, Cl_name_read_d F i p e ↔ Rd_entry_d i p C ∧ Rd_entry_d i e E := by
   obtain_dep ⟨C,cf,cd,c⟩ := cl_pair_column_l k run.1.2.1 run.1.2.2 false
@@ -178,8 +178,8 @@ local notation "K" => ZF.modelsKP Z
 local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
-theorem Co_prepared_q_d.name_counted_iff_l {ω Ω A z X p₀ u x : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_counted_iff_l {ω Ω A z X p₀ u x}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (p : W[Q.src,Q.R].Domain) : Kh_counted_d Q.w p ↔ Kh_counted_in_d Q.D ω p.val := by
   let ρ : Env W[Q.src,Q.R] 2 := ⟨Fin.cases Q.w (fun _ => p),fun _ => p⟩
   have h := (cl_name_counted_sat_l Q.kpD.1 ρ (.bound 0) (.bound 1)).symm.trans
@@ -188,8 +188,8 @@ theorem Co_prepared_q_d.name_counted_iff_l {ω Ω A z X p₀ u x : M.Domain}
   simpa only [Q.omega_eq] using h
 
 /-- 任意内部短递归前段给出同一准备行中的两张内部 HC 列。 -/
-theorem Co_prepared_q_d.name_short_columns_l {ω Ω A z X p₀ u x H : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_short_columns_l {ω Ω A z X p₀ u x H : M.Domain}
+    {v₀ : Fin 29 → M.Domain} (Q)
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
     {ρ : Env W[Q.src,Q.R] 10} (w : ρ.bound 0 = Q.w)
     {F β : W[Q.src,Q.R].Domain} (βκ : W[Q.src,Q.R].mem β Q.k)

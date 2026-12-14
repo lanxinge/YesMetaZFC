@@ -52,7 +52,7 @@ noncomputable def Lr_env_d (X : M.Domain) (free : Nat → M.Domain) : {n : Nat} 
   | _, .forallE φ, v => ∀ x, M.mem x X → Lr_env_d X free φ (Fin.cases x v)
 
 /-- 有自由变量的公式沿用当前赋值；只把量词限制在 X 中。 -/
-theorem lr_rel_open_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (e : Fin n → Term d) (X : Term d) :
+theoremₛ lr_rel_open_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (e : Fin n → Term d) (X : Term d) :
     Formula.satisfies ρ (lr_rel_m φ X e) ↔ Lr_env_d (X.eval ρ) ρ.free φ (fun i => (e i).eval ρ) := by
   have term {n d} (ρ : Env M d) (e : Fin n → Term d) (t : Term n) :
       (t.bind e).eval ρ = t.eval ⟨fun i => (e i).eval ρ, ρ.free⟩ := by
@@ -79,7 +79,7 @@ theorem lr_rel_open_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (e : Fin n →
     | exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => body x)
     | exact (Formula.satisfies_forallMem_iff ..).trans (forall_congr' fun x => imp_congr_right fun _ => body x)
 
-theorem lr_rel_delta_l {n d} (φ : Formula 1 n) (U : Term d) (e : Fin n → Term d) :
+theoremₛ lr_rel_delta_l .. (φ) (U : Term d) (e) :
     (lr_rel_m φ U e).IsDelta0 := by
   induction φ generalizing d with
   | falsum => exact .falsum
@@ -94,7 +94,7 @@ theorem lr_rel_delta_l {n d} (φ : Formula 1 n) (U : Term d) (e : Fin n → Term
   | forallE φ ih => exact .forallMem _ (ih _ _)
   | existsE φ ih => exact .existsMem _ (ih _ _)
 
-@[simp] theorem lr_rel_closed_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X : Term d) (e : Fin n → Term d)
+@[simp] theoremₛ lr_rel_closed_l .. (φ) (hφ : φ.FreeClosed) (X e)
     (hX : X.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) : (lr_rel_m φ X e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case falsum | truth => simp only [lr_rel_m, Definitional.Formula.FreeClosed]
@@ -116,8 +116,8 @@ theorem lr_rel_delta_l {n d} (φ : Formula 1 n) (U : Term d) (e : Fin n → Term
     exact ⟨⟨rfl, by simpa using hX⟩, ih hφ X.weaken _ (by simpa using hX)
       (Fin.cases rfl (fun i => by simpa using he i))⟩
 
-theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.Domain}
-    (h : Lr_step_d (lr_queries_l φ hφ) X X) (ρ : Env M n) (θ : Env M d) (T : Term d) (e : Fin n → Term d)
+theoremₛ lr_reflect_core_l .. (φ hφ) {X}
+    (h : Lr_step_d (lr_queries_l φ hφ) X X) (ρ : Env M n) (θ : Env M d) (T : Term d) (e)
     (hT : T.eval θ = X) (he : ∀ i, (e i).eval θ = ρ.bound i) (hρ : ∀ i, M.mem (ρ.bound i) X) :
     Formula.satisfies ρ φ ↔ Formula.satisfies θ (lr_rel_m φ T e) := by
   have term {n d} (ρ : Env M n) (θ : Env M d) (e : Fin n → Term d)

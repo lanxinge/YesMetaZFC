@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.BadShellReflection
 import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.SetTheory.Card.FiniteParameters
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Stationary.EndExtension
 
 section _merged_0_CapturePackage
@@ -28,7 +28,7 @@ set_predicate Cp_data_d / cp_data_m (ω δ D a v:15) in M using I, hKP, hKP.1 :=
 
 end
 
-@[simp] theorem cp_data_closed_l {n} (ω δ D a : Term n) (v : Fin 15 → Term n)
+@[simp] theoremₛ cp_data_closed_l {n} (ω δ D a : Term n) (v : Fin 15 → Term n)
     (hw : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hd : D.freeSupport = []) (ha : a.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (cp_data_m (𝒞 := 𝒞) ω δ D a v).FreeClosed := by
   simp -implicitDefEqProofs [cp_data_m,Definitional.Formula.FreeClosed,hw,hδ,hd,ha,hv]
@@ -44,7 +44,7 @@ end
 
 omit I in
 /-- 从原 Woodin 反射和实际 Skolem 选择构造参数包。 -/
-theorem cp_reply_exists_l (hZFC : M.Models ZFC) {ω δ V D a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cp_reply_exists_l (hZFC : M.Models ZFC) {ω δ V D a} (hω : M.IsOmega ω)
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) (ha : M.mem a V)
     (predense : Ct_predense_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V D) :
@@ -65,34 +65,26 @@ theorem cp_reply_exists_l (hZFC : M.Models ZFC) {ω δ V D a : M.Domain} (hω : 
 
 omit I in
 /-- 一张实际图同时为所有预稠密子集与保护集选取参数包。 -/
-theorem cp_selector_exists_l (hZFC : M.Models ZFC) {ω δ V : M.Domain} (hω : M.IsOmega ω)
-    (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) :
+theoremₛ cp_selector_exists_l (hZFC) .. (hω hd rank) :
     let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
     ∃ A B F, M.IsSetFunctionFromTo J F A B ∧
       (∀ D a p, M.MemberSubset D V → M.mem a V → Ct_predense_d J ω V D → KPair_d M p D a → M.mem p A) ∧
       ∀ D a p r, KPair_d M p D a → Rd_entry_d p r F → Cp_reply_d J ω δ D a r := by
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z V
-  obtain_dep ⟨Q,product⟩ := ZF.exists_cartesianProduct Z J P V
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => ω),fun _ => V⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-    (ct_predense_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1)))) }
-  have test p : φ.denote ρ p ↔ ∃ D a, KPair_d M p D a ∧ Ct_predense_d J ω V D := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,ct_predense_sat_l J Z.1]; rfl
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ Q
+  obtainₛ P, power := ⟪𝒫(V)⟫
+  obtainₛ Q, product := ⟪P × V⟫ using J
+  obtainₛ A, sep := ⟪p ∈ Q | ∃ D a, KPair_d(p, D, a) ∧ Ct_predense_d(ω, V, D)⟫ using J
   have member p : M.mem p A ↔ ∃ D a, M.MemberSubset D V ∧ M.mem a V ∧
       KPair_d M p D a ∧ Ct_predense_d J ω V D := by
     constructor
     · intro hp
       obtain_dep ⟨D,hD,a,ha,pair⟩ := (product p).mp ((sep p).mp hp).1
-      obtain_dep ⟨D',a',pair',dense⟩ := (test p).mp ((sep p).mp hp).2
+      obtain_dep ⟨D',a',pair',dense⟩ := ((sep p).mp hp).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
       exact_pack ⟨D,a,(power D).mp hD,ha,pair,dense⟩
     · rintro ⟨D,a,hD,ha,pair,dense⟩
-      exact (sep p).mpr ⟨(product p).mpr ⟨D,(power D).mpr hD,a,ha,pair⟩,(test p).mpr ⟨D,a,pair,dense⟩⟩
+      exact (sep p).mpr ⟨(product p).mpr ⟨D,(power D).mpr hD,a,ha,pair⟩,⟨D,a,pair,dense⟩⟩
   let η : Env M 2 := ⟨Fin.cases δ (fun _ => ω),fun _ => δ⟩
   let ψ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 3) (.bound 1) .newest)
     (cp_reply_m (𝒞 := kpair_convention_l) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)))) }
@@ -134,7 +126,7 @@ variable {ω χ H c R X d S : M.Domain}
 include hω regular above hH model sub elem
 
 /-- 新保护集同时覆盖旧保护集、捕获条件及其全部支撑；实际留在当前壳和低秩段中。 -/
-theorem cp_protect_l {δ V a b : M.Domain} (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
+theoremₛ cp_protect_l {δ V a b} (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
     (ha : M.mem a V) (hb : M.mem b V) (haX : M.mem a X) (hbX : M.mem b X) :
     ∃ P, M.mem P X ∧ M.mem P V ∧ M.MemberSubset a P ∧ M.mem b P ∧
       ∀ z, M.mem z b → M.MemberSubset z P := by
@@ -156,7 +148,7 @@ theorem cp_protect_l {δ V a b : M.Domain} (limit : M.IsLimitOrdinal δ) (rank :
     intoA b ((insert b).mpr (Or.inr rfl)),fun z hz x hx => intoU x ((union x).mpr ⟨z,hz,hx⟩)⟩
 
 /-- 在固定的秩界下做一次捕获端延伸，同时保护旧壳中每个低秩集合上的交迹。 -/
-theorem cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
+theoremₛ cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
     (limit : M.IsLimitOrdinal κ) (rank : V_d I κ K) (power : M.IsPowerSetOf U K)
     (low : Smem_d I c₀ U R₀) (skolem : Ssk_d I ω c₀ U u C Q L D G)
     (fn : M.IsSetFunctionFromTo I F T₀ U) (subE : M.MemberSubset E K)
@@ -171,11 +163,11 @@ theorem cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
   have zx : M.MemberSubset Z X := fun x hx => ((trace x).mp hx).1
   have zu : M.MemberSubset Z U := fun x hx => ((trace x).mp hx).2
   obtain_dep ⟨j,ji⟩ := smallX
-  obtain_dep ⟨k,ki⟩ := ZF.exists_inclusionInjection Z₀ I zx
+  obtainₛ k, ki := ⟪Z ↪ X⟫ using I via zx
   have smallZ := ZF.exists_compositionInjection Z₀ I ki ji
   have closedX := ch_skolem_closed_l hZFC hω regular above hH model sub elem hwX
     hLX hGX (by
-      obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection Z₀ I ω
+      obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
       exact ZF.countable_product_l I Z₀ hω (scode_countable_l I Z₀ hω skolem.codes) ⟨id,identity.1⟩ skolem.labels)
     (fn0_of_function_l (ZF.modelsKP Z₀) skolem.graph)
   have closedZ : Fc_closed_d I ω L G Z := by
@@ -193,7 +185,7 @@ theorem cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
   obtain_dep ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := extension
   have contain : ∀ x, M.mem x X → M.mem x U → M.mem x W :=
     fun x hx hu => zw x ((trace x).mpr ⟨hx,hu⟩)
-  obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection Z₀ I ω
+  obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨Y,e,T,sy,ey,xy,smallY,lowTrace,capture,keep⟩ :=
     ce_captured_extension_l hZFC hω regular above hH model sub elem limit rank power modelU sw ew
       hKX contain ⟨ZF.omega_cardinal_l I Z₀ hω,id,identity.1⟩ ⟨j,ji⟩ smallW
@@ -211,9 +203,9 @@ theorem cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
   balance [keep]
 
 /-- SH14 读原选择包，以包中的保护集调用同一个端延伸证明。 -/
-theorem cp_data_step_l {δ D a : M.Domain} {v : Fin 15 → M.Domain}
+theoremₛ cp_data_step_l {δ D a : M.Domain} {v : Fin 15 → M.Domain}
     (data : Cp_data_d I ω δ D a v) (inside : ∀ i, M.mem (v i) X)
-    (hwX : M.mem ω X) (haX : M.mem a X) (smallX : M.CardinalLessOrEqual I X ω) :
+    (hwX haX smallX) :
     ∃ Y e T, Ssub_d I c e H R Y T ∧ Selem_d I ω c e ∧ M.MemberSubset X Y ∧
       M.CardinalLessOrEqual I Y ω ∧ Ch_capture_d D Y ∧
       ∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X) := by
@@ -227,13 +219,13 @@ theorem cp_data_step_l {δ D a : M.Domain} {v : Fin 15 → M.Domain}
   exact_pack ⟨Y,e,T,sy,ey,xy,smallY,⟨b,((inter b).mp hb).2,hbY,t,ht,hit⟩,keep a haK haX⟩
 
 /-- 消费真实选择图；包的内部可数性保证其中每个构造参数都属于当前壳。 -/
-theorem cp_selector_step_l {δ V A B F D a : M.Domain}
+theoremₛ cp_selector_step_l {δ V A B F D a}
     (fn : M.IsSetFunctionFromTo I F A B)
     (ready : ∀ D a p, M.MemberSubset D V → M.mem a V → Ct_predense_d I ω V D → KPair_d M p D a → M.mem p A)
     (select : ∀ D a p r, KPair_d M p D a → Rd_entry_d p r F → Cp_reply_d I ω δ D a r)
-    (hwX : M.mem ω X) (hFX : M.mem F X) (hDX : M.mem D X) (haX : M.mem a X)
+    (hwX hFX) (hDX : M.mem D X) (haX)
     (hDV : M.MemberSubset D V) (haV : M.mem a V) (predense : Ct_predense_d I ω V D)
-    (smallX : M.CardinalLessOrEqual I X ω) :
+    (smallX) :
     ∃ Y e T, Ssub_d I c e H R Y T ∧ Selem_d I ω c e ∧ M.MemberSubset X Y ∧
       M.CardinalLessOrEqual I Y ω ∧ Ch_capture_d D Y ∧
       ∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X) := by

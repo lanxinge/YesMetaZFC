@@ -17,134 +17,134 @@ universe x
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem is_equivalence_relation (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_equivalence_relation (hℳ : Theory.Models ℳ theory) :
     is_equivalence_relation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun a =>
     PureRoundOneRelations.definition_correct hℳ .isEquivalenceRelation (.cons a .nil)
 
-theorem is_injective (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_injective (hℳ) :
     is_injective_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun c b a =>
     PureRoundOneRelations.definition_correct hℳ .isInjective (.cons a (.cons b (.cons c .nil)))
 
-theorem is_surjective (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_surjective (hℳ) :
     is_surjective_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun c b a =>
     PureRoundOneRelations.definition_correct hℳ .isSurjective (.cons a (.cons b (.cons c .nil)))
 
-theorem is_bijection (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_bijection (hℳ) :
     is_bijection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun c b a =>
     PureRoundOneRelations.definition_correct hℳ .isBijection (.cons a (.cons b (.cons c .nil)))
 
-theorem is_transitive_set (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_transitive_set (hℳ) :
     is_transitive_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun a =>
     PureRoundOneRelations.definition_correct hℳ .isTransitiveSet (.cons a .nil)
 
-theorem is_linear_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_linear_order (hℳ) :
     is_linear_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun b a =>
     PureRoundOneRelations.definition_correct hℳ .isLinearOrder (.cons a (.cons b .nil))
 
-theorem is_order_isomorphism (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_order_isomorphism (hℳ) :
     is_order_isomorphism_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun e d c b a =>
     PureRoundOneRelations.definition_correct hℳ .isOrderIsomorphism (.cons a (.cons b (.cons c (.cons d (.cons e .nil)))))
 
-theorem is_order_isomorphic (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_order_isomorphic (hℳ) :
     is_order_isomorphic_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun d c b a =>
     PureRoundOneRelations.definition_correct hℳ .isOrderIsomorphic (.cons a (.cons b (.cons c (.cons d .nil))))
 
-theorem is_order_embedding (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_order_embedding (hℳ) :
     is_order_embedding_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun e d c b a =>
     PureRoundOneRelations.definition_correct hℳ .isOrderEmbedding (.cons a (.cons b (.cons c (.cons d (.cons e .nil)))))
 
-theorem is_order_embeddable (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_order_embeddable (hℳ) :
     is_order_embeddable_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun d c b a =>
     PureRoundOneRelations.definition_correct hℳ .isOrderEmbeddable (.cons a (.cons b (.cons c (.cons d .nil))))
 
-theorem is_natural_discrete_linear_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_natural_discrete_linear_order (hℳ) :
     is_natural_discrete_linear_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun b a =>
     PureRoundOneRelations.definition_correct hℳ .isNaturalDiscreteLinearOrder (.cons a (.cons b .nil))
 
-theorem well_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ well_order (hℳ) :
     well_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun b a =>
     PureRoundOneRelations.definition_correct hℳ .isWellOrder (.cons a (.cons b .nil))
 
-theorem is_finite (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_finite (hℳ) :
     is_finite_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun a =>
     PureRoundOneRelations.definition_correct hℳ .isFinite (.cons a .nil)
 
-theorem is_equinumerous (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_equinumerous (hℳ) :
     is_equinumerous_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun b a =>
     PureRoundOneRelations.definition_correct hℳ .isEquinumerous (.cons a (.cons b .nil))
 
-theorem cardinality_leq (hℳ : Theory.Models ℳ theory) :
+theoremₛ cardinality_leq (hℳ) :
     cardinality_leq_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun b a =>
     PureRoundOneRelations.definition_correct hℳ .cardinalityLeq (.cons a (.cons b .nil))
 
-theorem cardinality_strict_less (hℳ : Theory.Models ℳ theory) :
+theoremₛ cardinality_strict_less (hℳ) :
     cardinality_strict_less_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun b a =>
     PureRoundOneRelations.definition_correct hℳ .cardinalityStrictLess (.cons a (.cons b .nil))
 
-theorem is_dedekind_finite (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_dedekind_finite (hℳ) :
     is_dedekind_finite_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun a =>
     PureRoundOneRelations.definition_correct hℳ .isDedekindFinite (.cons a .nil)
 
-theorem is_inductive_set (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_inductive_set (hℳ) :
     is_inductive_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) _ rfl fun a =>
     PureRoundOneRelations.definition_correct hℳ .isInductiveSet (.cons a .nil)
 
-theorem unbounded_subset (hℳ : Theory.Models ℳ theory) :
+theoremₛ unbounded_subset (hℳ) :
     unbounded_subset_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) (unbounded_subset_definition_instance
     (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here)) rfl fun c b a =>
     PureRoundOneRelations.definition_correct hℳ .isUnboundedSubset (.cons a (.cons b (.cons c .nil)))
 
-theorem bounded_subset (hℳ : Theory.Models ℳ theory) :
+theoremₛ bounded_subset (hℳ) :
     bounded_subset_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRoundOneRelations hℳ) (bounded_subset_definition_instance
     (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here)) rfl fun c b a =>
     PureRoundOneRelations.definition_correct hℳ .isBoundedSubset (.cons a (.cons b (.cons c .nil)))
 
-theorem is_infinite (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_infinite (hℳ) :
     is_infinite_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun a =>
     PureNaturalRelations.definition_correct hℳ .isInfinite (.cons a .nil)
 
-theorem is_countable (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_countable (hℳ) :
     is_countable_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun a =>
     PureNaturalRelations.definition_correct hℳ .isCountable (.cons a .nil)
 
-theorem is_uncountable (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_uncountable (hℳ) :
     is_uncountable_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun a =>
     PureNaturalRelations.definition_correct hℳ .isUncountable (.cons a .nil)
 
-theorem is_countably_infinite (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_countably_infinite (hℳ) :
     is_countably_infinite_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun a =>
     PureNaturalRelations.definition_correct hℳ .isCountablyInfinite (.cons a .nil)
 
-theorem omega_pair_less (hℳ : Theory.Models ℳ theory) :
+theoremₛ omega_pair_less (hℳ) :
     omega_pair_less_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromNaturalRelations hℳ) _ rfl fun b a =>
     PureNaturalRelations.definition_correct hℳ .omegaPairLess (.cons a (.cons b .nil))
 
-theorem hereditarily_finite (hℳ : Theory.Models ℳ theory) :
+theoremₛ hereditarily_finite (hℳ) :
     hereditarily_finite_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromFiniteUniverseStage hℳ).closed _ rfl).mp
   apply close_of_values

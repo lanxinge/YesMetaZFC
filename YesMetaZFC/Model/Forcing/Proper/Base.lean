@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Syntax
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Club
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # properness 的实际 club 见证与初等模型主条件
 
@@ -20,10 +20,10 @@ set_predicate Pr_base_d / pr_base_m (ω B R z X C) in M using I :=
 
 
 /-- 原 properness 自动产生供所有初等子模型共同使用的实际 club 见证。 -/
-theorem pr_base_exists_l (hZF : M.Models ZF) {ω B R z} (h : Proper_d I ω B R z) :
+theoremₛ pr_base_exists_l (hZF : M.Models ZF) {ω B R z} (h : Proper_d I ω B R z) :
     ∃ X C, Pr_base_d I ω B R z X C := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
-  obtain_dep ⟨X, hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B P
+  obtainₛ P, hP := ⟪𝒫(B)⟫
+  obtainₛ X, hX := ⟪B ∪ P⟫
   obtain_dep ⟨C, hC, hc⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
   exact ⟨X, C, fun x => (hX x).trans (or_congr Iff.rfl (hP x)), hC, hc⟩
 
@@ -33,13 +33,13 @@ local_alias "J" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 
 omit I in
 /-- 包含已构造 club 见证的同一个 N，可为其任意正条件选择主加强。 -/
-theorem pr_base_master_l {ω χ H c T d N S B R z X C p} (hω : M.IsOmega ω)
+theoremₛ pr_base_master_l {ω χ H c T d N S B R z X C p} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal J χ) (hωχ : M.mem ω χ) (hH : H_d J χ H)
     (hM : Smem_d J c H T) (hS : Ssub_d J c d H T N S) (he : Selem_d J ω c d)
     (hωN : M.mem ω N) (hCN : M.mem C N) (hN : M.CardinalLessOrEqual J N ω)
     (h : Pr_base_d J ω B R z X C) (hpN : M.mem p N) (hpB : M.mem p B) (hz : p ≠ z) :
     ∃ q, Below_d M B R z q p ∧ Mstr_d M B R z N q := by
-  obtain_dep ⟨K, hK⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N X
+  obtainₛ K, hK := ⟪z ∈ N | z ∈ X⟫
   have hKC := selem_club_mem_l hZFC hω hχ hωχ hH hM hS he hωN hCN hN h.2.1 hK
   obtain_dep ⟨q, hqp, hq⟩ := h.2.2 K hKC p ((hK p).mpr ⟨hpN, (h.1 p).mpr (Or.inl hpB)⟩) hpB hz
   refine ⟨q, hqp, hq.1, hq.2.1, fun D hDN hd r hr => ?_⟩

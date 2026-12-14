@@ -21,8 +21,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j : M.Domain}
-    (old : Tg_saved_d I w Y S η C L V r) {v : Fin 54 → M.Domain}
+theoremₛ Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j}
+    (old : Tg_saved_d I w Y S η C L V r) {v}
     (code : Tg_saved_code_d Y S w V r v) (hΩ : M.IsOmega Ω)
     (mx : Smdl_d I c Y S) (my : Smdl_d I d Z T) (map : Smap_d I Ω c d Y Z j)
     (ground : (smdl_structure_l I (R := T) my.2.1).Models ZF)
@@ -183,9 +183,9 @@ noncomputable def Er_subtype_d (ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain)
         (∀ i : Fin 5, θ.bound ([0,1,2,5,9].get i) = ψ.bound ([16,24,15,13,11].get i)) ∧
         Formula.satisfies (θ.reindex (fun i : Fin 11 => [0,1,7,8,10,11,12,13,14,15,16].get i)) ts_numeric0_m
 
-theorem Er_rank_cut_d.subtype_l
-    {ω c X R c' Y S q Γ k N S₀ z c₁ wₚ ηₚ Cₚ Lₚ Vₚ rₚ Cᵣ qN wᵣ zᵣ : M.Domain}
-    {v₀ : Fin 54 → M.Domain} (hω : M.IsOmega ω)
+theoremₛ Er_rank_cut_d.subtype_l
+    {ω c X R c' Y S q Γ k N S₀ z c₁ wₚ ηₚ Cₚ Lₚ Vₚ rₚ Cᵣ qN wᵣ zᵣ}
+    {v₀} (hω : M.IsOmega ω)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models KP)
     (U₀ w ξ ℓ e β X' K' jN R' cN dN N' T' U u A₀ : (smdl_structure_l I (R := S₀) nx).Domain)
     (ground : (smdl_structure_l I (R := S₀) nx).Models ZF)
@@ -349,7 +349,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.raw_continue_l {ω c₁ N S₀ : M.Domain}
+theoremₛ Tg_context_d.raw_continue_l {ω c₁ N S₀}
     (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
     let N₀ := smdl_structure_l I (R := S₀) nx
     ∀ ground : N₀.Models ZFC,

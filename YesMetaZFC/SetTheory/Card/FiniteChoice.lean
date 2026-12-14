@@ -16,17 +16,14 @@ private set_predicate Fch_on_d / fch_on_m (R Y n) in M using I :=
     ∃ G, Formula.satisfies_isFunctionFromTo_iff(G, n, Y) ∧ G ⊆ R⟫
 
 /-- 从给定关系的内部有限行中同时取值，只用 ZF。 -/
-theorem ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n} (hw : M.IsOmega ω)
     (nw : M.mem n ω) (h : ∀ j, M.mem j n → ∃ y, M.mem y Y ∧ M.PairMember I j y R) :
     ∃ G, M.IsSetFunctionFromTo I G n Y ∧ M.MemberSubset G R := by
   let k := ZF.modelsKP Z
-  let ρ : Env M 2 := ⟨Fin.cases Y (fun _ => R), fun _ => R⟩
-  let φ : UnarySchema 2 := {code := closedₛ fch_on_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
-  have sat j : φ.denote ρ j ↔ Fch_on_d I R Y j := readₛ fch_on_sat_l I Z.1 ..
   have all : ∀ j, M.mem j ω → Fch_on_d I R Y j := by
     refine_balance [hw.induction]
-    · obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ ρ ω
-      exact ⟨D, fun j => (hd j).trans (and_congr_right fun _ => sat j)⟩
+    · obtainₛ D, hd := ⟪j ∈ ω | Fch_on_d(R, Y, j)⟫ using I
+      exact ⟨D, hd⟩
     · intro z hz _
       have e := Structure.IsSequenceOfLength.empty I hz
       exact ⟨z, ⟨e.2.1, e.2.2, fun j hj => (hz j hj).elim⟩, fun p hp => (hz p hp).elim⟩
@@ -43,12 +40,11 @@ theorem ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n : M.Domain} (hw : M.IsOme
   balance [all]
 
 /-- 把有穷行上的可定义关系收集为实际选择图。 -/
-theorem ZF.finite_uniformize_l (Z : M.Models ZF) {ω n Y : M.Domain} (hw : M.IsOmega ω)
-    (nw : M.mem n ω) {m} (φ : BinarySchema m) (ρ : Env M m)
+theoremₛ ZF.finite_uniformize_l (Z) {ω n Y} (hw nw) {m} (φ : BinarySchema m) (ρ : Env M m)
     (h : ∀ i, M.mem i n → ∃ y, M.mem y Y ∧ φ.denote ρ i y) :
     ∃ G, M.IsSetFunctionFromTo I G n Y ∧
       ∀ i y, M.PairMember I i y G → φ.denote ρ i y := by
-  obtain_dep ⟨V, hv⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) n Y
+  obtainₛ V, hv := ⟪n ∪ Y⟫
   obtain_dep ⟨R, _, spec⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ V
   obtain_dep ⟨G, fn, sub⟩ := ZF.finite_choice_l I Z hw nw (R := R) (Y := Y) (by
     intro i hi

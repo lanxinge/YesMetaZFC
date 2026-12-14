@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Flatten.Construction
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Forcing
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
 
 section _merged_0_RoundSyntax
@@ -18,7 +18,7 @@ variable {M : SetTheory.Structure.{u}} in
 set_predicate Round_body_formula_d / round_body_m (x0 x1 x2 x3) bound in M satisfies round_body_formula_l :=
   ⟪name_sat_l(x3, x1) → (∀ x, x ∈ x3 → eq_force_sat_l(x3, x2, x3, x, x1, x0))⟫
 
-@[simp] theorem round_closed_l : round_body_m.FreeClosed := by
+@[simp] theoremₛ round_closed_l : round_body_m.FreeClosed := by
   simp only [round_body_m, Definitional.Formula.FreeClosed]
   exact ⟨name_m_freeClosed _ _ rfl rfl, ⟨rfl, rfl⟩, by balance [eq_force_m_freeClosed, Eq.refl]⟩
 
@@ -33,14 +33,14 @@ set_predicate Round_force_check_d / round_force_m (B R z A T p x t) in M
     using (4 : Nat), round_body_m, round_closed_l satisfies round_force_read_l :=
   ⟪force_at_anchor_sat_l(rowₛ[t,x,T,A], B, R, z, p, A)⟫
 
-theorem round_body_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) (ρ : Env M 4) :
+theoremₛ round_body_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) (ρ : Env M 4) :
     Formula.satisfies ρ round_body_m ↔ (Name_d M (ρ.bound 3) (ρ.bound 1) → ∀ q,
       M.mem q (ρ.bound 3) → Eq_force_d M (ρ.bound 3) (ρ.bound 2) (ρ.bound 3) q (ρ.bound 1) (ρ.bound 0)) := by
   simp only [round_body_m, Formula.satisfies_imp_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_mem_iff, name_sat_l M hE, eq_force_sat_l M hE]
   rfl
 
-theorem round_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+theoremₛ round_force_sat_l .. (hE) {n} (ρ : Env M n)
     (B R z A T p x t : Term n) : Formula.satisfies ρ (round_force_m B R z A T p x t) ↔
       Round_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) (T.eval ρ) (p.eval ρ) (x.eval ρ) (t.eval ρ) := by
   simp only [round_force_read_l hE, Round_force_check_d, Round_force_d]
@@ -76,7 +76,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
-theorem round_force_truth_l {x t} {Q D a d : (E).Domain}
+theoremₛ round_force_truth_l {x t} {Q D a d : (E).Domain}
     (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
     (hx : Qval_d M B R z U x a) (ht : Qval_d M B R z U t d) :
     (∃ p, U p ∧ Round_force_d M B R z A T p x t) ↔
@@ -91,8 +91,8 @@ theorem round_force_truth_l {x t} {Q D a d : (E).Domain}
   exact (forcing_truth_l O hZF hU round_body_m round_closed_l ρ η hρ).trans
     (round_body_sat_l (extension_ext_l O hZF hU) η)
 
-theorem flat_round_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
-    (hb : U b) {Q D : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
+theoremₛ flat_round_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+    (hb : U b) {Q D : (E).Domain} (hA hT)
     {x f t} (hx : Name_d M B x) (hf : Flat_d M B R z C x f) (ht : Curry_d M B C f t)
     {a d : (E).Domain} (hxa : Qval_d M B R z U x a) (htd : Qval_d M B R z U t d) (ha : Name_d E Q a)
     (ih : ∀ y, Entry_path_d M 3 x y → Flat_round_d M B R z b A T C y)
@@ -151,7 +151,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 variable (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (hT : Name_d M B T)
 include O hZF h L hT
 
-private theorem flat_round_global_step_l {x}
+private theoremₛ flat_round_global_step_l {x}
     (ih : ∀ y, Entry_path_d M 3 x y → Flat_round_d M B R z b A T C y) : Flat_round_d M B R z b A T C x := by
   rintro hx f t p ⟨hf, ht, hp⟩
   have htN : Name_d M B t := curry_name_l M hZF (fun c p s hc hcp => by
@@ -187,7 +187,7 @@ private theorem flat_round_global_step_l {x}
     exact_pack ⟨h, L, hf, ht, hp, ih⟩
 
 /-- 任意首阶段名称在根以下都被迫使：若它是第二阶段名称，则摊平后解释还原。 -/
-theorem flat_round_force_l {x f t p} (hx : Name_d M B x) (hf : Flat_d M B R z C x f)
+theoremₛ flat_round_force_l {x f t p} (hx : Name_d M B x) (hf : Flat_d M B R z C x f)
     (ht : Curry_d M B C f t) (hp : Below_d M B R z p b) : Round_force_d M B R z A T p x t := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push C
   let φ : UnarySchema 7 := {
@@ -199,12 +199,12 @@ theorem flat_round_force_l {x f t p} (hx : Name_d M B x) (hf : Flat_d M B R z C 
 
 omit hT in
 /-- 摊平后转换的名称，与原第二阶段名称在所有第二阶段条件上被迫使相等。 -/
-theorem flat_round_l {U : M.Domain → Prop} (hU : Generic_d M B R z U) (hb : U b)
+theoremₛ flat_round_l {U : M.Domain → Prop} (hU : Generic_d M B R z U) (hb : U b)
     {Q D a d : (extension_l M hZF B R z U).Domain} {x f t}
     (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
     (hf : Flat_d M B R z C x f) (ht : Curry_d M B C f t)
     (hxa : Qval_d M B R z U x a) (htd : Qval_d M B R z U t d)
-    (ha : Name_d (extension_l M hZF B R z U) Q a) (q) (hq : q ∈ Q) :
+    (ha : Name_d (extension_l M hZF B R z U) Q a) q (hq : q ∈ Q) :
     Eq_force_d (extension_l M hZF B R z U) Q D Q q a d :=
   (round_force_truth_l O hZF hU hA hT hxa htd).mp
     ⟨b, hb, flat_round_force_l O hZF h L (qval_name_l hT) (qval_name_l hxa) hf ht

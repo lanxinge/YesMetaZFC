@@ -12,7 +12,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem rc_model_congr_l (Z : M.Models ZF) {P Q : M.Domain → Prop}
+theoremₛ rc_model_congr_l (Z : M.Models ZF) {P Q}
     (hp : ∀ a, M.IsOrdinal a → P a) (hq : ∀ a, M.IsOrdinal a → Q a) (h : ∀ x, P x ↔ Q x) :
     rc_model_l Z P hp = rc_model_l Z Q hq := by
   obtain rfl : P = Q := funext fun x => propext (h x)
@@ -25,13 +25,13 @@ local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 include Z in
-theorem Dj_mouse_construct_d.seed_iff_l (tc : Tc_d A S) :
+theoremₛ Dj_mouse_construct_d.seed_iff_l (tc : Tc_d A S) :
     Dj_mouse_construct_d A x ↔ Relative.La_d S x :=
   ⟨fun ⟨_, ht, h⟩ => tc_unique_l Z.1 ht tc ▸ h, fun h => ⟨S, tc, h⟩⟩
 
-theorem dj_core_of_single_l (hx : Dj_constructible_d k ω x) : Dj_core_d k ω x := by
+theoremₛ dj_core_of_single_l (hx : Dj_constructible_d k ω x) : Dj_core_d k ω x := by
   rcases hx with h | ⟨s, m, h⟩
-  · obtain_dep ⟨r, empty⟩ := KP.exists_empty k
+  · obtainₛ r, empty := ⟪∅[M]⟫
     obtain_dep ⟨A, a⟩ := dj_slice_l Z ω (Structure.IsOrdinal.of_no_members empty)
     exact ⟨r, A, a, dj_mouse_construct_of_l_l Z h⟩
   · obtain_dep ⟨r, V, vr, sv⟩ := ZF.v_cover_l I Z s
@@ -41,42 +41,38 @@ theorem dj_core_of_single_l (hx : Dj_constructible_d k ω x) : Dj_core_d k ω x 
     obtain rfl := ZF.v_unique_l I Z vr vb
     exact (dj_mouse_construct_self_l Z A).transitive_l Z ((read s).mpr ⟨sv, m⟩)
 
-theorem Dj_core_d.transitive_l (hx : Dj_core_d k ω x) (yx : M.mem y x) : Dj_core_d k ω y := by
+theoremₛ Dj_core_d.transitive_l (hx : Dj_core_d k ω x) (yx : M.mem y x) : Dj_core_d k ω y := by
   obtain_dep ⟨r, A, a, h⟩ := hx
   exact ⟨r, A, a, h.transitive_l Z yx⟩
 
-theorem dj_core_ordinal_l (a : M.Domain) (oa : M.IsOrdinal a) : Dj_core_d k ω a :=
+theoremₛ dj_core_ordinal_l (a : M.Domain) (oa : M.IsOrdinal a) : Dj_core_d k ω a :=
   dj_core_of_single_l Z (dj_constructible_ordinal_l Z oa)
 
 def dj_core_model_l (ω : M.Domain) : Structure.{u} :=
   rc_model_l Z (Dj_core_d k ω) (dj_core_ordinal_l Z)
 
 /-- 把任意给定集合中的全部核心模型成员放入一个完整切片生成的相对类。 -/
-theorem dj_core_bound_l (hw : M.IsOmega ω) (X : M.Domain) :
+theoremₛ dj_core_bound_l (hw : M.IsOmega ω) (X : M.Domain) :
     ∃ r A, Dj_slice_d k ω r A ∧ ∀ x, M.mem x X → Dj_core_d k ω x → Dj_mouse_construct_d A x := by
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := ⟨closedₛ dj_core_m (.bound 1) .newest⟩
   have sat x : φ.denote ρ x ↔ Dj_core_d k ω x := readₛ dj_core_sat_l k ..
   obtain_dep ⟨B, sep⟩ := ZF.separation_exists_d Z φ ρ X
-  let ψ : BinarySchema 1 := ⟨closedₛ .existsE (.conj (dj_slice_m (.bound 3) (.bound 1) .newest)
-    (dj_mouse_construct_m .newest (.bound 2)))⟩
-  have read x r : ψ.denote ρ x r ↔ ∃ A, Dj_slice_d k ω r A ∧ Dj_mouse_construct_d A x := by
-    simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      dj_slice_sat_l k, dj_mouse_construct_sat_l k]
-    rfl
-  obtain_dep ⟨D, bound⟩ := ZF.collection_exists_d Z ψ ρ B (fun x xb =>
-    ((sat x).mp ((sep x).mp xb).2).imp fun r h => (read x r).mpr h)
+  obtainₛ D, bound := ⟪∀ x ∈ B, ∃ r ∈ D, ∃ A, Dj_slice_d(ω, r, A) ∧ Dj_mouse_construct_d(A, x)⟫
+  case total =>
+    exact fun x xb =>
+      ((sat x).mp ((sep x).mp xb).2)
   obtain_dep ⟨T, tr, dt⟩ := KPi.transitive_cover_l K₀ D
   obtain_dep ⟨b, ob, ord⟩ := KP.ordinal_part_l k tr
   obtain_dep ⟨U, u⟩ := dj_slice_l Z ω ob
   refine ⟨b, U, u, fun x xx hx => ?_⟩
   obtain_dep ⟨r, rd, h⟩ := bound x ((sep x).mpr ⟨xx, (sat x).mpr hx⟩)
-  obtain_dep ⟨A, a, ha⟩ := (read x r).mp h
+  obtain_dep ⟨A, a, ha⟩ := h
   have o : M.IsOrdinal r := a.elim fun _ h => v_ordinal_l I h.1
   have rb := (ord r).mpr ⟨tr D dt r rd, o⟩
   exact (a.initial_l Z hw u (ob.transitive r rb)).mono_l Z ha
 
-theorem dj_core_rank_l {V : M.Domain} (hw : M.IsOmega ω) (rank : V_d I r V) :
+theoremₛ dj_core_rank_l {V} (hw) (rank : V_d I r V) :
     ∃ D, Dj_core_d k ω D ∧ ∀ x, M.mem x D ↔ M.mem x V ∧ Dj_core_d k ω x := by
   obtain_dep ⟨b, B, sb, all⟩ := dj_core_bound_l Z hw V
   obtain_dep ⟨D, db, read⟩ := dj_generator_rank_cut_l Z B rank
@@ -93,7 +89,7 @@ local_alias "K₀" => ZF.models_kpi_l z
 local_alias "I" => kp_pair_l k
 
 /-- 完整切片与它的单测度比较并层互相可构造。 -/
-theorem Dj_slice_d.stage_l (hw : M.IsOmega ω) (a : Dj_slice_d k ω r A) (ne : ∃ s, M.mem s A) :
+theoremₛ Dj_slice_d.stage_l (hw : M.IsOmega ω) (a : Dj_slice_d k ω r A) (ne : ∃ s, M.mem s A) :
     ∃ κ F b Y W t, Dj_compare_stage_d k ω κ F ∧ M.IsOrdinal b ∧ Ja_value_d F b Y ∧
       Ra_cut_d F Y W ∧ Dj_iterable_d k κ Y W ∧ Rd_triple_d t κ Y W ∧
       Dj_mouse_construct_d A t ∧ Dj_mouse_construct_d t A := by
@@ -103,7 +99,7 @@ theorem Dj_slice_d.stage_l (hw : M.IsOmega ω) (a : Dj_slice_d k ω r A) (ne : �
   exact ⟨κ, F, b, Y, W, t, st, ob, ly, cut, it, code, ta,
     Dj_slice_d.collect_l z hw ⟨V, vr, read⟩ all⟩
 
-theorem Dj_slice_d.zfc_l (hw : M.IsOmega ω) (a : Dj_slice_d k ω r A) (tc : Tc_d A T) :
+theoremₛ Dj_slice_d.zfc_l (hw a) (tc : Tc_d A T) :
     (Relative.la_model_l T K₀).Models ZFC := by
   classical
   have ord : ∀ x, M.IsOrdinal x → Relative.La_d T x := fun _ => Relative.la_ordinal_l T K₀ tc.1
@@ -133,11 +129,11 @@ local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 local_alias "N" => dj_core_model_l Z ω
 
-theorem dj_core_full_l (a : N.Domain) (y : M.Domain) :
+theoremₛ dj_core_full_l (a : N.Domain) (y : M.Domain) :
     M.mem y a.val ↔ ∃ b : N.Domain, N.mem b a ∧ b.val = y :=
   ⟨fun h => ⟨⟨y, a.property.transitive_l Z h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
 
-theorem dj_core_class_l (hw : M.IsOmega ω) : ∃ χ, Rc_def_d (N := N) Z Subtype.val ω χ := by
+theoremₛ dj_core_class_l (hw : M.IsOmega ω) : ∃ χ, Rc_def_d (N := N) Z Subtype.val ω χ := by
   let χ : UnarySchema 1 := ⟨closedₛ dj_core_m (.bound 1) .newest⟩
   refine ⟨χ, fun _ _ eq => Subtype.ext eq, dj_core_full_l Z, ?_, ?_⟩
   · intro x
@@ -147,12 +143,12 @@ theorem dj_core_class_l (hw : M.IsOmega ω) : ∃ χ, Rc_def_d (N := N) Z Subtyp
     obtain_dep ⟨D, hd, read⟩ := dj_core_rank_l Z hw rank
     exact ⟨⟨D, hd⟩, fun x => (read x.val).trans (and_iff_left x.property)⟩
 
-theorem dj_core_zf_l (hw : M.IsOmega ω) : N.Models ZF := by
+theoremₛ dj_core_zf_l (hw) : N.Models ZF := by
   obtain_dep ⟨_, rc⟩ := dj_core_class_l Z hw
   refine_balance [Rc_def_d.zf_l]
   intro g a b c ha hb hc y val
-  obtain_dep ⟨P, pair⟩ := KP.exists_pair k a b
-  obtain_dep ⟨X, ins⟩ := KP.exists_insert k P c
+  obtainₛ P, pair := ⟪{a, b}⟫
+  obtainₛ X, ins := ⟪P ∪ {c}⟫
   obtain_dep ⟨r, A, h, all⟩ := dj_core_bound_l Z hw X
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z A
   have lift x hx h := (Dj_mouse_construct_d.seed_iff_l Z tc).mp (all x hx h)
@@ -164,7 +160,7 @@ theorem dj_core_zf_l (hw : M.IsOmega ω) : N.Models ZF := by
 end
 
 /-- Dodd–Jensen 核心模型包含全部序数和全部生成鼠模型，满足原 ZFC 公理。 -/
-theorem dj_core_zfc_l (C : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ dj_core_zfc_l (C : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     (dj_core_model_l (ZFC.models_zf_l C) ω).Models ZFC := by
   let z := ZFC.models_zf_l C
   let k := ZF.modelsKP z

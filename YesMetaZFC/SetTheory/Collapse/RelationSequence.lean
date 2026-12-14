@@ -16,7 +16,7 @@ noncomputable def Wf_desc_d (R f : M.Domain) : Prop := ∀ i j x y, M.SuccessorO
   Rd_entry_d i x f → Rd_entry_d j y f → Rd_entry_d y x R
 
 /-- 对一条实际下降图作内部归纳，保持由既有关系图编码的不变量。 -/
-theorem wf_desc_invariant_l (hZF : M.Models ZF) {ω C R f W H z x₀ : M.Domain} (hω : M.IsOmega ω)
+theoremₛ wf_desc_invariant_l (hZF : M.Models ZF) {ω C R f W H z x₀} (hω : M.IsOmega ω)
     (fn : Fn0_d ω C f) (desc : Wf_desc_d R f) (hz : ∀ x, ¬ M.mem x z)
     (h₀ : Rd_entry_d z x₀ f) (initial : Rd_entry_d x₀ H W)
     (closed : ∀ x y, M.mem x C → M.mem y C → Rd_entry_d x y R → Rd_entry_d y H W → Rd_entry_d x H W) :
@@ -39,16 +39,10 @@ theorem wf_desc_invariant_l (hZF : M.Models ZF) {ω C R f W H z x₀ : M.Domain}
       balance [closed, ((sat i).mp ih y hiy), (fn.bound_l hkx).2, desc]
   exact fun i x hix => (sat i).mp (all i (fn.bound_l hix).1) x hix
 
-theorem wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R f : M.Domain} (hω : M.IsOmega ω)
+theoremₛ wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R f} (hω)
     (hw : Wf_rel_d X R) (hf : Fn0_d ω X f) : ¬ Wf_desc_d R f := by
   intro hd
-  let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let ψ : UnarySchema 1 := { code := closedₛ .existsE (rd_entry0_m .newest (.bound 1) (.bound 2)) }
-  obtain ⟨Y,h⟩ := sep ψ ρ X
-  have spec x : M.mem x Y ↔ M.mem x X ∧ ∃ i, Rd_entry_d i x f := by
-    refine (h x).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, ψ,Formula.satisfies_exists_iff,rd_entry0_sat_l hE]
-    rfl
+  obtainₛ Y, spec := ⟪x ∈ X | ∃ i, rd_entry0_sat_l(i, x, f)⟫ via sep
   have hY x : M.mem x Y ↔ ∃ i, Rd_entry_d i x f := (spec x).trans
     ⟨And.right,fun ⟨i,e⟩ => ⟨(hf.bound_l e).2,i,e⟩⟩
   obtain_dep ⟨z, _, hzω⟩ := hω.1.1
@@ -60,11 +54,10 @@ theorem wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R f :
   obtain_dep ⟨b, _, hjb⟩ := hf.2.1 j hjω
   exact hm b ((hY b).mpr ⟨j, hjb⟩) (hd i j a b hij hia hjb)
 
-theorem wf_no_desc_l (hZF : M.Models ZF) {ω X R f : M.Domain} (hω : M.IsOmega ω)
-    (hw : Wf_rel_d X R) (hf : Fn0_d ω X f) : ¬ Wf_desc_d R f :=
+theoremₛ wf_no_desc_l (hZF) .. (hω hw hf) : ¬ Wf_desc_d R f :=
   wf_no_desc_sep_l hZF.1 (ZF.separates_l hZF) hω hw hf
 
-theorem wf_of_no_desc_l (hZF : M.Models ZF) {ω X R : M.Domain}
+theoremₛ wf_of_no_desc_l (hZF) {ω X R}
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
     (hn : ∀ f, Fn0_d ω X f → ¬ Wf_desc_d R f) : Wf_rel_d X R := by
   classical
@@ -72,10 +65,7 @@ theorem wf_of_no_desc_l (hZF : M.Models ZF) {ω X R : M.Domain}
   apply Classical.byContradiction
   intro hmin
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨S, _, hs⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨fun _ => R, fun _ => R⟩ Y
-  have spec x y : Rd_entry_d x y S ↔ M.mem x Y ∧ M.mem y Y ∧ Rd_entry_d y x R :=
-    (hs x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 _ _ _ _)
+  obtainₛ S, _rel, spec := ⟪x, y ∈ Y | Rd_entry_d(y, x, R)⟫ using I
   obtain ⟨a, ha⟩ := hne
   obtain_dep ⟨f, hf, _, hd⟩ := hDC Y S a ha (fun x hx => by
     have : ∃ y, M.mem y Y ∧ Rd_entry_d y x R := by
@@ -87,15 +77,15 @@ theorem wf_of_no_desc_l (hZF : M.Models ZF) {ω X R : M.Domain}
     (fun i j x y hij hx hy => ((spec x y).mp (hd i j x y hij hx hy)).2.2)
 
 /-- 沿实际关系保持映射回拉良基性；无需单射，也无需选择。 -/
-theorem wf_of_map_l (hZF : M.Models ZF) {X R Y S f : M.Domain} (hw : Wf_rel_d Y S)
+theoremₛ wf_of_map_l (hZF) {X R Y S f : M.Domain} (hw : Wf_rel_d Y S)
     (hf : Fn0_d X Y f)
     (he : ∀ a b x y, Rd_entry_d a b R → Rd_entry_d a x f → Rd_entry_d b y f → Rd_entry_d x y S) :
     Wf_rel_d X R := by
   intro B hB hne
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨g, hg⟩ := ZF.exists_restriction hZF I f B
+  obtainₛ g, hg := ⟪f ↾ B⟫ using I
   have fn := hg.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf) hB
-  obtain ⟨C, hC⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
+  obtainₛ C, hC := ⟪ranₛ(g)⟫
   obtain ⟨a, ha⟩ := hne
   obtain_dep ⟨x, _, hax⟩ := fn.2.2 a ha
   obtain_dep ⟨x, hx, hm⟩ := hw C (fun y hy => ((hC y).mp hy).elim fun _ hh => fn.output_mem_of_pairMember hh)
@@ -106,17 +96,13 @@ theorem wf_of_map_l (hZF : M.Models ZF) {X R Y S f : M.Domain} (hw : Wf_rel_d Y 
   exact hm y ((hC y).mpr ⟨b, hby⟩) (he b a y x hba ((hg.2 b y).mp hby).2 ((hg.2 a x).mp hax).2)
 
 /-- 满射商的关系由任意代表读取时，商与代表关系具有相同的内部良基性。 -/
-theorem wf_quotient_l (hZF : M.Models ZF) {A P C S q : M.Domain} (hq : Fn0_d A C q)
+theoremₛ wf_quotient_l (hZF) {A P C S q} (hq : Fn0_d A C q)
     (hr : ∀ B, M.mem B C → ∃ x, Rd_entry_d x B q)
     (he : ∀ x y B D, Rd_entry_d x B q → Rd_entry_d y D q → (Rd_entry_d B D S ↔ Rd_entry_d x y P)) :
     Wf_rel_d C S ↔ Wf_rel_d A P := by
   refine ⟨fun hw => wf_of_map_l hZF hw hq (fun x y B D hxy hx hy => (he x y B D hx hy).mpr hxy),
     fun hw Y hY hne => ?_⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry_m (.bound 1) .newest (.bound 3)) }
-  let ρ : Env M 2 := (⟨fun _ => q, fun _ => q⟩ : Env M 1).push Y
-  obtain ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ρ A
-  have spec x : M.mem x B ↔ M.mem x A ∧ ∃ D, M.mem D Y ∧ Rd_entry_d x D q := by
-    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry_sat_l hZF.1] using! hb x
+  obtainₛ B, spec := ⟪x ∈ A | ∃ D ∈ Y, Rd_entry_d(x, D, q)⟫
   obtain ⟨D, hD⟩ := hne
   obtain ⟨x, hx⟩ := hr D (hY D hD)
   obtain_dep ⟨a, ha, hm⟩ := hw B (fun x hx => ((spec x).mp hx).1)

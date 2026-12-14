@@ -19,7 +19,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f : M.Domain}
+theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ξ K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hp : M.mem p Y) (res : M.IsRestrictionOf I p j κ)
@@ -127,8 +127,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 严格相对秩段的像及其完整初等限制同时构造，目标高度保留内部正则性。 -/
-theorem ep_rank_restriction_l (hZF : M.Models ZF)
-    {ω κ K X R μ K' Y S c d j a A Q α β : M.Domain}
+theoremₛ ep_rank_restriction_l (hZF : M.Models ZF)
+    {ω κ K X R μ K' Y S c d j a A Q α β}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j)
@@ -149,7 +149,7 @@ theorem ep_rank_restriction_l (hZF : M.Models ZF)
   exact_pack ⟨B, b, T, p, hB, (hj.hierarchy_l hZF source.omega source.transitive target.transitive hm hn hαβ hAB).mp rank,
     by balance [Iff.mp, hj.regular_l, source.omega, source.transitive, target.transitive] , hAB, code, res, elem⟩
 
-theorem ep_h_rank_enumeration_l (hZFC : M.Models ZFC) {ω χ X κ B : M.Domain}
+theoremₛ ep_h_rank_enumeration_l (hZFC : M.Models ZFC) {ω χ X κ B}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
     (hωχ : M.mem ω χ) (hX : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ X)
     (hκX : M.mem κ X) (hωκ : M.mem ω κ)
@@ -161,25 +161,21 @@ theorem ep_h_rank_enumeration_l (hZFC : M.Models ZFC) {ω χ X κ B : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨f, hf⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωκ hr hs hB
   obtain_dep ⟨μ, hμ, g, hg⟩ := ZF.hmem_size_l I hZF ((hX κ).mp hκX)
-  obtain_dep ⟨r, hr'⟩ := ZF.exists_inverseBijection hZF I hf
+  obtainₛ r, hr' := ⟪invₛ(f)⟫ via hf
   have hBX := (hX B).mpr (ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal
     (v_transitive_l I hB) (fun _ h => h) hμ (ZF.exists_compositionInjection hZF I hr'.1 hg))
   exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hX hκX
     (hf.1.1.mono_target_l I (ZF.h_transitive_l I hZF hX B hBX)), hf⟩
 
-theorem smap_h_rank_restriction_l (hZFC : M.Models ZFC)
-    {ω κ K X R ξ K' Y S c d j p χ B : M.Domain}
+theoremₛ smap_h_rank_restriction_l (hZFC)
+    {ω κ K X R ξ K' Y S c d j p χ B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω ξ K' Y S)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (hn : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d X Y j)
     (hp : M.mem p Y) (res : M.IsRestrictionOf (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p j κ)
-    (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
-    (hX : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ X) (hωκ : M.mem ω κ)
-    (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ)
-    (hs : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ)
-    (hB : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ B) : M.mem B Y ∧
+    (hχ hωχ hX hωκ hr hs hB) : M.mem B Y ∧
       ∃ k, M.mem k Y ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) k j B := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨f, hf, bij⟩ := ep_h_rank_enumeration_l hZFC source.omega hχ hωχ hX source.cardinal_mem hωκ hr hs hB
@@ -202,7 +198,7 @@ structure Er_level_d (X κ B : M.Domain) : Prop where
   hierarchy : Vr_d X κ B
   code : ∃ T f, M.mem T X ∧ M.mem f X ∧ Wc_iso_d κ T B f
 
-theorem ep_relative_rank_l (hZFC : M.Models ZFC) {ω κ K X R δ L B : M.Domain}
+theoremₛ ep_relative_rank_l (hZFC : M.Models ZFC) {ω κ K X R δ L B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) (hδ : M.IsLimitOrdinal δ)
     (hL : M.mem L δ) (hωL : M.mem ω L)
@@ -223,7 +219,7 @@ theorem ep_relative_rank_l (hZFC : M.Models ZFC) {ω κ K X R δ L B : M.Domain}
   exact_pack ⟨hBX, ⟨C, F, hCX, hFX, fun t _ => cert t⟩, T, f, hTX, hfX, iso⟩
 
 /-- 同时传输秩递归历史和实际枚举，保留非标准内部序数上的枚举资格。 -/
-theorem Er_level_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ ℓ B C : M.Domain}
+theoremₛ Er_level_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ ℓ B C}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
@@ -242,10 +238,10 @@ theorem Er_level_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ ℓ B C : M.Do
     T', f', hT', hf', (wc_iso_sat_l hZF.1 ..).mp (tr.mp ((wc_iso_sat_l hZF.1 ..).mpr iso))⟩
 
 /-- 同一秩层和枚举图进入严格截断；关系码在截断源中由原枚举重新分离。 -/
-theorem Er_level_d.rank_l (hZF : M.Models ZF) {ω μ K X α V R κ B : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K V R) (hX : M.TransitiveSet X) (hV : M.mem V X)
+theoremₛ Er_level_d.rank_l (hZF) {ω μ K X α V R κ B}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K V R) (hX) (hV : M.mem V X)
     (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V)
-    (h : Er_level_d X κ B) : Er_level_d V κ B := by
+    (h) : Er_level_d V κ B := by
   obtain_dep ⟨hB, hierarchy⟩ := rank.rank_l hZF hX hV hα hκ h.member h.hierarchy
   obtain_dep ⟨_, f, _, hf, iso⟩ := h.code
   have hfV := rank.relation_mem_l hX hV hα hκ hB hf iso.function.1
@@ -253,14 +249,12 @@ theorem Er_level_d.rank_l (hZF : M.Models ZF) {ω μ K X α V R κ B : M.Domain}
   exact_pack ⟨hB, hierarchy, T, f, hT, hfV, code⟩
 
 /-- 自动读取已经装配的相对秩层枚举，将序数限制恢复为整个秩层的限制。 -/
-theorem Er_level_d.restriction_l (hZF : M.Models ZF)
-    {ω κ K X R ξ K' Y S c d j p B : M.Domain}
+theoremₛ Er_level_d.restriction_l (hZF)
+    {ω κ K X R ξ K' Y S c d j p B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ξ K' Y S)
-    (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
-    (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j)
+    (hm hn hj)
     (hp : M.mem p Y) (res : M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) p j κ)
-    (h : Er_level_d X κ B) : M.mem B Y ∧
+    (h) : M.mem B Y ∧
       ∃ k, M.mem k Y ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) k j B := by
   obtain_dep ⟨_, f, _, hf, iso⟩ := h.code
   balance [smap_small_restriction_l, iso.bijection_l, iso.transitive]

@@ -16,7 +16,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 
-theorem eb_point_pull_l {ω κ B K R m n l q r d e v p t f g f' g' s : M.Domain}
+theoremₛ eb_point_pull_l {ω κ B K R m n l q r d e v p t f g f' g' s}
     (finite : Fseq_space_d (kp_pair_l hKP) ω κ K) (hm : M.mem m ω) (hn : M.mem n ω)
     (ds : Ep_space_d κ m d) (es : Ep_space_d κ n e)
     (fp : Fn0_d v d p) (ft : Fn0_d v e t) (ff : Fn0_d d B f) (fg : Fn0_d e B g)
@@ -49,7 +49,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_coord_d.pull_l {ω L N T w z A B D D' E t Γ Y k F g h : M.Domain}
+theoremₛ Er_coord_d.pull_l {ω L N T w z A B D D' E t Γ Y k F g h}
     (numbers : Rr_layer_d I ω N T w z)
     (hN : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Models KP)
     (ξ ℓ m n a b d e β f : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain)
@@ -88,7 +88,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem er_index_decode_l {ω L N T w z : M.Domain}
+theoremₛ er_index_decode_l {ω L N T w z}
     (numbers : Rr_layer_d I ω N T w z)
     (ext : Extensional (smdl_structure_l I (R := T) ⟨w, numbers.member⟩))
     (ℓ a : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain)
@@ -104,9 +104,8 @@ theorem er_index_decode_l {ω L N T w z : M.Domain}
     (rf_fun_native_l I _ ext m a).mpr ⟨ℓ, fa⟩, graph⟩
 
 /-- 原支撑的实际包含方程产生背景中的真实重排图。 -/
-theorem er_support_factor_l {ω L N T w z A B : M.Domain}
-    (numbers : Rr_layer_d I ω N T w z)
-    (ext : Extensional (smdl_structure_l I (R := T) ⟨w, numbers.member⟩))
+theoremₛ er_support_factor_l {ω L N T w z A B}
+    (numbers ext)
     (m n ℓ a b q : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain)
     (fa : Rr_finite_d I ω L N T z A a.val) (fb : Rr_finite_d I ω L N T z B b.val)
     (native : Fn0_d n ℓ b) (factor : Cp0_d m n ℓ q b a)
@@ -149,8 +148,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.code_edge_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V W r C W'
-    a b D Q F G f₀ g₀ E H₀ : M.Domain}
+theoremₛ It_local_d.code_edge_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V W r C W' a b D Q F G f₀ g₀ E H₀}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
@@ -299,8 +297,7 @@ noncomputable def Er_present_d (I : kpair_convention_l.Interpretation M)
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W'
-    b j H₁ D₀ a₀ f₀ : M.Domain}
+theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W' b j H₁ D₀ a₀ f₀}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
@@ -379,24 +376,22 @@ theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W
       (fun x hx hxf => (product (⟨x, hx⟩ : N₀.Domain)).mpr (ff.1 ⟨x, hx⟩ hxf))
     obtain_dep ⟨α, index, code⟩ := er_index_decode_l hZF numbers hN.1 ℓ α' length ((indices α').mp hα)
     exact_pack ⟨α, m, α', d, f, index, code, hm, fa, ds, hf, ff, pair⟩
-  let η : Env M 9 := ⟨Fin.cases r (Fin.cases k (Fin.cases Y (Fin.cases Γ (Fin.cases z
-    (Fin.cases T (Fin.cases N (Fin.cases L (fun _ => ω)))))))), fun _ => N⟩
-  let φ : BinarySchema 9 := {
-    code := closedₛ er_eval_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
-      (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat u E : φ.denote η u E ↔ Er_eval_d I ω L N T z Γ Y k r u E := readₛ er_eval_sat_l I hZF.1 ..
-  have total u (hu : M.mem u D₁) : ∃ E, φ.denote η u E := by
+  let I₀ := I
+  obtainₛ v, vf, values := ⟪u ∈ D₁ ↦ E ∈ C | er_eval_sat_l(ω, L, N, T, z, Γ, Y, k, r, u, E)⟫ using I₀
+  case total =>
+    intro u hu
     let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
     obtain_dep ⟨α, m, α', d, f, index, code, _, fa, ds, hf, ff, pair⟩ := prepare u' ((ca u).mp hu).2
     obtain_dep ⟨D, F, g, E, dc, fF, graph, comp, value, _⟩ := h.bounded_value_l hZF hω model ext theory
       nx hN U w ξ ℓ e β numbers finite powers carrier ownerClosed fk image pred closed hξ length limit hβb
       m α' d f ((h.indices α).mpr index) code fa ds hf ff loc
-    exact ⟨E, by balance [Iff.mpr, sat, Er_eval_d.write_l, hN.1]⟩
-  have unique u (hu : M.mem u D₁) E P (he : φ.denote η u E) (hp : φ.denote η u P) : E = P := by
+    exact ⟨E, by balance [Er_eval_d.write_l, hN.1]⟩
+  case unique =>
+    intro u hu E P he hp
     let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
     obtain_dep ⟨α, m, α', d, f, index, code, _, fa, ds, _, ff, pair⟩ := prepare u' ((ca u).mp hu).2
-    obtain_dep ⟨D, F, g, dc, fF, graph, comp, value⟩ := ((sat u E).mp he).read_l hZF numbers hN.1 u' α' f d β code ff pair
-    obtain_dep ⟨D', F', g', dc', fF', graph', comp', value'⟩ := ((sat u P).mp hp).read_l hZF numbers hN.1 u' α' f d β code ff pair
+    obtain_dep ⟨D, F, g, dc, fF, graph, comp, value⟩ := he.read_l hZF numbers hN.1 u' α' f d β code ff pair
+    obtain_dep ⟨D', F', g', dc', fF', graph', comp', value'⟩ := hp.read_l hZF numbers hN.1 u' α' f d β code ff pair
     have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
     subst D'
     have eq := fF'.ext_l hZF.1 fF (fun s hs => by
@@ -423,11 +418,10 @@ theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W
     have eq := hZF.1.eq_of_same_members D₂ D (fun x => (dc₂ x).trans (dc x).symm)
     subst D₂
     exact (h.repr_atoms_l hZF diagram limit hαo quotient ultra.base value value').1.mpr (rp_eq_refl_l ultra.base comp.1)
-  obtain_dep ⟨v, vf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η total unique (fun u E _ he => by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, x, B, pair, hg, hxE⟩ := (sat u E).mp he
-    exact (limit.projection.bound_l hxE).2)
-  have values u E : Rd_entry_d u E v ↔ M.mem u D₁ ∧ Er_eval_d I ω L N T z Γ Y k r u E :=
-    (spec u E).trans (and_congr Iff.rfl (sat u E))
+  case bound =>
+    intro u E _ he
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, x, B, pair, hg, hxE⟩ := he
+    exact (limit.projection.bound_l hxE).2
   have entry (u : N₀.Domain) E (huE : Rd_entry_d u.val E v) :
       ∃ α, ∃ m α' d f : N₀.Domain, ∃ D F g,
         N₀.mem m w ∧ M.mem α J ∧ Rr_finite_d I ω L N T z α α'.val ∧ Fn0_d m ℓ α' ∧ Ep_space_d ξ m d ∧

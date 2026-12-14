@@ -7,7 +7,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem s1_graph_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
+theoremₛ s1_graph_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     ∃ F, ∀ p, M.mem p F ↔ ∃ x, M.mem x X ∧ ∃ y, φ.schema.denote ρ x y ∧ KPair_d M p x y := by

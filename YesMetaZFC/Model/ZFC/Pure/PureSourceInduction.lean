@@ -14,7 +14,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 /-- 最新公式的内部归纳；一致性前提随后由具体图的语义对应消去。 -/
-theorem induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {parameters : SetContext} (body : SetOpenFormula (.set :: parameters))
     (args : Values 𝒩.Carrier parameters)
     (hAgreement : ∀ input, mem 𝒩 input (w 𝒩) →

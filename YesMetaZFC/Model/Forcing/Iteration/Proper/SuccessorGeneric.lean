@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 后继坐标比较给出任意阶段共用的实际尾部加强规格。 -/
-theorem row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p s q}
+theoremₛ row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p s q}
     (h : Row_stage_d M α B R b) (hStep : Two_step_d M B R B b A T W C S)
     (k : Row_repr_d M α t C S D V)
     (hLink : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
@@ -42,7 +42,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 相邻后继的完整内部迭代引理；统一量化全部商名称和主前缀。 -/
-theorem row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J}
+theoremₛ row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hRel : ∀ x y, M.PairMember I x y J' ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J' N K) (hElem : Selem_d I ω c d)
@@ -51,7 +51,7 @@ theorem row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w
     (hα : M.mem α δ) (hαN : M.mem α N) (hiB : Entry_d M α B F) (hiR : Entry_d M α R G)
     (htN : M.mem t N) (hCN : M.mem C N) (hDN : M.mem D N)
     (h : Row_stage_d M α B R e) (hStep : Two_step_d M B R B e A T W C S)
-    (hPool : Name_pool_d M B A t W) (k : Row_repr_d M α t C S D V) (L : Cond_order_d M D V D)
+    (hPool : Name_pool_d M B A t W) (k) (L : Cond_order_d M D V D)
     (hLink : Row_link_d I α B R D V)
     (hPr : Pr_name_d M B R B e A T w' X J) (hwN : M.mem w' N) (hJN : M.mem J N) :
     Row_pil_d I α B R e D V N := by

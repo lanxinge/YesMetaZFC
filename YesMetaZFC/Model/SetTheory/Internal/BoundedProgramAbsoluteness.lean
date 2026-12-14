@@ -16,7 +16,7 @@ private set_predicate Sb_agree_d / sb_agree_m (X R E Y S D F n T r) in M using I
   ⟪r ∈ T → ∀ f ∈ E, Ssat_d(X, R, E, F, n, r, f) ↔ Ssat_d(Y, S, D, F, n, r, f)⟫
 
 /-- 给定真实谓词迹，模型内任何有界行在传递小载体与大载体之间绝对。 -/
-theorem sb_absolute_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T r f : M.Domain}
+theoremₛ sb_absolute_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T r f}
     (hF : Sfm_d I ω n F) (hT : Sb_roots_d I F n T) (hr : M.mem r T)
     (hX : Spred_d I c X A R) (hY : Spred_d I d Y B S)
     (tr : M.TransitiveSet X) (sub : M.MemberSubset X Y)
@@ -61,13 +61,11 @@ theorem sb_absolute_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T r f : M.Do
     exact (sat q).mp (ih q h.2.1) qt g ((hE g).mpr (hg.function_l I fu hi (tr y hy x hx)))
 
 /-- 从独立公式码读取同一结论，两个结构使用各自的实际赋值空间。 -/
-theorem Sb_formula_d.absolute_l (Z : M.Models ZF) {ω a n F r c X A R d Y B S f : M.Domain}
-    (h : Sb_formula_d I ω a n F r) (hX : Spred_d I c X A R) (hY : Spred_d I d Y B S)
-    (tr : M.TransitiveSet X) (sub : M.MemberSubset X Y)
-    (cut : ∀ x, M.mem x X → (M.mem x A ↔ M.mem x B)) (hf : M.IsSetFunctionFromTo I f ω X) :
+theoremₛ Sb_formula_d.absolute_l (Z) {ω a n F r c X A R d Y B S f}
+    (h : Sb_formula_d I ω a n F r) (hX hY tr sub cut) (hf : M.IsSetFunctionFromTo I f ω X) :
     Satisfies_d I ω c a f ↔ Satisfies_d I ω d a f := by
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω X
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨T, hT, hr⟩ := h.2
   rw [satisfies_decode_l I Z.1 hX.1 h.1 hE, satisfies_decode_l I Z.1 hY.1 h.1 hD]
   balance [sb_absolute_l, ((hE f).mpr hf), h.1.2.1]

@@ -18,7 +18,7 @@ variable {M : Structure.{u}}
 set_predicate Oc_sq_entry_d / oc_sq_entry_m (X P a b c) in M :=
   ⟪∃ p ∈ X, kpair0_sat_l(p, a, b) ∧ rd_entry0_sat_l(p, c, P)⟫
 
-theorem oc_sq_entry_delta_l {d} (X P a b c : Term d) : (oc_sq_entry_m X P a b c).IsDelta0 :=
+theoremₛ oc_sq_entry_delta_l {d} (X P a b c : Term d) : (oc_sq_entry_m X P a b c).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
 variable (k : M.Models KP) in
@@ -30,7 +30,7 @@ set_predicate Oc_nat_seq_d / oc_nat_seq_m (t X η P H s c) in M using k, k.1 :=
        rd_entry0_sat_l(i, a, s) ∧ rd_entry0_sat_l(i, b, H) ∧ rd_entry0_sat_l(j, d, H) ∧ Oc_sq_entry_d(X, P, b, a, d)) ∧
     (∃ b ∈ t, rd_entry0_sat_l(n, b, H) ∧ Oc_sq_entry_d(X, P, n, b, c))⟫
 
-theorem oc_nat_seq_delta_l {d} (t X η P H s c : Term d) : (oc_nat_seq_m t X η P H s c).IsDelta0 := by
+theoremₛ oc_nat_seq_delta_l {d} (t X η P H s c : Term d) : (oc_nat_seq_m t X η P H s c).IsDelta0 := by
   refine .conj (KP.n0_delta_l _) <| .conj (oc_square_delta_l ..) <|
     .existsMem _ <| .existsMem _ <| .conj (KP.succ0_delta_l ..) <|
     .conj (fn0_delta_l ..) <| .conj (fn0_delta_l ..) <| .conj
@@ -44,7 +44,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 方块中已受界的坐标按原规范配对读回。 -/
-theorem Oc_square_d.entry_l {t X η P a b c : M.Domain} (h : Oc_square_d t X η P)
+theoremₛ Oc_square_d.entry_l {t X η P a b c} (h : Oc_square_d t X η P)
     (ha : M.mem a t) (hb : M.mem b t) : Oc_sq_entry_d X P a b c ↔ Oc_pair_d I a b c := by
   refine ⟨fun e => ((h.codes_l Z a b c).mpr e).1, fun e => ?_⟩
   obtain_dep ⟨p, hp, tag⟩ := h.2.1.2 a ha b hb
@@ -53,7 +53,7 @@ theorem Oc_square_d.entry_l {t X η P a b c : M.Domain} (h : Oc_square_d t X η 
   exact ⟨p, hp, tag, eq ▸ pd⟩
 
 /-- 自然数方块证书组成真正的原折叠历史，因而读回原编码。 -/
-theorem Oc_nat_seq_d.sound_l {ω t X η P H s c : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw : M.IsOmega ω)
     (h : Oc_nat_seq_d t X η P H s c) :
     Oc_seq_d I ω s c ∧ M.mem c ω := by
   let k := ZF.modelsKP Z
@@ -69,7 +69,7 @@ theorem Oc_nat_seq_d.sound_l {ω t X η P H s c : M.Domain} (hw : M.IsOmega ω)
   have fromH := fn0_function_l k fH
   have recu : M.IsRecursiveSequence I (Oc_step_d I s) H m := by
     refine ⟨⟨mn, fromH.1, fromH.2.1⟩, fun i hi b hb => ?_⟩
-    obtain_dep ⟨G, hG⟩ := ZF.exists_restriction Z I H i
+    obtainₛ G, hG := ⟪H ↾ i⟫ using I
     refine ⟨G, hG, ?_⟩
     rcases omega_cases_eq_l k hw he (hω.transitive t tw i (ot.transitive m hmt i hi)) with ie | ⟨j, hj, si⟩
     · subst i
@@ -96,10 +96,10 @@ theorem Oc_nat_seq_d.sound_l {ω t X η P H s c : M.Domain} (hw : M.IsOmega ω)
   exact ⟨code, oc_pair_natural_l I Z hw nw (hω.transitive t tw b hbt) (sq.entry_l Z hnt hbt |>.mp cb)⟩
 
 /-- 一个内部有限自然数列的全部值有共同的自然数界。 -/
-theorem oc_range_nat_bound_l {ω n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ oc_range_nat_bound_l {ω n s} (hw) (hn : M.mem n ω)
     (hf : M.IsSetFunctionFromTo I s n ω) :
     ∃ t, M.mem t ω ∧ ∀ i a, M.PairMember I i a s → M.mem a t := by
-  obtain_dep ⟨R, hr⟩ := ZF.exists_range_of_setFunction Z I hf.1 hf.2.1
+  obtainₛ R, hr := ⟪ranₛ(s)⟫
   have f : M.IsSetFunctionFromTo I s n R := ⟨hf.1, hf.2.1, fun i hi => by
     obtain_dep ⟨a, _, ha⟩ := hf.2.2 i hi
     exact ⟨a, (hr a).mpr ⟨i, ha⟩, ha⟩⟩
@@ -111,8 +111,7 @@ theorem oc_range_nat_bound_l {ω n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem
   exact ⟨t, tw, fun i a h => inc a ((hr a).mpr ⟨i, h⟩)⟩
 
 /-- 原自然数列编码拥有实际局部证书，包含整张折叠历史及整个有限方块。 -/
-theorem Oc_seq_d.finite_certificate_l {ω n s c : M.Domain} (hw : M.IsOmega ω)
-    (hf : M.IsSetFunctionFromTo I s n ω) (hn : M.mem n ω) (hc : Oc_seq_d I ω s c) :
+theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I ω s c) :
     ∃ t X η P H, M.mem t ω ∧ Oc_nat_seq_d t X η P H s c := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
@@ -151,7 +150,7 @@ theorem Oc_seq_d.finite_certificate_l {ω n s c : M.Domain} (hw : M.IsOmega ω)
     fn0_of_function_l k ⟨g.1, g.2.1, fun i hi => by
       obtain_dep ⟨y, _, hy⟩ := g.2.2 i hi
       exact ⟨y, b i y hy, hy⟩⟩
-  obtain_dep ⟨X, prod⟩ := ZF.exists_cartesianProduct Z I t t
+  obtainₛ X, prod := ⟪t × t⟫ using I
   obtain_dep ⟨η, P, sq⟩ := oc_square_exists_l Z ot prod
   obtain_dep ⟨z, hw', zn⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have tn := (zn t).mp ((hw'.eq_l Z.1 hw).symm ▸ tw)

@@ -20,7 +20,7 @@ private set_predicate Ra_ix_node_d / ra_ix_node_m (U b X P c z) in M :=
   ⟪∃ o ∈ b, ∃ p ∈ U, ∃ i ∈ b, ∃ j ∈ b, ∃ t ∈ b,
     kpair0_sat_l(c, o, p) ∧ kpair0_sat_l(p, i, j) ∧ Oc_sq_entry_d(X, P, i, j, t) ∧ Oc_sq_entry_d(X, P, o, t, z)⟫
 
-private theorem ra_ix_node_delta_l {d} (U b X P c z : Term d) : (ra_ix_node_m U b X P c z).IsDelta0 :=
+private theoremₛ ra_ix_node_delta_l {d} (U b X P c z : Term d) : (ra_ix_node_m U b X P c z).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (oc_sq_entry_delta_l ..) (oc_sq_entry_delta_l ..)))
 
@@ -31,7 +31,7 @@ set_predicate Ra_ix_d / ra_ix_m (U b X η P t Y θ Q H a m F r G c z i j) in M u
     (∀ l ∈ m, ∀ x ∈ b, rd_entry0_sat_l(l, x, G) → ∃ p ∈ U, rd_entry0_sat_l(l, p, F) ∧ Ra_ix_node_d(U, b, X, P, p, x)) ∧
     Oc_nat_seq_d(t, Y, θ, Q, H, G, c) ∧ Oc_sq_entry_d(X, P, c, r, z) ∧ Oc_sq_entry_d(X, P, z, i, j)⟫
 
-theorem ra_ix_delta_l {d} (U b X η P t Y θ Q H a m F r G c z i j : Term d) :
+theoremₛ ra_ix_delta_l {d} (U b X η P t Y θ Q H a m F r G c z i j : Term d) :
     (ra_ix_m U b X η P t Y θ Q H a m F r G c z i j).IsDelta0 :=
   .conj (KP.n0_delta_l _) <| .conj (oc_square_delta_l ..) <| .conj (.mem ..) <| .conj (.mem ..) <| .conj (.mem ..) <|
     .conj (kpair0_delta_l ..) <| .conj (fb_program_delta_l ..) <| .conj (fn0_delta_l ..) <|
@@ -39,7 +39,7 @@ theorem ra_ix_delta_l {d} (U b X η P t Y θ Q H a m F r G c z i j : Term d) :
       (.conj (rd_entry0_delta_l ..) (ra_ix_node_delta_l ..)))))) <|
     .conj (oc_nat_seq_delta_l ..) (.conj (oc_sq_entry_delta_l ..) (oc_sq_entry_delta_l ..))
 
-theorem Ra_ix_d.read_l (Z : M.Models ZF) {ω U b X η P t Y θ Q H a m F r G c z i j : M.Domain}
+theoremₛ Ra_ix_d.read_l (Z : M.Models ZF) {ω U b X η P t Y θ Q H a m F r G c z i j}
     (hw : M.IsOmega ω) (h : Ra_ix_d (ZF.modelsKP Z) U b X η P t Y θ Q H a m F r G c z i j) :
     let I := kp_pair_l (ZF.modelsKP Z)
     Sformula_d I ω a m F r ∧ Sc_num_d I ω a z ∧ M.mem i ω ∧ Oc_pair_d I z i j := by
@@ -67,7 +67,7 @@ theorem Ra_ix_d.read_l (Z : M.Models ZF) {ω U b X η P t Y θ Q H a m F r G c z
     hw.transitive k b bw i ib,((sq.codes_l Z z i j).mpr ji).1⟩
 
 /-- 每个合法原生查询的标号拥有实际低层证书，包含非标准有限程序。 -/
-theorem ja_ix_exists_l (Z : M.Models ZF) {ω A α B a m F r i : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
     (oa : M.IsOrdinal α) (hB : Ja_value_d A α B) (nat : M.MemberSubset ω B) (iw : M.mem i ω)
     (ha : Sformula_d (kp_pair_l (ZF.modelsKP Z)) ω a m F r) :
     ∃ U b X η P t Y θ Q H G c z j, M.mem U B ∧ M.mem b B ∧ M.mem X B ∧ M.mem η B ∧ M.mem P B ∧
@@ -97,7 +97,7 @@ theorem ja_ix_exists_l (Z : M.Models ZF) {ω A α B a m F r i : M.Domain} (hw : 
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
   have inc x (xv : M.mem x v) : M.mem x b := (ow.mem bw).transitive v (top _ (by simp)) x xv
-  obtain_dep ⟨X,xp⟩ := ZF.exists_cartesianProduct Z I b b
+  obtainₛ X, xp := ⟪b × b⟫ using I
   obtain_dep ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem bw) xp
   obtain ⟨xB,ηB,pB⟩ := rd_nat_square_mem_l Z hw tr cl nat bw sq
   have GB := rd_finite_seq_mem_l Z hw cl (nat _ mw) mw (hg.1.mono_target_l I nat)
@@ -129,8 +129,8 @@ theorem ja_ix_exists_l (Z : M.Models ZF) {ω A α B a m F r i : M.Domain} (hw : 
   intro l lm x xb lx
   obtain_dep ⟨p,lp,o,q,i,j,t,op,ij,it,ot⟩ := ((hg.2 l x).mp lx).2
   have pU := (rd_entry_transitive_l tu' fU lp).2
-  obtain_dep ⟨S,hS⟩ := ZF.exists_cartesianProduct Z I ω ω
-  obtain_dep ⟨T,hT⟩ := ZF.exists_cartesianProduct Z I ω S
+  obtainₛ S, hS := ⟪ω × ω⟫ using I
+  obtainₛ T, hT := ⟪ω × S⟫ using I
   obtain_dep ⟨o',ow',q',qS,op'⟩ := (hT p).mp (sfm_node_mem_l I Z hw hS hT
     (ow.transitive m mw l lm) (ha.2.1.2.2 l p lp))
   obtain ⟨eo,eq⟩ := kpair_injective_l M op' op

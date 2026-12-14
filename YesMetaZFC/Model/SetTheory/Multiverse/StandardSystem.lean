@@ -33,7 +33,7 @@ private noncomputable def bit_m {Δ : SortContext ℒ} (a w : Variable Δ s) (n 
   .existsE s (.conj (gh_mem_m (.bvar .here) (.fvar w))
     (.conj (gh_mem_m (.bvar .here) (.fvar a)) (.conj (.neg (gh_chain_m (n+1))) (gh_chain_m n))))
 
-private theorem bit_sat_l (K : M.Models KP) {Δ : SortContext ℒ}
+private theoremₛ bit_sat_l (K : M.Models KP) {Δ}
     (η : FirstOrder.Env (model_l M) [] Δ) (a w : Variable Δ s) (hw : M.IsOmega (η.freeVal w))
     (n : Nat) : (bit_m a w n).satisfies η ↔ Mv_trace_d (η.freeVal a) n := by
   change (∃ x, M.mem x (η.freeVal w) ∧ M.mem x (η.freeVal a) ∧
@@ -55,14 +55,14 @@ private theorem bit_sat_l (K : M.Models KP) {Δ : SortContext ℒ}
 
 private noncomputable def bi_l (t x y : Nat) := bp t (bp x y)
 
-private theorem bi_rec_l (t : Nat) {f g : Nat → Nat} (hf : Rec_d f) (hg : Rec_d g) :
+private theoremₛ bi_rec_l (t : Nat) {f g} (hf : Rec_d f) (hg : Rec_d g) :
     Rec_d (fun n => bi_l t (f n) (g n)) := GhSyntax.rec_pair_l (.const_m _) (GhSyntax.rec_pair_l hf hg)
 
-private theorem bi_grow_l (t x y : Nat) : x < bi_l t x y ∧ y < bi_l t x y :=
+private theoremₛ bi_grow_l (t x y : Nat) : x < bi_l t x y ∧ y < bi_l t x y :=
   ⟨Nat.lt_trans (GhSyntax.pair_left_grows_l _ _) (GhSyntax.pair_grows_l _ _),
     Nat.lt_trans (GhSyntax.pair_grows_l _ _) (GhSyntax.pair_grows_l _ _)⟩
 
-private theorem bit_code_l {Δ : SortContext ℒ} (a w : Variable Δ s) :
+private theoremₛ bit_code_l .. (a w) :
     Rec_d (fun n => enc (bit_m a w n)) ∧ ∀ n, n ≤ enc (bit_m a w n) := by
   let W := enc (gh_mem_m (.bvar (.here : Variable [s] s)) (.fvar w))
   let A := enc (gh_mem_m (.bvar (.here : Variable [s] s)) (.fvar a))
@@ -81,7 +81,7 @@ private theorem bit_code_l {Δ : SortContext ℒ} (a w : Variable Δ s) :
       (Nat.lt_trans (bi_grow_l _ _ _).2 (Nat.lt_trans (bi_grow_l _ _ _).2
         (Nat.lt_trans (bi_grow_l _ _ _).2 (bi_grow_l _ _ _).2))))
 
-private theorem bit_scheme_rec_l {Δ : SortContext ℒ} (a w : Variable Δ s) (t : Nat)
+private theoremₛ bit_scheme_rec_l .. (a w t)
     (d f : Nat → OpenFormula ℒ Δ) (hd : Rec_d (fun n => enc (d n)))
     (e : ∀ n, enc (f n) = bi_l t (enc (bit_m a w n)) (enc (d n))) :
     RecSet_d (fun k => ∃ φ : OpenFormula ℒ Δ, (∃ n, φ = f n) ∧ enc φ = k) := by
@@ -91,7 +91,7 @@ private theorem bit_scheme_rec_l {Δ : SortContext ℒ} (a w : Variable Δ s) (t
     rw [e]; exact Nat.le_trans (bc.2 n) (Nat.le_of_lt (bi_grow_l _ _ _).1))).congr_m
       (fun k => ⟨fun ⟨n, hn⟩ => ⟨_, ⟨n,rfl⟩, hn⟩, fun ⟨_, ⟨n,rfl⟩, hn⟩ => ⟨n,hn⟩⟩)
 
-private theorem list_preimage_l {A B : Type} (f : A → B) (l : List B)
+private theoremₛ list_preimage_l {A B : Type} (f : A → B) (l : List B)
     (h : ∀ b ∈ l, ∃ a, b = f a) : ∃ k : List A, k.map f = l := by
   induction l with
   | nil => exact ⟨List.nil, rfl⟩
@@ -100,16 +100,16 @@ private theorem list_preimage_l {A B : Type} (f : A → B) (l : List B)
     obtain ⟨k, rfl⟩ := ih (fun c hc => h c (List.mem_cons_of_mem _ hc))
     exact ⟨a :: k, rfl⟩
 
-theorem gh_trace_finite_l (K : M.Models KP) (l : List Nat) :
+theoremₛ gh_trace_finite_l (K) (l : List Nat) :
     ∃ a : M.Domain, ∀ n, Mv_trace_d a n ↔ n ∈ l := by
   induction l with
   | nil =>
-    obtain_dep ⟨a, empty⟩ := KP.exists_empty K
+    obtainₛ a, empty := ⟪∅[M]⟫
     exact ⟨a, fun n => ⟨fun ⟨x, _, hx⟩ => (empty x hx).elim, fun h => nomatch h⟩⟩
   | cons j l ih =>
     obtain_dep ⟨b, tr⟩ := ih
     obtain_dep ⟨y, jy⟩ := num_exists_l K j
-    obtain_dep ⟨a, ins⟩ := KP.exists_insert K b y
+    obtainₛ a, ins := ⟪b ∪ {y}⟫
     refine ⟨a, fun n => ⟨?_, ?_⟩⟩
     · rintro ⟨x, nx, xa⟩
       rcases (ins x).mp xa with xb | eq
@@ -122,8 +122,8 @@ theorem gh_trace_finite_l (K : M.Models KP) (l : List Nat) :
         exact ⟨x,nx,(ins x).mpr (.inl xb)⟩
 
 /-- 固定有限参数的完整型由模型中的一个集合编码。 -/
-theorem gh_type_ssy_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
-    (S : Mv_saturated_d (model_l M)) {Δ : SortContext ℒ} (η : FirstOrder.Env (model_l M) [] Δ) :
+theoremₛ gh_type_ssy_l (K) {w} (hw : M.IsOmega w)
+    (S : Mv_saturated_d (model_l M)) {Δ} (η) :
     Mv_ssy_d M (Mv_type_d η) := by
   classical
   let ρ : VariableRenaming Δ (s :: s :: Δ) := fun i => .there (.there i)
@@ -181,8 +181,7 @@ private noncomputable def insert_m {Δ : SortContext ℒ} : VariableRenaming (s 
   | _, .there i => .there (.there (.there i))
 
 /-- 所有标准系统编码的、有限可实现的部分型都在原模型中实现。 -/
-theorem gh_ssy_realize_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
-    (S : Mv_saturated_d (model_l M)) {Δ : SortContext ℒ} (η : FirstOrder.Env (model_l M) [] Δ)
+theoremₛ gh_ssy_realize_l (K) .. (hw S) {Δ} (η)
     (p : OpenFormula ℒ (s :: Δ) → Prop)
     (P : Mv_ssy_d M (fun n => ∃ φ, enc φ = n ∧ p φ))
     (finite : ∀ l : List (OpenFormula ℒ (s :: Δ)), (∀ φ ∈ l, p φ) →

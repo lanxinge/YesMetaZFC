@@ -12,7 +12,7 @@ private set_predicate Oc_alternate_d / oc_alternate_m (C D x y) in M :=
   ⟪y ∈ D ∧ ∃ t ∈ C, x ∈ t ∧ t ∈ y⟫
 
 /-- 若序数的共尾度不可数，交替走过两个无界集得到的并仍在该序数内。 -/
-theorem oc_common_acc_l (Z : M.Models ZF) {ω κ γ C D x}
+theoremₛ oc_common_acc_l (Z : M.Models ZF) {ω κ γ C D x}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (cf : M.IsCofinality I κ γ)
     (cγ : M.MemberSubset C γ) (dγ : M.MemberSubset D γ)
     (cu : Oc_unbounded_d γ C) (du : Oc_unbounded_d γ D) (xγ : M.mem x γ) :
@@ -30,8 +30,8 @@ theorem oc_common_acc_l (Z : M.Models ZF) {ω κ γ C D x}
   obtain ⟨G,gf,gr⟩ := fn0_to_interp_l I Z ff
   obtain ⟨x₀,x₀γ,xx₀⟩ := hs.isLimitOrdinal.2.2 x xγ
   obtain ⟨f,hf,start,next⟩ := ZFC.iterate_l I Z hw gf x₀γ
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I hf.1 hf.2.1
-  obtain ⟨b,bu⟩ := KP.exists_union kp R
+  obtainₛ R, rr := ⟪ranₛ(f)⟫
+  obtainₛ b, bu := ⟪⋃R⟫
   obtain ⟨a,aγ,upper⟩ := (cf.range_bounded_of_domain_mem Z I wk hf rr).exists_bound
   have ro t (tr : M.mem t R) : M.mem t γ :=
     ((rr t).mp tr).elim fun _ ft => hf.output_mem_of_pairMember ft

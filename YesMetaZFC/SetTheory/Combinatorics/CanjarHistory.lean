@@ -34,30 +34,30 @@ structure Ev_cof_stage_d (ω N e Seed F i p B g : M.Domain) : Prop where
   previous : ∀ j q L f, M.mem j i → Ev_cof_at_d I F j q L f → M.MemberSubset q p ∧ Ev_mod_le_d I ω p f g
   visit : ∀ f, M.PairMember I i f e → Ev_mod_le_d I ω p f g
 
-theorem ev_cof_code_l (p B g : M.Domain) : ∃ r, Ev_cof_row_d I r p B g := by
+theoremₛ ev_cof_code_l (p B g : M.Domain) : ∃ r, Ev_cof_row_d I r p B g := by
   obtain ⟨u, hu⟩ := I.total B g
   obtain ⟨r, hr⟩ := I.total p u
   exact ⟨r, u, hr, hu⟩
 
-theorem ev_cof_row_eq_l {r p B g q L f} (a : Ev_cof_row_d I r p B g) (b : Ev_cof_row_d I r q L f) :
+theoremₛ ev_cof_row_eq_l {r p B g q L f} (a : Ev_cof_row_d I r p B g) (b : Ev_cof_row_d I r q L f) :
     p = q ∧ B = L ∧ g = f := by
   obtain ⟨u, ru, hu⟩ := a
   obtain ⟨v, rv, hv⟩ := b
   obtain ⟨rfl, rfl⟩ := I.injective ru rv
   exact ⟨rfl, I.injective hu hv⟩
 
-theorem ev_cof_at_eq_l {F i p B g q L f} (hf : M.IsSetFunction I F)
+theoremₛ ev_cof_at_eq_l {F i p B g q L f} (hf : M.IsSetFunction I F)
     (a : Ev_cof_at_d I F i p B g) (b : Ev_cof_at_d I F i q L f) : p = q ∧ B = L ∧ g = f := by
   obtain ⟨r, ir, ra⟩ := a
   obtain ⟨s, is, rb⟩ := b
   exact ev_cof_row_eq_l I ra ((hf.2 i r s ir is).symm ▸ rb)
 
-theorem ev_cof_index_l {F γ i p B g} (fd : M.IsDomainOf I γ F) (row : Ev_cof_at_d I F i p B g) : M.mem i γ := by
+theoremₛ ev_cof_index_l {F γ i p B g} (fd : M.IsDomainOf I γ F) (row : Ev_cof_at_d I F i p B g) : M.mem i γ := by
   obtain ⟨r, ir, _⟩ := row
   exact (fd i).mpr ⟨r, ir⟩
 
-theorem ev_cof_read_l (h : M.Models ZF) {ω N e Seed F γ i p B g}
-    (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ) (row : Ev_cof_at_d I F i p B g) :
+theoremₛ ev_cof_read_l (h : M.Models ZF) {ω N e Seed F γ i p B g}
+    (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ) (row) :
     Ev_cof_stage_d I ω N e Seed F i p B g := by
   have hi := ev_cof_index_l I seq.1.2.2 row
   obtain ⟨r, ir, row⟩ := row
@@ -68,7 +68,7 @@ theorem ev_cof_read_l (h : M.Models ZF) {ω N e Seed F γ i p B g}
   exact ⟨hp, proper, free, basis, budget, gn, incr, seed,
     fun j q L f ji ⟨r, jr, row⟩ => before j q L f ⟨r, (hd.2 j r).mpr ⟨ji, jr⟩, row⟩, visit⟩
 
-theorem ev_cof_at_l {ω N e Seed F γ i} (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ)
+theoremₛ ev_cof_at_l {ω N e Seed F γ i} (seq)
     (hi : M.mem i γ) : ∃ p B g, Ev_cof_at_d I F i p B g := by
   obtain ⟨r, ir⟩ := (seq.1.2.2 i).mp hi
   obtain ⟨_, _, _, p, B, g, _, row, _⟩ := seq.2 i hi r ir
@@ -81,17 +81,14 @@ private set_predicate Ev_cof_filter_at_d / ev_cof_filter_at_m (F Seed T) in M us
   ⟪T ∈ Seed ∨ ∃ i q B g, Ev_cof_at_d(F, i, q, B, g) ∧ T ∈ q⟫
 
 /-- 滤子的扩张链在极限处取实际并，保留对种子滤子的扩张。 -/
-theorem ev_cof_filter_union_l (h : M.Models ZF) {ω N e Seed F γ} (init : IsFilter_d ω Seed)
+theoremₛ ev_cof_filter_union_l (h) .. (init : IsFilter_d ω Seed)
     (proper : Proper_d Seed) (free : Ev_free_d I ω Seed)
-    (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ) :
+    (seq) :
     ∃ p, IsFilter_d ω p ∧ Proper_d p ∧ Ev_free_d I ω p ∧ Ev_cof_filter_union_d I F Seed p := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h ω
-  let φ : UnarySchema 2 := {code := closedₛ (ev_cof_filter_at_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push Seed
-  obtain ⟨p, hp⟩ := ZF.separation_exists_d h φ ρ P
+  obtainₛ P, hP := ⟪𝒫(ω)⟫
+  obtainₛ p, hp := ⟪T ∈ P | Ev_cof_filter_at_d(F, Seed, T)⟫ using I
   have read : Ev_cof_filter_union_d I F Seed p := fun T => by
-    have sat : φ.denote ρ T ↔ Ev_cof_filter_at_d I F Seed T := readₛ ev_cof_filter_at_sat_l I ..
-    refine (hp T).trans ((and_congr_right fun _ => sat).trans ⟨And.right, fun data => ⟨?_, data⟩⟩)
+    refine (hp T).trans ⟨And.right, fun data => ⟨?_, data⟩⟩
     exact (hP T).mpr (data.elim (init.1 T) (fun ⟨i, q, B, g, row, tq⟩ => (ev_cof_read_l I h seq row).filter.1 T tq))
   have one T (tp : M.mem T p) : ∃ q, IsFilter_d ω q ∧ Proper_d q ∧ Ev_free_d I ω q ∧ M.MemberSubset q p ∧ M.mem T q := by
     rcases (read T).mp tp with ts | ⟨i, q, B, g, row, tq⟩

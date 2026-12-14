@@ -6,7 +6,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductQueryTop
 import YesMetaZFC.Model.Forcing.Order.QueryContext
 import YesMetaZFC.Model.Forcing.Order.SubsetSyntax
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 同一坍缩扩张中的双树二择一
 
@@ -33,7 +33,7 @@ section Battle
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_battle_l {ω A Y F T Z G S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ td_battle_l {ω A Y F T Z G S} (hw : M.IsOmega ω)
     (cover : Td_cover_d I ω A Y F T Z G S)
     (left : Tp_win_d hZF false true ω A Y F T) (right : Tp_win_d hZF true false ω A Z G S) : False := by
   obtain_dep ⟨H, J, B, W, τ, hist, runs, turns, payoff, win⟩ := left
@@ -52,14 +52,14 @@ variable (hZFC : M.Models ZFC)
 local_alias "hM" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q : M.Domain}
+theoremₛ td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q}
     (hw : M.IsOmega ω) (hd : Woodin_d I δ) (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A)
     (pair : M.IsCartesianProduct I Y A Γ) (space : Fseq_space_d I ω Y F) (tree : Tree_d F T)
     (pair' : M.IsCartesianProduct I Z A Λ) (space' : Fseq_space_d I ω Z G) (tree' : Tree_d G S)
     (collapse : Fseq_space_d I ω δ C)
     (order : ∀ p q, Entry_d M p q Q ↔ M.mem p C ∧ M.mem q C ∧ M.MemberSubset q p)
-    (O : Cond_order_d M C Q C) {U : M.Domain → Prop} (generic : Generic_d M C Q C U)
-    {p : M.Domain} (hp : U p)
+    (O : Cond_order_d M C Q C) {U} (generic : Generic_d M C Q C U)
+    {p} (hp : U p)
     (e : M.Domain → (extension_l M hM C Q C U).Domain)
     (hi : Function.Injective e)
     (he : ∀ a y, (extension_l M hM C Q C U).mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
@@ -112,7 +112,7 @@ variable {c X R : M.Domain}
   (hw : M.IsOmega ω.val) (certificate : Zc_model_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω.val c X R)
 include trans
 
-theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Domain} (rank : V_d I θ X)
+theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Domain} (rank : V_d I θ X)
     {A₀ P V W₀ σ a₀ o κ q₀ sa sq : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A₀ ω W₀)
@@ -148,7 +148,7 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   have nf := smem_full_l I source trans
   -- 原内部 ω 由其规范像的唯一性识别，不增加源自然数标准性的假设。
   have hwN : (N).IsOmega ω := by
-    obtain_dep ⟨w,hwn⟩ := ZF.exists_omega native
+    obtainₛ w, hwn := ⟪ωₛ[N]⟫
     have moved : M.IsOmega w.val := by balance [image_omega_kp_l, (ZF.modelsKP hZF)]
     have eq : w = ω := ni (moved.eq_l hZF.1 hw)
     exact eq ▸ hwn
@@ -219,7 +219,7 @@ set_predicate existing Tp_win_d / tp_win_m (ω A Y F T) in M
       (if positive then tp_projection_sat_l(ω, A, Y, F, T, x) else ¬ tp_projection_sat_l(ω, A, Y, F, T, x))) ∧
     cg_win_sat_l[b] (ω, A, H, J, B, W, σ)⟫
 
-@[simp] theorem tp_win_closed_l (b positive : Bool) {d} (ω A Y F T : Term d)
+@[simp] theoremₛ tp_win_closed_l (b positive : Bool) {d} (ω A Y F T : Term d)
     (hw : ω.freeSupport = []) (ha : A.freeSupport = []) (hy : Y.freeSupport = [])
     (hf : F.freeSupport = []) (ht : T.freeSupport = []) : (tp_win_m b positive ω A Y F T).FreeClosed := by
   cases positive <;> simp -implicitDefEqProofs [tp_win_m, Definitional.Formula.FreeClosed, hw, ha, hy, hf, ht]
@@ -227,7 +227,7 @@ set_predicate existing Tp_win_d / tp_win_m (ω A Y F T) in M
 noncomputable def td_cover0_m : Formula 1 8 :=
   td_cover_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
-theorem td_cover0_closed_l : td_cover0_m.FreeClosed := by
+theoremₛ td_cover0_closed_l : td_cover0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_cover0_m]
 
 set_predicate Td_checks_native_d / td_checks_m (p a:8 t:8) in M satisfies td_checks_read_l :=
@@ -235,12 +235,12 @@ set_predicate Td_checks_native_d / td_checks_m (p a:8 t:8) in M satisfies td_che
     check_sat_l(p, a[3] , t[3]) ∧ check_sat_l(p, a[4] , t[4]) ∧ check_sat_l(p, a[5] , t[5]) ∧
     check_sat_l(p, a[6] , t[6]) ∧ check_sat_l(p, a[7] , t[7])⟫
 
-@[simp] theorem td_checks_closed_l {d} (p : Term d) (a t : Fin 8 → Term d)
+@[simp] theoremₛ td_checks_closed_l {d} (p : Term d) (a t : Fin 8 → Term d)
     (hp : p.freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) :
     (td_checks_m p a t).FreeClosed := by
   simp -implicitDefEqProofs [td_checks_m, Definitional.Formula.FreeClosed, hp, ha, ht]
 
-theorem td_checks_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Term d) (a t : Fin 8 → Term d) :
+theoremₛ td_checks_sat_l (hE : Extensional M) .. (ρ : Env M d) (p a t) :
     Formula.satisfies ρ (td_checks_m p a t) ↔ ∀ i, Check_d M (p.eval ρ) ((a i).eval ρ) ((t i).eval ρ) := by
   simp (disch := assumption) only [td_checks_read_l, Td_checks_native_d]
   exact ⟨fun ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ => Fin.cases h0 (Fin.cases h1 (Fin.cases h2
@@ -271,7 +271,7 @@ set_predicate Td_input_native_d / td_input_m (v:assign[24]) bound in M
 
 end
 
-theorem td_input_closed_l : td_input_m.FreeClosed := td_input_m_freeClosed
+theoremₛ td_input_closed_l : td_input_m.FreeClosed := td_input_m_freeClosed
 
 noncomputable def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF); let a := ρ.bound
@@ -283,7 +283,7 @@ noncomputable def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
   (∀ i, Check_d M (a 15) ((td_parameters_m i).eval ρ) ((td_names_m i).eval ρ)) ∧
   Forces_d M (a 13) (a 14) (a 13) td_cover0_m ⟨fun i => (td_names_m i).eval ρ, ρ.free⟩ (a 15)
 
-theorem td_input_sat_l (hZF : M.Models ZF) (ρ : Env M 24) :
+theoremₛ td_input_sat_l (hZF : M.Models ZF) (ρ : Env M 24) :
     Formula.satisfies ρ td_input_m ↔ Td_input_d hZF ρ := by
   rw [td_input_read_l hZF]
   unfold Td_input_native_d Td_input_d
@@ -303,10 +303,10 @@ set_predicate Td_output_native_d / td_output_m (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a1
 
 end
 
-theorem td_output_closed_l : td_output_m.FreeClosed := by
+theoremₛ td_output_closed_l : td_output_m.FreeClosed := by
   simp -implicitDefEqProofs [td_output_m, Definitional.Formula.FreeClosed]
 
-theorem td_output_sat_l (hZF : M.Models ZF) (ρ : Env M 24) :
+theoremₛ td_output_sat_l (hZF ρ) :
     Formula.satisfies ρ td_output_m ↔
     Td_cover_d (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 0) (ρ.bound 2) (ρ.bound 6) (ρ.bound 7)
       (ρ.bound 8) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12) ∧

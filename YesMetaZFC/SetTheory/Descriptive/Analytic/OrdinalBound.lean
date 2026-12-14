@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 set_predicate Ab_address0_d / ab_address0_m (P J a b k) in M using (Extensional M) :=
   ⟪∃ p ∈ P, kpair0_sat_l(p,a,b) ∧ rd_entry0_sat_l(p,k,J)⟫
 
-theorem ab_address0_delta_l {n} (P J a b k : Term n) : (ab_address0_m P J a b k).IsDelta0 :=
+theoremₛ ab_address0_delta_l {n} (P J a b k : Term n) : (ab_address0_m P J a b k).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
 /-- 第二列记录下降坐标。第一列尚未读取的位留给后续节点检验。 -/
@@ -21,7 +21,7 @@ set_predicate Ab_word0_d / ab_word0_m (ω P J one B s t) in M using (Extensional
     KP.succ0_sat_l(j,i) → rd_entry0_sat_l(i,b,t) → rd_entry0_sat_l(j,a,t) →
     Ab_address0_d(P,J,a,b,k) → rd_entry0_sat_l(k,v,s) → Formula.satisfies_extensionalEq_iff_eq(v,one)⟫
 
-theorem ab_word0_delta_l {n} (ω P J one B s t : Term n) : (ab_word0_m ω P J one B s t).IsDelta0 :=
+theoremₛ ab_word0_delta_l {n} (ω P J one B s t : Term n) : (ab_word0_m ω P J one B s t).IsDelta0 :=
   .conj (af_avoid_delta_l ..) <| .forallMem _ <| .forallMem _ <| .forallMem _ <| .forallMem _ <|
     .forallMem _ <| .forallMem _ <| .imp (KP.succ0_delta_l ..) <| .imp (rd_entry0_delta_l ..) <|
       .imp (rd_entry0_delta_l ..) <| .imp (ab_address0_delta_l ..) <| .imp (rd_entry0_delta_l ..) (.atom ..)
@@ -29,7 +29,7 @@ theorem ab_word0_delta_l {n} (ω P J one B s t : Term n) : (ab_word0_m ω P J on
 set_predicate Ab_node0_d / ab_node0_m (ω L P J one B u) in M using (Extensional M) :=
   ⟪∃ s ∈ L, ∃ t ∈ L, kpair0_sat_l(u,s,t) ∧ Ab_word0_d(ω,P,J,one,B,s,t)⟫
 
-theorem ab_node0_delta_l {n} (ω L P J one B u : Term n) : (ab_node0_m ω L P J one B u).IsDelta0 :=
+theoremₛ ab_node0_delta_l {n} (ω L P J one B u : Term n) : (ab_node0_m ω L P J one B u).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (ab_word0_delta_l ..)))
 
 /-- 两个坐标同时延长一步，任一无限下降链会读尽两份全长函数。 -/
@@ -37,7 +37,7 @@ set_predicate Ab_step0_d / ab_step0_m (ω L u v) in M using (Extensional M) :=
   ⟪∃ s ∈ L, ∃ t ∈ L, ∃ s' ∈ L, ∃ t' ∈ L,
     kpair0_sat_l(u,s,t) ∧ kpair0_sat_l(v,s',t') ∧ Tb_step_d(ω,ω,s,s') ∧ Tb_step_d(ω,ω,t,t')⟫
 
-theorem ab_step0_delta_l {n} (ω L u v : Term n) : (ab_step0_m ω L u v).IsDelta0 :=
+theoremₛ ab_step0_delta_l {n} (ω L u v : Term n) : (ab_step0_m ω L u v).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
     (.conj (kpair0_delta_l ..) (.conj (tb_step_delta_l ..) (tb_step_delta_l ..)))))))
 
@@ -59,7 +59,7 @@ private noncomputable def ab_projection_m (right : Bool) : BinarySchema 3 where
       (if right then kpair0_m (.bound 1) .newest (.bound 2) else kpair0_m (.bound 1) (.bound 2) .newest)))
 
 include Z in
-private theorem ab_projection_l {ω L U Q : M.Domain} (q : Fn0_d ω U Q)
+private theoremₛ ab_projection_l {ω L U Q} (q : Fn0_d ω U Q)
     (owned : ∀ u, M.mem u U → ∃ s, M.mem s L ∧ ∃ t, M.mem t L ∧ KPair_d M u s t)
     (right : Bool) :
     ∃ H, Fn0_d ω L H ∧ ∀ i b, Rd_entry_d i b H ↔
@@ -96,21 +96,17 @@ private theorem ab_projection_l {ω L U Q : M.Domain} (q : Fn0_d ω U Q)
 
 /-- 固定禁止词和关系读取地址，一次分离全部候选的下降树，并得到可数秩。
     无无限下降只对通过原禁止词的全长实数检查。 -/
-theorem ab_rank_exists_l {ω L P J one B : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (words : Fseq_space_d I ω ω L) (prod : M.IsCartesianProduct I P ω ω)
     (coding : M.IsSetFunctionFromTo I J P ω) (forbidden : M.MemberSubset B L)
     (no : ∀ f g, Fn0_d ω ω f → Af_avoid_d B f → Fn0_d ω ω g →
       ¬ (∀ i j a b, M.SuccessorOf j i → Rd_entry_d i b g → Rd_entry_d j a g →
           ∃ k, Ab_address0_d P J a b k ∧ Rd_entry_d k one f)) :
     ∃ U δ F, Ab_rank_d ω L P J one B U δ F ∧ M.CardinalLessOrEqual I δ ω := by
-  let φ : Delta0UnarySchema 6 := {
-    code := closedₛ ab_node0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := deltaₛ ab_node0_delta_l .. }
-  let ρ : Env M 6 := ⟨fun i => [ω,L,P,J,one,B].get i,fun _ => L⟩
-  obtain_dep ⟨V,box⟩ := KP.kprod_exists_l K L L
-  obtain_dep ⟨U,cut⟩ := KP.separation_exists_d K φ ρ V
+  obtainₛ V, box := ⟪L ×ₖ L⟫
+  obtainₛ U, cut := ⟪u ∈ V | Ab_node0_d(ω, L, P, J, one, B, u)⟫ via₀ K
   have node u : M.mem u U ↔ Ab_node0_d ω L P J one B u := by
-    refine ((cut u).trans (and_congr_right fun _ => readₛ ab_node0_sat_l (hE := Z.1) ..)).trans ⟨And.right,?_⟩
+    refine (cut u).trans ⟨And.right,?_⟩
     rintro ⟨s,sL,t,tL,tag,h⟩
     exact_pack ⟨(box u).mpr ⟨s,sL,t,tL,tag⟩,s,sL,t,tL,tag,h⟩
   let ψ : Delta0BinarySchema 2 := {
@@ -195,10 +191,10 @@ theorem ab_rank_exists_l {ω L P J one B : M.Domain} (hw : M.IsOmega ω) (dc : D
       k kω v vω ij (bb ▸ ib') (aa ▸ ja') addr kv
     obtain_dep ⟨e,tag,ep⟩ := kv
     exact ⟨k,addr,eq ▸ ⟨e,tag,(fs e).mpr ⟨m,s,ms,ep⟩⟩⟩)
-  obtain_dep ⟨id,ident⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ident := ⟪idₛ(ω)⟫ using I
   have small := ZF.countable_fseq_l I Z hw ⟨id,ident.1⟩ words
   have uV : M.MemberSubset U V := fun u h => ((cut u).mp h).1
-  obtain_dep ⟨i,idx⟩ := ZF.exists_inclusionInjection Z I uV
+  obtainₛ i, idx := ⟪U ↪ V⟫ using I via uV
   obtain_dep ⟨j,jdx⟩ := ZF.countable_product_l I Z hw small small box
   have size := ZF.exists_compositionInjection Z I idx jdx
   obtain_dep ⟨δ,F,ord,small,fn,rank⟩ := wr_countable_l I Z hw wf size
@@ -207,9 +203,9 @@ theorem ab_rank_exists_l {ω L P J one B : M.Domain} (hw : M.IsOmega ω) (dc : D
       (rel v u).mpr ⟨fn.input_mem_of_pairMember vb,fn.input_mem_of_pairMember ua,step⟩,vb,.inl rfl⟩⟩,small⟩
 
 /-- 固定一个通过检验的实数。任意实际序数的保序编号迫使该序数严格低于共同秩界。 -/
-theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsOmega ω)
-    (wf : WellFounded M.mem) (words : Fseq_space_d I ω ω L) (rank : Ab_rank_d ω L P J one B U δ F)
-    (coding : M.IsSetFunctionFromTo I J P ω) (ff : Fn0_d ω ω f) (ok : Af_avoid_d B f) (ord : M.IsOrdinal β)
+theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
+    (wf : WellFounded M.mem) (words) (rank : Ab_rank_d ω L P J one B U δ F)
+    (coding) (ff : Fn0_d ω ω f) (ok : Af_avoid_d B f) (ord : M.IsOrdinal β)
     (num : Fn0_d β ω h)
     (order : ∀ x y a b, M.mem y x → Rd_entry_d y a h → Rd_entry_d x b h →
       ∃ k, Ab_address0_d P J a b k ∧ Rd_entry_d k one f) : M.mem β δ := by
@@ -333,7 +329,7 @@ local_alias "K'" => ZF.modelsKP Z
 include W Z ei ef
 
 /-- 成员满嵌入把实际下降秩保持到外层，有限读取、节点集和秩下降同时保持。 -/
-theorem Ab_rank_d.image_l {ω L P J one B U δ F : N.Domain} (h : Ab_rank_d ω L P J one B U δ F) :
+theoremₛ Ab_rank_d.image_l {ω L P J one B U δ F} (h : Ab_rank_d ω L P J one B U δ F) :
     Ab_rank_d (e ω) (e L) (e P) (e J) (e one) (e B) (e U) (e δ) (e F) := by
   have mem {a b : N.Domain} := image_member_l e ei ef (a := a) (b := b)
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) Z.1
@@ -368,7 +364,7 @@ theorem Ab_rank_d.image_l {ω L P J one B U δ F : N.Domain} (h : Ab_rank_d ω L
     exact mem.mpr (h.decrease s t c d ((entry ..).mpr ua) ((entry ..).mpr vb) ((step s t).mpr uv))
 
 /-- 原模型中的单个可数序数也约束外层新增的全部候选。 -/
-theorem ab_outer_bound_l {ω L P J one B : N.Domain} (hw : N.IsOmega ω) (ow : M.IsOmega (e ω))
+theoremₛ ab_outer_bound_l {ω L P J one B} (hw : N.IsOmega ω) (ow : M.IsOmega (e ω))
     (dc : Dc_d (kp_pair_l K) ω) (wf : WellFounded M.mem) (words : Fseq_space_d (kp_pair_l K) ω ω L)
     (prod : N.IsCartesianProduct (kp_pair_l K) P ω ω) (coding : N.IsSetFunctionFromTo (kp_pair_l K) J P ω)
     (forbidden : N.MemberSubset B L)

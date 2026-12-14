@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 右侧有限前缀的正则恒等包含，在左侧乘上原小偏序后仍是正则恒等包含。 -/
-theorem Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η : M.Domain}
+theoremₛ Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η}
     (joint : Prod_d Z Q T P R J U) (short : Prod_d Z Q T C S D V)
     (stage : Fp_prefix_d Z ω η n C S) (full : Fp_product_d Z ω η P R)
     (hn : M.mem n ω) (O : Cond_order_d M Q T Q) :
@@ -73,13 +73,12 @@ theorem Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η : M.Domain}
       (joint.pair_order_l Z hl (move ht) ls tf).mpr ⟨O.refl e he,sf⟩⟩
 
 /-- 联合积的前缀滤子以原条件的成员关系截取，原名字在两层直接取同一个值。 -/
-theorem Prod_d.prefix_extension_l {Q T P R J U n C S D V ω η W b : M.Domain}
-    (joint : Prod_d Z Q T P R J U) (short : Prod_d Z Q T C S D V)
-    (stage : Fp_prefix_d Z ω η n C S) (full : Fp_product_d Z ω η P R)
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (heights : M.IsSetFunctionFromTo I η ω W)
-    (O : Cond_order_d M Q T Q) (OJ : Cond_order_d M J U J) (OD : Cond_order_d M D V D)
+theoremₛ Prod_d.prefix_extension_l {Q T P R J U n C S D V ω η W b}
+    (joint short stage full)
+    (hw : M.IsOmega ω) (hn) (heights : M.IsSetFunctionFromTo I η ω W)
+    (O) (OJ : Cond_order_d M J U J) (OD : Cond_order_d M D V D)
     (hb : M.mem b Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {F : M.Domain → Prop} (gen : Generic_d M J U J F) :
+    {F} (gen : Generic_d M J U J F) :
     let H := fun p => M.mem p D ∧ F p
     let X := Internal.extension_l M Z D V D H
     let Y := Internal.extension_l M Z J U J F
@@ -125,7 +124,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "ext" => Internal.extension_l
 
 /-- 先从实际联合滤子选一张首块图，再沿这张图同时吸收全积和每个非空前缀。 -/
-theorem fp_first_coherent_l {ω η κ o n W P R Q T J U b : M.Domain}
+theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
     (hw : M.IsOmega ω) (ho : M.mem o ω) (empty : ∀ x, ¬ M.mem x o)
     (hn : M.mem n ω) (succ : M.SuccessorOf n o)
     (heights : M.IsSetFunctionFromTo I η ω W) (row : Entry_d M o κ η)
@@ -133,7 +132,7 @@ theorem fp_first_coherent_l {ω η κ o n W P R Q T J U b : M.Domain}
     (O : Cond_order_d M Q T Q) (hb : M.mem b Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
     (product : Fp_product_d Z ω η P R)
     (joint : Prod_d Z Q T P R J U) (OJ : Cond_order_d M J U J)
-    {F : M.Domain → Prop} (gen : Generic_d M J U J F) :
+    {F} (gen : Generic_d M J U J F) :
     ∃ G : M.Domain → Prop, Generic_d M P R P G ∧
       ∃ f : (ext M Z P R P G).Domain → (ext M Z J U J F).Domain,
         (∀ a b, a ∈ b ↔ f a ∈ f b) ∧ Function.Injective f ∧ Function.Surjective f ∧

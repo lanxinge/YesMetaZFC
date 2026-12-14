@@ -33,12 +33,12 @@ noncomputable def indexed {α : Type} {F : α → SetTheory}
 noncomputable def read (A : Ax_code T) (t : Tree) : Option SetSentence :=
   (A.decode t).map A.presentation.sentence
 
-theorem read_left (A : Ax_code T) (B : Ax_code U) (t : Tree) :
+theoremₛ read_left (A : Ax_code T) (B : Ax_code U) (t : Tree) :
     (A.union B).read (.node 0 [t]) = A.read t := by
   change ((A.decode t).map Sum.inl).map (Sum.elim A.presentation.sentence B.presentation.sentence) = _
   simp only [read, Option.map_map, Function.comp_def, Sum.elim_inl]
 
-theorem read_indexed {α : Type} {F : α → SetTheory}
+theoremₛ read_indexed {α : Type} {F : α → SetTheory}
     (d : Tree → Option α) (e : α → Tree) (h : ∀ a, d (e a) = some a) (A : ∀ a, Ax_code (F a))
     (x t : Tree) :
     (indexed d e h A).read (.node 0 [x,t]) = (d x).bind (fun a => (A a).read t) := by

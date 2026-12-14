@@ -47,11 +47,11 @@ noncomputable def asymmetricCondition : Formula S [] [s, s, s] :=
       .neg (Nonlogical.BasicSetTheory.membership_formula
         (Nonlogical.BasicSetTheory.ordered_pair_term (.bvar .here) (.bvar (.there .here))) (.fvar (.there .here)))
 
-theorem asymmetric_correct (ℳ : Structure.{0, 0, 0, x} S) (output relation subset : Obj ℳ) :
+theoremₛ asymmetric_correct (ℳ : Structure.{0, 0, 0, x} S) (output relation subset : Obj ℳ) :
     asymmetricCondition.satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Asymmetric ℳ relation subset := Iff.rfl
 
-theorem specification_correct (ℳ : Structure.{0, 0, 0, x} S) (direction : Direction) (output relation subset : Obj ℳ) :
+theoremₛ specification_correct (ℳ) (direction : Direction) (output relation subset) :
     (specification direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Extreme ℳ direction relation subset output := by
   cases direction <;>
@@ -67,8 +67,8 @@ theorem specification_correct (ℳ : Structure.{0, 0, 0, x} S) (direction : Dire
 noncomputable def body (direction : Direction) : Formula ℒ [] [setSort, setSort, setSort] :=
   openFormula PureRoundOneRelations.interpretation (.conj asymmetricCondition (specification direction))
 
-theorem body_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (direction : Direction) (output relation subset : Carrier ℳ) :
+theoremₛ body_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
+    (direction) (output relation subset : Carrier ℳ) :
     (body direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Asymmetric (PureStageSemantics.expansion hℳ).model relation subset ∧
         Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
@@ -77,8 +77,8 @@ theorem body_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models �
   exact and_congr (asymmetric_correct (PureStageSemantics.expansion hℳ).model output relation subset)
     (specification_correct (PureStageSemantics.expansion hℳ).model direction output relation subset)
 
-theorem extreme_unique (ℳ : Structure.{0, 0, 0, x} S) (direction : Direction) (relation subset : Obj ℳ)
-    (hAsymmetric : Asymmetric ℳ relation subset) {left right : Obj ℳ}
+theoremₛ extreme_unique (ℳ direction relation subset)
+    (hAsymmetric : Asymmetric ℳ relation subset) {left right}
     (hLeft : Extreme ℳ direction relation subset left) (hRight : Extreme ℳ direction relation subset right) : left = right := by
   classical
   by_cases hEq : left = right
@@ -101,8 +101,7 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
   | .minimum => extremeGraph .minimum
   | .maximum => extremeGraph .maximum
 
-theorem extreme_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (direction : Direction) (relation subset : Carrier ℳ) :
+theoremₛ extreme_functional .. (hℳ direction relation subset) :
     ∃ output, (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ∧
       ∀ other, (extremeGraph direction).satisfies (templateEnv (.cons other (.cons relation (.cons subset .nil)))) → other = output := by
   refine_balance [PureRelationFunctions.totalized_functional]
@@ -111,8 +110,8 @@ theorem extreme_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Mod
   have hR := (body_correct hℳ direction right relation subset).mp hRight
   balance [extreme_unique, hL.1, hL.2, hR.2]
 
-theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ functional .. (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
@@ -122,11 +121,10 @@ theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ 
     balance [extreme_functional]
 
 /-- 有合法极值的非对称输入上，总化图与原极值条件逐输出等价。 -/
-theorem agrees {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (direction : Direction) (relation subset : Carrier ℳ)
+theoremₛ agrees .. (hℳ direction relation subset)
     (hAsymmetric : Asymmetric (PureStageSemantics.expansion hℳ).model relation subset)
     (hExists : ∃ output, Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output)
-    (output : Carrier ℳ) :
+    (output) :
     (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
   obtain_dep ⟨witness, hWitness⟩ := hExists
@@ -135,7 +133,7 @@ theorem agrees {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theo
   exact (body_correct hℳ direction output relation subset).trans ⟨And.right, fun h => ⟨hAsymmetric, h⟩⟩
 
 /-- 第一轮的原线序定义直接给出任意子集上的非对称性。 -/
-theorem linear_asymmetric {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ linear_asymmetric .. (hℳ)
     (relation carrier subset : Carrier ℳ)
     (hLinear : (PureStageSemantics.expansion hℳ).relation .isLinearOrder (.cons relation (.cons carrier .nil)))
     (hSubset : ∀ element, Mem (PureStageSemantics.expansion hℳ).model element subset →
@@ -161,10 +159,7 @@ theorem linear_asymmetric {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Mode
   exact hIrrefl left (hSubset left hLeft)
     (hTrans left right left ⟨hSubset left hLeft, hSubset right hRight, hSubset left hLeft⟩ ⟨hForward, hBackward⟩)
 
-private theorem power_contains {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (subset carrier : Carrier ℳ)
-    (hSubset : ∀ element, Mem (PureStageSemantics.expansion hℳ).model element subset →
-      Mem (PureStageSemantics.expansion hℳ).model element carrier) :
+private theoremₛ power_contains .. (hℳ subset carrier hSubset) :
     Mem (PureStageSemantics.expansion hℳ).model subset
       ((PureStageSemantics.expansion hℳ).function .powerSet (.cons carrier .nil)) := by
   have hGraph := ((PureStageSemantics.realizes hℳ).function .powerSet (.cons carrier .nil) _).mpr rfl
@@ -174,11 +169,9 @@ private theorem power_contains {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory
   exact (hPower subset).mpr hSubset
 
 /-- 良序 guard 给出原最小元规格，无需额外假定极值存在。 -/
-theorem minimum_spec_of_wellOrder {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (relation carrier subset output : Carrier ℳ)
+theoremₛ minimum_spec_of_wellOrder .. (hℳ relation carrier subset output)
     (hOrder : (PureStageSemantics.expansion hℳ).relation .isWellOrder (.cons relation (.cons carrier .nil)))
-    (hSubset : ∀ element, Mem (PureStageSemantics.expansion hℳ).model element subset →
-      Mem (PureStageSemantics.expansion hℳ).model element carrier)
+    (hSubset)
     (hNonempty : subset ≠ (PureStageSemantics.expansion hℳ).function .emptySet .nil) :
     (graph .minimum).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       (specification .minimum).satisfies
@@ -193,12 +186,9 @@ theorem minimum_spec_of_wellOrder {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : The
     hExists output).trans (specification_correct (PureStageSemantics.expansion hℳ).model .minimum output relation subset).symm
 
 /-- 自然离散线序同时提供原最小元与最大元规格。 -/
-theorem spec_of_naturalOrder {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (direction : Direction) (relation carrier subset output : Carrier ℳ)
+theoremₛ spec_of_naturalOrder .. (hℳ direction relation carrier subset output)
     (hOrder : (PureStageSemantics.expansion hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil)))
-    (hSubset : ∀ element, Mem (PureStageSemantics.expansion hℳ).model element subset →
-      Mem (PureStageSemantics.expansion hℳ).model element carrier)
-    (hNonempty : subset ≠ (PureStageSemantics.expansion hℳ).function .emptySet .nil) :
+    (hSubset hNonempty) :
     (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       (specification direction).satisfies
         (templateEnv (.cons output (.cons relation (.cons subset .nil))) : Env (PureStageSemantics.expansion hℳ).model [] [s, s, s]) := by

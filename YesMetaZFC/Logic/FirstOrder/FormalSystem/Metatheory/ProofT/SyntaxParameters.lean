@@ -20,7 +20,7 @@ noncomputable def terms (free : SetContext) : (sorts : SetContext) → Tree → 
       return .cons (← SyntaxDecode.term [] free head) (← terms free sorts tail)
   | _, _ => none
 
-theorem terms_roundtrip {free sorts : SetContext} (args : Arguments signature [] free sorts) :
+theoremₛ terms_roundtrip {free sorts : SetContext} (args : Arguments signature [] free sorts) :
     terms free sorts (encodeTerms args) = some args := by
   cases args with
   | nil => rfl
@@ -29,8 +29,8 @@ theorem terms_roundtrip {free sorts : SetContext} (args : Arguments signature []
     rw [encodeTerms, terms.eq_def]
     simp [terms_roundtrip tail]
 
-theorem terms_encode_of_decode (free sorts : SetContext) (input : Tree)
-    (args : Arguments signature [] free sorts) (h : terms free sorts input = some args) :
+theoremₛ terms_encode_of_decode (free sorts : SetContext) (input : Tree)
+    (args) (h : terms free sorts input = some args) :
     encodeTerms args = input := by
   fun_cases terms free sorts input
   case case1 => cases h; rfl
@@ -60,11 +60,11 @@ noncomputable def decode (count : Nat) : Tree → Option (Parameters count)
       return ⟨free, args⟩
   | _ => none
 
-@[simp] theorem decode_encode {count : Nat} (parameters : Parameters count) :
+@[simp] theoremₛ decode_encode {count} (parameters : Parameters count) :
     decode count (encode parameters) = some parameters := by
   simp [decode, encode, SyntaxEncode.context_roundtrip, terms_roundtrip]
 
-theorem encode_of_decode {count : Nat} {input : Tree} {parameters : Parameters count}
+theoremₛ encode_of_decode {count} {input} {parameters}
     (h : decode count input = some parameters) : encode parameters = input := by
   fun_cases decode count input
   case case1 contextTree termsTree =>
@@ -77,7 +77,7 @@ theorem encode_of_decode {count : Nat} {input : Tree} {parameters : Parameters c
     unfold decode at h
     split at h <;> simp_all
 
-theorem decode_eq_some_iff (count : Nat) (input : Tree) (parameters : Parameters count) :
+theoremₛ decode_eq_some_iff (count : Nat) (input parameters) :
     decode count input = some parameters ↔ encode parameters = input :=
   ⟨encode_of_decode, fun h => h ▸ decode_encode parameters⟩
 

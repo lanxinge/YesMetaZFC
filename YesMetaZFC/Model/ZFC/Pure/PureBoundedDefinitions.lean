@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.ZFC.Pure.PureSeparation
 import YesMetaZFC.Model.ZFC.Pure.PureStageTwoSemantics
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.HereditarilyFinite
+import YesMetaZFC.Tactic.DSL.FiniteHierarchy
 
 /-! # 第二轮的有界集合定义
 
@@ -55,7 +55,7 @@ noncomputable def specification {symbol : FunctionSymbol} (primitive : Primitive
   | .indexOrder => index_order_spec (.fvar (.there .here)) (.fvar (.there (.there .here)))
       (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar .here)
 
-theorem dependencies_covered {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
     formulaCovered PureStageTwoBase.functionCovered PureNaturalRelations.relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
@@ -67,7 +67,7 @@ noncomputable def graph {symbol : FunctionSymbol} (primitive : Primitive symbol)
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
-theorem condition_bounded (ℳ : Structure.{0,0,0,x} signature) {symbol : FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ condition_bounded (ℳ : Structure.{0,0,0,x} signature) .. (primitive)
     (args : Values ℳ.Carrier (signature.funcDomain symbol)) (element : ℳ.Carrier s)
     (h : (condition primitive).satisfies (templateEnv (.cons element args))) :
     ℳ.relInterp .membership (.cons element (.cons ((ambientTerm primitive).eval (templateEnv args)) .nil)) := by
@@ -82,8 +82,7 @@ theorem condition_bounded (ℳ : Structure.{0,0,0,x} signature) {symbol : Functi
       cases tail
       exact h.1
 
-theorem specification_correct (ℳ : Structure.{0,0,0,x} signature) {symbol : FunctionSymbol} (primitive : Primitive symbol)
-    (args : Values ℳ.Carrier (signature.funcDomain symbol)) (output : ℳ.Carrier s) :
+theoremₛ specification_correct (ℳ) .. (primitive args) (output : ℳ.Carrier s) :
     (specification primitive).satisfies (templateEnv (.cons output args)) ↔
       ∀ element, ℳ.relInterp .membership (.cons element (.cons output .nil)) ↔
         (condition primitive).satisfies (templateEnv (.cons element args)) := by
@@ -102,8 +101,8 @@ theorem specification_correct (ℳ : Structure.{0,0,0,x} signature) {symbol : Fu
       simp only [specification, index_order_spec, membership_specification, Formula.satisfies_forallFreeTop, Formula.satisfies]
       rfl
 
-theorem graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+    {symbol : FunctionSymbol} (primitive)
     (args : Values (PureStageTwoSemantics.expansion hℳ).model.Carrier (signature.funcDomain symbol)) (output : Carrier ℳ) :
     (graph primitive).satisfies (templateEnv (.cons output (mapValues PureNaturalRelations.interpretation args))) ↔
       (specification primitive).satisfies
@@ -115,9 +114,7 @@ theorem graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ 
   exact iff_congr Iff.rfl (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
     (PureStageTwoSemantics.realizes hℳ) (condition primitive) (.cons element args))
 
-theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : FunctionSymbol} (primitive : Primitive symbol)
-    (args : Values (PureStageTwoSemantics.expansion hℳ).model.Carrier (signature.funcDomain symbol)) :
+theoremₛ functional .. (hℳ) (primitive args) :
     ∃ output, (graph primitive).satisfies (templateEnv (.cons output (mapValues PureNaturalRelations.interpretation args))) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other (mapValues PureNaturalRelations.interpretation args))) → other = output := by
   apply PureSeparation.bounded_functional hℳ (body primitive) (mapValues PureNaturalRelations.interpretation args)

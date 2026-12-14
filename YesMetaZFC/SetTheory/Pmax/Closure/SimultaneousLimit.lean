@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 极限阶段的共同高度、参数、普通迭代档案和同时极限腿均从旧阶段史恢复。
     在可数阶段得到整个载体并的计数图，在第一不可数序数处得到精确末高度。 -/
-theorem Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C : M.Domain}
+theoremₛ Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C}
     (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α)
@@ -184,7 +184,7 @@ theorem Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C : M.Domai
     obtain_dep ⟨p,P,w,ip,tag,rec,wy,wB⟩ := record j r ir
     exact_pack ⟨p,P,r,w,ip,ir,tag,rec,wy.trans (nf.2 i _ Y (names j).1 iy),wB.trans (jf.2 i _ B (names j).2 ib)⟩
   obtain_dep ⟨V,range⟩ := rd_fun_exists_l K .range N' N' N'
-  obtain_dep ⟨X',union⟩ := KP.exists_union K V
+  obtainₛ X', union := ⟪⋃V⟫
   have un x : M.mem x X' ↔ ∃ i Y, Rd_entry_d i Y N' ∧ M.mem x Y := by
     refine (union x).trans ⟨?_,?_⟩
     · rintro ⟨Y,yV,xy⟩

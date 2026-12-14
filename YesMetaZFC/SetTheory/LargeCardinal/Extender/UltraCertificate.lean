@@ -17,7 +17,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 常值代表与支撑选择无关，直接比较同一极限中的实际商元素。 -/
-theorem ep_repr_constant_l {ω κ K L X R F J O Z A p T S q C W D E x a b f g H P : M.Domain}
+theoremₛ ep_repr_constant_l {ω κ K L X R F J O Z A p T S q C W D E x a b f g H P}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (hf : Fn0_d D X f) (hg : Fn0_d E X g) (fc : Rs_const_d D x f) (gc : Rs_const_d E x g)
@@ -52,10 +52,8 @@ theorem ep_repr_constant_l {ω κ K L X R F J O Z A p T S q C W D E x a b f g H 
     ⟨Q, (family.at_l hZF.1 hcU hc hQ).base.top, fun s hs => ⟨x, (ff.bound_l (fc' s hs)).2, fc' s hs, gc' s hs⟩⟩
 
 /-- 处处落入 B 的代表，其极限值属于 B 的常值像。 -/
-theorem ep_repr_bound_mem_l {ω κ K L X R F J O Z A p T S q C W D B a f H m b Q g E : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    (hf : Fn0_d D X f) (constant : Rs_const_d D B f) (fv : Ep_repr_d q a f H) (hB : M.mem B X)
+theoremₛ ep_repr_bound_mem_l {ω κ K L X R F J O Z A p T S q C W D B a f H m b Q g E}
+    (source family system limit hf) (constant : Rs_const_d D B f) (fv) (hB : M.mem B X)
     (hm : M.mem m ω) (hb : Fn0_d m L b) (hQ : Ep_space_d κ m Q) (hg : Fn0_d Q B g)
     (gv : Ep_repr_d q b g E) : Rd_entry_d E H W := by
   obtain_dep ⟨c, code⟩ := source.code
@@ -73,11 +71,9 @@ theorem ep_repr_bound_mem_l {ω κ K L X R F J O Z A p T S q C W D B a f H m b Q
       exact ⟨x, source.transitive B hB x hx, B, hB, hsx, kc s hs,
         (code.2 x B).mpr ⟨source.transitive B hB x hx, hB, hx⟩⟩⟩
 
-theorem ep_repr_bounded_l {ω κ K L X R F J O Z A p T S q C W n a D f B H E : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    (hn : M.mem n ω) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D) (hf : Fn0_d D X f)
-    (constant : Rs_const_d D B f) (value : Ep_repr_d q a f H) (hB : M.mem B X) (edge : Rd_entry_d E H W) :
+theoremₛ ep_repr_bounded_l {ω κ K L X R F J O Z A p T S q C W n a D f B H E}
+    (source family system limit)
+    (hn : M.mem n ω) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D) (hf constant) (value : Ep_repr_d q a f H) (hB) (edge : Rd_entry_d E H W) :
     ∃ m b Q g, M.mem m ω ∧ M.mem b J ∧ Fn0_d m L b ∧ Ep_space_d κ m Q ∧
       M.mem g X ∧ Fn0_d Q B g ∧ Ep_repr_d q b g E := by
   obtain_dep ⟨c, code⟩ := source.code
@@ -129,7 +125,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W g : M.Domain}
+theoremₛ ep_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W g}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (cover : Sc_cover_d X) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (model : Smdl_d I c C W) (elementary : Di_elementary_d I ω O A p T S)
@@ -187,7 +183,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_ultra_of_certificate_l {ω κ K L X R F J O Z A p T V q b C W c d Y S i e j : M.Domain}
+theoremₛ it_ultra_of_certificate_l {ω κ K L X R F J O Z A p T V q b C W c d Y S i e j}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S)

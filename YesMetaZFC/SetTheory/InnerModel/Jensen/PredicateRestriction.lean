@@ -15,14 +15,14 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theorem Spred_s0map_d.restrict_l {X A c R Y B d S j U P e G V Q h T : M.Domain}
+theoremₛ Spred_s0map_d.restrict_l {X A c R Y B d S j U P e G V Q h T}
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S)
     (f : Spred_s0map_d I c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (uv : Rd_entry_d U V j) (pq : Rd_entry_d P Q j)
     (su : Spred_d I e U P G) (sv : Spred_d I h V Q T)
     (tu : M.TransitiveSet U) (tv : M.TransitiveSet V) :
     ∃ g, Spred_s1map_d I e G h T g su.1 sv.1 ∧ M.IsRestrictionOf I g j U := by
-  obtain_dep ⟨g, res⟩ := ZF.exists_restriction Z I j U
+  obtainₛ g, res := ⟪j ↾ U⟫ using I
   have fn := res.isSetFunctionFromTo f.inject.1 (tx U (f.inject.1.input_mem_of_pairMember uv))
   have inV {x y} (xy : Rd_entry_d x y g) : M.mem y V := by
     have r := (res.2 x y).mp xy
@@ -53,11 +53,11 @@ theorem Spred_s0map_d.restrict_l {X A c R Y B d S j U P e G V Q h T : M.Domain}
     exact (read k su tu ρ).1 ξ src (law.mpr (ok ζ dst fun x _ => x.property))
 
 /-- 同一带谓词 Σ₁ 初等图反射初段关系，无需事先知道原像的高度。 -/
-theorem Spred_s1map_d.level_iff_l {X A c R Y B d S j a b U V : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S)
+theoremₛ Spred_s1map_d.level_iff_l {X A c R Y B d S j a b U V}
+    (sx sy)
     (f : Spred_s1map_d I c R d S j sx.1 sy.1)
     (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (ob : M.IsOrdinal b) (ly : Ja_value_d B b Y)
-    (uv : Rd_entry_d U V j) : Ra_level_d A U ↔ Ra_level_d B V := by
+    (uv) : Ra_level_d A U ↔ Ra_level_d B V := by
   let x := (⟨U, f.inject.1.input_mem_of_pairMember uv⟩ : {x // M.mem x X})
   let y := (⟨V, f.inject.1.output_mem_of_pairMember uv⟩ : {y // M.mem y Y})
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 1 := ⟨fun _ => x, fun _ => x⟩

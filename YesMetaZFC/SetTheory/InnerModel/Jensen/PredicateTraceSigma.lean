@@ -18,7 +18,7 @@ def Pr_trace_env_d {c X A R : M.Domain} {hs : Spred_d I c X A R} {n m}
     (∀ i, (ρ.bound i).val = η.bound (r i) ∧ M.mem (ρ.bound i).val (B.eval η)) ∧
     (∀ x, M.mem x (B.eval η) → (M.mem x A ↔ M.mem x (P.eval η)))
 
-private theorem Pr_trace_env_d.push_l {c X A R : M.Domain} {hs : Spred_d I c X A R} {n m}
+private theoremₛ Pr_trace_env_d.push_l {c X A R : M.Domain} {hs : Spred_d I c X A R} {n m}
     {r : Fin n → Fin m} {B P : Term m} {ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n} {η : Env M m}
     (h : Pr_trace_env_d I (hs := hs) r B P ρ η) {x : {x // M.mem x X}} (hx : M.mem x.val (B.eval η)) :
     Pr_trace_env_d I (hs := hs) (Fin.cases 0 (fun j => (r j).succ)) B.weaken P.weaken (ρ.push x) (η.push x.val) := by
@@ -32,7 +32,7 @@ def Pr_trace_witness_d {n m} (r : Fin n → Fin m) (B P : Term m) (p : Formula 1
     (Formula.satisfies ρ p → ∃ L : List {x // M.mem x X}, ∀ η, Pr_trace_env_d I (hs := hs) r B P ρ η →
       (∀ x ∈ L, M.mem x.val (B.eval η)) → Formula.satisfies η q)
 
-theorem pr_trace_sigma_l {n} {p : Formula 1 n} (ds : Pr_sigma1_d p) :
+theoremₛ pr_trace_sigma_l {n} {p} (ds : Pr_sigma1_d p) :
     p.FreeClosed → ∀ {m} (r : Fin n → Fin m) (B P : Term m), B.freeSupport = [] → P.freeSupport = [] →
       ∃ q : Formula 1 m, q.IsDelta0 ∧ q.FreeClosed ∧ Pr_trace_witness_d I r B P p q := by
   induction ds with

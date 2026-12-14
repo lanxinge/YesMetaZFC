@@ -13,17 +13,17 @@ noncomputable def nr_slot_m {d n} (i : Fin (n+1)) (ω p x : Term d) : Formula 1 
   rt_bexists_m (n+1) ω (.conj (rt_tuple0_m (nr_slot_var_m d n) (rt_lift_m (n+1) p))
     (Formula.extensionalEq (nr_slot_var_m d n i) (rt_lift_m (n+1) x)))
 
-theorem nr_slot_closed_l {d n} (i : Fin (n+1)) (ω p x : Term d)
+theoremₛ nr_slot_closed_l {d n} (i : Fin (n+1)) (ω p x : Term d)
     (hw : ω.freeSupport = []) (hp : p.freeSupport = []) (hx : x.freeSupport = []) :
     (nr_slot_m i ω p x).FreeClosed :=
   rt_bexists_closed_l _ _ hw ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) (by simpa [rt_lift_m] using hp),
     (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,by simpa [rt_lift_m] using hx⟩⟩
 
-theorem nr_slot_delta_l {d n} (i : Fin (n+1)) (ω p x : Term d) :
+theoremₛ nr_slot_delta_l .. (i ω p x) :
     (nr_slot_m i ω p x).IsDelta0 :=
   rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) (.atom ..))
 
-theorem nr_slot_sat_l (ext : Extensional M) {d n} (ρ : Env M d) (i : Fin (n+1)) (ω p x : Term d) :
+theoremₛ nr_slot_sat_l (ext : Extensional M) .. (ρ : Env M d) (i ω p x) :
     Formula.satisfies ρ (nr_slot_m i ω p x) ↔ ∃ e : Rt_env (ω.eval ρ) n,
       Rt_tuple_d (fun j => (e j).val) (p.eval ρ) ∧ (e i).val = x.eval ρ := by
   refine (rt_bexists_sat_l ρ ω _).trans ?_

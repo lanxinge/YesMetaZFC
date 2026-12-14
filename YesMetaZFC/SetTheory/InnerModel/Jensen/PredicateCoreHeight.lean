@@ -12,7 +12,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem spred_empty_sem_l (k : M.Models KP) {c X A R : M.Domain}
+private theoremₛ spred_empty_sem_l (k : M.Models KP) {c X A R}
     (hs : Spred_d (kp_pair_l k) c X A R) (empty : ∀ x, ¬ M.mem x A)
     (ne : Nonempty {x // M.mem x X}) {n} (p : Formula 1 n) (cp : p.FreeClosed)
     (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) n) :
@@ -28,15 +28,15 @@ private theorem spred_empty_sem_l (k : M.Models KP) {c X A R : M.Domain}
   · rintro n ψ σ τ eq ⟨a, h⟩
     exact ⟨a, a, rfl, h⟩
 
-theorem Ra_c1_d.empty_mark_l (k : M.Models KP) {ω A α C ρ p H B D j b : M.Domain}
-    (h : Ra_c1_d k ω A α C ρ p H B D j b) (empty : ∀ x, ¬ M.mem x A) : D = A :=
+theoremₛ Ra_c1_d.empty_mark_l (k) {ω A α C ρ p H B D j b}
+    (h : Ra_c1_d k ω A α C ρ p H B D j b) (empty) : D = A :=
   k.1.eq_of_same_members D A fun y => iff_of_false (fun hy => h.collapse.elim fun _ q =>
     ((q.2.2 y).mp hy).elim fun x v => empty x v.1) (empty y)
 
 /-- 缺失子集在第一核上重现，即使原定义另外使用投影以下的有限序数实参。 -/
-theorem Ra_c1_d.empty_height_of_missing_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b W a n F r i e s : M.Domain}
+theoremₛ Ra_c1_d.empty_height_of_missing_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b W a n F r i e s}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b)
     (no : ¬ M.mem W C) (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (iw : M.mem i ω)
     (ew : M.mem e ω) (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s e ρ)
@@ -116,10 +116,9 @@ theorem Ra_c1_d.empty_height_of_missing_l (Z : M.Models ZF) {ω A α c C R ρ p 
   exact ⟨eq, ja_value_unique_l K (eq ▸ lev) hC⟩
 
 /-- 只用标准参数定义缺失子集时，空谓词情形的第一核仍有原层的载体和高度。 -/
-theorem Ra_c1_d.empty_height_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A)
-    (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
+theoremₛ Ra_c1_d.empty_height_l (Z) ..
+    (hw oa hC hs empty)
+    (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h) :
     b = α ∧ B = C := by
   let I := kp_pair_l (ZF.modelsKP Z)
   obtain_dep ⟨_, _, W, no, _, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := hp.2.1

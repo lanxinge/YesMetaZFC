@@ -95,7 +95,7 @@ noncomputable def Co_family_budget_d.test_budget_l {ω Ω Λ A : M.Domain} (d : 
     templates := d.test_templates }
 
 /-- 在指定地面界以上选择准备 Woodin 与小片段，再用更高的共同完备度构造原树族。 -/
-theorem co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (ξΛ : M.mem ξ Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
@@ -108,9 +108,9 @@ theorem co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ : M.Domain} (hw : M.
   obtain_dep ⟨s,o,κ,seq,empty,row,δκ,upper⟩ := wd_bounded_sequence_l I Z hw hΛ δΛ cof
   obtain_dep ⟨wχ,reg,strong,_,_,Ωχ⟩ := Prep.woodin_inaccessible_above_omega1_l CM hw hΩ wdχ
   obtain ⟨β,hβ⟩ := ZF.exists_hartogsNumber Z I χ
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I χ
+  obtainₛ id, ii := ⟪idₛ(χ)⟫ using I
   have χβ := (hβ.2 χ reg.isCardinal.1).mpr ⟨id,ii.1⟩
-  obtain ⟨Pχ,powχ⟩ := ZF.exists_powerSet Z χ
+  obtainₛ Pχ, powχ := ⟪𝒫(χ)⟫
   have zeta := wdζ
   obtain_dep ⟨_,_,_,_,regζ,strongζ,_,_⟩ := zeta
   obtain_dep ⟨ν,νζ,f,ff⟩ := ZF.ordinal_small_bound_l I Z regζ.isCardinal.1 (strongζ.2 χ χζ Pχ powχ)
@@ -128,8 +128,8 @@ theorem co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ : M.Domain} (hw : M.
   have layer := ZFC.inaccessible_hereditary_l I CM hw wχ reg strong rank
   obtain_dep ⟨c,R,src⟩ := il_smem_exists_l kp ⟨ω,ZF.v_ordinal_mem_l I Z rank wχ⟩
   obtain_dep ⟨f,bf⟩ := ZFC.inaccessible_enumeration_l I CM hw wχ reg strong rank
-  obtain_dep ⟨g,bg⟩ := ZF.exists_inverseBijection Z I bf
-  obtain ⟨Pη,pow⟩ := ZF.exists_powerSet Z η
+  obtainₛ g, bg := ⟪invₛ(f)⟫ via bf
+  obtainₛ Pη, pow := ⟪𝒫(η)⟫
   have upper' i a (e : Rd_entry_d i a s) := meas.1.1.transitive Λ Λm a (upper i a e)
   obtain_dep ⟨B,K,_,_,_,P,Q,F,Fω,_,_,U,E,Jω,ba,tc,_,_,_,pair,words,realWords,_,_,countU,_,_,pool,cntω,np,le,eSub,no,all⟩ :=
     cr_lr_template_trees_l CM hw seq empty row upper' meas acc δκ wdδ ζδ wdζ wβ βζ
@@ -139,14 +139,14 @@ theorem co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ : M.Domain} (hw : M.
     all A (eK.symm ▸ la) (eB.symm ▸ sub)
   obtain_dep ⟨_,_,_,_,Wₑ,Te,Se,_,_,_,_,_,_,_,_,_,countE,treesE,test,testNeg,projE,compE,templatesE⟩ :=
     all E le eSub
-  obtain_dep ⟨W,join⟩ := KP.exists_unionOfTwo kp Wₐ Wₑ
+  obtainₛ W, join := ⟪Wₐ ∪ Wₑ⟫
   have intoA {T} (h : M.mem T Wₐ) : M.mem T W := (join T).mpr (.inl h)
   have intoE {T} (h : M.mem T Wₑ) : M.mem T W := (join T).mpr (.inr h)
   have trees T (h : M.mem T W) := ((join T).mp h).elim (treesA T) (treesE T)
   have wV := ZF.v_ordinal_mem_l I Z rank wχ
   have bV := ZF.v_function_space_mem_l I Z rank reg.isLimitOrdinal wV (fun _ h => h) ba.2
   obtain_dep ⟨ν,νχ,i,bi⟩ := ZF.hmem_size_l I Z ((layer B).mp bV)
-  obtain_dep ⟨k,bk⟩ := ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ν νχ)
+  obtainₛ k, bk := ⟪ν ↪ χ⟫ using I via (reg.isCardinal.1.transitive ν νχ)
   exact ⟨{
     η := η, χ := χ, β := β, C := C, c := c, R := R, power := Pη,
     B := B, P := P, Q := Q, F := F, W := W, U := U, Tpos := Tpos, Tneg := Tneg, Te := Te, Se := Se,
@@ -176,21 +176,18 @@ theorem co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ : M.Domain} (hw : M.
       obtain_dep ⟨a,b,seq,bB,pack,pos,_,_,_⟩ := read.2 v vB
       exact ⟨a,b,seq,bB,pack,pos⟩ },ξη⟩
 
-theorem co_family_budget_l {ω Ω Λ m B₀ K₀ A : M.Domain} (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
-    (b₀ : Baire_d I ω B₀) (k₀ : Tc_d B₀ K₀) (la : La_d K₀ A) (sub : M.MemberSubset A B₀) :
+theoremₛ co_family_budget_l .. (hw hΩ hΛ) (wΛ : M.mem ω Λ)
+    (cof Λm meas acc b₀ k₀ la sub) :
     Nonempty (Co_family_budget_d CM ω Ω Λ A) :=
   (co_family_budget_above_l CM hw hΩ hΛ wΛ cof Λm meas acc b₀ k₀ la sub).elim fun d _ => ⟨d⟩
 
 /-- 从实际树族及预算构造原条件的加强和逐行 A 正确性。
     同一准备扩张保留旧壳上完整的 NS 迹。 -/
-theorem co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀ : M.Domain}
+theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
     (d : Co_family_budget_d CM ω Ω Λ A)
     (certify : ∀ {NS C}, Co_c1_seed_d CM ω Ω z c X κ J r NS C → M.Domain → Prop)
     (readback : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop)
-    (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
+    (hw) (wf : WellFounded M.mem) (hΩ)
     (zero : ∀ y, ¬ M.mem y z) (orig : Co_row_d Z ω c X R κ J P₀)
     (wX : M.mem ω X) (rX : M.mem r X) (xX : M.mem x X)
     (param : Co_parameter_witness_d orig.kp ⟨ω,wX⟩ ⟨κ,orig.kappa_mem⟩ ⟨r,rX⟩ ⟨x,xX⟩)
@@ -242,9 +239,7 @@ theorem co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀ : M.Domain}
   exact_pack ⟨h.v,h.archive,q,h.init.1,h.init.2.1,h.init.2.2.1,h.init.2.2.2.1,h.init.2.2.2.2,q.height_eq.symm ▸ mark⟩
 
 /-- 用实际树和测度预算准备原条件，保留原档案用于再次运输。 -/
-theorem co_pmax_prepare_budget_l {ω Ω Λ A z p : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A)
-    (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
-    (zero : ∀ y, ¬ M.mem y z) (P : Co_pmax_condition_d Z ω Ω z p) :
+theoremₛ co_pmax_prepare_budget_l {ω Ω Λ A z p} (d hw wf hΩ zero) (P : Co_pmax_condition_d Z ω Ω z p) :
     ∃ (p₁ s x : M.Domain) (v : Fin 29 → M.Domain) (q : Co_prepared_q_d CM ω Ω A z P.D p s x v),
       ∃ _code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁,
         v 8 = z ∧ v 9 = P.k.val ∧ v 10 = P.J.val ∧ v 25 = P.c ∧ v 26 = P.a.val := by
@@ -268,13 +263,8 @@ theorem co_pmax_prepare_budget_l {ω Ω Λ A z p : M.Domain} (d : Co_family_budg
   exact_pack ⟨p₁,s,x.val,v,q,code,hz,hk,hJ,hc,ha⟩
 
 /-- 由任意条件实际得到严格加强的条件码及该模型的逐行 C3 证书。 -/
-theorem co_pmax_prepare_lr_l {ω Ω Λ m B₀ K₀ A z p : M.Domain}
-    (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
-    (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m)
-    (b₀ : Baire_d I ω B₀) (k₀ : Tc_d B₀ K₀) (la : La_d K₀ A) (sub : M.MemberSubset A B₀)
-    (zero : ∀ y, ¬ M.mem y z) (P : Co_pmax_condition_d Z ω Ω z p) :
+theoremₛ co_pmax_prepare_lr_l ..
+    (hw wf hΩ hΛ wΛ cof Λm meas b₀ k₀ la sub zero P) :
     ∃ (p₁ s x : M.Domain) (v : Fin 29 → M.Domain) (q : Co_prepared_q_d CM ω Ω A z P.D p s x v),
       ∃ code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁,
         Co_pmax_lt_d Z P (q.condition_l CM code) := by

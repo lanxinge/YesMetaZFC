@@ -23,20 +23,20 @@ noncomputable def HornProv (𝒩 : Structure.{0,0,0,x} signature) (rules : List 
   ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 root named →
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (ObjectHornReflection.template rules).body)
 
-theorem horn_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule) (root : SetTerm bound free) :
+theoremₛ horn_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule) (root : SetTerm bound free) :
     (ObjectHorn.condition rules root).satisfies env ↔ Witness (ObjectHorn.step rules) (root.eval env) := by
   rw [ObjectHorn.condition, ObjectTrace.condition_satisfies]
   rfl
 
-theorem hornAt_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule) (root : SetTerm bound free) :
+theoremₛ hornAt_satisfies .. (env rules root) :
     (ObjectHornReflection.atRow ReducedProofPresentation.presentation.graph rules root).satisfies env ↔
       HornProv 𝒩 rules (root.eval env) := by
   simp only [ObjectHornReflection.atRow, forallNumeral_satisfies, provableCode_satisfies, formula_eval]
   rfl
 
-theorem horn_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ horn_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (rules : List ObjectHorn.Rule) (root : SetOpenTerm free) (hr : TermEvaluates env values root) :
+    (rules) (root : SetOpenTerm free) (hr : TermEvaluates env values root) :
     ProvableCode 𝒩 (formula 𝒩 values (ObjectHorn.condition rules root)) ↔ HornProv 𝒩 rules (root.eval env) := by
   have hc (named : 𝒩.Carrier .set) : ObjectCodeInstantiation.prepend named (fun _ => named) = (fun _ => named) := by
     funext i; cases i <;> rfl
@@ -51,7 +51,7 @@ theorem horn_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (by simpa only [polarity, ite_true, hc] using! hp named hn hg)
     simpa only [polarity, ite_true, ObjectHornReflection.template_apply] using! h
 
-theorem horn_rule_derives (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
+theoremₛ horn_rule_derives (rules) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
     (hVariables : ∀ i, i ∈ rule.head.variables) (inputs : Fin rule.arity → SetOpenTerm free) :
     Derives intrinsic_zfc_theory [] (.imp (ObjectHornReflection.naturals inputs)
       (.imp (ObjectHornReflection.guards rule inputs) (.imp (ObjectHornReflection.premises rules rule inputs)
@@ -71,8 +71,7 @@ theorem horn_rule_derives (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule
     have h := hPremises _ (List.mem_map.mpr ⟨premise, hp, rfl⟩)
     simpa only [horn_satisfies, ObjectHornSemantics.expr_eval] using! h
 
-theorem horn_rule_bounded_derives (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
-    (inputs : Fin rule.arity → SetOpenTerm free) :
+theoremₛ horn_rule_bounded_derives (rules rule hRule inputs) :
     Derives intrinsic_zfc_theory [] (.imp (ObjectHornReflection.naturals inputs)
       (.imp (ObjectHornReflection.bounds rule inputs) (.imp (ObjectHornReflection.guards rule inputs) (.imp (ObjectHornReflection.premises rules rule inputs)
         (ObjectHorn.condition rules (rule.head.term inputs)))))) := by
@@ -96,10 +95,7 @@ theorem horn_rule_bounded_derives (rules : List ObjectHorn.Rule) (rule : ObjectH
     have h := hPremises _ (List.mem_map.mpr ⟨premise, hp, rfl⟩)
     simpa only [horn_satisfies, ObjectHornSemantics.expr_eval] using! h
 
-theorem horn_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
-    (inputs : Fin rule.arity → SetOpenTerm free)
+theoremₛ horn_rule_bounded_terms (h𝒩 env values hv rules rule hRule inputs)
     (hInputs : ∀ i, TermEvaluates env values (inputs i))
     (hBounds : ∀ i, mem 𝒩 ((inputs i).eval env) (suc 𝒩 ((rule.head.term inputs).eval env)))
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 ((guard.1.term inputs).eval env) ((guard.2.term inputs).eval env))
@@ -128,13 +124,8 @@ theorem horn_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
         (values_modus_ponens (values := values) h𝒩 _ _ hv hNatural
           (specialize_values h𝒩 _ (horn_rule_bounded_derives rules rule hRule inputs) hv)))))
 
-theorem horn_rule_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
-    (hVariables : ∀ i, i ∈ rule.head.variables) (inputs : Fin rule.arity → SetOpenTerm free)
-    (hInputs : ∀ i, TermEvaluates env values (inputs i))
-    (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 ((guard.1.term inputs).eval env) ((guard.2.term inputs).eval env))
-    (hPremises : ∀ premise ∈ rule.premises, HornProv 𝒩 rules ((premise.term inputs).eval env)) :
+theoremₛ horn_rule_terms (h𝒩 env values hv rules rule hRule hVariables inputs hInputs hGuards)
+    (hPremises) :
     HornProv 𝒩 rules ((rule.head.term inputs).eval env) := by
   apply horn_rule_bounded_terms h𝒩 env values hv rules rule hRule inputs hInputs
   · intro i
@@ -144,8 +135,7 @@ theorem horn_rule_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · exact hPremises
 
 /-- 固定规则的参数可为任意内部自然数，命名和语法环境由本层构造。 -/
-theorem horn_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
+theoremₛ horn_rule_bounded_values (h𝒩 rules rule hRule)
     (values : Fin rule.arity → 𝒩.Carrier .set)
     (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (hBounds : ∀ i, mem 𝒩 (values i) (suc 𝒩 (ObjectHornSemantics.exprValue 𝒩 values rule.head)))
@@ -184,19 +174,12 @@ theorem horn_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
     (fun premise hPremise => by rw [hExpr]; exact hp premise hPremise)
   rwa [hExpr] at h
 
-theorem horn_rule_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
-    (hVariables : ∀ i, i ∈ rule.head.variables) (values : Fin rule.arity → 𝒩.Carrier .set)
-    (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    (hg : ∀ guard ∈ rule.guards, mem 𝒩 (ObjectHornSemantics.exprValue 𝒩 values guard.1)
-      (ObjectHornSemantics.exprValue 𝒩 values guard.2))
-    (hp : ∀ premise ∈ rule.premises, HornProv 𝒩 rules (ObjectHornSemantics.exprValue 𝒩 values premise)) :
+theoremₛ horn_rule_values (h𝒩 rules rule hRule hVariables values hv hg hp) :
     HornProv 𝒩 rules (ObjectHornSemantics.exprValue 𝒩 values rule.head) :=
   horn_rule_bounded_values h𝒩 rules rule hRule values hv
     (fun i => PureSourceHornConstruction.expr_bound h𝒩 hv rule.head (hVariables i)) hg hp
 
-theorem hornProv_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) :
+theoremₛ hornProv_agrees (h𝒩 rules) {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) :
     HornProv 𝒩 rules root ↔ HornProv (PureSourceNumerals.canonical h𝒩) rules root := by
   unfold HornProv
   apply forall_congr'; intro named

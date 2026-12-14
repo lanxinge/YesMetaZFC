@@ -20,7 +20,7 @@ local_alias "D" => Z2.num_l 𝒩
 local_alias "M" => Z2.reduct_m 𝒩
 local_alias "PA₀" => Logic.Arithmetic.PA.theory_m
 
-theorem unbounded_child_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {a : D}
+theoremₛ unbounded_child_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {a : D}
     (ha : Inf_d T a) : Inf_d T (left_l a) ∨ Inf_d T (right_l a) := by
   classical
   apply Classical.byContradiction
@@ -44,7 +44,7 @@ theorem unbounded_child_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {a :
   · obtain_dep ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) r n from ⟨l, PA.add_comm_m (PA.qf_models_m hPA) r l⟩)
     exact hr w hz.1 hw
 
-private theorem reachable_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
+private theoremₛ reachable_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
     (hr : Inf_d T (root_l 𝒩)) (n : D) :
     ∃ y, PA.Walk.walk_l (ℳ := M) (Choose_d T) (root_l 𝒩) n y ∧ Inf_d T y := by
   let φ : OpenFormula τ [N, S] :=
@@ -66,7 +66,7 @@ private theorem reachable_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l �
       exact ⟨_, PA.History.step_m _ _ hPA hw (show Choose_d T i a (right_l a) from
         ⟨hd.1, Or.inr ⟨hl, rfl⟩⟩), hd⟩
 
-private theorem unique_node_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {x n a b : D}
+private theoremₛ unique_node_m (hPA) {T : Z2.set_l 𝒩} {x n a b : D}
     (ha : PA.Walk.walk_l (ℳ := M) (Choose_d T) x n a)
     (hb : PA.Walk.walk_l (ℳ := M) (Choose_d T) x n b) : a = b := by
   apply PA.History.unique_m hPA (fun _ _ _ h k => h.trans k.symm) _ ha hb
@@ -74,8 +74,7 @@ private theorem unique_node_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} 
   by_cases h : Inf_d T (left_l v) <;> simp [Choose_d, h] at hd he <;> exact hd.2.trans he.2.symm
 
 /-- 方向位组成模型集域中的一个集合，且其所有内部长度的前缀均落在树中。 -/
-theorem path_exists_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
-    (hr : Inf_d T (root_l 𝒩)) : ∃ B : Z2.set_l 𝒩, Path_d T B := by
+theoremₛ path_exists_m (hA T hr) : ∃ B : Z2.set_l 𝒩, Path_d T B := by
   let χ : OpenFormula τ [N, S] :=
     .existsE N (.conj (walk_m (choose_m (.there .here)) root_m (.fvar .here) (.bvar .here))
       (.neg (infinite_m (.there .here) (left_m (.bvar .here)))))
@@ -105,11 +104,11 @@ theorem path_exists_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
   · exact Or.inl ⟨fun hb => (bit hp).mp hb hl, e⟩
   · exact Or.inr ⟨(bit hp).mpr hl, e⟩
 
-theorem wkl_models_m (hA : Theory.Models 𝒩 theory_m) : wkl_m.TrueIn 𝒩 :=
+theoremₛ wkl_models_m (hA) : wkl_m.TrueIn 𝒩 :=
   wkl_iff_m.mpr (path_exists_m hA)
 
 /-- 双排序 Hilbert 核中由 ACA₀ 推导的闭句。 -/
-theorem wkl_derives_m : Derives theory_m [] wkl_m :=
+theoremₛ wkl_derives_m : Derives theory_m [] wkl_m :=
   FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
     (fun _ h => wkl_models_m h)
 

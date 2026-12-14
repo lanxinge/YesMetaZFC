@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 原下降链的行表实际产生零阶段前段列。 -/
-theorem Cl_limit_row_table_d.root_frames_l {ω Ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_limit_row_table_d.root_frames_l {ω Ω z δ a E F N J X}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (δΩ : M.mem δ Ω) :
     ∃ α T Q G H As L D r, M.SuccessorOf α z ∧ Cl_stage_frame_chain_d CM ω Ω z α E α D ∧
@@ -26,8 +26,8 @@ theorem Cl_limit_row_table_d.root_frames_l {ω Ω z δ a E F N J X : M.Domain}
   have ord := (run.diagram o q g oq og).order.ordinal
   let v : Fin 7 → M.Domain := fun k => [α,T,Q,G,H,As,L].get k
   obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
-  obtain_dep ⟨R,hr⟩ := KP.exists_singleton K r
-  obtain_dep ⟨D,fn,read⟩ := ZF.exists_constantFunction Z I (source := α) ((hr r).mpr rfl)
+  obtainₛ R, hr := ⟪{r}⟫
+  obtainₛ D, fn, read := ⟪α ↦ r⟫ using I via ((hr r).mpr rfl)
   have zr := (read z r).mpr ⟨hα.predecessor_mem,rfl⟩
   refine_pack ⟨α,T,Q,G,H,As,L,D,r,hα,⟨ord,⟨fn.1,fn.2.1⟩,?_,?_,?_⟩,tag,zr,zδ,za,charts⟩
   · intro i s is
@@ -39,8 +39,8 @@ theorem Cl_limit_row_table_d.root_frames_l {ω Ω z δ a E F N J X : M.Domain}
     exact_pack ⟨z,r,v,zr,tag,ht⟩
 
 /-- 从原严格下降链直接进入第一份实际前段列。 -/
-theorem cl_descending_root_frames_l {ω Ω z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_descending_root_frames_l {ω Ω z E}
+    (wf : WellFounded M.mem) (hw zero)
     (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
@@ -54,12 +54,11 @@ theorem cl_descending_root_frames_l {ω Ω z E : M.Domain}
   exact_pack ⟨δ,a,F,N,J,X,α,T,Q,G,H,As,L,D,r,h,hα,chain,tag,zr,zδ,za,charts⟩
 
 /-- 使用前段列中实际存储的末码，把采用指定正集的后继步写回同一列。 -/
-theorem Cl_stage_frame_chain_d.successor_step_l
-    {ω Ω z α E D k r T Q G H As L δ a F N J X i Y U A : M.Domain}
+theoremₛ Cl_stage_frame_chain_d.successor_step_l
+    {ω Ω z α E D k r T Q G H As L δ a F N J X i Y U A}
     (h : Cl_stage_frame_chain_d CM ω Ω z α E α D) (hk : M.SuccessorOf α k)
     (kr : Rd_entry_d k r D) (tag : Rt_tuple_d (fun i : Fin 7 => [α,T,Q,G,H,As,L].get i) r)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E)
+    (wf hw zero hΩ ef)
     (old : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) (kδ : Rd_entry_d k δ H) (ka : Rd_entry_d k a As)
     (atLast : ∀ i q, Rd_entry_d i q Q → ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d k c q ∧ Smem_d I c Y R)
     (iy : Rd_entry_d i Y N) (iu : Rd_entry_d i U J) (ay : M.mem A Y) (pos : Ideal.Id_pos_d δ U A) :

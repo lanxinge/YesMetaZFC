@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.LevyReflection.Relativization
 import YesMetaZFC.Model.SetTheory.Source.Basic
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意集合载体上的原公式相对化
 
@@ -49,7 +49,7 @@ noncomputable def Sr_denote_d (X : M.Domain) :
   | _, .forallE φ, v => ∀ x, M.mem x X → Sr_denote_d X φ (Fin.cases x v)
 
 /-- 封闭的相对化公式无需选取载体内的默认赋值。 -/
-theorem sr_rel_anchor_sat_l {n d}
+theoremₛ sr_rel_anchor_sat_l {n d}
     (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
     (X : Term d) (e : Fin n → Term d) :
     Formula.satisfies ρ (sr_rel_m φ.val X e) ↔
@@ -84,7 +84,7 @@ theorem sr_rel_anchor_sat_l {n d}
     | exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => body x)
     | exact (Formula.satisfies_forallMem_iff ..).trans (forall_congr' fun x => imp_congr_right fun _ => body x)
 
-@[simp] theorem sr_rel_closed_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X : Term d) (e : Fin n → Term d)
+@[simp] theoremₛ sr_rel_closed_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed) (X e)
     (hX : X.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) : (sr_rel_m φ X e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case falsum | truth => trivial
@@ -102,8 +102,8 @@ theorem sr_rel_anchor_sat_l {n d}
     exact ⟨⟨rfl, by simpa using hX⟩, ih hφ X.weaken _ (by simpa using hX)
       (Fin.cases rfl (fun i => by simpa using he i))⟩
 
-theorem sr_rel_sat_l {X : M.Domain} (nx : Nonempty {x // M.mem x X}) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env (rt_model_l X nx) n) (θ : Env M d) (T : Term d) (e : Fin n → Term d)
+theoremₛ sr_rel_sat_l {X} (nx : Nonempty {x // M.mem x X}) {n d} (φ hφ)
+    (ρ : Env (rt_model_l X nx) n) (θ : Env M d) (T : Term d) (e)
     (hT : T.eval θ = X) (he : ∀ i, (e i).eval θ = (ρ.bound i).val) :
     Formula.satisfies θ (sr_rel_m φ T e) ↔ Formula.satisfies ρ φ := by
   have term {n d} (ρ : Env (rt_model_l X nx) n) (θ : Env M d) (e : Fin n → Term d)
@@ -153,11 +153,11 @@ set_predicate Sc_inaccessible_raw_formula_d / sc_inaccessible_raw_m (ω X κ) in
   ⟪ω ∈ X ∧ κ ∈ X ∧ sr_rel_anchor_sat_l[
     ⟨sc_inaccessible_m (.bound 1 : Term 2) .newest, sc_inaccessible_m_freeClosed _ _ rfl rfl⟩] (X, rowₛ[κ,ω])⟫
 
-@[simp] theorem sc_inaccessible_raw_closed_l {d} (ω X κ : Term d)
+@[simp] theoremₛ sc_inaccessible_raw_closed_l {d} (ω X κ : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hk : κ.freeSupport = []) :
     (sc_inaccessible_raw_m ω X κ).FreeClosed := by balance [sc_inaccessible_raw_m_freeClosed]
 
-theorem sc_inaccessible_raw_sat_l {d} (ρ : Env M d) (ω X κ : Term d) :
+theoremₛ sc_inaccessible_raw_sat_l .. (ρ : Env M d) (ω X κ) :
     Formula.satisfies ρ (sc_inaccessible_raw_m ω X κ) ↔
       Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (κ.eval ρ) := by
   simp only [sc_inaccessible_raw_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Sc_inaccessible_d]

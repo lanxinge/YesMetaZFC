@@ -19,7 +19,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.mo
 local_alias "J" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hN))
 include hi he
 
-theorem fseq_recode_generic_l {ω X Y A B R S f : M.Domain} {U : M.Domain → Prop} {g : N.Domain}
+theoremₛ fseq_recode_generic_l {ω X Y A B R S f} {U} {g}
     (hw : M.IsOmega ω) (sa : Fseq_space_d I ω X A) (sb : Fseq_space_d I ω Y B)
     (hf : M.IsSetBijectionFromTo I f X Y) (O : Cond_order_d M A R A)
     (ra : ∀ p q, Entry_d M p q R ↔ M.mem p A ∧ M.mem q A ∧ M.MemberSubset q p)
@@ -41,7 +41,7 @@ theorem fseq_recode_generic_l {ω X Y A B R S f : M.Domain} {U : M.Domain → Pr
     · balance [Iff.mpr, sub, ((rb x y).mp xy).2.2]
   have pulled := reg_generic_l O L hM embedding ((generic_order_l orders U).mpr generic)
     (embedding.pull_inhabited_l O hM ((generic_order_l orders U).mpr generic))
-  obtain_dep ⟨j, inverse, back⟩ := ZF.exists_inverseBijectionWithPairs hM I hf
+  obtainₛ j, inverse, back := ⟪invₛ(f)⟫ via hf
   have fj := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he inverse.1.1
   obtain_dep ⟨h, fh, values⟩ := ZF.exists_compositionFunction hN J fg fj
   have edge {x y} (xy : Entry_d M x y j) : Entry_d N (e x) (e y) (e j) :=

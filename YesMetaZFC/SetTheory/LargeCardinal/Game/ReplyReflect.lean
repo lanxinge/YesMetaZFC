@@ -20,7 +20,7 @@ noncomputable def Tg_reply_in_d (ω l n κ τ U D Q u w b z r q h : M.Domain) (�
   Formula.satisfies ((⟨p, fun _ => ω⟩ : Env M 22).push C)
     (lr_rel_m tg_reply0_m .newest (fun i => .bound i.succ))
 
-theorem tg_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
+theoremₛ tg_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
     (model : Smem_d I c X R) (theory : Sc_theory_d I ω X R) (nx : Nonempty {x // M.mem x X})
     {d} (ρ : Env (rt_model_l X nx) d) (o l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d)
     (valid : Tg_reply_d I (o.eval ρ).val (l.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
@@ -59,9 +59,9 @@ theorem tg_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
     simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     exact subtype
 
-theorem Tg_context_d.reply_l {ω κ K X R η C : M.Domain} (context : Tg_context_d I ω X R η C)
+theoremₛ Tg_context_d.reply_l {ω κ K X R η C} (context : Tg_context_d I ω X R η C)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (nc : Nonempty {x // M.mem x C})
-    {d} (ρ : Env (rt_model_l C nc) d) (o l n a τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d)
+    {d} (ρ : Env (rt_model_l C nc) d) (o l n a τ U D W u w b z r q h : Term d) (σ)
     (valid : Tg_reply_d I (o.eval ρ).val (l.eval ρ).val (n.eval ρ).val (a.eval ρ).val (τ.eval ρ).val
       (U.eval ρ).val (D.eval ρ).val (W.eval ρ).val (u.eval ρ).val (w.eval ρ).val (b.eval ρ).val
       (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val ⟨(r.eval ρ).val, (q.eval ρ).val, (h.eval ρ).val⟩) :
@@ -71,8 +71,8 @@ theorem Tg_context_d.reply_l {ω κ K X R η C : M.Domain} (context : Tg_context
     (source.rank_theory_l hZF context.member (context.rank_l (ZF.modelsKP hZF) source.transitive source.code) (context.limit_l (ZF.modelsKP hZF) source.transitive source.code) model) nc ρ o l n a τ U D W u w b z r q h σ valid
 
 /-- 支撑秩段容纳新查询域；子类型查询自身回收回答和全部域参数。 -/
-theorem Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b z r q h L W : M.Domain}
-    {σ : Fin 7 → M.Domain} (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+theoremₛ Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b z r q h L W}
+    {σ} (context) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
     (level : Er_level_d X L W) (hQW : M.mem Q W) (bound : M.MemberSubset L κ) (hκ : M.IsOrdinal κ)
     (hU : M.mem U C) (hD : M.mem D C) (hu : M.mem u C)
     (hb : M.mem b ω) (hz : M.mem z ω) (hσ : ∀ i, M.mem (σ i) ω)

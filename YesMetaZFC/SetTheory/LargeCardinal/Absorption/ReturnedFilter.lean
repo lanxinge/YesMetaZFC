@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Links
 import YesMetaZFC.Model.Forcing.Collapse.ProductFilterExtension
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.ReturnOrder
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 吸收后继延长每个原已接受条件
 
@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_filter_extend_l {ω cY Y f : M.Domain} {v w : Fin 14 → M.Domain}
+theoremₛ ab_filter_extend_l {ω cY Y f} {v w}
     (hw : M.IsOmega ω) (left : Ab_frame_d I ω cY Y v) (right : Ab_frame_d I ω cY Y w)
     (map : Smap_d I ω (v 0) (w 0) (v 1) (w 1) f)
     (alphabet : Rd_entry_d (v 4) (w 4) f) (stage : M.SuccessorOf (w 7) (v 7))
@@ -80,8 +80,8 @@ theorem ab_filter_extend_l {ω cY Y f : M.Domain} {v w : Fin 14 → M.Domain}
       ⟨(product'.conditions r).mpr ⟨n₁,hm,fr⟩,(product'.conditions (e q')).mpr ⟨e n₀,hn,fq⟩,le⟩)⟩
 
 /-- 每个实际前缀滤子在全乘积中非空且有向。 -/
-theorem Ab_frame_d.filter_data_l {ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
-    (hw : M.IsOmega ω) (h : Ab_frame_d I ω cY Y v) :
+theoremₛ Ab_frame_d.filter_data_l {ω cY Y} {v}
+    (hw) (h : Ab_frame_d I ω cY Y v) :
     M.MemberSubset (v 11) (v 5) ∧ ∀ p q, M.mem p (v 11) → M.mem q (v 11) →
       ∃ r, M.mem r (v 11) ∧ Rd_entry_d r p (v 6) ∧ Rd_entry_d r q (v 6) := by
   let N := smdl_structure_l I (R := v 2) h.model.1.2.1
@@ -125,7 +125,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原生成元属于同一返回条件域；只消费真实行帧和返回条目。 -/
-theorem Ab_run_d.returned_condition_l {P ω cY Y S F C U i r p q : M.Domain}
+theoremₛ Ab_run_d.returned_condition_l {P ω cY Y S F C U i r p q : M.Domain}
     {v : Fin 26 → M.Domain} (hw : M.IsOmega ω)
     (run : Ab_run_d I P ω cY Y S F) (ctx : Ab_return_order_d F C U)
     (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r)
@@ -134,7 +134,7 @@ theorem Ab_run_d.returned_condition_l {P ω cY Y S F C U i r p q : M.Domain}
   exact (frame.returns.member_l I hZF hw frame.model run.target pq (ctx.rows i r v ir vr).1).mp
     ((frame.filter_data_l hZF hw).1 p hp)
 
-theorem Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
+theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
     {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F b r₀ q E : M.Domain} {v₀ : Fin 26 → M.Domain}
     (hΩ : M.IsOmega ω.val)
@@ -226,7 +226,7 @@ structure Ab_filter_d (F C U H : M.Domain) : Prop where
   directed : ∀ p q, M.mem p H → M.mem q H → ∃ r, Ab_gen_d F r ∧ M.mem r H ∧ Rd_entry_d r p U ∧ Rd_entry_d r q U
 
 /-- 生成元直接读取原记录坐标，不需要测试模型的内部理论。 -/
-theorem Ab_gen_d.read_l {F q : M.Domain} (gen : Ab_gen_d F q) :
+theoremₛ Ab_gen_d.read_l {F q} (gen : Ab_gen_d F q) :
     ∃ i r, ∃ v : Fin 26 → M.Domain, ∃ p,
       Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ M.mem p (v 11) ∧ Rd_entry_d p q (v 3) := by
   obtain_dep ⟨i,r,H,σ,p,ir,⟨v,vr,eH⟩,⟨w,wr,eσ⟩,hp,pq⟩ := gen
@@ -238,7 +238,7 @@ variable (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
+theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
     (hΩ : M.IsOmega ω.val)
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) (ctx : Ab_return_order_d F C.val U.val) :
     ∃ H, Ab_filter_d F C.val U.val H := by
@@ -283,13 +283,7 @@ theorem Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.
     · balance [later, (Or.inr lt)]
     · obtain_dep ⟨z,hz,zq,zp⟩ := later js ir ws vr hb bq ha ap (Or.inr gt)
       exact ⟨z,hz,zp,zq⟩
-  let ρ : Env M 2 := ⟨fun k => [F,U.val].get k,fun _ => F⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (ab_gen_m (.bound 2) .newest) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
-  have read q : φ.denote ρ q ↔ ∃ p, Ab_gen_d F p ∧ Rd_entry_d p q U.val := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,ab_gen_sat_l hZF.1,rd_entry0_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨H,sep⟩ := ZF.separation_exists_d hZF φ ρ C.val
-  have members q := (sep q).trans (and_congr_right fun _ => read q)
+  obtainₛ H, members := ⟪q ∈ C.val | ∃ p, Ab_gen_d(F, p) ∧ rd_entry0_sat_l(p, q, ⌜U.val⌝ₛ)⟫
   have contained p (hp : Ab_gen_d F p) : M.mem p H := (members p).mpr ⟨bound p hp,p,hp,ctx.order.refl p (bound p hp)⟩
   refine_pack ⟨H,members,inhabited.elim (fun p hp => ⟨p,hp,contained p hp⟩),?_,?_,?_⟩
   · intro p hp

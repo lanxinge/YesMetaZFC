@@ -10,12 +10,12 @@ variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}}
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 local_alias "M" => Z2.reduct_m 𝒩
 
-theorem standard_pa_m : Theory.Models M Logic.Arithmetic.PA.theory_m := by
+theoremₛ standard_pa_m : Theory.Models M Logic.Arithmetic.PA.theory_m := by
   let e : Str_iso standard_m M := Z2.set_reduct_iso_l standard_m
   exact (e.toStr_emb.models_iff e.surjective _).mp pa_models_m
 
 /-- 只需轨迹各点上的后继唯一，其他节点的转移可以任意。 -/
-theorem standard_iff_m {E : Nat → Nat → Nat → Prop} (p : Nat → Nat)
+theoremₛ standard_iff_m {E : Nat → Nat → Nat → Prop} (p : Nat → Nat)
     (step : ∀ i a, E i (p i) a ↔ p (i+1)=a) (n y : Nat) : walk_l (ℳ := M) E (p 0) n y ↔ p n=y := by
   have hPA := standard_pa_m (C := C) (hC := hC)
   induction n generalizing y with

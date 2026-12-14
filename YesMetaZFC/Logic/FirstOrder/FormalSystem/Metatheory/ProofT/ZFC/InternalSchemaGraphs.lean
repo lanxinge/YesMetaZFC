@@ -15,7 +15,7 @@ noncomputable def bodyPlan : Plan where
   slot := fun _ => 1
   phase := fun _ => 0
 
-theorem body_valid : Valid bodyPlan SchemaObjectGraph.Body.rules :=
+theoremₛ body_valid : Valid bodyPlan SchemaObjectGraph.Body.rules :=
   check_sound _ _ (by decide +kernel)
 
 noncomputable def renamePlan : Plan where
@@ -31,7 +31,7 @@ noncomputable def renamePlan : Plan where
     | 2 => 3
     | _ => 4
 
-theorem rename_valid : Valid renamePlan SchemaObjectGraph.Rename.rules :=
+theoremₛ rename_valid : Valid renamePlan SchemaObjectGraph.Rename.rules :=
   check_sound _ _ (by decide +kernel)
 
 noncomputable def tablePlan : Plan where
@@ -40,7 +40,7 @@ noncomputable def tablePlan : Plan where
   slot := fun _ => 1
   phase := fun tag => tag
 
-theorem table_valid : Valid tablePlan (ObjectRangeTable.rules SchemaTable.program) :=
+theoremₛ table_valid : Valid tablePlan (ObjectRangeTable.rules SchemaTable.program) :=
   check_sound _ _ (by decide +kernel)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaReflectionPlans
@@ -55,32 +55,32 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem schema_body_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ schema_body_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step SchemaObjectGraph.Body.rules) root) :
     HornProv 𝒩 SchemaObjectGraph.Body.rules root :=
   horn_valid_positive h𝒩 _ _ SchemaReflectionPlans.body_valid hr hg
 
-theorem schema_rename_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
+theoremₛ schema_rename_positive (h𝒩)
+    .. (hr)
     (hg : Witness (ObjectHorn.step SchemaObjectGraph.Rename.rules) root) :
     HornProv 𝒩 SchemaObjectGraph.Rename.rules root :=
   horn_valid_positive h𝒩 _ _ SchemaReflectionPlans.rename_valid hr hg
 
-theorem schema_table_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
+theoremₛ schema_table_positive (h𝒩)
+    .. (hr)
     (hg : Witness (ObjectHorn.step (ObjectRangeTable.rules SchemaTable.program)) root) :
     HornProv 𝒩 (ObjectRangeTable.rules SchemaTable.program) root :=
   horn_valid_positive h𝒩 _ _ SchemaReflectionPlans.table_valid hr hg
 
-theorem iteration_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
+theoremₛ iteration_positive (h𝒩)
+    .. (hr)
     (hg : Witness (ObjectHorn.step ObjectUnaryIteration.rules) root) :
     HornProv 𝒩 ObjectUnaryIteration.rules root :=
   horn_valid_positive h𝒩 _ _ ObjectHornRanking.iteration_valid hr hg
 
-theorem project_quotation_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
+theoremₛ project_quotation_positive (h𝒩)
+    .. (hr)
     (hg : Witness (ObjectHorn.step ObjectProjectQuotation.rules) root) :
     HornProv 𝒩 ObjectProjectQuotation.rules root :=
   horn_valid_positive h𝒩 _ _ ObjectHornRanking.project_valid hr hg

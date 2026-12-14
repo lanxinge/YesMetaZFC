@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 用壳层的规范名称和该行的实际名称，回收已分离的同一个坏壳集。 -/
-theorem co_bad_catalog_values_l (CM : M.Models ZFC) {ω κ V B R z b : M.Domain}
+theoremₛ co_bad_catalog_values_l (CM : M.Models ZFC) {ω κ V B R z b : M.Domain}
     (O : Cond_order_d M B R z) {G : M.Domain → Prop} (g : Generic_d M B R z G) (bg : G b)
     (e : M.Domain → (extension_l M (ZFC.models_zf_l CM) B R z G).Domain)
     (ev : ∀ a s, Check_d M b a s → Qval_d M B R z G s (e a))
@@ -60,15 +60,15 @@ local_alias "I" => kp_pair_l K
 
 /-- 固定高于截断 δ 的地面不可达坐标 θ。初段坍缩保留 θ，且其地面 Vθ
     的名称值域恰为扩张的 Vθ。在这一实际值域上分离坏壳集，θ 同时是后段的坍缩预算。 -/
-theorem co_lcoll_bad_hull_stage_l {ω κ δ θ V B R b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_lcoll_bad_hull_stage_l {ω κ δ θ V B R b} (hw : M.IsOmega ω)
     (hκ : M.IsHartogsNumber I κ ω) (κδ : M.mem κ δ) (δθ : M.mem δ θ)
     (rθ : M.IsRegularCardinal I θ) (sθ : M.IsStrongLimitCardinal I θ) (rank : V_d I θ V)
     (col : Lcoll_d I ω κ δ B R) (O : Cond_order_d M B R B) (empty : ∀ x, ¬ M.mem x b)
-    {G : M.Domain → Prop} (g : Generic_d M B R B G) (bg : G b)
+    {G} (g : Generic_d M B R B G) (bg : G b)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R B G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ev : ∀ a s, Check_d M b a s → Qval_d M B R B G s (e a))
-    {A : (extension_l M Z B R B G).Domain}
+    {A}
     (sub : ∀ B', (extension_l M Z B R B G).mem B' A → (extension_l M Z B R B G).MemberSubset B' (e κ))
     (bad : ¬ Sp_semiproper_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l O CM g)))) (e ω) (e κ) A) :
     let E := extension_l M Z B R B G
@@ -99,7 +99,7 @@ theorem co_lcoll_bad_hull_stage_l {ω κ δ θ V B R b : M.Domain} (hw : M.IsOme
   have WH := ZF.v_mem_l IE ZE main rH ℓθ
   obtain_dep ⟨D,spec,stat⟩ := co_bad_hull_set_l CE wE κord wκE add main sub bad rE wθE hH WH
   obtain_dep ⟨i,ii⟩ := ZFC.inaccessible_enumeration_l IE CE wE wθE rE sE rH
-  obtain_dep ⟨j,jj⟩ := ZF.exists_inverseBijection ZE IE ii
+  obtainₛ j, jj := ⟪invₛ(i)⟫ via ii
   have κH : E.MemberSubset (e κ) H := fun x hx => ZF.v_ordinal_mem_l IE ZE rH
     (rE.isCardinal.1.transitive (e κ) eκθ x hx)
   obtain_dep ⟨Y,get⟩ := ng_set_l O Z g V
@@ -123,13 +123,13 @@ local_alias "I" => kp_pair_l K
 
 /-- 对实际有界坍缩泛型使用其真实首段限制。首段任一非半适当行都在同一有界
     扩张中得到平稳投影，θ 和终点 γ 在选取行之前已经固定。 -/
-theorem co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S} (hw : M.IsOmega ω)
     (hκ : M.IsHartogsNumber I κ ω) (κδ : M.mem κ δ) (δθ : M.mem δ θ) (θγ : M.mem θ γ)
     (rγ : M.IsRegularCardinal I γ) (sγ : M.IsStrongLimitCardinal I γ) (rankγ : V_d I γ Vγ)
     (rθ : M.IsRegularCardinal I θ)
     (sθ : M.IsStrongLimitCardinal I θ) (rank : V_d I θ V)
     (early : Lcoll_d I ω κ δ B R) (whole : Lcoll_d I ω κ γ C S)
-    {G : M.Domain → Prop} (g : Generic_d M C S C G) :
+    {G} (g : Generic_d M C S C G) :
     let F := extension_l M Z C S C G
     let IF := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l (lcoll_on_order_l Z whole).1 CM g)))
     ∃ (U : M.Domain → Prop) (gu : Generic_d M B R B U),

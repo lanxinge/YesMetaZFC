@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramFinite
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Internal.Theory
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 中间坐标的实际集合公式
 
@@ -18,7 +18,7 @@ set_predicate Sg_set_d / sg_set_m (e n f A) in M using I :=
     Formula.satisfies_orderedPairMem_iff(i, x, f))⟫
 
 
-theorem sg_set_build_l (hZF : M.Models ZF) {ω e n b p : M.Domain}
+theoremₛ sg_set_build_l (hZF : M.Models ZF) {ω e n b p}
     (hω : M.IsOmega ω) (hn : M.mem n ω) (hb : M.mem b ω) (hp : M.mem p ω)
     (hbp : M.mem b p) (np : M.MemberSubset n p) :
     ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ ∀ c X R E f A,

@@ -15,14 +15,14 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_iterate_d.low_rank_l (Z : M.Models ZF) {D X U i a Y W r H : M.Domain}
+theoremₛ Dj_iterate_d.low_rank_l (Z : M.Models ZF) {D X U i a Y W r H}
     (p : Dj_iterate_d (ZF.modelsKP Z) D X U i a Y W) (rD : M.mem r D ∨ r = D)
     (rank : V_d (kp_pair_l (ZF.modelsKP Z)) r H) :
     ∀ x, M.mem x H → (M.mem x X ↔ M.mem x Y) := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨α, L, Q, G, K, V, c, R, ha, p, si⟩ := p
   have h := (dj_history0_iff_l k).mp p
-  obtain_dep ⟨z, zero⟩ := KP.exists_empty k
+  obtainₛ z, zero := ⟪∅[M]⟫
   have hi := ha.predecessor_mem
   have hz := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i, hi⟩ zero
   have zi : z = i ∨ M.mem z i :=
@@ -34,7 +34,7 @@ theorem Dj_iterate_d.low_rank_l (Z : M.Models ZF) {D X U i a Y W r H : M.Domain}
   exact fun x hx => (h.low_rank_l Z ij sz si rD rank x hx).1
 
 /-- 临界点高于纯层的序数高度时，整层落在前鼠模型低部。 -/
-theorem Dj_stage_d.contains_j_l (Z : M.Models ZF) {ω D X U b Y θ H : M.Domain}
+theoremₛ Dj_stage_d.contains_j_l (Z) {ω D X U b Y θ H}
     (s : Dj_stage_d D X U) (hw : M.IsOmega ω) (hb : J_d b Y)
     (mul : M.IsOrdinalMultiplication (kp_pair_l (ZF.modelsKP Z)) θ ω b)
     (lt : M.mem θ D) (hH : V_d (kp_pair_l (ZF.modelsKP Z)) D H) :
@@ -53,7 +53,7 @@ theorem Dj_stage_d.contains_j_l (Z : M.Models ZF) {ω D X U b Y θ H : M.Domain}
     have oi := s.ordinal.mem (s.ultra.base.bounds C hC i hi)
     have small := (height i).mpr ⟨tr A hA i (ca i hi), oi⟩
     balance [KP.mem_irrefl_d, oi.transitive, tail, cb]
-  obtain_dep ⟨e, he⟩ := KP.exists_empty k
+  obtainₛ e, he := ⟪∅[M]⟫
   have pure := ja_empty_l K he (ja_value_congr_l K hb.1 hp
     fun A hA => iff_of_false (noMeasure A hA) (he A))
   have eq := jh_value_unique_l K pure hb.2
@@ -76,9 +76,9 @@ set_predicate Dj_lower_d / dj_lower_m (x) in M using (kp_pair_l k), k, k.1 :=
   ⟪l_sat_l(x) ∨ ∃ D X U H, Dj_iterable_d(D, X, U) ∧ v_sat_l(D, H) ∧ x ∈ X ∧ x ∈ H⟫
 
 /-- 两个低部整体嵌在同一可迭代低部中，包含映射就是实际成员包含。 -/
-theorem dj_lower_directed_l (Z : M.Models ZF) {D X U E Y W H F : M.Domain}
+theoremₛ dj_lower_directed_l (Z) {D X U E Y W H F}
     (p : Dj_iterable_d (ZF.modelsKP Z) D X U) (q : Dj_iterable_d (ZF.modelsKP Z) E Y W)
-    (hH : V_d (kp_pair_l (ZF.modelsKP Z)) D H) (hF : V_d (kp_pair_l (ZF.modelsKP Z)) E F) :
+    (hH) (hF : V_d (kp_pair_l (ZF.modelsKP Z)) E F) :
     ∃ δ T N S, Dj_iterable_d (ZF.modelsKP Z) δ T N ∧ V_d (kp_pair_l (ZF.modelsKP Z)) δ S ∧
       (∀ x, M.mem x X → M.mem x H → M.mem x T ∧ M.mem x S) ∧
       (∀ x, M.mem x Y → M.mem x F → M.mem x T ∧ M.mem x S) := by
@@ -110,7 +110,7 @@ theorem dj_lower_directed_l (Z : M.Models ZF) {D X U E Y W H F : M.Domain}
       fun x hy hr => ⟨ja_value_mono_l K le levY levX x (moveY x hy hr), eS x hr⟩⟩
 
 /-- 只要有一个可迭代前鼠模型，每个纯 Jensen 层也包含在某个可迭代低部中。 -/
-theorem dj_lower_contains_j_l (Z : M.Models ZF) {D X U b Y : M.Domain}
+theoremₛ dj_lower_contains_j_l (Z) {D X U b Y}
     (it : Dj_iterable_d (ZF.modelsKP Z) D X U) (hY : J_d b Y) :
     ∃ δ T N H, Dj_iterable_d (ZF.modelsKP Z) δ T N ∧ V_d (kp_pair_l (ZF.modelsKP Z)) δ H ∧
       M.MemberSubset Y T ∧ M.MemberSubset Y H := by
@@ -124,8 +124,8 @@ theorem dj_lower_contains_j_l (Z : M.Models ZF) {D X U b Y : M.Domain}
   exact ⟨δ, T, N, H, p.iterable_l Z it, hH, by balance [p.stage_l.contains_j_l]⟩
 
 /-- 有可迭代前鼠模型时，定义中的纯 L 析取项已被低部覆盖。 -/
-theorem dj_lower_iff_l (Z : M.Models ZF) {D X U x : M.Domain}
-    (it : Dj_iterable_d (ZF.modelsKP Z) D X U) :
+theoremₛ dj_lower_iff_l (Z) {D X U x}
+    (it) :
     Dj_lower_d (ZF.modelsKP Z) x ↔ ∃ δ T N H,
       Dj_iterable_d (ZF.modelsKP Z) δ T N ∧ V_d (kp_pair_l (ZF.modelsKP Z)) δ H ∧
         M.mem x T ∧ M.mem x H := by
@@ -135,7 +135,7 @@ theorem dj_lower_iff_l (Z : M.Models ZF) {D X U x : M.Domain}
     exact ⟨δ, T, N, H, p, hH, yt x hx, yh x hx⟩
   · exact hx
 
-theorem Dj_lower_d.transitive_l (Z : M.Models ZF) {x y : M.Domain}
+theoremₛ Dj_lower_d.transitive_l (Z) {x y}
     (hx : Dj_lower_d (ZF.modelsKP Z) x) (hy : M.mem y x) :
     Dj_lower_d (ZF.modelsKP Z) y := by
   let K := ZF.models_kpi_l Z
@@ -145,12 +145,12 @@ theorem Dj_lower_d.transitive_l (Z : M.Models ZF) {x y : M.Domain}
     exact .inr ⟨D, X, U, V, it, hV, by balance [ja_value_trans_l] ,
       by balance [v_transitive_l]⟩
 
-theorem dj_lower_ordinal_l (Z : M.Models ZF) {a : M.Domain} (oa : M.IsOrdinal a) :
+theoremₛ dj_lower_ordinal_l (Z) {a} (oa : M.IsOrdinal a) :
     Dj_lower_d (ZF.modelsKP Z) a :=
   .inl (l_ordinal_l (ZF.models_kpi_l Z) oa)
 
 /-- 由两个低部的同步比较把有限多个实参放入同一低部，再在其中求基本运算值。 -/
-theorem dj_lower_closed_l (Z : M.Models ZF) (g : Rd_sym) {a b c x : M.Domain}
+theoremₛ dj_lower_closed_l (Z) (g : Rd_sym) {a b c x}
     (ha : Dj_lower_d (ZF.modelsKP Z) a) (hb : Dj_lower_d (ZF.modelsKP Z) b)
     (hc : Dj_lower_d (ZF.modelsKP Z) c) (val : Rd_fun_d g a b c x) :
     Dj_lower_d (ZF.modelsKP Z) x := by

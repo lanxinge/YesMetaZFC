@@ -8,9 +8,9 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 函数连同精确域运输，值域由原图的实际值域给出。 -/
-theorem cl_fn_domain_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_fn_domain_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {D G : W.Domain} (gf : W.IsSetFunction (kp_pair_l k) G) (gd : W.IsDomainOf (kp_pair_l k) D G) :
+    {D G} (gf : W.IsSetFunction (kp_pair_l k) G) (gd : W.IsDomainOf (kp_pair_l k) D G) :
     M.IsSetFunction (kp_pair_l K) (e G) ∧ M.IsDomainOf (kp_pair_l K) (e D) (e G) := by
   obtain ⟨A,ran⟩ := rd_fun_exists_l k .range G G G
   have fn : W.IsSetFunctionFromTo (kp_pair_l k) G D A := ⟨gf,gd,fun i iw => by
@@ -20,9 +20,8 @@ theorem cl_fn_domain_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain �
   exact ⟨fn'.1,fn'.2.1⟩
 
 /-- 成员满嵌入运输旧档案、行理想及计数图。所有坐标均来自原表，背景可从它恢复行理论。 -/
-theorem cl_countable_rows_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
-    (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω z δ a E F N J X : W.Domain} (rows : Cl_countable_rows_native_d k ω z δ a E F N J X) :
+theoremₛ cl_countable_rows_image_l (K k e ei full)
+    {ω z δ a E F N J X} (rows : Cl_countable_rows_native_d k ω z δ a E F N J X) :
     Cl_countable_rows_native_d K (e ω) (e z) (e δ) (e a) (e E) (e F) (e N) (e J) (e X) := by
   let I := kp_pair_l k
   let J₀ := kp_pair_l K

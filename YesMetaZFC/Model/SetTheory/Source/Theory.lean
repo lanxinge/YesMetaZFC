@@ -5,7 +5,7 @@ import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 源内基本运算与有界关系选择
 
@@ -31,7 +31,7 @@ set_predicate Sc_total0_d / sc_total0_m (A B R) in M :=
   ⟪∀ a ∈ A, ∃ b ∈ B, rd_entry0_sat_l(a, b, R)⟫
 
 
-theorem sc_total0_delta_l {n} (A B R : Term n) : (sc_total0_m A B R).IsDelta0 :=
+theoremₛ sc_total0_delta_l {n} (A B R : Term n) : (sc_total0_m A B R).IsDelta0 :=
   .forallMem _ (.existsMem _ (rd_entry0_delta_l ..))
 
 variable (hKP : M.Models KP) in
@@ -43,11 +43,11 @@ set_predicate Sc_algebra_formula_d / sc_algebra_m () bound in M
     (∀ a b s, sc_total0_sat_l(a, b, s) → ∃ f, fn0_sat_l(a, b, f) ∧ f ⊆ s)) ∧
     ∀ a b, ∃ p, rd_graph_sat_l[.fibers] (a, b, a, p)⟫
 
-theorem sc_algebra_closed_l : sc_algebra_m.FreeClosed := by
+theoremₛ sc_algebra_closed_l : sc_algebra_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed]
 
 /-- 原关系代数直接给出配对与并集；此读取只用外延性。 -/
-theorem sc_pair_union_l (ext : Extensional M) (ρ : Env M 0) (h : Formula.satisfies ρ sc_algebra_m) :
+theoremₛ sc_pair_union_l (ext : Extensional M) (ρ : Env M 0) (h : Formula.satisfies ρ sc_algebra_m) :
     (∀ a b : M.Domain, ∃ p, Pair_d M p a b) ∧ (∀ a : M.Domain, ∃ b, M.IsUnionOf b a) := by
   constructor
   · intro a b
@@ -58,7 +58,7 @@ theorem sc_pair_union_l (ext : Extensional M) (ρ : Env M 0) (h : Formula.satisf
     change (∀ x, M.mem x a → M.MemberSubset x b) ∧ (∀ x, M.mem x b → ∃ y, M.mem y a ∧ M.mem x y) at hb
     exact ⟨b, fun x => ⟨hb.2 x, fun ⟨y, hy, hx⟩ => hb.1 y hy x hx⟩⟩
 
-theorem sc_algebra_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ sc_algebra_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
     (hx : Nonempty {a // M.mem a X}) (ρ : Env (rt_model_l X hx) 0) :
     Formula.satisfies ρ sc_algebra_m ↔ Sc_algebra_d X := by
   have pair (η : Env (rt_model_l X hx) 3) :
@@ -106,7 +106,7 @@ theorem sc_algebra_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSe
       fun A B R ht => (h.choice A.val B.val R.val A.property B.property R.property ht).elim fun f hf => ⟨⟨f, hf.1⟩, hf.2⟩⟩,
       fun R B => (h.fibers R.val B.val R.property B.property).elim fun t ht => ⟨⟨t, ht.1⟩, ht.2⟩⟩⟩
 
-theorem sc_choice_graph_l (hZFC : M.Models ZFC) {A B R : M.Domain}
+theoremₛ sc_choice_graph_l (hZFC : M.Models ZFC) {A B R}
     (ht : ∀ a, M.mem a A → ∃ b, M.mem b B ∧ Rd_entry_d a b R) :
     ∃ f, Fn0_d A B f ∧ M.MemberSubset f R := by
   let hZF := ZFC.models_zf_l hZFC
@@ -121,29 +121,29 @@ theorem sc_choice_graph_l (hZFC : M.Models ZFC) {A B R : M.Domain}
   obtain_dep ⟨q, hq, hqR⟩ := (sat a b).mp (select a b ⟨p, code, hp⟩)
   exact kpair_unique_l M hZF.1 hq code ▸ hqR
 
-theorem sc_v_pair_l (hKP : M.Models KP) {δ X : M.Domain} (hδ : M.IsLimitOrdinal δ)
+theoremₛ sc_v_pair_l (hKP) {δ X} (hδ : M.IsLimitOrdinal δ)
     (hX : V_d (kp_pair_l hKP) δ X) :
     ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b := by
   let I := kp_pair_l hKP
   intro a b ha hb
   obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hX ha hb
   obtain_dep ⟨P, hP⟩ := v_power_exists_l I hKP hX hY
-  obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP a b
+  obtainₛ p, hp := ⟪{a, b}⟫
   exact ⟨p, v_subset_mem_l I hX (v_power_mem_l I hX hδ hY hP)
     (fun t ht => ((hp t).mp ht).elim (fun e => e ▸ (hP a).mpr hAY) (fun e => e ▸ (hP b).mpr hBY)), hp⟩
 
-theorem sc_v_algebra_l (hZFC : M.Models ZFC) {δ X : M.Domain} (hδ : M.IsLimitOrdinal δ)
+theoremₛ sc_v_algebra_l (hZFC) {δ X} (hδ)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) : Sc_algebra_d X := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨by balance [sc_v_pair_l] , ?_, ?_, ?_, ?_⟩
   · intro a ha
     obtain_dep ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hX a).mp ha
-    obtain_dep ⟨p, hp⟩ := KP.exists_union (ZF.modelsKP hZF) a
+    obtainₛ p, hp := ⟪⋃a⟫
     exact ⟨p, v_subset_mem_l I hX (ZF.v_mem_l I hZF hY hX hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
   · intro a b ha hb
-    obtain_dep ⟨p, hp⟩ := ZF.exists_cartesianProduct hZF I a b
+    obtainₛ p, hp := ⟪a × b⟫ using I
     exact ⟨p, by balance [ZF.v_product_mem_l] , hp⟩
   · intro A B R _ _ hr ht
     obtain_dep ⟨f, hf, sub⟩ := sc_choice_graph_l hZFC ht
@@ -152,22 +152,22 @@ theorem sc_v_algebra_l (hZFC : M.Models ZFC) {δ X : M.Domain} (hδ : M.IsLimitO
     obtain_dep ⟨T, ht⟩ := rd_fibers_exists_l (ZF.modelsKP hZF) R B
     exact ⟨T, ZF.v_fibers_mem_l I hZF hX hδ hr ht, ht⟩
 
-theorem sc_h_algebra_l (hZFC : M.Models ZFC) {ω χ X : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_h_algebra_l (hZFC) {ω χ X} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hX : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ X) : Sc_algebra_d X := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro a b ha hb
-    obtain_dep ⟨p, hp⟩ := KP.exists_pair (ZF.modelsKP hZF) a b
+    obtainₛ p, hp := ⟪{a, b}⟫
     exact ⟨p, ZFC.h_pair_l hZFC hω hχ hωχ hX hp ha hb, hp⟩
   · intro a ha
     obtain_dep ⟨T, μ, hT, hμ, size⟩ := (hX a).mp ha
-    obtain_dep ⟨p, hp⟩ := KP.exists_union (ZF.modelsKP hZF) a
+    obtainₛ p, hp := ⟪⋃a⟫
     exact ⟨p, (hX p).mpr (ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal hT.1 (fun t ht =>
       ((hp t).mp ht).elim fun b hb => hT.1 b (hT.1 a hT.2.1 b hb.1) t hb.2) hμ size), hp⟩
   · intro a b ha hb
-    obtain_dep ⟨p, hp⟩ := ZF.exists_cartesianProduct hZF I a b
+    obtainₛ p, hp := ⟪a × b⟫ using I
     exact ⟨p, by balance [ZFC.h_product_l] , hp⟩
   · intro A B R _ _ hr ht
     obtain_dep ⟨f, hf, sub⟩ := sc_choice_graph_l hZFC ht
@@ -176,14 +176,14 @@ theorem sc_h_algebra_l (hZFC : M.Models ZFC) {ω χ X : M.Domain} (hω : M.IsOme
     obtain_dep ⟨T, ht⟩ := rd_fibers_exists_l (ZF.modelsKP hZF) R B
     exact ⟨T, ZFC.h_fibers_l hZFC hω hχ hωχ hX hr hb ht, ht⟩
 
-theorem Sc_algebra_d.kpair_l {X a b : M.Domain} (h : Sc_algebra_d X) (ha : M.mem a X) (hb : M.mem b X) :
+theoremₛ Sc_algebra_d.kpair_l {X a b} (h : Sc_algebra_d X) (ha : M.mem a X) (hb : M.mem b X) :
     ∃ p, M.mem p X ∧ KPair_d M p a b := by
   obtain_dep ⟨s, hsX, hs⟩ := h.pair a a ha ha
   obtain_dep ⟨t, htX, ht⟩ := h.pair a b ha hb
   obtain_dep ⟨p, hpX, hp⟩ := h.pair s t hsX htX
   exact_pack ⟨p, hpX, s, t, (fun x => (hs x).trans ⟨fun hx => hx.elim id id, Or.inl⟩), ht, hp⟩
 
-theorem Sc_algebra_d.insert_l {X A a : M.Domain} (h : Sc_algebra_d X) (hA : M.mem A X) (ha : M.mem a X) :
+theoremₛ Sc_algebra_d.insert_l {X A a} (h) (hA : M.mem A X) (ha) :
     ∃ B, M.mem B X ∧ ∀ x, M.mem x B ↔ M.mem x A ∨ x = a := by
   obtain_dep ⟨S, hS, hs⟩ := h.pair a a ha ha
   obtain_dep ⟨P, hP, hp⟩ := h.pair A S hA hS
@@ -198,7 +198,7 @@ theorem Sc_algebra_d.insert_l {X A a : M.Domain} (h : Sc_algebra_d X) (hA : M.me
     · exact ⟨S, (hp S).mpr (Or.inr rfl), (hs x).mpr (Or.inl rfl)⟩
 
 /-- 两次并给出已有图的坐标界，无须对其定义域使用无界收集。 -/
-theorem Sc_algebra_d.envelope_l {X F : M.Domain} (h : Sc_algebra_d X) (hf : M.mem F X) :
+theoremₛ Sc_algebra_d.envelope_l {X F} (h) (hf : M.mem F X) :
     ∃ B, M.mem B X ∧ ∀ a b, Rd_entry_d a b F → M.mem a B ∧ M.mem b B := by
   obtain_dep ⟨A, hA, ha⟩ := h.union F hf
   obtain_dep ⟨B, hB, hb⟩ := h.union A hA
@@ -208,9 +208,9 @@ theorem Sc_algebra_d.envelope_l {X F : M.Domain} (h : Sc_algebra_d X) (hf : M.me
     exact (hb x).mpr ⟨t, (ha t).mpr ⟨p, hpf, ht⟩, hx⟩
   exact ⟨contains a (Or.inl rfl), contains b (Or.inr rfl)⟩
 
-theorem sc_algebra_iff_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ sc_algebra_iff_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+    (hω hX) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hq : Smap_d I ω c d X Y q) : Sc_algebra_d X ↔ Sc_algebra_d Y := by
   obtain_dep ⟨x, hx⟩ := hm.1.2.1
@@ -219,7 +219,7 @@ theorem sc_algebra_iff_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨y, hy⟩⟩
   let ρ : Env (rt_model_l X nx) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ he, hn.empty_pred_l _ he, hq⟩ nx ny
     sc_algebra_m (by simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed]) ρ η (fun i => Fin.elim0 i)
   exact (sc_algebra_sat_l (ZF.modelsKP hZF) hX nx ρ).symm.trans (tr.trans (sc_algebra_sat_l (ZF.modelsKP hZF) hY ny η))
@@ -245,7 +245,7 @@ structure Sc_theory_d (ω X R : M.Domain) : Prop where
     Formula.satisfies ρ sc_algebra_m
 
 /-- 实际隶属码把原关系代数逐项解释为背景集合运算。 -/
-theorem sc_algebra_mem_l (hKP : M.Models KP) {c X R : M.Domain} (model : Smem_d I c X R)
+theoremₛ sc_algebra_mem_l (hKP : M.Models KP) {c X R} (model : Smem_d I c X R)
     (trans : M.TransitiveSet X) :
     (∀ nx : ∃ x, M.mem x X, ∀ ρ : Env (smdl_structure_l I (R := R) nx) 0,
       Formula.satisfies ρ sc_algebra_m) ↔ Sc_algebra_d X := by
@@ -260,23 +260,22 @@ theorem sc_algebra_mem_l (hKP : M.Models KP) {c X R : M.Domain} (model : Smem_d 
     let ρ : Env (rt_model_l X nc) 0 := ⟨η.bound, η.free⟩
     balance [Iff.mp, smem_formula_l, ((sc_algebra_sat_l hKP trans nc ρ).mpr h)]
 
-theorem Sc_theory_d.algebra_l (hKP : M.Models KP) {ω c X R : M.Domain}
-    (trans : M.TransitiveSet X) (model : Smem_d I c X R) (h : Sc_theory_d I ω X R) : Sc_algebra_d X := by
+theoremₛ Sc_theory_d.algebra_l (hKP) {ω c X R}
+    (trans model) (h : Sc_theory_d I ω X R) : Sc_algebra_d X := by
   balance [Iff.mp, sc_algebra_mem_l, h.algebra]
 
 /-- 字面分离只在已有隶属实例中读取；分离见证仍来自原关系模式。 -/
-theorem Sc_theory_d.separation_l {ω c X R : M.Domain} (trans : M.TransitiveSet X) (model : Smem_d I c X R)
-    (h : Sc_theory_d I ω X R) (E F n r i f D : M.Domain)
+theoremₛ Sc_theory_d.separation_l {ω c X R} (trans model h) (E F n r i f D : M.Domain)
     (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hf : M.mem f E) (hD : M.mem D X) :
     ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A := by
   obtain_dep ⟨A, hA, sep⟩ := h.separation E F n r i f D hE hF hr hi hf hD
   exact ⟨A, hA, by balance [Iff.mp, ssep_relation_l]⟩
 
-theorem sc_h_theory_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_h_theory_l (hZFC : M.Models ZFC) {ω χ H} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H) (R : M.Domain)
-    {c : M.Domain} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
+    {c} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R) :
     Sc_theory_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω H R := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -287,9 +286,9 @@ theorem sc_h_theory_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsOmeg
   have hA := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hD A (fun x hx => ((sep x).mp hx).1)
   exact ⟨A, hA, by balance [Iff.mpr, ssep_relation_l]⟩
 
-theorem sc_v_theory_l (hZFC : M.Models ZFC) {δ V : M.Domain} (hδ : M.IsLimitOrdinal δ)
+theoremₛ sc_v_theory_l (hZFC) {δ V} (hδ : M.IsLimitOrdinal δ)
     (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) (ω R : M.Domain)
-    {c : M.Domain} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c V R) :
+    {c} (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c V R) :
     Sc_theory_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V R := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -301,14 +300,13 @@ theorem sc_v_theory_l (hZFC : M.Models ZFC) {δ V : M.Domain} (hδ : M.IsLimitOr
   exact ⟨A, hA, by balance [Iff.mpr, ssep_relation_l]⟩
 
 /-- 分离的全称闭包传到任意关系目标，直接返回目标内部的分离集对象。 -/
-theorem sc_separation_raw_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q)
-    (source : Sc_theory_d I ω X R) {K F n r i g D : M.Domain}
-    (hK : M.IsFunctionSpace I K ω Y) (hF : Sfm_d I ω n F) (hr : M.mem r n)
-    (hi : M.mem i ω) (hg : M.mem g K) (hD : M.mem D Y) : ∃ A, M.mem A Y ∧ Sr_sep_d I Y S K F n r i g D A := by
+theoremₛ sc_separation_raw_l (hZF : M.Models ZF) {ω c d X R Y S q}
+    (hω) (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q)
+    (source : Sc_theory_d I ω X R) {K F n r i g D}
+    (hK : M.IsFunctionSpace I K ω Y) (hF hr hi) (hg : M.mem g K) (hD : M.mem D Y) : ∃ A, M.mem A Y ∧ Sr_sep_d I Y S K F n r i g D A := by
   obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
   obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
     obtain_dep ⟨D, hD, hsD⟩ := ((hE f).mp hf).2.2 s hs
     obtain_dep ⟨A, hA, sep⟩ := source.separation E F n r i f D hE hF hr hi hf hD
@@ -320,9 +318,8 @@ theorem sc_separation_raw_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
   exact ⟨A, hAY, (sr_sep_agree_l I hZF hF hb hr hi hK hg ((hK g').mpr hgf) (update.agree_l I hsb)).mpr hA⟩
 
 /-- 原关系代数与全部内部分离模式同时传到目标，包括不在旧像内的新参数。 -/
-theorem Sc_theory_d.map_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (source : Sc_theory_d I ω X R)
-    (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q) : Sc_theory_d I ω Y S := by
+theoremₛ Sc_theory_d.map_l (hZF) ..
+    (hω source hm hn hq) : Sc_theory_d I ω Y S := by
   refine ⟨fun _ _ _ _ _ _ _ => sc_separation_raw_l I hZF hω hm hn hq source, ?_⟩
   intro ny η
   obtain_dep ⟨x, hx⟩ := hm.2.1
@@ -331,9 +328,9 @@ theorem Sc_theory_d.map_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
     (source.algebra hm.2.1 ρ)
 
 /-- 分离模式的全称闭包沿完整初等图回拉，赋值仍允许内部非标准长度。 -/
-theorem Sc_theory_d.pull_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (target : Sc_theory_d I ω Y S)
-    (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hq : Smap_d I ω c d X Y q) : Sc_theory_d I ω X R := by
+theoremₛ Sc_theory_d.pull_l (hZF) ..
+    (hω) (target : Sc_theory_d I ω Y S)
+    (hm hn hq) : Sc_theory_d I ω X R := by
   have algebra (nx : ∃ x, M.mem x X) (ρ : Env (smdl_structure_l I (R := R) nx) 0) : Formula.satisfies ρ sc_algebra_m := by
     obtain_dep ⟨y, hy⟩ := hn.2.1
     let η : Env (smdl_structure_l I (R := S) hn.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
@@ -342,7 +339,7 @@ theorem Sc_theory_d.pull_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
   refine ⟨fun E F n r i f D hE hF hr hi hf hD => ?_, algebra⟩
   obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
   obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   have valid g (hg : M.mem g K) : Ssat_d I Y S K G m k g := by
     obtain_dep ⟨A, hA, hsA⟩ := ((hK g).mp hg).2.2 s hs
     balance [Iff.mpr, code, target.separation]
@@ -354,9 +351,8 @@ theorem Sc_theory_d.pull_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
     (update.agree_l I hsb)).mpr hA⟩
 
 /-- 实际正则 Hχ 的理论沿完整初等图回拉，源载体可保留原关系。 -/
-theorem sc_source_theory_l (hZFC : M.Models ZFC) {ω χ c d X R H S q : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
-    (hωχ : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
+theoremₛ sc_source_theory_l (hZFC) {ω χ c d X R H S q}
+    (hω hχ hωχ hH)
     (hm : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (hn : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d H S)
     (hq : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d X H q) :

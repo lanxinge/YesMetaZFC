@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : Fseq_space_d I ω A F)
+theoremₛ cg_first_exists_l {ω A F L f} (hω : M.IsOmega ω) (space : Fseq_space_d I ω A F)
     (hf : M.IsSetFunction I f) (zero : ∀ p, M.mem p F → (∀ x, ¬ M.mem x p) → M.mem p L)
     (bad : ∃ p, M.mem p F ∧ M.MemberSubset p f ∧ ¬ M.mem p L) :
     ∃ i p, M.mem p F ∧ M.MemberSubset p f ∧ Cg_first_d ω A F L i p := by
@@ -66,7 +66,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Cg_payoff_d.mono_l {ω A F L L' J B W W' f : M.Domain}
+theoremₛ Cg_payoff_d.mono_l {ω A F L L' J B W W' f}
     (left : Cg_payoff_d (M := M) ω A F L J B W) (right : Cg_payoff_d (M := M) ω A F L' J B W')
     (hw : M.IsOmega ω) (space : Fseq_space_d I ω A F) (ff : M.IsSetFunction I f) (hf : M.mem f B)
     (zero : ∀ p, M.mem p F → (∀ x, ¬ M.mem x p) → M.mem p L)

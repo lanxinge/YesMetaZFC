@@ -20,7 +20,7 @@ noncomputable def Compact_d (F : (Nat → Bool) → Prop) : Prop :=
 private noncomputable def safe_d (C : Nat → Bool) (z : Nat) : Prop :=
   ∀ j < fst_l z, ∀ k < fst_l z+1, C j=true → snd_l j ≠ read_heap_l z k
 
-private theorem safe_test_m (C : Nat → Bool) : Test_d C (safe_d C) := by
+private theoremₛ safe_test_m (C : Nat → Bool) : Test_d C (safe_d C) := by
   let j (a : Nat) := snd_l (fst_l a)
   let node (a : Nat) := read_heap_l (fst_l (fst_l a)) (snd_l a)
   have hj : primitive_l j := primitive_l.snd_m .left
@@ -32,7 +32,7 @@ private theorem safe_test_m (C : Nat → Bool) : Test_d C (safe_d C) := by
   apply ((line.all_m (primitive_l.next_m (primitive_l.fst_m .left))).all_m primitive_l.left).congr_m
   intro z; simp only [safe_d, j, node, fst_pair_l, snd_pair_l]
 
-private theorem safe_word_m (C f : Nat → Bool) (n : Nat) :
+private theoremₛ safe_word_m (C f : Nat → Bool) (n : Nat) :
     safe_d C (bits_code_l (path_l f n)) ↔ ∀ j < n, ∀ k ≤ n, C j=true → snd_l j ≠ word_l f k := by
   have len : fst_l (bits_code_l (path_l f n)) = n := by simp [bits_code_l]
   simp only [safe_d, len, Nat.lt_succ_iff]
@@ -40,7 +40,7 @@ private theorem safe_word_m (C f : Nat → Bool) (n : Nat) :
   apply forall_congr'; intro k; apply forall_congr'; intro hk
   rw [read_heap_word_m f hk]
 
-theorem compact_of_scott_m {F : (Nat → Bool) → Prop} (hS : Scott_d F) : Compact_d F := by
+theoremₛ compact_of_scott_m {F} (hS : Scott_d F) : Compact_d F := by
   intro C hc cover
   apply Classical.byContradiction
   intro none
@@ -65,7 +65,7 @@ theorem compact_of_scott_m {F : (Nat → Bool) → Prop} (hS : Scott_d F) : Comp
   exact (word r d).mp (path d) j (Nat.le_max_left _ _) k (Nat.le_max_right _ _) cj eq
 
 /-- 每个有限词都有一个属于任意图灵理想的实数延拓。 -/
-private theorem extend_word_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (l : List Bool) :
+private theoremₛ extend_word_m {F} (hI : Ideal_d F) (l : List Bool) :
     ∃ f, F f ∧ path_l f l.length = l := by
   let c := bits_code_l l
   obtain_dep ⟨X, hx⟩ := hI.inhabited_m
@@ -79,7 +79,7 @@ private theorem extend_word_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (l 
   rw [eq, ←len]
   exact bits_roundtrip_m l
 
-theorem scott_of_compact_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (compact : Compact_d F) : Scott_d F := by
+theoremₛ scott_of_compact_m .. (hI) (compact : Compact_d F) : Scott_d F := by
   refine ⟨hI, ?_⟩
   intro T ht pref levels
   apply Classical.byContradiction
@@ -124,7 +124,7 @@ local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortContext τ}
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 
-theorem word_sat_m (η : Env 𝒩 Γ Δ) (B : Variable Δ S) {f : Nat → Bool} (hf : ∀ i, (η.freeVal B).val i ↔ f i=true)
+theoremₛ word_sat_m (η : Env 𝒩 Γ Δ) (B : Variable Δ S) {f} (hf : ∀ i, (η.freeVal B).val i ↔ f i=true)
     (n a : Num_m Γ Δ) : (word_m B n a).satisfies η ↔ word_l f (n.eval η) = a.eval η := by
   let R (v : Assignment 𝒩 Δ) (i u d : Nat) := (¬(v B).val i ∧ d=u+u) ∨ ((v B).val i ∧ d=u+u+1)
   apply (ACA0.Tree.walk_sat_m (direction_m B) R (fun _ _ _ _ => Iff.rfl) η root_m n a).trans
@@ -132,8 +132,8 @@ theorem word_sat_m (η : Env 𝒩 Γ Δ) (B : Variable Δ S) {f : Nat → Bool} 
   intro i y
   cases b : f i <;> simp [R, hf, b, word_l, eq_comm]
 
-theorem hit_sat_m (η : Env 𝒩 Γ Δ) (T B : Variable Δ S) {Z f : Nat → Bool}
-    (hz : ∀ i, (η.freeVal T).val i ↔ Z i=true) (hf : ∀ i, (η.freeVal B).val i ↔ f i=true)
+theoremₛ hit_sat_m (η) (T B : Variable Δ S) {Z f}
+    (hz : ∀ i, (η.freeVal T).val i ↔ Z i=true) (hf)
     (j : Num_m Γ Δ) : (hit_m T B j).satisfies η ↔ Hit_d Z f (j.eval η) := by
   have word (s a k : Z2.num_l 𝒩) := word_sat_m (((η.pushBound s).pushBound a).pushBound k) B hf
     (.bvar .here) (.bvar (.there .here))
@@ -145,20 +145,20 @@ theorem hit_sat_m (η : Env 𝒩 Γ Δ) (T B : Variable Δ S) {Z f : Nat → Boo
   · rintro ⟨k, eq⟩
     exact ⟨fst_l (j.eval η), snd_l (j.eval η), k, pair_unpair_l _, eq.symm⟩
 
-private theorem some_hit_m (η : Env 𝒩 Γ Δ) (T B : Variable Δ S) {Z f : Nat → Bool}
-    (hz : ∀ i, (η.freeVal T).val i ↔ Z i=true) (hf : ∀ i, (η.freeVal B).val i ↔ f i=true) :
+private theoremₛ some_hit_m (η T B) ..
+    (hz hf) :
     (Formula.existsE N (hit_m T B (.bvar .here))).satisfies η ↔ ∃ j, Hit_d Z f j :=
   exists_congr (fun j => hit_sat_m (η.pushBound (show Z2.num_l 𝒩 from j)) T B hz hf _)
 
-private theorem bounded_hit_m (η : Env 𝒩 Γ Δ) (T B : Variable Δ S) {Z f : Nat → Bool}
-    (hz : ∀ i, (η.freeVal T).val i ↔ Z i=true) (hf : ∀ i, (η.freeVal B).val i ↔ f i=true) (t : Num_m Γ Δ) :
+private theoremₛ bounded_hit_m (η T B) ..
+    (hz hf) (t : Num_m Γ Δ) :
     (ex_lt_m t (hit_m T B (.bvar .here))).satisfies η ↔ ∃ j : Nat, Nat.lt j (t.eval η) ∧ Hit_d Z f j :=
   (ex_lt_sat_m η _ _).trans (exists_congr (fun j => and_congr Iff.rfl
     (hit_sat_m (η.pushBound (show Z2.num_l 𝒩 from j)) T B hz hf _)))
 
 variable {F : (Nat → Bool) → Prop} (hF : ∃ X, F X)
 
-private theorem over_sets_m (η : Env (omega_l hF) [] Δ) {p : OpenFormula τ (S :: Δ)} {R : (Nat → Bool) → Prop}
+private theoremₛ over_sets_m (η : Env (omega_l hF) [] Δ) {p : OpenFormula τ (S :: Δ)} {R : (Nat → Bool) → Prop}
     (law : ∀ (B : Z2.set_l (omega_l hF)) (f : Nat → Bool), (∀ i, B.val i ↔ f i=true) →
       (p.satisfies (η.pushFree B) ↔ R f)) : (p.forallFreeTop S).satisfies η ↔ ∀ f, F f → R f := by
   rw [Formula.satisfies_forallFreeTop]
@@ -167,14 +167,14 @@ private theorem over_sets_m (η : Env (omega_l hF) [] Δ) {p : OpenFormula τ (S
   obtain_dep ⟨f, hf, ef⟩ := B.property
   balance [Iff.mpr, law, h]
 
-private theorem cover_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
+private theoremₛ cover_sat_m (η : Env (omega_l hF) [] [S]) {Z}
     (hz : ∀ i, (η.freeVal .here).val i ↔ Z i=true) : cover_m.satisfies η ↔ ∀ f, F f → ∃ j, Hit_d Z f j := by
   apply over_sets_m hF η
   intro B f hf
   balance [some_hit_m]
 
-private theorem finite_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
-    (hz : ∀ i, (η.freeVal .here).val i ↔ Z i=true) :
+private theoremₛ finite_sat_m (η) ..
+    (hz) :
     finite_m.satisfies η ↔ ∃ n, ∀ f, F f → ∃ j < n, Hit_d Z f j := by
   rw [finite_m, Formula.satisfies_existsFreeTop]
   apply exists_congr
@@ -183,12 +183,12 @@ private theorem finite_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
   intro B f hf
   balance [bounded_hit_m]
 
-theorem compact_iff_m : compact_m.TrueIn (omega_l hF) ↔ Compact_d F := by
+theoremₛ compact_iff_m : compact_m.TrueIn (omega_l hF) ↔ Compact_d F := by
   refine_balance [over_sets_m]
   intro B f hf
   balance [imp_congr, cover_sat_m, finite_sat_m]
 
-theorem omega_wkl_compact_iff_m : Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ↔
+theoremₛ omega_wkl_compact_iff_m : Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ↔
     Theory.Models (omega_l hF) Logic.Arithmetic.RCA0.Cantor.theory_m := by
   constructor
   · intro hw

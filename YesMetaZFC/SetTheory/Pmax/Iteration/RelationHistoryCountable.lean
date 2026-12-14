@@ -18,9 +18,9 @@ local_alias "kp" => ZF.modelsKP (ZFC.models_zf_l C)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))
 
 include C in
-theorem il_root_edge_l {α z T : M.Domain} (order : It_order_d α T)
+theoremₛ il_root_edge_l {α z T} (order : It_order_d α T)
     (linear : ∀ j i, M.mem i α → M.mem j i → Rd_entry_d j i T)
-    (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z) {i : M.Domain} (hi : M.mem i α) :
+    (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z) {i} (hi : M.mem i α) :
     Rd_entry_d z i T := by
   by_cases ne : ∃ x, M.mem x i
   · balance [linear, ((order.ordinal.mem hi).empty_mem_of_nonempty kp ne empty)]
@@ -29,29 +29,20 @@ theorem il_root_edge_l {α z T : M.Domain} (order : It_order_d α T)
 
 /-- 可数长原迭代的每一行都可数。
     后继取实际商投影的基数界，极限取原极限腿覆盖，不要求中间行良基。 -/
-theorem il_input_rows_countable_l {ω α T Q G z c X R κ J H : M.Domain}
+theoremₛ il_input_rows_countable_l {ω α T Q G z c X R κ J H}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ j i, M.mem i α → M.mem j i → Rd_entry_d j i T)
-    (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z)
+    (linear hz empty)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c X R) (κX : M.mem κ X) (JX : M.mem J X)
     (kX : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)
     (sizeα : M.CardinalLessOrEqual I α ω) (sizeX : M.CardinalLessOrEqual I X ω) :
     ∀ i a Y S, M.mem i α → Rd_entry_d i a Q → Smdl_d I a Y S → M.CardinalLessOrEqual I Y ω := by
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => Q),fun _ => ω⟩
-  let φ : UnarySchema 2 := {code := closedₛ il_row_count_m (.bound 1) (.bound 2) .newest}
-  have read i : φ.denote ρ i ↔
-      ∀ a Y S, Rd_entry_d i a Q → Smdl_d I a Y S → M.CardinalLessOrEqual I Y ω :=
-    readₛ il_row_count_sat_l kp (ρ.push i) ..
+  let stage i := ∀ a Y S, Rd_entry_d i a Q → Smdl_d I a Y S → M.CardinalLessOrEqual I Y ω
   intro i a Y S hi ia ms
-  apply (read i).mp ?_ a Y S ia ms
-  obtain_dep ⟨Bad,bad⟩ := ZF.separation_exists_d Z φ.neg ρ i
-  refine (diag.order.ordinal.mem hi).inductionWithin (fun j => φ.denote ρ j) ⟨Bad,?_⟩ ?_
-  · intro j
-    simpa only [UnarySchema.neg,schema_eval,Formula.satisfies_neg_iff] using bad j
+  obtainₛ Bad, bad := ⟪j ∈ i | ¬ Il_row_count_d(ω, Q, j)⟫
+  refine (diag.order.ordinal.mem hi).inductionWithin stage ⟨Bad, bad⟩ ?_ a Y S ia ms
   · intro j ord hj ih
     have jα := hj.elim (fun eq => eq ▸ hi) (diag.order.ordinal.transitive i hi j)
-    apply (read j).mpr
     intro a B V ja dst
     rcases ord.classify Z.1 with e | ⟨k,_,step⟩ | lim
     · have eq := Z.1.eq_of_same_members j z (fun x => iff_of_false (e x) (empty x))
@@ -72,16 +63,16 @@ theorem il_input_rows_countable_l {ω α T Q G z c X R κ J H : M.Domain}
       have localKP := mp.native_models_l Z hw src mid kX
       obtain_dep ⟨data,_⟩ := (il_rel_data0_iff_l Z mid localKP.1).mpr power
       exact ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
-        (data.countable_l Z hw ((read k).mp (ih k jk) b D W kb mid)) bij.1.1 bij.2
+        (data.countable_l Z hw (ih k jk b D W kb mid)) bij.1.1 bij.2
     · obtain_dep ⟨P,cone,_⟩ := il_input_limit_l Z diag linear limits jα lim ja dst
         (fun _ _ h => h) (fun _ _ _ h => h)
       have sub := diag.order.ordinal.transitive.memberSubset jα
-      obtain_dep ⟨f,fi⟩ := ZF.exists_inclusionInjection Z I sub
+      obtainₛ f, fi := ⟪j ↪ α⟫ using I via sub
       obtain_dep ⟨g,gi⟩ := sizeα
       have size := ZF.exists_compositionInjection Z I fi gi
       exact cone.countable_l C hw diag sub size (fun k b D W kj kb pair => by
         obtain_dep ⟨D',W',mb⟩ := diag.models k b kb
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair mb.1
-        exact (read k).mp (ih k kj) b D W kb mb)
+        exact ih k kj b D W kb mb)
 
 end YesMetaZFC.SetTheory.Pmax

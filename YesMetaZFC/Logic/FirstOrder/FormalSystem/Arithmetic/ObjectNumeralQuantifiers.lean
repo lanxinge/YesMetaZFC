@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 universe u v
 
-theorem map_prepend {α : Type u} {β : Type v} (f : α → β) (first : α) (rest : Nat → α) :
+theoremₛ map_prepend {α : Type u} {β : Type v} (f : α → β) (first : α) (rest : Nat → α) :
     (fun i => f (ObjectCodeInstantiation.prepend first rest i)) =
       ObjectCodeInstantiation.prepend (f first) (fun i => f (rest i)) := by
   funext i; cases i <;> rfl

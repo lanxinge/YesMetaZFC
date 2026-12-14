@@ -21,14 +21,14 @@ private set_predicate Ra_mp_row_d / ra_mp_row_m (B ρ X J ω e q z) in M using k
     kpair0_sat_l(u,n,b) ∧ kpair0_sat_l(v,j,c) ∧ kpair0_sat_l(w,x,d) ∧
     rd_entry0_sat_l(u,c,J) ∧ rd_entry0_sat_l(v,d,J) ∧ rd_entry0_sat_l(w,z,J)⟫
 
-private theorem ra_mp_row_delta_l {d} (B ρ X J ω e q z : Term d) : (ra_mp_row_m B ρ X J ω e q z).IsDelta0 := by
+private theoremₛ ra_mp_row_delta_l {d} (B ρ X J ω e q z : Term d) : (ra_mp_row_m B ρ X J ω e q z).IsDelta0 := by
   apply Formula.IsDelta0.conj (.mem ..)
   repeat apply Formula.IsDelta0.existsMem
   exact .conj (kpair0_delta_l ..) <| .conj (kpair0_delta_l ..) <| .conj (ra_ff_delta_l ..) <|
     .conj (kpair0_delta_l ..) <| .conj (kpair0_delta_l ..) <| .conj (kpair0_delta_l ..) <|
     .conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
-private theorem Ra_mp_row_d.inject_l (Z : M.Models ZF) {B ρ X J ω e q q' z : M.Domain}
+private theoremₛ Ra_mp_row_d.inject_l (Z : M.Models ZF) {B ρ X J ω e q q' z}
     (hw : M.IsOmega ω) (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) J X ρ)
     (h : Ra_mp_row_d B ρ X J ω e q z) (h' : Ra_mp_row_d B ρ X J ω e q' z) : q = q' := by
   obtain_dep ⟨_,x,_,t,_,j,_,s,_,n,nw,l,_,H,_,b,_,c,_,d,_,u,_,v,_,w,_,kq,kt,fold,ku,kv,kw,uc,vd,wz⟩ := h
@@ -51,8 +51,8 @@ private theorem Ra_mp_row_d.inject_l (Z : M.Models ZF) {B ρ X J ω e q q' z : M
   subst t'
   balance [kpair_unique_l, Z.1]
 
-private theorem ra_mp_legal_l (Z : M.Models ZF) {ω A β B ρ X J e q x t j s n : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B)
+private theoremₛ ra_mp_legal_l (Z) {ω A β B ρ X J e q x t j s n}
+    (hw) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B)
     (lim : M.IsLimitOrdinal ρ) (zero : Num_d 0 e)
     (hX : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP Z)) X ρ ρ)
     (f : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) J X ρ)
@@ -87,9 +87,9 @@ private theorem ra_mp_legal_l (Z : M.Models ZF) {ω A β B ρ X J e q x t j s n 
     c,cr,d,dr,u,uX,v,vX,w,wX,kq,kt,fold,ku,kv,kw,uc,vd,wz⟩
 
 /-- 缺失主码的序数界是该层第一投影的上界。 -/
-theorem Ra_mc_d.projectum_le_l (Z : M.Models ZF) {ω A α e Y R ρ u Q σ : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R) (lim : M.IsLimitOrdinal ρ)
+theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
+    (hw) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R) (lim)
     (uY : M.mem u Y) (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q) (missing : ¬ M.mem Q Y)
     (hσ : Ra_pr1_d (ZF.modelsKP Z) ω e Y σ) : M.MemberSubset σ ρ := by
   let k := ZF.modelsKP Z

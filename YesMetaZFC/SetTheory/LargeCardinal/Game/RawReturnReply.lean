@@ -17,9 +17,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 第一同池及实际逆图供应所有回拉；第二 cert 只解包一次。 -/
-theorem Tg_image_at_d.return_reply_l
-    {Ω c₀ X₀ R₀ c N R d P S q zp L₀ l₀ U₀ V₀ Γ₀ g₀ B₀ t₀ B k
-      wp η C Ls Js Os Zs Ds ps Vs Ws qs d₃ Z T j₃ q₃ p₃ : M.Domain}
+theoremₛ Tg_image_at_d.return_reply_l
+    {Ω c₀ X₀ R₀ c N R d P S q zp L₀ l₀ U₀ V₀ Γ₀ g₀ B₀ t₀ B k wp η C Ls Js Os Zs Ds ps Vs Ws qs d₃ Z T j₃ q₃ p₃}
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (mp : Smdl_d I d P S)
     (native : (smdl_structure_l I (R := S) mp.2.1).Models ZF)

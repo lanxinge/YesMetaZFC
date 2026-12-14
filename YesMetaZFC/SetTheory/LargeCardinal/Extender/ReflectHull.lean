@@ -20,7 +20,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_reflect_hull_l {ω : M.Domain} (hω : M.IsOmega ω) {n m}
+theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
     (v : Fin n → M.Domain) (φ : Formula 1 m) (hφ : φ.FreeClosed) :
     ∃ B R b K U S u J C V π,
       Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S ∧ Smem_d I b B R ∧ Smem_d I u U S ∧
@@ -39,8 +39,8 @@ theorem ep_reflect_hull_l {ω : M.Domain} (hω : M.IsOmega ω) {n m}
   obtain_dep ⟨J, seq⟩ := ZF.fseq_space_exists_l I hZF hω ω
   obtain_dep ⟨S, target⟩ := ep_regular_source_l hZFC hω above regular outer above (fun _ h => h) seq
   obtain_dep ⟨u, mu⟩ := target.code
-  obtain ⟨A₀, seed⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) ω P
-  obtain_dep ⟨id, identity⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ A₀, seed := ⟪ω ∪ P⟫
+  obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
   have small := ZF.countable_union_two_l I hZF hω ⟨id, identity.1⟩
     (ZF.finite_countable_l I hZF hω finite) seed
   have inside x (hx : M.mem x A₀) : M.mem x U :=
@@ -53,7 +53,7 @@ theorem ep_reflect_hull_l {ω : M.Domain} (hω : M.IsOmega ω) {n m}
   have param i : ∃ x, Rd_entry_d x (w i) π :=
     preimage (w i) ((seed (w i)).mpr (Or.inr ((pset (w i)).mpr ⟨i, rfl⟩)))
   have rel x y a c (hx : Rd_entry_d x a π) (hy : Rd_entry_d y c π) := hj.member_l I hZF hω mb mu hx hy
-  obtain_dep ⟨W, ws⟩ := KP.exists_insert (ZF.modelsKP hZF) ω ω
+  obtainₛ W, ws := ⟪ω ∪ {ω}⟫
   have wt : M.TransitiveSet W := by
     intro x hx y hy
     apply (ws y).mpr

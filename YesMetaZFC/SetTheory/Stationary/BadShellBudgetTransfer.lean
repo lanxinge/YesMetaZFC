@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinRows
 import YesMetaZFC.SetTheory.Stationary.BadShellCommonBudget
 import YesMetaZFC.SetTheory.Stationary.BadShellWindow
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际坏壳预算在带谓词强嵌入下的运输 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -10,12 +10,12 @@ universe u
 variable {M : Structure.{u}}
 
 section
-private theorem bh_power_closed_l : (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
+private theoremₛ bh_power_closed_l : (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isPowerSet, Definitional.Formula.FreeClosed]
 
 attribute [local simp] wd_pure_closed_l bh_power_closed_l wd_budget_m_freeClosed
 
-private theorem bh_pure_bind_sat_l {n k} (φ : {body : Formula 1 n // body.FreeClosed})
+private theoremₛ bh_pure_bind_sat_l {n k} (φ : {body : Formula 1 n // body.FreeClosed})
     (ρ : Env M k) (o : Term k) (v : Fin n → Term k) :
     Formula.satisfies ρ ((wd_pure_m φ.val).bind v) ↔
       Formula.satisfies (⟨fun i => (v i).eval ρ, fun _ => o.eval ρ⟩ : Env M n) (wd_pure_m φ.val) :=
@@ -55,7 +55,7 @@ private set_predicate Bh_budget_fields_d / bh_budget_source_m (ω t z) bound in 
 
 end
 
-private theorem bh_budget_source_closed_l : bh_budget_source_m.FreeClosed := bh_budget_source_m_freeClosed
+private theoremₛ bh_budget_source_closed_l : bh_budget_source_m.FreeClosed := bh_budget_source_m_freeClosed
 
 private noncomputable def Bh_budget_native_d (_hZF : M.Models ZF) {X : M.Domain}
     (nn : Nonempty {x // M.mem x X}) (native : (rt_model_l X nn).Models ZF)
@@ -75,7 +75,7 @@ private noncomputable def Bh_budget_native_d (_hZF : M.Models ZF) {X : M.Domain}
       Ct_cond_d J ω W c ∧ Ft_le_d (M := 𝒩) c B ∧ Ft_le_d (M := 𝒩) c b
 
 set_option maxHeartbeats 700000 in
-private theorem bh_budget_source_sat_l (hZF : M.Models ZF) {X A d R : M.Domain}
+private theoremₛ bh_budget_source_sat_l (hZF : M.Models ZF) {X A d R}
     (hX : M.TransitiveSet X) (h : Spred_d (kp_pair_l (ZF.modelsKP hZF)) d X A R)
     (nn : Nonempty {x // M.mem x X}) (native : (rt_model_l X nn).Models ZF)
     (z t ω : (rt_model_l X nn).Domain) :
@@ -95,7 +95,7 @@ private theorem bh_budget_source_sat_l (hZF : M.Models ZF) {X A d R : M.Domain}
     exact h n hn β γ K W U E B S a.1 a.2.1 a.2.2.1 a.2.2.2.1 a.2.2.2.2.1 a.2.2.2.2.2.1 a.2.2.2.2.2.2
 
 set_option maxHeartbeats 500000 in
-private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z t ω a : M.Domain}
+private theoremₛ bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z t ω a}
     (hω : M.IsOmega ω) (hωX : M.mem ω X) (hz : M.mem z X) (ht : M.mem t X)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X)
     (limit : M.IsLimitOrdinal δ)
@@ -109,7 +109,7 @@ private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z 
       ∀ β γ, M.PairMember I β γ f →
         M.mem β γ ∧ ∃ W, V_d I γ W ∧ M.mem a W ∧
           ∀ n D, M.PairMember I n D F → Bh_budget_window_d I ω β X D W)
-    (nn : Nonempty {x // M.mem x X}) (native : (rt_model_l X nn).Models ZF) :
+    (nn native) :
     Bh_budget_native_d (ZFC.models_zf_l hZFC) nn native A ⟨z,hz⟩ ⟨t,ht⟩ ⟨ω,hωX⟩ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -173,12 +173,12 @@ private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z 
 
 set_option maxHeartbeats 700000 in
 /-- 同一实际强嵌入产生有界共同加强；结论保留该嵌入供捕获壳的反证使用。 -/
-theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
-    (hω : M.IsOmega ω)
+theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
+    (hω)
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X)
     (ha : M.mem a X)
-    (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) F ω J)
+    (fn)
     (tasks : let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
       ∀ n D, M.PairMember I n D F → Ct_predense_d I ω X D) :
     let hZF := ZFC.models_zf_l hZFC

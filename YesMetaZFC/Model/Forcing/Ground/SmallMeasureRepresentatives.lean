@@ -25,19 +25,19 @@ private set_predicate Sm_value_fill_d / sm_value_fill_m (b t Q p d a v) in M usi
     (Formula.satisfies_extensionalEq_iff_eq(v,d) ∧ ¬ Sm_defined_d(b,t,Q,p,a))⟫
 
 /-- 小强迫新增的旧载体到旧值域的函数，在一个原测度一集上由地面函数逐点给出。 -/
-theorem sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
-    (hb : G b) {e : M.Domain → (E).Domain} (ei : Function.Injective e)
+theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
+    (hb : G b) {e} (ei : Function.Injective e)
     (ef : ∀ a x, (E).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
-    {D Q μ k : M.Domain} (hμ : M.mem μ κ) (size : M.IsSetInjectionFromTo I k B μ)
+    {D Q μ k} (hμ : M.mem μ κ) (size : M.IsSetInjectionFromTo I k B μ)
     (ultra : FilterZF.Maximal_d (ℳ := M) D U) (complete : Ed_complete_d κ D U)
-    {f : (E).Domain} (ff : (E).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z gen))) f (e D) (e Q)) :
+    {f} (ff : (E).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z gen))) f (e D) (e Q)) :
     ∃ g A, M.IsSetFunctionFromTo I g D Q ∧ M.mem A U ∧
       ∀ a v, M.mem a A → Rd_entry_d a v g → Rd_entry_d (e a) (e v) f := by
   classical
   let kp := ZF.modelsKP Z
   have ZE := preserves_zf_l O Z gen
-  obtain_dep ⟨S,prod⟩ := ZF.exists_cartesianProduct Z I D Q
+  obtainₛ S, prod := ⟪D × Q⟫ using I
   have pE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) e ei ef prod
   obtain ⟨t,trace⟩ := sm_trace_l O gen hb ei ec (D := S) (X := f) (by
     intro w hw
@@ -61,14 +61,10 @@ theorem sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     let φ : BinarySchema 4 := {code := closedₛ (sm_cover_row_m (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest)}
     have spec p A : φ.denote ρ p A ↔ Sm_cover_row_d b t Q U p A := readₛ sm_cover_row_sat_l Z.1 ..
-    obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z D
+    obtainₛ P, power := ⟪𝒫(D)⟫
     obtain_dep ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := B) (Y := U) (fun p _ => by
-      let ξ : Env M 4 := ⟨fun i => [p,Q,t,b].get i,fun _ => b⟩
-      let ψ : UnarySchema 4 := {code := closedₛ (sm_defined_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-      obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z ψ ξ D
-      have val a : M.mem a A ↔ M.mem a D ∧ Sm_defined_d b t Q p a :=
-        (sep a).trans (and_congr_right fun _ => readₛ sm_defined_sat_l Z.1 (ξ.push a) ..)
-      obtain_dep ⟨C,comp⟩ := KP.difference_exists_d kp A D
+      obtainₛ A, val := ⟪a ∈ D | Sm_defined_d(b, t, Q, p, a)⟫
+      obtainₛ C, comp := ⟪z ∈ D | z ∉ A⟫
       rcases FilterZF.maximal_decides_d kp power ultra (fun a ha => ((val a).mp ha).1) comp with aU | cU
       · exact ⟨D,ultra.1.2.1,(spec p D).mpr (.inl ⟨A,aU,fun a ha => ((val a).mp ha).2⟩)⟩
       · exact ⟨C,cU,(spec p C).mpr (.inr (fun a ha h => ((comp a).mp ha).2
@@ -85,25 +81,23 @@ theorem sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
   obtain_dep ⟨p,hp,A,aU,all⟩ := large
   obtain_dep ⟨a,aa⟩ := ultra.2.1 A aU
   obtain_dep ⟨d,dQ,_⟩ := all a aa
-  let ρ : Env M 5 := ⟨fun i => [d,p,Q,t,b].get i,fun _ => b⟩
-  let φ : BinarySchema 5 := {code := closedₛ (sm_value_fill_m (.bound 6) (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat a v : φ.denote ρ a v ↔ Sm_value_fill_d b t Q p d a v := readₛ sm_value_fill_sat_l CM ..
-  obtain_dep ⟨g,fg,law⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := Q)
-    (fun a _ => by
-      by_cases h : Sm_defined_d b t Q p a
-      · obtain_dep ⟨v,vQ,av⟩ := h
-        exact ⟨v,(sat a v).mpr (.inl ⟨vQ,av⟩)⟩
-      · exact ⟨d,(sat a d).mpr (.inr ⟨rfl,h⟩)⟩)
-    (fun a _ v v' hv hv' => by
-      rcases (sat a v).mp hv with ⟨vQ,av⟩ | ⟨rfl,no⟩ <;>
-        rcases (sat a v').mp hv' with ⟨vQ',av'⟩ | ⟨rfl,no'⟩
-      · exact ei (ff.1.2 (e a) (e v) (e v') (hit p hp a v av) (hit p hp a v' av'))
-      · exact (no' ⟨v,vQ,av⟩).elim
-      · exact (no ⟨v',vQ',av'⟩).elim
-      · rfl)
-    (fun a v _ hv => ((sat a v).mp hv).elim And.left (fun h => h.1.symm ▸ dQ))
-  exact ⟨g,A,fg,aU,fun a v aa av => ((sat a v).mp ((law a v).mp av).2).elim
+  obtainₛ g, fg, law := ⟪a ∈ D ↦ v ∈ Q | Sm_value_fill_d(b, t, Q, p, d, a, v)⟫ using I
+  case total =>
+    intro a _
+    by_cases h : Sm_defined_d b t Q p a
+    · obtain_dep ⟨v,vQ,av⟩ := h
+      exact ⟨v,(.inl ⟨vQ,av⟩)⟩
+    · exact ⟨d,(.inr ⟨rfl,h⟩)⟩
+  case unique =>
+    intro a _ v v' hv hv'
+    rcases hv with ⟨vQ,av⟩ | ⟨rfl,no⟩ <;>
+      rcases hv' with ⟨vQ',av'⟩ | ⟨rfl,no'⟩
+    · exact ei (ff.1.2 (e a) (e v) (e v') (hit p hp a v av) (hit p hp a v' av'))
+    · exact (no' ⟨v,vQ,av⟩).elim
+    · exact (no ⟨v',vQ',av'⟩).elim
+    · rfl
+  case bound => exact fun a v _ hv => hv.elim And.left (fun h => h.1.symm ▸ dQ)
+  exact ⟨g,A,fg,aU,fun a v aa av => (((law a v).mp av).2).elim
     (fun h => hit p hp a v h.2) (fun h => (h.2 (all a aa)).elim)⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -17,7 +17,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
-theorem rt_h_kpi_l {τ H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ rt_h_kpi_l {τ H} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal τ) (wt : M.mem ω τ) (hh : H_d I τ H)
     (ne : Nonempty {x // M.mem x H}) : (rt_model_l H ne).Models KPi := by
   have tr := ZF.h_transitive_l I Z hh
@@ -35,13 +35,13 @@ variable (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
   (pred : ∀ x, M.mem x F → M.MemberSubset x κ) (oa : M.IsOrdinal a) (lx : Ja_value_d F a X)
 include hw inf ok km pred oa lx
 
-theorem ja_cardinal_bound_l (am : M.CardinalLessOrEqual I a μ) : M.CardinalLessOrEqual I X μ := by
+theoremₛ ja_cardinal_bound_l (am : M.CardinalLessOrEqual I a μ) : M.CardinalLessOrEqual I X μ := by
   obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨r, or', kr⟩ := KP.ordinal_successor_l k ok
-  obtain_dep ⟨U, hu⟩ := KP.exists_unionOfTwo k b r
-  obtain_dep ⟨T, ht⟩ := KP.exists_unionOfTwo k U ω
-  obtain_dep ⟨E, he⟩ := KP.exists_insert k T ω
-  obtain_dep ⟨P, hp⟩ := KP.exists_insert k E F
+  obtainₛ U, hu := ⟪b ∪ r⟫
+  obtainₛ T, ht := ⟪U ∪ ω⟫
+  obtainₛ E, he := ⟪T ∪ {ω}⟫
+  obtainₛ P, hp := ⟪E ∪ {F}⟫
   have succ {x y} (s : M.SuccessorOf y x) (xm : M.CardinalLessOrEqual I x μ) :=
     ZF.infinite_insert_l I Z hw inf xm (S := y) (a := x) (fun z => (s z).trans
       (or_congr_right ⟨Z.1.eq_of_same_members z x, fun e => e ▸ fun _ => Iff.rfl⟩))
@@ -73,10 +73,10 @@ theorem ja_cardinal_bound_l (am : M.CardinalLessOrEqual I a μ) : M.CardinalLess
   have yb := h.trans Y.val Y.property
   have eq := ja_value_unique_l K (ja_value_congr_l K oa image (fun x hx => same x (yb x hx))) lx
   obtain_dep ⟨_, f⟩ := small
-  obtain_dep ⟨_, i⟩ := ZF.exists_inclusionInjection Z I yb
+  obtainₛ _, i := ⟪Y.val ↪ B⟫ using I via yb
   exact eq ▸ ZF.exists_compositionInjection Z I i f
 
-theorem ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y : M.Domain}
+theoremₛ ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y}
     (ob : M.IsOrdinal b) (ly : Ja_value_d F b Y) (ky : M.mem κ Y) :
     ∀ x, M.mem x Y → M.MemberSubset x κ → M.mem x X := by
   intro x xy xk
@@ -87,12 +87,12 @@ theorem ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y : M.D
     · exact eq ▸ fun _ h => h
     · exact oa.transitive c ca
     · have at' : M.MemberSubset a T := fun i hi => ja_value_ordinals_l K oc lt i (oc.transitive a ac i hi)
-      obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection Z I at'
+      obtainₛ _, f := ⟪a ↪ T⟫ using I via at'
       obtain_dep ⟨_, g⟩ := small
       exact (large (ZF.exists_compositionInjection Z I f g)).elim
   balance [ja_value_mono_l K]
 
-theorem ja_large_step_l (kx : M.mem κ X) (big : ¬ M.CardinalLessOrEqual I X μ) :
+theoremₛ ja_large_step_l (kx : M.mem κ X) (big : ¬ M.CardinalLessOrEqual I X μ) :
     ∃ b Y, M.SuccessorOf b a ∧ Ja_value_d F b Y ∧ ∀ x, M.mem x Y → M.MemberSubset x κ → M.mem x X := by
   obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K F b

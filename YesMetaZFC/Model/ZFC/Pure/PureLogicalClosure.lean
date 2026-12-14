@@ -24,7 +24,7 @@ noncomputable def baseCondition : Formula S [] [s] := base_logical_axiom_conditi
 noncomputable def baseMember : Formula ℒ [] [setSort] := openFormula PureAllSchemaStage.interpretation baseCondition
 noncomputable def baseGraph : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension baseMember
 
-theorem base_condition_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
+theoremₛ base_condition_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
     (h : baseCondition.satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s])) :
     membership ℳ code (PureNaturalInduction.omega hℳ) := by
   change membership ℳ code (PureAllSchemaStage.oldValue hℳ .implicationDistribution) ∨
@@ -53,16 +53,16 @@ theorem base_condition_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier
   · balance [PureAllSchemaStage.member_bounded]
   · balance [PureAllSchemaStage.old_member_bounded]
 
-theorem base_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
+theoremₛ base_bounded (hℳ code)
     (h : baseMember.satisfies (templateEnv (.cons code .nil))) : membership ℳ code (PureNaturalInduction.omega hℳ) := by
   balance [base_condition_bounded, Iff.mp, openFormula_correct, PureAllSchemaStage.realizes]
 
-theorem base_functional (hℳ : Theory.Models ℳ theory) :
+theoremₛ base_functional (hℳ) :
     ∃ output : Carrier ℳ, baseGraph.satisfies (templateEnv (.cons output .nil)) ∧
       ∀ other, baseGraph.satisfies (templateEnv (.cons other .nil)) → other = output := by
   balance [PureSeparation.bounded_functional, base_bounded]
 
-theorem base_correct (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
+theoremₛ base_correct (hℳ) (output : Carrier ℳ) :
     baseGraph.satisfies (templateEnv (.cons output .nil)) ↔
       ∀ code, membership ℳ code output ↔ baseCondition.satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s]) := by
   apply (PureFunctionDefinitions.comprehension_correct baseMember .nil output).trans
@@ -80,22 +80,22 @@ noncomputable def Closure (hℳ : Theory.Models ℳ theory) (source index target
     (templateEnv (.cons source (.cons index (.cons target .nil))) : Env (E hℳ).model [] [s,s,s])
 
 /-- 生成步骤的语义先在抽象源结构中化简。 -/
-theorem generation_satisfaction (𝒩 : Structure.{0,0,0,x} S) (state code : 𝒩.Carrier s) :
+theoremₛ generation_satisfaction (𝒩 : Structure.{0,0,0,x} S) (state code : 𝒩.Carrier s) :
     generation.satisfies (templateEnv (.cons code (.cons state .nil)) : Env 𝒩 [] [s,s]) ↔
       baseCondition.satisfies (templateEnv (.cons code .nil) : Env 𝒩 [] [s]) ∨
         ∃ source index, 𝒩.relInterp .membership (.cons source (.cons state .nil)) ∧
           closureSource.satisfies (templateEnv (.cons source (.cons index (.cons code .nil))) : Env 𝒩 [] [s,s,s]) := by
   rfl
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (state code : Carrier ℳ) :
+theoremₛ body_correct (hℳ) (state code : Carrier ℳ) :
     PureLeastFixedPoint.Holds body .nil state code ↔
       baseCondition.satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s]) ∨
         ∃ source index, membership ℳ source state ∧ Closure hℳ source index code := by
   apply (openFormula_correct (E hℳ) (PureAllSchemaStage.realizes hℳ) generation (.cons code (.cons state .nil))).trans
   balance [generation_satisfaction]
 
-theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
-    (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (code : Carrier ℳ) :
+theoremₛ body_mono (hℳ) (first second : Carrier ℳ)
+    (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (code) :
     PureLeastFixedPoint.Holds body .nil first code → PureLeastFixedPoint.Holds body .nil second code := by
   intro h
   refine_balance [Iff.mpr, body_correct]
@@ -103,10 +103,10 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
   · exact Or.inl h
   · exact Or.inr ⟨source,index,by balance [hSubset] ,hClosure⟩
 
-theorem syntax_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
+theoremₛ syntax_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues PureAllSchemaStage.interpretation args = mapValues PureSyntaxStage.interpretation args := rfl
 
-theorem universal_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
+theoremₛ universal_bounded (hℳ code) :
     membership ℳ ((universal_formula_code_term (.fvar .here)).eval (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s])) (PureNaturalInduction.omega hℳ) := by
   let claim : Formula S [] [s] := membership_formula (universal_formula_code_term (.fvar .here)) omega_term
   have hOld : claim.satisfies (templateEnv (.cons code .nil) : Env (PureSyntaxStage.expansion hℳ).model [] [s]) := by
@@ -126,7 +126,7 @@ theorem universal_bounded (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
   change membership ℳ _ ((PureAllSchemaStage.expansion hℳ).function .omega .nil) at hResult
   exact PureAllSchemaStage.omega_eq hℳ ▸ hResult
 
-theorem closure_witness (𝒩 : Structure.{0,0,0,x} S) (source index target : 𝒩.Carrier s)
+theoremₛ closure_witness (𝒩) (source index target : 𝒩.Carrier s)
     (h : closureSource.satisfies (templateEnv (.cons source (.cons index (.cons target .nil))) : Env 𝒩 [] [s,s,s])) :
     ∃ code, target = (universal_formula_code_term (.fvar .here)).eval (templateEnv (.cons code .nil) : Env 𝒩 [] [s]) := by
   change (∃ code, _ ∧ (_ ∧ target = (universal_formula_code_term (.fvar .here)).eval
@@ -134,27 +134,27 @@ theorem closure_witness (𝒩 : Structure.{0,0,0,x} S) (source index target : �
   obtain_dep ⟨code,_,_,hEq⟩ := h
   exact ⟨code,hEq⟩
 
-theorem closure_bounded (hℳ : Theory.Models ℳ theory) (source index target : Carrier ℳ)
+theoremₛ closure_bounded (hℳ) (source index target : Carrier ℳ)
     (h : Closure hℳ source index target) : membership ℳ target (PureNaturalInduction.omega hℳ) := by
   obtain ⟨code,rfl⟩ := closure_witness (E hℳ).model source index target h
   balance [universal_bounded]
 
-theorem body_bounded (hℳ : Theory.Models ℳ theory) (state code : Carrier ℳ)
+theoremₛ body_bounded (hℳ state code)
     (h : PureLeastFixedPoint.Holds body .nil state code) : membership ℳ code (PureNaturalInduction.omega hℳ) := by
   rcases (body_correct hℳ state code).mp h with h | ⟨source,index,_,hClosure⟩
   · balance [base_condition_bounded]
   · balance [closure_bounded]
 
-theorem logical_functional (hℳ : Theory.Models ℳ theory) :
+theoremₛ logical_functional (hℳ) :
     ∃ output : Carrier ℳ, logicalGraph.satisfies (templateEnv (.cons output .nil)) ∧
       ∀ other, logicalGraph.satisfies (templateEnv (.cons other .nil)) → other = output := by
   balance [PureLeastFixedPoint.functional, body_bounded]
 
-theorem logical_fixed (hℳ : Theory.Models ℳ theory) {output : Carrier ℳ}
-    (h : logicalGraph.satisfies (templateEnv (.cons output .nil))) (code : Carrier ℳ) :
+theoremₛ logical_fixed (hℳ) {output : Carrier ℳ}
+    (h : logicalGraph.satisfies (templateEnv (.cons output .nil))) (code) :
     membership ℳ code output ↔ generation.satisfies (templateEnv (.cons code (.cons output .nil)) : Env (E hℳ).model [] [s,s]) :=
   ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalInduction.omega hℳ) (body_bounded hℳ) (body_mono hℳ) h).1 code).trans
     (openFormula_correct (E hℳ) (PureAllSchemaStage.realizes hℳ) generation (.cons code (.cons output .nil)))
 
-theorem dependencies_covered : formulaCovered PureAllSchemaStage.functionCovered PureAllSchemaStage.relationCovered generation = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureAllSchemaStage.functionCovered PureAllSchemaStage.relationCovered generation = true := rfl
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureLogicalClosure

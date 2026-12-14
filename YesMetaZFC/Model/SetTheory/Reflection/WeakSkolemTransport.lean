@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 默认点也沿图映射时，有限参数的对应延伸到全部坐标。 -/
-theorem Smap_assign_d.fill_l {ω n j s t u v f g}
+theoremₛ Smap_assign_d.fill_l {ω n j s t u v f g}
     (h : Smap_assign_d I n j s t) (hj : M.IsSetFunction I j)
     (hu : M.PairMember I u v j) (hf : Senv_fill_d I ω u n s f)
     (hg : Senv_fill_d I ω v n t g) : Smap_assign_d I ω j f g := by
@@ -24,11 +24,11 @@ theorem Smap_assign_d.fill_l {ω n j s t u v f g}
   · exact (hg.2 i y).mpr ⟨hi, Or.inr ⟨hin, hj.2 _ y v hy hu⟩⟩
 
 /-- 有限参数下的公式见证直接由统一满足关系转移。 -/
-theorem Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u v x y}
+theoremₛ Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u v x y}
     (h : Smap_d I ω c d X Y j) (ha : Sformula_d I ω a l F r)
     (hi : M.mem i ω) (hn : M.mem n ω)
     (hs : M.IsSetFunctionFromTo I s n X) (ht : M.IsSetFunctionFromTo I t n Y)
-    (hst : Smap_assign_d I n j s t) (hu : M.PairMember I u v j) (hx : M.PairMember I x y j) :
+    (hst : Smap_assign_d I n j s t) (hu) (hx : M.PairMember I x y j) :
     Ssk_wit_d I ω c X u a i s x ↔ Ssk_wit_d I ω d Y v a i t y := by
   obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
   obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
@@ -41,8 +41,8 @@ theorem Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u v x
         (ssk_wit_decode_l I hZF.1 hn ht hg hg').symm)
 
 /-- 给定一个程序及见证坐标，构造支撑外且不同于该坐标的新变量。 -/
-private theorem wsk_fresh_l (hZF : M.Models ZF) {ω n F i} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) :
+private theoremₛ wsk_fresh_l (hZF) {ω n F i} (hω : M.IsOmega ω)
+    (hF : Sfm_d I ω n F) (hi) :
     ∃ b k, Sbound_d I F b ∧ M.mem k ω ∧ ¬ M.mem k b ∧ k ≠ i := by
   obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
   have upper : ∃ k, M.mem k ω ∧ M.mem b k ∧ M.mem i k := by
@@ -62,8 +62,7 @@ private theorem wsk_fresh_l (hZF : M.Models ZF) {ω n F i} (hω : M.IsOmega ω)
     fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) i (he ▸ hik)⟩
 
 /-- 实际构造 ∀i(φ→i=k)，其新坐标存放指定候选值。 -/
-theorem sfm_atmost_l (hZF : M.Models ZF) {ω n F i r} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hr : M.mem r n) : ∃ k m G l,
+theoremₛ sfm_atmost_l (hZF) {ω n F i r} (hω hF hi) (hr : M.mem r n) : ∃ k m G l,
     M.mem k ω ∧ Sbuild_d I ω n F m G l ∧ ∀ X R E f x q,
       M.IsFunctionSpace I E ω X → M.mem f E → M.mem x X → Senv_update_d I f k x q →
       (Ssat_d I X R E G m l q ↔ ∀ z h, M.mem z X → Senv_update_d I f i z h →
@@ -95,18 +94,15 @@ theorem sfm_atmost_l (hZF : M.Models ZF) {ω n F i r} (hω : M.IsOmega ω)
     balance [Iff.mpr, read, h]
 
 /-- 唯一见证沿任意内部初等图保持；正向使用全称程序，逆向只用单射性。 -/
-theorem Smap_d.wsk_unique_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F r l s t u v x y}
-    (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j)
-    (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (ha : Sformula_d I ω a l F r)
-    (hi : M.mem i ω) (hn : M.mem n ω)
-    (hs : M.IsSetFunctionFromTo I s n X) (ht : M.IsSetFunctionFromTo I t n Y)
-    (hst : Smap_assign_d I n j s t) (hu : M.PairMember I u v j) (hx : M.PairMember I x y j) :
+theoremₛ Smap_d.wsk_unique_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
+    (hω) (h : Smap_d I ω c d X Y j)
+    (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (ha hi hn hs ht hst hu hx) :
     Wsk_unique_d I ω c X u a i s x ↔ Wsk_unique_d I ω d Y v a i t y := by
   have wit {z w} (hz : M.PairMember I z w j) := h.wsk_wit_l I hZF ha hi hn hs ht hst hu hz
   constructor
   · intro H
-    obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-    obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+    obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+    obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
     obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
     obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
     obtain_dep ⟨k, m, G, z, hk, hb, he⟩ := sfm_atmost_l I hZF hω ha.2.1 hi ha.2.2
@@ -133,20 +129,17 @@ theorem Smap_d.wsk_unique_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F r l s 
     exact h.1.2 z x y (he ▸ hzw) hx
 
 /-- 即使目标的唯一值起初未知属于像，存在量词也将它拉回源结构。 -/
-theorem Smap_d.wsk_unique_exists_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F r l s t u v}
-    (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j)
-    (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (ha : Sformula_d I ω a l F r)
-    (hi : M.mem i ω) (hn : M.mem n ω)
-    (hs : M.IsSetFunctionFromTo I s n X) (ht : M.IsSetFunctionFromTo I t n Y)
-    (hst : Smap_assign_d I n j s t) (hu : M.PairMember I u v j) :
+theoremₛ Smap_d.wsk_unique_exists_l (hZF) ..
+    (hω) (h : Smap_d I ω c d X Y j)
+    (hX hY ha hi hn hs ht hst hu) :
     (∃ x, Wsk_unique_d I ω c X u a i s x) ↔ ∃ y, Wsk_unique_d I ω d Y v a i t y := by
   constructor
   · rintro ⟨x, hx⟩
     obtain_dep ⟨y, _, hxy⟩ := h.1.1.2.2 x hx.1
     exact ⟨y, by balance [Iff.mp, h.wsk_unique_l]⟩
   · rintro ⟨y, hy⟩
-    obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-    obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+    obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+    obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
     obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
     obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
     obtain_dep ⟨g', hg', _⟩ := senv_update_exists_l I hZF hgg hi hy.1
@@ -164,12 +157,9 @@ theorem Smap_d.wsk_unique_exists_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F
     exact ⟨x, (h.wsk_unique_l I hZF hω hX hY ha hi hn hs ht hst hu (eq ▸ hxy)).mpr hy⟩
 
 /-- 唯一值与默认值两分支均由初等性推出，不增加任何 Skolem 保持前提。 -/
-theorem Smap_d.wsk_value_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F r l s t u v x y}
-    (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j)
-    (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (ha : Sformula_d I ω a l F r)
-    (hi : M.mem i ω) (hn : M.mem n ω)
-    (hs : M.IsSetFunctionFromTo I s n X) (ht : M.IsSetFunctionFromTo I t n Y)
-    (hst : Smap_assign_d I n j s t) (hu : M.PairMember I u v j) (hx : M.PairMember I x y j) :
+theoremₛ Smap_d.wsk_value_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
+    (hω) (h : Smap_d I ω c d X Y j)
+    (hX hY ha hi hn hs ht hst hu hx) :
     Wsk_value_d I ω c X u a i s x ↔ Wsk_value_d I ω d Y v a i t y := by
   have eq : x = u ↔ y = v := ⟨fun he => h.1.1.1.2 u y v (he ▸ hx) hu,
     fun he => h.1.2 x u v (he ▸ hx) hu⟩
@@ -177,14 +167,12 @@ theorem Smap_d.wsk_value_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F r l s t
     (and_congr (not_congr (h.wsk_unique_exists_l I hZF hω hX hY ha hi hn hs ht hst hu)) eq)
 
 /-- 两张实际弱 Skolem 函数图的取值方程；输入域条件从代码及参数图自动推出。 -/
-theorem Wsk_d.map_l (hZF : M.Models ZF)
+theoremₛ Wsk_d.map_l (hZF)
     {ω c d X R Y S j a i n F r l s t u v x y C A T D K C' A' T' D' K' b p q}
-    (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j)
-    (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S)
+    (hω) (h : Smap_d I ω c d X Y j)
+    (hX hY)
     (hK : Wsk_d I ω c X u C A T D K) (hK' : Wsk_d I ω d Y v C' A' T' D' K')
-    (ha : Sformula_d I ω a l F r) (hi : M.mem i ω) (hn : M.mem n ω)
-    (hs : M.IsSetFunctionFromTo I s n X) (ht : M.IsSetFunctionFromTo I t n Y)
-    (hst : Smap_assign_d I n j s t) (hu : M.PairMember I u v j) (hx : M.PairMember I x y j)
+    (ha hi hn hs ht hst hu hx)
     (hb : I.Codes b a i) (hp : I.Codes p b s) (hq : I.Codes q b t) :
     M.PairMember I p x K ↔ M.PairMember I q y K' := by
   have hd : M.mem p D := (hK.domain p).mpr

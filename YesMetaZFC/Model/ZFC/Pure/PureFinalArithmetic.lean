@@ -29,52 +29,52 @@ noncomputable abbrev product (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier 
 noncomputable abbrev power (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .naturalExponentiation (.cons a (.cons b .nil))
 noncomputable abbrev pair (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .godelPairing (.cons a (.cons b .nil))
 
-theorem addition_upper_correct (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
+theoremₛ addition_upper_correct (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
     (natural_addition_upper_bound_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ((mem 𝒩 a (w 𝒩) ∧ mem 𝒩 b (w 𝒩) ∧ mem 𝒩 c (w 𝒩) ∧ (mem 𝒩 a (suc 𝒩 b) ∨ mem 𝒩 a (suc 𝒩 c))) → mem 𝒩 a (suc 𝒩 (sum 𝒩 b c))) := by rfl
 
-theorem positive_addition_correct (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
+theoremₛ positive_addition_correct (𝒩 a b c) :
     (natural_positive_left_addition_strict_bound_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ((mem 𝒩 a (w 𝒩) ∧ mem 𝒩 b (w 𝒩) ∧ mem 𝒩 c (w 𝒩) ∧ mem 𝒩 (z 𝒩) b ∧ mem 𝒩 a (suc 𝒩 c)) → mem 𝒩 a (sum 𝒩 b c)) := by rfl
 
-theorem transitivity_correct (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
+theoremₛ transitivity_correct (𝒩 a b c) :
     (natural_le_lt_transitivity_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ((mem 𝒩 b (w 𝒩) ∧ mem 𝒩 c (w 𝒩) ∧ mem 𝒩 a (suc 𝒩 b) ∧ mem 𝒩 b c) → mem 𝒩 a c) := by rfl
 
-theorem pairing_correct (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
+theoremₛ pairing_correct (𝒩 a b) :
     (natural_godel_pairing_coordinate_bound_instance (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ((mem 𝒩 a (w 𝒩) ∧ mem 𝒩 b (w 𝒩)) → (mem 𝒩 a (suc 𝒩 (pair 𝒩 a b)) ∧ mem 𝒩 b (suc 𝒩 (pair 𝒩 a b)))) := by rfl
 
-theorem exponent_correct (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
+theoremₛ exponent_correct (𝒩 a b) :
     (natural_exponentiation_index_bound_instance (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ((mem 𝒩 a (w 𝒩) ∧ mem 𝒩 b (w 𝒩) ∧ mem 𝒩 (suc 𝒩 (z 𝒩)) a) → mem 𝒩 b (power 𝒩 a (suc 𝒩 b))) := by rfl
 
-theorem exponent_product_correct (𝒩 : Structure.{0,0,0,x} S) (a b c d : 𝒩.Carrier s) :
+theoremₛ exponent_product_correct (𝒩) (a b c d : 𝒩.Carrier s) :
     (natural_exponent_product_index_bound_instance (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons d (.cons c (.cons b (.cons a .nil)))) : Env 𝒩 [] [s,s,s,s]) ↔
       ((mem 𝒩 a (w 𝒩) ∧ mem 𝒩 b (w 𝒩) ∧ mem 𝒩 (suc 𝒩 (z 𝒩)) a ∧ mem 𝒩 c (w 𝒩) ∧ mem 𝒩 d (w 𝒩) ∧ mem 𝒩 (suc 𝒩 (z 𝒩)) c) → (mem 𝒩 b (product 𝒩 (power 𝒩 a (suc 𝒩 b)) (power 𝒩 c (suc 𝒩 d))) ∧ mem 𝒩 d (product 𝒩 (power 𝒩 a (suc 𝒩 b)) (power 𝒩 c (suc 𝒩 d))))) := by rfl
 
-@[simp] theorem mem_final (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+@[simp] theoremₛ mem_final (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
     mem (E hℳ).model a b ↔ membership ℳ a b := Iff.rfl
-@[simp] theorem zero_final (hℳ : Theory.Models ℳ theory) :
+@[simp] theoremₛ zero_final (hℳ) :
     z (E hℳ).model = PureNaturalInduction.zero hℳ := (fromDifferenceStage hℳ).value .emptySet rfl _
-@[simp] theorem omega_final (hℳ : Theory.Models ℳ theory) :
+@[simp] theoremₛ omega_final (hℳ) :
     w (E hℳ).model = PureNaturalInduction.omega hℳ := (fromDifferenceStage hℳ).value .omega rfl _
-@[simp] theorem succ_final (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+@[simp] theoremₛ succ_final (hℳ a) :
     suc (E hℳ).model a = PureNaturalInduction.succ hℳ a := (fromDifferenceStage hℳ).value .successor rfl _
-@[simp] theorem add_final (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+@[simp] theoremₛ add_final (hℳ a b) :
     sum (E hℳ).model a b = PureArithmeticBounds.add hℳ a b := (fromArithmeticStage hℳ).value .naturalAddition rfl _
-@[simp] theorem mul_final (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+@[simp] theoremₛ mul_final (hℳ a b) :
     product (E hℳ).model a b = PureArithmeticBounds.mul hℳ a b := (fromArithmeticStage hℳ).value .naturalMultiplication rfl _
-@[simp] theorem pow_final (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+@[simp] theoremₛ pow_final (hℳ a b) :
     power (E hℳ).model a b = PureArithmeticBounds.power hℳ a b := (fromArithmeticStage hℳ).value .naturalExponentiation rfl _
 
-theorem addition_upper_instance (hℳ : Theory.Models ℳ theory) (a b c : Carrier ℳ) :
+theoremₛ addition_upper_instance (hℳ) (a b c : Carrier ℳ) :
     (natural_addition_upper_bound_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env (E hℳ).model [] [s,s,s]) := by
   apply (addition_upper_correct (E hℳ).model a b c).mpr
@@ -82,14 +82,14 @@ theorem addition_upper_instance (hℳ : Theory.Models ℳ theory) (a b c : Carri
   rintro ⟨_, hLeft, hRight, hPoint⟩
   balance [PureArithmeticBounds.addition_upper_bound]
 
-theorem addition_upper_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ addition_upper_axiom (hℳ) :
     natural_addition_upper_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := natural_addition_upper_bound_instance
     (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   balance [addition_upper_instance]
 
-theorem positive_addition_instance (hℳ : Theory.Models ℳ theory) (a b c : Carrier ℳ) :
+theoremₛ positive_addition_instance (hℳ a b c) :
     (natural_positive_left_addition_strict_bound_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env (E hℳ).model [] [s,s,s]) := by
   apply (positive_addition_correct (E hℳ).model a b c).mpr
@@ -97,14 +97,14 @@ theorem positive_addition_instance (hℳ : Theory.Models ℳ theory) (a b c : Ca
   rintro ⟨_, hLeft, hRight, hPositive, hPoint⟩
   balance [PureArithmeticBounds.positive_left_addition]
 
-theorem positive_addition_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ positive_addition_axiom (hℳ) :
     natural_positive_left_addition_strict_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := natural_positive_left_addition_strict_bound_instance
     (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   balance [positive_addition_instance]
 
-theorem transitivity_instance (hℳ : Theory.Models ℳ theory) (a b c : Carrier ℳ) :
+theoremₛ transitivity_instance (hℳ a b c) :
     (natural_le_lt_transitivity_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env (E hℳ).model [] [s,s,s]) := by
   apply (transitivity_correct (E hℳ).model a b c).mpr
@@ -112,14 +112,14 @@ theorem transitivity_instance (hℳ : Theory.Models ℳ theory) (a b c : Carrier
   rintro ⟨_, hUpper, hPoint, hMiddle⟩
   balance [PureArithmeticBounds.le_lt_transitivity]
 
-theorem transitivity_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ transitivity_axiom (hℳ) :
     natural_le_lt_transitivity_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := natural_le_lt_transitivity_instance
     (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   balance [transitivity_instance]
 
-theorem pairing_instance (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+theoremₛ pairing_instance (hℳ a b) :
     (natural_godel_pairing_coordinate_bound_instance (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env (E hℳ).model [] [s,s]) := by
   apply (pairing_correct (E hℳ).model a b).mpr
@@ -128,13 +128,13 @@ theorem pairing_instance (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
   refine_balance [PureArithmeticBounds.pairing_coordinates]
   exact ((PureCompletedStage.realizes hℳ).function .godelPairing (.cons a (.cons b .nil)) _).mpr rfl
 
-theorem pairing_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ pairing_axiom (hℳ) :
     natural_godel_pairing_coordinate_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
   balance [pairing_instance]
 
-theorem exponent_instance (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+theoremₛ exponent_instance (hℳ a b) :
     (natural_exponentiation_index_bound_instance (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env (E hℳ).model [] [s,s]) := by
   apply (exponent_correct (E hℳ).model a b).mpr
@@ -142,13 +142,13 @@ theorem exponent_instance (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) 
   rintro ⟨hBase, hIndex, hLarge⟩
   balance [PureArithmeticBounds.exponent_index]
 
-theorem exponent_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ exponent_axiom (hℳ) :
     natural_exponentiation_index_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
   balance [exponent_instance]
 
-theorem exponent_product_instance (hℳ : Theory.Models ℳ theory) (a b c d : Carrier ℳ) :
+theoremₛ exponent_product_instance (hℳ) (a b c d : Carrier ℳ) :
     (natural_exponent_product_index_bound_instance (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons d (.cons c (.cons b (.cons a .nil)))) : Env (E hℳ).model [] [s,s,s,s]) := by
   apply (exponent_product_correct (E hℳ).model a b c d).mpr
@@ -156,7 +156,7 @@ theorem exponent_product_instance (hℳ : Theory.Models ℳ theory) (a b c d : C
   rintro ⟨hBase, hIndex, hLarge, hBase2, hIndex2, hLarge2⟩
   balance [PureArithmeticBounds.exponent_product_indices]
 
-theorem exponent_product_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ exponent_product_axiom (hℳ) :
     natural_exponent_product_index_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := natural_exponent_product_index_bound_instance
     (.fvar (.there (.there (.there .here))) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here))

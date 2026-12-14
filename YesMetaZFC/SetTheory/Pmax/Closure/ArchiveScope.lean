@@ -15,7 +15,7 @@ set_predicate Cl_restrict_bound0_d / cl_restrict_bound0_m (β B T N G H x) in M 
         Formula.satisfies_extensionalEq_iff_eq(x,R) ∨ x ∈ A)) ∨
     (∃ p ∈ T, rd_entry0_sat_l(p,x,G)) ∨ (∃ i ∈ β, rd_entry0_sat_l(i,x,H))⟫
 
-theorem cl_restrict_bound0_delta_l {n} (β B T N G H x : Term n) :
+theoremₛ cl_restrict_bound0_delta_l {n} (β B T N G H x : Term n) :
     (cl_restrict_bound0_m β B T N G H x).IsDelta0 := by
   refine .disj ?_ (.disj (.existsMem _ (rd_entry0_delta_l ..)) (.existsMem _ (rd_entry0_delta_l ..)))
   iterate 4 apply Formula.IsDelta0.existsMem
@@ -34,7 +34,7 @@ structure Cl_archive_cut_d (β B T N G H b t n g h : M.Domain) : Prop where
   filter_read : ∀ i U, Rd_entry_d i U h ↔ M.mem i β ∧ Rd_entry_d i U H
 
 /-- 限制操作保留原图的实际取值。 -/
-theorem cl_restrict_entry_l {F A B r i x : M.Domain} (cut : Res0_d r F A B) :
+theoremₛ cl_restrict_entry_l {F A B r i x} (cut : Res0_d r F A B) :
     Rd_entry_d i x r ↔ M.mem i A ∧ M.mem x B ∧ Rd_entry_d i x F := by
   constructor
   · rintro ⟨p,tag,pr⟩
@@ -55,7 +55,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 从原模型表读取档案检查中使用的同一载体及关系图。 -/
-theorem cl_archive_chart_l (K : M.Models KP) {B α T N G H z κ J i c X R : M.Domain}
+theoremₛ cl_archive_chart_l (K : M.Models KP) {B α T N G H z κ J i c X R}
     (h : Co_history_eval0_d B α T N G H z κ J)
     (ic : Rd_entry_d i c N) (chart : Co_member0_d c X R) :
     M.mem i α ∧ M.mem c B ∧ M.mem X B ∧ M.mem R B ∧ M.MemberSubset X B := by
@@ -66,9 +66,8 @@ theorem cl_archive_chart_l (K : M.Models KP) {B α T N G H z κ J i c X R : M.Do
   exact ⟨ia,cb,yb,sb,sub⟩
 
 /-- 过渡图的函数性和原子检验使用实际模型表中的同一对行。 -/
-theorem cl_archive_arrow_l (K : M.Models KP) {B α T N G H z κ J i j c X R d Y S f : M.Domain}
-    (h : Co_history_eval0_d B α T N G H z κ J)
-    (ic : Rd_entry_d i c N) (src : Co_member0_d c X R)
+theoremₛ cl_archive_arrow_l (K) {B α T N G H z κ J i j c X R d Y S f}
+    (h ic) (src : Co_member0_d c X R)
     (jd : Rd_entry_d j d N) (dst : Co_member0_d d Y S)
     (leg : It_map0_d G i j f) :
     Fn0_d X Y f ∧ ∀ x, M.mem x X → ∀ x', M.mem x' X → ∀ y, M.mem y Y → ∀ y', M.mem y' Y →
@@ -80,11 +79,10 @@ theorem cl_archive_arrow_l (K : M.Models KP) {B α T N G H z κ J i j c X R d Y 
   balance [h.2.2.1]
 
 /-- 原检查的复合律适用于实际箭头上的全部取值，包括落在末行的值。 -/
-theorem cl_archive_comp_l (K : M.Models KP)
-    {B α T N G H z κ J i j k c X R d Y S b V U f g h x y v : M.Domain}
+theoremₛ cl_archive_comp_l (K)
+    {B α T N G H z κ J i j k c X R d Y S b V U f g h x y v}
     (cert : Co_history_eval0_d B α T N G H z κ J)
-    (ic : Rd_entry_d i c N) (src : Co_member0_d c X R)
-    (jd : Rd_entry_d j d N) (mid : Co_member0_d d Y S)
+    (ic src jd) (mid : Co_member0_d d Y S)
     (kb : Rd_entry_d k b N) (dst : Co_member0_d b V U)
     (ij : It_map0_d G i j f) (jk : It_map0_d G j k g) (ik : It_map0_d G i k h)
     (xy : Rd_entry_d x y f) (yv : Rd_entry_d y v g) : Rd_entry_d x v h := by
@@ -99,8 +97,8 @@ theorem cl_archive_comp_l (K : M.Models KP)
   balance [cert.1.2.2.2.2.2, (bound ij), (bound jk), (bound ik), (sx x bf.1), (sy y bf.2), (sv v bg.2)]
 
 /-- 从原线性序和原函数表取得每一对有序阶段的实际箭头。 -/
-theorem cl_archive_leg_l (K : M.Models KP) {B α T N G H z κ J i j : M.Domain}
-    (cert : Co_history_eval0_d B α T N G H z κ J)
+theoremₛ cl_archive_leg_l (K) {B α T N G H z κ J i j}
+    (cert)
     (hj : M.mem j α) (ij : i = j ∨ M.mem i j) : ∃ f, It_map0_d G i j f := by
   obtain_dep ⟨order,linear⟩ := (il_linear0_iff_l K.1).mp cert.1.1
   have ij : Rd_entry_d i j T := ij.elim (fun h => h.symm ▸ order.refl j hj) (linear i j hj)
@@ -109,8 +107,8 @@ theorem cl_archive_leg_l (K : M.Models KP) {B α T N G H z κ J i j : M.Domain}
   exact ⟨f,it_map0_iff_l.mpr ⟨p,pij,pf⟩⟩
 
 /-- 同一对阶段在原箭头表中只有一张实际函数图。 -/
-theorem cl_archive_leg_unique_l (K : M.Models KP) {B α T N G H z κ J i j f g : M.Domain}
-    (cert : Co_history_eval0_d B α T N G H z κ J)
+theoremₛ cl_archive_leg_unique_l (K) {B α T N G H z κ J i j f g}
+    (cert)
     (hf : It_map0_d G i j f) (hg : It_map0_d G i j g) : f = g := by
   obtain_dep ⟨p,tag,pf⟩ := it_map0_iff_l.mp hf
   obtain_dep ⟨q,tag',qg⟩ := it_map0_iff_l.mp hg
@@ -139,7 +137,7 @@ structure Cl_prefix_scope_d {W R B : M.Domain} (ne : ∃ x, M.mem x W)
     M.mem b.val D ∧ M.mem t.val D ∧ M.mem n.val D ∧ M.mem g.val D ∧ M.mem h.val D
 
 /-- 从严格早期行的计数和有限编码深度直接构造档案前段的坍塌。 -/
-theorem cl_prefix_scope_l {W R B H H₀ ε : M.Domain} (ne : ∃ x, M.mem x W)
+theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
     (w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain)
     (kp : (smdl_structure_l I (R := R) ne).Models KP)
     (ω : (smdl_structure_l I (R := R) ne).Domain) (core : Cl_hc_core_d Z ne ω H H₀ ε)

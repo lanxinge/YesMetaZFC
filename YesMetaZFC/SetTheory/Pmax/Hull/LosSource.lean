@@ -15,7 +15,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 极限片段的代数运算来自原生 KP。任意内部代码的分离由背景分离及遗传小性产生。 -/
-theorem mh_h_coded_theory_l {ω θ H c R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_h_coded_theory_l {ω θ H c R} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hH : H_d I θ H) (src : Smem_d I c H R) :
     Sc_theory_d I ω H R := by
   let kp := ZF.modelsKP Z
@@ -27,13 +27,13 @@ theorem mh_h_coded_theory_l {ω θ H c R : M.Domain} (hw : M.IsOmega ω)
     exact ⟨B,bH,by balance [Iff.mpr, ssep_relation_l]⟩
   refine ⟨?_,?_,?_,?_,?_⟩
   · intro a b aH bH
-    obtain_dep ⟨p,hp⟩ := KP.exists_pair kp a b
+    obtainₛ p, hp := ⟪{a, b}⟫
     exact ⟨p,closed .pair a b a aH bH aH p hp,hp⟩
   · intro a aH
-    obtain_dep ⟨p,hp⟩ := KP.exists_union kp a
+    obtainₛ p, hp := ⟪⋃a⟫
     exact ⟨p,closed .union a a a aH aH aH p hp,hp⟩
   · intro a b aH bH
-    obtain_dep ⟨p,hp⟩ := KP.kprod_exists_l kp a b
+    obtainₛ p, hp := ⟪a ×ₖ b⟫
     have op : Rd_fun_d .prod a b a p := fun t => (hp t).trans
       ⟨fun ⟨a,ha,b,hb,h⟩ => ⟨a,b,ha,hb,h⟩,fun ⟨a,b,ha,hb,h⟩ => ⟨a,ha,b,hb,h⟩⟩
     exact ⟨p,by balance [closed] ,hp⟩
@@ -45,9 +45,9 @@ theorem mh_h_coded_theory_l {ω θ H c R : M.Domain} (hw : M.IsOmega ω)
     exact ⟨P,closed .fibers R B R rH bH rH P fib,fib⟩
 
 /-- 固定 κ 以下的定义域只用 cf(θ)>κ，见证选择适用于实际内部代码的满足关系。 -/
-theorem mh_h_coded_uniform_l {ω θ cf κ H c R : M.Domain} (hw : M.IsOmega ω)
-    (hc : M.IsCofinality I cf θ) (wθ : M.mem ω θ) (kθ : M.mem κ θ) (kc : M.mem κ cf)
-    (hH : H_d I θ H) (src : Smem_d I c H R) :
+theoremₛ mh_h_coded_uniform_l {ω θ cf κ H c R} (hw)
+    (hc : M.IsCofinality I cf θ) (wθ) (kθ : M.mem κ θ) (kc : M.mem κ cf)
+    (hH src) :
     Sc_uniform_d I ω H R κ := by
   obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
   let lim := cof.1
@@ -62,7 +62,7 @@ theorem mh_h_coded_uniform_l {ω θ cf κ H c R : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨g,fn,select⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := H)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1,(read x y).mpr hy.2⟩)
   have size := ZF.exists_inclusionInjection Z I sub
-  obtain_dep ⟨B,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ B, ran := ⟪ranₛ(g)⟫
   have fb : M.IsSetFunctionFromTo I g A B := ⟨fn.1,fn.2.1,fun x hx => by
     obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
     exact ⟨y,(ran y).mpr ⟨x,xy⟩,xy⟩⟩
@@ -70,16 +70,14 @@ theorem mh_h_coded_uniform_l {ω θ cf κ H c R : M.Domain} (hw : M.IsOmega ω)
     (fun y hy => ((ran y).mp hy).imp fun x hx => ⟨fn.input_mem_of_pairMember hx,hx⟩)
   have bH := mh_cofinal_hmem_l CM hw hc wθ kθ kc hH
     (fun y hy => ((ran y).mp hy).elim fun x hx => fn.output_mem_of_pairMember hx) bκ
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I A B
+  obtainₛ P, prod := ⟪A × B⟫ using I
   have pH := ZF.h_product_limit_l Z hw lim wθ hH aH bH prod
   have f₀ := fn0_of_function_l (ZF.modelsKP Z) fb
   have gH := ZF.h_subsets_l I Z lim hH pH g (fun p hp => (prod p).mpr (f₀.1 p hp))
   exact_pack ⟨g,B,gH,bH,f₀,fun x y xy => (read x y).mp (select x y xy)⟩
 
 /-- 统一化的两个内部程序沿逆初等图传输。每个待选定义域只是指定 κ 的一个源内子集。 -/
-theorem mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J : M.Domain} (hw : M.IsOmega ω)
-    (hc : M.IsCofinality I cf θ) (wθ : M.mem ω θ) (kθ : M.mem κ θ) (kc : M.mem κ cf)
-    (hH : H_d I θ H) (dst : Smem_d I c H R) (src : Smem_d I d X S)
+theoremₛ mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J} (hw hc wθ kθ kc hH) (dst : Smem_d I c H R) (src : Smem_d I d X S)
     (tr : M.TransitiveSet X) (map : Smap_d I ω d c X H J) (kk : Rd_entry_d κ' κ J) :
     Sc_uniform_d I ω X S κ' := by
   have trH := ZF.h_transitive_l I Z hH
@@ -111,7 +109,7 @@ theorem mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J : M.Domain} (
   obtain_dep ⟨B,bH,ab⟩ := map.1.1.2.2 A aX
   have bk := (map.subset_l Z hw tr trH src dst ab kk).mp sub
   obtain_dep ⟨g,gg,fg⟩ := smap_assign_exists_l I Z map.1.1 ff
-  obtain_dep ⟨K,hK⟩ := ZF.exists_functionSpace Z I ω H
+  obtainₛ K, hK := ⟪ω ⟶ H⟫ using I
   have ge := (hK g).mpr gg
   have sb := fg s hs A B sa ab
   have move₀ := map.ssat_l I Z.1 src.1 dst.1 b₀.program b₀.root hE hK fe ge fg

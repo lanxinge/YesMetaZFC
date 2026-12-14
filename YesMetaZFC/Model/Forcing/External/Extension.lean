@@ -26,17 +26,17 @@ noncomputable def name_span_l (𝔹 : BA_alg B) (S : BV_graph.{u, v} B → Prop)
     · exact False.elim a.2
     · exact Or.inr ⟨H, hH, a.1, rfl⟩
 
-theorem name_span_mem_l (𝔹 : BA_alg B) {S : BV_graph.{u, v} B → Prop}
+theoremₛ name_span_mem_l (𝔹 : BA_alg B) {S : BV_graph.{u, v} B → Prop}
     {G : BV_graph.{u, v} B} (h : S G) : (name_span_l 𝔹 S).mem G :=
   Or.inr ⟨G, h, G.root, rfl⟩
 
 noncomputable def Ext_l (N : Name_domain_l.{u, v} B) (U : B → Prop) (x : SG_set.{u}) : Prop :=
   ∃ G, N.mem G ∧ val_l U G = x
 
-theorem ext_val_l (N : Name_domain_l.{u, v} B) (U : B → Prop)
-    {G : BV_graph.{u, v} B} (h : N.mem G) : Ext_l N U (val_l U G) := ⟨G, h, rfl⟩
+theoremₛ ext_val_l (N : Name_domain_l.{u, v} B) (U : B → Prop)
+    {G} (h : N.mem G) : Ext_l N U (val_l U G) := ⟨G, h, rfl⟩
 
-theorem ext_transitive_l (N : Name_domain_l.{u, v} B) (U : B → Prop)
+theoremₛ ext_transitive_l (N U)
     {x y : SG_set.{u}} (h : Ext_l N U y) (k : x ∈ y) : Ext_l N U x := by
   obtain ⟨G, hG, rfl⟩ := h
   obtain ⟨a, _, rfl⟩ := (val_mem_l U G x).mp k
@@ -48,7 +48,7 @@ noncomputable def ext_structure_l (N : Name_domain_l.{u, v} B) (U : B → Prop) 
   nonempty := N.inhabited.elim fun G h => ⟨⟨val_l U G, ext_val_l N U h⟩⟩
   mem x y := x.1 ∈ y.1
 
-theorem ext_extensional_l (N : Name_domain_l.{u, v} B) (U : B → Prop) :
+theoremₛ ext_extensional_l (N : Name_domain_l.{u, v} B) (U : B → Prop) :
     SetTheory.Extensional (ext_structure_l N U) where
   eq_of_same_members := by
     intro x y h
@@ -61,16 +61,16 @@ theorem ext_extensional_l (N : Name_domain_l.{u, v} B) (U : B → Prop) :
     · intro hz
       exact (h ⟨z, ext_transitive_l N U y.2 hz⟩).mpr hz
 
-theorem ext_wf_l (N : Name_domain_l.{u, v} B) (U : B → Prop) :
+theoremₛ ext_wf_l (N : Name_domain_l.{u, v} B) (U : B → Prop) :
     WellFounded (ext_structure_l N U).mem := InvImage.wf Subtype.val SG_set.mem_wf
 
 /-- 一个旧集合的规范名称在名称域中，就保证该集合进入扩张。 -/
-theorem ext_check_l (𝔹 : BA_alg B) (N : Name_domain_l.{u, v} B)
+theoremₛ ext_check_l (𝔹 N)
     (U : Filter_l 𝔹) (G : WF_graph.{u}) (h : N.mem (check_graph_l 𝔹 G)) :
     Ext_l N U.mem (SG_set.mk G) := ⟨check_graph_l 𝔹 G, h, val_check_l 𝔹 U.mem U.top_mem G⟩
 
 /-- 扩张中两个已解释对象的原子语义，由各自实际名称的局部泛型性给出。 -/
-theorem ext_atomic_l (𝔹 : CB_alg B) (N : Name_domain_l.{u, v} B)
+theoremₛ ext_atomic_l (𝔹 : CB_alg B) (N)
     (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l) (G H : BV_graph.{u, v} B)
     (hG : N.mem G) (hH : N.mem H) (h : Name_generic_l 𝔹 U G H) :
     let x : (ext_structure_l N U.mem).Domain := ⟨val_l U.mem G, ext_val_l N U.mem hG⟩

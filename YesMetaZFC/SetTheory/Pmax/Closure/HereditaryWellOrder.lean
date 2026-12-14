@@ -15,7 +15,7 @@ private set_predicate Cl_hcode_value_d / cl_hcode_value_m (κ z B x) in M :=
 
 include Z in
 /-- 原序数配对码逐位固定，解码的关系及指定根由同一个 Ω 子集唯一决定。 -/
-private theorem cl_hcode_value_unique_l {κ z B x y : M.Domain}
+private theoremₛ cl_hcode_value_unique_l {κ z B x y : M.Domain}
     (hx : Cl_hcode_value_d κ z B x) (hy : Cl_hcode_value_d κ z B y) : x = y := by
   obtain_dep ⟨L,η,F,D,R,r,V,g,sq,h,iso,rx⟩ := hx
   obtain_dep ⟨L',η',F',D',R',r',V',g',sq',h',iso',ry⟩ := hy
@@ -45,11 +45,11 @@ private set_predicate Cl_hcode_index_d / cl_hcode_index_m (κ z f x i) in M :=
   ⟪∃ B, rd_entry0_sat_l(B,i,f) ∧ Cl_hcode_value_d(κ,z,B,x)⟫
 
 /-- 给定第一不可数幂集的实际序数编号，取最小有效码编号，良序化整个 H(Ω⁺)。 -/
-theorem cl_hsmall_wellorder_l {ω Ω μ P f H : M.Domain}
+theoremₛ cl_hsmall_wellorder_l {ω Ω μ P f H}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hμ : M.IsHartogsNumber I μ Ω)
     (pow : M.IsPowerSetOf P Ω) (ff : M.IsSetInjectionFromTo I f P μ) (layer : H_d I μ H) :
     ∃ g, M.IsSetInjectionFromTo I g H μ := by
-  obtain_dep ⟨z,zero⟩ := KP.exists_empty K
+  obtainₛ z, zero := ⟪∅[M]⟫
   let ρ : Env M 3 := ⟨fun i => [Ω,z,f].get i,fun _ => Ω⟩
   let φ : BinarySchema 3 := { code := closedₛ cl_hcode_index_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
   have read x i : φ.denote ρ x i ↔ Cl_hcode_index_d Ω z f x i := readₛ cl_hcode_index_sat_l Z.1 K ((ρ.push x).push i) ..

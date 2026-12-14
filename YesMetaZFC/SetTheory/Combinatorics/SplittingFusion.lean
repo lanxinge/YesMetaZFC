@@ -20,14 +20,14 @@ private set_predicate Sp_step_d / sp_step_m (ω C i X Y) in M using I :=
   ⟪Y ⊆ X ∧ ∀ B, Formula.satisfies_orderedPairMem_iff(i, B, C) →
     ∀ A ∈ B, ¬ Sp_split_d(ω, Y, A)⟫
 
-theorem sp_unsplit_mono_l (Z : M.Models ZF) {ω X Y A} (hω : M.IsOmega ω)
+theoremₛ sp_unsplit_mono_l (Z : M.Models ZF) {ω X Y A} (hω : M.IsOmega ω)
     (hs : Fe_subset_d I ω X Y) (hn : ¬ Sp_split_d I ω Y A) : ¬ Sp_split_d I ω X A := by
   classical
   intro h
   by_cases ho : Fe_orth_d I ω Y A
   · obtain ⟨F, hF, hf⟩ := hs
     obtain ⟨G, hG, hg⟩ := ho
-    obtain ⟨U, hu⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) F G
+    obtainₛ U, hu := ⟪F ∪ G⟫
     exact h.1 ⟨U, by balance [ZF.finite_union_l] , fun x hx ha =>
       (hu x).mpr ((hf x hx).elim (fun hy => Or.inr (hg x hy ha)) Or.inl)⟩
   · have ht : Fe_subset_d I ω Y A := Classical.byContradiction (fun h => hn ⟨ho, h⟩)
@@ -38,7 +38,7 @@ set_predicate Sp_avoid_d / sp_avoid_m (ω F) in M using I :=
     ∀ A ∈ F, ¬ Sp_split_d(ω, Y, A)⟫
 
 /-- 内部有限族可用逐次二分避开，归纳作用于模型内有限性。 -/
-theorem sp_finite_unsplit_on_l (Z : M.Models ZF) {ω F} (hω : M.IsOmega ω)
+theoremₛ sp_finite_unsplit_on_l (Z) {ω F} (hω)
     (hF : Finite_d I ω F) : Sp_avoid_d I ω F := by
   let K := ZF.modelsKP Z
   let φ : UnarySchema 1 := {code := closedₛ (sp_avoid_m (𝒞 := 𝒞) (.bound 1) .newest)}
@@ -51,9 +51,9 @@ theorem sp_finite_unsplit_on_l (Z : M.Models ZF) {ω F} (hω : M.IsOmega ω)
     apply (read C).mpr
     intro X hx
     obtain ⟨Y, hYX, hy, hY⟩ := (read B).mp ih X hx
-    obtain ⟨D, hD⟩ := KP.intersection_exists_d K Y A
-    obtain ⟨E, hE⟩ := KP.difference_exists_d K A Y
-    obtain ⟨O, ho⟩ := KP.exists_empty K
+    obtainₛ D, hD := ⟪z ∈ Y | z ∈ A⟫
+    obtainₛ E, hE := ⟪z ∈ Y | z ∉ A⟫
+    obtainₛ O, ho := ⟪∅[M]⟫
     have ho' := ZF.finite_empty_l I Z hω ho
     have lift T (hT : M.MemberSubset T Y) (ht : ¬ Finite_d I ω T) (hn : ¬ Sp_split_d I ω T A) :
         ∃ U, M.MemberSubset U X ∧ ¬ Finite_d I ω U ∧ ∀ a, M.mem a C → ¬ Sp_split_d I ω U a :=
@@ -72,18 +72,15 @@ theorem sp_finite_unsplit_on_l (Z : M.Models ZF) {ω F} (hω : M.IsOmega ω)
         h.2 ⟨O, ho', fun x hx => Or.inl ((hD x).mp hx).2⟩)
 
 /-- 将每轮的局部未分裂选择沿 ω 递归，再取共同伪交。 -/
-theorem sp_fusion_l (Z : M.Models ZFC) {ω P Q C} (hω : M.IsOmega ω)
+theoremₛ sp_fusion_l (Z : M.Models ZFC) {ω P Q C} (hω)
     (hP : M.IsPowerSetOf P ω) (hC : M.IsSetFunctionFromTo I C ω Q)
     (step : ∀ i B, M.PairMember I i B C → ∀ X, M.MemberSubset X ω → ¬ Finite_d I ω X →
       ∃ Y, M.MemberSubset Y X ∧ ¬ Finite_d I ω Y ∧ ∀ A, M.mem A B → ¬ Sp_split_d I ω Y A) :
     ∃ X, M.MemberSubset X ω ∧ ¬ Finite_d I ω X ∧
       ∀ i B, M.PairMember I i B C → ∀ A, M.mem A B → ¬ Sp_split_d I ω X A := by
   let z := ZFC.models_zf_l Z
-  let ψ : UnarySchema 1 := {code := closedₛ (sp_state_m (𝒞 := 𝒞) (.bound 1) .newest)}
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain ⟨P', hP'⟩ := ZF.separation_exists_d z ψ ρ P
-  have state X : M.mem X P' ↔ M.MemberSubset X ω ∧ ¬ Finite_d I ω X := by
-    exact (hP' X).trans (and_congr (hP X) (by exact readₛ sp_state_sat_l I Z.1 _ _ _))
+  obtainₛ P', state := ⟪X ∈ 𝒫(ω) | ¬ Finite_d(ω, X)⟫ using I
   have hw : M.mem ω P' := (state ω).mpr ⟨fun _ h => h, fun ⟨n, hn, h⟩ => ZF.omega_not_le_finite_l I z hω n hn h⟩
   let φ : UnarySchema 4 := {code := closedₛ (sp_step_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let η := ρ.push C
@@ -116,9 +113,8 @@ theorem sp_fusion_l (Z : M.Models ZFC) {ω P Q C} (hω : M.IsOmega ω)
   balance [sp_unsplit_mono_l, (h j U hU), ((next i j Y U s hY hU).2 B hB A hA)]
 
 /-- 可数并中的每一项若小于分裂数，则此并仍留下共同未分裂集。 -/
-theorem sp_countable_union_unsplit_l (Z : M.Models ZFC) {ω P κ Q C} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hκ : M.IsOrdinal κ) (hs : Sp_s_d I ω P κ)
-    (hC : M.IsSetFunctionFromTo I C ω Q)
+theoremₛ sp_countable_union_unsplit_l (Z : M.Models ZFC) {ω P κ Q C} (hω hP) (hκ : M.IsOrdinal κ) (hs : Sp_s_d I ω P κ)
+    (hC)
     (small : ∀ i B, M.PairMember I i B C → ∃ a, M.mem a κ ∧ M.CardinalLessOrEqual I B a) :
     ∃ X, M.MemberSubset X ω ∧ ¬ Finite_d I ω X ∧
       ∀ i B, M.PairMember I i B C → ∀ A, M.mem A B → ¬ Sp_split_d I ω X A :=
@@ -127,8 +123,7 @@ theorem sp_countable_union_unsplit_l (Z : M.Models ZFC) {ω P κ Q C} (hω : M.I
     balance [sp_small_unsplit_on_l, ZFC.models_zf_l])
 
 /-- 共尾 ω 列会把极小分裂族分解为可数个更小的族，与未分裂选择矛盾。 -/
-theorem sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hs : Sp_s_d I ω P κ) : ¬ M.HasCofinalOrdinalSequence I ω κ := by
+theoremₛ sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω hP hs) : ¬ M.HasCofinalOrdinalSequence I ω κ := by
   let z := ZFC.models_zf_l Z
   intro ⟨L, hL⟩
   obtain ⟨F, _, hsplit, f, hf⟩ := hs.1
@@ -147,8 +142,7 @@ theorem sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω
   balance [unsplit]
 
 /-- 分裂数的任一共尾度见证严格大于 ω。 -/
-theorem sp_s_cf_gt_omega_l (Z : M.Models ZFC) {ω P κ cf} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hs : Sp_s_d I ω P κ) (hc : M.IsCofinality I cf κ) : M.mem ω cf := by
+theoremₛ sp_s_cf_gt_omega_l (Z : M.Models ZFC) {ω P κ cf} (hω hP hs) (hc : M.IsCofinality I cf κ) : M.mem ω cf := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   obtain ⟨L, hL⟩ := hc.2.1
@@ -159,8 +153,7 @@ theorem sp_s_cf_gt_omega_l (Z : M.Models ZFC) {ω P κ cf} (hω : M.IsOmega ω)
   · exact ((hω.isOrdinal K).wellOrder.linear.irrefl cf he (hω.subset_limitOrdinal K hlim cf he)).elim
 
 /-- 分裂数是不可数基数。 -/
-theorem sp_s_gt_omega_l (Z : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hκ : M.IsCardinal I κ) (hs : Sp_s_d I ω P κ) : M.mem ω κ := by
+theoremₛ sp_s_gt_omega_l (Z : M.Models ZFC) {ω P κ} (hω hP) (hκ : M.IsCardinal I κ) (hs) : M.mem ω κ := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   rcases KP.ordinal_trichotomy_l K (hω.isOrdinal K) hκ.1 with he | he | he
@@ -174,8 +167,7 @@ theorem sp_s_gt_omega_l (Z : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
     exact (hn A hA h).elim
 
 /-- 分裂数中的内部可数序数集有界。 -/
-theorem sp_s_countable_bounded_l (Z : M.Models ZFC) {ω P κ A} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hκ : M.IsCardinal I κ) (hs : Sp_s_d I ω P κ)
+theoremₛ sp_s_countable_bounded_l (Z : M.Models ZFC) {ω P κ A} (hω hP) (hκ : M.IsCardinal I κ) (hs)
     (hA : M.MemberSubset A κ) (hAc : M.CardinalLessOrEqual I A ω) : M.IsBoundedSubsetOfOrdinal A κ := by
   let z := ZFC.models_zf_l Z
   have hlim := ZF.infiniteCardinal_isLimitOrdinal z I hω (ZF.omega_cardinal_l I z hω)

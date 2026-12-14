@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Limit.Basic
 import YesMetaZFC.Model.Forcing.Iteration.Fusion.Countable
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 可数支撑融合的内部前缀族
 
@@ -28,7 +28,7 @@ set_predicate Row_fusion_formula_d / row_fusion_m (δ F J Q) in M using I satisf
     (∀ x y z u, entry_sat_l(x, z, Q) → entry_sat_l(y, u, Q) → x ⊆ y →
     Formula.satisfies_isRestriction_iff(z, u, x))⟫
 
-theorem row_fusion_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+theoremₛ row_fusion_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (δ F J Q : Term n) : Formula.satisfies ρ (row_fusion_m δ F J Q) ↔
       Row_fusion_d I (δ.eval ρ) (F.eval ρ) (J.eval ρ) (Q.eval ρ) := by
   simp only [row_fusion_m, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,

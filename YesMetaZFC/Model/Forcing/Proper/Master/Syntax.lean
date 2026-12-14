@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部主条件的原公式
 

@@ -34,7 +34,7 @@ noncomputable def firstIndexAboveValue (𝒞 : OrderedPairConvention) : BinarySc
 end BinarySchema
 namespace Formula
 /-- 函数原像成员模式的纸面语义。 -/
-theorem satisfies_functionPreimageMember_iff
+theoremₛ satisfies_functionPreimageMember_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (index : ℳ.Domain) :
     (UnarySchema.functionPreimageMember 𝒞).denote env index ↔
       ℳ.PairMember 𝕀 index (env.bound 0) (env.bound 1) := by
@@ -42,8 +42,8 @@ theorem satisfies_functionPreimageMember_iff
     satisfies_orderedPairMem_iff 𝕀]
   rfl
 /-- 序列越过索引模式的纸面语义。 -/
-theorem satisfies_sequenceIndexAboveMember_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (index : ℳ.Domain) :
+theoremₛ satisfies_sequenceIndexAboveMember_iff
+    .. (𝕀 env index) :
     (UnarySchema.sequenceIndexAboveMember 𝒞).denote env index ↔
       ∃ value,
         ℳ.PairMember 𝕀 index value (env.bound 1) ∧
@@ -55,8 +55,8 @@ theorem satisfies_sequenceIndexAboveMember_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push]
   rfl
 /-- 最小原像值模式的纸面语义。 -/
-theorem denote_leastPreimageValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_leastPreimageValue_iff
+    .. (𝕀 env) (input output : ℳ.Domain) :
     (BinarySchema.leastPreimageValue 𝒞).denote
         env input output ↔
       ℳ.mem output (env.bound 0) ∧
@@ -72,8 +72,8 @@ theorem denote_leastPreimageValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 首次越过值模式的纸面语义。 -/
-theorem denote_firstIndexAboveValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_firstIndexAboveValue_iff
+    .. (𝕀 env input output) :
     (BinarySchema.firstIndexAboveValue 𝒞).denote
         env input output ↔
       ℳ.mem output (env.bound 0) ∧ (∃ value,
@@ -101,7 +101,7 @@ namespace ZF
 若模型内部函数从序数 `source` 满射到 `target`，逐点选择最小原像可得到
 从 `target` 到 `source` 的模型内部单射。
 -/
-theorem exists_rightInverseInjection_of_surjection_from_ordinal
+theoremₛ exists_rightInverseInjection_of_surjection_from_ordinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {function source target : ℳ.Domain} (hSourceOrdinal : ℳ.IsOrdinal source) (hFunction :
@@ -110,85 +110,36 @@ theorem exists_rightInverseInjection_of_surjection_from_ordinal
     ∃ inverse,
       ℳ.IsSetInjectionFromTo 𝕀 inverse target source ∧
         ∀ input output, ℳ.PairMember 𝕀 input output inverse → ℳ.PairMember 𝕀 output input function := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases source <| Fin.cases function Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  suffices ∃ inverse, ℳ.IsSetFunctionFromTo 𝕀 inverse target source ∧
-      ∀ input output, ℳ.PairMember 𝕀 input output inverse ↔
-        ℳ.mem input target ∧ (BinarySchema.leastPreimageValue 𝒞).denote env input output by
-    obtain_dep ⟨inverse, fn, entries⟩ := this
-    have section' input output (edge : ℳ.PairMember 𝕀 input output inverse) :
-        ℳ.PairMember 𝕀 output input function :=
-      ((Formula.denote_leastPreimageValue_iff 𝕀 env input output).mp ((entries input output).mp edge).2).2.1
-    exact ⟨inverse,⟨fn,fun x y n hx hy => hFunction.1.2 n x y (section' x n hx) (section' y n hy)⟩,section'⟩
-  refine_balance [exists_setFunctionFromTo_of_denote]
-  · intro input hInput
-    rcases hSurjective input hInput with
-      ⟨witness, hWitnessSource, hWitnessPair⟩
-    let preimageEnv : Env ℳ 2 := {
-      bound := Fin.cases input <| Fin.cases function Fin.elim0
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases separation_exists_d hZF (UnarySchema.functionPreimageMember 𝒞)
-        preimageEnv source with
-      ⟨preimage, hPreimage⟩
-    have hPreimageSemantic (index : ℳ.Domain) :
-        ℳ.mem index preimage ↔
-          ℳ.mem index source ∧
-            ℳ.PairMember 𝕀 index input function := by
-      rw [hPreimage index,
-        Formula.satisfies_functionPreimageMember_iff 𝕀]
-      rfl
-    have hPreimageSubset :
-        ℳ.MemberSubset preimage source := by
-      intro index hIndex
-      exact ((hPreimageSemantic index).mp hIndex).1
-    have hPreimageNonempty :
-        ∃ index, ℳ.mem index preimage :=
-      ⟨witness, (hPreimageSemantic witness).mpr
-        ⟨hWitnessSource, hWitnessPair⟩⟩
-    rcases hSourceOrdinal.least_eq_l hZF.1 hPreimageSubset hPreimageNonempty with
-      ⟨least, hLeastPreimage, hLeast⟩
-    have hLeastData := (hPreimageSemantic least).mp hLeastPreimage
-    refine ⟨least, (Formula.denote_leastPreimageValue_iff
-        𝕀 env input least).mpr ?_⟩
-    refine ⟨hLeastData.1, hLeastData.2, ?_⟩
-    intro earlier hEarlierLeast hEarlierPair
-    have hEarlierSource :=
-      hSourceOrdinal.transitive
-        least hLeastData.1 earlier hEarlierLeast
-    have hEarlierPreimage :
-        ℳ.mem earlier preimage := (hPreimageSemantic earlier).mpr
-        ⟨hEarlierSource, hEarlierPair⟩
-    rcases hLeast earlier hEarlierPreimage with
-      hSame | hLeastEarlier
-    · have hEq :=
-        hSame
-      subst earlier
-      balance [hSourceOrdinal.wellOrder.linear.irrefl, hLeastData.1]
-    · have hLeastOrdinal :=
-        hSourceOrdinal.mem hLeastData.1
-      balance [hLeastOrdinal.wellOrder.linear.irrefl, hLeastOrdinal.transitive]
-  · intro input _ first second hFirst hSecond
-    rw [Formula.denote_leastPreimageValue_iff 𝕀]
-      at hFirst hSecond
-    rcases hSourceOrdinal.compare_eq_l hZF.1 hFirst.1 hSecond.1 with
-      hSame | hFirstSecond | hSecondFirst
-    · exact hSame
-    · exact False.elim <|
-        hSecond.2.2 first hFirstSecond hFirst.2.1
-    · exact False.elim <|
-        hFirst.2.2 second hSecondFirst hSecond.2.1
-  · intro input output _ hValue
-    rw [Formula.denote_leastPreimageValue_iff 𝕀] at hValue
-    exact hValue.1
+  obtainₛ g, fn, edge := ⟪x ∈ target ↦ i ∈ source |
+    i ∈ source ∧ ⟨i, x⟩[_] ∈ function ∧ ∀ j ∈ i, ¬ ⟨j, x⟩[_] ∈ function⟫ using 𝕀
+  case total =>
+    intro x hx
+    obtain ⟨w, hw, wx⟩ := hSurjective x hx
+    obtainₛ A, pre := ⟪i ∈ source | ⟨i, x⟩[_] ∈ function⟫
+    have sub : ℳ.MemberSubset A source := fun i hi => ((pre i).mp hi).1
+    obtain ⟨i, hi, least⟩ := hSourceOrdinal.least_eq_l hZF.1 sub ⟨w, (pre w).mpr ⟨hw, wx⟩⟩
+    obtain ⟨si, ix⟩ := (pre i).mp hi
+    refine ⟨i, si, ix, ?_⟩
+    intro j ji jx
+    have sj := hSourceOrdinal.transitive i si j ji
+    apply hSourceOrdinal.wellOrder.linear.irrefl i si
+    rcases least j ((pre j).mpr ⟨sj, jx⟩) with rfl | ij
+    · exact ji
+    · exact (hSourceOrdinal.mem si).transitive j ji i ij
+  case unique =>
+    intro x _ i j h k
+    rcases hSourceOrdinal.compare_eq_l hZF.1 h.1 k.1 with e | ij | ji
+    · exact e
+    · exact (k.2.2 i ij h.2.1).elim
+    · exact (h.2.2 j ji k.2.1).elim
+  have back x i (h : ℳ.PairMember 𝕀 x i g) := ((edge x i).mp h).2.2.1
+  exact ⟨g, ⟨fn, fun x y i h k => hFunction.1.2 i x y (back x i h) (back y i k)⟩, back⟩
 end ZF
 namespace Structure.IsCofinalNondecreasingOrdinalSequence
 /--
 非递减共尾序列为目标序数中的每个输入选择首个严格超过它的序列索引。
 -/
-theorem exists_firstIndexAboveFunction
+theoremₛ exists_firstIndexAboveFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {sequence length α : ℳ.Domain} (hCofinal :
@@ -206,99 +157,41 @@ theorem exists_firstIndexAboveFunction
                     ¬ ∃ value,
                       ℳ.PairMember 𝕀 earlier value sequence ∧
                         ℳ.mem input value := by
-  have hSequenceFunction := hCofinal.isSetFunctionFromTo
-  rcases hCofinal.isLimit.2.2 with
-    ⟨range, hRange, hUnion⟩
-  let env : Env ℳ 2 := {
-    bound := Fin.cases length <| Fin.cases sequence Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases ZF.exists_setFunctionFromTo_of_denote
-      hZF 𝕀 (BinarySchema.firstIndexAboveValue 𝒞) env (by
-        intro input hInput
-        rcases (hUnion input).mp hInput with
-          ⟨value, hValueRange, hInputValue⟩
-        rcases (hRange value).mp hValueRange with
-          ⟨witness, hWitnessValue⟩
-        have hWitnessLength :=
-          hSequenceFunction.input_mem_of_pairMember hWitnessValue
-        let candidateEnv : Env ℳ 2 := {
-          bound := Fin.cases input <| Fin.cases sequence Fin.elim0
-          free := fun _ => Classical.choice ℳ.nonempty
-        }
-        rcases ZF.separation_exists_d hZF (UnarySchema.sequenceIndexAboveMember 𝒞)
-            candidateEnv length with
-          ⟨candidates, hCandidates⟩
-        have hCandidatesSemantic (index : ℳ.Domain) :
-            ℳ.mem index candidates ↔
-              ℳ.mem index length ∧
-                ∃ selectedValue,
-                  ℳ.PairMember 𝕀 index selectedValue sequence ∧
-                    ℳ.mem input selectedValue := by
-          rw [hCandidates index,
-            Formula.satisfies_sequenceIndexAboveMember_iff 𝕀]
-          rfl
-        have hCandidatesSubset :
-            ℳ.MemberSubset candidates length := by
-          intro index hIndex
-          exact ((hCandidatesSemantic index).mp hIndex).1
-        have hCandidatesNonempty :
-            ∃ index, ℳ.mem index candidates :=
-          ⟨witness, (hCandidatesSemantic witness).mpr
-            ⟨hWitnessLength, value,
-              hWitnessValue, hInputValue⟩⟩
-        have hLengthOrdinal :=
-          hCofinal.isNondecreasing.1.1.1
-        rcases hLengthOrdinal.least_eq_l hZF.1 hCandidatesSubset hCandidatesNonempty with
-          ⟨least, hLeastCandidate, hLeast⟩
-        have hLeastData := (hCandidatesSemantic least).mp hLeastCandidate
-        refine ⟨least, (Formula.denote_firstIndexAboveValue_iff
-            𝕀 env input least).mpr ?_⟩
-        refine ⟨hLeastData.1, hLeastData.2, ?_⟩
-        intro earlier hEarlierLeast hEarlierValue
-        have hEarlierLength :=
-          hLengthOrdinal.transitive
-            least hLeastData.1 earlier hEarlierLeast
-        have hEarlierCandidate :
-            ℳ.mem earlier candidates := (hCandidatesSemantic earlier).mpr
-            ⟨hEarlierLength, hEarlierValue⟩
-        rcases hLeast earlier hEarlierCandidate with
-          hSame | hLeastEarlier
-        · have hEq :=
-            hSame
-          subst earlier
-          balance [hLengthOrdinal.wellOrder.linear.irrefl, hLeastData.1]
-        · have hLeastOrdinal :=
-            hLengthOrdinal.mem hLeastData.1
-          balance [hLeastOrdinal.wellOrder.linear.irrefl, hLeastOrdinal.transitive]) (by
-        intro input _ first second hFirst hSecond
-        rw [Formula.denote_firstIndexAboveValue_iff 𝕀]
-          at hFirst hSecond
-        have hLengthOrdinal :=
-          hCofinal.isNondecreasing.1.1.1
-        rcases hLengthOrdinal.compare_eq_l hZF.1 hFirst.1 hSecond.1 with
-          hSame | hFirstSecond | hSecondFirst
-        · exact hSame
-        · exact False.elim <|
-            hSecond.2.2 first hFirstSecond hFirst.2.1
-        · exact False.elim <|
-            hFirst.2.2 second hSecondFirst hSecond.2.1) (by
-        intro input output _ hValue
-        rw [Formula.denote_firstIndexAboveValue_iff 𝕀] at hValue
-        exact hValue.1) with
-    ⟨firstIndex, hFirstIndex, hFirstIndexPairs⟩
-  refine ⟨firstIndex, hFirstIndex, ?_⟩
-  intro input output
-  rw [hFirstIndexPairs input output,
-    Formula.denote_firstIndexAboveValue_iff 𝕀]
-  rfl
+  have f := hCofinal.isSetFunctionFromTo
+  have ord := hCofinal.isNondecreasing.1.1.1
+  obtain ⟨R, range, union⟩ := hCofinal.isLimit.2.2
+  obtainₛ F, fn, edge := ⟪x ∈ α ↦ i ∈ length |
+    i ∈ length ∧ (∃ v, ⟨i, v⟩[_] ∈ sequence ∧ x ∈ v) ∧
+    ∀ j ∈ i, ¬ ∃ v, ⟨j, v⟩[_] ∈ sequence ∧ x ∈ v⟫ using 𝕀
+  case total =>
+    intro x hx
+    obtain ⟨v, hv, xv⟩ := (union x).mp hx
+    obtain ⟨w, wv⟩ := (range v).mp hv
+    obtainₛ A, above := ⟪i ∈ length | ∃ y, ⟨i, y⟩[_] ∈ sequence ∧ x ∈ y⟫
+    have sub : ℳ.MemberSubset A length := fun i hi => ((above i).mp hi).1
+    have wa := (above w).mpr ⟨f.input_mem_of_pairMember wv, v, wv, xv⟩
+    obtain ⟨i, hi, least⟩ := ord.least_eq_l hZF.1 sub ⟨w, wa⟩
+    obtain ⟨li, hit⟩ := (above i).mp hi
+    refine ⟨i, li, hit, ?_⟩
+    intro j ji h
+    apply ord.wellOrder.linear.irrefl i li
+    rcases least j ((above j).mpr ⟨ord.transitive i li j ji, h⟩) with rfl | ij
+    · exact ji
+    · exact (ord.mem li).transitive j ji i ij
+  case unique =>
+    intro x _ i j h k
+    rcases ord.compare_eq_l hZF.1 h.1 k.1 with e | ij | ji
+    · exact e
+    · exact (k.2.2 i ij h.2.1).elim
+    · exact (h.2.2 j ji k.2.1).elim
+  exact ⟨F, fn, edge⟩
 end Structure.IsCofinalNondecreasingOrdinalSequence
 namespace Structure.IsCofinality
 /--
 若以基数 `source` 为定义域的模型内部函数具有在 `α` 中共尾的精确值域，
 则 `cf(α) ≤ source`。
 -/
-theorem eq_or_mem_of_cofinalFunctionRange
+theoremₛ eq_or_mem_of_cofinalFunctionRange
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {κ α function source range : ℳ.Domain} (hCofinality : ℳ.IsCofinality 𝕀 κ α) (hSourceCardinal : ℳ.IsCardinal 𝕀 source) (hFunction :
@@ -334,26 +227,21 @@ theorem eq_or_mem_of_cofinalFunctionRange
   rcases (hOrderType.equinumerous hZF 𝕀 hOrder).symm
       hZF 𝕀 with
     ⟨orderTypeToRange, hOrderTypeToRange⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hOrderTypeToRange.1 hRangeToSource with
-    ⟨orderTypeToSource, hOrderTypeToSource⟩
+  obtainₛ orderTypeToSource, hOrderTypeToSource := ⟪rangeToSource ∘ orderTypeToRange⟫
   rcases hCofinalityOrderType with hSame | hκOrderType
   · subst orderType
     exact hCofinality.isCardinal.eq_or_mem_of_cardinalLessOrEqual
       hZF 𝕀 hSourceCardinal
       ⟨orderTypeToSource, hOrderTypeToSource⟩
-  · rcases ZF.exists_inclusionInjection hZF 𝕀 (hOrderTypeOrdinal.transitive κ hκOrderType) with
-      ⟨κToOrderType, hκToOrderType⟩
-    rcases ZF.exists_compositionInjection hZF 𝕀
-        hκToOrderType hOrderTypeToSource with
-      ⟨κToSource, hκToSource⟩
+  · obtainₛ κToOrderType, hκToOrderType := ⟪κ ↪ orderType⟫ using 𝕀 via (hOrderTypeOrdinal.transitive κ hκOrderType)
+    obtainₛ κToSource, hκToSource := ⟪orderTypeToSource ∘ κToOrderType⟫
     exact hCofinality.isCardinal.eq_or_mem_of_cardinalLessOrEqual
       hZF 𝕀 hSourceCardinal
       ⟨κToSource, hκToSource⟩
 end Structure.IsCofinality
 namespace Structure.IsCofinalNondecreasingOrdinalSequence
 /-- 引理 3.7(ii)：非递减共尾 `length`-序列保持共尾度。 -/
-theorem cofinality_eq_lengthCofinality
+theoremₛ cofinality_eq_lengthCofinality
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {sequence length α κ μ : ℳ.Domain} (hCofinal :
@@ -367,10 +255,7 @@ theorem cofinality_eq_lengthCofinality
     ⟨targetComposition, hTargetComposition⟩
   have hTargetCompositionFunction :=
     hTargetComposition.isSetFunctionFromTo
-  rcases ZF.exists_range_of_setFunction hZF 𝕀
-      hTargetCompositionFunction.1
-      hTargetCompositionFunction.2.1 with
-    ⟨targetRange, hTargetRange⟩
+  obtainₛ targetRange, hTargetRange := ⟪ranₛ(targetComposition)⟫
   have hTargetRangeCofinal :=
     hTargetComposition.range_isCofinalSubset hZF.1 hTargetRange
   have hTargetLeLength :=
@@ -382,14 +267,8 @@ theorem cofinality_eq_lengthCofinality
     ⟨targetSequence, hTargetSequence⟩
   rcases hCofinal.exists_firstIndexAboveFunction hZF 𝕀 with
     ⟨firstIndex, hFirstIndexFunction, hFirstIndexPairs⟩
-  rcases ZF.exists_compositionFunction hZF 𝕀
-      hTargetSequence.isSetFunctionFromTo
-      hFirstIndexFunction with
-    ⟨indexSequence, hIndexSequenceFunction, hIndexSequencePairs⟩
-  rcases ZF.exists_range_of_setFunction hZF 𝕀
-      hIndexSequenceFunction.1
-      hIndexSequenceFunction.2.1 with
-    ⟨indexRange, hIndexRange⟩
+  obtainₛ indexSequence, hIndexSequenceFunction, hIndexSequencePairs := ⟪firstIndex ∘ targetSequence⟫ via hTargetSequence.isSetFunctionFromTo, hFirstIndexFunction
+  obtainₛ indexRange, hIndexRange := ⟪ranₛ(indexSequence)⟫
   have hLengthOrdinal :=
     hLengthSequence.isLimitOrdinal.1
   have hSequenceFunction :=

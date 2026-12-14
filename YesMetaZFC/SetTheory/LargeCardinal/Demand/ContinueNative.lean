@@ -35,10 +35,8 @@ variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_rank_cut_at_d.demand_double_l
-    {Ω c₀ X₀ R₀ cA A RA qA Γ k₀ cN N R z o k n m T Q G E qN
-      Ls Js Os Zs Ds ps Vs Ws qs cP P S j₁ q₁ p₁ Da χ D₀
-      γ₀ C₀ CP γP VP tP wr zr mA dep tab : M.Domain}
+theoremₛ Er_rank_cut_at_d.demand_double_l
+    {Ω c₀ X₀ R₀ cA A RA qA Γ k₀ cN N R z o k n m T Q G E qN Ls Js Os Zs Ds ps Vs Ws qs cP P S j₁ q₁ p₁ Da χ D₀ γ₀ C₀ CP γP VP tP wr zr mA dep tab}
     (root : Zc_model_d I Ω c₀ X₀ R₀)
     (rootNumbers : Rr_layer_d I Ω X₀ R₀ wr zr)
     (tree : It_tree_d hZF Ω c₀ m T Q G E) (hm : M.SuccessorOf m n)
@@ -55,7 +53,7 @@ theorem Er_rank_cut_at_d.demand_double_l
     (card : Sc_inaccessible_d w X L)
     (below : (smdl_structure_l I (R := R) mn.2.1).mem κ L)
     (mp : Smdl_d I cP P S)
-    {l U V Δ g : M.Domain} (common : Ic_common_d I N R P S L.val l U V Δ g)
+    {l U V Δ g} (common : Ic_common_d I N R P S L.val l U V Δ g)
     (ε : Env (smdl_structure_l I (R := S) mp.2.1) 62)
     (round : Formula.satisfies ε td_round0_m)
     (pointκ : Rd_entry_d κ.val (ε.bound 24).val g)
@@ -67,7 +65,7 @@ theorem Er_rank_cut_at_d.demand_double_l
       (ε.bound ([19,25,24,27,28,38,35,36,40,42,55,56,57,58,59,60,61].get i)).val g)
     (basePoints : ∀ i : Fin 2, Rd_entry_d (ι.bound ([1,6].get i)).val
       (ε.bound ([20,50].get i)).val g)
-    {s₀ : M.Domain} (realTrace : Td_play_at_d I N R (ι.bound 4).val (ι.bound 2).val (ι.bound 20).val s₀)
+    {s₀} (realTrace : Td_play_at_d I N R (ι.bound 4).val (ι.bound 2).val (ι.bound 20).val s₀)
     (realPoint : Rd_entry_d s₀ (ε.bound 44).val g)
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ P S CP q₁ γP VP tP)
     (omegaLow : Rd_entry_d (ε.bound 19).val VP S)

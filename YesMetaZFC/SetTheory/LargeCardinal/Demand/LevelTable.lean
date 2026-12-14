@@ -24,8 +24,8 @@ set_predicate Td_level_d / td_level_m (ω e δ S k κ u α a b) in M using I, hZ
     Td_groups_d(ω, e, q, r, a, b)⟫
 
 /-- 稠密命中的同一个实现与精确元数直接进入双图高度关系。 -/
-theorem Td_generic_target_d.level_l {p : Tg_params_d M.Domain}
-    {ℓ s k N β a b v₀ w₀ κ C v u : M.Domain}
+theoremₛ Td_generic_target_d.level_l {p}
+    {ℓ s k N β a b v₀ w₀ κ C v u}
     (h : Td_generic_target_d hZF p ℓ s k N β a b v₀ w₀ κ C v u) :
     Td_level_d hZF p.ω p.e p.δ p.S k κ u β a b := by
   obtain_dep ⟨μ,Y,c,H,m,V,P,r,hμ,hY,model,hm,constants,full,first,last,groups,d,add,succ⟩ := h.2.2.2.1
@@ -36,7 +36,7 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 从实际零长度辅助走法读取原 νL 实现；两组空标签由唯一根槽自动确定。 -/
-theorem Td_setup_d.level_reset_l {p : Tg_params_d M.Domain} {X n h v ℓ κ u : M.Domain}
+theoremₛ Td_setup_d.level_reset_l {p} {X n h v ℓ κ u}
     (setup : Td_setup_d hZFC p X) (aux : Td_aux_d hZ p n h v) (move : Td_move_d v ℓ p.e κ u) :
     Td_level_d hZ p.ω p.e p.δ p.S p.e κ u p.ν p.e p.e := by
   obtain_dep ⟨ℓ',k,κ',u',d,q,N,m,_,s,B,U,Du,Dw,pn,pm,pp,pb,ph,_,_,_,_,_,_,_,
@@ -83,7 +83,7 @@ set_predicate Td_level_key_native_d / td_level_key_m (ω e δ S ν X Z U₁ U₂
     (∃ ℓ κ u, td_move_sat_l(v, ℓ, k, κ, u) ∧ κ ∈ δ ∧
     Td_level_d(ω, e, δ, S, k, κ, u, α, a, b))⟫
 
-theorem td_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z U₁ U₂ v k a b α : Term d) :
+theoremₛ td_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z U₁ U₂ v k a b α : Term d) :
     Formula.satisfies ρ (td_level_key_m p.ω p.e p.δ p.S p.ν X Z U₁ U₂ v k a b α) ↔
       Td_level_key_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (Z.eval ρ) (U₁.eval ρ)
         (U₂.eval ρ) (v.eval ρ) (k.eval ρ) (a.eval ρ) (b.eval ρ) (α.eval ρ) := by
@@ -92,14 +92,14 @@ theorem td_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z U�
 noncomputable def Td_level_table_d (p : Tg_params_d M.Domain) (X Z U₁ U₂ R : M.Domain) : Prop := M.IsSetRelation I R ∧
   ∀ q α, Rd_entry_d q α R ↔ ∃ v k a b, Rd_quad_d q v k a b ∧ Td_level_key_d hZF p X Z U₁ U₂ v k a b α
 
-theorem td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
+theoremₛ td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
     ∃ R, Td_level_table_d hZF p X Z U₁ U₂ R := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet hZF Z
-  obtain ⟨D₁,prod₁⟩ := ZF.exists_cartesianProduct hZF I P P
-  obtain ⟨D₂,prod₂⟩ := ZF.exists_cartesianProduct hZF I p.ω D₁
-  obtain ⟨D₃,prod₃⟩ := ZF.exists_cartesianProduct hZF I X D₂
-  obtain ⟨ν,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) p.ν
-  obtain_dep ⟨C,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D₃ ν
+  obtainₛ P, power := ⟪𝒫(Z)⟫
+  obtainₛ D₁, prod₁ := ⟪P × P⟫ using I
+  obtainₛ D₂, prod₂ := ⟪p.ω × D₁⟫ using I
+  obtainₛ D₃, prod₃ := ⟪X × D₂⟫ using I
+  obtainₛ ν, succ := ⟪succₛ(p.ν)⟫
+  obtainₛ C, union := ⟪D₃ ∪ ν⟫
   let ρ : Env M 9 := ⟨fun i => [p.ω,p.e,p.δ,p.S,p.ν,X,Z,U₁,U₂].get i,fun _ => p.ω⟩
   let φ : BinarySchema 9 := { code := closedₛ set[11] ⟪∃ v k a b,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 11)⌝ₛ,v,k,a,b) ∧
@@ -112,8 +112,8 @@ theorem td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_quad_sat_l hZF.1,td_level_key_read_l hZF,Td_level_key_native_d,Td_level_key_d,Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
-  refine ⟨R,rel.1,fun q α => (read q α).trans ⟨fun h => (sat q α).mp h.2.2,fun h => ?_⟩⟩
+  obtainₛ R, rel, read := ⟪q, α ∈ C | sat(q, α)⟫ using I
+  refine ⟨R,rel.1,fun q α => (read q α).trans ⟨fun h => h.2.2,fun h => ?_⟩⟩
   obtain_dep ⟨v,k,a,b,code,key⟩ := h
   obtain_dep ⟨t,ab,w,kw,vw⟩ := code
   have hq := (prod₃ q).mpr ⟨v,key.1,w,(prod₂ w).mpr ⟨k,key.2.1,t,
@@ -121,6 +121,6 @@ theorem td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
   have hα := key.2.2.2.2.2.2.1.elim (fun h => (succ α).mpr (Or.inl h))
     (fun eq => eq.symm ▸ succ.predecessor_mem)
   exact ⟨(union q).mpr (Or.inl hq),(union α).mpr (Or.inr hα),
-    (sat q α).mpr ⟨v,k,a,b,⟨t,ab,w,kw,vw⟩,key⟩⟩
+    ⟨v,k,a,b,⟨t,ab,w,kw,vw⟩,key⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

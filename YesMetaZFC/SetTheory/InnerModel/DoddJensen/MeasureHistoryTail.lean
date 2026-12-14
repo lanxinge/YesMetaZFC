@@ -12,8 +12,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem Dj_reindex_d.limit_l (Z : M.Models ZF)
-    {D X V α L Q G K U δ β e l q g b u j y a Y W d S : M.Domain}
+private theoremₛ Dj_reindex_d.limit_l (Z : M.Models ZF)
+    {D X V α L Q G K U δ β e l q g b u j y a Y W d S}
     (hist : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U)
     (r : Ot_reindex_d (kp_pair_l (ZF.modelsKP Z)) α δ β e)
     (m : Dj_reindex_d (kp_pair_l (ZF.modelsKP Z)) Q G K U β e l q g b u)
@@ -39,7 +39,7 @@ private theorem Dj_reindex_d.limit_l (Z : M.Models ZF)
   have table : M.IsSetFunction I P₀ ∧ M.IsDomainOf I y P₀ := by
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,p,_,_⟩ := oldLimit
     exact ⟨⟨p.1,p.2.1⟩,p.2.2.1⟩
-  obtain_dep ⟨F,hF⟩ := ZF.exists_restriction Z I e j
+  obtainₛ F, hF := ⟪e ↾ j⟫ using I
   have fe : M.IsSetFunctionFromTo I F j y :=
     ⟨hF.isSetFunction he.1,hF.isDomainOf he.2.1 sub,fun i hi => (he.2.2 i (sub i hi)).imp fun x hx =>
       ⟨(r.order i j x y hx.2 jy).mp hi,(hF.2 i x).mpr ⟨hi,hx.2⟩⟩⟩
@@ -96,10 +96,9 @@ private theorem Dj_reindex_d.limit_l (Z : M.Models ZF)
     balance [m.diagram.critical, And.right, Iff.mp, maps, p.2.2.2.2.1.2, sj.1]
 
 /-- 以原阶段为根得到同一条历史的真实尾段，所有阶段和过渡图逐项读回。 -/
-theorem Dj_history_d.tail_l (Z : M.Models ZF)
-    {D X V α L Q G K U δ β e a Y W c R : M.Domain}
-    (hist : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U)
-    (r : Ot_reindex_d (kp_pair_l (ZF.modelsKP Z)) α δ β e) (sδ : Dj_at_d Q K U δ a Y W c R) :
+theoremₛ Dj_history_d.tail_l (Z)
+    {D X V α L Q G K U δ β e a Y W c R}
+    (hist r) (sδ : Dj_at_d Q K U δ a Y W c R) :
     ∃ l q g b u, Dj_history_d (ZF.modelsKP Z) a Y W β l q g b u ∧
       Dj_reindex_d (kp_pair_l (ZF.modelsKP Z)) Q G K U β e l q g b u := by
   let k := ZF.modelsKP Z

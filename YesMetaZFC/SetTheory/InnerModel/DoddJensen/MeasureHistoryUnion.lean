@@ -16,7 +16,7 @@ private set_predicate Dj_history_column_d / dj_history_column_m[a] (D X V β F) 
   ⟪∃ v : 5, Dj_history0_d(D, X, V, β, v[0] , v[1] , v[2] , v[3] , v[4] ) ∧ esp_eq(v[⌜a.succ⌝ₛ] , F)⟫
 
 /-- 已有所有严格较短历史时，极限长度的历史由这些实际函数图的并给出。 -/
-theorem dj_history_union_l (Z : M.Models ZF) {D X V α : M.Domain} (lim : M.IsLimitOrdinal α)
+theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdinal α)
     (h : ∀ β, M.mem β α → ∃ L Q G K U, Dj_history_d (ZF.modelsKP Z) D X V β L Q G K U) :
     ∃ L Q G K U, Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U := by
   let k := ZF.modelsKP Z
@@ -35,22 +35,22 @@ theorem dj_history_union_l (Z : M.Models ZF) {D X V α : M.Domain} (lim : M.IsLi
       have r : φ.denote ρ β F ↔ Dj_history_column_d k a D X V β F := by
         simp only [φ, schema_eval, dj_history_column_sat_l k]; rfl
       exact r.trans (exists_congr fun _ => and_congr_left' (dj_history0_iff_l k))
-    have total β (hb : M.mem β α) : ∃ f, φ.denote ρ β f :=
-      (old β hb).elim fun v hv => ⟨v a.succ, (sat β _).mpr ⟨v, hv, rfl⟩⟩
-    have unique β F F' (p : φ.denote ρ β F) (q : φ.denote ρ β F') : F = F' := by
-      obtain_dep ⟨v, hv, rfl⟩ := (sat β F).mp p
-      obtain_dep ⟨w, hw, rfl⟩ := (sat β F').mp q
+    obtainₛ A, ha := ⟪β ∈ α ↦ F | sat(β, F)⟫
+    case total => exact fun β hb => (old β hb).elim fun v hv => ⟨v a.succ, ⟨v, hv, rfl⟩⟩
+    case unique =>
+      intro β _ F F' p q
+      obtain_dep ⟨v, hv, rfl⟩ := p
+      obtain_dep ⟨w, hw, rfl⟩ := q
       obtain ⟨_, eQ, eG, eK, eU⟩ := Dj_history_d.unique_l Z hv hw
       exact Fin.cases eQ (Fin.cases eG (Fin.cases eK (Fin.cases eU (fun i => Fin.elim0 i)))) a
-    obtain_dep ⟨A, ha⟩ := ZF.exists_functionalImage Z φ ρ α total unique
-    obtain_dep ⟨F, hf⟩ := KP.exists_union k A
+    obtainₛ F, hf := ⟪⋃A⟫
     refine ⟨F, fun x => (hf x).trans ⟨?_, ?_⟩⟩
     · rintro ⟨f, fa, xf⟩
       obtain_dep ⟨β, hb, spec⟩ := (ha f).mp fa
-      obtain_dep ⟨v, hv, rfl⟩ := (sat β f).mp spec
+      obtain_dep ⟨v, hv, rfl⟩ := spec
       exact ⟨β, v, hb, hv, xf⟩
     · rintro ⟨β, v, hb, hv, hx⟩
-      exact ⟨v a.succ, (ha _).mpr ⟨β, hb, (sat β _).mpr ⟨v, hv, rfl⟩⟩, hx⟩
+      exact ⟨v a.succ, (ha _).mpr ⟨β, hb, ⟨v, hv, rfl⟩⟩, hx⟩
   obtain_dep ⟨F, fs⟩ := Classical.axiomOfChoice collect
   have part a i x : Rd_entry_d i x (F a) ↔ ∃ β v, M.mem β α ∧ H β v ∧ Rd_entry_d i x (v a.succ) := by
     constructor

@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal LargeCardinal Stationary Model.For
 universe u
 variable {M : Structure.{u}}
 
-private theorem ol_list_rank_l (Z : M.Models ZF) (s : List M.Domain) :
+private theoremₛ ol_list_rank_l (Z : M.Models ZF) (s : List M.Domain) :
     ∃ α X, V_d (kp_pair_l (ZF.modelsKP Z)) α X ∧ ∀ x, x ∈ s → M.mem x X := by
   let I := kp_pair_l (ZF.modelsKP Z)
   have cover (s : List M.Domain) : ∃ A, ∀ x, x ∈ s → M.mem x A := by
@@ -20,7 +20,7 @@ private theorem ol_list_rank_l (Z : M.Models ZF) (s : List M.Domain) :
     | nil => exact (KP.exists_empty (ZF.modelsKP Z)).imp fun _ _ x hx => (List.not_mem_nil hx).elim
     | cons y s ih =>
       obtain_dep ⟨A,hA⟩ := ih
-      obtain_dep ⟨B,hB⟩ := KP.exists_insert (ZF.modelsKP Z) A y
+      obtainₛ B, hB := ⟪A ∪ {y}⟫
       exact ⟨B,fun x hx => (hB x).mpr (((List.mem_cons.mp hx).elim Or.inr (fun h => Or.inl (hA x h))))⟩
   obtain_dep ⟨A,hA⟩ := cover s
   obtain_dep ⟨α,X,rX,aX⟩ := ZF.v_cover_l I Z A
@@ -30,8 +30,8 @@ variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Function.Surjective d)
-    (cof : Wd_proper_d I) {ω T a Q D z p : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Function.Surjective d)
+    (cof : Wd_proper_d I) {ω T a Q D z p} (hw : M.IsOmega ω)
     (code : ∃ n F k, Sformula_d I ω a n F k) (O : Cond_order_d M Q D z) (hp : M.mem p Q) (nz : p ≠ z)
     (forced : Ol_force_d ol_valid_body_m Q D z p ω T a) : Ol_valid_d I ω T a := by
   classical
@@ -44,7 +44,7 @@ private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Functi
     balance [qval_unique_l, jc, ic]
   simp only [eq] at hT ha
   obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z (hw.isOrdinal (ZF.modelsKP Z))
-  obtain_dep ⟨S,pow⟩ := ZF.exists_powerSet Z K
+  obtainₛ S, pow := ⟪𝒫(K)⟫
   -- 原扩张的代码集就是地面代码集的规范像，故理论中的每个代码属于 Vω。
   have tK : M.MemberSubset T K := by
     let ZH := preserves_zf_l L Z h
@@ -137,12 +137,12 @@ private theorem ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Functi
   obtain_dep ⟨P₀,R₀,z₀,O₀,G₀,g₀,p₀,h₀,j₀,c₀,α₀,o₀,t₀,a₀⟩ := failE
   exact a₀ (ol_valid_generic_l ZE dE ontoE vE O₀ g₀ h₀ j₀ c₀ α₀ o₀ t₀)
 
-private theorem ol_force_valid_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω T a : Term n) :
+private theoremₛ ol_force_valid_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω T a : Term n) :
     Formula.satisfies ρ (ol_force_m ol_valid_body_m B R z p ω T a) ↔
       Ol_force_d ol_valid_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (T.eval ρ) (a.eval ρ) := by
   balance [ol_force_sat_l, ol_valid_body_closed_l]
 
-@[simp] private theorem ol_force_valid_closed_l {n} (B R z p ω T a : Term n)
+@[simp] private theoremₛ ol_force_valid_closed_l .. (B R z p ω T a)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hp : p.freeSupport = [])
     (hw : ω.freeSupport = []) (hT : T.freeSupport = []) (ha : a.freeSupport = []) :
     (ol_force_m ol_valid_body_m B R z p ω T a).FreeClosed := by
@@ -157,9 +157,8 @@ private set_predicate Ol_force_input_d / ol_force_input_m (B R z p ω T a) in M 
 end
 
 /-- 真类个 Woodin 基数下，正条件力迫的 Ω 后承已经在地模型成立。 -/
-theorem ol_from_forces_l (cof : Wd_proper_d I) {ω T a B R z p : M.Domain} (hw : M.IsOmega ω)
-    (code : ∃ n F k, Sformula_d I ω a n F k) (O : Cond_order_d M B R z)
-    (hp : M.mem p B) (nz : p ≠ z) (forced : Ol_force_d ol_valid_body_m B R z p ω T a) : Ol_valid_d I ω T a := by
+theoremₛ ol_from_forces_l (cof) {ω T a B R z p} (hw code) (O : Cond_order_d M B R z)
+    (hp : M.mem p B) (nz) (forced : Ol_force_d ol_valid_body_m B R z p ω T a) : Ol_valid_d I ω T a := by
   let ρ : Env M 7 := ⟨fun i => [a,T,ω,p,z,R,B].get i,fun _ => a⟩
   obtain_dep ⟨N,ext,theory,η,transfer,d,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
   have CN := (theory ZFC).mpr C
@@ -179,8 +178,7 @@ theorem ol_from_forces_l (cof : Wd_proper_d I) {ω T a B R z p : M.Domain} (hw :
       ((ol_valid_sat_l J ext η (.bound 2) (.bound 1) .newest).mpr valid))
 
 /-- 真类个 Woodin 基数下，任意集合力迫扩张与地模型对同一 Ω 后承给出同一判断。 -/
-theorem ol_forcing_l (cof : Wd_proper_d I) {ω T a B R z : M.Domain} (hw : M.IsOmega ω)
-    (code : ∃ n F k, Sformula_d I ω a n F k) (O : Cond_order_d M B R z)
+theoremₛ ol_forcing_l (cof) {ω T a B R z} (hw code O)
     {G} (g : Generic_d M B R z G) {b} (gb : G b)
     (j : M.Domain → (extension_l M Z B R z G).Domain)
     (jc : ∀ x t, Check_d M b x t → Qval_d M B R z G t (j x)) :

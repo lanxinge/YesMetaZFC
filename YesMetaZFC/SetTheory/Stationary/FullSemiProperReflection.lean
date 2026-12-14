@@ -21,14 +21,14 @@ local_alias "Zₙ" => ZFC.models_zf_l C
 local_alias "J" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))
 
 include tr in
-theorem ft_target_capture_l {X : M.Domain} {w U μ A E b t : (𝒩).Domain}
+theoremₛ ft_target_capture_l {X} {w U μ A E b t}
     (hw : M.IsOmega w.val) (inf : (𝒩).IsInfiniteCardinal J w μ)
     (au : (𝒩).MemberSubset A U) (ax : M.MemberSubset A.val X)
     (sa : (𝒩).CardinalLessOrEqual J A μ)
     (bu : (𝒩).mem b U) (be : (𝒩).mem b E) (bx : M.mem b.val X)
     (tu : (𝒩).MemberSubset t U) (tb : (𝒩).mem t b)
     (hit : Ch_hit_d b.val X t.val) (st : (𝒩).CardinalLessOrEqual J t μ)
-    {e R u C₀ Q T D F : (𝒩).Domain} (model : Smem_d J e U R)
+    {e R u C₀ Q T D F} (model : Smem_d J e U R)
     (skolem : Ssk_d J w e U u C₀ Q T D F)
     (closed : Fc_closed_d I w.val T.val F.val X) :
     ∃ Y : (𝒩).Domain, Bh_elem_d J w U Y ∧ (𝒩).CardinalLessOrEqual J Y μ ∧
@@ -38,12 +38,12 @@ theorem ft_target_capture_l {X : M.Domain} {w U μ A E b t : (𝒩).Domain}
   obtain_dep ⟨o,_,ow⟩ := wn.1.1
   obtain_dep ⟨i,infw⟩ := inf.2
   obtain_dep ⟨n,nμ,_⟩ := infw.1.2.2 o ow
-  obtain_dep ⟨B,one⟩ := KP.exists_singleton K b
-  obtain_dep ⟨f,ff,_⟩ := ZF.exists_constantFunction Zₙ J (source := B) nμ
+  obtainₛ B, one := ⟪{b}⟫
+  obtainₛ f, ff, _ := ⟪B ↦ n⟫ using J via nμ
   have sb : (𝒩).CardinalLessOrEqual J B μ := ⟨f,ff,fun x y _ hx hy =>
     ((one x).mp (ff.input_mem_of_pairMember hx)).trans ((one y).mp (ff.input_mem_of_pairMember hy)).symm⟩
-  obtain_dep ⟨L,lb⟩ := KP.exists_unionOfTwo K B t
-  obtain_dep ⟨P,pa⟩ := KP.exists_unionOfTwo K A L
+  obtainₛ L, lb := ⟪B ∪ t⟫
+  obtainₛ P, pa := ⟪A ∪ L⟫
   have sml : (𝒩).CardinalLessOrEqual J P μ := by balance [ZF.infinite_union_two_l, Zₙ]
   have inU : (𝒩).MemberSubset P U := fun x hx => ((pa x).mp hx).elim (au x)
     (fun h => ((lb x).mp h).elim (fun hx => ((one x).mp hx).symm ▸ bu) (tu x))
@@ -57,7 +57,7 @@ theorem ft_target_capture_l {X : M.Domain} {w U μ A E b t : (𝒩).Domain}
         exact eq.symm ▸ bx
       · exact hit.1 x ht
   obtain_dep ⟨Y,hull,minimal⟩ := rt_fc_hull_l Z tr nn Zₙ w U T D F P hw skolem.graph inU
-  obtain_dep ⟨j,jw⟩ := ZF.exists_identityBijection Zₙ J w
+  obtainₛ j, jw := ⟪idₛ(w)⟫ using J
   obtain_dep ⟨g,gt⟩ := ZF.countable_product_l J Zₙ wn (scode_countable_l J Zₙ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
   have tm := ZF.exists_compositionInjection Zₙ J gt infw
   have size := mh_finitary_bound_l J C wn inf skolem.params skolem.domain skolem.graph tm sml hull
@@ -103,16 +103,11 @@ set_predicate Fsp_bad_d / fsp_bad_m (ω κ K U E X) in M using I :=
   ⟪Bh_elem_d(ω, U, X) ∧ Fsp_small_d(κ, X) ∧ κ ∈ X ∧ E ∈ X ∧ ¬ Fsp_extend_d(ω, κ, K, U, E, X)⟫
 
 /-- 失败点在真实幂集中分离。 -/
-theorem fsp_bad_exists_l (Z : M.Models ZF) (ω κ K U E : M.Domain) :
+theoremₛ fsp_bad_exists_l (Z : M.Models ZF) (ω κ K U E : M.Domain) :
     ∃ B, ∀ X, M.mem X B ↔ Fsp_bad_d I ω κ K U E X := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z U
-  let ρ : Env M 5 := ⟨fun i => [E,U,K,κ,ω].get i,fun _ => U⟩
-  let φ : UnarySchema 5 :=
-    {code := closedₛ (fsp_bad_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat X : φ.denote ρ X ↔ Fsp_bad_d I ω κ K U E X := readₛ fsp_bad_sat_l I Z.1 ..
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ P
-  exact ⟨B,fun X => (sep X).trans ((and_congr_right fun _ => sat X).trans
-    (and_iff_right_of_imp fun h => (power X).mpr (h.1.subset_l I)))⟩
+  obtainₛ P, power := ⟪𝒫(U)⟫
+  obtainₛ B, sep := ⟪X ∈ P | Fsp_bad_d(ω, κ, K, U, E, X)⟫ using I
+  exact ⟨B,fun X => (sep X).trans ((and_iff_right_of_imp fun h => (power X).mpr (h.1.subset_l I)))⟩
 
 end
 
@@ -127,7 +122,7 @@ variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ V) (cover : M.MemberSubset V N)
 include limit rank cover
 
-theorem fsp_small_native_l (k X : (𝒩).Domain) (hk : M.mem k.val V) (hx : M.mem X.val V) :
+theoremₛ fsp_small_native_l (k X : (𝒩).Domain) (hk : M.mem k.val V) (hx : M.mem X.val V) :
     Fsp_small_d J k X ↔ Fsp_small_d I k.val X.val := by
   have read (μ : (𝒩).Domain) (hμ : M.mem μ.val k.val) := by
     let ρ : Env 𝒩 2 := ⟨Fin.cases X (fun _ => μ),fun _ => X⟩
@@ -142,7 +137,7 @@ theorem fsp_small_native_l (k X : (𝒩).Domain) (hk : M.mem k.val V) (hx : M.me
     exact ⟨μ',hμ,(read μ' hμ).mpr small⟩
 
 /-- 候选端延伸及大小见证在同一窗口中双向存在。 -/
-theorem fsp_extend_native_l (w k K U E Z : (𝒩).Domain)
+theoremₛ fsp_extend_native_l (w k K U E Z : (𝒩).Domain)
     (hω : M.IsOmega w.val) (hk : M.IsOrdinal k.val)
     (hkV : M.mem k.val V) (hUV : M.mem U.val V) :
     Fsp_extend_d J w k K U E Z ↔ Fsp_extend_d I w.val k.val K.val U.val E.val Z.val := by
@@ -177,9 +172,8 @@ theorem fsp_extend_native_l (w k K U E Z : (𝒩).Domain)
       (capture ⟨Y,hY⟩).mpr cap,⟨β,hβN⟩,⟨P,hPN⟩,hβ,(lowRank _ _ hβ).mpr hP,(endTrace _ _).mpr ending⟩
 
 /-- 临界点以下的候选壳及其端延伸都在同一秩窗口内可读。 -/
-theorem fsp_bad_native_l (w k K U E Z : (𝒩).Domain)
-    (hω : M.IsOmega w.val) (hk : M.IsOrdinal k.val)
-    (hkV : M.mem k.val V) (hUV : M.mem U.val V) :
+theoremₛ fsp_bad_native_l (w k K U E Z hω) (hk : M.IsOrdinal k.val)
+    (hkV hUV) :
     Fsp_bad_d J w k K U E Z ↔ Fsp_bad_d I w.val k.val K.val U.val E.val Z.val := by
   unfold Fsp_bad_d
   rw [bh_elem_native_l hZF trans nn native w U Z hω,
@@ -202,14 +196,14 @@ variable {M : Structure.{u}} (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem fsp_bad_incompatible_l
-    {ω δ κ μ L V R A W N S B i k K K' E E' U D S₀ b c : M.Domain}
+private theoremₛ fsp_bad_incompatible_l
+    {ω δ κ μ L V R A W N S B i k K K' E E' U D S₀ b c}
     (hw : M.IsOmega ω) (wδ : M.mem ω δ) (lim : M.IsLimitOrdinal δ) (rank : V_d I δ V)
     (κδ : M.mem κ δ) (rk : V_d I κ K) (meas : Measurable_d I κ)
     (κμ : M.mem κ μ) (mμ : Measurable_d I μ) (rμ : V_d I μ U)
     (μL : M.mem μ L) (κL : M.mem κ L) (rl : M.IsLimitOrdinal L) (rW : V_d I L W)
     (h : Wd_closed_strength_d Z ω κ L V R A W N S B i k)
-    {P : M.Domain} (pow : M.IsPowerSetOf P K) (eK : M.MemberSubset E K)
+    {P} (pow : M.IsPowerSetOf P K) (eK : M.MemberSubset E K)
     (stat : Fs_stationary_d I ω P S₀ D) (bad : ∀ X, M.mem X D → Fsp_bad_d I ω κ K P E X)
     (ik : Rd_entry_d K K' i) (ie : Rd_entry_d E E' i) (bE : M.mem b E') (bμ : M.mem b U)
     (hc : Ft_cond_d I ω V c) (cd : Ft_le_d c D) (cb : Ft_le_d c b) : False := by
@@ -259,14 +253,14 @@ private theorem fsp_bad_incompatible_l
   obtain_dep ⟨d,T,m,r⟩ := smdl_membership_l J nZ ⟨b',bp⟩
   have model : Smem_d J d p T := ⟨m,r⟩
   obtain_dep ⟨z,C₀,Q₀,T₀,D₀,F₀,skolem⟩ := ssk_exists_l J nC wn d m.2.1
-  obtain_dep ⟨j,jw⟩ := ZF.exists_identityBijection nZ J w
+  obtainₛ j, jw := ⟪idₛ(w)⟫ using J
   obtain_dep ⟨f,ft⟩ := ZF.countable_product_l J nZ wn (scode_countable_l J nZ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
   have label : M.CardinalLessOrEqual I T₀.val ω := ⟨f.val,(injRead f T₀ w).mp ft⟩
   -- 原全塔共同加强选出一个包含嵌入图与目标 Skolem 图的大壳。
   obtain_dep ⟨_,Y,S₁,yc,sc⟩ := hc
   let v : Fin 5 → M.Domain := fun n => [ω,i,T₀.val,F₀.val,b].get n
   obtain_dep ⟨A₀,finite,a₀⟩ := ZF.finite_params_l I Z hw v
-  obtain ⟨A₁,add⟩ := KP.exists_insert Q A₀ Y
+  obtainₛ A₁, add := ⟪A₀ ∪ {Y}⟫
   obtain_dep ⟨χ,H,rχ,wχ,hH,aH⟩ := ZFC.h_cover_l I C hw A₁
   have ht := ZF.h_transitive_l I Z hH
   have va n : M.mem (v n) A₁ := (add _).mpr (.inl ((a₀ _).mpr ⟨n,rfl⟩))
@@ -280,16 +274,16 @@ private theorem fsp_bad_incompatible_l
   obtain_dep ⟨X,m₀,R₀,sx,ex,seed,_,x,xc,xY⟩ := mh_stationary_initial_l I C hw infχ mh
     (ht A₁ aH) (ZF.countable_insert_l I Z hw (ZF.finite_countable_l I Z hw finite) add) (ht Y yH)
     (fun t tc => by
-      obtain_dep ⟨a,ha⟩ := ZF.exists_inclusionInjection Z I (sc.2.1 t tc)
-      obtain_dep ⟨b,hb⟩ := ZF.exists_inclusionInjection Z I (rχ.isCardinal.1.transitive ν hν)
-      obtain_dep ⟨q,hq⟩ := ZF.exists_compositionInjection Z I ha gy
+      obtainₛ a, ha := ⟪t ↪ Y⟫ using I via (sc.2.1 t tc)
+      obtainₛ b, hb := ⟪ν ↪ χ⟫ using I via (rχ.isCardinal.1.transitive ν hν)
+      obtainₛ q, hq := ⟪g ∘ a⟫ via ha, gy
       balance [ZF.exists_compositionInjection Z]) sc
   have hx₀ := seed _ (va 0)
   have hxi := seed _ (va 1)
   have hxT := seed _ (va 2)
   have hxF := seed _ (va 3)
   have hxb := seed _ (va 4)
-  obtain_dep ⟨Yb,ud⟩ := KP.exists_union Q b
+  obtainₛ Yb, ud := ⟪⋃b⟫
   have pd := stat.union_l I Z hw
   obtain_dep ⟨X₀,x₀,xp⟩ := (ft_le_read_l Z.1 yc pd cd).2 x xc
   obtain_dep ⟨t,tb,xt⟩ := (ft_le_read_l Z.1 yc ud cb).2 x xc
@@ -302,8 +296,8 @@ private theorem fsp_bad_incompatible_l
   let t' : N₀.Domain := ⟨t,h.cover t tW⟩
   have sizeU := ZFC.inaccessible_hereditary_l I C hw wμ (mμ.regular_l I Z) (mμ.strong_limit_l I C) rμ
   obtain_dep ⟨ζ,ζμ,l,lt⟩ := ZF.hmem_size_l I Z ((sizeU t).mp tμ)
-  obtain_dep ⟨q,hq⟩ := ZF.exists_inclusionInjection Z I (mμ.1.1.transitive ζ ζμ)
-  obtain_dep ⟨g,gt⟩ := ZF.exists_compositionInjection Z I lt hq
+  obtainₛ q, hq := ⟪ζ ↪ μ⟫ using I via (mμ.1.1.transitive ζ ζμ)
+  obtainₛ g, gt := ⟪q ∘ l⟫ via lt, hq
   have gW := cw_function_rank_l Z rl rW tW μW gt.1
   have smallt : N₀.CardinalLessOrEqual J t' u := ⟨⟨g,h.cover g gW⟩,(injRead _ t' u).mpr gt⟩
   -- 原坏壳小于临界点，因此目标中的整个像留在大壳内。
@@ -315,8 +309,7 @@ private theorem fsp_bad_incompatible_l
   have ηW := v_transitive_l I rW κ κW η ηκ
   let v' : N₀.Domain := ⟨η,h.cover η ηW⟩
   let x' : N₀.Domain := ⟨X₁,xn⟩
-  obtain_dep ⟨z,hz⟩ := ZF.exists_inclusionInjection nZ J
-    (source := v') (target := u) (fun y hy => mμ.1.1.transitive η (mμ.1.1.transitive κ κμ η ηκ) y.val hy)
+  obtainₛ z, hz := ⟪v' ↪ u⟫ using J via (fun y hy => mμ.1.1.transitive η (mμ.1.1.transitive κ κμ η ηκ) y.val hy)
   have smallx : N₀.CardinalLessOrEqual J x' u := ZF.exists_compositionInjection nZ J
     ((injRead ⟨s,sn'⟩ x' v').mpr si) hz
   have xx : M.MemberSubset X₁ X := by
@@ -330,10 +323,10 @@ private theorem fsp_bad_incompatible_l
     ((rt_fn_l nt sn Z.1 D₀ p F₀).mp (fn0_of_function_l (ZF.modelsKP nZ) skolem.graph))
   obtain_dep ⟨Y',ey,sy,xy,yX,cap⟩ := ft_target_capture_l Z nt sn nC (w := w) (U := p) (E := e') (b := b') (t := t') hw inf
     ((rt_member_subset_l nt sn x' p).mpr xp') xx smallx (kp' b bK') bE hxb tp' tb hit smallt model skolem cf
-  obtain ⟨C₁,cut⟩ := KP.intersection_exists_d Q X₀ K
-  obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I (fun y hy => ((cut y).mp hy).1)
+  obtainₛ C₁, cut := ⟪z ∈ X₀ | z ∈ K⟫
+  obtainₛ i, ii := ⟪C₁ ↪ X₀⟫ using I via (fun y hy => ((cut y).mp hy).1)
   obtain_dep ⟨j,jj⟩ := small
-  obtain_dep ⟨f,ff⟩ := ZF.exists_identityBijection Z I C₁
+  obtainₛ f, ff := ⟪idₛ(C₁)⟫ using I
   obtain_dep ⟨β,H₀,hββ,rH₀,fH₀⟩ := ZF.v_small_range_l Z (meas.regular_l I Z) ηκ
     (ZF.exists_compositionInjection Z I ii jj) rk (ff.1.1.mono_target_l I (fun y hy => ((cut y).mp hy).2))
   have bound y (hy : M.mem y X₀) (hk : M.mem y K) : M.mem y H₀ := by
@@ -384,8 +377,8 @@ private theorem fsp_bad_incompatible_l
   exact_pack ⟨Y',ey,⟨u,h.above μ μL,sy⟩,xy,cap,β',H',h.above β βL,rank',end'⟩
 
 /-- 一个可任意提高的临界点上，临界点以下的每个预稠密任务都有实际闭包见证。 -/
-theorem ft_woodin_semiproper_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
-    (wd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
+theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
+    (wd : Woodin_d I δ) (rank) (ha : M.mem a V)
     (rows : M.IsSetFunctionFromTo I F δ J)
     (tasks : ∀ n D, Rd_entry_d n D F → Ft_predense_d I ω V D) :
     ∃ κ K, M.mem κ δ ∧ Measurable_d I κ ∧ V_d I κ K ∧ M.mem a K ∧
@@ -404,14 +397,14 @@ theorem ft_woodin_semiproper_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
   have kV := ZF.v_mem_l I Z rK rank hκ
   have κV := ZF.v_ordinal_mem_l I Z rank hκ
   refine_pack ⟨κ,K,hκ,meas,rK,haK,fun n D hnk nd => ?_⟩
-  obtain_dep ⟨U,pow⟩ := ZF.exists_powerSet Z K
+  obtainₛ U, pow := ⟪𝒫(K)⟫
   obtain_dep ⟨E,cut⟩ := sp_inter_exists_l Q D K
   obtain_dep ⟨B,bad⟩ := fsp_bad_exists_l I Z ω κ K U E
   obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw U
   have eK : M.MemberSubset E K := fun x hx => ((cut x).mp hx).1
   have uV := v_power_mem_l I rank lim kV pow
   have eV := v_subset_mem_l I rank kV eK
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z U
+  obtainₛ P, power := ⟪𝒫(U)⟫
   have sub : ∀ X, M.mem X B → M.MemberSubset X U :=
     fun X hX => ((bad X).mp hX).1.subset_l I
   have bV := v_subset_mem_l I rank (v_power_mem_l I rank lim uV power)
@@ -440,7 +433,7 @@ theorem ft_woodin_semiproper_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
     have bE := (read n D E K' E' hnk nd cut ik ie b bW).mp bd
     exact fsp_bad_incompatible_l C hw hwδ lim rank hκ rK meas κμ mμ rμ μL κL regL.isLimitOrdinal rW h
       pow eK stat (fun X => (bad X).mp) ik ie bE bμ hc cb bc
-  obtain_dep ⟨g,gf,_⟩ := ZF.exists_constantFunction Z I (source := S) ((pow K).mpr (fun _ h => h))
+  obtainₛ g, gf, _ := ⟪S ↦ K⟫ using I via ((pow K).mpr (fun _ h => h))
   have avoid : ∃ G, M.IsSetFunctionFromTo I G S U ∧ ∀ X, M.mem X B → ¬ Fs_closed_d I ω G X := by
     apply Classical.byContradiction
     intro no

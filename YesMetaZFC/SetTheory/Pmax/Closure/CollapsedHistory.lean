@@ -9,39 +9,32 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 所有末腿与末模型的同构复合。替代一次收集整张精确的新腿表。 -/
-theorem cl_cone_iso_l {ω β T N G d C S F c A R e : M.Domain}
+theoremₛ cl_cone_iso_l {ω β T N G d C S F c A R e}
     (diag : It_diagram_d I ω β T N G) (cone : It_cone_d I ω β N G d C S F)
     (target : Smdl_d I c A R) (iso : Smap_d I ω d c C A e) (onto : M.IsSetSurjectiveOnto I e C A) :
     ∃ F', It_cone_d I ω β N G c A R F' ∧ ∀ i g, Rd_entry_d i g F' ↔
       ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
-  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-    (it_comp_m .newest (.bound 4) (.bound 1)))}
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => e),fun _ => e⟩
-  have sat i g : φ.denote ρ i g ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1,it_comp_sat_l Z.1]
-    rfl
   have comp {i f d X S} (hf : Rd_entry_d i f F) (id : Rd_entry_d i d N) (src : Smdl_d I d X S) :
       ∃ g, It_comp_d f e g ∧ Smap_d I ω d c X A g := by
     have first := cone.elementary i f d X S hf id src
     obtain_dep ⟨g,sm,read⟩ := smap_comp_l I Z first iso
     refine ⟨g,⟨sm.1.1.1.1,fun x y => (read x y).trans
       ⟨And.right,fun ⟨u,xu,uy⟩ => ⟨first.1.1.input_mem_of_pairMember xu,u,xu,uy⟩⟩⟩,sm⟩
-  have total i (hi : M.mem i β) : ∃ g, φ.denote ρ i g := by
+  obtainₛ U, rng, F', ff, tab := ⟪i ∈ β ↦ g | ∃ f, Rd_entry_d(i, f, F) ∧ It_comp_d(f, e, g)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨f,hf⟩ := (cone.domain i).mp hi
     obtain_dep ⟨d,X,S,id,src⟩ := diag.model_l Z hi
     obtain_dep ⟨g,fg,_⟩ := comp hf id src
-    exact ⟨g,(sat i g).mpr ⟨f,hf,fg⟩⟩
-  have unique i g h (hg : φ.denote ρ i g) (hh : φ.denote ρ i h) : g = h := by
-    obtain_dep ⟨f,hf,fc⟩ := (sat i g).mp hg
-    obtain_dep ⟨p,hp,pc⟩ := (sat i h).mp hh
+    exact ⟨g,⟨f,hf,fg⟩⟩
+  case unique =>
+    intro i _ g h hg hh
+    obtain_dep ⟨f,hf,fc⟩ := hg
+    obtain_dep ⟨p,hp,pc⟩ := hh
     have eq := cone.function.2 i f p hf hp
     exact fc.unique_l Z.1 (eq.symm ▸ pc)
-  obtain_dep ⟨U,rng⟩ := ZF.exists_functionalImage Z φ ρ β total unique
-  obtain_dep ⟨F',ff,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (target := U)
-    total (fun i _ => unique i) (fun i g hi hg => (rng g).mpr ⟨i,hi,hg⟩)
   have read i g : Rd_entry_d i g F' ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g :=
-    (tab i g).trans ((and_congr_right fun _ => sat i g).trans ⟨And.right,fun h => by
+    (tab i g).trans (⟨And.right,fun h => by
       obtain_dep ⟨f,hf,h⟩ := h
       exact ⟨(cone.domain i).mpr ⟨f,hf⟩,f,hf,h⟩⟩)
   refine ⟨F',⟨⟨target,ff.1,ff.2.1,?_,?_⟩,?_⟩,read⟩
@@ -63,8 +56,8 @@ theorem cl_cone_iso_l {ω β T N G d C S F c A R e : M.Domain}
     exact ⟨i,g,x,ig,(fg.2 x y).mpr ⟨v,eq ▸ xv,vy⟩⟩
 
 /-- 同一份传递坍塌同时运输极限锥的全部入腿。 -/
-theorem cl_cone_collapse_l {ω β T N G d C S F A e : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω β T N G) (cone : It_cone_d I ω β N G d C S F)
+theoremₛ cl_cone_collapse_l {ω β T N G d C S F A e}
+    (hw : M.IsOmega ω) (diag cone)
     (iso : Wc_iso_d C S A e) :
     ∃ a V F', Smem_d I a A V ∧ It_cone_d I ω β N G a A V F' ∧
       ∀ i g, Rd_entry_d i g F' ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
@@ -84,9 +77,9 @@ theorem cl_cone_collapse_l {ω β T N G d C S F A e : M.Domain}
   exact_pack ⟨a,V,F',⟨model,mem⟩,next,fr⟩
 
 /-- 沿指定的同一份行坍塌运输全部末腿，再把传递末行添回原前段。 -/
-theorem cl_history_collapse_terminal_l {ω β T N G H z c κ J d C S F R A e : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β)
-    (hist : Co_trans_history_d Z ω z c κ J β T N G H) (cone : It_cone_d I ω β N G d C S F)
+theoremₛ cl_history_collapse_terminal_l {ω β T N G H z c κ J d C S F R A e}
+    (hw) (lim : M.IsLimitOrdinal β)
+    (hist : Co_trans_history_d Z ω z c κ J β T N G H) (cone)
     (cut : Res0_d S R C C) (iso : Wc_iso_d C R A e) :
     ∃ α T' N' G' a V F', M.SuccessorOf α β ∧ Co_trans_history_d Z ω z c κ J α T' N' G' H ∧
       Rd_entry_d β a N' ∧ Smem_d I a A V ∧ It_cone_d I ω β N G a A V F' ∧
@@ -121,9 +114,9 @@ local_alias "Z₀" => ZFC.models_zf_l CM
 local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 原条件的实际普通历史到达共同坍塌中的后继行。末腿逐点保留原末档案并沿共同坍塌取值。 -/
-theorem Cl_limit_row_table_d.successor_transitive_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B β r i j Y W L V Y' W' C₀ e₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ Cl_limit_row_table_d.successor_transitive_l
+    {ω Ω z δ a E F N J X U R G c P C T D k b B β r i j Y W L V Y' W' C₀ e₀}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I₀ E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
     (avoid : ∀ A, M.mem A V → ¬ M.mem A U)

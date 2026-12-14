@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Definition
 import YesMetaZFC.SetTheory.CumulativeCertificate
 import YesMetaZFC.Model.SetTheory.LevyReflection.Bounded
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # OD 的实际 Σ₂ 证书
 
@@ -19,11 +19,11 @@ set_predicate Od_rank_d / od_rank_m (X q x) in M using hKP, hKP.1 :=
   ⟪KP.ord0_sat_l(q) ∧ q ∈ X ∧ x ∈ X ∧ (∀ y ∈ X,
     lr_truth_sat_l[(od_eval_s kpair_convention_l)] (X, q, y) ↔ Formula.satisfies_extensionalEq_iff_eq(y, x))⟫
 
-theorem od_rank_delta_l {d} (X q x : Term d) : (od_rank_m X q x).IsDelta0 :=
+theoremₛ od_rank_delta_l {d} (X q x : Term d) : (od_rank_m X q x).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.mem _ _) (.conj (.mem _ _)
     (.forallMem _ (.iff (lr_truth_delta_l ..) (.atom _ _ _)))))
 
-theorem od_rank_sound_l (hZF : M.Models ZF) {a X q x : M.Domain}
+theoremₛ od_rank_sound_l (hZF : M.Models ZF) {a X q x}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) a X) (h : Od_rank_d X q x) : Od_d x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
@@ -39,11 +39,11 @@ theorem od_rank_sound_l (hZF : M.Models ZF) {a X q x : M.Domain}
   have eq := ZF.v_unique_l I hZF hy hX; subst Y
   balance [Iff.mp, h.2.2.2]
 
-theorem od_rank_complete_l (hZF : M.Models ZF) {x : M.Domain} (h : Od_d x) :
+theoremₛ od_rank_complete_l (hZF) {x} (h : Od_d x) :
     ∃ a X q, V_d (kp_pair_l (ZF.modelsKP hZF)) a X ∧ Od_rank_d X q x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨q, hq⟩ := (od_code_range_l I hZF).mp h
-  obtain_dep ⟨A, hA⟩ := KP.exists_pair (ZF.modelsKP hZF) q x
+  obtainₛ A, hA := ⟪{q, x}⟫
   let φ := od_eval_s kpair_convention_l
   obtain_dep ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
   have ht := v_transitive_l I hX
@@ -59,12 +59,12 @@ variable (hKP : M.Models KP) in
 set_predicate Od_sigma_fields_d / od_sigma_m (x) in M using hKP, hKP.1 satisfies od_sigma_read_l :=
   ⟪∃ a q X B F, ∀ t, vc_matrix_sat_l(a, X, B, F, t) ∧ Od_rank_d(X, q, x)⟫
 
-theorem od_sigma_complexity_l {d} (x : Term d) : (od_sigma_m x).IsSigma2 :=
+theoremₛ od_sigma_complexity_l .. (x) : (od_sigma_m x).IsSigma2 :=
   .existsE (.existsE (.existsE (.existsE (.existsE (.lift (.forallE (.lift
     (.base (.conj (vc_matrix_delta_l ..) (od_rank_delta_l ..))))))))))
 
 /-- 实际 ∃∃∃∃∃∀Δ₀ 公式与既有无参数 OD 谓词等价。 -/
-theorem od_sigma_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (x : Term d) :
+theoremₛ od_sigma_sat_l (hZF) .. (ρ : Env M d) (x) :
     Formula.satisfies ρ (od_sigma_m x) ↔ Od_d (x.eval ρ) := by
   simp only [od_sigma_m, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_conj_iff, vc_matrix_sat_l (ZF.modelsKP hZF), od_rank_sat_l (ZF.modelsKP hZF),

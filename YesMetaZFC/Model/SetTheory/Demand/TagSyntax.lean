@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Demand.Untag
 import YesMetaZFC.Model.SetTheory.Demand.Reply
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 标签解码框架的完整一阶规格
 
@@ -22,7 +22,7 @@ set_predicate Td_retag_formula_d / td_retag_m (ω A S U V e o T U' V') in M usin
     (∀ x y, rd_entry0_sat_l(x, y, f) ↔ x ∈ Y' ∧ td_tag_sat_l(e, o, x, y)) ∧ tr_pull_sat_l(f, F', S, T) ∧
     (∀ z, z ∈ U' ↔ ∃ a, a ∈ U ∧ kpair0_sat_l(z, e, a)) ∧ (∀ z, z ∈ V' ↔ ∃ b, b ∈ V ∧ kpair0_sat_l(z, o, b))⟫
 
-theorem td_retag_sat_l {d} (ρ : Env M d) (ω A S U V e o T U' V' : Term d) :
+theoremₛ td_retag_sat_l {d} (ρ : Env M d) (ω A S U V e o T U' V' : Term d) :
     Formula.satisfies ρ (td_retag_m ω A S U V e o T U' V') ↔
       Nonempty (Td_retag_d hZF (ω.eval ρ) (A.eval ρ) (S.eval ρ) (U.eval ρ) (V.eval ρ)
         (e.eval ρ) (o.eval ρ) (T.eval ρ) (U'.eval ρ) (V'.eval ρ)) := by

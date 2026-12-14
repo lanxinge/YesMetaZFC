@@ -15,7 +15,7 @@ noncomputable def ft_local_m {d} (Y ω X R F n r f : Term d) : Formula 1 d :=
   lr_rel_m (ft_sat_m (𝒞 := FlatPairing.convention) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7))
     Y (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (Fin.cases R (Fin.cases X (fun _ => ω)))))))
 
-@[simp] theorem ft_local_closed_l {d} (Y ω X R F n r f : Term d)
+@[simp] theoremₛ ft_local_closed_l {d} (Y ω X R F n r f : Term d)
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hF : F.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) (hf : f.freeSupport = []) :
     (ft_local_m Y ω X R F n r f).FreeClosed :=
@@ -23,8 +23,8 @@ noncomputable def ft_local_m {d} (Y ω X R F n r f : Term d) : Formula 1 d :=
     (Fin.cases hR (Fin.cases hX (fun _ => hω)))))))
 
 /-- 所有内部有限公式的统一正确性；ν 可以是后继序数，仅要求 ν≥ω。 -/
-theorem ft_rank_satisfaction_l (hZF : M.Models ZF) {d} (ρ : Env M d) (Y ω X R F n r f : Term d)
-    {ν μ c a : M.Domain} (hω : M.IsOmega (ω.eval ρ)) (hV : V_d I ν (X.eval ρ)) (hW : V_d I μ (Y.eval ρ))
+theoremₛ ft_rank_satisfaction_l (hZF : M.Models ZF) .. (ρ : Env M d) (Y ω X R F n r f)
+    {ν μ c a} (hω : M.IsOmega (ω.eval ρ)) (hV : V_d I ν (X.eval ρ)) (hW : V_d I μ (Y.eval ρ))
     (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset (ω.eval ρ) ν)
     (hc : Smdl_d (fp_interpretation_l (ZF.models_kpi_l hZF)) c (X.eval ρ) (R.eval ρ))
     (ha : Sformula_d (fp_interpretation_l (ZF.models_kpi_l hZF)) (ω.eval ρ) a (n.eval ρ) (F.eval ρ) (r.eval ρ))

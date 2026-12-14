@@ -18,7 +18,7 @@ private set_predicate ra_order_coherent_d / ra_order_coherent_m (A a) in M using
     ∀ b ∈ a, ∀ V S W T, ra_order_value_sat_l(A, b, V, S) →
       ra_order_step_sat_l(A, V, S, W, T) → rw_end_sat_l(W, T, U, R)⟫
 
-theorem ra_order_coherence_l (K : M.Models KPi) {A a U R : M.Domain}
+theoremₛ ra_order_coherence_l (K : M.Models KPi) {A a U R}
     (oa : M.IsOrdinal a) (h : Ra_order_value_d A a U R) :
     M.TransitiveSet U ∧ M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) R U ∧
       ∀ b, M.mem b a → ∀ V S W T, Ra_order_value_d A b V S → Ra_order_step_d A V S W T →
@@ -66,25 +66,25 @@ theorem ra_order_coherence_l (K : M.Models KPi) {A a U R : M.Domain}
   obtain_dep ⟨W, T, h, hx⟩ := (rp_union_entry_l hu x).mp hx
   exact (rp_union_entry_l hu y).mpr ⟨W, T, h, (good W T h).1 x hx y hy⟩
 
-theorem ra_order_end_l (K : M.Models KPi) {A a b U R V S : M.Domain}
+theoremₛ ra_order_end_l (K) {A a b U R V S}
     (ob : M.IsOrdinal b) (hab : M.mem a b)
-    (h : Ra_order_value_d A a U R) (g : Ra_order_value_d A b V S) : Rw_end_d U R V S := by
+    (h) (g : Ra_order_value_d A b V S) : Rw_end_d U R V S := by
   let k := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨W, T, hW⟩ := ra_order_step_exists_l k A U R
   exact rw_end_trans_l (ra_order_step_correct_l k (ra_order_coherence_l K (ob.mem hab) h).2.1 hW).2.2.2
     ((ra_order_coherence_l K ob g).2.2 a hab U R W T h hW)
 
-theorem ra_order_zero_l (K : M.Models KPi) {A a U R : M.Domain}
-    (e : ∀ b, ¬ M.mem b a) (h : Ra_order_value_d A a U R) :
+theoremₛ ra_order_zero_l (K) ..
+    (e : ∀ b, ¬ M.mem b a) (h) :
     (∀ x, ¬ M.mem x U) ∧ (∀ p, ¬ M.mem p R) := by
   obtain_dep ⟨Y, hu, hr, read⟩ := ra_order_value_equation_l K h
   have empty V S (h : Rd_entry_d V S Y) : False := ((read V S).mp h).elim fun b hb => e b hb.1
   exact ⟨fun x hx => ((rp_union_entry_l hu x).mp hx).elim fun V h => h.elim fun S h => empty V S h.1,
     fun p hp => ((rp_union_entry_l hr p).mp hp).elim fun V h => h.elim fun S h => empty V S h.1⟩
 
-theorem ra_order_successor_l (K : M.Models KPi) {A a b U R V S : M.Domain}
-    (oa : M.IsOrdinal a) (hs : M.SuccessorOf b a)
-    (h : Ra_order_value_d A a U R) (g : Ra_order_value_d A b V S) : Ra_order_step_d A U R V S := by
+theoremₛ ra_order_successor_l (K) {A a b U R V S}
+    (oa) (hs : M.SuccessorOf b a)
+    (h g) : Ra_order_step_d A U R V S := by
   let k := (KPi.models_iff_l.mp K).1
   have p := ra_order_coherence_l K oa h
   obtain_dep ⟨W, T, step⟩ := ra_order_step_exists_l k A U R
@@ -106,8 +106,8 @@ theorem ra_order_successor_l (K : M.Models KPi) {A a b U R V S : M.Domain}
   obtain ⟨rfl, rfl⟩ := rw_join_top_l k.1 hu hr bound ((read W T).mpr ⟨a, hs.predecessor_mem, U, R, h, step⟩) top
   exact step
 
-theorem ra_order_limit_l (K : M.Models KPi) {A a U R : M.Domain}
-    (oa : M.IsLimitOrdinal a) (h : Ra_order_value_d A a U R) (x : M.Domain) :
+theoremₛ ra_order_limit_l (K) ..
+    (oa : M.IsLimitOrdinal a) (h) (x : M.Domain) :
     M.mem x U ↔ ∃ b, M.mem b a ∧ ∃ V S, Ra_order_value_d A b V S ∧ M.mem x V := by
   constructor
   · intro hx
@@ -120,9 +120,8 @@ theorem ra_order_limit_l (K : M.Models KPi) {A a U R : M.Domain}
   · rintro ⟨b, hb, V, S, hV, hx⟩
     exact (ra_order_end_l K oa.1 hb hV h).1 x hx
 
-theorem ra_order_mem_l (K : M.Models KPi) {A a b U R V S : M.Domain}
-    (ob : M.IsOrdinal b) (hab : M.mem a b)
-    (h : Ra_order_value_d A a U R) (g : Ra_order_value_d A b V S) : M.mem U V := by
+theoremₛ ra_order_mem_l (K) {A a b U R V S}
+    (ob hab h g) : M.mem U V := by
   let k := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨W, T, step⟩ := ra_order_step_exists_l k A U R
   have hm := (ra_order_step_correct_l k (ra_order_coherence_l K (ob.mem hab) h).2.1 step).1
@@ -131,8 +130,8 @@ theorem ra_order_mem_l (K : M.Models KPi) {A a b U R V S : M.Domain}
     ((hv U).mpr (Or.inl hd.predecessor_mem))
 
 /-- 极限微层自身对全部有限基运算及谓词取迹封闭。 -/
-theorem ra_order_limit_closed_l (K : M.Models KPi) {A a U R : M.Domain}
-    (oa : M.IsLimitOrdinal a) (h : Ra_order_value_d A a U R) : Ra_closed_d A U := by
+theoremₛ ra_order_limit_closed_l (K) ..
+    (oa : M.IsLimitOrdinal a) (h) : Ra_closed_d A U := by
   let k := (KPi.models_iff_l.mp K).1
   have extend {b V S} (hb : M.mem b a) (hV : Ra_order_value_d A b V S) :
       ∃ W T, Ra_order_step_d A V S W T ∧ M.MemberSubset W U :=

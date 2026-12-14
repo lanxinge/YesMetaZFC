@@ -11,7 +11,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {F G H : M.Domain}
 
-theorem nmap_comp_l (hZF : M.Models ZF)
+theoremₛ nmap_comp_l (hZF : M.Models ZF)
     (hH : ∀ b c, Entry_d M b c H ↔ ∃ a, Entry_d M b a F ∧ Entry_d M a c G)
     {x s t} (hs : Nmap_d M F x s) (ht : Nmap_d M G s t) : Nmap_d M H x t := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push H

@@ -17,7 +17,7 @@ set_predicate Rk_label_d / rk_label_m (D f x r) in M using hE :=
   ⟪(∀ y ∈ x, ∀ s ∈ D, rd_entry0_sat_l(y,s,f) → s ∈ r) ∧
     (∀ a ∈ r, ∃ y ∈ x, ∃ s ∈ D, rd_entry0_sat_l(y,s,f) ∧ (a ∈ s ∨ Formula.satisfies_extensionalEq_iff_eq(a,s)))⟫
 
-theorem rk_label_delta_l {n} (D f x r : Term n) : (rk_label_m D f x r).IsDelta0 :=
+theoremₛ rk_label_delta_l {n} (D f x r : Term n) : (rk_label_m D f x r).IsDelta0 :=
   .conj (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..))))
     (.forallMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.disj (.mem ..) (.atom ..))))))
 
@@ -26,12 +26,12 @@ set_predicate Rk_table_d / rk_table_m (T D f) in M using k, k.1 :=
   ⟪Formula.satisfies_isTransitive_iff(T) ∧ KP.ord0_sat_l(D) ∧ Fn0_d(T,D,f) ∧
     ∀ x ∈ T, ∀ r ∈ D, rd_entry0_sat_l(x,r,f) → Rk_label_d(D,f,x,r)⟫
 
-theorem rk_table_delta_l {n} (T D f : Term n) : (rk_table_m T D f).IsDelta0 :=
+theoremₛ rk_table_delta_l {n} (T D f : Term n) : (rk_table_m T D f).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..)
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (rk_label_delta_l ..))))))
 
 /-- 同一批成员的秩只能给出一个上确界。 -/
-theorem Rk_label_d.unique_l (k : M.Models KP) {D f x r s : M.Domain}
+theoremₛ Rk_label_d.unique_l (k : M.Models KP) {D f x r s}
     (o : M.IsOrdinal r) (p : M.IsOrdinal s)
     (hr : Rk_label_d D f x r) (hs : Rk_label_d D f x s) : r = s := by
   have sub {a b : M.Domain} (ob : M.IsOrdinal b) (ha : Rk_label_d D f x a) (hb : Rk_label_d D f x b) :
@@ -47,7 +47,7 @@ private set_predicate Rk_agrees_d / rk_agrees_m (f x) in M using (kp_pair_l k), 
   ⟪∀ r b V, rd_entry0_sat_l(x,r,f) → v_sat_l(b,V) → (x ∈ V ↔ r ∈ b)⟫
 
 /-- 证书中的秩与原背景累积层完全一致。 -/
-theorem Rk_table_d.rank_mem_l (Z : M.Models ZF) {T D f x r b V : M.Domain}
+theoremₛ Rk_table_d.rank_mem_l (Z : M.Models ZF) {T D f x r b V}
     (h : Rk_table_d T D f) (xr : Rd_entry_d x r f)
     (bv : V_d (kp_pair_l (ZF.modelsKP Z)) b V) : M.mem x V ↔ M.mem r b := by
   let k := ZF.modelsKP Z
@@ -78,9 +78,9 @@ theorem Rk_table_d.rank_mem_l (Z : M.Models ZF) {T D f x r b V : M.Domain}
     exact ((sat y).mp (ih y hy) s r W ys w).mpr (lab.1 y hy s sd ys)
 
 /-- 两个秩证书在共同的定义域上给出同一个值。 -/
-theorem Rk_table_d.agrees_l (Z : M.Models ZF) {T U D E f g x r s : M.Domain}
-    (h : Rk_table_d T D f) (h' : Rk_table_d U E g)
-    (xr : Rd_entry_d x r f) (xs : Rd_entry_d x s g) : r = s := by
+theoremₛ Rk_table_d.agrees_l (Z) {T U D E f g x r s}
+    (h) (h' : Rk_table_d U E g)
+    (xr) (xs : Rd_entry_d x s g) : r = s := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have or := h.2.1.mem (h.2.2.1.bound_l xr).2

@@ -19,17 +19,17 @@ def Pr_compile_d {d} (ω n F r : M.Domain) (v : Fin d → M.Domain) (p : Formula
       (∀ i, M.PairMember I (v i) (ρ.bound i).val f) →
       (Ssat_d I X R E F n r f ↔ Formula.satisfies ρ p)
 
-theorem Pr_compile_d.sat_l (Z : M.Models ZF) {d ω a n F r} {v : Fin d → M.Domain} {p : Formula 1 d}
+theoremₛ Pr_compile_d.sat_l (Z : M.Models ZF) {d ω a n F r} {v} {p}
     (h : Pr_compile_d I ω n F r v p) (ha : Sformula_d I ω a n F r)
     {e X A R f} (hs : Spred_d I e X A R) (tr : M.TransitiveSet X)
     (hf : M.IsSetFunctionFromTo I f ω X) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) d)
     (par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f) :
     Satisfies_d I ω e a f ↔ Formula.satisfies ρ p := by
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   exact (satisfies_decode_l I Z.1 hs.1 ha hE).trans (h hs tr hE ((hE f).mpr hf) ρ par)
 
-private theorem pr_s1_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
-    {p : Formula 1 d} (hp : Pr_sigma1_d p) (hc : p.FreeClosed) {σ n F T}
+private theoremₛ pr_s1_build_l (Z) {ω} (hw : M.IsOmega ω) {d}
+    {p} (hp : Pr_sigma1_d p) (hc : p.FreeClosed) {σ n F T}
     (v : Fin d → M.Domain) (hσ : M.mem σ ω) (hv : ∀ i, M.mem (v i) σ)
     (hF : Sfm_d I ω n F) (hT : Sb_roots_d I F n T) :
     ∃ m G r U V, Sbuild_d I ω n F m G r ∧ Ss1_roots_d I G m U V ∧
@@ -64,7 +64,7 @@ private theorem pr_s1_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
       obtain_dep ⟨a, ha, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ x.property
       exact ⟨x.val, a, x.property, ha, (read x.property ha).mpr sat⟩
 
-private theorem pr_num_slots_l (K : M.Models KP) (d : Nat) : ∃ v : Fin d → M.Domain, ∀ i, Num_d i.val (v i) := by
+private theoremₛ pr_num_slots_l (K : M.Models KP) (d : Nat) : ∃ v : Fin d → M.Domain, ∀ i, Num_d i.val (v i) := by
   induction d with
   | zero => exact ⟨Fin.elim0, fun i => i.elim0⟩
   | succ d ih =>
@@ -75,8 +75,7 @@ private theorem pr_num_slots_l (K : M.Models KP) (d : Nat) : ∃ v : Fin d → M
     · simpa only [Fin.lastCases_castSucc, Fin.val_castSucc] using hv j
 
 /-- 内部有界矩阵的标记和标准自由槽可以直接用于后续的证书编译。 -/
-theorem pr_delta_code_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
-    {p : Formula 1 d} (hp : Pr_delta_d p) (hc : p.FreeClosed) :
+theoremₛ pr_delta_code_l (Z) .. (hw) (hp : Pr_delta_d p) (hc) :
     ∃ n F r T, ∃ v : Fin d → M.Domain, Sfm_d I ω n F ∧ Sb_roots_d I F n T ∧ M.mem r T ∧
       (∀ i, Num_d i.val (v i)) ∧ Pr_compile_d I ω n F r v p := by
   let K := ZF.modelsKP Z
@@ -89,8 +88,7 @@ theorem pr_delta_code_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
   exact ⟨m,G,r,U,v,g.program,hU,hr,hv,fun hs tr hE hf ρ args => (h hs tr hE hf _ args).trans (hq hs tr ρ)⟩
 
 /-- 把闭于自由名字的相对 Σ₁ 公式编成单一内部码，参数使用原标准编号。 -/
-theorem pr_s1_code_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
-    {p : Formula 1 d} (hp : Pr_sigma1_d p) (hc : p.FreeClosed) :
+theoremₛ pr_s1_code_l (Z) .. (hw) (hp : Pr_sigma1_d p) (hc) :
     ∃ a n F r, ∃ v : Fin d → M.Domain,
       Ss1_formula_d I ω a n F r ∧ (∀ i, Num_d i.val (v i)) ∧ Pr_compile_d I ω n F r v p := by
   let K := ZF.modelsKP Z
@@ -103,7 +101,7 @@ theorem pr_s1_code_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
   exact_pack ⟨a, n, F, r, v, ⟨⟨ha, g.program, g.root⟩, U, V, hUV, hr⟩, hv, h⟩
 
 /-- 相对构造证书的求值由一个内部 Σ₁ 公式统一读取，变量零是值，变量一是构造码。 -/
-theorem pr_pc_internal_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
+theoremₛ pr_pc_internal_l (Z) .. (hw) :
     ∃ a n F r u v, Ss1_formula_d I ω a n F r ∧ Num_d 0 u ∧ Num_d 1 v ∧
       ∀ {s C A R f b x}, Spred_d I s C A R → M.TransitiveSet C → Ra_closed_d A C →
         M.IsSetFunctionFromTo I f ω C → M.PairMember I v b f → M.PairMember I u x f →

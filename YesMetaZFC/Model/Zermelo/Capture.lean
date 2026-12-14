@@ -12,7 +12,7 @@ open Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-private theorem cp_nat_mem (n m : Nat) (h : n < m) : V.nat.{u} n ∈ V.nat m := by
+private theoremₛ cp_nat_mem (n m : Nat) (h : n < m) : V.nat.{u} n ∈ V.nat m := by
   induction m with
   | zero => exact (Nat.not_lt_zero n h).elim
   | succ m ih =>
@@ -22,13 +22,13 @@ private theorem cp_nat_mem (n m : Nat) (h : n < m) : V.nat.{u} n ∈ V.nat m := 
     · exact nn_in (.inl (ih h))
 
 /-- 集合树中的标准数码不会把两个不同的宿主自然数识别为相等。 -/
-theorem cp_nat_inj {n m : Nat} (h : V.eq (V.nat.{u} n) (V.nat m)) : n = m := by
+theoremₛ cp_nat_inj {n m} (h : V.eq (V.nat.{u} n) (V.nat m)) : n = m := by
   rcases Nat.lt_trichotomy n m with hnm | e | hmn
   · exact (sl_irrefl (V.nat m) ((V.mem_left h).mp (cp_nat_mem n m hnm))).elim
   · exact e
   · exact (sl_irrefl (V.nat n) ((V.mem_left h).mpr (cp_nat_mem m n hmn))).elim
 
-private theorem cp_lift_succ (a : V.{u}) :
+private theoremₛ cp_lift_succ (a : V.{u}) :
     V.eq (gl_lift (V.succ a)) (V.succ (gl_lift a)) := by
   cases a with
   | sup ι f =>
@@ -43,7 +43,7 @@ private theorem cp_lift_succ (a : V.{u}) :
       | inr _ => exact nn_in ⟨⟨.inr ⟨⟩⟩, V.eq_refl _⟩
 
 /-- 升层后的旧数码等于在高层重新构造的同一标准数码。 -/
-theorem cp_nat_lift (n : Nat) : V.eq (gl_lift (V.nat.{u} n)) (V.nat n) := by
+theoremₛ cp_nat_lift (n) : V.eq (gl_lift (V.nat.{u} n)) (V.nat n) := by
   induction n with
   | zero => exact ⟨(fun ⟨i⟩ => nomatch i), (fun i => nomatch i)⟩
   | succ n ih => balance [V.eq_trans, cp_lift_succ, V.nat, V.succ_eq]
@@ -53,7 +53,7 @@ noncomputable def cp_set (f : Nat → Bool) : V.{u} :=
   .sup (ULift {n : Nat // f n = true}) (fun i => V.nat i.down.val)
 
 /-- 对每个标准输入，捕获集的成员判定精确等于原检查器。 -/
-theorem cp_set_mem (f : Nat → Bool) (n : Nat) : V.nat.{u} n ∈ cp_set f ↔ f n = true := by
+theoremₛ cp_set_mem (f : Nat → Bool) (n) : V.nat.{u} n ∈ cp_set f ↔ f n = true := by
   constructor
   · intro h
     cases e : f n with
@@ -68,11 +68,11 @@ theorem cp_set_mem (f : Nat → Bool) (n : Nat) : V.nat.{u} n ∈ cp_set f ↔ f
     exact V.elem_mem (cp_set f) ⟨⟨n, h⟩⟩
 
 /-- 高层独立重建捕获集，与低层集合的升层像相同。 -/
-theorem cp_set_lift (f : Nat → Bool) : V.eq (gl_lift (cp_set.{u} f)) (cp_set f) :=
+theoremₛ cp_set_lift (f) : V.eq (gl_lift (cp_set.{u} f)) (cp_set f) :=
   ⟨fun i => nn_in ⟨⟨i.down.down⟩, cp_nat_lift i.down.down.val⟩,
    fun i => nn_in ⟨⟨⟨i.down⟩⟩, cp_nat_lift i.down.val⟩⟩
 
-private theorem cp_body_lift {n} (φ : Project.BinarySchema n) (r : V.{u})
+private theoremₛ cp_body_lift {n} (φ : Project.BinarySchema n) (r : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (x y : V.{u}) :
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) (gl_lift r)
       (((gl_env ρ).pushBound (gl_lift x)).pushBound (gl_lift y)) ↔
@@ -92,8 +92,8 @@ private theorem cp_body_lift {n} (φ : Project.BinarySchema n) (r : V.{u})
     | here => exact V.eq_refl _
     | there j => nomatch j
 
-private theorem cp_collect_mem_lift {n} (φ : Project.BinarySchema n) (r i w : V.{u})
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a y : V.{u}) :
+private theoremₛ cp_collect_mem_lift .. (φ) (r i w : V.{u})
+    (ρ a y) :
     gl_lift y ∈ sc_collect φ (gl_lift r) (gl_lift i) (gl_lift w) (gl_env ρ) (gl_lift a) ↔
       y ∈ sc_collect φ r i w ρ a := by
   apply (sc_collect_mem φ (gl_lift r) (gl_lift i) (gl_lift w) (gl_env ρ)
@@ -126,8 +126,7 @@ private theorem cp_collect_mem_lift {n} (φ : Project.BinarySchema n) (r i w : V
         (cp_body_lift φ r ρ x y).mpr h⟩)
 
 /-- 升层后按原公式重新收集，得到的是旧收集对象的升层像。 -/
-theorem cp_collect_lift {n} (φ : Project.BinarySchema n) (r i w : V.{u})
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) :
+theoremₛ cp_collect_lift .. (φ r i w ρ a) :
     V.eq (gl_lift (sc_collect φ r i w ρ a))
       (sc_collect φ (gl_lift r) (gl_lift i) (gl_lift w) (gl_env ρ) (gl_lift a)) := by
   apply V.ext
@@ -146,7 +145,7 @@ theorem cp_collect_lift {n} (φ : Project.BinarySchema n) (r i w : V.{u})
       ((cp_collect_mem_lift φ r i w ρ a z).mp ((V.mem_left e).mp h)))
 
 /-- 参数的实际重建可替换外延相同的旧参数，整个收集对象随之保持。 -/
-theorem cp_collect_congr {n} (φ : Project.BinarySchema n) (r i w a : V.{u})
+theoremₛ cp_collect_congr .. (φ r i w a)
     (ρ τ : Env.{u} (Project.fo_bound_context n) []) (h : Env_rel ρ τ) :
     V.eq (sc_collect φ r i w ρ a) (sc_collect φ r i w τ a) := by
   have k x y : sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) ↔

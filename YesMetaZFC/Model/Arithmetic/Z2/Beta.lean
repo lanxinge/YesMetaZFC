@@ -10,12 +10,12 @@ universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 local_alias "𝒩" => reduct_m ℳ
 
-theorem modulus_eval_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ modulus_eval_m {Γ Δ} (η : Env ℳ Γ Δ)
     (c i : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.Z2.Beta.modulus_m c i).eval η =
       Arithmetic.PA.Beta.modulus_l (ℳ := 𝒩) (c.eval η) (i.eval η) := rfl
 
-theorem divisor_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ divisor_sat_m .. (η)
     (c i M : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.Z2.Beta.divisor_m c i M).satisfies η ↔
       Arithmetic.Divisibility.dvd_l (ℳ := 𝒩) (Arithmetic.PA.Beta.modulus_l (c.eval η) (i.eval η)) (M.eval η) := by
@@ -23,15 +23,14 @@ theorem divisor_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     mul_m, Term.eval, Arguments.eval, Term.eval_weakenBound, modulus_eval_m]
   rfl
 
-theorem inverse_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
-    (c i M : Term signature_m Γ Δ .num) :
+theoremₛ inverse_sat_m .. (η c i M) :
     (Logic.Arithmetic.Z2.Beta.inverse_m c i M).satisfies η ↔
       Arithmetic.PA.Modular.inverse_l (ℳ := 𝒩) (M.eval η) (Arithmetic.PA.Beta.modulus_l (c.eval η) (i.eval η)) := by
   simp only [Logic.Arithmetic.Z2.Beta.inverse_m, Formula.satisfies,
     add_m, mul_m, Term.eval, Arguments.eval, Term.eval_weakenBound, modulus_eval_m]
   rfl
 
-theorem remainder_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ remainder_sat_m .. (η)
     (b c i a : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.Z2.Beta.remainder_m b c i a).satisfies η ↔
       ∃ q, Arithmetic.add_l (ℳ := 𝒩) (Arithmetic.mul_l q
@@ -40,15 +39,14 @@ theorem remainder_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     add_m, mul_m, Term.eval, Arguments.eval, Term.eval_weakenBound, modulus_eval_m]
   rfl
 
-theorem graph_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
-    (b c i a : Term signature_m Γ Δ .num) :
+theoremₛ graph_sat_m .. (η b c i a) :
     (Logic.Arithmetic.Z2.Beta.graph_m b c i a).satisfies η ↔
       Arithmetic.PA.Beta.graph_l (ℳ := 𝒩) (b.eval η) (c.eval η) (i.eval η) (a.eval η) := by
   simp only [Logic.Arithmetic.Z2.Beta.graph_m, Formula.satisfies, lt_sat_m,
     add_m, mul_m, Term.eval, Arguments.eval, Term.eval_weakenBound, modulus_eval_m]
   rfl
 
-theorem invariant_sat_m {Δ : SortContext signature_m}
+theoremₛ invariant_sat_m {Δ : SortContext signature_m}
     (φ : OpenFormula signature_m (.num :: .num :: Δ)) (η : Env ℳ [] Δ) (n c j : num_l ℳ) :
     (Logic.Arithmetic.Z2.Beta.invariant_m φ).satisfies (((η.pushFree c).pushFree n).pushFree j) ↔
       (le_l j n → Arithmetic.PA.Beta.prefix_l (ℳ := 𝒩)
@@ -64,9 +62,8 @@ theorem invariant_sat_m {Δ : SortContext signature_m}
     (fun b c i a => ∃ q, Arithmetic.add_l (ℳ := 𝒩) (Arithmetic.mul_l q (Arithmetic.PA.Beta.modulus_l c i)) a = b)
     lt_sat_m le_sat_m divisor_sat_m inverse_sat_m remainder_sat_m
 
-theorem sequence_m (hZ₂ : Theory.Models ℳ theory_m)
-    {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: .num :: Δ))
-    (η : Env ℳ [] Δ) (n : num_l ℳ)
+theoremₛ sequence_m (hZ₂ : Theory.Models ℳ theory_m)
+    {Δ} (φ η n)
     (hφ : ∀ i, lt_l i n → ∃ a, φ.satisfies ((η.pushFree i).pushFree a) ∧
       ∀ d, φ.satisfies ((η.pushFree i).pushFree d) → d = a) :
     ∃ b c, ∀ i, lt_l i n → ∀ a, Arithmetic.PA.Beta.graph_l (ℳ := 𝒩) b c i a ↔

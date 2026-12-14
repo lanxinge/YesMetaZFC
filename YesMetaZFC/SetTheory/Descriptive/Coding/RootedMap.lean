@@ -10,17 +10,17 @@ variable {M : Structure.{u}}
 private noncomputable def rc_slot_m (k : Nat) {n : Nat} (S a : Term n) : Formula 1 n :=
   .existsE (.conj (num_m k .newest) (rd_entry0_m .newest a.weaken S.weaken))
 
-@[simp] private theorem rc_slot_closed_l (k : Nat) {n : Nat} (S a : Term n)
+@[simp] private theoremₛ rc_slot_closed_l (k : Nat) {n} (S a : Term n)
     (hS : S.freeSupport = []) (ha : a.freeSupport = []) : (rc_slot_m k S a).FreeClosed := by
   exact ⟨num_closed_l _ _ rfl,rd_entry0_m_freeClosed _ _ _ rfl (by simpa using ha) (by simpa using hS)⟩
 
-private theorem rc_slot_sat_l (h : Extensional M) (k : Nat) {n : Nat} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot_sat_l (h : Extensional M) (k) .. (ρ : Env M n) (S a) :
     Formula.satisfies ρ (rc_slot_m k S a) ↔
     ∃ i, Num_d k i ∧ Rd_entry_d i (a.eval ρ) (S.eval ρ) := by
   simp only [rc_slot_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,num_sat_l,rd_entry0_sat_l h,
     Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
-private theorem rc_pair_sat_l (h : Extensional M) {n : Nat} (ρ : Env M n) (a b c : Term n) :
+private theoremₛ rc_pair_sat_l (h) .. (ρ) (a b c : Term n) :
     Formula.satisfies ρ (Formula.isUnorderedPair a b c) ↔
     ∀ x, M.mem x (a.eval ρ) ↔ x = b.eval ρ ∨ x = c.eval ρ := by
   simp only [Formula.isUnorderedPair,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
@@ -30,22 +30,22 @@ private theorem rc_pair_sat_l (h : Extensional M) {n : Nat} (ρ : Env M n) (a b 
 section
 variable (z : M.Models ZF)
 
-private theorem rc_slot0_l (h : Extensional M) {n} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot0_l (h) .. (ρ S a) :
     Formula.satisfies ρ (rc_slot_m 0 S a) ↔ ∃ k, Num_d 0 k ∧ Rd_entry_d k (a.eval ρ) (S.eval ρ) :=
   rc_slot_sat_l h 0 ρ S a
-private theorem rc_slot1_l (h : Extensional M) {n} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot1_l (h) .. (ρ S a) :
     Formula.satisfies ρ (rc_slot_m 1 S a) ↔ ∃ k, Num_d 1 k ∧ Rd_entry_d k (a.eval ρ) (S.eval ρ) :=
   rc_slot_sat_l h 1 ρ S a
-private theorem rc_slot2_l (h : Extensional M) {n} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot2_l (h) .. (ρ S a) :
     Formula.satisfies ρ (rc_slot_m 2 S a) ↔ ∃ k, Num_d 2 k ∧ Rd_entry_d k (a.eval ρ) (S.eval ρ) :=
   rc_slot_sat_l h 2 ρ S a
-private theorem rc_slot3_l (h : Extensional M) {n} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot3_l (h) .. (ρ S a) :
     Formula.satisfies ρ (rc_slot_m 3 S a) ↔ ∃ k, Num_d 3 k ∧ Rd_entry_d k (a.eval ρ) (S.eval ρ) :=
   rc_slot_sat_l h 3 ρ S a
-private theorem rc_slot4_l (h : Extensional M) {n} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot4_l (h) .. (ρ S a) :
     Formula.satisfies ρ (rc_slot_m 4 S a) ↔ ∃ k, Num_d 4 k ∧ Rd_entry_d k (a.eval ρ) (S.eval ρ) :=
   rc_slot_sat_l h 4 ρ S a
-private theorem rc_slot5_l (h : Extensional M) {n} (ρ : Env M n) (S a : Term n) :
+private theoremₛ rc_slot5_l (h) .. (ρ S a) :
     Formula.satisfies ρ (rc_slot_m 5 S a) ↔ ∃ k, Num_d 5 k ∧ Rd_entry_d k (a.eval ρ) (S.eval ρ) :=
   rc_slot_sat_l h 5 ρ S a
 
@@ -66,7 +66,7 @@ end
 variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-private theorem rc_six_iff_l {n o c d e b S T j : M.Domain} (hn : Num_d 6 n) :
+private theoremₛ rc_six_iff_l {n o c d e b S T j} (hn : Num_d 6 n) :
     Rc_six_d n o c d e b S T j ↔ Fn0_d n T S ∧ ∃ s : Fin 6 → M.Domain,
       s 0 = j ∧ Rc_shell_d (M := M) o c d e b s ∧ Wt_seq_d I s S := by
   let kp := ZF.modelsKP z
@@ -105,7 +105,7 @@ private theorem rc_six_iff_l {n o c d e b S T j : M.Domain} (hn : Num_d 6 n) :
       rw [show s (Fin.succ (4 : Fin 5)) = b from sh.real]
       exact or_congr_right ⟨fun h => (Option.some.inj h).symm,fun h => congrArg some h.symm⟩
 
-theorem rc_map_code_iff_l {ω n o c d e E D b y : M.Domain} (hn : Num_d 6 n) :
+theoremₛ rc_map_code_iff_l {ω n o c d e E D b y} (hn) :
     Rc_map_code_d z ω n o c d e E D b y ↔ ∃ j, Rc_task_code_d I ω o c d e E D b y j := by
   constructor
   · rintro ⟨S,F,T,R,j,six,lab,iso,rr,rel,bits,read⟩
@@ -119,7 +119,7 @@ theorem rc_map_code_iff_l {ω n o c d e E D b y : M.Domain} (hn : Num_d 6 n) :
     exact_pack ⟨S,F,T,R,j,(rc_six_iff_l z hn).mpr ⟨fn,s,hj,sh,ss⟩,lab,iso,rel.1,rel.2,bits,read⟩
 
 /-- 共用固定编号的根编码在整个原 Baire 空间上是实际函数，且保持同长前缀。 -/
-theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B) (r : V_d I ω V)
+theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_d I ω V)
     (ow : M.mem o ω) (empty : Num_d 0 o) (cV : M.mem c V) (hd : M.IsSingletonOf d o)
     (he : M.IsSingletonOf e c) (ix : Rc_index_d I ω V n E D) :
     ∃ g, M.IsSetFunctionFromTo I g B B ∧
@@ -145,9 +145,9 @@ theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B)
     apply (BinarySchema.read_open _ _ ρ b y).trans
     exact (rc_map_code_sat_l (z := z) z ..).trans (rc_map_code_iff_l z ix.slots)
   have base {b : M.Domain} (hb : M.mem b B) := fn0_of_function_l kp ((space.2 b).mp hb)
-  have unique b y y' (bB : M.mem b B) (hy : φ.denote ρ b y) (hy' : φ.denote ρ b y') : y = y' := by
-    obtain ⟨j,by₀⟩ := (sat b y).mp hy
-    obtain ⟨j',by₁⟩ := (sat b y').mp hy'
+  have unique b y y' (bB : M.mem b B) (hy : ∃ j, Rc_task_code_d I ω o c d e E D b y j) (hy' : ∃ j, Rc_task_code_d I ω o c d e E D b y' j) : y = y' := by
+    obtain ⟨j,by₀⟩ := hy
+    obtain ⟨j',by₁⟩ := hy'
     have f := fn0_function_l kp by₀.read.1.1
     have f' := fn0_function_l kp by₁.read.1.1
     refine Structure.IsSetRelation.eq_of_pairMember_iff z.1 f.1.1 f'.1.1 fun i v => ?_
@@ -156,15 +156,15 @@ theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B)
       exact by₀.prefix_l z space.1 r hw oV cV dV eV ix (base bB) (base bB) by₁
         (fun _ _ _ => Iff.rfl) i ih.predecessor_mem v
     exact ⟨fun h => (use (f.input_mem_of_pairMember h)).mp h,fun h => (use (f'.input_mem_of_pairMember h)).mpr h⟩
-  obtain_dep ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)
-    (fun b bB => by
-      obtain_dep ⟨_,j,y,_,_,code⟩ := rc_task_code_l z hw r ow empty cV hd he ix (base bB)
-      exact ⟨y,(sat b y).mpr ⟨j,code⟩⟩)
-    (fun b bB y y' h h' => unique b y y' bB h h')
-    (fun b y _ h => by
-      obtain_dep ⟨_,code⟩ := (sat b y).mp h
-      exact (space.2 y).mpr (fn0_function_l kp code.read.1.1))
-  have read b y := (graph b y).trans (and_congr_right fun _ => sat b y)
+  obtainₛ g, fn, read := ⟪b ∈ B ↦ y ∈ B | sat(b, y)⟫ using I
+  case total =>
+    intro b bB
+    obtain_dep ⟨_,j,y,_,_,code⟩ := rc_task_code_l z hw r ow empty cV hd he ix (base bB)
+    exact ⟨y,⟨j,code⟩⟩
+  case bound =>
+    intro b y _ h
+    obtain_dep ⟨_,code⟩ := h
+    exact (space.2 y).mpr (fn0_function_l kp code.read.1.1)
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
   obtain_dep ⟨u,_,p⟩ := (read b y).mp h
   obtain_dep ⟨v,_,q⟩ := (read b' y').mp h'

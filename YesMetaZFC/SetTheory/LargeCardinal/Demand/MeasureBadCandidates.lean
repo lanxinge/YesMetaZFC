@@ -21,7 +21,7 @@ set_predicate Rq_candidate_d / rq_candidate_m (ω P Q D x N) in M :=
 
 include Z in
 /-- 从原池读每个候选的超滤性质。集中截面有实际成员，故其维数与原池的维数一致。 -/
-theorem Rq_candidate_d.tower_l {ω P Q D x U_t N : M.Domain}
+theoremₛ Rq_candidate_d.tower_l {ω P Q D x U_t N : M.Domain}
     (cand : Rq_candidate_d ω P Q D x N) (pool : Rq_measure_pool_d ω P U_t)
     (fn : Fn0_d ω U_t N) : Rq_measure_tower_d ω P U_t N := by
   let kp := ZF.modelsKP Z
@@ -37,7 +37,7 @@ theorem Rq_candidate_d.tower_l {ω P Q D x U_t N : M.Domain}
   exact ⟨Y,e ▸ yy,u,cc⟩
 
 include Z in
-private theorem rq_candidate_restrict_l {ω P Q D x s t : M.Domain}
+private theoremₛ rq_candidate_restrict_l {ω P Q D x s t}
     (cand : Rq_candidate_d ω P Q D x t) (st : M.MemberSubset s t)
     (ft : M.IsSetFunction I t) : Rq_candidate_d ω P Q D x s := by
   have push {n v} (nv : Rd_entry_d n v s) : Rd_entry_d n v t :=
@@ -49,16 +49,12 @@ private theorem rq_candidate_restrict_l {ω P Q D x s t : M.Domain}
   exact_pack ⟨E,U,X,a,nU,eV,xx,fa,ax,sec⟩
 
 /-- 固定一个实数后，全部有限合法候选形成实际树。其枝恰好是所有集中协调的塔。 -/
-theorem rq_candidates_l {ω P Q D x U_t L : M.Domain}
+theoremₛ rq_candidates_l {ω P Q D x U_t L}
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L) :
     ∃ K, Tree_d L K ∧ (∀ t, M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q D x t) ∧
       ∀ N, Fn0_d ω U_t N → (Branch_d L K N ↔ Rq_candidate_d ω P Q D x N) := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 5 := ⟨fun i => [x,D,Q,P,ω].get i,fun _ => x⟩
-  let φ : UnarySchema 5 := {code := closedₛ rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  obtain_dep ⟨K,sep⟩ := ZF.separation_exists_d Z φ ρ L
-  have read t : M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q D x t :=
-    (sep t).trans (and_congr_right fun _ => readₛ rq_candidate_sat_l Z.1 (ρ.push t) ..)
+  obtainₛ K, read := ⟪t ∈ L | Rq_candidate_d(ω, P, Q, D, x, t)⟫
   have tree : Tree_d L K := by
     refine ⟨fun t ht => ((read t).mp ht).1,fun t ht s sl st => ?_⟩
     obtain_dep ⟨m,_,ft⟩ := (words t).mp ((read t).mp ht).1
@@ -93,7 +89,7 @@ theorem rq_candidates_l {ω P Q D x U_t L : M.Domain}
     exact (read t).mpr ⟨tl,rq_candidate_restrict_l Z cand sub (fn0_function_l kp fn).1⟩
 
 /-- 在候选树的整枝上，原测度投影证书精确等价于存在可数完备候选。 -/
-theorem rq_measured_candidates_l {ω P Q D x U_t K L : M.Domain}
+theoremₛ rq_measured_candidates_l {ω P Q D x U_t K L : M.Domain}
     (test : ∀ N, Fn0_d ω U_t N → (Branch_d L K N ↔ Rq_candidate_d ω P Q D x N)) :
     Td_measured_projection_d ω P Q D U_t x ↔
       ∃ N, Fn0_d ω U_t N ∧ Branch_d L K N ∧ Rq_thread_complete_d ω P N := by
@@ -130,13 +126,13 @@ structure Rq_bad_tests_d (ω P U_t L K B C G : M.Domain) : Prop where
 
 /-- 原投影失败时，为全部实际候选枝一次选择坏塔见证。
     候选枝集通过将函数图视为自然数对的子集取得连续统大小界。 -/
-theorem rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W : M.Domain}
+theoremₛ rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W}
     (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I U_t ω) (power : M.IsPowerSetOf W ω)
     (test : ∀ N, Fn0_d ω U_t N → (Branch_d L K N ↔ Rq_candidate_d ω P Q T x N))
     (no : ¬ Td_measured_projection_d ω P Q T U_t x) :
     ∃ B C G, M.CardinalLessOrEqual I B W ∧ Rq_bad_tests_d Z ω P U_t L K B C G := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨D,space⟩ := ZF.exists_functionSpace Z I ω U_t
+  obtainₛ D, space := ⟪ω ⟶ U_t⟫ using I
   let ρ : Env M 5 := ⟨fun i => [x,T,Q,P,ω].get i,fun _ => x⟩
   let φ : UnarySchema 5 := {code := closedₛ rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ D
@@ -149,12 +145,12 @@ theorem rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W : M.Domain}
       exact ⟨fn,(test N fn).mpr (cand.mp h)⟩
     · rintro ⟨fn,path⟩
       exact ⟨(space N).mpr (fn0_function_l kp fn),cand.mpr ((test N fn).mp path)⟩
-  obtain_dep ⟨V,prod⟩ := ZF.exists_cartesianProduct Z I ω U_t
-  obtain_dep ⟨X,px⟩ := ZF.exists_powerSet Z V
-  obtain_dep ⟨e,ei⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ V, prod := ⟪ω × U_t⟫ using I
+  obtainₛ X, px := ⟪𝒫(V)⟫
+  obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨i,iv⟩ := ZF.countable_product_l I Z hw ⟨e,ei.1⟩ small prod
   obtain_dep ⟨j,jx⟩ := ZF.power_injection_l I Z px power iv
-  obtain ⟨l,lb⟩ := ZF.exists_inclusionInjection Z I (fun N nb => (px N).mpr (by
+  obtainₛ l, lb := ⟪B ↪ X⟫ using I via (fun N nb => (px N).mpr (by
     have fn := fn0_function_l kp ((branches N).mp nb).1
     intro p hp
     obtain_dep ⟨n,U,pr⟩ := fn.1.1 p hp
@@ -182,8 +178,8 @@ private set_predicate Rq_branch_test_at_d / rq_branch_test_at_m (n U t X G N E) 
 
 /-- 固定一个候选前缀后，所有以它开头的坏塔的同维失败测试可同时相交。
     交的索引数至多给定的实际序数预算。 -/
-theorem Rq_bad_tests_d.inter_l (CM : M.Models ZFC)
-    {ω P U_t L K B C G τ κ t n U X : M.Domain}
+theoremₛ Rq_bad_tests_d.inter_l (CM)
+    {ω P U_t L K B C G τ κ t n U X}
     (bad : Rq_bad_tests_d Z ω P U_t L K B C G)
     (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ) (bound : M.CardinalLessOrEqual I B τ)
     (nU : Rd_entry_d n U t) (top : M.mem X U) (complete : Ed_complete_d κ X U) :
@@ -218,7 +214,7 @@ theorem Rq_bad_tests_d.inter_l (CM : M.Models ZFC)
   have row {N E} (ne : Rd_entry_d N E F) := (sat N E).mp (read N E ne)
   have fn' : M.IsSetFunctionFromTo I F B U := ⟨fn.1,fn.2.1,fun n hn =>
     (fn.2.2 n hn).imp fun E h => ⟨(row h.2).1,h.2⟩⟩
-  obtain_dep ⟨H,fh,comp⟩ := ZF.exists_compositionFunction Z I bij.1.1 fn'
+  obtainₛ H, fh, comp := ⟪F ∘ e⟫ via bij.1.1, fn'
   obtain_dep ⟨D,du,law⟩ := complete μ lt H (fn0_of_function_l kp fh)
   refine ⟨D,du,fun v => (law v).trans (and_congr_right fun vX => ⟨?_,?_⟩)⟩
   · intro all N nb tn A E na ne

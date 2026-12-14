@@ -250,7 +250,7 @@ noncomputable def prop {σ : Signature.{u, v, w}}
     (result : BridgeResult M free) : Env M [] free → Prop :=
   result.formula.prop
 
-theorem sound {σ : Signature.{u, v, w}}
+theoremₛ sound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (result : BridgeResult M free) :
     ∀ env, result.prop env ↔ Formula.satisfies env result.deep :=

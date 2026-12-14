@@ -23,7 +23,7 @@ private noncomputable def Image_absolute_d {n} (φ : Formula 1 n) : Prop :=
       (∀ a y, Y.mem y (e a) ↔ ∃ x, X.mem x a ∧ e x = y) →
       ∀ ρ : Env X n, Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ
 
-private theorem row_absolute_generic_l (hZF : M.Models ZF) {α B R D V p}
+private theoremₛ row_absolute_generic_l (hZF : M.Models ZF) {α B R D V p}
     (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hφ : Image_absolute_d.{u} φ)
@@ -36,7 +36,7 @@ private theorem row_absolute_generic_l (hZF : M.Models ZF) {α B R D V p}
   have hit := hEmb.pull_inhabited_l O hZF hU
   have hG := reg_generic_l O L hZF hEmb hU hit
   have hpG : G p := ⟨p, (hF p p).mpr ⟨hp, rfl⟩, hpU⟩
-  obtain ⟨a, ha⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ a, ha := ⟪∅[M]⟫
   have haN := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B a ha
   let σ : Env M n := ⟨ρ.bound, fun _ => a⟩
   have hσ : ∀ t : Term n, Name_d M B (t.eval σ) := by
@@ -54,12 +54,8 @@ private theorem row_absolute_generic_l (hZF : M.Models ZF) {α B R D V p}
   exact qval_unique_l (he (η.bound i) (ρ.bound i) (ρ.bound i) (hv (.bound i))
     (nmap_identity_l hZF hF (hρ i))) (hξ i)
 
-private theorem row_absolute_push_l (hZF : M.Models ZF) {α B R D V p}
-    (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
-    (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hφ : Image_absolute_d.{u} φ)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) (hp : M.mem p B)
-    (hf : Forces_d M B R B φ ρ p) : Forces_d M D V D φ ρ p := by
+private theoremₛ row_absolute_push_l (hZF) ..
+    (O L k) (φ hc hφ ρ hρ hp hf) : Forces_d M D V D φ ρ p := by
   let σ : Env M (n+6) := (((((ρ.push α).push B).push R).push D).push V).push p
   let es : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6, by omega⟩
   have hσ : (⟨fun i => (es i).eval σ, σ.free⟩ : Env M n) = ρ := by cases ρ; rfl
@@ -98,16 +94,13 @@ private theorem row_absolute_push_l (hZF : M.Models ZF) {α B R D V p}
       ((force_at_sat_l φ η es (.bound 2) (.bound 1) (.bound 2) (.bound 0)).mpr hg))
   exact hσ ▸ hg'
 
-private theorem row_absolute_force_l (hZF : M.Models ZF) {α B R D V p}
-    (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
-    (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hφ : Image_absolute_d.{u} φ)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) (hp : M.mem p B) :
+private theoremₛ row_absolute_force_l (hZF) ..
+    (O L k) (φ hc hφ ρ hρ hp) :
     Forces_d M B R B φ ρ p ↔ Forces_d M D V D φ ρ p := by
   refine ⟨by balance [row_absolute_push_l] , fun hh => ?_⟩
   apply Classical.byContradiction
   intro hn
-  obtain ⟨a, ha⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ a, ha := ⟪∅[M]⟫
   let σ : Env M n := ⟨ρ.bound, fun _ => a⟩
   have hσ : ∀ t : Term n, Name_d M B (t.eval σ) := by
     intro t
@@ -131,20 +124,16 @@ private theorem row_absolute_force_l (hZF : M.Models ZF) {α B R D V p}
     ((forces_regular_l L hZF φ σ (fun t => row_name_l k (hσ t))).1 p r (k.mem p hp) hrd hhσ)
 
 /-- 原 Δ₀ 力迫在旧条件上双向对应；名称不改写，不预设泛型可延长。 -/
-theorem row_delta0_force_l (hZF : M.Models ZF) {α B R D V p}
-    (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
-    (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hφ : φ.IsDelta0)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) (hp : M.mem p B) :
+theoremₛ row_delta0_force_l (hZF) ..
+    (O L k) (φ hc) (hφ : φ.IsDelta0)
+    (ρ hρ hp) :
     Forces_d M B R B φ ρ p ↔ Forces_d M D V D φ ρ p :=
   row_absolute_force_l hZF O L k φ hc
     (fun _ _ _ _ e hi he ρ => delta0_image_l e hi he hφ ρ) ρ hρ hp
 
 /-- 旧名称关系的加强力迫直接跨阶段搬运；关系无需额外的图或函数前提。 -/
-theorem row_rel_force_l (hZF : M.Models ZF) {α B R D V p T s t}
-    (O : Cond_order_d M B R B) (L : Cond_order_d M D V D)
-    (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
-    (hp : M.mem p B)
+theoremₛ row_rel_force_l (hZF) {α B R D V p T s t}
+    (O L k hp)
     (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t) :
     Rel_force_d M B R B T p s t ↔ Rel_force_d M D V D T p s t := by
   let φ : Formula 1 3 := entry_m (.bound 1) .newest (.bound 2)

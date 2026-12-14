@@ -36,16 +36,16 @@ noncomputable def Nr_formula.denote {V : Type u} (W D : V → Prop) (R : V → V
   | _, .bin b φ ψ, e => b.denote (φ.denote W D R e) (ψ.denote W D R e)
   | _, .ex φ, e => ∃ x, W x ∧ φ.denote W D R (Fin.cases x e)
 
-theorem Nr_formula.all_denote_l {V : Type u} (W D : V → Prop) (R : V → V → Prop) {n}
+theoremₛ Nr_formula.all_denote_l {V : Type u} (W D : V → Prop) (R : V → V → Prop) {n}
     (φ : Nr_formula (n + 1)) (e : Fin n → V) :
     φ.all.denote W D R e ↔ ∀ x, W x → φ.denote W D R (Fin.cases x e) := by
   classical
   exact ⟨fun h x hx => Classical.byContradiction (fun hn => h ⟨x,hx,hn⟩),fun h ⟨x,hx,hn⟩ => hn (h x hx)⟩
 
 /-- 值域外的图项不参与数字公式的任何读值。 -/
-theorem Nr_formula.denote_congr_l {V : Type u} {W D D' : V → Prop} {R R' : V → V → Prop}
+theoremₛ Nr_formula.denote_congr_l .. {W D D'} {R R'}
     (d : ∀ x, W x → (D x ↔ D' x)) (r : ∀ x y, W x → W y → (R x y ↔ R' x y))
-    {n} (φ : Nr_formula n) (e : Fin n → V) (he : ∀ i, W (e i)) :
+    {n} (φ : Nr_formula n) (e) (he : ∀ i, W (e i)) :
     φ.denote W D R e ↔ φ.denote W D' R' e := by
   induction φ with
   | bot => exact Iff.rfl
@@ -64,7 +64,7 @@ private noncomputable def nr_index_m {n} (t : Term n) (hc : t.freeSupport = []) 
   | .bound i => i
   | .free _ => False.elim (by simp at hc)
 
-private theorem nr_index_eval_l {M : Structure.{u}} {n} (e : Fin n → M.Domain)
+private theoremₛ nr_index_eval_l {M : Structure.{u}} {n} (e : Fin n → M.Domain)
     (D : M.Domain) (t : Term n) (hc : t.freeSupport = []) :
     e (nr_index_m t hc) = t.eval (⟨e,fun _ => D⟩ : Env M n) := by
   cases t with
@@ -93,9 +93,9 @@ noncomputable def nr_compile_m : {n : Nat} → (φ : Formula 1 n) → φ.FreeClo
   | _, .forallE φ, hc => .all (.bin .imp (.dom 0) (nr_compile_m φ hc))
 
 /-- 数字量词遍历原 ω 的全部成员，由载体位过滤。 -/
-theorem nr_compile_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+theoremₛ nr_compile_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {ω D R : M.Domain} (sub : M.MemberSubset D ω)
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (e : Fin n → M.Domain) :
+    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (e) :
     (nr_compile_m φ hc).denote (fun x => M.mem x ω) (fun x => M.mem x D)
       (fun x y => M.PairMember I x y R) e ↔ Rr_denote_d I D R φ e := by
   have ex {P : M.Domain → Prop} :

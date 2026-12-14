@@ -18,32 +18,26 @@ set_predicate Tg_even_d / tg_even0_m[a] (f T x) bound in M satisfies tg_even0_re
 
 end
 
-theorem tg_even0_closed_l {n} (a : Fin (n+1)) : (tg_even0_m a).FreeClosed := by
+theoremₛ tg_even0_closed_l {n} (a : Fin (n+1)) : (tg_even0_m a).FreeClosed := by
   simp -implicitDefEqProofs []
 
-theorem tg_even0_sat_l (hE : Extensional M) {n} (a : Fin (n+1)) (η : Env M 3) :
+theoremₛ tg_even0_sat_l (hE : Extensional M) .. (a) (η : Env M 3) :
     Formula.satisfies η (tg_even0_m a) ↔ Tg_even_d a (η.bound 0) (η.bound 1) (η.bound 2) :=
   tg_even0_read_l a hE η
 
-theorem It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
+theoremₛ It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
     {ω c D f : M.Domain} {U : Fin 6 → M.Domain} (h : It_frames_d hZF idx ω c D f)
     (tree : It_tree_d hZF ω c ω (U 0) (U 1) (U 2) (U 3))
     (columns : ∀ b x, M.mem x (U b) ↔ Tg_run_value_d (idx ⟨8+b.val,by omega⟩) f x)
     (heads : ∀ i s (v : Fin (n+1) → M.Domain), Rd_entry_d i s f → Rt_tuple_d v s →
       M.SuccessorOf (v (idx 6)) (v (idx 7))) :
     ∃ B, It_branch_d ω (U 0) B ∧ ∀ x, M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := by
-  let φ : UnarySchema 2 := {
-    code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mpr (tg_even0_closed_l _)] (tg_even0_m (idx 7)).bind (fun i => [.bound 1,.bound 2,.newest].get i) }
-  let η : Env M 2 := ⟨fun i => [f,U 0].get i,fun _ => f⟩
-  have sat x : φ.denote η x ↔ Tg_even_d (idx 7) f (U 0) x := by
-    rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open,Formula.satisfies_bind,tg_even0_sat_l hZF.1]; rfl
-  obtain ⟨B,bs⟩ := ZF.separation_exists_d hZF φ η ω
+  obtainₛ B, bs := ⟪x ∈ ω | Tg_even_d[n, (idx 7)] (f, ⌜U 0⌝ₛ, x)⟫
   have bound {x} (hx : Tg_even_d (idx 7) f (U 0) x) : M.mem x ω := by
     obtain_dep ⟨v,_,_,_,_,edge⟩ := hx
     exact (tree.diagram.order.bound x (v (idx 7)) edge).1
   have iff x : M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := (bs x).trans
-    ((and_congr_right fun _ => sat x).trans ⟨And.right,fun hx => ⟨bound hx,hx⟩⟩)
+    (⟨And.right,fun hx => ⟨bound hx,hx⟩⟩)
   have keep {i s} {v : Fin (n+1) → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s)
       {x y} (xy : Rd_entry_d x y (v (idx 8))) : Rd_entry_d x y (U 0) := by
     obtain_dep ⟨p,pair,hp⟩ := xy

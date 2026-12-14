@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.FiniteOrdinal
+import YesMetaZFC.Tactic.DSL.Numeral
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Foundation
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Successor
 import YesMetaZFC.Logic.FirstOrder.Metatheory.Basic
@@ -31,7 +31,7 @@ private noncomputable abbrev closed_derives (T : SetTheory) (formula : SetSenten
 
 归纳只发生在外部 `Nat` 上，因此不需要对象理论中的自然数集合或归纳模式。
 -/
-theorem numeral_mem_of_lt
+theoremₛ numeral_mem_of_lt
     {T : SetTheory}
     (hSuccessor :
       ∀ {formula},
@@ -78,16 +78,13 @@ theorem numeral_mem_of_lt
 证明只把严格次序解释为成员关系，再用成员反自反排除等式；不需要 `ω`、
 对象自然数归纳或任何无限集合。
 -/
-theorem numeral_ne_of_lt
-    {T : SetTheory}
+theoremₛ numeral_ne_of_lt
+    ..
     (hIrreflexive :
       ∀ {formula},
         membership_irreflexive_theory formula → T formula)
-    (hSuccessor :
-      ∀ {formula},
-        successor_operator_theory formula → T formula)
-    {m n : Nat}
-    (h : m < n) :
+    (hSuccessor)
+    (h) :
     closed_derives T (
       ¬ₘ (numₘ(m) ≐ₘ numₘ(n))) := by
   let equality : SetSentence :=
@@ -118,15 +115,10 @@ theorem numeral_ne_of_lt
           (numₘ(m))))
 
 /-- 不同外部自然数对应的标准 numeral 互异，且整个证明与无穷公理无关。 -/
-theorem numeral_ne
-    {T : SetTheory}
-    (hIrreflexive :
-      ∀ {formula},
-        membership_irreflexive_theory formula → T formula)
-    (hSuccessor :
-      ∀ {formula},
-        successor_operator_theory formula → T formula)
-    {m n : Nat}
+theoremₛ numeral_ne
+    ..
+    (hIrreflexive hSuccessor)
+    {m n}
     (h : m ≠ n) :
     closed_derives T (
       ¬ₘ (numₘ(m) ≐ₘ numₘ(n))) := by
@@ -151,18 +143,13 @@ theorem numeral_ne
 
 /-! 标准 numeral 的成员关系也需要反向的有限判定。 -/
 
-theorem numeral_not_mem_of_not_lt
-    {T : SetTheory}
+theoremₛ numeral_not_mem_of_not_lt
+    ..
     (hEmpty :
       ∀ {formula},
         empty_set_symbol_theory formula → T formula)
-    (hIrreflexive :
-      ∀ {formula},
-        membership_irreflexive_theory formula → T formula)
-    (hSuccessor :
-      ∀ {formula},
-        successor_operator_theory formula → T formula)
-    {left right : Nat}
+    (hIrreflexive hSuccessor)
+    {left right}
     (h : ¬ left < right) :
     Derives T ([] : Context signature [])
       (¬ₘ (numₘ(left) ∈ₘ numₘ(right))) := by

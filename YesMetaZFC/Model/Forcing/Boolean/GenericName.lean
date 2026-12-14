@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.GroundGeneric
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际小泛型名字的局部力迫证书
 
@@ -14,7 +14,7 @@ variable {M : Structure.{u}}
 
 noncomputable def gn_body_m : Formula 1 5 := gset_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-theorem gn_body_closed_l : gn_body_m.FreeClosed := by balance [gset_m_freeClosed, Eq.refl]
+theoremₛ gn_body_closed_l : gn_body_m.FreeClosed := by balance [gset_m_freeClosed, Eq.refl]
 
 noncomputable def Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B τ ∧
   ∃ A S v D, Check_d M b Q A ∧ Check_d M b T S ∧ Check_d M b w v ∧ Check_d M b 𝒟 D ∧
@@ -23,7 +23,7 @@ noncomputable def Gn_d (B R z b Q T w 𝒟 τ p : M.Domain) : Prop := Name_d M B
 noncomputable def gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
   force_at_m gn_body_m (Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A))))) B R z p
 
-@[simp] theorem gn_force_closed_l {n} (B R z p A S v D τ : Term n)
+@[simp] theoremₛ gn_force_closed_l {n} (B R z p A S v D τ : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hp : p.freeSupport = []) (hA : A.freeSupport = []) (hS : S.freeSupport = [])
     (hv : v.freeSupport = []) (hD : D.freeSupport = []) (hτ : τ.freeSupport = []) :
@@ -31,7 +31,7 @@ noncomputable def gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
   force_at_closed_l _ _ _ _ _ _ gn_body_closed_l
     (Fin.cases hτ (Fin.cases hD (Fin.cases hv (Fin.cases hS (fun _ => hA))))) hB hR hz hp
 
-theorem gn_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p A S v D τ : Term n) :
+theoremₛ gn_force_sat_l (hE : Extensional M) .. (ρ : Env M n) (B R z p A S v D τ) :
     Formula.satisfies ρ (gn_force_m B R z p A S v D τ) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) gn_body_m
         ⟨Fin.cases (τ.eval ρ) (Fin.cases (D.eval ρ) (Fin.cases (v.eval ρ)
@@ -46,7 +46,7 @@ set_predicate existing Gn_d / gn_m (B R z b Q T w 𝒟 τ p) in M :=
 variable (hZF : M.Models ZF) {B R z b Q T w 𝒟 τ p : M.Domain} (O : Cond_order_d M B R z)
 include O
 
-theorem Gn_d.value_l (h : Gn_d B R z b Q T w 𝒟 τ p) (power : M.IsPowerSetOf 𝒟 Q)
+theoremₛ Gn_d.value_l (h : Gn_d B R z b Q T w 𝒟 τ p) (power : M.IsPowerSetOf 𝒟 Q)
     {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hp : G p)
     {H : (extension_l M hZF B R z G).Domain} (value : Qval_d M B R z G τ H)
     (j : M.Domain → (extension_l M hZF B R z G).Domain) (inj : Function.Injective j)
@@ -67,11 +67,8 @@ theorem Gn_d.value_l (h : Gn_d B R z b Q T w 𝒟 τ p) (power : M.IsPowerSetOf 
   exact ((gset_sat_l (extension_ext_l O hZF generic) η _ _ _ _ _).mp truth).ground_l
     hZF (extension_ext_l O hZF generic) j inj full power
 
-theorem gn_of_value_l {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hb : G b)
-    {H : (extension_l M hZF B R z G).Domain} (value : Qval_d M B R z G τ H)
-    (j : M.Domain → (extension_l M hZF B R z G).Domain) (inj : Function.Injective j)
-    (full : ∀ a y, (extension_l M hZF B R z G).mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y)
-    (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a))
+theoremₛ gn_of_value_l .. (generic) (hb : G b)
+    {H} (value j inj full checks)
     (small : Generic_d M Q T w (fun q => (extension_l M hZF B R z G).mem (j q) H))
     (bound : ∀ y, (extension_l M hZF B R z G).mem y H → (extension_l M hZF B R z G).mem y (j Q)) :
     ∃ p, G p ∧ Entry_d M p b R ∧ Gn_d B R z b Q T w 𝒟 τ p := by

@@ -8,7 +8,7 @@ universe u v
 variable {M : Structure.{u}}
 
 /-- 可数地面中某个非零条件的力迫，等价于某个实际泛型扩张中原公式成立。 -/
-theorem countable_some_forces_l {B R z : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ countable_some_forces_l {B R z} (O : Cond_order_d M B R z)
     (d : Nat → M.Domain) (onto : Function.Surjective d)
     (kp : M.Models KP) (sep : Sep_schema_d M)
     (wf : _root_.WellFounded M.mem) (like : Setlike_d.{u,v} M) (empty : ∃ t, Name_d M B t)

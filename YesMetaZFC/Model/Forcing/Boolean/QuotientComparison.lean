@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.QuotientName
 import YesMetaZFC.Model.Forcing.Boolean.RegularExtension
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_QuotientCoupling
 /-! # 商分解的共同条件序
@@ -46,7 +46,7 @@ structure Qcp_d (Q T w c L V d J P N C R F : M.Domain) : Prop where
 
 variable {Q T w u A S e L V d J P N c C R F : M.Domain}
 
-theorem Qc_d.point_cmp_l (h : Qc_d hZF Q T w u A S e L V d J P N) {a b q}
+theoremₛ Qc_d.point_cmp_l (h : Qc_d hZF Q T w u A S e L V d J P N) {a b q}
     (ha : M.mem a A) (hb : M.mem b A) (qa : M.mem q a) (qb : M.mem q b) : Cmp_d M A S e a b := by
   obtain_dep ⟨r,hr,qr⟩ := h.principal.2.2 q (((h.family a).mp ha).2 q qa)
   have pr := ((h.graph q r).mp qr).2
@@ -54,63 +54,44 @@ theorem Qc_d.point_cmp_l (h : Qc_d hZF Q T w u A S e L V d J P N) {a b q}
     (h.order r a hr ha).mpr (pr.2.2 a ((h.family a).mp ha).1 qa)⟩,
     (h.order r b hr hb).mpr (pr.2.2 b ((h.family b).mp hb).1 qb)⟩
 
-theorem Qc_d.conditions_l (h : Qc_d hZF Q T w u A S e L V d J P N) (c : M.Domain) :
+theoremₛ Qc_d.conditions_l (h) (c : M.Domain) :
     ∃ C R F, Qcp_d hZF Q T w c L V d J P N C R F := by
-  let ρ : Env M 6 := ⟨fun i => [Q,T,w,c,d,P].get i,fun _ => Q⟩
-  let φ : BinarySchema 6 := {
-    code := closedₛ qc_cond_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat q x : φ.denote ρ q x ↔ Qc_cond_d Q T w c d P q x := readₛ qc_cond_sat_l hZF ..
-  obtain_dep ⟨U,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) Q L
-  obtain_dep ⟨C,clean,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ U
+  obtainₛ U, union := ⟪Q ∪ L⟫
+  obtainₛ C, clean, graph := ⟪q, x ∈ U | Qc_cond_d(Q, T, w, c, d, P, q, x)⟫ using I
   have conditions q x : Entry_d M q x C ↔ Qc_cond_d Q T w c d P q x := by
     apply (graph q x).trans
-    rw [sat]
     refine ⟨fun hh => hh.2.2,fun hh => ?_⟩
     obtain_dep ⟨a,xa,_⟩ := hh.2.2
     exact ⟨(union q).mpr (Or.inl hh.1.1),(union x).mpr (Or.inr (h.projection.input_mem_of_pairMember xa)),hh⟩
-  let η : Env M 2 := ⟨Fin.cases T (fun _ => V),fun _ => T⟩
-  let ψ : BinarySchema 2 := { code := closedₛ set[4] ⟪ ∃ q, ∃ x, ∃ q', ∃ x',
-    ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,q,x) ∧ ⌜kpair_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,q',x') ∧
-    ⌜entry_m⌝ₚ(q,q',⌜(.bound 2 : Term 4)⌝ₛ) ∧ ⌜entry_m⌝ₚ(x,x',⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
-  have satOrder v v' : ψ.denote η v v' ↔ ∃ q x q' x', KPair_d M v q x ∧ KPair_d M v' q' x' ∧
-      Entry_d M q q' T ∧ Entry_d M x x' V := by
-    simp only [schema_eval,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨R,_,edges⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η C
-  let δ : Env M 4 := ⟨fun i => [N,J,L,V].get i,fun _ => N⟩
-  let χ : BinarySchema 4 := { code := closedₛ set[6] ⟪ ∃ q, ∃ x, ∃ a, ∃ y,
-    ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,q,x) ∧ ⌜entry_m⌝ₚ(q,a,⌜(.bound 2 : Term 6)⌝ₛ) ∧
-    ⌜entry_m⌝ₚ(a,y,⌜(.bound 3 : Term 6)⌝ₛ) ∧
-    ⌜(BooleanZF.meet_m kpair_convention_l)⌝ₚ(⌜(.bound 4 : Term 6)⌝ₛ,⌜(.bound 5 : Term 6)⌝ₛ,x,y,⌜(.newest : Term 6)⌝ₛ)⟫ }
-  have satMap v b : χ.denote δ v b ↔ ∃ q x a y, KPair_d M v q x ∧ Entry_d M q a N ∧
-      Entry_d M a y J ∧ BooleanZF.Meet_d I L V x y b := by
-    simp only [schema_eval,χ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1,entry_sat_l M hZF.1,BooleanZF.meet_sat_d I,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := C) (target := L) (fun v hv => by
+  obtainₛ R, _rel, edges := ⟪v, v' ∈ C |
+    ∃ q x q' x', KPair_d(v, q, x) ∧ KPair_d(v', q', x') ∧ Entry_d(q, q', T) ∧ Entry_d(x, x', V)⟫ using I
+  obtainₛ F, fn, values := ⟪v ∈ C ↦ b ∈ L |
+    ∃ q x a y, KPair_d(v, q, x) ∧ Entry_d(q, a, N) ∧ Entry_d(a, y, J) ∧ BooleanZF.Meet_d(L, V, x, y, b)⟫ using I
+  case total =>
+    intro v hv
     obtain_dep ⟨q,x,pair⟩ := clean.1 v hv
     obtain_dep ⟨_,_,b,xb,qb⟩ := (conditions q x).mp ⟨v,pair,hv⟩
     obtain_dep ⟨a,ha,qa⟩ := h.principal.2.2 q (((h.family b).mp (h.projection.output_mem_of_pairMember xb)).2 q qb)
     obtain_dep ⟨y,hy,ay⟩ := h.hom.function.2.2 a ha
     obtain_dep ⟨m,meet⟩ := h.target.meet x y (h.projection.input_mem_of_pairMember xb) hy
-    exact ⟨m,(satMap v m).mpr ⟨q,x,a,y,pair,qa,ay,meet⟩⟩) (by
-      intro v _ b b' hb hb'
-      obtain_dep ⟨q,x,a,y,pair,qa,ay,meet⟩ := (satMap v b).mp hb
-      obtain_dep ⟨q',x',a',y',pair',qa',ay',meet'⟩ := (satMap v b').mp hb'
-      obtain_dep ⟨qq,xx⟩ := kpair_injective_l M pair pair'
-      subst q' x'
-      have aa := h.principal.1.2 q a a' qa qa'
-      subst a'
-      have yy := h.hom.function.1.2 a y y' ay ay'
-      subst y'
-      exact meet.unique_l I h.target.order meet') (by
-      intro v b _ hb
-      obtain_dep ⟨_,_,_,_,_,_,_,meet⟩ := (satMap v b).mp hb
-      exact meet.1)
-  exact_pack ⟨C,R,F,clean.1,conditions,fun v v' => (edges v v').trans
-    (and_congr_right fun _ => and_congr_right fun _ => satOrder v v'),fn,
-    fun v b => (values v b).trans (and_congr_right fun _ => satMap v b)⟩
+    exact ⟨m,⟨q,x,a,y,pair,qa,ay,meet⟩⟩
+  case unique =>
+    intro v _ b b' hb hb'
+    obtain_dep ⟨q,x,a,y,pair,qa,ay,meet⟩ := hb
+    obtain_dep ⟨q',x',a',y',pair',qa',ay',meet'⟩ := hb'
+    obtain_dep ⟨qq,xx⟩ := kpair_injective_l M pair pair'
+    subst q' x'
+    have aa := h.principal.1.2 q a a' qa qa'
+    subst a'
+    have yy := h.hom.function.1.2 a y y' ay ay'
+    subst y'
+    exact meet.unique_l I h.target.order meet'
+  case bound =>
+    intro v b _ hb
+    obtain_dep ⟨_,_,_,_,_,_,_,meet⟩ := hb
+    exact meet.1
+  exact_pack ⟨C,R,F,clean.1,conditions,edges,fn,
+    values⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_QuotientCoupling
@@ -124,13 +105,13 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 variable {Q T w u A S e L V d J P N c C R F : M.Domain}
 
-theorem Qcp_d.mem_l (k : Qcp_d hZF Q T w c L V d J P N C R F) {v q x} (pair : KPair_d M v q x) :
+theoremₛ Qcp_d.mem_l (k : Qcp_d hZF Q T w c L V d J P N C R F) {v q x} (pair : KPair_d M v q x) :
     M.mem v C ↔ Qc_cond_d Q T w c d P q x := by
   apply Iff.trans ?_ (k.conditions q x)
   exact ⟨fun hv => ⟨v,pair,hv⟩,fun ⟨t,ht,hC⟩ => kpair_unique_l M hZF.1 ht pair ▸ hC⟩
 
-theorem Qcp_d.le_l (k : Qcp_d hZF Q T w c L V d J P N C R F) {v v' q x q' x'}
-    (hv : M.mem v C) (hv' : M.mem v' C) (pair : KPair_d M v q x) (pair' : KPair_d M v' q' x') :
+theoremₛ Qcp_d.le_l (k) {v v' q x q' x'}
+    (hv : M.mem v C) (hv' : M.mem v' C) (pair) (pair' : KPair_d M v' q' x') :
     Entry_d M v v' R ↔ Entry_d M q q' T ∧ Entry_d M x x' V := by
   apply (k.order v v').trans
   constructor
@@ -140,14 +121,14 @@ theorem Qcp_d.le_l (k : Qcp_d hZF Q T w c L V d J P N C R F) {v v' q x q' x'}
     exact rq ▸ yx ▸ rq' ▸ yx' ▸ ⟨rr,yy⟩
   · exact fun h => ⟨hv,hv',q,x,q',x',pair,pair',h⟩
 
-theorem Qcp_d.value_l (k : Qcp_d hZF Q T w c L V d J P N C R F) {v q x b}
-    (pair : KPair_d M v q x) (vb : Entry_d M v b F) :
+theoremₛ Qcp_d.value_l (k) {v q x b}
+    (pair) (vb : Entry_d M v b F) :
     ∃ a y, Entry_d M q a N ∧ Entry_d M a y J ∧ BooleanZF.Meet_d I L V x y b := by
   obtain_dep ⟨_,r,t,a,y,rt,ra,ay,meet⟩ := (k.values v b).mp vb
   obtain_dep ⟨rq,tx⟩ := kpair_injective_l M rt pair
   exact rq ▸ tx ▸ ⟨a,y,ra,ay,meet⟩
 
-theorem Qcp_d.order_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
+theoremₛ Qcp_d.order_l (k)
     (h : Qc_d hZF Q T w u A S e L V d J P N) : Cond_order_d M C R C := by
   have typed v (hv : M.mem v C) : ∃ q x, KPair_d M v q x ∧ M.mem q Q ∧ M.mem x L := by
     obtain_dep ⟨q,x,pair⟩ := k.graph v hv
@@ -168,7 +149,7 @@ theorem Qcp_d.order_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
   · intro v _ vc
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((k.order v C).mp vc).2.1).elim
 
-theorem Qc_d.refine_l (h : Qc_d hZF Q T w u A S e L V d J P N) {x q a y}
+theoremₛ Qc_d.refine_l (h) {x q a y}
     (hx : M.mem x L) (nz : x ≠ d) (qa : Entry_d M q a N) (ay : Entry_d M a y J) (xy : Entry_d M x y V) :
     ∃ r b, Below_d M Q T w r q ∧ Entry_d M x b P ∧ M.mem r b := by
   obtain_dep ⟨b,hb,xb⟩ := h.projection.2.2 x hx
@@ -184,9 +165,8 @@ theorem Qc_d.refine_l (h : Qc_d hZF Q T w u A S e L V d J P N) {x q a y}
   obtain_dep ⟨r,rt,rq⟩ := ((h.graph q a).mp qa).2.dense_l hZF h.small (sub t tb) t (below_refl_l h.small pos.1 pos.2)
   exact ⟨r,b,⟨rt.1,rt.2.1,rq⟩,xb,((h.family b).mp hb).1.2.1 t r pos.1 rt tb⟩
 
-theorem Qcp_d.mono_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
-    (h : Qc_d hZF Q T w u A S e L V d J P N) {v v' b b'}
-    (vb : Entry_d M v b F) (vb' : Entry_d M v' b' F) (vv' : Entry_d M v v' R) : Entry_d M b b' V := by
+theoremₛ Qcp_d.mono_l (k h) {v v' b b'}
+    (vb) (vb' : Entry_d M v' b' F) (vv' : Entry_d M v v' R) : Entry_d M b b' V := by
   have hv := k.function.input_mem_of_pairMember vb
   have hv' := k.function.input_mem_of_pairMember vb'
   obtain_dep ⟨q,x,pair⟩ := k.graph v hv
@@ -205,9 +185,8 @@ theorem Qcp_d.mono_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
     (h.hom.function.output_mem_of_pairMember ay) (h.projection.input_mem_of_pairMember xb')
     (h.hom.function.output_mem_of_pairMember ay') meet' coord.2 yy
 
-theorem Qcp_d.dense_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
-    (h : Qc_d hZF Q T w u A S e L V d J P N) {a y x}
-    (ca : Entry_d M c a N) (ay : Entry_d M a y J) (hx : M.mem x L) (nz : x ≠ d) (xy : Entry_d M x y V) :
+theoremₛ Qcp_d.dense_l (k h) {a y x}
+    (ca : Entry_d M c a N) (ay hx nz xy) :
     ∃ v b, Entry_d M v b F ∧ Entry_d M b x V := by
   obtain_dep ⟨q,b,hq,xb,qb⟩ := h.refine_l hZF hx nz ca ay xy
   obtain_dep ⟨v,pair⟩ := (I).total q x
@@ -216,9 +195,8 @@ theorem Qcp_d.dense_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
   obtain_dep ⟨_,_,_,_,meet⟩ := k.value_l hZF pair vm
   exact ⟨v,m,vm,(BooleanZF.meet_bounds_d I h.target.order meet).1⟩
 
-theorem Qcp_d.support_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
-    (h : Qc_d hZF Q T w u A S e L V d J P N) {a y v b}
-    (ca : Entry_d M c a N) (ay : Entry_d M a y J) (vb : Entry_d M v b F) : Entry_d M b y V := by
+theoremₛ Qcp_d.support_l (k h) ..
+    (ca ay vb) : Entry_d M b y V := by
   obtain_dep ⟨q,x,pair⟩ := k.graph v (k.function.input_mem_of_pairMember vb)
   obtain_dep ⟨hq,_,_⟩ := (k.mem_l hZF pair).mp (k.function.input_mem_of_pairMember vb)
   obtain_dep ⟨a',y',qa,ay',meet⟩ := k.value_l hZF pair vb
@@ -228,9 +206,8 @@ theorem Qcp_d.support_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
     (h.hom.function.output_mem_of_pairMember ay) (BooleanZF.meet_bounds_d I h.target.order meet).2
     (h.hom.mono_l I h.source h.target ay' ay aa)
 
-theorem Qcp_d.regular_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
-    (h : Qc_d hZF Q T w u A S e L V d J P N) {a y}
-    (ca : Entry_d M c a N) (ay : Entry_d M a y J) : Reg_map_d M C R C L V d F := by
+theoremₛ Qcp_d.regular_l (k h) ..
+    (ca ay) : Reg_map_d M C R C L V d F := by
   have domain v b (vb : Entry_d M v b F) : M.mem v C ∧ v ≠ C ∧ M.mem b L ∧ b ≠ d := by
     have hv := k.function.input_mem_of_pairMember vb
     obtain_dep ⟨q,x,pair⟩ := k.graph v hv

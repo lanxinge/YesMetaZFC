@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.MembershipInduction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意内部良基关系的坍塌证书
 
@@ -31,10 +31,10 @@ set_predicate Wc_value_d / wc_value_m (X R a x) in M :=
 set_predicate wc_row_d / wc_row_m (b F) in M satisfies wc_row_read_l :=
   ⟪∃ p ∈ F, ∃ t ∈ p, ∃ y ∈ t, kpair0_sat_l(p,b,y)⟫
 
-theorem wc_row_delta_l {n} (b F : Term n) : (wc_row_m b F).IsDelta0 :=
+theoremₛ wc_row_delta_l {n} (b F : Term n) : (wc_row_m b F).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))
 
-theorem wc_row_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F : Term n) :
+theoremₛ wc_row_sat_l (hE : Extensional M) .. (ρ : Env M n) (b F) :
     Formula.satisfies ρ (wc_row_m b F) ↔ ∃ y, Rd_entry_d (b.eval ρ) y (F.eval ρ) := by
   rw [wc_row_read_l hE, wc_row_d]
   constructor
@@ -54,7 +54,7 @@ set_predicate wc_graph0_native_d / wc_graph0_m (X R F) in M satisfies wc_graph0_
       (∀ q ∈ F, ∀ u ∈ q, ∀ b ∈ u, ∀ v ∈ q, ∀ y ∈ v,
         kpair0_sat_l(q,b,y) → b ∈ X → rd_entry0_sat_l(b,a,R) → y ∈ x)⟫
 
-theorem wc_graph0_delta_l {n} (X R F : Term n) : (wc_graph0_m X R F).IsDelta0 := by
+theoremₛ wc_graph0_delta_l {n} (X R F : Term n) : (wc_graph0_m X R F).IsDelta0 := by
   refine .conj (.forallMem _ (.existsMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))) ?_
   iterate 5 apply Formula.IsDelta0.forallMem
   refine .imp (kpair0_delta_l ..) (.conj (.mem ..) (.conj ?_ (.conj ?_ ?_)))
@@ -63,7 +63,7 @@ theorem wc_graph0_delta_l {n} (X R F : Term n) : (wc_graph0_m X R F).IsDelta0 :=
   · iterate 5 apply Formula.IsDelta0.forallMem
     exact .imp (kpair0_delta_l ..) (.imp (.mem ..) (.imp (rd_entry0_delta_l ..) (.mem ..)))
 
-theorem wc_graph0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R F : Term n) :
+theoremₛ wc_graph0_sat_l (hE) .. (ρ X R F) :
     Formula.satisfies ρ (wc_graph0_m X R F) ↔ Wc_graph_d (X.eval ρ) (R.eval ρ) (F.eval ρ) := by
   rw [wc_graph0_read_l hE, wc_graph0_native_d]
   constructor
@@ -92,19 +92,16 @@ theorem wc_graph0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R F : Term n)
         (eq y).mpr ⟨b,bX,ba,q,bq,hq⟩⟩
 
 /-- 实际隶属关系给出任意载体上的内部良基关系实例。 -/
-theorem wf_membership_l (hZF : M.Models ZF) (X : M.Domain) : ∃ R, Wf_rel_d X R ∧
+theoremₛ wf_membership_l (hZF : M.Models ZF) (X : M.Domain) : ∃ R, Wf_rel_d X R ∧
     ∀ a b, Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
-  let φ : BinarySchema 0 := { code := .mem 1 0 }
-  obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ⟨Fin.elim0, fun _ => X⟩ X
-  have hR a b : Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
-    simpa only [φ, schema_eval, Formula.satisfies_mem_iff] using! hr a b
+  obtainₛ R, _r, hR := ⟪a, b ∈ X | a ∈ b⟫ using (kp_pair_l (ZF.modelsKP hZF))
   refine ⟨R, fun Y _ hn => ?_, hR⟩
   obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
   exact ⟨a, ha, fun b hb hr => hm b hb ((hR b a).mp hr).2.2⟩
 
 /-- 分离实际原公式的反例集，再消费模型内的极小元性质。 -/
-theorem wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
-    (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
+    (φ : UnarySchema n) (ρ)
     (h : ∀ a, M.mem a X → (∀ b, M.mem b X → Rd_entry_d b a R → φ.denote ρ b) → φ.denote ρ a) :
     ∀ a, M.mem a X → φ.denote ρ a := by
   classical
@@ -118,9 +115,8 @@ theorem wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
   exact ((hy b).mp hb).2 (h b ((hy b).mp hb).1 (fun c hc hcb =>
     Classical.byContradiction (fun hn => hm c ((hy c).mpr ⟨hc, hn⟩) hcb)))
 
-theorem wf_rel_ind_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) {n}
-    (φ : UnarySchema n) (ρ : Env M n)
-    (h : ∀ a, M.mem a X → (∀ b, M.mem b X → Rd_entry_d b a R → φ.denote ρ b) → φ.denote ρ a) :
+theoremₛ wf_rel_ind_l (hZF) .. (hw)
+    (φ ρ h) :
     ∀ a, M.mem a X → φ.denote ρ a := by balance [wf_rel_ind_sep_l, ZF.separates_l]
 
 end YesMetaZFC.SetTheory

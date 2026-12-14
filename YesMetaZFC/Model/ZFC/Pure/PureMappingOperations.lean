@@ -39,7 +39,7 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
-theorem identity_correct (output source : Carrier ℳ) :
+theoremₛ identity_correct (output source : Carrier ℳ) :
     (graph .identity).satisfies (templateEnv (.cons output (.cons source .nil))) ↔
       ∀ pair, membership ℳ pair output ↔
         ∃ input, membership ℳ input source ∧ PureKuratowski.Code ℳ pair input input := by
@@ -48,7 +48,7 @@ theorem identity_correct (output source : Carrier ℳ) :
   rfl
 
 /-- 此成员规格就是原限制公理的正文，不依赖映射及子集 guard。 -/
-theorem restriction_correct (output function source : Carrier ℳ) :
+theoremₛ restriction_correct (output function source : Carrier ℳ) :
     (graph .restriction).satisfies (templateEnv (.cons output (.cons function (.cons source .nil)))) ↔
       ∀ pair, membership ℳ pair output ↔ membership ℳ pair function ∧
         ∃ input value, membership ℳ input source ∧ PureKuratowski.Code ℳ pair input value := by
@@ -59,7 +59,7 @@ theorem restriction_correct (output function source : Carrier ℳ) :
 private noncomputable def identitySchema : Project.UnarySchema 1 where
   code := closedₛ .existsE <| .conj (.mem (.bound 0) (.bound 2))
     (PureKuratowskiProject.convention.code (.bound 1) (.bound 0) (.bound 0))
-private theorem identitySchema_correct (hℳ : Theory.Models ℳ theory)
+private theoremₛ identitySchema_correct (hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (pair : Carrier ℳ) :
     identitySchema.denote env pair ↔
       ∃ input, membership ℳ input (env.bound 0) ∧ PureKuratowski.Code ℳ pair input input := by
@@ -69,8 +69,8 @@ private theorem identitySchema_correct (hℳ : Theory.Models ℳ theory)
     Project.Term.eval_bound_zero_push, Project.Term.eval_bound_one_push, Project.Term.eval_bound_two_push]
   rfl
 
-theorem exists_output (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ exists_output (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) := by
   cases primitive with
@@ -108,9 +108,8 @@ theorem exists_output (hℳ : Theory.Models ℳ theory)
       ⟨fun ⟨input, value, hCode, hInput⟩ => ⟨input, value, hInput, hCode⟩,
         fun ⟨input, value, hInput, hCode⟩ => ⟨input, value, hCode, hInput⟩⟩))
 
-theorem functional (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
-    (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
+theoremₛ functional (hℳ)
+    .. (primitive args) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
   obtain_dep ⟨output, hOutput⟩ := exists_output hℳ primitive args
@@ -118,7 +117,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
     PureFunctionDefinitions.comprehension_unique hℳ (body primitive) args other output hOther hOutput⟩
 
 /-- 恒等图自动包含于源集平方，故保留原恒等公理的母集限制。 -/
-theorem identity_spec (output source product : Carrier ℳ)
+theoremₛ identity_spec (output source product : Carrier ℳ)
     (hProduct : (PureMappingDefinitions.graph .cartesianProduct).satisfies
       (templateEnv (.cons product (.cons source (.cons source .nil))))) :
     (graph .identity).satisfies (templateEnv (.cons output (.cons source .nil))) ↔
@@ -134,7 +133,7 @@ theorem identity_spec (output source product : Carrier ℳ)
     fun h pair => (h pair).trans ⟨And.right, fun h => ⟨hBound pair h, h⟩⟩⟩
 
 /-- 限制纯图实现集合构造库的关系限制语义，后续函数定理可直接复用。 -/
-theorem restriction_project (hℳ : Theory.Models ℳ theory) (output function source : Carrier ℳ)
+theoremₛ restriction_project (hℳ output function source)
     (hGraph : (graph .restriction).satisfies (templateEnv (.cons output (.cons function (.cons source .nil))))) :
     (Project.FirstOrderSemantics.reduct ℳ).IsRestrictionOf (PureKuratowskiProject.interpretation hℳ)
       output function source := by
@@ -153,7 +152,7 @@ theorem restriction_project (hℳ : Theory.Models ℳ theory) (output function s
       exact ⟨pair, hCode, (hSpec pair).mpr ⟨hPair, input, value, hInput, hCode⟩⟩
 
 /-- 映射限制到其源集的子集后仍是到原目标集的映射。 -/
-theorem restriction_mapping (hℳ : Theory.Models ℳ theory) (output function source target subset : Carrier ℳ)
+theoremₛ restriction_mapping (hℳ) (output function source target subset : Carrier ℳ)
     (hGraph : (graph .restriction).satisfies (templateEnv (.cons output (.cons function (.cons subset .nil)))))
     (hMapping : PureMappingDefinitions.IsMapping ℳ function source target)
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input source) :

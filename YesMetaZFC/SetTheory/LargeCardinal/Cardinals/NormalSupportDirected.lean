@@ -11,19 +11,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 set_predicate Nm_support_subset_d / nm_support_subset_m (q A B) in M :=
   ⟪∀ x, x ∈ B ↔ ∃ t, Nm_supported_d(A,t) ∧ esp_entry(t,x,q)⟫
 
-theorem nm_support_subset_l {A R E q C T s : M.Domain} (quot : Nm_quotient_d Z A R E q C T) :
+theoremₛ nm_support_subset_l {A R E q C T s} (quot : Nm_quotient_d Z A R E q C T) :
     ∃ H, Nm_support_subset_d q s H := by
-  let η : Env M 2 := ⟨Fin.cases s (fun _ => q),fun _ => q⟩
-  let ψ : UnarySchema 2 := {code := closedₛ .existsE (.conj
-    (nm_supported_m (.bound 2) .newest) (rd_entry0_m .newest (.bound 1) (.bound 3)))}
-  obtain_dep ⟨H,sep⟩ := ZF.separation_exists_d Z ψ η C
+  obtainₛ H, sep := ⟪x ∈ C | ∃ t, Nm_supported_d(s, t) ∧ rd_entry0_sat_l(t, x, q)⟫
   refine ⟨H,fun x => (sep x).trans ?_⟩
-  have read : ψ.denote η x ↔ ∃ t, Nm_supported_d s t ∧ Rd_entry_d t x q := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,nm_supported_sat_l Z.1,rd_entry0_sat_l Z.1]
-    rfl
-  exact ⟨fun h => read.mp h.2,fun ⟨t,ht,tx⟩ => ⟨(quot.projection.function.bound_l tx).2,read.mpr ⟨t,ht,tx⟩⟩⟩
+  exact ⟨And.right,fun ⟨t,ht,tx⟩ => ⟨(quot.projection.function.bound_l tx).2,⟨t,ht,tx⟩⟩⟩
 
-private theorem nm_support_subset_mono_l {q A B H K : M.Domain}
+private theoremₛ nm_support_subset_mono_l {q A B H K}
     (h : Nm_support_subset_d q A H) (k : Nm_support_subset_d q B K) (sub : M.MemberSubset A B) : M.MemberSubset H K := by
   intro x hx
   obtain_dep ⟨t,⟨f,s,ts,covers⟩,tx⟩ := (h x).mp hx
@@ -47,16 +41,12 @@ noncomputable def Nm_finite_elem_d (ω ℓ q C T : M.Domain) : Prop :=
 
 /-- 所有内部有限支撑的像形成实际定向集合族。沿原商投影连接各分量，
 所得定向图的直接极限就是原商，适用于任意序数长度。 -/
-theorem nm_support_finite_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOmega ω)
-    (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) (quot : Nm_quotient_d Z A R E q C T) :
+theoremₛ nm_support_finite_limit_l {ω ℓ G A R E q C T} (hw : M.IsOmega ω)
+    (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) (quot) :
     Nm_finite_limit_d Z ω ℓ q C T := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet Z ℓ
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := {code := closedₛ finite_m kpair_convention_l (.bound 1) .newest}
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ P
-  have small s : M.mem s D ↔ Finite_d I ω s ∧ M.MemberSubset s ℓ :=
-    (sep s).trans ((and_congr (hP s) (readₛ finite_sat_l I Z.1 ..)).trans and_comm)
+  obtainₛ D, sep := ⟪s ∈ 𝒫(ℓ) | Finite_d(ω, s)⟫ using I
+  have small s : M.mem s D ↔ Finite_d I ω s ∧ M.MemberSubset s ℓ := (sep s).trans and_comm
   let η : Env M 1 := ⟨fun _ => q,fun _ => q⟩
   let ψ : BinarySchema 1 := {code := closedₛ nm_support_subset_m (.bound 2) (.bound 1) .newest}
   have read s H : ψ.denote η s H ↔ Nm_support_subset_d q s H := readₛ nm_support_subset_sat_l Z.1 ..
@@ -74,7 +64,7 @@ theorem nm_support_finite_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOm
   have directed i j (hi : M.mem i J) (hj : M.mem j J) : ∃ k, M.mem k J ∧ M.MemberSubset i k ∧ M.MemberSubset j k := by
     obtain_dep ⟨s,fs,sl,si⟩ := (support i).mp hi
     obtain_dep ⟨t,ft,tl,tj⟩ := (support j).mp hj
-    obtain_dep ⟨u,un⟩ := KP.exists_unionOfTwo kp s t
+    obtainₛ u, un := ⟪s ∪ t⟫
     obtain_dep ⟨k,uk⟩ := has u
     exact ⟨k,(support k).mpr ⟨u,by balance [ZF.finite_union_l] ,fun x hx => ((un x).mp hx).elim (sl x) (tl x),uk⟩,
       nm_support_subset_mono_l si uk (fun a ha => (un a).mpr (Or.inl ha)),
@@ -108,8 +98,8 @@ theorem nm_support_finite_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOm
     support,order,stage,move,rel⟩
 
 /-- 同一极限像上的两张单射给出分量间的精确比较双射。 -/
-theorem nm_stage_iso_l
-    {ω J L B p F V e C T H d Y K c' C' T' j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_stage_iso_l
+    {ω J L B p F V e C T H d Y K c' C' T' j} (hw)
     (sys : Di_system_d J L B p F V) (lim : Di_limit_d B p F V e C T)
     (stage : Di_stage_d I B p V H d Y K) (model : Smdl_d I c' C' T')
     (inj : M.IsSetInjectionFromTo I j C' C)
@@ -122,25 +112,21 @@ theorem nm_stage_iso_l
     refine (range x).trans ?_
     exact exists_congr fun a => ⟨fun ⟨ah,ax⟩ => (proj a x).mpr ⟨(stage.2.1 a).mpr ⟨(sys.index.bound_l ah).1,ah⟩,ax⟩,
       fun ax => ⟨((stage.2.1 a).mp ((proj a x).mp ax).1).2,((proj a x).mp ax).2⟩⟩
-  let ρ : Env M 2 := (⟨fun _ => j,fun _ => j⟩ : Env M 1).push k
-  let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))}
-  have sat a b : φ.denote ρ a b ↔ ∃ x, Rd_entry_d a x j ∧ Rd_entry_d b x k := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨i,fi,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := C') (target := Y) (by
+  obtainₛ i, fi, tab := ⟪a ∈ C' ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, j) ∧ Rd_entry_d(b, x, k)⟫ using I
+  case total =>
     intro a ha
     obtain_dep ⟨x,_,ax⟩ := inj.1.2.2 a ha
     obtain_dep ⟨b,bx⟩ := (same x).mp ⟨a,ax⟩
-    exact ⟨b,(sat a b).mpr ⟨x,ax,bx⟩⟩) (by
+    exact ⟨b,⟨x,ax,bx⟩⟩
+  case unique =>
     intro a _ b c ab ac
-    obtain_dep ⟨x,ax,bx⟩ := (sat a b).mp ab
-    obtain_dep ⟨y,ay,cy⟩ := (sat a c).mp ac
-    exact ik.2 b c x bx ((inj.1.1.2 a x y ax ay).symm ▸ cy))
-    (fun a b _ ab => ik.1.input_mem_of_pairMember ((sat a b).mp ab).choose_spec.2)
+    obtain_dep ⟨x,ax,bx⟩ := ab
+    obtain_dep ⟨y,ay,cy⟩ := ac
+    exact ik.2 b c x bx ((inj.1.1.2 a x y ax ay).symm ▸ cy)
+  case bound => exact fun a b _ ab => ik.1.input_mem_of_pairMember ab.choose_spec.2
   have table a b : Rd_entry_d a b i ↔ ∃ x, Rd_entry_d a x j ∧ Rd_entry_d b x k :=
-    (tab a b).trans ⟨fun h => (sat a b).mp h.2,fun h =>
-      ⟨inj.1.input_mem_of_pairMember h.choose_spec.1,(sat a b).mpr h⟩⟩
+    (tab a b).trans ⟨fun h => h.2,fun h =>
+      ⟨inj.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
   have bi : M.IsSetBijectionFromTo I i C' Y := ⟨⟨fi,fun a b y ay by₀ => by
     obtain_dep ⟨u,au,yu⟩ := (table a y).mp ay
     obtain_dep ⟨v,bv,yv⟩ := (table b y).mp by₀
@@ -159,9 +145,9 @@ theorem nm_stage_iso_l
 
 /-- 定向图的实际分量与给定支撑上的有限幂约化幂同构。
 用两张图在原商中的同一像确定这张同构。 -/
-theorem nm_support_stage_model_l
-    {ω κ ℓ U S G X R c A E q C T E₀ R₀ A₀ J L B p F V e H d Y K b : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ)
+theoremₛ nm_support_stage_model_l
+    {ω κ ℓ U S G X R c A E q C T E₀ R₀ A₀ J L B p F V e H d Y K b}
+    (hw) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ)
     (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (source : Smem_d I c X R) (hb : M.mem b X)
     (terms : ∀ t, M.mem t A₀ ↔ Nm_term_d Z ω ℓ G t)
@@ -170,9 +156,9 @@ theorem nm_support_stage_model_l
     (eqv : ∀ t u, Rd_entry_d t u E ↔ M.mem t A₀ ∧ M.mem u A₀ ∧ Nm_cmp_d Z U E₀ t u)
     (quot : Nm_quotient_d Z A₀ R₀ E q C T) (finite : Finite_d I ω A) (aℓ : M.MemberSubset A ℓ)
     (hH : M.mem H J) (read : Nm_support_subset_d q A H)
-    (sys : Di_system_d J L B p F V) (lim : Di_limit_d B p F V e C T)
+    (sys lim)
     (row : ∀ i x, (∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e) ↔ M.mem i J ∧ M.mem x i)
-    (stage : Di_stage_d I B p V H d Y K) :
+    (stage) :
     ∃ n f D W G' c' p' C' T' j i, M.mem n ω ∧ M.IsSetBijectionFromTo I f n A ∧
       M.IsIncreasingOrdinalSequence I f n ∧ (∀ s, M.mem s D ↔ Fn0_d n κ s) ∧ Nm_power_d Z n D U W ∧
       M.IsFunctionSpace I G' D X ∧ Rp_model_d I D X W R c' G' p' C' T' ∧
@@ -181,12 +167,12 @@ theorem nm_support_stage_model_l
       ∀ a b x, Rd_entry_d a b i → Rd_entry_d b x e → Rd_entry_d a x j := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨n,f,hn,fb,inc⟩ := nm_support_order_l Z hw hℓ finite aℓ
-  obtain_dep ⟨D,hd⟩ := ZF.exists_functionSpace Z I n κ
+  obtainₛ D, hd := ⟪n ⟶ κ⟫ using I
   have full s := (hd s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨W,pow⟩ := nm_power_exists_l Z (n := n) (D := D) (U := U)
   have ultra := nm_power_ultra_l Z hw hκ wκ measure hn full pow
-  obtain_dep ⟨G',ff⟩ := ZF.exists_functionSpace Z I D X
-  obtain_dep ⟨g,fg,_⟩ := ZF.exists_constantFunction Z I (source := D) hb
+  obtainₛ G', ff := ⟪D ⟶ X⟫ using I
+  obtainₛ g, fg, _ := ⟪D ↦ b⟫ using I via hb
   obtain_dep ⟨c',p',C',T',model⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((ff f).mp hf)) ⟨g,(ff g).mpr fg⟩ R
   obtain_dep ⟨j,inj,chart,atoms,range⟩ := nm_component_embedding_l Z hw hκ wκ hℓ measure space funs
@@ -198,18 +184,14 @@ theorem nm_support_stage_model_l
 
 /-- 在预先指定的有限坐标图上，真实有限幂到原商的代表映射是完整初等的。
 这允许后继处使用同一张旧坐标图及其加末坐标的扩张。 -/
-theorem nm_component_cone_l
-    {ω κ ℓ U S G X R c A E q C T E₀ R₀ A₀ n f D W G' c' p' C' T' d : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (source : Smem_d I c X R) (hn : M.mem n ω) (bf : M.IsSetBijectionFromTo I f n A)
-    (inc : M.IsIncreasingOrdinalSequence I f n) (aℓ : M.MemberSubset A ℓ)
+theoremₛ nm_component_cone_l
+    {ω κ ℓ U S G X R c A E q C T E₀ R₀ A₀ n f D W G' c' p' C' T' d}
+    (hw hκ wκ hℓ measure space funs source) (hn : M.mem n ω) (bf : M.IsSetBijectionFromTo I f n A)
+    (inc : M.IsIncreasingOrdinalSequence I f n) (aℓ)
     (full : ∀ s, M.mem s D ↔ Fn0_d n κ s) (pow : Nm_power_d Z n D U W)
     (ff : M.IsFunctionSpace I G' D X) (model : Rp_model_d I D X W R c' G' p' C' T')
     (terms : ∀ t, M.mem t A₀ ↔ Nm_term_d Z ω ℓ G t)
-    (edge : ∀ t u, Rd_entry_d t u R₀ ↔ M.mem t A₀ ∧ M.mem u A₀ ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u)
-    (diag : ∀ x y, Rd_entry_d x y E₀ ↔ M.mem x X ∧ x = y)
-    (eqv : ∀ t u, Rd_entry_d t u E ↔ M.mem t A₀ ∧ M.mem u A₀ ∧ Nm_cmp_d Z U E₀ t u)
+    (edge diag eqv)
     (quot : Nm_quotient_d Z A₀ R₀ E q C T) (target : Smdl_d I d C T) (finite : Nm_finite_elem_d Z ω ℓ q C T) :
     ∃ j, Smap_d I ω c' d C' C j ∧
       (∀ a x, Rd_entry_d a x j ↔ Nm_component_graph_d κ A f D p' q a x) ∧
@@ -220,7 +202,7 @@ theorem nm_component_cone_l
   obtain_dep ⟨b,hb⟩ := source.1.2.1
   obtain_dep ⟨j,inj,chart,atoms,range⟩ := nm_component_embedding_l Z hw hκ wκ hℓ measure space funs
     hn bf inc aℓ full pow hb ff model terms edge diag eqv source.2 quot
-  obtain_dep ⟨v,iv⟩ := ZF.exists_inverseBijection Z I bf
+  obtainₛ v, iv := ⟪invₛ(f)⟫ via bf
   have hH := (carriers H).mpr ⟨A,⟨n,hn,v,iv.1⟩,aℓ,read⟩
   have same x := (range x).trans ((exists_congr fun _ => and_comm).trans (read x).symm)
   obtain_dep ⟨a,ha⟩ := model.code.2.1
@@ -239,41 +221,34 @@ theorem nm_component_cone_l
 
 /-- 同一有限支撑定向图上的原过渡是完整初等的。
 按支撑包含验证交换，再把一般分量包含分解到两支撑的并上。 -/
-theorem nm_support_finite_elementary_l (hZFC : M.Models ZFC)
-    {ω κ ℓ U S G X R c A E q C T E₀ R₀ J L B p F V e b : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (source : Smem_d I c X R) (hb : M.mem b X)
-    (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t)
+theoremₛ nm_support_finite_elementary_l (hZFC : M.Models ZFC)
+    {ω κ ℓ U S G X R c A E q C T E₀ R₀ J L B p F V e b}
+    (hw hκ wκ hℓ measure space funs source hb terms)
     (edge : ∀ t u, Rd_entry_d t u R₀ ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u)
-    (diag : ∀ x y, Rd_entry_d x y E₀ ↔ M.mem x X ∧ x = y)
+    (diag)
     (eqv : ∀ t u, Rd_entry_d t u E ↔ M.mem t A ∧ M.mem u A ∧ Nm_cmp_d Z U E₀ t u)
     (quot : Nm_quotient_d Z A R₀ E q C T)
-    (sys : Di_system_d J L B p F V) (lim : Di_limit_d B p F V e C T)
+    (sys lim)
     (supports : ∀ H, M.mem H J ↔ ∃ s, Finite_d I ω s ∧ M.MemberSubset s ℓ ∧ Nm_support_subset_d q s H)
     (order : ∀ i j, Rd_entry_d i j L ↔ M.mem i J ∧ M.mem j J ∧ M.MemberSubset i j)
-    (row : ∀ i x, (∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e) ↔ M.mem i J ∧ M.mem x i)
+    (row)
     (move : ∀ a b i j x y, Rd_entry_d a i p → Rd_entry_d b j p → Rd_entry_d a x e → Rd_entry_d b y e →
       (Rd_entry_d a b F ↔ Rd_entry_d i j L ∧ x = y)) : Di_elementary_d I ω L B p F V := by
   let kp := ZF.modelsKP Z
   have function {i j c d Y Z₀ R S : M.Domain} (s : Di_stage_d I B p V i c Y R) (t : Di_stage_d I B p V j d Z₀ S)
       (le : Rd_entry_d i j L) : ∃ f, M.IsSetFunctionFromTo I f Y Z₀ ∧
         ∀ a b, Rd_entry_d a b f ↔ M.mem a Y ∧ M.mem b Z₀ ∧ Rd_entry_d a b F := by
-    let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Z₀),fun _ => F⟩
-    let φ : BinarySchema 2 := {code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 2))}
-    have read a b : φ.denote ρ a b ↔ M.mem b Z₀ ∧ Rd_entry_d a b F := by
-      simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨f,ff,spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := Y) (target := Z₀) (by
+    obtainₛ f, ff, spec := ⟪a ∈ Y ↦ b ∈ Z₀ | b ∈ Z₀ ∧ Rd_entry_d(a, b, F)⟫ using I
+    case total =>
       intro a ha
       obtain_dep ⟨b,bj,ab⟩ := sys.total a i j ((s.2.1 a).mp ha).2 le
-      exact ⟨b,(read a b).mpr ⟨(t.2.1 b).mpr ⟨(sys.index.bound_l bj).1,bj⟩,ab⟩⟩) (by
+      exact ⟨b,⟨(t.2.1 b).mpr ⟨(sys.index.bound_l bj).1,bj⟩,ab⟩⟩
+    case unique =>
       intro a _ b c ab ac
-      obtain_dep ⟨hb,ab⟩ := (read a b).mp ab
-      obtain_dep ⟨hc,ac⟩ := (read a c).mp ac
-      balance [sys.unique, ((t.2.1 b).mp hb).2, ((t.2.1 c).mp hc).2])
-      (fun a b _ h => ((read a b).mp h).1)
-    exact ⟨f,ff,fun a b => (spec a b).trans (and_congr_right fun _ => read a b)⟩
+      obtain_dep ⟨hb,ab⟩ := ab
+      obtain_dep ⟨hc,ac⟩ := ac
+      balance [sys.unique, ((t.2.1 b).mp hb).2, ((t.2.1 c).mp hc).2]
+    exact ⟨f,ff,spec⟩
   have inclusion {A₀ A₁ H₀ H₁ c₀ c₁ X₀ X₁ S₀ S₁ : M.Domain}
       (fin₀ : Finite_d I ω A₀) (fin₁ : Finite_d I ω A₁) (sub : M.MemberSubset A₀ A₁)
       (sub₀ : M.MemberSubset A₀ ℓ) (sub₁ : M.MemberSubset A₁ ℓ)
@@ -285,11 +260,11 @@ theorem nm_support_finite_elementary_l (hZFC : M.Models ZFC)
       nm_support_stage_model_l Z hw hκ wκ hℓ measure space funs source hb terms edge diag eqv quot fin₀ sub₀ h₀ read₀ sys lim row stage₀
     obtain_dep ⟨m,a',D',P',H',d',q',Y',T',j,k',hm,bb,ib,he,hQ,hJ,new,ij,aj,bk',ek',ck'⟩ :=
       nm_support_stage_model_l Z hw hκ wκ hℓ measure space funs source hb terms edge diag eqv quot fin₁ sub₁ h₁ read₁ sys lim row stage₁
-    obtain ⟨Q₀,pow₀⟩ := ZF.exists_powerSet Z D
-    obtain ⟨Q₁,pow₁⟩ := ZF.exists_powerSet Z D'
+    obtainₛ Q₀, pow₀ := ⟪𝒫(D)⟫
+    obtainₛ Q₁, pow₁ := ⟪𝒫(D')⟫
     obtain_dep ⟨u,eu,cu⟩ := nm_component_transition_l Z hZFC hw hκ wκ measure hn hm hℓ ba bb ia ib sub sub₁ hd he
       pow₀ pow₁ hP hQ source.1 hH hJ old new space funs terms quot.projection.function ai aj ij.1.1
-    obtain_dep ⟨v,bv,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bk
+    obtainₛ v, bv, inv := ⟪invₛ(k)⟫ via bk
     have ev := smap_of_iso_l I Z hw stage₀.1 old.code bv (fun a b x y ax by₀ =>
       (ek.relation_l I Z hw old.code stage₀.1 ((inv a x).mp ax) ((inv b y).mp by₀)).symm)
     obtain_dep ⟨w,ew,cw⟩ := smap_comp_l I Z ev eu
@@ -310,7 +285,7 @@ theorem nm_support_finite_elementary_l (hZFC : M.Models ZFC)
   obtain_dep ⟨h₀,h₁,_⟩ := (order H₀ H₁).mp le
   obtain_dep ⟨A₀,fin₀,a₀,read₀⟩ := (supports H₀).mp h₀
   obtain_dep ⟨A₁,fin₁,a₁,read₁⟩ := (supports H₁).mp h₁
-  obtain ⟨A₂,union⟩ := KP.exists_unionOfTwo kp A₀ A₁
+  obtainₛ A₂, union := ⟪A₀ ∪ A₁⟫
   have fin₂ := ZF.finite_union_l I Z hw fin₀ fin₁ union
   have a₂ : M.MemberSubset A₂ ℓ := fun a ha => ((union a).mp ha).elim (a₀ a) (a₁ a)
   have sub₀ : M.MemberSubset A₀ A₂ := fun a ha => (union a).mpr (Or.inl ha)

@@ -16,7 +16,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem of_derives (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {sentence : SetSentence}
+theoremₛ of_derives (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {sentence : SetSentence}
     (h : Derives intrinsic_zfc_theory [] sentence) :
     ∃ proof, mem 𝒩 proof (w 𝒩) ∧ CodeProof 𝒩 proof
       ((IntrinsicQuotation.quote sentence).eval (Env.empty : Env 𝒩 [] [])) := by
@@ -25,7 +25,7 @@ theorem of_derives (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {sentence :
   exact ⟨proof, hp, (codeProof_quotation _ _).mpr hProof⟩
 
 /-- 尾部参数已经实例化时，仍可用原全称特化公理代入顶部数码。 -/
-theorem forall_elimination (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ forall_elimination (h𝒩)
     {free : SetContext} (body : SetOpenFormula (.set :: free))
     {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values)
     {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
@@ -46,9 +46,9 @@ theorem forall_elimination (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ((syntax_satisfies _).mpr (numeral_wellFormed h𝒩 hTarget body)) hp hAxiom.1 hProof hAxiom.2⟩
 
 /-- 任意有限参数数目的源定理均可同时特化到不同的内部数码。 -/
-theorem specialize_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (body : SetOpenFormula free) (hDerives : Derives intrinsic_zfc_theory [] body)
-    {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values) :
+theoremₛ specialize_values (h𝒩)
+    {free} (body : SetOpenFormula free) (hDerives : Derives intrinsic_zfc_theory [] body)
+    {values} (hValues) :
     ProvableCode 𝒩 (formula 𝒩 values body) := by
   induction free generalizing values with
   | nil =>
@@ -67,9 +67,9 @@ theorem specialize_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exact h
 
 /-- 调用者只须提供实际自由上下文中的槽位证书，无须约束其他位置。 -/
-theorem specialize_finite (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (body : SetOpenFormula free) (hDerives : Derives intrinsic_zfc_theory [] body)
-    {values : Nat → 𝒩.Carrier .set}
+theoremₛ specialize_finite (h𝒩)
+    .. (body hDerives)
+    {values}
     (hValues : ∀ i, i < free.length → mem 𝒩 (values i) (w 𝒩) ∧
       ∃ input, mem 𝒩 input (w 𝒩) ∧ PureSourceNumeralSyntax.Graph 𝒩 input (values i)) :
     ProvableCode 𝒩 (formula 𝒩 values body) := by
@@ -87,7 +87,7 @@ theorem specialize_finite (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa only [PureSourceInstantiation.formula, hCode] using! h
 
 /-- 单参数入口是统一有限参数特化的特例。 -/
-theorem specialize (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ specialize (h𝒩)
     (body : SetOpenFormula [.set]) (hDerives : Derives intrinsic_zfc_theory [] body)
     {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
@@ -95,9 +95,9 @@ theorem specialize (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   specialize_values h𝒩 body hDerives (fun _ => ⟨hNamed, input, hInput, hGraph⟩)
 
 /-- 任意有限参数环境下的内部 MP。 -/
-theorem values_modus_ponens (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (left right : SetOpenFormula free)
-    {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values)
+theoremₛ values_modus_ponens (h𝒩)
+    {free} (left right : SetOpenFormula free)
+    {values} (hValues : NumeralValues 𝒩 values)
     (hLeft : ProvableCode 𝒩 (formula 𝒩 values left))
     (hImp : ProvableCode 𝒩 (formula 𝒩 values (.imp left right))) :
     ProvableCode 𝒩 (formula 𝒩 values right) := by
@@ -109,21 +109,17 @@ theorem values_modus_ponens (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ((syntax_satisfies _).mpr (numeral_wellFormed h𝒩 hValues right)) hp hi hPremise hImplication⟩
 
 /-- 固定骨架实例的 MP；语法义务由数码图统一消去。 -/
-theorem instance_modus_ponens (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (left right : SetOpenFormula [.set]) {input named : 𝒩.Carrier .set}
-    (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
-    (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named)
+theoremₛ instance_modus_ponens (h𝒩)
+    (left right : SetOpenFormula [.set]) ..
+    (hInput hNamed hGraph)
     (hLeft : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) left))
     (hImp : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (.imp left right))) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) right) :=
   values_modus_ponens h𝒩 left right (fun _ => ⟨hNamed, input, hInput, hGraph⟩) hLeft hImp
 
 /-- 以源逻辑定理装配两个数码实例的合取。 -/
-theorem instance_conj_intro (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (left right : SetOpenFormula [.set]) {input named : 𝒩.Carrier .set}
-    (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
-    (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named)
-    (hLeft : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) left))
+theoremₛ instance_conj_intro (h𝒩 left right) {input named}
+    (hInput hNamed hGraph hLeft)
     (hRight : ProvableCode 𝒩 (formula 𝒩 (fun _ => named) right)) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (.conj left right)) := by
   have hDerives : Derives intrinsic_zfc_theory [] (.imp left (.imp right (.conj left right))) :=

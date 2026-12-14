@@ -25,8 +25,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原生 ω 的隶属读出和完整数字图共用给定的同一个根。 -/
-theorem tg_numbers_mem_l (hZF : M.Models ZF)
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ tg_numbers_mem_l (hZF : M.Models ZF)
+    {Ω c X R} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d (kp_pair_l (ZF.modelsKP hZF)) Ω c X R)
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (trans : M.TransitiveSet X)
     (w : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) certificate.model.2.1).Domain)
@@ -72,7 +72,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意实际 ZFC 根自动选择所需呈示，两支都有完整可见的集合图实例。 -/
-theorem Zc_model_d.normalize_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Zc_model_d.normalize_l {ω c X R} (hw : M.IsOmega ω)
     (source : Zc_model_d I ω c X R) :
     ∃ d N S τ inv, ∃ _ : Zc_model_d I ω d N S,
       Zc_normal_d I d N S ∧ M.IsSetBijectionFromTo I τ X N ∧ Smap_d I ω c d X N τ ∧
@@ -119,7 +119,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 相对幂集历史的每个成员都进入对应背景层；不主张反向包含。 -/
-private theorem tg_vr_upper_l {Z α V U : M.Domain} (trans : M.TransitiveSet Z)
+private theoremₛ tg_vr_upper_l {Z α V U} (trans : M.TransitiveSet Z)
     (member : M.mem V Z) (relative : Vr_d Z α V) (rank : V_d I α U) : M.MemberSubset V U := by
   obtain_dep ⟨B,F,hB,_,cert⟩ := relative
   have ordinal := (cert V member).1
@@ -155,7 +155,7 @@ private theorem tg_vr_upper_l {Z α V U : M.Domain} (trans : M.TransitiveSet Z)
   exact step α V ordinal member (fun x hx => (cert x hx).2.2.2) all U rank
 
 /-- 原生字母的完整成员载体在传递隶属根中就是原字母对象。 -/
-theorem Tg_root_cut_d.letters_eq_l (hKP : M.Models KP) {c X R w γ B a D A : M.Domain}
+theoremₛ Tg_root_cut_d.letters_eq_l (hKP : M.Models KP) {c X R w γ B a D A}
     (cut : Tg_root_cut_d (kp_pair_l hKP) c X R w γ B a D A)
     (source : Smem_d (kp_pair_l hKP) c X R) (trans : M.TransitiveSet X) : A = a := by
   have ha := ((source.2 a B).mp cut.alphabet).1
@@ -166,9 +166,9 @@ theorem Tg_root_cut_d.letters_eq_l (hKP : M.Models KP) {c X R w γ B a D A : M.D
     fun hx => ⟨trans a ha x hx,(source.2 x a).mpr ⟨trans a ha x hx,ha,hx⟩⟩⟩
 
 /-- 实际切片自产精确背景秩；与所有原操作的 γ≤κ 结合即为论文的严格临界界。 -/
-theorem Tg_root_cut_d.canonical_l {c X R w γ B a D A : M.Domain}
+theoremₛ Tg_root_cut_d.canonical_l {c X R w γ B a D A}
     (cut : Tg_root_cut_d I c X R w γ B a D A)
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X) :
+    (source : Smem_d I c X R) (trans) :
     A = a ∧ M.IsOrdinal γ ∧ ∃ ρ, Rk_d I a ρ ∧ M.mem ρ γ := by
   have relative := (rr_rank_mem_l I (ZF.modelsKP hZF) source trans cut.rank.1 cut.rank.2.1).mp cut.rank
   have ordinal := relative.ordinal_l cut.rank.2.1
@@ -192,8 +192,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从实际源秩直接回收 γ₀ 的全部成员，并限制同一切片图。 -/
-theorem Tg_root_slice_d.mem_layer_l
-    {c X₀ R₀ γ₀ B₀ D₀ C₀ X R C q γ V t : M.Domain}
+theoremₛ Tg_root_slice_d.mem_layer_l
+    {c X₀ R₀ γ₀ B₀ D₀ C₀ X R C q γ V t}
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C q γ V t)
     (source : Smem_d I c X₀ R₀) (trans : M.TransitiveSet X₀)
     (hN : (smdl_structure_l I (R := R₀) source.1.2.1).Models KP)
@@ -215,7 +215,7 @@ theorem Tg_root_slice_d.mem_layer_l
       ⟨y,hyX⟩ ((source.2 y x).mpr ⟨hyX,member x hx,hy⟩))).2.2
   have inside x (hx : M.mem x γ₀) : M.mem x D₀ := (carrier x).mpr
     ⟨member x hx,KP.v_ordinal_subset_l hN native ⟨x,member x hx⟩ (point x hx)⟩
-  obtain_dep ⟨s,rest⟩ := ZF.exists_restriction hZF I t γ₀
+  obtainₛ s, rest := ⟪t ↾ γ₀⟫ using I
   refine ⟨s,⟨baseTrans,slice.rank.1,
     ⟨rest.isSetFunctionFromTo slice.injection.1 inside,fun x y z hx hy =>
       slice.injection.2 x y z ((rest.2 x z).mp hx).2 ((rest.2 y z).mp hy).2⟩,?_,?_⟩,rest⟩
@@ -240,13 +240,10 @@ theorem Tg_root_slice_d.mem_layer_l
         ⟨a,(source.2 a x).mpr ⟨member a haγ,member x hxγ,ha⟩,((rest.2 a y).mp ay).2⟩
 
 /-- 同一原操作列在真实隶属根实例中给出通常的背景临界点界。 -/
-theorem Tg_raw_critical_d.mem_l
-    {c X₀ R₀ γ₀ B₀ D₀ C₀ o Q G E : M.Domain}
+theoremₛ Tg_raw_critical_d.mem_l
+    {c X₀ R₀ γ₀ B₀ D₀ C₀ o Q G E}
     (h : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E)
-    (source : Smem_d I c X₀ R₀) (trans : M.TransitiveSet X₀)
-    (hN : (smdl_structure_l I (R := R₀) source.1.2.1).Models KP)
-    (rank : Rr_rank_d I X₀ R₀ γ₀ B₀)
-    (carrier : ∀ x, M.mem x D₀ ↔ M.mem x X₀ ∧ Rd_entry_d x B₀ R₀) :
+    (source trans hN rank carrier) :
     It_critical_bound_d I γ₀ Q E := by
   intro i p κ L F entry payload
   obtain_dep ⟨d,X,R,C,q,γ,V,t,node,model,_,slice,lower⟩ := h i p κ L F entry payload
@@ -263,8 +260,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一切片图解释原载体的实际成员；不另选低层图。 -/
-theorem Tg_root_slice_d.mem_carrier_l
-    {c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A C₀ X R C p γ V t : M.Domain}
+theoremₛ Tg_root_slice_d.mem_carrier_l
+    {c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A C₀ X R C p γ V t}
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ V t)
     (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (source : Smem_d I c X₀ R₀) (trans : M.TransitiveSet X₀)
@@ -300,10 +297,10 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意良基枝的原档案直接产生固定性所需的共尾锚点。 -/
-theorem Tg_raw_iteration_run_d.root_fixed_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H w₀ B₀ b d N W P : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.root_fixed_l
+    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H w₀ B₀ b d N W P}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
     (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (source : Smem_d I c X₀ R₀) (trans : M.TransitiveSet X₀)
     (hN : (smdl_structure_l I (R := R₀) cut.model.2.1).Models KP)
@@ -363,10 +360,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_iteration_run_d.wf_mem_projection_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b z Y₀ F₀ : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.wf_mem_projection_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b z Y₀ F₀}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
     (root : Zc_model_d I ω c X₀ R₀)
     (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (source : Smem_d I c X₀ R₀) (trans : M.TransitiveSet X₀)
@@ -408,11 +405,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_ill_projection_l {ω o c X R A Y F S f : M.Domain}
+theoremₛ tg_ill_projection_l {ω o c X R A Y F S f}
     (hw : M.IsOmega ω) (model : Smdl_d I c X R) (ill : ¬ Wf_rel_d X R)
     (empty : ∀ x, ¬ M.mem x o) : Tg_gp_d hZF ω o c A Y F S f := by
   obtain ⟨ρ,rank⟩ := ZF.rk_exists_l I hZF A
-  obtain ⟨γ,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) ρ
+  obtainₛ γ, succ := ⟪succₛ(ρ)⟫
   obtain_dep ⟨e,_,he⟩ := hw.1.1
   obtain_dep ⟨T,Q,G,E,_,tree,_,padding,_⟩ := it_padding_core_l hZF hw model
     (hw.isOrdinal (ZF.modelsKP hZF)) ⟨e,he⟩
@@ -425,8 +422,8 @@ theorem tg_ill_projection_l {ω o c X R A Y F S f : M.Domain}
     exact (ill (wf.root_wf_l hZF hw tree.diagram empty (tree.root o empty) model)).elim
 
 /-- 任意字母表的实际本方策略均可用；空字母表由同一策略接口处理。 -/
-theorem tg_ill_strategy_l {ω c X R : M.Domain}
-    (hw : M.IsOmega ω) (model : Smdl_d I c X R) (ill : ¬ Wf_rel_d X R)
+theoremₛ tg_ill_strategy_l ..
+    (hw model ill)
     (A Y F S : M.Domain) : ∃ o J σ, (∀ x, ¬ M.mem x o) ∧ Fseq_space_d I ω A J ∧
       Gm_strategy_d I false ω A J σ ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → Tg_gp_d hZF ω o c A Y F S f := by
@@ -434,7 +431,7 @@ theorem tg_ill_strategy_l {ω c X R : M.Domain}
   obtain_dep ⟨J,space⟩ := ZF.fseq_space_exists_l I hZF hw A
   have produce a (ha : M.mem a A) : ∃ σ, Fn0_d J A σ ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → Tg_gp_d hZF ω o c A Y F S f := by
-    obtain_dep ⟨σ,fn,_⟩ := ZF.exists_constantFunction hZF I (source := J) ha
+    obtainₛ σ, fn, _ := ⟪J ↦ a⟫ using I via ha
     exact ⟨σ,by balance [fn0_of_function_l] ,
       fun _ _ _ => tg_ill_projection_l hZF hw model ill empty⟩
   obtain_dep ⟨σ,strategy,property⟩ := gm_ii_strategy_l hZF hw space produce
@@ -453,10 +450,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_iteration_run_d.mem_shifted_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H z Y₀ F₀ : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.mem_shifted_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H z Y₀ F₀}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
     (root : Zc_model_d I ω c X₀ R₀)
     (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (source : Smem_d I c X₀ R₀) (trans : M.TransitiveSet X₀)
@@ -486,7 +483,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_control_mem_strategy_l
+theoremₛ tg_control_mem_strategy_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
@@ -528,26 +525,18 @@ theorem tg_control_mem_strategy_l
   exact_pack ⟨ρ, u 24, rank, lower, ordinal, by balance [run.mem_shifted_l]⟩
 
 /-- 规范呈示的任意根均有策略；良基性只用于选择已经实现的两种构造。 -/
-theorem tg_control_normal_strategy_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ tg_control_normal_strategy_l
+    .. (hΩ certificate)
     (normal : Zc_normal_d I c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G D σ H Y T : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    (control : Formula.satisfies (⟨fun i =>
-      [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H].get i,
-      fun _ => p.ω⟩ : Env (smdl_structure_l I (R := R) certificate.model.2.1) 19) tg_control0_m)
-    (space : Fseq_space_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
-      (certificate.native_l I hZF hΩ)))) p.ω Y T)
-    (closed : Tree_d (M := smdl_structure_l I (R := R) certificate.model.2.1) T p.S) :
+    {p}
+    {A F L G D σ H Y T}
+    (control space closed) :
     ∃ Aext o J σ₀, (∀ x, M.mem x Aext ↔ M.mem x X ∧ Rd_entry_d x p.A.val R) ∧
       (∀ x, ¬ M.mem x o) ∧ Fseq_space_d I Ω Aext J ∧ Gm_strategy_d I false Ω Aext J σ₀ ∧
       ∀ f, Fn0_d Ω Aext f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c Aext Y.val T.val p.S.val f := by
   classical
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨Aext,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
-  have letters x : M.mem x Aext ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
-    (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ Aext, letters := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜p.A.val⌝ₛ, R)⟫
   by_cases well : Wf_rel_d X R
   · obtain_dep ⟨source,trans⟩ := normal well
     have eq : Aext = p.A.val := hZF.1.eq_of_same_members Aext p.A.val fun x => (letters x).trans
@@ -588,12 +577,12 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.mem_shifted_strategy_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ Tg_game_d.mem_shifted_strategy_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ Y T : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G D B W O Z g σ Y T}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -629,11 +618,11 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定原辅助游戏和实际传递隶属根即生成策略；数字图和空树根均已自动生产。 -/
-theorem Tg_game_d.mem_strategy_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ Tg_game_d.mem_strategy_l
+    {Ω c X R} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G D B W O Z g σ Y T : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {p}
+    {A F L G D B W O Z g σ Y T}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -663,10 +652,10 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.normalize_strategy_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G D B W O Z g σ Y T : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.normalize_strategy_l
+    {Ω c X R} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
+    {A F L G D B W O Z g σ Y T}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -726,11 +715,8 @@ theorem Tg_game_d.normalize_strategy_l
       ((tree_sat_l ζ (.bound 1) .newest).mpr closed))
   obtain_dep ⟨Anew,o,J,σ₀,targetLetters,empty,finite,strategy,runs⟩ :=
     tg_control_normal_strategy_l hZFC hΩ cert normal control' finite' closed'
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨Aold,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
-  have letters x : M.mem x Aold ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
-    (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain_dep ⟨b,rest⟩ := ZF.exists_restriction hZF I τ Aold
+  obtainₛ Aold, letters := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜p.A.val⌝ₛ, R)⟫
+  obtainₛ b, rest := ⟪τ ↾ Aold⟫ using I
   have bf := rest.isSetFunctionFromTo bij.1.1 (fun x hx => ((letters x).mp hx).1)
   have image x y (xy : Rd_entry_d x y b) : M.mem y Anew := by
     obtain_dep ⟨hx,xy⟩ := (rest.2 x y).mp xy
@@ -770,11 +756,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.normal_strategy_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ Tg_game_d.normal_strategy_l
+    {Ω c X R} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (normal : Zc_normal_d I c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G D B W O Z g σ Y T : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {p}
+    {A F L G D B W O Z g σ Y T}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -803,16 +789,13 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem Tg_game_d.normal_strategy_wf_projection_l
+theoremₛ Tg_game_d.normal_strategy_wf_projection_l
     (hZFC : M.Models ZFC)
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
+    {Ω c X R} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) Ω c X R)
     (normal : Zc_normal_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
-    {p : Tg_params_d (smdl_structure_l
-      (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (R := R) certificate.model.2.1).Domain}
-    {A F L G D B W O Z g σ Y T :
-      (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
-        (R := R) certificate.model.2.1).Domain}
+    {p}
+    {A F L G D B W O Z g σ Y T}
     (game : Tg_game_d (certificate.native_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       (ZFC.models_zf_l hZFC) hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l

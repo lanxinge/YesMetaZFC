@@ -13,7 +13,7 @@ private set_predicate Cl_tape_package_value_d / cl_tape_package_value_m (F t p) 
     Cl_tape_slots_d(r,s,v,u,w) ∧ Formula.satisfies_extensionalEq_iff_eq(p,u[1] )⟫
 
 /-- 实际递归前段逐图取并；阶段证书表在每个坐标保留该坐标原来的实际证书码。 -/
-theorem cl_tape_prefix_union_l {ω κ z E S F α : M.Domain}
+theoremₛ cl_tape_prefix_union_l {ω κ z E S F α}
     (hw : M.IsOmega ω) (sep : Sep_schema_d M) (lim : M.IsLimitOrdinal κ) (branch : Mb_branch_schema_d M κ)
     (wκ : M.MemberSubset ω κ) (ακ : M.MemberSubset α κ)
     (tape : M.IsRecursiveSequence I (Cl_tape_next_d K ω κ z E S) F α) :

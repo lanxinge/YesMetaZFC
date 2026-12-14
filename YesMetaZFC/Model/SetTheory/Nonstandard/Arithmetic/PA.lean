@@ -21,7 +21,7 @@ local_alias "σ₀" => Logic.Arithmetic.signature_m
 local_alias "τ" => Nonlogical.BasicSetTheory.signature
 variable {N : Structure.{0,0,0,u} τ}
 
-theorem q_models_m (h : Theory.Models N intrinsic_zfc_theory) :
+theoremₛ q_models_m (h : Theory.Models N intrinsic_zfc_theory) :
     Theory.Models (reduct_m h) Logic.Arithmetic.Q.theory_m := by
   intro φ ax
   cases ax with
@@ -70,7 +70,7 @@ variable {M : Structure.{0,0,0,u} ℒ}
 noncomputable def pure_form_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] Δ) :=
   openFormula PureCompletedStage.interpretation (form_m φ)
 
-theorem pure_form_sat_m (h : Theory.Models M PureModel.theory) {Δ : SortContext σ₀}
+theoremₛ pure_form_sat_m (h : Theory.Models M PureModel.theory) {Δ}
     (φ : Formula σ₀ [] Δ) (ρ : Env (reduct_m (PureZFCModels.models h)) [] Δ) :
     (pure_form_m φ).satisfies (templateEnv (mapValues PureCompletedStage.interpretation
         (vals_m (valuesOfAssignment ρ.freeVal)))) ↔ φ.satisfies ρ := by
@@ -81,13 +81,13 @@ theorem pure_form_sat_m (h : Theory.Models M PureModel.theory) {Δ : SortContext
   exact (openFormula_correct (PureCompletedStage.expansion h) (PureCompletedStage.realizes h)
     (form_m φ) _).trans (e ▸ form_sat_m ρ φ)
 
-theorem pure_sentence_sat_m (h : Theory.Models M PureModel.theory) (φ : Sentence σ₀) :
+theoremₛ pure_sentence_sat_m (h) (φ : Sentence σ₀) :
     (pure_form_m φ).TrueIn M ↔ φ.TrueIn (reduct_m (PureZFCModels.models h)) := by
   simpa only [Formula.TrueIn, valuesOfAssignment, vals_m, mapValues,
     Automation.RelationalTranslation.mapSortValues, templateEnv_nil] using
     pure_form_sat_m h φ Env.empty
 
-theorem pure_models_pa_m (h : Theory.Models M PureModel.theory) :
+theoremₛ pure_models_pa_m (h) :
     Theory.Models (reduct_m (PureZFCModels.models h)) Logic.Arithmetic.PA.theory_m := by
   let N := (PureFinalTransfer.E h).model
   let hN := PureZFCModels.models h
@@ -142,7 +142,7 @@ noncomputable def canonical_iso_m (h : Theory.Models N intrinsic_zfc_theory) :
   left_inv _ _ := rfl
   right_inv _ _ := rfl
 
-theorem pa_models_m (h : Theory.Models N intrinsic_zfc_theory) :
+theoremₛ pa_models_m (h) :
     Theory.Models (reduct_m h) Logic.Arithmetic.PA.theory_m :=
   ((canonical_iso_m h).toStr_emb.models_iff
     (fun s a => ⟨(canonical_iso_m h).inverse s a, (canonical_iso_m h).right_inv s a⟩) _).mpr

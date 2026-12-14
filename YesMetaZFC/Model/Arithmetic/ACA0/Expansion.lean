@@ -13,7 +13,7 @@ universe u
 local_alias "σ" => Logic.Arithmetic.signature_m
 local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
-theorem models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) :
+theoremₛ models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) :
     Theory.Models (expansion_l ℳ) theory_m := by
   intro φ h
   cases h with
@@ -36,7 +36,7 @@ theorem models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logic.A
     apply (Z2.comprehension_sat_m φ ν).mpr
     exact ⟨⟨_, section_def_m φ h ν⟩, fun _ => Iff.rfl⟩
 
-theorem reduct_models_m {𝒩 : Structure.{0,0,0,u} τ} (h : Theory.Models 𝒩 theory_m) :
+theoremₛ reduct_models_m {𝒩 : Structure.{0,0,0,u} τ} (h : Theory.Models 𝒩 theory_m) :
     Theory.Models (Z2.reduct_m 𝒩) Logic.Arithmetic.PA.theory_m := by
   intro φ hφ
   have p : Derives theory_m [] (Logic.Arithmetic.PA.Translation.formula_m φ) := axiom_derives_m hφ

@@ -14,12 +14,12 @@ local_alias "N" => cr_structure_l hZFC h
 local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 
 /-- 在扩张的实际常值图上作内部 ω 归纳，故结论也适用于非标准自然数。 -/
-theorem cr_rank_omega_point_l (hE : E.Models ZF)
+theoremₛ cr_rank_omega_point_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ x y, E.mem y (e x) ↔ ∃ a, M.mem a x ∧ e a = y)
     (lim : M.IsLimitOrdinal m) (above : M.mem ω m)
-    {A q C S j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b : (N).Domain} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
+    {A q C S j D F} (quot : Fe_quotient_d Z (G := G) e W A q C S)
+    {b} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b) :
     ∀ n p, M.mem n ω → Cr_image_d hZFC h n p → Cr_rank_copy_d hZFC h e q j F p (e n) := by
   obtain_dep ⟨H,fn,read⟩ := cr_rank_constant_map_l hZFC h hE e inj full lim quot ib rel
@@ -33,10 +33,8 @@ theorem cr_rank_omega_point_l (hE : E.Models ZF)
   let nd : Nonempty {x // E.mem x D} := ⟨⟨y₀,yD⟩⟩
   have fixed : ∀ x, E.mem x (e ω) → Rd_entry_d x x H := by
     apply hw.induction (fun x => Rd_entry_d x x H)
-    · let φ : UnarySchema 1 := { code := closedₛ rd_entry0_m .newest .newest (.bound 1) }
-      let τ : Env E 1 := ⟨fun _ => H,fun _ => H⟩
-      obtain_dep ⟨Y,hY⟩ := ZF.separation_exists_d hE φ τ (e ω)
-      exact ⟨Y,fun x => (hY x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hE.1 ..)⟩
+    · obtainₛ Y, hY := ⟪x ∈ (e ω) | rd_entry0_sat_l(x, x, H)⟫
+      exact ⟨Y,hY⟩
     · intro x hx
       obtain_dep ⟨o,empty,ho⟩ := h.omega.1.1
       have eq : e o = x := hE.1.eq_of_same_members _ _ fun z =>

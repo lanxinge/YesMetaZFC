@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 每个实际程序在良基背景中还原为一个原公式，所有根与完整赋值共用该公式。
     归纳使用背景的良基性，解码的集合结构无需良基。 -/
-theorem sfm_decompile_l (wf : WellFounded M.mem) {ω F n r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega ω)
     (program : Sfm_d I ω n F) (hr : M.mem r n) :
     ∃ (d : Nat) (v : Fin d → M.Domain) (φ : Formula 1 d),
       Function.Injective v ∧ (∀ i, M.mem (v i) ω) ∧ φ.FreeClosed ∧

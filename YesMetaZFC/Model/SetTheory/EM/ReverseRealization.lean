@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 标准嵌套项压成一个实际公式。求默认值用的参数也必须来自原种子。 -/
-theorem bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P A F : M.Domain}
+theoremₛ bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P A F : M.Domain}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R)
     (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
     (weak : Wsk_d (kp_pair_l (ZF.modelsKP z)) ω c X B C S T D K)
@@ -124,17 +124,12 @@ theorem bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P
   exact pv j
 
 /-- 全实数种子的默认值由自然数函数空间的唯一性恢复。 -/
-theorem bq_flat_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P A F : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R)
-    (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
-    (weak : Wsk_d (kp_pair_l (ZF.modelsKP z)) ω c X B C S T D K)
-    (flat : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X B V C₀ T₀ P A F)
-    (bv : M.MemberSubset B V) (lv : M.MemberSubset L V)
+theoremₛ bq_flat_l (z) {ω κ c X R B L V C S T D K C₀ T₀ P A F : M.Domain}
+    (hw ord source tr hκX hBX weak flat bv lv)
     (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
     (space : Baire_d (kp_pair_l (ZF.modelsKP native)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
-    (s : Bq_term_m (kp_pair_l (ZF.modelsKP z)) ω B κ T L) {x : M.Domain}
-    (value : Wt_eval_d (kp_pair_l (ZF.modelsKP z)) K bp_seed_l
-      (St_realize_m (kp_pair_l (ZF.modelsKP z)) s.val) x) :
+    (s) {x : M.Domain}
+    (value) :
     ∃ t, Rd_entry_d t x F ∧ ∃ l p, KPair_d M t l p ∧
       ∀ i y, Rd_entry_d i y p → M.mem y B ∨ M.mem y L := by
   let N := rt_model_l X nx
@@ -166,7 +161,7 @@ universe u v
 variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-private theorem st_value_app_l {ω c X R u C S T D K : M.Domain}
+private theoremₛ st_value_app_l {ω c X R u C S T D K : M.Domain}
     (hw : M.IsOmega ω) (source : Smdl_d I c X R) (weak : Wsk_d I ω c X u C S T D K)
     {G : Type v} {n : Nat} {φ : Formula 0 (n+1)} (closed : φ.FreeClosed) :
     let N := smdl_structure_l I (R := R) source.2.1
@@ -197,8 +192,8 @@ private theorem st_value_app_l {ω c X R u C S T D K : M.Domain}
 
 /-- 平坦公式码在给定标准元数上只需反编译一次。所得公式同时读取所有参数图，
     因此更换不可分辨元赋值时仍使用同一标准 Skolem 运算。 -/
-private theorem st_wsk_template_l {ω c X R B a i n l F k : M.Domain} {m r : Nat}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R) (tr : M.TransitiveSet X) (hB : M.mem B X)
+private theoremₛ st_wsk_template_l {ω c X R B a i n l F k : M.Domain} {m r : Nat}
+    (hw) (source : Smem_d I c X R) (tr : M.TransitiveSet X) (hB : M.mem B X)
     (form : Sformula_d I ω a l F k) (hi : M.mem i ω) (nm : Num_d m n) (kr : Num_d r k) :
     let N := smdl_structure_l I (R := R) source.1.2.1
     let u : N.Domain := ⟨B,hB⟩
@@ -259,10 +254,10 @@ private theorem st_wsk_template_l {ω c X R B a i n l F k : M.Domain} {m r : Nat
 
 /-- 一个固定的平坦公式算子在两侧可使用同一个嵌套项。标签与默认值节点在
     给定序数赋值前选定，随后所有参数图都按同一项计算。 -/
-theorem st_wsk_term_l {ω c X R B a i n l F k C S T D K : M.Domain} {m r : Nat} {G : Type v}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ st_wsk_term_l {ω c X R B a i n l F k C S T D K : M.Domain} {m r : Nat} {G : Type v}
+    (hw) (source : Smem_d I c X R) (tr)
     (weak : Wsk_d I ω c X B C S T D K)
-    (form : Sformula_d I ω a l F k) (hi : M.mem i ω) (nm : Num_d m n) (kr : Num_d r k) :
+    (form hi nm kr) :
     ∃ d t : St_label_m I ω T, ∀ (ρ : G → M.Domain) (b : Fin m → G)
       (_bX : ∀ j, M.mem (ρ (b j)) X) {s x}, M.mem x X → Wt_seq_d I (ρ ∘ b) s →
       Wsk_value_d I ω c X B a i s x →
@@ -288,11 +283,10 @@ theorem st_wsk_term_l {ω c X R B a i n l F k C S T D K : M.Domain} {m r : Nat} 
 
 /-- 若实际参数长度和公式根行是标准数，则同一值已有标准项代表。
     反编译读取原真值表；新项的显式种子仍全部来自 B 与 L。 -/
-theorem bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F : M.Domain}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (weak : Wsk_d I ω c X B C S T D K) (flat : Et_flat_d I ω c X B V C₀ T₀ P A F)
+theoremₛ bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F}
+    (hw) (source : Smem_d I c X R) (tr weak) (flat : Et_flat_d I ω c X B V C₀ T₀ P A F)
     (seeds : ∀ y, M.mem y V → M.mem y B ∨ M.mem y L) (sub : M.MemberSubset L κ)
-    (standard : Omega_std_d ω) {t x : M.Domain} (tx : Rd_entry_d t x F) :
+    (standard : Omega_std_d ω) {t x} (tx : Rd_entry_d t x F) :
     ∃ s : Bq_term_m I ω B κ T L, Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x := by
   classical
   let G := {y // M.mem y B} ⊕ {y // M.mem y κ}

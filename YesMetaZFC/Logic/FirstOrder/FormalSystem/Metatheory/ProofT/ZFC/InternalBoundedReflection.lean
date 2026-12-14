@@ -20,11 +20,11 @@ noncomputable def codeArgs : (free : SetContext) → (Nat → 𝒩.Carrier .set)
 noncomputable def parameterValues (free : SetContext) (values : Nat → 𝒩.Carrier .set) (index : Nat) : 𝒩.Carrier .set :=
   (ObjectCodeParameters.terms free index).eval (templateEnv (codeArgs free values) : Env 𝒩 [] free)
 
-theorem parameterValues_succ (free : SetContext) (values : Nat → 𝒩.Carrier .set) (i : Nat) :
+theoremₛ parameterValues_succ (free : SetContext) (values : Nat → 𝒩.Carrier .set) (i : Nat) :
     parameterValues (.set :: free) values (i + 1) = parameterValues free (fun i => values (i + 1)) i :=
   weakened_parameter_eval (𝒩 := 𝒩) (codeArgs free (fun i => values (i + 1))) (values 0) (ObjectCodeParameters.terms free i)
 
-theorem parameterValues_in_range (free : SetContext) (values : Nat → 𝒩.Carrier .set) (index : Nat)
+theoremₛ parameterValues_in_range (free values) (index : Nat)
     (hi : index < free.length) : parameterValues free values index = values index := by
   induction free generalizing values index with
   | nil => cases hi
@@ -36,8 +36,8 @@ theorem parameterValues_in_range (free : SetContext) (values : Nat → 𝒩.Carr
       exact (parameterValues_succ free values index).trans
         (ih (fun i => values (i + 1)) index (Nat.lt_of_succ_lt_succ hi))
 
-theorem parameterValues_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (free : SetContext) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) :
+theoremₛ parameterValues_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (free values) (hv : NumeralValues 𝒩 values) :
     NumeralValues 𝒩 (parameterValues free values) := by
   induction free generalizing values with
   | nil =>
@@ -54,8 +54,7 @@ theorem parameterValues_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
         ∃ input, mem 𝒩 input (w 𝒩) ∧ PureSourceNumeralSyntax.Graph 𝒩 input named)
         (parameterValues_succ free values i)) (ih (fun i => values (i + 1)) (fun i => hv (i + 1)) i)
 
-theorem parameterValues_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (free : SetContext) (values : Nat → 𝒩.Carrier .set) (i : Nat) :
+theoremₛ parameterValues_agrees (h𝒩 free values i) :
     (ObjectCodeParameters.terms free i).eval (templateEnv (codeArgs free values) : Env 𝒩 [] free) =
     (ObjectCodeParameters.terms free i).eval (templateEnv (codeArgs (𝒩 := 𝒩) free values) : Env (canonical h𝒩) [] free) := by
   induction free generalizing values i with
@@ -74,9 +73,9 @@ theorem parameterValues_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
               (values 0) (ObjectCodeParameters.terms free i)).symm)
 
 /-- 任意有限数码参数均有实际公式表示，内部归纳所需对应不再留给调用者。 -/
-theorem bounded_bundle (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ bounded_bundle (h𝒩)
     {free : SetContext} (body : SetOpenFormula (.set :: free))
-    (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
+    (values hv)
     {limit named : 𝒩.Carrier .set} (hl : mem 𝒩 limit (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 limit named)
     (hp : ∀ input, mem 𝒩 input (w 𝒩) → mem 𝒩 input limit →
@@ -115,7 +114,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem boundedCounter_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula (.set :: free))
+theoremₛ boundedCounter_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula (.set :: free))
     (input limit : 𝒩.Carrier .set) :
     (ObjectBoundedReflection.counterResult body).satisfies ((env.pushFree input).pushFree limit) ↔
       ∀ value, mem 𝒩 value limit → body.satisfies (env.pushFree value) := by
@@ -126,7 +125,7 @@ theorem boundedCounter_satisfies (env : Env 𝒩 [] free) (body : SetOpenFormula
     (((env.pushBound value).pushFree input).pushFree limit) ↔ _
   rw [Formula.satisfies_weakenFree, Formula.satisfies_weakenFree, Formula.satisfies_abstractFreeTop]
 
-theorem bounded_counter_derives (body : SetOpenFormula (.set :: free)) :
+theoremₛ bounded_counter_derives (body) :
     Derives intrinsic_zfc_theory [] (.imp ObjectBoundedReflection.counterGuard
       (.imp (.neg (body.weakenFree SetSort.set)) (.neg (ObjectBoundedReflection.counterResult body)))) := by
   apply Derives.imp_intro
@@ -150,8 +149,8 @@ theorem bounded_counter_derives (body : SetOpenFormula (.set :: free)) :
           (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))))
   · exact Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)
 
-theorem bounded_counterexample (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
+theoremₛ bounded_counterexample (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (body) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input limit first second : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hl : mem 𝒩 limit (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 input first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 limit second)
@@ -179,12 +178,10 @@ theorem bounded_counterexample (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rwa [hResult] at h
 
 /-- 有界全称保持双向反射；仅子公式的递归反射作为输入。 -/
-theorem bounded_forall_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (body : SetOpenFormula (.set :: free))
+theoremₛ bounded_forall_reflection (h𝒩 env values hv body)
     (hBody : ∀ input, mem 𝒩 input (w 𝒩) → ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 input named →
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
-    {limit named : 𝒩.Carrier .set} (hl : mem 𝒩 limit (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
+    {limit named : 𝒩.Carrier .set} (hl) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 limit named) :
     FormulaReflects (env.pushFree limit) (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.allBody body) := by
   classical

@@ -18,7 +18,7 @@ set_predicate Tg_elastic_native_d / tg_elastic_m (l n D g h i e t) in M using I 
   ⟪∃ v,
     Td_dcp_d(l, n, D, t, v) ∧ ee_elastic_sat_l(g, h, i, e, v)⟫
 
-theorem tg_elastic_sat_l (hE : Extensional M) {d} (ρ : Env M d) (l n D g h i e t : Term d) :
+theoremₛ tg_elastic_sat_l (hE : Extensional M) {d} (ρ : Env M d) (l n D g h i e t : Term d) :
     Formula.satisfies ρ (tg_elastic_m l n D g h i e t) ↔
       Tg_elastic_d I (l.eval ρ) (n.eval ρ) (D.eval ρ) ⟨g.eval ρ, h.eval ρ, i.eval ρ, e.eval ρ⟩ (t.eval ρ) := by
   balance [tg_elastic_read_l]
@@ -27,7 +27,7 @@ variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只消费 dcp⁻ 的定义域，所需强度为 ZF；不使用不可达性或扩展器。 -/
-theorem td_defined_read_l {ω κ l n B U D P δ η Y c R r t v : M.Domain} {q : Ee_queries_d M}
+theoremₛ td_defined_read_l {ω κ l n B U D P δ η Y c R r t v} {q}
     (hω : M.IsOmega ω) (language : Ee_language_d hZF ω κ l B U D q)
     (hY : V_d Q η Y) (model : Smem_d Q c Y R) (type : Tt_realized_d Q ω c Y R n r δ U P t)
     (drop : Td_dcp_d Q l n D t v) (defined : Ee_defined_d q v) :

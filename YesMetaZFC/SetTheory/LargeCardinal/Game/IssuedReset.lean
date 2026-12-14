@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include I hE
 
-theorem tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issued0_m)
+theoremₛ tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issued0_m)
     (empty : ρ.bound 23 = ρ.bound 1) :
     ∃ ε : Env M 38, Formula.satisfies ε tg_seed0_m ∧
       (∀ i : Fin 5, ε.bound (i.castAdd 33) = [ρ.bound 0, ρ.bound 1, ρ.bound 5, ρ.bound 7, ρ.bound 8].get i) ∧

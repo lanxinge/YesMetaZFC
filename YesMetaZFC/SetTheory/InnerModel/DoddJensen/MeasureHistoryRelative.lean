@@ -17,7 +17,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "Nₛ" => la_model_l S K₀
 include Z tr
 
-theorem la_measure_iterate_l {D X U i a Y V : M.Domain} (hD : La_d S D) (hX : La_d S X) (hU : La_d S U)
+theoremₛ la_measure_iterate_l {D X U i a Y V} (hD : La_d S D) (hX : La_d S X) (hU : La_d S U)
     (stage : Dj_stage_d D X U) (it : Dj_iterable_d k D X U) (at' : Dj_iterate_d k D X U i a Y V) :
     La_d S a ∧ La_d S Y ∧ La_d S V := by
   let W := la_model_zf_l S Z tr

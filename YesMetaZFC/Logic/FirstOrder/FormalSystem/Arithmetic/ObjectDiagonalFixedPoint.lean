@@ -20,7 +20,7 @@ noncomputable def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.
     (input : SetTerm bound free) : SetFormula bound free :=
   .existsE SetSort.set (diagonalBody D P input)
 
-@[simp] theorem diagonalCondition_substituteMapped (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
+@[simp] theoremₛ diagonalCondition_substituteMapped (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
     {sb sf tb tf : SetContext} (input : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (diagonalCondition D P input).substituteMapped bs fs =
@@ -31,8 +31,8 @@ noncomputable def diagonalCondition (D : Delta0CodeDomain) (P : FormulaTemplate.
 noncomputable def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : FormulaTemplate.Unary where
   body := diagonalCondition D P (.fvar .here)
 
-@[simp] theorem diagonalTemplate_apply (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
-    {bound free : SetContext} (input : SetTerm bound free) :
+@[simp] theoremₛ diagonalTemplate_apply (D P)
+    {bound free} (input : SetTerm bound free) :
     diagonalTemplate D P input = diagonalCondition D P input := by
   simp [diagonalTemplate, FormulaTemplate.apply_one, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
@@ -41,7 +41,7 @@ noncomputable def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.U
 noncomputable def fixedPoint (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
   instantiate (diagonalTemplate D P).body (code (diagonalTemplate D P).body)
 
-private theorem instantiate_template (P : FormulaTemplate.Unary) (number : Nat) :
+private theoremₛ instantiate_template (P) (number : Nat) :
     instantiate P.body number = P (numₘ(number) : Code) := by
   unfold instantiate FormulaTemplate.apply_one FormulaTemplate.instantiate
   simp only [Formula.substituteFree, Formula.substitute, Substitution.free_map]
@@ -50,19 +50,19 @@ private theorem instantiate_template (P : FormulaTemplate.Unary) (number : Nat) 
   exact nomatch entry
 
 /-- 暴露最外层存在量词形状，避免使用者展开具体固定点的巨大 quotation。 -/
-theorem fixedPoint_shape (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) :
+theoremₛ fixedPoint_shape (D P) :
     fixedPoint D P = diagonalCondition D P (numₘ(code (diagonalTemplate D P).body)) := by
   rw [fixedPoint, instantiate_template, diagonalTemplate_apply]
 
-private theorem diagonalBody_at (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
-    {free : SetContext} (input point : SetOpenTerm free) :
+private theoremₛ diagonalBody_at (D P)
+    {free} (input point : SetOpenTerm free) :
     (diagonalBody D P input).instantiateTop point = (relation D (parameters := []) input point ∧ₘ P point) := by
   rw [diagonalBody, Formula.instantiateTop_conj,
     ObjectRelationBinder.second_at (relation D) input point,
     FormulaTemplate.apply_one_instantiateTop_bvar P point]
 
-private theorem diagonalBody_open (D : Delta0CodeDomain) (P : FormulaTemplate.Unary)
-    {free : SetContext} (input : SetOpenTerm free) :
+private theoremₛ diagonalBody_open (D P)
+    {free} (input) :
     Formula.openBoundTop (σ := signature) SetSort.set (diagonalBody D P input) =
       (relation D (parameters := []) (input.weakenFree SetSort.set) (.fvar .here) ∧ₘ P (.fvar .here)) := by
   simp only [diagonalBody, Formula.openBoundTop_eq_instantiateTop_weakenFree,
@@ -75,7 +75,7 @@ private theorem diagonalBody_open (D : Delta0CodeDomain) (P : FormulaTemplate.Un
     FormulaTemplate.apply_one_instantiateTop_bvar P (FreshVariable.newest (σ := signature) SetSort.set)]
   rfl
 
-private theorem fixedPoint_numeral {T : SetTheory} (S : Support T) (P : FormulaTemplate.Unary) :
+private theoremₛ fixedPoint_numeral {T} (S : Support T) (P) :
     Derives T [] (fixedPoint S.core.code_domain P ↔ₘ
       P (numₘ(IntrinsicQuotation.value (fixedPoint S.core.code_domain P)))) := by
   let body := (diagonalTemplate S.core.code_domain P).body
@@ -106,7 +106,7 @@ private theorem fixedPoint_numeral {T : SetTheory} (S : Support T) (P : FormulaT
       (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 对任意固定一元对象公式，给出当前 quotation 下的具体固定点及普通推导。 -/
-theorem fixedPoint_spec {T : SetTheory} (S : Support T) (P : FormulaTemplate.Unary) :
+theoremₛ fixedPoint_spec .. (S P) :
     Derives T [] (fixedPoint S.core.code_domain P ↔ₘ
       P (IntrinsicQuotation.quote (fixedPoint S.core.code_domain P))) := by
   have hFixed := fixedPoint_numeral S P

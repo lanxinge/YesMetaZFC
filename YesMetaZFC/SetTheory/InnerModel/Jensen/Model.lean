@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem l_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
+theoremₛ l_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, L_d y ∧ φ.toBinarySchema.denote ρ x y) :
     ∃ Y, L_d Y ∧ ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -52,18 +52,18 @@ noncomputable def l_model_l (hM : M.Models KPi) : Structure.{u} where
     exact ⟨⟨e, l_ordinal_l hM (Structure.IsOrdinal.of_no_members he)⟩⟩
   mem x y := M.mem x.val y.val
 
-theorem l_model_ext_l (hM : M.Models KPi) : Extensional (l_model_l hM) := by
+theoremₛ l_model_ext_l (hM : M.Models KPi) : Extensional (l_model_l hM) := by
   refine ⟨fun a b h => Subtype.ext ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members a.val b.val (fun x => ?_))⟩
   exact ⟨fun hx => (h ⟨x, l_transitive_l hM a.property hx⟩).mp hx,
     fun hx => (h ⟨x, l_transitive_l hM b.property hx⟩).mpr hx⟩
 
-theorem l_model_delta_l (hM : M.Models KPi) {n} {φ : Formula 1 n} (hφ : φ.IsDelta0)
+theoremₛ l_model_delta_l (hM) {n} {φ} (hφ : φ.IsDelta0)
     (ρ : Env (l_model_l hM) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) φ :=
   delta0_image_l (M := l_model_l hM) (N := M) Subtype.val (fun _ _ h => Subtype.ext h)
     (fun a y => ⟨fun h => ⟨⟨y, l_transitive_l hM a.property h⟩, h, rfl⟩, fun ⟨_, hx, he⟩ => he ▸ hx⟩) hφ ρ
 
-theorem l_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c t : M.Domain}
+theoremₛ l_closed_l (hM) (k : Rd_sym) {a b c t : M.Domain}
     (ha : L_d a) (hb : L_d b) (hc : L_d c) (ht : Rd_fun_d k a b c t) : L_d t := by
   let e : Fin 3 → M.Domain := Fin.cases a (Fin.cases b (Fin.cases c Fin.elim0))
   have he : ∀ i, L_d (e i) := Fin.cases ha (Fin.cases hb (Fin.cases hc (fun i => Fin.elim0 i)))
@@ -73,8 +73,8 @@ theorem l_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c t : M.Domain}
   have h := jh_step_spec_l hM (jh_successor_l hM hi.1 hs hi.2 hv)
   exact ⟨s, V, ⟨ho, hv⟩, h.1 k a b c (h.2.1 a (hU 0)) (h.2.1 b (hU 1)) (h.2.1 c (hU 2)) t ht⟩
 
-theorem l_model_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n)
-    (ρ : Env (l_model_l hM) n) (X : (l_model_l hM).Domain) :
+theoremₛ l_model_separation_l (hM) .. (φ : Delta0UnarySchema n)
+    (ρ) (X : (l_model_l hM).Domain) :
     ∃ Y : (l_model_l hM).Domain, ∀ x, (l_model_l hM).mem x Y ↔
       (l_model_l hM).mem x X ∧ φ.toUnarySchema.denote ρ x := by
   obtain_dep ⟨Y, hy, hY⟩ := l_separation_l (M := M) hM φ (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ)
@@ -85,8 +85,8 @@ theorem l_model_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n)
   rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ x] at h
   simpa only [UnarySchema.denote_iff] using h
 
-theorem l_model_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n)
-    (ρ : Env (l_model_l hM) n) (X : (l_model_l hM).Domain)
+theoremₛ l_model_collection_l (hM) .. (φ : Delta0BinarySchema n)
+    (ρ X)
     (ht : ∀ x, (l_model_l hM).mem x X → ∃ y, φ.toBinarySchema.denote ρ x y) :
     ∃ Y : (l_model_l hM).Domain, ∀ x, (l_model_l hM).mem x X →
       ∃ y, (l_model_l hM).mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
@@ -106,7 +106,7 @@ theorem l_model_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n)
   let z : (l_model_l hM).Domain := ⟨y, l_transitive_l hM hy hyY⟩
   exact ⟨z, hyY, (tr x z).mpr hp⟩
 
-theorem l_model_kp_l (hM : M.Models KPi) : (l_model_l hM).Models KP := by
+theoremₛ l_model_kp_l (hM) : (l_model_l hM).Models KP := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let N := l_model_l hM
   have hE := l_model_ext_l hM
@@ -123,19 +123,19 @@ theorem l_model_kp_l (hM : M.Models KPi) : (l_model_l hM).Models KP := by
       Formula.satisfies_extensionalEq_iff_eq hE]
     exact hE.eq_of_same_members
   | emptySet =>
-    obtain ⟨e, he⟩ := KP.exists_empty hKP
+    obtainₛ e, he := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨e, l_ordinal_l hM (Structure.IsOrdinal.of_no_members he)⟩, fun z => he z.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtain ⟨p, hp⟩ := KP.exists_pair hKP x.val y.val
+    obtainₛ p, hp := ⟪{x.val, y.val}⟫
     refine ⟨⟨p, l_closed_l hM .pair x.property y.property y.property hp⟩, fun z => ?_⟩
     exact (hp z.val).trans (or_congr (same z x).symm (same z y).symm)
   | union =>
     apply (Axioms.satisfies_union_iff f).mpr
     intro x
-    obtain ⟨y, hy⟩ := KP.exists_union hKP x.val
+    obtainₛ y, hy := ⟪⋃x.val⟫
     refine ⟨⟨y, l_closed_l hM .union x.property x.property x.property hy⟩, fun z => (hy z.val).trans ?_⟩
     exact ⟨fun ⟨a, ha, hz⟩ => ⟨⟨a, l_transitive_l hM x.property ha⟩, ha, hz⟩,
       fun ⟨a, ha, hz⟩ => ⟨a.val, ha, hz⟩⟩

@@ -14,7 +14,7 @@ inductive axiom_m : Sentence τ → Prop where
 
 noncomputable abbrev theory_m : Theory τ := axiom_m
 
-theorem aca_derives_m {θ : Sentence τ} (h : theory_m θ) : Provable ACA0.theory_m θ := by
+theoremₛ aca_derives_m {θ} (h : theory_m θ) : Provable ACA0.theory_m θ := by
   cases h with
   | base h => exact aca_axiom_m h
   | collect φ h => exact Provable.theory_axiom (.comprehension φ h.arith)

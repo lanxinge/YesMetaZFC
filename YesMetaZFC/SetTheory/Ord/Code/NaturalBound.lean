@@ -12,14 +12,14 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 较小对角点的代码严格低于具有较大任一坐标的点。 -/
-theorem oc_pair_diagonal_lt_l (hZF : M.Models ZF) {ω i a b c d : M.Domain}
+theoremₛ oc_pair_diagonal_lt_l (hZF : M.Models ZF) {ω i a b c d}
     (hw : M.IsOmega ω) (hi : M.mem i ω) (ha : M.mem a ω) (hb : M.mem b ω)
     (less : M.mem i a ∨ M.mem i b) (left : Oc_pair_d I i i c) (right : Oc_pair_d I a b d) :
     M.mem c d := by
   obtain_dep ⟨s,p,hp,pc⟩ := left
   obtain_dep ⟨t,q,hq,qd⟩ := right
   have ow := hw.isOrdinal (ZF.modelsKP hZF)
-  obtain ⟨X,hX⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ X, hX := ⟪ω × ω⟫ using I
   obtain_dep ⟨R,hr,ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
   obtain_dep ⟨_,⟨F,hf,_⟩,_⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have px := (hX p).mpr ⟨i,hi,i,hi,hp⟩
@@ -35,14 +35,14 @@ theorem oc_pair_diagonal_lt_l (hZF : M.Models ZF) {ω i a b c d : M.Domain}
     ((hr.2.2 p q).mpr ⟨px,qx,i,i,a,b,i,m,hp,hq,Or.inl ⟨rfl,Or.inl rfl⟩,hm,Or.inl im⟩)
 
 /-- 固定第二坐标时，增加第一坐标严格增加典范配对码。 -/
-theorem oc_pair_first_lt_l (Z : M.Models ZF) {ω a b c i j : M.Domain}
-    (hw : M.IsOmega ω) (bw : M.mem b ω) (cw : M.mem c ω) (ac : M.mem a c)
+theoremₛ oc_pair_first_lt_l (Z : M.Models ZF) {ω a b c i j}
+    (hw) (bw : M.mem b ω) (cw : M.mem c ω) (ac : M.mem a c)
     (left : Oc_pair_d I a b i) (right : Oc_pair_d I c b j) : M.mem i j := by
   obtain_dep ⟨s,p,hp,pi⟩ := left
   obtain_dep ⟨t,q,hq,qj⟩ := right
   have ow := hw.isOrdinal (ZF.modelsKP Z)
   have aw := ow.transitive c cw a ac
-  obtain ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ X, prod := ⟪ω × ω⟫ using I
   obtain_dep ⟨R,rel,wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ow prod
   obtain_dep ⟨δ,⟨F,fn,_⟩,_⟩ := ZF.wellOrderType_existsUnique Z I wo
   have pX := (prod p).mpr ⟨a,aw,b,bw,hp⟩
@@ -59,8 +59,8 @@ theorem oc_pair_first_lt_l (Z : M.Models ZF) {ω a b c i j : M.Domain}
     ((rel.2.2 p q).mpr ⟨pX,qX,a,b,c,b,m,n,hp,hq,hm,hn,order⟩)]
 
 /-- 内部自然数配对的第一坐标不超过代码；归纳性质由实际公式分离。 -/
-theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
-    (hw : M.IsOmega ω) (ha : M.mem a ω) (hb : M.mem b ω) (pair : Oc_pair_d I a b c) :
+theoremₛ oc_pair_left_bound_l (hZF) {ω a b c}
+    (hw ha hb) (pair : Oc_pair_d I a b c) :
     M.MemberSubset a c := by
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ b ∈ ⌜(.bound 1 : Term 2)⌝ₛ, ∀ c,
@@ -93,8 +93,8 @@ theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
   exact (sat a).mp (all a ha) b hb c pair
 
 /-- 每个低于第二坐标的自然数通过其对角点的代码严格低于配对代码。 -/
-theorem oc_pair_right_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
-    (hw : M.IsOmega ω) (ha : M.mem a ω) (hb : M.mem b ω) (pair : Oc_pair_d I a b c) :
+theoremₛ oc_pair_right_bound_l (hZF) ..
+    (hw ha hb pair) :
     M.MemberSubset b c := by
   intro i ib
   let kp := ZF.modelsKP hZF

@@ -14,10 +14,10 @@ variable {M : Structure.{u}}
 set_predicate Td_move_d / td_move_m (v ℓ k κ u) in M :=
   ⟪Rd_quad_d(v, ℓ, k, κ, u)⟫
 
-theorem td_move_exists_l (hKP : M.Models KP) (ℓ k κ u : M.Domain) :
+theoremₛ td_move_exists_l (hKP : M.Models KP) (ℓ k κ u : M.Domain) :
     ∃ v, Td_move_d v ℓ k κ u := rd_quad_exists_l hKP ℓ k κ u
 
-theorem Td_move_d.unique_l {v ℓ k κ u ℓ' k' κ' u' : M.Domain}
+theoremₛ Td_move_d.unique_l {v ℓ k κ u ℓ' k' κ' u' : M.Domain}
     (h : Td_move_d v ℓ k κ u) (g : Td_move_d v ℓ' k' κ' u') :
     ℓ = ℓ' ∧ k = k' ∧ κ = κ' ∧ u = u' := Rd_quad_d.unique_l h g
 
@@ -33,7 +33,7 @@ set_predicate Td_arity_d / td_arity_m (k v q n m) in M using I :=
 end
 
 /-- 每个内部有限 k 都实际产生全套有限元数。 -/
-theorem td_arity_exists_l (hZF : M.Models ZF) {ω k : M.Domain}
+theoremₛ td_arity_exists_l (hZF : M.Models ZF) {ω k}
     (hw : M.IsOmega ω) (hk : M.mem k ω) :
     ∃ d q n m, Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d q n m ∧
       M.mem d ω ∧ M.mem q ω ∧ M.mem n ω ∧ M.mem m ω := by
@@ -46,8 +46,8 @@ theorem td_arity_exists_l (hZF : M.Models ZF) {ω k : M.Domain}
   exact_pack ⟨d,q,n,m,⟨add,sq,sn,sm⟩,hd,hq,hn,hm⟩
 
 /-- 同一节点长度的两份实际元数证书逐项一致。 -/
-theorem Td_arity_d.unique_l (hZF : M.Models ZF)
-    {k d q n m d' q' n' m' : M.Domain}
+theoremₛ Td_arity_d.unique_l (hZF)
+    {k d q n m d' q' n' m'}
     (a : Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d q n m)
     (b : Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d' q' n' m') :
     d = d' ∧ q = q' ∧ n = n' ∧ m = m' := by
@@ -62,8 +62,8 @@ theorem Td_arity_d.unique_l (hZF : M.Models ZF)
   exact ⟨rfl,rfl,rfl,a.2.2.2.eq hZF.1 b.2.2.2⟩
 
 /-- 节点长度增一时，旧回答元数恰等于当前去掉高度后的元数。 -/
-theorem Td_arity_d.next_l (hZF : M.Models ZF) {ω j k d q n m d' q' n' m' : M.Domain}
-    (hw : M.IsOmega ω) (hk : M.mem k ω) (step : M.SuccessorOf k j)
+theoremₛ Td_arity_d.next_l (hZF) {ω j k d q n m d' q' n' m'}
+    (hw hk) (step : M.SuccessorOf k j)
     (old : Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) j d q n m)
     (next : Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d' q' n' m') : m = q' := by
   let I := kp_pair_l (ZF.modelsKP hZF)

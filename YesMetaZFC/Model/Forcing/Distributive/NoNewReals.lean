@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Distributive.Basic
 import YesMetaZFC.Model.Forcing.Extension.Choice
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # ZF 中内部可数分配力迫不增加实数
 
@@ -23,8 +23,8 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 include O hZF hU
 
 /-- 每个扩张实数都是一个模型内部旧子集的规范名称解释。 -/
-theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
-    {b w t : M.Domain} {W x : Name_quot_l M B R z U} (hb : U b)
+theoremₛ no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
+    {b w t} {W x} (hb : U b)
     (hw : Check_d M b ω w) (hv : Qval_d M B R z U w W) (ht : Qval_d M B R z U t x)
     (hx : ∀ y, y ∈ x → y ∈ W) :
     ∃ a s, M.MemberSubset a ω ∧ Check_d M b a s ∧ Qval_d M B R z U s x := by
@@ -61,15 +61,7 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
     intro q hq
     obtain_dep ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
     exact ⟨r, hr, fun n hn => (hφ n r).mp (hd n hn)⟩)
-  let χ : UnarySchema 6 := {
-    code := closedₛ .existsE (.conj (check_m (.bound 4) (.bound 1) .newest)
-      (mem_force_m (.bound 7) (.bound 6) (.bound 5) (.bound 2) .newest (.bound 3))) }
-  obtain ⟨a, ha⟩ := ZF.separation_exists_d hZF χ (ρ.push p) ω
-  have ha n : M.mem n a ↔ M.mem n ω ∧ ∃ s, Check_d M b n s ∧ Mem_force_d M B R z p s t := by
-    rw [ha n]
-    simp only [schema_read, χ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      check_sat_l M hZF.1, mem_force_sat_l M hZF.1]
-    rfl
+  obtainₛ a, ha := ⟪n ∈ ω | ∃ s, Check_d(b, n, s) ∧ Mem_force_d(B, R, z, p, s, t)⟫
   obtain_dep ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a
   obtain ⟨y, hsy⟩ := name_value_l (R := R) (z := z) (U := U) hsn
   have heq : y = x := by

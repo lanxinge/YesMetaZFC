@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.SetTheory.Card.Omega
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 名称在旧集合中的覆盖证书
 
@@ -17,7 +17,7 @@ variable {M : SetTheory.Structure.{u}} in
 set_predicate Cover_body_formula_d / cover_body_m (x0 x1 x2) bound in M satisfies cover_body_formula_l :=
   ⟪∀ x, x ∈ x2 → x ∈ x1 → x ∈ x0⟫
 
-@[simp] theorem cover_body_closed_l : cover_body_m.FreeClosed := by
+@[simp] theoremₛ cover_body_closed_l : cover_body_m.FreeClosed := by
   simp [cover_body_m, Definitional.Formula.FreeClosed]
 
 noncomputable def cover_env_l {M : SetTheory.Structure.{u}} (t u s : M.Domain) : Env M 3 :=
@@ -25,14 +25,14 @@ noncomputable def cover_env_l {M : SetTheory.Structure.{u}} (t u s : M.Domain) :
 
 noncomputable def cover_force_m {n} (B R z p t u s : Term n) : Formula 1 n :=
   force_at_m cover_body_m (Fin.cases s (Fin.cases u (fun _ => t))) B R z p
-@[simp] theorem cover_force_closed_l {n} (B R z p t u s : Term n)
+@[simp] theoremₛ cover_force_closed_l {n} (B R z p t u s : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hp : p.freeSupport = []) (ht : t.freeSupport = []) (hu : u.freeSupport = []) (hs : s.freeSupport = []) :
     (cover_force_m B R z p t u s).FreeClosed :=
   force_at_closed_l _ _ _ _ _ _ cover_body_closed_l (Fin.cases hs (Fin.cases hu (fun _ => ht))) hB hR hz hp
 
-theorem cover_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
-    (B R z p t u s : Term n) : Formula.satisfies ρ (cover_force_m B R z p t u s) ↔
+theoremₛ cover_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+    (B R z p t u s) : Formula.satisfies ρ (cover_force_m B R z p t u s) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) cover_body_m (cover_env_l (t.eval ρ) (u.eval ρ) (s.eval ρ)) (p.eval ρ) :=
   (force_at_sat_l _ _ _ _ _ _ _).trans (forces_env_l hE _ cover_body_closed_l _ _
     (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) _)
@@ -46,7 +46,7 @@ set_predicate Old_cover_d / old_cover_m (ω B R z b X t u p) in M using I :=
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem cover_value_l {U} (hU : Generic_d M B R z U) {p t u s} (hp : U p)
+theoremₛ cover_value_l {U} (hU : Generic_d M B R z U) {p t u s} (hp : U p)
     (h : Forces_d M B R z cover_body_m (cover_env_l t u s) p)
     {T X A : (extension_l M hZF B R z U).Domain} (ht : Qval_d M B R z U t T)
     (hu : Qval_d M B R z U u X) (hs : Qval_d M B R z U s A) : ∀ x, x ∈ T → x ∈ X → x ∈ A := by
@@ -61,7 +61,7 @@ theorem cover_value_l {U} (hU : Generic_d M B R z U) {p t u s} (hp : U p)
   exact h'
 
 /-- 正条件下两个规范旧名称的覆盖，直接反射为地模型中的包含关系。 -/
-theorem check_cover_reflect_l {b X A t s p} (hb : M.mem b B) (ht : Check_d M b X t) (hs : Check_d M b A s)
+theoremₛ check_cover_reflect_l {b X A t s p} (hb : M.mem b B) (ht : Check_d M b X t) (hs : Check_d M b A s)
     (hp : Below_d M B R z p b) (h : Forces_d M B R z cover_body_m (cover_env_l t t s) p) : M.MemberSubset X A := by
   have htn := check_name_l M (check_range_l M hZF) hb ht
   have hsn := check_name_l M (check_range_l M hZF) hb hs

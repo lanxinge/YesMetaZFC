@@ -26,7 +26,7 @@ section Upload
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
+theoremₛ ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
     {φ : Formula 1 n} (hc : φ.FreeClosed) {v : Fin m → M.Domain}
     (h : Rf_hull_d hZF ω T (ab_test_queries_l φ hc) v α V d S P c R π)
     (space : Baire_d I ω B) (x : Fin n → M.Domain)
@@ -58,8 +58,8 @@ theorem ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
   exact ⟨f b,bB,(fun i => f (y i)),values,by balance [Sr_truth_d.image_l]⟩
 
 /-- 同一吸收运行的原行断言，经有限反射进入真实背景 L(ℝ)，实数参数逐点不变。 -/
-theorem Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
-    {φ : Formula 1 n} (hc : φ.FreeClosed) {v : Fin m → M.Domain}
+theoremₛ Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
+    {φ : Formula 1 n} (hc) {v : Fin m → M.Domain}
     (test : Rf_hull_d hZF ω T (ab_test_queries_l φ hc) v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
     {cY Y U : (smdl_structure_l I (R := R) test.model.1.2.1).Domain} {F : M.Domain}
@@ -114,7 +114,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
+theoremₛ ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
     {ω A Q U i n C T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (hΩ : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
     (xt : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω.val)
@@ -190,15 +190,8 @@ theorem ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I 
 /-- 原 8.5：派生模型中的有限实数参数 Σ₁(ℝ) 断言，在真实背景 L(ℝ) 中成立。
 共同正长度前缀、实际测试壳和吸收运行均在证明中构造；源断言采用与
 原 8.3 见证语义等价的 Dr_truth_d，完整图读取指定同一背景实数。 -/
-theorem ab_lemma85_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
-    {ω A Q U : (smdl_structure_l I (R := R) source.1.2.1).Domain}
-    (hΩ : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
-    (xt : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω.val)
-    (target : Smem_d I cY Y S) (rank : V_d I θ Y) (embed : Smap_d I ω.val c cY X Y j)
-    (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω)
-    (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) ω A)
-    (product : Fp_product_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) ω A Q U)
-    (generic : Gset_d Q.val U.val Q.val X G) :
+theoremₛ ab_lemma85_l .. (source)
+    (hΩ certificate xt count target rank embed hw sequence product generic) :
     let N := smdl_structure_l I (R := R) source.1.2.1
     let hN := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
     let H : N.Domain → Prop := fun p => M.mem p.val G
@@ -214,8 +207,7 @@ theorem ab_lemma85_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d I c X R)
   intro r name Z value k ground n φ hc x y real read truth
   let N := smdl_structure_l I (R := R) source.1.2.1
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
-    sequence.function sequence.domain
+  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
@@ -238,7 +230,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I c X R)
+theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I c X R)
     {ω A Q U : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (hΩ : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
     (xt : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω.val)
@@ -312,8 +304,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem gh_query_upload_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
-    {c X R θ N d H B π j cB RB P' V' G x : M.Domain}
+theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
+    {c X R θ N d H B π j cB RB P' V' G x}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω A P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)

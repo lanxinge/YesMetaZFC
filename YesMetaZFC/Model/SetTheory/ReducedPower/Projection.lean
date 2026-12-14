@@ -15,7 +15,7 @@ open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rs_pullback_eq_l (hZF : M.Models ZF) {ω c X R D E P Q U V t f g f' g'}
+theoremₛ rs_pullback_eq_l (hZF : M.Models ZF) {ω c X R D E P Q U V t f g f' g'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R)
     (hD : M.mem D X) (hP : Source_d X D P) (hU : Rel_ultra_d D P U) (hV : Rel_ultra_d E Q V)
@@ -49,7 +49,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_full_trace_l {ω c X R D E z n F r a}
+theoremₛ sc_full_trace_l {ω c X R D E z n F r a}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (hD : M.mem D X) (hE : M.IsFunctionSpace I E ω X)
     (hz : Sformula_d I ω z n F r) (ha : M.mem a E) (hh : Pe_repr_d I ω D X R a) :
@@ -78,7 +78,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁}
+theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (uniform₀ : Sc_uniform_d I ω X R D₀) (uniform₁ : Sc_uniform_d I ω X R D₁) (hD₀ : M.mem D₀ X) (hD₁ : M.mem D₁ X) (htX : M.mem t X)
     (hP₀ : Source_d X D₀ P₀) (hP₁ : Source_d X D₁ P₁)
@@ -98,7 +98,7 @@ theorem rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o₀
     rs_pullback_eq_l I hZF hω hX hm theory hD₀ hP₀ hU₀ hU₁ ht
       (s₀ f (hK.input_mem_of_pairMember hf)) (s₀ g (hK.input_mem_of_pairMember hg)) ((hk f f').mp hf).2.2 ((hk g g').mp hg).2.2)
   obtain_dep ⟨A, hA⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨K, j, hK, hk, ⟨hj, A, hA, fun z e₀ e₁ hz he₀ he₁ hh => ?_⟩, lift⟩
   obtain_dep ⟨n, F, r, hcode⟩ := (hA z).mp hz
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hcode.2.1
@@ -126,13 +126,13 @@ theorem rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o₀
   have truth {o C T f g} (model : Smdl_d I o C T)
       (hf : M.IsSetFunctionFromTo I f ω C) (hg : M.IsSetFunctionFromTo I g ω C)
       (same : Senv_agree_d I b f g) : Satisfies_d I ω o z f ↔ Satisfies_d I ω o z g := by
-    obtain_dep ⟨Q, hQ⟩ := ZF.exists_functionSpace hZF I ω C
+    obtainₛ Q, hQ := ⟪ω ⟶ C⟫ using I
     exact (satisfies_decode_l I hZF.1 model hcode hQ).trans
       ((ssat_agree_l I hZF hcode.2.1 bound hQ hcode.2.2 ((hQ f).mpr hf) ((hQ g).mpr hg) same).trans
         (satisfies_decode_l I hZF.1 model hcode hQ).symm)
   apply (truth hM₀.code hu₀ he₀ left).symm.trans
   apply Iff.trans ?_ (truth hM₁.code hu₁ he₁ right)
-  obtain_dep ⟨a₁, ha₁, comp⟩ := ZF.exists_compositionFunction hZF I ha₀ hK
+  obtainₛ a₁, ha₁, comp := ⟪K ∘ a₀⟫ via ha₀, hK
   have a₀X : M.IsSetFunctionFromTo I a₀ ω X := ⟨ha₀.1, ha₀.2.1, fun i hi =>
     (ha₀.2.2 i hi).imp fun g hg => ⟨((hG₀ g).mp hg.1).1, hg.2⟩⟩
   have a₁X : M.IsSetFunctionFromTo I a₁ ω X := ⟨ha₁.1, ha₁.2.1, fun i hi =>

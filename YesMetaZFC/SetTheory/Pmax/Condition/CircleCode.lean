@@ -14,11 +14,11 @@ private noncomputable def co_fixed_core_m : Formula 1 0 :=
     (.conj Axioms.pairing.formula (.conj Axioms.union.formula
       (.conj Axioms.infinity.formula Axioms.foundation.formula))))
 
-private theorem co_fixed_core_closed_l : co_fixed_core_m.FreeClosed :=
+private theoremₛ co_fixed_core_closed_l : co_fixed_core_m.FreeClosed :=
   ⟨Axioms.extensionality.freeClosed,Axioms.emptySet.freeClosed,Axioms.pairing.freeClosed,
     Axioms.union.freeClosed,Axioms.infinity.freeClosed,Axioms.foundation.freeClosed⟩
 
-private theorem co_fixed_core_l (ext : Extensional M) (ρ : Env M 0) (sep : Sep_schema_d M) :
+private theoremₛ co_fixed_core_l (ext : Extensional M) (ρ : Env M 0) (sep : Sep_schema_d M) :
     Formula.satisfies ρ co_fixed_core_m ↔ M.Models Co_zf_core_d := by
   have read (s : Sentence) : Formula.satisfies ρ s.formula ↔ M.SatisfiesSentence s := by
     rw [Structure.satisfiesSentence_iff]
@@ -51,7 +51,7 @@ private set_predicate Co_circle_fixed_d / co_circle_fixed_m (κ) in M using J :=
 noncomputable def co_circle_axioms_m : Formula 1 1 :=
   .conj (co_fixed_core_m.rename Fin.elim0) (co_circle_fixed_m .newest)
 
-@[local simp] theorem co_circle_axioms_closed_l : co_circle_axioms_m.FreeClosed :=
+@[local simp] theoremₛ co_circle_axioms_closed_l : co_circle_axioms_m.FreeClosed :=
   ⟨(Definitional.Formula.freeClosed_rename _ _).mpr co_fixed_core_closed_l,co_circle_fixed_m_freeClosed _ rfl⟩
 
 variable (Z : M.Models ZF)
@@ -62,11 +62,11 @@ set_predicate Co_circle_code_d / co_circle_code_m (ω X R κ) in M using Z, I, Z
   ⟪rr_truth_sat_l[co_circle_axioms_m] (X,R,constₛ(1,κ)) ∧
     Sc_separation_d(ω,X,R) ∧ Mb_branch_code_d(ω,X,R,κ)⟫
 
-theorem co_circle_check_sat_l {n} (ρ : Env M n) (ω X R κ : Term n) :
+theoremₛ co_circle_check_sat_l {n} (ρ : Env M n) (ω X R κ : Term n) :
     Formula.satisfies ρ (co_circle_code_m ω X R κ) ↔ Co_circle_code_d Z (ω.eval ρ) (X.eval ρ) (R.eval ρ) (κ.eval ρ) :=
   co_circle_code_sat_l Z co_circle_axioms_closed_l ρ ..
 
-private theorem co_circle_axioms_l {X R κ : M.Domain} (ne : ∃ x, M.mem x X) (kX : M.mem κ X)
+private theoremₛ co_circle_axioms_l {X R κ} (ne : ∃ x, M.mem x X) (kX : M.mem κ X)
     (ρ : Env (smdl_structure_l I (R := R) ne) 0) :
     Rr_truth_d I X R co_circle_axioms_m (fun _ : Fin 1 => κ) ↔ Formula.satisfies ρ co_fixed_core_m ∧
       Formula.satisfies (ρ.push ⟨κ,kX⟩) (co_circle_fixed_m .newest) := by
@@ -83,8 +83,8 @@ private theorem co_circle_axioms_l {X R κ : M.Domain} (ne : ∃ x, M.mem x X) (
     (and_congr core Iff.rfl))
 
 /-- 良基背景中的上述检查逐项等价于条件原有的 ZFC° 公理记录。 -/
-theorem co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (kX : M.mem κ X)
+theoremₛ co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ}
+    (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (kX)
     (J : kpair_convention_l.Interpretation (smdl_structure_l I (R := R) src.1.2.1)) :
     Co_circle_code_d Z ω X R κ ↔ Co_zfc_circle_d J ⟨κ,kX⟩ := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -108,8 +108,7 @@ theorem co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
     exact ⟨sat.mpr ⟨(co_fixed_core_l ext ρ hs).mpr h.core,h.choice,h.double_power⟩,sep.mpr hs,branch.mpr h.branch⟩
 
 /-- 在原 ZFC° 检查之上，容器与相对收集检查精确恢复 KP 的有界收集。 -/
-theorem co_circle_code_kp_l {ω c X R κ : M.Domain} (hw : M.IsOmega ω)
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X) (kX : M.mem κ X) (code : Co_circle_code_d Z ω X R κ)
+theoremₛ co_circle_code_kp_l .. (hw src tr kX) (code : Co_circle_code_d Z ω X R κ)
     (cover : Sc_trans_cover_d X) (collect : Sc_rel_collect_d Z ω X) :
     (smdl_structure_l I (R := R) src.1.2.1).Models KP := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -162,7 +161,7 @@ variable {N : Structure.{v}} (f : M.Domain → N.Domain) (onto : Function.Surjec
 include onto rel
 
 /-- 同一个成员结构的两种呈示满足完全相同的原理论。 -/
-theorem co_native_models_image_l {𝒯 : Theory} (ext : Extensional N) (h : M.Models 𝒯) : N.Models 𝒯 := by
+theoremₛ co_native_models_image_l {𝒯} (ext : Extensional N) (h : M.Models 𝒯) : N.Models 𝒯 := by
   refine ⟨ext,fun s hs => (Structure.satisfiesSentence_iff _ s).mpr fun g => ?_⟩
   obtain ⟨g₀,eg⟩ := Classical.axiomOfChoice (fun i => onto (g i))
   let ρ : Env M 0 := ⟨Fin.elim0,g₀⟩
@@ -179,8 +178,8 @@ theorem co_native_models_image_l {𝒯 : Theory} (ext : Extensional N) (h : M.Mo
   exact eq ▸ new
 
 /-- 类树的每一个原公式实例随载体同构运输，量词依旧遍历整个原载体。 -/
-private theorem co_branch_image_l (ext : Extensional M) (ext' : Extensional N)
-    {κ : M.Domain} (branch : Mb_branch_schema_d M κ) : Mb_branch_schema_d N (f κ) := by
+private theoremₛ co_branch_image_l (ext : Extensional M) (ext' : Extensional N)
+    {κ} (branch : Mb_branch_schema_d M κ) : Mb_branch_schema_d N (f κ) := by
   intro n T R H η
   obtain_dep ⟨g,eg⟩ := Classical.axiomOfChoice onto
   let ρ : Env M n := ⟨fun i => g (η.bound i),fun i => g (η.free i)⟩
@@ -195,8 +194,8 @@ private theorem co_branch_image_l (ext : Extensional M) (ext' : Extensional N)
   exact (mb_class_branch_sat_l ext' (η.push (f κ)) T R H (fun i => .bound i.succ) (.bound 0)).mp target
 
 /-- 原 ZFC° 的选择、双幂集与全部类树模式均留在同一个成员结构内。 -/
-theorem co_circle_image_l (p : M.Models KP) (q : N.Models KP)
-    {κ : M.Domain} (h : Co_zfc_circle_d (kp_pair_l p) κ) :
+theoremₛ co_circle_image_l (p : M.Models KP) (q : N.Models KP)
+    {κ} (h : Co_zfc_circle_d (kp_pair_l p) κ) :
     Co_zfc_circle_d (kp_pair_l q) (f κ) := by
   let ρ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
   have old := (co_circle_fixed_sat_l (kp_pair_l p) p.1 ρ .newest).mpr ⟨h.choice,h.double_power⟩

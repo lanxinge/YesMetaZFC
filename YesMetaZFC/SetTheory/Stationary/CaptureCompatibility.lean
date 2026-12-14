@@ -14,7 +14,7 @@ private set_predicate Ch_select_d / ch_select_m (e z s) in M :=
   ⟪s ∈ e ∧ s ∈ z ∧ (∃ t ∈ s, Ch_hit_d(s,z,t))⟫
 
 /-- 正规性把逐点捕获的选择压成同一低秩条件，纤维仍在原加强中。 -/
-theorem ft_capture_lower_l {ω δ κ V K U c e r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ft_capture_lower_l {ω δ κ V K U c e r} (hw : M.IsOmega ω)
     (rank : V_d I δ V) (rK : V_d I κ K) (inside : M.MemberSubset e K)
     (uc : M.IsUnionOf U c) (cover : M.MemberSubset K U) (hr : Ft_cond_d I ω V r)
     (rc : Ft_le_d r c)

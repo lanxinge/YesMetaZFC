@@ -20,7 +20,7 @@ noncomputable def Row_pr_bounds_d (I : kpair_convention_l.Interpretation M) (F G
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
+theoremₛ row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hD : Entry_d M β D F) (hV : Entry_d M β V G)
     (hA : M.IsSetFunctionFromTo I A ω Z) (hm : Cc_increasing_d I A)

@@ -10,8 +10,8 @@ universe u v w x y
 variable {σ : Signature.{u,v,w}} {M : Structure.{u,v,w,x} σ} {B : Structure.{u,v,w,y} σ}
 set_option autoImplicit false
 
-private theorem name_assignment_m (names : ∀ s (a : M.Carrier s), ∃ t : OpenTerm σ [] s, t.eval Env.empty = a)
-    {Γ : SortContext σ} (v : Assignment M Γ) :
+private theoremₛ name_assignment_m (names : ∀ s (a : M.Carrier s), ∃ t : OpenTerm σ [] s, t.eval Env.empty = a)
+    {Γ} (v : Assignment M Γ) :
     ∃ k : VariableSubstitution σ Γ [] [], ∀ {s} (i : Variable Γ s), (k i).eval (Env.empty (M := M)) = v i := by
   induction Γ with
   | nil => exact ⟨VariableSubstitution.empty, fun i => nomatch i⟩
@@ -21,8 +21,8 @@ private theorem name_assignment_m (names : ∀ s (a : M.Carrier s), ∃ t : Open
     refine ⟨VariableSubstitution.cons t k, ?_⟩
     intro r i; cases i with | here => exact ht | there i => exact hk i
 
-theorem elementary_iff_sentences_m (e : Str_emb M B)
-    (names : ∀ s (a : M.Carrier s), ∃ t : OpenTerm σ [] s, t.eval Env.empty = a) :
+theoremₛ elementary_iff_sentences_m (e : Str_emb M B)
+    (names) :
     e.Elementary_m ↔ ∀ θ : Sentence σ, θ.TrueIn M ↔ θ.TrueIn B := by
   refine ⟨fun h θ => by simpa only [Formula.TrueIn, Env.map_empty] using h θ Env.empty, ?_⟩
   intro truth Γ Δ φ η

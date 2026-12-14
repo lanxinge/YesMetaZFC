@@ -19,14 +19,11 @@ noncomputable def jl_stage_s : UnarySchema 1 := { code := closedₛ jh_value_m (
 noncomputable def jl_certificate_s : UnarySchema 1 := { code := closedₛ l0_m .newest (.bound 1) }
 noncomputable def jl_cut_queries_l : Lr_family := [⟨1, jl_successor_s⟩, ⟨1, jl_stage_s⟩, ⟨1, jl_certificate_s⟩]
 
-theorem jl_cut_l (hM : M.Models KPi) {V : M.Domain} (ht : M.TransitiveSet V)
+theoremₛ jl_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V)
     (he : ∃ e, (∀ x, ¬ M.mem x e) ∧ M.mem e V) (hc : Lr_step_d jl_cut_queries_l V V) :
     ∃ a U, J_d a U ∧ ∀ x, M.mem x U ↔ M.mem x V ∧ L_d x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
-  obtain_dep ⟨a, ha'⟩ := KP.separation_exists_d hKP φ (jh_env_l V) V
-  have ha b : M.mem b a ↔ M.mem b V ∧ M.IsOrdinal b :=
-    (ha' b).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
+  obtainₛ a, ha := ⟪b ∈ V | Ord(b)⟫ via₀ hKP
   have hta : M.TransitiveSet a := fun b hb c hcb =>
     (ha c).mpr ⟨ht b ((ha b).mp hb).1 c hcb, ((ha b).mp hb).2.mem hcb⟩
   have hoa := KP.ordinal_of_transitive_l hKP hta (fun b hb => ((ha b).mp hb).2)
@@ -74,13 +71,13 @@ noncomputable def jl_query_s {n} (φ : UnarySchema n) : UnarySchema n := {
   code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj (l_m .newest) (l_rel_m φ.code.erase) }
 noncomputable def jl_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1, jl_query_s q.2⟩)
 
-theorem jl_query_sat_l (hKP : M.Models KP) {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
+theoremₛ jl_query_sat_l (hKP : M.Models KP) {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
     (jl_query_s φ).denote ρ x ↔ L_d x ∧ Formula.satisfies (ρ.push x) (l_rel_m φ.code.erase) := by
   simp only [jl_query_s, schema_eval, Formula.satisfies_conj_iff, l_sat_l hKP,
     Definitional.Term.eval_newest]
 
-theorem jl_step_transfer_l (hM : M.Models KPi) {V : M.Domain} {U : (l_model_l hM).Domain}
-    (hcut : ∀ x, M.mem x U.val ↔ M.mem x V ∧ L_d x) {Φ : Lr_family}
+theoremₛ jl_step_transfer_l (hM) {V} {U}
+    (hcut : ∀ x, M.mem x U.val ↔ M.mem x V ∧ L_d x) {Φ}
     (hc : Lr_step_d (jl_queries_l Φ) V V) : Lr_step_d (M := l_model_l hM) Φ U U := by
   intro q hq ρ hρ hx
   let η := image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ
@@ -96,16 +93,16 @@ theorem jl_step_transfer_l (hM : M.Models KPi) {V : M.Domain} {U : (l_model_l hM
   exact ⟨⟨y, hy.1⟩, (hcut y).mpr ⟨hyV, hy.1⟩, (tr ⟨y, hy.1⟩).mpr hy.2⟩
 
 /-- 任意有限原公式见证族都在包含指定 J 对象的实际 J 层上闭合。 -/
-theorem jl_closed_layer_l (hZF : M.Models ZF) (Φ : Lr_family)
+theoremₛ jl_closed_layer_l (hZF : M.Models ZF) (Φ : Lr_family)
     (A : (l_model_l (ZF.models_kpi_l hZF)).Domain) :
     ∃ a, ∃ U : (l_model_l (ZF.models_kpi_l hZF)).Domain, J_d a U.val ∧
       (l_model_l (ZF.models_kpi_l hZF)).mem A U ∧ Lr_step_d Φ U U := by
   let hM := ZF.models_kpi_l hZF
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
-  obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
-  obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP A.val e
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  obtainₛ e, he := ⟪∅[M]⟫
+  obtainₛ P, hp := ⟪{A.val, e}⟫
   obtain_dep ⟨_, V, hv, _, hpV, hc⟩ := ZF.lr_closed_layer_l I hZF hω (jl_cut_queries_l ++ jl_queries_l Φ) P
   have ht := v_transitive_l I hv
   obtain_dep ⟨a, U, ha, hcut⟩ := jl_cut_l hM ht ⟨e, he, ht P hpV e ((hp e).mpr (Or.inr rfl))⟩
@@ -129,7 +126,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem l_model_full_separation_l (hZF : M.Models ZF) {n} (φ : UnarySchema n)
+theoremₛ l_model_full_separation_l (hZF : M.Models ZF) {n} (φ : UnarySchema n)
     (ρ : Env (l_model_l (ZF.models_kpi_l hZF)) n)
     (X : (l_model_l (ZF.models_kpi_l hZF)).Domain) :
     ∃ Y : (l_model_l (ZF.models_kpi_l hZF)).Domain, ∀ x,

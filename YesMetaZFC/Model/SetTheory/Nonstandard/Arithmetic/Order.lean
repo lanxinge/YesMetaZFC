@@ -18,7 +18,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature
 universe u
 variable {M : Structure.{0,0,0,u} ℒ}
 
-theorem pure_le_m (h : Theory.Models M PureModel.theory)
+theoremₛ pure_le_m (h : Theory.Models M PureModel.theory)
     (a b : num_l (reduct_m (PureZFCModels.models h))) :
     le_l a b ↔ a = b ∨ PureModel.membership M a.val b.val := by
   let N := (E h).model
@@ -49,8 +49,7 @@ theorem pure_le_m (h : Theory.Models M PureModel.theory)
       Z I a.val g.right_isOrdinal
     exact ⟨⟨d, hd⟩, Subtype.ext ((uniq _ (add ⟨d, hd⟩)).trans (uniq _ g).symm)⟩
 
-theorem pure_lt_m (h : Theory.Models M PureModel.theory)
-    (a b : num_l (reduct_m (PureZFCModels.models h))) :
+theoremₛ pure_lt_m (h a b) :
     lt_l a b ↔ PureModel.membership M a.val b.val := by
   have P := pure_models_pa_m h
   have ne : PureModel.membership M a.val b.val → a ≠ b := by
@@ -68,15 +67,14 @@ theorem pure_lt_m (h : Theory.Models M PureModel.theory)
     exact (Arithmetic.PA.le_cases_m (Arithmetic.PA.qf_models_m P) ((pure_le_m h a b).mpr (.inr t))).resolve_left (ne t)
 
 /-- 算术闭数码的底点就是原模型使用的同一个数码。 -/
-theorem numeral_val_m {N : Structure.{0,0,0,u} Nonlogical.BasicSetTheory.signature}
+theoremₛ numeral_val_m {N : Structure.{0,0,0,u} Nonlogical.BasicSetTheory.signature}
     (h : Theory.Models N intrinsic_zfc_theory) (k : Nat) :
     (Arithmetic.Numeral.value_l (ℳ := reduct_m h) k).val = numeral N k := by
   induction k with
   | zero => rfl
   | succ k ih => exact congrArg (suc N) ih
 
-theorem pure_acc_iff_m (h : Theory.Models M PureModel.theory)
-    (a : num_l (reduct_m (PureZFCModels.models h))) :
+theoremₛ pure_acc_iff_m (h a) :
     Acc (PureModel.membership M) a.val ↔ ∃ k, a = Arithmetic.Numeral.value_l k := by
   rw [PureStandardCut.std_acc_iff_m h a.property]
   exact exists_congr fun k => by

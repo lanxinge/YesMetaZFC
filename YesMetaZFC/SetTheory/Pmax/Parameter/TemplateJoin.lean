@@ -20,7 +20,7 @@ set_predicate Kq_join_bit_d / kq_join_bit_m (ω L J N o r k) in M using (Extensi
       KP.succ0_sat_l(i,p) ∧ Kq_pair_d(L,J,p,l,m) ∧ KP.succ0_sat_l(s,m) ∧
         Kq_pair_d(L,N,s,c,d) ∧ rd_entry0_sat_l(m,d,r))⟫
 
-theorem kq_join_bit_delta_l {n} (ω L J N o r k : Term n) : (kq_join_bit_m ω L J N o r k).IsDelta0 := by
+theoremₛ kq_join_bit_delta_l {n} (ω L J N o r k : Term n) : (kq_join_bit_m ω L J N o r k).IsDelta0 := by
   refine .existsMem _ <| .existsMem _ <| .conj (kq_pair_delta_l ..) <| .disj ?_ ?_
   · refine .conj (.atom ..) <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ ?_
     exact .conj (kq_pair_delta_l ..) (.conj (kq_pair_delta_l ..) (rd_entry0_delta_l ..))
@@ -33,7 +33,7 @@ set_predicate Kq_join_prefix_d / kq_join_prefix_m (ω L J N o n u v) in M using 
     rd_entry0_sat_l(k,d,v) ↔ (KP.succ0_sat_l(d,k) ∧ Kq_join_bit_d(ω,L,J,N,o,u,k)) ∨
       (Formula.satisfies_extensionalEq_iff_eq(d,o) ∧ ¬ Kq_join_bit_d(ω,L,J,N,o,u,k))⟫
 
-theorem kq_join_prefix_delta_l {n} (ω L J N o d u v : Term n) :
+theoremₛ kq_join_prefix_delta_l {n} (ω L J N o d u v : Term n) :
     (kq_join_prefix_m ω L J N o d u v).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.forallMem _ (.forallMem _
     (.iff (rd_entry0_delta_l ..) (.disj (.conj (KP.succ0_delta_l ..) (kq_join_bit_delta_l ..))
@@ -44,7 +44,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 位检验只查看输出位置以前或同位置的输入。旧尾列的坐标严格早于插入后的坐标。 -/
-theorem kq_join_bit_restrict_l {ω L J N o n u r k : M.Domain}
+theoremₛ kq_join_bit_restrict_l {ω L J N o n u r k}
     (hw : M.IsOmega ω)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
     (nw : M.mem n ω) (kn : M.mem k n) (fu : Fn0_d n ω u)
@@ -75,69 +75,59 @@ theorem kq_join_bit_restrict_l {ω L J N o n u r k : M.Domain}
         and_congr_right fun _ => and_congr_right fun _ => (cut.2 m d).trans (and_iff_right (prior il pm sp))
 
 include Z in
-private theorem kq_join_word_l {ω L J N o n u : M.Domain}
-    (hw : M.IsOmega ω) (ow : M.mem o ω) (nw : M.mem n ω) (fu : Fn0_d n ω u) :
+private theoremₛ kq_join_word_l {ω L J N o n u}
+    (hw) (ow : M.mem o ω) (nw fu) :
     ∃ v, Kq_join_prefix_d ω L J N o n u v := by
   classical
-  let ρ : Env M 6 := ⟨fun i => [ω,L,J,N,o,u].get i,fun _ => o⟩
   let bit : Formula 1 8 := kq_join_bit_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1)
-  let φ : BinarySchema 6 := {
-    code := closedₛ[by simp -implicitDefEqProofs [bit,Definitional.Formula.FreeClosed]] (.disj (.conj (KP.succ0_m .newest (.bound 1)) bit)
-      (.conj (Formula.extensionalEq .newest (.bound 6)) (.neg bit))) }
-  have sat k d : φ.denote ρ k d ↔ (M.SuccessorOf d k ∧ Kq_join_bit_d ω L J N o u k) ∨
-      (d = o ∧ ¬ Kq_join_bit_d ω L J N o u k) := by
-    simp only [φ,bit,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_neg_iff,KP.succ0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1,kq_join_bit_sat_l Z.1]
-    rfl
   have choose k (kn : M.mem k n) := hw.1.2 k ((hw.isOrdinal K).transitive n nw k kn)
-  obtain_dep ⟨v,fv,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := n) (target := ω)
-    (fun k kn => by
-      by_cases yes : Kq_join_bit_d ω L J N o u k
-      · obtain_dep ⟨d,step,_⟩ := choose k kn
-        exact ⟨d,(sat k d).mpr (.inl ⟨step,yes⟩)⟩
-      · exact ⟨o,(sat k o).mpr (.inr ⟨rfl,yes⟩)⟩)
-    (fun k _ d e hd he => by
-      rcases (sat k d).mp hd with ⟨sd,yes⟩ | ⟨rfl,no⟩ <;> rcases (sat k e).mp he with ⟨se,yes'⟩ | ⟨rfl,no'⟩
-      · exact sd.eq Z.1 se
-      · exact (no' yes).elim
-      · exact (no yes').elim
-      · rfl)
-    (fun k d kn h => ((sat k d).mp h).elim
-      (fun ⟨s,_⟩ => let ⟨e,se,ew⟩ := choose k kn; se.eq Z.1 s ▸ ew) (fun ⟨eq,_⟩ => eq.symm ▸ ow))
-  exact ⟨v,fu,fn0_of_function_l K fv,fun k kn d _ => (read k d).trans ((and_iff_right kn).trans (sat k d))⟩
+  obtainₛ v, fv, read := ⟪k ∈ n ↦ d ∈ ω |
+    (Formula.satisfies_isSuccessor_iff(d, k) ∧ Kq_join_bit_d(ω, L, J, N, o, u, k)) ∨ (d = o ∧ ¬ Kq_join_bit_d(ω, L, J, N, o, u, k))⟫ using I
+  case total =>
+    intro k kn
+    by_cases yes : Kq_join_bit_d ω L J N o u k
+    · obtain_dep ⟨d,step,_⟩ := choose k kn
+      exact ⟨d,(.inl ⟨step,yes⟩)⟩
+    · exact ⟨o,(.inr ⟨rfl,yes⟩)⟩
+  case unique =>
+    intro k _ d e hd he
+    rcases hd with ⟨sd,yes⟩ | ⟨rfl,no⟩ <;> rcases he with ⟨se,yes'⟩ | ⟨rfl,no'⟩
+    · exact sd.eq Z.1 se
+    · exact (no' yes).elim
+    · exact (no yes').elim
+    · rfl
+  case bound =>
+    exact fun k d kn h => h.elim
+      (fun ⟨s,_⟩ => let ⟨e,se,ew⟩ := choose k kn; se.eq Z.1 s ▸ ew) (fun ⟨eq,_⟩ => eq.symm ▸ ow)
+  exact ⟨v,fu,fn0_of_function_l K fv,fun k kn d _ => (read k d).trans (and_iff_right kn)⟩
 
 /-- 在所有实际有限词上一次构造完整重编图，证书使用有界公式读取。 -/
-theorem kq_join_graph_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (ow : M.mem o ω)
-    (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
+theoremₛ kq_join_graph_l {ω L J N o F} (hw ow table)
     (space : Fseq_space_d I ω ω F) :
     ∃ g, Pf_map_d I ω F g ∧ ∀ u v n, Rd_entry_d u v g → M.mem n ω → Fn0_d n ω u →
       Kq_join_prefix_d ω L J N o n u v := by
-  let ρ : Env M 5 := ⟨fun i => [ω,L,J,N,o].get i,fun _ => o⟩
-  let φ : BinarySchema 5 := {code := closedₛ (Formula.existsMem (.bound 2)
-    (kq_join_prefix_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest (.bound 2) (.bound 1)))}
-  have sat u v : φ.denote ρ u v ↔ ∃ n, M.mem n ω ∧ Kq_join_prefix_d ω L J N o n u v := by
-    simp only [schema_read, φ]
-    exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
-      kq_join_prefix_sat_l Z.1 ((ρ.push u).push v |>.push n) ..)
-  obtain_dep ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
-    (fun u uF => by
-      obtain_dep ⟨n,nw,fu⟩ := (space u).mp uF
-      obtain_dep ⟨v,cert⟩ := kq_join_word_l Z hw ow nw (fn0_of_function_l K fu)
-      exact ⟨v,(sat u v).mpr ⟨n,nw,cert⟩⟩)
-    (fun u _ v v' hv hv' => by
-      obtain_dep ⟨n,_,fu,fv,cv⟩ := (sat u v).mp hv
-      obtain_dep ⟨m,_,fu',fv',cv'⟩ := (sat u v').mp hv'
-      have eq := (fn0_function_l K fu').2.1.eq Z.1 (fn0_function_l K fu).2.1
-      subst m
-      exact fv.ext_l Z.1 fv' fun k kn => by
-        obtain_dep ⟨d,dw,kd⟩ := fv.2.1 k kn
-        exact ⟨d,kd,by balance [Iff.mpr, cv', Iff.mp, cv]⟩)
-    (fun u v _ hv => by
-      obtain_dep ⟨n,nw,_,fv,_⟩ := (sat u v).mp hv
-      exact (space v).mpr ⟨n,nw,fn0_function_l K fv⟩)
+  obtainₛ g, fn, graph := ⟪u ∈ F ↦ v ∈ F | ∃ n ∈ ω, Kq_join_prefix_d(ω, L, J, N, o, n, u, v)⟫ using I
+  case total =>
+    intro u uF
+    obtain_dep ⟨n,nw,fu⟩ := (space u).mp uF
+    obtain_dep ⟨v,cert⟩ := kq_join_word_l Z hw ow nw (fn0_of_function_l K fu)
+    exact ⟨v,⟨n,nw,cert⟩⟩
+  case unique =>
+    intro u _ v v' hv hv'
+    obtain_dep ⟨n,_,fu,fv,cv⟩ := hv
+    obtain_dep ⟨m,_,fu',fv',cv'⟩ := hv'
+    have eq := (fn0_function_l K fu').2.1.eq Z.1 (fn0_function_l K fu).2.1
+    subst m
+    exact fv.ext_l Z.1 fv' fun k kn => by
+      obtain_dep ⟨d,dw,kd⟩ := fv.2.1 k kn
+      exact ⟨d,kd,by balance [Iff.mpr, cv', Iff.mp, cv]⟩
+  case bound =>
+    intro u v _ hv
+    obtain_dep ⟨n,nw,_,fv,_⟩ := hv
+    exact (space v).mpr ⟨n,nw,fn0_function_l K fv⟩
   have read u v n (uv : Rd_entry_d u v g) (_ : M.mem n ω) (fu : Fn0_d n ω u) :
       Kq_join_prefix_d ω L J N o n u v := by
-    obtain_dep ⟨m,_,cert⟩ := (sat u v).mp ((graph u v).mp uv).2
+    obtain_dep ⟨m,_,cert⟩ := ((graph u v).mp uv).2
     have eq := (fn0_function_l K cert.1).2.1.eq Z.1 (fn0_function_l K fu).2.1
     exact eq ▸ cert
   refine ⟨g,⟨fn,fun u v n uv nw fu => (read u v n uv nw fu).2.1,?_⟩,read⟩
@@ -168,7 +158,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-theorem kq_digit_iff_l {ω L N a b d : M.Domain} (prod : M.IsCartesianProduct I L ω ω)
+theoremₛ kq_digit_iff_l {ω L N a b d} (prod : M.IsCartesianProduct I L ω ω)
     (digits : Npair_d I ω N) : Kq_pair_d L N a b d ↔ Np_d I N a b d := by
   obtain_dep ⟨C,pc,fn⟩ := digits
   have eq := Z.1.eq_of_same_members C L fun u => (pc u).trans (prod u).symm
@@ -177,9 +167,9 @@ theorem kq_digit_iff_l {ω L N a b d : M.Domain} (prod : M.IsCartesianProduct I 
     fun ⟨u,tag,ud⟩ => ⟨u,fn.1.1.input_mem_of_pairMember ud,tag,ud⟩⟩
 
 /-- 原尾列载荷及新首项的配对实数按同一有限位规则得到原拼接载荷。 -/
-theorem kq_join_bit_cons_l {ω L J N o x y r s t z k : M.Domain}
+theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
     (hw : M.IsOmega ω)
-    (prod : M.IsCartesianProduct I L ω ω) (digits : Npair_d I ω N)
+    (prod digits)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
     (fy : Fn0_d ω ω y)
     (rp : Rp_d I N x y r) (cons : Cons_d I o y s t)
@@ -237,14 +227,12 @@ theorem kq_join_bit_cons_l {ω L J N o x y r s t z k : M.Domain}
         step,(table p l m).mpr ⟨pw,lw,pm⟩,sc,cb,md⟩
 
 /-- 任何拥有同一图的模型都可求值，输入实数和参数列可以在该模型中新出现。 -/
-theorem kq_join_eval_l {ω L J N o F g x y r s t z : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ a, ¬ M.mem a o)
-    (prod : M.IsCartesianProduct I L ω ω) (digits : Npair_d I ω N)
-    (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
+theoremₛ kq_join_eval_l {ω L J N o F g x y r s t z}
+    (hw) (zero : ∀ a, ¬ M.mem a o)
+    (prod digits table)
     (space : Fseq_space_d I ω ω F) (gmap : Pf_map_d I ω F g)
     (read : ∀ u v n, Rd_entry_d u v g → M.mem n ω → Fn0_d n ω u → Kq_join_prefix_d ω L J N o n u v)
-    (fr : Fn0_d ω ω r) (fy : Fn0_d ω ω y) (rp : Rp_d I N x y r)
-    (cons : Cons_d I o y s t) (tail : Rs_pack_d I ω s x) (joined : Rs_pack_d I ω t z) :
+    (fr : Fn0_d ω ω r) (fy rp cons tail joined) :
     Pf_eval_d g r z := by
   intro u v uv ur p pv
   obtain_dep ⟨n,nw,fu⟩ := (space u).mp (gmap.function.input_mem_of_pairMember uv)

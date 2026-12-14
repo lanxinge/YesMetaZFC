@@ -12,7 +12,7 @@ open Zermelo Logic Logic.FirstOrder SetTheory
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-theorem rk_witnesses (em : EM) {b : SortContext ℒ} (φ : FirstOrder.Formula ℒ (.set :: .set :: b) [])
+theoremₛ rk_witnesses (em : EM) {b : SortContext ℒ} (φ : FirstOrder.Formula ℒ (.set :: .set :: b) [])
     (ρ : Zermelo.Env.{u} b []) (hp : ∀ {s} (i : Variable b s), rk_domain (ρ.boundVal i))
     (a : V.{u}) (ha : rk_domain a)
     (h : ∀ x, x ∈ a → ∃ y, rk_domain y ∧ rk_sat rk_domain φ ((ρ.pushBound x).pushBound y)) :
@@ -59,18 +59,17 @@ open Zermelo Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-theorem rk_read_mem (D : V.{u} → Prop) {b} (t s : FirstOrder.Term ℒ b [] SetSort.set)
+theoremₛ rk_read_mem (D : V.{u} → Prop) {b} (t s : FirstOrder.Term ℒ b [] SetSort.set)
     (ρ : Zermelo.Env.{u} b []) : rk_sat D (Project.fo_mem t s) ρ ↔ t.eval ρ ∈ s.eval ρ := by
   change (rk_alg D).tm t ρ ∈ (rk_alg D).tm s ρ ↔ _
   rw [rk_tm, rk_tm]
 
-theorem rk_read_eq (D : V.{u} → Prop) {b} (t s : FirstOrder.Term ℒ b [] SetSort.set)
-    (ρ : Zermelo.Env.{u} b []) : rk_sat D (.equal t s) ρ ↔ V.eq (t.eval ρ) (s.eval ρ) := by
+theoremₛ rk_read_eq (D) .. (t s ρ) : rk_sat D (.equal t s) ρ ↔ V.eq (t.eval ρ) (s.eval ρ) := by
   change V.eq ((rk_alg D).tm t ρ) ((rk_alg D).tm s ρ) ↔ _
   rw [rk_tm, rk_tm]
 
 /-- 通用于任意量词域的代入律；环境的相等性仅按变量逐点使用。 -/
-theorem rk_formula_bind (D : V.{u} → Prop) {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
+theoremₛ rk_formula_bind (D) {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
     (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = [])
     (ρ : Zermelo.Env.{u} (Project.fo_bound_context m) []) (τ : Zermelo.Env.{u} (Project.fo_bound_context n) [])
     (h : ∀ i, (Project.fo_term (θ i) (ht i)).eval ρ = τ.boundVal (Project.fo_bound_variable i)) :
@@ -117,7 +116,7 @@ theorem rk_formula_bind (D : V.{u} → Prop) {s n m} (φ : Project.Formula s n) 
     | exact ⟨fun ⟨x, hx, h⟩ => ⟨x, hx, (e x).mp h⟩, fun ⟨x, hx, h⟩ => ⟨x, hx, (e x).mpr h⟩⟩
 
 /-- 保留全部参数的原收集核心。 -/
-theorem rk_collection_core (em : EM) {n} (φ : Project.BinarySchema n)
+theoremₛ rk_collection_core (em : EM) {n} (φ : Project.BinarySchema n)
     (ρ : Zermelo.Env.{u} (Project.fo_bound_context n) [])
     (hp : ∀ {s} (i : Variable (Project.fo_bound_context n) s), rk_domain (ρ.boundVal i)) :
     rk_sat rk_domain (Project.fo_formula (Axioms.Schema.collectionCore φ)
@@ -137,7 +136,7 @@ theorem rk_collection_core (em : EM) {n} (φ : Project.BinarySchema n)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)
   exact ⟨y, rk_domain_mem em hc hy, hy, post.mpr hxy⟩
 
-theorem rk_close {n} (φ : Project.Formula 1 n) (hc : φ.FreeClosed) (ρ : Zermelo.Env.{u} [] [])
+theoremₛ rk_close {n} (φ : Project.Formula 1 n) (hc : φ.FreeClosed) (ρ : Zermelo.Env.{u} [] [])
     (h : ∀ τ : Zermelo.Env.{u} (Project.fo_bound_context n) [],
       (∀ {s} (i : Variable (Project.fo_bound_context n) s), rk_domain (τ.boundVal i)) →
         rk_sat rk_domain (Project.fo_formula φ hc) τ) :
@@ -159,13 +158,13 @@ noncomputable abbrev rk_model : Sem_model rk_background.{u} where
   rel := (rk_alg rk_domain).rel
 
 /-- 排中律下，同一具体模型满足原纯隶属语言的每一个带参收集闭句。 -/
-theorem rk_collection_of_em (em : EM) {n} (φ : Project.BinarySchema n) :
+theoremₛ rk_collection_of_em (em) {n} (φ) :
     rk_model.{u}.holds (Project.fo_sentence (Axioms.Schema.collection φ)) :=
   fun ρ _ => rk_close (Axioms.Schema.collectionCore φ) (Axioms.Schema.collection_core_closed φ) ρ
     (rk_collection_core em φ)
 
 /-- 标准经典逻辑下的无参数收集入口。 -/
-theorem rk_collection {n} (φ : Project.BinarySchema n) :
+theoremₛ rk_collection {n} (φ) :
     rk_model.{u}.holds (Project.fo_sentence (Axioms.Schema.collection φ)) :=
   rk_collection_of_em Classical.em φ
 

@@ -9,23 +9,23 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在同一实际求值域内分离检查序数的全部非平稳子集。 -/
-theorem il_weak_ns_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_weak_ns_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf : _root_.WellFounded M.mem)
-    {Q R z p A : M.Domain} (O : Cond_order_d M Q R z) {U : M.Domain → Prop}
+    {Q R z p A} (O : Cond_order_d M Q R z) {U}
     (g : Generic_d M Q R z U) (pu : U p) :
     let W := il_weak_names_l kp wf Q
     let E := ext_structure_l W U
     ∀ a : E.Domain, a.val = ground_map_l M wf A → ∃ J : E.Domain, Ns_ideal_d a J := by
   intro W E a ha
   have empty : ∃ t, Name_d M Q t := by
-    obtain ⟨t,ht⟩ := KP.exists_empty kp
+    obtainₛ t, ht := ⟪∅[M]⟫
     exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
   obtain_dep ⟨a₀,P,h₀,hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
   have eq : a₀ = a := Subtype.ext (h₀.trans ha.symm)
   exact ns_ideal_of_power_l (val_separation_l kp sep wf (ground_setlike_l M) empty O g) (eq ▸ hP)
 
 /-- 成员满包含对旧序数的全部子集满时，两侧实际非平稳理想也由该包含精确对应。 -/
-theorem il_ns_image_l {E F : Structure.{u}}
+theoremₛ il_ns_image_l {E F : Structure.{u}}
     (k : E.Domain → F.Domain) (ki : Function.Injective k)
     (kf : ∀ a x, F.mem x (k a) ↔ ∃ b, E.mem b a ∧ k b = x)
     (ext : Extensional F) {a J : E.Domain} {I : F.Domain}

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_cross_projection_l {N R Γ Y S k D E u v : M.Domain}
+theoremₛ rr_cross_projection_l {N R Γ Y S k D E u v}
     (nx : ∃ x, M.mem x N) (ny : ∃ x, M.mem x Y)
     (en : Extensional (smdl_structure_l I (R := R) nx))
     (ey : Extensional (smdl_structure_l I (R := S) ny))

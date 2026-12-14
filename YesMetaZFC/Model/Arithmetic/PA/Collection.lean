@@ -10,7 +10,7 @@ universe u
 variable {A : Structure.{0,0,0,u} signature_m}
 
 /-- 一个界收集所有有见证的实例。定义函数取最小见证，无见证时取零。 -/
-theorem collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: .num :: Δ))
     (ρ : Env A [] Δ) (n : num_l A) : ∃ b, ∀ i, lt_l i n →
       (∃ a, φ.satisfies ((ρ.pushFree i).pushFree a)) →
@@ -43,9 +43,9 @@ theorem collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 namespace Beta
 
 /-- 在给定的内部有限区间上编码任意带参数公式的特征函数。 -/
-theorem characteristic_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ characteristic_m (h)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ))
-    (ρ : Env A [] Δ) (n : num_l A) : ∃ b c, ∀ i, lt_l i n →
+    (ρ n) : ∃ b c, ∀ i, lt_l i n →
       (graph_l b c i (succ_l (zero_l A)) ↔ φ.satisfies (ρ.pushFree i)) := by
   classical
   let p := φ.weakenFree sort_m.num

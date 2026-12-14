@@ -16,7 +16,7 @@ import YesMetaZFC.Model.Forcing.Closed.ProperName
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Model.Rule
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Induction
 import YesMetaZFC.Model.Forcing.Iteration.Closed.Extension
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 地模型内部的可数部分函数塌缩
 
@@ -35,38 +35,32 @@ set_predicate Coll_d / coll_m[𝒞] (ω X Y p) in M using I :=
     y ∈ Y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(p, ω)⟫
 
 
-theorem coll_set_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Coll_d I ω X Y p := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I X Y
-  obtain_dep ⟨K, hK⟩ := ZF.exists_powerSet hZF P
-  let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := { code := closedₛ coll_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ρ K
-  have hφ p : φ.denote ρ p ↔ Coll_d I ω X Y p :=
-    readₛ coll_sat_l I hZF.1 (ρ.push p) (.bound 3) (.bound 2) (.bound 1) .newest
+theoremₛ coll_set_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Coll_d I ω X Y p := by
+  obtainₛ P, hP := ⟪X × Y⟫ using I
+  obtainₛ K, hK := ⟪𝒫(P)⟫
+  obtainₛ B, hB := ⟪p ∈ K | Coll_d(ω, X, Y, p)⟫ using I
   refine ⟨B, fun p => (hB p).trans ?_⟩
-  change (M.mem p K ∧ φ.denote ρ p) ↔ _
-  rw [hφ]
   refine ⟨And.right, fun hp => ⟨(hK p).mpr ?_, hp⟩⟩
   intro q hq
   obtain_dep ⟨x, y, hcode⟩ := hp.1.1 q hq
   have hxy := hp.2.1 x y ⟨q, hcode, hq⟩
   exact (hP q).mpr ⟨x, hxy.1, y, hxy.2, hcode⟩
 
-theorem coll_empty_l {ω X Y e} (he : ∀ x, ¬ M.mem x e) : Coll_d I ω X Y e := by
+theoremₛ coll_empty_l {ω X Y e} (he : ∀ x, ¬ M.mem x e) : Coll_d I ω X Y e := by
   have hseq := SetTheory.Structure.IsSequenceOfLength.empty I he
   refine ⟨hseq.2.1, fun x y ⟨p, _, hp⟩ => False.elim (he p hp), e,
     ⟨hseq.2.1, hseq.2.2, fun x hx => False.elim (he x hx)⟩, ?_⟩
   exact fun x y z ⟨p, _, hp⟩ _ => False.elim (he p hp)
 
 /-- 模型内 ω 链的并仍是可数部分函数。 -/
-theorem coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
+theoremₛ coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
     (hB : ∀ p, M.mem p B ↔ Coll_d I ω X Y p)
     (hf : M.IsSetFunctionFromTo I f ω B)
     (hd : ∀ i j p q, M.mem i j → M.PairMember I i p f → M.PairMember I j q f → M.MemberSubset p q) :
     ∃ q, M.mem q B ∧ ∀ i p, M.PairMember I i p f → M.MemberSubset p q := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
-  obtain_dep ⟨q, hq⟩ := KP.exists_union (ZF.modelsKP hZF) A
+  obtainₛ A, hA := ⟪ranₛ(f)⟫
+  obtainₛ q, hq := ⟪⋃A⟫
   have ha {p} (hp : M.mem p A) : Coll_d I ω X Y p := by
     obtain_dep ⟨i, hi⟩ := (hA p).mp hp
     exact (hB p).mp (hf.output_mem_of_pairMember hi)
@@ -103,7 +97,7 @@ theorem coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
     exact (ha hp).2.1 x y ⟨v, hv, hvp⟩
 
 /-- 给定尚未使用的坐标，可以指定任意目标值并保持条件性。 -/
-theorem coll_extend_l (hZF : M.Models ZF) {ω X Y p x y} (hω : M.IsOmega ω)
+theoremₛ coll_extend_l (hZF) {ω X Y p x y} (hω)
     (hp : Coll_d I ω X Y p) (hx : M.mem x X) (hy : M.mem y Y)
     (hn : ¬ ∃ z, M.PairMember I x z p) :
     ∃ q, Coll_d I ω X Y q ∧ M.MemberSubset p q ∧ M.PairMember I x y q := by
@@ -112,7 +106,7 @@ theorem coll_extend_l (hZF : M.Models ZF) {ω X Y p x y} (hω : M.IsOmega ω)
     fun w hw => (hq w).mpr (Or.inl hw), hxy⟩
 
 /-- 不可数源集中总有一个尚未使用的坐标。 -/
-theorem coll_fresh_l (hZF : M.Models ZF) {ω X Y p} (hp : Coll_d I ω X Y p)
+theoremₛ coll_fresh_l (hZF) .. (hp)
     (hX : ¬ M.CardinalLessOrEqual I X ω) : ∃ x, M.mem x X ∧ ¬ ∃ y, M.PairMember I x y p := by
   classical
   apply Classical.byContradiction
@@ -147,7 +141,7 @@ theorem coll_fresh_l (hZF : M.Models ZF) {ω X Y p} (hp : Coll_d I ω X Y p)
 variable (M : SetTheory.Structure.{u})
 
 /-- 实际条件集和反向包含序；B 本身由基础公理保证不在 B 中，作为排除值。 -/
-theorem collapse_order_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B R,
+theoremₛ collapse_order_l (hZF ω X Y) : ∃ B R,
     (∀ p, M.mem p B ↔ Coll_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω X Y p) ∧
     (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧
     Cond_order_d M B R B := by
@@ -157,7 +151,7 @@ theorem collapse_order_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B R,
   exact ⟨B, R, hB, hR, hO⟩
 
 /-- 可数部分函数塌缩具有已实现的模型内部可数闭性。 -/
-theorem collapse_closed_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (X Y : M.Domain) : ∃ B R,
+theoremₛ collapse_closed_l (hZFC) .. (hω X Y) : ∃ B R,
     (∀ p, M.mem p B ↔ Coll_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X Y p) ∧
     (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧
@@ -189,20 +183,20 @@ set_predicate Coll_spec_d / coll_spec_m (ω X Y Q T) in M using I :=
   ⟪(∀ p, p ∈ Q ↔ coll_sat_l(ω, X, Y, p)) ∧ (∀ t ∈ T, ∃ p q, kpair_sat_l(t, p, q)) ∧
     (∀ p q, entry_sat_l(p, q, T) ↔ p ∈ Q ∧ q ∈ Q ∧ q ⊆ p)⟫
 
-theorem coll_spec_exists_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ Q T,
+theoremₛ coll_spec_exists_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ Q T,
     Coll_spec_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω X Y Q T := by
   obtain_dep ⟨Q, hQ⟩ := coll_set_l (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) hZF ω X Y
   obtain_dep ⟨T, hT, _, hGraph⟩ := subset_order_l M hZF Q
   exact ⟨Q, T, hQ, hGraph, hT⟩
 
-theorem coll_spec_unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {ω X Y Q T Q' T'}
+theoremₛ coll_spec_unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {ω X Y Q T Q' T'}
     (h : Coll_spec_d I ω X Y Q T) (h' : Coll_spec_d I ω X Y Q' T') : Q = Q' ∧ T = T' := by
   have he := hE.eq_of_same_members Q Q' (fun p => (h.1 p).trans (h'.1 p).symm)
   subst Q'
   exact ⟨rfl, entry_ext_l M hE h.2.1 h'.2.1 (fun p q => (h.2.2 p q).trans (h'.2.2 p q).symm)⟩
 
-theorem coll_spec_top_l (I : kpair_convention_l.Interpretation M) {ω X Y Q T o}
-    (h : Coll_spec_d I ω X Y Q T) (ho : ∀ x, ¬ M.mem x o) :
+theoremₛ coll_spec_top_l (I) {ω X Y Q T o}
+    (h) (ho : ∀ x, ¬ M.mem x o) :
     Preord_d M Q T ∧ M.mem o Q ∧ ∀ p, M.mem p Q → Entry_d M p o T := by
   have hoQ := (h.1 o).mpr (coll_empty_l I ho)
   exact ⟨⟨fun p hp => (h.2.2 p p).mpr ⟨hp, hp, fun _ h => h⟩,
@@ -210,20 +204,20 @@ theorem coll_spec_top_l (I : kpair_convention_l.Interpretation M) {ω X Y Q T o}
       ⟨hp, hr, fun x hx => ((h.2.2 p q).mp hpq).2.2 x (((h.2.2 q r).mp hqr).2.2 x hx)⟩⟩,
     hoQ, fun p hp => (h.2.2 p o).mpr ⟨hp, hoQ, fun x hx => (ho x hx).elim⟩⟩
 
-theorem coll_spec_top_unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {ω X Y Q T t u}
-    (h : Coll_spec_d I ω X Y Q T)
+theoremₛ coll_spec_top_unique_l (I hE) {ω X Y Q T t u}
+    (h)
     (ht : M.mem t Q ∧ ∀ p, M.mem p Q → Entry_d M p t T)
     (hu : M.mem u Q ∧ ∀ p, M.mem p Q → Entry_d M p u T) : t = u :=
   hE.eq_of_same_members t u (fun x =>
     ⟨((h.2.2 u t).mp (ht.2 u hu.1)).2.2 x, ((h.2.2 t u).mp (hu.2 t ht.1)).2.2 x⟩)
 
-theorem coll_spec_closed_l (hZFC : M.Models ZFC) {ω X Y Q T} (hω : M.IsOmega ω)
+theoremₛ coll_spec_closed_l (hZFC : M.Models ZFC) {ω X Y Q T} (hω : M.IsOmega ω)
     (h : Coll_spec_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
       ω X Y Q T) : Closed_d (kpair_interpretation_l M hZFC.1
         (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) Q T Q ω := by
   have hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ o, ho := ⟪∅[M]⟫
   have hP := (coll_spec_top_l I h ho).1
   have O : Cond_order_d M Q T Q := ⟨hP.1, hP.2,
     fun p _ hp => (KP.mem_irrefl_d (ZF.modelsKP hZF) Q ((h.2.2 p Q).mp hp).2.1).elim⟩
@@ -261,10 +255,10 @@ set_predicate coll_names_body_native_d / coll_names_body_m (t Q T S e κ) bound 
 
 end
 
-@[simp] theorem coll_closed_body_closed_l : coll_closed_body_m.FreeClosed := by
+@[simp] theoremₛ coll_closed_body_closed_l : coll_closed_body_m.FreeClosed := by
   simp -implicitDefEqProofs [coll_closed_body_m, Definitional.Formula.FreeClosed]
 
-@[simp] theorem coll_names_body_closed_l : coll_names_body_m.FreeClosed :=
+@[simp] theoremₛ coll_names_body_closed_l : coll_names_body_m.FreeClosed :=
   coll_names_body_m_freeClosed
 
 
@@ -276,7 +270,7 @@ noncomputable def Coll_names_d (I : kpair_convention_l.Interpretation M) (B R z 
     (∀ s, s = A ∨ s = T ∨ s = t → Norm_name_d M I B R z s s) ∧
     ∀ p, M.mem p B → p ≠ z → Forces_d M B R z coll_names_body_m (coll_names_env_l w X Y A T t) p
 
-theorem collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w X Y}
+theoremₛ collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w X Y}
     (hw : Name_d M B w) (hX : Name_d M B X) (hY : Name_d M B Y) : ∃ A T t,
       Coll_names_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
         B R z w X Y A T t := by
@@ -290,7 +284,7 @@ theorem collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w X Y
     have hZF := ZFC.models_zf_l hN
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hZF))
     obtain_dep ⟨Q, D, h⟩ := coll_spec_exists_l hZF (η.bound 2) (η.bound 1) (η.bound 0)
-    obtain_dep ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ o, ho := ⟪∅[N]⟫
     obtain_dep ⟨hp, htop⟩ := coll_spec_top_l I h ho
     simp only [schema_read, φ, Formula.satisfies_exists_iff]
     refine ⟨D, Q, o, ?_⟩
@@ -312,7 +306,7 @@ theorem collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w X Y
     fun p hp hz => (hmax p hp hz).mp (hAφ p hp hz)⟩
 
 /-- 当大小界是旧 ω 的规范名称时，预序、顶和可数闭性均为实际力迫结论。 -/
-theorem collapse_names_closed_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b ω w X Y A T t p}
+theoremₛ collapse_names_closed_l (O hZFC) {b ω w X Y A T t p}
     (hω : M.IsOmega ω) (hb : M.mem b B) (hw : Check_d M b ω w) (hp : Below_d M B R z p b)
     (h : Coll_names_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
       B R z w X Y A T t) :
@@ -366,7 +360,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem collapse_names_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {w X Y A T t A' T' t'}
+theoremₛ collapse_names_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {w X Y A T t A' T' t'}
     (hw : Name_d M B w) (hX : Name_d M B X) (hY : Name_d M B Y)
     (h : Coll_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z w X Y A T t)
     (h' : Coll_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z w X Y A' T' t') :
@@ -449,13 +443,13 @@ set_predicate Coll_names_check_d / coll_names_m (B R z w X Y A T t) in M using I
     norm_name_sat_l(B, R, z, T, T) ∧ norm_name_sat_l(B, R, z, t, t)) ∧
     force_all_anchor_sat_l[⟨coll_names_body_m, coll_names_body_closed_l⟩] (rowₛ[t,A,T,Y,X,w], B, R, z)⟫
 
-@[simp] theorem coll_names_closed_l {n} (B R z w X Y A T t : Term n)
+@[simp] theoremₛ coll_names_closed_l {n} (B R z w X Y A T t : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hw : w.freeSupport = [])
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) (hA : A.freeSupport = []) (hT : T.freeSupport = []) (ht : t.freeSupport = []) :
     (coll_names_m B R z w X Y A T t).FreeClosed := by balance [coll_names_m_freeClosed]
 
-theorem coll_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (B R z w X Y A T t : Term n) : Formula.satisfies ρ (coll_names_m B R z w X Y A T t) ↔
+theoremₛ coll_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) ..
+    (ρ : Env M n) (B R z w X Y A T t) : Formula.satisfies ρ (coll_names_m B R z w X Y A T t) ↔
       Coll_names_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (w.eval ρ) (X.eval ρ) (Y.eval ρ) (A.eval ρ) (T.eval ρ) (t.eval ρ) := by
   simp only [coll_names_read_l I hE, Coll_names_check_d]
   let e := Surface.sp_cons (t.eval ρ) (Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ)
@@ -490,7 +484,7 @@ variable {hEN : Extensional (extension_l M (ZFC.models_zf_l hZFC) B R B U)}
   {hPN : ∀ a b, ∃ p, Pair_d (extension_l M (ZFC.models_zf_l hZFC) B R B U) p a b}
 include O hZFC hU hEN hPN
 
-theorem collapse_surjection_l {X Y b} (hω : M.IsOmega ω) (hb : U b)
+theoremₛ collapse_surjection_l {X Y b} (hω : M.IsOmega ω) (hb : U b)
     (hB : ∀ p, M.mem p B ↔ Coll_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X Y p)
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
@@ -559,7 +553,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 后继源集、目标集允许任意名称，实际二步偏序自动返回可数闭证书和顶条件。 -/
-theorem collapse_two_step_closed_l {B R z b ω X Y} (O : Cond_order_d M B R z)
+theoremₛ collapse_two_step_closed_l {B R z b ω X Y} (O : Cond_order_d M B R z)
     (hω : M.IsOmega ω) (hb : M.mem b B) (hz : b ≠ z) (hc : Closed_d I B R z ω)
     (hX : Name_d M B X) (hY : Name_d M B Y) : ∃ w A T t W C S,
       Check_d M b ω w ∧ Coll_names_d I B R z w X Y A T t ∧
@@ -573,7 +567,7 @@ theorem collapse_two_step_closed_l {B R z b ω X Y} (O : Cond_order_d M B R z)
   exact_pack ⟨w, A, T, t, W, C, S, hw, hn, h, hW, L, by balance [two_step_closed_l, hn.1.2.1] , htop⟩
 
 /-- 两组集合参数直接生成可数闭二步塌缩；所有名称与闭性前提由实际构造消去。 -/
-theorem collapse_pair_closed_l {ω} (hω : M.IsOmega ω) (X₀ Y₀ X₁ Y₁ : M.Domain) :
+theoremₛ collapse_pair_closed_l .. (hω) (X₀ Y₀ X₁ Y₁ : M.Domain) :
     ∃ B R b x y w A T t W C S,
       Coll_spec_d I ω X₀ Y₀ B R ∧ Cond_order_d M B R B ∧ Closed_d I B R B ω ∧
       M.mem b B ∧ Check_d M b X₁ x ∧ Check_d M b Y₁ y ∧ Check_d M b ω w ∧
@@ -581,7 +575,7 @@ theorem collapse_pair_closed_l {ω} (hω : M.IsOmega ω) (X₀ Y₀ X₁ Y₁ : 
       Name_pool_d M B A t W ∧ Cond_order_d M C S C ∧ Closed_d I C S C ω ∧
       ∃ q, KPair_d M q b t ∧ M.mem q C ∧ ∀ r, M.mem r C → Entry_d M r q S := by
   obtain_dep ⟨B, R, h⟩ := coll_spec_exists_l hZF ω X₀ Y₀
-  obtain_dep ⟨b, hb⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ b, hb := ⟪∅[M]⟫
   obtain_dep ⟨hP, hbB, _⟩ := coll_spec_top_l I h hb
   have O : Cond_order_d M B R B := ⟨hP.1, hP.2,
     fun p _ hp => (KP.mem_irrefl_d (ZF.modelsKP hZF) B ((h.2.2 p B).mp hp).2.1).elim⟩
@@ -593,9 +587,9 @@ theorem collapse_pair_closed_l {ω} (hω : M.IsOmega ω) (X₀ Y₀ X₁ Y₁ : 
   exact_pack ⟨B, R, b, x, y, w, A, T, t, W, C, S, h, O, hc, hbB, hx, hy, hw, hn, hs, hW, L, hcs, htop⟩
 
 /-- 在已有可数闭坐标阶段上实际追加塌缩，保留阶段链接及两种支撑约束。 -/
-theorem row_collapse_closed_l {α β B R b ω X Y} (h : Row_stage_d M α B R b)
-    (hβ : M.SuccessorOf β α) (hω : M.IsOmega ω) (hc : Closed_d I B R B ω)
-    (hX : Name_d M B X) (hY : Name_d M B Y) : ∃ w A T t D V G,
+theoremₛ row_collapse_closed_l {α β B R b ω X Y} (h : Row_stage_d M α B R b)
+    (hβ : M.SuccessorOf β α) (hω) (hc : Closed_d I B R B ω)
+    (hX hY) : ∃ w A T t D V G,
       Check_d M b ω w ∧ Coll_names_d I B R B w X Y A T t ∧
       Row_stage_d M β D V b ∧ Row_next_d M α B R b A T t D V ∧ Reg_embed_d M B R B D V D G ∧
       (∀ p q, Entry_d M p q G ↔ M.mem p B ∧ q = p) ∧ Row_link_d I α B R D V ∧ Closed_d I D V D ω ∧
@@ -636,8 +630,8 @@ set_predicate Coll_rule_d / coll_rule_m (ω X Y δ F G b D V) in M using I :=
 noncomputable def coll_rule_s : BinarySchema 7 := {
   code := closedₛ coll_rule_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
-theorem coll_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (ρ : Env M 3) (δ F G b D V) : coll_rule_s.denote (row_rule_env_l ρ δ F G b) D V ↔
+theoremₛ coll_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    (ρ : Env M 3) δ F G b D V : coll_rule_s.denote (row_rule_env_l ρ δ F G b) D V ↔
       Coll_rule_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) δ F G b D V := by
   simp only [coll_rule_s, schema_read]
   balance [coll_rule_sat_l]
@@ -657,7 +651,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bool) :
+theoremₛ collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bool) :
     Row_rule_d I k (ρ.bound 2) coll_rule_s ρ := by
   intro δ F G b h hSupp hSucc
   obtain ⟨α, hδ⟩ := hSucc
@@ -696,7 +690,7 @@ theorem collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bool)
     balance [row_next_unique_l, hZFC.1]
 
 /-- 同一实际塌缩规则提供闭迭代所需的完整名称证书。 -/
-theorem collapse_rule_closed_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) :
+theoremₛ collapse_rule_closed_l (ρ hω) :
     Row_cl_rule_d I (ρ.bound 2) coll_rule_s ρ := by
   intro δ F G b D V h _ hd
   obtain_dep ⟨α, B, R, hδ, hB, hR, w, x, y, A, T, t, hw, _, _, hn, hNext⟩ :=
@@ -721,7 +715,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem collapse_rule_pr_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) : Row_pr_rule_d I coll_rule_s ρ := by
+theoremₛ collapse_rule_pr_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) : Row_pr_rule_d I coll_rule_s ρ := by
   intro δ F G b D V h _ hd
   obtain_dep ⟨α, B, R, hδ, hB, hR, w, x, y, A, T, t, hw, _, _, hn, hNext⟩ :=
     (coll_rule_denote_l I hZFC.1 ρ δ F G b D V).mp hd
@@ -747,18 +741,18 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem collapse_iteration_closed_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
+theoremₛ collapse_iteration_closed_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
     ∃ ω b F G, M.IsOmega ω ∧
       Row_iteration_d I true ω b coll_rule_s (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y) δ F G ∧
       (∀ β, Row_cl_stage_d I ω F G β) ∧ ∀ β D V, Entry_d M β D F → Entry_d M β V G → Closed_d I D V D ω := by
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
   obtain_dep ⟨b, F, G, h, hi, hc⟩ := row_iteration_closed_exists_l hZFC hω hδ
     (collapse_rule_l hZFC ρ hω true) (collapse_rule_closed_l hZFC ρ hω)
   exact_pack ⟨ω, b, F, G, hω, h, hi, hc⟩
 
 /-- 一次构造全部闭阶段，并返回各泛型扩张中实数、旧目标序列及可数子集的实际旧原像。 -/
-theorem collapse_iteration_preserves_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
+theoremₛ collapse_iteration_preserves_l (X Y) .. (hδ) :
     ∃ ω b F G, M.IsOmega ω ∧
       ∃ h : Row_iteration_d I true ω b coll_rule_s (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y) δ F G,
         (∀ β, Row_cl_stage_d I ω F G β) ∧
@@ -786,7 +780,7 @@ theorem collapse_iteration_preserves_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal 
     balance [row_iteration_closed_preserves_l, collapse_rule_l, collapse_rule_closed_l]⟩
 
 /-- 同一参数化塌缩迭代同时返回全部闭区间、proper 阶段及任意种子的共同 N 区间引理。 -/
-theorem collapse_iteration_pil_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
+theoremₛ collapse_iteration_pil_l (X Y) .. (hδ) :
     ∃ ω b F G, M.IsOmega ω ∧
       Row_iteration_d I true ω b coll_rule_s (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y) δ F G ∧
       (∀ β, Row_cl_stage_d I ω F G β) ∧

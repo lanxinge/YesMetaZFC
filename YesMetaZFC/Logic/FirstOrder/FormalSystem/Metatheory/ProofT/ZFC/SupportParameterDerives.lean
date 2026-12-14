@@ -16,11 +16,11 @@ set_option autoImplicit false
 noncomputable def condition {bound free : SetContext} (kind : Kind) (input : SetTerm bound free) : SetFormula bound free :=
   ObjectTermSyntax.parameterCondition (numₘ(kind.arity)) input
 
-theorem condition_delta0 {bound free : SetContext} (kind : Kind) (input : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (kind : Kind) (input : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition kind input) := ObjectTermSyntax.parameter_delta0 _ _
 
 /-- 实际原公理分支的成功直接给出数值树码上的普通推导。 -/
-theorem positive (kind : Kind) (input : Tree) (h : actual kind input = true) :
+theoremₛ positive (kind) (input : Tree) (h : actual kind input = true) :
     Derives intrinsic_zfc_theory [] (condition kind (numₘ(treeValue input) : Code)) := by
   rw [actual_eq_decode] at h
   obtain ⟨parameters, hParameters⟩ := Option.isSome_iff_exists.mp h
@@ -28,14 +28,14 @@ theorem positive (kind : Kind) (input : Tree) (h : actual kind input = true) :
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity kind.arity input parameters hParameters
 
-theorem negative (kind : Kind) (input : Tree) (h : actual kind input = false) :
+theoremₛ negative (kind input) (h : actual kind input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition kind (numₘ(treeValue input) : Code)) := by
   rw [actual_eq_decode] at h
   exact ObjectTermSyntax.parameter_negative intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport kind.arity input
     (Option.isNone_iff_eq_none.mp (Option.isSome_eq_false_iff.mp h))
 
-theorem positive_at_tree (kind : Kind) (input : Tree) (h : actual kind input = true) :
+theoremₛ positive_at_tree (kind input) (h : actual kind input = true) :
     Derives intrinsic_zfc_theory [] (condition kind (IntrinsicQuotation.tree input)) := by
   rw [actual_eq_decode] at h
   obtain ⟨parameters, hParameters⟩ := Option.isSome_iff_exists.mp h
@@ -43,7 +43,7 @@ theorem positive_at_tree (kind : Kind) (input : Tree) (h : actual kind input = t
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity kind.arity input parameters hParameters
 
-theorem negative_at_tree (kind : Kind) (input : Tree) (h : actual kind input = false) :
+theoremₛ negative_at_tree (kind input) (h : actual kind input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition kind (IntrinsicQuotation.tree input)) := by
   rw [actual_eq_decode] at h
   exact ObjectTermSyntax.parameter_negative_at_tree intrinsic_zfc_certificate_core
@@ -51,7 +51,7 @@ theorem negative_at_tree (kind : Kind) (input : Tree) (h : actual kind input = f
     (Option.isNone_iff_eq_none.mp (Option.isSome_eq_false_iff.mp h))
 
 /-- 任意自由上下文和类型正确的实际项，不增加自由变量数量或项深度上限。 -/
-theorem encoded_positive (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
+theoremₛ encoded_positive (kind) (parameters : SyntaxParameters.Parameters kind.arity) :
     Derives intrinsic_zfc_theory [] (condition kind (IntrinsicQuotation.tree (SyntaxParameters.encode parameters))) :=
   positive_at_tree kind _ (by rw [actual_eq_decode, SyntaxParameters.decode_encode]; rfl)
 

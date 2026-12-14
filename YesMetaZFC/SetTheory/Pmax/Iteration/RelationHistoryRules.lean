@@ -13,9 +13,9 @@ variable {M : Structure.{u}}
 
 /-- 实际根公式成立恰好等价于根行取真并通过全部局部检查。
     真值表和证人图只用旧乘积、配对和有界分离。 -/
-theorem il_bad_trace_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_bad_trace_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, Pair_d M p x y)
-    {ω z D R o : M.Domain} {v : Fin 22 → M.Domain} {X Y : Nat → M.Domain}
+    {ω z D R o} {v} {X Y}
     (ord : M.IsOrdinal ω) (zw : M.mem z ω) (grid : Nr_grid_d ω X Y)
     (sub : M.MemberSubset D ω) (oD : M.mem o D) (typed : ∀ i, M.mem (v i) D) :
     Il_bad_number_d (kpair_interpretation_l M ext pair) D R o v ↔
@@ -61,13 +61,13 @@ variable {M : Structure.{u}}
 
 /-- 实际坏历史根公式的所有节点共用一棵检验树。
     通过检验的全长表确定实际数字载体和边，任何取真的根行通过原坏历史根检验。 -/
-theorem il_bad_rules_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_bad_rules_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, Pair_d M p x y)
-    {ω A E S k L one dt rt : M.Domain} {X Y : Nat → M.Domain}
+    {ω A E S k L one dt rt} {X Y}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (dtw : M.mem dt ω) (rtw : M.mem rt ω) (t : M.Domain) (c : Nr_trace M il_bad_query_m)
@@ -101,18 +101,13 @@ theorem il_bad_rules_l (ext : Extensional M) (sep : Sep0_schema_d M)
 
 /-- 同一份禁止词对任意候选载体、边图和根赋值有效。
     正向把已有实际证书装成单一全长表，反向逐点恢复同一载体和边。 -/
-theorem il_bad_rules_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, Pair_d M p x y)
-    {ω z A E S k L one dt rt P Q : M.Domain} {X Y : Nat → M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
-    (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
-    (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
+theoremₛ il_bad_rules_exact_l (ext sep pair)
+    {ω z A E S k L one dt rt P Q} {X Y}
+    (hw ord) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
+    (words ew ref ωA)
     (prodA : ∀ p, M.mem p P ↔ ∃ a, M.mem a A ∧ ∃ x, M.mem x ω ∧ KPair_d M p a x)
     (prodω : ∀ p, M.mem p Q ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
-    (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
-    (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
-    (t : M.Domain) (l : Nr_trace M il_bad_query_m)
+    (grid) {d} (depth rows keys t) (l : Nr_trace M il_bad_query_m)
     (distinct : (dt :: rt :: nr_tags_l M il_bad_query_m t l).Nodup)
     (tw : ∀ s ∈ dt :: rt :: nr_tags_l M il_bad_query_m t l, M.mem s ω) :
     ∃ B, M.MemberSubset B L ∧ ∀ D R, M.MemberSubset D ω → M.MemberSubset R (X 1) →

@@ -25,15 +25,15 @@ namespace Germ_l
 
 noncomputable def class_l (a : (i : I) → A i) : Germ_l U A := Quotient.mk _ a
 
-theorem class_eq_l (a b : (i : I) → A i) :
+theoremₛ class_eq_l (a b : (i : I) → A i) :
     class_l U a = class_l U b ↔ U.sets (fun i => a i = b i) :=
   ⟨Quotient.exact, fun h => Quotient.sound (s := germSetoid_l U A) h⟩
 
-theorem induction_l {P : Germ_l U A → Prop} (q : Germ_l U A)
+theoremₛ induction_l {P : Germ_l U A → Prop} (q : Germ_l U A)
     (h : ∀ a, P (class_l U a)) : P q := Quotient.inductionOn q h
 
 /-- 仅在 Prop 中消去商；不提供抽取代表元的数据函数。 -/
-theorem exists_rep_l (q : Germ_l U A) : ∃ a, class_l U a = q :=
+theoremₛ exists_rep_l (q) : ∃ a, class_l U a = q :=
   induction_l U (P := fun q => ∃ a, class_l U a = q) q (fun a => ⟨a, rfl⟩)
 
 noncomputable def map_l {B : I → Type w} (f : (i : I) → A i → B i) (q : Germ_l U A) : Germ_l U B :=
@@ -52,14 +52,14 @@ noncomputable def pred_l (P : (i : I) → A i → Prop) (q : Germ_l U A) : Prop 
   Quotient.liftOn q (fun a => U.sets (fun i => P i (a i))) (fun _ _ h =>
     propext (U.congr_l (U.upward h (fun i hi => congrArg (P i) hi ▸ Iff.rfl))))
 
-@[simp] theorem map_class_l {B : I → Type w} (f : (i : I) → A i → B i)
-    (a : (i : I) → A i) : map_l U f (class_l U a) = class_l U (fun i => f i (a i)) := rfl
+@[simp] theoremₛ map_class_l {B : I → Type w} (f : (i : I) → A i → B i)
+    (a) : map_l U f (class_l U a) = class_l U (fun i => f i (a i)) := rfl
 
-@[simp] theorem map₂_class_l {B : I → Type w} {C : I → Type x}
-    (f : (i : I) → A i → B i → C i) (a : (i : I) → A i) (b : (i : I) → B i) :
+@[simp] theoremₛ map₂_class_l {B : I → Type w} {C : I → Type x}
+    (f : (i : I) → A i → B i → C i) (a) (b : (i : I) → B i) :
     map₂_l U f (class_l U a) (class_l U b) = class_l U (fun i => f i (a i) (b i)) := rfl
 
-@[simp] theorem pred_class_l (P : (i : I) → A i → Prop) (a : (i : I) → A i) :
+@[simp] theoremₛ pred_class_l (P : (i : I) → A i → Prop) (a) :
     pred_l U P (class_l U a) ↔ U.sets (fun i => P i (a i)) := Iff.rfl
 
 end Germ_l
@@ -98,7 +98,7 @@ noncomputable def values_m : {ss : List σ.SortSymbol} →
   | _, .nil => Germ_l.class_l U (fun _ => .nil)
   | _, .cons a ts => Germ_l.map₂_l U (fun _ => Values.cons) a (values_m ts)
 
-theorem values_class_m {ss} (ts : Values (fun s => (i : I) → (ℳ i).Carrier s) ss) :
+theoremₛ values_class_m {ss} (ts : Values (fun s => (i : I) → (ℳ i).Carrier s) ss) :
     values_m ℳ U (ts.map (fun _ => Germ_l.class_l U)) =
       Germ_l.class_l U (fun i => ts.map (fun _ a => a i)) := by
   induction ts with
@@ -128,7 +128,7 @@ noncomputable def quotient_m (h : Nonempty_m ℳ) : Fn_map (product_m ℳ h) (st
     rw [values_class_m]
     rfl
 
-theorem relation_class_m (h : Nonempty_m ℳ) (r : σ.RelSymbol)
+theoremₛ relation_class_m (h : Nonempty_m ℳ) (r : σ.RelSymbol)
     (ts : Values (product_m ℳ h).Carrier (σ.relDomain r)) :
     (structure_m ℳ U h).relInterp r (ts.map (quotient_m ℳ U h).map) ↔
       U.sets (fun i => (ℳ i).relInterp r (ts.map (projection_m ℳ h i).map)) := by
@@ -137,7 +137,7 @@ theorem relation_class_m (h : Nonempty_m ℳ) (r : σ.RelSymbol)
   rfl
 
 /-- 有限参数赋值在 Prop 中逐项回拉；不是为所有商类选择代表元。 -/
-theorem assignment_surjective_m (h : Nonempty_m ℳ) {ss}
+theoremₛ assignment_surjective_m (h) {ss}
     (a : Assignment (structure_m ℳ U h) ss) :
     ∃ b : Assignment (product_m ℳ h) ss, ∀ {s} (i : Variable ss s),
       (quotient_m ℳ U h).map s (b i) = a i := by
@@ -153,7 +153,7 @@ theorem assignment_surjective_m (h : Nonempty_m ℳ) {ss}
       | there i => exact hb i
 
 /-- 任意有限商环境都有截面环境，故 Łoś 接口覆盖全部商结构参数。 -/
-theorem env_surjective_m (h : Nonempty_m ℳ) {b f} (ρ : Env (structure_m ℳ U h) b f) :
+theoremₛ env_surjective_m (h) {b f} (ρ : Env (structure_m ℳ U h) b f) :
     ∃ τ : Env (product_m ℳ h) b f, τ.map (quotient_m ℳ U h).map = ρ := by
   obtain_dep ⟨a, ha⟩ := assignment_surjective_m ℳ U h ρ.boundVal
   obtain_dep ⟨b, hb⟩ := assignment_surjective_m ℳ U h ρ.freeVal
@@ -190,7 +190,7 @@ structure WitnessData_m where
     (∃ a, Formula.satisfies (ρ.pushBound a) φ) →
       Formula.satisfies (ρ.pushBound (value i φ ρ)) φ
 
-theorem witness_of_data_m (F : WitnessData_m ℳ) (h : Nonempty_m ℳ) : Witness_m ℳ U h := by
+theoremₛ witness_of_data_m (F : WitnessData_m ℳ) (h : Nonempty_m ℳ) : Witness_m ℳ U h := by
   intro b f s φ ρ hφ
   exact ⟨fun i => F.value i φ (ρ.map (projection_m ℳ h i).map),
     U.upward hφ (fun i hi => F.satisfies i φ _ hi)⟩
@@ -200,7 +200,7 @@ noncomputable def Choice_m : Prop :=
   ∀ s (P : (i : I) → (ℳ i).Carrier s → Prop),
     (∀ i, ∃ a, P i a) → ∃ a : (i : I) → (ℳ i).Carrier s, ∀ i, P i (a i)
 
-theorem witness_of_choice_m (hC : Choice_m ℳ) (h : Nonempty_m ℳ) : Witness_m ℳ U h := by
+theoremₛ witness_of_choice_m (hC : Choice_m ℳ) (h) : Witness_m ℳ U h := by
   intro b f s φ ρ hφ
   let P i a := Formula.satisfies ((ρ.map (projection_m ℳ h i).map).pushBound a) φ
   obtain ⟨d⟩ := h s
@@ -212,7 +212,7 @@ theorem witness_of_choice_m (hC : Choice_m ℳ) (h : Nonempty_m ℳ) : Witness_m
   obtain_dep ⟨a, ha⟩ := hC s (fun i a => (∃ b, P i b) → P i a) he
   exact ⟨a, U.upward hφ (fun i hi => ha i hi)⟩
 
-theorem los_m (h : Nonempty_m ℳ) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U h)
+theoremₛ los_m (h) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U h)
     {b f} (φ : Formula σ b f) (ρ : Env (product_m ℳ h) b f) :
     Formula.satisfies (ρ.map (quotient_m ℳ U h).map) φ ↔
       U.sets (fun i => Formula.satisfies (ρ.map (projection_m ℳ h i).map) φ) := by
@@ -275,7 +275,7 @@ theorem los_m (h : Nonempty_m ℳ) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U 
         exact (k a).mpr (U.upward hφ (fun i hi => hi (a i)))
 
 /-- 见证拼接恰好是完整 Łoś 所需条件，不只是一个方便但过强的充分假设。 -/
-theorem los_iff_witness_m (h : Nonempty_m ℳ) (hU : U.IsUltrafilter) :
+theoremₛ los_iff_witness_m (h hU) :
     (∀ {b f} (φ : Formula σ b f) (ρ : Env (product_m ℳ h) b f),
       Formula.satisfies (ρ.map (quotient_m ℳ U h).map) φ ↔
         U.sets (fun i => Formula.satisfies (ρ.map (projection_m ℳ h i).map) φ)) ↔
@@ -294,7 +294,7 @@ theorem los_iff_witness_m (h : Nonempty_m ℳ) (hU : U.IsUltrafilter) :
   simpa only [Env.map_pushBound] using! k
 
 /-- 若大集上的每个因子满足理论，则超积满足该理论；不要求理论可数。 -/
-theorem models_m (h : Nonempty_m ℳ) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U h)
+theoremₛ models_m (h hU hW)
     (T : Theory σ) (hT : ∀ φ, T φ → U.sets (fun i => φ.TrueIn (ℳ i))) :
     Theory.Models (structure_m ℳ U h) T := by
   intro φ hφ

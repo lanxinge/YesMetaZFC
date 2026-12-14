@@ -18,61 +18,61 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem finite_subset_collection (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_subset_collection (hℳ : Theory.Models ℳ theory) :
     finite_subset_collection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold finite_subset_collection_definition_axiom
   refine close_m (fromCollectionStage hℳ) _ rfl fun b a =>
     PureCollectionStage.bounded_specification hℳ .finiteSubsetCollection (.cons a .nil) b
 
-theorem power_set_bijection (hℳ : Theory.Models ℳ theory) :
+theoremₛ power_set_bijection (hℳ) :
     power_set_bijection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold power_set_bijection_definition_axiom
   refine close_m (fromCollectionStage hℳ) _ rfl fun b a _ =>
     PureCollectionStage.bounded_specification hℳ .powerSetBijection (.cons a .nil) b
 
-theorem index_order (hℳ : Theory.Models ℳ theory) :
+theoremₛ index_order (hℳ) :
     index_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold index_order_definition_axiom
   refine close_m (fromCollectionStage hℳ) _ rfl fun e d c b a _ =>
     PureCollectionStage.bounded_specification hℳ .indexOrder (.cons a (.cons b (.cons c (.cons d .nil)))) e
 
-theorem finite_sequence_space (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_sequence_space (hℳ) :
     finite_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold finite_sequence_space_definition_axiom
   refine close_m (fromCollectionStage hℳ) _ rfl fun b a _ =>
     PureCollectionStage.finite_sequence_specification hℳ a b
 
-theorem nonempty_finite_sequence_space (hℳ : Theory.Models ℳ theory) :
+theoremₛ nonempty_finite_sequence_space (hℳ) :
     nonempty_finite_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold nonempty_finite_sequence_space_definition_axiom
   refine close_m (fromSequenceStage hℳ) _ rfl fun b a _ =>
     PureSequenceStage.filter_specification hℳ .nonemptyFiniteSequenceSpace (.cons a .nil) b
 
-theorem recursive_sequence_space (hℳ : Theory.Models ℳ theory) :
+theoremₛ recursive_sequence_space (hℳ) :
     recursive_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold recursive_sequence_space_definition_axiom
   refine close_m (fromSequenceStage hℳ) _ rfl fun d c b a _ =>
     PureSequenceStage.filter_specification hℳ .recursiveSequenceSpace (.cons a (.cons b (.cons c .nil))) d
 
-theorem omega_recursive_sequence (hℳ : Theory.Models ℳ theory) :
+theoremₛ omega_recursive_sequence (hℳ) :
     omega_recursive_sequence_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold omega_recursive_sequence_definition_axiom
   refine close_m (fromSequenceStage hℳ) _ rfl fun d c b a _ =>
     PureSequenceStage.omega_specification hℳ a b c d
 
-theorem transitive_closure (hℳ : Theory.Models ℳ theory) :
+theoremₛ transitive_closure (hℳ) :
     transitive_closure_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold transitive_closure_definition_axiom
   refine close_m (fromSetStage hℳ) _ rfl fun b a =>
     PureSetStage.closure_specification hℳ a b
 
-theorem natural_order_type (hℳ : Theory.Models ℳ theory) :
+theoremₛ natural_order_type (hℳ) :
     natural_order_type_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_order_type_definition_axiom
   refine close_m (fromConcatenationStage hℳ) _ rfl fun y x r h =>
     PureConcatenationStage.order_type_specification hℳ (relation := r) (carrier := x) h y
 
-theorem natural_subset_type (hℳ : Theory.Models ℳ theory) :
+theoremₛ natural_subset_type (hℳ) :
     natural_subset_type_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_subset_type_definition_axiom
   refine close_m (fromConcatenationStage hℳ) _ rfl fun y x h => ?_
@@ -82,7 +82,7 @@ theorem natural_subset_type (hℳ : Theory.Models ℳ theory) :
   rw [PureConcatenationStage.omega_eq] at hx
   exact PureConcatenationStage.subset_type_specification hℳ hx y
 
-theorem finite_sequence_concatenation (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_sequence_concatenation (hℳ) :
     finite_sequence_concatenation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold finite_sequence_concatenation_definition_axiom
   refine close_m (fromConcatenationStage hℳ) _ rfl fun z y x h => ?_
@@ -92,20 +92,20 @@ theorem finite_sequence_concatenation (hℳ : Theory.Models ℳ theory) :
     ((PureConcatenationStage.finite_correct hℳ _ _).mp he.1)
     ((PureConcatenationStage.finite_correct hℳ _ _).mp he.2) z
 
-theorem finite_sequence_flatten (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_sequence_flatten (hℳ) :
     finite_sequence_flatten_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold finite_sequence_flatten_definition_axiom
   refine close_m (fromRoundTwoStage hℳ) _ rfl fun b a =>
     PureRoundTwoStage.flatten_definition hℳ a b
 
-theorem minimum_difference (hℳ : Theory.Models ℳ theory) :
+theoremₛ minimum_difference (hℳ) :
     minimum_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold minimum_difference_definition_axiom
   refine close_m (fromDifferenceStage hℳ) _ rfl fun f e d c b a =>
     PureDifferenceStage.definition_instance_correct hℳ
       (templateEnv (.cons f (.cons e (.cons d (.cons c (.cons b (.cons a .nil))))))) _ _ _ _ _ _
 
-theorem natural_addition (hℳ : Theory.Models ℳ theory) :
+theoremₛ natural_addition (hℳ) :
     natural_addition_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_addition_definition_axiom
   refine close_m (fromArithmeticStage hℳ) _ rfl fun output right left => ?_
@@ -115,7 +115,7 @@ theorem natural_addition (hℳ : Theory.Models ℳ theory) :
   rw [PureArithmeticStage.omega_eq] at hLeft hRight
   exact PureArithmeticSpecifications.specification_correct hℳ .addition hLeft hRight output
 
-theorem natural_multiplication (hℳ : Theory.Models ℳ theory) :
+theoremₛ natural_multiplication (hℳ) :
     natural_multiplication_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_multiplication_definition_axiom
   refine close_m (fromArithmeticStage hℳ) _ rfl fun output right left => ?_
@@ -125,7 +125,7 @@ theorem natural_multiplication (hℳ : Theory.Models ℳ theory) :
   rw [PureArithmeticStage.omega_eq] at hLeft hRight
   exact PureArithmeticSpecifications.specification_correct hℳ .multiplication hLeft hRight output
 
-theorem natural_exponentiation (hℳ : Theory.Models ℳ theory) :
+theoremₛ natural_exponentiation (hℳ) :
     natural_exponentiation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_exponentiation_definition_axiom
   refine close_m (fromArithmeticStage hℳ) _ rfl fun output right left => ?_
@@ -135,7 +135,7 @@ theorem natural_exponentiation (hℳ : Theory.Models ℳ theory) :
   rw [PureArithmeticStage.omega_eq] at hLeft hRight
   exact PureArithmeticSpecifications.specification_correct hℳ .exponentiation hLeft hRight output
 
-theorem natural_difference (hℳ : Theory.Models ℳ theory) :
+theoremₛ natural_difference (hℳ) :
     natural_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_difference_definition_axiom
   refine close_m (fromNaturalDifferenceStage hℳ) _ rfl fun output right left => ?_
@@ -146,7 +146,7 @@ theorem natural_difference (hℳ : Theory.Models ℳ theory) :
   rw [hw] at hLeft hRight
   exact PureNaturalDifferenceStage.difference_specification hℳ hLeft hRight output
 
-theorem godel_pairing (hℳ : Theory.Models ℳ theory) :
+theoremₛ godel_pairing (hℳ) :
     godel_pairing_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold godel_pairing_definition_axiom
   refine close_m (fromSetStage hℳ) _ rfl fun output right left => ?_
@@ -156,12 +156,12 @@ theorem godel_pairing (hℳ : Theory.Models ℳ theory) :
   rw [PureSetStage.omega_eq] at hLeft hRight
   exact PureSetStage.godel_specification hℳ hLeft hRight output
 
-theorem finite_hierarchy (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_hierarchy (hℳ) :
     finite_hierarchy_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromSetStage hℳ).closed _ rfl).mp
   exact PureSetStage.hierarchy_specification hℳ
 
-theorem finite_universe (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_universe (hℳ) :
     finite_universe_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromFiniteUniverseStage hℳ).closed _ rfl).mp
   exact (PureFiniteUniverseStage.universe_specification hℳ _).mp rfl

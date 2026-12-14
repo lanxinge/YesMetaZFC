@@ -12,58 +12,57 @@ local_alias "I" => kp_pair_l K
 private set_predicate Tp_fork_d / tp_fork_m (C w p) in M :=
   ⟪∃ a b s r, kpair0_sat_l(w,a,s) ∧ kpair0_sat_l(s,b,r) ∧ kpair0_sat_l(p,a,b) ∧ p ∈ C⟫
 
-private theorem tp_fork_map_l {A Γ Λ D B C : M.Domain}
+private theoremₛ tp_fork_map_l {A Γ Λ D B C}
     (supports : M.IsCartesianProduct I D Γ Λ)
     (prod : M.IsCartesianProduct I B A D) (target : M.IsCartesianProduct I C A Γ) :
     ∃ g, M.IsSetFunctionFromTo I g B C ∧ ∀ w p, Rd_entry_d w p g ↔ M.mem w B ∧ Tp_fork_d C w p := by
-  let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  let φ : BinarySchema 1 := {code := closedₛ tp_fork_m (.bound 2) (.bound 1) .newest}
-  have at₀ w p : φ.denote ρ w p ↔ Tp_fork_d C w p := readₛ tp_fork_sat_l Z.1 ..
-  obtain_dep ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := C)
-    (fun w wB => by
-      obtain_dep ⟨a,aA,s,sD,ws⟩ := (prod w).mp wB
-      obtain_dep ⟨b,bΓ,r,_,sr⟩ := (supports s).mp sD
-      obtain_dep ⟨p,ap⟩ := (I).total a b
-      exact ⟨p,(at₀ w p).mpr ⟨a,b,s,r,ws,sr,ap,(target p).mpr ⟨a,aA,b,bΓ,ap⟩⟩⟩)
-    (fun w _ p p' h h' => by
-      obtain_dep ⟨a,b,s,r,ws,sr,pab,_⟩ := (at₀ w p).mp h
-      obtain_dep ⟨a',b',s',r',ws',sr',pab',_⟩ := (at₀ w p').mp h'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws ws'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M sr sr'
-      balance [kpair_unique_l, Z.1])
-    (fun w p _ h => by
-      obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := (at₀ w p).mp h
-      exact hp)
-  exact ⟨g,fg,fun w p => (read w p).trans (and_congr_right fun _ => at₀ w p)⟩
+  obtainₛ g, fg, read := ⟪w ∈ B ↦ p ∈ C | Tp_fork_d(C, w, p)⟫ using I
+  case total =>
+    intro w wB
+    obtain_dep ⟨a,aA,s,sD,ws⟩ := (prod w).mp wB
+    obtain_dep ⟨b,bΓ,r,_,sr⟩ := (supports s).mp sD
+    obtain_dep ⟨p,ap⟩ := (I).total a b
+    exact ⟨p,⟨a,b,s,r,ws,sr,ap,(target p).mpr ⟨a,aA,b,bΓ,ap⟩⟩⟩
+  case unique =>
+    intro w _ p p' h h'
+    obtain_dep ⟨a,b,s,r,ws,sr,pab,_⟩ := h
+    obtain_dep ⟨a',b',s',r',ws',sr',pab',_⟩ := h'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws ws'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M sr sr'
+    balance [kpair_unique_l, Z.1]
+  case bound =>
+    intro w p _ h
+    obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := h
+    exact hp
+  exact ⟨g,fg,read⟩
 
 private set_predicate Tp_fork_right_d / tp_fork_right_m (C w p) in M :=
   ⟪∃ a b s r, kpair0_sat_l(w,a,s) ∧ kpair0_sat_l(s,b,r) ∧ kpair0_sat_l(p,a,r) ∧ p ∈ C⟫
 
-private theorem tp_fork_right_map_l {A Γ Λ D B C : M.Domain}
-    (supports : M.IsCartesianProduct I D Γ Λ)
-    (prod : M.IsCartesianProduct I B A D) (target : M.IsCartesianProduct I C A Λ) :
+private theoremₛ tp_fork_right_map_l {A Γ Λ D B C}
+    (supports prod) (target : M.IsCartesianProduct I C A Λ) :
     ∃ g, M.IsSetFunctionFromTo I g B C ∧ ∀ w p, Rd_entry_d w p g ↔ M.mem w B ∧ Tp_fork_right_d C w p := by
-  let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  let φ : BinarySchema 1 := {code := closedₛ tp_fork_right_m (.bound 2) (.bound 1) .newest}
-  have at₀ w p : φ.denote ρ w p ↔ Tp_fork_right_d C w p := readₛ tp_fork_right_sat_l Z.1 ..
-  obtain_dep ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := C)
-    (fun w wB => by
-      obtain_dep ⟨a,aA,s,sD,ws⟩ := (prod w).mp wB
-      obtain_dep ⟨b,_,r,rΛ,sr⟩ := (supports s).mp sD
-      obtain_dep ⟨p,ap⟩ := (I).total a r
-      exact ⟨p,(at₀ w p).mpr ⟨a,b,s,r,ws,sr,ap,(target p).mpr ⟨a,aA,r,rΛ,ap⟩⟩⟩)
-    (fun w _ p p' h h' => by
-      obtain_dep ⟨a,b,s,r,ws,sr,pab,_⟩ := (at₀ w p).mp h
-      obtain_dep ⟨a',b',s',r',ws',sr',pab',_⟩ := (at₀ w p').mp h'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws ws'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M sr sr'
-      balance [kpair_unique_l, Z.1])
-    (fun w p _ h => by
-      obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := (at₀ w p).mp h
-      exact hp)
-  exact ⟨g,fg,fun w p => (read w p).trans (and_congr_right fun _ => at₀ w p)⟩
+  obtainₛ g, fg, read := ⟪w ∈ B ↦ p ∈ C | Tp_fork_right_d(C, w, p)⟫ using I
+  case total =>
+    intro w wB
+    obtain_dep ⟨a,aA,s,sD,ws⟩ := (prod w).mp wB
+    obtain_dep ⟨b,_,r,rΛ,sr⟩ := (supports s).mp sD
+    obtain_dep ⟨p,ap⟩ := (I).total a r
+    exact ⟨p,⟨a,b,s,r,ws,sr,ap,(target p).mpr ⟨a,aA,r,rΛ,ap⟩⟩⟩
+  case unique =>
+    intro w _ p p' h h'
+    obtain_dep ⟨a,b,s,r,ws,sr,pab,_⟩ := h
+    obtain_dep ⟨a',b',s',r',ws',sr',pab',_⟩ := h'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws ws'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M sr sr'
+    balance [kpair_unique_l, Z.1]
+  case bound =>
+    intro w p _ h
+    obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := h
+    exact hp
+  exact ⟨g,fg,read⟩
 
-private theorem tp_zip_decode_l {ω Γ Λ D w : M.Domain} (prod : M.IsCartesianProduct I D Γ Λ)
+private theoremₛ tp_zip_decode_l {ω Γ Λ D w} (prod : M.IsCartesianProduct I D Γ Λ)
     (fw : Fn0_d ω D w) :
     ∃ u v, Fn0_d ω Γ u ∧ Fn0_d ω Λ v ∧ Td_zip_d u v w := by
   obtain_dep ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z prod
@@ -72,7 +71,7 @@ private theorem tp_zip_decode_l {ω Γ Λ D w : M.Domain} (prod : M.IsCartesianP
   exact ⟨u,v,fn0_of_function_l K fu,fn0_of_function_l K fv,
     by balance [td_zip_of_recode_l, fn0_function_l]⟩
 
-private theorem tp_fork_recode_l {ω Γ Λ D Y C f g x u v s w p q : M.Domain}
+private theoremₛ tp_fork_recode_l {ω Γ Λ D Y C f g x u v s w p q}
     (ff : M.IsSetFunctionFromTo I f Y C) (fg : M.IsSetFunctionFromTo I g Y D)
     (read : ∀ w a s b c p q, M.mem w Y → KPair_d M w a s → KPair_d M s b c →
       KPair_d M p a b → KPair_d M q a c → Rd_entry_d w p f ∧ Rd_entry_d w q g)
@@ -112,9 +111,9 @@ private theorem tp_fork_recode_l {ω Γ Λ D Y C f g x u v s w p q : M.Domain}
     have eq := fg.1.2 w' q₀ q' (read w' a s' b c p₀ q₀ (fw.bound_l iw).2 wa sb ab ac).2 wq
     exact eq ▸ (xvq i q₀).mpr ⟨a,c,ia,ic,ac⟩
 
-private theorem tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x : M.Domain}
+private theoremₛ tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x}
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Y A Γ) (pair' : M.IsCartesianProduct I C A Λ)
-    (supports : M.IsCartesianProduct I D Γ Λ) (prod : M.IsCartesianProduct I L A D)
+    (supports) (prod : M.IsCartesianProduct I L A D)
     (space : Fseq_space_d I ω L H) (ws : Fseq_space_d I ω Y F) (ws' : Fseq_space_d I ω C G)
     (ff : M.IsSetFunctionFromTo I f L Y) (fg : M.IsSetFunctionFromTo I g L C)
     (read : ∀ w a s b c p q, M.mem w L → KPair_d M w a s → KPair_d M s b c →
@@ -152,9 +151,8 @@ private theorem tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x : M.Do
     exact (tp_zip_branch_l Z prod fx).mpr ⟨s,w,fs,fw,xsw,(reflect fw fu fv fp fq xsw uvs xup xvq).mpr ⟨bp,bq⟩⟩
 
 /-- 同步交树使用原两个支撑的实际乘积。沿满成员嵌入仍逐枝计算交集。 -/
-theorem tp_projection_inter_l {ω A Γ Λ Y C F G T S : M.Domain}
-    (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Y A Γ) (pair' : M.IsCartesianProduct I C A Λ)
-    (ws : Fseq_space_d I ω Y F) (ws' : Fseq_space_d I ω C G) (ht : Tree_d F T) (hs : Tree_d G S) :
+theoremₛ tp_projection_inter_l {ω A Γ Λ Y C F G T S}
+    (hw pair pair' ws ws') (ht : Tree_d F T) (hs : Tree_d G S) :
     ∃ D L H W, M.IsCartesianProduct I L A D ∧ Fseq_space_d I ω L H ∧ Tree_d H W ∧
       (∀ x, Tp_projection_d I ω A L H W x ↔
         Tp_projection_d I ω A Y F T x ∧ Tp_projection_d I ω A C G S x) ∧
@@ -164,8 +162,8 @@ theorem tp_projection_inter_l {ω A Γ Λ Y C F G T S : M.Domain}
           (Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (e ω) (e A) (e L) (e H) (e W) x ↔
             Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (e ω) (e A) (e Y) (e F) (e T) x ∧
             Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (e ω) (e A) (e C) (e G) (e S) x) := by
-  obtain_dep ⟨D,supports⟩ := ZF.exists_cartesianProduct Z I Γ Λ
-  obtain_dep ⟨L,prod⟩ := ZF.exists_cartesianProduct Z I A D
+  obtainₛ D, supports := ⟪Γ × Λ⟫ using I
+  obtainₛ L, prod := ⟪A × D⟫ using I
   obtain_dep ⟨H,space⟩ := ZF.fseq_space_exists_l I Z hw L
   obtain_dep ⟨f,ff,readf⟩ := tp_fork_map_l Z supports prod pair
   obtain_dep ⟨g,fg,readg⟩ := tp_fork_right_map_l Z supports prod pair'

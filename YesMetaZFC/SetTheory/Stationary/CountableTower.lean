@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableProjection
 import YesMetaZFC.SetTheory.Stationary.FullTowerRank
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 真实可数点平稳塔的条件与序
 
@@ -18,20 +18,17 @@ set_predicate Ct_cond_d / ct_cond_m (ω V a) in M using I :=
 
 noncomputable def Ct_carrier_d (ω V Q : M.Domain) : Prop := ∀ a, M.mem a Q ↔ Ct_cond_d I ω V a
 
-theorem Ct_carrier_d.refines_l {ω V Q : M.Domain} (h : Ct_carrier_d I ω V Q) : Ft_refines_d I ω V Q :=
+theoremₛ Ct_carrier_d.refines_l {ω V Q} (h : Ct_carrier_d I ω V Q) : Ft_refines_d I ω V Q :=
   ⟨fun q hq => ((h q).mp hq).1,fun q T hq sub hT =>
     (h T).mpr ⟨hT,fun t ht => ((h q).mp hq).2 t (sub t ht)⟩⟩
 
-theorem ct_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) : ∃ Q, Ct_carrier_d I ω V Q := by
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => ω),fun _ => ω⟩
-  let φ : UnarySchema 2 := {code := closedₛ ct_cond_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
-  obtain ⟨Q,read⟩ := ZF.separation_exists_d hZF φ ρ V
+theoremₛ ct_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) : ∃ Q, Ct_carrier_d I ω V Q := by
+  obtainₛ Q, read := ⟪a ∈ V | Ct_cond_d(ω, V, a)⟫ using I
   refine ⟨Q,fun a => (read a).trans ?_⟩
-  have sat : φ.denote ρ a ↔ Ct_cond_d I ω V a := readₛ ct_cond_sat_l I hZF.1 ..
-  exact (and_congr_right fun _ => sat).trans ⟨And.right,fun h => ⟨h.1.1,h⟩⟩
+  exact ⟨And.right,fun h => ⟨h.1.1,h⟩⟩
 
 omit I in
-theorem ct_order_l (hZF : M.Models ZF) {ω V Q R : M.Domain}
+theoremₛ ct_order_l (hZF) {ω V Q R}
     (carrier : Ct_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V Q)
     (read : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) :
     Cond_order_d M Q R Q := {
@@ -43,40 +40,38 @@ theorem ct_order_l (hZF : M.Models ZF) {ω V Q R : M.Domain}
   zero := fun a _ h => (KP.mem_irrefl_d (ZF.modelsKP hZF) Q ((read a Q).mp h).2.1).elim }
 
 omit I in
-theorem ct_order_exists_l (hZF : M.Models ZF) {ω V Q : M.Domain}
-    (carrier : Ct_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V Q) : ∃ R,
+theoremₛ ct_order_exists_l (hZF) ..
+    (carrier) : ∃ R,
     (∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M Q R Q ∧ M.IsSetRelation (kp_pair_l (ZF.modelsKP hZF)) R := by
   let φ : BinarySchema 0 := {code := closedₛ ft_le_m (.bound 1) .newest}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Q⟩
   have decode (a b : M.Domain) : φ.denote ρ a b ↔ Ft_le_d (M := M) a b :=
     ft_le_sat_l ((ρ.push a).push b) (.bound 1) .newest
-  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ Q
-  have eqn a b : Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b :=
-    (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => decode a b)
+  obtainₛ R, rel, eqn := ⟪a, b ∈ Q | Ft_le_d(a, b)⟫ using (kp_pair_l (ZF.modelsKP hZF))
   exact ⟨R,eqn,by balance [ct_order_l] ,rel.1⟩
 
 /-- 可数点条件确实是同秩全塔条件，但没有反向把两座塔识别。 -/
-theorem Ct_carrier_d.full_subset_l {ω V W Q P : M.Domain} (small : Ct_carrier_d I ω V Q)
+theoremₛ Ct_carrier_d.full_subset_l {ω V W Q P} (small : Ct_carrier_d I ω V Q)
     (large : Ft_carrier_d I ω W P) (sub : M.MemberSubset V W) : M.MemberSubset Q P := by
   intro a ha
   have h := ((small a).mp ha).1
   exact (large a).mpr ⟨sub a h.1,h.2⟩
 
 /-- 任意低秩支撑的全部可数子集构成真实可数塔条件。 -/
-theorem ct_countable_power_l (hZFC : M.Models ZFC) {ω δ V X : M.Domain}
+theoremₛ ct_countable_power_l (hZFC : M.Models ZFC) {ω δ V X}
     (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V) (hx : M.mem X V) :
     ∃ a, Ct_cond_d I ω V a ∧ ∀ z, M.mem z a ↔ M.MemberSubset z X ∧ M.CardinalLessOrEqual I z ω := by
   have hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨S,a,read,stationary⟩ := cs_all_exists_l I hZFC hω X
-  obtain ⟨Q,power⟩ := ZF.exists_powerSet hZF X
+  obtainₛ Q, power := ⟪𝒫(X)⟫
   have ha := v_subset_mem_l I rank (v_power_mem_l I rank limit hx power)
     (fun z hz => (power z).mpr ((read z).mp hz).1)
   exact ⟨a,⟨⟨ha,X,S,stationary.1.union_l I hZF hω,stationary.1⟩,stationary.2⟩,read⟩
 
 omit I in
-theorem ct_rank_exists_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
-    (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ)
+theoremₛ ct_rank_exists_l (hZFC) {ω δ V}
+    (hω limit)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V) : ∃ Q R,
     Ct_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V Q ∧
     (∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) ∧
@@ -90,9 +85,8 @@ theorem ct_rank_exists_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
   exact_pack ⟨Q,R,carrier,read,order,a,(carrier a).mpr cond⟩
 
 /-- 空支撑上的唯一点给出可数塔的最大条件。 -/
-theorem ct_top_l (hZFC : M.Models ZFC) {ω δ V Q R : M.Domain}
-    (hw : M.IsOmega ω) (limit : M.IsLimitOrdinal δ)
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
+theoremₛ ct_top_l (hZFC) {ω δ V Q R}
+    (hw limit rank)
     (carrier : Ct_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V Q)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) :
     ∃ b, M.mem b Q ∧ (∀ q, M.mem q Q → Entry_d M q b R) := by

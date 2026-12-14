@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+theoremₛ Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F b r₀ E : M.Domain} {v₀ : Fin 26 → M.Domain}
     (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F)
     (a : Fin 26) (coordinate : a = 5 ∨ a = 6)
@@ -99,7 +99,7 @@ variable (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_run_d.return_order_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
+theoremₛ Ab_run_d.return_order_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
     (hΩ : M.IsOmega ω.val)
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) :
     ∃ C U : (smdl_structure_l I (R := R) model.1.2.1).Domain, Ab_return_order_d F C.val U.val := by

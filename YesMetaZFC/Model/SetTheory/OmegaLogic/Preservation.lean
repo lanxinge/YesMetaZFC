@@ -14,12 +14,12 @@ variable {M : Structure.{u}}
 
 noncomputable def ol_valid_body_m : Formula 1 3 := ol_valid_m (.bound 2) (.bound 1) .newest
 
-theorem ol_valid_body_closed_l : ol_valid_body_m.FreeClosed := ol_valid_m_freeClosed _ _ _ rfl rfl rfl
+theoremₛ ol_valid_body_closed_l : ol_valid_body_m.FreeClosed := ol_valid_m_freeClosed _ _ _ rfl rfl rfl
 
-private theorem ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat → M.Domain)
-    (onto : Function.Surjective d) {ω T a : M.Domain}
+private theoremₛ ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat → M.Domain)
+    (onto : Function.Surjective d) {ω T a}
     (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a)
-    {B R z : M.Domain} (O : Cond_order_d M B R z) {G} (g : Generic_d M B R z G) {b} (gb : G b)
+    {B R z} (O : Cond_order_d M B R z) {G} (g : Generic_d M B R z G) {b} (gb : G b)
     (j : M.Domain → (extension_l M Z B R z G).Domain)
     (checks : ∀ x t, Check_d M b x t → Qval_d M B R z G t (j x))
     (full : ∀ x y, (extension_l M Z B R z G).mem y (j x) ↔ ∃ a, M.mem a x ∧ j a = y)
@@ -50,9 +50,9 @@ private theorem ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat → M.
     ((transfer ol_sentence_body_m a).mp
       ((ol_sentence_sat_l I (extension_ext_l order Z gen) _ (.bound 2) (.bound 1) .newest).mpr truth))
 
-private theorem ol_valid_forces_countable_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
-    {ω T a : M.Domain} (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a)
-    {B R z : M.Domain} (O : Cond_order_d M B R z) {p} (hp : M.mem p B) (nz : p ≠ z) :
+private theoremₛ ol_valid_forces_countable_l (Z d onto)
+    .. (valid)
+    {B R z} (O) {p} (hp : M.mem p B) (nz : p ≠ z) :
     Ol_force_d ol_valid_body_m B R z p ω T a := by
   obtain_dep ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, T, ω].get i)
   apply (ol_force_env_l Z ol_valid_body_m ol_valid_body_closed_l ρ hρ).mpr
@@ -68,9 +68,9 @@ private theorem ol_valid_forces_countable_l (Z : M.Models ZF) (d : Nat → M.Dom
   exact validE
 
 /-- 地模型的 Ω 后承由任意集合偏序的每个正条件力迫保持。 -/
-theorem ol_valid_forces_l (Z : M.Models ZF) {ω T a : M.Domain}
-    (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a)
-    {B R z : M.Domain} (O : Cond_order_d M B R z) {p} (hp : M.mem p B) (nz : p ≠ z) :
+theoremₛ ol_valid_forces_l (Z) ..
+    (valid)
+    {B R z} (O) {p} (hp nz) :
     Ol_force_d ol_valid_body_m B R z p ω T a := by
   let ρ : Env M 7 := ⟨fun i => [a, T, ω, p, z, R, B].get i, fun _ => p⟩
   obtain_dep ⟨N, ext, theory, η, transfer, d, onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
@@ -100,10 +100,8 @@ theorem ol_valid_forces_l (Z : M.Models ZF) {ω T a : M.Domain}
         (ol_valid_forces_countable_l ZN d onto VN L member ne)))
 
 /-- 任意实际泛型扩张都满足地模型的同一个 Ω 后承。 -/
-theorem ol_valid_extension_l (Z : M.Models ZF) {ω T a : M.Domain}
-    (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a)
-    {B R z : M.Domain} (O : Cond_order_d M B R z) {G} (g : Generic_d M B R z G) {b} (gb : G b)
-    (j : M.Domain → (extension_l M Z B R z G).Domain)
+theoremₛ ol_valid_extension_l (Z) ..
+    (valid) (O) (g) (gb j)
     (check : ∀ x t, Check_d M b x t → Qval_d M B R z G t (j x)) :
     Ol_valid_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j T) (j a) :=
   (ol_valid_sat_l _ (extension_ext_l O Z g) _ (.bound 2) (.bound 1) .newest).mp

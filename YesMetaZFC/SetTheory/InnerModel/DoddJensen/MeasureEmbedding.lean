@@ -11,7 +11,7 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_const_class_unique_l (Z : M.Models ZF) {D X U G p C x B E : M.Domain}
+theoremₛ dj_const_class_unique_l (Z : M.Models ZF) {D X U G p C x B E}
     (hU : Base_d D U) (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) (hx : M.mem x X)
     (hb : Dj_const_class_d D p x B) (he : Dj_const_class_d D p x E) : B = E := by
   obtain_dep ⟨f, hf, fv⟩ := hb
@@ -19,25 +19,20 @@ theorem dj_const_class_unique_l (Z : M.Models ZF) {D X U G p C x B E : M.Domain}
   exact (rp_kernel_l (kp_pair_l (ZF.modelsKP Z)) Z.1 hU h hf hg).mpr
     ⟨D, hU.top, fun i hi => ⟨x, hx, fv i hi, gv i hi⟩⟩
 
-theorem dj_const_graph_l (Z : M.Models ZF) {D X U G p C : M.Domain}
+theoremₛ dj_const_graph_l (Z) ..
     (cl : Rd_closed_d X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
-    (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) :
+    (h) :
     ∃ j, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X C ∧
       ∀ x B, Rd_entry_d x B j ↔ M.mem x X ∧ Dj_const_class_d D p x B := by
   let k := ZF.modelsKP Z
-  let ρ : Env M 2 := ⟨Fin.cases p (fun _ => D), fun _ => D⟩
-  let φ : BinarySchema 2 := { code := closedₛ dj_const_class_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x B : φ.denote ρ x B ↔ Dj_const_class_d D p x B := by
-    simp only [schema_read, φ, dj_const_class_sat_l Z.1]
-    rfl
-  obtain_dep ⟨j, hj, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z (kp_pair_l k) φ ρ (source := X) (target := C)
-    (fun x hx => (dj_const_class_exists_l Z cl hD hG h hx).imp fun B h => (sat x B).mpr h.2)
-    (fun x hx B E hB hE => dj_const_class_unique_l Z hU.base h hx ((sat x B).mp hB) ((sat x E).mp hE))
-    (fun x B _ hx => by
-      obtain_dep ⟨f, hf, _⟩ := (sat x B).mp hx
-      exact h.projection.output_mem_of_pairMember hf)
-  have spec x B := (read x B).trans (and_congr_right fun _ => sat x B)
+  obtainₛ j, hj, spec := ⟪x ∈ X ↦ B ∈ C | Dj_const_class_d(D, p, x, B)⟫ using (kp_pair_l k)
+  case total => exact fun x hx => (dj_const_class_exists_l Z cl hD hG h hx).imp fun B h => h.2
+  case unique => exact fun x hx B E hB hE => dj_const_class_unique_l Z hU.base h hx hB hE
+  case bound =>
+    intro x B _ hx
+    obtain_dep ⟨f, hf, _⟩ := hx
+    exact h.projection.output_mem_of_pairMember hf
   refine ⟨j, ⟨hj, ?_⟩, spec⟩
   intro x y B hx hy
   obtain_dep ⟨hx, f, hf, fv⟩ := (spec x B).mp hx
@@ -51,13 +46,13 @@ theorem dj_const_graph_l (Z : M.Models ZF) {D X U G p C : M.Domain}
   balance [Eq.trans, fnf.2.2, fv, fng.2.2, gv]
 
 /-- 任意闭有界公式沿同一个实际常值图保持并反映。 -/
-theorem dj_const_delta_l (Z : M.Models ZF) {U a X D R c G p C T j : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_const_delta_l (Z) {U a X D R c G p C T j}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD) (hU : Sf_ultra_d X D U)
+    (hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
     (graph : ∀ x B, Rd_entry_d x B j ↔ M.mem x X ∧ Dj_const_class_d D p x B)
-    {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+    {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (ρ : Env (rt_model_l X ⟨⟨D, hD⟩⟩) n) (η : Env (Dj_quotient_l Z h) n)
     (rep : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by

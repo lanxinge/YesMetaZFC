@@ -13,7 +13,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_iteration_closed_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
+theoremₛ row_iteration_closed_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hCl : Row_cl_rule_d I ω φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) :
     ∀ β D V (hD : Entry_d M β D F) (hV : Entry_d M β V G) U (hU : Generic_d M D V D U),

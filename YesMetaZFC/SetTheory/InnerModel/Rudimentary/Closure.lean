@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Existence
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Step
 import YesMetaZFC.SetTheory.KP.Natural
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Iteration
 /-! # 有限基的内部迭代
@@ -27,7 +27,7 @@ noncomputable def rd_iter_op_s : S1_binary 1 where
 
 noncomputable def rd_seed_env_l (U : M.Domain) : Env M 1 := ⟨fun _ => U, fun _ => U⟩
 
-theorem rd_iter_op_sat_l (hKP : M.Models KP) (U F Y : M.Domain) :
+theoremₛ rd_iter_op_sat_l (hKP : M.Models KP) (U F Y : M.Domain) :
     rd_iter_op_s.schema.denote (rd_seed_env_l U) F Y ↔ ∃ R V H,
       Rd_fun_d .range F F F R ∧ Rd_fun_d .union R R R V ∧ M.IsUnionOfTwo H U V ∧ Rd_step_d H Y := by
   rw [S1_binary.sat_l]
@@ -38,20 +38,20 @@ theorem rd_iter_op_sat_l (hKP : M.Models KP) (U F Y : M.Domain) :
   · rintro ⟨_, R, _, V, _, H, _, hr, hv, hh, hy⟩
     exact_pack ⟨R, V, H, hr, hv, hh, hy⟩
   · rintro ⟨R, V, H, hr, hv, hh, hy⟩
-    obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP R V
-    obtain_dep ⟨T, ht⟩ := KP.exists_insert hKP P H
+    obtainₛ P, hp := ⟪{R, V}⟫
+    obtainₛ T, ht := ⟪P ∪ {H}⟫
     exact_pack ⟨T, R, (ht R).mpr (Or.inl ((hp R).mpr (Or.inl rfl))),
       V, (ht V).mpr (Or.inl ((hp V).mpr (Or.inr rfl))), H, (ht H).mpr (Or.inr rfl), hr, hv, hh, hy⟩
 
-theorem rd_iter_op_total_l (hKP : M.Models KP) (U F : M.Domain) :
+theoremₛ rd_iter_op_total_l (hKP U F) :
     ∃ Y, rd_iter_op_s.schema.denote (rd_seed_env_l U) F Y := by
   obtain_dep ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
   obtain_dep ⟨V, hv⟩ := rd_fun_exists_l hKP .union R R R
-  obtain_dep ⟨H, hh⟩ := KP.exists_unionOfTwo hKP U V
+  obtainₛ H, hh := ⟪U ∪ V⟫
   obtain_dep ⟨Y, hy⟩ := rd_step_exists_l hKP H
   exact ⟨Y, (rd_iter_op_sat_l hKP U F Y).mpr ⟨R, V, H, hr, hv, hh, hy⟩⟩
 
-theorem rd_iter_op_unique_l (hKP : M.Models KP) (U F Y Z : M.Domain)
+theoremₛ rd_iter_op_unique_l (hKP) (U F Y Z : M.Domain)
     (hy : rd_iter_op_s.schema.denote (rd_seed_env_l U) F Y)
     (hz : rd_iter_op_s.schema.denote (rd_seed_env_l U) F Z) : Y = Z := by
   obtain_dep ⟨R, V, H, hr, hv, hh, hy⟩ := (rd_iter_op_sat_l hKP U F Y).mp hy
@@ -66,21 +66,21 @@ noncomputable def Rd_iter_d (U a Y : M.Domain) : Prop := Rc_value_d rd_iter_op_s
 set_predicate Rd_iter_syntax_d / rd_iter_m (U a Y) in M satisfies rd_iter_anchor_read_l :=
   ⟪binary_pred_anchor_l[(rc_value_s rd_iter_op_s).schema] (constₛ(1,U), a, Y, U)⟫
 
-theorem rd_iter_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U a Y : Term n) :
+theoremₛ rd_iter_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U a Y : Term n) :
     Formula.satisfies ρ (rd_iter_m U a Y) ↔ Rd_iter_d (U.eval ρ) (a.eval ρ) (Y.eval ρ) := by
   rw [rd_iter_m, binary_pred_sat_l]
   apply Iff.trans ?_ (rc_value_sat_l hE rd_iter_op_s (rd_seed_env_l (U.eval ρ)) (a.eval ρ) (Y.eval ρ))
   rfl
 
-theorem rd_iter_exists_l (hM : M.Models KPi) (U a : M.Domain) : ∃ Y, Rd_iter_d U a Y := by
+theoremₛ rd_iter_exists_l (hM : M.Models KPi) (U a : M.Domain) : ∃ Y, Rd_iter_d U a Y := by
   balance [rc_value_exists_l, rd_iter_op_total_l, (KPi.models_iff_l.mp hM).1, rd_iter_op_unique_l]
 
-theorem rd_iter_unique_l (hM : M.Models KPi) {U a Y Z : M.Domain}
+theoremₛ rd_iter_unique_l (hM) {U a Y Z : M.Domain}
     (hy : Rd_iter_d U a Y) (hz : Rd_iter_d U a Z) : Y = Z := by
   balance [rc_value_unique_l, rd_iter_op_unique_l, (KPi.models_iff_l.mp hM).1]
 
 /-- 展开方程中的每个前值仍使用同一个实际 Σ₁ 递归关系。 -/
-theorem rd_iter_equation_l (hM : M.Models KPi) {U a Y : M.Domain} (hy : Rd_iter_d U a Y) :
+theoremₛ rd_iter_equation_l (hM) .. (hy) :
     ∃ H, Rd_step_d H Y ∧ ∀ t, M.mem t H ↔ M.mem t U ∨ ∃ b, M.mem b a ∧ ∃ V, Rd_iter_d U b V ∧ M.mem t V := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨G, _, hop, hg⟩ := rc_value_equation_l hM rd_iter_op_s (rd_seed_env_l U)
@@ -96,7 +96,7 @@ theorem rd_iter_equation_l (hM : M.Models KPi) {U a Y : M.Domain} (hy : Rd_iter_
   · rintro ⟨b, hb, v, hbv, htv⟩
     exact ⟨v, (hr v).mpr ⟨b, (hg b v).mpr ⟨hb, hbv⟩⟩, htv⟩
 
-theorem rd_step_mono_l {U V X Y : M.Domain} (hu : M.MemberSubset U V)
+theoremₛ rd_step_mono_l {U V X Y} (hu : M.MemberSubset U V)
     (hx : Rd_step_d U X) (hy : Rd_step_d V Y) : M.MemberSubset X Y := by
   intro t ht
   apply (hy t).mpr
@@ -104,7 +104,7 @@ theorem rd_step_mono_l {U V X Y : M.Domain} (hu : M.MemberSubset U V)
   · exact Or.inl (hu t ht)
   · exact Or.inr ⟨k, a, b, c, hu a ha, hu b hb, hu c hc, h⟩
 
-theorem rd_iter_mono_l (hM : M.Models KPi) {U a b X Y : M.Domain} (hab : M.MemberSubset a b)
+theoremₛ rd_iter_mono_l (hM) {U a b X Y} (hab : M.MemberSubset a b)
     (hx : Rd_iter_d U a X) (hy : Rd_iter_d U b Y) : M.MemberSubset X Y := by
   obtain_dep ⟨H, hH, hh⟩ := rd_iter_equation_l hM hx
   obtain_dep ⟨K, hK, hk⟩ := rd_iter_equation_l hM hy
@@ -128,13 +128,13 @@ noncomputable def Rd_closed_d (D : M.Domain) : Prop := ∀ k a b c, M.mem a D �
 set_predicate Rd_closed_step_d / rd_closed_m (C) in M satisfies rd_closed_read_l :=
   ⟪rd_step_sat_l(C, C)⟫
 
-theorem rd_closed_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (C : Term n) :
+theoremₛ rd_closed_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (C : Term n) :
     Formula.satisfies ρ (rd_closed_m C) ↔ Rd_closed_d (C.eval ρ) := by
   rw [rd_closed_read_l hKP, Rd_closed_step_d]
   exact ⟨fun h k a b c ha hb hc t ht => (h t).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, ht⟩),
     fun h t => ⟨Or.inl, fun ht => ht.elim id (fun ⟨k, a, b, c, ha, hb, hc, ht⟩ => h k a b c ha hb hc t ht)⟩⟩
 
-theorem rd_iter_le_l (hM : M.Models KPi) {U D a Y : M.Domain}
+theoremₛ rd_iter_le_l (hM : M.Models KPi) {U D a Y}
     (hd : Rd_closed_d D) (hu : M.MemberSubset U D) (hy : Rd_iter_d U a Y) : M.MemberSubset Y D := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ρ := (rd_seed_env_l U).push D
@@ -155,8 +155,8 @@ theorem rd_iter_le_l (hM : M.Models KPi) {U D a Y : M.Domain}
   exact ((hs t).mp ht).elim (hHD t) (fun ⟨k, a, b, c, ha, hb, hc, ht⟩ =>
     hd k a b c (hHD a ha) (hHD b hb) (hHD c hc) t ht)
 
-theorem rd_iter_transitive_l (hM : M.Models KPi) {U a Y : M.Domain}
-    (hu : M.TransitiveSet U) (hy : Rd_iter_d U a Y) : M.TransitiveSet Y := by
+theoremₛ rd_iter_transitive_l (hM) ..
+    (hu : M.TransitiveSet U) (hy) : M.TransitiveSet Y := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
     (Formula.isTransitive .newest)) }
@@ -180,11 +180,11 @@ noncomputable def Omega0_d (ω : M.Domain) : Prop := M.IsInductive ω ∧ ∀ a,
 set_predicate Omega0_fields_d / omega0_m (ω) in M satisfies omega0_read_l :=
   ⟪(∃ e ∈ ω, ∀ x ∈ e, ⊥) ∧ (∀ x ∈ ω, ∃ y ∈ ω, KP.succ0_sat_l(y, x)) ∧ (∀ x ∈ ω, KP.n0_sat_l(x))⟫
 
-theorem omega0_delta_l {n} (ω : Term n) : (omega0_m ω).IsDelta0 :=
+theoremₛ omega0_delta_l {n} (ω : Term n) : (omega0_m ω).IsDelta0 :=
   .conj (.existsMem _ (.forallMem _ .falsum))
     (.conj (.forallMem _ (.existsMem _ (KP.succ0_delta_l ..))) (.forallMem _ (KP.n0_delta_l _)))
 
-theorem omega0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω : Term n) :
+theoremₛ omega0_sat_l (hE : Extensional M) .. (ρ ω) :
     Formula.satisfies ρ (omega0_m ω) ↔ Omega0_d (ω.eval ρ) := by
   simp only [omega0_m, Formula.satisfies_conj_iff, Formula.satisfies_existsMem_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff, KP.succ0_sat_l hE,
@@ -194,18 +194,18 @@ theorem omega0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω : Term n) :
     fun ⟨⟨⟨e, he, he'⟩, hs⟩, hn⟩ => ⟨⟨e, he', he⟩, fun a ha =>
       (hs a ha).imp (fun _ h => h.symm), hn⟩⟩
 
-theorem omega0_exists_l (hM : M.Models KPi) : ∃ ω : M.Domain, Omega0_d ω := by
+theoremₛ omega0_exists_l (hM) : ∃ ω : M.Domain, Omega0_d ω := by
   obtain_dep ⟨ω, hω, hn⟩ := KPi.exists_omega_l hM
   exact ⟨ω, hω.1, fun a ha => (hn a).mp ha⟩
 
-theorem omega0_iff_l (hM : M.Models KPi) {ω Ω : M.Domain} (hω : M.IsOmega ω) : Omega0_d Ω ↔ Ω = ω := by
+theoremₛ omega0_iff_l (hM) {ω Ω} (hω : M.IsOmega ω) : Omega0_d Ω ↔ Ω = ω := by
   have unique {Ω} (h : Omega0_d Ω) : Ω = ω := ((KPi.models_iff_l.mp hM).1).1.eq_of_same_members Ω ω
     (fun a => ⟨fun ha => KPi.n0_in_inductive_l hM hω.1 (h.2 a ha), hω.2 Ω h.1 a⟩)
   refine ⟨unique, fun eq => ?_⟩
   obtain_dep ⟨W, hw⟩ := omega0_exists_l hM
   exact eq ▸ unique hw ▸ hw
 
-theorem rd_iter_omega_closed_l (hM : M.Models KPi) {U ω C : M.Domain}
+theoremₛ rd_iter_omega_closed_l (hM) {U ω C}
     (hω : Omega0_d ω) (hc : Rd_iter_d U ω C) : Rd_closed_d C ∧ M.MemberSubset U C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨H, hs, hh⟩ := rd_iter_equation_l hM hc

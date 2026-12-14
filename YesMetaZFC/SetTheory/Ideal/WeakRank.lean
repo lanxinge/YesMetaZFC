@@ -10,12 +10,12 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在同一实际解释扩张中，以旧序数为界，给旧载体上的内部良基关系赋秩。 -/
-theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ X, ∃ P, M.IsPowerSetOf P X)
     (enum : ∀ X, ∃ μ L, M.IsOrdinal μ ∧ M.IsSetFunctionFromTo (kp_pair_l kp) L μ X ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) L μ X)
-    (wf : _root_.WellFounded M.mem) {Q R z b C : M.Domain} (O : Cond_order_d M Q R z)
-    {U : M.Domain → Prop} (gen : Generic_d M Q R z U) (hb : U b) :
+    (wf : _root_.WellFounded M.mem) {Q R z b C} (O : Cond_order_d M Q R z)
+    {U} (gen : Generic_d M Q R z U) (hb : U b) :
     let N := il_weak_names_l kp wf Q
     let E := ext_structure_l N U
     ∀ (e : M.Domain → E.Domain), (∀ a, (e a).val = ground_map_l M wf a) →
@@ -27,7 +27,7 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   intro N E e emap full S well
   let K := ground_setlike_l M
   have empty : ∃ t, Name_d M Q t := by
-    obtain_dep ⟨t,ht⟩ := KP.exists_empty kp
+    obtainₛ t, ht := ⟪∅[M]⟫
     exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
   have ext : Extensional E := ext_extensional_l N U
   have memwf : _root_.WellFounded E.mem := ext_wf_l N U
@@ -100,7 +100,7 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain ⟨a,ha,rfl⟩ := (full C x).mp hx
     obtain_dep ⟨i,hi,ia⟩ := onto a ha
     exact ⟨e i,mem.mpr hi,(read i a L).mpr ia⟩
-  obtain_dep ⟨A,hA⟩ := KP.exists_insert kp C C
+  obtainₛ A, hA := ⟪C ∪ {C}⟫
   have dom x : E.mem x (e A) ↔ E.mem x (e C) ∨ x = e C := by
     rw [full A x, full C x]
     constructor
@@ -123,7 +123,7 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain ⟨b,hb,rfl⟩ := (full ν j).mp hj
       exact (read a b D).mpr ((hD.entry_l kp).mpr ⟨ha,hb,mem.mp ij⟩)
   have product X Y : ∃ P, E.IsCartesianProduct (kpair_interpretation_l E ext pair) (e P) (e X) (e Y) := by
-    obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp X Y
+    obtainₛ P, hP := ⟪X ×ₖ Y⟫
     refine ⟨P,fun p => ?_⟩
     constructor
     · intro hp
@@ -143,18 +143,12 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   -- 反转移除图的有效行，得到实际的秩函数图。
   obtain_dep ⟨P,prod⟩ := product C ν
   let I := kpair_interpretation_l E ext pair
-  let ρ : Env E 1 := ⟨fun _ => F,fun _ => F⟩
-  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  have sat x i : ψ.denote ρ x i ↔ Rd_entry_d i x F := readₛ rd_entry0_sat_l ext ((ρ.push x).push i) ..
-  obtain_dep ⟨G,hG⟩ := sepE (UnarySchema.relationMember kpair_convention_l ψ) ρ (e P)
+  obtainₛ G, hG := ⟪p ∈ (e P) |
+    ∃ x ∈ ⌜e C⌝ₛ, ∃ i ∈ ⌜e ν⌝ₛ, KPair_d(p, x, i) ∧ rd_entry0_sat_l(i, x, F)⟫ via sepE
   have code p : E.mem p G ↔ ∃ x, E.mem x (e C) ∧ ∃ i, E.mem i (e ν) ∧ KPair_d E p x i ∧ Rd_entry_d i x F := by
-    rw [hG p,prod p,Formula.satisfies_relationMember_iff I ψ ρ p]
-    constructor
-    · rintro ⟨⟨x,hx,i,hi,c⟩,a,j,q,h⟩
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l E c q
-      exact_pack ⟨x,hx,i,hi,c,(sat x i).mp h⟩
-    · rintro ⟨x,hx,i,hi,c,h⟩
-      exact ⟨⟨x,hx,i,hi,c⟩,x,i,c,(sat x i).mpr h⟩
+    refine (hG p).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
+    obtain_dep ⟨x, hx, i, hi, c, _⟩ := h
+    exact (prod p).mpr ⟨x, hx, i, hi, c⟩
   have entry x i : Rd_entry_d x i G ↔ E.mem x (e C) ∧ E.mem i (e ν) ∧ Rd_entry_d i x F := by
     constructor
     · rintro ⟨p,c,hp⟩
@@ -178,15 +172,15 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     balance [down]
 
 /-- 真实商泛型中的代表下降关系外部良基；下降秩来自同一实际扩张。 -/
-theorem id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν t, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) t ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) t ν A)
-    (wf : _root_.WellFounded M.mem) {ω D J Q R b X T C : M.Domain}
+    (wf : _root_.WellFounded M.mem) {ω D J Q R b X T C}
     (hw : M.IsOmega ω) (ideal : Id_ideal_d D J) (prec : Id_precipitous_d ω D J)
     (O : Cond_order_d M Q R Q) (pos : Id_pos_carrier_d D J Q)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    {U : M.Domain → Prop} (gen : Generic_d M Q R Q U) (hb : U b)
+    {U} (gen : Generic_d M Q R Q U) (hb : U b)
     (well : Wf_rel_d X T) (pool : ∀ f, M.mem f C → Fn0_d D X f) :
     _root_.WellFounded (fun (g f : {f // M.mem f C}) =>
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f.val ∧ Rd_entry_d x z g.val ∧ Rd_entry_d z y T) := by

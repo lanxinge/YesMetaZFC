@@ -26,7 +26,7 @@ variable (R : CS_order B) (f : B → B) (hf : ∀ a, R.le a (f a))
 include hf
 
 /-- 极端点和它的一步像之间不存在其他生成点。 -/
-theorem stage_gap {a b : B} (ha : FP_extreme R f a) (hb : FP_stage R f b) :
+theoremₛ stage_gap {a b} (ha : FP_extreme R f a) (hb : FP_stage R f b) :
     R.le b a ∨ R.le (f a) b := by
   classical
   induction hb with
@@ -49,7 +49,7 @@ theorem stage_gap {a b : B} (ha : FP_extreme R f a) (hb : FP_stage R f b) :
         · exact False.elim (h ⟨b, hb, k⟩)
 
 /-- 每个生成点的严格前驱在下一步仍落在该点之下。 -/
-theorem stage_extreme {a : B} (ha : FP_stage R f a) : FP_extreme R f a := by
+theoremₛ stage_extreme {a} (ha : FP_stage R f a) : FP_extreme R f a := by
   classical
   induction ha with
   | bot =>
@@ -85,14 +85,14 @@ theorem stage_extreme {a : B} (ha : FP_stage R f a) : FP_extreme R f a := by
           exact R.le_refl _
         balance [R.le_trans, (R.le_sup p hc a ha), ih]
 
-theorem stage_chain : R.Chain (FP_stage R f) := by
+theoremₛ stage_chain : R.Chain (FP_stage R f) := by
   intro a b ha hb
   rcases R.stage_gap f hf (R.stage_extreme f hf ha) hb with h | h
   · exact Or.inr h
   · exact Or.inl (R.le_trans (hf a) h)
 
 /-- 生成链的最大元是实际不动点；保留生成性供后续不交细化归纳。 -/
-theorem stage_max : ∃ a, FP_stage R f a ∧ f a = a ∧ ∀ b, FP_stage R f b → R.le b a := by
+theoremₛ stage_max : ∃ a, FP_stage R f a ∧ f a = a ∧ ∀ b, FP_stage R f b → R.le b a := by
   let p := FP_stage R f
   let hc := R.stage_chain f hf
   let a := R.sup p hc

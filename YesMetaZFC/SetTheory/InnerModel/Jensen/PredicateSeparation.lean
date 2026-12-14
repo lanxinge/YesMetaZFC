@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ja_transitive_enclosure_l (Z : M.Models ZF) {A a X x : M.Domain}
+theoremₛ ja_transitive_enclosure_l (Z : M.Models ZF) {A a X x}
     (h : Ja_value_d A a X) (hx : M.mem x X) :
     ∃ T, M.mem T X ∧ M.TransitiveSet T ∧ M.mem x T := by
   let K := ZF.models_kpi_l Z
@@ -22,8 +22,8 @@ theorem ja_transitive_enclosure_l (Z : M.Models ZF) {A a X x : M.Domain}
   exact ⟨T, (ja_value_equation_l K h T).mpr ⟨b, hb, B, hB, Y, hY, (inside i T hi).1⟩,
     (inside i T hi).2, hxT⟩
 
-theorem ja_separation_l (Z : M.Models ZF) {A a X D : M.Domain} (oa : M.IsOrdinal a)
-    (h : Ja_value_d A a X) (hD : M.mem D X) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
+theoremₛ ja_separation_l (Z) {A a X D} (oa : M.IsOrdinal a)
+    (h) (hD : M.mem D X) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
     (hρ : ∀ i, M.mem (ρ.bound i) X) :
     ∃ E, M.mem E X ∧ ∀ x, M.mem x E ↔ M.mem x D ∧ φ.toUnarySchema.denote ρ x := by
   let K := ZF.models_kpi_l Z

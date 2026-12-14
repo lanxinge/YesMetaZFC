@@ -13,7 +13,7 @@ variable (he : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 
 include hi he
 
-private theorem oc_sq_rank_l {C θ r} (rank : Or_subset_rank_d (kp_pair_l K) C θ r) :
+private theoremₛ oc_sq_rank_l {C θ r} (rank : Or_subset_rank_d (kp_pair_l K) C θ r) :
     Or_subset_rank_d (kp_pair_l L) (e C) (e θ) (e r) := by
   let I := kp_pair_l K
   let J := kp_pair_l L
@@ -34,7 +34,7 @@ private theorem oc_sq_rank_l {C θ r} (rank : Or_subset_rank_d (kp_pair_l K) C �
       ((rank.2.2 a' i' ai' j').mpr ⟨x', (kp_mem_image_l e hi he).mp xc, (kp_mem_image_l e hi he).mp xa, xj'⟩)
 
 /-- 内模型的平方图、各层的短序型和相容关系一起传到外部宇宙。 -/
-theorem oc_card_square_transfer_l {ℓ ν F} (sq : Oc_card_square_d (kp_pair_l K) ℓ ν F) :
+theoremₛ oc_card_square_transfer_l {ℓ ν F} (sq : Oc_card_square_d (kp_pair_l K) ℓ ν F) :
     Oc_card_square_d (kp_pair_l L) (e ℓ) (e ν) (e F) := by
   refine ⟨kp_function_image_l K L e hi he sq.1, ?_, ?_, ?_⟩
   · intro β bv lim

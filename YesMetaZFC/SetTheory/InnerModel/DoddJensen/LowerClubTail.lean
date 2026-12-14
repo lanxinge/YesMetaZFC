@@ -26,7 +26,7 @@ local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
 /-- 有真延长时只用下一层中的秩表，不需要在前鼠模型中预设分离或幂集公理。 -/
-private theorem dj_lower_cut_or_top_l {r V κ F b B W : M.Domain}
+private theoremₛ dj_lower_cut_or_top_l {r V κ F b B W}
     (rank : V_d I r V) (rk : M.mem r κ) (ob : M.IsOrdinal b) (lb : Ja_value_d F b B)
     (cb : Ra_cut_d F B W) (ib : Dj_iterable_d k κ B W)
     (read : ∀ x, M.mem x V → (M.mem x B ↔ Dj_lower_d k x)) :
@@ -47,10 +47,10 @@ private theorem dj_lower_cut_or_top_l {r V κ F b B W : M.Domain}
     · balance [ob.transitive]
     · exact (ext ⟨a, ha, ba⟩).elim
 
-private theorem dj_lower_pure_cut_l {r V : M.Domain} (rank : V_d I r V)
+private theoremₛ dj_lower_pure_cut_l .. (rank)
     (no : ¬ ∃ D X U, Dj_iterable_d k D X U) :
     ∃ T, Dj_lower_d k T ∧ ∀ x, M.mem x T ↔ M.mem x V ∧ Dj_lower_d k x := by
-  obtain_dep ⟨E, empty⟩ := KP.exists_empty k
+  obtainₛ E, empty := ⟪∅[M]⟫
   have eq x : Ja_member_d E x ↔ Dj_lower_d k x := by
     constructor
     · rintro ⟨a, X, oa, lev, xx⟩
@@ -69,7 +69,7 @@ local_alias "l" => ZF.modelsKP z
 local_alias "J" => kp_pair_l l
 
 /-- 缺少一个秩切片时，同一源层的迭代在其后每个正则基数上都是最大层。 -/
-theorem dj_lower_rank_or_tail_l {ω r V : M.Domain} (hw : M.IsOmega ω) (rank : V_d J r V) :
+theoremₛ dj_lower_rank_or_tail_l {ω r V} (hw : M.IsOmega ω) (rank : V_d J r V) :
     (∃ T, Dj_lower_d l T ∧ ∀ x, M.mem x T ↔ M.mem x V ∧ Dj_lower_d l x) ∨
       ∃ κ F b B W, M.mem r κ ∧ Dj_club_tail_d l ω κ F b B W := by
   classical

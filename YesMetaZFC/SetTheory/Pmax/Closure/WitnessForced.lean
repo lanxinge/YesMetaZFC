@@ -13,7 +13,7 @@ local_alias "N" => InnerModel.Relative.lr_model_l Z
 
 /-- 指定 W1 的互补树解释，使 W2 成立的非零力迫条件足以推出 §13 的泛型结论。
     偏序和关系的实际秩低于准备 Woodin 即可，名称幂集及其界由原预算导出。 -/
-theorem co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ : (N).Domain}
+theoremₛ co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z} {A₀}
     (d : Co_family_budget_d CM ω Ω Λ A₀.val) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
@@ -43,13 +43,8 @@ theorem co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ : (N).D
 
 /-- 从原 Woodin 极限内的力迫秩界及实际 L(ℝ) 参数选出 W1 的解释。
     在该解释下，只需某个非零条件力迫 W2。 -/
-theorem co_pmax_max_local_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ : (N).Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    (zero : ∀ y, ¬ M.mem y z) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (sub : M.MemberSubset A₀.val B₀) (ψ : Co_matrix_m 2)
-    (rank : V_d I ξ V) (bV : M.mem B V) (rV : M.mem R V) (ξΛ : M.mem ξ Λ) (O : Cond_order_d M B R B) :
+theoremₛ co_pmax_max_local_l ..
+    (wf hw hΩ zero hΛ wΛ cof Λm meas baire tc sub ψ rank bV rV) (ξΛ : M.mem ξ Λ) (O) :
     ∃ d : Co_family_budget_d CM ω Ω Λ A₀.val, M.mem ξ d.η ∧
       (Some_check_forces_d B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
         (fun i : Fin 4 => [ω,d.Q,d.F,d.Tpos].get i) → Co_pmax_max_d CM ω Ω z B₀ A₀ ψ) := by

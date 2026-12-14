@@ -190,8 +190,8 @@ variable {ω c X R c' Y S q Γ k N S₀ z c₁ : M.Domain}
 include data
 
 /-- 原生 rank(A)<κ 通过实际 Vα 证书读取，同一原超幂不增加字母。 -/
-theorem Er_rank_cut_at_d.alphabet_image_l
-    (α B a : (smdl_structure_l I (R := S₀) nx).Domain) {b b' : M.Domain}
+theoremₛ Er_rank_cut_at_d.alphabet_image_l
+    (α B a : (smdl_structure_l I (R := S₀) nx).Domain) {b b'}
     (rank : V_d (kp_pair_l hN) α B)
     (member : (smdl_structure_l I (R := S₀) nx).mem a B)
     (below : (smdl_structure_l I (R := S₀) nx).MemberSubset α ξ)
@@ -218,12 +218,9 @@ theorem Er_rank_cut_at_d.alphabet_image_l
     exact (common.pred a.val b' hA E).mpr ⟨x,hxa,(keep ⟨x,hx⟩ y E low hxy).mpr hyE⟩
 
 /-- 两端字母集合和同一边的限制双射由工厂实际构造，有限前缀沿它取像。 -/
-theorem Er_rank_cut_at_d.alphabet_l
-    (α B a : (smdl_structure_l I (R := S₀) nx).Domain) {b b' : M.Domain}
-    (rank : V_d (kp_pair_l hN) α B)
-    (member : (smdl_structure_l I (R := S₀) nx).mem a B)
-    (below : (smdl_structure_l I (R := S₀) nx).MemberSubset α ξ)
-    (image : Rd_entry_d a.val b k) (next : Rd_entry_d b b' j) :
+theoremₛ Er_rank_cut_at_d.alphabet_l
+    (α B a) ..
+    (rank member below image next) :
     ∃ D E t,
       (∀ x, M.mem x D ↔ M.mem x Y ∧ Rd_entry_d x b S) ∧
       (∀ x, M.mem x E ↔ M.mem x C ∧ Rd_entry_d x b' W) ∧
@@ -231,14 +228,9 @@ theorem Er_rank_cut_at_d.alphabet_l
       ∀ n f, Fn0_d n D f → ∃ f', Fn0_d n E f' ∧ Smap_assign_d I n j f f' := by
   have full := data.alphabet_image_l hZF α B a rank member below image next
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,embed,_⟩ := data
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => S),fun _ => Y⟩ Y
-  obtain_dep ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b' (fun _ => W),fun _ => C⟩ C
-  have domain x : M.mem x D ↔ M.mem x Y ∧ Rd_entry_d x b S :=
-    (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  have range x : M.mem x E ↔ M.mem x C ∧ Rd_entry_d x b' W :=
-    (es x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I j D
+  obtainₛ D, domain := ⟪x ∈ Y | rd_entry0_sat_l(x, b, S)⟫
+  obtainₛ E, range := ⟪x ∈ C | rd_entry0_sat_l(x, b', W)⟫
+  obtainₛ t, rest := ⟪j ↾ D⟫ using I
   have fn := fn0_of_function_l (ZF.modelsKP hZF)
     (rest.isSetFunctionFromTo embed.1.1 (fun x hx => ((domain x).mp hx).1))
   have bound x y (hxy : Rd_entry_d x y t) : M.mem y E := by
@@ -255,19 +247,16 @@ theorem Er_rank_cut_at_d.alphabet_l
     exact ⟨x,hxD,(rest.2 x y).mpr ⟨hxD,hxy⟩⟩
   refine_pack ⟨D,E,t,domain,range,bij,rest,?_⟩
   intro n f ff
-  obtain_dep ⟨f',fg,graph⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) ff) ft
+  obtainₛ f', fg, graph := ⟪t ∘ f⟫ via (fn0_function_l (ZF.modelsKP hZF) ff), ft
   refine ⟨f',by balance [fn0_of_function_l] ,?_⟩
   intro i hi x y hix hxy
   exact (graph i y).mpr ⟨hi,x,hix,(rest.2 x y).mpr ⟨(ff.bound_l hix).2,hxy⟩⟩
 
 /-- 工厂自身的两份数字图把同一字母双射接到原生有限函数码。 -/
-theorem Er_rank_cut_at_d.alphabet_codes_l
+theoremₛ Er_rank_cut_at_d.alphabet_codes_l
     (hw : M.IsOmega ω) (parent : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
-    (α B a : (smdl_structure_l I (R := S₀) nx).Domain) {b b' : M.Domain}
-    (rank : V_d (kp_pair_l hN) α B)
-    (member : (smdl_structure_l I (R := S₀) nx).mem a B)
-    (below : (smdl_structure_l I (R := S₀) nx).MemberSubset α ξ)
-    (image : Rd_entry_d a.val b k) (next : Rd_entry_d b b' j) :
+    (α B a) ..
+    (rank member below image next) :
     ∃ D E t w₀ w₁ z₀ z₁,
       (∀ x, M.mem x D ↔ M.mem x Y ∧ Rd_entry_d x b S) ∧
       (∀ x, M.mem x E ↔ M.mem x C ∧ Rd_entry_d x b' W) ∧

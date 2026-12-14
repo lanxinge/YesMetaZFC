@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega ω)
     (dc : Dc_d I ω) {n} (φ : UnarySchema (n+2)) (ρ : Env M n)
     (fe : M.IsSetFunctionFromTo I e ω X) (hp₀ : M.mem p₀ Y)
     (total : ∀ p a, M.mem p Y → M.mem a X → ∃ q, M.mem q Y ∧ φ.denote ((ρ.push p).push a) q) :
@@ -20,7 +20,7 @@ theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.
       (∀ o, (∀ x, ¬ M.mem x o) → M.PairMember I o p₀ f) ∧
       ∀ i j p q, M.SuccessorOf j i → M.PairMember I i p f → M.PairMember I j q f →
         ∀ a, M.PairMember I i a e → φ.denote ((ρ.push p).push a) q := by
-  obtain_dep ⟨S,prod⟩ := ZF.exists_cartesianProduct hZF I ω Y
+  obtainₛ S, prod := ⟪ω × Y⟫ using I
   let η := ρ.push e
   let σ : Fin (n+2) → Term (n+8) := Fin.cases .newest (Fin.cases (.bound 3)
     (fun i => (.bound i : Term n).weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken))
@@ -49,8 +49,7 @@ theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.
       Term.eval_bound_seven_push,Term.eval_bound_six_push,Term.eval_bound_five_push,Term.eval_bound_four_push,
       Term.eval_bound_three_push,Term.eval_bound_two_push,Term.eval_bound_one_push,Term.eval_bound_zero_push,env]
     rfl
-  obtain_dep ⟨R,_,read⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η S
-  have edges s t := (read s t).trans (and_congr_right fun _ => and_congr_right fun _ => sat s t)
+  obtainₛ R, _rel, edges := ⟪s, t ∈ S | sat(s, t)⟫ using I
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨s₀,pair₀⟩ := I.total o p₀
   obtain_dep ⟨G,fg,zero,chain⟩ := dc S R s₀ ((prod s₀).mpr ⟨o,ho,p₀,hp₀,pair₀⟩) (by
@@ -71,8 +70,8 @@ theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.
     rfl
   have number : ∀ i, M.mem i ω → ∀ s, M.PairMember I i s G → ∃ p, I.Codes s i p := by
     apply hw.induction
-    · obtain_dep ⟨C,cut⟩ := ZF.separation_exists_d hZF χ ξ ω
-      exact ⟨C,fun i => (cut i).trans (and_congr_right fun _ => test i)⟩
+    · obtainₛ C, cut := ⟪i ∈ ω | test(i)⟫
+      exact ⟨C,cut⟩
     · intro b eb s bs
       have bo := hZF.1.eq_of_same_members b o (fun x => iff_of_false (eb x) (empty x))
       have ss := fg.1.2 b s s₀ bs (zero b eb)

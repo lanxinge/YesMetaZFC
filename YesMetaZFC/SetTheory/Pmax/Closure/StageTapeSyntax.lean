@@ -22,11 +22,11 @@ set_predicate Cl_stage_prefix_native_d / cl_stage_prefix_m (v:7 w:7) in M using 
       (∀ t c, t ∈ v[0] → (rd_entry0_sat_l(t,c,Q') ↔ rd_entry0_sat_l(t,c,Q))) ∧
       ∀ t s f, s ∈ v[0] → (It_map_d(G',t,s,f) ↔ It_map_d(G,t,s,f))⟫
 
-theorem cl_stage_prefix_native_iff_l {v w : Fin 7 → M.Domain} : Cl_stage_prefix_native_d v w ↔
+theoremₛ cl_stage_prefix_native_iff_l {v w : Fin 7 → M.Domain} : Cl_stage_prefix_native_d v w ↔
     Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) :=
   ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.order,h.heights,h.parameters,h.common,h.columns⟩⟩
 
-theorem cl_tape_slots_unique_l {r s t : M.Domain} {v v' : Fin 7 → M.Domain} {u u' : Fin 4 → M.Domain}
+theoremₛ cl_tape_slots_unique_l {r s t : M.Domain} {v v' : Fin 7 → M.Domain} {u u' : Fin 4 → M.Domain}
     {w w' : Fin 6 → M.Domain} (a : Cl_tape_slots_d r s v u w) (b : Cl_tape_slots_d r t v' u' w') :
     s = t ∧ v = v' ∧ u = u' ∧ w = w' := by
   obtain_dep ⟨q,tag,vs,uq,wt⟩ := a
@@ -72,7 +72,7 @@ set_predicate Cl_tape_next_d / cl_tape_next_m (ω Ω z E S F r) in M using K,K.1
       Cl_tape_slots_d(r',s',v',u',w') → Cl_stage_prefix_native_d(v',v)⟫
 
 /-- 将已经实际构造的阶段、枚举及滤子写成同一个递归值。 -/
-theorem cl_tape_pack_l {ω Ω z E S F i p P e U : M.Domain} {v : Fin 7 → M.Domain} {w : Fin 6 → M.Domain}
+theoremₛ cl_tape_pack_l {ω Ω z E S F i p P e U : M.Domain} {v : Fin 7 → M.Domain} {w : Fin 6 → M.Domain}
     (dom : M.IsDomainOf I i F) (len : M.SuccessorOf (v 0) i)
     (run : Cl_stage_run_native_d K ω Ω z E (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) P)
     (tag : Rt_tuple_d w p) (row : Cl_stage_package_d K ω z E (v 2) (v 4) (v 5) i w)
@@ -90,7 +90,7 @@ theorem cl_tape_pack_l {ω Ω z E S F i p P e U : M.Domain} {v : Fin 7 → M.Dom
   exact ⟨r,s,⟨i,s,dom,v,u,w,slots,⟨len,run,row,fn,onto⟩,seed,cont,pre⟩,slots⟩
 
 /-- 原初始行表实际生成递归的零值，枚举覆盖同一阶段的整个载体并。 -/
-theorem cl_tape_root_l {ω Ω z E S F δ a F₀ N J X C : M.Domain}
+theoremₛ cl_tape_root_l {ω Ω z E S F δ a F₀ N J X C}
     (rows : Cl_countable_rows_native_d K ω z δ a E F₀ N J X) (codes : Scode_d I ω C)
     (choose : ∀ (φ : BinarySchema 4) (ρ : Env M 4),
       (∀ i, M.mem i ω → ∃ p, φ.denote ρ i p) →
@@ -114,7 +114,7 @@ theorem cl_tape_root_l {ω Ω z E S F δ a F₀ N J X C : M.Domain}
   exact_pack ⟨r,s,v,_,next,slots⟩
 
 /-- 用递归图在当前坐标的实际限制恢复选择时使用的完整旧前段。 -/
-theorem cl_tape_next_read_l {ω Ω z E S F α i r : M.Domain}
+theoremₛ cl_tape_next_read_l {ω Ω z E S F α i r}
     (run : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α) (ir : Rd_entry_d i r F) :
     ∃ F₀ s, M.IsRestrictionOf I F₀ F i ∧
       ∃ (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain),
@@ -128,15 +128,14 @@ theorem cl_tape_next_read_l {ω Ω z E S F α i r : M.Domain}
   subst k
   exact_pack ⟨F₀,s,cut,v,u,w,slots,valid,seed,cont,pre⟩
 
-theorem cl_tape_state_read_l {ω Ω z E S F α i r s : M.Domain}
+theoremₛ cl_tape_state_read_l {ω Ω z E S F α i r s : M.Domain}
     {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
-    (run : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α)
-    (ir : Rd_entry_d i r F) (slots : Cl_tape_slots_d r s v u w) : Cl_tape_state_d K ω Ω z E i v u w := by
+    (run ir) (slots : Cl_tape_slots_d r s v u w) : Cl_tape_state_d K ω Ω z E i v u w := by
   obtain_dep ⟨_,s',_,v',u',w',code,state,_⟩ := cl_tape_next_read_l K run ir
   obtain_dep ⟨_,ev,eu,ew⟩ := cl_tape_slots_unique_l code slots
   exact ev ▸ eu ▸ ew ▸ state
 
-theorem cl_stage_run_native_view_l {ω Ω z E α T Qs Gs H As L S : M.Domain}
+theoremₛ cl_stage_run_native_view_l {ω Ω z E α T Qs Gs H As L S}
     (h : Cl_stage_run_native_d K ω Ω z E α T Qs Gs H As L S) :
     Cl_stage_view_d K (fun δ a F N J X => Cl_countable_rows_native_d K ω z δ a E F N J X)
       ω Ω α T Qs Gs H As L := by
@@ -149,8 +148,8 @@ theorem cl_stage_run_native_view_l {ω Ω z E α T Qs Gs H As L S : M.Domain}
   exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,table,tk,ta,charts⟩
 
 /-- 从实际递归值读取七元前段列。保留关系全部来自后值的实际限制。 -/
-theorem cl_tape_frames_native_l {ω Ω z E S F α : M.Domain}
-    (run : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α) :
+theoremₛ cl_tape_frames_native_l {ω Ω z E S F α}
+    (run) :
     ∃ D, Cl_stage_frame_view_d K (fun δ a F N J X => Cl_countable_rows_native_d K ω z δ a E F N J X) ω Ω α α D ∧
       ∀ i r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain),
         Rd_entry_d i r F → Cl_tape_slots_d r s v u w → Rd_entry_d i s D := by
@@ -204,8 +203,8 @@ local_alias "K₀" => ZF.modelsKP Z₀
 local_alias "I₀" => kp_pair_l K₀
 
 /-- 把递归值的第一坐标解成原前段列。所有旧合法性和逐项保留都来自实际限制。 -/
-theorem cl_tape_frames_l {ω Ω z E S F α : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ cl_tape_frames_l {ω Ω z E S F α}
+    (wf : WellFounded M.mem) (hw)
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p))
     (run : M.IsRecursiveSequence I₀ (Cl_tape_next_d K₀ ω Ω z E S) F α) :
     ∃ D, Cl_stage_frame_chain_d CM ω Ω z α E α D ∧

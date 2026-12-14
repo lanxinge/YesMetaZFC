@@ -20,7 +20,7 @@ variable {M : Structure.{u}}
 section LiftHelpers
 
 /-- 核心 `W = V_{κ+ω}` 对单元素插入封闭。 -/
-theorem sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p : M.Domain}
+theoremₛ sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     (hAdd : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) ℓ κ ω)
     (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ W)
@@ -43,7 +43,7 @@ theorem sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p : M.Domain}
   obtain_dep ⟨σ, V, hσℓ, hV, hrV, hpV⟩ := bound
   obtain_dep ⟨σ', hσ', hσσ'⟩ := hLim.2.2 σ hσℓ
   obtain_dep ⟨V', hV'⟩ := ZF.v_exists_l I hZF (hLim.1.mem hσ')
-  obtain_dep ⟨r', hr'⟩ := KP.exists_insert hKP r p
+  obtainₛ r', hr' := ⟪r ∪ {p}⟫
   refine ⟨r', ZF.v_mono_l I hZF hV' hW (hLim.1.transitive.memberSubset hσ') r' ?_, hr'⟩
   refine (ZF.v_unfold_l I hZF hV' r').mpr ⟨σ, V, hσσ', hV, fun z hz => ?_⟩
   rcases (hr' z).mp hz with hzr | hzp
@@ -51,10 +51,8 @@ theorem sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p : M.Domain}
   · exact hzp ▸ hpV
 
 /-- 任意连通到两个核心有限秩步之间的函数图均整体落入核心 `W = V_{κ+ω}`。 -/
-theorem sp_fun_core_mem_l (hZF : M.Models ZF) {ω κ ℓ W m₁ m₂ σ₁ σ₂ V₁ V₂ F : M.Domain}
-    (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ)
-    (hAdd : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) ℓ κ ω)
-    (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ W)
+theoremₛ sp_fun_core_mem_l (hZF) {ω κ ℓ W m₁ m₂ σ₁ σ₂ V₁ V₂ F}
+    (hω hκ hAdd hW)
     (hm₁ : M.mem m₁ ω) (hm₂ : M.mem m₂ ω)
     (hσ₁ : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) σ₁ κ m₁)
     (hσ₂ : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) σ₂ κ m₂)
@@ -123,8 +121,8 @@ end LiftHelpers
 section HChiLiftTheorem
 
 /-- `sp_lift_hchi_l`：沿核心扩张 `X₀ ⊆ Y₀` 提升构造 `H(χ)` 中的可数初等扩张 `Y = X[Y₀]`。 -/
-theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
-    {ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf cW RW X X₀ Y₀ A : M.Domain}
+theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
+    {ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf cW RW X X₀ Y₀ A}
     (hPack : Sp_pack_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf)
     (hMc : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cW W RW)
@@ -171,8 +169,8 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       obtain_dep ⟨q, hqC, hq⟩ := (hVseq'Spec m Vm).mpr ((hVseqSpec m Vm).mp ⟨p, hC, hp⟩)
       exact (I.unique hC hqC) ▸ hq
   have hVseqX : M.mem Vseq X := hVseqEq ▸ hVseq'X
-  have hωκ_mem : M.mem ω κ := (hPack.hartogs.2 ω (hPack.omega.isOrdinal hKP)).mpr
-    (ZF.exists_identityBijection hZF I ω |>.imp fun _ h => h.1)
+  obtainₛ idω, hidω := ⟪idₛ(ω)⟫ using I
+  have hωκ_mem : M.mem ω κ := (hPack.hartogs.2 ω (hPack.omega.isOrdinal hKP)).mpr ⟨idω, hidω.1⟩
   have hωκ : M.MemberSubset ω κ := hκOrd.transitive ω hωκ_mem
   have hκℓ : M.mem κ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hPack.omega.isOrdinal hKP) hPack.add).mpr
     (Or.inr ⟨e₀, he₀ω, (ZF.ordinalAddition_zero_iff hZF I he₀).mpr rfl⟩)
@@ -182,35 +180,20 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
   have hωW : M.mem ω W := hκ_sub_W ω hωκ_mem
   have hωY₀ : M.mem ω Y₀ := hExt.2.2.1 ω ((hX₀ ω).mpr ⟨hωX, hωW⟩)
   -- 分离构造 `Y = { v ∈ H | ∃ f ∈ X, ∃ y ∈ Y₀, f : W → H ∧ (y, v) ∈ f }`
-  let ρY : Env M 4 := (((⟨fun _ => X, fun _ => X⟩ : Env M 1).push Y₀).push W).push H
-  let φY : UnarySchema 4 := {
-    code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 6))
-      (.conj (.mem .newest (.bound 5))
-        (.conj (Formula.isFunctionFromTo kpair_convention_l (.bound 1) (.bound 4) (.bound 3))
-          (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 1)))))) }
-  have hφY v : φY.denote ρY v ↔ ∃ f y, M.mem f X ∧ M.mem y Y₀ ∧
-      M.IsSetFunctionFromTo I f W H ∧ M.PairMember I y v f := by
-    simp only [schema_eval, φY, ρY, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
-      Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest, Term.eval_bound]
-    rfl
-  obtain_dep ⟨Y, hY'⟩ := ZF.separation_exists_d hZF φY ρY H
-  have hY v : M.mem v Y ↔ M.mem v H ∧ ∃ f y, M.mem f X ∧ M.mem y Y₀ ∧
-      M.IsSetFunctionFromTo I f W H ∧ M.PairMember I y v f :=
-    (hY' v).trans (and_congr_right fun _ => hφY v)
+  obtainₛ Y, hY := ⟪v ∈ H | ∃ f y, f ∈ X ∧ y ∈ Y₀ ∧ f :[_] W ⟶ H ∧ ⟨y, v⟩[_] ∈ f⟫ using I
   have hSubY : M.MemberSubset Y H := fun v hv => ((hY v).mp hv).1
   let L := smdl_structure_l I (R := RH) hPack.hmem.1.2.1
   let Q := smdl_structure_l I (R := SX) hSubX'.target.2.1
   have hEL := smem_ext_l I hPack.hmem.1 hPack.hmem.2 hHtr hZF.1
   have hPL : ∀ a b : L.Domain, ∃ p, Pair_d L p a b := fun a b => by
-    obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP a.val b.val
+    obtainₛ p, hp := ⟪{a.val, b.val}⟫
     have hpH := ZFC.h_pair_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hp a.property b.property
     exact ⟨⟨p, hpH⟩, (smem_pair_l I hPack.hmem.1 hPack.hmem.2 hHtr ⟨p, hpH⟩ a b).mpr hp⟩
   -- 证明 `X ⊆ Y`：对 `x ∈ X` 构造单点 `{x} ∈ X`，并在 `L` 中取常函数 `W → {x}`
   have hXY : M.MemberSubset X Y := by
     intro x hx
     have hxH := hSubX x hx
-    obtain_dep ⟨Sx, hSx⟩ := KP.exists_singleton hKP x
+    obtainₛ Sx, hSx := ⟪{x}⟫
     have hSxPair : Pair_d M Sx x x := fun z => (hSx z).trans ⟨Or.inl, fun h => h.elim id id⟩
     have hSxH := ZFC.h_pair_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hSxPair hxH hxH
     let φS : UnarySchema 1 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (Formula.extensionalEq .newest (.bound 2))) }
@@ -230,7 +213,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     have hS'Spec := (hφS ⟨S'.val, hSubX'.subset S'.val S'.property⟩).mp hS'
     have hxS' : M.mem x S'.val := (hS'Spec x hxH).mpr rfl
     have hS'SubH : M.MemberSubset S'.val H := fun z hz => hHtr S'.val (hSubX'.subset S'.val S'.property) z hz
-    obtain_dep ⟨fc, hfcFn, _⟩ := ZF.exists_constantFunction hZF I (source := W) hxS'
+    obtainₛ fc, hfcFn, _ := ⟪W ↦ x⟫ using I via hxS'
     have hfcH := ZFC.h_function_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hPack.core_mem
       (hfcFn.mono_target_l I hS'SubH)
     let φc : UnarySchema 2 := { code := closedₛ Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
@@ -250,15 +233,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     exact (hY x).mpr ⟨hxH, f.val, e₀, f.property, he₀Y₀, hfFn.mono_target_l I hS'SubH, he₀y'⟩
   -- 证明 `Y₀ ⊆ Y`：在 `L` 中见证包含自映射 `W → W`
   have hY₀Y : M.MemberSubset Y₀ Y := by
-    let φId0 : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
-    let ρId0 : Env M 0 := ⟨Fin.elim0, fun _ => W⟩
-    have hφId0 a b : φId0.denote ρId0 a b ↔ a = b :=
-      readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-    obtain_dep ⟨f_id, hfidFn, hfidSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φId0 ρId0
-      (source := W) (target := W)
-      (fun w _ => ⟨w, (hφId0 w w).mpr rfl⟩)
-      (fun _ _ a b ha hb => ((hφId0 _ _).mp ha).symm.trans ((hφId0 _ _).mp hb))
-      (fun w b hw h => ((hφId0 _ _).mp h) ▸ hw)
+    obtainₛ f_id, hfidFn, hfidSpec := ⟪a ∈ W ↦ b ∈ W | a = b⟫ using I
     have hfidH := ZFC.h_function_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hPack.core_mem
       (hfidFn.mono_target_l I hW_sub_H)
     let φId : UnarySchema 1 := {
@@ -279,13 +254,13 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
           fun h w hw => (smem_entry_l I hPack.hmem.1 hPack.hmem.2 hHtr w w f).mpr
             (h w.val ((smem_member_l I hPack.hmem.1 hPack.hmem.2 w ⟨W, hPack.core_mem⟩).mp hw))⟩
     obtain ⟨f₀, hf₀⟩ := selem_witness_l I hZF hPack.omega hSubX' heX φId ρIdL ρIdQ (fun _ => rfl)
-      ⟨⟨f_id, hfidH⟩, (hφId ⟨f_id, hfidH⟩).mpr ⟨hfidFn, fun w hw => (hfidSpec w w).mpr ⟨hw, (hφId0 w w).mpr rfl⟩⟩⟩
+      ⟨⟨f_id, hfidH⟩, (hφId ⟨f_id, hfidH⟩).mpr ⟨hfidFn, fun w hw => (hfidSpec w w).mpr ⟨hw, rfl⟩⟩⟩
     obtain ⟨hf₀Fn, hf₀Spec⟩ := (hφId ⟨f₀.val, hSubX'.subset f₀.val f₀.property⟩).mp hf₀
     intro y hy
     have hyW := hExt.1 y hy
     exact (hY y).mpr ⟨hW_sub_H y hyW, f₀.val, y, f₀.property, hy, hf₀Fn.mono_target_l I hW_sub_H, hf₀Spec y hyW⟩
   -- 证明 `|Y| ≤ ω`：构造 `X × Y₀ → Y` 的满射
-  obtain_dep ⟨P_XY, hP_XY⟩ := ZF.exists_cartesianProduct hZF I X Y₀
+  obtainₛ P_XY, hP_XY := ⟪X × Y₀⟫ using I
   have hP_cnt := ZF.countable_product_l I hZF hPack.omega hX_cnt hExt.2.1 hP_XY
   have hY_cnt : M.CardinalLessOrEqual I Y ω := by
     let φE : BinarySchema 3 := {
@@ -305,34 +280,36 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
         Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_orderedPairMem_iff I,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
       rfl
-    obtain_dep ⟨Ev, hEvFn, hEvSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φE ρE
-      (source := P_XY) (target := Y)
-      (fun q hq => by
-        obtain_dep ⟨f, hfX, y, hyY₀, hqfy⟩ := (hP_XY q).mp hq
-        by_cases hFn : M.IsSetFunctionFromTo I f W H
-        · obtain_dep ⟨v, hvH, hyv⟩ := hFn.2.2 y (hExt.1 y hyY₀)
-          exact ⟨v, (hφE q v).mpr (Or.inl ⟨f, y, hqfy, hFn, hyv⟩)⟩
-        · exact ⟨e₀, (hφE q e₀).mpr (Or.inr ⟨fun ⟨f', y', hq', hFn'⟩ => by
-            obtain ⟨rfl, rfl⟩ := I.injective hqfy hq'; exact hFn hFn', rfl⟩)⟩)
-      (fun q _ v₁ v₂ h1 h2 => by
-        rcases (hφE q v₁).mp h1 with ⟨f₁, y₁, hq₁, hf₁, hyv₁⟩ | ⟨hn₁, hv₁⟩ <;>
-          rcases (hφE q v₂).mp h2 with ⟨f₂, y₂, hq₂, hf₂, hyv₂⟩ | ⟨hn₂, hv₂⟩
-        · obtain ⟨rfl, rfl⟩ := I.injective hq₁ hq₂
-          balance [hf₁.1.2]
-        · exact (hn₂ ⟨f₁, y₁, hq₁, hf₁⟩).elim
-        · exact (hn₁ ⟨f₂, y₂, hq₂, hf₂⟩).elim
-        · exact hv₁.trans hv₂.symm)
-      (fun q v hq h => by
-        obtain_dep ⟨f, hfX, y, hyY₀, hqfy⟩ := (hP_XY q).mp hq
-        rcases (hφE q v).mp h with ⟨f', y', hq', hFn', hyv'⟩ | ⟨_, hv⟩
-        · obtain ⟨rfl, rfl⟩ := I.injective hqfy hq'
-          exact (hY v).mpr ⟨hFn'.output_mem_of_pairMember hyv', f, y, hfX, hyY₀, hFn', hyv'⟩
-        · exact hv ▸ hXY e₀ he₀X)
+    obtainₛ Ev, hEvFn, hEvSpec := ⟪q ∈ P_XY ↦ v ∈ Y | hφE(q, v)⟫ using I
+    case total =>
+      intro q hq
+      obtain_dep ⟨f, hfX, y, hyY₀, hqfy⟩ := (hP_XY q).mp hq
+      by_cases hFn : M.IsSetFunctionFromTo I f W H
+      · obtain_dep ⟨v, hvH, hyv⟩ := hFn.2.2 y (hExt.1 y hyY₀)
+        exact ⟨v, (Or.inl ⟨f, y, hqfy, hFn, hyv⟩)⟩
+      · exact ⟨e₀, (Or.inr ⟨fun ⟨f', y', hq', hFn'⟩ => by
+          obtain ⟨rfl, rfl⟩ := I.injective hqfy hq'; exact hFn hFn', rfl⟩)⟩
+    case unique =>
+      intro q _ v₁ v₂ h1 h2
+      rcases h1 with ⟨f₁, y₁, hq₁, hf₁, hyv₁⟩ | ⟨hn₁, hv₁⟩ <;>
+        rcases h2 with ⟨f₂, y₂, hq₂, hf₂, hyv₂⟩ | ⟨hn₂, hv₂⟩
+      · obtain ⟨rfl, rfl⟩ := I.injective hq₁ hq₂
+        balance [hf₁.1.2]
+      · exact (hn₂ ⟨f₁, y₁, hq₁, hf₁⟩).elim
+      · exact (hn₁ ⟨f₂, y₂, hq₂, hf₂⟩).elim
+      · exact hv₁.trans hv₂.symm
+    case bound =>
+      intro q v hq h
+      obtain_dep ⟨f, hfX, y, hyY₀, hqfy⟩ := (hP_XY q).mp hq
+      rcases h with ⟨f', y', hq', hFn', hyv'⟩ | ⟨_, hv⟩
+      · obtain ⟨rfl, rfl⟩ := I.injective hqfy hq'
+        exact (hY v).mpr ⟨hFn'.output_mem_of_pairMember hyv', f, y, hfX, hyY₀, hFn', hyv'⟩
+      · exact hv ▸ hXY e₀ he₀X
     have hEvSurj : M.IsSetSurjectiveOnto I Ev P_XY Y := fun v hv => by
       obtain_dep ⟨hvH, f, y, hfX, hyY₀, hfFn, hyv⟩ := (hY v).mp hv
       obtain_dep ⟨q, hqfy⟩ := I.total f y
       have hqP : M.mem q P_XY := (hP_XY q).mpr ⟨f, hfX, y, hyY₀, hqfy⟩
-      exact ⟨q, hqP, (hEvSpec q v).mpr ⟨hqP, (hφE q v).mpr (Or.inl ⟨f, y, hqfy, hfFn, hyv⟩)⟩⟩
+      exact ⟨q, hqP, (hEvSpec q v).mpr ⟨hqP, (Or.inl ⟨f, y, hqfy, hfFn, hyv⟩)⟩⟩
     obtain_dep ⟨fY, hfY⟩ := ZFC.surjection_bound_l I hZFC hEvFn hEvSurj
     obtain_dep ⟨gP, hgP⟩ := hP_cnt
     balance [ZF.exists_compositionInjection]
@@ -384,22 +361,24 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
           Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
-      obtain_dep ⟨F_seq, hFfn, hFspec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φF ρ1
-        (source := n) (target := X)
-        (fun j hj => by
-          obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
-          obtain_dep ⟨f, hfX, y, _, hu'⟩ := (hP_XY u').mp hu'P
-          exact ⟨f, (hφF j f).mpr ⟨u', y, hju', hu'⟩⟩)
-        (fun j _ f₁ f₂ h1 h2 => by
-          obtain_dep ⟨u₁, y₁, hju₁, hu₁⟩ := (hφF j f₁).mp h1
-          obtain_dep ⟨u₂, y₂, hju₂, hu₂⟩ := (hφF j f₂).mp h2
-          have huEq := hQfn.1.2 j u₁ u₂ hju₁ hju₂
-          subst u₂
-          exact (I.injective hu₁ hu₂).1)
-        (fun j f _ h => by
-          obtain_dep ⟨u', y, hju', hu'⟩ := (hφF j f).mp h
-          obtain_dep ⟨f', hf'X, y', _, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
-          exact (I.injective hu' hu'').1 ▸ hf'X)
+      obtainₛ F_seq, hFfn, hFspec := ⟪j ∈ n ↦ f ∈ X | hφF(j, f)⟫ using I
+      case total =>
+        intro j hj
+        obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
+        obtain_dep ⟨f, hfX, y, _, hu'⟩ := (hP_XY u').mp hu'P
+        exact ⟨f, ⟨u', y, hju', hu'⟩⟩
+      case unique =>
+        intro j _ f₁ f₂ h1 h2
+        obtain_dep ⟨u₁, y₁, hju₁, hu₁⟩ := h1
+        obtain_dep ⟨u₂, y₂, hju₂, hu₂⟩ := h2
+        have huEq := hQfn.1.2 j u₁ u₂ hju₁ hju₂
+        subst u₂
+        exact (I.injective hu₁ hu₂).1
+      case bound =>
+        intro j f _ h
+        obtain_dep ⟨u', y, hju', hu'⟩ := h
+        obtain_dep ⟨f', hf'X, y', _, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
+        exact (I.injective hu' hu'').1 ▸ hf'X
       let φY_seq : BinarySchema 1 := {
         code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
           (kpair_convention_l.code (.bound 1) .newest (.bound 2)))) }
@@ -408,22 +387,24 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
           Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
-      obtain_dep ⟨y_seq, hyFn, hySpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φY_seq ρ1
-        (source := n) (target := Y₀)
-        (fun j hj => by
-          obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
-          obtain_dep ⟨f, _, y, hyY₀, hu'⟩ := (hP_XY u').mp hu'P
-          exact ⟨y, (hφY_seq j y).mpr ⟨u', f, hju', hu'⟩⟩)
-        (fun j _ y₁ y₂ h1 h2 => by
-          obtain_dep ⟨u₁, f₁, hju₁, hu₁⟩ := (hφY_seq j y₁).mp h1
-          obtain_dep ⟨u₂, f₂, hju₂, hu₂⟩ := (hφY_seq j y₂).mp h2
-          have huEq := hQfn.1.2 j u₁ u₂ hju₁ hju₂
-          subst u₂
-          exact (I.injective hu₁ hu₂).2)
-        (fun j y _ h => by
-          obtain_dep ⟨u', f, hju', hu'⟩ := (hφY_seq j y).mp h
-          obtain_dep ⟨f', _, y', hy'Y₀, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
-          exact (I.injective hu' hu'').2 ▸ hy'Y₀)
+      obtainₛ y_seq, hyFn, hySpec := ⟪j ∈ n ↦ y ∈ Y₀ | hφY_seq(j, y)⟫ using I
+      case total =>
+        intro j hj
+        obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
+        obtain_dep ⟨f, _, y, hyY₀, hu'⟩ := (hP_XY u').mp hu'P
+        exact ⟨y, ⟨u', f, hju', hu'⟩⟩
+      case unique =>
+        intro j _ y₁ y₂ h1 h2
+        obtain_dep ⟨u₁, f₁, hju₁, hu₁⟩ := h1
+        obtain_dep ⟨u₂, f₂, hju₂, hu₂⟩ := h2
+        have huEq := hQfn.1.2 j u₁ u₂ hju₁ hju₂
+        subst u₂
+        exact (I.injective hu₁ hu₂).2
+      case bound =>
+        intro j y _ h
+        obtain_dep ⟨u', f, hju', hu'⟩ := h
+        obtain_dep ⟨f', _, y', hy'Y₀, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
+        exact (I.injective hu' hu'').2 ▸ hy'Y₀
       -- 将 `y_seq : n → Y₀` 收入内部初等模型 `Y₀`
       obtain_dep ⟨d₀, S₀, hSubY₀, heY₀⟩ := hExt.2.2.2.2.1
       have hy_memY₀ : M.mem y_seq Y₀ := selem_fseq_mem_l hZF hPack.omega hMc hWtr
@@ -451,12 +432,12 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
         refine_pack ⟨t, F_seq, n, hq', hn, hFfn.mono_target_l I hSubX, Or.inl ⟨⟨hyFn.mono_target_l I hExt.1, fun j hj => ?_⟩, s, q, hsH, fun j hj => ?_, hqts, hqx⟩⟩
         · obtain_dep ⟨u', _, hju'⟩ := hQfn.2.2 j hj
           obtain_dep ⟨f, y, hu'Code, _, _, hfFn, _, _, _⟩ := (hφQ j u').mp (hQSpec j u' hju')
-          have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, (hφF j f).mpr ⟨u', y, hju', hu'Code⟩⟩
+          have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, ⟨u', y, hju', hu'Code⟩⟩
           exact ⟨f, hjf, hfFn⟩
         · obtain_dep ⟨u', _, hju'⟩ := hQfn.2.2 j hj
           obtain_dep ⟨f, y, hu'Code, _, _, _, v, hjv, hyv⟩ := (hφQ j u').mp (hQSpec j u' hju')
-          have hjy : M.PairMember I j y y_seq := (hySpec j y).mpr ⟨hj, (hφY_seq j y).mpr ⟨u', f, hju', hu'Code⟩⟩
-          have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, (hφF j f).mpr ⟨u', y, hju', hu'Code⟩⟩
+          have hjy : M.PairMember I j y y_seq := (hySpec j y).mpr ⟨hj, ⟨u', f, hju', hu'Code⟩⟩
+          have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, ⟨u', y, hju', hu'Code⟩⟩
           exact_pack ⟨y, f, v, hjy, hjf, hyv, hjv⟩
       have hGyx : M.PairMember I y_seq x G := (hGSpec y_seq x).mpr ⟨hExt.1 y_seq hy_memY₀, hCurryVal⟩
       exact (hY x).mpr ⟨hPack.graph.output_mem_of_pairMember hpx, G, y_seq, hGX, hy_memY₀, hGFn, hGyx⟩
@@ -506,39 +487,27 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
               (Or.inr ⟨e₀, he₀m₂, (ZF.ordinalAddition_zero_iff hZF I he₀).mpr rfl⟩)
           exact (hLim.1.mem hσ₂ℓ).transitive κ hκMem
       balance [ZF.v_ordinal_mem_l, hκσ₂, hωκ]
-    let ρg : Env M 3 := ((⟨fun _ => f, fun _ => f⟩ : Env M 1).push V₂).push e₀
-    let φg : BinarySchema 3 := {
-      code := closedₛ .disj
-        (.conj (.mem .newest (.bound 3))
-          (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 4)))
-        (.conj (Formula.extensionalEq .newest (.bound 2))
-          (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 5))
-            (.neg (.mem .newest (.bound 4)))))) }
-    have hφg a b : φg.denote ρg a b ↔
-        (M.mem b V₂ ∧ M.PairMember I a b f) ∨ (b = e₀ ∧ ∃ u', M.PairMember I a u' f ∧ ¬ M.mem u' V₂) := by
-      simp only [schema_eval, φg, ρg, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
-        Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff, Formula.satisfies_neg_iff,
-        Definitional.Term.eval_newest, Term.eval_bound]
-      rfl
-    obtain_dep ⟨g, hgFn, hgSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φg ρg
-      (source := V₁) (target := V₂)
-      (fun a ha => by
-        obtain_dep ⟨u', _, hau'⟩ := hfFn.2.2 a (hV₁SubW a ha)
-        by_cases hu'V₂ : M.mem u' V₂
-        · exact ⟨u', (hφg a u').mpr (Or.inl ⟨hu'V₂, hau'⟩)⟩
-        · exact ⟨e₀, (hφg a e₀).mpr (Or.inr ⟨rfl, u', hau', hu'V₂⟩)⟩)
-      (fun a _ b₁ b₂ h1 h2 => by
-        rcases (hφg a b₁).mp h1 with ⟨hb₁V, hab₁⟩ | ⟨hb₁, u₁, hau₁, hn₁⟩ <;>
-          rcases (hφg a b₂).mp h2 with ⟨hb₂V, hab₂⟩ | ⟨hb₂, u₂, hau₂, hn₂⟩
-        · balance [hfFn.1.2]
-        · exact (hn₂ ((hfFn.1.2 a b₁ u₂ hab₁ hau₂) ▸ hb₁V)).elim
-        · exact (hn₁ ((hfFn.1.2 a u₁ b₂ hau₁ hab₂) ▸ hb₂V)).elim
-        · exact hb₁.trans hb₂.symm)
-      (fun a b _ h => by
-        rcases (hφg a b).mp h with ⟨hbV₂, _⟩ | ⟨hb, _⟩
-        · exact hbV₂
-        · exact hb ▸ he₀V₂)
+    obtainₛ g, hgFn, hgSpec := ⟪a ∈ V₁ ↦ b ∈ V₂ |
+      (b ∈ V₂ ∧ ⟨a, b⟩[_] ∈ f) ∨ (b = e₀ ∧ ∃ u', ⟨a, u'⟩[_] ∈ f ∧ u' ∉ V₂)⟫ using I
+    case total =>
+      intro a ha
+      obtain_dep ⟨u', _, hau'⟩ := hfFn.2.2 a (hV₁SubW a ha)
+      by_cases hu'V₂ : M.mem u' V₂
+      · exact ⟨u', (Or.inl ⟨hu'V₂, hau'⟩)⟩
+      · exact ⟨e₀, (Or.inr ⟨rfl, u', hau', hu'V₂⟩)⟩
+    case unique =>
+      intro a _ b₁ b₂ h1 h2
+      rcases h1 with ⟨hb₁V, hab₁⟩ | ⟨hb₁, u₁, hau₁, hn₁⟩ <;>
+        rcases h2 with ⟨hb₂V, hab₂⟩ | ⟨hb₂, u₂, hau₂, hn₂⟩
+      · balance [hfFn.1.2]
+      · exact (hn₂ ((hfFn.1.2 a b₁ u₂ hab₁ hau₂) ▸ hb₁V)).elim
+      · exact (hn₁ ((hfFn.1.2 a u₁ b₂ hau₁ hab₂) ▸ hb₂V)).elim
+      · exact hb₁.trans hb₂.symm
+    case bound =>
+      intro a b _ h
+      rcases h with ⟨hbV₂, _⟩ | ⟨hb, _⟩
+      · exact hbV₂
+      · exact hb ▸ he₀V₂
     have hgW : M.mem g W := by balance [sp_fun_core_mem_l, hPack.omega, hPack.add, hPack.core]
     have hgH : M.mem g H := hW_sub_H g hgW
     have hfH : M.mem f H := hSubX f hfX
@@ -577,7 +546,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     obtain_dep ⟨g', hg'⟩ := selem_witness_l I hZF hPack.omega hSubX' heX φg' ρgL ρgQ
       (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
       ⟨⟨g, hgH⟩, (hφg' ⟨g, hgH⟩).mpr ⟨hgFn, fun a b ha hb hab =>
-        (hgSpec a b).mpr ⟨ha, (hφg a b).mpr (Or.inl ⟨hb, hab⟩)⟩⟩⟩
+        (hgSpec a b).mpr ⟨ha, (Or.inl ⟨hb, hab⟩)⟩⟩⟩
     obtain_dep ⟨hg'Fn, hg'Spec⟩ := (hφg' ⟨g'.val, hSubX'.subset g'.val g'.property⟩).mp hg'
     have hg'W : M.mem g'.val W := by balance [sp_fun_core_mem_l, hPack.omega, hPack.add, hPack.core]
     have hg'Y₀ : M.mem g'.val Y₀ := hExt.2.2.1 g'.val ((hX₀ g'.val).mpr ⟨g'.property, hg'W⟩)

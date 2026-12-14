@@ -1,8 +1,8 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
-import YesMetaZFC.SetTheory.Notation
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全部内部程序的限制翻译
 
@@ -28,14 +28,14 @@ set_predicate Sr_context_formula_d / sr_context_m (ω X R Y S H E D) in M using 
     (Formula.satisfies_orderedPairMem_iff(x, H, S) ↔ x ∈ X)) ∧
     Formula.satisfies_isFunctionSpace_iff(E, ω, X) ∧ Formula.satisfies_isFunctionSpace_iff(D, ω, Y)⟫
 
-@[simp] theorem sr_context_closed_l {d} (ω X R Y S H E D : Term d)
+@[simp] theoremₛ sr_context_closed_l {d} (ω X R Y S H E D : Term d)
     (hω : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hY : Y.freeSupport = []) (hS : S.freeSupport = []) (hH : H.freeSupport = []) (hE : E.freeSupport = []) (hD : D.freeSupport = []) :
     (sr_context_m (𝒞 := 𝒞) ω X R Y S H E D).FreeClosed := by
   simp -implicitDefEqProofs [sr_context_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed,
     hω, hX, hR, hY, hS, hH, hE, hD]
 
-theorem sr_context_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R Y S H E D : Term d) :
+theoremₛ sr_context_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω X R Y S H E D) :
     Formula.satisfies ρ (sr_context_m (𝒞 := 𝒞) ω X R Y S H E D) ↔
       Sr_context_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (Y.eval ρ) (S.eval ρ) (H.eval ρ) (E.eval ρ) (D.eval ρ) := by
   simp only [sr_context_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
@@ -45,7 +45,7 @@ theorem sr_context_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R Y S H E
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
     fun h => ⟨h.subset, h.relation, h.guard, h.small, h.large⟩⟩
 
-theorem sr_context_l {ω c X R d Y S E D : M.Domain} (hx : Smem_d I c X R) (hy : Smem_d I d Y S)
+theoremₛ sr_context_l {ω c X R d Y S E D} (hx : Smem_d I c X R) (hy : Smem_d I d Y S)
     (hXY : M.MemberSubset X Y) (hX : M.mem X Y) (hE : M.IsFunctionSpace I E ω X)
     (hD : M.IsFunctionSpace I D ω Y) : Sr_context_d I ω X R Y S X E D := by
   refine ⟨hXY, fun x y hxX hyX => ?_, fun x hxY => ?_, hE, hD⟩
@@ -68,7 +68,7 @@ set_predicate Sr_state_formula_d / sr_state_m (ω b F k m G T) in M using I sati
     (∀ r c u, Formula.satisfies_orderedPairMem_iff(r, c, F) → Formula.satisfies_orderedPairMem_iff(r, u, T) →
     sr_rule_sat_l(b, T, G, c, u))⟫
 
-theorem sr_state_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b F k m G T : Term d) :
+theoremₛ sr_state_sat_l (hE) .. (ρ) (ω b F k m G T : Term d) :
     Formula.satisfies ρ (sr_state_m (𝒞 := 𝒞) ω b F k m G T) ↔
       Sr_state_d I (ω.eval ρ) (b.eval ρ) (F.eval ρ) (k.eval ρ) (m.eval ρ) (G.eval ρ) (T.eval ρ) := by
   simp only [sr_state_m, Formula.satisfies_conj_iff, sfm_sat_l I hE, Formula.satisfies_isFunctionFromTo_iff I hE,
@@ -76,7 +76,7 @@ theorem sr_state_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b F k m G T :
     Formula.satisfies_orderedPairMem_iff I, sr_rule_sat_l I, Definitional.Term.eval_weaken]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.program, h.map, h.rules⟩⟩
 
-theorem Sr_state_d.extend_l {ω b F k m G T l H z : M.Domain}
+theoremₛ Sr_state_d.extend_l {ω b F k m G T l H z}
     (h : Sr_state_d I ω b F k m G T) (e : Sbuild_d I ω m G l H z) : Sr_state_d I ω b F k l H T := by
   refine ⟨e.program, ⟨h.map.1, h.map.2.1, fun i hi => ?_⟩, fun r c u hc hu => ?_⟩
   · obtain_dep ⟨u, hu, hiu⟩ := h.map.2.2 i hi
@@ -95,14 +95,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem sr_add_l (hZF : M.Models ZF) {ω m G c i j} {k : Nat} (hω : M.IsOmega ω)
+private theoremₛ sr_add_l (hZF : M.Models ZF) {ω m G c i j} {k} (hω : M.IsOmega ω)
     (hG : Sfm_d I ω m G) (hc : Sfm_node_d I ω m c) (hs : Sop_d I k c i j) :
     ∃ l H, Sbuild_d I ω m G l H m ∧ Sr_at_d I k H m i j := by
   obtain_dep ⟨l, H, h, row⟩ := sfm_node_build_l I hZF hω hG hc
   exact_pack ⟨l, H, h, c, row, hs⟩
 
-private theorem sr_ex_syntax_l (hZF : M.Models ZF) {ω b T m G c i j v}
-    (hω : M.IsOmega ω) (hG : Sfm_d I ω m G) (hc : Sop_d I 3 c i j)
+private theoremₛ sr_ex_syntax_l (hZF) {ω b T m G c i j v}
+    (hω hG) (hc : Sop_d I 3 c i j)
     (hv : M.mem v m) (hjv : M.PairMember I j v T) (hi : M.mem i ω) (hb : M.mem b ω) :
     ∃ l H k, Sbuild_d I ω m G l H k ∧ Sr_rule_d I b T H c k := by
   obtain_dep ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hi hb
@@ -114,9 +114,9 @@ private theorem sr_ex_syntax_l (hZF : M.Models ZF) {ω b T m G c i j v}
       a₁.extend_l I (h₂.comp I h₃), hp.extend_l I h₃, hq.extend_l I h₃, ht.extend_l I h₃, a₃⟩))⟩
 
 /-- 每个旧指令都有实际新代码，返回的纯语法规则可独立核验。 -/
-theorem sr_step_l (hZF : M.Models ZF) {ω b F n r c T m G : M.Domain}
-    (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hb : M.mem b ω) (hc : M.PairMember I r c F)
-    (map : M.IsSetFunctionFromTo I T r m) (hG : Sfm_d I ω m G) :
+theoremₛ sr_step_l (hZF) {ω b F n r c T m G}
+    (hω) (hF : Sfm_d I ω n F) (hb) (hc : M.PairMember I r c F)
+    (map : M.IsSetFunctionFromTo I T r m) (hG) :
     ∃ l H u, Sbuild_d I ω m G l H u ∧ Sr_rule_d I b T H c u := by
   rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ |
     ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
@@ -143,7 +143,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sr_state_append_l (hZF : M.Models ZF) {ω b F k m G T l v H z}
+theoremₛ sr_state_append_l (hZF : M.Models ZF) {ω b F k m G T l v H z}
     (hω : M.IsOmega ω) (hk : M.mem k ω) (hl : M.SuccessorOf l k) (h : Sr_state_d I ω b F k m G T)
     (hg : Sbuild_d I ω m G v H z) (hz : ∀ c, M.PairMember I k c F → Sr_rule_d I b T H c z) :
     ∃ U, Sr_state_d I ω b F l v H U := by
@@ -162,19 +162,13 @@ theorem sr_state_append_l (hZF : M.Models ZF) {ω b F k m G T l v H z}
     · exact (hz c hc).mono_l I into (fun _ _ h => h)
 
 /-- 给定新载体坐标，实际构造完整语法翻译；新坐标的支撑外条件只在正确性中使用。 -/
-theorem sr_compile_at_l (hZF : M.Models ZF) {ω F n b : M.Domain}
-    (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hb : M.mem b ω) :
+theoremₛ sr_compile_at_l (hZF) {ω F n b}
+    (hω) (hF : Sfm_d I ω n F) (hb : M.mem b ω) :
     ∃ m G T, Sr_state_d I ω b F n m G T := by
-  let ρ : Env M 4 := ⟨Fin.cases n (Fin.cases F (Fin.cases b (fun _ => ω))), fun _ => ω⟩
-  let φ : UnarySchema 4 := { code := closedₛ .imp (Formula.subset .newest (.bound 1)) (.existsE (.existsE (.existsE
-    (sr_state_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 3) (.bound 2) (.bound 1) .newest)))) }
-  have sat k : φ.denote ρ k ↔ (M.MemberSubset k n → ∃ m G T, Sr_state_d I ω b F k m G T) := by
-    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
-      Formula.satisfies_exists_iff, sr_state_sat_l I hZF.1]; rfl
   have build : ∀ k, M.mem k ω → M.MemberSubset k n → ∃ m G T, Sr_state_d I ω b F k m G T := by
     apply hω.induction
-    · obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨A, fun k => (hA k).trans (and_congr_right fun _ => sat k)⟩
+    · obtainₛ A, hA := ⟪k ∈ ω | k ⊆ n → ∃ y z x, sr_state_sat_l(ω, b, F, k, y, z, x)⟫ using I
+      exact ⟨A, hA⟩
     · intro e he _
       have seq := Structure.IsSequenceOfLength.empty I he
       have empty : ∀ i j, ¬ M.PairMember I i j e := fun _ _ ⟨p, _, hp⟩ => he p hp
@@ -193,7 +187,7 @@ theorem sr_compile_at_l (hZF : M.Models ZF) {ω F n b : M.Domain}
   exact build n hF.1 (fun _ h => h)
 
 /-- 原程序自动给出支撑外坐标、翻译程序和全部根位置的实际映射。 -/
-theorem sr_compile_l (hZF : M.Models ZF) {ω F n : M.Domain} (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) :
+theoremₛ sr_compile_l (hZF) .. (hω hF) :
     ∃ b m G T, M.mem b ω ∧ Sbound_d I F b ∧ Sr_state_d I ω b F n m G T := by
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
   obtain_dep ⟨m, G, T, h⟩ := sr_compile_at_l I hZF hω hF hb
@@ -211,7 +205,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E D r u : M.Domain}
+theoremₛ Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E D r u}
     (hF : Sfm_d I ω n F) (bound : Sbound_d I F b) (h : Sr_state_d I ω b F n m G T)
     (context : Sr_context_d I ω X R Y S H E D) (hr : M.mem r n) (hru : M.PairMember I r u T) :
     Sr_row_d I b X R Y S H E D F n m G r u := by

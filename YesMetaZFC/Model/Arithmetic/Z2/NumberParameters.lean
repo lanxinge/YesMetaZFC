@@ -13,7 +13,7 @@ local_alias "N" => Logic.Arithmetic.sort_m.num
 variable {𝒩 : Structure.{0,0,0,u} τ}
 
 /-- 数域约化保留所有数参数赋值。 -/
-theorem lift_env_m {P : SortContext σ} (η : Env (Z2.reduct_m 𝒩) [] P) :
+theoremₛ lift_env_m {P} (η : Env (Z2.reduct_m 𝒩) [] P) :
     ∃ ν : Env 𝒩 [] (context_m P), Z2.environment_m (Γ := []) (Δ := P) ν = η := by
   induction P with
   | nil => exact ⟨Env.empty, Z2.environment_empty_m.trans (Env.ext (fun v => nomatch v) (fun v => nomatch v))⟩
@@ -27,15 +27,15 @@ theorem lift_env_m {P : SortContext σ} (η : Env (Z2.reduct_m 𝒩) [] P) :
     · intro t v; cases v
     · intro t v; cases v <;> rfl
 
-theorem image_section_m {P : SortContext σ} (φ : OpenFormula σ (N :: P))
+theoremₛ image_section_m {P : SortContext σ} (φ : OpenFormula σ (N :: P))
     (ν : Env 𝒩 [] (context_m P)) (n : Z2.num_l 𝒩) :
     (image_m φ).satisfies (ν.pushFree n) ↔
       φ.satisfies ((Z2.environment_m (Γ := []) (Δ := P) ν).pushFree n) := by
   apply (Z2.formula_sat_m (ν.pushFree n) φ).trans
   exact Iff.of_eq (congrArg (fun a => φ.satisfies a) (Z2.environment_free_m (Γ := []) (Δ := P) N ν n))
 
-theorem set_section_m {M : Structure.{0,0,0,u} σ} {C : (Arithmetic.num_l M → Prop) → Prop}
-    {hC : Nonempty {X // C X}} {P : SortContext σ} (φ : OpenFormula σ (N :: P)) (η : Env M [] P) :
+theoremₛ set_section_m {M : Structure.{0,0,0,u} σ} {C : (Arithmetic.num_l M → Prop) → Prop}
+    {hC : Nonempty {X // C X}} {P : SortContext σ} (φ) (η : Env M [] P) :
     ∃ ν : Env (set_structure_l M C hC) [] (context_m P), ∀ n : Arithmetic.num_l M,
       (image_m φ).satisfies (ν.pushFree (show num_l (set_structure_l M C hC) from n)) ↔ φ.satisfies (η.pushFree n) := by
   let e := set_reduct_iso_l M (hC := hC)

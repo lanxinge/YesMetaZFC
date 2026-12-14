@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullSyntax
 import YesMetaZFC.Model.Forcing.Truth.Definability
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全平稳塔的实际条件集合与加强序
 
@@ -27,7 +27,7 @@ set_predicate Ft_le_d / ft_le_m (a b) in M :=
     ∀ z, z ∈ a → ∃ t, t ∈ b ∧ ∀ x, x ∈ t ↔ x ∈ z ∧ x ∈ Y⟫
 
 /-- 两个支撑证书无额外选择：外延性把它们识别为条件的唯一并集。 -/
-theorem ft_le_read_l (hE : Extensional M) {a b X Y}
+theoremₛ ft_le_read_l (hE : Extensional M) {a b X Y}
     (ha : M.IsUnionOf X a) (hb : M.IsUnionOf Y b) (h : Ft_le_d (M := M) a b) :
     M.MemberSubset Y X ∧
       ∀ z, M.mem z a → ∃ t, M.mem t b ∧ ∀ x, M.mem x t ↔ M.mem x z ∧ M.mem x Y := by
@@ -36,11 +36,11 @@ theorem ft_le_read_l (hE : Extensional M) {a b X Y}
   cases hY.eq hE hb
   exact ⟨sub, trace⟩
 
-theorem ft_le_refl_l {a X} (h : M.IsUnionOf X a) : Ft_le_d (M := M) a a := by
+theoremₛ ft_le_refl_l {a X} (h : M.IsUnionOf X a) : Ft_le_d (M := M) a a := by
   refine_pack ⟨X, X, h, h, fun _ hx => hx, fun z hz => ⟨z, hz, ?_⟩⟩
   exact fun x => ⟨fun hx => ⟨hx, (h x).mpr ⟨z, hz, hx⟩⟩, And.left⟩
 
-theorem ft_le_trans_l (hE : Extensional M) {a b c}
+theoremₛ ft_le_trans_l (hE) {a b c}
     (hab : Ft_le_d (M := M) a b) (hbc : Ft_le_d (M := M) b c) : Ft_le_d (M := M) a c := by
   obtain_dep ⟨X, Y, ha, hb, subXY, ab⟩ := hab
   obtain_dep ⟨Y', Z, hb', hc, subYZ, bc⟩ := hbc
@@ -53,8 +53,8 @@ theorem ft_le_trans_l (hE : Extensional M) {a b c}
   exact (tv x).trans ⟨fun h => ⟨((zt x).mp h.1).1, h.2⟩,
     fun h => ⟨(zt x).mpr ⟨h.1, subYZ x h.2⟩, h.2⟩⟩
 
-theorem ft_le_antisymm_l (hE : Extensional M) {a b}
-    (hab : Ft_le_d (M := M) a b) (hba : Ft_le_d (M := M) b a) : a = b := by
+theoremₛ ft_le_antisymm_l (hE) ..
+    (hab) (hba : Ft_le_d (M := M) b a) : a = b := by
   obtain_dep ⟨X, Y, ha, hb, sub, ab⟩ := hab
   obtain_dep ⟨back, ba⟩ := ft_le_read_l hE hb ha hba
   have eqXY : X = Y := hE.eq_of_same_members X Y (fun x => ⟨back x, sub x⟩)
@@ -77,21 +77,18 @@ structure Ft_refines_d (ω V P : M.Domain) : Prop where
   valid : ∀ q, M.mem q P → Ft_cond_d I ω V q
   subset : ∀ q T, M.mem q P → M.MemberSubset T q → Ft_cond_d I ω V T → M.mem T P
 
-theorem Ft_carrier_d.refines_l {ω V P : M.Domain} (h : Ft_carrier_d I ω V P) : Ft_refines_d I ω V P :=
+theoremₛ Ft_carrier_d.refines_l {ω V P} (h : Ft_carrier_d I ω V P) : Ft_refines_d I ω V P :=
   ⟨fun q hq => (h q).mp hq,fun _ T _ _ hT => (h T).mpr hT⟩
 
-theorem ft_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) :
+theoremₛ ft_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) :
     ∃ P, Ft_carrier_d I ω V P := by
-  let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push V
-  let φ : UnarySchema 2 := { code := closedₛ ft_cond_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨P, hP⟩ := ZF.separation_exists_d hZF φ ρ V
+  obtainₛ P, hP := ⟪a ∈ V | Ft_cond_d(ω, V, a)⟫ using I
   refine ⟨P, fun a => ?_⟩
-  have sat : φ.denote ρ a ↔ Ft_cond_d I ω V a := readₛ ft_cond_sat_l I hZF.1 _ _ _ _
-  exact (hP a).trans ((and_congr_right fun _ => sat).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩)
+  exact (hP a).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
 
 omit I in
 /-- 读图方程已确定真实塔序；其力迫序公理无需另外假设。 -/
-theorem ft_order_l (hZF : M.Models ZF) {ω V P R}
+theoremₛ ft_order_l (hZF) {ω V P R}
     (hP : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
     (read : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) :
     Cond_order_d M P R P := {
@@ -105,19 +102,16 @@ theorem ft_order_l (hZF : M.Models ZF) {ω V P R}
 
 omit I in
 /-- 实际塔序进入通用力迫层；载体自身作为不属于载体的排除值。 -/
-theorem ft_order_exists_l (hZF : M.Models ZF) {ω V P}
-    (hP : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P) : ∃ R,
+theoremₛ ft_order_exists_l (hZF) ..
+    (hP) : ∃ R,
     (∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 0 := { code := closedₛ ft_le_m (.bound 1) .newest }
-  obtain_dep ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨Fin.elim0, fun _ => P⟩ P
-  have eqn a b : Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b :=
-    (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ft_le_sat_l _ _ _)
+  obtainₛ R, rel, eqn := ⟪a, b ∈ P | Ft_le_d(a, b)⟫ using I
   exact ⟨R, eqn, ft_order_l hZF hP eqn, rel⟩
 
 omit I in
-theorem ft_exists_l (hZF : M.Models ZF) (ω V : M.Domain) : ∃ P R,
+theoremₛ ft_exists_l (hZF ω V) : ∃ P R,
     Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P ∧
     (∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by

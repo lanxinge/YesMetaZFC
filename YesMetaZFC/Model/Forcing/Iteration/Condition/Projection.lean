@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Splice
 import YesMetaZFC.Model.Forcing.Truth.Definability
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 坐标阶段之间的限制投影与尾部提升
 
@@ -17,7 +17,7 @@ set_predicate Row_splice_dense_formula_d / row_splice_dense_m (α B R V p q a) i
   ⟪∀ x, below_sat_l(B, R, B, x, a) → (∃ y, below_sat_l(B, R, B, y, x) ∧ (∀ z, row_splice_sat_l(α, y, p, z) →
     entry_sat_l(z, q, V)))⟫
 
-theorem row_splice_dense_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R V p q a : Term n) :
+theoremₛ row_splice_dense_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R V p q a : Term n) :
     Formula.satisfies ρ (row_splice_dense_m α B R V p q a) ↔
       Dense_d M (B.eval ρ) (R.eval ρ) (B.eval ρ)
         (fun c => ∀ w, Row_splice_d M (α.eval ρ) c (p.eval ρ) w → Entry_d M w (q.eval ρ) (V.eval ρ)) (a.eval ρ) := by
@@ -49,7 +49,7 @@ structure Row_link_d (I : kpair_convention_l.Interpretation M) (α B R D V : M.D
   tail : Row_tail_reg_d I α B R D V
 
 /-- 同一阶段的限制就是恒等投影；不需要原 ZF，只用现成的配对解释和外延性。 -/
-theorem row_link_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
+theoremₛ row_link_id_l (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b)
     {α B R} (O : Cond_order_d M B R B) (hrow : ∀ p, M.mem p B → Row_d M α p) :
     Row_link_d (kpair_interpretation_l M hE hP) α B R B R := by
   let I := kpair_interpretation_l M hE hP
@@ -77,7 +77,7 @@ theorem row_link_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
     exact (eq p a hp ha) ▸ (eq q b hq hb) ▸ hab
 
 /-- 两段实际阶段链接复合；新前缀先在中间阶段拼接，再保留上层尾部提升。 -/
-theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
+theoremₛ row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     (L : Cond_order_d M E W E) (hαβ : M.MemberSubset α β)
     (h : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D V E W) :
@@ -174,7 +174,7 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     balance [L.trans, k.splice_glb, hdd]
 
 /-- 规范前缀拼接确为原条件与新前缀的最大下界，适用于任意预序。 -/
-theorem row_splice_glb_l {I : kpair_convention_l.Interpretation M} {α B R D V p a q r u}
+theoremₛ row_splice_glb_l {I} {α B R D V p a q r u}
     (L : Cond_order_d M D V D) (h : Row_link_d I α B R D V)
     (hp : M.mem p D) (ha : M.IsRestrictionOf I a p α) (hq : M.mem q B) (hqa : Entry_d M q a R)
     (hr : Row_splice_d M α q p r) (hu : M.mem u D) :

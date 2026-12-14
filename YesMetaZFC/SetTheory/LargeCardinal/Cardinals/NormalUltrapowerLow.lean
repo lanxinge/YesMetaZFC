@@ -13,10 +13,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem nu_small_member_l {κ U X μ e : M.Domain}
+theoremₛ nu_small_member_l {κ U X μ e}
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (complete : Ed_complete_d κ κ U)
     (hμ : M.mem μ κ) (small : M.IsSetInjectionFromTo I e X μ)
-    {c : Nu_rep_m I κ} (constant : Nu_const_d I X c) (f : Nu_rep_m I κ) :
+    {c} (constant : Nu_const_d I X c) (f : Nu_rep_m I κ) :
     Nu_mem_d I U f c ↔ ∃ x, M.mem x X ∧ ∃ d : Nu_rep_m I κ,
       Nu_const_d I x d ∧ Nu_eq_d I U f d := by
   constructor
@@ -26,7 +26,7 @@ theorem nu_small_member_l {κ U X μ e : M.Domain}
       exact ⟨x, hx, c.function.2 ξ y X hy (constant ξ (hU.1.1 A hA ξ hξ)) ▸ hxy⟩
     obtain ⟨ξ, hξ⟩ := hU.2.1 A hA
     obtain_dep ⟨a, _, ha⟩ := values ξ hξ
-    obtain_dep ⟨R, range⟩ := ZF.exists_range_of_setFunction hZF I f.function f.domain
+    obtainₛ R, range := ⟪ranₛ(f.graph)⟫ via f.function, f.domain
     have fn : M.IsSetFunctionFromTo I f.graph κ R :=
       ⟨f.function, f.domain, fun ξ hξ => (f.total_l I hξ).imp fun x hx => ⟨(range x).mpr ⟨ξ, hx⟩, hx⟩⟩
     obtain_dep ⟨g, cut⟩ := mh_cut_exists_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fn) ha
@@ -43,10 +43,9 @@ theorem nu_small_member_l {κ U X μ e : M.Domain}
     have member : Nu_mem_d I U d c := (nu_const_atom_l I hU.1 hU.2.1 hd constant).mpr hx
     exact member.left_l I hU.1 (eq.symm_l I)
 
-theorem nu_small_pred_l {κ U X μ e : M.Domain}
-    (hU : FilterZF.Maximal_d (ℳ := M) κ U) (complete : Ed_complete_d κ κ U)
-    (hμ : M.mem μ κ) (small : M.IsSetInjectionFromTo I e X μ)
-    {q : Nu_raw_m I hU.1} (image : Nu_image_d I hU.1 X q) :
+theoremₛ nu_small_pred_l ..
+    (hU complete hμ small)
+    {q} (image : Nu_image_d I hU.1 X q) :
     ∀ p, nu_member_d I hU.1 p q ↔ ∃ x, M.mem x X ∧ Nu_image_d I hU.1 x p := by
   obtain ⟨c, hc, rfl⟩ := image
   intro p
@@ -57,11 +56,11 @@ theorem nu_small_pred_l {κ U X μ e : M.Domain}
     fun ⟨x, hx, d, hd, eq⟩ => ⟨x, hx, d, hd, (nu_class_eq_l I hU.1 f d).mp eq.symm⟩⟩
 
 /-- 同一可测见证实际给出每个低秩集合的小性，再读出全部前驱。 -/
-theorem nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x : M.Domain}
+theoremₛ nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x}
     (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
-    (hU : FilterZF.Maximal_d (ℳ := M) κ U) (hn : Ed_nonprincipal_d U)
-    (complete : Ed_complete_d κ κ U) (rank : V_d I κ V) (hx : M.mem x V)
-    {q : Nu_raw_m I hU.1} (image : Nu_image_d I hU.1 x q) :
+    (hU) (hn : Ed_nonprincipal_d U)
+    (complete) (rank : V_d I κ V) (hx : M.mem x V)
+    {q} (image : Nu_image_d I hU.1 x q) :
     ∀ p, nu_member_d I hU.1 p q ↔ ∃ y, M.mem y x ∧ Nu_image_d I hU.1 y p := by
   have measurable : Measurable_d I κ :=
     ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, hn, complete⟩
@@ -69,8 +68,8 @@ theorem nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x : M.Domain}
   obtain_dep ⟨α, W, hα, hW, hxW⟩ := (ZF.v_limit_mem_l I hZF rank regular.isLimitOrdinal.2.2 x).mp hx
   obtain_dep ⟨μ, hμ, e, he⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular
     (measurable.strong_limit_l I hZFC) hα hW
-  obtain_dep ⟨i, hi⟩ := ZF.exists_inclusionInjection hZF I ((v_transitive_l I hW) x hxW)
-  obtain_dep ⟨j, hj⟩ := ZF.exists_compositionInjection hZF I hi he
+  obtainₛ i, hi := ⟪x ↪ W⟫ using I via ((v_transitive_l I hW) x hxW)
+  obtainₛ j, hj := ⟪e ∘ i⟫ via hi, he
   balance [nu_small_pred_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

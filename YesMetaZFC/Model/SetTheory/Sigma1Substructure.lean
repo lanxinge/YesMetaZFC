@@ -19,17 +19,17 @@ structure S1_sub_d (X U : M.Domain) : Prop where
       (∀ i, (ρ.bound i).val = (η.bound i).val) →
       ((∃ x, φ.toUnarySchema.denote ρ x) ↔ ∃ y, φ.toUnarySchema.denote η y)
 
-theorem S1_sub_d.target_nonempty_l {X U : M.Domain} (h : S1_sub_d X U) : Nonempty {x : M.Domain // M.mem x U} :=
+theoremₛ S1_sub_d.target_nonempty_l {X U} (h : S1_sub_d X U) : Nonempty {x : M.Domain // M.mem x U} :=
   h.nonempty.elim fun x => ⟨⟨x.val, h.subset x.val x.property⟩⟩
 
-theorem S1_sub_d.refl_l {U : M.Domain} (hn : Nonempty {x : M.Domain // M.mem x U}) : S1_sub_d U U := by
+theoremₛ S1_sub_d.refl_l {U} (hn : Nonempty {x : M.Domain // M.mem x U}) : S1_sub_d U U := by
   refine ⟨fun _ h => h, hn, fun _ _ _ φ ρ η he => ?_⟩
   apply exists_congr
   intro x
   exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote φ.code)
     (funext (Fin.cases rfl (fun i => Subtype.ext (he i)))))
 
-theorem S1_sub_d.extensional_l (hE : Extensional M) {X U : M.Domain} (h : S1_sub_d X U)
+theoremₛ S1_sub_d.extensional_l (hE : Extensional M) .. (h)
     (hu : M.TransitiveSet U) : Mc_ext_d X := by
   intro a ha b hb same
   let N := rt_model_l X h.nonempty
@@ -46,7 +46,7 @@ theorem S1_sub_d.extensional_l (hE : Extensional M) {X U : M.Domain} (h : S1_sub
   exact congrArg Subtype.val eq
 
 /-- Σ₁ 存在见证的全域性沿初等子结构与实际坍塌图传输。 -/
-theorem Mc_map_d.total_pull_l {X U B F : M.Domain} (s : S1_sub_d X U) (h : Mc_map_d X B F)
+theoremₛ Mc_map_d.total_pull_l {X U B F} (s : S1_sub_d X U) (h : Mc_map_d X B F)
     (hB : Nonempty {x : M.Domain // M.mem x B}) {n} (φ : Delta0UnarySchema n)
     (ht : ∀ η : Env (rt_model_l U s.target_nonempty_l) n, ∃ y, φ.toUnarySchema.denote η y)
     (η : Env (rt_model_l B hB) n) : ∃ y, φ.toUnarySchema.denote η y := by

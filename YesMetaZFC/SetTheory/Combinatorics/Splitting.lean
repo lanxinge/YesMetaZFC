@@ -26,7 +26,7 @@ set_predicate Sp_s_d / sp_s_m (ω P κ) in M using I :=
   ⟪Sp_size_d(ω, P, κ) ∧ ∀ a ∈ κ, ¬ Sp_size_d(ω, P, a)⟫
 
 /-- 内部无限的自然数子集按自然顺序由 ω 枚举。 -/
-theorem sp_increasing_enum_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw : M.MemberSubset X ω)
+theoremₛ sp_increasing_enum_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw : M.MemberSubset X ω)
     (xi : ¬ Finite_d I ω X) :
     ∃ f, M.IsSetBijectionFromTo I f ω X ∧
       ∀ i j x y, M.mem i j → M.PairMember I i x f → M.PairMember I j y f → M.mem x y := by
@@ -39,7 +39,7 @@ theorem sp_increasing_enum_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw : 
     ⟨⟨⟨collapse.1, collapse.2.1, fun x xx => ((collapse.2.1 x).mp xx).imp fun i xi =>
       ⟨(range i).mpr ⟨x, xi⟩, xi⟩⟩, collapse.isSetInjective Z I hr⟩,
       fun i ia => ((range i).mp ia).imp fun x xi => ⟨(collapse.2.1 x).mpr ⟨i, xi⟩, xi⟩⟩
-  obtain ⟨f, ff, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I gg
+  obtainₛ f, ff, inv := ⟪invₛ(g)⟫ via gg
   have inc i j x y (ij : M.mem i j) (ix : M.PairMember I i x f) (jy : M.PairMember I j y f) : M.mem x y :=
     ((read x y).mp ((collapse.relation_iff_mem Z I hr ((inv i x).mp ix) ((inv j y).mp jy)).mpr ij)).2.2
   have eq : a = ω := by
@@ -47,7 +47,7 @@ theorem sp_increasing_enum_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw : 
     · exact eq
     · exact (xi ⟨a, aw, g, gg.1⟩).elim
     · obtain ⟨x, xx, wx⟩ := ff.1.1.2.2 ω wa
-      obtain ⟨f', hh⟩ := ZF.exists_restriction Z I f ω
+      obtainₛ f', hh := ⟪f ↾ ω⟫ using I
       have hf := hh.isSetFunctionFromTo ff.1.1 (ao.transitive ω wa)
       have inj : M.IsSetInjectionFromTo I f' ω x := ⟨⟨hf.1, hf.2.1, fun n nw =>
         (hf.2.2 n nw).imp fun y ny => ⟨inc n ω y x nw ((hh.2 n y).mp ny.2).2 wx, ny.2⟩⟩,
@@ -56,31 +56,30 @@ theorem sp_increasing_enum_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw : 
   exact ⟨f, eq ▸ ff, inc⟩
 
 /-- 内部无限的自然数子集与 ω 等势。 -/
-theorem sp_infinite_omega_l (Z : M.Models ZF) {ω X} (hw : M.IsOmega ω) (xw : M.MemberSubset X ω)
-    (xi : ¬ Finite_d I ω X) : M.Equinumerous I ω X :=
+theoremₛ sp_infinite_omega_l (Z) .. (hw xw xi) : M.Equinumerous I ω X :=
   (sp_increasing_enum_l I Z hw xw xi).imp fun _ h => h.1
 
 /-- 两个不同的行下标给出到 ω² 同一实际编码的两条不交行。 -/
-private theorem sp_row_l (Z : M.Models ZF) {ω P a} (hP : M.IsCartesianProduct I P ω ω) (ha : M.mem a ω) :
+private theoremₛ sp_row_l (Z) {ω P a} (hP : M.IsCartesianProduct I P ω ω) (ha : M.mem a ω) :
     ∃ f, M.IsSetInjectionFromTo I f ω P ∧ ∀ i p, M.PairMember I i p f → I.Codes p a i := by
   let φ := BinarySchema.orderedPairWithLeft 𝒞
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have r i p : φ.denote ρ i p ↔ I.Codes p a i := Formula.denote_orderedPairWithLeft_iff I ρ i p
-  obtain ⟨f, hf, h⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := P)
-    (fun i _ => (I.total a i).imp (fun p hp => (r i p).mpr hp))
-    (fun i _ p q hp hq => I.unique ((r i p).mp hp) ((r i q).mp hq))
-    (fun i p hi hp => (hP p).mpr ⟨a, ha, i, hi, (r i p).mp hp⟩)
-  have hp i p (hp : M.PairMember I i p f) : I.Codes p a i := (r i p).mp ((h i p).mp hp).2
+  obtainₛ f, hf, h := ⟪i ∈ ω ↦ p ∈ P | r(i, p)⟫ using I
+  case total => exact fun i _ => (I.total a i).imp (fun p hp => hp)
+  case unique => exact fun i _ p q hp hq => I.unique hp hq
+  case bound => exact fun i p hi hp => (hP p).mpr ⟨a, ha, i, hi, hp⟩
+  have hp i p (hp : M.PairMember I i p f) : I.Codes p a i := ((h i p).mp hp).2
   exact ⟨f, ⟨hf, fun i j p hi hj => (I.injective (hp i p hi) (hp j p hj)).2⟩, hp⟩
 
 /-- 任意内部无限自然数集都能被一个内部自然数子集分裂。 -/
-theorem sp_split_exists_l (Z : M.Models ZF) {ω X} (hω : M.IsOmega ω) (hX : M.MemberSubset X ω)
+theoremₛ sp_split_exists_l (Z) {ω X} (hω) (hX : M.MemberSubset X ω)
     (hi : ¬ Finite_d I ω X) : ∃ A, M.MemberSubset A ω ∧ Sp_split_d I ω X A := by
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ P, hP := ⟪ω × ω⟫ using I
   have le : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   obtain ⟨d, hd⟩ := ZF.countable_product_l I Z hω le le hP
   obtain ⟨f, hf⟩ := sp_infinite_omega_l I Z hω hX hi
-  obtain ⟨g, hg, comp⟩ := ZF.exists_compositionFunction Z I hd.1 hf.1.1
+  obtainₛ g, hg, comp := ⟪f ∘ d⟫ via hd.1, hf.1.1
   have ig : M.IsSetInjective I g := by
     intro p q x hp hq
     obtain ⟨_, i, hpi, hix⟩ := (comp p x).mp hp
@@ -91,8 +90,8 @@ theorem sp_split_exists_l (Z : M.Models ZF) {ω X} (hω : M.IsOmega ω) (hX : M.
   have range c (hc : M.mem c ω) : ∃ T, M.MemberSubset T X ∧ ¬ Finite_d I ω T ∧
       ∀ x, M.mem x T ↔ ∃ p i, I.Codes p c i ∧ M.mem i ω ∧ M.PairMember I p x g := by
     obtain ⟨e, he, row⟩ := sp_row_l I Z hP hc
-    obtain ⟨r, hr, map⟩ := ZF.exists_compositionFunction Z I he.1 hg
-    obtain ⟨T, hT⟩ := ZF.exists_range_of_setFunction Z I hr.1 hr.2.1
+    obtainₛ r, hr, map := ⟪g ∘ e⟫ via he.1, hg
+    obtainₛ T, hT := ⟪ranₛ(r)⟫
     have rT x : M.mem x T ↔ ∃ p i, I.Codes p c i ∧ M.mem i ω ∧ M.PairMember I p x g := by
       refine (hT x).trans ⟨fun ⟨i, hi⟩ => ?_, fun ⟨p, i, hp, hi, hx⟩ => ?_⟩
       · obtain ⟨hiω, p, hp, hx⟩ := (map i x).mp hi
@@ -124,7 +123,7 @@ theorem sp_split_exists_l (Z : M.Models ZF) {ω X} (hω : M.IsOmega ω) (hX : M.
     exact hnB (ZF.finite_subset_l I Z hU (fun x hx => (h x (hB x hx)).resolve_left (dis x hx)))
 
 /-- 取能承载分裂族的最小内部序数，所得序数为基数。 -/
-theorem sp_s_exists_l (Z : M.Models ZFC) {ω P} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω) :
+theoremₛ sp_s_exists_l (Z : M.Models ZFC) {ω P} (hω) (hP : M.IsPowerSetOf P ω) :
     ∃ κ, M.IsCardinal I κ ∧ Sp_s_d I ω P κ ∧ M.CardinalLessOrEqual I κ P := by
   let z := ZFC.models_zf_l Z
   obtain ⟨α, f, o, hf, ho⟩ := ZFC.ordinal_enum_l Z I P
@@ -147,17 +146,17 @@ theorem sp_s_exists_l (Z : M.Models ZFC) {ω P} (hω : M.IsOmega ω) (hP : M.IsP
   have e := ha.2.symm z I
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP z) hκ ha.1.1 with rfl | h | h
   · obtain ⟨i, hi⟩ := ha.2
-    obtain ⟨j, hj⟩ := ZF.exists_inclusionInjection z I hF
+    obtainₛ j, hj := ⟪F ↪ P⟫ using I via hF
     balance [ZF.exists_compositionInjection, hi.1]
   · obtain ⟨i, hi⟩ := ha.2
-    obtain ⟨j, hj⟩ := ZF.exists_inclusionInjection z I (ha.1.1.transitive κ h)
-    obtain ⟨k, hk⟩ := ZF.exists_inclusionInjection z I hF
-    obtain ⟨l, hl⟩ := ZF.exists_compositionInjection z I hj hi.1
+    obtainₛ j, hj := ⟪κ ↪ a⟫ using I via (ha.1.1.transitive κ h)
+    obtainₛ k, hk := ⟪F ↪ P⟫ using I via hF
+    obtainₛ l, hl := ⟪i ∘ j⟫ via hj, hi.1
     balance [ZF.exists_compositionInjection]
   · exact (hmin a h ⟨F, hF, hs, e.imp fun _ h => h.1⟩).elim
 
 /-- 小于分裂数的族留下一个同时未被分裂的无限自然数集。 -/
-theorem sp_small_unsplit_l {ω P κ F a} (hκ : Sp_s_d I ω P κ) (ha : M.mem a κ)
+theoremₛ sp_small_unsplit_l {ω P κ F a} (hκ : Sp_s_d I ω P κ) (ha : M.mem a κ)
     (hF : M.MemberSubset F P) (hs : M.CardinalLessOrEqual I F a) :
     ∃ X, M.MemberSubset X ω ∧ ¬ Finite_d I ω X ∧ ∀ A, M.mem A F → ¬ Sp_split_d I ω X A := by
   classical
@@ -172,12 +171,12 @@ private set_predicate Sp_preimage_d / sp_preimage_m (f A B) in M using I :=
 private set_predicate Sp_preimages_d / sp_preimages_m (f F B) in M using I :=
   ⟪∃ A ∈ F, Sp_preimage_d(f, A, B)⟫
 
-private theorem sp_image_l (Z : M.Models ZF) {ω X f Y} (hf : M.IsSetInjectionFromTo I f ω X)
+private theoremₛ sp_image_l (Z : M.Models ZF) {ω X f Y} (hf : M.IsSetInjectionFromTo I f ω X)
     (hY : M.MemberSubset Y ω) : ∃ T, M.Equinumerous I Y T ∧
       ∀ x, M.mem x T ↔ ∃ i, M.mem i Y ∧ M.PairMember I i x f := by
-  obtain ⟨g, hg⟩ := ZF.exists_restriction Z I f Y
+  obtainₛ g, hg := ⟪f ↾ Y⟫ using I
   have gf := hg.isSetFunctionFromTo hf.1 hY
-  obtain ⟨T, hT⟩ := ZF.exists_range_of_setFunction Z I gf.1 gf.2.1
+  obtainₛ T, hT := ⟪ranₛ(g)⟫
   have tf : M.IsSetFunctionFromTo I g Y T := ⟨gf.1, gf.2.1, fun x hx =>
     (gf.2.2 x hx).imp fun y hy => ⟨(hT y).mpr ⟨x, hy.2⟩, hy.2⟩⟩
   exact ⟨T, ⟨g, ⟨tf, fun x y z hx hy => hf.2 x y z ((hg.2 x z).mp hx).2 ((hg.2 y z).mp hy).2⟩,
@@ -185,32 +184,23 @@ private theorem sp_image_l (Z : M.Models ZF) {ω X f Y} (hf : M.IsSetInjectionFr
     fun x => (hT x).trans (exists_congr fun i => hg.2 i x)⟩
 
 /-- 小于分裂数的族在任意给定无限集内都留下共同未分裂集。 -/
-theorem sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω : M.IsOmega ω)
+theoremₛ sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω)
     (hP : M.IsPowerSetOf P ω) (hκ : M.IsOrdinal κ) (hs : Sp_s_d I ω P κ)
     (ha : M.mem a κ) (hsmall : M.CardinalLessOrEqual I F a)
-    (hX : M.MemberSubset X ω) (hi : ¬ Finite_d I ω X) :
+    (hX hi) :
     ∃ Y, M.MemberSubset Y X ∧ ¬ Finite_d I ω Y ∧ ∀ A, M.mem A F → ¬ Sp_split_d I ω Y A := by
   let K := ZF.modelsKP Z
   obtain ⟨f, hf⟩ := sp_infinite_omega_l I Z hω hX hi
-  let φ : UnarySchema 2 := {code := closedₛ (sp_preimages_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push F
-  obtain ⟨G, hG⟩ := ZF.separation_exists_d Z φ ρ P
-  have read B : M.mem B G ↔ M.mem B P ∧ Sp_preimages_d I f F B :=
-    (hG B).trans (and_congr_right fun _ => by exact readₛ sp_preimages_sat_l I _ _ _ _)
+  obtainₛ G, read := ⟪B ∈ P | Sp_preimages_d(f, F, B)⟫ using I
   let ψ : BinarySchema 1 := {code := closedₛ (sp_preimage_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   let η : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   have sat A B : ψ.denote η A B ↔ Sp_preimage_d I f A B := readₛ sp_preimage_sat_l I _ _ _ _
   obtain ⟨g, hg, hgr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := F) (target := G) (by
     intro A _
-    let θ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 1)
-      (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)))}
-    let ρ := η.push A
-    obtain ⟨B, hB⟩ := ZF.separation_exists_d Z θ ρ ω
-    have r i : θ.denote ρ i ↔ ∃ x, M.mem x A ∧ M.PairMember I i x f := by
-      simp only [θ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_orderedPairMem_iff I]
-      rfl
-    exact ⟨B, (sat A B).mpr (fun i => (hB i).trans ⟨fun h => (r i).mp h.2,
-      fun ⟨x, hx, h⟩ => ⟨hf.1.1.input_mem_of_pairMember h, (r i).mpr ⟨x, hx, h⟩⟩⟩)⟩) (by
+    obtainₛ B, hB := ⟪i ∈ ω | ∃ x ∈ A, ⟨i, x⟩[_] ∈ f⟫ using I
+    exact ⟨B, (sat A B).mpr (fun i => (hB i).trans ⟨fun h => h.2,
+      fun ⟨x, hx, h⟩ => ⟨hf.1.1.input_mem_of_pairMember h, ⟨x, hx, h⟩⟩⟩)⟩) (by
     intro A _ B D hB hD
     exact Z.1.eq_of_same_members B D (fun i => (((sat A B).mp hB) i).trans (((sat A D).mp hD) i).symm)) (by
     intro A B hA hB
@@ -235,7 +225,7 @@ theorem sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω : M.IsOmega
         fun hA => ⟨y, hA, h⟩⟩
     have image K' (hK : Finite_d I ω K') : ∃ T, Finite_d I ω T ∧ ∀ i y,
         M.mem i K' → M.PairMember I i y f → M.mem y T := by
-      obtain ⟨D, hD⟩ := KP.intersection_exists_d K K' ω
+      obtainₛ D, hD := ⟪z ∈ K' | z ∈ ω⟫
       obtain ⟨T, h, tr⟩ := sp_image_l I Z hf.1 (fun x hx => ((hD x).mp hx).2)
       obtain ⟨n, hn, d, hd⟩ := ZF.finite_subset_l I Z hK (fun x hx => ((hD x).mp hx).1)
       obtain ⟨j, hj⟩ := h.symm Z I

@@ -20,14 +20,14 @@ noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureSyntaxStage.expansion hℳ
 
-theorem pairing (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
+theoremₛ pairing (hℳ : Theory.Models ℳ theory) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     membership ℳ ((E hℳ).function .godelPairing (.cons left (.cons right .nil))) (omega hℳ) := by
   have hGraph := ((PureSyntaxStage.realizes hℳ).function .godelPairing (.cons left (.cons right .nil)) _).mpr rfl
   have hSpec := (PureGodelPairing.agrees hℳ hLeft hRight _).mp hGraph
   exact ((PureGodelPairing.specification_correct hℳ left right _).mp hSpec).1
 
-theorem numeral (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ numeral (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (number : Nat) :
     membership ℳ ((finite_numeral_term number).eval env) (omega hℳ) := by
   induction number with
@@ -40,8 +40,8 @@ theorem numeral (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     rw [PureSyntaxOperator.succ_eq hℳ]
     balance [succ_mem]
 
-theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (payload : SetTerm bound free)
+theoremₛ raw_node (hℳ) ..
+    (env) (tag : StructuralCodeTag) (payload : SetTerm bound free)
     (hPayload : membership ℳ (payload.eval env) (omega hℳ)) :
     membership ℳ ((structural_raw_node_code_term tag payload).eval env) (omega hℳ) := by
   change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor
@@ -49,8 +49,8 @@ theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
   rw [PureSyntaxOperator.succ_eq hℳ]
   balance [succ_mem, pairing, numeral]
 
-theorem field_list (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (fields : List (SetTerm bound free))
+theoremₛ field_list (hℳ) ..
+    (env) (fields : List (SetTerm bound free))
     (hFields : ∀ field ∈ fields, membership ℳ (field.eval env) (omega hℳ)) :
     membership ℳ ((structural_list_code_term fields).eval env) (omega hℳ) := by
   induction fields with
@@ -59,31 +59,30 @@ theorem field_list (hℳ : Theory.Models ℳ theory) {bound free : SortContext S
     apply raw_node hℳ env .listCons
     exact pairing hℳ (hFields head (by simp)) (ih (fun field hField => hFields field (by simp [hField])))
 
-theorem node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (fields : List (SetTerm bound free))
-    (hFields : ∀ field ∈ fields, membership ℳ (field.eval env) (omega hℳ)) :
+theoremₛ node (hℳ) ..
+    (env tag fields hFields) :
     membership ℳ ((structural_node_code_term tag fields).eval env) (omega hℳ) := by
   balance [raw_node, field_list]
 
-theorem unary (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (body : SetTerm bound free)
+theoremₛ unary (hℳ) ..
+    (env tag) (body : SetTerm bound free)
     (hBody : membership ℳ (body.eval env) (omega hℳ)) :
     membership ℳ ((structural_node_code_term tag [body]).eval env) (omega hℳ) :=
   node hℳ env tag [body] (by simpa using hBody)
 
-theorem binary (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (left right : SetTerm bound free)
+theoremₛ binary (hℳ) ..
+    (env tag) (left right : SetTerm bound free)
     (hLeft : membership ℳ (left.eval env) (omega hℳ)) (hRight : membership ℳ (right.eval env) (omega hℳ)) :
     membership ℳ ((structural_node_code_term tag [left,right]).eval env) (omega hℳ) :=
   node hℳ env tag [left,right] (by simpa using And.intro hLeft hRight)
 
-theorem term_at (hℳ : Theory.Models ℳ theory) (depth code : Carrier ℳ)
+theoremₛ term_at (hℳ) (depth code : Carrier ℳ)
     (hCode : (E hℳ).relation .isTermCodeAt (.cons depth (.cons code .nil))) :
     membership ℳ code (omega hℳ) :=
   (PureSyntaxOperator.condition_bounded hℳ .term
     ((PureSyntaxFixedPoint.equation hℳ .term depth (zero hℳ) code).mp hCode)).2.2
 
-theorem formula_at (hℳ : Theory.Models ℳ theory) (depth code : Carrier ℳ)
+theoremₛ formula_at (hℳ depth code)
     (hCode : (E hℳ).relation .isFormulaCodeAt (.cons depth (.cons code .nil))) :
     membership ℳ code (omega hℳ) :=
   (PureSyntaxOperator.condition_bounded hℳ .formula

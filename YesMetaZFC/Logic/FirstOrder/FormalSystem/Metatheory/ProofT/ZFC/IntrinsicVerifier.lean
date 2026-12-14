@@ -34,7 +34,7 @@ noncomputable def formula_condition_template : FormulaTemplate.Unary where
   body := formula_payload_condition
     (.fvar .here : SetOpenTerm [SetSort.set])
 
-theorem formula_condition_template_delta0 :
+theoremₛ formula_condition_template_delta0 :
     Formula.IsDelta0 set_levy_bound
       formula_condition_template.body := by
   simpa [formula_condition_template] using
@@ -47,7 +47,7 @@ noncomputable def checked_verifier_for
     fixed_table branches
     formula_condition_template logical_condition_template
 
-theorem checked_verifier_for_formula_condition_body_delta0
+theoremₛ checked_verifier_for_formula_condition_body_delta0
     (branches : List (BoundedBinaryBranch schema_free)) :
     Formula.IsDelta0 set_levy_bound
       (checked_verifier_for branches).formula_condition.body := by
@@ -55,8 +55,8 @@ theorem checked_verifier_for_formula_condition_body_delta0
     formula_condition_template.body
   exact formula_condition_template_delta0
 
-theorem checked_verifier_for_condition_body_delta0
-    (branches : List (BoundedBinaryBranch schema_free)) :
+theoremₛ checked_verifier_for_condition_body_delta0
+    (branches) :
     Formula.IsDelta0 set_levy_bound
       (checked_verifier_for branches).condition.body := by
   change Formula.IsDelta0 set_levy_bound
@@ -85,9 +85,9 @@ theorem checked_verifier_for_condition_body_delta0
       Formula.IsDelta0.disj hFixed hSchema
   exact hTemplate
 
-theorem checked_verifier_for_condition_body_neg
+theoremₛ checked_verifier_for_condition_body_neg
     {T : SetTheory}
-    (branches : List (BoundedBinaryBranch schema_free))
+    (branches)
     {Γ : Context signature IntrinsicCertificateTable.binary_free}
     (hFixedReject :
       Γ ⊢ₘ[T] ¬ₘ
@@ -110,8 +110,8 @@ theorem checked_verifier_for_condition_body_neg
         (certificate_slot : SetOpenTerm IntrinsicCertificateTable.binary_free))
   balance [IntrinsicSchema.disj_neg, bounded_binary_condition_list_neg]
 
-theorem checked_verifier_for_logical_condition_body_delta0
-    (branches : List (BoundedBinaryBranch schema_free)) :
+theoremₛ checked_verifier_for_logical_condition_body_delta0
+    (branches) :
     Formula.IsDelta0 set_levy_bound
       (checked_verifier_for branches).logical_condition.body := by
   change Formula.IsDelta0 set_levy_bound
@@ -132,16 +132,16 @@ noncomputable def delta0_checked_verifier_for
 noncomputable def checked_verifier : CheckedVerifier :=
   checked_verifier_for schema_branches
 
-theorem checked_verifier_formula_condition_body_delta0 :
+theoremₛ checked_verifier_formula_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
       checked_verifier.formula_condition.body := by
   balance [checked_verifier_for_formula_condition_body_delta0]
 
-theorem checked_verifier_condition_body_delta0 :
+theoremₛ checked_verifier_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
       checked_verifier.condition.body := by balance [checked_verifier_for_condition_body_delta0]
 
-theorem checked_verifier_logical_condition_body_delta0 :
+theoremₛ checked_verifier_logical_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
       checked_verifier.logical_condition.body := by
   balance [checked_verifier_for_logical_condition_body_delta0]
@@ -152,17 +152,17 @@ noncomputable def delta0_checked_verifier : Delta0CheckedVerifier :=
 noncomputable def replacement_checked_verifier : CheckedVerifier :=
   checked_verifier_for replacement_schema_branches
 
-theorem replacement_checked_verifier_formula_condition_body_delta0 :
+theoremₛ replacement_checked_verifier_formula_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
       replacement_checked_verifier.formula_condition.body := by
   balance [checked_verifier_for_formula_condition_body_delta0]
 
-theorem replacement_checked_verifier_condition_body_delta0 :
+theoremₛ replacement_checked_verifier_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
       replacement_checked_verifier.condition.body := by
   balance [checked_verifier_for_condition_body_delta0]
 
-theorem replacement_checked_verifier_logical_condition_body_delta0 :
+theoremₛ replacement_checked_verifier_logical_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
       replacement_checked_verifier.logical_condition.body := by
   balance [checked_verifier_for_logical_condition_body_delta0]

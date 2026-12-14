@@ -17,7 +17,7 @@ local_alias "I" => kp_pair_l hKP
 local_alias "J" => rt_pair_l (Fs_read_d.transitive source) nx (And.left hKP) (Fs_read_d.pair source)
 include source
 
-theorem Fs_read_d.fseq_read_l (w A E : (N).Domain) (hw : w.val = ω) :
+theoremₛ Fs_read_d.fseq_read_l (w A E : (N).Domain) (hw : w.val = ω) :
     Fseq_space_d J w A E ↔ Fseq_space_d I ω A.val E.val := by
   have fn (f n : (N).Domain) := rt_function_from_l source.transitive nx hKP.1
     (KP.exists_pair hKP) source.pair f n A
@@ -39,7 +39,7 @@ theorem Fs_read_d.fseq_read_l (w A E : (N).Domain) (hw : w.val = ω) :
     refine (seq f.val).trans ⟨fun ⟨n, hn, ff⟩ => ?_, fun ⟨n, hn, ff⟩ => ⟨n.val, hw ▸ hn, (fn f n).mp ff⟩⟩
     exact ⟨⟨n, source.transitive ω source.omega_mem n hn⟩, hw.symm ▸ hn, (fn f _).mpr ff⟩
 
-theorem Fs_read_d.pool_sat_l {d} (ρ : Env N d) (o n U D : Term d) (hw : (o.eval ρ).val = ω) :
+theoremₛ Fs_read_d.pool_sat_l {d} (ρ : Env N d) (o n U D : Term d) (hw : (o.eval ρ).val = ω) :
     Formula.satisfies ρ (tt_pool_m o n U D) ↔
       ∃ A E, M.mem A X ∧ M.mem E X ∧ Tn_names_d (n.eval ρ).val (U.eval ρ).val A ∧
         Fseq_space_d I ω A E ∧ M.IsCartesianProduct I (D.eval ρ).val ω E := by
@@ -63,7 +63,7 @@ theorem Fs_read_d.pool_sat_l {d} (ρ : Env N d) (o n U D : Term d) (hw : (o.eval
 
 omit source in
 /-- 相对极限秩段自动回收完整查询域及其两份原见证。 -/
-theorem Ep_source_d.pool_rank_l (hZF : M.Models ZF) {ω κ K Z R α V n U D : M.Domain}
+theoremₛ Ep_source_d.pool_rank_l (hZF : M.Models ZF) {ω κ K Z R α V n U D}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z R) (hV : M.mem V Z) (rank : Vr_d Z α V)
     (hα : M.IsLimitOrdinal α) (hw : M.mem ω V) (hn : M.mem n V) (hU : M.mem U V)
     (pool : Tt_pool_d (kp_pair_l (ZF.modelsKP hZF)) ω n U D) :

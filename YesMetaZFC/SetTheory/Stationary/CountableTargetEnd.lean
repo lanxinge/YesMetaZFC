@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableCaptureHull
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinLowImage
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # ST8 的同一目标端延伸与捕获见证
 
@@ -16,7 +16,7 @@ variable {M : Structure.{u}}
 set_predicate Ch_end_d / ch_end_m (K P Z Y) in M :=
   ⟪(∀ x ∈ Y, x ∈ P → x ∈ Z ∧ x ∈ K) ∧ (∀ x ∈ Z, x ∈ K → x ∈ Y ∧ x ∈ P)⟫
 
-theorem ch_end_delta_l {d} (K P Z Y : Term d) : (ch_end_m K P Z Y).IsDelta0 :=
+theoremₛ ch_end_delta_l {d} (K P Z Y : Term d) : (ch_end_m K P Z Y).IsDelta0 :=
   .conj (.forallMem _ (.imp (.mem ..) (.conj (.mem ..) (.mem ..))))
     (.forallMem _ (.imp (.mem ..) (.conj (.mem ..) (.mem ..))))
 
@@ -25,14 +25,14 @@ local_alias "ZF₀" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 构造坏壳反证所需的真实目标内见证；不预设目标中已经有端延伸壳。 -/
-theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ i κ' : M.Domain}
+theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ i κ'}
     (hω : M.IsOmega ω) (regular : M.IsRegularCardinal I χ) (above : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hwX : M.mem ω X) (smallX : M.CardinalLessOrEqual I X ω)
     (strong : Wd_closed_strength_d ZF₀ ω κ L V R₀ A₀ V₀ N S₀ B₀ i κ')
     (rank : V_d I δ V) (limit : M.IsLimitOrdinal δ)
     (rankV : V_d I L V₀) (limitL : M.IsLimitOrdinal L) (hκL : M.mem κ L)
-    {K U U' Z q e T u C Q D F G b t E : M.Domain}
+    {K U U' Z q e T u C Q D F G b t E}
     (rankK : V_d I κ K) (power : M.IsPowerSetOf U K) (imageU : Rd_entry_d U U' i)
     (trace : Sp_inter_d U X Z) (restrict : M.IsRestrictionOf I q i U) (hqX : M.mem q X)
     (target : Smem_d I e U' T) (skolem : Ssk_d I ω e U' u C Q D F G)
@@ -66,7 +66,7 @@ theorem ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ 
   -- 可数像逐点回到 X；只用属于 X 的限制图 q，无须整个嵌入图属于 X。
   obtain_dep ⟨j,ji⟩ := smallX
   have small {A} (ax : M.MemberSubset A X) : M.CardinalLessOrEqual I A ω := by
-    obtain_dep ⟨k,ki⟩ := ZF.exists_inclusionInjection ZF₀ I ax
+    obtainₛ k, ki := ⟪A ↪ X⟫ using I via ax
     balance [ZF.exists_compositionInjection ZF₀]
   obtain_dep ⟨Z',hZ'N,imageZ⟩ := map.1.1.2.2 Z hZV
   obtain_dep ⟨K',hK'N,imageK⟩ := map.1.1.2.2 K hKV

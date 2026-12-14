@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部有限列的末项编码
 
@@ -20,7 +20,7 @@ set_predicate fseq_end_native_d / fseq_end_m (ω F f p) in M using I satisfies f
     Formula.satisfies_isSuccessor_iff(x4, x5) ∧ Formula.satisfies_isSequenceOfLength_iff(f, x5) ∧
     Formula.satisfies_isRestriction_iff(f, F, x5) ∧ Formula.satisfies_orderedPairMem_iff(x5, p, F)⟫
 
-theorem fseq_end_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F f p : Term d) :
+theoremₛ fseq_end_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F f p : Term d) :
     Formula.satisfies ρ (fseq_end_m (𝒞 := 𝒞) ω F f p) ↔
       Fseq_end_d I (ω.eval ρ) (F.eval ρ) (f.eval ρ) (p.eval ρ) := by
   simp only [fseq_end_m, Fseq_end_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -36,7 +36,7 @@ theorem fseq_end_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F f p : Term 
     fun h => ⟨h.source.1, h.source.2, h.predecessor_mem_omega, h.length_successor,
       h.prefix_sequence.2, h.prefix_restriction, h.last_value⟩⟩
 
-theorem fseq_end_unique_l (hE : Extensional M) {ω F f p g q}
+theoremₛ fseq_end_unique_l (hE) {ω F f p g q}
     (h : Fseq_end_d I ω F f p) (k : Fseq_end_d I ω F g q) : f = g ∧ p = q := by
   obtain_dep ⟨n, m, h⟩ := h
   obtain_dep ⟨n', m', k⟩ := k
@@ -45,8 +45,8 @@ theorem fseq_end_unique_l (hE : Extensional M) {ω F f p g q}
   exact (h.components_unique hE k).2
 
 /-- 相同前缀和末项决定唯一的内部有限列；长度也从前缀图中恢复。 -/
-theorem fseq_end_rebuild_l (hE : Extensional M) {ω F G f p}
-    (h : Fseq_end_d I ω F f p) (k : Fseq_end_d I ω G f p) : F = G := by
+theoremₛ fseq_end_rebuild_l (hE) {ω F G f p}
+    (h) (k : Fseq_end_d I ω G f p) : F = G := by
   obtain_dep ⟨n, m, h⟩ := h
   obtain_dep ⟨n', m', k⟩ := k
   have hm := h.prefix_sequence.length_unique hE k.prefix_sequence
@@ -56,7 +56,7 @@ theorem fseq_end_rebuild_l (hE : Extensional M) {ω F G f p}
   balance [h.sequence_unique_of_components]
 
 /-- 追加一项保留前缀中的每个有序对；不需要自然数归纳或集合论公理。 -/
-theorem Fseq_end_d.subset_l {ω F f a : M.Domain} (h : Fseq_end_d I ω F f a) :
+theoremₛ Fseq_end_d.subset_l {ω F f a} (h : Fseq_end_d I ω F f a) :
     M.MemberSubset f F := by
   obtain_dep ⟨n, m, h⟩ := h
   intro p hp
@@ -65,7 +65,7 @@ theorem Fseq_end_d.subset_l {ω F f a : M.Domain} (h : Fseq_end_d I ω F f a) :
   exact (I.unique pair code).symm ▸ hq
 
 /-- 末项分解逐点给出旧图与唯一新增坐标。 -/
-theorem Fseq_end_d.entries_l (hE : Extensional M) {ω F f a n : M.Domain}
+theoremₛ Fseq_end_d.entries_l (hE) {ω F f a n}
     (end' : Fseq_end_d I ω F f a) (domain : M.IsDomainOf I n f) (i x : M.Domain) :
     M.PairMember I i x F ↔ M.PairMember I i x f ∨ (i = n ∧ x = a) := by
   obtain_dep ⟨m,k,d⟩ := end'
@@ -83,7 +83,7 @@ theorem Fseq_end_d.entries_l (hE : Extensional M) {ω F f a n : M.Domain}
     · exact d.last_value
 
 /-- 将一项追加到内部有限参数列；新增图仍取值于同一集合。 -/
-theorem ZF.fseq_end_exists_l (hZF : M.Models ZF) {ω n f X p} (hω : M.IsOmega ω)
+theoremₛ ZF.fseq_end_exists_l (hZF : M.Models ZF) {ω n f X p} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hf : M.IsSetFunctionFromTo I f n X) (hp : M.mem p X) :
     ∃ m F, M.mem m ω ∧ M.IsSetFunctionFromTo I F m X ∧ Fseq_end_d I ω F f p := by
   obtain_dep ⟨m, hm, hmω⟩ := hω.1.2 n hn

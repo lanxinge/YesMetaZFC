@@ -8,7 +8,7 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}}
 
-private theorem mh_replace_sat_l (ext : Extensional M) {n} (ρ : Env M n) (φ : BinarySchema n) :
+private theoremₛ mh_replace_sat_l (ext : Extensional M) {n} (ρ : Env M n) (φ : BinarySchema n) :
     Formula.satisfies ρ (Axioms.Schema.replacementCore φ) ↔
       (∀ x y z, φ.denote ρ x y → φ.denote ρ x z → y = z) →
       ∀ a, ∃ B, ∀ y, M.mem y B ↔ ∃ x, M.mem x a ∧ φ.denote ρ x y := by
@@ -39,7 +39,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 先分离出定义域，再收集输出并在收集界内取精确像集。 -/
-theorem mh_h_sigma1_replacement_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_h_sigma1_replacement_l {ω θ K c R} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (src : Smem_d I c K R) :
     Mh_sigma1_replacement_d (smdl_structure_l I (R := R) src.1.2.1) := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -66,9 +66,8 @@ theorem mh_h_sigma1_replacement_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
   exact unique x v y xv xy ▸ vB
 
 /-- 同一原生替换实例逐句送过坍塌。 -/
-theorem mh_collapse_sigma1_replacement_l {ω θ K c R N d S j : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ)
-    (hK : H_d I θ K) (dst : Smem_d I c K R) (src : Smem_d I d N S)
+theoremₛ mh_collapse_sigma1_replacement_l {ω θ K c R N d S j}
+    (hw lim wθ hK) (dst : Smem_d I c K R) (src : Smem_d I d N S)
     (map : Smap_d I ω d c N K j) : Mh_sigma1_replacement_d (smdl_structure_l I (R := S) src.1.2.1) :=
   fun φ sigma => mh_collapse_sentence_l CM hw dst src map _ (mh_h_sigma1_replacement_l CM hw lim wθ hK dst φ sigma)
 

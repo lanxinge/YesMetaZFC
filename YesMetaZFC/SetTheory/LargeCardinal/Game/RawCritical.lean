@@ -30,7 +30,7 @@ end
 variable (hZF : M.Models ZF)
 local_alias "K" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.prefix_l {X R w η C Ω z k p A B t : M.Domain}
+theoremₛ Tg_context_d.prefix_l {X R w η C Ω z k p A B t}
     (context : Tg_context_d K w X R η C) (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l K (R := R) nx))
     (nc : Nonempty {x : (smdl_structure_l K (R := R) nx).Domain //
@@ -76,7 +76,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k A f : M.Domain}
+theoremₛ Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k A f}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I Ω c d X Y j) (ext : Rf_ext_d I X R) (ext' : Rf_ext_d I Y S)
     (source : Rr_layer_d I Ω X R w z) (target : Rr_layer_d I Ω Y S w' z')
@@ -160,19 +160,18 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 根内已有的秩对象实际生成成员载体，字母载体保留原初始化给出的那一份。 -/
-theorem tg_root_cut_l {c X R w γ B a A : M.Domain}
+theoremₛ tg_root_cut_l {c X R w γ B a A}
     (model : Smdl_d I c X R) (rank : Rr_rank_d I X R γ B)
     (limit : Rr_truth_d I X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => γ))
     (omega : Rd_entry_d w B R) (alphabet : Rd_entry_d a B R)
     (letters : ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a R) :
     ∃ D, Tg_root_cut_d I c X R w γ B a D A := by
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases B (fun _ => R),fun _ => X⟩ X
+  obtainₛ D, ds := ⟪x ∈ X | rd_entry0_sat_l(x, B, R)⟫
   exact_pack ⟨D,model,rank,limit,omega,alphabet,
-    fun x => (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..),letters⟩
+    ds,letters⟩
 
 /-- 原切片的向下闭包只读取给定秩证书及原生 KP。 -/
-theorem Tg_root_cut_d.down_l {c X R w γ B a D A : M.Domain}
+theoremₛ Tg_root_cut_d.down_l {c X R w γ B a D A}
     (cut : Tg_root_cut_d I c X R w γ B a D A)
     (hN : (smdl_structure_l I (R := R) cut.model.2.1).Models KP) :
     ∀ x y, M.mem x D → Rd_entry_d y x R → M.mem y D := by
@@ -185,12 +184,11 @@ theorem Tg_root_cut_d.down_l {c X R w γ B a D A : M.Domain}
   exact (cut.carrier y).mpr ⟨yy,(v_transitive_l (kp_pair_l hN) rank) ⟨x,xx.1⟩ xx.2 ⟨y,yy⟩ hy⟩
 
 /-- 同一个根恒等图的限制给出首切片；端点由成员实现而非 γ 的图像定义。 -/
-theorem Tg_root_cut_d.identity_l {c X R w γ B a D A C q : M.Domain}
-    (cut : Tg_root_cut_d I c X R w γ B a D A)
-    (hN : (smdl_structure_l I (R := R) cut.model.2.1).Models KP)
+theoremₛ Tg_root_cut_d.identity_l {c X R w γ B a D A C q}
+    (cut hN)
     (function : M.IsSetFunction I q) (fixed : ∀ x, M.mem x X → Rd_entry_d x x q)
     (member : M.mem C X) : ∃ t, Tg_root_slice_d I X R γ D C X R C q γ B t := by
-  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I q D
+  obtainₛ t, rest := ⟪q ↾ D⟫ using I
   have graph x y : Rd_entry_d x y t ↔ M.mem x D ∧ y = x := (rest.2 x y).trans
     ⟨fun ⟨hx,hxy⟩ => ⟨hx,function.2 x y x hxy (fixed x ((cut.carrier x).mp hx).1)⟩,
       fun ⟨hx,eq⟩ => ⟨hx,eq.symm ▸ fixed x ((cut.carrier x).mp hx).1⟩⟩
@@ -227,11 +225,11 @@ theorem Tg_root_cut_d.identity_l {c X R w γ B a D A C q : M.Domain}
       exact ((graph x y).mp hxy).2.symm ▸ hx
 
 /-- 完整关系切片把同一根图限制为原字母载体到当前原生字母的实际双射。 -/
-theorem Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q γ V t b : M.Domain}
+theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q γ V t b}
     (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ a D A)
     (hN : (smdl_structure_l I (R := R₀) cut.model.2.1).Models KP)
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D C₀ X R C q γ V t)
-    (function : M.IsSetFunction I q) (image : Rd_entry_d a b q) :
+    (function) (image : Rd_entry_d a b q) :
     ∃ E f, (∀ y, M.mem y E ↔ M.mem y X ∧ Rd_entry_d y b R) ∧
       M.IsSetBijectionFromTo I f A E ∧ M.IsRestrictionOf I f q A := by
   have ha := (cut.carrier a).mpr ⟨(cut.model.2.2.2 a B₀ cut.alphabet).1,cut.alphabet⟩
@@ -245,11 +243,8 @@ theorem Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q
       obtain_dep ⟨y',_,hxy'⟩ := slice.injection.1.2.2 x (low x hx)
       exact function.2 x y' y (slice.root x y' hxy') hxy ▸ hxy'
     · exact slice.root x y
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => R),fun _ => X⟩ X
-  have carrier y : M.mem y E ↔ M.mem y X ∧ Rd_entry_d y b R :=
-    (es y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain_dep ⟨f,rest⟩ := ZF.exists_restriction hZF I q A
+  obtainₛ E, carrier := ⟪y ∈ X | rd_entry0_sat_l(y, b, R)⟫
+  obtainₛ f, rest := ⟪q ↾ A⟫ using I
   have restrict : M.IsRestrictionOf I f t A :=
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩
   have fn := restrict.isSetFunctionFromTo slice.injection.1 low
@@ -285,14 +280,14 @@ noncomputable def Tg_raw_critical_d (X₀ R₀ γ₀ D₀ C₀ o Q G E : M.Domai
       Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C q γ V t ∧
       ∀ x, Rd_entry_d x γ R → Rd_entry_d x κ R
 
-theorem Tg_raw_critical_d.empty_l {X₀ R₀ γ₀ D₀ C₀ o Q G E : M.Domain}
+theoremₛ Tg_raw_critical_d.empty_l {X₀ R₀ γ₀ D₀ C₀ o Q G E}
     (empty : ∀ x, ¬ M.mem x E) : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E := by
   rintro i p κ L F ⟨a,_,ha⟩ _
   exact (empty a ha).elim
 
 /-- 同一非空操作及其所属切片进入原列；旧证书沿原节点和原根边保持。 -/
-theorem It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
-    {X₀ R₀ γ₀ D₀ C₀ o α ξ k T Q G E β T' Q' G' E' p κ L F c X R C q γ V t : M.Domain}
+theoremₛ It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
+    {X₀ R₀ γ₀ D₀ C₀ o α ξ k T Q G E β T' Q' G' E' p κ L F c X R C q γ V t}
     (extension : It_extension_d α ξ k T Q G E β T' Q' G' E')
     (domain : ∀ i c, Rd_entry_d i c Q → M.mem i α)
     (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E)
@@ -316,11 +311,9 @@ theorem It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
       by balance [Iff.mpr, extension.2.2.2.1, domain] ,slice,lower⟩
 
 /-- 实际恒等操作没有扩展器 payload，故只保持已有原根下界。 -/
-theorem It_extension_d.raw_critical_pad_l
-    {X₀ R₀ γ₀ D₀ C₀ o α ξ k T Q G E β T' Q' G' E' : M.Domain}
-    (extension : It_extension_d α ξ k T Q G E β T' Q' G' E')
-    (domain : ∀ i c, Rd_entry_d i c Q → M.mem i α)
-    (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E)
+theoremₛ It_extension_d.raw_critical_pad_l
+    ..
+    (extension domain old)
     (empty : ∀ p, Rd_entry_d ξ p E' → ∀ x, ¬ M.mem x p) :
     Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q' G' E' := by
   classical

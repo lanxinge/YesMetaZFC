@@ -34,19 +34,19 @@ structure Td_game_d (p : Tg_params_d M.Domain) (X F L G J B W O Z g : M.Domain) 
   closed : Open_d F B O
 
 /-- 固定参数的实际实例直接装配成模型内闭博弈，不留下策略或代码表占位参数。 -/
-theorem td_assemble_l {p : Tg_params_d M.Domain} {X : M.Domain} (setup : Td_setup_d hZFC p X) :
+theoremₛ td_assemble_l {p} {X} (setup : Td_setup_d hZFC p X) :
     ∃ F L G J B W O Z g, Td_game_d hZFC p X F L G J B W O Z g := by
   obtain_dep ⟨F, L, histories⟩ := td_histories_l hZF p setup.omega
   obtain_dep ⟨G, legal, tree⟩ := cg_legal_l (ZF.modelsKP hZF) F L
   obtain_dep ⟨J, owner⟩ := tg_owner_l hZF p.ω p.c p.a p.b
-  obtain_dep ⟨B, runs⟩ := ZF.exists_functionSpace hZF I p.ω X
-  obtain_dep ⟨Z, strategies⟩ := ZF.exists_functionSpace hZF I F X
+  obtainₛ B, runs := ⟪p.ω ⟶ X⟫ using I
+  obtainₛ Z, strategies := ⟪F ⟶ X⟫ using I
   obtain_dep ⟨W, O, payoff, complement, closed⟩ := cg_payoff_l hZF p.ω X F L J B
   obtain_dep ⟨g, code⟩ := rd_quad_exists_l (ZF.modelsKP hZF) X J F W
   exact_pack ⟨F, L, G, J, B, W, O, Z, g, setup, histories, legal, tree, owner, runs, strategies, code, payoff, complement, closed⟩
 
 /-- 原输入只有 δ、实数落子字母表 A 与树 S；规范低点和全部表项均自动生成。 -/
-theorem td_game_l {ω δ A S X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+theoremₛ td_game_l {ω δ A S X} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hwδ : M.mem ω δ) (hX : V_d I δ X) (hA : M.mem A X) :
     ∃ p : Tg_params_d M.Domain, ∃ F L G J B W O Z g,
       p.ω = ω ∧ p.δ = δ ∧ p.A = A ∧ p.S = S ∧ Td_game_d hZFC p X F L G J B W O Z g := by
@@ -54,7 +54,7 @@ theorem td_game_l {ω δ A S X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimit
   obtain_dep ⟨F, L, G, J, B, W, O, Z, g, game⟩ := td_assemble_l hZFC setup
   exact_pack ⟨p, F, L, G, J, B, W, O, Z, g, hw, hd, ha, hs, game⟩
 
-theorem Td_game_d.empty_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Domain}
+theoremₛ Td_game_d.empty_l {p} {X F L G J B W O Z g}
     (game : Td_game_d hZFC p X F L G J B W O Z g) : M.mem p.e G := by
   have he := game.setup.empty
   have graph := tg_graph_empty_l I he
@@ -64,24 +64,23 @@ theorem Td_game_d.empty_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Do
   exact fun x hx => he x (sub x hx)
 
 /-- 全部有限轮都遵守六条规则的无限对局，由玩家 I 获胜。 -/
-theorem Td_game_d.legal_run_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B)
+theoremₛ Td_game_d.legal_run_l .. {X F L G J B W O Z g f}
+    (game) (hf : M.mem f B)
     (legal : Branch_d F G f) : M.mem f W :=
   game.payoff.all_legal_l hf (fun h hh sub => game.legal.current_l (legal h hh sub))
 
-theorem Td_game_d.i_violation_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f h i : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B) (hh : M.mem h F)
+theoremₛ Td_game_d.i_violation_l .. {X F L G J B W O Z g f h i}
+    (game hf) (hh : M.mem h F)
     (sub : M.MemberSubset h f) (turn : M.mem i J) (first : Cg_first_d p.ω X F L i h) : ¬ M.mem f W :=
   (game.payoff.read_l hf).mpr ⟨h, i, hh, sub, turn, first⟩
 
-theorem Td_game_d.ii_violation_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f h i : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B) (hh : M.mem h F)
-    (sub : M.MemberSubset h f) (turn : ¬ M.mem i J) (first : Cg_first_d p.ω X F L i h) : M.mem f W := by
+theoremₛ Td_game_d.ii_violation_l ..
+    (game hf hh sub) (turn : ¬ M.mem i J) (first) : M.mem f W := by
   balance [game.payoff.ii_first_l, (ZF.modelsKP hZF), game.setup.omega.isOrdinal, ((game.runs f).mp hf).1]
 
 /-- 对局或处处合法，或有模型内部的最早违规；不存在借用外部 ω 良基性的缺口。 -/
-theorem Td_game_d.classify_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B) :
+theoremₛ Td_game_d.classify_l ..
+    (game hf) :
     Branch_d F G f ∨ ∃ i h, M.mem h F ∧ M.MemberSubset h f ∧ Cg_first_d p.ω X F L i h := by
   classical
   by_cases legal : Branch_d F L f
@@ -94,8 +93,8 @@ theorem Td_game_d.classify_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f :
     intro no
     exact legal (fun h hh sub => Classical.byContradiction (fun bad => no ⟨h, hh, sub, bad⟩))
 
-theorem Td_game_d.payoff_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (hf : M.mem f B) :
+theoremₛ Td_game_d.payoff_l ..
+    (game hf) :
     M.mem f W ↔ Branch_d F G f ∨
       ∃ i h, M.mem h F ∧ M.MemberSubset h f ∧ ¬ M.mem i J ∧ Cg_first_d p.ω X F L i h := by
   constructor
@@ -108,17 +107,17 @@ theorem Td_game_d.payoff_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g f : M
     · balance [game.ii_violation_l]
 
 /-- 策略类型有真实的常值实例；定义不把“存在策略”作为额外前提。 -/
-theorem Td_game_d.strategy_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) : ∃ σ, M.mem σ Z := by
+theoremₛ Td_game_d.strategy_l ..
+    (game) : ∃ σ, M.mem σ Z := by
   have heω := num_mem_l hZF.1 game.setup.omega (show Num_d 0 p.e from game.setup.empty)
   have heX := v_transitive_l I game.setup.rank p.ω
     (ZF.v_ordinal_mem_l I hZF game.setup.rank game.setup.above) p.e heω
-  obtain_dep ⟨σ, fn, _⟩ := ZF.exists_constantFunction hZF I (source := F) heX
+  obtainₛ σ, fn, _ := ⟪F ↦ p.e⟫ using I via heX
   exact ⟨σ, (game.strategies σ).mpr fn⟩
 
 /-- 每个内部时刻实际读出唯一轮号、阶段与责任玩家，无外部标准性前提。 -/
-theorem Td_game_d.stage_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g i : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (hi : M.mem i p.ω) :
+theoremₛ Td_game_d.stage_l .. {X F L G J B W O Z g i}
+    (game) (hi : M.mem i p.ω) :
     ∃ n r, M.mem n p.ω ∧ M.IsOrdinalDivision I i p.c n r ∧ (r = p.e ∨ r = p.a ∨ r = p.b) ∧
       (M.mem i J ↔ r = p.a ∨ r = p.b ∧ Gm_even_d I p.ω n) ∧
       (∀ h v, Td_step_d hZF p i h v ↔
@@ -133,15 +132,15 @@ theorem Td_game_d.stage_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g i : M.
     fun _ _ => td_step_read_l hZF (ord i hi) (ord p.c hc) ⟨p.b,game.setup.three.predecessor_mem⟩ hn div,unique⟩
 
 /-- 任一实际胜策产生其合法有限历史控制集；控制对象没有预先假设。 -/
-theorem Td_game_d.control_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ : M.Domain} {b : Bool}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) (win : Cg_win_d I b p.ω X F J B W σ) :
+theoremₛ Td_game_d.control_l .. {X F L G J B W O Z g σ} {b}
+    (game) (win : Cg_win_d I b p.ω X F J B W σ) :
     ∃ H, Cg_control_d I b p.ω p.e X F L G J σ H :=
   cg_control_l hZF game.setup.omega game.setup.empty game.histories.1 game.legal
     (game.empty_l hZFC) game.runs game.payoff win
 
 /-- 闭游戏决定性返回原策略空间中的实际胜策。 -/
-theorem Td_game_d.determined_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Domain}
-    (game : Td_game_d hZFC p X F L G J B W O Z g) :
+theoremₛ Td_game_d.determined_l ..
+    (game) :
     ∃ b : Bool, ∃ σ, M.mem σ Z ∧ Cg_win_d I b p.ω X F J B W σ := by
   have heω := num_mem_l hZF.1 game.setup.omega (show Num_d 0 p.e from game.setup.empty)
   have heX := v_transitive_l I game.setup.rank p.ω
@@ -190,20 +189,20 @@ end
 noncomputable def td_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
   td_rules_fields_m p.values_l X F L J
 
-@[simp] theorem td_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
+@[simp] theoremₛ td_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hF : F.freeSupport = [])
     (hL : L.freeSupport = []) (hJ : J.freeSupport = []) : (td_rules_m p X F L J).FreeClosed := by
   simp -implicitDefEqProofs [td_rules_m, p.values_closed_l hp, hX, hF, hL, hJ]
 
-theorem td_rules_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L J : Term d) :
+theoremₛ td_rules_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (p X F L J) :
     Formula.satisfies ρ (td_rules_m p X F L J) ↔ Td_rules_d hZF (p.map_l (fun t => t.eval ρ))
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ) := by
   rw [td_rules_m, td_rules_fields_sat_l hZF]
   exact ⟨fun ⟨a,b,c,d,e,f,g⟩ => ⟨a,b,c,d,e,f,g⟩,
     fun h => ⟨h.omega,h.empty,h.one,h.two,h.three,h.checks,h.owner⟩⟩
 
-theorem Td_game_d.rules_l (hZFC : M.Models ZFC)
-    {p : Tg_params_d M.Domain} {X F L G J B W O Z g : M.Domain}
+theoremₛ Td_game_d.rules_l (hZFC : M.Models ZFC)
+    {p} {X F L G J B W O Z g}
     (game : Td_game_d hZFC p X F L G J B W O Z g) :
     Td_rules_d (ZFC.models_zf_l hZFC) p X F L J :=
   ⟨game.setup.omega,game.setup.empty,game.setup.one,game.setup.two,game.setup.three,
@@ -226,7 +225,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_setup_d.answer_member_l {p : Tg_params_d M.Domain} {X n h v : M.Domain}
+theoremₛ Td_setup_d.answer_member_l {p} {X n h v}
     (setup : Td_setup_d hZFC p X) (answer : Td_answer_d hZF p n h v) : M.mem v X := by
   obtain_dep ⟨a,ℓ,k,κ,u,τ,w,d,q,N,m,B,U,E,g₀,g₁,g₂,g₃,C,V,Du,Dw,pn,pm,pp,pb,ph,b,z,
     s₀,s₁,s₂,s₃,s₄,s₅,s₆,_,_,pair,_,_,below,request,query,_,reply⟩ := answer
@@ -246,7 +245,7 @@ section Step
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_rules_d.answer_l {p : Tg_params_d M.Domain} {X F L G J σ R i n h v : M.Domain}
+theoremₛ Td_rules_d.answer_l {p} {X F L G J σ R i n h v}
     (rules : Td_rules_d hZF p X F L J)
     (control : Cg_control_d I false p.ω p.e X F L G J σ R)
     (hi : M.mem i p.ω) (hn : M.mem n p.ω) (hh : M.mem h R) (fh : Fn0_d i X h)
@@ -286,12 +285,12 @@ set_predicate Td_answer_control_fields_d / td_answer_control_fields_m (p:12 X R)
 noncomputable def td_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term d) : Formula 1 d :=
   td_answer_control_fields_m p.values_l X R
 
-@[simp] theorem td_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
+@[simp] theoremₛ td_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (td_answer_control_m p X R).FreeClosed := by
   balance [td_answer_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem td_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ td_answer_control_l .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d I false (p.ω.eval ρ) (p.e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ)
@@ -316,7 +315,7 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem Td_rules_d.aux_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G J σ R i n h : M.Domain}
+theoremₛ Td_rules_d.aux_l (hZF : M.Models ZF) {p} {X F L G J σ R i n h}
     (rules : Td_rules_d hZF p X F L J) (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false p.ω p.e X F L G J σ R)
     (hi : M.mem i p.ω) (hn : M.mem n p.ω) (hh : M.mem h R) (fh : Fn0_d i X h)
     (div : M.IsOrdinalDivision (kp_pair_l (ZF.modelsKP hZF)) i p.c n p.e) :
@@ -361,12 +360,12 @@ set_predicate Td_aux_control_fields_d / td_aux_control_fields_m (p:12 X σ R) in
 noncomputable def td_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   td_aux_control_fields_m p.values_l X σ R
 
-@[simp] theorem td_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
+@[simp] theoremₛ td_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_aux_control_m p X σ R).FreeClosed := by
   balance [td_aux_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem td_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ td_aux_control_l (hZF) .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false (p.ω.eval ρ) (p.e.eval ρ)
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ)) :
@@ -394,7 +393,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 零轮不可能引用较早轮，因此原策略的首个合法辅助走法必为重置。 -/
-theorem Td_rules_d.start_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G J σ R : M.Domain}
+theoremₛ Td_rules_d.start_l (hZF : M.Models ZF) {p} {X F L G J σ R}
     (rules : Td_rules_d hZF p X F L J) (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false p.ω p.e X F L G J σ R) :
     ∃ a h j, M.mem a X ∧ Rd_entry_d p.e a σ ∧ Fseq_end_d (kp_pair_l (ZF.modelsKP hZF)) p.ω h p.e a ∧
       M.mem j p.ω ∧ M.SuccessorOf j p.e ∧ Fn0_d j X h ∧ M.mem h R ∧
@@ -433,12 +432,12 @@ set_predicate Td_start_control_fields_d / td_start_control_fields_m (p:12 X σ R
 noncomputable def td_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   td_start_control_fields_m p.values_l X σ R
 
-@[simp] theorem td_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
+@[simp] theoremₛ td_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_start_control_m p X σ R).FreeClosed := by
   balance [td_start_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem td_start_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ td_start_control_l (hZF) .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false (p.ω.eval ρ) (p.e.eval ρ)
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ)) :
@@ -465,9 +464,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_setup_d.level_reply_l
-    {p : Tg_params_d M.Domain}
-    {X n h h₁ v v₁ ℓ k κ u d₀ q N m α a b η Y c R B U P r U₁ U₂ ζ : M.Domain}
+theoremₛ Td_setup_d.level_reply_l
+    {p}
+    {X n h h₁ v v₁ ℓ k κ u d₀ q N m α a b η Y c R B U P r U₁ U₂ ζ}
     (setup : Td_setup_d hZFC p X) (hn : M.mem n p.ω) (fh₁ : M.IsSetFunction I h₁)
     (event : Tg_event_d I p.c n p.e h₁ v)
     (aux : Td_aux_d hZF p n h v) (answer : Td_answer_d hZF p n h₁ v₁)
@@ -559,7 +558,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_separated_game_l {ω δ A S X : M.Domain} (hw : M.IsOmega ω)
+theoremₛ td_separated_game_l {ω δ A S X} (hw : M.IsOmega ω)
     (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (rank : V_d I δ X) (hA : M.mem A X)
     (tree : Td_tree_d I ω A S) :
     ∃ e o Y F Y' F' f T U V, ∃ p : Tg_params_d M.Domain, ∃ H L G J B W O Z g,

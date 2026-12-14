@@ -15,20 +15,13 @@ private noncomputable def tp_sync_d (C d e l r B : M.Domain) : Prop := ∀ w, M.
   ∃ p q a, Rd_entry_d w p d ∧ Rd_entry_d w q e ∧ Rd_entry_d p a l ∧ Rd_entry_d q a r
 
 include z in
-private theorem tp_sync_l (C d e l r : M.Domain) : ∃ B, tp_sync_d C d e l r B := by
-  let ρ : Env M 4 := ⟨fun i => [d,e,l,r].get i,fun _ => C⟩
-  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∃ p q a,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,p,⌜(.bound 1 : Term 5)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,q,⌜(.bound 2 : Term 5)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(p,a,⌜(.bound 3 : Term 5)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(q,a,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d z φ ρ C
-  refine ⟨B,fun w => (sep w).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
-  rfl
+private theoremₛ tp_sync_l (C d e l r : M.Domain) : ∃ B, tp_sync_d C d e l r B := by
+  obtainₛ B, sep := ⟪w ∈ C |
+    ∃ p q a, rd_entry0_sat_l(w, p, d) ∧ rd_entry0_sat_l(w, q,
+      e) ∧ rd_entry0_sat_l(p, a, l) ∧ rd_entry0_sat_l(q, a, r)⟫
+  exact ⟨B,sep⟩
 
-private theorem tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D : M.Domain}
+private theoremₛ tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D}
     (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I C Y Z)
     (fd : M.IsSetFunctionFromTo I d C Y) (fe : M.IsSetFunctionFromTo I e C Z)
     (read : ∀ w p q, M.mem w C → KPair_d M w p q → Rd_entry_d w p d ∧ Rd_entry_d w q e)
@@ -93,23 +86,23 @@ private theorem tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D : M
 
 /-- 地面的共同分支树取得实际序数秩。任何保持旧集合成员和 ω 的外模型中，
     新的实数也不能同时进入两个原投影。 -/
-theorem tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
+theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
     (j : M.Domain → N.Domain) (ji : Function.Injective j)
     (jf : ∀ a x, N.mem x (j a) ↔ ∃ b, M.mem b a ∧ j b = x)
-    {ω A Γ Λ Y Z K L T S : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω)) (dc : Dc_d I ω)
+    {ω A Γ Λ Y Z K L T S : M.Domain} (hw) (hw' : N.IsOmega (j ω)) (dc : Dc_d I ω)
     (pair : M.IsCartesianProduct I Y A Γ) (pair' : M.IsCartesianProduct I Z A Λ)
-    (sy : Fseq_space_d I ω Y K) (sz : Fseq_space_d I ω Z L) (tree : Tree_d K T) (tree' : Tree_d L S)
+    (sy sz) (tree : Tree_d K T) (tree' : Tree_d L S)
     (disjoint : ∀ x, Tp_projection_d I ω A Y K T x → ¬ Tp_projection_d I ω A Z L S x) :
     ∀ x, Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (j ω) (j A) (j Y) (j K) (j T) x →
       ¬ Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (j ω) (j A) (j Z) (j L) (j S) x := by
-  obtain_dep ⟨C,prod⟩ := ZF.exists_cartesianProduct z I Y Z
+  obtainₛ C, prod := ⟪Y × Z⟫ using I
   obtain_dep ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l z prod
   obtain_dep ⟨l,left⟩ := tp_left_l I z pair
   obtain_dep ⟨r,right⟩ := tp_left_l I z pair'
   obtain_dep ⟨B,sync⟩ := tp_sync_l z C d e l r
   have sub : M.MemberSubset B C := fun a ha => ((sync a).mp ha).1
-  obtain_dep ⟨d',dr⟩ := ZF.exists_restriction z I d B
-  obtain_dep ⟨e',er⟩ := ZF.exists_restriction z I e B
+  obtainₛ d', dr := ⟪d ↾ B⟫ using I
+  obtainₛ e', er := ⟪e ↾ B⟫ using I
   have fd' := dr.isSetFunctionFromTo fd sub
   have fe' := er.isSetFunctionFromTo fe sub
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I z hw B

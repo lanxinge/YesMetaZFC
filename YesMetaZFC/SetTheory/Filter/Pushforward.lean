@@ -20,21 +20,17 @@ set_predicate Fi_finite_to_one_d / fi_finite_to_one_m (ω f) in M using I :=
 private set_predicate Fi_push_at_d / fi_push_at_m (f U T) in M using I :=
   ⟪∃ B ∈ U, Fe_pull_d(f, T, B)⟫
 
-theorem fi_push_mem_l (h : M.Models ZF) {E f U V T B} (push : Fi_push_d I E f U V)
+theoremₛ fi_push_mem_l (h : M.Models ZF) {E f U V T B} (push : Fi_push_d I E f U V)
     (te : M.MemberSubset T E) (pre : Fe_pull_d I f T B) : M.mem T V ↔ M.mem B U := by
   refine ⟨fun ht => ?_, fun hb => (push T).mpr ⟨te, B, hb, pre⟩⟩
   obtain ⟨_, C, cu, pull⟩ := (push T).mp ht
   exact (h.1.eq_of_same_members C B (fun x => (pull x).trans (pre x).symm)) ▸ cu
 
 /-- 对目标集的幂集按原像属于原滤子分离，得到内部推前滤子。 -/
-theorem fi_push_l (h : M.Models ZF) {D E f U} (fn : M.IsSetFunctionFromTo I f D E)
+theoremₛ fi_push_l (h) {D E f U} (fn : M.IsSetFunctionFromTo I f D E)
     (hu : IsFilter_d D U) (proper : Proper_d U) : ∃ V, Fi_push_d I E f U V ∧ IsFilter_d E V ∧ Proper_d V := by
   let K := ZF.modelsKP h
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h E
-  let φ : UnarySchema 2 := {code := closedₛ (fi_push_at_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push U
-  obtain ⟨V, hV⟩ := ZF.separation_exists_d h φ ρ P
-  have push : Fi_push_d I E f U V := fun T => (hV T).trans (and_congr (hP T) (by exact readₛ fi_push_at_sat_l I ..))
+  obtainₛ V, push := ⟪T ∈ 𝒫(E) | ∃ B ∈ U, Fe_pull_d(f, T, B)⟫ using I
   refine ⟨V, push, ⟨fun T ht => ((push T).mp ht).1, ?_, ?_, ?_⟩, ?_⟩
   · exact (push E).mpr ⟨fun _ h => h, D, hu.2.1, fun x => ⟨fun hx => fn.2.2 x hx,
       fun ⟨y, _, xy⟩ => fn.input_mem_of_pairMember xy⟩⟩
@@ -47,8 +43,8 @@ theorem fi_push_l (h : M.Models ZF) {D E f U} (fn : M.IsSetFunctionFromTo I f D 
   · intro T C ht hc
     obtain ⟨_, A, au, ta⟩ := (push T).mp ht
     obtain ⟨_, B, bu, cb⟩ := (push C).mp hc
-    obtain ⟨W, hW⟩ := KP.intersection_exists_d K T C
-    obtain ⟨D', hD⟩ := KP.intersection_exists_d K A B
+    obtainₛ W, hW := ⟪z ∈ T | z ∈ C⟫
+    obtainₛ D', hD := ⟪z ∈ A | z ∈ B⟫
     have pre : Fe_pull_d I f W D' := by
       intro x
       refine (hD x).trans ⟨?_, ?_⟩
@@ -67,14 +63,14 @@ theorem fi_push_l (h : M.Models ZF) {D E f U} (fn : M.IsSetFunctionFromTo I f D 
     exact ((pre x).mp hx).imp fun y hy => hy.1
 
 /-- 超滤子的推前仍为超滤子，由目标集互补对的原像二择得到。 -/
-theorem fi_push_ultra_l (h : M.Models ZF) {D E f U} (fn : M.IsSetFunctionFromTo I f D E)
+theoremₛ fi_push_ultra_l (h) {D E f U} (fn)
     (hu : Maximal_d D U) : ∃ V, Fi_push_d I E f U V ∧ Maximal_d E V := by
   let K := ZF.modelsKP h
   obtain ⟨V, push, filt, proper⟩ := fi_push_l I h fn hu.1 hu.2.1
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h D
+  obtainₛ P, hP := ⟪𝒫(D)⟫
   refine ⟨V, push, maximal_of_decides_d K filt proper fun T C te hC => ?_⟩
   obtain ⟨B, hB⟩ := fe_pull_exists_l I h fn T
-  obtain ⟨A, hA⟩ := KP.difference_exists_d K B D
+  obtainₛ A, hA := ⟪z ∈ D | z ∉ B⟫
   have bd : M.MemberSubset B D := fun x hx => ((hB x).mp hx).elim fun y ⟨_, xy⟩ => fn.input_mem_of_pairMember xy
   rcases maximal_decides_d K hP hu bd hA with bu | au
   · exact Or.inl ((push T).mpr ⟨te, B, bu, hB⟩)
@@ -91,8 +87,8 @@ theorem fi_push_ultra_l (h : M.Models ZF) {D E f U} (fn : M.IsSetFunctionFromTo 
 private set_predicate Fi_finite_pull_d / fi_finite_pull_m (ω f T) in M using I :=
   ⟪∀ A, Fe_pull_d(f, T, A) → finite_sat_l(ω, A)⟫
 
-theorem fi_finite_pull_l (h : M.Models ZF) {ω D E f T} (hw : M.IsOmega ω)
-    (fn : M.IsSetFunctionFromTo I f D E) (fib : Fi_finite_to_one_d I ω f) (fin : Finite_d I ω T) :
+theoremₛ fi_finite_pull_l (h) {ω D E f T} (hw : M.IsOmega ω)
+    (fn) (fib : Fi_finite_to_one_d I ω f) (fin : Finite_d I ω T) :
     Fi_finite_pull_d I ω f T := by
   let K := ZF.modelsKP h
   let φ : UnarySchema 2 := {code := closedₛ (fi_finite_pull_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
@@ -105,7 +101,7 @@ theorem fi_finite_pull_l (h : M.Models ZF) {ω D E f T} (hw : M.IsOmega ω)
   · intro S a T _ ih add
     refine (sat T).mpr (fun A ha => ?_)
     obtain ⟨B, hB⟩ := fe_pull_exists_l I h fn S
-    obtain ⟨Z, hZ⟩ := KP.exists_singleton K a
+    obtainₛ Z, hZ := ⟪{a}⟫
     obtain ⟨C, hC⟩ := fe_pull_exists_l I h fn Z
     have cf : Fi_fiber_d I f a C := fun x => (hC x).trans ⟨fun ⟨y, hy, xy⟩ => ((hZ y).mp hy) ▸ xy,
       fun xa => ⟨a, (hZ a).mpr rfl, xa⟩⟩
@@ -117,9 +113,9 @@ theorem fi_finite_pull_l (h : M.Models ZF) {ω D E f T} (hw : M.IsOmega ω)
         exact ⟨y, (add y).mpr (Or.inl ys), xy⟩
       · exact ⟨a, (add a).mpr (Or.inr rfl), (cf x).mp xc⟩
 
-theorem fi_push_free_l (h : M.Models ZF) {ω E f U V T} (hw : M.IsOmega ω)
-    (fn : M.IsSetFunctionFromTo I f ω E) (fib : Fi_finite_to_one_d I ω f) (push : Fi_push_d I E f U V)
-    (free : ∀ T, Finite_d I ω T → ¬ M.mem T U) (fin : Finite_d I ω T) : ¬ M.mem T V := by
+theoremₛ fi_push_free_l (h) {ω E f U V T} (hw)
+    (fn : M.IsSetFunctionFromTo I f ω E) (fib push)
+    (free : ∀ T, Finite_d I ω T → ¬ M.mem T U) (fin) : ¬ M.mem T V := by
   intro ht
   obtain ⟨_, B, bu, pre⟩ := (push T).mp ht
   balance [free, fi_finite_pull_l]

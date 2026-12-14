@@ -33,7 +33,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 固定秩目标包含临界点的全部子集，故它内部读到实际正规测度。 -/
-theorem nm_target_measure_l {U c S α κ μ : M.Domain} (mt : Smem_d J c U S) (rank : V_d J α U)
+theoremₛ nm_target_measure_l {U c S α κ μ} (mt : Smem_d J c U S) (rank : V_d J α U)
     (κU : M.mem κ U) (μU : M.mem μ U) (measure : Nm_measure_d κ μ) :
     Nm_measure_d (M := smdl_structure_l J (R := S) mt.1.2.1) ⟨κ,κU⟩ ⟨μ,μU⟩ := by
   have ut := v_transitive_l J rank
@@ -45,12 +45,12 @@ theorem nm_target_measure_l {U c S α κ μ : M.Domain} (mt : Smem_d J c U S) (r
   balance [Iff.mp, nm_measure_sat_l, ((smem_formula_l J mt nU (nm_measure_m (.bound 1) .newest) ρ).mp hμ)]
 
 /-- 读出原机器恰好选中的一轮后继，并在同一记录中加入高层返回与根嵌入。 -/
-theorem Ab_measured_record_d.step_l
-    {ω cV V W κ cU U S α μ i j a x p : M.Domain}
+theoremₛ Ab_measured_record_d.step_l
+    {ω cV V W κ cU U S α μ i j a x p}
     (old : Ab_measured_record_d Z₀ ω cV V W cU U κ μ i a p) (hw : M.IsOmega ω)
     (mv : Smem_d J cV V W) (rankV : V_d J κ V) (regκ : M.IsRegularCardinal J κ)
     (mt : Smem_d J cU U S) (rankU : V_d J α U) (regU : M.IsRegularCardinal J α)
-    (measure : Nm_measure_d κ μ)
+    (measure)
     (succ : M.SuccessorOf j i) (fx : Fn0_d ω ω x) :
     ∃ q, Ab_measured_record_d Z₀ ω cV V W cU U κ μ j x q ∧ Ab_measured_step_d Z₀ ω p q x := by
   obtain_dep ⟨r,s,ps,v,⟨vr,frame,vi,_⟩,A,as,mp,pt,top,kk,uu,xV,cut⟩ := old
@@ -84,7 +84,7 @@ theorem Ab_measured_record_d.step_l
     r,s,r',s',e,K,f,ps,qr,v,w,A,b,vr,wr,step,as,bs,ef,tr,cut'⟩
 
 /-- 用原队列指定的实数列推进内部 ω 轮，同时保留旧低层记录和每条高层过渡。 -/
-theorem ab_measured_run_l {ω cV V W κ cU U S α μ o p E X : M.Domain}
+theoremₛ ab_measured_run_l {ω cV V W κ cU U S α μ o p E X}
     (hw : M.IsOmega ω) (ho : ∀ y, ¬ M.mem y o)
     (mv : Smem_d I cV V W) (rankV : V_d I κ V) (regκ : M.IsRegularCardinal I κ)
     (mt : Smem_d I cU U S) (rankU : V_d I α U) (regU : M.IsRegularCardinal I α)
@@ -153,7 +153,7 @@ private set_predicate Ab_measured_history_d / ab_measured_history_m (F i t) in M
   ⟪∃ p r s, esp_entry(i,p,F) ∧ eb_pair(p,r,s) ∧ ab_history_sat_l(r,t)⟫
 
 /-- 从同一测度运行提取原历史。相邻保持来自每一实际低层机器边。 -/
-theorem ab_measured_history_l {ω cV V W cU U κ μ F E C : M.Domain}
+theoremₛ ab_measured_history_l {ω cV V W cU U κ μ F E C}
     (hw : M.IsOmega ω) (seq : M.IsSequenceOfLength I F ω)
     (enum : M.IsSetFunctionFromTo I E ω C)
     (rows : ∀ i p, Rd_entry_d i p F → ∃ x, Rd_entry_d i x E ∧
@@ -163,28 +163,24 @@ theorem ab_measured_history_l {ω cV V W cU U κ μ F E C : M.Domain}
     ∃ D H, Wi_history_d Z ω cV V W ω D H ∧
       ∀ i p r s (v : Fin 26 → M.Domain), Rd_entry_d i p F → KPair_d M p r s → Rt_tuple_d v r →
         Wi_at_d H i (v 22) (v 23) (v 24) (v 25) := by
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => ω⟩
-  let φ : BinarySchema 1 := { code := closedₛ ab_measured_history_m (.bound 2) (.bound 1) .newest }
-  have sat i t : φ.denote ρ i t ↔ Ab_measured_history_d F i t :=
-    readₛ ab_measured_history_sat_l Z.1 ..
-  have total i (hi : M.mem i ω) : ∃ t, φ.denote ρ i t := by
+  obtainₛ D, ran, H, fn, graph := ⟪i ∈ ω ↦ t | Ab_measured_history_d(F, i, t)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨p,ip⟩ := (seq.2.2 i).mp hi
     obtain_dep ⟨_,_,r,s,ps,v,vr,_,_⟩ := rows i p ip
     obtain_dep ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP Z) (v 22) (v 23) (v 24) (v 25)
-    exact ⟨t,(sat i t).mpr ⟨p,r,s,ip,ps,v,vr.1,quad⟩⟩
-  have unique i (_ : M.mem i ω) t u (ht : φ.denote ρ i t) (hu : φ.denote ρ i u) : t = u := by
-    obtain_dep ⟨p,r,s,ip,ps,rt⟩ := (sat i t).mp ht
-    obtain_dep ⟨q,r',s',iq,qs,ru⟩ := (sat i u).mp hu
+    exact ⟨t,⟨p,r,s,ip,ps,v,vr.1,quad⟩⟩
+  case unique =>
+    intro i _ t u ht hu
+    obtain_dep ⟨p,r,s,ip,ps,rt⟩ := ht
+    obtain_dep ⟨q,r',s',iq,qs,ru⟩ := hu
     have eq := seq.2.1.2 i q p iq ip
     subst q
     obtain_dep ⟨eq,_⟩ := kpair_injective_l M ps qs
     subst r'
     exact rt.unique_l Z.1 ru
-  obtain_dep ⟨D,ran⟩ := ZF.exists_functionalImageOn Z φ ρ ω total unique
-  obtain_dep ⟨H,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total unique
-    (fun i t hi ht => (ran t).mpr ⟨i,hi,ht⟩)
   have hf := fn0_of_function_l (ZF.modelsKP Z) fn
-  have read i t (it : Rd_entry_d i t H) := (sat i t).mp ((graph i t).mp it).2
+  have read i t (it : Rd_entry_d i t H) := ((graph i t).mp it).2
   refine ⟨D,H,⟨hf,?_,wi_chain_past_l Z hw hf ?_ ?_⟩,?_⟩
   · intro i t it
     obtain_dep ⟨p,r,s,ip,ps,v,vr,quad⟩ := read i t it
@@ -215,30 +211,25 @@ theorem ab_measured_history_l {ω cV V W cU U κ μ F E C : M.Domain}
     exact move.2.2.1
   · intro i p r s v ip ps vr
     obtain_dep ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP Z) (v 22) (v 23) (v 24) (v 25)
-    exact ⟨t,(graph i t).mpr ⟨(seq.2.2 i).mpr ⟨p,ip⟩,(sat i t).mpr ⟨p,r,s,ip,ps,v,vr,quad⟩⟩,quad⟩
+    exact ⟨t,(graph i t).mpr ⟨(seq.2.2 i).mpr ⟨p,ip⟩,⟨p,r,s,ip,ps,v,vr,quad⟩⟩,quad⟩
 
 /-- 从实际测度运行取出整张高层返回像表。相容性沿背景内部归纳
 从每个实际后继推广到任意两个轮次。 -/
-theorem ab_high_images_l {ω cV V W cU U κ μ F E C : M.Domain} (hw : M.IsOmega ω)
-    (seq : M.IsSequenceOfLength I F ω) (enum : M.IsSetFunctionFromTo I E ω C)
-    (rows : ∀ i p, Rd_entry_d i p F → ∃ x, Rd_entry_d i x E ∧
-      Ab_measured_record_d Z ω cV V W cU U κ μ i x p)
-    (steps : ∀ i j p q x, M.SuccessorOf j i → Rd_entry_d i p F → Rd_entry_d j q F →
-      Rd_entry_d j x E → Ab_measured_step_d Z ω p q x) :
+theoremₛ ab_high_images_l .. (hw seq enum rows steps) :
     ∃ H, M.IsSequenceOfLength I H ω ∧
       (∀ i D, Rd_entry_d i D H ↔ M.mem i ω ∧ Ab_high_image_d Z F i D) ∧
       ∀ i j A B, M.mem i j → Rd_entry_d i A H → Rd_entry_d j B H → M.MemberSubset A B := by
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => ω⟩
-  let φ : BinarySchema 1 := { code := closedₛ ab_high_image_m (.bound 2) (.bound 1) .newest }
-  have sat i D : φ.denote ρ i D ↔ Ab_high_image_d Z F i D := readₛ ab_high_image_sat_l Z Z.1 ..
-  have total i (hi : M.mem i ω) : ∃ D, φ.denote ρ i D := by
+  obtainₛ A, ra, H, hH, spec := ⟪i ∈ ω ↦ D | Ab_high_image_d(F, i, D)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨p,ip⟩ := (seq.2.2 i).mp hi
     obtain_dep ⟨_,_,r,s,ps,v,_,a,as,_,_,em,_⟩ := rows i p ip
-    obtain_dep ⟨D,ds⟩ := ZF.exists_range_of_setFunction Z I em.1.1.1 em.1.1.2.1
-    exact ⟨D,(sat i D).mpr ⟨p,r,s,ip,ps,a,as,ds⟩⟩
-  have unique i (_ : M.mem i ω) C D (hc : φ.denote ρ i C) (hd : φ.denote ρ i D) : C = D := by
-    obtain_dep ⟨p,r,s,ip,ps,a,as,rc⟩ := (sat i C).mp hc
-    obtain_dep ⟨q,r',s',iq,qs,b,bs,rd⟩ := (sat i D).mp hd
+    obtainₛ D, ds := ⟪ranₛ(a ⟨3, by decide⟩)⟫ via em.1.1
+    exact ⟨D,⟨p,r,s,ip,ps,a,as,ds⟩⟩
+  case unique =>
+    intro i _ C D hc hd
+    obtain_dep ⟨p,r,s,ip,ps,a,as,rc⟩ := hc
+    obtain_dep ⟨q,r',s',iq,qs,b,bs,rd⟩ := hd
     have eq := seq.2.1.2 i q p iq ip
     subst q
     obtain_dep ⟨_,eq⟩ := kpair_injective_l M ps qs
@@ -246,10 +237,6 @@ theorem ab_high_images_l {ω cV V W cU U κ μ F E C : M.Domain} (hw : M.IsOmega
     have eq : a = b := rt_tuple_inj_l as bs
     subst b
     exact Z.1.eq_of_same_members C D (fun x => (rc x).trans (rd x).symm)
-  obtain_dep ⟨A,ra⟩ := ZF.exists_functionalImageOn Z φ ρ ω total unique
-  obtain_dep ⟨H,hH,hs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total unique
-    (fun i D hi hd => (ra D).mpr ⟨i,hi,hd⟩)
-  have spec i D := (hs i D).trans (and_congr_right fun _ => sat i D)
   have advance {i j A B} (ij : M.SuccessorOf j i) (ia : Rd_entry_d i A H) (jb : Rd_entry_d j B H) :
       M.MemberSubset A B := by
     obtain_dep ⟨p,r,s,ip,ps,a,as,ra⟩ := ((spec i A).mp ia).2
@@ -300,8 +287,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 高层直接极限限制为同一运行的指定低层极限。各阶段的比较只读取
 同一个测度记录中的原帧和高层返回图。 -/
-theorem ab_measured_limit_l
-    {ω cV V W κ cU U S α μ F E C T Q G P d N R L η : M.Domain}
+theoremₛ ab_measured_limit_l
+    {ω cV V W κ cU U S α μ F E C T Q G P d N R L η}
     (hw : M.IsOmega ω) (mv : Smem_d I cV V W) (rankV : V_d I κ V)
     (mt : Smem_d I cU U S) (rankU : V_d I α U)
     (regU : M.IsRegularCardinal I α) (regκ : M.IsRegularCardinal I κ)
@@ -409,17 +396,9 @@ theorem ab_measured_limit_l
 
 /-- 同一运行生成低层历史与两个传递极限。高层返回图在低层载体上的
 限制等式使用原低层极限的分解律。 -/
-theorem ab_measured_run_limit_l
-    {ω cV V W κ cU U S α μ F E C : M.Domain}
-    (hw : M.IsOmega ω) (mv : Smem_d I cV V W) (rankV : V_d I κ V)
-    (mt : Smem_d I cU U S) (rankU : V_d I α U)
-    (regU : M.IsRegularCardinal I α) (regκ : M.IsRegularCardinal I κ)
-    (measure : Nm_measure_d κ μ)
-    (seq : M.IsSequenceOfLength I F ω) (enum : M.IsSetFunctionFromTo I E ω C)
-    (rows : ∀ i p, Rd_entry_d i p F → ∃ x, Rd_entry_d i x E ∧
-      Ab_measured_record_d Z ω cV V W cU U κ μ i x p)
-    (steps : ∀ i j p q x, M.SuccessorOf j i → Rd_entry_d i p F → Rd_entry_d j q F →
-      Rd_entry_d j x E → Ab_measured_step_d Z ω p q x) :
+theoremₛ ab_measured_run_limit_l
+    ..
+    (hw mv rankV mt rankU regU regκ measure seq enum rows steps) :
     ∃ T Q G P d N R L η, Wi_state_d I ω ω T Q G cV V W P ∧ It_cone_d I ω ω Q G d N R L ∧
       Smem_d I d N R ∧ M.TransitiveSet N ∧ Smap_d I ω d cV N V η ∧
       (∀ i p r s (v : Fin 26 → M.Domain), Rd_entry_d i p F → KPair_d M p r s → Rt_tuple_d v r →

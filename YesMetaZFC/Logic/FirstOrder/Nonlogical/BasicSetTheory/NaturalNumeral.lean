@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.FiniteOrdinal
+import YesMetaZFC.Tactic.DSL.Numeral
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Successor
 
 /-!
@@ -18,9 +18,9 @@ open scoped Symbols
 
 /-! ## 有限自然数成员 -/
 
-theorem finite_numeral_mem_of_lt
-    {free : SetContext} {Γ : Context signature free}
-    {left right : Nat} (hLt : left < right) :
+theoremₛ finite_numeral_mem_of_lt
+    {free} {Γ}
+    {left right} (hLt : left < right) :
     Γ ⊢ₘ[successor_operator_theory]
       (numₘ(left) : SetOpenTerm free) ∈ₘ numₘ(right) := by
   induction right with

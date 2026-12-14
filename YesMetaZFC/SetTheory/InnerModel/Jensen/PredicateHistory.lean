@@ -27,19 +27,19 @@ set_predicate Ra_history_d / ra_history_m (A a Y F) in M using h, h.1 :=
 
 end
 
-private theorem ra_row_delta_l {n} (A i B F U : Term n) : (ra_row_m A i B F U).IsDelta0 := by
+private theoremₛ ra_row_delta_l {n} (A i B F U : Term n) : (ra_row_m A i B F U).IsDelta0 := by
   refine .disj (.existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _
     (.conj (rd_entry0_delta_l ..) (ra_macro_delta_l ..))))) ?_
   exact .conj (.forallMem _ (.neg (KP.succ0_delta_l ..)))
     (.conj (.forallMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _)))))
       (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.atom _ _ _)))))
 
-theorem ra_history_delta_l {n} (A a Y F : Term n) : (ra_history_m A a Y F).IsDelta0 :=
+theoremₛ ra_history_delta_l {n} (A a Y F : Term n) : (ra_history_m A a Y F).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..)
     (.conj (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (ra_row_delta_l ..))))
       (ra_row_delta_l ..)))
 
-private theorem ra_row_intro_l (Z : M.Models ZF) {A i B F U : M.Domain} (oi : M.IsOrdinal i)
+private theoremₛ ra_row_intro_l (Z : M.Models ZF) {A i B F U} (oi : M.IsOrdinal i)
     (find : ∀ j, M.mem j i → ∃ V, M.mem V B ∧ Rd_entry_d j V F)
     (prev : ∀ j, M.mem j i → ∀ V, Rd_entry_d j V F → Ja_value_d A j V)
     (hu : Ja_value_d A i U) : Ra_row_d A i B F U := by
@@ -63,7 +63,7 @@ private theorem ra_row_intro_l (Z : M.Models ZF) {A i B F U : M.Domain} (oi : M.
       exact ⟨j, hj, W, hWB, hw, eq ▸ htV⟩
     · exact (ja_limit_l K hl hu t).mpr ⟨j, hj, V, prev j hj V hv, ht⟩
 
-private theorem ra_row_unique_l (Z : M.Models ZF) {A i B F U V : M.Domain} (oi : M.IsOrdinal i)
+private theoremₛ ra_row_unique_l (Z) {A i B F U V} (oi)
     (uniq : ∀ j x y, Rd_entry_d j x F → Rd_entry_d j y F → x = y)
     (hu : Ra_row_d A i B F U) (hv : Ra_row_d A i B F V) : U = V := by
   let h := ZF.modelsKP Z
@@ -82,7 +82,7 @@ private theorem ra_row_unique_l (Z : M.Models ZF) {A i B F U V : M.Domain} (oi :
           obtain_dep ⟨j, hj, W, hW, he, ht⟩ := hV t ht
           balance [iu]⟩)
 
-theorem ra_history_intro_l (Z : M.Models ZF) {A a Y F : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ ra_history_intro_l (Z) {A a Y F} (oa : M.IsOrdinal a)
     (hf : Fn0_d a Y F) (prev : ∀ i U, Rd_entry_d i U F → Ja_value_d A i U)
     (hy : Ja_value_d A a Y) : Ra_history_d A a Y F := by
   have row {i U : M.Domain} (oi : M.IsOrdinal i) (sub : M.MemberSubset i a) (hu : Ja_value_d A i U) :=
@@ -90,7 +90,7 @@ theorem ra_history_intro_l (Z : M.Models ZF) {A a Y F : M.Domain} (oa : M.IsOrdi
   exact ⟨oa, hf, fun i hi U _ hv => row (oa.mem hi) (oa.transitive i hi) (prev i U hv), row oa (fun _ ht => ht) hy⟩
 
 /-- 有界历史没有额外解，逐行恢复唯一的背景层值。 -/
-theorem ra_history_sound_l (Z : M.Models ZF) {A a Y F : M.Domain} (hf : Ra_history_d A a Y F) :
+theoremₛ ra_history_sound_l (Z) {A a Y F : M.Domain} (hf : Ra_history_d A a Y F) :
     Ja_value_d A a Y ∧ ∀ i U, Rd_entry_d i U F → Ja_value_d A i U := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -116,7 +116,7 @@ theorem ra_history_sound_l (Z : M.Models ZF) {A a Y F : M.Domain} (hf : Ra_histo
   have prev i := (sat i).mp (history i)
   exact ⟨sound a hf.1 (fun _ h => h) (fun j _ => prev j) Y hf.2.2.2, prev⟩
 
-theorem ra_history_congr_l (Z : M.Models ZF) {A B a Y F : M.Domain} (hf : Ra_history_d A a Y F)
+theoremₛ ra_history_congr_l (Z) {A B a Y F} (hf : Ra_history_d A a Y F)
     (same : ∀ t, M.mem t Y → (M.mem t A ↔ M.mem t B)) : Ra_history_d B a Y F := by
   let K := ZF.models_kpi_l Z
   obtain ⟨hy, hist⟩ := ra_history_sound_l Z hf

@@ -8,32 +8,23 @@ open Descriptive
 universe u v w
 variable {M : Structure.{u}} {E : Structure.{v}} {F : Structure.{w}}
 
-private theorem cc_compose_tables_l (z : M.Models ZF) {B Q D C T L : M.Domain}
+private theoremₛ cc_compose_tables_l (z : M.Models ZF) {B Q D C T L}
     (prod : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) D B Q) :
     ∃ A, ∀ b q, Rd_entry_d b q A ↔ M.mem b B ∧ M.mem q Q ∧
       ∃ p, M.mem p C ∧ Rd_entry_d b p T ∧ Rd_entry_d p q L := by
-  let σ : Env M 3 := ⟨fun i => [C,T,L].get i,fun _ => C⟩
-  let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj
-      (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 5))) }
-  have sat b q : φ.denote σ b q ↔ ∃ p, M.mem p C ∧ Rd_entry_d b p T ∧ Rd_entry_d p q L := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l z.1]
-    rfl
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d z
-    (UnarySchema.relationMember kpair_convention_l φ) σ D
   let I := kp_pair_l (ZF.modelsKP z)
-  have read d := Formula.satisfies_relationMember_iff I φ σ d
-  refine ⟨A,fun b q => ⟨?_,?_⟩⟩
-  · rintro ⟨d,pair,hd⟩
-    obtain_dep ⟨b',hb,q',hq,code⟩ := (prod d).mp ((sep d).mp hd).1
-    obtain_dep ⟨r,s,pair',hφ⟩ := (read d).mp ((sep d).mp hd).2
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M code pair
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
-    exact ⟨hb,hq,(sat _ _).mp hφ⟩
-  · rintro ⟨hb,hq,hφ⟩
-    obtain_dep ⟨d,pair⟩ := I.total b q
-    exact ⟨d,pair,(sep d).mpr ⟨(prod d).mpr ⟨b,hb,q,hq,pair⟩,
-      (read d).mpr ⟨b,q,pair,(sat b q).mpr hφ⟩⟩⟩
+  obtainₛ A, sep := ⟪d ∈ D | ∃ b q, KPair_d(d, b, q) ∧
+    ∃ p ∈ C, rd_entry0_sat_l(b, p, T) ∧ rd_entry0_sat_l(p, q, L)⟫
+  refine ⟨A, fun b q => ⟨?_, ?_⟩⟩
+  · rintro ⟨d, pair, hd⟩
+    obtain_dep ⟨hd, r, s, pair', hφ⟩ := (sep d).mp hd
+    obtain_dep ⟨b', hb, q', hq, code⟩ := (prod d).mp hd
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
+    exact ⟨hb, hq, hφ⟩
+  · rintro ⟨hb, hq, hφ⟩
+    obtain_dep ⟨d, pair⟩ := I.total b q
+    exact ⟨d, pair, (sep d).mpr ⟨(prod d).mpr ⟨b, hb, q, hq, pair⟩, b, q, pair, hφ⟩⟩
 
 variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
@@ -41,16 +32,16 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 
 /-- 有限前缀滤子属于某个低塔扩张时，原前缀的实数由实际低塔名字逐条边重现。 -/
-private theorem cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
+private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B C S D b n : M.Domain} {H : E.Domain}
+    {B C S D b n} {H}
     (stage : Fp_stage_d Z ω η n C S b) (pow : M.IsPowerSetOf D C)
     (generic : Gset_d (e C) (e S) (e C) (e D) H)
     (low : ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B H)
     (l : M.Domain → (extension_l M Z C S C (fun p => E.mem (e p) H)).Domain)
     (ground : ∀ a, Gval_d M C S C (fun p => E.mem (e p) H) a (l a))
-    {y : (extension_l M Z C S C (fun p => E.mem (e p) H)).Domain}
+    {y}
     (fy : Fn0_d (l ω) (l ω) y) :
     ∃ s : Cr_stage_m Z ω η, ∃ j : M.Domain →
         (extension_l M Z s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p)).Domain,
@@ -61,8 +52,8 @@ private theorem cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η L �
   obtain_dep ⟨s,_,j₁,H₁,j₁g,hB,trace⟩ := low
   let t := h.low_generic_l hZFC s
   let T := ct_order_l Z s.carrier s.order
-  obtain ⟨B₀,base⟩ := ZF.exists_cartesianProduct Z (I) ω ω
-  obtain_dep ⟨A,pa⟩ := ZF.exists_cartesianProduct Z (I) B s.conditions
+  obtainₛ B₀, base := ⟪ω × ω⟫ using (I)
+  obtainₛ A, pa := ⟪B × s.conditions⟫ using (I)
   obtain_dep ⟨A₁,hA₁,flt⟩ := (ct_subset_tables_l Z pa (fun _ hp => hp) T t j₁ j₁g).1 H₁ hB
   have filter p : E.mem (e p) H ↔ M.mem p B ∧ ∃ q, (M.mem q s.conditions ∧ G q) ∧ Rd_entry_d p q A₁ :=
     (trace p).trans (flt p)
@@ -75,9 +66,9 @@ private theorem cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η L �
   have subY : (extension_l M Z C S C (fun p => E.mem (e p) H)).MemberSubset y (l B₀) := fun v hv => by
     obtain_dep ⟨i,hi,j,hj,pair⟩ := fy.1 v hv
     exact (pairs₀ v).mpr ⟨i,hi,j,hj,pair⟩
-  obtain ⟨A₀,p₀⟩ := ZF.exists_cartesianProduct Z (I) B₀ C
+  obtainₛ A₀, p₀ := ⟪B₀ × C⟫ using (I)
   obtain_dep ⟨F₀,_,read₀⟩ := (ct_subset_tables_l Z p₀ (fun _ hp => hp) O g l ground).1 y subY
-  obtain ⟨A₂,p₂⟩ := ZF.exists_cartesianProduct Z (I) B₀ s.conditions
+  obtainₛ A₂, p₂ := ⟪B₀ × s.conditions⟫ using (I)
   obtain ⟨F₁,composed⟩ := cc_compose_tables_l Z (C := C) (T := F₀) (L := A₁) p₂
   obtain_dep ⟨q,hq⟩ := t.inhabited
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l T Z t hq
@@ -127,14 +118,11 @@ private theorem cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η L �
   exact_pack ⟨s,j,v,jg,fm,edge⟩
 
 /-- 有限前缀滤子属于某个低塔扩张时，原前缀的实数由实际低塔名字逐条边重现。 -/
-theorem cc_prefix_real_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B C S D b n τ : M.Domain} {H : E.Domain}
-    (stage : Fp_stage_d Z ω η n C S b) (pow : M.IsPowerSetOf D C)
-    (generic : Gset_d (e C) (e S) (e C) (e D) H)
-    (low : ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B H)
-    (k : M.Domain → F.Domain) {x : F.Domain}
+theoremₛ cc_prefix_real_l (h)
+    (z : E.Models ZF) (e inj full)
+    {B C S D b n τ} {H}
+    (stage pow generic low)
+    (k : M.Domain → F.Domain) {x}
     (real : Fn_value_d Z k C S C ω τ (fun p => E.mem (e p) H) x) :
     ∃ s : Cr_stage_m Z ω η, ∃ σ,
       Fn_value_d Z k s.conditions s.relation s.conditions ω σ (fun p => M.mem p s.conditions ∧ G p) x := by
@@ -146,24 +134,23 @@ theorem cc_prefix_real_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
 
 /-- 已接受前缀的实数逐字属于外层中的 A。它的同一函数图先在实际低塔求值，
     再由 SH15 的原坍塌实数取值送到外层。 -/
-theorem cr_common_prefix_mem_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
+theoremₛ cr_common_prefix_mem_l (h)
+    (z : E.Models ZF) (e inj full)
     (lim : M.IsLimitOrdinal m)
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
-    {A₀ q C₀ S₀ j₀ D f A : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A₀ q C₀ S₀)
-    {b μ : (cr_structure_l hZFC h).Domain} (ib : Cr_image_d hZFC h W b)
+    {A₀ q C₀ S₀ j₀ D f A} (quot : Fe_quotient_d Z (G := G) e W A₀ q C₀ S₀)
+    {b μ} (ib : Cr_image_d hZFC h W b)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))) μ b)
     (nb : Nonempty {p // (cr_structure_l hZFC h).mem p b}) (model : (rt_model_l b nb).Models ZFC)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j₀ f D b)
     (nd : Nonempty {x // E.mem x D}) (modelD : (rt_model_l D nd).Models ZFC)
     (readA : ∀ x, E.mem x A ↔ E.mem x D ∧ Fn0_d (e ω) (e ω) x)
-    {B T : M.Domain} {S V p : E.Domain} (poset : Cc_poset_d hZFC e G ω η B T S V)
-    (hp : E.mem p S) {n C R₀ o τ : M.Domain} {H : E.Domain} (pair : KPair_d E p (e n) H)
+    {B T} {S V p} (poset : Cc_poset_d hZFC e G ω η B T S V)
+    (hp : E.mem p S) {n C R₀ o τ} {H} (pair : KPair_d E p (e n) H)
     (stage : Fp_stage_d Z ω η n C R₀ o)
     (zF : F.Models KP) (j : E.Domain → F.Domain)
     (jf : ∀ a y, F.mem y (j a) ↔ ∃ x, E.mem x a ∧ j x = y)
-    {x : F.Domain} (real : Fn_value_d Z (j ∘ e) C R₀ C ω τ (fun p => E.mem (e p) H) x)
+    {x} (real : Fn_value_d Z (j ∘ e) C R₀ C ω τ (fun p => E.mem (e p) H) x)
     (xrel : F.IsSetRelation (kp_pair_l zF) x) : F.mem x (j A) := by
   obtain_dep ⟨n',C',R',o',P',H',_,stage',pow,pair',g,low⟩ := (poset.conditions p).mp hp
   obtain ⟨eq,rfl⟩ := kpair_injective_l E pair pair'
@@ -184,22 +171,15 @@ theorem cr_common_prefix_mem_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G
   exact (jf A x).mpr ⟨v,(readA v).mpr ⟨hv,fv⟩,eq.symm⟩
 
 /-- 在同一个共同泛型并 H 上，实际对称实数集与低塔实数并逐图相等。 -/
-theorem cr_common_real_union_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (ei : Function.Injective e)
+theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
     (ef : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {Ht : E.Domain} (hits : ∀ x, E.mem x Ht ↔ ∃ p, G p ∧ e p = x)
-    (lim : M.IsLimitOrdinal m)
-    (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
-    {A₀ q C₀ S₀ j₀ D f A : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A₀ q C₀ S₀)
-    {b μ : (cr_structure_l hZFC h).Domain} (ib : Cr_image_d hZFC h W b)
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))) μ b)
-    (nb : Nonempty {p // (cr_structure_l hZFC h).mem p b}) (model : (rt_model_l b nb).Models ZFC)
-    (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j₀ f D b)
-    (nd : Nonempty {x // E.mem x D}) (modelD : (rt_model_l D nd).Models ZFC)
-    (readA : ∀ x, E.mem x A ↔ E.mem x D ∧ Fn0_d (e ω) (e ω) x)
-    {B T σ : M.Domain} (product : Fp_product_d Z ω η B T) (name : Rp_name_d Z ω η B σ)
-    {S V : E.Domain} (poset : Cc_poset_d hZFC e G ω η B T S V)
-    {g : E.Domain → Prop} (gen : Generic_d E S V S g) :
+    {Ht} (hits : ∀ x, E.mem x Ht ↔ ∃ p, G p ∧ e p = x)
+    (lim inc)
+    {A₀ q C₀ S₀ j₀ D f A} (quot)
+    {b μ} (ib rank nb model td rel nd modelD readA)
+    {B T σ} (product : Fp_product_d Z ω η B T) (name : Rp_name_d Z ω η B σ)
+    {S V} (poset)
+    {g} (gen : Generic_d E S V S g) :
     let F := extension_l E z S V S g
     ∃ j : E.Domain → F.Domain, Function.Injective j ∧
       (∀ a x, F.mem x (j a) ↔ ∃ y, E.mem y a ∧ j y = x) ∧

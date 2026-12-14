@@ -37,46 +37,44 @@ set_predicate Sb_roots_d / sb_roots_m (F n T) in M using I :=
 set_predicate Sb_formula_d / sb_formula_m (ω a n F r) in M using I :=
   ⟪Sformula_d(ω, a, n, F, r) ∧ ∃ T, Sb_roots_d(F, n, T) ∧ r ∈ T⟫
 
-theorem Sb_at_d.refs_l (K : M.Models KP) {k ω n F r i j}
+theoremₛ Sb_at_d.refs_l (K : M.Models KP) {k ω n F r i j}
     (h : Sb_at_d I k F r i j) (hF : Sfm_d I ω n F) : Sref_d k ω r i j :=
   h.elim fun c h => (hF.2.2 r c h.1).refs_l I K h.2
 
-theorem Sb_bex_d.vars_l (K : M.Models KP) {ω n F r i j q}
-    (h : Sb_bex_d I F r i j q) (hF : Sfm_d I ω n F) : M.mem i ω ∧ M.mem j ω := by
+theoremₛ Sb_bex_d.vars_l (K) {ω n F r i j q}
+    (h : Sb_bex_d I F r i j q) (hF) : M.mem i ω ∧ M.mem j ω := by
   obtain_dep ⟨_, _, _, _, _, _, ⟨_, _, _, a, _, _, _⟩⟩ := h
   balance [a.refs_l]
 
-theorem sb_at_rel_l (Z : M.Models ZF) {ω X R E F n H r i j f x y}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_at_d I 0 F r i j)
+theoremₛ sb_at_rel_l (Z : M.Models ZF) {ω X R E F n H r i j f x y}
+    (hF) (hH : Seval_d I X R E F n H) (h : Sb_at_d I 0 F r i j)
     (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E)
     (hx : M.PairMember I i x f) (hy : M.PairMember I j y f) :
     Ssat_d I X R E F n r f ↔ M.PairMember I x y R :=
   h.elim fun _ h => ssat_rel_l I Z hF hH h.1 h.2 hE hf hx hy
 
-theorem sb_at_eq_l (Z : M.Models ZF) {ω X R E F n H r i j f x y}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_at_d I 1 F r i j)
-    (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E)
-    (hx : M.PairMember I i x f) (hy : M.PairMember I j y f) :
+theoremₛ sb_at_eq_l (Z) {ω X R E F n H r i j f x y}
+    (hF hH) (h : Sb_at_d I 1 F r i j)
+    (hE hf hx hy) :
     Ssat_d I X R E F n r f ↔ x = y :=
   h.elim fun _ h => ssat_eq_l I Z hF hH h.1 h.2 hE hf hx hy
 
-theorem sb_at_nor_l (Z : M.Models ZF) {ω X R E F n H r i j f}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_at_d I 2 F r i j) (hf : M.mem f E) :
+theoremₛ sb_at_nor_l (Z) {ω X R E F n H r i j f}
+    (hF hH) (h : Sb_at_d I 2 F r i j) (hf) :
     Ssat_d I X R E F n r f ↔ ¬ (Ssat_d I X R E F n i f ∨ Ssat_d I X R E F n j f) :=
   h.elim fun _ h => ssat_nor_l I Z hF hH h.1 h.2 hf
 
-theorem sb_and_read_l (Z : M.Models ZF) {ω X R E F n H r p q f}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_and_d I F r p q) (hf : M.mem f E) :
+theoremₛ sb_and_read_l (Z) {ω X R E F n H r p q f}
+    (hF hH) (h : Sb_and_d I F r p q) (hf) :
     Ssat_d I X R E F n r f ↔ Ssat_d I X R E F n p f ∧ Ssat_d I X R E F n q f := by
   classical
   obtain_dep ⟨a, b, ha, hb, hr⟩ := h
   rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, sb_at_nor_l I Z hF hH hb hf]
   simp only [or_self, not_or, Classical.not_not]
 
-theorem sb_guard_read_l (Z : M.Models ZF) {ω c X A R E F n H r i j f x y}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_guard_d I F r i j)
-    (hX : Spred_d I c X A R) (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E)
-    (hx : M.PairMember I i x f) (hy : M.PairMember I j y f) :
+theoremₛ sb_guard_read_l (Z) {ω c X A R E F n H r i j f x y}
+    (hF hH) (h : Sb_guard_d I F r i j)
+    (hX : Spred_d I c X A R) (hE hf hx hy) :
     Ssat_d I X R E F n r f ↔ M.mem x y := by
   classical
   obtain_dep ⟨p, a, b, hp, ha, hb, hr⟩ := h
@@ -86,10 +84,9 @@ theorem sb_guard_read_l (Z : M.Models ZF) {ω c X A R E F n H r i j f x y}
     ((hE f).mp hf).output_mem_of_pairMember hy, true_and] using (spred_read_l I (ZF.modelsKP Z) hX x y).2
 
 /-- 一个有界存在行的见证恰好来自界变量所取集合。 -/
-theorem sb_bex_read_l (Z : M.Models ZF) {ω c X A R E F n H r i j q f y}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_bex_d I F r i j q)
-    (hX : Spred_d I c X A R) (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E)
-    (hy : M.PairMember I j y f) (sub : M.MemberSubset y X) :
+theoremₛ sb_bex_read_l (Z) {ω c X A R E F n H r i j q f y}
+    (hF hH) (h : Sb_bex_d I F r i j q)
+    (hX hE hf hy) (sub : M.MemberSubset y X) :
     Ssat_d I X R E F n r f ↔
       ∃ x g, M.mem x y ∧ Senv_update_d I f i x g ∧ Ssat_d I X R E F n q g := by
   have hi := (h.vars_l I (ZF.modelsKP Z) hF).1

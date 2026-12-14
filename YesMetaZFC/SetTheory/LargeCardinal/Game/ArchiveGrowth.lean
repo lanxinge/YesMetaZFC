@@ -13,8 +13,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两端目标向量均按长度、树、实数图、标签图、恢复图排列。 -/
-theorem Tg_archive_step_d.image_l {ω d N W j p q : M.Domain}
-    {s t : Tg_archive_row_d M.Domain} {v w : Fin 54 → M.Domain}
+theoremₛ Tg_archive_step_d.image_l {ω d N W j p q}
+    {s t} {v w}
     (step : Tg_archive_step_d I s t j) (hw : M.IsOmega ω)
     (model : Smdl_d I t.c t.X t.R) (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (edge : M.IsSetFunctionFromTo I j s.X t.X) (left : M.IsSetFunction I p)

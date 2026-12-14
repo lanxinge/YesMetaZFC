@@ -22,7 +22,7 @@ variable {ω μ K₀ Z R₀ η C : M.Domain} (nc : Nonempty {x // M.mem x C}) {s
   (o κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s)
 local_alias "v" => (fun (t : Term s) => Subtype.val (Definitional.Term.eval ρ t))
 
-theorem ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z R₀) (power : Sc_power_d Z)
+theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z R₀) (power : Sc_power_d Z)
     (hC : M.mem C Z) (rankC : Vr_d Z η C) (fs : Fs_read_d ω C)
     (hw : v o = ω) (hδ : M.IsLimitOrdinal (v δ)) (regular : Sc_regular_d Z (v δ))
     (valid : Formula.satisfies ρ (ti_image_m o κ δ τ U D u X K R L F c d Y T j κ' U' D' u')) :
@@ -99,7 +99,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 实际极限秩层中的武丁判断给出所属模型的正则性；两类游戏共用此读取。 -/
-theorem ti_woodin_regular_l (hKP : M.Models KP) {w η C : M.Domain}
+theoremₛ ti_woodin_regular_l (hKP : M.Models KP) {w η C}
     (rank : V_d (kp_pair_l hKP) η C) (limit : M.IsLimitOrdinal η)
     (fs : Fs_read_d w C) (nc : Nonempty {x // M.mem x C}) {n}
     (ρ : Env (rt_model_l C nc) n) (δ : Term n)
@@ -117,9 +117,9 @@ theorem ti_woodin_regular_l (hKP : M.Models KP) {w η C : M.Domain}
   exact (sc_v_inaccessible_up_l hKP limit rank
     ((sc_inaccessible_sat_l hKP.1 fs.transitive fs.pair nc θ (.bound 1) .newest).mp card)).2.1
 
-theorem ti_image_absolute_l {ω η C : M.Domain}
+theoremₛ ti_image_absolute_l {ω η C}
     (hω : M.IsOmega ω) (rankC : V_d I η C) (fs : Fs_read_d ω C)
-    (nc : Nonempty {x // M.mem x C}) {s} (ρ : Env (rt_model_l C nc) s)
+    (nc) {s} (ρ : Env (rt_model_l C nc) s)
     (o κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s)
     (hw : (o.eval ρ).val = ω) (regular : M.IsRegularCardinal I (δ.eval ρ).val)
     (valid : Formula.satisfies ρ (ti_image_m o κ δ τ U D u X K R L F c d Y T j κ' U' D' u')) :
@@ -184,7 +184,7 @@ theorem ti_image_absolute_l {ω η C : M.Domain}
   have strong := (ex_strength_sat_l (ZF.modelsKP hZF) (K₀ := K₁) (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val, hw] using source)).mp strong
   simp only [@eval_image_env_l N M Subtype.val, hw] at strong
-  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF K₁
+  obtainₛ P, power := ⟪𝒫(K₁)⟫
   have hP := v_power_mem_l I rank regular.isLimitOrdinal source.finite.mem_l power
   have subsets : FilterZF.Source_d (v X) K₁ P := fun A => (power A).trans
     ⟨fun sub => ⟨v_subset_mem_l I rank source.finite.mem_l sub, sub⟩, And.right⟩
@@ -216,7 +216,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tc_image_absolute_l {ω η C : M.Domain}
+theoremₛ tc_image_absolute_l {ω η C}
     (hω : M.IsOmega ω) (rankC : V_d I η C) (fs : Fs_read_d ω C)
     (nc : Nonempty {x // M.mem x C}) {s} (ρ : Env (rt_model_l C nc) s)
     (o κ δ n U D u τ m w b z χ : Term s) (σ : Fin 7 → Term s)

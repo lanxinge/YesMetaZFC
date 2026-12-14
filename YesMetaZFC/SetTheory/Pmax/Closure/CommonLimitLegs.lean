@@ -36,22 +36,19 @@ noncomputable def Cl_archive_prefix_d (ω z δ a β b E : M.Domain) : Prop :=
     ∀ t, M.mem t δ → Co_history_stage_same_d t (v 3) (w 3) (v 4) (w 4) (v 5) (w 5)
 
 /-- 传递界内分离各行腿图的并，然后沿旧阶指标统一收集整张函数。 -/
-theorem cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {Ω α C B : M.Domain} (sub : M.MemberSubset α Ω) (uniform : Sc_uniform_schema_d M Ω)
+theoremₛ cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {Ω α C B} (sub : M.MemberSubset α Ω) (uniform : Sc_uniform_schema_d M Ω)
     (tr : M.TransitiveSet B) (into : M.mem C B) :
     ∃ D, Cl_limit_legs_d kp α C D := by
   let φ : BinarySchema 1 := {code := closedₛ cl_limit_leg_code_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
   have sat t j : φ.denote ρ t j ↔ Cl_limit_leg_code_d C t j := readₛ cl_limit_leg_code_sat_l kp.1 ..
   obtain_dep ⟨D,_,out,read⟩ := uniform φ ρ α sub (fun t _ => by
-    let ψ : UnarySchema 2 := {code := closedₛ cl_limit_leg_pair_m (.bound 1) (.bound 2) .newest}
-    let η : Env M 2 := ⟨fun i => [C,t].get i,fun _ => t⟩
-    have sat' q : ψ.denote η q ↔ Cl_limit_leg_pair_d C t q := readₛ cl_limit_leg_pair_sat_l kp.1 ..
-    obtain_dep ⟨j,cut⟩ := sep ψ η B
+    obtainₛ j, cut := ⟪q ∈ B | Cl_limit_leg_pair_d(C, t, q)⟫ via sep
     refine ⟨j,(sat t j).mpr ⟨fun x y => ?_,fun q qj => ?_⟩⟩
     · constructor
       · rintro ⟨q,tag,qj⟩
-        obtain_dep ⟨x',y',tag',edge⟩ := (sat' q).mp ((cut q).mp qj).2
+        obtain_dep ⟨x',y',tag',edge⟩ := ((cut q).mp qj).2
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
         exact edge
       · intro edge
@@ -63,15 +60,14 @@ theorem cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
         have rB := (qr.mem_l M tr (tr C into q qC)).2
         have fB := val (Rt_tuple_d.members_l tag tr rB 3) tf
         obtain_dep ⟨p,pxy,pf⟩ := xy
-        exact ⟨p,pxy,(cut p).mpr ⟨tr f fB p pf,(sat' p).mpr
-          ⟨x,y,pxy,i,r,f,v,⟨q,qr,qC⟩,tag,tf,⟨p,pxy,pf⟩⟩⟩⟩
-    · obtain_dep ⟨x,y,tag,_⟩ := (sat' q).mp ((cut q).mp qj).2
+        exact ⟨p,pxy,(cut p).mpr ⟨tr f fB p pf,⟨x,y,pxy,i,r,f,v,⟨q,qr,qC⟩,tag,tf,⟨p,pxy,pf⟩⟩⟩⟩
+    · obtain_dep ⟨x,y,tag,_⟩ := ((cut q).mp qj).2
       exact ⟨x,y,tag⟩)
   have fn := fn0_function_l kp out
   exact ⟨D,⟨fn.1,fn.2.1,fun t j tj => (sat t j).mp (read t j tj)⟩⟩
 
 /-- 背景中的同一构造用 ZFC 的替代和选择收集。 -/
-theorem cl_limit_legs_zfc_l {α C : M.Domain} : ∃ D, Cl_limit_legs_d K α C D := by
+theoremₛ cl_limit_legs_zfc_l {α C} : ∃ D, Cl_limit_legs_d K α C D := by
   obtain_dep ⟨B,tr,inB,_⟩ := ZF.tc_exists_l I Z C
   refine cl_limit_legs_collect_l K (ZF.separates_l Z) (fun _ h => h) ?_ tr inB
   intro n φ ρ A _ total
@@ -80,7 +76,7 @@ theorem cl_limit_legs_zfc_l {α C : M.Domain} : ∃ D, Cl_limit_legs_d K α C D 
 
 /-- 同时迭代的实际极限行表连同全部旧阶段的共同极限箭头。
     各行的极限腿是共同箭头的精确限制，较晚列见证旧载体送到对应的新载体。 -/
-theorem Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E C D : M.Domain}
+theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E C D}
     (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α)

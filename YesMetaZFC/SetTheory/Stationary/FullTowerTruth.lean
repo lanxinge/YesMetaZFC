@@ -22,7 +22,7 @@ noncomputable def ft_point_m {n d : Nat} (φ : Formula 0 n) (X F : Fin n → Ter
     (st_conj_m (fun i => ft_eval_m (𝒞 := kpair_convention_l) ((X i).bind p) ((F i).bind p) (z.bind p) (w i)))
     ((pure_raise_m φ).bind w))
 
-theorem ft_point_closed_l {n d : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ ft_point_closed_l {n d} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (X F : Fin n → Term d) (z : Term d)
     (hX : ∀ i, (X i).freeSupport = []) (hF : ∀ i, (F i).freeSupport = []) (hz : z.freeSupport = []) :
     (ft_point_m φ X F z).FreeClosed := by
@@ -35,8 +35,8 @@ theorem ft_point_closed_l {n d : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
   simp -implicitDefEqProofs [ft_eval_m, Definitional.Formula.FreeClosed,
     closed _ (hX i), closed _ (hF i), closed z hz, hw i]
 
-theorem ft_point_sat_l {M : Structure.{u}} (hKP : M.Models KP) {n d : Nat} (ρ : Env M d)
-    (φ : Formula 0 n) (X F : Fin n → Term d) (z : Term d) :
+theoremₛ ft_point_sat_l {M : Structure.{u}} (hKP : M.Models KP) {n d : Nat} (ρ : Env M d)
+    (φ X F z) :
     Formula.satisfies ρ (ft_point_m φ X F z) ↔ ∃ w : Fin n → M.Domain,
       (∀ i, ∃ t, Sp_inter_d ((X i).eval ρ) (z.eval ρ) t ∧
         M.PairMember (kp_pair_l hKP) t (w i) ((F i).eval ρ)) ∧
@@ -72,7 +72,7 @@ noncomputable def ft_parameter_env_l {n : Nat} {G : M.Domain → Prop} (r : Fin 
 noncomputable def ft_point_schema_m {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) : UnarySchema (n+n) where
   code := closedₛ[ft_point_closed_l φ hφ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl] ft_point_m φ (fun i => .bound (Fin.castAdd n i).succ) (fun i => .bound (Fin.natAdd n i).succ) .newest
 
-theorem ft_point_schema_sat_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ ft_point_schema_sat_l .. {G} (φ hφ)
     (r : Fin n → Ft_rep_m I G) (o z : M.Domain) :
     (ft_point_schema_m φ hφ).denote (ft_parameter_env_l hKP r o) z ↔ Ft_point_d hKP φ r o z := by
   have read := ft_point_sat_l hKP ((ft_parameter_env_l hKP r o).push z) φ
@@ -91,9 +91,8 @@ noncomputable def ft_witness_m {n d : Nat} (φ : Formula 0 (n+1)) (X F : Fin n �
     (st_conj_m (fun i => ft_eval_m (𝒞 := kpair_convention_l) ((X i).bind p) ((F i).bind p) (z.bind p) (w i)))
     ((pure_raise_m φ).bind (Fin.cases (x.bind p) w)))
 
-theorem ft_witness_closed_l {n d : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (X F : Fin n → Term d) (z x : Term d) (hX : ∀ i, (X i).freeSupport = [])
-    (hF : ∀ i, (F i).freeSupport = []) (hz : z.freeSupport = []) (hx : x.freeSupport = []) :
+theoremₛ ft_witness_closed_l .. (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
+    (X F) (z x : Term d) (hX hF hz) (hx : x.freeSupport = []) :
     (ft_witness_m φ X F z x).FreeClosed := by
   apply st_bind_closed_l
   intro b p w hp hw
@@ -103,8 +102,7 @@ theorem ft_witness_closed_l {n d : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClo
     (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases (closed x hx) hw) _).mpr (pure_raise_closed_l φ hφ)⟩
   exact ft_eval_m_freeClosed _ _ _ _ (closed _ (hX i)) (closed _ (hF i)) (closed z hz) (hw i)
 
-theorem ft_witness_sat_l {n d : Nat} (ρ : Env M d) (φ : Formula 0 (n+1))
-    (X F : Fin n → Term d) (z x : Term d) :
+theoremₛ ft_witness_sat_l {n d} (ρ φ X F z x) :
     Formula.satisfies ρ (ft_witness_m φ X F z x) ↔ ∃ w : Fin n → M.Domain,
       (∀ i, ∃ t, Sp_inter_d ((X i).eval ρ) (z.eval ρ) t ∧ M.PairMember I t (w i) ((F i).eval ρ)) ∧
       Definitional.Semantics.satisfies Semantics.interpretation
@@ -131,8 +129,7 @@ noncomputable def ft_witness_schema_m {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ
   code := closedₛ[ft_witness_closed_l φ hφ _ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl rfl] ft_witness_m φ (fun i => .bound (Fin.castAdd n i).succ.succ)
     (fun i => .bound (Fin.natAdd n i).succ.succ) (.bound 1) .newest
 
-theorem ft_witness_schema_sat_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o z x : M.Domain) :
+theoremₛ ft_witness_schema_sat_l .. (φ hφ r) (o z x : M.Domain) :
     (ft_witness_schema_m φ hφ).denote (ft_parameter_env_l hKP r o) z x ↔ ∃ w : Fin n → M.Domain,
       (∀ i, Ft_eval_d I (r i) z (w i)) ∧
         Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ := by
@@ -174,10 +171,10 @@ set_predicate Ft_decides_d / ft_decides_at_m (e:assign[n] A) in M using φ :=
 noncomputable def ft_decides_m : Formula 1 (n+1) :=
   ft_decides_at_m φ (fun i => .bound i.succ) .newest
 
-theorem ft_decides_closed_l : (ft_decides_m φ).FreeClosed :=
+theoremₛ ft_decides_closed_l : (ft_decides_m φ).FreeClosed :=
   ft_decides_at_m_freeClosed _ _ _ (fun _ => rfl) rfl
 
-theorem ft_decides_sat_l (ρ : Env M n) (A : M.Domain) :
+theoremₛ ft_decides_sat_l (ρ : Env M n) (A : M.Domain) :
     Formula.satisfies (ρ.push A) (ft_decides_m φ) ↔ Ft_decides_d φ ρ A := by
   simpa [ft_decides_m, Env.push, Definitional.Term.eval, Definitional.Term.newest] using
     ft_decides_at_sat_l φ (ρ.push A) (fun i => .bound i.succ) .newest
@@ -186,12 +183,12 @@ end
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 原公式的真实正负分离至少有一个全平稳部分，从而得到决定它的加强。 -/
-theorem ft_decides_refine_l (hZF : M.Models ZF) {ω δ V a : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d I δ V) {n : Nat} (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ ft_decides_refine_l (hZF : M.Models ZF) {ω δ V a}
+    (hω : M.IsOmega ω) (hV : V_d I δ V) {n} (φ : UnarySchema n) (ρ : Env M n)
     (ha : Ft_cond_d I ω V a) : ∃ b,
       Ft_cond_d I ω V b ∧ M.MemberSubset b a ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
   obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ρ a
-  obtain_dep ⟨C, hC⟩ := KP.difference_exists_d (ZF.modelsKP hZF) B a
+  obtainₛ C, hC := ⟪z ∈ a | z ∉ B⟫
   obtain_dep ⟨haV, X, S, hX, stationary⟩ := ha
   have hba : M.MemberSubset B a := fun z hz => ((hB z).mp hz).1
   have hca : M.MemberSubset C a := fun z hz => ((hC z).mp hz).1
@@ -202,7 +199,7 @@ theorem ft_decides_refine_l (hZF : M.Models ZF) {ω δ V a : M.Domain}
     exact ⟨C, cond, hca, below, Or.inr (fun z hz ht => ((hC z).mp hz).2 ((hB z).mpr ⟨hca z hz, ht⟩))⟩
 
 /-- 决定条件的全体是模型内实际集合。 -/
-theorem ft_decides_set_l (hZF : M.Models ZF) {n : Nat} (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ ft_decides_set_l (hZF) .. (φ ρ)
     (P a : M.Domain) : ∃ D, ∀ b, M.mem b D ↔ M.mem b P ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
   let ψ : UnarySchema (n+1) := {
     code := closedₛ[⟨by simp -implicitDefEqProofs, ft_decides_at_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩] .conj (ft_le_m .newest (.bound 1)) (ft_decides_at_m φ (fun i => .bound i.succ.succ) .newest) }
@@ -215,12 +212,12 @@ theorem ft_decides_set_l (hZF : M.Models ZF) {n : Nat} (φ : UnarySchema n) (ρ 
 
 omit I in
 /-- 原始泛型命中真实二择稠密集；这里无需选择公理或任何测度正确性字段。 -/
-theorem ft_generic_decides_l (hZF : M.Models ZF) {ω δ V P R a : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ V)
+theoremₛ ft_generic_decides_l (hZF) {ω δ V P R a}
+    (hω) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ V)
     (carrier : Ft_refines_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
     (order : ∀ b c, Entry_d M b c R ↔ M.mem b P ∧ M.mem c P ∧ Ft_le_d (M := M) b c)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G) (ha : G a)
-    {n : Nat} (φ : UnarySchema n) (ρ : Env M n) :
+    {G} (generic : Generic_d M P R P G) (ha : G a)
+    {n} (φ ρ) :
     ∃ b, G b ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
   obtain_dep ⟨D, read⟩ := ft_decides_set_l hZF φ ρ P a
   have dense : Dense_d M P R P (fun b => M.mem b D) a := by
@@ -237,7 +234,7 @@ theorem ft_generic_decides_l (hZF : M.Models ZF) {ω δ V P R a : M.Domain}
 
 omit I in
 /-- 原存在公式在一个条件上成立时，地面收集与选择实际产生见证函数图。 -/
-theorem ft_witness_function_l (hZFC : M.Models ZFC) {n : Nat} {G : M.Domain → Prop}
+theoremₛ ft_witness_function_l (hZFC : M.Models ZFC) {n} {G}
     (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
     (r : Fin n → Ft_rep_m (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) G) (o a : M.Domain)
     (total : ∀ z, M.mem z a → Ft_point_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) (.existsE φ) r o z) :

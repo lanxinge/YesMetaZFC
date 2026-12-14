@@ -27,9 +27,9 @@ local_alias "K₀" => ZF.models_kpi_l Z
 include Z
 
 /-- 若一个含全体序数的传递内模型含种子，就含这个种子的所有相对构造集合。 -/
-theorem Dj_mouse_construct_d.enclosed_l (W : N.Models ZF) (e : N.Domain → M.Domain)
+theoremₛ Dj_mouse_construct_d.enclosed_l (W : N.Models ZF) (e : N.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y)
-    (ord : ∀ a, M.IsOrdinal a → ∃ u, e u = a) {t : N.Domain}
+    (ord : ∀ a, M.IsOrdinal a → ∃ u, e u = a) {t}
     (h : Dj_mouse_construct_d (e t) x) : ∃ u, e u = x := by
   let l := ZF.modelsKP W
   let K := ZF.models_kpi_l W
@@ -42,7 +42,7 @@ theorem Dj_mouse_construct_d.enclosed_l (W : N.Models ZF) (e : N.Domain → M.Do
   obtain_dep ⟨u, _, eq⟩ := (full X x).mp xy
   exact ⟨u, eq⟩
 
-theorem Dj_mouse_construct_d.of_l_seed_l (hs : L_d s) (hx : Dj_mouse_construct_d s x) : L_d x := by
+theoremₛ Dj_mouse_construct_d.of_l_seed_l (hs : L_d s) (hx : Dj_mouse_construct_d s x) : L_d x := by
   let N := l_model_l K₀
   have full (a : N.Domain) y : M.mem y a.val ↔ ∃ b : N.Domain, N.mem b a ∧ b.val = y :=
     ⟨fun hy => ⟨⟨y, l_transitive_l K₀ a.property hy⟩, hy, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
@@ -51,16 +51,13 @@ theorem Dj_mouse_construct_d.of_l_seed_l (hs : L_d s) (hx : Dj_mouse_construct_d
     (t := ⟨s, hs⟩) hx
   exact u.property
 
-theorem dj_slice_l (ω : M.Domain) (hr : M.IsOrdinal r) : ∃ A, Dj_slice_d k ω r A := by
+theoremₛ dj_slice_l (ω : M.Domain) (hr : M.IsOrdinal r) : ∃ A, Dj_slice_d k ω r A := by
   obtain_dep ⟨V, rank⟩ := ZF.v_exists_l I Z hr
-  let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := ⟨closedₛ dj_mouse_code_m (.bound 1) .newest⟩
-  have sat s : φ.denote η s ↔ Dj_mouse_code_d k ω s := readₛ dj_mouse_code_sat_l k ..
-  obtain_dep ⟨A, sep⟩ := ZF.separation_exists_d Z φ η V
-  exact ⟨A, V, rank, fun s => (sep s).trans (and_congr Iff.rfl (sat s))⟩
+  obtainₛ A, sep := ⟪s ∈ V | Dj_mouse_code_d(ω, s)⟫
+  exact ⟨A, V, rank, sep⟩
 
 /-- 同时拥有有界秩内全部鼠模型的相对类，也拥有这一整个集合。 -/
-theorem Dj_slice_d.collect_l (hw : M.IsOmega ω) (h : Dj_slice_d k ω r A)
+theoremₛ Dj_slice_d.collect_l (hw : M.IsOmega ω) (h : Dj_slice_d k ω r A)
     (all : ∀ s, M.mem s A → Dj_mouse_construct_d B s) : Dj_mouse_construct_d B A := by
   obtain_dep ⟨V, rank, read⟩ := h
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z B
@@ -91,7 +88,7 @@ theorem Dj_slice_d.collect_l (hw : M.IsOmega ω) (h : Dj_slice_d k ω r A)
       exact (test ⟨s, tc_unique_l Z.1 sc tc ▸ hS⟩).mpr sa
   exact ⟨T, tc, same ▸ D.property⟩
 
-theorem Dj_slice_d.initial_l {q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_slice_d.initial_l {q} (hw)
     (a : Dj_slice_d k ω r A) (b : Dj_slice_d k ω q B) (le : M.MemberSubset r q) :
     Dj_mouse_construct_d B A := by
   refine a.collect_l Z hw (fun s sa => (dj_mouse_construct_self_l Z B).transitive_l Z ?_)

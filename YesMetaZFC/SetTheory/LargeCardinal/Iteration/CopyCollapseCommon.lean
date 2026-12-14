@@ -15,8 +15,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 保留给定原目标及其塌缩，构造共同层的实际逆图。 -/
-theorem ic_collapse_common_l
-    {ω c X R d N S e P T g L W : M.Domain}
+theoremₛ ic_collapse_common_l
+    {ω c X R d N S e P T g L W}
     (hw : M.IsOmega ω) (mx : Smem_d I c X R) (xt : M.TransitiveSet X)
     (mn : Smdl_d I d N S) (mp : Smem_d I e P T) (pt : M.TransitiveSet P)
     (map : Smap_d I ω d e N P g) (bij : M.IsSetBijectionFromTo I g N P)
@@ -28,8 +28,8 @@ theorem ic_collapse_common_l
       Ic_common_d I X R N S L l W V W t := by
   obtain_dep ⟨l,_,hl⟩ := bij.2 L hLP
   obtain_dep ⟨V,_,hV⟩ := bij.2 W hWP
-  obtain_dep ⟨s,bs,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I s W
+  obtainₛ s, bs, inverse := ⟪invₛ(g)⟫ via bij
+  obtainₛ t, rest := ⟪s ↾ W⟫ using I
   have graph x E : Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g :=
     (rest.2 x E).trans (and_congr Iff.rfl (inverse x E))
   have ft : M.IsSetInjectionFromTo I t W N :=
@@ -120,14 +120,9 @@ theorem ic_collapse_common_l
       exact (rel E V x W ((graph x E).mp hxE).2 hV).mpr hx
 
 /-- 同一共轭因子的层值、端点及逐点方块把完整共同层接到实际工作行。 -/
-theorem ic_collapse_agree_l
-    {ω c X R d N S e P T g L W A B π σ q φ W' : M.Domain}
-    (hw : M.IsOmega ω) (mx : Smem_d I c X R) (xt : M.TransitiveSet X)
-    (mn : Smdl_d I d N S) (mp : Smem_d I e P T) (pt : M.TransitiveSet P)
-    (map : Smap_d I ω d e N P g) (bij : M.IsSetBijectionFromTo I g N P)
-    (hLX : M.mem L X) (hLP : M.mem L P) (hWX : M.mem W X) (hWP : M.mem W P)
-    (left : Vr_d X L W) (right : Vr_d P L W) (limit : M.IsLimitOrdinal L)
-    (exactness : Es_strength_d X L P)
+theoremₛ ic_collapse_agree_l
+    {ω c X R d N S e P T g L W A B π σ q φ W'}
+    (hw mx xt mn mp pt map bij hLX hLP hWX hWP left right limit exactness)
     (ta : M.TransitiveSet A) (tb : M.TransitiveSet B) (limit' : M.IsLimitOrdinal φ)
     (hWA : M.mem W' A) (hWB : M.mem W' B) (rankA : Vr_d A φ W') (rankB : Vr_d B φ W')
     (levelπ : Rd_entry_d W W' π) (levelq : Rd_entry_d W W' q)

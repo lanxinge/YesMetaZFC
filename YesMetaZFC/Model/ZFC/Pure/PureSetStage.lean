@@ -32,7 +32,7 @@ noncomputable def interpretation : Interpretation S ℒ where
   function := functionGraph
   relation := PureArithmeticStage.interpretation.relation
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.godelPairing, .transitiveClosure, .finiteHierarchy]
     (PureArithmeticStage.functional hℳ) ?_ ?_
   · rfl
@@ -49,39 +49,39 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureArithmeticStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureArithmeticStage.expansion hℳ).function symbol args := by
   balance [function_regraph, PureArithmeticStage.realizes, realizes]
 
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureArithmeticStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureArithmeticStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureArithmeticStage.realizes hℳ, realizes hℳ]
 
-theorem omega_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .omega .nil = omega hℳ :=
+theoremₛ omega_eq (hℳ) : (expansion hℳ).function .omega .nil = omega hℳ :=
   (function_preserved hℳ .omega rfl .nil).trans (PureArithmeticStage.omega_eq hℳ)
-theorem zero_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .emptySet .nil = zero hℳ :=
+theoremₛ zero_eq (hℳ) : (expansion hℳ).function .emptySet .nil = zero hℳ :=
   (function_preserved hℳ .emptySet rfl .nil).trans (PureArithmeticStage.zero_eq hℳ)
-theorem succ_eq (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ succ_eq (hℳ) (input : Carrier ℳ) :
     (expansion hℳ).function .successor (.cons input .nil) = succ hℳ input :=
   (function_preserved hℳ .successor rfl _).trans (PureArithmeticStage.succ_eq hℳ input)
-theorem value_eq (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
+theoremₛ value_eq (hℳ) (function input : Carrier ℳ) :
     (expansion hℳ).function .application (.cons function (.cons input .nil)) = value hℳ function input :=
   (function_preserved hℳ .application rfl _).trans (PureArithmeticStage.value_eq hℳ function input)
 
-theorem godel_specification (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
+theoremₛ godel_specification (hℳ) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .godelPairing (PureGodelPairing.specification) (.cons left (.cons right .nil)) output :=
   ((realizes hℳ).function .godelPairing _ output).symm.trans
     ((PureGodelPairing.agrees hℳ hLeft hRight output).trans (transfer hℳ _ rfl (.cons output (.cons left (.cons right .nil)))))
 
-theorem closure_specification (hℳ : Theory.Models ℳ theory) (source output : Carrier ℳ) :
+theoremₛ closure_specification (hℳ) (source output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .transitiveClosure (PureTransitiveClosure.specification) (.cons source .nil) output :=
   ((realizes hℳ).function .transitiveClosure _ output).symm.trans
     ((openFormula_correct (PureArithmeticStage.expansion hℳ) (PureArithmeticStage.realizes hℳ)
@@ -92,7 +92,7 @@ noncomputable def hierarchySpec : Formula S [] [s] :=
     Nonlogical.BasicSetTheory.empty_set_term (.fvar .here)
 
 /-- 原 ω 递归规格逐字对应函数、定义域、初值及幂集后继方程。 -/
-theorem hierarchy_semantics (hℳ : Theory.Models ℳ theory) (sequence : Carrier ℳ) :
+theoremₛ hierarchy_semantics (hℳ) (sequence : Carrier ℳ) :
     hierarchySpec.satisfies (templateEnv (.cons sequence .nil) : Env (expansion hℳ).model [] [s]) ↔
       (expansion hℳ).relation .isFunction (.cons sequence .nil) ∧
         (expansion hℳ).function .domain (.cons sequence .nil) = omega hℳ ∧
@@ -112,7 +112,7 @@ theorem hierarchy_semantics (hℳ : Theory.Models ℳ theory) (sequence : Carrie
   rfl
 
 /-- 选择的有限层级满足原公理的全部 ω 递推要求。 -/
-theorem hierarchy_specification (hℳ : Theory.Models ℳ theory) :
+theoremₛ hierarchy_specification (hℳ) :
     hierarchySpec.satisfies (templateEnv (.cons ((expansion hℳ).function .finiteHierarchy .nil) .nil) : Env (expansion hℳ).model [] [s]) := by
   let sequence := (expansion hℳ).function .finiteHierarchy .nil
   have hGraph := ((realizes hℳ).function .finiteHierarchy .nil sequence).mpr rfl

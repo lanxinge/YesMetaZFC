@@ -39,7 +39,7 @@ noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
   | .successor body => Sₘ(body.term first second)
   | .pairing left right => godel_pairₘ(left.term first second, right.term first second)
 
-@[simp] theorem Pattern.term_substituteMapped (pattern : Pattern)
+@[simp] theoremₛ Pattern.term_substituteMapped (pattern : Pattern)
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (first second : SetTerm sourceBound sourceFree)
     (bs : VariableSubstitution signature sourceBound targetBound targetFree)
@@ -54,15 +54,15 @@ noncomputable def Pattern.term {bound free : SetContext} (pattern : Pattern)
   | pairing _ _ ihLeft ihRight =>
       exact congr (congrArg (fun left right => godel_pairₘ(left, right)) ihLeft) ihRight
 
-@[simp] theorem Pattern.term_instantiateTop (pattern : Pattern)
+@[simp] theoremₛ Pattern.term_instantiateTop (pattern)
     {bound free : SetContext} (first second : SetTerm (SetSort.set :: bound) free)
     (witness : SetTerm bound free) :
     (pattern.term first second).instantiateTop witness =
       pattern.term (first.instantiateTop witness) (second.instantiateTop witness) := by
   balance [pattern.term_substituteMapped]
 
-theorem Pattern.evaluate {T : SetTheory} (C : CertificateCore T)
-    (pattern : Pattern) (first second : Nat) :
+theoremₛ Pattern.evaluate {T} (C : CertificateCore T)
+    (pattern) (first second : Nat) :
     Derives T [] (pattern.term (numₘ(first) : Code) (numₘ(second)) ≐ₘ numₘ(pattern.eval first second)) := by
   induction pattern with
   | literal value => exact Metatheory.Derives.equality_refl _
@@ -84,11 +84,11 @@ noncomputable def graph {bound free : SetContext} (pattern : Pattern)
   Formula.LevyBound.boundedExists set_levy_bound (Sₘ(raw))
     (inner pattern (raw.weakenBound SetSort.set) (.bvar .here))
 
-theorem graph_delta0 {bound free : SetContext} (pattern : Pattern)
+theoremₛ graph_delta0 {bound free} (pattern)
     (raw : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (graph pattern raw) := by
   balance [Formula.IsDelta0.bounded_exists, Formula.IsDelta0.equal]
 
-@[simp] theorem inner_instantiateTop {free : SetContext} (pattern : Pattern)
+@[simp] theoremₛ inner_instantiateTop {free} (pattern)
     (raw witness : SetOpenTerm free) :
     (inner pattern (raw.weakenBound SetSort.set) (.bvar .here)).instantiateTop witness =
       inner pattern raw witness := by
@@ -98,9 +98,9 @@ theorem graph_delta0 {bound free : SetContext} (pattern : Pattern)
     VariableSubstitution.liftBound,
     VariableSubstitution.instantiateTop]
 
-theorem positive {T : SetTheory} (C : CertificateCore T)
+theoremₛ positive .. (C)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
-    (pattern : Pattern) (raw first second : Nat)
+    (pattern) (raw first second : Nat)
     (hFirst : first ≤ raw) (hSecond : second ≤ raw)
     (hValue : raw = pattern.eval first second) :
     Derives T [] (graph pattern (numₘ(raw) : Code)) := by
@@ -114,8 +114,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T)
   rw [hValue]
   balance [Metatheory.Derives.equality_symm, pattern.evaluate]
 
-theorem negative {T : SetTheory} (C : CertificateCore T)
-    (pattern : Pattern) (raw : Nat)
+theoremₛ negative {T} (C pattern raw)
     (hReject : ∀ first, first ≤ raw → ∀ second, second ≤ raw →
       raw ≠ pattern.eval first second) :
     Derives T [] (¬ₘ graph pattern (numₘ(raw) : Code)) := by
@@ -137,7 +136,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T)
     (FirstOrder.Derives.context_weaken_cons
       (C.numeral_ne (hReject first (Nat.le_of_lt_succ hFirst) second (Nat.le_of_lt_succ hSecond))))
 
-@[simp] theorem graph_instantiateTop (pattern : Pattern) (witness : Code) :
+@[simp] theoremₛ graph_instantiateTop (pattern) (witness : Code) :
     (graph pattern (.bvar .here : SetTerm [SetSort.set] [])).instantiateTop witness =
       graph pattern witness := by
   simp [graph, inner, Formula.LevyBound.boundedExists, set_levy_bound,
@@ -147,7 +146,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T)
     VariableSubstitution.instantiateTop]
 
 /-- 已求值的紧凑码项可直接进入同一个图，不要求把码实际展开为一元 numeral。 -/
-theorem transport {T : SetTheory} (pattern : Pattern) {left right : Code}
+theoremₛ transport {T : SetTheory} (pattern) {left right : Code}
     (hEq : Derives T [] (left ≐ₘ right))
     (hGraph : Derives T [] (graph pattern left)) :
     Derives T [] (graph pattern right) := by
@@ -157,8 +156,8 @@ theorem transport {T : SetTheory} (pattern : Pattern) {left right : Code}
   rw [graph_instantiateTop pattern right] at h
   exact h
 
-theorem transport_neg {T : SetTheory} (pattern : Pattern) {left right : Code}
-    (hEq : Derives T [] (left ≐ₘ right))
+theoremₛ transport_neg .. (pattern) {left right}
+    (hEq)
     (hGraph : Derives T [] (¬ₘ graph pattern left)) :
     Derives T [] (¬ₘ graph pattern right) := by
   have h := FirstOrder.Derives.eq_subst
@@ -174,14 +173,12 @@ noncomputable def unaryGraph {bound free : SetContext} (pattern : Pattern)
     (.equal (raw.weakenBound SetSort.set)
       (pattern.term (.bvar .here) (numₘ(0))))
 
-theorem unaryGraph_delta0 {bound free : SetContext} (pattern : Pattern)
+theoremₛ unaryGraph_delta0 {bound free} (pattern)
     (scope raw : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (unaryGraph pattern scope raw) :=
   Formula.IsDelta0.bounded_exists _ (Formula.IsDelta0.equal _ _)
 
-theorem unary_positive {T : SetTheory} (C : CertificateCore T)
-    (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
-    (pattern : Pattern) (scope raw index : Nat)
+theoremₛ unary_positive .. (C hSuccessor pattern) (scope raw index : Nat)
     (hIndex : index < scope) (hValue : raw = pattern.eval index 0) :
     Derives T [] (unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
   refine_balance [bounded_exists_intro, numeral_mem_of_lt]
@@ -190,8 +187,7 @@ theorem unary_positive {T : SetTheory} (C : CertificateCore T)
   rw [hValue]
   exact Metatheory.Derives.equality_symm (pattern.evaluate C index 0)
 
-theorem unary_negative {T : SetTheory} (C : CertificateCore T)
-    (pattern : Pattern) (scope raw : Nat)
+theoremₛ unary_negative {T} (C pattern scope raw)
     (hReject : ∀ index, index < scope → raw ≠ pattern.eval index 0) :
     Derives T [] (¬ₘ unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
   apply bounded_exists_numeral_neg C.toFiniteCore scope
@@ -208,7 +204,7 @@ theorem unary_negative {T : SetTheory} (C : CertificateCore T)
     (Metatheory.Derives.equality_trans hEq hEvaluation)
     (FirstOrder.Derives.context_weaken_cons (C.numeral_ne (hReject index hIndex)))
 
-@[simp] theorem unaryGraph_instantiateTop (pattern : Pattern) (scope witness : Code) :
+@[simp] theoremₛ unaryGraph_instantiateTop (pattern) (scope witness : Code) :
     (unaryGraph pattern (scope.weakenBound SetSort.set)
       (.bvar .here : SetTerm [SetSort.set] [])).instantiateTop witness =
       unaryGraph pattern scope witness := by
@@ -218,8 +214,8 @@ theorem unary_negative {T : SetTheory} (C : CertificateCore T)
     Arguments.substituteMapped, VariableSubstitution.liftBound,
     VariableSubstitution.instantiateTop]
 
-theorem unary_transport {T : SetTheory} (pattern : Pattern) (scope : Code) {left right : Code}
-    (hEq : Derives T [] (left ≐ₘ right))
+theoremₛ unary_transport {T} (pattern scope) {left right}
+    (hEq)
     (hGraph : Derives T [] (unaryGraph pattern scope left)) :
     Derives T [] (unaryGraph pattern scope right) := by
   have h := FirstOrder.Derives.eq_subst
@@ -229,8 +225,8 @@ theorem unary_transport {T : SetTheory} (pattern : Pattern) (scope : Code) {left
   rw [unaryGraph_instantiateTop pattern scope right] at h
   exact h
 
-theorem unary_transport_neg {T : SetTheory} (pattern : Pattern) (scope : Code) {left right : Code}
-    (hEq : Derives T [] (left ≐ₘ right))
+theoremₛ unary_transport_neg {T} (pattern scope) {left right}
+    (hEq)
     (hGraph : Derives T [] (¬ₘ unaryGraph pattern scope left)) :
     Derives T [] (¬ₘ unaryGraph pattern scope right) := by
   have h := FirstOrder.Derives.eq_subst

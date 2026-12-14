@@ -23,7 +23,7 @@ noncomputable def condition {bound free : SetContext} (entries : List Entry)
     (input output : SetTerm bound free) : SetFormula bound free :=
   anyOf (entries.map (fun entry => branch entry input output))
 
-@[simp] theorem condition_substituteMapped (entries : List Entry)
+@[simp] theoremₛ condition_substituteMapped (entries : List Entry)
     {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition entries input output).substituteMapped bs fs =
@@ -41,20 +41,20 @@ noncomputable def condition {bound free : SetContext} (entries : List Entry)
 noncomputable def template (entries : List Entry) : FormulaTemplate.Binary where
   body := condition entries (.fvar .here) (.fvar (.there .here))
 
-@[simp] theorem template_apply (entries : List Entry) {bound free : SetContext}
+@[simp] theoremₛ template_apply (entries) {bound free}
     (input output : SetTerm bound free) : template entries input output = condition entries input output := by
   balance [condition_substituteMapped]
 
-theorem condition_delta0 (entries : List Entry) {bound free : SetContext}
-    (input output : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (condition entries input output) := by
+theoremₛ condition_delta0 (entries) {bound free}
+    (input output) : Formula.IsDelta0 set_levy_bound (condition entries input output) := by
   induction entries with
   | nil => exact .falsum
   | cons entry _ ih => exact .disj (.conj (.equal _ _) (.equal _ _)) ih
 
-theorem template_delta0 (entries : List Entry) :
+theoremₛ template_delta0 (entries) :
     Formula.IsDelta0 set_levy_bound (template entries).body := condition_delta0 entries _ _
 
-theorem positive_at_tree {T : SetTheory} (entries : List Entry) (entry : Entry)
+theoremₛ positive_at_tree {T : SetTheory} (entries) (entry : Entry)
     (hEntry : entry ∈ entries) :
     Derives T [] (condition entries (numₘ(entry.1)) (IntrinsicQuotation.tree entry.2)) := by
   apply anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
@@ -62,8 +62,7 @@ theorem positive_at_tree {T : SetTheory} (entries : List Entry) (entry : Entry)
   rw [FixedAxiomTable.row_term_empty]
   balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (entries : List Entry) (entry : Entry)
-    (hEntry : entry ∈ entries) :
+theoremₛ positive {T} (C : CertificateCore T) (entries entry hEntry) :
     Derives T [] (condition entries (numₘ(entry.1)) (numₘ(treeValue entry.2) : Code)) := by
   apply anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
   unfold branch
@@ -71,7 +70,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (entries : List Entry) 
   balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl, tree_evaluate]
 
 /-- 候选输出是任意自然数，无须预先证明它表示树。 -/
-theorem negative {T : SetTheory} (C : CertificateCore T) (entries : List Entry) (input output : Nat)
+theoremₛ negative .. (C entries) (input output : Nat)
     (h : ∀ entry, entry ∈ entries → input = entry.1 → treeValue entry.2 ≠ output) :
     Derives T [] (¬ₘ condition entries (numₘ(input)) (numₘ(output) : Code)) := by
   apply anyOf_negative

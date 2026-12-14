@@ -20,29 +20,23 @@ set_predicate Oc_shelah_direct_d / oc_shelah_direct_m (α T D C) in M :=
   ⟪∀ x, x ∈ C ↔ x ∈ α ∧ ((x ∈ D ∧ x ∈ T) ∨ Oc_acc_d(D,x))⟫
 
 /-- 所有小共尾度序数构成一个内部集合，零和后继也在其中。 -/
-theorem oc_small_ordinals_l (Z : M.Models ZF) (κ ν : M.Domain) :
+theoremₛ oc_small_ordinals_l (Z : M.Models ZF) (κ ν : M.Domain) :
     ∃ T, Oc_small_ordinals_d I κ ν T := by
-  let φ : UnarySchema 1 := {code := closedₛ (oc_short_ordinal_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
-  have sat x : φ.denote ρ x ↔ Oc_short_ordinal_d I κ x := readₛ oc_short_ordinal_sat_l I Z.1 ..
-  obtain ⟨T,tt⟩ := ZF.separation_exists_d Z φ ρ ν
-  exact ⟨T,fun x => (tt x).trans (and_congr_right fun _ => sat x)⟩
+  obtainₛ T, tt := ⟪x ∈ ν | Oc_short_ordinal_d(κ, x)⟫ using I
+  exact ⟨T,tt⟩
 
 private set_predicate Oc_shelah_direct_at_d / oc_shelah_direct_at_m (T D x) in M :=
   ⟪(x ∈ D ∧ x ∈ T) ∨ Oc_acc_d(D,x)⟫
 
 /-- 非例外情形保留小共尾度旧点，并补入所有累积点。 -/
-theorem oc_shelah_direct_l (Z : M.Models ZF) {κ ν α T D a}
+theoremₛ oc_shelah_direct_l (Z) {κ ν α T D a}
     (no : M.IsOrdinal ν) (αν : M.mem α ν) (small : M.CardinalLessOrEqual I D a)
     (ak : M.mem a κ) (Tt : Oc_small_ordinals_d I κ ν T) :
     ∃ C, Oc_shelah_direct_d (M := M) α T D C ∧ Oc_closed_d α C ∧ M.MemberSubset C T := by
   let ao := no.mem αν
   let kp := ZF.modelsKP Z
-  let φ : UnarySchema 2 := {code := closedₛ (oc_shelah_direct_at_m (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => T,fun _ => T⟩ : Env M 1).push D
-  have sat x : φ.denote ρ x ↔ Oc_shelah_direct_at_d (M := M) T D x := readₛ oc_shelah_direct_at_sat_l ..
-  obtain ⟨C,cc⟩ := ZF.separation_exists_d Z φ ρ α
-  have direct : Oc_shelah_direct_d (M := M) α T D C := fun x => (cc x).trans (and_congr_right fun _ => sat x)
+  obtainₛ C, cc := ⟪x ∈ α | Oc_shelah_direct_at_d(T, D, x)⟫
+  have direct : Oc_shelah_direct_d (M := M) α T D C := fun x => cc x
   refine ⟨C,direct,⟨fun x hx => ((direct x).mp hx).1,?_⟩,?_⟩
   · intro x xα acc
     have hit b (bx : M.mem b x) : ∃ y, M.mem y x ∧ M.mem b y ∧ M.mem y D := by
@@ -57,8 +51,8 @@ theorem oc_shelah_direct_l (Z : M.Models ZF) {κ ν α T D a}
     obtain ⟨xα,hx⟩ := (direct x).mp xc
     rcases hx with h | acc
     · exact h.2
-    · obtain ⟨U,uu⟩ := KP.intersection_exists_d kp D x
-      obtain ⟨f,fi⟩ := ZF.exists_inclusionInjection Z I (fun y hy => ((uu y).mp hy).1)
+    · obtainₛ U, uu := ⟪z ∈ D | z ∈ x⟫
+      obtainₛ f, fi := ⟪U ↪ D⟫ using I via (fun y hy => ((uu y).mp hy).1)
       obtain ⟨g,gi⟩ := small
       exact (Tt x).mpr ⟨no.transitive α αν x xα,Or.inr (Or.inr ⟨U,
         (fun y hy => ((uu y).mp hy).2),
@@ -66,7 +60,7 @@ theorem oc_shelah_direct_l (Z : M.Models ZF) {κ ν α T D a}
         a,ak,ZF.exists_compositionInjection Z I fi gi⟩)⟩
 
 /-- 两条原始列对应的初段相同，则取小共尾度点并补累积点的操作也相同。 -/
-theorem oc_shelah_direct_restrict_l {α β T D E C B}
+theoremₛ oc_shelah_direct_restrict_l {α β T D E C B}
     (ao : M.IsOrdinal α) (βα : M.mem β α)
     (cut : ∀ x, M.mem x E ↔ M.mem x D ∧ M.mem x β)
     (hc : Oc_shelah_direct_d (M := M) α T D C) (hb : Oc_shelah_direct_d (M := M) β T E B) :

@@ -35,16 +35,16 @@ noncomputable def project_bound_variable :
   | _depth + 1, ⟨index + 1, hIndex⟩ =>
       Variable.there (project_bound_variable ⟨index, Nat.lt_of_succ_lt_succ hIndex⟩)
 
-@[simp] theorem project_bound_variable_zero {depth : Nat} :
+@[simp] theoremₛ project_bound_variable_zero {depth} :
     project_bound_variable (0 : Fin (depth + 1)) = Variable.here := rfl
 
-@[simp] theorem project_bound_variable_succ {depth : Nat} (entry : Fin depth) :
+@[simp] theoremₛ project_bound_variable_succ {depth} (entry : Fin depth) :
     project_bound_variable entry.succ = Variable.there (project_bound_variable entry) := by
   cases entry
   rfl
 
 /-- 单排序 Project 上下文中的变量排序必为集合排序。 -/
-theorem project_bound_variable_sort
+theoremₛ project_bound_variable_sort
     {depth : Nat} {sort : SetSort}
     (entry : Variable (project_bound_context depth) sort) :
     sort = SetSort.set := by
@@ -70,8 +70,8 @@ noncomputable def project_bound_index
       (congrArg (fun size : Nat => entry.index < size) (hLength depth))
       entry.index_lt_length⟩
 
-@[simp] theorem project_bound_index_variable
-    {depth : Nat} (entry : Fin depth) :
+@[simp] theoremₛ project_bound_index_variable
+    {depth} (entry) :
     project_bound_index (project_bound_variable entry) = entry := by
   apply Fin.ext
   induction depth with
@@ -93,8 +93,8 @@ noncomputable def project_bound_renaming
   subst sort
   exact project_bound_variable (indexMap (project_bound_index entry))
 
-@[simp] theorem project_bound_renaming_variable
-    {sourceDepth targetDepth : Nat}
+@[simp] theoremₛ project_bound_renaming_variable
+    {sourceDepth targetDepth}
     (indexMap : Fin sourceDepth → Fin targetDepth)
     (entry : Fin sourceDepth) :
     project_bound_renaming indexMap (project_bound_variable entry) =
@@ -108,9 +108,9 @@ noncomputable def project_lift_index_map
     Fin (sourceDepth + 1) → Fin (targetDepth + 1) :=
   _root_.YesMetaZFC.SetTheory.BoundEmbedding.lift indexMap
 
-theorem project_lift_substitution_eq
-    {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth) :
+theoremₛ project_lift_substitution_eq
+    ..
+    (indexMap) :
     _root_.YesMetaZFC.SetTheory.Definitional.Term.liftSubstitution
         (.bound ∘ indexMap) =
       (.bound ∘ project_lift_index_map indexMap) := by
@@ -119,9 +119,9 @@ theorem project_lift_substitution_eq
   · rfl
   · rfl
 
-theorem project_bound_renaming_lift
-    {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth) :
+theoremₛ project_bound_renaming_lift
+    ..
+    (indexMap) :
     (project_bound_renaming (project_lift_index_map indexMap) :
       VariableRenaming
         (SetSort.set :: project_bound_context sourceDepth)
@@ -155,9 +155,9 @@ noncomputable def project_term {depth : Nat}
       change id :: [] = [] at hClosed
       cases hClosed
 
-theorem project_term_rename
-    {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth)
+theoremₛ project_term_rename
+    ..
+    (indexMap)
     (term : Project.Term sourceDepth)
     (hClosed : term.freeSupport = []) :
     project_term (Project.Term.rename indexMap term) (by simpa using hClosed) =
@@ -175,11 +175,9 @@ theorem project_term_rename
   | free id =>
       cases hClosed
 
-theorem project_term_bind_bound
-    {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth)
-    (term : Project.Term sourceDepth)
-    (hClosed : term.freeSupport = []) :
+theoremₛ project_term_bind_bound
+    ..
+    (indexMap term hClosed) :
     project_term
         (_root_.YesMetaZFC.SetTheory.Definitional.Term.bind
           (.bound ∘ indexMap) term)
@@ -261,9 +259,9 @@ noncomputable def project_formula {availableStage : Nat} :
 termination_by structural _ formula _ => formula
 
 
-theorem project_formula_rename
-    {availableStage sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth)
+theoremₛ project_formula_rename
+    {availableStage sourceDepth targetDepth}
+    (indexMap)
     (formula : Project.Formula availableStage sourceDepth)
     (hClosed : formula.FreeClosed) :
     project_formula (formula.rename indexMap) (by simpa using hClosed) =

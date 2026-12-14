@@ -11,10 +11,10 @@ private noncomputable def co_limit_data_body_l : Formula 1 16 :=
   cl_limit_step_data_m (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13)
     (.bound 15) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-private theorem co_limit_data_closed_l : co_limit_data_body_l.FreeClosed := by
+private theoremₛ co_limit_data_closed_l : co_limit_data_body_l.FreeClosed := by
   balance [cl_limit_step_data_closed_l, Eq.refl]
 
-private theorem co_limit_data_delta_l : co_limit_data_body_l.IsDelta0 := by
+private theoremₛ co_limit_data_delta_l : co_limit_data_body_l.IsDelta0 := by
   balance [cl_limit_step_data_delta_l]
 
 private noncomputable def co_limit_data_form_l : Kh_form_m 12 :=
@@ -30,7 +30,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 include Z in
-private theorem co_limit_step_truth_l {P : M.Domain → Prop} (A : M.Domain)
+private theoremₛ co_limit_step_truth_l {P} (A : M.Domain)
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y)
     (v : Fin 11 → M.Domain) (own : ∀ j, P (v j)) :
     Kh_truth_d A P co_limit_step_form_l v ↔
@@ -90,7 +90,7 @@ local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 同一准备行对给定的内部可数子链取得真实严格下界。
     指定正集的后继滤子和每个根的末档案同时属于反射出的下界。 -/
-theorem Co_prepared_q_d.name_limit_step_l
+theoremₛ Co_prepared_q_d.name_limit_step_l
     {ω Ω Λ m B₀ K₀ z A H t f g B R X p₀ u x δ a E F N J V i Y L S α p : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)

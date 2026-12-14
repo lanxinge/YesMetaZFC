@@ -18,12 +18,12 @@ variable {P R : M.Domain} {G : M.Domain → Prop}
   (generic : Generic_d M P R P G)
 
 /-- 固定值域界时，把成员代表在共同条件上的求值收集成实际有界图。 -/
-theorem ft_bounded_representative_l {r s : Ft_rep_m I G} {B : M.Domain}
+theoremₛ ft_bounded_representative_l {r s} {B}
     (bound : ∀ a y x, M.PairMember I a y r.graph → M.mem x y → M.mem x B)
     (member : Ft_mem_d I s r) : ∃ t : Ft_rep_m I G,
       Ft_eq_d I s t ∧ M.IsSetFunctionFromTo I t.graph t.condition B := by
   obtain_dep ⟨q, hq, qs, _, truth⟩ := member
-  obtain_dep ⟨Y, hY⟩ := KP.exists_union (ZF.modelsKP hZF) q
+  obtainₛ Y, hY := ⟪⋃q⟫
   obtain_dep ⟨f, hf, graph⟩ := ft_eval_function_l I hZF
     (fun z hz => by
       obtain_dep ⟨x, _, hx, _, _⟩ := truth z hz
@@ -40,15 +40,15 @@ theorem ft_bounded_representative_l {r s : Ft_rep_m I G} {B : M.Domain}
 
 include generic in
 /-- 一个真实地面集合同时容纳固定商元素全部成员所需的代表图。 -/
-theorem ft_predecessor_pool_l (r : Ft_rep_m I G) : ∃ B H,
+theoremₛ ft_predecessor_pool_l (r : Ft_rep_m I G) : ∃ B H,
     (∀ x, M.mem x B ↔ ∃ a y, M.PairMember I a y r.graph ∧ M.mem x y) ∧
     ∀ s : Ft_rep_m I G, Ft_mem_d I s r → ∃ t : Ft_rep_m I G,
       Ft_eq_d I s t ∧ M.mem t.graph H ∧ M.IsSetFunctionFromTo I t.graph t.condition B := by
-  obtain_dep ⟨W, range⟩ := ZF.exists_range_of_setFunction hZF I r.function r.domain
-  obtain_dep ⟨B, unionB⟩ := KP.exists_union (ZF.modelsKP hZF) W
-  obtain_dep ⟨D, unionP⟩ := KP.exists_union (ZF.modelsKP hZF) P
-  obtain_dep ⟨C, product⟩ := ZF.exists_cartesianProduct hZF I D B
-  obtain_dep ⟨H, power⟩ := ZF.exists_powerSet hZF C
+  obtainₛ W, range := ⟪ranₛ(r.graph)⟫ via r.function, r.domain
+  obtainₛ B, unionB := ⟪⋃W⟫
+  obtainₛ D, unionP := ⟪⋃P⟫
+  obtainₛ C, product := ⟪D × B⟫ using I
+  obtainₛ H, power := ⟪𝒫(C)⟫
   have read x : M.mem x B ↔ ∃ a y, M.PairMember I a y r.graph ∧ M.mem x y := by
     rw [unionB x]
     constructor
@@ -71,7 +71,7 @@ theorem ft_predecessor_pool_l (r : Ft_rep_m I G) : ∃ B H,
 
 include order generic in
 /-- 实际地面图池在原始商中覆盖全部前驱，未调用整个商良基。 -/
-theorem ft_setlike_l (q : Ft_raw_m hZF order generic) : ∃ H, ∀ p,
+theoremₛ ft_setlike_l (q : Ft_raw_m hZF order generic) : ∃ H, ∀ p,
     ft_member_d hZF order generic p q → ∃ t : Ft_rep_m I G,
       M.mem t.graph H ∧ ft_class_l hZF order generic t = p := by
   refine Quotient.inductionOn q (fun r => ?_)

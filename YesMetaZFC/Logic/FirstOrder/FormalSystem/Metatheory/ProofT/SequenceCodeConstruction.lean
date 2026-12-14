@@ -25,11 +25,11 @@ open ProofCode
 
 set_option autoImplicit false
 
-private theorem omega_nonempty_of_numeral_member
-    {T : SetTheory}
+private theoremₛ omega_nonempty_of_numeral_member
+    {T}
     (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (number : Nat)
     (hNumber : Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ) :
     Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ := by
@@ -44,8 +44,8 @@ private theorem omega_nonempty_of_numeral_member
         (ωₘ : SetOpenTerm free))
   balance [FirstOrder.Derives.imp_elim]
 
-private theorem nat_sequence_code_step_condition_instantiateTop
-    {free : SetContext}
+private theoremₛ nat_sequence_code_step_condition_instantiateTop
+    {free}
     (sequence trace : SetOpenTerm free)
     (index : Nat) :
     Formula.instantiateTop (numₘ(index))
@@ -61,11 +61,11 @@ private theorem nat_sequence_code_step_condition_instantiateTop
     Term.instantiateTop_weakenBound]
   repeat rw [Term.instantiateTop_bvar_here]
 
-private theorem standard_nat_sequence_space
-    {T : SetTheory}
-    (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+private theoremₛ standard_nat_sequence_space
+    ..
+    (S)
+    {free}
+    {Γ}
     (tokens : List Nat)
     (hNumeralOmega : ∀ number,
       Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ) :
@@ -87,13 +87,12 @@ private theorem standard_nat_sequence_space
         balance [hNumeralOmega])
   simpa [elements, nat_sequence_graph_term, standard_sequence] using hSpace
 
-private theorem standard_nat_sequence_value
-    {T : SetTheory}
+private theoremₛ standard_nat_sequence_value
+    {T}
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (tokens : List Nat)
-    (index : Nat)
+    {free}
+    {Γ}
+    (tokens index)
     (hIndex : index < tokens.length) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free) tokens ·ₘ
@@ -103,13 +102,12 @@ private theorem standard_nat_sequence_value
     standard_sequence_map_value S (fun value => (numₘ(value) : SetOpenTerm free))
       (List.getElem?_eq_getElem hIndex)
 
-private theorem standard_nat_sequence_trace_value
-    {T : SetTheory}
+private theoremₛ standard_nat_sequence_trace_value
+    {T}
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (tokens : List Nat)
-    (index : Nat)
+    {free}
+    {Γ}
+    (tokens index)
     (hIndex : index ≤ tokens.length) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free)
@@ -119,12 +117,12 @@ private theorem standard_nat_sequence_trace_value
     standard_sequence_map_value S (fun value => (numₘ(value) : SetOpenTerm free))
       (nat_sequence_code_trace_from_getElem? 0 tokens index hIndex)
 
-private theorem standard_nat_sequence_trace_last_value
-    {T : SetTheory}
+private theoremₛ standard_nat_sequence_trace_last_value
+    {T}
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (tokens : List Nat) :
+    {free}
+    {Γ}
+    (tokens) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free)
           (nat_sequence_code_trace tokens) ·ₘ numₘ(tokens.length)) ≐ₘ
@@ -133,14 +131,13 @@ private theorem standard_nat_sequence_trace_last_value
     standard_sequence_map_value S (fun value => (numₘ(value) : SetOpenTerm free))
       (nat_sequence_code_trace_last tokens)
 
-private theorem standard_nat_sequence_step
-    {T : SetTheory}
+private theoremₛ standard_nat_sequence_step
+    {T}
     (C : CertificateCore T)
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (tokens : List Nat)
-    (index : Nat)
+    {free}
+    {Γ}
+    (tokens index)
     (hIndex : index < tokens.length) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free)
@@ -162,15 +159,13 @@ private theorem standard_nat_sequence_step
 
 /-! ## 自然数序列总码 -/
 
-theorem nat_sequence_code_condition_intro_standard
-    {T : SetTheory}
-    (C : CertificateCore T)
+theoremₛ nat_sequence_code_condition_intro_standard
+    ..
+    (C)
     (R : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (tokens : List Nat)
-    (hNumeralOmega : ∀ number,
-      Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ) :
+    {free}
+    {Γ}
+    (tokens hNumeralOmega) :
     Γ ⊢ₘ[T]
       nat_sequence_code_condition
         (nat_sequence_graph_term (bound := []) (free := free) tokens)

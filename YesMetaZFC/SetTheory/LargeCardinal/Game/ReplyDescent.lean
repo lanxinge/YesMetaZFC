@@ -41,12 +41,12 @@ structure Tg_reply_language_d (ω e l n τ B V W : M.Domain) (q : Tg_reply_queri
   height : Tg_height_query_d I ω l n V W q.height
   base : Tg_reply_base_d I ω e l n q.root q.bound q.height
 
-theorem tg_reply_language_l {ω e l n τ : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tg_reply_language_l {ω e l n τ} (hω : M.IsOmega ω)
     (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hen : M.mem e n) (hl : M.mem l n) (hτ : M.IsLimitOrdinal τ) :
     ∃ B V W, ∃ q : Tg_reply_queries_d M, Tg_reply_language_d hZF ω e l n τ B V W q := by
   obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
-  obtain_dep ⟨a, ha⟩ := KP.exists_pair (ZF.modelsKP hZF) τ τ
-  obtain_dep ⟨V, hv⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B a
+  obtainₛ a, ha := ⟪{τ, τ}⟫
+  obtainₛ V, hv := ⟪B ∪ a⟫
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ := (hv x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun h => h.elim id id, Or.inl⟩))
   obtain_dep ⟨W, pool⟩ := tt_pool_exists_l I hZF hω n V
@@ -56,9 +56,9 @@ theorem tg_reply_language_l {ω e l n τ : M.Domain} (hω : M.IsOmega ω)
   exact_pack ⟨B, V, W, ⟨r, b, h⟩, hn, hen, hl, hτ, hB, constants, pool, hr, hb, hh, base⟩
 
 /-- 不假设回答类型可实现；它的实现由原定义的子类型查询实际给出。 -/
-theorem Tg_reply_d.read_l {ω κ τ e l n B C U V D P W u w b a z δ η Y c R r : M.Domain}
-    {σ : Fin 7 → M.Domain} {q : Ee_queries_d M} {p : Tg_reply_queries_d M}
-    (hω : M.IsOmega ω) (prog : Ts_program_d hZF ω l b σ a z)
+theoremₛ Tg_reply_d.read_l {ω κ τ e l n B C U V D P W u w b a z δ η Y c R r}
+    {σ} {q} {p}
+    (hω) (prog : Ts_program_d hZF ω l b σ a z)
     (source : Ee_language_d hZF ω κ l B U D q) (target : Tg_reply_language_d hZF ω e l n τ C V W p)
     (hY : V_d I η Y) (model : Smem_d I c Y R) (type : Tt_realized_d I ω c Y R n r δ U P u)
     (reply : Tg_reply_d I ω l n κ τ U D W u w b σ z p) :
@@ -106,8 +106,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_reply_append_l {ω κ τ e l n B C U V D P W b a z δ η Y c R r u s ν A S α : M.Domain}
-    {σ : Fin 7 → M.Domain} {q : Ee_queries_d M} {p : Tg_reply_queries_d M}
+theoremₛ tg_reply_append_l {ω κ τ e l n B C U V D P W b a z δ η Y c R r u s ν A S α}
+    {σ} {q} {p}
     (hω : M.IsOmega ω) (hn : M.SuccessorOf n l) (hτκ : M.mem τ κ)
     (prog : Ts_program_d hZF ω l b σ a z) (source : Ee_language_d hZF ω κ l B U D q)
     (target : Tg_reply_language_d hZF ω e l n τ C V W p)
@@ -162,8 +162,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y c R r S g α : M.Domain}
-    {σ : Fin 7 → M.Domain} {q : Ee_queries_d M} {p : Tg_reply_queries_d M}
+theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y c R r S g α}
+    {σ} {q} {p}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hel : M.mem e l)
     (prog : Ts_program_d hZF ω l b σ a z)
     (source : Ee_language_d hZF ω κ l B U D q) (target : Tg_reply_language_d hZF ω e l n τ C V W p)

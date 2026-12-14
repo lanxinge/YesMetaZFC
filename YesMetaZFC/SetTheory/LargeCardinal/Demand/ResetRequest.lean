@@ -14,10 +14,10 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
+theoremₛ td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
     (control : Formula.satisfies (ι.reindex (fun i : Fin 19 => i.castAdd 28))
       (td_reset_control_m (tg_control_params_d Term.bound)))
-    (reset : ι.bound 23 = ι.bound 1) {U₁ U₂ z χ : M.Domain}
+    (reset : ι.bound 23 = ι.bound 1) {U₁ U₂ z χ}
     (tree : Td_tree_d I (ι.bound 0) (ι.bound 6) (ι.bound 7))
     (alphabet : Td_alphabet_d (ι.bound 7) U₁ U₂) (chosen : M.mem z U₁)
     (hχ : M.mem χ (ι.bound 5)) (separated : Td_separated_d (ι.bound 7)) :

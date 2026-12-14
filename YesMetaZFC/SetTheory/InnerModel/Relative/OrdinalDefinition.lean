@@ -9,8 +9,8 @@ open Definitional.Project Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-private theorem ja_rd_oa_l (z : M.Models ZF) (f : Bool) (B : M.Domain)
-    {k : Rd_sym} {x y v t : M.Domain}
+private theoremₛ ja_rd_oa_l (z : M.Models ZF) (f : Bool) (B : M.Domain)
+    {k} {x y v t}
     (xx : Oa_d f B x) (yy : Oa_d f B y) (vv : Oa_d f B v) (h : Rd_fun_d k x y v t) : Oa_d f B t := by
   let φ : UnarySchema 3 := { code := closedₛ rd_fun_m k (.bound 1) (.bound 2) (.bound 3) .newest }
   let σ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => v)),fun _ => x⟩
@@ -20,7 +20,7 @@ private theorem ja_rd_oa_l (z : M.Models ZF) (f : Bool) (B : M.Domain)
       ⟨fun g => rd_fun_unique_l z.1 g h,fun eq => eq.symm ▸ h⟩)
 
 /-- 两种序数定义对实数种子的传递闭包使用同一个四步归约。 -/
-theorem tc_real_oa_l (z : M.Models ZF) (f : Bool) {ω B S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ tc_real_oa_l (z f) {ω B S} (hw : M.IsOmega ω)
     (reals : ∀ r, M.mem r B → Fn0_d ω ω r) (tc : Tc_d B S)
     (base : ∀ r, M.mem r B → Oa_d f B r) :
     Oa_d f B S ∧ ∀ x, M.mem x S → Oa_d f B x := by
@@ -57,13 +57,12 @@ theorem tc_real_oa_l (z : M.Models ZF) (f : Bool) {ω B S : M.Domain} (hw : M.Is
     · subst y
       exact ((kpair_union_l M ij x).mp ⟨s,sp,ys⟩).elim (fun e => e.symm ▸ iB) (fun e => e.symm ▸ jB)
 
-theorem tc_real_op_l (z : M.Models ZF) {ω B S : M.Domain} (hw : M.IsOmega ω)
-    (reals : ∀ r, M.mem r B → Fn0_d ω ω r) (tc : Tc_d B S) :
+theoremₛ tc_real_op_l (z) .. (hw reals tc) :
     Op_d B S ∧ ∀ x, M.mem x S → Op_d B x :=
   tc_real_oa_l z true hw reals tc (fun _ => op_member_l z)
 
 /-- 在全内部初等递归中，原始运算闭包的可分离定义部分涵盖所有内部有限构造。 -/
-theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdinal α) (s : Oa_d f B S)
+theoremₛ ja_oa_l (z f) {B S α X} (o : M.IsOrdinal α) (s : Oa_d f B S)
     (base : ∀ x, M.mem x S → Oa_d f B x) (level : Ja_value_d S α X) :
     ∀ x, M.mem x X → Oa_d f B x := by
   let kp := ZF.modelsKP z
@@ -71,12 +70,7 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
   have jh {Y Z : M.Domain} (y : Oa_d f B Y) (members : ∀ t, M.mem t Y → Oa_d f B t)
       (step : Jh_step_d Y Z) : ∀ t, M.mem t Z → Oa_d f B t := by
     obtain_dep ⟨U,succ,cl⟩ := step
-    let φ : UnarySchema 1 := {
-      code := closedₛ[oa_closed_l f _ _ rfl rfl] oa_m f (.bound 1) .newest }
-    let σ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
-    obtain ⟨D,ds⟩ := ZF.separation_exists_d z φ σ Z
-    have read t : M.mem t D ↔ M.mem t Z ∧ Oa_d f B t :=
-      (ds t).trans (and_congr_right fun _ => readₛ oa_sat_l z.1 f _ _ _)
+    obtainₛ D, read := ⟪t ∈ Z | Oa_d[f] (B, t)⟫
     have ⟨closed,sub,min⟩ := rd_closure_spec_l k cl
     have dClosed : Rd_closed_d D := by
       intro f a b c ha hb hc t ft
@@ -112,15 +106,15 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
           ⟨fun v => ja_value_unique_l S k v hV,fun e => e.symm ▸ hV⟩)
     balance [jh, ((sat b).mp (ih b ba) bo V hV)]
 
-theorem ja_op_l (z : M.Models ZF) {B S α X : M.Domain} (o : M.IsOrdinal α) (s : Op_d B S)
-    (base : ∀ x, M.mem x S → Op_d B x) (level : Ja_value_d S α X) :
+theoremₛ ja_op_l (z) {B S α X} (o) (s : Op_d B S)
+    (base : ∀ x, M.mem x S → Op_d B x) (level) :
     ∀ x, M.mem x X → Op_d B x := ja_oa_l z true o s base level
 
 /-- 在实际传递评价层内部得到全部对象的定义码，实数空间和传递闭包均取原集合。 -/
-theorem ja_rt_op_l (z : M.Models ZF) {ω B S X : M.Domain}
+theoremₛ ja_rt_op_l (z) {ω B S X}
     (hw₀ : M.IsOmega ω)
     (reals : ∀ x, M.mem x X → (M.mem x B ↔ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) x ω ω))
-    (tc : Tc_d B S)
+    (tc)
     (tr : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X}) (native : (rt_model_l X nx).Models ZF)
     (hw : M.mem ω X) (hB : M.mem B X) (s : (rt_model_l X nx).Domain) (sS : s.val = S)
     (constructible : ∀ x : (rt_model_l X nx).Domain, La_d s x) :

@@ -17,7 +17,7 @@ universe u v w
 namespace Context
 
 /-- free 替换与局部上下文的蕴含编译交换。 -/
-theorem substituteFree_discharge {σ : Signature.{u, v, w}}
+theoremₛ substituteFree_discharge {σ : Signature.{u, v, w}}
     {sourceFree targetFree : SortContext σ}
     (substitution :
       VariableSubstitution σ sourceFree [] targetFree)
@@ -40,7 +40,7 @@ end Context
 namespace Derives
 
 /-- 对结论和全部局部假设同步执行一次类型化统一 free 替换。 -/
-theorem free_substitution {σ : Signature.{u, v, w}}
+theoremₛ free_substitution {σ : Signature.{u, v, w}}
     {T : Theory σ} {sourceFree targetFree : SortContext σ}
     {Γ : Context σ sourceFree} {formula : OpenFormula σ sourceFree}
     (substitution :
@@ -55,11 +55,11 @@ theorem free_substitution {σ : Signature.{u, v, w}}
   exact Provable.free_substitution substitution hFormula
 
 /-- 对结论和全部局部假设同步执行保排序 free 重命名。 -/
-theorem free_renaming {σ : Signature.{u, v, w}}
+theoremₛ free_renaming {σ : Signature.{u, v, w}}
     {T : Theory σ} {sourceFree targetFree : SortContext σ}
     (ρ : VariableRenaming sourceFree targetFree)
     {Γ : Context σ sourceFree} {formula : OpenFormula σ sourceFree}
-    (hFormula : Derives T Γ formula) :
+    (hFormula) :
     Derives T (Γ.map (Formula.renameFree ρ))
       (formula.renameFree ρ) := by
   let τ : VariableSubstitution σ sourceFree [] targetFree :=
@@ -78,7 +78,7 @@ theorem free_renaming {σ : Signature.{u, v, w}}
   simpa [τ] using free_substitution τ hFormula
 
 /-- 已 weakening 到 fresh 上下文的全称公式，以 newest 变量打开为原公式体。 -/
-theorem forall_elim_newest_weakened {σ : Signature.{u, v, w}}
+theoremₛ forall_elim_newest_weakened {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ (sort :: free)}
     {body : OpenFormula σ (sort :: free)}
@@ -91,7 +91,7 @@ theorem forall_elim_newest_weakened {σ : Signature.{u, v, w}}
   exact (Formula.instantiateTop_weakenFree_abstractFreeTop sort body) ▸ hOpened
 
 /-- 全称公式进入规范 fresh 上下文后，以 newest 变量打开为原公式体。 -/
-theorem forall_elim_newest {σ : Signature.{u, v, w}}
+theoremₛ forall_elim_newest {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)}
     (hUniversal : Derives T Γ (body.forallFreeTop sort)) :
@@ -99,7 +99,7 @@ theorem forall_elim_newest {σ : Signature.{u, v, w}}
   balance [forall_elim_newest_weakened, free_renaming, VariableRenaming.weaken]
 
 /-- fresh 上下文中的公式可用 newest 变量引入对应存在式。 -/
-theorem exists_intro_newest {σ : Signature.{u, v, w}}
+theoremₛ exists_intro_newest {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ (sort :: free)}
     {body : OpenFormula σ (sort :: free)}
@@ -120,7 +120,7 @@ end Derives
 namespace Provable
 
 /-- 推导结论沿保排序 free 重命名搬运。 -/
-theorem free_renaming {σ : Signature.{u, v, w}}
+theoremₛ free_renaming {σ : Signature.{u, v, w}}
     {T : Theory σ} {sourceFree targetFree : SortContext σ}
     (ρ : VariableRenaming sourceFree targetFree)
     {formula : OpenFormula σ sourceFree}
@@ -134,7 +134,7 @@ theorem free_renaming {σ : Signature.{u, v, w}}
 逐个回放目标理论公理即可搬运整棵标准 Hilbert 推导树。归纳始终停留在 `Prop`，
 因此不需要从 `Nonempty` 中选择证明对象。
 -/
-theorem theory_cut {σ : Signature.{u, v, w}}
+theoremₛ theory_cut {σ : Signature.{u, v, w}}
     {source target : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free}
     (replay : ∀ {sentence : Sentence σ},
@@ -170,7 +170,7 @@ end Provable
 namespace Derives
 
 /-- 理论公理逐项可回放时，任意有限上下文推导可整体切回源理论。 -/
-theorem theory_cut {σ : Signature.{u, v, w}}
+theoremₛ theory_cut {σ : Signature.{u, v, w}}
     {source target : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (replay : ∀ {sentence : Sentence σ},

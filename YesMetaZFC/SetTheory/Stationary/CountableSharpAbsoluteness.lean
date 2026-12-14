@@ -14,33 +14,30 @@ local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 实际商只需有一个小的稠密子序。添上原顶元后沿恒等稠密图回收原扩张，
     并逐个保留原任务码、序数列和顶条件查询。 -/
-theorem cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r : M.Domain}
+theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I η ω W)
     (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
     (card : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I D κ)
     (p : Fp_product_d Z ω η P R) (name : Rp_name_d Z ω η P σ)
     (O : Cond_order_d M Q T Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
     (dense : Dense_set_d M Q T Q D)
-    {S : M.Domain → Prop} (g : Generic_d M Q T Q S) (hb : S b)
+    {S} (g : Generic_d M Q T Q S) (hb : S b)
     (i : M.Domain → (ext M Z Q T Q S).Domain)
     (ig : ∀ x, Gval_d M Q T Q S x (i x))
-    {σ' : (ext M Z Q T Q S).Domain}
+    {σ'}
     (name' : Rp_name_d (preserves_zf_l O Z g) (i ω) (i η) (i P) σ') :
     Cr_top_d ω δ P R σ r ↔ Cr_top_d (i ω) (i δ) (i P) (i R) σ' (i r) := by
   let E := ext M Z Q T Q S
   let ZE := preserves_zf_l O Z g
-  obtain ⟨Q₀,mem⟩ := KP.exists_insert (ZF.modelsKP Z) D b
+  obtainₛ Q₀, mem := ⟪D ∪ {b}⟫
   have inf : M.IsInfiniteCardinal I ω κ :=
     ⟨card.1,ZF.exists_inclusionInjection Z I (card.1.1.transitive ω card.2)⟩
   have sz := ZF.infinite_insert_l I Z hw inf size mem
   have sub {x} (hx : M.mem x Q₀) : M.mem x Q :=
     ((mem x).mp hx).elim (fun h => (dense.1 x h).1) (fun e => e.symm ▸ (g.proper b hb).1)
   have nz {x X} (hx : M.mem x X) : x ≠ X := fun e => KP.mem_irrefl_d (ZF.modelsKP Z) X (e ▸ hx)
-  let ν : Env M 1 := ⟨fun _ => T,fun _ => T⟩
   let φ : BinarySchema 1 := {code := closedₛ entry_m (.bound 1) .newest (.bound 2)}
-  obtain_dep ⟨T₀,_,graph⟩ := ZF.exists_setRelationOn_of_denote Z I φ ν Q₀
-  have read x y : Entry_d M x y T₀ ↔ M.mem x Q₀ ∧ M.mem y Q₀ ∧ Entry_d M x y T :=
-    (graph x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l M Z.1 ..)
+  obtainₛ T₀, _rel, read := ⟪x, y ∈ Q₀ | Entry_d(x, y, T)⟫ using I
   have O₀ : Cond_order_d M Q₀ T₀ Q₀ :=
     ⟨fun x hx => (read x x).mpr ⟨hx,hx,O.refl x (sub hx)⟩,
       fun x y z hx hy hz xy yz => (read x z).mpr ⟨hx,hz,
@@ -112,7 +109,7 @@ include ei ef
 
 /-- 旧有限列中的实参数都来自源。只需要在像上的实参数资格，
     因而目标也可以使用对称实数并。 -/
-theorem Cr_task_domain_d.image_mem_of_base_l {ω B T : M.Domain} {B' T' : N.Domain}
+theoremₛ Cr_task_domain_d.image_mem_of_base_l {ω B T} {B' T'}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (real : ∀ y, N.mem (e y) B' ↔ M.mem y B)
     (t : Cr_task_domain_d I ω B T) (t' : Cr_task_domain_d J (e ω) B' T') (a : M.Domain) :
@@ -147,9 +144,9 @@ theorem Cr_task_domain_d.image_mem_of_base_l {ω B T : M.Domain} {B' T' : N.Doma
       image_kpair_l e ef pair⟩
 
 /-- 原扩张与新扩张使用各自的全部实数时，旧码资格沿满成员像双向保持。 -/
-theorem Cr_task_domain_d.image_mem_iff_l {ω B T : M.Domain} {B' T' : N.Domain}
+theoremₛ Cr_task_domain_d.image_mem_iff_l ..
     (b : Baire_d I ω B) (b' : Baire_d J (e ω) B')
-    (t : Cr_task_domain_d I ω B T) (t' : Cr_task_domain_d J (e ω) B' T') (a : M.Domain) :
+    (t t' a) :
     N.mem (e a) T' ↔ M.mem a T := by
   refine_balance [t.image_mem_of_base_l, b.1, b'.1]
   intro y
@@ -165,7 +162,7 @@ end
 
 /-- 同时反射任务资格和顶条件真值，因而也覆盖无效的旧码。
     在右模型里，左决定集的像恰为右决定集在左任务域像上的交。 -/
-theorem Cr_sharp_decision_d.compare_l {N : Structure.{v}} (ZM : M.Models ZF) (ZN : N.Models ZF)
+theoremₛ Cr_sharp_decision_d.compare_l {N : Structure.{v}} (ZM : M.Models ZF) (ZN : N.Models ZF)
     (e : M.Domain → N.Domain)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω α P R σ J D : M.Domain} {σ' J' D' : N.Domain}
@@ -192,7 +189,7 @@ local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 向任意实际小扩张传递全部旧公式码的决定，同时构造新背景的完整实参数任务域。
     在任一先行扩张调用同一定理，即得其上实际小商的精确限制。 -/
-theorem cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C : M.Domain}
+theoremₛ cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C}
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I η ω W)
     (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
     (card : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I D₀ κ)
@@ -201,7 +198,7 @@ theorem cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C : M.Domain}
     (decision : Cr_sharp_decision_d ω δ P R σ J C)
     (O : Cond_order_d M Q T Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
     (dense : Dense_set_d M Q T Q D₀)
-    {S : M.Domain → Prop} (g : Generic_d M Q T Q S) (hb : S b)
+    {S} (g : Generic_d M Q T Q S) (hb : S b)
     (i : M.Domain → (ext M Z Q T Q S).Domain)
     (ig : ∀ a, Gval_d M Q T Q S a (i a)) :
     let E := ext M Z Q T Q S
@@ -226,7 +223,7 @@ theorem cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C : M.Domain}
   have codes' := image_scode_l Z ZE i ii ifull hw hw' codes
   have labels' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) i ii ifull labels
   obtain ⟨Q₁,seq⟩ := ZF.fseq_space_exists_l L ZE hw' B'
-  obtain_dep ⟨J',new⟩ := ZF.exists_cartesianProduct ZE L (i U) Q₁
+  obtainₛ J', new := ⟪(i U) × Q₁⟫ using L
   have tasks' : Cr_task_domain_d L (i ω) B' J' := ⟨i D,Q₁,i U,codes',seq,labels',new⟩
   have task := Cr_task_domain_d.image_mem_iff_l Z ZE i ii ifull reals b'
     ⟨D,Q₀,U,codes,params,labels,all⟩ tasks'

@@ -32,7 +32,7 @@ noncomputable def Tg_archive_links_d (f : Tg_archive_frame_d M.Domain) (H : M.Do
   ∀ m r, ∀ s : Tg_archive_row_d M.Domain, M.PairMember I m r H → Rt_tuple_d s.values_d r → s.link_d f
 
 /-- 结点、根图、支撑和复制行分别由真实延伸保持；原行码无需改变。 -/
-theorem Tg_archive_links_d.extend_l {f f' : Tg_archive_frame_d M.Domain} {H : M.Domain}
+theoremₛ Tg_archive_links_d.extend_l {f f'} {H}
     (old : Tg_archive_links_d I f H) (grow : M.MemberSubset f.n f'.n)
     (models : ∀ i c, Rd_entry_d i c f.Q → Rd_entry_d i c f'.Q)
     (maps : ∀ i p, M.mem i f.n → It_map_d f.G f.o i p → It_map_d f'.G f'.o i p)
@@ -44,8 +44,8 @@ theorem Tg_archive_links_d.extend_l {f f' : Tg_archive_frame_d M.Domain} {H : M.
     z,Z,α,r,⟨p,pair,rows p hp⟩,cell⟩
 
 /-- 实际追加的13项行码唯一确定本次原行。 -/
-theorem Tg_archive_links_d.push_l {f : Tg_archive_frame_d M.Domain} {H H' m r : M.Domain}
-    {s : Tg_archive_row_d M.Domain} (old : Tg_archive_links_d I f H)
+theoremₛ Tg_archive_links_d.push_l {f : Tg_archive_frame_d M.Domain} {H H' m r : M.Domain}
+    {s : Tg_archive_row_d M.Domain} (old)
     (code : Rt_tuple_d s.values_d r) (link : s.link_d f)
     (entries : ∀ l t, M.PairMember I l t H' ↔ M.PairMember I l t H ∨ l = m ∧ t = r) :
     Tg_archive_links_d I f H' := by

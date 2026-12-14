@@ -47,23 +47,23 @@ noncomputable def formulaRules : List Rule :=
 noncomputable def rules : List Rule := termRules ++ argumentRules ++ formulaRules
 
 /-- 接受证书和内部反射共用同一张公式规则表。 -/
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+theoremₛ head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
   variables_m h (by decide +kernel)
 
 noncomputable def rank (row : Nat) : Nat :=
   ObjectCodeProjection.field row (if ObjectCodeProjection.tag row = 1 then 3 else 2)
 
-@[simp] theorem rank_term (bound free input : Nat) : rank (nodeValue 0 [bound, free, input]) = input := by
+@[simp] theoremₛ rank_term (bound free input : Nat) : rank (nodeValue 0 [bound, free, input]) = input := by
   simp [rank]
 
-@[simp] theorem rank_arguments (bound free count input : Nat) :
+@[simp] theoremₛ rank_arguments (bound free count input : Nat) :
     rank (nodeValue 1 [bound, free, count, input]) = input := by simp [rank]
 
-@[simp] theorem rank_formula (bound free input : Nat) : rank (nodeValue 4 [bound, free, input]) = input := by
+@[simp] theoremₛ rank_formula (bound free input) : rank (nodeValue 4 [bound, free, input]) = input := by
   simp [rank]
 
 set_option maxHeartbeats 1000000 in
-theorem descending : Descending rules rank := by
+theoremₛ descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules, termRules, argumentRules, formulaRules, List.mem_append,
     List.mem_cons, List.not_mem_nil, or_false] at hRule
@@ -100,7 +100,7 @@ noncomputable def checked (bound free input : Nat) : Bool := ObjectHorn.check ru
 noncomputable def condition {bound free : SetContext} (b f input : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 4 [b, f, input])
 
-@[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
+@[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition b f input).substituteMapped bs fs =
       condition (b.substituteMapped bs fs) (f.substituteMapped bs fs) (input.substituteMapped bs fs) := by
@@ -109,24 +109,24 @@ noncomputable def condition {bound free : SetContext} (b f input : SetTerm bound
 noncomputable def template : FormulaTemplate.Ternary where
   body := condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
-@[simp] theorem template_apply {bound free : SetContext} (b f input : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (b f input : SetTerm bound free) :
     template b f input = condition b f input := by
   simp [template, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-theorem delta0 {bound free : SetContext} (b f input : SetTerm bound free) :
+theoremₛ delta0 {bound free} (b f input) :
     Formula.IsDelta0 set_levy_bound (condition b f input) := ObjectHorn.condition_delta0 _ _
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (bound free input : Nat) (h : checked bound free input = true) :
+    (bound free input) (h : checked bound free input = true) :
     Derives T [] (condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
   ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 4 [bound, free, input]))
     (check_positive C S hPower hInfinity rules rank descending _ h)
 
-theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (bound free input : Nat) (h : checked bound free input = false) :
+theoremₛ negative {T} (C) (A : ArithmeticSupport T)
+    (bound free input) (h : checked bound free input = false) :
     Derives T [] (¬ₘ condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 4 [bound, free, input]))
     (check_negative C A rules rank descending _ h)

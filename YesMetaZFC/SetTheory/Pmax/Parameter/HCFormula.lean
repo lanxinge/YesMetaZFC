@@ -38,7 +38,7 @@ noncomputable def kc_rt_rename_m : {n m : Nat} → Rt_form_m n → (Fin n → Fi
   | _, _, .existsR φ, t => .existsR (kc_rt_rename_m φ (Fin.cases 0 fun i => (t i).succ))
   | _, _, .forallR φ, t => .forallR (kc_rt_rename_m φ (Fin.cases 0 fun i => (t i).succ))
 
-theorem kc_rt_rename_truth_l {n m : Nat} (φ : Rt_form_m n) (t : Fin n → Fin m) (A B : M.Domain)
+theoremₛ kc_rt_rename_truth_l {n m} (φ : Rt_form_m n) (t : Fin n → Fin m) (A B : M.Domain)
     (v : Fin m → M.Domain) : Rt_truth_d A B (kc_rt_rename_m φ t) v ↔ Rt_truth_d A B φ (v ∘ t) := by
   induction φ generalizing m with
   | falsum => rfl

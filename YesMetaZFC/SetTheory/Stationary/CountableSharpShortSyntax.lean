@@ -22,7 +22,7 @@ set_predicate cr_sharp_club_native_d / cr_sharp_club_m (ω A δ D) in M using Z,
 
 end
 
-theorem cr_sharp_club_sat_l (Z : M.Models ZF) {n} (ρ : Env M n) (ω A δ D : Term n) :
+theoremₛ cr_sharp_club_sat_l (Z : M.Models ZF) {n} (ρ : Env M n) (ω A δ D : Term n) :
     Formula.satisfies ρ (cr_sharp_club_m ω A δ D) ↔ Cr_sharp_club_d Z (ω.eval ρ) (A.eval ρ) (δ.eval ρ) (D.eval ρ) := by
   let I := kp_pair_l (ZF.modelsKP Z)
   simp only [cr_sharp_club_m,Cr_sharp_club_d,Cr_sharp_at_d,Formula.satisfies_exists_iff,

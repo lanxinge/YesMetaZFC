@@ -23,7 +23,7 @@ private set_predicate Fe_one_d / fe_one_m (V T) in M :=
   ⟪∃ x ∈ V, ∀ y, y ∈ T ↔ Formula.satisfies_extensionalEq_iff_eq(y, x)⟫
 
 /-- 正集要么删去有限个无限交，要么在互异的无限交中按共同截断选点。 -/
-theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega ω)
+theoremₛ fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hb : Ev_b_d I ω N κ)
     (hκ : M.IsOrdinal κ) (ha : M.mem a κ) (hE : M.CardinalLessOrEqual I E a)
     (ad : Fe_ad_d I ω E) (hV : M.MemberSubset V ω)
@@ -35,7 +35,7 @@ theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
   have meet e : Fe_meet_d ω V e ↔ ¬ Fe_orth_d I ω V e := by
-    obtain ⟨A, hA⟩ := KP.intersection_exists_d K V e
+    obtainₛ A, hA := ⟪z ∈ V | z ∈ e⟫
     rw [fe_orth_iff_inter_l I z hA, fe_fin_iff_bound_l I z hω (fun x hx => hV x ((hA x).mp hx).1)]
     exact ⟨fun h ⟨b, hb, hsub⟩ => (h b hb).elim fun x ⟨hx, he, hn⟩ =>
       hn (hsub x ((hA x).mpr ⟨hx, he⟩)), fun h b hb => by
@@ -44,19 +44,15 @@ theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega
       exact h ⟨b, hb, fun x hx => by
         obtain ⟨hv, he⟩ := (hA x).mp hx
         exact Classical.byContradiction (fun hxb => hn ⟨x, hv, he, hxb⟩)⟩⟩
-  let φ : UnarySchema 2 := {code := closedₛ (fe_meet_m (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push V
-  obtain ⟨H, hH⟩ := ZF.separation_exists_d z φ ρ E
-  have hh e : M.mem e H ↔ M.mem e E ∧ Fe_meet_d ω V e :=
-    (hH e).trans (and_congr_right fun _ => by exact readₛ fe_meet_sat_l _ _ _ _)
+  obtainₛ H, hh := ⟪e ∈ E | Fe_meet_d(ω, V, e)⟫
   by_cases fin : Finite_d I ω H
-  · obtain ⟨U, hU⟩ := KP.exists_union K H
-    obtain ⟨Q, hQ⟩ := KP.difference_exists_d K U V
+  · obtainₛ U, hU := ⟪⋃H⟫
+    obtainₛ Q, hQ := ⟪z ∈ V | z ∉ U⟫
     refine ⟨Q, fun x hx => ((hQ x).mp hx).1, fun b hb => ?_, fun e he => ?_⟩
     · obtain ⟨x, hx, hn, h⟩ := pos H (fun e he => ((hh e).mp he).1) fin b hb
       exact ⟨x, (hQ x).mpr ⟨hx, fun hu => ((hU x).mp hu).elim fun e ⟨he, hxe⟩ => h e he hxe⟩, hn⟩
     · by_cases h : M.mem e H
-      · obtain ⟨O, hO⟩ := KP.exists_empty K
+      · obtainₛ O, hO := ⟪∅[M]⟫
         exact ⟨O, ZF.finite_empty_l I z hω hO,
           fun x hx he => (((hQ x).mp hx).2 ((hU x).mpr ⟨e, h, he⟩)).elim⟩
       · obtain ⟨F, hF, h⟩ := Classical.byContradiction (fun nh => h ((hh e).mpr ⟨he, (meet e).mpr nh⟩))
@@ -69,7 +65,7 @@ theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega
       · obtain ⟨G, hg⟩ := eq.symm z I
         exact (fin ⟨μ, h, G, hg.1⟩).elim
     obtain ⟨G, hg⟩ := eq
-    obtain ⟨_, hsub⟩ := ZF.exists_inclusionInjection z I sub
+    obtainₛ _, hsub := ⟪ω ↪ μ⟫ using I via sub
     obtain ⟨F, hf⟩ := ZF.exists_compositionInjection z I hsub hg.1
     let ψ : BinarySchema 2 := {code := closedₛ (fe_row_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
     let η := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push V
@@ -77,13 +73,9 @@ theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega
     obtain ⟨C, hC, hc⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := P) (by
       intro i hi
       obtain ⟨e, _, he⟩ := hf.1.2.2 i hi
-      obtain ⟨A, hA⟩ := KP.intersection_exists_d K V e
+      obtainₛ A, hA := ⟪z ∈ V | z ∈ e⟫
       exact ⟨A, (hP A).mpr (fun x hx => hV x ((hA x).mp hx).1), (sat i A).mpr ⟨e, he, hA⟩⟩)
-    let θ : UnarySchema 1 := {code := closedₛ (fe_one_m (.bound 1) .newest)}
-    let ξ : Env M 1 := ⟨fun _ => V, fun _ => V⟩
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d z θ ξ P
-    have dd T : M.mem T D ↔ M.mem T P ∧ Fe_one_d V T :=
-      (hD T).trans (and_congr_right fun _ => by exact readₛ fe_one_sat_l z.1 _ _ _)
+    obtainₛ D, dd := ⟪T ∈ P | Fe_one_d(V, T)⟫
     obtain ⟨O, hO, hOω⟩ := hω.1.1
     have fo := ZF.finite_empty_l I z hω hO
     have size T (hT : M.mem T D) : Finite_d I ω T ∧ ∃ x, M.mem x T := by
@@ -94,7 +86,7 @@ theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega
         ∃ T, M.mem T D ∧ M.MemberSubset T A ∧ ∀ x, M.mem x T → ¬ M.mem x b := by
       obtain ⟨e, he, hA⟩ := (sat i A).mp (hc i A hiA)
       obtain ⟨x, hx, he, hn⟩ := ((hh e).mp (hf.1.output_mem_of_pairMember he)).2 b hb
-      obtain ⟨T, hT⟩ := KP.exists_singleton K x
+      obtainₛ T, hT := ⟪{x}⟫
       exact ⟨T, (dd T).mpr ⟨(hP T).mpr (fun y hy => ((hT y).mp hy).symm ▸ hV x hx), x, hx, hT⟩,
         fun y hy => ((hT y).mp hy).symm ▸ (hA x).mpr ⟨hx, he⟩,
         fun y hy => ((hT y).mp hy).symm ▸ hn⟩
@@ -121,9 +113,8 @@ theorem fe_point_extract_l (Z : M.Models ZFC) {ω P N E κ a V} (hω : M.IsOmega
 
 
 /-- 用有限集理想的正性直接调用逐点抽取。 -/
-theorem fe_ideal_positive_orth_l (Z : M.Models ZFC) {ω P N E κ a V J} (hw : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hb : Ev_b_d I ω N κ)
-    (ko : M.IsOrdinal κ) (ak : M.mem a κ) (size : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E)
+theoremₛ fe_ideal_positive_orth_l (Z) {ω P N E κ a V J} (hw hP hN hb)
+    (ko : M.IsOrdinal κ) (ak : M.mem a κ) (size : M.CardinalLessOrEqual I E a) (ad)
     (vw : M.MemberSubset V ω) (jr : ∀ X, M.mem X J ↔ M.MemberSubset X ω ∧ Finite_d I ω X)
     (pos : ¬ Ideal.Id_fin_extend_d I ω ω J E V) :
     ∃ R, M.MemberSubset R V ∧ Fe_cof_d ω R ∧ ∀ e, M.mem e E → Fe_orth_d I ω R e := by
@@ -138,9 +129,7 @@ theorem fe_ideal_positive_orth_l (Z : M.Models ZFC) {ω P N E κ a V J} (hw : M.
     fun e he xe => h (Or.inr ⟨e, he, xe⟩)⟩)
 
 /-- 小于无界数的无限 AD 族可添一个新的无限正交成员。 -/
-theorem fe_ad_fresh_l (Z : M.Models ZFC) {ω P N E κ a} (hw : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hb : Ev_b_d I ω N κ)
-    (ko : M.IsOrdinal κ) (ak : M.mem a κ) (size : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E)
+theoremₛ fe_ad_fresh_l (Z) .. (hw hP hN hb ko ak size ad)
     (inf : ¬ Finite_d I ω E) :
     ∃ R, M.MemberSubset R ω ∧ Fe_cof_d ω R ∧ ∀ e, M.mem e E → Fe_orth_d I ω R e := by
   classical
@@ -168,10 +157,8 @@ private set_predicate Fe_inter_row_d / fe_inter_row_m (Y R i T) in M using I :=
   ⟪∃ A, Formula.satisfies_orderedPairMem_iff(i, A, Y) ∧ ∀ x, x ∈ T ↔ x ∈ A ∧ x ∈ R⟫
 
 /-- 引理 4.1 的有限集理想情形。先逐行取正交点集，再在共同截断内取伪交。 -/
-theorem fe_pos_diag_extract_l (Z : M.Models ZFC) {ω P N Y E κ a J} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hY : M.IsSetFunctionFromTo I Y ω P)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
-    (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E)
+theoremₛ fe_pos_diag_extract_l (Z) {ω P N Y E κ a J} (hω hP hN) (hY : M.IsSetFunctionFromTo I Y ω P)
+    (hb hκ ha hE ad)
     (hJ : ∀ X, M.mem X J ↔ M.MemberSubset X ω ∧ Finite_d I ω X)
     (pos : ∀ i A, M.PairMember I i A Y → ¬ Ideal.Id_fin_extend_d I ω ω J E A)
     (dec : ∀ i j A A', M.mem i j → M.PairMember I i A Y → M.PairMember I j A' Y → M.MemberSubset A' A) :
@@ -202,7 +189,7 @@ theorem fe_pos_diag_extract_l (Z : M.Models ZFC) {ω P N Y E κ a J} (hω : M.Is
   obtain ⟨S, hS, hs⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := P) (by
     intro i hi
     obtain ⟨A, pA, hiA⟩ := hY.2.2 i hi
-    obtain ⟨T, hT⟩ := KP.intersection_exists_d K A R
+    obtainₛ T, hT := ⟪z ∈ A | z ∈ R⟫
     exact ⟨T, (hP T).mpr (fun x hx => (hP A).mp pA x ((hT x).mp hx).1), (read i T).mpr ⟨A, hiA, hT⟩⟩)
   have inter i T (hiT : M.PairMember I i T S) := (read i T).mp (hs i T hiT)
   have inf i T (hiT : M.PairMember I i T S) (hT : Finite_d I ω T) : False := by
@@ -211,7 +198,7 @@ theorem fe_pos_diag_extract_l (Z : M.Models ZFC) {ω P N Y E κ a J} (hω : M.Is
     obtain ⟨A', hiA', hsub, cof, _⟩ := row i Q hiQ
     have sub : M.MemberSubset Q A := hY.1.2 i A' A hiA' hiA ▸ hsub
     obtain ⟨F, hF, h⟩ := retain i Q hiQ
-    obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K T F
+    obtainₛ U, hU := ⟪T ∪ F⟫
     have hqu x (hx : M.mem x Q) := (hU x).mpr ((h x hx).imp_left (fun h => (ht x).mpr ⟨sub x hx, h⟩))
     have fin := ZF.finite_subset_l I z (ZF.finite_union_l I z hω hT hF hU) hqu
     obtain ⟨b, hb, bound⟩ := (fe_fin_iff_bound_l I z hω ((hP Q).mp hQ)).mp fin
@@ -223,14 +210,14 @@ theorem fe_pos_diag_extract_l (Z : M.Models ZFC) {ω P N Y E κ a J} (hω : M.Is
     obtain ⟨V, hv, hV⟩ := inter j A' hjA'
     exact fun x hx => (hU x).mpr (((hV x).mp hx).imp_left (dec i j U V hij hu hv x))
   obtain ⟨Q, hQ, hfin, q⟩ := fe_pseudointersection_l I z hω hP hS inf de
-  obtain ⟨X, hX⟩ := KP.intersection_exists_d K Q R
+  obtainₛ X, hX := ⟪z ∈ Q | z ∈ R⟫
   refine ⟨X, fun x hx => hQ x ((hX x).mp hx).1, ?_, fun i A hiA => ?_, fun e he => ?_⟩
   · intro fin
     obtain ⟨o, _, ho⟩ := hω.1.1
     obtain ⟨T, _, hoT⟩ := hS.2.2 o ho
     obtain ⟨_, _, ht⟩ := inter o T hoT
     obtain ⟨F, hF, h⟩ := q o T hoT
-    obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K X F
+    obtainₛ U, hU := ⟪X ∪ F⟫
     exact hfin (ZF.finite_subset_l I z (ZF.finite_union_l I z hω fin hF hU) (fun x hx =>
       (hU x).mpr ((h x hx).imp_left (fun ht' => (hX x).mpr ⟨hx, ((ht x).mp ht').2⟩))))
   · obtain ⟨T, _, hiT⟩ := hS.2.2 i (hY.input_mem_of_pairMember hiA)

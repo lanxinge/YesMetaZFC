@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Closed.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部可数闭性的原公式
 
@@ -28,7 +28,7 @@ variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Closed_formula_d / closed_m (B R z ω) in M using I satisfies closed_formula_l :=
   ⟪∀ x, chain_sat_l(B, R, z, ω, x) → (∃ y, chain_bound_sat_l(B, R, z, x, y))⟫
 
-theorem closed_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+theoremₛ closed_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z ω : Term n) : Formula.satisfies ρ (closed_m B R z ω) ↔
       Closed_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (ω.eval ρ) := by
   simp only [closed_m, Closed_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,

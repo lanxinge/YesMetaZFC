@@ -13,7 +13,7 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem il_height_code_read_l (K : M.Models KP) {ω D R B F o p : M.Domain} {v w : Fin 22 → M.Domain}
+theoremₛ il_height_code_read_l (K : M.Models KP) {ω D R B F o p : M.Domain} {v w : Fin 22 → M.Domain}
     (dw : M.MemberSubset D ω) (oD : M.mem o D) (iso : Wc_iso_d D R B F)
     (root : Rd_entry_d o p F) (edge : ∀ i, Rd_entry_d (v i) (w i) F) :
     il_height_query_m.denote (fun x => M.mem x ω) (fun x => M.mem x D)
@@ -36,7 +36,7 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l ZC)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 固定传递锚包含自然数对。实际根记录进入可数壳后，整个末序数边集仍是原集合。 -/
-theorem il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 22 → M.Domain}
+theoremₛ il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 22 → M.Domain}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (rank : V_d I θ V)
     (aw : M.MemberSubset A V) (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
     (ord : Wc_iso_d I₀ J₀ θ h) (prod : M.IsCartesianProduct I P ω ω)
@@ -53,7 +53,7 @@ theorem il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 22 
     intro i
     exact Fin.lastCases (by simpa only [Fin.lastCases_last] using pV)
       (fun j => by simpa only [Fin.lastCases_castSucc] using vV j) i
-  obtain_dep ⟨f,fromA,_⟩ := ZF.exists_inverseBijectionWithPairs Z I (ref.bijection_l K)
+  obtainₛ f, fromA, _ := ⟪invₛ(k)⟫ via (ref.bijection_l K)
   have size : M.CardinalLessOrEqual I A ω := ⟨f,fromA.1.1.mono_target_l I ew,fromA.1.2⟩
   obtain_dep ⟨B,j,u,trB,sizeB,sub,inside,fix,inj,mem,keep,entry,preserve⟩ :=
     sc_countable_params_l ZC hw (v_transitive_l I rank) ⟨p₀,pV⟩ ref.transitive size aw (Fin.lastCases p₀ v) packed
@@ -88,7 +88,7 @@ theorem il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 22 
     obtain_dep ⟨a,b,tag⟩ := pairs q hq
     obtain_dep ⟨ad,bd,_,_⟩ := (digits a b).mp ⟨q,tag,hq⟩
     exact (prod q).mpr ⟨a,dw a ad,b,dw b bd,tag⟩
-  obtain_dep ⟨g,fn,gr⟩ := ZF.exists_compositionFunction Z I (fn0_function_l K iso.function) inj.1
+  obtainₛ g, fn, gr := ⟪j ∘ F⟫ via (fn0_function_l K iso.function), inj.1
   have rel x y a b (xy : Rd_entry_d x y R) (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) : M.mem a b := by
     obtain_dep ⟨_,d,xd,da⟩ := (gr x a).mp xa
     obtain_dep ⟨_,e,ye,eb⟩ := (gr y b).mp yb
@@ -136,7 +136,7 @@ universe u v
 variable {M : Structure.{u}}
 
 /-- 固定传递编号直接给出自然数对到序数边列的整张地址图。 -/
-theorem il_height_address_l (kp : M.Models KP) {ω P A E S k t : M.Domain}
+theoremₛ il_height_address_l (kp : M.Models KP) {ω P A E S k t}
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
     (keys : ∀ p r, M.mem p P → KPair_d M r t p → M.mem r A) :
     ∃ J, M.IsSetFunctionFromTo (kp_pair_l kp) J P ω ∧
@@ -180,7 +180,7 @@ private noncomputable def il_height_edge_tpl_m : Nr_tpl 9 10 4 where
 noncomputable def il_height_edge_rule_m (ω A p q k ts z tm te th one : M.Domain) : Af_rule M :=
   il_height_edge_tpl_m.rule_m A k (fun i => [ω,p,q,k,ts,z,tm,te,th,one].get i)
 
-theorem il_height_edge_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ il_height_edge_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
     (ω A p q k ts z tm te th one : M.Domain) :
     Af_rule.image_m e (il_height_edge_rule_m ω A p q k ts z tm te th one) =
       il_height_edge_rule_m (e ω) (e A) (e p) (e q) (e k) (e ts) (e z) (e tm) (e te) (e th) (e one) := by
@@ -188,9 +188,9 @@ theorem il_height_edge_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Doma
   rfl
 
 /-- 一条四次查读规则把固定地址上的位锁定为实际末行序数边。 -/
-theorem il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω A E S k D R B F H O ts z tm te th one f j p : M.Domain} {X Y : Nat → M.Domain} {e : Rt_env ω 23}
-    (g : Nr_grid_d ω X Y) (ref : Wc_iso_d E S A k) (ew : M.MemberSubset E ω) (ωA : M.MemberSubset ω A)
+    (g : Nr_grid_d ω X Y) (ref ew) (ωA : M.MemberSubset ω A)
     (rows : M.MemberSubset (X 23) A) (sq : M.MemberSubset (X 1) A)
     (ke : ∀ t q r, (t = te ∨ t = th) → M.mem q (X 1) → KPair_d M r t q → M.mem r A)
     (ff : Fn0_d ω ω f) (select : Nr_tag_value_d A k f ts z j) (jp : Rd_entry_d j p k)

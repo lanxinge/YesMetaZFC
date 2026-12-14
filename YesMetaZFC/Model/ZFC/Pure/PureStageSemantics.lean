@@ -17,35 +17,35 @@ variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion PureRoundOneRelations.interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (PureRoundOneRelations.functional hℳ)
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
-theorem membership_correct (hℳ : Theory.Models ℳ theory) (element set : Carrier ℳ) :
+theoremₛ membership_correct (hℳ) (element set : Carrier ℳ) :
     (expansion hℳ).relation .membership (.cons element (.cons set .nil)) ↔ membership ℳ element set := by
   rfl
 
-theorem empty_spec (hℳ : Theory.Models ℳ theory) :
+theoremₛ empty_spec (hℳ) :
     ∀ element, ¬ membership ℳ element ((expansion hℳ).function .emptySet .nil) :=
   (PureFunctionDefinitions.empty_correct _).mp ((realizes hℳ).function .emptySet .nil _ |>.mpr rfl)
 
-theorem successor_spec (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ successor_spec (hℳ) (input : Carrier ℳ) :
     ∀ element, membership ℳ element ((expansion hℳ).function .successor (.cons input .nil)) ↔
       membership ℳ element input ∨ element = input :=
   (PureFunctionDefinitions.successor_correct _ input).mp
     ((realizes hℳ).function .successor (.cons input .nil) _ |>.mpr rfl)
 
-theorem same_members_iff (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
+theoremₛ same_members_iff (hℳ) (left right : Carrier ℳ) :
     (Project.FirstOrderSemantics.reduct ℳ).SameMembers left right ↔ left = right :=
   ⟨(project_models hℳ).1.eq_of_same_members left right, fun h => h ▸ (fun _ => Iff.rfl)⟩
 
-theorem successor_project (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ successor_project (hℳ input) :
     (Project.FirstOrderSemantics.reduct ℳ).SuccessorOf
       ((expansion hℳ).function .successor (.cons input .nil)) input :=
   fun element => (successor_spec hℳ input element).trans
     (or_congr Iff.rfl (same_members_iff hℳ element input).symm)
 
 /-- 原定义公式中的归纳性与见证式集合论归纳性完全一致。 -/
-theorem inductive_condition_correct (hℳ : Theory.Models ℳ theory) (set : Carrier ℳ) :
+theoremₛ inductive_condition_correct (hℳ set) :
     (PureRoundOneRelations.condition .isInductiveSet).satisfies
         (templateEnv (.cons set .nil) : Env (expansion hℳ).model [] [Nonlogical.BasicSetTheory.SetSort.set]) ↔
       membership ℳ ((expansion hℳ).function .emptySet .nil) set ∧
@@ -55,7 +55,7 @@ theorem inductive_condition_correct (hℳ : Theory.Models ℳ theory) (set : Car
     Formula.satisfies]
   rfl
 
-theorem inductive_correct (hℳ : Theory.Models ℳ theory) (set : Carrier ℳ) :
+theoremₛ inductive_correct (hℳ set) :
     (PureRoundOneRelations.graph .isInductiveSet).satisfies (templateEnv (.cons set .nil)) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsInductive set := by
   have hDefinition := PureRoundOneRelations.definition_correct hℳ .isInductiveSet (.cons set .nil)

@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 /-- 任意超过旧 ω₁ 的添加量均产生原 ZFC＋¬CH 模型。 -/
-theorem cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.Domain → Prop}
+theoremₛ cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.Domain → Prop}
     (O : Cond_order_d M B R B) (hZFC : M.Models ZFC) (hU : Generic_d M B R B U)
     {ω κ ν} (hω : M.IsOmega ω)
     (hκ : M.IsHartogsNumber (kpair_interpretation_l M hZFC.1
@@ -30,7 +30,7 @@ theorem cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.Dom
   obtain_dep ⟨hE, b, hb, e, hi, he, hv, hωE, hpres, A, H, hA, hH, _⟩ := h
   let hEZF := ZFC.models_zf_l hE
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hEZF))
-  obtain ⟨f, hf⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ f, hf := ⟪idₛ(ω)⟫ using I
   have hωκ := (hκ.2 ω (hω.isOrdinal (ZF.modelsKP hZF))).mpr ⟨f, hf.1⟩
   have hκInf : M.IsInfiniteCardinal I ω κ :=
     ⟨hκ.isCardinal hZF I, ZF.exists_inclusionInjection hZF I (hκ.1.transitive ω hωκ)⟩
@@ -54,13 +54,13 @@ theorem cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.Dom
     exact fun h => hn ((ch_sat_l J hE.1 _).mp h)
 
 /-- 任意地模型自动获得迫使 ¬CH 的偏序；该结论不要求存在外部良基呈现。 -/
-theorem not_ch_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) :
+theoremₛ not_ch_forcing_l (M : SetTheory.Structure.{u}) (hZFC) :
     ∃ B R, Cond_order_d M B R B ∧ (∃ p, M.mem p B ∧ p ≠ B) ∧
       ∀ U, Generic_d M B R B U →
         (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models (ZFC_not_CH kpair_convention_l) := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ω
   obtain ⟨ν, hν⟩ := ZF.exists_hartogsNumber hZF I κ
   obtain_dep ⟨ω', B, R, hω', O, hp, hc, h⟩ := cohen_forcing_l M hZFC ν
@@ -70,7 +70,7 @@ theorem not_ch_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) :
     (hν.not_cardinalLessOrEqual (ZF.modelsKP hZF)) hc (h U hU)⟩
 
 /-- 任意可数地模型上，一次构造偏序、泛型及原 ZFC＋¬CH 扩张。 -/
-theorem not_ch_extension_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
+theoremₛ not_ch_extension_l (M hZFC)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ B R U, Cond_order_d M B R B ∧ Generic_d M B R B U ∧
       (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models (ZFC_not_CH kpair_convention_l) := by
@@ -79,7 +79,7 @@ theorem not_ch_extension_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
   exact_pack ⟨B, R, U, O, hU, h U hU⟩
 
 /-- 实际 ZFC＋¬CH 模型；地模型实例由现有可数初等子模型构造提供。 -/
-theorem not_ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_not_CH kpair_convention_l) := by
+theoremₛ not_ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_not_CH kpair_convention_l) := by
   obtain_dep ⟨M, hZFC, _, e, he⟩ := countable_ground_l
   obtain_dep ⟨B, R, U, _, _, hN⟩ := not_ch_extension_l M hZFC e he
   exact ⟨extension_l M (ZFC.models_zf_l hZFC) B R B U, hN⟩

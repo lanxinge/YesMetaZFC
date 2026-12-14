@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Card.CountableUnion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部可数子集上的闭无界集
 
@@ -29,7 +29,7 @@ set_predicate cc_club_native_d / cc_club_m[𝒞] (ω X C) in M using I satisfies
     ∀ x6 x7, Formula.satisfies_isFunctionFromTo_iff(x6, ω, C) → Cc_increasing_d(x6) →
     Cc_union_d(x6, x7) → x7 ∈ C⟫
 
-theorem cc_club_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X C : Term n) :
+theoremₛ cc_club_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X C : Term n) :
     Formula.satisfies ρ (cc_club_m 𝒞 ω X C) ↔ Cc_club_d I (ω.eval ρ) (X.eval ρ) (C.eval ρ) := by
   simp only [cc_club_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_subset_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE,
@@ -39,12 +39,12 @@ theorem cc_club_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X C : Term n) 
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.members, h.unbounded, h.closed⟩⟩
 
 /-- 一条内部 ω 序列的值均为 κ 小时，其实际并为 κ 小。 -/
-theorem ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsOmega ω)
+theoremₛ ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal I ω κ)
     (hf : M.IsSetFunctionFromTo I f ω X) (hu : Cc_union_d I f N)
     (hc : ∀ A, M.mem A X → M.CardinalLessOrEqual I A κ) : M.CardinalLessOrEqual I N κ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
+  obtainₛ Y, hY := ⟪ranₛ(f)⟫
   have hfY : M.IsSetFunctionFromTo I f ω Y := ⟨hf.1, hf.2.1, fun i hi => by
     obtain_dep ⟨A, _, hiA⟩ := hf.2.2 i hi
     exact ⟨A, (hY A).mpr ⟨i, hiA⟩, hiA⟩⟩
@@ -61,24 +61,18 @@ theorem ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsOmeg
     balance [hc, hf.output_mem_of_pairMember]
 
 /-- 一张内部可数序列的值均可数时，其实际并可数。 -/
-theorem ZFC.cc_union_countable_l (hZFC : M.Models ZFC) {ω X f N} (hω : M.IsOmega ω)
-    (hf : M.IsSetFunctionFromTo I f ω X) (hu : Cc_union_d I f N)
+theoremₛ ZFC.cc_union_countable_l (hZFC) .. (hω hf hu)
     (hc : ∀ A, M.mem A X → M.CardinalLessOrEqual I A ω) : M.CardinalLessOrEqual I N ω := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨F, hF⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ F, hF := ⟪idₛ(ω)⟫ using I
   exact ZFC.cc_union_bound_l I hZFC hω ⟨ZF.omega_cardinal_l I hZF hω, F, hF.1⟩ hf hu hc
 
 /-- 全部内部可数子集组成实际 club，供闭包构造直接使用。 -/
-theorem ZFC.cc_all_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (X : M.Domain) :
+theoremₛ ZFC.cc_all_l (hZFC) .. (hω) (X : M.Domain) :
     ∃ C, Cc_club_d I ω X C ∧
       ∀ N, M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω := by
   let hZF := models_zf_l hZFC
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF X
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
-  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
-  have hc N : M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω :=
-    (hC N).trans (and_congr (hP N) (readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _))
+  obtainₛ C, hc := ⟪N ∈ 𝒫(X) | Formula.satisfies_cardinalLessOrEqual_iff(N, ω)⟫ using I
   refine ⟨C, ⟨fun N hN => (hc N).mp hN,
     fun A hA ha => ⟨A, (hc A).mpr ⟨hA, ha⟩, fun _ h => h⟩, ?_⟩, hc⟩
   intro f N hf _ hu

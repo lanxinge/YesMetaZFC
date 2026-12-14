@@ -15,7 +15,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (fields : List (SetOpenTerm free)) (hFields : ∀ field ∈ fields, TermEvaluates env values field) :
     TermEvaluates env values (structural_list_code_term fields) := by
@@ -28,17 +28,17 @@ theorem fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (pairing_term_evaluation h𝒩 env values hv (hFields head (List.mem_cons_self ..))
           (ih (fun field h => hFields field (List.mem_cons_of_mem head h)))))
 
-theorem node_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (tag : Nat) (fields : List (SetOpenTerm free)) (hFields : ∀ field ∈ fields, TermEvaluates env values field) :
+theoremₛ node_term_evaluation (h𝒩)
+    .. (env values hv)
+    (tag : Nat) (fields hFields) :
     TermEvaluates env values (IntrinsicQuotation.node tag fields) := by
   balance [successor_term_evaluation, pairing_term_evaluation, numeral_term_evaluation,
     fields_term_evaluation]
 
 /-- 实际 Horn 表达式包括任意内部数值参数和动态标签节点。 -/
-theorem horn_expr_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {n : Nat} (inputs : Fin n → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
+theoremₛ horn_expr_evaluation (h𝒩)
+    .. (env values hv)
+    {n} (inputs : Fin n → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     (expr : ObjectHorn.Expr n) : TermEvaluates env values (expr.term inputs) := by
   induction expr with
   | literal n => balance [numeral_term_evaluation]
@@ -46,24 +46,22 @@ theorem horn_expr_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   | succ body ih => balance [successor_term_evaluation]
   | pair left right hl hr => balance [pairing_term_evaluation]
 
-theorem parameterized_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
+theoremₛ parameterized_term_evaluation (h𝒩)
+    {free : SetContext} (env values hv)
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf : SetContext} {sort : SetSort} (input : Term signature sb sf sort) :
     TermEvaluates env values (ObjectCodeInstantiation.term IntrinsicQuotation.node inputs input) := by
   balance [ObjectCodeInstantiation.term_property, node_term_evaluation]
 
-theorem parameterized_arguments_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
+theoremₛ parameterized_arguments_evaluation (h𝒩)
+    {free : SetContext} (env values hv inputs hInputs)
     {sb sf sorts : SetContext} (input : Arguments signature sb sf sorts) :
     ∀ field ∈ ObjectCodeInstantiation.arguments IntrinsicQuotation.node inputs input, TermEvaluates env values field := by
   balance [ObjectCodeInstantiation.arguments_property, node_term_evaluation]
 
-theorem parameterized_formula_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
-    {sb sf : SetContext} (input : SetFormula sb sf) :
+theoremₛ parameterized_formula_evaluation (h𝒩)
+    {free} (env values hv inputs hInputs)
+    {sb sf} (input : SetFormula sb sf) :
     TermEvaluates env values (ObjectCodeInstantiation.formula IntrinsicQuotation.node inputs input) := by
   balance [ObjectCodeInstantiation.formula_property, node_term_evaluation]
 

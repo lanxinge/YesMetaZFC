@@ -36,10 +36,10 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Td_frame_d.image_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Td_frame_d.image_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (hi : Function.Injective e)
     (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-    {v : Fin 15 → M.Domain} (frame : Td_frame_d hM v) (hw : N.IsOmega (e (v 0))) :
+    {v} (frame : Td_frame_d hM v) (hw : N.IsOmega (e (v 0))) :
     Td_frame_d hN (fun i => e (v i)) := by
   have finite {A F} (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hM)) (v 0) A F) :=
     image_fseq_l hM hN e hi he frame.omega hw space
@@ -55,13 +55,13 @@ theorem Td_frame_d.image_l (hM : M.Models ZF) (hN : N.Models ZF)
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_frame_d.native_map_l {ω c d X R Y S j : M.Domain}
+theoremₛ Td_frame_d.native_map_l {ω c d X R Y S j}
     (hw : M.IsOmega ω) (source : Smdl_d I c X R) (target : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y j)
     (hX : (smdl_structure_l I (R := R) source.2.1).Models ZF)
     (hY : (smdl_structure_l I (R := S) target.2.1).Models ZF)
-    {v : Fin 15 → (smdl_structure_l I (R := R) source.2.1).Domain}
-    {w : Fin 15 → (smdl_structure_l I (R := S) target.2.1).Domain}
+    {v}
+    {w}
     (frame : Td_frame_d hX v) (points : ∀ i, Rd_entry_d (v i).val (w i).val j) : Td_frame_d hY w := by
   let ρ := (⟨v,fun _ => v 0⟩ : Env _ 15)
   let η := (⟨w,fun _ => w 0⟩ : Env _ 15)
@@ -69,10 +69,10 @@ theorem Td_frame_d.native_map_l {ω c d X R Y S j : M.Domain}
     ((smap_source_l I hZF hw source target map (td_frame_m Term.bound)
       (td_frame_closed_l _ (fun _ => rfl)) ρ η points).mp ((td_frame_sat_l hX ρ Term.bound).mpr frame))
 
-theorem Td_frame_d.mem_l {ω c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ Td_frame_d.mem_l {ω c X R} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
-    {v : Fin 15 → (smdl_structure_l I (R := R) source.1.2.1).Domain}
-    (frame : Td_frame_d native v) (hw : M.IsOmega ω) (eq : (v 0).val = ω) :
+    {v}
+    (frame : Td_frame_d native v) (hw) (eq : (v 0).val = ω) :
     Td_frame_d hZF (fun i => (v i).val) :=
   frame.image_l native hZF Subtype.val (fun _ _ h => Subtype.ext h) (smem_full_l I source trans) (eq.symm ▸ hw)
 
@@ -105,8 +105,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Td_game_d.generic_transfer_l {p : Tg_params_d M.Domain}
-    {X F L G O B W C Z v σ U₁ U₂ ζ Q : M.Domain} {U : M.Domain → Prop} {g : N.Domain}
+theoremₛ Td_game_d.generic_transfer_l {p}
+    {X F L G O B W C Z v σ U₁ U₂ ζ Q} {U} {g}
     (game : Td_game_d hZFC p X F L G O B W C Z v) (hd : Woodin_d I p.δ)
     (win : Cg_win_d I true p.ω X F O B W σ) (hw : N.IsOmega (e p.ω))
     (fg : Fn0_d (e p.ω) (e X) g) (surj : N.IsSetSurjectiveOnto J g (e p.ω) (e X))
@@ -168,8 +168,8 @@ variable (hZFC : M.Models ZFC)
 local_alias "hM" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem Td_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
-    {X F L G J B W O Z v σ U₁ U₂ ζ : M.Domain}
+theoremₛ Td_game_d.collapse_transfer_l {p}
+    {X F L G J B W O Z v σ U₁ U₂ ζ}
     (game : Td_game_d hZFC p X F L G J B W O Z v) (hd : Woodin_d I p.δ)
     (win : Cg_win_d I true p.ω X F J B W σ)
     (tree : Td_tree_d I p.ω p.A p.S) (alphabet : Td_alphabet_d p.S U₁ U₂) (chosen : M.mem ζ U₁) :
@@ -177,7 +177,7 @@ theorem Td_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
   have inaccessible := hd
   obtain_dep ⟨_,_,_,_,regular,strong,_⟩ := inaccessible
   obtain ⟨ρ,bij⟩ := ZFC.inaccessible_enumeration_l I hZFC game.setup.omega game.setup.above regular strong game.setup.rank
-  obtain_dep ⟨r,inverse,_⟩ := ZF.exists_inverseBijectionWithPairs hM I bij
+  obtainₛ r, inverse, _ := ⟪invₛ(ρ)⟫ via bij
   obtain_dep ⟨R,order,source,_⟩ := subset_order_l M hM F
   intro C Q collapse ord target U generic b hb
   let N := extension_l M hM C Q C U
@@ -209,7 +209,7 @@ noncomputable def Td_tree_negative_d (ω A F R U V S : M.Domain) : Prop :=
   ∃ σ, Gt_strategy_d hZF true ω A R σ ∧ ∀ f, Fn0_d ω A f → Branch_d F R f →
     Gm_follows_d I true ω σ f → Dg_first_win_d hZF ω U V S f
 
-theorem Td_negative_win_d.tree_l {ω A F₀ R π U V P Y F S T W one z a : M.Domain}
+theoremₛ Td_negative_win_d.tree_l {ω A F₀ R π U V P Y F S T W one z a}
     (win : Td_negative_win_d hZF ω A U V W)
     (hw : M.IsOmega ω) (inputs : Fseq_space_d I ω A F₀) (tree : Tree_d F₀ R)
     (retract : Tr_retract_d I ω A F₀ R π) (empty : ∀ x, ¬ M.mem x z) (root : M.mem z R) (ha : M.mem a A)
@@ -254,7 +254,7 @@ noncomputable def Td_tree_collapse_d (ω δ A F R U V S : M.Domain) : Prop :=
         (∀ a t, Check_d M b a t → Qval_d M C Q C G t (e a)) ∧
         Td_tree_negative_d (preserves_zf_l O hZF generic) (e ω) (e A) (e F) (e R) (e U) (e V) (e S)
 
-theorem Td_collapse_win_d.tree_l {ω δ A F₀ R π U V P Y F S T W one z a : M.Domain}
+theoremₛ Td_collapse_win_d.tree_l {ω δ A F₀ R π U V P Y F S T W one z a}
     (win : Td_collapse_win_d hZF ω δ A U V W)
     (hw : M.IsOmega ω) (inputs : Fseq_space_d I ω A F₀) (tree : Tree_d F₀ R)
     (retract : Tr_retract_d I ω A F₀ R π) (empty : ∀ x, ¬ M.mem x z) (root : M.mem z R) (ha : M.mem a A)
@@ -301,12 +301,12 @@ set_predicate Td_copy_record_native_d / td_copy_record_m (ω s t) in M using hZF
     ic_frame_sat_l(ω,selectₛ(selectₛ(v, fun (i : Fin 19) => i.castAdd 47) ,
       (fun k : Fin 9 => ([5,6,7,8,9,10,0,1,13] : List (Fin 19)).get k)),z[0] ,z[1] ,z[2] ,z[3])⟫
 
-@[simp] theorem td_copy_record_closed_l {d} (ω s t : Term d)
+@[simp] theoremₛ td_copy_record_closed_l {d} (ω s t : Term d)
     (hω : ω.freeSupport = []) (hs : s.freeSupport = []) (ht : t.freeSupport = []) :
     (td_copy_record_m ω s t).FreeClosed := by
   simp -implicitDefEqProofs [hω,hs,ht,td_copy_record_m,Definitional.Formula.FreeClosed]
 
-theorem td_copy_record_sat_l {d} (ρ : Env M d) (ω s t : Term d) :
+theoremₛ td_copy_record_sat_l .. (ρ : Env M d) (ω s t) :
     Formula.satisfies ρ (td_copy_record_m ω s t) ↔ Td_copy_record_d hZF (ω.eval ρ) (s.eval ρ) (t.eval ρ) := by
   rw [td_copy_record_read_l hZF]
   exact ⟨fun ⟨v,z,code,quad,frame⟩ => ⟨v,z 0,z 1,z 2,z 3,code,quad,frame⟩,
@@ -321,7 +321,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_run_d.copy_sequence_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S₀ Q₀ G₀ : M.Domain}
+theoremₛ Td_run_d.copy_sequence_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S₀ Q₀ G₀ : M.Domain}
     (run : Td_run_d hZF g X K r a f H) (empty : ∀ x, ¬ M.mem x o)
     {v₀ : Fin 66 → M.Domain} (initial : Rt_tuple_d v₀ r)
     (frame : Ic_frame_d hZF (g 0) (td_copy_frame_d (fun k => v₀ (k.castAdd 47))) J₀ S₀ Q₀ G₀) :
@@ -370,7 +370,7 @@ section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_run_d.copy_original_l {g : Fin 10 → M.Domain} {X K r a f H i s J S Qw Gw : M.Domain}
+theoremₛ Td_run_d.copy_original_l {g : Fin 10 → M.Domain} {X K r a f H i s J S Qw Gw : M.Domain}
     (run : Td_run_d hZF g X K r a f H) {U : Fin 6 → M.Domain} (u : Td_union_d hZF g H U)
     {v : Fin 66 → M.Domain} (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s)
     (frame : Ic_frame_d hZF (g 0) (td_copy_frame_d (fun k => v (k.castAdd 47))) J S Qw Gw) :
@@ -387,7 +387,7 @@ theorem Td_run_d.copy_original_l {g : Fin 10 → M.Domain} {X K r a f H i s J S 
     exact eq ▸ ⟨r,pair,entry⟩
   have moves j p (hj : M.mem j (v 5)) (hp : Rd_entry_d j p (U 3)) : Rd_entry_d j p (v 10) := by
     have no := state.tree.diagram.order.ordinal.mem state.successor.predecessor_mem
-    obtain_dep ⟨k,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) j
+    obtainₛ k, succ := ⟪succₛ(j)⟫
     have sub : M.MemberSubset k (v 5) := by
       intro x hx
       rcases (succ x).mp hx with hx | eq
@@ -415,7 +415,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_run_d.copy_history_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S₀ Q₀ G₀ : M.Domain}
+theoremₛ Td_run_d.copy_history_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S₀ Q₀ G₀ : M.Domain}
     (run : Td_run_d hZF g X K r a f H) {U : Fin 6 → M.Domain} (u : Td_union_d hZF g H U)
     (empty : ∀ x, ¬ M.mem x o) {v₀ : Fin 66 → M.Domain} (initial : Rt_tuple_d v₀ r)
     (frame : Ic_frame_d hZF (g 0) (td_copy_frame_d (fun k => v₀ (k.castAdd 47))) J₀ S₀ Q₀ G₀) :
@@ -433,8 +433,8 @@ theorem Td_run_d.copy_history_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S�
   exact ⟨J,Qw,Gw,hist,by balance [kept]⟩
 
 /-- 指定原根嵌入实际复制全运行；初态的空历史界来自原游戏的空对象。 -/
-theorem Td_run_d.copy_l {g : Fin 10 → M.Domain} {X K r a f H A π z Z α : M.Domain}
-    (run : Td_run_d hZF g X K r a f H) {U : Fin 6 → M.Domain} (u : Td_union_d hZF g H U)
+theoremₛ Td_run_d.copy_l {g : Fin 10 → M.Domain} {X K r a f H A π z Z α : M.Domain}
+    (run) {U : Fin 6 → M.Domain} (u)
     {v : Fin 66 → M.Domain} (initial : Rt_tuple_d v r)
     (empty : ∀ x, ¬ M.mem x (v 5))
     (zero : ∀ x, M.mem x (v 0) → ¬ Rd_entry_d x (v 13) (v 1))
@@ -457,11 +457,9 @@ theorem Td_run_d.copy_l {g : Fin 10 → M.Domain} {X K r a f H A π z Z α : M.D
   exact_pack ⟨J,Qw,Gw,Ew,Lw,hist,nice,start,operations⟩
 
 /-- 实际开局的任意根工作嵌入都能复制同一原并树。 -/
-theorem Td_run_d.copyable_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain}
-    (run : Td_run_d hZF g X K r a f H) {U : Fin 6 → M.Domain} (u : Td_union_d hZF g H U)
-    {v : Fin 66 → M.Domain} (initial : Rt_tuple_d v r)
-    (empty : ∀ x, ¬ M.mem x (v 5))
-    (zero : ∀ x, M.mem x (v 0) → ¬ Rd_entry_d x (v 13) (v 1)) :
+theoremₛ Td_run_d.copyable_l {g} {X K r a f H}
+    (run) {U} (u)
+    {v} (initial empty zero) :
     It_copyable_d hZF (g 0) (g 1) (U 0) (U 1) (U 2) (U 3) := by
   have first := run.recursion.2.1 (v 5) empty
   have state := run.read_l hZF first initial
@@ -493,8 +491,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_issued_digit_event_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issued0_m)
-    {h t H a y b : M.Domain} (answer : Fseq_end_d I (ρ.bound 0) h (ρ.bound 20) a)
+theoremₛ td_issued_digit_event_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issued0_m)
+    {h t H a y b} (answer : Fseq_end_d I (ρ.bound 0) h (ρ.bound 20) a)
     (digit : Fseq_end_d I (ρ.bound 0) t h y) (request : Fseq_end_d I (ρ.bound 0) H t b) :
     Tg_event_d I (ρ.bound 4) (ρ.bound 19) (ρ.bound 3) H y := by
   have state := (td_issued_sat_l I hZF.1 ρ).mp issued
@@ -512,7 +510,7 @@ theorem td_issued_digit_event_l (ρ : Env M 47) (issued : Formula.satisfies ρ t
   exact (show Tg_event_d I (ρ.bound 4) (ρ.bound 19) (ρ.bound 3) t y from
     ⟨_,clock,dig.last_value⟩).end_l request
 
-theorem Td_run_step_d.even_real_l {g : Fin 10 → M.Domain} {v w : Fin 66 → M.Domain} {x : M.Domain}
+theoremₛ Td_run_step_d.even_real_l {g : Fin 10 → M.Domain} {v w : Fin 66 → M.Domain} {x : M.Domain}
     (old : Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i)))
     (next : Td_state_d hZF g (fun i => w (i.castAdd 47)) (fun i => w (Fin.natAdd 19 i)))
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
@@ -584,11 +582,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_game_d.iteration_run_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Td_game_d.iteration_run_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G J B W O Z g σ U₁ U₂ a : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G J B W O Z g σ U₁ U₂ a}
     (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -654,10 +652,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_fixed_gp_d.retract_l {c X E o R z x y C : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_fixed_gp_d.retract_l {c X E o R z x y C} {μ}
     (source : Smem_d I c X E) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := E) source.1.2.1).Models ZF)
-    {v : Fin 15 → (smdl_structure_l I (R := E) source.1.2.1).Domain}
+    {v}
     (frame : Td_frame_d native v) (hw : M.IsOmega (v 0).val)
     (retract : Tr_retract_d I (v 0).val (v 1).val (v 6).val R (v 10).val)
     (hR : M.mem R X) (sub : M.MemberSubset R (v 6).val)
@@ -727,8 +725,8 @@ set_predicate Td_response_d / td_response_m (ω X K r a s y) in M using I, hZF, 
 
 variable {g : Fin 10 → M.Domain} {A r X D K a s : M.Domain}
 
-theorem Td_state_code_d.real_unique_l (state : Td_state_code_d hZF g s)
-    (root : Smdl_d I (g 1) (g 3) (g 4)) {i x y : M.Domain}
+theoremₛ Td_state_code_d.real_unique_l (state : Td_state_code_d hZF g s)
+    (root : Smdl_d I (g 1) (g 3) (g 4)) {i x y}
     (hx : Td_real_record_d I s i x) (hy : Td_real_record_d I s i y) : x = y := by
   obtain_dep ⟨v,cv,rx⟩ := hx
   obtain_dep ⟨w,cw,ry⟩ := hy
@@ -737,10 +735,10 @@ theorem Td_state_code_d.real_unique_l (state : Td_state_code_d hZF g s)
   exact (state.read_l hZF cv).real_unique_l hZF root rx ry
 
 /-- 下一状态的轮号严格增加，故本轮字母已经实际出现。 -/
-theorem Td_choice_d.next_real_l (h : Td_choice_d hZF g A r X D K)
+theoremₛ Td_choice_d.next_real_l (h : Td_choice_d hZF g A r X D K)
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
     (letters : ∀ x, M.mem x A ↔ M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4))
-    {n u x p t : M.Domain} (state : Td_state_code_d hZF g u) (index : Rt_coord_d (12 : Fin 66) u n)
+    {n u x p t} (state : Td_state_code_d hZF g u) (index : Rt_coord_d (12 : Fin 66) u n)
     (pair : (I).Codes p u x) (entry : Rd_entry_d p t K) :
     ∃ y, M.mem y A ∧ Td_real_record_d I t n y := by
   obtain_dep ⟨next,v,w,cv,cw,_,edge⟩ := h.step u x t p state pair entry
@@ -750,11 +748,11 @@ theorem Td_choice_d.next_real_l (h : Td_choice_d hZF g A r X D K)
   obtain_dep ⟨y,hy,real⟩ := (next.read_l hZF cw).real_total_l hZF root letters inside
   exact ⟨y,hy,w,cw,real⟩
 
-theorem Td_choice_d.strategy_l (h : Td_choice_d hZF g A r X D K)
+theoremₛ Td_choice_d.strategy_l (h)
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
-    (letters : ∀ x, M.mem x A ↔ M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4))
+    (letters)
     (zero : Rt_coord_d (12 : Fin 66) r (g 2)) (empty : ∀ x, ¬ M.mem x (g 2))
-    (ha : M.mem a A) {F : M.Domain} (space : Fseq_space_d I (g 0) A F) :
+    (ha : M.mem a A) {F} (space : Fseq_space_d I (g 0) A F) :
     ∃ σ, Fn0_d F A σ ∧ ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Td_response_d hZF (g 0) X K r a s y := by
   have hw := h.initial.elim fun _ h => h.2.tree.omega
   have total s (hs : M.mem s F) : ∃ y, Td_response_d hZF (g 0) X K r a s y := by
@@ -785,18 +783,12 @@ theorem Td_choice_d.strategy_l (h : Td_choice_d hZF g A r X D K)
     subst t'
     exact (h.step u a t p ((h.validate_l hZF zero empty run).rows n u nu).1 pair pt).1.real_unique_l
       hZF root.model real real'
-  let ρ : Env M 5 := ⟨fun i => [g 0,X,K,r,a].get i,fun _ => g 0⟩
-  let φ : BinarySchema 5 := { code := closedₛ (td_response_m (.bound 2) (.bound 3) (.bound 4)
-    (.bound 5) (.bound 6) (.bound 1) .newest) }
-  have sat s y : φ.denote ρ s y ↔ Td_response_d hZF (g 0) X K r a s y := readₛ td_response_sat_l hZF ..
-  obtain_dep ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (fun s hs => (total s hs).imp fun y hy => (sat s y).mpr hy) (by
-      intro s hs x y hx hy
-      obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
-      exact unique s fs.1 x y ((sat s x).mp hx) ((sat s y).mp hy))
-    (fun s y _ hy => bound s y ((sat s y).mp hy))
-  exact ⟨σ,by balance [fn0_of_function_l] ,fun s y =>
-    (values s y).trans (and_congr_right fun _ => sat s y)⟩
+  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Td_response_d(⌜g 0⌝ₛ, X, K, r, a, s, y)⟫ using I
+  case unique =>
+    intro s hs x y hx hy
+    obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
+    exact unique s fs.1 x y hx hy
+  exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -812,7 +804,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {A r X D K a F σ f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_choice_d.follows_play_l (h : Td_choice_d hZF g A r X D K)
+theoremₛ Td_choice_d.follows_play_l (h : Td_choice_d hZF g A r X D K)
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
     (letters : ∀ x, M.mem x A ↔ M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4))
     (zero : Rt_coord_d (12 : Fin 66) r (g 2)) (empty : ∀ x, ¬ M.mem x (g 2))
@@ -845,7 +837,7 @@ theorem Td_choice_d.follows_play_l (h : Td_choice_d hZF g A r X D K)
         have event : Td_real_record_d I t n x := ⟨w,cw,index ▸ event⟩
         balance [Eq.trans, next.real_unique_l, root.model]
       · have xa : x = a := inp.elim (fun hx => (odd hx.1).elim) And.right
-        obtain_dep ⟨q,cut⟩ := ZF.exists_restriction hZF I f n
+        obtainₛ q, cut := ⟪f ↾ n⟫ using I
         have fq := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) n hn)
         obtain_dep ⟨G,grun⟩ := h.run_l hZF zero empty ha fq.1 (fun _ _ hi => fq.output_mem_of_pairMember hi)
         obtain_dep ⟨s',_,ns'⟩ := grun.recursion.1.2.1 n hn
@@ -880,7 +872,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意合法标记枝都恢复一棵能从同一个根复制到背景秩模型的实际迭代树。 -/
-theorem Td_mark_pool_d.copyable_run_l {Ω o c X C V h : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_mark_pool_d.copyable_run_l {Ω o c X C V h} {μ}
     (pool : Td_mark_pool_d hZF Ω o c X C V μ) (empty : ∀ x, ¬ M.mem x o)
     (funh : M.IsSetFunctionFromTo I h Ω μ.Y) (path : Branch_d μ.B μ.T h) :
     ∃ f H B, ∃ U : Fin 6 → M.Domain, M.IsSetFunctionFromTo I f Ω μ.A ∧
@@ -893,11 +885,11 @@ theorem Td_mark_pool_d.copyable_run_l {Ω o c X C V h : M.Domain} {μ : Td_mark_
   have copy := run.copyable_l hZFC union tuple zero excluded
   exact_pack ⟨f,H,B,U,pool.time ▸ ff,run,union,by simpa only [pool.time,pool.root] using copy,pool.time ▸ trace⟩
 
-theorem Td_game_d.fixed_strategy_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ Td_game_d.fixed_strategy_l
+    {Ω c X R} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G J B W O Z g σ U₁ U₂ a : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {p}
+    {A F L G J B W O Z g σ U₁ U₂ a}
     (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -932,14 +924,14 @@ theorem Td_game_d.fixed_strategy_l
     ⟨fun i => [Ω,c,o,X,R,(ι.bound 24).val,D₀,p.e.val,p.A.val,p.S.val].get i,A₀,Y,D,K,r,a₀,F₀,J₀,Ym,Bm,Tm⟩
   have small (cx : M.CardinalLessOrEqual I X Ω) : M.CardinalLessOrEqual I A₀ Ω := by
     obtain_dep ⟨i,hi⟩ := cx
-    obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((cut.letters x).mp hx).1)
+    obtainₛ j, hj := ⟪A₀ ↪ X⟫ using I via (fun x hx => ((cut.letters x).mp hx).1)
     balance [ZF.exists_compositionInjection hZF]
   have history : Td_history_pool_d hZF Ω X C V₀ :=
     ⟨fun cx => ⟨table.countable (small cx),count₀ (small cx) cx⟩,values₀⟩
   have pool : Td_mark_pool_d hZF Ω o c X C V₀ μ := by
     refine_pack ⟨history,rfl,rfl,rfl,rfl,⟨_,_,cut⟩,zero,⟨_,tuple,empty,(fun x hx => game.setup.empty ⟨x,hx⟩),rfl,rfl,rfl⟩,
       ha,choice,table,marked,fun cx => ?_⟩
-    obtain_dep ⟨id,ident⟩ := ZF.exists_identityBijection hZF I Ω
+    obtainₛ id, ident := ⟪idₛ(Ω)⟫ using I
     exact ZF.countable_product_l I hZF hΩ (ZF.countable_fseq_l I hZF hΩ (small cx) space) ⟨id,ident.1⟩ marked.alphabet
   obtain_dep ⟨τ,total,values⟩ := choice.strategy_l hZF certificate cut.letters zero empty ha space
   obtain ⟨Dσ,turns⟩ := gm_turns_l hZF false Ω A₀ F₀
@@ -962,25 +954,9 @@ theorem Td_game_d.fixed_strategy_l
     ⟨histories,⟨f,run,U,by balance [fn0_function_l] ,valid,union,rfl,rfl,rfl,rfl⟩⟩
   exact_pack ⟨ρ, (ι.bound 24).val, rank, lower, ordinal, by balance [valid.fixed_shifted_l]⟩
 
-theorem Td_game_d.mem_strategy_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G J B W O Z g σ U₁ U₂ a : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
-    (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
-      (certificate.native_l I hZF hΩ)))) p.δ)
-    (win : Cg_win_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
-      (certificate.native_l I hZF hΩ)))) false p.ω A F J B W σ)
-    (treeS : Td_tree_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
-      (certificate.native_l I hZF hΩ)))) p.ω p.A p.S)
-    (alphabet : Td_alphabet_d p.S U₁ U₂)
-    (chosen : (smdl_structure_l I (R := R) certificate.model.2.1).mem a U₁)
-    (separated : Td_separated_d p.S)
-    (powerCount : Pc_count_d I Ω X R p.δ.val)
-    (coding : ∃ P, (smdl_structure_l I (R := R) certificate.model.2.1).IsPowerSetOf P p.δ ∧
-      (smdl_structure_l I (R := R) certificate.model.2.1).CardinalLessOrEqual
-        (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) U₁ P) :
+theoremₛ Td_game_d.mem_strategy_l
+    .. (hΩ certificate source trans)
+    (game woodin win treeS alphabet chosen separated powerCount coding) :
     ∃ o F₀ σ₀, (∀ x, ¬ M.mem x o) ∧ Fseq_space_d I Ω p.A.val F₀ ∧
       Gm_strategy_d I false Ω p.A.val F₀ σ₀ ∧
       ∀ f, Fn0_d Ω p.A.val f → Gm_follows_d I false Ω σ₀ f →
@@ -1002,11 +978,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_game_d.corollary711_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ Td_game_d.corollary711_l
+    {Ω c X R} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G J B W O Z g U₁ U₂ a : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {p}
+    {A F L G J B W O Z g U₁ U₂ a}
     (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -1047,11 +1023,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_game_d.corollary712_l
-    {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+theoremₛ Td_game_d.corollary712_l
+    {Ω c X R} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    {A F L G J B W O Z g U₁ U₂ a F₀ R₀ : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {p}
+    {A F L G J B W O Z g U₁ U₂ a F₀ R₀}
     (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)

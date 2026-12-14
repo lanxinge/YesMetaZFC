@@ -23,9 +23,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_saved_d.common_l
-    {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d
-      c₀ X₀ R₀ p q w η C L U r w' η' C' zx χ : M.Domain}
+theoremₛ Tg_saved_d.common_l
+    {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d c₀ X₀ R₀ p q w η C L U r w' η' C' zx χ}
     (saved : Tg_saved_d I w X R η C L U r) (root : Zc_model_d I ω c₀ X₀ R₀)
     (hist : Ic_history_d hZF ω T Q G E Λ m H ST QT GT)
     (tree : It_tree_d hZF ω c₀ m T Q G E)
@@ -71,7 +70,7 @@ theorem Tg_saved_d.common_l
   have hn := ZFC.models_zf_l ((root.map_l hZF tree.omega mn right).native_l I hZF tree.omega)
   have hnM := (hist.domain n).mpr (an.imp fun _ h => h.1)
   have on := hist.diagram.order.ordinal.mem hnM
-  obtain_dep ⟨j,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) i
+  obtainₛ j, succ := ⟪succₛ(i)⟫
   have hjM := ordinal_down_l (ZF.modelsKP hZF)
     (KP.successor_isOrdinal (ZF.modelsKP hZF) (on.mem hi) succ) hist.diagram.order.ordinal
     (fun x hx => ((succ x).mp hx).elim (on.transitive i hi x)
@@ -131,10 +130,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_continue_raw_d.saved_copy_l
-    {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d
-      c₀ X₀ R₀ w₀ z₀ p q C₀ S₀ w η C L U r w' η' C' zn χ γ₀ Bγ o
-      l φ V Γ t D k agN VgN sgN tgN : M.Domain}
+theoremₛ Tg_continue_raw_d.saved_copy_l
+    {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d c₀ X₀ R₀ w₀ z₀ p q C₀ S₀ w η C L U r w' η' C' zn χ γ₀ Bγ o l φ V Γ t D k agN VgN sgN tgN}
     (mx : Smdl_d I c X R) (mn : Smdl_d I d N S)
     (hN : (smdl_structure_l I (R := S) mn.2.1).Models KP)
     (current : Tg_context_d I w' N S η' C')
@@ -286,10 +283,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_saved_d.prepare_l
-    {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d
-      c₀ X₀ R₀ w₀ z₀ p q C₀ S₀ w η C L U r w' η' C' zx zn χ γ₀ Bγ
-      g₀ l₀ φ₀ V₀ Γ₀ m₀ o : M.Domain}
+theoremₛ Tg_saved_d.prepare_l
+    {ω T Q G E Λ m H ST QT GT i n X R A π z Z α N S B σ u Y β c d c₀ X₀ R₀ w₀ z₀ p q C₀ S₀ w η C L U r w' η' C' zx zn χ γ₀ Bγ g₀ l₀ φ₀ V₀ Γ₀ m₀ o}
     (saved : Tg_saved_d I w X R η C L U r)
     (root : Zc_model_d I ω c₀ X₀ R₀) (numbers : Rr_layer_d I ω X₀ R₀ w₀ z₀)
     (hist : Ic_history_d hZF ω T Q G E Λ m H ST QT GT)

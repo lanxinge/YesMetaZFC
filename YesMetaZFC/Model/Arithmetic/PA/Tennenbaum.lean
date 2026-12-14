@@ -23,13 +23,13 @@ private noncomputable def check_m (c : code_m) {Γ Δ : SortContext signature_m}
     (Logic.Arithmetic.Pairing.graph_m (x.weakenBound sort_m.num) (t.weakenBound sort_m.num) (.bvar .here))
     (Logic.Arithmetic.PrimitiveRecursive.graph_m c (.bvar .here) (succ_m zero_m)))
 
-private theorem check_sat_m (c : code_m) {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ)
+private theoremₛ check_sat_m (c : code_m) {Γ Δ} (ρ : Env A Γ Δ)
     (x t : Term signature_m Γ Δ .num) : (check_m c x t).satisfies ρ ↔ check_d c (x.eval ρ) (t.eval ρ) := by
   simp only [check_m, Formula.satisfies, Pairing.graph_sat_m, PrimitiveRecursive.graph_sat_m,
     Term.eval_weakenBound]
   rfl
 
-private theorem check_num_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (c : code_m) (i j : Nat) :
+private theoremₛ check_num_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (c) (i j : Nat) :
     check_d c (N i) (N j) ↔ eval_l c (NatPairing.pair_l i j) = 1 := by
   let k := NatPairing.pair_l i j
   have hp : Pairing.graph_l (N i) (N j) (N k) := Numeral.pair_m h i j
@@ -40,7 +40,7 @@ private theorem check_num_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (
   · intro e
     exact ⟨N k, hp, (PrimitiveRecursive.numeral_iff_m h c k (N 1)).mpr (congrArg N e)⟩
 
-private theorem std_check_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) {P : Nat → Prop} (p : Ce_d P) :
+private theoremₛ std_check_m (h) {P} (p : Ce_d P) :
     ∃ c, ∀ i, P i ↔ ∃ j, check_d (A := A) c (N i) (N j) := by
   obtain_dep ⟨f,hf,hp⟩ := p
   obtain_dep ⟨c,e⟩ := complete_m hf
@@ -55,7 +55,7 @@ private noncomputable def apart_m (c d : code_m) : OpenFormula signature_m [.num
   let φ := Formula.imp (lt_m x b) (.imp (lt_m y b) (.imp (lt_m z b) (.neg (.conj (check_m c x y) (check_m d x z)))))
   ((φ.forallFreeTop sort_m.num).forallFreeTop sort_m.num).forallFreeTop sort_m.num
 
-private theorem apart_sat_m (c d : code_m) (b : num_l A) :
+private theoremₛ apart_sat_m (c d : code_m) (b : num_l A) :
     (apart_m c d).satisfies (Env.empty.pushFree b) ↔
       ∀ x y z : num_l A, lt_l x b → lt_l y b → lt_l z b → ¬ (check_d c x y ∧ check_d d x z) := by
   simp only [apart_m, Formula.satisfies_forallFreeTop, Formula.satisfies, lt_sat_m, check_sat_m, Term.eval]
@@ -65,15 +65,15 @@ private noncomputable def accepts_m (c : code_m) : OpenFormula signature_m [.num
   (Formula.conj (lt_m (.fvar .here) (.fvar (.there (.there .here))))
     (check_m c (.fvar (.there .here)) (.fvar .here))).existsFreeTop sort_m.num
 
-private theorem accepts_sat_m (c : code_m) (b x : num_l A) :
+private theoremₛ accepts_sat_m (c) (b x : num_l A) :
     (accepts_m c).satisfies ((Env.empty.pushFree b).pushFree x) ↔
       ∃ t : num_l A, lt_l t b ∧ check_d c x t := by
   simp only [accepts_m, Formula.satisfies_existsFreeTop, Formula.satisfies, lt_sat_m, check_sat_m, Term.eval]
   rfl
 
 /-- 正反证书在每个标准有限区间内互斥。溢流给出同一个界，同时保留所有标准证书。 -/
-theorem std_rep_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) {P : Nat → Prop}
+theoremₛ std_rep_m (h)
+    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) {P}
     (pos : Ce_d P) (neg : Ce_d (fun i => ¬ P i)) :
     ∃ (b : num_l A) (φ : OpenFormula signature_m [.num,.num]),
       ∀ i, φ.satisfies ((Env.empty.pushFree b).pushFree (N i)) ↔ P i := by
@@ -109,7 +109,7 @@ private noncomputable def compare_m (c d : code_m) : OpenFormula signature_m [.n
   (Formula.conj (check_m c (.fvar (.there .here)) (.fvar .here))
     (earlier.forallFreeTop sort_m.num)).existsFreeTop sort_m.num
 
-private theorem compare_sat_m (c d : code_m) (x : num_l A) :
+private theoremₛ compare_sat_m (c d x) :
     (compare_m c d).satisfies (Env.empty.pushFree x) ↔
       ∃ t : num_l A, check_d c x t ∧ ∀ s, le_l s t → ¬ check_d d x s := by
   simp only [compare_m, Formula.satisfies_existsFreeTop, Formula.satisfies_forallFreeTop,
@@ -117,8 +117,8 @@ private theorem compare_sat_m (c d : code_m) (x : num_l A) :
   rfl
 
 /-- 比较两边的证书。恰有一边在宿主接受时，标准输入上的模型判断也选择那一边。 -/
-theorem std_compare_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    {P Q : Nat → Prop} (p : Ce_d P) (q : Ce_d Q) :
+theoremₛ std_compare_m (h)
+    {P Q} (p) (q : Ce_d Q) :
     ∃ (φ : OpenFormula signature_m [.num]), ∀ i,
       (P i → ¬ Q i → φ.satisfies (Env.empty.pushFree (N i))) ∧
       (Q i → ¬ P i → ¬ φ.satisfies (Env.empty.pushFree (N i))) := by
@@ -166,19 +166,19 @@ namespace presentation_m
 noncomputable def add_l (e : presentation_m A) (x : Nat) : Nat :=
   e.idx_l (Arithmetic.add_l (e.val_l (fst_l x)) (e.val_l (snd_l x)))
 
-private theorem add_val_m (e : presentation_m A) (i j : Nat) :
+private theoremₛ add_val_m (e : presentation_m A) (i j : Nat) :
     e.val_l (e.add_l (pair_l i j)) = Arithmetic.add_l (e.val_l i) (e.val_l j) := by
   simp only [add_l, fst_pair_l, snd_pair_l, e.val_idx_l]
 
 private noncomputable def sum_l (e : presentation_m A) (q k : Nat) : Nat :=
   run_l (fun _ => e.idx_l (zero_l A)) (fun z => e.add_l (pair_l (snd_l (snd_l z)) (fst_l z))) q k
 
-private theorem sum_rec_m (e : presentation_m A) (add : Rec_d e.add_l)
-    {q k : Nat → Nat} (hq : Rec_d q) (hk : Rec_d k) : Rec_d (fun x => sum_l e (q x) (k x)) :=
+private theoremₛ sum_rec_m (e) (add : Rec_d e.add_l)
+    {q k} (hq : Rec_d q) (hk : Rec_d k) : Rec_d (fun x => sum_l e (q x) (k x)) :=
   Rec_d.run_m (.prim_m (.const_m _))
     (add.comp_m (.prim_m (.pair (primitive_l.snd_m .right) .left))) hq hk
 
-private theorem sum_val_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : presentation_m A)
+private theoremₛ sum_val_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e)
     (q k : Nat) : e.val_l (sum_l e q k) = mul_l (e.val_l q) (N k) := by
   induction k with
   | zero =>
@@ -191,12 +191,11 @@ private theorem sum_val_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e 
 
 private noncomputable def num_code_l (e : presentation_m A) (r : Nat) : Nat := sum_l e (e.idx_l (N 1)) r
 
-private theorem num_val_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : presentation_m A) (r : Nat) :
+private theoremₛ num_val_m (h e) (r : Nat) :
     e.val_l (num_code_l e r) = N r := by
   rw [num_code_l, sum_val_m h, e.val_idx_l, Numeral.mul_m (PA.q_models_m h), Nat.one_mul]
 
-private theorem rem_eq_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : presentation_m A)
-    (i q r : Nat) :
+private theoremₛ rem_eq_m (h e i q r) :
     e.add_l (pair_l (sum_l e q (2^(i+1))) (num_code_l e r)) = i ↔
       Arithmetic.add_l (mul_l (e.val_l q) (N (2^(i+1)))) (N r) = e.val_l i := by
   have s := add_val_m e (sum_l e q (2^(i+1))) (num_code_l e r)
@@ -205,8 +204,7 @@ private theorem rem_eq_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e :
     simpa only [e.idx_val_l] using congrArg e.idx_l (s.trans eq)⟩
 
 /-- 枚举商的编号和标准余数。乘以标准模数通过重复加法实现。 -/
-private theorem side_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : presentation_m A)
-    (add : Rec_d e.add_l) (b : Bool) : Ce_d (fun i => ∃ r, StdBit.rem_d (e.val_l i) i r ∧
+private theoremₛ side_m (h e add) (b : Bool) : Ce_d (fun i => ∃ r, StdBit.rem_d (e.val_l i) i r ∧
       (if b then 2^i ≤ r else r < 2^i)) := by
   let i (z : Nat) := fst_l (fst_l z)
   let q (z : Nat) := snd_l (fst_l z)
@@ -239,7 +237,7 @@ private theorem side_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : p
 end presentation_m
 
 /-- 任意可数非标准 PA 模型的加法，在任何自然数编号下都不可计算。 -/
-theorem tennenbaum_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ tennenbaum_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     (non : ∃ a : num_l A, ¬ Numeral.Std_d a) (e : presentation_m A) : ¬ Rec_d e.add_l := by
   intro add
   -- 对角谓词取第 n 个模型数的第 n 位的补。
@@ -259,8 +257,7 @@ theorem tennenbaum_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   exact no (opp.mpr no)
 
 /-- 同一定理的无界搜索表述，程序输出由第一个接受证书解码。 -/
-theorem tennenbaum_search_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (non : ∃ a : num_l A, ¬ Numeral.Std_d a) (e : presentation_m A) : ¬ Search_d e.add_l :=
+theoremₛ tennenbaum_search_m (h non e) : ¬ Search_d e.add_l :=
   fun add => tennenbaum_m h non e (Rec_d.search_iff_m.mpr add)
 
 end YesMetaZFC.Model.Arithmetic.PA

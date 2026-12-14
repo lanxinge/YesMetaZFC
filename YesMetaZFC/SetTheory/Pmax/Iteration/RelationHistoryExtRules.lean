@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Analytic.NumericWitness
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.Relations.NumericBitRead
 
 section _merged_0_RelationHistoryExtWitness
@@ -14,7 +14,7 @@ set_predicate Il_diff_d / il_diff_m (R x y i) in M :=
   ⟪(rd_entry0_sat_l(i,x,R) ∧ ¬ rd_entry0_sat_l(i,y,R)) ∨
     (rd_entry0_sat_l(i,y,R) ∧ ¬ rd_entry0_sat_l(i,x,R))⟫
 
-theorem il_diff_delta_l {n} (R x y i : Term n) : (il_diff_m R x y i).IsDelta0 :=
+theoremₛ il_diff_delta_l {n} (R x y i : Term n) : (il_diff_m R x y i).IsDelta0 :=
   .disj (.conj (rd_entry0_delta_l ..) (.neg (rd_entry0_delta_l ..)))
     (.conj (rd_entry0_delta_l ..) (.neg (rd_entry0_delta_l ..)))
 
@@ -24,9 +24,9 @@ private set_predicate Il_diff_pair_d / il_diff_pair_m (D P R q) in M :=
 
 /-- 外延性等价于一张实际数字见证表。固定两个编号后，只查表中的一个见证
     及它到两个编号的边。见证表在旧乘积上分离。 -/
-theorem il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z D R P Q : M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω) (dw : M.MemberSubset D ω)
+    {ω z D R P Q} (ord : M.IsOrdinal ω) (zw : M.mem z ω) (dw : M.MemberSubset D ω)
     (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
     (cube : ∀ q, M.mem q Q ↔ ∃ p, M.mem p P ∧ ∃ i, M.mem i ω ∧ KPair_d M q p i) :
     Wc_ext_d D R ↔ ∃ G, Fn0_d P ω G ∧
@@ -35,16 +35,11 @@ theorem il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
   classical
   constructor
   · intro he
-    let ρ : Env M 3 := ⟨fun j => [D,P,R].get j,fun _ => R⟩
-    let φ : Delta0UnarySchema 3 := {
-      code := closedₛ il_diff_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
-      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-        (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (il_diff_delta_l ..)))))) }
-    obtain_dep ⟨T,hT⟩ := sep φ ρ Q
+    obtainₛ T, hT := ⟪q ∈ Q |
+      ∃ p ∈ P, ∃ i ∈ D, kpair0_sat_l(q, p, i) ∧
+        ∃ x ∈ D, ∃ y ∈ D, kpair0_sat_l(p, x, y) ∧ Il_diff_d(R, x, y, i)⟫ via₀ sep
     have row q : M.mem q T ↔ Il_diff_pair_d D P R q := by
-      refine (hT q).trans ((and_congr_right fun _ =>
-        il_diff_pair_sat_l ext (ρ.push q) (.bound 1) (.bound 2) (.bound 3) .newest).trans ?_)
-      exact ⟨And.right,fun h => ⟨(cube q).mpr
+      exact (hT q).trans ⟨And.right,fun h => ⟨(cube q).mpr
         (h.elim fun p ⟨pP,i,iD,h,_⟩ => ⟨p,pP,i,dw i iD,h⟩),h⟩⟩
     obtain_dep ⟨G,fg,select⟩ := an_witness_l ext sep pair ord zw cube (R := T)
     refine ⟨G,fg,fun x y p i xD yD ne c pi => ?_⟩
@@ -103,8 +98,8 @@ noncomputable def il_ext_rule_m (ω A k dt rt t one : M.Domain) : Af_rule M :=
   il_ext_tpl_m.rule_m A k (fun i => [ω,dt,rt,t,one].get i)
 
 /-- 区别证人须在载体中，且它到两个编号的边读数一真一假。 -/
-theorem il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A k I J dt rt t one D R G f : M.Domain} {X Y : Nat → M.Domain}
+theoremₛ il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A k I J dt rt t one D R G f} {X Y}
     (ref : Wc_iso_d I J A k) (iw : M.MemberSubset I ω) (ωA : M.MemberSubset ω A)
     (box : M.MemberSubset (X 1) A) (grid : Nr_grid_d ω X Y)
     (dw : M.MemberSubset D ω) (ff : Fn0_d ω ω f) (wit : Fn0_d (X 1) ω G) (ow : M.mem one ω)

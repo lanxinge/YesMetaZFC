@@ -9,7 +9,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsLinearOrderSum
 /-- 不相交线性序的序和关系在并载体上仍是严格线序。 -/
-theorem isSetCodedLinearOrder
+theoremₛ isSetCodedLinearOrder
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -106,7 +106,7 @@ theorem isSetCodedLinearOrder
 end Structure.IsLinearOrderSum
 namespace Structure.IsLinearOrderProduct
 /-- 右字典序积关系在笛卡尔积载体上仍是严格线序。 -/
-theorem isSetCodedLinearOrder
+theoremₛ isSetCodedLinearOrder
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}

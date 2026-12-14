@@ -116,7 +116,7 @@ noncomputable def Tg_answer_result_d {M : Structure.{u}} (I : kpair_convention_l
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.answer_native_l {N R w η C : M.Domain}
+theoremₛ Tg_context_d.answer_native_l {N R w η C}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N) :
     let N₀ := smdl_structure_l I (R := R) nx
     let C₀ : N₀.Domain := ⟨C, context.member⟩
@@ -371,7 +371,7 @@ noncomputable def tg_reply_table_env_d {N : Structure.{u}} (ρ : Env N 22) (r b 
     ρ.bound 8,ρ.bound 9,ρ.bound 10,ρ.bound 11,r,b,h,
     ρ.bound 15,ρ.bound 16,ρ.bound 17,ρ.bound 18,ρ.bound 19,ρ.bound 20,ρ.bound 21].get i,ρ.free⟩
 
-theorem tg_reply_rank_reflect_l {ω η C : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tg_reply_rank_reflect_l {ω η C} (hω : M.IsOmega ω)
     (rank : V_d I η C) (limit : M.IsLimitOrdinal η) (fs : Fs_read_d ω C)
     (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 22)
     (hl : M.mem (ρ.bound 1).val ω)
@@ -404,9 +404,7 @@ theorem tg_reply_rank_reflect_l {ω η C : M.Domain} (hω : M.IsOmega ω)
       @eval_image_env_l (rt_model_l C nc) M Subtype.val] using subtype
 
 /-- 回答高度属于实际反射层时，完整秩历史和常量域给出原查询表的合法键。 -/
-theorem tg_query_request_rank_l {ω η C : M.Domain} (hω : M.IsOmega ω)
-    (rank : V_d I η C) (limit : M.IsLimitOrdinal η) (fs : Fs_read_d ω C)
-    (nc : Nonempty {x // M.mem x C}) (τ k e : (rt_model_l C nc).Domain)
+theoremₛ tg_query_request_rank_l .. (hω rank limit fs nc) (τ k e : (rt_model_l C nc).Domain)
     (hτ : M.IsLimitOrdinal τ.val) (hk : M.mem k.val ω) (he : ∀ x, ¬ M.mem x e.val) :
     Formula.satisfies (⟨fun i => [⟨ω, fs.omega_mem⟩,τ,k,e,e].get i,
       fun _ => ⟨ω, fs.omega_mem⟩⟩ : Env (rt_model_l C nc) 5) tg_query_request0_m := by
@@ -431,10 +429,7 @@ theorem tg_query_request_rank_l {ω η C : M.Domain} (hω : M.IsOmega ω)
     balance [Iff.mpr, tt_constants0_sat_l, hZF.1]
 
 /-- 表中三个原查询已经核验为真时，完整规则 (7) 使用这些代码仍在同一反射层成立。 -/
-theorem tg_reply_table_l {ω η C : M.Domain} (hω : M.IsOmega ω)
-    (rank : V_d I η C) (limit : M.IsLimitOrdinal η) (fs : Fs_read_d ω C)
-    (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 22)
-    (hl : M.mem (ρ.bound 1).val ω) (reply : Formula.satisfies ρ tg_reply0_m)
+theoremₛ tg_reply_table_l .. (hω rank limit fs nc ρ hl) (reply : Formula.satisfies ρ tg_reply0_m)
     (r b h : (rt_model_l C nc).Domain)
     (hr : M.mem r.val (ρ.bound 9).val) (hb : M.mem b.val (ρ.bound 9).val)
     (hh : M.mem h.val (ρ.bound 9).val) :
@@ -460,9 +455,7 @@ theorem tg_reply_table_l {ω η C : M.Domain} (hω : M.IsOmega ω)
   balance [tg_reply_rank_reflect_l]
 
 /-- 已搬运回答与请求在同一原模型中对齐后，实际回到该请求的控制层并读取查询表。 -/
-theorem tg_answer_input_l {ω η C : M.Domain} (hω : M.IsOmega ω)
-    (rank : V_d I η C) (limit : M.IsLimitOrdinal η) (fs : Fs_read_d ω C)
-    (nc : Nonempty {x // M.mem x C}) (ι : Env (rt_model_l C nc) 46) (ρ : Env M 22)
+theoremₛ tg_answer_input_l .. (hω rank limit fs nc) (ι : Env (rt_model_l C nc) 46) (ρ : Env M 22)
     (issued : Formula.satisfies ι tg_issued0_m) (hw : (ι.bound 0).val = ω)
     (reply : Formula.satisfies ρ tg_reply0_m)
     (same : Tg_reply_link_d Eq (fun i => (ι.bound i).val) ρ.bound)

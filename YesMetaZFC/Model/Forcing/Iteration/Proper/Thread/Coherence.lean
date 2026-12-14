@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Prefix.Comparison
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Lemma
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Natural
 import YesMetaZFC.Model.SetTheory.ClassChoice
 
@@ -60,7 +60,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_move_l {ω χ H c J d N S α B R b β C T D V E x}
+theoremₛ row_pr_move_l {ω χ H c J d N S α B R b β C T D V E x}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (hJ : ∀ u v, M.PairMember I u v J ↔ M.mem u H ∧ M.mem v H ∧ M.mem u v)
     (hSub : Ssub_d I c d H J N S) (hElem : Selem_d I ω c d)
@@ -103,7 +103,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
+theoremₛ row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (hJ : ∀ u v, M.PairMember I u v J ↔ M.mem u H ∧ M.mem v H ∧ M.mem u v)
     (hSub : Ssub_d I c d H J N S) (hElem : Selem_d I ω c d)
@@ -174,7 +174,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
+theoremₛ row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hA : M.IsSetFunctionFromTo I A ω Z) (hm : Cc_increasing_d I A)
     (hQ : M.IsSetFunctionFromTo I Q ω X)
@@ -194,22 +194,12 @@ theorem row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
   have earlier i x α p τ (hx : Entry_d M i x Q) (hα : Entry_d M i α A) (hp : KPair_d M x p τ) :
       ∀ j, M.mem j ω → ∀ y β q σ, Entry_d M j y Q → Entry_d M j β A → KPair_d M y q σ →
         M.mem i j → M.IsRestrictionOf I p q α := by
-    let ρ : Env M 5 := ((((⟨fun _ => i, fun _ => i⟩ : Env M 1).push α).push p).push A).push Q
-    let φ : UnarySchema 5 := {
-      code := closedₛ .forallE (.forallE (.forallE (.forallE
-        (.imp (entry_m (.bound 4) (.bound 3) (.bound 5))
-          (.imp (entry_m (.bound 4) (.bound 2) (.bound 6))
-            (.imp (kpair_m (.bound 3) (.bound 1) .newest) (.imp (.mem (.bound 9) (.bound 4))
-              (Formula.isRestriction kpair_convention_l (.bound 7) (.bound 1) (.bound 8))))))))) }
-    have hφ j : φ.denote ρ j ↔ ∀ y β q σ, Entry_d M j y Q → Entry_d M j β A → KPair_d M y q σ →
-        M.mem i j → M.IsRestrictionOf I p q α := by
-      simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-        entry_sat_l M hZF.1, kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isRestriction_iff I]
-      rfl
     apply hω.induction (fun j => ∀ y β q σ, Entry_d M j y Q → Entry_d M j β A → KPair_d M y q σ →
       M.mem i j → M.IsRestrictionOf I p q α)
-    · obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨C, fun j => (hC j).trans (and_congr_right fun _ => hφ j)⟩
+    · obtainₛ C, hC := ⟪j ∈ ω |
+        ∀ y β q σ, entry_sat_l(j, y, Q) → entry_sat_l(j, β, A) → KPair_d(y, q,
+          σ) → i ∈ j → Formula.satisfies_isRestriction_iff(p, q, α)⟫ using I
+      exact ⟨C, hC⟩
     · exact fun e he _ _ _ _ _ _ _ hij => (he i hij).elim
     · intro j hj ih k hk y β q σ hy hβ hq hik
       obtain_dep ⟨z, _, hz⟩ := hQ.2.2 j hj

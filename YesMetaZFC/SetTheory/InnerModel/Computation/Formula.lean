@@ -30,8 +30,8 @@ noncomputable def Cp_eval_d : {n : Nat} → Cp_code n → Env M n → M.Domain �
       (∀ z, M.mem z X → ∃ v, Cp_eval_d q (ρ.push z) v) ∧
       (∀ v, M.mem v R ↔ ∃ z, M.mem z X ∧ Cp_eval_d q (ρ.push z) v) ∧ M.IsUnionOf y R
 
-theorem cp_eval_unique_l (hE : Extensional M) {n} (p : Cp_code n) (ρ : Env M n)
-    {y z : M.Domain} (hy : Cp_eval_d p ρ y) (hz : Cp_eval_d p ρ z) : y = z := by
+theoremₛ cp_eval_unique_l (hE : Extensional M) {n} (p : Cp_code n) (ρ : Env M n)
+    {y z} (hy : Cp_eval_d p ρ y) (hz : Cp_eval_d p ρ z) : y = z := by
   induction p generalizing y z with
   | var i => exact hy.trans hz.symm
   | zero => exact hE.eq_of_same_members y z (fun t => iff_of_false (hy t) (hz t))
@@ -65,8 +65,8 @@ noncomputable def Cp_cert_d : {n : Nat} → Cp_code n → Env M n → M.Domain �
       (∀ z, M.mem z X → ∃ v, M.mem v R ∧ Cp_cert_d q (ρ.push z) v T) ∧
       (∀ v, M.mem v R → ∃ z, M.mem z X ∧ Cp_cert_d q (ρ.push z) v T) ∧ M.IsUnionOf y R
 
-theorem cp_cert_sound_l (hE : Extensional M) {n} (p : Cp_code n) (ρ : Env M n)
-    {y T : M.Domain} (h : Cp_cert_d p ρ y T) : Cp_eval_d p ρ y := by
+theoremₛ cp_cert_sound_l (hE) .. (p ρ)
+    {y T} (h : Cp_cert_d p ρ y T) : Cp_eval_d p ρ y := by
   induction p generalizing y with
   | var i => exact h
   | zero => exact h
@@ -83,8 +83,8 @@ theorem cp_cert_sound_l (hE : Extensional M) {n} (p : Cp_code n) (ρ : Env M n)
     obtain_dep ⟨w, hwR, hw⟩ := ht z hz
     exact cp_eval_unique_l hE q (ρ.push z) (jh (ρ.push z) hw) hv ▸ hwR
 
-theorem cp_cert_mono_l {n} (p : Cp_code n) (ρ : Env M n) {y T U : M.Domain}
-    (htu : M.MemberSubset T U) (h : Cp_cert_d p ρ y T) : Cp_cert_d p ρ y U := by
+theoremₛ cp_cert_mono_l .. (p ρ) {y T U}
+    (htu : M.MemberSubset T U) (h) : Cp_cert_d p ρ y U := by
   induction p generalizing y with
   | var i => exact h
   | zero => exact h
@@ -134,11 +134,11 @@ noncomputable def cp_cert_m : {n d : Nat} → Cp_code n → (Fin n → Term d) �
             (cp_cert_m q (Fin.cases .newest (fun i => (e i).weaken.weaken.weaken.weaken)) (.bound 1) T.weaken.weaken.weaken.weaken)))
             (rd_graph_m .union .newest .newest .newest y.weaken.weaken)))))
 
-@[simp] theorem cp_cons_closed_l {n d} (t : Term d) (e : Fin n → Term d) :
+@[simp] theoremₛ cp_cons_closed_l {n d} (t : Term d) (e : Fin n → Term d) :
     (∀ i : Fin (n + 1), (Fin.cases t e i : Term d).freeSupport = []) ↔ t.freeSupport = [] ∧ ∀ i, (e i).freeSupport = [] :=
   ⟨fun h => ⟨h 0, fun i => h i.succ⟩, fun h => Fin.cases h.1 h.2⟩
 
-@[simp] theorem cp_cert_closed_l {n d} (p : Cp_code n) (e : Fin n → Term d) (y T : Term d)
+@[simp] theoremₛ cp_cert_closed_l .. (p : Cp_code n) (e) (y T : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hy : y.freeSupport = []) (hT : T.freeSupport = []) :
     (cp_cert_m p e y T).FreeClosed := by
   induction p generalizing d with
@@ -149,7 +149,7 @@ noncomputable def cp_cert_m : {n d : Nat} → Cp_code n → (Fin n → Term d) �
   | let1 p q ih jh | bunion p q ih jh =>
     simp -implicitDefEqProofs [cp_cert_m, Definitional.Formula.FreeClosed, ih, jh, he, hy, hT]
 
-theorem cp_cert_delta_l {n d} (p : Cp_code n) (e : Fin n → Term d) (y T : Term d) :
+theoremₛ cp_cert_delta_l .. (p e y T) :
     (cp_cert_m p e y T).IsDelta0 := by
   induction p generalizing d with
   | var i => exact .atom _ _ _
@@ -161,14 +161,13 @@ theorem cp_cert_delta_l {n d} (p : Cp_code n) (e : Fin n → Term d) (y T : Term
       (.conj (.forallMem _ (.existsMem _ (jh ..)))
         (.conj (.forallMem _ (.existsMem _ (jh ..))) (rd_graph_delta_l ..)))))
 
-theorem cp_env_cons_l {n d} (ρ : Env M d) (t : Term d) (e : Fin n → Term d) :
+theoremₛ cp_env_cons_l .. (ρ : Env M d) (t e) :
     (⟨fun i => (Fin.cases t e i : Term d).eval ρ, ρ.free⟩ : Env M (n + 1)) =
       (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push (t.eval ρ) := by
   rw [Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
 
-theorem cp_cert_sat_l (hKP : M.Models KP) {n d} (p : Cp_code n) (ρ : Env M d)
-    (e : Fin n → Term d) (y T : Term d) :
+theoremₛ cp_cert_sat_l (hKP : M.Models KP) .. (p ρ e y T) :
     Formula.satisfies ρ (cp_cert_m p e y T) ↔
       Cp_cert_d p ⟨fun i => (e i).eval ρ, ρ.free⟩ (y.eval ρ) (T.eval ρ) := by
   induction p generalizing d with
@@ -189,12 +188,12 @@ noncomputable def cp_graph_s {n} (p : Cp_code (n + 1)) : S1_binary n where
     code := closedₛ[cp_cert_closed_l _ _ _ _ (fun _ => rfl) rfl rfl] cp_cert_m p (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest
     delta0 := deltaₛ cp_cert_delta_l .. }
 
-theorem cp_matrix_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
+theoremₛ cp_matrix_sat_l (hKP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
     (cp_graph_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Cp_cert_d p (ρ.push x) y T := by
   simp only [schema_eval, cp_graph_s]
   balance [cp_cert_sat_l]
 
-theorem cp_graph_sound_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) {x y : M.Domain}
+theoremₛ cp_graph_sound_l (hKP) {n} (p ρ) {x y}
     (h : (cp_graph_s p).schema.denote ρ x y) : Cp_eval_d p (ρ.push x) y := by
   obtain_dep ⟨T, ht⟩ := ((cp_graph_s p).sat_l ρ x y).mp h
   balance [cp_cert_sound_l hKP.1, Iff.mp, cp_matrix_sat_l]

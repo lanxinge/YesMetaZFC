@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 任意已有极限秩层包含有限基中的全部实际输出。 -/
-theorem rd_v_limit_closed_l (Z : M.Models ZF) {δ V : M.Domain} (hd : M.IsLimitOrdinal δ)
+theoremₛ rd_v_limit_closed_l (Z : M.Models ZF) {δ V} (hd : M.IsLimitOrdinal δ)
     (hv : V_d (kp_pair_l (ZF.modelsKP Z)) δ V) : Rd_closed_d V := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -34,9 +34,9 @@ theorem rd_v_limit_closed_l (Z : M.Models ZF) {δ V : M.Domain} (hd : M.IsLimitO
   have triples {T : M.Domain} (entry : ∀ t, M.mem t T → ∃ a b c, M.mem a W ∧ M.mem b W ∧ M.mem c W ∧
       Rd_triple_d t a b c) : M.mem T V := by
     have wV := ZF.v_mem_l I Z hw hv gd
-    obtain ⟨P, hp⟩ := ZF.exists_cartesianProduct Z I W W
+    obtainₛ P, hp := ⟪W × W⟫ using I
     have pV := ZF.v_product_mem_l I Z hv hd wV wV hp
-    obtain ⟨Q, hq⟩ := ZF.exists_cartesianProduct Z I W P
+    obtainₛ Q, hq := ⟪W × P⟫ using I
     refine v_subset_mem_l I hv (ZF.v_product_mem_l I Z hv hd wV pV hq) fun t ht => ?_
     obtain_dep ⟨a, b, c, ha, hb, hc, p, pair, tag⟩ := entry t ht
     exact (hq t).mpr ⟨a, ha, p, (hp p).mpr ⟨b, hb, c, hc, pair⟩, tag⟩

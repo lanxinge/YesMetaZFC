@@ -14,7 +14,7 @@ variable {M : Structure.{u}}
 set_predicate Dj_lim_rep_d / dj_lim_rep_m (q F i x y) in M :=
   ⟪∃ u B, kpair_sat_l(u, i, x) ∧ rd_entry_sat_l(u, B, q) ∧ rd_entry_sat_l(B, y, F)⟫
 
-theorem dj_lim_atom_l (k : M.Models KP) {α L Q G A p H R q C S E Y F V D i c X S₀ U x y z t : M.Domain}
+theoremₛ dj_lim_atom_l (k : M.Models KP) {α L Q G A p H R q C S E Y F V D i c X S₀ U x y z t}
     (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S)
     (mem : Di_mem_d C S E) (iso : Wc_iso_d C E Y F) (mark : Di_mark_d S Y F V)
     (hq : Fn0_d α D Q) (ic : Rd_entry_d i c Q) (stage : Spred_d (kp_pair_l k) c X U S₀)
@@ -37,36 +37,30 @@ theorem dj_lim_atom_l (k : M.Models KP) {α L Q G A p H R q C S E Y F V D i c X 
     diag.trans (raw.symm.trans (di_mark_read_l iso mark bz).symm)⟩
 
 /-- 对给定阶段，取商后坍塌是一个实际集合单射。 -/
-theorem dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i c X S₀ : M.Domain}
-    (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S) (iso : Wc_iso_d C E Y F)
-    (hq : Fn0_d α D Q) (ic : Rd_entry_d i c Q) (stage : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c X S₀) :
+theoremₛ dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i c X S₀}
+    (sys lim iso hq ic) (stage : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c X S₀) :
     ∃ j, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X Y ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  let ρ : Env M 3 := ⟨fun r => [i,F,q].get r, fun _ => i⟩
-  let φ : BinarySchema 3 := { code := closedₛ dj_lim_rep_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x y : φ.denote ρ x y ↔ Dj_lim_rep_d q F i x y := by
-    simp only [φ, schema_eval, dj_lim_rep_sat_l Z.1]; rfl
   have one {x y z : M.Domain} (hy : Dj_lim_rep_d q F i x y) (hz : Dj_lim_rep_d q F i x z) : y = z := by
     obtain_dep ⟨u, B, ux, uq, by'⟩ := hy
     obtain_dep ⟨v, D, vx, vq, dz⟩ := hz
     obtain rfl := I.unique ux vx
     have eq := (fn0_function_l k lim.projection).1.2 u B D uq vq
     exact (fn0_function_l k iso.function).1.2 B y z by' (eq.symm ▸ dz)
-  obtain_dep ⟨j, jfn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y)
-    (fun x hx => by
-      obtain ⟨u, ux⟩ := I.total i x
-      have uA := (sys.tags.nodes u).mpr ⟨i, x, (hq.bound_l ic).1, ux, c, X, S₀, ic, stage.1, hx⟩
-      obtain_dep ⟨B, hB, uq⟩ := lim.projection.2.1 u uA
-      obtain_dep ⟨y, _, by'⟩ := iso.function.2.1 B hB
-      exact ⟨y, (sat x y).mpr ⟨u, B, ux, uq, by'⟩⟩)
-    (fun x _ y z hy hz => one ((sat x y).mp hy) ((sat x z).mp hz))
-    (fun x y _ hy => by
-      obtain_dep ⟨_, _, _, _, by'⟩ := (sat x y).mp hy
-      exact (iso.function.bound_l by').2)
-  have read x y : Rd_entry_d x y j ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y :=
-    (spec x y).trans (and_congr_right fun _ => sat x y)
+  obtainₛ j, jfn, read := ⟪x ∈ X ↦ y ∈ Y | Dj_lim_rep_d(q, F, i, x, y)⟫ using I
+  case total =>
+    intro x hx
+    obtain ⟨u, ux⟩ := I.total i x
+    have uA := (sys.tags.nodes u).mpr ⟨i, x, (hq.bound_l ic).1, ux, c, X, S₀, ic, stage.1, hx⟩
+    obtain_dep ⟨B, hB, uq⟩ := lim.projection.2.1 u uA
+    obtain_dep ⟨y, _, by'⟩ := iso.function.2.1 B hB
+    exact ⟨y, ⟨u, B, ux, uq, by'⟩⟩
+  case bound =>
+    intro x y _ hy
+    obtain_dep ⟨_, _, _, _, by'⟩ := hy
+    exact (iso.function.bound_l by').2
   refine ⟨j, ⟨jfn, ?_⟩, read⟩
   intro x y z hx hy
   obtain_dep ⟨u, B, ux, uq, bz⟩ := ((read x z).mp hx).2
@@ -77,8 +71,8 @@ theorem dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i c X
   have uv := (sys.system.eq_at_l ui vi).mp ((lim.kernel u v B K uq vq).mp eq)
   exact (kpair_injective_l M (uv ▸ ux) vy).2
 
-theorem dj_lim_rep_comp_l (k : M.Models KP) {α L Q G A p H R q C S F i j f x y z : M.Domain}
-    (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S)
+theoremₛ dj_lim_rep_comp_l (k) {α L Q G A p H R q C S F i j f x y z}
+    (sys lim)
     (hj : M.mem j α) (hf : It_map_d G i j f) (hxy : Rd_entry_d x y f) (hy : Ep_at_d Q j y)
     (rep : Dj_lim_rep_d q F i x z) : Dj_lim_rep_d q F j y z := by
   obtain_dep ⟨u, B, ux, uq, bz⟩ := rep
@@ -88,9 +82,8 @@ theorem dj_lim_rep_comp_l (k : M.Models KP) {α L Q G A p H R q C S F i j f x y 
   obtain_dep ⟨K, _, vq⟩ := lim.projection.2.1 v vA
   exact ⟨v, B, vy, (lim.commute_l sys.system uv uq vq).symm ▸ vq, bz⟩
 
-theorem dj_lim_common_l (k : M.Models KP) {α L Q G A p H R q C S E Y F D i : M.Domain}
-    (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S) (iso : Wc_iso_d C E Y F)
-    (hq : Fn0_d α D Q) (hi : M.mem i α)
+theoremₛ dj_lim_common_l (k) {α L Q G A p H R q C S E Y F D i}
+    (sys lim iso hq) (hi : M.mem i α)
     (models : ∀ j c, Rd_entry_d j c Q → ∃ X R', Smdl_d (kp_pair_l k) c X R')
     {n} (y : Fin n → M.Domain) (hy : ∀ r, M.mem (y r) Y) :
     ∃ j c X R', Rd_entry_d i j L ∧ Rd_entry_d j c Q ∧ Smdl_d (kp_pair_l k) c X R' ∧

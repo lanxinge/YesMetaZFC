@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 一个实际规范名称图同时覆盖给定集合的整个传递闭包。 -/
-theorem check_cover_l (hZF : M.Models ZF) (b X : M.Domain) : ∃ T J,
+theoremₛ check_cover_l (hZF : M.Models ZF) (b X : M.Domain) : ∃ T J,
     Tc_d (M := M) X T ∧ Check_graph_d M b J ∧
     ∀ x, M.mem x T → ∃ t, Entry_d M x t J := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -22,7 +22,7 @@ theorem check_cover_l (hZF : M.Models ZF) (b X : M.Domain) : ∃ T J,
   exact ⟨T, J, hT, hJ, (hJ.2 T t hTt).1⟩
 
 /-- 名称回拉所需的规范图和全阶段 H(χ) 提升证书一次构造，均属于同一个 N。 -/
-theorem ng_family_ground_l (hZFC : M.Models ZFC) {ω δ F G b A} (hω : M.IsOmega ω)
+theoremₛ ng_family_ground_l (hZFC : M.Models ZFC) {ω δ F G b A} (hω : M.IsOmega ω)
     (hF : M.IsSetFunction (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) F)
     (hG : M.IsSetFunction (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) G)
     (ha : M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) A ω) :
@@ -34,7 +34,7 @@ theorem ng_family_ground_l (hZFC : M.Models ZFC) {ω δ F G b A} (hω : M.IsOmeg
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b F
-  obtain ⟨A', hA'⟩ := KP.exists_insert (ZF.modelsKP hZF) A J
+  obtainₛ A', hA' := ⟪A ∪ {J}⟫
   obtain_dep ⟨χ, H, N, w, v, hN, hAN, hFN, hGN, hδN, hbN, hLift⟩ :=
     ng_family_forcing_l (δ := δ) (b := b) hZFC hω hF hG (ZF.countable_insert_l I hZF hω ha hA')
   exact_pack ⟨χ, H, N, w, v, J, hN, (fun a ha => hAN a ((hA' a).mpr (Or.inl ha))), hFN, hGN, hδN, hbN,
@@ -42,8 +42,8 @@ theorem ng_family_ground_l (hZFC : M.Models ZFC) {ω δ F G b A} (hω : M.IsOmeg
     fun i P hiP => hc P (trans_entry_l hT.1 hT.2.1 hiP).2⟩
 
 /-- 主条件下 N[G] 中属于旧集合 P 的对象，恰好来自 N∩P；没有外部良基假设。 -/
-theorem ng_ground_trace_l (hZFC : M.Models ZFC) {ω χ H c T d N S B R z b q P J t}
-    (hω : M.IsOmega ω)
+theoremₛ ng_ground_trace_l (hZFC) {ω χ H c T d N S B R z b q P J t}
+    (hω)
     (hχ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ)
     (hωχ : M.mem ω χ)
     (hH : H_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ H)

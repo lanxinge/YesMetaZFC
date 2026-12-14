@@ -27,18 +27,18 @@ noncomputable def opt1 (p : Prog) (f : Prog → Prog) : Prog := p.guardP (someP 
 noncomputable def opt2 (p q : Prog) (f : Prog → Prog → Prog) : Prog :=
   p.guardP (q.opt1 (fun t => f (p.sub (lit 1)) t))
 
-@[simp] theorem node_val (q : Nat → Nat) (e : Nat) (a b : Prog) :
+@[simp] theoremₛ node_val (q : Nat → Nat) (e : Nat) (a b : Prog) :
     (node a b).value q e = node_l (a.value q e) (b.value q e) := by simp [node,node_l]
-@[simp] theorem tag_val (q : Nat → Nat) (e : Nat) (p : Prog) :
+@[simp] theoremₛ tag_val (q e) (p : Prog) :
     p.tag.value q e = tag_l (p.value q e) := by simp [tag,tag_l]
-@[simp] theorem data_val (q : Nat → Nat) (e : Nat) (p : Prog) :
+@[simp] theoremₛ data_val (q e p) :
     p.data.value q e = data_l (p.value q e) := by simp [data,data_l]
-@[simp] theorem some_val (q : Nat → Nat) (e : Nat) (p : Prog) :
+@[simp] theoremₛ some_val (q e p) :
     p.someP.value q e = p.value q e+1 := by simp [someP]
-@[simp] theorem guard_val (q : Nat → Nat) (e : Nat) (t p : Prog) :
+@[simp] theoremₛ guard_val (q e) (t p : Prog) :
     (t.guardP p).value q e = if t.value q e = 0 then 0 else p.value q e := by rfl
 
-@[simp] theorem input_entry (x : Nat) : entry_l (pair_l x 0) 0 = x := fst_pair_l _ _
+@[simp] theoremₛ input_entry (x : Nat) : entry_l (pair_l x 0) 0 = x := fst_pair_l _ _
 
 end YesMetaZFC.Logic.Arithmetic.Recursive.Prog
 
@@ -52,7 +52,7 @@ private noncomputable def sym_val {F : Type} (C : Symbols F) (d : F → List sor
 /-- 函数符号表只需提供符号码和元数的递归读码。 -/
 noncomputable def SymbolRec {F : Type} (C : Symbols F) (d : F → List sort_m) : Prop := Rec_d (sym_val C d)
 
-theorem arith_symbol_m : SymbolRec arith_m signature_m.funcDomain := by
+theoremₛ arith_symbol_m : SymbolRec arith_m signature_m.funcDomain := by
   let f (x : Nat) := if x=0 then pair_l 0 0+1 else if x=1 then pair_l 1 1+1 else
     if x=2 then pair_l 2 2+1 else if x=3 then pair_l 3 2+1 else 0
   have hf : Rec_d f :=
@@ -66,7 +66,7 @@ theorem arith_symbol_m : SymbolRec arith_m signature_m.funcDomain := by
   change Rec_d (sym_val arith_m signature_m.funcDomain)
   rwa [← e]
 
-theorem const_symbol_m (k : Nat) : SymbolRec (const_m k) const_dom_m := by
+theoremₛ const_symbol_m (k : Nat) : SymbolRec (const_m k) const_dom_m := by
   let f (x : Nat) := if x < 4 then sym_val arith_m signature_m.funcDomain x else
     if x-4 < k then pair_l x 0+1 else 0
   have hf : Rec_d f := Rec_d.if_lt_m .id_m (.const_m 4) arith_symbol_m
@@ -86,7 +86,7 @@ noncomputable def state_l (m b f a n : Nat) : Nat := pair_l m (pair_l b (pair_l 
 
 noncomputable def state_p (m b f a n : Prog) : Prog := m.pair (b.pair (f.pair (a.pair n)))
 
-@[simp] theorem state_val (r : Nat → Nat) (e : Nat) (m b f a n : Prog) :
+@[simp] theoremₛ state_val (r : Nat → Nat) (e : Nat) (m b f a n : Prog) :
     (state_p m b f a n).value r e = state_l (m.value r e) (b.value r e) (f.value r e)
       (a.value r e) (n.value r e) := by simp [state_p,state_l]
 
@@ -122,14 +122,14 @@ private noncomputable def decode_p {F : Type} {C : Symbols F} {d : F → List so
 noncomputable def decode_l {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d) (k z : Nat) :=
   (decode_p h).compute k z
 
-theorem decode_rec {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d)
+theoremₛ decode_rec {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d)
     {k z : Nat → Nat} (hk : Rec_d k) (hz : Rec_d z) : Rec_d (fun i => decode_l h (k i) (z i)) :=
   (decode_p h).compute_rec hk hz
 
-private theorem opt_map {A B : Type} (f : B → Nat) (g : A → B) (a : Option A) :
+private theoremₛ opt_map {A B} (f : B → Nat) (g : A → B) (a : Option A) :
     opt_l f (a.map g) = opt_l (f ∘ g) a := by cases a <;> rfl
 
-private theorem opt_var (Γ : List sort_m) (i : Nat) (f : Nat → Nat) :
+private theoremₛ opt_var (Γ : List sort_m) (i : Nat) (f : Nat → Nat) :
     opt_l (fun v : Variable Γ s => f v.index) (var_read Γ i) = if i < Γ.length then f i+1 else 0 := by
   induction Γ generalizing i f with
   | nil => simp [var_read,opt_l]
@@ -142,7 +142,7 @@ private theorem opt_var (Γ : List sort_m) (i : Nat) (f : Nat → Nat) :
       exact ih i (fun j => f (j+1))
 
 /-- 三种读码器共享燃料归纳。数值结果保留类型化读码的失败情况。 -/
-theorem decode_eq_m {F : Type} {C : Symbols F} {d : F → List sort_m} (h : SymbolRec C d) (k : Nat) :
+theoremₛ decode_eq_m .. (h k) :
     (∀ Γ Δ n, decode_l h k (state_l 0 Γ.length Δ.length 0 n) =
       opt_l (tm_code C) (tm_read (d := d) C Γ Δ k n)) ∧
     (∀ Γ Δ Θ n, decode_l h k (state_l 1 Γ.length Δ.length Θ.length n) =

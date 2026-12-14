@@ -30,7 +30,7 @@ noncomputable def evaluationValues {α : Type x} (first second result : α) :=
 noncomputable def evaluationCode (𝒩 : Structure.{0,0,0,x} signature) (operation : BinaryTerm) (first second result : 𝒩.Carrier .set) :=
   formula 𝒩 (evaluationValues first second result) (ObjectNumeralEvaluation.body operation)
 
-theorem termAt_eval {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ termAt_eval {bound free : SetContext} (env : Env 𝒩 bound free)
     (operation : BinaryTerm) (left right : SetTerm bound free) :
     (ObjectNumeralEvaluation.termAt operation left right).eval env = binaryValue 𝒩 operation (left.eval env) (right.eval env) := by
   change (operation.substitute (.map VariableSubstitution.empty
@@ -46,8 +46,7 @@ theorem termAt_eval {bound free : SetContext} (env : Env 𝒩 bound free)
       | here => rfl
       | there entry => cases entry
 
-theorem evaluationAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
-    (operation : BinaryTerm) (left right : SetTerm bound free) :
+theoremₛ evaluationAt_satisfies .. (env operation left right) :
     (ObjectNumeralEvaluation.atPair ReducedProofPresentation.presentation.graph operation left right).satisfies env ↔
       ∀ first, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (left.eval env) first →
       ∀ second, mem 𝒩 second (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (right.eval env) second →
@@ -57,8 +56,7 @@ theorem evaluationAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound f
     termAt_eval, formula_eval, Term.eval_weakenFree, ObjectNumeralReflection.map_prepend]
   rfl
 
-theorem evaluationAll_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
-    (operation : BinaryTerm) (right : SetTerm bound free) :
+theoremₛ evaluationAll_satisfies .. (env operation right) :
     (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation right).satisfies env ↔
       ∀ left, mem 𝒩 left (w 𝒩) →
       ∀ first, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
@@ -68,14 +66,14 @@ theorem evaluationAll_satisfies {bound free : SetContext} (env : Env 𝒩 bound 
   simp only [ObjectNumeralEvaluation.atRight, forallNatural_satisfies, evaluationAt_satisfies, Term.eval_weakenFree]
   rfl
 
-theorem evaluationValues_natural {first second result : 𝒩.Carrier .set}
+theoremₛ evaluationValues_natural {first second result : 𝒩.Carrier .set}
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩)) (ho : mem 𝒩 result (w 𝒩)) :
     ∀ i, mem 𝒩 (evaluationValues first second result i) (w 𝒩) := by
   intro i; cases i with
   | zero => exact ho
   | succ i => cases i <;> assumption
 
-theorem evaluationAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : BinaryTerm)
+theoremₛ evaluationAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation)
     (hClosed : ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) → mem 𝒩 (binaryValue 𝒩 operation left right) (w 𝒩))
     (hAgree : ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
       binaryValue 𝒩 operation left right = binaryValue (canonical h𝒩) operation left right)
@@ -108,10 +106,7 @@ theorem evaluationAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
         (formula_agrees h𝒩 (evaluationValues_natural hf hs ho) (ObjectNumeralEvaluation.body operation))))
 
 /-- 后继步可使用任意合法的中间值数码，其存在来自已完成的数码图总性。 -/
-theorem evaluation_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : BinaryTerm)
-    (hClosed : ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) → mem 𝒩 (binaryValue 𝒩 operation left right) (w 𝒩))
-    (hAgree : ∀ left right, mem 𝒩 left (w 𝒩) → mem 𝒩 right (w 𝒩) →
-      binaryValue 𝒩 operation left right = binaryValue (canonical h𝒩) operation left right)
+theoremₛ evaluation_induction (h𝒩 operation hClosed hAgree)
     (hZero : ∀ left first second result, mem 𝒩 left (w 𝒩) → mem 𝒩 first (w 𝒩) →
       PureSourceNumeralSyntax.Graph 𝒩 left first → mem 𝒩 second (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) second →
       mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left (z 𝒩)) result →
@@ -123,10 +118,9 @@ theorem evaluation_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
       ProvableCode 𝒩 (evaluationCode 𝒩 operation first second previous) →
       mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left (suc 𝒩 right)) result →
       ProvableCode 𝒩 (evaluationCode 𝒩 operation first (PureSourceNumeralSyntax.next 𝒩 second) result))
-    {left right first second result : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
-    (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
-    (ho : mem 𝒩 result (w 𝒩)) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left right) result) :
+    {left right first second result : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr hf) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
+    (hs) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
+    (ho) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left right) result) :
     ProvableCode 𝒩 (evaluationCode 𝒩 operation first second result) := by
   have hAll := PureSourceInduction.induction h𝒩
     (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph operation (.fvar .here)) .nil
@@ -166,7 +160,7 @@ noncomputable def operationTerm (operation : ArithmeticOperation) : BinaryTerm :
   | .multiplication => natural_multiplication_term (.fvar .here) (.fvar (.there .here))
   | .exponentiation => natural_exponentiation_term (.fvar .here) (.fvar (.there .here))
 
-theorem operation_value (operation : ArithmeticOperation) (left right : 𝒩.Carrier .set) :
+theoremₛ operation_value (operation : ArithmeticOperation) (left right : 𝒩.Carrier .set) :
     binaryValue 𝒩 (operationTerm operation) left right = PureSourceArithmetic.arithmetic 𝒩 operation left right := by
   cases operation <;> rfl
 
@@ -179,7 +173,7 @@ noncomputable def seedTerm (operation : ArithmeticOperation) : SetOpenTerm [.set
 noncomputable def zeroEvaluationBody (operation : ArithmeticOperation) : SetOpenFormula [.set] :=
   ObjectNumeralEvaluation.termAt (operationTerm operation) (.fvar .here) ∅ₘ ≐ₘ seedTerm operation
 
-theorem zero_evaluation_derives (operation : ArithmeticOperation) : Derives intrinsic_zfc_theory []
+theoremₛ zero_evaluation_derives (operation) : Derives intrinsic_zfc_theory []
     (.imp naturalBody (zeroEvaluationBody operation)) := by
   apply source_complete
   intro 𝒩 h𝒩 env hl
@@ -205,7 +199,7 @@ noncomputable def nextEvaluationBody (operation : ArithmeticOperation) : SetOpen
 noncomputable def evaluationLeftNatural : SetOpenFormula [.set,.set,.set,.set] := (.fvar (.there (.there .here))) ∈ₘ ωₘ
 noncomputable def evaluationRightNatural : SetOpenFormula [.set,.set,.set,.set] := (.fvar (.there (.there (.there .here)))) ∈ₘ ωₘ
 
-theorem successor_evaluation_derives (operation : ArithmeticOperation) : Derives intrinsic_zfc_theory []
+theoremₛ successor_evaluation_derives (operation) : Derives intrinsic_zfc_theory []
     (.imp evaluationLeftNatural (.imp evaluationRightNatural
       (.imp (previousEvaluationBody operation) (.imp (stepEvaluationBody operation) (nextEvaluationBody operation))))) := by
   apply source_complete
@@ -216,7 +210,7 @@ theorem successor_evaluation_derives (operation : ArithmeticOperation) : Derives
   · exact h.trans ((congrArg (fun v => sum 𝒩 v _) hp).trans hn)
   · exact h.trans ((congrArg (fun v => product 𝒩 v _) hp).trans hn)
 
-theorem evaluation_numeralValues {left right output first second result : 𝒩.Carrier .set}
+theoremₛ evaluation_numeralValues {left right output first second result : 𝒩.Carrier .set}
     (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩)) (hv : mem 𝒩 result (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
@@ -224,11 +218,9 @@ theorem evaluation_numeralValues {left right output first second result : 𝒩.C
   balance [numeralValues_prepend, pair_numeralValues]
 
 /-- 递推等式的证明码由四个合法数码的特化及四次 MP 得到。 -/
-theorem evaluation_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+theoremₛ evaluation_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation)
     {left right first second previous result : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
-    (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
+    (hl hr hf hFirst hs hSecond)
     (hp : mem 𝒩 previous (w 𝒩)) (hPrevious : PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left right) previous)
     (ho : mem 𝒩 result (w 𝒩)) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left (suc 𝒩 right)) result)
     (hProof : ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first second previous))

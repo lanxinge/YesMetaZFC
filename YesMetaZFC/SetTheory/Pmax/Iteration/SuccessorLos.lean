@@ -28,7 +28,7 @@ structure Il_ult_d (ω κ X c R U o F p B T j : M.Domain) : Prop where
   los : Il_los_d Z ω κ X c R U o p B
 
 /-- 从原理想与共用实际幂集产生偏序。任何小模型泛型都给出两侧全公式超幂与精确交换图。 -/
-theorem il_successor_l {ω κ D N c R d S P J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_successor_l {ω κ D N c R d S P J} (hw : M.IsOmega ω)
     (trD : M.TransitiveSet D) (trN : M.TransitiveSet N) (dN : M.mem D N) (κD : M.mem κ D)
     (src : Smem_d I c D R) (dst : Smem_d I d N S)
     (kpD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)

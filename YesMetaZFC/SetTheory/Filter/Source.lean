@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Filter.Relative
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Hull
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际源集合拥有的子集与函数
 
@@ -18,10 +18,10 @@ noncomputable def Source_d (X D B : M.Domain) : Prop := ∀ A, M.mem A B ↔ M.m
 set_predicate source_native_d / source_m (X D B) in M satisfies source_native_sat_l :=
   ⟪B ⊆ X ∧ ∀ x3 ∈ X, x3 ∈ B ↔ x3 ⊆ D⟫
 
-theorem source_delta_l {n} (X D B : Term n) : Formula.IsDelta0 (source_m X D B) :=
+theoremₛ source_delta_l {n} (X D B : Term n) : Formula.IsDelta0 (source_m X D B) :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.atom ..)))
 
-theorem source_sat_l {n} (ρ : Env M n) (X D B : Term n) : Formula.satisfies ρ (source_m X D B) ↔
+theoremₛ source_sat_l .. (ρ : Env M n) (X D B) : Formula.satisfies ρ (source_m X D B) ↔
     Source_d (X.eval ρ) (D.eval ρ) (B.eval ρ) := by
   simp only [source_m, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
@@ -29,20 +29,19 @@ theorem source_sat_l {n} (ρ : Env M n) (X D B : Term n) : Formula.satisfies ρ 
     fun ⟨ha, hd⟩ => (h A ha).mpr hd⟩,
     fun h => ⟨fun A ha => ((h A).mp ha).1, fun A ha => (h A).trans (and_iff_right ha)⟩⟩
 
-theorem source_field_exists_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M.mem D X) :
+theoremₛ source_field_exists_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M.mem D X) :
     ∃ B, Source_d X D B ∧ Field_d D B := by
-  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
-  obtain ⟨B, hb⟩ := KP.separation_exists_d hKP φ ⟨fun _ => D, fun _ => D⟩ X
-  have hB : Source_d X D B := fun A => (hb A).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
+  obtainₛ B, hb := ⟪A ∈ X | A ⊆ D⟫ via₀ hKP
+  have hB : Source_d X D B := hb
   refine ⟨B, hB, ⟨fun A hA => ((hB A).mp hA).2, (hB D).mpr ⟨hD, fun _ h => h⟩, ?_, ?_⟩⟩
   · intro A hA
-    obtain ⟨C, hC⟩ := KP.difference_exists_d hKP A D
+    obtainₛ C, hC := ⟪z ∈ D | z ∉ A⟫
     have hCX := hc .diff D A D hD ((hB A).mp hA).1 hD C hC
     exact ⟨C, (hB C).mpr ⟨hCX, fun x hx => ((hC x).mp hx).1⟩, hC⟩
   · intro A C hA hC
-    obtain ⟨T, hT⟩ := KP.difference_exists_d hKP C A
+    obtainₛ T, hT := ⟪z ∈ A | z ∉ C⟫
     have hTX := hc .diff A C D ((hB A).mp hA).1 ((hB C).mp hC).1 hD T hT
-    obtain ⟨E, hE⟩ := KP.intersection_exists_d hKP A C
+    obtainₛ E, hE := ⟪z ∈ A | z ∈ C⟫
     have hEX := hc .diff A T D ((hB A).mp hA).1 hTX hD E (fun x => (hE x).trans (by
       change M.mem x A ∧ M.mem x C ↔ M.mem x A ∧ ¬ M.mem x T
       rw [hT x]
@@ -51,8 +50,8 @@ theorem source_field_exists_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD
     exact ⟨E, (hB E).mpr ⟨hEX, fun x hx => ((hB A).mp hA).2 x ((hE x).mp hx).1⟩, hE⟩
 
 /-- 由单点集与乘积在源内构造任意常值代表。 -/
-theorem source_constant_l (K : M.Models KP) {X D x : M.Domain} (c : Rd_closed_d X)
-    (hD : M.mem D X) (hx : M.mem x X) :
+theoremₛ source_constant_l (K : M.Models KP) {X D x} (c : Rd_closed_d X)
+    (hD) (hx : M.mem x X) :
     ∃ f, M.mem f X ∧ Fn0_d D X f ∧ ∀ i y, Rd_entry_d i y f ↔ M.mem i D ∧ y = x := by
   obtain ⟨S, hs⟩ := rd_fun_exists_l K .pair x x x
   have hS := c .pair x x x hx hx hx S hs
@@ -75,7 +74,7 @@ theorem source_constant_l (K : M.Models KP) {X D x : M.Domain} (c : Rd_closed_d 
     exact ⟨i, hi, y, (sy y).mp hy ▸ hx, hpair⟩
   · exact fun i _ y _ z _ hy hz => ((read i y).mp hy).2.trans ((read i z).mp hz).2.symm
 
-theorem source_function_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M.mem D X) :
+theoremₛ source_function_l (hKP) .. (hc hD) :
     ∃ f, M.mem f X ∧ Fn0_d D X f :=
   (source_constant_l hKP hc hD hD).imp fun _ h => ⟨h.1, h.2.1⟩
 

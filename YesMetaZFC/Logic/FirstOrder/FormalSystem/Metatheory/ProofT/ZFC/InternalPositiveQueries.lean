@@ -12,9 +12,9 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem unary_terms (template : FormulaTemplate.Unary) (h : Positive 𝒩 template.body)
+theoremₛ unary_terms (template : FormulaTemplate.Unary) (h : Positive 𝒩 template.body)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input : SetOpenTerm free} (hi : TermEvaluates env values input) :
+    {input} (hi : TermEvaluates env values input) :
     (template input).satisfies env → ProvableCode 𝒩 (formula 𝒩 values (template input)) := by
   apply h env values hv VariableSubstitution.empty (VariableSubstitution.cons input VariableSubstitution.empty)
     (fun entry => nomatch entry)
@@ -23,9 +23,9 @@ theorem unary_terms (template : FormulaTemplate.Unary) (h : Positive 𝒩 templa
   | here => exact hi
   | there entry => cases entry
 
-theorem binary_terms (template : FormulaTemplate.Binary) (h : Positive 𝒩 template.body)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {left right : SetOpenTerm free} (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
+theoremₛ binary_terms (template : FormulaTemplate.Binary) (h : Positive 𝒩 template.body)
+    (env values hv)
+    {left right} (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
     (template left right).satisfies env → ProvableCode 𝒩 (formula 𝒩 values (template left right)) := by
   apply h env values hv VariableSubstitution.empty
     (VariableSubstitution.cons left (VariableSubstitution.cons right VariableSubstitution.empty))
@@ -41,7 +41,7 @@ section
 attribute [local irreducible] Positive Evaluates
 
 /-- 任意二元检查器的原有界行封装保持正反射。 -/
-theorem binaryTest (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {T : SetTheory}
+theoremₛ binaryTest (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {T}
     (C : CertificateCore T) (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (test : ObjectBinaryTest.Test T) (h : Positive 𝒩 test.condition.body) :
     Positive 𝒩 (ObjectBinaryTest.localTest C hSuccessor test).condition.body := by
@@ -54,7 +54,7 @@ theorem binaryTest (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {T : SetThe
 
 end
 
-theorem unary_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ unary_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {body : SetOpenFormula [.set]} (h : Positive 𝒩 body)
     {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named)
@@ -78,7 +78,7 @@ theorem unary_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact hp ht
 
 /-- 普通 Derives 的统一终点，只要求实际查询的正反射。 -/
-theorem positive_derives (body : SetOpenFormula [.set])
+theoremₛ positive_derives (body : SetOpenFormula [.set])
     (h : ∀ (𝒩 : Structure.{0,0,0,0} signature), Theory.Models 𝒩 intrinsic_zfc_theory → Positive 𝒩 body) :
     Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph body) := by
   apply Completeness.strong_completeness PureRosserSchedule.source

@@ -17,7 +17,7 @@ noncomputable def order_set_l (r : B → B → Prop) (c : B → WF_graph.{u}) : 
 
 attribute [local implicit_reducible] sg_model Definitional.Project.FirstOrderSemantics.reduct
 
-theorem order_mem_l (r : B → B → Prop) (c : B → WF_graph.{u})
+theoremₛ order_mem_l (r : B → B → Prop) (c : B → WF_graph.{u})
     (hc : Function.Injective (fun b => SG_set.mk (c b))) (a b : B) :
     sg_structure.PairMember sg_kpair_l (SG_set.mk (c a)) (SG_set.mk (c b)) (order_set_l r c) ↔
       r a b := by
@@ -34,7 +34,7 @@ variable (𝔹 : BA_alg B) (c : B → WF_graph.{u})
   (hc : Function.Injective (fun b => SG_set.mk (c b)))
 include hc
 
-theorem meet_spec_l (a b : B) (m : SG_set.{u}) :
+theoremₛ meet_spec_l (a b) (m : SG_set.{u}) :
     BooleanZF.Meet_d sg_kpair_l (condition_set_l c) (order_set_l 𝔹.le c)
       (SG_set.mk (c a)) (SG_set.mk (c b)) m ↔ m = SG_set.mk (c (𝔹.meet a b)) := by
   constructor
@@ -52,7 +52,7 @@ theorem meet_spec_l (a b : B) (m : SG_set.{u}) :
     rw [order_mem_l 𝔹.le c hc, order_mem_l 𝔹.le c hc, order_mem_l 𝔹.le c hc]
     balance [𝔹.le_meet_iff]
 
-theorem imp_spec_l (a b : B) (m : SG_set.{u}) :
+theoremₛ imp_spec_l (a b m) :
     BooleanZF.Imp_d sg_kpair_l (condition_set_l c) (order_set_l 𝔹.le c)
       (SG_set.mk (c a)) (SG_set.mk (c b)) m ↔ m = SG_set.mk (c (𝔹.imp a b)) := by
   have hk x :
@@ -82,7 +82,7 @@ theorem imp_spec_l (a b : B) (m : SG_set.{u}) :
     exact (order_mem_l 𝔹.le c hc _ _).trans (hk x).symm
 
 /-- 原内部布尔代数合同由载体、序关系和显式运算见证逐项实现。 -/
-theorem boolean_model_l : BooleanZF.Boolean_d sg_kpair_l (condition_set_l c)
+theoremₛ boolean_model_l : BooleanZF.Boolean_d sg_kpair_l (condition_set_l c)
     (order_set_l 𝔹.le c) (SG_set.mk (c 𝔹.bot)) where
   order := {
     refl := by
@@ -124,7 +124,7 @@ theorem boolean_model_l : BooleanZF.Boolean_d sg_kpair_l (condition_set_l c)
     simpa only [𝔹.double_neg] using (imp_spec_l 𝔹 c hc (𝔹.neg a) 𝔹.bot d).mp hd
 
 /-- 对模型中的集合族构造内部上确界，不把其元素替换为宿主任意谓词参数。 -/
-theorem sup_exists_l (C : Sup_order B) (S : SG_set.{u})
+theoremₛ sup_exists_l (C : Sup_order B) (S : SG_set.{u})
     (hS : ∀ z, z ∈ S → z ∈ condition_set_l c) :
     ∃ a, a ∈ condition_set_l c ∧
       (∀ b, b ∈ S → sg_structure.PairMember sg_kpair_l b a (order_set_l C.le c)) ∧

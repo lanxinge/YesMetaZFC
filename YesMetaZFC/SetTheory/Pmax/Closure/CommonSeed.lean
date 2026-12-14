@@ -9,10 +9,10 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 任意工作行的实际尾 club 都进入避开该行理想的共同超滤子。 -/
-theorem cl_work_tail_l {ω δ X U d W T J Q : M.Domain}
+theoremₛ cl_work_tail_l {ω δ X U d W T J Q}
     (work : Co_row_d Z ω d W T δ J Q) (sub : M.MemberSubset W X)
     (u : Sf_ultra_d X δ U) (avoid : ∀ A, M.mem A J → ¬ M.mem A U)
-    {n : M.Domain} (nδ : M.mem n δ) :
+    {n} (nδ : M.mem n δ) :
     ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem n i := by
   let L := smdl_structure_l I (R := T) work.model.1.2.1
   let k : L.Domain := ⟨δ,work.kappa_mem⟩
@@ -34,7 +34,7 @@ theorem cl_work_tail_l {ω δ X U d W T J Q : M.Domain}
   exact (mem a t).mp ((ht t).mp ((mem t H).mpr hi)).2
 
 /-- 恒等函数是原并模型中的实际代表，可直接进入已有共同商。 -/
-theorem cl_seed_class_l {ω δ X U G P C : M.Domain}
+theoremₛ cl_seed_class_l {ω δ X U G P C}
     (hw : M.IsOmega ω) (cover : Cl_work_cover_d Z ω δ X) (δX : M.mem δ X)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
     (map : Rp_map_d I δ X U G P C) :
@@ -54,13 +54,13 @@ theorem cl_seed_class_l {ω δ X U G P C : M.Domain}
   exact (sat i y).mp (read i y iy) ▸ iy
 
 /-- 共同种子以下恰是旧序数的常值类。正规性应用于工作行内实际限制后的函数。 -/
-theorem cl_seed_below_l {ω δ X U G P C R c T f d : M.Domain}
-    (hw : M.IsOmega ω) (cover : Cl_work_cover_d Z ω δ X) (kp : Cl_kp_cover_d Z X)
-    (δX : M.mem δ X) (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
+theoremₛ cl_seed_below_l {ω δ X U G P C R c T f d}
+    (hw cover) (kp : Cl_kp_cover_d Z X)
+    (δX u) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
     (tail : ∀ n, M.mem n δ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem n i)
-    (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
+    (pool)
     (rel : Rd_fun_d .mem X X X R) (model : Rp_model_d I δ X U R c G P C T)
-    (fd : Rd_entry_d f d P) (id : ∀ i, M.mem i δ → Rd_entry_d i i f) {q : M.Domain} (qc : M.mem q C) :
+    (fd : Rd_entry_d f d P) (id : ∀ i, M.mem i δ → Rd_entry_d i i f) {q} (qc : M.mem q C) :
     Rd_entry_d q d T ↔ ∃ n, M.mem n δ ∧ Cl_const0_d δ G P n q := by
   have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fd)
   constructor
@@ -101,9 +101,8 @@ theorem cl_seed_below_l {ω δ X U G P C R c T f d : M.Domain}
       ⟨n,nX,i,iX,gc i hiδ,id i hiδ,(cl_mem_graph_l K rel).mpr ⟨nX,iX,above i hi⟩⟩⟩
 
 /-- 种子属于一个旧子集的常值像，当且仅当它属于原共同测度。 -/
-theorem cl_seed_measure_l {δ X U R G c P C T f d A q : M.Domain}
-    (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R) (model : Rp_model_d I δ X U R c G P C T)
-    (fd : Rd_entry_d f d P) (id : ∀ i, M.mem i δ → Rd_entry_d i i f)
+theoremₛ cl_seed_measure_l {δ X U R G c P C T f d A q}
+    (u rel model fd id)
     (aX : M.mem A X) (aδ : M.MemberSubset A δ) (h : Cl_const0_d δ G P A q) :
     Rd_entry_d d q T ↔ M.mem A U := by
   obtain_dep ⟨g,gg,gq,gc⟩ := h
@@ -122,12 +121,10 @@ theorem cl_seed_measure_l {δ X U R G c P C T f d A q : M.Domain}
       ⟨i,iX,A,aX,id i iδ,gc i iδ,(cl_mem_graph_l K rel).mpr ⟨iX,aX,hi⟩⟩⟩
 
 /-- 使用同一份共同坍塌，恒等种子的实际值是旧 `δ`，旧 `δ` 以下的常值类逐点固定。 -/
-theorem cl_seed_collapse_l {δ X U R G c P C T f d V e : M.Domain}
-    (wf : WellFounded M.mem) (kp : Cl_kp_cover_d Z X) (δX : M.mem δ X) (ord : M.IsOrdinal δ)
-    (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R)
-    (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I δ X U R c G P C T) (iso : Wc_iso_d C T V e)
-    (fd : Rd_entry_d f d P) (id : ∀ i, M.mem i δ → Rd_entry_d i i f)
+theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
+    (wf : WellFounded M.mem) (kp δX) (ord : M.IsOrdinal δ)
+    (u rel pool model) (iso : Wc_iso_d C T V e)
+    (fd id)
     (below : ∀ q, M.mem q C → (Rd_entry_d q d T ↔ ∃ n, M.mem n δ ∧ Cl_const0_d δ G P n q)) :
     Rd_entry_d d δ e ∧ ∀ n, M.mem n δ → ∀ q, Cl_const0_d δ G P n q → Rd_entry_d q n e := by
   have dc := model.map.projection.output_mem_of_pairMember fd
@@ -186,12 +183,12 @@ local_alias "Z₀" => ZFC.models_zf_l CM
 local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 原下降链的同一次同时超幂给出实际常值图、旧临界点及整个共同测度的种子判据。 -/
-theorem Cl_limit_row_table_d.common_seed_l {ω Ω z δ a E F N J X U R G c P C T V e b β : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
+theoremₛ Cl_limit_row_table_d.common_seed_l {ω Ω z δ a E F N J X U R G c P C T V e b β}
+    (wf hw) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+    (u sub norm)
     (avoid : ∀ i L A, Rd_entry_d i L J → M.mem A L → ¬ M.mem A U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I₀ δ X U R c G P C T) (iso : Wc_iso_d C T V e)
+    (rel pool)
+    (model : Rp_model_d I₀ δ X U R c G P C T) (iso)
     (crit : Cl_const0_d δ G P δ b) (be : Rd_entry_d b β e) :
     ∃ f d j, Rd_entry_d f d P ∧ (∀ i, M.mem i δ → Rd_entry_d i i f) ∧ Rd_entry_d d δ e ∧
       M.IsSetInjectionFromTo I₀ j X V ∧ (∀ x y, Rd_entry_d x y j ↔

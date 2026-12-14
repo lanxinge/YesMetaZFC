@@ -40,7 +40,7 @@ namespace Project
 namespace Formula
 /-- 基数加法公式与纸面代表元定义一致。 -/
 
-theorem satisfies_isCardinalAddition_iff
+theoremₛ satisfies_isCardinalAddition_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (sum left right : Term depth) :
     satisfies env (isCardinalAddition 𝒞 sum left right) ↔
@@ -53,9 +53,8 @@ theorem satisfies_isCardinalAddition_iff
     Term.eval_bound_two_push, Definitional.Term.eval_weaken]
 /-- 基数乘法公式与纸面笛卡尔积定义一致。 -/
 
-theorem satisfies_isCardinalMultiplication_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (product left right : Term depth) :
+theoremₛ satisfies_isCardinalMultiplication_iff
+    .. (𝕀 hExt) (env) (product left right : Term depth) :
     satisfies env (isCardinalMultiplication 𝒞 product left right) ↔
       ℳ.IsCardinalMultiplication 𝕀 (product.eval env) (left.eval env) (right.eval env) := by
   simp only [isCardinalMultiplication,
@@ -67,9 +66,8 @@ theorem satisfies_isCardinalMultiplication_iff
     Term.eval_bound_two_push, Definitional.Term.eval_weaken]
 /-- 基数指数公式与纸面函数集定义一致。 -/
 
-theorem satisfies_isCardinalExponentiation_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (power base exponent : Term depth) :
+theoremₛ satisfies_isCardinalExponentiation_iff
+    .. (𝕀 hExt) (env) (power base exponent : Term depth) :
     satisfies env (isCardinalExponentiation 𝒞 power base exponent) ↔
       ℳ.IsCardinalExponentiation 𝕀 (power.eval env) (base.eval env) (exponent.eval env) := by
   simp only [isCardinalExponentiation,

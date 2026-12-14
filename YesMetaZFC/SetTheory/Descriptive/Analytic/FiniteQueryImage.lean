@@ -16,7 +16,7 @@ noncomputable def Af_rule.image_m (j : M.Domain → N.Domain) (r : Af_rule M) : 
   bounded := r.bounded
   queries := r.queries
 
-theorem Af_rule.reject_image_l (ext : Extensional M) (ent : Extensional N)
+theoremₛ Af_rule.reject_image_l (ext : Extensional M) (ent : Extensional N)
     (j : M.Domain → N.Domain) (inj : Function.Injective j)
     (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
     (r : Af_rule M) (s : M.Domain) : r.reject_d s ↔ (r.image_m j).reject_d (j s) := by
@@ -46,9 +46,7 @@ theorem Af_rule.reject_image_l (ext : Extensional M) (ent : Extensional N)
     exact ⟨a,fun i => (ha i).1,(guard a).mpr g,fun q hq => (read (a q.1) (a q.2)).mpr (values q hq)⟩
 
 /-- 任意新增的外部对象不可能成为旧词空间的成员。旧词上的拒绝见证也由成员满性回读。 -/
-theorem af_forbidden_spec_image_l (ext : Extensional M) (ent : Extensional N)
-    (j : M.Domain → N.Domain) (inj : Function.Injective j)
-    (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
+theoremₛ af_forbidden_spec_image_l (ext ent j inj full)
     {B L : M.Domain} {rules : List (Af_rule M)}
     (spec : ∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s) :
     ∀ s, N.mem s (j B) ↔ N.mem s (j L) ∧ ∃ r ∈ rules.map (Af_rule.image_m j), r.reject_d s := by

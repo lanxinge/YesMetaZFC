@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 只凭严格早期阶段的一致性识别指定极限阶段。
     所有旧腿经原直极限的满覆盖比较，极限自腿由恒等性决定。 -/
-theorem cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R b B S : M.Domain}
+theoremₛ cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R b B S}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal δ)
     (u : Co_trans_history_d Z ω z c κ J α T Q G H)
     (v : Co_trans_history_d Z ω z c κ J β T' Q' G' H')
@@ -60,13 +60,9 @@ theorem cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R
     balance [iff_of_false, absent]
 
 /-- 同一极限以下逐阶段一致的两份完整传递历史，其实际档案中四张图与末行完全相同。 -/
-theorem cl_history_limit_tables_eq_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R b B S : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal δ)
-    (u : Co_trans_history_d Z ω z c κ J α T Q G H)
-    (v : Co_trans_history_d Z ω z c κ J β T' Q' G' H')
-    (dα : M.SuccessorOf α δ) (dβ : M.SuccessorOf β δ) (da : Rd_entry_d δ a Q) (db : Rd_entry_d δ b Q')
-    (ta : M.TransitiveSet A) (tb : M.TransitiveSet B) (sa : Smem_d I a A R) (sb : Smem_d I b B S)
-    (same : ∀ i, M.mem i δ → Co_history_stage_same_d i Q Q' G G' H H') :
+theoremₛ cl_history_limit_tables_eq_l ..
+    (wf hw lim u v)
+    (dα : M.SuccessorOf α δ) (dβ : M.SuccessorOf β δ) (da db ta tb sa sb same) :
     α = β ∧ T = T' ∧ Q = Q' ∧ G = G' ∧ H = H' ∧ a = b ∧ A = B ∧ R = S := by
   obtain_dep ⟨eqA,eqd,eqR,atδ⟩ := cl_history_limit_stage_l Z wf hw lim u v dα.predecessor_mem
     dβ.predecessor_mem da db ta tb sa sb same
@@ -95,7 +91,7 @@ noncomputable def Cl_delta_truth_d (j : M.Domain) : Prop :=
     (∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) → (Formula.satisfies ρ φ ↔ Formula.satisfies η φ)
 
 include Z in
-private theorem cl_old_eval_l {j x x' y y' f f' : M.Domain} (truth : Cl_delta_truth_d j)
+private theoremₛ cl_old_eval_l {j x x' y y' f f' : M.Domain} (truth : Cl_delta_truth_d j)
     (xx : Rd_entry_d x x' j) (yy : Rd_entry_d y y' j) (ff : Rd_entry_d f f' j) :
     Rd_entry_d x y f ↔ Rd_entry_d x' y' f' := by
   let ρ : Env M 3 := ⟨fun i => [x,y,f].get i,fun _ => x⟩
@@ -106,7 +102,7 @@ private theorem cl_old_eval_l {j x x' y y' f f' : M.Domain} (truth : Cl_delta_tr
       ρ η (Fin.cases xx (Fin.cases yy (Fin.cases ff (fun i => i.elim0))))).trans
       (rd_entry0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)))
 
-private theorem cl_old_pair_fixed_l {X V j p a b : M.Domain} (truth : Cl_delta_truth_d j)
+private theoremₛ cl_old_pair_fixed_l {X V j p a b} (truth)
     (fn : M.IsSetFunctionFromTo I j X V) (hp : M.mem p X) (pair : KPair_d M p a b)
     (aa : Rd_entry_d a a j) (bb : Rd_entry_d b b j) : Rd_entry_d p p j := by
   obtain_dep ⟨q,_,pq⟩ := fn.2.2 p hp
@@ -118,8 +114,7 @@ private theorem cl_old_pair_fixed_l {X V j p a b : M.Domain} (truth : Cl_delta_t
     (mv.mp ((kpair0_sat_l Z.1 (ρ p) (.bound 2) (.bound 1) .newest).mpr pair))
   exact kpair_unique_l M Z.1 pair' pair ▸ pq
 
-private theorem cl_old_graph_fixed_l {X V j A B f : M.Domain} (truth : Cl_delta_truth_d j)
-    (fn : M.IsSetFunctionFromTo I j X V) (hf : M.mem f X)
+private theoremₛ cl_old_graph_fixed_l {X V j A B f} (truth fn) (hf : M.mem f X)
     (aa : Rd_entry_d A A j) (bb : Rd_entry_d B B j)
     (src : ∀ x, M.mem x A → Rd_entry_d x x j) (dst : ∀ y, M.mem y B → Rd_entry_d y y j)
     (shape : ∀ p, M.mem p f → ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y) :
@@ -147,8 +142,7 @@ private theorem cl_old_graph_fixed_l {X V j A B f : M.Domain} (truth : Cl_delta_
       exact kpair_unique_l M Z.1 tag pair ▸ hq
   exact eq ▸ fg
 
-private theorem cl_old_subset_fixed_l {X V j A B : M.Domain} (truth : Cl_delta_truth_d j)
-    (fn : M.IsSetFunctionFromTo I j X V) (a : Rd_entry_d A A j) (bx : M.mem B X)
+private theoremₛ cl_old_subset_fixed_l {X V j A B} (truth fn) (a : Rd_entry_d A A j) (bx : M.mem B X)
     (point : ∀ x, M.mem x A → Rd_entry_d x x j) (h : M.MemberSubset B A) :
     Rd_entry_d B B j := by
   obtain_dep ⟨C,_,bc⟩ := fn.2.2 B bx
@@ -166,12 +160,12 @@ private theorem cl_old_subset_fixed_l {X V j A B : M.Domain} (truth : Cl_delta_t
   exact eq ▸ bc
 
 /-- 传递载体逐点固定后，带界的成员公式固定其模型码、入边和滤子。 -/
-theorem cl_history_coordinates_fixed_l {ω z c κ J α δ T Q G H A W X V j : M.Domain}
+theoremₛ cl_history_coordinates_fixed_l {ω z c κ J α δ T Q G H A W X V j}
     (hist : Co_trans_history_d Z ω z c κ J α T Q G H) (len : M.SuccessorOf α δ)
     (eval : Co_history_eval0_d A α T Q G H z κ J)
     (trW : M.TransitiveSet W) (into : M.MemberSubset W X)
     (ownQ : M.mem Q W) (ownG : M.mem G W) (ownH : M.mem H W)
-    (fn : M.IsSetFunctionFromTo I j X V) (truth : Cl_delta_truth_d j)
+    (fn truth)
     (fixed : ∀ t q B S, M.mem t δ → Rd_entry_d t q Q → Smdl_d I q B S →
       Rd_entry_d B B j ∧ ∀ x, M.mem x B → Rd_entry_d x x j) :
     (∀ t q B S, M.mem t δ → Rd_entry_d t q Q → Smdl_d I q B S →
@@ -214,11 +208,11 @@ theorem cl_history_coordinates_fixed_l {ω z c κ J α δ T Q G H A W X V j : M.
       point (eq ▸ gen.2.1)
 
 /-- 沿实际档案运输，已固定的严格早期坐标逐项给出相同历史。 -/
-theorem cl_history_prefix_image_l {ω z c κ J α β δ ε T Q G H T' Q' G' H' j : M.Domain}
+theoremₛ cl_history_prefix_image_l {ω z c κ J α β δ ε T Q G H T' Q' G' H' j}
     (old : Co_trans_history_d Z ω z c κ J α T Q G H)
     (new : Co_trans_history_d Z ω z c κ J β T' Q' G' H')
-    (len : M.SuccessorOf α δ) (len' : M.SuccessorOf β ε) (de : M.MemberSubset δ ε)
-    (truth : Cl_delta_truth_d j) (qq : Rd_entry_d Q Q' j) (gg : Rd_entry_d G G' j) (hh : Rd_entry_d H H' j)
+    (len) (len' : M.SuccessorOf β ε) (de : M.MemberSubset δ ε)
+    (truth) (qq : Rd_entry_d Q Q' j) (gg : Rd_entry_d G G' j) (hh : Rd_entry_d H H' j)
     (fix : ∀ t, M.mem t δ → Rd_entry_d t t j)
     (model : ∀ t q, M.mem t δ → Rd_entry_d t q Q → Rd_entry_d q q j)
     (arrows : ∀ s t f, M.mem t δ → (s = t ∨ M.mem s t) → It_map_d G s t f → Rd_entry_d f f j)
@@ -260,8 +254,8 @@ local_alias "Z₀" => ZFC.models_zf_l CM
 local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 从原极限档案直接固定其每张严格早期模型码、入边图及实际泛型滤子。 -/
-theorem Cl_limit_row_table_d.archive_coordinates_fixed_l
-    {ω Ω z δ a E F N J X U R G c P C T V e j D k b B i l Y W L J₀ : M.Domain}
+theoremₛ Cl_limit_row_table_d.archive_coordinates_fixed_l
+    {ω Ω z δ a E F N J X U R G c P C T V e j D k b B i l Y W L J₀}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I₀ E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
@@ -292,19 +286,13 @@ theorem Cl_limit_row_table_d.archive_coordinates_fixed_l
 
 /-- 同一次同时超幂搬运实际极限档案。两份普通历史逐项相同直到旧高度，
     且从旧高度到新高度的普通尾腿恰是原行上的共同常值嵌入。 -/
-theorem Cl_limit_row_table_d.archive_tail_l
-    {ω Ω z δ a E F N J X U R G c P C T V e j D k b B β i l Y W L J₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (ef : M.IsSetFunction I₀ E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
-    (avoid : ∀ A, M.mem A J₀ → ¬ M.mem A U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I₀ δ X U R c G P C T) (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B)
-    (iso : Wc_iso_d C T V e) (fn : M.IsSetFunctionFromTo I₀ j X V)
-    (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
-    (δβ : M.mem δ β) (jδ : Rd_entry_d δ β j) (fix : ∀ t, M.mem t δ → Rd_entry_d t t j)
-    (il : M.mem i l) (iy : Rd_entry_d i Y N) (ij : Rd_entry_d i L J)
-    (lw : Rd_entry_d l W N) (lj : Rd_entry_d l J₀ J) :
+theoremₛ Cl_limit_row_table_d.archive_tail_l
+    {ω Ω z δ a E F N J X U R G c P C T V e j D k b B β i l Y W L J₀}
+    (wf hw zero ef) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+    (u sub norm avoid rel pool)
+    (model : Rp_model_d I₀ δ X U R c G P C T) (raw iso) (fn : M.IsSetFunctionFromTo I₀ j X V)
+    (read)
+    (δβ : M.mem δ β) (jδ : Rd_entry_d δ β j) (fix il iy ij lw lj) :
     ∃ p r, ∃ root : Co_pmax_condition_d Z₀ ω Ω z p, ∃ v w : Fin 19 → M.Domain, ∃ g,
       Rd_entry_d i p E ∧ M.mem r W ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ v 12 = Y ∧ v 15 = L ∧
       (∀ n, Rd_entry_d (v n) (w n) j) ∧ w 10 = β ∧ Cl_limit_record_d ω z β (w 17) p w ∧

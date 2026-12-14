@@ -9,7 +9,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
+theoremₛ bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
     Derives intrinsic_zfc_theory [] (.iff (.neg (ObjectBoundedReflection.allBody (.neg body)))
       (ObjectBoundedReflection.existsBody body)) := by
   classical
@@ -24,9 +24,9 @@ theorem bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
     balance [hn]
 
 /-- 有界存在也覆盖任意内部自然数界；否定方向消费有界全称组合。 -/
-theorem bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (body : SetOpenFormula (.set :: free))
+    (body)
     (hBody : ∀ input, mem 𝒩 input (w 𝒩) → ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 input named →
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
     {limit named : 𝒩.Carrier .set} (hl : mem 𝒩 limit (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))

@@ -11,16 +11,16 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem trivial_cba_l (hZF : M.Models ZF) : ∃ B R z p,
+theoremₛ trivial_cba_l (hZF : M.Models ZF) : ∃ B R z p,
     BooleanZF.Cba_d (kp_pair_l (ZF.modelsKP hZF)) B R z ∧
     M.mem p B ∧ p ≠ z ∧ ∀ q, M.mem q B → q ≠ z → q = p := by
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
-  obtain_dep ⟨a, ha⟩ := KP.exists_singleton hKP e
+  obtainₛ e, he := ⟪∅[M]⟫
+  obtainₛ a, ha := ⟪{e}⟫
   have nea : a ≠ e := fun h => he e (h ▸ (ha e).mpr rfl)
-  obtain_dep ⟨P, hP⟩ := KP.exists_singleton hKP a
-  obtain_dep ⟨R, hR⟩ := KP.kprod_exists_l hKP P P
+  obtainₛ P, hP := ⟪{a}⟫
+  obtainₛ R, hR := ⟪P ×ₖ P⟫
   have O : Cond_order_d M P R e := {
     refl := fun q hq => by
       obtain_dep ⟨b, hb⟩ := I.total q q
@@ -48,7 +48,7 @@ theorem trivial_cba_l (hZF : M.Models ZF) : ∃ B R z p,
       (fun hb => no (((hP b).mp (inc b hb).1) ▸ hb)) (hz b))
   exact hZF.1.eq_of_same_members q P (fun b => ⟨fun hb => (inc b hb).1, fun hb => ((hP b).mp hb).symm ▸ aq⟩)
 
-theorem trivial_generic_l {B R z p : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ trivial_generic_l {B R z p} (O : Cond_order_d M B R z)
     (hp : M.mem p B) (hn : p ≠ z) (only : ∀ q, M.mem q B → q ≠ z → q = p) :
     Generic_d M B R z (· = p) where
   proper q h := h.symm ▸ ⟨hp, hn⟩
@@ -64,7 +64,7 @@ private set_predicate Tr_eval_d / tr_eval_m (B R z p S F t) in M :=
     check_sat_l(p, x, s) ∧ eq_force_sat_l(B, R, z, p, t, s)⟫
 
 /-- 单点泛型的每个名字值均来自规范地模型嵌入。 -/
-theorem trivial_check_onto_l {B R z p : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ trivial_check_onto_l {B R z p} (O hZF)
     (hG : Generic_d M B R z (· = p))
     (j : M.Domain → (extension_l M hZF B R z (· = p)).Domain)
     (check : ∀ a t, Check_d M p a t → Qval_d M B R z (· = p) t (j a))
@@ -73,7 +73,7 @@ theorem trivial_check_onto_l {B R z p : M.Domain} (O : Cond_order_d M B R z) (hZ
   have hp := (hG.proper p rfl).1
   intro y
   obtain_dep ⟨t, ⟨S, tS, support⟩, ht⟩ := value_name_l y
-  obtain_dep ⟨H, hH⟩ := KP.exists_singleton (ZF.modelsKP hZF) p
+  obtainₛ H, hH := ⟪{p}⟫
   obtain_dep ⟨A, V, F, edges, eval⟩ := nv_eval_exists_l hZF H S
   let ρ : Env M 6 := ⟨fun i => [B, R, z, p, S, F].get i, fun _ => p⟩
   let φ : UnarySchema 6 := {

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.SetTheory.Card.CountablePair
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部迭代条件的前缀替换
 
@@ -17,27 +17,19 @@ set_predicate Row_splice_d / row_splice_m (α q p r) in M :=
   ⟪∀ v, v ∈ r ↔ v ∈ q ∨ (∃ i s, kpair_sat_l(v, i, s) ∧ v ∈ p ∧ ¬ i ∈ α)⟫
 
 
-theorem row_splice_exists_l (hZF : M.Models ZF) (α q p : M.Domain) : ∃ r, Row_splice_d M α q p r := by
-  let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-  let φ : UnarySchema 1 := {
-    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-      (.neg (.mem (.bound 1) (.bound 3))))) }
-  have hφ v : φ.denote ρ v ↔ ∃ i s, KPair_d M v i s ∧ ¬ M.mem i α := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
-    rfl
-  obtain_dep ⟨a, ha⟩ := ZF.separation_exists_d hZF φ ρ p
-  obtain_dep ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) q a
+theoremₛ row_splice_exists_l (hZF : M.Models ZF) (α q p : M.Domain) : ∃ r, Row_splice_d M α q p r := by
+  obtainₛ a, ha := ⟪v ∈ p | ∃ i s, KPair_d(v, i, s) ∧ i ∉ α⟫
+  obtainₛ r, hr := ⟪q ∪ a⟫
   refine ⟨r, fun v => (hr v).trans ?_⟩
-  rw [ha v, hφ v]
+  rw [ha v]
   exact or_congr_right ⟨fun ⟨hv, i, s, his, hi⟩ => ⟨i, s, his, hv, hi⟩,
     fun ⟨i, s, his, hv, hi⟩ => ⟨hv, i, s, his, hi⟩⟩
 
-theorem row_splice_unique_l (hE : Extensional M) {α q p r r'}
+theoremₛ row_splice_unique_l (hE : Extensional M) {α q p r r'}
     (h : Row_splice_d M α q p r) (h' : Row_splice_d M α q p r') : r = r' :=
   hE.eq_of_same_members r r' (fun v => (h v).trans (h' v).symm)
 
-theorem row_splice_entry_l {α q p r} (h : Row_splice_d M α q p r) (i s) :
+theoremₛ row_splice_entry_l {α q p r} (h : Row_splice_d M α q p r) i s :
     Entry_d M i s r ↔ Entry_d M i s q ∨ (Entry_d M i s p ∧ ¬ M.mem i α) := by
   constructor
   · rintro ⟨v, hv, hvr⟩
@@ -51,8 +43,8 @@ theorem row_splice_entry_l {α q p r} (h : Row_splice_d M α q p r) (i s) :
 
 variable {M}
 
-theorem row_splice_row_l {α β q p r} (hq : Row_d M α q) (hp : Row_d M β p)
-    (hαβ : M.MemberSubset α β) (h : Row_splice_d M α q p r) : Row_d M β r := by
+theoremₛ row_splice_row_l {α β q p r} (hq : Row_d M α q) (hp : Row_d M β p)
+    (hαβ : M.MemberSubset α β) (h) : Row_d M β r := by
   refine ⟨?_, ?_, ?_⟩
   · intro v hv
     exact ((h v).mp hv).elim (hq.graph v) (fun ⟨i, s, hv, _, _⟩ => ⟨i, s, hv⟩)
@@ -67,7 +59,7 @@ theorem row_splice_row_l {α β q p r} (hq : Row_d M α q) (hp : Row_d M β p)
     exact ((row_splice_entry_l M h i s).mp hs).elim (fun hs => hαβ i (hq.domain i s hs))
       (fun hs => hp.domain i s hs.1)
 
-theorem row_splice_prefix_l {α q p r} (hq : Row_d M α q) (h : Row_splice_d M α q p r) (i s) :
+theoremₛ row_splice_prefix_l {α q p r} (hq : Row_d M α q) (h : Row_splice_d M α q p r) i s :
     Entry_d M i s q ↔ M.mem i α ∧ Entry_d M i s r := by
   constructor
   · intro hs
@@ -75,15 +67,15 @@ theorem row_splice_prefix_l {α q p r} (hq : Row_d M α q) (h : Row_splice_d M �
   · rintro ⟨hi, hs⟩
     exact ((row_splice_entry_l M h i s).mp hs).elim id (fun hs => False.elim (hs.2 hi))
 
-theorem row_splice_absorb_l (hE : Extensional M) {α q p r} (hp : Row_d M α p)
-    (h : Row_splice_d M α q p r) : r = q := by
+theoremₛ row_splice_absorb_l (hE) .. (hp : Row_d M α p)
+    (h) : r = q := by
   apply hE.eq_of_same_members r q
   intro v
   exact (h v).trans ⟨fun hh => hh.elim id (fun ⟨i, s, his, hv, hi⟩ =>
     False.elim (hi (hp.domain i s ⟨v, his, hv⟩))), Or.inl⟩
 
 /-- 在较长位置再次替换前缀，会覆盖较短位置的替换，原尾部完全不变。 -/
-theorem row_splice_overwrite_l {α β c p w d r} (hαβ : M.MemberSubset α β) (hc : Row_d M α c)
+theoremₛ row_splice_overwrite_l {α β c p w d r} (hαβ) (hc : Row_d M α c)
     (hw : Row_splice_d M α c p w) (hr : Row_splice_d M β d w r) : Row_splice_d M β d p r := by
   intro v
   refine (hr v).trans (or_congr_right ⟨?_, ?_⟩)
@@ -95,7 +87,7 @@ theorem row_splice_overwrite_l {α β c p w d r} (hαβ : M.MemberSubset α β) 
     exact ⟨i, s, his, (hw v).mpr (Or.inr ⟨i, s, his, hvp, fun h => hi (hαβ i h)⟩), hi⟩
 
 /-- 原函数图由其限制和对应尾部精确拼回。 -/
-theorem row_splice_restore_l (hE : Extensional M) {α a p}
+theoremₛ row_splice_restore_l (hE) {α a p}
     (hp : ∀ v, M.mem v p → ∃ i s, KPair_d M v i s)
     (ha : ∀ v, M.mem v a → ∃ i s, KPair_d M v i s)
     (hcut : ∀ i s, Entry_d M i s a ↔ M.mem i α ∧ Entry_d M i s p) : Row_splice_d M α a p p := by
@@ -115,8 +107,8 @@ theorem row_splice_restore_l (hE : Extensional M) {α a p}
     · exact hv
 
 /-- 限制到包含被替换前缀的阶段，与前缀替换交换。 -/
-theorem row_splice_cut_l (hE : Extensional M) {α β q p r b d}
-    (hαβ : M.MemberSubset α β) (hq : ∀ v, M.mem v q → ∃ i s, KPair_d M v i s)
+theoremₛ row_splice_cut_l (hE) {α β q p r b d}
+    (hαβ) (hq : ∀ v, M.mem v q → ∃ i s, KPair_d M v i s)
     (hdom : ∀ i s, Entry_d M i s q → M.mem i α)
     (hd : ∀ v, M.mem v d → ∃ i s, KPair_d M v i s)
     (hb : ∀ i s, Entry_d M i s b ↔ M.mem i β ∧ Entry_d M i s p)
@@ -141,9 +133,9 @@ theorem row_splice_cut_l (hE : Extensional M) {α β q p r b d}
       exact mem his ((hrd i s).mpr ⟨hiβ, (row_splice_entry_l M hr i s).mpr (Or.inr ⟨hp, hi⟩)⟩)
 
 /-- 两层限制之间的拼接结合律；先替换较短前缀，再提升到较长前缀，尾部不变。 -/
-theorem row_splice_nested_l (hE : Extensional M) {α β q b p d r} (hαβ : M.MemberSubset α β)
+theoremₛ row_splice_nested_l (hE) {α β q b p d r} (hαβ)
     (hcut : ∀ i s, Entry_d M i s b ↔ M.mem i β ∧ Entry_d M i s p)
-    (hd : Row_splice_d M α q b d) (hr : Row_splice_d M α q p r) : Row_splice_d M β d p r := by
+    (hd : Row_splice_d M α q b d) (hr) : Row_splice_d M β d p r := by
   have cut v i s (hv : KPair_d M v i s) : M.mem v b ↔ M.mem i β ∧ M.mem v p := by
     constructor
     · intro hvb
@@ -167,7 +159,7 @@ theorem row_splice_nested_l (hE : Extensional M) {α β q b p d r} (hαβ : M.Me
     · exact Or.inr ⟨i, s, his, hv, fun h => hi (hαβ i h)⟩
 
 /-- 后继步保留同一末坐标名称，正是对旧条件作前缀替换。 -/
-theorem row_append_splice_l (hE : Extensional M) {α t a q s p r}
+theoremₛ row_append_splice_l (hE) {α t a q s p r}
     (hα : ¬ M.mem α α) (ha : Row_d M α a)
     (hp : Row_append_d M α t a s p) (hr : Row_append_d M α t q s r) : Row_splice_d M α q p r := by
   have noTail v (hv : M.mem v a) i s (his : KPair_d M v i s) (hi : ¬ M.mem i α) : False :=
@@ -188,12 +180,12 @@ theorem row_append_splice_l (hE : Extensional M) {α t a q s p r}
       exact ((hp w).mp hwp).elim (fun hwa => False.elim (noTail w hwa i s' his hi)) id
 
 /-- 替换前缀只合并两份支撑；有限和可数两种情形都在 ZF 中封闭。 -/
-theorem row_splice_supp_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
+theoremₛ row_splice_supp_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF)
     {k ω α q p r} (hω : M.IsOmega ω) (hq : Row_supp_d I k ω q) (hp : Row_supp_d I k ω p)
-    (h : Row_splice_d M α q p r) : Row_supp_d I k ω r := by
+    (h) : Row_supp_d I k ω r := by
   obtain_dep ⟨D, hD, hd⟩ := hq
   obtain_dep ⟨E, hE, he⟩ := hp
-  obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D E
+  obtainₛ U, hU := ⟪D ∪ E⟫
   obtain_dep ⟨F, hF⟩ := coord_exists_l M hZF r
   have hu : Supp_size_d I k ω U := by
     cases k with

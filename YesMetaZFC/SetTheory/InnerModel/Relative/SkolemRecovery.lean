@@ -18,7 +18,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "Nₛ" => la_model_l S K₀
 include Z tr
 
-theorem la_sw_hull_l {ω A β C L T H : M.Domain} (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
+theoremₛ la_sw_hull_l {ω A β C L T H} (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     (hA : La_d S A) (hT : La_d S T) (ord : Ra_order_value_d A β C L)
     (h : Ra_sw_hull_d k ω A C L T H) : La_d S H := by
   let W := la_model_zf_l S Z tr
@@ -46,7 +46,7 @@ theorem la_sw_hull_l {ω A β C L T H : M.Domain} (hw : M.IsOmega ω) (ob : M.Is
     simpa only [ew, eqC, eqL] using out
   exact out'.unique_l k h ▸ H₀.property
 
-theorem la_mostowski_l {H X F : M.Domain} (hH : La_d S H)
+theoremₛ la_mostowski_l {H X F} (hH : La_d S H)
     (tx : M.TransitiveSet X) (iso : Mc_iso_d H X F) : La_d S X ∧ La_d S F := by
   let W := la_model_zf_l S Z tr
   let l := ZF.modelsKP W

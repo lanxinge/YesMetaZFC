@@ -16,7 +16,7 @@ namespace Derives
 universe u v w
 
 /-- 规范 fresh 上下文中的蕴含可提升到存在量词下。 -/
-theorem exists_imp_mono {σ : Signature.{u, v, w}}
+theoremₛ exists_imp_mono {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)}
@@ -43,7 +43,7 @@ theorem exists_imp_mono {σ : Signature.{u, v, w}}
     FirstOrder.Derives.assumption List.mem_cons_self]
 
 /-- 规范 fresh 上下文中的等价可提升到存在量词下。 -/
-theorem exists_iff_mono {σ : Signature.{u, v, w}}
+theoremₛ exists_iff_mono {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)}
@@ -74,12 +74,8 @@ theorem exists_iff_mono {σ : Signature.{u, v, w}}
       (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 规范 fresh 上下文中的蕴含可提升到全称量词下。 -/
-theorem forall_imp_mono {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
-    {Γ : Context σ free}
-    {left right : OpenFormula σ (sort :: free)}
-    (hImp : FreshVariable.extendContext sort Γ ⊢ₘ[T]
-      left ⟶ₘ right) :
+theoremₛ forall_imp_mono ..
+    (hImp) :
     Γ ⊢ₘ[T]
       left.forallFreeTop sort ⟶ₘ right.forallFreeTop sort := by
   apply FirstOrder.Derives.imp_intro
@@ -92,12 +88,8 @@ theorem forall_imp_mono {σ : Signature.{u, v, w}}
     FirstOrder.Derives.forall_elim_newest]
 
 /-- 规范 fresh 上下文中的等价可提升到全称量词下。 -/
-theorem forall_iff_mono {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
-    {Γ : Context σ free}
-    {left right : OpenFormula σ (sort :: free)}
-    (hEquivalent : FreshVariable.extendContext sort Γ ⊢ₘ[T]
-      left ↔ₘ right) :
+theoremₛ forall_iff_mono ..
+    (hEquivalent) :
     Γ ⊢ₘ[T]
       left.forallFreeTop sort ↔ₘ right.forallFreeTop sort := by
   have hForward : FreshVariable.extendContext sort Γ ⊢ₘ[T]

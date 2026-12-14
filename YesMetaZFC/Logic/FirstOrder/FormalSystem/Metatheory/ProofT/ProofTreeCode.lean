@@ -29,24 +29,24 @@ noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder
         encode codec premise])
   nodeValue result.1 (free.length :: treeValue (SyntaxEncode.formula formula) :: result.2)
 
-@[simp] theorem encode_free {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+@[simp] theoremₛ encode_free {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
     (proof : ProofCertificate axioms free formula) : field (encode codec proof) 0 = free.length := by
   cases proof <;> simp [encode]
 
-@[simp] theorem encode_formula {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
-    (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
-    (proof : ProofCertificate axioms free formula) :
+@[simp] theoremₛ encode_formula ..
+    (codec)
+    (proof) :
     field (encode codec proof) 1 = treeValue (SyntaxEncode.formula formula) := by
   cases proof <;> simp [encode]
 
-theorem context_of_length (free : SetContext) : List.replicate free.length SetSort.set = free := by
+theoremₛ context_of_length (free : SetContext) : List.replicate free.length SetSort.set = free := by
   induction free with
   | nil => rfl
   | cons sort tail ih => cases sort; simp only [List.length_cons, List.replicate_succ, ih]
 
-theorem encode_substitution_source {T : SetTheory} {axioms : AxiomPresentation T}
-    {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder) {source target : SetContext}
+theoremₛ encode_substitution_source {T : SetTheory} {axioms : AxiomPresentation T}
+    {decoder : AxiomDecoder axioms} (codec) {source target : SetContext}
     (subst : VariableSubstitution signature source [] target) {formula : SetOpenFormula source}
     (proof : ProofCertificate axioms source formula) :
     field (encode codec (.free_substitution subst proof)) 2 = source.length := by
@@ -57,9 +57,9 @@ noncomputable def readHeader (free : SetContext) (code : Nat) : Option (SetOpenF
     SyntaxDecode.formula [] free (← decodeTree (field code 1))
   else none
 
-@[simp] theorem readHeader_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
-    (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
-    (proof : ProofCertificate axioms free formula) : readHeader free (encode codec proof) = some formula := by
+@[simp] theoremₛ readHeader_encode {T} {axioms} {decoder}
+    (codec) {free} {formula}
+    (proof) : readHeader free (encode codec proof) = some formula := by
   simp [readHeader]
 
 noncomputable def formulaEqual {free : SetContext} (left right : SetOpenFormula free) : Bool :=
@@ -67,7 +67,7 @@ noncomputable def formulaEqual {free : SetContext} (left right : SetOpenFormula 
   | isTrue _ => true
   | isFalse _ => false
 
-@[simp] theorem formulaEqual_eq_true {free : SetContext} (left right : SetOpenFormula free) :
+@[simp] theoremₛ formulaEqual_eq_true {free} (left right : SetOpenFormula free) :
     formulaEqual left right = true ↔ left = right := by
   unfold formulaEqual
   cases SyntaxDecode.formulaEq left right <;> simp_all
@@ -108,9 +108,9 @@ noncomputable def localCheck {T : SetTheory} {axioms : AxiomPresentation T} (dec
     (code : Nat) : Bool := (localRun decoder code).getD false
 
 /-- 编码始终保留原推导的完整局部连接。 -/
-theorem localCheck_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
-    (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
-    (proof : ProofCertificate axioms free formula) : localCheck decoder (encode codec proof) = true := by
+theoremₛ localCheck_encode {T} {axioms} {decoder}
+    (codec) {free} {formula}
+    (proof) : localCheck decoder (encode codec proof) = true := by
   unfold localCheck localRun
   rw [encode_free, context_of_length]
   dsimp only

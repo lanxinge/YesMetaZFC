@@ -11,7 +11,7 @@ namespace YesMetaZFC.Model.Arithmetic.Z2.Provability
 open Logic FirstOrder Logic.Arithmetic.Z2
 set_option autoImplicit false
 
-theorem minimum_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
+theoremₛ minimum_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : OpenFormula signature_m (.num :: Δ)) :
     Derives T Γ (.imp (φ.existsFreeTop sort_m.num)
@@ -24,7 +24,7 @@ theorem minimum_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     Arithmetic.Minimum.candidate_sat_m, lt_sat_m]
   balance [Z2.minimum_m]
 
-theorem bound_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
+theoremₛ bound_m {T : Theory signature_m} (hZ₂)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
     Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)

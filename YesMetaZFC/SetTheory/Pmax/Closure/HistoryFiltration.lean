@@ -13,8 +13,8 @@ local_alias "I" => kp_pair_l K₀
 
 /-- 在包含原末行和根末腿的同一 KP 模型内收集全部早期末端序数像。
     滤过的单调、连续和满覆盖来自原合成图及原极限腿。 -/
-theorem cl_history_filtration_inside_l
-    {ω z c X R κ J P α T Q G H l b W V j Θ e E L : M.Domain}
+theoremₛ cl_history_filtration_inside_l
+    {ω z c X R κ J P α T Q G H l b W V j Θ e E L}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
     (a : Co_trans_history_d Z ω z c κ J α T Q G H) (hα : M.SuccessorOf α l)
     (lim : M.IsLimitOrdinal l) (lb : Rd_entry_d l b Q) (trW : M.TransitiveSet W) (last : Smem_d I b W V)
@@ -118,14 +118,9 @@ theorem cl_history_filtration_inside_l
     exact ⟨i,A,ia,(pull ia it).mpr ⟨yt,x,xy⟩⟩
 
 /-- 原行的内部计数图传给每个末端序数像，得到可直接用于共同 club 的源内滤过。 -/
-theorem cl_history_filtration_counted_inside_l
-    {ω z c X R κ J P α T Q G H l b W V j Θ e E L : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
-    (a : Co_trans_history_d Z ω z c κ J α T Q G H) (hα : M.SuccessorOf α l)
-    (lim : M.IsLimitOrdinal l) (lb : Rd_entry_d l b Q) (trW : M.TransitiveSet W) (last : Smem_d I b W V)
-    (zj : It_map_d G z l j) (κΘ : Rd_entry_d κ Θ j) (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (K : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
-    (wE : M.mem W E) (jE : M.mem j E) (ωE : M.mem ω E) (lE : M.mem l E)
+theoremₛ cl_history_filtration_counted_inside_l
+    ..
+    (hw zero root a hα lim lb trW last zj κΘ trE srcE K wE jE) (ωE : M.mem ω E) (lE : M.mem l E)
     (own : ∀ i d Y S f, Rd_entry_d i d Q → M.TransitiveSet Y → Smem_d I d Y S →
       It_map_d G i l f → M.mem Y E ∧ M.mem f E)
     (count : ∀ i d Y S, M.mem i l → Rd_entry_d i d Q → Smdl_d I d Y S →
@@ -191,18 +186,10 @@ theorem cl_history_filtration_counted_inside_l
 
 /-- 将原末腿像与指定满射的初段像放在同一个弱工作模型中比较。
     同一 club 还封闭于任意给定的实际序数值表。 -/
-theorem cl_history_filtration_club_inside_l
-    {ω z c X R κ J P α T Q G H l b W V j Θ e E L β p : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
-    (a : Co_trans_history_d Z ω z c κ J α T Q G H) (hα : M.SuccessorOf α l)
-    (lim : M.IsLimitOrdinal l) (lb : Rd_entry_d l b Q) (trW : M.TransitiveSet W) (last : Smem_d I b W V)
-    (zj : It_map_d G z l j) (κΘ : Rd_entry_d κ Θ j) (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (K : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
-    (wE : M.mem W E) (jE : M.mem j E) (ωE : M.mem ω E) (lE : M.mem l E) (pE : M.mem p E)
-    (own : ∀ i d Y S f, Rd_entry_d i d Q → M.TransitiveSet Y → Smem_d I d Y S →
-      It_map_d G i l f → M.mem Y E ∧ M.mem f E)
-    (count : ∀ i d Y S, M.mem i l → Rd_entry_d i d Q → Smdl_d I d Y S →
-      ∃ f, M.mem f E ∧ M.IsSetInjectionFromTo I f Y ω)
+theoremₛ cl_history_filtration_club_inside_l
+    {ω z c X R κ J P α T Q G H l b W V j Θ e E L β p}
+    (hw zero root a hα lim lb trW last zj κΘ trE srcE K wE jE ωE lE) (pE : M.mem p E)
+    (own count)
     (βW : ∀ y, M.mem y β ↔ M.mem y W ∧ M.IsOrdinal y) (pf : Fn0_d l β p)
     (onto : ∀ y, M.mem y β → ∃ i, Rd_entry_d i y p) :
     let N := smdl_structure_l I (R := L) srcE.1.2.1

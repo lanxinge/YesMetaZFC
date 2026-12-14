@@ -21,20 +21,20 @@ noncomputable def nodeTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest
 
-theorem nodeTest_checked : nodeTest.checked = ObjectProofNode.checked ReducedAxiomNumber.localTest.checked :=
+theoremₛ nodeTest_checked : nodeTest.checked = ObjectProofNode.checked ReducedAxiomNumber.localTest.checked :=
   ObjectProofNode.localTest_checked intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest
 
-private theorem node_sound (code : Nat) (h : nodeTest.checked code = true) :
+private theoremₛ node_sound (code : Nat) (h : nodeTest.checked code = true) :
     ProofTreeCode.localCheck ReducedProofTree.decoder code = true := by
   rw [nodeTest_checked] at h
   refine_balance [ObjectProofNode.checked_sound ReducedProofTree.codec]
   intro packet output hPacket
   exact (ReducedAxiomNumber.checked_iff packet output).mp (by simpa using hPacket)
 
-private theorem node_accept {free : SetContext} {formula : SetOpenFormula free}
+private theoremₛ node_accept {free : SetContext} {formula : SetOpenFormula free}
     (proof : ProofCertificate ReducedAxioms.axiomPresentation free formula) :
     nodeTest.checked (ProofTreeCode.encode ReducedProofTree.codec proof) = true := by
   rw [nodeTest_checked]
@@ -61,6 +61,6 @@ noncomputable def rowTest : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory :=
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity nodeTest
 
-theorem graph_condition : presentation.graph.condition = ObjectProofTree.template rowTest.condition := rfl
+theoremₛ graph_condition : presentation.graph.condition = ObjectProofTree.template rowTest.condition := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProofPresentation

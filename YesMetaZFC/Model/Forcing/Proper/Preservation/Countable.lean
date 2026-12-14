@@ -22,7 +22,7 @@ local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
 /-- 对每个旧集合，共尾度等于 ω 在 proper 扩张前后精确等价。 -/
-theorem proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
+theoremₛ proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) :
@@ -56,10 +56,8 @@ theorem proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω B 
       image_injection_l (hEN := hE.1) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
 
 /-- 旧共尾度大于 ω 时，每个新可数子集都有严格的旧序数界；无需目标序数正则。 -/
-theorem proper_countable_bounded_l {ω b α cf} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
-    (e : M.Domain → (E).Domain) (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    (hcf : M.IsCofinality I cf α) (hωcf : M.mem ω cf) {Y : (E).Domain}
+theoremₛ proper_countable_bounded_l {ω b α cf} (hω hPr hb e he hv)
+    (hcf : M.IsCofinality I cf α) (hωcf : M.mem ω cf) {Y}
     (hY : (E).MemberSubset Y (e α)) (hc : (E).CardinalLessOrEqual J Y (e ω)) :
     ∃ β, M.mem β α ∧ (E).MemberSubset Y (e β) := by
   obtain_dep ⟨A, hAα, hAc, hYA⟩ := proper_set_cover_l O hZFC hU hω hPr hb e hv hY hc
@@ -91,12 +89,12 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include O
 
 /-- 旧集合到旧 ω 的实际单射力迫，必已由地模型中的可数性见证实现。 -/
-theorem proper_injection_reflect_l {ω b X t w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
+theoremₛ proper_injection_reflect_l {ω b X t w f p} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z)
     (hb : M.mem b B) (hp : Below_d M B R z p b) (ht : Check_d M b X t) (hw : Check_d M b ω w)
     (hf : Inj_name_d M B R z p t w f) : M.CardinalLessOrEqual I X ω := by
   obtain_dep ⟨q, hqp, A, s, _, ha, hs, h⟩ := proper_name_cover_l O hZFC hω hPr hb hp ht hw hf
   have hXA := check_cover_reflect_l O hZF hb ht hs (below_trans_l O hb hqp hp) h
-  obtain_dep ⟨g, hg⟩ := ZF.exists_inclusionInjection hZF I hXA
+  obtainₛ g, hg := ⟪X ↪ A⟫ using I via hXA
   obtain_dep ⟨j, hj⟩ := ha
   balance [ZF.exists_compositionInjection hZF]
 
@@ -121,7 +119,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem proper_countable_reflect_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
+theoremₛ proper_countable_reflect_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
     (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     (hc : (E).CardinalLessOrEqual J (e X) (e ω)) : M.CardinalLessOrEqual I X ω := by
   obtain_dep ⟨F, hF⟩ := hc
@@ -146,7 +144,7 @@ theorem proper_countable_reflect_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d
     ⟨htn, hwn, hfn, hforce'⟩
 
 /-- 一次构造规范嵌入，所有旧集合同时满足可数性的精确双向对应。 -/
-theorem proper_countable_l {ω b} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b) :
+theoremₛ proper_countable_l .. (hω hPr hb) :
     ∃ e : M.Domain → (E).Domain,
       (∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧ Function.Injective e ∧
@@ -160,10 +158,9 @@ theorem proper_countable_l {ω b} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R 
   exact ⟨e F, image_injection_l (hEN := extension_ext_l O hZF hU) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
 
 /-- 地模型的第一不可数序数，在每个 proper 泛型扩张中仍恰好是第一不可数序数。 -/
-theorem proper_omega_one_l {ω b κ} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
+theoremₛ proper_omega_one_l {ω b κ} (hω hPr hb e) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) (hκ : M.IsHartogsNumber I κ ω) :
+    (hv) (hκ : M.IsHartogsNumber I κ ω) :
     (E).IsHartogsNumber J (e κ) (e ω) := by
   have hE := preserves_zf_l O hZF hU
   refine_balance [ZF.hartogs_bound_l, image_ordinal_l, hZF.1, internal_foundation_l, hκ.1]
@@ -175,8 +172,7 @@ theorem proper_omega_one_l {ω b κ} (hω : M.IsOmega ω) (hPr : Proper_d I ω B
       (proper_countable_reflect_l O hZFC hU hω hPr hb e hv hc)
 
 /-- 规范嵌入、ZFC、ω₁、可数覆盖及可数共尾性保持一次装配。 -/
-theorem proper_extension_l {ω b κ} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
-    (hκ : M.IsHartogsNumber I κ ω) : (E).Models ZFC ∧ ∃ e : M.Domain → (E).Domain,
+theoremₛ proper_extension_l .. (hω hPr hb hκ) : (E).Models ZFC ∧ ∃ e : M.Domain → (E).Domain,
       (∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧ Function.Injective e ∧
       (E).IsOmega (e ω) ∧ (E).IsHartogsNumber J (e κ) (e ω) ∧

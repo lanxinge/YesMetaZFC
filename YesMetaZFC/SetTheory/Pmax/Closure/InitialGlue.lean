@@ -10,18 +10,18 @@ noncomputable def Cl_initial_d (A D T : M.Domain) : Prop :=
   M.MemberSubset A D ∧ ∀ x, M.mem x A → ∀ y, M.mem y D → Rd_entry_d y x T → M.mem y A
 
 /-- 用原集合相交取出一个非空初段，再把其中的极小元读为整个给定子集的极小元。 -/
-theorem cl_initial_wf_l (K : M.Models KP) {D T : M.Domain}
+theoremₛ cl_initial_wf_l (K : M.Models KP) {D T}
     (cover : ∀ x, M.mem x D → ∃ A, M.mem x A ∧ Cl_initial_d A D T ∧ Wf_rel_d A T) : Wf_rel_d D T := by
   rintro U sub ⟨x,xU⟩
   obtain_dep ⟨A,xA,initial,wf⟩ := cover x (sub x xU)
-  obtain ⟨B,cap⟩ := KP.intersection_exists_d K U A
+  obtainₛ B, cap := ⟪z ∈ U | z ∈ A⟫
   obtain_dep ⟨y,yB,min⟩ := wf B (fun z zB => ((cap z).mp zB).2) ⟨x,(cap x).mpr ⟨xU,xA⟩⟩
   obtain ⟨yU,yA⟩ := (cap y).mp yB
   exact ⟨y,yU,fun z zU zy => min z ((cap z).mpr ⟨zU,by balance [initial.2, sub]⟩) zy⟩
 
 /-- 给定实际共尾初段及其序型集合，整个关系坍塌到这些序型的并。
     每个小塌缩都由较大塌缩的实际图限制得到。 -/
-theorem cl_initial_union_l (K : M.Models KP) (sep : Sep_schema_d M) {D T W Θ : M.Domain}
+theoremₛ cl_initial_union_l (K) (sep : Sep_schema_d M) {D T W Θ}
     (linear : ∀ x, M.mem x D → ∀ y, M.mem y D → x = y ∨ Rd_entry_d x y T ∨ Rd_entry_d y x T)
     (cover : ∀ x, M.mem x D → ∃ A θ F, M.mem x A ∧ M.mem θ W ∧ Cl_initial_d A D T ∧ Wc_iso_d A T θ F)
     (all : ∀ θ, M.mem θ W → ∃ A F, Cl_initial_d A D T ∧ Wc_iso_d A T θ F)

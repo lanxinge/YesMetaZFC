@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 任意添加量名称产生的规范 Cohen 偏序，在每个正条件上被迫 CCC。 -/
-theorem cohen_names_ccc_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
+theoremₛ cohen_names_ccc_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     (hκ : Name_d M B κ)
     (h : Cohen_names_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R z κ A T t)
@@ -49,7 +49,7 @@ theorem cohen_names_ccc_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC : M.
     (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p).mp ((forces_bind_l hZF.1 ψ j ρ p).mp hc)
 
 /-- 现有 Cohen 原公式规则满足真实 CCC 名称后继规格。 -/
-theorem cohen_rule_ccc_l (hZFC : M.Models ZFC) (ρ : Env M 1) :
+theoremₛ cohen_rule_ccc_l (hZFC) (ρ : Env M 1) :
     Row_ccc_rule_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) cohen_rule_s ρ := by
   let hZF := ZFC.models_zf_l hZFC
@@ -65,7 +65,7 @@ theorem cohen_rule_ccc_l (hZFC : M.Models ZFC) (ρ : Env M 1) :
     by balance [cohen_names_ccc_l hStage.order, hStage.base] , hNext⟩
 
 /-- 只给内部序数长度与添加量，自动构造有限支撑 Cohen 迭代及每个阶段的 CCC。 -/
-theorem cohen_iteration_ccc_l (hZFC : M.Models ZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal α) :
+theoremₛ cohen_iteration_ccc_l (hZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal α) :
     ∃ ω e F H, M.IsOmega ω ∧ Row_iteration_d
       (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) false ω e cohen_rule_s
       (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) α F H ∧
@@ -73,8 +73,8 @@ theorem cohen_iteration_ccc_l (hZFC : M.Models ZFC) (κ : M.Domain) {α} (hα : 
         (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
-  obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  obtainₛ e, he := ⟪∅[M]⟫
   obtain_dep ⟨F, H, h, hc⟩ := row_iteration_ccc_exists_l hZFC hω he hα
     (cohen_rule_l hZF hω false ρ) (cohen_rule_ccc_l hZFC ρ)
   exact_pack ⟨ω, e, F, H, hω, h, hc⟩

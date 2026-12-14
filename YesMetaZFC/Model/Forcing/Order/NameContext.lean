@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Nr_tree_d.decode_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S q : M.Domain}
+theoremₛ Nr_tree_d.decode_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S q}
     (tree : Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S)
     (hw : M.IsOmega ω) (fq : M.IsSetFunctionFromTo I q ω Y) (branch : Branch_d F S q) :
     ∃ x h t z s u v w e f, Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w ∧
@@ -54,8 +54,8 @@ theorem Nr_tree_d.decode_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh
     by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     by balance [fn0_of_function_l] ,base,se,sf,checks⟩
 
-theorem Nr_tree_d.of_data_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S x s u v w e f : M.Domain}
-    (tree : Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S)
+theoremₛ Nr_tree_d.of_data_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S x s u v w e f}
+    (tree)
     (fx : Fn0_d ω ω x) (fs : Fn0_d ω A s) (fu : Fn0_d ω ω u) (fv : Fn0_d ω ω v) (fw : Fn0_d ω ω w)
     (branch : Branch_d F₀ A₀ s) (se : Fseq_recode_d I de s e) (sf : Fseq_recode_d I df s f)
     (run : Nr_at_d ω X Q T ω e f x u v w) :
@@ -92,7 +92,7 @@ structure Nr_link_d {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r
   tree : Nr_tree_d hZF ω X Q T Y F A de df Z' W' H a' b' c' d' l' r' Y' dx dh F' S
   projections : Jt_projection_d hZF a c d ds hg lg de df
 
-theorem nr_link_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A : M.Domain}
+theoremₛ nr_link_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A}
     (hw : M.IsOmega ω)
     (joint : Jt_tree_d hZF ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) (T : M.Domain) :
     ∃ de df Z' W' H a' b' c' d' l' r' Y' dx dh F' S, Nr_link_d hZF joint T de df Z' W' H a' b' c' d' l' r' Y' dx dh F' S := by

@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 第一投影以下包含全部内部自然数。任何更低的序数截面只含内部有限子集。 -/
-theorem ja_pr1_omega_l (Z : M.Models ZF) {ω A α c C ρ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_pr1_omega_l (Z : M.Models ZF) {ω A α c C ρ} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) :
     M.MemberSubset ω ρ := by
   let k := ZF.modelsKP Z
@@ -33,9 +33,8 @@ theorem ja_pr1_omega_l (Z : M.Models ZF) {ω A α c C ρ : M.Domain} (hw : M.IsO
   · exact hρ.1.transitive ω lt
 
 /-- 后继截面的新子集若只多出最高位，仍可由低一截面的子集在原层内恢复。 -/
-theorem ja_pr1_limit_l (Z : M.Models ZF) {ω A α c C ρ : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) : M.IsLimitOrdinal ρ := by
+theoremₛ ja_pr1_limit_l (Z) .. (hw oa hC) (sub : M.MemberSubset ρ C)
+    (hρ) : M.IsLimitOrdinal ρ := by
   let k := ZF.modelsKP Z
   rcases hρ.1.classify k.1 with empty | ⟨β, ob, hs⟩ | lim
   · obtain_dep ⟨e, _, ew⟩ := hw.1.1
@@ -73,32 +72,28 @@ set_predicate Ra_mc_d / ra_mc_m (ω c C ρ p Q) in M using k, k.1 :=
   ⟪∀ q, q ∈ Q ↔ Ra_mc_row_d(ω, c, C, ρ, p, q)⟫
 
 /-- 主码是原背景中由真实内部公式及内部有限赋值定义的集合。 -/
-theorem ra_mc_exists_l (Z : M.Models ZF) {ω c C ρ p : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ ra_mc_exists_l (Z) {ω c C ρ p} (hw) :
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I Z hw ρ
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct Z I ω S
-  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct Z I ρ P
-  let φ : UnarySchema 5 := { code := closedₛ ra_mc_row_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let σ : Env M 5 := ⟨fun i => [p, ρ, C, c, ω].get i, fun _ => C⟩
-  have sat q : φ.denote σ q ↔ Ra_mc_row_d k ω c C ρ p q := by
-    simp only [φ, schema_read, ra_mc_row_sat_l k Z.1]; rfl
-  obtain_dep ⟨Q, hQ⟩ := ZF.separation_exists_d Z φ σ T
-  refine ⟨Q, fun q => ((hQ q).trans (and_congr_right fun _ => sat q)).trans ⟨And.right, ?_⟩⟩
+  obtainₛ P, hP := ⟪ω × S⟫ using I
+  obtainₛ T, hT := ⟪ρ × P⟫ using I
+  obtainₛ Q, hQ := ⟪q ∈ T | Ra_mc_row_d(ω, c, C, ρ, p, q)⟫
+  refine ⟨Q, fun q => (hQ q).trans ⟨And.right, ?_⟩⟩
   intro h
   have row := h
   obtain_dep ⟨x, t, j, s, tag, key, hx, hs, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := row
   have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
   exact ⟨(hT q).mpr ⟨x, hx, t, (hP t).mpr ⟨j, jw, s, (hS s).mpr hs, key⟩, tag⟩, h⟩
 
-theorem Ra_mc_d.unique_l (k : M.Models KP) {ω c C ρ p Q T : M.Domain}
+theoremₛ Ra_mc_d.unique_l (k : M.Models KP) {ω c C ρ p Q T}
     (h : Ra_mc_d k ω c C ρ p Q) (g : Ra_mc_d k ω c C ρ p T) : Q = T :=
   k.1.eq_of_same_members Q T fun q => (h q).trans (g q).symm
 
 /-- 每个合法编号的截面精确恢复原内部 Σ₁ 式的真值。 -/
-theorem Ra_mc_d.section_l (Z : M.Models ZF) {ω c C ρ p Q t j s b a n F r i z x : M.Domain}
-    (hw : M.IsOmega ω) (h : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q)
+theoremₛ Ra_mc_d.section_l (Z) {ω c C ρ p Q t j s b a n F r i z x}
+    (hw) (h : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q)
     (key : KPair_d M t j s) (bw : M.mem b ω) (hs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ)
     (iw : M.mem i ω) (idx : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) z i j)
     (num : Sc_num_d (kp_pair_l (ZF.modelsKP Z)) ω a z)
@@ -118,11 +113,10 @@ theorem Ra_mc_d.section_l (Z : M.Models ZF) {ω c C ρ p Q t j s b a n F r i z x
     exact ⟨q, tag, (h q).mpr ⟨x, t, j, s, tag, key, hx, ⟨b, bw, hs⟩, z, i, a, n, F, r, iw, idx, num, ha, ht⟩⟩
 
 /-- 如果主码属于原层，则每个由有限投影实参定义的截面都属于原层。 -/
-theorem Ra_mc_d.subset_mem_l (Z : M.Models ZF) {ω A α c C ρ p Q b s a n F r i D : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (pC : M.mem p C)
-    (sub : M.MemberSubset ρ C) (h : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q) (qC : M.mem Q C)
-    (bw : M.mem b ω) (hs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ)
-    (iw : M.mem i ω) (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r)
+theoremₛ Ra_mc_d.subset_mem_l (Z) {ω A α c C ρ p Q b s a n F r i D}
+    (hw oa hC) (pC : M.mem p C)
+    (sub h) (qC : M.mem Q C)
+    (bw hs iw ha)
     (spec : ∀ x, M.mem x D ↔ M.mem x ρ ∧ Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C p a i s x) :
     M.mem D C := by
   let k := ZF.modelsKP Z
@@ -139,8 +133,8 @@ theorem Ra_mc_d.subset_mem_l (Z : M.Models ZF) {ω A α c C ρ p Q b s a n F r i
   have tC := cl .opair j s j jC sC jC t (rd_opair_value_l Z.1 key)
   exact cl .fiber Q t Q qC tC qC D (fun x => (spec x).trans (h.section_l Z hw key bw hs iw idx num ha).symm)
 
-theorem Ra_p1_d.master_l (Z : M.Models ZF) {ω A α c C ρ p : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
+theoremₛ Ra_p1_d.master_l (Z) {ω A α c C ρ p}
+    (hw oa hC sub)
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) :
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q ∧ ¬ M.mem Q C := by
   let I := kp_pair_l (ZF.modelsKP Z)

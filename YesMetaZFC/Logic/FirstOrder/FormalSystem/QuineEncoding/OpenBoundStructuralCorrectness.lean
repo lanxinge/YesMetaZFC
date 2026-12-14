@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 /-! ## scope -/
 
-private theorem term_open_bound_scope
+private theoremₛ term_open_bound_scope
     (depth replacement source target : SetOpenTerm [])
     (hReplacement : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_codeₘ(replacement))
@@ -37,12 +37,11 @@ private theorem term_open_bound_scope
         depth (numₘ(0)) replacement source target := by
   derive_prop
 
-private theorem term_list_open_bound_scope
+private theoremₛ term_list_open_bound_scope
     (depth length replacement source target : SetOpenTerm [])
     (hLength : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       length ∈ₘ ωₘ)
-    (hReplacement : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      term_codeₘ(replacement))
+    (hReplacement)
     (hSource : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_list_code_atₘ(Sₘ(depth), length, source))
     (hTarget : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -66,8 +65,8 @@ private theorem term_list_open_bound_scope
   derive_prop
 
 
-private theorem term_open_bound_free_shape
-    (depth replacement : SetOpenTerm []) (index : Nat) :
+private theoremₛ term_open_bound_free_shape
+    (depth replacement) (index : Nat) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
         (syntax_code_kind_term .term)
@@ -90,8 +89,8 @@ private theorem term_open_bound_free_shape
     derive_prop
 
 
-private theorem term_open_bound_bound_preserve_shape
-    (depth replacement : SetOpenTerm []) (index : Nat)
+private theoremₛ term_open_bound_bound_preserve_shape
+    (depth replacement index)
     (hIndexDepth : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       (numₘ(index) : SetOpenTerm []) ∈ₘ depth)
     (hIndexSuccessor : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -117,8 +116,8 @@ private theorem term_open_bound_bound_preserve_shape
     derive_prop
 
 
-private theorem term_open_bound_bound_hit_shape
-    (depth replacement : SetOpenTerm [])
+private theoremₛ term_open_bound_bound_hit_shape
+    (depth replacement)
     (hDepthSuccessor : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       depth ∈ₘ Sₘ(depth)) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -142,10 +141,10 @@ private theorem term_open_bound_bound_hit_shape
     derive_prop
 
 
-private theorem quote_term_open_bound_last_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ} {prefixContext : SortContext σ}
-    {sort resultSort : σ.SortSymbol}
+private theoremₛ quote_term_open_bound_last_of_shape
+    {σ} [QuotationNumbering σ]
+    {free} {prefixContext}
+    {sort resultSort}
     (replacement : Term σ [] free sort)
     (term : Term σ (prefixContext ++ [sort]) free resultSort)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -186,11 +185,11 @@ private theorem quote_term_open_bound_last_of_shape
   · balance [term_open_bound_scope]
   · exact hShape
 
-private theorem quote_arguments_open_bound_last_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ} {prefixContext : SortContext σ}
-    {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
-    (replacement : Term σ [] free sort)
+private theoremₛ quote_arguments_open_bound_last_of_shape
+    {σ} [QuotationNumbering σ]
+    {free} {prefixContext}
+    {sort} {sorts}
+    (replacement)
     (arguments : Arguments σ (prefixContext ++ [sort]) free sorts)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -230,11 +229,11 @@ private theorem quote_arguments_open_bound_last_of_shape
   · balance [term_list_open_bound_scope, finite_numeral_mem_expression]
   · exact hShape
 
-private theorem quote_bound_variable_open_bound_last
+private theoremₛ quote_bound_variable_open_bound_last
     {σ : Signature} [QuotationNumbering σ]
     {free : SortContext σ} {prefixContext : SortContext σ}
     {sort resultSort : σ.SortSymbol}
-    (replacement : Term σ [] free sort)
+    (replacement)
     (entry : Variable (prefixContext ++ [sort]) resultSort) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -278,11 +277,11 @@ private theorem quote_bound_variable_open_bound_last
         (numₘ(prefixContext.length))
         (quote_term replacement : SetOpenTerm []) hDepthSuccessor
 
-private theorem quote_free_variable_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ} {prefixContext : SortContext σ}
-    {sort resultSort : σ.SortSymbol}
-    (replacement : Term σ [] free sort) (entry : Variable free resultSort) :
+private theoremₛ quote_free_variable_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free} {prefixContext}
+    {sort resultSort}
+    (replacement) (entry : Variable free resultSort) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -306,12 +305,11 @@ private theorem quote_free_variable_open_bound_last
 mutual
 
 /-- 项 quotation 与 bound 尾槽闭项实例化交换。 -/
-theorem quote_term_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ} {prefixContext : SortContext σ}
-    {sort resultSort : σ.SortSymbol}
-    (replacement : Term σ [] free sort)
-    (term : Term σ (prefixContext ++ [sort]) free resultSort) :
+theoremₛ quote_term_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free} {prefixContext}
+    {sort resultSort}
+    (replacement term) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -363,10 +361,10 @@ theorem quote_term_open_bound_last
               ih
 
 /-- 参数列 quotation 与 bound 尾槽闭项实例化交换。 -/
-theorem quote_arguments_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ} {prefixContext : SortContext σ}
-    {introduced : σ.SortSymbol} {sorts : List σ.SortSymbol}
+theoremₛ quote_arguments_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free} {prefixContext}
+    {introduced} {sorts}
     (replacement : Term σ [] free introduced)
     (arguments : Arguments σ (prefixContext ++ [introduced]) free sorts) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]

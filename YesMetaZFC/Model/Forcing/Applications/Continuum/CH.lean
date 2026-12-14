@@ -18,18 +18,18 @@ universe u
 variable (M : SetTheory.Structure.{u})
 
 /-- 自动装配塌缩偏序；其每个地模型泛型扩张都满足原 ZFC＋CH。 -/
-theorem ch_forcing_l (hZFC : M.Models ZFC) :
+theoremₛ ch_forcing_l (hZFC : M.Models ZFC) :
     ∃ B R, Cond_order_d M B R B ∧ (∃ p, M.mem p B ∧ p ≠ B) ∧
       ∀ U, Generic_d M B R B U →
         (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models (ZFC_CH kpair_convention_l) := by
   let hZF := ZFC.models_zf_l hZFC
   let J := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF J ω
-  obtain ⟨A, hA⟩ := ZF.exists_powerSet hZF ω
+  obtainₛ A, hA := ⟪𝒫(ω)⟫
   obtain_dep ⟨B, R, hB, hR, O, hc⟩ := collapse_closed_l M hZFC hω κ A
   have hD := closed_distributive_l O hZF (ZFC.dc_l J hZFC hω) hω hc
-  obtain ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ o, ho := ⟪∅[M]⟫
   have hoB := (hB o).mpr (coll_empty_l J ho)
   refine ⟨B, R, O, ⟨o, hoB, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hoB)⟩, fun U hU => ?_⟩
   let E := extension_l M hZF B R B U
@@ -70,7 +70,7 @@ theorem ch_forcing_l (hZFC : M.Models ZFC) :
     balance [Iff.mpr, ch_sat_l, hE.1]
 
 /-- 从任意可数地模型自动构造偏序、泛型滤子及 ZFC＋CH 扩张。 -/
-theorem ch_extension_l (hZFC : M.Models ZFC)
+theoremₛ ch_extension_l (hZFC)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ B R U, Cond_order_d M B R B ∧ Generic_d M B R B U ∧
       (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models
@@ -80,7 +80,7 @@ theorem ch_extension_l (hZFC : M.Models ZFC)
   exact_pack ⟨B, R, U, O, hU, hCH U hU⟩
 
 /-- 实际 ZFC＋CH 力迫模型：地模型来自原小图模型的可数初等子结构。 -/
-theorem ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_CH kpair_convention_l) := by
+theoremₛ ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_CH kpair_convention_l) := by
   obtain_dep ⟨M, hZFC, _, e, he⟩ := countable_ground_l
   obtain_dep ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
   exact ⟨extension_l M (ZFC.models_zf_l hZFC) B R B U, hCH⟩

@@ -4,7 +4,7 @@ import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
 import YesMetaZFC.Model.Forcing.Order.NameContext
 import YesMetaZFC.Model.Forcing.Order.QueryTree
 import YesMetaZFC.Model.SetTheory.Reflection.SkolemWitnessTree
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际树字母、投影图和登记列的有限公式
 
@@ -31,7 +31,7 @@ set_predicate Jt_letters_check_d / jt_letters_m (ω A B Z W Y a b c d l r) in M 
     Formula.satisfies_isFunctionFromTo_iff(r, W, ω) ∧ cl_pair_read_sat_l(Z, c, d) ∧
     cl_pair_read_sat_l(W, l, r) ∧ cl_pair_read_sat_l(Y, a, b)⟫
 
-theorem jt_letters_sat_l {n} (ρ : Env M n) (ω A B Z W Y a b c d l r : Term n) :
+theoremₛ jt_letters_sat_l {n} (ρ : Env M n) (ω A B Z W Y a b c d l r : Term n) :
     Formula.satisfies ρ (jt_letters_m ω A B Z W Y a b c d l r) ↔
       Jt_letters_d hZF (ω.eval ρ) (A.eval ρ) (B.eval ρ) (Z.eval ρ) (W.eval ρ) (Y.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) := by
   rw [jt_letters_read_l hZF]
@@ -42,7 +42,7 @@ set_predicate Nr_letters_check_d / nr_letters_m (ω A Z W H a b c d l r Y dx dh)
     Formula.satisfies_isFunctionFromTo_iff(dx, Y, ω) ∧ Formula.satisfies_isFunctionFromTo_iff(dh, Y, H) ∧
     cl_pair_read_sat_l(Y, dx, dh)⟫
 
-theorem nr_letters_sat_l {n} (ρ : Env M n) (ω A Z W H a b c d l r Y dx dh : Term n) :
+theoremₛ nr_letters_sat_l .. (ρ) (ω A Z W H a b c d l r Y dx dh : Term n) :
     Formula.satisfies ρ (nr_letters_m ω A Z W H a b c d l r Y dx dh) ↔
       Nr_letters_d hZF (ω.eval ρ) (A.eval ρ) (Z.eval ρ) (W.eval ρ) (H.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (Y.eval ρ) (dx.eval ρ) (dh.eval ρ) := by
   rw [nr_letters_read_l hZF]
@@ -52,7 +52,7 @@ set_predicate Jt_projection_check_d / jt_projection_m (a c d ds hg lg de df) in 
   ⟪∃ s p g, fseq_recode_sat_l(c, a, s) ∧ fseq_recode_sat_l(ds, s, de) ∧ fseq_recode_sat_l(d, a, p) ∧
     fseq_recode_sat_l(hg, p, g) ∧ fseq_recode_sat_l(lg, g, df)⟫
 
-theorem jt_projection_sat_l {n} (ρ : Env M n) (a c d ds hg lg de df : Term n) :
+theoremₛ jt_projection_sat_l .. (ρ) (a c d ds hg lg de df : Term n) :
     Formula.satisfies ρ (jt_projection_m a c d ds hg lg de df) ↔
       Jt_projection_d hZF (a.eval ρ) (c.eval ρ) (d.eval ρ) (ds.eval ρ) (hg.eval ρ) (lg.eval ρ) (de.eval ρ) (df.eval ρ) := by
   simp only [jt_projection_read_l hZF, Jt_projection_check_d, Jt_projection_d]
@@ -60,7 +60,7 @@ theorem jt_projection_sat_l {n} (ρ : Env M n) (a c d ds hg lg de df : Term n) :
 set_predicate Jt_params_check_d / jt_params_m (ω X Q T C) in M satisfies jt_params_read_l :=
   ⟪fn0_sat_l(ω, X, C) ∧ (∃ i, rd_entry0_sat_l(i, Q, C)) ∧ (∃ i, rd_entry0_sat_l(i, T, C))⟫
 
-theorem jt_params_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X Q T C : Term n) :
+theoremₛ jt_params_sat_l (hE : Extensional M) .. (ρ) (ω X Q T C : Term n) :
     Formula.satisfies ρ (jt_params_m ω X Q T C) ↔ Jt_params_d (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (C.eval ρ) := by
   rw [jt_params_read_l hE]
   constructor <;> rintro ⟨f,q,t⟩ <;> exact ⟨f,q,t⟩
@@ -85,7 +85,7 @@ set_predicate Sh_tree_check_d / sh_tree_m (ω c X R u C L T E K Q D J Y d h F A)
     Formula.satisfies_isFunctionFromTo_iff(h, Y, ω) ∧ cl_pair_read_sat_l(Y, d, h) ∧
     fseq_space_sat_l(ω, Y, F) ∧ tree_sat_l(F, A) ∧ (∀ p, p ∈ A ↔ cl_word_sat_l(ω, X, T, J, K, Y, d, h, p))⟫
 
-theorem sh_tree_sat_l {n} (ρ : Env M n) (ω c X R u C L T E K Q D J Y d h F A : Term n) :
+theoremₛ sh_tree_sat_l {n} (ρ : Env M n) (ω c X R u C L T E K Q D J Y d h F A : Term n) :
     Formula.satisfies ρ (sh_tree_m ω c X R u C L T E K Q D J Y d h F A) ↔
       Sh_tree_d hZF (ω.eval ρ) (c.eval ρ) (X.eval ρ) (R.eval ρ) (u.eval ρ) (C.eval ρ) (L.eval ρ) (T.eval ρ) (E.eval ρ) (K.eval ρ) (Q.eval ρ) (D.eval ρ) (J.eval ρ) (Y.eval ρ) (d.eval ρ) (h.eval ρ) (F.eval ρ) (A.eval ρ) := by
   rw [sh_tree_read_l hZF]
@@ -98,7 +98,7 @@ set_predicate Gn_tree_check_d / gn_tree_m (ω X Q T Z Y d h l r F A) in M using 
     cl_pair_read_sat_l(Z, l, r) ∧ cl_pair_read_sat_l(Y, d, h) ∧ fseq_space_sat_l(ω, Y, F) ∧
     tree_sat_l(F, A) ∧ (∀ p, p ∈ A ↔ gn_word_sat_l(ω, X, Q, T, Y, d, h, l, r, p))⟫
 
-theorem gn_tree_sat_l {n} (ρ : Env M n) (ω X Q T Z Y d h l r F A : Term n) :
+theoremₛ gn_tree_sat_l .. (ρ) (ω X Q T Z Y d h l r F A : Term n) :
     Formula.satisfies ρ (gn_tree_m ω X Q T Z Y d h l r F A) ↔
       Gn_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (Z.eval ρ) (Y.eval ρ) (d.eval ρ) (h.eval ρ) (l.eval ρ) (r.eval ρ) (F.eval ρ) (A.eval ρ) := by
   rw [gn_tree_read_l hZF]
@@ -111,7 +111,7 @@ set_predicate Jt_tree_check_d / jt_tree_m (ω X Q C Ys Yg Zg Fs As Fg Ag ds dg h
     fseq_space_sat_l(ω, Yg, Fg) ∧ tree_sat_l(Fs, As) ∧ tree_sat_l(Fg, Ag) ∧ fseq_space_sat_l(ω, Y, F) ∧
     tree_sat_l(F, A) ∧ (∀ p, p ∈ A ↔ jt_word_sat_l(ω, Y, As, Ag, ds, dg, hg, lg, a, b, c, d, l, r, C, p))⟫
 
-theorem jt_tree_sat_l {n} (ρ : Env M n) (ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A : Term n) :
+theoremₛ jt_tree_sat_l .. (ρ) (ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A : Term n) :
     Formula.satisfies ρ (jt_tree_m ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) ↔
       Jt_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (C.eval ρ) (Ys.eval ρ) (Yg.eval ρ) (Zg.eval ρ) (Fs.eval ρ) (As.eval ρ) (Fg.eval ρ) (Ag.eval ρ) (ds.eval ρ) (dg.eval ρ) (hg.eval ρ) (lg.eval ρ) (Z.eval ρ) (W.eval ρ) (Y.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (F.eval ρ) (A.eval ρ) := by
   rw [jt_tree_read_l hZF]
@@ -123,7 +123,7 @@ set_predicate Nr_tree_check_d / nr_tree_m (ω X Q T A F₀ A₀ de df Z W H a b 
     fseq_space_sat_l(ω, A, F₀) ∧ tree_sat_l(F₀, A₀) ∧ fseq_space_sat_l(ω, Y, F) ∧ tree_sat_l(F, S) ∧
     (∀ p, p ∈ S ↔ nr_word_sat_l(ω, X, Q, T, Y, A₀, de, df, a, b, c, d, l, r, dx, dh, p))⟫
 
-theorem nr_tree_sat_l {n} (ρ : Env M n) (ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S : Term n) :
+theoremₛ nr_tree_sat_l .. (ρ) (ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S : Term n) :
     Formula.satisfies ρ (nr_tree_m ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S) ↔
       Nr_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (A.eval ρ) (F₀.eval ρ) (A₀.eval ρ) (de.eval ρ) (df.eval ρ) (Z.eval ρ) (W.eval ρ) (H.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (Y.eval ρ) (dx.eval ρ) (dh.eval ρ) (F.eval ρ) (S.eval ρ) := by
   rw [nr_tree_read_l hZF]
@@ -138,15 +138,14 @@ set_predicate qs_tree_native_d[φ] / qs_tree_m[φ] (X Q T σ ω a₀ Y de df a b
 
 end
 
-@[simp] theorem qs_tree_closed_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) 
+@[simp] theoremₛ qs_tree_closed_l {n} {φ} (hc : φ.FreeClosed) 
     (X Q T σ ω a₀ Y de df a b c d l r dx dh F S S' : Term n)
     (h0 : X.freeSupport = []) (h1 : Q.freeSupport = []) (h2 : T.freeSupport = []) (h3 : σ.freeSupport = []) (h4 : ω.freeSupport = []) (h5 : a₀.freeSupport = []) (h6 : Y.freeSupport = []) (h7 : de.freeSupport = []) (h8 : df.freeSupport = []) (h9 : a.freeSupport = []) (h10 : b.freeSupport = []) (h11 : c.freeSupport = []) (h12 : d.freeSupport = []) (h13 : l.freeSupport = []) (h14 : r.freeSupport = []) (h15 : dx.freeSupport = []) (h16 : dh.freeSupport = []) (h17 : F.freeSupport = []) (h18 : S.freeSupport = []) (h19 : S'.freeSupport = []) :
     (qs_tree_m φ X Q T σ ω a₀ Y de df a b c d l r dx dh F S S').FreeClosed := by
   simp -implicitDefEqProofs [qs_tree_m,Definitional.Formula.FreeClosed,hc,h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19]
 
-theorem qs_tree_sat_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    (ρ : Env M n) (X Q T σ ω a₀ Y de df a b c d l r dx dh F S S' : Term n)
-    {A F₀ A₀ Z W H : M.Domain}
+theoremₛ qs_tree_sat_l .. {φ} (hc ρ X Q T σ ω a₀ Y de df a b c d l r dx dh F S S')
+    {A F₀ A₀ Z W H}
     (base : Nr_tree_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) A F₀ A₀
       (de.eval ρ) (df.eval ρ) Z W H (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (Y.eval ρ) (dx.eval ρ) (dh.eval ρ) (F.eval ρ) (S.eval ρ)) :
     Formula.satisfies ρ (qs_tree_m φ X Q T σ ω a₀ Y de df a b c d l r dx dh F S S') ↔ Qs_tree_d hZF φ base (σ.eval ρ) (a₀.eval ρ) (S'.eval ρ) := by

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Name
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Stage.System
 import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.Model.Forcing.Iteration.Proper.SuccessorGeneric
@@ -33,7 +33,7 @@ set_predicate Row_pr_aux_d / row_pr_aux_m (α B R b D V x) in M :=
 
 
 /-- 每个实际被迫 proper 的后继都产生一个辅助码；整个构造只在对象 ZFC 中选择。 -/
-theorem row_pr_aux_exists_l (hZFC : M.Models ZFC) {α B R b D V}
+theoremₛ row_pr_aux_exists_l (hZFC : M.Models ZFC) {α B R b D V}
     (h : Row_stage_d M α B R b) (hp : Row_pr_next_d (M := M) α B R b D V) : ∃ x, Row_pr_aux_d (M := M) α B R b D V x := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -78,7 +78,7 @@ set_predicate Row_pr_family_formula_d / row_pr_family_m (δ F G b U) in M using 
     Formula.satisfies_isSuccessor_iff(y, x))) ∧ (∀ x y, entry_sat_l(x, y, U) →
     row_pr_pick_sat_l(F, G, b, x, y))⟫
 
-theorem row_pr_family_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+theoremₛ row_pr_family_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (δ F G b U : Term n) : Formula.satisfies ρ (row_pr_family_m δ F G b U) ↔
       Row_pr_family_d I (δ.eval ρ) (F.eval ρ) (G.eval ρ) (b.eval ρ) (U.eval ρ) := by
   simp only [row_pr_family_m, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
@@ -88,22 +88,16 @@ theorem row_pr_family_sat_l (I : kpair_convention_l.Interpretation M) (hE : Exte
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.function, h.domain, h.picks⟩⟩
 
 /-- 任意实际 proper 名称后继系统都有统一的内部辅助函数图。 -/
-theorem row_pr_family_l (hZFC : M.Models ZFC) {δ F G b}
+theoremₛ row_pr_family_l (hZFC : M.Models ZFC) {δ F G b}
     (h : Row_system_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) δ F G b)
     (hn : ∀ α β D V, M.SuccessorOf β α → Entry_d M β D F → Entry_d M β V G →
       ∃ B R, Entry_d M α B F ∧ Entry_d M α R G ∧ Row_pr_next_d (M := M) α B R b D V) :
     ∃ U, Row_pr_family_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) δ F G b U := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let θ : UnarySchema 1 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (Formula.isSuccessor .newest (.bound 1))) }
-  obtain_dep ⟨J, hJ⟩ := ZF.separation_exists_d hZF θ ⟨fun _ => δ, fun _ => δ⟩ δ
+  obtainₛ J, hJ := ⟪α ∈ δ | ∃ β ∈ δ, Formula.satisfies_isSuccessor_iff(β, α)⟫
   have mem α : M.mem α J ↔ ∃ β, M.mem β δ ∧ M.SuccessorOf β α := by
-    have ht : θ.denote (⟨fun _ => δ, fun _ => δ⟩ : Env M 1) α ↔ ∃ β, M.mem β δ ∧ M.SuccessorOf β α := by
-      simp only [schema_eval, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff]
-      rfl
-    exact (hJ α).trans ((and_congr_right fun _ => ht).trans
-      ⟨And.right, fun ⟨β, hβ, hβα⟩ => ⟨h.conditions.1.transitive β hβ α hβα.predecessor_mem, β, hβ, hβα⟩⟩)
+    exact (hJ α).trans ⟨And.right, fun ⟨β, hβ, hβα⟩ => ⟨h.conditions.1.transitive β hβ α hβα.predecessor_mem, β, hβ, hβα⟩⟩
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b
   let φ : BinarySchema 3 := { code := closedₛ row_pr_pick_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ α x : φ.denote ρ α x ↔ Row_pr_pick_d (M := M) F G b α x := readₛ row_pr_pick_sat_l hZF.1 _ _ _ _ _ _
@@ -119,7 +113,7 @@ theorem row_pr_family_l (hZFC : M.Models ZFC) {δ F G b}
   exact ⟨U, hU.1, fun α => (hU.2.1 α).symm.trans (mem α), fun α x hx => (hφ α x).mp (hu α x hx)⟩
 
 /-- 实际阶段函数的单值性使所选辅助码同时适用于该后继的任意给定解码。 -/
-theorem row_pr_pick_resolve_l (hE : Extensional M) {F G b α β B R D V x}
+theoremₛ row_pr_pick_resolve_l (hE) {F G b α β B R D V x}
     (hF : ∀ i a b, Entry_d M i a F → Entry_d M i b F → a = b)
     (hG : ∀ i a b, Entry_d M i a G → Entry_d M i b G → a = b) (hβ : M.SuccessorOf β α)
     (hB : Entry_d M α B F) (hR : Entry_d M α R G) (hD : Entry_d M β D F) (hV : Entry_d M β V G)
@@ -152,7 +146,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 辅助图属于 N 即足以统一取得其全部成员阶段的相邻后继迭代引理。 -/
-theorem row_pr_family_pil_l {ω δ F G b U χ H N w v}
+theoremₛ row_pr_family_pil_l {ω δ F G b U χ H N w v}
     (h : Row_system_d I δ F G b) (hU : Row_pr_family_d I δ F G b U)
     (hN : Hsub_d I ω χ H N) (hLift : Hlift_d M ω δ F G b χ H N w v)
     (hFN : M.mem F N) (hGN : M.mem G N) (hUN : M.mem U N) :
@@ -176,8 +170,7 @@ theorem row_pr_family_pil_l {ω δ F G b U χ H N w v}
     (h.stages β D V hD hV).order, h.links α β B R D V hB hR hD hV (fun i hi => (hβ i).mpr (Or.inl hi))]
 
 /-- 从真实 proper 后继和种子一次构造共同 N、相邻区间及全部内部有限区间。 -/
-theorem row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
-    (hU : Row_pr_family_d I δ F G b U)
+theoremₛ row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h hU)
     (ha : M.CardinalLessOrEqual I A ω) :
     ∃ U χ H N w v J, Row_pr_family_d I δ F G b U ∧ Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧
       M.mem ω N ∧ M.mem F N ∧ M.mem G N ∧ M.mem δ N ∧ M.mem b N ∧ M.mem U N ∧ M.mem J N ∧
@@ -186,8 +179,8 @@ theorem row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h : Row_system_
       (∀ α β B R D V, M.mem α N → M.SuccessorOf β α → Entry_d M α B F → Entry_d M α R G →
         Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N) ∧
       ∀ i, M.mem i ω → Row_pil_stage_d I F G b N i := by
-  obtain ⟨A₀, hA₀⟩ := KP.exists_insert (ZF.modelsKP hZF) A ω
-  obtain ⟨A₁, hA₁⟩ := KP.exists_insert (ZF.modelsKP hZF) A₀ U
+  obtainₛ A₀, hA₀ := ⟪A ∪ {ω}⟫
+  obtainₛ A₁, hA₁ := ⟪A₀ ∪ {U}⟫
   obtain_dep ⟨χ, H, N, w, v, J, hN, hA, hFN, hGN, hδN, hbN, hJN, hLift, hJ, hCheck⟩ :=
     ng_family_ground_l (δ := δ) (b := b) hZFC hω h.conditions.2.1 h.relations.2.1
       (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω ha hA₀) hA₁)

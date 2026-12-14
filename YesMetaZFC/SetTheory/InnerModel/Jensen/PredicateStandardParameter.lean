@@ -27,7 +27,7 @@ set_predicate Ra_p1_d / ra_p1_m (ω c C ρ p) in M using k, k.1 :=
     ∀ q, Ra_p1_candidate_d(ω, c, C, ρ, q) → (Formula.satisfies_extensionalEq_iff_eq(p, q) ∨ Op_lt_d(p, q))⟫
 
 /-- 保留原序数子集，只替换定义所用的全部集合参数。 -/
-theorem ja_s1_one_param_l (Z : M.Models ZF) {ω A B α C c R β D : M.Domain}
+theoremₛ ja_s1_one_param_l (Z : M.Models ZF) {ω A B α C c R β D}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) (sub : M.MemberSubset β C)
@@ -65,10 +65,8 @@ theorem ja_s1_one_param_l (Z : M.Models ZF) {ω A B α C c R β D : M.Domain}
     (spec x).trans (and_congr_right fun hx => (truth x hx).symm)⟩
 
 /-- 第一投影及其第一标准参数均存在于相对 Jensen 层的真实内部语法上。 -/
-theorem ja_p1_exists_l (Z : M.Models ZF) {ω A B α C c R : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
-    (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) :
+theoremₛ ja_p1_exists_l (Z) ..
+    (hw oa hC hs same) :
     ∃ ρ p, Ra_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ M.MemberSubset ρ C := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -78,14 +76,9 @@ theorem ja_p1_exists_l (Z : M.Models ZF) {ω A B α C c R : M.Domain}
   obtain_dep ⟨D, no, hD⟩ := fail
   obtain_dep ⟨p, fin, ord, hp⟩ := ja_s1_one_param_l Z hw oa hC hs same sub hD
   obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
-  let φ : UnarySchema 4 := { code := closedₛ ra_p1_candidate_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let σ : Env M 4 := ⟨fun i => [ρ, C, c, ω].get i, fun _ => C⟩
-  have sat p : φ.denote σ p ↔ Ra_p1_candidate_d k ω c C ρ p := by
-    simp only [φ, schema_read]
-    exact ra_p1_candidate_sat_l k k.1 ..
-  obtain_dep ⟨P, hP⟩ := ZF.separation_exists_d Z φ σ C
+  obtainₛ P, hP := ⟪p ∈ C | Ra_p1_candidate_d(ω, c, C, ρ, p)⟫
   have mem p : M.mem p P ↔ Ra_p1_candidate_d k ω c C ρ p :=
-    ((hP p).trans (and_congr_right fun _ => sat p)).trans
+    (hP p).trans
       ⟨And.right, fun h => ⟨h.2.2.elim (fun _ h => h.2.1), h⟩⟩
   have h₀ := (mem p).mpr ⟨fin, ord, D, no, hp⟩
   obtain_dep ⟨p₁, h₁, least⟩ := op_least_l Z I hw od ⟨p, h₀⟩ (fun q hq => by
@@ -93,7 +86,7 @@ theorem ja_p1_exists_l (Z : M.Models ZF) {ω A B α C c R : M.Domain}
     exact ⟨hfin, fun y hy => (memδ y).mpr ⟨tr q qD.1 y hy, ho y hy⟩⟩)
   exact ⟨ρ, p₁, ⟨pr, (mem p₁).mp h₁, fun q hq => least q ((mem q).mpr hq)⟩, sub⟩
 
-theorem Ra_p1_d.unique_l (Z : M.Models ZF) {ω c C ρ σ p q : M.Domain} (tr : M.TransitiveSet C)
+theoremₛ Ra_p1_d.unique_l (Z) {ω c C ρ σ p q} (tr : M.TransitiveSet C)
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (g : Ra_p1_d (ZF.modelsKP Z) ω c C σ q) :
     ρ = σ ∧ p = q := by
   let k := ZF.modelsKP Z

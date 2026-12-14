@@ -50,7 +50,7 @@ noncomputable def liftSubstitution
 
 mutual
 
-theorem liftTerm_renameMapped
+theoremₛ liftTerm_renameMapped
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree)
@@ -68,10 +68,9 @@ theorem liftTerm_renameMapped
           (HenkinFunc.base function) arguments)
           (liftArguments_renameMapped boundRenaming freeRenaming arguments)
 
-theorem liftArguments_renameMapped
+theoremₛ liftArguments_renameMapped
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+    (boundRenaming freeRenaming)
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ sourceBound sourceFree sorts) :
     liftArguments
@@ -87,10 +86,9 @@ theorem liftArguments_renameMapped
 
 end
 
-@[simp] theorem liftFormula_renameMapped
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ liftFormula_renameMapped
+    ..
+    (boundRenaming freeRenaming)
     (formula : Formula σ sourceBound sourceFree) :
     liftFormula
         (formula.renameMapped boundRenaming freeRenaming) =
@@ -100,10 +98,10 @@ end
     simp_all [liftFormula, Formula.renameMapped,
       liftTerm_renameMapped, liftArguments_renameMapped] <;> rfl
 
-@[simp] theorem liftTerm_rename
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+@[simp] theoremₛ liftTerm_rename
+    {sourceBound sourceFree targetBound targetFree}
     (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    {sort} (term) :
     liftTerm (term.rename ρ) =
       Term.rename (σ := HSignature σ) (liftRenaming ρ)
         (liftTerm term) := by
@@ -112,11 +110,11 @@ end
   | map boundRenaming freeRenaming =>
       balance [liftTerm_renameMapped]
 
-@[simp] theorem liftArguments_rename
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
+@[simp] theoremₛ liftArguments_rename
+    ..
+    (ρ)
+    {sorts}
+    (arguments) :
     liftArguments (arguments.rename ρ) =
       Arguments.rename (σ := HSignature σ) (liftRenaming ρ)
         (liftArguments arguments) := by
@@ -125,10 +123,9 @@ end
   | map boundRenaming freeRenaming =>
       balance [liftArguments_renameMapped]
 
-@[simp] theorem liftFormula_rename
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    (formula : Formula σ sourceBound sourceFree) :
+@[simp] theoremₛ liftFormula_rename
+    ..
+    (ρ formula) :
     liftFormula (formula.rename ρ) =
       Formula.rename (σ := HSignature σ) (liftRenaming ρ)
         (liftFormula formula) := by
@@ -137,8 +134,8 @@ end
   | map boundRenaming freeRenaming =>
       balance [liftFormula_renameMapped]
 
-@[simp] theorem liftTerm_weakenBound
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
+@[simp] theoremₛ liftTerm_weakenBound
+    {bound free} {sort}
     (introduced : σ.SortSymbol) (term : Term σ bound free sort) :
     liftTerm (term.weakenBound introduced) =
       Term.weakenBound (σ := HSignature σ) introduced
@@ -151,8 +148,8 @@ end
       (liftTerm term)
   balance [liftTerm_renameMapped]
 
-@[simp] theorem liftFormula_weakenBound
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
+@[simp] theoremₛ liftFormula_weakenBound
+    {bound free} (introduced)
     (formula : Formula σ bound free) :
     liftFormula (formula.weakenBound introduced) =
       Formula.weakenBound (σ := HSignature σ) introduced
@@ -165,9 +162,9 @@ end
       (liftFormula formula)
   balance [liftFormula_renameMapped]
 
-@[simp] theorem liftVariableSubstitution_liftBound
-    {source targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
+@[simp] theoremₛ liftVariableSubstitution_liftBound
+    {source targetBound targetFree}
+    (introduced)
     (substitution :
       VariableSubstitution σ source targetBound targetFree) :
     (liftVariableSubstitution
@@ -184,11 +181,9 @@ end
   | there previous =>
       exact liftTerm_weakenBound introduced (substitution previous)
 
-@[simp] theorem liftVariableSubstitution_weakenBound
-    {source targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
-    (substitution :
-      VariableSubstitution σ source targetBound targetFree) :
+@[simp] theoremₛ liftVariableSubstitution_weakenBound
+    ..
+    (introduced substitution) :
     (liftVariableSubstitution
         (VariableSubstitution.weakenBound introduced substitution) :
       VariableSubstitution (HSignature σ) source
@@ -200,7 +195,7 @@ end
   funext resultSort entry
   exact liftTerm_weakenBound introduced (substitution entry)
 
-@[simp] theorem liftVariableSubstitution_boundId
+@[simp] theoremₛ liftVariableSubstitution_boundId
     {bound free : SortContext σ} :
     (liftVariableSubstitution
         (VariableSubstitution.boundId (σ := σ)
@@ -212,7 +207,7 @@ end
   funext resultSort entry
   balance [liftTerm_bvar]
 
-@[simp] theorem liftVariableSubstitution_freeId
+@[simp] theoremₛ liftVariableSubstitution_freeId
     {bound free : SortContext σ} :
     (liftVariableSubstitution
         (VariableSubstitution.freeId (σ := σ)
@@ -224,8 +219,8 @@ end
   funext resultSort entry
   balance [liftTerm_fvar]
 
-@[simp] theorem liftVariableSubstitution_instantiateTop
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
+@[simp] theoremₛ liftVariableSubstitution_instantiateTop
+    {bound free} {sort}
     (replacement : Term σ bound free sort) :
     (liftVariableSubstitution
         (VariableSubstitution.instantiateTop replacement) :
@@ -239,8 +234,8 @@ end
   | there previous =>
       balance [liftTerm_bvar]
 
-@[simp] theorem liftVariableSubstitution_abstractBound
-    {bound free : SortContext σ} (introduced : σ.SortSymbol) :
+@[simp] theoremₛ liftVariableSubstitution_abstractBound
+    {bound free : SortContext σ} (introduced) :
     (liftVariableSubstitution
         (VariableSubstitution.abstractBound (σ := σ)
           (bound := bound) (free := free) introduced) :
@@ -253,7 +248,7 @@ end
   funext resultSort entry
   balance [liftTerm_bvar]
 
-@[simp] theorem liftVariableSubstitution_abstractFreeTop
+@[simp] theoremₛ liftVariableSubstitution_abstractFreeTop
     {bound free : SortContext σ} {sort : σ.SortSymbol} :
     (liftVariableSubstitution
         (VariableSubstitution.abstractFreeTop (σ := σ)
@@ -270,9 +265,9 @@ end
   | there previous =>
       balance [liftTerm_fvar]
 
-@[simp] theorem liftSubstitution_instantiateTop
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort) :
+@[simp] theoremₛ liftSubstitution_instantiateTop
+    ..
+    (replacement) :
     liftSubstitution (Substitution.instantiateTop replacement) =
       Substitution.instantiateTop (σ := HSignature σ)
         (liftTerm replacement) := by
@@ -289,8 +284,8 @@ end
   rw [liftVariableSubstitution_instantiateTop,
     liftVariableSubstitution_freeId]
 
-@[simp] theorem liftSubstitution_abstractFreeTop
-    {bound free : SortContext σ} {sort : σ.SortSymbol} :
+@[simp] theoremₛ liftSubstitution_abstractFreeTop
+    {bound free} {sort} :
     liftSubstitution
         (Substitution.abstractFreeTop (σ := σ)
           (bound := bound) (free := free) (sort := sort)) =
@@ -308,8 +303,8 @@ end
   rw [liftVariableSubstitution_abstractBound,
     liftVariableSubstitution_abstractFreeTop]
 
-@[simp] theorem liftSubstitution_free_map
-    {bound sourceFree targetFree : SortContext σ}
+@[simp] theoremₛ liftSubstitution_free_map
+    {bound sourceFree targetFree}
     (substitution :
       VariableSubstitution σ sourceFree bound targetFree) :
     liftSubstitution (Substitution.free_map substitution) =
@@ -327,14 +322,14 @@ end
 
 mutual
 
-theorem liftTerm_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+theoremₛ liftTerm_substituteMapped
+    {sourceBound sourceFree targetBound targetFree}
     (boundSubstitution :
       VariableSubstitution σ sourceBound targetBound targetFree)
     (freeSubstitution :
       VariableSubstitution σ sourceFree targetBound targetFree)
-    {sort : σ.SortSymbol}
-    (term : Term σ sourceBound sourceFree sort) :
+    {sort}
+    (term) :
     liftTerm
         (term.substituteMapped boundSubstitution freeSubstitution) =
       Term.substituteMapped (σ := HSignature σ)
@@ -349,14 +344,11 @@ theorem liftTerm_substituteMapped
           (HenkinFunc.base function) arguments)
           (liftArguments_substituteMapped boundSubstitution freeSubstitution arguments)
 
-theorem liftArguments_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundSubstitution :
-      VariableSubstitution σ sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution σ sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
+theoremₛ liftArguments_substituteMapped
+    {sourceBound sourceFree targetBound targetFree}
+    (boundSubstitution freeSubstitution)
+    {sorts}
+    (arguments) :
     liftArguments
         (arguments.substituteMapped boundSubstitution freeSubstitution) =
       Arguments.substituteMapped (σ := HSignature σ)
@@ -372,12 +364,9 @@ theorem liftArguments_substituteMapped
 
 end
 
-@[simp] theorem liftFormula_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundSubstitution :
-      VariableSubstitution σ sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution σ sourceFree targetBound targetFree)
+@[simp] theoremₛ liftFormula_substituteMapped
+    ..
+    (boundSubstitution freeSubstitution)
     (formula : Formula σ sourceBound sourceFree) :
     liftFormula
         (formula.substituteMapped boundSubstitution freeSubstitution) =
@@ -390,10 +379,10 @@ end
       liftVariableSubstitution_weakenBound,
       liftTerm_substituteMapped, liftArguments_substituteMapped]
 
-@[simp] theorem liftTerm_substitute
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+@[simp] theoremₛ liftTerm_substitute
+    {sourceBound sourceFree targetBound targetFree}
     (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    {sort} (term) :
     liftTerm (term.substitute τ) =
       Term.substitute (σ := HSignature σ) (liftSubstitution τ)
         (liftTerm term) := by
@@ -402,11 +391,11 @@ end
   | map boundSubstitution freeSubstitution =>
       balance [liftTerm_substituteMapped]
 
-@[simp] theorem liftArguments_substitute
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
+@[simp] theoremₛ liftArguments_substitute
+    ..
+    (τ)
+    {sorts}
+    (arguments) :
     liftArguments (arguments.substitute τ) =
       Arguments.substitute (σ := HSignature σ) (liftSubstitution τ)
         (liftArguments arguments) := by
@@ -415,9 +404,9 @@ end
   | map boundSubstitution freeSubstitution =>
       balance [liftArguments_substituteMapped]
 
-@[simp] theorem liftFormula_substitute
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
+@[simp] theoremₛ liftFormula_substitute
+    ..
+    (τ)
     (formula : Formula σ sourceBound sourceFree) :
     liftFormula (formula.substitute τ) =
       Formula.substitute (σ := HSignature σ) (liftSubstitution τ)
@@ -427,9 +416,9 @@ end
   | map boundSubstitution freeSubstitution =>
       balance [liftFormula_substituteMapped]
 
-@[simp] theorem liftTerm_weakenFree
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (introduced : σ.SortSymbol) (term : Term σ bound free sort) :
+@[simp] theoremₛ liftTerm_weakenFree
+    {bound free} {sort}
+    (introduced term) :
     liftTerm (term.weakenFree introduced) =
       Term.weakenFree (σ := HSignature σ) introduced
         (liftTerm term) := by
@@ -440,9 +429,8 @@ end
       (VariableRenaming.weaken introduced) (liftTerm term)
   balance [liftTerm_renameMapped]
 
-@[simp] theorem liftFormula_weakenFree
-    {bound free : SortContext σ} (introduced : σ.SortSymbol)
-    (formula : Formula σ bound free) :
+@[simp] theoremₛ liftFormula_weakenFree
+    {bound free} (introduced formula) :
     liftFormula (formula.weakenFree introduced) =
       Formula.weakenFree (σ := HSignature σ) introduced
         (liftFormula formula) := by
@@ -453,9 +441,9 @@ end
       (VariableRenaming.weaken introduced) (liftFormula formula)
   balance [liftFormula_renameMapped]
 
-@[simp] theorem liftTerm_instantiateTop
-    {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
-    (replacement : Term σ bound free sort)
+@[simp] theoremₛ liftTerm_instantiateTop
+    .. {sort resultSort}
+    (replacement)
     (term : Term σ (sort :: bound) free resultSort) :
     liftTerm (term.instantiateTop replacement) =
       Term.instantiateTop (σ := HSignature σ) (liftTerm term)
@@ -465,9 +453,9 @@ end
     liftTerm_substitute
       (Substitution.instantiateTop replacement) term
 
-@[simp] theorem liftFormula_instantiateTop
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort)
+@[simp] theoremₛ liftFormula_instantiateTop
+    ..
+    (replacement)
     (formula : Formula σ (sort :: bound) free) :
     liftFormula (formula.instantiateTop replacement) =
       Formula.instantiateTop (σ := HSignature σ) (liftTerm replacement)
@@ -477,8 +465,8 @@ end
     liftFormula_substitute
       (Substitution.instantiateTop replacement) formula
 
-@[simp] theorem liftFormula_substituteFree
-    {sourceFree targetFree : SortContext σ}
+@[simp] theoremₛ liftFormula_substituteFree
+    {sourceFree targetFree}
     (substitution : VariableSubstitution σ sourceFree [] targetFree)
     (formula : OpenFormula σ sourceFree) :
     liftFormula (formula.substituteFree substitution) =
@@ -489,7 +477,7 @@ end
     liftFormula_substitute
       (Substitution.free_map substitution) formula
 
-@[simp] theorem liftFormula_forallFreeTop
+@[simp] theoremₛ liftFormula_forallFreeTop
     {free : SortContext σ} (sort : σ.SortSymbol)
     (body : OpenFormula σ (sort :: free)) :
     liftFormula (body.forallFreeTop sort) =
@@ -501,9 +489,8 @@ end
     liftFormula_substitute
       (Substitution.abstractFreeTop (σ := σ)) body
 
-@[simp] theorem liftFormula_existsFreeTop
-    {free : SortContext σ} (sort : σ.SortSymbol)
-    (body : OpenFormula σ (sort :: free)) :
+@[simp] theoremₛ liftFormula_existsFreeTop
+    .. (sort body) :
     liftFormula (body.existsFreeTop sort) =
       Formula.existsFreeTop (σ := HSignature σ) sort
         (liftFormula body) := by
@@ -513,8 +500,8 @@ end
     liftFormula_substitute
       (Substitution.abstractFreeTop (σ := σ)) body
 
-@[simp] theorem liftFormula_fromSentence
-    {free : SortContext σ} (sentence : Sentence σ) :
+@[simp] theoremₛ liftFormula_fromSentence
+    {free} (sentence : Sentence σ) :
     liftFormula (Formula.fromSentence (free := free) sentence) =
       Formula.fromSentence (σ := HSignature σ) (free := free)
         (liftFormula sentence) := by
@@ -534,11 +521,11 @@ end
 
 mutual
 
-theorem liftTerm_not_usesWitness
+theoremₛ liftTerm_not_usesWitness
     [DecidableEq σ.SortSymbol]
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (term : Term σ bound free sort) :
+    {bound free} {sort}
+    (term) :
     ¬ Term.usesWitness witnessSort witnessIndex (liftTerm term) := by
 
   match term with
@@ -547,10 +534,10 @@ theorem liftTerm_not_usesWitness
       simpa [liftTerm, Term.usesWitness] using
         liftArguments_not_usesWitness witnessSort witnessIndex arguments
 
-theorem liftArguments_not_usesWitness
+theoremₛ liftArguments_not_usesWitness
     [DecidableEq σ.SortSymbol]
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
+    (witnessSort witnessIndex)
+    {bound free} {sorts}
     (arguments : Arguments σ bound free sorts) :
     ¬ Arguments.usesWitness witnessSort witnessIndex
       (liftArguments arguments) := by
@@ -564,11 +551,11 @@ theorem liftArguments_not_usesWitness
 
 end
 
-theorem liftFormula_not_usesWitness
+theoremₛ liftFormula_not_usesWitness
     [DecidableEq σ.SortSymbol]
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) :
+    (witnessSort witnessIndex)
+    {bound free}
+    (formula) :
     ¬ Formula.usesWitness witnessSort witnessIndex
       (liftFormula formula) := by
   induction formula <;>
@@ -580,18 +567,18 @@ noncomputable def liftTheory (T : Theory σ) : Theory (HSignature σ) :=
   fun sentence =>
     ∃ source : Sentence σ, T source ∧ liftFormula source = sentence
 
-@[simp] theorem mem_liftTheory_iff {T : Theory σ}
-    {sentence : Sentence (HSignature σ)} :
+@[simp] theoremₛ mem_liftTheory_iff {T}
+    {sentence} :
     liftTheory T sentence ↔
       ∃ source : Sentence σ, T source ∧ liftFormula source = sentence :=
   Iff.rfl
 
-theorem liftTheory_mem {T : Theory σ} {sentence : Sentence σ}
+theoremₛ liftTheory_mem {T : Theory σ} {sentence : Sentence σ}
     (hSentence : T sentence) :
     liftTheory T (liftFormula sentence) :=
   ⟨sentence, hSentence, rfl⟩
 
-theorem liftTheory_avoids
+theoremₛ liftTheory_avoids
     [DecidableEq σ.SortSymbol] {T : Theory σ}
     {sentence : Sentence (HSignature σ)}
     (hSentence : liftTheory T sentence) :
@@ -831,7 +818,7 @@ end HilbertDerivation
 namespace Provable
 
 /-- 原签名可证性提升到 Henkin 签名。 -/
-theorem liftHenkin {T : Theory σ}
+theoremₛ liftHenkin {T : Theory σ}
     {free : SortContext σ} {formula : OpenFormula σ free}
     (hFormula : Provable T formula) :
     Provable (liftTheory T) (liftFormula formula) := by
@@ -840,8 +827,8 @@ theorem liftHenkin {T : Theory σ}
 
 end Provable
 
-@[simp] theorem liftFormula_discharge
-    {free : SortContext σ} (Γ : Context σ free)
+@[simp] theoremₛ liftFormula_discharge
+    {free} (Γ : Context σ free)
     (formula : OpenFormula σ free) :
     liftFormula (Context.discharge Γ formula) =
       Context.discharge (Γ.map liftFormula) (liftFormula formula) := by
@@ -854,7 +841,7 @@ end Provable
 namespace Derives
 
 /-- 原签名局部推导提升到 Henkin 签名。 -/
-theorem liftHenkin {T : Theory σ}
+theoremₛ liftHenkin {T : Theory σ}
     {free : SortContext σ} {Γ : Context σ free}
     {formula : OpenFormula σ free}
     (hFormula : Derives T Γ formula) :
@@ -887,7 +874,7 @@ noncomputable def henkinReductEnv
   boundVal := env.boundVal
   freeVal := env.freeVal
 
-@[simp] theorem henkinReductEnv_pushBound
+@[simp] theoremₛ henkinReductEnv_pushBound
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier sort) :
@@ -900,7 +887,7 @@ noncomputable def henkinReductEnv
     · intro sort entry
       rfl
 
-@[simp] theorem henkinReductEnv_empty
+@[simp] theoremₛ henkinReductEnv_empty
     {M : Structure.{u, max u v, w, x} (HSignature σ)} :
     henkinReductEnv (Env.empty (M := M)) =
       Env.empty (M := henkinReduct M) :=
@@ -913,10 +900,10 @@ noncomputable def henkinReductEnv
 
 mutual
 
-@[simp] theorem eval_liftTerm
+@[simp] theoremₛ eval_liftTerm
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
-    {bound free : SortContext σ} (env : Env M bound free)
-    {sort : σ.SortSymbol} (term : Term σ bound free sort) :
+    {bound free : SortContext σ} (env)
+    {sort : σ.SortSymbol} (term) :
     Term.eval env (liftTerm term) =
       Term.eval (henkinReductEnv env) term := by
 
@@ -926,11 +913,11 @@ mutual
       change M.funcInterp (.base function) _ = M.funcInterp (.base function) _
       exact congrArg (M.funcInterp (.base function)) (eval_liftArguments env arguments)
 
-@[simp] theorem eval_liftArguments
+@[simp] theoremₛ eval_liftArguments
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
-    {bound free : SortContext σ} (env : Env M bound free)
+    {bound free : SortContext σ} (env)
     {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ bound free sorts) :
+    (arguments) :
     Arguments.eval env (liftArguments arguments) =
       Arguments.eval (henkinReductEnv env) arguments := by
 
@@ -942,19 +929,18 @@ mutual
 
 end
 
-@[simp] theorem satisfies_liftFormula
+@[simp] theoremₛ satisfies_liftFormula
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
-    {bound free : SortContext σ} (env : Env M bound free)
-    (formula : Formula σ bound free) :
+    {bound free : SortContext σ} (env formula) :
     Formula.satisfies env (liftFormula formula) ↔
       Formula.satisfies (henkinReductEnv env) formula := by
   induction formula <;>
     simp_all only [liftFormula, Formula.satisfies, eval_liftTerm, eval_liftArguments,
       henkinReductEnv_pushBound] <;> rfl
 
-@[simp] theorem trueIn_liftFormula
+@[simp] theoremₛ trueIn_liftFormula
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
-    (sentence : Sentence σ) :
+    (sentence) :
     Formula.TrueIn M (liftFormula sentence) ↔
       Formula.TrueIn (henkinReduct M) sentence := by
   change Formula.satisfies (Env.empty (M := M)) (liftFormula sentence) ↔
@@ -962,7 +948,7 @@ end
   rw [satisfies_liftFormula, henkinReductEnv_empty]
 
 /-- Henkin 模型满足提升理论时，其原签名还原满足原理论。 -/
-theorem models_henkinReduct
+theoremₛ models_henkinReduct
     {T : Theory σ}
     {M : Structure.{u, max u v, w, x} (HSignature σ)}
     (hModels : Theory.Models M (liftTheory T)) :
@@ -971,7 +957,7 @@ theorem models_henkinReduct
   balance [Iff.mp, trueIn_liftFormula, hModels, liftTheory_mem]
 
 /-- 原签名语义后承提升为 Henkin 签名语义后承。 -/
-theorem semanticallyEntails_lift
+theoremₛ semanticallyEntails_lift
     {T : Theory σ} {sentence : Sentence σ}
     (hEntails : Theory.SemanticallyEntails.{u, v, w, x} T sentence) :
     Theory.SemanticallyEntails.{u, max u v, w, x}

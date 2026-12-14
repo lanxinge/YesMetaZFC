@@ -18,32 +18,32 @@ noncomputable abbrev Operation := PureArithmeticRecurrence.Operation
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 选择的空集与后继保留内部 ω 的封闭性。 -/
-theorem zero_mem (hℳ : Theory.Models ℳ theory) : membership ℳ (zero hℳ) (omega hℳ) := by
+theoremₛ zero_mem (hℳ : Theory.Models ℳ theory) : membership ℳ (zero hℳ) (omega hℳ) := by
   obtain_dep ⟨empty,hEmpty,hMem⟩ := (omega_project hℳ).1.1
   have hEqual : empty = zero hℳ := extensionality hℳ empty (zero hℳ)
     (fun element => iff_of_false (hEmpty element) (zero_spec hℳ element))
   exact hEqual ▸ hMem
 
-theorem succ_mem (hℳ : Theory.Models ℳ theory) {input : Carrier ℳ} (hInput : membership ℳ input (omega hℳ)) :
+theoremₛ succ_mem (hℳ) {input} (hInput : membership ℳ input (omega hℳ)) :
     membership ℳ (succ hℳ input) (omega hℳ) := by
   obtain_dep ⟨successor,hSuccessor,hMem⟩ := (omega_project hℳ).1.2 input hInput
   have hEqual := _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ input)
   exact hEqual ▸ hMem
 
-theorem input_mem_omega (hℳ : Theory.Models ℳ theory) {length input : Carrier ℳ}
+theoremₛ input_mem_omega (hℳ) {length input}
     (hLength : membership ℳ length (omega hℳ)) (hInput : membership ℳ input (succ hℳ length)) :
     membership ℳ input (omega hℳ) :=
   (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) (succ hℳ length) (succ_mem hℳ hLength) input hInput
 
-theorem zero_mem_successor (hℳ : Theory.Models ℳ theory) {length : Carrier ℳ}
-    (hLength : membership ℳ length (omega hℳ)) : membership ℳ (zero hℳ) (succ hℳ length) :=
+theoremₛ zero_mem_successor (hℳ) ..
+    (hLength) : membership ℳ (zero hℳ) (succ hℳ length) :=
   _root_.YesMetaZFC.SetTheory.Structure.IsOrdinal.empty_mem_of_nonempty
     (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ))
     ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ (succ_mem hℳ hLength))
     ⟨length,(succ_spec hℳ length length).mpr (Or.inr rfl)⟩ (zero_spec hℳ)
 
-theorem successor_mem_successor (hℳ : Theory.Models ℳ theory) {length input : Carrier ℳ}
-    (hLength : membership ℳ length (omega hℳ)) (hInput : membership ℳ input length) :
+theoremₛ successor_mem_successor (hℳ) {length input}
+    (hLength) (hInput : membership ℳ input length) :
     membership ℳ (succ hℳ input) (succ hℳ length) := by
   have hInputOmega := (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hInput
   have hLengthOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength
@@ -61,8 +61,8 @@ theorem successor_mem_successor (hℳ : Theory.Models ℳ theory) {length input 
   · have hSelf := hSubset length hGreater
     exact False.elim (hLengthOrdinal.wellOrder.linear.irrefl length hSelf hSelf)
 
-theorem ordinal_zero_value (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {base output : Carrier ℳ} (hBase : membership ℳ base (omega hℳ))
+theoremₛ ordinal_zero_value (hℳ) (operation : Operation)
+    {base output} (hBase : membership ℳ base (omega hℳ))
     (hOutput : OrdinalValue hℳ operation output base (zero hℳ)) :
     output = PureArithmeticRecurrence.seed hℳ operation base := by
   have hBaseOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) base hBase
@@ -80,8 +80,8 @@ theorem ordinal_zero_value (hℳ : Theory.Models ℳ theory) (operation : Operat
       ⟨zero hℳ,zero_spec hℳ,succ_project hℳ (zero hℳ)⟩
 
 /-- 已收集值列的后继步等于当前扩张中的实际算术步。 -/
-theorem ordinal_step_value (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {base input current next : Carrier ℳ} (hBase : membership ℳ base (omega hℳ)) (hInput : membership ℳ input (omega hℳ))
+theoremₛ ordinal_step_value (hℳ operation)
+    {base input current next} (hBase hInput)
     (hCurrent : OrdinalValue hℳ operation current base input)
     (hNext : OrdinalValue hℳ operation next base (succ hℳ input)) :
     next = PureArithmeticStage.step hℳ operation base base current := by
@@ -114,8 +114,8 @@ noncomputable def base (operation : Operation) (left right : Carrier ℳ) : Carr
   | .exponentiation => left
 
 /-- 三种原算术规格都有内部有限序列见证。 -/
-theorem iteration_exists (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
+theoremₛ iteration_exists (hℳ operation)
+    {left right} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     ∃ sequence, PureArithmeticRecurrence.Iteration hℳ (PureArithmeticRecurrence.length operation left right)
       (PureArithmeticRecurrence.seed hℳ operation right) (PureArithmeticStage.step hℳ operation left right)
       sequence (arithmetic hℳ operation left right) := by
@@ -143,8 +143,8 @@ theorem iteration_exists (hℳ : Theory.Models ℳ theory) (operation : Operatio
     | exponentiation => exact ordinal_unique hℳ .exponentiation hLeft hRight hLast hActual
 
 /-- 原 guard 下，三个所选函数值逐输出精确满足原规格。 -/
-theorem specification_correct (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ specification_correct (hℳ operation)
+    .. (hLeft hRight)
     (output : Carrier ℳ) :
     output = arithmetic hℳ operation left right ↔
       (PureArithmeticRecurrence.specification operation).satisfies

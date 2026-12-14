@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 恒真公式的任意见证都合法。把一条此类规则的选值指定为原运算，
     保留整个内部司寇伦规格，并使每个闭集同时对指定运算闭合。 -/
-theorem Ssk_d.reserve_l {ω c X R u C S T D K f : M.Domain}
+theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
     (hw : M.IsOmega ω) (model : Smdl_d I c X R) (ssk : Ssk_d I ω c X u C S T D K)
     (ff : M.IsSetFunctionFromTo I f S X) :
     ∃ K' t, Ssk_d I ω c X u C S T D K' ∧ M.mem t T ∧

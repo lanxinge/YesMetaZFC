@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
+import YesMetaZFC.Tactic.DSL.Schema
 
 /-! # 原 Project 公式的有限 Lévy 层级
 

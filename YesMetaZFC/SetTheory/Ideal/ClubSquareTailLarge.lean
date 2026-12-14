@@ -9,9 +9,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem oc_next_index_l (Z : M.Models KP) {i j} (lim : M.IsLimitOrdinal i) (ji : M.mem j i) :
+private theoremₛ oc_next_index_l (Z : M.Models KP) {i j} (lim : M.IsLimitOrdinal i) (ji : M.mem j i) :
     ∃ k, M.mem k i ∧ M.SuccessorOf k j ∧ ¬ M.IsLimitOrdinal k := by
-  obtain ⟨k,sk⟩ := KP.exists_successor Z j
+  obtainₛ k, sk := ⟪succₛ(j)⟫
   obtain ⟨a,ai,ja⟩ := lim.2.2 j ji
   have ko := KP.successor_isOrdinal Z (lim.1.mem ji) sk
   have ki := ordinal_down_l Z ko lim.1 (fun x hx =>
@@ -21,7 +21,7 @@ private theorem oc_next_index_l (Z : M.Models KP) {i j} (lim : M.IsLimitOrdinal 
     ⟨l.2.1.imp fun _ h => ⟨h,h⟩,fun x hx => (l.2.2 x hx).imp fun _ h => ⟨h.1,h.2,h.1⟩⟩⟩
 
 /-- 由对角交确定 b 以下的截止点，再用该点的例外闭集覆盖整个有界部分。 -/
-theorem oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
+theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (no : M.IsOrdinal ν) (αν : M.mem α ν) (bα : M.mem b α)
     (sum : M.IsOrdinalAddition I α b ω) (bc : M.IsCofinality I κ b)

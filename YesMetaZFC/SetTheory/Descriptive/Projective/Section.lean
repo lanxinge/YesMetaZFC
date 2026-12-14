@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.RealPair.Maps
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实数参数截面及其与补、投影的交换 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -10,14 +10,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Sect_d / sect_m (B J U p K) in M using I :=
   ⟪p ∈ B ∧ (∀ x q, x ∈ B → rp_sat_l(J, p, x, q) → (q ∈ U ↔ x ∈ K))⟫
 
-theorem sect_compl_l (hZF : M.Models ZF) {ω B J U V K L p} (hB : Baire_d I ω B)
+theoremₛ sect_compl_l (hZF : M.Models ZF) {ω B J U V K L p} (hB : Baire_d I ω B)
     (hJ : Npair_d I ω J) (h : Sect_d I B J U p K) (hu : Cm_d B U V) (hk : Cm_d B K L) : Sect_d I B J V p L := by
   refine ⟨h.1, fun x q hx hp => ?_⟩
   have hq := (hB.2 q).mpr (rp_type_l I hZF hJ ((hB.2 p).mp h.1) ((hB.2 x).mp hx) hp)
   exact (hu q).trans ((and_congr (iff_of_true hq hx) (not_congr (h.2 x q hx hp))).trans (hk x).symm)
 
-theorem sect_project_l (hZF : M.Models ZF) {ω B J f R D U K L p} (hB : Baire_d I ω B)
-    (hJ : Npair_d I ω J) (ef : ∀ q r, M.PairMember I q r f ↔ M.mem q B ∧ Ac_d I ω J ω r q)
+theoremₛ sect_project_l (hZF) {ω B J f R D U K L p} (hB hJ) (ef : ∀ q r, M.PairMember I q r f ↔ M.mem q B ∧ Ac_d I ω J ω r q)
     (hD : Ip_d I B f R D) (hU : Pr_d I B J D U) (h : Sect_d I B J R p K) (hL : Pr_d I B J K L) :
     Sect_d I B J U p L := by
   refine ⟨h.1, fun x z hx hp => ?_⟩

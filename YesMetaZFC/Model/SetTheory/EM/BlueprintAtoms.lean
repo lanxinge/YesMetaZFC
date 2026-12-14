@@ -33,7 +33,7 @@ set_predicate Bp_template_d / bp_template_m (v:assign[(d+1)]) bound in N at_stag
 
 end
 
-theorem bp_template_closed_l {ω T : M.Domain} {d : Nat} (member : Bool)
+theoremₛ bp_template_closed_l {ω T} {d} (member : Bool)
     (s t : Wt_term_m (Fin d) (St_label_m I ω T)) : (bp_template_m I member s t).FreeClosed := by
   cases member
   · balance [st_term_eq_closed_l, Eq.refl]
@@ -58,8 +58,8 @@ noncomputable abbrev Bp_atom_d (ω B κ T D : M.Domain) :=
   Bp_atom_on_d I ω B κ T (fun j => M.mem j D)
 
 /-- 在同一代码坐标上替换外层蓝图成员读法，项和任务均保持原样。 -/
-theorem bp_atom_on_congr_l {ω B κ T : M.Domain} {P Q : M.Domain → Prop} {m : Bool}
-    {s t : Bp_term_m I ω B κ T} (eq : ∀ j, P j ↔ Q j) :
+theoremₛ bp_atom_on_congr_l {ω B κ T} {P Q} {m}
+    {s t} (eq : ∀ j, P j ↔ Q j) :
     Bp_atom_on_d I ω B κ T P m s t ↔ Bp_atom_on_d I ω B κ T Q m s t := by
   have same : P = Q := funext (fun j => propext (eq j))
   rw [same]
@@ -67,7 +67,7 @@ theorem bp_atom_on_congr_l {ω B κ T : M.Domain} {P Q : M.Domain → Prop} {m :
 noncomputable abbrev Bp_eq_d (ω B κ T D : M.Domain) (s t : Bp_term_m I ω B κ T) := Bp_atom_d I ω B κ T D false s t
 noncomputable abbrev Bp_mem_d (ω B κ T D : M.Domain) (s t : Bp_term_m I ω B κ T) := Bp_atom_d I ω B κ T D true s t
 
-private theorem bp_realize_expand_l {ω B κ T : M.Domain}
+private theoremₛ bp_realize_expand_l {ω B κ T}
     (b : List {x // M.mem x κ}) (r : List {x // M.mem x B})
     (t : Wt_term_m (Fin (b.length + r.length)) (St_label_m I ω T)) :
     St_realize_m I (wt_parameters_expand_l b r t) = wt_parameters_expand_l b r (St_realize_m I t) := by
@@ -95,11 +95,11 @@ include hω hκ hM hκX hBX hu hK ext blueprint ind
 
 omit hκ blueprint ind in
 /-- 规范槽位上的源原子直接读取实际项值。 -/
-theorem bp_template_value_l (member : Bool) (s t : Bp_term_m I ω B κ T)
+theoremₛ bp_template_value_l (member : Bool) (s t : Bp_term_m I ω B κ T)
     (b : List {x // M.mem x κ}) (r : List {x // M.mem x B})
     (s₀ t₀ : Wt_term_m (Fin (b.length + r.length)) (St_label_m I ω T))
     (es : wt_parameters_expand_l b r s₀ = s) (et : wt_parameters_expand_l b r t₀ = t)
-    {x y : M.Domain} (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
+    {x y} (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
     (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
     Definitional.Semantics.satisfies Semantics.interpretation
       (pr_env_l I (R := R) hM.2.1 (fun i => (b.get i).val) (fun i => (r.get i).val) u
@@ -139,18 +139,15 @@ theorem bp_template_value_l (member : Bool) (s t : Bp_term_m I ω B κ T)
   · balance [st_term_mem_sat_l]
 
 /-- 固定规范化与编译见证后，任务的真值由一张实际递增元组精确读取。 -/
-private theorem bp_code_read_l (member : Bool) (s t : Bp_term_m I ω B κ T)
-    (b : List {x // M.mem x κ}) (r : List {x // M.mem x B})
-    (s₀ t₀ : Wt_term_m (Fin (b.length + r.length)) (St_label_m I ω T))
+private theoremₛ bp_code_read_l (member s t b r s₀ t₀)
     (inc : b.Pairwise (fun x y => M.mem x.val y.val)) (inside : ∀ a, a ∈ b → M.mem a.val H)
-    (es : wt_parameters_expand_l b r s₀ = s) (et : wt_parameters_expand_l b r t₀ = t)
-    {N p a l F k j x y : M.Domain} (v : Fin (b.length + r.length + 1) → M.Domain)
+    (es et)
+    {N p a l F k j x y} (v : Fin (b.length + r.length + 1) → M.Domain)
     (hN : Num_d b.length N) (hp : Wt_seq_d I (fun i => (r.get i).val) p)
     (ha : Sformula_d I ω a l F k) (hv : ∀ i, Num_d i.val (v i))
     (compile : Scompile_d I ω l F k v (bp_template_m I member s₀ t₀))
     (task : Mc_task_d I j a N p) (hj : M.mem j J)
-    (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
-    (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
+    (hx hy) :
     M.mem j D ↔ if member then M.PairMember I x y R else x = y := by
   have hKP := ZF.modelsKP hZF
   obtain_dep ⟨N', q, hN', hq, _, increasing⟩ := wt_support_sequence_l I hKP hω hκ b inc
@@ -171,8 +168,8 @@ include family
 
 /-- 固定一个项的全部支撑后，只编译一次成员公式。第一个实参数槽为输入，
     其后的实参数、不可分辨元数和编译码对所有输入保持固定。 -/
-theorem bp_real_member_query_l (t : Bp_term_m I ω B κ T) (ht : Bp_supported_d I H t)
-    {y : M.Domain} (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
+theoremₛ bp_real_member_query_l (t) (ht : Bp_supported_d I H t)
+    .. (hy) :
     ∃ (a n : M.Domain) (r : List {x // M.mem x B}), M.mem n ω ∧
       ∀ x (hx : M.mem x B), ∃ p j,
         Wt_seq_d I (fun i => ((⟨x,hx⟩ :: r).get i).val) p ∧
@@ -205,10 +202,9 @@ theorem bp_real_member_query_l (t : Bp_term_m I ω B κ T) (ht : Bp_supported_d 
       inside es ((lift ⟨x,hx⟩).trans et) v hn hp ha hv compile task hj rfl hy⟩
 
 /-- 蓝图原子与真实项值原子等价；反向同时构造规范化、编译码和实际任务。 -/
-theorem bp_atom_iff_l (member : Bool) (s t : Bp_term_m I ω B κ T)
-    (hs : Bp_supported_d I H s) (ht : Bp_supported_d I H t) {x y : M.Domain}
-    (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
-    (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
+theoremₛ bp_atom_iff_l (member s t)
+    (hs : Bp_supported_d I H s) (ht) ..
+    (hx hy) :
     Bp_atom_d I ω B κ T D member s t ↔ if member then M.PairMember I x y R else x = y := by
   have inside (b : List {x // M.mem x κ})
       (cover : ∀ a, a ∈ b ↔ a ∈ s.ord_support ∨ a ∈ t.ord_support) a (ha : a ∈ b) : M.mem a.val H :=
@@ -232,16 +228,12 @@ theorem bp_atom_iff_l (member : Bool) (s t : Bp_term_m I ω B κ T)
     exact_pack ⟨b, r, s₀, t₀, inc, cover, bases, es, et, N, p, a, l, F, k, v, j,
       hN, hp, ha, hv, compile, task, hd⟩
 
-theorem bp_eq_iff_l (s t : Bp_term_m I ω B κ T)
-    (hs : Bp_supported_d I H s) (ht : Bp_supported_d I H t) {x y : M.Domain}
-    (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
-    (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) : Bp_eq_d I ω B κ T D s t ↔ x = y := by
+theoremₛ bp_eq_iff_l (s t hs ht) ..
+    (hx hy) : Bp_eq_d I ω B κ T D s t ↔ x = y := by
   balance [bp_atom_iff_l]
 
-theorem bp_mem_iff_l (s t : Bp_term_m I ω B κ T)
-    (hs : Bp_supported_d I H s) (ht : Bp_supported_d I H t) {x y : M.Domain}
-    (hx : Wt_eval_d I K bp_seed_l (St_realize_m I s) x)
-    (hy : Wt_eval_d I K bp_seed_l (St_realize_m I t) y) :
+theoremₛ bp_mem_iff_l (s t hs ht) ..
+    (hx hy) :
     Bp_mem_d I ω B κ T D s t ↔ M.PairMember I x y R := by balance [bp_atom_iff_l]
 
 end YesMetaZFC.SetTheory.Internal
@@ -267,12 +259,12 @@ local_alias "G" => ({x // M.mem x B} ⊕ {x // M.mem x α})
 set_option maxHeartbeats 450000 in
 include hw ord oa src tr weak BX HX cap family bp ind in
 /-- 一次读出任意序数支撑在实际递增赋值上的等号与成员原子。 -/
-theorem bl_assigned_l (member : Bool) (s t : Γ)
+theoremₛ bl_assigned_l (member : Bool) (s t : Γ)
     (e : G → M.Domain) (bc : ∀ a, e (.inl a) = a.val)
     (good : ∀ a, a ∈ s.ord_support ∨ a ∈ t.ord_support → M.mem (e (.inr a)) H)
     (inc : ∀ a b, (a ∈ s.ord_support ∨ a ∈ t.ord_support) → (b ∈ s.ord_support ∨ b ∈ t.ord_support) →
       M.mem a.val b.val → M.mem (e (.inr a)) (e (.inr b)))
-    {x y : M.Domain} (sx : Wt_eval_d I K e (St_realize_m I s) x) (ty : Wt_eval_d I K e (St_realize_m I t) y) :
+    {x y} (sx : Wt_eval_d I K e (St_realize_m I s) x) (ty : Wt_eval_d I K e (St_realize_m I t) y) :
     Bp_atom_d I ω B α T Δ member s t ↔ if member then M.PairMember I x y R else x = y := by
   let kp := ZF.modelsKP z
   have read (b : List {a // M.mem a α}) (r : List {a // M.mem a B})

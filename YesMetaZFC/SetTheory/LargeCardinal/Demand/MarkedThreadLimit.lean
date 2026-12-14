@@ -15,26 +15,23 @@ set_predicate Td_thread_node_d / td_thread_node_m (ω Y C A t) in M using Z.1 :=
       ∀ Q ∈ C, rd_entry0_sat_l(k,Q,A) →
         ∃ p ∈ Q, Fn0_d(k,Y,p) ∧ p ⊆ t⟫
 
-theorem td_thread_node_delta_l {n} (ω Y C A t : Term n) : (td_thread_node_m ω Y C A t).IsDelta0 :=
+theoremₛ td_thread_node_delta_l {n} (ω Y C A t : Term n) : (td_thread_node_m ω Y C A t).IsDelta0 :=
   .existsMem _ (.conj (fn0_delta_l ..) (.forallMem _ (.imp (.disj (.mem ..) (.atom ..))
     (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (.conj (fn0_delta_l ..) (.atom ..))))))))
 
 /-- 取所有通过有限检验的词。分支恰为对每个内部自然数通过其检验的同一函数。 -/
-theorem td_thread_tree_l {ω Y C A H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ td_thread_tree_l {ω Y C A H} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω Y H) (tests : Fn0_d ω C A) :
     ∃ D, Tree_d H D ∧ (∀ t, M.mem t D ↔ Td_thread_node_d ω Y C A t) ∧
       ∀ f, M.IsSetFunctionFromTo I f ω Y →
         (Branch_d H D f ↔ ∀ n Q, Rd_entry_d n Q A →
           ∃ p, M.mem p Q ∧ Fn0_d n Y p ∧ M.MemberSubset p f) := by
   let kp := ZF.modelsKP Z
-  let ξ : Env M 4 := ⟨fun i => [A,C,Y,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := {code := closedₛ (td_thread_node_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ξ H
-  have sat t : φ.denote ξ t ↔ Td_thread_node_d ω Y C A t := readₛ td_thread_node_sat_l Z ..
+  obtainₛ D, sep := ⟪t ∈ H | Td_thread_node_d(ω, Y, C, A, t)⟫
   have read t : M.mem t D ↔ Td_thread_node_d ω Y C A t :=
-    (sep t).trans ⟨fun h => (sat t).mp h.2,fun h => by
+    (sep t).trans ⟨fun h => h.2,fun h => by
       obtain_dep ⟨l,lw,fn,checks⟩ := h
-      exact ⟨(space t).mpr ⟨l,lw,fn0_function_l kp fn⟩,(sat t).mpr ⟨l,lw,fn,checks⟩⟩⟩
+      exact ⟨(space t).mpr ⟨l,lw,fn0_function_l kp fn⟩,⟨l,lw,fn,checks⟩⟩⟩
   have compare {k l} (kw : M.mem k ω) (lw : M.mem l ω) (sub : M.MemberSubset k l) : M.mem k l ∨ k = l := by
     rcases (hw.isOrdinal kp).wellOrder.linear.compare k kw l lw with eq | lt | gt
     · exact .inr (Z.1.eq_of_same_members _ _ eq)
@@ -81,10 +78,10 @@ theorem td_thread_tree_l {ω Y C A H : M.Domain} (hw : M.IsOmega ω)
     exact ⟨p,ps,pf⟩
 
 /-- 检验序列表、检验树及无共同线程时的秩同在生成种子的根模型。 -/
-theorem Td_seed_table_d.thread_tests_l (CM : M.Models ZFC)
-    {ω D e F θ S A J P τ η W γ Y H : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.thread_tests_l (CM : M.Models ZFC)
+    {ω D e F θ S A J P τ η W γ Y H} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y H)
-    (hw : M.IsOmega ω) (code : M.IsSetInjectionFromTo I e D P)
+    (hw) (code : M.IsSetInjectionFromTo I e D P)
     (budget : Ic_rank_budget_d Z ω P τ η W) (γη : M.mem γ η) :
     ∀ C B, M.IsPowerSetOf C H → Fn0_d ω C B →
       ∃ T, M.mem C W ∧ M.mem B W ∧ M.mem T W ∧ Tree_d H T ∧
@@ -130,8 +127,8 @@ noncomputable def Td_thread_complete_d (ω o L Y H h M₀ U₀ : M.Domain) : Pro
 
 /-- 根检验的全部参数与下降秩沿同一嵌入运输。种子表只要求在背景中存在，
     每项属于极限模型并通过同长检验。相容性令它也通过所有较短检验。 -/
-theorem td_thread_rank_false_l
-    {ω Y C A T β r c W R d N S e Y' B : M.Domain}
+theoremₛ td_thread_rank_false_l
+    {ω Y C A T β r c W R d N S e Y' B}
     (hw : M.IsOmega ω) (tr : M.TransitiveSet W) (nt : M.TransitiveSet N)
     (src : Smem_d I c W R) (dst : Smem_d I d N S) (map : Smap_d I ω c d W N e)
     (wW : M.mem ω W) (cW : M.mem C W) (aW : M.mem A W) (tW : M.mem T W)
@@ -210,7 +207,7 @@ private set_predicate Td_limit_seed_d / td_limit_seed_m (Y J h K A l b) in M usi
 end
 
 /-- 极限中每个坐标只由原标记的唯一前缀和该点的锥腿决定。 -/
-private theorem Td_limit_coord_d.unique_l {Y J S D h K n x y : M.Domain}
+private theoremₛ Td_limit_coord_d.unique_l {Y J S D h K n x y}
     (fh : M.IsSetFunction I h) (tab : M.IsSetFunctionFromTo I J S D)
     (legs : M.IsSetFunction I K) (leg : ∀ i g, Rd_entry_d i g K → M.IsSetFunction I g)
     (a : Td_limit_coord_d Y J h K n x) (b : Td_limit_coord_d Y J h K n y) : x = y := by
@@ -231,9 +228,8 @@ private theorem Td_limit_coord_d.unique_l {Y J S D h K n x y : M.Domain}
 
 /-- 对实际良基标记分支，任意一列各层测度一集合都有共同线程。
     极限种子表在背景构造，逐项由标记的同一锥腿读取。 -/
-theorem Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D A' F θ e P τ χ η γ S A₀ J Y Y₀
-      h f B T Q G E Λ H Q' G' Gₘ U₀ Uₚ : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
+    {ω o c X C V A π z W α t L' D A' F θ e P τ χ η γ S A₀ J Y Y₀ h f B T Q G E Λ H Q' G' Gₘ U₀ Uₚ} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A₀ J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y Y₀)
     (dsc : Td_bad_descents_d Z ω L' D A' F θ μ) (bad : Td_bad_marks_d Z ω L' D μ)
     (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
@@ -243,7 +239,7 @@ theorem Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
     (pool : Td_measure_pool_d Z ω χ o L' μ.Y J Y γ S Gₘ U₀ Uₚ)
     (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E Λ ω H T Q' G')
     (root : Ic_at_d H o X A π z W α) (cut : Td_mark_work_d L' h H Q' G' T Q G E)
-    (fh : M.IsSetFunction I h) (trace : Td_mark_trace_d Z ω μ.L h f B T Q G E)
+    (fh) (trace : Td_mark_trace_d Z ω μ.L h f B T Q G E)
     (good : It_wf_branch_d Z ω ω T Q' G' B) :
     Td_thread_complete_d Z ω o μ.Y Y Y₀ h Gₘ U₀ := by
   intro Cₜ Aₜ pt tests large
@@ -336,10 +332,6 @@ theorem Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       obtain ⟨k₀,ik₀⟩ := (cone.domain i₀).mp (mark nw₀ ui iω)
       exact_pack ⟨l,s,w,D₀,f₀,u,p₀,i₀,k₀,nl,fs,sh,sw,wf,nu,ui,ik₀,
         cone.commute i₀ i g₀ k₀ k ig ik₀ ik f₀ x y fx (ey ▸ xy)⟩
-  let ξ : Env M 5 := ⟨fun k => [Y',K,h,J,μ.Y].get k,fun _ => Y'⟩
-  let φ : BinarySchema 5 := {code := closedₛ (td_limit_seed_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-    (.bound 2) (.bound 1) .newest)}
-  have sat n b : φ.denote ξ n b ↔ Td_limit_seed_d μ.Y J h K Y' n b := readₛ td_limit_seed_sat_l Z Z ..
   have value {n x y} (a : Td_limit_seed_d μ.Y J h K Y' n x) (b : Td_limit_seed_d μ.Y J h K Y' n y) :
       x = y :=
     a.1.ext_l Z.1 b.1 (fun k kn => by
@@ -347,17 +339,18 @@ theorem Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       obtain_dep ⟨w,_,kw⟩ := b.1.2.1 k kn
       have eq := Td_limit_coord_d.unique_l Z fh seeds.function cone.function legs (a.2 k v kv) (b.2 k w kw)
       exact ⟨v,kv,eq.symm ▸ kw⟩)
-  obtain_dep ⟨B₀,fn,entries⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ξ (source := ω) (target := N)
-    (fun n nw => by
-      obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
-      obtain_dep ⟨b,_,h,_⟩ := total n Q nQ
-      exact ⟨b,(sat n b).mpr h⟩)
-    (fun n _ x y hx hy => value ((sat n x).mp hx) ((sat n y).mp hy))
-    (fun n b nw hb => by
-      obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
-      obtain_dep ⟨a,aN,h,_⟩ := total n Q nQ
-      exact value h ((sat n b).mp hb) ▸ aN)
-  have seed n b (nb : Rd_entry_d n b B₀) := (sat n b).mp ((entries n b).mp nb).2
+  obtainₛ B₀, fn, entries := ⟪n ∈ ω ↦ b ∈ N | Td_limit_seed_d(⌜μ.Y⌝ₛ, J, h, K, Y', n, b)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
+    obtain_dep ⟨b,_,h,_⟩ := total n Q nQ
+    exact ⟨b,h⟩
+  case bound =>
+    intro n b nw hb
+    obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
+    obtain_dep ⟨a,aN,h,_⟩ := total n Q nQ
+    exact value h hb ▸ aN
+  have seed n b (nb : Rd_entry_d n b B₀) := ((entries n b).mp nb).2
   have coherent n m b a (nm : M.mem n m) (nb : Rd_entry_d n b B₀) (ma : Rd_entry_d m a B₀) :
       M.MemberSubset b a := by
     have mω := fn.input_mem_of_pairMember ma

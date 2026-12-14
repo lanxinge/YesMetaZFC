@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω C : M.Domain} (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 12)
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
-theorem tg_query_base_rank_l {κ K X R β B : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+theoremₛ tg_query_base_rank_l {κ K X R β B} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hC : M.mem C X) (fs : Fs_read_d ω C) (hB : M.mem B X) (rank : Vr_d X β B) (limit : M.IsLimitOrdinal β)
     (hw : p 0 = ω) (low : ∀ i : Fin 7, M.mem (p (i.castAdd 5)) B)
     (valid : Formula.satisfies ρ tg_query_base0_m) : ∀ i, M.mem (p i) B := by
@@ -53,15 +53,14 @@ theorem tg_query_base_rank_l {κ K X R β B : M.Domain} (source : Ep_source_d (k
     (Fin.cases (low 5) (Fin.cases (low 6) (Fin.cases (trans _ hr) (Fin.cases (trans _ hm)
       (Fin.cases (trans _ hb) (Fin.cases (trans _ hh) (Fin.cases (trans _ hq) (fun j => Fin.elim0 j)))))))))))) i
 
-theorem Tg_anchor_d.query_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B : M.Domain}
+theoremₛ Tg_anchor_d.query_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B}
     (anchor : Tg_anchor_d I β B X R π) (target : Tg_anchor_d I β B Y S σ)
     (nd : Nonempty {a // M.mem a D})
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hC : M.mem C X) (fs : Fs_read_d ω C)
+    (source hC fs)
     (yt : M.TransitiveSet Y) (dt : M.TransitiveSet D)
     (mz : Smdl_d I r Z Q) (mx : Smem_d I x X R) (my : Smem_d I y Y S)
     (j : Smap_d I ω r x Z X π) (k : Smap_d I ω r y Z Y σ)
-    (iC : Rd_entry_d C₀ C π) (iD : Rd_entry_d C₀ D σ) (limit : M.IsLimitOrdinal β)
-    (hw : p 0 = ω) (low : ∀ i : Fin 7, M.mem (p (i.castAdd 5)) B)
+    (iC : Rd_entry_d C₀ C π) (iD : Rd_entry_d C₀ D σ) (limit hw low)
     (valid : Formula.satisfies ρ tg_query_row0_m) :
     (∀ i, M.mem (p i) B) ∧ ∃ θ : Env (rt_model_l D nd) 12,
       (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ tg_query_row0_m := by
@@ -72,9 +71,8 @@ theorem Tg_anchor_d.query_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B : M.D
     nc nd tg_query_row0_m tg_query_row0_closed_l ρ all valid⟩
 
 /-- 较早回答的三个查询只受 ω 和有限元数的共同秩界控制。 -/
-theorem tg_reply_base_rank_l {κ K X R β B : M.Domain} (η : Env (rt_model_l C nc) 7)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hC : M.mem C X) (fs : Fs_read_d ω C)
-    (hB : M.mem B X) (rank : Vr_d X β B) (limit : M.IsLimitOrdinal β)
+theoremₛ tg_reply_base_rank_l .. (η : Env (rt_model_l C nc) 7)
+    (source hC fs hB rank limit)
     (hw : (η.bound 0).val = ω) (low : ∀ i : Fin 4, M.mem (η.bound (i.castAdd 3)).val B)
     (valid : Formula.satisfies η tg_reply_base0_m) : ∀ i, M.mem (η.bound i).val B := by
   simp only [tg_reply_base0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
@@ -95,13 +93,8 @@ theorem tg_reply_base_rank_l {κ K X R β B : M.Domain} (η : Env (rt_model_l C 
   exact Fin.cases (low 0) (Fin.cases (low 1) (Fin.cases (low 2) (Fin.cases (low 3)
     (Fin.cases (trans _ hr) (Fin.cases (trans _ hb) (Fin.cases (trans _ hh) (fun j => Fin.elim0 j))))))) i
 
-theorem Tg_anchor_d.reply_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B : M.Domain}
-    (η : Env (rt_model_l C nc) 7) (anchor : Tg_anchor_d I β B X R π) (target : Tg_anchor_d I β B Y S σ)
-    (nd : Nonempty {a // M.mem a D}) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hC : M.mem C X) (fs : Fs_read_d ω C)
-    (yt : M.TransitiveSet Y) (dt : M.TransitiveSet D)
-    (mz : Smdl_d I r Z Q) (mx : Smem_d I x X R) (my : Smem_d I y Y S)
-    (j : Smap_d I ω r x Z X π) (k : Smap_d I ω r y Z Y σ)
-    (iC : Rd_entry_d C₀ C π) (iD : Rd_entry_d C₀ D σ) (limit : M.IsLimitOrdinal β)
+theoremₛ Tg_anchor_d.reply_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B}
+    (η anchor target nd source hC fs yt dt mz mx my j k iC iD limit)
     (hw : (η.bound 0).val = ω) (low : ∀ i : Fin 4, M.mem (η.bound (i.castAdd 3)).val B)
     (valid : Formula.satisfies η tg_reply_base0_m) :
     (∀ i, M.mem (η.bound i).val B) ∧ ∃ θ : Env (rt_model_l D nd) 7,

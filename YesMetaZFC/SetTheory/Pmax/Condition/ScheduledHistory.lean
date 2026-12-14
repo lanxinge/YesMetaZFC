@@ -16,7 +16,7 @@ set_predicate Co_next_d / co_next_m (ω Ω z c κ J S F r) in M using Z, I, Z.1 
     ∀ j s, rd_entry0_sat_l(j,s,F) → ∀ w : 6, rt_tuple_sat_l(w,s) →
       Co_keeps_d(w[0] ,w[2] ,w[3] ,w[4] ,w[5] ,v[2] ,v[3] ,v[4] ,v[5])⟫
 
-theorem co_next_read_l {ω Ω z c κ J S F α i r : M.Domain}
+theoremₛ co_next_read_l {ω Ω z c κ J S F α i r}
     (run : M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F α) (ir : Rd_entry_d i r F) :
     ∃ H, M.IsRestrictionOf I H F i ∧ ∃ v : Fin 6 → M.Domain, Rt_tuple_d v r ∧ M.SuccessorOf (v 0) i ∧
       Co_history_d Z ω Ω z c κ J S (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) ∧
@@ -28,8 +28,8 @@ theorem co_next_read_l {ω Ω z c κ J S F α i r : M.Domain}
   subst k
   exact_pack ⟨H,cut,v,code,hs,hist,old⟩
 
-theorem co_sequence_of_next_l {ω Ω z c κ J S F α : M.Domain}
-    (run : M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F α) :
+theoremₛ co_sequence_of_next_l ..
+    (run) :
     Co_sequence_d Z ω Ω z c κ J S F α := by
   refine ⟨run.1,?_,?_⟩
   · intro i r ir
@@ -50,7 +50,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 原递归允许在当步记录附加的一阶性质，前缀并与原四张表共用。 -/
-theorem co_scheduled_history_schema_l {ω Ω z c X R κ J P S : M.Domain} {n : Nat}
+theoremₛ co_scheduled_history_schema_l {ω Ω z c X R κ J P S} {n}
     (hw : M.IsOmega ω) (limΩ : M.IsLimitOrdinal Ω)
     (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
     (φ : BinarySchema n) (ρ : Env M n) (extra : M.Domain → M.Domain → M.Domain → Prop)
@@ -121,9 +121,8 @@ theorem co_scheduled_history_schema_l {ω Ω z c X R κ J P S : M.Domain} {n : N
   exact_pack ⟨γ,F,v 1,v 2,v 3,v 4,v 5,hγ,run,vg ▸ cert,r,Ωr,eq ▸ code⟩
 
 /-- 在同一个背景内递归，收集从根到 ω₁ 末行的全部实际模型、原箭头和滤子。 -/
-theorem co_scheduled_history_l {ω Ω z c X R κ J P S : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (limΩ : M.IsLimitOrdinal Ω)
-    (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
+theoremₛ co_scheduled_history_l {ω Ω z c X R κ J P S}
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) (limΩ zero root count)
     (iterable : Co_iterable_d Z ω Ω z c κ J)
     (disjoint : ∀ p q C D, Rd_entry_d p C S → Rd_entry_d q D S → p ≠ q → ∀ a, M.mem a C → ¬ M.mem a D) :
     ∃ γ F T Q G H E, M.SuccessorOf γ Ω ∧ M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F γ ∧
@@ -144,17 +143,16 @@ theorem co_scheduled_history_l {ω Ω z c X R κ J P S : M.Domain}
   exact_pack ⟨γ,F,T,Q,G,H,E,hγ,eq ▸ run,hist,last⟩
 
 /-- 从可数根和普通可迭代性实际构造 NS 正确的 ω₁ 长历史，同时返回同一份末模型和末映射。 -/
-theorem co_condition_align_ns_l {ω Ω z c X R κ J P NS : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω NS)
-    (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
-    (iterable : Co_iterable_d Z ω Ω z c κ J) :
+theoremₛ co_condition_align_ns_l {ω Ω z c X R κ J P NS}
+    (hw hΩ) (ns : Ns_ideal_d Ω NS)
+    (zero root count iterable) :
     ∃ S γ F T Q G H E d Y W r J' C, M.SuccessorOf γ Ω ∧
       M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F γ ∧ Co_history_d Z ω Ω z c κ J S γ T Q G H E ∧
       (∃ L B, M.IsCartesianProduct I L Ω ω ∧ M.IsPowerSetOf B Ω ∧ Fn0_d L B S) ∧
       (∃ s, Rd_entry_d Ω s F ∧ Rt_tuple_d (fun i : Fin 6 => [γ,T,Q,G,H,E].get i) s) ∧
       Rd_entry_d Ω d Q ∧ M.TransitiveSet Y ∧ Smem_d I d Y W ∧ It_map_d G z Ω r ∧ Rd_entry_d κ Ω r ∧
       Rd_entry_d J J' r ∧ Oc_club_d Ω C ∧ ∀ B, M.mem B J' ↔ M.mem B Y ∧ M.mem B NS := by
-  obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨e,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,id.1⟩ hΩ
   obtain_dep ⟨L,B,S,prod,power,sf,stationary,disjoint⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns

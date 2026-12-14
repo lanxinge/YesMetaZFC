@@ -35,7 +35,7 @@ set_predicate Ic_height_native_d / ic_height_m (H Q N R σ n i l) in M using hKP
 
 end
 
-theorem ic_height_sat_l (hKP : M.Models KP) {d} (η : Env M d) (H Q N R σ n i l : Term d) :
+theoremₛ ic_height_sat_l (hKP : M.Models KP) {d} (η : Env M d) (H Q N R σ n i l : Term d) :
     Formula.satisfies η (ic_height_m H Q N R σ n i l) ↔
       Ic_height_d (kp_pair_l hKP) (H.eval η) (Q.eval η) (N.eval η) (R.eval η)
         (σ.eval η) (n.eval η) (i.eval η) (l.eval η) := by balance [ic_height_read_l]
@@ -51,7 +51,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个旧行到当前行的共同端点唯一，不依赖共同层的见证选择。 -/
-theorem Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l' : M.Domain}
+theoremₛ Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l'}
     (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
     (hω : M.IsOmega ω) (qf : M.IsSetFunction I Q)
     (a : Ic_height_d I H Q N R σ n i l) (b : Ic_height_d I H Q N R σ n i l') : l = l' := by
@@ -77,39 +77,24 @@ theorem Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l' :
   exact (h.height_unique_l hZF g hω mx ma map smap.1).2.1
 
 /-- 端点集是内部有限行集的部分函数像。 -/
-theorem Ic_history_d.height_set_l {ω T Q G E L m H S Q' G' n N R σ : M.Domain}
-    (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
-    (hω : M.IsOmega ω) (hn : M.mem n ω) (qf : M.IsSetFunction I Q) :
+theoremₛ Ic_history_d.height_set_l {ω T Q G E L m H S Q' G' n N R σ}
+    (hist hω) (hn : M.mem n ω) (qf) :
     ∃ D, Finite_d I ω D ∧ ∀ l, M.mem l D ↔
       ∃ i, M.mem i n ∧ Ic_height_d I H Q N R σ n i l := by
-  let η : Env M 6 := ⟨Fin.cases n (Fin.cases σ (Fin.cases R
-    (Fin.cases N (Fin.cases Q (fun _ => H))))), fun _ => N⟩
-  let φ : BinarySchema 6 := {
-    code := closedₛ ic_height_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat i l : φ.denote η i l ↔ Ic_height_d I H Q N R σ n i l := by
-    apply (BinarySchema.read_open _ _ η i l).trans
-    simp only [ic_height_sat_l (ZF.modelsKP hZF)]
-    rfl
-  let ψ : UnarySchema 6 := { code := .existsE φ.code }
-  obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d hZF ψ η n
-  have domain i : M.mem i A ↔ M.mem i n ∧ ∃ l, φ.denote η i l := ha i
-  have total i (hi : M.mem i A) := ((domain i).mp hi).2
-  have single i (_ : M.mem i A) l l' (hl : φ.denote η i l) (hl' : φ.denote η i l') : l = l' :=
-    hist.height_unique_l hZF hω qf ((sat i l).mp hl) ((sat i l').mp hl')
-  obtain_dep ⟨D, hd⟩ := ZF.exists_functionalImageOn hZF φ η A total single
+  obtainₛ A, domain := ⟪i ∈ n | ∃ l, ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫
+  obtainₛ D, hd, F, fn, edge := ⟪i ∈ A ↦ l | ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫ using I
+  case unique => exact fun _ _ _ _ h k => hist.height_unique_l hZF hω qf h k
   have fin : Finite_d I ω n := ⟨n, hn, ZF.exists_inclusionInjection hZF I (fun _ h => h)⟩
-  refine ⟨D, ZF.finite_defined_image_l I hZF hω
-    (ZF.finite_subset_l I hZF fin (fun i hi => ((domain i).mp hi).1)) φ η total single hd, ?_⟩
-  intro l
-  exact (hd l).trans ⟨fun ⟨i, hi, hl⟩ => ⟨i, ((domain i).mp hi).1, (sat i l).mp hl⟩,
-    fun ⟨i, hi, hl⟩ => ⟨i, (domain i).mpr ⟨hi, l, (sat i l).mpr hl⟩, (sat i l).mpr hl⟩⟩
+  have sub := ZF.finite_subset_l I hZF fin (fun i hi => ((domain i).mp hi).1)
+  refine ⟨D, ZF.finite_image_l I hZF hω sub fn ?_, fun l => ?_⟩
+  · exact fun l hl => ((hd l).mp hl).imp fun i h => ⟨h.1, (edge i l).mpr h⟩
+  · exact (hd l).trans ⟨fun ⟨i, hi, h⟩ => ⟨i, ((domain i).mp hi).1, h⟩,
+      fun ⟨i, hi, h⟩ => ⟨i, (domain i).mpr ⟨hi, l, h⟩, h⟩⟩
 
 /-- 由实际端点集构造选择下一支撑所需的单一原生界。 -/
-theorem Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U β c : M.Domain}
-    (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
-    (top : Ic_at_d H n N B σ u U β) (hω : M.IsOmega ω) (hn : M.mem n ω)
-    (qf : M.IsSetFunction I Q) (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R) :
+theoremₛ Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U β c}
+    (hist)
+    (top : Ic_at_d H n N B σ u U β) (hω hn qf) (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R) :
     ∃ b, Ic_bound_d I H Q N R σ n b := by
   classical
   obtain_dep ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF top
@@ -160,9 +145,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 在施加下一扩展器之前，原生历史界已经保证全部工作支撑严格增长。
 只需新支撑的实际像是序数；不依赖尚未构造的新后继或相邻共同层。 -/
-theorem Ic_history_d.support_lt_l
-    {ω T Q G E L m H S Q' G' n N R B σ u U β c χ ρ ψ
-      i X A π z Z α μ φ : M.Domain}
+theoremₛ Ic_history_d.support_lt_l
+    {ω T Q G E L m H S Q' G' n N R B σ u U β c χ ρ ψ i X A π z Z α μ φ}
     (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
     (hω : M.IsOmega ω) (qf : M.IsSetFunction I Q) (lf : M.IsSetFunction I L)
     (top : Ic_at_d H n N B σ u U β) (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R)
@@ -198,11 +182,10 @@ theorem Ic_history_d.support_lt_l
   · exact (map.1.1.1.2 χ χ' φ hχ (eq ▸ same.right_end)) ▸ high
 
 /-- 当前原关系中的单一严格比较足以更新全部较早前驱。 -/
-theorem Ic_history_d.past_extend_l
-    {ω T Q G E L m H S Q' G' n N R B σ u U β c b C W D τ d μ ν ψ A V F t : M.Domain}
-    (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
-    (top : Ic_at_d H n N B σ u U β) (hω : M.IsOmega ω) (hm : M.SuccessorOf m n)
-    (qf : M.IsSetFunction I Q) (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R)
+theoremₛ Ic_history_d.past_extend_l
+    {ω T Q G E L m H S Q' G' n N R B σ u U β c b C W D τ d μ ν ψ A V F t}
+    (hist top hω) (hm : M.SuccessorOf m n)
+    (qf qc mn)
     (bound : Ic_bound_d I H Q N R σ n b) (mc : Smdl_d I d C W)
     (ext : Extensional (smdl_structure_l I (R := W) mc.2.1))
     (qd : Rd_entry_d m d Q) (active : Rd_entry_d n μ L)
@@ -279,7 +262,7 @@ set_predicate Ic_bound_native_d / ic_bound_m (H Q N R σ n b) in M using hKP, hK
 
 end
 
-theorem ic_bound_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (H Q N R σ n b : Term d) :
+theoremₛ ic_bound_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (H Q N R σ n b : Term d) :
     Formula.satisfies ρ (ic_bound_m H Q N R σ n b) ↔
       Ic_bound_d (kp_pair_l hKP) (H.eval ρ) (Q.eval ρ) (N.eval ρ) (R.eval ρ) (σ.eval ρ) (n.eval ρ) (b.eval ρ) := by
   simp (disch := first | assumption | exact hKP.1) only [ic_bound_read_l, Ic_bound_native_d]
@@ -318,7 +301,7 @@ noncomputable def Ic_round_d (ω : M.Domain) (v w : Fin 9 → M.Domain) : Prop :
     ∃ H' S' Q' G', Ic_frame_d hZF ω w H' S' Q' G' ∧
       M.MemberSubset H H' ∧ M.MemberSubset Q Q' ∧ M.MemberSubset G G'
 
-theorem Ic_round_d.trans_l {ω : M.Domain} {v w z : Fin 9 → M.Domain}
+theoremₛ Ic_round_d.trans_l {ω} {v w z}
     (first : Ic_round_d hZF ω v w) (second : Ic_round_d hZF ω w z) : Ic_round_d hZF ω v z := by
   intro H S Q G frame
   obtain_dep ⟨H₁,S₁,Q₁,G₁,mid,hh,hq,hg⟩ := first H S Q G frame
@@ -338,7 +321,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-@[simp] theorem ic_frame_closed_l {d} (ω : Term d) (v : Fin 9 → Term d) (H S Q G : Term d)
+@[simp] theoremₛ ic_frame_closed_l {d} (ω : Term d) (v : Fin 9 → Term d) (H S Q G : Term d)
     (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (hH : H.freeSupport = []) (hS : S.freeSupport = []) (hQ : Q.freeSupport = []) (hG : G.freeSupport = []) :
     (ic_frame_m ω v H S Q G).FreeClosed := by
@@ -353,12 +336,12 @@ set_predicate Ic_round_native_d / ic_round_m (ω v:9 w:9) in M using hZF satisfi
 
 end
 
-@[simp] theorem ic_round_closed_l {d} (ω : Term d) (v w : Fin 9 → Term d)
-    (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
+@[simp] theoremₛ ic_round_closed_l .. (ω) (v w : Fin 9 → Term d)
+    (hω hv) (hw : ∀ i, (w i).freeSupport = []) :
     (ic_round_m ω v w).FreeClosed := by
   simp -implicitDefEqProofs [ic_round_m,Definitional.Formula.FreeClosed,hω,hv,hw]
 
-theorem ic_round_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω : Term d) (v w : Fin 9 → Term d) :
+theoremₛ ic_round_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω v w) :
     Formula.satisfies ρ (ic_round_m ω v w) ↔
       Ic_round_d hZF (ω.eval ρ) (fun i => (v i).eval ρ) (fun i => (w i).eval ρ) := by
   simp (disch := assumption) only [ic_round_read_l, Ic_round_native_d]

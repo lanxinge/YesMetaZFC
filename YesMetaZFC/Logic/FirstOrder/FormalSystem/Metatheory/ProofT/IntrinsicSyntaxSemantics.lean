@@ -20,7 +20,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private theorem related_syntax_definition_axiom_derives :
+private theoremₛ related_syntax_definition_axiom_derives :
     ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
       Formula.fromSentence related_syntax_definition_axiom := by
   have hAxiom :
@@ -35,7 +35,7 @@ private theorem related_syntax_definition_axiom_derives :
             hSentence)))
     hAxiom
 
-theorem related_symbol_definition_axiom_derives :
+theoremₛ related_symbol_definition_axiom_derives :
     ([] : Context signature []) ⊢ₘ[semantic_interpretation_theory]
       Formula.fromSentence related_nonlogical_symbol_set_definition_axiom := by
   have hAxiom :
@@ -54,8 +54,8 @@ theorem related_symbol_definition_axiom_derives :
 /-! ## 相关语法递归方程 -/
 
 /-- 相关项码递归方程可在任意开放上下文中直接实例化。 -/
-theorem related_term_code_at_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ related_term_code_at_definition_instance_derives
+    {free} {Γ}
     (symbols depth code : SetOpenTerm free) :
     Γ ⊢ₘ[semantic_interpretation_theory]
       related_term_code_at_definition_instance symbols depth code := by
@@ -75,8 +75,8 @@ theorem related_term_code_at_definition_instance_derives
   simpa only [subst_free, body] using hInstance
 
 /-- 相关参数列码递归方程可在任意开放上下文中直接实例化。 -/
-theorem related_term_list_code_at_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ related_term_list_code_at_definition_instance_derives
+    {free} {Γ}
     (symbols depth length code : SetOpenTerm free) :
     Γ ⊢ₘ[semantic_interpretation_theory]
       related_term_list_code_at_definition_instance
@@ -118,9 +118,9 @@ theorem related_term_list_code_at_definition_instance_derives
   simpa only [subst_free, body] using hInstance
 
 /-- 相关公式码递归方程可在任意开放上下文中直接实例化。 -/
-theorem related_formula_code_at_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (symbols depth code : SetOpenTerm free) :
+theoremₛ related_formula_code_at_definition_instance_derives
+    .. {Γ}
+    (symbols depth code) :
     Γ ⊢ₘ[semantic_interpretation_theory]
       related_formula_code_at_definition_instance symbols depth code := by
   let body : SetOpenFormula
@@ -172,8 +172,8 @@ theorem related_formula_code_at_definition_instance_derives
 /-! ## 相关语法承载集合 -/
 
 /-- 相关公式承载集合定义可在任意开放上下文中直接实例化。 -/
-theorem related_formula_set_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ related_formula_set_definition_instance_derives
+    {free} {Γ}
     (symbols candidate : SetOpenTerm free) :
     Γ ⊢ₘ[semantic_interpretation_theory]
       related_formula_set_definition_instance symbols candidate := by

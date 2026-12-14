@@ -55,17 +55,17 @@ noncomputable def push {σ : Signature.{u, v, w}}
     | .here => value
     | .there previous => assignment previous
 
-@[simp] theorem push_here {σ : Signature.{u, v, w}}
+@[simp] theoremₛ push_here {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {context : SortContext σ} {sort : σ.SortSymbol}
     (value : M.Carrier sort) (assignment : Assignment M context) :
     push value assignment (.here : Variable (sort :: context) sort) = value :=
   rfl
 
-@[simp] theorem push_there {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {context : SortContext σ} {introduced sort : σ.SortSymbol}
-    (value : M.Carrier introduced) (assignment : Assignment M context)
+@[simp] theoremₛ push_there ..
+    {M}
+    {context} {introduced sort}
+    (value : M.Carrier introduced) (assignment)
     (entry : Variable context sort) :
     push value assignment (.there entry) = assignment entry :=
   rfl
@@ -82,7 +82,7 @@ structure Env {σ : Signature.{u, v, w}}
 namespace Env
 
 /-- 环境由 bound/free 两个赋值分量逐点外延确定。 -/
-@[ext (iff := false)] theorem ext {σ : Signature.{u, v, w}}
+@[ext (iff := false)] theoremₛ ext {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {left right : Env M bound free}
     (hBound : ∀ {sort} (entry : Variable bound sort),
@@ -111,7 +111,7 @@ noncomputable def pushBound {σ : Signature.{u, v, w}}
   boundVal := Assignment.push value env.boundVal
   freeVal := env.freeVal
 
-@[simp] theorem pushBound_bound_here {σ : Signature.{u, v, w}}
+@[simp] theoremₛ pushBound_bound_here {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier sort) :
@@ -119,18 +119,18 @@ noncomputable def pushBound {σ : Signature.{u, v, w}}
       (.here : Variable (sort :: bound) sort) = value :=
   rfl
 
-@[simp] theorem pushBound_bound_there {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
+@[simp] theoremₛ pushBound_bound_there ..
+    {M}
+    {bound free} {introduced sort}
+    (env) (value : M.Carrier introduced)
     (entry : Variable bound sort) :
     (env.pushBound value).boundVal (.there entry) = env.boundVal entry :=
   rfl
 
-@[simp] theorem pushBound_free {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
+@[simp] theoremₛ pushBound_free ..
+    {M}
+    {bound free} {introduced sort}
+    (env value)
     (entry : Variable free sort) :
     (env.pushBound value).freeVal entry = env.freeVal entry :=
   rfl
@@ -184,7 +184,7 @@ noncomputable def satisfies {σ : Signature.{u, v, w}}
       ∃ value, satisfies (env.pushBound value) body
 
 /-- 有限合取的满足关系等价于逐个满足列表中的公式。 -/
-theorem satisfies_conjunctionList_iff {σ : Signature.{u, v, w}}
+theoremₛ satisfies_conjunctionList_iff {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free)
     (formulas : List (Formula σ bound free)) :
@@ -215,10 +215,7 @@ theorem satisfies_conjunctionList_iff {σ : Signature.{u, v, w}}
                 hSat member (List.mem_cons_of_mem formula hMem))⟩
 
 /-- 有限析取的满足关系等价于至少满足列表中的一个公式。 -/
-theorem satisfies_disjunctionList_iff {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free)
-    (formulas : List (Formula σ bound free)) :
+theoremₛ satisfies_disjunctionList_iff .. (env formulas) :
     satisfies env (disjunctionList formulas) ↔
       ∃ formula ∈ formulas, satisfies env formula := by
   induction formulas with

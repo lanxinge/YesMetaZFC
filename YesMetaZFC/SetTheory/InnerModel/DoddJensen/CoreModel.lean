@@ -27,7 +27,7 @@ local_alias "K₀" => ZF.models_kpi_l z
 local_alias "I" => kp_pair_l k
 local_alias "N" => dj_model_l z ω
 
-theorem dj_constructible_closed_l (hw : M.IsOmega ω) (g : Rd_sym) {a b c y : M.Domain}
+theoremₛ dj_constructible_closed_l (hw : M.IsOmega ω) (g : Rd_sym) {a b c y}
     (ha : Dj_constructible_d k ω a) (hb : Dj_constructible_d k ω b)
     (hc : Dj_constructible_d k ω c) (val : Rd_fun_d g a b c y) : Dj_constructible_d k ω y := by
   classical
@@ -43,7 +43,7 @@ theorem dj_constructible_closed_l (hw : M.IsOmega ω) (g : Rd_sym) {a b c y : M.
       h.elim id (fun ⟨s, m, _⟩ => (mouse ⟨s, m⟩).elim)
     exact .inl (l_closed_l K₀ g (pure ha) (pure hb) (pure hc) val)
 
-theorem dj_core_rank_or_cofinal_l {r V : M.Domain} (hw : M.IsOmega ω) (rank : V_d I r V) :
+theoremₛ dj_core_rank_or_cofinal_l {r V} (hw) (rank : V_d I r V) :
     (∃ D, Dj_constructible_d k ω D ∧ ∀ x, M.mem x D ↔ M.mem x V ∧ Dj_constructible_d k ω x) ∨
       ∃ A R, Dj_cofinal_d k ω V A R := by
   classical
@@ -93,7 +93,7 @@ theorem dj_core_rank_or_cofinal_l {r V : M.Domain} (hw : M.IsOmega ω) (rank : V
       exact ⟨s, sa, ts.nesting_l z hw tx⟩
 
 /-- 并类若未满足 ZFC，单个秩段的最小生成元就足以生成整个类。 -/
-theorem dj_model_zfc_or_cofinal_l (hw : M.IsOmega ω) :
+theoremₛ dj_model_zfc_or_cofinal_l (hw) :
     N.Models ZFC ∨ ∃ r V A R, V_d I r V ∧ Dj_cofinal_d k ω V A R := by
   classical
   apply Classical.or_iff_not_imp_right.mpr

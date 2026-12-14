@@ -11,7 +11,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {T : SetTheory}
 
-theorem template_satisfies (rules : List (Rule T)) (row : 𝒩.Carrier .set) :
+theoremₛ template_satisfies (rules : List (Rule T)) (row : 𝒩.Carrier .set) :
     (template rules).body.satisfies (templateEnv (.cons row .nil)) ↔
       ∃ rule ∈ rules, rule.template.body.satisfies (templateEnv (.cons row .nil)) := by
   rw [template, anyOf_satisfies]
@@ -35,7 +35,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {T : SetTheory}
 
-theorem localTest_satisfies (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ localTest_satisfies (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)

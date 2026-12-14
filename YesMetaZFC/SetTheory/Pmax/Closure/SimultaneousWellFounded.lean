@@ -11,8 +11,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在任意一对实际行上，解码旧条件到商末行的全长迭代。 -/
-theorem Cl_limit_row_table_d.successor_history_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B β r i j Y W L V Y' W' : M.Domain}
+theoremₛ Cl_limit_row_table_d.successor_history_l
+    {ω Ω z δ a E F N J X U R G c P C T D k b B β r i j Y W L V Y' W'}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
@@ -44,16 +44,12 @@ theorem Cl_limit_row_table_d.successor_history_l
   exact_pack ⟨p,root,ip,w,e,T₀,N₀,G₀,H₀,d,R₀,F₀,blim,hist,pre,cut,cone,table⟩
 
 /-- 给定同一个许可正规超滤子，原始同时后继的所有行都良基。 -/
-theorem Cl_limit_row_table_d.raw_well_founded_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B β r : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E)
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
+theoremₛ Cl_limit_row_table_d.raw_well_founded_l
+    ..
+    (wf hw zero)
+    (hΩ : M.IsHartogsNumber I Ω ω) (ef h u sub norm)
     (avoid : ∀ j V A, Rd_entry_d j V J → M.mem A V → ¬ M.mem A U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I δ X U R c G P C T) (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B)
-    (old : Wc_iso_d B T β r) (ord : M.IsOrdinal β) (count : M.CardinalLessOrEqual I β ω) :
+    (rel pool model raw old) (ord : M.IsOrdinal β) (count : M.CardinalLessOrEqual I β ω) :
     ∀ i Y', Rd_entry_d i Y' D → WellFounded (fun x y : {a // M.mem a Y'} => Rd_entry_d x.val y.val T) := by
   intro i Y' iy'
   have iω := (raw.function.2 i).mpr ⟨Y',iy'⟩

@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 7.23 所需的地模型稠密集名称库
 
@@ -20,7 +20,7 @@ noncomputable def dn_s : UnarySchema 2 := {
   code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
 
 /-- 条件域本身是稠密集；排除值取域本身，由基础公理保证它不是条件。 -/
-theorem dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hA : Name_d M B A) (hT : Name_d M B T) {p} (hp : M.mem p B) (hz : p ≠ z)
     (pre : Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) p) :
     Forces_d M B R z dn_s.code.erase ((ord_env_l M A T).push A) p := by
@@ -54,8 +54,7 @@ theorem dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   balance [forces_mp_l, (forces_regular_l O hZF α ρ names).1, forces_regular_l, hZF.1]
 
 /-- 一次在地模型中装配名称库，并证明它覆盖任意实际泛型扩张中的全部稠密集。 -/
-theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    (hA : Name_d M B A) (hT : Name_d M B T)
+theoremₛ dense_names_l (O hZF hA hT)
     (pre : ∀ p, M.mem p B → p ≠ z →
       Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) p) :
     ∃ W D, Name_pool_d M B A A W ∧
@@ -81,8 +80,7 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     apply imp_congr_right; intro _
     exact forces_env_l hZF.1 dn_s.code.erase dn_s.code.closed _ _
       (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) p
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d hZF χ δ W
-  have hd' s := (hd s).trans (and_congr_right fun _ => spec s)
+  obtainₛ D, hd' := ⟪s ∈ W | spec(s)⟫
   refine ⟨W, D, pool, hd', ?_⟩
   intro U generic C S K valueA valueT dense
   obtain_dep ⟨s, _, value⟩ := value_name_l K
@@ -129,12 +127,12 @@ set_predicate Dn_family_check_d / dn_family_m (B R z A T W D) in M satisfies dn_
   ⟪∀ s, s ∈ D ↔ s ∈ W ∧
     force_all_anchor_sat_l[⟨dn_s.code.erase,dn_s.code.closed⟩] (rowₛ[s,A,T], B, R, z)⟫
 
-@[simp] theorem dn_family_closed_l {n} (B R z A T W D : Term n)
+@[simp] theoremₛ dn_family_closed_l {n} (B R z A T W D : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hA : A.freeSupport = []) (hT : T.freeSupport = []) (hW : W.freeSupport = []) (hD : D.freeSupport = []) :
     (dn_family_m B R z A T W D).FreeClosed := by balance [dn_family_m_freeClosed]
 
-theorem dn_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z A T W D : Term n) :
+theoremₛ dn_family_sat_l (hE : Extensional M) .. (ρ : Env M n) (B R z A T W D) :
     Formula.satisfies ρ (dn_family_m B R z A T W D) ↔
       Dn_family_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) (T.eval ρ) (W.eval ρ) (D.eval ρ) := by
   simp only [dn_family_read_l hE, Dn_family_check_d, Dn_family_d]
@@ -147,7 +145,7 @@ theorem dn_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z A T W D :
   exact forces_env_l hE dn_s.code.erase dn_s.code.closed _ _
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
 
-theorem Name_pool_d.dense_cover_l {B R z A T W D : M.Domain}
+theoremₛ Name_pool_d.dense_cover_l {B R z A T W D : M.Domain}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (pool : Name_pool_d M B A A W)
     (hT : Name_d M B T) (pre : ∀ p, M.mem p B → p ≠ z →
       Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) p)

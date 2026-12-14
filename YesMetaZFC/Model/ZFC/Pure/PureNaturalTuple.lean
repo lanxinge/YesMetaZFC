@@ -26,7 +26,7 @@ noncomputable def value (hℳ : Theory.Models ℳ theory) : List (Carrier ℳ) �
   | [] => zero hℳ
   | head :: tail => PureSyntaxOperator.pair hℳ head (value hℳ tail)
 
-theorem eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (fields : List (Term S bound free s)) :
     (term fields).eval env = value hℳ (fields.map (fun t => t.eval env)) := by
   induction fields with
@@ -35,7 +35,7 @@ theorem eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     change PureSyntaxOperator.pair hℳ (head.eval env) ((term tail).eval env) = _
     rw [ih]; rfl
 
-theorem injective (hℳ : Theory.Models ℳ theory) {first second : List (Carrier ℳ)}
+theoremₛ injective (hℳ) {first second}
     (hLength : first.length = second.length) (hValue : value hℳ first = value hℳ second) : first = second := by
   induction first generalizing second with
   | nil => cases second <;> first | rfl | contradiction
@@ -50,7 +50,7 @@ noncomputable def ambient (hℳ : Theory.Models ℳ theory) : Nat → Carrier �
   | 0 => omega hℳ
   | n + 1 => (PureSyntaxOperator.E hℳ).function .cartesianProduct (.cons (omega hℳ) (.cons (ambient hℳ n) .nil))
 
-theorem bounded (hℳ : Theory.Models ℳ theory) (fields : List (Carrier ℳ))
+theoremₛ bounded (hℳ) (fields : List (Carrier ℳ))
     (hFields : ∀ field ∈ fields, membership ℳ field (omega hℳ)) :
     membership ℳ (value hℳ fields) (ambient hℳ fields.length) := by
   induction fields with

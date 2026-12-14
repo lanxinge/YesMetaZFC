@@ -15,13 +15,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 用同一个二步滤子的实际两阶段分解逐项保持旧序数和平稳性。
     检查名的值经分解同构逐点对应，尾项只需要被迫 c.c.c.。 -/
-theorem oc_two_step_preservation_l {ω κ B R z b A T W C S : M.Domain}
+theoremₛ oc_two_step_preservation_l {ω κ B R z b A T W C S}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
     (O : Cond_order_d M B R z) (proper : Proper_d I ω B R z)
     (step : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (nT : Name_d M B T)
     (pre : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
     (ccc : Forces_d M B R z (ccc_exists_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
-    {V : M.Domain → Prop} (g : Generic_d M C S C V) {p : M.Domain} (pg : V p)
+    {V} (g : Generic_d M C S C V) {p} (pg : V p)
     (e : M.Domain → (extension_l M Z C S C V).Domain)
     (value : ∀ a t, Check_d M p a t → Qval_d M C S C V t (e a)) :
     let E := extension_l M Z C S C V

@@ -17,34 +17,31 @@ private set_predicate Ev_round_label_d / ev_round_label_m (ω tag n k) in M usin
     (Ev_round_start_d(ω, tag, n) ∨ Formula.satisfies_isEmpty_iff(n))) ∨
     (Formula.satisfies_isSuccessor_iff(n, k) ∧ ¬ Ev_round_start_d(ω, tag, n)))⟫
 
-private theorem ev_round_l (h : M.Models ZF) {ω} (hw : M.IsOmega ω) (tag : M.Domain) :
+private theoremₛ ev_round_l (h : M.Models ZF) {ω} (hw : M.IsOmega ω) (tag : M.Domain) :
     ∃ r, M.IsSetFunctionFromTo I r ω ω ∧ Fi_finite_to_one_d I ω r ∧
       ∀ n k, M.PairMember I n k r ↔ M.mem n ω ∧ Ev_round_label_d I ω tag n k := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  let φ : BinarySchema 2 := {code := closedₛ (ev_round_label_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push tag
-  have sat n k : φ.denote ρ n k ↔ Ev_round_label_d I ω tag n k := readₛ ev_round_label_sat_l I h.1 ..
-  obtain ⟨r, rf, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I φ ρ (source := ω) (target := ω) (by
+  obtainₛ r, rf, rr := ⟪n ∈ ω ↦ k ∈ ω | Ev_round_label_d(ω, tag, n, k)⟫ using I
+  case total =>
     intro n nw
     classical
     by_cases yes : Ev_round_start_d I ω tag n
-    · exact ⟨n, (sat n n).mpr ⟨nw, Or.inl ⟨rfl, Or.inl yes⟩⟩⟩
+    · exact ⟨n, ⟨nw, Or.inl ⟨rfl, Or.inl yes⟩⟩⟩
     · by_cases ne : ∃ i, M.mem i n
       · obtain ⟨i, iw, ni⟩ := hw.exists_predecessor_of_mem_of_nonempty h nw ne
-        exact ⟨i, (sat n i).mpr ⟨iw, Or.inr ⟨ni, yes⟩⟩⟩
-      · exact ⟨n, (sat n n).mpr ⟨nw, Or.inl ⟨rfl, Or.inr (fun x hx => ne ⟨x, hx⟩)⟩⟩⟩)
-    (fun n _ k j hk hj => by
-      obtain ⟨kw, hk⟩ := (sat n k).mp hk
-      obtain ⟨_, hj⟩ := (sat n j).mp hj
-      rcases hk with ⟨rfl, yes⟩ | ⟨nk, no⟩ <;> rcases hj with ⟨eq, yes'⟩ | ⟨nj, no'⟩
-      · exact eq
-      · exact (yes.elim no' (fun emp => emp j nj.predecessor_mem)).elim
-      · exact (yes'.elim no (fun emp => emp k nk.predecessor_mem)).elim
-      · exact Structure.SuccessorOf.predecessor_eq h.1 (o.mem kw) nk nj)
-    (fun n k _ hk => ((sat n k).mp hk).1)
-  have rr n k : M.PairMember I n k r ↔ M.mem n ω ∧ Ev_round_label_d I ω tag n k :=
-    (read n k).trans (and_congr_right fun _ => sat n k)
+        exact ⟨i, ⟨iw, Or.inr ⟨ni, yes⟩⟩⟩
+      · exact ⟨n, ⟨nw, Or.inl ⟨rfl, Or.inr (fun x hx => ne ⟨x, hx⟩)⟩⟩⟩
+  case unique =>
+    intro n _ k j hk hj
+    obtain ⟨kw, hk⟩ := hk
+    obtain ⟨_, hj⟩ := hj
+    rcases hk with ⟨rfl, yes⟩ | ⟨nk, no⟩ <;> rcases hj with ⟨eq, yes'⟩ | ⟨nj, no'⟩
+    · exact eq
+    · exact (yes.elim no' (fun emp => emp j nj.predecessor_mem)).elim
+    · exact (yes'.elim no (fun emp => emp k nk.predecessor_mem)).elim
+    · exact Structure.SuccessorOf.predecessor_eq h.1 (o.mem kw) nk nj
+  case bound => exact fun n k _ hk => hk.1
   refine ⟨r, rf, fun k B hB => ?_, rr⟩
   classical
   by_cases ne : ∃ n, M.mem n B
@@ -65,13 +62,13 @@ set_predicate Ev_adjacent_rounds_d / ev_adjacent_rounds_m (ω h p q) in M using 
       (∃ n, Formula.satisfies_orderedPairMem_iff(x, n, p) ∧ Formula.satisfies_orderedPairMem_iff(y, n, p)) ∨
       ∃ n, Formula.satisfies_orderedPairMem_iff(x, n, q) ∧ Formula.satisfies_orderedPairMem_iff(y, n, q)⟫
 
-theorem ev_finite_to_one_comp_l (h : M.Models ZF) {ω f g p} (hw : M.IsOmega ω)
+theoremₛ ev_finite_to_one_comp_l (h) {ω f g p} (hw)
     (ff : M.IsSetFunctionFromTo I f ω ω) (gf : M.IsSetFunctionFromTo I g ω ω)
     (ffo : Fi_finite_to_one_d I ω f) (gfo : Fi_finite_to_one_d I ω g)
     (read : ∀ x y, M.PairMember I x y p ↔ M.mem x ω ∧ ∃ j, M.PairMember I x j f ∧ M.PairMember I j y g) :
     Fi_finite_to_one_d I ω p := by
   intro y A ha
-  obtain ⟨Y, hY⟩ := KP.exists_singleton (ZF.modelsKP h) y
+  obtainₛ Y, hY := ⟪{y}⟫
   obtain ⟨B, hB⟩ := fe_pull_exists_l I h gf Y
   have by' : Fi_fiber_d I g y B := fun j => (hB j).trans ⟨fun ⟨x, hy, jx⟩ => (hY x).mp hy ▸ jx,
     fun jy => ⟨y, (hY y).mpr rfl, jy⟩⟩
@@ -81,7 +78,7 @@ theorem ev_finite_to_one_comp_l (h : M.Models ZF) {ω f g p} (hw : M.IsOmega ω)
   balance [fi_finite_pull_l, gfo]
 
 /-- 分别合并 (0,1),(2,3),… 与 (1,2),(3,4),…，保留未合并的第零块。 -/
-theorem ev_adjacent_rounds_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω)
+theoremₛ ev_adjacent_rounds_l (Z : M.Models ZFC) {ω h} (hw)
     (hf : M.IsSetFunctionFromTo I h ω ω) : ∃ p q, Ev_adjacent_rounds_d I ω h p q := by
   let z := ZFC.models_zf_l Z
   obtain ⟨a, ha⟩ := ev_boundaries_l I Z hw hf
@@ -91,8 +88,8 @@ theorem ev_adjacent_rounds_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω)
   have no (h : ∀ x, ¬ M.mem x one) : False := h zero zo.predecessor_mem
   obtain ⟨r, rf, fr, rr⟩ := ev_round_l I z hw zero
   obtain ⟨s, sf, fs, ss⟩ := ev_round_l I z hw one
-  obtain ⟨p, pf, pr⟩ := ZF.exists_compositionFunction z I bf rf
-  obtain ⟨q, qf, qr⟩ := ZF.exists_compositionFunction z I bf sf
+  obtainₛ p, pf, pr := ⟪r ∘ b⟫ via bf, rf
+  obtainₛ q, qf, qr := ⟪s ∘ b⟫ via bf, sf
   refine ⟨p, q, pf, by balance [ev_finite_to_one_comp_l] ,
     qf, by balance [ev_finite_to_one_comp_l] , ?_⟩
   intro x y v yw xy xv yv

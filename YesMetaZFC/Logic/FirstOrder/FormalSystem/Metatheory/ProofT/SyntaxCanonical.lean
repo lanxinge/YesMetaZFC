@@ -6,17 +6,17 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxDecode
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-theorem scalar_eq_some (input : Tree) (n : Nat) : scalar input = some n ↔ input = leaf n := by
+theoremₛ scalar_eq_some (input : Tree) (n : Nat) : scalar input = some n ↔ input = leaf n := by
   cases input with
   | node tag fields => cases fields <;> simp [scalar, leaf, eq_comm]
 
-theorem context_encode_of_decode {input : Tree} {free : SetContext}
+theoremₛ context_encode_of_decode {input} {free}
     (h : context input = some free) : SyntaxEncode.context free = input := by
   obtain ⟨count, hCount, rfl⟩ := Option.map_eq_some_iff.mp h
   rw [(scalar_eq_some input count).mp hCount]
   simp [SyntaxEncode.context]
 
-theorem variable_index {free : SetContext} {index : Nat} {entry : Variable free SetSort.set}
+theoremₛ variable_index {free} {index} {entry}
     (h : decodeVariable free index = some entry) : entry.index = index := by
   induction free generalizing index with
   | nil => cases h
@@ -35,7 +35,7 @@ theorem variable_index {free : SetContext} {index : Nat} {entry : Variable free 
         cases h
         exact congrArg Nat.succ (ih hValue)
 
-theorem variable_exists (free : SetContext) (index : Nat) (h : index < free.length) :
+theoremₛ variable_exists (free : SetContext) (index : Nat) (h : index < free.length) :
     ∃ entry, decodeVariable free index = some entry := by
   induction free generalizing index with
   | nil => cases h
@@ -47,7 +47,7 @@ theorem variable_exists (free : SetContext) (index : Nat) (h : index < free.leng
       obtain ⟨entry, hEntry⟩ := ih index (by simpa using h)
       exact ⟨.there entry, by simp [decodeVariable, hEntry]⟩
 
-theorem variable_lt {free : SetContext} (entry : Variable free SetSort.set) : entry.index < free.length := by
+theoremₛ variable_lt {free : SetContext} (entry : Variable free SetSort.set) : entry.index < free.length := by
   induction free with
   | nil => cases entry
   | cons sort tail ih =>
@@ -56,20 +56,20 @@ theorem variable_lt {free : SetContext} (entry : Variable free SetSort.set) : en
     | here => simp [Variable.index]
     | there entry => simpa [Variable.index] using ih entry
 
-theorem function_index {index : Nat} {symbol : FunctionSymbol}
+theoremₛ function_index {index : Nat} {symbol : FunctionSymbol}
     (h : functionSymbols[index]? = some symbol) : symbol.ctorIdx = index := by
   have allIndices : ∀ i : Fin functionSymbols.size, (functionSymbols[i]).ctorIdx = i.val := by decide
   obtain ⟨hIndex, hSymbol⟩ := (getElem?_eq_some_iff).mp h
   rw [← hSymbol]
   exact allIndices ⟨index, hIndex⟩
 
-@[simp] theorem application_encode {bound free : SetContext} (symbol : FunctionSymbol)
+@[simp] theoremₛ application_encode {bound free : SetContext} (symbol : FunctionSymbol)
     (args : Arguments signature bound free (signature.funcDomain symbol)) :
     SyntaxEncode.term (application symbol args) = .node 2 (leaf symbol.ctorIdx :: SyntaxEncode.argumentsList args) :=
   SyntaxEncode.term_app symbol args
 
 mutual
-theorem term_encode_of_decode (bound free : SetContext) (input : Tree) (result : SetTerm bound free)
+theoremₛ term_encode_of_decode (bound free : SetContext) (input) (result : SetTerm bound free)
     (h : term bound free input = some result) : SyntaxEncode.term result = input := by
   obtain ⟨k, xs⟩ := input
   match k with
@@ -92,7 +92,7 @@ theorem term_encode_of_decode (bound free : SetContext) (input : Tree) (result :
   | _ + 3 => cases h
 termination_by structural input
 
-theorem arguments_encode_of_decode (bound free sorts : SetContext) (input : List Tree)
+theoremₛ arguments_encode_of_decode (bound free sorts : SetContext) (input : List Tree)
     (result : Arguments signature bound free sorts)
     (h : argumentsList bound free sorts input = some result) : SyntaxEncode.argumentsList result = input := by
   cases sorts with
@@ -111,7 +111,7 @@ theorem arguments_encode_of_decode (bound free sorts : SetContext) (input : List
 termination_by structural input
 end
 
-theorem relation_index {index : Nat} {symbol : RelationSymbol}
+theoremₛ relation_index {index : Nat} {symbol : RelationSymbol}
     (h : relationSymbols[index]? = some symbol) : symbol.ctorIdx = index := by
   have allIndices : ∀ i : Fin relationSymbols.size, (relationSymbols[i]).ctorIdx = i.val := by decide
   obtain ⟨hIndex, hSymbol⟩ := getElem?_eq_some_iff.mp h
@@ -119,7 +119,7 @@ theorem relation_index {index : Nat} {symbol : RelationSymbol}
   exact allIndices ⟨index, hIndex⟩
 
 /-- 完整公式解码同样只接受规范的当前 AST 编码。 -/
-theorem formula_encode_of_decode (bound free : SetContext) (input : Tree) (result : SetFormula bound free)
+theoremₛ formula_encode_of_decode (bound free input) (result : SetFormula bound free)
     (h : formula bound free input = some result) : SyntaxEncode.formula result = input := by
   obtain ⟨k, xs⟩ := input
   match k with

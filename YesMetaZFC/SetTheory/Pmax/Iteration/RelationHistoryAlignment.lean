@@ -18,7 +18,7 @@ set_predicate Il_input_prefix_d / il_input_prefix_m (ω T Q G α H) in M using Z
 
 /-- 两张图在旧段一致。若每条新入边都经过一条共同的末腿，则新入边也逐条一致。
     后继取上一行为共同末腿的源，极限可直接使用输入腿。 -/
-theorem il_input_arrow_align_l {ω γ T Q G α β T' Q' G' : M.Domain}
+theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
     (fixed : It_diagram_d I ω γ T Q G) (next : It_diagram_d I ω β T' Q' G')
     (hα : M.mem α γ) (succ : M.SuccessorOf β α)
     (order : ∀ i j, Rd_entry_d i j T' ↔ M.mem j β ∧ Rd_entry_d i j T)
@@ -80,8 +80,8 @@ theorem il_input_arrow_align_l {ω γ T Q G α β T' Q' G' : M.Domain}
       exact (final i f g h hg).symm ▸ hg
 
 /-- 两类追加共用同一识别。只读取旧段与共同的末腿，先识别序和结构码，再识别全部箭头。 -/
-theorem il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c : M.Domain}
-    (fixed : It_diagram_d I ω γ T Q G) (next : It_diagram_d I ω β U' A' B')
+theoremₛ il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c}
+    (fixed) (next : It_diagram_d I ω β U' A' B')
     (linear : ∀ i j, M.mem j γ → M.mem i j → Rd_entry_d i j T)
     (ha : M.mem α γ) (s : M.SuccessorOf β α) (ac : Rd_entry_d α c Q)
     (seq : Il_history_sequence_d Z (ω := ω) (α := β) (T := U') (Q := A') (G := B') H)
@@ -121,11 +121,10 @@ theorem il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c : M.Domain}
   exact_pack ⟨U',A',B',next,seq,order,models,by balance [il_input_arrow_align_l]⟩
 
 /-- 由固定输入中的原腿追加极限记录。小行仍是原图的逐项限制，大行保留全部原始极限覆盖。 -/
-theorem il_input_append_limit_l {ω γ T Q G α H : M.Domain}
-    (hw : M.IsOmega ω) (fixed : It_diagram_d I ω γ T Q G)
-    (linear : ∀ i j, M.mem j γ → M.mem i j → Rd_entry_d i j T)
+theoremₛ il_input_append_limit_l {ω γ T Q G α H}
+    (hw : M.IsOmega ω) (fixed linear)
     (limits : Il_input_limits_d Z γ Q G)
-    (ha : M.mem α γ) (lim : M.IsLimitOrdinal α)
+    (ha) (lim : M.IsLimitOrdinal α)
     (pre : Il_input_prefix_d Z ω T Q G α H) :
     ∃ H' r, ∃ v : Fin 8 → M.Domain, Rt_tuple_d v r ∧ M.SuccessorOf (v 0) α ∧
       Il_input_prefix_d Z ω T Q G (v 0) H' ∧
@@ -161,8 +160,8 @@ theorem il_input_append_limit_l {ω γ T Q G α H : M.Domain}
     entries,d,Y,W,ad,my,cover⟩
 
 /-- 原输入的第一行和根成员截面相同。根记录中的两张小图恰为该输入的长度一前缀。 -/
-theorem il_input_root_l {ω γ T Q G z d D V c N R m : M.Domain}
-    (hw : M.IsOmega ω) (fixed : It_diagram_d I ω γ T Q G) (hz : ∀ x, ¬ M.mem x z)
+theoremₛ il_input_root_l {ω γ T Q G z d D V c N R m}
+    (hw fixed) (hz : ∀ x, ¬ M.mem x z)
     (zγ : M.mem z γ) (zd : Rd_entry_d z d Q)
     (sub : Ssub_d I c d N R D V) (hm : M.mem m N) (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R) :
     ∃ H r, ∃ v : Fin 8 → M.Domain, Rt_tuple_d v r ∧ M.SuccessorOf (v 0) z ∧ Rd_entry_d z r H ∧

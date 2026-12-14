@@ -16,7 +16,7 @@ universe x
 noncomputable def ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Ternary where
   body := R (.fvar .here) (.fvar (.there (.there .here)))
 
-@[simp] theorem ternary_apply_m (R : FormulaTemplate.Binary) {bound free : SetContext}
+@[simp] theoremₛ ternary_apply_m (R : FormulaTemplate.Binary) {bound free}
     (input parameter output : SetTerm bound free) : ternary_m R input parameter output = R input output := by
   simp [ternary_m, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     FormulaTemplate.apply_two_substituteMapped, Term.substituteMapped, VariableSubstitution.cons]
@@ -24,8 +24,8 @@ noncomputable def ternary_m (R : FormulaTemplate.Binary) : FormulaTemplate.Terna
 noncomputable def minimum_m (D : Delta0CodeDomain) (R : FormulaTemplate.Binary) : FormulaTemplate.Binary where
   body := ObjectMinimumRelation.template D (ternary_m R) (.fvar .here) (numₘ(0)) (.fvar (.there .here))
 
-@[simp] theorem minimum_apply_m (D : Delta0CodeDomain) (R : FormulaTemplate.Binary)
-    {bound free : SetContext} (input output : SetTerm bound free) :
+@[simp] theoremₛ minimum_apply_m (D : Delta0CodeDomain) (R)
+    .. (input output) :
     minimum_m D R input output = ObjectMinimumRelation.template D (ternary_m R) input (numₘ(0)) output := by
   simp [minimum_m, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
@@ -37,7 +37,7 @@ variable {T : SetTheory} (S : ObjectDiagonal.Support T) (R : FormulaTemplate.Bin
 
 include hp hn
 
-theorem positive_m (n : Nat) :
+theoremₛ positive_m (n : Nat) :
     Derives T [] (minimum_m S.core.code_domain R (numₘ(n)) (numₘ(f n) : Code)) := by
   rw [minimum_apply_m]
   apply ObjectMinimumRelation.positive S.core (ternary_m R) _ _ _ (S.numeral_domain _)
@@ -45,7 +45,7 @@ theorem positive_m (n : Nat) :
   intro k hk
   simpa only [ternary_apply_m] using hn n k (Nat.ne_of_gt hk)
 
-theorem unique_m {free : SetContext} {Γ : Context signature free} (n : Nat) (point : SetOpenTerm free)
+theoremₛ unique_m {free} {Γ} (n) (point : SetOpenTerm free)
     (h : Derives T Γ (minimum_m S.core.code_domain R (numₘ(n)) point)) :
     Derives T Γ (point ≐ₘ numₘ(f n)) := by
   rw [minimum_apply_m] at h
@@ -59,9 +59,8 @@ noncomputable abbrev number_m (𝒩 : Structure.{0,0,0,x} signature) (n : Nat) :
   (numₘ(n) : Code).eval (Env.empty : Env 𝒩 [] [])
 
 /-- 输入为标准数码值时，最小图在任意赋值下恰好等价于预定输出。 -/
-theorem satisfies_m {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Models 𝒩 T)
-    {bound free : SetContext} (env : Env 𝒩 bound free) (input output : SetTerm bound free)
-    (n : Nat) (hi : input.eval env = number_m 𝒩 n) :
+theoremₛ satisfies_m {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Models 𝒩 T)
+    {bound free : SetContext} (env : Env 𝒩 bound free) (input output n) (hi : input.eval env = number_m 𝒩 n) :
     (minimum_m S.core.code_domain R input output).satisfies env ↔
       output.eval env = number_m 𝒩 (f n) := by
   let G := minimum_m S.core.code_domain R

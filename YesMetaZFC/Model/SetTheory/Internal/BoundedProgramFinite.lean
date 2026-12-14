@@ -15,12 +15,12 @@ set_predicate Sg_any_d / sg_any_m (ω e b n m G u) in M using I :=
     (sfs_sat(X, R, E, G, m, u, f) ↔ ∃ i ∈ n, ¬ sfs_eq(i, e) ∧ sfs_entry(i, x, f))⟫
 
 /-- 有限析取的每一行都带有模型内的有界标记。 -/
-theorem sg_any_build_l (Z : M.Models ZF) {ω e b n : M.Domain}
+theoremₛ sg_any_build_l (Z : M.Models ZF) {ω e b n}
     (hw : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
     ∃ m G u T, Sfm_d I ω m G ∧ Sb_roots_d I G m T ∧ M.mem u T ∧ Sg_any_d I ω e b n m G u := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨z, hF, hT⟩ := sb_empty_l I k hw
-  obtain_dep ⟨D, skip⟩ := KP.exists_singleton k e
+  obtainₛ D, skip := ⟪{e}⟫
   obtain_dep ⟨m, G, T, u, _, c, hT', _, uT, trace⟩ :=
     sg_trace_build_l I Z (D := D) hw hb hn hF hT
   refine ⟨m, G, u, T, c.program, hT', uT, fun X R E f x hE hf bx => ?_⟩
@@ -28,8 +28,8 @@ theorem sg_any_build_l (Z : M.Models ZF) {ω e b n : M.Domain}
     and_congr_right fun _ => and_congr (not_congr (skip i)) Iff.rfl)
 
 /-- 在一个共同界内核验有限坐标的值集。试探坐标位于整段实参之后。 -/
-theorem sg_set_bounded_l (Z : M.Models ZF) {ω e n j g t : M.Domain}
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (ht : M.mem t ω) (hj : M.mem j t) (hg : M.mem g t)
+theoremₛ sg_set_bounded_l (Z) {ω e n j g t}
+    (hw hn) (ht : M.mem t ω) (hj : M.mem j t) (hg : M.mem g t)
     (nt : M.MemberSubset n t) :
     ∃ m F r T, Sfm_d I ω m F ∧ Sb_roots_d I F m T ∧ M.mem r T ∧
       ∀ {c C A R E f P b}, Spred_d I c C A R → M.TransitiveSet C → M.IsFunctionSpace I E ω C → M.mem f E →
@@ -39,7 +39,7 @@ theorem sg_set_bounded_l (Z : M.Models ZF) {ω e n j g t : M.Domain}
   let k := ZF.modelsKP Z
   have ne {x} (hx : M.mem x t) : t ≠ x := fun eq => KP.mem_irrefl_d k t (eq.symm ▸ hx)
   obtain_dep ⟨z, hF, hT⟩ := sb_empty_l I k hw
-  obtain_dep ⟨D, skip⟩ := KP.exists_singleton k e
+  obtainₛ D, skip := ⟪{e}⟫
   obtain_dep ⟨m, G, U, q, _, c, hU, _, qU, test⟩ := sg_bset_build_l I Z (D := D) hw ht hn
     (hw.transitive k t ht j hj) (hw.transitive k t ht g hg) (ne hj) (ne hg) hF hT
   refine ⟨m, G, q, U, c.program, hU, qU, fun hs tr hE hf jf gf => ?_⟩

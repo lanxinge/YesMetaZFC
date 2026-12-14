@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Presentation
 import YesMetaZFC.Model.Forcing.Maximum.Normal
 import YesMetaZFC.Model.Forcing.TwoStep.Top
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Maximum.Unique
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 
@@ -41,13 +41,13 @@ set_predicate Cohen_names_check_d / cohen_names_m (B R z κ A T t) in M using I 
     force_all_anchor_sat_l[⟨top_m (.bound 1) (.bound 2) .newest, top_m_freeClosed _ _ _ rfl rfl rfl⟩]
       (rowₛ[t,A,T], B, R, z)⟫
 
-@[simp] theorem cohen_names_closed_l {n} (B R z κ A T t : Term n)
+@[simp] theoremₛ cohen_names_closed_l {n} (B R z κ A T t : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hκ : κ.freeSupport = []) (hA : A.freeSupport = []) (hT : T.freeSupport = []) (ht : t.freeSupport = []) :
     (cohen_names_m B R z κ A T t).FreeClosed := by balance [cohen_names_m_freeClosed]
 
-theorem cohen_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (B R z κ A T t : Term n) : Formula.satisfies ρ (cohen_names_m B R z κ A T t) ↔
+theoremₛ cohen_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) ..
+    (ρ : Env M n) (B R z κ A T t) : Formula.satisfies ρ (cohen_names_m B R z κ A T t) ↔
       Cohen_names_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (κ.eval ρ) (A.eval ρ) (T.eval ρ) (t.eval ρ) := by
   simp only [cohen_names_read_l I hE, Cohen_names_check_d]
   have hc p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
@@ -91,7 +91,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 添加量可以是任意名称；全局 Cohen 条件、关系和顶具有唯一的规范名称三元组。 -/
-theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
+theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     ∃ A T t, Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A T t ∧
       ∀ A' T' t', Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t' →
         A' = A ∧ T' = T ∧ t' = t := by
@@ -225,7 +225,7 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
   exact ⟨rfl, rfl, hUt t' h.1.2.2 (h.2.1 _ (Or.inr (Or.inr rfl))) (top_body A T t' h)⟩
 
 /-- 同一添加量的完整规范名称三元组字面唯一，可用作内部递归的确定算子。 -/
-theorem cohen_names_unique_l {κ A T t A' T' t'} (hκ : Name_d M B κ)
+theoremₛ cohen_names_unique_l {κ A T t A' T' t'} (hκ)
     (h : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A T t)
     (h' : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t') :
     A = A' ∧ T = T' ∧ t = t' := by

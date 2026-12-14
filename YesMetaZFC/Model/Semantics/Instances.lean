@@ -114,7 +114,7 @@ variable {σ : Signature.{u, v, w}}
 
 mutual
 /-- 项解释沿背景映射交换。 -/
-theorem tm_eval (I : Tm_map A B) {b f s} (t : Term σ b f s) :
+theoremₛ tm_eval (I : Tm_map A B) {b f s} (t : Term σ b f s) :
     I.tm (A.tm t) = B.tm t := by
   cases t with
   | bvar i => exact I.bvar_eq i
@@ -123,7 +123,7 @@ theorem tm_eval (I : Tm_map A B) {b f s} (t : Term σ b f s) :
       exact (I.app_eq a (A.args ts)).trans (congrArg (B.app a) (I.args_eval ts))
 
 /-- 参数列解释沿背景映射交换。 -/
-theorem args_eval (I : Tm_map A B) {b f ss} (ts : Arguments σ b f ss) :
+theoremₛ args_eval (I) {b f ss} (ts : Arguments σ b f ss) :
     (A.args ts).map (fun _ => I.tm) = B.args ts := by
   cases ts with
   | nil => rfl
@@ -140,7 +140,7 @@ variable {σ : Signature.{u, v, w}}
   {A : Sem_algebra.{u, v, w, x, y} σ} {B : Sem_algebra.{u, v, w, x', y'} σ}
 
 /-- 完整公式的解释保持由原子与各逻辑操作的保持推出。 -/
-theorem fm_eval (I : Sem_map A B) {b f} (φ : Formula σ b f) :
+theoremₛ fm_eval (I : Sem_map A B) {b f} (φ : Formula σ b f) :
     I.fm (A.fm φ) = B.fm φ := by
   induction φ with
   | falsum => exact I.bot_eq
@@ -200,13 +200,13 @@ noncomputable abbrev algebra (σ : Signature.{u, v, w}) :
 
 mutual
 /-- 标准项嵌入语法背景后就是原项。 -/
-@[simp] theorem tm_eq {b f s} (t : Term σ b f s) : (algebra σ).tm t = t := by
+@[simp] theoremₛ tm_eq {b f s} (t : Term σ b f s) : (algebra σ).tm t = t := by
   cases t with
   | bvar i | fvar i => rfl
   | app a ts => exact congrArg (Term.app a) (args_eq ts)
 
 /-- 参数列装配精确恢复原来的类型化 AST。 -/
-@[simp] theorem args_eq {b f ss} (ts : Arguments σ b f ss) :
+@[simp] theoremₛ args_eq {b f ss} (ts : Arguments σ b f ss) :
     arguments ((algebra σ).args ts) = ts := by
   cases ts with
   | nil => rfl
@@ -216,7 +216,7 @@ mutual
 end
 
 /-- 标准公式嵌入保持全部正文。 -/
-@[simp] theorem fm_eq {b f} (φ : Formula σ b f) : (algebra σ).fm φ = φ := by
+@[simp] theoremₛ fm_eq {b f} (φ : Formula σ b f) : (algebra σ).fm φ = φ := by
   induction φ <;> simp_all [Sem_algebra.fm]
 
 end Ast
@@ -261,7 +261,7 @@ noncomputable abbrev point_alg : Sem_algebra.{u,v,w,max u x,max u x y} σ where
   ex s p ρ := L.ex s fun a => p (ρ.pushBound a)
 
 /-- 异质项值列逐点求值与 AST 装配交换。 -/
-theorem arguments_eval (ℳ : Structure.{u,v,w,x} σ) {b f ss} (ts : Values (Term σ b f) ss) (ρ : Env ℳ b f) :
+theoremₛ arguments_eval (ℳ : Structure.{u,v,w,x} σ) {b f ss} (ts : Values (Term σ b f) ss) (ρ : Env ℳ b f) :
     (Ast.arguments ts).eval ρ = ts.map (fun _ t => t.eval ρ) := by
   induction ts with
   | nil => rfl
@@ -278,7 +278,7 @@ noncomputable def term_map : Tm_map (Ast.algebra σ) (point_alg M L) where
     change M.funcInterp a _ = M.funcInterp a _
     rw [Values.map_comp]
 
-theorem tm_eq {b f s} (t : Term σ b f s) (ρ : Env M b f) :
+theoremₛ tm_eq {b f s} (t : Term σ b f s) (ρ) :
     (point_alg M L).tm t ρ = t.eval ρ := by
   have h := (term_map M L).tm_eval t
   rw [Ast.tm_eq] at h
@@ -327,11 +327,11 @@ noncomputable def interpretation : Sem_map (Ast.algebra σ) (algebra ℳ) where
   ex_eq _ _ := rfl
 
 /-- 默认项解释精确恢复既有求值。 -/
-theorem tm_eq {b f s} (t : Term σ b f s) (ρ : Env ℳ b f) :
+theoremₛ tm_eq {b f s} (t : Term σ b f s) (ρ : Env ℳ b f) :
     (algebra ℳ).tm t ρ = t.eval ρ := by balance [Pointwise.tm_eq]
 
 /-- 默认公式解释逐公式恢复既有满足关系，包括全部量词。 -/
-theorem fm_eq {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
+theoremₛ fm_eq .. (φ : Formula σ b f) (ρ) :
     (algebra ℳ).fm φ ρ ↔ Formula.satisfies ρ φ := by
   have h := (interpretation ℳ).fm_eval φ
   rw [Ast.fm_eq] at h

@@ -25,7 +25,7 @@ universe u v w x
 namespace CanonicalModel
 
 /-- 任意 Henkin 完成结果的典范模型都满足背景理论。 -/
-theorem models_background {σ : Signature.{u, v, w}}
+theoremₛ models_background {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)} {background : Background T}
     (result : Result background) :
@@ -36,8 +36,8 @@ theorem models_background {σ : Signature.{u, v, w}}
     (truth_lemma result sentence).mpr hCandidate
 
 /-- x=t 的存在见证表明，每个闭项商类都是某个按自然数编号的见证常量。 -/
-theorem witness_surjective_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)} {background : Background T} (result : Result background) (s : σ.SortSymbol) :
+theoremₛ witness_surjective_m .. [DecidableEq σ.SortSymbol]
+    {T} {background} (result) (s : σ.SortSymbol) :
     Function.Surjective (fun i => classOf result (witnessTerm (σ := σ) s i)) := by
   intro a
   obtain ⟨t, ht⟩ := Quotient.exists_rep a
@@ -75,7 +75,7 @@ noncomputable def refutation_result {σ : Signature.{u, v, w}}
   result (Stage.refutation_seed background sentence hNotDerives) schedule
 
 /-- 反例完成结果保留种子中的目标否定。 -/
-theorem refutation_result_contains_neg {σ : Signature.{u, v, w}}
+theoremₛ refutation_result_contains_neg {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (background : Background T) (schedule : Schedule σ)
@@ -94,8 +94,8 @@ end
 end Construction
 
 /-- 同一个 Henkin 完成结果同时给出模型与各排序的见证常量枚举。 -/
-theorem enumerated_background_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)} (background : Background T) (schedule : Schedule σ) :
+theoremₛ enumerated_background_m {σ} [DecidableEq σ.SortSymbol]
+    {T} (background : Background T) (schedule : Schedule σ) :
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ), Theory.Models M T ∧
       ∃ E : ∀ s, Nat → M.Carrier s, ∀ s, Function.Surjective (E s) := by
   let result := Construction.background_result background schedule
@@ -103,20 +103,20 @@ theorem enumerated_background_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSym
     fun s i => CanonicalModel.classOf result (witnessTerm (σ := σ) s i), CanonicalModel.witness_surjective_m result⟩
 
 /-- 一致的无见证背景理论在公平调度下具有典范模型。 -/
-theorem exists_model_of_background {σ : Signature.{u, v, w}}
+theoremₛ exists_model_of_background ..
     [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)}
-    (background : Background T) (schedule : Schedule σ) :
+    {T}
+    (background schedule) :
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
       Theory.Models M T := by
   obtain_dep ⟨M, hm, _⟩ := enumerated_background_m background schedule
   exact ⟨M, hm⟩
 
 /-- 不可推导闭句由 seeded 典范模型给出真实反模型。 -/
-theorem exists_countermodel_of_not_derives
-    {σ : Signature.{u, v, w}} [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)}
-    (background : Background T) (schedule : Schedule σ)
+theoremₛ exists_countermodel_of_not_derives
+    .. [DecidableEq σ.SortSymbol]
+    {T}
+    (background schedule)
     (sentence : Sentence (HSignature σ))
     (hNotDerives : ¬ Derives T [] sentence) :
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
@@ -139,9 +139,9 @@ theorem exists_countermodel_of_not_derives
         Formula.satisfies] using hNegSatisfies⟩
 
 /-- 无见证背景理论的强完备性。 -/
-theorem strong_completeness {σ : Signature.{u, v, w}}
+theoremₛ strong_completeness {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)} (schedule : Schedule σ)
+    {T : Theory (HSignature σ)} (schedule)
     (hAvoids :
       ∀ {sentence : Sentence (HSignature σ)}, T sentence →
         ∀ sort index, ¬ Formula.usesWitness sort index sentence)
@@ -163,19 +163,16 @@ theorem strong_completeness {σ : Signature.{u, v, w}}
   balance [hRefutes, hEntails]
 
 /-- 闭句推导给出任意固定模型 universe 上的语义蕴涵。 -/
-theorem semantically_entails_of_derives
+theoremₛ semantically_entails_of_derives
     {τ : Signature.{u, v, w}} {T : Theory τ}
     {sentence : Sentence τ} (hDerives : Derives T [] sentence) :
     Theory.SemanticallyEntails.{u, v, w, x} T sentence :=
   hDerives.semantically_entails
 
 /-- 公平调度下，无见证理论的语义蕴涵与推导等价。 -/
-theorem semantically_entails_iff_derives
+theoremₛ semantically_entails_iff_derives
     {σ : Signature.{u, v, w}} [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)} (schedule : Schedule σ)
-    (hAvoids :
-      ∀ {sentence : Sentence (HSignature σ)}, T sentence →
-        ∀ sort index, ¬ Formula.usesWitness sort index sentence)
+    {T : Theory (HSignature σ)} (schedule hAvoids)
     {sentence : Sentence (HSignature σ)} :
     Theory.SemanticallyEntails.{u, max u v, w, max v w} T sentence ↔
       Derives T [] sentence := by
@@ -184,12 +181,9 @@ theorem semantically_entails_iff_derives
   · exact semantically_entails_of_derives
 
 /-- 公平调度下，无见证理论一致当且仅当它具有典范 universe 中的模型。 -/
-theorem consistent_iff_exists_model
-    {σ : Signature.{u, v, w}} [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)} (schedule : Schedule σ)
-    (hAvoids :
-      ∀ {sentence : Sentence (HSignature σ)}, T sentence →
-        ∀ sort index, ¬ Formula.usesWitness sort index sentence) :
+theoremₛ consistent_iff_exists_model
+    .. [DecidableEq σ.SortSymbol]
+    {T} (schedule hAvoids) :
     Derives.Consistent T (free := []) [] ↔
       ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
         Theory.Models M T := by
@@ -210,7 +204,7 @@ end Henkin
 open HenkinSignature
 
 /-- 任意原签名理论在公平 Henkin 调度下满足强完备性。 -/
-theorem strong_completeness {σ : Signature.{u, v, w}}
+theoremₛ strong_completeness {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
     {T : Theory σ} (schedule : Henkin.Schedule σ)
     {sentence : Sentence σ}
@@ -223,7 +217,7 @@ theorem strong_completeness {σ : Signature.{u, v, w}}
     (semanticallyEntails_lift hEntails)
 
 /-- 公平 Henkin 调度下，原签名语义蕴涵与标准 Hilbert 推导等价。 -/
-theorem semantically_entails_iff_derives
+theoremₛ semantically_entails_iff_derives
     {σ : Signature.{u, v, w}} [DecidableEq σ.SortSymbol]
     {T : Theory σ} (schedule : Henkin.Schedule σ)
     {sentence : Sentence σ} :
@@ -234,7 +228,7 @@ theorem semantically_entails_iff_derives
   · exact Henkin.semantically_entails_of_derives
 
 /-- 原签名上一致的理论在每个排序上都有由自然数满射枚举的模型。 -/
-theorem enumerated_model_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol] {T : Theory σ}
+theoremₛ enumerated_model_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol] {T : Theory σ}
     (schedule : Henkin.Schedule σ) (hc : Derives.Consistent T (free := []) []) :
     ∃ M : Structure.{u,v,w,max v w} σ, Theory.Models M T ∧
       ∃ E : ∀ s, Nat → M.Carrier s, ∀ s, Function.Surjective (E s) := by
@@ -243,7 +237,7 @@ theorem enumerated_model_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol] 
   exact ⟨henkinReduct M, models_henkinReduct hm, E, enum⟩
 
 /-- 公平 Henkin 调度下，原签名理论一致当且仅当它具有典范 universe 中的模型。 -/
-theorem consistent_iff_exists_model
+theoremₛ consistent_iff_exists_model
     {σ : Signature.{u, v, w}} [DecidableEq σ.SortSymbol]
     {T : Theory σ} (schedule : Henkin.Schedule σ) :
     Derives.Consistent T (free := []) [] ↔

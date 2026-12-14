@@ -6,7 +6,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Fseq_recode_d.comp_l {f g h p q r : M.Domain}
+theoremₛ Fseq_recode_d.comp_l {f g h p q r}
     (first : Fseq_recode_d I f p q) (next : Fseq_recode_d I g q r) (comp : Fseq_recode_d I g f h) :
     Fseq_recode_d I h p r := by
   refine ⟨next.1,fun i z => ⟨?_,?_⟩⟩

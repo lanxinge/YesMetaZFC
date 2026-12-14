@@ -24,8 +24,8 @@ open StructuredCertificateCondition
 
 set_option autoImplicit false
 
-theorem function_formula_delta0
-    {bound free : SetContext}
+theoremₛ function_formula_delta0
+    {bound free}
     (function : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (is_function_formula function) := by balance [Formula.IsDelta0.rel]
@@ -40,8 +40,8 @@ noncomputable def bounded_graph_condition {bound free : SetContext}
     (graph source target : SetTerm bound free) : SetFormula bound free :=
   graph ∈ₘ bounded_graph_guard source target
 
-theorem bounded_graph_condition_delta0
-    {bound free : SetContext}
+theoremₛ bounded_graph_condition_delta0
+    {bound free}
     (graph source target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (bounded_graph_condition graph source target) := by balance [Formula.IsDelta0.rel]
@@ -52,9 +52,9 @@ noncomputable def bounded_mapping_condition {bound free : SetContext}
   bounded_graph_condition graph source target ∧ₘ
     is_mapping_formula graph source target
 
-theorem bounded_mapping_condition_delta0
-    {bound free : SetContext}
-    (graph source target : SetTerm bound free) :
+theoremₛ bounded_mapping_condition_delta0
+    ..
+    (graph source target) :
     Formula.IsDelta0 set_levy_bound
       (bounded_mapping_condition graph source target) := by
   balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel]
@@ -65,8 +65,8 @@ noncomputable def function_value_bound_condition {bound free : SetContext}
   (index ∈ₘ domₘ(graph)) ⟶ₘ
     ((graph ·ₘ index) ∈ₘ target)
 
-theorem function_value_bound_condition_delta0
-    {bound free : SetContext}
+theoremₛ function_value_bound_condition_delta0
+    {bound free}
     (graph target index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (function_value_bound_condition graph target index) := by
@@ -87,10 +87,10 @@ noncomputable def function_value_bound {bound free : SetContext}
     ((graph.weakenBound SetSort.set ·ₘ (.bvar .here)) ∈ₘ
       target.weakenBound SetSort.set)
 
-@[simp] theorem function_value_bound_weakenFree
-    {bound free : SetContext}
+@[simp] theoremₛ function_value_bound_weakenFree
+    ..
     (introduced : SetSort)
-    (graph target : SetTerm bound free) :
+    (graph target) :
     (function_value_bound graph target).weakenFree introduced =
       function_value_bound (graph.weakenFree introduced)
         (target.weakenFree introduced) := by
@@ -117,9 +117,9 @@ noncomputable def function_value_bound {bound free : SetContext}
   simp [hGraph, hTarget, hIndex, domain_term,
     function_application_term]
 
-theorem function_value_bound_delta0
-    {bound free : SetContext}
-    (graph target : SetTerm bound free) :
+theoremₛ function_value_bound_delta0
+    ..
+    (graph target) :
     Formula.IsDelta0 set_levy_bound
       (function_value_bound graph target) := by
   balance [Formula.IsDelta0.bounded_forall, Formula.IsDelta0.rel]
@@ -131,8 +131,8 @@ noncomputable def bounded_function_total_condition {bound free : SetContext}
     (domₘ(graph) ∈ₘ domainFamily)) ∧ₘ
     function_value_bound graph target
 
-theorem bounded_function_condition_delta0
-    {bound free : SetContext}
+theoremₛ bounded_function_condition_delta0
+    {bound free}
     (graph domainFamily target index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (bounded_function_condition graph domainFamily target index) := by
@@ -144,9 +144,9 @@ theorem bounded_function_condition_delta0
         𝒂ₘ(domₘ(graph), domainFamily)))
     (function_value_bound_condition_delta0 graph target index)
 
-theorem bounded_function_total_condition_delta0
-    {bound free : SetContext}
-    (graph domainFamily target : SetTerm bound free) :
+theoremₛ bounded_function_total_condition_delta0
+    ..
+    (graph domainFamily target) :
     Formula.IsDelta0 set_levy_bound
       (bounded_function_total_condition graph domainFamily target) := by
   exact Formula.IsDelta0.conj
@@ -157,21 +157,21 @@ theorem bounded_function_total_condition_delta0
         𝒂ₘ(domₘ(graph), domainFamily)))
     (function_value_bound_delta0 graph target)
 
-theorem finite_sequence_condition_delta0
-    {bound free : SetContext}
+theoremₛ finite_sequence_condition_delta0
+    {bound free}
     (sequence : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (finite_sequence_condition sequence) := by balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel]
 
-theorem sequence_domain_code_bound_delta0
-    {bound free : SetContext}
+theoremₛ sequence_domain_code_bound_delta0
+    {bound free}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (sequence_domain_code_bound sequence code) := by balance [Formula.IsDelta0.rel]
 
-theorem nat_sequence_value_code_bound_delta0
-    {bound free : SetContext}
-    (sequence code : SetTerm bound free) :
+theoremₛ nat_sequence_value_code_bound_delta0
+    ..
+    (sequence code) :
     Formula.IsDelta0 set_levy_bound
       (nat_sequence_value_code_bound sequence code) := by
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -189,8 +189,8 @@ theorem nat_sequence_value_code_bound_delta0
     (Formula.IsDelta0.bounded_forall
       (domₘ(sequence)) hBody)
 
-theorem sequence_trace_code_bound_delta0
-    {bound free : SetContext}
+theoremₛ sequence_trace_code_bound_delta0
+    {bound free}
     (trace code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (sequence_trace_code_bound trace code) := by
@@ -209,9 +209,9 @@ theorem sequence_trace_code_bound_delta0
     (Formula.IsDelta0.bounded_forall
       (domₘ(trace)) hBody)
 
-theorem nat_sequence_code_condition_delta0
-    {bound free : SetContext}
-    (sequence code : SetTerm bound free) :
+theoremₛ nat_sequence_code_condition_delta0
+    ..
+    (sequence code) :
     Formula.IsDelta0 set_levy_bound
       (nat_sequence_code_condition sequence code) := by
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -295,8 +295,8 @@ theorem nat_sequence_code_condition_delta0
           (nat_sequence_value_code_bound_delta0 sequence code))
       hTrace
 
-theorem proof_sequence_code_step_condition_delta0
-    {bound free : SetContext}
+theoremₛ proof_sequence_code_step_condition_delta0
+    {bound free}
     (sequence trace index rowCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (proof_sequence_code_step_condition
@@ -308,9 +308,9 @@ theorem proof_sequence_code_step_condition_delta0
       (trace ·ₘ Sₘ(index))
       (Sₘ(godel_pairₘ(trace ·ₘ index, rowCode))))
 
-theorem proof_sequence_code_condition_delta0
-    {bound free : SetContext}
-    (sequence code : SetTerm bound free) :
+theoremₛ proof_sequence_code_condition_delta0
+    ..
+    (sequence code) :
     Formula.IsDelta0 set_levy_bound
       (proof_sequence_code_condition sequence code) := by
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -400,8 +400,8 @@ theorem proof_sequence_code_condition_delta0
     Formula.LevyBound.boundedForall] using!
     Formula.IsDelta0.conj hPrefix hTraceCondition
 
-theorem proof_sequence_terminal_condition_delta0
-    {bound free : SetContext}
+theoremₛ proof_sequence_terminal_condition_delta0
+    {bound free}
     (sequence conclusion : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (proof_sequence_terminal_condition sequence conclusion) := by
@@ -435,21 +435,21 @@ structure Delta0CheckedVerifier
     Formula.IsDelta0 set_levy_bound
       (toCheckedVerifier.logical_condition.body)
 
-theorem certificate_payload_bound_delta0
-    {bound free : SetContext}
+theoremₛ certificate_payload_bound_delta0
+    {bound free}
     (certificates index payload : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (certificate_payload_bound certificates index payload) := by balance [Formula.IsDelta0.rel]
 
-theorem proof_code_component_bound_delta0
-    {bound free : SetContext}
+theoremₛ proof_code_component_bound_delta0
+    {bound free}
     (proofCode component : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (proof_code_component_bound proofCode component) := by balance [Formula.IsDelta0.rel]
 
-theorem modus_ponens_line_condition_delta0
-    {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free) :
+theoremₛ modus_ponens_line_condition_delta0
+    ..
+    (sequence certificates index) :
     Formula.IsDelta0 set_levy_bound
       (modus_ponens_line_condition sequence certificates index) := by
   let sequenceOne : SetTerm (SetSort.set :: bound) free :=
@@ -499,10 +499,10 @@ theorem modus_ponens_line_condition_delta0
     Formula.LevyBound.boundedExists] using
     (Formula.IsDelta0.bounded_exists index hInner)
 
-theorem theory_certificate_line_condition_delta0
+theoremₛ theory_certificate_line_condition_delta0
     (verifier : Delta0CheckedVerifier)
-    {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free) :
+    ..
+    (sequence certificates index) :
     Formula.IsDelta0 set_levy_bound
       (theory_certificate_line_condition
         verifier.toCheckedVerifier.as_object sequence certificates index) := by
@@ -537,9 +537,9 @@ theorem theory_certificate_line_condition_delta0
     (Formula.IsDelta0.bounded_exists
       (Sₘ(certificates ·ₘ index)) hBody)
 
-theorem forall_generalization_line_condition_delta0
-    {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free) :
+theoremₛ forall_generalization_line_condition_delta0
+    ..
+    (sequence certificates index) :
     Formula.IsDelta0 set_levy_bound
       (forall_generalization_line_condition
         sequence certificates index) := by
@@ -596,10 +596,10 @@ theorem forall_generalization_line_condition_delta0
     Formula.LevyBound.boundedExists] using
     (Formula.IsDelta0.bounded_exists index hBodyWitness)
 
-theorem line_condition_with_logical_delta0
-    (verifier : Delta0CheckedVerifier)
-    {bound free : SetContext}
-    (sequence certificates index : SetTerm bound free)
+theoremₛ line_condition_with_logical_delta0
+    (verifier)
+    ..
+    (sequence certificates index)
     (logicalCondition : LogicalCondition)
     (hLogicalCondition :
       Formula.IsDelta0 set_levy_bound logicalCondition.body) :
@@ -653,10 +653,10 @@ theorem line_condition_with_logical_delta0
         (Formula.IsDelta0.disj hModusPonensBranch
           hForallGeneralizationBranch))
 
-theorem sequence_condition_delta0
-    (verifier : Delta0CheckedVerifier)
-    {bound free : SetContext}
-    (sequence certificates : SetTerm bound free) :
+theoremₛ sequence_condition_delta0
+    (verifier)
+    ..
+    (sequence certificates) :
     Formula.IsDelta0 set_levy_bound
       (verifier.toCheckedVerifier.sequence_condition sequence certificates) := by
   let checked := verifier.toCheckedVerifier
@@ -713,9 +713,9 @@ theorem sequence_condition_delta0
     certificatesOne, index, Formula.LevyBound.boundedForall] using!
     Formula.IsDelta0.conj hPrefix hLineCondition
 
-theorem code_condition_body_delta0
-    (verifier : Delta0CheckedVerifier)
-    {bound free : SetContext}
+theoremₛ code_condition_body_delta0
+    (verifier)
+    {bound free}
     (proofCode conclusion sequence certificates formulaCode certificateCode :
       SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
@@ -755,8 +755,8 @@ theorem code_condition_body_delta0
       (Formula.IsDelta0.conj hFormulaBound hCertificateBound)
         (Formula.IsDelta0.conj hPair hTerminal))
 
-theorem code_condition_delta0
-    (verifier : Delta0CheckedVerifier) :
+theoremₛ code_condition_delta0
+    (verifier) :
     Formula.IsDelta0 set_levy_bound
       (code_condition
         verifier.toCheckedVerifier.as_object

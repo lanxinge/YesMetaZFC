@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ee_represent_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W n H a f x : M.Domain}
+theoremₛ ee_represent_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W n H a f x}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j) (hY : M.TransitiveSet Y)

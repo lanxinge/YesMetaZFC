@@ -18,7 +18,7 @@ noncomputable def Il_collapsed_leg_d (I₀ : kpair_convention_l.Interpretation M
 
 /-- 先坍塌实际大行，再由标记的全部成员取得小模型。两条根箭头由各自的原历史组成，
     同一个根比较图保证它们在小根上的值一致。 -/
-theorem il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E : M.Domain}
+theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E}
     (hw : M.IsOmega ω) (small : It_diagram_d I ω α T Q G)
     (linear : ∀ k j, M.mem j α → M.mem k j → Rd_entry_d k j T) (hz : ∀ x, ¬ M.mem x z)
     (zd : Rd_entry_d z d Q) (srcD : Smem_d I d D S) (trD : M.TransitiveSet D)

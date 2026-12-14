@@ -22,21 +22,21 @@ noncomputable def unionStep : Project.BinarySchema 0 where
   code := closedₛ Project.Formula.isUnion (.bound 0) (.bound 1)
 noncomputable def powerStep : Project.BinarySchema 0 where
   code := closedₛ Project.Formula.isPowerSet (.bound 0) (.bound 1)
-theorem union_rep : PureOmegaIteration.Represents (ℳ := ℳ) unionStep Union := by
+theoremₛ union_rep : PureOmegaIteration.Represents (ℳ := ℳ) unionStep Union := by
   intro env input output
   exact Project.Formula.satisfies_isUnion_iff ((env.push input).push output) (.bound 0) (.bound 1)
 
-theorem power_rep : PureOmegaIteration.Represents (ℳ := ℳ) powerStep Power := by
+theoremₛ power_rep : PureOmegaIteration.Represents (ℳ := ℳ) powerStep Power := by
   intro env input output
   exact Project.Formula.satisfies_isPowerSet_iff ((env.push input).push output) (.bound 0) (.bound 1)
 
-theorem union_total (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ union_total (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
     ∃ output, Union input output ∧ ∀ other, Union input other → other = output := by
   obtain ⟨output,hOutput⟩ := PureModel.union hℳ input
   exact ⟨output,hOutput,fun other hOther => extensionality hℳ other output
     (fun element => (hOther element).trans (hOutput element).symm)⟩
 
-theorem power_total (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ power_total (hℳ input) :
     ∃ output, Power input output ∧ ∀ other, Power input other → other = output := by
   obtain ⟨output,hOutput⟩ := PureModel.power hℳ input
   exact ⟨output,hOutput,fun other hOther => extensionality hℳ other output
@@ -47,7 +47,7 @@ noncomputable def hierarchyGraph : Formula ℒ [] [setSort] :=
   .existsE setSort <| .conj (applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons (.bvar .here) .nil))
     (applyTemplate (PureOmegaIteration.graph powerStep) (.cons (.fvar .here) (.cons (.bvar .here) .nil)))
 
-theorem hierarchy_correct (hℳ : Theory.Models ℳ theory) (sequence : Carrier ℳ) :
+theoremₛ hierarchy_correct (hℳ) (sequence : Carrier ℳ) :
     hierarchyGraph.satisfies (templateEnv (.cons sequence .nil)) ↔
       (PureOmegaIteration.graph powerStep).satisfies (templateEnv (.cons sequence (.cons (zero hℳ) .nil))) := by
   simp only [hierarchyGraph,Formula.satisfies,applyTemplate_satisfies]
@@ -60,14 +60,14 @@ theorem hierarchy_correct (hℳ : Theory.Models ℳ theory) (sequence : Carrier 
   · intro hSequence
     exact ⟨zero hℳ,((PureDifferenceStage.realizes hℳ).function .emptySet .nil _).mpr rfl,hSequence⟩
 
-theorem hierarchy_functional (hℳ : Theory.Models ℳ theory) :
+theoremₛ hierarchy_functional (hℳ) :
     ∃ sequence : Carrier ℳ, hierarchyGraph.satisfies (templateEnv (.cons sequence .nil)) ∧
       ∀ other, hierarchyGraph.satisfies (templateEnv (.cons other .nil)) → other = sequence := by
   obtain_dep ⟨sequence,hSequence,hUnique⟩ := PureOmegaIteration.functional hℳ power_rep (power_total hℳ) (zero hℳ)
   exact ⟨sequence,by balance [Iff.mpr, hierarchy_correct] ,
     fun other hOther => hUnique other ((hierarchy_correct hℳ other).mp hOther)⟩
 
-theorem hierarchy_iterates (hℳ : Theory.Models ℳ theory) {sequence : Carrier ℳ}
+theoremₛ hierarchy_iterates (hℳ) {sequence : Carrier ℳ}
     (hSequence : hierarchyGraph.satisfies (templateEnv (.cons sequence .nil))) :
     PureOmegaIteration.Iterates hℳ Power sequence (zero hℳ) :=
   PureOmegaIteration.iterates_of_graph hℳ power_rep (power_total hℳ) ((hierarchy_correct hℳ sequence).mp hSequence)

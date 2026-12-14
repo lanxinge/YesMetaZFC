@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Ord.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.Witness
 
 /-! # 在旧乘积上分离最小数字见证 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -12,7 +12,7 @@ private set_predicate An_pick_d / an_pick_m (ω R z a i) in M :=
   ⟪(rd_entry0_sat_l(a,i,R) ∧ ∀ j ∈ i, ¬ rd_entry0_sat_l(a,j,R)) ∨
     (Formula.satisfies_extensionalEq_iff_eq(i,z) ∧ ∀ j ∈ ω, ¬ rd_entry0_sat_l(a,j,R))⟫
 
-private theorem an_pick_delta_l {n} (ω R z a i : Term n) : (an_pick_m ω R z a i).IsDelta0 :=
+private theoremₛ an_pick_delta_l {n} (ω R z a i : Term n) : (an_pick_m ω R z a i).IsDelta0 :=
   .disj (.conj (rd_entry0_delta_l ..) (.forallMem _ (.neg (rd_entry0_delta_l ..))))
     (.conj (.atom _ _ _) (.forallMem _ (.neg (rd_entry0_delta_l ..))))
 
@@ -21,20 +21,16 @@ private set_predicate An_row_d / an_row_m (ω R z X p) in M :=
 
 /-- 对原证据关系逐行选最小数字见证。没有合法见证的行取给定缺省值，
     整图在旧乘积上分离，不需替换或选择公理。 -/
-theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ a i, ∃ p, KPair_d M p a i)
-    {ω z X P R : M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
+    {ω z X P R} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
     (product : ∀ p, M.mem p P ↔ ∃ a, M.mem a X ∧ ∃ i, M.mem i ω ∧ KPair_d M p a i) :
     ∃ G, Fn0_d X ω G ∧
       ∀ a i, Rd_entry_d a i G → (∃ j, M.mem j ω ∧ Rd_entry_d a j R) → Rd_entry_d a i R := by
   classical
   have total a : ∃ i, M.mem i ω ∧ An_pick_d ω R z a i := by
     by_cases h : ∃ j, M.mem j ω ∧ Rd_entry_d a j R
-    · let ρ : Env M 2 := ⟨Fin.cases a (fun _ => R),fun _ => R⟩
-      let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
-      obtain ⟨D,hD⟩ := sep φ ρ ω
-      have r i : M.mem i D ↔ M.mem i ω ∧ Rd_entry_d a i R :=
-        (hD i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l ext (ρ.push i) (.bound 1) .newest (.bound 2))
+    · obtainₛ D, r := ⟪i ∈ ω | rd_entry0_sat_l(a, i, R)⟫ via₀ sep
       obtain_dep ⟨i,hi,min⟩ := ord.least_eq_l ext (fun j hj => ((r j).mp hj).1) (h.imp fun j h => (r j).mpr h)
       obtain ⟨iw,ai⟩ := (r i).mp hi
       refine ⟨i,iw,.inl ⟨ai,fun j ji aj => ?_⟩⟩
@@ -43,15 +39,10 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · exact ord.wellOrder.linear.irrefl i iw (eq.symm ▸ ji)
       · balance [ord.wellOrder.linear.irrefl i, ord.wellOrder.linear.trans]
     · exact ⟨z,zw,.inr ⟨rfl,fun j jw aj => h ⟨j,jw,aj⟩⟩⟩
-  let ρ : Env M 4 := ⟨fun j => [ω,R,z,X].get j,fun _ => z⟩
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ an_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (an_pick_delta_l ..))) }
-  obtain ⟨G,hG⟩ := sep φ ρ P
+  obtainₛ G, hG := ⟪p ∈ P |
+    ∃ a ∈ X, ∃ i ∈ ω, kpair0_sat_l(p, a, i) ∧ An_pick_d(ω, R, z, a, i)⟫ via₀ sep
   have row p : M.mem p G ↔ An_row_d ω R z X p := by
-    refine (hG p).trans ((and_congr_right fun _ =>
-      an_row_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans ?_)
-    exact ⟨And.right,fun h => ⟨(product p).mpr
+    exact (hG p).trans ⟨And.right,fun h => ⟨(product p).mpr
       (h.elim fun a ⟨aX,i,iw,c,_⟩ => ⟨a,aX,i,iw,c⟩),h⟩⟩
   have read a i (h : Rd_entry_d a i G) : An_pick_d ω R z a i := by
     obtain_dep ⟨p,c,hp⟩ := h

@@ -39,7 +39,7 @@ structure It_prefix_schedule_d (ω B P q S C L : M.Domain) : Prop where
 
 /-- 从实际传递锥和外部投影枝构造共尾代表表。依赖选择在实际集合上运行，
     其时钟是同一背景的全部内部自然数。 -/
-theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F S q : M.Domain}
+theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F S q}
     (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G) (branch : It_branch_d ω T B)
     (cone : It_cone_d I ω B Q G d N W P) (tr : M.TransitiveSet N) (sN : M.mem S N)
     (space : Fseq_space_d I ω A F) (fq : M.IsSetFunctionFromTo I q ω A) (path : Branch_d F S q) :
@@ -55,8 +55,8 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
       h.elim (fun e => e.symm ▸ ji) (fun lt => (ord.mem (branch.subset i hi)).transitive j ji t lt)
     exact ⟨i,hi,step a ha.2.2,step b hb.2.2⟩
   obtain_dep ⟨D,td,pD⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) P
-  obtain_dep ⟨C,prod⟩ := ZF.exists_cartesianProduct Z I B D
-  obtain_dep ⟨E,ext⟩ := ZF.exists_cartesianProduct Z I ω C
+  obtainₛ C, prod := ⟪B × D⟫ using I
+  obtainₛ E, ext := ⟪ω × C⟫ using I
   have pick n t (nw : M.mem n ω) (tw : M.mem t ω) : ∃ u i v, M.mem u C ∧ KPair_d M u i v ∧ M.mem t i ∧
       It_prefix_owner_d Z B P q S n u := by
     obtain_dep ⟨m,succ,mw⟩ := hw.1.2 n nw
@@ -73,35 +73,25 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
     have ni := (ord.mem (branch.subset i ib)).transitive l li n nl
     have ti := (ord.mem (branch.subset i ib)).transitive l li t tl
     exact_pack ⟨u,i,v,(prod u).mpr ⟨i,ib,v,vD,uv⟩,uv,ti,i,v,m,s,g',uv,ib,ni,succ,hs,cut,ig,vs⟩
-  let ρ : Env M 5 := ⟨fun k => [ω,B,P,q,S].get k,fun _ => ω⟩
-  let φ : UnarySchema 5 := { code := closedₛ it_owner_state_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  have sat t : φ.denote ρ t ↔ It_owner_state_d Z ω B P q S t := readₛ it_owner_state_sat_l Z ..
-  obtain_dep ⟨H,split⟩ := ZF.separation_exists_d Z φ ρ E
-  have state t : M.mem t H ↔ M.mem t E ∧ It_owner_state_d Z ω B P q S t :=
-    (split t).trans (and_congr_right fun _ => sat t)
-  let ψ : BinarySchema 0 := { code := closedₛ it_owner_next_m (.bound 1) .newest }
+  obtainₛ H, state := ⟪t ∈ E | It_owner_state_d(ω, B, P, q, S, t)⟫
   let η : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  have next t t' : ψ.denote η t t' ↔ It_owner_next_d t t' := readₛ it_owner_next_sat_l Z ..
-  obtain_dep ⟨R,_,rel⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η H
+  obtainₛ R, _rel, rel := ⟪t, t' ∈ H | It_owner_next_d(t, t')⟫ using I
   have total t (ht : M.mem t H) : ∃ t', M.mem t' H ∧ Rd_entry_d t t' R := by
     obtain_dep ⟨n,u,nu,nw,i,a,_,_,_,iu,ib,_,_,_,_,_,_⟩ := ((state t).mp ht).2
     obtain_dep ⟨m,succ,mw⟩ := hw.1.2 n nw
     obtain_dep ⟨v,j,b,vC,jb,ij,owner⟩ := pick m i mw (branch.subset i ib)
     obtain_dep ⟨t',mv⟩ := (I).total m v
     have ht' := (state t').mpr ⟨(ext t').mpr ⟨m,mw,v,vC,mv⟩,m,v,mv,mw,owner⟩
-    exact ⟨t',ht',(rel t t').mpr ⟨ht,ht',(next t t').mpr ⟨n,m,u,v,i,j,a,b,nu,mv,iu,jb,succ,ij⟩⟩⟩
+    exact ⟨t',ht',(rel t t').mpr ⟨ht,ht',⟨n,m,u,v,i,j,a,b,nu,mv,iu,jb,succ,ij⟩⟩⟩
   obtain_dep ⟨o,empty,ow⟩ := hw.1.1
   obtain_dep ⟨u,_,_,uC,_,_,uown⟩ := pick o o ow ow
   obtain_dep ⟨t,ot⟩ := (I).total o u
   have tH := (state t).mpr ⟨(ext t).mpr ⟨o,ow,u,uC,ot⟩,o,u,ot,ow,uown⟩
   obtain_dep ⟨L,fL,first,step⟩ := ZFC.dependent_choice_l I CM hw tH total
-  let ξ : Env M 1 := ⟨fun _ => L,fun _ => L⟩
-  let χ : UnarySchema 1 := { code := closedₛ it_owner_index_m (.bound 1) .newest }
-  have read n : χ.denote ξ n ↔ It_owner_index_d L n := readₛ it_owner_index_sat_l Z ..
   have idx : ∀ n, M.mem n ω → It_owner_index_d L n := by
     refine_balance [hw.induction]
-    · obtain_dep ⟨V,sep⟩ := ZF.separation_exists_d Z χ ξ ω
-      exact ⟨V,fun n => (sep n).trans (and_congr_right fun _ => read n)⟩
+    · obtainₛ V, sep := ⟪n ∈ ω | It_owner_index_d(L, n)⟫
+      exact ⟨V,sep⟩
     · intro e zero s es
       have eq := Z.1.eq_of_same_members o e (fun x => iff_of_false (empty x) (zero x))
       subst e
@@ -110,7 +100,7 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
       obtain_dep ⟨a,_,na⟩ := fL.2.2 n nw
       obtain_dep ⟨u,nu⟩ := ih a na
       obtain_dep ⟨n',m',u',v,i,j,x,y,nu',mv,_,_,su',_⟩ :=
-        (next a b).mp ((rel a b).mp (step n m a b succ na mb)).2.2
+        ((rel a b).mp (step n m a b succ na mb)).2.2
       obtain ⟨rfl,_⟩ := kpair_injective_l M nu nu'
       exact ⟨v, (succ.eq Z.1 su').symm ▸ mv⟩
   obtain_dep ⟨_,r,_,fr,coords⟩ := cl_pair_maps_l Z ext
@@ -143,7 +133,7 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
     obtain_dep ⟨a,na,nu'⟩ := decode n u nu
     obtain_dep ⟨b,mb,mv'⟩ := decode m v mv
     obtain_dep ⟨n',m',u',v',i,j,x,y,nu'',mv'',ux,vy,_,ij⟩ :=
-      (next a b).mp ((rel a b).mp (step n m a b su na mb)).2.2
+      ((rel a b).mp (step n m a b su na mb)).2.2
     obtain ⟨_,rfl⟩ := kpair_injective_l M nu' nu''
     obtain ⟨_,rfl⟩ := kpair_injective_l M mv' mv''
     exact (lt u v).mpr ⟨i,j,x,y,ux,vy,ij⟩
@@ -168,11 +158,11 @@ set_predicate It_prefix_digit_d / it_prefix_digit_m (s i a) in M using Z.1 :=
   ⟪∃ p ∈ s, ∃ r ∈ p, ∃ v ∈ r,
     kpair0_sat_l(p,i,v) ∧ (∃ t ∈ v, ∃ b ∈ t, kpair0_sat_l(v,a,b))⟫
 
-theorem it_prefix_digit_delta_l {n} (s i a : Term n) : (it_prefix_digit_m s i a).IsDelta0 :=
+theoremₛ it_prefix_digit_delta_l {n} (s i a : Term n) : (it_prefix_digit_m s i a).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
     (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))))
 
-theorem it_prefix_digit_iff_l {s i a : M.Domain} :
+theoremₛ it_prefix_digit_iff_l {s i a} :
     It_prefix_digit_d s i a ↔ ∃ v b, Rd_entry_d i v s ∧ KPair_d M v a b := by
   refine ⟨fun ⟨p,hp,r,_,v,_,iv,t,_,b,_,code⟩ => ⟨v,b,⟨p,iv,hp⟩,code⟩,?_⟩
   rintro ⟨v,b,⟨p,iv,hp⟩,code⟩
@@ -190,7 +180,7 @@ noncomputable def It_prefix_test_d (ω o Q G B A₀ S₀ x n u : M.Domain) : Pro
         Rr_truth_d I X R (it_prefix_digit_m (.bound 0 : Term 3) (.bound 1) (.bound 2)) (fun p => [v,l',a'].get p)
 
 /-- 一行的树成员、长度和实数坐标，由有限节点的原关系解释读取。 -/
-theorem It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S A₀ S₀ e x n u : M.Domain}
+theoremₛ It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S A₀ S₀ e x n u}
     (tree : It_tree_d Z ω c ω T Q G E) (empty : ∀ x, ¬ M.mem x o)
     (branch : It_branch_d ω T B) (cone : It_cone_d I ω B Q G d N W P)
     (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
@@ -243,10 +233,8 @@ noncomputable def It_prefix_link_d (Q G u v : M.Domain) : Prop :=
       Rr_truth_d I X R (Formula.subset (.bound 0 : Term 2) (.bound 1)) (fun k => [t,b].get k)
 
 /-- 两行按原树的实际边比较。较早代表的像在较晚模型中是较晚代表的初段。 -/
-theorem It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u v : M.Domain}
-    (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G) (branch : It_branch_d ω T B)
-    (cone : It_cone_d I ω B Q G d N W P) (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
-    (fq : M.IsSetFunctionFromTo I q ω A) (table : It_prefix_schedule_d Z ω B P q S C L)
+theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u v}
+    (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G) (branch cone dst tr fq table)
     (nm : M.mem n m) (nu : Rd_entry_d n u L) (mv : Rd_entry_d m v L) : It_prefix_link_d Z Q G u v := by
   obtain_dep ⟨i,a,k,s,g,ua,ib,_,su,_,rs,ig,as⟩ := table.owner n u nu
   obtain_dep ⟨j,b,l,s',g',vb,jb,_,sv,_,rt,jg,bt⟩ := table.owner m v mv
@@ -285,11 +273,8 @@ structure It_prefix_tests_d (ω o Q G B A₀ S₀ x C L : M.Domain) : Prop where
   link : ∀ n m u v, M.mem n m → Rd_entry_d n u L → Rd_entry_d m v L → It_prefix_link_d Z Q G u v
 
 /-- 投影枝产生同一共尾枝上可用原阶段模型逐行检验的实际代表序列。 -/
-theorem Tp_projection_d.prefix_tests_l (CM : M.Models ZFC) {ω o c T Q G E B d N W P A F S A₀ S₀ e x : M.Domain}
-    (tree : It_tree_d Z ω c ω T Q G E) (empty : ∀ x, ¬ M.mem x o)
-    (branch : It_branch_d ω T B) (cone : It_cone_d I ω B Q G d N W P)
-    (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
-    (root : Rd_entry_d o e P) (ea : Rd_entry_d A₀ A e) (es : Rd_entry_d S₀ S e)
+theoremₛ Tp_projection_d.prefix_tests_l (CM : M.Models ZFC) {ω o c T Q G E B d N W P A F S A₀ S₀ e x}
+    (tree empty branch cone dst tr root ea es)
     (space : Fseq_space_d I ω A F) (proj : Tp_projection_d I ω ω A F S x) :
     ∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L := by
   obtain_dep ⟨q,fq,path,coord⟩ := proj

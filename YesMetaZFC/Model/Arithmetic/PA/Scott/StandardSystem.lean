@@ -15,7 +15,7 @@ local_alias "s" => sort_m.num
 local_alias "G" => Logic.Arithmetic.PrimitiveRecursive.graph_m
 
 include h non in
-theorem ssy_join_m {X Y : Nat → Bool} (hx : ssy_d A X) (hy : ssy_d A Y) :
+theoremₛ ssy_join_m {X Y} (hx : ssy_d A X) (hy : ssy_d A Y) :
     ssy_d A (fun i => if i%2 = 0 then X (i/2) else Y (i/2)) := by
   obtain_dep ⟨a,ha⟩ := hx
   obtain_dep ⟨b,hb⟩ := hy
@@ -42,7 +42,7 @@ theorem ssy_join_m {X Y : Nat → Bool} (hx : ssy_d A X) (hy : ssy_d A Y) :
     StdBit.read_numeral_m h p (congrFun hp),ha,hb]
   by_cases e : i%2=0 <;> simp [e]
 
-private theorem word_code_m : primitive_l (fun z => bits_code_l (path_l (snd_l z).testBit (fst_l z))) := by
+private theoremₛ word_code_m : primitive_l (fun z => bits_code_l (path_l (snd_l z).testBit (fst_l z))) := by
   have w : primitive_l (fun z => ((fst_l z).testBit (snd_l z)).toNat) := primitive_l.bit_m .left .right
   have e (a n : Nat) : pack_l (fun i => (a.testBit i).toNat) n =
       pack_l (fun i => if (path_l a.testBit n)[i]?.getD false then 1 else 0) n := by
@@ -70,7 +70,7 @@ private noncomputable def prefix_m (p c : code_m) : OpenFormula signature_m [s,s
         (.conj same member)))))
 
 include h non in
-theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
+theoremₛ ssy_path_m {T} (ht : ssy_d A T)
     (pref : ∀ l, T (bits_code_l l) = true → ∀ k, T (bits_code_l (l.take k)) = true)
     (inf : ∀ n, ∃ l : List Bool, l.length = n ∧ T (bits_code_l l) = true) :
     ∃ r, ssy_d A r ∧ ∀ n, T (bits_code_l (path_l r n)) = true := by
@@ -150,7 +150,7 @@ theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
 
 include h non in
 /-- 标准系统的四个条件由模型内位编码给出。 -/
-theorem ssy_scott_m : Scott_d (ssy_d A) := by
+theoremₛ ssy_scott_m : Scott_d (ssy_d A) := by
   classical
   exact ⟨⟨⟨(fun i => decide (StdBit.bit_d (zero_l A) i)), zero_l A, fun i => by simp⟩,
     fun _ _ => ssy_join_m h non, fun _ _ => ssy_down_m h non⟩, fun _ => ssy_path_m h non⟩

@@ -35,7 +35,7 @@ structure Nv_pieces_d (ω κ ν J : M.Domain) : Prop where
   disjoint : ∀ i a b Y V, Nv_piece_d I J i a Y → Nv_piece_d I J i b V → a ≠ b → Fe_orth_d I ω Y V
 
 /-- 取每个已分配节点与其种子的交集。这些片组成 π-基，每层保留原反链的正交性。 -/
-theorem nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
+theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I κ) (wk : M.mem ω κ)
     (hP : M.IsPowerSetOf P ω) (pc : M.IsCardinalOf I c P) (size : M.CardinalLessOrEqual I ν P)
     (mat : Nv_refining_matrix_d I ω κ T) : ∃ J, Nv_pieces_d I ω κ ν J := by
@@ -49,13 +49,13 @@ theorem nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
     obtain ⟨A, ia⟩ := (mat.sequence.2.2 i).mp ik
     obtain ⟨f, fm⟩ := nv_match_l I Z hw hP pc (A := A)
     exact ⟨f, (sat i f).mpr ⟨A, ia, fm⟩⟩)
-  obtain ⟨R, rr⟩ := ZF.exists_cartesianProduct h I κ P
+  obtainₛ R, rr := ⟪κ × P⟫ using I
   let ψ : UnarySchema 1 := {code := closedₛ (nv_assigned_exists_m (𝒞 := 𝒞) (.bound 1) .newest)}
   let η : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have asg p : ψ.denote η p ↔ Nv_assigned_exists_d I F p := readₛ nv_assigned_exists_sat_l I ..
-  obtain ⟨D, dd⟩ := ZF.separation_exists_d h ψ η R
+  obtainₛ D, dd := ⟪p ∈ R | asg(p)⟫
   have assigned p : M.mem p D ↔ ∃ i X B, Nv_assigned_d I F p i X B := by
-    refine (dd p).trans ⟨fun hp => (asg p).mp hp.2, fun hp => ⟨?_, (asg p).mpr hp⟩⟩
+    refine (dd p).trans ⟨fun hp => hp.2, fun hp => ⟨?_, hp⟩⟩
     obtain ⟨i, X, B, pp, f, fi, xb⟩ := hp
     obtain ⟨A, ia, E, er, fe, _⟩ := (sat i f).mp (fr i f fi)
     exact (rr p).mpr ⟨i, ff.input_mem_of_pairMember fi, X, (hP X).mpr

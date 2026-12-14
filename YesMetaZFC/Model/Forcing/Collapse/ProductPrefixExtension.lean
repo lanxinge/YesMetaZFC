@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Collapse.ProductGroundComparison
 import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
@@ -10,37 +10,28 @@ universe u v
 variable {M : Structure.{u}} {E : Structure.{v}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-private theorem fp_cut_table_l {ω A n m C R D S : M.Domain}
+private theoremₛ fp_cut_table_l {ω A n m C R D S}
     (small : Fp_prefix_d z ω A n C R) (big : Fp_prefix_d z ω A m D S) (nm : M.MemberSubset n m) :
     ∃ K, M.IsSetFunctionFromTo I K D C ∧ ∀ p q, Rd_entry_d p q K ↔ M.mem p D ∧ M.IsRestrictionOf I q p n := by
-  let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
-  let ρ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  have sat p q : φ.denote ρ p q ↔ M.IsRestrictionOf I q p n :=
-    readₛ Formula.satisfies_isRestriction_iff I ..
-  obtain_dep ⟨K,f,law⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := D) (target := C)
-    (fun p hp => by
-      obtain_dep ⟨q,cut,_⟩ := ((big.conditions p).mp hp).restrict_l z nm
-      exact ⟨q,(sat p q).mpr cut⟩)
-    (fun p _ q r hq hr => ((sat p q).mp hq).eq z.1 ((sat p r).mp hr))
-    (fun p q hp hq => by
-      obtain_dep ⟨r,cut,fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
-      exact (cut.eq z.1 ((sat p q).mp hq)) ▸ (small.conditions r).mpr fr)
-  exact ⟨K,f,fun p q => (law p q).trans (and_congr_right fun _ => sat p q)⟩
+  obtainₛ K, f, law := ⟪p ∈ D ↦ q ∈ C | Formula.satisfies_isRestriction_iff(q, p, n)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨q,cut,_⟩ := ((big.conditions p).mp hp).restrict_l z nm
+    exact ⟨q,cut⟩
+  case unique => exact fun p _ q r hq hr => hq.eq z.1 hr
+  case bound =>
+    intro p q hp hq
+    obtain_dep ⟨r,cut,fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
+    exact (cut.eq z.1 hq) ▸ (small.conditions r).mpr fr
+  exact ⟨K,f,law⟩
 
-private theorem fp_cut_dense_l {ω A n m C R D S K : M.Domain}
-    (small : Fp_prefix_d z ω A n C R) (big : Fp_prefix_d z ω A m D S) (nm : M.MemberSubset n m)
+private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
+    (small big nm)
     (cuts : ∀ p q, Rd_entry_d p q K ↔ M.mem p D ∧ M.IsRestrictionOf I q p n)
-    {H : M.Domain → Prop} (g : Generic_d M C R C H) {p c Y : M.Domain}
+    {H} (g : Generic_d M C R C H) {p c Y}
     (pc : Rd_entry_d p c K) (gc : H c) (dy : Dense_set_d M D S D Y) :
     ∃ q a, Entry_d M q p S ∧ M.mem q Y ∧ Rd_entry_d q a K ∧ H a := by
-  let ρ : Env M 4 := ⟨fun i => [Y,p,S,K].get i,fun _ => p⟩
-  let φ : UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj
-      (rd_entry0_m .newest (.bound 3) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 5))) }
-  have sat a : φ.denote ρ a ↔ ∃ q, M.mem q Y ∧ Entry_d M q p S ∧ Rd_entry_d q a K := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l z.1]
-    rfl
-  obtain_dep ⟨J,j⟩ := ZF.separation_exists_d z φ ρ C
+  obtainₛ J, j := ⟪a ∈ C | ∃ q ∈ Y, entry_sat_l(q, p, S) ∧ rd_entry0_sat_l(q, a, K)⟫
   obtain_dep ⟨a,ga,aj⟩ := g.meets c gc J (by
     intro b hb
     have fp := (big.conditions p).mp ((cuts p c).mp pc).1
@@ -57,8 +48,8 @@ private theorem fp_cut_dense_l {ω A n m C R D S K : M.Domain}
     have qp := (big.order q p).mpr ⟨qr.1,((cuts p c).mp pc).1,
       (((big.order q r).mp qr.2.2).2.2).trans_l I rp⟩
     exact ⟨a,⟨aC,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) C (eq ▸ aC),(small.order a b).mpr ⟨aC,hb.1,ab⟩⟩,
-      (j a).mpr ⟨aC,(sat a).mpr ⟨q,qy,qp,(cuts q a).mpr ⟨qr.1,ca⟩⟩⟩⟩)
-  obtain_dep ⟨q,qy,qp,qa⟩ := (sat a).mp ((j a).mp aj).2
+      (j a).mpr ⟨aC,⟨q,qy,qp,(cuts q a).mpr ⟨qr.1,ca⟩⟩⟩⟩)
+  obtain_dep ⟨q,qy,qp,qa⟩ := ((j a).mp aj).2
   exact_pack ⟨q,a,qp,qy,qa,ga⟩
 
 section
@@ -70,15 +61,15 @@ private set_predicate fp_cut_hit_native_d / fp_cut_hit_m (K H p) in M satisfies 
 end
 
 /-- 可数的旧稠密族允许在实际背景中沿原滤子的限制图延长前缀，并命中指定初始条件。 -/
-theorem Fp_prefix_d.extend_in_l {ω A n m C R B S Y : M.Domain}
-    (small : Fp_prefix_d z ω A n C R) (big : Fp_prefix_d z ω A m B S) (nm : M.MemberSubset n m)
+theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
+    (small) (big : Fp_prefix_d z ω A m B S) (nm)
     (family : ∀ D, M.mem D Y ↔ Dense_set_d M B S B D)
     (ZE : E.Models ZF) (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (hw : E.IsOmega (e ω)) (dc : Dc_d (kp_pair_l (ZF.modelsKP ZE)) (e ω))
     (count : E.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP ZE)) (e Y) (e ω))
-    {H : E.Domain} (hH : E.MemberSubset H (e C))
-    (gen : Generic_d M C R C (fun p => E.mem (e p) H)) {p c : M.Domain}
+    {H} (hH : E.MemberSubset H (e C))
+    (gen : Generic_d M C R C (fun p => E.mem (e p) H)) {p c}
     (pB : M.mem p B) (cut : M.IsRestrictionOf I c p n) (hc : E.mem (e c) H) :
     ∃ K, E.mem (e p) K ∧ Gset_d (e B) (e S) (e B) (e Y) K ∧
       ∀ a, M.mem a C → (E.mem (e a) H ↔ ∃ q, E.mem (e q) K ∧ Fp_le_d I q a) := by
@@ -86,14 +77,7 @@ theorem Fp_prefix_d.extend_in_l {ω A n m C R B S Y : M.Domain}
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) ZE.1
   obtain_dep ⟨L,_,cuts⟩ := fp_cut_table_l z small big nm
-  let ρ : Env E 2 := ⟨fun i => [e L,H].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { code := closedₛ fp_cut_hit_m (.bound 1) (.bound 2) .newest }
-  obtain_dep ⟨U,u⟩ := ZF.separation_exists_d ZE φ ρ (e B)
-  have inU x : E.mem x U ↔ E.mem x (e B) ∧ ∃ a, E.mem a H ∧ Rd_entry_d x a (e L) := by
-    apply (u x).trans
-    simp only [schema_read, φ,fp_cut_hit_m,Formula.satisfies_existsMem_iff,
-      rd_entry0_sat_l ZE.1,Definitional.Term.eval_weaken]
-    rfl
+  obtainₛ U, inU := ⟪x ∈ (e B) | ∃ a ∈ H, rd_entry0_sat_l(x, a, ⌜e L⌝ₛ)⟫
   have pU := (inU (e p)).mpr ⟨em.mpr pB,e c,hc,(ee p c L).mp ((cuts p c).mpr ⟨pB,cut⟩)⟩
   have nonempty : M.mem B Y := (family B).mpr
     ⟨fun p hp => ⟨hp,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) B (eq ▸ hp)⟩,

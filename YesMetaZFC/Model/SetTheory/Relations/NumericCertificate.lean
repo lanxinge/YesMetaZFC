@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Relations.NumericRows
 import YesMetaZFC.SetTheory.Descriptive.Analytic.NumericWitness
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 数字公式的逐子式实际证书 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -37,23 +37,18 @@ private set_predicate Nr_witness_edge_d / nr_witness_edge_m (ω X Y U r) in M :=
   ⟪∃ p ∈ X, ∃ x ∈ ω, kpair0_sat_l(r,p,x) ∧ ∃ q ∈ Y, kpair0_sat_l(q,x,p) ∧ q ∈ U⟫
 
 /-- 对真实子式标签集合，在旧矩形上选取每个有真子行的父行的最小证人。 -/
-private theorem nr_ex_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
+private theoremₛ nr_ex_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z U : M.Domain} {X Y : Nat → M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
+    {ω z U} {X Y} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
     (grid : Nr_grid_d ω X Y) (n : Nat) :
     ∃ W, Fn0_d (X n) ω W ∧ ∀ p x, Rd_entry_d p x W →
       (∃ y, M.mem y ω ∧ ∃ q, KPair_d M q y p ∧ M.mem q U) →
       ∀ q, KPair_d M q x p → M.mem q U := by
-  let ρ : Env M 4 := ⟨fun i => [ω,X n,X (n+1),U].get i,fun _ => U⟩
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ nr_witness_edge_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.conj (kpair0_delta_l ..) (.mem ..))))) }
-  obtain_dep ⟨T,hT⟩ := sep φ ρ (Y n)
+  obtainₛ T, hT := ⟪r ∈ (Y n) |
+    ∃ p ∈ ⌜X n⌝ₛ, ∃ x ∈ ω, kpair0_sat_l(r, p, x) ∧
+      ∃ q ∈ ⌜X (n+1)⌝ₛ, kpair0_sat_l(q, x, p) ∧ q ∈ U⟫ via₀ sep
   have row r : M.mem r T ↔ Nr_witness_edge_d ω (X n) (X (n+1)) U r := by
-    refine (hT r).trans ((and_congr_right fun _ =>
-      nr_witness_edge_sat_l ext (ρ.push r) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans ?_)
-    exact ⟨And.right,fun h => ⟨(grid.witness n r).mpr
+    exact (hT r).trans ⟨And.right,fun h => ⟨(grid.witness n r).mpr
       (h.elim fun p ⟨hp,x,hx,k,_⟩ => ⟨p,hp,x,hx,k⟩),h⟩⟩
   obtain_dep ⟨W,f,select⟩ := an_witness_l ext sep pair ord zw (grid.witness n) (R := T)
   refine ⟨W,f,fun p x px ⟨y,hy,q,c,hq⟩ r k => ?_⟩
@@ -67,8 +62,8 @@ private theorem nr_ex_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
   exact (kpair_unique_l M ext cq k) ▸ h
 
 /-- 任意通过逐行检验的真值标签，在每个实际赋值上恢复原查询真值。 -/
-theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω D R : M.Domain} {X Y : Nat → M.Domain} (grid : Nr_grid_d ω X Y)
+theoremₛ nr_trace_read_l (pair)
+    {ω D R : M.Domain} {X Y : Nat → M.Domain} (grid)
     {n} (φ : Nr_formula n) {T : M.Domain} {c : Nr_trace M φ}
     (h : c.check_d ω D R X φ T) (e : Rt_env ω n) {p : M.Domain}
     (ep : Rt_tuple_d (fun i => (e i).val) p) : M.mem p T ↔ nr_eval_d ω D R φ e := by
@@ -108,11 +103,9 @@ theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
       exact (h.2.2 p hp x.val x.property q k).1 ((read x k).mpr hx)
 
 /-- 由实际真值分离和最小证人选择构造完整证书。 -/
-theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z D R : M.Domain} {X Y : Nat → M.Domain} (ord : M.IsOrdinal ω)
-    (zw : M.mem z ω) (grid : Nr_grid_d ω X Y)
-    {n} (φ : Nr_formula n) {T : M.Domain} (t : Nr_true_d ω D R φ T) :
+theoremₛ nr_trace_exists_l (ext sep pair)
+    {ω z D R} {X Y} (ord zw grid)
+    {n} (φ) {T} (t : Nr_true_d ω D R φ T) :
     ∃ c : Nr_trace M φ, c.check_d ω D R X φ T := by
   induction φ generalizing T with
   | bot =>

@@ -18,7 +18,7 @@ def Rw_fiber_cmp_d (f : M.Domain → M.Domain → Prop) (D R x y : M.Domain) : P
   ∃ i, M.mem i D ∧ ∃ j, M.mem j D ∧
     Rw_fiber_min_d f D R i x ∧ Rw_fiber_min_d f D R j y ∧ Rd_entry_d i j R
 
-theorem rw_fiber_cmp_congr_l {f g : M.Domain → M.Domain → Prop} {D R x y : M.Domain}
+theoremₛ rw_fiber_cmp_congr_l {f g} {D R x y}
     (e : ∀ i, M.mem i D → ∀ v, f i v ↔ g i v) :
     Rw_fiber_cmp_d f D R x y ↔ Rw_fiber_cmp_d g D R x y := by
   have min i v : Rw_fiber_min_d f D R i v ↔ Rw_fiber_min_d g D R i v :=
@@ -35,7 +35,7 @@ noncomputable def rw_fiber_min_s {n} (φ : Delta0BinarySchema n) : Delta0BinaryS
   delta0 := deltaₛ .conj (.mem ..) (.conj (φ.delta0.bind_l _)
     (.forallMem _ (.imp (rd_entry0_delta_l ..) (.neg (φ.delta0.bind_l _)))))
 
-theorem rw_fiber_min_sat_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
+theoremₛ rw_fiber_min_sat_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
     (D R i x : M.Domain) : (rw_fiber_min_s φ).toBinarySchema.denote ((ρ.push R).push D) i x ↔
       Rw_fiber_min_d (φ.toBinarySchema.denote ρ) D R i x := by
   simp only [schema_eval, rw_fiber_min_s, Rw_fiber_min_d, Formula.satisfies_conj_iff,
@@ -52,7 +52,7 @@ noncomputable def rw_fiber_cmp_s {n} (φ : Delta0BinarySchema n) : Delta0BinaryS
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj ((rw_fiber_min_s φ).delta0.bind_l _)
     (.conj ((rw_fiber_min_s φ).delta0.bind_l _) (rd_entry0_delta_l ..))))
 
-theorem rw_fiber_cmp_sat_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
+theoremₛ rw_fiber_cmp_sat_l (K) .. (φ ρ)
     (D R x y : M.Domain) : (rw_fiber_cmp_s φ).toBinarySchema.denote ((ρ.push R).push D) x y ↔
       Rw_fiber_cmp_d (φ.toBinarySchema.denote ρ) D R x y := by
   simp only [schema_read, rw_fiber_cmp_s, Rw_fiber_cmp_d, Formula.satisfies_existsMem_iff,
@@ -62,8 +62,8 @@ theorem rw_fiber_cmp_sat_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ
     (rw_fiber_min_s φ).toBinarySchema.denote ((ρ.push R).push D) j y ∧ Rd_entry_d i j R) ↔ _
   simp only [rw_fiber_min_sat_l K]
 
-theorem rw_fiber_min_exists_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
-    {D R x : M.Domain} (wo : M.IsSetCodedWellOrder (kp_pair_l K) R D)
+theoremₛ rw_fiber_min_exists_l (K) .. (φ ρ)
+    {D R x} (wo : M.IsSetCodedWellOrder (kp_pair_l K) R D)
     (hx : ∃ i, M.mem i D ∧ φ.toBinarySchema.denote ρ i x) :
     ∃ i, Rw_fiber_min_d (φ.toBinarySchema.denote ρ) D R i x := by
   let ψ : Delta0UnarySchema (n+1) := {
@@ -71,8 +71,7 @@ theorem rw_fiber_min_exists_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) 
     delta0 := deltaₛ φ.delta0.bind_l _ }
   have sat i : ψ.toUnarySchema.denote (ρ.push x) i ↔ φ.toBinarySchema.denote ρ i x := by
     simp only [schema_read, ψ, binary_pred_sat_l]; rfl
-  obtain_dep ⟨E, he⟩ := KP.separation_exists_d K ψ (ρ.push x) D
-  have read i := (he i).trans (and_congr_right fun _ => sat i)
+  obtainₛ E, read := ⟪i ∈ D | sat(i)⟫ via₀ K
   obtain_dep ⟨i, hi, hm⟩ := wo.least E (fun j hj => ((read j).mp hj).1)
     (hx.imp fun j hj => (read j).mpr hj)
   obtain_dep ⟨hiD, hix⟩ := (read i).mp hi
@@ -82,16 +81,16 @@ theorem rw_fiber_min_exists_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) 
     exact wo.linear.2.1.1 j hj (eq ▸ hji)
   · exact wo.linear.2.1.1 i hiD (wo.linear.2.1.2 i hiD j hj i hiD hij hji)
 
-theorem rw_fiber_min_unique_l (K : M.Models KP) {f : M.Domain → M.Domain → Prop} {D R x i j : M.Domain}
-    (wo : M.IsSetCodedWellOrder (kp_pair_l K) R D)
+theoremₛ rw_fiber_min_unique_l (K) {f} {D R x i j}
+    (wo)
     (h : Rw_fiber_min_d f D R i x) (g : Rw_fiber_min_d f D R j x) : i = j := by
   rcases wo.linear.2.2 i h.1 j g.1 with e | hij | hji
   · exact K.1.eq_of_same_members i j e
   · exact (g.2.2 i h.1 hij h.2.1).elim
   · exact (h.2.2 j g.1 hji g.2.1).elim
 
-theorem rw_fiber_order_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) {D R Y S : M.Domain}
-    (wo : M.IsSetCodedWellOrder (kp_pair_l K) R D)
+theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
+    (wo)
     (unique : ∀ i, M.mem i D → ∀ x y, φ.toBinarySchema.denote ρ i x → φ.toBinarySchema.denote ρ i y → x = y)
     (image : ∀ x, M.mem x Y ↔ ∃ i, M.mem i D ∧ φ.toBinarySchema.denote ρ i x)
     (hS : Rw_rel_d (Rw_fiber_cmp_d (φ.toBinarySchema.denote ρ) D R) Y S) :
@@ -133,8 +132,7 @@ theorem rw_fiber_order_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ :
       delta0 := deltaₛ .existsMem _ (φ.delta0.bind_l _) }
     have sat i : ψ.toUnarySchema.denote (ρ.push W) i ↔ ∃ x, M.mem x W ∧ f i x := by
       simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, binary_pred_sat_l]; rfl
-    obtain_dep ⟨E, he⟩ := KP.separation_exists_d K ψ (ρ.push W) D
-    have read i := (he i).trans (and_congr_right fun _ => sat i)
+    obtainₛ E, read := ⟪i ∈ D | sat(i)⟫ via₀ K
     have neE : ∃ i, M.mem i E := by
       obtain_dep ⟨x, hx⟩ := ne
       obtain_dep ⟨i, hi, hix⟩ := (image x).mp (sub x hx)

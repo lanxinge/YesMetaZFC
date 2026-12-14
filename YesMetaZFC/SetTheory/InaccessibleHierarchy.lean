@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
+theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
     (hω : M.IsOmega ω) (hωδ : M.mem ω δ) (hr : M.IsRegularCardinal I δ)
     (hs : M.IsStrongLimitCardinal I δ) (hα : M.mem α δ) (hV : V_d I α V) :
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual I V μ := by
@@ -36,52 +36,51 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
   have read β P : ψ.denote η β P ↔ ∃ U, V_d I β U ∧ M.IsPowerSetOf P U := by
     simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       v_sat_l I hZF.1, Formula.satisfies_isPowerSet_iff]; rfl
-  have total β (hβ : M.mem β a) : ∃ P, ψ.denote η β P := by
+  obtainₛ B, hb, G, hg, gs := ⟪β ∈ a ↦ P | read(β, P)⟫ using I
+  case total =>
+    intro β hβ
     obtain ⟨U, hU⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hW).mem hβ)
-    obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF U
-    exact ⟨P, (read β P).mpr ⟨U, hU, hP⟩⟩
-  have unique β (_ : M.mem β a) P Q (hp : ψ.denote η β P) (hq : ψ.denote η β Q) : P = Q := by
-    obtain_dep ⟨U, hU, hp⟩ := (read β P).mp hp
-    obtain_dep ⟨T, hT, hq⟩ := (read β Q).mp hq
+    obtainₛ P, hP := ⟪𝒫(U)⟫
+    exact ⟨P, ⟨U, hU, hP⟩⟩
+  case unique =>
+    intro β _ P Q hp hq
+    obtain_dep ⟨U, hU, hp⟩ := hp
+    obtain_dep ⟨T, hT, hq⟩ := hq
     have e := ZF.v_unique_l I hZF hT hU
     subst T
     exact hZF.1.eq_of_same_members P Q fun x => (hp x).trans (hq x).symm
-  obtain ⟨B, hb⟩ := ZF.exists_functionalImageOn hZF ψ η a total unique
-  obtain_dep ⟨G, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η total unique
-    (fun β P hβ hp => (hb P).mpr ⟨β, hβ, hp⟩)
   have onto : M.IsSetSurjectiveOnto I G a B := fun P hp =>
     ((hb P).mp hp).elim fun β hβ => ⟨β, hβ.1, (gs β P).mpr hβ⟩
-  obtain ⟨id, hid⟩ := ZF.exists_identityBijection hZF I a
+  obtainₛ id, hid := ⟪idₛ(a)⟫ using I
   have hB := ZF.ordinal_image_bound_l I hZF (v_ordinal_l I hW) ⟨id, hid.1⟩ hg onto
   have union : M.IsUnionOf W B := fun x => (ZF.v_unfold_l I hZF hW x).trans
     ⟨fun ⟨β, U, hβ, hU, hx⟩ => by
-      obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF U
-      exact ⟨P, (hb P).mpr ⟨β, hβ, (read β P).mpr ⟨U, hU, hP⟩⟩, (hP x).mpr hx⟩,
+      obtainₛ P, hP := ⟪𝒫(U)⟫
+      exact ⟨P, (hb P).mpr ⟨β, hβ, ⟨U, hU, hP⟩⟩, (hP x).mpr hx⟩,
      fun ⟨P, hp, hx⟩ => by
       obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
-      obtain_dep ⟨U, hU, hP⟩ := (read β P).mp hp
+      obtain_dep ⟨U, hU, hP⟩ := hp
       exact ⟨β, U, hβ, hU, (hP x).mp hx⟩⟩
   refine_balance [small_union_l]
   intro P hp
   obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
-  obtain_dep ⟨U, hU, hP⟩ := (read β P).mp hp
+  obtain_dep ⟨U, hU, hP⟩ := hp
   obtain_dep ⟨μ, hμ, hu⟩ := (sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU
   balance [ZF.strong_power_bound_l]
 
 /-- 不可达秩层的每个元素都有严格较小的基数界。 -/
-theorem inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC : M.Models ZFC) {ω δ V A : M.Domain}
-    (hw : M.IsOmega ω) (wδ : M.mem ω δ) (hr : M.IsRegularCardinal J δ)
+theoremₛ inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC) {ω δ V A : M.Domain}
+    (hw) (wδ : M.mem ω δ) (hr : M.IsRegularCardinal J δ)
     (hs : M.IsStrongLimitCardinal J δ) (rank : V_d J δ V) (hA : M.mem A V) :
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual J A μ := by
   let z := models_zf_l hZFC
   obtain_dep ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
   obtain_dep ⟨μ,hμ,f,hf⟩ := inaccessible_level_small_l J hZFC hw wδ hr hs hα rW
-  obtain ⟨e,he⟩ := ZF.exists_inclusionInjection z J sub
+  obtainₛ e, he := ⟪A ↪ W⟫ using J via sub
   exact ⟨μ,hμ,ZF.exists_compositionInjection z J he hf⟩
 
-theorem inaccessible_hereditary_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
-    (hω : M.IsOmega ω) (hωδ : M.mem ω δ) (hr : M.IsRegularCardinal I δ)
-    (hs : M.IsStrongLimitCardinal I δ) (hV : V_d I δ V) : H_d I δ V := by
+theoremₛ inaccessible_hereditary_l (hZFC) {ω δ V}
+    (hω hωδ hr hs) (hV : V_d I δ V) : H_d I δ V := by
   let hZF := models_zf_l hZFC
   intro x
   constructor

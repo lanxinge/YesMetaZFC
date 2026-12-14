@@ -15,10 +15,10 @@ variable {M : Structure.{u}}
 set_predicate Td_aux_growth_step_d / td_aux_growth0_m (n A B b m C D) bound in M :=
   ⟪KP.succ0_sat_l(m,n) ∧ A ⊆ C ∧ B ⊆ D ∧ rd_entry0_sat_l(n,b,C)⟫
 
-theorem td_aux_growth0_closed_l : td_aux_growth0_m.FreeClosed := by
+theoremₛ td_aux_growth0_closed_l : td_aux_growth0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_aux_growth0_m,Definitional.Formula.FreeClosed]
 
-theorem td_aux_growth0_delta_l : td_aux_growth0_m.IsDelta0 :=
+theoremₛ td_aux_growth0_delta_l : td_aux_growth0_m.IsDelta0 :=
   .conj (KP.succ0_delta_l ..) (.conj (.atom ..) (.conj (.atom ..) (rd_entry0_delta_l ..)))
 
 noncomputable def td_aux_growth_values_d {α : Type u} (v : Fin 4 → α) (w : Fin 62 → α) : Fin 7 → α :=
@@ -30,7 +30,7 @@ noncomputable def Td_aux_growth_d (I : kpair_convention_l.Interpretation M) (X R
   (∀ i, Rd_entry_d (v ([25,45,46,49].get i)) (q i) j) ∧
     Rr_truth_d I X R td_aux_growth0_m (td_aux_growth_values_d q w)
 
-theorem td_aux_growth_save_l (I : kpair_convention_l.Interpretation M) {X R j : M.Domain}
+theoremₛ td_aux_growth_save_l (I : kpair_convention_l.Interpretation M) {X R j}
     (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l I (R := R) nx))
     (v : Fin 62 → M.Domain) (ρ ψ : Env (smdl_structure_l I (R := R) nx) 62)
     (points : ∀ i : Fin 4, Rd_entry_d (v ([25,45,46,49].get i)) (ρ.bound ([25,45,46,49].get i)).val j)
@@ -52,7 +52,7 @@ theorem td_aux_growth_save_l (I : kpair_convention_l.Interpretation M) {X R j : 
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
   exact ⟨fun i => (q i).val,points,Eq.mp (congrArg (Rr_truth_d I X R td_aux_growth0_m) vals) raw⟩
 
-theorem td_aux_growth_values_map_l {α : Type u} {β : Type v} (f : α → β) (q : Fin 4 → α) (w : Fin 62 → α) :
+theoremₛ td_aux_growth_values_map_l {α : Type u} {β : Type v} (f : α → β) (q : Fin 4 → α) (w : Fin 62 → α) :
     (fun i => f (td_aux_growth_values_d q w i)) = td_aux_growth_values_d (fun i => f (q i)) (fun i => f (w i)) :=
   funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
@@ -67,7 +67,7 @@ set_predicate existing Td_aux_growth_d / td_aux_growth_m (X R j v:62 w:62) in M
 
 end
 
-@[simp] theorem td_aux_growth_closed_l {d} (X R j : Term d) (v w : Fin 62 → Term d)
+@[simp] theoremₛ td_aux_growth_closed_l {d} (X R j : Term d) (v w : Fin 62 → Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hj : j.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
     (td_aux_growth_m X R j v w).FreeClosed := by

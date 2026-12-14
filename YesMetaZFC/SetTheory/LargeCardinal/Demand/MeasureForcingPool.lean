@@ -33,11 +33,11 @@ local_alias "Z₀" => ZFC.models_zf_l CM
 local_alias "E" => extension_l M Z₀ B R B G
 
 /-- 一次收集原池全部实际提升，得到原名到新测度的实际双射和同索引的规范商表。 -/
-theorem rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
-    (hb : G b) {e : M.Domain → (E).Domain} (ei : Function.Injective e)
+theoremₛ rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
+    (hb : G b) {e} (ei : Function.Injective e)
     (ef : ∀ a x, (E).mem x (e a) ↔ ∃ d, M.mem d a ∧ e d = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
-    {ω P κ θ U_t C J μ k : M.Domain} (hw : M.IsOmega ω) (hμ : M.mem μ κ)
+    {ω P κ θ U_t C J μ k} (hw : M.IsOmega ω) (hμ : M.mem μ κ)
     (size : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z₀)) k B μ)
     (pool : Rq_complete_pool_d ω P κ U_t) (chart : Rq_pool_quotients_d Z₀ ω P θ U_t C J) :
     let ZE := preserves_zf_l O Z₀ gen
@@ -93,7 +93,7 @@ theorem rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
     obtain_dep ⟨c,_,uc⟩ := ff.2.2 U hu
     obtain_dep ⟨_,_,_,δ,_,V,A',r,_,_,new,_,_,_,_,_⟩ := row U c uc
     exact ⟨V,(val U V).mpr ⟨c,A',δ,r,uc,new⟩⟩)
-  obtain_dep ⟨V_t,ran⟩ := ZF.exists_range_of_setFunction ZE K pf.1 pf.2.1
+  obtainₛ V_t, ran := ⟪ranₛ(π)⟫
   have graph U V : Rd_entry_d U V π ↔ Rq_lifted_measure_d F U V := by
     refine ⟨fun h => (val U V).mp (line U V h),?_⟩
     rintro ⟨c,A,δ,q,uc,new⟩

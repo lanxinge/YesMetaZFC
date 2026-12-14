@@ -13,7 +13,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem exists_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ exists_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (body : SetOpenFormula [.set]) {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
     ∃ named output, mem 𝒩 named (w 𝒩) ∧ mem 𝒩 output (w 𝒩) ∧
       PureSourceNumeralSyntax.Graph 𝒩 input named ∧ PureSourceNumeralSyntax.ClosedTerm 𝒩 named ∧
@@ -24,7 +24,7 @@ theorem exists_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     PureSourceInstantiation.formula_natural h𝒩 (fun _ => hNamed) body,
     hGraph, hTerm, by balance [PureSourceInstantiation.unary_substitution]⟩
 
-theorem total_satisfies (body : SetOpenFormula [.set]) :
+theoremₛ total_satisfies (body) :
     (ObjectNumeralSyntax.substitutionTotal body).TrueIn 𝒩 ↔
       ∀ input, mem 𝒩 input (w 𝒩) → ∃ named output,
         mem 𝒩 named (w 𝒩) ∧ mem 𝒩 output (w 𝒩) ∧
@@ -38,7 +38,7 @@ theorem total_satisfies (body : SetOpenFormula [.set]) :
   rfl
 
 /-- 原理论内对整个内部 ω 的数码代入总性，不假设输入标准。 -/
-theorem total_derives (body : SetOpenFormula [.set]) :
+theoremₛ total_derives (body) :
     Derives intrinsic_zfc_theory [] (ObjectNumeralSyntax.substitutionTotal body) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

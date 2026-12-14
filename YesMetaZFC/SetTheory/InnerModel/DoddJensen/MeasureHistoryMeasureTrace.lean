@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 过渡箭头在其实际参数上保持并反射测度成员关系。 -/
-theorem Dj_history_d.measure_iff_l {k : M.Models KP}
-    {D X U α L Q G K V i j a A N c R b B W d S f x y : M.Domain}
+theoremₛ Dj_history_d.measure_iff_l {k}
+    {D X U α L Q G K V i j a A N c R b B W d S f x y}
     (h : Dj_history_d k D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S) (xy : Rd_entry_d x y f) :
     M.mem x N ↔ M.mem y W := by
@@ -30,8 +30,8 @@ theorem Dj_history_d.measure_iff_l {k : M.Models KP}
         (cut (rel.1.1.output_mem_of_pairMember xy) dst.1).symm)))
 
 /-- 每个极限处的临界点子集，都由此极限以前足够晚的临界点统一检验。 -/
-theorem Dj_history_d.limit_measure_tail_l (Z : M.Models ZF)
-    {D X U α L Q G K V j b Y W d S A : M.Domain} (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
+theoremₛ Dj_history_d.limit_measure_tail_l (Z : M.Models ZF)
+    {D X U α L Q G K V j b Y W d S A} (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
     (lim : M.IsLimitOrdinal j) (sj : Dj_at_d Q K V j b Y W d S) (hA : M.mem A Y) (subA : M.MemberSubset A b) :
     ∃ i, M.mem i j ∧ ∀ t a, M.mem t j → (i = t ∨ M.mem i t) → Rd_entry_d t a K →
       (M.mem A W ↔ M.mem a A) := by

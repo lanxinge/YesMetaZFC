@@ -46,7 +46,7 @@ noncomputable def omega : SG_set.{u} := mk omega_graph
 noncomputable def omega_piece (a : List PUnit.{u+1}) : SG_set.{u} := mk (omega_graph.at_node (some a))
 
 /-- 有限节点的成员恰好是更短的节点所表示的集合。 -/
-theorem omega_piece_mem (a : List PUnit.{u+1}) (z : SG_set.{u}) :
+theoremₛ omega_piece_mem (a : List PUnit.{u+1}) (z : SG_set.{u}) :
     z ∈ omega_piece a ↔ ∃ b, b.length < a.length ∧ z = omega_piece b := by
   refine (mem_mk (omega_graph.at_node (some a)) z).trans ?_
   constructor
@@ -57,14 +57,14 @@ theorem omega_piece_mem (a : List PUnit.{u+1}) (z : SG_set.{u}) :
   · rintro ⟨b, hb, hz⟩
     exact ⟨some b, hb, hz⟩
 
-theorem omega_piece_congr {a b : List PUnit.{u+1}} (h : a.length = b.length) :
+theoremₛ omega_piece_congr {a b : List PUnit.{u+1}} (h : a.length = b.length) :
     omega_piece a = omega_piece b := by
   apply ext
   intro z
   rw [omega_piece_mem, omega_piece_mem, h]
 
 /-- 添一个单位元的列表节点实现集合论后继。 -/
-theorem omega_piece_step (a : List PUnit.{u+1}) (z : SG_set.{u}) :
+theoremₛ omega_piece_step (a z) :
     z ∈ omega_piece (PUnit.unit :: a) ↔ z ∈ omega_piece a ∨ z = omega_piece a := by
   rw [omega_piece_mem]
   constructor
@@ -78,7 +78,7 @@ theorem omega_piece_step (a : List PUnit.{u+1}) (z : SG_set.{u}) :
     · exact ⟨a, by simp, h⟩
 
 /-- 图根实际满足原无穷公理的空集与后继封闭条件。 -/
-theorem infinity :
+theoremₛ infinity :
     (∃ e : SG_set.{u}, (∀ z, ¬ z ∈ e) ∧ e ∈ omega) ∧
       ∀ x : SG_set.{u}, x ∈ omega →
         ∃ s, (∀ z, z ∈ s ↔ z ∈ x ∨ z = x) ∧ s ∈ omega := by

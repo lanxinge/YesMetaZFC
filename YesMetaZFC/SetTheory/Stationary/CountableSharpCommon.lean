@@ -17,7 +17,7 @@ universe u
 variable {E : Structure.{u}}
 
 /-- 用外层的同一个 L 构造传递的 P[L]，地面元素沿原检查映射保持值。 -/
-theorem cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.TransitiveSet P)
+theoremₛ cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.TransitiveSet P)
     (sP : E.mem S P) (rP : E.mem R P) {np : Nonempty {x // E.mem x P}}
     (zp : (rt_model_l P np).Models ZFC) (order : Cond_order_d E S R S)
     {g : E.Domain → Prop} (gen : Generic_d E S R S g)
@@ -139,7 +139,7 @@ universe u v w
 variable {M : Structure.{u}} {E : Structure.{v}} {F : Structure.{w}}
 
 /-- 两份实数使用相同地面自然数，完整图读取唯一确定其真实像。 -/
-private theorem cs_real_image_l (zF : F.Models ZF) {N : Structure}
+private theoremₛ cs_real_image_l (zF : F.Models ZF) {N : Structure}
     (j : N.Domain → F.Domain)
     (jf : ∀ a x, F.mem x (j a) ↔ ∃ b, N.mem b a ∧ j b = x)
     (k : M.Domain → N.Domain) (ki : Function.Injective k)
@@ -177,7 +177,7 @@ local_alias "N" => cr_structure_l hZFC h
 local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 
 /-- 同一外层泛型同时给出 T=P[L]、原 V[H] 的满成员呈示和同一个实际实数集。 -/
-theorem cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
+theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {Ht : E.Domain} (hits : ∀ x, E.mem x Ht ↔ ∃ p, G p ∧ e p = x)
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
@@ -255,11 +255,10 @@ theorem cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
 
 /-- 在同一正则比较高度上，左侧 SH31 的实际值和右侧原乘积的实际值给出 SH32。
     同时把地面任务码的成员关系读回原全乘积的顶条件。 -/
-theorem cr_common_sharp_at_l (z : E.Models ZF) (zF : F.Models ZF)
-    (e : M.Domain → E.Domain) (j : E.Domain → F.Domain) (ji : Function.Injective j)
+theoremₛ cr_common_sharp_at_l (z zF e) (j : E.Domain → F.Domain) (ji : Function.Injective j)
     (jf : ∀ a x, F.mem x (j a) ↔ ∃ b, E.mem b a ∧ j b = x)
     (ii : Function.Injective (j ∘ e)) (ifull : ∀ a x, F.mem x (j (e a)) ↔ ∃ b, M.mem b a ∧ j (e b) = x)
-    {B C σ δ : M.Domain} (product : Fp_product_d Z ω η B C) (name : Rp_name_d Z ω η B σ)
+    {B C σ δ : M.Domain} (product : Fp_product_d Z ω η B C) (name)
     {H X : F.Domain} (hH : F.MemberSubset H (j (e B)))
     (gen : Generic_d M B C B (fun p => F.mem (j (e p)) H))
     (k : M.Domain → (extension_l M Z B C B (fun p => F.mem (j (e p)) H)).Domain)
@@ -268,10 +267,10 @@ theorem cr_common_sharp_at_l (z : E.Models ZF) (zF : F.Models ZF)
     (li : Function.Injective l)
     (lf : ∀ a x, F.mem x (l a) ↔ ∃ b, (extension_l M Z B C B (fun p => F.mem (j (e p)) H)).mem b a ∧ l b = x)
     (fix : ∀ a, M.mem a W → l (k a) = j (e a))
-    (wW : M.mem ω W) (bW : M.mem B W) (δm : M.mem δ m) (acc : Acc M.mem W) (lim : M.IsLimitOrdinal m)
+    (wW : M.mem ω W) (bW) (δm : M.mem δ m) (acc) (lim : M.IsLimitOrdinal m)
     {c S : M.Domain} (src : Smem_d I c W S) (native : (smdl_structure_l I (R := S) src.1.2.1).Models ZF)
     {q j₀ f D A BN : E.Domain} {b t w r α d : (N).Domain}
-    (rel : Cr_rank_iso_d hZFC h e q j₀ f D b) (trD : E.TransitiveSet D) (rank : V_d (kp_pair_l (ZF.modelsKP NZ)) t b)
+    (rel) (trD : E.TransitiveSet D) (rank : V_d (kp_pair_l (ZF.modelsKP NZ)) t b)
     (tLim : (N).IsLimitOrdinal t) (αt : (N).mem α t)
     (wc : Cr_rank_copy_d hZFC h e q j₀ f w (e ω)) (rc : Cr_rank_copy_d hZFC h e q j₀ f r A)
     (dc : Cr_rank_copy_d hZFC h e q j₀ f d BN) (αc : Cr_rank_copy_d hZFC h e q j₀ f α (e δ))

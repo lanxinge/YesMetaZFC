@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.ZFC.Pure.PureModel
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 import YesMetaZFC.Model.Interpretation.RelationalExpansion
 
 /-! # 基础支撑函数的实际纯隶属定义
@@ -30,7 +30,7 @@ noncomputable def comprehension {parameters : SortContext ℒ} (body : Formula �
   .forallE setSort (.iff (mem (.bvar .here) (.fvar .here))
     (body.substituteMapped VariableSubstitution.empty conditionSubstitution))
 
-private theorem condition_correct {M : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
+private theoremₛ condition_correct {M : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
     (body : Formula ℒ [] (setSort :: parameters)) (args : Values M.Carrier parameters) (output element : Carrier M) :
     (body.substituteMapped VariableSubstitution.empty conditionSubstitution).satisfies
         ((templateEnv (.cons output args)).pushBound element) ↔
@@ -48,8 +48,8 @@ private theorem condition_correct {M : Structure.{0, 0, 0, x} ℒ} {parameters :
   rwa [hEnv] at h
 
 /-- 定义图准确表达按成员条件指定一个集合。 -/
-theorem comprehension_correct {M : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
-    (body : Formula ℒ [] (setSort :: parameters)) (args : Values M.Carrier parameters) (output : Carrier M) :
+theoremₛ comprehension_correct ..
+    (body args output) :
     (comprehension body).satisfies (templateEnv (.cons output args)) ↔
       ∀ element, membership M element output ↔ body.satisfies (templateEnv (.cons element args)) := by
   constructor
@@ -59,9 +59,8 @@ theorem comprehension_correct {M : Structure.{0, 0, 0, x} ℒ} {parameters : Sor
     exact (h element).trans (condition_correct body args output element).symm
 
 /-- 任意成员条件的图由裸 ZFC 外延性保证输出唯一。 -/
-theorem comprehension_unique {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M PureModel.theory)
-    {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
-    (args : Values M.Carrier parameters) (left right : Carrier M)
+theoremₛ comprehension_unique {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M PureModel.theory)
+    {parameters : SortContext ℒ} (body args) (left right : Carrier M)
     (hLeft : (comprehension body).satisfies (templateEnv (.cons left args)))
     (hRight : (comprehension body).satisfies (templateEnv (.cons right args))) : left = right :=
   PureModel.extensionality hM left right (fun element =>
@@ -107,39 +106,39 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
   | .successor => comprehension successorBody
 
 /-- 三个基础图的直接成员规格，供复合集合定义复用。 -/
-theorem empty_correct {M : Structure.{0, 0, 0, x} ℒ} (output : Carrier M) :
+theoremₛ empty_correct .. (output) :
     (graph .emptySet).satisfies (templateEnv (.cons output .nil)) ↔
       ∀ element, ¬ membership M element output := by
   rw [graph, comprehension_correct]
   simp only [emptyBody, Formula.satisfies, iff_false]
 
-theorem pair_correct {M : Structure.{0, 0, 0, x} ℒ} (output left right : Carrier M) :
+theoremₛ pair_correct .. (output left right) :
     (graph .unorderedPair).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       ∀ element, membership M element output ↔ element = left ∨ element = right := by
   rw [graph, comprehension_correct]
   rfl
 
-theorem singleton_correct {M : Structure.{0, 0, 0, x} ℒ} (output element : Carrier M) :
+theoremₛ singleton_correct .. (output element) :
     (graph .singleton).satisfies (templateEnv (.cons output (.cons element .nil))) ↔
       ∀ member, membership M member output ↔ member = element := by
   rw [graph, comprehension_correct]
   rfl
 
-theorem union_correct {M : Structure.{0, 0, 0, x} ℒ} (output input : Carrier M) :
+theoremₛ union_correct {M : Structure.{0, 0, 0, x} ℒ} (output input : Carrier M) :
     (graph .union).satisfies (templateEnv (.cons output (.cons input .nil))) ↔
       ∀ element, membership M element output ↔ ∃ member, membership M member input ∧ membership M element member := by
   rw [graph, comprehension_correct]
   rfl
 
-theorem successor_correct {M : Structure.{0, 0, 0, x} ℒ} (output input : Carrier M) :
+theoremₛ successor_correct .. (output input) :
     (graph .successor).satisfies (templateEnv (.cons output (.cons input .nil))) ↔
       ∀ element, membership M element output ↔ membership M element input ∨ element = input := by
   rw [graph, comprehension_correct]
   rfl
 
 /-- 各图的存在性来自裸 ZFC 公理或配对、并集构造。 -/
-theorem exists_output {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M PureModel.theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ exists_output .. (hM)
+    {symbol} (primitive : Primitive symbol)
     (args : Values M.Carrier (parameterSorts symbol)) :
     ∃ output : Carrier M, (graph primitive).satisfies (templateEnv (.cons output args)) := by
   cases primitive with
@@ -177,9 +176,8 @@ theorem exists_output {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M Pur
     exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
 
 /-- 六种实际基础函数对任意参数都有唯一输出，不依赖支撑理论的一致性或模型。 -/
-theorem functional {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M PureModel.theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
-    (args : Values M.Carrier (parameterSorts symbol)) :
+theoremₛ functional {M} (hM)
+    {symbol} (primitive args) :
     ∃ output : Carrier M, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
   obtain_dep ⟨output, hOutput⟩ := exists_output hM primitive args

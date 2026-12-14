@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Model.Forcing.Extension.Choice
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意名称偏序的二步迭代
 
@@ -14,17 +14,17 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 private noncomputable def entry_body_m : Formula 1 3 := entry_m (.bound 1) (.bound 0) (.bound 2)
-@[simp] private theorem rel_closed_l : entry_body_m.FreeClosed := entry_m_freeClosed _ _ _ rfl rfl rfl
+@[simp] private theoremₛ rel_closed_l : entry_body_m.FreeClosed := entry_m_freeClosed _ _ _ rfl rfl rfl
 
 /-- 关系公式的变量代入统一在原 AST 上完成，供二步序与被迫使的序公理共用。 -/
 noncomputable def rel_at_m {n} (s t T : Term n) : Formula 1 n :=
   entry_body_m.bind (Fin.cases t (Fin.cases s (fun _ => T)))
-@[simp] theorem rel_at_closed_l {n} (s t T : Term n)
+@[simp] theoremₛ rel_at_closed_l {n} (s t T : Term n)
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) (hT : T.freeSupport = []) : (rel_at_m s t T).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases ht (Fin.cases hs (fun _ => hT))) _).mpr rel_closed_l
 
-theorem rel_at_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
-    (ρ : Env M n) (s t T : Term n) :
+theoremₛ rel_at_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
+    (ρ : Env M n) (s t T) :
     Formula.satisfies ρ (rel_at_m s t T) ↔ Entry_d M (s.eval ρ) (t.eval ρ) (T.eval ρ) := by
   simp only [rel_at_m, Formula.satisfies_bind, entry_body_m, entry_sat_l M hE]
   rfl
@@ -39,8 +39,8 @@ set_predicate Preord_check_d / preord_m (A T) in M satisfies preord_read_l :=
     rel_at_sat_l(t, v, T) → rel_at_sat_l(s, v, T))⟫
 
 
-theorem preord_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
-    (ρ : Env M n) (A T : Term n) :
+theoremₛ preord_sat_l .. (hE)
+    (ρ) (A T : Term n) :
     Formula.satisfies ρ (preord_m A T) ↔ Preord_d M (A.eval ρ) (T.eval ρ) := by
   simp (disch := assumption) only [preord_read_l (M := M), Preord_check_d, Preord_d]
   exact and_congr Iff.rfl (forall_congr' fun s => forall_congr' fun t => forall_congr' fun v =>
@@ -50,8 +50,8 @@ variable {M : SetTheory.Structure.{u}} in
 set_predicate Cond_order_formula_d / cond_order_m (B R z) in M satisfies cond_order_formula_l :=
   ⟪preord_sat_l(B, R) ∧ (∀ x, x ∈ B ∧ entry_sat_l(x, z, R) → Formula.satisfies_extensionalEq_iff_eq(x, z))⟫
 
-theorem cond_order_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
-    (ρ : Env M n) (B R z : Term n) :
+theoremₛ cond_order_sat_l .. (hE)
+    (ρ) (B R z : Term n) :
     Formula.satisfies ρ (cond_order_m B R z) ↔ Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
   simp only [cond_order_m, Formula.satisfies_conj_iff, preord_sat_l hE, Preord_d,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
@@ -61,7 +61,7 @@ theorem cond_order_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     fun h => ⟨⟨h.refl, h.trans⟩, fun p ⟨hp, hz⟩ => h.zero p hp hz⟩⟩
 
 /-- 限制到条件域的实际关系；域外的无关条目不成为排除值以下的条件。 -/
-theorem preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T : M.Domain}
+theoremₛ preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T : M.Domain}
     (h : Preord_d M Q T) : ∃ D,
       (∀ p q, Entry_d M p q D ↔ M.mem p Q ∧ M.mem q Q ∧ Entry_d M p q T) ∧ Cond_order_d M Q D Q ∧
       (∀ U, Generic_d M Q T Q U ↔ Generic_d M Q D Q U) ∧
@@ -70,9 +70,7 @@ theorem preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T : 
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
-  obtain_dep ⟨D, _, hD⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ Q
-  have hd p q : Entry_d M p q D ↔ M.mem p Q ∧ M.mem q Q ∧ Entry_d M p q T :=
-    (hD p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l M hZF.1 _ _ _ _)
+  obtainₛ D, _rel, hd := ⟪p, q ∈ Q | Entry_d(p, q, T)⟫ using I
   have hc p q (hp : M.mem p Q) (hq : M.mem q Q) : Entry_d M p q T ↔ Entry_d M p q D :=
     ⟨fun he => (hd p q).mpr ⟨hp, hq, he⟩, fun he => ((hd p q).mp he).2.2⟩
   exact ⟨D, hd, {
@@ -96,14 +94,14 @@ set_predicate Rel_force_check_d / rel_force_m (B R z T p s t) in M
     using (3 : Nat), entry_body_m, rel_closed_l satisfies rel_force_read_l :=
   ⟪force_at_anchor_sat_l(rowₛ[t,s,T], B, R, z, p, T)⟫
 
-theorem rel_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z T p s t : Term n) :
+theoremₛ rel_force_sat_l (hE) .. (ρ) (B R z T p s t : Term n) :
     Formula.satisfies ρ (rel_force_m B R z T p s t) ↔
       Rel_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (T.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
   simp only [rel_force_read_l M hE, Rel_force_check_d, Rel_force_d]
   apply forces_env_l hE entry_body_m rel_closed_l
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
 
-theorem force_rel_at_l (hE : Extensional M) {B R z} {n} (ρ : Env M n) (p : M.Domain) (s t T : Term n) :
+theoremₛ force_rel_at_l (hE) {B R z} {n} (ρ) (p : M.Domain) (s t T) :
     Forces_d M B R z (rel_at_m s t T) ρ p ↔ Rel_force_d M B R z (T.eval ρ) p (s.eval ρ) (t.eval ρ) := by
   rw [rel_at_m, forces_bind_l hE]
   apply forces_env_l hE entry_body_m rel_closed_l
@@ -111,7 +109,7 @@ theorem force_rel_at_l (hE : Extensional M) {B R z} {n} (ρ : Env M n) (p : M.Do
 
 variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 
-private theorem rel_env_name_l {T s t} (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t) :
+private theoremₛ rel_env_name_l {T s t} (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t) :
     ∀ a : Term 3, Name_d M B (a.eval (rel_env_l M T s t)) := by
   intro a
   cases a with
@@ -120,12 +118,12 @@ private theorem rel_env_name_l {T s t} (hT : Name_d M B T) (hs : Name_d M B s) (
 
 include O hZF
 
-theorem rel_force_regular_l {T s t} (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t) :
+theoremₛ rel_force_regular_l .. (hT hs ht) :
     Regular_d M B R z (fun p => Rel_force_d M B R z T p s t) := by
   balance [forces_regular_l, rel_env_name_l]
 
 /-- 被迫相等的两个坐标可同时代入任意名称关系。 -/
-theorem rel_force_congr_l {T s t x y p} (hT : Name_d M B T) (hs : Name_d M B s) (ht : Name_d M B t)
+theoremₛ rel_force_congr_l {T s t x y p} (hT hs ht)
     (hx : Name_d M B x) (hy : Name_d M B y) (hp : M.mem p B) (hz : p ≠ z)
     (hsx : Eq_force_d M B R z p s x) (hty : Eq_force_d M B R z p t y) :
     Rel_force_d M B R z T p s t ↔ Rel_force_d M B R z T p x y := by
@@ -136,8 +134,7 @@ theorem rel_force_congr_l {T s t x y p} (hT : Name_d M B T) (hs : Name_d M B s) 
   | bound i => exact Fin.cases hty (Fin.cases hsx (fun _ => eq_force_refl_l O hZF hp hT)) i
 
 /-- 被迫使的预序公理直接给出每个首阶段条件上的自反性与传递性。 -/
-theorem forced_preord_l {A T p} (hA : Name_d M B A) (hT : Name_d M B T)
-    (hp : M.mem p B) (hz : p ≠ z)
+theoremₛ forced_preord_l {A T p} (hA : Name_d M B A) (hT hp hz)
     (h : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) p) :
     (∀ s, Name_d M B s → Mem_force_d M B R z p s A → Rel_force_d M B R z T p s s) ∧
     ∀ s t v, Name_d M B s → Name_d M B t → Name_d M B v →
@@ -178,8 +175,8 @@ theorem forced_preord_l {A T p} (hA : Name_d M B A) (hT : Name_d M B T)
     · exact htv
 
 /-- 第二阶段关系的内部力迫与其泛型解释精确对应。 -/
-theorem rel_force_truth_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
-    {s t T : M.Domain} {x y D : Name_quot_l M B R z U}
+theoremₛ rel_force_truth_l {U} (hU : Generic_d M B R z U)
+    {s t T} {x y D}
     (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) (hT : Qval_d M B R z U T D) :
     (∃ p, U p ∧ Rel_force_d M B R z T p s t) ↔ Entry_d (extension_l M hZF B R z U) x y D := by
   have hρ : Env_val_d hZF (rel_env_l M T s t) (rel_env_l (extension_l M hZF B R z U) D x y) := by
@@ -191,8 +188,8 @@ theorem rel_force_truth_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
     (entry_sat_l _ (extension_ext_l O hZF hU) _ _ _ _)
 
 /-- 在任意已接受条件以下取得第二阶段关系的力迫见证。 -/
-theorem rel_force_below_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
-    {p s t T : M.Domain} {x y D : Name_quot_l M B R z U} (hp : U p)
+theoremₛ rel_force_below_l .. (hU)
+    {p s t T} {x y D} (hp : U p)
     (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) (hT : Qval_d M B R z U T D)
     (h : Entry_d (extension_l M hZF B R z U) x y D) :
     ∃ q, U q ∧ Below_d M B R z q p ∧ Rel_force_d M B R z T q s t := by

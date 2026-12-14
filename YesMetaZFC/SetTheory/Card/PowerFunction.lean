@@ -13,26 +13,26 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 模型内的 `(𝒫 κ)^D ≤ 𝒫 κ`；只需 ZF、无限基数 κ 及 D ≤ κ。 -/
-theorem power_function_bound_l (hZF : M.Models ZF) {ω κ D P F : M.Domain}
+theoremₛ power_function_bound_l (hZF : M.Models ZF) {ω κ D P F}
     (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal I ω κ)
     (small : M.CardinalLessOrEqual I D κ) (power : M.IsPowerSetOf P κ)
     (space : M.IsFunctionSpace I F D P) : M.CardinalLessOrEqual I F P := by
   obtain_dep ⟨z,empty,hz⟩ := hω.1.1
   obtain_dep ⟨o,succ,_⟩ := hω.1.2 z hz
   have ne : z ≠ o := fun eq => empty z (eq.symm ▸ succ.predecessor_mem)
-  obtain ⟨two,digits⟩ := KP.exists_pair (modelsKP hZF) z o
-  obtain ⟨B,binary⟩ := exists_functionSpace hZF I κ two
-  obtain ⟨G,nested⟩ := exists_functionSpace hZF I D B
-  obtain ⟨K,product⟩ := exists_cartesianProduct hZF I κ D
-  obtain ⟨H,flat⟩ := exists_functionSpace hZF I K two
-  obtain ⟨Q,powerK⟩ := exists_powerSet hZF K
+  obtainₛ two, digits := ⟪{z, o}⟫
+  obtainₛ B, binary := ⟪κ ⟶ two⟫ using I
+  obtainₛ G, nested := ⟪D ⟶ B⟫ using I
+  obtainₛ K, product := ⟪κ × D⟫ using I
+  obtainₛ H, flat := ⟪K ⟶ two⟫ using I
+  obtainₛ Q, powerK := ⟪𝒫(K)⟫
   have characteristic := equinumerous_powerSet_functionSpace hZF I power digits ne binary
   have first := equinumerous_functionSpace hZF I space nested
     (Structure.Equinumerous.refl hZF I D) characteristic
   have second := equinumerous_nestedFunctionSpace hZF I binary nested product flat
   have third := (equinumerous_powerSet_functionSpace hZF I powerK digits ne flat).symm hZF I
   obtain ⟨f,hf⟩ := (first.trans hZF I second).trans hZF I third
-  obtain ⟨id,identity⟩ := exists_identityBijection hZF I κ
+  obtainₛ id, identity := ⟪idₛ(κ)⟫ using I
   obtain ⟨j,hj⟩ := infinite_product_l I hZF hω hκ ⟨id,identity.1⟩ small product
   obtain ⟨k,hk⟩ := power_injection_l I hZF powerK power hj
   balance [exists_compositionInjection, hf.1]

@@ -12,7 +12,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 归一坐标中的源子集迹等于该子集本身。 -/
-theorem il_identity_trace_l {c X R κ D u B A : M.Domain}
+theoremₛ il_identity_trace_l {c X R κ D u B A}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (cut : ∀ x, M.mem x D ↔ Rd_entry_d x κ R)
     (coord : ∀ x y, Rd_entry_d x y u ↔ M.mem x D ∧ x = y)
@@ -32,9 +32,9 @@ theorem il_identity_trace_l {c X R κ D u B A : M.Domain}
 
 /-- 给定真实后继的恒等类采用实际商投影，再沿原换码送入指定末模型。
     正规性识别其全部前驱，因而传递目标中的实际恒等类就是原临界序数。 -/
-theorem il_succ_critical_read_l {ω c X R κ J H b Y S j₀ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (dst : Smem_d I b Y S)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y) (κX : M.mem κ X) (jX : M.mem J X)
+theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
+    (hw : M.IsOmega ω) (src) (dst : Smem_d I b Y S)
+    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y) (κX) (jX : M.mem J X)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (th : Sc_theory_d I ω X R) (un : Sc_uniform_d I ω X R κ)
     (wf : WellFounded M.mem) (lim : M.IsLimitOrdinal κ) (bounded : Id_bounded_d κ J)
@@ -112,7 +112,7 @@ theorem il_succ_critical_read_l {ω c X R κ J H b Y S j₀ : M.Domain}
   have map := (succ.arrow_l Z).2
   have lower i i' (iκ : M.mem i κ) (ii' : Rd_entry_d i i' j₀) : M.mem i' a := by
     let i₀ : L.Domain := ⟨i,trX κ κX i iκ⟩
-    obtain_dep ⟨h,h_i⟩ := KP.exists_successor kp i₀
+    obtainₛ h, h_i := ⟪succₛ(i₀)⟫
     have succH : M.SuccessorOf h.val i :=
       image_successor_l (hEN := Z.1) (M := L) Subtype.val (fun _ _ e => Subtype.ext e)
         (smem_full_l I src trX) kp.1 h_i
@@ -122,7 +122,7 @@ theorem il_succ_critical_read_l {ω c X R κ J H b Y S j₀ : M.Domain}
       exact ordinal_down_l k oh lim.1 (fun x xh => ((succH x).mp xh).elim
         (fun xi => (lim.1.mem sκ).transitive i is x xi)
         (fun eq => (Z.1.eq_of_same_members x i eq).symm ▸ is)) sκ
-    obtain_dep ⟨A,diff⟩ := KP.difference_exists_d kp h d
+    obtainₛ A, diff := ⟪z ∈ d | z ∉ h⟫
     have aSpec x : M.mem x A.val ↔ M.mem x D ∧ ¬ M.mem x h.val := by
       constructor
       · intro xA

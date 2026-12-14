@@ -16,7 +16,7 @@ private noncomputable def ja_unary_s (k : Rd_sym) : S1_binary 1 := S1_binary.of_
   code := closedₛ rd_graph_m k (.bound 1) (.bound 1) (.bound 1) .newest
   delta0 := deltaₛ rd_graph_delta_l .. }
 
-private theorem ja_unary_sat_l (h : M.Models KP) (k : Rd_sym) (ρ : Env M 1) (x y : M.Domain) :
+private theoremₛ ja_unary_sat_l (h : M.Models KP) (k : Rd_sym) (ρ : Env M 1) (x y : M.Domain) :
     (ja_unary_s k).schema.denote ρ x y ↔ Rd_fun_d k x x x y := by
   rw [ja_unary_s, S1_binary.of_delta0_sat_l]
   exact readₛ rd_graph_sat_l h _ k _ _ _ _
@@ -28,7 +28,7 @@ private noncomputable def ja_step_s : S1_binary 1 :=
     code := closedₛ KP.succ0_m .newest (.bound 1)
     delta0 := deltaₛ KP.succ0_delta_l .. }).comp ra_closure_s
 
-private theorem ja_step_schema_l (h : M.Models KP) (ρ : Env M 1) (X Y : M.Domain) :
+private theoremₛ ja_step_schema_l (h ρ) (X Y : M.Domain) :
     ja_step_s.schema.denote ρ X Y ↔ Ja_step_d (ρ.bound 0) X Y := by
   rw [ja_step_s, S1_binary.comp_sat_l h]
   apply exists_congr; intro S
@@ -38,36 +38,36 @@ private theorem ja_step_schema_l (h : M.Models KP) (ρ : Env M 1) (X Y : M.Domai
 noncomputable def ja_step_m {n} (A X Y : Term n) : Formula 1 n :=
   binary_pred_m ja_step_s.schema (fun _ => A) X Y
 
-@[simp] theorem ja_step_m_freeClosed {n} (A X Y : Term n) (hA : A.freeSupport = [])
+@[simp] theoremₛ ja_step_m_freeClosed {n} (A X Y : Term n) (hA : A.freeSupport = [])
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) : (ja_step_m A X Y).FreeClosed := by
   balance [binary_pred_closed_l]
 
-theorem ja_step_sat_l (h : M.Models KP) {n} (ρ : Env M n) (A X Y : Term n) :
+theoremₛ ja_step_sat_l (h) {n} (ρ : Env M n) (A X Y) :
     Formula.satisfies ρ (ja_step_m A X Y) ↔ Ja_step_d (A.eval ρ) (X.eval ρ) (Y.eval ρ) :=
   (binary_pred_sat_l ..).trans (ja_step_schema_l h _ _ _)
 
-theorem ja_step_exists_l (K : M.Models KPi) (A X : M.Domain) : ∃ Y, Ja_step_d A X Y := by
+theoremₛ ja_step_exists_l (K : M.Models KPi) (A X : M.Domain) : ∃ Y, Ja_step_d A X Y := by
   let h := (KPi.models_iff_l.mp K).1
-  obtain ⟨S, hs⟩ := KP.exists_insert h X X
+  obtainₛ S, hs := ⟪X ∪ {X}⟫
   obtain ⟨Y, hy⟩ := ra_closure_exists_l K A S
   exact ⟨Y, S, fun t => (hs t).trans (or_congr_right
     ⟨fun he => he ▸ (fun _ => Iff.rfl), h.1.eq_of_same_members _ _⟩), hy⟩
 
-theorem ja_step_unique_l (K : M.Models KPi) {A X Y Z : M.Domain}
+theoremₛ ja_step_unique_l (K) {A X Y Z : M.Domain}
     (hy : Ja_step_d A X Y) (hz : Ja_step_d A X Z) : Y = Z := by
   obtain_dep ⟨S, hs, hy⟩ := hy
   obtain_dep ⟨T, ht, hz⟩ := hz
   have e := Structure.SuccessorOf.eq (KPi.models_iff_l.mp K).1.1 hs ht; subst T
   balance [ra_closure_unique_l]
 
-theorem ja_step_spec_l (K : M.Models KPi) {A X Y : M.Domain} (hy : Ja_step_d A X Y) :
+theoremₛ ja_step_spec_l (K) .. (hy) :
     Ra_closed_d A Y ∧ M.MemberSubset X Y ∧ M.mem X Y := by
   obtain_dep ⟨S, hs, hy⟩ := hy
   have hy := ra_closure_spec_l K hy
   exact ⟨hy.1, fun t ht => hy.2.1 t ((hs t).mpr (Or.inl ht)), hy.2.1 X hs.predecessor_mem⟩
 
-theorem ja_step_trans_l (K : M.Models KPi) {A X Y : M.Domain}
-    (hx : M.TransitiveSet X) (hy : Ja_step_d A X Y) : M.TransitiveSet Y := by
+theoremₛ ja_step_trans_l (K) ..
+    (hx : M.TransitiveSet X) (hy) : M.TransitiveSet Y := by
   obtain_dep ⟨S, hs, hy⟩ := hy
   apply ra_closure_trans_l K ?_ hy
   intro a ha b hb
@@ -75,7 +75,7 @@ theorem ja_step_trans_l (K : M.Models KPi) {A X Y : M.Domain}
   exact ((hs a).mp ha).elim (fun ha => hx a ha b hb)
     (fun he => (KPi.models_iff_l.mp K).1.1.eq_of_same_members a X he ▸ hb)
 
-theorem ja_step_le_l (K : M.Models KPi) {A X Y V : M.Domain}
+theoremₛ ja_step_le_l (K) {A X Y V}
     (hxy : M.MemberSubset X Y) (hx : M.mem X Y) (hc : Ra_closed_d A Y)
     (hv : Ja_step_d A X V) : M.MemberSubset V Y := by
   obtain_dep ⟨S, hs, hv⟩ := hv
@@ -89,7 +89,7 @@ private def ja_env_l (A : M.Domain) : Env M 1 := ⟨fun _ => A, fun _ => A⟩
 private noncomputable def ja_op_s : S1_binary 1 :=
   (ja_unary_s .range).comp (ja_step_s.image.comp (ja_unary_s .union))
 
-private theorem ja_op_sat_l (K : M.Models KPi) (A F Y : M.Domain) :
+private theoremₛ ja_op_sat_l (K) (A F Y : M.Domain) :
     ja_op_s.schema.denote (ja_env_l A) F Y ↔ ∃ R P, Rd_fun_d .range F F F R ∧
       (∀ v, M.mem v P ↔ ∃ x, M.mem x R ∧ Ja_step_d A x v) ∧ Rd_fun_d .union P P P Y := by
   let h := (KPi.models_iff_l.mp K).1
@@ -99,7 +99,7 @@ private theorem ja_op_sat_l (K : M.Models KPi) (A F Y : M.Domain) :
   simp only [ja_op_s, S1_binary.comp_sat_l h, ja_unary_sat_l h, im, ja_step_schema_l h]
   exact ⟨fun ⟨R, hr, P, hp, hy⟩ => ⟨R, P, hr, hp, hy⟩, fun ⟨R, P, hr, hp, hy⟩ => ⟨R, hr, P, hp, hy⟩⟩
 
-private theorem ja_op_total_l (K : M.Models KPi) (A F : M.Domain) :
+private theoremₛ ja_op_total_l (K A F) :
     ∃ Y, ja_op_s.schema.denote (ja_env_l A) F Y := by
   let h := (KPi.models_iff_l.mp K).1
   obtain ⟨R, hr⟩ := rd_fun_exists_l h .range F F F
@@ -109,7 +109,7 @@ private theorem ja_op_total_l (K : M.Models KPi) (A F : M.Domain) :
   obtain ⟨Y, hy⟩ := rd_fun_exists_l h .union P P P
   exact ⟨Y, (ja_op_sat_l K A F Y).mpr ⟨R, P, hr, by simpa only [ja_step_schema_l h, ja_env_l] using hp, hy⟩⟩
 
-private theorem ja_op_det_l (K : M.Models KPi) (A F Y Z : M.Domain)
+private theoremₛ ja_op_det_l (K) (A F Y Z : M.Domain)
     (hy : ja_op_s.schema.denote (ja_env_l A) F Y) (hz : ja_op_s.schema.denote (ja_env_l A) F Z) : Y = Z := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨R, P, hr, hp, hy⟩ := (ja_op_sat_l K A F Y).mp hy
@@ -121,22 +121,22 @@ private theorem ja_op_det_l (K : M.Models KPi) (A F Y Z : M.Domain)
 set_predicate Ja_value_d / ja_value_m (A a Y) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ja_op_s).schema] (constₛ(1,A), a, Y, A)⟫
 
-theorem Ja_value_d.image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (inj : Function.Injective e)
+theoremₛ Ja_value_d.image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {A a Y : M.Domain} (h : Ja_value_d A a Y) : Ja_value_d (e A) (e a) (e Y) :=
   (rc_value_s ja_op_s).denote_image_l e inj full (ja_env_l A) h
 
-theorem ja_value_exists_l (K : M.Models KPi) (A a : M.Domain) : ∃ Y, Ja_value_d A a Y := by
+theoremₛ ja_value_exists_l (K) (A a : M.Domain) : ∃ Y, Ja_value_d A a Y := by
   obtain ⟨Y, hy⟩ := rc_value_exists_l K ja_op_s (ja_env_l A) (ja_op_total_l K A) (ja_op_det_l K A) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp K).1.1 ..).mpr hy⟩
 
-theorem ja_value_unique_l (K : M.Models KPi) {A a X Y : M.Domain}
+theoremₛ ja_value_unique_l (K) {A a X Y : M.Domain}
     (hx : Ja_value_d A a X) (hy : Ja_value_d A a Y) : X = Y :=
   rc_value_unique_l K ja_op_s (ja_env_l A) (ja_op_det_l K A)
     ((rc_value_sat_l (KPi.models_iff_l.mp K).1.1 ..).mp hx)
     ((rc_value_sat_l (KPi.models_iff_l.mp K).1.1 ..).mp hy)
 
-theorem ja_value_equation_l (K : M.Models KPi) {A a Y : M.Domain} (hy : Ja_value_d A a Y) (t : M.Domain) :
+theoremₛ ja_value_equation_l (K) {A a Y} (hy) (t : M.Domain) :
     M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ X, Ja_value_d A b X ∧ ∃ Z, Ja_step_d A X Z ∧ M.mem t Z := by
   let h := (KPi.models_iff_l.mp K).1
   have val b X : (rc_value_s ja_op_s).schema.denote (ja_env_l A) b X ↔ Rc_value_d ja_op_s (ja_env_l A) b X :=
@@ -154,19 +154,19 @@ theorem ja_value_equation_l (K : M.Models KPi) {A a Y : M.Domain} (hy : Ja_value
   · rintro ⟨b, hb, X, hx, Z, hs, ht⟩
     exact ⟨Z, (hp Z).mpr ⟨X, (hr X).mpr ⟨b, (he b X).mpr ⟨hb, (val b X).mp hx⟩⟩, hs⟩, ht⟩
 
-theorem ja_value_mono_l (K : M.Models KPi) {A a b X Y : M.Domain} (hab : M.MemberSubset a b)
+theoremₛ ja_value_mono_l (K) {A a b X Y} (hab : M.MemberSubset a b)
     (hx : Ja_value_d A a X) (hy : Ja_value_d A b Y) : M.MemberSubset X Y := by
   intro t ht
   obtain_dep ⟨c, hc, V, hv, Z, hz, ht⟩ := (ja_value_equation_l K hx t).mp ht
   exact (ja_value_equation_l K hy t).mpr ⟨c, hab c hc, V, hv, Z, hz, ht⟩
 
-theorem ja_value_mem_l (K : M.Models KPi) {A a b X Y : M.Domain} (hab : M.mem a b)
+theoremₛ ja_value_mem_l (K) {A a b X Y} (hab : M.mem a b)
     (hx : Ja_value_d A a X) (hy : Ja_value_d A b Y) : M.mem X Y := by
   obtain ⟨Z, hz⟩ := ja_step_exists_l K A X
   exact (ja_value_equation_l K hy X).mpr ⟨a, hab, X, hx, Z, hz, (ja_step_spec_l K hz).2.2⟩
 
-theorem ja_value_closed_l (K : M.Models KPi) {A a Y : M.Domain} (oa : M.IsOrdinal a)
-    (hy : Ja_value_d A a Y) : Ra_closed_d A Y := by
+theoremₛ ja_value_closed_l (K) {A a Y} (oa : M.IsOrdinal a)
+    (hy) : Ra_closed_d A Y := by
   have part (t : M.Domain) : M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ Z X, Ja_value_d A b X ∧
       Ja_step_d A X Z ∧ M.mem t Z := by
     exact (ja_value_equation_l K hy t).trans ⟨fun ⟨b, hb, X, hx, Z, hz, ht⟩ => ⟨b, hb, Z, X, hx, hz, ht⟩,
@@ -201,7 +201,7 @@ theorem ja_value_closed_l (K : M.Models KPi) {A a Y : M.Domain} (oa : M.IsOrdina
     obtain_dep ⟨b, hb, Z, X, hX, hZ, hx⟩ := (part x).mp hx
     exact (part y).mpr ⟨b, hb, Z, X, hX, hZ, (ja_step_spec_l K hZ).1.2 x hx y hxy⟩
 
-theorem ja_value_trans_l (K : M.Models KPi) {A a Y : M.Domain} (hy : Ja_value_d A a Y) : M.TransitiveSet Y := by
+theoremₛ ja_value_trans_l (K) {A a Y} (hy) : M.TransitiveSet Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp
     (ja_value_m (.bound 2) (.bound 1) .newest) (Formula.isTransitive .newest)) }
@@ -216,13 +216,13 @@ theorem ja_value_trans_l (K : M.Models KPi) {A a Y : M.Domain} (hy : Ja_value_d 
   exact (ja_value_equation_l K hv z).mpr
     ⟨c, hc, X, hx, Z, hs, ja_step_trans_l K ((hφ c).mp (ih c hc) X hx) hs t ht z hz⟩
 
-theorem ja_zero_l (K : M.Models KPi) {A a Y : M.Domain}
-    (ha : ∀ b, ¬ M.mem b a) (hy : Ja_value_d A a Y) : ∀ t, ¬ M.mem t Y := by
+theoremₛ ja_zero_l (K) {A a Y}
+    (ha : ∀ b, ¬ M.mem b a) (hy) : ∀ t, ¬ M.mem t Y := by
   intro t ht
   obtain_dep ⟨b, hb, _⟩ := (ja_value_equation_l K hy t).mp ht
   balance [ha]
 
-theorem ja_successor_l (K : M.Models KPi) {A a s X Y : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ ja_successor_l (K) {A a s X Y} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf s a) (hx : Ja_value_d A a X) (hy : Ja_value_d A s Y) : Ja_step_d A X Y := by
   let h := (KPi.models_iff_l.mp K).1
   obtain ⟨V, hv⟩ := ja_step_exists_l K A X
@@ -242,8 +242,8 @@ theorem ja_successor_l (K : M.Models KPi) {A a s X Y : M.Domain} (ha : M.IsOrdin
       exact (ja_value_equation_l K hy t).mpr ⟨a, hs.predecessor_mem, X, hx, V, hv, ht⟩
   exact e.symm ▸ hv
 
-theorem ja_limit_l (K : M.Models KPi) {A a Y : M.Domain} (ha : M.IsLimitOrdinal a)
-    (hy : Ja_value_d A a Y) (t : M.Domain) : M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ X, Ja_value_d A b X ∧ M.mem t X := by
+theoremₛ ja_limit_l (K) {A a Y} (ha : M.IsLimitOrdinal a)
+    (hy t) : M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ X, Ja_value_d A b X ∧ M.mem t X := by
   constructor
   · intro ht
     obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (ja_value_equation_l K hy t).mp ht

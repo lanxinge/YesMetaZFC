@@ -21,24 +21,24 @@ structure Co_trans_history_d (ω z c κ J α T Q G H : M.Domain) : Prop where
 variable {ω z c κ J α T Q G H : M.Domain} (a : Co_trans_history_d Z ω z c κ J α T Q G H)
 include a
 
-theorem Co_trans_history_d.model_l {i b : M.Domain} (ib : Rd_entry_d i b Q) :
+theoremₛ Co_trans_history_d.model_l {i b} (ib : Rd_entry_d i b Q) :
     ∃ X R, M.TransitiveSet X ∧ Smem_d I b X R := by
   obtain_dep ⟨d,X,R,id,tr,m⟩ := a.rows i ((a.diagram.model_domain i).mpr ⟨b,ib⟩)
   exact ⟨X,R,tr,a.diagram.model_function.2 i d b id ib ▸ m⟩
 
-theorem Co_trans_history_d.leg_l {i j : M.Domain} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) :
+theoremₛ Co_trans_history_d.leg_l {i j} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) :
     ∃ f, It_map_d G i j f := by
   rcases ij with rfl | r
   · balance [a.diagram.map_l, a.diagram.order.refl]
   · balance [a.diagram.map_l, a.linear]
 
-theorem Co_trans_history_d.root_leg_l (zero : ∀ x, ¬ M.mem x z) {i : M.Domain} (hi : M.mem i α) :
+theoremₛ Co_trans_history_d.root_leg_l (zero : ∀ x, ¬ M.mem x z) {i} (hi : M.mem i α) :
     ∃ f, It_map_d G z i f :=
   il_root_map_l Z a.diagram a.linear zero ((a.diagram.model_domain z).mpr ⟨c,a.first⟩) hi
 
-theorem Co_trans_history_d.compose_l {i j l f g r b X R d Y S e V O : M.Domain}
+theoremₛ Co_trans_history_d.compose_l {i j l f g r b X R d Y S e V O}
     (fi : It_map_d G i j f) (gj : It_map_d G j l g) (ri : It_map_d G i l r)
-    (ib : Rd_entry_d i b Q) (jd : Rd_entry_d j d Q) (le : Rd_entry_d l e Q)
+    (ib) (jd : Rd_entry_d j d Q) (le : Rd_entry_d l e Q)
     (x : Smdl_d I b X R) (y : Smdl_d I d Y S) (v : Smdl_d I e V O) :
     It_comp_d f g r := by
   have fm := a.diagram.elementary i j f b X R d Y S fi ib jd x y
@@ -55,15 +55,15 @@ theorem Co_trans_history_d.compose_l {i j l f g r b X R d Y S e V O : M.Domain}
 
 /-- 后继抬高当前临界点。其后的实际尾箭头固定旧临界点，
     因而它严格属于任意后续根临界像。 -/
-theorem Co_trans_history_d.tail_critical_l
-    {X R P i j l b B S d D U e E V η I₀ P₀ r f t g : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ Co_trans_history_d.tail_critical_l
+    {X R P i j l b B S d D U e E V η I₀ P₀ r f t g}
+    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero)
     (root : Co_row_d Z ω c X R κ J P)
     (row : Co_row_d Z ω b B S η I₀ P₀) (ri : It_map_d G z i r) (kr : Rd_entry_d κ η r)
-    (jd : Rd_entry_d j d Q) (le : Rd_entry_d l e Q)
+    (jd le)
     (next : Smem_d I d D U) (trD : M.TransitiveSet D) (last : Smem_d I e E V)
     (jl : j = l ∨ M.mem j l) (lf : M.mem l α)
-    (fi : It_map_d G i j f) (tj : It_map_d G j l t) (gl : It_map_d G z l g)
+    (fi) (tj : It_map_d G j l t) (gl : It_map_d G z l g)
     (step : ∃ W, Il_succ_d I ω b B S η I₀ W d D U f) :
     Rd_entry_d η η t ∧ ∀ K, Rd_entry_d κ K g → M.mem η K := by
   have jα := jl.elim (fun e => e.symm ▸ lf) (fun jh => a.diagram.order.ordinal.transitive l lf j jh)
@@ -84,9 +84,8 @@ theorem Co_trans_history_d.tail_critical_l
   exact (Smap_d.member_l I Z hw next last tm fix (eK ▸ uu)).mp move
 
 /-- 两个不同阶段的实际根临界像严格增长。直接选较早阶段的下一个索引，再用尾部固定性。 -/
-theorem Co_trans_history_d.critical_lt_l {X R P i l f g η K : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (root : Co_row_d Z ω c X R κ J P) (lf : M.mem l α) (il : M.mem i l)
+theoremₛ Co_trans_history_d.critical_lt_l {X R P i l f g η K}
+    (wf hw zero root lf) (il : M.mem i l)
     (zf : It_map_d G z i f) (zg : It_map_d G z l g)
     (fη : Rd_entry_d κ η f) (gK : Rd_entry_d κ K g) : M.mem η K := by
   have ol := a.diagram.order.ordinal.mem lf

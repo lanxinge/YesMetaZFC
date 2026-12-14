@@ -17,14 +17,14 @@ set_predicate Dj_row_eq_d / dj_row_eq_m (i Q G K U Q' G' K' U') in M :=
     (∀ V, rd_entry0_sat_l(i, V, U) ↔ rd_entry0_sat_l(i, V, U')) ∧
     (∀ j f, It_map_d(G, j, i, f) ↔ It_map_d(G', j, i, f))⟫
 
-private theorem dj_value_agree_l (k : M.Models KP) {Q Q' i c : M.Domain}
+private theoremₛ dj_value_agree_l (k : M.Models KP) {Q Q' i c}
     (q : M.IsSetFunction (kp_pair_l k) Q) (q' : M.IsSetFunction (kp_pair_l k) Q')
     (ic : Rd_entry_d i c Q) (ic' : Rd_entry_d i c Q') :
     ∀ d, Rd_entry_d i d Q ↔ Rd_entry_d i d Q' := by
   intro d
   exact ⟨fun id => (q.2 i c d ic id) ▸ ic', fun id => (q'.2 i c d ic' id) ▸ ic⟩
 
-private theorem dj_map_agree_l (k : M.Models KP) {G G' i j f : M.Domain}
+private theoremₛ dj_map_agree_l (k) {G G' i j f}
     (g : M.IsSetFunction (kp_pair_l k) G) (g' : M.IsSetFunction (kp_pair_l k) G')
     (ij : It_map_d G i j f) (ij' : It_map_d G' i j f) :
     ∀ u, It_map_d G i j u ↔ It_map_d G' i j u := by
@@ -35,9 +35,9 @@ private theorem dj_map_agree_l (k : M.Models KP) {G G' i j f : M.Domain}
   exact ⟨fun ⟨q, qp, qu⟩ => ⟨p, pp, (agree u).mp (kpair_unique_l M k.1 qp pp ▸ qu)⟩,
     fun ⟨q, qp, qu⟩ => ⟨p, pp, (agree u).mpr (kpair_unique_l M k.1 qp pp ▸ qu)⟩⟩
 
-private theorem dj_arrows_eq_l (k : M.Models KP) {L L' G G' : M.Domain}
+private theoremₛ dj_arrows_eq_l (k) {L L' G G'}
     (l : M.IsSetRelation (kp_pair_l k) L) (l' : M.IsSetRelation (kp_pair_l k) L')
-    (g : M.IsSetFunction (kp_pair_l k) G) (g' : M.IsSetFunction (kp_pair_l k) G')
+    (g g')
     (d : M.IsDomainOf (kp_pair_l k) L G) (d' : M.IsDomainOf (kp_pair_l k) L' G')
     (same : ∀ i j f, It_map_d G i j f ↔ It_map_d G' i j f) : G = G' := by
   apply g.1.eq_of_pairMember_iff k.1 g'.1
@@ -52,8 +52,8 @@ private theorem dj_arrows_eq_l (k : M.Models KP) {L L' G G' : M.Domain}
     obtain_dep ⟨q, iq, qf⟩ := (same i j f).mpr ⟨p, ij, pf⟩
     exact kpair_unique_l M k.1 iq ij ▸ qf
 
-private theorem dj_prefix_rows_l (k : M.Models KP)
-    {β L Q G K U l q g a u L' Q' G' K' U' l' q' g' a' u' : M.Domain}
+private theoremₛ dj_prefix_rows_l (k)
+    {β L Q G K U l q g a u L' Q' G' K' U' l' q' g' a' u'}
     (p : Dj_prefix_d β L Q G K U l q g a u) (p' : Dj_prefix_d β L' Q' G' K' U' l' q' g' a' u')
     (D : It_rel_diagram_d (kp_pair_l k) β l q g) (D' : It_rel_diagram_d (kp_pair_l k) β l' q' g')
     (dom : M.IsDomainOf (kp_pair_l k) L G) (dom' : M.IsDomainOf (kp_pair_l k) L' G')
@@ -81,26 +81,26 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem map_bound_l {k : M.Models KP} {α L Q G i j f : M.Domain}
+theoremₛ map_bound_l {k : M.Models KP} {α L Q G i j f : M.Domain}
     (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (hf : It_map_d G i j f) : Rd_entry_d i j L := by
   obtain_dep ⟨r, tag, rf⟩ := hf
   exact ⟨r, tag, (h.map_domain r).mpr ⟨f, rf⟩⟩
 
-theorem map_l {k : M.Models KP} {α L Q G i j : M.Domain}
-    (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (ij : Rd_entry_d i j L) : ∃ f, It_map_d G i j f := by
+theoremₛ map_l {k} {α L Q G i j}
+    (h) (ij : Rd_entry_d i j L) : ∃ f, It_map_d G i j f := by
   obtain_dep ⟨r, tag, hr⟩ := ij
   obtain_dep ⟨f, rf⟩ := (h.map_domain r).mp hr
   exact ⟨f, r, tag, rf⟩
 
-theorem model_l {k : M.Models KP} {α L Q G i : M.Domain}
-    (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (hi : M.mem i α) :
+theoremₛ model_l {k} {α L Q G i}
+    (h) (hi : M.mem i α) :
     ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d (kp_pair_l k) c X R := by
   obtain_dep ⟨c, hc⟩ := (h.model_domain i).mp hi
   obtain_dep ⟨X, R, sm⟩ := h.models i c hc
   exact ⟨c, X, R, hc, sm⟩
 
-theorem comp_graph_l {k : M.Models KP} {α L Q G i j l f g r : M.Domain}
-    (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (ij : It_map_d G i j f) (jl : It_map_d G j l g) (il : It_map_d G i l r) :
+theoremₛ comp_graph_l {k} {α L Q G i j l f g r}
+    (h) (ij : It_map_d G i j f) (jl : It_map_d G j l g) (il : It_map_d G i l r) :
     It_comp_d f g r := by
   have ⟨hi, hj⟩ := h.order.bound i j (h.map_bound_l ij)
   have hl := (h.order.bound j l (h.map_bound_l jl)).2
@@ -123,12 +123,12 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.map_l {k : M.Models KP} {D X U α L Q G K V i j : M.Domain}
+theoremₛ Dj_history_d.map_l {k} {D X U α L Q G K V i j}
     (h : Dj_history_d k D X U α L Q G K V) (hi : M.mem i α) (hj : M.mem j α)
     (ij : i = j ∨ M.mem i j) : ∃ f, It_map_d G i j f :=
   h.diagram.map_l ((dj_linear_order_read_l k h.diagram.order (fun i j hi hj => h.linear i hi j hj)).mpr ⟨hi, hj, ij⟩)
 
-private theorem dj_id_graph_l {k : M.Models KP} {α L Q G i f c X R : M.Domain}
+private theoremₛ dj_id_graph_l {k} {α L Q G i f c X R}
     (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (ii : It_map_d G i i f)
     (ic : Rd_entry_d i c Q) (sm : Smdl_d (kp_pair_l k) c X R) :
     ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ x = y := by
@@ -139,7 +139,7 @@ private theorem dj_id_graph_l {k : M.Models KP} {α L Q G i f c X R : M.Domain}
   obtain_dep ⟨y, _, xy⟩ := fn.2.2 x hx
   exact (h.identity i f ii x y xy).symm ▸ xy
 
-theorem Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q' G' K' U' : M.Domain}
+theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q' G' K' U'}
     (h : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ α L Q G K U)
     (g : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ α L' Q' G' K' U') :
     ∀ j, M.mem j α → Dj_row_eq_d j Q G K U Q' G' K' U' := by
@@ -225,9 +225,7 @@ theorem Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q'
       (.bound 5) (.bound 6) (.bound 7) (.bound 8)) }
   have read j : φ.denote ρ j ↔ Dj_row_eq_d j Q G K U Q' G' K' U' := by
     simp only [φ, schema_eval, dj_row_eq_sat_l Z.1]; rfl
-  obtain_dep ⟨Bad, spec⟩ := ZF.separation_exists_d Z φ.neg ρ α
-  have bad j : M.mem j Bad ↔ M.mem j α ∧ ¬ Dj_row_eq_d j Q G K U Q' G' K' U' := by
-    rw [spec, UnarySchema.denote_neg, read]
+  obtainₛ Bad, bad := ⟪j ∈ α | ¬ Dj_row_eq_d(j, Q, G, K, U, Q', G', K', U')⟫
   intro j hj
   apply Classical.byContradiction
   intro n
@@ -237,9 +235,8 @@ theorem Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q'
     least l ((bad l).mpr ⟨hα.transitive i hiα l li, e⟩) li)
 
 /-- 同长度的规范历史有相同的五张表。 -/
-theorem Dj_history_d.unique_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q' G' K' U' : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ α L Q G K U)
-    (g : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ α L' Q' G' K' U') :
+theoremₛ Dj_history_d.unique_l (Z) ..
+    (h g) :
     L = L' ∧ Q = Q' ∧ G = G' ∧ K = K' ∧ U = U' := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -267,9 +264,9 @@ theorem Dj_history_d.unique_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' 
     table h.measure_function g.measure_function h.measure_domain g.measure_domain fun i hi => (row i hi).2.2.1⟩
 
 /-- 任意较长历史在较短长度上精确读回规范历史。 -/
-theorem Dj_history_d.compare_prefix_l (Z : M.Models ZF)
-    {D₀ X₀ U₀ α β L Q G K U l q r a u : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ α L Q G K U)
+theoremₛ Dj_history_d.compare_prefix_l (Z)
+    {D₀ X₀ U₀ α β L Q G K U l q r a u}
+    (h)
     (g : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ β l q r a u)
     (sub : M.MemberSubset β α) : Dj_prefix_d β L Q G K U l q r a u := by
   obtain_dep ⟨l', q', r', a', u', p⟩ := dj_prefix_exists_l Z β L Q G K U

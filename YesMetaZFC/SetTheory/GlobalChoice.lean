@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Definitional.Project.GlobalOrder
 import YesMetaZFC.SetTheory.Choice
+import YesMetaZFC.Tactic.Witness
 
 /-! # 可定义全局良序产生原选择集公理
 
@@ -10,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
+theoremₛ gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
     (h : M.SatisfiesSentence (gw_sentence_s φ)) : M.SatisfiesSentence Axioms.choice := by
   rw [Structure.satisfiesSentence_iff]
   intro f
@@ -40,7 +41,7 @@ theorem gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
       Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, rel]
     rfl
-  obtain ⟨U, hU⟩ := KP.exists_union (modelsKP hZF) A
+  obtainₛ U, hU := ⟪⋃A⟫
   obtain ⟨C, hC⟩ := separation_exists_d hZF ψ ρ U
   refine ⟨C, fun a ha => ?_⟩
   obtain_dep ⟨x, hx, hm⟩ := hw.2.2.2.1 a (hA.1 a ha)
@@ -55,8 +56,7 @@ theorem gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
   · exact he.symm
   · exact (hmin x hx).elim id (fun hyx => (hw.1 y (hw.2.1 y x y hyx hxy)).elim)
 
-theorem gw_zfc_l (hZF : M.Models ZF) (φ : BinarySchema 0)
-    (h : M.SatisfiesSentence (gw_sentence_s φ)) : M.Models ZFC := by
+theoremₛ gw_zfc_l (hZF φ h) : M.Models ZFC := by
   refine ⟨hZF.1, fun s hs => ?_⟩
   cases hs with
   | zf hs => balance [hZF.2]

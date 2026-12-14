@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Algebra
+import YesMetaZFC.Tactic.Witness.Standard
 /-!
 # 序数算术的比较与分解
 本文件整理序数算术值的成员分解。加法值由左侧初段和右参数索引的尾段值组成；
@@ -9,7 +10,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsOrdinalAddition
 /-- 加法关系的右参数必为序数。 -/
-theorem right_isOrdinal
+theoremₛ right_isOrdinal
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -20,7 +21,7 @@ theorem right_isOrdinal
 end Structure.IsOrdinalAddition
 namespace Structure.IsOrdinalMultiplication
 /-- 乘法关系的右参数必为序数。 -/
-theorem right_isOrdinal
+theoremₛ right_isOrdinal
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -32,7 +33,7 @@ theorem right_isOrdinal
 end Structure.IsOrdinalMultiplication
 namespace Structure.IsOrdinalExponentiation
 /-- 幂关系的指数参数必为序数。 -/
-theorem exponent_isOrdinal
+theoremₛ exponent_isOrdinal
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -73,7 +74,7 @@ private noncomputable def ordinalMultiplicationUpperBlock (𝒞 : OrderedPairCon
         Term.newest (.bound 3) (.bound 1)) (.mem (.bound 4) Term.newest)
 end UnarySchema
 namespace Formula
-private theorem satisfies_ordinalAdditionMembership_iff
+private theoremₛ satisfies_ordinalAdditionMembership_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right : ℳ.Domain) :
     (UnarySchema.ordinalAdditionMembership 𝒞).denote env right ↔
@@ -94,9 +95,8 @@ private theorem satisfies_ordinalAdditionMembership_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
     Term.eval_bound_four_push, Definitional.Term.eval_newest]
   rfl
-private theorem satisfies_ordinalMultiplicationMembership_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right : ℳ.Domain) :
+private theoremₛ satisfies_ordinalMultiplicationMembership_iff
+    .. (𝕀 hExt env right) :
     (UnarySchema.ordinalMultiplicationMembership 𝒞).denote env right ↔
       ∀ product,
         ℳ.IsOrdinalMultiplication 𝕀
@@ -121,9 +121,8 @@ private theorem satisfies_ordinalMultiplicationMembership_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push,
     Definitional.Term.eval_newest]
   rfl
-private theorem satisfies_ordinalAdditionUpperBound_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (candidate : ℳ.Domain) :
+private theoremₛ satisfies_ordinalAdditionUpperBound_iff
+    .. (𝕀 hExt) (env : Env ℳ 2) (candidate : ℳ.Domain) :
     (UnarySchema.ordinalAdditionUpperBound 𝒞).denote env candidate ↔
       ∃ sum,
         ℳ.IsOrdinalAddition 𝕀
@@ -137,9 +136,8 @@ private theorem satisfies_ordinalAdditionUpperBound_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
     Definitional.Term.eval_newest]
   rfl
-private theorem satisfies_ordinalMultiplicationUpperBlock_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (candidate : ℳ.Domain) :
+private theoremₛ satisfies_ordinalMultiplicationUpperBlock_iff
+    .. (𝕀 hExt env candidate) :
     (UnarySchema.ordinalMultiplicationUpperBlock 𝒞).denote env candidate ↔
       ∃ successor,
         ℳ.SuccessorOf successor candidate ∧
@@ -162,7 +160,7 @@ namespace ZF
 /--
 `left + right` 的成员恰为 `left` 的成员，或某个更早加法值 `left + index`。
 -/
-theorem ordinalAddition_mem_iff
+theoremₛ ordinalAddition_mem_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {sum left right value : ℳ.Domain} (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
@@ -170,10 +168,6 @@ theorem ordinalAddition_mem_iff
       ℳ.mem value left ∨
         ∃ index, ℳ.mem index right ∧
           ℳ.IsOrdinalAddition 𝕀 value left index := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => left
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∀ currentSum,
       ℳ.IsOrdinalAddition 𝕀 currentSum left current →
@@ -184,13 +178,11 @@ theorem ordinalAddition_mem_iff
                 ℳ.IsOrdinalAddition 𝕀 member left index
   have hProperty : property right := by
     apply hRight.induction property
-    · rcases separation_exists_d hZF (Definitional.Project.UnarySchema.ordinalAdditionMembership 𝒞).neg
-          env right with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
-      exact and_congr_right fun _ => not_congr
-        (Definitional.Project.Formula.satisfies_ordinalAdditionMembership_iff 𝕀 hZF.1 env current)
+    · obtainₛ D, hD := ⟪x ∈ right |
+        ¬ ∀ s, Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(s, left, x) →
+          ∀ y, y ∈ s ↔ y ∈ left ∨
+            ∃ i ∈ x, Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(y, left, i)⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro current hCurrent hPrevious currentSum hCurrentSum member
       rcases hCurrent.classify hZF.1 with
         hEmpty | hSuccessor | hLimit
@@ -295,10 +287,8 @@ theorem ordinalAddition_mem_iff
                 hMemberRange⟩
   balance [hProperty sum]
 /-- 序数加法值不小于左参数。 -/
-theorem ordinalAddition_left_eq_or_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sum left right : ℳ.Domain} (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
+theoremₛ ordinalAddition_left_eq_or_mem
+    .. (hZF) (𝕀) (hRight hSum) :
     left = sum ∨ ℳ.mem left sum := by
   by_cases hRightEmpty : ∀ value, ¬ ℳ.mem value right
   · exact Or.inl <| ((ordinalAddition_zero_iff
@@ -309,8 +299,7 @@ theorem ordinalAddition_left_eq_or_mem
       apply hRightEmpty
       intro value hValue
       exact hNoMember ⟨value, hValue⟩
-    rcases KP.exists_empty (ZF.modelsKP hZF) with
-      ⟨zero, hZero⟩
+    obtainₛ zero, hZero := ⟪∅[ℳ]⟫
     have hZeroOrdinal : ℳ.IsOrdinal zero :=
       Structure.IsOrdinal.of_no_members hZero
     have hZeroRight : ℳ.mem zero right := by balance [hRight.empty_mem_of_nonempty, ZF.modelsKP]
@@ -321,10 +310,10 @@ theorem ordinalAddition_left_eq_or_mem
       hZF 𝕀 hRight hSum).mpr <| Or.inr
         ⟨zero, hZeroRight, hLeftPlusZero⟩
 /-- 固定左参数的序数加法可在右侧消去。 -/
-theorem ordinalAddition_right_injective
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sum left first second : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hFirst : ℳ.IsOrdinal first) (hSecond : ℳ.IsOrdinal second) (hFirstSum :
+theoremₛ ordinalAddition_right_injective
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sum left first second} (hLeft : ℳ.IsOrdinal left) (hFirst : ℳ.IsOrdinal first) (hSecond : ℳ.IsOrdinal second) (hFirstSum :
       ℳ.IsOrdinalAddition 𝕀 sum left first) (hSecondSum :
       ℳ.IsOrdinalAddition 𝕀 sum left second) :
     first = second := by
@@ -348,10 +337,10 @@ theorem ordinalAddition_right_injective
         hLeft hSecond hSecondSum).wellOrder.linear.irrefl
         sum hSelf hSelf
 /-- 左初段的每个成员都小于任意加法尾段值。 -/
-theorem ordinalAddition_left_member_mem_value
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left index value member : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hIndex : ℳ.IsOrdinal index) (hMember : ℳ.mem member left) (hValue :
+theoremₛ ordinalAddition_left_member_mem_value
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left index value member} (hLeft) (hIndex : ℳ.IsOrdinal index) (hMember : ℳ.mem member left) (hValue :
       ℳ.IsOrdinalAddition 𝕀 value left index) :
     ℳ.mem member value := by
   have hValueOrdinal :=
@@ -363,11 +352,8 @@ theorem ordinalAddition_left_member_mem_value
   · simpa [hEqual] using hMember
   · balance [hValueOrdinal.transitive]
 /-- 加法尾段值不可能严格小于左初段中的成员。 -/
-theorem ordinalAddition_value_not_mem_left_member
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left index value member : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hIndex : ℳ.IsOrdinal index) (hMember : ℳ.mem member left) (hValue :
-      ℳ.IsOrdinalAddition 𝕀 value left index) :
+theoremₛ ordinalAddition_value_not_mem_left_member
+    .. (hZF) (𝕀) (hLeft hIndex hMember hValue) :
     ¬ ℳ.mem value member := by
   intro hValueMember
   have hMemberOrdinal := hLeft.mem hMember
@@ -377,10 +363,10 @@ theorem ordinalAddition_value_not_mem_left_member
   balance [hValueOrdinal.wellOrder.linear.irrefl, hValueOrdinal.transitive,
     ordinalAddition_left_member_mem_value]
 /-- 固定左参数后，加法值之间的严格次序正好反映右参数次序。 -/
-theorem ordinalAddition_values_mem_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left firstIndex secondIndex firstValue secondValue : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hFirstIndex : ℳ.IsOrdinal firstIndex)
+theoremₛ ordinalAddition_values_mem_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left firstIndex secondIndex firstValue secondValue} (hLeft) (hFirstIndex : ℳ.IsOrdinal firstIndex)
     (hSecondIndex : ℳ.IsOrdinal secondIndex) (hFirstValue :
       ℳ.IsOrdinalAddition 𝕀 firstValue left firstIndex) (hSecondValue :
       ℳ.IsOrdinalAddition 𝕀 secondValue left secondIndex) :
@@ -416,11 +402,11 @@ theorem ordinalAddition_values_mem_iff
   · intro hIndexOrder
     balance [ordinalAddition_isIncreasingOnOrdinals]
 /-- 底数大于一时，固定底数的序数幂可在指数处消去。 -/
-theorem ordinalExponentiation_exponent_injective
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base one first second : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base)
-    (hFirst : ℳ.IsOrdinal first) (hSecond : ℳ.IsOrdinal second) (hFirstPower :
+theoremₛ ordinalExponentiation_exponent_injective
+    .. (hZF)
+    {𝒞} (𝕀)
+    {power base one first second} (hBase : ℳ.IsOrdinal base) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base)
+    (hFirst hSecond) (hFirstPower :
       ℳ.IsOrdinalExponentiation 𝕀 power base first) (hSecondPower :
       ℳ.IsOrdinalExponentiation 𝕀 power base second) :
     first = second := by
@@ -444,11 +430,10 @@ theorem ordinalExponentiation_exponent_injective
         hBase hFirst hFirstPower).wellOrder.linear.irrefl
         power hSelf hSelf
 /-- 底数大于一时，幂值之间的严格次序恰好反映指数次序。 -/
-theorem ordinalExponentiation_values_mem_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base one first second firstPower secondPower : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base)
-    (hFirst : ℳ.IsOrdinal first) (hSecond : ℳ.IsOrdinal second) (hFirstPower :
+theoremₛ ordinalExponentiation_values_mem_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base one first second firstPower secondPower} (hBase hOne hOneBase hFirst hSecond) (hFirstPower :
       ℳ.IsOrdinalExponentiation 𝕀 firstPower base first) (hSecondPower :
       ℳ.IsOrdinalExponentiation 𝕀 secondPower base second) :
     ℳ.mem firstPower secondPower ↔ ℳ.mem first second := by
@@ -483,43 +468,21 @@ theorem ordinalExponentiation_values_mem_iff
 若 `left < right`，则存在唯一的右余项 `remainder` 使
 `left + remainder = right`。
 -/
-theorem ordinalAddition_existsUnique_rightRemainder
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hLeftRight : ℳ.mem left right) :
+theoremₛ ordinalAddition_existsUnique_rightRemainder
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left right} (hLeft hRight) (hLeftRight : ℳ.mem left right) :
     ∃ remainder,
       ℳ.IsOrdinalAddition 𝕀 right left remainder ∧
         ∀ other,
           ℳ.IsOrdinalAddition 𝕀 right left other →
             other = remainder := by
-  rcases KP.exists_successor (ZF.modelsKP hZF) right with
-    ⟨rightSuccessor, hRightSuccessor⟩
+  obtainₛ rightSuccessor, hRightSuccessor := ⟪succₛ(right)⟫
   have hRightSuccessorOrdinal : ℳ.IsOrdinal rightSuccessor := by
     balance [KP.successor_isOrdinal, ZF.modelsKP]
-  let env : Env ℳ 2 := {
-    bound := fun
-      | 0 => left
-      | 1 => right
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (Definitional.Project.UnarySchema.ordinalAdditionUpperBound 𝒞)
-      env rightSuccessor with
-    ⟨candidates, hCandidates⟩
-  have hCandidatesSemantic :
-      ∀ candidate,
-        ℳ.mem candidate candidates ↔
-          ℳ.mem candidate rightSuccessor ∧
-            ∃ sum,
-              ℳ.IsOrdinalAddition 𝕀 sum left candidate ∧ (right = sum ∨ ℳ.mem right sum) := by
-    intro candidate
-    rw [hCandidates candidate]
-    constructor
-    · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, by
-        balance [Iff.mp, Definitional.Project.Formula.satisfies_ordinalAdditionUpperBound_iff, hZF.1]⟩
-    · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, by
-        balance [Iff.mpr, Definitional.Project.Formula.satisfies_ordinalAdditionUpperBound_iff, hZF.1]⟩
+  obtainₛ candidates, hCandidatesSemantic := ⟪candidate ∈ rightSuccessor |
+    ∃ sum, Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(sum,
+      left, candidate) ∧ (right = sum ∨ right ∈ sum)⟫ using 𝕀
   have hCandidatesSubset :
       ℳ.MemberSubset candidates rightSuccessor := by
     intro candidate hCandidate
@@ -577,10 +540,10 @@ theorem ordinalAddition_existsUnique_rightRemainder
 `left · right` 的成员恰位于某个 `index ∈ right` 块中，并且是
 `left · index + remainder`，其中 `remainder ∈ left`。
 -/
-theorem ordinalMultiplication_mem_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left right value : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hProduct :
+theoremₛ ordinalMultiplication_mem_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left right value} (hLeft hRight) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     ℳ.mem value product ↔
       ∃ index, ℳ.mem index right ∧
@@ -711,8 +674,8 @@ theorem ordinalMultiplication_mem_iff
               hMemberRange⟩
   balance [hProperty product]
 /-- 序数上的“等于或隶属”关系具有传递性。 -/
-theorem eqOrMem_trans
-    {ℳ : Structure.{u}} {left middle right : ℳ.Domain} (hRight : ℳ.IsOrdinal right) (hLeftMiddle : left = middle ∨ ℳ.mem left middle)
+theoremₛ eqOrMem_trans
+    .. {left middle right} (hRight) (hLeftMiddle : left = middle ∨ ℳ.mem left middle)
     (hMiddleRight : middle = right ∨ ℳ.mem middle right) :
     left = right ∨ ℳ.mem left right := by
   rcases hLeftMiddle with hLeftMiddle | hLeftMiddle
@@ -723,12 +686,10 @@ theorem eqOrMem_trans
     · exact Or.inr (hMiddleRight ▸ hLeftMiddle)
     · exact Or.inr <| hRight.transitive middle hMiddleRight left hLeftMiddle
 /-- 较早乘法块中的每个值都严格小于较晚块中的每个值。 -/
-theorem ordinalMultiplication_block_lt_of_index_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left smallerIndex largerIndex smallerBlock largerBlock
-      smallerRemainder largerRemainder
-      smallerValue largerValue : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLeftNonempty : ∃ member, ℳ.mem member left) (hSmallerIndex : ℳ.IsOrdinal smallerIndex)
+theoremₛ ordinalMultiplication_block_lt_of_index_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left smallerIndex largerIndex smallerBlock largerBlock smallerRemainder largerRemainder smallerValue largerValue} (hLeft) (hLeftNonempty : ∃ member, ℳ.mem member left) (hSmallerIndex : ℳ.IsOrdinal smallerIndex)
     (hLargerIndex : ℳ.IsOrdinal largerIndex) (hIndexOrder : ℳ.mem smallerIndex largerIndex) (hSmallerBlock :
       ℳ.IsOrdinalMultiplication 𝕀
         smallerBlock left smallerIndex) (hLargerBlock :
@@ -739,8 +700,7 @@ theorem ordinalMultiplication_block_lt_of_index_mem
       ℳ.IsOrdinalAddition 𝕀
         largerValue largerBlock largerRemainder) :
     ℳ.mem smallerValue largerValue := by
-  rcases KP.exists_successor (ZF.modelsKP hZF) smallerIndex with
-    ⟨smallerSuccessor, hSmallerSuccessor⟩
+  obtainₛ smallerSuccessor, hSmallerSuccessor := ⟪succₛ(smallerIndex)⟫
   have hSmallerSuccessorOrdinal : ℳ.IsOrdinal smallerSuccessor := by
     balance [KP.successor_isOrdinal, ZF.modelsKP]
   rcases ordinalMultiplication_existsUnique hZF
@@ -809,12 +769,10 @@ theorem ordinalMultiplication_block_lt_of_index_mem
   · simpa [hEqual] using hSmallerValueSuccessorProduct
   · balance [hLargerValueOrdinal.transitive]
 /-- 乘法分块值的次序正好是块指标优先、余项次之的右字典序。 -/
-theorem ordinalMultiplication_block_values_mem_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left firstIndex secondIndex firstBlock secondBlock
-      firstRemainder secondRemainder firstValue secondValue : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLeftNonempty : ∃ member, ℳ.mem member left)
-    (hFirstIndex : ℳ.IsOrdinal firstIndex) (hSecondIndex : ℳ.IsOrdinal secondIndex) (hFirstBlock :
+theoremₛ ordinalMultiplication_block_values_mem_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left firstIndex secondIndex firstBlock secondBlock firstRemainder secondRemainder firstValue secondValue} (hLeft hLeftNonempty hFirstIndex hSecondIndex) (hFirstBlock :
       ℳ.IsOrdinalMultiplication 𝕀
         firstBlock left firstIndex) (hSecondBlock :
       ℳ.IsOrdinalMultiplication 𝕀
@@ -871,16 +829,10 @@ theorem ordinalMultiplication_block_values_mem_iff
           hLeft hFirstIndex hFirstBlock) (hLeft.mem hFirstRemainder) (hLeft.mem hSecondRemainder)
         hFirstValue hSecondValue).mpr hRemainderOrder
 /-- 乘法分块表示的块指标与块内余项都是唯一的。 -/
-theorem ordinalMultiplication_block_coordinates_unique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left firstIndex secondIndex firstBlock secondBlock
-      firstRemainder secondRemainder value : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLeftNonempty : ∃ member, ℳ.mem member left)
-    (hFirstIndex : ℳ.IsOrdinal firstIndex) (hSecondIndex : ℳ.IsOrdinal secondIndex) (hFirstBlock :
-      ℳ.IsOrdinalMultiplication 𝕀
-        firstBlock left firstIndex) (hSecondBlock :
-      ℳ.IsOrdinalMultiplication 𝕀
-        secondBlock left secondIndex) (hFirstRemainder : ℳ.mem firstRemainder left) (hSecondRemainder : ℳ.mem secondRemainder left) (hFirstValue :
+theoremₛ ordinalMultiplication_block_coordinates_unique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left firstIndex secondIndex firstBlock secondBlock firstRemainder secondRemainder value} (hLeft hLeftNonempty hFirstIndex hSecondIndex hFirstBlock hSecondBlock) (hFirstRemainder hSecondRemainder) (hFirstValue :
       ℳ.IsOrdinalAddition 𝕀
         value firstBlock firstRemainder) (hSecondValue :
       ℳ.IsOrdinalAddition 𝕀
@@ -921,10 +873,10 @@ theorem ordinalMultiplication_block_coordinates_unique
 非零序数除数给出唯一的商余对：
 `dividend = divisor · quotient + remainder` 且 `remainder < divisor`。
 -/
-theorem ordinalDivision_existsUnique_pair
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {dividend divisor : ℳ.Domain} (hDividend : ℳ.IsOrdinal dividend) (hDivisor : ℳ.IsOrdinal divisor) (hDivisorNonempty : ∃ member, ℳ.mem member divisor) :
+theoremₛ ordinalDivision_existsUnique_pair
+    .. (hZF)
+    {𝒞} (𝕀)
+    {dividend divisor} (hDividend : ℳ.IsOrdinal dividend) (hDivisor : ℳ.IsOrdinal divisor) (hDivisorNonempty : ∃ member, ℳ.mem member divisor) :
     ∃ quotient remainder,
       ℳ.IsOrdinalDivision 𝕀
           dividend divisor quotient remainder ∧
@@ -933,38 +885,12 @@ theorem ordinalDivision_existsUnique_pair
               dividend divisor otherQuotient otherRemainder →
             otherQuotient = quotient ∧
               otherRemainder = remainder := by
-  rcases KP.exists_successor (ZF.modelsKP hZF) dividend with
-    ⟨dividendSuccessor, hDividendSuccessor⟩
+  obtainₛ dividendSuccessor, hDividendSuccessor := ⟪succₛ(dividend)⟫
   have hDividendSuccessorOrdinal : ℳ.IsOrdinal dividendSuccessor := by
     balance [KP.successor_isOrdinal, ZF.modelsKP]
-  let env : Env ℳ 2 := {
-    bound := fun
-      | 0 => divisor
-      | 1 => dividend
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (Definitional.Project.UnarySchema.ordinalMultiplicationUpperBlock 𝒞)
-      env dividendSuccessor with
-    ⟨candidates, hCandidates⟩
-  have hCandidatesSemantic :
-      ∀ candidate,
-        ℳ.mem candidate candidates ↔
-          ℳ.mem candidate dividendSuccessor ∧
-            ∃ successor,
-              ℳ.SuccessorOf successor candidate ∧
-                ∃ product,
-                  ℳ.IsOrdinalMultiplication 𝕀
-                      product divisor successor ∧
-                    ℳ.mem dividend product := by
-    intro candidate
-    rw [hCandidates candidate]
-    constructor
-    · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, by
-        balance [Iff.mp, Definitional.Project.Formula.satisfies_ordinalMultiplicationUpperBlock_iff, hZF.1]⟩
-    · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, by
-        balance [Iff.mpr, Definitional.Project.Formula.satisfies_ordinalMultiplicationUpperBlock_iff, hZF.1]⟩
+  obtainₛ candidates, hCandidatesSemantic := ⟪candidate ∈ dividendSuccessor |
+    ∃ successor, Definitional.Project.Formula.satisfies_isSuccessor_iff(successor, candidate) ∧ ∃ product,
+      Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(product, divisor, successor) ∧ dividend ∈ product⟫ using 𝕀
   have hCandidatesSubset :
       ℳ.MemberSubset candidates dividendSuccessor := by
     intro candidate hCandidate
@@ -1022,8 +948,7 @@ theorem ordinalDivision_existsUnique_pair
   have hIndexEq : index = quotient := by
     rcases (hQuotientSuccessor index).mp hIndexSuccessor with
       hIndexQuotient | hSame
-    · rcases KP.exists_successor (ZF.modelsKP hZF) index with
-        ⟨indexSuccessor, hIndexSuccessorRelation⟩
+    · obtainₛ indexSuccessor, hIndexSuccessorRelation := ⟪succₛ(index)⟫
       have hIndexOrdinal :=
         Structure.IsOrdinalMultiplication.right_isOrdinal hBlock
       have hIndexSuccessorOrdinal : ℳ.IsOrdinal indexSuccessor := by
@@ -1080,10 +1005,10 @@ theorem ordinalDivision_existsUnique_pair
       hOtherDecomposition hDividendDecomposition
   exact hCoordinates
 /-- 非零序数除数给出文献形式的唯一商和唯一余项。 -/
-theorem ordinalDivision_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {dividend divisor : ℳ.Domain} (hDividend : ℳ.IsOrdinal dividend) (hDivisor : ℳ.IsOrdinal divisor) (hDivisorNonempty : ∃ member, ℳ.mem member divisor) :
+theoremₛ ordinalDivision_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {dividend divisor} (hDividend hDivisor hDivisorNonempty) :
     ∃ quotient, (∃ remainder,
         ℳ.IsOrdinalDivision 𝕀
             dividend divisor quotient remainder ∧

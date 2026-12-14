@@ -9,12 +9,12 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I₀ : 𝒞.Interpr
 include hU
 
 omit hU in
-private theorem nu_pred_symm_l {f g : Nu_rep_m I₀ κ} (h : Nu_pred_atom_d I₀ U Eq f g) :
+private theoremₛ nu_pred_symm_l {f g : Nu_rep_m I₀ κ} (h : Nu_pred_atom_d I₀ U Eq f g) :
     Nu_pred_atom_d I₀ U Eq g f := by
   obtain_dep ⟨A,hA,eq⟩ := h
   exact ⟨A,hA,fun i hi => (eq i hi).elim fun x ⟨y,ix,iy,e⟩ => ⟨y,x,iy,ix,e.symm⟩⟩
 
-private theorem nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g' : Nu_rep_m I₀ κ}
+private theoremₛ nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g' : Nu_rep_m I₀ κ}
     (h : Nu_pred_atom_d I₀ U P f g) (hf : Nu_pred_atom_d I₀ U Eq f f')
     (hg : Nu_pred_atom_d I₀ U Eq g g') : Nu_pred_atom_d I₀ U P f' g' := by
   obtain_dep ⟨A,hA,a⟩ := h
@@ -30,7 +30,7 @@ private theorem nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g' :
   have y' := (g.function.2 i y b iy ib).trans same
   exact ⟨a',b',ia',ib',x' ▸ y' ▸ xy⟩
 
-private theorem nu_pred_refl_l (f : Nu_rep_m I₀ κ) : Nu_pred_atom_d I₀ U Eq f f :=
+private theoremₛ nu_pred_refl_l (f : Nu_rep_m I₀ κ) : Nu_pred_atom_d I₀ U Eq f f :=
   ⟨κ,hU.top,fun _ hi => (f.total_l I₀ hi).imp fun _ h => ⟨_,h,h,rfl⟩⟩
 
 noncomputable def nu_pred_setoid_l : Setoid (Nu_rep_m I₀ κ) where
@@ -47,18 +47,18 @@ noncomputable def nu_pred_member_d (x y : Nu_pred_raw_m I₀ hU) : Prop :=
     ⟨fun m => nu_pred_move_l I₀ hU m h g,
       fun m => nu_pred_move_l I₀ hU m (nu_pred_symm_l I₀ h) (nu_pred_symm_l I₀ g)⟩)
 
-theorem nu_pred_class_eq_l (f g : Nu_rep_m I₀ κ) :
+theoremₛ nu_pred_class_eq_l (f g : Nu_rep_m I₀ κ) :
     nu_pred_class_l I₀ hU f = nu_pred_class_l I₀ hU g ↔ Nu_pred_atom_d I₀ U Eq f g :=
   ⟨Quotient.exact,fun h => Quotient.sound (s := nu_pred_setoid_l I₀ hU) h⟩
 
 noncomputable def Nu_pred_image_d (x : M.Domain) (q : Nu_pred_raw_m I₀ hU) : Prop :=
   ∃ f : Nu_rep_m I₀ κ, Nu_const_d I₀ x f ∧ nu_pred_class_l I₀ hU f = q
 
-theorem nu_pred_image_total_l (z : M.Models ZF) (x : M.Domain) : ∃ q, Nu_pred_image_d I₀ hU x q := by
+theoremₛ nu_pred_image_total_l (z : M.Models ZF) (x : M.Domain) : ∃ q, Nu_pred_image_d I₀ hU x q := by
   obtain_dep ⟨f,hf⟩ := nu_const_exists_l I₀ z (κ := κ) x
   exact ⟨nu_pred_class_l I₀ hU f,f,hf,rfl⟩
 
-private theorem nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x y : M.Domain}
+private theoremₛ nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x y : M.Domain}
     {f g : Nu_rep_m I₀ κ} (hf : Nu_const_d I₀ x f) (hg : Nu_const_d I₀ y g) :
     Nu_pred_atom_d I₀ U P f g ↔ P x y := by
   refine ⟨?_,fun h => ⟨κ,hU.top,fun i hi => ⟨x,y,hf i hi,hg i hi,h⟩⟩⟩
@@ -68,14 +68,14 @@ private theorem nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x y :
   have iκ := hU.bounds A hA i hi
   exact (f.function.2 i a x ia (hf i iκ)) ▸ (g.function.2 i b y ib (hg i iκ)) ▸ ab
 
-theorem nu_pred_image_eq_l {x y : M.Domain} {p q : Nu_pred_raw_m I₀ hU}
+theoremₛ nu_pred_image_eq_l {x y} {p q}
     (hx : Nu_pred_image_d I₀ hU x p) (hy : Nu_pred_image_d I₀ hU y q) : p = q ↔ x = y := by
   obtain ⟨f,hf,rfl⟩ := hx
   obtain ⟨g,hg,rfl⟩ := hy
   exact (nu_pred_class_eq_l I₀ hU f g).trans (nu_pred_const_atom_l I₀ hU hf hg)
 
-theorem nu_pred_image_member_l {x y : M.Domain} {p q : Nu_pred_raw_m I₀ hU}
-    (hx : Nu_pred_image_d I₀ hU x p) (hy : Nu_pred_image_d I₀ hU y q) :
+theoremₛ nu_pred_image_member_l ..
+    (hx hy) :
     nu_pred_member_d I₀ hU p q ↔ M.mem x y := by
   obtain ⟨f,hf,rfl⟩ := hx
   obtain ⟨g,hg,rfl⟩ := hy
@@ -95,15 +95,15 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 local_alias "N" => nu_pred_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) hU (ZFC.models_zf_l CM)
 
-theorem nu_pred_los_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
+theoremₛ nu_pred_los_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
     (r : Fin n → Nu_rep_m I κ) (ρ : Env N n) (read : ∀ i, ρ.bound i = nu_pred_class_l I hU (r i)) (o : M.Domain) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ Nu_holds_d Z U φ r o :=
   nu_los_representatives_l CM hU (nu_pred_class_l I hU)
     (fun x => Quotient.exists_rep x) (fun _ _ => Iff.rfl) φ closed r ρ read o
 
 /-- 用实际代表逐点读出源语言公式。见证函数、投影及所用滤子均取原构造。 -/
-theorem nu_pred_project_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (r : Fin n → Nu_rep_m I κ) (ρ : Env N n) (read : ∀ i, ρ.bound i = nu_pred_class_l I hU (r i)) (o : M.Domain) :
+theoremₛ nu_pred_project_l .. (φ : Formula 1 n) (closed : φ.FreeClosed)
+    (r ρ read o) :
     Formula.satisfies ρ φ ↔ ∃ A, U A ∧ ∀ ξ, M.mem ξ A → ∃ v : Fin n → M.Domain,
       (∀ i, Rd_entry_d ξ (v i) (r i).graph) ∧ Formula.satisfies (⟨v,fun _ => o⟩ : Env M n) φ := by
   refine (source_core_sat_l φ ρ).symm.trans
@@ -111,7 +111,7 @@ theorem nu_pred_project_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
   exact exists_congr fun A => and_congr_right fun _ => forall_congr' fun ξ =>
     imp_congr_right fun _ => exists_congr fun v => and_congr_right fun _ => source_core_sat_l φ (⟨v,fun _ => o⟩ : Env M n)
 
-theorem nu_pred_models_zfc_l : (N).Models ZFC := by
+theoremₛ nu_pred_models_zfc_l : (N).Models ZFC := by
   refine ⟨⟨?_⟩,?_⟩
   · intro a b same
     induction a using Quotient.inductionOn with
@@ -140,7 +140,7 @@ theorem nu_pred_models_zfc_l : (N).Models ZFC := by
       (source_core_closed_l s.formula s.freeClosed) r ρ (fun i => Fin.elim0 i) o).mpr holds)
 
 /-- 真实常值关系对全公式初等。 -/
-theorem nu_pred_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+theoremₛ nu_pred_elementary_l .. (φ closed)
     (ρ : Env M n) (τ : Env N n) (images : ∀ i, Nu_pred_image_d I hU (ρ.bound i) (τ.bound i)) :
     Formula.satisfies τ φ ↔ Formula.satisfies ρ φ := by
   obtain_dep ⟨r,hr⟩ := wt_collect_l images
@@ -160,7 +160,7 @@ theorem nu_pred_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
       (pure_closed_env_l ψ core (ρ := (⟨ρ.bound,fun _ => o⟩ : Env M n)) (η := ρ) rfl).mpr
         ((source_core_sat_l φ ρ).mpr yes)⟩⟩
 
-theorem nu_pred_entry_l {x y e : M.Domain} {p q g : (N).Domain}
+theoremₛ nu_pred_entry_l {x y e : M.Domain} {p q g : (N).Domain}
     (hx : Nu_pred_image_d I hU x p) (hy : Nu_pred_image_d I hU y q) (he : Nu_pred_image_d I hU e g) :
     Rd_entry_d p q g ↔ Rd_entry_d x y e := by
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
@@ -173,8 +173,8 @@ theorem nu_pred_entry_l {x y e : M.Domain} {p q g : (N).Domain}
     ((nu_pred_elementary_l hU CM ψ hc σ τ (Fin.cases hx (Fin.cases hy fun _ => he))).trans
       (Formula.satisfies_orderedPairMem_iff I σ ..))
 
-theorem nu_pred_injection_l {X Y e : M.Domain} {P Q g : (N).Domain}
-    (hX : Nu_pred_image_d I hU X P) (hY : Nu_pred_image_d I hU Y Q) (he : Nu_pred_image_d I hU e g)
+theoremₛ nu_pred_injection_l {X Y e : M.Domain} {P Q g : (N).Domain}
+    (hX : Nu_pred_image_d I hU X P) (hY : Nu_pred_image_d I hU Y Q) (he)
     (inj : M.IsSetInjectionFromTo I e X Y) :
     (N).IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)))) g P Q := by
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)

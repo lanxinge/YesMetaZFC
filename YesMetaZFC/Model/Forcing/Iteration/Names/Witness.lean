@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {α B R e A T t D V : M.Domain}
 
 /-- 给定第二坐标名称，原 ZF 即可装配解释相同且前缀精确不变的实际后继条件。 -/
-theorem row_next_represent_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
+theoremₛ row_next_represent_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
     (hNext : Row_next_d M α B R e A T t D V) {p v} (hp : M.mem p B)
     (hv : Name_d M B v) (hm : Mem_force_d M B R B p v A) :
     ∃ s q, Name_d M B s ∧ Row_append_d M α t p s q ∧ M.mem q D ∧
@@ -27,9 +27,9 @@ theorem row_next_represent_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
     ⟨(h.rows p hp).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩, he⟩
 
 /-- 从原有界存在公式一次取得后继条件、精确前缀以及满足正文的坐标名称。 -/
-theorem row_next_witness_l (hZFC : M.Models ZFC) (h : Row_stage_d M α B R e) {n}
+theoremₛ row_next_witness_l (hZFC : M.Models ZFC) (h) {n}
     (φ : UnarySchema n) (ρ : Env M n) (i : Fin n) (hρ : ∀ j, Name_d M B (ρ.bound j))
-    (hNext : Row_next_d M α B R e (ρ.bound i) T t D V) {p} (hp : M.mem p B)
+    (hNext : Row_next_d M α B R e (ρ.bound i) T t D V) {p} (hp)
     (hex : Forces_d M B R B (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.code.erase)) ρ p) :
     ∃ s q, Name_d M B s ∧ Row_append_d M α t p s q ∧ M.mem q D ∧
       M.IsRestrictionOf (kpair_interpretation_l M hZFC.1
@@ -44,11 +44,9 @@ theorem row_next_witness_l (hZFC : M.Models ZFC) (h : Row_stage_d M α B R e) {n
     ⟨(h.rows p hp).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩, hφ⟩
 
 /-- 第二坐标的已给加强名称提升为实际后继加强，指定的新前缀 p 原样保留。 -/
-theorem row_next_lower_name_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
-    (hNext : Row_next_d M α B R e A T t D V) (hT : Name_d M B T) {r a s p v}
+theoremₛ row_next_lower_name_l (hZF h hNext) (hT : Name_d M B T) {r a s p v}
     (hr : M.mem r D) (ha : M.mem a B) (har : Row_append_d M α t a s r)
-    (hp : M.mem p B) (hpa : Entry_d M p a R) (hv : Name_d M B v)
-    (hm : Mem_force_d M B R B p v A) (hle : Rel_force_d M B R B T p v s) :
+    (hp) (hpa : Entry_d M p a R) (hv hm) (hle : Rel_force_d M B R B T p v s) :
     ∃ w q, Name_d M B w ∧ Row_append_d M α t p w q ∧ M.mem q D ∧ Entry_d M q r V ∧
       M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α ∧
       Eq_force_d M B R B p w v := by

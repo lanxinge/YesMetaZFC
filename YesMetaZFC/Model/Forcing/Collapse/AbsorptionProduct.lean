@@ -26,9 +26,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem fseq_uncountable_l {Q T w ω α κ c : M.Domain} (O : Cond_order_d M Q T w)
+theoremₛ fseq_uncountable_l {Q T w ω α κ c} (O : Cond_order_d M Q T w)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
-    (space : Fseq_space_d I ω α Q) {H : M.Domain → Prop} (generic : Generic_d M Q T w H) (hc : H c)
+    (space : Fseq_space_d I ω α Q) {H} (generic : Generic_d M Q T w H) (hc : H c)
     (j : M.Domain → (extension_l M hZF Q T w H).Domain) (inj : Function.Injective j)
     (full : ∀ a y, (extension_l M hZF Q T w H).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
     (checks : ∀ a t, Check_d M c a t → Qval_d M Q T w H t (j a)) :
@@ -57,7 +57,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem kripke_l {B R z a ω κ : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ kripke_l {B R z a ω κ} (O : Cond_order_d M B R z)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
     (ha : M.mem a B) (hz : a ≠ z) (collapse : Collapses_d B R z a ω κ) : ∃ C F S A T e D V d G,
       (∀ p, M.mem p C ↔ Below_d M B R z p a) ∧ Fseq_space_d I ω κ F ∧
@@ -72,7 +72,7 @@ theorem kripke_l {B R z a ω κ : M.Domain} (O : Cond_order_d M B R z)
   obtain_dep ⟨A,T,e,D,V,d,G,fa,oa,ca,fd,od,cd,bij,complete,_⟩ := map.completion_l hZF source target
   exact_pack ⟨C,F,S,A,T,e,D,V,d,G,cone,space,order,fa,oa,ca,fd,od,cd,bij,complete⟩
 
-private theorem ropen_positive_l {B R z C U : M.Domain}
+private theoremₛ ropen_positive_l {B R z C U}
     (carrier : ∀ p, M.mem p C ↔ M.mem p B ∧ p ≠ z) : Ropen_d C R z U ↔ Ropen_d B R z U := by
   have below p q : Below_d M C R z p q ↔ Below_d M B R z p q :=
     ⟨fun h => ⟨((carrier p).mp h.1).1,h.2⟩,fun h => ⟨(carrier p).mpr ⟨h.1,h.2.1⟩,h.2⟩⟩
@@ -97,10 +97,8 @@ private theorem ropen_positive_l {B R z C U : M.Domain}
       exact ⟨r,(below r q).mp hr,hu⟩
 
 /-- 有最大正条件时，直接得到整个原偏序的完备化同构。 -/
-theorem kripke_top_l {B R z a ω κ : M.Domain} (O : Cond_order_d M B R z)
-    (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
-    (ha : M.mem a B) (hz : a ≠ z) (top : ∀ q, M.mem q B → q ≠ z → Entry_d M q a R)
-    (collapse : Collapses_d B R z a ω κ) : ∃ F S A T e D V d G,
+theoremₛ kripke_top_l .. (O hω hκ size ha hz) (top : ∀ q, M.mem q B → q ≠ z → Entry_d M q a R)
+    (collapse) : ∃ F S A T e D V d G,
       Fseq_space_d I ω κ F ∧
       (∀ s t, Entry_d M s t S ↔ M.mem s F ∧ M.mem t F ∧ M.MemberSubset t s) ∧
       (∀ U, M.mem U A ↔ Ropen_d F S F U) ∧
@@ -129,7 +127,7 @@ variable {j : M.Domain → N.Domain} (inj : Function.Injective j)
 variable {P R z C Γ X Y : M.Domain} {D B S F : N.Domain}
 include hM hN inj full
 
-theorem Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
+theoremₛ Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     (cone : Ropen_d P R z C) (graph : ∀ p A, Entry_d M p A Γ → Rpr_d P R z p A)
     (trace : Qtrace_d j P R z Γ D) (source : Psurj_d hM P R z X Y) : Psurj_d hN B S B (j X) (j Y) := by
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
@@ -151,12 +149,7 @@ theorem Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     balance [Iff.mpr, image_member_l, (source.order a b ((entry a b R).mpr pq) v hv)]
   · intro x hx p hp _
     obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
-    let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
-    obtain_dep ⟨E,members⟩ := ZF.separation_exists_d hM φ ρ C
-    have read q : M.mem q E ↔ M.mem q C ∧ ∃ b, Entry_d M a b q := by
-      apply (members q).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φ,Formula.satisfies_exists_iff,entry_sat_l M hM.1]; rfl
+    obtainₛ E, read := ⟪q ∈ C | ∃ b, entry_sat_l(a, b, q)⟫
     have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
       obtain_dep ⟨r,hr,b,ab⟩ := source.input a ha q (cone.1 q hq).1 (cone.1 q hq).2
       exact ⟨r,hr,(read r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ab⟩⟩
@@ -166,12 +159,7 @@ theorem Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     exact ⟨j r,hq,j b,(entry a b r).mp ab⟩
   · intro y hy p hp _
     obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
-    let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 2) (.bound 1)) }
-    obtain_dep ⟨E,members⟩ := ZF.separation_exists_d hM φ ρ C
-    have read q : M.mem q E ↔ M.mem q C ∧ ∃ b, Entry_d M b a q := by
-      apply (members q).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φ,Formula.satisfies_exists_iff,entry_sat_l M hM.1]; rfl
+    obtainₛ E, read := ⟪q ∈ C | ∃ b, entry_sat_l(b, a, q)⟫
     have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
       obtain_dep ⟨r,hr,b,ba⟩ := source.output a ha q (cone.1 q hq).1 (cone.1 q hq).2
       exact ⟨r,hr,(read r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ba⟩⟩
@@ -194,11 +182,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ : M.Domain}
+theoremₛ Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ}
     (h : Nh_d hZF B R B b p Q T w 𝒟 τ K S e C L V d F)
     (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal I ω κ) (space : Fseq_space_d I ω κ B)
     (order : ∀ q r, Entry_d M q r R ↔ M.mem q B ∧ M.mem r B ∧ M.MemberSubset r q)
-    {G : M.Domain → Prop} (generic : Generic_d M B R B G) (hp : G p) :
+    {G} (generic : Generic_d M B R B G) (hp : G p) :
     ∃ H : M.Domain → Prop, ∃ small : Generic_d M Q T w H,
       (∀ q, H q ↔ ∃ a, Check_d M b q a ∧ ∃ r, G r ∧ Mem_force_d M B R B r a τ) ∧
       let E := extension_l M hZF Q T w H
@@ -222,7 +210,7 @@ theorem Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ : M.Do
   obtain_dep ⟨f,hf⟩ := hκ.2
   obtain_dep ⟨x,hx,_⟩ := hf.1.2.2 zero hzero
   have source := fseq_psurj_l hZF hω space order ⟨x,hx⟩
-  obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection hZF I κ
+  obtainₛ id, identity := ⟪idₛ(κ)⟫ using I
   have size := ZF.fseq_bound_l I hZF hω hκ ⟨id,identity.1⟩ space
   obtain_dep ⟨H,small,original,A,J,_,_,_,_,_,_,P,_,_,c,hc,j,ji,full,checks,D,quotient,_,_,_,Γ,basis,graph,trace,
       ξ,ν,_,_,_,b',W,C',S',J',_,_,_,edges,OJ,genericJ,_,_,f,_,_,_,_,iso⟩ := h.quotient_l hZF generic hp
@@ -267,13 +255,13 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α κ : M.Domain}
+theoremₛ Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α κ}
     (h : Nh_d hZF B R B b p Q T w 𝒟 τ K S e C L V d F)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
     (space : Fseq_space_d I ω κ B)
     (order : ∀ q r, Entry_d M q r R ↔ M.mem q B ∧ M.mem r B ∧ M.MemberSubset r q)
     (smallSize : M.CardinalLessOrEqual I Q α)
-    {G : M.Domain → Prop} (generic : Generic_d M B R B G) (hp : G p) :
+    {G} (generic : Generic_d M B R B G) (hp : G p) :
     ∃ H : M.Domain → Prop, ∃ small : Generic_d M Q T w H,
       (∀ q, H q ↔ ∃ a, Check_d M b q a ∧ ∃ r, G r ∧ Mem_force_d M B R B r a τ) ∧
       let E := extension_l M hZF Q T w H
@@ -345,12 +333,12 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem small_absorption_value_l {B R Q T w ω α κ b : M.Domain}
+theoremₛ small_absorption_value_l {B R Q T w ω α κ b}
     (O : Cond_order_d M B R B) (L : Cond_order_d M Q T w)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
     (space : Fseq_space_d I ω κ B)
     (order : ∀ q r, Entry_d M q r R ↔ M.mem q B ∧ M.mem r B ∧ M.MemberSubset r q)
-    (smallSize : M.CardinalLessOrEqual I Q α) {G : M.Domain → Prop}
+    (smallSize : M.CardinalLessOrEqual I Q α) {G}
     (generic : Generic_d M B R B G) (hb : G b)
     (k : M.Domain → (extension_l M hZF B R B G).Domain) (ki : Function.Injective k)
     (full : ∀ a y, (extension_l M hZF B R B G).mem y (k a) ↔ ∃ x, M.mem x a ∧ k x = y)
@@ -415,14 +403,14 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem fseq_product_absorption_l {Q T P U C R b₀ b ω α κ : M.Domain}
+theoremₛ fseq_product_absorption_l {Q T P U C R b₀ b ω α κ}
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (OP : Cond_order_d M C R C)
     (product : Prod_d hZF Q T P U C R) (hb₀ : M.mem b₀ Q) (top : ∀ q, M.mem q Q → Entry_d M q b₀ T)
     (hw : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
     (space : Fseq_space_d I ω κ P)
     (order : ∀ p q, Entry_d M p q U ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
     (smallSpace : Fseq_space_d I ω α Q)
-    {G : M.Domain → Prop} (generic : Generic_d M P U P G) (hb : G b)
+    {G} (generic : Generic_d M P U P G) (hb : G b)
     (k : M.Domain → (extension_l M hZF P U P G).Domain) (ki : Function.Injective k)
     (full : ∀ a y, (extension_l M hZF P U P G).mem y (k a) ↔ ∃ x, M.mem x a ∧ k x = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M P U P G t (k a))

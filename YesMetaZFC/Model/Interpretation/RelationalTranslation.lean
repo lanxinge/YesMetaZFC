@@ -123,7 +123,7 @@ noncomputable def sentence (I : Interpretation σ τ) (input : Sentence σ) : Se
   formula I (fun {sort} (entry : Variable [] sort) => nomatch entry)
     (fun {sort} (entry : Variable [] sort) => nomatch entry) input
 
-@[simp] theorem sentence_neg (I : Interpretation σ τ) (input : Sentence σ) :
+@[simp] theoremₛ sentence_neg (I : Interpretation σ τ) (input : Sentence σ) :
     sentence I (.neg input) = .neg (sentence I input) := rfl
 
 end YesMetaZFC.Automation.RelationalTranslation

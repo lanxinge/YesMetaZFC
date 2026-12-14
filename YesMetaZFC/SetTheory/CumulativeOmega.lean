@@ -11,7 +11,7 @@ variable {M : Structure.{u}}
 namespace ZF
 
 /-- 一次插入把幂集分成原幂集及其加点像，故内部有限集的幂集仍有限。 -/
-theorem finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     {ω X P : M.Domain} (hw : M.IsOmega ω) (fin : Finite_d I ω X)
     (power : M.IsPowerSetOf P X) : Finite_d I ω P := by
   let kp := ZF.modelsKP z
@@ -35,20 +35,12 @@ theorem finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : �
   · intro x a y _ ih ins
     apply (sat y).mpr
     intro p py
-    obtain ⟨q,qx⟩ := exists_powerSet z x
-    let ξ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-    let ψ : BinarySchema 1 := {code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
-      (.disj (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 3))))}
-    have spec b c : ψ.denote ξ b c ↔ ∀ v, M.mem v c ↔ M.mem v b ∨ v = a := by
-      simp only [ψ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-        Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq z.1]
-      rfl
-    have total b (_ : M.mem b q) : ∃ c, ψ.denote ξ b c :=
-      (KP.exists_insert kp b a).imp (fun c => (spec b c).mpr)
-    have unique b (_ : M.mem b q) c d (hc : ψ.denote ξ b c) (hd : ψ.denote ξ b d) : c = d :=
-      z.1.eq_of_same_members c d fun v => ((spec b c).mp hc v).trans (((spec b d).mp hd v).symm)
-    obtain ⟨w,image⟩ := exists_functionalImageOn z ψ ξ q total unique
-    have fw := finite_defined_image_l I z hw ((sat x).mp ih q qx) ψ ξ total unique image
+    obtainₛ q, qx := ⟪𝒫(x)⟫
+    obtainₛ w, image, f, fn, edge := ⟪b ∈ q ↦ c | ∀ v, v ∈ c ↔ v ∈ b ∨ v = a⟫ using I
+    case total => exact fun b _ => KP.exists_insert kp b a
+    case unique => exact fun _ _ c d h g => z.1.eq_of_same_members c d fun v => (h v).trans (g v).symm
+    have fw := finite_image_l I z hw ((sat x).mp ih q qx) fn
+      (fun c hc => ((image c).mp hc).imp fun b h => ⟨h.1, (edge b c).mpr h⟩)
     apply finite_union_l I z hw ((sat x).mp ih q qx) fw
     intro t
     refine (py t).trans ⟨?_,?_⟩
@@ -56,7 +48,7 @@ theorem finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : �
       classical
       by_cases at₀ : M.mem a t
       · obtain ⟨b,erase⟩ := erase_set_l z a t
-        refine .inr ((image t).mpr ⟨b,(qx b).mpr (fun v hv => ?_), (spec b t).mpr (fun v => ?_)⟩)
+        refine .inr ((image t).mpr ⟨b,(qx b).mpr (fun v hv => ?_), (fun v => ?_)⟩)
         · obtain ⟨vt,ne⟩ := (erase v).mp hv
           exact ((ins v).mp (sub v vt)).elim id (fun e => (ne e).elim)
         · exact ⟨fun vt => (Classical.em (v = a)).elim Or.inr (fun ne => .inl ((erase v).mpr ⟨vt,ne⟩)),
@@ -65,20 +57,20 @@ theorem finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : �
     · rintro (tq | tw) v vt
       · exact (ins v).mpr (.inl ((qx t).mp tq v vt))
       · obtain_dep ⟨b,bq,h⟩ := (image t).mp tw
-        exact (ins v).mpr (((spec b t).mp h v).mp vt |>.imp_left ((qx b).mp bq v))
+        exact (ins v).mpr ((h v).mp vt |>.imp_left ((qx b).mp bq v))
 
 /-- 极限秩层对两个已入层对象的无序对封闭。 -/
-theorem v_doubleton_mem_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {δ V a b p : M.Domain} (lim : M.IsLimitOrdinal δ) (rank : V_d I δ V)
+theoremₛ v_doubleton_mem_l (z) .. (I)
+    {δ V a b p} (lim : M.IsLimitOrdinal δ) (rank : V_d I δ V)
     (aV : M.mem a V) (bV : M.mem b V) (pair : ∀ x, M.mem x p ↔ x = a ∨ x = b) : M.mem p V := by
   obtain_dep ⟨U,uV,au,bu⟩ := v_joint_bound_l I rank aV bV
-  obtain ⟨P,pow⟩ := exists_powerSet z U
+  obtainₛ P, pow := ⟪𝒫(U)⟫
   exact v_subset_mem_l I rank (v_power_mem_l I rank lim uV pow) fun x hx =>
     ((pair x).mp hx).elim (fun eq => eq.symm ▸ (pow a).mpr au) (fun eq => eq.symm ▸ (pow b).mpr bu)
 
-theorem v_kpair_mem_l (z : M.Models ZF) {δ V a b p : M.Domain}
-    (lim : M.IsLimitOrdinal δ) (rank : V_d (kp_pair_l (ZF.modelsKP z)) δ V)
-    (aV : M.mem a V) (bV : M.mem b V) (pair : KPair_d M p a b) : M.mem p V := by
+theoremₛ v_kpair_mem_l (z) {δ V a b p}
+    (lim) (rank : V_d (kp_pair_l (ZF.modelsKP z)) δ V)
+    (aV bV) (pair : KPair_d M p a b) : M.mem p V := by
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨s,t,sa,tab,pst⟩ := pair
   have sV := v_doubleton_mem_l z I lim rank aV aV (fun x => (sa x).trans ⟨Or.inl,fun h => h.elim id id⟩)
@@ -86,7 +78,7 @@ theorem v_kpair_mem_l (z : M.Models ZF) {δ V a b p : M.Domain}
   exact v_doubleton_mem_l z I lim rank sV tV pst
 
 /-- ω 以下的累积层均为内部有限集。 -/
-theorem v_finite_stage_l (z : M.Models ZF) {ω n W : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω)
+theoremₛ v_finite_stage_l (z) {ω n W} (hw) (nw : M.mem n ω)
     (rank : V_d (kp_pair_l (ZF.modelsKP z)) n W) : Finite_d (kp_pair_l (ZF.modelsKP z)) ω W := by
   let I := kp_pair_l (ZF.modelsKP z)
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
@@ -107,7 +99,7 @@ theorem v_finite_stage_l (z : M.Models ZF) {ω n W : M.Domain} (hw : M.IsOmega �
         (ZF.v_successor_l I z rW rU hs)
   exact (sat n).mp (fin n nw) W rank
 
-theorem v_omega_member_finite_l (z : M.Models ZF) {ω V x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ v_omega_member_finite_l (z) {ω V x} (hw)
     (rank : V_d (kp_pair_l (ZF.modelsKP z)) ω V) (hx : M.mem x V) : Finite_d (kp_pair_l (ZF.modelsKP z)) ω x := by
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨n,W,nw,rW,sub⟩ := (ZF.v_unfold_l I z rank x).mp hx
@@ -118,13 +110,13 @@ end ZF
 namespace ZFC
 
 /-- 原累积历史的每个有限层都内部有限，实际层族的并就是 Vω。 -/
-theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmega ω)
+theoremₛ v_omega_countable_l (CM : M.Models ZFC) {ω V} (hw : M.IsOmega ω)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω V) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) V ω := by
   let z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨F,rec,step⟩ := rank
-  obtain ⟨A,range⟩ := ZF.exists_range_of_setFunction z I rec.1.2.1 rec.1.2.2
+  obtainₛ A, range := ⟪ranₛ(F)⟫ via rec.1.2
   have fn : M.IsSetFunctionFromTo I F ω A := ⟨rec.1.2.1,rec.1.2.2,fun i hi => by
     obtain ⟨W,edge⟩ := (rec.1.2.2 i).mp hi
     exact ⟨W,(range W).mpr ⟨i,edge⟩,edge⟩⟩

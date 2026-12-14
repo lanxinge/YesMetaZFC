@@ -16,7 +16,7 @@ set_predicate Co_descent0_d / co_descent0_m (ω X R f) in M using hE :=
   ⟪Fn0_d(ω,X,f) ∧ ∀ i ∈ ω, ∀ j ∈ ω, KP.succ0_sat_l(j,i) → ∀ x ∈ X, ∀ y ∈ X,
     rd_entry0_sat_l(i,x,f) → rd_entry0_sat_l(j,y,f) → rd_entry0_sat_l(y,x,R)⟫
 
-theorem co_descent0_delta_l {n} (ω X R f : Term n) : (co_descent0_m ω X R f).IsDelta0 := by
+theoremₛ co_descent0_delta_l {n} (ω X R f : Term n) : (co_descent0_m ω X R f).IsDelta0 := by
   refine .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..) ?_)))
   exact .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
 
@@ -29,7 +29,7 @@ set_predicate Co_short_check_d / co_short_check_m (v:17 u:6) in M using kp, kp.1
     rd_entry0_sat_l(v[11] ,v[12] ,v[5]) ∧ Smdl0_d(v[12] ,v[13] ,v[14]) ∧
     Co_descent0_d(v[0] ,v[13] ,v[14] ,v[15])⟫
 
-theorem co_short_check_delta_l {n} (v : Fin 17 → Term n) (u : Fin 6 → Term n) :
+theoremₛ co_short_check_delta_l {n} (v : Fin 17 → Term n) (u : Fin 6 → Term n) :
     (co_short_check_m v u).IsDelta0 :=
   .conj (il_history0_delta_l ..) (.conj (KP.succ0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (.conj (rd_entry0_delta_l ..) (.conj (smdl0_delta_l ..) (co_descent0_delta_l ..)))))
@@ -40,10 +40,10 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 固定档案参数的整个传递闭包。仅坍塌额外证书的坐标，同时保持全部有界检验。 -/
-private theorem co_hc_check_l {ω Ω HC : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ co_hc_check_l {ω Ω HC} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω HC)
-    {n m : Nat} (v : Fin n → M.Domain) (w : Fin m → M.Domain)
-    (hv : ∀ i, M.mem (v i) HC) {φ : Formula 1 (n + m)}
+    {n m} (v : Fin n → M.Domain) (w : Fin m → M.Domain)
+    (hv : ∀ i, M.mem (v i) HC) {φ}
     (closed : φ.FreeClosed) (delta : φ.IsDelta0)
     (sat : Formula.satisfies (⟨Fin.addCases v w,fun _ => ω⟩ : Env M (n + m)) φ) :
     ∃ w' : Fin m → M.Domain, (∀ i, M.mem (w' i) HC) ∧
@@ -56,7 +56,7 @@ private theorem co_hc_check_l {ω Ω HC : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨A,μ,tc,mΩ,⟨f,inj⟩⟩ := (hc F).mp FH
   let x : Fin (n + m) → M.Domain := Fin.addCases v w
   obtain_dep ⟨E,_,eread⟩ := ZF.finite_params_l I Z hw x
-  obtain_dep ⟨D,add⟩ := KP.exists_insert kp E A
+  obtainₛ D, add := ⟪E ∪ {A}⟫
   obtain_dep ⟨T,t⟩ := ZF.tc_exists_l I Z D
   have AT := t.1 D t.2.1 A ((add A).mpr (.inr rfl))
   have xT i := t.1 D t.2.1 (x i) ((add (x i)).mpr (.inl ((eread (x i)).mpr ⟨i,rfl⟩)))
@@ -77,8 +77,8 @@ private theorem co_hc_check_l {ω Ω HC : M.Domain} (hw : M.IsOmega ω)
     eq ▸ (compare φ closed delta).mpr sat⟩
 
 /-- 可数原迭代的全部后继证书与初等证书都可取在同一个遗传可数层。 -/
-theorem co_short_archive_hc_l {ω Ω z c X R κ J HC P L C : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hc : H_d I Ω HC)
+theoremₛ co_short_archive_hc_l {ω Ω z c X R κ J HC P L C}
+    (hw hΩ hc)
     (zero : ∀ a, ¬ M.mem a z) (src : Smdl_d I c X R) (tr : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X ω) (κX : M.mem κ X) (JX : M.mem J X)
     (kx : (smdl_structure_l I (R := R) src.2.1).Models KP)
@@ -90,7 +90,7 @@ theorem co_short_archive_hc_l {ω Ω z c X R κ J HC P L C : M.Domain}
       (∀ j : Fin 10, M.mem ([α,T,Q,G,H,i,b,B,S,f].get j) HC) ∧ ∀ j, M.mem (a j) HC := by
   obtain_dep ⟨α,T,Q,G,H,i,b,B,S,f,aΩ,last,diag,lin,root,steps,limits,ib,mdl,desc,small⟩ :=
     co_hc_short_bad_l CM hw hΩ hc zero src tr count κX JX kx th un bad
-  obtain_dep ⟨d,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ d, id := ⟪idₛ(ω)⟫ using I
   have ow := hw.isOrdinal kp
   have wΩ := (hΩ.2 ω ow).mpr ⟨d,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,d,id.1⟩ hΩ
@@ -143,7 +143,7 @@ local_alias "I" => kp_pair_l kp
 local_alias "J" => kp_pair_l kq
 
 /-- 有限程序的整套语法表遗传可数。使用程序字母的实际乘积及每个程序的实际函数图。 -/
-theorem co_iter_syntax_hc_l {ω Ω HC P L C : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_iter_syntax_hc_l {ω Ω HC P L C} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω HC)
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
     (codes : Scode_d I ω C) : M.mem L HC ∧ M.mem C HC := by
@@ -165,7 +165,7 @@ variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
 include ei ef
 
 /-- 整份有界档案跨成员满包含双向保持，含所有后继证书及完整下降图。 -/
-private theorem co_short_check_image_l (a : Fin 17 → N.Domain) (b : Fin 6 → N.Domain) (z : N.Domain) :
+private theoremₛ co_short_check_image_l (a : Fin 17 → N.Domain) (b : Fin 6 → N.Domain) (z : N.Domain) :
     Co_short_check_d kq a b ↔ Co_short_check_d kp (fun i => e (a i)) (fun i => e (b i)) := by
   let v : Fin 17 → Term (17 + 6) := fun i => .bound (Fin.castAdd 6 i)
   let w : Fin 6 → Term (17 + 6) := fun i => .bound (Fin.natAdd 17 i)
@@ -178,7 +178,7 @@ private theorem co_short_check_image_l (a : Fin 17 → N.Domain) (b : Fin 6 → 
   exact left.symm.trans ((delta0_image_l e ei ef (co_short_check_delta_l v w) ρ).trans right)
 
 /-- 外层可迭代性向内保持。较小背景的每份原历史都随实际超幂与入腿一起送到外层。 -/
-theorem co_iterable_reflect_l {ω Ω z c X R κ U : N.Domain}
+theoremₛ co_iterable_reflect_l {ω Ω z c X R κ U}
     (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω)) (src : Smdl_d J c X R)
     (kx : (smdl_structure_l J (R := R) src.2.1).Models KP)
     (it : Co_iterable_d Z (e ω) (e Ω) (e z) (e c) (e κ) (e U)) :
@@ -195,13 +195,13 @@ theorem co_iterable_reflect_l {ω Ω z c X R κ U : N.Domain}
   exact Subrelation.wf (fun h => (rel _ _).mp h) (InvImage.wf f good)
 
 /-- 母模型中的可数坏前缀经共同 HC 和有界档案送回内模型，因而反证绝对性。 -/
-theorem co_iterable_absolute_l {ω Ω z c X R κ U : N.Domain}
-    (wf : WellFounded M.mem) (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
+theoremₛ co_iterable_absolute_l {ω Ω z c X R κ U}
+    (wf : WellFounded M.mem) (hw hw')
     (hΩ : M.IsHartogsNumber I (e Ω) (e ω))
     (cover : ∀ x, Hmem_d I (e Ω) x → ∃ a, e a = x)
-    (zero : ∀ a, ¬ N.mem a z) (src : Smdl_d J c X R) (tr : N.TransitiveSet X)
+    (zero : ∀ a, ¬ N.mem a z) (src) (tr : N.TransitiveSet X)
     (count : N.CardinalLessOrEqual J X ω) (κX : N.mem κ X) (UX : N.mem U X)
-    (kx : (smdl_structure_l J (R := R) src.2.1).Models KP)
+    (kx)
     (th : Sc_theory_d I (e ω) (e X) (e R)) (un : Sc_uniform_d I (e ω) (e X) (e R) (e κ)) :
     Co_iterable_d W ω Ω z c κ U ↔ Co_iterable_d Z (e ω) (e Ω) (e z) (e c) (e κ) (e U) := by
   refine ⟨?_,by balance [co_iterable_reflect_l]⟩
@@ -218,13 +218,13 @@ theorem co_iterable_absolute_l {ω Ω z c X R κ U : N.Domain}
   obtain_dep ⟨n,num⟩ := count
   have cnt : M.CardinalLessOrEqual I (e X) (e ω) :=
     ⟨e n,image_injection_l (hEN := Z.1) (hPN := KP.exists_pair kp) e ei ef num⟩
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l kq ω ω
-  obtain_dep ⟨L,letters⟩ := KP.kprod_exists_l kq ω P
+  obtainₛ P, prod := ⟪ω ×ₖ ω⟫
+  obtainₛ L, letters := ⟪ω ×ₖ P⟫
   obtain_dep ⟨C,code⟩ := scode_exists_l J W hw
   have move {A B D : N.Domain} (h : N.IsCartesianProduct J A B D) :=
     image_product_l (hEM := W.1) (hPM := KP.exists_pair kq) (hEN := Z.1) (hPN := KP.exists_pair kp) e ei ef h
   have code' := Internal.image_scode_l e ei ef W Z hw hw' code
-  obtain_dep ⟨F,id⟩ := ZF.exists_identityBijection Z I (e ω)
+  obtainₛ F, id := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ.2 (e ω) (hw'.isOrdinal kp)).mpr ⟨F,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw' ⟨ZF.omega_cardinal_l I Z hw',F,id.1⟩ hΩ
   obtain_dep ⟨HC,hc⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -264,7 +264,7 @@ local_alias "J₀" => kp_pair_l (ZF.modelsKP W₀)
 omit ei ef in
 /-- 同一第一不可数序数上的普通可迭代性在母背景与实际 L(ℝ) 中一致。
     根所需的分离运算和统一化只在外层验证一次。 -/
-theorem co_iterable_lr_l {ω Ω : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ co_iterable_lr_l {ω Ω} (wf hw)
     (hΩ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) Ω ω) :
     ∃ w k : (L).Domain, w.val = ω ∧ k.val = Ω ∧ (L).IsOmega w ∧ (L).IsHartogsNumber J₀ k w ∧
       ∀ {z c X R κ U : (L).Domain},

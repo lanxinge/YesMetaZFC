@@ -10,7 +10,7 @@ open Logic FirstOrder
 set_option autoImplicit false
 universe u v w z
 
-theorem candidate_sat_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol}
+theoremₛ candidate_sat_m {σ : Signature.{u, v, w}} {s : σ.SortSymbol}
     {Δ : SortContext σ} {ℳ : Structure.{u, v, w, z} σ}
     (η : Env ℳ [] Δ) (n : ℳ.Carrier s)
     (φ : OpenFormula σ (s :: Δ)) (R : OpenFormula σ (s :: s :: Δ)) :

@@ -15,8 +15,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 在指定支撑上读取原常值箭头，不改变原超幂的常值图或坍塌图。 -/
-theorem ep_value_constant_l (hZ : M.Models ZF)
-    {ω κ K L X R F J O Z A p T V q C W e i j n D a x y : M.Domain}
+theoremₛ ep_value_constant_l (hZ : M.Models ZF)
+    {ω κ K L X R F J O Z A p T V q C W e i j n D a x y}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZ)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d (kp_pair_l (ZF.modelsKP hZ)) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
     (constants : Ep_constants_d X q i) (comp : It_comp_d i e j)
@@ -35,13 +35,13 @@ theorem ep_value_constant_l (hZ : M.Models ZF)
     fc fc' fv ⟨u, B', pair, hfB, huH⟩
   exact_pack ⟨f, hf, ff, fc, H, fv, eq.symm ▸ hHy⟩
 
-theorem ep_value_apply_l {ω κ K L X R F J O Z A p T V q c C W d N S e i j a f x f' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ ep_value_apply_l {ω κ K L X R F J O Z A p T V q c C W d N S e i j a f x f'}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family)
     (coherent : Ec_source_d I ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
+    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit)
     (model : Smdl_d I c C W) (hN : M.TransitiveSet N) (target : Smem_d I d N S)
     (he : Smap_d I ω c d C N e) (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
-    (constants : Ep_constants_d X q i) (comp : It_comp_d i e j)
+    (constants comp)
     (image : Rd_entry_d f f' j) (value : Ep_value_d q e a f x) : Rd_entry_d a x f' := by
   obtain_dep ⟨E, rep, hEx⟩ := value
   have value : Ep_value_d q e a f x := ⟨E, rep, hEx⟩

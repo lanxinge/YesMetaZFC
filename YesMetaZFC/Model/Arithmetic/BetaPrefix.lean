@@ -12,7 +12,7 @@ universe u v w z
 variable {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
 variable {ℳ : Structure.{u, v, w, z} σ}
 
-theorem prefix_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ)
+theoremₛ prefix_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ)
     (n c j : ℳ.Carrier s)
     (L E : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (D V : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)

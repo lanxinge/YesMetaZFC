@@ -12,8 +12,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem generic_coordinate_l {B R z i X Y b : M.Domain} (O : Cond_order_d M B R z)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hb : G b)
+theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
+    {G} (generic : Generic_d M B R z G) (hb : G b)
     (blocks : ∀ p, G p → M.IsSetFunction I p)
     (rows : ∀ p, G p → ∃ s, Entry_d M i s p)
     (pfn : ∀ p, G p → ∀ s, Entry_d M i s p → Pfn_d I X Y s)
@@ -37,31 +37,31 @@ theorem generic_coordinate_l {B R z i X Y b : M.Domain} (O : Cond_order_d M B R 
     apply (image_entries_l e full (blocks p hp).1 (e i) y).trans
     exact ⟨fun ⟨a,s,edge,eq,ey⟩ => ⟨s,inj eq ▸ edge,ey⟩,
       fun ⟨s,edge,eq⟩ => ⟨i,s,edge,rfl,eq⟩⟩
-  let ρ : Env E 1 := ⟨fun _ => e i,fun _ => e i⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 2) .newest (.bound 1) }
-  have sat p s : φ.denote ρ p s ↔ Entry_d E (e i) s p := readₛ entry_sat_l E hE.1 ..
-  obtain ⟨V,members⟩ := ZF.exists_functionalImageOn hE φ ρ U (fun p hp => by
+  obtainₛ V, members := ⟪p ∈ (U : E.Domain) ↦ s | Entry_d(⌜e i⌝ₛ, s, p)⟫
+  case total =>
+    intro p hp
     obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
     obtain_dep ⟨s,edge⟩ := rows q hq
-    exact ⟨e s,(sat (e q) (e s)).mpr ((row q hq (e s)).mpr ⟨s,edge,rfl⟩)⟩) (by
+    exact ⟨e s,((row q hq (e s)).mpr ⟨s,edge,rfl⟩)⟩
+  case unique =>
     intro p hp s t hs ht
     obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
-    obtain ⟨a,ia,rfl⟩ := (row q hq s).mp ((sat (e q) s).mp hs)
-    obtain ⟨c,ic,rfl⟩ := (row q hq t).mp ((sat (e q) t).mp ht)
-    exact congrArg e ((blocks q hq).2 i a c ia ic))
-  obtain_dep ⟨f,union⟩ := KP.exists_union (ZF.modelsKP hE) V
+    obtain ⟨a,ia,rfl⟩ := (row q hq s).mp hs
+    obtain ⟨c,ic,rfl⟩ := (row q hq t).mp ht
+    exact congrArg e ((blocks q hq).2 i a c ia ic)
+  obtainₛ f, union := ⟪⋃V⟫
   have mem x : E.mem x f ↔ ∃ p, G p ∧ ∃ s a, Entry_d M i s p ∧ M.mem a s ∧ e a = x := by
     constructor
     · intro hx
       obtain_dep ⟨s,hs,hxs⟩ := (union x).mp hx
       obtain_dep ⟨p,hp,ps⟩ := (members s).mp hs
       obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
-      obtain ⟨t,it,rfl⟩ := (row q hq s).mp ((sat (e q) s).mp ps)
+      obtain ⟨t,it,rfl⟩ := (row q hq s).mp ps
       obtain_dep ⟨a,ha,eq⟩ := (full t x).mp hxs
       exact_pack ⟨q,hq,t,a,it,ha,eq⟩
     · rintro ⟨p,hp,s,a,is,ha,rfl⟩
       exact (union (e a)).mpr ⟨e s,(members (e s)).mpr ⟨e p,
-        (accepted (e p)).mpr ⟨p,hp,rfl⟩,(sat (e p) (e s)).mpr ((row p hp (e s)).mpr ⟨s,is,rfl⟩)⟩,
+        (accepted (e p)).mpr ⟨p,hp,rfl⟩,((row p hp (e s)).mpr ⟨s,is,rfl⟩)⟩,
         (full s (e a)).mpr ⟨a,ha,rfl⟩⟩
   have graph x y : Entry_d E x y f ↔ ∃ p, G p ∧ ∃ s a c,
       Entry_d M i s p ∧ Entry_d M a c s ∧ e a = x ∧ e c = y := by

@@ -17,30 +17,20 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在正集载体 Q 上构造理想商偏序：强条件在左（p ⊆ q 即 p ≤ q）。 -/
-theorem id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
+theoremₛ id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
     (∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q) ∧
     Cond_order_d M Q R Q ∧ (∀ v, M.mem v R → ∃ p q, KPair_d M v p q) := by
-  obtain_dep ⟨B,prod⟩ := KP.kprod_exists_l hKP Q Q
-  let ψ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.subset (.bound 1) .newest)))
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.atom ..))) }
-  let ρ : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
-  have read p : ψ.toUnarySchema.denote ρ p ↔
-      ∃ a, M.mem a Q ∧ ∃ b, M.mem b Q ∧ KPair_d M p a b ∧ M.MemberSubset a b := by
-    simp only [ψ,ρ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l hKP.1,Formula.satisfies_subset_iff]
-    rfl
-  obtain_dep ⟨R,sep⟩ := KP.separation_exists_d hKP ψ ρ B
+  obtainₛ B, prod := ⟪Q ×ₖ Q⟫
+  obtainₛ R, sep := ⟪p ∈ B | ∃ a ∈ Q, ∃ b ∈ Q, kpair0_sat_l(p, a, b) ∧ a ⊆ b⟫ via₀ hKP
   have hr p q : Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q := by
     constructor
     · rintro ⟨r,pr,hr⟩
-      obtain_dep ⟨a,ha,b,hb,ab,sub⟩ := (read r).mp ((sep r).mp hr).2
+      obtain_dep ⟨a,ha,b,hb,ab,sub⟩ := ((sep r).mp hr).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pr ab
       exact ⟨ha,hb,sub⟩
     · rintro ⟨hp,hq,pq⟩
       obtain_dep ⟨r,pr⟩ := (kp_pair_l hKP).total p q
-      exact ⟨r,pr,(sep r).mpr ⟨(prod r).mpr ⟨p,hp,q,hq,pr⟩,(read r).mpr ⟨p,hp,q,hq,pr,pq⟩⟩⟩
+      exact ⟨r,pr,(sep r).mpr ⟨(prod r).mpr ⟨p,hp,q,hq,pr⟩,⟨p,hp,q,hq,pr,pq⟩⟩⟩
   refine ⟨R, hr, ⟨fun p hp => (hr p p).mpr ⟨hp, hp, fun _ h => h⟩,
     fun p q r hp _ hr' hpq hqr => (hr p r).mpr ⟨hp, hr', fun x hx =>
       ((hr q r).mp hqr).2.2 x (((hr p q).mp hpq).2.2 x hx)⟩,
@@ -48,7 +38,7 @@ theorem id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
       obtain_dep ⟨p,_,q,_,pq⟩ := (prod r).mp ((sep r).mp hr).1
       exact ⟨p,q,pq⟩⟩
 
-theorem id_below_iff_l (hKP : M.Models KP) {Q R p q : M.Domain}
+theoremₛ id_below_iff_l (hKP) {Q R p q}
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
     (hp : M.mem p Q) : Below_d M Q R Q q p ↔ M.mem q Q ∧ M.MemberSubset q p := by
   constructor
@@ -57,9 +47,9 @@ theorem id_below_iff_l (hKP : M.Models KP) {Q R p q : M.Domain}
   · rintro ⟨hq, hqp⟩
     exact ⟨hq, fun he => KP.mem_irrefl_d hKP Q (he ▸ hq), (hR q p).mpr ⟨hq, hp, hqp⟩⟩
 
-theorem id_cmp_iff_inter_pos_l (hZF : M.Models ZF) {D J Q R A B : M.Domain}
+theoremₛ id_cmp_iff_inter_pos_l (hZF : M.Models ZF) {D J Q R A B}
     (hId : Id_ideal_d D J) (hQ : Id_pos_carrier_d D J Q)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
+    (hR)
     (hA : M.mem A Q) (hB : M.mem B Q) :
     Cmp_d M Q R Q A B ↔ ∀ C, (∀ x, M.mem x C ↔ M.mem x A ∧ M.mem x B) → M.mem C Q := by
   have hKP := ZF.modelsKP hZF
@@ -70,19 +60,17 @@ theorem id_cmp_iff_inter_pos_l (hZF : M.Models ZF) {D J Q R A B : M.Domain}
     refine (hQ C).mpr ⟨fun x hx => ((hQ A).mp hA).1 x ((hC x).mp hx).1, fun hCJ => ?_⟩
     exact ((hQ C₀).mp hC₀Q).2 (hId.1.2.2.1 C C₀ hCJ fun x hx => (hC x).mpr ⟨hCA x hx, hCB x hx⟩)
   · intro hall
-    obtain_dep ⟨C, hC⟩ := KP.intersection_exists_d hKP A B
+    obtainₛ C, hC := ⟪z ∈ A | z ∈ B⟫
     have hCQ := hall C hC
     exact ⟨C, (id_below_iff_l hKP hR hA).mpr ⟨hCQ, fun x hx => ((hC x).mp hx).1⟩,
       (hR C B).mpr ⟨hCQ, hB, fun x hx => ((hC x).mp hx).2⟩⟩
 
-theorem id_cmp_exists_inter_l (hZF : M.Models ZF) {D J Q R A B : M.Domain}
-    (hId : Id_ideal_d D J) (hQ : Id_pos_carrier_d D J Q)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (hA : M.mem A Q) (hB : M.mem B Q) :
+theoremₛ id_cmp_exists_inter_l (hZF) {D J Q R A B}
+    (hId hQ hR hA hB) :
     Cmp_d M Q R Q A B ↔ ∃ C, (∀ x, M.mem x C ↔ M.mem x A ∧ M.mem x B) ∧ M.mem C Q := by
   constructor
   · intro hcmp
-    obtain_dep ⟨C, hC⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) A B
+    obtainₛ C, hC := ⟪z ∈ A | z ∈ B⟫
     exact ⟨C, hC, (id_cmp_iff_inter_pos_l hZF hId hQ hR hA hB).mp hcmp C hC⟩
   · rintro ⟨C, hC, hCQ⟩
     exact ⟨C, (id_below_iff_l (ZF.modelsKP hZF) hR hA).mpr ⟨hCQ, fun x hx => ((hC x).mp hx).1⟩,
@@ -94,7 +82,7 @@ set_predicate Id_part_d / id_part_m (D J S W) in M :=
     C ⊆ A' ∧ C ⊆ B) → Formula.satisfies_extensionalEq_iff_eq(A', B)) ∧ ∀ B', Id_pos_d(D, J, B') → B' ⊆ S →
     ∃ A'' C', A'' ∈ W ∧ Id_pos_d(D, J, C') ∧ C' ⊆ A'' ∧ C' ⊆ B'⟫
 
-theorem Id_part_d.unique_parent_l {D J S W C A₁ A₂ : M.Domain}
+theoremₛ Id_part_d.unique_parent_l {D J S W C A₁ A₂}
     (hW : Id_part_d D J S W) (hC : Id_pos_d D J C)
     (hA₁ : M.mem A₁ W) (hA₂ : M.mem A₂ W)
     (hCA₁ : M.MemberSubset C A₁) (hCA₂ : M.MemberSubset C A₂) : A₁ = A₂ :=
@@ -102,22 +90,12 @@ theorem Id_part_d.unique_parent_l {D J S W C A₁ A₂ : M.Domain}
 
 section PureZF
 
-theorem id_generic_meets_part_l (hZF : M.Models ZF) {D J Q R S W : M.Domain}
-    {U : M.Domain → Prop} (hQ : Id_pos_carrier_d D J Q)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (hU : Generic_d M Q R Q U) (hUS : U S) (hW : Id_part_d D J S W) :
+theoremₛ id_generic_meets_part_l (hZF) ..
+    {U} (hQ hR)
+    (hU : Generic_d M Q R Q U) (hUS : U S) (hW) :
     ∃ A, M.mem A W ∧ U A ∧ ∀ B, M.mem B W → U B → B = A := by
   have hKP := ZF.modelsKP hZF
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
-    (Formula.subset (.bound 1) .newest)) }
-  obtain_dep ⟨EW, hEW⟩ := ZF.separation_exists_d hZF φ
-    ((⟨Fin.elim0, fun _ => W⟩ : Env M 0).push W) Q
-  have specEW q : M.mem q EW ↔ M.mem q Q ∧ ∃ A, M.mem A W ∧ M.MemberSubset q A := by
-    refine (hEW q).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
-      Term.eval_bound_one_push, Term.eval_bound_two_push]
-    rfl
+  obtainₛ EW, specEW := ⟪q ∈ Q | ∃ A ∈ W, q ⊆ A⟫
   have hSQ := (hU.proper S hUS).1
   have hdense : Dense_d M Q R Q (fun q => M.mem q EW) S := by
     intro q hqS
@@ -134,10 +112,8 @@ theorem id_generic_meets_part_l (hZF : M.Models ZF) {D J Q R S W : M.Domain}
   have hrQ := (hU.proper r hrU).1
   balance [hW.unique_parent_l, Iff.mp, hQ, ((hR r B).mp hrB).2.2, ((hR r A).mp hrA).2.2]
 
-theorem id_generic_decides_l (hKP : M.Models KP) {D J Q R A B : M.Domain}
-    {U : M.Domain → Prop} (hId : Id_ideal_d D J) (hQ : Id_pos_carrier_d D J Q)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (hU : Generic_d M Q R Q U) (hAD : M.MemberSubset A D)
+theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
+    {U} (hId hQ hR hU) (hAD : M.MemberSubset A D)
     (hB : ∀ x, M.mem x B ↔ M.mem x D ∧ ¬ M.mem x A) :
     U A ↔ ¬ U B := by
   classical
@@ -152,23 +128,14 @@ theorem id_generic_decides_l (hKP : M.Models KP) {D J Q R A B : M.Domain}
   · intro hnUB
     obtain ⟨p₀, hp₀⟩ := hU.inhabited
     have hp₀Q := (hU.proper p₀ hp₀).1
-    let φ : Delta0UnarySchema 2 := {
-      code := closedₛ .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
-      delta0 := deltaₛ .disj (.atom ..) (.atom ..) }
-    obtain_dep ⟨EA, hEA⟩ := KP.separation_exists_d hKP φ
-      (((⟨Fin.elim0, fun _ => A⟩ : Env M 0).push A).push B) Q
-    have specEA C : M.mem C EA ↔ M.mem C Q ∧ (M.MemberSubset C A ∨ M.MemberSubset C B) := by
-      refine (hEA C).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φ, Formula.satisfies_disj_iff, Formula.satisfies_subset_iff,
-        Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push]
-      rfl
+    obtainₛ EA, specEA := ⟪C ∈ Q | (C ⊆ A ∨ C ⊆ B)⟫ via₀ hKP
     have hdense : Dense_d M Q R Q (fun C => M.mem C EA) p₀ := by
       intro q hqp₀
       obtain_dep ⟨hqQ, _⟩ := (id_below_iff_l hKP hR hp₀Q).mp hqp₀
-      obtain_dep ⟨qA, hqA⟩ := KP.intersection_exists_d hKP q A
+      obtainₛ qA, hqA := ⟪z ∈ q | z ∈ A⟫
       have hqAD : M.MemberSubset qA D := fun x hx => hAD x ((hqA x).mp hx).2
       by_cases hApos : M.mem qA J
-      · obtain_dep ⟨qB, hqB⟩ := KP.difference_exists_d hKP A q
+      · obtainₛ qB, hqB := ⟪z ∈ q | z ∉ A⟫
         have hqBD : M.MemberSubset qB D := fun x hx => ((hQ q).mp hqQ).1 x ((hqB x).mp hx).1
         have hnB : ¬ M.mem qB J := by
           intro hqBJ
@@ -196,24 +163,14 @@ theorem id_generic_decides_l (hKP : M.Models KP) {D J Q R A B : M.Domain}
       exact False.elim (hnUB (hU.upward C B hCU hBQ ((hR C B).mpr ⟨hCQ, hBQ, hCB⟩)))
 
 /-- 稠密性只在 A 以下使用，正规化在 KP 中完成。 -/
-theorem id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r : M.Domain}
-    {U : M.Domain → Prop} (hNorm : Id_normal_d κ J)
+theoremₛ id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r}
+    {U} (hNorm : Id_normal_d κ J)
     (hQ : Id_pos_carrier_d κ J Q)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (hU : Generic_d M Q R Q U) (hUA : U A)
+    (hR hU) (hUA : U A)
     (hr : Fn0_d A κ r) (hreg : ∀ a b, M.mem a A → Rd_entry_d a b r → M.mem b a) :
     ∃ b B, M.mem b κ ∧ U B ∧ M.MemberSubset B A ∧ ∀ a, M.mem a B → Rd_entry_d a b r := by
   have aq := (hU.proper A hUA).1
-  let ρ : Env M 2 := ⟨fun i => [κ,r].get i,fun _ => A⟩
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.forallMem (.bound 1)
-      (rd_entry0_m .newest (.bound 1) (.bound 4)))
-    delta0 := deltaₛ .existsMem _ (.forallMem _ (rd_entry0_delta_l ..)) }
-  have sat B : φ.toUnarySchema.denote ρ B ↔ ∃ b, M.mem b κ ∧ ∀ a, M.mem a B → Rd_entry_d a b r := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
-      rd_entry0_sat_l kp.1,Definitional.Term.eval_newest]
-    rfl
-  obtain_dep ⟨E,sep⟩ := KP.separation_exists_d kp φ ρ Q
+  obtainₛ E, sep := ⟪B ∈ Q | ∃ b ∈ κ, ∀ a ∈ B, rd_entry0_sat_l(a, b, r)⟫ via₀ kp
   have dense : Dense_d M Q R Q (fun p => M.mem p E) A := by
     intro q hq
     obtain_dep ⟨qq,qa⟩ := (id_below_iff_l kp hR aq).mp hq
@@ -232,17 +189,13 @@ theorem id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r : M.Domain}
       hreg a b (qa a aq) ((read a b).mp ((edges a b).mp ab).2))
     have bq := (hQ B).mpr Bpos
     exact ⟨B,(id_below_iff_l kp hR qq).mpr ⟨bq,fun a aB => ((fiber a).mp aB).1⟩,
-      (sep B).mpr ⟨bq,(sat B).mpr ⟨b,bκ,fun a aB => (read a b).mp ((edges a b).mp ((fiber a).mp aB).2).2⟩⟩⟩
+      (sep B).mpr ⟨bq,⟨b,bκ,fun a aB => (read a b).mp ((edges a b).mp ((fiber a).mp aB).2).2⟩⟩⟩
   obtain_dep ⟨B,bu,bE⟩ := hU.meets A hUA E dense
-  obtain_dep ⟨b,bκ,br⟩ := (sat B).mp ((sep B).mp bE).2
+  obtain_dep ⟨b,bκ,br⟩ := ((sep B).mp bE).2
   exact_pack ⟨b,B,bκ,bu,fun a aB => (hr.bound_l (br a aB)).1,br⟩
 
-theorem id_generic_normal_l (hZF : M.Models ZF) {κ J Q R A r : M.Domain}
-    {U : M.Domain → Prop} (_hId : Id_ideal_d κ J) (hNorm : Id_normal_d κ J)
-    (hQ : Id_pos_carrier_d κ J Q)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (hU : Generic_d M Q R Q U) (hUA : U A)
-    (hr : Fn0_d A κ r) (hreg : ∀ a b, M.mem a A → Rd_entry_d a b r → M.mem b a) :
+theoremₛ id_generic_normal_l (hZF) {κ J Q R A r}
+    {U} (_hId : Id_ideal_d κ J) (hNorm hQ hR hU hUA hr hreg) :
     ∃ b B, M.mem b κ ∧ U B ∧ M.MemberSubset B A ∧ ∀ a, M.mem a B → Rd_entry_d a b r := by
   balance [id_generic_normal_kp_l, ZF.modelsKP]
 
@@ -270,12 +223,12 @@ end
 
 /-- 沿实际内部序数枚举扫描稠密集：在 S 下且与此前所取各项不相容时保留。
     递归图落在 α×{0,1} 的幂集中；分割由同一图在 E 上分离得到。 -/
-theorem id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {D J Q S E α f : M.Domain}
+theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {D J Q S E α f}
     (oa : M.IsOrdinal α)
     (ff : M.IsSetFunctionFromTo (kp_pair_l kp) f α E)
     (onto : M.IsSetSurjectiveOnto (kp_pair_l kp) f α E)
-    (hQ : Id_pos_carrier_d D J Q) (hS : M.mem S Q)
+    (hQ) (hS : M.mem S Q)
     (sub : M.MemberSubset E Q)
     (dense : ∀ B, M.mem B Q → M.MemberSubset B S → ∃ a, M.mem a E ∧ M.MemberSubset a B) :
     ∃ W, M.MemberSubset W E ∧ Id_part_d D J S W := by
@@ -293,11 +246,11 @@ theorem id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     intro A _ h
     obtain_dep ⟨i,hi,least⟩ := KP.mem_minimal_exists_d kp h
     exact ⟨i,hi,fun j hj e => least j hj ((rel j i).mp e).2.2⟩
-  obtain_dep ⟨o,ho⟩ := KP.exists_empty kp
-  obtain_dep ⟨u,su⟩ := KP.exists_singleton kp o
-  obtain_dep ⟨B,hB⟩ := KP.exists_pair kp o u
+  obtainₛ o, ho := ⟪∅[M]⟫
+  obtainₛ u, su := ⟪{o}⟫
+  obtainₛ B, hB := ⟪{o, u}⟫
   have ne : o ≠ u := fun h => ho o (h.symm ▸ (su o).mpr rfl)
-  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp α B
+  obtainₛ P, hP := ⟪α ×ₖ B⟫
   obtain_dep ⟨K,hK⟩ := power P
   let ρ : Env M 6 := ⟨fun n => [α,Q,f,S,o,u].get n,fun _ => o⟩
   let ψ : BinarySchema 7 := {
@@ -337,11 +290,7 @@ theorem id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     refine ⟨?_,fun h => ⟨a,ia,h.1,h.2⟩⟩
     rintro ⟨b,ib,h⟩
     exact (ff.1.2 i b a ib ia) ▸ h
-  let η : Env M 4 := ⟨fun n => [α,f,G,u].get n,fun _ => o⟩
-  let χ : UnarySchema 4 := { code := closedₛ part_selected_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  obtain_dep ⟨W,hW⟩ := sep χ η E
-  have sel a : M.mem a W ↔ M.mem a E ∧ ∃ i, M.mem i α ∧ Rd_entry_d i a f ∧ Rd_entry_d i u G :=
-    (hW a).trans (and_congr_right (fun _ => readₛ part_selected_sat_l kp.1 (η.push a) ..))
+  obtainₛ W, sel := ⟪a ∈ E | ∃ i ∈ α, Rd_entry_d(i, a, f) ∧ Rd_entry_d(i, u, G)⟫ via sep
   have low : M.MemberSubset W E := fun a ha => ((sel a).mp ha).1
   have neq {i j a b c} (hi : M.mem i α) (ji : M.mem j i) (jb : Rd_entry_d j b f)
       (ja : Rd_entry_d j u G) (ia : Rd_entry_d i a f) (ig : Rd_entry_d i u G)

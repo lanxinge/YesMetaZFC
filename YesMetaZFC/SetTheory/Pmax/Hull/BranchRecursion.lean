@@ -18,7 +18,7 @@ private set_predicate Cl_recursion_domain_d / cl_recursion_domain_m (Y F t) in M
 
 /-- 有界高度的类树分支模式足以执行依赖整个旧前缀的可定义递归。
     分支是模型内集合，其并给出递归图。用实际值域将定义域的检验限制为有界公式。 -/
-theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
+theoremₛ cl_branch_recursive_l {n} {Ω}
     (lim : M.IsLimitOrdinal Ω) (branch : Mb_branch_schema_d M Ω)
     (φ : BinarySchema n) (ρ : Env M n)
     (step : ∀ i F, M.mem i Ω → M.IsRecursiveSequence I (φ.denote ρ) F i → ∃ y, φ.denote ρ F y) :
@@ -58,7 +58,7 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
       · exact ext f.1.2.1 g.1.2.1 ((hSat F i).mp hF) ((hSat G i).mp hG) ((rSat F G).mp fg)
       · exact (ext g.1.2.1 f.1.2.1 ((hSat G i).mp hG) ((hSat F i).mp hF) ((rSat G F).mp gf)).symm
   obtain_dep ⟨B,b⟩ := branch T R H η levels
-  obtain_dep ⟨F,union⟩ := KP.exists_union K B
+  obtainₛ F, union := ⟪⋃B⟫
   have state {s : M.Domain} (hs : M.mem s B) := (tSat s).mp (b.1 s hs)
   have incl {s : M.Domain} (hs : M.mem s B) : M.MemberSubset s F := fun p hp => (union p).mpr ⟨s,hs,hp⟩
   have own {t a : M.Domain} (ta : Rd_entry_d t a F) : ∃ s, M.mem s B ∧ Rd_entry_d t a s := by
@@ -84,21 +84,14 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
       · obtain_dep ⟨p,hp,pu⟩ := tu
         exact srun.1.2.1.2 t a c ts ⟨p,hp,(rSat u s).mp us p pu⟩
   obtain_dep ⟨Y,range⟩ := rd_fun_exists_l K .range F F F
-  let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ cl_recursion_domain_m (.bound 1) (.bound 2) .newest
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let σ : Env M 2 := ⟨Fin.cases Y (fun _ => F),fun _ => F⟩
-  have sat t : ψ.toUnarySchema.denote σ t ↔ ∃ a, Rd_entry_d t a F := by
-    simp only [schema_read, ψ]
-    exact (cl_recursion_domain_sat_l K.1 ..).trans ⟨fun ⟨a,_,ta⟩ => ⟨a,ta⟩,
-      fun ⟨a,ta⟩ => ⟨a,(range a).mpr ⟨t,ta⟩,ta⟩⟩
-  obtain ⟨α,cut⟩ := KP.separation_exists_d K ψ σ Ω
+  obtainₛ α, cut := ⟪t ∈ Ω | ∃ a ∈ Y, rd_entry0_sat_l(t, a, F)⟫ via₀ K
   have bounded {t a : M.Domain} (ta : Rd_entry_d t a F) : M.mem t Ω := by
     obtain_dep ⟨s,sB,ts⟩ := own ta
     obtain_dep ⟨i,iΩ,srun⟩ := state sB
     exact lim.1.transitive i iΩ t ((srun.1.2.2 t).mpr ⟨a,ts⟩)
   have read t : M.mem t α ↔ ∃ a, Rd_entry_d t a F :=
-    (cut t).trans ⟨fun h => (sat t).mp h.2,fun ⟨a,ta⟩ => ⟨bounded ta,(sat t).mpr ⟨a,ta⟩⟩⟩
+    (cut t).trans ⟨fun ⟨_, a, _, ta⟩ => ⟨a, ta⟩,
+      fun ⟨a, ta⟩ => ⟨bounded ta, a, (range a).mpr ⟨t, ta⟩, ta⟩⟩
   have oa : M.IsOrdinal α := KP.ordinal_of_transitive_l K (fun t ht x xt => by
     obtain_dep ⟨a,ta⟩ := (read t).mp ht
     obtain_dep ⟨s,sB,ts⟩ := own ta
@@ -117,7 +110,7 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
     exact fn.2 x p y (lifts sB px) xy ▸ px
   rcases oa.trichotomy K.1 lim.1 (KP.difference_exists_d K) (KP.intersection_exists_d K α Ω) with eq | hi | gt
   · exact ⟨F,K.1.eq_of_same_members α Ω eq ▸ run⟩
-  · obtain ⟨β,hβ⟩ := KP.exists_successor K α
+  · obtainₛ β, hβ := ⟪succₛ(α)⟫
     have βΩ : M.mem β Ω := by
       obtain_dep ⟨γ,gΩ,ag⟩ := lim.2.2 α hi
       have sub : M.MemberSubset β γ := fun t ht => ((hβ t).mp ht).elim
@@ -159,9 +152,8 @@ private set_predicate Cl_collect_pullback_d / cl_collect_pullback_m (X Y Ω g H 
 
 /-- 对能单射进高度界的任意指标集，类树分支给出实际收集和选择函数。
     沿单射编号递归，在未使用的编号上写固定值，再按原编号拉回整张函数图。 -/
-theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
-    (lim : M.IsLimitOrdinal Ω) (branch : Mb_branch_schema_d M Ω)
-    (φ : BinarySchema n) (ρ : Env M n) (small : M.CardinalLessOrEqual I X Ω)
+theoremₛ cl_branch_collect_choice_l .. {Ω X}
+    (lim branch φ ρ) (small : M.CardinalLessOrEqual I X Ω)
     (total : ∀ x, M.mem x X → ∃ y, φ.denote ρ x y) :
     ∃ Y F, M.IsSetFunctionFromTo I F X Y ∧ ∀ x y, Rd_entry_d x y F → φ.denote ρ x y := by
   classical
@@ -192,19 +184,14 @@ theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
     · exact ig.2 z x i zi xi ▸ hy
     · exact (none ⟨x,xi⟩).elim
   obtain_dep ⟨Y,range⟩ := rd_fun_exists_l K .range H H H
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l K X Y
-  let χ : Delta0UnarySchema 5 := {
-    code := closedₛ cl_collect_pullback_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
-  let σ : Env M 5 := ⟨fun i => [X,Y,Ω,g,H].get i,fun _ => Ω⟩
-  have sat p : χ.toUnarySchema.denote σ p ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y ∧
-      ∃ i, M.mem i Ω ∧ Rd_entry_d x i g ∧ Rd_entry_d i y H := readₛ cl_collect_pullback_sat_l K.1 ..
-  obtain_dep ⟨F,cut⟩ := KP.separation_exists_d K χ σ P
+  obtainₛ P, prod := ⟪X ×ₖ Y⟫
+  obtainₛ F, cut := ⟪p ∈ P |
+    ∃ x ∈ X, ∃ y ∈ Y, kpair0_sat_l(p, x, y) ∧ ∃ i ∈ Ω,
+      rd_entry0_sat_l(x, i, g) ∧ rd_entry0_sat_l(i, y, H)⟫ via₀ K
   have edge x y : Rd_entry_d x y F ↔ ∃ i, Rd_entry_d x i g ∧ Rd_entry_d i y H := by
     constructor
     · rintro ⟨p,tag,pF⟩
-      obtain_dep ⟨x',_,y',_,tag',i,_,xi,iy⟩ := (sat p).mp ((cut p).mp pF).2
+      obtain_dep ⟨x',_,y',_,tag',i,_,xi,iy⟩ := ((cut p).mp pF).2
       obtain_dep ⟨ex,ey⟩ := kpair_injective_l M tag' tag
       exact ⟨i,ex ▸ xi,ey ▸ iy⟩
     · rintro ⟨i,xi,iy⟩
@@ -212,13 +199,13 @@ theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
       have xX := ig.1.input_mem_of_pairMember xi
       have yY := (range y).mpr ⟨i,iy⟩
       exact ⟨p,tag,(cut p).mpr ⟨(prod p).mpr ⟨x,xX,y,yY,tag⟩,
-        (sat p).mpr ⟨x,xX,y,yY,tag,i,ig.1.output_mem_of_pairMember xi,xi,iy⟩⟩⟩
+        ⟨x,xX,y,yY,tag,i,ig.1.output_mem_of_pairMember xi,xi,iy⟩⟩⟩
   have choose x (hx : M.mem x X) : ∃ y, M.mem y Y ∧ Rd_entry_d x y F := by
     obtain_dep ⟨i,hi,xi⟩ := ig.1.2.2 x hx
     obtain_dep ⟨y,iy⟩ := (run.1.2.2 i).mp hi
     exact ⟨y,(range y).mpr ⟨i,iy⟩,(edge x y).mpr ⟨i,xi,iy⟩⟩
   refine ⟨Y,F,⟨⟨fun p pF => ?_,fun x y z xy xz => ?_⟩,fun x => ?_,choose⟩,fun x y xy => ?_⟩
-  · obtain_dep ⟨x,_,y,_,tag,_,_,_⟩ := (sat p).mp ((cut p).mp pF).2
+  · obtain_dep ⟨x,_,y,_,tag,_,_,_⟩ := ((cut p).mp pF).2
     exact ⟨x,y,tag⟩
   · obtain_dep ⟨i,xi,iy⟩ := (edge x y).mp xy
     obtain_dep ⟨j,xj,jz⟩ := (edge x z).mp xz

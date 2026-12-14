@@ -26,7 +26,7 @@ noncomputable def step {P : Type u} {OrdinalValue : Type v} (E : P → P → Pro
 noncomputable def IsRankFunction {P : Type u} {OrdinalValue : Type v} (E : P → P → Prop) (operations : SuccessorSupremum.{u, v} OrdinalValue) (ρ : P → OrdinalValue) : Prop :=
   Recursion.SatisfiesEquation (step E operations) ρ
 /-- 秩函数定义直接展开为前驱秩后继的上确界方程。 -/
-theorem isRankFunction_iff
+theoremₛ isRankFunction_iff
     {P : Type u} {OrdinalValue : Type v}
     {E : P → P → Prop}
     {operations : SuccessorSupremum.{u, v} OrdinalValue}
@@ -45,15 +45,14 @@ noncomputable def functionOfWellFounded
     P → OrdinalValue :=
   Recursion.solve hE (step E operations)
 /-- 规范秩函数满足秩递归方程。 -/
-theorem functionOfWellFounded_isRankFunction
+theoremₛ functionOfWellFounded_isRankFunction
     {P : Type u} {OrdinalValue : Type v}
     {E : P → P → Prop} (hE : _root_.WellFounded E) (operations : SuccessorSupremum.{u, v} OrdinalValue) :
     IsRankFunction E operations (functionOfWellFounded hE operations) :=
   Recursion.solve_satisfiesEquation hE (step E operations)
 /-- 规范秩函数在每一点等于所有前驱秩后继的上确界。 -/
-theorem functionOfWellFounded_apply
-    {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : _root_.WellFounded E) (operations : SuccessorSupremum.{u, v} OrdinalValue) (current : P) :
+theoremₛ functionOfWellFounded_apply
+    .. (hE operations) (current : P) :
     functionOfWellFounded hE operations current =
       operations.supremum (fun predecessor :
             Recursion.Predecessor E current =>
@@ -61,10 +60,10 @@ theorem functionOfWellFounded_apply
   isRankFunction_iff.mp (functionOfWellFounded_isRankFunction hE operations)
     current
 /-- 任意满足方程的秩函数都等于规范秩函数。 -/
-theorem eq_functionOfWellFounded
-    {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : _root_.WellFounded E) (operations : SuccessorSupremum.{u, v} OrdinalValue)
-    {ρ : P → OrdinalValue} (hρ : IsRankFunction E operations ρ) :
+theoremₛ eq_functionOfWellFounded
+    .. {OrdinalValue}
+    {E} (hE operations)
+    {ρ} (hρ : IsRankFunction E operations ρ) :
     ρ = functionOfWellFounded hE operations :=
   Recursion.eq_of_satisfiesEquation hE (step E operations) hρ (functionOfWellFounded_isRankFunction hE operations)
 /-- 由纸面极小元定义确定的规范秩函数。 -/
@@ -74,30 +73,28 @@ noncomputable def function
     P → OrdinalValue :=
   functionOfWellFounded (wf_of_min_exists_l hE) operations
 /-- 纸面定义下的规范秩函数满足秩递归方程。 -/
-theorem function_isRankFunction
+theoremₛ function_isRankFunction
     {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : HasMinimalElements E) (operations : SuccessorSupremum.{u, v} OrdinalValue) :
+    {E : P → P → Prop} (hE : HasMinimalElements E) (operations) :
     IsRankFunction E operations (function hE operations) :=
   functionOfWellFounded_isRankFunction (wf_of_min_exists_l hE) operations
 /-- 纸面定义下的规范秩函数逐点满足上确界方程。 -/
-theorem function_apply
-    {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : HasMinimalElements E) (operations : SuccessorSupremum.{u, v} OrdinalValue) (current : P) :
+theoremₛ function_apply
+    .. {OrdinalValue}
+    {E} (hE operations current) :
     function hE operations current =
       operations.supremum (fun predecessor :
             Recursion.Predecessor E current =>
           operations.successor (function hE operations predecessor.1)) := by
   balance [functionOfWellFounded_apply]
 /-- 纸面定义下的任意秩函数都等于规范秩函数。 -/
-theorem eq_function
-    {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : HasMinimalElements E) (operations : SuccessorSupremum.{u, v} OrdinalValue)
-    {ρ : P → OrdinalValue} (hρ : IsRankFunction E operations ρ) :
+theoremₛ eq_function
+    .. (hE operations) (hρ) :
     ρ = function hE operations := by balance [eq_functionOfWellFounded]
 /-- Lean 良基关系具有唯一的秩函数。 -/
-theorem existsUnique_of_wellFounded
+theoremₛ existsUnique_of_wellFounded
     {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : _root_.WellFounded E) (operations : SuccessorSupremum.{u, v} OrdinalValue) :
+    {E : P → P → Prop} (hE : _root_.WellFounded E) (operations) :
     ∃ ρ,
       IsRankFunction E operations ρ ∧
         ∀ other, IsRankFunction E operations other →
@@ -108,9 +105,9 @@ theorem existsUnique_of_wellFounded
   intro other hOther
   balance [eq_functionOfWellFounded]
 /-- 纸面意义下的良基关系具有唯一的秩函数。 -/
-theorem existsUnique
+theoremₛ existsUnique
     {P : Type u} {OrdinalValue : Type v}
-    {E : P → P → Prop} (hE : HasMinimalElements E) (operations : SuccessorSupremum.{u, v} OrdinalValue) :
+    {E : P → P → Prop} (hE : HasMinimalElements E) (operations) :
     ∃ ρ,
       IsRankFunction E operations ρ ∧
         ∀ other, IsRankFunction E operations other →

@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullProjection
 import YesMetaZFC.SetTheory.Cumulative
 import YesMetaZFC.SetTheory.Card.Properties.Basic
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 完全 Jónsson 性的同一内部公式
 
@@ -28,16 +28,11 @@ set_predicate Fj_points_d / fj_points_m (κ V X A B) in M using I :=
   ⟪∀ Z, Z ∈ B ↔ Fj_point_d(κ, V, X, A, Z)⟫
 
 /-- 大点集本身是真实对象模型集合，不用新的集合存在性假设。 -/
-theorem fj_points_exists_l (hZF : M.Models ZF) (κ V X A : M.Domain) : ∃ B, Fj_points_d I κ V X A B := by
-  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF V
-  let ρ : Env M 4 := ⟨Fin.cases A (Fin.cases X (Fin.cases V (fun _ => κ))), fun _ => V⟩
-  let φ : UnarySchema 4 := {
-    code := closedₛ fj_point_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨B, sep⟩ := ZF.separation_exists_d hZF φ ρ Q
+theoremₛ fj_points_exists_l (hZF : M.Models ZF) (κ V X A : M.Domain) : ∃ B, Fj_points_d I κ V X A B := by
+  obtainₛ Q, power := ⟪𝒫(V)⟫
+  obtainₛ B, sep := ⟪Z ∈ Q | Fj_point_d(κ, V, X, A, Z)⟫ using I
   refine ⟨B, fun Z => (sep Z).trans ?_⟩
-  have sat : φ.denote ρ Z ↔ Fj_point_d I κ V X A Z := readₛ fj_point_sat_l I hZF.1 ..
-  exact (and_congr_right fun _ => sat).trans
-    ⟨And.right, fun h => ⟨(power Z).mpr h.1, h⟩⟩
+  exact ⟨And.right, fun h => ⟨(power Z).mpr h.1, h⟩⟩
 
 set_predicate Fj_positive_d / fj_positive_m (ω κ V X A) in M using I :=
   ⟪∃ T B, Fj_points_d(κ, V, X, A, B) ∧ stationary(ω, V, T, B)⟫

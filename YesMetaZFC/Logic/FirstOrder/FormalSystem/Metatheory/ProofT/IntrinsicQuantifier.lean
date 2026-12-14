@@ -21,7 +21,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 推导沿规范最新 free 槽提升，不要求调用方处理上下文重命名。 -/
-theorem fresh_context_weaken
+theoremₛ fresh_context_weaken
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -34,8 +34,8 @@ theorem fresh_context_weaken
     FirstOrder.Derives.free_renaming
       (T := T) (VariableRenaming.weaken SetSort.set) hFormula
 
-theorem instantiate_top_membership
-    {free : SetContext}
+theoremₛ instantiate_top_membership
+    {free}
     (bound witness : SetOpenTerm free) :
     Formula.instantiateTop witness
         (set_levy_bound.membership
@@ -55,13 +55,13 @@ theorem instantiate_top_membership
     Term.instantiateTop_weakenBound,
     Arguments.instantiateTop_nil]
 
-theorem bounded_exists_intro
+theoremₛ bounded_exists_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (bound : SetOpenTerm free)
+    (bound)
     (body : SetFormula [SetSort.set] free)
-    (witness : SetOpenTerm free)
+    (witness)
     (hBound : Γ ⊢ₘ[T] witness ∈ₘ bound)
     (hBody : Γ ⊢ₘ[T] body.instantiateTop witness) :
     Γ ⊢ₘ[T]
@@ -81,12 +81,11 @@ theorem bounded_exists_intro
 有界全称引入：在规范 fresh 槽及其成员假设下证明主体后，直接封闭为有界全称。
 调用方不再展开 `abstractFreeTop`，也不需要提供变量编号或新鲜性证明。
 -/
-theorem bounded_forall_intro
+theoremₛ bounded_forall_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (bound : SetOpenTerm free)
-    (body : SetFormula [SetSort.set] free)
+    (bound body)
     (hBody :
       ((FreshVariable.newest (σ := signature) (free := free) SetSort.set ∈ₘ
           bound.weakenFree SetSort.set) ::
@@ -117,13 +116,13 @@ theorem bounded_forall_intro
 有限 numeral 上的有界全称由外部有限分支直接装配。索引范围、fresh 变量及等式运输
 都由内在类型和 `FiniteCore` 固定，调用方只需给出每个标准位置的证明。
 -/
-theorem bounded_forall_numeral_intro
-    {T : SetTheory}
+theoremₛ bounded_forall_numeral_intro
+    {T}
     (C : FiniteCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (bound : Nat)
-    (body : SetFormula [SetSort.set] free)
+    (body)
     (hBody :
       ∀ index, index < bound →
         Γ ⊢ₘ[T] body.instantiateTop (numₘ(index))) :
@@ -177,7 +176,7 @@ theorem bounded_forall_numeral_intro
     hTransport
 
 /-- 只替换量词的集合界，主体的当前 binder 保持不变。 -/
-theorem bounded_forall_of_bound_eq
+theoremₛ bounded_forall_of_bound_eq
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {left right : SetOpenTerm free}
     {body : SetFormula [SetSort.set] free}
@@ -204,16 +203,14 @@ theorem bounded_forall_of_bound_eq
   rw [Formula.LevyBound.boundedForall_instantiateTop_bvar] at hResult
   exact hResult
 
-theorem bounded_forall_elim
+theoremₛ bounded_forall_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (bound : SetOpenTerm free)
-    (body : SetFormula [SetSort.set] free)
-    (witness : SetOpenTerm free)
+    (bound body witness)
     (hForall : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall set_levy_bound bound body)
-    (hBound : Γ ⊢ₘ[T] witness ∈ₘ bound) :
+    (hBound) :
     Γ ⊢ₘ[T] body.instantiateTop witness := by
   have hBoundAt :
       Γ ⊢ₘ[T]
@@ -235,10 +232,9 @@ noncomputable def bounded_exists_body
       (bound.weakenBound SetSort.set) ∧ₘ body
 
 /-- 规范打开有界存在主体时，成员 guard 直接落到最新 free 槽。 -/
-theorem bounded_exists_body_openBoundTop
-    {free : SetContext}
-    (bound : SetOpenTerm free)
-    (body : SetFormula [SetSort.set] free) :
+theoremₛ bounded_exists_body_openBoundTop
+    {free}
+    (bound body) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body bound body) =
       (FreshVariable.newest (σ := signature) (free := free) SetSort.set ∈ₘ
@@ -251,8 +247,8 @@ theorem bounded_exists_body_openBoundTop
         Formula.openBoundTop (σ := signature) SetSort.set body)
     (Term.openBoundTop_weakenBound (σ := signature) SetSort.set bound)
 
-@[simp] theorem bounded_exists_openBoundLast
-    {free prefixContext : SetContext}
+@[simp] theoremₛ bounded_exists_openBoundLast
+    {free prefixContext}
     (bound : SetTerm (prefixContext ++ [SetSort.set]) free)
     (body : SetFormula
       ((SetSort.set :: prefixContext) ++ [SetSort.set]) free) :
@@ -288,12 +284,11 @@ theorem bounded_exists_body_openBoundTop
   exact Term.openBoundLast_weakenBound SetSort.set prefixContext SetSort.set bound
 
 /-- 有界存在消去：成员 guard 与公式体统一打开到规范 fresh 槽位。 -/
-theorem bounded_exists_elim
+theoremₛ bounded_exists_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (bound : SetOpenTerm free)
-    (body : SetFormula [SetSort.set] free)
+    (bound body)
     (conclusion : SetOpenFormula free)
     (hExist : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedExists set_levy_bound bound body)
@@ -314,10 +309,10 @@ theorem bounded_exists_elim
     simpa [opened] using hCase)
 
 /-- 标准有限界上的存在命题可由逐点否定拒绝，见证不预先假定为宿主 numeral。 -/
-theorem bounded_exists_numeral_neg
-    {T : SetTheory} (C : FiniteCore T)
-    {free : SetContext} {Γ : Context signature free}
-    (bound : Nat) (body : SetFormula [SetSort.set] free)
+theoremₛ bounded_exists_numeral_neg
+    {T} (C)
+    {free} {Γ}
+    (bound body)
     (hBody : ∀ index, index < bound →
       Γ ⊢ₘ[T] ¬ₘ body.instantiateTop (numₘ(index))) :
     Γ ⊢ₘ[T] ¬ₘ Formula.LevyBound.boundedExists set_levy_bound (numₘ(bound)) body := by

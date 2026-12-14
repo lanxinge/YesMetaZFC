@@ -1,8 +1,8 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullChainStep
 import YesMetaZFC.SetTheory.Stationary.SupportProjection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_MeasureHullChainSize
@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 omit I in
-theorem mc_succ_mem_l (hZF : M.Models ZF) {κ i j : M.Domain} (hκ : M.IsLimitOrdinal κ)
+theoremₛ mc_succ_mem_l (hZF : M.Models ZF) {κ i j} (hκ : M.IsLimitOrdinal κ)
     (hi : M.mem i κ) (succ : M.SuccessorOf j i) : M.mem j κ := by
   obtain_dep ⟨l, hl, hil⟩ := hκ.2.2 i hi
   have hj := KP.successor_isOrdinal (ZF.modelsKP hZF) (hκ.1.mem hi) succ
@@ -35,8 +35,8 @@ set_predicate Mc_jump_d / mc_jump_m (κ C i α) in M using I :=
     α ∈ κ ∧ α ∈ Y ∧ (∀ v, v ∈ X → v ∈ κ → v ∈ α)⟫
 
 /-- 增长表的最终并在 κ 上具有真实等势图；不把无界性代替大小证明。 -/
-theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
-    (hκ : M.IsLimitOrdinal κ) (fn : M.IsSetFunctionFromTo I C κ P)
+theoremₛ mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N}
+    (hκ) (fn : M.IsSetFunctionFromTo I C κ P)
     (mono : Cc_increasing_d I C)
     (growth : ∀ i j X Y, M.SuccessorOf j i → M.PairMember I i X C → M.PairMember I j Y C → Mc_growth_d κ X Y)
     (union : Cc_union_d I C N) : ∃ q, Sp_inter_d κ N q ∧ M.Equinumerous I q κ := by
@@ -46,7 +46,7 @@ theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
   have sat i α : φ.denote ρ i α ↔ Mc_jump_d I κ C i α := readₛ mc_jump_sat_l I ..
   obtain_dep ⟨f, hf, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := κ) (Y := κ) (by
     intro i hi
-    obtain_dep ⟨j, succ⟩ := KP.exists_successor (ZF.modelsKP hZF) i
+    obtainₛ j, succ := ⟪succₛ(i)⟫
     obtain_dep ⟨X, _, hiX⟩ := fn.2.2 i hi
     obtain_dep ⟨Y, _, hjY⟩ := fn.2.2 j (mc_succ_mem_l hZF hκ hi succ)
     obtain_dep ⟨_, α, hα, hαY, above⟩ := growth i j X Y succ hiX hjY
@@ -65,7 +65,7 @@ theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
             ((hκ.1.mem (hf.input_mem_of_pairMember hjβ)).transitive i hij j hji)).elim
         · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hZF.1.eq_of_same_members j i eq) ▸ hij)).elim
     balance [above]
-  obtain_dep ⟨q, cap⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N κ
+  obtainₛ q, cap := ⟪z ∈ N | z ∈ κ⟫
   have into i α (hiα : M.PairMember I i α f) : M.mem α q := by
     obtain_dep ⟨j, X, Y, _, _, hjY, hα, hαY, _⟩ := (sat i α).mp (select i α hiα)
     exact (cap α).mpr ⟨(union α).mpr ⟨j, Y, hjY, hαY⟩, hα⟩
@@ -77,7 +77,7 @@ theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
     · exact hZF.1.eq_of_same_members i j eq
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (increasing i j α α lt hiα hjα)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) α (increasing j i α α gt hjα hiα)).elim
-  obtain_dep ⟨g, hg⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((cap x).mp hx).2)
+  obtainₛ g, hg := ⟪q ↪ κ⟫ using I via (fun x hx => ((cap x).mp hx).2)
   exact ⟨q, cap, ZF.equinumerous_of_cardinalLessOrEqual hZF I ⟨g, hg⟩ ⟨f, inj⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -95,7 +95,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 原模型内的非空小有向好壳族，其实际并仍是好壳。 -/
-theorem mc_hull_union_l (hZFC : M.Models ZFC) {ω κ c H R V B D N μ : M.Domain}
+theoremₛ mc_hull_union_l (hZFC : M.Models ZFC) {ω κ c H R V B D N μ}
     (hω : M.IsOmega ω) (hκ : M.IsRegularCardinal I κ) (hωκ : M.mem ω κ)
     (model : Smdl_d I c H R) (hne : ∃ X, M.mem X D) (union : M.IsUnionOf N D)
     (directed : ∀ X Y, M.mem X D → M.mem Y D →
@@ -140,7 +140,7 @@ set_predicate Mc_stage_d / mc_stage_m (ω κ c H R V B C i) in M using I :=
     (∀ j Y, j ∈ i → Formula.satisfies_orderedPairMem_iff(j, Y, C) → Y ⊆ X)⟫
 
 /-- 连续表的全部阶段由内部归纳证明良好；极限大小界来自正则性。 -/
-theorem mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C : M.Domain}
+theoremₛ mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C}
     (hω : M.IsOmega ω) (hκ : M.IsRegularCardinal I κ) (hωκ : M.mem ω κ)
     (model : Smdl_d I c H R) (base : Mc_hull_d I ω κ c H R V B B)
     (fn : M.IsSetFunctionFromTo I C κ P)
@@ -182,9 +182,9 @@ theorem mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C : M.Doma
     · have eq := hZF.1.eq_of_same_members l k eq
       have ez := fn.1.2 k Z Y (eq ▸ hlZ) hkY
       exact ez.symm ▸ step.2.1
-  · obtain_dep ⟨f, cut⟩ := ZF.exists_restriction hZF I C j
+  · obtainₛ f, cut := ⟪C ↾ j⟫ using I
     have ff := cut.isSetFunctionFromTo fn (hκ.isCardinal.1.transitive j hj)
-    obtain_dep ⟨D, range⟩ := ZF.exists_range_of_setFunction hZF I ff.1 ff.2.1
+    obtainₛ D, range := ⟪ranₛ(f)⟫
     have source Y (hy : M.mem Y D) : ∃ k, M.mem k j ∧ M.PairMember I k Y C := by
       obtain_dep ⟨k, hkY⟩ := (range Y).mp hy
       exact ⟨k, (cut.2 k Y).mp hkY⟩
@@ -209,7 +209,7 @@ theorem mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C : M.Doma
       · exact ⟨Y, hy, fun _ h => h, (earlier k hk Y hkY).2 l Z lk hlZ⟩
     have fD : M.IsSetFunctionFromTo I f j D := ⟨ff.1, ff.2.1, fun k hk =>
       (ff.2.2 k hk).imp fun Y hy => ⟨(range Y).mpr ⟨k, hy.2⟩, hy.2⟩⟩
-    obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF I j
+    obtainₛ id, hid := ⟪idₛ(j)⟫ using I
     have small := ZF.ordinal_image_bound_l I hZF jo ⟨id, hid.1⟩ fD
       (fun Y hy => ((range Y).mp hy).imp fun k hk => ⟨ff.input_mem_of_pairMember hk, hk⟩)
     refine ⟨mc_hull_union_l I hZFC hω hκ hωκ model ⟨Y₀, hYD⟩ union directed stages hj small, ?_⟩
@@ -239,7 +239,7 @@ set_predicate Mc_drive_d / mc_drive_m (P B F g y) in M using I :=
     Mc_follow_d(P, B, F, x5, y)) ∨ Formula.satisfies_isLimitLengthSequenceWithUnion_iff(g, y)⟫
 
 /-- 实际 κ 长连续表；无好壳、初等性或极限闭包附加字段。 -/
-theorem mc_continuous_l (hZF : M.Models ZF) {κ H P B F : M.Domain}
+theoremₛ mc_continuous_l (hZF : M.Models ZF) {κ H P B F}
     (hκ : M.IsOrdinal κ) (power : M.IsPowerSetOf P H) (hB : M.mem B P)
     (hF : M.IsSetFunctionFromTo I F P P) : ∃ C, M.IsSetFunctionFromTo I C κ P ∧
       (∀ o, (∀ x, ¬ M.mem x o) → M.mem o κ → M.PairMember I o B C) ∧
@@ -348,7 +348,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- κ 长连续链、最终完整初等壳、低迹等式及 κ 大序数迹同时实际产生。 -/
-theorem mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B : M.Domain}
+theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
     (hωχ : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
@@ -368,7 +368,7 @@ theorem mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B : M.Dom
   have measurable : Measurable_d I κ :=
     ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   have regular := measurable.regular_l I hZF
-  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF H
+  obtainₛ P, power := ⟪𝒫(H)⟫
   obtain_dep ⟨F, fnF, selected⟩ := mc_choice_l hZFC hω hχ hωχ hH model hκB hUB hVB hωκ hκ hU
     nonprincipal complete hρ rank base power
   have hBP : M.mem B P := by
@@ -385,8 +385,8 @@ theorem mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B : M.Dom
   have growth i j X Y (succ : M.SuccessorOf j i) (hiX : M.PairMember I i X C) (hjY : M.PairMember I j Y C) :
       Mc_growth_d κ X Y := (step i j X Y succ hiX hjY).elim (fun h => h.2.2)
         (fun h => (h.1 (stages i X hiX)).elim)
-  obtain_dep ⟨D, range⟩ := ZF.exists_range_of_setFunction hZF I fnC.1 fnC.2.1
-  obtain_dep ⟨N, union⟩ := KP.exists_union (ZF.modelsKP hZF) D
+  obtainₛ D, range := ⟪ranₛ(C)⟫
+  obtainₛ N, union := ⟪⋃D⟫
   have allUnion : Cc_union_d I C N := fun x => (union x).trans
     ⟨fun ⟨X, hx, hxX⟩ => ((range X).mp hx).elim fun i hiX => ⟨i, X, hiX, hxX⟩,
       fun ⟨i, X, hiX, hxX⟩ => ⟨X, (range X).mpr ⟨i, hiX⟩, hxX⟩⟩

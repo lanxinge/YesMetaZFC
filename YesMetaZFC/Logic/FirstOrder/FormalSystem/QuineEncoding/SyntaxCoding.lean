@@ -49,7 +49,7 @@ inductive FormulaCode where
   | existential (body : FormulaCode)
   deriving DecidableEq, Repr
 
-private theorem variable_index_injective {S : Type}
+private theoremₛ variable_index_injective {S : Type}
     {context : List S} {sort : S} :
     Function.Injective (@Variable.index S context sort) := by
   intro left right hIndex
@@ -68,14 +68,14 @@ private theorem variable_index_injective {S : Type}
 noncomputable def function_symbol_code (symbol : FunctionSymbol) : Nat :=
   symbol.ctorIdx
 
-theorem function_symbol_code_injective :
+theoremₛ function_symbol_code_injective :
     Function.Injective function_symbol_code :=
   fs_quotation_numbering.function_number_injective
 
 noncomputable def relation_symbol_code (symbol : RelationSymbol) : Nat :=
   symbol.ctorIdx
 
-theorem relation_symbol_code_injective :
+theoremₛ relation_symbol_code_injective :
     Function.Injective relation_symbol_code :=
   fs_quotation_numbering.relation_number_injective
 
@@ -100,7 +100,7 @@ end
 
 mutual
 
-private theorem term_code_eq_core {bound free : SetContext} :
+private theoremₛ term_code_eq_core {bound free : SetContext} :
     (sort : SetSort) →
       (left right : Term signature bound free sort) →
       term_code left = term_code right → left = right
@@ -133,7 +133,7 @@ private theorem term_code_eq_core {bound free : SetContext} :
       cases arguments_code_eq_core _ leftArguments rightArguments hArguments
       rfl
 
-private theorem arguments_code_eq_core {bound free : SetContext} :
+private theoremₛ arguments_code_eq_core {bound free : SetContext} :
     (sorts : List SetSort) →
       (left right : Arguments signature bound free sorts) →
       arguments_code left = arguments_code right → left = right
@@ -147,24 +147,24 @@ private theorem arguments_code_eq_core {bound free : SetContext} :
 
 end
 
-theorem term_code_eq {bound free : SetContext}
+theoremₛ term_code_eq {bound free : SetContext}
     {sort : SetSort}
     {left right : Term signature bound free sort}
     (hCode : term_code left = term_code right) :
     left = right := by balance [term_code_eq_core]
 
-theorem arguments_code_eq {bound free : SetContext}
+theoremₛ arguments_code_eq {bound free : SetContext}
     {sorts : List SetSort}
     {left right : Arguments signature bound free sorts}
     (hCode : arguments_code left = arguments_code right) :
     left = right := by balance [arguments_code_eq_core]
 
-theorem term_code_injective {bound free : SetContext} :
+theoremₛ term_code_injective {bound free} :
     Function.Injective (@term_code bound free SetSort.set) :=
   fun _ _ => term_code_eq
 
-theorem arguments_code_injective {bound free : SetContext}
-    {sorts : List SetSort} :
+theoremₛ arguments_code_injective {bound free}
+    {sorts} :
     Function.Injective (@arguments_code bound free sorts) :=
   fun _ _ => arguments_code_eq
 
@@ -184,7 +184,7 @@ noncomputable def formula_code {bound free : SetContext} :
   | .forallE _ body => .universal (formula_code body)
   | .existsE _ body => .existential (formula_code body)
 
-private theorem equality_formula_eq_of_codes {bound free : SetContext}
+private theoremₛ equality_formula_eq_of_codes {bound free : SetContext}
     {leftSort rightSort : SetSort}
     {left₁ left₂ : Term signature bound free leftSort}
     {right₁ right₂ : Term signature bound free rightSort}
@@ -197,7 +197,7 @@ private theorem equality_formula_eq_of_codes {bound free : SetContext}
   cases term_code_eq hRight
   rfl
 
-theorem formula_code_injective {bound free : SetContext} :
+theoremₛ formula_code_injective {bound free} :
     Function.Injective (@formula_code bound free) := by
   intro left
   induction left with

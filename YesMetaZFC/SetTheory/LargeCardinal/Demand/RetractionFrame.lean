@@ -38,11 +38,11 @@ set_predicate Td_frame_native_d / td_frame_m (v:15) in M using I, hZF, hZF.1 sat
     Td_alphabet_d(v[11] , v[2] , v[3]) ∧ Td_alphabet_d(v[14] , v[2] , v[3]) ∧ Td_pull_bound_native_d(selectₛ(v, fun i : Fin 13 => i.castAdd 2)) ∧
     Tr_first_bounds_d(v[0] , v[5] , v[9] , v[13] , v[12] , v[14])⟫
 
-@[simp] theorem td_frame_closed_l {d} (v : Fin 15 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
+@[simp] theoremₛ td_frame_closed_l {d} (v : Fin 15 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (td_frame_m v).FreeClosed := by
   simp -implicitDefEqProofs [td_frame_m,Definitional.Formula.FreeClosed,hv]
 
-theorem td_frame_sat_l {d} (ρ : Env M d) (v : Fin 15 → Term d) :
+theoremₛ td_frame_sat_l .. (ρ : Env M d) (v) :
     Formula.satisfies ρ (td_frame_m v) ↔ Td_frame_d hZF (fun i => (v i).eval ρ) := by
   simp only [td_frame_m, Formula.satisfies_conj_iff, Formula.satisfies_isCartesianProduct_iff I,
     Formula.satisfies_isOmega_iff, fseq_space_sat_l I hZF.1, tree_sat_l, td_alphabet_sat_l hZF.1]
@@ -57,7 +57,7 @@ theorem td_frame_sat_l {d} (ρ : Env M d) (v : Fin 15 → Term d) :
       (td_pull_bound_sat_l hZF ρ _ frame.inputs frame.left frame.right frame.space frame.source frame.pair frame.triple).mpr frame.pull,
       (tr_first_bound_sat_l hZF ρ _ _ _ _ _ _ frame.space).mpr frame.fill⟩
 
-theorem td_retraction_frame_l {ω A F₀ R π S U V z one a : M.Domain}
+theoremₛ td_retraction_frame_l {ω A F₀ R π S U V z one a}
     (hw : M.IsOmega ω) (inputs : Fseq_space_d I ω A F₀) (retract : Tr_retract_d I ω A F₀ R π)
     (source : Td_tree_d I ω A S) (alphabet : Td_alphabet_d S U V) (chosen : M.mem a U)
     (separated : Td_separated_d S) (empty : ∀ x, ¬ M.mem x z) (succ : M.SuccessorOf one z) :

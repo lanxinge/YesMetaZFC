@@ -40,7 +40,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对象语言中的商证书恢复全部内部公式码的 Łoś 等式。 -/
-theorem il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j : M.Domain}
+theoremₛ il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (k : M.mem κ X)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (th : Sc_theory_d I ω X R) (unif : Sc_uniform_d I ω X R κ)
@@ -63,10 +63,10 @@ theorem il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j : M.Domain}
       ultra repr model (E := K) hk codes hs hv ev hz⟩⟩
 
 /-- 归档时只保存实际超幂数据。全内部 Łoś 等式由相同的代表族重新读取。 -/
-theorem Il_rel_ult_d.archive_l {ω c X R κ H E t A U a F p B T j : M.Domain}
+theoremₛ Il_rel_ult_d.archive_l {ω c X R κ H E t A U a F p B T j : M.Domain}
     {src : Smdl_d I c X R} {k : M.mem κ X}
     (h : Il_rel_ult_d Z ω E t U src k a F p B T j)
-    (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
+    (kp)
     (ft : Fn0_d E X t) (bd : ∀ s x, Rd_entry_d s x t → Rd_entry_d x κ R)
     (onto : ∀ x, Rd_entry_d x κ R → ∃ s, Rd_entry_d s x t)
     (source : Rt_source_d I X R E t A) (ultra : FilterZF.Rel_ultra_d E A U)
@@ -80,7 +80,7 @@ theorem Il_rel_ult_d.archive_l {ω c X R κ H E t A U a F p B T j : M.Domain}
   exact_pack ⟨ft,bd,onto,source,ultra,trace,rep,h.model,h.elementary,h.rows⟩
 
 /-- 归一化商的常值图与实际换码复合，精确给出输入箭头的初等性。 -/
-theorem Il_succ_d.arrow_l {ω c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
+theoremₛ Il_succ_d.arrow_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     (h : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀) :
     Smdl_d I a₀ B₀ T₀ ∧ Smap_d I ω c a₀ X B₀ j₀ := by
   obtain_dep ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,pres,b,e,comp⟩ := h

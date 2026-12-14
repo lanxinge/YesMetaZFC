@@ -10,7 +10,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 将所有截迹及其避免函数选成同一张内部表，供大壳整体携带。 -/
-theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ bh_woodin_club_table_l {ω δ V A J a} (hω : M.IsOmega ω)
     (hd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
     (fn : M.IsSetFunctionFromTo I A ω J)
     (tasks : ∀ n D, M.PairMember I n D A → Ct_predense_d I ω V D) :
@@ -23,8 +23,8 @@ theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨κ,K,U,hκ,meas,rankK,haK,pow,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn tasks
   obtain_dep ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
-  obtain_dep ⟨B,hB⟩ := ZF.exists_functionSpace Z₀ I T U
-  obtain_dep ⟨Q,hQ⟩ := ZF.exists_cartesianProduct Z₀ I U B
+  obtainₛ B, hB := ⟪T ⟶ U⟫ using I
+  obtainₛ Q, hQ := ⟪U × B⟫ using I
   let ρ : Env M 6 :=
     ⟨Fin.cases A (Fin.cases T (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))),fun _ => A⟩
   let φ : BinarySchema 6 := {

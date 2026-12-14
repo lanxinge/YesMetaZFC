@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
+theoremₛ tg_rigid_assemble_l (kernel : Tg_kernel_d M)
     (ρ : Env M 29) (χ ψ : Env M 12) (ε : Env M 7)
     (ωχ : χ.bound 2 = ρ.bound 0) (τχ : χ.bound 3 = ρ.bound 8)
     (uχ : χ.bound 0 = ρ.bound 13) (mχ : χ.bound 1 = ρ.bound 9)

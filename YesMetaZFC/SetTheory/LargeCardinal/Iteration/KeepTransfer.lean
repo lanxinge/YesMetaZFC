@@ -51,15 +51,15 @@ noncomputable def Wi_limit_tree_d (ω B T Q G c N W P : M.Domain) : Prop := ∃ 
     (∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f) ∧
     Wf_rel_d N W
 /-- 给定根嵌入直接构造长度一的真实线性列与返回列。 -/
-theorem wi_root_l {ω c X R K a A S π : M.Domain} (source : Ep_source_d I ω ω K X R)
+theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
     (mx : Smem_d I c X R) (count : M.CardinalLessOrEqual I X ω)
     (ma : Smem_d I a A S) (embed : Smap_d I ω c a X A π) :
     ∃ o α T Q G P, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf α o ∧
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
   obtain_dep ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
   have one i (hi : M.mem i α) : i = o := ((hα i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
-  obtain_dep ⟨D, sd⟩ := KP.exists_singleton (ZF.modelsKP hZF) π
-  obtain_dep ⟨P, pf, ps⟩ := ZF.exists_constantFunction hZF I (source := α) ((sd π).mpr rfl)
+  obtainₛ D, sd := ⟪{π}⟫
+  obtainₛ P, pf, ps := ⟪α ↦ π⟫ using I via ((sd π).mpr rfl)
   have code {i d} (hd : Rd_entry_d i d Q) : d = c := by
     have eq := one i ((tree.diagram.model_domain i).mpr ⟨d, hd⟩)
     exact tree.diagram.model_function.2 i d c hd (eq.symm ▸ tree.root o ho)
@@ -98,7 +98,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {k} {v : Fin k → M.Domain} (h : Rf_hull_d hZF ω B Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
     {n₀ T₀ Q₀ G₀ n T Q G : M.Domain}
@@ -147,11 +147,10 @@ theorem wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_f
   exact ⟨en,et,eq,eg⟩
 
 /-- 返回目标允许移动；原返回图通过反坍塌的完整初等限制因子分解。 -/
-theorem wi_reflected_returns_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_formula}
-    {k} {v : Fin k → M.Domain} (h : Rf_hull_d hZF ω B Φ v α V d S P c R π)
-    (hw : M.IsOmega ω) (hω : M.mem ω P)
-    {n T Q G a A U H a' A' U' H' : M.Domain}
-    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω n T Q G a' A' U' H') (hn : M.mem n ω)
+theoremₛ wi_reflected_returns_l .. {Φ}
+    {k} {v} (h hw hω)
+    {n T Q G a A U H a' A' U' H'}
+    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω n T Q G a' A' U' H') (hn)
     (qq : Rd_entry_d Q Q π) (aa : Rd_entry_d a a' π) (domain : Rd_entry_d A A' π)
     (relation : Rd_entry_d U U' π) (hh : Rd_entry_d H H' π) :
     It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω n Q G a A U H := by
@@ -213,7 +212,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wi_state_d.branch_l {ω α T Q G a A S P : M.Domain} (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) :
+theoremₛ Wi_state_d.branch_l {ω α T Q G a A S P} (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) :
     It_branch_d α T α := by
   refine ⟨fun _ hi => hi, ?_, fun i j hij _ => (h.diagram.order.bound i j hij).1, fun i hi => ⟨i, hi, Or.inl rfl⟩⟩
   intro i j hi hj
@@ -224,8 +223,8 @@ theorem Wi_state_d.branch_l {ω α T Q G a A S P : M.Domain} (h : Wi_state_d (kp
   · exact Or.inr (h.linear j i hi gt)
 
 /-- 旧返回列只追加新因子；所有旧值和所有交换三角形都保留。 -/
-theorem Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ : M.Domain}
-    (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (hβ : M.SuccessorOf β α)
+theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
+    (h) (hβ : M.SuccessorOf β α)
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G')
     (order : ∀ i j, Rd_entry_d i j T → Rd_entry_d i j U)
     (tip : ∀ i, M.mem i α → Rd_entry_d i α U)
@@ -295,8 +294,8 @@ noncomputable def Wi_keep_d (Q G P Q' G' P' : M.Domain) : Prop :=
   ∀ i f, Rd_entry_d i f P → Rd_entry_d i f P'
 noncomputable def Wi_at_d (H i T Q G P : M.Domain) : Prop := ∃ s, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P
 
-theorem Wi_keep_d.refl_l (Q G P : M.Domain) : Wi_keep_d Q G P Q G P := ⟨fun _ _ h => h, fun _ _ _ h => h, fun _ _ h => h⟩
-theorem Wi_keep_d.trans_l {Q G P Q' G' P' Q'' G'' P'' : M.Domain}
+theoremₛ Wi_keep_d.refl_l (Q G P : M.Domain) : Wi_keep_d Q G P Q G P := ⟨fun _ _ h => h, fun _ _ _ h => h, fun _ _ h => h⟩
+theoremₛ Wi_keep_d.trans_l {Q G P Q' G' P' Q'' G'' P'' : M.Domain}
     (h : Wi_keep_d Q G P Q' G' P') (g : Wi_keep_d Q' G' P' Q'' G'' P'') : Wi_keep_d Q G P Q'' G'' P'' :=
   ⟨fun i c hc => g.1 i c (h.1 i c hc), fun i j f hf => g.2.1 i j f (h.2.1 i j f hf), fun i f hf => g.2.2 i f (h.2.2 i f hf)⟩
 
@@ -309,11 +308,11 @@ structure Wi_history_d (hZF : M.Models ZF) (ω a A S α D H : M.Domain) : Prop w
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wi_extension_d.keep_l {ω α T Q G a A S P β Q' G' P' : M.Domain}
+theoremₛ Wi_extension_d.keep_l {ω α T Q G a A S P β Q' G' P'}
     (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (h : Wi_extension_d α Q G P β Q' G' P') : Wi_keep_d Q G P Q' G' P' :=
   ⟨h.2.1, fun i j f hf => (h.2.2.1 i j f (state.diagram.order.bound i j (state.diagram.map_bound_l hZF hf)).2).mpr hf, h.2.2.2⟩
 
-theorem Wi_history_d.at_l {ω a A S α D H i T Q G P : M.Domain}
+theoremₛ Wi_history_d.at_l {ω a A S α D H i T Q G P}
     (h : Wi_history_d hZF ω a A S α D H) (hi : Wi_at_d H i T Q G P) :
     ∃ β, M.SuccessorOf β i ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P := by
   obtain_dep ⟨s, hs, pack⟩ := hi
@@ -321,8 +320,8 @@ theorem Wi_history_d.at_l {ω a A S α D H i T Q G P : M.Domain}
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pack₀.unique_l pack
   exact ⟨β, hβ, state⟩
 
-theorem Wi_history_d.restrict_l {ω a A S α D H β J : M.Domain}
-    (h : Wi_history_d hZF ω a A S α D H) (sub : M.MemberSubset β α)
+theoremₛ Wi_history_d.restrict_l {ω a A S α D H β J}
+    (h) (sub : M.MemberSubset β α)
     (r : M.IsRestrictionOf I J H β) : Wi_history_d hZF ω a A S β D J := by
   refine ⟨by balance [fn0_of_function_l, ZF.modelsKP, r.isSetFunctionFromTo, fn0_function_l, h.function] ,
     fun i s hs => h.rows i s ((r.2 i s).mp hs).2, ?_⟩
@@ -343,7 +342,7 @@ variable {M : Structure.{u}} (J : kpair_convention_l.Interpretation M) (hE : Ext
   {c P R : M.Domain} (model : Smem_d J c P R) (trans : M.TransitiveSet P)
 include hE trans
 
-theorem wi_keep_outer_l
+theoremₛ wi_keep_outer_l
     {Q G U Q' G' U' : (smdl_structure_l J (R := R) model.1.2.1).Domain}
     (keep : Wi_keep_d Q G U Q' G' U') : Wi_keep_d Q.val G.val U.val Q'.val G'.val U'.val := by
   let N := smdl_structure_l J (R := R) model.1.2.1

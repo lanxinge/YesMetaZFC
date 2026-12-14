@@ -15,7 +15,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 第一坐标可任意加强，并保留原第二坐标名称。 -/
-theorem two_step_lift_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_lift_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {x p s r} (hx : M.mem x C) (hxp : KPair_d M x p s)
     (hr : Below_d M B R z r p) : ∃ y, KPair_d M y r s ∧ Below_d M C S C y x := by
   obtain_dep ⟨hs, hp, hm⟩ := (two_step_mem_l h hxp).mp hx
@@ -31,22 +31,15 @@ noncomputable def First_generic_d (M : SetTheory.Structure.{u}) (B R : M.Domain)
   M.mem q B ∧ ∃ x p s, V x ∧ KPair_d M x p s ∧ Entry_d M p q R
 
 /-- 二步泛型的第一坐标向上闭包是原偏序上的地模型泛型。 -/
-theorem two_step_generic_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
-    (hT : Name_d M B T) {V : M.Domain → Prop} (hV : Generic_d M C S C V) :
+theoremₛ two_step_generic_l (h L hT) {V} (hV : Generic_d M C S C V) :
     Generic_d M B R z (First_generic_d M B R V) := by
   have coords {x} (hx : V x) := (h.conditions x).mp (hV.proper x hx).1
   have mem {x p s} (hx : V x) (hxp : KPair_d M x p s) :=
     (two_step_mem_l h hxp).mp (hV.proper x hx).1
   have liftD (D : M.Domain) : ∃ F, ∀ x, M.mem x F ↔ M.mem x C ∧
       ∃ p s, KPair_d M x p s ∧ M.mem p D := by
-    let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE
-      (.conj (kpair_m (.bound 2) (.bound 1) .newest) (.mem (.bound 1) (.bound 3)))) }
-    obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF φ ρ C
-    refine ⟨F, fun x => (hF x).trans (and_congr_right fun _ => ?_)⟩
-    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, Formula.satisfies_mem_iff]
-    rfl
+    obtainₛ F, hF := ⟪x ∈ C | ∃ y z, KPair_d(x, y, z) ∧ y ∈ D⟫
+    exact ⟨F, hF⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rintro q ⟨hq, x, p, s, hx, hxp, hpq⟩
     have hp := (mem hx hxp).2.1
@@ -82,7 +75,7 @@ include hU
 local_alias "E" => extension_l M hZF B R z U
 
 /-- 有界名称库仍覆盖第二阶段的每个条件，且只接受真实的第二阶段成员。 -/
-theorem two_step_fiber_l (h : Two_step_d M B R z b A T W C S) (hb : U b)
+theoremₛ two_step_fiber_l (h) (hb : U b)
     {Q : (E).Domain} (hA : Qval_d M B R z U A Q) (q : (E).Domain) :
     (E).mem q Q ↔ ∃ x p s, M.mem x C ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s q := by
   constructor
@@ -99,9 +92,9 @@ theorem two_step_fiber_l (h : Two_step_d M B R z b A T W C S) (hb : U b)
     exact (qval_mem_forcing_l O hZF hU hs hA).mp ⟨p, hp, ((two_step_mem_l h hxp).mp hx).2.2⟩
 
 /-- 第二阶段的共同加强可提升为真实二步共同加强，首坐标仍被原泛型接受。 -/
-theorem two_step_common_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
-    {Q D : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
-    {x p s y q t} (hx : M.mem x C) (hy : M.mem y C) (hxp : KPair_d M x p s) (hyq : KPair_d M y q t)
+theoremₛ two_step_common_l (h L)
+    {Q D : (E).Domain} (hA) (hT : Qval_d M B R z U T D)
+    {x p s y q t} (hx) (hy : M.mem y C) (hxp) (hyq : KPair_d M y q t)
     (hp : U p) (hq : U q) {a c v : (E).Domain} (hs : Qval_d M B R z U s a)
     (ht : Qval_d M B R z U t c) (hv : v ∈ Q) (hva : Entry_d E v a D) (hvc : Entry_d E v c D) :
     ∃ j r u, KPair_d M j r u ∧ U r ∧ Qval_d M B R z U u v ∧
@@ -127,7 +120,7 @@ theorem two_step_common_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d
     ⟨hjz.1, hjz.2.1, (two_step_le_l h hjz.1 hy hje hyq).mpr ⟨below_trans_l O (hU.proper q hq).1 hew hwq, hut⟩⟩⟩
 
 /-- 扩张内任意非空预序均有实际二步名称呈现；首阶段可缩到泛型中的一个条件。 -/
-theorem two_step_local_l (Q D : (E).Domain) (hQ : Preord_d E Q D) (hne : ∃ q, (E).mem q Q) :
+theoremₛ two_step_local_l (Q D : (E).Domain) (hQ : Preord_d E Q D) (hne : ∃ q, (E).mem q Q) :
     ∃ b A T W C S, U b ∧ Qval_d M B R z U A Q ∧ Qval_d M B R z U T D ∧
       Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b ∧
       Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C ∧ ∃ x, M.mem x C ∧ x ≠ C := by
@@ -148,8 +141,8 @@ theorem two_step_local_l (Q D : (E).Domain) (hQ : Preord_d E Q D) (hne : ∃ q, 
     fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hxC)⟩
 
 /-- 被泛型接受的名称预序在扩张内成为实际预序。 -/
-theorem two_step_preord_l {Q D : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
-    (hb : U b) (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b) :
+theoremₛ two_step_preord_l {Q D : (E).Domain} (hA) (hT : Qval_d M B R z U T D)
+    (hb) (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b) :
     Preord_d E Q D := by
   have hρ : Env_val_d hZF (ord_env_l M A T) (ord_env_l E Q D) := by
     intro t

@@ -21,7 +21,7 @@ set_predicate Mv_family_formula_d / mv_family_m (p c) in H using I, E :=
   ⟪∃ X R, smdl_sat_l(c, X, R) ∧ ∃ d ∈ p, ∃ Y T j,
     smdl_sat_l(d, Y, T) ∧ Mv_iso_formula_d(X, R, Y, T, j)⟫
 
-theorem mv_family_read_l (p : H.Domain) (M : Mv_code_m I) :
+theoremₛ mv_family_read_l (p : H.Domain) (M : Mv_code_m I) :
     Mv_family_formula_d I p M.code ↔ ∃ N : Mv_code_m I, H.mem N.code p ∧ M.iso_d N := by
   constructor
   · rintro ⟨X,R,k,d,h,Y,T,j,l,g⟩
@@ -46,7 +46,7 @@ set_predicate Mv_ill_omega_formula_d / mv_ill_omega_m (ω X R) in H using I, E :
       (∀ i j x y, Formula.satisfies_isSuccessor_iff(j, i) → mv_pairmem(i, x, f) →
         mv_pairmem(j, y, f) → mv_pairmem(y, x, R))⟫
 
-theorem mv_omega_at_read_l (M : Mv_code_m I) (w : M.native_l.Domain) :
+theoremₛ mv_omega_at_read_l (M) (w : M.native_l.Domain) :
     Mv_omega_at_d I M.carrier M.rel w.val ↔ M.native_l.IsOmega w := by
   let ρ : Env M.native_l 1 := ⟨sp_cons w Fin.elim0,fun _ => w⟩
   have h : (fun i => (ρ.bound i).val) = sp_cons w.val Fin.elim0 :=
@@ -56,7 +56,7 @@ theorem mv_omega_at_read_l (M : Mv_code_m I) (w : M.native_l.Domain) :
   rw [← h]
   balance [mv_rel_read_l, Formula.isOmega_freeClosed, Eq.refl]
 
-theorem mv_ill_omega_read_l (M : Mv_code_m I) (ω : H.Domain) :
+theoremₛ mv_ill_omega_read_l (M) (ω : H.Domain) :
     Mv_ill_omega_formula_d I ω M.carrier M.rel ↔ M.ill_omega_d ω :=
   ⟨fun ⟨w,hw,h,f,e,r,s⟩ => ⟨⟨w,hw⟩,(mv_omega_at_read_l I M ⟨w,hw⟩).mp h,f,e,r,s⟩,
     fun ⟨w,h,f,e,r,s⟩ => ⟨w.val,w.property,(mv_omega_at_read_l I M w).mpr h,f,e,r,s⟩⟩
@@ -81,7 +81,7 @@ set_predicate Mv_obs_formula_d[b] / mv_obs_m[b] (Y T X S) in H using I, E :=
 
 variable {I}
 
-theorem mv_reads_read_l (N M : Mv_code_m I) (Z : N.native_l.Models ZF)
+theoremₛ mv_reads_read_l (N M : Mv_code_m I) (Z : N.native_l.Models ZF)
     (K : Mv_code_m (kp_pair_l (ZF.modelsKP Z))) :
     Mv_reads_formula_d I N.carrier N.rel K.carrier.val K.rel.val M.carrier M.rel ↔
       N.reads_d (kp_pair_l (ZF.modelsKP Z)) K M := by
@@ -105,7 +105,7 @@ theorem mv_reads_read_l (N M : Mv_code_m I) (Z : N.native_l.Models ZF)
     exact ⟨U,f,fun x => (u x).trans (carrier x).symm,j,fun a ha b hb x y hx hy =>
       (row ⟨a,ha⟩ ⟨b,hb⟩).trans (r ⟨a,ha⟩ ⟨b,hb⟩ x y hx hy)⟩
 
-theorem mv_local_obs_read_l (N : Mv_code_m I) (Z : N.native_l.Models ZF)
+theoremₛ mv_local_obs_read_l (N Z)
     (b : Bool) (w c A R : N.native_l.Domain) :
     Rr_denote_d I N.carrier N.rel (mv_local_obs_m b (.bound 3) (.bound 2) (.bound 1) .newest)
       (sp_cons R.val (sp_cons A.val (sp_cons c.val (sp_cons w.val Fin.elim0)))) ↔
@@ -119,7 +119,7 @@ theorem mv_local_obs_read_l (N : Mv_code_m I) (Z : N.native_l.Models ZF)
   rw [← h]
   balance [mv_rel_read_l, mv_local_obs_m_freeClosed, Eq.refl]
 
-theorem mv_obs_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : N.zfc_d B.omega) (b : Bool) :
+theoremₛ mv_obs_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : N.zfc_d B.omega) (b) :
     Mv_obs_formula_d B.pair_l b N.carrier N.rel M.carrier M.rel ↔
       B.observes_d N M z (fun V K => if b then K.ill_omega_d V.omega else K.countable_d V.omega) := by
   let Z := ZFC.models_zf_l (B.models_l z)
@@ -145,7 +145,7 @@ set_predicate Mv_emb_formula_d / mv_emb_m (ω c X R d Y T q a j) in H using I, E
     (∃ n F r, sformula_sat_l(ω, q, n, F, r)) ∧ a ∈ X ∧ smap_sat_l(ω, c, d, X, Y, j) ∧
     (∀ x y, x ∈ X → y ∈ X → (mv_pairmem(x, y, j) ↔ Mv_holds_formula_d(ω,c,X,q,a,rowₛ[x,y,a])))⟫
 
-theorem mv_emb_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (q a j : B.model.Domain) :
+theoremₛ mv_emb_read_l (B M N) (q a j : B.model.Domain) :
     Mv_emb_formula_d B.pair_l B.omega M.code M.carrier M.rel N.code N.carrier N.rel q a j ↔
       B.embedding_d M N q a j := by
   simp only [Mv_emb_formula_d, Mv_bg_m.embedding_d, mv_def_read_l, mv_defrel_read_l,
@@ -168,7 +168,7 @@ set_predicate Mv_set_order_d / mv_set_order_m (X T D R z) in H using I, E :=
       cond_order_m_freeClosed _ _ _ rfl rfl rfl⟩] (X,T,rowₛ[z,R,D]) ∧
     (∃ p ∈ X, mv_pairmem(p,D,T) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(p,z))⟫
 
-theorem mv_set_order_read_l (M : Mv_code_m I) (e : Extensional M.native_l) (D R z : M.native_l.Domain) :
+theoremₛ mv_set_order_read_l (M : Mv_code_m I) (e : Extensional M.native_l) (D R z : M.native_l.Domain) :
     Mv_set_order_d I M.carrier M.rel D.val R.val z.val ↔
       Cond_order_d M.native_l D R z ∧ ∃ p, M.native_l.mem p D ∧ p ≠ z := by
   let v : Fin 3 → M.native_l.Domain := sp_cons z (sp_cons R (sp_cons D Fin.elim0))
@@ -184,7 +184,7 @@ theorem mv_set_order_read_l (M : Mv_code_m I) (e : Extensional M.native_l) (D R 
 set_predicate Mv_set_name_d / mv_set_name_m (X T D s) in H using I :=
   ⟪Mv_rel_formula_d[⟨name_m (.bound 1) .newest,name_m_freeClosed _ _ rfl rfl⟩] (X,T,rowₛ[s,D])⟫
 
-theorem mv_set_name_read_l (M : Mv_code_m I) (e : Extensional M.native_l) (D s : M.native_l.Domain) :
+theoremₛ mv_set_name_read_l (M e) (D s : M.native_l.Domain) :
     Mv_set_name_d I M.carrier M.rel D.val s.val ↔ Name_d M.native_l D s := by
   let v : Fin 2 → M.native_l.Domain := sp_cons s (sp_cons D Fin.elim0)
   have row : (fun i => (v i).val) = sp_cons s.val (sp_cons D.val Fin.elim0) :=
@@ -204,7 +204,7 @@ variable (b : Bool) in
 set_predicate Mv_set_atom_d[b] / mv_set_atom_m[b] (X T D R z G s t) in H using I :=
   ⟪∃ p ∈ X, p ∈ G ∧ Mv_rel_formula_d[mv_atom_code_m b] (X,T,rowₛ[t,s,p,z,R,D])⟫
 
-theorem mv_set_atom_read_l (M : Mv_code_m I) (e : Extensional M.native_l) (b : Bool)
+theoremₛ mv_set_atom_read_l (M e) (b : Bool)
     (D R z s t : M.native_l.Domain) (G : H.Domain) :
     Mv_set_atom_d I b M.carrier M.rel D.val R.val z.val G s.val t.val ↔
       ∃ p : M.native_l.Domain, H.mem p.val G ∧
@@ -240,8 +240,7 @@ set_predicate Mv_set_generic_d / mv_set_generic_m (X T D R z G) in H using I, E 
           Mv_entry_at_d(X,T,r,q,R) ∧ mv_pairmem(r,A,T)) →
       ∃ q ∈ X, q ∈ G ∧ mv_pairmem(q,A,T))⟫
 
-theorem mv_set_generic_read_l (M : Mv_code_m I) (e : Extensional M.native_l)
-    (D R z : M.native_l.Domain) (G : H.Domain) :
+theoremₛ mv_set_generic_read_l (M e D R z G) :
     Mv_set_generic_d I M.carrier M.rel D.val R.val z.val G ↔
       Generic_d M.native_l D R z (fun p => H.mem p.val G) ∧ ∀ p, H.mem p G → H.mem p M.carrier := by
   have entry (a b : M.native_l.Domain) := mv_entry_at_read_l I M e a b R
@@ -285,8 +284,7 @@ set_predicate Mv_set_ext_d / mv_set_ext_m (X T D R z G Y S) in H using I, E :=
           (Formula.satisfies_extensionalEq_iff_eq(x,y) ↔ Mv_set_atom_d[false] (X,T,D,R,z,G,s,t)) ∧
           (mv_pairmem(x,y,S) ↔ Mv_set_atom_d[true] (X,T,D,R,z,G,s,t)))⟫
 
-theorem mv_set_ext_read_l (M N : Mv_code_m I) (e : Extensional M.native_l)
-    (D R z : M.native_l.Domain) (G : H.Domain) :
+theoremₛ mv_set_ext_read_l (M N : Mv_code_m I) (e D R z G) :
     Mv_set_ext_d I M.carrier M.rel D.val R.val z.val G N.carrier N.rel ↔ Mv_set_extension_d M N D R z G := by
   let A := {s : M.native_l.Domain // Name_d M.native_l D s}
   have name := mv_set_name_read_l I M e D

@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 拉回保持每个维数的整个截面集合，并保留原测度序列及其线程。 -/
-theorem Tp_prefix_pull_d.measured_l {ω P Q F K g T R U x y : M.Domain}
+theoremₛ Tp_prefix_pull_d.measured_l {ω P Q F K g T R U x y}
     (pull : Tp_prefix_pull_d ω P Q F g T R) (r : Pf_map_d I ω K g) (hw : M.IsOmega ω)
     (real : Fseq_space_d I ω ω K) (space : Fseq_space_d I ω Q F)
     (pair : M.IsCartesianProduct I Q ω P) (fx : Fn0_d ω ω x) (fy : Fn0_d ω ω y)

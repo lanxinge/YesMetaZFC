@@ -14,7 +14,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 交换且满覆盖的原子锥与前缀的实际直接极限同构。沿此同构读取每一条原腿，
     得到完整内部初等性，包括模型内部的全部公式码。 -/
-theorem co_limit_legs_l {ω α T N G d Y S F : M.Domain}
+theoremₛ co_limit_legs_l {ω α T N G d Y S F}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α) (diag : It_diagram_d I ω α T N G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (target : Smdl_d I d Y S) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I α F)
@@ -28,39 +28,35 @@ theorem co_limit_legs_l {ω α T N G d Y S F : M.Domain}
   obtain_dep ⟨L,A,p,H,R₀,q,c₀,C,V,_,system,elem,quot,model⟩ :=
     it_branch_data_l Z hw diag (co_linear_full_l Z.1 diag.order linear) lim.2.1
   obtain_dep ⟨D,nf⟩ := diag.family_l Z
-  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE
-    (.conj (kpair_m (.bound 4) (.bound 2) (.bound 1))
-      (.conj (rd_entry_m (.bound 2) .newest (.bound 5)) (rd_entry_m (.bound 1) (.bound 3) .newest))))) }
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  have sat u y : φ.denote ρ u y ↔ ∃ i x f, KPair_d M u i x ∧ Rd_entry_d i f F ∧ Rd_entry_d x y f := by
-    simp only [φ,ρ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M Z.1,rd_entry_sat_l Z.1]
-    rfl
   have bound {u i x f} (uA : M.mem u A) (tag : KPair_d M u i x) (if₀ : Rd_entry_d i f F) :
       ∃ c X R, Rd_entry_d i c N ∧ Smdl_d I c X R ∧ M.mem x X ∧ M.IsSetInjectionFromTo I f X Y := by
     obtain_dep ⟨c,X,R,ic,m⟩ := diag.model_l Z ((dom i).mpr ⟨f,if₀⟩)
     exact_pack ⟨c,X,R,ic,m,(ep_at_read_l nf ic m.1).mp (system.tags.at_l uA tag),(typed i f c X R if₀ ic m).1⟩
-  obtain_dep ⟨r,rf,rs₀⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := Y)
-    (fun u uA => by
-      obtain_dep ⟨i,x,iα,tag,_⟩ := (system.tags.nodes u).mp uA
-      obtain ⟨f,if₀⟩ := (dom i).mp iα
-      obtain_dep ⟨_,_,_,_,_,xX,ff⟩ := bound uA tag if₀
-      obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x xX
-      exact ⟨y,(sat u y).mpr ⟨i,x,f,tag,if₀,xy⟩⟩)
-    (fun u uA y z hy hz => by
-      obtain_dep ⟨i,x,f,tag,if₀,xy⟩ := (sat u y).mp hy
-      obtain_dep ⟨j,w,g,tag',jg,wz⟩ := (sat u z).mp hz
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-      have eq := fn.2 i f g if₀ jg
-      obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound uA tag if₀
-      exact ff.1.1.2 x y z xy (eq.symm ▸ wz))
-    (fun u y uA hy => by
-      obtain_dep ⟨i,x,f,tag,if₀,xy⟩ := (sat u y).mp hy
-      obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound uA tag if₀
-      exact ff.1.output_mem_of_pairMember xy)
+  obtainₛ r, rf, rs₀ := ⟪u ∈ A ↦ y ∈ Y |
+    ∃ i x f, KPair_d(u, i, x) ∧ Rd_entry_d(i, f, F) ∧ Rd_entry_d(x, y, f)⟫ using I
+  case total =>
+    intro u uA
+    obtain_dep ⟨i,x,iα,tag,_⟩ := (system.tags.nodes u).mp uA
+    obtain ⟨f,if₀⟩ := (dom i).mp iα
+    obtain_dep ⟨_,_,_,_,_,xX,ff⟩ := bound uA tag if₀
+    obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x xX
+    exact ⟨y,⟨i,x,f,tag,if₀,xy⟩⟩
+  case unique =>
+    intro u uA y z hy hz
+    obtain_dep ⟨i,x,f,tag,if₀,xy⟩ := hy
+    obtain_dep ⟨j,w,g,tag',jg,wz⟩ := hz
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
+    have eq := fn.2 i f g if₀ jg
+    obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound uA tag if₀
+    exact ff.1.1.2 x y z xy (eq.symm ▸ wz)
+  case bound =>
+    intro u y uA hy
+    obtain_dep ⟨i,x,f,tag,if₀,xy⟩ := hy
+    obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound uA tag if₀
+    exact ff.1.output_mem_of_pairMember xy
   have rs u y : Rd_entry_d u y r ↔ M.mem u A ∧
       ∃ i x f, KPair_d M u i x ∧ Rd_entry_d i f F ∧ Rd_entry_d x y f :=
-    (rs₀ u y).trans (and_congr_right fun _ => sat u y)
+    rs₀ u y
   have val {u i x f y} (uy : Rd_entry_d u y r) (tag : KPair_d M u i x) (if₀ : Rd_entry_d i f F) :
       Rd_entry_d x y f := by
     obtain_dep ⟨_,j,w,g,tag',jg,wy⟩ := (rs u y).mp uy
@@ -132,7 +128,7 @@ set_predicate Co_read_end_d / co_read_end_m (ω N G j) in M using Z, Z.1, I :=
     Smdl_d(c,X,R) → Smdl_d(d,Y,S) → smap_sat_l(ω,c,d,X,Y,f)⟫
 
 /-- 归纳于背景模型内部序数。后继读原泛型图，极限用原图的覆盖识别规范商。 -/
-theorem co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P : M.Domain}
+theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
     (hw : M.IsOmega ω) (zc : Rd_entry_d z c₀ N) (root : Co_row_d Z ω c₀ X₀ R₀ κ J P)
     (cert : Co_history_eval0_d B α T N G H z κ J) :
     It_diagram_d I ω α T N G ∧ (∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T) ∧
@@ -295,17 +291,10 @@ theorem co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P : M.Doma
           fun k v kv => ident k v ((arr k k v).mp kv).2,
           fun k l m v u w kl lm km => compose k l m v u w
             ((arr k l v).mp kl).2 ((arr l m u).mp lm).2 ((arr k m w).mp km).2⟩
-      let ψ : BinarySchema 2 := {code := closedₛ it_map_m (.bound 2) (.bound 1) (.bound 3) .newest}
-      let η : Env M 2 := ⟨Fin.cases G (fun _ => j),fun _ => G⟩
-      have read k v : ψ.denote η k v ↔ It_map_d G k j v := by
-        simp only [ψ,schema_eval,it_map_sat_l Z.1]
-        rfl
-      obtain_dep ⟨F,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := j) (target := B)
-        (fun k kj => (map (lin k j jα kj)).imp fun v hv => (read k v).mpr hv)
-        (fun k _ v w hv hw₀ => unique ((read k v).mp hv) ((read k w).mp hw₀))
-        (fun k v _ hv => fB ((read k v).mp hv))
-      have leg k v : Rd_entry_d k v F ↔ M.mem k j ∧ It_map_d G k j v :=
-        (rows k v).trans (and_congr_right fun _ => read k v)
+      obtainₛ F, fn, leg := ⟪k ∈ j ↦ v ∈ B | It_map_d(G, k, j, v)⟫ using I
+      case total => exact fun k kj => map (lin k j jα kj)
+      case unique => exact fun k _ v w hv hw₀ => unique hv hw₀
+      case bound => exact fun k v _ hv => fB hv
       exact co_limit_legs_l Z hw lim pre (fun k l lj kl => (or' k l).mpr ⟨lin k l (inside l lj) kl,lj⟩)
         dst fn.1 fn.2.1 (fun k v b D V kv kb sm => by
           obtain_dep ⟨inj,_,atom⟩ := atomic ((leg k v).mp kv).2 ((nr k b).mp kb).2 jd sm dst
@@ -319,9 +308,9 @@ theorem co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P : M.Doma
     ⟨filters.function_l kp,fun i k iα sk => (successor iα sk (all k)).2⟩,limits⟩
 
 /-- 原有界档案同时保存传递载体与滤子索引，可直接恢复整份传递历史。 -/
-theorem co_history_eval_transitive_l {ω α T N G H B z c X R κ J P : M.Domain}
-    (hw : M.IsOmega ω) (zc : Rd_entry_d z c N) (root : Co_row_d Z ω c X R κ J P)
-    (cert : Co_history_eval0_d B α T N G H z κ J) :
+theoremₛ co_history_eval_transitive_l {ω α T N G H B z c X R κ J P}
+    (hw) (zc : Rd_entry_d z c N) (root : Co_row_d Z ω c X R κ J P)
+    (cert) :
     Co_trans_history_d Z ω z c κ J α T N G H := by
   obtain_dep ⟨diag,linear,steps,limits⟩ := co_history_eval_read_l Z hw zc root cert
   refine_pack ⟨diag,linear,zc,?_,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
@@ -331,7 +320,7 @@ theorem co_history_eval_transitive_l {ω α T N G H B z c X R κ J P : M.Domain}
   exact ⟨a,Y,S,ia,(co_member0_iff_l kp).mp record⟩
 
 /-- 回收有界检查后，由同一份档案读出原严格加强。 -/
-theorem co_strength_checked_read_l {ω Ω z p r P₀ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_strength_checked_read_l {ω Ω z p r P₀ : M.Domain} (hw)
     (P : Co_pmax_condition_d Z ω Ω z p) (R : Co_pmax_condition_d Z ω Ω z r)
     (row : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀) {w : Fin 19 → M.Domain}
     (inside : ∀ i, M.mem (w i) R.D) (counted : Kh_counted_in_d R.D ω p)
@@ -356,8 +345,8 @@ theorem co_strength_checked_read_l {ω Ω z p r P₀ : M.Domain} (hw : M.IsOmega
     tip,tr,sm,it_map0_iff_l.mp arrow,inside 14,inside 12,param,ideal,trace⟩
 
 /-- 两次严格加强的复合仍由上方模型内的一份实际迭代见证。 -/
-theorem co_pmax_lt_trans_of_row_l (CM : M.Models ZFC) {ω Ω z p q r P₀ : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ co_pmax_lt_trans_of_row_l (CM : M.Models ZFC) {ω Ω z p q r P₀}
+    (hw) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
     (R : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z r)
@@ -368,12 +357,12 @@ theorem co_pmax_lt_trans_of_row_l (CM : M.Models ZFC) {ω Ω z p q r P₀ : M.Do
   balance [co_strength_checked_read_l]
 
 /-- 良基背景中的任意条件直接给出严格加强传递性。 -/
-theorem co_pmax_lt_trans_l (CM : M.Models ZFC) {ω Ω z p q r : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ co_pmax_lt_trans_l (CM) ..
+    (wf : WellFounded M.mem) (hw zero)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
-    (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
+    (Q)
     (R : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z r)
-    (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q) (qr : Co_pmax_lt_d (ZFC.models_zf_l CM) Q R) :
+    (pq qr) :
     Co_pmax_lt_d (ZFC.models_zf_l CM) P R :=
   (P.row_l (ZFC.models_zf_l CM) wf hw).elim fun _ row => co_pmax_lt_trans_of_row_l CM hw zero P Q R row pq qr
 

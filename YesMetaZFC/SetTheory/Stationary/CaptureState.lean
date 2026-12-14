@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CaptureStep
 import YesMetaZFC.SetTheory.Stationary.CaptureQueue
 import YesMetaZFC.SetTheory.FunctionRetraction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # SH14 内层调度的真实状态与后继
 
@@ -21,7 +21,7 @@ set_predicate Cs_state_d / cs_state_m (ω V H F v:4) in M using I :=
   ⟪Bh_elem_d(ω, H, v[1]) ∧ Formula.satisfies_cardinalLessOrEqual_iff(v[1] , ω) ∧ ω ∈ v[1] ∧ F ∈ v[1] ∧ v[2] ∈ v[1] ∧ v[2] ∈ V ∧
     Cq_table_d(ω, v[0] , v[1] , v[3]) ∧ Cq_last_d(ω, v[0] , v[1] , v[3])⟫
 
-@[simp] theorem cs_state_closed_l {n} (ω V H F : Term n) (v : Fin 4 → Term n)
+@[simp] theoremₛ cs_state_closed_l {n} (ω V H F : Term n) (v : Fin 4 → Term n)
     (hw : ω.freeSupport = []) (hv : V.freeSupport = []) (hh : H.freeSupport = []) (hf : F.freeSupport = [])
     (hx : ∀ i, (v i).freeSupport = []) : (cs_state_m (𝒞 := 𝒞) ω V H F v).FreeClosed := by
   simp -implicitDefEqProofs [cs_state_m,Definitional.Formula.FreeClosed,hw,hv,hh,hf,hx]
@@ -34,8 +34,8 @@ set_predicate Cs_link_d / cs_link_m (ω V v:4 w:4) in M using I :=
     (∃ E, Formula.satisfies_isFunctionFromTo_iff(E, ω, w[1]) ∧ Cq_append_d(ω, v[0] , v[3] , E, w[3])) ∧ ∃ D, D ∈ v[1] ∧
     Cq_pick_d(ω, v[0] , v[3] , D) ∧ (D ⊆ V → Ct_predense_d(ω, V, D) → Cs_done_d(D, w[1] , w[2]))⟫
 
-@[simp] theorem cs_link_closed_l {n} (ω V : Term n) (v w : Fin 4 → Term n)
-    (hw : ω.freeSupport = []) (hV : V.freeSupport = [])
+@[simp] theoremₛ cs_link_closed_l .. (ω V) (v w : Fin 4 → Term n)
+    (hw) (hV : V.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hz : ∀ i, (w i).freeSupport = []) :
     (cs_link_m (𝒞 := 𝒞) ω V v w).FreeClosed := by
   simp -implicitDefEqProofs [cs_link_m,Definitional.Formula.FreeClosed,hw,hV,hv,hz]
@@ -52,7 +52,7 @@ variable {ω χ H δ V A B F : M.Domain}
 
 include hω regular above hH limit rank in
 /-- 从反射选择图直接构造调度后继：有效任务捕获后冻结全部支撑，无效项也推进队列。 -/
-theorem cs_advance_l
+theoremₛ cs_advance_l
     (fn : M.IsSetFunctionFromTo 𝕀 F A B)
     (ready : ∀ D a p, M.MemberSubset D V → M.mem a V → Ct_predense_d 𝕀 ω V D → KPair_d M p D a → M.mem p A)
     (select : ∀ D a p r, KPair_d M p D a → Rd_entry_d p r F → Cp_reply_d 𝕀 ω δ D a r)
@@ -94,7 +94,7 @@ theorem cs_advance_l
 
 include hω in
 /-- 任意已有可数初等壳都给出真实零阶段，首行枚举该壳的全部元素。 -/
-theorem cs_start_l {X a : M.Domain} (elementary : Bh_elem_d 𝕀 ω H X)
+theoremₛ cs_start_l {X a} (elementary : Bh_elem_d 𝕀 ω H X)
     (small : M.CardinalLessOrEqual 𝕀 X ω) (hw : M.mem ω X) (hF : M.mem F X)
     (ha : M.mem a X) (haV : M.mem a V) :
     ∃ o, ∃ v : Fin 4 → M.Domain, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf (v 0) o ∧

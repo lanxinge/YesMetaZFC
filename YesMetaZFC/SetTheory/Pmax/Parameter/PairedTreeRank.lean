@@ -15,7 +15,7 @@ set_predicate Ka_match_d / ka_match_m (ω P Q n s t) in M :=
     ∃ p ∈ P, ∃ q ∈ Q, ∃ a ∈ ω, ∃ u ∈ p, ∃ b ∈ u, ∃ v ∈ q, ∃ c ∈ v,
       rd_entry0_sat_l(i,p,s) ∧ rd_entry0_sat_l(i,q,t) ∧ kpair0_sat_l(p,a,b) ∧ kpair0_sat_l(q,a,c)⟫
 
-theorem ka_match_delta_l {n} (ω P Q k s t : Term n) : (ka_match_m ω P Q k s t).IsDelta0 := by
+theoremₛ ka_match_delta_l {n} (ω P Q k s t : Term n) : (ka_match_m ω P Q k s t).IsDelta0 := by
   refine .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.forallMem _ ?_))
   refine .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ ?_))))))
   exact .conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..) (kpair0_delta_l ..)))
@@ -31,7 +31,7 @@ set_predicate Ka_step_d / ka_step_m (ω P Q T U r r') in M :=
   ⟪∃ s ∈ T, ∃ t ∈ U, ∃ v ∈ T, ∃ w ∈ U,
     kpair0_sat_l(r,s,t) ∧ kpair0_sat_l(r',v,w) ∧ Tb_step_d(ω,P,s,v) ∧ Tb_step_d(ω,Q,t,w)⟫
 
-theorem ka_step_delta_l {n} (ω P Q T U r r' : Term n) : (ka_step_m ω P Q T U r r').IsDelta0 :=
+theoremₛ ka_step_delta_l {n} (ω P Q T U r r' : Term n) : (ka_step_m ω P Q T U r r').IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (tb_step_delta_l ..) (tb_step_delta_l ..)))))))
 
@@ -39,7 +39,7 @@ variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-theorem Ka_match_d.prefix_l {ω P Q n m s t v w : M.Domain}
+theoremₛ Ka_match_d.prefix_l {ω P Q n m s t v w}
     (long : Ka_match_d ω P Q m v w) (vs : M.IsRestrictionOf I s v n) (wt : M.IsRestrictionOf I t w n)
     (nm : M.MemberSubset n m) : Ka_match_d ω P Q n s t := by
   have fv := fn0_function_l kp long.1
@@ -50,7 +50,7 @@ theorem Ka_match_d.prefix_l {ω P Q n m s t v w : M.Domain}
   exact_pack ⟨a,ha,b,hb,d,hd,u,hu,g,hg,z,hz,k,hk,(vs.2 i a).mpr ⟨hi,ia⟩,(wt.2 i b).mpr ⟨hi,ib⟩,ag,bk⟩
 
 /-- 任意两条给出同一实数的实际枝，其同长前缀满足同步条件。 -/
-theorem ka_branch_prefix_l {ω P Q s t n f g x : M.Domain}
+theoremₛ ka_branch_prefix_l {ω P Q s t n f g x}
     (fs : M.IsSetFunctionFromTo I s n P) (ft : M.IsSetFunctionFromTo I t n Q)
     (sf : M.MemberSubset s f) (tg : M.MemberSubset t g)
     (ff : M.IsSetFunctionFromTo I f ω P) (fg : M.IsSetFunctionFromTo I g ω Q)
@@ -85,7 +85,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-private theorem ka_prefix_extension_l {ω P Q F G T U p r r' : M.Domain}
+private theoremₛ ka_prefix_extension_l {ω P Q F G T U p r r'}
     (hw : M.IsOmega ω) (space : Fseq_space_d I ω P F) (space' : Fseq_space_d I ω Q G)
     (tree : Tree_d F T) (tree' : Tree_d G U)
     (node : Ka_node_d ω P Q T U p) (pre : Ka_prefix_d T U p r)
@@ -116,8 +116,8 @@ private theorem ka_prefix_extension_l {ω P Q F G T U p r r' : M.Domain}
         · exact (suc n).mpr (.inl lt)
         · exact (KP.mem_irrefl_d kp l (nl l gt)).elim
       exact (Z.1.eq_of_same_members i n e).symm ▸ nm)
-  obtain_dep ⟨s',rs⟩ := ZF.exists_restriction Z I s₃ j
-  obtain_dep ⟨t',rt⟩ := ZF.exists_restriction Z I t₃ j
+  obtainₛ s', rs := ⟪s₃ ↾ j⟫ using I
+  obtainₛ t', rt := ⟪t₃ ↾ j⟫ using I
   have next := last.prefix_l Z rs rt jm
   have fs' := fn0_function_l kp next.1
   have ft' := fn0_function_l kp next.2.1
@@ -138,30 +138,20 @@ private theorem ka_prefix_extension_l {ω P Q F G T U p r r' : M.Domain}
     ⟨s',st,t',tu,s₃,hs₃,t₃,ht₃,qs,r't,ssub,tsub⟩⟩
 
 /-- 对同步关系的任意无末端子集取前缀闭包，再构造从空前缀出发的同一条实际路径。 -/
-private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (pair : M.IsCartesianProduct I P ω Γ)
-    (space : Fseq_space_d I ω P F) (space' : Fseq_space_d I ω Q G) (tree : Tree_d F T) (tree' : Tree_d G U)
+private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
+    (hw) (dc : Dc_d I ω) (pair : M.IsCartesianProduct I P ω Γ)
+    (space space' tree tree')
     (nodes : ∀ p, M.mem p D ↔ Ka_node_d ω P Q T U p) (sub : M.MemberSubset A D)
     (ne : ∃ p, M.mem p A) (next : ∀ p, M.mem p A → ∃ q, M.mem q A ∧ Ka_step_d ω P Q T U p q) :
     ∃ x, Tp_projection_d I ω ω P F T x ∧ Tp_projection_d I ω ω Q G U x := by
-  let ρ : Env M 3 := ⟨fun i => [T,U,A].get i,fun _ => ω⟩
-  let φ : UnarySchema 3 := {code := closedₛ Formula.existsMem (.bound 3) (ka_prefix_m (.bound 2) (.bound 3) (.bound 1) .newest)}
-  have sat p : φ.denote ρ p ↔ ∃ q, M.mem q A ∧ Ka_prefix_d T U p q := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,ka_prefix_sat_l Z.1]
-    rfl
-  obtain_dep ⟨B,read⟩ := ZF.separation_exists_d Z φ ρ D
-  have member p := (read p).trans (and_congr_right fun _ => sat p)
+  obtainₛ B, member := ⟪p ∈ D | ∃ q ∈ A, Ka_prefix_d(T, U, p, q)⟫
   have pruned p (hp : M.mem p B) : ∃ r, M.mem r B ∧ Ka_step_d ω P Q T U p r := by
     obtain_dep ⟨pd,q,qa,pq⟩ := (member p).mp hp
     obtain_dep ⟨q',q'a,e⟩ := next q qa
     obtain_dep ⟨r,rn,step,pre⟩ := ka_prefix_extension_l Z hw space space' tree tree' ((nodes p).mp pd) pq e
       ((nodes q').mp (sub q' q'a))
     exact ⟨r,(member r).mpr ⟨(nodes r).mpr rn,q',q'a,pre⟩,step⟩
-  let η : Env M 5 := ⟨fun i => [ω,P,Q,T,U].get i,fun _ => ω⟩
-  let ψ : BinarySchema 5 := {code := closedₛ ka_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest}
-  have view p q : ψ.denote η p q ↔ Ka_step_d ω P Q T U p q := readₛ ka_step_sat_l Z.1 ..
-  obtain_dep ⟨E,_,er⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η B
-  have edges p q := (er p q).trans (and_congr_right fun _ => and_congr_right fun _ => view p q)
+  obtainₛ E, _rel, edges := ⟪p, q ∈ B | Ka_step_d(ω, P, Q, T, U, p, q)⟫ using I
   obtain_dep ⟨o,ho,oω⟩ := hw.1.1
   obtain_dep ⟨r,ra⟩ := ne
   obtain_dep ⟨s,st,t,tu,n,_,rpair,_⟩ := (nodes r).mp (sub r ra)
@@ -175,7 +165,7 @@ private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
   obtain_dep ⟨H,fh,zero,chain⟩ := dc B E p root (fun q hq => by
     obtain_dep ⟨q',hq',e⟩ := pruned q hq
     exact ⟨q',hq',(edges q q').mpr ⟨hq,hq',e⟩⟩)
-  obtain_dep ⟨X,xprod⟩ := ZF.exists_cartesianProduct Z I T U
+  obtainₛ X, xprod := ⟪T × U⟫ using I
   have into b (hb : M.mem b B) : M.mem b X := by
     obtain_dep ⟨s,st,t,tu,_,_,pair,_⟩ := (nodes b).mp ((member b).mp hb).1
     exact (xprod b).mpr ⟨s,st,t,tu,pair⟩
@@ -238,24 +228,17 @@ private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
     exact (xf.2 i a).mpr ⟨p,b,ip,(kpair_injective_l M (e ▸ qc') qc).1 ▸ pb⟩
 
 /-- 同步关系的结点和秩均为实际集合，秩的取值满到它的序数界。 -/
-theorem ka_paired_rank_l {ω P Q F G T U Γ : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (pair : M.IsCartesianProduct I P ω Γ)
-    (space : Fseq_space_d I ω P F) (space' : Fseq_space_d I ω Q G) (tree : Tree_d F T) (tree' : Tree_d G U)
+theoremₛ ka_paired_rank_l ..
+    (hw dc pair space space' tree tree')
     (no : ∀ x, Tp_projection_d I ω ω P F T x → ¬ Tp_projection_d I ω ω Q G U x) :
     ∃ D α H, (∀ p, M.mem p D ↔ Ka_node_d ω P Q T U p) ∧ M.IsOrdinal α ∧
       M.IsSetFunctionFromTo I H D α ∧ M.IsSetSurjectiveOnto I H D α ∧
       ∀ p q a b, Rd_entry_d p a H → Rd_entry_d q b H → Ka_step_d ω P Q T U p q → M.mem b a := by
-  obtain_dep ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I T U
-  let ρ : Env M 5 := ⟨fun i => [ω,P,Q,T,U].get i,fun _ => ω⟩
-  let φ : UnarySchema 5 := {code := closedₛ ka_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest}
-  have sat p : φ.denote ρ p ↔ Ka_node_d ω P Q T U p := readₛ ka_node_sat_l Z.1 ..
-  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d Z φ ρ X
-  have nodes p : M.mem p D ↔ Ka_node_d ω P Q T U p := (read p).trans ⟨fun h => (sat p).mp h.2,fun h =>
-    ⟨(prod p).mpr (by obtain_dep ⟨s,st,t,tu,_,_,pq,_⟩ := h; exact ⟨s,st,t,tu,pq⟩),(sat p).mpr h⟩⟩
-  let ψ : BinarySchema 5 := {code := closedₛ ka_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 1)}
-  have view q p : ψ.denote ρ q p ↔ Ka_step_d ω P Q T U p q := readₛ ka_step_sat_l Z.1 ..
-  obtain_dep ⟨E,_,er⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ D
-  have edges q p := (er q p).trans (and_congr_right fun _ => and_congr_right fun _ => view q p)
+  obtainₛ X, prod := ⟪T × U⟫ using I
+  obtainₛ D, read := ⟪p ∈ X | Ka_node_d(ω, P, Q, T, U, p)⟫
+  have nodes p : M.mem p D ↔ Ka_node_d ω P Q T U p := (read p).trans ⟨fun h => h.2,fun h =>
+    ⟨(prod p).mpr (by obtain_dep ⟨s,st,t,tu,_,_,pq,_⟩ := h; exact ⟨s,st,t,tu,pq⟩),h⟩⟩
+  obtainₛ E, _rel, edges := ⟪q, p ∈ D | Ka_step_d(ω, P, Q, T, U, p, q)⟫ using I
   have good : Wf_rel_d D E := by
     intro A sub ne
     apply Classical.byContradiction

@@ -14,39 +14,35 @@ local_alias "I" => kp_pair_l K
 set_predicate Kq_zero_word_d / kq_zero_word_m (ω o n r t) in M :=
   ⟪Fn0_d(n,ω,r) ∧ Fn0_d(n,ω,t) ∧ ∀ k ∈ n, rd_entry0_sat_l(k,o,t)⟫
 
-theorem kq_zero_word_delta_l {d} (ω o n r t : Term d) : (kq_zero_word_m ω o n r t).IsDelta0 :=
+theoremₛ kq_zero_word_delta_l {d} (ω o n r t : Term d) : (kq_zero_word_m ω o n r t).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.forallMem _ (rd_entry0_delta_l ..)))
 
-theorem kq_zero_graph_l {ω o F : M.Domain} (ow : M.mem o ω) (space : Fseq_space_d I ω ω F) :
+theoremₛ kq_zero_graph_l {ω o F} (ow : M.mem o ω) (space : Fseq_space_d I ω ω F) :
     ∃ g, Pf_map_d I ω F g ∧ ∀ r t n, Rd_entry_d r t g → M.mem n ω → Fn0_d n ω r →
       Kq_zero_word_d ω o n r t := by
-  let ρ : Env M 2 := ⟨fun i => [ω,o].get i,fun _ => o⟩
-  let φ : BinarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 2)
-    (kq_zero_word_m (.bound 3) (.bound 4) .newest (.bound 2) (.bound 1)))}
-  have sat r t : φ.denote ρ r t ↔ ∃ n, M.mem n ω ∧ Kq_zero_word_d ω o n r t := by
-    apply (BinarySchema.read_open _ _ ρ r t).trans
-    exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
-      kq_zero_word_sat_l Z.1 (((ρ.push r).push t).push n) ..)
-  obtain_dep ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
-    (fun r rF => by
-      obtain_dep ⟨n,nw,fr⟩ := (space r).mp rF
-      obtain_dep ⟨t,ft,h⟩ := ZF.exists_constantFunction Z I (source := n) ow
-      exact ⟨t,(sat r t).mpr ⟨n,nw,fn0_of_function_l K fr,fn0_of_function_l K ft,
-        fun k kn => (h k o).mpr ⟨kn,rfl⟩⟩⟩)
-    (fun r _ t t' h h' => by
-      obtain_dep ⟨n,_,fr,ft,read⟩ := (sat r t).mp h
-      obtain_dep ⟨m,_,fr',ft',read'⟩ := (sat r t').mp h'
-      have eq := (fn0_function_l K fr').2.1.eq Z.1 (fn0_function_l K fr).2.1
-      subst m
-      exact (fn0_function_l K ft).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l K ft').1.1
-        (fun k a => ⟨fun ka => (fn0_function_l K ft).1.2 k o a (read k (ft.bound_l ka).1) ka ▸ read' k (ft.bound_l ka).1,
-          fun ka => (fn0_function_l K ft').1.2 k o a (read' k (ft'.bound_l ka).1) ka ▸ read k (ft'.bound_l ka).1⟩))
-    (fun r t _ h => by
-      obtain_dep ⟨n,nw,_,ft,_⟩ := (sat r t).mp h
-      exact (space t).mpr ⟨n,nw,fn0_function_l K ft⟩)
+  obtainₛ g, fn, graph := ⟪r ∈ F ↦ t ∈ F | ∃ n ∈ ω, Kq_zero_word_d(ω, o, n, r, t)⟫ using I
+  case total =>
+    intro r rF
+    obtain_dep ⟨n,nw,fr⟩ := (space r).mp rF
+    obtain_dep ⟨t,ft,h⟩ := ZF.exists_constantFunction Z I (source := n) ow
+    exact ⟨t,⟨n,nw,fn0_of_function_l K fr,fn0_of_function_l K ft,
+      fun k kn => (h k o).mpr ⟨kn,rfl⟩⟩⟩
+  case unique =>
+    intro r _ t t' h h'
+    obtain_dep ⟨n,_,fr,ft,read⟩ := h
+    obtain_dep ⟨m,_,fr',ft',read'⟩ := h'
+    have eq := (fn0_function_l K fr').2.1.eq Z.1 (fn0_function_l K fr).2.1
+    subst m
+    exact (fn0_function_l K ft).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l K ft').1.1
+      (fun k a => ⟨fun ka => (fn0_function_l K ft).1.2 k o a (read k (ft.bound_l ka).1) ka ▸ read' k (ft.bound_l ka).1,
+        fun ka => (fn0_function_l K ft').1.2 k o a (read' k (ft'.bound_l ka).1) ka ▸ read k (ft'.bound_l ka).1⟩)
+  case bound =>
+    intro r t _ h
+    obtain_dep ⟨n,nw,_,ft,_⟩ := h
+    exact (space t).mpr ⟨n,nw,fn0_function_l K ft⟩
   have read r t n (rt : Rd_entry_d r t g) (_ : M.mem n ω) (fr : Fn0_d n ω r) :
       Kq_zero_word_d ω o n r t := by
-    obtain_dep ⟨m,_,cert⟩ := (sat r t).mp ((graph r t).mp rt).2
+    obtain_dep ⟨m,_,cert⟩ := ((graph r t).mp rt).2
     have eq := (fn0_function_l K cert.1).2.1.eq Z.1 (fn0_function_l K fr).2.1
     exact eq ▸ cert
   refine ⟨g,⟨fn,fun r t n rt nw fr => (read r t n rt nw fr).2.1,?_⟩,read⟩
@@ -67,7 +63,7 @@ theorem kq_zero_graph_l {ω o F : M.Domain} (ow : M.mem o ω) (space : Fseq_spac
   obtain_dep ⟨q,tag,qt⟩ := h' k km
   exact kpair_unique_l M Z.1 tag code ▸ qt
 
-theorem kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
+theoremₛ kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, E.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {ω o F g : M.Domain} (map : Pf_map_d I ω F g)
@@ -85,9 +81,8 @@ theorem kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
       ((kq_zero_word_sat_l Z.1 ρ (t 0) (t 1) (t 2) (t 3) (t 4)).mpr h))
 
 /-- 空列没有任何置位，字面像的有限图仍评价为原来的全零载荷。 -/
-theorem kq_zero_eval_l {ω o F g r s z : M.Domain} {w : Fin 0 → M.Domain} (hw : M.IsOmega ω)
-    (zero : Num_d 0 o) (space : Fseq_space_d I ω ω F) (map : Pf_map_d I ω F g)
-    (read : ∀ r t n, Rd_entry_d r t g → M.mem n ω → Fn0_d n ω r → Kq_zero_word_d ω o n r t)
+theoremₛ kq_zero_eval_l {ω o F g r s z : M.Domain} {w : Fin 0 → M.Domain} (hw : M.IsOmega ω)
+    (zero : Num_d 0 o) (space map read)
     (ws : Wt_seq_d I w s) (pack : Rs_pack_d I ω s z) : Pf_eval_d g r z := by
   intro u v uv _ p pv
   obtain_dep ⟨n,nw,fu⟩ := (space u).mp (map.function.input_mem_of_pairMember uv)
@@ -125,7 +120,7 @@ noncomputable def Kq_raw_d (J : kpair_convention_l.Interpretation M) (ω N : M.D
       ∃ x, Kq_raw_d J ω N (fun i => v i.succ) x ∧ Rp_d J N x (v 0) r
 
 omit Z in
-theorem Kq_raw_d.real_l {ω N : M.Domain} {J : kpair_convention_l.Interpretation M}
+theoremₛ Kq_raw_d.real_l {ω N : M.Domain} {J : kpair_convention_l.Interpretation M}
     {n : Nat} {v : Fin n → M.Domain} {r : M.Domain} (h : Kq_raw_d J ω N v r) :
     Fn0_d ω ω r ∧ ∀ i, Fn0_d ω ω (v i) := by
   induction n generalizing r with
@@ -134,7 +129,7 @@ theorem Kq_raw_d.real_l {ω N : M.Domain} {J : kpair_convention_l.Interpretation
     obtain_dep ⟨fr,h₀,x,hx,_⟩ := h
     exact ⟨fr,Fin.cases (motive := fun i => Fn0_d ω ω (v i)) h₀ (ih hx).2⟩
 
-theorem kq_raw_decode_l {ω N r : M.Domain} (digits : Npair_d I ω N) (fr : Fn0_d ω ω r) (n : Nat) :
+theoremₛ kq_raw_decode_l {ω N r} (digits : Npair_d I ω N) (fr : Fn0_d ω ω r) (n : Nat) :
     ∃ v : Fin n → M.Domain, Kq_raw_d I ω N v r := by
   induction n generalizing r with
   | zero => exact ⟨Fin.elim0,fr⟩
@@ -146,12 +141,12 @@ theorem kq_raw_decode_l {ω N r : M.Domain} (digits : Npair_d I ω N) (fr : Fn0_
     · exact hv
     · exact pair
 
-theorem kq_raw_encode_l {ω N : M.Domain} (digits : Npair_d I ω N)
-    {n : Nat} (v : Fin n → M.Domain) (hv : ∀ i, Fn0_d ω ω (v i)) :
+theoremₛ kq_raw_encode_l .. (digits)
+    {n} (v : Fin n → M.Domain) (hv : ∀ i, Fn0_d ω ω (v i)) :
     ∃ r, Kq_raw_d I ω N v r := by
   induction n with
   | zero =>
-    obtain_dep ⟨r,fn⟩ := ZF.exists_identityBijection Z I ω
+    obtainₛ r, fn := ⟪idₛ(ω)⟫ using I
     exact ⟨r,fn0_of_function_l K fn.1.1⟩
   | succ n ih =>
     obtain_dep ⟨x,hx⟩ := ih (fun i => v i.succ) (fun i => hv i.succ)
@@ -160,11 +155,11 @@ theorem kq_raw_encode_l {ω N : M.Domain} (digits : Npair_d I ω N)
 
 /-- 对给定元数在地面构造一张实际有限图。它的字面像把每个新输入
     评价为同一原模板约定下的二值载荷，包括任意新增实数列。 -/
-theorem kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : Num_d 0 o)
-    (prod : M.IsCartesianProduct I L ω ω) (digits : Npair_d I ω N)
+theoremₛ kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : Num_d 0 o)
+    (prod : M.IsCartesianProduct I L ω ω) (digits)
     (fnJ : M.IsSetFunctionFromTo I J L ω)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
-    (space : Fseq_space_d I ω ω F) (n : Nat) :
+    (space : Fseq_space_d I ω ω F) (n) :
     ∃ g, Pf_map_d I ω F g ∧
       ∀ (E : Structure.{u}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
         (∀ a y, E.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y) →

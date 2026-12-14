@@ -22,36 +22,36 @@ private noncomputable def pr_name_code_m : Formula 1 30 :=
     (pr_base_m (.conj (ra_si_name_m (.bound 27) (.bound 25) (.bound 26) (.bound 28) (.bound 24))
       (rt_tuple0_m (fun j : Fin 6 => .bound ⟨18+j.val, by omega⟩) (.bound 24))))
 
-private theorem pr_name_code_delta_l : Pr_delta_d pr_name_code_m :=
+private theoremₛ pr_name_code_delta_l : Pr_delta_d pr_name_code_m :=
   .conj (.cut ..) (.pure (.conj (ra_si_name_delta_l ..) (rt_tuple0_delta_l ..)))
 
-private theorem pr_name_code_closed_l : pr_name_code_m.FreeClosed :=
+private theoremₛ pr_name_code_closed_l : pr_name_code_m.FreeClosed :=
   ⟨pr_cut_closed_l _ _ rfl rfl, pr_base_closed_l _
     ⟨ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl, rt_tuple0_closed_l _ _ (fun _ => rfl) rfl⟩⟩
 
 private noncomputable def pr_name_ordinal_body_m (o : Pr_name_atom) : Formula 1 30 :=
   .conj pr_name_code_m (pr_name_pair_body_m o pr_name_payload_t)
 
-private theorem pr_name_ordinal_body_closed_l (o : Pr_name_atom) : (pr_name_ordinal_body_m o).FreeClosed :=
+private theoremₛ pr_name_ordinal_body_closed_l (o : Pr_name_atom) : (pr_name_ordinal_body_m o).FreeClosed :=
   ⟨pr_name_code_closed_l, pr_name_pair_body_closed_l o _ (fun _ => rfl)⟩
 
-private theorem pr_name_ordinal_body_delta_l (o : Pr_name_atom) : Pr_delta_d (pr_name_ordinal_body_m o) :=
+private theoremₛ pr_name_ordinal_body_delta_l (o) : Pr_delta_d (pr_name_ordinal_body_m o) :=
   .conj pr_name_code_delta_l (pr_name_pair_body_delta_l o pr_name_payload_t)
 
 noncomputable def pr_name_ordinal_m (o : Pr_name_atom) : Formula 1 2 :=
   rt_exists_m 10 (rt_exists_m 18 (pr_name_ordinal_body_m o))
 
-theorem pr_name_ordinal_closed_l (o : Pr_name_atom) : (pr_name_ordinal_m o).FreeClosed :=
+theoremₛ pr_name_ordinal_closed_l (o) : (pr_name_ordinal_m o).FreeClosed :=
   (rt_exists_closed_l _).mpr ((rt_exists_closed_l _).mpr (pr_name_ordinal_body_closed_l o))
 
-theorem pr_name_ordinal_sigma1_l (o : Pr_name_atom) : Pr_sigma1_d (pr_name_ordinal_m o) :=
+theoremₛ pr_name_ordinal_sigma1_l (o) : Pr_sigma1_d (pr_name_ordinal_m o) :=
   ((Pr_sigma1_d.bounded (pr_name_ordinal_body_delta_l o)).rt_exists_l
     (n := 18)).rt_exists_l (n := 10)
 
 private def pr_name_env_l {S : Structure.{u}} (v : Fin 6 → S.Domain) (p : S.Domain) : Env S 7 :=
   ⟨Fin.lastCases p v, fun _ => p⟩
 
-private theorem pr_name_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
+private theoremₛ pr_name_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
     (a : Fin 10 → S.Domain) (b : Fin 18 → S.Domain) (j : Fin 25) :
     (pr_name_payload_t j).eval (rt_push_d (rt_push_d ρ 10 a) 18 b) =
       (Term.bound j).eval (rt_push_d (pr_name_env_l (fun i => a ⟨i.val, by omega⟩) (ρ.bound 1)) 18 b) := by
@@ -86,11 +86,11 @@ private theorem pr_name_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
         (rt_push_new_l ρ a ⟨l.val, by omega⟩)
 
 /-- 实际低序数参数的唯一构造记录，确定规范值原子式的全部实参。 -/
-private theorem pr_name_ordinal_read_l (Z : M.Models ZF) {ω A B α c C R z T W : M.Domain}
+private theoremₛ pr_name_ordinal_read_l (Z : M.Models ZF) {ω A B α c C R z T W}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 2)
-    (v : Fin 6 → {y // M.mem y C}) (o : Pr_name_atom)
+    (v : Fin 6 → {y // M.mem y C}) (o)
     (tC : M.mem T C) (wC : M.mem W C)
     (code : Ra_si_name_d B T W (ρ.bound 0).val z) (data : Rt_tuple_d (fun j => (v j).val) z) :
     Formula.satisfies ρ (pr_name_ordinal_m o) ↔ Formula.satisfies (pr_name_env_l v (ρ.bound 1)) (pr_name_pair_m o) := by
@@ -145,9 +145,9 @@ private theorem pr_name_ordinal_read_l (Z : M.Models ZF) {ω A B α c C R z T W 
     exact ⟨a, b, (check a b).mpr ⟨cut, nam, tuple⟩, pair⟩
 
 /-- 相等、隶属和谓词关系都由实际第一主码的对角记录判定。 -/
-theorem Ra_r1_d.name_atom_l (Z : M.Models ZF)
-    {ω A A' α c C ρ p β B Q d R S γ L a n F r i b s a' n' F' r' i' b' s' : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.name_atom_l (Z)
+    {ω A A' α c C ρ p β B Q d R S γ L a n F r i b s a' n' F' r' i' b' s'}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A' S)
     (same : ∀ x, M.mem x C → (M.mem x A ↔ M.mem x A'))
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
@@ -155,7 +155,7 @@ theorem Ra_r1_d.name_atom_l (Z : M.Models ZF)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (iw : M.mem i ω) (bw : M.mem b ω)
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ)
     (ha' : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a' n' F' r') (iw' : M.mem i' ω) (bw' : M.mem b' ω)
-    (fn' : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s' b' ρ) (o : Pr_name_atom) :
+    (fn' : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s' b' ρ) (o) :
     ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ ∃ x y, M.mem x C ∧ M.mem y C ∧
       Ra_sw_val_d (ZF.modelsKP Z) A C L p a i s x ∧ Ra_sw_val_d (ZF.modelsKP Z) A C L p a' i' s' y ∧
       o.read_d A' x y) := by

@@ -18,7 +18,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b β}
+theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b β}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (h : Row_iteration_d I true ω b φ ρ δ F G)
     (hβ : M.IsLimitOrdinal β) (hPast : ∀ ξ, M.mem ξ β → Row_cl_stage_d I ω F G ξ) :
     Row_cl_stage_d I ω F G β := by
@@ -33,7 +33,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
     subst B R
     balance [row_cl_id_l, h.1.stages]
   · intro f p hf hp hpf
-    obtain_dep ⟨J, hJ⟩ := ZF.exists_range_of_setFunction hZF I hf.1.1 hf.1.2.1
+    obtainₛ J, hJ := ⟪ranₛ(f)⟫ via hf.1
     have hFJ : M.IsSetFunctionFromTo I f ω J := ⟨hf.1.1, hf.1.2.1, fun i hi => by
       obtain_dep ⟨r, _, hir⟩ := hf.1.2.2 i hi
       exact ⟨r, (hJ r).mpr ⟨i, hir⟩, hir⟩⟩
@@ -84,11 +84,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
         hB hR hE hT f p hfe hp hpf
       exact ⟨q, k.mem q hq, hpq, fun i r hir => (k.order q r hq (earlier hir)).mpr (hqf i r hir)⟩
     · -- 去掉旧前缀以下的支撑后仍然共尾，并保持原来的可数单射界。
-      let η : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-      let ψ : UnarySchema 1 := { code := .mem 1 0 }
-      obtain_dep ⟨C', hC'⟩ := ZF.separation_exists_d hZF ψ η C
-      have mem x : M.mem x C' ↔ M.mem x C ∧ M.mem α x := by
-        simpa only [ψ, Formula.satisfies_mem_iff] using! hC' x
+      obtainₛ C', mem := ⟪x ∈ C | α ∈ x⟫
       have hC'β : M.MemberSubset C' β := fun x hx => hCβ x ((mem x).mp hx).1
       have hc' : M.IsCofinalSubset C' β := by
         refine ⟨hβ, hC'β, fun x => ⟨fun hx => ?_, ?_⟩⟩
@@ -100,7 +96,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
             exact ⟨y, (mem y).mpr ⟨hy, (hβ.1.mem (hCβ y hy)).transitive x hxy α hαx⟩, hxy⟩
         · rintro ⟨y, hy, hxy⟩
           balance [hβ.1.transitive, hC'β]
-      obtain_dep ⟨j, hj⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((mem x).mp hx).1)
+      obtainₛ j, hj := ⟪C' ↪ C⟫ using I via (fun x hx => ((mem x).mp hx).1)
       obtain_dep ⟨k, hk⟩ := hCc
       obtain_dep ⟨A, hAC, hA⟩ := ZF.cc_strict_cofinal_l I hZF hω hc' (ZF.exists_compositionInjection hZF I hj hk)
       have ha i ξ (hiξ : Entry_d M i ξ A) : M.MemberSubset α ξ :=
@@ -131,7 +127,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
+theoremₛ row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hCl : Row_cl_rule_d I ω φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) : ∀ β, Row_cl_stage_d I ω F G β := by
   have same {α β B R D V} (he : α = β) (hB : Entry_d M α B F) (hR : Entry_d M α R G)
@@ -141,21 +137,17 @@ theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     have heR := h.1.relations.2.1.2 α R V hR hV
     subst D V
     balance [row_cl_id_l, h.1.stages]
-  let η : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F).push G
-  let ψ : UnarySchema 3 := { code := closedₛ row_cl_stage_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hψ β : ψ.denote η β ↔ Row_cl_stage_d I ω F G β := readₛ row_cl_stage_sat_l I hZFC.1 _ _ _ _ _
   intro β α B R D V hαβ hB hR hD hV
-  apply (hψ β).mp ?_ α B R D V hαβ hB hR hD hV
-  apply (h.1.conditions.1.mem ((h.1.conditions.2.2 β).mpr ⟨D, hD⟩)).induction (fun ξ => ψ.denote η ξ)
-  · obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF ψ.neg η β
-    exact ⟨C, fun ξ => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC ξ⟩
+  refine (h.1.conditions.1.mem ((h.1.conditions.2.2 β).mpr ⟨D, hD⟩)).induction
+    (Row_cl_stage_d I ω F G) ?_ ?_ α B R D V hαβ hB hR hD hV
+  · obtainₛ C, hC := ⟪ξ ∈ β | ¬ Row_cl_stage_d(ω, F, G, ξ)⟫ using I
+    exact ⟨C, hC⟩
   · intro ξ hξ ih
-    apply (hψ ξ).mpr
     rcases Structure.IsOrdinal.classify hZFC.1 hξ with hz | hs | hl
     · intro α B R D V hαξ hB hR hD hV
       exact same (hZFC.1.eq_of_same_members α ξ (fun x => iff_of_false (fun hx => hz x (hαξ x hx)) (hz x))) hB hR hD hV
     · obtain_dep ⟨γ, hγ, hξγ⟩ := hs
-      have prev := (hψ γ).mp (ih γ hξγ.predecessor_mem)
+      have prev := ih γ hξγ.predecessor_mem
       intro α B R D V hαξ hB hR hD hV
       have hαδ := (h.1.conditions.2.2 α).mpr ⟨B, hB⟩
       have hξδ := (h.1.conditions.2.2 ξ).mpr ⟨D, hD⟩
@@ -171,12 +163,11 @@ theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
         exact row_cl_comp_l hZF hαγ (h.1.links γ ξ C T D V hC hT hD hV (fun x hx => (hξγ x).mpr (Or.inl hx)))
           (prev α B R C T hαγ hB hR hC hT) (row_iteration_cl_next_l hZFC hω hRule hCl h hξγ hC hT hD hV)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ (hαξ ξ hξα)).elim
-    · exact row_cl_limit_l hZFC hω hRule h hl (fun γ hγξ => (hψ γ).mp (ih γ hγξ))
+    · exact row_cl_limit_l hZFC hω hRule h hl ih
 
 /-- 真实可数闭名称规则的任意内部长度可数支撑迭代，全部阶段均可数闭。 -/
-theorem row_iteration_closed_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
-    (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hCl : Row_cl_rule_d I ω φ ρ)
-    (h : Row_iteration_d I true ω b φ ρ δ F G) :
+theoremₛ row_iteration_closed_l ..
+    (hω hRule hCl h) :
     ∀ β D V, Entry_d M β D F → Entry_d M β V G → Closed_d I D V D ω := by
   have all := row_cl_induction_l hZFC hω hRule hCl h
   intro β D V hD hV f hf
@@ -196,11 +187,11 @@ theorem row_iteration_closed_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω 
   exact ⟨q, hq, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hq), hqf⟩
 
 /-- 同时构造整个可数闭迭代及全部闭区间，调用者只需给出已实现的原公式规则。 -/
-theorem row_iteration_closed_exists_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ}
-    (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) (hRule : Row_rule_d I true ω φ ρ) (hCl : Row_cl_rule_d I ω φ ρ) :
+theoremₛ row_iteration_closed_exists_l .. {φ} {ρ} {ω δ}
+    (hω) (hδ : M.IsOrdinal δ) (hRule hCl) :
     ∃ b F G, Row_iteration_d I true ω b φ ρ δ F G ∧
       (∀ β, Row_cl_stage_d I ω F G β) ∧ ∀ β D V, Entry_d M β D F → Entry_d M β V G → Closed_d I D V D ω := by
-  obtain_dep ⟨b, hb⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ b, hb := ⟪∅[M]⟫
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
   exact_pack ⟨b, F, G, h, by balance [row_cl_induction_l] , by balance [row_iteration_closed_l]⟩
 

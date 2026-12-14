@@ -18,8 +18,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 完整原元组只规定标签的值集合；新实现允许原 subtype 中的任意有限排列。 -/
-theorem td_two_graph_recovery_l
-    {ω e j k h m l n U D s q₁ q₂ r δ S α a b p z U₁ U₂ B ν u : M.Domain}
+theoremₛ td_two_graph_recovery_l
+    {ω e j k h m l n U D s q₁ q₂ r δ S α a b p z U₁ U₂ B ν u}
     (he : ∀ x, ¬ M.mem x e)
     (hk : M.SuccessorOf k j) (hm : M.SuccessorOf m h) (hn : M.SuccessorOf n l)
     (included : M.MemberSubset m n)

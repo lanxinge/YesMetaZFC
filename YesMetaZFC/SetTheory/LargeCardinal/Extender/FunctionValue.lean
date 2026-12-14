@@ -15,10 +15,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_finite_representatives_l {ω κ K L X R F J O Z A p T S q C W : M.Domain}
+theoremₛ ep_finite_representatives_l {ω κ K L X R F J O Z A p T S q C W}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    {k : Nat} (v : Fin k → M.Domain) (members : ∀ i, M.mem (v i) C) :
+    {k} (v : Fin k → M.Domain) (members : ∀ i, M.mem (v i) C) :
     ∃ n a D, M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧
       ∃ f : Fin k → M.Domain, ∀ i, M.mem (f i) X ∧ Fn0_d D X (f i) ∧ Ep_repr_d q a (f i) (v i) := by
   have collect : ∀ k (P : Fin k → M.Domain → Prop), (∀ i, ∃ x, P i x) → ∃ f : Fin k → M.Domain, ∀ i, P i (f i) := by
@@ -71,7 +71,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U : M.Domain}
+theoremₛ ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
@@ -130,11 +130,8 @@ theorem ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a
   exact ev s (η.bound 1).val (η.bound 2).val (η.bound 0).val hs (entries 1) (entries 2) (entries 0)
 
 /-- 直接输入原始商中的函数和自变量；共同支撑及源内求值代表均由构造取得。 -/
-theorem ep_function_raw_l {ω κ K L X R F J O Z A p T V q c C W : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (coherent : Ec_source_d I ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (model : Smdl_d I c C W) (ρ : Env (smdl_structure_l I (R := W) model.2.1) 4)
+theoremₛ ep_function_raw_l ..
+    (source family coherent system limit model) (ρ : Env (smdl_structure_l I (R := W) model.2.1) 4)
     (function : Formula.satisfies ρ (fn0_m (.bound 2) (.bound 3) (.bound 0)))
     (argument : Formula.satisfies ρ (.mem (.bound 1) (.bound 2))) :
     ∃ n a D g y, ∃ hy : M.mem y C,
@@ -153,11 +150,8 @@ theorem ep_function_raw_l {ω κ K L X R F J O Z A p T V q c C W : M.Domain}
   exact_pack ⟨n, a, D, g, y, hy, hn, haJ, ha, space, hg, fg, ((es H y).mp hHy).2 ▸ rep, eval⟩
 
 /-- 原始商对自己的每个定义域、每个常值都有内部函数，参数不必在旧常值图的像中。 -/
-theorem ep_constant_function_raw_l {ω κ K L X R F J O Z A p T V q c C W : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (coherent : Ec_source_d I ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (model : Smdl_d I c C W) (d x : (smdl_structure_l I (R := W) model.2.1).Domain) :
+theoremₛ ep_constant_function_raw_l ..
+    (source family coherent system limit model) (d x : (smdl_structure_l I (R := W) model.2.1).Domain) :
     ∃ B f : (smdl_structure_l I (R := W) model.2.1).Domain,
       Fn0_d d B f ∧ ∀ s, Rd_entry_d s.val d.val W → Rd_entry_d s x f := by
   obtain_dep ⟨b, i, mx, hi, _, ext⟩ := ep_constant_l hZF source family system limit model

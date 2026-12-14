@@ -33,7 +33,7 @@ local_alias "I" => kp_pair_l k
 variable (hw : M.IsOmega ω)
 include hw
 
-theorem dj_matrix_l {T f : M.Domain} (ok : M.IsOrdinal κ) (sq : M.IsCartesianProduct I Q κ κ)
+theoremₛ dj_matrix_l {T f} (ok : M.IsOrdinal κ) (sq : M.IsCartesianProduct I Q κ κ)
     (tk : Dj_core_d k ω T) (fk : Dj_core_d k ω f) (fi : M.IsSetInjectionFromTo I f T κ) :
     ∃ R, Dj_core_d k ω R ∧ M.MemberSubset R Q ∧ ∀ x i, Rd_entry_d x i f →
       ∀ a, M.mem a κ → (M.mem a x ↔ Rd_entry_d i a R) := by
@@ -62,7 +62,7 @@ theorem dj_matrix_l {T f : M.Domain} (ok : M.IsOrdinal κ) (sq : M.IsCartesianPr
 variable {Φ : List Lr_formula} (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
 include h
 
-theorem Dj_lift_d.column_l {R S x i : M.Domain} (u : Ed_filter_d I j κ κ U)
+theoremₛ Dj_lift_d.column_l {R S x i} (u : Ed_filter_d I j κ κ U)
     (rs : Rd_entry_d R S j) (xb : M.mem x B) (xk : M.MemberSubset x κ) (ik : M.mem i κ)
     (row : ∀ a, M.mem a κ → (M.mem a x ↔ Rd_entry_d i a R)) :
     M.mem x U ↔ Rd_entry_d i κ S := by
@@ -83,7 +83,7 @@ theorem Dj_lift_d.column_l {R S x i : M.Domain} (u : Ed_filter_d I j κ κ U)
   exact (u x).trans (Iff.trans ⟨fun ⟨_, _, xz, kz⟩ => m.unique_l xz xy ▸ kz,
     fun ky => ⟨xk, y, xy, ky⟩⟩ val)
 
-theorem Dj_lift_d.amen_l (u : Ed_filter_d I j κ κ U) (sq : M.IsCartesianProduct I Q κ κ)
+theoremₛ Dj_lift_d.amen_l (u sq)
     (agree : Dj_agree_d k ω κ Q A) : Dj_amen_d k ω κ U := by
   rintro T ⟨tk, f, fk, fi⟩
   obtain_dep ⟨R, rk, rq, row⟩ := dj_matrix_l Z hw h.limit.1 sq tk fk fi

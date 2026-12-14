@@ -16,7 +16,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rp_image_insert_l (hE : Extensional M) {i : Bool} {Y D Y' D' p v : M.Domain}
+theoremₛ rp_image_insert_l (hE : Extensional M) {i} {Y D Y' D' p v}
     (h : Rp_image_d i Y D) (hy : ∀ q, M.mem q Y' ↔ M.mem q Y ∨ q = p)
     (hd : ∀ x, M.mem x D' ↔ M.mem x D ∨ x = v) (hp : Rp_proj_d i p v) : Rp_image_d i Y' D' := by
   intro x; rw [hd x, h x]
@@ -29,13 +29,13 @@ theorem rp_image_insert_l (hE : Extensional M) {i : Bool} {Y D Y' D' p v : M.Dom
     · exact Or.inl ⟨q, hq, hx⟩
     · subst q; exact Or.inr (rp_proj_unique_l hE hx hp)
 
-theorem rd_union_insert_l {D D' U V : M.Domain} (h : Rd_fun_d .union D D D U)
+theoremₛ rd_union_insert_l {D D' U V} (h : Rd_fun_d .union D D D U)
     (hd : ∀ x, M.mem x D' ↔ M.mem x D ∨ x = V) (hu : M.MemberSubset U V) : Rd_fun_d .union D' D' D' V := by
   intro x
   exact ⟨fun hx => ⟨V, (hd V).mpr (Or.inr rfl), hx⟩, fun ⟨A, ha, hx⟩ =>
     ((hd A).mp ha).elim (fun ha => hu x ((h x).mpr ⟨A, ha, hx⟩)) (fun he => he ▸ hx)⟩
 
-theorem rw_op_insert_in_l (hKP : M.Models KP) {C T F G r a p q U R V S : M.Domain}
+theoremₛ rw_op_insert_in_l (hKP : M.Models KP) {C T F G r a p q U R V S}
     (hC : Rd_closed_d C) (hc : M.TransitiveSet C) (hTC : M.mem T C) (ht : M.TransitiveSet T)
     (ρ : Env M 0) (h : Rw_parts_d ρ T F p) (hp : KPair_d M p U R) (hq : KPair_d M q V S)
     (hu : M.TransitiveSet U) (ho : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hb : Rw_bound_d U R)
@@ -114,7 +114,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem js_successor_in_l (hM : M.Models KPi) {C a b p q : M.Domain} (hC : Rd_closed_d C)
+theoremₛ js_successor_in_l (hM : M.Models KPi) {C a b p q} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (ρ : Env M 0) (ha : M.IsOrdinal a) (hs : M.SuccessorOf a b)
     (hp : Si_cert_d C (rc_value_s rw_op_s) ρ b p) (hq : Js_state_d a q) :
     Si_cert_d C (rc_value_s rw_op_s) ρ a q := by
@@ -139,7 +139,7 @@ theorem js_successor_in_l (hM : M.Models KPi) {C a b p q : M.Domain} (hC : Rd_cl
   have old := res0_restriction_l hKP cert.function g₀
   obtain_dep ⟨r, hr, hrF⟩ := hbpF
   have root : Rd_entry_d b p F := ⟨r, hr, hrF⟩
-  obtain_dep ⟨H, hH⟩ := KP.exists_insert hKP G₀ r
+  obtainₛ H, hH := ⟪G₀ ∪ {r}⟫
   have hRes : M.IsRestrictionOf (kp_pair_l hKP) H F a := by
     refine ⟨fun z hz => ?_, fun x y => (rd_entry_insert_l hH hr x y).trans ?_⟩
     · rcases (hH z).mp hz with hz | he

@@ -15,7 +15,7 @@ private set_predicate Fc_stage_d / fc_stage_m (f F n i) in M using I :=
   ⟪∃ x S, Formula.satisfies_orderedPairMem_iff(n,x,f) ∧ Formula.satisfies_orderedPairMem_iff(i,S,F) ∧ x ∈ S⟫
 
 /-- 若并中有可数无穷多个点，它们出现的阶段有共同界，因而同时落入一个有限成员。 -/
-theorem finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega ω)
+theoremₛ finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I κ) (wk : M.mem ω κ)
     (dom : M.IsDomainOf I κ F)
     (view : ∀ x, M.mem x U ↔ ∃ i S, M.PairMember I i S F ∧ M.mem x S)
@@ -32,10 +32,10 @@ theorem finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega ω)
     rcases KP.ordinal_trichotomy_l kp wo nc.1 with e | lt | gt
     · exact e ▸ fun _ => id
     · exact nc.1.transitive ω lt
-    · obtain ⟨G,GG⟩ := ZF.exists_inverseBijection h I gb
+    · obtainₛ G, GG := ⟪invₛ(g)⟫ via gb
       exact (no ⟨ν,gt,G,GG.1⟩).elim
-  obtain ⟨p,pi⟩ := ZF.exists_inclusionInjection h I wn
-  obtain ⟨f,ff,fr⟩ := ZF.exists_compositionFunction h I pi.1 gb.1.1
+  obtainₛ p, pi := ⟪ω ↪ ν⟫ using I via wn
+  obtainₛ f, ff, fr := ⟪g ∘ p⟫ via pi.1, gb.1.1
   have fi : M.IsSetInjectionFromTo I f ω U := ⟨ff,fun i j x ix jx => by
     obtain ⟨_,a,ia,ax⟩ := (fr i x).mp ix
     obtain ⟨_,b,jb,bx⟩ := (fr j x).mp jx

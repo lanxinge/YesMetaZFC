@@ -10,7 +10,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ja_measured_fibers_l (Z : M.Models ZF) {U a X D R : M.Domain}
+theoremₛ ja_measured_fibers_l (Z : M.Models ZF) {U a X D R}
     (oa : M.IsOrdinal a) (h : Ja_value_d U a X) (hD : M.mem D X) (hR : M.mem R X) :
     ∃ B, M.mem B X ∧ ∀ t, M.mem t B ↔ M.mem t D ∧ ∃ A, M.mem A U ∧ Rd_fiber_d R t A := by
   let K := ZF.models_kpi_l Z
@@ -32,8 +32,8 @@ theorem ja_measured_fibers_l (Z : M.Models ZF) {U a X D R : M.Domain}
     ⟨fun ⟨ha, hf⟩ => ⟨(hq.1 A ha).2, hf⟩, fun ⟨hu, hf⟩ => ⟨hq.2 A ((hp A).mpr ⟨t, ht, hf⟩) hu, hf⟩⟩)
 
 /-- 从实际函数图同时读出所有被谓词接受的逐点成员迹。 -/
-theorem ja_member_fibers_l (Z : M.Models ZF) {U a X D E f : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d U a X) (hD : M.mem D X) (hE : M.mem E X)
+theoremₛ ja_member_fibers_l (Z) {U a X D E f}
+    (oa h hD) (hE : M.mem E X)
     (hf : M.mem f X) :
     ∃ B, M.mem B X ∧
       (∀ y, M.mem y B ↔ M.mem y E ∧ ∃ A, M.mem A U ∧
@@ -79,8 +79,8 @@ theorem ja_member_fibers_l (Z : M.Models ZF) {U a X D E f : M.Domain}
   exact ⟨A, hA, fun i => (ha i).trans (entry i y hy)⟩
 
 /-- 用纤维族界定值域，在层内同时收集所有纤维的函数图。 -/
-theorem ja_fiber_graph_l (Z : M.Models ZF) {U a X D R : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d U a X) (hD : M.mem D X) (hR : M.mem R X) :
+theoremₛ ja_fiber_graph_l (Z) ..
+    (oa h hD hR) :
     ∃ f, M.mem f X ∧ Fn0_d D X f ∧
       ∀ i v, Rd_entry_d i v f ↔ M.mem i D ∧ Rd_fiber_d R i v := by
   let k := ZF.modelsKP Z
@@ -124,8 +124,8 @@ theorem ja_fiber_graph_l (Z : M.Models ZF) {U a X D R : M.Domain}
     exact k.1.eq_of_same_members v w (fun t => (hvR t).trans (hwR t).symm)
 
 /-- 层内的初段截断函数 i ↦ b∩i。 -/
-theorem ja_clip_l (Z : M.Models ZF) {U a X D b : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d U a X) (hD : M.mem D X) (hb : M.mem b X) :
+theoremₛ ja_clip_l (Z) {U a X D b}
+    (oa h hD) (hb : M.mem b X) :
     ∃ f, M.mem f X ∧ Fn0_d D X f ∧
       ∀ i v, Rd_entry_d i v f ↔ M.mem i D ∧ (∀ t, M.mem t v ↔ M.mem t b ∧ M.mem t i) := by
   let k := ZF.modelsKP Z

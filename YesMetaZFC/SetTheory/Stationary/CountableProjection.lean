@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 全部内部可数子集构成的族平稳。 -/
-theorem cs_all_exists_l (hZFC : M.Models ZFC) {ω : M.Domain} (hω : M.IsOmega ω) (X : M.Domain) :
+theoremₛ cs_all_exists_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (X : M.Domain) :
     ∃ S Q, (∀ a, M.mem a Q ↔ M.MemberSubset a X ∧ M.CardinalLessOrEqual I a ω) ∧
       Cs_stationary_d I ω X S Q := by
   let hZF := ZFC.models_zf_l hZFC
@@ -26,8 +26,8 @@ theorem cs_all_exists_l (hZFC : M.Models ZFC) {ω : M.Domain} (hω : M.IsOmega �
   exact ⟨N, hN, (closed N).mpr hc⟩
 
 /-- 在全部可数子集上取交迹逆像，所得条件保持可数平稳性。 -/
-theorem cs_lift_stationary_l (hZFC : M.Models ZFC) {ω X Y S T A B Q : M.Domain}
-    (hω : M.IsOmega ω) (hA : Cs_stationary_d I ω X S A) (sub : M.MemberSubset X Y)
+theoremₛ cs_lift_stationary_l (hZFC) {ω X Y S T A B Q}
+    (hω) (hA : Cs_stationary_d I ω X S A) (sub : M.MemberSubset X Y)
     (hT : Fseq_space_d I ω Y T)
     (hQ : ∀ z, M.mem z Q ↔ M.MemberSubset z Y ∧ M.CardinalLessOrEqual I z ω)
     (lift : Sp_lift_d X Q A B) : Cs_stationary_d I ω Y T B := by
@@ -41,8 +41,8 @@ theorem cs_lift_stationary_l (hZFC : M.Models ZFC) {ω X Y S T A B Q : M.Domain}
   exact ⟨N, (lift N).mpr ⟨(hQ N).mpr ⟨hNY, count (hA.2 a ha)⟩, a, ha, cap⟩, hc⟩
 
 /-- 有限列空间、可数子集族及上投影条件均在地模型中构造。 -/
-theorem cs_lift_exists_l (hZFC : M.Models ZFC) {ω X Y S A : M.Domain}
-    (hω : M.IsOmega ω) (hA : Cs_stationary_d I ω X S A) (sub : M.MemberSubset X Y) :
+theoremₛ cs_lift_exists_l (hZFC) ..
+    (hω hA sub) :
     ∃ T Q B, (∀ z, M.mem z Q ↔ M.MemberSubset z Y ∧ M.CardinalLessOrEqual I z ω) ∧
       Sp_lift_d X Q A B ∧ Cs_stationary_d I ω Y T B := by
   let hZF := ZFC.models_zf_l hZFC

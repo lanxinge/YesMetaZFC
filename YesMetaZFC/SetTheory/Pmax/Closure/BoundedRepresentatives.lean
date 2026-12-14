@@ -13,12 +13,12 @@ private set_predicate Cl_clip0_d / cl_clip0_m (q κ A h B z) in M using (Extensi
   ⟪∃ i ∈ κ, ∃ y ∈ A, kpair0_sat_l(q,i,y) ∧ ∃ x ∈ B, rd_entry0_sat_l(i,x,h) ∧
     ((x ∈ A ∧ Formula.satisfies_extensionalEq_iff_eq(y,x)) ∨ (x ∉ A ∧ Formula.satisfies_extensionalEq_iff_eq(y,z)))⟫
 
-private theorem cl_clip0_delta_l {n} (q κ A h B z : Term n) : (cl_clip0_m q κ A h B z).IsDelta0 :=
+private theoremₛ cl_clip0_delta_l {n} (q κ A h B z : Term n) : (cl_clip0_m q κ A h B z).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..)
     (.disj (.conj (.mem ..) (.atom ..)) (.conj (.neg (.mem ..)) (.atom ..)))))))
 
 /-- 同一工作行以固定值替换目标外的值，保留落在目标内的原取值。 -/
-theorem cl_clip_cover_l {X κ A h z : M.Domain} (cover : Cl_kp_cover_d Z X)
+theoremₛ cl_clip_cover_l {X κ A h z} (cover : Cl_kp_cover_d Z X)
     (kX : M.mem κ X) (aX : M.mem A X) (hX : M.mem h X) (zA : M.mem z A) (hf : Fn0_d κ X h) :
     ∃ r, M.mem r X ∧ Fn0_d κ A r ∧ ∀ i x, Rd_entry_d i x h → M.mem x A → Rd_entry_d i x r := by
   obtain_dep ⟨D,c,S,sub,own,tr,src,k,_⟩ := cover [κ,A,h] (by simpa using ⟨kX,aX,hX⟩)
@@ -72,7 +72,7 @@ theorem cl_clip_cover_l {X κ A h z : M.Domain} (cover : Cl_kp_cover_d Z X)
     · exact h.trans g.symm
 
 /-- 常值图是同一个工作行里的有序积。外层只需 KP。 -/
-theorem cl_constant_row_l (K₀ : M.Models KP) {D c S κ a : M.Domain}
+theoremₛ cl_constant_row_l (K₀ : M.Models KP) {D c S κ a}
     (src : Smem_d (kp_pair_l K₀) c D S) (tr : M.TransitiveSet D)
     (k : (smdl_structure_l (kp_pair_l K₀) (R := S) src.1.2.1).Models KP)
     (kD : M.mem κ D) (aD : M.mem a D) :
@@ -99,17 +99,17 @@ theorem cl_constant_row_l (K₀ : M.Models KP) {D c S κ a : M.Domain}
   exact ⟨i,ik,x,((single x).mp xB).elim id id ▸ aD,tag⟩
 
 /-- 常值图属于包含定义域和常值的同一个实际工作行。 -/
-theorem cl_constant_cover_l {X κ a : M.Domain} (cover : Cl_kp_cover_d Z X) (kX : M.mem κ X) (aX : M.mem a X) :
+theoremₛ cl_constant_cover_l {X κ a} (cover kX) (aX : M.mem a X) :
     ∃ f, M.mem f X ∧ Fn0_d κ X f ∧ ∀ i x, Rd_entry_d i x f ↔ M.mem i κ ∧ x = a := by
   obtain_dep ⟨D,_,_,sub,own,tr,src,k,_⟩ := cover [κ,a] (by simpa using ⟨kX,aX⟩)
   obtain_dep ⟨f,fD,fn,read⟩ := cl_constant_row_l K src tr k (own κ (by simp)) (own a (by simp))
   exact ⟨f,sub f fD,fn.mono_target_l sub,read⟩
 
 /-- 属于常值类的每个商元素都有同类的目标值代表。 -/
-theorem cl_member_representative_l {X κ U R G c P C T b g x a z : M.Domain}
-    (cover : Cl_kp_cover_d Z X) (base : Base_d κ U) (Rmem : Rd_fun_d .mem X X X R)
+theoremₛ cl_member_representative_l {X κ U R G c P C T b g x a z}
+    (cover) (base : Base_d κ U) (Rmem : Rd_fun_d .mem X X X R)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
-    (model : Rp_model_d I κ X U R c G P C T) (kX : M.mem κ X) (aX : M.mem a X) (za : M.mem z a)
+    (model : Rp_model_d I κ X U R c G P C T) (kX aX) (za : M.mem z a)
     (constant : ∀ i y, Rd_entry_d i y g ↔ M.mem i κ ∧ y = a) (gb : Rd_entry_d g b P)
     (xC : M.mem x C) (xb : Rd_entry_d x b T) :
     ∃ h, M.mem h G ∧ Fn0_d κ a h ∧ Rd_entry_d h x P := by
@@ -131,8 +131,8 @@ theorem cl_member_representative_l {X κ U R G c P C T b g x a z : M.Domain}
   exact ⟨h,hG,hf,same.symm ▸ hy⟩
 
 /-- 若最后一项逐点为序数，前两次商比较在共同大集上由序数传递性合成。 -/
-theorem cl_rp_ord_trans_l {X κ U R f g h : M.Domain}
-    (base : Base_d κ U) (Rmem : Rd_fun_d .mem X X X R) (gf : Fn0_d κ X g)
+theoremₛ cl_rp_ord_trans_l {X κ U R f g h}
+    (base Rmem) (gf : Fn0_d κ X g)
     (ord : ∀ i t, Rd_entry_d i t h → M.IsOrdinal t)
     (fg : Rp_rel_d I X U R f g) (gh : Rp_rel_d I X U R g h) : Rp_rel_d I X U R f h := by
   obtain_dep ⟨A,aU,large⟩ := fg
@@ -153,9 +153,9 @@ private set_predicate Cl_equal0_d / cl_equal0_m (i κ f g) in M using (Extension
   ⟪∃ x ∈ κ, rd_entry0_sat_l(i,x,f) ∧ rd_entry0_sat_l(i,x,g)⟫
 
 /-- 相对超滤子只决定同一工作行内形成的两份真值集，足以比较两个 κ 值代表。 -/
-theorem cl_bounded_compare_l {X κ U R f g : M.Domain}
-    (cover : Cl_kp_cover_d Z X) (u : Sf_ultra_d X κ U) (Rmem : Rd_fun_d .mem X X X R)
-    (o : M.IsOrdinal κ) (kX : M.mem κ X) (fX : M.mem f X) (gX : M.mem g X)
+theoremₛ cl_bounded_compare_l {X κ U R f g}
+    (cover) (u : Sf_ultra_d X κ U) (Rmem)
+    (o : M.IsOrdinal κ) (kX) (fX : M.mem f X) (gX : M.mem g X)
     (ff : Fn0_d κ κ f) (gf : Fn0_d κ κ g) :
     Rp_eq_d X U f g ∨ Rp_rel_d I X U R f g ∨ Rp_rel_d I X U R g f := by
   obtain_dep ⟨D,c,S,sub,own,tr,src,k,_⟩ := cover [κ,f,g] (by simpa using ⟨kX,fX,gX⟩)

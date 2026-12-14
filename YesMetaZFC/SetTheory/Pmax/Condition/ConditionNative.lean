@@ -12,7 +12,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- KP 给出实际基本运算，序数枚举给出已界定纤维的选择图。 -/
-private theorem co_condition_algebra_l {D c R : M.Domain} (src : Smem_d I c D R)
+private theoremₛ co_condition_algebra_l {D c R} (src : Smem_d I c D R)
     (tr : M.TransitiveSet D) (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (choice : let E := smdl_structure_l I (R := R) src.1.2.1
       ∀ A, ∃ ν f, E.IsOrdinal ν ∧ E.IsSetBijectionFromTo (kp_pair_l kD) f ν A) :
@@ -53,10 +53,9 @@ private theorem co_condition_algebra_l {D c R : M.Domain} (src : Smem_d I c D R)
           ((Formula.satisfies_subset_iff η (.bound 0) (.bound 1)).mpr sub))
 
 /-- 原根的 KP、ZFC° 与原生高度已经给出分离运算、选择和统一化。 -/
-theorem co_condition_theory_l {ω D c R : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (src : Smem_d I c D R) (tr : M.TransitiveSet D)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    {w k : (smdl_structure_l I (R := R) src.1.2.1).Domain}
+theoremₛ co_condition_theory_l {ω D c R} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+    (src tr kD)
+    {w k}
     (ow : (smdl_structure_l I (R := R) src.1.2.1).IsOmega w)
     (height : (smdl_structure_l I (R := R) src.1.2.1).IsHartogsNumber (kp_pair_l kD) k w)
     (circle : Co_zfc_circle_d (kp_pair_l kD) k) :
@@ -68,8 +67,8 @@ theorem co_condition_theory_l {ω D c R : M.Domain} (wf : WellFounded M.mem) (hw
 
 /-- 在良基背景中，条件自己的公理给出后继迭代需要的完整原生行。
     相对幂集是条件内的原集合，统一化来自临界长的实际部分函数树。 -/
-theorem Co_pmax_condition_d.row_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) :
+theoremₛ Co_pmax_condition_d.row_l {ω Ω z p} (P : Co_pmax_condition_d Z ω Ω z p)
+    (wf hw) :
     ∃ B, Co_row_d Z ω P.c P.D P.R P.k.val P.J.val B := by
   let E := smdl_structure_l I (R := P.R) P.src.1.2.1
   have lim := co_hartogs_omega_limit_l P.kpD P.omega P.height
@@ -98,8 +97,8 @@ theorem Co_pmax_condition_d.row_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_
     power,P.ideal,P.normal⟩
 
 /-- 直接在实际 Pmax 条件的传递载体内运行调度。条件的理想与临界点就是调度的原参数。 -/
-theorem Co_pmax_condition_d.ulam_l {ω Ω z p : M.Domain}
-    (P : Co_pmax_condition_d Z ω Ω z p) (hw : M.IsOmega ω) :
+theoremₛ Co_pmax_condition_d.ulam_l ..
+    (P hw) :
     let W := smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := P.R) P.src.1.2.1
     ∃ L B F : W.Domain, W.IsCartesianProduct (kp_pair_l P.kpD) L P.k P.w ∧
       W.IsPowerSetOf B P.k ∧ Fn0_d L B F ∧

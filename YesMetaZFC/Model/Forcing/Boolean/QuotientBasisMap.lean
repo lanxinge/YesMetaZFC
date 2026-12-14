@@ -17,7 +17,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.mo
 local_alias "J" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hN))
 include hM hN inj full
 
-theorem Qb_d.map_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
+theoremₛ Qb_d.map_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     (cone : Ropen_d P R z C)
     (family : ∀ X, M.mem X L ↔ Ropen_d P R z X ∧ M.MemberSubset X C)
     (order : ∀ X Y, M.mem X L → M.mem Y L → (Entry_d M X Y V ↔ M.MemberSubset X Y))
@@ -51,12 +51,7 @@ theorem Qb_d.map_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     obtain ⟨Z,hZ,rfl⟩ := old r hr.1
     have ZX := (order Z X hZ (fn.output_mem_of_pairMember aX)).mp ((entry Z X V).mpr ((relation (j Z) (j X)).mp hr.2.2).2.2)
     have ZY := (order Z Y hZ (fn.output_mem_of_pairMember bY)).mp ((entry Z Y V).mpr ((relation (j Z) (j Y)).mp ry).2.2)
-    let ρ : Env M 3 := ⟨fun i => [R,a,b].get i,fun _ => R⟩
-    let φ : UnarySchema 3 := { code := closedₛ .conj (entry_m .newest (.bound 2) (.bound 1)) (entry_m .newest (.bound 3) (.bound 1)) }
-    obtain_dep ⟨E,members⟩ := ZF.separation_exists_d hM φ ρ C
-    have read r : M.mem r E ↔ M.mem r C ∧ Entry_d M r a R ∧ Entry_d M r b R := by
-      apply (members r).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φ,Formula.satisfies_conj_iff,entry_sat_l M hM.1]; rfl
+    obtainₛ E, read := ⟪r ∈ C | entry_sat_l(r, a, R) ∧ entry_sat_l(r, b, R)⟫
     obtain_dep ⟨s,W,sE,_,sW,WD⟩ := trace E Z hr.1 (by
       intro r rz
       have pos := ((family Z).mp hZ).1.1 r rz

@@ -41,18 +41,18 @@ end
 
 noncomputable def tc_realize_result0_m : Formula 1 27 := tc_realize_result_fields_m Term.bound
 
-theorem tc_realize_seed0_closed_l : tc_realize_seed0_m.FreeClosed :=
+theoremₛ tc_realize_seed0_closed_l : tc_realize_seed0_m.FreeClosed :=
   tc_realize_seed_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem tc_realize_result0_closed_l : tc_realize_result0_m.FreeClosed :=
+theoremₛ tc_realize_result0_closed_l : tc_realize_result0_m.FreeClosed :=
   tc_realize_result_fields_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def tc_realize_m : Formula 1 0 := Formula.forallClosure 27 (.imp tc_realize_seed0_m tc_realize_result0_m)
 
-theorem tc_realize_closed_l : tc_realize_m.FreeClosed :=
+theoremₛ tc_realize_closed_l : tc_realize_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tc_realize_seed0_closed_l, tc_realize_result0_closed_l⟩
 
-theorem tc_realize_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
+theoremₛ tc_realize_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) tc_realize_m := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (Formula.satisfies_forallClosure_iff ε _).mpr

@@ -24,7 +24,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theorem dj_generator_rank_cut_l {r V : M.Domain} (s : M.Domain) (rank : V_d I r V) :
+theoremₛ dj_generator_rank_cut_l {r V} (s : M.Domain) (rank : V_d I r V) :
     ∃ D, Dj_mouse_construct_d s D ∧ ∀ x, M.mem x D ↔ M.mem x V ∧ Dj_mouse_construct_d s x := by
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z s
   have read x : Relative.La_d T x ↔ Dj_mouse_construct_d s x := by
@@ -45,33 +45,22 @@ local_alias "K₀" => ZF.models_kpi_l z
 local_alias "I" => kp_pair_l k
 
 /-- 收集一个秩段所需的最小生成元。所得集合中的每个元素确实是某个对象的最小生成元。 -/
-theorem dj_least_family_l (hw : M.IsOmega ω) (V : M.Domain) (mice : ∃ s, Dj_mouse_code_d k ω s) :
+theoremₛ dj_least_family_l (hw : M.IsOmega ω) (V : M.Domain) (mice : ∃ s, Dj_mouse_code_d k ω s) :
     ∃ A, (∀ s, M.mem s A → ∃ x, M.mem x V ∧ Dj_least_d k ω x s) ∧
       ∀ x, M.mem x V → Dj_constructible_d k ω x → ∃ s, M.mem s A ∧ Dj_least_d k ω x s := by
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := ⟨closedₛ dj_constructible_m (.bound 1) .newest⟩
-  have member x : φ.denote ρ x ↔ Dj_constructible_d k ω x := readₛ dj_constructible_sat_l k ..
-  let ψ : BinarySchema 1 := ⟨closedₛ dj_least_m (.bound 2) (.bound 1) .newest⟩
-  have least x s : ψ.denote ρ x s ↔ Dj_least_d k ω x s := readₛ dj_least_sat_l k ..
-  obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d z φ ρ V
-  have read x := (sep x).trans (and_congr Iff.rfl (member x))
-  obtain_dep ⟨B, cover⟩ := ZF.collection_exists_d z ψ ρ D (by
+  obtainₛ D, read := ⟪x ∈ V | Dj_constructible_d(ω, x)⟫
+  obtainₛ B, cover := ⟪∀ x ∈ D, ∃ s ∈ B, Dj_least_d(ω, x, s)⟫
+  case total =>
     intro x hx
     have existsGen : ∃ t, Dj_mouse_code_d k ω t ∧ Dj_mouse_construct_d t x := by
       rcases ((read x).mp hx).2 with hl | ht
       · exact mice.imp fun _ h => ⟨h, dj_mouse_construct_of_l_l z hl⟩
       · exact ht
-    exact (dj_generator_least_l C hw existsGen).imp fun s hs => (least x s).mpr hs)
-  let η := ρ.push V
-  let χ : UnarySchema 2 := ⟨closedₛ Formula.existsMem (.bound 1)
-    (dj_least_m (.bound 3) .newest (.bound 1))⟩
-  have used s : χ.denote η s ↔ ∃ x, M.mem x V ∧ Dj_least_d k ω x s := by
-    simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, dj_least_sat_l k]
-    rfl
-  obtain_dep ⟨A, cut⟩ := ZF.separation_exists_d z χ η B
-  refine ⟨A, fun s hs => (used s).mp ((cut s).mp hs).2, fun x xv hx => ?_⟩
+    exact dj_generator_least_l C hw existsGen
+  obtainₛ A, cut := ⟪s ∈ B | ∃ x ∈ V, Dj_least_d(ω, x, s)⟫
+  refine ⟨A, fun s hs => ((cut s).mp hs).2, fun x xv hx => ?_⟩
   obtain_dep ⟨s, sb, hs⟩ := cover x ((read x).mpr ⟨xv, hx⟩)
-  have h := (least x s).mp hs
-  exact ⟨s, (cut s).mpr ⟨sb, (used s).mpr ⟨x, xv, h⟩⟩, h⟩
+  have h := hs
+  exact ⟨s, (cut s).mpr ⟨sb, ⟨x, xv, h⟩⟩, h⟩
 
 end YesMetaZFC.SetTheory.InnerModel

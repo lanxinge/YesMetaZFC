@@ -34,9 +34,9 @@ structure Tg_raw_request_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ
     Rd_entry_d w V R ∧ ∀ x, Rd_entry_d x γ R → Rd_entry_d x (v 24) R
 
 /-- 原请求码直接恢复同一 issued 与外部轮号，根切片不参与原记录解码。 -/
-theorem Tg_raw_request_d.read_l (hKP : M.Models KP)
-    {Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ z k D r q : M.Domain}
-    {f : Tg_raw_archive_frame_d M.Domain} {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.read_l (hKP : M.Models KP)
+    {Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ z k D r q}
+    {f} {v}
     (h : Tg_raw_request_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ z k D r q f v)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨w,h.context.omega_mem⟩)) :
     let N := smdl_structure_l I (R := R) ⟨w,h.context.omega_mem⟩

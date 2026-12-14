@@ -18,53 +18,42 @@ noncomputable def Nu_seed_d {κ : M.Domain} (A e : M.Domain) (f : Nu_rep_m I κ)
     M.mem x A ∧ ∃ β, Rd_entry_d x β e ∧ M.mem β ξ
 
 /-- 每个截段唯一，故整张截段图由替换构造，无需选择。 -/
-theorem nu_seed_rep_l {κ A e : M.Domain} : ∃ f : Nu_rep_m I κ, Nu_seed_d hZF A e f := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF A
-  let φ : BinarySchema 2 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
-    (.conj (.mem .newest (.bound 3)) (.existsE (.conj
-      (rd_entry0_m (.bound 1) .newest (.bound 5)) (.mem .newest (.bound 3)))))) }
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => e), fun _ => κ⟩
-  have read ξ y : φ.denote ρ ξ y ↔ ∀ x, M.mem x y ↔
-      M.mem x A ∧ ∃ β, Rd_entry_d x β e ∧ M.mem β ξ := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-      rd_entry0_sat_l hZF.1]
+theoremₛ nu_seed_rep_l {κ A e} : ∃ f : Nu_rep_m I κ, Nu_seed_d hZF A e f := by
+  obtainₛ P, hP := ⟪𝒫(A)⟫
+  obtainₛ f, hf, spec := ⟪ξ ∈ κ ↦ y ∈ P | ∀ x, x ∈ y ↔ x ∈ A ∧ ∃ β, Rd_entry_d(x, β, e) ∧ β ∈ ξ⟫ using I
+  case total =>
+    intro ξ _
+    let ψ : UnarySchema 2 := { code := closedₛ .existsE (.conj
+      (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
+    obtain_dep ⟨y, hy⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases ξ (fun _ => e), fun _ => κ⟩ A
+    refine ⟨y, (fun x => (hy x).trans ?_)⟩
+    simp only [schema_read, ψ, Formula.satisfies_exists_iff,
+      Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨f, hf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := P)
-    (fun ξ _ => by
-      let ψ : UnarySchema 2 := { code := closedₛ .existsE (.conj
-        (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
-      obtain_dep ⟨y, hy⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases ξ (fun _ => e), fun _ => κ⟩ A
-      refine ⟨y, (read ξ y).mpr (fun x => (hy x).trans ?_)⟩
-      simp only [schema_read, ψ, Formula.satisfies_exists_iff,
-        Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]
-      rfl)
-    (fun ξ _ y z hy hz => hZF.1.eq_of_same_members y z
-      (fun x => ((read ξ y).mp hy x).trans ((read ξ z).mp hz x).symm))
-    (fun ξ y _ hy => (hP y).mpr (fun x hx => (((read ξ y).mp hy x).mp hx).1))
-  exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ y h => (read ξ y).mp ((spec ξ y).mp h).2⟩
+  case unique =>
+    exact fun ξ _ y z hy hz => hZF.1.eq_of_same_members y z
+      (fun x => (hy x).trans (hz x).symm)
+  case bound => exact fun ξ y _ hy => (hP y).mpr (fun x hx => ((hy x).mp hx).1)
+  exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ y h => ((spec ξ y).mp h).2⟩
 
 include hZF in
-theorem nu_tail_l {κ U β : M.Domain} (hκ : M.IsOrdinal κ)
+theoremₛ nu_tail_l {κ U β} (hκ : M.IsOrdinal κ)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (hn : Ed_nonprincipal_d U)
     (hc : Ed_complete_d κ κ U) (hβ : M.mem β κ) :
     ∃ A, M.mem A U ∧ ∀ ξ, M.mem ξ A ↔ M.mem ξ κ ∧ M.mem β ξ := by
-  let φ : UnarySchema 1 := { code := .mem 1 0 }
-  obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => β, fun _ => κ⟩ κ
-  have spec ξ : M.mem ξ A ↔ M.mem ξ κ ∧ M.mem β ξ := by simpa only [φ] using! ha ξ
-  obtain_dep ⟨B, hb⟩ := KP.difference_exists_d (ZF.modelsKP hZF) A κ
-  obtain_dep ⟨P, hp⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ A, spec := ⟪ξ ∈ κ | β ∈ ξ⟫
+  obtainₛ B, hb := ⟪z ∈ κ | z ∉ A⟫
+  obtainₛ P, hp := ⟪𝒫(κ)⟫
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU (fun ξ h => ((spec ξ).mp h).1) hb with hA | hB
   · exact ⟨A, hA, spec⟩
   · obtain_dep ⟨ξ, hξ, hβξ⟩ := nm_large_unbounded_l hZF hκ hU hn hc hB β hβ
     exact (((hb ξ).mp hξ).2 ((spec ξ).mpr ⟨hU.1.1 B hB ξ hξ, hβξ⟩)).elim
 
 /-- 正规性对实际指标函数应用；原代表无需先有 κ 内值域。 -/
-theorem nu_seed_member_l {κ U X A e : M.Domain}
-    (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-    (hn : Ed_nonprincipal_d U) (hc : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
+theoremₛ nu_seed_member_l {κ U X A e}
+    (hκ hU hn hc) (normal : Nm_normal_d κ U)
     (he : M.IsSetInjectionFromTo I e X κ) (sub : M.MemberSubset A X)
-    {s : Nu_rep_m I κ} (seed : Nu_seed_d hZF A e s) (f : Nu_rep_m I κ) :
+    {s} (seed : Nu_seed_d hZF A e s) (f : Nu_rep_m I κ) :
     Nu_mem_d I U f s ↔ ∃ x, M.mem x A ∧ ∃ c : Nu_rep_m I κ,
       Nu_const_d I x c ∧ Nu_eq_d I U f c := by
   constructor
@@ -74,39 +63,30 @@ theorem nu_seed_member_l {κ U X A e : M.Domain}
       obtain_dep ⟨x, y, hx, hy, hxy⟩ := all ξ hξ
       obtain_dep ⟨hxA, β, hβ, hβξ⟩ := (seed ξ y hy x).mp hxy
       exact_pack ⟨x, β, hx, hxA, hβ, hβξ⟩
-    let φ : BinarySchema 3 := {
-      code := closedₛ .disj
-        (.conj (.mem (.bound 1) (.bound 4)) (.existsE (.conj
-          (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 4)))))
-        (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 1))) }
-    let ρ : Env M 3 := ⟨Fin.cases f.graph (Fin.cases e (fun _ => B)), fun _ => κ⟩
-    have read ξ β : φ.denote ρ ξ β ↔
-        (M.mem ξ B ∧ ∃ x, Rd_entry_d ξ x f.graph ∧ Rd_entry_d x β e) ∨
-        (¬ M.mem ξ B ∧ β = ξ) := by
-      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1,
-        Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
-      rfl
-    obtain_dep ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := κ)
-      (fun ξ _ => by
-        by_cases hξ : M.mem ξ B
-        · obtain_dep ⟨x, β, hx, _, hb, _⟩ := total ξ hξ
-          exact ⟨β, (read ξ β).mpr (.inl ⟨hξ, x, hx, hb⟩)⟩
-        · exact ⟨ξ, (read ξ ξ).mpr (.inr ⟨hξ, rfl⟩)⟩)
-      (fun ξ _ β γ hb hc => by
-        rcases (read ξ β).mp hb with ⟨_, x, hx, ex⟩ | ⟨out, eq⟩ <;>
-          rcases (read ξ γ).mp hc with ⟨_, y, hy, ey⟩ | ⟨out', eq'⟩
-        · exact he.1.1.2 x β γ ex ((f.function.2 ξ y x hy hx) ▸ ey)
-        · contradiction
-        · contradiction
-        · exact eq.trans eq'.symm)
-      (fun ξ hβ hξ hb => by
-        rcases (read ξ hβ).mp hb with ⟨_, x, _, hx⟩ | ⟨_, eq⟩
-        · exact he.1.output_mem_of_pairMember hx
-        · exact eq.symm ▸ hξ)
+    obtainₛ g, hg, graph := ⟪ξ ∈ κ ↦ β ∈ κ |
+      (ξ ∈ B ∧ ∃ x, Rd_entry_d(ξ, x, ⌜f.graph⌝ₛ) ∧ Rd_entry_d(x, β, e)) ∨ (ξ ∉ B ∧ β = ξ)⟫ using I
+    case total =>
+      intro ξ _
+      by_cases hξ : M.mem ξ B
+      · obtain_dep ⟨x, β, hx, _, hb, _⟩ := total ξ hξ
+        exact ⟨β, (.inl ⟨hξ, x, hx, hb⟩)⟩
+      · exact ⟨ξ, (.inr ⟨hξ, rfl⟩)⟩
+    case unique =>
+      intro ξ _ β γ hb hc
+      rcases hb with ⟨_, x, hx, ex⟩ | ⟨out, eq⟩ <;>
+        rcases hc with ⟨_, y, hy, ey⟩ | ⟨out', eq'⟩
+      · exact he.1.1.2 x β γ ex ((f.function.2 ξ y x hy hx) ▸ ey)
+      · contradiction
+      · contradiction
+      · exact eq.trans eq'.symm
+    case bound =>
+      intro ξ hβ hξ hb
+      rcases hb with ⟨_, x, _, hx⟩ | ⟨_, eq⟩
+      · exact he.1.output_mem_of_pairMember hx
+      · exact eq.symm ▸ hξ
     have back ξ β (hξ : M.mem ξ B) (h : Rd_entry_d ξ β g) :
         ∃ x, Rd_entry_d ξ x f.graph ∧ Rd_entry_d x β e :=
-      ((read ξ β).mp ((graph ξ β).mp h).2).elim And.right (fun a => (a.1 hξ).elim)
+      (((graph ξ β).mp h).2).elim And.right (fun a => (a.1 hξ).elim)
     obtain_dep ⟨β, C, hβ, hC, fiber⟩ := normal B g hB (fn0_of_function_l (ZF.modelsKP hZF) hg)
       (fun ξ γ hξ hγ => by
         obtain_dep ⟨x, hx, ex⟩ := back ξ γ hξ hγ
@@ -133,10 +113,8 @@ theorem nu_seed_member_l {κ U X A e : M.Domain}
     exact member.left_l I hU.1 (eq.symm_l I)
 
 /-- 商层的全部成员公式；每个给定子集 A 都实际有这样一个种子。 -/
-theorem nu_seed_exists_l {κ U X A e : M.Domain}
-    (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-    (hn : Ed_nonprincipal_d U) (hc : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
-    (he : M.IsSetInjectionFromTo I e X κ) (sub : M.MemberSubset A X) :
+theoremₛ nu_seed_exists_l ..
+    (hκ hU hn hc normal he sub) :
     ∃ s : Nu_raw_m I hU.1, ∀ q, nu_member_d I hU.1 q s ↔
       ∃ x, M.mem x A ∧ Nu_image_d I hU.1 x q := by
   obtain_dep ⟨s, hs⟩ := nu_seed_rep_l hZF (κ := κ) (A := A) (e := e)

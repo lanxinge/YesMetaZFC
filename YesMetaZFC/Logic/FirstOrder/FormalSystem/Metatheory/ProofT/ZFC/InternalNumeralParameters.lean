@@ -19,10 +19,10 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def NumeralValues (𝒩 : Structure.{0,0,0,x} signature) (values : Nat → 𝒩.Carrier .set) : Prop :=
   ∀ i, mem 𝒩 (values i) (w 𝒩) ∧ ∃ input, mem 𝒩 input (w 𝒩) ∧ PureSourceNumeralSyntax.Graph 𝒩 input (values i)
 
-theorem numeralValues_natural {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values) :
+theoremₛ numeralValues_natural {values} (hValues : NumeralValues 𝒩 values) :
     ∀ i, mem 𝒩 (values i) (w 𝒩) := fun i => (hValues i).1
 
-theorem numeralValues_prepend {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values)
+theoremₛ numeralValues_prepend {values : Nat → 𝒩.Carrier .set} (hValues)
     {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named) :
     NumeralValues 𝒩 (ObjectCodeInstantiation.prepend named values) := by
@@ -31,9 +31,9 @@ theorem numeralValues_prepend {values : Nat → 𝒩.Carrier .set} (hValues : Nu
   | zero => exact ⟨hn, input, hi, hg⟩
   | succ i => exact hValues i
 
-theorem numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values)
-    {bound free : SetContext} (body : SetFormula bound free) :
+theoremₛ numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    .. (hValues)
+    {bound free} (body : SetFormula bound free) :
     PureSourceFormulaConstruction.FormulaGraph (numeral 𝒩 bound.length) (z 𝒩) (formula 𝒩 values body) :=
   formula_wellFormed h𝒩 (numeralValues_natural hValues) (omega_closed h𝒩).1 (by
     intro depth i _
@@ -42,9 +42,9 @@ theorem numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (hValues i).1]) body
 
 /-- 抽象顶部变量后再以数码点实例化；尾部数码已代入且保持不变。 -/
-theorem numeral_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeral_point (h𝒩)
     {free : SetContext} (body : SetOpenFormula (.set :: free))
-    {values : Nat → 𝒩.Carrier .set} (hValues : NumeralValues 𝒩 values)
+    {values : Nat → 𝒩.Carrier .set} (hValues)
     {named : 𝒩.Carrier .set} (hNamed : mem 𝒩 named (w 𝒩)) :
     Graph 3 (numeral 𝒩 2) (z 𝒩) named (formula 𝒩 values body.abstractFreeTop)
       (formula 𝒩 (ObjectCodeInstantiation.prepend named values) body) := by

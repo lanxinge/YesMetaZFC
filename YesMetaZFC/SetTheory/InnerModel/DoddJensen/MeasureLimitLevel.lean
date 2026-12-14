@@ -15,7 +15,7 @@ variable {Q G P Y V d W : M.Domain} (dst : Spred_d I d Y V W)
     (h : Dj_lim_access_d I Q G P Y V) (move : Dj_lim_s1transport_d I Q G P) (root : Dj_lim_node_m I Q P)
 include dst h move root
 
-theorem dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
+theoremₛ dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
     (tx : ∀ s : Dj_lim_node_m I Q P, M.TransitiveSet s.carrier)
     (closed : ∀ s : Dj_lim_node_m I Q P, Ra_closed_d s.pred s.carrier) : Ra_closed_d V Y := by
   refine ⟨?_, ?_⟩
@@ -46,7 +46,7 @@ theorem dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
     obtain_dep ⟨w, hw, hw'⟩ := (pr_exists_cut_l I k dst ty η).mp (tr.mp sat)
     exact ra_cut_unique_l k.1 hw' ht ▸ hw
 
-theorem dj_lim_level_l (Z : M.Models ZF) (ty : M.TransitiveSet Y)
+theoremₛ dj_lim_level_l (Z : M.Models ZF) (ty)
     (levels : ∀ s : Dj_lim_node_m I Q P, Ra_level_d s.pred s.carrier) : Ra_level_d V Y := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z

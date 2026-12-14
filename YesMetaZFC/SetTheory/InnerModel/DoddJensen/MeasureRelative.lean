@@ -9,7 +9,7 @@ import YesMetaZFC.SetTheory.InnerModel.TransitiveClass
 
 namespace YesMetaZFC.SetTheory.InnerModel
 universe u v
-theorem Im_d.dj_stage_l {M : Structure.{u}} {N : Structure.{v}} {e : N.Domain → M.Domain}
+theoremₛ Im_d.dj_stage_l {M : Structure.{u}} {N : Structure.{v}} {e : N.Domain → M.Domain}
     (h : Im_d (M := M) (N := N) e) (W : N.Models KPi) (Z : M.Models KPi)
     {d x u : N.Domain} (stage : Dj_stage_d (e d) (e x) (e u)) : Dj_stage_d d x u := by
   let k := (KPi.models_iff_l.mp W).1
@@ -32,7 +32,7 @@ local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "Nₛ" => la_model_l S K₀
 include Z tr
 
-theorem la_measure_successor_l {D X U b Y V j : M.Domain} (hD : La_d S D) (hX : La_d S X) (hU : La_d S U)
+theoremₛ la_measure_successor_l {D X U b Y V j} (hD : La_d S D) (hX : La_d S X) (hU : La_d S U)
     (stage : Dj_stage_d D X U) (next : Dj_succ_d D X U b Y V j) :
     La_d S b ∧ La_d S Y ∧ La_d S V ∧ La_d S j := by
   let W := la_model_zf_l S Z tr

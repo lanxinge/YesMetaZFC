@@ -28,7 +28,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_basis_d.extract_l {ω θ A x : M.Domain} (hw : M.IsOmega ω) (ot : M.IsOrdinal θ)
+theoremₛ Dj_basis_d.extract_l {ω θ A x} (hw : M.IsOmega ω) (ot : M.IsOrdinal θ)
     (h : Dj_basis_d k ω θ A) (hx : Dj_mouse_construct_d A x) : Dj_extract_d k ω θ A x := by
   refine ⟨hx, fun t ta => ⟨((h t).mp ta).run_l Z hw, fun i it => ?_⟩⟩
   have mouse := ((h t).mp ta).mouse_l
@@ -50,7 +50,7 @@ local_alias "l" => (KPi.models_iff_l.mp L).1
 include Z tr L
 
 /-- 初段的高度不大于原层高度。先在小模型中重作同一层，再取谓词迹。 -/
-theorem rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
+theoremₛ rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
     (st : Dj_stage_d b Y V) (init : Dj_initial_d C P Y.val V.val) :
     ∃ c p : N.Domain, Dj_initial_d c p Y V ∧ c.val = C ∧ p.val = P := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -81,7 +81,7 @@ theorem rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
   have vu : N.MemberSubset v u := fun i hi => sub i.val hi
   exact ⟨c, p, ⟨v, u, vo, ou, vu, h, lu, g⟩, ce, pe⟩
 
-theorem Dj_local_d.read_l {w θ A t i : N.Domain} {D X U b Y V C P γ ρ q s : M.Domain}
+theoremₛ Dj_local_d.read_l {w θ A t i} {D X U b Y V C P γ ρ q s}
     (hw : M.IsOmega w.val) (h : Dj_local_d l w θ A t i)
     (code : Rd_triple_d t.val D X U) (m : Dj_iterable_d k D X U)
     (move : Dj_iterate_d k D X U i.val b Y V) (init : Dj_initial_d C P Y V)

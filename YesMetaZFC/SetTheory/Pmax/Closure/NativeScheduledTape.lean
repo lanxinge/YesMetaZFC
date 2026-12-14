@@ -12,7 +12,7 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 三种实际延长共同满足同一个内部公式，故条件自己的分支模式生成全长递归图。 -/
-theorem Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
     {ω₀ z₀ E S δ a A N J V : W[P.src,P.R].Domain}
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E.val)

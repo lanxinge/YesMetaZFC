@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Axioms
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Basic
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Separation
@@ -16,7 +16,7 @@ import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.RelationComposition
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Function
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.FunctionProperties
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalDiscreteLinearOrder
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.FiniteOrdinal
+import YesMetaZFC.Tactic.DSL.Numeral
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalNumeral
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.OrderOperators
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.WellOrderComparison
@@ -32,7 +32,7 @@ import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Infinity
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalSetTheory
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalArithmetic
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.HypertransfiniteRecursion
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.HereditarilyFinite
+import YesMetaZFC.Tactic.DSL.FiniteHierarchy
 /-!
 # 基本集合论非逻辑层入口
 该入口导出具体签名、数学记号、首组定义公理、分离模式、空集、幂集、配对、

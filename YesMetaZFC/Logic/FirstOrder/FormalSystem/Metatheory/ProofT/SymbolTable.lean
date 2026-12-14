@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 
 /-! # 对象语言的有限符号表
 
@@ -46,10 +46,10 @@ noncomputable def relationSymbols : Array RelationSymbol := #[
 end SyntaxDecode
 
 namespace SyntaxEncode
-@[simp] theorem function_roundtrip (symbol : FunctionSymbol) :
+@[simp] theoremₛ function_roundtrip (symbol : FunctionSymbol) :
     SyntaxDecode.functionSymbols[symbol.ctorIdx]? = some symbol := by cases symbol <;> rfl
 
-@[simp] theorem relation_roundtrip (symbol : RelationSymbol) :
+@[simp] theoremₛ relation_roundtrip (symbol : RelationSymbol) :
     SyntaxDecode.relationSymbols[symbol.ctorIdx]? = some symbol := by cases symbol <;> rfl
 
 end SyntaxEncode

@@ -11,7 +11,7 @@ variable {M : Structure.{u}} {E : Structure.{v}} (h : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l h
 local notation "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem ct_pair_set_l (z : M.Models ZF) (zE : E.Models ZF)
+private theoremₛ ct_pair_set_l (z : M.Models ZF) (zE : E.Models ZF)
     {Q R B T C S : M.Domain} (prod : Prod_d z Q R B T C S)
     (e : M.Domain → E.Domain) (_ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
@@ -19,7 +19,7 @@ private theorem ct_pair_set_l (z : M.Models ZF) (zE : E.Models ZF)
     (hQ : ∀ p, G p → M.mem p Q) (kB : E.MemberSubset K (e B)) :
     ∃ J, ∀ x, E.mem x J ↔ ∃ c, (M.mem c C ∧ ∃ p q, KPair_d M c p q ∧ G p ∧ E.mem (e q) K) ∧ e c = x := by
   let I₀ := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨J,cart⟩ := ZF.exists_cartesianProduct zE (kp_pair_l (ZF.modelsKP zE)) H K
+  obtainₛ J, cart := ⟪H × K⟫ using (kp_pair_l (ZF.modelsKP zE))
   refine ⟨J,fun x => (cart x).trans ⟨?_,?_⟩⟩
   · rintro ⟨p,hp,q,hq,pair⟩
     obtain ⟨p,gp,rfl⟩ := (hit p).mp hp
@@ -32,25 +32,25 @@ private theorem ct_pair_set_l (z : M.Models ZF) (zE : E.Models ZF)
 
 /-- 在稳定的同一背景中，商吸收后的旧坍缩滤子仍为实际集合。
     原扩张的全部元素沿成员满映射进入原前缀加此坍缩的扩张。 -/
-theorem ct_absorb_prefix_l (zE : E.Models ZF)
-    {ω κ Q R a B T C S μ : M.Domain}
+theoremₛ ct_absorb_prefix_l (zE : E.Models ZF)
+    {ω κ Q R a B T C S μ}
     (hw : M.IsOmega ω) (card : M.IsUncountableCardinal I ω κ)
     (O : Cond_order_d M Q R Q) (OB : Cond_order_d M B T B) (OC : Cond_order_d M C S C)
     (top : ∀ q, M.mem q Q → Entry_d M q a R)
     (size : M.CardinalLessOrEqual I Q κ) (hμ : M.mem μ κ) (cSize : M.CardinalLessOrEqual I C μ)
     (space : Fseq_space_d I ω κ B)
     (ord : ∀ p q, Entry_d M p q T ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {G : M.Domain → Prop} (g : Generic_d M Q R Q G) (ha : G a)
+    {G} (g : Generic_d M Q R Q G) (ha : G a)
     (j : M.Domain → (extension_l M Z Q R Q G).Domain) (ji : Function.Injective j)
     (jf : ∀ b x, (extension_l M Z Q R Q G).mem x (j b) ↔ ∃ c, M.mem c b ∧ j c = x)
     (jc : ∀ x t, Check_d M a x t → Qval_d M Q R Q G t (j x))
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ b x, E.mem x (e b) ↔ ∃ c, M.mem c b ∧ e c = x)
-    {H K : E.Domain} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
+    {H K} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
     (subK : E.MemberSubset K (e B))
     (gK : Generic_d (extension_l M Z Q R Q G) (j B) (j T) (j B)
       (Em_generic_d j (fun p => E.mem (e p) K)))
-    {Y : (extension_l M Z Q R Q G).Domain}
+    {Y}
     (subY : (extension_l M Z Q R Q G).MemberSubset Y (j C))
     (gY : Generic_d M C S C (fun q => (extension_l M Z Q R Q G).mem (j q) Y)) :
     ∃ H' : M.Domain → Prop, ∃ hs : Generic_d M C S C H',
@@ -193,23 +193,18 @@ theorem ct_absorb_prefix_l (zE : E.Models ZF)
 private set_predicate Ct_push_d / ct_push_m (H D F R q) in M :=
   ⟪∃ p ∈ H, ∃ x ∈ D, rd_entry0_sat_l(p, x, F) ∧ rd_entry0_sat_l(x, q, R)⟫
 
-private theorem ct_push_set_l (z : M.Models ZF) (zE : E.Models ZF)
-    (e : M.Domain → E.Domain) (ei : Function.Injective e)
+private theoremₛ ct_push_set_l (z zE e ei)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {G : M.Domain → Prop} {H F : E.Domain} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
     (D R : M.Domain) :
     ∃ X, E.MemberSubset X (e D) ∧ ∀ q, E.mem (e q) X ↔ M.mem q D ∧
       ∃ p x, G p ∧ M.mem x D ∧ Entry_d E (e p) (e x) F ∧ Entry_d M x q R := by
-  let φ : UnarySchema 4 := { code := closedₛ ct_push_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  let ρ : Env E 4 := ⟨fun i => [H,e D,F,e R].get i,fun _ => H⟩
-  have sat q : φ.denote ρ q ↔ ∃ p, E.mem p H ∧ ∃ x, E.mem x (e D) ∧ Entry_d E p x F ∧ Entry_d E x q (e R) := by
-    simp only [φ,ct_push_m,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l zE.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨X,sep⟩ := ZF.separation_exists_d zE φ ρ (e D)
+  obtainₛ X, sep := ⟪q ∈ (e D) | ∃ p ∈ H, ∃ x ∈ ⌜e D⌝ₛ,
+    entry_sat_l(p, x, F) ∧ entry_sat_l(x, q, ⌜e R⌝ₛ)⟫
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
-  refine ⟨X,fun x hx => ((sep x).mp hx).1,fun q => (sep _).trans (and_congr em ((sat _).trans ⟨?_,?_⟩))⟩
+  refine ⟨X, fun x hx => ((sep x).mp hx).1,
+    fun q => (sep _).trans (and_congr em ⟨?_, ?_⟩)⟩
   · rintro ⟨p,hp,x,hx,px,xq⟩
     obtain ⟨a,ga,rfl⟩ := (hit p).mp hp
     obtain ⟨b,bD,rfl⟩ := (ef D x).mp hx
@@ -218,26 +213,25 @@ private theorem ct_push_set_l (z : M.Models ZF) (zE : E.Models ZF)
     exact_pack ⟨e a,(hit _).mpr ⟨a,ga,rfl⟩,e b,em.mpr bD,ab,(ee _ _ _).mp bq⟩
 
 /-- 坍缩像沿尾块稠密图读回同一背景，再与给定原前缀拼接成实际长滤子。 -/
-theorem ct_tail_absorb_l (zE : E.Models ZF)
-    {ω κ A W n k l C R P T B : M.Domain}
-    (hw : M.IsOmega ω) (hk : M.mem k ω) (hl : M.mem l ω) (succ : M.SuccessorOf l k)
+theoremₛ ct_tail_absorb_l (zE)
+    {ω κ A W n k l C R P T B}
+    (hw) (hk : M.mem k ω) (hl : M.mem l ω) (succ : M.SuccessorOf l k)
     (letk : Entry_d M k κ A) (inh : ∃ x, M.mem x κ)
     (fa : M.IsSetFunctionFromTo I A ω W) (nl : M.MemberSubset n l) (kn : ¬ M.mem k n)
     (short : Fp_prefix_d Z ω A n C R) (long : Fp_prefix_d Z ω A l P T)
     (size : M.CardinalLessOrEqual I P κ)
-    {G : M.Domain → Prop} (g : Generic_d M C R C G)
+    {G} (g : Generic_d M C R C G)
     (u : M.Domain → (extension_l M Z C R C G).Domain) (ui : Function.Injective u)
     (uf : ∀ a x, (extension_l M Z C R C G).mem x (u a) ↔ ∃ b, M.mem b a ∧ u b = x)
     (ug : ∀ a, Gval_d M C R C G a (u a))
     (uw : (extension_l M Z C R C G).IsOmega (u ω))
     (uκ : (extension_l M Z C R C G).IsUncountableCardinal
       (kp_pair_l (ZF.modelsKP (preserves_zf_l (short.order_l Z) Z g))) (u ω) (u κ))
-    (space : Fseq_space_d I ω κ B)
-    (e : M.Domain → E.Domain) (ei : Function.Injective e)
+    (space e ei)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {H K : E.Domain} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
-    (subK : E.MemberSubset K (e B))
-    {U : (extension_l M Z C R C G).Domain}
+    {H K} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
+    (subK)
+    {U}
     (OU : Cond_order_d (extension_l M Z C R C G) (u B) U (u B))
     (uo : ∀ p q, Entry_d (extension_l M Z C R C G) p q U ↔
       (extension_l M Z C R C G).mem p (u B) ∧ (extension_l M Z C R C G).mem q (u B) ∧
@@ -266,8 +260,8 @@ theorem ct_tail_absorb_l (zE : E.Models ZF)
     obtain ⟨p,pD,rfl⟩ := (uf D a).mp ha
     exact (image_entry_iff_l u ui uf (KP.exists_pair (ZF.modelsKP Z)) zV.1 _ _ _).mp (topD p pD)
   obtain_dep ⟨i,ii⟩ := size
-  obtain_dep ⟨j,jj⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((tail.conditions x).mp hx).1)
-  obtain_dep ⟨f,ff⟩ := ZF.exists_compositionInjection Z I jj ii
+  obtainₛ j, jj := ⟪D ↪ P⟫ using I via (fun x hx => ((tail.conditions x).mp hx).1)
+  obtainₛ f, ff := ⟪i ∘ j⟫ via jj, ii
   have card : V.CardinalLessOrEqual J₀ (u D) (u κ) := ⟨u f,image_injection_l u ui uf ff⟩
   have cert := (tail.last_certificate_l Z long hw hk hl succ fa.1 letk inh kn nl ((short.conditions b).mp bC)).image_l Z zV u ui uf
   have dp := fun eq => nz d D dD (ui eq)
@@ -286,9 +280,9 @@ theorem ct_tail_absorb_l (zE : E.Models ZF)
         obtain_dep ⟨r,rp,rq⟩ := kmap.compat p q x y px qy compat
         exact ⟨r,⟨rp.1,rp.2.1,(uo r p).mpr ((bo r p).mp rp.2.2)⟩,(uo r q).mpr ((bo r q).mp rq)⟩,
       kmap.dense⟩
-  obtain ⟨C₀,cart⟩ := ZF.exists_cartesianProduct Z I B D
+  obtainₛ C₀, cart := ⟪B × D⟫ using I
   have cart' := image_product_l (hEN := zV.1) (hPN := KP.exists_pair (ZF.modelsKP zV)) u ui uf cart
-  obtain ⟨Γ₀,gΓ⟩ := KP.intersection_exists_d (ZF.modelsKP zV) Γ (u C₀)
+  obtainₛ Γ₀, gΓ := ⟪z ∈ Γ | z ∈ ⌜(u C₀)⌝ₛ⟫
   have edges x y : Entry_d V x y Γ₀ ↔ Entry_d V x y Γ := by
     constructor
     · rintro ⟨p,xy,hp⟩

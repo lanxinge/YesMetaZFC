@@ -20,11 +20,11 @@ local_alias "K" => ZF.modelsKP ZE
 local_alias "I" => kp_pair_l K
 
 /-- 证书的两张比较像经实际末腿，精确等于下方根的原参数像。 -/
-theorem cl_paired_generic_read_l {ω Ω z q U V : N.Domain} {G : N.Domain → Prop}
-    {T Q F H u Y a b j₀ A₀ : E.Domain} {j : N.Domain → E.Domain}
+theoremₛ cl_paired_generic_read_l {ω Ω z q U V} {G}
+    {T Q F H u Y a b j₀ A₀} {j}
     (ji : Function.Injective j) (jf : ∀ x y, E.mem y (j x) ↔ ∃ b, N.mem b x ∧ j b = y)
     (hw : E.IsOmega (j ω)) (S : Co_pmax_condition_d W ω Ω z q)
-    (root : Co_generic_root_d W ZE j G A₀ S T Q F H u Y) {f : N.Domain}
+    (root : Co_generic_root_d W ZE j G A₀ S T Q F H u Y) {f}
     (mark : Cl_paired_in_d S.D S.k.val f U V) (comp : It_comp_d (j f) u j₀) (fn : E.IsSetFunction I j₀)
     (ua : Rd_entry_d (j U) a j₀) (vb : Rd_entry_d (j V) b j₀) :
     Cl_canonical_agreement_d K (j Ω) a b := by
@@ -63,9 +63,9 @@ local_alias "LR" => InnerModel.Relative.lr_model_l Z
 local_alias "L" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- 原泛型命中比较稠密集。使用同一对原根及加强根的末腿读取 (E4)。 -/
-theorem cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain}
-    {w h z₀ B R p U V C : (LR).Domain} {G : (LR).Domain → Prop} {j : (LR).Domain → E.Domain}
-    {A₀ a b T Q F H u Y : E.Domain}
+theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
+    {w h z₀ B R p U V C} {G} {j}
+    {A₀ a b T Q F H u Y}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I₀ Ω ω)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I₀ b)
@@ -139,12 +139,12 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同一个目标序数的任意两张双射，在一个实际俱乐部上给出相同的初段序型。 -/
-theorem cl_agreement_club_l {ω Ω γ p q : M.Domain} (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
+theoremₛ cl_agreement_club_l {ω Ω γ p q} (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
     (reg : M.IsRegularCardinal I Ω)
     (bp : M.IsSetBijectionFromTo I p Ω γ) (bq : M.IsSetBijectionFromTo I q Ω γ) :
     ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i C → ∀ a b, Cl_otp_d i γ p a → Cl_otp_d i γ q b → a = b := by
-  obtain_dep ⟨ip,pinv,pr⟩ := ZF.exists_inverseBijectionWithPairs Z I bp
-  obtain_dep ⟨iq,qinv,qr⟩ := ZF.exists_inverseBijectionWithPairs Z I bq
+  obtainₛ ip, pinv, pr := ⟪invₛ(p)⟫ via bp
+  obtainₛ iq, qinv, qr := ⟪invₛ(q)⟫ via bq
   have fp := fn0_of_function_l K bp.1.1
   have fq := fn0_of_function_l K bq.1.1
   have fi := fn0_of_function_l K pinv.1.1
@@ -180,8 +180,8 @@ private set_predicate Cl_canonical_gamma_d / cl_canonical_gamma_m (Ω F B X γ) 
     Formula.satisfies_isBijectionFromTo_iff(π,Ω,γ) ∧ Oc_club_d(Ω,C) ∧ Cl_canonical_match_d(C,γ,π,A,B)⟫
 
 /-- 对每个 Ω 子集取最小目标序数。任意两个编码在一个平稳块上可区分，故最小目标给单射。 -/
-theorem cl_canonical_powerset_l {ω Ω NS F P B C : M.Domain}
-    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω) (ns : Ns_ideal_d Ω NS)
+theoremₛ cl_canonical_powerset_l {ω Ω NS F P B C}
+    (hw wΩ reg) (ns : Ns_ideal_d Ω NS)
     (pow : M.IsPowerSetOf P Ω) (bp : Id_pos_d Ω NS B) (cp : Id_pos_d Ω NS C) (apart : Cl_pair_disjoint_d B C)
     (family : ∀ i, M.mem i Ω → ∃ S, Rd_entry_d i S F)
     (pos : ∀ i S, Rd_entry_d i S F → Id_pos_d Ω NS S)
@@ -196,10 +196,8 @@ theorem cl_canonical_powerset_l {ω Ω NS F P B C : M.Domain}
   have bound {γ π} (ord : M.IsOrdinal γ) (bij : M.IsSetBijectionFromTo I π Ω γ) : M.mem γ μ :=
     (hμ.2 γ ord).mpr ((ZF.exists_inverseBijection Z I bij).imp fun _ h => h.1)
   have code X : ∃ A, ∀ x, M.mem x A ↔ M.mem x Ω ∧ Cl_stationary_bit_d F X x := by
-    let η : Env M 2 := ⟨Fin.cases F (fun _ => X),fun _ => F⟩
-    let ψ : UnarySchema 2 := {code := closedₛ cl_stationary_bit_m (.bound 1) (.bound 2) .newest}
-    obtain_dep ⟨A,a⟩ := ZF.separation_exists_d Z ψ η Ω
-    exact ⟨A,fun x => (a x).trans (and_congr_right fun _ => readₛ cl_stationary_bit_sat_l Z.1 (η.push x) ..)⟩
+    obtainₛ A, a := ⟪x ∈ Ω | Cl_stationary_bit_d(F, X, x)⟫
+    exact ⟨A,a⟩
   obtain_dep ⟨f,fn,data⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := P) (fun X _ => by
     obtain_dep ⟨A,ax⟩ := code X
     obtain_dep ⟨γ,π,D,o,b,c,m⟩ := axiom₀ A (fun x hx => ((ax x).mp hx).1) bp cp apart

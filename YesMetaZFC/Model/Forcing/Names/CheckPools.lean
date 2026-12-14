@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Construction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 以规范检查名字为直接子名字的实际子集名字库
 
@@ -21,7 +21,7 @@ set_predicate Ck_pool_d / ck_pool_m (B b D W) in M :=
 
 
 
-theorem ck_pool_exists_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (D : M.Domain) :
+theoremₛ ck_pool_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (D : M.Domain) :
     ∃ W, Ck_pool_d B b D W := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF hb D
@@ -36,8 +36,8 @@ theorem ck_pool_exists_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (
     · rintro ⟨d,hd,ct⟩
       obtain ⟨v,pair⟩ := I.total s b
       exact ⟨b,v,pair,(check_mem_l M hZF.1 (check_ind_l M hZF) check v).mpr ⟨d,s,hd,ct,pair⟩⟩
-  obtain ⟨C,product⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain ⟨W,power⟩ := ZF.exists_powerSet hZF C
+  obtainₛ C, product := ⟪S × B⟫ using I
+  obtainₛ W, power := ⟪𝒫(C)⟫
   refine ⟨W,fun t => (power t).trans ?_⟩
   constructor
   · intro sub v hv
@@ -48,24 +48,24 @@ theorem ck_pool_exists_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (
     obtain_dep ⟨s,p,d,pair,hp,hd,ct⟩ := bounded v hv
     exact (product v).mpr ⟨s,(checks s).mpr ⟨d,hd,ct⟩,p,hp,pair⟩
 
-theorem Ck_pool_d.unique_l (hE : Extensional M) {B b D W V : M.Domain}
+theoremₛ Ck_pool_d.unique_l (hE : Extensional M) {B b D W V : M.Domain}
     (h : Ck_pool_d B b D W) (k : Ck_pool_d B b D V) : W = V :=
   hE.eq_of_same_members W V (fun t => (h t).trans (k t).symm)
 
-theorem Ck_bound_d.name_l (hZF : M.Models ZF) {B b D t : M.Domain}
-    (bound : Ck_bound_d B b D t) (hb : M.mem b B) : Name_d M B t := by
+theoremₛ Ck_bound_d.name_l (hZF) {B b D t}
+    (bound : Ck_bound_d B b D t) (hb) : Name_d M B t := by
   apply (name_unfold_l M (name_ops_l M hZF) B t).mpr
   intro v hv
   obtain_dep ⟨s,p,d,pair,hp,_,check⟩ := bound v hv
   exact ⟨s,p,pair,hp,by balance [check_name_l, check_range_l]⟩
 
-theorem Ck_pool_d.name_l (hZF : M.Models ZF) {B b D W t : M.Domain}
-    (pool : Ck_pool_d B b D W) (hb : M.mem b B) (ht : M.mem t W) : Name_d M B t :=
+theoremₛ Ck_pool_d.name_l (hZF) {B b D W t}
+    (pool : Ck_pool_d B b D W) (hb) (ht : M.mem t W) : Name_d M B t :=
   ((pool t).mp ht).name_l hZF hb
 
 /-- 正规化后的直接子名字确为 D 元素的检查名字，因而覆盖全部新子集。 -/
-theorem Ck_pool_d.represent_l (hZF : M.Models ZF) {B R z b D W a : M.Domain}
-    (pool : Ck_pool_d B b D W) (O : Cond_order_d M B R z) (hb : M.mem b B)
+theoremₛ Ck_pool_d.represent_l (hZF) {B R z b D W a : M.Domain}
+    (pool) (O : Cond_order_d M B R z) (hb)
     (check : Check_d M b D a) {U : M.Domain → Prop} (g : Generic_d M B R z U)
     {x y : (extension_l M hZF B R z U).Domain} (value : Qval_d M B R z U a y)
     (sub : ∀ v, v ∈ x → v ∈ y) : ∃ t, M.mem t W ∧ Qval_d M B R z U t x := by
@@ -93,21 +93,18 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
-theorem ck_pools_l (B D : M.Domain) : ∃ U, ∀ t,
+theoremₛ ck_pools_l (B D : M.Domain) : ∃ U, ∀ t,
     M.mem t U ↔ ∃ b, M.mem b B ∧ Ck_bound_d B b D t := by
-  let ρ : Env M 2 := ⟨fun i => [B,D].get i,fun _ => B⟩
-  let φ : BinarySchema 2 := { code := closedₛ ck_pool_m (.bound 2) (.bound 1) (.bound 3) .newest }
-  have read b W : φ.denote ρ b W ↔ Ck_pool_d B b D W := readₛ ck_pool_sat_l hZF.1 ..
-  obtain ⟨V,range⟩ := ZF.exists_functionalImageOn hZF φ ρ B
-    (fun b hb => (ck_pool_exists_l hZF hb D).imp fun W hW => (read b W).mpr hW)
-    (fun b _ W W' hW hW' => ((read b W).mp hW).unique_l hZF.1 ((read b W').mp hW'))
-  obtain ⟨U,union⟩ := KP.exists_union (ZF.modelsKP hZF) V
+  obtainₛ V, range := ⟪b ∈ B ↦ W | Ck_pool_d(B, b, D, W)⟫
+  case total => exact fun b hb => ck_pool_exists_l hZF hb D
+  case unique => exact fun b _ W W' hW hW' => hW.unique_l hZF.1 hW'
+  obtainₛ U, union := ⟪⋃V⟫
   refine ⟨U,fun t => (union t).trans ⟨?_,?_⟩⟩
   · rintro ⟨W,hW,ht⟩
     obtain_dep ⟨b,hb,pool⟩ := (range W).mp hW
-    exact ⟨b,hb,((read b W).mp pool t).mp ht⟩
+    exact ⟨b,hb,(pool t).mp ht⟩
   · rintro ⟨b,hb,bound⟩
     obtain ⟨W,pool⟩ := ck_pool_exists_l hZF hb D
-    exact ⟨W,(range W).mpr ⟨b,hb,(read b W).mpr pool⟩,(pool t).mpr bound⟩
+    exact ⟨W,(range W).mpr ⟨b,hb,pool⟩,(pool t).mpr bound⟩
 
 end YesMetaZFC.Model.Forcing.Internal

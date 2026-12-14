@@ -16,18 +16,11 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 收集原提升证书已指定的大泛型。新表在每个后继精确记录同一个滤子。 -/
-theorem il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.Domain}
+theoremₛ il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.Domain}
     (lift : Il_lifted_d Z ω z κ J V c m D v) (source : M.IsSetFunction I V) :
     ∃ H, Il_input_successors_d Z ω (v 0) (v 4) (v 5) z κ J H := by
   have diag := lift.1
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  let suc : UnarySchema 0 := {code := closedₛ .existsE (Formula.isSuccessor (.bound 1) .newest)}
-  have test i : suc.denote ρ i ↔ ∃ k, M.SuccessorOf i k := by
-    simp only [suc,schema_eval,Formula.satisfies_exists_iff]
-    exact exists_congr fun k => Formula.satisfies_isSuccessor_iff _ _ _
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z suc ρ (v 0)
-  have a i : M.mem i A ↔ M.mem i (v 0) ∧ ∃ k, M.SuccessorOf i k :=
-    (sep i).trans (and_congr_right fun _ => test i)
+  obtainₛ A, a := ⟪i ∈ (v 0) | ∃ k, Formula.satisfies_isSuccessor_iff(i, k)⟫
   let η : Env M 2 := ⟨Fin.cases V (fun _ => v 7),fun _ => z⟩
   let φ : BinarySchema 2 := {code := closedₛ il_lift_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have sat i L : φ.denote η i L ↔ Il_lift_filter_d V (v 7) i L := readₛ il_lift_filter_sat_l (hE := Z.1) ..

@@ -39,28 +39,28 @@ noncomputable def Atomless_l : Prop := ∀ p, ∃ q r, R.le q p ∧ R.le r p ∧
 
 noncomputable def Separative_l : Prop := ∀ p q, ¬ R.le p q → ∃ r, R.le r p ∧ R.Inc_l r q
 
-@[simp] theorem cmp_refl_l (p : P) : R.Cmp_l p p := ⟨p, R.le_refl p, R.le_refl p⟩
+@[simp] theoremₛ cmp_refl_l (p : P) : R.Cmp_l p p := ⟨p, R.le_refl p, R.le_refl p⟩
 
-theorem cmp_symm_l {p q : P} : R.Cmp_l p q → R.Cmp_l q p :=
+theoremₛ cmp_symm_l {p q} : R.Cmp_l p q → R.Cmp_l q p :=
   fun ⟨r, h, k⟩ => ⟨r, k, h⟩
 
-theorem cmp_of_le_l {p q : P} (h : R.le p q) : R.Cmp_l p q :=
+theoremₛ cmp_of_le_l {p q} (h : R.le p q) : R.Cmp_l p q :=
   ⟨p, R.le_refl p, h⟩
 
-theorem cmp_mono_l {p q r s : P} (h : R.le p r) (k : R.le q s) :
+theoremₛ cmp_mono_l {p q r s} (h : R.le p r) (k : R.le q s) :
     R.Cmp_l p q → R.Cmp_l r s :=
   fun ⟨t, ht, kt⟩ => ⟨t, R.le_trans ht h, R.le_trans kt k⟩
 
-theorem inc_mono_l {p q r s : P} (h : R.le p r) (k : R.le q s)
+theoremₛ inc_mono_l {p q r s} (h : R.le p r) (k)
     (i : R.Inc_l r s) : R.Inc_l p q := fun c => i (R.cmp_mono_l h k c)
 
-theorem down_lower_l (D : P → Prop) : R.Lower_l (R.down_l D) :=
+theoremₛ down_lower_l (D : P → Prop) : R.Lower_l (R.down_l D) :=
   fun h ⟨r, hr, k⟩ => ⟨r, hr, R.le_trans h k⟩
 
-theorem mem_down_l {D : P → Prop} {p : P} (h : D p) : R.down_l D p :=
+theoremₛ mem_down_l {D} {p} (h : D p) : R.down_l D p :=
   ⟨p, h, R.le_refl p⟩
 
-theorem down_iff_l {D : P → Prop} (h : R.Lower_l D) (p : P) :
+theoremₛ down_iff_l {D} (h : R.Lower_l D) (p) :
     R.down_l D p ↔ D p :=
   ⟨fun ⟨_, k, hq⟩ => h hq k, R.mem_down_l⟩
 
@@ -95,16 +95,16 @@ noncomputable def Predense_below_l (D : P → Prop) (p : P) : Prop :=
 
 noncomputable def Predense_l (D : P → Prop) : Prop := ∀ p, ∃ q, D q ∧ R.Cmp_l p q
 
-theorem dense_below_mono_l {D : P → Prop} {p q : P}
+theoremₛ dense_below_mono_l {D} {p q}
     (h : R.Dense_below_l D p) (k : R.le q p) : R.Dense_below_l D q :=
   fun r hr => h r (R.le_trans hr k)
 
-theorem dense_iff_below_l (D : P → Prop) :
+theoremₛ dense_iff_below_l (D : P → Prop) :
     R.Dense_l D ↔ ∀ p, R.Dense_below_l D p :=
   ⟨fun h _ q _ => h q, fun h p => h p p (R.le_refl p)⟩
 
 /-- 预稠密的精确内容是向下闭包稠密；不附加开性。 -/
-theorem predense_below_iff_l (D : P → Prop) (p : P) :
+theoremₛ predense_below_iff_l (D) (p : P) :
     R.Predense_below_l D p ↔ R.Dense_below_l (R.down_l D) p := by
   constructor
   · intro h q hq
@@ -114,7 +114,7 @@ theorem predense_below_iff_l (D : P → Prop) (p : P) :
     obtain_dep ⟨r, hr, s, hs, ks⟩ := h q hq
     exact ⟨s, hs, r, hr, ks⟩
 
-theorem predense_iff_l (D : P → Prop) :
+theoremₛ predense_iff_l (D) :
     R.Predense_l D ↔ R.Dense_l (R.down_l D) := by
   constructor
   · intro h p
@@ -124,7 +124,7 @@ theorem predense_iff_l (D : P → Prop) :
     obtain_dep ⟨q, hq, r, hr, kr⟩ := h p
     exact ⟨r, hr, q, hq, kr⟩
 
-theorem dense_inter_l {D E : P → Prop} (hD : R.Dense_l D)
+theoremₛ dense_inter_l {D E} (hD : R.Dense_l D)
     (hE : R.Dense_l E) (h : R.Lower_l D) : R.Dense_l (fun p => D p ∧ E p) := by
   intro p
   obtain_dep ⟨q, hq, kq⟩ := hD p
@@ -132,7 +132,7 @@ theorem dense_inter_l {D E : P → Prop} (hD : R.Dense_l D)
   exact ⟨r, R.le_trans hr hq, h hr kq, kr⟩
 
 /-- 有限初段的稠密开集可同时满足，用于可数多重下标的逐阶段调度。 -/
-theorem dense_bounded_l (D : Nat → P → Prop) (hD : ∀ i, R.Dense_l (D i))
+theoremₛ dense_bounded_l (D : Nat → P → Prop) (hD : ∀ i, R.Dense_l (D i))
     (hO : ∀ i, R.Lower_l (D i)) (n : Nat) :
     R.Dense_l (fun p => ∀ i, i ≤ n → D i p) := by
   induction n with
@@ -166,11 +166,11 @@ structure PO_dense {P : Type u} {Q : Type v} (R : PO_pre P) (S : PO_pre Q)
 namespace PO_hom
 variable {P : Type u} {Q : Type v} {R : PO_pre P} {S : PO_pre Q}
 
-theorem cmp_map_l (e : PO_hom R S) {p q : P} :
+theoremₛ cmp_map_l (e : PO_hom R S) {p q} :
     R.Cmp_l p q → S.Cmp_l (e.map p) (e.map q) :=
   fun ⟨r, h, k⟩ => ⟨e.map r, e.mono h, e.mono k⟩
 
-theorem lower_preimage_l (e : PO_hom R S) {D : Q → Prop} (h : S.Lower_l D) :
+theoremₛ lower_preimage_l (e) {D} (h : S.Lower_l D) :
     R.Lower_l (fun p => D (e.map p)) := fun k => h (e.mono k)
 
 end PO_hom
@@ -179,7 +179,7 @@ namespace PO_compat
 variable {P : Type u} {Q : Type v} {R : PO_pre P} {S : PO_pre Q}
 
 /-- 相容性反射只消费不相容保持，不要求像稠密。 -/
-theorem cmp_iff_l (e : PO_compat R S) (p q : P) :
+theoremₛ cmp_iff_l (e : PO_compat R S) (p q : P) :
     S.Cmp_l (e.map p) (e.map q) ↔ R.Cmp_l p q :=
   ⟨fun h => Classical.byContradiction (fun k => e.incompat k h), e.toPO_hom.cmp_map_l⟩
 
@@ -205,7 +205,7 @@ noncomputable def comp_l (f : PO_dense S U) (e : PO_dense R S) : PO_dense R U wh
     exact ⟨p, U.le_trans (f.mono hp) hq⟩
 
 /-- 稠密开集可沿稠密映射回拉；只需一侧的向下封闭。 -/
-theorem dense_preimage_l (e : PO_dense R S) {D : Q → Prop}
+theoremₛ dense_preimage_l (e : PO_dense R S) {D}
     (hD : S.Dense_l D) (h : S.Lower_l D) : R.Dense_l (fun p => D (e.map p)) := by
   intro p
   obtain_dep ⟨q, hq, kq⟩ := hD (e.map p)
@@ -216,7 +216,7 @@ theorem dense_preimage_l (e : PO_dense R S) {D : Q → Prop}
   exact ⟨s, ks, h (S.le_trans (e.mono hs) hr) kq⟩
 
 /-- 先取像中的加强，再传送不相容分裂，故无原子性沿稠密映射保持。 -/
-theorem atomless_l (e : PO_dense R S) (h : R.Atomless_l) : S.Atomless_l := by
+theoremₛ atomless_l (e) (h : R.Atomless_l) : S.Atomless_l := by
   intro q
   obtain_dep ⟨p, hp⟩ := e.dense q
   obtain_dep ⟨r, s, hr, hs, k⟩ := h p
@@ -238,16 +238,16 @@ variable {P : Type u} (R : PO_pre P)
 
 noncomputable def Sep_le_l (p q : P) : Prop := ∀ r, R.Cmp_l r p → R.Cmp_l r q
 
-theorem sep_refl_l (p : P) : R.Sep_le_l p p := fun _ h => h
+theoremₛ sep_refl_l (p : P) : R.Sep_le_l p p := fun _ h => h
 
-theorem sep_trans_l {p q r : P} (h : R.Sep_le_l p q) (k : R.Sep_le_l q r) :
+theoremₛ sep_trans_l {p q r} (h : R.Sep_le_l p q) (k : R.Sep_le_l q r) :
     R.Sep_le_l p r := fun s hs => k s (h s hs)
 
-theorem sep_of_le_l {p q : P} (h : R.le p q) : R.Sep_le_l p q :=
+theoremₛ sep_of_le_l {p q} (h : R.le p q) : R.Sep_le_l p q :=
   fun r k => R.cmp_mono_l (R.le_refl r) h k
 
 /-- 分离预序也可由每个加强仍与目标相容来判定。 -/
-theorem sep_le_iff_l (p q : P) :
+theoremₛ sep_le_iff_l (p q : P) :
     R.Sep_le_l p q ↔ ∀ r, R.le r p → R.Cmp_l r q := by
   constructor
   · exact fun h r hr => h r (R.cmp_of_le_l hr)
@@ -259,14 +259,14 @@ noncomputable def sep_pre_l : PO_pre P where
   le_refl := R.sep_refl_l
   le_trans := R.sep_trans_l
 
-theorem sep_pre_cmp_l (p q : P) : R.sep_pre_l.Cmp_l p q ↔ R.Cmp_l p q := by
+theoremₛ sep_pre_cmp_l (p q) : R.sep_pre_l.Cmp_l p q ↔ R.Cmp_l p q := by
   constructor
   · rintro ⟨r, h, k⟩
     exact R.cmp_symm_l (h q (R.cmp_symm_l (k r (R.cmp_refl_l r))))
   · rintro ⟨r, h, k⟩
     exact ⟨r, R.sep_of_le_l h, R.sep_of_le_l k⟩
 
-theorem separative_iff_l :
+theoremₛ separative_iff_l :
     R.Separative_l ↔ ∀ p q, R.Sep_le_l p q → R.le p q := by
   constructor
   · intro h p q k
@@ -306,10 +306,10 @@ noncomputable def sep_order_l : PO_ord R.Sep_l where
     refine Quotient.inductionOn₂ p q ?_
     exact fun _ _ h k => Quotient.sound ⟨h, k⟩
 
-@[simp] theorem sep_mk_le_l (p q : P) :
+@[simp] theoremₛ sep_mk_le_l (p q) :
     R.sep_order_l.le (R.sep_mk_l p) (R.sep_mk_l q) ↔ R.Sep_le_l p q := Iff.rfl
 
-@[simp] theorem sep_mk_cmp_l (p q : P) :
+@[simp] theoremₛ sep_mk_cmp_l (p q) :
     R.sep_order_l.toPO_pre.Cmp_l (R.sep_mk_l p) (R.sep_mk_l q) ↔ R.Cmp_l p q := by
   constructor
   · rintro ⟨r, h, k⟩
@@ -318,7 +318,7 @@ noncomputable def sep_order_l : PO_ord R.Sep_l where
   · rintro ⟨r, h, k⟩
     exact ⟨R.sep_mk_l r, R.sep_of_le_l h, R.sep_of_le_l k⟩
 
-theorem sep_separative_l : R.sep_order_l.toPO_pre.Separative_l := by
+theoremₛ sep_separative_l : R.sep_order_l.toPO_pre.Separative_l := by
   apply R.sep_order_l.toPO_pre.separative_iff_l.mpr
   intro p q
   refine Quotient.inductionOn₂ p q ?_
@@ -349,7 +349,7 @@ noncomputable def tree_order_l (A : Type u) : PO_ord (List A) where
   le_trans h k := k.trans h
   le_antisymm h k := k.eq_of_length_le h.length_le
 
-@[simp] theorem tree_cmp_l {A : Type u} (p q : List A) :
+@[simp] theoremₛ tree_cmp_l {A : Type u} (p q : List A) :
     (tree_order_l A).toPO_pre.Cmp_l p q ↔ p <+: q ∨ q <+: p := by
   constructor
   · rintro ⟨r, h, k⟩
@@ -359,14 +359,14 @@ noncomputable def tree_order_l (A : Type u) : PO_ord (List A) where
     · exact ⟨p, List.prefix_refl p, h⟩
 
 /-- 延长到任意给定有限长度，只需给定一个实际字母。 -/
-theorem tree_length_dense_l {A : Type u} (a : A) (n : Nat) :
+theoremₛ tree_length_dense_l {A : Type u} (a : A) (n : Nat) :
     (tree_order_l A).toPO_pre.Dense_l (fun p => n ≤ p.length) := by
   intro p
   refine ⟨p ++ List.replicate n a, List.prefix_append _ _, ?_⟩
   simp only [List.length_append, List.length_replicate]
   exact Nat.le_add_left _ _
 
-theorem binary_split_l (p : List Bool) :
+theoremₛ binary_split_l (p : List Bool) :
     (tree_order_l Bool).toPO_pre.Inc_l (p ++ [false]) (p ++ [true]) := by
   intro h
   have hn : (p ++ [false]).length = (p ++ [true]).length := by simp
@@ -376,11 +376,11 @@ theorem binary_split_l (p : List Bool) :
   have k : [false] = [true] := List.append_cancel_left he
   cases k
 
-theorem binary_atomless_l : (tree_order_l Bool).toPO_pre.Atomless_l :=
+theoremₛ binary_atomless_l : (tree_order_l Bool).toPO_pre.Atomless_l :=
   fun p => ⟨p ++ [false], p ++ [true], List.prefix_append _ _, List.prefix_append _ _,
     binary_split_l p⟩
 
-theorem binary_antichain_l (p : List Bool) :
+theoremₛ binary_antichain_l (p) :
     (tree_order_l Bool).toPO_pre.Antichain_l
       (fun q => q = p ++ [false] ∨ q = p ++ [true]) := by
   intro q r h k c

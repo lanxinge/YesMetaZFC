@@ -28,7 +28,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 /-- 在原终点之前，仍服务同一编号和同一终点。 -/
-theorem Ab_clock_d.pending_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ab_clock_d.pending_l {ω K L i k m} (hw : M.IsOmega ω)
     (h : Ab_clock_d ω K L) (ik : Rd_entry_d i k K) (im : Rd_entry_d i m L) :
     ∀ j k' m', (i = j ∨ M.mem i j) → M.mem j m →
       Rd_entry_d j k' K → Rd_entry_d j m' L → k' = k ∧ m' = m := by
@@ -65,8 +65,7 @@ theorem Ab_clock_d.pending_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
   exact fun j k' m' above jm jk jl => (read j).mp (all j) above jm k' m' jk jl
 
 /-- 每项有限任务在其原终点的前一行实际完成。 -/
-theorem Ab_clock_d.finish_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
-    (h : Ab_clock_d ω K L) (ik : Rd_entry_d i k K) (im : Rd_entry_d i m L) :
+theoremₛ Ab_clock_d.finish_l .. (hw h ik im) :
     ∃ j, M.mem j ω ∧ (i = j ∨ M.mem i j) ∧ M.SuccessorOf m j ∧
       Rd_entry_d j k K ∧ Rd_entry_d j m L := by
   obtain_dep ⟨j,hj,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.endpoint.bound_l im).2 ⟨i,h.future i m im⟩
@@ -78,7 +77,7 @@ theorem Ab_clock_d.finish_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
   exact_pack ⟨j,hj,ij,succ,jk,jm⟩
 
 /-- 全部内部编号最终被服务并完成；配对像外的空号同样不会阻塞后续任务。 -/
-theorem Ab_clock_d.fair_l {ω K L : M.Domain} (hw : M.IsOmega ω) (h : Ab_clock_d ω K L) :
+theoremₛ Ab_clock_d.fair_l .. (hw h) :
     ∀ k, M.mem k ω → ∃ i m, M.mem i ω ∧ M.SuccessorOf m i ∧ Rd_entry_d i k K ∧ Rd_entry_d i m L := by
   let ρ : Env M 3 := ⟨fun a => [ω,K,L].get a,fun _ => K⟩
   let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ i m, i ∈ ⌜(.bound 1 : Term 4)⌝ₛ ∧
@@ -127,7 +126,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_run_d.clock_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
+theoremₛ Ab_run_d.clock_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) : ∃ K L, Ab_clock_d ω.val K L ∧
       (∀ i k, Rd_entry_d i k K ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d (18 : Fin 26) r k) ∧
       ∀ i m, Rd_entry_d i m L ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d (20 : Fin 26) r m := by
@@ -168,8 +167,8 @@ theorem Ab_run_d.clock_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
     · exact Or.inr ⟨ej.symm.trans (done.trans em),ek' ▸ ek ▸ next⟩
 
 /-- 每个编号都有真实完成行，所选条件在该行同时命中稠密集与前缀泛型。 -/
-theorem Ab_run_d.fair_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
-    (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F) :
+theoremₛ Ab_run_d.fair_l ..
+    (hΩ : M.IsOmega ω.val) (run) :
     ∀ k, M.mem k ω.val → ∃ i r, ∃ v : Fin 26 → M.Domain,
       Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ v 18 = k ∧ v 7 = v 20 ∧ M.mem (v 21) (v 19) ∧ M.mem (v 21) (v 11) := by
   obtain_dep ⟨K,L,clock,ks,ls⟩ := run.clock_l hZF model trans

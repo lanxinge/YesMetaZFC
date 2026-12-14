@@ -14,7 +14,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在已经实现的传递吸收后继中，同一个支撑列判定它的原测度。
 比较恒等代表与集合常值代表即可，判定仍使用原行中的实际测度。 -/
-theorem It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S : M.Domain}
+theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     (ultra : It_ultra_d I ω κ L F c d j)
     (source : Ep_source_d I ω κ K X R)
     (mx : Smem_d I c X R) (mn : Smem_d I d N S)
@@ -97,14 +97,9 @@ theorem It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S : M.Domain}
 
 /-- 沿已经选定的低层返回枝读取高层种子。临界点的有限幂子集已经属于
 低秩段，所以高层代表使用的仍是原测度行，返回目标中的判定由该支撑的像给出。 -/
-theorem It_ultra_d.seed_return_l
-    {ω κ K L X R F c d j N S k P π η σ e Y W b e₀ V : M.Domain}
-    (ultra : It_ultra_d I ω κ L F c d j)
-    (source : Ep_source_d I ω κ K X R)
-    (mx : Smem_d I c X R) (mn : Smem_d I d N S)
-    (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
-    (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
-    (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
+theoremₛ It_ultra_d.seed_return_l
+    {ω κ K L X R F c d j N S k P π η σ e Y W b e₀ V}
+    (ultra source mx mn family coherent atoms normal hκ hL)
     (pt : M.TransitiveSet P) (xP : M.mem X P) (rank : Vr_d P k X)
     (my : Smem_d I e₀ V W) (map : Smap_d I ω b e P Y σ)
     (ret : Smap_d I ω d e₀ N V η) (comp : It_comp_d j η π)
@@ -146,7 +141,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 用返回目标中的种子读出一个完整初等分量。
 目标主超幂的每个代表等于种子处的常值，两次初等图复合得到求值图。 -/
-theorem ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T : M.Domain}
+theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y π)
     (theory : Sc_theory_d I ω X R) (collect : Sc_collection_d I ω X R)
@@ -166,9 +161,7 @@ theorem ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T : M.Domain}
   have sx := collect.uniform_l I small
   have sy := cy.uniform_l I ((map.small_l I Z hw mx.1 my.1 dd).mp small)
   obtain_dep ⟨Q,hQ,q⟩ := sc_source_field_l I Z hw yt my th dY
-  let φ : Delta0UnarySchema 1 := {code := .mem 1 0, delta0 := .mem ..}
-  obtain ⟨V,hv₀⟩ := KP.separation_exists_d kp φ ⟨fun _ => a,fun _ => a⟩ Q
-  have hv B : M.mem B V ↔ M.mem B Q ∧ M.mem a B := hv₀ B
+  obtainₛ V, hv := ⟪B ∈ Q | a ∈ B⟫ via₀ kp
   have v : Rel_ultra_d D' Q V := by
     refine_pack ⟨q,⟨fun B h => q.bounds B ((hv B).mp h).1,(hv D').mpr ⟨q.top,ha⟩,?_⟩,
       fun B h => ((hv B).mp h).1,fun B E hB hE sub => (hv E).mpr ⟨hE,sub a ((hv B).mp hB).2⟩,

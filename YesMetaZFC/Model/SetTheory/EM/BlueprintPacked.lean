@@ -28,7 +28,7 @@ private noncomputable def bp_pack_body_m {n m : Nat} (φ : Formula 1 (n+m+1)) (d
 private noncomputable def bp_pack_m {n m : Nat} (φ : Formula 1 (n+m+1)) : Formula 1 (n+2) :=
   st_bind_m (3+m) (bp_pack_body_m φ)
 
-private theorem bp_pack_closed_l {n m : Nat} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed) :
+private theoremₛ bp_pack_closed_l {n m} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed) :
     (bp_pack_m φ).FreeClosed := by
   refine_balance [st_bind_closed_l]
   intro d e w he hw
@@ -46,8 +46,8 @@ private theorem bp_pack_closed_l {n m : Nat} (φ : Formula 1 (n+m+1)) (cl : φ.F
     · simpa only [bp_unpack_l,Fin.lastCases_castSucc,Fin.addCases_left] using he j.castSucc.castSucc
     · simpa only [bp_unpack_l,Fin.lastCases_castSucc,Fin.addCases_right] using hw (j.natAdd 3)
 
-private theorem bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
-    {n m : Nat} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed) (ρ : Env N (n+2))
+private theoremₛ bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
+    {n m : Nat} (φ cl) (ρ : Env N (n+2))
     {ω B b p l : N.Domain} (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B)
     (bρ : ρ.bound (Fin.last n).castSucc = b) (Bρ : ρ.bound (Fin.last (n+1)) = B)
     (r : Fin m → N.Domain) (hr : ∀ i, N.mem (r i) B) (hl : Num_d m l)
@@ -122,7 +122,7 @@ private theorem bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
       simp only [w,c,Fin.addCases_left,Fin.addCases_right]
       exact (hp.entries i (r j)).mpr ⟨j,hi,rfl⟩
 
-private theorem bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : L.Models ZF) (z : M.Models ZF)
+private theoremₛ bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : L.Models ZF) (z : M.Models ZF)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ x, L.mem x a ∧ e x = y)
     {n : Nat} {r : Fin n → L.Domain} {p : L.Domain} (hp : Wt_seq_d (kp_pair_l (ZF.modelsKP zL)) r p) :
@@ -150,7 +150,7 @@ variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 固定参数尾在集合模型中给出同长前缀连续的载荷函数，并读取编译所用的实际列。 -/
-theorem bp_pack_map_l {ω B : M.Domain} (space : Baire_d I ω B) (r : List {x // M.mem x B}) :
+theoremₛ bp_pack_map_l {ω B} (space) (r : List {x // M.mem x B}) :
     ∃ o t f, Rs_cons_map_d I ω B o t f ∧
       ∀ x (hx : M.mem x B) q b, Wt_seq_d I (fun i => ((⟨x,hx⟩ :: r).get i).val) q →
         Rs_pack_d I ω q b → Rd_entry_d x b f := by
@@ -177,7 +177,7 @@ theorem bp_pack_map_l {ω B : M.Domain} (space : Baire_d I ω B) (r : List {x //
 
 /-- 原蓝图的任务只有一个实参数槽。规范载荷在源的传递模型中产生，
     沿包含映射保留其全部二值坐标，再用原蓝图读取同一编译码。 -/
-theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A Ff : M.Domain}
+theoremₛ bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A Ff : M.Domain}
     (hw : M.IsOmega ω) (oκ : M.IsOrdinal κ) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     {nx : Nonempty {x // M.mem x X}} (zX : (rt_model_l X nx).Models ZF)
     {wX : M.mem ω X} {bX : M.mem B X}

@@ -16,7 +16,7 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "k" => cr_to_high_l Z h.order h.generic ω η
 
 /-- 在传递子模型中重做实际商的坍塌，坍塌集合和函数图都保持原值。 -/
-private theorem cr_collapse_transitive_l (z : E.Models ZF) {V : E.Domain} (tr : E.TransitiveSet V)
+private theoremₛ cr_collapse_transitive_l (z : E.Models ZF) {V : E.Domain} (tr : E.TransitiveSet V)
     {nv : Nonempty {x // E.mem x V}} (zV : (rt_model_l V nv).Models ZF)
     {C S : (rt_model_l V nv).Domain} {Y F : E.Domain} (iso : Wc_iso_d C.val S.val Y F) :
     E.mem Y V ∧ E.mem F V := by
@@ -51,7 +51,7 @@ private set_predicate Cr_slice_value_d / cr_slice_value_m (s x q₀ q₁ j f) in
 
 include h in
 /-- 在 P 内坍塌一个地面秩界所确定的低塔商，实际像等于原坍塌的同一秩片段。 -/
-theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
+theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     (above : M.mem ω m) (reg : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
     {A q C S C₀ S₀ j D f V : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
@@ -59,8 +59,8 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     {b s : (N).Domain} {B : M.Domain} (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (ib : Cr_image_d hZFC h W b) (is : Cr_image_d hZFC h B s)
     (tb : (N).TransitiveSet b) (ts : (N).TransitiveSet s) (bW : M.mem B W)
-    (tr : E.TransitiveSet V) (fixed : E.MemberSubset (e W) V)
-    {nv : Nonempty {x // E.mem x V}} (zV : (rt_model_l V nv).Models ZF)
+    (tr) (fixed : E.MemberSubset (e W) V)
+    {nv : Nonempty {x // E.mem x V}} (zV)
     (trace : ∀ Q, M.mem Q W → ∃ H, E.mem H V ∧ ∀ x, E.mem x H ↔ ∃ p, M.mem p Q ∧ G p ∧ e p = x) :
     ∃ Y, E.mem Y V ∧ ∀ x, E.mem x Y ↔ ∃ p, (N).mem p s ∧ Cr_rank_copy_d hZFC h e q j f p x := by
   have sub : M.MemberSubset B W := v_transitive_l I h.rank B bW
@@ -95,30 +95,24 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
         ft_class_l Z h.order h.generic (lift r) = (k) p := by
     obtain_dep ⟨t,r,rt,_,fn,eq⟩ := cr_rank_rep_l hZFC h above reg strong is sub ps
     exact ⟨⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨(cover _).mpr ⟨t,rt⟩,r.generic⟩⟩,fn,eq⟩
-  let σ : Env E 4 := ⟨fun i => [q'.val,q,j,f].get i,fun _ => q⟩
-  let φ : BinarySchema 4 := { code := closedₛ cr_slice_value_m (.bound 1) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) }
-  have sat c x : φ.denote σ c x ↔ ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧
-      Rd_entry_d t v j ∧ Rd_entry_d t x f := by
-    simp only [φ,cr_slice_value_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l zE.1,Definitional.Term.eval_weaken]; rfl
-  have decode {c x} (cx : φ.denote σ c x) :
+  have decode {c x} (cx : ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t x f) :
       ∃ r : Ft_rep_m I (fun p => M.mem p Q ∧ G p), ∃ p : (N).Domain,
         Fn0_d r.condition B r.graph ∧ Rd_entry_d (e r.graph) c q'.val ∧
         ft_class_l Z h.order h.generic (lift r) = (k) p ∧ (N).mem p s ∧ Cr_rank_copy_d hZFC h e q j f p x := by
-    obtain_dep ⟨u,v,t,uc,uv,tv,tx⟩ := (sat c x).mp cx
+    obtain_dep ⟨u,v,t,uc,uv,tv,tx⟩ := cx
     obtain ⟨r,fn,rfl⟩ := (low.reps u).mp (low.function.bound_l uc).1
     obtain_dep ⟨p,ps,rp⟩ := source r fn
     exact_pack ⟨r,p,fn,uc,rp,ps,t,⟨v,tv,lift r,bounded r fn,rp,uv⟩,tx⟩
   have code {p : (N).Domain} {x c : E.Domain} (px : Cr_rank_copy_d hZFC h e q j f p x)
       (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) (fn : Fn0_d r.condition B r.graph)
       (rp : ft_class_l Z h.order h.generic (lift r) = (k) p) (rc : Rd_entry_d (e r.graph) c q'.val) :
-      φ.denote σ c x := by
+      ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t x f := by
     obtain_dep ⟨t,⟨u,tu,pc⟩,tx⟩ := px
     obtain_dep ⟨v,_,rv⟩ := quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨lift r,bounded r fn,rfl⟩)
     have pr : Fe_corresponds_d Z h.order h.generic e W q ((k) p) v := ⟨lift r,bounded r fn,rp,rv⟩
     have eq := (pr.equality_l Z h.order h.generic quot pc).mp rfl
-    exact (sat c x).mpr ⟨e r.graph,v,t,rc,rv,eq.symm ▸ tu,tx⟩
-  have compare {c d x y} (cx : φ.denote σ c x) (dy : φ.denote σ d y) :
+    exact ⟨e r.graph,v,t,rc,rv,eq.symm ▸ tu,tx⟩
+  have compare {c d x y} (cx : ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t x f) (dy : ∃ u v t, Rd_entry_d u d q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t y f) :
       (c = d ↔ x = y) ∧ (Rd_entry_d c d S'.val ↔ E.mem x y) := by
     obtain_dep ⟨r,p,fr,rc,rp,_,px⟩ := decode cx
     obtain_dep ⟨s,t,fs,sd,st,_,ty⟩ := decode dy
@@ -129,16 +123,20 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     rw [rp,st] at eq mr
     exact ⟨eq.trans ((⟨fun eq => i eq,congrArg (k)⟩ : (k) p = (k) t ↔ p = t).trans ch.1),
       mr.trans ((cr_to_high_member_l Z h.order h.generic ω η p t).trans ch.2)⟩
-  obtain_dep ⟨F,fn,law⟩ := ZF.exists_setFunctionFromTo_of_denote zE E₀ φ σ (source := C'.val) (target := Y) (by
+  obtainₛ F, fn, law := ⟪c ∈ C'.val ↦ x ∈ Y |
+    ∃ u v t, Rd_entry_d(u, c, ⌜q'.val⌝ₛ) ∧ Rd_entry_d(u, v, q) ∧ Rd_entry_d(t, v, j) ∧ Rd_entry_d(t, x, f)⟫ using E₀
+  case total =>
     intro c hc
     obtain_dep ⟨u,uc⟩ := (low.range c).mp hc
     obtain ⟨r,fr,rfl⟩ := (low.reps u).mp (low.function.bound_l uc).1
     obtain_dep ⟨p,ps,rp⟩ := source r fr
     obtain_dep ⟨x,px⟩ := (rel.left p).mp (subN p ps)
-    exact ⟨x,code px r fr rp uc⟩) (fun _ _ _ _ hx hy => (compare hx hy).1.mp rfl) (by
-      intro c x _ cx
-      obtain_dep ⟨_,p,_,_,_,ps,px⟩ := decode cx
-      exact (readY x).mpr ⟨p,ps,px⟩)
+    exact ⟨x,code px r fr rp uc⟩
+  case unique => exact fun _ _ _ _ hx hy => (compare hx hy).1.mp rfl
+  case bound =>
+    intro c x _ cx
+    obtain_dep ⟨_,p,_,_,_,ps,px⟩ := decode cx
+    exact (readY x).mpr ⟨p,ps,px⟩
   have iso : Wc_iso_d C'.val S'.val Y F := by
     refine ⟨trY,by balance [fn0_of_function_l] ,?_,?_,?_⟩
     · intro x hx
@@ -155,15 +153,10 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
 include h in
 /-- 低塔实际传递秩坍塌的每个值已属于同一个 P。
     每个源点分别选取严格低于 m 的地面秩界。 -/
-theorem cr_rank_in_p_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
-    (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    (above : M.mem ω m) (reg : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    {A q C S C₀ S₀ j D f V : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    (lo : Wc_iso_d C₀ S₀ D f) (map : E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP zE)) j C₀ C)
-    {b : (N).Domain} (rel : Cr_rank_iso_d hZFC h e q j f D b) (ib : Cr_image_d hZFC h W b)
-    (tr : E.TransitiveSet V) (fixed : E.MemberSubset (e W) V)
-    {nv : Nonempty {x // E.mem x V}} (zV : (rt_model_l V nv).Models ZF)
-    (trace : ∀ Q, M.mem Q W → ∃ H, E.mem H V ∧ ∀ x, E.mem x H ↔ ∃ p, M.mem p Q ∧ G p ∧ e p = x) :
+theoremₛ cr_rank_in_p_l (zE e ei ef above reg strong)
+    {A q C S C₀ S₀ j D f V : E.Domain} (quot lo map)
+    {b : (N).Domain} (rel ib tr fixed)
+    {nv : Nonempty {x // E.mem x V}} (zV trace) :
     E.MemberSubset D V := by
   have image_tr {A : M.Domain} {b : (N).Domain} (im : Cr_image_d hZFC h A b)
       (tr : M.TransitiveSet A) : (N).TransitiveSet b := by

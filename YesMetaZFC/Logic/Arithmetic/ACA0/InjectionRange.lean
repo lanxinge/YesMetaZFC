@@ -35,7 +35,7 @@ noncomputable def range_m : Sentence τ :=
 noncomputable def theory_m : Theory τ := Theory.insert range_m RCA0.theory_m
 
 /-- ACA₀ 的算术理解直接推出此闭句。 -/
-theorem derives_m : Provable ACA0.theory_m range_m := by
+theoremₛ derives_m : Provable ACA0.theory_m range_m := by
   apply Metatheory.Derives.forall_close_of_derives
   apply Derives.imp_intro
   exact Derives.of_provable (Metatheory.Derives.forall_close_open _ (Derives.theory_axiom

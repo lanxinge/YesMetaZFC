@@ -16,11 +16,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.copy_cert_l
-    {ω c₀ Xᵣ Rᵣ θ T Q G E Λ n m H ST QT GT k χ p
-      c X Rx A π z Z α b N R B σ u U β q Γ ks zs
-      Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q'
-      κ L F D₀ η Vₚ l U₁ V₂ Δ t : M.Domain}
+theoremₛ Ic_history_d.copy_cert_l
+    {ω c₀ Xᵣ Rᵣ θ T Q G E Λ n m H ST QT GT k χ p c X Rx A π z Z α b N R B σ u U β q Γ ks zs Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' κ L F D₀ η Vₚ l U₁ V₂ Δ t}
     (mx : Smdl_d I c X Rx) (mn : Smdl_d I b N R)
     (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
     (U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ : (smdl_structure_l I (R := R) mn.2.1).Domain)
@@ -84,40 +81,20 @@ theorem Ic_history_d.copy_cert_l
   exact_pack ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,el ▸ bnd,adjacent⟩
 
 /-- 原操作列、支撑列及工作历史沿已选活动边同步延长。 -/
-theorem Ic_history_d.copy_original_cert_l
-    {ω c₀ Xᵣ Rᵣ n m θ T Q G E Λ H ST QT GT k χ p T₁ Q₁ G₁ E₁
-      c X Rx A π z Z α b N R B σ u U β q Γ ks zs
-      Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q'
-      D₀ η Vₚ l U₁ V₂ Δ t : M.Domain}
-    (mx : Smdl_d I c X Rx) (mn : Smdl_d I b N R)
-    (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
-    (U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ : (smdl_structure_l I (R := R) mn.2.1).Domain)
-    (data : Er_rank_cut_at_d hZF ω c₀ Xᵣ Rᵣ c X Rx q Γ ks N R zs b mn.2.1 hN
-      U₀ w ξ ℓ e β₀ X₀ K₀ jN Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' p)
-    (numbers : Rr_layer_d I ω N R w.val zs)
-    (source : Ep_source_d (kp_pair_l hN) w ξ K₀ X₀ R₀)
-    (rank : V_d (kp_pair_l hN) δ X₀)
-    (height : (smdl_structure_l I (R := R) mn.2.1).IsLimitOrdinal δ)
-    (loc : It_local_d (kp_pair_l hN) w X₀ R₀ ξ ℓ e)
-    (quality : It_owner_d I ω b ξ.val ℓ.val e.val)
-    (hU : Rd_entry_d U₀.val D₀ σ) (hD : M.mem D₀ A)
-    (rA : Vr_d A η D₀) (rB : Vr_d B η D₀) (hη : M.IsLimitOrdinal η)
-    (square : ∀ x x' y, Rd_entry_d x x' σ → Rd_entry_d x y ks → Rd_entry_d y x' π)
-    (parent_image : ∀ y, Rd_entry_d y Vₚ Rx ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y ks)
-    (parent_small : Rr_small_d I X Rx Vₚ)
-    (common : Ic_common_d I N R P Rp ℓ.val l U₁ V₂ Δ t)
+theoremₛ Ic_history_d.copy_original_cert_l
+    {ω c₀ Xᵣ Rᵣ n m θ T Q G E Λ H ST QT GT k χ p T₁ Q₁ G₁ E₁ c X Rx A π z Z α b N R B σ u U β q Γ ks zs Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' D₀ η Vₚ l U₁ V₂ Δ t}
+    (mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data numbers source rank height loc)
+    (quality hU hD rA rB hη square parent_image parent_small common)
     (tree : It_tree_d hZF ω c₀ m T Q G E)
-    (hist : Ic_history_d hZF ω T Q G E Λ m H ST QT GT)
-    (hn : M.mem n ω) (hm : M.SuccessorOf m n)
+    (hist hn hm)
     (next : It_tree_d hZF ω c₀ θ T₁ Q₁ G₁ E₁)
     (extension : It_extension_d m n k T Q G E θ T₁ Q₁ G₁ E₁)
-    (hc : Rd_entry_d k c Q) (hb : Rd_entry_d n b Q) (hd : Rd_entry_d m d Q₁)
+    (hc hb) (hd : Rd_entry_d m d Q₁)
     (edge : It_map_d G₁ k m j₀) (move : Rd_entry_d n p E₁)
     (payload : It_payload_d p ξ.val ℓ.val e.val)
-    (lf : M.IsSetFunction I Λ)
+    (lf)
     (levels : ∀ i ρ, Rd_entry_d i ρ Λ ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
-    (ai : Ic_at_d H k X A π z Z α) (an : Ic_at_d H n N B σ u U β)
-    (bound : Ic_bound_d I H Q N R σ n χ) (above : Rd_entry_d χ ℓ.val R) :
+    (ai an bound above) :
     ∃ Λ₁ Y v C γ τ H₁ ST₁ QT₁ GT₁ ψ, M.IsSetFunction I Λ₁ ∧
       (∀ i ρ, Rd_entry_d i ρ Λ₁ ↔ ∃ p κ F, Rd_entry_d i p E₁ ∧ It_payload_d p κ ρ F) ∧
       (∀ i ρ, Rd_entry_d i ρ Λ₁ ↔ Rd_entry_d i ρ Λ ∨ i = n ∧ ρ = ℓ.val) ∧

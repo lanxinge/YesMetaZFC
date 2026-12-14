@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_image_absolute_l {ω η C : M.Domain}
+theoremₛ tg_image_absolute_l {ω η C}
     (hω : M.IsOmega ω) (rankC : V_d I η C) (fs : Fs_read_d ω C)
     (nc : Nonempty {x // M.mem x C}) {s} (ρ : Env (rt_model_l C nc) s)
     (o κ δ l n U D u τ Q w b z r q h : Term s) (σ : Fin 7 → Term s)

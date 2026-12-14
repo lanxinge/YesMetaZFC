@@ -15,7 +15,7 @@ universe u
 variable {B : Type u} (𝔹 : CB_alg B) {ι : Type u}
 
 /-- 对带权名称族作模等同的不交细化，同时保留每个名称的全部覆盖。 -/
-theorem selection (F : ι → BV_graph.{u, u} B) (w : ι → B) :
+theoremₛ selection (F : ι → BV_graph.{u, u} B) (w : ι → B) :
     ∃ q : ι → B,
       (∀ i, 𝔹.le (q i) (w i)) ∧
       (∀ i j, i ≠ j → 𝔹.le (𝔹.meet (q i) (q j)) (𝔹.neg (bv_eq 𝔹 (F i) (F j)))) ∧
@@ -114,7 +114,7 @@ noncomputable def nonempty_value (G : BV_graph.{u, u} B) : B :=
 noncomputable def minimal (G H : BV_graph.{u, u} B) : B :=
   𝔹.iInf (fun K : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 K G) (𝔹.neg (bv_mem 𝔹 K H)))
 
-theorem foundation (G : BV_graph.{u, u} B) :
+theoremₛ foundation (G : BV_graph.{u, u} B) :
     𝔹.le (nonempty_value 𝔹 G)
       (𝔹.iSup (fun H : BV_graph.{u, u} B => 𝔹.meet (bv_mem 𝔹 H G) (minimal 𝔹 G H))) := by
   let d := 𝔹.iSup (fun H : BV_graph.{u, u} B => 𝔹.meet (bv_mem 𝔹 H G) (minimal 𝔹 G H))
@@ -161,7 +161,7 @@ noncomputable def selects (C G : BV_graph.{u, u} B) : B :=
     (𝔹.iInf (fun K : BV_graph.{u, u} B =>
       𝔹.imp (𝔹.meet (bv_mem 𝔹 K C) (bv_mem 𝔹 K G)) (bv_eq 𝔹 K H))))
 
-theorem selects_stable (C : BV_graph.{u, u} B) : Stable 𝔹 (selects 𝔹 C) :=
+theoremₛ selects_stable (C : BV_graph.{u, u} B) : Stable 𝔹 (selects 𝔹 C) :=
   stable_sup 𝔹 _ (fun H => stable_meet 𝔹
     (stable_meet 𝔹 (stable_const 𝔹 _) (stable_set 𝔹 H))
     (stable_inf 𝔹 _ (fun K => stable_imp 𝔹
@@ -174,7 +174,7 @@ noncomputable def pairwise_disjoint (G : BV_graph.{u, u} B) : B :=
         𝔹.meet (bv_mem 𝔹 J H) (bv_mem 𝔹 J K))))))))
 
 /-- 非空且两两不交的布尔集合族，在同一布尔条件下有实际选择集。 -/
-theorem choice (G : BV_graph.{u, u} B) (c : B)
+theoremₛ choice (G : BV_graph.{u, u} B) (c : B)
     (hn : 𝔹.le c (𝔹.iInf (fun H : BV_graph.{u, u} B =>
       𝔹.imp (bv_mem 𝔹 H G) (nonempty_value 𝔹 H))))
     (hd : 𝔹.le c (pairwise_disjoint 𝔹 G)) :

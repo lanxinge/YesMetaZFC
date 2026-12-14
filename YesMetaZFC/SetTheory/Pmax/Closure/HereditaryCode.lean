@@ -16,7 +16,7 @@ set_predicate Cl_hsmall_d / cl_hsmall_m (κ x) in M using (kp_pair_l K), K.1 :=
 set_predicate Cl_hmark0_d / cl_hmark0_m (L F B i j) in M using (Extensional M) :=
   ⟪∃ p ∈ L, ∃ n ∈ B, kpair0_sat_l(p,i,j) ∧ rd_entry0_sat_l(p,n,F)⟫
 
-theorem cl_hmark0_delta_l {m} (L F B i j : Term m) : (cl_hmark0_m L F B i j).IsDelta0 :=
+theoremₛ cl_hmark0_delta_l {m} (L F B i j : Term m) : (cl_hmark0_m L F B i j).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))
 
 /-- 对角位给出载体，非对角位给出原关系，空序数行给出唯一指定根。 -/
@@ -27,14 +27,14 @@ set_predicate Cl_hread_d / cl_hread_m (κ z L F B D R r) in M using (Extensional
     r ∈ D ∧ Cl_hmark0_d(L,F,B,z,r) ∧ (∀ i ∈ D, Cl_hmark0_d(L,F,B,z,i) →
       Formula.satisfies_extensionalEq_iff_eq(i,r))⟫
 
-theorem cl_hread_delta_l {m} (κ z L F B D R r : Term m) : (cl_hread_m κ z L F B D R r).IsDelta0 :=
+theoremₛ cl_hread_delta_l {m} (κ z L F B D R r : Term m) : (cl_hread_m κ z L F B D R r).IsDelta0 :=
   .conj (.atom ..) (.conj (.forallMem _ (.iff (.mem ..) (cl_hmark0_delta_l ..)))
     (.conj (.atom ..) (.conj (.forallMem _ (.iff (.mem ..) (.existsMem _ (.existsMem _
       (.conj (.neg (.atom ..)) (.conj (kpair0_delta_l ..) (cl_hmark0_delta_l ..)))))))
       (.conj (.mem ..) (.conj (cl_hmark0_delta_l ..) (.forallMem _ (.imp (cl_hmark0_delta_l ..) (.atom ..))))))))
 
 /-- 不同模型里的实际方块使用同一个全局序数代码。 -/
-theorem cl_hmark_square_l (Z : M.Models ZF) {κ B L F η L' F' η' : M.Domain}
+theoremₛ cl_hmark_square_l (Z : M.Models ZF) {κ B L F η L' F' η' : M.Domain}
     (h : Oc_square_d κ L η F) (h' : Oc_square_d κ L' η' F') {i j : M.Domain} :
     Cl_hmark0_d L F B i j ↔ Cl_hmark0_d L' F' B i j := by
   have move {L F η L' F' η' : M.Domain} (a : Oc_square_d κ L η F) (b : Oc_square_d κ L' η' F')
@@ -54,26 +54,22 @@ variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem cl_hindex_l {ω κ z V : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
+private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
     (zero : ∀ x, ¬ M.mem x z) (size : M.CardinalLessOrEqual I V κ) :
     ∃ D F, M.MemberSubset D κ ∧ ¬ M.mem z D ∧ M.IsSetBijectionFromTo I F D V := by
   have lim := co_hartogs_omega_limit_l K hw hκ
-  let φ : BinarySchema 0 := {code := closedₛ KP.succ0_m .newest (.bound 1)}
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  have sat a b : φ.denote ρ a b ↔ M.SuccessorOf b a := readₛ KP.succ0_sat_l Z.1 ..
   have fits a b (aκ : M.mem a κ) (ab : M.SuccessorOf b a) : M.mem b κ := by
     obtain_dep ⟨t,tκ,at'⟩ := lim.2.2 a aκ
     have sub : M.MemberSubset b t := fun i ib => ((ab i).mp ib).elim
       ((lim.1.mem tκ).transitive a at' i) (fun h => (Z.1.eq_of_same_members i a h).symm ▸ at')
     exact ordinal_down_l K (KP.successor_isOrdinal K (lim.1.mem aκ) ab) lim.1 sub tκ
-  obtain_dep ⟨S,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := κ) (target := κ)
-    (fun a _ => (KP.exists_successor K a).imp fun b h => (sat a b).mpr h)
-    (fun a _ b c hb hc => Structure.SuccessorOf.eq Z.1 ((sat a b).mp hb) ((sat a c).mp hc))
-    (fun a b ha h => fits a b ha ((sat a b).mp h))
+  obtainₛ S, fn, read := ⟪a ∈ κ ↦ b ∈ κ | Formula.satisfies_isSuccessor_iff(b, a)⟫ using I
+  case total => exact fun a _ => KP.exists_successor K a
+  case unique => exact fun a _ b c hb hc => Structure.SuccessorOf.eq Z.1 hb hc
   have injective : M.IsSetInjective I S := by
     intro a b s as bs
-    have sa := (sat a s).mp ((read a s).mp as).2
-    have sb := (sat b s).mp ((read b s).mp bs).2
+    have sa := ((read a s).mp as).2
+    have sb := ((read b s).mp bs).2
     have sκ := fn.output_mem_of_pairMember as
     have os := lim.1.mem sκ
     rcases os.wellOrder.linear.compare a sa.predecessor_mem b sb.predecessor_mem with same | ab | ba
@@ -85,12 +81,12 @@ private theorem cl_hindex_l {ω κ z V : M.Domain} (hw : M.IsOmega ω) (hκ : M.
       · exact (KP.mem_irrefl_d K b ((os.mem sb.predecessor_mem).transitive a ab b ba)).elim
       · exact (KP.mem_irrefl_d K b (Z.1.eq_of_same_members a b eq ▸ ba)).elim
   obtain_dep ⟨f,hf⟩ := size
-  obtain_dep ⟨g,gf,comp⟩ := ZF.exists_compositionFunction Z I hf.1 fn
+  obtainₛ g, gf, comp := ⟪S ∘ f⟫ via hf.1, fn
   have hg : M.IsSetInjectionFromTo I g V κ := ⟨gf,fun a b n an bn => by
     obtain_dep ⟨_,i,ai,in'⟩ := (comp a n).mp an
     obtain_dep ⟨_,j,bj,jn⟩ := (comp b n).mp bn
     exact hf.2 a b i ai ((injective i j n in' jn).symm ▸ bj)⟩
-  obtain_dep ⟨D,range⟩ := ZF.exists_range_of_setFunction Z I hg.1.1 hg.1.2.1
+  obtainₛ D, range := ⟪ranₛ(g)⟫
   have sub : M.MemberSubset D κ := fun n hn => by
     obtain_dep ⟨v,vn⟩ := (range n).mp hn
     exact hg.1.output_mem_of_pairMember vn
@@ -98,13 +94,13 @@ private theorem cl_hindex_l {ω κ z V : M.Domain} (hw : M.IsOmega ω) (hκ : M.
     intro h
     obtain_dep ⟨v,vz⟩ := (range z).mp h
     obtain_dep ⟨_,n,_,nz⟩ := (comp v z).mp vz
-    exact zero n ((sat n z).mp ((read n z).mp nz).2).predecessor_mem
+    exact zero n (((read n z).mp nz).2).predecessor_mem
   have bij : M.IsSetBijectionFromTo I g V D := ⟨⟨⟨hg.1.1,hg.1.2.1,
     fun v hv => (hg.1.2.2 v hv).imp fun n hn => ⟨(range n).mpr ⟨v,hn.2⟩,hn.2⟩⟩,hg.2⟩,
     fun n hn => by
       obtain_dep ⟨v,vn⟩ := (range n).mp hn
       exact ⟨v,hg.1.input_mem_of_pairMember vn,vn⟩⟩
-  obtain_dep ⟨F,hF⟩ := ZF.exists_inverseBijection Z I bij
+  obtainₛ F, hF := ⟪invₛ(g)⟫ via bij
   exact ⟨D,F,sub,no,hF⟩
 
 private set_predicate Cl_hedge0_d / cl_hedge0_m (V f i j) in M using (Extensional M) :=
@@ -114,7 +110,7 @@ private set_predicate Cl_hbit0_d / cl_hbit0_m (L F D R z r n) in M using (Extens
   ⟪∃ p ∈ L, rd_entry0_sat_l(p,n,F) ∧ (p ∈ R ∨ (∃ i ∈ D, kpair0_sat_l(p,i,i)) ∨ kpair0_sat_l(p,z,r))⟫
 
 /-- 一个 Ω 子集同时编码传递闭包的载体、实际成员关系和指定根。 -/
-theorem cl_hsmall_encode_l {ω κ z x : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
+theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
     (zero : ∀ a, ¬ M.mem a z) (small : Cl_hsmall_d K κ x) :
     ∃ B L η F D R r V f, M.MemberSubset B κ ∧ Oc_square_d κ L η F ∧ Cl_hread_d κ z L F B D R r ∧
       Wc_iso_d D R V f ∧ Rd_entry_d r x f ∧ Tc_d x V := by
@@ -139,12 +135,7 @@ theorem cl_hsmall_encode_l {ω κ z x : M.Domain} (hw : M.IsOmega ω) (hκ : M.I
     (fun _ _ h => h) (fun _ _ => ⟨fun h => ⟨_,h,rfl⟩,fun ⟨a,h,eq⟩ => eq ▸ h⟩) hw hw hκ
   have zκ := hκ.1.empty_mem_of_nonempty K (co_hartogs_omega_limit_l K hw hκ).2.1 zero
   have rκ := sub r rD
-  let ψ : UnarySchema 6 := {
-    code := closedₛ cl_hbit0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
-  let σ : Env M 6 := ⟨fun i => [L,F,D,R,z,r].get i,fun _ => z⟩
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z ψ σ κ
-  have bits n : M.mem n B ↔ M.mem n κ ∧ Cl_hbit0_d L F D R z r n :=
-    (sep n).trans (and_congr_right fun _ => readₛ cl_hbit0_sat_l (hE := Z.1) ..)
+  obtainₛ B, bits := ⟪n ∈ κ | Cl_hbit0_d(L, F, D, R, z, r, n)⟫
   have mark {i j p} (pL : M.mem p L) (pij : KPair_d M p i j) :
       Cl_hmark0_d L F B i j ↔ M.mem p R ∨ (i = j ∧ M.mem i D) ∨ (i = z ∧ j = r) := by
     constructor

@@ -17,7 +17,7 @@ set_predicate Sft_fseq_d / sft_fseq_m (ω X J) in M using hE :=
     ∀ n ∈ ω, ∀ m ∈ ω, KP.succ0_sat_l(m,n) → ∀ f ∈ J, Fn0_d(n,X,f) →
       ∀ x ∈ X, ∃ g ∈ J, Fn0_d(m,X,g) ∧ f ⊆ g ∧ rd_entry0_sat_l(n,x,g)⟫
 
-theorem sft_fseq_delta_l {m} (ω X J : Term m) : (sft_fseq_m ω X J).IsDelta0 :=
+theoremₛ sft_fseq_delta_l {m} (ω X J : Term m) : (sft_fseq_m ω X J).IsDelta0 :=
   .conj (.existsMem _ (num0_delta_l 0 _))
     (.conj (.forallMem _ (.existsMem _ (fn0_delta_l ..)))
       (.forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..)
@@ -29,32 +29,23 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 只检查空赋值、类型和一步追加，即可恢复整个内部有限赋值域。 -/
-theorem sft_fseq_iff_l {ω X J : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ sft_fseq_iff_l {ω X J} (hw : M.IsOmega ω) :
     Sft_fseq_d ω X J ↔ Fseq_space_d I ω X J := by
   constructor
   · rintro ⟨⟨o,oj,empty⟩,typed,step⟩
-    let ρ : Env M 2 := ⟨Fin.cases X (fun _ => J),fun _ => X⟩
-    let φ : UnarySchema 2 := {
-      code := closedₛ .forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 3))) }
-    have spec n : φ.denote ρ n ↔ ∀ f, Fn0_d n X f → M.mem f J := by
-      simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-        fn0_sat_l Z.1,Formula.satisfies_mem_iff]
-      rfl
-    have all n (nw : M.mem n ω) : φ.denote ρ n := by
-      obtain_dep ⟨D,bad⟩ := ZF.separation_exists_d Z φ.neg ρ n
-      refine ((hw.isOrdinal kp).mem nw).inductionWithin (fun m => φ.denote ρ m) ⟨D,?_⟩ ?_
-      · intro m
-        simpa only [UnarySchema.neg,schema_eval,Formula.satisfies_neg_iff] using bad m
+    let stage n := ∀ f, Fn0_d n X f → M.mem f J
+    have all n (nw : M.mem n ω) : stage n := by
+      obtainₛ D, bad := ⟪m ∈ n | ¬ ∀ f, Fn0_d(m, X, f) → f ∈ J⟫
+      refine ((hw.isOrdinal kp).mem nw).inductionWithin stage ⟨D, bad⟩ ?_
       · intro m _ hm ih
-        apply (spec m).mpr
         intro f ff
         by_cases ne : ∃ i, M.mem i m
         · have mw := hm.elim (fun e => e ▸ nw) (fun h => hw.transitive kp n nw m h)
           obtain_dep ⟨l,lw,sl⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ne
-          obtain_dep ⟨p,cut⟩ := ZF.exists_restriction Z I f l
+          obtainₛ p, cut := ⟪f ↾ l⟫ using I
           have sub : M.MemberSubset l m := fun _ h => (sl _).mpr (.inl h)
           have pp := fn0_of_function_l kp (cut.isSetFunctionFromTo (fn0_function_l kp ff) sub)
-          have pj := (spec l).mp (ih l sl.predecessor_mem) p pp
+          have pj := ih l sl.predecessor_mem p pp
           obtain_dep ⟨x,hx,lx⟩ := ff.2.1 l sl.predecessor_mem
           obtain_dep ⟨g,gj,gg,pg,lg⟩ := step l lw m mw sl p pj pp x hx
           have graph i y (iy : Rd_entry_d i y f) : Rd_entry_d i y g := by
@@ -75,7 +66,7 @@ theorem sft_fseq_iff_l {ω X J : M.Domain} (hw : M.IsOmega ω) :
           exact eq.symm ▸ oj
     intro f
     exact ⟨fun hf => (typed f hf).imp fun n h => ⟨h.1,fn0_function_l kp h.2⟩,
-      fun ⟨n,nw,h⟩ => (spec n).mp (all n nw) f (fn0_of_function_l kp h)⟩
+      fun ⟨n,nw,h⟩ => all n nw f (fn0_of_function_l kp h)⟩
   · intro Jf
     obtain_dep ⟨o,zero,ow⟩ := hw.1.1
     have e := Structure.IsSequenceOfLength.empty I zero
@@ -113,7 +104,7 @@ variable (hE : Extensional M) in
 set_predicate Sft_at_d / sft_at_m (C T F r f) in M using hE :=
   ⟪∃ a ∈ C, kpair0_sat_l(a,F,r) ∧ rd_entry0_sat_l(a,f,T)⟫
 
-theorem sft_at_delta_l {m} (C T F r f : Term m) : (sft_at_m C T F r f).IsDelta0 :=
+theoremₛ sft_at_delta_l {m} (C T F r f : Term m) : (sft_at_m C T F r f).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
 variable (hE : Extensional M) (k : Nat) in
@@ -123,7 +114,7 @@ set_predicate Sft_arg_d / sft_arg_m (b X R J C T F f i j) in M using hE, k :=
     else if (k == 2) then ¬ (Sft_at_d(C,T,F,i,f) ∨ Sft_at_d(C,T,F,j,f))
     else ∃ x ∈ X, ∃ g ∈ J, Se_update0_d(b,X,f,i,x,g) ∧ Sft_at_d(C,T,F,j,g)⟫
 
-theorem sft_arg_delta_l (k : Nat) {m} (b X R J C T F f i j : Term m) :
+theoremₛ sft_arg_delta_l (k : Nat) {m} (b X R J C T F f i j : Term m) :
     (sft_arg_m k b X R J C T F f i j).IsDelta0 := by
   rcases k with _ | (_ | (_ | k))
   · exact fv_arg_delta_l 0 b X R J C T f i j
@@ -136,7 +127,7 @@ set_predicate Sft_case_d / sft_case_m (b X R J C T F r c f) in M using kp, kp.1,
   ⟪∀ i ∈ b, ∀ j ∈ b, sop0_sat_l(c,i,j) →
     (Sft_at_d(C,T,F,r,f) ↔ sft_arg_sat_l(b,X,R,J,C,T,F,f,i,j))⟫
 
-theorem sft_case_delta_l (k : Nat) {m} (b X R J C T F r c f : Term m) :
+theoremₛ sft_case_delta_l (k) {m} (b X R J C T F r c f : Term m) :
     (sft_case_m k b X R J C T F r c f).IsDelta0 :=
   .forallMem _ (.forallMem _ (.imp (sop0_delta_l ..) (.iff (sft_at_delta_l ..) (sft_arg_delta_l ..))))
 
@@ -146,7 +137,7 @@ set_predicate Sft_chart_d / sft_chart_m (b n L F X R J C T) in M using kp, kp.1 
     sft_case_sat_l[0] (b,X,R,J,C,T,F,r,c,f) ∧ sft_case_sat_l[1] (b,X,R,J,C,T,F,r,c,f) ∧
     sft_case_sat_l[2] (b,X,R,J,C,T,F,r,c,f) ∧ sft_case_sat_l[3] (b,X,R,J,C,T,F,r,c,f)⟫
 
-theorem sft_chart_delta_l {m} (b n L F X R J C T : Term m) :
+theoremₛ sft_chart_delta_l {m} (b n L F X R J C T : Term m) :
     (sft_chart_m b n L F X R J C T).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (fn0_delta_l ..)
     (.conj (sft_case_delta_l ..) (.conj (sft_case_delta_l ..)
@@ -157,7 +148,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 真实总表在每一行读取原内部求值。 -/
-theorem sft_at_truth_l {ω X R C J T b n F E r f : M.Domain}
+theoremₛ sft_at_truth_l {ω X R C J T b n F E r f}
     (codes : Scode_d I ω C) (space : Fseq_space_d I ω X J)
     (table : ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s)
     (hF : Sfm_d I ω n F) (bω : M.mem b ω) (bound : Sbound_d I F b)
@@ -174,12 +165,11 @@ theorem sft_at_truth_l {ω X R C J T b n F E r f : M.Domain}
   balance [Iff.mp, sft_query_l, ((table a f).mp h).2.2]
 
 /-- 真实总表通过四条有界递归方程。 -/
-theorem sft_chart_l {ω b n L F X R J C T : M.Domain} (hw : M.IsOmega ω)
-    (p : Fb_program_d kp ω b n L F) (codes : Scode_d I ω C) (space : Fseq_space_d I ω X J)
-    (table : ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s) :
+theoremₛ sft_chart_l {ω b n L F X R J C T} (hw : M.IsOmega ω)
+    (p : Fb_program_d kp ω b n L F) (codes space table) :
     Sft_chart_d kp b n L F X R J C T := by
   obtain_dep ⟨prog,bound⟩ := p.read_l Z hw
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace Z I b X
+  obtainₛ E, hE := ⟪b ⟶ X⟫ using I
   obtain_dep ⟨H,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
   have atRow {r f} (hr : M.mem r n) (hf : Fn0_d b X f) :=
     sft_at_truth_l Z codes space table prog p.1 bound hE hr ((hE f).mpr (fn0_function_l kp hf))
@@ -209,9 +199,8 @@ theorem sft_chart_l {ω b n L F X R J C T : M.Domain} (hw : M.IsOmega ω)
       exact ⟨x,g,hx,(se_update0_l kp hf hi hx).mp hg,(atRow (prev hj) hg.1).mp ht⟩
 
 /-- 同一程序的两个候选表在每个合法查询上一致。归纳在模型内部进行。 -/
-theorem sft_chart_agree_l {ω b n L F X R J C T U : M.Domain} (hw : M.IsOmega ω)
-    (p : Fb_program_d kp ω b n L F) (t : Sft_chart_d kp b n L F X R J C T)
-    (u : Sft_chart_d kp b n L F X R J C U) {r : M.Domain} (hr : M.mem r n) :
+theoremₛ sft_chart_agree_l {ω b n L F X R J C T U} (hw p) (t : Sft_chart_d kp b n L F X R J C T)
+    (u : Sft_chart_d kp b n L F X R J C U) {r} (hr) :
     ∀ f, M.mem f J → Fn0_d b X f → (Sft_at_d C T F r f ↔ Sft_at_d C U F r f) := by
   let ρ : Env M 7 := ⟨fun i => [C,T,U,F,J,b,X].get i,fun _ => C⟩
   let φ : UnarySchema 7 := {
@@ -243,10 +232,9 @@ theorem sft_chart_agree_l {ω b n L F X R J C T U : M.Domain} (hw : M.IsOmega ω
       fun ⟨x,hx,g,hg,hup,h⟩ => ⟨x,hx,g,hg,hup,((read j).mp (ih j hj) g hg hup.1).mpr h⟩⟩
 
 /-- 有界检验接受的总表在全部合法查询上给出原满足关系。 -/
-theorem sft_chart_truth_l {ω b n L F X R J C T E r f : M.Domain} (hw : M.IsOmega ω)
-    (p : Fb_program_d kp ω b n L F) (codes : Scode_d I ω C) (space : Fseq_space_d I ω X J)
+theoremₛ sft_chart_truth_l {ω b n L F X R J C T E r f} (hw p codes space)
     (chart : Sft_chart_d kp b n L F X R J C T)
-    (hE : M.IsFunctionSpace I E b X) (hr : M.mem r n) (hf : M.mem f E) :
+    (hE hr hf) :
     Sft_at_d C T F r f ↔ Ssat_d I X R E F n r f := by
   obtain_dep ⟨U,_,table⟩ := sft_table_l Z ω X R C J
   have agree := sft_chart_agree_l Z hw p chart (sft_chart_l Z hw p codes space table) hr f
@@ -267,7 +255,7 @@ set_predicate Sft_test_d / sft_test_m (b n F X Y j J K C T U) in M :=
   ⟪∀ r ∈ n, ∀ f ∈ J, ∀ g ∈ K, Fn0_d(b,X,f) → Cp0_d(b,X,Y,f,j,g) →
     (Sft_at_d(C,T,F,r,f) ↔ Sft_at_d(C,U,F,r,g))⟫
 
-theorem sft_test_delta_l {m} (b n F X Y j J K C T U : Term m) :
+theoremₛ sft_test_delta_l {m} (b n F X Y j J K C T U : Term m) :
     (sft_test_m b n F X Y j J K C T U).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (fn0_delta_l ..) (.imp (cp0_delta_l ..)
     (.iff (sft_at_delta_l ..) (sft_at_delta_l ..))))))
@@ -284,7 +272,7 @@ set_predicate Sft_arrow_d / sft_arrow_m (ω L C X R Y S j J K T U) in M using kp
       Sft_chart_d(b,n,L,F,X,R,J,C,T) ∧ Sft_chart_d(b,n,L,F,Y,S,K,C,U) ∧
       Sft_test_d(b,n,F,X,Y,j,J,K,C,T,U)⟫
 
-theorem sft_arrow_delta_l {m} (ω L C X R Y S j J K T U : Term m) :
+theoremₛ sft_arrow_delta_l {m} (ω L C X R Y S j J K T U : Term m) :
     (sft_arrow_m ω L C X R Y S j J K T U).IsDelta0 := by
   refine .conj (sft_fseq_delta_l ..) (.conj (sft_fseq_delta_l ..) ?_)
   refine .conj (fn0_delta_l ..) (.conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
@@ -301,7 +289,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从给定的候选表和实际字母表恢复原初等图。 -/
-theorem Sft_arrow_d.read_l {ω c d P L C X R Y S j J K T U : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Sft_arrow_d.read_l {ω c d P L C X R Y S j J K T U} (hw : M.IsOmega ω)
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
     (codes : Scode_d I ω C) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
     (h : Sft_arrow_d kp ω L C X R Y S j J K T U) : Smap_d I ω c d X Y j := by
@@ -329,8 +317,7 @@ theorem Sft_arrow_d.read_l {ω c d P L C X R Y S j J K T U : M.Domain} (hw : M.I
     ((cmp r hr f fp g gp ff cp).trans (sft_chart_truth_l Z hw p codes hK u hD hr gd))
 
 /-- 给定初等图，两张实际赋值真值表覆盖所有内部程序，无需给行载体预先编号。 -/
-theorem smap_chart_exists_l {ω c d L C X R Y S j : M.Domain} (hw : M.IsOmega ω)
-    (codes : Scode_d I ω C) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
+theoremₛ smap_chart_exists_l {ω c d L C X R Y S j} (hw codes src dst)
     (h : Smap_d I ω c d X Y j) : ∃ J K T U, Sft_arrow_d kp ω L C X R Y S j J K T U := by
   obtain_dep ⟨inj,agree⟩ := (smap_finite_iff_l Z hw src dst).mp h
   obtain_dep ⟨J,hJ⟩ := ZF.fseq_space_exists_l I Z hw X
@@ -342,8 +329,8 @@ theorem smap_chart_exists_l {ω c d L C X R Y S j : M.Domain} (hw : M.IsOmega ω
     fun x _ y _ z _ => inj.2 x y z,fun _ _ _ _ F _ b _ n _ p => ?_⟩
   refine ⟨by balance [sft_chart_l] ,by balance [sft_chart_l] ,?_⟩
   obtain_dep ⟨prog,bnd⟩ := p.read_l Z hw
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace Z I b X
-  obtain_dep ⟨D,hD⟩ := ZF.exists_functionSpace Z I b Y
+  obtainₛ E, hE := ⟪b ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪b ⟶ Y⟫ using I
   intro r hr f _ g _ hf cp
   have fe := (hE f).mpr (fn0_function_l kp hf)
   have gd := (hD g).mpr (fn0_function_l kp cp.1)
@@ -353,9 +340,7 @@ theorem smap_chart_exists_l {ω c d L C X R Y S j : M.Domain} (hw : M.IsOmega ω
       (sft_at_truth_l Z codes hK uRead prog p.1 bnd hD hr gd).symm)
 
 /-- 行载体可数时，同一真值档案的赋值域及真值关系均可数。 -/
-theorem smap_chart_iff_l {ω c d P L C X R Y S j : M.Domain} (hw : M.IsOmega ω)
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
-    (codes : Scode_d I ω C) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
+theoremₛ smap_chart_iff_l {ω c d P L C X R Y S j} (hw prod ops codes src dst)
     (sizeX : M.CardinalLessOrEqual I X ω) (sizeY : M.CardinalLessOrEqual I Y ω) :
     Smap_d I ω c d X Y j ↔ ∃ J K T U,
       M.CardinalLessOrEqual I J ω ∧ M.CardinalLessOrEqual I K ω ∧
@@ -369,16 +354,16 @@ theorem smap_chart_iff_l {ω c d P L C X R Y S j : M.Domain} (hw : M.IsOmega ω)
     have small {J T : M.Domain} (size : M.CardinalLessOrEqual I J ω)
         (bound : ∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ b, M.mem b J ∧ KPair_d M p a b) :
         M.CardinalLessOrEqual I T ω := by
-      obtain_dep ⟨D,prod⟩ := KP.kprod_exists_l kp C J
+      obtainₛ D, prod := ⟪C ×ₖ J⟫
       obtain_dep ⟨f,fi⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes) size prod
-      obtain_dep ⟨g,gi⟩ := ZF.exists_inclusionInjection Z I (fun p pT => (prod p).mpr (bound p pT))
+      obtainₛ g, gi := ⟪T ↪ D⟫ using I via (fun p pT => (prod p).mpr (bound p pT))
       balance [ZF.exists_compositionInjection]
     exact_pack ⟨J,K,T,U,jSmall,kSmall,small jSmall hcert.2.2.2.1,small kSmall hcert.2.2.2.2.1,hcert⟩
   · rintro ⟨J,K,T,U,_,_,_,_,check⟩
     balance [check.read_l]
 
 /-- 完整赋值域及真值关系的实际秩由同一层中的原载体和程序码给出。 -/
-theorem Sft_arrow_d.rank_l {ω L C X R Y S j J K T U ν V : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Sft_arrow_d.rank_l {ω L C X R Y S j J K T U ν V : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V) (wV : M.mem ω V) (cV : M.mem C V)
     (xV : M.mem X V) (yV : M.mem Y V) (h : Sft_arrow_d kp ω L C X R Y S j J K T U) :
     M.mem J V ∧ M.mem K V ∧ M.mem T V ∧ M.mem U V := by

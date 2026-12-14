@@ -7,11 +7,11 @@ namespace YesMetaZFC.SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Rt_table_d.congr_l {U R : M.Domain} {n} {P Q : Rt_env U n → Prop}
+theoremₛ Rt_table_d.congr_l {U R : M.Domain} {n} {P Q : Rt_env U n → Prop}
     (h : Rt_table_d U P R) (he : ∀ e, P e ↔ Q e) : Rt_table_d U Q R :=
   fun p => (h p).trans (exists_congr fun e => and_congr_right fun _ => he e)
 
-theorem rt_or_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n → Prop}
+theoremₛ rt_or_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n → Prop}
     (hC : Rd_closed_d C) (hRC : M.mem R C) (hSC : M.mem S C)
     (hR : Rt_table_d U P R) (hS : Rt_table_d U Q S) :
     ∃ T, M.mem T C ∧ Rt_table_d U (fun e => P e ∨ Q e) T := by
@@ -27,9 +27,8 @@ theorem rt_or_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n �
     · exact ⟨R, (hD R).mpr (Or.inl rfl), (hR p).mpr ⟨e, he, hp⟩⟩
     · exact ⟨S, (hD S).mpr (Or.inr rfl), (hS p).mpr ⟨e, he, hq⟩⟩
 
-theorem rt_imp_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n → Prop}
-    (hC : Rd_closed_d C) (hU : M.mem U C) (hRC : M.mem R C) (hSC : M.mem S C)
-    (hR : Rt_table_d U P R) (hS : Rt_table_d U Q S) :
+theoremₛ rt_imp_l (hKP) ..
+    (hC) (hU : M.mem U C) (hRC hSC hR hS) :
     ∃ T, M.mem T C ∧ Rt_table_d U (fun e => P e → Q e) T := by
   obtain_dep ⟨D, hDC, hD⟩ := rt_neg_l hKP hC hU hRC hR
   obtain_dep ⟨T, hTC, hT⟩ := rt_or_l hKP hC hDC hSC hD hS
@@ -39,17 +38,16 @@ theorem rt_imp_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n 
   · exact Or.inr (h hp)
   · exact Or.inl hp
 
-theorem rt_iff_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n → Prop}
-    (hC : Rd_closed_d C) (hU : M.mem U C) (hRC : M.mem R C) (hSC : M.mem S C)
-    (hR : Rt_table_d U P R) (hS : Rt_table_d U Q S) :
+theoremₛ rt_iff_l (hKP) ..
+    (hC hU hRC hSC hR hS) :
     ∃ T, M.mem T C ∧ Rt_table_d U (fun e => P e ↔ Q e) T := by
   obtain_dep ⟨A, hAC, hA⟩ := rt_imp_l hKP hC hU hRC hSC hR hS
   obtain_dep ⟨B, hBC, hB⟩ := rt_imp_l hKP hC hU hSC hRC hS hR
   obtain_dep ⟨T, hTC, hT⟩ := rt_and_l hKP hC hAC hBC hA hB
   exact ⟨T, hTC, hT.congr_l fun _ => ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩⟩
 
-theorem rt_forall_l (hKP : M.Models KP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Prop}
-    (hC : Rd_closed_d C) (hU : M.mem U C) (hRC : M.mem R C) (hR : Rt_table_d U P R) :
+theoremₛ rt_forall_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Prop}
+    (hC hU hRC) (hR : Rt_table_d U P R) :
     ∃ S, M.mem S C ∧ Rt_table_d U (fun e => ∀ x, P (Fin.cases x e)) S := by
   obtain_dep ⟨A, hAC, hA⟩ := rt_neg_l hKP hC hU hRC hR
   obtain_dep ⟨B, hBC, hB⟩ := rt_exists_l hKP hC hAC hA
@@ -71,7 +69,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_mem_graph_l (hKP : M.Models KP) {U E : M.Domain} (he : Rd_fun_d .mem U U U E) (a b : M.Domain) :
+theoremₛ rt_mem_graph_l (hKP : M.Models KP) {U E} (he : Rd_fun_d .mem U U U E) (a b : M.Domain) :
     Rd_entry_d a b E ↔ M.mem a U ∧ M.mem b U ∧ M.mem a b := by
   constructor
   · rintro ⟨p, hp, hpE⟩
@@ -82,7 +80,7 @@ theorem rt_mem_graph_l (hKP : M.Models KP) {U E : M.Domain} (he : Rd_fun_d .mem 
     obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total a b
     exact ⟨p, hp, (he p).mpr ⟨a, b, ha, hb, hab, hp⟩⟩
 
-theorem rt_first_mem_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
+theoremₛ rt_first_mem_l (hKP) {C U} (hC : Rd_closed_d C) (hU : M.mem U C)
     (n : Nat) (j : Fin (n + 1)) :
     ∃ R, M.mem R C ∧ Rt_table_d (n := n + 1) U (fun e => M.mem (e 0).val (e j.succ).val) R := by
   induction n with
@@ -131,7 +129,7 @@ theorem rt_first_mem_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
         exact_pack ⟨(e 0).val, (e 1).val, r, (e 1).property,
           ⟨z, hz, (hS z).mpr ⟨f, ⟨r, hz, he⟩, hmem⟩⟩, q, hq, hp⟩
 
-theorem rt_subset_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
+theoremₛ rt_subset_l (hKP) .. (hC hU)
     {n} (i j : Fin (n + 1)) : ∃ R, M.mem R C ∧ Rt_table_d U
       (fun e => ∀ z : {x : M.Domain // M.mem x U}, M.mem z.val (e i).val → M.mem z.val (e j).val) R := by
   obtain_dep ⟨A, hAC, hA⟩ := rt_first_mem_l hKP hC hU n i
@@ -139,8 +137,8 @@ theorem rt_subset_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (h
   obtain_dep ⟨T, hTC, hT⟩ := rt_imp_l hKP hC hU hAC hBC hA hB
   balance [rt_forall_l]
 
-theorem rt_eq_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
-    (hu : M.TransitiveSet U) {n} (i j : Fin (n + 1)) :
+theoremₛ rt_eq_l (hKP) .. (hC hU)
+    (hu : M.TransitiveSet U) {n} (i j) :
     ∃ R, M.mem R C ∧ Rt_table_d U (fun e => e i = e j) R := by
   obtain_dep ⟨A, hAC, hA⟩ := rt_subset_l hKP hC hU i j
   obtain_dep ⟨B, hBC, hB⟩ := rt_subset_l hKP hC hU j i
@@ -151,8 +149,7 @@ theorem rt_eq_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : 
       fun hz => h.2 ⟨z, hu _ (e j).property z hz⟩ hz⟩
   · exact ⟨fun _ hz => he ▸ hz, fun _ hz => he.symm ▸ hz⟩
 
-theorem rt_mem_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
-    (hu : M.TransitiveSet U) {n} (i j : Fin (n + 1)) :
+theoremₛ rt_mem_l (hKP) .. (hC hU hu) {n} (i j) :
     ∃ R, M.mem R C ∧ Rt_table_d U (fun e => M.mem (e i).val (e j).val) R := by
   obtain_dep ⟨A, hAC, hA⟩ := rt_eq_l hKP hC hU hu (n := n + 1) 0 i.succ
   obtain_dep ⟨B, hBC, hB⟩ := rt_first_mem_l hKP hC hU n j

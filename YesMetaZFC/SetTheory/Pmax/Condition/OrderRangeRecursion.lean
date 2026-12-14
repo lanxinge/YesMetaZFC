@@ -18,7 +18,7 @@ set_predicate Co_range_value_d / co_range_value_m (W Θ z B G i y) in M using K,
       ∃ f ∈ W, rd_entry0_sat_l(j,f,G) ∧ (∃ A ∈ W, fn0_sat_l(Θ,A,f)) ∧ rd_entry0_sat_l(κ,y,f)) ∨
     (KP.limit0_sat_l(i) ∧ ∃ j ∈ i, rd_entry0_sat_l(j,y,G))⟫
 
-theorem co_range_value_delta_l {n} (W Θ z B G i y : Term n) :
+theoremₛ co_range_value_delta_l {n} (W Θ z B G i y : Term n) :
     (co_range_value_m W Θ z B G i y).IsDelta0 :=
   .disj (.conj (.atom ..) (.mem ..)) (.disj
     (.existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _
@@ -32,12 +32,12 @@ set_predicate Co_range_prefix_d / co_range_prefix_m (W Θ z B α G) in M using K
   ⟪(∀ p ∈ G, ∃ i ∈ α, ∃ y ∈ W, kpair0_sat_l(p,i,y)) ∧
     ∀ i ∈ α, ∀ y ∈ W, rd_entry0_sat_l(i,y,G) ↔ Co_range_value_d(W,Θ,z,B,G,i,y)⟫
 
-theorem co_range_prefix_delta_l {n} (W Θ z B α G : Term n) :
+theoremₛ co_range_prefix_delta_l {n} (W Θ z B α G : Term n) :
     (co_range_prefix_m W Θ z B α G).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (co_range_value_delta_l ..))))
 
-private theorem co_range_value_congr_l {W Θ z B G H i y : M.Domain}
+private theoremₛ co_range_value_congr_l {W Θ z B G H i y}
     (sub : M.MemberSubset Θ W) (yW : M.mem y W)
     (past : ∀ j, M.mem j i → ∀ x, M.mem x W → (Rd_entry_d j x G ↔ Rd_entry_d j x H)) :
     Co_range_value_d W Θ z B G i y ↔ Co_range_value_d W Θ z B H i y :=
@@ -55,7 +55,7 @@ local_alias "I" => kp_pair_l kp
 
 include Z in
 /-- 两份用同一根和末载体验证的前缀在其公共阶段逐项相同。 -/
-private theorem co_range_prefix_agree_l {W Θ z B α β G H : M.Domain}
+private theoremₛ co_range_prefix_agree_l {W Θ z B α β G H}
     (sub : M.MemberSubset Θ W) (ob : M.IsOrdinal β) (ba : M.MemberSubset β α)
     (g : Co_range_prefix_d W Θ z B β G) (h : Co_range_prefix_d W Θ z B α H) :
     ∀ i, M.mem i β → ∀ y, M.mem y W → (Rd_entry_d i y G ↔ Rd_entry_d i y H) := by
@@ -80,8 +80,8 @@ private theorem co_range_prefix_agree_l {W Θ z B α β G H : M.Domain}
 /-- 只要根像、末载体和阶段序数在加强模型中，实际验证过的全部末像历史也在其中。
     每一轮对严格前缀做有界收集，再在同一阶段与末载体的乘积上分离。
     收集对象是关系图，无需加强模型对末载体拥有幂集。 -/
-theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
-    (ord : M.IsOrdinal α) (sub : M.MemberSubset Θ W)
+theoremₛ co_range_history_inside_l {W Θ z B α H e E L}
+    (ord : M.IsOrdinal α) (sub)
     (whole : Co_range_prefix_d W Θ z B α H)
     (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
     (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
@@ -175,7 +175,7 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
   exact eq ▸ fE
 
 /-- 从一份实际传递迭代和原根末箭头，在加强模型内得到全长末像表。 -/
-theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e E L : M.Domain}
+theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e E L}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G) (hα : M.SuccessorOf α l)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
@@ -183,9 +183,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)
     (lb : Rd_entry_d l b Q) (trW : M.TransitiveSet W) (last : Smem_d I b W V)
     (zj : It_map_d G z l j) (κΘ : Rd_entry_d κ Θ j)
-    (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
-    (wE : M.mem W E) (jE : M.mem j E) :
+    (trE srcE kE wE) (jE : M.mem j E) :
     M.mem α E ∧ ∃ A, M.mem A E ∧ ∀ i y, Rd_entry_d i y A ↔
       M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
   have lα := hα.predecessor_mem
@@ -203,28 +201,18 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     exact (diag.elementary i l f d D S b W V hf id lb sd last.1).1.1.output_mem_of_pairMember hy
   obtain_dep ⟨B,rb⟩ := rd_fun_exists_l kp .range j j j
   obtain_dep ⟨U,prod⟩ := rd_fun_exists_l kp .prod α W W
-  let ρ : Env M 4 := ⟨fun q => [α,W,G,l].get q,fun _ => l⟩
-  let φ : UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.existsE (.existsE
-        (.conj (it_map_m (.bound 7) (.bound 3) (.bound 8) (.bound 1))
-          (rd_entry0_m .newest (.bound 2) (.bound 1))))))) }
-  have sat p : φ.denote ρ p ↔ ∃ i, M.mem i α ∧ ∃ y, M.mem y W ∧ KPair_d M p i y ∧
-      ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff,kpair0_sat_l Z.1,it_map_sat_l Z.1,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨A,cut⟩ := ZF.separation_exists_d Z φ ρ U
+  obtainₛ A, cut := ⟪p ∈ U |
+    ∃ i ∈ α, ∃ y ∈ W, KPair_d(p, i, y) ∧ ∃ f x, It_map_d(G, i, l, f) ∧ rd_entry0_sat_l(x, y, f)⟫
   have read i y : Rd_entry_d i y A ↔ M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
     constructor
     · rintro ⟨p,hp,pA⟩
-      obtain_dep ⟨i',i'α,y',_,code,hit⟩ := (sat p).mp ((cut p).mp pA).2
+      obtain_dep ⟨i',i'α,y',_,code,hit⟩ := ((cut p).mp pA).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code hp
       exact ⟨i'α,hit⟩
     · rintro ⟨iα,f,x,hf,xy⟩
       obtain_dep ⟨p,hp⟩ := (I).total i y
       have yW := inLast iα hf xy
-      exact ⟨p,hp,(cut p).mpr ⟨(prod p).mpr ⟨i,y,iα,yW,hp⟩,(sat p).mpr ⟨i,iα,y,yW,hp,f,x,hf,xy⟩⟩⟩
+      exact ⟨p,hp,(cut p).mpr ⟨(prod p).mpr ⟨i,y,iα,yW,hp⟩,⟨i,iα,y,yW,hp,f,x,hf,xy⟩⟩⟩
   have atTail {i f} (hf : It_map_d G i l f) y : Rd_entry_d i y A ↔ ∃ x, Rd_entry_d x y f := by
     constructor
     · intro h
@@ -293,7 +281,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
       exact funVal.mpr (eq ▸ ev)⟩
   have whole : Co_range_prefix_d W Θ z B α A := by
     refine ⟨fun p pa => ?_,fun i iα y _ => ⟨?_,?_⟩⟩
-    · obtain_dep ⟨i,iα,y,yW,hp,_⟩ := (sat p).mp ((cut p).mp pa).2
+    · obtain_dep ⟨i,iα,y,yW,hp,_⟩ := ((cut p).mp pa).2
       exact ⟨i,iα,y,yW,hp⟩
     · intro iy
       rcases (oα.mem iα).classify Z.1 with empty | ⟨t,_,si⟩ | lim
@@ -313,7 +301,7 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     · exact (co_critical_index_l Z inc ((trace l Θ).mpr ⟨lα,j,zj,κΘ⟩) gt).elim
   let N := smdl_structure_l I (R := L) srcE.1.2.1
   let l₀ : N.Domain := ⟨l,lE⟩
-  obtain_dep ⟨s,hs⟩ := KP.exists_insert kE l₀ l₀
+  obtainₛ s, hs := ⟪l₀ ∪ {l₀}⟫
   have mem := smem_member_l I srcE.1 srcE.2
   have ah : M.SuccessorOf s.val l := by
     intro x
@@ -335,14 +323,13 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
     θE (trE α αE z zα) bE αE,read⟩
 
 /-- 从全长末像表切出给定行，取回该行的原传递载体及到同一末模型的原箭头。 -/
-theorem co_strength_range_table_row_l {ω α T Q G i l a Y S b W V f A e E L : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
+theoremₛ co_strength_range_table_row_l {ω α T Q G i l a Y S b W V f A e E L}
+    (hw diag)
     (ia : Rd_entry_d i a Q) (trY : M.TransitiveSet Y) (row : Smem_d I a Y S)
-    (lb : Rd_entry_d l b Q) (last : Smem_d I b W V) (is : It_map_d G i l f)
-    (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
+    (lb last) (is : It_map_d G i l f)
+    (trE srcE kE)
     (core : (smdl_structure_l I (R := L) srcE.1.2.1).Models Co_zf_core_d)
-    (iE : M.mem i E) (wE : M.mem W E) (aE : M.mem A E)
+    (iE : M.mem i E) (wE) (aE : M.mem A E)
     (read : ∀ j y, Rd_entry_d j y A ↔ M.mem j α ∧ ∃ g x, It_map_d G j l g ∧ Rd_entry_d x y g) :
     M.mem Y E ∧ M.mem f E := by
   have tail := diag.elementary i l f a Y S b W V is ia lb row.1 last.1
@@ -367,18 +354,8 @@ theorem co_strength_range_table_row_l {ω α T Q G i l a Y S b W V f A e E L : M
   exact ⟨yE,fE⟩
 
 /-- 从根末腿及末载体，恢复全长末像表及各阶段的原载体、原末腿和原后继滤子。 -/
-theorem co_strength_history_data_inside_l {ω α T Q G z c X R κ J P H l b W V j Θ e E L : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G) (hα : M.SuccessorOf α l)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)
-    (lb : Rd_entry_d l b Q) (trW : M.TransitiveSet W) (last : Smem_d I b W V)
-    (zj : It_map_d G z l j) (κΘ : Rd_entry_d κ Θ j)
-    (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
-    (core : (smdl_structure_l I (R := L) srcE.1.2.1).Models Co_zf_core_d)
-    (wE : M.mem W E) (jE : M.mem j E) :
+theoremₛ co_strength_history_data_inside_l ..
+    (hw diag hα linear zero zc root stage steps limits lb trW last zj κΘ trE) (srcE kE core wE jE) :
     M.mem α E ∧ ∃ A, M.mem A E ∧
       (∀ i y, Rd_entry_d i y A ↔ M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f) ∧
       (∀ i a Y S f, Rd_entry_d i a Q → M.TransitiveSet Y → Smem_d I a Y S →

@@ -14,7 +14,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 传递行使用原 κ 作坐标，真实子集迹和函数代表逐点一致。 -/
-theorem co_raw_archive_l {ω κ D c R P U o F π B S j : M.Domain}
+theoremₛ co_raw_archive_l {ω κ D c R P U o F π B S j}
     (tr : M.TransitiveSet D) (src : Smem_d I c D R) (κD : M.mem κ D)
     (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (th : Sc_theory_d I ω D R) (power : FilterZF.Source_d D κ P)
@@ -81,13 +81,12 @@ theorem co_raw_archive_l {ω κ D c R P U o F π B S j : M.Domain}
     sources,ultra,fibers,family,ult.model,ult.elementary,ult.rows⟩
 
 /-- 种子给出真正的原后继证书，并在应用可迭代性之前交付可数商和恒等类。 -/
-theorem co_seed_raw_successor_l {ω κ D c R P J p : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (count : M.CardinalLessOrEqual I D ω) (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D)
+theoremₛ co_seed_raw_successor_l {ω κ D c R P J p}
+    (hw : M.IsOmega ω) (dc : Dc_d I ω) (tr src kD)
+    (count : M.CardinalLessOrEqual I D ω) (κD) (pD : M.mem P D) (jD : M.mem J D)
     (lim : M.IsLimitOrdinal κ) (bound : Id_bounded_d κ J)
-    (th : Sc_theory_d I ω D R) (unif : Sc_uniform_d I ω D R κ)
-    (power : FilterZF.Source_d D κ P)
+    (th) (unif : Sc_uniform_d I ω D R κ)
+    (power)
     (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
     (normal : Id_normal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
     (pp : M.mem p P) (pj : ¬ M.mem p J) :
@@ -111,10 +110,10 @@ theorem co_seed_raw_successor_l {ω κ D c R P J p : M.Domain}
     fun xy => ⟨y,xy,(read y y).mpr ⟨map.1.1.output_mem_of_pairMember xy,rfl⟩⟩,
     fun ⟨z,xz,zy⟩ => ((read z y).mp zy).2 ▸ xz⟩⟩
   obtain ⟨g₀,gD⟩ := count
-  obtain_dep ⟨inc,iF⟩ := ZF.exists_inclusionInjection Z I (fun v h => ((rep v).mp h).1)
-  obtain_dep ⟨e,eF⟩ := ZF.exists_compositionInjection Z I iF gD
+  obtainₛ inc, iF := ⟪F ↪ D⟫ using I via (fun v h => ((rep v).mp h).1)
+  obtainₛ e, eF := ⟪g₀ ∘ inc⟫ via iF, gD
   obtain_dep ⟨a,ef,ret⟩ := ZF.injection_retract_l I Z eF (fun _ h => h) ((rep f).mpr ⟨fD,ff⟩)
-  obtain_dep ⟨v,vf,vread⟩ := ZF.exists_compositionFunction Z I ef model.map.projection
+  obtainₛ v, vf, vread := ⟪π ∘ a⟫ via ef, model.map.projection
   have onto : M.IsSetSurjectiveOnto I v ω B := by
     intro b bB
     obtain_dep ⟨r,rb⟩ := (model.map.range b).mp bB
@@ -137,7 +136,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 已有的商恒等坐标经任意给定换码送入传递行，并在其中恰是旧临界点。 -/
-private theorem co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν : M.Domain}
+private theoremₛ co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν}
     (hw : M.IsOmega ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R) (κD : M.mem κ D)
     (oκ : M.IsOrdinal κ) (trY : M.TransitiveSet Y) (dst : Smem_d I a Y T)
     (raw : Smdl_d I o B S) (map : Smap_d I ω c o D B j)
@@ -185,14 +184,14 @@ private theorem co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν : M.
   exact eq ▸ read
 
 /-- 给定的实际后继在传递目标中移动临界点、固定其前驱，并唯一确定原滤子。 -/
-theorem co_succ_seed_l {ω κ D c R P H J a Y T k : M.Domain}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R)
+theoremₛ co_succ_seed_l {ω κ D c R P H J a Y T k}
+    (hw tr src)
     (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D) (lim : M.IsLimitOrdinal κ)
+    (κD) (pD : M.mem P D) (jD : M.mem J D) (lim : M.IsLimitOrdinal κ)
     (th : Sc_theory_d I ω D R) (power : FilterZF.Source_d D κ P) (bounded : Id_bounded_d κ J)
     (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
     (normal : Id_normal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
-    (trY : M.TransitiveSet Y) (dst : Smem_d I a Y T)
+    (trY dst)
     (step : Il_succ_d I ω c D R κ J H a Y T k) :
     ∃ κ', Rd_entry_d κ κ' k ∧ M.mem κ κ' ∧ (∀ x, M.mem x κ → Rd_entry_d x x k) ∧
       M.MemberSubset H P ∧ ∀ A y, M.mem A P → Rd_entry_d A y k → (M.mem κ y ↔ M.mem A H) := by
@@ -205,16 +204,9 @@ theorem co_succ_seed_l {ω κ D c R P H J a Y T k : M.Domain}
 
 /-- 任意实际后继的末腿像，恰由原源函数的末像在旧临界点处求值得到。
     旧临界点由末腿固定时，求值只使用原源模型及复合后的原箭头。 -/
-theorem co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r : M.Domain}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D) (lim : M.IsLimitOrdinal κ)
-    (th : Sc_theory_d I ω D R) (unif : Sc_uniform_d I ω D R κ)
-    (power : FilterZF.Source_d D κ P) (bounded : Id_bounded_d κ J)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
-    (normal : Id_normal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
-    (trY : M.TransitiveSet Y) (dst : Smem_d I a Y T)
-    (step : Il_succ_d I ω c D R κ J H a Y T k)
+theoremₛ co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r}
+    (hw tr src kD κD pD jD lim th) (unif : Sc_uniform_d I ω D R κ)
+    (power bounded ideal normal trY dst step)
     (trW : M.TransitiveSet W) (last : Smem_d I b W V) (tail : Smap_d I ω a b Y W s)
     (fixed : Rd_entry_d κ κ s) (total : It_comp_d k s r) :
     ∀ y, (∃ x, Rd_entry_d x y s) ↔ ∃ f F, Sfun_d D κ f ∧ Rd_entry_d f F r ∧ Rd_entry_d κ y F := by
@@ -273,9 +265,8 @@ theorem co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r : M.Domain
     exact ⟨x,same ▸ xy'⟩
 
 /-- 已证良基的原后继坍塌到实际传递模型，坍塌保持原滤子和完整历史证书。 -/
-theorem co_seed_collapse_l {ω κ D c R P U J q t o F π B S j d : M.Domain}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R) (κD : M.mem κ D)
-    (oκ : M.IsOrdinal κ) (count : M.CardinalLessOrEqual I B ω)
+theoremₛ co_seed_collapse_l {ω κ D c R P U J q t o F π B S j d}
+    (hw tr src κD oκ) (count : M.CardinalLessOrEqual I B ω)
     (raw : Il_pos_generic_d D R κ J q U) (archive : Il_rel_ultra_d I ω c D R κ U κ t P U o F π B S j)
     (coord : Co_id_class_d κ P U j S d) (wf : Wf_rel_d B S) :
     ∃ Y a T k κ', M.TransitiveSet Y ∧ Smem_d I a Y T ∧ M.CardinalLessOrEqual I Y ω ∧

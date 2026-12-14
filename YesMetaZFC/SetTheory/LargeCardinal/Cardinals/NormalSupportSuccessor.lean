@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际枚举和原支撑赋值之间来回搬运，实现同一正色量词。 -/
-theorem nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B} (hw : M.IsOmega ω)
     (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (ht : Nm_term_d Z ω ℓ G t) (hu : Nm_term_d Z ω ℓ G u)
@@ -25,8 +25,8 @@ theorem nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B : M.Domain} (hw : M.IsOm
   · rintro ⟨H,hH,pos⟩
     refine ⟨H,hH,fun z fz iz => ?_⟩
     have zf := fn0_function_l kp fz
-    obtain_dep ⟨r,ar,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I ae
-    obtain_dep ⟨p,fp,graph⟩ := ZF.exists_compositionFunction Z I ar.1.1 zf
+    obtainₛ r, ar, inv := ⟪invₛ(e)⟫ via ae
+    obtainₛ p, fp, graph := ⟪z ∘ r⟫ via ar.1.1, zf
     have pair i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b p := by
       refine ⟨fun ib => (graph a b).mpr ⟨ae.1.1.output_mem_of_pairMember ia,i,(inv a i).mpr ia,ib⟩,?_⟩
       intro ab
@@ -49,7 +49,7 @@ theorem nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B : M.Domain} (hw : M.IsOm
     refine_balance [nm_cmp_of_samples_l]
     intro J hJ
     obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
-    obtain_dep ⟨r,ar⟩ := ZF.exists_inverseBijection Z I ae
+    obtainₛ r, ar := ⟪invₛ(e)⟫ via ae
     obtain_dep ⟨p,fp,pi⟩ := nm_support_place_l Z hw wκ hκ hℓ measure ⟨n,hn,r,ar.1⟩ aℓ hK
     obtain_dep ⟨z,fz,graph⟩ := ZF.exists_compositionFunction Z I ae.1.1 fp
     have pair i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b p := by
@@ -70,8 +70,8 @@ theorem nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B : M.Domain} (hw : M.IsOm
     exact_pack ⟨p,x,y,Bl_place_d.mono_l Z pi kj,cover fp (Or.inl rfl),cover fp (Or.inr rfl),ex,ey,xy⟩
 
 /-- 将后继项的公共支撑拆成同一旧支撑与一个末标签。 -/
-theorem nm_support_successor_chart_l {ω G α β : M.Domain} (hw : M.IsOmega ω)
-    (hα : M.IsOrdinal α) (succ : M.SuccessorOf β α) {k : Nat} (row : Fin k → M.Domain)
+theoremₛ nm_support_successor_chart_l {ω G α β} (hw)
+    (hα : M.IsOrdinal α) (succ : M.SuccessorOf β α) {k} (row : Fin k → M.Domain)
     (terms : ∀ i, Nm_term_d Z ω β G (row i)) :
     ∃ A D n m e v, M.MemberSubset A α ∧ M.mem n ω ∧ M.SuccessorOf m n ∧
       (∀ a, M.mem a D ↔ M.mem a A ∨ a = α) ∧ M.IsSetBijectionFromTo I e n A ∧
@@ -80,10 +80,10 @@ theorem nm_support_successor_chart_l {ω G α β : M.Domain} (hw : M.IsOmega ω)
       ∀ j f s, KPair_d M (row j) f s → ∀ i a, Rd_entry_d i a s → M.mem a D := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨D₀,fin,dβ,scope⟩ := nm_term_scopes_l Z hw row terms
-  obtain_dep ⟨A,aA⟩ := KP.intersection_exists_d kp D₀ α
+  obtainₛ A, aA := ⟪z ∈ D₀ | z ∈ α⟫
   have aα : M.MemberSubset A α := fun a ha => ((aA a).mp ha).2
   have finA := ZF.finite_subset_l I Z fin (fun a ha => ((aA a).mp ha).1)
-  obtain_dep ⟨D,hD⟩ := KP.exists_insert kp A α
+  obtainₛ D, hD := ⟪A ∪ {α}⟫
   obtain_dep ⟨n,e,hn,eb,ei⟩ := nm_support_order_l Z hw hα finA aα
   obtain_dep ⟨m,sm,_⟩ := hw.1.2 n hn
   have ns := fn0_of_function_l kp (eb.1.1.mono_target_l I (fun a ha => (hD a).mpr (Or.inl ha)))
@@ -113,9 +113,7 @@ theorem nm_support_successor_chart_l {ω G α β : M.Domain} (hw : M.IsOmega ω)
 
 /-- 后继的等号和成员关系在末坐标上取一次原正规测度的截面，
 再由同一旧坐标上的比较决定。 -/
-theorem nm_support_successor_l {ω κ U S G X α β t u L : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hα : M.IsOrdinal α) (succ : M.SuccessorOf β α)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
+theoremₛ nm_support_successor_l {ω κ U S G X α β t u L} (hw hκ wκ hα succ measure space funs)
     (ht : Nm_term_d Z ω β G t) (hu : Nm_term_d Z ω β G u) :
     ∃ A D n m e v R B, M.MemberSubset A α ∧ M.mem n ω ∧ M.SuccessorOf m n ∧
       (∀ a, M.mem a D ↔ M.mem a A ∨ a = α) ∧ M.IsSetBijectionFromTo I e n A ∧

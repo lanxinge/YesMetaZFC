@@ -18,7 +18,7 @@ noncomputable abbrev projection (𝒩 : Structure.{0,0,0,x} S) (coordinate : Rel
   | .domain => 𝒩.funcInterp .leftProjection (.cons a .nil)
   | .range => 𝒩.funcInterp .rightProjection (.cons a .nil)
 
-theorem projection_value (hℳ : Theory.Models ℳ theory) (coordinate : RelationCoordinate) (a output : Carrier ℳ) :
+theoremₛ projection_value (hℳ : Theory.Models ℳ theory) (coordinate : RelationCoordinate) (a output : Carrier ℳ) :
     (PureCoordinateSpecifications.projectionGraph coordinate).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env ℳ [] [setSort,setSort]) ↔
       output = projection (E hℳ).model coordinate a := by
@@ -26,25 +26,25 @@ theorem projection_value (hℳ : Theory.Models ℳ theory) (coordinate : Relatio
   · exact (PureCompletedStage.realizes hℳ).function .leftProjection (.cons a .nil) output
   · exact (PureCompletedStage.realizes hℳ).function .rightProjection (.cons a .nil) output
 
-theorem domain_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ domain_value (hℳ a) :
     ∀ element, membership ℳ element (F hℳ .domain (.cons a .nil)) ↔
       ∃ value, PureKuratowski.PairMember ℳ element value a :=
   (PureRelationCoordinates.domain_correct _ a).mp
     (((PureCompletedStage.realizes hℳ).function .domain (.cons a .nil) _).mpr rfl)
 
-theorem range_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ range_value (hℳ a) :
     ∀ element, membership ℳ element (F hℳ .range (.cons a .nil)) ↔
       ∃ input, PureKuratowski.PairMember ℳ input element a :=
   (PureRelationCoordinates.range_correct _ a).mp
     (((PureCompletedStage.realizes hℳ).function .range (.cons a .nil) _).mpr rfl)
 
-theorem mapping_predicate (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
+theoremₛ mapping_predicate (hℳ) (function source target : Carrier ℳ) :
     (E hℳ).relation .isMapping (.cons function (.cons source (.cons target .nil))) ↔
       PureMappingDefinitions.IsMapping ℳ function source target :=
   ((PureCompletedStage.realizes hℳ).relation .isMapping (.cons function (.cons source (.cons target .nil)))).symm.trans
     (PureMappingDefinitions.isMapping_correct function source target)
 
-theorem coordinate_semantics (𝒩 : Structure.{0,0,0,x} S) (coordinate : RelationCoordinate) (a output : 𝒩.Carrier s) :
+theoremₛ coordinate_semantics (𝒩 : Structure.{0,0,0,x} S) (coordinate) (a output : 𝒩.Carrier s) :
     (relation_coordinate_spec coordinate (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔
@@ -54,7 +54,7 @@ theorem coordinate_semantics (𝒩 : Structure.{0,0,0,x} S) (coordinate : Relati
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   cases coordinate <;> rfl
 
-theorem function_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ function_semantics (𝒩 a) :
     (is_function_condition (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       𝒩.relInterp .isRelation (.cons a .nil) ∧ ∀ input left right,
@@ -65,8 +65,7 @@ theorem function_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem coordinate_specification (hℳ : Theory.Models ℳ theory) (coordinate : RelationCoordinate)
-    (a output : Carrier ℳ) (hRelation : PureKuratowski.IsRelation ℳ a) :
+theoremₛ coordinate_specification (hℳ coordinate a output) (hRelation : PureKuratowski.IsRelation ℳ a) :
     (PureRelationCoordinates.coordinateGraph coordinate).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env ℳ [] [setSort,setSort]) ↔
     (relation_coordinate_spec coordinate (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -77,7 +76,7 @@ theorem coordinate_specification (hℳ : Theory.Models ℳ theory) (coordinate :
   exact forall_congr' (fun element => iff_congr Iff.rfl (and_congr Iff.rfl
     (exists_congr (fun pair => and_congr Iff.rfl (projection_value hℳ coordinate pair element)))))
 
-theorem domain (hℳ : Theory.Models ℳ theory) :
+theoremₛ domain (hℳ) :
     domain_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output a
@@ -85,7 +84,7 @@ theorem domain (hℳ : Theory.Models ℳ theory) :
   exact ((PureCompletedStage.realizes hℳ).function .domain (.cons a .nil) output).symm.trans
     (coordinate_specification hℳ .domain a output ((relation_predicate hℳ a).mp hRelation))
 
-theorem range (hℳ : Theory.Models ℳ theory) :
+theoremₛ range (hℳ) :
     range_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output a
@@ -93,7 +92,7 @@ theorem range (hℳ : Theory.Models ℳ theory) :
   exact ((PureCompletedStage.realizes hℳ).function .range (.cons a .nil) output).symm.trans
     (coordinate_specification hℳ .range a output ((relation_predicate hℳ a).mp hRelation))
 
-theorem is_function (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_function (hℳ) :
     is_function_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
@@ -107,7 +106,7 @@ theorem is_function (hℳ : Theory.Models ℳ theory) :
     exact ⟨(relation_predicate hℳ a).mp h.1, fun input left right hl hr =>
       h.2 input left right ⟨(pair_member hℳ input left a).mpr hl, (pair_member hℳ input right a).mpr hr⟩⟩
 
-theorem is_mapping (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_mapping (hℳ) :
     is_mapping_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro target source function
@@ -117,7 +116,7 @@ theorem is_mapping (hℳ : Theory.Models ℳ theory) :
       (and_congr (function_predicate hℳ function).symm
         (and_congr Iff.rfl (subset_value hℳ _ target).symm))
 
-theorem application (hℳ : Theory.Models ℳ theory) :
+theoremₛ application (hℳ) :
     function_application_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output input function

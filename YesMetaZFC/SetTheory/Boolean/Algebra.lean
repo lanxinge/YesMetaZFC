@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Internal
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Completion
 /-! # 集合编码偏序的内部 MacNeille 切割
@@ -36,42 +36,27 @@ noncomputable def closure_m (𝒞 : OrderedPairConvention) : UnarySchema 3 where
 noncomputable def completion_m (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ cut_m 𝒞 (.bound 2) (.bound 1) (.bound 0)
 
-theorem closure_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
+theoremₛ closure_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
     (B R S : ℳ.Domain) : ∃ I, Cut_d 𝕀 B R I ∧
       ∀ a, ℳ.mem a I ↔ ℳ.mem a B ∧ Bound_d 𝕀 B R S a := by
-  let e : Env ℳ 3 := ⟨fun i => if i = 0 then S else if i = 1 then R else B, fun _ => B⟩
-  obtain_dep ⟨I, hI⟩ := ZF.separation_exists_d hZF (closure_m 𝒞) e B
-  have h : ∀ a, ℳ.mem a I ↔ ℳ.mem a B ∧ Bound_d 𝕀 B R S a := by
-    intro a
-    rw [hI]
-    simp only [schema_eval, closure_m, bound_sat_d 𝕀, Term.eval_bound]
-    rfl
+  obtainₛ I, h := ⟪a ∈ B | Bound_d(B, R, S, a)⟫ using 𝕀
   refine ⟨I, ⟨fun a ha => ((h a).mp ha).1, fun a ha k => (h a).mpr ⟨ha, ?_⟩⟩, h⟩
   intro b hb hS
   exact k b hb (fun c hc => ((h c).mp hc).2 b hb hS)
 
 /-- 切割全体是内部幂集的可定义子集。 -/
-theorem completion_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    (B R : ℳ.Domain) : ∃ K, ∀ I, ℳ.mem I K ↔ Cut_d 𝕀 B R I := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
-  let e : Env ℳ 2 := ⟨fun i => if i = 0 then R else B, fun _ => B⟩
-  obtain_dep ⟨K, hK⟩ := ZF.separation_exists_d hZF (completion_m 𝒞) e P
-  refine ⟨K, fun I => ?_⟩
-  rw [hK, hP]
-  have h : (completion_m 𝒞).denote e I ↔ Cut_d 𝕀 B R I := by
-    simp only [schema_eval, completion_m, cut_sat_d 𝕀, Term.eval_bound]
-    rfl
-  rw [h]
-  exact ⟨fun k => k.2, fun k => ⟨k.1, k⟩⟩
+theoremₛ completion_exists_d (𝕀 hZF B R) : ∃ K, ∀ I, ℳ.mem I K ↔ Cut_d 𝕀 B R I := by
+  obtainₛ K, hK := ⟪I ∈ 𝒫(B) | cut_sat_d(B, R, I)⟫ using 𝕀
+  exact ⟨K, fun I => (hK I).trans ⟨And.right, fun k => ⟨k.1, k⟩⟩⟩
 
 /-- 完备性的量词是内部集合族；上确界仍为内部切割。 -/
-theorem sup_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R K : ℳ.Domain} (hK : ∀ I, ℳ.mem I K ↔ Cut_d 𝕀 B R I)
-    (S : ℳ.Domain) (hS : Subset_d (ℳ := ℳ) S K) :
+theoremₛ sup_exists_d (𝕀 hZF)
+    {B R K} (hK : ∀ I, ℳ.mem I K ↔ Cut_d 𝕀 B R I)
+    (S) (hS : Subset_d (ℳ := ℳ) S K) :
     ∃ J, ℳ.mem J K ∧ (∀ I, ℳ.mem I S → Subset_d (ℳ := ℳ) I J) ∧
       ∀ L, ℳ.mem L K → (∀ I, ℳ.mem I S → Subset_d (ℳ := ℳ) I L) →
         Subset_d (ℳ := ℳ) J L := by
-  obtain_dep ⟨U, hU⟩ := KP.exists_union (ZF.modelsKP hZF) S
+  obtainₛ U, hU := ⟪⋃S⟫
   obtain_dep ⟨J, hJ, h⟩ := closure_exists_d 𝕀 hZF B R U
   refine ⟨J, (hK J).mpr hJ, ?_, ?_⟩
   · intro I hI a ha
@@ -96,21 +81,15 @@ structure Order_d (𝕀 : 𝒞.Interpretation ℳ) (B R : ℳ.Domain) : Prop whe
 noncomputable def principal_m (𝒞 : OrderedPairConvention) : UnarySchema 2 where
   code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
 
-theorem principal_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R : ℳ.Domain} {a : ℳ.Domain} (ha : ℳ.mem a B) :
+theoremₛ principal_exists_d (𝕀 hZF)
+    {B R} {a} (ha : ℳ.mem a B) :
     ∃ I, Cut_d 𝕀 B R I ∧ ∀ b, ℳ.mem b I ↔ ℳ.mem b B ∧ ℳ.PairMember 𝕀 b a R := by
-  let e : Env ℳ 2 := ⟨fun i => if i = 0 then a else R, fun _ => B⟩
-  obtain_dep ⟨I, hI⟩ := ZF.separation_exists_d hZF (principal_m 𝒞) e B
-  have h : ∀ b, ℳ.mem b I ↔ ℳ.mem b B ∧ ℳ.PairMember 𝕀 b a R := by
-    intro b
-    rw [hI]
-    simp only [schema_eval, principal_m, Formula.satisfies_orderedPairMem_iff 𝕀, Term.eval_bound]
-    rfl
+  obtainₛ I, h := ⟪b ∈ B | ⟨b, a⟩[_] ∈ R⟫ using 𝕀
   exact ⟨I, ⟨fun b hb => ((h b).mp hb).1, fun b hb k =>
     (h b).mpr ⟨hb, k a ha (fun c hc => ((h c).mp hc).2)⟩⟩, h⟩
 
-theorem principal_order_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b I J : ℳ.Domain}
-    (hR : Order_d 𝕀 B R) (ha : ℳ.mem a B) (hb : ℳ.mem b B)
+theoremₛ principal_order_d (𝕀) {B R a b I J}
+    (hR : Order_d 𝕀 B R) (ha) (hb : ℳ.mem b B)
     (hI : ∀ c, ℳ.mem c I ↔ ℳ.mem c B ∧ ℳ.PairMember 𝕀 c a R)
     (hJ : ∀ c, ℳ.mem c J ↔ ℳ.mem c B ∧ ℳ.PairMember 𝕀 c b R) :
     Subset_d (ℳ := ℳ) I J ↔ ℳ.PairMember 𝕀 a b R := by
@@ -121,8 +100,8 @@ theorem principal_order_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b I J : ℳ.Do
     obtain_dep ⟨hcB, hca⟩ := (hI c).mp hc
     exact (hJ c).mpr ⟨hcB, by balance [hR.trans]⟩
 
-theorem cut_lower_d (𝕀 : 𝒞.Interpretation ℳ) {B R I a b : ℳ.Domain}
-    (hR : Order_d 𝕀 B R) (hI : Cut_d 𝕀 B R I) (ha : ℳ.mem a B)
+theoremₛ cut_lower_d (𝕀) {B R I a b}
+    (hR) (hI : Cut_d 𝕀 B R I) (ha)
     (hb : ℳ.mem b I) (h : ℳ.PairMember 𝕀 a b R) : ℳ.mem a I :=
   hI.2 a ha (fun c hc k => hR.trans a b c ha (hI.1 b hb) hc h (k b hb))
 
@@ -163,15 +142,15 @@ structure Boolean_d (𝕀 : 𝒞.Interpretation ℳ) (B R z : ℳ.Domain) : Prop
   imp : ∀ a b, ℳ.mem a B → ℳ.mem b B → ∃ c, Imp_d 𝕀 B R a b c
   double_neg : ∀ a b c, ℳ.mem a B → Imp_d 𝕀 B R a z b → Imp_d 𝕀 B R b z c → c = a
 
-theorem meet_bounds_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c : ℳ.Domain}
+theoremₛ meet_bounds_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c}
     (hR : Order_d 𝕀 B R) (h : Meet_d 𝕀 B R a b c) :
     ℳ.PairMember 𝕀 c a R ∧ ℳ.PairMember 𝕀 c b R := (h.2 c h.1).mp (hR.refl c h.1)
 
-theorem meet_comm_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c : ℳ.Domain}
-    (h : Meet_d 𝕀 B R a b c) : Meet_d 𝕀 B R b a c :=
+theoremₛ meet_comm_d (𝕀) ..
+    (h) : Meet_d 𝕀 B R b a c :=
   ⟨h.1, fun d hd => (h.2 d hd).trans and_comm⟩
 
-theorem meet_self_d (𝕀 : 𝒞.Interpretation ℳ) {B R a : ℳ.Domain}
+theoremₛ meet_self_d (𝕀) {B R a}
     (h : ℳ.mem a B) : Meet_d 𝕀 B R a a a :=
   ⟨h, fun _ _ => ⟨fun k => ⟨k, k⟩, fun k => k.1⟩⟩
 
@@ -183,28 +162,20 @@ noncomputable def imp_cut_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
     (meet_m 𝒞 (.bound 6) (.bound 5) (.bound 2) (.bound 1) (.bound 0))
     (.mem (.bound 0) (.bound 3)))))
 
-theorem meet_cut_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R I J : ℳ.Domain} (hI : Cut_d 𝕀 B R I) (hJ : Cut_d 𝕀 B R J) :
+theoremₛ meet_cut_exists_d (𝕀) (hZF : ℳ.Models ZF)
+    {B R I J} (hI : Cut_d 𝕀 B R I) (hJ : Cut_d 𝕀 B R J) :
     ∃ K, Cut_d 𝕀 B R K ∧ ∀ a, ℳ.mem a K ↔ ℳ.mem a I ∧ ℳ.mem a J := by
-  obtain_dep ⟨K, hK⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) I J
+  obtainₛ K, hK := ⟪z ∈ I | z ∈ J⟫
   refine ⟨K, ⟨fun a ha => hI.1 a ((hK a).mp ha).1, ?_⟩, hK⟩
   intro a ha h
   exact (hK a).mpr ⟨hI.2 a ha (fun b hb k => h b hb (fun c hc => k c ((hK c).mp hc).1)),
     hJ.2 a ha (fun b hb k => h b hb (fun c hc => k c ((hK c).mp hc).2))⟩
 
-theorem imp_cut_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R z I J : ℳ.Domain} (hB : Boolean_d 𝕀 B R z)
-    (hI : Cut_d 𝕀 B R I) (hJ : Cut_d 𝕀 B R J) :
+theoremₛ imp_cut_exists_d (𝕀 hZF)
+    {B R z I J} (hB : Boolean_d 𝕀 B R z)
+    (hI hJ) :
     ∃ K, Cut_d 𝕀 B R K ∧ ∀ a, ℳ.mem a K ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R I J a := by
-  let e : Env ℳ 4 := ⟨fun i => if i = 0 then J else if i = 1 then I else
-    if i = 2 then R else B, fun _ => B⟩
-  obtain_dep ⟨K, hK⟩ := ZF.separation_exists_d hZF (imp_cut_m 𝒞) e B
-  have h : ∀ a, ℳ.mem a K ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R I J a := by
-    intro a
-    rw [hK]
-    simp only [schema_eval, imp_cut_m, ImpCut_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_mem_iff, meet_sat_d 𝕀, Term.eval_bound]
-    rfl
+  obtainₛ K, h := ⟪a ∈ B | ∀ b ∈ I, ∀ c, Meet_d(B, R, a, b, c) → c ∈ J⟫ using 𝕀
   refine ⟨K, ⟨fun a ha => ((h a).mp ha).1, ?_⟩, h⟩
   intro a ha k
   refine (h a).mpr ⟨ha, fun b hb m hm => hJ.2 m hm.1 ?_⟩
@@ -214,9 +185,8 @@ theorem imp_cut_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
     (hq.2 d ((h d).mp hd).1).mpr (fun v hv => hJc v (((h d).mp hd).2 b hb v hv)))
   exact (hq.2 a ha).mp haq m hm
 
-theorem residuation_d (𝕀 : 𝒞.Interpretation ℳ)
-    {B R I J K L H : ℳ.Domain} (hR : Order_d 𝕀 B R)
-    (hI : Cut_d 𝕀 B R I) (hL : Cut_d 𝕀 B R L)
+theoremₛ residuation_d (𝕀)
+    {B R I J K L H} (hR hI) (hL : Cut_d 𝕀 B R L)
     (hK : ∀ a, ℳ.mem a K ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R I J a)
     (hH : ∀ a, ℳ.mem a H ↔ ℳ.mem a L ∧ ℳ.mem a I) :
     Subset_d (ℳ := ℳ) L K ↔ Subset_d (ℳ := ℳ) H J := by
@@ -230,8 +200,8 @@ theorem residuation_d (𝕀 : 𝒞.Interpretation ℳ)
     exact h m ((hH m).mpr ⟨cut_lower_d 𝕀 hR hL hm.1 ha hma,
       cut_lower_d 𝕀 hR hI hm.1 hb hmb⟩)
 
-theorem double_neg_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R z I Z K H : ℳ.Domain} (hB : Boolean_d 𝕀 B R z) (hI : Cut_d 𝕀 B R I)
+theoremₛ double_neg_d (𝕀 hZF)
+    {B R z I Z K H} (hB hI)
     (hZ : ∀ a, ℳ.mem a Z ↔ ℳ.mem a B ∧ ℳ.PairMember 𝕀 a z R)
     (hK : ∀ a, ℳ.mem a K ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R I Z a)
     (hH : ∀ a, ℳ.mem a H ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R K Z a) : H = I := by
@@ -280,8 +250,8 @@ structure Completion_d (𝕀 : 𝒞.Interpretation ℳ) (B R z K Z : ℳ.Domain)
     (∀ a, ℳ.mem a L ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R H Z a) → L = I
 
 /-- ZF 中实际构造完备布尔代数的载体与零元；其余运算以唯一图规格使用。 -/
-theorem boolean_completion_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R z : ℳ.Domain} (hB : Boolean_d 𝕀 B R z) :
+theoremₛ boolean_completion_exists_d (𝕀 hZF)
+    .. (hB) :
     ∃ K Z, Completion_d 𝕀 B R z K Z := by
   obtain_dep ⟨K, hK⟩ := completion_exists_d 𝕀 hZF B R
   obtain_dep ⟨Z, hZ, hz⟩ := principal_exists_d 𝕀 hZF hB.bot_mem
@@ -303,17 +273,17 @@ theorem boolean_completion_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.
     balance [double_neg_d, ((hK I).mp hI)]
 
 /-- 任意切割中的每个元素都由位于该切割之下的主切割覆盖。 -/
-theorem principal_dense_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    {B R I : ℳ.Domain} (hR : Order_d 𝕀 B R) (hI : Cut_d 𝕀 B R I)
-    {a : ℳ.Domain} (ha : ℳ.mem a I) :
+theoremₛ principal_dense_d (𝕀 hZF)
+    .. (hR hI)
+    {a} (ha : ℳ.mem a I) :
     ∃ P, Cut_d 𝕀 B R P ∧ ℳ.mem a P ∧ Subset_d (ℳ := ℳ) P I ∧
       ∀ b, ℳ.mem b P ↔ ℳ.mem b B ∧ ℳ.PairMember 𝕀 b a R := by
   obtain_dep ⟨P, hP, h⟩ := principal_exists_d 𝕀 hZF (hI.1 a ha)
   exact ⟨P, hP, (h a).mpr ⟨hI.1 a ha, hR.refl a (hI.1 a ha)⟩,
     fun b hb => cut_lower_d 𝕀 hR hI ((h b).mp hb).1 ha ((h b).mp hb).2, h⟩
 
-theorem principal_injective_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b I J : ℳ.Domain}
-    (hR : Order_d 𝕀 B R) (ha : ℳ.mem a B) (hb : ℳ.mem b B)
+theoremₛ principal_injective_d (𝕀) {B R a b I J}
+    (hR) (ha : ℳ.mem a B) (hb : ℳ.mem b B)
     (hI : ∀ c, ℳ.mem c I ↔ ℳ.mem c B ∧ ℳ.PairMember 𝕀 c a R)
     (hJ : ∀ c, ℳ.mem c J ↔ ℳ.mem c B ∧ ℳ.PairMember 𝕀 c b R)
     (h : I = J) : a = b := by
@@ -322,7 +292,7 @@ theorem principal_injective_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b I J : �
     ((principal_order_d 𝕀 hR ha hb hI hJ).mp (fun _ k => k))
     ((principal_order_d 𝕀 hR hb ha hJ hI).mp (fun _ k => k))
 
-theorem principal_meet_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c I J K : ℳ.Domain}
+theoremₛ principal_meet_d (𝕀) {B R a b c I J K}
     (h : Meet_d 𝕀 B R a b c)
     (hI : ∀ d, ℳ.mem d I ↔ ℳ.mem d B ∧ ℳ.PairMember 𝕀 d a R)
     (hJ : ∀ d, ℳ.mem d J ↔ ℳ.mem d B ∧ ℳ.PairMember 𝕀 d b R)
@@ -338,8 +308,8 @@ theorem principal_meet_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c I J K : ℳ
     obtain_dep ⟨hdB, hda⟩ := (hI d).mp hdI
     exact (hK d).mpr ⟨hdB, (h.2 d hdB).mpr ⟨hda, ((hJ d).mp hdJ).2⟩⟩
 
-theorem principal_imp_d (𝕀 : 𝒞.Interpretation ℳ) {B R z a b c I J K : ℳ.Domain}
-    (hB : Boolean_d 𝕀 B R z) (ha : ℳ.mem a B) (hb : ℳ.mem b B)
+theoremₛ principal_imp_d (𝕀) {B R z a b c I J K}
+    (hB) (ha : ℳ.mem a B) (hb)
     (h : Imp_d 𝕀 B R a b c)
     (hI : ∀ d, ℳ.mem d I ↔ ℳ.mem d B ∧ ℳ.PairMember 𝕀 d a R)
     (hJ : ∀ d, ℳ.mem d J ↔ ℳ.mem d B ∧ ℳ.PairMember 𝕀 d b R)

@@ -16,7 +16,7 @@ set_predicate Il_root_cofinal_d / il_root_cofinal_m (γ Q G z N R i) in M using 
         ∃ a', esp_entry(a,a',f) ∧ esp_entry(y,a',S)⟫
 
 /-- 同一个原关系序数码由该行的 KP 模型解释为其内部序数。 -/
-theorem il_ord_native_l {b C S y : M.Domain} (m : Smdl_d I b C S)
+theoremₛ il_ord_native_l {b C S y} (m : Smdl_d I b C S)
     (kp : (smdl_structure_l I (R := S) m.2.1).Models KP) (hy : M.mem y C) :
     Rr_truth_d I C S (KP.ord0_m .newest) (fun _ : Fin 1 => y) ↔
       (smdl_structure_l I (R := S) m.2.1).IsOrdinal ⟨y,hy⟩ := by
@@ -26,7 +26,7 @@ theorem il_ord_native_l {b C S y : M.Domain} (m : Smdl_d I b C S)
     (KP.ord0_m_freeClosed _ rfl) (fun _ : Fin 1 => a)).trans (KP.ord0_sat_l kp _ .newest)
 
 /-- 在全序数枝上，从实际表取出零行到任意指定行的箭头。 -/
-theorem il_root_map_l {ω γ T Q G z i : M.Domain} (d : It_diagram_d I ω γ T Q G)
+theoremₛ il_root_map_l {ω γ T Q G z i} (d : It_diagram_d I ω γ T Q G)
     (linear : ∀ j k, M.mem k γ → M.mem j k → Rd_entry_d j k T)
     (hz : ∀ x, ¬ M.mem x z) (zγ : M.mem z γ) (hi : M.mem i γ) : ∃ f, It_map_d G z i f := by
   by_cases e : i = z
@@ -39,8 +39,8 @@ theorem il_root_map_l {ω γ T Q G z i : M.Domain} (d : It_diagram_d I ω γ T Q
 
 /-- 每个大行的内部序数都严格低于一个原根序数的常值像。
     极限先沿原腿回收代表，再在更早的行应用同一个共尾性。 -/
-theorem il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R : M.Domain}
-    (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
+theoremₛ il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R}
+    (hw : M.IsOmega ω) (hz)
     (d : It_diagram_d I ω α T Q G) (zc : Rd_entry_d z c Q)
     (steps : Il_input_successors_d Z ω α Q G z κ J V) (limits : Il_input_limits_d Z α Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)

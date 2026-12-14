@@ -34,7 +34,7 @@ set_predicate Co_keeps_d / co_keeps_m (α Q G H E Q' G' H' E') in M using Z.1 :=
     ∀ i ∈ α, ∀ e, rd_entry0_sat_l(i,e,E') ↔ rd_entry0_sat_l(i,e,E)⟫
 
 /-- 用实际可数性证书收集行枚举，枚举和含原行的幂集都属于背景。 -/
-theorem co_enum_witness_l {ω i X E e : M.Domain} (ie : Rd_entry_d i e E)
+theoremₛ co_enum_witness_l {ω i X E e} (ie : Rd_entry_d i e E)
     (fn : M.IsSetFunctionFromTo I e ω X) (range : M.IsRangeOf I X e) (count : M.CardinalLessOrEqual I X ω) :
     Co_enum_d Z ω i X E := by
   obtain_dep ⟨f,inj⟩ := count
@@ -43,7 +43,7 @@ theorem co_enum_witness_l {ω i X E e : M.Domain} (ie : Rd_entry_d i e E)
   obtain_dep ⟨n,nA⟩ := (range A).mp AX
   exact ⟨n,fn.input_mem_of_pairMember nA,nA⟩
 
-theorem co_enum_read_l {ω i X E : M.Domain} (h : Co_enum_d Z ω i X E) :
+theoremₛ co_enum_read_l {ω i X E} (h : Co_enum_d Z ω i X E) :
     M.CardinalLessOrEqual I X ω ∧ ∃ e, Rd_entry_d i e E ∧ M.IsSetFunctionFromTo I e ω X ∧ M.IsRangeOf I X e := by
   obtain_dep ⟨e,f,ie,fn,inj,onto⟩ := h
   have read := fn0_function_l kp fn
@@ -51,7 +51,7 @@ theorem co_enum_read_l {ω i X E : M.Domain} (h : Co_enum_d Z ω i X E) :
     fun ⟨n,nA⟩ => read.output_mem_of_pairMember nA⟩⟩
 
 /-- 给定实际编号和结构码，枚举档案的载体恰是该结构的实际载体。 -/
-theorem co_stage_read_l {ω Ω α T Q G E i c X R : M.Domain} (diag : It_diagram_d I ω α T Q G)
+theoremₛ co_stage_read_l {ω Ω α T Q G E i c X R} (diag : It_diagram_d I ω α T Q G)
     (stages : Co_stages_d Z ω Ω α Q E) (iα : M.mem i α) (ic : Rd_entry_d i c Q) (src : Smem_d I c X R) :
     M.TransitiveSet X ∧ (M.mem i Ω → Co_enum_d Z ω i X E) := by
   obtain_dep ⟨d,Y,W,id,tr,model,enum⟩ := stages i iα
@@ -61,7 +61,7 @@ theorem co_stage_read_l {ω Ω α T Q G E i c X R : M.Domain} (diag : It_diagram
   subst Y W
   exact ⟨tr,enum⟩
 
-theorem co_stages_append_l {ω Ω α β Q Q' E E' d Y R : M.Domain}
+theoremₛ co_stages_append_l {ω Ω α β Q Q' E E' d Y R}
     (hβ : M.SuccessorOf β α) (old : Co_stages_d Z ω Ω α Q E)
     (models : ∀ i c, M.mem i α → Rd_entry_d i c Q → Rd_entry_d i c Q')
     (keep : ∀ i e, M.mem i α → Rd_entry_d i e E → Rd_entry_d i e E')
@@ -77,9 +77,9 @@ theorem co_stages_append_l {ω Ω α β Q Q' E E' d Y R : M.Domain}
     exact_pack ⟨d,Y,R,ad,trans,model,tip⟩
 
 /-- 实际根行的枚举加入空表，极限和调度条款在根处都为空。 -/
-theorem co_scheduled_root_l {ω Ω z c X R κ J P S : M.Domain}
+theoremₛ co_scheduled_root_l {ω Ω z c X R κ J P S}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (zΩ : M.mem z Ω)
-    (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω) :
+    (root : Co_row_d Z ω c X R κ J P) (count) :
     ∃ α T Q G H E, M.SuccessorOf α z ∧ Co_history_d Z ω Ω z c κ J S α T Q G H E := by
   obtain_dep ⟨z',α,T,Q,G,H,p,empty,hα,diag,linear,zc,steps,limits,_,_,_,hH⟩ :=
     co_history_root_l Z hw root.model.1 root.kappa_mem root.ideal_mem
@@ -112,7 +112,7 @@ open Definitional.Project InnerModel Internal LargeCardinal Ideal
 universe u
 variable {M : Structure.{u}}
 
-private theorem co_predecessor_unique_l (Z : M.Models ZF) {α i j : M.Domain} (ord : M.IsOrdinal α)
+private theoremₛ co_predecessor_unique_l (Z : M.Models ZF) {α i j} (ord : M.IsOrdinal α)
     (si : M.SuccessorOf α i) (sj : M.SuccessorOf α j) : i = j := by
   have kp := ZF.modelsKP Z
   rcases ord.wellOrder.linear.compare i si.predecessor_mem j sj.predecessor_mem with eq | ij | ji
@@ -130,7 +130,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 同一状态算子覆盖后继和非零极限。极限新枚举仅在末端以前写入。 -/
-theorem co_scheduled_advance_seed_l
+theoremₛ co_scheduled_advance_seed_l
     {ω Ω z c₀ X₀ R₀ κ₀ J₀ P₀ S α T Q G H E : M.Domain}
     {policy : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (limΩ : M.IsLimitOrdinal Ω) (hΩ : M.IsHartogsNumber I Ω ω)
@@ -244,13 +244,11 @@ theorem co_scheduled_advance_seed_l
       exact_pack ⟨β,T',Q',G',H,E',hβ,h.1,h.2,fun i hi => (tip i hi).elim⟩
 
 /-- 普通 Ulam 调度沿用原默认种子。任务满足与额外种子政策共用同一后继构造。 -/
-theorem co_scheduled_advance_l
-    {ω Ω z c₀ X₀ R₀ κ₀ J₀ P₀ S α T Q G H E : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (limΩ : M.IsLimitOrdinal Ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    (αΩ : α = Ω ∨ M.mem α Ω) (zero : ∀ x, ¬ M.mem x z)
-    (iterable : Co_iterable_d Z ω Ω z c₀ κ₀ J₀) (root : Co_row_d Z ω c₀ X₀ R₀ κ₀ J₀ P₀)
+theoremₛ co_scheduled_advance_l
+    ..
+    (hw dc limΩ hΩ αΩ zero iterable root)
     (disjoint : ∀ p q C D, Rd_entry_d p C S → Rd_entry_d q D S → p ≠ q → ∀ a, M.mem a C → ¬ M.mem a D)
-    (hist : Co_history_d Z ω Ω z c₀ κ₀ J₀ S α T Q G H E) :
+    (hist) :
     ∃ β T' Q' G' H' E', M.SuccessorOf β α ∧ Co_history_d Z ω Ω z c₀ κ₀ J₀ S β T' Q' G' H' E' ∧
       Co_keeps_d α Q G H E Q' G' H' E' := by
   obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep,_⟩ := co_scheduled_advance_seed_l CM (policy := fun _ _ _ _ _ => True)

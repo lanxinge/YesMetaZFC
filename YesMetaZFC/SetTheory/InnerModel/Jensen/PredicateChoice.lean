@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 每个层内集合的规范良序限制都属于原层。 -/
-theorem ja_bounded_order_l (Z : M.Models ZF) {A a X E : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ ja_bounded_order_l (Z : M.Models ZF) {A a X E} (oa : M.IsOrdinal a)
     (hX : Ja_value_d A a X) (hE : M.mem E X) :
     ∃ R, M.mem R X ∧ M.IsSetCodedWellOrder (kp_pair_l (ZF.modelsKP Z)) R E := by
   let K := ZF.models_kpi_l Z
@@ -44,8 +44,8 @@ theorem ja_bounded_order_l (Z : M.Models ZF) {A a X E : M.Domain} (oa : M.IsOrdi
     obtain_dep ⟨x, hx, hm⟩ := hu.2.1.least D (fun y hy => EU y (hD y hy)) nonempty
     exact ⟨x, hx, fun y hy => (hm y hy).imp_left (k.1.eq_of_same_members x y)⟩
 
-theorem ja_bounded_choice_l (Z : M.Models ZF) {A a X D E R : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d A a X) (hD : M.mem D X) (hE : M.mem E X) (hR : M.mem R X)
+theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
+    (oa hX) (hD : M.mem D X) (hE) (hR : M.mem R X)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (ZF.modelsKP Z)) R E)
     {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (hρ : ∀ i, M.mem (ρ.bound i) X)
     (total : ∀ i, M.mem i D → ∃ v, M.mem v E ∧ φ.toBinarySchema.denote ρ v i) :
@@ -89,10 +89,8 @@ theorem ja_bounded_choice_l (Z : M.Models ZF) {A a X D E R : M.Domain}
   · exact fun i _ v _ w _ hv hw => rw_fiber_min_unique_l k wo ((read i v).mp hv).2 ((read i w).mp hw).2
 
 /-- 有界见证池给出层内统一函数，参数只需属于原层。 -/
-theorem ja_uniform_l (Z : M.Models ZF) {A a X D E : M.Domain} (oa : M.IsOrdinal a)
-    (hX : Ja_value_d A a X) (hD : M.mem D X) (hE : M.mem E X)
-    {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (hρ : ∀ i, M.mem (ρ.bound i) X)
-    (total : ∀ i, M.mem i D → ∃ v, M.mem v E ∧ φ.toBinarySchema.denote ρ v i) :
+theoremₛ ja_uniform_l (Z) .. (oa hX hD hE)
+    {n} (φ ρ hρ total) :
     ∃ f, M.mem f X ∧ Fn0_d D E f ∧ ∀ i v, Rd_entry_d i v f → φ.toBinarySchema.denote ρ v i := by
   obtain_dep ⟨R, hR, wo⟩ := ja_bounded_order_l Z oa hX hE
   obtain_dep ⟨f, hf, fn, read⟩ := ja_bounded_choice_l Z oa hX hD hE hR wo φ ρ hρ total

@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 原枝向上运输；同步排斥秩禁止两份像在目标中争夺同一实数。
     地面的互补覆盖使两个方向都成为精确等式。 -/
-theorem ka_paired_projection_move_l {ω X c R Y d S j P Q F G T U D α H P' Q' F' G' T' U' : M.Domain}
+theoremₛ ka_paired_projection_move_l {ω X c R Y d S j P Q F G T U D α H P' Q' F' G' T' U'}
     (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (ww : Rd_entry_d ω ω j) (pp : Rd_entry_d P P' j) (qq : Rd_entry_d Q Q' j)
@@ -56,14 +56,14 @@ private noncomputable def ka_trace_m {n} (ω P Q T U B : Term n) : Formula 1 n :
   .forallE (.conj (.imp (fn0_m ω.weaken ω.weaken .newest) (.disj pos neg))
     (.iff (.mem .newest B.weaken) pos))
 
-private theorem ka_trace_closed_l {n} (ω P Q T U B : Term n)
+private theoremₛ ka_trace_closed_l {n} (ω P Q T U B : Term n)
     (w : ω.freeSupport = []) (p : P.freeSupport = []) (q : Q.freeSupport = [])
     (t : T.freeSupport = []) (u : U.freeSupport = []) (b : B.freeSupport = []) :
     (ka_trace_m ω P Q T U B).FreeClosed := by
   simp -implicitDefEqProofs [ka_trace_m,mh_projection_m,Definitional.Formula.FreeClosed,w,p,q,t,u,b]
 
-private theorem ka_trace_model_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω P Q T U B : Term n) :
+private theoremₛ ka_trace_model_l {c X R} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω P Q T U B) :
     Formula.satisfies ρ (ka_trace_m ω P Q T U B) ↔
     let w := (ω.eval ρ).val
     let pos x := ∃ f, M.mem f X ∧ Mh_branch_d w (P.eval ρ).val (T.eval ρ).val x f
@@ -91,9 +91,9 @@ private theorem ka_trace_model_l {c X R : M.Domain} (src : Smem_d I c X R) (tr :
 
 /-- 从原工作模型的两棵树读出局部覆盖，沿同一实际初等图运输覆盖和原迹的定义。
     目标模型的实数已有一侧内部枝，外部互补等式因而给出精确的原迹像。 -/
-private theorem ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q' F' G' T' U' B' : M.Domain}
+private theoremₛ ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q' F' G' T' U' B'}
     (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
+    (src) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (ww : Rd_entry_d ω ω j) (pp : Rd_entry_d P P' j) (qq : Rd_entry_d Q Q' j)
     (tt : Rd_entry_d T T' j) (uu : Rd_entry_d U U' j) (bb : Rd_entry_d B B' j)
     (fp' : Fseq_space_d I ω P' F') (fq' : Fseq_space_d I ω Q' G')
@@ -135,13 +135,10 @@ private theorem ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q' F
 
 /-- 每对正负模板及其源迹沿同一个工作模型初等图运输。先证明全实数投影等式，
     再从源的内部覆盖得到目标的实际迹和每个目标实数的内部分支见证。 -/
-theorem ka_parameter_move_l {ω X c R Y d S j P Q F G T U B P' Q' F' G' T' U' B' : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
-    (ww : Rd_entry_d ω ω j) (pp : Rd_entry_d P P' j) (qq : Rd_entry_d Q Q' j)
-    (tt : Rd_entry_d T T' j) (uu : Rd_entry_d U U' j) (bb : Rd_entry_d B B' j)
+theoremₛ ka_parameter_move_l {ω X c R Y d S j P Q F G T U B P' Q' F' G' T' U' B'}
+    (hw trX trY src dst map ww pp qq tt uu bb)
     (fp : Fseq_space_d I ω P F) (fq : Fseq_space_d I ω Q G)
-    (fp' : Fseq_space_d I ω P' F') (fq' : Fseq_space_d I ω Q' G')
+    (fp' fq')
     (rank : ∃ D α H, M.mem D X ∧ M.mem α X ∧ M.mem H X ∧ Ka_rank_d ω P Q T U D α H)
     (cover : ∀ x, M.IsSetFunctionFromTo I x ω ω → Tp_projection_d I ω ω P F T x ∨ Tp_projection_d I ω ω Q G U x)
     (capturePos : ∀ x, M.mem x X → Tp_projection_d I ω ω P F T x → ∃ f, M.mem f X ∧ Mh_branch_d ω P T x f)

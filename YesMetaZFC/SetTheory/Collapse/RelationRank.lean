@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
 import YesMetaZFC.SetTheory.RankImage
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部良基关系的序数秩
 
@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rk_sup_l (hZF : M.Models ZF) {x α} (h : Rk_d I x α) (β : M.Domain) :
+theoremₛ rk_sup_l (hZF : M.Models ZF) {x α} (h : Rk_d I x α) (β : M.Domain) :
     M.mem β α ↔ ∃ y γ, M.mem y x ∧ Rk_d I y γ ∧ (β = γ ∨ M.mem β γ) := by
   classical
   constructor
@@ -40,20 +40,17 @@ set_predicate Wr_d / wr_m (X R F) in M using I :=
     ∃ b γ, b ∈ X ∧ rd_entry_sat_l(b, a, R) ∧ Formula.satisfies_orderedPairMem_iff(b, γ, F) ∧
     (Formula.satisfies_extensionalEq_iff_eq(β, γ) ∨ β ∈ γ)⟫
 
-theorem wr_exists_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) :
+theoremₛ wr_exists_l (hZF) {X R} (hw : Wf_rel_d X R) :
     ∃ α F, M.IsOrdinal α ∧ M.IsSetFunctionFromTo I F X α ∧ M.IsSetSurjectiveOnto I F X α ∧ Wr_d I X R F := by
   obtain_dep ⟨T, G, hg, step, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   obtain_dep ⟨α, H, ha, hh, onto, eh⟩ := ZF.rk_image_l I hZF trans
-  let ρ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
-  have hp a x : φ.denote ρ a x ↔ Rd_entry_d a x G := readₛ rd_entry_sat_l hZF.1 _ _ _ _
-  obtain_dep ⟨D, hd, ed⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := X) (target := T)
-    (fun a ha => (hg.2.1 a ha).imp fun x hx => (hp a x).mpr hx.2)
-    (fun a ha x y hx hy => hg.2.2 a ha x (hg.bound_l ((hp a x).mp hx)).2
-      y (hg.bound_l ((hp a y).mp hy)).2 ((hp a x).mp hx) ((hp a y).mp hy))
-    (fun _ _ _ hx => (hg.bound_l ((hp _ _).mp hx)).2)
-  have eg a x : M.PairMember I a x D ↔ Rd_entry_d a x G := ((ed a x).trans
-    (and_congr_right fun _ => hp a x)).trans ⟨And.right, fun h => ⟨(hg.bound_l h).1, h⟩⟩
+  obtainₛ D, hd, ed := ⟪a ∈ X ↦ x ∈ T | Rd_entry_d(a, x, G)⟫ using I
+  case total => exact fun a ha => (hg.2.1 a ha).imp fun x hx => hx.2
+  case unique =>
+    exact fun a ha x y hx hy => hg.2.2 a ha x (hg.bound_l hx).2
+      y (hg.bound_l hy).2 hx hy
+  case bound => exact fun _ _ _ hx => (hg.bound_l hx).2
+  have eg a x : M.PairMember I a x D ↔ Rd_entry_d a x G := (ed a x).trans ⟨And.right, fun h => ⟨(hg.bound_l h).1, h⟩⟩
   obtain_dep ⟨F, hf, ef⟩ := ZF.exists_compositionFunction hZF I hd hh
   have val a β : M.PairMember I a β F ↔ ∃ x, Rd_entry_d a x G ∧ Rk_d I x β := by
     refine (ef a β).trans ⟨?_, ?_⟩
@@ -75,7 +72,7 @@ theorem wr_exists_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) :
       obtain_dep ⟨y, hby, hy⟩ := (val b δ).mp hbd
       exact ⟨y, δ, ((step.2 a x hax).2.2 y).mpr ⟨b, hb, hba, hby⟩, hy, hδ⟩
 
-theorem wr_unique_l (hZF : M.Models ZF) {X R F G} (hw : Wf_rel_d X R)
+theoremₛ wr_unique_l (hZF) {X R F G} (hw)
     (hf : Wr_d I X R F) (hg : Wr_d I X R G) : F = G := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push G
   let φ : UnarySchema 2 := { code := closedₛ .forallE (.forallE (.imp
@@ -109,8 +106,8 @@ theorem wr_unique_l (hZF : M.Models ZF) {X R F G} (hw : Wf_rel_d X R)
     obtain ⟨β, hb⟩ := (hf.2.1 a).mp hx
     exact (hp a).mp (all a hx) β α hb ha ▸ hb
 
-theorem wr_countable_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
-    (hw : Wf_rel_d X R) (hc : M.CardinalLessOrEqual I X ω) :
+theoremₛ wr_countable_l (hZF) {ω X R} (hω : M.IsOmega ω)
+    (hw) (hc : M.CardinalLessOrEqual I X ω) :
     ∃ α F, M.IsOrdinal α ∧ M.CardinalLessOrEqual I α ω ∧ M.IsSetFunctionFromTo I F X α ∧ Wr_d I X R F := by
   obtain_dep ⟨α, F, ha, hf, hs, hr⟩ := wr_exists_l I hZF hw
   exact_pack ⟨α, F, ha, by balance [ZF.ordinal_image_bound_l, hω.isOrdinal, ZF.modelsKP] , hf, hr⟩

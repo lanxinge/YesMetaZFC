@@ -26,7 +26,7 @@ set_predicate Ab_birth_native_d / ab_birth_m (Ω X R P T t E e F) in M using I s
   ⟪df_family_sat_l(X, P, T, E) ∧ td_enum_sat_l(Ω, X, R, E, e) ∧
     td_depth_sat_l(Ω, X, R, E, t, F)⟫
 
-theorem ab_birth_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω X R P T t E e F : Term n) :
+theoremₛ ab_birth_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω X R P T t E e F : Term n) :
     Formula.satisfies ρ (ab_birth_m Ω X R P T t E e F) ↔
       Ab_birth_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) (P.eval ρ) (T.eval ρ) (t.eval ρ) (E.eval ρ) (e.eval ρ) (F.eval ρ) := by
   rw [ab_birth_read_l I hE]
@@ -42,7 +42,7 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 初始历史为空，但当前模型的全部稠密集已经实际枚举。 -/
-theorem ab_birth_zero_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ab_birth_zero_l {Ω c X R} (hΩ : M.IsOmega Ω)
     (source : Smem_d J c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l J (R := R) source.1.2.1).Models ZF)
     (count : M.CardinalLessOrEqual J X Ω)
@@ -60,8 +60,8 @@ theorem ab_birth_zero_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
   exact_pack ⟨t,E.val,e,F,empty,⟨family',enum,table⟩⟩
 
 /-- 旧出生行和本轮完整枚举行一并运输，目标的当前枚举重新覆盖其全部稠密集。 -/
-theorem Ab_birth_d.step_l {Ω c X R c' X' R' j t E e F : M.Domain}
-    (hΩ : M.IsOmega Ω) (source : Smem_d J c X R) (target : Smem_d J c' X' R')
+theoremₛ Ab_birth_d.step_l {Ω c X R c' X' R' j t E e F : M.Domain}
+    (hΩ source) (target : Smem_d J c' X' R')
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet X') (map : Smap_d J Ω c c' X X' j)
     (native : (smdl_structure_l J (R := R) source.1.2.1).Models KP)
     (native' : (smdl_structure_l J (R := R') target.1.2.1).Models KP)
@@ -83,9 +83,9 @@ theorem Ab_birth_d.step_l {Ω c X R c' X' R' j t E e F : M.Domain}
   obtain_dep ⟨D,hD,oD⟩ := old.enumeration.function.2.1 o ho
   obtain_dep ⟨D',hD',dD⟩ := map.1.1.2.2 D hD
   have nonempty : M.mem D' E' := ((target.2 D' E').mp (transport D D' dD (old.enumeration.letters o D oD))).2.2
-  obtain_dep ⟨a,fa⟩ := ZF.exists_inclusionInjection hZF J (yt E' family.inside)
+  obtainₛ a, fa := ⟪E' ↪ X'⟫ using J via (yt E' family.inside)
   obtain_dep ⟨b,fb⟩ := count
-  obtain_dep ⟨c,fc⟩ := ZF.exists_compositionInjection hZF J fa fb
+  obtainₛ c, fc := ⟪b ∘ a⟫ via fa, fb
   obtain_dep ⟨e',fn,onto⟩ := countable_surjection_zf_l hZF ⟨c,fc⟩ ⟨D',nonempty⟩
   have enum : Td_enum_d Ω X' R' E' e' :=
     ⟨(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l (yt E' family.inside),
@@ -95,7 +95,7 @@ theorem Ab_birth_d.step_l {Ω c X R c' X' R' j t E e F : M.Domain}
   exact_pack ⟨t',E',e',F',succ,⟨family,enum,table⟩,eE,law⟩
 
 /-- 游标不超过当前出生深度时，规范配对的第一坐标必已出生。 -/
-theorem Ab_birth_d.pick_l {Ω X R P T t E e F k : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ab_birth_d.pick_l {Ω X R P T t E e F k} (hΩ)
     (old : Ab_birth_d J Ω X R P T t E e F) (hk : M.MemberSubset k t) :
     ∃ D, M.mem D X ∧ Rd_entry_d D E R ∧ Ab_pick_d J Ω t F e k D := by
   classical
@@ -127,7 +127,7 @@ theorem Ab_birth_d.pick_l {Ω X R P T t E e F k : M.Domain} (hΩ : M.IsOmega Ω)
     exact ⟨D,hD,old.enumeration.letters o D edge,fun i l _ hi hl pair _ => (code ⟨i,l,hi,hl,pair⟩).elim⟩
 
 /-- 原任务的出生编号不变；原当前行在下一步转为历史行。 -/
-theorem Ab_pick_d.step_l {Ω t F e k D t' F' e' D' j : M.Domain}
+theoremₛ Ab_pick_d.step_l {Ω t F e k D t' F' e' D' j}
     (pick : Ab_pick_d I Ω t F e k D) (succ : M.SuccessorOf t' t)
     (law : ∀ p y, Rd_entry_d p y F' ↔ Td_depth_next_d Ω t F e j p y)
     (image : Rd_entry_d D D' j) : Ab_pick_d I Ω t' F' e' k D' := by
@@ -149,11 +149,11 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-theorem ag_absorb_prefix_l {Ω c X R d Y S θ π F : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ag_absorb_prefix_l {Ω c X R d Y S θ π F} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I d Y S) (embed : Smap_d I Ω c d X Y π)
-    {ω κ δ B Z A n m C T : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {ω κ δ B Z A n m C T}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ Z)
@@ -218,7 +218,7 @@ noncomputable def Ab_round_d (Z : M.Models ZF) (Ω c d N W j : M.Domain) : Prop 
     It_tree_d Z Ω c Ω T Q G E ∧ It_copyable_d Z Ω c T Q G E ∧ It_branch_d Ω T B ∧
     It_cone_d (kp_pair_l (ZF.modelsKP Z)) Ω B Q G d N W P ∧ Rd_entry_d z j P
 
-theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x} {v}
     (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I cY Y S)
     (hi : M.mem i Ω) (succ : M.SuccessorOf (v 7) i)
@@ -258,7 +258,7 @@ theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 1
   have sn : N.SuccessorOf n i₀ := (image_successor_iff_l (ZF.modelsKP native) hZF.1 Subtype.val inj full).mpr succ
   obtain_dep ⟨κ,δ,V,smallAlphabet,alphabet,uncountable,below,woodin,rank,letters,bound⟩ :=
     sequence.successor_l J native hw hi₀ sn
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native J sequence.function sequence.domain
+  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
   have fa : N.IsSetFunctionFromTo J A ω W := ⟨sequence.function,sequence.domain,fun k hk => by
     obtain ⟨α,edge⟩ := (sequence.domain k).mp hk
     exact ⟨α,(range α).mpr ⟨k,edge⟩,edge⟩⟩
@@ -329,7 +329,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 零历史及当前完整枚举都由帧本身构造，供首轮初始化。 -/
-theorem Ab_frame_d.birth_zero_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_frame_d.birth_zero_l {Ω cY Y} {v}
     (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω) :
     ∃ t E e B, (∀ a, ¬ M.mem a t) ∧ Ab_birth_d I Ω (v 1) (v 2) (v 5) (v 6) t E e B := by
   let N := smdl_structure_l I (R := v 2) h.model.1.2.1
@@ -346,8 +346,8 @@ theorem Ab_frame_d.birth_zero_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
   balance [ab_birth_zero_l, (product.order_l native), h.model, h.transitive, h.count]
 
 /-- 任务来自指定出生编号的当前像；有限块由真实前缀泛型选择。 -/
-theorem Ab_frame_d.scheduled_l {Ω cY Y t E e B k : M.Domain} {v : Fin 14 → M.Domain}
-    (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω)
+theoremₛ Ab_frame_d.scheduled_l {Ω cY Y t E e B k} {v}
+    (h hΩ)
     (birth : Ab_birth_d I Ω (v 1) (v 2) (v 5) (v 6) t E e B) (bound : M.MemberSubset k t) :
     ∃ D m d, Ab_pick_d I Ω t B e k D ∧ Ab_task_d I Ω v D m d ∧ M.mem (v 7) m := by
   obtain_dep ⟨D,inside,letter,pick⟩ := birth.pick_l hZF hΩ bound
@@ -365,7 +365,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一原任务、出生表和返回图共同推进，旧游标在新出生深度内严格有界。 -/
-theorem Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x} {v}
     (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I cY Y S)
     (birth : Ab_birth_d I Ω (v 1) (v 2) (v 5) (v 6) t E e B) (succ : M.SuccessorOf (v 7) t)
@@ -432,15 +432,15 @@ set_predicate Ab_queue_native_d / ab_queue_m (Ω cY Y v:14 t E e B k D m d) in M
     ee_test_succ(v[7] , t) ∧ k ∈ Ω ∧ k ⊆ t ∧ Ab_pick_d(Ω, t, B, e, k, D) ∧ ab_task_sat_l(Ω, v, D, m, d) ∧
     (esp_eq(v[7] , m) → k ∈ t ∧ d ∈ v[11])⟫
 
-@[simp] theorem ab_queue_closed_l {n} (Ω cY Y : Term n) (v : Fin 14 → Term n) (t E e B k D m d : Term n)
+@[simp] theoremₛ ab_queue_closed_l {n} (Ω cY Y : Term n) (v : Fin 14 → Term n) (t E e B k D m d : Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (ht : t.freeSupport = []) (hE : E.freeSupport = []) (he : e.freeSupport = []) (hB : B.freeSupport = [])
     (hk : k.freeSupport = []) (hD : D.freeSupport = []) (hm : m.freeSupport = []) (hd : d.freeSupport = []) :
     (ab_queue_m Ω cY Y v t E e B k D m d).FreeClosed := by
   simp -implicitDefEqProofs [ab_queue_m,Definitional.Formula.FreeClosed,hΩ,hcY,hY,hv,ht,hE,he,hB,hk,hD,hm,hd]
 
-theorem ab_queue_sat_l (hE : Extensional M) {n} (ρ : Env M n)
-    (Ω cY Y : Term n) (v : Fin 14 → Term n) (t E e B k D m d : Term n) :
+theoremₛ ab_queue_sat_l (hE : Extensional M) .. (ρ : Env M n)
+    (Ω cY Y v t E e B k D m d) :
     Formula.satisfies ρ (ab_queue_m Ω cY Y v t E e B k D m d) ↔
       Ab_queue_d I (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (fun i => (v i).eval ρ)
         (t.eval ρ) (E.eval ρ) (e.eval ρ) (B.eval ρ) (k.eval ρ) (D.eval ρ) (m.eval ρ) (d.eval ρ) := by
@@ -462,16 +462,13 @@ set_predicate Ab_work_native_d / ab_work_m (Ω v:14 t B e k D m d k' D' m' d') i
   ⟪k' ∈ Ω ∧ k' ⊆ t ∧ Ab_pick_d(Ω, t, B, e, k', D') ∧ ab_task_sat_l(Ω, v, D', m', d') ∧ v[7] ∈ m' ∧ ((v[7] ∈ m ∧ esp_eq(k', k) ∧ esp_eq(D', D) ∧ esp_eq(m', m) ∧ esp_eq(d', d)) ∨
     (esp_eq(v[7] ,m) ∧ ee_test_succ(k', k)))⟫
 
-@[simp] theorem ab_work_closed_l {n} (Ω : Term n) (v : Fin 14 → Term n) (t B e k D m d k' D' m' d' : Term n)
-    (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
-    (ht : t.freeSupport = []) (hB : B.freeSupport = []) (he : e.freeSupport = []) (hk : k.freeSupport = [])
-    (hD : D.freeSupport = []) (hm : m.freeSupport = []) (hd : d.freeSupport = []) (hk' : k'.freeSupport = [])
+@[simp] theoremₛ ab_work_closed_l .. (Ω v) (t B e k D m d k' D' m' d' : Term n)
+    (hΩ hv ht hB he hk hD hm hd) (hk' : k'.freeSupport = [])
     (hD' : D'.freeSupport = []) (hm' : m'.freeSupport = []) (hd' : d'.freeSupport = []) :
     (ab_work_m Ω v t B e k D m d k' D' m' d').FreeClosed := by
   simp -implicitDefEqProofs [ab_work_m,Definitional.Formula.FreeClosed,hΩ,hv,ht,hB,he,hk,hD,hm,hd,hk',hD',hm',hd']
 
-theorem ab_work_sat_l (hE : Extensional M) {n} (ρ : Env M n)
-    (Ω : Term n) (v : Fin 14 → Term n) (t B e k D m d k' D' m' d' : Term n) :
+theoremₛ ab_work_sat_l (hE) .. (ρ Ω v t B e k D m d k' D' m' d') :
     Formula.satisfies ρ (ab_work_m Ω v t B e k D m d k' D' m' d') ↔
       Ab_work_d I (Ω.eval ρ) (fun i => (v i).eval ρ) (t.eval ρ) (B.eval ρ) (e.eval ρ) (k.eval ρ)
         (D.eval ρ) (m.eval ρ) (d.eval ρ) (k'.eval ρ) (D'.eval ρ) (m'.eval ρ) (d'.eval ρ) := by
@@ -483,7 +480,7 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 首帧立即带上真实任务，并打包为二十二项背景集合记录。 -/
-theorem Ab_frame_d.queue_zero_l {Ω cY Y o : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_frame_d.queue_zero_l {Ω cY Y o} {v}
     (h : Ab_frame_d J Ω cY Y v) (hΩ : M.IsOmega Ω) (empty : ∀ a, ¬ M.mem a o)
     (succ : M.SuccessorOf (v 7) o) :
     ∃ E e B D m d r, Ab_queue_d J Ω cY Y v o E e B o D m d ∧ M.mem (v 7) m ∧
@@ -498,8 +495,8 @@ theorem Ab_frame_d.queue_zero_l {Ω cY Y o : M.Domain} {v : Fin 14 → M.Domain}
     fun eq => (KP.mem_irrefl_d (ZF.modelsKP hZF) m (eq ▸ active)).elim⟩,active,tuple⟩
 
 /-- 当前状态总有下一项可服务；完成分支由已证明的严格游标余量支持。 -/
-theorem Ab_queue_d.work_l {Ω cY Y t E e B k D m d : M.Domain} {v : Fin 14 → M.Domain}
-    (h : Ab_queue_d J Ω cY Y v t E e B k D m d) (hΩ : M.IsOmega Ω) :
+theoremₛ Ab_queue_d.work_l {Ω cY Y t E e B k D m d} {v}
+    (h : Ab_queue_d J Ω cY Y v t E e B k D m d) (hΩ) :
     ∃ k' D' m' d', Ab_work_d J Ω v t B e k D m d k' D' m' d' := by
   classical
   by_cases done : v 7 = m
@@ -559,7 +556,7 @@ set_predicate Ab_step_native_d / ab_step_m (Ω v:14 v':14 t E e B k D m d E' B' 
     esp_entry(v[8] , v[8] , j) ∧ (∀ q, q ∈ v[8] → esp_entry(q, q, j)) ∧ esp_entry(E, E', j) ∧
     (∀ p Z, esp_entry(p, Z, B') ↔ Td_depth_next_d(Ω, t, B, e, j, p, Z)) ∧ esp_eq(v'[13] , x)⟫
 
-@[simp] theorem ab_step_closed_l {n} (Ω : Term n) (v v' : Fin 14 → Term n)
+@[simp] theoremₛ ab_step_closed_l {n} (Ω : Term n) (v v' : Fin 14 → Term n)
     (t E e B k D m d E' B' k' D' m' d' j K x : Term n)
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hv' : ∀ i, (v' i).freeSupport = [])
     (ht : t.freeSupport = []) (hE : E.freeSupport = []) (he : e.freeSupport = []) (hB : B.freeSupport = [])
@@ -570,8 +567,7 @@ set_predicate Ab_step_native_d / ab_step_m (Ω v:14 v':14 t E e B k D m d E' B' 
     (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x).FreeClosed := by
   simp -implicitDefEqProofs [hΩ, hv, hv', ht, hE, he, hB, hk, hD, hm, hd, hE', hB', hk', hD', hm', hd', hj, hK, hx]
 
-theorem ab_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω : Term n) (v v' : Fin 14 → Term n)
-    (t E e B k D m d E' B' k' D' m' d' j K x : Term n) :
+theoremₛ ab_step_sat_l (hE : Extensional M) .. (ρ : Env M n) (Ω v v' t E e B k D m d E' B' k' D' m' d' j K x) :
     Formula.satisfies ρ (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x) ↔
       Ab_step_d I (Ω.eval ρ) (fun i => (v i).eval ρ) (fun i => (v' i).eval ρ)
         (t.eval ρ) (E.eval ρ) (e.eval ρ) (B.eval ρ) (k.eval ρ) (D.eval ρ) (m.eval ρ) (d.eval ρ)
@@ -590,7 +586,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 对每个实际状态和指定实数，总能构造保持全部队列不变量的实际后继。 -/
-theorem Ab_queue_d.step_l {Ω cY Y S θ t E e B k D m d x : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_queue_d.step_l {Ω cY Y S θ t E e B k D m d x} {v}
     (h : Ab_queue_d I Ω cY Y v t E e B k D m d) (hΩ : M.IsOmega Ω)
     (rank : V_d I θ Y) (target : Smem_d I cY Y S) (fx : Fn0_d Ω Ω x) :
     ∃ r : M.Domain, ∃ v' : Fin 14 → M.Domain, ∃ E' e' B' k' D' m' d' j K,

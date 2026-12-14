@@ -19,8 +19,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 目标共同层的配对闭包来自同一满图，不要求另外给出目标极限高度。 -/
-theorem Ic_common_d.pair_native_l
-    {X R Y S L l U V Γ t c d : M.Domain}
+theoremₛ Ic_common_d.pair_native_l
+    {X R Y S L l U V Γ t c d}
     (h : Ic_common_d I X R Y S L l U V Γ t)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP) :
@@ -63,11 +63,9 @@ theorem Ic_common_d.pair_native_l
     · exact (h.pred p.val q pq z.val).mpr ⟨y,(pair y₀).mpr (Or.inr rfl),yb⟩
 
 /-- 低查询域回收同一次 dcp 见证；全公式经实际共同切片同构传输。 -/
-private theorem Ic_common_d.elastic_native_l
-    {X R Y S L l U V Γ t c d w η C w' η' C' : M.Domain}
-    (h : Ic_common_d I X R Y S L l U V Γ t)
-    (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP)
+private theoremₛ Ic_common_d.elastic_native_l
+    {X R Y S L l U V Γ t c d w η C w' η' C'}
+    (h mx my hX)
     (hY : (smdl_structure_l I (R := S) my.2.1).Models KP)
     (cx : Tg_context_d I w X R η C) (cy : Tg_context_d I w' Y S η' C')
     (inside : ∀ x, Rd_entry_d x V S → Rd_entry_d x C' S)
@@ -137,21 +135,16 @@ private theorem Ic_common_d.elastic_native_l
     by balance [Iff.mpr, ee_elastic_absolute_l, ft.transitive]⟩
 
 /-- 十二个候选坐标保留同一共同图，语言与 dcp 均由实际源证书生产。 -/
-theorem Ic_common_d.candidate_native_l
-    {Ω b B R₀ c X R d Y S j k C₀ w₀ z₀ w z η C w' z' η' C' L l U V Γ t : M.Domain}
+theoremₛ Ic_common_d.candidate_native_l
+    {Ω b B R₀ c X R d Y S j k C₀ w₀ z₀ w z η C w' z' η' C' L l U V Γ t}
     (common : Ic_common_d I X R Y S L l U V Γ t)
-    (hΩ : M.IsOmega Ω) (mb : Smdl_d I b B R₀) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP)
-    (hY : (smdl_structure_l I (R := S) my.2.1).Models KP)
+    (hΩ : M.IsOmega Ω) (mb : Smdl_d I b B R₀) (mx my hX hY)
     (left : Smap_d I Ω b c B X j) (right : Smap_d I Ω b d B Y k) (ext : Rf_ext_d I B R₀)
     (root : Rr_layer_d I Ω B R₀ w₀ z₀) (source : Rr_layer_d I Ω X R w z)
     (target : Rr_layer_d I Ω Y S w' z')
-    (cx : Tg_context_d I w X R η C) (cy : Tg_context_d I w' Y S η' C')
+    (cx cy)
     (iC : Rd_entry_d C₀ C j) (iD : Rd_entry_d C₀ C' k)
-    (inside : ∀ x, Rd_entry_d x V S → Rd_entry_d x C' S)
-    (nc : Nonempty {x : (smdl_structure_l I (R := R) mx.2.1).Domain //
-      (smdl_structure_l I (R := R) mx.2.1).mem x ⟨C,cx.member⟩})
-    (ρ : Env (rt_model_l (M := smdl_structure_l I (R := R) mx.2.1) ⟨C,cx.member⟩ nc) 12)
+    (inside nc ρ)
     (hw : (ρ.bound 2).val.val = w) (hk : Rd_entry_d (ρ.bound 3).val.val U R)
     (hu : Rd_entry_d (ρ.bound 0).val.val U R) (valid : Formula.satisfies ρ tg_candidate0_m) :
     ∃ nd : Nonempty {x : (smdl_structure_l I (R := S) my.2.1).Domain //
@@ -212,7 +205,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_rigid_native_l {ω η C γ Z : M.Domain}
+theoremₛ tg_rigid_native_l {ω η C γ Z}
     (rankC : V_d I η C) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
     (kernel : Tg_kernel_d (rt_model_l C nc))
     (ρ : Env (rt_model_l C nc) 29) (χ ψ : Env (rt_model_l C nc) 12) (ε : Env (rt_model_l C nc) 7)
@@ -278,9 +271,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.continue_candidate_l
-    {Ω c₀ X₀ R₀ w₀ wcut z₀ C₀ γ₀ D₀ B₀ A₀ A c N R w z η C p d P S w' z' η' C' q
-      L l U V Γ g γ Vγ t γ' Vγ' t' : M.Domain}
+theoremₛ Ic_common_d.continue_candidate_l
+    {Ω c₀ X₀ R₀ w₀ wcut z₀ C₀ γ₀ D₀ B₀ A₀ A c N R w z η C p d P S w' z' η' C' q L l U V Γ g γ Vγ t γ' Vγ' t'}
     (common : Ic_common_d I N R P S L l U V Γ g)
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)

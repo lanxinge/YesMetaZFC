@@ -28,7 +28,7 @@ noncomputable def convention : Project.OrderedPairConvention where
       Project.Formula.extensionalEq_freeClosed_iff, hOutput, hLeft, hRight]
 
 /-- Project 编码公式与纯语言编码在同一模型对象上逐值一致。 -/
-theorem code_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ code_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {depth : Nat} (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) depth)
     (output left right : Project.Term depth) :
     Project.Formula.satisfies env (code output left right) ↔

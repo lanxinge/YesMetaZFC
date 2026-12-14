@@ -20,9 +20,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 司寇伦树的闭包图已登记好壳函数。沿分支塌缩同时读出
     固定的低秩段、原泛型和查询实数，随后应用同一好壳的正负根判定。 -/
-theorem cr_tree_sound_l {s : Bool}
-    {c X R u S L T E K Wₛ U J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z₀ W Y a b c' d' l r F A₀
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq x χ V D A α f t₀ : M.Domain}
+theoremₛ cr_tree_sound_l {s}
+    {c X R u S L T E K Wₛ U J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z₀ W Y a b c' d' l r F A₀ de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq x χ V D A α f t₀}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (ω P Q σ a₀ : (smdl_structure_l I (R := R) src.1.2.1).Domain) (cert : Zc_model_d I ω.val c X R)
     (hw : M.IsOmega ω.val) (ba : Baire_d I ω.val A) (sharp : Cr_sharp_club_d Z ω.val A α D)
@@ -132,7 +131,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 /-- 从地面的好壳函数直接构造实际初始树。原投影逐码正确，
     在每个指定小力迫的泛型商中，规范像的两个投影互斥且覆盖全部实数。
     原实数的分支沿截面秩反射回地面。 -/
-theorem cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ : M.Domain}
+theoremₛ cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ}
     (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (cert : Zc_model_d I ω c X R) (wx : M.mem ω X) (χx : M.mem χ X) (ax : M.mem α₀ X)
     (above : M.mem ω χ) (reg : M.IsRegularCardinal I χ) (str : M.IsStrongLimitCardinal I χ)
@@ -172,14 +171,14 @@ theorem cr_initial_signed_l {ω χ α₀ X c R V D A α f T ν Vν P Q θ Uθ : 
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ e => Subtype.ext e
   have nf := smem_full_l I src tr
   have O₀ : Cond_order_d N p q p := image_cond_order_reflect_l (ZF.modelsKP native) Z.1 Subtype.val ni nf O
-  obtain ⟨σ,empty⟩ := KP.exists_empty (ZF.modelsKP native)
+  obtainₛ σ, empty := ⟪∅[N]⟫
   have name := name_empty_l N (KP.exists_pair (ZF.modelsKP native)) p σ empty
   obtain_dep ⟨u,C,S,L,E,K,ssk⟩ := ssk_exists_l I CM hw c src.1.2.1
   have eq : T = S := Z.1.eq_of_same_members T S (fun x => (fseq x).trans (ssk.params x).symm)
   obtain_dep ⟨K',label,ssk',tL,op⟩ := ssk.reserve_l CM hw src.1 (eq ▸ fn)
   obtain_dep ⟨Wₛ,D₀,J₀,Ys,ds,hs,Fs,As,sh⟩ := ssk'.tree_l Z hw src.1
   obtain_dep ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l Z hw X P Q
-  obtain_dep ⟨B,fb,read⟩ := ZF.exists_constantFunction Z I (source := ω) χx
+  obtainₛ B, fb, read := ⟪ω ↦ χ⟫ using I via χx
   obtain_dep ⟨C₀,params,vC,σC,aC,register,Z₀,W,Y₀,b,d,e,h,l,r,F₀,A₀,joint,
     de,df,Zn,Wn,H,an,bn,cn,dn,ln,rn,Y,dx,dh,F,An,link,positive,negative,pos,neg⟩ :=
     qs_context_l Z cr_tree_root_closed_l hw sh gn p.property q.property vX σ.property ax
@@ -292,8 +291,8 @@ noncomputable abbrev Cr_collapse_trees_d {ω : M.Domain} (hw : M.IsOmega ω) (η
 /-- 指定坍缩的两棵树、用于构造它们的好壳数据都在单塔高度以下，共用同一带全内部长度项秩的地面决定集。
     覆盖断言下传到原序列第一枚 Woodin 的秩模型。若坍缩高度也是 Woodin，
     同一对树的原像及共用的小滤子进入泛型化的固定可数源。 -/
-theorem cr_collapse_trees_l {ω η o κ δ ζ m : M.Domain}
-    (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
+theoremₛ cr_collapse_trees_l {ω η o κ δ ζ m}
+    (hw) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
     (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
     (meas : Measurable_d I m) (acc : Acc M.mem m)
     (δκ : M.mem δ κ) (wd : Woodin_d I δ) (ζδ : M.mem ζ δ) :
@@ -359,10 +358,10 @@ theorem cr_collapse_trees_l {ω η o κ δ ζ m : M.Domain}
 
 /-- 从指定坍缩高度上方的同一个 Woodin 极限选择塔高和原序列。
     全部序列坐标的上界和首项的实际图条目随两棵原树一起交付。 -/
-theorem cr_collapse_trees_limit_l {ω Λ ζ m : M.Domain}
-    (hw : M.IsOmega ω) (hΛ : M.IsOrdinal Λ)
+theoremₛ cr_collapse_trees_limit_l {ω Λ ζ m}
+    (hw) (hΛ : M.IsOrdinal Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
-    (ζΛ : M.mem ζ Λ) (Λm : M.mem Λ m) (meas : Measurable_d I m) (acc : Acc M.mem m) :
+    (ζΛ : M.mem ζ Λ) (Λm : M.mem Λ m) (meas acc) :
     ∃ δ η o κ, Woodin_d I δ ∧ M.mem ζ δ ∧ M.mem δ Λ ∧
       Wd_sequence_d I ω η ∧ (∀ x, ¬ M.mem x o) ∧ Rd_entry_d o κ η ∧
       M.mem δ κ ∧ (∀ i a, Rd_entry_d i a η → M.mem a Λ) ∧

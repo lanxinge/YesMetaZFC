@@ -11,27 +11,25 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_real_mark_l (Z : M.Models ZF) {D X U G p C T Y F V f y : M.Domain}
+theoremₛ dj_real_mark_l (Z : M.Models ZF) {D X U G p C T Y F V f y}
     (hU : Sf_ultra_d X D U) (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
     (hF : Wc_iso_d C T Y F) (pred : Dj_collapse_pred_d U p F Y V) (rep : Dj_real_rep_d p F f y) :
     M.mem y V ↔ Dj_mark_rep_d U f := by
   obtain_dep ⟨q, hq, hqy⟩ := rep
   exact (dj_collapse_mark_l hF pred hqy).trans (dj_mark_class_rep_l Z hU.base h hq)
 
-theorem dj_real_const_mark_l (Z : M.Models ZF) {D X U G p C T Y F V x y : M.Domain}
-    (hU : Sf_ultra_d X D U) (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
-    (hF : Wc_iso_d C T Y F) (pred : Dj_collapse_pred_d U p F Y V)
+theoremₛ dj_real_const_mark_l (Z) {D X U G p C T Y F V x y}
+    (hU h hF pred)
     (hx : M.mem x X) (rep : Dj_real_const_d D p F x y) : M.mem y V ↔ M.mem x U := by
   obtain_dep ⟨q, hq, hqy⟩ := rep
   exact (dj_collapse_mark_l hF pred hqy).trans (dj_mark_const_l Z hU h hx hq)
 
 /-- 在常值界内，测度谓词与原层谓词迹的常值像一致。 -/
-theorem dj_real_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F V B W P Q y : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
+theoremₛ dj_real_trace_l (Z) {U a X D R c G p C T Y F V B W P Q y}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    (pred : Dj_collapse_pred_d U p F Y V)
+    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF pred)
     (hB : Dj_real_const_d D p F B W) (hP : Dj_real_const_d D p F P Q)
     (cut : Ra_cut_d U B P) (hy : M.mem y W) : M.mem y V ↔ M.mem y Q := by
   have hB' := hB
@@ -57,12 +55,10 @@ theorem dj_real_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F V B W P Q y :
     exact ⟨A, hA, fun i hi => (ha i hi).imp fun v hv => ⟨(cut.1 v hv.1).2, hv.2⟩⟩
 
 /-- 原谓词任一内部子集的常值像都包含于新谓词。 -/
-theorem dj_real_mark_sup_l (Z : M.Models ZF) {U a X D R c G p C T Y F V P Q : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_mark_sup_l (Z) {U a X D R c G p C T Y F V P Q}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    (pred : Dj_collapse_pred_d U p F Y V) (hP : Dj_real_const_d D p F P Q)
+    (hr hF pred hP)
     (sub : M.MemberSubset P U) : M.MemberSubset Q V := by
   intro y hy
   have hQ : M.mem Q Y := by
@@ -77,14 +73,13 @@ variable (k : Rd_sym) (K : M.Models KP) in
 private set_predicate Dj_rud_pool_d / dj_rud_pool_m (B E) in M using K satisfies dj_rud_pool_read_l :=
   ⟪∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, ∃ v ∈ E, rd_graph_sat_l[k] (x, y, z, v)⟫
 
-private theorem dj_rud_pool_delta_l (k : Rd_sym) {n} (B E : Term n) : (dj_rud_pool_m k B E).IsDelta0 :=
+private theoremₛ dj_rud_pool_delta_l (k : Rd_sym) {n} (B E : Term n) : (dj_rud_pool_m k B E).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.existsMem _ (rd_graph_delta_l ..))))
 
-theorem dj_real_rud_closed_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_rud_closed_l (Z) {U a X D R c G p C T Y F}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F) :
+    (hr hF) :
     Rd_closed_d Y := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -111,12 +106,10 @@ theorem dj_real_rud_closed_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Doma
     x (all 0) y (all 1) z (all 2)
   exact rd_fun_unique_l Z.1 hv' hw ▸ hF.transitive Q hQ v hv
 
-theorem dj_real_ra_closed_l (Z : M.Models ZF) {U a X D R c G p C T Y F V : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_ra_closed_l (Z) {U a X D R c G p C T Y F V}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    (pred : Dj_collapse_pred_d U p F Y V) : Ra_closed_d V Y := by
+    (hr hF pred) : Ra_closed_d V Y := by
   let k := ZF.modelsKP Z
   have cl := ja_value_closed_l (ZF.models_kpi_l Z) oa hX
   have ry := dj_real_rud_closed_l Z oa hX hD hU hG h hr hF

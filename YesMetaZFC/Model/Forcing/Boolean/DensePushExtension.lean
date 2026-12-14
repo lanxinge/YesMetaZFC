@@ -12,8 +12,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
-theorem Dmap_d.pull_push_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F)
-    (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w) {G : M.Domain → Prop}
+theoremₛ Dmap_d.pull_push_l {P R z Q S w F} (h : Dmap_d P R z Q S w F)
+    (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w) {G}
     (generic : Generic_d M P R z G) : Pull_generic_d M F (Push_generic_d Q S F G) = G := by
   funext p
   apply propext
@@ -32,9 +32,8 @@ theorem Dmap_d.pull_push_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F)
     have hx := (h.domain p x px).2.1
     exact_pack ⟨x,px,hx,p,x,gp,px,L.refl x hx⟩
 
-theorem Dmap_d.push_extension_l {P R z Q S w F a : M.Domain} (h : Dmap_d P R z Q S w F)
-    (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w) (ha : M.mem a Q)
-    (top : ∀ q, M.mem q Q → Entry_d M q a S) {G : M.Domain → Prop} (generic : Generic_d M P R z G) :
+theoremₛ Dmap_d.push_extension_l {P R z Q S w F a} (h O L) (ha : M.mem a Q)
+    (top : ∀ q, M.mem q Q → Entry_d M q a S) {G} (generic) :
     Generic_d M Q S w (Push_generic_d Q S F G) ∧
       Miso_over_d (Internal.extension_l M hZF P R z G) (Internal.extension_l M hZF Q S w (Push_generic_d Q S F G))
         (Gval_d M P R z G) (Gval_d M Q S w (Push_generic_d Q S F G)) := by

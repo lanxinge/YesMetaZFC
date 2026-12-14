@@ -15,8 +15,8 @@ variable {M : Structure.{u}} {E : Structure.{v}}
 noncomputable def Cr_ordinal_cover_d (e : M.Domain → E.Domain) : Prop :=
   ∀ α, E.IsOrdinal α → ∃ β, M.IsOrdinal β ∧ e β = α
 
-theorem cr_ordinal_cover_l (z : M.Models ZF) {B T b : M.Domain} (O : Cond_order_d M B T b)
-    {G : M.Domain → Prop} (g : Generic_d M B T b G)
+theoremₛ cr_ordinal_cover_l (z : M.Models ZF) {B T b} (O : Cond_order_d M B T b)
+    {G} (g : Generic_d M B T b G)
     (e : M.Domain → (extension_l M z B T b G).Domain) (eg : ∀ a, Gval_d M B T b G a (e a)) :
     Cr_ordinal_cover_d e := by
   obtain_dep ⟨p,hp⟩ := g.inhabited
@@ -40,10 +40,10 @@ noncomputable def Cr_sharp_external_d (e : M.Domain → E.Domain) (ω A : U.Doma
 
 /-- 同一个 SH32 蓝图的秩界在 V[H] 内产生。地面序数的外部可达性已足够，不要求
     整个共同外扩张外部良基，外层也不必保留原可测基数的不可数性。 -/
-theorem cr_long_outer_l (zM : M.Models ZF) (zE : E.Models ZF)
-    {B T b : M.Domain} (O : Cond_order_d M B T b) {g : M.Domain → Prop}
+theoremₛ cr_long_outer_l (zM : M.Models ZF) (zE : E.Models ZF)
+    .. (O) {g}
     (gen : Generic_d M B T b g) (zU : (extension_l M zM B T b g).Models ZFC)
-    {S V c : E.Domain} (OE : Cond_order_d E S V c) {s : E.Domain → Prop}
+    {S V c} (OE : Cond_order_d E S V c) {s}
     (outer : Generic_d E S V c s)
     (e : M.Domain → E.Domain) (j : E.Domain → (extension_l E zE S V c s).Domain)
     (jg : ∀ a, Gval_d E S V c s a (j a))
@@ -55,7 +55,7 @@ theorem cr_long_outer_l (zM : M.Models ZF) (zE : E.Models ZF)
       ∃ y, (extension_l M zM B T b g).mem y a ∧ l y = x)
     (fix : ∀ a, Acc M.mem a → l (k a) = j (e a))
     (cover : Cr_ordinal_cover_d e) (wf : ∀ a, M.IsOrdinal a → Acc M.mem a)
-    {ω A : (extension_l M zM B T b g).Domain} {D : (extension_l E zE S V c s).Domain}
+    {ω A} {D}
     (long : Cr_long_d zU ω A (fun a => (extension_l E zE S V c s).mem (l a) D)) :
     Cr_outer_long_d zU ω A l D := by
   let U := extension_l M zM B T b g
@@ -122,7 +122,7 @@ noncomputable def Cr_sharp_common_maps_d {F : Structure} {V : Structure} (e : M.
   ∀ a, M.mem a W → l (k a) = j (e a)
 
 /-- 从实际共同模型内部选择比较高度，保留原 B_N 和原全乘积的 sharp。 -/
-theorem cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
+theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {Ht : E.Domain} (hits : ∀ x, E.mem x Ht ↔ ∃ p, G p ∧ e p = x)
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)

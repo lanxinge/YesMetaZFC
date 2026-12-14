@@ -17,7 +17,7 @@ noncomputable abbrev co_prepared_rep_m : Formula 1 2 :=
   .conj (co_prepared_representatives_m (.bound 0) (.bound 1))
     (.existsE (.conj (Formula.isOmega .newest) (kh_cover_closed_m .newest (.bound 2))))
 
-theorem co_prepared_rep_closed_l : co_prepared_rep_m.FreeClosed :=
+theoremₛ co_prepared_rep_closed_l : co_prepared_rep_m.FreeClosed :=
   ⟨co_prepared_representatives_m_freeClosed _ _ rfl rfl,
     Formula.isOmega_freeClosed _ rfl,kh_cover_closed_syntax_l _ _ rfl rfl⟩
 
@@ -34,7 +34,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大壳中同时力迫正则截面的代表函数与可数传递覆盖闭性。
     两种证书均在规范名称的同一真实值域中取得，有界检验沿传递包含绝对。 -/
-theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hH : H_d I θ H) (src : Smem_d I c H S)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (kχ : M.mem κ χ) (hC : H_d I χ C)
     {Q R z b s t : (smdl_structure_l I (R := S) src.1.2.1).Domain}
@@ -75,7 +75,7 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
     let ζ : Env L 2 := ⟨Fin.cases k (fun _ => C),fun _ => k⟩
     have trY := ng_transitive_l O ZN g tr get
     have kC := ZF.h_ordinal_l J ZE reg'.isLimitOrdinal layer kE
-    obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection ZE J (ξ.bound 1)
+    obtainₛ id, ii := ⟪idₛ(ξ.bound 1)⟫ using J
     have rep : Formula.satisfies ζ (co_prepared_representatives_m (.bound 0) (.bound 1)) :=
       (co_prepared_representatives_sat_l (rt_model_ext_l ZE.1 trY ny) ζ (.bound 0) (.bound 1)).mpr fun F fn => by
         let env : Env L 3 := ζ.push F
@@ -111,8 +111,7 @@ theorem co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOmega
     (Fin.cases ns (fun _ => ct.1)) native
 
 /-- 规范名称所用的成员检验沿原大壳的实际包含绝对。 -/
-theorem co_slice_ng_image_l {ω θ H c S : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hH : H_d I θ H) (src : Smem_d I c H S)
+theoremₛ co_slice_ng_image_l {ω θ H c S : M.Domain} (hw lim wθ hH src)
     {Q C t : (smdl_structure_l I (R := S) src.1.2.1).Domain} (ct : Ng_name_d _ Q C t) :
     Ng_name_d M Q.val C.val t.val := by
   let L := smdl_structure_l I (R := S) src.1.2.1
@@ -132,11 +131,9 @@ theorem co_slice_ng_image_l {ω θ H c S : M.Domain} (hw : M.IsOmega ω)
       ⟨(smem_member_l I src.1 src.2 a C).mpr sC,(named a).mpr ns,(smem_member_l I src.1 src.2 b Q).mpr pQ⟩)
 
 /-- 把规范小壳名称和临界检查名沿同一条回嵌运送，在实际泛型下读取两种截面闭性。 -/
-theorem co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z' : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hH : H_d I θ H)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (kχ : M.mem κ χ) (hC : H_d I χ C)
+theoremₛ co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z'} (hw lim wθ hH reg wχ kχ hC)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H f)
-    {Q R z b t a k : (smdl_structure_l I (R := T) src.1.2.1).Domain}
+    {Q R z b t a k}
     (qf : Rd_entry_d Q.val Q' f) (rf : Rd_entry_d R.val R' f) (zf : Rd_entry_d z.val z' f)
     (af : Rd_entry_d a.val C f) (kf : Rd_entry_d k.val κ f)
     (O' : Cond_order_d M Q' R' z') (qC : M.mem Q' C)
@@ -145,7 +142,7 @@ theorem co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z' : M.Dom
     (sep : Sep_schema_d (smdl_structure_l I (R := T) src.1.2.1))
     (wf : _root_.WellFounded (smdl_structure_l I (R := T) src.1.2.1).mem)
     (O : Cond_order_d (smdl_structure_l I (R := T) src.1.2.1) Q R z)
-    {G : (smdl_structure_l I (R := T) src.1.2.1).Domain → Prop}
+    {G}
     (g : Generic_d (smdl_structure_l I (R := T) src.1.2.1) Q R z G) (bg : G b) :
     let L := smdl_structure_l I (R := T) src.1.2.1
     let E := ext_structure_l (il_weak_names_l kp wf Q) G

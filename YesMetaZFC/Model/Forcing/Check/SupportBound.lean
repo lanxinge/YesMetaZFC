@@ -7,7 +7,7 @@ import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.SetTheory.Card.InfiniteBound
 import YesMetaZFC.SetTheory.Card.PowerBound
 import YesMetaZFC.SetTheory.Card.OrdinalImage
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 规范名称递归的存在性与唯一性
 
@@ -30,7 +30,7 @@ end
 
 
 /-- 唯一性只使用实际公式的成员归纳与外延性。 -/
-theorem check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domain) :
+theoremₛ check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domain) :
     ∀ s t, Check_d M b x s → Check_d M b x t → s = t := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   let φ : UnarySchema 1 := { code := closedₛ ck_unique_m (.bound 1) (.bound 0) }
@@ -55,7 +55,7 @@ theorem check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domain) 
   exact hE.eq_of_same_members s t (fun p => ⟨hf hF hG hs ht p, hf hG hF ht hs p⟩)
 
 /-- 规范名称的成员递归式，不再向调用者暴露部分递归图。 -/
-theorem check_mem_l (hE : Extensional M) (hI : Mem_ind_d M)
+theoremₛ check_mem_l (hE hI)
     {b x t} (h : Check_d M b x t) (p : M.Domain) :
     M.mem p t ↔ ∃ y s, M.mem y x ∧ Check_d M b y s ∧ KPair_d M p s b := by
   obtain_dep ⟨F, hF, ht⟩ := h
@@ -69,7 +69,7 @@ theorem check_mem_l (hE : Extensional M) (hI : Mem_ind_d M)
     exact ((hF.2 x t ht).2 p).mpr ⟨y, a, hy, ha, he ▸ hp⟩
 
 /-- 相容性由唯一性定理给出，因此任意内部集合族的递归图可以直接取并。 -/
-theorem check_union_l (hE : Extensional M) (hI : Mem_ind_d M)
+theoremₛ check_union_l (hE hI)
     {b C F} (hC : ∀ G, M.mem G C → Check_graph_d M b G) (hF : M.IsUnionOf F C) :
     Check_graph_d M b F := by
   constructor
@@ -95,7 +95,7 @@ theorem check_union_l (hE : Extensional M) (hI : Mem_ind_d M)
         exact ((hg.2 x t ht).2 p).mpr ⟨y, a, hy, ha, he ▸ hp⟩
 
 /-- 向部分解加入下一递归值；即使输入已在旧定义域中，也由外延性保证相容。 -/
-theorem check_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
+theoremₛ check_adjoin_l (hE hI)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) (hU : ∀ F, ∃ S, M.IsUnionOf S F)
     {b F x t} (hF : Check_graph_d M b F) (ht : Check_step_d M b F x t) : Check_d M b x t := by
   obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l M hE hP).total x t
@@ -137,8 +137,8 @@ theorem check_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
     · exact hstep ht
 
 /-- 模型内收集前驱图并添加新根；不存在外部递归结果的隐式回填。 -/
-theorem check_exists_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (O : Check_ops_d M) (b x : M.Domain) : ∃ t, Check_d M b x t := by
+theoremₛ check_exists_l (hE hI)
+    (O : Check_ops_d M) (b x) : ∃ t, Check_d M b x t := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   let φ : UnarySchema 1 := { code := closedₛ .existsE (check_m (.bound 2) (.bound 1) .newest) }
   have hφ x : φ.denote ρ x ↔ ∃ t, Check_d M b x t := by
@@ -163,8 +163,8 @@ theorem check_exists_l (hE : Extensional M) (hI : Mem_ind_d M)
   exact ⟨t, check_adjoin_l M hE hI O.pair O.union hf ⟨hd, ht⟩⟩
 
 /-- 部分递归图的值域就是内部名称支撑，无需再次进行递归或收集。 -/
-theorem check_name_l (hR : ∀ F, ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F)
-    {B b x t} (hb : M.mem b B) (h : Check_d M b x t) : Name_d M B t := by
+theoremₛ check_name_l (hR : ∀ F, ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F)
+    {B b x t} (hb : M.mem b B) (h) : Name_d M B t := by
   obtain_dep ⟨F, hF, ht⟩ := h
   obtain_dep ⟨S, hS⟩ := hR F
   refine ⟨S, (hS t).mpr ⟨x, ht⟩, ?_⟩
@@ -173,8 +173,7 @@ theorem check_name_l (hR : ∀ F, ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x
   obtain_dep ⟨z, a, _, ha, hp⟩ := ((hF.2 y s hy).2 p).mp hp
   exact ⟨a, b, hp, (hS a).mpr ⟨z, ha⟩, hb⟩
 
-theorem check_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (hP : ∀ a b, ∃ p, Pair_d M p a b) {b x t} (h : Check_d M b x t) (s c : M.Domain) :
+theoremₛ check_entry_l (hE hI hP) .. (h) (s c : M.Domain) :
     Entry_d M s c t ↔ c = b ∧ ∃ y, M.mem y x ∧ Check_d M b y s := by
   constructor
   · rintro ⟨p, hp, hpt⟩
@@ -195,8 +194,7 @@ end
 
 
 /-- 规范名称忠实区分地模型对象；仍只消费内部公式归纳。 -/
-theorem check_injective_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (hP : ∀ a b, ∃ p, Pair_d M p a b) (b x : M.Domain) :
+theoremₛ check_injective_l (hE hI hP b x) :
     ∀ y t, Check_d M b x t → Check_d M b y t → x = y := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   let φ : UnarySchema 1 := { code := closedₛ injective_m (.bound 1) (.bound 0) }
@@ -226,8 +224,7 @@ theorem check_injective_l (hE : Extensional M) (hI : Mem_ind_d M)
     exact ((hφ w).mp (ih w hw) z s hs' hs) ▸ hw
 
 /-- 地模型隶属恰好对应规范名称中的带权成员。 -/
-theorem check_mem_iff_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (hP : ∀ a b, ∃ p, Pair_d M p a b) {b x y s t}
+theoremₛ check_mem_iff_l (hE hI hP) {b x y s t}
     (hs : Check_d M b x s) (ht : Check_d M b y t) : Entry_d M s b t ↔ M.mem x y := by
   constructor
   · intro h
@@ -248,7 +245,7 @@ open SetTheory SmallGraph Boolean
 universe u v
 variable (M : SetTheory.Structure.{u})
 
-theorem check_val_l (hE : Extensional M) (hI : Mem_ind_d M)
+theoremₛ check_val_l (hE : Extensional M) (hI : Mem_ind_d M)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) {B b x t : M.Domain}
     {G : WF_graph.{v}} {H : BV_graph.{v, u} M.Domain}
     (hx : Ground_rep_d M x G) (ht : Check_d M b x t) (hH : Rep_d M B t H)
@@ -272,11 +269,10 @@ theorem check_val_l (hE : Extensional M) (hI : Mem_ind_d M)
     exact ⟨a', ⟨ha, hav.symm ▸ hb⟩, show Check_d M b (c z') (d a') from had.symm ▸ hs⟩
 
 /-- 同一内部规范名称对所有接受 b 的条件谓词都还原同一个地模型对象。 -/
-theorem check_val_exists_l (hE : Extensional M) (hI : Mem_ind_d M)
-    (hP : ∀ a b, ∃ p, Pair_d M p a b)
+theoremₛ check_val_exists_l (hE hI hP)
     (hR : ∀ F, ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F)
     (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
-    {B b x t : M.Domain} (hb : M.mem b B) (ht : Check_d M b x t)
+    {B b x t : M.Domain} (hb : M.mem b B) (ht)
     {y : SG_set.{v}} (hy : Ground_d M x y) :
     ∀ U : M.Domain → Prop, U b → Val_d M B U t y := by
   obtain ⟨G, hG, rfl⟩ := hy
@@ -291,58 +287,51 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable (M : SetTheory.Structure.{u})
 
-theorem check_ops_l (hZF : M.Models ZF) : Check_ops_d M :=
+theoremₛ check_ops_l (hZF : M.Models ZF) : Check_ops_d M :=
   ck_ops_weak_l (ZF.modelsKP hZF) (ZF.separates_l hZF)
 
 /-- 有序对右坐标在二重并集中，以实际值域公式分离即可。 -/
-theorem check_range_sep_l (kp : M.Models KP) (sep : Sep_schema_d M) (F : M.Domain) :
+theoremₛ check_range_sep_l (kp : M.Models KP) (sep : Sep_schema_d M) (F : M.Domain) :
     ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F := by
-  obtain_dep ⟨A, hA⟩ := KP.exists_union kp F
-  obtain_dep ⟨D, hD⟩ := KP.exists_union kp A
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 1) (.bound 2)) }
-  obtain_dep ⟨S, hS⟩ := sep φ ρ D
-  have hφ t : φ.denote ρ t ↔ ∃ x, Entry_d M x t F := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, entry_sat_l M kp.1,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_zero_push]
-    rfl
+  obtainₛ A, hA := ⟪⋃F⟫
+  obtainₛ D, hD := ⟪⋃A⟫
+  obtainₛ S, hS := ⟪t ∈ D | ∃ x, entry_sat_l(x, t, F)⟫ via sep
   refine ⟨S, fun t => (hS t).trans ?_⟩
   constructor
-  · exact fun h => (hφ t).mp h.2
+  · exact fun h => h.2
   · rintro ⟨x, p, hp, hpf⟩
     obtain_dep ⟨v, hv, htv⟩ := (kpair_union_l M hp t).mpr (Or.inr rfl)
     exact ⟨(hD t).mpr ⟨v, (hA v).mpr ⟨p, hpf, hv⟩, htv⟩,
-      (hφ t).mpr ⟨x, p, hp, hpf⟩⟩
+      ⟨x, p, hp, hpf⟩⟩
 
-theorem check_range_l (hZF : M.Models ZF) (F : M.Domain) :
+theoremₛ check_range_l (hZF F) :
     ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F := by
   balance [check_range_sep_l, ZF.modelsKP, ZF.separates_l]
 
-theorem check_ind_l (hZF : M.Models ZF) : Mem_ind_d M := by
+theoremₛ check_ind_l (hZF) : Mem_ind_d M := by
   balance [ZF.mem_ind_l, kpair_interpretation_l, hZF.1, KP.exists_pair, ZF.modelsKP]
 
 /-- 一次调用取得实际规范名称、闭支撑和唯一性。 -/
-theorem check_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) (ind : Mem_ind_d M)
-    {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
+theoremₛ check_weak_l (kp sep) (ind : Mem_ind_d M)
+    {B b} (hb : M.mem b B) (x : M.Domain) :
     ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t := by
   obtain_dep ⟨t, ht⟩ := check_exists_l M kp.1 ind (ck_ops_weak_l kp sep) b x
   exact ⟨t, ht, by balance [check_name_l, check_range_sep_l] ,
     fun s hs => check_unique_l M kp.1 ind b x s t hs ht⟩
 
-theorem check_ground_val_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.WellFounded M.mem)
-    {B b a s : M.Domain} {U : M.Domain → Prop} (hb : M.mem b B) (gb : U b) (h : Check_d M b a s) :
+theoremₛ check_ground_val_l (kp sep) (wf : _root_.WellFounded M.mem)
+    {B b a s} {U} (hb) (gb : U b) (h : Check_d M b a s) :
     Val_d M B U s (ground_map_l M wf a) := by
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   balance [check_val_exists_l, kp.1, KP.exists_pair, check_range_sep_l, ground_setlike_l, ground_map_rep_l]
 
-theorem zf_check_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
+theoremₛ zf_check_l (hZF) .. (hb x) :
     ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t := by
   balance [check_weak_l, ZF.modelsKP, ZF.separates_l, check_ind_l]
 
 /-- 同时构造地模型对象的实际小图解释和内部规范名称，并核验求值还原。 -/
-theorem zf_check_val_l (hZF : M.Models ZF) (hM : _root_.WellFounded M.mem)
-    (hL : Setlike_d.{u, v} M) {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
+theoremₛ zf_check_val_l (hZF) (hM : _root_.WellFounded M.mem)
+    (hL : Setlike_d.{u, v} M) .. (hb x) :
     ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∃ y : SmallGraph.SG_set.{v},
       Ground_d M x y ∧ ∀ U : M.Domain → Prop, U b → Val_d M B U t y := by
   obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF hb x
@@ -367,7 +356,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 /-- 两个基点下的规范名称在共同加强处相等；证书是共享闭支撑内的实际双模拟。 -/
-theorem check_force_bases_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ check_force_bases_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     {b c x s t p} (hb : M.mem b B) (hc : M.mem c B)
     (hs : Check_d M b x s) (ht : Check_d M c x t) (hp : M.mem p B)
     (hpb : Entry_d M p b R) (hpc : Entry_d M p c R) : Eq_force_d M B R z p s t := by
@@ -409,8 +398,8 @@ theorem check_force_bases_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     exact_pack ⟨q, a', b, below_refl_l O hq.1 hq.2.1, ha's, hqb, (he q a' a).mpr
       ⟨hq.1, (supp_entry_l M hS hsS ha's).1, (supp_entry_l M hS htS had).1, y, ha', ha, hqb, hqc⟩⟩
 
-theorem check_force_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    {b p x y s t} (hb : M.mem b B) (hs : Check_d M b x s) (ht : Check_d M b y t)
+theoremₛ check_force_reflect_l (O hZF)
+    {b p x y s t} (hb hs) (ht : Check_d M b y t)
     (hp : Below_d M B R z p b) (he : Eq_force_d M B R z p s t) : x = y := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
   let φ : UnarySchema 4 := {
@@ -467,12 +456,12 @@ open SetTheory SmallGraph
 universe u
 attribute [local implicit_reducible] sg_model Definitional.Project.FirstOrderSemantics.reduct
 
-theorem sg_mem_ind_l : Mem_ind_d sg_structure.{u} := by
+theoremₛ sg_mem_ind_l : Mem_ind_d sg_structure.{u} := by
   intro n φ ρ h x
   exact SG_set.mem_wf.induction x h
 
 /-- 所有操作直接由小图并合、收集与分离证明，无额外递归假设。 -/
-theorem sg_check_ops_l : Check_ops_d sg_structure.{u} where
+theoremₛ sg_check_ops_l : Check_ops_d sg_structure.{u} where
   pair := SG_set.pair
   union := SG_set.union
   collect b x h := by
@@ -499,7 +488,7 @@ theorem sg_check_ops_l : Check_ops_d sg_structure.{u} where
       have he := kpair_unique_l sg_structure sg_extensional ((hu y hy s a hs ha) ▸ hp) hqa
       exact_pack ⟨he.symm ▸ hq, y, hy, s, hs, hp⟩
 
-theorem sg_check_range_l (F : SG_set.{u}) :
+theoremₛ sg_check_range_l (F : SG_set.{u}) :
     ∃ S, ∀ t, sg_structure.mem t S ↔ ∃ x, Entry_d sg_structure x t F := by
   obtain_dep ⟨A, hA⟩ := SG_set.union F
   obtain_dep ⟨D, hD⟩ := SG_set.union A
@@ -512,7 +501,7 @@ theorem sg_check_range_l (F : SG_set.{u}) :
     exact ⟨(hD t).mpr ⟨v, (hA v).mpr ⟨p, hpf, hv⟩, htv⟩, x, p, hp, hpf⟩
 
 /-- 小图地模型的无权呈现解释为原对象本身。 -/
-theorem sg_ground_l (x : SG_set.{u}) : Ground_d sg_structure x x := by
+theoremₛ sg_ground_l (x : SG_set.{u}) : Ground_d sg_structure x x := by
   induction x using Quotient.inductionOn with
   | _ G =>
     refine ⟨G, ⟨fun a => SG_set.mk (G.at_node a), rfl, ?_, ?_⟩, rfl⟩
@@ -522,14 +511,14 @@ theorem sg_ground_l (x : SG_set.{u}) : Ground_d sg_structure x x := by
       obtain_dep ⟨a, ha, he⟩ := (SG_set.mem_mk (G.at_node d) y).mp hy
       exact ⟨a, ha, he.symm⟩
 
-theorem sg_check_val_l {B b x t : SG_set.{u}} (hb : b ∈ B)
+theoremₛ sg_check_val_l {B b x t : SG_set.{u}} (hb : b ∈ B)
     (ht : Check_d sg_structure b x t) (U : SG_set.{u} → Prop) (hU : U b) :
     Val_d sg_structure B U t x :=
   check_val_exists_l sg_structure sg_extensional sg_mem_ind_l SG_set.pair sg_check_range_l
     SG_set.mem_wf sg_setlike_l (B := B) (b := b) hb ht (sg_ground_l x) U hU
 
 /-- 原小图规范名称入口现在也走通用内部递归，并同时返回规范性与唯一性。 -/
-theorem sg_check_exists_l {B b : SG_set.{u}} (hb : b ∈ B) (x : SG_set.{u}) :
+theoremₛ sg_check_exists_l .. (hb x) :
     ∃ t, Check_d sg_structure b x t ∧ Name_d sg_structure B t ∧
       (∀ s, Check_d sg_structure b x s → s = t) ∧
       ∀ U : SG_set.{u} → Prop, U b → Val_d sg_structure B U t x := by
@@ -539,8 +528,7 @@ theorem sg_check_exists_l {B b : SG_set.{u}} (hb : b ∈ B) (x : SG_set.{u}) :
     sg_check_val_l hb ht⟩
 
 /-- 每个旧对象通过其实际内部规范名称进入解释扩张。 -/
-theorem sg_check_ext_l {B b : SG_set.{u}} (hb : b ∈ B)
-    (U : SG_set.{u} → Prop) (hU : U b) (x : SG_set.{u}) : Ext_l (sg_name_domain_l B) U x := by
+theoremₛ sg_check_ext_l .. (hb U hU x) : Ext_l (sg_name_domain_l B) U x := by
   obtain_dep ⟨t, _, _, _, hv⟩ := sg_check_exists_l hb x
   obtain_dep ⟨G, hG, he⟩ := hv U hU
   exact ⟨G, ⟨t, hG⟩, he⟩
@@ -558,21 +546,16 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Name_hull_d.check_bound_l {B b x a C S δ : M.Domain}
+theoremₛ Name_hull_d.check_bound_l {B b x a C S δ}
     (hull : Name_hull_d M B a a S) (check : Check_d M b x a) (hb : M.mem b B)
     (trans : M.TransitiveSet C) (hx : M.mem x C) (hδ : M.IsOrdinal δ)
     (small : M.CardinalLessOrEqual I C δ) : M.CardinalLessOrEqual I S δ := by
-  let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) (.bound 1) .newest }
-  have sat y t : φ.denote ρ y t ↔ Check_d M b y t := readₛ check_sat_l M hZF.1 ..
-  have total y (_ : M.mem y C) : ∃ t, φ.denote ρ y t := by
+  obtainₛ D, members, f, fn, values := ⟪y ∈ C ↦ t | Check_d(b, y, t)⟫ using I
+  case total =>
+    intro y _
     obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF hb y
-    exact ⟨t,(sat y t).mpr ht⟩
-  have unique y (_ : M.mem y C) s t (hs : φ.denote ρ y s) (ht : φ.denote ρ y t) : s = t :=
-    check_unique_l M hZF.1 (check_ind_l M hZF) b y s t ((sat y s).mp hs) ((sat y t).mp ht)
-  obtain_dep ⟨D,members⟩ := ZF.exists_functionalImageOn hZF φ ρ C total unique
-  obtain_dep ⟨f,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
-    (fun y t hy ht => (members t).mpr ⟨y,hy,ht⟩)
+    exact ⟨t,ht⟩
+  case unique => exact fun y _ s t hs ht => check_unique_l M hZF.1 (check_ind_l M hZF) b y s t hs ht
   have onto : M.IsSetSurjectiveOnto I f C D := by
     intro t ht
     obtain_dep ⟨y,hy,yt⟩ := (members t).mp ht
@@ -580,22 +563,21 @@ theorem Name_hull_d.check_bound_l {B b x a C S δ : M.Domain}
   have closed : Supp_d M B D := by
     intro t ht p hp
     obtain_dep ⟨y,hy,yt⟩ := (members t).mp ht
-    obtain_dep ⟨z,s,hz,zs,ps⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) ((sat y t).mp yt) p).mp hp
-    exact ⟨s,b,ps,(members s).mpr ⟨z,trans y hy z hz,(sat z s).mpr zs⟩,hb⟩
-  have ha := (members a).mpr ⟨x,hx,(sat x a).mpr check⟩
-  obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I (hull.least D ha ha closed)
+    obtain_dep ⟨z,s,hz,zs,ps⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) yt p).mp hp
+    exact ⟨s,b,ps,(members s).mpr ⟨z,trans y hy z hz,zs⟩,hb⟩
+  have ha := (members a).mpr ⟨x,hx,check⟩
+  obtainₛ g, fg := ⟪S ↪ D⟫ using I via (hull.least D ha ha closed)
   obtain_dep ⟨k,fk⟩ := ZF.ordinal_image_bound_l I hZF hδ small fn onto
   balance [ZF.exists_compositionInjection]
 
-theorem Name_pool_d.check_code_l {ω δ B b x a C W P : M.Domain}
-    (pool : Name_pool_d M B a a W) (check : Check_d M b x a) (hb : M.mem b B)
+theoremₛ Name_pool_d.check_code_l {ω δ B b x a C W P}
+    (pool : Name_pool_d M B a a W) (check hb)
     (hw : M.IsOmega ω) (hδ : M.IsInfiniteCardinal I ω δ)
-    (trans : M.TransitiveSet C) (hx : M.mem x C)
-    (small : M.CardinalLessOrEqual I C δ) (conditions : M.CardinalLessOrEqual I B δ)
+    (trans hx small) (conditions : M.CardinalLessOrEqual I B δ)
     (power : M.IsPowerSetOf P δ) : M.CardinalLessOrEqual I W P := by
   obtain_dep ⟨S,hull,members⟩ := pool
   have support := hull.check_bound_l hZF check hb trans hx hδ.1.1 small
-  obtain_dep ⟨Q,product⟩ := ZF.exists_cartesianProduct hZF I S B
+  obtainₛ Q, product := ⟪S × B⟫ using I
   obtain_dep ⟨f,fn⟩ := ZF.infinite_product_l I hZF hw hδ support conditions product
   have library : M.IsPowerSetOf W Q := by
     intro t

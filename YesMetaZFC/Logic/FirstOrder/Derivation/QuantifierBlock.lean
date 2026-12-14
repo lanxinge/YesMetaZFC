@@ -21,12 +21,12 @@ noncomputable def Arguments.substitution {bound free : SortContext σ} :
   | _, .cons head remaining =>
       VariableSubstitution.cons head remaining.substitution
 
-@[subst_free] theorem Arguments.substitution_nil_m {bound free : SortContext σ} :
+@[subst_free] theoremₛ Arguments.substitution_nil_m {bound free} :
     ((Arguments.nil : Arguments σ bound free []).substitution :
       VariableSubstitution σ [] bound free) =
       (VariableSubstitution.empty : VariableSubstitution σ [] bound free) := rfl
 
-@[subst_free] theorem Arguments.substitution_cons_m {bound free : SortContext σ}
+@[subst_free] theoremₛ Arguments.substitution_cons_m {bound free : SortContext σ}
     {sort : σ.SortSymbol} {slots : SortContext σ}
     (head : Term σ bound free sort) (tail : Arguments σ bound free slots) :
     ((Arguments.cons head tail).substitution :
@@ -43,16 +43,15 @@ noncomputable def Arguments.substitutionWith {bound free tail : SortContext σ}
   | _, .cons head remaining =>
       VariableSubstitution.cons head (remaining.substitutionWith rest)
 
-@[subst_free] theorem Arguments.substitutionWith_nil_m {bound free tail : SortContext σ}
+@[subst_free] theoremₛ Arguments.substitutionWith_nil_m {bound free tail}
     (rest : VariableSubstitution σ tail bound free) :
     ((Arguments.nil : Arguments σ bound free []).substitutionWith rest :
       VariableSubstitution σ ([] ++ tail) bound free) =
       (rest : VariableSubstitution σ ([] ++ tail) bound free) := rfl
 
-@[subst_free] theorem Arguments.substitutionWith_cons_m {bound free tail : SortContext σ}
+@[subst_free] theoremₛ Arguments.substitutionWith_cons_m {bound free tail : SortContext σ}
     {sort : σ.SortSymbol} {slots : SortContext σ}
-    (rest : VariableSubstitution σ tail bound free)
-    (head : Term σ bound free sort) (tailArgs : Arguments σ bound free slots) :
+    (rest head) (tailArgs : Arguments σ bound free slots) :
     ((Arguments.cons head tailArgs).substitutionWith rest :
       VariableSubstitution σ (sort :: slots ++ tail) bound free) =
       (VariableSubstitution.cons head (tailArgs.substitutionWith rest) :
@@ -65,7 +64,7 @@ noncomputable def Formula.existsFreePrefix {bound free : SortContext σ} :
   | sort :: remaining, body => existsFreePrefix remaining (body.existsFreeTop sort)
 
 /-- 提升后的槽位替换再实例化首槽，等于一次性添加该见证。 -/
-theorem Formula.instantiateFreeTop_substituteFree_liftFree
+theoremₛ Formula.instantiateFreeTop_substituteFree_liftFree
     {bound sourceFree targetFree : SortContext σ} {sort : σ.SortSymbol}
     (body : Formula σ bound (sort :: sourceFree))
     (substitution : VariableSubstitution σ sourceFree bound targetFree)
@@ -84,7 +83,7 @@ theorem Formula.instantiateFreeTop_substituteFree_liftFree
         balance [Term.substituteMapped_weakenFree_instantiateFreeTop]
 
 /-- 任意长度、任意排序的存在见证一次性装配；外部自由参数保持原值。 -/
-theorem Derives.existsFreePrefix_intro
+theoremₛ Derives.existsFreePrefix_intro
     {T : Theory σ} {free slots : SortContext σ} {Γ : Context σ free}
     (witnesses : Arguments σ [] free slots)
     {body : OpenFormula σ (slots ++ free)}

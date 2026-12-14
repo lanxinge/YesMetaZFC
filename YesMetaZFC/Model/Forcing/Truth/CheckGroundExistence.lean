@@ -24,15 +24,14 @@ private noncomputable def ck_args_m {n d} (b : Term d) (a t : Fin n → Term d) 
   | [] => .truth
   | i :: is => .conj (check_m b (a i) (t i)) (ck_args_m b a t is)
 
-private theorem ck_args_closed_l {n d} (b : Term d) (a t : Fin n → Term d)
+private theoremₛ ck_args_closed_l {n d} (b : Term d) (a t : Fin n → Term d)
     (hb : b.freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = [])
     (is : List (Fin n)) : (ck_args_m b a t is).FreeClosed := by
   induction is with
   | nil => trivial
   | cons i _ ih => exact ⟨by balance [check_m_freeClosed, ha, ht] ,ih⟩
 
-private theorem ck_args_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (b : Term d)
-    (a t : Fin n → Term d) (is : List (Fin n)) :
+private theoremₛ ck_args_sat_l (ext : Extensional M) .. (ρ : Env M d) (b a t is) :
     Formula.satisfies ρ (ck_args_m b a t is) ↔
       ∀ i ∈ is, Check_d M (b.eval ρ) ((a i).eval ρ) ((t i).eval ρ) := by
   induction is with
@@ -45,9 +44,9 @@ noncomputable def ck_force_at_m {n d} (φ : Formula 1 n) (a : Fin n → Term d)
   rt_exists_m n (.conj (ck_args_m (rt_lift_m n b) (fun i => rt_lift_m n (a i)) t (List.finRange n))
     (force_at_m φ t (rt_lift_m n B) (rt_lift_m n R) (rt_lift_m n z) (rt_lift_m n p)))
 
-theorem ck_force_at_closed_l {n d} (φ : Formula 1 n) (a : Fin n → Term d) (B R z b p : Term d)
-    (fc : φ.FreeClosed) (ha : ∀ i, (a i).freeSupport = []) (hB : B.freeSupport = [])
-    (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hb : b.freeSupport = []) (hp : p.freeSupport = []) :
+theoremₛ ck_force_at_closed_l .. (φ : Formula 1 n) (a) (B R z b p : Term d)
+    (fc : φ.FreeClosed) (ha) (hB : B.freeSupport = [])
+    (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hb) (hp : p.freeSupport = []) :
     (ck_force_at_m φ a B R z b p).FreeClosed := by
   have lift {t : Term d} (h : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by
     simpa [rt_lift_m] using h
@@ -63,9 +62,8 @@ noncomputable def some_check_forces_m {n d} (φ : Formula 1 n) (a : Fin n → Te
         (ck_force_at_m φ (fun i => rt_lift_m 3 (a i)) (rt_lift_m 3 B) (rt_lift_m 3 R)
           (rt_lift_m 3 z) (.bound 1) (.bound 2)))))
 
-theorem some_check_forces_closed_l {n d} (φ : Formula 1 n) (a : Fin n → Term d) (B R z : Term d)
-    (fc : φ.FreeClosed) (ha : ∀ i, (a i).freeSupport = []) (hb : B.freeSupport = [])
-    (hr : R.freeSupport = []) (hz : z.freeSupport = []) : (some_check_forces_m φ a B R z).FreeClosed := by
+theoremₛ some_check_forces_closed_l .. (φ a B R z fc ha) (hb : B.freeSupport = [])
+    (hr : R.freeSupport = []) (hz) : (some_check_forces_m φ a B R z).FreeClosed := by
   have lift {d n} {t : Term d} (h : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by
     simpa [rt_lift_m] using h
   apply rt_bexists_closed_l _ _ hb
@@ -73,8 +71,7 @@ theorem some_check_forces_closed_l {n d} (φ : Formula 1 n) (a : Fin n → Term 
     entry_m_freeClosed _ _ _ rfl rfl (lift hr),entry_m_freeClosed _ _ _ rfl rfl (lift hr),?_⟩
   exact ck_force_at_closed_l _ _ _ _ _ _ _ fc (fun i => lift (ha i)) (lift hb) (lift hr) (lift hz) rfl rfl
 
-theorem ck_force_at_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (φ : Formula 1 n)
-    (fc : φ.FreeClosed) (a : Fin n → Term d) (B R z b p : Term d) :
+theoremₛ ck_force_at_sat_l (ext) .. (ρ φ fc a B R z b p) :
     Formula.satisfies ρ (ck_force_at_m φ a B R z b p) ↔
       ∃ t : Fin n → M.Domain, (∀ i, Check_d M (b.eval ρ) ((a i).eval ρ) (t i)) ∧
         Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨t,fun _ => B.eval ρ⟩ (p.eval ρ) := by
@@ -89,8 +86,7 @@ theorem ck_force_at_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (φ : Formu
       force_at_anchor_sat_l ext φ fc (rt_push_d ρ n s) (fun i => .bound ⟨i.val,by omega⟩)
         (rt_lift_m n B) (rt_lift_m n R) (rt_lift_m n z) (rt_lift_m n p) (rt_lift_m n B)
 
-theorem some_check_forces_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (φ : Formula 1 n)
-    (fc : φ.FreeClosed) (a : Fin n → Term d) (B R z : Term d) :
+theoremₛ some_check_forces_sat_l (ext) .. (ρ φ fc a B R z) :
     Formula.satisfies ρ (some_check_forces_m φ a B R z) ↔
       Some_check_forces_d (B.eval ρ) (R.eval ρ) (z.eval ρ) φ (fun i => (a i).eval ρ) := by
   refine (rt_bexists_sat_l ρ B _).trans ?_
@@ -117,11 +113,11 @@ theorem some_check_forces_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (φ :
       (body v).mpr ⟨qn,qb,qp,h⟩⟩
 
 /-- 在同一个真实泛型内，检查参数正文的真值对应滤子实际接受的公共加强。 -/
-theorem check_forces_generic_l {B R z : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
     (kp : M.Models KP) (sep : Sep_schema_d M)
     (wf : _root_.WellFounded M.mem) (empty : ∃ t, Name_d M B t) {n}
-    (φ : Formula 1 n) (fc : φ.FreeClosed) (v : Fin n → M.Domain)
-    {U : M.Domain → Prop} (g : Generic_d M B R z U)
+    (φ fc) (v : Fin n → M.Domain)
+    {U} (g : Generic_d M B R z U)
     (e : M.Domain → (ext_structure_l (name_domain_l M wf (ground_setlike_l M) B empty) U).Domain)
     (emap : ∀ a, (e a).val = ground_map_l M wf a) :
     (∃ q, U q ∧ Check_forces_at_d B R z q φ v) ↔ Formula.satisfies ⟨e ∘ v,fun _ => e B⟩ φ := by
@@ -158,11 +154,10 @@ theorem check_forces_generic_l {B R z : M.Domain} (O : Cond_order_d M B R z)
     exact_pack ⟨q,qU,hq.1,hq.2,b,p,hb,(g.proper p pU).1,qb,qp,t,checks,forced⟩
 
 /-- 在可数弱地面上，从见证的非零条件实际构造泛型。 -/
-theorem some_check_forces_l {B R z : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ some_check_forces_l .. (O)
     (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
-    (kp : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) (empty : ∃ t, Name_d M B t) {n}
-    (φ : Formula 1 n) (fc : φ.FreeClosed) (v : Fin n → M.Domain) :
+    (kp sep wf empty)
+    (φ fc v) :
     let N := name_domain_l M wf (ground_setlike_l M) B empty
     Some_check_forces_d B R z φ v ↔
       ∃ U, Generic_d M B R z U ∧

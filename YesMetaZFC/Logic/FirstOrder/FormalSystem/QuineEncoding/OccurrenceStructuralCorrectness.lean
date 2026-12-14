@@ -40,7 +40,7 @@ noncomputable def Formula.free_index_occurs {σ : Signature} {bound free : SortC
   | .forallE _ body => Formula.free_index_occurs index body
   | .existsE _ body => Formula.free_index_occurs index body
 end
-private theorem finite_numeral_mem_expression_encoding {free : SetContext} {Γ : Context signature free} (number : Nat) :
+private theoremₛ finite_numeral_mem_expression_encoding {free} {Γ} (number : Nat) :
     Γ ⊢ₘ[expression_encoding_theory] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ :=
   FirstOrder.Derives.theory_weaken
     (T := formal_language_encoding_theory)
@@ -48,7 +48,7 @@ private theorem finite_numeral_mem_expression_encoding {free : SetContext} {Γ :
     formal_language_encoding_theory_subset_expression_encoding_theory
     (finite_numeral_mem_formal_language_encoding_theory
       (Γ := Γ) number)
-private theorem structural_node_mem_expression_encoding_leaf {free : SetContext} {Γ : Context signature free}
+private theoremₛ structural_node_mem_expression_encoding_leaf {free} {Γ}
     (tag : StructuralCodeTag) (fields : List (SetOpenTerm free))
     (hFields : ∀ field, field ∈ fields →
       Γ ⊢ₘ[formal_language_encoding_theory] field ∈ₘ ωₘ) :
@@ -60,23 +60,23 @@ private theorem structural_node_mem_expression_encoding_leaf {free : SetContext}
     formal_language_encoding_theory_subset_expression_encoding_theory
     (structural_node_code_mem_formal_language_encoding_theory
       (Γ := Γ) tag fields hFields)
-private theorem arguments_free_index_occurs_nil {σ : Signature}
-    {bound free : SortContext σ}
+private theoremₛ arguments_free_index_occurs_nil {σ}
+    {bound free}
     (index : Nat)
     (arguments : Arguments σ bound free []) :
     ¬ Arguments.free_index_occurs index arguments := by
   cases arguments
   simp [Arguments.free_index_occurs]
-private theorem arguments_free_index_occurs_cast {σ : Signature}
-    {bound free : SortContext σ}
-    {sorts₁ sorts₂ : List σ.SortSymbol}
-    (index : Nat) (h : sorts₁ = sorts₂)
+private theoremₛ arguments_free_index_occurs_cast {σ}
+    {bound free}
+    {sorts₁ sorts₂}
+    (index) (h : sorts₁ = sorts₂)
     (arguments : Arguments σ bound free sorts₁) :
     Arguments.free_index_occurs index (h ▸ arguments) ↔
       Arguments.free_index_occurs index arguments := by
   subst h
   rfl
-private theorem free_variable_occurs_term_leaf (index : Nat) :
+private theoremₛ free_variable_occurs_term_leaf (index) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       free_var_occursₘ(
         syntax_code_kind_term .term,
@@ -124,7 +124,7 @@ private theorem free_variable_occurs_term_leaf (index : Nat) :
             (free_var_codeₘ(numₘ(index)) : SetOpenTerm []))
             (Metatheory.Derives.equality_refl
             (numₘ(index) : SetOpenTerm [])))
-private theorem free_variable_occurs_application_intro
+private theoremₛ free_variable_occurs_application_intro
     (index code arity symbol arguments : SetOpenTerm [])
     (hIndex :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -179,14 +179,9 @@ private theorem free_variable_occurs_application_intro
           (FirstOrder.Derives.conj_intro hArity hSymbol)
           (FirstOrder.Derives.conj_intro hCode hOccurrence)
 
-private theorem free_variable_occurs_cons_intro
+private theoremₛ free_variable_occurs_cons_intro
     (index code head tail : SetOpenTerm [])
-    (hIndex :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        index ∈ₘ ωₘ)
-    (hCodeMem :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ∈ₘ ωₘ)
+    (hIndex hCodeMem)
     (hCode :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         code ≐ₘ code_consₘ(head, tail))
@@ -218,16 +213,11 @@ private theorem free_variable_occurs_cons_intro
       simpa only [subst_free, hNum, term_weaken_free_two] using
         FirstOrder.Derives.conj_intro hCode hBranch
 
-private theorem free_variable_occurs_binary_formula_intro
-    (tag : StructuralCodeTag)
+private theoremₛ free_variable_occurs_binary_formula_intro
+    (tag)
     (hTag : tag = .equality ∨ tag = .membership)
     (index code left right : SetOpenTerm [])
-    (hIndex :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        index ∈ₘ ωₘ)
-    (hCodeMem :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ∈ₘ ωₘ)
+    (hIndex hCodeMem)
     (hCode :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         code ≐ₘ structural_node_code_term tag [left, right])
@@ -276,16 +266,11 @@ private theorem free_variable_occurs_binary_formula_intro
         simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_two, hTag] using
           FirstOrder.Derives.conj_intro hCode hBranch
 
-private theorem free_variable_occurs_unary_formula_intro
-    (tag : StructuralCodeTag)
+private theoremₛ free_variable_occurs_unary_formula_intro
+    (tag)
     (hTag : tag = .negation ∨ tag = .universal)
     (index code body : SetOpenTerm [])
-    (hIndex :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        index ∈ₘ ωₘ)
-    (hCodeMem :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ∈ₘ ωₘ)
+    (hIndex hCodeMem)
     (hCode :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         code ≐ₘ structural_node_code_term tag [body])
@@ -339,14 +324,8 @@ private theorem free_variable_occurs_unary_formula_intro
         simpa only [subst_free, hNode, List.map, hKind, hTag] using
           FirstOrder.Derives.conj_intro hCode hBody
 
-private theorem free_variable_occurs_implication_formula_intro
-    (index code left right : SetOpenTerm [])
-    (hIndex :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        index ∈ₘ ωₘ)
-    (hCodeMem :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ∈ₘ ωₘ)
+private theoremₛ free_variable_occurs_implication_formula_intro
+    (index code left right hIndex hCodeMem)
     (hCode :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         code ≐ₘ imp_codeₘ(left, right))
@@ -393,20 +372,8 @@ private theorem free_variable_occurs_implication_formula_intro
       simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_two] using
         FirstOrder.Derives.conj_intro hCode hBranch
 
-private theorem free_variable_occurs_predicate_formula_intro
-    (index code arity symbol arguments : SetOpenTerm [])
-    (hIndex :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        index ∈ₘ ωₘ)
-    (hCodeMem :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ∈ₘ ωₘ)
-    (hArity :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        arity ∈ₘ ωₘ)
-    (hSymbol :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        symbol ∈ₘ ωₘ)
+private theoremₛ free_variable_occurs_predicate_formula_intro
+    (index code arity symbol arguments hIndex hCodeMem hArity hSymbol)
     (hArguments :
       ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         free_var_occursₘ(
@@ -453,10 +420,10 @@ private theorem free_variable_occurs_predicate_formula_intro
 
 mutual
 
-theorem quote_term_free_index_occurs
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (index : Nat) (term : Term σ bound free sort)
+theoremₛ quote_term_free_index_occurs
+    {σ} [QuotationNumbering σ]
+    {bound free} {sort}
+    (index) (term : Term σ bound free sort)
     (h : Term.free_index_occurs index term) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       free_var_occursₘ(
@@ -489,10 +456,10 @@ theorem quote_term_free_index_occurs
           simpa [quote_term, hDomain] using
             Metatheory.Derives.equality_refl (quote_term (.app function arguments))
 
-theorem quote_arguments_free_index_occurs
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    (index : Nat) (arguments : Arguments σ bound free sorts)
+theoremₛ quote_arguments_free_index_occurs
+    {σ} [QuotationNumbering σ]
+    {bound free} {sorts}
+    (index) (arguments : Arguments σ bound free sorts)
     (h : Arguments.free_index_occurs index arguments) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       free_var_occursₘ(
@@ -514,9 +481,9 @@ theorem quote_arguments_free_index_occurs
 
 end
 
-private theorem formula_quote_code_mem_expression_encoding
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
+private theoremₛ formula_quote_code_mem_expression_encoding
+    {σ} [QuotationNumbering σ]
+    {bound free}
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       (quote formula : SetOpenTerm []) ∈ₘ ωₘ := by
@@ -534,7 +501,7 @@ private noncomputable abbrev QuotedOccurs {σ : Signature} [QuotationNumbering �
   ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
     free_var_occursₘ(syntax_code_kind_term .formula, numₘ(index), quote formula)
 
-private theorem quotedOccurs_neg {σ : Signature} [QuotationNumbering σ]
+private theoremₛ quotedOccurs_neg {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {index : Nat} {body : Formula σ bound free}
     (h : QuotedOccurs index body) : QuotedOccurs index (.neg body) := by
   exact free_variable_occurs_unary_formula_intro .negation (Or.inl rfl)
@@ -542,7 +509,7 @@ private theorem quotedOccurs_neg {σ : Signature} [QuotationNumbering σ]
     (formula_quote_code_mem_expression_encoding (.neg body))
     (Metatheory.Derives.equality_refl _) h
 
-private theorem quotedOccurs_imp {σ : Signature} [QuotationNumbering σ]
+private theoremₛ quotedOccurs_imp {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {index : Nat} {left right : Formula σ bound free}
     (h : QuotedOccurs index left ∨ QuotedOccurs index right) :
     QuotedOccurs index (.imp left right) := by
@@ -552,7 +519,7 @@ private theorem quotedOccurs_imp {σ : Signature} [QuotationNumbering σ]
     (Metatheory.Derives.equality_refl _)
   exact h.elim FirstOrder.Derives.disj_intro_left FirstOrder.Derives.disj_intro_right
 
-private theorem quotedOccurs_all {σ : Signature} [QuotationNumbering σ]
+private theoremₛ quotedOccurs_all {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {index : Nat} {sort : σ.SortSymbol}
     {body : Formula σ (sort :: bound) free} (h : QuotedOccurs index body) :
     QuotedOccurs index (.forallE sort body) := by
@@ -561,10 +528,10 @@ private theorem quotedOccurs_all {σ : Signature} [QuotationNumbering σ]
     (formula_quote_code_mem_expression_encoding (.forallE sort body))
     (Metatheory.Derives.equality_refl _) h
 
-theorem quote_formula_free_index_occurs
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (index : Nat) (formula : Formula σ bound free)
+theoremₛ quote_formula_free_index_occurs
+    .. [QuotationNumbering σ]
+    {bound free}
+    (index formula)
     (h : Formula.free_index_occurs index formula) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       free_var_occursₘ(
@@ -699,7 +666,7 @@ theorem quote_formula_free_index_occurs
       simpa only [QuotedOccurs, quote, Formula.hilbertize, quote_hilbert] using
         (quotedOccurs_neg (quotedOccurs_all (quotedOccurs_neg (ih h)))))
     formula h
-theorem quote_free_variable_term_occurs
+theoremₛ quote_free_variable_term_occurs
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (entry : Variable free sort) :

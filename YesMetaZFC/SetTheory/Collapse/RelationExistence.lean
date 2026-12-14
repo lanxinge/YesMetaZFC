@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hE : Extensional M) (sep : Sep_schema_d M) {X R : M.Domain} (hw : Wf_rel_d X R)
 include hE sep hw
 
-theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R a y) : x = y := by
+theoremₛ wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R a y) : x = y := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
   let φ : UnarySchema 2 := {
     code := closedₛ .forallE (.forallE (.imp
@@ -38,7 +38,7 @@ theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R
   have ha := hx.elim fun F h => (h.1.2 a x h.2).1
   exact (hφ a).mp (hall a ha) x y ⟨hx, hy⟩
 
-theorem wc_value_equation_l {a x} (hx : Wc_value_d X R a x) (y) :
+theoremₛ wc_value_equation_l {a x} (hx : Wc_value_d X R a x) y :
     M.mem y x ↔ ∃ b, M.mem b X ∧ Rd_entry_d b a R ∧ Wc_value_d X R b y := by
   obtain_dep ⟨F, hF, hax⟩ := hx
   constructor
@@ -51,12 +51,12 @@ theorem wc_value_equation_l {a x} (hx : Wc_value_d X R a x) (y) :
       ((hF.2 a x hax).2.2 z).mpr ⟨b, hb, hba, hbz⟩
 
 omit hE sep hw in
-theorem wc_union_entry_l {C F : M.Domain} (hF : M.IsUnionOf F C) (a x) :
+theoremₛ wc_union_entry_l {C F : M.Domain} (hF : M.IsUnionOf F C) a x :
     Rd_entry_d a x F ↔ ∃ G, M.mem G C ∧ Rd_entry_d a x G :=
   ⟨fun ⟨p, hp, hpF⟩ => ((hF p).mp hpF).elim fun G h => ⟨G, h.1, p, hp, h.2⟩,
     fun ⟨G, hG, p, hp, hpG⟩ => ⟨p, hp, (hF p).mpr ⟨G, hG, hpG⟩⟩⟩
 
-theorem wc_union_l {C F} (hC : ∀ G, M.mem G C → Wc_graph_d X R G) (hF : M.IsUnionOf F C) :
+theoremₛ wc_union_l .. (hC : ∀ G, M.mem G C → Wc_graph_d X R G) (hF) :
     Wc_graph_d X R F := by
   refine ⟨fun p hp => ((hF p).mp hp).elim fun G h => (hC G h.1).1 p h.2, ?_⟩
   intro a x hax
@@ -78,7 +78,7 @@ theorem wc_union_l {C F} (hC : ∀ G, M.mem G C → Wc_graph_d X R G) (hF : M.Is
         (step.2 z).mpr ⟨b, hb, hba, hbz⟩
 
 omit hE in
-theorem wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : M.mem a X)
+theoremₛ wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : M.mem a X)
     (hx : Wc_step_d X R F a x) {p G} (hp : KPair_d M p a x)
     (hG : ∀ q, M.mem q G ↔ M.mem q F ∨ q = p) :
     Wc_graph_d X R G ∧ Rd_entry_d a x G := by
@@ -132,7 +132,7 @@ universe u
 variable {M : Structure.{u}} (kp : M.Models KP) (sep : Sep_schema_d M) {X R : M.Domain}
 include kp sep
 
-theorem wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_value_d X R a x := by
+theoremₛ wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_value_d X R a x := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
   let φ : UnarySchema 2 := { code := closedₛ .existsE (wc_value_m (.bound 3) (.bound 2) (.bound 1) .newest) }
   have hφ a : φ.denote ρ a ↔ ∃ x, Wc_value_d X R a x := by
@@ -141,52 +141,29 @@ theorem wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_v
   refine_balance [wf_rel_ind_sep_l]
   intro a ha ih
   apply (hφ a).mpr
-  let δ := ρ.push a
-  let pred : Delta0UnarySchema 3 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨D, hd⟩ := KP.separation_exists_d kp pred δ X
-  have hD b : M.mem b D ↔ M.mem b X ∧ Rd_entry_d b a R := by
-    simpa only [schema_read, pred, rd_entry0_sat_l kp.1] using! hd b
-  let cover : Delta0BinarySchema 2 := {
-    code := closedₛ .conj (wc_graph0_m (.bound 3) (.bound 2) .newest) (wc_row_m (.bound 1) .newest),
-    delta0 := deltaₛ .conj (wc_graph0_delta_l ..) (wc_row_delta_l ..) }
-  have hc b F : cover.toBinarySchema.denote ρ b F ↔ Wc_graph_d X R F ∧ ∃ y, Rd_entry_d b y F := by
-    simp only [schema_eval, cover, Formula.satisfies_conj_iff, wc_graph0_sat_l kp.1, wc_row_sat_l kp.1]; rfl
-  obtain ⟨C₀, hC₀⟩ := KP.collection_exists_d kp cover ρ D (fun b hb => by
+  obtainₛ D, hD := ⟪b ∈ X | rd_entry0_sat_l(b, a, R)⟫ via₀ kp
+  obtainₛ C₀, hC₀ := ⟪∀ b ∈ D, ∃ F ∈ C₀, wc_graph0_sat_l(X, R, F) ∧ wc_row_sat_l(b, F)⟫
+  case total =>
+    intro b hb
     obtain_dep ⟨x, F, hF, hbx⟩ := (hφ b).mp (ih b ((hD b).mp hb).1 ((hD b).mp hb).2)
-    exact ⟨F, (hc b F).mpr ⟨hF, x, hbx⟩⟩)
-  let valid : Delta0UnarySchema 2 := {
-    code := closedₛ wc_graph0_m (.bound 2) (.bound 1) .newest
-    delta0 := deltaₛ wc_graph0_delta_l .. }
-  obtain_dep ⟨C, hC'⟩ := KP.separation_exists_d kp valid ρ C₀
-  have hC F : M.mem F C ↔ M.mem F C₀ ∧ Wc_graph_d X R F :=
-    (hC' F).trans (and_congr_right fun _ => readₛ wc_graph0_sat_l kp.1 (ρ.push F) _ _ _)
-  obtain_dep ⟨F, hF⟩ := KP.exists_union kp C
+    exact ⟨F, ⟨hF, x, hbx⟩⟩
+  obtainₛ C, hC := ⟪F ∈ C₀ | wc_graph0_sat_l(X, R, F)⟫ via₀ kp
+  obtainₛ F, hF := ⟪⋃C⟫
   have hg := wc_union_l kp.1 sep hw (fun G hG => ((hC G).mp hG).2) hF
   have total b (hb : M.mem b X) (hba : Rd_entry_d b a R) : ∃ y, Rd_entry_d b y F := by
     obtain_dep ⟨G, hG, hh⟩ := hC₀ b ((hD b).mpr ⟨hb, hba⟩)
-    obtain_dep ⟨hg, y, hby⟩ := (hc b G).mp hh
+    obtain_dep ⟨hg, y, hby⟩ := hh
     exact ⟨y, (wc_union_entry_l hF b y).mpr ⟨G, (hC G).mpr ⟨hG, hg⟩, hby⟩⟩
   obtain_dep ⟨V, hV⟩ := rd_fun_exists_l kp .range F F F
-  let η := (ρ.push F).push a
-  let image : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 4) (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
-      (rd_entry0_m .newest (.bound 1) (.bound 3))),
-    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  have hi y : image.toUnarySchema.denote η y ↔ ∃ b, M.mem b X ∧ Rd_entry_d b a R ∧ Rd_entry_d b y F := by
-    simp only [schema_eval, image, Formula.satisfies_existsMem_iff,
-      Formula.satisfies_conj_iff, rd_entry0_sat_l kp.1]; rfl
-  obtain_dep ⟨x, hx⟩ := KP.separation_exists_d kp image η V
+  obtainₛ x, hx := ⟪y ∈ V | ∃ b ∈ X, rd_entry0_sat_l(b, a, R) ∧ rd_entry0_sat_l(b, y, F)⟫ via₀ kp
   have he y : M.mem y x ↔ ∃ b, M.mem b X ∧ Rd_entry_d b a R ∧ Rd_entry_d b y F :=
-    (hx y).trans ((and_congr_right fun _ => hi y).trans
-      ⟨And.right, fun ⟨b, hb, hba, hby⟩ => ⟨(hV y).mpr ⟨b, hby⟩, b, hb, hba, hby⟩⟩)
+    (hx y).trans (⟨And.right, fun ⟨b, hb, hba, hby⟩ => ⟨(hV y).mpr ⟨b, hby⟩, b, hb, hba, hby⟩⟩)
   obtain_dep ⟨p, hp⟩ := (kp_pair_l kp).total a x
-  obtain_dep ⟨G, hG⟩ := KP.exists_insert kp F p
+  obtainₛ G, hG := ⟪F ∪ {p}⟫
   exact ⟨x, G, wc_adjoin_l sep hw kp hg ha ⟨total, he⟩ hp hG⟩
 
 /-- 总坍塌图、精确值域与传递性一次构造，不把其中任何一项作为前提。 -/
-theorem wc_collapse_l (hw : Wf_rel_d X R) : ∃ T F, Fn0_d X T F ∧ Wc_graph_d X R F ∧
+theoremₛ wc_collapse_l (hw) : ∃ T F, Fn0_d X T F ∧ Wc_graph_d X R F ∧
     (∀ x, M.mem x T ↔ ∃ a, Rd_entry_d a x F) ∧ M.TransitiveSet T := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
   let φ : S1_binary 2 := ⟨{
@@ -216,23 +193,21 @@ theorem wc_collapse_l (hw : Wf_rel_d X R) : ∃ T F, Fn0_d X T F ∧ Wc_graph_d 
 
 omit kp sep in
 /-- 任意实际全域坍塌图都反映内部良基性，供编码关系与模型间回拉使用。 -/
-theorem wf_of_collapse_l (hZF : M.Models ZF) {T F} (fn : Fn0_d X T F) (hg : Wc_graph_d X R F) : Wf_rel_d X R := by
+theoremₛ wf_of_collapse_l (hZF : M.Models ZF) {T F} (fn : Fn0_d X T F) (hg : Wc_graph_d X R F) : Wf_rel_d X R := by
   intro Y hY hn
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
-  have hφ a x : φ.denote ρ a x ↔ Rd_entry_d a x F := readₛ rd_entry_sat_l hZF.1 _ _ _ _
-  obtain_dep ⟨Z, hZ⟩ := ZF.exists_functionalImageOn hZF φ ρ Y
-    (fun a ha => (fn.2.1 a (hY a ha)).imp fun x hx => (hφ a x).mpr hx.2)
-    (fun a ha x y hx hy => fn.2.2 a (hY a ha) x (fn.bound_l ((hφ a x).mp hx)).2
-      y (fn.bound_l ((hφ a y).mp hy)).2 ((hφ a x).mp hx) ((hφ a y).mp hy))
+  obtainₛ Z, hZ := ⟪a ∈ Y ↦ x | Rd_entry_d(a, x, F)⟫
+  case total => exact fun a ha => (fn.2.1 a (hY a ha)).imp fun x hx => hx.2
+  case unique =>
+    exact fun a ha x y hx hy => fn.2.2 a (hY a ha) x (fn.bound_l hx).2
+      y (fn.bound_l hy).2 hx hy
   obtain_dep ⟨a, ha⟩ := hn
   obtain_dep ⟨x, _, hax⟩ := fn.2.1 a (hY a ha)
-  obtain_dep ⟨x, hx, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (hZ x).mpr ⟨a, ha, (hφ a x).mpr hax⟩⟩
+  obtain_dep ⟨x, hx, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (hZ x).mpr ⟨a, ha, hax⟩⟩
   obtain_dep ⟨a, ha, hax⟩ := (hZ x).mp hx
   refine ⟨a, ha, fun b hb hba => ?_⟩
   obtain_dep ⟨y, _, hby⟩ := fn.2.1 b (hY b hb)
-  exact hm y ((hZ y).mpr ⟨b, hb, (hφ b y).mpr hby⟩)
-    (((hg.2 a x ((hφ a x).mp hax)).2.2 y).mpr ⟨b, hY b hb, hba, hby⟩)
+  exact hm y ((hZ y).mpr ⟨b, hb, hby⟩)
+    (((hg.2 a x hax).2.2 y).mpr ⟨b, hY b hb, hba, hby⟩)
 
 end YesMetaZFC.SetTheory
 end _merged_1_RelationExistence

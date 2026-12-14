@@ -9,7 +9,7 @@ open Combinatorics Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem os_complement_l (K : M.Models KP) {ω P p A B} (power : M.IsPowerSetOf P ω)
+theoremₛ os_complement_l (K : M.Models KP) {ω P p A B} (power : M.IsPowerSetOf P ω)
     (p' : Os_free_d I ω p) (sub : M.MemberSubset A ω)
     (comp : ∀ x, M.mem x B ↔ M.mem x ω ∧ ¬ M.mem x A) :
     M.mem B p ↔ ¬ M.mem A p := by
@@ -23,32 +23,22 @@ theorem os_complement_l (K : M.Models KP) {ω P p A B} (power : M.IsPowerSetOf P
 set_predicate Os_preimage_d / os_preimage_m (ω f A V) in M using I :=
   ⟪∀ x, x ∈ V ↔ x ∈ ω ∧ ∃ y ∈ A, Formula.satisfies_orderedPairMem_iff(x,y,f)⟫
 
-theorem os_preimage_l (Z : M.Models ZF) (ω f A : M.Domain) :
+theoremₛ os_preimage_l (Z : M.Models ZF) (ω f A : M.Domain) :
     ∃ V, Os_preimage_d I ω f A V := by
-  let φ : UnarySchema 2 := {code := closedₛ (.existsE (.conj (.mem .newest (.bound 2))
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))))}
-  let ρ : Env M 2 := (⟨fun _ => f,fun _ => f⟩ : Env M 1).push A
-  have read x : φ.denote ρ x ↔ ∃ y, M.mem y A ∧ M.PairMember I x y f := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_orderedPairMem_iff I]
-    rfl
-  obtain ⟨V,v⟩ := ZF.separation_exists_d Z φ ρ ω
-  exact ⟨V,fun x => (v x).trans (and_congr_right fun _ => read x)⟩
+  obtainₛ V, v := ⟪x ∈ ω | ∃ y ∈ A, ⟨x, y⟩[_] ∈ f⟫ using I
+  exact ⟨V,v⟩
 
 private set_predicate Os_image_filter_d / os_image_filter_m (ω f p A) in M using I :=
   ⟪∃ V ∈ p, Os_preimage_d(ω,f,A,V)⟫
 
 /-- 用单射推进自由超滤，给定的值域子集属于所得超滤。 -/
-theorem os_transport_l (Z : M.Models ZF) {ω P p f A} (power : M.IsPowerSetOf P ω)
+theoremₛ os_transport_l (Z) {ω P p f A} (power)
     (old : Os_free_d I ω p) (aw : M.MemberSubset A ω) (fn : M.IsSetInjectionFromTo I f ω A) :
     ∃ q, Os_free_d I ω q ∧ M.mem A q := by
   let kp := ZF.modelsKP Z
-  let φ : UnarySchema 3 := {code := closedₛ (os_image_filter_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 3 := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push f |>.push p
-  have sat A : φ.denote ρ A ↔ Os_image_filter_d I ω f p A := readₛ os_image_filter_sat_l I ..
-  obtain ⟨q,hq⟩ := ZF.separation_exists_d Z φ ρ P
+  obtainₛ q, hq := ⟪A ∈ P | Os_image_filter_d(ω, f, p, A)⟫ using I
   have read B : M.mem B q ↔ M.MemberSubset B ω ∧ Os_image_filter_d I ω f p B :=
-    (hq B).trans (and_congr (power B) (sat B))
+    (hq B).trans (and_congr (power B) Iff.rfl)
   have large {B} (bw : M.MemberSubset B ω) (all : M.MemberSubset A B) : M.mem B q := by
     exact (read B).mpr ⟨bw,ω,old.1.1.2.1,fun x => ⟨fun hx =>
       ⟨hx,(fn.1.2.2 x hx).imp fun y hy => ⟨all y hy.1,hy.2⟩⟩,And.left⟩⟩
@@ -64,8 +54,8 @@ theorem os_transport_l (Z : M.Models ZF) {ω P p f A} (power : M.IsPowerSetOf P 
     · intro B D bq dq
       obtain ⟨_,V,vp,v⟩ := (read B).mp bq
       obtain ⟨_,W,wp,w⟩ := (read D).mp dq
-      obtain ⟨R,r⟩ := KP.intersection_exists_d kp V W
-      obtain ⟨C,c⟩ := KP.intersection_exists_d kp B D
+      obtainₛ R, r := ⟪z ∈ V | z ∈ W⟫
+      obtainₛ C, c := ⟪z ∈ B | z ∈ D⟫
       refine ⟨C,(read C).mpr ⟨fun x hx => ((read B).mp bq).1 x ((c x).mp hx).1,
         R,FilterZF.inter_mem_d old.1.1 vp wp r,?_⟩,
         fun x hx => ((c x).mp hx).1,fun x hx => ((c x).mp hx).2⟩
@@ -102,7 +92,7 @@ theorem os_transport_l (Z : M.Models ZF) {ω P p f A} (power : M.IsPowerSetOf P 
       (fun wp => (read D).mpr ⟨fun x hx => ((comp x).mp hx).1,W,wp,w⟩)
   · intro B bq fin
     obtain ⟨_,V,vp,v⟩ := (read B).mp bq
-    obtain ⟨F,r⟩ := ZF.exists_restriction Z I f V
+    obtainₛ F, r := ⟪f ↾ V⟫ using I
     have vl x hx := (v x).mp hx
     have hF : M.IsSetInjectionFromTo I F V B := by
       have ff := r.isSetFunctionFromTo fn.1 (fun x hx => (vl x hx).1)
@@ -114,11 +104,11 @@ theorem os_transport_l (Z : M.Models ZF) {ω P p f A} (power : M.IsPowerSetOf P 
     exact old.2 V vp ⟨n,nw,ZF.exists_compositionInjection Z I hF hj⟩
 
 /-- 由 Novák 界得到一个自由超滤，再把它推进到任一无限子集。 -/
-theorem os_star_nonempty_l (h : M.Models ZF) {ω P S τ θ A} (hω : M.IsOmega ω)
+theoremₛ os_star_nonempty_l (h : M.Models ZF) {ω P S τ θ A} (hω : M.IsOmega ω)
     (space : Os_space_d I ω P S τ) (nv : Os_novak_gt_d I θ P S τ)
-    (aw : M.MemberSubset A ω) (inf : ¬ Finite_d I ω A) :
+    (aw) (inf : ¬ Finite_d I ω A) :
     ∃ p, M.mem p S ∧ M.mem A p := by
-  obtain ⟨e,he⟩ := KP.exists_empty (ZF.modelsKP h)
+  obtainₛ e, he := ⟪∅[M]⟫
   obtain ⟨p,ps,_⟩ := nv e (ZF.exists_inclusionInjection h I (fun x hx => (he x hx).elim))
     (fun x hx => (he x hx).elim)
   obtain ⟨f,fn⟩ := sp_infinite_omega_l I h hω aw inf
@@ -129,7 +119,7 @@ private set_predicate Os_finite_refine_d / os_finite_refine_m (p F) in M :=
   ⟪F ⊆ p → ∃ B ∈ p, ∀ A ∈ F, B ⊆ A⟫
 
 /-- 对内部有限族取滤子中的共同细化，允许任意现有配对约定。 -/
-theorem os_finite_refine_l (Z : M.Models ZF) {ω p F} (hω : M.IsOmega ω)
+theoremₛ os_finite_refine_l (Z) {ω p F} (hω)
     (f : FilterZF.IsFilter_d ω p) (finite : Finite_d I ω F) (sub : M.MemberSubset F p) :
     ∃ B, M.mem B p ∧ ∀ A, M.mem A F → M.MemberSubset B A := by
   let φ : UnarySchema 1 := {code := closedₛ os_finite_refine_m (.bound 1) .newest}

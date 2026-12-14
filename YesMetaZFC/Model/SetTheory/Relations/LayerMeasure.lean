@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 已实现集合的坐标迹就是该背景集合本身。 -/
-theorem Rr_layer_d.trace_l {Γ Y S H k D A a t : M.Domain}
+theoremₛ Rr_layer_d.trace_l {Γ Y S H k D A a t}
     (layer : Rr_layer_d I Γ Y S H k) (ha : M.PairMember I A a k)
     (ht : M.IsRestrictionOf I t k D) (sub : M.MemberSubset A D) : Rt_trace_d I D t S a A := by
   intro s
@@ -29,8 +29,8 @@ theorem Rr_layer_d.trace_l {Γ Y S H k D A a t : M.Domain}
     exact layer.injection.2 r s x hrx ((ht.2 s x).mp hsx).2 ▸ hr
 
 /-- 原关系中的实际测度给出共同低层上的相对超滤。 -/
-theorem Rr_layer_d.measure_l (hZF : M.Models ZF)
-    {Γ Y S H k D : M.Domain} (layer : Rr_layer_d I Γ Y S H k)
+theoremₛ Rr_layer_d.measure_l (hZF : M.Models ZF)
+    {Γ Y S H k D} (layer)
     (hN : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Models KP)
     (d u : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
     (hDd : M.PairMember I D d.val k)
@@ -39,7 +39,7 @@ theorem Rr_layer_d.measure_l (hZF : M.Models ZF)
     ∃ t P U, M.IsRestrictionOf I t k D ∧ Rt_source_d I Y S D t P ∧
       Rel_ultra_d D P U ∧ Sf_ultra_d Γ D U ∧
       ∀ A, M.mem A U ↔ ∃ B, M.mem B Y ∧ M.PairMember I B u.val S ∧ Rt_trace_d I D t S B A := by
-  obtain ⟨t, ht⟩ := ZF.exists_restriction hZF I k D
+  obtainₛ t, ht := ⟪k ↾ D⟫ using I
   have ft := ht.isSetFunctionFromTo layer.injection.1
     (layer.transitive D (layer.injection.1.input_mem_of_pairMember hDd))
   obtain ⟨P, hP⟩ := rt_source_exists_l I hZF Y S D t
@@ -60,10 +60,9 @@ theorem Rr_layer_d.measure_l (hZF : M.Models ZF)
 
 
 /-- 原测度的所有成员均为有限幂的内部子集，子集闭包把其坐标迹完整回收到共同层。 -/
-theorem Rr_layer_d.measure_capture_l (hE : Extensional M) {Γ Y S H k D t U : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k) (closed : Rr_closed_d I Y S H)
-    (d u : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
-    (hDd : M.PairMember I D d.val k) (ht : M.IsRestrictionOf I t k D)
+theoremₛ Rr_layer_d.measure_capture_l (hE : Extensional M) {Γ Y S H k D t U}
+    (layer) (closed : Rr_closed_d I Y S H)
+    (d u hDd ht)
     (bounded : ∀ b : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain,
       M.PairMember I b.val u.val S → ∀ x : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain,
         M.PairMember I x.val b.val S → M.PairMember I x.val d.val S)

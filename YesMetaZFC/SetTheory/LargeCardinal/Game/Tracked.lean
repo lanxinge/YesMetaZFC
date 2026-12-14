@@ -22,7 +22,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
   (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
 include he
 
-theorem rd_quad_image_l {q a k t g : M.Domain} (code : Rd_quad_d q a k t g) :
+theoremₛ rd_quad_image_l {q a k t g} (code : Rd_quad_d q a k t g) :
     Rd_quad_d (e q) (e a) (e k) (e t) (e g) := by
   obtain_dep ⟨v, vg, w, kw, aw⟩ := code
   exact ⟨e v, image_kpair_l e he vg, e w, image_kpair_l e he kw, image_kpair_l e he aw⟩
@@ -41,7 +41,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x χ : M.Domain}
+theoremₛ woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x χ}
     (hd : Woodin_d I δ) (hω : M.IsOmega ω) (hel : M.mem e l) (hn : M.SuccessorOf n l)
     (hτ : M.IsOrdinal τ) (hτχ : M.MemberSubset τ χ) (hχ : M.mem χ δ)
     (hY : V_d I η Y) (model : Smem_d I c Y R) (type : Tt_realized_d I ω c Y R n r δ U D w)
@@ -61,7 +61,7 @@ theorem woodin_game_continue_l {ω δ e l n τ U D w η Y c R r S g β s t g' x 
   have eqZ := ZF.v_unique_l I hZF hZ' hZ
   subst Z'
   have labels := node.labels_rank_l hZF hZ hS
-  obtain_dep ⟨a, cut⟩ := ZF.exists_restriction hZF I r l
+  obtainₛ a, cut := ⟪r ↾ l⟫ using I
   have fa := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) type.tuple)
     (fun i hi => (hn i).mpr (Or.inl hi))
   have small : M.IsSetFunctionFromTo I a l Z := ⟨fa.1, fa.2.1, fun i hi => by
@@ -121,9 +121,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
-    {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x χ Z : M.Domain}
-    {q₀ : Tg_reply_queries_d M}
+theoremₛ Tg_setup_d.generic_continue_l {p}
+    {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x χ Z}
+    {q₀}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (hℓ : M.mem ℓ p.ω)
     (oldMove : Tg_aux_data_d a₀ ℓ₀ t₀ κ₀ u₀) (oldAnswer : KPair_d M b₀ τ w)
     (ft₀ : Fn0_d j p.ω t₀) (hk : M.SuccessorOf k j) (hN : M.SuccessorOf N k)
@@ -226,9 +226,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.generic_dense_l {p : Tg_params_d M.Domain}
-    {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x F f E : M.Domain}
-    {q₀ : Tg_reply_queries_d M}
+theoremₛ Tg_setup_d.generic_dense_l {p}
+    {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x F f E}
+    {q₀}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (hℓ : M.mem ℓ p.ω)
     (oldMove : Tg_aux_data_d a₀ ℓ₀ t₀ κ₀ u₀) (oldAnswer : KPair_d M b₀ τ w)
     (ft₀ : Fn0_d j p.ω t₀) (hk : M.SuccessorOf k j) (hN : M.SuccessorOf N k)
@@ -265,7 +265,7 @@ theorem Tg_setup_d.generic_dense_l {p : Tg_params_d M.Domain}
   have tr := v_transitive_l I setup.rank
   have heω := num_mem_l hZF.1 setup.omega (show Num_d 0 p.e from setup.empty)
   obtain_dep ⟨b, fill, fb⟩ := senv_fill_exists_l I hZF fn (tr p.ω hwX p.e heω)
-  obtain ⟨f₀, restrict⟩ := ZF.exists_restriction hZF I b i
+  obtainₛ f₀, restrict := ⟪b ↾ i⟫ using I
   have ff₀ := restrict.isSetFunctionFromTo fb (setup.omega.transitive (ZF.modelsKP hZF) i hi)
   have kept a y (ay : Rd_entry_d a y f) : Rd_entry_d a y f₀ := by
     have ha := fn.input_mem_of_pairMember ay
@@ -336,7 +336,7 @@ noncomputable def Tg_generic_target_d (p : Tg_params_d M.Domain) (ℓ s t k N β
 noncomputable def tg_generic_target_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) : Formula 1 d :=
   tg_generic_target_fields_m p.values_l ℓ s t k N β g a₀ b₀ κ C a u
 
-theorem tg_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) :
+theoremₛ tg_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) :
     Formula.satisfies ρ (tg_generic_target_m p ℓ s t k N β g a₀ b₀ κ C a u) ↔ Tg_generic_target_d hZF (p.map_l (fun t => t.eval ρ)) (ℓ.eval ρ) (s.eval ρ) (t.eval ρ) (k.eval ρ) (N.eval ρ) (β.eval ρ) (g.eval ρ) (a₀.eval ρ) (b₀.eval ρ) (κ.eval ρ) (C.eval ρ) (a.eval ρ) (u.eval ρ) := by
   simpa only [tg_generic_target_m, Tg_generic_target_d, Tg_params_d.values_map_l] using
     (tg_generic_target_fields_sat_l hZF ρ p.values_l ℓ s t k N β g a₀ b₀ κ C a u)
@@ -344,10 +344,10 @@ theorem tg_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (�
 noncomputable def tg_generic_target0_m : Formula 1 25 :=
   tg_generic_target_fields_m (fun i => .bound (i.castAdd 13)) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) (.bound 23) (.bound 24)
 
-theorem tg_generic_target0_closed_l : tg_generic_target0_m.FreeClosed := by
+theoremₛ tg_generic_target0_closed_l : tg_generic_target0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_generic_target0_m]
 
-@[simp] theorem tg_generic_target_closed_l {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d)
+@[simp] theoremₛ tg_generic_target_closed_l .. (p ℓ s t k N β g a₀ b₀ κ C a u)
     (hp : p.closed_l) (h0 : ℓ.freeSupport = []) (h1 : s.freeSupport = []) (h2 : t.freeSupport = []) (h3 : k.freeSupport = []) (h4 : N.freeSupport = []) (h5 : β.freeSupport = []) (h6 : g.freeSupport = []) (h7 : a₀.freeSupport = []) (h8 : b₀.freeSupport = []) (h9 : κ.freeSupport = []) (h10 : C.freeSupport = []) (h11 : a.freeSupport = []) (h12 : u.freeSupport = []) : (tg_generic_target_m p ℓ s t k N β g a₀ b₀ κ C a u).FreeClosed := by
   simp -implicitDefEqProofs [tg_generic_target_m, p.values_closed_l hp, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12]
 
@@ -362,7 +362,7 @@ noncomputable def Tg_dense_hit_d (p : Tg_params_d M.Domain) (ℓ s t k N β g a�
 noncomputable def tg_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ E q : Term d) : Formula 1 d :=
   tg_dense_hit_fields_m p.values_l ℓ s t k N β g a₀ b₀ E q
 
-theorem tg_dense_hit_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ E q : Term d) :
+theoremₛ tg_dense_hit_sat_l .. (ρ p) (ℓ s t k N β g a₀ b₀ E q : Term d) :
     Formula.satisfies ρ (tg_dense_hit_m p ℓ s t k N β g a₀ b₀ E q) ↔ Tg_dense_hit_d hZF (p.map_l (fun t => t.eval ρ)) (ℓ.eval ρ) (s.eval ρ) (t.eval ρ) (k.eval ρ) (N.eval ρ) (β.eval ρ) (g.eval ρ) (a₀.eval ρ) (b₀.eval ρ) (E.eval ρ) (q.eval ρ) := by
   simpa only [tg_dense_hit_m, Tg_dense_hit_d, Tg_params_d.values_map_l] using
     (tg_dense_hit_fields_sat_l hZF ρ p.values_l ℓ s t k N β g a₀ b₀ E q)
@@ -399,7 +399,7 @@ set_predicate Tg_level_key_native_d / tg_level_key_m (ω e δ S ν X Z a k t g �
     (∃ ℓ κ u l, Tg_aux_data_d(a, ℓ, t, κ, u) ∧ κ ∈ δ ∧ Fn0_d(k, ω, t) ∧
     ee_test_succ(l, k) ∧ Tg_level_d(ω, e, δ, S, l, κ, u, α, g))⟫
 
-theorem tg_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z a k t g α : Term d) :
+theoremₛ tg_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z a k t g α : Term d) :
     Formula.satisfies ρ (tg_level_key_m p.ω p.e p.δ p.S p.ν X Z a k t g α) ↔
       Tg_level_key_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (Z.eval ρ) (a.eval ρ) (k.eval ρ) (t.eval ρ) (g.eval ρ) (α.eval ρ) := by
   simp only [tg_level_key_read_l hZF, Tg_level_key_native_d, Tg_level_key_d]
@@ -408,13 +408,13 @@ theorem tg_level_key_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X Z a 
 noncomputable def Tg_level_table_d (p : Tg_params_d M.Domain) (X Z R : M.Domain) : Prop := M.IsSetRelation I R ∧
   ∀ q α, Rd_entry_d q α R ↔ ∃ a k t g, Rd_quad_d q a k t g ∧ Tg_level_key_d hZF p X Z a k t g α
 
-theorem tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg_level_table_d hZF p X Z R := by
-  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF Z
-  obtain ⟨D₁, prod₁⟩ := ZF.exists_cartesianProduct hZF I X P
-  obtain ⟨D₂, prod₂⟩ := ZF.exists_cartesianProduct hZF I p.ω D₁
-  obtain ⟨D₃, prod₃⟩ := ZF.exists_cartesianProduct hZF I X D₂
-  obtain ⟨ν, succ⟩ := KP.exists_successor (ZF.modelsKP hZF) p.ν
-  obtain_dep ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D₃ ν
+theoremₛ tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg_level_table_d hZF p X Z R := by
+  obtainₛ P, power := ⟪𝒫(Z)⟫
+  obtainₛ D₁, prod₁ := ⟪X × P⟫ using I
+  obtainₛ D₂, prod₂ := ⟪p.ω × D₁⟫ using I
+  obtainₛ D₃, prod₃ := ⟪X × D₂⟫ using I
+  obtainₛ ν, succ := ⟪succₛ(p.ν)⟫
+  obtainₛ C, union := ⟪D₃ ∪ ν⟫
   let ρ : Env M 7 := ⟨fun i => [p.ω, p.e, p.δ, p.S, p.ν, X, Z].get i, fun _ => p.ω⟩
   let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ a k t g,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, a, k, t, g) ∧
@@ -427,18 +427,18 @@ theorem tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg
       Formula.satisfies_subset_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       tg_aux_data_sat_l hZF.1, fn0_sat_l hZF.1, Formula.satisfies_isSuccessor_iff,
       tg_level_sat_l hZF, Definitional.Term.eval_weaken]; rfl
-  obtain_dep ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
-  refine ⟨R, rel.1, fun q α => (read q α).trans ⟨fun h => (sat q α).mp h.2.2, fun h => ?_⟩⟩
+  obtainₛ R, rel, read := ⟪q, α ∈ C | sat(q, α)⟫ using I
+  refine ⟨R, rel.1, fun q α => (read q α).trans ⟨fun h => h.2.2, fun h => ?_⟩⟩
   obtain_dep ⟨a, k, t, g, code, key⟩ := h
   obtain_dep ⟨v, vg, w, kw, aw⟩ := code
   have hq := (prod₃ q).mpr ⟨a, key.1, w, (prod₂ w).mpr ⟨k, key.2.1, v,
     (prod₁ v).mpr ⟨t, key.2.2.1, g, (power g).mpr key.2.2.2.1, vg⟩, kw⟩, aw⟩
   have hα := key.2.2.2.2.1.elim (fun h => (succ α).mpr (Or.inl h)) (fun eq => eq.symm ▸ succ.predecessor_mem)
   exact ⟨(union q).mpr (Or.inl hq), (union α).mpr (Or.inr hα),
-    (sat q α).mpr ⟨a, k, t, g, ⟨v, vg, w, kw, aw⟩, key⟩⟩
+    ⟨a, k, t, g, ⟨v, vg, w, kw, aw⟩, key⟩⟩
 
 /-- 稠密工厂的真实实现直接进入旧高度关系。 -/
-theorem Tg_generic_target_d.level_l {p : Tg_params_d M.Domain} {ℓ s t k n β g a₀ b₀ κ C a u : M.Domain}
+theoremₛ Tg_generic_target_d.level_l {p} {ℓ s t k n β g a₀ b₀ κ C a u}
     (h : Tg_generic_target_d hZF p ℓ s t k n β g a₀ b₀ κ C a u) : Tg_level_d hZF p.ω p.e p.δ p.S n κ u β g := by
   obtain_dep ⟨μ, A, d, H, m, V, P, r, hμ, hA, model, hm, constants, full, first, last, labels⟩ := h.2.2.2.1
   exact_pack ⟨μ, A, d, H, m, C, V, P, r, hμ, hA, model, hm, h.2.1, constants, full, first, last, labels⟩
@@ -467,8 +467,8 @@ variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_level_table_d.track_l {p : Tg_params_d M.Domain} {X Z R n h a k t g α : M.Domain}
-    {H K enum T G i : N.Domain} (table : Tg_level_table_d hM p X Z R)
+theoremₛ Tg_level_table_d.track_l {p} {X Z R n h a k t g α}
+    {H K enum T G i} (table : Tg_level_table_d hM p X Z R)
     (hn : M.mem n p.ω) (nh : Rd_entry_d (e n) (e h) H) (ki : Rd_entry_d (e h) i K) (ia : Rd_entry_d i (e a) enum)
     (key : Tg_level_key_d hM p X Z a k t g α) (rt : N.IsRestrictionOf J (e t) T (e k)) (rg : N.IsRestrictionOf J (e g) G (e k)) :
     Tg_tracked_d hN (e p.ω) H K enum (e R) T G (e α) := by
@@ -478,8 +478,8 @@ theorem Tg_level_table_d.track_l {p : Tg_params_d M.Domain} {X Z R n h a k t g �
       ((table.2 q α).mpr ⟨a, k, t, g, code, key⟩), rt, rg⟩
 
 omit hi in
-theorem Tg_level_table_d.read_tracked_l {p : Tg_params_d M.Domain} {X Z R F : M.Domain}
-    {H K enum T G α : N.Domain} (table : Tg_level_table_d hM p X Z R) (hf : Fn0_d (e p.ω) (e F) H)
+theoremₛ Tg_level_table_d.read_tracked_l .. {X Z R F}
+    {H K enum T G α} (table) (hf : Fn0_d (e p.ω) (e F) H)
     (tracked : Tg_tracked_d hN (e p.ω) H K enum (e R) T G α) :
     ∃ n h a k t g β, ∃ i : N.Domain, e β = α ∧ M.mem n p.ω ∧ Rd_entry_d (e n) (e h) H ∧
       Rd_entry_d (e h) i K ∧ Rd_entry_d i (e a) enum ∧ Tg_level_key_d hM p X Z a k t g β ∧
@@ -494,7 +494,7 @@ theorem Tg_level_table_d.read_tracked_l {p : Tg_params_d M.Domain} {X Z R F : M.
 
 omit hi he in
 /-- 同一严格下降在扩张内部的最小高度上给出矛盾；不额外使用依赖选择。 -/
-theorem tg_tracked_min_l {ω H K enum R T G α : M.Domain} (hα : M.IsOrdinal α)
+theoremₛ tg_tracked_min_l {ω H K enum R T G α} (hα : M.IsOrdinal α)
     (initial : Tg_tracked_d hM ω H K enum R T G α) :
     ∃ β, M.IsOrdinal β ∧ Tg_tracked_d hM ω H K enum R T G β ∧
       ∀ γ, M.mem γ β → ¬ Tg_tracked_d hM ω H K enum R T G γ := by

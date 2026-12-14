@@ -11,9 +11,8 @@ local_alias "I" => kp_pair_l kp
 
 /-- 用坍塌表的三个节点执行一次活动复制。低层返回腿由原枝腿和
 指定后继坍塌决定，高层返回腿在该低层上取相同的值。 -/
-theorem It_active_d.measured_collapse_l
-    {ω c d b j p X R Y S N T c' X' R' d' Y' S' b' N' T' σ π ν
-      v V W η₀ η₁ r e U W₀ α l P S₀ τ κ₀ μ₀ : M.Domain}
+theoremₛ It_active_d.measured_collapse_l
+    {ω c d b j p X R Y S N T c' X' R' d' Y' S' b' N' T' σ π ν v V W η₀ η₁ r e U W₀ α l P S₀ τ κ₀ μ₀}
     (sx : It_source_d Z ω c) (sy : It_source_d Z ω d)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (mn : Smdl_d I b N T)
     (mx' : Smem_d I c' X' R') (my' : Smem_d I d' Y' S') (mn' : Smem_d I b' N' T')
@@ -47,7 +46,7 @@ theorem It_active_d.measured_collapse_l
     active.collapse_l Z sx sy mx my mn mx' my' mn' cx cy cn fx fy fn hx power
   have hw := sx.omega
   have ei := ultra.elementary_l Z my'.1 mn'.1
-  obtain_dep ⟨t,bt,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (cn.bijection_l kp)
+  obtainₛ t, bt, inv := ⟪invₛ(ν)⟫ via (cn.bijection_l kp)
   have et := smap_of_iso_l I Z hw mn'.1 mn bt (fun x y x₀ y₀ xx yy =>
     (fn.relation_l I Z hw mn mn'.1 ((inv x x₀).mp xx) ((inv y y₀).mp yy)).symm)
   obtain_dep ⟨h,eh,comp⟩ := it_comp_elementary_l Z et raw

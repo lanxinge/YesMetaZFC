@@ -15,7 +15,7 @@ namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 
-private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models ZF)
+private theoremₛ countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω κ C : M.Domain} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
     (hκ : M.IsRegularCardinal (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) κ)
     (hCκ : M.MemberSubset C κ)
@@ -27,47 +27,33 @@ private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models Z
   by_cases hne : ∃ c₀, M.mem c₀ C
   · obtain ⟨c₀, hc₀⟩ := hne
     obtain_dep ⟨inj, hinj⟩ := hCω
-    let φ : BinarySchema 3 := {
-      code := closedₛ .disj (.conj (.mem .newest (.bound 2))
-          (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 4)))
-        (.conj (.neg (.existsE (.conj (.mem .newest (.bound 3))
-            (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 5)))))
-          (Formula.extensionalEq .newest (.bound 3))) }
-    let ρ : Env M 3 := ((⟨Fin.elim0, fun _ => inj⟩ : Env M 0).push inj).push c₀ |>.push C
-    have hφ n c : φ.denote ρ n c ↔
-        (M.mem c C ∧ M.PairMember I c n inj) ∨
-        ((¬ ∃ c', M.mem c' C ∧ M.PairMember I c' n inj) ∧ c = c₀) := by
-      simp only [schema_eval, φ, ρ, Formula.satisfies_disj_iff,
-        Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-        Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_neg_iff,
-        Formula.satisfies_exists_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-        Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
-        Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
-        Term.eval_bound_five_push]
-    obtain_dep ⟨s, hs, hsread⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-      (source := ω) (target := κ)
-      (fun n _ => by
-        by_cases hh : ∃ c', M.mem c' C ∧ M.PairMember I c' n inj
-        · obtain_dep ⟨c', hc'C, hc'n⟩ := hh
-          exact ⟨c', (hφ n c').mpr (Or.inl ⟨hc'C, hc'n⟩)⟩
-        · exact ⟨c₀, (hφ n c₀).mpr (Or.inr ⟨hh, rfl⟩)⟩)
-      (fun n _ c₁ c₂ h₁ h₂ => by
-        rcases (hφ n c₁).mp h₁ with h₁ | h₁ <;> rcases (hφ n c₂).mp h₂ with h₂ | h₂
-        · balance [hinj.2, h₁.2, h₂.2]
-        · exact False.elim (h₂.1 ⟨c₁, h₁⟩)
-        · exact False.elim (h₁.1 ⟨c₂, h₂⟩)
-        · exact h₁.2.trans h₂.2.symm)
-      (fun n c _ h => by
-        rcases (hφ n c).mp h with h | h
-        · exact hCκ c h.1
-        · exact h.2 ▸ hCκ c₀ hc₀)
-    obtain_dep ⟨ran, hran⟩ := ZF.exists_range_of_setFunction hZF I hs.1 hs.2.1
+    obtainₛ s, hs, hsread := ⟪n ∈ ω ↦ c ∈ κ |
+      (c ∈ C ∧ ⟨c, n⟩[_] ∈ inj) ∨ ((¬ ∃ c' ∈ C, ⟨c', n⟩[_] ∈ inj) ∧ c = c₀)⟫ using I
+    case total =>
+      intro n _
+      by_cases hh : ∃ c', M.mem c' C ∧ M.PairMember I c' n inj
+      · obtain_dep ⟨c', hc'C, hc'n⟩ := hh
+        exact ⟨c', (Or.inl ⟨hc'C, hc'n⟩)⟩
+      · exact ⟨c₀, (Or.inr ⟨hh, rfl⟩)⟩
+    case unique =>
+      intro n _ c₁ c₂ h₁ h₂
+      rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
+      · balance [hinj.2, h₁.2, h₂.2]
+      · exact False.elim (h₂.1 ⟨c₁, h₁⟩)
+      · exact False.elim (h₁.1 ⟨c₂, h₂⟩)
+      · exact h₁.2.trans h₂.2.symm
+    case bound =>
+      intro n c _ h
+      rcases h with h | h
+      · exact hCκ c h.1
+      · exact h.2 ▸ hCκ c₀ hc₀
+    obtainₛ ran, hran := ⟪ranₛ(s)⟫
     obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ hs hran).exists_bound
     refine ⟨hκ.isCardinal.1, hCκ, b, hbκ, fun c hcC => hb c ((hran c).mpr ?_)⟩
     obtain_dep ⟨n, hnω, hcn⟩ := hinj.1.2.2 c hcC
     obtain_dep ⟨c', hc'κ, hnc'⟩ := hs.2.2 n hnω
     have hcc' : c' = c := by
-      rcases (hφ n c').mp ((hsread n c').mp hnc').2 with h | h
+      rcases ((hsread n c').mp hnc').2 with h | h
       · balance [hinj.2, h.2]
       · exact False.elim (h.1 ⟨c, hcC, hcn⟩)
     exact ⟨n, hcc' ▸ hnc'⟩
@@ -76,10 +62,10 @@ private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models Z
       fun c hcC => False.elim (hne ⟨c, hcC⟩)⟩
 
 /-- ω-c.c. 强迫保持 ω 以上的正则基数。 -/
-theorem ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
+theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
     (hU : Generic_d M B R z U) {ω κ b : M.Domain}
-    (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
+    (hω hωκ)
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
     (hb : U b)
@@ -104,37 +90,27 @@ theorem ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     ⟨hκ.isCardinal, ZF.exists_inclusionInjection hZF I (hκ.isCardinal.1.transitive ω hωκ)⟩
   have hCardE := (ccc_infinite_cardinal_l O hZFC hU hω hc hInf hb e hi he hv).1
   have hκLimE := (image_limit_kp_iff_l e hi he hKP hEKP).mp hκ.isLimitOrdinal
-  let φId : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
-  let ρId : Env E 0 := ⟨Fin.elim0, fun _ => e κ⟩
-  have hφId x y : φId.denote ρId x y ↔ x = y := by
-    simp only [schema_eval, φId, Formula.satisfies_extensionalEq_iff_eq hE.1,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push]
-    rfl
-  obtain_dep ⟨idE, hidE, hidRead⟩ := ZF.exists_setFunctionFromTo_of_denote hE I_E φId ρId
-    (source := e κ) (target := e κ)
-    (fun x hx => ⟨x, (hφId x x).mpr rfl⟩)
-    (fun _ _ y₁ y₂ h₁ h₂ => ((hφId _ y₁).mp h₁).symm.trans ((hφId _ y₂).mp h₂))
-    (fun x y hx h => ((hφId x y).mp h).symm ▸ hx)
+  obtainₛ idE, hidE, hidRead := ⟪x ∈ (e κ) ↦ y ∈ (e κ) | x = y⟫ using I_E
   have hSeqId : E.IsSequenceOfLength I_E idE (e κ) := ⟨hCardE.1, hidE.1, hidE.2.1⟩
   have hidRange : E.IsRangeOf I_E (e κ) idE := fun y =>
-    ⟨fun hy => ⟨y, (hidRead y y).mpr ⟨hy, (hφId y y).mpr rfl⟩⟩,
+    ⟨fun hy => ⟨y, (hidRead y y).mpr ⟨hy, rfl⟩⟩,
       fun ⟨x, hxy⟩ => by
         obtain_dep ⟨hx, heq⟩ := (hidRead x y).mp hxy
-        exact ((hφId x y).mp heq).symm ▸ hx⟩
+        exact heq.symm ▸ hx⟩
   have hidUnion : E.IsUnionOf (e κ) (e κ) := fun v =>
     ⟨fun hv => by obtain_dep ⟨w, hw, hvw⟩ := hκLimE.2.2 v hv; exact ⟨w, hw, hvw⟩,
       fun ⟨w, hw, hvw⟩ => hCardE.1.transitive w hw v hvw⟩
   have hCofSelf : E.HasCofinalOrdinalSequence I_E (e κ) (e κ) := by
     refine ⟨idE, hκLimE, ⟨⟨hSeqId, fun idx hidx v hiv =>
-      (((hφId idx v).mp ((hidRead idx v).mp hiv).2).symm ▸ hCardE.1.mem hidx)⟩,
+      ((((hidRead idx v).mp hiv).2).symm ▸ hCardE.1.mem hidx)⟩,
       fun l hl r hr hlr vl vr hlv hrv => by
-        have el := (hφId l vl).mp ((hidRead l vl).mp hlv).2
-        have er := (hφId r vr).mp ((hidRead r vr).mp hrv).2
+        have el := ((hidRead l vl).mp hlv).2
+        have er := ((hidRead r vr).mp hrv).2
         exact el ▸ er ▸ hlr⟩,
       ⟨hCardE.1, ⟨hSeqId, fun idx hidx v hiv =>
-        (((hφId idx v).mp ((hidRead idx v).mp hiv).2).symm ▸ hCardE.1.mem hidx)⟩,
+        ((((hidRead idx v).mp hiv).2).symm ▸ hCardE.1.mem hidx)⟩,
         e κ, hidRange, hidUnion⟩,
-      fun idx hidx v hiv => (((hφId idx v).mp ((hidRead idx v).mp hiv).2).symm ▸ hidx)⟩
+      fun idx hidx v hiv => ((((hidRead idx v).mp hiv).2).symm ▸ hidx)⟩
   refine ⟨hCardE, hCofSelf, fun lenE hlen => ?_⟩
   obtain_dep ⟨seqE, hseqE⟩ := hlen
   rcases hseqE.2.1.1.1.1.trichotomy hE.1 hCardE.1
@@ -152,8 +128,8 @@ theorem ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     obtain_dep ⟨K_int, hK_int, readK⟩ := fn0_to_interp_l I hZF hK
     have hKSeq : M.IsSequenceOfLength I K_int δ :=
       ⟨hκ.isCardinal.1.mem hδκ, hK_int.1, hK_int.2.1⟩
-    obtain_dep ⟨ranK, hranK⟩ := ZF.exists_range_of_setFunction hZF I hK_int.1 hK_int.2.1
-    obtain_dep ⟨U_K, hU_K⟩ := KP.exists_union hKP ranK
+    obtainₛ ranK, hranK := ⟪ranₛ(K_int)⟫
+    obtainₛ U_K, hU_K := ⟪⋃ranK⟫
     have hEachBnd : ∀ i, M.mem i δ → ∀ C, M.PairMember I i C K_int →
         M.IsBoundedSubsetOfOrdinal C κ := fun i hiδ C hiC => by
       have hiC0 := (readK i C).mp hiC
@@ -184,20 +160,11 @@ theorem ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
   · exact Or.inr hgt
 
 /-- ω-c.c. 强迫下，扩张中正则基数 κ 的任意新 club 都包含某个旧 club 的规范像。 -/
-theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
-    (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
-    (hU : Generic_d M B R z U) {ω κ b : M.Domain}
-    (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
-    (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
-    (hb : U b)
-    (e : M.Domain → (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain)
-    (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    (hκ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ)
-    {C_E : (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain}
+theoremₛ ccc_club_ground_l .. {B R z}
+    (O hZFC) {U}
+    (hU) {ω κ b}
+    (hω hωκ hc hb e hi he hv hκ)
+    {C_E}
     (hCE : Oc_club_d (e κ) C_E) :
     ∃ C₀, Oc_club_d κ C₀ ∧
       (extension_l M (ZFC.models_zf_l hZFC) B R z U).MemberSubset (e C₀) C_E := by
@@ -288,7 +255,7 @@ theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
   exact ⟨βE, hβδ, hβCE⟩
 
 /-- ω-c.c. 下，旧正则基数上的 club 镜像在扩张中仍是 club。 -/
-private theorem oc_club_image_l {M : Structure.{u}} {B R z : M.Domain}
+private theoremₛ oc_club_image_l {M : Structure.{u}} {B R z : M.Domain}
     {hZF : M.Models ZF} {U : M.Domain → Prop}
     (e : M.Domain → (extension_l M hZF B R z U).Domain)
     (hi : Function.Injective e)
@@ -313,21 +280,12 @@ private theorem oc_club_image_l {M : Structure.{u}} {B R z : M.Domain}
     exact ⟨e δ, (image_member_l e hi he).mpr hδC, (image_member_l e hi he).mpr hαδ⟩
 
 /-- ω-c.c. 强迫下，扩张的 NS_κ 恰好由地模型的 NS_κ 向下生成，且旧集迹不变。 -/
-theorem ccc_ns_generated_l {M : Structure.{u}} {B R z : M.Domain}
-    (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
-    (hU : Generic_d M B R z U) {ω κ b NS_M : M.Domain}
-    (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
-    (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
-    (hb : U b)
-    (e : M.Domain → (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain)
-    (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    (hκ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ)
+theoremₛ ccc_ns_generated_l .. {B R z}
+    (O hZFC) {U}
+    (hU) {ω κ b NS_M}
+    (hω hωκ hc hb e hi he hv hκ)
     (hNSM : Ns_ideal_d κ NS_M)
-    {NS_E : (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain}
+    {NS_E}
     (hNSE : Ns_ideal_d (e κ) NS_E) :
     Id_gen_d e κ NS_M NS_E ∧
       ∀ A, M.mem A NS_M ↔
@@ -340,7 +298,7 @@ theorem ccc_ns_generated_l {M : Structure.{u}} {B R z : M.Domain}
     · intro hA
       obtain_dep ⟨hAκ, C_E, hCE, hav⟩ := (hNSE A).mp hA
       obtain_dep ⟨C₀, hC₀, hC₀E⟩ := ccc_club_ground_l O hZFC hU hω hωκ hc hb e hi he hv hκ hCE
-      obtain ⟨B₀, hB₀⟩ := KP.difference_exists_d hKP C₀ κ
+      obtainₛ B₀, hB₀ := ⟪z ∈ κ | z ∉ C₀⟫
       refine ⟨hAκ, B₀, (hNSM B₀).mpr ⟨fun x hx => ((hB₀ x).mp hx).1, C₀, hC₀,
         fun x hxB hxC => ((hB₀ x).mp hxB).2 hxC⟩, fun y hy => ?_⟩
       obtain ⟨x, hxκ, rfl⟩ := (he κ y).mp (hAκ y hy)

@@ -12,7 +12,7 @@ private set_predicate Kc_columns_d / kc_columns_m (ω L J f g) in M :=
   ⟪Fn0_d(ω,ω,f) ∧ Fn0_d(ω,ω,g) ∧ ∀ k ∈ ω, ∀ i ∈ ω, ∀ j ∈ ω,
     (rd_entry0_sat_l(k,i,f) ∧ rd_entry0_sat_l(k,j,g)) ↔ Kq_pair_d(L,J,i,j,k)⟫
 
-private theorem kc_columns_delta_l {n} (ω L J f g : Term n) : (kc_columns_m ω L J f g).IsDelta0 :=
+private theoremₛ kc_columns_delta_l {n} (ω L J f g : Term n) : (kc_columns_m ω L J f g).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.forallMem _
     (.iff (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) (kq_pair_delta_l ..))))))
 
@@ -21,7 +21,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 两列实际函数由已在初始壳中的配对表定义，不需重新选择壳。 -/
-theorem kc_index_in_source_l {ω θ K X a R d S l L J : M.Domain}
+theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
     (trX : M.TransitiveSet X) (src : Smem_d I a X R) (top : Smem_d I d K S)
     (inverse : Smap_d I ω a d X K l) (wX : M.mem ω X) (lX : M.mem L X) (jX : M.mem J X)
@@ -73,7 +73,7 @@ theorem kc_index_in_source_l {ω θ K X a R d S l L J : M.Domain}
     balance [Iff.mpr, h.2.2, oc_pair_natural_l, ((table i j k).mpr ⟨iw,jw,code⟩)]
 
 /-- 沿已有模板图使用的同一套种子，一次固定每个迭代行的两列实参数。 -/
-theorem kc_stage_codes_l {ω θ K d S X a R Y e U l j A B L J : M.Domain}
+theoremₛ kc_stage_codes_l {ω θ K d S X a R Y e U l j A B L J}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (top : Smem_d I d K S) (src : Smem_d I a X R) (dst : Smem_d I e Y U)
@@ -116,7 +116,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 只使用遗传片段的积和子集闭包界住码、编号域及同构图。 -/
-theorem kc_coding_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kc_coding_hmem_l {ω θ X z f g} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hX : H_d I θ X)
     (zw : M.mem z ω) (index : Kc_index_d I ω f g) : Kc_coding_d X ω z f g := by
   intro T tX h _ x _ cover
@@ -133,7 +133,7 @@ private noncomputable def kc_coding_m : Formula 1 4 :=
     (.existsE (.conj (fn0_m (.bound 4) (.bound 4) .newest) (.existsE (.existsE core))))
   .forallE (.forallE (.forallE body))
 
-private theorem kc_coding_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr : M.TransitiveSet X)
+private theoremₛ kc_coding_model_l {X a R} (src : Smem_d I a X R) (tr : M.TransitiveSet X)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 4) :
     Formula.satisfies ρ kc_coding_m ↔ Kc_coding_d X (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val := by
   let N := smdl_structure_l I (R := R) src.1.2.1
@@ -162,9 +162,9 @@ private theorem kc_coding_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr 
     exact ⟨⟨b,bX⟩,bf,⟨D,dX⟩,⟨F,fX⟩,cert⟩
 
 /-- 有限的实际编码句沿完整初等图保持。 -/
-theorem kc_coding_move_l {ω X a R Y d S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kc_coding_move_l {ω X a R Y d S j : M.Domain} (hw)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I a X R) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
+    (src) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
     {v w : Fin 4 → M.Domain} (points : ∀ i, Rd_entry_d (v i) (w i) j) :
     Kc_coding_d X (v 0) (v 1) (v 2) (v 3) ↔ Kc_coding_d Y (w 0) (w 1) (w 2) (w 3) := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -180,8 +180,8 @@ theorem kc_coding_move_l {ω X a R Y d S j : M.Domain} (hw : M.IsOmega ω)
     ((smap_source_l I Z hw src.1 dst.1 map kc_coding_m closed ρ σ points).trans (kc_coding_model_l Z dst trY σ))
 
 /-- 坍塌后的根在目标内部确实遗传可数，因为逆图在目标的 KP 中构造。 -/
-theorem kc_iso_cover_in_l {X a R ω z f g b D T F x : M.Domain}
-    (tr : M.TransitiveSet X) (src : Smem_d I a X R)
+theoremₛ kc_iso_cover_in_l {X a R ω z f g b D T F x}
+    (tr src)
     (kX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (wX : M.mem ω X) (zX : M.mem z X) (fX : M.mem f X) (gX : M.mem g X) (bX : M.mem b X)
     (dX : M.mem D X) (tX : M.mem T X) (FX : M.mem F X) (xX : M.mem x X)
@@ -206,12 +206,12 @@ theorem kc_iso_cover_in_l {X a R ω z f g b D T F x : M.Domain}
   exact ⟨h.val,h.property,sat.mp ((smem_delta_image_l I src tr delta ξ).mp ((kc_cover_sat_l kX.1 ..).mpr hc))⟩
 
 /-- 同一组固定坐标在真实迭代行同时服务于对象编码和背景合法码的坍塌。 -/
-theorem kc_stage_objects_l {ω θ K d S X a R Y e U l j A B L J : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (top : Smem_d I d K S) (src : Smem_d I a X R) (dst : Smem_d I e Y U)
+theoremₛ kc_stage_objects_l {ω θ K d S X a R Y e U l j A B L J}
+    (hw) (dc : Dc_d I ω) (lim wθ) (hK : H_d I θ K)
+    (trX trY)
+    (top : Smem_d I d K S) (src) (dst : Smem_d I e Y U)
     (inverse : Smap_d I ω a d X K l) (iterate : Smap_d I ω a e X Y j)
-    (wX : M.mem ω X) (lX : M.mem L X) (jX : M.mem J X)
+    (wX) (lX : M.mem L X) (jX : M.mem J X)
     (prod : M.IsCartesianProduct I L ω ω) (fn : M.IsSetFunctionFromTo I J L ω)
     (table : ∀ i k n, Kq_pair_d L J i k n ↔ M.mem i ω ∧ M.mem k ω ∧ Oc_pair_d I i k n)
     (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r) :

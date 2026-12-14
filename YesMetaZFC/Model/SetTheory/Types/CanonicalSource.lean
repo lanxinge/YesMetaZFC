@@ -8,7 +8,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem sc_node_natural_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ sc_node_natural_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω r c z} (hω : M.IsOmega ω) (hr : M.mem r ω)
     (hc : Sfm_node_d I ω r c) (hz : Sc_node_d I c z) : M.mem z ω := by
   obtain_dep ⟨k, p, i, j, t, code, args, ht, hz⟩ := hz
@@ -23,13 +23,13 @@ local_alias "P" => sc_v_pair_l (ZF.modelsKP hZF) hδ hV
 local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
-theorem rt_sc_node_up_l (c z : (N).Domain) (h : Sc_node_d J c z) : Sc_node_d I c.val z.val := by
+theoremₛ rt_sc_node_up_l (c z : (N).Domain) (h : Sc_node_d J c z) : Sc_node_d I c.val z.val := by
   obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
   have code := rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P
   exact_pack ⟨k.val, p.val, i.val, j.val, t.val, (code ..).mp hc, (code ..).mp hp,
     by balance [Iff.mp, rt_oc_pair_l] , by balance [Iff.mp, rt_oc_pair_l]⟩
 
-theorem rt_sc_node_l (ω r c z : (N).Domain) (hω : M.IsOmega ω.val) (hr : M.mem r.val ω.val)
+theoremₛ rt_sc_node_l (ω r c z : (N).Domain) (hω : M.IsOmega ω.val) (hr : M.mem r.val ω.val)
     (h : Sfm_node_d I ω.val r.val c.val) : Sc_node_d J c z ↔ Sc_node_d I c.val z.val := by
   refine ⟨by balance [rt_sc_node_up_l] , ?_⟩
   rintro ⟨k, p, i, j, t, hc, hp, ht, hz⟩
@@ -42,7 +42,7 @@ theorem rt_sc_node_l (ω r c z : (N).Domain) (hω : M.IsOmega ω.val) (hr : M.me
     (code ..).mpr hc, (code ..).mpr hp, by balance [Iff.mpr, rt_oc_pair_l] ,
     by balance [Iff.mpr, rt_oc_pair_l]⟩
 
-theorem rt_sc_rows_l (ω n F G : (N).Domain) (hω : M.IsOmega ω.val)
+theoremₛ rt_sc_rows_l (ω n F G : (N).Domain) (hω)
     (hf : Sfm_d I ω.val n.val F.val) :
     Sc_rows_d J ω n F G ↔ Sc_rows_d I ω.val n.val F.val G.val := by
   have ent := rt_entry_l T nz hZF.1
@@ -93,7 +93,7 @@ local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
 /-- 原规范自然数码及原程序码在源中精确对应。 -/
-theorem rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
+theoremₛ rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
     Sc_num_d J ω a z ↔ Sc_num_d I ω.val a.val z.val := by
   have syn := rt_sformula_l (ZF.modelsKP hZF) T nz P
   constructor

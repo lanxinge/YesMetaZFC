@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 小载体的实际可迭代前鼠模型在指定正则基数处以同一个 club 滤子为谓词。 -/
-theorem Dj_iterable_d.regular_iterate_l (Z : M.Models ZFC) {ω μ κ D X U F : M.Domain}
+theoremₛ Dj_iterable_d.regular_iterate_l (Z : M.Models ZFC) {ω μ κ D X U F}
     (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (wκ : M.mem ω κ) (μκ : M.mem μ κ)
@@ -29,17 +29,15 @@ theorem Dj_iterable_d.regular_iterate_l (Z : M.Models ZFC) {ω μ κ D X U F : M
   let I := kp_pair_l k
   have lim := ZF.infiniteCardinal_isLimitOrdinal z I hw (ZF.omega_cardinal_l I z hw)
     ⟨reg.isCardinal, ZF.exists_inclusionInjection z I (reg.isCardinal.1.transitive ω wκ)⟩
-  obtain_dep ⟨α, L, Q, G, K, V, sa, hist, row⟩ := it.regular_fixed_l Z hw wκ reg μκ small
+  obtain_dep ⟨α, L, Q, G, K, V, sa, hist, row⟩ := it.cardinal_fixed_l Z hw wκ reg.isCardinal μκ small
   have h := (dj_history0_iff_l k).mp hist
   obtain_dep ⟨Y, W, c, R, sy⟩ := h.at_index_l row
   have move : Dj_iterate_d k D X U κ κ Y W := ⟨α, L, Q, G, K, V, c, R, sa, hist, sy⟩
   exact ⟨Y, W, move, move.iterable_l z it, by balance [move.club_level_l]⟩
 
 /-- κ 预先固定。每个遗传大小小于 κ 的低部对象都能在 κ 上找到实际的 club 层。 -/
-theorem dj_lower_club_l (Z : M.Models ZFC) {ω κ F D X U x : M.Domain}
-    (hw : M.IsOmega ω) (wκ : M.mem ω κ)
-    (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
-    (club : Oc_club_filter_d κ F) (p : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U)
+theoremₛ dj_lower_club_l (Z) {ω κ F D X U x}
+    (hw wκ reg club) (p : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U)
     (hx : Hmem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ x) :
     let k := ZF.modelsKP (ZFC.models_zf_l Z)
     Dj_lower_d k x ↔ ∃ a, Dj_club_wit_d k κ F x a := by
@@ -63,7 +61,7 @@ theorem dj_lower_club_l (Z : M.Models ZFC) {ω κ F D X U x : M.Domain}
     have xB := (t.low_rank_l z (.inr rfl) hE x xE).mp xA
     -- T ∪ (r+1) 是传递种子，既固定 x，也让坍塌后的临界点仍越过其秩界。
     obtain_dep ⟨s, os, rs⟩ := KP.ordinal_successor_l k or'
-    obtain_dep ⟨J, un⟩ := KP.exists_unionOfTwo k T s
+    obtainₛ J, un := ⟪T ∪ s⟫
     have tr : M.TransitiveSet J := fun y hy a ay => (un a).mpr
       (((un y).mp hy).imp (fun yt => tc.1 y yt a ay) (fun ys => os.transitive y ys a ay))
     have sub : M.MemberSubset J B := fun y hy => ((un y).mp hy).elim (tc.2.2 B trB xB y)

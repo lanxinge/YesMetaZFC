@@ -15,8 +15,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 回拉图只需已延拓低序数和取到有限支持，即可延拓低层的有界序数子集。 -/
-theorem Spred_s1map_d.small_subset_l (Z : M.Models ZF)
-    {ω A₀ β₀ B₀ ρ₀ c₀ R₀ A α C c R A' Y e R' j g ξ D x : M.Domain}
+theoremₛ Spred_s1map_d.small_subset_l (Z : M.Models ZF)
+    {ω A₀ β₀ B₀ ρ₀ c₀ R₀ A α C c R A' Y e R' j g ξ D x}
     (hw : M.IsOmega ω) (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (trY : M.TransitiveSet Y)
     (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ A₀ R₀)
@@ -72,7 +72,7 @@ theorem Spred_s1map_d.small_subset_l (Z : M.Models ZF)
   exact same ▸ yx
 
 /-- 共尾有界初等图可把目标中的列截面反射回源层。 -/
-theorem Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S j : M.Domain}
+theoremₛ Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S j}
     (sx : Spred_d (kp_pair_l k) c X P R) (sy : Spred_d (kp_pair_l k) d Y Q S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Rd_closed_d X)

@@ -19,7 +19,7 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem finite_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s) :
+theoremₛ finite_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s) :
     (finite_subset_collection_separation_exists (.fvar .here)).satisfies
       (templateEnv (.cons source .nil) : Env 𝒩 [] [s]) ↔
       ∃ output, (finite_subset_collection_spec (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -27,7 +27,7 @@ theorem finite_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s
   simp only [finite_subset_collection_separation_exists, Formula.satisfies_existsFreeTop]
   rfl
 
-theorem finite_subset_collection (hℳ : Theory.Models ℳ theory) :
+theoremₛ finite_subset_collection (hℳ : Theory.Models ℳ theory) :
     finite_subset_collection_separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromCollectionStage hℳ).closed _ rfl).mp
   apply close_of_curried
@@ -36,7 +36,7 @@ theorem finite_subset_collection (hℳ : Theory.Models ℳ theory) :
   refine ⟨(PureCollectionStage.expansion hℳ).function .finiteSubsetCollection (.cons source .nil), ?_⟩
   exact (PureCollectionStage.bounded_specification hℳ .finiteSubsetCollection (.cons source .nil) _).mp rfl
 
-theorem nonempty_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier s) :
+theoremₛ nonempty_semantics (𝒩 source) :
     (nonempty_finite_sequence_space_separation_exists (.fvar .here)).satisfies
       (templateEnv (.cons source .nil) : Env 𝒩 [] [s]) ↔
       ∃ output, (nonempty_finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -44,7 +44,7 @@ theorem nonempty_semantics (𝒩 : Structure.{0,0,0,x} S) (source : 𝒩.Carrier
   simp only [nonempty_finite_sequence_space_separation_exists, Formula.satisfies_existsFreeTop]
   rfl
 
-theorem nonempty_sequence_space (hℳ : Theory.Models ℳ theory) :
+theoremₛ nonempty_sequence_space (hℳ) :
     nonempty_finite_sequence_space_separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromSequenceStage hℳ).closed _ rfl).mp
   apply close_of_curried
@@ -56,7 +56,7 @@ theorem nonempty_sequence_space (hℳ : Theory.Models ℳ theory) :
 noncomputable def imageBody : SetOpenFormula [s,s,s] :=
   relation_image_member_condition (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)
 
-theorem image_semantics (𝒩 : Structure.{0,0,0,x} S) (relation source target : 𝒩.Carrier s) :
+theoremₛ image_semantics (𝒩) (relation source target : 𝒩.Carrier s) :
     (relation_image_separation_exists (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons target (.cons source (.cons relation .nil))) : Env 𝒩 [] [s,s,s]) ↔
@@ -66,7 +66,7 @@ theorem image_semantics (𝒩 : Structure.{0,0,0,x} S) (relation source target :
     Formula.satisfies_existsFreeTop, Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem relation_image (hℳ : Theory.Models ℳ theory) :
+theoremₛ relation_image (hℳ) :
     relation_image_separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro target source relation

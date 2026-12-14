@@ -16,15 +16,15 @@ noncomputable def provable (formula : SetSentence) : SetSentence :=
 noncomputable def consistency : SetSentence :=
   ReducedNaturalProofPresentation.presentation.consistency
 
-theorem provable_sigma1 (formula : SetSentence) :
+theoremₛ provable_sigma1 (formula : SetSentence) :
     Formula.IsSigma1 set_levy_bound (provable formula) :=
   ReducedNaturalProofPresentation.presentation.provable_sigma1 formula
 
-theorem consistency_pi1 : Formula.IsPi1 set_levy_bound consistency :=
+theoremₛ consistency_pi1 : Formula.IsPi1 set_levy_bound consistency :=
   ReducedNaturalProofPresentation.presentation.consistency_pi1
 
 /-- 当前完整源理论的第一可导性条件。 -/
-theorem necessitation {formula : SetSentence}
+theoremₛ necessitation {formula : SetSentence}
     (hDerives : Derives intrinsic_zfc_theory [] formula) :
     Derives intrinsic_zfc_theory [] (provable formula) :=
   ReducedNaturalProofPresentation.presentation.necessitation hDerives

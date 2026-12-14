@@ -10,7 +10,7 @@ universe u v
 variable {M : Structure.{u}}
 
 /-- 一个唯一值公式实际编译为原标准项的一个应用节点，子项不变。 -/
-private theorem st_schema_app_l (z : M.Models ZF) {ω c X R u C S T D K : M.Domain}
+private theoremₛ st_schema_app_l (z : M.Models ZF) {ω c X R u C S T D K : M.Domain}
     (hw : M.IsOmega ω) (source : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R)
     (weak : Wsk_d (kp_pair_l (ZF.modelsKP z)) ω c X u C S T D K)
     {nx : Nonempty {x // M.mem x X}} {G : Type v} (seed : G → M.Domain) {n : Nat} (ψ : UnarySchema n)
@@ -69,15 +69,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 给定取值像中的全部原参数，存在公式有同一项域中的见证。
     新节点只增加基集实数常元；没有增加不可分辨元。 -/
-theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R)
+theoremₛ bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
+    (hw source)
     (weak : Wsk_d I ω c X B C S T D K)
     (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}}
     (native : (rt_model_l X nx).Models ZF)
     (space : Baire_d (kp_pair_l (ZF.modelsKP native)) (M := rt_model_l X nx)
       (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
     (cover : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x)
-    {n} (φ : UnarySchema n) (ρ : Env (rt_model_l X nx) n)
+    {n} (φ : UnarySchema n) (ρ)
     (t : Fin n → Bq_term_m I ω B κ T L)
     (values : ∀ i, Wt_eval_d I K bp_seed_l (St_realize_m I (t i).val) (ρ.bound i).val)
     (yes : ∃ x, φ.denote ρ x) :
@@ -137,7 +137,7 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
     (Fin.cases (fun _ h => (List.not_mem_nil h).elim) (fun _ => qs))))
 
 /-- 单点常元生成基集，最小序数码在一次项应用中给出见证。 -/
-theorem bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
+theoremₛ bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
     (hw : M.IsOmega ω) (source : Smem_d I c X R)
     (weak : Wsk_d I ω c X B C S T D K)
     (single : ∀ y, M.mem y B ↔ y = x) (tr : M.TransitiveSet X)
@@ -179,10 +179,9 @@ theorem bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
 
 /-- 字面蓝图标准项商在原相对层中读出全部自由闭合公式。
     存在量词使用前一结论实际生成的新项，等同和子集原子也读取同一关系。 -/
-theorem bq_witness_elementary_l
+theoremₛ bq_witness_elementary_l
     {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L : M.Domain} {W : Theory}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
+    (hw) (ord : M.IsOrdinal κ) (source tr) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
     (weak : Wsk_d I ω c X B Cw Sw T Dw K)
     (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S P Tf J A F)
     (bp : Bp_set_d I ω c X B B H J D) (ind : Mc_indiscernible_d I ω c X B B H) (sub : M.MemberSubset L H)
@@ -246,14 +245,9 @@ theorem bq_witness_elementary_l
     exact (elem φ.formula φ.freeClosed ⟨Fin.elim0,free⟩ ⟨Fin.elim0,fun _ => x⟩
       (fun i => Fin.elim0 i)).mpr ((Structure.satisfiesSentence_iff N φ).mp (native.2 φ hφ) (fun _ => x))
 
-theorem bq_relative_elementary_l
+theoremₛ bq_relative_elementary_l
     {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
-    (weak : Wsk_d I ω c X B Cw Sw T Dw K)
-    (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S P Tf J A F)
-    (bp : Bp_set_d I ω c X B B H J D) (ind : Mc_indiscernible_d I ω c X B B H) (sub : M.MemberSubset L H)
-    (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
+    (hw ord source tr hκX hBX weak family bp ind sub ωX) {nx : Nonempty {x // M.mem x X}} (native)
     (space : Baire_d (kp_pair_l (ZF.modelsKP native)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
     (cover : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x) :
     let ext := smem_ext_l I source.1 source.2 tr z.1
@@ -265,15 +259,10 @@ theorem bq_relative_elementary_l
   balance [bq_witness_elementary_l, bq_relative_witness_l]
 
 /-- 单点实数蓝图的标准项商是 ZFC 的全公式初等子结构。 -/
-theorem bq_singleton_elementary_l
+theoremₛ bq_singleton_elementary_l
     {ω κ c X R x B H J D Cw Sw T Dw K Cf Q S P Tf A F L : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
-    (weak : Wsk_d I ω c X B Cw Sw T Dw K)
-    (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S P Tf J A F)
-    (bp : Bp_set_d I ω c X B B H J D) (ind : Mc_indiscernible_d I ω c X B B H) (sub : M.MemberSubset L H)
-    (single : ∀ y, M.mem y B ↔ y = x)
-    {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
+    (hw ord source tr hκX hBX weak family bp ind sub single)
+    {nx : Nonempty {x // M.mem x X}} (native)
     (cover : ∀ x : (rt_model_l X nx).Domain, Ob_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x) :
     let ext := smem_ext_l I source.1 source.2 tr z.1
     let Γ := bq_structure_l z hw ord source.1 hκX hBX weak ext family bp ind sub

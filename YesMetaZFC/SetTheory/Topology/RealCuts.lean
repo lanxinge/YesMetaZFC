@@ -29,7 +29,7 @@ structure Rd_reals_d (ω z o Q R σ : M.Domain) : Prop where
   topology : Top_d R σ
   opens : ∀ U, M.mem U σ ↔ Rd_real_open_d I z Q R U
 
-private theorem rd_dy_sides_l (h : M.Models ZF) {ω z o Q q : M.Domain}
+private theoremₛ rd_dy_sides_l (h : M.Models ZF) {ω z o Q q}
     (hω : M.IsOmega ω) (d : Rd_dyadic_d I ω z o Q) (qq : M.mem q Q) :
     ∃ l u, M.mem l Q ∧ M.mem u Q ∧ Rd_dy_lt_d I z l q ∧ Rd_dy_lt_d I z q u := by
   obtain ⟨b,bw,band⟩ := rd_dy_band_large_l I (ZF.modelsKP h) hω d qq qq
@@ -37,23 +37,19 @@ private theorem rd_dy_sides_l (h : M.Models ZF) {ω z o Q q : M.Domain}
   obtain ⟨L,U,lq,uq,lu⟩ := rd_dy_band_l I h hω d nw
   exact ⟨L,U,lq,uq,band n L U nw bn.predecessor_mem lu⟩
 
-theorem rd_cut_interval_l (h : M.Models ZF) {ω z o Q r : M.Domain}
-    (hω : M.IsOmega ω) (d : Rd_dyadic_d I ω z o Q) (c : Rd_cut_d I z Q r) :
+theoremₛ rd_cut_interval_l (h) {ω z o Q r}
+    (hω d) (c : Rd_cut_d I z Q r) :
     ∃ l u, M.mem l Q ∧ M.mem u Q ∧ M.mem l r ∧ Rd_below_d I z Q r u := by
   obtain ⟨l,lr⟩ := c.2.1
   obtain ⟨p,pq,pr⟩ := c.2.2.1
   obtain ⟨_,u,_,uq,_,pu⟩ := rd_dy_sides_l I h hω d pq
   exact ⟨l,u,c.1 l lr,uq,lr,p,pq,pu,pr⟩
 
-theorem rd_cut_rational_l (h : M.Models ZF) {ω z o Q q : M.Domain}
-    (hω : M.IsOmega ω) (d : Rd_dyadic_d I ω z o Q) (qq : M.mem q Q) :
+theoremₛ rd_cut_rational_l (h) ..
+    (hω d qq) :
     ∃ r, Rd_cut_d I z Q r ∧ ∀ p, M.mem p r ↔ M.mem p Q ∧ Rd_dy_lt_d I z p q := by
   let w := hω.isOrdinal (ZF.modelsKP h)
-  let φ : UnarySchema 2 := {code := closedₛ rd_dy_lt_m 𝒞 (.bound 2) .newest (.bound 1)}
-  let η := (⟨fun _ => z,fun _ => z⟩ : Env M 1).push q
-  have sat p : φ.denote η p ↔ Rd_dy_lt_d I z p q := readₛ rd_dy_lt_sat_l I h.1 ..
-  obtain ⟨r,rr⟩ := ZF.separation_exists_d h φ η Q
-  have read p := (rr p).trans (and_congr_right fun _ => sat p)
+  obtainₛ r, read := ⟪p ∈ Q | Rd_dy_lt_d(z, p, q)⟫ using I
   obtain ⟨l,_,lq,_,lq',_⟩ := rd_dy_sides_l I h hω d qq
   refine ⟨r,⟨fun p pr => ((read p).mp pr).1,⟨l,(read l).mpr ⟨lq,lq'⟩⟩,
     ⟨q,qq,fun qr => rd_dy_irrefl_l I w d qq ((read q).mp qr).2⟩,?_,?_⟩,read⟩
@@ -64,39 +60,34 @@ theorem rd_cut_rational_l (h : M.Models ZF) {ω z o Q q : M.Domain}
     obtain ⟨pq,plt⟩ := (read p).mp pr
     exact (rd_dy_dense_l I h hω d pq qq plt).imp fun s hs => ⟨(read s).mpr ⟨hs.1,hs.2.2⟩,hs.2.1⟩
 
-theorem rd_below_mono_l {ω z o Q r a b : M.Domain} (ext : Extensional M) (w : M.IsOrdinal ω)
-    (d : Rd_dyadic_d I ω z o Q) (aq : M.mem a Q) (bq : M.mem b Q)
+theoremₛ rd_below_mono_l {ω z o Q r a b} (ext : Extensional M) (w : M.IsOrdinal ω)
+    (d) (aq : M.mem a Q) (bq : M.mem b Q)
     (ab : Rd_dy_lt_d I z a b) (ra : Rd_below_d I z Q r a) : Rd_below_d I z Q r b :=
   ra.imp fun _ hp => ⟨hp.1,rd_dy_trans_l I w ext d hp.1 aq bq hp.2.1 ab,hp.2.2⟩
 
 /-- 所有无最大元的非空真切割组成实数集，开集由有理端点的开区间给出。 -/
-theorem rd_real_line_l (h : M.Models ZF) {ω z o Q : M.Domain}
-    (hω : M.IsOmega ω) (d : Rd_dyadic_d I ω z o Q) :
+theoremₛ rd_real_line_l (h) ..
+    (hω d) :
     ∃ R σ, Rd_reals_d I ω z o Q R σ := by
   let K := ZF.modelsKP h
   let w := hω.isOrdinal K
-  obtain ⟨P,p⟩ := ZF.exists_powerSet h Q
-  let φ : UnarySchema 2 := {code := closedₛ rd_cut_m 𝒞 (.bound 2) (.bound 1) .newest}
+  obtainₛ P, p := ⟪𝒫(Q)⟫
   let η := (⟨fun _ => z,fun _ => z⟩ : Env M 1).push Q
-  have sat r : φ.denote η r ↔ Rd_cut_d I z Q r := readₛ rd_cut_sat_l I h.1 ..
-  obtain ⟨R,r⟩ := ZF.separation_exists_d h φ η P
+  obtainₛ R, r := ⟪r ∈ P | Rd_cut_d(z, Q, r)⟫ using I
   have cuts x : M.mem x R ↔ Rd_cut_d I z Q x :=
-    (r x).trans ⟨fun a => (sat x).mp a.2,fun a => ⟨(p x).mpr a.1,(sat x).mpr a⟩⟩
-  obtain ⟨X,x⟩ := ZF.exists_powerSet h R
-  let ψ : UnarySchema 3 := {code := closedₛ rd_real_open_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest}
-  let ξ := η.push R
-  have holds U : ψ.denote ξ U ↔ Rd_real_open_d I z Q R U := readₛ rd_real_open_sat_l I h.1 ..
-  obtain ⟨σ,s⟩ := ZF.separation_exists_d h ψ ξ X
+    (r x).trans ⟨fun a => a.2,fun a => ⟨(p x).mpr a.1,a⟩⟩
+  obtainₛ X, x := ⟪𝒫(R)⟫
+  obtainₛ σ, s := ⟪U ∈ X | Rd_real_open_d(z, Q, R, U)⟫ using I
   have op U : M.mem U σ ↔ Rd_real_open_d I z Q R U :=
-    (s U).trans ⟨fun a => (holds U).mp a.2,fun a => ⟨(x U).mpr a.1,(holds U).mpr a⟩⟩
+    (s U).trans ⟨fun a => a.2,fun a => ⟨(x U).mpr a.1,a⟩⟩
   have nonempty_interval {r} (rr : M.mem r R) := rd_cut_interval_l I h hω d ((cuts r).mp rr)
   refine ⟨R,σ,d,cuts,⟨fun U u => ((op U).mp u).1,?_,?_,?_,?_⟩,op⟩
   · exact (op R).mpr ⟨fun _ => id,fun r rr => (nonempty_interval rr).imp fun l ⟨u,lq,uq,lr,ru⟩ =>
       ⟨u,lq,uq,lr,ru,fun _ y _ _ => y⟩⟩
-  · obtain ⟨e,empty⟩ := KP.exists_empty K
+  · obtainₛ e, empty := ⟪∅[M]⟫
     exact ⟨e,empty,(op e).mpr ⟨fun x xe => (empty x xe).elim,fun x xe => (empty x xe).elim⟩⟩
   · intro U V uo vo
-    obtain ⟨W,ww⟩ := KP.intersection_exists_d K U V
+    obtainₛ W, ww := ⟪z ∈ U | z ∈ V⟫
     have u := (op U).mp uo
     have v := (op V).mp vo
     refine ⟨W,ww,(op W).mpr ⟨fun y yw => u.1 y ((ww y).mp yw).1,?_⟩⟩
@@ -118,26 +109,20 @@ theorem rd_real_line_l (h : M.Models ZF) {ω z o Q : M.Domain}
     exact ⟨l,t,lq,tq,ly,yt,fun r rr lr rt =>
       (ww r).mpr ⟨u r rr (low r rr lr).1 (high r rt).1,v r rr (low r rr lr).2 (high r rt).2⟩⟩
   · intro D ds
-    obtain ⟨U,u⟩ := KP.exists_union K D
+    obtainₛ U, u := ⟪⋃D⟫
     refine ⟨U,u,(op U).mpr ⟨fun x xu => ((u x).mp xu).elim fun V hv => ((op V).mp (ds V hv.1)).1 x hv.2,?_⟩⟩
     intro x xu
     obtain ⟨V,vd,xv⟩ := (u x).mp xu
     obtain ⟨l,t,lq,tq,lx,xt,inside⟩ := ((op V).mp (ds V vd)).2 x xv
     exact ⟨l,t,lq,tq,lx,xt,fun r rr lr rt => (u r).mpr ⟨V,vd,inside r rr lr rt⟩⟩
 
-theorem rd_real_rays_l (h : M.Models ZF) {ω z o Q R σ q : M.Domain}
-    (hω : M.IsOmega ω) (r : Rd_reals_d I ω z o Q R σ) (qq : M.mem q Q) :
+theoremₛ rd_real_rays_l (h) {ω z o Q R σ q}
+    (hω) (r : Rd_reals_d I ω z o Q R σ) (qq) :
     ∃ U V, M.mem U σ ∧ M.mem V σ ∧
       (∀ x, M.mem x U ↔ M.mem x R ∧ M.mem q x) ∧
       (∀ x, M.mem x V ↔ M.mem x R ∧ Rd_below_d I z Q x q) := by
-  let φ : UnarySchema 1 := {code := closedₛ .mem (.bound 1) .newest}
-  obtain ⟨U,u⟩ := ZF.separation_exists_d h φ ⟨fun _ => q,fun _ => q⟩ R
-  let ψ : UnarySchema 3 := {code := closedₛ rd_below_m 𝒞 (.bound 3) (.bound 2) .newest (.bound 1)}
-  let η := (⟨fun _ => z,fun _ => z⟩ : Env M 1).push Q |>.push q
-  have sat x : ψ.denote η x ↔ Rd_below_d I z Q x q := readₛ rd_below_sat_l I h.1 ..
-  obtain ⟨V,v⟩ := ZF.separation_exists_d h ψ η R
-  have read x := (v x).trans (and_congr_right fun _ => sat x)
-  have uu x : M.mem x U ↔ M.mem x R ∧ M.mem q x := u x
+  obtainₛ U, uu := ⟪x ∈ R | q ∈ x⟫
+  obtainₛ V, read := ⟪x ∈ R | Rd_below_d(z, Q, x, q)⟫ using I
   refine ⟨U,V,(r.opens U).mpr ⟨fun x xu => ((uu x).mp xu).1,?_⟩,
     (r.opens V).mpr ⟨fun x xv => ((read x).mp xv).1,?_⟩,uu,read⟩
   · intro x xu

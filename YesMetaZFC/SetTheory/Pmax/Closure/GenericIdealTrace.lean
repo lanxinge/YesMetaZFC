@@ -14,7 +14,7 @@ local_alias "N" => InnerModel.Relative.lr_model_l Z
 local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- 同一实际扩张中，V8 覆盖全部 Ω 子集，V10–V11 识别真实 NS，V12 覆盖遗传大小至多 Ω 的对象。 -/
-theorem co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)

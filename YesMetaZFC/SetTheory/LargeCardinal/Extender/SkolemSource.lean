@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.finite_space_l {ω κ K Z S A b : M.Domain}
+theoremₛ Ep_source_d.finite_space_l {ω κ K Z S A b}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hA : M.mem A Z) (hb : M.mem b ω) :
     ∃ E, M.mem E Z ∧ M.IsFunctionSpace I E b A := by
   obtain_dep ⟨J, hJZ, hJ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 A hA
@@ -29,8 +29,8 @@ theorem Ep_source_d.finite_space_l {ω κ K Z S A b : M.Domain}
   exact (and_congr_right fun _ => sat).trans ⟨fun h => fn0_function_l (ZF.modelsKP hZF) h.2,
     fun hf => ⟨(hJ f).mpr ⟨b, hb, hf⟩, by balance [fn0_of_function_l]⟩⟩
 
-theorem Ep_source_d.program_l {ω κ K Z S n F : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hF : Sfm_d I ω n F) :
+theoremₛ Ep_source_d.program_l {ω κ K Z S n F}
+    (source) (hF : Sfm_d I ω n F) :
     M.mem F Z ∧ ∃ b L, M.mem L Z ∧ Fb_program_d (ZF.modelsKP hZF) ω b n L F := by
   have pair {p a b} (h : KPair_d M p a b) (ha : M.mem a Z) (hb : M.mem b Z) : M.mem p Z := by
     obtain_dep ⟨q, hq, eq⟩ := source.kpair_l hZF ha hb
@@ -70,14 +70,14 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.finite_evaluation_l {ω κ K Z S b A R E n L F : M.Domain}
+theoremₛ Ep_source_d.finite_evaluation_l {ω κ K Z S b A R E n L F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hA : M.mem A Z) (hR : M.mem R Z) (hEZ : M.mem E Z)
     (program : Fb_program_d (ZF.modelsKP hZF) ω b n L F) (hE : M.IsFunctionSpace I E b A) :
     ∃ C H, M.mem C Z ∧ M.mem H Z ∧ Fv_eval_d (ZF.modelsKP hZF) b A R E n L F C H := by
   have hω := source.omega
   obtain_dep ⟨hF, bound⟩ := program.read_l hZF hω
   obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF A R E F hF.2.1.1
-  obtain_dep ⟨C, hC⟩ := ZF.exists_range_of_setFunction hZF I hH.1.2.1 hH.1.2.2
+  obtainₛ C, hC := ⟪ranₛ(H)⟫ via hH.1.2
   have fnH : M.IsSetFunctionFromTo I H n C := ⟨hH.1.2.1, hH.1.2.2, fun r hr =>
     ((hH.1.2.2 r).mp hr).imp fun Y hY => ⟨(hC Y).mpr ⟨r, hY⟩, hY⟩⟩
   have row_sub r Y (hY : Rd_entry_d r Y H) : M.MemberSubset Y E := by
@@ -179,7 +179,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.matrix_l {ω κ K X R D b G : M.Domain}
+theoremₛ Ep_source_d.matrix_l {ω κ K X R D b G}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hb : M.mem b ω) (hD : M.mem D X)
     (fg : Fn0_d b X G) (reps : ∀ i f, Rd_entry_d i f G → Fn0_d D X f) :
     ∃ B E V, M.mem B X ∧ M.mem E X ∧ M.mem V X ∧ M.IsFunctionSpace I E b B ∧ Fn0_d D E V ∧
@@ -258,7 +258,7 @@ noncomputable def Fw_source_d (hKP : M.Models KP) (Z ω A R J u a i s x : M.Doma
     M.mem E Z ∧ M.mem C Z ∧ M.mem H Z ∧ M.mem t Z ∧ M.mem r Z ∧
       Fw_cert_d hKP ω A R J u a i s x n b l L F E C H t r
 
-theorem fw_relative_sat_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ fw_relative_sat_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (hz : Nonempty {x : M.Domain // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (ω A R J u a i s x : Term d) :
     Formula.satisfies ρ (fw_witness_m ω A R J u a i s x) ↔ Fw_source_d hKP Z
       (ω.eval ρ).val (A.eval ρ).val (R.eval ρ).val (J.eval ρ).val (u.eval ρ).val
@@ -286,7 +286,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.finite_witness_l {ω κ K Z W c A R J u a i s x : M.Domain}
+theoremₛ Ep_source_d.finite_witness_l {ω κ K Z W c A R J u a i s x}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (hA : M.mem A Z) (hR : M.mem R Z)
     (hm : Smdl_d I c A R) (hJ : Fseq_space_d I ω A J) (hu : M.mem u A) (hi : M.mem i ω) (hx : M.mem x A) :
     Fw_source_d (ZF.modelsKP hZF) Z ω A R J u a i s x ↔ Ssk_wit_d I ω c A u a i s x := by
@@ -300,7 +300,7 @@ theorem Ep_source_d.finite_witness_l {ω κ K Z W c A R J u a i s x : M.Domain}
     have bound := (program.read_l hZF source.omega).2
     have sub := source.omega.transitive (ZF.modelsKP hZF) b program.1
     have gf := update.function_l I (fill.function_l I hs hu) hi hx
-    obtain_dep ⟨t, res⟩ := ZF.exists_restriction hZF I g b
+    obtainₛ t, res := ⟪g ↾ b⟫ using I
     have tf := res.isSetFunctionFromTo gf sub
     have agree : Senv_agree_d I b g t := fun v y hv => ((res.2 v y).trans (and_iff_right hv)).symm
     obtain_dep ⟨E, hEZ, hE⟩ := source.finite_space_l hZF hA program.1
@@ -331,7 +331,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.codes_sat_l {ω κ K Z W : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W)
+theoremₛ Ep_source_d.codes_sat_l {ω κ K Z W} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W)
     (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (w C : Term d)
     (hw : (w.eval ρ).val = ω) : Formula.satisfies ρ (sh_codes_m w C) ↔ Scode_d I ω (C.eval ρ).val := by
   have prog {e} (η : Env (rt_model_l Z hz) e) (w b l L F : Term e) :
@@ -372,9 +372,8 @@ theorem Ep_source_d.codes_sat_l {ω κ K Z W : M.Domain} (source : Ep_source_d (
     · rintro ⟨b, l, L, F, r, program, hr, code⟩
       exact (h a.val).mpr ⟨l.val, F.val, r.val, code, (program.read_l hZF source.omega).1, hr⟩
 
-theorem Ep_source_d.sequences_sat_l {ω κ K Z W : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W)
-    (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (w A J : Term d)
-    (hw : (w.eval ρ).val = ω) :
+theoremₛ Ep_source_d.sequences_sat_l .. (source hz) (ρ) (w A J : Term d)
+    (hw) :
     Formula.satisfies ρ (sh_sequences_m w A J) ↔ Fseq_space_d I ω (A.eval ρ).val (J.eval ρ).val := by
   have fn (η : Env (rt_model_l Z hz) (d+2)) :
       Formula.satisfies η (fn0_m .newest A.weaken.weaken (.newest : Term (d+1)).weaken) ↔
@@ -410,7 +409,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem sh_source_of_h_l (hZFC : M.Models ZFC) {ω χ Z : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sh_source_of_h_l (hZFC : M.Models ZFC) {ω χ Z} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hZ : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ Z) (hωZ : M.mem ω Z) :
     Sh_source_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) ω Z := by
@@ -447,7 +446,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem sh_closed_relative_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ sh_closed_relative_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (ω A J T D K B : Term d)
     (hJ : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ).val (A.eval ρ).val (J.eval ρ).val)
     (hD : M.IsCartesianProduct (kp_pair_l hKP) (D.eval ρ).val (T.eval ρ).val (J.eval ρ).val)
@@ -459,11 +458,8 @@ theorem sh_closed_relative_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.Transiti
   simp only [eval_image_env_l (M := rt_model_l Z hz) (N := M) Subtype.val] at read
   exact (rt_model_delta_l hZ hz (sh_closed_delta_l ω A J T D K B) ρ).trans (read hJ hD hK hB)
 
-theorem sh_hull_relative_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
-    (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (ω A J T D K U N : Term d)
-    (hJ : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ).val (A.eval ρ).val (J.eval ρ).val)
-    (hD : M.IsCartesianProduct (kp_pair_l hKP) (D.eval ρ).val (T.eval ρ).val (J.eval ρ).val)
-    (hK : M.IsSetFunctionFromTo (kp_pair_l hKP) (K.eval ρ).val (D.eval ρ).val (A.eval ρ).val) :
+theoremₛ sh_hull_relative_l (hKP) .. (hZ hz) (ρ) (ω A J T D K U N : Term d)
+    (hJ hD hK) :
     Formula.satisfies ρ (sh_hull_m ω A J T D K U N) ↔
       Sh_hull_d hKP Z (ω.eval ρ).val (A.eval ρ).val (T.eval ρ).val (K.eval ρ).val (U.eval ρ).val (N.eval ρ).val := by
   have sub {e} (η : Env (rt_model_l Z hz) e) (A B : Term e) : Formula.satisfies η (Formula.subset A B) ↔
@@ -500,7 +496,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.select_sat_l {ω κ K₀ Z W c : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z W)
+theoremₛ Ep_source_d.select_sat_l {ω κ K₀ Z W c} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z W)
     (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (w A R u C J T D K : Term d)
     (hw : (w.eval ρ).val = ω) (hm : Smdl_d I c (A.eval ρ).val (R.eval ρ).val)
     (hu : M.mem (u.eval ρ).val (A.eval ρ).val) (hC : Scode_d I ω (C.eval ρ).val)
@@ -551,9 +547,7 @@ theorem Ep_source_d.select_sat_l {ω κ K₀ Z W c : M.Domain} (source : Ep_sour
     · exact Or.inl ((wit a.val i.val s.val x.val hi hx).mpr ht)
     · exact Or.inr ⟨fun y hy h => none ⟨y.val, hy, (wit a.val i.val s.val y.val hi hy).mp h⟩, Subtype.ext eq⟩
 
-theorem Ep_source_d.skolem_sat_l {ω κ K₀ Z W c : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z W)
-    (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (w A R u C J T D K : Term d)
-    (hw : (w.eval ρ).val = ω) (hm : Smdl_d I c (A.eval ρ).val (R.eval ρ).val) :
+theoremₛ Ep_source_d.skolem_sat_l .. (source hz) (ρ w A R u C J T D K hw hm) :
     Formula.satisfies ρ (sh_skolem_m w A R u C J T D K) ↔
       Ssk_d I ω c (A.eval ρ).val (u.eval ρ).val (C.eval ρ).val (J.eval ρ).val
         (T.eval ρ).val (D.eval ρ).val (K.eval ρ).val := by
@@ -584,7 +578,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.skolem_output_l {ω κ K₀ Z W c : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z W)
+theoremₛ Ep_source_d.skolem_output_l {ω κ K₀ Z W c} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z W)
     (hz : Nonempty {x // M.mem x Z}) {d} (ρ : Env (rt_model_l Z hz) d) (w A R U μ : Term d)
     (hw : (w.eval ρ).val = ω) (hm : Smdl_d I c (A.eval ρ).val (R.eval ρ).val) :
     Formula.satisfies ρ (sh_output_m w A R U μ) ↔
@@ -629,8 +623,8 @@ theorem Ep_source_d.skolem_output_l {ω κ K₀ Z W c : M.Domain} (source : Ep_s
     exact_pack ⟨⟨u, hu⟩, ⟨C, hC⟩, ⟨J, hJ⟩, ⟨T, hT⟩, ⟨D, hD⟩, ⟨K, hK⟩, ⟨N, hN⟩, ⟨f, hf⟩,
       (read ⟨u, hu⟩ ⟨C, hC⟩ ⟨J, hJ⟩ ⟨T, hT⟩ ⟨D, hD⟩ ⟨K, hK⟩ ⟨N, hN⟩ ⟨f, hf⟩).mpr h⟩
 
-theorem Ep_source_d.skolem_source_sat_l {ω κ K Z W : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W)
-    (hz : Nonempty {x // M.mem x Z}) (ρ : Env (rt_model_l Z hz) 1) (hw : (ρ.bound 0).val = ω) :
+theoremₛ Ep_source_d.skolem_source_sat_l {ω κ K Z W} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W)
+    (hz) (ρ : Env (rt_model_l Z hz) 1) (hw : (ρ.bound 0).val = ω) :
     Formula.satisfies ρ (sh_source_m .newest) ↔ Sh_source_d (ZF.modelsKP hZF) ω Z := by
   have input (A R U μ f : (rt_model_l Z hz).Domain) :
       Formula.satisfies (((((ρ.push A).push R).push U).push μ).push f)
@@ -661,7 +655,7 @@ theorem Ep_source_d.skolem_source_sat_l {ω κ K Z W : M.Domain} (source : Ep_so
     exact (output A R U μ f hm).mpr
       (h c A.val R.val U.val μ.val f.val A.property R.property U.property μ.property f.property hm ho hωμ hUA bij)
 
-theorem sh_source_iff_l {ω κ K X R μ L Y S c d q : M.Domain}
+theoremₛ sh_source_iff_l {ω κ K X R μ L Y S c d q}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ L Y S) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hq : Smap_d I ω c d X Y q) : Sh_source_d (ZF.modelsKP hZF) ω X ↔ Sh_source_d (ZF.modelsKP hZF) ω Y := by
@@ -669,16 +663,16 @@ theorem sh_source_iff_l {ω κ K X R μ L Y S c d q : M.Domain}
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, target.omega_mem⟩⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨ω, source.omega_mem⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
   let η : Env (rt_model_l Y ny) 1 := ⟨fun _ => ⟨ω, target.omega_mem⟩, fun _ => ⟨ω, target.omega_mem⟩⟩
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have tr := spred_source_l I hZF source.omega ⟨c, R, d, S, hm.empty_pred_l I he, hn.empty_pred_l I he, hq⟩
     nx ny (sh_source_m .newest) (by simp -implicitDefEqProofs) ρ η
     (fun _ => hq.omega_l I hZF source.omega source.transitive target.transitive hm hn source.omega_mem)
   exact (source.skolem_source_sat_l hZF nx ρ rfl).symm.trans (tr.trans (target.skolem_source_sat_l hZF ny η rfl))
 
 /-- 小壳理论和原源数据一同传给初等后继，并允许换用后继中的新大小参数。 -/
-theorem Ep_source_d.skolem_successor_l {ω κ K X R c d N W j μ : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (h : Sh_source_d (ZF.modelsKP hZF) ω X)
-    (hm : Smem_d I c X R) (hn : Smem_d I d N W) (hN : M.TransitiveSet N)
+theoremₛ Ep_source_d.skolem_successor_l {ω κ K X R c d N W j μ}
+    (source) (h : Sh_source_d (ZF.modelsKP hZF) ω X)
+    (hm) (hn : Smem_d I d N W) (hN : M.TransitiveSet N)
     (hj : Smap_d I ω c d X N j) (hμ : M.mem μ N) (hωμ : M.MemberSubset ω μ) (small : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) N W μ) :
     ∃ L, Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ L N W ∧ Sh_source_d (ZF.modelsKP hZF) ω N := by
   obtain_dep ⟨L, target⟩ := source.successor_l hZF hm hn hN hj hμ hωμ small

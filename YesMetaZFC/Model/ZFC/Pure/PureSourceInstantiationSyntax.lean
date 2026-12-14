@@ -15,7 +15,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 mutual
-theorem term_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ term_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     {bound free : SetContext} {freeCount : 𝒩.Carrier .set} (hFree : mem 𝒩 freeCount (w 𝒩))
     (hTerms : ∀ index, index < free.length →
@@ -29,11 +29,9 @@ theorem term_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       symbol (arguments 𝒩 values args) (arguments_natural h𝒩 hValues args)
       (arguments_wellFormed h𝒩 hValues hFree hTerms args)
 
-theorem arguments_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {bound free : SetContext} {freeCount : 𝒩.Carrier .set} (hFree : mem 𝒩 freeCount (w 𝒩))
-    (hTerms : ∀ index, index < free.length →
-      TermGraph ObjectFormulaSyntax.rules (numeral 𝒩 bound.length) freeCount (values index))
+theoremₛ arguments_wellFormed (h𝒩)
+    {values : Nat → 𝒩.Carrier .set} (hValues)
+    {bound free : SetContext} {freeCount : 𝒩.Carrier .set} (hFree hTerms)
     {sorts : SetContext} : (input : Arguments signature bound free sorts) →
       ArgumentsGraph ObjectFormulaSyntax.rules (numeral 𝒩 bound.length) freeCount
         (numeral 𝒩 sorts.length) (fieldsCode 𝒩 (arguments 𝒩 values input))
@@ -44,9 +42,9 @@ theorem arguments_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (term_wellFormed h𝒩 hValues hFree hTerms head) (arguments_wellFormed h𝒩 hValues hFree hTerms tail)
 end
 
-theorem formula_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {bound free : SetContext} {freeCount : 𝒩.Carrier .set} (hFree : mem 𝒩 freeCount (w 𝒩))
+theoremₛ formula_wellFormed (h𝒩)
+    .. (hValues)
+    {bound free} {freeCount} (hFree)
     (hTerms : ∀ depth index, index < free.length →
       TermGraph ObjectFormulaSyntax.rules (numeral 𝒩 depth) freeCount (values index))
     (input : SetFormula bound free) :
@@ -94,8 +92,8 @@ theorem formula_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (formula_natural h𝒩 hValues body) (ih hTerms)
 
 /-- 当前 quotation 在其原始 bound/free 长度下通过完整公式检查。 -/
-theorem original_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ original_wellFormed (h𝒩)
+    .. (input) :
     FormulaGraph (numeral 𝒩 bound.length) (numeral 𝒩 free.length)
       ((IntrinsicQuotation.quote input).eval (Env.empty : Env 𝒩 [] [])) := by
   rw [← original_quote]

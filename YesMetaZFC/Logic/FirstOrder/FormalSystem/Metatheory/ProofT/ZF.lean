@@ -38,7 +38,7 @@ noncomputable def sentence : ZFAxiomCertificate → Project.Sentence
   | .separation φ => Axioms.Schema.separation φ
   | .collection φ => Axioms.Schema.collection φ
 
-theorem sound (c : ZFAxiomCertificate) : SetTheory.ZF c.sentence := by
+theoremₛ sound (c : ZFAxiomCertificate) : SetTheory.ZF c.sentence := by
   cases c with
   | extensionality => exact .extensionality
   | emptySet => exact .emptySet
@@ -50,7 +50,7 @@ theorem sound (c : ZFAxiomCertificate) : SetTheory.ZF c.sentence := by
   | separation φ => exact .separation φ
   | collection φ => exact .collection φ
 
-theorem complete {s : Project.Sentence} (h : SetTheory.ZF s) :
+theoremₛ complete {s : Project.Sentence} (h : SetTheory.ZF s) :
     ∃ c : ZFAxiomCertificate, c.sentence = s := by
   cases h with
   | extensionality => exact ⟨.extensionality, rfl⟩
@@ -84,18 +84,18 @@ noncomputable def zf_certificate_check_l (c : ZFClosedProofCertificate)
     (s : Project.Sentence) : Bool :=
   c.check_with_l (formula_encode pure_symbols_l) (fo_sentence s)
 
-theorem zf_certificate_sound_l {c : ZFClosedProofCertificate}
-    {s : Project.Sentence} (h : zf_certificate_check_l c s = true) : Project.Derives SetTheory.ZF s := by
+theoremₛ zf_certificate_sound_l {c}
+    {s} (h : zf_certificate_check_l c s = true) : Project.Derives SetTheory.ZF s := by
   balance [ClosedProofCertificate.check_with_sound_l, formula_encode_injective]
 
-theorem zf_derives_iff_certificate_l (s : Project.Sentence) :
+theoremₛ zf_derives_iff_certificate_l (s : Project.Sentence) :
     Project.Derives SetTheory.ZF s ↔
       ∃ c : ZFClosedProofCertificate, zf_certificate_check_l c s = true :=
   ⟨ClosedProofCertificate.check_with_complete_l zf_axiom_presentation_l (formula_encode pure_symbols_l),
     fun ⟨_, h⟩ => zf_certificate_sound_l h⟩
 
 /-- 原 ZF 的语义蕴涵恰由原公理上的闭证书刻画。 -/
-theorem zf_entails_iff_certificate_l (s : Project.Sentence) :
+theoremₛ zf_entails_iff_certificate_l (s) :
     SetTheory.SemanticallyEntails.{0} SetTheory.ZF s ↔
       ∃ c : ZFClosedProofCertificate, zf_certificate_check_l c s = true :=
   (Project.FirstOrderSemantics.entails_iff_derives_l

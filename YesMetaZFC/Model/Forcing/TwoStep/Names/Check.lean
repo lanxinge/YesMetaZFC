@@ -17,7 +17,7 @@ local_alias "E" => extension_l M hZF B R z U
 include O generic
 
 /-- 首次求值将二步 check 名称变成第二阶段的实际 check 名称。 -/
-theorem curry_check_l (h : Two_step_d M B R z b A T W C S)
+theoremₛ curry_check_l (h : Two_step_d M B R z b A T W C S)
     {c p s x t v} (hc : M.mem c C) (pair : KPair_d M c p s) (hp : U p)
     (check : Check_d M c x t) (curry : Curry_d M B C t v)
     {q a : (E).Domain} (sq : Qval_d M B R z U s q) (va : Qval_d M B R z U v a)
@@ -27,29 +27,21 @@ theorem curry_check_l (h : Two_step_d M B R z b A T W C S)
     Check_d E q (j x) a := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨X,hX⟩ := ZF.tc_exists_l I hZF x
-  let ρ : Env M 3 := ⟨fun i => [B,C,c].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := {
-    code := closedₛ .existsE (.conj (check_m (.bound 5) (.bound 2) .newest)
-      (curry_m (.bound 3) (.bound 4) .newest (.bound 1))) }
-  have sat y v : φ.denote ρ y v ↔ ∃ t, Check_d M c y t ∧ Curry_d M B C t v := by
-    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      check_sat_l M hZF.1,curry_sat_l M hZF.1]
-    rfl
-  have total y (_ : M.mem y X) : ∃ v, φ.denote ρ y v := by
+  obtainₛ Y, range, F, fn, graph := ⟪y ∈ X ↦ v | ∃ t, Check_d(c, y, t) ∧ Curry_d(B, C, t, v)⟫ using I
+  case total =>
+    intro y _
     obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF hc y
     obtain_dep ⟨v,hv⟩ := curry_exists_l M hZF B C t
-    exact ⟨v,(sat y v).mpr ⟨t,ht,hv⟩⟩
-  have unique y (_ : M.mem y X) v w (hv : φ.denote ρ y v) (hw : φ.denote ρ y w) : v = w := by
-    obtain_dep ⟨t,ht,hv⟩ := (sat y v).mp hv
-    obtain_dep ⟨s,hs,hw⟩ := (sat y w).mp hw
+    exact ⟨v,⟨t,ht,hv⟩⟩
+  case unique =>
+    intro y _ v w hv hw
+    obtain_dep ⟨t,ht,hv⟩ := hv
+    obtain_dep ⟨s,hs,hw⟩ := hw
     have eq := check_unique_l M hZF.1 (check_ind_l M hZF) c y t s ht hs
     subst s
     balance [curry_unique_l, check_ind_l, hZF.1]
-  obtain_dep ⟨Y,range⟩ := ZF.exists_functionalImageOn hZF φ ρ X total unique
-  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
-    (fun y v hy hv => (range v).mpr ⟨y,hy,hv⟩)
   have names y v (yv : Entry_d M y v F) : Name_d M B v := by
-    obtain_dep ⟨t,_,hv⟩ := (sat y v).mp ((graph y v).mp yv).2
+    obtain_dep ⟨t,_,hv⟩ := ((graph y v).mp yv).2
     obtain_dep ⟨w,hw,hn,_⟩ := two_step_curry_l M hZF h t
     exact curry_unique_l M hZF.1 (check_ind_l M hZF) B C t w v hw hv ▸ hn
   obtain_dep ⟨n,hn⟩ := nseq_exists_l M hZF (generic.proper p hp).1 fn names
@@ -61,10 +53,10 @@ theorem curry_check_l (h : Two_step_d M B R z b A T W C S)
     constructor
     · rintro ⟨k,v,kv,eq,va⟩
       obtain_dep ⟨hk,kv⟩ := (graph k v).mp kv
-      obtain_dep ⟨t,kt,tv⟩ := (sat k v).mp kv
+      obtain_dep ⟨t,kt,tv⟩ := kv
       exact_pack ⟨k,t,v,hk,kt,tv,eq,va⟩
     · rintro ⟨k,t,v,hk,kt,tv,eq,va⟩
-      exact ⟨k,v,(graph k v).mpr ⟨hk,(sat k v).mpr ⟨t,kt,tv⟩⟩,eq,va⟩
+      exact ⟨k,v,(graph k v).mpr ⟨hk,⟨t,kt,tv⟩⟩,eq,va⟩
   refine ⟨G,⟨rel,?_⟩,(edges (j x) a).mpr ⟨x,t,v,hX.2.1,check,curry,rfl,va⟩⟩
   intro y a ya
   obtain_dep ⟨k,t,v,hk,kt,tv,rfl,va⟩ := (edges y a).mp ya
@@ -98,8 +90,8 @@ theorem curry_check_l (h : Two_step_d M B R z b A T W C S)
           ⟨rfl,l,lk,lt⟩,hc,pair,hp,tv',va',sq,rp⟩
 
 /-- 二步求值同构与任一实际规范嵌入交换；参数沿原求值方程自动保留。 -/
-theorem curry_ground_l (h : Two_step_d M B R z b A T W C S)
-    {Q D : (E).Domain} {H : (E).Domain → Prop}
+theoremₛ curry_ground_l (h)
+    {Q D} {H}
     (K : Cond_order_d E Q D Q) (second : Generic_d E Q D Q H)
     (source : Generic_d M C S C (Compose_generic_d M B R z C U H))
     (f : (extension_l M hZF C S C (Compose_generic_d M B R z C U H)).Domain →
@@ -107,7 +99,7 @@ theorem curry_ground_l (h : Two_step_d M B R z b A T W C S)
     (values : ∀ a t, Qval_d M C S C (Compose_generic_d M B R z C U H) t a →
       Curry_val_d M hZF B R z C U Q D H t (f a))
     (inj : Function.Injective f) {r} (hr : U r)
-    (j : M.Domain → (E).Domain)
+    (j)
     (checks : ∀ x t, Check_d M r x t → Qval_d M B R z U t (j x)) :
     ∀ x a, Gval_d M C S C (Compose_generic_d M B R z C U H) x a ↔
       Gval_d E Q D Q H (j x) (f a) := by

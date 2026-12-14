@@ -7,7 +7,7 @@ open Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-private theorem levy_zero_delta_l {p k n} {φ : Formula 1 n} (h : φ.IsLevy p k) (hk : k = 0) : φ.IsDelta0 := by
+private theoremₛ levy_zero_delta_l {p k n} {φ : Formula 1 n} (h : φ.IsLevy p k) (hk : k = 0) : φ.IsDelta0 := by
   induction h with
   | base h => exact h
   | lift => contradiction
@@ -21,9 +21,9 @@ private theorem levy_zero_delta_l {p k n} {φ : Formula 1 n} (h : φ.IsLevy p k)
 
 private noncomputable def levy_dir_d (p : Bool) (A B : Prop) : Prop := if p then A → B else B → A
 
-private theorem levy1_image_dir_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
+private theoremₛ levy1_image_dir_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {p k n} {φ : Formula 1 n} (h : φ.IsLevy p k) (hk : k = 1) (ρ : Env M n) :
+    .. (h) (hk : k = 1) (ρ : Env M n) :
     levy_dir_d p (Formula.satisfies ρ φ) (Formula.satisfies (image_env_l e ρ) φ) := by
   have push x a (h : M.mem x a) := (ef a (e x)).mpr ⟨x,h,rfl⟩
   induction h with
@@ -68,9 +68,8 @@ private theorem levy1_image_dir_l (e : M.Domain → N.Domain) (ei : Function.Inj
       simpa only [image_env_push_l] using ih hk (ρ.push x) (h x hx)
 
 /-- 包括有界全称量词在内的原始 Σ₁ 分类整体向上保持。 -/
-theorem sigma1_image_up_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {n} {φ : Formula 1 n} (h : φ.IsSigma1) (ρ : Env M n) :
+theoremₛ sigma1_image_up_l (e ei ef)
+    .. {φ} (h : φ.IsSigma1) (ρ) :
     Formula.satisfies ρ φ → Formula.satisfies (image_env_l e ρ) φ :=
   levy1_image_dir_l e ei ef h rfl ρ
 

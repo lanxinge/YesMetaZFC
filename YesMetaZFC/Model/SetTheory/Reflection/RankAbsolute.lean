@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smem_d.rank_iff_l {c U R θ : M.Domain} (source : Smem_d I c U R)
+theoremₛ Smem_d.rank_iff_l {c U R θ} (source : Smem_d I c U R)
     (rank : V_d I θ U) (limit : M.IsLimitOrdinal θ)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models KP)
     (α V : (smdl_structure_l I (R := R) source.1.2.1).Domain) :

@@ -14,7 +14,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z ω : M.Domain}
 
 /-- CCC 偏序在任意含条件域的集合中，自动产生包含指定种子的内部可数主条件闭包。 -/
-theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.IsOmega ω)
+theoremₛ ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.IsOmega ω)
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
     {X A} (hBX : M.MemberSubset B X) (hAX : M.MemberSubset A X)
@@ -26,7 +26,7 @@ theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
     ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
+  obtainₛ P, hP := ⟪𝒫(X)⟫
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push ω
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 2))
@@ -52,7 +52,7 @@ theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
       intro p hp hn
       obtain_dep ⟨r, hr, hrD⟩ := hd.2 p hp hn
       exact hpred p hp ⟨r, hrD, r, hr, O.refl r hr.1⟩
-    · obtain ⟨E, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    · obtainₛ E, he := ⟪∅[M]⟫
       exact ⟨E, (hP E).mpr (fun x hx => False.elim (he x hx)), (hφ D E).mpr
         ⟨ZF.exists_inclusionInjection hZF I (fun x hx => False.elim (he x hx)), fun h => False.elim (hd h)⟩⟩)
   obtain_dep ⟨N, haN, hNX, hn, hclosed⟩ := ZFC.cc_hull_l I hZFC hω hP hF
@@ -63,18 +63,15 @@ theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
   exact ⟨s, (((hφ D Y).mp (hf D Y hDY)).2 hd).1 s hs, by balance [hclosed D] , hrs⟩
 
 /-- 一键闭包允许种子包含任意对象；环境自动加入全部条件及其子集。 -/
-theorem ccc_mstr_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.IsOmega ω)
-    (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
-    {A} (hA : M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) A ω) : ∃ N,
+theoremₛ ccc_mstr_l (O hZFC hω hc)
+    .. (hA) : ∃ N,
     M.MemberSubset A N ∧ M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) N ω ∧
     ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain ⟨P, _⟩ := ZF.exists_powerSet hZF B
-  obtain ⟨Y, hY⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B P
-  obtain ⟨X, hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) Y A
+  obtainₛ P, _hP := ⟪𝒫(B)⟫
+  obtainₛ Y, hY := ⟪B ∪ P⟫
+  obtainₛ X, hX := ⟪Y ∪ A⟫
   obtain_dep ⟨N, hAN, _, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc
     (fun p hp => (hX p).mpr (Or.inl ((hY p).mpr (Or.inl hp))))
     (fun a ha => (hX a).mpr (Or.inr ha)) hA

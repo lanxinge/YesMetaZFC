@@ -28,8 +28,8 @@ noncomputable def row_iteration_s {n} (φ : BinarySchema (n+4)) (k : Bool) : Bin
         (Formula.isRecursiveSequence kpair_convention_l (row_op_s φ k)
           (Definitional.TermVector.boundParameters (n+2) 4) .newest (.bound 3))))) }
 
-theorem row_iteration_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) (ω e α F H) :
+theoremₛ row_iteration_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) ω e α F H :
     (row_iteration_s φ k).denote ((row_op_env_l ρ ω e).push α) F H ↔ Row_iteration_d I k ω e φ ρ α F H := by
   have ho : (row_op_s φ k).denote (row_op_env_l ρ ω e) = Row_op_d I k ω e φ ρ :=
     funext fun S => funext fun c => propext (row_op_denote_l I hE φ ρ k ω e S c)
@@ -39,7 +39,7 @@ theorem row_iteration_denote_l (I : kpair_convention_l.Interpretation M) (hE : E
     Definitional.TermVector.evalEnv_boundParameters_four, ho]
   rfl
 
-theorem row_op_class_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e}
+theoremₛ row_op_class_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e}
     (hω : M.IsOmega ω)
     (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ) :
     M.IsClassFunctionOnTransfiniteSequences (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))
@@ -51,9 +51,9 @@ theorem row_op_class_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : E
     fun c' h' => hu c' ((row_op_denote_l I hZF.1 φ ρ k ω e S c').mp h')⟩
 
 /-- 整个阶段系统实际存在；输入是后继规则及内部长度，无需预先给出阶段族。 -/
-theorem row_iteration_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e α}
-    (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
-    (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
+theoremₛ row_iteration_l (hZF) .. {φ} {ρ} {k ω e α}
+    (hω) (he : ∀ x, ¬ M.mem x e)
+    (hRule)
     (hα : M.IsOrdinal α) :
     ∃ F H, Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ α F H := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -66,9 +66,8 @@ theorem row_iteration_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : 
   exact_pack ⟨F, H, hg.2.2.1, hg.2.2.2, S, hg.2.1, hS⟩
 
 /-- 相同原公式规则、参数与内部长度决定字面相同的两张阶段序列。 -/
-theorem row_iteration_unique_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e α F H F' H'}
-    (hω : M.IsOmega ω)
-    (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
+theoremₛ row_iteration_unique_l (hZF) .. {φ} {ρ} {k ω e α F H F' H'}
+    (hω hRule)
     (h : Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ α F H)
     (h' : Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ α F' H') :
     F = F' ∧ H = H' := by
@@ -83,10 +82,8 @@ theorem row_iteration_unique_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)}
   balance [row_history_unique_l, hZF.1]
 
 /-- 任一实际阶段都由同一递归的较短前缀产生，并满足真实后继或支撑极限方程。 -/
-theorem row_iteration_step_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e α F H}
-    (hω : M.IsOmega ω)
-    (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
-    (h : Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ α F H)
+theoremₛ row_iteration_step_l (hZF) .. {φ} {ρ} {k ω e α F H}
+    (hω hRule h)
     {δ B R} (hB : Entry_d M δ B F) (hR : Entry_d M δ R H) : ∃ A C,
     M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) A F δ ∧
     M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) C H δ ∧
@@ -107,8 +104,8 @@ theorem row_iteration_step_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {
     ⟨hg.2.2.1, hg.2.2.2, T, hg.2.1, hT⟩, ha⟩
 
 /-- 在实际非零极限阶段，自动提取准确前缀及支撑极限规格。 -/
-theorem row_iteration_limit_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω b δ F G γ D V}
-    (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
+theoremₛ row_iteration_limit_l (hZF) .. {φ} {ρ} {k ω b δ F G γ D V}
+    (hω hRule)
     (h : Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω b φ ρ δ F G)
     (hγ : M.IsLimitOrdinal γ) (hD : Entry_d M γ D F) (hV : Entry_d M γ V G) :
     ∃ F' G', M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) F' F γ ∧
@@ -122,12 +119,12 @@ theorem row_iteration_limit_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} 
   · exact_pack ⟨F', G', hF, hG, hp, hl⟩
 
 /-- 指定支撑模式、地模型添加量和内部长度，自动构造完整 Cohen 迭代。 -/
-theorem cohen_iteration_l (hZF : M.Models ZF) (k : Bool) (κ : M.Domain) {α} (hα : M.IsOrdinal α) :
+theoremₛ cohen_iteration_l (hZF k) (κ : M.Domain) .. (hα) :
     ∃ ω e F H, M.IsOmega ω ∧ Row_iteration_d
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e cohen_rule_s
       (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) α F H := by
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
-  obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  obtainₛ e, he := ⟪∅[M]⟫
   obtain_dep ⟨F, H, h⟩ := row_iteration_l hZF hω he (cohen_rule_l hZF hω k ⟨fun _ => κ, fun _ => κ⟩) hα
   exact_pack ⟨ω, e, F, H, hω, h⟩
 

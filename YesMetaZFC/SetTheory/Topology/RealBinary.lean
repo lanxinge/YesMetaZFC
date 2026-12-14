@@ -10,7 +10,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 两个自然数共用一个严格截断界。 -/
-theorem rd_nat_bound_l (K : M.Models KP) {ω a b : M.Domain}
+theoremₛ rd_nat_bound_l (K : M.Models KP) {ω a b}
     (hω : M.IsOmega ω) (aw : M.mem a ω) (bw : M.mem b ω) :
     ∃ m, M.mem m ω ∧ ∀ n, M.mem n ω → M.mem m n → M.mem a n ∧ M.mem b n := by
   let o := hω.isOrdinal K
@@ -26,7 +26,7 @@ set_predicate Rd_frac_lt_d / rd_frac_lt_m (A B) in M :=
 private set_predicate Rd_diff_bit_d / rd_diff_bit_m (A B i) in M :=
   ⟪(i ∈ A ∧ i ∉ B) ∨ (i ∈ B ∧ i ∉ A)⟫
 
-theorem rd_frac_cmp_l (h : M.Models ZF) {ω A B : M.Domain}
+theoremₛ rd_frac_cmp_l (h : M.Models ZF) {ω A B}
     (o : M.IsOrdinal ω) (aw : M.MemberSubset A ω) (bw : M.MemberSubset B ω) :
     A = B ∨ Rd_frac_lt_d A B ∨ Rd_frac_lt_d B A := by
   classical
@@ -40,11 +40,7 @@ theorem rd_frac_cmp_l (h : M.Models ZF) {ω A B : M.Domain}
     intro i
     exact ⟨fun ia => Classical.byContradiction fun ib => none ⟨i,aw i ia,.inl ⟨ia,ib⟩⟩,
       fun ib => Classical.byContradiction fun ia => none ⟨i,bw i ib,.inr ⟨ib,ia⟩⟩⟩
-  let φ : UnarySchema 2 := {code := closedₛ rd_diff_bit_m (.bound 2) (.bound 1) .newest}
-  let η := (⟨fun _ => A,fun _ => A⟩ : Env M 1).push B
-  have sat i : φ.denote η i ↔ Rd_diff_bit_d A B i := readₛ rd_diff_bit_sat_l ..
-  obtain ⟨D,hD⟩ := ZF.separation_exists_d h φ η ω
-  have row i := (hD i).trans (and_congr_right fun _ => sat i)
+  obtainₛ D, row := ⟪i ∈ ω | Rd_diff_bit_d(A, B, i)⟫
   obtain ⟨i,hi,least⟩ := o.wellOrder.least D (fun i hi => ((row i).mp hi).1)
     (d.imp fun i hi => (row i).mpr hi)
   obtain ⟨iw,diff⟩ := (row i).mp hi
@@ -59,8 +55,8 @@ theorem rd_frac_cmp_l (h : M.Models ZF) {ω A B : M.Domain}
   exact .inr (diff.elim (fun a => .inr ⟨i,a.1,a.2,fun j ji => (agree j ji).symm⟩)
     (fun b => .inl ⟨i,b.1,b.2,agree⟩))
 
-theorem rd_frac_trans_l {ω A B C : M.Domain}
-    (ext : Extensional M) (o : M.IsOrdinal ω) (bw : M.MemberSubset B ω) (cw : M.MemberSubset C ω)
+theoremₛ rd_frac_trans_l {ω A B C}
+    (ext : Extensional M) (o bw) (cw : M.MemberSubset C ω)
     (ab : Rd_frac_lt_d A B) (bc : Rd_frac_lt_d B C) : Rd_frac_lt_d A C := by
   obtain ⟨i,ib,ia,a⟩ := ab
   obtain ⟨j,jc,jb,b⟩ := bc
@@ -72,8 +68,8 @@ theorem rd_frac_trans_l {ω A B C : M.Domain}
   · exact ⟨j,jc,fun ja => jb ((a j ji).mp ja),fun k kj => (a k ((o.mem iw).transitive j ji k kj)).trans (b k kj)⟩
 
 /-- 添一个更晚的一位，严格提高小数值并保持指定前缀。 -/
-theorem rd_frac_extend_l (h : M.Models ZF) {ω A t : M.Domain}
-    (hω : M.IsOmega ω) (aw : M.MemberSubset A ω) (fin : Finite_d I ω A) (tw : M.mem t ω) :
+theoremₛ rd_frac_extend_l (h) {ω A t}
+    (hω aw) (fin : Finite_d I ω A) (tw : M.mem t ω) :
     ∃ B, M.MemberSubset B ω ∧ Finite_d I ω B ∧ Rd_frac_lt_d A B ∧
       ∀ i, M.mem i t ∨ i = t → (M.mem i A ↔ M.mem i B) := by
   let K := ZF.modelsKP h
@@ -82,7 +78,7 @@ theorem rd_frac_extend_l (h : M.Models ZF) {ω A t : M.Domain}
   obtain ⟨m,mw,past⟩ := rd_nat_bound_l K hω bw tw
   obtain ⟨n,mn,nw⟩ := hω.1.2 m mw
   obtain ⟨bn,tn⟩ := past n nw mn.predecessor_mem
-  obtain ⟨B,r⟩ := KP.exists_insert K A n
+  obtainₛ B, r := ⟪A ∪ {n}⟫
   have before i (in' : M.mem i n) : M.mem i A ↔ M.mem i B :=
     ⟨fun ia => (r i).mpr (.inl ia),fun ib => ((r i).mp ib).elim id
       (fun eq => (KP.mem_irrefl_d K n (eq ▸ in')).elim)⟩

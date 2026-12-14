@@ -17,8 +17,8 @@ set_predicate Il_archive_budget_d / il_archive_budget_m (A ν μ θ) in M using 
     KP.limit0_sat_l(ν) ∧ ν ∈ μ ∧ KP.limit0_sat_l(μ) ∧ μ ∈ θ ∧ KP.limit0_sat_l(θ)⟫
 
 /-- 在作辅助坍缩之前，旧地面已能给出满足预算公式的三个序数。 -/
-theorem il_archive_budget_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (local_rank : Il_local_rank_d (M := M)) {ω : M.Domain} (hw : M.IsOmega ω) (A : M.Domain) :
+theoremₛ il_archive_budget_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (local_rank : Il_local_rank_d (M := M)) {ω} (hw : M.IsOmega ω) (A : M.Domain) :
     ∃ ν μ θ, Il_archive_budget_d A ν μ θ := by
   obtain_dep ⟨T,β,F,r⟩ := local_rank A
   obtain_dep ⟨ν,oν,βν⟩ := kp_ordinal_limit_above_l kp sep hw r.2.2.1
@@ -28,10 +28,10 @@ theorem il_archive_budget_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
 
 /-- 检查像的成员没有新增值。用原实际下降图沿地面成员归纳，逐个把
     检查像装进对应的外层层级，因而任何满足预算公式的旧三元组都有效。 -/
-theorem il_archive_budget_image_l (kp : M.Models KP) (Z : N.Models ZF) (wf : WellFounded M.mem)
+theoremₛ il_archive_budget_image_l (kp) (Z : N.Models ZF) (wf : WellFounded M.mem)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {A ν μ θ : M.Domain} (hw : Il_archive_budget_d A ν μ θ) :
+    {A ν μ θ} (hw : Il_archive_budget_d A ν μ θ) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ V U W, N.IsLimitOrdinal (e ν) ∧ V_d I (e ν) V ∧ N.mem (e A) V ∧
       N.mem (e ν) (e μ) ∧ N.IsLimitOrdinal (e μ) ∧ V_d I (e μ) U ∧

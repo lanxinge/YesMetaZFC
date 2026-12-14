@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem mem_embedding_ordinal_l (hKP : M.Models KP) {N Y k a α : M.Domain} (hN : M.TransitiveSet N)
+theoremₛ mem_embedding_ordinal_l (hKP : M.Models KP) {N Y k a α} (hN : M.TransitiveSet N)
     (hk : M.IsSetInjectionFromTo (kp_pair_l hKP) k N Y)
     (rel : ∀ x y u v, Rd_entry_d x u k → Rd_entry_d y v k → (M.mem x y ↔ M.mem u v))
     (ha : Rd_entry_d a α k) (hα : M.IsOrdinal α) : M.IsOrdinal a := by
@@ -34,17 +34,17 @@ theorem mem_embedding_ordinal_l (hKP : M.Models KP) {N Y k a α : M.Domain} (hN 
     · exact Or.inr (Or.inl ((rel b c β γ hbβ hcγ).mpr he))
     · exact Or.inr (Or.inr ((rel c b γ β hcγ hbβ).mpr he))
 
-theorem mem_embedding_fixed_l (hZF : M.Models ZF) {N Y k T : M.Domain} (hN : M.TransitiveSet N)
+theoremₛ mem_embedding_fixed_l (hZF : M.Models ZF) {N Y k T} (hN)
     (hk : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) k N Y)
-    (rel : ∀ x y u v, Rd_entry_d x u k → Rd_entry_d y v k → (M.mem x y ↔ M.mem u v))
+    (rel)
     (hT : M.TransitiveSet T) (cover : ∀ x, M.mem x T → ∃ z, Rd_entry_d z x k) :
     M.MemberSubset T N ∧ ∀ x, M.mem x T → Rd_entry_d x x k := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨H, hs⟩ := ZF.exists_range_of_setFunction hZF I hk.1.1 hk.1.2.1
+  obtainₛ H, hs := ⟪ranₛ(k)⟫
   have bij : M.IsSetBijectionFromTo I k N H := ⟨⟨⟨hk.1.1, hk.1.2.1, fun x hx =>
     (hk.1.2.2 x hx).imp fun y hy => ⟨(hs y).mpr ⟨x, hy.2⟩, hy.2⟩⟩, hk.2⟩,
       fun y hy => ((hs y).mp hy).imp fun x hx => ⟨hk.1.input_mem_of_pairMember hx, hx⟩⟩
-  obtain_dep ⟨F, hf, fs⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ F, hf, fs := ⟪invₛ(k)⟫ via bij
   have iso : Mc_map_d H N F := ⟨by balance [fn0_of_function_l, hf.1.1] ,
     fun y hy => (hf.2 y hy).imp fun _ h => h.2,
     fun a b x y ha hb => (rel x y a b ((fs a x).mp ha) ((fs b y).mp hb)).symm⟩

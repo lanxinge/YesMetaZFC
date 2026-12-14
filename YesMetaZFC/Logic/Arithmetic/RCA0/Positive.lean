@@ -12,7 +12,7 @@ local_alias "τ" => Z2.signature_m
 local_alias "N" => Z2.sort_m.num
 variable {Γ Δ A B : SortContext τ}
 
-private theorem le_binder_m (s t : Term τ Γ Δ N) : Z2.le_m s t =
+private theoremₛ le_binder_m (s t : Term τ Γ Δ N) : Z2.le_m s t =
     .existsE N (.equal (Z2.add_m (s.weakenBound N) (.bvar .here)) (t.weakenBound N)) := by
   unfold Z2.le_m Formula.existsFreeTop
   apply congrArg (Formula.existsE (σ := τ) (bound := Γ) (free := Δ) N)
@@ -25,29 +25,29 @@ private theorem le_binder_m (s t : Term τ Γ Δ N) : Z2.le_m s t =
 
 variable (b : VariableSubstitution τ Γ A B) (f : VariableSubstitution τ Δ A B)
 
-private theorem le_sub_m (s t : Term τ Γ Δ N) : (Z2.le_m s t).substituteMapped b f =
+private theoremₛ le_sub_m (s t) : (Z2.le_m s t).substituteMapped b f =
     Z2.le_m (s.substituteMapped b f) (t.substituteMapped b f) := by
   rw [le_binder_m, le_binder_m]
   simp only [Formula.substituteMapped, Z2.add_m, Term.substituteMapped, Arguments.substituteMapped,
     Term.substituteMapped_weakenBound]
   rfl
 
-private theorem lt_sub_m (s t : Term τ Γ Δ N) : (Z2.lt_m s t).substituteMapped b f =
+private theoremₛ lt_sub_m (s t) : (Z2.lt_m s t).substituteMapped b f =
     Z2.lt_m (s.substituteMapped b f) (t.substituteMapped b f) := le_sub_m b f _ _
 
-private theorem all_sub_m (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) :
+private theoremₛ all_sub_m (t) (φ : Formula τ (N :: Γ) Δ) :
     (all_lt_m t φ).substituteMapped b f = all_lt_m (t.substituteMapped b f)
       (φ.substituteMapped (VariableSubstitution.liftBound N b) (VariableSubstitution.weakenBound N f)) := by
   simp only [all_lt_m, Formula.substituteMapped, lt_sub_m, Term.substituteMapped_weakenBound]
   rfl
 
-private theorem ex_sub_m (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) :
+private theoremₛ ex_sub_m (t φ) :
     (ex_lt_m t φ).substituteMapped b f = ex_lt_m (t.substituteMapped b f)
       (φ.substituteMapped (VariableSubstitution.liftBound N b) (VariableSubstitution.weakenBound N f)) := by
   simp only [ex_lt_m, Formula.substituteMapped, lt_sub_m, Term.substituteMapped_weakenBound]
   rfl
 
-theorem Bounded_m.subst_m {φ : Formula τ Γ Δ} (h : Bounded_m φ) :
+theoremₛ Bounded_m.subst_m {φ} (h : Bounded_m φ) :
     Bounded_m (φ.substituteMapped b f) := by
   induction h generalizing A B with
   | falsum => exact .falsum
@@ -64,13 +64,13 @@ theorem Bounded_m.subst_m {φ : Formula τ Γ Δ} (h : Bounded_m φ) :
   | all t _ ih => rw [all_sub_m]; exact .all _ (ih _ _)
   | ex t _ ih => rw [ex_sub_m]; exact .ex _ (ih _ _)
 
-theorem Bounded_m.weaken_m {φ : Formula τ Γ Δ} (h : Bounded_m φ) :
+theoremₛ Bounded_m.weaken_m .. (h) :
     Bounded_m (φ.weakenFree N) := by
   change Bounded_m (φ.renameMapped VariableRenaming.id (VariableRenaming.weaken N))
   rw [Formula.renameMapped_eq_substituteMapped]
   exact h.subst_m _ _
 
-theorem Bounded_m.abstract_m {φ : Formula τ Γ (N :: Δ)} (h : Bounded_m φ) :
+theoremₛ Bounded_m.abstract_m {φ : Formula τ Γ (N :: Δ)} (h : Bounded_m φ) :
     Bounded_m φ.abstractFreeTop := h.subst_m _ _
 
 inductive Positive_m : {Γ Δ : SortContext τ} → Formula τ Γ Δ → Prop where
@@ -80,18 +80,18 @@ inductive Positive_m : {Γ Δ : SortContext τ} → Formula τ Γ Δ → Prop wh
   | ex {Γ Δ : SortContext τ} {φ : Formula τ (N :: Γ) Δ} : Positive_m φ → Positive_m (.existsE N φ)
   | all {Γ Δ : SortContext τ} (t : Term τ Γ Δ N) {φ} : Positive_m φ → Positive_m (all_lt_m t φ)
 
-theorem Positive_m.arith {φ : Formula τ Γ Δ} (h : Positive_m φ) : ACA0.arith_m φ := by
+theoremₛ Positive_m.arith {φ : Formula τ Γ Δ} (h : Positive_m φ) : ACA0.arith_m φ := by
   induction h with
   | bounded h => exact h.arith
   | conj _ _ ih jh | disj _ _ ih jh => exact Bool.and_eq_true_iff.mpr ⟨ih, jh⟩
   | ex _ ih => exact ih
   | all _ _ ih => exact Bool.and_eq_true_iff.mpr ⟨rfl, ih⟩
 
-theorem sigma_positive_m {Γ Δ : SortContext τ} {φ : Formula τ Γ Δ} : Sigma1_m φ → Positive_m φ
+theoremₛ sigma_positive_m {Γ Δ : SortContext τ} {φ : Formula τ Γ Δ} : Sigma1_m φ → Positive_m φ
   | .bounded h => .bounded h
   | .ex h => .ex (sigma_positive_m h)
 
-theorem Positive_m.subst_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
+theoremₛ Positive_m.subst_m {φ} (h : Positive_m φ) :
     Positive_m (φ.substituteMapped b f) := by
   induction h generalizing A B with
   | bounded h => exact .bounded (h.subst_m _ _)
@@ -100,13 +100,13 @@ theorem Positive_m.subst_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
   | ex _ ih => exact .ex (ih _ _)
   | all t _ ih => rw [all_sub_m]; exact .all _ (ih _ _)
 
-theorem Positive_m.rename_free_m {φ : OpenFormula τ Δ} (h : Positive_m φ) (r : VariableRenaming Δ B) :
+theoremₛ Positive_m.rename_free_m {φ : OpenFormula τ Δ} (h : Positive_m φ) (r : VariableRenaming Δ B) :
     Positive_m (φ.renameFree r) := by
   change Positive_m (φ.renameMapped VariableRenaming.id r)
   rw [Formula.renameMapped_eq_substituteMapped]
   exact h.subst_m _ _
 
-theorem Positive_m.exists_free_m {φ : Formula τ Γ (N :: Δ)} (h : Positive_m φ) :
+theoremₛ Positive_m.exists_free_m {φ : Formula τ Γ (N :: Δ)} (h : Positive_m φ) :
     Positive_m (φ.existsFreeTop N) := .ex (h.subst_m _ _)
 
 end YesMetaZFC.Logic.Arithmetic.RCA0

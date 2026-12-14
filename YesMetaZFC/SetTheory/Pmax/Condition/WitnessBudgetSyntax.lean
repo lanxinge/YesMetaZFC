@@ -49,7 +49,7 @@ private set_predicate Co_w_seq0_d[n] / co_w_seq0_m[n] (v:n s) in M using (Extens
     ∀ i x, rd_entry0_sat_l(i,x,s) ↔ ⋁ˡ j ∈ List.finRange n, num0_sat_l[j.val] (i) ∧
       Formula.satisfies_extensionalEq_iff_eq(v[j] ,x)⟫
 
-private theorem co_w_seq0_iff_l (K : M.Models KP) {n} {v : Fin n → M.Domain} {s : M.Domain} :
+private theoremₛ co_w_seq0_iff_l (K : M.Models KP) {n} {v : Fin n → M.Domain} {s : M.Domain} :
     Co_w_seq0_d n v s ↔ Wt_seq_d (kp_pair_l K) v s := by
   refine ⟨fun h => ⟨h.1,fun i x => (h.2 i x).trans ?_⟩,fun h => ⟨h.pairs,fun i x => (h.entries i x).trans ?_⟩⟩
   all_goals simp only [List.mem_finRange, true_and]
@@ -63,7 +63,7 @@ set_predicate Co_w_template0_d[φ] / co_w_template0_m[φ] (ω A B P F T) in M us
   ⟪∀ v : n, (⋀ᶠ i : n, v[i] ∈ B) → ∃ s b, Co_w_seq0_d(v,s) ∧ b ∈ B ∧ Rs_pack_d(ω,s,b) ∧
     (Tp_projection_d(ω,ω,P,F,T,b) ↔ co_w_rt[φ] (A,B,v))⟫
 
-theorem co_w_template0_iff_l (K : M.Models KP) {n} (φ : Rt_form_m n) {ω A B P F T : M.Domain} :
+theoremₛ co_w_template0_iff_l (K) {n} (φ : Rt_form_m n) {ω A B P F T} :
     Co_w_template0_d K φ ω A B P F T ↔ Kq_template_d (kp_pair_l K) ω A B P F T φ := by
   constructor
   · intro h v hv
@@ -90,7 +90,7 @@ local_alias "I" => kp_pair_l K
 noncomputable def Co_family_budget_d.fields_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) : Fin 20 → M.Domain :=
   fun i => [d.η,d.χ,d.β,d.C,d.c,d.R,d.power,d.B,d.P,d.Q,d.F,d.W,d.U,d.Tpos,d.Tneg,d.Te,d.Se,d.E,d.Fω,d.Jω].get i
 
-theorem Co_family_budget_d.core_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A) :
+theoremₛ Co_family_budget_d.core_l {ω Ω Λ A} (d : Co_family_budget_d CM ω Ω Λ A) :
     Co_w_budget0_d K ω Ω Λ A (d.fields_l CM) := by
   exact_pack ⟨d.woodin,d.omega_lt,d.first_lt,d.prepare_lt,d.measure_lt,d.bound,d.regular,d.strong,d.layer,
     d.parameter_mem,d.test_mem,(co_member0_iff_l K).mpr ⟨ZF.h_transitive_l I Z d.layer,d.source⟩,
@@ -99,11 +99,11 @@ theorem Co_family_budget_d.core_l {ω Ω Λ A : M.Domain} (d : Co_family_budget_
     d.test_neg,d.pos_eq,d.test_eq,d.complement,d.test_complement⟩
 
 /-- 同一预算的几何、测度池和每一条模板都拉回初等子结构，正树仍是原指定坐标。 -/
-theorem co_family_budget_pull_l (CN : N.Models ZFC)
+theoremₛ co_family_budget_pull_l (CN : N.Models ZFC)
     (e : N.Domain → M.Domain)
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ ρ : Env N n,
       Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ)
-    {ω Ω Λ A : N.Domain} (d : Co_family_budget_d CM (e ω) (e Ω) (e Λ) (e A))
+    {ω Ω Λ A} (d : Co_family_budget_d CM (e ω) (e Ω) (e Λ) (e A))
     (v : Fin 20 → N.Domain) (ev : ∀ i, e (v i) = d.fields_l CM i) :
     ∃ d' : Co_family_budget_d CN ω Ω Λ A, d'.fields_l CN = v := by
   let KN := ZF.modelsKP (ZFC.models_zf_l CN)

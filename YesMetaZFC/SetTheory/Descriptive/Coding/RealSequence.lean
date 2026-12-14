@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Coding.RelationCode
 import YesMetaZFC.SetTheory.Descriptive.Topology.Space
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
 
 /-! # 用一个内部实数编码实际有限实数列 -/
@@ -26,24 +26,21 @@ set_predicate Rs_pack_d / rs_pack_m (ω s b) in M using I, (Extensional M) :=
       (∃ i ∈ ω, ∃ j ∈ ω, oc_pair_sat_l(i,j,k) ∧ Rs_cell_d(s,i,j))⟫
 
 /-- 实际有限参数列的内部长度可以非标准；编码不需单独保存长度。 -/
-theorem rs_pack_exists_l (z : M.Models ZF) {ω B n s : M.Domain}
+theoremₛ rs_pack_exists_l (z : M.Models ZF) {ω B n s}
     (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B) (hn : M.mem n ω)
     (seq : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) s n B) :
     ∃ b, M.mem b B ∧ Rs_pack_d (kp_pair_l (ZF.modelsKP z)) ω s b ∧
       Rs_code_d (kp_pair_l (ZF.modelsKP z)) ω s b := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  let σ : Env M 1 := ⟨fun _ => s,fun _ => s⟩
-  let φ : BinarySchema 1 := { code := closedₛ rs_cell_m (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote z I φ σ ω
+  obtainₛ R, rel, read := ⟪i, k ∈ ω | rs_cell_sat_l(s, i, k)⟫ using I
   have cell i k : Rd_entry_d i k R ↔ Rs_cell_d I s i k := by
-    have now : φ.denote σ i k ↔ Rs_cell_d I s i k := readₛ rs_cell_sat_l I z.1 ..
-    refine (read i k).trans ⟨fun h => now.mp h.2.2,?_⟩
+    refine (read i k).trans ⟨fun h => h.2.2, ?_⟩
     rintro ⟨r,j,y,ir,jy,pair⟩
     have f := (space.2 r).mp (seq.output_mem_of_pairMember ir)
     exact ⟨(space.1.isOrdinal kp).transitive n hn i (seq.input_mem_of_pairMember ir),
       oc_pair_natural_l I z space.1 (f.input_mem_of_pairMember jy) (f.output_mem_of_pairMember jy) pair,
-      now.mpr ⟨r,j,y,ir,jy,pair⟩⟩
+      ⟨r,j,y,ir,jy,pair⟩⟩
   obtain_dep ⟨b,bb,encoded,rows⟩ := bc_edges_encode_l z space.1 rel
   refine ⟨b,(space.2 b).mpr (fn0_function_l kp bb.1),⟨bb,fun k => (rows k).trans ?_⟩,
     fun i k => (cell i k).symm.trans (encoded i k)⟩
@@ -51,13 +48,12 @@ theorem rs_pack_exists_l (z : M.Models ZF) {ω B n s : M.Domain}
     exists_congr fun j => and_congr_right fun _ => and_congr_right fun _ => cell i j
 
 /-- 只需恢复原实参数列时，取规范载荷的解码证书即可。 -/
-theorem rs_code_exists_l (z : M.Models ZF) {ω B n s : M.Domain}
-    (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B) (hn : M.mem n ω)
-    (seq : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) s n B) :
+theoremₛ rs_code_exists_l (z) ..
+    (space hn seq) :
     ∃ b, M.mem b B ∧ Rs_code_d (kp_pair_l (ZF.modelsKP z)) ω s b :=
   (rs_pack_exists_l z space hn seq).imp fun _ h => ⟨h.1,h.2.2⟩
 
-theorem rs_pack_unique_l (z : M.Models ZF) {ω s b c : M.Domain}
+theoremₛ rs_pack_unique_l (z) {ω s b c}
     (h : Rs_pack_d (kp_pair_l (ZF.modelsKP z)) ω s b)
     (k : Rs_pack_d (kp_pair_l (ZF.modelsKP z)) ω s c) : b = c := by
   let kp := ZF.modelsKP z
@@ -65,8 +61,8 @@ theorem rs_pack_unique_l (z : M.Models ZF) {ω s b c : M.Domain}
     (fun i => h.1.row_iff_l kp k.1 ((h.2 i).trans (k.2 i).symm))
 
 /-- 每一行在长度 d 以下的输入图相同，则两个规范载荷也在同一长度下相同。 -/
-theorem rs_pack_prefix_l (z : M.Models ZF) {ω B n d q q' b b' : M.Domain}
-    (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B) (dw : M.mem d ω)
+theoremₛ rs_pack_prefix_l (z) {ω B n d q q' b b'}
+    (space) (dw : M.mem d ω)
     (f : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) q n B)
     (f' : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) q' n B)
     (p : Rs_pack_d (kp_pair_l (ZF.modelsKP z)) ω q b)
@@ -97,8 +93,8 @@ theorem rs_pack_prefix_l (z : M.Models ZF) {ω B n d q q' b b' : M.Domain}
     ⟨move f f' p p' (fun i r s ir is j jd v => (near i r s ir is j jd v).mp) k kd,
       move f' f p' p (fun i s r is ir j jd v => (near i r s ir is j jd v).mpr) k kd⟩
 
-theorem rs_code_unique_l (z : M.Models ZF) {ω B n m s t b : M.Domain}
-    (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B)
+theoremₛ rs_code_unique_l (z) {ω B n m s t b}
+    (space)
     (fs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) s n B)
     (ft : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) t m B)
     (sc : Rs_code_d (kp_pair_l (ZF.modelsKP z)) ω s b)

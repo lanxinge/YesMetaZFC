@@ -35,7 +35,7 @@ structure ObjectSequenceConditionParts
   trace_condition : Γ ⊢ₘ[T] object_sequence_code_trace_condition sequence code
 
 /-- 从直接结构码条件中抽取四个数学组成部分。 -/
-theorem object_sequence_code_condition_parts
+theoremₛ object_sequence_code_condition_parts
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -57,11 +57,11 @@ theorem object_sequence_code_condition_parts
   trace_condition := by balance [FirstOrder.Derives.conj_elim_right]
 
 /-- 结构化公式码条件的直接分解。 -/
-theorem structural_proof_sequence_code_condition_parts
+theoremₛ structural_proof_sequence_code_condition_parts
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     (hCondition : Γ ⊢ₘ[T]
       structural_proof_sequence_code_condition sequence code) :
     ObjectSequenceConditionParts (T := T) Γ
@@ -128,11 +128,11 @@ structure ObjectSequenceTraceParts
           domₘ(sequence.weakenFree SetSort.set))
 
 /-- 从轨迹存在式的规范假设中直接抽取全部数学分量。 -/
-theorem object_sequence_code_trace_parts_of_assumption
+theoremₛ object_sequence_code_trace_parts_of_assumption
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     (hOpened : object_sequence_code_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body (seq_spaceₘ(ωₘ))
@@ -181,11 +181,11 @@ theorem object_sequence_code_trace_parts_of_assumption
   }
 
 /-- 打开结构码轨迹存在式，并把见证交给后续反演。 -/
-theorem object_sequence_code_trace_elim
+theoremₛ object_sequence_code_trace_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     {conclusion : SetOpenFormula free}
     (hTrace : Γ ⊢ₘ[T]
       object_sequence_code_trace_condition sequence code)
@@ -222,7 +222,7 @@ structure ObjectSequenceStepParts
       Sₘ(godel_pairₘ(trace ·ₘ index, element))
 
 /-- 从直接一步递推条件中抽取元素的自然数性与递推等式。 -/
-theorem object_sequence_code_step_condition_parts
+theoremₛ object_sequence_code_step_condition_parts
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -246,11 +246,11 @@ structure ObjectSequenceRowParts
       Sₘ(godel_pairₘ(trace ·ₘ index, sequence ·ₘ index))
 
 /-- 从直接逐行条件中抽取成员界、元素自然数性与递推等式。 -/
-theorem object_sequence_code_row_condition_parts
+theoremₛ object_sequence_code_row_condition_parts
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence trace code index : SetOpenTerm free)
+    (sequence trace code index)
     (hRow : Γ ⊢ₘ[T]
       object_sequence_code_row_condition sequence trace code index) :
     ObjectSequenceRowParts (T := T) Γ sequence trace code index where
@@ -261,11 +261,11 @@ theorem object_sequence_code_row_condition_parts
     FirstOrder.Derives.conj_elim_right hRow
 
 /-- 直接结构码逐点条件可在任意定义域点实例化。 -/
-theorem object_sequence_code_row_condition_at
+theoremₛ object_sequence_code_row_condition_at
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence trace code index : SetOpenTerm free)
+    (sequence trace code index)
     (hPointwise : Γ ⊢ₘ[T]
       object_sequence_code_pointwise_condition sequence trace code)
     (hIndex : Γ ⊢ₘ[T] index ∈ₘ domₘ(sequence)) :
@@ -283,14 +283,9 @@ theorem object_sequence_code_row_condition_at
   exact hValue
 
 /-- 直接结构码逐点条件在任意定义域点给出完整行分量。 -/
-theorem object_sequence_code_row_condition_parts_at
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence trace code index : SetOpenTerm free)
-    (hPointwise : Γ ⊢ₘ[T]
-      object_sequence_code_pointwise_condition sequence trace code)
-    (hIndex : Γ ⊢ₘ[T] index ∈ₘ domₘ(sequence)) :
+theoremₛ object_sequence_code_row_condition_parts_at
+    ..
+    (sequence trace code index hPointwise hIndex) :
     ObjectSequenceRowParts (T := T) Γ sequence trace code index := by
   balance [object_sequence_code_row_condition_parts, object_sequence_code_row_condition_at]
 

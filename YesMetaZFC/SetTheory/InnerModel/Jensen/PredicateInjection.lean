@@ -8,7 +8,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-private theorem ja_injection_build_l (Z : M.Models ZF) {A α C D E : M.Domain} (oa : M.IsOrdinal α)
+private theoremₛ ja_injection_build_l (Z : M.Models ZF) {A α C D E : M.Domain} (oa : M.IsOrdinal α)
     (hC : Ja_value_d A α C) (dC : M.mem D C) (eC : M.mem E C) {n} (φ : Delta0UnarySchema n) (η : Env M n)
     (pars : ∀ i, M.mem (η.bound i) C) {P : M.Domain → M.Domain → Prop}
     (read : ∀ q, φ.toUnarySchema.denote η q ↔ ∃ x, M.mem x D ∧ ∃ y, M.mem y E ∧ KPair_d M q x y ∧ P x y)
@@ -39,8 +39,7 @@ private theorem ja_injection_build_l (Z : M.Models ZF) {A α C D E : M.Domain} (
     fun x y z xz yz => inject ((entry x z).mp xz).2.2 ((entry y z).mp yz).2.2⟩,entry⟩
 
 /-- 层内双射的逆图仍在同一层。 -/
-theorem ja_inverse_bij_l (Z : M.Models ZF) {A α C D E F : M.Domain} (oa : M.IsOrdinal α)
-    (hC : Ja_value_d A α C) (dC : M.mem D C) (eC : M.mem E C) (fC : M.mem F C)
+theoremₛ ja_inverse_bij_l (Z) {A α C D E F} (oa hC dC eC) (fC : M.mem F C)
     (f : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) F D E) :
     ∃ G, M.mem G C ∧ M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) G E D ∧
       ∀ x y, Rd_entry_d x y G ↔ Rd_entry_d y x F := by
@@ -60,8 +59,7 @@ theorem ja_inverse_bij_l (Z : M.Models ZF) {A α C D E F : M.Domain} (oa : M.IsO
   exact ⟨G,gC,⟨g,fun y hy => (f.1.1.2.2 y hy).imp (fun x ⟨hx,hyx⟩ => ⟨hx,(back x y).mpr hyx⟩)⟩,back⟩
 
 /-- 在共同的层内复合实际单射。 -/
-theorem ja_comp_inj_l (Z : M.Models ZF) {A α C D E U F G : M.Domain} (oa : M.IsOrdinal α)
-    (hC : Ja_value_d A α C) (dC : M.mem D C) (eC : M.mem E C) (uC : M.mem U C) (fC : M.mem F C) (gC : M.mem G C)
+theoremₛ ja_comp_inj_l (Z) {A α C D E U F G} (oa hC dC eC) (uC : M.mem U C) (fC) (gC : M.mem G C)
     (f : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) F D E)
     (g : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) G E U) :
     ∃ H, M.mem H C ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) H D U := by
@@ -90,13 +88,12 @@ private set_predicate Ra_si_prod_d / ra_si_prod_m (D E F p q) in M using k.1 :=
   ⟪∃ a ∈ D, ∃ b ∈ D, ∃ x ∈ E, ∃ y ∈ E, kpair0_sat_l(p,a,b) ∧ kpair0_sat_l(q,x,y) ∧
     rd_entry0_sat_l(a,x,F) ∧ rd_entry0_sat_l(b,y,F)⟫
 
-private theorem ra_si_prod_delta_l {d} (D E F p q : Term d) : (ra_si_prod_m D E F p q).IsDelta0 :=
+private theoremₛ ra_si_prod_delta_l {d} (D E F p q : Term d) : (ra_si_prod_m D E F p q).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
     (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))))
 
 /-- 把层内单射逐坐标作用于序数方块，整个乘积图仍在层内。 -/
-theorem ja_square_map_l (Z : M.Models ZF) {A α C D E X Y F : M.Domain} (oa : M.IsOrdinal α)
-    (hC : Ja_value_d A α C) (dC : M.mem D C) (eC : M.mem E C) (xC : M.mem X C) (yC : M.mem Y C) (fC : M.mem F C)
+theoremₛ ja_square_map_l (Z) {A α C D E X Y F} (oa hC dC eC) (xC : M.mem X C) (yC : M.mem Y C) (fC)
     (f : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) F D E)
     (hX : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP Z)) X D D)
     (hY : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP Z)) Y E E) :

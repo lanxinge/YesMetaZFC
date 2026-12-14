@@ -28,8 +28,8 @@ inductive axiom_m : Sentence signature_m → Prop where
 noncomputable def theory_m : Theory signature_m := axiom_m
 
 /-- 任意扩张 Q 的理论都可按项替换实例化其公理，保留全部局部假设。 -/
-theorem derives_m {T : Theory signature_m} (hQ : Theory.Extends T theory_m)
-    {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
+theoremₛ derives_m {T} (hQ : Theory.Extends T theory_m)
+    {Δ} {Γ}
     (k : Robinson.base_m) (ρ : VariableSubstitution signature_m (parameters_m k) [] Δ) :
     Derives T Γ ((template_m k).substituteFree ρ) :=
   Metatheory.Derives.forall_close_elim (template_m k) ρ

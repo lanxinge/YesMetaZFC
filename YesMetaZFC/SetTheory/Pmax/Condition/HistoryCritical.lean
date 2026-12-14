@@ -10,18 +10,10 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 严格递增的序数列在每个索引处都至少达到该索引。 -/
-theorem co_critical_index_l {α F i a : M.Domain}
+theoremₛ co_critical_index_l {α F i a}
     (inc : M.IsIncreasingOrdinalSequence I F α) (ia : Rd_entry_d i a F) : ¬ M.mem a i := by
   have kp := ZF.modelsKP Z
-  let φ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.existsMem .newest (rd_entry0_m (.bound 1) .newest (.bound 2))
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  obtain_dep ⟨B,cut⟩ := KP.separation_exists_d kp φ ρ α
-  have bad x : M.mem x B ↔ M.mem x α ∧ ∃ y, M.mem y x ∧ Rd_entry_d x y F := by
-    refine (cut x).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-    rfl
+  obtainₛ B, bad := ⟪x ∈ α | ∃ y ∈ x, rd_entry0_sat_l(x, y, F)⟫ via₀ kp
   intro ai
   have iα := (inc.1.1.2.2 i).mpr ⟨a,ia⟩
   obtain_dep ⟨j,jB,min⟩ := KP.mem_minimal_exists_d kp ⟨i,(bad i).mpr ⟨iα,a,ai,ia⟩⟩
@@ -31,8 +23,8 @@ theorem co_critical_index_l {α F i a : M.Domain}
   exact min b ((bad b).mpr ⟨bα,c,inc.2 b bα j jα bj c b bc jb,bc⟩) bj
 
 /-- 严格递增的连续序数列在它的非零极限闭点上取该点本身。 -/
-theorem co_critical_fixed_of_closed_l {α F i : M.Domain}
-    (inc : M.IsIncreasingOrdinalSequence I F α) (cont : M.IsContinuousOrdinalSequence I F α)
+theoremₛ co_critical_fixed_of_closed_l {α F i}
+    (inc) (cont : M.IsContinuousOrdinalSequence I F α)
     (iα : M.mem i α) (lim : M.IsLimitOrdinal i)
     (closed : ∀ k a, M.mem k i → Rd_entry_d k a F → M.mem a i) : Rd_entry_d i i F := by
   let K := ZF.modelsKP Z
@@ -51,42 +43,33 @@ theorem co_critical_fixed_of_closed_l {α F i : M.Domain}
   · exact (KP.mem_irrefl_d K i (sub i il)).elim
 
 /-- 根临界点经各条实际根箭头的像可一次收集，图的每项均带精确读法。 -/
-theorem co_critical_trace_l {ω α T Q G z c X R κ : M.Domain}
+theoremₛ co_critical_trace_l {ω α T Q G z c X R κ}
     (diag : It_diagram_d I ω α T Q G) (zc : Rd_entry_d z c Q)
     (src : Smdl_d I c X R) (κX : M.mem κ X) (zero : ∀ x, ¬ M.mem x z) :
     ∃ F, M.IsSequenceOfLength I F α ∧
       ∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p := by
-  let ρ : Env M 3 := ⟨fun i => [G,z,κ].get i,fun _ => G⟩
-  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj
-    (it_map_m (.bound 3) (.bound 4) (.bound 2) .newest) (rd_entry0_m (.bound 5) (.bound 1) .newest)) }
-  have sat i a : φ.denote ρ i a ↔ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      it_map_sat_l Z.1,rd_entry0_sat_l Z.1]
-    rfl
-  have total i (iα : M.mem i α) : ∃ a, φ.denote ρ i a := by
+  obtainₛ Y, hY, F, fn, read := ⟪i ∈ α ↦ a | ∃ p, It_map_d(G, z, i, p) ∧ Rd_entry_d(κ, a, p)⟫ using I
+  case total =>
+    intro i iα
     obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero i iα)
     obtain_dep ⟨d,Y,S,id,dst⟩ := diag.model_l Z iα
     obtain_dep ⟨a,_,ka⟩ := (diag.elementary z i p c X R d Y S zp zc id src dst).1.1.2.2 κ κX
-    exact ⟨a,(sat i a).mpr ⟨p,zp,ka⟩⟩
-  have unique i (iα : M.mem i α) a b (ha : φ.denote ρ i a) (hb : φ.denote ρ i b) : a = b := by
-    obtain_dep ⟨p,zp,ka⟩ := (sat i a).mp ha
-    obtain_dep ⟨q,zq,kb⟩ := (sat i b).mp hb
+    exact ⟨a,⟨p,zp,ka⟩⟩
+  case unique =>
+    intro i iα a b ha hb
+    obtain_dep ⟨p,zp,ka⟩ := ha
+    obtain_dep ⟨q,zq,kb⟩ := hb
     have e := diag.map_unique_l Z zq zp
     subst q
     obtain_dep ⟨d,Y,S,id,dst⟩ := diag.model_l Z iα
     exact (diag.elementary z i p c X R d Y S zp zc id src dst).1.1.1.2 κ a b ka kb
-  obtain ⟨Y,hY⟩ := ZF.exists_functionalImage Z φ ρ α total (fun i a b ha hb => by
-    obtain_dep ⟨p,hp,_⟩ := (sat i a).mp ha
-    balance [unique, (diag.order.bound z i (diag.map_bound_l Z hp)).2])
-  obtain_dep ⟨F,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total unique
-    (fun i a hi ha => (hY a).mpr ⟨i,hi,ha⟩)
-  exact ⟨F,⟨diag.order.ordinal,fn.1,fn.2.1⟩,fun i a => (read i a).trans (and_congr_right fun _ => sat i a)⟩
+  exact ⟨F,⟨diag.order.ordinal,fn.1,fn.2.1⟩,read⟩
 
 /-- 相邻后继的临界点严格增长，经其余实际初等箭头保持。 -/
-theorem co_critical_increasing_l {ω α T Q G z c X R κ F : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
+theoremₛ co_critical_increasing_l {ω α T Q G z c X R κ F}
+    (hw : M.IsOmega ω) (diag)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zc : Rd_entry_d z c Q) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (oκ : M.IsOrdinal κ)
+    (zc) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (oκ : M.IsOrdinal κ)
     (seq : M.IsSequenceOfLength I F α)
     (read : ∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p)
     (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
@@ -133,13 +116,10 @@ theorem co_critical_increasing_l {ω α T Q G z c X R κ F : M.Domain}
 
 /-- 在一个实际传递极限中，旧临界点以下的固定性沿全部极限腿保持。
     任一低于末临界点的元素经满覆盖回到某一行，因此极限没有额外前驱。 -/
-theorem co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (zc : Rd_entry_d z c Q) (src : Smdl_d I c X R)
+theoremₛ co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r}
+    (hw diag linear zc) (src : Smdl_d I c X R)
     (seq : M.IsOrdinalValuedSequence I F α)
-    (read : ∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p)
-    (stage : ∀ i, M.mem i α → ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R)
+    (read stage)
     (fix : ∀ i j f a x, It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f)
     (cone : It_cone_d I ω α Q G d Y S P) (target : Smem_d I d Y S) (trans : M.TransitiveSet Y)
     (zr : Rd_entry_d z r P) (κb : Rd_entry_d κ b r) :
@@ -184,7 +164,7 @@ theorem co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r : M.Domain}
     obtain_dep ⟨b',_,ab'⟩ := (cone.elementary i f e U L ip ie si.1).1.1.2.2 a (zmap.1.1.output_mem_of_pairMember ka)
     have eq := rootMap.1.1.1.2 κ b' b (cone.commute z i p r f zp zr ip κ a b' ka ab') κb
     exact eq ▸ ab'
-  obtain_dep ⟨C,rng⟩ := ZF.exists_range_of_setFunction Z I seq.1.2.1 seq.1.2.2
+  obtainₛ C, rng := ⟪ranₛ(F)⟫ via seq.1.2
   refine ⟨fun i f a x ip ia xa => hold i f a ip ia x xa,C,rng,fun x => ⟨?_,?_⟩⟩
   · intro xb
     obtain_dep ⟨i,f,v,ip,vx⟩ := cone.owner_mem_l trans bY x xb
@@ -207,15 +187,15 @@ theorem co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r : M.Domain}
       ((si.2 x a).mpr ⟨ut a aU x xa,aU,xa⟩))).2.2
 
 /-- 可数传递行中的临界点低于背景的 ω₁，直接用其包含映射与该行的枚举见证。 -/
-theorem co_critical_countable_l {ω Ω X a : M.Domain} (hΩ : M.IsHartogsNumber I Ω ω)
+theoremₛ co_critical_countable_l {ω Ω X a} (hΩ : M.IsHartogsNumber I Ω ω)
     (trans : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω)
     (oa : M.IsOrdinal a) (aX : M.mem a X) : M.mem a Ω := by
-  obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection Z I (trans a aX)
+  obtainₛ f, hf := ⟪a ↪ X⟫ using I via (trans a aX)
   obtain_dep ⟨g,hg⟩ := count
   exact (hΩ.2 a oa).mpr (ZF.exists_compositionInjection Z I hf hg)
 
 /-- 长度 ω₁ 的严格递增实际临界列必共尾。极限腿读出的并因此恰为背景 ω₁。 -/
-theorem co_critical_omega_l {ω Ω F b C : M.Domain} (hΩ : M.IsHartogsNumber I Ω ω)
+theoremₛ co_critical_omega_l {ω Ω F b C} (hΩ)
     (lim : M.IsLimitOrdinal Ω) (inc : M.IsIncreasingOrdinalSequence I F Ω)
     (bound : ∀ i a, Rd_entry_d i a F → M.mem a Ω) (rng : M.IsRangeOf I C F)
     (un : M.IsUnionOf b C) : b = Ω ∧ M.IsCofinalOrdinalSequence I F Ω Ω := by

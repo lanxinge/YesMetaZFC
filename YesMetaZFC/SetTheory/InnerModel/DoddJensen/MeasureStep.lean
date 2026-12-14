@@ -20,7 +20,7 @@ set_predicate Dj_raw_d / dj_raw_m (D X U R c G p C T) in M using hE :=
     (∀ f, f ∈ G ↔ f ∈ X ∧ Fn0_d(D, X, f)) ∧ Rp_model0_d(D, X, U, R, c, G, p, C, T)⟫
 
 /-- 实际商关系由代表元的逐点隶属读取。 -/
-theorem dj_ultrapower_l (Z : M.Models ZF) {U a X D : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ dj_ultrapower_l (Z : M.Models ZF) {U a X D} (oa : M.IsOrdinal a)
     (h : Ja_value_d U a X) (hD : M.mem D X) (hU : Base_d D U) :
     ∃ R G c p C T, Dj_raw_d D X U R c G p C T := by
   let K := ZF.models_kpi_l Z
@@ -32,7 +32,7 @@ theorem dj_ultrapower_l (Z : M.Models ZF) {U a X D : M.Domain} (oa : M.IsOrdinal
   exact ⟨R, G, c, p, C, T, ⟨r, (smdl0_iff_l k).mpr sr⟩, hr, hG, (rp_model0_iff_l k).mpr hm⟩
 
 /-- 代表族、商投影和结构码均由源层及原测度唯一确定。 -/
-theorem Dj_raw_d.unique_l (k : M.Models KP) {D X U R c G p C T R' c' G' p' C' T' : M.Domain}
+theoremₛ Dj_raw_d.unique_l (k : M.Models KP) {D X U R c G p C T R' c' G' p' C' T' : M.Domain}
     (a : Dj_raw_d D X U R c G p C T) (b : Dj_raw_d D X U R' c' G' p' C' T') :
     R = R' ∧ G = G' ∧ c = c' ∧ p = p' ∧ C = C' ∧ T = T' := by
   obtain_dep ⟨r, sr⟩ := a.1
@@ -53,8 +53,8 @@ theorem Dj_raw_d.unique_l (k : M.Models KP) {D X U R c G p C T R' c' G' p' C' T'
 set_predicate Dj_const_class_d / dj_const_class_m (D p x B) in M :=
   ⟪∃ f, rd_entry0_sat_l(f, B, p) ∧ ∀ i ∈ D, rd_entry0_sat_l(i, x, f)⟫
 
-theorem dj_const_class_exists_l (Z : M.Models ZF) {D X U G p C x : M.Domain}
-    (c : Rd_closed_d X) (hD : M.mem D X)
+theoremₛ dj_const_class_exists_l (Z) {D X U G p C x}
+    (c : Rd_closed_d X) (hD)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) (hx : M.mem x X) :
     ∃ B, M.mem B C ∧ Dj_const_class_d D p x B := by
@@ -62,10 +62,10 @@ theorem dj_const_class_exists_l (Z : M.Models ZF) {D X U G p C x : M.Domain}
   obtain_dep ⟨B, hB, hp⟩ := h.projection.2.2 f ((hG f).mpr ⟨hf, hn⟩)
   exact ⟨B, hB, f, hp, fun i hi => (read i x).mpr ⟨hi, rfl⟩⟩
 
-theorem dj_const_member_l (Z : M.Models ZF) {D X U R c G p C T f B E x : M.Domain}
+theoremₛ dj_const_member_l (Z) {D X U R c G p C T f B E x}
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hU : Base_d D U) (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hx : M.mem x X) (hb : Dj_const_class_d D p x B) (hf : Rd_entry_d f E p) :
+    (hU) (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
+    (hx) (hb : Dj_const_class_d D p x B) (hf : Rd_entry_d f E p) :
     Rd_entry_d B E T ↔ ∃ A, M.mem A U ∧ ∀ i, M.mem i A → ∃ z, Rd_entry_d i z f ∧ M.mem x z := by
   obtain_dep ⟨g, hg, hgx⟩ := hb
   have fn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
@@ -81,7 +81,7 @@ theorem dj_const_member_l (Z : M.Models ZF) {D X U R c G p C T f B E x : M.Domai
     exact ⟨x, hx, z, hz.2, hix, hiz, (hr x z).mpr ⟨hx, hz.2, hxz⟩⟩
 
 /-- 传递像与常值像的交集从代表函数的测度纤维恢复为原层中的集合。 -/
-theorem dj_collapsed_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F E f B b : M.Domain}
+theoremₛ dj_collapsed_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F E f B b}
     (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hE : M.mem E X)
     (hP : Sf_ultra_d X D U)
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)

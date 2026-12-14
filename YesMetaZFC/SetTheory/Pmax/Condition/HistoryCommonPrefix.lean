@@ -16,8 +16,8 @@ structure Co_history_stage_same_d (i Q Q' G G' H H' : M.Domain) : Prop where
   filter : ∀ U, Rd_entry_d i U H ↔ Rd_entry_d i U H'
 
 /-- 用共同末规范族排除任一共同阶段成为历史的首处分歧。 -/
-theorem co_history_common_prefix_l
-    {ω Ω z p P₀ α α' T T' Q Q' G G' H H' l l' d E V d' E' V' j j' κ₁ b : M.Domain}
+theoremₛ co_history_common_prefix_l
+    {ω Ω z p P₀ α α' T T' Q Q' G G' H H' l l' d E V d' E' V' j j' κ₁ b}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
     (a : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T Q G H)

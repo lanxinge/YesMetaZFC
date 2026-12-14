@@ -11,9 +11,9 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 有限参数的传递闭包有一个共同的实际小容器。 -/
-theorem mh_param_bound_l (Z : M.Models ZF) {ω θ K : M.Domain}
+theoremₛ mh_param_bound_l (Z : M.Models ZF) {ω θ K}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ)
-    (hK : H_d (kp_pair_l (ZF.modelsKP Z)) θ K) {n : Nat} (p : Fin n → M.Domain)
+    (hK : H_d (kp_pair_l (ZF.modelsKP Z)) θ K) {n} (p : Fin n → M.Domain)
     (inK : ∀ i, M.mem (p i) K) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ T μ, M.TransitiveSet T ∧ M.MemberSubset T K ∧ M.mem μ θ ∧ M.IsInfiniteCardinal I ω μ ∧
@@ -23,8 +23,8 @@ theorem mh_param_bound_l (Z : M.Models ZF) {ω θ K : M.Domain}
   let tr := ZF.h_transitive_l I Z hK
   induction n with
   | zero =>
-    obtain_dep ⟨e,empty⟩ := KP.exists_empty kp
-    obtain_dep ⟨f,fi⟩ := ZF.exists_identityBijection Z I ω
+    obtainₛ e, empty := ⟪∅[M]⟫
+    obtainₛ f, fi := ⟪idₛ(ω)⟫ using I
     exact_pack ⟨e,ω,fun a h => (empty a h).elim,fun a h => (empty a h).elim,wθ,
       ⟨ZF.omega_cardinal_l I Z hw,f,fi.1⟩,ZF.exists_inclusionInjection Z I (fun a h => (empty a h).elim),
       fun i => Fin.elim0 i⟩
@@ -36,7 +36,7 @@ theorem mh_param_bound_l (Z : M.Models ZF) {ω θ K : M.Domain}
     obtain_dep ⟨g,gg⟩ := uν
     obtain_dep ⟨j,jf⟩ := μκ
     obtain_dep ⟨k,kf⟩ := νκ
-    obtain_dep ⟨V,un⟩ := KP.exists_unionOfTwo kp T U
+    obtainₛ V, un := ⟪T ∪ U⟫
     have trV : M.TransitiveSet V := fun a ha b hb => (un b).mpr (((un a).mp ha).elim
       (fun h => .inl (trT a h b hb)) (fun h => .inr (tc.1 a h b hb)))
     exact_pack ⟨V,κ,trV,fun a ha => ((un a).mp ha).elim (tK a) (tc.2.2 K tr (inK 0) a),κθ,inf,
@@ -49,8 +49,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 直接在原片段取含参数传递闭包的小初等壳。坍塌固定输入，全部输出进入同一个集合。 -/
-theorem mh_h_sigma1_collection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (src : Smem_d I c K R)
+theoremₛ mh_h_sigma1_collection_l {ω θ K c R} (hw lim wθ) (hK : H_d I θ K) (src : Smem_d I c K R)
     {n} (φ : BinarySchema n) (sigma : Formula.IsSigma1 φ.code.erase) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n)
     (a : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (total : ∀ x, (smdl_structure_l I (R := R) src.1.2.1).mem x a →
@@ -105,10 +104,7 @@ theorem mh_h_sigma1_collection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     (BinarySchema.denote_iff φ ρ x (i u)).mpr ((Formula.closed_env_l φ.code.erase φ.code.closed eq).mp read)⟩
 
 /-- 用相对化的公式在背景作分离，所取子集仍在同一个遗传片段。 -/
-theorem mh_h_separation_l {θ K c R : M.Domain} (lim : M.IsLimitOrdinal θ)
-    (hK : H_d I θ K) (src : Smem_d I c K R)
-    {n} (φ : UnarySchema n) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n)
-    (a : (smdl_structure_l I (R := R) src.1.2.1).Domain) :
+theoremₛ mh_h_separation_l .. (lim hK src) (φ : UnarySchema n) (ρ a) :
     ∃ D : (smdl_structure_l I (R := R) src.1.2.1).Domain,
       ∀ x, (smdl_structure_l I (R := R) src.1.2.1).mem x D ↔
         (smdl_structure_l I (R := R) src.1.2.1).mem x a ∧ φ.denote ρ x := by
@@ -131,8 +127,7 @@ theorem mh_h_separation_l {θ K c R : M.Domain} (lim : M.IsLimitOrdinal θ)
     ((sep x.val).trans (and_congr (smem_member_l I src.1 src.2 x a).symm (sat x)))⟩
 
 /-- 原遗传片段实际满足 KP，收集由小初等壳提供，其余见证均在原传递界内。 -/
-theorem mh_h_kp_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (src : Smem_d I c K R) :
+theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
     (smdl_structure_l I (R := R) src.1.2.1).Models KP := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let kp := ZF.modelsKP Z
@@ -160,7 +155,7 @@ theorem mh_h_kp_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     intro a b
     obtain_dep ⟨T,μ,trT,_,μθ,_,size,at₀⟩ := mh_param_bound_l Z hw lim wθ hK
       (Fin.cases a.val (fun _ : Fin 1 => b.val)) (Fin.cases a.property (fun _ => b.property))
-    obtain_dep ⟨p,pair⟩ := KP.exists_pair kp a.val b.val
+    obtainₛ p, pair := ⟪{a.val, b.val}⟫
     have pT : M.MemberSubset p T := fun x h => ((pair x).mp h).elim
       (fun hx => hx.symm ▸ (at₀ 0)) (fun hx => hx.symm ▸ (at₀ 1))
     let v : L.Domain := ⟨p,(hK p).mpr (ZF.hmem_of_subset_l I Z lim trT pT μθ size)⟩
@@ -169,7 +164,7 @@ theorem mh_h_kp_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     apply (Axioms.satisfies_union_iff ρ).mpr
     intro a
     obtain_dep ⟨T,μ,tc,μθ,size⟩ := (hK a.val).mp a.property
-    obtain_dep ⟨U,un⟩ := KP.exists_union kp a.val
+    obtainₛ U, un := ⟪⋃a.val⟫
     have sub : M.MemberSubset U T := fun x hx => by
       obtain_dep ⟨y,ya,xy⟩ := (un x).mp hx
       balance [tc.1 y, tc.1, a.val, tc.2.1]
@@ -213,7 +208,7 @@ theorem mh_h_kp_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
       (mh_h_sigma1_collection_l CM hw lim wθ hK src φ.toBinarySchema (.lift (.base φ.delta0)) ⟨b,ρ⟩)
 
 /-- 原生句子沿大坍塌的逆初等图反射。 -/
-theorem mh_collapse_sentence_l {ω K c R N d S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_collapse_sentence_l {ω K c R N d S j} (hw)
     (dst : Smem_d I c K R) (src : Smem_d I d N S) (map : Smap_d I ω d c N K j)
     (φ : Sentence) (h : (smdl_structure_l I (R := R) dst.1.2.1).SatisfiesSentence φ) :
     (smdl_structure_l I (R := S) src.1.2.1).SatisfiesSentence φ := by
@@ -226,10 +221,9 @@ theorem mh_collapse_sentence_l {ω K c R N d S j : M.Domain} (hw : M.IsOmega ω)
       ((Structure.satisfiesSentence_iff _ φ).mp h g)
 
 /-- 同一逆初等图把 KP 的每条公理送回实际传递坍塌。 -/
-theorem mh_collapse_kp_l {ω θ K c R N d S j : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (dst : Smem_d I c K R) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
-    (map : Smap_d I ω d c N K j) : (smdl_structure_l I (R := S) src.1.2.1).Models KP :=
+theoremₛ mh_collapse_kp_l {ω θ K c R N d S j}
+    (hw lim wθ hK dst) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
+    (map) : (smdl_structure_l I (R := S) src.1.2.1).Models KP :=
   ⟨smem_ext_l I src.1 src.2 trN Z.1,fun φ hφ => mh_collapse_sentence_l CM hw dst src map φ
     ((mh_h_kp_l CM hw lim wθ hK dst).2 φ hφ)⟩
 

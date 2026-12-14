@@ -22,7 +22,7 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureCompletedStage.expansion hℳ
 
 /-- 把定义阶段的原规格沿链传输，在终点按原槽序关闭。 -/
-theorem close_m {ρ : S.SortSymbol → (ℒ).SortSymbol} {A B : Stage S ρ ℳ}
+theoremₛ close_m {ρ : S.SortSymbol → (ℒ).SortSymbol} {A B : Stage S ρ ℳ}
     (p : Chain A B) {free : SetContext} (φ : SetOpenFormula free)
     (hc : formulaCovered A.fc A.rc φ = true)
     (h : Curried free
@@ -80,45 +80,45 @@ noncomputable abbrev atRoundOneRelations :=
 noncomputable abbrev atValueStage :=
   stage PureRelatedStage.functionCovered PureValueStage.relationCovered (PureValueStage.realizes hℳ)
 
-theorem fromLogicalStage : Chain (atLogicalStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromLogicalStage : Chain (atLogicalStage hℳ) (atCompletedStage hℳ) :=
   .step PureCompletedStage.prior_extension (.done _)
-theorem fromAllSchemaStage : Chain (atAllSchemaStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromAllSchemaStage : Chain (atAllSchemaStage hℳ) (atCompletedStage hℳ) :=
   .step PureLogicalStage.prior_extension (fromLogicalStage hℳ)
-theorem fromTransformStage : Chain (atTransformStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromTransformStage : Chain (atTransformStage hℳ) (atCompletedStage hℳ) :=
   .step PureAllSchemaStage.prior_extension (fromAllSchemaStage hℳ)
-theorem fromLogicalSchemaStage : Chain (atLogicalSchemaStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromLogicalSchemaStage : Chain (atLogicalSchemaStage hℳ) (atCompletedStage hℳ) :=
   .step PureTransformStage.prior_extension (fromTransformStage hℳ)
-theorem fromRelatedStage : Chain (atRelatedStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromRelatedStage : Chain (atRelatedStage hℳ) (atCompletedStage hℳ) :=
   .step PureLogicalSchemaStage.prior_extension (fromLogicalSchemaStage hℳ)
-theorem fromRelatedSyntaxStage : Chain (atRelatedSyntaxStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromRelatedSyntaxStage : Chain (atRelatedSyntaxStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromRelatedStage hℳ)
-theorem fromStructureStage : Chain (atStructureStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromStructureStage : Chain (atStructureStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromRelatedSyntaxStage hℳ)
-theorem fromSyntaxStage : Chain (atSyntaxStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromSyntaxStage : Chain (atSyntaxStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromStructureStage hℳ)
-theorem fromRoundTwoStage : Chain (atRoundTwoStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromRoundTwoStage : Chain (atRoundTwoStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromSyntaxStage hℳ)
-theorem fromConcatenationStage : Chain (atConcatenationStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromConcatenationStage : Chain (atConcatenationStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromRoundTwoStage hℳ)
-theorem fromNaturalDifferenceStage : Chain (atNaturalDifferenceStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromNaturalDifferenceStage : Chain (atNaturalDifferenceStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromConcatenationStage hℳ)
-theorem fromFiniteUniverseStage : Chain (atFiniteUniverseStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromFiniteUniverseStage : Chain (atFiniteUniverseStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromNaturalDifferenceStage hℳ)
-theorem fromSetStage : Chain (atSetStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromSetStage : Chain (atSetStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromFiniteUniverseStage hℳ)
-theorem fromArithmeticStage : Chain (atArithmeticStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromArithmeticStage : Chain (atArithmeticStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromSetStage hℳ)
-theorem fromDifferenceStage : Chain (atDifferenceStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromDifferenceStage : Chain (atDifferenceStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromArithmeticStage hℳ)
-theorem fromSequenceStage : Chain (atSequenceStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromSequenceStage : Chain (atSequenceStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromDifferenceStage hℳ)
-theorem fromCollectionStage : Chain (atCollectionStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromCollectionStage : Chain (atCollectionStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromSequenceStage hℳ)
-theorem fromNaturalRelations : Chain (atNaturalRelations hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromNaturalRelations : Chain (atNaturalRelations hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromCollectionStage hℳ)
-theorem fromRoundOneRelations : Chain (atRoundOneRelations hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromRoundOneRelations : Chain (atRoundOneRelations hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (fromNaturalRelations hℳ)
-theorem fromValueStage : Chain (atValueStage hℳ) (atCompletedStage hℳ) :=
+theoremₛ fromValueStage : Chain (atValueStage hℳ) (atCompletedStage hℳ) :=
   .step (by apply extend_m <;> rfl) (.done _)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFinalTransfer

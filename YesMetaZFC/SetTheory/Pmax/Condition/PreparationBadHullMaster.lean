@@ -23,16 +23,12 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 首段任一加强可原样合入全条件，保留全条件的每个尾部条目。 -/
-theorem co_lcoll_prefix_l {ω κ δ Λ B R P Q p : M.Domain}
+theoremₛ co_lcoll_prefix_l {ω κ δ Λ B R P Q p}
     (hw : M.IsOmega ω) (sub : M.MemberSubset δ Λ)
     (early : Lcoll_d I ω κ δ B R) (whole : Lcoll_d I ω κ Λ P Q) (pP : M.mem p P) :
     ∃ v, M.mem v B ∧ Co_lcoll_prefix_d δ p v ∧
       ∀ u, Below_d M B R B u v → ∃ r, Below_d M P Q P r p ∧ Below_d M P Q P r u := by
-  let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
-  let φ : UnarySchema 1 := {code := closedₛ co_lcoll_coordinate_m (.bound 1) .newest}
-  obtain_dep ⟨v,hv⟩ := ZF.separation_exists_d Z φ ρ p
-  have cut : Co_lcoll_prefix_d δ p v :=
-    fun x => (hv x).trans (and_congr_right fun _ => readₛ co_lcoll_coordinate_sat_l Z.1 (ρ.push x) (.bound 1) .newest)
+  obtainₛ v, cut := ⟪x ∈ p | Co_lcoll_coordinate_d(δ, x)⟫
   have vsub : M.MemberSubset v p := fun x h => ((cut x).mp h).1
   have pc := (whole.1 p).mp pP
   have vB : M.mem v B := by
@@ -44,14 +40,14 @@ theorem co_lcoll_prefix_l {ω κ δ Λ B R P Q p : M.Domain}
       obtain_dep ⟨η,ν,hx,_,νκ,yη⟩ := pc.2.1 x y ⟨w,wxy,vsub w wv⟩
       have eq := (kpair_injective_l M wu wxy).1
       exact_pack ⟨η,ν,hx,(kpair_injective_l M (eq ▸ uz) hx).1 ▸ ξδ,νκ,yη⟩
-    · obtain_dep ⟨_,i⟩ := ZF.exists_inclusionInjection Z I vsub
+    · obtainₛ _, i := ⟪v ↪ p⟫ using I via vsub
       obtain_dep ⟨_,j⟩ := pc.2.2
       balance [ZF.exists_compositionInjection Z]
   refine ⟨v,vB,cut,fun u uv => ?_⟩
   have uc := (early.1 u).mp uv.1
   have uP := (lcoll_on_sub_l K sub early whole).1 u uv.1
   have vu : M.MemberSubset v u := ((early.2.2 u v).mp uv.2.2).2.2
-  obtain_dep ⟨r,hr⟩ := KP.exists_unionOfTwo K p u
+  obtainₛ r, hr := ⟪p ∪ u⟫
   have cross x y z a b (axy : KPair_d M a x y) (bxz : KPair_d M b x z)
       (ap : M.mem a p) (bu : M.mem b u) : y = z := by
     obtain_dep ⟨ξ,γ,hx,ξδ,_,_⟩ := uc.2.1 x z ⟨b,bxz,bu⟩
@@ -90,9 +86,9 @@ private set_predicate Co_lcoll_mem_conflict_d / co_lcoll_mem_conflict_m
 end
 
 /-- 同一实际泛型的首段与全段逐名一致，排除两个原名称的相反隶属证书。 -/
-private theorem co_lcoll_mem_conflict_l {ω κ δ Λ B R P Q s t p u r : M.Domain}
+private theoremₛ co_lcoll_mem_conflict_l {ω κ δ Λ B R P Q s t p u r}
     (data : Co_lcoll_mem_conflict_d I ω κ δ Λ B R P Q s t p u r)
-    {G : M.Domain → Prop} (g : Generic_d M P Q P G) (rg : G r) : False := by
+    {G} (g : Generic_d M P Q P G) (rg : G r) : False := by
   obtain_dep ⟨hw,hκ,sub,early,whole,ns,nt,uB,pP,rp,ru,yes,no⟩ := data
   let O := (lcoll_on_order_l Z whole).1
   let O₀ := (lcoll_on_order_l Z early).1
@@ -115,10 +111,8 @@ private theorem co_lcoll_mem_conflict_l {ω κ δ Λ B R P Q s t p u r : M.Domai
   exact no d ⟨dB.1,dB.2,du'⟩ ((regular_mem_l O₀ s t).1 a d (gu.proper a au).1 ⟨dB.1,dB.2,da⟩ mem)
 
 /-- 地面主条件对两个首段名称的隶属力迫降为其真实首段限制上的力迫。 -/
-theorem co_lcoll_prefix_mem_l {ω κ δ Λ B R P Q p s t : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (sub : M.MemberSubset δ Λ)
-    (early : Lcoll_d I ω κ δ B R) (whole : Lcoll_d I ω κ Λ P Q)
-    (pP : M.mem p P) (ns : Name_d M B s) (nt : Name_d M B t)
+theoremₛ co_lcoll_prefix_mem_l {ω κ δ Λ B R P Q p s t}
+    (hw) (hκ : M.IsHartogsNumber I κ ω) (sub early whole pP) (ns : Name_d M B s) (nt : Name_d M B t)
     (yes : Mem_force_d M P Q P p s t) :
     ∃ v, M.mem v B ∧ Co_lcoll_prefix_d δ p v ∧ Mem_force_d M B R B v s t := by
   obtain_dep ⟨v,vB,cut,join⟩ := co_lcoll_prefix_l CM hw sub early whole pP
@@ -159,7 +153,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 中段的原投影和预算段的平稳交可在任意接受 q 的实际泛型中同时求值。
     由此取得同一扩张中的平稳交子集，每一点都读取原坏壳名称的实际值。 -/
-theorem co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r q : M.Domain}
+theoremₛ co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r q}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (sub : M.MemberSubset γ ζ)
     (middle : Lcoll_d I ω κ γ C S) (bounded : Lcoll_d I ω κ ζ L Q)
     (empty : ∀ x, ¬ M.mem x b) (check : Check_d M b κ c)
@@ -169,7 +163,7 @@ theorem co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r q :
     (qr : Below_d M L Q L q r)
     (hit : Forces_d M L Q L (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
       ⟨Fin.cases c (Fin.cases σ (fun _ => τ)),fun _ => L⟩ q)
-    {G : M.Domain → Prop} (g : Generic_d M L Q L G) (qG : G q) :
+    {G} (g : Generic_d M L Q L G) (qG : G q) :
     let E := extension_l M Z L Q L G
     let IE := kp_pair_l (ZF.modelsKP (preserves_zf_l (lcoll_on_order_l Z bounded).1 Z g))
     ∃ (e : M.Domain → E.Domain) (H D f T Y X : E.Domain),
@@ -225,18 +219,11 @@ theorem co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r q :
 
 /-- 在任意较长的实际坍缩中恢复同一个坏壳投影和有界平稳交。
     全程沿同一个真实限制，逐名识别其值。 -/
-theorem co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ τ r q : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
-    (sub : M.MemberSubset γ ζ) (sub' : M.MemberSubset ζ Λ)
-    (middle : Lcoll_d I ω κ γ C S) (bounded : Lcoll_d I ω κ ζ L Q)
-    (whole : Lcoll_d I ω κ Λ P R) (empty : ∀ x, ¬ M.mem x b) (check : Check_d M b κ c)
-    (nμ : Name_d M C μ) (ns : Name_d M C s) (nν : Name_d M C ν) (nσ : Name_d M C σ)
-    (nτ : Name_d M L τ) (rC : M.mem r C)
-    (proj : Forces_d M C S C co_bad_proj_m (co_bad_proj_env_l c μ s ν σ) r)
-    (qr : Below_d M L Q L q r)
-    (hit : Forces_d M L Q L (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
-      ⟨Fin.cases c (Fin.cases σ (fun _ => τ)),fun _ => L⟩ q)
-    {G : M.Domain → Prop} (g : Generic_d M P R P G) (qg : G q) (bg : G b)
+theoremₛ co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ τ r q}
+    (hw hκ sub) (sub' : M.MemberSubset ζ Λ)
+    (middle bounded)
+    (whole : Lcoll_d I ω κ Λ P R) (empty check nμ ns nν nσ nτ rC proj qr hit)
+    {G} (g : Generic_d M P R P G) (qg : G q) (bg : G b)
     (e : M.Domain → (extension_l M Z P R P G).Domain)
     (ev : ∀ x t, Check_d M b x t → Qval_d M P R P G t (e x)) :
     let E := extension_l M Z P R P G
@@ -291,7 +278,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 较长坍缩中的同一个主条件固定两个原关系：首段名字池属于坏壳目录，
     壳的地面迹属于对应的原阵列名称。 -/
-theorem co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν σ τ r q V K : M.Domain}
+theoremₛ co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν σ τ r q V K}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
     (δγ : M.MemberSubset δ γ) (γζ : M.MemberSubset γ ζ) (ζΛ : M.MemberSubset ζ Λ)
     (early : Lcoll_d I ω κ δ B R) (middle : Lcoll_d I ω κ γ C S)
@@ -304,11 +291,11 @@ theorem co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν σ 
     (hit : Forces_d M L Q L (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)
       ⟨Fin.cases c (Fin.cases σ (fun _ => τ)),fun _ => L⟩ q)
     (κK : M.MemberSubset κ K) (PK : M.MemberSubset P K) (VK : M.MemberSubset V K)
-    {G : M.Domain → Prop} (g : Generic_d M P J P G) (qg : G q) (bg : G b)
+    {G} (g : Generic_d M P J P G) (qg : G q) (bg : G b)
     (e : M.Domain → (extension_l M Z P J P G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P J P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ev : ∀ a t, Check_d M b a t → Qval_d M P J P G t (e a))
-    {C₀ : (extension_l M Z P J P G).Domain}
+    {C₀}
     (club : Cc_club_d (kp_pair_l (ZF.modelsKP (preserves_zf_l (lcoll_on_order_l Z whole).1 Z g)))
       (e ω) (e K) C₀) :
     ∃ α X X₀ A p₂ p₀ μ₀ a, M.mem α κ ∧ M.MemberSubset X K ∧ M.CardinalLessOrEqual I X ω ∧

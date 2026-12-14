@@ -10,51 +10,46 @@ attribute [local irreducible] Positive Evaluates ReducedProofPresentation.presen
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem logical_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ logical_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
+    {root} (hr : TermEvaluates env values root) :
     ((ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition root).satisfies env →
       ProvableCode 𝒩 (formula 𝒩 values ((ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition root)) := by
   balance [unary_terms, logical]
 
-theorem node_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
+theoremₛ node_term_positive (h𝒩 env values hv)
+    .. (hr) :
     (ReducedProofPresentation.nodeTest.condition root).satisfies env →
       ProvableCode 𝒩 (formula 𝒩 values (ReducedProofPresentation.nodeTest.condition root)) := by
   balance [unary_terms, currentNode]
 
-theorem row_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
+theoremₛ row_term_positive (h𝒩 env values hv)
+    .. (hr) :
     (ReducedProofPresentation.rowTest.condition root).satisfies env →
       ProvableCode 𝒩 (formula 𝒩 values (ReducedProofPresentation.rowTest.condition root)) := by
   balance [unary_terms, currentRow]
 
-theorem row_named_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ row_named_positive (h𝒩)
     {root named : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 root named)
     (ht : ReducedProofPresentation.rowTest.condition.body.satisfies (templateEnv (.cons root .nil) : Env 𝒩 [] [.set])) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) ReducedProofPresentation.rowTest.condition.body) := by
   balance [unary_named, currentRow]
 
-theorem logical_positive_derives {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) :
+theoremₛ logical_positive_derives .. (C S hSuccessor hPower hInfinity) :
     Derives intrinsic_zfc_theory [] (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph
       (ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition.body) :=
   positive_derives _ (fun _ h𝒩 => logical h𝒩 C S hSuccessor hPower hInfinity)
 
-theorem node_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ node_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph ReducedProofPresentation.nodeTest.condition.body) :=
   positive_derives _ (fun _ h𝒩 => currentNode h𝒩)
 
-theorem row_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ row_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph ReducedProofPresentation.rowTest.condition.body) :=
   positive_derives _ (fun _ h𝒩 => currentRow h𝒩)
 

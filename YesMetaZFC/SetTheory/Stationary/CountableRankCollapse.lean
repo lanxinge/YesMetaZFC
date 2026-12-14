@@ -25,7 +25,7 @@ local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 noncomputable def Cr_image_d (x : M.Domain) (p : (N).Domain) : Prop :=
   Ft_image_d Z h.order h.generic x ((k) p)
 
-theorem cr_image_total_l (x : M.Domain) : ∃ p, Cr_image_d hZFC h x p := by
+theoremₛ cr_image_total_l (x : M.Domain) : ∃ p, Cr_image_d hZFC h x p := by
   obtain_dep ⟨o,_,ho⟩ := h.omega.1.1
   obtain_dep ⟨s,_⟩ := h.stage_l hZFC o ho
   let g := h.low_generic_l hZFC s
@@ -36,8 +36,8 @@ theorem cr_image_total_l (x : M.Domain) : ∃ p, Cr_image_d hZFC h x p := by
   balance [ct_factor_image_l]
 
 /-- 保留来源阶段的条件资格，得到整个目标秩片段的有界代表。 -/
-theorem cr_rank_rep_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m) {p b : (N).Domain} {B : M.Domain}
+theoremₛ cr_rank_rep_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) {p b} {B}
     (image : Cr_image_d hZFC h B b) (sub : M.MemberSubset B W) (member : (N).mem p b) :
     ∃ s : Cr_stage_m Z ω η, ∃ r : Ft_rep_m I G,
       M.mem r.condition s.conditions ∧ M.mem r.graph W ∧ Fn0_d r.condition B r.graph ∧
@@ -84,13 +84,13 @@ local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 noncomputable def Cr_rank_rel_d (e : M.Domain → E.Domain) (q j : E.Domain) (p : (N).Domain) (x : E.Domain) : Prop :=
   ∃ y, Rd_entry_d x y j ∧ Fe_corresponds_d Z h.order h.generic e W q ((k) p) y
 
-theorem cr_rank_correspondence_l (hE : E.Models ZF)
+theoremₛ cr_rank_correspondence_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ b y, E.mem y (e b) ↔ ∃ x, M.mem x b ∧ e x = y)
     (above : M.mem ω m) (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    {A q C S V f : E.Domain}
+    {A q C S V f}
     (quot : Fe_quotient_d Z (G := G) e W A q C S) (iso : Wc_iso_d C S V f)
-    {b : (N).Domain} (image : Cr_image_d hZFC h W b) :
+    {b} (image : Cr_image_d hZFC h W b) :
     ∃ B F D T J O X p H S₀ π C₀ S₁ j,
       M.IsSetFunctionFromTo I F ω B ∧
       (∀ i Q, Rd_entry_d i Q F ↔ ∃ δ V, Rd_entry_d i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q) ∧
@@ -179,7 +179,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC
 local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 把地面公式沿常值像送入原始直极限。 -/
-theorem cr_ground_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+theoremₛ cr_ground_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (σ : Env M n) (τ : Env (N) n)
     (image : ∀ i, Cr_image_d hZFC h (σ.bound i) (τ.bound i)) :
     Formula.satisfies σ φ ↔ Formula.satisfies τ φ := by
@@ -188,7 +188,7 @@ theorem cr_ground_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
   exact (ft_project_elementary_l hZFC h.omega h.rank (Ft_carrier_d.refines_l _ h.carrier) h.order h.generic φ closed σ ν image).symm.trans
     (cr_project_elementary_l hZFC h φ closed τ ν (fun _ => rfl))
 
-theorem cr_rank_model_l {w t b : (N).Domain}
+theoremₛ cr_rank_model_l {w t b}
     (iw : Cr_image_d hZFC h ω w) (it : Cr_image_d hZFC h m t) (ib : Cr_image_d hZFC h W b)
     (above : M.mem ω m) (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m) :
     V_d J t b ∧ (N).TransitiveSet b ∧
@@ -215,10 +215,10 @@ structure Cr_rank_iso_d (e : M.Domain → E.Domain) (q j f D : E.Domain) (b : (N
   compare : ∀ p r x y, Cr_rank_copy_d hZFC h e q j f p x → Cr_rank_copy_d hZFC h e q j f r y →
     (p = r ↔ x = y) ∧ ((N).mem p r ↔ E.mem x y)
 
-theorem Cr_rank_iso_d.truth_l {e : M.Domain → E.Domain} {q j f D : E.Domain} {b : (N).Domain}
+theoremₛ Cr_rank_iso_d.truth_l {e} {q j f D} {b}
     (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (nb : Nonempty {p // (N).mem p b}) (nd : Nonempty {x // E.mem x D})
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+    {n} (φ closed)
     (σ : Env (rt_model_l b nb) n) (τ : Env (rt_model_l D nd) n)
     (images : ∀ i, Cr_rank_copy_d hZFC h e q j f (σ.bound i).val (τ.bound i).val) :
     Formula.satisfies σ φ ↔ Formula.satisfies τ φ := by
@@ -234,10 +234,10 @@ theorem Cr_rank_iso_d.truth_l {e : M.Domain → E.Domain} {q j f D : E.Domain} {
   · exact fun {p r x y} px ry => (rel.compare p.val r.val x.val y.val px ry).2
 
 /-- 有界公式在两个背景模型中直接对应。 -/
-theorem Cr_rank_iso_d.delta_l {e : M.Domain → E.Domain} {q j f D : E.Domain} {b : (N).Domain}
-    (rel : Cr_rank_iso_d hZFC h e q j f D b) (tb : (N).TransitiveSet b) (td : E.TransitiveSet D)
-    (nb : Nonempty {p // (N).mem p b}) (nd : Nonempty {x // E.mem x D})
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
+theoremₛ Cr_rank_iso_d.delta_l .. {q j f D} {b}
+    (rel) (tb : (N).TransitiveSet b) (td : E.TransitiveSet D)
+    (nb nd)
+    {n} (φ closed) (delta : φ.IsDelta0)
     (σ : Env (N) n) (τ : Env E n)
     (images : ∀ i, Cr_rank_copy_d hZFC h e q j f (σ.bound i) (τ.bound i)) :
     Formula.satisfies σ φ ↔ Formula.satisfies τ φ := by
@@ -250,14 +250,14 @@ theorem Cr_rank_iso_d.delta_l {e : M.Domain → E.Domain} {q j f D : E.Domain} {
   exact s.symm.trans ((rel.truth_l hZFC h nb nd φ closed σ' τ' images).trans t)
 
 /-- 满对应产生实际传递坍塌及其 ZFC 模型性，保留原始秩段的每一个元素。 -/
-theorem cr_rank_collapse_l (hE : E.Models ZF)
+theoremₛ cr_rank_collapse_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ b y, E.mem y (e b) ↔ ∃ x, M.mem x b ∧ e x = y)
-    (above : M.mem ω m) (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    {A q C S V f : E.Domain}
+    (above regular strong)
+    {A q C S V f}
     (quot : Fe_quotient_d Z (G := G) e W A q C S) (iso : Wc_iso_d C S V f)
-    {w t b : (N).Domain}
-    (iw : Cr_image_d hZFC h ω w) (it : Cr_image_d hZFC h m t) (ib : Cr_image_d hZFC h W b) :
+    {w t b}
+    (iw it ib) :
     ∃ C₀ S₁ j D F, Wc_iso_d C₀ S₁ D F ∧
       E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hE)) j C₀ C ∧ Cr_rank_iso_d hZFC h e q j F D b ∧
       ∃ nd : Nonempty {x // E.mem x D}, (rt_model_l D nd).Models ZFC := by

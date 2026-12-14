@@ -113,8 +113,8 @@ noncomputable def function_single_valued_condition {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 输入参数槽实例化后恢复原上下文条件。 -/
-@[simp] theorem function_single_valued_at_input_instantiateFreeTop_context
-    {bound free : SetContext}
+@[simp] theoremₛ function_single_valued_at_input_instantiateFreeTop_context
+    {bound free}
     (function input : SetTerm bound free) :
     (function_single_valued_at_input
       (function.weakenFree SetSort.set)
@@ -128,8 +128,8 @@ noncomputable def function_single_valued_condition {bound free : SetContext}
   simp only [subst_free]
 
 /-- 左值参数槽实例化后恢复原上下文条件。 -/
-@[simp] theorem function_single_valued_at_left_instantiateFreeTop_context
-    {bound free : SetContext}
+@[simp] theoremₛ function_single_valued_at_left_instantiateFreeTop_context
+    {bound free}
     (function input left : SetTerm bound free) :
     (function_single_valued_at_left
       (function.weakenFree SetSort.set)
@@ -143,8 +143,8 @@ noncomputable def function_single_valued_condition {bound free : SetContext}
   simp only [subst_free]
 
 /-- 右值参数槽实例化后恢复点态单值条件。 -/
-@[simp] theorem function_single_valued_at_values_instantiateFreeTop_context
-    {bound free : SetContext}
+@[simp] theoremₛ function_single_valued_at_values_instantiateFreeTop_context
+    {bound free}
     (function input left right : SetTerm bound free) :
     (function_single_valued_at_values
       (function.weakenFree SetSort.set)
@@ -263,7 +263,7 @@ derive_theory_subset relation_composition_operator_theory ⊆ function_applicati
 /-! ## 项自然性 -/
 
 /-- 关系定义域项与任意 bound/free 重命名严格交换。 -/
-@[simp] theorem domain_term_renameMapped
+@[simp] theoremₛ domain_term_renameMapped
     {sourceBound targetBound sourceFree targetFree : SetContext}
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree)
@@ -273,10 +273,9 @@ derive_theory_subset relation_composition_operator_theory ⊆ function_applicati
   simp [domain_term, Term.renameMapped, Arguments.renameMapped]
 
 /-- 函数求值项与任意 bound/free 重命名严格交换。 -/
-@[simp] theorem function_application_term_renameMapped
-    {sourceBound targetBound sourceFree targetFree : SetContext}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ function_application_term_renameMapped
+    ..
+    (boundRenaming freeRenaming)
     (function argument : SetTerm sourceBound sourceFree) :
     (function ·ₘ argument).renameMapped boundRenaming freeRenaming =
       (function.renameMapped boundRenaming freeRenaming ·ₘ
@@ -287,7 +286,7 @@ derive_theory_subset relation_composition_operator_theory ⊆ function_applicati
 /-! ## 函数求值的等式同态 -/
 
 /-- 函数参数等式可直接穿过内在函数应用项。 -/
-theorem function_application_term_congr_argument_of_equality
+theoremₛ function_application_term_congr_argument_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (function left right : SetOpenTerm free)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
@@ -299,10 +298,10 @@ theorem function_application_term_congr_argument_of_equality
       (T := T) (Γ := Γ) context hEquality
 
 /-- 函数项等式可直接穿过内在函数应用项。 -/
-theorem function_application_term_congr_function_of_equality
-    {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ function_application_term_congr_function_of_equality
+    ..
     (left right argument : SetOpenTerm free)
-    (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
+    (hEquality) :
     Γ ⊢ₘ[T] (left ·ₘ argument) ≐ₘ (right ·ₘ argument) := by
   let context : SetTerm [SetSort.set] free :=
     (.bvar .here) ·ₘ argument.weakenBound SetSort.set

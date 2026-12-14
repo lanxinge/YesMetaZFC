@@ -8,7 +8,7 @@ universe u v
 variable {W : Structure.{u}} {M : Structure.{v}}
 
 /-- 分离给出一步真值运算，条件的分支公理给出整张表。 -/
-theorem cl_seval_native_l (K : W.Models KP) (sep : Sep_schema_d W) {κ X R E F n : W.Domain}
+theoremₛ cl_seval_native_l (K : W.Models KP) (sep : Sep_schema_d W) {κ X R E F n}
     (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (hn : W.mem n κ) :
     ∃ H, Seval_d (kp_pair_l K) X R E F n H := by
   let ρ := seval_env_l X R E F
@@ -26,7 +26,7 @@ theorem cl_seval_native_l (K : W.Models KP) (sep : Sep_schema_d W) {κ X R E F n
   exact ⟨P,run.restriction hn (res0_restriction_l K fn cut)⟩
 
 /-- 实际完整赋值在替换一个坐标后仍属于工作条件。 -/
-private theorem cl_env_update_kp_l (K : W.Models KP) {ω X f i x : W.Domain}
+private theoremₛ cl_env_update_kp_l (K) {ω X f i x}
     (hf : W.IsSetFunctionFromTo (kp_pair_l K) f ω X) (hi : W.mem i ω) (hx : W.mem x X) :
     ∃ g, Senv_update_d (kp_pair_l K) f i x g ∧ W.IsSetFunctionFromTo (kp_pair_l K) g ω X := by
   classical
@@ -58,9 +58,9 @@ private theorem cl_env_update_kp_l (K : W.Models KP) {ω X f i x : W.Domain}
 
 /-- 两张实际真值表在旧赋值上吻合。量词的外部见证由载体的成员满性回拉，
     再在工作条件内更新原赋值。对整个内部程序证明，无需先改写成宿主公式。 -/
-theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_seval_image_l (K) (L : M.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    (wf : WellFounded M.mem) {ω X R E F n H : W.Domain} {D J : M.Domain}
+    (wf : WellFounded M.mem) {ω X R E F n H} {D J}
     (hw : W.IsOmega ω) (nw : M.IsOmega (e ω)) (pg : Sfm_d (kp_pair_l K) ω n F)
     (space : W.IsFunctionSpace (kp_pair_l K) E ω X) (big : M.IsFunctionSpace (kp_pair_l L) D (e ω) (e X))
     (run : Seval_d (kp_pair_l K) X R E F n H) (lift : Seval_d (kp_pair_l L) (e X) (e R) D (e F) (e n) J) :
@@ -157,12 +157,10 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
         exact_pack ⟨T,jT,x,g,hx,up,(tf g fg).mpr (eq ▸ truth)⟩
 
 /-- 真值表的比较读回原满足谓词。源侧已拥有完整赋值空间和每个程序的实际递归。 -/
-theorem cl_ssat_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.Domain)
-    (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    (wf : WellFounded M.mem) (sep : Sep_schema_d W) {ω κ X R E n F r f : W.Domain} {D : M.Domain}
-    (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (sub : W.MemberSubset ω κ)
-    (hw : W.IsOmega ω) (nw : M.IsOmega (e ω)) (pg : Sfm_d (kp_pair_l K) ω n F) (hr : W.mem r n)
-    (space : W.IsFunctionSpace (kp_pair_l K) E ω X) (big : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) D (e ω) (e X))
+theoremₛ cl_ssat_image_l (K) (Z : M.Models ZF) (e ei full wf sep) {ω κ X R E n F r f} {D}
+    (lim branch) (sub : W.MemberSubset ω κ)
+    (hw nw pg) (hr : W.mem r n)
+    (space) (big : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) D (e ω) (e X))
     (hf : W.mem f E) : Ssat_d (kp_pair_l K) X R E F n r f ↔
       Ssat_d (kp_pair_l (ZF.modelsKP Z)) (e X) (e R) D (e F) (e n) (e r) (e f) := by
   let L := ZF.modelsKP Z
@@ -181,13 +179,10 @@ theorem cl_ssat_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
     exact ⟨H,A,run,rA,(compare H A run rA).mpr tf⟩
 
 /-- 对实际可数行，背景初等性可回收到原工作条件的完整初等证书。 -/
-theorem cl_smap_pull_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.Domain)
-    (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    (wf : WellFounded M.mem) (sep : Sep_schema_d W) {ω κ B c d X R Y S j E D : W.Domain}
-    (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (sub : W.MemberSubset ω κ)
-    (hw : W.IsOmega ω) (nw : M.IsOmega (e ω)) (codes : Scode_d (kp_pair_l K) ω B)
+theoremₛ cl_smap_pull_l (K Z e ei full wf sep) {ω κ B c d X R Y S j E D}
+    (lim branch sub hw nw) (codes : Scode_d (kp_pair_l K) ω B)
     (left : Smdl_d (kp_pair_l K) c X R) (right : Smdl_d (kp_pair_l K) d Y S)
-    (space : W.IsFunctionSpace (kp_pair_l K) E ω X) (spaceD : W.IsFunctionSpace (kp_pair_l K) D ω Y)
+    (space) (spaceD : W.IsFunctionSpace (kp_pair_l K) D ω Y)
     (map : Smap_d (kp_pair_l (ZF.modelsKP Z)) (e ω) (e c) (e d) (e X) (e Y) (e j)) :
     Smap_d (kp_pair_l K) ω c d X Y j := by
   let L := ZF.modelsKP Z
@@ -200,8 +195,8 @@ theorem cl_smap_pull_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.D
       ((fn0_sat_l L.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l L map.1.1)))
   have ji : W.IsSetInjectionFromTo I j X Y := ⟨fn0_function_l K fn,
     fun a b z az bz => ei (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
-  obtain_dep ⟨E',space'⟩ := ZF.exists_functionSpace Z J (e ω) (e X)
-  obtain_dep ⟨D',spaceD'⟩ := ZF.exists_functionSpace Z J (e ω) (e Y)
+  obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J
+  obtainₛ D', spaceD' := ⟪(e ω) ⟶ (e Y)⟫ using J
   have left' := image_smdl_l e ei full K L left
   have right' := image_smdl_l e ei full K L right
   refine ⟨ji,B,codes,fun a f g ha hf hg assign => ?_⟩

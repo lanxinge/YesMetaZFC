@@ -25,7 +25,7 @@ local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw wk pred br
 
 omit hw wk pred br in
-private theorem dj_level_image_l {f y B : D.Domain} {F : M.Domain}
+private theoremₛ dj_level_image_l {f y B : D.Domain} {F : M.Domain}
     (fv : f.val = F) (yv : y.val = a) (lev : Ja_value_d f y B) : Ja_value_d F a B.val := by
   have im := dj_core_inner_l Z ω
   have image := Ja_value_d.image_l (M := D) (N := M) e im.inj im.full lev
@@ -33,7 +33,7 @@ private theorem dj_level_image_l {f y B : D.Domain} {F : M.Domain}
     (Eq.mp (congrArg (fun z => Ja_value_d z y.val B.val) fv) image)
 
 omit pred br in
-private theorem dj_stable_step_l {F : M.Domain} (cf : Dj_core_d k ω F) (ok : M.IsOrdinal κ)
+theoremₛ dj_stable_step_l {F} (cf : Dj_core_d k ω F) (ok : M.IsOrdinal κ)
     (pred : ∀ x, M.mem x F → M.MemberSubset x κ) (oa : M.IsOrdinal a) (lx : Ja_value_d F a X)
     (kx : M.mem κ X) (notSmall : ¬ Dj_small_d k ω κ X) :
     ∃ T, Ja_step_d F X T ∧ Dj_core_d k ω T ∧ M.TransitiveSet T ∧
@@ -69,7 +69,7 @@ private theorem dj_stable_step_l {F : M.Domain} (cf : Dj_core_d k ω F) (ok : M.
   have xb : M.mem x B.val := stable v xt sub
   exact Eq.mp (congrArg (M.mem x) bx) xb
 
-theorem Dj_break_d.outside_l {F : M.Domain} (cf : Dj_core_d k ω F) (fu : M.MemberSubset F U) :
+theoremₛ Dj_break_d.outside_l .. (cf) (fu : M.MemberSubset F U) :
     ¬ M.MemberSubset V F := by
   intro vf
   have same x (xx : M.mem x X) : M.mem x U ↔ M.mem x F :=
@@ -84,7 +84,7 @@ theorem Dj_break_d.outside_l {F : M.Domain} (cf : Dj_core_d k ω F) (fu : M.Memb
   obtain_dep ⟨Y, R, _, next, ry, _, fresh, _⟩ := br.fresh
   exact fresh (ct.transitive_l Z (ja_step_unique_l K next actual ▸ ry))
 
-theorem Dj_break_d.escape_l (amen : Dj_amen_d k ω κ U) {T : M.Domain} (small : Dj_small_d k ω κ T) :
+theoremₛ Dj_break_d.escape_l (amen : Dj_amen_d k ω κ U) {T} (small : Dj_small_d k ω κ T) :
     ∃ x, M.mem x V ∧ ¬ M.mem x T := by
   obtain_dep ⟨F, cf, cut⟩ := amen T small
   apply Classical.byContradiction

@@ -25,7 +25,7 @@ derive_free_closed fb_all_m
 noncomputable def fb_imp_m {n} (C D : Formula 1 (n+6)) : Formula 1 (n+6) :=
   fb_neg_m (.conj C (fb_neg_m D))
 
-@[simp] theorem fb_imp_m_freeClosed {n} (C D : Formula 1 (n+6)) (c : C.FreeClosed) (d : D.FreeClosed) :
+@[simp] theoremₛ fb_imp_m_freeClosed {n} (C D : Formula 1 (n+6)) (c : C.FreeClosed) (d : D.FreeClosed) :
     (fb_imp_m C D).FreeClosed := fb_neg_m_freeClosed _ ⟨c,fb_neg_m_freeClosed _ d⟩
 
 noncomputable def fb_atom_mem_m {n} (s t : Term n) : Formula 1 (n+6) :=
@@ -55,7 +55,7 @@ noncomputable def fb_code_m : {n : Nat} → Formula 1 n → Formula 1 (n+6)
   | _, .existsE C => fb_neg_m (fb_all_m (fb_neg_m (fb_code_m C)))
 termination_by structural _ C => C
 
-theorem fb_code_closed_l {n} (C : Formula 1 n) (h : C.FreeClosed) : (fb_code_m C).FreeClosed := by
+theoremₛ fb_code_closed_l {n} (C : Formula 1 n) (h : C.FreeClosed) : (fb_code_m C).FreeClosed := by
   induction C <;> simp only [fb_code_m,Definitional.Formula.FreeClosed] at *
   case mem s t => exact fb_atom_mem_m_freeClosed s t h.1 h.2
   case atom k _ ts =>
@@ -74,10 +74,10 @@ theorem fb_code_closed_l {n} (C : Formula 1 n) (h : C.FreeClosed) : (fb_code_m C
   case forallE C ih => balance [fb_all_m_freeClosed, ih]
   case existsE C ih => balance [fb_neg_m_freeClosed, fb_all_m_freeClosed, ih]
 
-theorem fb_neg_delta_l {n} {C : Formula 1 (n+6)} (h : C.IsDelta0) : (fb_neg_m C).IsDelta0 :=
+theoremₛ fb_neg_delta_l {n} {C : Formula 1 (n+6)} (h : C.IsDelta0) : (fb_neg_m C).IsDelta0 :=
   .forallMem _ (.imp (.neg (.atom ..)) (.imp (rd_entry0_delta_l ..) (.neg (h.rename_l _))))
 
-theorem fb_code_delta_l {n} (C : Formula 1 n) : (fb_code_m C).IsDelta0 := by
+theoremₛ fb_code_delta_l {n} (C : Formula 1 n) : (fb_code_m C).IsDelta0 := by
   have imp {n} {C D : Formula 1 (n+6)} (hC : C.IsDelta0) (hD : D.IsDelta0) : (fb_imp_m C D).IsDelta0 :=
     fb_neg_delta_l (.conj hC (fb_neg_delta_l hD))
   induction C <;> try simp only [fb_code_m]
@@ -106,17 +106,17 @@ variable (M) in
 noncomputable def Fb_code_d {n} (B R z S F : M.Domain) (C : Formula 1 (n+6)) (ρ : Env M n) (p : M.Domain) : Prop :=
   Formula.satisfies (fb_env_l ρ B R z S F p) C
 
-theorem fb_env_term_l {n} (ρ : Env M n) (B R z S F p : M.Domain) :
+theoremₛ fb_env_term_l {n} (ρ : Env M n) (B R z S F p : M.Domain) :
     (fb_env_l ρ B R z S F p).reindex fb_param_l = ρ := by cases ρ; rfl
 
-theorem fb_env_quant_l {n} (ρ : Env M n) (B R z S F p t : M.Domain) :
+theoremₛ fb_env_quant_l .. (ρ) (B R z S F p t : M.Domain) :
     ((fb_env_l ρ B R z S F p).push t).reindex fb_quant_l = fb_env_l (ρ.push t) B R z S F p := by
   rw [Env.mk.injEq]
   refine ⟨funext ?_,rfl⟩
   exact Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
     Fin.cases rfl <| Fin.cases rfl (fun _ => rfl)
 
-theorem fb_code_neg_l (e : Extensional M) {B R z S F p : M.Domain} {n} (C : Formula 1 (n+6)) (ρ : Env M n) :
+theoremₛ fb_code_neg_l (e : Extensional M) {B R z S F p} {n} (C ρ) :
     Fb_code_d M B R z S F (fb_neg_m C) ρ p ↔ Neg_d M B R z (Fb_code_d M B R z S F C ρ) p := by
   simp only [Fb_code_d,fb_neg_m,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq e,rd_entry0_sat_l e,
@@ -124,17 +124,17 @@ theorem fb_code_neg_l (e : Extensional M) {B R z S F p : M.Domain} {n} (C : Form
     Term.eval_bound_one_push,Term.eval_bound_two_push,Term.eval_bound_three_push]
   exact forall_congr' fun q => ⟨fun h b => h b.1 b.2.1 b.2.2,fun h b nz qp => h ⟨b,nz,qp⟩⟩
 
-theorem fb_code_all_l {B R z S F p : M.Domain} {n} (C : Formula 1 (n+7)) (ρ : Env M n) :
+theoremₛ fb_code_all_l {B R z S F p} {n} (C : Formula 1 (n+7)) (ρ) :
     Fb_code_d M B R z S F (fb_all_m C) ρ p ↔ ∀ t, M.mem t S → Fb_code_d M B R z S F C (ρ.push t) p := by
   simp only [Fb_code_d,fb_all_m,Formula.satisfies_forallMem_iff,Formula.satisfies_rename,fb_env_quant_l]
   rfl
 
-theorem fb_code_mem_l (e : Extensional M) {B R z S F p : M.Domain} {n} (ρ : Env M n) (s t : Term n) :
+theoremₛ fb_code_mem_l (e) {B R z S F p} {n} (ρ) (s t : Term n) :
     Fb_code_d M B R z S F (fb_atom_mem_m s t) ρ p ↔ Fb_mem_d M B R z S F p (s.eval ρ) (t.eval ρ) := by
   simp only [Fb_code_d,fb_atom_mem_m,fb_mem_sat_l M e,Definitional.Term.eval_rename,fb_env_term_l]
   rfl
 
-theorem fb_code_eq_l (e : Extensional M) {B R z S F p : M.Domain} {n} (ρ : Env M n) (s t : Term n) :
+theoremₛ fb_code_eq_l (e) {B R z S F p} {n} (ρ s t) :
     Fb_code_d M B R z S F (fb_atom_eq_m s t) ρ p ↔
       M.mem p B ∧ Fb_rel_d M F p (s.eval ρ) (t.eval ρ) := by
   simp only [Fb_code_d,fb_atom_eq_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
@@ -144,18 +144,18 @@ theorem fb_code_eq_l (e : Extensional M) {B R z S F p : M.Domain} {n} (ρ : Env 
 noncomputable def fb_at_m {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) : Formula 1 m :=
   (fb_code_m C).bind (Fin.cases p (Fin.cases z (Fin.cases R (Fin.cases B (Fin.cases F (Fin.cases S e))))))
 
-theorem fb_at_delta_l {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m) :
+theoremₛ fb_at_delta_l {n m} (C) (e : Fin n → Term m) (B R z S F p : Term m) :
     (fb_at_m C e B R z S F p).IsDelta0 :=
   (fb_code_delta_l C).bind_l _
 
-@[simp] theorem fb_at_closed_l {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m)
+@[simp] theoremₛ fb_at_closed_l {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F p : Term m)
     (c : C.FreeClosed) (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = [])
     (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hS : S.freeSupport = [])
     (hF : F.freeSupport = []) (hp : p.freeSupport = []) : (fb_at_m C e B R z S F p).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr (fb_code_closed_l C c)
   balance [Fin.cases]
 
-theorem fb_at_sat_l {n m} (C : Formula 1 n) (ρ : Env M m)
+theoremₛ fb_at_sat_l {n m} (C : Formula 1 n) (ρ : Env M m)
     (e : Fin n → Term m) (B R z S F p : Term m) :
     Formula.satisfies ρ (fb_at_m C e B R z S F p) ↔
       Fb_code_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (S.eval ρ) (F.eval ρ) (fb_code_m C)

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部良基布尔递归
 
@@ -22,7 +22,7 @@ set_predicate Br_part_d / br_part_m (T R L N U A V) in M :=
 set_predicate Br_eval_d / br_eval_m (T R L N U V) in M :=
   ⟪V ⊆ T ∧ (∀ a ∈ T, a ∈ V ↔ Br_step_d(T, R, L, N, U, V, a))⟫
 
-theorem br_step_congr_l {T R L N U V W a : M.Domain}
+theoremₛ br_step_congr_l {T R L N U V W a}
     (h : ∀ b, M.mem b T → Rd_entry_d b a R → (M.mem b V ↔ M.mem b W)) :
     Br_step_d T R L N U V a ↔ Br_step_d T R L N U W a := by
   apply or_congr Iff.rfl
@@ -33,7 +33,7 @@ theorem br_step_congr_l {T R L N U V W a : M.Domain}
       and_congr_right fun hr => h b hb hr
 
 /-- 任意两个部分求值在共同定义域上一致。 -/
-theorem br_agree_l (hZF : M.Models ZF) {T R L N U A V C W} (hw : Wf_rel_d T R)
+theoremₛ br_agree_l (hZF : M.Models ZF) {T R L N U A V C W} (hw : Wf_rel_d T R)
     (h : Br_part_d T R L N U A V) (k : Br_part_d T R L N U C W) :
     ∀ a, M.mem a A → M.mem a C → (M.mem a V ↔ M.mem a W) := by
   let ρ : Env M 4 := (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push C).push V).push W
@@ -49,21 +49,14 @@ theorem br_agree_l (hZF : M.Models ZF) {T R L N U A V C W} (hw : Wf_rel_d T R)
   exact fun a ha hc => (hp a).mp (hall a (h.1 a ha)) ha hc
 
 /-- 当前节点的前驱已有值时，实际添加这一节点及其布尔值。 -/
-theorem br_extend_l (hZF : M.Models ZF) {T R L N U A V a}
-    (h : Br_part_d T R L N U A V) (ha : M.mem a T) (hna : ¬ M.mem a A)
+theoremₛ br_extend_l (hZF) {T R L N U A V a}
+    (h) (ha : M.mem a T) (hna : ¬ M.mem a A)
     (hp : ∀ b, M.mem b T → Rd_entry_d b a R → M.mem b A) :
     ∃ C W, Br_part_d T R L N U C W ∧ M.mem a C := by
-  obtain_dep ⟨C, hC⟩ := KP.exists_insert (ZF.modelsKP hZF) A a
-  let ρ : Env M 7 := ((((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push R).push L).push N).push U).push V).push a
-  let φ : UnarySchema 7 := {
-    code := closedₛ .disj (.mem .newest (.bound 2)) (.conj (Formula.extensionalEq .newest (.bound 1))
-      (br_step_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1))) }
-  have hφ b : φ.denote ρ b ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) := by
-    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, br_step_sat_l hZF.1]; rfl
-  obtain_dep ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ C
+  obtainₛ C, hC := ⟪A ∪ {a}⟫
+  obtainₛ W, hW' := ⟪b ∈ C | b ∈ V ∨ (b = a ∧ Br_step_d(T, R, L, N, U, V, a))⟫
   have hW b : M.mem b W ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) :=
-    ((hW' b).trans (and_congr_right fun _ => hφ b)).trans
+    (hW' b).trans
       ⟨And.right, fun h' => ⟨(hC b).mpr (h'.elim (fun hb => Or.inl (h.2.1 b hb)) (fun hb => Or.inr hb.1)), h'⟩⟩
   have old b (hb : M.mem b A) : M.mem b W ↔ M.mem b V := (hW b).trans
     ⟨fun h' => h'.elim id (fun e => (hna (e.1 ▸ hb)).elim), Or.inl⟩
@@ -82,24 +75,14 @@ theorem br_extend_l (hZF : M.Models ZF) {T R L N U A V a}
       exact here.trans (br_step_congr_l (fun b hb hr => (old b (hp b hb hr)).symm))
 
 /-- 每个内部良基布尔树有唯一的模型内总求值集。 -/
-theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_rel_d T R)
+theoremₛ br_eval_exists_unique_l (hZF) .. (hw)
     (L N U : M.Domain) : ∃ V, Br_eval_d T R L N U V ∧ ∀ W, Br_eval_d T R L N U W → W = V := by
-  let ρ : Env M 5 := ((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push R).push L).push N).push U
-  let φ (v : Bool) : UnarySchema 5 := {
-    code := closedₛ[by cases v <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj
-      (br_part_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)
-      (.mem (.bound 2) (if v then .newest else .bound 1)))) }
-  have hp v a : (φ v).denote ρ a ↔ ∃ C W, Br_part_d T R L N U C W ∧ M.mem a (if v then W else C) := by
-    cases v <;> simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      br_part_sat_l hZF.1, Formula.satisfies_mem_iff, Bool.false_eq_true, ↓reduceIte] <;> rfl
-  obtain_dep ⟨A, hA'⟩ := ZF.separation_exists_d hZF (φ false) ρ T
-  obtain_dep ⟨V, hV'⟩ := ZF.separation_exists_d hZF (φ true) ρ T
+  obtainₛ A, hA' := ⟪a ∈ T | ∃ C W, Br_part_d(T, R, L, N, U, C, W) ∧ a ∈ C⟫
+  obtainₛ V, hV' := ⟪a ∈ T | ∃ C W, Br_part_d(T, R, L, N, U, C, W) ∧ a ∈ W⟫
   have hA a : M.mem a A ↔ ∃ C W, Br_part_d T R L N U C W ∧ M.mem a C :=
-    ((hA' a).trans (and_congr_right fun _ => hp false a)).trans
-      ⟨And.right, fun h => ⟨h.elim fun C h => h.elim fun W h => h.1.1 a h.2, h⟩⟩
+    (hA' a).trans ⟨And.right, fun ⟨C, W, h, ha⟩ => ⟨h.1 a ha, C, W, h, ha⟩⟩
   have hV a : M.mem a V ↔ ∃ C W, Br_part_d T R L N U C W ∧ M.mem a W :=
-    ((hV' a).trans (and_congr_right fun _ => hp true a)).trans
-      ⟨And.right, fun h => ⟨h.elim fun C h => h.elim fun W h => h.1.1 a (h.1.2.1 a h.2), h⟩⟩
+    (hV' a).trans ⟨And.right, fun ⟨C, W, h, ha⟩ => ⟨h.1 a (h.2.1 a ha), C, W, h, ha⟩⟩
   have agree {C W a} (h : Br_part_d T R L N U C W) (ha : M.mem a C) : M.mem a V ↔ M.mem a W := by
     refine ⟨fun hv => ?_, fun hv => (hV a).mpr ⟨C, W, h, hv⟩⟩
     obtain_dep ⟨E, Z, hz, haz⟩ := (hV a).mp hv

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Choice
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.Witness.Standard
 
 /-! # 集合包含序中的内部极大扩张 -/
 
@@ -32,7 +32,7 @@ private set_predicate Ch_good_at_d / ch_good_at_m (Q F κ i) in M using I :=
 include I
 
 /-- 沿内部序数枚举逐个尝试插入，得到对子集向下封闭的容许族中的极大元。 -/
-theorem ch_max_subset_l (Z : M.Models ZFC) {X Q}
+theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
     (down : ∀ A B, M.mem B Q → M.MemberSubset A B → M.mem A Q)
     (chain : ∀ R B, Ch_chain_d Q R → M.IsUnionOf B R → M.mem B Q)
     (bounds : ∀ B, M.mem B Q → M.MemberSubset B X) :
@@ -44,8 +44,8 @@ theorem ch_max_subset_l (Z : M.Models ZFC) {X Q}
   let ρ := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push e
   have read F B : φ.denote ρ F B ↔ Ch_step_d I Q e F B := readₛ ch_step_sat_l I h.1 ..
   have union F i (hf : M.IsSetFunction I F) (hi : M.IsDomainOf I i F) : ∃ A, Ch_union_d I F A := by
-    obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction h I hf hi
-    obtain ⟨A, hA⟩ := KP.exists_union K R
+    obtainₛ R, hR := ⟪ranₛ(F)⟫
+    obtainₛ A, hA := ⟪⋃R⟫
     exact ⟨A, fun x => (hA x).trans ⟨fun ⟨s, hs, hx⟩ => by
       obtain ⟨j, hj⟩ := (hR s).mp hs
       exact ⟨j, s, hj, hx⟩,
@@ -98,9 +98,8 @@ theorem ch_max_subset_l (Z : M.Models ZFC) {X Q}
   have prior {i A} (hi : M.MemberSubset i κ)
       (readA : ∀ x, M.mem x A ↔ ∃ j s, M.mem j i ∧ M.PairMember I j s F ∧ M.mem x s)
       (good : ∀ j, M.mem j i → Ch_good_d I Q F j) : M.mem A Q := by
-    obtain ⟨r, hr⟩ := ZF.exists_restriction h I F i
-    obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction h I (hr.isSetFunction hf.1.2.1)
-      (hr.isDomainOf hf.1.2.2 hi)
+    obtainₛ r, hr := ⟪F ↾ i⟫ using I
+    obtainₛ R, hR := ⟪ranₛ(r)⟫ via hr.isSetFunction hf.1.2.1, hr.isDomainOf hf.1.2.2 hi
     have rows s : M.mem s R ↔ ∃ j, M.mem j i ∧ M.PairMember I j s F :=
       (hR s).trans (exists_congr fun j => hr.2 j s)
     refine chain R A ⟨fun s hs => by
@@ -120,14 +119,11 @@ theorem ch_max_subset_l (Z : M.Models ZFC) {X Q}
     · exact Or.inl (inc (hi k hk) e hja hkb)
     · exact Or.inr (inc (hi j hj) e hkb hja)
   have good i (hi : M.mem i κ) : Ch_good_d I Q F i := by
-    let ψ : UnarySchema 3 := {code := closedₛ (ch_good_at_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-    let σ := ((⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push F).push κ
     let pr j := M.mem j κ → Ch_good_d I Q F j
-    have sat j : ψ.denote σ j ↔ pr j := readₛ ch_good_at_sat_l I ..
     have all : pr i := by
       apply (ko.mem hi).induction pr
-      · obtain ⟨D, hD⟩ := ZF.separation_exists_d h ψ.neg σ i
-        exact ⟨D, fun j => (hD j).trans (and_congr_right fun _ => (UnarySchema.denote_neg ..).trans (not_congr (sat j)))⟩
+      · obtainₛ D, hD := ⟪j ∈ i | ¬ (j ∈ κ → Ch_good_d(Q, F, j))⟫ using I
+        exact ⟨D, hD⟩
       · intro j _ ih hj B hb
         obtain ⟨A, ha, step⟩ := history hj hb
         rcases step with hB | ⟨_, rfl⟩
@@ -145,7 +141,7 @@ theorem ch_max_subset_l (Z : M.Models ZFC) {X Q}
   rcases step with ⟨_, a, eia, hadd⟩ | ⟨hn, _⟩
   · have eq := en.1.2 i x a eix eia
     exact (hb' x).mpr ⟨i, R, hi, hir, (hadd x).mpr (Or.inr eq)⟩
-  · obtain ⟨S, hs⟩ := KP.exists_insert K A x
+  · obtainₛ S, hs := ⟪A ∪ {x}⟫
     have hST y hy : M.mem y T := ((hs y).mp hy).elim (fun ha' => by
       obtain ⟨j, s, hj, hs, hy⟩ := (ha y).mp ha'
       exact sub y ((hb' y).mpr ⟨j, s, ko.transitive i hi j hj, hs, hy⟩)) (fun e => e.symm ▸ hx)

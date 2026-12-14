@@ -19,7 +19,7 @@ def Dj_lim_measured_d (s : Dj_lim_node_m I Q P) (d : M.Domain) : Prop :=
 private def dj_lim_env4_l (D B P Q : M.Domain) : Env M 4 :=
   ⟨Fin.cases D (Fin.cases B (Fin.cases P (fun _ => Q))), fun _ => D⟩
 
-private theorem dj_lim_bound_l (Z : M.Models ZF) (s : Dj_lim_node_m I Q P) {D U : M.Domain}
+private theoremₛ dj_lim_bound_l (Z : M.Models ZF) (s : Dj_lim_node_m I Q P) {D U}
     (st : Dj_stage_d D s.carrier U) {n} (x : Fin n → {z // M.mem z s.carrier}) :
     ∃ B, M.mem B s.carrier ∧ M.TransitiveSet B ∧ M.mem D B ∧ ∀ i, M.mem (x i).val B := by
   obtain_dep ⟨a, oa, ha⟩ := st.level
@@ -32,12 +32,12 @@ private theorem dj_lim_bound_l (Z : M.Models ZF) (s : Dj_lim_node_m I Q P) {D U 
     exact ja_transitive_enclosure_l Z ha (x i).property)
   exact ⟨B, hB, tb, inc D hD, fun i => put _ (List.mem_ofFn.mpr ⟨i, rfl⟩)⟩
 
-private theorem dj_lim_test_l (Z : M.Models ZF) (dst : Spred_d I d Y V W)
+private theoremₛ dj_lim_test_l (Z) (dst : Spred_d I d Y V W)
     (h : Dj_lim_access_d I Q G P Y V) (move : Dj_lim_s1transport_d I Q G P)
-    (ty : M.TransitiveSet Y) (s : Dj_lim_node_m I Q P)
-    {D U B L : M.Domain} (st : Dj_stage_d D s.carrier U) (cut : Ra_cut_d U s.carrier s.pred)
+    (ty : M.TransitiveSet Y) (s)
+    {D U B L} (st) (cut : Ra_cut_d U s.carrier s.pred)
     (dd : M.PairMember I D D' s.map) (hB : M.mem B s.carrier) (hL : M.mem L s.carrier)
-    {φ : Formula 1 4} (dφ : φ.IsDelta0) (cφ : φ.FreeClosed)
+    {φ} (dφ : φ.IsDelta0) (cφ : φ.FreeClosed)
     (test : ∀ A N, Ra_cut_d U B A → Ra_cut_d U L N → Formula.satisfies (dj_lim_env4_l D B A N) φ) :
     ∃ B' A' N', M.PairMember I B B' s.map ∧ Ra_cut_d V B' A' ∧ M.MemberSubset N' V ∧
       Formula.satisfies (dj_lim_env4_l D' B' A' N') φ := by
@@ -80,7 +80,7 @@ variable (Z : M.Models ZF) (dst : Spred_d I d Y V W) (h : Dj_lim_access_d I Q G 
     (measured : ∀ s : Dj_lim_node_m I Q P, Dj_lim_measured_d s D')
 include Z dst h move root ty measured
 
-private theorem dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
+private theoremₛ dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
     ∃ B A N, Dj_local_ultra_d D' B A N ∧ (∀ i, M.mem (y i).val B) ∧ Ra_cut_d V B A ∧ M.MemberSubset N V := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -102,7 +102,7 @@ private theorem dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
   exact ⟨B', A', N', by balance [Iff.mp, dj_local_ultra_sat_l, dj_lim_env4_l] ,
     fun i => ((h.atoms s _ _ _ _ (rep i) bb).1).mp (box i), ca, sub⟩
 
-theorem dj_lim_ultra_l : Sf_ultra_d Y D' V := by
+theoremₛ dj_lim_ultra_l : Sf_ultra_d Y D' V := by
   have marked x (hx : M.mem x V) := dst.2.1 x hx
   obtain_dep ⟨D, U, st, cut, dd⟩ := measured root
   have top := (h.atoms root D D D' D' dd dd).2.mp (cut.2 D st.index st.ultra.base.top)
@@ -125,7 +125,7 @@ theorem dj_lim_ultra_l : Sf_ultra_d Y D' V := by
     exact (spec.2.2.2 x (inside 0) y (inside 1) xd (fun t ht => ((comp t).mp ht).1)
       (fun t ht => (comp t).trans (and_iff_right ht))).imp (fun h => (trace.1 x h).2) (fun h => (trace.1 y h).2)
 
-theorem dj_lim_normal_l : Dj_press_down_d Y D' V := by
+theoremₛ dj_lim_normal_l : Dj_press_down_d Y D' V := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   intro A f hA hf fn reg
@@ -154,7 +154,7 @@ theorem dj_lim_normal_l : Dj_press_down_d Y D' V := by
   obtain_dep ⟨v, hv, E, hE, spec⟩ := tar A (trace.2 A (inside 0) hA) f (inside 1) fn' (fun i hi y _ e => reg i y hi e)
   exact ⟨v, E, hv, sub E hE, spec⟩
 
-theorem dj_lim_tails_l : ∀ x, M.mem x D' → ∃ A, M.mem A V ∧ ∀ i, M.mem i A → M.mem x i := by
+theoremₛ dj_lim_tails_l : ∀ x, M.mem x D' → ∃ A, M.mem A V ∧ ∀ i, M.mem i A → M.mem x i := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨D, U, st, cut, dd⟩ := measured root

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.Model.SetTheory.Internal.Countable
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部司寇伦选择的实际公式
 
@@ -19,7 +19,7 @@ set_predicate Ssk_wit_d / ssk_wit_m (ω c X u a i s x) in M using I :=
 
 
 /-- 在实际参数延拓和更新图上，见证公式精确还原为原内部满足关系。 -/
-theorem ssk_wit_decode_l (hE : Extensional M) {ω c X u a i n s f g x}
+theoremₛ ssk_wit_decode_l (hE : Extensional M) {ω c X u a i n s f g x}
     (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (hf : Senv_fill_d I ω u n s f)
     (hg : Senv_update_d I f i x g) : Ssk_wit_d I ω c X u a i s x ↔ Satisfies_d I ω c a g := by
   constructor
@@ -53,13 +53,13 @@ set_predicate Ssk_formula_d / ssk_m (ω c X u C S T D K) in M using I satisfies 
     Formula.satisfies_isCartesianProduct_iff(D, T, S) ∧ Formula.satisfies_isFunctionFromTo_iff(K, D, X) ∧
     (∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, K) → ssk_choice_sat_l(ω, c, X, u, x, y))⟫
 
-@[simp] theorem ssk_closed_l {d} (ω c X u C S T D K : Term d)
+@[simp] theoremₛ ssk_closed_l {d} (ω c X u C S T D K : Term d)
     (hω : ω.freeSupport = []) (hc : c.freeSupport = []) (hX : X.freeSupport = []) (hu : u.freeSupport = [])
     (hC : C.freeSupport = []) (hS : S.freeSupport = []) (hT : T.freeSupport = []) (hD : D.freeSupport = []) (hK : K.freeSupport = []) :
     (ssk_m (𝒞 := 𝒞) ω c X u C S T D K).FreeClosed := by
   simp -implicitDefEqProofs [ssk_m, Definitional.Formula.FreeClosed, Formula.isCartesianProduct, hω, hc, hX, hu, hC, hS, hT, hD, hK]
 
-theorem ssk_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X u C S T D K : Term d) :
+theoremₛ ssk_sat_l (hE) .. (ρ : Env M d) (ω c X u C S T D K) :
     Formula.satisfies ρ (ssk_m (𝒞 := 𝒞) ω c X u C S T D K) ↔
       Ssk_d I (ω.eval ρ) (c.eval ρ) (X.eval ρ) (u.eval ρ) (C.eval ρ) (S.eval ρ) (T.eval ρ) (D.eval ρ) (K.eval ρ) := by
   simp only [ssk_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, scode_sat_l I hE,
@@ -79,7 +79,7 @@ set_predicate Ssk_closed_check_d / ssk_closed_m (ω c X u C N) in M using I sati
     ssk_wit_sat_l(ω, c, X, u, a, i, s, x)) → (∃ x, x ∈ N ∧ ssk_wit_sat_l(ω, c, X, u, a, i, s, x))⟫
 
 
-theorem ssk_closed_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X u C N : Term d) :
+theoremₛ ssk_closed_sat_l (hE) .. (ρ) (ω c X u C N : Term d) :
     Formula.satisfies ρ (ssk_closed_m (𝒞 := 𝒞) ω c X u C N) ↔
       Ssk_closed_d I (ω.eval ρ) (c.eval ρ) (X.eval ρ) (u.eval ρ) (C.eval ρ) (N.eval ρ) := by
   simp (disch := assumption) only [ssk_closed_read_l (M := M) (I := I), Ssk_closed_check_d, Ssk_closed_d]

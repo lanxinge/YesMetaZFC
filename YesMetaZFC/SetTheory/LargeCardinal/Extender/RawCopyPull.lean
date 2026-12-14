@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem er_support_image_l {ω c X R c' Y S σ ℓ ℓ' L L' n a : M.Domain}
+theoremₛ er_support_image_l {ω c X R c' Y S σ ℓ ℓ' L L' n a}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I c' Y S)
     (map : Smap_d I ω c c' X Y σ) (hℓ : Rd_entry_d ℓ ℓ' σ)
     (length : ∀ x, M.mem x L ↔ M.mem x X ∧ Rd_entry_d x ℓ R)
@@ -25,7 +25,7 @@ theorem er_support_image_l {ω c X R c' Y S σ ℓ ℓ' L L' n a : M.Domain}
       ((∀ i j x, Rd_entry_d i x a → Rd_entry_d j x a → i = j) ↔
         ∀ i j x, Rd_entry_d i x a' → Rd_entry_d j x a' → i = j) := by
   have fn := fn0_function_l (ZF.modelsKP hZF) (fa.mono_target_l (fun x hx => ((length x).mp hx).1))
-  obtain_dep ⟨a', fn', graph⟩ := ZF.exists_compositionFunction hZF I fn map.1.1
+  obtainₛ a', fn', graph := ⟪σ ∘ a⟫ via fn, map.1.1
   have bound i y (hiy : Rd_entry_d i y a') : M.mem y L' := by
     obtain_dep ⟨_, x, hix, hxy⟩ := (graph i y).mp hiy
     exact (length' y).mpr ⟨map.1.1.output_mem_of_pairMember hxy,
@@ -43,11 +43,10 @@ theorem er_support_image_l {ω c X R c' Y S σ ℓ ℓ' L L' n a : M.Domain}
     exact injective i j y (assign i (fa.bound_l hix).1 x y hix hxy) (assign j (fa.bound_l hjx).1 x y hjx hxy)
 
 /-- 每个原索引自动取得实际目标支撑及两端规范分量码。 -/
-theorem Er_graph_d.copy_index_l
-    {ω c N T c' N' T' σ ξ ξ' ℓ ℓ' F F' z z' L L' X R Y S k k'
-      J O Z A p V W J' O' Z' A' p' V' W' a : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
-    (map : Smap_d I ω c c' N N' σ) (hℓ : Rd_entry_d ℓ ℓ' σ)
+theoremₛ Er_graph_d.copy_index_l
+    {ω c N T c' N' T' σ ξ ξ' ℓ ℓ' F F' z z' L L' X R Y S k k' J O Z A p V W J' O' Z' A' p' V' W' a}
+    (hω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
+    (map : Smap_d I ω c c' N N' σ) (hℓ)
     (length : ∀ x, M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ T)
     (length' : ∀ x, M.mem x L' ↔ M.mem x N' ∧ Rd_entry_d x ℓ' T')
     (source : Er_graph_d I ω L N T ξ ℓ F z X R k J O Z A p V W)
@@ -81,7 +80,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 支撑像及目标支撑单射性唯一确定实际重排图的像。 -/
-theorem er_factor_image_l {ω c N T c' N' T' σ : M.Domain}
+theoremₛ er_factor_image_l {ω c N T c' N' T' σ}
     (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
     (map : Smap_d I ω c c' N N' σ) (ext : Rf_ext_d I N T)
     (m n ℓ a b r : (smdl_structure_l I (R := T) mx.2.1).Domain)
@@ -121,14 +120,13 @@ theorem er_factor_image_l {ω c N T c' N' T' σ : M.Domain}
   exact ⟨hmm, hnn, (show R = r'.val from congrArg Subtype.val eq) ▸ hrR⟩
 
 /-- 目标坐标过渡由原投影构造，并在两端实际对象码的像上严格交换。 -/
-theorem Er_coord_d.copy_l
-    {ω c N T c' N' T' σ z z' L L' a b a' b' i j D E t : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
-    (map : Smap_d I ω c c' N N' σ) (ext : Rf_ext_d I N T)
+theoremₛ Er_coord_d.copy_l
+    {ω c N T c' N' T' σ z z' L L' a b a' b' i j D E t}
+    (hω mx my map ext)
     (w ξ ℓ : (smdl_structure_l I (R := T) mx.2.1).Domain)
     (w' ξ' ℓ' : (smdl_structure_l I (R := T') my.2.1).Domain)
     (hξ : Rd_entry_d ξ.val ξ'.val σ)
-    (hℓ : Rd_entry_d ℓ.val ℓ'.val σ)
+    (hℓ)
     (numbers : Rr_layer_d I ω N T w.val z) (numbers' : Rr_layer_d I ω N' T' w'.val z')
     (fa : Fn0_d i L a) (fa' : Fn0_d i L' a') (aa : Smap_assign_d I i σ a a')
     (fb : Fn0_d j L b) (fb' : Fn0_d j L' b') (bb : Smap_assign_d I j σ b b')
@@ -192,21 +190,13 @@ theorem Er_coord_d.copy_l
       (values.trans ((rd_entry0_sat_l ey ..).trans (graph' a₁ b₁).symm)))
 
 /-- 复制的支撑及投影接入目标实际过渡；任意代表仍使用同一个规范坐标图。 -/
-theorem Er_graph_d.copy_coordinates_l
-    {ω c N T c' N' T' σ z z' L L' X R Y S k k' F F'
-      J O Z A p V W J' O' Z' A' p' V' W' a b a' b' i j D E t : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
-    (map : Smap_d I ω c c' N N' σ) (ext : Rf_ext_d I N T)
-    (w ξ ℓ : (smdl_structure_l I (R := T) mx.2.1).Domain)
-    (w' ξ' ℓ' : (smdl_structure_l I (R := T') my.2.1).Domain)
-    (hξ : Rd_entry_d ξ.val ξ'.val σ)
-    (hℓ : Rd_entry_d ℓ.val ℓ'.val σ)
-    (numbers : Rr_layer_d I ω N T w.val z) (numbers' : Rr_layer_d I ω N' T' w'.val z')
+theoremₛ Er_graph_d.copy_coordinates_l
+    {ω c N T c' N' T' σ z z' L L' X R Y S k k' F F' J O Z A p V W J' O' Z' A' p' V' W' a b a' b' i j D E t}
+    (hω mx my map ext w ξ ℓ w' ξ' ℓ' hξ hℓ numbers numbers')
     (inside : M.MemberSubset L N) (inside' : M.MemberSubset L' N')
     (source : Er_graph_d I ω L N T ξ.val ℓ.val F z X R k J O Z A p V W)
     (target : Er_graph_d I ω L' N' T' ξ'.val ℓ'.val F' z' Y S k' J' O' Z' A' p' V' W')
-    (fa : Fn0_d i L a) (fa' : Fn0_d i L' a') (aa : Smap_assign_d I i σ a a')
-    (fb : Fn0_d j L b) (fb' : Fn0_d j L' b') (bb : Smap_assign_d I j σ b b')
+    (fa fa' aa fb fb' bb)
     (ha' : M.mem a' J') (hb' : M.mem b' J') (edge : Rd_entry_d a b O)
     (coord : Er_coord_d I ω L N T ξ.val ℓ.val z a b D E t) :
     ∃ q o₀ C₀ W₀ o₁ C₁ W₁ D' E' t', Rd_entry_d a' b' O' ∧
@@ -255,7 +245,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原投影公式沿共同图读取为父模型中的函数图复合。 -/
-theorem er_reindex_read_l {ω N T X R Γ k z D E u v t R₀ : M.Domain}
+theoremₛ er_reindex_read_l {ω N T X R Γ k z D E u v t R₀}
     (nx : ∃ x, M.mem x N) (px : ∃ x, M.mem x X)
     (ex : Extensional (smdl_structure_l I (R := T) nx))
     (ep : Extensional (smdl_structure_l I (R := R) px))
@@ -292,9 +282,8 @@ theorem er_reindex_read_l {ω N T X R Γ k z D E u v t R₀ : M.Domain}
     (comp.symm.trans (rf_comp_native_l I px ep r₁ x₁ y₁).symm))
 
 /-- 两端实际有限幂、重排和代表给出复制与拉回的交换；不假设商上的交换方块。 -/
-private theorem er_copy_pull_l
-    {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' z z' a b
-      D E D' E' u v u' v' t t' d₀ e₀ d₁ e₁ g h₀ g' h₁ : M.Domain}
+private theoremₛ er_copy_pull_l
+    {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' z z' a b D E D' E' u v u' v' t t' d₀ e₀ d₁ e₁ g h₀ g' h₁}
     (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
     (map : Smap_d I ω c c' N N' σ) (ext : Rf_ext_d I N T)
     (ξ m n r d e ℓ f₀ f₁ : (smdl_structure_l I (R := T) mx.2.1).Domain)
@@ -322,9 +311,9 @@ private theorem er_copy_pull_l
     (ec : ∀ x, M.mem x E ↔ M.mem x N ∧ Rd_entry_d x e.val T)
     (dc' : ∀ x, M.mem x D' ↔ M.mem x N' ∧ Rd_entry_d x d'.val T')
     (ec' : ∀ x, M.mem x E' ↔ M.mem x N' ∧ Rd_entry_d x e'.val T')
-    (fu : Fn0_d D X u) (fv : Fn0_d E X v) (ft : Fn0_d E D t)
+    (fu fv) (ft : Fn0_d E D t)
     (fu' : Fn0_d D' Y u') (fv' : Fn0_d E' Y v') (ft' : Fn0_d E' D' t')
-    (ru : M.IsRestrictionOf I u k D) (rv : M.IsRestrictionOf I v k E)
+    (ru rv)
     (ru' : M.IsRestrictionOf I u' k' D') (rv' : M.IsRestrictionOf I v' k' E')
     (proj : ∀ s q : (smdl_structure_l I (R := T) mx.2.1).Domain,
       Rd_entry_d s.val q.val t ↔ (smdl_structure_l I (R := T) mx.2.1).mem s e ∧ Cp0_d m n ξ r s q)
@@ -376,41 +365,25 @@ private theorem er_copy_pull_l
     ontoD ontoE domD domE read (fun s q x y hsq hsx hqy => (read' s q x y hsx hqy).mp hsq) cg ch pull
 
 /-- 实际两端坐标和支撑逐点像自动给出代表拉回的复制相容性。 -/
-theorem Er_coord_d.copy_pull_l
-    {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' z z' L L' a b a' b' i j
-      D E D' E' u v u' v' t t' d₀ e₀ d₁ e₁ g h₀ g' h₁ : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
-    (map : Smap_d I ω c c' N N' σ) (ext : Rf_ext_d I N T)
+theoremₛ Er_coord_d.copy_pull_l
+    {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' z z' L L' a b a' b' i j D E D' E' u v u' v' t t' d₀ e₀ d₁ e₁ g h₀ g' h₁}
+    (hω mx my map ext)
     (w ξ ℓ d e : (smdl_structure_l I (R := T) mx.2.1).Domain)
     (w' ξ' ℓ' d' e' : (smdl_structure_l I (R := T') my.2.1).Domain)
     (single : ∀ r : (smdl_structure_l I (R := T) mx.2.1).Domain, ∃ p,
       Pair_d (smdl_structure_l I (R := T) mx.2.1) p r r)
     (trans : (smdl_structure_l I (R := T) mx.2.1).TransitiveSet ξ)
     (hwξ : (smdl_structure_l I (R := T) mx.2.1).mem w ξ)
-    (hξ : Rd_entry_d ξ.val ξ'.val σ) (hℓ : Rd_entry_d ℓ.val ℓ'.val σ)
+    (hξ hℓ)
     (numbers : Rr_layer_d I ω N T w.val z) (numbers' : Rr_layer_d I ω N' T' w'.val z')
     (fa : Fn0_d i L a) (fa' : Fn0_d i L' a') (aa : Smap_assign_d I i σ a a')
     (fb : Fn0_d j L b) (fb' : Fn0_d j L' b') (bb : Smap_assign_d I j σ b b')
     (inside' : M.MemberSubset L' N') (inj : ∀ x y v, Rd_entry_d x v b' → Rd_entry_d y v b' → x = y)
-    (parent : Smdl_d I h X R) (parent' : Smdl_d I h' Y S)
-    (copy : Smap_d I ω h h' X Y π) (px : Rf_ext_d I X R)
-    (agree : Er_agree_d I ω N T ξ.val z Γ X R k)
-    (agree' : Er_agree_d I ω N' T' ξ'.val z' Γ' Y S k')
-    (maps : Er_maps_d I ω N T ξ.val z k k' π σ)
-    (hd₀ : Rd_entry_d d.val d₀ k) (he₀ : Rd_entry_d e.val e₀ k)
-    (hd₁ : Rd_entry_d d'.val d₁ k') (he₁ : Rd_entry_d e'.val e₁ k')
-    (dc : ∀ x, M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T)
-    (ec : ∀ x, M.mem x E ↔ M.mem x N ∧ Rd_entry_d x e.val T)
-    (dc' : ∀ x, M.mem x D' ↔ M.mem x N' ∧ Rd_entry_d x d'.val T')
-    (ec' : ∀ x, M.mem x E' ↔ M.mem x N' ∧ Rd_entry_d x e'.val T')
-    (fu : Fn0_d D X u) (fv : Fn0_d E X v) (fu' : Fn0_d D' Y u') (fv' : Fn0_d E' Y v')
-    (ru : M.IsRestrictionOf I u k D) (rv : M.IsRestrictionOf I v k E)
-    (ru' : M.IsRestrictionOf I u' k' D') (rv' : M.IsRestrictionOf I v' k' E')
+    (parent parent' copy) (px : Rf_ext_d I X R)
+    (agree agree' maps hd₀ he₀ hd₁ he₁ dc ec dc' ec' fu fv fu' fv' ru rv ru') (rv')
     (coord : Er_coord_d I ω L N T ξ.val ℓ.val z a b D E t)
     (coord' : Er_coord_d I ω L' N' T' ξ'.val ℓ'.val z' a' b' D' E' t')
-    (fg : Fn0_d D X g) (fg' : Fn0_d D' Y g') (fh' : Fn0_d E' Y h₁)
-    (cg : Rc_copy_d I X R d₀ u Y S u' π g g') (ch : Rc_copy_d I X R e₀ v Y S v' π h₀ h₁)
-    (pull : Cp0_d E D X t g h₀) : Cp0_d E' D' Y t' g' h₁ := by
+    (fg fg' fh' cg ch pull) : Cp0_d E' D' Y t' g' h₁ := by
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1

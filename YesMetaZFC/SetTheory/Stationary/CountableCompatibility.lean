@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CountableMeet
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 可数平稳塔的真实预稠密性与相容条件
 
@@ -17,7 +17,7 @@ set_predicate Ct_predense_d / ct_predense_m (ω V D) in M using I :=
   ⟪∀ a, Ct_cond_d(ω, V, a) → ∃ b ∈ D, Ct_cond_d(ω, V, b) ∧ Ct_compatible_d(ω, V, a, b)⟫
 
 /-- 已构造的完整条件载体是原预稠密判据的实际实例。 -/
-theorem ct_predense_carrier_l {ω V Q : M.Domain} (carrier : Ct_carrier_d I ω V Q) :
+theoremₛ ct_predense_carrier_l {ω V Q} (carrier : Ct_carrier_d I ω V Q) :
     Ct_predense_d I ω V Q := by
   intro a ha
   obtain_dep ⟨_,U,_,union,_⟩ := ha.1

@@ -11,7 +11,7 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 完整外层坍塌传输内层的秩历史和不可达性，并在扩张中读回绝对判断。 -/
-theorem fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
+theoremₛ fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
     (hw : M.IsOmega ω) (above : M.mem ω δ) (regular : M.IsRegularCardinal I δ)
     (strong : M.IsStrongLimitCardinal I δ) (rank : V_d I δ V) (carrier : Ft_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)

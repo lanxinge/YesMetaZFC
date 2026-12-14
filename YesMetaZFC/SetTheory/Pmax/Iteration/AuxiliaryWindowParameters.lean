@@ -31,14 +31,14 @@ private noncomputable def Il_aux_window_result_d {F : Structure.{v}} (Z : F.Mode
 
 /-- 一个符合预算公式的非零条件被真实泛型接受，当且仅当在该扩张中
     同一个固定根码、长度和根窗口存在实际坏历史。 -/
-theorem il_aux_bad_window_l (kp : M.Models KP) (zc : N.Models ZFC)
+theoremₛ il_aux_bad_window_l (kp : M.Models KP) (zc : N.Models ZFC)
     (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) H ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) H ν A)
     (wf : WellFounded M.mem) (wn : WellFounded N.mem) (j : M.Domain → N.Domain)
     (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
     (a : Fin 10 → M.Domain) (hw : M.IsOmega (a 0)) (s : Fin 8 → M.Domain) (frame : Il_ground_frame_d 0 a s)
-    {G : N.Domain → Prop} (g : Generic_d N (j (s 6)) (j (s 7)) (j (s 6)) G) :
+    {G} (g : Generic_d N (j (s 6)) (j (s 7)) (j (s 6)) G) :
     let kn := ZF.modelsKP (ZFC.models_zf_l zc)
     let F := ext_structure_l (il_weak_names_l kn wn (j (s 6))) G
     ∃ (f : M.Domain → F.Domain) (zfc : F.Models ZFC),
@@ -82,7 +82,7 @@ variable (kp : M.Models KP)
 local_alias "I" => kp_pair_l kp
 
 /-- KP 中直接构造非空实际集合的隶属关系码。 -/
-theorem il_smem_exists_l {H : M.Domain} (nonempty : ∃ x, M.mem x H) :
+theoremₛ il_smem_exists_l {H} (nonempty : ∃ x, M.mem x H) :
     ∃ c R, Smem_d I c H R := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => H⟩
   let φ : Delta0BinarySchema 0 := {
@@ -97,7 +97,7 @@ theorem il_smem_exists_l {H : M.Domain} (nonempty : ∃ x, M.mem x H) :
   exact ⟨x,y,pair⟩
 
 omit kp in
-theorem il_ideal_union_l {κ J : M.Domain} (base : Id_base_d κ J) (points : Id_nonprincipal_d κ J) :
+theoremₛ il_ideal_union_l {κ J} (base : Id_base_d κ J) (points : Id_nonprincipal_d κ J) :
     M.IsUnionOf κ J := by
   intro x
   constructor
@@ -122,19 +122,19 @@ set_predicate Il_window_seed_d / il_window_seed_m (γ χ η J v:10) in M using I
 
 /-- 在辅助力迫之前实际构造规范种子。遗传根使用共同预算给定的实际集合，
     理想的非主性使临界载体可由原理想唯一回收。 -/
-theorem il_window_seed_exists_l (sep : Sep_schema_d M)
-    (power : ∀ A, ∃ B, M.IsPowerSetOf B A) {ω γ χ η κ J H : M.Domain}
+theoremₛ il_window_seed_exists_l (sep : Sep_schema_d M)
+    (power : ∀ A, ∃ B, M.IsPowerSetOf B A) {ω γ χ η κ J H}
     (hw : M.IsOmega ω) (oγ : M.IsOrdinal γ) (rχ : M.IsRegularCardinal I χ)
     (wχ : M.mem ω χ) (kχ : M.mem κ χ) (eχ : M.mem η χ)
-    (base : Id_base_d κ J) (points : Id_nonprincipal_d κ J) (hH : H_d I χ H) (jh : M.mem J H)
+    (base points) (hH : H_d I χ H) (jh : M.mem J H)
     (budget : ∃ P, Il_budget_d κ H P) :
     ∃ v, Il_window_seed_d kp γ χ η J v := by
   have lim := rχ.isLimitOrdinal
   have kh := kp_h_ordinal_l kp sep lim hH kχ
   have eh := kp_h_ordinal_l kp sep lim hH eχ
   obtain_dep ⟨c,R,root⟩ := il_smem_exists_l kp ⟨κ,kh⟩
-  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω ω
-  obtain_dep ⟨L,hL⟩ := KP.kprod_exists_l kp ω P
+  obtainₛ P, hP := ⟪ω ×ₖ ω⟫
+  obtainₛ L, hL := ⟪ω ×ₖ P⟫
   obtain_dep ⟨C,hC⟩ := scode_exists_of_l I kp sep power (KP.kprod_exists_l kp) hw
   obtain_dep ⟨α,_,aγ⟩ := KP.ordinal_successor_l kp oγ
   obtain_dep ⟨z,zero,_⟩ := hw.1.1
@@ -143,7 +143,7 @@ theorem il_window_seed_exists_l (sep : Sep_schema_d M)
     hH,kp_h_transitive_l kp sep hH,kh,jh,eh,root,budget⟩
 
 /-- 同一原三元组及理想所确定的语法资料和遗传根码逐槽相等。 -/
-theorem il_window_seed_unique_l {γ χ η J : M.Domain} {v w : Fin 10 → M.Domain}
+theoremₛ il_window_seed_unique_l {γ χ η J : M.Domain} {v w : Fin 10 → M.Domain}
     (h : Il_window_seed_d kp γ χ η J v) (g : Il_window_seed_d kp γ χ η J w) : v = w := by
   obtain_dep ⟨_,_,_,_,_,ov,zv,av,_,kv,pv,lv,cv,hv,_,_,_,_,rv,_⟩ := h
   obtain_dep ⟨_,_,_,_,_,ow,zw,aw,_,kw,pw,lw,cw,hw,_,_,_,_,rw,_⟩ := g
@@ -164,7 +164,7 @@ theorem il_window_seed_unique_l {γ χ η J : M.Domain} {v w : Fin 10 → M.Doma
 
 /-- 缩短阶段长或窗口界时，只需重建阶段长的实际后继。
     遗传根和其余原种子坐标继续使用原值。 -/
-theorem il_window_seed_shrink_l {γ χ η J δ ζ : M.Domain} {s : Fin 10 → M.Domain}
+theoremₛ il_window_seed_shrink_l {γ χ η J δ ζ : M.Domain} {s : Fin 10 → M.Domain}
     (seed : Il_window_seed_d kp γ χ η J s) (short : δ = γ ∨ M.mem δ γ)
     (low : ζ = η ∨ M.mem ζ η) :
     ∃ t, Il_window_seed_d kp δ χ ζ J t ∧ ∀ i, i ≠ 3 → t i = s i := by
@@ -186,7 +186,7 @@ theorem il_window_seed_shrink_l {γ χ η J δ ζ : M.Domain} {s : Fin 10 → M.
 
 /-- 辅助扩张使用旧遗传片段的检查像及其原隶属图。
     数字语法表在扩张中仍完整，阶段域的后继方程和三个根成员也逐项保持。 -/
-theorem il_window_seed_image_l {N : Structure.{v}} (Z : N.Models ZF)
+theoremₛ il_window_seed_image_l {N : Structure.{v}} (Z : N.Models ZF)
     (power : ∀ A, ∃ B, M.IsPowerSetOf B A) (wf : WellFounded M.mem)
     (f : M.Domain → N.Domain) (fi : Function.Injective f)
     (full : ∀ x y, N.mem y (f x) ↔ ∃ a, M.mem a x ∧ f a = y)
@@ -230,7 +230,7 @@ noncomputable def il_bad_original_m {d} (γ χ η J : Term d) : Formula 1 d :=
     (il_bad_ground_m 0 il_window_fixed_m (il_window_args_m g a j v)))
 
 set_option maxRecDepth 4096 in
-theorem il_bad_original_m_freeClosed {d} (γ χ η J : Term d)
+theoremₛ il_bad_original_m_freeClosed {d} (γ χ η J : Term d)
     (hg : γ.freeSupport = []) (hx : χ.freeSupport = [])
     (ha : η.freeSupport = []) (hj : J.freeSupport = []) : (il_bad_original_m γ χ η J).FreeClosed := by
   have lift (t : Term d) (h : t.freeSupport = []) : (rt_lift_m 10 t).freeSupport = [] := by
@@ -252,7 +252,7 @@ noncomputable def Il_original_bad_d (γ χ η J : M.Domain) : Prop :=
 
 set_option maxRecDepth 4096 in
 /-- 四参数正文精确存在同一规范种子及其地面见证。 -/
-theorem il_bad_original_sat_l {d} (ρ : Env M d) (γ χ η J : Term d) :
+theoremₛ il_bad_original_sat_l .. (ρ : Env M d) (γ χ η J) :
     Formula.satisfies ρ (il_bad_original_m γ χ η J) ↔
       Il_original_bad_d kp (γ.eval ρ) (χ.eval ρ) (η.eval ρ) (J.eval ρ) := by
   rw [il_bad_original_m,rt_exists_sat_l,Il_original_bad_d]
@@ -281,7 +281,7 @@ private noncomputable def Il_original_window_result_d {F : Structure.{v}} (Z : F
 
 /-- 对母背景中已验证闭性的根，实际辅助泛型读取同一检查像。
     源的 KP、全内部分离、统一化及语法表同时保持。 -/
-theorem il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
+theoremₛ il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
     (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo I H ν A ∧ M.IsSetSurjectiveOnto I H ν A)
     (wf : WellFounded M.mem) (wn : WellFounded N.mem) (j : M.Domain → N.Domain)
@@ -351,18 +351,10 @@ theorem il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
 
 /-- 在可枚举的母背景上，从四参数地面见证指定的条件出发取实际泛型。
     该见证的规范种子与原先选定的种子逐槽相同，所得解释扩张仍可外部枚举。 -/
-theorem il_aux_original_realize_l {N : Structure.{u}} (zc : N.Models ZFC)
-    (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
-    (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo I H ν A ∧ M.IsSetSurjectiveOnto I H ν A)
-    (wf : WellFounded M.mem) (wn : WellFounded N.mem) (j : M.Domain → N.Domain)
-    (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
+theoremₛ il_aux_original_realize_l .. (zc sep) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
+    (enum wf wn j ji jf)
     (h : Nat → N.Domain) (onto : Function.Surjective h)
-    {γ χ η J : M.Domain} {s : Fin 10 → M.Domain} (seed : Il_window_seed_d kp γ χ η J s)
-    (src : Smem_d I (s 9) (s 7) (s 8))
-    (kH : (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zc))) (R := j (s 8))
-      (image_smem_l j ji jf kp (ZF.modelsKP (ZFC.models_zf_l zc)) src).1.2.1).Models KP)
-    (th : Sc_theory_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zc))) (j (s 0)) (j (s 7)) (j (s 8)))
-    (un : Sc_uniform_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zc))) (j (s 0)) (j (s 7)) (j (s 8)) (j (s 5)))
+    {γ χ η J} {s} (seed src kH th un)
     (bad : Il_original_bad_d kp γ χ η J) :
     ∃ (v : Fin 8 → M.Domain) (G : N.Domain → Prop),
       Generic_d N (j (v 6)) (j (v 7)) (j (v 6)) G ∧
@@ -382,26 +374,19 @@ theorem il_aux_original_realize_l {N : Structure.{u}} (zc : N.Models ZFC)
   obtain_dep ⟨f,zfc,fmap,fi,full,_,_,_,_,read,_,_⟩ :=
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   have empty : ∃ t, Name_d N (j (v 6)) t := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kn
+    obtainₛ z, hz := ⟪∅[N]⟫
     exact ⟨z,by balance [name_empty_l, KP.exists_pair, j, v]⟩
   obtain_dep ⟨r,hr⟩ := val_enumerated_l wn (ground_setlike_l N) (j (v 6)) empty G h onto
   exact_pack ⟨v,G,g,f,zfc,r,hr,fmap,fi,full,read.mp ⟨q,gq,hq⟩⟩
 
 /-- 可枚举母背景中的实际坏史反推出四参数地面见证。
     辅助预算从原集合值产生，实际滤子由空有限条件启动。 -/
-theorem il_aux_original_recover_l {N : Structure.{u}} (zc : N.Models ZFC)
-    (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
-    (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo I H ν A ∧ M.IsSetSurjectiveOnto I H ν A)
+theoremₛ il_aux_original_recover_l .. (zc sep) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
+    (enum)
     (rank : Il_local_rank_d (M := M))
-    (wf : WellFounded M.mem) (wn : WellFounded N.mem) (j : M.Domain → N.Domain)
-    (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    (h : Nat → N.Domain) (onto : Function.Surjective h)
-    {γ χ η J : M.Domain} {s : Fin 10 → M.Domain} (seed : Il_window_seed_d kp γ χ η J s)
-    (src : Smem_d I (s 9) (s 7) (s 8))
-    (kH : (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zc))) (R := j (s 8))
-      (image_smem_l j ji jf kp (ZF.modelsKP (ZFC.models_zf_l zc)) src).1.2.1).Models KP)
-    (th : Sc_theory_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zc))) (j (s 0)) (j (s 7)) (j (s 8)))
-    (un : Sc_uniform_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zc))) (j (s 0)) (j (s 7)) (j (s 8)) (j (s 5)))
+    (wf wn j ji jf)
+    (h : Nat → N.Domain) (onto)
+    {γ χ η J} {s} (seed src kH th un)
     (bad : Il_bad_window_d (ZFC.models_zf_l zc) (j (s 0)) (j (s 3)) (j (s 4)) (j (s 5))
       (j J) (j γ) (j η) (j (s 9))) : Il_original_bad_d kp γ χ η J := by
   let a := il_window_args_m γ η J s

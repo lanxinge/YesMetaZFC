@@ -20,33 +20,25 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 /-- 同一集合内的 OD[A] 对象，其定义码可以同时限制在一个内部序数中。 -/
-theorem ob_code_bound_l {A T} (h : ∀ y, M.mem y T → Ob_d A y) :
+theoremₛ ob_code_bound_l {A T} (h : ∀ y, M.mem y T → Ob_d A y) :
     ∃ κ, M.IsOrdinal κ ∧ ∀ y, M.mem y T → ∃ q, M.mem q κ ∧ Ob_eval_d I q A y := by
-  let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let φ : BinarySchema 1 := {
-    code := closedₛ .conj (Formula.isOrdinal .newest)
-      (Formula.existsMem .newest (ob_eval_m .newest (.bound 3) (.bound 2))) }
-  have sat y α : φ.denote ρ y α ↔ M.IsOrdinal α ∧ ∃ q, M.mem q α ∧ Ob_eval_d I q A y := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff,
-      Formula.satisfies_isOrdinal_iff, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]; rfl
-  obtain ⟨C, hC⟩ := ZF.collection_exists_d hZF φ ρ T (fun y hy => by
+  obtainₛ C, hC := ⟪∀ y ∈ T, ∃ α ∈ C, Ord(α) ∧ ∃ q ∈ α, Ob_eval_d(q, A, y)⟫ using I
+  case total =>
+    intro y hy
     obtain_dep ⟨q, hq⟩ := (ob_code_l I hZF).mp (h y hy)
     obtain_dep ⟨α, hα, hs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF)
       (hq.elim fun _ h => od_eval_ordinal_l I hZF h.1)
-    exact ⟨α, (sat y α).mpr ⟨hα, q, hs.predecessor_mem, hq⟩⟩)
-  let ψ : UnarySchema 0 := { code := closedₛ Formula.isOrdinal .newest }
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.elim0, fun _ => A⟩ C
-  have hD α : M.mem α D ↔ M.mem α C ∧ M.IsOrdinal α := by
-    simpa only [schema_read, ψ, Formula.satisfies_isOrdinal_iff] using! hd α
-  obtain ⟨κ, hκ⟩ := KP.exists_union (ZF.modelsKP hZF) D
+    exact ⟨α, ⟨hα, q, hs.predecessor_mem, hq⟩⟩
+  obtainₛ D, hD := ⟪α ∈ C | Ord(α)⟫
+  obtainₛ κ, hκ := ⟪⋃D⟫
   refine ⟨κ, Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hκ (fun α ha => ((hD α).mp ha).2), ?_⟩
   intro y hy
   obtain_dep ⟨α, hαC, hh⟩ := hC y hy
-  obtain_dep ⟨hα, q, hqα, hq⟩ := (sat y α).mp hh
+  obtain_dep ⟨hα, q, hqα, hq⟩ := hh
   exact ⟨q, (hκ q).mpr ⟨α, (hD α).mpr ⟨hαC, hα⟩, hqα⟩, hq⟩
 
 /-- 实际集合解码图：源域可定义且由序数组成，值域精确覆盖给定集合。 -/
-theorem ob_code_graph_l {A T} (hT : Ob_d A T) (h : ∀ y, M.mem y T → Ob_d A y) :
+theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
     ∃ κ C F, M.IsOrdinal κ ∧ M.MemberSubset C κ ∧ Ob_d A C ∧ Fn0_d C T F ∧
       (∀ q y, Rd_entry_d q y F ↔ M.mem q C ∧ Ob_eval_d I q A y) ∧
       (∀ y, M.mem y T → ∃ q, Rd_entry_d q y F) := by
@@ -61,17 +53,14 @@ theorem ob_code_graph_l {A T} (hT : Ob_d A T) (h : ∀ y, M.mem y T → Ob_d A y
     (oa_bracket_l.mpr (ob_ordinal_l hZF A hκ))
   have hC q : M.mem q C ↔ M.mem q κ ∧ ∃ y, M.mem y T ∧ Ob_eval_d I q A y :=
     (hc q).trans (and_congr_right fun _ => sat q)
-  let η : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let ψ : BinarySchema 1 := { code := closedₛ ob_eval_m (.bound 1) (.bound 2) .newest }
-  have hs q y : ψ.denote η q y ↔ Ob_eval_d I q A y := readₛ ob_eval_sat_l I hZF.1 _ _ _ _
-  obtain_dep ⟨F, hf, entry⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
-    (fun q hq => ((hC q).mp hq).2.imp fun y hy => (hs q y).mpr hy.2)
-    (fun q _ y z hy hz => ob_eval_unique_l I hZF ((hs q y).mp hy) ((hs q z).mp hz))
-    (fun q y hq hy => by
-      obtain_dep ⟨z, hz, hqz⟩ := ((hC q).mp hq).2
-      exact (ob_eval_unique_l I hZF hqz ((hs q y).mp hy)) ▸ hz)
-  have eqn q y : Rd_entry_d q y F ↔ M.mem q C ∧ Ob_eval_d I q A y :=
-    (entry q y).trans (and_congr_right fun _ => hs q y)
+  let I₀ := I
+  obtainₛ F, hf, eqn := ⟪q ∈ C ↦ y ∈ T | Ob_eval_d(q, A, y)⟫ using I₀
+  case total => exact fun q hq => ((hC q).mp hq).2.imp fun y hy => hy.2
+  case unique => exact fun q _ y z hy hz => ob_eval_unique_l I hZF hy hz
+  case bound =>
+    intro q y hq hy
+    obtain_dep ⟨z, hz, hqz⟩ := ((hC q).mp hq).2
+    exact (ob_eval_unique_l I hZF hqz hy) ▸ hz
   refine_pack ⟨κ, C, F, hκ, fun q hq => ((hC q).mp hq).1, oa_bracket_l.mp hCo,
     by balance [fn0_of_function_l] , eqn, ?_⟩
   intro y hy
@@ -96,7 +85,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 /-- 序数代码、可定义关系与包含原对象的实际坍塌一次构造。 -/
-theorem hb_presentation_l {A x : M.Domain} (hx : Hb_d A x) :
+theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
     ∃ κ C R T F, M.IsOrdinal κ ∧ M.MemberSubset C κ ∧
       (∀ p, M.mem p R → ∃ a b, M.mem a C ∧ M.mem b C ∧ KPair_d M p a b) ∧
       Ob_d A C ∧ Ob_d A R ∧ Fn0_d C T F ∧ Wc_graph_d C R F ∧ ∃ a, Rd_entry_d a x F := by

@@ -19,13 +19,13 @@ local_alias "M" => Z2.reduct_m L
 
 noncomputable def Edge_d (G : Z2.set_l L) (x y : D) : Prop := ∃ z, Pairing.graph_l (ℳ := M) x y z ∧ Z2.mem_l z G
 
-theorem edge_relation_m (η : Env L Γ Δ) (G : Term τ Γ Δ S) (x y : Term τ Γ Δ N) :
+theoremₛ edge_relation_m (η : Env L Γ Δ) (G : Term τ Γ Δ S) (x y : Term τ Γ Δ N) :
     (edge_m G x y).satisfies η ↔ Edge_d (G.eval η) (x.eval η) (y.eval η) := by
   simp only [edge_m, Formula.satisfies, Z2.Pairing.graph_m, Logic.Arithmetic.Z2.mem_m, Term.eval, Arguments.eval,
     Term.eval_weakenBound, Edge_d]
   rfl
 
-theorem relation_range_m (rule : range_m.TrueIn L) (G : Z2.set_l L) {R : D → D → Prop}
+theoremₛ relation_range_m (rule : range_m.TrueIn L) (G : Z2.set_l L) {R : D → D → Prop}
     (eq : ∀ x y, Edge_d G x y ↔ R x y) (total : ∀ x, ∃ y, R x y)
     (single : ∀ {x y z}, R x y → R x z → y=z) (inj : ∀ {x y z}, R x z → R y z → x=y) :
     ∃ Y : Z2.set_l L, ∀ y, Z2.mem_l y Y ↔ ∃ x, R x y := by
@@ -71,13 +71,13 @@ noncomputable def BoundedSets_d (L : Structure.{0,0,0,u} τ) : Prop :=
   ∀ {Θ : SortContext τ} (φ : OpenFormula τ (N :: Θ)), Bounded_m φ → ∀ η : Env L [] Θ,
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n)
 
-private theorem bounded_sets_m (hR : Theory.Models L RCA) : BoundedSets_d L := by
+private theoremₛ bounded_sets_m (hR : Theory.Models L RCA) : BoundedSets_d L := by
   intro Θ φ hφ η
   have ax := (Automation.ModelClosure.forall_close_iff _).mp (hR _ (.comprehension φ φ (.bounded hφ) (.bounded hφ))) η
   exact (Z2.comprehension_sat_m φ η).mp (ax ((Formula.satisfies_forallFreeTop η (.iff φ φ)).mpr (fun _ => Iff.rfl)))
 
 /-- 带任意混合参数的有界矩阵，其数存在投影在单射值域公理下有集表示。 -/
-theorem bounded_projection_m (hI : Theory.Models L ParamInd.delta_theory_m) (hc : BoundedSets_d L)
+theoremₛ bounded_projection_m (hI : Theory.Models L ParamInd.delta_theory_m) (hc : BoundedSets_d L)
     (rule : range_m.TrueIn L) (φ : Matrix_m Δ) (hφ : Bounded_m φ) (η : Env L [] Δ) :
     ∃ X : Z2.set_l L, ∀ i : D, Z2.mem_l i X ↔ ∃ x : D, Read_d φ η i x := by
   have hD := ISigma1.delta_reduct_m hI
@@ -109,8 +109,8 @@ theorem bounded_projection_m (hI : Theory.Models L ParamInd.delta_theory_m) (hc 
   refine ⟨X, fun i => (hx i).trans ?_⟩
   exact (hy _).trans ((zero_tag_m hD (zero_square_m hO i)).trans (hit i))
 
-theorem positive_set_m (hR : Theory.Models L RCA) (rule : range_m.TrueIn L)
-    (φ : OpenFormula τ (N :: Δ)) (hφ : Positive_m φ) (η : Env L [] Δ) :
+theoremₛ positive_set_m (hR rule)
+    (φ : OpenFormula τ (N :: Δ)) (hφ : Positive_m φ) (η) :
     ∃ X : Z2.set_l L, ∀ i : D, Z2.mem_l i X ↔ φ.satisfies (η.pushFree i) := by
   have hI : Theory.Models L ParamInd.theory_m := fun θ hθ => hR θ (ParamInd.rca_extends_m hθ)
   obtain_dep ⟨ψ, hp, ep⟩ := exists_bounded_m.{u} hφ
@@ -118,7 +118,7 @@ theorem positive_set_m (hR : Theory.Models L RCA) (rule : range_m.TrueIn L)
   obtain_dep ⟨X, hx⟩ := bounded_projection_m hD (bounded_sets_m hR) rule ψ hp η
   exact ⟨X, fun i => (hx i).trans (ep L hI (η.pushFree i))⟩
 
-theorem sigma_models_m (h : Theory.Models L RangeTheory) : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m := by
+theoremₛ sigma_models_m (h : Theory.Models L RangeTheory) : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m := by
   obtain_dep ⟨rule, hR⟩ := Theory.models_insert.mp h
   intro θ hθ
   cases hθ with
@@ -129,12 +129,12 @@ theorem sigma_models_m (h : Theory.Models L RangeTheory) : Theory.Models L Logic
     balance [Iff.mpr, Z2.comprehension_sat_m, positive_set_m, sigma_positive_m]
 
 /-- 两个理论在任意数域及集域上的模型性等价。 -/
-theorem models_iff_m : Theory.Models L RangeTheory ↔ Theory.Models L ACA :=
+theoremₛ models_iff_m : Theory.Models L RangeTheory ↔ Theory.Models L ACA :=
   ⟨fun h => RCA0.SigmaComp.models_iff_m.mp (sigma_models_m h),
     fun h => Theory.models_insert.mpr ⟨derives_m.sound h Env.empty, models_rca_m h⟩⟩
 
 /-- Hilbert 推导等价保留自由数、集变量与有限局部假设。 -/
-theorem derives_iff_m {Γ : Context τ Δ} {φ : OpenFormula τ Δ} :
+theoremₛ derives_iff_m {Γ : Context τ Δ} {φ : OpenFormula τ Δ} :
     Derives RangeTheory Γ φ ↔ Derives ACA Γ φ :=
   Z2.derives_iff_models_m (fun _ => models_iff_m)
 

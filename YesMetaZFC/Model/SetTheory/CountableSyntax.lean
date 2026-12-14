@@ -40,7 +40,7 @@ noncomputable def query_coding_l : NatCoding Query_code_l where
     subst ψ
     rfl
 
-theorem enum_exists_l {A : Type u} (c : NatCoding A) (a : A) : ∃ e : Nat → A, Function.Surjective e := by
+theoremₛ enum_exists_l {A : Type u} (c : NatCoding A) (a : A) : ∃ e : Nat → A, Function.Surjective e := by
   classical
   have h n : ∃ x, ∀ y, c.encode y = n → x = y := by
     by_cases h : ∃ x, c.encode x = n

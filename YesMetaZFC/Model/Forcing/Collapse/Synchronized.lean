@@ -16,7 +16,7 @@ private set_predicate Fs_sync_d / fs_sync_m (f d e p v) in M using I :=
     fseq_recode_sat_l(e,t,r) ∧ kpair0_sat_l(v,q,r)⟫
 
 /-- 字母双射逐坐标把单一坍缩送到积条件的同长部分。反映序，且像稠密。 -/
-theorem fseq_sync_dense_l {ω X Y A B P Q R S C U L f : M.Domain}
+theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I L X Y)
     (ix : ∃ x, M.mem x X) (iy : ∃ y, M.mem y Y)
     (bij : M.IsSetBijectionFromTo I f A L)
@@ -25,14 +25,11 @@ theorem fseq_sync_dense_l {ω X Y A B P Q R S C U L f : M.Domain}
     (rp : ∀ p q, Entry_d M p q R ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
     (rq : ∀ p q, Entry_d M p q S ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
     (rb : ∀ p q, Entry_d M p q U ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {T : M.Domain} (prod : Prod_d Z P R Q S C T) (O : Cond_order_d M C T C) :
+    {T} (prod : Prod_d Z P R Q S C T) (O : Cond_order_d M C T C) :
     ∃ F, Dmap_d B U B C T C F := by
   obtain_dep ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l Z pair
   obtain_dep ⟨K,ks⟩ := ZF.fseq_space_exists_l I Z hw L
   obtain_dep ⟨G,zip,graph,_⟩ := ZF.fseq_recode_l I Z hw bs ks bij
-  let ρ : Env M 3 := ⟨fun i => [f,d,e].get i,fun _ => f⟩
-  let φ : BinarySchema 3 := { code := closedₛ fs_sync_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat p v : φ.denote ρ p v ↔ Fs_sync_d Z f d e p v := readₛ fs_sync_sat_l Z (hE := Z.1) ..
   have unwrap {p v} (hp : M.mem p B) (hv : Fs_sync_d Z f d e p v) :
       ∃ t q r n, M.mem n ω ∧ M.IsSetFunctionFromTo I t n L ∧
         M.IsSetFunctionFromTo I q n X ∧ M.IsSetFunctionFromTo I r n Y ∧
@@ -41,26 +38,27 @@ theorem fseq_sync_dense_l {ω X Y A B P Q R S C U L f : M.Domain}
     obtain_dep ⟨t,q,r,pt,tq,tr,vr⟩ := hv
     have ft := pt.function_l I Z bij.1.1 fp
     exact_pack ⟨t,q,r,n,hn,ft,tq.function_l I Z fd ft,tr.function_l I Z fe ft,pt,tq,tr,vr⟩
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := C)
-    (fun p hp => by
-      obtain_dep ⟨n,_,fp⟩ := (bs p).mp hp
-      obtain_dep ⟨t,ft,pt⟩ := ZF.fseq_compose_l I Z bij.1.1 fp
-      obtain_dep ⟨q,_,tq⟩ := ZF.fseq_compose_l I Z fd ft
-      obtain_dep ⟨r,_,tr⟩ := ZF.fseq_compose_l I Z fe ft
-      obtain_dep ⟨v,hv⟩ := (I).total q r
-      exact ⟨v,(sat p v).mpr ⟨t,q,r,pt,tq,tr,hv⟩⟩)
-    (fun p _ v w hv hw₀ => by
-      obtain_dep ⟨t,q,r,pt,tq,tr,vr⟩ := (sat p v).mp hv
-      obtain_dep ⟨t',q',r',pt',tq',tr',wr⟩ := (sat p w).mp hw₀
-      obtain rfl := pt.unique_l I Z.1 pt'
-      obtain rfl := tq.unique_l I Z.1 tq'
-      obtain rfl := tr.unique_l I Z.1 tr'
-      exact (I).unique vr wr)
-    (fun p v hp hv => by
-      obtain_dep ⟨_,q,r,n,hn,_,fq,fr,_,_,_,vr⟩ := unwrap hp ((sat p v).mp hv)
-      exact (prod.pair v).mpr ⟨q,(ps q).mpr ⟨n,hn,fq⟩,r,(qs r).mpr ⟨n,hn,fr⟩,vr⟩)
-  have edge p v : Entry_d M p v F ↔ M.mem p B ∧ Fs_sync_d Z f d e p v :=
-    (values p v).trans (and_congr_right fun _ => sat p v)
+  obtainₛ F, fn, edge := ⟪p ∈ B ↦ v ∈ C | Fs_sync_d(f, d, e, p, v)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨n,_,fp⟩ := (bs p).mp hp
+    obtain_dep ⟨t,ft,pt⟩ := ZF.fseq_compose_l I Z bij.1.1 fp
+    obtain_dep ⟨q,_,tq⟩ := ZF.fseq_compose_l I Z fd ft
+    obtain_dep ⟨r,_,tr⟩ := ZF.fseq_compose_l I Z fe ft
+    obtain_dep ⟨v,hv⟩ := (I).total q r
+    exact ⟨v,⟨t,q,r,pt,tq,tr,hv⟩⟩
+  case unique =>
+    intro p _ v w hv hw₀
+    obtain_dep ⟨t,q,r,pt,tq,tr,vr⟩ := hv
+    obtain_dep ⟨t',q',r',pt',tq',tr',wr⟩ := hw₀
+    obtain rfl := pt.unique_l I Z.1 pt'
+    obtain rfl := tq.unique_l I Z.1 tq'
+    obtain rfl := tr.unique_l I Z.1 tr'
+    exact (I).unique vr wr
+  case bound =>
+    intro p v hp hv
+    obtain_dep ⟨_,q,r,n,hn,_,fq,fr,_,_,_,vr⟩ := unwrap hp hv
+    exact (prod.pair v).mpr ⟨q,(ps q).mpr ⟨n,hn,fq⟩,r,(qs r).mpr ⟨n,hn,fr⟩,vr⟩
   have reflects {n t t' q q' r r'} (ft : M.IsSetFunctionFromTo I t n L)
       (tq : Fseq_recode_d I d t q) (tr : Fseq_recode_d I e t r)
       (tq' : Fseq_recode_d I d t' q') (tr' : Fseq_recode_d I e t' r')
@@ -144,29 +142,24 @@ theorem fseq_sync_dense_l {ω X Y A B P Q R S C U L f : M.Domain}
       (prod.pair_order_l Z hw' hv wr vr).mpr ⟨(rp q' q).mpr ⟨hq',hq,l⟩,(rq r' r).mpr ⟨hr',hr,s⟩⟩⟩
 
 /-- 小字母表注入大无限基数时，原积泛型的名字商与大坍缩商在地面上同构。 -/
-theorem fseq_product_extension_l {ω X Y P Q R S C T : M.Domain}
-    (hw : M.IsOmega ω) (ix : ∃ x, M.mem x X) (inf : M.IsInfiniteCardinal I ω Y)
-    (size : M.CardinalLessOrEqual I X Y) (ps : Fseq_space_d I ω X P) (qs : Fseq_space_d I ω Y Q)
-    (rp : ∀ p q, Entry_d M p q R ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
-    (rq : ∀ p q, Entry_d M p q S ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
-    (prod : Prod_d Z P R Q S C T) (O : Cond_order_d M C T C) (L : Cond_order_d M Q S Q)
-    {G : M.Domain → Prop} (g : Generic_d M C T C G) :
+theoremₛ fseq_product_extension_l {ω X Y P Q R S C T}
+    (hw ix) (inf : M.IsInfiniteCardinal I ω Y)
+    (size : M.CardinalLessOrEqual I X Y) (ps qs rp rq prod O) (L : Cond_order_d M Q S Q)
+    {G} (g : Generic_d M C T C G) :
     ∃ F, Dmap_d Q S Q C T C F ∧ Generic_d M Q S Q (Pull_generic_d M F G) ∧
       Miso_over_d (extension_l M Z Q S Q (Pull_generic_d M F G)) (extension_l M Z C T C G)
         (Gval_d M Q S Q (Pull_generic_d M F G)) (Gval_d M C T C G) := by
-  obtain_dep ⟨A,pair⟩ := ZF.exists_cartesianProduct Z I X Y
+  obtainₛ A, pair := ⟪X × Y⟫ using I
   obtain_dep ⟨x,hx⟩ := ix
   have ident := ZF.exists_inclusionInjection Z I (show M.MemberSubset Y Y from fun _ h => h)
   have small := ZF.infinite_product_l I Z hw inf size ident pair
   -- 固定一个小字母，给大字母表到积字母表的反向单射。
-  let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-  let φ : BinarySchema 1 := { code := closedₛ kpair0_m .newest (.bound 2) (.bound 1) }
-  have sat a b : φ.denote ρ a b ↔ KPair_d M b x a := readₛ kpair0_sat_l Z.1 ..
-  have into := ZF.exists_setInjectionFromTo_of_denote Z I φ ρ (source := Y) (target := A)
-    (fun a _ => ((I).total x a).imp fun b hb => (sat a b).mpr hb)
-    (fun a _ _ _ p q => (I).unique ((sat a _).mp p) ((sat a _).mp q))
-    (fun a b ha hb => (pair b).mpr ⟨x,hx,a,ha,(sat a b).mp hb⟩)
-    (fun a b v _ _ ha hb => ((I).injective ((sat a v).mp ha) ((sat b v).mp hb)).2)
+  obtainₛ J, fn, edge := ⟪a ∈ Y ↦ b ∈ A | KPair_d(b, x, a)⟫ using I
+  case total => exact fun a _ => (I).total x a
+  case unique => exact fun _ _ _ _ p q => (I).unique p q
+  case bound => exact fun a b ha hb => (pair b).mpr ⟨x, hx, a, ha, hb⟩
+  have into : M.CardinalLessOrEqual I Y A := ⟨J, fn, fun a b v h k =>
+    ((I).injective ((edge a v).mp h).2 ((edge b v).mp k).2).2⟩
   obtain_dep ⟨f,bijection⟩ := ZF.equinumerous_of_cardinalLessOrEqual Z I into small
   obtain_dep ⟨o,_,ho⟩ := hw.1.1
   obtain_dep ⟨i,is⟩ := inf.2

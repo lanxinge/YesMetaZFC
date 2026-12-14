@@ -9,7 +9,7 @@ open Nonlogical.BasicSetTheory
 set_option autoImplicit false
 universe x
 
-theorem models_iff {T : SetTheory} (basis : FiniteAxiomBasis T)
+theoremₛ models_iff {T} (basis : FiniteAxiomBasis T)
     (ℳ : Structure.{0,0,0,x} signature) :
     Theory.Models ℳ basis.theory ↔ Theory.Models ℳ T := by
   constructor
@@ -19,14 +19,14 @@ theorem models_iff {T : SetTheory} (basis : FiniteAxiomBasis T)
     balance [hTheory sentence, basis.sound]
 
 /-- 模型验证沿原公理基的组合结构进行，不计算巨大闭公式列表。 -/
-theorem singleton_models {ℳ : Structure.{0,0,0,x} signature} {φ : SetSentence}
+theoremₛ singleton_models {ℳ : Structure.{0,0,0,x} signature} {φ : SetSentence}
     (hφ : φ.satisfies (Env.empty : Env ℳ [] [])) :
     Theory.Models ℳ (singleton φ).theory := by
   intro ψ hψ
   have hEqual : ψ = φ := List.mem_singleton.mp hψ
   exact hEqual.symm ▸ hφ
 
-theorem union_models {T U : SetTheory} {left : FiniteAxiomBasis T} {right : FiniteAxiomBasis U}
+theoremₛ union_models {T U : SetTheory} {left : FiniteAxiomBasis T} {right : FiniteAxiomBasis U}
     {ℳ : Structure.{0,0,0,x} signature}
     (hLeft : Theory.Models ℳ left.theory) (hRight : Theory.Models ℳ right.theory) :
     Theory.Models ℳ (union left right).theory := by
@@ -35,9 +35,9 @@ theorem union_models {T U : SetTheory} {left : FiniteAxiomBasis T} {right : Fini
   · exact hLeft φ h
   · exact hRight φ h
 
-theorem insert_models {T : SetTheory} {basis : FiniteAxiomBasis T} {φ : SetSentence}
+theoremₛ insert_models {T : SetTheory} {basis : FiniteAxiomBasis T} {φ : SetSentence}
     {ℳ : Structure.{0,0,0,x} signature}
-    (hφ : φ.satisfies (Env.empty : Env ℳ [] [])) (hBasis : Theory.Models ℳ basis.theory) :
+    (hφ) (hBasis : Theory.Models ℳ basis.theory) :
     Theory.Models ℳ (insert φ basis).theory :=
   union_models (singleton_models hφ) hBasis
 

@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tc_seed_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tc_seed_scope_l {ω η C α B} (hω : M.IsOmega ω)
     (rankC : V_d I η C) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
     (ρ : Env (rt_model_l C nc) 29) (hw : (ρ.bound 0).val = ω)
     (rank : V_d I α B) (limit : M.IsLimitOrdinal α) (member : M.mem (ρ.bound 1).val B)
@@ -74,11 +74,8 @@ theorem tc_seed_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
     A, by balance [names.rank_mem_l, ZF.modelsKP] , names⟩
 
 /-- 当前候选的真实实现也给出查询域上界；包含 τ 的极限秩段因此包含整个候选。 -/
-theorem tc_current_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
-    (rankC : V_d I η C) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
-    (ρ : Env (rt_model_l C nc) 29) (hw : (ρ.bound 0).val = ω)
-    (rank : V_d I α B) (limit : M.IsLimitOrdinal α) (member : M.mem (ρ.bound 8).val B)
-    (seed : Formula.satisfies ρ tc_seed0_m) :
+theoremₛ tc_current_scope_l .. (hω rankC fs nc ρ hw rank limit) (member : M.mem (ρ.bound 8).val B)
+    (seed) :
     M.mem (ρ.bound 9).val ω ∧ M.mem (ρ.bound 11).val B ∧
       M.mem (ρ.bound 12).val B ∧ M.mem (ρ.bound 13).val B := by
   simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at seed

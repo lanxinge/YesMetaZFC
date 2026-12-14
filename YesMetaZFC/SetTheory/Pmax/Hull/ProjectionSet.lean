@@ -11,13 +11,13 @@ private noncomputable def mh_projection_set_m {n} (ω Q T A D : Term n) : Formul
   .forallE (.iff (.mem .newest D.weaken) (.conj (.mem .newest A.weaken)
     (mh_projection_m ω.weaken Q.weaken T.weaken .newest)))
 
-private theorem mh_projection_set_closed_l {n} (ω Q T A D : Term n) (hw : ω.freeSupport = [])
+private theoremₛ mh_projection_set_closed_l {n} (ω Q T A D : Term n) (hw : ω.freeSupport = [])
     (hq : Q.freeSupport = []) (ht : T.freeSupport = []) (ha : A.freeSupport = []) (hd : D.freeSupport = []) :
     (mh_projection_set_m ω Q T A D).FreeClosed := by
   simp -implicitDefEqProofs [mh_projection_set_m, mh_projection_m, Definitional.Formula.FreeClosed, hw, hq, ht, ha, hd]
 
-private theorem mh_projection_set_model_l {c K R : M.Domain} (src : Smem_d I c K R) (tr : M.TransitiveSet K)
-    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω Q T A D : Term n) :
+private theoremₛ mh_projection_set_model_l {c K R} (src : Smem_d I c K R) (tr : M.TransitiveSet K)
+    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω Q T A D) :
     Formula.satisfies ρ (mh_projection_set_m ω Q T A D) ↔
       ∀ x : (smdl_structure_l I (R := R) src.1.2.1).Domain, M.mem x.val (D.eval ρ).val ↔
         M.mem x.val (A.eval ρ).val ∧ ∃ q, M.mem q K ∧ Mh_branch_d (ω.eval ρ).val (Q.eval ρ).val (T.eval ρ).val x.val q := by
@@ -27,7 +27,7 @@ private theorem mh_projection_set_model_l {c K R : M.Domain} (src : Smem_d I c K
 
 /-- 先在源遗传片段内得到完整投影集合，再用同一逆初等图反射它的存在与定义。
     返回真实集合本身及其坍塌前的原值。 -/
-theorem mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A' : M.Domain}
+theoremₛ mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A'}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
     (dst : Smem_d I c K R) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
     (map : Smap_d I ω d c N K j) (wj : Rd_entry_d ω ω j) (qj : Rd_entry_d Q' Q j) (tj : Rd_entry_d T' T j)
@@ -40,18 +40,13 @@ theorem mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A' : M.Domain}
   let trK := ZF.h_transitive_l I Z hK
   have aK := map.1.1.output_mem_of_pairMember aj
   have tK := map.1.1.output_mem_of_pairMember tj
-  let ξ : Env M 3 := ⟨fun i => [ω,Q,T].get i,fun _ => ω⟩
-  let ψ : UnarySchema 3 := {
-    code := closedₛ[mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl] mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest }
-  have sat x : ψ.denote ξ x ↔ Tp_projection_d I ω ω Q F T x :=
-    readₛ mh_projection_sat_l Z (ξ.push x) (.bound 1) (.bound 2) (.bound 3) .newest hw space
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ξ A
+  obtainₛ D, sep := ⟪x ∈ A | Tp_projection_d(ω, ω, Q, F, T, x)⟫ using I
   have sub : M.MemberSubset D A := fun x h => ((sep x).mp h).1
   have dK := ZF.h_subsets_l I Z lim hK aK D sub
   have real x (p : Tp_projection_d I ω ω Q F T x) : M.mem x A :=
     p.elim fun _ h => (reals.2 x).mpr h.2.2.1
   have read x : M.mem x D ↔ Tp_projection_d I ω ω Q F T x :=
-    (sep x).trans ⟨fun h => (sat x).mp h.2,fun h => ⟨real x h,(sat x).mpr h⟩⟩
+    (sep x).trans ⟨fun h => h.2,fun h => ⟨real x h,h⟩⟩
   let ρ : Env N₀ 4 := ⟨fun i => [⟨ω,map.1.1.input_mem_of_pairMember wj⟩,
       ⟨Q',map.1.1.input_mem_of_pairMember qj⟩,⟨T',map.1.1.input_mem_of_pairMember tj⟩,
       ⟨A',map.1.1.input_mem_of_pairMember aj⟩].get i,fun _ => ⟨ω,map.1.1.input_mem_of_pairMember wj⟩⟩

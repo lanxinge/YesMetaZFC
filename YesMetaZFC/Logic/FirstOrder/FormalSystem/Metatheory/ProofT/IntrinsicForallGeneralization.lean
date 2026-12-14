@@ -24,7 +24,7 @@ open StructuredCertificateCondition
 set_option autoImplicit false
 
 /-- 已验证的两个有界见证直接生成全称推广 checked 行。 -/
-theorem line_instance_intro
+theoremₛ line_instance_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -153,17 +153,17 @@ theorem line_instance_intro
 Quine quotation 直接生成全称推广 checked 行；公式码良构、码域成员和顶部抽象
 正确性均由语法核自动提供。
 -/
-theorem quote_line_instance_intro
+theoremₛ quote_line_instance_intro
     {σ : Signature} [QuineEncoding.QuotationNumbering σ]
     {T : SetTheory}
     (hExpression : Theory.Extends T expression_encoding_theory)
     {Γ : Context signature []}
-    (verifier : CheckedVerifier)
+    (verifier)
     (sequence certificates : SetOpenTerm [])
     {sort : σ.SortSymbol}
     {free : SortContext σ}
     (formula : Formula σ [] (sort :: free))
-    (premiseIndex index : Nat)
+    (premiseIndex index)
     (hPremiseBound :
       Γ ⊢ₘ[T] numₘ(premiseIndex) ∈ₘ numₘ(index))
     (hCertificate :

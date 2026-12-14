@@ -16,8 +16,8 @@ set_predicate Ep_value_d / ep_value_m (q e a f x) in M :=
   ⟪∃ E, Ep_repr_d(q, a, f, E) ∧ jf_entry(E, x, e)⟫
 
 /-- 同一实际代表的值唯一；只用原商的等号核和实现图的函数性。 -/
-theorem Ep_value_d.unique_l (hZF : M.Models ZF)
-    {ω κ L X R F J O Z A p T V q C W N e a f x y : M.Domain}
+theoremₛ Ep_value_d.unique_l (hZF : M.Models ZF)
+    {ω κ L X R F J O Z A p T V q C W N e a f x y}
     (family : Em_source_d ω κ L X F)
     (system : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
     (he : Fn0_d C N e) (hx : Ep_value_d q e a f x) (hy : Ep_value_d q e a f y) : x = y := by
@@ -29,10 +29,10 @@ theorem Ep_value_d.unique_l (hZF : M.Models ZF)
     ((ep_repr_atoms_l hZF family system limit haU fv fv).1.mp rfl)
   exact (fn0_function_l (ZF.modelsKP hZF) he).1.2 H x y (eq ▸ hEx) hHy
 
-theorem ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family)
     (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
-    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
+    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit)
     (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W)
     (target : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N S)
     (he : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d C N e)
@@ -77,15 +77,12 @@ theorem ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V 
     balance [Iff.mp, smem_formula_l, (holds s hs ⟨η.bound, η.free⟩ entries)]
 
 /-- 传递实现只负责最后的有界绝对性，全部商计算复用关系版本。 -/
-theorem ep_delta_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
-    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W)
+theoremₛ ep_delta_value_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U}
+    (source family coherent h limit model)
     (hN : M.TransitiveSet N) (target : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N S)
     (he : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d C N e)
-    (haJ : M.mem a J) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D) (haU : Rd_entry_d a U F)
-    {k} (φ : Formula 1 k) (hφ : φ.FreeClosed) (hd : φ.IsDelta0) (f : Fin k → M.Domain) (ρ : Env M k)
+    (haJ ha hD haU)
+    {k} (φ hφ) (hd : φ.IsDelta0) (f) (ρ : Env M k)
     (values : ∀ i, Ep_value_d q e a (f i) (ρ.bound i)) :
     Formula.satisfies ρ φ ↔ ∃ B, M.mem B X ∧ M.mem B U ∧ M.MemberSubset B D ∧
       ∀ s, M.mem s B → ∀ η : Env M k, (∀ i, Rd_entry_d s (η.bound i) (f i)) → Formula.satisfies η φ := by
@@ -113,13 +110,10 @@ theorem ep_delta_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q 
       (holds s hs ⟨fun i => (η.bound i).val, fun i => (η.free i).val⟩ entries)
 
 /-- 在指定支撑上取常值初等嵌入，保留每个像的实际常值代表。 -/
-theorem ep_value_constants_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N e n D a : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
-    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W)
+theoremₛ ep_value_constants_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d N e n D a}
+    (source family coherent h limit model)
     (he : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d C N e)
-    (haJ : M.mem a J) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D) :
+    (haJ ha hD) :
     let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
     ∃ b j, Smem_d I b X R ∧ Smap_d I ω b d X N j ∧ ∀ x y, Rd_entry_d x y j →
       ∃ f, M.mem f X ∧ Fn0_d D X f ∧ Rs_const_d D x f ∧ Ep_value_d q e a f y := by
@@ -141,14 +135,10 @@ theorem ep_value_constants_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T 
     E, ⟨u, B, hu, md.map.representative_l I (family.at_l hZF.1 haU ha hD).base hfr, huE⟩, hEy⟩
 
 /-- 任意源内自然数常值代表在传递实现中仍取原自然数。 -/
-theorem ep_value_natural_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a m f : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
-    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W)
-    (hN : M.TransitiveSet N) (target : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N S)
+theoremₛ ep_value_natural_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a m f}
+    (source family coherent h limit model hN) (target : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N S)
     (he : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d C N e)
-    (haJ : M.mem a J) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D)
+    (haJ ha hD)
     (hm : M.mem m ω) (hf : Fn0_d D X f) (hc : Rs_const_d D m f) : Ep_value_d q e a f m := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD

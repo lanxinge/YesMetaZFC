@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Borel.Relabel
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Topology.Continuous
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 在叶节点增加一层并节点
 
@@ -13,20 +13,20 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem step_sub_l {ω a b} (h : Step_d I ω a b) : M.MemberSubset a b := by
+theoremₛ step_sub_l {ω a b} (h : Step_d I ω a b) : M.MemberSubset a b := by
   obtain_dep ⟨_, _, _, h⟩ := h
   intro p hp
   obtain_dep ⟨i, v, hi⟩ := h.prefix_restriction.1 p hp
   obtain_dep ⟨q, hq, hqb⟩ := ((h.prefix_restriction.2 i v).mp ⟨p, hi, hp⟩).2
   exact (I.unique hi hq).symm ▸ hqb
 
-theorem step_parent_l (hE : Extensional M) {ω a b c} (h : Step_d I ω a c) (k : Step_d I ω b c) : a = b := by
+theoremₛ step_parent_l (hE : Extensional M) {ω a b c} (h : Step_d I ω a c) (k : Step_d I ω b c) : a = b := by
   obtain_dep ⟨i, hi⟩ := h
   obtain_dep ⟨j, hj⟩ := k
   exact (fseq_end_unique_l I hE hi hj).1
 
 /-- 一步延拓的真前缀已经是原节点的前缀。 -/
-theorem step_prefix_l (hZF : M.Models ZF) {ω A a b t} (hω : M.IsOmega ω)
+theoremₛ step_prefix_l (hZF : M.Models ZF) {ω A a b t} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (ha : M.mem a A) (hb : M.mem b A) (ht : M.mem t A)
     (hab : Step_d I ω a b) (htb : M.MemberSubset t b) : M.MemberSubset t a ∨ t = b := by
   obtain_dep ⟨n, hn, ha⟩ := (hA a).mp ha
@@ -56,14 +56,14 @@ structure Blext_d (ω A S T F U Q G : M.Domain) : Prop where
   bound : ∀ b s, M.PairMember I b s G → M.mem b A ∧ M.mem s S
   parent : ∀ b s, M.PairMember I b s G → ∃ a t, M.PairMember I a t F ∧ Step_d I ω a b
 
-theorem blext_new_l {ω A S T R N F U Q G}
+theoremₛ blext_new_l {ω A S T R N F U Q G}
     (hc : Btree_d I ω A S T R N F) (h : Blext_d I ω A S T F U Q G)
     {b s} (hb : M.PairMember I b s G) : ¬ M.mem b T := by
   obtain_dep ⟨a, t, ha, hab⟩ := h.parent b s hb
   exact fun hbT => (hc.leaf a t ha).2.2.2 b hbT ((hc.edges.2 a b).mpr ⟨(hc.leaf a t ha).1, hbT, hab⟩)
 
-theorem blext_child_l {ω A S T R N F U Q G}
-    (hc : Btree_d I ω A S T R N F) (h : Blext_d I ω A S T F U Q G) {a b} (ha : M.mem a T) :
+theoremₛ blext_child_l {ω A S T R N F U Q G}
+    (hc h) {a b} (ha : M.mem a T) :
     Rd_entry_d b a Q ↔ Rd_entry_d b a R ∨ (Step_d I ω a b ∧ ∃ s, M.PairMember I b s G) := by
   constructor
   · intro hr
@@ -75,8 +75,8 @@ theorem blext_child_l {ω A S T R N F U Q G}
       exact (h.edges.2 a b).mpr ⟨(h.nodes a).mpr (Or.inl ha), (h.nodes b).mpr (Or.inl hb), hab⟩
     · exact (h.edges.2 a b).mpr ⟨(h.nodes a).mpr (Or.inl ha), (h.nodes b).mpr (Or.inr ⟨s, hs⟩), hab⟩
 
-theorem blext_terminal_l (hE : Extensional M) {ω A S T R N F U Q G}
-    (hc : Btree_d I ω A S T R N F) (h : Blext_d I ω A S T F U Q G)
+theoremₛ blext_terminal_l (hE) {ω A S T R N F U Q G}
+    (hc h)
     {a s} (ha : M.PairMember I a s G) : ∀ b, M.mem b U → ¬ Rd_entry_d b a Q := by
   intro b hb hr
   obtain_dep ⟨_, _, hab⟩ := (h.edges.2 a b).mp hr
@@ -85,9 +85,7 @@ theorem blext_terminal_l (hE : Extensional M) {ω A S T R N F U Q G}
   · obtain_dep ⟨p, t, hp, hpb⟩ := h.parent b t hb
     exact blext_new_l I hc h ha (step_parent_l I hE hpb hab ▸ (hc.leaf p t hp).1)
 
-theorem blext_valid_l (hZF : M.Models ZF) {ω A S T R N F U Q G} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hc : Btree_d I ω A S T R N F)
-    (h : Blext_d I ω A S T F U Q G) : Btree_d I ω A S U Q N G := by
+theoremₛ blext_valid_l (hZF) {ω A S T R N F U Q G} (hω hA hc h) : Btree_d I ω A S U Q N G := by
   classical
   have old a (ha : M.mem a T) : M.mem a U := (h.nodes a).mpr (Or.inl ha)
   have tree : Tree_d A U := by
@@ -141,30 +139,20 @@ set_predicate Bpex_d / bpex_m (ω A E f T F U Q G) in M using I :=
     Formula.satisfies_isRelation_iff(G) ∧ (∀ a s, Formula.satisfies_orderedPairMem_iff(a, s, G) ↔
     Bplab_d(ω, A, E, f, F, a, s))⟫
 
-theorem bpex_exists_l (hZF : M.Models ZF) {ω A E f T F} (hT : M.MemberSubset T A) :
+theoremₛ bpex_exists_l (hZF : M.Models ZF) {ω A E f T F} (hT : M.MemberSubset T A) :
     ∃ U Q G, Bpex_d I ω A E f T F U Q G := by
-  let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push E).push f).push F
-  let φ : BinarySchema 5 := { code := closedₛ bplab_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp a s : φ.denote ρ a s ↔ Bplab_d I ω A E f F a s := readₛ bplab_sat_l I hZF.1 _ _ _ _ _ _ _ _
-  obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
+  obtainₛ G, hG, hg := ⟪a, s ∈ A | Bplab_d(ω, A, E, f, F, a, s)⟫ using I
   have labels a s : M.PairMember I a s G ↔ Bplab_d I ω A E f F a s :=
-    ((hg a s).trans (and_congr_right fun _ => and_congr_right fun _ => hp a s)).trans
+    (hg a s).trans
       ⟨fun h => h.2.2, fun h => ⟨h.1, h.2.1, h⟩⟩
-  let η : Env M 2 := (⟨fun _ => T, fun _ => T⟩ : Env M 1).push G
-  let ψ : UnarySchema 2 := {
-    code := closedₛ .disj (.mem .newest (.bound 2)) (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))) }
-  obtain_dep ⟨U, hU⟩ := ZF.separation_exists_d hZF ψ η A
+  obtainₛ U, hU := ⟪a ∈ A | a ∈ T ∨ ∃ s, Bplab_d(ω, A, E, f, F, a, s)⟫ using I
   have nodes a : M.mem a U ↔ M.mem a T ∨ ∃ s, Bplab_d I ω A E f F a s := by
-    have eqn : ψ.denote η a ↔ M.mem a T ∨ ∃ s, Bplab_d I ω A E f F a s := by
-      simp only [ψ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-        Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]
-      exact or_congr Iff.rfl (exists_congr fun s => labels a s)
-    exact ((hU a).trans (and_congr_right fun _ => eqn)).trans
+    exact (hU a).trans
       ⟨And.right, fun h => ⟨h.elim (hT a) (fun ⟨_, h⟩ => h.1), h⟩⟩
   obtain_dep ⟨Q, hQ⟩ := tree_edges_l I hZF ω U
   exact_pack ⟨U, Q, G, nodes, hQ, hG.1, labels⟩
 
-theorem bpex_blext_l (hE : Extensional M) {ω A E f T F U Q G}
+theoremₛ bpex_blext_l (hE : Extensional M) {ω A E f T F U Q G}
     (he : M.IsSetInjectionFromTo I E A ω) (h : Bpex_d I ω A E f T F U Q G) :
     Blext_d I ω A A T F U Q G := by
   refine ⟨fun a => (h.1 a).trans (or_congr Iff.rfl (exists_congr fun s => (h.2.2.2 a s).symm)),
@@ -184,7 +172,7 @@ set_predicate Bpull_d / bpull_m (ω A E f c e) in M using I :=
   ⟪∃ T R N F U Q G, bpack_sat_l(c, T, R, N, F) ∧ bpack_sat_l(e, U, Q, N, G) ∧ Bpex_d(ω, A, E, f, T, F, U,
     Q, G)⟫
 
-theorem bpull_unique_l (hE : Extensional M) {ω A E f c d e}
+theoremₛ bpull_unique_l (hE) {ω A E f c d e}
     (h : Bpull_d I ω A E f c d) (k : Bpull_d I ω A E f c e) : d = e := by
   obtain_dep ⟨T, R, N, F, U, Q, G, hc, hd, h⟩ := h
   obtain_dep ⟨T', R', N', F', U', Q', G', hc', he, k⟩ := k
@@ -197,8 +185,8 @@ theorem bpull_unique_l (hE : Extensional M) {ω A E f c d e}
   subst G'
   balance [bpack_ext_l]
 
-theorem bpull_exists_l (hZF : M.Models ZF) {ω A E f c} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hc : Bcode_d I ω A A c) :
+theoremₛ bpull_exists_l (hZF) {ω A E f c} (hω : M.IsOmega ω)
+    (hA : Fseq_space_d I ω ω A) (he) (hc : Bcode_d I ω A A c) :
     ∃ d, Bpull_d I ω A E f c d ∧ Bcode_d I ω A A d := by
   obtain_dep ⟨T, R, N, F, hp, hc⟩ := hc
   obtain_dep ⟨U, Q, G, h⟩ := bpex_exists_l I hZF (E := E) (f := f) (F := F) hc.tree.1
@@ -214,7 +202,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem bpex_agree_l (hZF : M.Models ZF) {ω A B E f T R N F U Q G x y V W}
+theoremₛ bpex_agree_l (hZF : M.Models ZF) {ω A B E f T R N F U Q G x y V W}
     (hω : M.IsOmega ω) (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω)
     (hf : Cont_d I A B f) (hxy : M.PairMember I x y f) (hc : Btree_d I ω A A T R N F)
     (h : Bpex_d I ω A E f T F U Q G) (hv : Bsem_d I T R N F y V) (hw : Bsem_d I U Q N G x W) :
@@ -274,9 +262,7 @@ theorem bpex_agree_l (hZF : M.Models ZF) {ω A B E f T R N F U Q G x y V W}
       simp only [nlit, nlit', false_or, Buni_d, hl, no_new a ha, not_false_eq_true, and_true, children]))
   exact fun a ha => (hp a).mp (all a ha)
 
-theorem bpull_correct_l (hZF : M.Models ZF) {ω A B E f c d} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω)
-    (hf : Cont_d I A B f) (hc : Bcode_d I ω A A c) (h : Bpull_d I ω A E f c d) :
+theoremₛ bpull_correct_l (hZF) {ω A B E f c d} (hω hA he hf) (hc : Bcode_d I ω A A c) (h : Bpull_d I ω A E f c d) :
     ∀ x y, M.PairMember I x y f → (Bsat_d I ω A A d x ↔ Bsat_d I ω A A c y) := by
   obtain_dep ⟨T, R, N, F, U, Q, G, hp, hq, h⟩ := h
   obtain_dep ⟨T', R', N', F', hp', hc⟩ := hc
@@ -290,9 +276,8 @@ theorem bpull_correct_l (hZF : M.Models ZF) {ω A B E f c d} (hω : M.IsOmega ω
   exact (bsat_root_l I hZF hq hd hw hz).trans ((bpex_agree_l I hZF hω hA he hf hxy hc h hv hw z hzT).symm.trans
     (bsat_root_l I hZF hp hc hv hz).symm)
 
-theorem borel_pull_l (hZF : M.Models ZF) {ω A B f K L} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω)
-    (hf : Cont_d I A B f) (hk : Borel_d I ω A A B K) (hl : Ip_d I B f K L) : Borel_d I ω A A B L := by
+theoremₛ borel_pull_l (hZF) {ω A B f K L} (hω hA) (ha : M.CardinalLessOrEqual I A ω)
+    (hf) (hk : Borel_d I ω A A B K) (hl : Ip_d I B f K L) : Borel_d I ω A A B L := by
   obtain_dep ⟨E, he⟩ := ha
   obtain_dep ⟨c, hc, hK⟩ := hk
   obtain_dep ⟨d, hd, hd'⟩ := bpull_exists_l I hZF hω hA he hc

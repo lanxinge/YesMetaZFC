@@ -21,10 +21,10 @@ set_predicate En_source_d / en_source_m (ω κ L X F) in M :=
     esp_entry(n, β, b) ∧ β ∈ α ∧ esp_entry(b, V, F) ∧ B ∈ V ∧
     (∀ s ∈ B, En_graph_d(n, κ, A, f, s))⟫
 
-theorem En_normal_d.source_l {ω κ L F : M.Domain} (h : En_normal_d ω κ L F) (X : M.Domain) :
+theoremₛ En_normal_d.source_l {ω κ L F} (h : En_normal_d ω κ L F) (X : M.Domain) :
     En_source_d ω κ L X F := fun n a U D f i α A hn ha hu hd _ => h n a U D f i α A hn ha hu hd
 
-theorem En_source_d.transfer_l (hZF : M.Models ZF) {ω κ K N R K' X S L F : M.Domain}
+theoremₛ En_source_d.transfer_l (hZF : M.Models ZF) {ω κ K N R K' X S L F}
     (h : En_source_d ω κ L N F) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K N R)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' X S) (subsets : Ea_subset_d ω κ X N) : En_source_d ω κ L X F := by
   intro n a U D f i α A hn ha hu hd hf hfn

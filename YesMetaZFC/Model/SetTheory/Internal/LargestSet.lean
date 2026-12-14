@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 最大集合的实际内部指令
 
@@ -14,10 +14,10 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 noncomputable def Sr_top_d (Y X : M.Domain) : Prop := M.mem X Y ∧ ∀ a, M.mem a Y → M.MemberSubset a X
 
-theorem Sr_top_d.unique_l (hE : Extensional M) {Y X Z : M.Domain} (h : Sr_top_d Y X) (k : Sr_top_d Y Z) : X = Z :=
+theoremₛ Sr_top_d.unique_l (hE : Extensional M) {Y X Z : M.Domain} (h : Sr_top_d Y X) (k : Sr_top_d Y Z) : X = Z :=
   hE.eq_of_same_members X Z (fun x => ⟨k.2 X h.1 x, h.2 Z k.1 x⟩)
 
-theorem sr_top_power_l {X Y : M.Domain} (h : M.IsPowerSetOf Y X) : Sr_top_d Y X :=
+theoremₛ sr_top_power_l {X Y} (h : M.IsPowerSetOf Y X) : Sr_top_d Y X :=
   ⟨(h X).mpr (fun _ h => h), fun a ha => (h a).mp ha⟩
 
 set_predicate Sr_top_code_d / sr_top_code_m (b G w) in M using I :=
@@ -27,13 +27,13 @@ set_predicate Sr_top_code_d / sr_top_code_m (b G w) in M using I :=
     sr_at_sat_l[2] (G, w, v, v)⟫
 
 
-theorem Sr_top_code_d.extend_l {ω m G l H z b w : M.Domain}
+theoremₛ Sr_top_code_d.extend_l {ω m G l H z b w}
     (h : Sr_top_code_d I b G w) (e : Sbuild_d I ω m G l H z) : Sr_top_code_d I b H w := by
   obtain_dep ⟨i, j, a, d, f, t, u, v, hi, hj, ha, hd, hf, ht, hu, hv, hw⟩ := h
   exact_pack ⟨i, j, a, d, f, t, u, v, hi, hj, ha.extend_l I e, hd.extend_l I e, hf.extend_l I e,
     ht.extend_l I e, hu.extend_l I e, hv.extend_l I e, hw.extend_l I e⟩
 
-theorem sr_top_build_l (hZF : M.Models ZF) {ω b m G : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sr_top_build_l (hZF : M.Models ZF) {ω b m G} (hω : M.IsOmega ω)
     (hb : M.mem b ω) (hG : Sfm_d I ω m G) : ∃ l H w, Sbuild_d I ω m G l H w ∧ Sr_top_code_d I b H w := by
   obtain_dep ⟨i, hi, hiω⟩ := hω.1.2 b hb
   obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hiω
@@ -65,7 +65,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X : M.Domain}
+theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
     (hω : M.IsOmega ω) (hG : Sfm_d I ω m G) (h : Sr_top_code_d I b G w)
     (hm : Smem_d I c Y S) (hY : M.TransitiveSet Y) (hD : M.IsFunctionSpace I D ω Y)
     (hg : M.mem g D) (hx : M.PairMember I b X g) : Ssat_d I Y S D G m w g ↔ Sr_top_d Y X := by

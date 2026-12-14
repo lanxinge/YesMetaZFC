@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 任意内部 club 都包含承接指定可数种子、对指定可数运算族闭合的实际集合。 -/
-theorem ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.IsOmega ω)
+theoremₛ ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.IsOmega ω)
     (hS : Fseq_space_d I ω X S) (hD : M.IsCartesianProduct I D T S)
     (hK : M.IsSetFunctionFromTo I K D X) (hT : M.CardinalLessOrEqual I T ω)
     (hC : Cc_club_d I ω X C) (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A ω) :
@@ -41,8 +41,8 @@ theorem ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.IsO
   have inc := ZF.cc_increasing_of_successor_l I hZF hω hQ (fun i j B E hj hi he => by
     obtain_dep ⟨V, hv, hV⟩ := step hj hi he
     exact fun x hx => hV x ((hv x).mpr (Or.inl hx)))
-  obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
-  obtain ⟨N, hN⟩ := KP.exists_union (ZF.modelsKP hZF) Y
+  obtainₛ Y, hY := ⟪ranₛ(Q)⟫
+  obtainₛ N, hN := ⟪⋃Y⟫
   have hu : Cc_union_d I Q N := fun x => (hN x).trans
     ⟨fun ⟨B, hB, hx⟩ => (hY B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
       fun ⟨i, B, hi, hx⟩ => ⟨B, (hY B).mpr ⟨i, hi⟩, hx⟩⟩
@@ -56,17 +56,10 @@ theorem ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.IsO
   exact (hu x).mpr ⟨j, E, hj, hVE x ((hv x).mpr (Or.inr ⟨n, s, t, p, hn, hsB, ht, hp, hx⟩))⟩
 
 /-- 在任意内部 club 中截取对一个实际有限元运算族闭合的成员，所得仍是 club。 -/
-theorem ZFC.fc_club_refine_l (hZFC : M.Models ZFC) {ω X S T D K C} (hω : M.IsOmega ω)
-    (hS : Fseq_space_d I ω X S) (hD : M.IsCartesianProduct I D T S)
-    (hK : M.IsSetFunctionFromTo I K D X) (hT : M.CardinalLessOrEqual I T ω)
-    (hC : Cc_club_d I ω X C) : ∃ V, Cc_club_d I ω X V ∧
+theoremₛ ZFC.fc_club_refine_l (hZFC) .. (hω hS hD hK hT hC) : ∃ V, Cc_club_d I ω X V ∧
       ∀ N, M.mem N V ↔ M.mem N C ∧ Fc_closed_d I ω T K N := by
   have hZF := models_zf_l hZFC
-  let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push K
-  let φ : UnarySchema 3 := { code := closedₛ fc_closed_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨V, hV⟩ := ZF.separation_exists_d hZF φ ρ C
-  have hv N : M.mem N V ↔ M.mem N C ∧ Fc_closed_d I ω T K N :=
-    (hV N).trans (and_congr_right fun _ => readₛ fc_closed_sat_l I hZF.1 _ _ _ _ _)
+  obtainₛ V, hv := ⟪N ∈ C | Fc_closed_d(ω, T, K, N)⟫ using I
   refine ⟨V, ⟨fun N hN => hC.members N ((hv N).mp hN).1, ?_, ?_⟩, hv⟩
   · intro A hA ha
     obtain_dep ⟨N, hN, hAN, hn⟩ := fc_club_hull_l I hZFC hω hS hD hK hT hC hA ha

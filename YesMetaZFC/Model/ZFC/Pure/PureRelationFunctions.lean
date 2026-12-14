@@ -13,7 +13,7 @@ set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature PureFunctionDefinitions.parameterSorts
 universe x
 
-private theorem templateEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
+private theoremₛ templateEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
     (args : Values ℳ.Carrier parameters) (output : Carrier ℳ) :
     templateEnv (.cons output args) = (templateEnv args).pushFree output := by
   apply Env.ext
@@ -25,14 +25,14 @@ private theorem templateEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters 
 noncomputable def emptyFallback {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
   applyTemplate (PureFunctionDefinitions.graph .emptySet) (.cons (.fvar .here) .nil)
 
-theorem emptyFallback_correct {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
-    (args : Values ℳ.Carrier parameters) (output : Carrier ℳ) :
+theoremₛ emptyFallback_correct ..
+    (args output) :
     (emptyFallback (parameters := parameters)).satisfies (templateEnv (.cons output args)) ↔
       ∀ element, ¬ membership ℳ element output :=
   (applyTemplate_satisfies _ _ _).trans (PureFunctionDefinitions.empty_correct output)
 
-private theorem fallback_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
-    (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ} (args : Values ℳ.Carrier parameters) :
+private theoremₛ fallback_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
+    (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ} (args) :
     ∃ output, emptyFallback.satisfies ((templateEnv args).pushFree output) ∧
       ∀ other, emptyFallback.satisfies ((templateEnv args).pushFree other) → other = output := by
   obtain_dep ⟨output, hOutput⟩ := empty hℳ
@@ -43,9 +43,9 @@ private theorem fallback_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
   exact extensionality hℳ other output (fun element =>
     ⟨fun h => False.elim (hEmpty element h), fun h => False.elim (hOutput element h)⟩)
 
-theorem totalized_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
-    (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ}
-    (body : Formula ℒ [] (setSort :: parameters)) (args : Values ℳ.Carrier parameters)
+theoremₛ totalized_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
+    (hℳ) {parameters : SortContext ℒ}
+    (body : Formula ℒ [] (setSort :: parameters)) (args)
     (hUnique : ∀ first second, body.satisfies (templateEnv (.cons first args)) →
       body.satisfies (templateEnv (.cons second args)) → first = second) :
     ∃ output, (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons output args)) ∧
@@ -53,9 +53,9 @@ theorem totalized_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
   simp only [templateEnv_cons] at hUnique ⊢
   balance [TotalizedGraph.functional, fallback_functional]
 
-theorem totalized_agrees {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
-    (body : Formula ℒ [] (setSort :: parameters)) (args : Values ℳ.Carrier parameters)
-    (hExists : ∃ output, body.satisfies (templateEnv (.cons output args))) (output : Carrier ℳ) :
+theoremₛ totalized_agrees ..
+    (body args)
+    (hExists : ∃ output, body.satisfies (templateEnv (.cons output args))) (output) :
     (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons output args)) ↔
       body.satisfies (templateEnv (.cons output args)) := by
   simp only [templateEnv_cons] at hExists ⊢
@@ -75,8 +75,8 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
   | .rightProjection => TotalizedGraph.formula rightBody emptyFallback
   | .application => TotalizedGraph.formula applicationBody emptyFallback
 
-theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ functional .. (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
@@ -107,8 +107,8 @@ theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ 
           ((application_correct second function input).mp hSecond))
 
 /-- 合法有序对上左投影精确返回左坐标。 -/
-theorem left_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrier ℳ}
-    (hCode : PureKuratowski.Code ℳ pair left right) (output : Carrier ℳ) :
+theoremₛ left_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrier ℳ}
+    (hCode : PureKuratowski.Code ℳ pair left right) (output) :
     (graph .leftProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔ output = left := by
   have hLeft : PureKuratowski.Left ℳ left pair := ⟨right, hCode⟩
   have hAgrees := totalized_agrees leftBody (.cons pair .nil)
@@ -117,8 +117,8 @@ theorem left_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrier
     ⟨fun h => PureKuratowski.left_unique h hLeft, fun h => h ▸ hLeft⟩)
 
 /-- 合法有序对上右投影精确返回右坐标。 -/
-theorem right_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrier ℳ}
-    (hCode : PureKuratowski.Code ℳ pair left right) (output : Carrier ℳ) :
+theoremₛ right_value ..
+    (hCode output) :
     (graph .rightProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔ output = right := by
   have hRight : PureKuratowski.Right ℳ right pair := ⟨left, hCode⟩
   have hAgrees := totalized_agrees rightBody (.cons pair .nil)
@@ -127,9 +127,9 @@ theorem right_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrie
     ⟨fun h => PureKuratowski.right_unique h hRight, fun h => h ▸ hRight⟩)
 
 /-- 函数定义域内的求值精确保留原图中的唯一值。 -/
-theorem application_value {ℳ : Structure.{0, 0, 0, x} ℒ} {function input value : Carrier ℳ}
+theoremₛ application_value {ℳ : Structure.{0, 0, 0, x} ℒ} {function input value : Carrier ℳ}
     (hFunction : PureKuratowski.IsFunction ℳ function)
-    (hValue : PureKuratowski.PairMember ℳ input value function) (output : Carrier ℳ) :
+    (hValue : PureKuratowski.PairMember ℳ input value function) (output) :
     (graph .application).satisfies (templateEnv (.cons output (.cons function (.cons input .nil)))) ↔ output = value := by
   have hBody : PureKuratowski.Application ℳ value function input := ⟨hFunction, hValue⟩
   have hAgrees := totalized_agrees applicationBody (.cons function (.cons input .nil))
@@ -138,8 +138,8 @@ theorem application_value {ℳ : Structure.{0, 0, 0, x} ℒ} {function input val
     ⟨fun h => PureKuratowski.application_unique h hBody, fun h => h ▸ hBody⟩)
 
 /-- 原左投影的“公共成员恰为指定坐标”规格。 -/
-theorem left_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
-    (hPair : ∃ left right, PureKuratowski.Code ℳ pair left right) (output : Carrier ℳ) :
+theoremₛ left_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
+    (hPair : ∃ left right, PureKuratowski.Code ℳ pair left right) (output) :
     (graph .leftProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∀ element, (∀ member, membership ℳ member pair → membership ℳ element member) ↔ element = output := by
   obtain_dep ⟨left, right, hCode⟩ := hPair
@@ -152,8 +152,8 @@ theorem left_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
     exact ((h left).mp ((PureKuratowski.code_intersection hCode left).mpr rfl)).symm
 
 /-- 原右投影的“存在左坐标组成此有序对”规格。 -/
-theorem right_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
-    (hPair : ∃ left right, PureKuratowski.Code ℳ pair left right) (output : Carrier ℳ) :
+theoremₛ right_spec ..
+    (hPair output) :
     (graph .rightProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∃ left, PureKuratowski.Code ℳ pair left output := by
   obtain_dep ⟨left, right, hCode⟩ := hPair
@@ -161,9 +161,9 @@ theorem right_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
     ⟨right, (right_correct right pair).mpr ⟨left, hCode⟩⟩ output).trans (right_correct output pair)
 
 /-- 函数及定义域成员条件下，总化求值图精确表达原函数图成员关系。 -/
-theorem application_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {function input : Carrier ℳ}
-    (hFunction : PureKuratowski.IsFunction ℳ function)
-    (hDomain : ∃ value, PureKuratowski.PairMember ℳ input value function) (output : Carrier ℳ) :
+theoremₛ application_spec .. {function input}
+    (hFunction)
+    (hDomain : ∃ value, PureKuratowski.PairMember ℳ input value function) (output) :
     (graph .application).satisfies (templateEnv (.cons output (.cons function (.cons input .nil)))) ↔
       PureKuratowski.PairMember ℳ input output function := by
   obtain_dep ⟨value, hValue⟩ := hDomain

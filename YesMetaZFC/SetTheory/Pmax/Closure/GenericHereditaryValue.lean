@@ -8,13 +8,13 @@ universe u v
 variable {N : Structure.{u}} {E : Structure.{v}}
 
 /-- 已在泛型末腿值域中的任意带根关系码，其坍塌值也在同一条末腿的值域中。 -/
-theorem Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
+theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ x, N.mem x a ∧ j x = y)
-    {ω Ω z q b : N.Domain} (hw : N.IsOmega ω) (ow : E.IsOmega (j ω)) (zero : ∀ t, ¬ N.mem t z)
-    {G : N.Domain → Prop} {A T Q F H u Y : E.Domain} (P : Co_pmax_condition_d W ω Ω z q)
+    {ω Ω z q b} (hw : N.IsOmega ω) (ow : E.IsOmega (j ω)) (zero : ∀ t, ¬ N.mem t z)
+    {G} {A T Q F H u Y} (P : Co_pmax_condition_d W ω Ω z q)
     (root : Co_generic_root_d W Z j G A P T Q F H u Y) (bD : N.mem b P.D)
-    {B L η C D R r V f x : E.Domain} (bu : Rd_entry_d (j b) B u)
+    {B L η C D R r V f x} (bu : Rd_entry_d (j b) B u)
     (sq : Oc_square_d (j Ω) L η C) (read : Cl_hread_d (j Ω) (j z) L C B D R r)
     (iso : Wc_iso_d D R V f) (rx : Rd_entry_d r x f) (tc : Tc_d x V) :
     ∃ a : (smdl_structure_l (kp_pair_l (ZF.modelsKP W)) (R := P.R) P.src.1.2.1).Domain,

@@ -14,20 +14,12 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 namespace ZF
 
 /-- 任意字母表的全部内部有限序列组成实际集合。 -/
-theorem fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M.Domain) :
+theoremₛ fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M.Domain) :
     ∃ S, Fseq_space_d I ω X S := by
-  obtain ⟨D, hD⟩ := exists_cartesianProduct hZF I ω X
-  obtain ⟨U, hU⟩ := exists_powerSet hZF D
-  let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
-    (Formula.isFunctionFromTo 𝒞 (.bound 1) .newest (.bound 2))) }
-  have hφ F : φ.denote ρ F ↔ ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo I F n X := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_isFunctionFromTo_iff I hZF.1]
-    rfl
-  obtain ⟨S, hS⟩ := separation_exists_d hZF φ ρ U
+  obtainₛ D, hD := ⟪ω × X⟫ using I
+  obtainₛ U, hU := ⟪𝒫(D)⟫
+  obtainₛ S, hS := ⟪F ∈ U | ∃ n ∈ ω, F :[_] n ⟶ X⟫ using I
   refine ⟨S, fun F => (hS F).trans ?_⟩
-  rw [hφ F]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   obtain_dep ⟨n, hn, hF⟩ := h
   apply (hU F).mpr
@@ -37,24 +29,16 @@ theorem fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M
   exact (hD p).mpr ⟨i, by balance [hω.transitive, ZF.modelsKP, hF.input_mem_of_pairMember] ,
     x, hF.output_mem_of_pairMember hi, hc⟩
 
-theorem fseq_step_exists_l (hZF : M.Models ZF) (κ X S Q J H : M.Domain) :
+theoremₛ fseq_step_exists_l (hZF) (κ X S Q J H : M.Domain) :
     ∃ K, Fseq_step_d I κ X S Q J H K := by
-  obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (modelsKP hZF) S κ
-  let ρ := (fseq_env_l κ X S Q J).push H
-  let φ : BinarySchema 6 := {
-    code := closedₛ .conj (.mem (.bound 1) (.bound 5)) (.conj (.mem .newest (.bound 7))
-      (fseq_at_m (𝒞 := 𝒞) (.bound 6) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)) }
-  have hφ F z : φ.denote ρ F z ↔ M.mem F S ∧ M.mem z κ ∧ Fseq_at_d I X Q J H F z := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      fseq_at_sat_l I hZF.1]
-    rfl
-  obtain_dep ⟨K, hK, hk⟩ := exists_setRelationOn_of_denote hZF I φ ρ U
+  obtainₛ U, hU := ⟪S ∪ κ⟫
+  obtainₛ K, hK, hk := ⟪F, z ∈ U | F ∈ S ∧ z ∈ κ ∧ Fseq_at_d(X, Q, J, H, F, z)⟫ using I
   refine ⟨K, hK.1, fun F z => (hk F z).trans ?_⟩
-  exact ⟨fun h => (hφ F z).mp h.2.2, fun h =>
-    ⟨(hU F).mpr (Or.inl h.1), (hU z).mpr (Or.inr h.2.1), (hφ F z).mpr h⟩⟩
+  exact ⟨fun h => h.2.2, fun h =>
+    ⟨(hU F).mpr (Or.inl h.1), (hU z).mpr (Or.inr h.2.1), h⟩⟩
 
 /-- 全部编号层统一来自一条实际 ω 递归，尚不预设编号性质。 -/
-theorem fseq_recursion_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (κ X S Q J : M.Domain) :
+theoremₛ fseq_recursion_l (hZF) .. (hω κ X S Q J) :
     ∃ H, M.IsRecursiveSequence I (Fseq_step_d I κ X S Q J) H ω := by
   have ho := fseq_op_l I hZF.1 κ X S Q J
   have hc : M.IsClassFunctionOnTransfiniteSequences I ((fseq_step_s (𝒞 := 𝒞)).denote (fseq_env_l κ X S Q J)) := by
@@ -68,7 +52,7 @@ theorem fseq_recursion_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (κ X S Q
 
 end ZF
 
-theorem fseq_at_zero_l (hE : Extensional M) {X Q J H n} (hd : M.IsDomainOf I n H)
+theoremₛ fseq_at_zero_l (hE : Extensional M) {X Q J H n} (hd : M.IsDomainOf I n H)
     (hn : ∀ i, ¬ M.mem i n) (F z : M.Domain) :
     Fseq_at_d I X Q J H F z ↔ M.IsSetFunctionFromTo I F n X ∧ ∀ i, ¬ M.mem i z := by
   constructor
@@ -81,9 +65,9 @@ theorem fseq_at_zero_l (hE : Extensional M) {X Q J H n} (hd : M.IsDomainOf I n H
       exact (hn i hi.predecessor_mem).elim
   · exact fun ⟨hF, hz⟩ => ⟨n, hd, hF, Or.inl ⟨hn, hz⟩⟩
 
-theorem fseq_at_succ_l (hE : Extensional M) {X Q J H n m L}
-    (hd : M.IsDomainOf I n H) (hH : M.IsSetFunction I H) (hm : M.IsOrdinal m)
-    (hn : M.SuccessorOf n m) (hL : M.PairMember I m L H) (F z : M.Domain) :
+theoremₛ fseq_at_succ_l (hE) {X Q J H n m L}
+    (hd) (hH : M.IsSetFunction I H) (hm : M.IsOrdinal m)
+    (hn : M.SuccessorOf n m) (hL : M.PairMember I m L H) (F z) :
     Fseq_at_d I X Q J H F z ↔ M.IsSetFunctionFromTo I F n X ∧ Fseq_snoc_d I Q J L m F z := by
   constructor
   · rintro ⟨s, hs, hF, he | ⟨i, K, hi, hK, hz⟩⟩

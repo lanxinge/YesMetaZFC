@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 真正相容的两条件同时成为初始可数壳的捕获点；固定参数也实际入壳。 -/
-theorem ch_compatible_initial_l (hZFC : M.Models ZFC) {ω δ V W a b t H c R B : M.Domain}
+theoremₛ ch_compatible_initial_l (hZFC : M.Models ZFC) {ω δ V W a b t H c R B}
     (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
     (ha : Ct_cond_d I ω V a) (hb : Ct_cond_d I ω V b)
     (ht : Ft_cond_d I ω W t) (ta : Ft_le_d (M := M) t a) (tb : Ft_le_d (M := M) t b)

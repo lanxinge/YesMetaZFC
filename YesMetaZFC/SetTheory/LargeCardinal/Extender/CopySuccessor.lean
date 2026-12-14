@@ -25,7 +25,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_copy_restriction_l {ω κ K X R μ K₀ Z V K' Y S c d j σ U ζ B f : M.Domain}
+theoremₛ ep_copy_restriction_l {ω κ K X R μ K₀ Z V K' Y S c d j σ U ζ B f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z V)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S) (subsets : Ea_subset_d ω μ Z Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
@@ -69,17 +69,15 @@ theorem ep_copy_restriction_l {ω κ K X R μ K₀ Z V K' Y S c d j σ U ζ B f 
   balance [smap_small_restriction_l]
 
 /-- 模型内可数性实际产生小界，故只要求 φ 以下逐层一致，无需 φ 上的全部子集一致。 -/
-theorem ep_copy_countable_restriction_l
-    {ω κ K X R φ K₀ Z V K' Y S c d j σ U R₀ c₀ d₀ ι B f : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω φ K₀ Z V)
+theoremₛ ep_copy_countable_restriction_l
+    {ω κ K X R φ K₀ Z V K' Y S c d j σ U R₀ c₀ d₀ ι B f}
+    (source) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω φ K₀ Z V)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω φ K' Y S) (subsets : ∀ μ, M.mem μ φ → Ea_subset_d ω μ Z Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hU : M.TransitiveSet U) (h₀ : Smem_d I c₀ U R₀) (h₁ : Smem_d I d₀ Z V)
-    (hσ : Smap_d I ω c₀ d₀ U Z σ) (hσZ : M.mem σ Z) (hιZ : M.mem ι Z)
+    (hm hn hj hU) (h₀ : Smem_d I c₀ U R₀) (h₁ : Smem_d I d₀ Z V)
+    (hσ : Smap_d I ω c₀ d₀ U Z σ) (hσZ) (hιZ : M.mem ι Z)
     (countable : M.IsSetInjectionFromTo I ι σ ω) (hκ : M.IsOrdinal κ) (hκφ : Rd_entry_d κ φ σ)
     (regular : Sc_omega_bound_d ω Z φ)
-    (fixed : ∀ a b, M.mem a κ → Rd_entry_d a b σ → Rd_entry_d a b j)
-    (hB : M.TransitiveSet B) (hf : M.mem f X) (bij : M.IsSetBijectionFromTo I f κ B) :
+    (fixed hB hf bij) :
     M.mem B Y ∧ ∃ k, M.mem k Y ∧ M.IsRestrictionOf I k j B := by
   obtain_dep ⟨μ, hμ, bounded⟩ := smap_countable_bound_l hZF owner hU h₀ h₁ hσ hσZ hιZ countable hκ hκφ regular
   have hωμ : M.MemberSubset ω μ := by
@@ -106,7 +104,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S q C W P g : M.Domain}
+theoremₛ ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S q C W P g}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (store : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Z R')
     (hX : M.mem X Z) (hL : M.mem L Z) (hF : M.mem F Z) (hι : M.mem ι Z) (hη : M.mem η Z)
     (ix : M.IsSetInjectionFromTo I ι X ω) (il : M.IsSetInjectionFromTo I η L ω)
@@ -156,7 +154,7 @@ theorem ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S q C
   have edges u v : Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L X J K B R F X u v :=
     (qs u v).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ eb_link_sat_l hZF.1 ..)
   obtain_dep ⟨v, vf, values⟩ := eb_projection_l hZF source family system limit (fun _ h => h) (fun u hu => (nodes u).mp hu)
-  obtain_dep ⟨e, ef, es⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) vf) bij.1.1
+  obtainₛ e, ef, es := ⟪g ∘ v⟫ via (fn0_function_l (ZF.modelsKP hZF) vf), bij.1.1
   have onto x (hx : M.mem x P) : ∃ u, M.mem u D ∧ Rd_entry_d u x e := by
     obtain_dep ⟨E, hE, hEx⟩ := bij.2 x hx
     obtain_dep ⟨n, a, Y, f, hn, ha, fn, space, hf, ff, value⟩ := ep_repr_surjective_l hZF family system limit hE
@@ -212,7 +210,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ea_maps_d.relation_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ T T' : M.Domain}
+theoremₛ Ea_maps_d.relation_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ T T'}
     (maps : Ea_maps_d ω κ X π σ) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (hY : M.TransitiveSet Y) (hN' : M.TransitiveSet N')
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
@@ -263,12 +261,8 @@ theorem Ea_maps_d.relation_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' �
   exact eq.symm ▸ hTT'
 
 /-- 源内已有枚举自动给出共同塌缩和整个传递集合上的逐点一致性。 -/
-theorem Ea_maps_d.transitive_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ B F : M.Domain}
-    (maps : Ea_maps_d ω κ X π σ) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (hY : M.TransitiveSet Y) (hN' : M.TransitiveSet N')
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
-    (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁) (hσ : Smap_d I ω b b' N N' σ)
-    (hκπ : Rd_entry_d κ κ' π) (hκσ : Rd_entry_d κ κ' σ)
+theoremₛ Ea_maps_d.transitive_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ B F}
+    (maps source owner hY hN' hm hn hπ h₀ h₁ hσ hκπ hκσ)
     (fixed : ∀ a a', M.mem a κ → Rd_entry_d a a' σ → Rd_entry_d a a' π)
     (hB : M.TransitiveSet B) (hF : M.mem F X) (bij : M.IsSetBijectionFromTo I F κ B) :
     M.mem B N ∧ M.mem F N ∧ (∀ B', Rd_entry_d B B' π → Rd_entry_d B B' σ) ∧
@@ -332,9 +326,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_copy_collapse_l
-    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F'
-      J O Z A p T V q e C W J' O' Z' A' p' T' V' q' e' C' W' τ P P' o Rₚ o' g g' : M.Domain}
+theoremₛ ep_copy_collapse_l
+    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' J O Z A p T V q e C W J' O' Z' A' p' T' V' q' e' C' W' τ P P' o Rₚ o' g g'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π) (hκπ : Rd_entry_d κ κ' π)
     (owner : M.TransitiveSet N) (owner' : M.TransitiveSet N') (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁)
@@ -355,7 +348,7 @@ theorem ep_copy_collapse_l
       M.MemberSubset L P ∧ M.MemberSubset L' P' ∧
       (∀ E E' x y, Rd_entry_d E x g → Rd_entry_d E' y g' → (Rd_entry_d x y k ↔ Rd_entry_d E E' τ)) ∧
       ∀ α α', M.mem α L → Rd_entry_d α α' σ → Rd_entry_d α α' k := by
-  obtain_dep ⟨inv, bi, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ inv, bi, inverse := ⟪invₛ(g)⟫ via bij
   have back := smap_of_iso_l I hZF source.omega mdl.1 model bi (fun x y E H hx hy =>
     ((mdl.2 x y).trans ⟨And.right ∘ And.right, fun h =>
       ⟨bi.1.1.input_mem_of_pairMember hx, bi.1.1.input_mem_of_pairMember hy, h⟩⟩).trans
@@ -411,8 +404,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_copy_successor_l
-    {ω κ κ' K K' K₀ K₁ L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' P Rₚ o j₀ V₀ : M.Domain}
+theoremₛ ep_copy_successor_l
+    {ω κ κ' K K' K₀ K₁ L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' P Rₚ o j₀ V₀}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (owner' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₁ N' R₁)
     (agree : Ea_agree_d ω κ X N) (agree' : Ea_agree_d ω κ' Y N') (inside : M.MemberSubset N' Y)

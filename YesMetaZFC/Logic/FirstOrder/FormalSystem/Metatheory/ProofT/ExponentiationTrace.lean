@@ -23,7 +23,7 @@ private noncomputable def standard_exponentiation_trace_elements
     List (SetOpenTerm free) :=
   (List.range (exponent + 1)).map (fun index => numₘ(base ^ index))
 
-private theorem standard_exponentiation_trace_step
+private theoremₛ standard_exponentiation_trace_step
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     (base exponent index : Nat) (hIndex : index < exponent) :
@@ -63,9 +63,8 @@ private noncomputable def standard_exponentiation_trace_step_formula
         ((trace.weakenFree SetSort.set ·ₘ point) *ₘ
           (numₘ(base) : SetOpenTerm []).weakenFree SetSort.set))).forallFreeTop SetSort.set
 
-private theorem standard_exponentiation_trace_step_forall
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (base exponent : Nat) :
+private theoremₛ standard_exponentiation_trace_step_forall
+    .. (S base exponent) :
     ([] : Context signature []) ⊢ₘ[T]
       standard_exponentiation_trace_step_formula base exponent := by
   let trace : SetOpenTerm [] := standard_sequence_from 0 (standard_exponentiation_trace_elements base exponent)
@@ -88,9 +87,8 @@ private theorem standard_exponentiation_trace_step_forall
     VariableSubstitution.abstractFreeTop, VariableSubstitution.abstractBound,
     set_levy_bound, Formula.LevyBound.membership] using! h
 
-theorem standard_sequence_finite_numeral_exponentiation
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (base exponent : Nat) :
+theoremₛ standard_sequence_finite_numeral_exponentiation
+    .. (S base exponent) :
     ([] : Context signature []) ⊢ₘ[T]
       numₘ(base ^ exponent) ≐ₘ
         (numₘ(base) ^ₘ numₘ(exponent)) := by

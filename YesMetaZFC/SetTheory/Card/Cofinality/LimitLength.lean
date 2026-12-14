@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.Basic
+import YesMetaZFC.Tactic.Witness
 /-!
 # 共尾序列长度
 本层证明严格递增共尾序列的长度必为非零极限序数，并构造任意极限序数上的恒等共尾
@@ -9,7 +10,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCofinalOrdinalSequence
 /-- 极限序数中的严格递增共尾序列，其长度必为非零极限序数。 -/
-theorem length_isLimitOrdinal
+theoremₛ length_isLimitOrdinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -102,29 +103,12 @@ theorem length_isLimitOrdinal
 end Structure.IsCofinalOrdinalSequence
 namespace Structure.IsLimitOrdinal
 /-- 极限序数上的恒等函数图给出以该序数自身为长度的严格递增共尾序列。 -/
-theorem hasCofinalOrdinalSequence_self
+theoremₛ hasCofinalOrdinalSequence_self
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {α : ℳ.Domain} (hα : ℳ.IsLimitOrdinal α) :
     ℳ.HasCofinalOrdinalSequence 𝕀 α α := by
-  let env : Env ℳ 0 := {
-    bound := Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases ZF.exists_setFunctionFromTo_of_denote
-      hZF 𝕀 Definitional.Project.BinarySchema.identityValue env (by
-        intro input hInput
-        exact ⟨input, (Definitional.Project.Formula.denote_identityValue_iff
-            hZF.1 env input input).mpr rfl⟩) (by
-        intro input _ first second hFirst hSecond
-        rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1]
-          at hFirst hSecond
-        balance [hFirst.symm.trans]) (by
-        intro input output hInput hValue
-        rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1]
-          at hValue
-        simpa [hValue] using hInput) with
-    ⟨identity, hIdentityFunction, hIdentityValue⟩
+  obtainₛ identity, hIdentityFunction, hIdentityValue := ⟪i ∈ α ↦ j ∈ α | i = j⟫ using 𝕀
   have hSequence :
       ℳ.IsSequenceOfLength 𝕀 identity α :=
     ⟨hα.1, hIdentityFunction.1, hIdentityFunction.2.1⟩
@@ -133,8 +117,7 @@ theorem hasCofinalOrdinalSequence_self
     refine ⟨hSequence, ?_⟩
     intro index hIndex value hValue
     have hValueData := (hIdentityValue index value).mp hValue
-    have hEq := (Definitional.Project.Formula.denote_identityValue_iff
-        hZF.1 env index value).mp hValueData.2
+    have hEq := hValueData.2
     subst value
     balance [hα.1.mem]
   have hIncreasing :
@@ -142,10 +125,8 @@ theorem hasCofinalOrdinalSequence_self
     refine ⟨hOrdinalValued, ?_⟩
     intro left hLeft right _ hLeftRight
       leftValue rightValue hLeftValue hRightValue
-    have hLeftEq := (Definitional.Project.Formula.denote_identityValue_iff
-        hZF.1 env left leftValue).mp ((hIdentityValue left leftValue).mp hLeftValue).2
-    have hRightEq := (Definitional.Project.Formula.denote_identityValue_iff
-        hZF.1 env right rightValue).mp ((hIdentityValue right rightValue).mp hRightValue).2
+    have hLeftEq := ((hIdentityValue left leftValue).mp hLeftValue).2
+    have hRightEq := ((hIdentityValue right rightValue).mp hRightValue).2
     simpa [← hLeftEq, ← hRightEq] using hLeftRight
   have hRange :
       ℳ.IsRangeOf 𝕀 α identity := by
@@ -153,12 +134,10 @@ theorem hasCofinalOrdinalSequence_self
     constructor
     · intro hOutput
       exact ⟨output, (hIdentityValue output output).mpr
-          ⟨hOutput, (Definitional.Project.Formula.denote_identityValue_iff
-              hZF.1 env output output).mpr rfl⟩⟩
+          ⟨hOutput, rfl⟩⟩
     · rintro ⟨input, hValue⟩
       have hValueData := (hIdentityValue input output).mp hValue
-      have hEq := (Definitional.Project.Formula.denote_identityValue_iff
-          hZF.1 env input output).mp hValueData.2
+      have hEq := hValueData.2
       simpa [hEq] using hValueData.1
   have hUnion :
       ℳ.IsUnionOf α α := by
@@ -174,8 +153,7 @@ theorem hasCofinalOrdinalSequence_self
   · exact ⟨hα.1, hOrdinalValued, α, hRange, hUnion⟩
   · intro index hIndex value hValue
     have hValueData := (hIdentityValue index value).mp hValue
-    have hEq := (Definitional.Project.Formula.denote_identityValue_iff
-        hZF.1 env index value).mp hValueData.2
+    have hEq := hValueData.2
     simpa [hEq] using hValueData.1
 end Structure.IsLimitOrdinal
 end SetTheory

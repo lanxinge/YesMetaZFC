@@ -30,26 +30,26 @@ set_predicate Ab_native_d / ab_native_m (ω A P U n C T) bound in M
 
 end
 
-@[simp] theorem ab_native_closed_l : ab_native_m.FreeClosed := ab_native_m_freeClosed
+@[simp] theoremₛ ab_native_closed_l : ab_native_m.FreeClosed := ab_native_m_freeClosed
 
 noncomputable def ab_kernel0_m : Formula 1 8 := lr_rel_m ab_native_m (.bound 0) (fun i => .bound i.succ)
-@[simp] theorem ab_kernel0_closed_l : ab_kernel0_m.FreeClosed := by
+@[simp] theoremₛ ab_kernel0_closed_l : ab_kernel0_m.FreeClosed := by
   balance [lr_rel_closed_l, Eq.refl, ab_native_closed_l]
 
-theorem ab_kernel0_delta_l : ab_kernel0_m.IsDelta0 := lr_rel_delta_l ab_native_m (.bound 0) (fun i => .bound i.succ)
+theoremₛ ab_kernel0_delta_l : ab_kernel0_m.IsDelta0 := lr_rel_delta_l ab_native_m (.bound 0) (fun i => .bound i.succ)
 
 variable {M : Structure.{u}} in
 set_predicate Ab_kernel_d / ab_kernel_m (X ω A P U n C T) in M :=
   ⟪lr_rel_anchor_sat_l[⟨ab_native_m,
     ab_native_closed_l⟩] (X, rowₛ[ω, A, P, U, n, C, T])⟫
 
-@[simp] theorem ab_kernel_closed_l {d} (X ω A P U n C T : Term d)
+@[simp] theoremₛ ab_kernel_closed_l {d} (X ω A P U n C T : Term d)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (hP : P.freeSupport = [])
     (hU : U.freeSupport = []) (hn : n.freeSupport = []) (hC : C.freeSupport = []) (hT : T.freeSupport = []) :
     (ab_kernel_m X ω A P U n C T).FreeClosed := by balance [ab_kernel_m_freeClosed]
 
 
-theorem ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+theoremₛ ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (ω A P U n C T : (smdl_structure_l I (R := R) source.1.2.1).Domain) :
@@ -104,12 +104,12 @@ set_predicate Ab_frame_native_d / ab_frame_m (ω cY Y v:14) in M using I satisfi
     gset_sat_l(v[8], v[9], v[8], v[1], v[11]) ∧ Fn0_d(ω, ω, v[13]) ∧
     fn_bg_sat_l(v[1], v[8], v[9], v[8], ω, v[12], v[11], v[13])⟫
 
-@[simp] theorem ab_frame_closed_l {d} (ω cY Y : Term d) (v : Fin 14 → Term d)
-    (hω : ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
+@[simp] theoremₛ ab_frame_closed_l .. (ω cY Y : Term d) (v : Fin 14 → Term d)
+    (hω) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (ab_frame_m ω cY Y v).FreeClosed := by
   simp -implicitDefEqProofs [ab_frame_m,Definitional.Formula.FreeClosed,hω,hcY,hY,hv]
 
-theorem ab_frame_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω cY Y : Term d) (v : Fin 14 → Term d) :
+theoremₛ ab_frame_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω cY Y v) :
     Formula.satisfies ρ (ab_frame_m ω cY Y v) ↔
       Ab_frame_d I (ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (fun i => (v i).eval ρ) := by
   rw [ab_frame_read_l I hE]
@@ -131,7 +131,7 @@ universe u
 noncomputable def ab_block0_m : Formula 1 5 := lr_rel_m
   (fp_at_m (𝒞 := kpair_convention_l) (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3))
   (.bound 0) (fun i => .bound i.succ)
-@[simp] theorem ab_block0_closed_l : ab_block0_m.FreeClosed :=
+@[simp] theoremₛ ab_block0_closed_l : ab_block0_m.FreeClosed :=
   lr_rel_closed_l _ (by simp -implicitDefEqProofs) _ _ rfl (fun _ => rfl)
 
 variable {M : Structure.{u}} in
@@ -139,13 +139,13 @@ set_predicate Ab_block_d / ab_block_m (X ω A m d) in M :=
   ⟪lr_rel_anchor_sat_l[⟨(fp_at_m (𝒞 := kpair_convention_l) (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)),
     by simp -implicitDefEqProofs⟩] (X, rowₛ[ω, A, m, d])⟫
 
-@[simp] theorem ab_block_closed_l {k} (X ω A m d : Term k)
+@[simp] theoremₛ ab_block_closed_l {k} (X ω A m d : Term k)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hA : A.freeSupport = [])
     (hm : m.freeSupport = []) (hd : d.freeSupport = []) : (ab_block_m X ω A m d).FreeClosed := by
   balance [ab_block_m_freeClosed]
 
 
-theorem ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+theoremₛ ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models KP)
     (ω A m d : (smdl_structure_l I (R := R) source.1.2.1).Domain) :
@@ -182,14 +182,14 @@ set_predicate Ab_task_native_d / ab_task_m (ω v:14 D m d) in M using I satisfie
     ab_block_sat_l(v[1], ω, v[4], m, d) ∧
     fp_ready_sat_l(v[7], v[10], d)⟫
 
-@[simp] theorem ab_task_closed_l {k} (ω : Term k) (v : Fin 14 → Term k) (D m d : Term k)
-    (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
-    (hD : D.freeSupport = []) (hm : m.freeSupport = []) (hd : d.freeSupport = []) :
+@[simp] theoremₛ ab_task_closed_l .. (ω) (v : Fin 14 → Term k) (D m d : Term k)
+    (hω) (hv : ∀ i, (v i).freeSupport = [])
+    (hD : D.freeSupport = []) (hm hd) :
     (ab_task_m ω v D m d).FreeClosed := by
   simp -implicitDefEqProofs [ab_task_m,Definitional.Formula.FreeClosed,hω,hv,hD,hm,hd,dense_set_m_freeClosed]
 
-theorem ab_task_sat_l (hE : Extensional M) {k} (ρ : Env M k)
-    (ω : Term k) (v : Fin 14 → Term k) (D m d : Term k) :
+theoremₛ ab_task_sat_l (hE : Extensional M) .. (ρ : Env M k)
+    (ω v D m d) :
     Formula.satisfies ρ (ab_task_m ω v D m d) ↔
       Ab_task_d I (ω.eval ρ) (fun i => (v i).eval ρ) (D.eval ρ) (m.eval ρ) (d.eval ρ) := by
   rw [ab_task_read_l I hE]
@@ -200,7 +200,7 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个帧的全部出生稠密任务都有实际背景 ω 满枚举。 -/
-theorem Ab_frame_d.tasks_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_frame_d.tasks_l {Ω cY Y} {v}
     (h : Ab_frame_d J Ω cY Y v) (hΩ : M.IsOmega Ω) :
     ∃ E e, M.mem E (v 1) ∧
       (∀ D, M.mem D E ↔ M.mem D (v 1) ∧ Dense_set_d M (v 5) (v 6) (v 5) D) ∧
@@ -232,8 +232,8 @@ theorem Ab_frame_d.tasks_l {Ω cY Y : M.Domain} {v : Fin 14 → M.Domain}
       ((h.model.dense_code_l J hZF.1 h.transitive (ZF.modelsKP native) P U P D₀).mp dense))).2.2
 
 /-- 全乘积稠密性与现有前缀泛型实际选出一个非空的后续任务。 -/
-theorem Ab_frame_d.select_l {Ω cY Y D : M.Domain} {v : Fin 14 → M.Domain}
-    (h : Ab_frame_d J Ω cY Y v) (hΩ : M.IsOmega Ω) (hD : M.mem D (v 1))
+theoremₛ Ab_frame_d.select_l {Ω cY Y D} {v}
+    (h hΩ) (hD : M.mem D (v 1))
     (dense : Dense_set_d M (v 5) (v 6) (v 5) D) :
     ∃ m d, Ab_task_d J Ω v D m d ∧ M.mem (v 7) m := by
   let N := smdl_structure_l J (R := v 2) h.model.1.2.1
@@ -290,7 +290,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (embed : Smap_d I Ω c cY X Y π)
     {ω A P T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -318,13 +318,12 @@ theorem ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω)
   have full := smem_full_l I source xt
   have hw₀ := image_omega_kp_l Subtype.val inj full native (ZF.modelsKP hZF) hw
   have eqω : ω.val = Ω := hw₀.eq_l hZF.1 hΩ
-  obtain_dep ⟨x,identity⟩ := ZF.exists_identityBijection native (kp_pair_l (ZF.modelsKP native)) ω
+  obtainₛ x, identity := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP native))
   have fx : Fn0_d ω ω x := fn0_of_function_l (ZF.modelsKP native) identity.1.1
   have ambient : Fn0_d Ω Ω x.val := by
     have fn := image_function_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full identity.1.1
     simpa only [eqω] using! fn0_of_function_l (ZF.modelsKP hZF) fn
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
-    sequence.function sequence.domain
+  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
@@ -389,7 +388,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ab_frame_d.target_l {ω cY Y S : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_frame_d.target_l {ω cY Y S} {v}
     (hw : M.IsOmega ω) (target : Smem_d I cY Y S) (yt : M.TransitiveSet Y)
     (frame : Ab_frame_d I ω cY Y v) :
     (smdl_structure_l I (R := S) target.1.2.1).Models ZF ∧ M.mem ω Y := by

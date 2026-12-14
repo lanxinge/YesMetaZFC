@@ -8,7 +8,7 @@ import YesMetaZFC.Model.SetTheory.Types.CanonicalSatisfaction
 import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 在实际极限秩层内运行原规范解码器
 
@@ -26,15 +26,15 @@ set_predicate Sc_num_local_formula_d / sc_num_local_m (Z ω a z) in M
     ⟨sc_num_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) (.newest : Term 3),
       sc_num_m_freeClosed _ _ _ rfl rfl rfl⟩] (Z, rowₛ[z,a,ω])⟫
 
-@[simp] theorem sc_num_local_closed_l {d} (Z ω a z : Term d)
+@[simp] theoremₛ sc_num_local_closed_l {d} (Z ω a z : Term d)
     (hZ : Z.freeSupport = []) (hω : ω.freeSupport = []) (ha : a.freeSupport = []) (hz : z.freeSupport = []) :
     (sc_num_local_m Z ω a z).FreeClosed := by balance [sc_num_local_m_freeClosed]
 
-theorem sc_num_local_delta_l {d} (Z ω a z : Term d) : (sc_num_local_m Z ω a z).IsDelta0 :=
+theoremₛ sc_num_local_delta_l .. (Z ω a z) : (sc_num_local_m Z ω a z).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (lr_rel_delta_l ..))
 
 /-- 对任意候选码均成立，包括无效码；没有额外解码表或源理论前提。 -/
-theorem sc_num_local_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (Z ω a z : Term d)
+theoremₛ sc_num_local_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (Z ω a z)
     {δ} (hδ : M.IsLimitOrdinal δ) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ (Z.eval ρ))
     (hω : M.IsOmega (ω.eval ρ)) (hωZ : M.mem (ω.eval ρ) (Z.eval ρ)) :
     Formula.satisfies ρ (sc_num_local_m Z ω a z) ↔
@@ -93,12 +93,12 @@ set_predicate Sc_flat_local_formula_d / sc_flat_local_m (Z ω z G n r) in M
     ⟨sc_flat_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5),
       sc_flat_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] (Z, rowₛ[r,n,G,z,ω])⟫
 
-@[simp] theorem sc_flat_local_closed_l {d} (Z ω z G n r : Term d)
+@[simp] theoremₛ sc_flat_local_closed_l {d} (Z ω z G n r : Term d)
     (hZ : Z.freeSupport = []) (hω : ω.freeSupport = []) (hz : z.freeSupport = [])
     (hG : G.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
     (sc_flat_local_m Z ω z G n r).FreeClosed := by balance [sc_flat_local_m_freeClosed]
 
-theorem sc_flat_local_delta_l {d} (Z ω z G n r : Term d) : (sc_flat_local_m Z ω z G n r).IsDelta0 :=
+theoremₛ sc_flat_local_delta_l .. (Z ω z G n r) : (sc_flat_local_m Z ω z G n r).IsDelta0 :=
   lr_rel_delta_l ..
 
 variable (hZF : M.Models ZF) {ω δ Z : M.Domain} (hω : M.IsOmega ω)
@@ -111,7 +111,7 @@ local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hδ hV)
 local_alias "L" => fp_rank_interpretation_l I hZF hω hV hωZ
 
-theorem rt_sc_flat_l (z G n r : (N).Domain) :
+theoremₛ rt_sc_flat_l (z G n r : (N).Domain) :
     Sc_flat_d J L ⟨ω, hωZ⟩ z G n r ↔ Sc_flat_d I K ω z.val G.val n.val r.val := by
   have num := rt_sc_num_l hZF hδ hV nz
   have syn := rt_sformula_l (ZF.modelsKP hZF) T nz (sc_v_pair_l (ZF.modelsKP hZF) hδ hV)
@@ -129,7 +129,7 @@ theorem rt_sc_flat_l (z G n r : (N).Domain) :
       by balance [Iff.mpr, rt_sx_program_l]⟩
 
 include hω hδ hV hωZ in
-theorem sc_flat_local_sat_l {d} (ρ : Env M d) (U w z G n r : Term d)
+theoremₛ sc_flat_local_sat_l {d} (ρ : Env M d) (U w z G n r : Term d)
     (hU : U.eval ρ = Z) (hw : w.eval ρ = ω) (hz : M.mem (z.eval ρ) Z)
     (hG : M.mem (G.eval ρ) Z) (hn : M.mem (n.eval ρ) Z) (hr : M.mem (r.eval ρ) Z) :
     Formula.satisfies ρ (sc_flat_local_m U w z G n r) ↔
@@ -166,7 +166,7 @@ noncomputable def sc_lower_s : UnarySchema 4 where
 noncomputable def sc_lower_m {d} (ω C A z f : Term d) : Formula 1 d :=
   pred_m sc_lower_s (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => ω)))) f
 
-@[simp] theorem sc_lower_closed_l {d} (ω C A z f : Term d)
+@[simp] theoremₛ sc_lower_closed_l {d} (ω C A z f : Term d)
     (hw : ω.freeSupport = []) (hc : C.freeSupport = []) (ha : A.freeSupport = [])
     (hz : z.freeSupport = []) (hf : f.freeSupport = []) : (sc_lower_m ω C A z f).FreeClosed :=
   pred_m_freeClosed sc_lower_s _ _ (Fin.cases hz (Fin.cases ha (Fin.cases hc (fun _ => hw)))) hf
@@ -179,7 +179,7 @@ local_alias "ny" => Nonempty.intro (Subtype.mk ω hωY)
 local_alias "N" => rt_model_l Y ny
 
 include hω hY in
-private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain}
+private theoremₛ sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f}
     (hC : V_d Q ξ C.val) (hξ : M.IsLimitOrdinal ξ) (hωξ : M.mem ω ξ)
     (hA : V_d Q ν A.val) (hων : M.MemberSubset ω ν) (hz : M.mem z.val ω)
     (hm : Smem_d Q c A.val R) (hf : M.IsSetFunctionFromTo Q f ω A.val)
@@ -223,9 +223,9 @@ private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain
       (read G' n' r' flat).mpr ((recode.satisfies_l Q K hZF hm model form hv hf hg agree).mp truth)⟩
 
 include hω hY in
-theorem sc_lower_source_l {d} (ρ : Env N d) (w C A z g : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {ξ ν c R f : M.Domain} (hC : V_d Q ξ (C.eval ρ).val) (hξ : M.IsLimitOrdinal ξ) (hωξ : M.mem ω ξ)
-    (hA : V_d Q ν (A.eval ρ).val) (hων : M.MemberSubset ω ν) (hz : M.mem (z.eval ρ).val ω)
+theoremₛ sc_lower_source_l {d} (ρ : Env N d) (w C A z g : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
+    {ξ ν c R f} (hC : V_d Q ξ (C.eval ρ).val) (hξ hωξ)
+    (hA : V_d Q ν (A.eval ρ).val) (hων) (hz : M.mem (z.eval ρ).val ω)
     (hm : Smem_d Q c (A.eval ρ).val R) (hf : M.IsSetFunctionFromTo Q f ω (A.eval ρ).val)
     (hg : M.IsSetFunctionFromTo K (g.eval ρ).val ω (A.eval ρ).val) (agree : Sx_graph_d Q K f (g.eval ρ).val) :
     Formula.satisfies ρ (sc_lower_m w C A z g) ↔ Sc_sat_d Q ω c (z.eval ρ).val f := by
@@ -253,10 +253,10 @@ set_predicate Tf_dom_d / tf_dom0_m (ω Z b e) in M :=
   ⟪∀ i ∈ ω, i ∈ b ↔ (∃ a ∈ Z, rd_entry0_sat_l(i, a, e))⟫
 
 
-theorem tf_dom0_delta_l {d} (ω Z b e : Term d) : (tf_dom0_m ω Z b e).IsDelta0 :=
+theoremₛ tf_dom0_delta_l {d} (ω Z b e : Term d) : (tf_dom0_m ω Z b e).IsDelta0 :=
   .forallMem _ (.iff (.mem _ _) (.existsMem _ (rd_entry0_delta_l ..)))
 
-theorem tf_dom_unique_l (hE : Extensional M) {ω Z b k e : M.Domain}
+theoremₛ tf_dom_unique_l (hE : Extensional M) {ω Z b k e}
     (hω : M.TransitiveSet ω) (hZ : M.TransitiveSet Z) (he : M.mem e Z) (hb : M.mem b ω) (hk : M.mem k ω)
     (dom : ∀ i, M.mem i k ↔ ∃ a, Rd_entry_d i a e) : Tf_dom_d ω Z b e ↔ b = k := by
   have read i : (∃ a, M.mem a Z ∧ Rd_entry_d i a e) ↔ M.mem i k :=
@@ -283,7 +283,7 @@ noncomputable def tf_query_s : UnarySchema 6 where
 noncomputable def tf_query_m {d} (ω X Z n h δ p : Term d) : Formula 1 d :=
   pred_m tf_query_s (Fin.cases δ (Fin.cases h (Fin.cases n (Fin.cases Z (Fin.cases X (fun _ => ω)))))) p
 
-@[simp] theorem tf_query_closed_l {d} (ω X Z n h δ p : Term d)
+@[simp] theoremₛ tf_query_closed_l {d} (ω X Z n h δ p : Term d)
     (hω : ω.freeSupport = []) (hX : X.freeSupport = []) (hZ : Z.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (hδ : δ.freeSupport = []) (hp : p.freeSupport = []) :
     (tf_query_m ω X Z n h δ p).FreeClosed :=
@@ -299,10 +299,10 @@ local_alias "N" => rt_model_l Y nz
 local_alias "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 
 include hω hW in
-private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
+private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
     (hV : V_d Q ν A.val) (hων : M.MemberSubset ω ν)
     (hZ : V_d Q ξ B.val) (hξ : M.IsLimitOrdinal ξ) (hωξ : M.mem ω ξ)
-    {c R s U D : M.Domain} (hm : Smem_d Q c A.val R) (hn : M.mem n.val ω)
+    {c R s U D} (hm : Smem_d Q c A.val R) (hn : M.mem n.val ω)
     (tuple : Fn0_d n.val A.val s) (point : M.mem δ.val A.val) (constants : M.MemberSubset U A.val)
     (pool : Tt_pool_d Q ω n.val U D) (hp : M.mem p.val D) (hpZ : M.mem p.val B.val)
     (agree : Sx_graph_d Q K s h.val) :
@@ -367,10 +367,10 @@ private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
       (prev z b e g' hz₀ hg fg).mpr (query.mp truth)⟩
 
 include hω hW in
-theorem tf_query_source_l {d} (ρ : Env N d) (w A B n h δ p : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {ν ξ : M.Domain} (hV : V_d Q ν (A.eval ρ).val) (hων : M.MemberSubset ω ν)
-    (hZ : V_d Q ξ (B.eval ρ).val) (hξ : M.IsLimitOrdinal ξ) (hωξ : M.mem ω ξ)
-    {c R s U D : M.Domain} (hm : Smem_d Q c (A.eval ρ).val R) (hn : M.mem (n.eval ρ).val ω)
+theoremₛ tf_query_source_l {d} (ρ : Env N d) (w A B n h δ p : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
+    {ν ξ} (hV : V_d Q ν (A.eval ρ).val) (hων)
+    (hZ : V_d Q ξ (B.eval ρ).val) (hξ hωξ)
+    {c R s U D} (hm : Smem_d Q c (A.eval ρ).val R) (hn : M.mem (n.eval ρ).val ω)
     (tuple : Fn0_d (n.eval ρ).val (A.eval ρ).val s) (point : M.mem (δ.eval ρ).val (A.eval ρ).val)
     (constants : M.MemberSubset U (A.eval ρ).val) (pool : Tt_pool_d Q ω (n.eval ρ).val U D)
     (hp : M.mem (p.eval ρ).val D) (hpZ : M.mem (p.eval ρ).val (B.eval ρ).val)
@@ -410,12 +410,12 @@ noncomputable def tf_prev_s : UnarySchema 4 where
 noncomputable def tf_prev_m {d} (ω δ n h p : Term d) : Formula 1 d :=
   pred_m tf_prev_s (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ω)))) p
 
-@[simp] theorem tf_prev_closed_l {d} (ω δ n h p : Term d)
+@[simp] theoremₛ tf_prev_closed_l {d} (ω δ n h p : Term d)
     (hω : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hn : n.freeSupport = [])
     (hh : h.freeSupport = []) (hp : p.freeSupport = []) : (tf_prev_m ω δ n h p).FreeClosed :=
   pred_m_freeClosed tf_prev_s _ _ (Fin.cases hh (Fin.cases hn (Fin.cases hδ (fun _ => hω)))) hp
 
-theorem tf_prev_read_l {d} (ρ : Env M d) (ω δ n h p : Term d) :
+theoremₛ tf_prev_read_l .. (ρ : Env M d) (ω δ n h p) :
     Formula.satisfies ρ (tf_prev_m ω δ n h p) ↔
       tf_prev_s.denote
         ⟨Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (fun _ => ω.eval ρ))),
@@ -437,7 +437,7 @@ local_alias "N" => rt_model_l Y nz
 local_alias "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 
 include hω hV hW hs in
-private theorem tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D : M.Domain}
+private theoremₛ tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D}
     (hZ : V_d Q δ.val Z) (hδ : M.IsLimitOrdinal δ.val) (hωδ : M.mem ω δ.val)
     (hm : Smem_d Q c X R) (hn : M.mem n.val ω) (tuple : Fn0_d n.val X s)
     (point : M.mem δ.val X) (constants : M.MemberSubset U X)
@@ -474,11 +474,11 @@ private theorem tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D : M.Domain
         hV hων hZ hδ hωδ hm hn tuple point constants pool hp hpZ agree).mpr truth⟩
 
 include hω hV hW hs in
-theorem tf_prev_source_l {d} (ρ : Env N d) (w δ n h p : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {Z c R s U D : M.Domain} (hZ : V_d Q (δ.eval ρ).val Z)
+theoremₛ tf_prev_source_l {d} (ρ : Env N d) (w δ n h p : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
+    {Z c R s U D} (hZ : V_d Q (δ.eval ρ).val Z)
     (hδ : M.IsLimitOrdinal (δ.eval ρ).val) (hωδ : M.mem ω (δ.eval ρ).val)
-    (hm : Smem_d Q c X R) (hn : M.mem (n.eval ρ).val ω) (tuple : Fn0_d (n.eval ρ).val X s)
-    (point : M.mem (δ.eval ρ).val X) (constants : M.MemberSubset U X)
+    (hm) (hn : M.mem (n.eval ρ).val ω) (tuple : Fn0_d (n.eval ρ).val X s)
+    (point : M.mem (δ.eval ρ).val X) (constants)
     (pool : Tt_pool_d Q ω (n.eval ρ).val U D) (hp : M.mem (p.eval ρ).val D) (hpZ : M.mem (p.eval ρ).val Z)
     (agree : Sx_graph_d Q K s (h.eval ρ).val) : Formula.satisfies ρ (tf_prev_m w δ n h p) ↔
       Tt_query_d Q ω c (n.eval ρ).val s (δ.eval ρ).val (p.eval ρ).val := by
@@ -497,13 +497,10 @@ set_predicate Tf_type_formula_d / tf_type_m (ω δ n h D t) in M :=
   ⟪t ⊆ D ∧ (∀ p ∈ D, p ∈ t ↔ tf_prev_read_l(ω, δ, n, h, p))⟫
 
 include hω hV hW hs in
-theorem tf_type_source_l {d} (ρ : Env N d) (w δ n h D t : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {Z c R s U : M.Domain} (hZ : V_d Q (δ.eval ρ).val Z)
-    (hδ : M.IsLimitOrdinal (δ.eval ρ).val) (hωδ : M.mem ω (δ.eval ρ).val)
-    (hm : Smem_d Q c X R) (hn : M.mem (n.eval ρ).val ω) (tuple : Fn0_d (n.eval ρ).val X s)
-    (point : M.mem (δ.eval ρ).val X) (constants : M.MemberSubset U X)
+theoremₛ tf_type_source_l {d} (ρ) (w δ n h D t : Term d) (hw)
+    {Z c R s U} (hZ hδ hωδ hm hn tuple point constants)
     (pool : Tt_pool_d Q ω (n.eval ρ).val U (D.eval ρ).val) (hD : M.mem (D.eval ρ).val Z)
-    (agree : Sx_graph_d Q K s (h.eval ρ).val) : Formula.satisfies ρ (tf_type_m w δ n h D t) ↔
+    (agree) : Formula.satisfies ρ (tf_type_m w δ n h D t) ↔
       Tt_truth_d Q ω c (n.eval ρ).val s (δ.eval ρ).val (D.eval ρ).val (t.eval ρ).val := by
   have read (p : (N).Domain) (hp : M.mem p.val (D.eval ρ).val) :
       Formula.satisfies (ρ.push p) (tf_prev_m w.weaken δ.weaken n.weaken h.weaken .newest) ↔

@@ -13,7 +13,7 @@ set_predicate Cl_paired_in_d / cl_paired_in_m (Y κ j A B) in M using K :=
   ⟪∃ γ ∈ Y, ∃ π ∈ Y, ∃ D ∈ Y, ∃ U ∈ Y, ∃ V ∈ Y, ∃ W ∈ Y,
     Cl_paired_cert0_d(κ,j,A,B,γ,π,D,U,V,W)⟫
 
-theorem cl_paired_in_delta_l {n} (Y κ j A B : Term n) : (cl_paired_in_m Y κ j A B).IsDelta0 :=
+theoremₛ cl_paired_in_delta_l {n} (Y κ j A B : Term n) : (cl_paired_in_m Y κ j A B).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (cl_paired_cert0_delta_l ..))))))
 
 variable (CM : M.Models ZFC)
@@ -22,7 +22,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 以配对 NS 历史运行原条件工厂，同一末箭头见证严格加强与规范函数比较。 -/
-theorem cl_pmax_paired_prepare_l {ω Ω Λ m B₀ K₀ A z p U V W : M.Domain}
+theoremₛ cl_pmax_paired_prepare_l {ω Ω Λ m B₀ K₀ A z p U V W}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)

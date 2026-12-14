@@ -21,7 +21,7 @@ set_predicate Il_pair_rows_native_d / il_pair_rows_m (B Q G Q' G' A F) in M usin
       ∀ x y a b, esp_entry(x, y, g) → esp_entry(x, a, f) → esp_entry(a, b, h) → esp_entry(y, b, f'))⟫
 
 /-- 一阶公式完整读取比较图的满像、成员保持与全部交换律。 -/
-theorem il_pair_rows_sat_l {n} (ρ : Env M n) (B Q G Q' G' A F : Term n) :
+theoremₛ il_pair_rows_sat_l {n} (ρ : Env M n) (B Q G Q' G' A F : Term n) :
     Formula.satisfies ρ (il_pair_rows_m B Q G Q' G' A F) ↔
       Il_pair_rows_d I (B.eval ρ) (Q.eval ρ) (G.eval ρ) (Q'.eval ρ) (G'.eval ρ) (A.eval ρ) (F.eval ρ) := by
   rw [il_pair_rows_read_l Z]
@@ -68,14 +68,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "ι" => Fin.natAdd (m := 6) 2
 
 /-- 条目逐项保留蕴含原表的实际集合包含。 -/
-theorem il_table_subset_l {V W : M.Domain} (vf : M.IsSetRelation I V)
+theoremₛ il_table_subset_l {V W} (vf : M.IsSetRelation I V)
     (keep : ∀ i a, Rd_entry_d i a V → Rd_entry_d i a W) : M.MemberSubset V W := by
   intro p hp
   obtain_dep ⟨i,a,ia⟩ := vf p hp
   obtain_dep ⟨q,qa,hq⟩ := keep i a ⟨p,ia,hp⟩
   exact kpair_unique_l M Z.1 qa ia ▸ hq
 
-theorem il_arrow_table_subset_l {α T V W : M.Domain} (order : It_order_d α T)
+theoremₛ il_arrow_table_subset_l {α T V W} (order : It_order_d α T)
     (vf : M.IsSetFunction I V) (vd : M.IsDomainOf I T V)
     (keep : ∀ i j a, It_map_d V i j a → It_map_d W i j a) : M.MemberSubset V W :=
   il_table_subset_l Z vf.1 (fun p a pa => by
@@ -84,7 +84,7 @@ theorem il_arrow_table_subset_l {α T V W : M.Domain} (order : It_order_d α T)
     exact kpair_unique_l M Z.1 qj ij ▸ qa)
 
 /-- 对实际共尾相容前缀集取并。六张表逐项取并，每份前缀在旧指标和旧箭头上精确恢复。 -/
-theorem il_frames_union_l {ω α T C : M.Domain} (order : It_order_d α T) (h : Il_frames_d I ω α T C) :
+theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
     ∃ U : Fin 6 → M.Domain, It_diagram_d I ω α T (U 0) (U 1) ∧ It_diagram_d I ω α T (U 2) (U 3) ∧
       Il_pair_rows_d I α (U 0) (U 1) (U 2) (U 3) (U 4) (U 5) ∧
       (∀ a x, M.mem x (U a) ↔ Il_column_member_d a C x) ∧
@@ -97,11 +97,8 @@ theorem il_frames_union_l {ω α T C : M.Domain} (order : It_order_d α T) (h : 
           (It_map_d (U 1) i j f ↔ It_map_d (v 3) i j f) ∧ (It_map_d (U 3) i j f ↔ It_map_d (v 5) i j f) := by
   obtain_dep ⟨B,bt,hC,_⟩ := ZF.tc_exists_l I Z C
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Il_column_member_d a C x := by
-    let φ : UnarySchema 1 := {code := closedₛ il_column_member_m a (.bound 1) .newest}
-    let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-    obtain_dep ⟨U,us⟩ := ZF.separation_exists_d Z φ ρ B
-    have sem x : φ.denote ρ x ↔ Il_column_member_d a C x := readₛ il_column_member_sat_l a (hE := Z.1) ..
-    refine ⟨U,fun x => (us x).trans ((and_congr_right fun _ => sem x).trans ⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
+    obtainₛ U, us := ⟪x ∈ B | Il_column_member_d[a] (C, x)⟫
+    refine ⟨U,fun x => (us x).trans (⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     obtain_dep ⟨v,r,hr,code,hx⟩ := q
     balance [bt, Rt_tuple_d.members_l]
   obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect

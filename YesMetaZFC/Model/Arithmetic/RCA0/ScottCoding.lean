@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable def packed_l (a : Nat) : Nat :=
   pair_l a.log2 (pack_l (fun i => (a.testBit (a.log2-(i+1))).toNat) a.log2)
 
-theorem packed_rec_m : Rec_d packed_l := by
+theoremₛ packed_rec_m : Rec_d packed_l := by
   have a : Rec_d fst_l := .prim_m .left
   have i : Rec_d snd_l := .prim_m .right
   have k := (Rec_d.log2_m.comp_m a).sub_m (i.add_m (.const_m 1))
@@ -25,7 +25,7 @@ theorem packed_rec_m : Rec_d packed_l := by
   simp only [fst_pair_l, snd_pair_l, id_eq] at p
   exact Rec_d.log2_m.pair_m p
 
-theorem packed_word_m (f : Nat → Bool) (n : Nat) : packed_l (word_l f n) = bits_code_l (path_l f n) := by
+theoremₛ packed_word_m (f : Nat → Bool) (n : Nat) : packed_l (word_l f n) = bits_code_l (path_l f n) := by
   simp only [packed_l, word_height_m, bits_code_l, path_length]
   apply congrArg (pair_l n)
   apply pack_congr_m
@@ -37,7 +37,7 @@ theorem packed_word_m (f : Nat → Bool) (n : Nat) : packed_l (word_l f n) = bit
 noncomputable def read_heap_l (z k : Nat) : Nat :=
   word_l (fun i => decide (entry_l (snd_l z) i = 1)) k
 
-theorem read_heap_prim_m : primitive_l (fun z => read_heap_l (fst_l z) (snd_l z)) := by
+theoremₛ read_heap_prim_m : primitive_l (fun z => read_heap_l (fst_l z) (snd_l z)) := by
   let g (z : Nat) := let a := snd_l (snd_l z)
                      a+a + (if entry_l (snd_l (fst_l z)) (fst_l (snd_l z)) = 1 then 1 else 0)
   have a := primitive_l.snd_m primitive_l.right
@@ -52,7 +52,7 @@ theorem read_heap_prim_m : primitive_l (fun z => read_heap_l (fst_l z) (snd_l z)
       by_cases h : entry_l (snd_l z) k = 1 <;> simp [h]
   simpa only [eq] using primitive_l.fold_m (primitive_l.const_m 1) hg primitive_l.left primitive_l.right
 
-theorem read_heap_word_m (f : Nat → Bool) {k n : Nat} (h : k ≤ n) :
+theoremₛ read_heap_word_m (f) {k n} (h : k ≤ n) :
     read_heap_l (bits_code_l (path_l f n)) k = word_l f k := by
   apply word_congr_m
   intro i hi
@@ -64,7 +64,7 @@ theorem read_heap_word_m (f : Nat → Bool) {k n : Nat} (h : k ≤ n) :
 noncomputable def checked_l (X : Nat → Bool) (z : Nat) : Bool :=
   decide (all_l (fun t => Oracle.bit_l X (read_heap_l (fst_l t) (snd_l t))) z (fst_l z+1) = 1)
 
-theorem checked_rec_m (X : Nat → Bool) : Oracle.Rec_d X (Oracle.bit_l (checked_l X)) := by
+theoremₛ checked_rec_m (X : Nat → Bool) : Oracle.Rec_d X (Oracle.bit_l (checked_l X)) := by
   have check := (Oracle.Prim.bit (X := X)).comp (.pure read_heap_prim_m)
   have h := (check.all_m (.pure primitive_l.id_m) (.pure (primitive_l.next_m .left))).eq_m
     (.pure (primitive_l.const_m 1))
@@ -76,7 +76,7 @@ theorem checked_rec_m (X : Nat → Bool) : Oracle.Rec_d X (Oracle.bit_l (checked
     by_cases h : v=1 <;> simp [h]
   exact ((congrArg (Oracle.Prim X) eq).mp h).rec_m
 
-theorem checked_path_m (X f : Nat → Bool) (n : Nat) :
+theoremₛ checked_path_m (X f n) :
     checked_l X (bits_code_l (path_l f n)) = true ↔ ∀ k ≤ n, X (word_l f k) = true := by
   have len : fst_l (bits_code_l (path_l f n)) = n := by simp [bits_code_l]
   simp only [checked_l, decide_eq_true_eq, len, all_iff_l, fst_pair_l, snd_pair_l, Nat.lt_succ_iff]
@@ -87,14 +87,14 @@ theorem checked_path_m (X f : Nat → Bool) (n : Nat) :
   rw [read_heap_word_m f hk]
   simp [Oracle.bit_l]
 
-theorem list_path_m (l : List Bool) : ∃ f : Nat → Bool, l = path_l f l.length := by
+theoremₛ list_path_m (l : List Bool) : ∃ f : Nat → Bool, l = path_l f l.length := by
   refine ⟨fun i => l[i]?.getD false, ?_⟩
   apply List.ext_getElem
   · simp
   · intro i hi hj
     simp only [path_bit, List.getElem?_eq_getElem hi, Option.getD_some]
 
-theorem checked_prefix_m (X : Nat → Bool) (l : List Bool)
+theoremₛ checked_prefix_m (X l)
     (h : checked_l X (bits_code_l l) = true) (k : Nat) :
     checked_l X (bits_code_l (l.take k)) = true := by
   obtain ⟨f, ef⟩ := list_path_m l

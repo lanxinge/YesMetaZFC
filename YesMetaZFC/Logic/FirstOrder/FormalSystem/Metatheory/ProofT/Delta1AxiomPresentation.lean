@@ -55,15 +55,14 @@ noncomputable def union {Trepresent T U : SetTheory}
     · exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.assumption List.mem_cons_self)
         (FirstOrder.Derives.context_weaken_cons (FirstOrder.Derives.context_weaken_cons (right.condition_negative hRight)))
 
-theorem condition_sigma1 {Trepresent Taxes : SetTheory} (P : Delta1AxiomPresentation Trepresent Taxes)
-    {bound free : SetContext} (packet output : SetTerm bound free) :
+theoremₛ condition_sigma1 {Trepresent Taxes} (P : Delta1AxiomPresentation Trepresent Taxes)
+    {bound free} (packet output : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound (P.condition packet output) := (P.delta0 packet output).to_sigma1
 
-theorem condition_pi1 {Trepresent Taxes : SetTheory} (P : Delta1AxiomPresentation Trepresent Taxes)
-    {bound free : SetContext} (packet output : SetTerm bound free) :
+theoremₛ condition_pi1 .. (P) (packet output) :
     Formula.IsPi1 set_levy_bound (P.condition packet output) := (P.delta0 packet output).to_pi1
 
-theorem member_iff_checked {Trepresent Taxes : SetTheory} (P : Delta1AxiomPresentation Trepresent Taxes)
+theoremₛ member_iff_checked .. (P)
     (formula : SetSentence) : Taxes formula ↔ ∃ packet, P.checked packet formula = true :=
   ⟨P.checked_complete, fun ⟨_, h⟩ => P.checked_sound h⟩
 end Delta1AxiomPresentation

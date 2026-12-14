@@ -28,7 +28,7 @@ noncomputable def Ft_ordinal_d (β : M.Domain) (q : (N).Domain) : Prop := M.IsOr
 include hω hV carrier order generic
 
 /-- 已有支撑内的真实序型代表，逐点值是地面交迹的实际序型。 -/
-theorem ft_ordinal_rep_l {A Y β : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
+theoremₛ ft_ordinal_rep_l {A Y β} (hA : G A) (hY : M.IsUnionOf Y A)
     (hβ : M.IsOrdinal β) (sub : M.MemberSubset β Y) : ∃ t : Ft_rep_m I G,
     t.condition = A ∧
     (∀ z α, M.PairMember I z α t.graph ↔ M.mem z A ∧ Fo_trace_d β z α) ∧
@@ -56,7 +56,7 @@ theorem ft_ordinal_rep_l {A Y β : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   exact_pack ⟨t, rfl, graph, hβ, s, seed, by balance [Iff.mp, fo_type_sat_l, NZ.1]⟩
 
 /-- 任意给定的真实序型图都表示同一低序数副本，规范表可直接调用。 -/
-theorem ft_ordinal_trace_l {β : M.Domain} {t : Ft_rep_m I G} (hβ : M.IsOrdinal β)
+theoremₛ ft_ordinal_trace_l .. {t} (hβ)
     (sub : M.MemberSubset β t.support)
     (graph : ∀ z α, M.PairMember I z α t.graph ↔ M.mem z t.condition ∧ Fo_trace_d β z α) :
     Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic t) := by
@@ -72,7 +72,7 @@ theorem ft_ordinal_trace_l {β : M.Domain} {t : Ft_rep_m I G} (hβ : M.IsOrdinal
   exact ((ft_class_eq_l Z order generic t u).mpr eq).symm ▸ copy
 
 /-- 每个严格低于塔高的序数都有实际副本。 -/
-theorem ft_ordinal_total_l (hδ : M.IsLimitOrdinal δ) {β : M.Domain} (hβ : M.mem β δ) :
+theoremₛ ft_ordinal_total_l (hδ : M.IsLimitOrdinal δ) {β} (hβ : M.mem β δ) :
     ∃ q : (N).Domain, Ft_ordinal_d hZFC order generic β q := by
   obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic
     (ZF.v_ordinal_mem_l I Z hV hβ)
@@ -80,7 +80,7 @@ theorem ft_ordinal_total_l (hδ : M.IsLimitOrdinal δ) {β : M.Domain} (hβ : M.
   exact ⟨ft_class_l Z order generic t, copy⟩
 
 /-- 同一地面序数的所有支撑与所有实际坍塌给出同一个商对象。 -/
-theorem ft_ordinal_unique_l {β : M.Domain} {q r : (N).Domain}
+theoremₛ ft_ordinal_unique_l {β} {q r}
     (h : Ft_ordinal_d hZFC order generic β q) (k : Ft_ordinal_d hZFC order generic β r) : q = r := by
   obtain_dep ⟨_, s, seedS, typeS⟩ := h
   obtain_dep ⟨_, t, seedT, typeT⟩ := k
@@ -90,7 +90,7 @@ theorem ft_ordinal_unique_l {β : M.Domain} {q r : (N).Domain}
   exact (eq ▸ typeS).unique_l NZ typeT
 
 /-- 种子坍塌图在 J(α) 处的实际值，就是 α 的规范副本。 -/
-theorem ft_ordinal_value_l {α β : M.Domain} {s : Ft_rep_m I G} {q F p r : (N).Domain}
+theoremₛ ft_ordinal_value_l {α β : M.Domain} {s : Ft_rep_m I G} {q F p r : (N).Domain}
     (hβ : M.IsOrdinal β) (seed : Ft_seed_d I β s) (ordinal : (N).IsOrdinal q)
     (iso : Mc_iso_d (M := N) (ft_class_l Z order generic s) q F)
     (hα : M.mem α β) (image : Ft_image_d Z order generic α p) (edge : Rd_entry_d (M := N) p r F) :
@@ -112,7 +112,7 @@ theorem ft_ordinal_value_l {α β : M.Domain} {s : Ft_rep_m I G} {q F p r : (N).
   exact_pack ⟨hβ.mem hα, t, seedT, ordinal.mem (iso.function.bound_l edge).2, f, hf⟩
 
 /-- 副本的全部前驱恰为严格较小地面序数的副本，没有额外前驱。 -/
-theorem ft_ordinal_pred_l {β : M.Domain} {q : (N).Domain}
+theoremₛ ft_ordinal_pred_l {β} {q}
     (copy : Ft_ordinal_d hZFC order generic β q) (r : (N).Domain) :
     (N).mem r q ↔ ∃ α, M.mem α β ∧ Ft_ordinal_d hZFC order generic α r := by
   obtain_dep ⟨hβ, s, seed, ordinal, F, iso⟩ := copy
@@ -130,7 +130,7 @@ theorem ft_ordinal_pred_l {β : M.Domain} {q : (N).Domain}
     exact ft_ordinal_unique_l hZFC hω hV carrier order generic copyV copyα ▸ hv
 
 /-- 不同地面序数不能具有同一个副本；这里只用商模型的内部基础公理。 -/
-theorem ft_ordinal_injective_l {α β : M.Domain} {q : (N).Domain}
+theoremₛ ft_ordinal_injective_l {α β} {q}
     (ha : Ft_ordinal_d hZFC order generic α q) (hb : Ft_ordinal_d hZFC order generic β q) : α = β := by
   rcases Structure.IsOrdinal.trichotomy Z.1 ha.1 hb.1
       (KP.difference_exists_d (ZF.modelsKP Z)) (KP.intersection_exists_d (ZF.modelsKP Z) α β) with eq | lt | gt
@@ -140,8 +140,8 @@ theorem ft_ordinal_injective_l {α β : M.Domain} {q : (N).Domain}
   · exact (KP.mem_irrefl_d (ZF.modelsKP NZ) q
       ((ft_ordinal_pred_l hZFC hω hV carrier order generic ha q).mpr ⟨β, gt, hb⟩)).elim
 
-theorem ft_ordinal_member_l {α β : M.Domain} {p q : (N).Domain}
-    (ha : Ft_ordinal_d hZFC order generic α p) (hb : Ft_ordinal_d hZFC order generic β q) :
+theoremₛ ft_ordinal_member_l {α β} {p q}
+    (ha : Ft_ordinal_d hZFC order generic α p) (hb) :
     (N).mem p q ↔ M.mem α β := by
   constructor
   · intro hpq

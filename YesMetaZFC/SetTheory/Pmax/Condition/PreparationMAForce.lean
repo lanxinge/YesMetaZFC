@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 /-- 原句直接用准备扩张中 ω 和 ω₁ 的实际检查值。 -/
 noncomputable abbrev co_prepared_ma_m : Formula 1 2 := co_ma_le_m (.bound 0) (.bound 1)
 
-theorem co_prepared_ma_closed_l : co_prepared_ma_m.FreeClosed := co_ma_le_m_freeClosed _ _ rfl rfl
+theoremₛ co_prepared_ma_closed_l : co_prepared_ma_m.FreeClosed := co_ma_le_m_freeClosed _ _ rfl rfl
 
 section
 variable (I₀ : kpair_convention_l.Interpretation M)
@@ -32,9 +32,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- §7 的实际二步偏序在原 Hχ 中强迫 MA。反射保留同一尾项证书，
     并在同一个实际泛型下把全部原片段名称值识别为扩张的 Hχ。 -/
-theorem co_preparation_ma_force_l {η χ H c S : M.Domain} (reg : M.IsRegularCardinal I χ)
+theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I χ)
     (hH : H_d I χ H) (src : Smem_d I c H S)
-    {Q R b : (smdl_structure_l I (R := S) src.1.2.1).Domain}
+    {Q R b}
     (v : Fin 2 → (smdl_structure_l I (R := S) src.1.2.1).Domain)
     (hw : M.IsOmega (v 0).val) (wχ : M.mem (v 0).val χ)
     (O : Cond_order_d M Q.val R.val Q.val) (data : Co_levy_ma_order_d I (v 0).val (v 1).val η Q.val R.val)

@@ -23,8 +23,8 @@ noncomputable def postcompose
   fun entry => (substitution entry).substituteMapped b f
 
 /-- 空槽位映射经任何项变换仍为空映射。 -/
-theorem map_empty
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+theoremₛ map_empty
+    {sourceBound sourceFree targetBound targetFree}
     (b : VariableSubstitution σ sourceBound targetBound targetFree)
     (f : VariableSubstitution σ sourceFree targetBound targetFree) :
     (postcompose b f empty : VariableSubstitution σ [] targetBound targetFree) =
@@ -33,12 +33,11 @@ theorem map_empty
   exact nomatch entry
 
 /-- 替换复合沿类型化槽位列逐项分配，参数个数任意。 -/
-theorem map_cons
-    {slots sourceBound sourceFree targetBound targetFree : SortContext σ}
-    {sort : σ.SortSymbol} (head : Term σ sourceBound sourceFree sort)
+theoremₛ map_cons
+    {slots sourceBound sourceFree targetBound targetFree}
+    {sort} (head : Term σ sourceBound sourceFree sort)
     (tail : VariableSubstitution σ slots sourceBound sourceFree)
-    (b : VariableSubstitution σ sourceBound targetBound targetFree)
-    (f : VariableSubstitution σ sourceFree targetBound targetFree) :
+    (b f) :
     (postcompose b f (cons head tail) : VariableSubstitution σ (sort :: slots) targetBound targetFree) =
       (cons (head.substituteMapped b f) (postcompose b f tail) :
           VariableSubstitution σ (sort :: slots) targetBound targetFree) := by
@@ -48,7 +47,7 @@ theorem map_cons
 end VariableSubstitution
 
 /-- 弱化后再替换，只读取替换映射的尾部，允许同时改变 bound 上下文。 -/
-theorem Term.substituteMapped_weakenFree_tail
+theoremₛ Term.substituteMapped_weakenFree_tail
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (introduced : σ.SortSymbol)
     (b : VariableSubstitution σ sourceBound targetBound targetFree)
@@ -62,12 +61,10 @@ theorem Term.substituteMapped_weakenFree_tail
   rfl
 
 /-- 参数列弱化后再替换，同样只读取自由替换的尾部。 -/
-theorem Arguments.substituteMapped_weakenFree_tail
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
-    (b : VariableSubstitution σ sourceBound targetBound targetFree)
-    (f : VariableSubstitution σ (introduced :: sourceFree) targetBound targetFree)
-    {sorts : List σ.SortSymbol} (arguments : Arguments σ sourceBound sourceFree sorts) :
+theoremₛ Arguments.substituteMapped_weakenFree_tail
+    ..
+    (introduced b f)
+    {sorts} (arguments : Arguments σ sourceBound sourceFree sorts) :
     (arguments.weakenFree introduced).substituteMapped b f =
       arguments.substituteMapped b (fun entry => f (.there entry)) := by
   change (arguments.renameMapped VariableRenaming.id
@@ -76,11 +73,9 @@ theorem Arguments.substituteMapped_weakenFree_tail
   rfl
 
 /-- 公式自由弱化后再替换，只保留自由映射的尾部；bound 映射任意。 -/
-theorem Formula.substituteMapped_weakenFree_tail
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
-    (b : VariableSubstitution σ sourceBound targetBound targetFree)
-    (f : VariableSubstitution σ (introduced :: sourceFree) targetBound targetFree)
+theoremₛ Formula.substituteMapped_weakenFree_tail
+    ..
+    (introduced b f)
     (body : Formula σ sourceBound sourceFree) :
     (body.weakenFree introduced).substituteMapped b f =
       body.substituteMapped b (fun entry => f (.there entry)) := by
@@ -89,12 +84,12 @@ theorem Formula.substituteMapped_weakenFree_tail
   rfl
 
 /-- bound 弱化与替换复合时忽略新槽，允许同时改变 free 上下文。 -/
-theorem Term.substituteMapped_weakenBound_tail
+theoremₛ Term.substituteMapped_weakenBound_tail
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (introduced : σ.SortSymbol)
+    (introduced)
     (b : VariableSubstitution σ (introduced :: sourceBound) targetBound targetFree)
     (f : VariableSubstitution σ sourceFree targetBound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    {sort : σ.SortSymbol} (term) :
     (term.weakenBound introduced).substituteMapped b f =
       term.substituteMapped (fun entry => b (.there entry)) f := by
   change (term.renameMapped (VariableRenaming.weaken introduced)
@@ -103,8 +98,8 @@ theorem Term.substituteMapped_weakenBound_tail
   rfl
 
 /-- 没有自由槽的项不受自由变量替换影响。 -/
-theorem Term.substituteMapped_emptyFree
-    {bound : SortContext σ} {sort : σ.SortSymbol}
+theoremₛ Term.substituteMapped_emptyFree
+    {bound} {sort}
     (f : VariableSubstitution σ [] bound []) (term : Term σ bound [] sort) :
     term.substituteMapped VariableSubstitution.boundId f = term := by
   refine Eq.trans ?_ (Term.substituteMapped_id term)
@@ -113,8 +108,8 @@ theorem Term.substituteMapped_emptyFree
   exact nomatch entry
 
 /-- 多次自由替换先复合槽位，公式结构只遍历一次。 -/
-theorem Formula.substituteFree_comp
-    {bound sourceFree middleFree targetFree : SortContext σ}
+theoremₛ Formula.substituteFree_comp
+    {bound sourceFree middleFree targetFree}
     (outer : VariableSubstitution σ middleFree bound targetFree)
     (inner : VariableSubstitution σ sourceFree bound middleFree)
     (body : Formula σ bound sourceFree) :
@@ -177,20 +172,20 @@ dsimproc [subst_free] substFreeInstFreeTop (VariableSubstitution.instantiateFree
 
 end
 
-@[subst_free] theorem freeId_apply_m {bound free : SortContext σ} {sort : σ.SortSymbol}
+@[subst_free] theoremₛ freeId_apply_m {bound free : SortContext σ} {sort : σ.SortSymbol}
     (entry : Variable free sort) :
     (freeId : VariableSubstitution σ free bound free) entry = .fvar entry := rfl
 
-@[subst_free] theorem weakenBound_empty_m {bound free : SortContext σ}
-    (introduced : σ.SortSymbol) :
+@[subst_free] theoremₛ weakenBound_empty_m {bound free : SortContext σ}
+    (introduced) :
     (weakenBound introduced (empty : VariableSubstitution σ [] bound free) :
       VariableSubstitution σ [] (introduced :: bound) free) =
       (empty : VariableSubstitution σ [] (introduced :: bound) free) := by
   funext sort entry
   exact nomatch entry
 
-@[subst_free] theorem weakenBound_cons_m {source bound free : SortContext σ}
-    {sort : σ.SortSymbol} (introduced : σ.SortSymbol)
+@[subst_free] theoremₛ weakenBound_cons_m {source bound free}
+    {sort} (introduced)
     (head : Term σ bound free sort) (tail : VariableSubstitution σ source bound free) :
     (weakenBound introduced (cons head tail) :
       VariableSubstitution σ (sort :: source) (introduced :: bound) free) =
@@ -199,8 +194,8 @@ end
   funext resultSort entry
   cases entry <;> rfl
 
-@[subst_free] theorem weakenBound_freeId_m {bound free : SortContext σ}
-    (introduced : σ.SortSymbol) :
+@[subst_free] theoremₛ weakenBound_freeId_m {bound free : SortContext σ}
+    (introduced) :
     (weakenBound introduced (freeId : VariableSubstitution σ free bound free) :
       VariableSubstitution σ free (introduced :: bound) free) =
       (freeId : VariableSubstitution σ free (introduced :: bound) free) := rfl
@@ -209,153 +204,146 @@ attribute [subst_free] weakenBound_liftFree
 
 end VariableSubstitution
 
-@[subst_free] theorem Term.substituteFree_bvar_m {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) {sort : σ.SortSymbol}
+@[subst_free] theoremₛ Term.substituteFree_bvar_m {bound sourceFree targetFree}
+    (τ : VariableSubstitution σ sourceFree bound targetFree) {sort}
     (entry : Variable bound sort) :
     (Term.bvar entry).substituteFree τ = .bvar entry := rfl
 
-@[subst_free] theorem Term.substituteFree_fvar_m {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) {sort : σ.SortSymbol}
+@[subst_free] theoremₛ Term.substituteFree_fvar_m ..
+    (τ) {sort}
     (entry : Variable sourceFree sort) :
     (Term.fvar entry).substituteFree τ = τ entry := rfl
 
-@[subst_free] theorem Term.substituteFree_newestFree_m
+@[subst_free] theoremₛ Term.substituteFree_newestFree_m
     {bound sourceFree targetFree : SortContext σ} {sort : σ.SortSymbol}
     (τ : VariableSubstitution σ (sort :: sourceFree) bound targetFree) :
     (Term.newestFree sort).substituteFree τ = τ .here := rfl
 
-@[subst_free] theorem Term.substituteFree_app_m {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) (function : σ.FuncSymbol)
+@[subst_free] theoremₛ Term.substituteFree_app_m {bound sourceFree targetFree}
+    (τ) (function : σ.FuncSymbol)
     (arguments : Arguments σ bound sourceFree (σ.funcDomain function)) :
     (Term.app function arguments).substituteFree τ =
       .app function (arguments.substituteFree τ) := rfl
 
-@[subst_free] theorem Term.substituteFree_freeId_m {bound free : SortContext σ}
-    {sort : σ.SortSymbol} (term : Term σ bound free sort) :
+@[subst_free] theoremₛ Term.substituteFree_freeId_m {bound free}
+    {sort} (term : Term σ bound free sort) :
     term.substituteFree VariableSubstitution.freeId = term :=
   Term.substituteMapped_id term
 
-@[subst_free] theorem Term.substituteFree_emptyFree_m {bound : SortContext σ}
-    (τ : VariableSubstitution σ [] bound []) {sort : σ.SortSymbol}
-    (term : Term σ bound [] sort) :
+@[subst_free] theoremₛ Term.substituteFree_emptyFree_m {bound}
+    (τ : VariableSubstitution σ [] bound []) {sort}
+    (term) :
     term.substituteFree τ = term :=
   Term.substituteMapped_emptyFree τ term
 
-@[subst_free] theorem Term.substituteFree_weakenFree_cons_m
-    {bound sourceFree targetFree : SortContext σ} {introduced : σ.SortSymbol}
+@[subst_free] theoremₛ Term.substituteFree_weakenFree_cons_m
+    {bound sourceFree targetFree} {introduced}
     (head : Term σ bound targetFree introduced)
     (tail : VariableSubstitution σ sourceFree bound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ bound sourceFree sort) :
+    {sort} (term : Term σ bound sourceFree sort) :
     (term.weakenFree introduced).substituteFree (VariableSubstitution.cons head tail) =
       term.substituteFree tail :=
   Term.substituteMapped_weakenFree_tail introduced VariableSubstitution.boundId
     (VariableSubstitution.cons head tail) term
 
-@[subst_free] theorem Term.substituteFree_weakenFree_lift_m
-    {bound sourceFree targetFree : SortContext σ} (introduced : σ.SortSymbol)
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ bound sourceFree sort) :
+@[subst_free] theoremₛ Term.substituteFree_weakenFree_lift_m
+    {bound sourceFree targetFree} (introduced τ)
+    {sort} (term) :
     (term.weakenFree introduced).substituteFree (VariableSubstitution.liftFree introduced τ) =
       (term.substituteFree τ).weakenFree introduced := by
   balance [Term.substituteMapped_weakenFree_boundId]
 
-@[subst_free] theorem Arguments.substituteFree_nil_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) :
+@[subst_free] theoremₛ Arguments.substituteFree_nil_m
+    {bound sourceFree targetFree}
+    (τ) :
     (Arguments.nil : Arguments σ bound sourceFree []).substituteFree τ = .nil := rfl
 
-@[subst_free] theorem Arguments.substituteFree_cons_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) {sort : σ.SortSymbol}
-    {sorts : List σ.SortSymbol} (head : Term σ bound sourceFree sort)
+@[subst_free] theoremₛ Arguments.substituteFree_cons_m
+    {bound sourceFree targetFree}
+    (τ) {sort}
+    {sorts} (head : Term σ bound sourceFree sort)
     (tail : Arguments σ bound sourceFree sorts) :
     (Arguments.cons head tail).substituteFree τ =
       .cons (head.substituteFree τ) (tail.substituteFree τ) := rfl
 
-@[subst_free] theorem Arguments.substituteFree_freeId_m {bound free : SortContext σ}
-    {sorts : List σ.SortSymbol} (arguments : Arguments σ bound free sorts) :
+@[subst_free] theoremₛ Arguments.substituteFree_freeId_m {bound free}
+    {sorts} (arguments : Arguments σ bound free sorts) :
     arguments.substituteFree VariableSubstitution.freeId = arguments :=
   Arguments.substituteMapped_id arguments
 
-@[subst_free] theorem Arguments.substituteFree_weakenFree_cons_m
-    {bound sourceFree targetFree : SortContext σ} {introduced : σ.SortSymbol}
-    (head : Term σ bound targetFree introduced)
-    (tail : VariableSubstitution σ sourceFree bound targetFree)
-    {sorts : List σ.SortSymbol} (arguments : Arguments σ bound sourceFree sorts) :
+@[subst_free] theoremₛ Arguments.substituteFree_weakenFree_cons_m
+    {bound sourceFree targetFree} {introduced}
+    (head tail)
+    {sorts} (arguments : Arguments σ bound sourceFree sorts) :
     (arguments.weakenFree introduced).substituteFree (VariableSubstitution.cons head tail) =
       arguments.substituteFree tail :=
   Arguments.substituteMapped_weakenFree_tail introduced VariableSubstitution.boundId
     (VariableSubstitution.cons head tail) arguments
 
-@[subst_free] theorem Arguments.substituteFree_weakenFree_lift_m
-    {bound sourceFree targetFree : SortContext σ} (introduced : σ.SortSymbol)
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
-    {sorts : List σ.SortSymbol} (arguments : Arguments σ bound sourceFree sorts) :
+@[subst_free] theoremₛ Arguments.substituteFree_weakenFree_lift_m
+    {bound sourceFree targetFree} (introduced τ)
+    {sorts} (arguments) :
     (arguments.weakenFree introduced).substituteFree (VariableSubstitution.liftFree introduced τ) =
       (arguments.substituteFree τ).weakenFree introduced := by
   balance [Arguments.substituteMapped_weakenFree_boundId]
 
-@[subst_free] theorem Formula.substituteFree_falsum_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) :
+@[subst_free] theoremₛ Formula.substituteFree_falsum_m
+    {bound sourceFree targetFree}
+    (τ) :
     (Formula.falsum : Formula σ bound sourceFree).substituteFree τ = .falsum := rfl
 
-@[subst_free] theorem Formula.substituteFree_truth_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) :
+@[subst_free] theoremₛ Formula.substituteFree_truth_m
+    {bound sourceFree targetFree}
+    (τ) :
     (Formula.truth : Formula σ bound sourceFree).substituteFree τ = .truth := rfl
 
-@[subst_free] theorem Formula.substituteFree_rel_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) (relation : σ.RelSymbol)
+@[subst_free] theoremₛ Formula.substituteFree_rel_m
+    {bound sourceFree targetFree}
+    (τ) (relation : σ.RelSymbol)
     (arguments : Arguments σ bound sourceFree (σ.relDomain relation)) :
     (Formula.rel relation arguments).substituteFree τ =
       .rel relation (arguments.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_equal_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) {sort : σ.SortSymbol}
+@[subst_free] theoremₛ Formula.substituteFree_equal_m
+    {bound sourceFree targetFree}
+    (τ) {sort}
     (left right : Term σ bound sourceFree sort) :
     (Formula.equal left right).substituteFree τ =
       .equal (left.substituteFree τ) (right.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_neg_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
-    (body : Formula σ bound sourceFree) :
+@[subst_free] theoremₛ Formula.substituteFree_neg_m
+    {bound sourceFree targetFree}
+    (τ body) :
     (Formula.neg body).substituteFree τ = .neg (body.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_conj_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
+@[subst_free] theoremₛ Formula.substituteFree_conj_m
+    {bound sourceFree targetFree}
+    (τ)
     (left right : Formula σ bound sourceFree) :
     (Formula.conj left right).substituteFree τ =
       .conj (left.substituteFree τ) (right.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_disj_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
-    (left right : Formula σ bound sourceFree) :
+@[subst_free] theoremₛ Formula.substituteFree_disj_m
+    {bound sourceFree targetFree}
+    (τ left right) :
     (Formula.disj left right).substituteFree τ =
       .disj (left.substituteFree τ) (right.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_imp_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
-    (left right : Formula σ bound sourceFree) :
+@[subst_free] theoremₛ Formula.substituteFree_imp_m
+    {bound sourceFree targetFree}
+    (τ left right) :
     (Formula.imp left right).substituteFree τ =
       .imp (left.substituteFree τ) (right.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_iff_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree)
-    (left right : Formula σ bound sourceFree) :
+@[subst_free] theoremₛ Formula.substituteFree_iff_m
+    {bound sourceFree targetFree}
+    (τ left right) :
     (Formula.iff left right).substituteFree τ =
       .iff (left.substituteFree τ) (right.substituteFree τ) := rfl
 
-@[subst_free] theorem Formula.substituteFree_forallE_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) (sort : σ.SortSymbol)
+@[subst_free] theoremₛ Formula.substituteFree_forallE_m
+    {bound sourceFree targetFree}
+    (τ) (sort : σ.SortSymbol)
     (body : Formula σ (sort :: bound) sourceFree) :
     (Formula.forallE sort body).substituteFree τ =
       .forallE sort (body.substituteFree (VariableSubstitution.weakenBound sort τ)) := by
@@ -364,10 +352,9 @@ end VariableSubstitution
   intro _ entry
   cases entry <;> rfl
 
-@[subst_free] theorem Formula.substituteFree_existsE_m
-    {bound sourceFree targetFree : SortContext σ}
-    (τ : VariableSubstitution σ sourceFree bound targetFree) (sort : σ.SortSymbol)
-    (body : Formula σ (sort :: bound) sourceFree) :
+@[subst_free] theoremₛ Formula.substituteFree_existsE_m
+    {bound sourceFree targetFree}
+    (τ sort body) :
     (Formula.existsE sort body).substituteFree τ =
       .existsE sort (body.substituteFree (VariableSubstitution.weakenBound sort τ)) := by
   apply congrArg (Formula.existsE sort)
@@ -375,51 +362,49 @@ end VariableSubstitution
   intro _ entry
   cases entry <;> rfl
 
-@[subst_free] theorem Formula.substituteFree_freeId_m {bound free : SortContext σ}
+@[subst_free] theoremₛ Formula.substituteFree_freeId_m {bound free}
     (body : Formula σ bound free) :
     body.substituteFree VariableSubstitution.freeId = body :=
   Formula.substituteMapped_id body
 
-@[subst_free] theorem Formula.substituteFree_weakenFree_cons_m
-    {bound sourceFree targetFree : SortContext σ} {introduced : σ.SortSymbol}
-    (head : Term σ bound targetFree introduced)
-    (tail : VariableSubstitution σ sourceFree bound targetFree)
-    (body : Formula σ bound sourceFree) :
+@[subst_free] theoremₛ Formula.substituteFree_weakenFree_cons_m
+    {bound sourceFree targetFree} {introduced}
+    (head tail body) :
     (body.weakenFree introduced).substituteFree (VariableSubstitution.cons head tail) =
       body.substituteFree tail :=
   Formula.substituteMapped_weakenFree_tail introduced VariableSubstitution.boundId
     (VariableSubstitution.cons head tail) body
 
-@[subst_free] theorem Term.instFreeTop_eq_substFree_m
+@[subst_free] theoremₛ Term.instFreeTop_eq_substFree_m
     {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
     (body : Term σ bound (sort :: free) resultSort) (r : Term σ bound free sort) :
     body.instantiateFreeTop r = body.substituteFree (VariableSubstitution.instantiateFreeTop r) := rfl
 
-@[subst_free] theorem Arguments.instFreeTop_eq_substFree_m
+@[subst_free] theoremₛ Arguments.instFreeTop_eq_substFree_m
     {bound free : SortContext σ} {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
-    (args : Arguments σ bound (sort :: free) sorts) (r : Term σ bound free sort) :
+    (args : Arguments σ bound (sort :: free) sorts) (r) :
     args.instantiateFreeTop r = args.substituteFree (VariableSubstitution.instantiateFreeTop r) := rfl
 
-@[subst_free] theorem Formula.instFreeTop_eq_substFree_m
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (r : Term σ bound free sort) (body : Formula σ bound (sort :: free)) :
+@[subst_free] theoremₛ Formula.instFreeTop_eq_substFree_m
+    ..
+    (r) (body : Formula σ bound (sort :: free)) :
     body.instantiateFreeTop r = body.substituteFree (VariableSubstitution.instantiateFreeTop r) := rfl
 
-@[subst_free] theorem Term.substFree_weakenFree_inst_m
-    {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
-    (r : Term σ bound free sort) (t : Term σ bound free resultSort) :
+@[subst_free] theoremₛ Term.substFree_weakenFree_inst_m
+    .. {sort resultSort}
+    (r) (t : Term σ bound free resultSort) :
     (t.weakenFree sort).substituteFree (VariableSubstitution.instantiateFreeTop r) = t :=
   Term.instantiateFreeTop_weakenFree r t
 
-@[subst_free] theorem Arguments.substFree_weakenFree_inst_m
-    {bound free : SortContext σ} {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
-    (r : Term σ bound free sort) (args : Arguments σ bound free sorts) :
+@[subst_free] theoremₛ Arguments.substFree_weakenFree_inst_m
+    .. {sort} {sorts}
+    (r) (args : Arguments σ bound free sorts) :
     (args.weakenFree sort).substituteFree (VariableSubstitution.instantiateFreeTop r) = args :=
   Arguments.substitute_weakenFree_instantiateFreeTop sort r args
 
-@[subst_free] theorem Formula.substFree_weakenFree_inst_m
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (r : Term σ bound free sort) (body : Formula σ bound free) :
+@[subst_free] theoremₛ Formula.substFree_weakenFree_inst_m
+    {bound free} {sort}
+    (r body) :
     (body.weakenFree sort).substituteFree (VariableSubstitution.instantiateFreeTop r) = body := by
   change (body.weakenFree sort).substituteMapped VariableSubstitution.boundId
     (VariableSubstitution.instantiateFreeTop r) = body

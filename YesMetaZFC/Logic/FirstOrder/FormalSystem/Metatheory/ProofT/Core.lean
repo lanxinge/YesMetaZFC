@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 证明按外部 `bound` 归纳；它不依赖对象理论中的自然数集合、quotation 或序列编码。
 -/
-theorem numeral_member_elim
+theoremₛ numeral_member_elim
     {T : SetTheory}
     (hEmpty :
       ∀ {formula},
@@ -141,7 +141,7 @@ structure ArithmeticSupport (T : SetTheory) where
 namespace ArithmeticSupport
 
 /-- 最小算术宿主沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (A : ArithmeticSupport T)
     (hTU : Theory.Extends U T) :
@@ -154,9 +154,9 @@ theorem theory_weaken
     hTU (A.contains_successor hSentence)
 
 /-- 从最小算术宿主派生标准 numeral 判异接口。 -/
-theorem numeral_arithmetic
-    {T : SetTheory}
-    (A : ArithmeticSupport T) :
+theoremₛ numeral_arithmetic
+    ..
+    (A) :
     NumeralArithmetic T where
   numeral_ne := fun hNe =>
     ProofT.numeral_ne
@@ -165,9 +165,9 @@ theorem numeral_arithmetic
       hNe
 
 /-- 从最小算术宿主派生有限 numeral 穷尽核心。 -/
-theorem finite_core
-    {T : SetTheory}
-    (A : ArithmeticSupport T) :
+theoremₛ finite_core
+    ..
+    (A) :
     FiniteCore T where
   toNumeralArithmetic := A.numeral_arithmetic
   member_elim := by
@@ -202,14 +202,13 @@ structure Core (T : SetTheory) extends FiniteCore T where
 namespace Core
 
 /-- 在任意局部上下文中按标准边界消去证明码域元素。 -/
-theorem cut_elim
-    {T : SetTheory}
+theoremₛ cut_elim
+    {T}
     (C : Core T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (q : Nat)
-    (point : SetOpenTerm free)
-    (conclusion : SetOpenFormula free)
+    (point conclusion)
     (hDomain :
       Γ ⊢ₘ[T] C.code_domain.condition point)
     (hLower :

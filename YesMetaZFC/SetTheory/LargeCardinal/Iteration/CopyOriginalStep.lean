@@ -30,7 +30,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem rr_native_graph_l (hE : Extensional M) {X R Y S D g : M.Domain}
+theoremₛ rr_native_graph_l (hE : Extensional M) {X R Y S D g}
     (nx : ∃ x, M.mem x X) (ny : ∃ y, M.mem y Y)
     (hX : Extensional (smdl_structure_l I (R := R) nx))
     (pX : ∀ a b : (smdl_structure_l I (R := R) nx).Domain, ∃ p, Pair_d _ p a b)
@@ -147,11 +147,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原图、支撑列和工作图在一次实际活动步中共同延长。 -/
-theorem Er_rank_cut_at_d.copy_history_l
-    {ω c₀ Xᵣ Rᵣ c X Rₓ b N Rₕ q Γ ks zs n m T Q G E Λ H ST QT GT k o₀ χ
-      A π z Z α B σ u U β Vₚ D₀ η wₚ ηₚ Cₚ κp δₚ rₚ
-      Ls Js Os Zs Ds ps Vs Ws qs d P Rₚ j₀ q' p qN Cᵣ S₀ wᵣ zᵣ ηN CN γ₀ Bγ aγ Vγ sγ tγ Dₛ tₛ
-      wₛ ηₛ Cₛ : M.Domain}
+theoremₛ Er_rank_cut_at_d.copy_history_l
+    {ω c₀ Xᵣ Rᵣ c X Rₓ b N Rₕ q Γ ks zs n m T Q G E Λ H ST QT GT k o₀ χ A π z Z α B σ u U β Vₚ D₀ η wₚ ηₚ Cₚ κp δₚ rₚ Ls Js Os Zs Ds ps Vs Ws qs d P Rₚ j₀ q' p qN Cᵣ S₀ wᵣ zᵣ ηN CN γ₀ Bγ aγ Vγ sγ tγ Dₛ tₛ wₛ ηₛ Cₛ}
     (mx : Smdl_d I c X Rₓ) (mh : Smdl_d I b N Rₕ)
     (hN : (smdl_structure_l I (R := Rₕ) mh.2.1).Models KP)
     (U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ : (smdl_structure_l I (R := Rₕ) mh.2.1).Domain)

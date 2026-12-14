@@ -23,13 +23,13 @@ variable (k : M.Models KP) in
 set_predicate Dj_mouse1_d / dj_mouse1_m (ω D X U) in M using k :=
   ⟪Dj_stage0_d(D,X,U) ∧ Dj_iterable_d(D,X,U) ∧ U ⊆ X ∧ ∃ ρ p, Dj_gen1_d(ω,D,X,U,ρ,p)⟫
 
-theorem Dj_gen1_d.parameter_mem_l {k : M.Models KP} {ω D X U ρ p : M.Domain}
+theoremₛ Dj_gen1_d.parameter_mem_l {k} {ω D X U ρ p}
     (h : Dj_gen1_d k ω D X U ρ p) : M.mem p X := by
   obtain_dep ⟨A,β,L,T,_,_,_,s,H⟩ := h.2.2.2
   exact H.2.1.1 p (H.1 p ((s p).mpr (.inr rfl)))
 
 /-- 低于测度临界点的参数壳坍塌为实际可迭代的 Σ₁ 生成鼠模型。 -/
-theorem Dj_iterable_d.mouse_core_l (Z : M.Models ZF) {ω D X U c A R γ p : M.Domain}
+theoremₛ Dj_iterable_d.mouse_core_l (Z : M.Models ZF) {ω D X U c A R γ p}
     (hw : M.IsOmega ω) (stage : Dj_stage_d D X U) (it : Dj_iterable_d (ZF.modelsKP Z) D X U)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (gd : M.mem γ D) (pX : M.mem p X) (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω p)

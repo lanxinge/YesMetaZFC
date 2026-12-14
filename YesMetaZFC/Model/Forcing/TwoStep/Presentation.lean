@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Order
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 二步装配证书的原公式呈现
 
@@ -21,12 +21,12 @@ set_predicate Two_step_formula_d / two_step_m (B R z b A T W C S) in M satisfies
     step_cond_formula_l(B, R, z, b, W, A, x)) ∧ (∀ x y, entry_sat_l(x, y, S) ↔ x ∈ C ∧ y ∈ C ∧
     step_le_sat_l(B, R, z, T, x, y))⟫
 
-theorem step_cond_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+theoremₛ step_cond_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z b W A x : Term n) : Formula.satisfies ρ (step_cond_m B R z b W A x) ↔
       Step_cond_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (W.eval ρ) (A.eval ρ) (x.eval ρ) := by
   balance [step_cond_formula_l]
 
-theorem two_step_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+theoremₛ two_step_sat_l .. (hE) (ρ)
     (B R z b A T W C S : Term n) : Formula.satisfies ρ (two_step_m B R z b A T W C S) ↔
       Two_step_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (A.eval ρ) (T.eval ρ) (W.eval ρ) (C.eval ρ) (S.eval ρ) := by
   simp only [two_step_m, Formula.satisfies_forallMem_iff,

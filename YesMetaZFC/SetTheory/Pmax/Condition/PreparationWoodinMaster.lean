@@ -11,7 +11,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 所选主条件下，目标交壳保持原小壳的精确迹，并捕获指定行成员，与坏壳矛盾。 -/
-theorem co_woodin_bad_selected_l
+theoremₛ co_woodin_bad_selected_l
     {ω δ η L A R B V N S F i δ' W H X X₀ Y : M.Domain}
     (hw : M.IsOmega ω) (rank : V_d I η A) (lim : M.IsLimitOrdinal η)
     (rankL : V_d I L V) (limL : M.IsLimitOrdinal L) (δL : M.mem δ L)
@@ -92,8 +92,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在外部可枚举的背景里，两次取泛型分别用于从原平稳交选壳和接受实际主条件。
     两次都用同一个已识别的像偏序。 -/
-theorem co_woodin_bad_master_false_l
-    {ω κ δ θ γ ζ η L A R B V N S F i δ' W H P Q C J B₀ R₀ b w k μ s α α' ν σ r q τ : M.Domain}
+theoremₛ co_woodin_bad_master_false_l
+    {ω κ δ θ γ ζ η L A R B V N S F i δ' W H P Q C J B₀ R₀ b w k μ s α α' ν σ r q τ}
     (enum : Nat → M.Domain) (onto : Function.Surjective enum)
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (wκ : M.mem ω κ) (κδ : M.mem κ δ)
     (δθ : M.mem δ θ) (θγ : M.mem θ γ) (γζ : M.mem γ ζ) (ζL : M.mem ζ L) (δη : M.mem δ η)
@@ -155,10 +155,10 @@ theorem co_woodin_bad_master_false_l
     rank rη.isLimitOrdinal strong early ny (C := P₀) (T := H₀) eP eH
   obtain_dep ⟨D,d,lift⟩ := co_woodin_shell_extension_l Z hw strong ny CE (w := w₀) (H := H₀)
     (C := P₀) (U := Q₀) (t := t₀) wval O bP' tr bounds
-  obtain_dep ⟨Pow,hPow⟩ := ZF.exists_powerSet Z P'
-  obtain ⟨J₁,hJ₁⟩ := KP.exists_pair K₀ H H'
-  obtain ⟨J₂,hJ₂⟩ := KP.exists_insert K₀ J₁ κ
-  obtain ⟨J₃,hJ₃⟩ := KP.exists_insert K₀ J₂ Pow
+  obtainₛ Pow, hPow := ⟪𝒫(P')⟫
+  obtainₛ J₁, hJ₁ := ⟪{H, H'}⟫
+  obtainₛ J₂, hJ₂ := ⟪J₁ ∪ {κ}⟫
+  obtainₛ J₃, hJ₃ := ⟪J₂ ∪ {Pow}⟫
   obtain_dep ⟨_,K,rankK,seedK⟩ := ZF.v_cover_l I₀ Z J₃
   have trK := v_transitive_l I₀ rankK
   have hK : M.mem H K :=

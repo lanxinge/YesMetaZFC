@@ -14,7 +14,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_order_prefix_op_l (K : M.Models KPi) (ρ : Env M 1) {a p F B : M.Domain}
+theoremₛ ra_order_prefix_op_l (K : M.Models KPi) (ρ : Env M 1) {a p F B}
     (hp : Ra_order_rec_d (ρ.bound 0) a p) (hf : Fn0_d a B F)
     (he : ∀ i q, Rd_entry_d i q F ↔ M.mem i a ∧ Ra_order_rec_d (ρ.bound 0) i q) :
     ra_order_op_s.schema.denote ρ F p := by
@@ -25,7 +25,7 @@ theorem ra_order_prefix_op_l (K : M.Models KPi) (ρ : Env M 1) {a p F B : M.Doma
     (fun i q => (he i q).trans ((hG i q).trans (and_congr_right fun _ => ra_order_rec_read_l k ρ i q)).symm)
   exact e.symm ▸ hop
 
-theorem ra_order_witness_prefix_l (K : M.Models KPi) (ρ : Env M 1) {a p T : M.Domain}
+theoremₛ ra_order_witness_prefix_l (K ρ) {a p T}
     (h : (rc_value_s ra_order_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T) :
     ∃ G, M.mem G T ∧ ∃ w, M.mem w T ∧ Fn0_d a T G ∧
       (∀ b q, Rd_entry_d b q G ↔ M.mem b a ∧ Ra_order_rec_d (ρ.bound 0) b q) ∧
@@ -49,9 +49,9 @@ theorem ra_order_witness_prefix_l (K : M.Models KPi) (ρ : Env M 1) {a p T : M.D
     exact ⟨v, hv, (res.2 b v).mpr ⟨hb, h⟩⟩
   · exact fun b _ v _ w _ hv hw => ra_order_rec_unique_l K ((read b v).mp hv).2 ((read b w).mp hw).2
 
-theorem ra_order_empty_in_l (K : M.Models KPi) (ρ : Env M 1) {C a p : M.Domain}
+theoremₛ ra_order_empty_in_l (K ρ) {C a p}
     (cl : Ra_closed_d (ρ.bound 0) C) (tc : M.TransitiveSet C) (ha : M.mem a C)
-    (empty : ∀ x, ¬ M.mem x a) (hp : Ra_order_rec_d (ρ.bound 0) a p) :
+    (empty : ∀ x, ¬ M.mem x a) (hp) :
     Si_cert_d C (rc_value_s ra_order_op_s) ρ a p := by
   let k := (KPi.models_iff_l.mp K).1
   have ta : M.TransitiveSet a := fun x hx => (empty x hx).elim
@@ -67,8 +67,8 @@ theorem ra_order_empty_in_l (K : M.Models KPi) (ρ : Env M 1) {C a p : M.Domain}
       fun x hx => (empty x hx).elim⟩, fun x hx => (empty x hx).elim⟩
   balance [rc_local_extend_l, cl.1]
 
-theorem ra_order_successor_in_l (K : M.Models KPi) (ρ : Env M 1) {C a b p q : M.Domain}
-    (cl : Ra_closed_d (ρ.bound 0) C) (tc : M.TransitiveSet C) (oa : M.IsOrdinal a) (hs : M.SuccessorOf a b)
+theoremₛ ra_order_successor_in_l (K ρ) {C a b p q}
+    (cl tc) (oa : M.IsOrdinal a) (hs : M.SuccessorOf a b)
     (old : Si_cert_d C (rc_value_s ra_order_op_s) ρ b p) (new : Ra_order_rec_d (ρ.bound 0) a q) :
     Si_cert_d C (rc_value_s ra_order_op_s) ρ a q := by
   let k := (KPi.models_iff_l.mp K).1

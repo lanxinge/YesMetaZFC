@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_binary_relation_l {ω c X R E F n r i j f : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_binary_relation_l {ω c X R E F n r i j f} (hω : M.IsOmega ω)
     (hm : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) hm.2.1))
     (J : kpair_convention_l.Interpretation (smdl_structure_l I (R := R) hm.2.1))
     (separate : ∀ E F n r i f D, M.IsFunctionSpace I E ω X → Sfm_d I ω n F → M.mem r n →

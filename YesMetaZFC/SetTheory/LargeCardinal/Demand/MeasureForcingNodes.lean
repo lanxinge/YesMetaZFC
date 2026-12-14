@@ -12,7 +12,7 @@ variable (ef : ∀ a x, N.mem x (e a) ↔ ∃ d, M.mem d a ∧ e d = x)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
-private theorem rq_label_bound_at_l {U_t C L U c X A δ q a : M.Domain} (fn : Fn0_d U_t C L)
+private theoremₛ rq_label_bound_at_l {U_t C L U c X A δ q a} (fn : Fn0_d U_t C L)
     (uc : Rd_entry_d U c L) (code : Rd_quad_d c X A δ q) :
     Rq_label_bound_d L U a ↔ M.mem a δ := by
   refine ⟨?_,fun h => ⟨c,X,A,δ,q,uc,code,h⟩⟩
@@ -22,7 +22,7 @@ private theorem rq_label_bound_at_l {U_t C L U c X A δ q a : M.Domain} (fn : Fn
   exact (code'.unique_l code).2.2.1 ▸ ag
 
 include ei ef in
-theorem rq_label_bound_image_l {ω P κ θ U_t C L U a : M.Domain} {V_t D K π V : N.Domain}
+theoremₛ rq_label_bound_image_l {ω P κ θ U_t C L U a} {V_t D K π V}
     (old : Rq_pool_quotients_d Z ω P θ U_t C L) (new : Rq_pool_quotients_d ZN (e ω) (e P) (e θ) V_t D K)
     (lifted : Rq_pool_alignment_d ZN e κ θ U_t L V_t K π)
     (uv : Rd_entry_d (e U) V π) (u_t : M.mem U U_t) :
@@ -35,10 +35,9 @@ theorem rq_label_bound_image_l {ω P κ θ U_t C L U a : M.Domain} {V_t D K π V
 
 include ei ef in
 /-- 一条已加载的候选边在原商表和提升商表中有相同的下降真值。 -/
-theorem rq_label_step_image_l {ω P Q T s t ℓ κ θ U_t C L n m U V a b : M.Domain}
-    {V_t D K π U' V' : N.Domain}
-    (old : Rq_pool_quotients_d Z ω P θ U_t C L) (new : Rq_pool_quotients_d ZN (e ω) (e P) (e θ) V_t D K)
-    (lifted : Rq_pool_alignment_d ZN e κ θ U_t L V_t K π)
+theoremₛ rq_label_step_image_l {ω P Q T s t ℓ κ θ U_t C L n m U V a b}
+    {V_t D K π U' V'}
+    (old new lifted)
     (cand : Rq_candidate_d ω P Q T s t) (ft : Fn0_d ℓ U_t t)
     (nU : Rd_entry_d n U t) (mV : Rd_entry_d m V t) (nm : M.MemberSubset n m)
     (uu : Rd_entry_d (e U) U' π) (vv : Rd_entry_d (e V) V' π) :
@@ -85,8 +84,8 @@ local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include ei ef in
 /-- 编号、候选边和标签三者在同一有限阶段逐项对应。 -/
-theorem rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ : M.Domain}
-    {V_t i' C' K π : N.Domain}
+theoremₛ rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ}
+    {V_t i' C' K π}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (kw : M.mem k ω)
     (words : Fseq_space_d I ω U_t L) (ii : M.IsSetFunctionFromTo I i L ω)
     (old : Rq_pool_quotients_d Z ω P θ U_t C D) (new : Rq_pool_quotients_d ZN (e ω) (e P) (e θ) V_t C' K)
@@ -177,13 +176,9 @@ theorem rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ : M.Domain}
 
 include ei ef in
 /-- 每个旧配对词的互补树节点检验在实际提升中等价。 -/
-theorem rq_complement_node_image_l {ω P Q T U_t L i κ θ C D Λ p : M.Domain}
-    {V_t i' C' K π : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
-    (words : Fseq_space_d I ω U_t L) (ii : M.IsSetFunctionFromTo I i L ω)
-    (old : Rq_pool_quotients_d Z ω P θ U_t C D) (new : Rq_pool_quotients_d ZN (e ω) (e P) (e θ) V_t C' K)
-    (lifted : Rq_pool_alignment_d ZN e κ θ U_t D V_t K π)
-    (index : ∀ t' j, Rd_entry_d t' j i' ↔ ∃ t k, Rd_entry_d t k i ∧ e k = j ∧ Fseq_recode_d J π (e t) t')
+theoremₛ rq_complement_node_image_l {ω P Q T U_t L i κ θ C D Λ p}
+    {V_t i' C' K π}
+    (hw hw' words ii old new lifted index)
     (pf : M.IsSetRelation I p) :
     Rq_complement_node_d ω P Q T U_t i θ D Λ p ↔
       Rq_complement_node_d (e ω) (e P) (e Q) (e T) V_t i' (e θ) K (e Λ) (e p) := by
@@ -209,13 +204,9 @@ theorem rq_complement_node_image_l {ω P Q T U_t L i κ θ C D Λ p : M.Domain}
 
 include ei ef in
 /-- 同一棵地面树在扩张中仍由提升的局部检验定义，并识别全部新旧分支。 -/
-theorem rq_complement_image_l {ω P Q T U_t L i κ θ C D Λ Y H R : M.Domain}
-    {V_t i' C' K π : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
-    (words : Fseq_space_d I ω U_t L) (ii : M.IsSetFunctionFromTo I i L ω)
-    (old : Rq_pool_quotients_d Z ω P θ U_t C D) (new : Rq_pool_quotients_d ZN (e ω) (e P) (e θ) V_t C' K)
-    (lifted : Rq_pool_alignment_d ZN e κ θ U_t D V_t K π)
-    (index : ∀ t' j, Rd_entry_d t' j i' ↔ ∃ t k, Rd_entry_d t k i ∧ e k = j ∧ Fseq_recode_d J π (e t) t')
+theoremₛ rq_complement_image_l {ω P Q T U_t L i κ θ C D Λ Y H R}
+    {V_t i' C' K π}
+    (hw hw' words ii old new lifted index)
     (pair : M.IsCartesianProduct I Y ω Λ) (space : Fseq_space_d I ω Y H)
     (nodes : ∀ p, M.mem p R ↔ M.mem p H ∧ Rq_complement_node_d ω P Q T U_t i θ D Λ p) :
     Tree_d (e H) (e R) ∧

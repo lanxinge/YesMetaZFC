@@ -12,7 +12,7 @@ universe u v
 variable {B : Type v} (𝔹 : CB_alg B)
 
 /-- 同一个滤子同时解释整个可数名称族，并遇到额外给定的稠密族。 -/
-theorem name_family_generic_l (F : Nat → BV_graph.{u, v} B)
+theoremₛ name_family_generic_l (F : Nat → BV_graph.{u, v} B)
     (e : ∀ i, Nat → (F i).Domain) (he : ∀ i a, ∃ n, e i n = a)
     (D : Nat → Pos_l 𝔹.toBA_alg → Prop)
     (hD : ∀ n, (positive_order_l 𝔹.toBA_alg).toPO_pre.Dense_l (D n))

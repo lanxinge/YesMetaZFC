@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem vr_cross_l (hZF : M.Models ZF) {X Y L U V : M.Domain}
+theoremₛ vr_cross_l (hZF : M.Models ZF) {X Y L U V}
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hU : M.mem U X) (hV : M.mem V Y)
     (rx : Vr_d X L U) (ry : Vr_d Y L V) (inside : M.MemberSubset U Y)
     (subsets : ∀ A, M.mem A U → ∀ t, M.mem t Y → M.MemberSubset t A → M.mem t X) : U = V := by

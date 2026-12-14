@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Minimum.Formula
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Order
 /-! # 由最小 J 构造码得到 L 对象的全局良序
@@ -15,22 +15,22 @@ variable {M : Structure.{u}}
 
 noncomputable def Lo_lt_d (x y : M.Domain) : Prop := ∃ v w, Pm_min_d v x ∧ Pm_min_d w y ∧ Pn_lt_d v w
 
-theorem lo_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Lo_lt_d x y) : L_d x ∧ L_d y := by
+theoremₛ lo_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Lo_lt_d x y) : L_d x ∧ L_d y := by
   obtain_dep ⟨v, w, hv, hw, _⟩ := h
   exact ⟨(pm_min_iff_l hM x).mpr ⟨v, hv⟩, (pm_min_iff_l hM y).mpr ⟨w, hw⟩⟩
 
-theorem lo_irrefl_l (hM : M.Models KPi) (x : M.Domain) : ¬ Lo_lt_d x x := by
+theoremₛ lo_irrefl_l (hM) (x : M.Domain) : ¬ Lo_lt_d x x := by
   rintro ⟨v, w, hv, hw, h⟩
   have he := pm_min_unique_l hM hv hw; subst w
   exact pn_irrefl_l hM hv.valid_l h
 
-theorem lo_trans_l (hM : M.Models KPi) {x y z : M.Domain} (hxy : Lo_lt_d x y) (hyz : Lo_lt_d y z) : Lo_lt_d x z := by
+theoremₛ lo_trans_l (hM) {x y z : M.Domain} (hxy : Lo_lt_d x y) (hyz : Lo_lt_d y z) : Lo_lt_d x z := by
   obtain_dep ⟨v, w, hv, hw, h⟩ := hxy
   obtain_dep ⟨w', t, hw', ht, g⟩ := hyz
   have he := pm_min_unique_l hM hw hw'; subst w'
   exact ⟨v, t, hv, ht, pn_trans_l hM hv.valid_l hw.valid_l ht.valid_l h g⟩
 
-theorem lo_compare_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d y) : x = y ∨ Lo_lt_d x y ∨ Lo_lt_d y x := by
+theoremₛ lo_compare_l (hM) {x y : M.Domain} (hx : L_d x) (hy : L_d y) : x = y ∨ Lo_lt_d x y ∨ Lo_lt_d y x := by
   obtain_dep ⟨v, hv⟩ := pm_min_exists_l hM hx
   obtain_dep ⟨w, hw⟩ := pm_min_exists_l hM hy
   rcases pn_compare_l hM hv.valid_l hw.valid_l with he | he | he
@@ -38,7 +38,7 @@ theorem lo_compare_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d
   · exact Or.inr (Or.inl ⟨v, w, hv, hw, he⟩)
   · exact Or.inr (Or.inr ⟨w, v, hw, hv, he⟩)
 
-theorem lo_min_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → L_d x) (hn : ∃ x, M.mem x X) :
+theoremₛ lo_min_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) (hn : ∃ x, M.mem x X) :
     Po_min_d Lo_lt_d X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := jh_env_l X
@@ -69,7 +69,7 @@ noncomputable def lo_lt_s : S1_binary 0 where
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (pm_min_s.matrix.delta0.bind_l _) (.conj (pm_min_s.matrix.delta0.bind_l _) (pn_lt_s.matrix.delta0.bind_l _))))))) }
 
-theorem lo_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) : lo_lt_s.schema.denote ρ x y ↔ Lo_lt_d x y := by
+theoremₛ lo_lt_sat_l (hM) (ρ : Env M 0) (x y : M.Domain) : lo_lt_s.schema.denote ρ x y ↔ Lo_lt_d x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [S1_binary.sat_l]
   simp only [schema_read, lo_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -92,7 +92,7 @@ theorem lo_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) : lo_lt_
 
 set_predicate Lo_lt_syntax_d / lo_lt_m (x y) in M satisfies lo_lt_anchor_read_l :=
   ⟪binary_pred_anchor_l[lo_lt_s.schema] (rowₛ[], x, y, x)⟫
-theorem lo_lt_formula_l (hM : M.Models KPi) {n} (ρ : Env M n) (x y : Term n) :
+theoremₛ lo_lt_formula_l (hM) {n} (ρ : Env M n) (x y : Term n) :
     Formula.satisfies ρ (lo_lt_m x y) ↔ Lo_lt_d (x.eval ρ) (y.eval ρ) := by
   rw [lo_lt_m, binary_pred_sat_l, lo_lt_sat_l hM]
 
@@ -111,13 +111,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem pm_min_le_l (hM : M.Models KPi) {v u x : M.Domain} (hv : Pm_min_d v x) (hu : Pn_eval_d u x) : v = u ∨ Pn_lt_d v u := by
+theoremₛ pm_min_le_l (hM : M.Models KPi) {v u x : M.Domain} (hv : Pm_min_d v x) (hu : Pn_eval_d u x) : v = u ∨ Pn_lt_d v u := by
   rcases pn_compare_l hM hv.valid_l (pn_eval_domain_l hu) with h | h | h
   · exact Or.inl h
   · exact Or.inr h
   · exact (hv.2 u hu h).elim
 
-theorem lo_predecessor_iff_l (hM : M.Models KPi) {v x I : M.Domain} (hv : Pm_min_d v x) (hi : Pi_initial_d v I) (y : M.Domain) :
+theoremₛ lo_predecessor_iff_l (hM) {v x I} (hv) (hi : Pi_initial_d v I) (y : M.Domain) :
     Lo_lt_d y x ↔ ∃ u, M.mem u I ∧ Pn_eval_d u y := by
   constructor
   · rintro ⟨u, w, hu, hw, hlt⟩
@@ -130,7 +130,7 @@ theorem lo_predecessor_iff_l (hM : M.Models KPi) {v x I : M.Domain} (hv : Pm_min
     exact (pm_min_le_l hM hw huy).elim (fun he => he.symm ▸ huv)
       (fun hwu => pn_trans_l hM hw.valid_l hu hv.valid_l hwu huv)
 
-theorem pn_eval_image_sat_l (hM : M.Models KPi) {I Y : M.Domain} (hi : ∀ u, M.mem u I → Pn_valid_d u) (ρ : Env M 0) :
+theoremₛ pn_eval_image_sat_l (hM) {I Y} (hi : ∀ u, M.mem u I → Pn_valid_d u) (ρ : Env M 0) :
     pn_eval_s.image.schema.denote ρ I Y ↔ ∀ y, M.mem y Y ↔ ∃ u, M.mem u I ∧ Pn_eval_d u y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [S1_binary.image_sat_l hKP _ _ _ _
@@ -141,7 +141,7 @@ theorem pn_eval_image_sat_l (hM : M.Models KPi) {I Y : M.Domain} (hi : ∀ u, M.
 noncomputable def Lo_initial_d (x Y : M.Domain) : Prop := L_d x ∧ ∀ y, M.mem y Y ↔ Lo_lt_d y x
 noncomputable def lo_initial_s : S1_binary 0 := pm_min_s.comp (pi_initial_s.comp pn_eval_s.image)
 
-theorem lo_initial_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ Y, Lo_initial_d x Y := by
+theoremₛ lo_initial_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ Y, Lo_initial_d x Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := jh_env_l x
   obtain_dep ⟨v, hv⟩ := pm_min_exists_l hM hx
@@ -152,10 +152,10 @@ theorem lo_initial_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : �
   refine ⟨Y, hx, fun y => (hy y).trans ?_⟩
   exact (exists_congr fun u => and_congr_right fun _ => pn_eval_sat_l hKP ρ u y).trans (lo_predecessor_iff_l hM hv hi y).symm
 
-theorem lo_initial_unique_l (hE : Extensional M) {x Y Z : M.Domain} (hy : Lo_initial_d x Y) (hz : Lo_initial_d x Z) : Y = Z :=
+theoremₛ lo_initial_unique_l (hE : Extensional M) {x Y Z : M.Domain} (hy : Lo_initial_d x Y) (hz : Lo_initial_d x Z) : Y = Z :=
   hE.eq_of_same_members Y Z (fun y => (hy.2 y).trans (hz.2 y).symm)
 
-theorem lo_initial_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x Y : M.Domain) :
+theoremₛ lo_initial_sat_l (hM ρ) (x Y : M.Domain) :
     lo_initial_s.schema.denote ρ x Y ↔ Lo_initial_d x Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [lo_initial_s, S1_binary.comp_sat_l hKP]

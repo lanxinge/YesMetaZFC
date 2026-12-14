@@ -21,11 +21,11 @@ private noncomputable def cl_recovery_m {d} (H ω z Ω A NS p : Term d) : Formul
     .conj (rt_tuple0_m v (rt_lift_m 18 .newest))
       (cl_record0_m (lift ω) (lift z) (lift Ω) (lift A) (lift p) (Fin.lastCases (lift NS) v))
 
-private theorem cl_recovery_delta_l {d} (H ω z Ω A NS p : Term d) : (cl_recovery_m H ω z Ω A NS p).IsDelta0 :=
+private theoremₛ cl_recovery_delta_l {d} (H ω z Ω A NS p : Term d) : (cl_recovery_m H ω z Ω A NS p).IsDelta0 :=
   .existsMem _ (rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) (cl_record0_delta_l ..)))
 
-private theorem cl_recovery_sat_l (Z : M.Models ZF) {d} (ρ : Env M d)
-    (H ω z Ω A NS p : Term d) (tr : M.TransitiveSet (H.eval ρ)) {μ : M.Domain}
+private theoremₛ cl_recovery_sat_l (Z : M.Models ZF) .. (ρ : Env M d)
+    (H ω z Ω A NS p) (tr : M.TransitiveSet (H.eval ρ)) {μ}
     (layer : H_d (kp_pair_l (ZF.modelsKP Z)) μ (H.eval ρ)) :
     Formula.satisfies ρ (cl_recovery_m H ω z Ω A NS p) ↔
       Cl_end_certificate_d Z (ω.eval ρ) (Ω.eval ρ) (z.eval ρ) (p.eval ρ) μ (A.eval ρ) (NS.eval ρ) := by
@@ -64,7 +64,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在 L(P(Ω)) 内用有界档案作一次分离，取得同一个实际集合。 -/
-theorem cl_lpowerset_filter_l {ω Ω z μ P S H NS B A : M.Domain}
+theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hμ : M.IsHartogsNumber I μ Ω) (oz : M.IsOrdinal z)
     (pow : M.IsPowerSetOf P Ω) (seed : Tc_d P S) (layer : H_d I μ H) (ns : Ns_ideal_d Ω NS)
     (bL : La_d S B) (aΩ : M.MemberSubset A Ω) :
@@ -126,8 +126,8 @@ local_alias "K" => ZF.modelsKP ZE
 local_alias "I" => kp_pair_l K
 
 /-- 由 HC 保持识别地面实数种子的规范像。 -/
-private theorem cl_lpowerset_ground_seed_l {ω B₀ U : M.Domain} {w Ω : (LR).Domain} {j : (LR).Domain → E.Domain}
-    {μ P S H : E.Domain}
+private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
+    {μ P S H}
     (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, (LR).mem b a ∧ j b = y)
     (ew : w.val = ω) (baire : Baire_d (kp_pair_l (ZF.modelsKP Z)) ω B₀) (tc : Tc_d B₀ U)
     (hw : E.IsOmega (j w)) (hΩ : E.IsHartogsNumber I (j Ω) (j w)) (hμ : E.IsHartogsNumber I μ (j Ω))
@@ -154,11 +154,11 @@ private theorem cl_lpowerset_ground_seed_l {ω B₀ U : M.Domain} {w Ω : (LR).D
     exact (fn0_sat_l W.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
       ((delta0_image_l j ji jf (fn0_delta_l ..) ρ).trans (fn0_sat_l ZE.1 (image_env_l j ρ) ..))
   obtain_dep ⟨C,hc⟩ := ZF.h_exists_l I ZE (hΩ.isCardinal ZE I)
-  obtain_dep ⟨i,idw⟩ := ZF.exists_identityBijection ZE I (j w)
+  obtainₛ i, idw := ⟪idₛ(j w)⟫ using I
   have wΩ := (hΩ.2 (j w) (hw.isOrdinal K)).mpr ⟨i,idw.1⟩
   have lim := co_hartogs_omega_limit_l K hw hΩ
   have wC := ZF.h_ordinal_l I ZE lim hc wΩ
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct ZE I (j w) (j w)
+  obtainₛ D, prod := ⟪(j w) × (j w)⟫ using I
   have dC := ZF.h_product_limit_l ZE hw lim wΩ hc wC wC prod
   have eB : Baire_d I (j w) (j b) := ⟨hw,fun x => by
     constructor
@@ -171,7 +171,7 @@ private theorem cl_lpowerset_ground_seed_l {ω B₀ U : M.Domain} {w Ω : (LR).D
       obtain ⟨a,rfl⟩ := old x ((hc x).mp (ZF.h_subsets_l I ZE lim hc dC x (fun p hp => (prod p).mpr (hf.1 p hp))))
       have aB := (baire.2 (e a)).mpr (fn0_function_l (ZF.modelsKP Z) ((real a).mp ((real' a).mpr hf)))
       exact (jf b (j a)).mpr ⟨a,aB,rfl⟩⟩
-  obtain ⟨f,idω⟩ := ZF.exists_identityBijection Z (kp_pair_l (ZF.modelsKP Z)) ω
+  obtainₛ f, idω := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP Z))
   have shape := (rf_seed0_iff_l (ZF.modelsKP Z) (baire.1.transitive (ZF.modelsKP Z))
     (fun x hx => fn0_of_function_l (ZF.modelsKP Z) ((baire.2 x).mp hx)) ⟨f,(baire.2 f).mpr idω.1.1⟩).mpr tc
   let ρ : Env LR 3 := ⟨Fin.cases w (Fin.cases b (fun _ => t)),fun _ => w⟩
@@ -185,13 +185,8 @@ private theorem cl_lpowerset_ground_seed_l {ω B₀ U : M.Domain} {w Ω : (LR).D
   exact_pack ⟨b,t,rfl,eB,rfl,by balance [cl_lpowerset_real_seed_l]⟩
 
 /-- 逐层运输以地面实数种子生成的相对构造。 -/
-theorem cl_lpowerset_ground_l {ω B₀ U : M.Domain} {w Ω : (LR).Domain} {j : (LR).Domain → E.Domain}
-    {μ P S H : E.Domain}
-    (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, (LR).mem b a ∧ j b = y)
-    (ew : w.val = ω) (baire : Baire_d (kp_pair_l (ZF.modelsKP Z)) ω B₀) (tc : Tc_d B₀ U)
-    (hw : E.IsOmega (j w)) (hΩ : E.IsHartogsNumber I (j Ω) (j w)) (hμ : E.IsHartogsNumber I μ (j Ω))
-    (old : ∀ x, Hmem_d I (j Ω) x → ∃ a, j a = x)
-    (seed : Tc_d P S) (layer : H_d I μ H) (hL : La_d S H) :
+theoremₛ cl_lpowerset_ground_l ..
+    (ji jf ew baire tc hw hΩ hμ old seed layer hL) :
     (∃ b : (LR).Domain, b.val = B₀ ∧ Baire_d I (j w) (j b)) ∧ (∀ a : (LR).Domain, La_d S (j a)) := by
   obtain_dep ⟨b,t,eb,reals,et,tE⟩ := cl_lpowerset_ground_seed_l Z ZE ji jf ew baire tc hw hΩ hμ old seed layer hL
   refine ⟨⟨b,eb,reals⟩,?_⟩
@@ -232,7 +227,7 @@ local_alias "LR" => InnerModel.Relative.lr_model_l Z
 local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- (E8) 在实际商中恢复滤子，逐个对地面名字支撑作良基求值。 -/
-theorem co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)

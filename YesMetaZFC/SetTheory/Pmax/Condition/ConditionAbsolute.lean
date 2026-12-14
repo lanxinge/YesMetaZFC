@@ -12,8 +12,8 @@ private noncomputable def Co_native_condition_d {F : Structure} (v : Fin 4 → F
   ∃ k : F.Models KP, Co_zfc_circle_d (kp_pair_l k) (v 1) ∧
     Formula.satisfies (⟨v,fun _ => v 0⟩ : Env F 4) co_native_fields_m
 
-private theorem co_native_condition_image_l (f : N.Domain → M.Domain) (onto : Function.Surjective f)
-    (rel : ∀ a b, N.mem a b ↔ M.mem (f a) (f b)) (ext : Extensional M) {v : Fin 4 → N.Domain}
+private theoremₛ co_native_condition_image_l (f : N.Domain → M.Domain) (onto : Function.Surjective f)
+    (rel : ∀ a b, N.mem a b ↔ M.mem (f a) (f b)) (ext : Extensional M) {v}
     (h : Co_native_condition_d v) : Co_native_condition_d (fun i => f (v i)) := by
   obtain_dep ⟨k,circle,fields⟩ := h
   let k' := co_native_models_image_l f onto rel ext k
@@ -27,14 +27,14 @@ local_alias "I" => kp_pair_l K
 local_alias "Iₙ" => kp_pair_l L
 
 /-- 原条件的数据足以构造原生理论包，包中没有泛型迭代假设。 -/
-private theorem co_condition_native_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p) :
+private theoremₛ co_condition_native_l {ω Ω z p} (P : Co_pmax_condition_d Z ω Ω z p) :
     Co_native_condition_d (fun i : Fin 4 => [P.w,P.k,P.J,P.a].get i) :=
   ⟨P.kpD,P.circle,(co_native_fields_l P.kpD P.w P.k P.J P.a).mpr
     ⟨P.omega,P.height,P.ma,P.ideal,P.normal,P.parameter⟩⟩
 
 omit W in
 /-- 用原生公理包、实际计数与独立的迭代性恢复原三元组条件。 -/
-private theorem co_condition_of_native_l {ω Ω z p c D R : M.Domain}
+private theoremₛ co_condition_of_native_l {ω Ω z p c D R}
     (src : Smem_d I c D R) (tr : M.TransitiveSet D) (count : M.CardinalLessOrEqual I D ω)
     (v : Fin 4 → (smdl_structure_l I (R := R) src.1.2.1).Domain) (w : (v 0).val = ω)
     (tag : Rt_tuple_d (fun i : Fin 3 => [D,(v 2).val,(v 3).val].get i) p)
@@ -60,7 +60,7 @@ variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
 include ei ef
 
 /-- 载体的完整成员关系及固定自然数、临界点、理想、参数随具体包含保持。 -/
-private theorem co_native_condition_iff_l {c D R : N.Domain} (src : Smem_d Iₙ c D R)
+private theoremₛ co_native_condition_iff_l {c D R} (src : Smem_d Iₙ c D R)
     (tr : N.TransitiveSet D)
     (v : Fin 4 → (smdl_structure_l Iₙ (R := R) src.1.2.1).Domain) :
     let src' := image_smem_l e ei ef L K src
@@ -92,7 +92,7 @@ private theorem co_native_condition_iff_l {c D R : N.Domain} (src : Smem_d Iₙ 
     exact eq ▸ co_native_condition_image_l g onto' rel' (smem_ext_l Iₙ src.1 src.2 tr W.1) h
 
 include W Z in
-private theorem co_condition_tag_iff_l {D U a p : N.Domain} :
+private theoremₛ co_condition_tag_iff_l {D U a p} :
     Rt_tuple_d (fun i : Fin 3 => [D,U,a].get i) p ↔
     Rt_tuple_d (fun i : Fin 3 => [e D,e U,e a].get i) (e p) := by
   let ρ : Env N 4 := ⟨fun i => [D,U,a,p].get i,fun _ => p⟩
@@ -108,7 +108,7 @@ private theorem co_condition_tag_iff_l {D U a p : N.Domain} :
     Rt_tuple_d (fun i => (t i).eval (image_env_l e ρ)) (e p) at h
   simpa only [inner,outer] using h
 
-private theorem co_condition_bound_iff_l {κ U : N.Domain} :
+private theoremₛ co_condition_bound_iff_l {κ U} :
     Id_bounded_d κ U ↔ Id_bounded_d (e κ) (e U) := by
   let ρ : Env N 2 := ⟨fun i => [κ,U].get i,fun _ => κ⟩
   exact (id_bounded_sat_l ρ (.bound 0) (.bound 1)).symm.trans
@@ -116,13 +116,13 @@ private theorem co_condition_bound_iff_l {κ U : N.Domain} :
 
 omit Z in
 /-- 用同一原生根包验证迭代性。根的分离与统一化从已核验的原生公理恢复。 -/
-private theorem co_condition_pack_iff_l (CM : M.Models ZFC) {ω Ω z c D R : N.Domain}
+private theoremₛ co_condition_pack_iff_l (CM : M.Models ZFC) {ω Ω z c D R}
     (wf : WellFounded M.mem) (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
     (hΩ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e Ω) (e ω))
     (cover : ∀ x, Hmem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e Ω) x → ∃ a, e a = x)
-    (zero : ∀ a, ¬ N.mem a z) (src : Smem_d Iₙ c D R) (tr : N.TransitiveSet D)
+    (zero : ∀ a, ¬ N.mem a z) (src tr)
     (count : N.CardinalLessOrEqual Iₙ D ω)
-    (v : Fin 4 → (smdl_structure_l Iₙ (R := R) src.1.2.1).Domain) :
+    (v) :
     let Z₀ := ZFC.models_zf_l CM
     let K₀ := ZF.modelsKP Z₀
     let I₀ := kp_pair_l K₀
@@ -162,7 +162,7 @@ private theorem co_condition_pack_iff_l (CM : M.Models ZFC) {ω Ω z c D R : N.D
     balance [co_iterable_reflect_l, src.1]
 
 omit W Z ei ef in
-private theorem co_native_condition_congr_l {D R B S : M.Domain} {𝒞 : OrderedPairConvention}
+private theoremₛ co_native_condition_congr_l {D R B S : M.Domain} {𝒞 : OrderedPairConvention}
     (J₀ : 𝒞.Interpretation M) (ne : ∃ x, M.mem x D) (ne' : ∃ x, M.mem x B)
     {v : Fin 4 → (smdl_structure_l J₀ (R := R) ne).Domain}
     {v' : Fin 4 → (smdl_structure_l J₀ (R := S) ne').Domain}
@@ -174,11 +174,8 @@ private theorem co_native_condition_congr_l {D R B S : M.Domain} {𝒞 : Ordered
 
 omit Z in
 /-- 原条件码的资格双向绝对。向内以共同 HC 回收原载体、原成员图和实际计数单射。 -/
-theorem co_condition_absolute_l (CM : M.Models ZFC) {ω Ω z p : N.Domain}
-    (wf : WellFounded M.mem) (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
-    (hΩ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e Ω) (e ω))
-    (cover : ∀ x, Hmem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e Ω) x → ∃ a, e a = x)
-    (zero : ∀ a, ¬ N.mem a z) :
+theoremₛ co_condition_absolute_l (CM) {ω Ω z p}
+    (wf hw hw' hΩ cover zero) :
     Nonempty (Co_pmax_condition_d W ω Ω z p) ↔
       Nonempty (Co_pmax_condition_d (ZFC.models_zf_l CM) (e ω) (e Ω) (e z) (e p)) := by
   let Z₀ := ZFC.models_zf_l CM
@@ -202,7 +199,7 @@ theorem co_condition_absolute_l (CM : M.Models ZFC) {ω Ω z p : N.Domain}
       ((co_condition_bound_iff_l e ei ef).mp P.bounded) iter
     exact ⟨Q⟩
   · rintro ⟨P⟩
-    obtain ⟨j,idω⟩ := ZF.exists_identityBijection Z₀ I₀ (e ω)
+    obtainₛ j, idω := ⟪idₛ(e ω)⟫ using I₀
     have wΩ := (hΩ.2 (e ω) (hw'.isOrdinal K₀)).mpr ⟨j,idω.1⟩
     have reg := ZFC.hartogs_regular_l I₀ CM hw' ⟨ZF.omega_cardinal_l I₀ Z₀ hw',j,idω.1⟩ hΩ
     obtain_dep ⟨HC,hc⟩ := ZF.h_exists_l I₀ Z₀ reg.isCardinal
@@ -269,13 +266,13 @@ theorem co_condition_absolute_l (CM : M.Models ZFC) {ω Ω z p : N.Domain}
 omit W Z in
 /-- 若实际 HC 保持可迭代性句子，原条件在有新增实数的背景中仍是同一载体的条件。
     目标的第一不可数序数由目标自己计算。 -/
-theorem co_condition_hc_image_l (CN : N.Models ZFC) (CM : M.Models ZFC)
-    {ω Ω z p A : N.Domain} {Ω' A' : M.Domain}
+theoremₛ co_condition_hc_image_l (CN : N.Models ZFC) (CM)
+    {ω Ω z p A} {Ω' A'}
     (wf : WellFounded N.mem) (wf' : WellFounded M.mem)
-    (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
+    (hw hw')
     (hΩ : N.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CN))) Ω ω)
     (hΩ' : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) Ω' (e ω))
-    (zero : ∀ a, ¬ N.mem a z) (P : Co_pmax_condition_d (ZFC.models_zf_l CN) ω Ω z p)
+    (zero) (P : Co_pmax_condition_d (ZFC.models_zf_l CN) ω Ω z p)
     (truth : ∀ v : Fin 7 → N.Domain, (∀ i, Kh_counted_d ω (v i)) →
       (Kh_truth_d A (Kh_counted_d ω) co_iterable_hc_m v ↔
         Kh_truth_d A' (Kh_counted_d (e ω)) co_iterable_hc_m (e ∘ v))) :
@@ -299,8 +296,8 @@ theorem co_condition_hc_image_l (CN : N.Models ZFC) (CM : M.Models ZFC)
   have count' : M.CardinalLessOrEqual JM (e P.D) (e ω) := ⟨e f,image_injection_l
     (hEN := ZM.1) (hPN := KP.exists_pair KM) e ei ef fi⟩
   have zero' x : ¬ M.mem x (e z) := fun h => (ef z x).mp h |>.elim fun a ha => zero a ha.1
-  obtain_dep ⟨H,hH⟩ := KP.kprod_exists_l KN ω ω
-  obtain_dep ⟨T,hT⟩ := KP.kprod_exists_l KN ω H
+  obtainₛ H, hH := ⟪ω ×ₖ ω⟫
+  obtainₛ T, hT := ⟪ω ×ₖ H⟫
   obtain_dep ⟨C,hC⟩ := scode_exists_l JN ZN hw
   have move {a b c : N.Domain} (h : N.IsCartesianProduct JN a b c) :=
     image_product_l (hEN := ZM.1) (hPN := KP.exists_pair KM) e ei ef h

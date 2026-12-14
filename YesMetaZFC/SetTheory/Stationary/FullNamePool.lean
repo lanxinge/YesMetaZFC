@@ -11,16 +11,10 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u
 
 /-- 任意实际条件迹上的接受条目，形成可在本模型内递归的名称依赖关系。 -/
-private theorem np_rel_l {E : Structure.{u}} (hE : E.Models ZF) (S H : E.Domain) :
+private theoremₛ np_rel_l {E : Structure.{u}} (hE : E.Models ZF) (S H : E.Domain) :
     ∃ R, Wf_rel_d S R ∧ ∀ a b, Rd_entry_d a b R ↔
       E.mem a S ∧ E.mem b S ∧ ∃ p, E.mem p H ∧ Entry_d E a p b := by
-  let φ : BinarySchema 1 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 1)) }
-  let ρ : Env E 1 := ⟨fun _ => H, fun _ => H⟩
-  have sat a b : φ.denote ρ a b ↔ ∃ p, E.mem p H ∧ Entry_d E a p b := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE.1]
-    rfl
-  obtain_dep ⟨R,_,hR⟩ := ZF.exists_setRelationOn_of_denote hE (kp_pair_l (ZF.modelsKP hE)) φ ρ S
-  have read a b := (hR a b).trans (and_congr_right fun _ => and_congr_right fun _ => sat a b)
+  obtainₛ R, _rel, read := ⟪a, b ∈ S | ∃ p ∈ H, Entry_d(a, p, b)⟫ using (kp_pair_l (ZF.modelsKP hE))
   refine ⟨R, ?_, read⟩
   intro Y _ hn
   obtain_dep ⟨b,hb,min⟩ := entry_min_l hE hn
@@ -34,12 +28,12 @@ local_alias "E" => extension_l M hZF B R z G
 include O g
 
 /-- 以同一地面支撑为域，在传递模型中构造统一求值图，并在整个扩张中读出其条目。 -/
-theorem np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
+theoremₛ np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
     (full : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M B R z G a (e a))
-    {U H : (E).Domain} (tr : (E).TransitiveSet U)
+    {U H} (tr : (E).TransitiveSet U)
     (nU : Nonempty {x // (E).mem x U}) (native : (rt_model_l U nU).Models ZF)
-    {S D : M.Domain} (supp : Supp_d M B S)
+    {S D} (supp : Supp_d M B S)
     (labels : ∀ s p t, M.mem t S → Entry_d M s p t → M.mem p D)
     (hS : (E).mem (e S) U) (hH : (E).mem H U)
     (trace : ∀ y, (E).mem y H ↔ ∃ p, M.mem p D ∧ G p ∧ e p = y) :
@@ -151,7 +145,7 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u
 
 /-- 秩层内的实际名称支撑，其全部条件精确收集为同一秩中的集合。 -/
-theorem np_labels_l {M : Structure.{u}} (hZF : M.Models ZF) {m V S : M.Domain}
+theoremₛ np_labels_l {M : Structure.{u}} (hZF : M.Models ZF) {m V S : M.Domain}
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) m V)
     (hS : M.mem S V) :
     ∃ D, M.mem D V ∧ ∀ p, M.mem p D ↔ ∃ t, M.mem t S ∧ ∃ s, Entry_d M s p t := by
@@ -159,14 +153,7 @@ theorem np_labels_l {M : Structure.{u}} (hZF : M.Models ZF) {m V S : M.Domain}
   obtain_dep ⟨α,A,hα,rankA,sub⟩ := (ZF.v_unfold_l I hZF rank S).mp hS
   have hA := ZF.v_mem_l I hZF rankA rank hα
   have trans := v_transitive_l I rankA
-  let φ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (.existsE (rd_entry0_m .newest (.bound 2) (.bound 1))) }
-  let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-  have sat p : φ.denote ρ p ↔ ∃ t, M.mem t S ∧ ∃ s, Entry_d M s p t := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff,
-      Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ A
-  have labels p := (sep p).trans (and_congr_right fun _ => sat p)
+  obtainₛ D, labels := ⟪p ∈ A | ∃ t ∈ S, ∃ s, entry_sat_l(s, p, t)⟫
   refine ⟨D,v_subset_mem_l I rank hA (fun p hp => ((labels p).mp hp).1),fun p => ?_⟩
   refine (labels p).trans ⟨And.right, fun h => ⟨?_,h⟩⟩
   obtain_dep ⟨t,ht,s,q,hq,hqt⟩ := h
@@ -186,14 +173,14 @@ local_alias "E" => extension_l M Z P R P G
 include hω rank carrier order generic
 
 /-- O10 给出的同一个 P 包含每个地面低秩支撑的统一求值图。 -/
-theorem fe_name_pool_l (measurable : Measurable_d I m)
+theoremₛ fe_name_pool_l (measurable : Measurable_d I m)
     (e : M.Domain → (E).Domain) (inj : Function.Injective e)
     (full : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a))
-    {A q C L U f : (E).Domain} (quot : Fe_quotient_d Z (G := G) e V A q C L)
+    {A q C L U f} (quot : Fe_quotient_d Z (G := G) e V A q C L)
     (iso : Wc_iso_d C L U f)
     (nU : Nonempty {x // (E).mem x U}) (native : (rt_model_l U nU).Models ZF)
-    {S : M.Domain} (hS : M.mem S V) (supp : Supp_d M P S) :
+    {S} (hS) (supp : Supp_d M P S) :
     ∃ K, (E).mem K U ∧ Fn0_d (e S) U K ∧ ∀ a y, Rd_entry_d a y K ↔
       ∃ t, M.mem t S ∧ e t = a ∧ Qval_d M P R P G t y := by
   have O := ft_order_l Z carrier order
@@ -206,13 +193,8 @@ theorem fe_name_pool_l (measurable : Measurable_d I m)
     (fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hS) hH trace
 
 /-- 每个地面低秩名称的真实商值都属于 O10 构造的 P。 -/
-theorem fe_small_name_value_l (measurable : Measurable_d I m)
-    (e : M.Domain → (E).Domain) (inj : Function.Injective e)
-    (full : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a))
-    {A q C L U f : (E).Domain} (quot : Fe_quotient_d Z (G := G) e V A q C L)
-    (iso : Wc_iso_d C L U f)
-    (nU : Nonempty {x // (E).mem x U}) (native : (rt_model_l U nU).Models ZF)
+theoremₛ fe_small_name_value_l (measurable e inj full ground)
+    {A q C L U f : (E).Domain} (quot iso nU native)
     {t : M.Domain} {y : (E).Domain} (ht : M.mem t V) (val : Qval_d M P R P G t y) :
     (E).mem y U := by
   obtain_dep ⟨S,hS,htS,supp⟩ := np_small_support_l Z rank (measurable.regular_l I Z).isLimitOrdinal ht (qval_name_l val)

@@ -11,22 +11,19 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 在 b+ω 上，自然数余数按原顺序给出共尾 ω 列。 -/
-theorem oc_add_omega_cf_l (Z : M.Models ZF) {ω a b} (hw : M.IsOmega ω)
+theoremₛ oc_add_omega_cf_l (Z : M.Models ZF) {ω a b} (hw : M.IsOmega ω)
     (ao : M.IsOrdinal a) (sum : M.IsOrdinalAddition I b a ω) : M.IsCofinality I ω b := by
   let kp := ZF.modelsKP Z
   let wo := hw.isOrdinal kp
   have bl := (ZF.ordinalAddition_isNormalOrdinalFunction Z I ao).limit_value (hw.isLimitOrdinal kp) sum
   obtain ⟨R,r,bu⟩ := (ZF.ordinalAddition_limit_iff Z I (hw.isLimitOrdinal kp)).mp sum
-  let φ : BinarySchema 1 := {code := closedₛ Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1)}
-  let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  have sat n x : φ.denote ρ n x ↔ M.IsOrdinalAddition I x a n := readₛ Formula.satisfies_isOrdinalAddition_iff I Z.1 ..
-  obtain ⟨f,ff,fr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := R)
-    (fun n nw => (ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)).imp fun x h => (sat n x).mpr h.1)
-    (fun n nw x y hx hy => by
-      obtain ⟨_,_,un⟩ := ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)
-      exact (un x ((sat n x).mp hx)).trans (un y ((sat n y).mp hy)).symm)
-    (fun n x nw h => (r x).mpr ⟨n,nw,(sat n x).mp h⟩)
-  have read n x := (fr n x).trans (and_congr_right fun _ => sat n x)
+  obtainₛ f, ff, read := ⟪n ∈ ω ↦ x ∈ R | Formula.satisfies_isOrdinalAddition_iff(x, a, n)⟫ using I
+  case total => exact fun n nw => (ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)).imp fun x h => h.1
+  case unique =>
+    intro n nw x y hx hy
+    obtain ⟨_,_,un⟩ := ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)
+    exact (un x hx).trans (un y hy).symm
+  case bound => exact fun n x nw h => (r x).mpr ⟨n,nw,h⟩
   have rr : M.IsRangeOf I R f := fun x => (r x).trans (exists_congr fun n => (read n x).symm)
   have ord : M.IsOrdinalValuedSequence I f ω := ⟨⟨wo,ff.1,ff.2.1⟩,fun n nw x nx =>
     ZF.ordinalAddition_isOrdinal Z I ao (wo.mem nw) ((read n x).mp nx).2⟩
@@ -36,7 +33,7 @@ theorem oc_add_omega_cf_l (Z : M.Models ZF) {ω a b} (hw : M.IsOmega ω)
   · exact fun i iw x ix => (ZF.ordinalAddition_mem_iff Z I wo sum).mpr (Or.inr ⟨i,iw,((read i x).mp ix).2⟩)
 
 /-- 若极限序数没有末尾 ω 块，则共尾度为 ω 的点在其中无界。 -/
-theorem oc_omega_tail_cases_l (Z : M.Models ZF) {ω α} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α) :
+theoremₛ oc_omega_tail_cases_l (Z) {ω α} (hw) (lim : M.IsLimitOrdinal α) :
     (∃ b, M.mem b α ∧ ((∀ x, ¬ M.mem x b) ∨ M.IsLimitOrdinal b) ∧ M.IsOrdinalAddition I α b ω) ∨
       ∀ x, M.mem x α → ∃ y, M.mem y α ∧ M.mem x y ∧ M.IsCofinality I ω y := by
   classical

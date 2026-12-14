@@ -23,7 +23,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.Transiti
 local_alias "N" => rt_model_l X nx
 include hX pair
 
-theorem td_reply_source_l {d} (ρ : Env N d)
+theoremₛ td_reply_source_l {d} (ρ : Env N d)
     (ω q n m κ τ U E Dw u w b z pp pb ph : Term d) (σ : Fin 7 → Term d)
     (valid : Formula.satisfies ρ (td_reply_m ω q n m κ τ U E Dw u w b z pp pb ph σ)) :
     Td_reply_d (kp_pair_l hKP) (ω.eval ρ).val (q.eval ρ).val (n.eval ρ).val (m.eval ρ).val
@@ -63,7 +63,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem td_reply_raw_image_l {N R P S Γ t : M.Domain}
+theoremₛ td_reply_raw_image_l {N R P S Γ t}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
     (hP : (smdl_structure_l I (R := S) ny).Models KP)
     (B : (smdl_structure_l I (R := R) nx).Domain)
@@ -117,7 +117,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
+theoremₛ td_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
     (model : Smem_d I c X R) (theory : Sc_theory_d I ω X R) (nx : Nonempty {x // M.mem x X})
     {d} (ρ : Env (rt_model_l X nx) d)
     (o q n m κ τ U E Dw u w b z pp pb ph : Term d) (σ : Fin 7 → Term d)
@@ -178,9 +178,8 @@ noncomputable def td_reply_values_d {α : Type u} (ω q n m κ τ U E Dw u w b z
   fun i => [ω,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i
 
 /-- 全部几何参数来自给定超幂及同一 owned 池，不另选后继或反射模型。 -/
-theorem td_reply_pool_l
-    {ω κ δ q n m U E u τ Dw w b z pp pb ph L X K R F c d Y S j κ' U' E' u'
-      α β A T B e : M.Domain} {σ : Fin 7 → M.Domain}
+theoremₛ td_reply_pool_l
+    {ω κ δ q n m U E u τ Dw w b z pp pb ph L X K R F c d Y S j κ' U' E' u' α β A T B e} {σ}
     (rankX : V_d I δ X) (source : Ep_source_d I ω κ K X R) (height : M.IsLimitOrdinal δ)
     (loc : It_local_d I ω X R κ L F) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (ultra : It_ultra_d I ω κ L F c d j) (critical : Wd_crit_d I X j κ κ')
@@ -261,15 +260,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_rank_cut_at_d.demand_reply_l
-    {Ω c₀ X₀ R₀ c Y S q₀ Γ k₀ N R z₀ cN
-      Ls Js Os Zs As ps Ts Vs rs ct P Rp jt qt p₀ : M.Domain}
+theoremₛ Er_rank_cut_at_d.demand_reply_l
+    {Ω c₀ X₀ R₀ c Y S q₀ Γ k₀ N R z₀ cN Ls Js Os Zs As ps Ts Vs rs ct P Rp jt qt p₀}
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (nx : ∃ x, M.mem x N)
     (native : (smdl_structure_l I (R := R) nx).Models ZF)
-    {U₀ ω κ L F β X K j δ T ca cb Y₁ T₁ κ' U E u U' E' u' τ Dw w b z pp pb ph α W q n m :
-      (smdl_structure_l I (R := R) nx).Domain}
-    {σ : Fin 7 → (smdl_structure_l I (R := R) nx).Domain}
+    {U₀ ω κ L F β X K j δ T ca cb Y₁ T₁ κ' U E u U' E' u' τ Dw w b z pp pb ph α W q n m}
+    {σ}
     (cert : Er_rank_cut_at_d hZF Ω c₀ X₀ R₀ c Y S q₀ Γ k₀ N R z₀ cN nx (ZF.modelsKP native)
       U₀ ω κ L F β X K j Ls Js Os Zs As ps Ts Vs rs ct P Rp jt qt p₀)
     (rankX : V_d (kp_pair_l (ZF.modelsKP native)) δ X)

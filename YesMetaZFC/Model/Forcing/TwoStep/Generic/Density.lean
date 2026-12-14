@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 第二阶段稠密集的地模型提升
 
@@ -24,7 +24,7 @@ set_predicate Step_hits_d / step_hits_m (B R z F x) in M :=
   ⟪∃ p s, kpair_sat_l(x, p, s) ∧ mem_force_sat_l(B, R, z, p, s, F)⟫
 
 
-theorem step_hits_defined_l (hE : Extensional M) (B R z F : M.Domain) :
+theoremₛ step_hits_defined_l (hE : Extensional M) (B R z F : M.Domain) :
     Defined_d M (Step_hits_d M B R z F) := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
   let φ : UnarySchema 4 := { code := closedₛ step_hits_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -35,7 +35,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 一个条件迫使第二阶段稠密，便产生该条件以下的实际二步稠密集。 -/
-theorem two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {F} (hF : Name_d M B F) {x y p s q t}
     (hx : M.mem x C) (hy : M.mem y C) (hxp : KPair_d M x p s) (hyq : KPair_d M y q t)
     (hyx : Entry_d M y x S)

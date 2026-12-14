@@ -23,22 +23,22 @@ noncomputable def membership (M : Structure.{0, 0, 0, x} ℒ) (left right : Carr
 
 variable {M : Structure.{0, 0, 0, x} ℒ}
 
-theorem extensionality (hM : Theory.Models M theory) (left right : Carrier M)
+theoremₛ extensionality (hM : Theory.Models M theory) (left right : Carrier M)
     (h : ∀ element, membership M element left ↔ membership M element right) : left = right :=
   (FirstOrderSemantics.extensional_iff_l.mp
     (hM _ ⟨_, _root_.YesMetaZFC.SetTheory.ZFC.Axiom.zf .extensionality, rfl⟩)).eq_of_same_members left right h
 
 /-- 当前纯语言模型直接接入既有 Project 集合论模型库。 -/
-theorem project_models (hM : Theory.Models M theory) :
+theoremₛ project_models (hM) :
     (FirstOrderSemantics.reduct M).Models _root_.YesMetaZFC.SetTheory.ZFC :=
   (FirstOrderSemantics.models_iff ⟨extensionality hM⟩ _).mp hM
 
 /-- 原 ZFC 的纯模型保留全部 ZF 公理模式，供集合构造直接消费。 -/
-theorem project_modelsZF (hM : Theory.Models M theory) :
+theoremₛ project_modelsZF (hM) :
     (FirstOrderSemantics.reduct M).Models _root_.YesMetaZFC.SetTheory.ZF :=
   ⟨(project_models hM).1, fun _ h => (project_models hM).2 _ (.zf h)⟩
 
-theorem empty (hM : Theory.Models M theory) :
+theoremₛ empty (hM) :
     ∃ output : Carrier M, ∀ element, ¬ membership M element output := by
   have hAx := hM _ ⟨_, _root_.YesMetaZFC.SetTheory.ZFC.Axiom.zf .emptySet, rfl⟩
   simp only [Formula.TrueIn, fo_sentence, _root_.YesMetaZFC.SetTheory.Axioms.emptySet,
@@ -54,7 +54,7 @@ theorem empty (hM : Theory.Models M theory) :
   change (∃ output : Carrier M, ∀ element, ¬ membership M element output) at hAx
   exact hAx
 
-theorem pair (hM : Theory.Models M theory) (left right : Carrier M) :
+theoremₛ pair (hM left right) :
     ∃ output : Carrier M, ∀ element, membership M element output ↔ element = left ∨ element = right := by
   have hAx := hM _ ⟨_, _root_.YesMetaZFC.SetTheory.ZFC.Axiom.zf .pairing, rfl⟩
   simp only [Formula.TrueIn, fo_sentence, _root_.YesMetaZFC.SetTheory.Axioms.pairing,
@@ -72,7 +72,7 @@ theorem pair (hM : Theory.Models M theory) (left right : Carrier M) :
     ∀ element, membership M element output ↔ element = left ∨ element = right) at hAx
   balance [hAx]
 
-theorem union (hM : Theory.Models M theory) (family : Carrier M) :
+theoremₛ union (hM) (family : Carrier M) :
     ∃ output : Carrier M, ∀ element, membership M element output ↔
       ∃ member, membership M member family ∧ membership M element member := by
   have hAx := hM _ ⟨_, _root_.YesMetaZFC.SetTheory.ZFC.Axiom.zf .union, rfl⟩
@@ -92,7 +92,7 @@ theorem union (hM : Theory.Models M theory) (family : Carrier M) :
       ∃ member, membership M member family ∧ membership M element member) at hAx
   balance [hAx]
 
-theorem power (hM : Theory.Models M theory) (input : Carrier M) :
+theoremₛ power (hM) (input : Carrier M) :
     ∃ output : Carrier M, ∀ subset, membership M subset output ↔
       ∀ element, membership M element subset → membership M element input := by
   have hAx := hM _ ⟨_, _root_.YesMetaZFC.SetTheory.ZFC.Axiom.zf .powerSet, rfl⟩
@@ -112,14 +112,14 @@ theorem power (hM : Theory.Models M theory) (input : Carrier M) :
       ∀ element, membership M element subset → membership M element input) at hAx
   balance [hAx]
 
-theorem singleton (hM : Theory.Models M theory) (input : Carrier M) :
+theoremₛ singleton (hM input) :
     ∃ output : Carrier M, ∀ element, membership M element output ↔ element = input := by
   obtain ⟨output, hOutput⟩ := pair hM input input
   exact ⟨output, fun element => (hOutput element).trans (Iff.of_eq (or_self _))⟩
 
 /-- 后继集合由配对与并集构造，未新增后继公理。 -/
 
-theorem successor (hM : Theory.Models M theory) (input : Carrier M) :
+theoremₛ successor (hM input) :
     ∃ output : Carrier M, ∀ element, membership M element output ↔ membership M element input ∨ element = input := by
   obtain ⟨single, hSingle⟩ := singleton hM input
   obtain ⟨family, hFamily⟩ := pair hM input single

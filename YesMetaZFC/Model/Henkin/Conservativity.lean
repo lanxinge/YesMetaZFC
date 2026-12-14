@@ -97,8 +97,8 @@ noncomputable def Formula.lower? {bound free : SortContext σ} :
 
 mutual
 
-@[simp] theorem Term.lower?_liftTerm
-    {bound free : SortContext σ} :
+@[simp] theoremₛ Term.lower?_liftTerm
+    {bound free} :
     {sort : σ.SortSymbol} → (term : Term σ bound free sort) →
       Term.lower? (liftTerm term) = some term
   | _, .bvar _ => rfl
@@ -110,8 +110,8 @@ mutual
         | none => none) = some (Term.app function arguments)
       rw [Arguments.lower?_liftArguments arguments]
 
-@[simp] theorem Arguments.lower?_liftArguments
-    {bound free : SortContext σ} :
+@[simp] theoremₛ Arguments.lower?_liftArguments
+    {bound free} :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments σ bound free sorts) →
         Arguments.lower? (liftArguments arguments) = some arguments
@@ -127,8 +127,8 @@ mutual
 
 end
 
-@[simp] theorem Formula.lower?_liftFormula
-    {bound free : SortContext σ}
+@[simp] theoremₛ Formula.lower?_liftFormula
+    {bound free}
     (formula : Formula σ bound free) :
     Formula.lower? (liftFormula formula) = some formula := by
   induction formula <;>
@@ -136,7 +136,7 @@ end
       Arguments.lower?_liftArguments]
 
 /-- 原项提升是单射。 -/
-theorem liftTerm_injective
+theoremₛ liftTerm_injective
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     {left right : Term σ bound free sort}
     (hLift : liftTerm left = liftTerm right) : left = right := by
@@ -144,7 +144,7 @@ theorem liftTerm_injective
   simpa using hLower
 
 /-- 原参数列提升是单射。 -/
-theorem liftArguments_injective
+theoremₛ liftArguments_injective
     {bound free : SortContext σ} {sorts : List σ.SortSymbol}
     {left right : Arguments σ bound free sorts}
     (hLift : liftArguments left = liftArguments right) : left = right := by
@@ -153,7 +153,7 @@ theorem liftArguments_injective
   simpa using hLower
 
 /-- 原公式提升是单射。 -/
-theorem liftFormula_injective
+theoremₛ liftFormula_injective
     {bound free : SortContext σ}
     {left right : Formula σ bound free}
     (hLift : liftFormula left = liftFormula right) : left = right := by
@@ -225,7 +225,7 @@ noncomputable def Formula.lower {bound free : SortContext σ} :
 mutual
 
 /-- 降签名后再提升，恢复原 Henkin 项。 -/
-theorem Term.lift_lower {bound free : SortContext σ} :
+theoremₛ Term.lift_lower {bound free : SortContext σ} :
     {sort : σ.SortSymbol} → (term : Term (HSignature σ) bound free sort) →
     (hSupport : Term.witnessSupport term = []) →
     liftTerm (Term.lower term hSupport) = term
@@ -237,7 +237,7 @@ theorem Term.lift_lower {bound free : SortContext σ} :
       simp [Term.witnessSupport] at hSupport
 
 /-- 降签名后再提升，恢复原 Henkin 参数列。 -/
-theorem Arguments.lift_lower {bound free : SortContext σ} :
+theoremₛ Arguments.lift_lower {bound free : SortContext σ} :
     {sorts : List σ.SortSymbol} → (arguments : Arguments (HSignature σ) bound free sorts) →
     (hSupport : Arguments.witnessSupport arguments = []) →
     liftArguments (Arguments.lower arguments hSupport) = arguments
@@ -250,7 +250,7 @@ theorem Arguments.lift_lower {bound free : SortContext σ} :
 end
 
 /-- 降签名后再提升，恢复原 Henkin 公式。 -/
-theorem Formula.lift_lower
+theoremₛ Formula.lift_lower
     {bound free : SortContext σ}
     (formula : Formula (HSignature σ) bound free)
     (hSupport : Formula.witnessSupport formula = []) :
@@ -275,9 +275,9 @@ theorem Formula.lift_lower
   all_goals simp_all only [Formula.lower, liftFormula, Term.lift_lower]
 
 /-- 原公式提升后不含任何见证，因而其有限支持为空。 -/
-@[simp] theorem Formula.witnessSupport_liftFormula
+@[simp] theoremₛ Formula.witnessSupport_liftFormula
     [DecidableEq σ.SortSymbol]
-    {bound free : SortContext σ}
+    {bound free}
     (formula : Formula σ bound free) :
     Formula.witnessSupport (liftFormula formula) = [] := by
   apply List.eq_nil_iff_forall_not_mem.mpr
@@ -304,7 +304,7 @@ noncomputable def lower
           (fun entry => substitution (.there entry)) hParts.2)
 
 /-- 变量替换降签名后再逐槽提升，恢复原替换。 -/
-theorem lift_lower
+theoremₛ lift_lower
     {bound free : SortContext σ} :
     {source : SortContext σ} →
       (substitution : VariableSubstitution (HSignature σ) source bound free) →
@@ -341,7 +341,7 @@ variable {σ : Signature.{u, v, w}}
 
 universe u₁ u₂ u₃ u₄
 
-private theorem eq_map₂
+private theoremₛ eq_map₂
     {α : Sort u₁} {β : Sort u₂} {γ : Sort u₃}
     (f : α → β → γ) {a₁ a₂ : α} {b₁ b₂ : β}
     (hA : a₁ = a₂) (hB : b₁ = b₂) : f a₁ b₁ = f a₂ b₂ := by
@@ -349,11 +349,11 @@ private theorem eq_map₂
   cases hB
   rfl
 
-private theorem eq_map₃
+private theoremₛ eq_map₃
     {α : Sort u₁} {β : Sort u₂} {γ : Sort u₃} {δ : Sort u₄}
     (f : α → β → γ → δ)
     {a₁ a₂ : α} {b₁ b₂ : β} {c₁ c₂ : γ}
-    (hA : a₁ = a₂) (hB : b₁ = b₂) (hC : c₁ = c₂) :
+    (hA hB) (hC : c₁ = c₂) :
     f a₁ b₁ c₁ = f a₂ b₂ c₂ := by
   cases hA
   cases hB
@@ -815,7 +815,7 @@ namespace Provable
 Henkin 扩张对原签名闭句的证明论保守性。
 先有限清洗证明树中的全部见证，再由可计算降签名恢复原证明。
 -/
-theorem lowerHenkin [DecidableEq σ.SortSymbol]
+theoremₛ lowerHenkin [DecidableEq σ.SortSymbol]
     {T : Theory σ} {sentence : Sentence σ}
     (hSentence : Provable (liftTheory T) (liftFormula sentence)) :
     Provable T sentence := by
@@ -850,7 +850,7 @@ end Provable
 namespace Derives
 
 /-- Henkin 扩张对原签名闭句的空上下文推导保守性。 -/
-theorem lowerHenkin [DecidableEq σ.SortSymbol]
+theoremₛ lowerHenkin [DecidableEq σ.SortSymbol]
     {T : Theory σ} {sentence : Sentence σ}
     (hSentence : Derives (liftTheory T) [] (liftFormula sentence)) :
     Derives T [] sentence := by

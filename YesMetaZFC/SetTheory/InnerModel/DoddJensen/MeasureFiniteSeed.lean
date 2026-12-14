@@ -22,7 +22,7 @@ set_predicate Dj_seeds_d / dj_seeds_m (K j b n t) in M using I, Z.1 :=
     ∀ l x, Rd_entry_d(l,x,t) → ∃ i ∈ j, Rd_entry_d(i,x,K)⟫
 
 include Z in
-theorem Dj_stage_d.tuple_mem_l {ω a X U n s : M.Domain} (st : Dj_stage_d a X U)
+theoremₛ Dj_stage_d.tuple_mem_l {ω a X U n s} (st : Dj_stage_d a X U)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fs : Fn0_d n a s) : M.mem s X := by
   obtain_dep ⟨α, oa, lev⟩ := st.level
   obtain_dep ⟨P, hp, space⟩ := ja_finite_space_l Z hw oa lev st.index hn
@@ -34,7 +34,7 @@ variable {D X U α L Q G K V i j a Y N c R b T W d S f : M.Domain}
   (si : Dj_at_d Q K V i a Y N c R) (sj : Dj_at_d Q K V j b T W d S)
 include h ij si sj
 
-theorem entry_image_l {x y u x' y' u' : M.Domain}
+theoremₛ entry_image_l {x y u x' y' u'}
     (xx : Rd_entry_d x x' f) (yy : Rd_entry_d y y' f) (uu : Rd_entry_d u u' f) :
     Rd_entry_d x y u ↔ Rd_entry_d x' y' u' := by
   let ρ (x y u : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => u)), fun _ => u⟩
@@ -44,8 +44,8 @@ theorem entry_image_l {x y u x' y' u' : M.Domain}
     (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (ρ x y u) (ρ x' y' u')
     (Fin.cases xx (Fin.cases yy (fun _ => uu)))).trans (read x' y' u'))
 
-theorem fn_image_l {x y u x' y' u' : M.Domain}
-    (xx : Rd_entry_d x x' f) (yy : Rd_entry_d y y' f) (uu : Rd_entry_d u u' f) :
+theoremₛ fn_image_l ..
+    (xx yy uu) :
     Fn0_d x y u ↔ Fn0_d x' y' u' := by
   let ρ (x y u : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => u)), fun _ => u⟩
   let p := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
@@ -54,8 +54,7 @@ theorem fn_image_l {x y u x' y' u' : M.Domain}
     (fn0_m_freeClosed _ _ _ rfl rfl rfl) (ρ x y u) (ρ x' y' u')
     (Fin.cases xx (Fin.cases yy (fun _ => uu)))).trans (read x' y' u'))
 
-theorem fixed_tuple_l {ω n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
-    (fs : Fn0_d n a s) : Rd_entry_d s s f := by
+theoremₛ fixed_tuple_l .. (hw hn fs) : Rd_entry_d s s f := by
   have st := (h.stages i a Y N c R si).1
   have na := hw.subset_limitOrdinal k st.limit_l n hn
   have nn := h.fixed_l Z ij si.1 na
@@ -71,7 +70,7 @@ theorem fixed_tuple_l {ω n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
   exact ⟨x, lx, (h.entry_image_l Z ij si sj ll xx st').mp lx⟩
 
 /-- 空间表的像仍列出目标临界点上该内部长度的全部函数。 -/
-theorem tuple_space_l {ω n P P' : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ tuple_space_l {ω n P P'} (hw hn)
     (space : M.IsFunctionSpace I P n a) (pp : Rd_entry_d P P' f) :
     M.IsFunctionSpace I P' n b := by
   have st := (h.stages i a Y N c R si).1
@@ -94,7 +93,7 @@ theorem tuple_space_l {ω n P P' : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n �
   exact ((read b P' m' H' J').mp (test.mp ((read a P m H J).mpr cert))).space_l Z hw
 
 /-- 迹先限制在阶段载体上，再限制在纤维集上，与直接取迹相同。 -/
-theorem cut_image_l {H J H' J' : M.Domain} (hh : Rd_entry_d H H' f) (jj : Rd_entry_d J J' f)
+theoremₛ cut_image_l {H J H' J'} (hh : Rd_entry_d H H' f) (jj : Rd_entry_d J J' f)
     (cut : Ra_cut_d N H J) : Ra_cut_d W H' J' := by
   obtain_dep ⟨st, A, src⟩ := h.stages i a Y N c R si
   obtain_dep ⟨en, B, dst⟩ := h.stages j b T W d S sj
@@ -112,9 +111,9 @@ theorem cut_image_l {H J H' J' : M.Domain} (hh : Rd_entry_d H H' f) (jj : Rd_ent
     (((g.s0_l I).cut_l I k src.2 dst.2 ty tt hh jj).mp
       ((restrict ty (g.inject.1.input_mem_of_pairMember hh) src.1).mp cut))
 
-theorem last_table_l {n P P' E E' H H' J J' B B' : M.Domain}
-    (na : M.mem n a) (pp : Rd_entry_d P P' f) (ee : Rd_entry_d E E' f)
-    (hh : Rd_entry_d H H' f) (jj : Rd_entry_d J J' f) (bb : Rd_entry_d B B' f)
+theoremₛ last_table_l {n P P' E E' H H' J J' B B'}
+    (na : M.mem n a) (pp) (ee : Rd_entry_d E E' f)
+    (hh jj) (bb : Rd_entry_d B B' f)
     (tab : Ra_last_table_d a n P E H J B) : Ra_last_table_d b n P' E' H' J' B' := by
   let ρ (x p r u v w : M.Domain) : Env M 7 := ⟨fun t => [x,n,p,r,u,v,w].get t, fun _ => x⟩
   let φ := ra_last_table_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
@@ -129,10 +128,9 @@ theorem last_table_l {n P P' E E' H H' J J' B B' : M.Domain}
   balance [Iff.mp, read, (test.mp ((read a P E H J B).mpr tab))]
 
 /-- 在实际后继处追加源临界点，恰好检验旧截面是否属于测度。 -/
-theorem last_seed_l {ω n P E E' H J B s t : M.Domain}
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (next : Dj_succ_d a Y N b T W f)
-    (hy : M.mem H Y) (cut : Ra_cut_d N H J) (tab : Ra_last_table_d a n P E H J B)
-    (ee : Rd_entry_d E E' f) (sp : M.mem s P) (fs : Fn0_d n a s) (app : Ra_fs_append_d n s t a) :
+theoremₛ last_seed_l {ω n P E E' H J B s t}
+    (hw hn) (next : Dj_succ_d a Y N b T W f)
+    (hy : M.mem H Y) (cut tab ee) (sp : M.mem s P) (fs) (app : Ra_fs_append_d n s t a) :
     M.mem t E' ↔ M.mem s B := by
   have st := (h.stages i a Y N c R si).1
   obtain_dep ⟨_, _, lev⟩ := st.level

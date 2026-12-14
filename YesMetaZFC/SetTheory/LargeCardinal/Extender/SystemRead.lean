@@ -15,7 +15,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Fs_read_d.space_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
+theoremₛ Fs_read_d.space_read_l (hZF : M.Models ZF) {ω Z}
     (source : Fs_read_d ω Z) (nz : Nonempty {x // M.mem x Z})
     (μ n D : (rt_model_l Z nz).Domain) (hn : M.mem n.val ω) :
     Ep_space_d μ n D ↔ Ep_space_d μ.val n.val D.val := by
@@ -31,8 +31,8 @@ theorem Fs_read_d.space_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
   · intro h f
     exact (h f.val).trans (rt_fn_l source.transitive nz hZF.1 ..).symm
 
-theorem Fs_read_d.component_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
-    (source : Fs_read_d ω Z) (nz : Nonempty {x // M.mem x Z})
+theoremₛ Fs_read_d.component_read_l (hZF) ..
+    (source nz)
     (w μ L X R F a c : (rt_model_l Z nz).Domain) (hw : w.val = ω)
     (h : Ep_component_d (rt_pair_l source.transitive nz hZF.1 source.pair) w μ L X R F a c) :
     Ep_component_d (kp_pair_l (ZF.modelsKP hZF)) ω μ.val L.val X.val R.val F.val a.val c.val := by
@@ -76,7 +76,7 @@ set_predicate Ep_graph_native_d / ep_graph_m (ω κ L X R F J O Z A p T S) in M 
     (∀ u v, esp_entry(u, v, S) ↔ u ∈ A ∧ v ∈ A ∧ (∃ a B C,
     eb_pair(u, a, B) ∧ eb_pair(v, a, C) ∧ Ep_rel_d(Z, a, B, C)))⟫
 
-theorem ep_graph_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ L X R F J O Z A p T S : Term d) :
+theoremₛ ep_graph_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ L X R F J O Z A p T S : Term d) :
     Formula.satisfies η (ep_graph_m ω κ L X R F J O Z A p T S) ↔
       Ep_graph_d I (ω.eval η) (κ.eval η) (L.eval η) (X.eval η) (R.eval η) (F.eval η)
         (J.eval η) (O.eval η) (Z.eval η) (A.eval η) (p.eval η) (T.eval η) (S.eval η) := by
@@ -88,7 +88,7 @@ set_predicate Ep_lift_native_d / ep_lift_m (ω κ L X a b B C) in M satisfies ep
   ⟪∀ f ∈ B, ∃ m n q g, m ∈ ω ∧ n ∈ ω ∧ Fn0_d(m, n, q) ∧ Fn0_d(n, L, b) ∧
     Cp0_d(m, n, L, q, b, a) ∧ g ∈ C ∧ Ep_pull_d(κ, X, m, n, q, f, g)⟫
 
-theorem ep_lift_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ L X a b B C : Term d) :
+theoremₛ ep_lift_sat_l (hE) .. (η) (ω κ L X a b B C : Term d) :
     Formula.satisfies η (ep_lift_m ω κ L X a b B C) ↔ Ep_lift_d
       (ω.eval η) (κ.eval η) (L.eval η) (X.eval η) (a.eval η) (b.eval η) (B.eval η) (C.eval η) := by
   simp (disch := assumption) only [ep_lift_read_l, Ep_lift_native_d, Ep_lift_d]
@@ -99,7 +99,7 @@ set_predicate Ep_system_native_d / ep_system_m (ω κ L X R F J O Z A p T S) in 
     (∀ u v a b B C, eb_pair(u, a, B) → eb_pair(v, b, C) → esp_entry(u, v, T) →
     ep_lift_sat_l(ω, κ, L, X, a, b, B, C))⟫
 
-theorem ep_system_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ L X R F J O Z A p T S : Term d) :
+theoremₛ ep_system_sat_l (hE) .. (η ω κ L X R F J O Z A p T S) :
     Formula.satisfies η (ep_system_m ω κ L X R F J O Z A p T S) ↔
       Ep_system_d I (ω.eval η) (κ.eval η) (L.eval η) (X.eval η) (R.eval η) (F.eval η)
         (J.eval η) (O.eval η) (Z.eval η) (A.eval η) (p.eval η) (T.eval η) (S.eval η) := by
@@ -118,7 +118,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Fs_read_d.fun_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
+theoremₛ Fs_read_d.fun_read_l (hZF : M.Models ZF) {ω Z}
     (source : Fs_read_d ω Z) (nz : Nonempty {x // M.mem x Z})
     (μ X n f : (rt_model_l Z nz).Domain) (hn : M.mem n.val ω) :
     Ep_fun_d μ X n f ↔ Ep_fun_d μ.val X.val n.val f.val := by
@@ -130,9 +130,9 @@ theorem Fs_read_d.fun_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
     exact ⟨⟨D, hD⟩, by balance [Iff.mpr, source.space_read_l] ,
       (rt_fn_l source.transitive nz hZF.1 ..).mpr (h.at_l hZF.1 hd)⟩
 
-theorem Fs_read_d.pull_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
-    (source : Fs_read_d ω Z) (nz : Nonempty {x // M.mem x Z})
-    (μ X m n q f g : (rt_model_l Z nz).Domain) (hm : M.mem m.val ω) (hn : M.mem n.val ω) :
+theoremₛ Fs_read_d.pull_read_l (hZF) ..
+    (source nz)
+    (μ X m n q f g : (rt_model_l Z nz).Domain) (hm : M.mem m.val ω) (hn) :
     Ep_pull_d μ X m n q f g ↔ Ep_pull_d μ.val X.val m.val n.val q.val f.val g.val := by
   have ent := rt_entry_l source.transitive nz hZF.1
   refine and_congr (source.fun_read_l hZF nz μ X m f hm)
@@ -154,22 +154,21 @@ theorem Fs_read_d.pull_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
     exact (ent s x g).trans ((h s.val r.val ((rt_fn_l source.transitive nz hZF.1 ..).mp hs)
       ((rt_cp_l source.transitive nz hZF.1 ..).mp hr) x.val).trans (ent r x f).symm)
 
-theorem rt_ei_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
-    (nz : Nonempty {x // M.mem x Z}) (ω L a : (rt_model_l Z nz).Domain) :
+theoremₛ rt_ei_l (hKP : M.Models KP) .. (hZ : M.TransitiveSet Z)
+    (nz) (ω L a : (rt_model_l Z nz).Domain) :
     Ei_d ω L a ↔ Ei_d ω.val L.val a.val := by
   let ρ : Env (rt_model_l Z nz) 3 := ⟨Fin.cases a (Fin.cases L (fun _ => ω)), fun _ => ω⟩
   exact (ei_sat_l (rt_model_ext_l hKP.1 hZ nz) ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((rt_model_delta_l hZ nz (ei_delta_l ..) ρ).trans (ei_sat_l hKP.1 ..))
 
-theorem rt_ei_map_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
-    (nz : Nonempty {x // M.mem x Z}) (ω L a b q : (rt_model_l Z nz).Domain) :
+theoremₛ rt_ei_map_l (hKP) .. (hZ nz) (ω L a b q : (rt_model_l Z nz).Domain) :
     Ei_map_d ω L a b q ↔ Ei_map_d ω.val L.val a.val b.val q.val := by
   let ρ : Env (rt_model_l Z nz) 5 := ⟨Fin.cases q (Fin.cases b (Fin.cases a (Fin.cases L (fun _ => ω)))), fun _ => ω⟩
   exact (ei_map_sat_l (rt_model_ext_l hKP.1 hZ nz) ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
     ((rt_model_delta_l hZ nz (ei_map_delta_l ..) ρ).trans (ei_map_sat_l hKP.1 ..))
 
-theorem Fs_read_d.arrow_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
-    (source : Fs_read_d ω Z) (nz : Nonempty {x // M.mem x Z})
+theoremₛ Fs_read_d.arrow_read_l (hZF) ..
+    (source nz)
     (w μ L X a b B C : (rt_model_l Z nz).Domain) (hw : w.val = ω) :
     Ep_arrow_d w μ L X a b B C ↔ Ep_arrow_d ω μ.val L.val X.val a.val b.val B.val C.val := by
   constructor
@@ -200,7 +199,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem rt_ep_at_l (hKP : M.Models KP) {V : M.Domain} (hv : M.TransitiveSet V) (nv : Nonempty {x // M.mem x V})
+private theoremₛ rt_ep_at_l (hKP : M.Models KP) {V} (hv : M.TransitiveSet V) (nv : Nonempty {x // M.mem x V})
     (pair : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b)
     (Z a B : (rt_model_l V nv).Domain) : Ep_at_d Z a B ↔ Ep_at_d Z.val a.val B.val := by
   have ent := rt_entry_l hv nv hKP.1
@@ -213,8 +212,7 @@ private theorem rt_ep_at_l (hKP : M.Models KP) {V : M.Domain} (hv : M.Transitive
     have cs := hp.mem_l M hv cm
     exact_pack ⟨⟨c, cm⟩, ⟨C, cs.1⟩, ⟨S, cs.2⟩, (ent ..).mpr hc, (kp ..).mpr hp, hb⟩
 
-private theorem rt_ep_rel_l (hKP : M.Models KP) {V : M.Domain} (hv : M.TransitiveSet V) (nv : Nonempty {x // M.mem x V})
-    (pair : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b)
+private theoremₛ rt_ep_rel_l (hKP) .. (hv nv pair)
     (Z a B D : (rt_model_l V nv).Domain) : Ep_rel_d Z a B D ↔ Ep_rel_d Z.val a.val B.val D.val := by
   have ent := rt_entry_l hv nv hKP.1
   have kp := rt_kpair_l hKP.1 (KP.exists_pair hKP) hv nv pair
@@ -226,8 +224,8 @@ private theorem rt_ep_rel_l (hKP : M.Models KP) {V : M.Domain} (hv : M.Transitiv
     have cs := hp.mem_l M hv cm
     exact_pack ⟨⟨c, cm⟩, ⟨C, cs.1⟩, ⟨S, cs.2⟩, (ent ..).mpr hc, (kp ..).mpr hp, (ent ..).mpr hd⟩
 
-theorem Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V : M.Domain}
-    (source : Fs_read_d ω V) (nv : Nonempty {x // M.mem x V})
+theoremₛ Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V}
+    (source : Fs_read_d ω V) (nv)
     (w μ L X R F J O Z A p T S : (rt_model_l V nv).Domain) (hw : w.val = ω)
     (h : Ep_graph_d (rt_pair_l source.transitive nv hZF.1 source.pair) w μ L X R F J O Z A p T S) :
     Ep_graph_d (kp_pair_l (ZF.modelsKP hZF)) ω μ.val L.val X.val R.val F.val J.val O.val Z.val A.val p.val T.val S.val := by
@@ -321,9 +319,8 @@ theorem Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V : M.Domain}
     exact source.component_read_l hZF nv w μ L X R F ⟨a, ac.1⟩ ⟨c, ac.2⟩ hw
       (components _ _ ((ent ..).mpr hac))
 
-theorem Fs_read_d.system_read_l (hZF : M.Models ZF) {ω V : M.Domain}
-    (source : Fs_read_d ω V) (nv : Nonempty {x // M.mem x V})
-    (w μ L X R F J O Z A p T S : (rt_model_l V nv).Domain) (hw : w.val = ω)
+theoremₛ Fs_read_d.system_read_l (hZF) ..
+    (source nv w μ L X R F J O Z A p T S hw)
     (h : Ep_system_d (rt_pair_l source.transitive nv hZF.1 source.pair) w μ L X R F J O Z A p T S) :
     Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω μ.val L.val X.val R.val F.val J.val O.val Z.val A.val p.val T.val S.val := by
   have vt := source.transitive

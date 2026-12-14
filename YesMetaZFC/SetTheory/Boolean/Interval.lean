@@ -16,8 +16,8 @@ structure Bi_d (B R u A : M.Domain) : Prop where
 
 variable {B R z u A : M.Domain}
 
-theorem Bi_d.meet_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
-    {a b c : M.Domain} (ha : M.mem a A) (hb : M.mem b A) :
+theoremₛ Bi_d.meet_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
+    {a b c} (ha : M.mem a A) (hb : M.mem b A) :
     Meet_d I A R a b c ↔ Meet_d I B R a b c := by
   constructor
   · intro meet
@@ -33,8 +33,8 @@ theorem Bi_d.meet_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
       (meet_bounds_d I source.order meet).1 ((interval.carrier a).mp ha).2
     exact ⟨(interval.carrier c).mpr ⟨meet.1,cu⟩,fun d hd => meet.2 d ((interval.carrier d).mp hd).1⟩
 
-theorem Bi_d.imp_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
-    {a b i c : M.Domain} (ha : M.mem a A)
+theoremₛ Bi_d.imp_l (interval source)
+    {a b i c} (ha)
     (imp : Imp_d I B R a b i) (meet : Meet_d I B R u i c) : Imp_d I A R a b c := by
   refine ⟨(interval.carrier c).mpr ⟨meet.1,(meet_bounds_d I source.order meet).1⟩,?_⟩
   intro d hd
@@ -45,7 +45,7 @@ theorem Bi_d.imp_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
   exact ⟨fun all m hm => all m ((interval.meet_l I source hd ha).mp hm),
     fun all m hm => all m ((interval.meet_l I source hd ha).mpr hm)⟩
 
-theorem Bi_d.boolean_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z) : Boolean_d I A R z := by
+theoremₛ Bi_d.boolean_l (interval source) : Boolean_d I A R z := by
   have sub a (ha : M.mem a A) := ((interval.carrier a).mp ha).1
   have hz := (interval.carrier z).mpr ⟨source.bot_mem,source.bot_le u interval.bound⟩
   have order : Order_d I A R := ⟨fun a ha => source.order.refl a (sub a ha),
@@ -80,8 +80,8 @@ theorem Bi_d.boolean_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z) 
     have eq := source.order.antisymm m z hm.1 source.bot_mem mz (source.bot_le m hm.1)
     balance [order.antisymm, Iff.mpr, source.neg_test_l, sub, double.1]
 
-theorem Bi_d.sup_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
-    {D a : M.Domain} (sub : M.MemberSubset D A) : Bsup_d I A R D a ↔ Bsup_d I B R D a := by
+theoremₛ Bi_d.sup_l (interval source)
+    {D a} (sub : M.MemberSubset D A) : Bsup_d I A R D a ↔ Bsup_d I B R D a := by
   constructor
   · rintro ⟨ha,upper,least⟩
     refine ⟨((interval.carrier a).mp ha).1,upper,?_⟩
@@ -95,17 +95,15 @@ theorem Bi_d.sup_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
     exact ⟨(interval.carrier a).mpr ⟨ha,least u interval.bound (fun x hx => ((interval.carrier x).mp (sub x hx)).2)⟩,
       upper,fun b hb => least b ((interval.carrier b).mp hb).1⟩
 
-theorem Bi_d.complete_l (interval : Bi_d I B R u A) (source : Cba_d I B R z) : Cba_d I A R z := by
+theoremₛ Bi_d.complete_l (interval) (source : Cba_d I B R z) : Cba_d I A R z := by
   refine ⟨interval.boolean_l I source.toBoolean_d,?_⟩
   intro D sub
   have inside : M.MemberSubset D B := fun a ha => ((interval.carrier a).mp (sub a ha)).1
   obtain ⟨a,sup⟩ := source.sup D inside
   exact ⟨a,(interval.sup_l I source.toBoolean_d sub).mpr sup⟩
 
-theorem bi_exists_l (hZF : M.Models ZF) (B R u : M.Domain) (hu : M.mem u B) : ∃ A, Bi_d I B R u A := by
-  let ρ : Env M 2 := ⟨Fin.cases R (fun _ => u),fun _ => R⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
-  obtain ⟨A,values⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨A,hu,fun a => (values a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)⟩
+theoremₛ bi_exists_l (hZF : M.Models ZF) (B R u : M.Domain) (hu : M.mem u B) : ∃ A, Bi_d I B R u A := by
+  obtainₛ A, values := ⟪a ∈ B | ⟨a, u⟩[_] ∈ R⟫ using I
+  exact ⟨A,hu,values⟩
 
 end YesMetaZFC.SetTheory.BooleanZF

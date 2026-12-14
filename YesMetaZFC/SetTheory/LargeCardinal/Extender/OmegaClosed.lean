@@ -25,7 +25,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ec_support_rank_l {ω κ K Y R L V S A : M.Domain}
+theoremₛ ec_support_rank_l {ω κ K Y R L V S A}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Y R) (hL : M.mem L Y) (limit : M.IsLimitOrdinal L)
     (hωL : M.mem ω L) (bound : Sc_omega_bound_d ω Y L) (hV : M.mem V Y) (rank : Vr_d Y L V)
     (hA : M.mem A Y) (seq : Fseq_space_d I ω L S) (fa : Fn0_d ω S A) : M.mem A V := by
@@ -59,7 +59,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem es_closed_joint_fiber_l {ω κ K Y R L F V S P A B : M.Domain}
+theoremₛ es_closed_joint_fiber_l {ω κ K Y R L F V S P A B}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Y R) (closed : Sc_bounded_omega_closed_d I ω Y R)
     (loc : It_local_d I ω Y R κ L F) (hV : M.mem V Y) (power : FilterZF.Source_d Y K V)
     (seq : Fseq_space_d I ω L S) (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
@@ -110,7 +110,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.Domain}
+theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Y R') (closed : Sc_bounded_omega_closed_d (kp_pair_l (ZF.modelsKP hZF)) ω Y R')
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (agree : Ea_agree_d ω κ X Y)
     (hV : M.mem V Y) (power : FilterZF.Source_d Y K V) (loc : It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω Y R' κ L F)
@@ -149,26 +149,23 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
     obtain_dep ⟨a, ha⟩ := (cs i f).mp (gs i f hif)
     exact ⟨a, f, hif, ha⟩
   -- N(i) 记录下一节点的支撑；它同时容纳本步下降的两个代表。
-  let next : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
-    (.conj (rd_entry_m (.bound 1) .newest (.bound 5)) (rd_entry_m .newest (.bound 2) (.bound 4))))) }
-  let ρ : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push p
-  have ns i a : next.denote ρ i a ↔ ∃ m u, M.SuccessorOf m i ∧ Rd_entry_d m u H ∧ Rd_entry_d u a p := by
-    simp only [next, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_isSuccessor_iff, rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨N, hn, nn⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I next ρ (source := ω) (target := J)
-    (fun i hi => by
-      obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
-      obtain_dep ⟨u, huA, hmu⟩ := hH.2.1 m hmω
-      obtain_dep ⟨a, _, hua⟩ := h.projection.2.1 u huA
-      exact ⟨a, (ns i a).mpr ⟨m, u, hmi, hmu, hua⟩⟩)
-    (fun i _ a b ha hb => by
-      obtain_dep ⟨m, u, hmi, hmu, hua⟩ := (ns i a).mp ha
-      obtain_dep ⟨m', v, hm'i, hmv, hvb⟩ := (ns i b).mp hb
-      have em := Structure.SuccessorOf.eq hZF.1 hm'i hmi
-      subst m'
-      have eu := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v u hmv hmu
-      exact (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 u a b hua (eu ▸ hvb))
-    (fun i a _ ha => ((ns i a).mp ha).elim fun _ hh => hh.elim fun _ ht => (h.projection.bound_l ht.2.2).2)
+  obtainₛ N, hn, nn := ⟪i ∈ ω ↦ a ∈ J |
+    ∃ m u, Formula.satisfies_isSuccessor_iff(m, i) ∧ Rd_entry_d(m, u, H) ∧ Rd_entry_d(u, a, p)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
+    obtain_dep ⟨u, huA, hmu⟩ := hH.2.1 m hmω
+    obtain_dep ⟨a, _, hua⟩ := h.projection.2.1 u huA
+    exact ⟨a, ⟨m, u, hmi, hmu, hua⟩⟩
+  case unique =>
+    intro i _ a b ha hb
+    obtain_dep ⟨m, u, hmi, hmu, hua⟩ := ha
+    obtain_dep ⟨m', v, hm'i, hmv, hvb⟩ := hb
+    have em := Structure.SuccessorOf.eq hZF.1 hm'i hmi
+    subst m'
+    have eu := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v u hmv hmu
+    exact (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 u a b hua (eu ▸ hvb)
+  case bound => exact fun i a _ ha => ha.elim fun _ hh => hh.elim fun _ ht => (h.projection.bound_l ht.2.2).2
   obtain ⟨L₀, hL₀⟩ := ZF.fseq_space_exists_l I hZF hω L
   have hN := fn0_of_function_l (ZF.modelsKP hZF) hn
   have hNL := hN.mono_target_l (fun a ha => (hL₀ a).mpr (((h.indices a).mp ha).elim
@@ -193,7 +190,7 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
   obtain_dep ⟨B, hb, bs⟩ := dc_uniformize_formula_l hZF test η hω hDC (X := V) (fun i hi => by
     obtain_dep ⟨c, _, hic⟩ := hN.2.1 i hi
     obtain_dep ⟨_, hc⟩ := (nn i c).mp hic
-    obtain_dep ⟨m, v, hmi, hmv, hvc⟩ := (ns i c).mp hc
+    obtain_dep ⟨m, v, hmi, hmv, hvc⟩ := hc
     obtain_dep ⟨a, f, hif, u, C₀, hiu, hu, hf⟩ := rows i hi
     obtain_dep ⟨b, g, hmg, v', C₁, hmv', hv, hg⟩ := rows m (hH.bound_l hmv).1
     have ev := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v' v hmv' hmv
@@ -222,38 +219,34 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
     obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
     obtain_dep ⟨v, _, hmv⟩ := hH.2.1 m hmω
     obtain_dep ⟨c, w, hvc, hwc, huw, _⟩ := step i m u v hmi hiu hmv
-    have hic := (nn i c).mpr ⟨hi, (ns i c).mpr ⟨m, v, hmi, hmv, hvc⟩⟩
+    have hic := (nn i c).mpr ⟨hi, ⟨m, v, hmi, hmv, hvc⟩⟩
     obtain_dep ⟨D, hw, _⟩ := h.label_l hwc
     obtain_dep ⟨l, n, r, _, _, _, _, hr, hnc, hra, _⟩ := ((h.arrow_l hu hw).mp huw).2.2
     obtain_dep ⟨k, _, hjk⟩ := hr.2.1 j (hra.1.bound_l hjx).1
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
-  let δ := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push L).push e).push t).push H).push G
-  let value : BinarySchema 7 := { code := closedₛ .existsE (.existsE (.existsE (.conj
-    (ee_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1)) (.conj
-      (ec_eval_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 2) .newest)
-      (rd_entry_m .newest (.bound 3) (.bound 1)))))) }
-  have vs i x : value.denote δ i x ↔ ∃ a f r, Ee_row_d H G i a f ∧ Ec_eval_d ω κ L e t a r ∧ Rd_entry_d r x f := by
-    simp only [value, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      ee_row_sat_l hZF.1, ec_eval_sat_l hZF.1, rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨Y, hy, ys⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I value δ (source := ω) (target := X)
-    (fun i hi => by
-      obtain_dep ⟨a, f, row⟩ := rows i hi
-      obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
-      obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
-      obtain_dep ⟨x, _, hrx⟩ := hf.2.1 r ((hD r).mpr (ec_eval_type_l hZF.1 ha er))
-      exact ⟨x, (vs i x).mpr ⟨a, f, r, row, er, hrx⟩⟩)
-    (fun i _ x y hx hy => by
-      obtain_dep ⟨a, f, r, row, er, hrx⟩ := (vs i x).mp hx
-      obtain_dep ⟨b, g, s, row', es, hsy⟩ := (vs i y).mp hy
-      obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
-      have e := ec_eval_unique_l hZF.1 he.2 ht es er
-      subst s
-      obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
-      exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy)
-    (fun i x _ hx => by
-      obtain_dep ⟨a, f, r, row, _, hrx⟩ := (vs i x).mp hx
-      obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
-      exact (hf.bound_l hrx).2)
+  obtainₛ Y, hy, ys := ⟪i ∈ ω ↦ x ∈ X |
+    ∃ a f r, Ee_row_d(H, G, i, a, f) ∧ Ec_eval_d(ω, κ, L, e, t, a, r) ∧ Rd_entry_d(r, x, f)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨a, f, row⟩ := rows i hi
+    obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
+    obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
+    obtain_dep ⟨x, _, hrx⟩ := hf.2.1 r ((hD r).mpr (ec_eval_type_l hZF.1 ha er))
+    exact ⟨x, ⟨a, f, r, row, er, hrx⟩⟩
+  case unique =>
+    intro i _ x y hx hy
+    obtain_dep ⟨a, f, r, row, er, hrx⟩ := hx
+    obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
+    obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
+    have e := ec_eval_unique_l hZF.1 he.2 ht es er
+    subst s
+    obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
+    exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy
+  case bound =>
+    intro i x _ hx
+    obtain_dep ⟨a, f, r, row, _, hrx⟩ := hx
+    obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
+    exact (hf.bound_l hrx).2
   apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) hy)
   -- 每个 B(i) 在共同纤维上成立，所以 Y 的每个后继值都严格下降，矛盾。
   intro i m x y hmi hix hmy
@@ -268,15 +261,15 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
   subst m'
   obtain_dep ⟨r, u, y', x', eb, ea, hry, hux, hr⟩ := constraint.realize_l I (ZF.modelsKP hZF)
     (fn0_of_function_l (ZF.modelsKP hZF) he.1) ht hs es
-  have ex := hy.1.2 i x' x ((ys i x').mpr ⟨hi, (vs i x').mpr ⟨a, f, u, ra, ea, hux⟩⟩) hix
-  have ey := hy.1.2 m y' y ((ys m y').mpr ⟨hy.input_mem_of_pairMember hmy, (vs m y').mpr ⟨b, g, r, rb, eb, hry⟩⟩) hmy
+  have ex := hy.1.2 i x' x ((ys i x').mpr ⟨hi, ⟨a, f, u, ra, ea, hux⟩⟩) hix
+  have ey := hy.1.2 m y' y ((ys m y').mpr ⟨hy.input_mem_of_pairMember hmy, ⟨b, g, r, rb, eb, hry⟩⟩) hmy
   exact ex ▸ ey ▸ hr
 
 /-- 所属源的有界 ω 闭性直接生成同一扩展器的实际良基超幂。 -/
-theorem It_local_d.closed_limit_l (hZFC : M.Models ZFC) {ω κ K X R K' Y S L F V : M.Domain}
+theoremₛ It_local_d.closed_limit_l (hZFC : M.Models ZFC) {ω κ K X R K' Y S L F V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S) (closed : Sc_bounded_omega_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω Y S)
-    (agree : Ea_agree_d ω κ X Y) (hV : M.mem V Y) (power : FilterZF.Source_d Y K' V)
+    (agree hV) (power : FilterZF.Source_d Y K' V)
     (loc : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω Y S κ L F) : Ep_limit_d (ZFC.models_zf_l hZFC) ω κ L X R F := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -308,7 +301,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.strength_agree_l {ω κ K X R K' Y S Kₙ L F N V : M.Domain}
+theoremₛ It_local_d.strength_agree_l {ω κ K X R K' Y S Kₙ L F N V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L Kₙ N V)
     (agree : Ea_agree_d ω κ X Y) (branches : Sc_branch_d ω Y) (power : Sc_power_d Y) (cover : Sc_cover_d Y)
@@ -346,14 +339,11 @@ theorem It_local_d.strength_agree_l {ω κ K X R K' Y S Kₙ L F N V : M.Domain}
     (same μ hμ n D A hn hd sub).trans
       ((common.mono_l hZF (ord.2.transitive μ hμ)) n D A hn hd sub).symm⟩
 
-theorem It_local_d.rank_agree_l {ω κ K X R K' Y S Kₙ N V L F : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L Kₙ N V)
-    (agree : Ea_agree_d ω κ X Y) (branches : Sc_branch_d ω Y) (power : Sc_power_d Y) (cover : Sc_cover_d Y)
+theoremₛ It_local_d.rank_agree_l {ω κ K X R K' Y S Kₙ N V L F}
+    (source owner target agree branches power cover)
     (hierarchy : Sc_hierarchy_d N) (np : Sc_power_d N)
     (sizes : Sc_rank_size_d I Y L) (limit : M.IsLimitOrdinal L)
-    (loc : It_local_d I ω Y S κ L F) (next : Ep_successor_d hZF ω κ L X R F N V)
-    (strength : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y F) : ∃ W,
+    (loc next strength) : ∃ W,
       M.mem W Y ∧ Vr_d Y L W ∧ Er_level_d N L W ∧ Sc_rank_size_d I N L ∧ Es_strength_d Y L N ∧
       ∀ μ, M.mem μ L → Ea_agree_d ω μ Y N := by
   obtain_dep ⟨es, K₀, ready, same⟩ := loc.strength_agree_l hZFC source owner target agree branches power cover next strength
@@ -386,7 +376,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_ultra_d.closed_l {ω κ K X R K' Y R' L F c d N S j : M.Domain}
+theoremₛ It_ultra_d.closed_l {ω κ K X R K' Y R' L F c d N S j}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (agree : Ea_agree_d ω κ X Y) (closed : Sc_omega_closed_d I ω X R) (owner_closed : Sc_bounded_omega_closed_d I ω Y R')
     (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (op : Sc_power_d Y) (oc : Sc_cover_d Y)

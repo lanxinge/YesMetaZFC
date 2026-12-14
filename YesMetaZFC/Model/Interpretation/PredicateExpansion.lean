@@ -40,7 +40,7 @@ noncomputable def withEnv {M : Structure.{0,0,0,x} σ} (relations : Relations M)
   freeVal := env.freeVal
 
 mutual
-theorem term_withRelations {M : Structure.{0,0,0,x} σ} (relations : Relations M)
+theoremₛ term_withRelations {M : Structure.{0,0,0,x} σ} (relations : Relations M)
     {bound free : SortContext σ} (env : Env M bound free) {sort : σ.SortSymbol} (input : Term σ bound free sort) :
     input.eval (withEnv relations env) = input.eval env := by
   cases input with
@@ -48,8 +48,8 @@ theorem term_withRelations {M : Structure.{0,0,0,x} σ} (relations : Relations M
   | fvar entry => rfl
   | app symbol args => exact congrArg (M.funcInterp symbol) (arguments_withRelations relations env args)
 
-theorem arguments_withRelations {M : Structure.{0,0,0,x} σ} (relations : Relations M)
-    {bound free sorts : SortContext σ} (env : Env M bound free) (args : Arguments σ bound free sorts) :
+theoremₛ arguments_withRelations {M : Structure.{0,0,0,x} σ} (relations)
+    {bound free sorts : SortContext σ} (env) (args : Arguments σ bound free sorts) :
     args.eval (withEnv relations env) = args.eval env := by
   cases args with
   | nil => rfl
@@ -59,8 +59,7 @@ theorem arguments_withRelations {M : Structure.{0,0,0,x} σ} (relations : Relati
     rfl
 end
 
-theorem evaluate_correct {M : Structure.{0,0,0,x} σ} (relations : Relations M)
-    {bound free : SortContext σ} (env : Env M bound free) (body : Formula σ bound free) :
+theoremₛ evaluate_correct .. (relations) (env) (body : Formula σ bound free) :
     body.satisfies (withEnv relations env) ↔ evaluate relations env body := by
   induction body with
   | falsum => rfl
@@ -80,7 +79,7 @@ theorem evaluate_correct {M : Structure.{0,0,0,x} σ} (relations : Relations M)
   | forallE sort body ih => exact forall_congr' (fun value => ih (env.pushBound value))
   | existsE sort body ih => exact exists_congr (fun value => ih (env.pushBound value))
 
-private theorem values_withRelations {M : Structure.{0,0,0,x} σ} (relations : Relations M)
+private theoremₛ values_withRelations {M : Structure.{0,0,0,x} σ} (relations)
     {sorts : SortContext σ} (values : Values M.Carrier sorts) {sort : σ.SortSymbol} (entry : Variable sorts sort) :
     @RelationalTranslation.valuesAssignment σ (withRelations M relations) sorts values sort entry =
       @RelationalTranslation.valuesAssignment σ M sorts values sort entry := by
@@ -90,17 +89,16 @@ private theorem values_withRelations {M : Structure.{0,0,0,x} σ} (relations : R
     | here => rfl
     | there previous => exact values_withRelations relations tail previous
 
-theorem with_templateEnv {M : Structure.{0,0,0,x} σ} (relations : Relations M)
-    {sorts : SortContext σ} (values : Values M.Carrier sorts) :
+theoremₛ with_templateEnv .. (relations)
+    {sorts} (values) :
     (RelationalTranslation.templateEnv values : Env (withRelations M relations) [] sorts) =
       withEnv relations (RelationalTranslation.templateEnv values) := by
   apply Env.ext
   · intro sort entry; cases entry
   · intro sort entry; exact values_withRelations relations values entry
 
-theorem evaluate_applyTemplate {M : Structure.{0,0,0,x} σ} (relations : Relations M)
-    {bound free sorts : SortContext σ} (env : Env M bound free)
-    (body : Formula σ [] sorts) (args : Arguments σ bound free sorts) :
+theoremₛ evaluate_applyTemplate .. (relations) (env)
+    (body : Formula σ [] sorts) (args) :
     evaluate relations env (RelationalTranslation.applyTemplate body args) ↔
       evaluate relations (RelationalTranslation.templateEnv (args.eval env)) body := by
   apply (evaluate_correct relations env _).symm.trans
@@ -127,12 +125,12 @@ noncomputable def expand {parameterSort : σ.SortSymbol} (replace : Replacements
   | .forallE sort body => .forallE sort (expand replace (parameter.weakenBound sort) body)
   | .existsE sort body => .existsE sort (expand replace (parameter.weakenBound sort) body)
 
-theorem expand_correct {M : Structure.{0,0,0,x} σ} {parameterSort : σ.SortSymbol}
+theoremₛ expand_correct {M : Structure.{0,0,0,x} σ} {parameterSort : σ.SortSymbol}
     (replace : Replacements σ parameterSort) (relations : M.Carrier parameterSort → Relations M)
     (hAtom : ∀ {bound free} (env : Env M bound free) (parameter : Term σ bound free parameterSort) symbol args,
       (replace parameter symbol args).satisfies env ↔ relations (parameter.eval env) symbol (args.eval env))
-    {bound free : SortContext σ} (env : Env M bound free) (parameter : Term σ bound free parameterSort)
-    (body : Formula σ bound free) :
+    {bound free : SortContext σ} (env) (parameter : Term σ bound free parameterSort)
+    (body) :
     (expand replace parameter body).satisfies env ↔ evaluate (relations (parameter.eval env)) env body := by
   induction body with
   | falsum => rfl
@@ -166,10 +164,10 @@ noncomputable def positive (selected : σ.RelSymbol → Bool) {bound free : Sort
   | .iff left right => independent selected left && independent selected right
   | .forallE _ body | .existsE _ body => positive selected body
 
-theorem independent_correct {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbol → Bool)
+theoremₛ independent_correct {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbol → Bool)
     (first second : Relations M)
     (hSame : ∀ symbol, selected symbol = false → ∀ args, first symbol args ↔ second symbol args)
-    {bound free : SortContext σ} (env : Env M bound free) (body : Formula σ bound free)
+    {bound free : SortContext σ} (env body)
     (hIndependent : independent selected body = true) : evaluate first env body ↔ evaluate second env body := by
   induction body with
   | falsum => rfl
@@ -192,10 +190,10 @@ theorem independent_correct {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbo
   | forallE sort body ih => exact forall_congr' (fun value => ih (env.pushBound value) hIndependent)
   | existsE sort body ih => exact exists_congr (fun value => ih (env.pushBound value) hIndependent)
 
-theorem monotone {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbol → Bool) (first second : Relations M)
+theoremₛ monotone {M} (selected first second)
     (hIncrease : ∀ symbol args, first symbol args → second symbol args)
-    (hSame : ∀ symbol, selected symbol = false → ∀ args, first symbol args ↔ second symbol args)
-    {bound free : SortContext σ} (env : Env M bound free) (body : Formula σ bound free)
+    (hSame)
+    {bound free} (env body)
     (hPositive : positive selected body = true) : evaluate first env body → evaluate second env body := by
   induction body with
   | falsum => exact id

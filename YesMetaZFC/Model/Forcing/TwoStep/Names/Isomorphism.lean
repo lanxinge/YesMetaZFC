@@ -28,7 +28,7 @@ local_alias "F" => extension_l M hZF C S C V
 include O hZF hU h L hA hT hJ K hH
 
 /-- 组合泛型接受的原名称等号决定唯一双重值；第二阶段允许先规范化关系。 -/
-theorem curry_value_congr_l {x y} (hx : Name_d M C x) (hy : Name_d M C y)
+theoremₛ curry_value_congr_l {x y} (hx : Name_d M C x) (hy : Name_d M C y)
     (he : ∃ c, V c ∧ Eq_force_d M C S C c x y) {a d : (N).Domain}
     (ha : Curry_val_d M hZF B R z C U Q J H x a) (hd : Curry_val_d M hZF B R z C U Q J H y d) : a = d := by
   obtain_dep ⟨c, ⟨_, p, s, q, hcp, hp, hsq, hq⟩, hxy⟩ := he
@@ -39,8 +39,8 @@ theorem curry_value_congr_l {x y} (hx : Name_d M C x) (hy : Name_d M C y)
   exact (qval_eq_l K (preserves_zf_l O hZF hU) hH hva hwd).mp ⟨q, hq, hEq'⟩
 
 /-- 双重值相等恰好等于原二步名称被组合泛型迫使相等。 -/
-theorem curry_value_eq_l (hb : U b) {x y} (hx : Name_d M C x) (hy : Name_d M C y) {a d : (N).Domain}
-    (ha : Curry_val_d M hZF B R z C U Q J H x a) (hd : Curry_val_d M hZF B R z C U Q J H y d) :
+theoremₛ curry_value_eq_l (hb : U b) .. (hx hy)
+    (ha hd) :
     (∃ c, V c ∧ Eq_force_d M C S C c x y) ↔ a = d := by
   refine ⟨fun he => curry_value_congr_l O hZF hU h L hA hT hJ K hH hx hy he ha hd, fun he => ?_⟩
   obtain_dep ⟨u, v, hxu, hu, hva⟩ := ha
@@ -52,7 +52,7 @@ theorem curry_value_eq_l (hb : U b) {x y} (hx : Name_d M C x) (hy : Name_d M C y
   exact ⟨r, ⟨hrc.1, l, s, q, hrl, hl, hsq, hq⟩, hxy⟩
 
 /-- 自动装配两个泛型扩张的成员结构同构，并保留逐名称的双重求值对应。 -/
-theorem two_step_iso_l (hb : U b) : ∃ e : (F).Domain → (N).Domain,
+theoremₛ two_step_iso_l (hb) : ∃ e : (F).Domain → (N).Domain,
     (∀ a t, Qval_d M C S C V t a → Curry_val_d M hZF B R z C U Q J H t (e a)) ∧
     (∀ a d, a ∈ d ↔ e a ∈ e d) ∧ Function.Injective e ∧ Function.Surjective e := by
   have hV := (two_step_compose_l O hZF hU h L hb hA hT ((generic_order_l hJ H).mpr hH)).1

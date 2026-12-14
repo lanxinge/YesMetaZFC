@@ -13,10 +13,10 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_generator_unique_l (Z : M.Models ZF)
-    {ω δ N ρ p q r : M.Domain} (hw : M.IsOmega ω)
-    {D X₀ U₀ α L Q G K V i j a X U c R A e T f : M.Domain}
-    {E Y₀ W₀ β l P H J F u v b Y W d S B e' T' g : M.Domain}
+theoremₛ dj_generator_unique_l (Z : M.Models ZF)
+    {ω δ N ρ p q r} (hw : M.IsOmega ω)
+    {D X₀ U₀ α L Q G K V i j a X U c R A e T f}
+    {E Y₀ W₀ β l P H J F u v b Y W d S B e' T' g}
     (h : Dj_history_d (ZF.modelsKP Z) D X₀ U₀ α L Q G K V)
     (k' : Dj_history_d (ZF.modelsKP Z) E Y₀ W₀ β l P H J F)
     (ij : It_map_d G i j f) (uv : It_map_d H u v g)

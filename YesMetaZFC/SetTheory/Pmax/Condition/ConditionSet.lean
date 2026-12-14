@@ -22,7 +22,7 @@ private set_predicate Co_strength_history0_d / co_strength_history0_m (ω z c κ
     rd_entry0_sat_l(i,d,N) ∧ Formula.satisfies_isTransitive_iff(Y) ∧ Smem_d(d,Y,S) ∧
     It_map_d(G,z,i,j) ∧ j ∈ D ∧ Y ∈ D ∧ rd_entry0_sat_l(a,b,j) ∧ rd_entry0_sat_l(J,J',j) ∧ Co_ns_trace0_d(J',Y,B)⟫
 
-private theorem co_strength_history0_iff_l {ω z c κ J a D B b : M.Domain} :
+private theoremₛ co_strength_history0_iff_l {ω z c κ J a D B b} :
     Co_strength_history0_d Z ω z c κ J a D B b ↔ Co_strength_history_d Z ω z c κ J a D B b := by
   constructor
   · rintro ⟨α,T,N,G,H,i,d,Y,S,j,U,s,diag,lin,rest⟩
@@ -37,7 +37,7 @@ private set_predicate Co_strength_pair_d / co_strength_pair_m (ω z q p) in M us
     Co_member0_d(c,D,R) ∧ Cl_upper_height_d(D,ω,κ) ∧
     (∃ T ∈ E, ∃ h ∈ E, Kc_cover_d(ω,T,h,p)) ∧ Co_strength_history0_d(ω,z,c,κ,J,a,E,B,b)⟫
 
-private theorem co_strength_pair_iff_l {ω Ω z p q : M.Domain}
+private theoremₛ co_strength_pair_iff_l {ω Ω z p q}
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q) :
     Co_strength_pair_d Z ω z q p ↔ Co_pmax_lt_d Z P Q := by
   constructor
@@ -60,9 +60,9 @@ private theorem co_strength_pair_iff_l {ω Ω z p q : M.Domain}
       (co_member0_iff_l K).mpr ⟨P.transitive,P.src⟩,cl_condition_height_l Z P,count,(co_strength_history0_iff_l Z).mpr hist⟩
 
 /-- 每个实际条件的原三元组属于同一个背景遗传可数层。 -/
-theorem co_condition_hc_l {ω Ω z p H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_condition_hc_l {ω Ω z p H} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω H)
-    (P : Co_pmax_condition_d Z ω Ω z p) : M.mem p H := by
+    (P) : M.mem p H := by
   have dH := (hc P.D).mpr (ZF.hmem_of_subset_l I Z lim P.transitive (fun _ h => h) wΩ P.count)
   have jH := ZF.h_transitive_l I Z hc P.D dH P.J.val P.J.property
   have aH := ZF.h_transitive_l I Z hc P.D dH P.a.val P.a.property
@@ -72,20 +72,15 @@ theorem co_condition_hc_l {ω Ω z p H : M.Domain} (hw : M.IsOmega ω)
   exact ZF.h_kpair_limit_l Z hw lim wΩ hc dH (ZF.h_kpair_limit_l Z hw lim wΩ hc jH aH jp) dp
 
 /-- 用分离构造原加强关系在 HC 上的实际图。限制到实际条件时，精确读回原严格加强。 -/
-theorem co_strength_set_l {ω Ω z H : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω H) :
+theoremₛ co_strength_set_l {ω Ω z H} (hw lim wΩ hc) :
     ∃ L, M.IsSetRelationOn I L H ∧ ∀ p q
       (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q),
       Rd_entry_d q p L ↔ Co_pmax_lt_d Z P Q := by
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => z),fun _ => z⟩
-  let φ : BinarySchema 2 := {code := closedₛ co_strength_pair_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  obtain_dep ⟨L,rel,rows⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ H
-  refine ⟨L,rel,fun p q P Q => (rows q p).trans ?_⟩
-  have sat : φ.denote ρ q p ↔ Co_strength_pair_d Z ω z q p :=
-    readₛ co_strength_pair_sat_l Z ((ρ.push q).push p) ..
-  exact ⟨fun h => (co_strength_pair_iff_l Z P Q).mp (sat.mp h.2.2),
-    fun h => ⟨by balance [co_condition_hc_l] ,by balance [co_condition_hc_l] ,
-      sat.mpr ((co_strength_pair_iff_l Z P Q).mpr h)⟩⟩
+  obtainₛ L, rel, rows := ⟪q, p ∈ H | co_strength_pair_sat_l(ω, z, q, p)⟫ using I
+  refine ⟨L, rel, fun p q P Q => (rows q p).trans ?_⟩
+  exact ⟨fun h => (co_strength_pair_iff_l Z P Q).mp h.2.2,
+    fun h => ⟨by balance [co_condition_hc_l] , by balance [co_condition_hc_l] ,
+      (co_strength_pair_iff_l Z P Q).mpr h⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_OrderSet
@@ -109,7 +104,7 @@ set_predicate Co_iterable0_d / co_iterable0_m (ω Ω z c κ J) in M using Z, I, 
     ∀ i b X R, rd_entry0_sat_l(i,b,N) → Smdl_d(b,X,R) → co_iterable_wf_rel(X,R)⟫
 
 /-- 良基背景中，一阶分离公式与条件记录中的普通可迭代性等价。 -/
-theorem co_iterable0_iff_l (wf : WellFounded M.mem) {ω Ω z c κ J : M.Domain} :
+theoremₛ co_iterable0_iff_l (wf : WellFounded M.mem) {ω Ω z c κ J} :
     Co_iterable0_d Z ω Ω z c κ J ↔ Co_iterable_d Z ω Ω z c κ J := by
   constructor
   · intro h α T N G H bound diag linear root steps limits i b X R ib dst
@@ -120,7 +115,7 @@ theorem co_iterable0_iff_l (wf : WellFounded M.mem) {ω Ω z c κ J : M.Domain} 
       (h α T N G H bound diag (fun i j hj hi => linear j hj i hi) root steps limits i b X R ib dst)
 
 /-- 分离直接使用原迭代语义的参数，无需额外迭代见证。 -/
-theorem co_iterable_sat_l (wf : WellFounded M.mem) {n} (ρ : Env M n) (ω Ω z c κ J : Term n) :
+theoremₛ co_iterable_sat_l (wf) {n} (ρ : Env M n) (ω Ω z c κ J : Term n) :
     Formula.satisfies ρ (co_iterable0_m ω Ω z c κ J) ↔
       Co_iterable_d Z (ω.eval ρ) (Ω.eval ρ) (z.eval ρ) (c.eval ρ) (κ.eval ρ) (J.eval ρ) :=
   (co_iterable0_sat_l Z (ZF.modelsKP Z) ρ ..).trans (co_iterable0_iff_l Z wf)
@@ -144,12 +139,12 @@ noncomputable def co_native_fields_m : Formula 1 4 :=
     (.conj (co_prepared_ma_m.rename (Fin.castAdd 2)) (.conj (id_ideal_m (.bound 1) (.bound 2))
       (.conj (id_normal_m (.bound 1) (.bound 2)) (co_parameter_exists_m (.bound 0) (.bound 1) (.bound 3))))))
 
-@[local simp] theorem co_native_fields_closed_l : co_native_fields_m.FreeClosed :=
+@[local simp] theoremₛ co_native_fields_closed_l : co_native_fields_m.FreeClosed :=
   ⟨Formula.isOmega_freeClosed _ rfl,hartogs_m_freeClosed _ _ _ rfl rfl,
     (Definitional.Formula.freeClosed_rename ..).mpr co_prepared_ma_closed_l,id_ideal_m_freeClosed _ _ rfl rfl,
     id_normal_m_freeClosed _ _ rfl rfl,co_parameter_exists_m_freeClosed _ _ _ rfl rfl rfl⟩
 
-theorem co_native_fields_l (K : M.Models KP) (ω κ J a : M.Domain) :
+theoremₛ co_native_fields_l (K : M.Models KP) (ω κ J a : M.Domain) :
     Formula.satisfies (⟨fun i : Fin 4 => [ω,κ,J,a].get i,fun _ => ω⟩ : Env M 4) co_native_fields_m ↔
       M.IsOmega ω ∧ M.IsHartogsNumber (kp_pair_l K) κ ω ∧
       Formula.satisfies (⟨Fin.cases ω (fun _ => κ),fun _ => ω⟩ : Env M 2) co_prepared_ma_m ∧
@@ -182,7 +177,7 @@ set_predicate Co_condition_code_d / co_condition_code_m (ω Ω z p) in M using Z
   ⟪∃ D J a c R κ, Co_condition_base_d(ω,p,D,J,a,c,R,κ) ∧ Co_iterable0_d(ω,Ω,z,c,κ,J)⟫
 
 /-- 用局部资格和同一根的迭代性恢复条件，保留每个原坐标。 -/
-theorem co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c R κ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c R κ} (hw : M.IsOmega ω)
     (h : Co_condition_base_d Z ω p D J a c R κ) (it : Co_iterable_d Z ω Ω z c κ J) :
     ∃ P : Co_pmax_condition_d Z ω Ω z p, P.D = D ∧ P.c = c ∧ P.R = R ∧
       P.k.val = κ ∧ P.J.val = J ∧ P.a.val = a := by
@@ -206,7 +201,7 @@ theorem co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c R �
     ma := ma,ideal := ideal,bounded := bound,normal := normal,iterable := it,
     parameter := parameter,code := tag},rfl,rfl,rfl,rfl,rfl,rfl⟩
 
-theorem co_condition_base_of_l (wf : WellFounded M.mem) {ω Ω z p : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_condition_base_of_l (wf) {ω Ω z p} (hw)
     (P : Co_pmax_condition_d Z ω Ω z p) : Co_condition_base_d Z ω p P.D P.J.val P.a.val P.c P.R P.k.val := by
   obtain_dep ⟨f,inj⟩ := P.count
   have wD : M.mem ω P.D := Eq.mp (congrArg (fun n => M.mem n P.D) P.omega_eq) P.w.property
@@ -225,7 +220,7 @@ theorem co_condition_base_of_l (wf : WellFounded M.mem) {ω Ω z p : M.Domain} (
     rows ▸ fields,P.bounded⟩
 
 /-- 一阶检验与原条件记录逐字段等价，包括原 KP 和原相对构造参数。 -/
-theorem co_condition_code_iff_l (wf : WellFounded M.mem) {ω Ω z p : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ co_condition_code_iff_l (wf) {ω Ω z p} (hw) :
     Co_condition_code_d Z ω Ω z p ↔ Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
   constructor
   · rintro ⟨D,J,a,c,R,κ,h,it⟩
@@ -236,7 +231,7 @@ theorem co_condition_code_iff_l (wf : WellFounded M.mem) {ω Ω z p : M.Domain} 
       (co_iterable0_iff_l Z wf).mpr P.iterable⟩
 
 /-- 背景的 HC 中分离出全部实际条件，成员等价式直接提供原条件记录。 -/
-theorem co_pmax_carrier_l (wf : WellFounded M.mem) {ω Ω z H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_pmax_carrier_l (wf) {ω Ω z H} (hw)
     (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω H) :
     ∃ D, ∀ p, M.mem p D ↔ Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
   let ρ : Env M 3 := ⟨fun i => [ω,Ω,z].get i,fun _ => z⟩
@@ -249,12 +244,12 @@ theorem co_pmax_carrier_l (wf : WellFounded M.mem) {ω Ω z H : M.Domain} (hw : 
     ⟨by balance [co_condition_hc_l] ,(read p).mpr ⟨P⟩⟩⟩⟩
 
 /-- ZF 已能同时构造完整载体和原加强的反身关系图。 -/
-theorem co_pmax_relation_l {ω Ω z : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ co_pmax_relation_l {ω Ω z} (wf hw)
     (hΩ : M.IsHartogsNumber I Ω ω) :
     ∃ B R, (∀ p, M.mem p B ↔ Nonempty (Co_pmax_condition_d Z ω Ω z p)) ∧ M.IsSetRelationOn I R B ∧
       ∀ p q (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q),
         Rd_entry_d q p R ↔ p = q ∨ Co_pmax_lt_d Z P Q := by
-  obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,id.1⟩
   have card := hΩ.isCardinal Z I
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
@@ -262,15 +257,9 @@ theorem co_pmax_relation_l {ω Ω z : M.Domain} (wf : WellFounded M.mem) (hw : M
   obtain_dep ⟨H,hc⟩ := ZF.h_exists_l I Z card
   obtain_dep ⟨B,carrier⟩ := co_pmax_carrier_l Z wf hw lim wΩ hc (z := z)
   obtain_dep ⟨S,_,strict⟩ := co_strength_set_l Z hw lim wΩ hc (z := z)
-  let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
-  let φ : BinarySchema 1 := {
-    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  have read q p : φ.denote ρ q p ↔ p = q ∨ Rd_entry_d q p S := by
-    apply (BinarySchema.read_open _ _ ρ q p).trans
-    exact (Formula.satisfies_disj_iff ..).trans (or_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..) (rd_entry0_sat_l Z.1 ..))
-  obtain_dep ⟨R,rel,rows⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ B
+  obtainₛ R, rel, rows := ⟪q, p ∈ B | p = q ∨ Rd_entry_d(q, p, S)⟫ using I
   refine ⟨B,R,carrier,rel,fun p q P Q => (rows q p).trans ?_⟩
-  have edge := (read q p).trans (or_congr Iff.rfl (strict p q P Q))
+  have edge := or_congr (Iff.rfl : p = q ↔ p = q) (strict p q P Q)
   exact ⟨fun h => edge.mp h.2.2,fun h => ⟨(carrier q).mpr ⟨Q⟩,(carrier p).mpr ⟨P⟩,edge.mpr h⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -24,7 +24,7 @@ noncomputable def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 
   pred_m tf_lower_type_s (Fin.cases δ (Fin.cases h (Fin.cases A (Fin.cases n (Fin.cases τ
     (Fin.cases C (fun _ => ω))))))) t
 
-@[simp] theorem tf_lower_type_closed_l {d} (ω C τ n A h δ t : Term d)
+@[simp] theoremₛ tf_lower_type_closed_l {d} (ω C τ n A h δ t : Term d)
     (hw : ω.freeSupport = []) (hc : C.freeSupport = []) (ht : τ.freeSupport = []) (hn : n.freeSupport = [])
     (ha : A.freeSupport = []) (hh : h.freeSupport = []) (hd : δ.freeSupport = []) (hu : t.freeSupport = []) :
     (tf_lower_type_m ω C τ n A h δ t).FreeClosed :=
@@ -32,7 +32,7 @@ noncomputable def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 
     (Fin.cases hn (Fin.cases ht (Fin.cases hc (fun _ => hw))))))) hu
 
 /-- 低层类型的实际原式只读已给的有限坐标。 -/
-theorem tf_lower_type_read_l {d} (ρ : Env M d) (ω C τ n A h δ t : Term d) :
+theoremₛ tf_lower_type_read_l .. (ρ : Env M d) (ω C τ n A h δ t) :
     Formula.satisfies ρ (tf_lower_type_m ω C τ n A h δ t) ↔
       tf_lower_type_s.denote
         ⟨Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (A.eval ρ)
@@ -57,7 +57,7 @@ local_alias "N" => rt_model_l Y ny
 local_alias "J" => fp_rank_interpretation_l Q hZF hω hY hωY
 
 include hω hY in
-private theorem tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U D c R s : M.Domain}
+private theoremₛ tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U D c R s}
     (hC : V_d Q ξ C.val) (hξ : M.IsLimitOrdinal ξ) (hωξ : M.mem ω ξ) (hτξ : M.mem τ.val ξ)
     (hA : V_d Q ν A.val) (hων : M.MemberSubset ω ν) (hτA : M.mem τ.val A.val)
     (hB : V_d Q τ.val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = τ.val)
@@ -116,10 +116,10 @@ private theorem tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U
       fun p hp => (truth p.val).trans ((and_iff_right hp).trans (query B' U' D' p hp).symm)⟩
 
 include hω hY in
-theorem tf_lower_type_source_l {d} (ρ : Env N d) (w C τ n A h δ t : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {ξ ν B U D c R s : M.Domain}
-    (hC : V_d Q ξ (C.eval ρ).val) (hξ : M.IsLimitOrdinal ξ) (hωξ : M.mem ω ξ) (hτξ : M.mem (τ.eval ρ).val ξ)
-    (hA : V_d Q ν (A.eval ρ).val) (hων : M.MemberSubset ω ν) (hτA : M.mem (τ.eval ρ).val (A.eval ρ).val)
+theoremₛ tf_lower_type_source_l {d} (ρ : Env N d) (w C τ n A h δ t : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
+    {ξ ν B U D c R s}
+    (hC : V_d Q ξ (C.eval ρ).val) (hξ hωξ) (hτξ : M.mem (τ.eval ρ).val ξ)
+    (hA : V_d Q ν (A.eval ρ).val) (hων) (hτA : M.mem (τ.eval ρ).val (A.eval ρ).val)
     (hB : V_d Q (τ.eval ρ).val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = (τ.eval ρ).val)
     (pool : Tt_pool_d Q ω (n.eval ρ).val U D) (hm : Smem_d Q c (A.eval ρ).val R) (hn : M.mem (n.eval ρ).val ω)
     (tuple : Fn0_d (n.eval ρ).val (A.eval ρ).val s) (point : M.mem (δ.eval ρ).val (A.eval ρ).val)

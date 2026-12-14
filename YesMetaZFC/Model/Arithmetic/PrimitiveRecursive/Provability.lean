@@ -13,7 +13,7 @@ variable {T : Theory signature_m} (hPA : Theory.Extends T Logic.Arithmetic.PA.th
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hPA
 
-theorem total_m (c : code_m) (s : Term signature_m [] Δ .num) :
+theoremₛ total_m (c : code_m) (s : Term signature_m [] Δ .num) :
     Derives T Γ (.existsE .num (graph_m c (s.weakenBound sort_m.num) (.bvar .here))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
@@ -21,7 +21,7 @@ theorem total_m (c : code_m) (s : Term signature_m [] Δ .num) :
   simp only [Formula.satisfies, graph_sat_m, Term.eval_weakenBound]
   balance [PrimitiveRecursive.total_m]
 
-theorem unique_m (c : code_m) (s t v : Term signature_m [] Δ .num) :
+theoremₛ unique_m (c) (s t v : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (graph_m c s t) (.imp (graph_m c s v) (.equal t v))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
@@ -30,7 +30,7 @@ theorem unique_m (c : code_m) (s t v : Term signature_m [] Δ .num) :
   exact fun ht hv => PrimitiveRecursive.unique_m hℳ c ht hv
 
 /-- 标准输入下，任意对象输出都等价于正确求值数码；不限于标准输出。 -/
-theorem numeral_m (c : code_m) (n : Nat) (t : Term signature_m [] Δ .num) :
+theoremₛ numeral_m (c) (n : Nat) (t) :
     Derives T Γ (.iff (graph_m c (Logic.Arithmetic.numeral_m n) t)
       (.equal (Logic.Arithmetic.numeral_m (eval_l c n)) t)) := by
   apply Derives.theory_weaken hPA
@@ -39,7 +39,7 @@ theorem numeral_m (c : code_m) (n : Nat) (t : Term signature_m [] Δ .num) :
   simp only [Formula.satisfies, graph_sat_m, Numeral.eval_m]
   balance [numeral_iff_m]
 
-theorem evaluates_m (c : code_m) (n : Nat) :
+theoremₛ evaluates_m (c n) :
     Derives T Γ (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m (eval_l c n))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
@@ -47,7 +47,7 @@ theorem evaluates_m (c : code_m) (n : Nat) :
   simp only [graph_sat_m, Numeral.eval_m]
   balance [PrimitiveRecursive.numeral_m]
 
-theorem rejects_m (c : code_m) (n k : Nat) (h : eval_l c n ≠ k) :
+theoremₛ rejects_m (c) (n k : Nat) (h : eval_l c n ≠ k) :
     Derives T Γ (.neg (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m k))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m

@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿源结构的实际双射收集同一个小泛型。任意目标稠密集都由原模型中的对象码回拉。 -/
-theorem il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H : M.Domain}
+theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
     (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y π) (bij : M.IsSetBijectionFromTo I π X Y)
     (k : Rd_entry_d κ ζ π) (jj : Rd_entry_d J J' π) (ext : Rf_ext_d I Y S)
@@ -30,14 +30,9 @@ theorem il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H : M.Domain}
   intro q s pos order G
   let L := smdl_structure_l I (R := R) mx.2.1
   let K := smdl_structure_l I (R := S) my.2.1
-  let ρ : Env M 2 := ⟨Fin.cases H (fun _ => π),fun _ => H⟩
-  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))}
-  obtain_dep ⟨H',sep⟩ := ZF.separation_exists_d Z φ ρ Y
-  have pred y : φ.denote ρ y ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y π := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-    rfl
+  obtainₛ H', sep := ⟪y ∈ Y | ∃ x ∈ H, rd_entry0_sat_l(x, y, π)⟫
   have values y : M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y π :=
-    ((sep y).trans (and_congr_right fun _ => pred y)).trans
+    (sep y).trans
     ⟨And.right,fun ⟨x,hx,xy⟩ => ⟨bij.1.1.output_mem_of_pairMember xy,x,hx,xy⟩⟩
   have paired x y (xy : Rd_entry_d x y π) : M.mem x H ↔ M.mem y H' :=
     ⟨fun h => (values y).mpr ⟨x,h,xy⟩,fun h => by
@@ -117,9 +112,8 @@ theorem il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H : M.Domain}
     exact ⟨w₀,(paired v.val w vw).mp hv,(mem (a := v) (b := E) (x := w₀) (y := D') vw dd).mp vE⟩
 
 /-- 原正集滤子的坐标迹在两边使用同一个支撑。 -/
-theorem il_trace_filter_iso_l {ω c X R d Y S π E D t u b H H' U V : M.Domain}
-    (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (map : Smap_d I ω c d X Y π) (bij : M.IsSetBijectionFromTo I π X Y)
+theoremₛ il_trace_filter_iso_l {ω c X R d Y S π E D t u b H H' U V}
+    (hw mx my map bij)
     (ft : M.IsSetFunctionFromTo I t E X) (fu : M.IsSetFunctionFromTo I u D Y)
     (cb : M.IsSetFunctionFromTo I b E D)
     (chart : ∀ s s' x x', Rd_entry_d s s' b → Rd_entry_d s x t → Rd_entry_d s' x' u → Rd_entry_d x x' π)

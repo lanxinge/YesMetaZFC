@@ -13,7 +13,7 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 同一实际末端装配严格下界，并把准确的目标理想写进已保存的普通档案。 -/
-theorem Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
+theoremₛ Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
     {ω₀ z₀ E S F T Qs Gs H As L U C D B b A N J V A₀ : W[P.src,P.R].Domain}
     (h : Cl_native_terminal_d CM P ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V)
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
@@ -76,8 +76,8 @@ theorem Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_c
   exact ⟨v',owns,checked,by simp [v']⟩
 
 /-- 实码属于任意实际工作条件后，同一载体上的末参数给出整条原严格下降链的下界。 -/
-theorem cl_descending_lower_bound_code_l {ω Ω z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_descending_lower_bound_code_l {ω Ω z E}
+    (wf hw) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :

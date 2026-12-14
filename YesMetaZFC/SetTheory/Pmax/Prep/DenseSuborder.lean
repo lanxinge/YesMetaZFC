@@ -35,9 +35,9 @@ section GenericTransfer
 variable {M} {P R z Q S w F : M.Domain}
 
 /-- 稠密嵌入将源泛型滤子推前为目标泛型滤子，并与回拉互逆。 -/
-theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
+theoremₛ dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (hZF : M.Models ZF) (h : Dense_embed_d M P R z Q S w F)
-    {G : M.Domain → Prop} (hG : Generic_d M P R z G) :
+    {G} (hG : Generic_d M P R z G) :
     Generic_d M Q S w (Push_generic_d M F Q S G) ∧
       ∀ p, Pull_generic_d M F (Push_generic_d M F Q S G) p ↔ G p := by
   let V := Push_generic_d M F Q S G
@@ -65,23 +65,8 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
         L.trans y y₂ q₂ hy.2.2.1 (h.embed.domain p₂ y₂ hpy₂).2.2.1 hq₂
           ((h.embed.order r p₂ y y₂ hry hpy₂).mpr hrp₂) hyq₂⟩
     · rintro q ⟨hqQ, p, y, hpG, hpy, hyq⟩ D hd
-      let ρ : Env M 6 := ((((⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push w).push z).push F).push D |>.push S
-      let φ : UnarySchema 6 := {
-        code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
-          (.existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 5))
-            (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 8))
-              (.conj (.neg (Formula.extensionalEq .newest (.bound 7)))
-                (entry_m (.bound 1) .newest (.bound 3)))))))) }
-      have hφ a : φ.denote ρ a ↔ a ≠ z ∧
-          ∃ b c, Entry_d M a b F ∧ M.mem c D ∧ M.mem c Q ∧ c ≠ w ∧ Entry_d M b c S := by
-        simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-          Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
-          entry_sat_l M hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest]
-        rfl
-      obtain_dep ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ P
-      have specE a : M.mem a E ↔ M.mem a P ∧ a ≠ z ∧
-          ∃ b c, Entry_d M a b F ∧ M.mem c D ∧ M.mem c Q ∧ c ≠ w ∧ Entry_d M b c S :=
-        (hE a).trans (and_congr_right fun _ => hφ a)
+      obtainₛ E, specE := ⟪a ∈ P |
+        a ≠ z ∧ ∃ b c, entry_sat_l(a, b, F) ∧ c ∈ D ∧ c ∈ Q ∧ c ≠ w ∧ entry_sat_l(b, c, S)⟫
       have denseE : Dense_d M P R z (fun a => M.mem a E) p := by
         intro r hr
         obtain_dep ⟨u, hru⟩ := h.embed.total r hr.1 hr.2.1
@@ -114,9 +99,8 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
     exact_pack ⟨q, hpq, hq.2.2.1, p, q, hpG, hpq, L.refl q hq.2.2.1⟩
 
 /-- 若目标滤子 `V` 泛型，则从回拉 `Pull_generic_d` 推回后恰为原滤子 `V`。 -/
-theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (hZF : M.Models ZF) (h : Dense_embed_d M P R z Q S w F)
-    {V : M.Domain → Prop} (hV : Generic_d M Q S w V) :
+theoremₛ dense_pull_push_l (_O : Cond_order_d M P R z) (L hZF h)
+    {V} (hV : Generic_d M Q S w V) :
     ∀ q, Push_generic_d M F Q S (Pull_generic_d M F V) q ↔ V q := by
   intro q
   constructor
@@ -126,23 +110,7 @@ theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     balance [hV.upward]
   · intro hqV
     have hq := hV.proper q hqV
-    let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push z).push F).push Q).push S
-    let η : Env M 6 := ρ.push q
-    let ψ : UnarySchema 6 := {
-      code := closedₛ .existsE (.conj (.mem .newest (.bound 7))
-        (.conj (.neg (Formula.extensionalEq .newest (.bound 6)))
-          (.conj (entry_m .newest (.bound 1) (.bound 5))
-            (entry_m (.bound 1) (.bound 2) (.bound 3))))) }
-    have hψ y : ψ.denote η y ↔ ∃ p, M.mem p P ∧ p ≠ z ∧ Entry_d M p y F ∧ Entry_d M y q S := by
-      simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-        Formula.satisfies_extensionalEq_iff_eq hZF.1, entry_sat_l M hZF.1,
-        Definitional.Term.eval_newest]
-      rfl
-    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η Q
-    have specD y : M.mem y D ↔ M.mem y Q ∧
-        ∃ p, M.mem p P ∧ p ≠ z ∧ Entry_d M p y F ∧ Entry_d M y q S :=
-      (hD y).trans (and_congr_right fun _ => hψ y)
+    obtainₛ D, specD := ⟪y ∈ Q | ∃ p ∈ P, p ≠ z ∧ entry_sat_l(p, y, F) ∧ entry_sat_l(y, q, S)⟫
     have denseD : Dense_d M Q S w (fun y => M.mem y D) q := by
       intro r hr
       obtain_dep ⟨p, y, hpP, hpz, hpy, hyr⟩ := h.dense r hr.1 hr.2.1
@@ -153,35 +121,18 @@ theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     exact_pack ⟨hq.1, p, y, ⟨y, hpy, hyV⟩, hpy, hyq⟩
 
 /-- 稠密嵌入下，任意目标名称都可经由复合搬运等价地回拉为源名称。 -/
-theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (hZF : M.Models ZF) (h : Dense_embed_d M P R z Q S w F) {t} (ht : Name_d M Q t) :
+theoremₛ dense_name_pull_l (_O : Cond_order_d M P R z) (L hZF h) {t} (ht : Name_d M Q t) :
     ∃ s u, Name_d M P s ∧ Nmap_d M F s u ∧ Name_d M Q u ∧
       ∀ q, M.mem q Q → Eq_force_d M Q S w q u t := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   -- 直接构造带两个参数 `S` 与 `Q` 的稠密回拉关系图 K ⊆ Q × P
-  let ρK' : Env M 6 := (((((⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push S).push w).push P).push z).push F
-  let φK' : BinarySchema 6 := {
-    code := closedₛ .conj (.mem (.bound 1) (.bound 7))
-      (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 5)))
-        (.conj (.mem .newest (.bound 4))
-          (.conj (.neg (Formula.extensionalEq .newest (.bound 3)))
-            (.existsE (.conj (entry_m (.bound 1) .newest (.bound 3))
-              (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 2))))))) }
-  have hφK b p : φK'.denote ρK' b p ↔
-      M.mem b Q ∧ b ≠ w ∧ M.mem p P ∧ p ≠ z ∧
-      ∃ y, Entry_d M p y F ∧ Below_d M Q S w y b := by
-    simp only [schema_eval, φK', Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      Formula.satisfies_exists_iff, entry_sat_l M hZF.1, below_sat_l M hZF.1,
-      Definitional.Term.eval_newest]
-    rfl
-  obtain ⟨U₀, hU₀⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) Q P
-  obtain_dep ⟨K, _, hK'⟩ := ZF.exists_setRelationOn_of_denote hZF I φK' ρK' U₀
+  obtainₛ U₀, hU₀ := ⟪Q ∪ P⟫
+  obtainₛ K, _rel, hK' := ⟪b, p ∈ U₀ |
+    b ∈ Q ∧ b ≠ w ∧ p ∈ P ∧ p ≠ z ∧ ∃ y, Entry_d(p, y, F) ∧ Below_d(Q, S, w, y, b)⟫ using I
   have hK b p : Entry_d M b p K ↔
       M.mem b Q ∧ b ≠ w ∧ M.mem p P ∧ p ≠ z ∧
       ∃ y, Entry_d M p y F ∧ Below_d M Q S w y b := by
     refine (hK' b p).trans ?_
-    rw [hφK]
     exact ⟨fun hh => hh.2.2, fun hh => ⟨(hU₀ b).mpr (Or.inl hh.1), (hU₀ p).mpr (Or.inr hh.2.2.1), hh⟩⟩
   obtain_dep ⟨s, hs⟩ := nmap_exists_l M hZF K t
   have hsN : Name_d M P s := nmap_name_l M hZF (fun b p hbp => ((hK b p).mp hbp).2.2.1) hs
@@ -239,7 +190,7 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   exact (specG q u t).mpr ⟨hq, huX, htX, ht, s, hs, hu⟩
 
 /-- 任意单值关系图保持规范名称递归：若 `F(b_G) = b_V`，则 `Check b_G a t` 被搬运为 `Check b_V a u`。 -/
-theorem nmap_check_l (hZF : M.Models ZF) {F bG bV a t u}
+theoremₛ nmap_check_l (hZF) {F bG bV a t u}
     (hf : ∀ p x y, Entry_d M p x F → Entry_d M p y F → x = y)
     (hb : Entry_d M bG bV F) (ht : Check_d M bG a t) (hu : Check_d M bV a u) :
     Nmap_d M F t u := by
@@ -286,9 +237,8 @@ theorem nmap_check_l (hZF : M.Models ZF) {F bG bV a t u}
   exact (hφ a).mp (hall a) t u ht hu
 
 /-- 在 `Dense_embed_d` 下，阶段扩张嵌入成为成员同构双射，且在对应基点处与地模型嵌入交换。 -/
-theorem dense_extension_iso_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (hZF : M.Models ZF) (h : Dense_embed_d M P R z Q S w F)
-    {V : M.Domain → Prop} (hV : Generic_d M Q S w V) :
+theoremₛ dense_extension_iso_l (O : Cond_order_d M P R z) (L hZF h)
+    .. (hV) :
     let G := Pull_generic_d M F V
     let E := extension_l M hZF P R z G
     let N := extension_l M hZF Q S w V
@@ -330,7 +280,7 @@ section SuborderTransfer
 variable {M} {B R z ω : M.Domain}
 
 /-- 取模型内由有限序列空间驱动的小集合族在指定载体上的交迹，装配稠密子偏序上的 properness。 -/
-private theorem dense_suborder_proper_aux_l
+private theoremₛ dense_suborder_proper_aux_l
     (hZFC : M.Models ZFC) (O : Cond_order_d M B R z) {P R₀ F ω}
     (hω : M.IsOmega ω) (hSub : M.MemberSubset P B)
     (hDense : Dense_embed_d M P R₀ P B R z F)
@@ -346,52 +296,41 @@ private theorem dense_suborder_proper_aux_l
   intro X hPX
   obtain_dep ⟨X_B, C_B, hBase⟩ := pr_base_exists_l I hZF hPr
   -- 将 P ∩-子集 D 映到 B 中对应的向上扩展稠密集 D*
-  obtain_dep ⟨PowP, hPowP⟩ := ZF.exists_powerSet hZF P
-  obtain_dep ⟨PowB, hPowB⟩ := ZF.exists_powerSet hZF B
+  obtainₛ PowP, hPowP := ⟪𝒫(P)⟫
+  obtainₛ PowB, hPowB := ⟪𝒫(B)⟫
   let ρΦ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push z).push F).push R
-  let φΦ : BinarySchema 4 := {
-    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
-      (.conj (.mem .newest (.bound 6)) (.conj (.neg (Formula.extensionalEq .newest (.bound 5)))
-        (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
-          (.conj (entry_m (.bound 1) .newest (.bound 6))
-            (entry_m (.bound 2) .newest (.bound 5))))))))) }
-  have hφΦ D D' : φΦ.denote ρΦ D D' ↔
-      ∀ s, M.mem s D' ↔ M.mem s B ∧ s ≠ z ∧ ∃ d y, M.mem d D ∧ Entry_d M d y F ∧ Entry_d M s y R := by
-    simp only [schema_eval, φΦ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
-      entry_sat_l M hZF.1, Definitional.Term.eval_newest]
-    rfl
-  obtain_dep ⟨Φ, hΦFn, hΦ⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φΦ ρΦ
-    (source := PowP) (target := PowB)
-    (fun D _ => by
-      let ψ : UnarySchema 5 := {
-        code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
-          (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
-            (.conj (entry_m (.bound 1) .newest (.bound 5))
-              (entry_m (.bound 2) .newest (.bound 4)))))) }
-      obtain_dep ⟨D', hD'⟩ := ZF.separation_exists_d hZF ψ (ρΦ.push D) B
-      exact ⟨D', (hφΦ D D').mpr fun s => (hD' s).trans (and_congr_right fun _ => by
-        simp only [schema_read, ψ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-          Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
-          Formula.satisfies_mem_iff, entry_sat_l M hZF.1, Definitional.Term.eval_newest]
-        rfl)⟩)
-    (fun D _ D₁ D₂ h₁ h₂ => hZF.1.eq_of_same_members D₁ D₂ fun s =>
-      ((hφΦ D D₁).mp h₁ s).trans ((hφΦ D D₂).mp h₂ s).symm)
-    (fun D D' _ hDD' => (hPowB D').mpr fun s hs => (((hφΦ D D').mp hDD' s).mp hs).1)
+  obtainₛ Φ, hΦFn, hΦ := ⟪D ∈ PowP ↦ D' ∈ PowB |
+    ∀ s, s ∈ D' ↔ s ∈ B ∧ s ≠ z ∧ ∃ d y, d ∈ D ∧ Entry_d(d, y, F) ∧ Entry_d(s, y, R)⟫ using I
+  case total =>
+    intro D _
+    let ψ : UnarySchema 5 := {
+      code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+        (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
+          (.conj (entry_m (.bound 1) .newest (.bound 5))
+            (entry_m (.bound 2) .newest (.bound 4)))))) }
+    obtain_dep ⟨D', hD'⟩ := ZF.separation_exists_d hZF ψ (ρΦ.push D) B
+    exact ⟨D', fun s => (hD' s).trans (and_congr_right fun _ => by
+      simp only [schema_read, ψ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+        Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
+        Formula.satisfies_mem_iff, entry_sat_l M hZF.1, Definitional.Term.eval_newest]
+      rfl)⟩
+  case unique =>
+    exact fun D _ D₁ D₂ h₁ h₂ => hZF.1.eq_of_same_members D₁ D₂ fun s =>
+      (h₁ s).trans (h₂ s).symm
+  case bound => exact fun D D' _ hDD' => (hPowB D').mpr fun s hs => ((hDD' s).mp hs).1
   -- 将全部所需参数打入种子并由正则 H(χ) 覆盖
-  obtain ⟨e₀, he₀⟩ := KP.exists_empty hKP
-  obtain ⟨A₁, hA₁⟩ := KP.exists_insert hKP e₀ ω
-  obtain ⟨A₂, hA₂⟩ := KP.exists_insert hKP A₁ P
-  obtain ⟨A₃, hA₃⟩ := KP.exists_insert hKP A₂ R₀
-  obtain ⟨A₄, hA₄⟩ := KP.exists_insert hKP A₃ B
-  obtain ⟨A₅, hA₅⟩ := KP.exists_insert hKP A₄ R
-  obtain ⟨A₆, hA₆⟩ := KP.exists_insert hKP A₅ z
-  obtain ⟨A₇, hA₇⟩ := KP.exists_insert hKP A₆ F
-  obtain ⟨A₈, hA₈⟩ := KP.exists_insert hKP A₇ Φ
-  obtain ⟨A₉, hA₉⟩ := KP.exists_insert hKP A₈ C_B
-  obtain_dep ⟨A, hA⟩ := KP.exists_insert hKP A₉ X
-  obtain_dep ⟨U, hU⟩ := KP.exists_pair hKP A X
+  obtainₛ e₀, he₀ := ⟪∅[M]⟫
+  obtainₛ A₁, hA₁ := ⟪e₀ ∪ {ω}⟫
+  obtainₛ A₂, hA₂ := ⟪A₁ ∪ {P}⟫
+  obtainₛ A₃, hA₃ := ⟪A₂ ∪ {R₀}⟫
+  obtainₛ A₄, hA₄ := ⟪A₃ ∪ {B}⟫
+  obtainₛ A₅, hA₅ := ⟪A₄ ∪ {R}⟫
+  obtainₛ A₆, hA₆ := ⟪A₅ ∪ {z}⟫
+  obtainₛ A₇, hA₇ := ⟪A₆ ∪ {F}⟫
+  obtainₛ A₈, hA₈ := ⟪A₇ ∪ {Φ}⟫
+  obtainₛ A₉, hA₉ := ⟪A₈ ∪ {C_B}⟫
+  obtainₛ A, hA := ⟪A₉ ∪ {X}⟫
+  obtainₛ U, hU := ⟪{A, X}⟫
   obtain_dep ⟨χ, H, hχ, hωχ, hH, hUH⟩ := ZFC.h_cover_l I hZFC hω U
   have hHtr := ZF.h_transitive_l I hZF hH
   have hAH : M.mem A H := hHtr U hUH A ((hU A).mpr (Or.inl rfl))
@@ -416,7 +355,7 @@ private theorem dense_suborder_proper_aux_l
   have hωH : M.mem ω H := hA_sub ω ((hA_mem ω).mpr (Or.inl rfl))
   obtain_dep ⟨c, T, hModel, hMem⟩ := smdl_membership_l I hZF ⟨ω, hωH⟩
   obtain_dep ⟨u, C_sk, S_sk, T_sk, D_sk, K_sk, hSsk⟩ := ssk_exists_l I hZFC hω c hModel.2.1
-  obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hSsk.codes) ⟨id, hid.1⟩ hSsk.labels
   obtain_dep ⟨C, hC, hTrace⟩ := ZFC.fc_trace_club_l I hZFC hω hSsk.params hSsk.domain
     hSsk.graph ht hA_sub hAc hX_sub
@@ -451,7 +390,7 @@ private theorem dense_suborder_proper_aux_l
     (fun a b c => hΦFn.1.2 a b c) hΦD'
   have hD'spec s : M.mem s D' ↔ M.mem s B ∧ s ≠ z ∧
       ∃ d y, M.mem d D ∧ Entry_d M d y F ∧ Entry_d M s y R :=
-    (hφΦ D D').mp ((hΦ D D').mp hΦD').2 s
+    ((hΦ D D').mp hΦD').2 s
   have hDen' : Dense_set_d M B R z D' := by
     refine ⟨fun s hs => ⟨((hD'spec s).mp hs).1, ((hD'spec s).mp hs).2.1⟩, fun a haB haz => ?_⟩
     obtain_dep ⟨a₀, v, ha₀P, ha₀z, ha₀v, hva⟩ := hDense.dense a haB haz
@@ -513,8 +452,8 @@ private theorem dense_suborder_proper_aux_l
     (hR₀ t d'.val).mpr ⟨htP, hd'P, htdB⟩⟩
 
 /-- 稠密子集继承原偏序与 `Ccc_d`；若在 ZFC 中且原偏序 `Proper_d`，亦继承 `Proper_d`。 -/
-theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.Domain}
-    (hSub : M.MemberSubset P B) (hzP : ¬ M.mem z P)
+theoremₛ dense_suborder_l (hZF : M.Models ZF) (O) ..
+    (hSub) (hzP : ¬ M.mem z P)
     (hDense : ∀ q, M.mem q B → q ≠ z → ∃ p, M.mem p P ∧ Below_d M B R z p q) :
     ∃ R₀ F, (∀ v, M.mem v R₀ → ∃ p q, KPair_d M v p q) ∧
       (∀ p q, Entry_d M p q R₀ ↔ M.mem p P ∧ M.mem q P ∧ Entry_d M p q R) ∧
@@ -524,25 +463,14 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
         Ccc_d M I' μ B R z → Ccc_d M I' μ P R₀ P) := by
   have hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
-  let ρR : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  let φR : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
-  obtain_dep ⟨R₀, hGraph, hR₀'⟩ := ZF.exists_setRelationOn_of_denote hZF I φR ρR P
-  have hR₀ p q : Entry_d M p q R₀ ↔ M.mem p P ∧ M.mem q P ∧ Entry_d M p q R := by
-    refine (hR₀' p q).trans ?_
-    simp only [schema_eval, φR, entry_sat_l M hZF.1]
-    rfl
+  obtainₛ R₀, hGraph, hR₀ := ⟪p, q ∈ P | Entry_d(p, q, R)⟫ using I
   let O₀ : Cond_order_d M P R₀ P := ⟨fun p hp => (hR₀ p p).mpr ⟨hp, hp, O.refl (hSub p hp |> fun _ => p) (hSub p hp)⟩,
     fun p q r hp hq hr hpq hqr => (hR₀ p r).mpr ⟨hp, hr, by
       balance [O.trans, hSub, ((hR₀ p q).mp hpq).2.2, ((hR₀ q r).mp hqr).2.2]⟩,
     fun p hp hpp => False.elim (KP.mem_irrefl_d hKP P ((hR₀ p P).mp hpp).2.1)⟩
-  let ρF : Env M 0 := ⟨Fin.elim0, fun _ => P⟩
-  let φF : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  obtain_dep ⟨F, hGraphF, hF'⟩ := ZF.exists_setRelationOn_of_denote hZF I φF ρF P
-  have hF p q : Entry_d M p q F ↔ M.mem p P ∧ q = p := by
-    refine (hF' p q).trans ?_
-    have heq : φF.denote ρF p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-    rw [heq]
-    exact ⟨fun ⟨hp, _, rfl⟩ => ⟨hp, rfl⟩, fun ⟨hp, rfl⟩ => ⟨hp, hp, rfl⟩⟩
+  obtainₛ F, hGraphF, edge := ⟪p, q ∈ P | q = p⟫ using I
+  have hF p q : Entry_d M p q F ↔ M.mem p P ∧ q = p :=
+    (edge p q).trans ⟨fun ⟨hp, _, rfl⟩ => ⟨hp, rfl⟩, fun ⟨hp, rfl⟩ => ⟨hp, hp, rfl⟩⟩
   have hnz {p} (hp : M.mem p P) : p ≠ z := fun he => hzP (he ▸ hp)
   have hpz {p} (hp : M.mem p P) : p ≠ P := fun he => KP.mem_irrefl_d hKP P (he ▸ hp)
   have hEmbed : Dense_embed_d M P R₀ P B R z F := by
@@ -587,48 +515,38 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
   exact hA.2 p q hp hq ((hEmbed.embed.compat p q p q hpp hqq).mp hcmp)
 
 /-- 稠密子偏序在 ZFC 下继承原偏序的 `Proper_d` 性。 -/
-theorem dense_suborder_proper_l (hZFC : M.Models ZFC) (O : Cond_order_d M B R z) {P R₀ F ω}
-    (hω : M.IsOmega ω) (hSub : M.MemberSubset P B)
+theoremₛ dense_suborder_proper_l (hZFC O) {P R₀ F ω}
+    (hω hSub)
     (hDense : Dense_embed_d M P R₀ P B R z F)
-    (hR₀ : ∀ p q, Entry_d M p q R₀ ↔ M.mem p P ∧ M.mem q P ∧ Entry_d M p q R)
-    (hF : ∀ p q, Entry_d M p q F ↔ M.mem p P ∧ q = p)
-    (hPr : Proper_d (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z) :
+    (hR₀ hF hPr) :
     Proper_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω P R₀ P := by
   balance [dense_suborder_proper_aux_l]
 
 /-- 任意稠密嵌入沿其像回拉内部链条件 `Ccc_d`。 -/
-theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
+theoremₛ dense_ccc_pull_l (hZF) {P R z Q S w F μ}
     (h : Reg_embed_d M P R z Q S w F)
     (hc : Ccc_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) μ Q S w) :
     Ccc_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) μ P R z := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro A hA
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
-  have hφ p y : φ.denote ρ p y ↔ Entry_d M p y F := readₛ entry_sat_l M hZF.1 _ _ _ _
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionalImage hZF φ ρ A
-    (fun p hp => let ⟨y, hy⟩ := h.total p (hA.1 p hp).1 (hA.1 p hp).2; ⟨y, (hφ p y).mpr hy⟩)
-    (fun p y₁ y₂ h₁ h₂ => h.functional p y₁ y₂ ((hφ p y₁).mp h₁) ((hφ p y₂).mp h₂))
-  obtain_dep ⟨G, hGFn, hG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (fun p hp => let ⟨y, hy⟩ := h.total p (hA.1 p hp).1 (hA.1 p hp).2; ⟨y, (hφ p y).mpr hy⟩)
-    (fun p _ y₁ y₂ h₁ h₂ => h.functional p y₁ y₂ ((hφ p y₁).mp h₁) ((hφ p y₂).mp h₂))
-    (fun p y hp hy => (hD y).mpr ⟨p, hp, hy⟩)
+  obtainₛ D, hD, G, hGFn, hG := ⟪p ∈ A ↦ y | Entry_d(p, y, F)⟫ using I
+  case total => exact fun p hp => let ⟨y, hy⟩ := h.total p (hA.1 p hp).1 (hA.1 p hp).2; ⟨y, hy⟩
+  case unique => exact fun p _ y₁ y₂ h₁ h₂ => h.functional p y₁ y₂ h₁ h₂
   have hInj : M.IsSetInjectionFromTo I G A D := by
     refine ⟨hGFn, fun p₁ p₂ y h₁ h₂ => ?_⟩
-    exact h.injective p₁ p₂ y ((hφ p₁ y).mp ((hG p₁ y).mp h₁).2) ((hφ p₂ y).mp ((hG p₂ y).mp h₂).2)
+    exact h.injective p₁ p₂ y (((hG p₁ y).mp h₁).2) (((hG p₂ y).mp h₂).2)
   have hDA : Antichain_d M Q S w D := by
     refine ⟨?_, ?_⟩
     · intro y hy
       obtain_dep ⟨p, _, hp⟩ := (hD y).mp hy
-      exact (h.domain p y ((hφ p y).mp hp)).2.2
+      exact (h.domain p y hp).2.2
     · intro y₁ y₂ hy₁ hy₂ hcmp
       obtain_dep ⟨p₁, hp₁, hpy₁⟩ := (hD y₁).mp hy₁
       obtain_dep ⟨p₂, hp₂, hpy₂⟩ := (hD y₂).mp hy₂
-      have hp := hA.2 p₁ p₂ hp₁ hp₂ ((h.compat p₁ p₂ y₁ y₂ ((hφ p₁ y₁).mp hpy₁) ((hφ p₂ y₂).mp hpy₂)).mp hcmp)
+      have hp := hA.2 p₁ p₂ hp₁ hp₂ ((h.compat p₁ p₂ y₁ y₂ hpy₁ hpy₂).mp hcmp)
       subst p₂
-      balance [h.functional, Iff.mp, hφ]
+      balance [h.functional]
   obtain_dep ⟨H, hH⟩ := hc D hDA
   balance [ZF.exists_compositionInjection]
 

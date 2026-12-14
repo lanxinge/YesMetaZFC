@@ -24,7 +24,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 include Z in
-theorem dj_first_gap_l {b : M.Domain} (ob : M.IsOrdinal b) (h : Dj_gap_d κ Q B U b) :
+theoremₛ dj_first_gap_l {b} (ob : M.IsOrdinal b) (h : Dj_gap_d κ Q B U b) :
     ∃ a X Y R, M.IsOrdinal a ∧ Ja_value_d U a X ∧ Ja_step_d U X Y ∧
       (∀ x, M.mem x X → (M.MemberSubset x κ ∨ M.MemberSubset x Q) → M.mem x B) ∧
       M.mem R Y ∧ (M.MemberSubset R κ ∨ M.MemberSubset R Q) ∧ ¬ M.mem R B := by
@@ -42,7 +42,7 @@ variable (hw : M.IsOmega ω) (h : Dj_hull_map_d k ω μ δ κ B j Φ)
   (u : Ed_filter_d I j κ κ U) (sq : M.IsCartesianProduct I Q κ κ)
 include hw h u sq
 
-theorem Dj_hull_map_d.total_l
+theoremₛ Dj_hull_map_d.total_l
     (all : ∀ R, Ja_member_d U R → (M.MemberSubset R κ ∨ M.MemberSubset R Q) → M.mem R B) :
     ∃ V, Dj_total_d κ U V := by
   obtain_dep ⟨V, vu, pred, _⟩ := ja_union_trace_l Z U
@@ -54,7 +54,7 @@ theorem Dj_hull_map_d.total_l
     fun x xy xu => (pred x).mpr ⟨xu, a, Y, oa, ly, xy⟩⟩
   exact st.restrict_l Z oa ly (fun _ h => h) ky cut
 
-theorem Dj_hull_map_d.gap_l {D : M.Domain} (wk : M.mem ω κ) (no : ¬ Im_measurable_d Z)
+theoremₛ Dj_hull_map_d.gap_l {D} (wk : M.mem ω κ) (no : ¬ Im_measurable_d Z)
     (sub : M.MemberSubset D B) :
     ∃ a X Y R, M.IsOrdinal a ∧ Ja_value_d U a X ∧ Ja_step_d U X Y ∧
       (∀ x, M.mem x X → (M.MemberSubset x κ ∨ M.MemberSubset x Q) → M.mem x D) ∧

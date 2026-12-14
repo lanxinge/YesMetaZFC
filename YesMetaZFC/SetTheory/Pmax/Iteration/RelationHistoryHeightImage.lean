@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u v
 variable {N : Structure.{v}} {M : Structure.{u}}
 
-theorem il_height_rules_image_l (e : N.Domain → M.Domain)
+theoremₛ il_height_rules_image_l (e : N.Domain → M.Domain)
     (full : ∀ a x, M.mem x (e a) ↔ ∃ y, N.mem y a ∧ e y = x)
     (ω A k I J E S z one t : N.Domain) (X : Nat → N.Domain) (b : Il_archive_layout N il_height_query_m)
     (fixed : List (Fin 22 × {x : N.Domain // N.mem x E})) :
@@ -26,7 +26,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP W)
 local_alias "I'" => kp_pair_l (ZF.modelsKP Z)
 include W Z inj full
 
-theorem il_height_iso_image_l {D R B F : N.Domain} (iso : Wc_iso_d D R B F) :
+theoremₛ il_height_iso_image_l {D R B F} (iso : Wc_iso_d D R B F) :
     Wc_iso_d (e D) (e R) (e B) (e F) := by
   let ρ : Env N 4 := ⟨fun i => [D,R,B,F].get i,fun _ => B⟩
   have a := wc_iso_sat_l W.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
@@ -34,9 +34,9 @@ theorem il_height_iso_image_l {D R B F : N.Domain} (iso : Wc_iso_d D R B F) :
   exact b.mp ((delta0_image_l e inj full (wc_iso_delta_l ..) ρ).mp (a.mpr iso))
 
 /-- 只对实际自然数坐标比较两张地址表。外层新实数无需属于内模型。 -/
-private theorem il_height_address_match_l {ω P J A k t : N.Domain} {J' : M.Domain}
+private theoremₛ il_height_address_match_l {ω P J A k t} {J'}
     (addr : Il_height_address_d P J A k t) (addr' : Il_height_address_d (e P) J' (e A) (e k) (e t))
-    {a b i : M.Domain} (aw : M.mem a (e ω)) (bw : M.mem b (e ω)) (iw : M.mem i (e ω)) :
+    {a b i} (aw : M.mem a (e ω)) (bw : M.mem b (e ω)) (iw : M.mem i (e ω)) :
     Ab_address0_d (e P) J' a b i ↔ Ab_address0_d (e P) (e J) a b i := by
   obtain ⟨a,_,rfl⟩ := (full ω a).mp aw
   obtain ⟨b,_,rfl⟩ := (full ω b).mp bw
@@ -65,14 +65,14 @@ attribute [local irreducible] il_height_query_m
 
 /-- 用外层真正的普通可迭代性证明小模型中的共同下降树有秩。
     小模型本身无需包含背景 Ω，也无需满足普通可迭代性断言。 -/
-theorem il_height_rank_l
-    {ω z one A E S k I₀ J₀ θ h L P B t L₀ C α c κ J₁ i : N.Domain}
-    {Ω X₀ R₀ P₀ : M.Domain} {X Y : Nat → N.Domain}
+theoremₛ il_height_rank_l
+    {ω z one A E S k I₀ J₀ θ h L P B t L₀ C α c κ J₁ i}
+    {Ω X₀ R₀ P₀} {X Y}
     (hw : N.IsOmega ω) (ow : M.IsOmega (e ω)) (zw : N.mem z ω) (onew : N.mem one ω)
     (ne : z ≠ one) (dc : Dc_d I ω) (words : Fseq_space_d I ω ω L)
     (ew : N.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : N.MemberSubset ω A)
     (iw : N.MemberSubset I₀ ω) (rank : Wc_iso_d I₀ J₀ θ h) (prodA : N.IsCartesianProduct I P A ω)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_height_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_height_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → N.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, N.mem t ω → N.mem p (X n) → KPair_d N r t p → N.mem r A)
     (fixed : List (Fin 22 × {j : N.Domain // N.mem j E}))
@@ -115,22 +115,13 @@ theorem il_height_rank_l
   exact ⟨a,ha,fun t ht ta => min (e t) (mem.mpr ht) ((entry t a (w 20)).mp ta)⟩
 
 /-- 外层实际档案用内模型的禁止词和地址读完所有序数边，故该序型严格低于内模型的单个秩。 -/
-theorem il_height_outer_archive_l
-    {ω z one A E S k I₀ J₀ θ h L P B t J U δ F : N.Domain} {X Y : Nat → N.Domain}
-    (hw : N.IsOmega ω) (ow : M.IsOmega (e ω)) (wf : WellFounded M.mem)
-    (zw : N.mem z ω) (onew : N.mem one ω) (ne : z ≠ one) (words : Fseq_space_d I ω ω L)
-    (ew : N.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : N.MemberSubset ω A)
-    (iw : N.MemberSubset I₀ ω) (rank : Wc_iso_d I₀ J₀ θ h) (prodA : N.IsCartesianProduct I P A ω)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_height_query_m.height_l ≤ d)
-    (rows : ∀ n, n ≤ d → N.MemberSubset (X n) A)
-    (keys : ∀ n, n ≤ d → ∀ t p r, N.mem t ω → N.mem p (X n) → KPair_d N r t p → N.mem r A)
-    (fixed : List (Fin 22 × {j : N.Domain // N.mem j E}))
-    (b : Il_archive_layout N il_height_query_m) (distinct : (b.tags_m ++ [t]).Nodup)
-    (tagω : ∀ s ∈ (b.tags_m ++ [t]), N.mem s ω)
-    (spec : ∀ u, N.mem u B ↔ N.mem u L ∧ ∃ r ∈ il_height_rules_m ω A k I₀ J₀ E S z one t X b fixed, r.reject_d u)
+theoremₛ il_height_outer_archive_l
+    {ω z one A E S k I₀ J₀ θ h L P B t J U δ F} {X Y}
+    (hw ow) (wf : WellFounded M.mem)
+    (zw onew ne words ew ref ωA iw rank prodA grid) {d} (depth rows keys fixed b distinct tagω spec)
     (code : N.IsSetFunctionFromTo I J (X 1) ω) (addr : Il_height_address_d (X 1) J A k t)
     (ab : Ab_rank_d ω L (X 1) J one B U δ F)
-    {D R H B' f O β l : M.Domain} {η : Rt_env (e ω) 23}
+    {D R H B' f O β l} {η}
     (data : Il_archive_data_d (e ω) (e (X 1)) (e I₀) (e J₀) (e E) (e S) D R H il_height_query_m
       (fixed.map (il_fixed_image_m e full)) η)
     (iso : Wc_iso_d D R B' f) (cp : Cp0_d (e E) D B' H f (e k)) (slot : Rd_entry_d (η 20).val O f)

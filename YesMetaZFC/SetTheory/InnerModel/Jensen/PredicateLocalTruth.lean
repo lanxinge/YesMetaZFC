@@ -22,10 +22,10 @@ set_predicate Ra_rel_d / ra_rel_m (U B R) in M :=
   ⟪(∀ p ∈ R, Ra_rel_pair_d(U, B, p)) ∧ ∀ x ∈ U, ∀ y ∈ U,
     (x ∈ y ∨ Formula.satisfies_extensionalEq_iff_eq(x, y) ∧ x ∈ B) → rd_entry0_sat_l(x, y, R)⟫
 
-private theorem ra_rel_pair_delta_l {d} (U B p : Term d) : (ra_rel_pair_m U B p).IsDelta0 :=
+private theoremₛ ra_rel_pair_delta_l {d} (U B p : Term d) : (ra_rel_pair_m U B p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.disj (.mem ..) (.conj (.atom ..) (.mem ..)))))
 
-theorem ra_rel_delta_l {d} (U B R : Term d) : (ra_rel_m U B R).IsDelta0 :=
+theoremₛ ra_rel_delta_l {d} (U B R : Term d) : (ra_rel_m U B R).IsDelta0 :=
   .conj (.forallMem _ (ra_rel_pair_delta_l ..))
     (.forallMem _ (.forallMem _ (.imp (.disj (.mem ..) (.conj (.atom ..) (.mem ..))) (rd_entry0_delta_l ..))))
 
@@ -34,7 +34,7 @@ set_predicate Ra_swc_d / ra_swc_m (x U D R W u a i s) in M using k, k.1 :=
   ⟪Formula.satisfies_isTransitive_iff(U) ∧ u ∈ U ∧ x ∈ U ∧ Ra_rel_d(U, D, R) ∧
     Ra_fw_local_d(W, U, R, u, a, i, s, x)⟫
 
-theorem ra_swc_delta_l {d} (x U D R W u a i s : Term d) : (ra_swc_m x U D R W u a i s).IsDelta0 :=
+theoremₛ ra_swc_delta_l {d} (x U D R W u a i s : Term d) : (ra_swc_m x U D R W u a i s).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem ..) (.conj (.mem ..)
     (.conj (ra_rel_delta_l ..) (ra_fw_local_delta_l ..))))
 
@@ -44,11 +44,11 @@ noncomputable def pr_swc_m {d} (x U D R W u a i s : Term d) : Formula 1 d :=
 
 derive_free_closed pr_swc_m
 
-theorem pr_swc_delta_l {d} (x U D R W u a i s : Term d) : Pr_delta_d (pr_swc_m x U D R W u a i s) :=
+theoremₛ pr_swc_delta_l .. (x U D R W u a i s) : Pr_delta_d (pr_swc_m x U D R W u a i s) :=
   .conj (.cut ..) (.pure (ra_swc_delta_l ..))
 
 set_option backward.isDefEq.respectTransparency false in
-theorem pr_swc_sat_l (k : M.Models KP) {c C B R : M.Domain}
+theoremₛ pr_swc_sat_l (k : M.Models KP) {c C B R}
     (hs : Spred_d (kp_pair_l k) c C B R) (tr : M.TransitiveSet C) {d}
     (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) d) (x U D S W u a i s : Term d) :
     Formula.satisfies ρ (pr_swc_m x U D S W u a i s) ↔ Ra_cut_d B (U.eval ρ).val (D.eval ρ).val ∧
@@ -58,7 +58,7 @@ theorem pr_swc_sat_l (k : M.Models KP) {c C B R : M.Domain}
   exact and_congr Iff.rfl (by simpa only [pr_eval_l] using
     (ra_swc_sat_l k (pr_env_l _ (hs := hs) ρ) x U D S W u a i s))
 
-private theorem Ra_rel_d.edges_l {U B R : M.Domain} (h : Ra_rel_d U B R) (x y : M.Domain) :
+private theoremₛ Ra_rel_d.edges_l {U B R} (h : Ra_rel_d U B R) (x y : M.Domain) :
     Rd_entry_d x y R ↔ M.mem x U ∧ M.mem y U ∧ (M.mem x y ∨ x = y ∧ M.mem x B) := by
   constructor
   · rintro ⟨p, hp, pr⟩
@@ -67,7 +67,7 @@ private theorem Ra_rel_d.edges_l {U B R : M.Domain} (h : Ra_rel_d U B R) (x y : 
     exact ⟨ha, hb, h⟩
   · exact fun ⟨hx, hy, h'⟩ => h.2 x hx y hy h'
 
-theorem Ra_rel_d.spred_l (Z : M.Models ZF) {U B R : M.Domain} (h : Ra_rel_d U B R)
+theoremₛ Ra_rel_d.spred_l (Z : M.Models ZF) .. (h)
     (hu : ∃ x, M.mem x U) (sub : M.MemberSubset B U) : ∃ d, Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R := by
   let I := kp_pair_l (ZF.modelsKP Z)
   obtain_dep ⟨d, S, hs⟩ := spred_exists_l I Z hu sub
@@ -76,7 +76,7 @@ theorem Ra_rel_d.spred_l (Z : M.Models ZF) {U B R : M.Domain} (h : Ra_rel_d U B 
   have eq := rel.eq_of_pairMember_iff Z.1 hs.1.2.2.1 (fun x y => (h.edges_l x y).trans (hs.2.2 x y).symm)
   exact ⟨d, eq.symm ▸ hs⟩
 
-theorem ra_rel_of_spred_l (Z : M.Models ZF) {d U B R : M.Domain}
+theoremₛ ra_rel_of_spred_l (Z) {d U B R}
     (h : Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R) : Ra_rel_d U B R := by
   refine ⟨fun p hp => ?_, fun x hx y hy h' => (h.2.2 x y).mpr ⟨hx, hy, h'⟩⟩
   obtain_dep ⟨a, b, tag⟩ := h.1.2.2.1 p hp
@@ -84,7 +84,7 @@ theorem ra_rel_of_spred_l (Z : M.Models ZF) {d U B R : M.Domain}
   exact ⟨a, ha, b, hb, tag, h⟩
 
 /-- 给定载体和谓词迹都属于原层，实际编码关系也属于原层。 -/
-theorem ja_rel_mem_l (Z : M.Models ZF) {A α C d U B R : M.Domain} (oa : M.IsOrdinal α)
+theoremₛ ja_rel_mem_l (Z) {A α C d U B R} (oa : M.IsOrdinal α)
     (hC : Ja_value_d A α C) (uC : M.mem U C) (bC : M.mem B C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R) : M.mem R C := by
   let k := ZF.modelsKP Z
@@ -120,19 +120,15 @@ theorem ja_rel_mem_l (Z : M.Models ZF) {A α C d U B R : M.Domain} (oa : M.IsOrd
       exact ⟨(prod p).mpr ⟨a, b, ha, hb, tag⟩, (sat p).mpr ⟨a, ha, b, hb, tag, rel⟩⟩
   exact eq ▸ qC
 
-private theorem ja_transitive_cover_l (Z : M.Models ZF) {A α C : M.Domain}
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) :
+private theoremₛ ja_transitive_cover_l (Z) ..
+    (oa hC) :
     ∃ D, M.IsUnionOf C D ∧ (∀ U, M.mem U D ↔ M.mem U C ∧ M.TransitiveSet U) ∧
       ∀ U V, M.mem U D → M.mem V D → ∃ W, M.mem W D ∧ M.MemberSubset U W ∧ M.MemberSubset V W := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
-  let φ : UnarySchema 0 := { code := closedₛ Formula.isTransitive .newest }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => C⟩
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d Z φ ρ C
-  have read U : M.mem U D ↔ M.mem U C ∧ M.TransitiveSet U := (hD U).trans (and_congr_right fun _ => by
-    simp only [φ, schema_read, Formula.satisfies_isTransitive_iff]; rfl)
+  obtainₛ D, read := ⟪U ∈ C | Trans(U)⟫
   refine ⟨D, fun x => ⟨?_, fun ⟨U, hu, xu⟩ => tr U ((read U).mp hu).1 x xu⟩, read, ?_⟩
   · intro hx
     obtain_dep ⟨U, hu, trans, xu⟩ := ja_transitive_enclosure_l Z hC hx
@@ -146,8 +142,8 @@ private theorem ja_transitive_cover_l (Z : M.Models ZF) {A α C : M.Domain}
       fun a ha => (un a).mpr (.inl ha), fun a ha => (un a).mpr (.inr ha)⟩
 
 /-- 对原生内部 Σ₁ 码，真见证等价于在原层内选取传递小载体和有界真值证书。 -/
-theorem ja_s1_witness_local_l (Z : M.Models ZF) {ω A B α C d R u a i s x l F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
+    (hw : M.IsOmega ω) (oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) d C B R)
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a l F r) (aC : M.mem a C)
@@ -203,12 +199,8 @@ theorem ja_s1_witness_local_l (Z : M.Models ZF) {ω A B α C d R u a i s x l F r
     exact ⟨n, f, g, nw, sf.mono_target_l I (tr U uC), fill, upd, ev⟩
 
 /-- 原生真值测试的统一矩阵接口，供存在量词和同一张证书上的额外检验共同使用。 -/
-theorem ja_s1_witness_cert_l (Z : M.Models ZF) {ω A B α C d R u a i s x l F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) d C B R)
-    (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
-    (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a l F r) (aC : M.mem a C)
-    (hu : M.mem u C) (hi : M.mem i ω) (hx : M.mem x C) :
+theoremₛ ja_s1_witness_cert_l (Z) {ω A B α C d R u a i s x l F r}
+    (hw oa hC hs same ha aC hu hi hx) :
     Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω d C u a i s x ↔ (∃ U D S W : {y // M.mem y C},
       Ra_cut_d B U.val D.val ∧ Ra_swc_d (ZF.modelsKP Z) x U.val D.val S.val W.val u a i s) := by
   refine (ja_s1_witness_local_l Z hw oa hC hs same ha aC hu hi hx).trans ⟨?_, ?_⟩
@@ -223,16 +215,16 @@ private noncomputable def pr_swt_body_m : Formula 1 9 :=
 /-- 五个槽依次为取值、默认值、原内部公式、更新位置与有限赋值。 -/
 noncomputable def pr_swt_m : Formula 1 5 := rt_exists_m 4 pr_swt_body_m
 
-theorem pr_swt_closed_l : pr_swt_m.FreeClosed :=
+theoremₛ pr_swt_closed_l : pr_swt_m.FreeClosed :=
   (rt_exists_closed_l _).mpr (pr_swc_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl)
 
-theorem pr_swt_sigma1_l : Pr_sigma1_d pr_swt_m :=
+theoremₛ pr_swt_sigma1_l : Pr_sigma1_d pr_swt_m :=
   .existsE (.existsE (.existsE (.existsE (.bounded (pr_swc_delta_l ..)))))
 
 /-- 所有合法内部 Σ₁ 码共享同一个层内 Σ₁ 真值式。 -/
-theorem pr_swt_read_l (Z : M.Models ZF) {ω A B α c C R n F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+theoremₛ pr_swt_read_l (Z) {ω A B α c C R n F r}
+    (hw oa hC)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 5)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω (ρ.bound 2).val n F r) (hi : M.mem (ρ.bound 3).val ω) :
     Formula.satisfies ρ pr_swt_m ↔ Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C

@@ -17,11 +17,11 @@ variable {M : Structure.{u}}
 private noncomputable def il_height_ord0_m {n} (X R x : Term n) : Formula 1 n :=
   rr_rel0_m (KP.ord0_m (.newest : Term 1)) X R (fun _ => x)
 
-@[simp] private theorem il_height_ord0_closed_l {n} (X R x : Term n)
+@[simp] private theoremₛ il_height_ord0_closed_l {n} (X R x : Term n)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hx : x.freeSupport = []) :
     (il_height_ord0_m X R x).FreeClosed := by balance [rr_rel0_closed_l, KP.ord0_m_freeClosed, Eq.refl]
 
-private theorem il_height_ord0_sat_l (K : M.Models KP) {n} (ρ : Env M n) (X R x : Term n) :
+private theoremₛ il_height_ord0_sat_l (K : M.Models KP) .. (ρ : Env M n) (X R x) :
     Formula.satisfies ρ (il_height_ord0_m X R x) ↔
       Rr_denote_d (kp_pair_l K) (X.eval ρ) (R.eval ρ) (KP.ord0_m .newest)
         (fun _ : Fin 1 => x.eval ρ) :=
@@ -32,7 +32,7 @@ set_predicate Il_height_edge0_d / il_height_edge0_m (X R g a b) in M using K, K.
   ⟪∃ x ∈ X, ∃ y ∈ X, rd_entry0_sat_l(x,a,g) ∧ rd_entry0_sat_l(y,b,g) ∧ rd_entry0_sat_l(x,y,R) ∧
     il_height_ord0_sat_l(X,R,x) ∧ il_height_ord0_sat_l(X,R,y)⟫
 
-theorem il_height_edge0_delta_l {n} (X R g a b : Term n) : (il_height_edge0_m X R g a b).IsDelta0 :=
+theoremₛ il_height_edge0_delta_l {n} (X R g a b : Term n) : (il_height_edge0_m X R g a b).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (.conj (rd_entry0_delta_l ..) (.conj (rr_rel0_delta_l ..) (rr_rel0_delta_l ..))))))
 
@@ -42,7 +42,7 @@ set_predicate Il_height_edges0_d / il_height_edges0_m (ω X R g O) in M using K,
   ⟪Co_inj0_d(X,ω,g) ∧ (∀ p ∈ O, ∃ a ∈ ω, ∃ b ∈ ω, kpair0_sat_l(p,a,b)) ∧
     ∀ a ∈ ω, ∀ b ∈ ω, rd_entry0_sat_l(a,b,O) ↔ Il_height_edge0_d(X,R,g,a,b)⟫
 
-theorem il_height_edges0_delta_l {n} (ω X R g O : Term n) :
+theoremₛ il_height_edges0_delta_l {n} (ω X R g O : Term n) :
     (il_height_edges0_m ω X R g O).IsDelta0 :=
   .conj (co_inj0_delta_l ..) (.conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (il_height_edge0_delta_l ..)))))
@@ -50,7 +50,7 @@ theorem il_height_edges0_delta_l {n} (ω X R g O : Term n) :
 variable (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
-theorem il_height_edges_exists_l {ω X R g : M.Domain} (inj : M.IsSetInjectionFromTo I g X ω) :
+theoremₛ il_height_edges_exists_l {ω X R g} (inj : M.IsSetInjectionFromTo I g X ω) :
     ∃ O, Il_height_edges0_d K ω X R g O := by
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ[il_height_edge0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] il_height_edge0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
@@ -63,7 +63,7 @@ theorem il_height_edges_exists_l {ω X R g : M.Domain} (inj : M.IsSetInjectionFr
   exact (read.entry_l K).trans ((and_iff_right aω).trans ((and_iff_right bω).trans sat))
 
 /-- 编号单射把数值边的下降还原为原生行的成员下降。 -/
-theorem Il_height_edges0_d.wf_l {ω c X R g O : M.Domain}
+theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
     (h : Il_height_edges0_d K ω X R g O) (m : Smdl_d I c X R)
     (wf : WellFounded (smdl_structure_l I (R := R) m.2.1).mem) : Wf_rel_d ω O := by
   classical
@@ -91,7 +91,7 @@ theorem Il_height_edges0_d.wf_l {ω c X R g O : M.Domain}
     exact e ⟨x,xX,xa⟩
 
 /-- 在真实载体点上，有界序数读法与原行的内部序数公式一致。 -/
-theorem il_height_ordinal_l {X R x : M.Domain} (hx : M.mem x X) :
+theoremₛ il_height_ordinal_l {X R x} (hx : M.mem x X) :
     Rr_denote_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x) ↔
     Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x) := by
   let φ : Formula 1 1 := KP.ord0_m .newest
@@ -105,7 +105,7 @@ theorem il_height_ordinal_l {X R x : M.Domain} (hx : M.mem x X) :
       rfl rfl (fun _ => rfl)).trans (rr_truth_native_l I nx φ closed v).symm)
 
 /-- 编号读取保持并反映指定传递行中的真实序数边。 -/
-theorem Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g O β : M.Domain}
+theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g O β}
     (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (src : Smem_d I c X R) (dst : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y π) (edges : Il_height_edges0_d K ω Y S g O)
     (oβ : M.IsOrdinal β) (sub : M.MemberSubset β X) :
@@ -113,18 +113,18 @@ theorem Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g O 
       Rd_entry_d a u h → Rd_entry_d b v h → (Rd_entry_d u v O ↔ M.mem a b) := by
   let φ : Formula 1 1 := KP.ord0_m .newest
   have closed : φ.FreeClosed := KP.ord0_m_freeClosed _ rfl
-  obtain_dep ⟨f,ff,read⟩ := ZF.exists_compositionFunction Z I map.1.1 (fn0_function_l K edges.1.1)
-  obtain_dep ⟨h,hR,hRead⟩ := ZF.exists_restriction Z I f β
+  obtainₛ f, ff, read := ⟪g ∘ π⟫ via map.1.1, (fn0_function_l K edges.1.1)
+  obtainₛ h, hR := ⟪f ↾ β⟫ using I
   have hFn : M.IsSetFunctionFromTo I h β ω := by
-    refine ⟨⟨hR,fun a u v au av => ff.1.2 a u v ((hRead a u).mp au).2 ((hRead a v).mp av).2⟩,?_,?_⟩
+    refine ⟨⟨hR.1,fun a u v au av => ff.1.2 a u v ((hR.2 a u).mp au).2 ((hR.2 a v).mp av).2⟩,?_,?_⟩
     · intro a
-      exact ⟨fun aβ => (ff.2.2 a (sub a aβ)).elim fun u hu => ⟨u,(hRead a u).mpr ⟨aβ,hu.2⟩⟩,
-        fun ⟨u,au⟩ => ((hRead a u).mp au).1⟩
+      exact ⟨fun aβ => (ff.2.2 a (sub a aβ)).elim fun u hu => ⟨u,(hR.2 a u).mpr ⟨aβ,hu.2⟩⟩,
+        fun ⟨u,au⟩ => ((hR.2 a u).mp au).1⟩
     · intro a aβ
       obtain_dep ⟨u,uω,au⟩ := ff.2.2 a (sub a aβ)
-      exact ⟨u,uω,(hRead a u).mpr ⟨aβ,au⟩⟩
+      exact ⟨u,uω,(hR.2 a u).mpr ⟨aβ,au⟩⟩
   have rel {a u} (au : Rd_entry_d a u h) : ∃ x, Rd_entry_d a x π ∧ Rd_entry_d x u g := by
-    exact ((read a u).mp ((hRead a u).mp au).2).2
+    exact ((read a u).mp ((hR.2 a u).mp au).2).2
   refine ⟨h,fn0_of_function_l K hFn,fun a b u v au bv => ?_⟩
   obtain_dep ⟨x,ax,xu⟩ := rel au
   obtain_dep ⟨y,by',yv⟩ := rel bv
@@ -172,7 +172,7 @@ set_predicate Il_height_cols_d / il_height_cols_m (v:22) in M using K, K.1 :=
     rd_entry0_sat_l(v[17] ,v[18] ,v[6]) ∧ ∃ Y ∈ v[0] , ∃ R ∈ v[0] ,
       Smdl0_d(v[18] ,Y,R) ∧ Il_height_edges0_d(v[1] ,Y,R,v[19] ,v[20])⟫
 
-theorem il_height_cols_delta_l {n} (v : Fin 22 → Term n) : (il_height_cols_m v).IsDelta0 :=
+theoremₛ il_height_cols_delta_l {n} (v : Fin 22 → Term n) : (il_height_cols_m v).IsDelta0 :=
   .conj (.mem _ _) (.conj (.forallMem _ .falsum) (.conj (rd_entry0_delta_l ..)
     (.conj (KP.succ0_delta_l ..) (.conj (il_history0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (smdl0_delta_l ..) (il_height_edges0_delta_l ..)))))))))
@@ -181,21 +181,21 @@ noncomputable def il_height_root_m : Formula 1 23 :=
   .conj (rt_tuple0_m (fun i : Fin 22 => .bound i.castSucc) (.bound (Fin.last 22)))
     (il_height_cols_m (fun i => .bound i.castSucc))
 
-theorem il_height_root_closed_l : il_height_root_m.FreeClosed :=
+theoremₛ il_height_root_closed_l : il_height_root_m.FreeClosed :=
   ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,il_height_cols_m_freeClosed _ (fun _ => rfl)⟩
 
-theorem il_height_root_delta_l : il_height_root_m.IsDelta0 :=
+theoremₛ il_height_root_delta_l : il_height_root_m.IsDelta0 :=
   .conj (rt_tuple0_delta_l ..) (il_height_cols_delta_l _)
 
 noncomputable def il_height_query_m : Nr_formula 23 := nr_compile_m il_height_root_m il_height_root_closed_l
 
-theorem il_height_query_l (I : kpair_convention_l.Interpretation M)
+theoremₛ il_height_query_l (I : kpair_convention_l.Interpretation M)
     {ω D R o : M.Domain} {v : Fin 22 → M.Domain} (sub : M.MemberSubset D ω) :
     il_height_query_m.denote (fun x => M.mem x ω) (fun x => M.mem x D)
       (fun x y => M.PairMember I x y R) (Fin.lastCases o v) ↔
       Rr_denote_d I D R il_height_root_m (Fin.lastCases o v) := by balance [nr_compile_sat_l]
 
-theorem il_height_root_sat_l (K : M.Models KP) (ρ : Env M 23) :
+theoremₛ il_height_root_sat_l (K : M.Models KP) (ρ : Env M 23) :
     Formula.satisfies ρ il_height_root_m ↔
       Rt_tuple_d (fun i : Fin 22 => ρ.bound i.castSucc) (ρ.bound (Fin.last 22)) ∧
       Il_height_cols_d K (fun i => ρ.bound i.castSucc) := by
@@ -206,13 +206,13 @@ variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem Il_height_cols_d.edge_bound_l (kp : M.Models KP) {v : Fin 22 → M.Domain}
+theoremₛ Il_height_cols_d.edge_bound_l (kp : M.Models KP) {v : Fin 22 → M.Domain}
     (h : Il_height_cols_d kp v) : Rw_bound_d (v 1) (v 20) := by
   obtain_dep ⟨_,_,_,_,_,_,Y,_,R,_,_,edges⟩ := h
   exact edges.2.1
 
 /-- 接受的档案逐一回读原后继滤子、极限覆盖和末行。普通可迭代性排除其数字边下降。 -/
-theorem Il_height_cols_d.wf_l {P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
+theoremₛ Il_height_cols_d.wf_l {P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
     (hw : M.IsOmega (v 1)) (root : Smdl_d I (v 21) X R)
     (kx : (smdl_structure_l I (R := R) root.2.1).Models KP)
     (prod : M.IsCartesianProduct I P (v 1) (v 1)) (ops : M.IsCartesianProduct I (v 2) (v 1) P)
@@ -224,10 +224,10 @@ theorem Il_height_cols_d.wf_l {P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
   balance [edges.wf_l, iterable, Iff.mp, smdl0_iff_l]
 
 /-- 固定的地面根、语法表及阶段长足以把任何接受档案送进同一个普通可迭代性定理。 -/
-theorem Il_height_cols_d.fixed_wf_l {ω L C α z κ J i c P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
+theoremₛ Il_height_cols_d.fixed_wf_l {ω L C α z κ J i c P Ω X R} {v}
     (hw : M.IsOmega ω) (root : Smdl_d I c X R) (kx : (smdl_structure_l I (R := R) root.2.1).Models KP)
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
-    (h : Il_height_cols_d K v) (agree : ∀ q ∈ il_height_slots_m ω L C α z κ J i c, v q.1 = q.2)
+    (h) (agree : ∀ q ∈ il_height_slots_m ω L C α z κ J i c, v q.1 = q.2)
     (bound : ∀ j, M.mem j α → j = Ω ∨ M.mem j Ω) (iterable : Co_iterable_d Z ω Ω z c κ J) :
     Wf_rel_d ω (v 20) := by
   have eq : v 1 = ω ∧ v 2 = L ∧ v 3 = C ∧ v 4 = α ∧ v 8 = z ∧ v 9 = κ ∧ v 10 = J ∧ v 17 = i ∧ v 21 = c := by
@@ -248,8 +248,8 @@ local_alias "K'" => ZF.modelsKP (ZFC.models_zf_l ZC)
 local_alias "I'" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 实际历史换码后进入固定秩预算。旧末行到新末行的初等双射保留为原始图。 -/
-theorem il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ θ V U₀ V₁ : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I' ω α T Q G)
+theoremₛ il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ θ V U₀ V₁}
+    (hw) (diag : It_diagram_d I' ω α T Q G)
     (lin : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (zα : M.mem z α) (empty : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I' c X R)
     (κX : M.mem κ X) (JX : M.mem J X) (kx : (smdl_structure_l I' (R := R) src.2.1).Models KP)

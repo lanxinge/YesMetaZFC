@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在背景中实际选择有限序列坍缩的泛型，并将原名字商呈示为同一背景中的传递集合。
     检查值逐点固定，扩张满射取值于原集合，扩张序数恰是地模型序数。 -/
-theorem il_height_collapse_l {ω D c R : M.Domain}
+theoremₛ il_height_collapse_l {ω D c R}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R)
     (native : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
     (small : M.CardinalLessOrEqual I D ω)

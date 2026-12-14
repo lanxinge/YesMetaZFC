@@ -12,7 +12,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem step_satisfies (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ step_satisfies (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
     (root trace : 𝒩.Carrier .set) :
     (ObjectCheckedTrace.step rules localCondition).body.satisfies (templateEnv (.cons root (.cons trace .nil))) ↔
       (ObjectHorn.step rules).body.satisfies (templateEnv (.cons root (.cons trace .nil))) ∧
@@ -20,8 +20,8 @@ theorem step_satisfies (rules : List ObjectHorn.Rule) (localCondition : FormulaT
   change (_ ∧ _) ↔ (_ ∧ _)
   exact and_congr Iff.rfl (NaturalRosserSemantics.unary_satisfies localCondition _ _)
 
-theorem rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (rules localCondition)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectCheckedTrace.step rules localCondition) root) :
     ∃ rule ∈ rules, ∃ values : Fin rule.arity → 𝒩.Carrier .set,
@@ -38,8 +38,7 @@ theorem rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     hHead, (fun i => hHead ▸ hBounds i), hGuards, hHead ▸ hRow.2,
     fun premise hp => ⟨trace, hTrace, hPremises premise hp, hClosed⟩⟩
 
-theorem rule_intro_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ rule_intro_bounds (h𝒩 rules localCondition)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → 𝒩.Carrier .set)
     (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (hBounds : ∀ i, mem 𝒩 (values i) (suc 𝒩 (exprValue 𝒩 values rule.head)))

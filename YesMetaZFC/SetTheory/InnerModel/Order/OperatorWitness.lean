@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rw_state_local_l (hKP : M.Models KP) {C p q U R : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rw_state_local_l (hKP : M.Models KP) {C p q U R} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U) (hp : KPair_d M p U R)
     (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T) (h : Rw_state_d p q) :
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ Rw_state_cert_d B p q ∧ M.mem q B := by
@@ -34,9 +34,7 @@ theorem rw_state_local_l (hKP : M.Models KP) {C p q U R : M.Domain} (hC : Rd_clo
   exact ⟨B, hBC, hbt, ⟨U, hb U (by simp), R, hb R (by simp), V, hb V (by simp),
     S, hb S (by simp), W, hb W (by simp), ha, hq, hw, hpair⟩, hb q (by simp)⟩
 
-theorem rw_state_in_l (hKP : M.Models KP) {C p q U R : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U) (hp : KPair_d M p U R)
-    (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T) (h : Rw_state_d p q) (ρ : Env M 0) :
+theoremₛ rw_state_in_l (hKP) .. (hC hc hU hu hp hR h) (ρ : Env M 0) :
     Si_cert_d C rw_state_s ρ p q := by
   obtain_dep ⟨B, hBC, hb, h, hq⟩ := rw_state_local_l hKP hC hc hU hu hp hR h
   exact ⟨B, hBC, hb, hq, (rw_state_matrix_l hKP ρ p q B).mpr h⟩
@@ -59,13 +57,13 @@ variable {M : Structure.{u}}
 noncomputable def Rp_image_d (i : Bool) (X D : M.Domain) : Prop :=
   ∀ A, M.mem A D ↔ ∃ p, M.mem p X ∧ Rp_proj_d i p A
 
-theorem rp_image_union_l {i : Bool} {X D U : M.Domain} (hd : Rp_image_d i X D) (hu : Rp_union_d i X U) :
+theoremₛ rp_image_union_l {i : Bool} {X D U : M.Domain} (hd : Rp_image_d i X D) (hu : Rp_union_d i X U) :
     Rd_fun_d .union D D D U := by
   intro x; apply (hu x).trans
   exact ⟨fun ⟨p, hp, A, ha, hx⟩ => ⟨A, (hd A).mpr ⟨p, hp, ha⟩, hx⟩,
     fun ⟨A, ha, hx⟩ => ((hd A).mp ha).elim (fun p hp => ⟨p, hp.1, A, hp.2, hx⟩)⟩
 
-theorem rp_image_bounded_l (hKP : M.Models KP) {C B X : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rp_image_bounded_l (hKP : M.Models KP) {C B X} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hBC : M.mem B C) (hb : M.TransitiveSet B) (hXC : M.mem X C)
     (hx : M.MemberSubset X B) (i : Bool) (ρ : Env M 0)
     (hv : ∀ p, M.mem p X → ∀ v, Rp_proj_d i p v → M.mem v B) :
@@ -77,7 +75,7 @@ theorem rp_image_bounded_l (hKP : M.Models KP) {C B X : M.Domain} (hC : Rd_close
   exact ⟨fun ⟨_, p, hp, _, _, h⟩ => ⟨p, hp, h⟩,
     fun ⟨p, hp, h⟩ => ⟨hv p hp v h, p, hp, p, hx p hp, h⟩⟩
 
-theorem rp_image_matrix_value_l (hKP : M.Models KP) (ρ : Env M 0) (i : Bool) {X D B : M.Domain}
+theoremₛ rp_image_matrix_value_l (hKP ρ i) {X D B}
     (h : (S1_binary.of_delta0 (rp_proj_s i)).image.matrix.toUnarySchema.denote ((ρ.push X).push D) B) :
     Rp_image_d i X D := by
   have hp := (S1_binary.image_sat_l hKP (S1_binary.of_delta0 (rp_proj_s i)) ρ X D
@@ -95,7 +93,7 @@ noncomputable def Rw_parts_d (ρ : Env M 0) (B F p : M.Domain) : Prop := ∃ X Y
   Rd_fun_d .union D D D U ∧ Rd_fun_d .union E E E R ∧ KPair_d M p U R ∧
     rw_state_s.image.matrix.toUnarySchema.denote ((ρ.push X).push Y) B
 
-theorem rw_op_read_l (hKP : M.Models KP) (ρ : Env M 0) {T B F p : M.Domain}
+theoremₛ rw_op_read_l (hKP ρ) {T B F p}
     (ht : M.TransitiveSet T) (hB : M.mem B T)
     (h : rw_op_s.matrix.toUnarySchema.denote ((ρ.push F).push p) B) : Rw_parts_d ρ T F p := by
   obtain_dep ⟨X, hXB, w, _, v, hvB, hX, hv⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
@@ -119,8 +117,7 @@ theorem rw_op_read_l (hKP : M.Models KP) (ρ : Env M 0) {T B F p : M.Domain}
   exact ⟨fun x hx => (h x hx).imp (fun y hy => ⟨hy.1, hy.2.imp (fun z hz => ⟨inT z hz.1, hz.2⟩)⟩),
     fun y hy => (g y hy).imp (fun x hx => ⟨hx.1, hx.2.imp (fun z hz => ⟨inT z hz.1, hz.2⟩)⟩)⟩
 
-theorem rw_op_in_l (hKP : M.Models KP) {C B F p : M.Domain} (hC : Rd_closed_d C)
-    (hBC : M.mem B C) (hb : M.TransitiveSet B) (ρ : Env M 0) (h : Rw_parts_d ρ B F p) :
+theoremₛ rw_op_in_l (hKP) {C B F p} (hC hBC hb ρ) (h : Rw_parts_d ρ B F p) :
     Si_cert_d C rw_op_s ρ F p := by
   obtain_dep ⟨X, Y, D, E, U, R, hX, hY, hD, hE, hU, hR, hx, hd, he, hu, hr, hp, hs⟩ := h
   have enclosed x hx : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem x A := ⟨B, hBC, hb, hx⟩

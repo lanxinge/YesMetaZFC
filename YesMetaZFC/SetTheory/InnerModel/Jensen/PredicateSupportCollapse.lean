@@ -22,8 +22,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 较小归约的名字商坍塌为实际相对 Jensen 层，其逆图保持 Σ₁ 真值并取到标准参数。 -/
-theorem Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
-    {ω A α c C R ρ p β B Q d S T γ L H A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j : M.Domain}
+theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
+    {ω A α c C R ρ p β B Q d S T γ L H A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
@@ -156,8 +156,8 @@ theorem Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   obtain_dep ⟨Y,F,trY,_,bij,read⟩ := wc_iso_l k (ZF.separates_l Z) wf ext
   have membership U V x y (ux : Rd_entry_d U x F) (vy : Rd_entry_d V y F) :=
     (edge U V).symm.trans (read U V x y ux vy)
-  obtain_dep ⟨F',inv,iv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
-  obtain_dep ⟨J,jF,jr⟩ := ZF.exists_compositionFunction Z I inv.1.1 pull.classMap.1
+  obtainₛ F', inv, iv := ⟪invₛ(F)⟫ via bij
+  obtainₛ J, jF, jr := ⟪g₀ ∘ F'⟫ via inv.1.1, pull.classMap.1
   obtain_dep ⟨j',jf,graph⟩ := ZF.exists_compositionFunction Z I jF quot.values.1.1
   have lift {y x} (yx : Rd_entry_d y x j') : ∃ U U', Rd_entry_d U y F ∧ Rd_entry_d U U' g₀ ∧ Rd_entry_d U' x g := by
     obtain_dep ⟨_,U',yu',ux⟩ := (graph y x).mp yx
@@ -175,16 +175,10 @@ theorem Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     obtain_dep ⟨U,U',uu,up⟩ := ex
     obtain_dep ⟨y,_,uy⟩ := bij.1.1.2.2 U (pull.classMap.1.input_mem_of_pairMember uu)
     exact ⟨y,entry uy uu up⟩
-  let η : Env M 2 := ⟨Fin.cases j' (fun _ => A),fun _ => Y⟩
-  let ψ : UnarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
-    (.mem .newest (.bound 3)))}
-  have sat y : ψ.denote η y ↔ ∃ x, Rd_entry_d y x j' ∧ M.mem x A := by
-    simp only [ψ,schema_read,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,Formula.satisfies_mem_iff]
-    rfl
-  obtain_dep ⟨A',a'⟩ := ZF.separation_exists_d Z ψ η Y
+  obtainₛ A', a' := ⟪y ∈ Y | ∃ x, rd_entry0_sat_l(y, x, j') ∧ x ∈ A⟫
   have mark {y x} (yx : Rd_entry_d y x j') : M.mem y A' ↔ M.mem x A := by
-    refine ((a' y).trans ((and_iff_right (jf.input_mem_of_pairMember yx)).trans (sat y))).trans ⟨?_,fun ax => ⟨x,yx,ax⟩⟩
-    exact fun ⟨z,yz,az⟩ => jf.1.2 y z x yz yx ▸ az
+    refine (a' y).trans ⟨?_, fun ax => ⟨jf.input_mem_of_pairMember yx, x, yx, ax⟩⟩
+    exact fun ⟨_, z, yz, az⟩ => jf.1.2 y z x yz yx ▸ az
   have neY := param.imp fun _ yx => jf.input_mem_of_pairMember yx
   obtain_dep ⟨e,R',hs'⟩ := spred_exists_l I Z neY (fun y hy => ((a' y).mp hy).1)
   have atoms y z x t (yx : Rd_entry_d y x j') (zt : Rd_entry_d z t j') : Rd_entry_d y z R' ↔ Rd_entry_d x t R := by
@@ -348,16 +342,9 @@ theorem Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     (fun u up => ⟨master u up,generated u up⟩),bounded,upper⟩
 
 /-- 源主码有层内列迹时，回拉层以原归约为第一归约，逆坍塌在原归约上延拓原图。 -/
-theorem Ra_r1_d.pullback_projectum_l (Z : M.Models ZF)
-    {ω A α c C R ρ p β B Q d S T γ L H A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ e₀ S₀ j : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
-    (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
-    (seed : ∀ y, M.mem y T ↔ M.mem y ρ ∨ y = p) (hull : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H)
-    (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
+theoremₛ Ra_r1_d.pullback_projectum_l (Z)
+    {ω A α c C R ρ p β B Q d S T γ L H A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ e₀ S₀ j}
+    (hw oa hC hs hρ h og hL seed hull ob₀ h₀ ht₀ lim₀ s₀ f)
     (a₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) e₀ B₀ A₀ S₀)
     (base : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) e₀ S₀ c R j a₀.1 hs.1)
     (amen : Ra_column_amen_d B₀ Q₀ ρ₀) :

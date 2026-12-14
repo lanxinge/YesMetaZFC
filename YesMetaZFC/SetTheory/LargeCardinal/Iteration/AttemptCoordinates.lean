@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_countable_image_l {ω T Q G E c Z R d U S j : M.Domain}
+theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
     (hω : M.IsOmega ω) (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I ω ω Q E)
     (zt : M.TransitiveSet Z) (ut : M.TransitiveSet U) (mz : Smem_d I c Z R) (mu : Smem_d I d U S)
     (hj : Smap_d I ω c d Z U j) (algebra : Sc_algebra_d Z) (hw : M.mem ω Z)
@@ -197,7 +197,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_value_image_l {ω T Q G E Q' G' E' c Z R d U S j k a X P a' X' P' A π s t : M.Domain}
+theoremₛ ja_value_image_l {ω T Q G E Q' G' E' c Z R d U S j k a X P a' X' P' A π s t}
     (hω : M.IsOmega ω) (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (image : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q' G')
     (en : Ja_enum_d I ω ω Q E) (en' : Ja_enum_d I ω ω Q' E')
     (zt : M.TransitiveSet Z) (ut : M.TransitiveSet U) (mz : Smem_d I c Z R) (mu : Smem_d I d U S)

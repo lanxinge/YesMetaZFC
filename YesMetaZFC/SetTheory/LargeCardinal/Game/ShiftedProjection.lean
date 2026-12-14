@@ -41,7 +41,7 @@ noncomputable def Tg_return_union_d (ω N F : M.Domain) (a : Fin 3) (g : M.Domai
   (∀ p, M.mem p g ↔ ∃ i r, ∃ v : Fin 5 → M.Domain, Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ M.mem p (v ([2,3,4].get a))) ∧
   ∀ i r (v : Fin 5 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r → M.IsRestrictionOf I (v ([2,3,4].get a)) g (v 0)
 
-theorem Tg_node_sequence_d.union_l {ω N D F : M.Domain}
+theoremₛ Tg_node_sequence_d.union_l {ω N D F}
     (h : Tg_node_sequence_d I ω N D F) (a : Fin 3) : ∃ g, Tg_return_union_d hZF ω N F a g := by
   obtain_dep ⟨L,lf,ls⟩ := rt_coordinate_l hZF (0 : Fin 5) h.function h.codes
     (fun i r v hr code => (h.rows i r v hr code).1)
@@ -95,7 +95,7 @@ universe u
 variable {M : Structure.{u}} {I : kpair_convention_l.Interpretation M}
 
 /-- 三张坐标图的包含与定义域包含共同保持合成图；不需要集合论公理。 -/
-theorem Tg_join_d.subset_l {n m s t g q s' t' g' q' : M.Domain}
+theoremₛ Tg_join_d.subset_l {n m s t g q s' t' g' q'}
     (left : Tg_join_d I n s t g q) (right : Tg_join_d I m s' t' g' q')
     (fs : M.IsSetFunction I s') (ft : M.IsSetFunction I t') (fg : M.IsSetFunction I g')
     (nm : M.MemberSubset n m) (ss : M.MemberSubset s s') (tt : M.MemberSubset t t')
@@ -124,7 +124,7 @@ noncomputable def Tg_cofinal_branch_d (ω X S f : M.Domain) : Prop := Fn0_d ω X
   ∀ n, M.mem n ω → ∃ m q, M.mem n m ∧ M.mem m ω ∧ M.mem q S ∧ Tg_graph_d J m q ∧ M.MemberSubset q f
 
 /-- 共同树中的实际有限节点合成为三张并图的共尾无限合成。 -/
-theorem Tg_node_sequence_d.branch_join_l {ω N D F S : M.Domain} {g : Fin 3 → M.Domain}
+theoremₛ Tg_node_sequence_d.branch_join_l {ω N D F S : M.Domain} {g : Fin 3 → M.Domain}
     (h : Tg_node_sequence_d J ω N D F)
     (trees : ∀ i r (v : Fin 5 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r → v 1 = S)
     (unions : ∀ a, Tg_return_union_d hZF ω N F a (g a)) :
@@ -144,7 +144,7 @@ theorem Tg_node_sequence_d.branch_join_l {ω N D F S : M.Domain} {g : Fin 3 → 
     Tg_join_d.subset_l joined join (fn 0).1 (fn 1).1 (fn 2).1
       (h.omega.transitive (ZF.modelsKP hZF) _ finite) (sub 0) (sub 1) (sub 2)⟩
 
-theorem Tg_cofinal_branch_d.branch_l {ω X S f A F : M.Domain}
+theoremₛ Tg_cofinal_branch_d.branch_l {ω X S f A F}
     (h : Tg_cofinal_branch_d hZF ω X S f) (hw : M.IsOmega ω)
     (space : Fseq_space_d J ω A F) (tree : Tree_d F S) : Fn0_d ω A f ∧ Branch_d F S f := by
   have fn := fn0_function_l (ZF.modelsKP hZF) h.1
@@ -199,7 +199,7 @@ noncomputable def Tg_projection_win_d (b : Bool) (ω A Y T S : M.Domain) : Prop 
 `J` 的精确偶数刻画，不引入任何外部 ω 标准性或选择参数。
 -/
 
-theorem cg_follows_gm_l {b : Bool} {ω J σ f : M.Domain}
+theoremₛ cg_follows_gm_l {b} {ω J σ f}
     (turns : ∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) :
     Cg_follows_d I b ω J σ f ↔ Gm_follows_d I b ω σ f := by
   constructor
@@ -222,14 +222,14 @@ theorem cg_follows_gm_l {b : Bool} {ω J σ f : M.Domain}
           exact (turns i).mp turn |>.2
     balance [h]
 
-theorem cg_win_gm_l {b : Bool} {ω F J B W σ : M.Domain}
-    (turns : ∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n)
+theoremₛ cg_win_gm_l {b} {ω F J B W σ}
+    (turns)
     (win : Cg_win_d I b ω ω F J B W σ) :
     Gm_win_d I b ω B F W σ := by
   exact ⟨by balance [fn0_function_l, win.1] , fun f hf follows => win.2 f hf
     ((cg_follows_gm_l hZF turns).mpr follows)⟩
 
-theorem Tg_projection_win_d.det_l {b : Bool} {ω Y T S : M.Domain}
+theoremₛ Tg_projection_win_d.det_l {b} {ω Y T S}
     (win : Tg_projection_win_d hZF b ω ω Y T S) :
     ∃ (B F W : M.Domain), Det_d I ω B F W ∧
       M.IsFunctionSpace I B ω ω ∧ Fseq_space_d I ω ω F := by
@@ -240,10 +240,10 @@ theorem Tg_projection_win_d.det_l {b : Bool} {ω Y T S : M.Domain}
   | true => exact_pack ⟨B, F, W, Or.inl ⟨σ, converted⟩, runs, space⟩
 
 /-- 收益集已识别为投影补集时，将同一胜策放回指定的 Baire 空间。 -/
-theorem Tg_projection_win_d.det_of_complement_l
-    {b : Bool} {ω A Y T S B' T' : M.Domain}
+theoremₛ Tg_projection_win_d.det_of_complement_l
+    {b} {ω A Y T S B' T'}
     (hB : Baire_d I ω B') (hT : Fseq_space_d I ω ω T')
-    (win : Tg_projection_win_d hZF b ω ω Y T S)
+    (win)
     (hA : M.MemberSubset A B')
     (eqA : ∀ f, M.mem f B' → (M.mem f A ↔ ¬Tg_projection_d hZF ω Y T S f)) :
     Det_d I ω B' T' A := by
@@ -262,29 +262,22 @@ theorem Tg_projection_win_d.det_of_complement_l
       fun hf => ⟨hA f hf, (eqA f (hA f hf)).mp hf⟩⟩)
   exact eF ▸ eW ▸ det
 
-theorem tg_projection_game_l {ω : M.Domain} (hw : M.IsOmega ω) (A Y T S : M.Domain) :
+theoremₛ tg_projection_game_l {ω} (hw : M.IsOmega ω) (A Y T S : M.Domain) :
     ∃ F J B W, Fseq_space_d I ω A F ∧ M.IsFunctionSpace I B ω A ∧
       (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
       ∀ f, M.mem f W ↔ M.mem f B ∧ ¬ Tg_projection_d hZF ω Y T S f := by
   obtain_dep ⟨F, finite⟩ := ZF.fseq_space_exists_l I hZF hw A
-  obtain_dep ⟨B, bs⟩ := ZF.exists_functionSpace hZF I ω A
-  let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let even : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨J, js⟩ := ZF.separation_exists_d hZF even η ω
-  have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (js n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 (η.push n) (.bound 1) .newest)
-  let ρ : Env M 4 := ⟨fun i => [ω, Y, T, S].get i, fun _ => ω⟩
-  let φ : UnarySchema 4 := { code := closedₛ .neg (tg_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
-  obtain_dep ⟨W, ws⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact_pack ⟨F, J, B, W, finite, bs, turns, fun f =>
-    (ws f).trans (and_congr_right fun _ => readₛ ((Formula.satisfies_neg_iff ..).trans (not_congr (tg_projection_sat_l hZF ..))))⟩
+  obtainₛ B, bs := ⟪ω ⟶ A⟫ using I
+  obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
+  obtainₛ W, ws := ⟪f ∈ B | ¬ Tg_projection_d(ω, Y, T, S, f)⟫
+  exact_pack ⟨F, J, B, W, finite, bs, turns, ws⟩
 
 /-- 缺少空根时没有分支，实际常值策略已经获胜；不额外假设树非空。 -/
-theorem tg_projection_no_root_l {ω A Y T S e a : M.Domain} (hw : M.IsOmega ω)
+theoremₛ tg_projection_no_root_l {ω A Y T S e a} (hw)
     (he : ∀ x, ¬ M.mem x e) (ha : M.mem a A) (space : Fseq_space_d I ω Y T) (root : ¬ M.mem e S) :
     Tg_projection_win_d hZF true ω A Y T S := by
   obtain_dep ⟨F, J, B, W, finite, bs, turns, payoff⟩ := tg_projection_game_l hZF hw A Y T S
-  obtain_dep ⟨σ, fn, _⟩ := ZF.exists_constantFunction hZF I (source := F) ha
+  obtainₛ σ, fn, _ := ⟪F ↦ a⟫ using I via ha
   refine_pack ⟨F, J, B, W, σ, finite, bs, turns, payoff, by balance [fn0_of_function_l] , fun f hf _ =>
     (payoff f).mpr ⟨hf, ?_⟩⟩
   rintro ⟨q, _, _, _, branch, _⟩
@@ -293,9 +286,9 @@ theorem tg_projection_no_root_l {ω A Y T S e a : M.Domain} (hw : M.IsOmega ω)
     empty.1, empty.2, fun i hi => (he i hi).elim⟩) (fun x hx => (he x hx).elim))
 
 /-- 共尾节点与三图合成给出普通投影；此处没有第一辅助图的满射结论。 -/
-theorem Tg_cofinal_branch_d.projection_l
-    {ω X A F S x q t u : M.Domain}
-    (h : Tg_cofinal_branch_d hZF ω X S q) (hw : M.IsOmega ω)
+theoremₛ Tg_cofinal_branch_d.projection_l
+    {ω X A F S x q t u}
+    (h : Tg_cofinal_branch_d hZF ω X S q) (hw)
     (space : Fseq_space_d I ω A F) (tree : Tree_d F S)
     (gt : Tg_graph_d I ω t) (gu : Tg_graph_d I ω u)
     (join : Tg_join_d I ω x t u q) :
@@ -316,9 +309,9 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem tg_projection_game_on_space_l
+theoremₛ tg_projection_game_on_space_l
     (hZF : M.Models ZF)
-    {ω A Y T S : M.Domain}
+    {ω A Y T S}
     :
     ∃ J B W,
       M.IsFunctionSpace (kp_pair_l (ZF.modelsKP hZF)) B ω A ∧
@@ -327,23 +320,10 @@ theorem tg_projection_game_on_space_l
       (∀ f, M.mem f W ↔
         M.mem f B ∧ ¬ Tg_projection_d hZF ω Y T S f) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨B, bs⟩ := ZF.exists_functionSpace hZF I ω A
-  let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let even : UnarySchema 1 :=
-    { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨J, js⟩ := ZF.separation_exists_d hZF even η ω
-  have turns n : M.mem n J ↔
-      M.mem n ω ∧ Gm_even_d I ω n :=
-    (js n).trans (and_congr_right fun _ =>
-      readₛ gm_even_sat_l I hZF.1 (η.push n) (.bound 1) .newest)
-  let ρ : Env M 4 := ⟨fun i => [ω, Y, T, S].get i, fun _ => ω⟩
-  let φ : UnarySchema 4 :=
-    { code := closedₛ .neg (tg_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
-  obtain_dep ⟨W, ws⟩ := ZF.separation_exists_d hZF φ ρ B
-  refine_pack ⟨J, B, W, bs, turns, ?_⟩
-  intro f
-  exact (ws f).trans (and_congr_right fun _ =>
-    readₛ ((Formula.satisfies_neg_iff ..).trans (not_congr (tg_projection_sat_l hZF ..))))
+  obtainₛ B, bs := ⟪ω ⟶ A⟫ using I
+  obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
+  obtainₛ W, ws := ⟪f ∈ B | ¬ Tg_projection_d(ω, Y, T, S, f)⟫
+  exact_pack ⟨J, B, W, bs, turns, ws⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -358,9 +338,9 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem Tg_projection_win_d.of_gm_strategy_l
+theoremₛ Tg_projection_win_d.of_gm_strategy_l
     (hZF : M.Models ZF)
-    {ω A F J B W Y T S σ a : M.Domain}
+    {ω A F J B W Y T S σ a}
     (hw : M.IsOmega ω)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω A F)
     (functions : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP hZF)) B ω A)
@@ -380,16 +360,10 @@ theorem Tg_projection_win_d.of_gm_strategy_l
 
 /-! 调用方只需提供已有的有限序列空间和逐局投影见证时，
 函数空间、偶数时序及补收益集均由分离自动生成。 -/
-theorem Tg_projection_win_d.of_gm_strategy_on_space_l
-    (hZF : M.Models ZF)
-    {ω A F Y T S σ a : M.Domain}
-    (hw : M.IsOmega ω)
-    (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω A F)
-    (strategy : Gm_strategy_d (kp_pair_l (ZF.modelsKP hZF)) false ω A F σ)
-    (good : ∀ f, Fn0_d ω A f →
-      Gm_follows_d (kp_pair_l (ZF.modelsKP hZF)) false ω σ f →
-      Tg_projection_d hZF ω Y T S f)
-    (ha : M.mem a A) :
+theoremₛ Tg_projection_win_d.of_gm_strategy_on_space_l
+    (hZF)
+    ..
+    (hw space strategy good ha) :
     Tg_projection_win_d hZF false ω A Y T S := by
   obtain_dep ⟨J, B, W, functions, turns, payoff⟩ :=
     tg_projection_game_on_space_l hZF (ω := ω) (A := A) (Y := Y) (T := T) (S := S)
@@ -444,7 +418,7 @@ structure Tg_projection_transport_d (hZ : M.Models ZF)
   hu : Rd_entry_d u u' j
   hq : Rd_entry_d q q' j
 
-theorem Smap_d.tg_projection_map_l
+theoremₛ Smap_d.tg_projection_map_l
     {ω ω' x x' t t' u u' q q' Y' F' S' : M.Domain}
     {c d X R Z T : M.Domain}
     (hw : M.IsOmega ω)
@@ -479,16 +453,16 @@ theorem Smap_d.tg_projection_map_l
   have join' := (map.tg_join_l hZF hw xt zt mx mz join_images).mp join
   exact_pack ⟨q', t', u', target_fn, branch, graph_t', graph_u', join'⟩
 
-theorem Tg_projection_win_d.of_gm_strategy_transport_l
+theoremₛ Tg_projection_win_d.of_gm_strategy_transport_l
     (hZ : M.Models ZF)
-    {ω A C σ Y F S Y' F' S' : M.Domain}
-    (hw : M.IsOmega ω)
+    {ω A C σ Y F S Y' F' S'}
+    (hw)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZ)) ω A C)
     (strategy : Gm_strategy_d (kp_pair_l (ZF.modelsKP hZ)) false ω A C σ)
     (transport : ∀ f, Fn0_d ω A f →
       Gm_follows_d (kp_pair_l (ZF.modelsKP hZ)) false ω σ f →
       Tg_projection_transport_d hZ ω Y F S Y' F' S' f)
-    {a : M.Domain} (ha : M.mem a A) :
+    {a} (ha : M.mem a A) :
     Tg_projection_win_d hZ false ω A Y' F' S' := by
   exact Tg_projection_win_d.of_gm_strategy_on_space_l hZ hw space strategy
     (fun f input follows => by
@@ -516,7 +490,7 @@ set_predicate Tv_drop_value_d / tv_drop_value_m (p q) in M using I :=
     OrderedPairConvention.Interpretation.satisfies_code_iff(v, b, c) ∧
     OrderedPairConvention.Interpretation.satisfies_code_iff(q, a, c)⟫
 
-theorem Tv_drop_value_d.unique_l {p q r : M.Domain} (h : Tv_drop_value_d I p q) (k : Tv_drop_value_d I p r) : q = r := by
+theoremₛ Tv_drop_value_d.unique_l {p q r} (h : Tv_drop_value_d I p q) (k : Tv_drop_value_d I p r) : q = r := by
   obtain_dep ⟨a, b, c, v, ap, bc, ac⟩ := h
   obtain_dep ⟨a', b', c', v', ap', bc', ac'⟩ := k
   obtain ⟨rfl, rfl⟩ := I.injective ap ap'
@@ -526,59 +500,61 @@ theorem Tv_drop_value_d.unique_l {p q r : M.Domain} (h : Tv_drop_value_d I p q) 
 noncomputable def Tv_drop_d (Y Z d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y Z ∧
   ∀ p q, M.PairMember I p q d ↔ M.mem p Y ∧ Tv_drop_value_d I p q
 
-theorem tv_drop_l (hZF : M.Models ZF) {A B Γ P Y Z : M.Domain}
+theoremₛ tv_drop_l (hZF : M.Models ZF) {A B Γ P Y Z}
     (prod : M.IsCartesianProduct I P B Γ) (letters : M.IsCartesianProduct I Y A P)
     (pair : M.IsCartesianProduct I Z A Γ) : ∃ d, Tv_drop_d I Y Z d := by
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Y⟩
-  let φ : BinarySchema 0 := { code := closedₛ tv_drop_value_m (.bound 1) .newest }
-  have sat p q : φ.denote ρ p q ↔ Tv_drop_value_d I p q := readₛ tv_drop_value_sat_l I ..
-  obtain_dep ⟨d, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Z) (by
+  obtainₛ d, fn, graph := ⟪p ∈ Y ↦ q ∈ Z | Tv_drop_value_d(p, q)⟫ using I
+  case total =>
     intro p hp
     obtain_dep ⟨a, _, v, hv, ap⟩ := (letters p).mp hp
     obtain_dep ⟨b, _, c, _, bc⟩ := (prod v).mp hv
     obtain_dep ⟨q, ac⟩ := I.total a c
-    exact ⟨q, (sat p q).mpr ⟨a, b, c, v, ap, bc, ac⟩⟩)
-    (fun _ _ _ _ h k => ((sat ..).mp h).unique_l I ((sat ..).mp k)) (by
-      intro p q hp h
-      obtain_dep ⟨a, b, c, v, ap, bc, ac⟩ := (sat p q).mp h
-      obtain_dep ⟨a', ha, v', hv, ap'⟩ := (letters p).mp hp
-      obtain ⟨rfl, rfl⟩ := I.injective ap ap'
-      obtain_dep ⟨b', _, c', hc, bc'⟩ := (prod v).mp hv
-      obtain ⟨rfl, rfl⟩ := I.injective bc bc'
-      exact (pair q).mpr ⟨a, ha, c, hc, ac⟩)
-  exact ⟨d, fn, fun p q => (graph p q).trans (and_congr_right fun _ => sat p q)⟩
+    exact ⟨q, ⟨a, b, c, v, ap, bc, ac⟩⟩
+  case unique => exact fun _ _ _ _ h k => h.unique_l I k
+  case bound =>
+    intro p q hp h
+    obtain_dep ⟨a, b, c, v, ap, bc, ac⟩ := h
+    obtain_dep ⟨a', ha, v', hv, ap'⟩ := (letters p).mp hp
+    obtain ⟨rfl, rfl⟩ := I.injective ap ap'
+    obtain_dep ⟨b', _, c', hc, bc'⟩ := (prod v).mp hv
+    obtain ⟨rfl, rfl⟩ := I.injective bc bc'
+    exact (pair q).mpr ⟨a, ha, c, hc, ac⟩
+  exact ⟨d, fn, graph⟩
 
 /-- 二坐标树体的第一投影，分支和第一坐标均为所在模型的实际函数图。 -/
 set_predicate Tp_projection_d / tp_projection_m (ω A Y F T x) in M using I :=
   ⟪∃ q, spw_fn(q, ω, Y) ∧ Branch_d(F, T, q) ∧ Formula.satisfies_isLeftFunctionProjection_iff(x, q, ω, A)⟫
 
-@[simp] theorem tp_projection_closed_l {d} (ω A Y F T x : Term d)
+@[simp] theoremₛ tp_projection_closed_l {d} (ω A Y F T x : Term d)
     (hw : ω.freeSupport = []) (ha : A.freeSupport = []) (hy : Y.freeSupport = [])
     (hf : F.freeSupport = []) (ht : T.freeSupport = []) (hx : x.freeSupport = []) :
     (tp_projection_m ω A Y F T x).FreeClosed := by
   simp -implicitDefEqProofs [tp_projection_m, Formula.isLeftFunctionProjection, Definitional.Formula.FreeClosed, hw, ha, hy, hf, ht, hx]
 
-theorem tp_right_l (hZF : M.Models ZF) {D A Γ Y q : M.Domain} (pair : M.IsCartesianProduct I Y A Γ)
+theoremₛ tp_right_l (hZF) {D A Γ Y q} (pair : M.IsCartesianProduct I Y A Γ)
     (fq : M.IsSetFunctionFromTo I q D Y) : ∃ g, M.IsRightFunctionProjection I g q D Γ := by
   let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
   let φ := BinarySchema.rightFunctionProjectionValue kpair_convention_l
   have sat i z : φ.denote ρ i z ↔ ∃ v x, M.PairMember I i v q ∧ (I).Codes v x z :=
     Formula.denote_rightFunctionProjectionValue_iff I ..
-  obtain_dep ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := Γ) (by
+  obtainₛ g, fg, graph := ⟪i ∈ D ↦ z ∈ Γ | sat(i, z)⟫ using I
+  case total =>
     intro i hi
     obtain_dep ⟨v, hv, iv⟩ := fq.2.2 i hi
     obtain_dep ⟨x, _, z, _, c⟩ := (pair v).mp hv
-    exact ⟨z, (sat i z).mpr ⟨v, x, iv, c⟩⟩) (by
-      intro i _ z z' iz iz'
-      obtain_dep ⟨v, x, iv, c⟩ := (sat i z).mp iz
-      obtain_dep ⟨v', x', iv', c'⟩ := (sat i z').mp iz'
-      have eq := fq.1.2 i v v' iv iv'; subst v'
-      exact (I.injective c c').2) (by
-        intro i z _ iz
-        obtain_dep ⟨v, x, iv, c⟩ := (sat i z).mp iz
-        obtain_dep ⟨x', _, z', hz, c'⟩ := (pair v).mp (fq.output_mem_of_pairMember iv)
-        exact (I.injective c c').2.symm ▸ hz)
-  exact ⟨g, fg, fun i z => (graph i z).trans ((and_congr_right fun _ => sat i z).trans
+    exact ⟨z, ⟨v, x, iv, c⟩⟩
+  case unique =>
+    intro i _ z z' iz iz'
+    obtain_dep ⟨v, x, iv, c⟩ := iz
+    obtain_dep ⟨v', x', iv', c'⟩ := iz'
+    have eq := fq.1.2 i v v' iv iv'; subst v'
+    exact (I.injective c c').2
+  case bound =>
+    intro i z _ iz
+    obtain_dep ⟨v, x, iv, c⟩ := iz
+    obtain_dep ⟨x', _, z', hz, c'⟩ := (pair v).mp (fq.output_mem_of_pairMember iv)
+    exact (I.injective c c').2.symm ▸ hz
+  exact ⟨g, fg, fun i z => (graph i z).trans (
     ⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ h => fq.input_mem_of_pairMember h.1, h⟩⟩)⟩
 
 section Branch
@@ -586,7 +562,7 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 删除无约束坐标保持投影；反向在该坐标插入常值零列。 -/
-theorem tv_projection_l {ω A Γ P Y Z F G T S d x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ tv_projection_l {ω A Γ P Y Z F G T S d x} (hw : M.IsOmega ω)
     (prod : M.IsCartesianProduct J P ω Γ) (letters : M.IsCartesianProduct J Y A P)
     (pair : M.IsCartesianProduct J Z A Γ) (space : Fseq_space_d J ω Y F)
     (target : Fseq_space_d J ω Z G) (drop : Tv_drop_d J Y Z d) (pull : Tr_pull_d J d F T S)
@@ -618,7 +594,7 @@ theorem tv_projection_l {ω A Γ P Y Z F G T S d x : M.Domain} (hw : M.IsOmega �
     -- 从二坐标分支实际分离标签列，插入常值自然数列并合成为三坐标分支。
     obtain_dep ⟨g, right⟩ := tp_right_l J hZF pair fq
     obtain_dep ⟨z, _, hz⟩ := hw.1.1
-    obtain_dep ⟨t, ft, _⟩ := ZF.exists_constantFunction hZF J (source := ω) hz
+    obtainₛ t, ft, _ := ⟪ω ↦ z⟫ using J via hz
     obtain_dep ⟨P', Y', r, prod', letters', fr, join⟩ := tg_join_exists_l J hZF left.1 ft right.1
     have eq := hZF.1.eq_of_same_members P' P fun v => (prod' v).trans (prod v).symm; subst P'
     have eq := hZF.1.eq_of_same_members Y' Y fun v => (letters' v).trans (letters v).symm; subst Y'
@@ -658,7 +634,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tp_shift_projection_l {ω A Γ Y F T S z a f g : M.Domain} (hw : M.IsOmega ω)
+theoremₛ tp_shift_projection_l {ω A Γ Y F T S z a f g} (hw : M.IsOmega ω)
     (hz : ∀ x, ¬ M.mem x z) (ha : M.mem a A) (pair : M.IsCartesianProduct I Y A Γ)
     (space : Fseq_space_d I ω Y F) (subT : M.MemberSubset T F) (shift : Tr_shift_d I z F T S)
     (ff : M.IsSetFunctionFromTo I f ω A) (fg : M.IsSetFunctionFromTo I g ω A) (cons : Cons_d I z a f g) :
@@ -721,8 +697,8 @@ noncomputable def Tg_mem_shifted_d (ω o c γ Y F S f : M.Domain) : Prop :=
 /-! `Tg_mem_shifted_d` 的全称分支字段本身不保证分支族非空。
 该引理把这个逻辑事实显式化，用于约束后续 producer 必须同时输出
 至少一个良基枝或等价的 iterability 证书。 -/
-theorem Tg_mem_shifted_d.vacuous_l
-    {ω o c γ Y F S f T Q G E : M.Domain}
+theoremₛ Tg_mem_shifted_d.vacuous_l
+    {ω o c γ Y F S f T Q G E}
     (tree : It_tree_core_d hZF ω c ω T Q G E)
     (bound : It_critical_bound_d I γ Q E)
     (no_branch : ∀ b, ¬ It_wf_branch_d hZF ω ω T Q G b) :
@@ -740,8 +716,8 @@ noncomputable def Tg_gp_d (ω o c A Y F S f : M.Domain) : Prop :=
 该接口只展开已经存在的广义投影证书，不添加新的树、可数性或选择参数。
 后续的 5.23 分支出口可以用它把 `Tg_gp_d` 的收益条件交给普通三图投影。
 -/
-theorem Tg_gp_d.wf_projection_l
-    {ω o c A Y F S f : M.Domain}
+theoremₛ Tg_gp_d.wf_projection_l
+    {ω o c A Y F S f}
     (h : Tg_gp_d hZF ω o c A Y F S f) :
     ∃ ρ γ T Q G E, Rk_d I A ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧
       It_tree_core_d hZF ω c ω T Q G E ∧ It_critical_bound_d I γ Q E ∧
@@ -758,9 +734,9 @@ theorem Tg_gp_d.wf_projection_l
 /-! 当上游给出同一 `Tg_gp_d` 见证上的一条良基枝时，直接读取该枝的
 普通投影。这个接口把 5.23 的剩余义务精确隔离为枝存在性，不重复展开
 广义投影或引入 image 字母表等额外条件。 -/
-theorem Tg_gp_d.wf_projection_of_branch_l
-    {ω o c A Y F S f : M.Domain}
-    (h : Tg_gp_d hZF ω o c A Y F S f)
+theoremₛ Tg_gp_d.wf_projection_of_branch_l
+    ..
+    (h)
     (branch : ∀ ρ γ T Q G E,
       Rk_d I A ρ → M.mem ρ γ → M.IsOrdinal γ →
       It_tree_core_d hZF ω c ω T Q G E → It_critical_bound_d I γ Q E →
@@ -781,8 +757,8 @@ theorem Tg_gp_d.wf_projection_of_branch_l
 /-! 将已有良基分支选择器接入 shifted payoff。这里的选择函数只在
 具体给定的迭代图、修剪条件和相容良基实现下使用，逐点返回的枝再由
 原收益证书读取对应普通投影。 -/
-theorem Tg_mem_shifted_d.choice_l
-    {ω o Y F S f T Q G K Y₀ V P : M.Domain}
+theoremₛ Tg_mem_shifted_d.choice_l
+    {ω o Y F S f T Q G K Y₀ V P}
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
     (branches : ∀ b, It_wf_branch_d hZF ω ω T Q G b →
       ∃ d N W P' j Y' F' S', Smem_d I d N W ∧ It_source_d hZF ω d ∧

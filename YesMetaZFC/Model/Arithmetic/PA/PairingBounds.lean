@@ -15,7 +15,7 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 /-- 两个坐标都不超过图码，估计只使用无量词归纳的半环运算。 -/
-theorem coordinates_m (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m) {m n p : num_l ℳ}
+theoremₛ coordinates_m (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m) {m n p : num_l ℳ}
     (hp : graph_l m n p) : le_l m p ∧ le_l n p := by
   rcases hp with ⟨_, rfl⟩ | ⟨_, rfl⟩
   · exact ⟨⟨mul_l n n, add_comm_m hO _ _⟩, le_trans_m hO (self_le_square_m hO n) ⟨m, rfl⟩⟩
@@ -25,7 +25,7 @@ theorem coordinates_m (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m) {m
 variable (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m)
 include hD
 
-theorem successor_m (m n p : num_l ℳ) (hp : graph_l m n p) : ∃ a b, graph_l a b (succ_l p) := by
+theoremₛ successor_m (m n p : num_l ℳ) (hp) : ∃ a b, graph_l a b (succ_l p) := by
   classical
   have hQ := Fragment.robinson_m (ISigma1.qf_m hD)
   by_cases h : lt_l m n
@@ -49,7 +49,7 @@ theorem successor_m (m n p : num_l ℳ) (hp : graph_l m n p) : ∃ a b, graph_l 
       rw [of_lt_m h₃, Q.add_zero_m hQ]
       balance [square_succ_m, ISigma1.qf_m]
 
-theorem surjective_m (z : num_l ℳ) : ∃ m n, graph_l m n z := by
+theoremₛ surjective_m (z : num_l ℳ) : ∃ m n, graph_l m n z := by
   let s : OpenTerm signature_m [.num] .num := .fvar .here
   let t : Term signature_m [.num,.num] [.num] .num := .bvar (.there .here)
   let φ := Logic.Arithmetic.ISigma1.ex_lt_m (succ_m s) (Logic.Arithmetic.ISigma1.ex_lt_m (succ_m (s.weakenBound Logic.Arithmetic.sort_m.num))
@@ -90,7 +90,7 @@ noncomputable def max_l (m n k : num_l ℳ) : Prop :=
 variable (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m)
 include hD
 
-theorem interval_m {m n p k : num_l ℳ} (hp : graph_l m n p) (hk : max_l m n k) :
+theoremₛ interval_m {m n p k : num_l ℳ} (hp : graph_l m n p) (hk : max_l m n k) :
     le_l (mul_l k k) p ∧ lt_l p (mul_l (succ_l k) (succ_l k)) := by
   rcases hk with ⟨h, hk⟩ | ⟨h, hk⟩
   · subst k
@@ -105,8 +105,8 @@ theorem interval_m {m n p k : num_l ℳ} (hp : graph_l m n p) (hk : max_l m n k)
     rw [square_succ_m (ISigma1.qf_m hD)]
     balance [Iff.mpr, lt_succ_m, ISigma1.qf_m, add_le_add_left_m, mul_l, le_of_not_lt_m]
 
-theorem max_eq_m {m n a b p k l : num_l ℳ} (hp : graph_l m n p) (hq : graph_l a b p)
-    (hk : max_l m n k) (hl : max_l a b l) : k = l := by
+theoremₛ max_eq_m {m n a b p k l} (hp) (hq : graph_l a b p)
+    (hk) (hl : max_l a b l) : k = l := by
   have h₁ := interval_m hD hp hk
   have h₂ := interval_m hD hq hl
   have h₃ (k l : num_l ℳ)
@@ -121,8 +121,8 @@ theorem max_eq_m {m n a b p k l : num_l ℳ} (hp : graph_l m n p) (hq : graph_l 
     · exact h.symm
     · exact False.elim (h₃ l k h₂.2 h₁.1 h)
 
-theorem injective_m (m n a b : num_l ℳ) {p : num_l ℳ}
-    (hp : graph_l m n p) (hq : graph_l a b p) : m = a ∧ n = b := by
+theoremₛ injective_m (m n a b : num_l ℳ) ..
+    (hp hq) : m = a ∧ n = b := by
   rcases hp with ⟨h₂, hp⟩ | ⟨h₂, hp⟩ <;> rcases hq with ⟨h₃, hq⟩ | ⟨h₃, hq⟩
   · have h₁ := max_eq_m hD (Or.inl ⟨h₂, hp⟩) (Or.inl ⟨h₃, hq⟩)
       (Or.inl ⟨h₂, rfl⟩) (Or.inl ⟨h₃, rfl⟩)
@@ -145,7 +145,7 @@ theorem injective_m (m n a b : num_l ℳ) {p : num_l ℳ}
     subst a
     exact ⟨rfl, add_left_cancel_m (ISigma1.qf_m hD) _ (hp.trans hq.symm)⟩
 
-theorem exists_unique_m (z : num_l ℳ) :
+theoremₛ exists_unique_m (z : num_l ℳ) :
     ∃ m n, graph_l m n z ∧ ∀ a b, graph_l a b z → a = m ∧ b = n := by
   obtain_dep ⟨m, n, h⟩ := surjective_m hD z
   exact ⟨m, n, h, fun a b h₁ => injective_m hD a b m n h₁ h⟩

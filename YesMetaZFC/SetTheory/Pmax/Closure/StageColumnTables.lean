@@ -16,7 +16,7 @@ private set_predicate Cl_pair_column_d / cl_pair_column_m (A R i x) in M using (
   ⟪∃ r ∈ R, rd_entry0_sat_l(i,r,A) ∧ rp_proj_sat_l[b] (r,x)⟫
 
 /-- 有序对列投影的见证可由原函数值域界定，故只需 KP 的实际 Σ₁ 函数图。 -/
-theorem cl_pair_column_l (kp : M.Models KP) {δ A : M.Domain} (fn : M.IsSetFunction (kp_pair_l kp) A)
+theoremₛ cl_pair_column_l (kp : M.Models KP) {δ A} (fn : M.IsSetFunction (kp_pair_l kp) A)
     (dom : M.IsDomainOf (kp_pair_l kp) δ A) (b : Bool) :
     ∃ C, M.IsSetFunction (kp_pair_l kp) C ∧ M.IsDomainOf (kp_pair_l kp) δ C ∧
       ∀ i x, Rd_entry_d i x C ↔ ∃ r, Rd_entry_d i r A ∧ Rp_proj_d b r x := by
@@ -69,8 +69,8 @@ private set_predicate Cl_appended_pair_d / cl_appended_pair_m (ω α η T' Qs Gs
     (∀ x y, rd_entry0_sat_l(x,y,e) ↔ x ∈ v[1] ∧ Formula.satisfies_extensionalEq_iff_eq(x,y))⟫
 
 /-- 用内部统一化同时延长全部列。每条箭头由原图、新对角线或实际入腿给出。 -/
-theorem cl_append_column_tables_kp_l (k : M.Models KP)
-    {ω α T Qs Gs η U N C B : M.Domain}
+theoremₛ cl_append_column_tables_kp_l (k : M.Models KP)
+    {ω α T Qs Gs η U N C B}
     (codes : Scode_d (kp_pair_l k) ω B) (uniform : Sc_uniform_schema_d M ω)
     (qd : M.IsDomainOf (kp_pair_l k) ω Qs) (gd : M.IsDomainOf (kp_pair_l k) ω Gs)
     (diag : ∀ i Q G, Rd_entry_d i Q Qs → Rd_entry_d i G Gs → It_diagram_d (kp_pair_l k) ω α T Q G)
@@ -133,11 +133,10 @@ theorem cl_append_column_tables_kp_l (k : M.Models KP)
   subst w
   exact_pack ⟨Q,G,s,e,v,iq,ig,is,vs,wy.symm ▸ iy,wy.symm ▸ sm,wy.symm ▸ fan,d,qs,gs,es⟩
 
-theorem cl_append_column_tables_l
-    {ω Ω z α T Qs Gs H As L E η U δ a F N J X C : M.Domain}
+theoremₛ cl_append_column_tables_l
+    {ω Ω z α T Qs Gs H As L E η U δ a F N J X C}
     (hw : M.IsOmega ω) (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
-    (hη : M.SuccessorOf η α) (order : It_order_d η U)
-    (us : ∀ t s, Rd_entry_d t s U ↔ Rd_entry_d t s T ∨ s = α ∧ (t = α ∨ M.mem t α))
+    (hη order us)
     (new : Cl_row_core_d CM ω Ω z δ a E F N J X) (cd : M.IsDomainOf I ω C)
     (fans : ∀ i Q G s Y, Rd_entry_d i Q Qs → Rd_entry_d i G Gs → Rd_entry_d i s C → Rd_entry_d i Y N →
       ∃ v : Fin 4 → M.Domain, Rt_tuple_d v s ∧ v 1 = Y ∧ Smem_d I (v 0) Y (v 2) ∧

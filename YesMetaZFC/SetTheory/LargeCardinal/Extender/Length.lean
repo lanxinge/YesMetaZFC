@@ -20,7 +20,7 @@ noncomputable def Ep_comparison_d (hZF : M.Models ZF) (ω X R j Y q c C V : M.Do
     (∀ x y z, Rd_entry_d x y i → (Rd_entry_d y z k ↔ Rd_entry_d x z j)) ∧
     Ep_realizer_d hZF ω X q b c C V d N i
 
-theorem ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V : M.Domain}
+theoremₛ ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V}
     (hω : M.IsOmega ω) (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (collapse : Ep_collapse_d hZF ω X R q c C V) (factor : Ee_factor_d hZF j Y q C V) :
@@ -29,7 +29,7 @@ theorem ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V : M.Domain}
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, e⟩ := h; exact e.1.1
   obtain_dep ⟨_, b, t, N, e, inv, d, W, i, hm, ht, constants, hn, wc, bij, hd, he, bi, inverse, _, hi, is, _⟩ := collapse
   obtain_dep ⟨g, hg, gs, rel, any⟩ := factor
-  obtain_dep ⟨k, hk, ks⟩ := ZF.exists_compositionFunction hZF I bi.1.1 hg.1
+  obtainₛ k, hk, ks := ⟪g ∘ inv⟫ via bi.1.1, hg.1
   have inj : M.IsSetInjectionFromTo I k N Y := ⟨hk, fun x y z hx hy => by
     obtain_dep ⟨_, E, hxE, hEz⟩ := (ks x z).mp hx
     obtain_dep ⟨_, H, hyH, hHz⟩ := (ks y z).mp hy
@@ -91,7 +91,7 @@ noncomputable def Ep_length_d (hZF : M.Models ZF) (ω κ L X R j Y q c C V : M.D
     M.MemberSubset L N ∧ (∀ α, M.mem α L → Rd_entry_d α α k) ∧ Wd_crit_d I X i κ κ' ∧ M.MemberSubset L κ' ∧
     Ep_realizer_d hZF ω X q b c C V d N i
 
-theorem ep_length_l (hZF : M.Models ZF) {ω X R j Y q c C V κ k L : M.Domain}
+theoremₛ ep_length_l (hZF : M.Models ZF) {ω X R j Y q c C V κ k L}
     (comparison : Ep_comparison_d hZF ω X R j Y q c C V)
     (hX : M.TransitiveSet X)
     (hc : Wd_crit_d (kp_pair_l (ZF.modelsKP hZF)) X j κ k)

@@ -17,7 +17,7 @@ private set_predicate Rp_descent_row_d / rp_descent_row_m (a X R i B) in M using
   ⟪∃ j f g, KP.succ0_sat_l(j,i) ∧ Rd_entry_d(j,f,a) ∧ Rd_entry_d(i,g,a) ∧
     (∀ v ∈ B, ∃ x ∈ X, ∃ y ∈ X, Rd_entry_d(v,x,f) ∧ Rd_entry_d(v,y,g) ∧ Rd_entry_d(x,y,R))⟫
 
-theorem rp_wf_of_countable_inter_l (Z : M.Models ZFC) {ω D X R U c G p C T : M.Domain}
+theoremₛ rp_wf_of_countable_inter_l (Z : M.Models ZFC) {ω D X R U c G p C T}
     (hw : M.IsOmega ω) (hR : Wf_rel_d X R)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) D X U R c G p C T)
     (common : ∀ F, Fn0_d ω U F → ∃ v, M.mem v D ∧ ∀ i B, Rd_entry_d i B F → M.mem v B) :

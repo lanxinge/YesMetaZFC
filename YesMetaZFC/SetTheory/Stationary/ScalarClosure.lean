@@ -1,8 +1,8 @@
 import YesMetaZFC.SetTheory.Stationary.FullFine
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.SetTheory.FinitaryHullSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_ScalarCoding
 /-! # 可数有限元规则的实际标量编码
@@ -24,11 +24,11 @@ set_predicate Sc_code_d / sc_code_m (ω X c₀ c₁ i s t) in M using I :=
     st_fn_to(s, n, X) ∧ st_fn_to(t, k, X) ∧
     (∀ a ∈ i, st_pair_mem(a, c₀, t)) ∧ st_pair_mem(i, c₁, t) ∧ sc_tail(j, n, t, s)⟫
 
-theorem sc_code_exists_l (hZF : M.Models ZF) {ω X c₀ c₁ i n s : M.Domain}
+theoremₛ sc_code_exists_l (hZF : M.Models ZF) {ω X c₀ c₁ i n s}
     (hω : M.IsOmega ω) (hi : M.mem i ω) (hn : M.mem n ω)
     (h₀ : M.mem c₀ X) (h₁ : M.mem c₁ X) (hs : M.IsSetFunctionFromTo I s n X) :
     ∃ t, Sc_code_d I ω X c₀ c₁ i s t := by
-  obtain_dep ⟨p, hp, constant⟩ := ZF.exists_constantFunction hZF I (source := i) h₀
+  obtainₛ p, hp, constant := ⟪i ↦ c₀⟫ using I via h₀
   obtain_dep ⟨j, q, hj, hq, ending⟩ := ZF.fseq_end_exists_l I hZF hω hi hp h₁
   obtain_dep ⟨j', i', ending⟩ := ending
   have eq := ending.source.2.2.2.eq hZF.1 hq.2.1
@@ -42,7 +42,7 @@ theorem sc_code_exists_l (hZF : M.Models ZF) {ω X c₀ c₁ i n s : M.Domain}
       ((constant a c₀).mpr ⟨ha, rfl⟩)).2).2
   · exact ((cut.2 i c₁).mp ending.last_value).2
 
-theorem Sc_code_d.mono_l {ω X Y c₀ c₁ i s t : M.Domain} (sub : M.MemberSubset X Y)
+theoremₛ Sc_code_d.mono_l {ω X Y c₀ c₁ i s t} (sub : M.MemberSubset X Y)
     (h : Sc_code_d I ω X c₀ c₁ i s t) : Sc_code_d I ω Y c₀ c₁ i s t := by
   obtain_dep ⟨hi, n, j, k, hn, hj, hk, succ, add, hs, ht, pre, last, tail⟩ := h
   have up {F n} (hF : M.IsSetFunctionFromTo I F n X) : M.IsSetFunctionFromTo I F n Y :=
@@ -50,8 +50,8 @@ theorem Sc_code_d.mono_l {ω X Y c₀ c₁ i s t : M.Domain} (sub : M.MemberSubs
   exact_pack ⟨hi, n, j, k, hn, hj, hk, succ, add, up hs, up ht, pre, last, tail⟩
 
 /-- 首个分隔符固定规则编号；固定前缀后的平移尾列也唯一。 -/
-theorem sc_code_unique_l (hZF : M.Models ZF) {ω X c₀ c₁ i i' s s' t : M.Domain}
-    (hω : M.IsOmega ω) (ne : c₀ ≠ c₁) (h : Sc_code_d I ω X c₀ c₁ i s t)
+theoremₛ sc_code_unique_l (hZF) {ω X c₀ c₁ i i' s s' t}
+    (hω) (ne : c₀ ≠ c₁) (h)
     (h' : Sc_code_d I ω X c₀ c₁ i' s' t) : i = i' ∧ s = s' := by
   obtain_dep ⟨hi, n, j, k, hn, hj, hk, succ, add, hs, ht, pre, last, tail⟩ := h
   obtain_dep ⟨hi', n', j', k', hn', hj', hk', succ', add', hs', ht', pre', last', tail'⟩ := h'
@@ -72,18 +72,18 @@ theorem sc_code_unique_l (hZF : M.Models ZF) {ω X c₀ c₁ i i' s s' t : M.Dom
   subst n'
   exact ⟨rfl, fs_tail_unique_l I hZF.1 tail tail'⟩
 
-theorem Sc_code_d.nonempty_l {ω X c₀ c₁ i s t : M.Domain}
-    (h : Sc_code_d I ω X c₀ c₁ i s t) : ∃ z, M.mem z t := by
+theoremₛ Sc_code_d.nonempty_l ..
+    (h) : ∃ z, M.mem z t := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, last, _⟩ := h
   exact last.elim (fun z hz => ⟨z, hz.2⟩)
 
-theorem Sc_code_d.source_l {ω X S c₀ c₁ i s t : M.Domain} (hS : Fseq_space_d I ω X S)
-    (h : Sc_code_d I ω X c₀ c₁ i s t) : M.mem i ω ∧ M.mem s S := by
+theoremₛ Sc_code_d.source_l {ω X S c₀ c₁ i s t} (hS : Fseq_space_d I ω X S)
+    (h) : M.mem i ω ∧ M.mem s S := by
   obtain_dep ⟨hi, n, j, k, hn, _, _, _, _, hs, _⟩ := h
   exact ⟨hi, (hS s).mpr ⟨n, hn, hs⟩⟩
 
-theorem sc_code_not_one_l (hE : Extensional M) {ω X z c₀ c₁ i s t : M.Domain}
-    (hz : ∀ p, ¬ M.mem p z) (ne : c₀ ≠ c₁) (h : Sc_code_d I ω X c₀ c₁ i s t) :
+theoremₛ sc_code_not_one_l (hE : Extensional M) {ω X z c₀ c₁ i s t}
+    (hz : ∀ p, ¬ M.mem p z) (ne h) :
     ¬ Fseq_end_d I ω t z c₀ := by
   intro one
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, last, _⟩ := h
@@ -115,61 +115,54 @@ set_predicate Sc_value_d / sc_value_m (ω X z c₀ c₁ K t x) in M using I :=
     (¬ st_end(ω, t, z, c₀) ∧ ¬ (∃ i s, Sc_code_d(ω, X, c₀, c₁, i, s, t)) ∧ st_eq(x, c₀))⟫
 
 /-- 有两个不同编号点时，规范分支逐点给出真正的标量函数图。 -/
-theorem sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁ : M.Domain}
+theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
     (hω : M.IsOmega ω) (hS : Fseq_space_d I ω X S) (hD : M.IsCartesianProduct I D ω S)
     (hK : M.IsSetFunctionFromTo I K D X) (hz : ∀ p, ¬ M.mem p z)
     (h₀ : M.mem c₀ X) (h₁ : M.mem c₁ X) (ne : c₀ ≠ c₁) :
     ∃ G, M.IsSetFunctionFromTo I G S X ∧
       ∀ t x, M.PairMember I t x G ↔ M.mem t S ∧ Sc_value_d I ω X z c₀ c₁ K t x := by
   classical
-  let ρ : Env M 6 := ⟨Fin.cases K (Fin.cases c₁ (Fin.cases c₀ (Fin.cases z
-    (Fin.cases X (fun _ => ω))))), fun _ => X⟩
-  let φ : BinarySchema 6 := {
-    code := closedₛ sc_value_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat t x : φ.denote ρ t x ↔ Sc_value_d I ω X z c₀ c₁ K t x := readₛ sc_value_sat_l I hZF.1 ..
-  obtain_dep ⟨G, hG, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := S) (target := X) (by
-      intro t _
-      by_cases one : Fseq_end_d I ω t z c₀
-      · exact ⟨c₁, (sat t c₁).mpr (Or.inl ⟨one, rfl⟩)⟩
-      · by_cases code : ∃ i s, Sc_code_d I ω X c₀ c₁ i s t
-        · obtain_dep ⟨i, s, code⟩ := code
-          obtain_dep ⟨p, hp⟩ := I.total i s
-          have source := code.source_l I hS
-          obtain_dep ⟨x, _, edge⟩ := hK.2.2 p ((hD p).mpr ⟨i, source.1, s, source.2, hp⟩)
-          exact ⟨x, (sat t x).mpr (Or.inr (Or.inl ⟨i, s, p, code, hp, edge⟩))⟩
-        · exact ⟨c₀, (sat t c₀).mpr (Or.inr (Or.inr ⟨one, code, rfl⟩))⟩) (by
-      intro t _ x y hx hy
-      rcases (sat t x).mp hx with ⟨one, rfl⟩ | ⟨i, s, p, code, hp, edge⟩ | ⟨none, nocode, rfl⟩
-      · rcases (sat t y).mp hy with ⟨_, rfl⟩ | ⟨i, s, p, code, _, _⟩ | ⟨none, _, _⟩
-        · rfl
-        · exact (sc_code_not_one_l I hZF.1 hz ne code one).elim
-        · exact (none one).elim
-      · rcases (sat t y).mp hy with ⟨one, _⟩ | ⟨i', s', p', code', hp', edge'⟩ | ⟨_, nocode, _⟩
-        · exact (sc_code_not_one_l I hZF.1 hz ne code one).elim
-        · obtain_dep ⟨ei, es⟩ := sc_code_unique_l I hZF hω ne code code'
-          subst i' s'
-          have eq := I.unique hp hp'
-          subst p'
-          balance [hK.1.2]
-        · exact (nocode ⟨i, s, code⟩).elim
-      · rcases (sat t y).mp hy with ⟨one, _⟩ | ⟨i, s, p, code, _, _⟩ | ⟨_, _, rfl⟩
-        · exact (none one).elim
-        · exact (nocode ⟨i, s, code⟩).elim
-        · rfl)
-    (by
-      intro t x _ hx
-      rcases (sat t x).mp hx with ⟨_, rfl⟩ | ⟨_, _, p, _, _, edge⟩ | ⟨_, _, rfl⟩
-      · exact h₁
-      · exact hK.output_mem_of_pairMember edge
-      · exact h₀)
-  exact ⟨G, hG, fun t x => (graph t x).trans (and_congr_right fun _ => sat t x)⟩
+  obtainₛ G, hG, graph := ⟪t ∈ S ↦ x ∈ X | Sc_value_d(ω, X, z, c₀, c₁, K, t, x)⟫ using I
+  case total =>
+    intro t _
+    by_cases one : Fseq_end_d I ω t z c₀
+    · exact ⟨c₁, (Or.inl ⟨one, rfl⟩)⟩
+    · by_cases code : ∃ i s, Sc_code_d I ω X c₀ c₁ i s t
+      · obtain_dep ⟨i, s, code⟩ := code
+        obtain_dep ⟨p, hp⟩ := I.total i s
+        have source := code.source_l I hS
+        obtain_dep ⟨x, _, edge⟩ := hK.2.2 p ((hD p).mpr ⟨i, source.1, s, source.2, hp⟩)
+        exact ⟨x, (Or.inr (Or.inl ⟨i, s, p, code, hp, edge⟩))⟩
+      · exact ⟨c₀, (Or.inr (Or.inr ⟨one, code, rfl⟩))⟩
+  case unique =>
+    intro t _ x y hx hy
+    rcases hx with ⟨one, rfl⟩ | ⟨i, s, p, code, hp, edge⟩ | ⟨none, nocode, rfl⟩
+    · rcases hy with ⟨_, rfl⟩ | ⟨i, s, p, code, _, _⟩ | ⟨none, _, _⟩
+      · rfl
+      · exact (sc_code_not_one_l I hZF.1 hz ne code one).elim
+      · exact (none one).elim
+    · rcases hy with ⟨one, _⟩ | ⟨i', s', p', code', hp', edge'⟩ | ⟨_, nocode, _⟩
+      · exact (sc_code_not_one_l I hZF.1 hz ne code one).elim
+      · obtain_dep ⟨ei, es⟩ := sc_code_unique_l I hZF hω ne code code'
+        subst i' s'
+        have eq := I.unique hp hp'
+        subst p'
+        balance [hK.1.2]
+      · exact (nocode ⟨i, s, code⟩).elim
+    · rcases hy with ⟨one, _⟩ | ⟨i, s, p, code, _, _⟩ | ⟨_, _, rfl⟩
+      · exact (none one).elim
+      · exact (nocode ⟨i, s, code⟩).elim
+      · rfl
+  case bound =>
+    intro t x _ hx
+    rcases hx with ⟨_, rfl⟩ | ⟨_, _, p, _, _, edge⟩ | ⟨_, _, rfl⟩
+    · exact h₁
+    · exact hK.output_mem_of_pairMember edge
+    · exact h₀
+  exact ⟨G, hG, graph⟩
 
 /-- 将真实可数规则族压成单一标量函数；不增加任何闭包或选择假设。 -/
-theorem fc_scalar_l (hZF : M.Models ZF) {ω X S D K : M.Domain} (hω : M.IsOmega ω)
-    (hS : Fseq_space_d I ω X S) (hD : M.IsCartesianProduct I D ω S)
-    (hK : M.IsSetFunctionFromTo I K D X) : ∃ G, M.IsSetFunctionFromTo I G S X ∧
+theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I G S X ∧
       ∀ a, M.MemberSubset a X → Fs_closed_d I ω G a → Fc_closed_d I ω ω K a := by
   classical
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
@@ -203,7 +196,7 @@ theorem fc_scalar_l (hZF : M.Models ZF) {ω X S D K : M.Domain} (hω : M.IsOmega
     exact closed k t x hk ft ((graph t x).mpr
       ⟨(hS t).mpr ⟨k, hk, up ft⟩, Or.inr (Or.inl ⟨i, s, q, codeX, hq, edge⟩)⟩)
   · have one x (hx : M.mem x X) : x = c₀ := Classical.byContradiction (fun ne => two ⟨x, hx, ne⟩)
-    obtain_dep ⟨G, hG, graph⟩ := ZF.exists_constantFunction hZF I (source := S) h₀
+    obtainₛ G, hG, graph := ⟪S ↦ c₀⟫ using I via h₀
     refine ⟨G, hG, fun a _ closed => ?_⟩
     have h₀a := closed z z c₀ hzω (empty a) ((graph z c₀).mpr ⟨hzS, rfl⟩)
     rintro x ⟨_, _, _, q, _, _, _, _, edge⟩

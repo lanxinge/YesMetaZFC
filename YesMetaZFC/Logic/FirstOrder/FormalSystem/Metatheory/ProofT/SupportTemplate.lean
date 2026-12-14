@@ -11,7 +11,7 @@ set_option autoImplicit false
 attribute [local implicit_reducible] Kind.arity
 
 section
-private theorem separation_open_axiom_substituteFree {s t : SetContext}
+private theoremₛ separation_open_axiom_substituteFree {s t : SetContext}
     (p : SetPredicate s) (σ : VariableSubstitution signature s [] t) :
     p.separation_open_axiom.substituteFree σ = (p.substituteFree σ).separation_open_axiom := by
   simp only [SetPredicate.separation_open_axiom, SetPredicate.separation_exists,
@@ -25,7 +25,7 @@ private theorem separation_open_axiom_substituteFree {s t : SetContext}
   simp only [subst_free]
   rfl
 
-private theorem sep_congr {f : SetContext} {b1 b2 : SetFormula [SetSort.set] f} (h : b1 = b2) :
+private theoremₛ sep_congr {f : SetContext} {b1 b2 : SetFormula [SetSort.set] f} (h : b1 = b2) :
     (SetPredicate.mk b1).separation_open_axiom = (SetPredicate.mk b2).separation_open_axiom :=
   congrArg (fun b => (SetPredicate.mk b).separation_open_axiom) h
 
@@ -89,7 +89,7 @@ attribute [local simp]
   is_inductive_set_formula
 
 /-- 固定模板在任意项参数处的代入，精确恢复原族的开放分离公理。 -/
-theorem instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
+theoremₛ instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
     instantiate kind parameters = openAxiom kind parameters := by
   rcases parameters with ⟨free, args⟩
   cases kind
@@ -203,7 +203,7 @@ theorem instantiate_eq (kind : Kind) (parameters : SyntaxParameters.Parameters k
 end
 
 /-- 关闭模板代入结果，得到实际原公理的同一闭句。 -/
-theorem close_instantiate (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
+theoremₛ close_instantiate (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
     Metatheory.Formula.forall_close (instantiate kind parameters) = sentence kind parameters := by
   rw [instantiate_eq]
   rfl

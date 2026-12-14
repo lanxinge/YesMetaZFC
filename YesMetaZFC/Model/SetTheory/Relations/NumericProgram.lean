@@ -19,7 +19,7 @@ noncomputable def nr_tags_l (M : Structure.{u}) : {n : Nat} → (φ : Nr_formula
   | _, .bin _ φ ψ, t, c => t :: (nr_tags_l M φ c.1.1 c.1.2 ++ nr_tags_l M ψ c.2.1 c.2.2)
   | _, .ex φ, t, c => t :: c.2 :: nr_tags_l M φ c.1.1 c.1.2
 
-theorem Nr_trace.root_tag_l {n} (φ : Nr_formula n) (t : M.Domain) (c : Nr_trace M φ) :
+theoremₛ Nr_trace.root_tag_l {n} (φ : Nr_formula n) (t : M.Domain) (c : Nr_trace M φ) :
     t ∈ nr_tags_l M φ t c := by
   cases φ <;> exact .head _
 
@@ -45,17 +45,17 @@ noncomputable abbrev Nr_program_eval_d {n} (ω A k f one dt rt : M.Domain) (φ :
     (Nr_edge_bit_d A k f rt one) (fun i => (e i.castSucc).val)
 
 /-- 用同一份实数的原子列解释公式，任何通过全部局部规则的表都给出正确根真值。 -/
-theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k f one dt rt : M.Domain} {X Y : Nat → M.Domain}
+theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A E S k f one dt rt} {X Y}
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
-    (ff : Fn0_d ω ω f) (grid : Nr_grid_d ω X Y) {d : Nat} (hd : 1 ≤ d)
+    (ff : Fn0_d ω ω f) (grid : Nr_grid_d ω X Y) {d} (hd : 1 ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (dtw : M.mem dt ω) (rtw : M.mem rt ω)
-    {n} (φ : Nr_formula n) (t : M.Domain) (c : Nr_trace M φ)
+    {n} (φ t c)
     (height : n + φ.height_l ≤ d) (tw : ∀ s ∈ nr_tags_l M φ t c, M.mem s ω)
     (pass : ∀ r ∈ nr_program_m ω A k one dt rt X φ t c, ¬ r.reject_d f)
-    (e : Rt_env ω n) {p : M.Domain} (ep : Rt_tuple_d (fun i => (e i).val) p) :
+    (e : Rt_env ω n) {p} (ep : Rt_tuple_d (fun i => (e i).val) p) :
     Nr_tag_value_d A k f t p one ↔ Nr_program_eval_d ω A k f one dt rt φ e := by
   induction φ generalizing p t with
   | @bot n =>

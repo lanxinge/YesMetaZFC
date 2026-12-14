@@ -37,7 +37,7 @@ private noncomputable def num_v {n : Nat} (i : Nat) (h : i < n) :
   | _ + 1, 0 => .here
   | _n + 1, i + 1 => .there (num_v i (Nat.lt_of_succ_lt_succ h))
 
-private theorem index_num_v {n i : Nat} (h : i < n) :
+private theoremₛ index_num_v {n i} (h : i < n) :
     (num_v i h).index = i := by
   induction n generalizing i with
   | zero => exact (Nat.not_lt_zero _ h).elim
@@ -45,13 +45,13 @@ private theorem index_num_v {n i : Nat} (h : i < n) :
     | zero => rfl
     | succ i => exact congrArg Nat.succ (ih (Nat.lt_of_succ_lt_succ h))
 
-private theorem idx_lt {α : Type} {Γ : List α} {s : α} (v : Variable Γ s) :
+private theoremₛ idx_lt {α : Type} {Γ : List α} {s : α} (v : Variable Γ s) :
     v.index < Γ.length := by
   induction v with
   | here => exact Nat.zero_lt_succ _
   | there v ih => exact Nat.succ_lt_succ ih
 
-private theorem ctx_n_length (n : Nat) : (ctx_n n).length = n := by
+private theoremₛ ctx_n_length (n : Nat) : (ctx_n n).length = n := by
   induction n with
   | zero => rfl
   | succ n ih => exact congrArg Nat.succ ih
@@ -68,7 +68,7 @@ private noncomputable def ps_env {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext
     (p : Nat → PureModel.Carrier M) : Env M [] Γ :=
   ⟨Assignment.empty, fun {s} v => match s with | .set => p v.index⟩
 
-private theorem ps_env_one {M : Structure.{0,0,0,u} ℒ} (a : PureModel.Carrier M) :
+private theoremₛ ps_env_one {M : Structure.{0,0,0,u} ℒ} (a : PureModel.Carrier M) :
     ps_env (M := M) (fun _ => a) = templateEnv (.cons a .nil) := by
   apply Env.ext
   · intro s v; cases v
@@ -80,7 +80,7 @@ private noncomputable def ext_v {n m : Nat} (h : n ≤ m) {s : Logic.Arithmetic.
   have hv : v.index < n := (congrArg (fun k => v.index < k) (ctx_n_length n)).mp (idx_lt v)
   exact num_v v.index (Nat.lt_of_lt_of_le hv h)
 
-private theorem ext_sat {A : Structure.{0,0,0,u} σ₀} {n m : Nat} (h : n ≤ m)
+private theoremₛ ext_sat {A : Structure.{0,0,0,u} σ₀} {n m : Nat} (h : n ≤ m)
     (p : Nat → num_l A) (φ : OpenFormula σ₀ (ctx_n n)) :
     (φ.renameFree (ext_v h)).satisfies (ar_env p) ↔ φ.satisfies (ar_env p) := by
   change (φ.rename (.map VariableRenaming.id (ext_v h))).satisfies (ar_env p) ↔ _
@@ -98,8 +98,8 @@ private noncomputable def close_ex : {n : Nat} → OpenFormula σ₀ (ctx_n n) �
   | 0, φ => φ
   | _ + 1, φ => close_ex (φ.existsFreeTop .num)
 
-private theorem close_ex_sat {A : Structure.{0,0,0,u} σ₀} {n : Nat}
-    (φ : OpenFormula σ₀ (ctx_n n)) :
+private theoremₛ close_ex_sat {A : Structure.{0,0,0,u} σ₀} {n : Nat}
+    (φ) :
     (close_ex φ).TrueIn A ↔ ∃ p : Nat → num_l A, φ.satisfies (ar_env p) := by
   induction n with
   | zero =>
@@ -135,15 +135,15 @@ private noncomputable def src_nat : OpenFormula Nonlogical.BasicSetTheory.signat
 private noncomputable def ps_nat : OpenFormula ℒ [_root_.YesMetaZFC.SetTheory.SetSort.set] :=
   openFormula PureCompletedStage.interpretation src_nat
 
-private theorem ps_nat_sat {M : Structure.{0,0,0,u} ℒ}
-    (h : Theory.Models M PureModel.theory) (a : PureModel.Carrier M) :
+private theoremₛ ps_nat_sat {M : Structure.{0,0,0,u} ℒ}
+    (h : Theory.Models M PureModel.theory) (a) :
     ps_nat.satisfies (templateEnv (.cons a .nil)) ↔
       PureFinalArithmetic.mem (PureFinalTransfer.E h).model a
         (PureFinalArithmetic.w (PureFinalTransfer.E h).model) :=
   openFormula_correct (PureCompletedStage.expansion h) (PureCompletedStage.realizes h) src_nat (.cons a .nil)
 
-private theorem ps_ar_env {M : Structure.{0,0,0,u} ℒ}
-    (h : Theory.Models M PureModel.theory) (n : Nat)
+private theoremₛ ps_ar_env {M}
+    (h n)
     (p : Nat → num_l (reduct_m (PureZFCModels.models h))) :
     templateEnv (mapValues PureCompletedStage.interpretation
       (vals_m (valuesOfAssignment (ar_env (Γ := ctx_n n) p).freeVal))) =
@@ -168,7 +168,7 @@ private noncomputable def named_m {Γ : SortContext ℒ} (k : Nat → Nat) (φ :
 private noncomputable def name_val (M : Structure.{0,0,0,u} Hℒ) (i : Nat) : PureModel.Carrier (henkinReduct M) :=
   M.funcInterp (.witness .set i) .nil
 
-private theorem named_sat {M : Structure.{0,0,0,u} Hℒ} {Γ : SortContext ℒ}
+private theoremₛ named_sat {M : Structure.{0,0,0,u} Hℒ} {Γ : SortContext ℒ}
     (k : Nat → Nat) (φ : OpenFormula ℒ Γ) :
     (named_m k φ).TrueIn M ↔ φ.satisfies (ps_env (fun i => name_val M (k i))) := by
   change (Formula.satisfies Env.empty (_ : Sentence Hℒ)) ↔ _
@@ -198,8 +198,8 @@ private noncomputable def named_emb (M : Structure.{0,0,0,u} ℒ) (p : Nat → P
     rw [Values.map_id]
   map_injective _ _ _ h := h
 
-private theorem named_exp_sat {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext ℒ}
-    (p : Nat → PureModel.Carrier M) (k : Nat → Nat) (φ : OpenFormula ℒ Γ) :
+private theoremₛ named_exp_sat {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext ℒ}
+    (p : Nat → PureModel.Carrier M) (k φ) :
     (named_m k φ).TrueIn (named_exp M p) ↔ φ.satisfies (ps_env (fun i => p (k i))) := by
   apply (named_sat k φ).trans
   have e := (named_emb M p).formula_iff (fun _ a => ⟨a, rfl⟩) φ
@@ -211,7 +211,7 @@ private theorem named_exp_sat {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext �
     · intro s v; cases s; rfl
   exact (eq ▸ e).symm
 
-private theorem named_nat {M : Structure.{0,0,0,u} Hℒ}
+private theoremₛ named_nat {M : Structure.{0,0,0,u} Hℒ}
     (h : Theory.Models (henkinReduct M) PureModel.theory) (i : Nat) :
     (named_m (fun _ => i) ps_nat).TrueIn M ↔
       PureFinalArithmetic.mem (PureFinalTransfer.E h).model (name_val M i)
@@ -225,7 +225,7 @@ private structure Fact {A : Structure.{0,0,0,u} σ₀} (p : Nat → num_l A) whe
   body : OpenFormula σ₀ (ctx_n n)
   holds : body.satisfies (ar_env p)
 
-private theorem bound_facts {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
+private theoremₛ bound_facts {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
     (F : List (Fact p)) : ∃ n, ∀ f ∈ F, f.n ≤ n := by
   induction F with
   | nil => exact ⟨0, (fun _ h => nomatch h)⟩
@@ -241,8 +241,8 @@ private noncomputable def facts_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → n
     (F : List (Fact p)) (hn : ∀ f ∈ F, f.n ≤ n) : OpenFormula σ₀ (ctx_n n) :=
   Formula.conjunctionList (F.attach.map (fun f => f.val.body.renameFree (ext_v (hn f.val f.property))))
 
-private theorem facts_sat_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A} {n : Nat}
-    (F : List (Fact p)) (hn : ∀ f ∈ F, f.n ≤ n) {D : Structure.{0,0,0,v} σ₀} (q : Nat → num_l D) :
+private theoremₛ facts_sat_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A} {n : Nat}
+    (F) (hn : ∀ f ∈ F, f.n ≤ n) {D : Structure.{0,0,0,v} σ₀} (q : Nat → num_l D) :
     (facts_m F hn).satisfies (ar_env q) ↔ ∀ f ∈ F, f.body.satisfies (ar_env q) := by
   apply (Formula.satisfies_conjunctionList_iff _ _).trans
   constructor
@@ -254,8 +254,8 @@ private theorem facts_sat_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A
     exact (ext_sat (hn f.val f.property) q f.val.body).mpr (t f.val f.property)
 
 /-- 有限组有名约束共用一组见证，包括同一个名字的重复出现。 -/
-private theorem realize_facts {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Models A consequences_m)
-    {p : Nat → num_l A} (F : List (Fact p)) :
+private theoremₛ realize_facts {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Models A consequences_m)
+    {p : Nat → num_l A} (F) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory)
       (q : Nat → num_l (reduct_m (PureZFCModels.models h))),
       ∀ f ∈ F, f.body.satisfies (ar_env q) := by
@@ -269,7 +269,7 @@ private noncomputable def diagram_m {A : Structure.{0,0,0,u} σ₀} (p : Nat →
   fun ψ => liftTheory PureModel.theory ψ ∨ (∃ i, ψ = named_m (fun _ => i) ps_nat) ∨
     ∃ f : Fact p, ψ = named_m id (pure_form_m f.body)
 
-private theorem diagram_finite {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
+private theoremₛ diagram_finite {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
     (Γ : List (Sentence Hℒ)) (hΓ : ∀ ψ ∈ Γ, diagram_m p ψ) :
     ∃ F : List (Fact p), ∀ ψ ∈ Γ, liftTheory PureModel.theory ψ ∨
        (∃ i, ψ = named_m (fun _ => i) ps_nat) ∨
@@ -288,8 +288,8 @@ private theorem diagram_finite {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_
       · exact (hF χ h).imp_right (fun t => t.imp_right
           (fun ⟨g, h, e⟩ => ⟨g, List.mem_cons_of_mem f h, e⟩))
 
-private theorem fragment_true_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
-    {M : Structure.{0,0,0,0} ℒ} (h : Theory.Models M PureModel.theory)
+private theoremₛ fragment_true_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
+    {M : Structure.{0,0,0,0} ℒ} (h)
     (q : Nat → num_l (reduct_m (PureZFCModels.models h))) {F : List (Fact p)}
     (hq : ∀ f ∈ F, f.body.satisfies (ar_env q)) {χ : Sentence Hℒ}
     (hs : liftTheory PureModel.theory χ ∨ (∃ i, χ = named_m (fun _ => i) ps_nat) ∨
@@ -306,8 +306,8 @@ private theorem fragment_true_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num
   · apply (named_exp_sat r id (pure_form_m f.body)).mpr
     exact ps_ar_env h f.n q ▸ (pure_form_sat_m h f.body _).mpr (hq f hf)
 
-private theorem diagram_consistent {A : Structure.{0,0,0,u} σ₀}
-    (hA : Theory.Models A consequences_m) (p : Nat → num_l A) :
+private theoremₛ diagram_consistent {A}
+    (hA p) :
     Derives.Consistent (diagram_m p) (free := []) [] := by
   intro d
   obtain ⟨s⟩ := Derives.finiteTheorySupport d
@@ -315,7 +315,7 @@ private theorem diagram_consistent {A : Structure.{0,0,0,u} σ₀}
   obtain_dep ⟨M, h, q, hq⟩ := realize_facts hA F
   exact s.derivation.semantically_entails _ (fun χ hc => fragment_true_m h q hq (hF χ hc))
 
-private theorem from_diagram_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
+private theoremₛ from_diagram_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
     {B : Structure.{0,0,0,0} Hℒ} (hB : Theory.Models B (diagram_m p)) :
     ∃ (h : Theory.Models (henkinReduct B) PureModel.theory)
       (q : Nat → num_l (reduct_m (PureZFCModels.models h))),
@@ -334,8 +334,8 @@ private theorem from_diagram_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_
     (fun hn => read n (.neg φ) hn t)⟩⟩
 
 /-- 保持有名参数的全部算术公式，参数序列可以枚举整个给定模型。 -/
-private theorem realize_diagram {A : Structure.{0,0,0,u} σ₀}
-    (hA : Theory.Models A consequences_m) (p : Nat → num_l A) :
+private theoremₛ realize_diagram {A}
+    (hA p) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory)
       (q : Nat → num_l (reduct_m (PureZFCModels.models h))),
         ∀ n (φ : OpenFormula σ₀ (ctx_n n)), φ.satisfies (ar_env p) ↔ φ.satisfies (ar_env q) := by
@@ -346,7 +346,7 @@ private theorem realize_diagram {A : Structure.{0,0,0,u} σ₀}
   obtain_dep ⟨h, q, _, hq⟩ := from_diagram_m hB
   exact ⟨henkinReduct B, h, q, hq⟩
 
-private theorem bound_indices {Γ : SortContext σ₀}
+private theoremₛ bound_indices {Γ : SortContext σ₀}
     (f : ∀ {s}, Variable Γ s → Nat) : ∃ n, ∀ {s} (v : Variable Γ s), f v < n := by
   induction Γ with
   | nil => exact ⟨0, fun v => nomatch v⟩
@@ -367,7 +367,7 @@ private noncomputable def indexed_map {A : Structure.{0,0,0,u} σ₀} {B : Struc
     (a : A.Carrier s) : B.Carrier s :=
   match s with | .num => q (i a)
 
-private theorem indexed_sat {A : Structure.{0,0,0,u} σ₀} {B : Structure.{0,0,0,0} σ₀}
+private theoremₛ indexed_sat {A : Structure.{0,0,0,u} σ₀} {B : Structure.{0,0,0,0} σ₀}
     {p : Nat → num_l A} {q : Nat → num_l B} (i : num_l A → Nat) (hi : ∀ a, p (i a) = a)
     (h : ∀ n (ψ : OpenFormula σ₀ (ctx_n n)), ψ.satisfies (ar_env p) ↔ ψ.satisfies (ar_env q))
     {Γ Δ : SortContext σ₀} (φ : Formula σ₀ Γ Δ) (ρ : Env A Γ Δ) :
@@ -441,8 +441,7 @@ private noncomputable def embedding_of_sat {A : Structure.{0,0,0,u} σ₀} {B : 
   relation_iff r := nomatch r
 
 /-- 可数表示的逆索引只负责选定名字，初等嵌入直接读出模型中这些名字的值。 -/
-theorem exists_elem_emb_m {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Models A consequences_m)
-    (p : Nat → num_l A) (i : num_l A → Nat) (hi : ∀ a, p (i a) = a) :
+theoremₛ exists_elem_emb_m {A} (hA p) (i : num_l A → Nat) (hi) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory)
       (e : Str_emb A (reduct_m (PureZFCModels.models h))), e.Elementary_m := by
   obtain_dep ⟨M, h, q, hq⟩ := realize_diagram hA p
@@ -463,7 +462,7 @@ private noncomputable def omega_tm_m (t : NamedTerm) : Sentence Kℒ :=
 private noncomputable def old_tm_m (i : Nat) : NamedTerm := liftTerm (name_tm i)
 private noncomputable def new_tm_m (i : Nat) : NamedTerm := witnessTerm (σ := Hℒ) setS i
 
-private theorem named_term_cases {s : (Kℒ).SortSymbol} (t : Term Kℒ [] [] s) :
+private theoremₛ named_term_cases {s} (t : Term Kℒ [] [] s) :
     (∃ i, t = liftTerm (witnessTerm (σ := ℒ) s i)) ∨
       ∃ i, t = witnessTerm (σ := Hℒ) s i := by
   match t with
@@ -476,7 +475,7 @@ private theorem named_term_cases {s : (Kℒ).SortSymbol} (t : Term Kℒ [] [] s)
       | witness s i => cases s; cases v; exact .inl ⟨i, rfl⟩
     | witness s i => cases s; cases v; exact .inr ⟨i, rfl⟩
 
-private theorem omega_tm_sat_m {C : Structure.{0,0,0,0} Kℒ}
+private theoremₛ omega_tm_sat_m {C : Structure.{0,0,0,0} Kℒ}
     (h : Theory.Models (henkinReduct (henkinReduct C)) PureModel.theory) (t : NamedTerm) :
     (omega_tm_m t).TrueIn C ↔
       PureFinalArithmetic.mem (PureFinalTransfer.E h).model (t.eval (Env.empty : Env C [] []))
@@ -509,8 +508,8 @@ private noncomputable def consSeq {X : Type u} (a : X) (q : Nat → X) : Nat →
   | 0 => a
   | n + 1 => q n
 
-private theorem ps_push {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext ℒ}
-    (a : PureModel.Carrier M) (q : Nat → PureModel.Carrier M) :
+private theoremₛ ps_push .. {Γ}
+    (a) (q : Nat → PureModel.Carrier M) :
     (ps_env (Γ := Γ) q).pushFree a = ps_env (consSeq a q) := by
   apply Env.ext
   · intro s v; cases v
@@ -525,8 +524,8 @@ private noncomputable def nat_here_m {Γ : SortContext ℒ} : OpenFormula ℒ (s
     | here => exact .here
     | there v => cases v)
 
-private theorem nat_here_sat_m {M : Structure.{0,0,0,u} ℒ} {Γ : SortContext ℒ}
-    (h : Theory.Models M PureModel.theory) (ρ : Env M [] Γ) (a : PureModel.Carrier M) :
+private theoremₛ nat_here_sat_m {M} {Γ}
+    (h) (ρ : Env M [] Γ) (a) :
     nat_here_m.satisfies (ρ.pushFree a) ↔
       PureFinalArithmetic.mem (PureFinalTransfer.E h).model a
         (PureFinalArithmetic.w (PureFinalTransfer.E h).model) := by
@@ -543,8 +542,8 @@ private noncomputable def omega_all_m : {n : Nat} → OpenFormula ℒ (ps_ctx n)
   | 0, φ => φ
   | _ + 1, φ => omega_all_m ((Formula.imp nat_here_m φ).forallFreeTop setS)
 
-private theorem omega_all_sat_m {M : Structure.{0,0,0,u} ℒ} (h : Theory.Models M PureModel.theory)
-    {n : Nat} (φ : OpenFormula ℒ (ps_ctx n)) :
+private theoremₛ omega_all_sat_m {M} (h)
+    {n} (φ : OpenFormula ℒ (ps_ctx n)) :
     (omega_all_m φ).TrueIn M ↔
       ∀ q : Nat → omega_l (PureFinalTransfer.E h).model,
         φ.satisfies (ps_env (fun i => (q i).val)) := by
@@ -583,7 +582,7 @@ private noncomputable def obstruction_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx 
     (φ : OpenFormula σ₀ (ctx_n (n+1))) : Sentence ℒ :=
   omega_all_m (.imp (pure_form_m φ) (.neg θ))
 
-private theorem obstruction_iff_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx (n+1)))
+private theoremₛ obstruction_iff_m {n} (θ : OpenFormula ℒ (ps_ctx (n+1)))
     (φ : OpenFormula σ₀ (ctx_n (n+1))) :
     Derives PureModel.theory [] (obstruction_m θ φ) ↔
       ∀ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory)
@@ -614,7 +613,7 @@ noncomputable def obstruction_enum_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx (n+
       .neg φ
     else .truth
 
-private theorem obstruction_enum_cases_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx (n+1))) (j : Nat) :
+private theoremₛ obstruction_enum_cases_m .. (θ) (j : Nat) :
     obstruction_enum_m θ j = .truth ∨
       ∃ φ, Derives PureModel.theory [] (obstruction_m θ φ) ∧ obstruction_enum_m θ j = .neg φ := by
   unfold obstruction_enum_m
@@ -628,7 +627,7 @@ private theorem obstruction_enum_cases_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx
         (ReducedProofTree.checked_sound h), rfl⟩
     · exact Or.inl rfl
 
-private theorem obstruction_enum_complete_m {n : Nat} {θ : OpenFormula ℒ (ps_ctx (n+1))}
+private theoremₛ obstruction_enum_complete_m {n : Nat} {θ : OpenFormula ℒ (ps_ctx (n+1))}
     {φ : OpenFormula σ₀ (ctx_n (n+1))} (d : Derives PureModel.theory [] (obstruction_m θ φ)) :
     ∃ j, obstruction_enum_m θ j = .neg φ := by
   obtain_dep ⟨c, hc⟩ := ReducedProofTree.checked_complete (PureSentenceTransfer.embed_derives_m d)
@@ -644,7 +643,7 @@ noncomputable def projection_sat_m (A : Structure.{0,0,0,u} σ₀) : Prop :=
 private noncomputable def seq_join {α : Type u} (k : Nat) (p q : Nat → α) (i : Nat) : α :=
   if i < k then p i else q (i-k)
 
-private theorem seq_join_succ {α : Type u} (k : Nat) (p q : Nat → α) :
+private theoremₛ seq_join_succ {α : Type u} (k : Nat) (p q : Nat → α) :
     seq_join (k+1) p q = consSeq (p 0) (seq_join k (fun i => p (i+1)) q) := by
   funext i
   cases i with
@@ -658,8 +657,8 @@ private noncomputable def ps_close_ex {n : Nat} : (k : Nat) → OpenFormula ℒ 
   | 0, φ => φ
   | k+1, φ => ps_close_ex k (φ.existsFreeTop setS)
 
-private theorem ps_close_ex_sat {M : Structure.{0,0,0,u} ℒ} {n : Nat} (k : Nat)
-    (φ : OpenFormula ℒ (ps_ctx (n+k))) (p : Nat → PureModel.Carrier M) :
+private theoremₛ ps_close_ex_sat {M} {n} (k)
+    (φ : OpenFormula ℒ (ps_ctx (n+k))) (p) :
     (ps_close_ex k φ).satisfies (ps_env p) ↔
       ∃ q : Nat → PureModel.Carrier M, φ.satisfies (ps_env (seq_join k q p)) := by
   induction k with
@@ -681,14 +680,14 @@ private theorem ps_close_ex_sat {M : Structure.{0,0,0,u} ℒ} {n : Nat} (k : Nat
       rw [seq_join_succ] at h
       exact (ps_push (Γ := ps_ctx (n+k)) (q 0) _).symm ▸ h
 
-private theorem ps_len (n : Nat) : (ps_ctx n).length = n := by
+private theoremₛ ps_len (n) : (ps_ctx n).length = n := by
   simp only [List.length_map, ctx_m]
   exact ctx_n_length n
 
 private noncomputable def ps_v {n : Nat} (i : Nat) (h : i < n) : Variable (ps_ctx n) setS :=
   PureSeparation.entryAt ⟨i, by rwa [ps_len]⟩
 
-private theorem ps_v_index {n i : Nat} (h : i < n) : (ps_v i h).index = i := by
+private theoremₛ ps_v_index {n i} (h) : (ps_v i h).index = i := by
   induction n generalizing i with
   | zero => exact (Nat.not_lt_zero _ h).elim
   | succ n ih =>
@@ -707,12 +706,12 @@ private noncomputable def named_slots (n k j : Nat) (l : Nat ⊕ Nat) :
   if h : named_idx k j l < n+1+k then ps_v (named_idx k j l) h
   else ps_v 0 (by omega)
 
-private theorem named_slot_index {n k j : Nat} {l : Nat ⊕ Nat}
+private theoremₛ named_slot_index {n k j} {l}
     (h : named_idx k j l < n+1+k) :
     (named_slots n k j l).index = named_idx k j l := by
   simp only [named_slots, dite_eq_left h, ps_v_index]
 
-private theorem name_bounds (L : List (Nat ⊕ Nat)) :
+private theoremₛ name_bounds (L : List (Nat ⊕ Nat)) :
     ∃ n k : Nat, ∀ q ∈ L, Sum.elim (fun i => i < n) (fun i => i < k) q := by
   induction L with
   | nil => exact ⟨0, 0, by intro _ h; cases h⟩
@@ -743,10 +742,10 @@ private noncomputable def witness_exp_m (N : Structure.{0,0,0,0} Hℒ) (q : Nat 
     | .witness s i => match s with | .set => fun _ => q i
   relInterp := N.relInterp
 
-private theorem witness_red_m (N : Structure.{0,0,0,0} Hℒ) (q : Nat → N.Carrier setS) :
+private theoremₛ witness_red_m (N : Structure.{0,0,0,0} Hℒ) (q : Nat → N.Carrier setS) :
     henkinReduct (witness_exp_m N q) = N := by cases N; rfl
 
-private theorem witness_rebuild_m (C : Structure.{0,0,0,0} Kℒ) :
+private theoremₛ witness_rebuild_m (C : Structure.{0,0,0,0} Kℒ) :
     witness_exp_m (henkinReduct C) (fun i => NamedForm.value_l C (.inr i)) = C := by
   cases C with
   | mk D h f r =>
@@ -760,10 +759,10 @@ private noncomputable def set_constraint_m (n k j : Nat) (Γ : Context Kℒ []) 
     OpenFormula ℒ (ps_ctx (n+1)) :=
   ps_close_ex k (NamedForm.open_m (named_slots n k j) (Formula.conjunctionList Γ))
 
-private theorem constraint_sat_m (n k j : Nat) (Γ : Context Kℒ [])
+private theoremₛ constraint_sat_m (n k j) (Γ : Context Kℒ [])
     (bounds : ∀ l ∈ NamedForm.keys_m (Formula.conjunctionList Γ),
       Sum.elim (fun i => i < n) (fun i => i < k) l)
-    (N : Structure.{0,0,0,0} Hℒ) (a : N.Carrier setS) :
+    (N) (a : N.Carrier setS) :
     (set_constraint_m n k j Γ).satisfies (ps_env (M := henkinReduct N)
       (consSeq a (fun i => name_val N i))) ↔
       ∃ q : Nat → N.Carrier setS, ∀ φ ∈ Γ,
@@ -802,7 +801,7 @@ private theorem constraint_sat_m (n k j : Nat) (Γ : Context Kℒ [])
     (named_slots n k j) (Formula.conjunctionList Γ) spec
   balance [sat.trans, Formula.satisfies_conjunctionList_iff, Env.empty]
 
-private theorem ar_push_m {A : Structure.{0,0,0,u} σ₀} {Γ : SortContext σ₀}
+private theoremₛ ar_push_m {A : Structure.{0,0,0,u} σ₀} {Γ : SortContext σ₀}
     (a : num_l A) (q : Nat → num_l A) :
     (ar_env (Γ := Γ) q).pushFree a = ar_env (consSeq a q) := by
   apply Env.ext
@@ -817,8 +816,8 @@ private noncomputable def ar_close_ex_m {n : Nat} : (k : Nat) → OpenFormula σ
   | 0, φ => φ
   | k+1, φ => ar_close_ex_m k (φ.existsFreeTop .num)
 
-private theorem ar_close_ex_sat_m {A : Structure.{0,0,0,u} σ₀} {n : Nat} (k : Nat)
-    (φ : OpenFormula σ₀ (ctx_n (n+k))) (p : Nat → num_l A) :
+private theoremₛ ar_close_ex_sat_m {A} {n} (k)
+    (φ : OpenFormula σ₀ (ctx_n (n+k))) (p) :
     (ar_close_ex_m k φ).satisfies (ar_env p) ↔
       ∃ q : Nat → num_l A, φ.satisfies (ar_env (seq_join k q p)) := by
   induction k with
@@ -858,7 +857,7 @@ private noncomputable def ar_projection_m {n m i : Nat} (k : Nat) (hm : m ≤ n+
     (χ : OpenFormula σ₀ (ctx_n m)) : OpenFormula σ₀ (ctx_n (n+1)) :=
   ar_close_ex_m k (χ.renameFree (@arg_ren_m n m i k hm))
 
-private theorem ar_projection_sat_m {n m i : Nat} (k : Nat) (hm : m ≤ n+k)
+private theoremₛ ar_projection_sat_m {n m i : Nat} (k) (hm : m ≤ n+k)
     (χ : OpenFormula σ₀ (ctx_n m)) {B : Structure.{0,0,0,u} σ₀}
     (x : num_l B) (p : Nat → num_l B) :
     (ar_projection_m (i := i) k hm χ).satisfies (ar_env (consSeq x p)) ↔
@@ -891,7 +890,7 @@ private theorem ar_projection_sat_m {n m i : Nat} (k : Nat) (hm : m ≤ n+k)
           simp [arg_idx, diag_seq_m, hn, he, seq_join, hk]
   rw [e]
 
-private theorem lift_finite_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
+private theoremₛ lift_finite_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
     (Δ : List (Sentence Kℒ)) (h : ∀ φ ∈ Δ, liftTheory (diagram_m p) φ) :
     ∃ F : List (Fact p), ∀ φ ∈ Δ, ∃ ψ : Sentence Hℒ, φ = liftFormula ψ ∧
       (liftTheory PureModel.theory ψ ∨ (∃ i, ψ = named_m (fun _ => i) ps_nat) ∨
@@ -915,7 +914,7 @@ private theorem lift_finite_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l
     obtain_dep ⟨ψ, hm, e⟩ := ht φ hp
     exact ⟨ψ, e, hF ψ hm⟩⟩
 
-private theorem context_model_m {T : Theory Kℒ} (B : Background T) (Γ : Context Kℒ [])
+private theoremₛ context_model_m {T} (B : Background T) (Γ)
     (hc : Derives.Consistent T Γ) :
     ∃ C : Structure.{0,0,0,0} Kℒ, Theory.Models C T ∧ ∀ φ ∈ Γ, φ.TrueIn C := by
   classical
@@ -924,8 +923,8 @@ private theorem context_model_m {T : Theory Kℒ} (B : Background T) (Γ : Conte
   exact ⟨CanonicalModel.model r, CanonicalModel.models_background r,
     fun φ hp => (CanonicalModel.truth_lemma r φ).mpr (Construction.candidate_of_initial hp)⟩
 
-private theorem ps_prefix_eq_m {M : Structure.{0,0,0,0} ℒ} {n : Nat}
-    (p q : Nat → PureModel.Carrier M) (h : ∀ j < n, p j = q j) :
+private theoremₛ ps_prefix_eq_m {M : Structure.{0,0,0,0} ℒ} {n : Nat}
+    (p q) (h : ∀ j < n, p j = q j) :
     (ps_env (Γ := ps_ctx n) p) = ps_env q := by
   apply Env.ext
   · intro s v; cases v
@@ -933,7 +932,7 @@ private theorem ps_prefix_eq_m {M : Structure.{0,0,0,0} ℒ} {n : Nat}
     cases s
     exact h v.index ((congrArg (fun z => v.index < z) (ps_len n)).mp (idx_lt v))
 
-private theorem ps_sat_exp_m {M : Structure.{0,0,0,0} ℒ} (p q : Nat → PureModel.Carrier M)
+private theoremₛ ps_sat_exp_m {M : Structure.{0,0,0,0} ℒ} (p q)
     {Δ : SortContext ℒ} (φ : OpenFormula ℒ Δ) :
     φ.satisfies (ps_env (M := M) q) ↔
       φ.satisfies (ps_env (M := henkinReduct (named_exp M p)) q) := by
@@ -946,9 +945,9 @@ private theorem ps_sat_exp_m {M : Structure.{0,0,0,0} ℒ} (p q : Nat → PureMo
   exact t ▸ e
 
 /-- 在有限一致上下文中消去一个可能的新自然数。 -/
-private theorem dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sat_m A)
-    (p : Nat → num_l A) (names : ∀ a n, ∃ i, n ≤ i ∧ p i = a)
-    (B : Background (liftTheory (diagram_m p))) (j : Nat) (Γ : Context Kℒ [])
+private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sat_m A)
+    (p) (names : ∀ a n, ∃ i, n ≤ i ∧ p i = a)
+    (B : Background (liftTheory (diagram_m p))) (j Γ)
     (hΓ : Derives.Consistent (liftTheory (diagram_m p)) Γ) :
     ∃ d, Derives.Consistent (liftTheory (diagram_m p)) (omega_choice_m j d :: Γ) := by
   classical
@@ -1063,7 +1062,7 @@ private theorem dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sa
     exact t hp
   · exact ⟨none, (Stage.of_insert g negative).consistent⟩
 
-private theorem diagram_names_eq_m
+private theoremₛ diagram_names_eq_m
     {A : Structure.{0,0,0,u} σ₀} {B : Structure.{0,0,0,0} σ₀}
     {p : Nat → num_l A} {q : Nat → num_l B}
     (h : ∀ n (φ : OpenFormula σ₀ (ctx_n n)), φ.satisfies (ar_env p) ↔ φ.satisfies (ar_env q))
@@ -1081,8 +1080,7 @@ private theorem diagram_names_eq_m
   exact s.symm.trans ((h n _).trans (t B q))
 
 /-- 读出自然数闭项的旧名字。回到源模型后，初等图保证两端复合互逆。 -/
-private theorem iso_of_dense_m {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Models A consequences_m)
-    (p : Nat → num_l A) (i : num_l A → Nat) (hi : ∀ a, p (i a) = a)
+private theoremₛ iso_of_dense_m {A} (hA p) (i : num_l A → Nat) (hi)
     (dense : ∀ j (Γ : Context Kℒ []), Derives.Consistent (liftTheory (diagram_m p)) Γ →
       ∃ d, Derives.Consistent (liftTheory (diagram_m p)) (omega_choice_m j d :: Γ)) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory),
@@ -1172,9 +1170,8 @@ private theorem iso_of_dense_m {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Mode
     exact hr a
 
 /-- 满足 ZFC 算术后果及反证类型饱和的给定可数数域，就是某个纯 ZFC 模型的整个内部数域。 -/
-theorem exists_omega_iso_m {A : Structure.{0,0,0,u} σ₀}
-    (hA : Theory.Models A consequences_m) (S : projection_sat_m A)
-    (p : Nat → num_l A) (i : num_l A → Nat) (hi : ∀ a, p (i a) = a) :
+theoremₛ exists_omega_iso_m {A}
+    (hA S p) (i : num_l A → Nat) (hi) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory),
       Nonempty (Str_iso A (reduct_m (PureZFCModels.models h))) := by
   classical

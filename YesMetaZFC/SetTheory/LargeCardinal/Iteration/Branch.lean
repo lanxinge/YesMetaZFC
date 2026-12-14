@@ -29,7 +29,7 @@ structure It_order_d (α T : M.Domain) : Prop where
     ∃ j, M.mem j δ ∧ Rd_entry_d j δ T ∧ (i = j ∨ M.mem i j)
 
 /-- 每个实际结点都在空序数根之上；证明也覆盖非标准长度和极限结点。 -/
-theorem It_order_d.root_l (hZF : M.Models ZF) {α T z : M.Domain} (h : It_order_d α T)
+theoremₛ It_order_d.root_l (hZF : M.Models ZF) {α T z} (h : It_order_d α T)
     (hz : ∀ x, ¬ M.mem x z) : ∀ i, M.mem i α → Rd_entry_d z i T := by
   let ρ : Env M 3 := ⟨Fin.cases α (Fin.cases z (fun _ => T)), fun _ => T⟩
   let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 3)) }
@@ -50,7 +50,7 @@ theorem It_order_d.root_l (hZF : M.Models ZF) {α T z : M.Domain} (h : It_order_
     obtain_dep ⟨k, hk, edge, _⟩ := h.cofinal i hi limit j hj
     balance [h.trans, prev]
 
-theorem it_successor_not_limit_l (hE : Extensional M) {α ξ : M.Domain} (ho : M.IsOrdinal ξ) (hs : M.SuccessorOf α ξ) : ¬ M.IsLimitOrdinal α := by
+theoremₛ it_successor_not_limit_l (hE : Extensional M) {α ξ} (ho : M.IsOrdinal ξ) (hs : M.SuccessorOf α ξ) : ¬ M.IsLimitOrdinal α := by
   intro hl
   obtain_dep ⟨j, hj, hξj⟩ := hl.2.2 ξ hs.predecessor_mem
   rcases (hs j).mp hj with hjξ | eq
@@ -62,10 +62,10 @@ variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 include hKP
 
-theorem it_order_extend_l {α ξ T k : M.Domain} (h : It_order_d α T)
+theoremₛ it_order_extend_l {α ξ T k} (h)
     (hα : M.SuccessorOf α ξ) (hk : M.mem k α) : ∃ β U, M.SuccessorOf β α ∧ It_order_d β U ∧
       ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T) := by
-  obtain ⟨β, hβ⟩ := KP.exists_successor hKP α
+  obtainₛ β, hβ := ⟪succₛ(α)⟫
   have no : ¬ M.mem α α := fun ha => h.ordinal.wellOrder.linear.irrefl α ha ha
   have sc i : M.mem i β ↔ M.mem i α ∨ i = α := (hβ i).trans
     (or_congr Iff.rfl ⟨hKP.1.eq_of_same_members i α, fun e => e ▸ fun _ => Iff.rfl⟩)
@@ -147,7 +147,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem it_linear_order_l (hKP : M.Models KP) {α : M.Domain} (ho : M.IsOrdinal α) : ∃ T, It_order_d α T ∧
+theoremₛ it_linear_order_l (hKP : M.Models KP) {α} (ho : M.IsOrdinal α) : ∃ T, It_order_d α T ∧
     (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) ∧
     ∀ i j, M.mem j α → M.SuccessorOf j i → It_pred_d T i j := by
   let φ : Delta0BinarySchema 0 := {
@@ -221,8 +221,8 @@ structure It_branch_d (α T B : M.Domain) : Prop where
 noncomputable def It_front_d (α B : M.Domain) (i j : M.Domain) : Prop :=
   M.mem i α ∧ M.mem j B ∧ (i = j ∨ M.mem i j)
 
-theorem It_branch_d.front_exists_l {α T B : M.Domain}
-    (branch : It_branch_d α T B) {i : M.Domain} (hi : M.mem i α) :
+theoremₛ It_branch_d.front_exists_l {α T B}
+    (branch : It_branch_d α T B) {i} (hi : M.mem i α) :
     ∃ j, It_front_d α B i j := by
   obtain_dep ⟨j, hj, hij⟩ := branch.cofinal i hi
   exact ⟨j, hi, hj, hij⟩
@@ -230,9 +230,9 @@ theorem It_branch_d.front_exists_l {α T B : M.Domain}
 /-! 分支前端关系具有有限定向性：两个阶段可同时提升到一个分支节点。
 这一步只使用 α 的良序和 branch 的 cofinality，为后续构造单调 stage
 sequence 提供实际的有限延拓律。 -/
-theorem It_branch_d.front_directed_l {α T B : M.Domain}
+theoremₛ It_branch_d.front_directed_l ..
     (hZF0 : M.Models ZF) (order : It_order_d α T)
-    (branch : It_branch_d α T B) :
+    (branch) :
     ∀ i j, M.mem i α → M.mem j α →
       ∃ b, It_front_d α B i b ∧ It_front_d α B j b := by
   intro i j hi hj
@@ -259,8 +259,8 @@ theorem It_branch_d.front_directed_l {α T B : M.Domain}
 
 `enum_sub` 是唯一的外部模型接口；`slot` 不作选择，只要求每个代码在
 任意下界后仍有一个更晚的编号。 -/
-theorem It_branch_d.external_front_l {α T B : M.Domain}
-    (branch : It_branch_d α T B) (enum : Nat → M.Domain)
+theoremₛ It_branch_d.external_front_l ..
+    (branch) (enum : Nat → M.Domain)
     (enum_sub : ∀ n, M.mem (enum n) α)
     (slot : ∀ j, M.mem j B → Nat → Nat)
     (replete : ∀ j hj k, k < slot j hj k ∧ enum (slot j hj k) = j) :
@@ -277,10 +277,8 @@ theorem It_branch_d.external_front_l {α T B : M.Domain}
   · exact ⟨hj.1, hBm, Or.inr (by simpa only [hcode.symm] using h)⟩
 
 /-! 以原阶段代码为参数的 front 版本；它正好对应 bookkeeping 的 hit 条件。 -/
-theorem It_branch_d.external_front_code_l {α T B : M.Domain}
-    (branch : It_branch_d α T B) (enum : Nat → M.Domain)
-    (slot : ∀ j, M.mem j B → Nat → Nat)
-    (replete : ∀ j hj k, k < slot j hj k ∧ enum (slot j hj k) = j) :
+theoremₛ It_branch_d.external_front_code_l ..
+    (branch enum slot replete) :
     ∀ c, M.mem c α → ∀ k, ∃ m, k < m ∧ It_front_d α B c (enum m) := by
   intro c hc k
   obtain_dep ⟨j, hj⟩ := branch.front_exists_l hc
@@ -295,10 +293,10 @@ theorem It_branch_d.external_front_code_l {α T B : M.Domain}
 
 /-! 当阶段代码本身有显式外部可数枚举时，前端接口可直接消费
 `Bk_countable` 的无重复 section；分支节点仍只需提供自己的 slot。 -/
-theorem It_branch_d.external_front_code_countable_l {α T B : M.Domain}
-    (branch : It_branch_d α T B)
+theoremₛ It_branch_d.external_front_code_countable_l ..
+    (branch)
     (count : Bk_countable {c : M.Domain // M.mem c α})
-    (slot : ∀ j, M.mem j B → Nat → Nat)
+    (slot)
     (replete : ∀ j hj k, k < slot j hj k ∧
       count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l
         (slot j hj k)).1 = ⟨j, branch.subset j hj⟩) :
@@ -317,9 +315,8 @@ theorem It_branch_d.external_front_code_countable_l {α T B : M.Domain}
 
 /-! 显式阶段枚举已经足够时，分支节点的重复 slot 由同一个 pairing
 自动产生，不再把 slot/replete 作为调用端参数。 -/
-theorem It_branch_d.external_front_code_auto_l {α T B : M.Domain}
-    (branch : It_branch_d α T B)
-    (count : Bk_countable {c : M.Domain // M.mem c α}) :
+theoremₛ It_branch_d.external_front_code_auto_l ..
+    (branch count) :
     ∀ c : {c : M.Domain // M.mem c α}, ∀ k,
       ∃ m, k < m ∧ It_front_d α B c.1
         ((count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l m).1).1) := by
@@ -334,7 +331,7 @@ theorem It_branch_d.external_front_code_auto_l {α T B : M.Domain}
       (count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
   balance [branch.external_front_code_countable_l]
 
-theorem It_branch_d.order_l (hKP : M.Models KP) {α T B : M.Domain}
+theoremₛ It_branch_d.order_l (hKP : M.Models KP) {α T B}
     (h : It_order_d α T) (b : It_branch_d α T B) : ∃ L, Di_order_d B L ∧
       ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T := by
   let φ : Delta0BinarySchema 1 := {

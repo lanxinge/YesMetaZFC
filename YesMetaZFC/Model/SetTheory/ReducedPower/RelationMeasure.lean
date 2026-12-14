@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A : M.Domain}
+theoremₛ Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (source : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
     (ext : Rf_ext_d I Y S) (d e p : (smdl_structure_l I (R := S) source.2.1).Domain)

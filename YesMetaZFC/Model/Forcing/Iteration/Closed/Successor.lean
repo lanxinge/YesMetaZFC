@@ -14,12 +14,12 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-private theorem chain_pull_l {C S D V F ω f} (hF : M.IsSetBijectionFromTo I F C D)
+private theoremₛ chain_pull_l {C S D V F ω f} (hF : M.IsSetBijectionFromTo I F C D)
     (hmap : ∀ c d p q, Entry_d M c p F → Entry_d M d q F → (Entry_d M p q V ↔ Entry_d M c d S))
     (hf : Chain_d I D V D ω f) : ∃ g, Chain_d I C S C ω g ∧
       ∀ i c, Entry_d M i c g ↔ ∃ p, Entry_d M i p f ∧ Entry_d M c p F := by
-  obtain_dep ⟨H, hH, hInv⟩ := ZF.exists_inverseBijectionWithPairs hZF I hF
-  obtain_dep ⟨g, hg, hGraph⟩ := ZF.exists_compositionFunction hZF I hf.1 hH.1.1
+  obtainₛ H, hH, hInv := ⟪invₛ(F)⟫ via hF
+  obtainₛ g, hg, hGraph := ⟪H ∘ f⟫ via hf.1, hH.1.1
   have edge i c : Entry_d M i c g ↔ ∃ p, Entry_d M i p f ∧ Entry_d M c p F := by
     change (M.PairMember I i c g ↔ _)
     rw [hGraph i c]
@@ -33,7 +33,7 @@ private theorem chain_pull_l {C S D V F ω f} (hF : M.IsSetBijectionFromTo I F C
 
 omit hZF in
 /-- 已压住整条后继链的旧前缀，在共同下界中按原对象精确保留。 -/
-theorem row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w f p}
+theoremₛ row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w f p}
     (h : Row_stage_d M α B R b) (hNext : Row_next_d M α B R b A T t D V)
     (L : Cond_order_d M D V D) (hT : Name_d M B T) (hω : M.IsOmega ω) (hw : Check_d M b ω w)
     (hf : Chain_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) D V D ω f)
@@ -72,10 +72,10 @@ theorem row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w f 
 
 omit hZF in
 /-- 可数闭性沿实际重编码传到已有坐标后继。 -/
-theorem row_next_closed_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w}
-    (h : Row_stage_d M α B R b) (hNext : Row_next_d M α B R b A T t D V) (hT : Name_d M B T)
+theoremₛ row_next_closed_l (hZFC) ..
+    (h hNext hT)
     (hP : Forces_d M B R B (preord_m .newest (.bound 1)) (ord_env_l M A T) b)
-    (hω : M.IsOmega ω) (hw : Check_d M b ω w)
+    (hω hw)
     (hB : Closed_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R B ω)
     (hc : Forces_d M B R B (closed_m (.bound 1) .newest (.bound 1) (.bound 2))
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b) :

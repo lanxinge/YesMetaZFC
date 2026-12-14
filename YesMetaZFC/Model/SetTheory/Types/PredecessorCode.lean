@@ -18,7 +18,7 @@ set_predicate Tf_type_local_formula_d / tf_type_local_m (Y ω δ n h D t) in M :
     (.bound 1) (.newest : Term 6), tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩]
     (Y, rowₛ[t,D,h,n,δ,ω])⟫
 
-@[simp] theorem tf_type_local_closed_l {d} (Y ω δ n h D t : Term d)
+@[simp] theoremₛ tf_type_local_closed_l {d} (Y ω δ n h D t : Term d)
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hδ : δ.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (hD : D.freeSupport = []) (ht : t.freeSupport = []) :
     (tf_type_local_m Y ω δ n h D t).FreeClosed := by balance [tf_type_local_m_freeClosed]
@@ -28,7 +28,7 @@ local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 对任意候选集合精确成立；不要求它预先属于后继秩层或已经是类型。 -/
-theorem tf_type_rank_l {d} (ρ : Env M d) (Y ω δ n h D t : Term d) {ν μ X Z c R s U : M.Domain}
+theoremₛ tf_type_rank_l .. (ρ : Env M d) (Y ω δ n h D t) {ν μ X Z c R s U}
     (hω : M.IsOmega (ω.eval ρ)) (hV : V_d Q ν X) (hW : V_d Q μ (Y.eval ρ)) (hs : M.SuccessorOf μ ν)
     (hZ : V_d Q (δ.eval ρ) Z) (hδ : M.IsLimitOrdinal (δ.eval ρ)) (hωδ : M.mem (ω.eval ρ) (δ.eval ρ))
     (hm : Smem_d Q c X R) (hn : M.mem (n.eval ρ) (ω.eval ρ)) (tuple : Fn0_d (n.eval ρ) X s)
@@ -80,11 +80,11 @@ theorem tf_type_rank_l {d} (ρ : Env M d) (Y ω δ n h D t : Term d) {ν μ X Z 
     exact ⟨sub, (read sub).mpr truth⟩⟩
 
 /-- 实际构造一份平坦元组，使同一原公式识别全部原完整类型候选。 -/
-theorem tt_predecessor_formula_l {ω δ ν μ X Y Z c R n s U D : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d Q ν X) (hW : V_d Q μ Y) (hs : M.SuccessorOf μ ν)
+theoremₛ tt_predecessor_formula_l {ω δ ν μ X Y Z c R n s U D}
+    (hω : M.IsOmega ω) (hV) (hW : V_d Q μ Y) (hs)
     (hZ : V_d Q δ Z) (hδ : M.IsLimitOrdinal δ) (hωδ : M.mem ω δ)
-    (hm : Smem_d Q c X R) (hn : M.mem n ω) (tuple : Fn0_d n X s) (point : M.mem δ X)
-    (constants : M.MemberSubset U X) (pool : Tt_pool_d Q ω n U D) (hU : M.mem U Z) :
+    (hm) (hn : M.mem n ω) (tuple : Fn0_d n X s) (point : M.mem δ X)
+    (constants) (pool : Tt_pool_d Q ω n U D) (hU) :
     ∃ h, M.IsSetFunctionFromTo K h n X ∧ Sx_graph_d Q K s h ∧ ∀ t,
       (Formula.satisfies (⟨Fin.cases t (Fin.cases D (Fin.cases h (Fin.cases n
         (Fin.cases δ (Fin.cases ω (fun _ => Y)))))), fun _ => h⟩ : Env M 7)
@@ -108,7 +108,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-private theorem st_type_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b ω)
+private theoremₛ st_type_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (hw : M.mem w b) (hv : M.mem v b) (hd : M.mem d b) (he : M.mem e b) (ht : M.mem t b)
     (hn : M.mem n ω) (hnb : M.MemberSubset n b) :
     ∃ a m G u, Sformula_d Q ω a m G u ∧ ∀ ν μ X Y Z c R c' R' δ U D s f z,
@@ -156,7 +156,7 @@ private theorem st_type_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega �
     exact ⟨⟨h, hHY⟩, hh, fun i x hi => (same i x).trans (orig i x hi), (atom ⟨h, hHY⟩ same).mpr truth⟩
 
 /-- 自动分配 ω、元数、δ、查询域与候选类型五个槽；无需外部元组图或编译证书。 -/
-theorem st_type_build_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
+theoremₛ st_type_build_l .. (hω hn) :
     ∃ v d e t a m G u, M.SuccessorOf v n ∧ M.SuccessorOf d v ∧ M.SuccessorOf e d ∧ M.SuccessorOf t e ∧
       Sformula_d Q ω a m G u ∧ ∀ ν μ X Y Z c R c' R' δ U D s f z,
       V_d Q ν X → V_d Q μ Y → M.SuccessorOf μ ν → V_d Q δ Z → M.IsLimitOrdinal δ → M.mem ω δ →

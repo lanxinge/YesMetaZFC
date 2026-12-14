@@ -29,7 +29,7 @@ open IntrinsicTheoryLine
 set_option autoImplicit false
 set_option maxRecDepth 10000
 
-theorem replacement_branch_intro
+theoremₛ replacement_branch_intro
     {T : SetTheory}
     {Γ : Context signature schema_free}
     (formula certificate parameter bodyCode firstOutputCode secondOutputCode
@@ -145,8 +145,8 @@ theorem replacement_branch_intro
     bounded_witness_closure_intro_assignment assignment _ hMatrix
   simpa only [Formula.substituteMapped_empty_freeId_eq_self] using hClosed
 
-private theorem separation_branch_condition_substituteMapped
-    (formula certificate : SetOpenTerm schema_free) :
+private theoremₛ separation_branch_condition_substituteMapped
+    (formula certificate) :
     Formula.substituteMapped
         (VariableSubstitution.empty :
           VariableSubstitution signature [] [] schema_free)
@@ -191,8 +191,8 @@ private theorem separation_branch_condition_substituteMapped
     Term.substituteMapped_weakenBound,
     Arguments.substituteMapped_weakenBound] using! hTransport
 
-private theorem replacement_branch_condition_substituteMapped
-    (formula certificate : SetOpenTerm schema_free) :
+private theoremₛ replacement_branch_condition_substituteMapped
+    (formula certificate) :
     Formula.substituteMapped
         (VariableSubstitution.empty :
           VariableSubstitution signature [] [] schema_free)
@@ -248,7 +248,7 @@ private theorem replacement_branch_condition_substituteMapped
     VariableSubstitution.freeId, Term.substituteMapped_weakenBound,
     Arguments.substituteMapped_weakenBound] using! hTransport
 
-theorem replacement_line_intro
+theoremₛ replacement_line_intro
     {T : SetTheory}
     {Γ : Context signature schema_free}
     (sequence certificates certificate parameter bodyCode
@@ -260,41 +260,9 @@ theorem replacement_line_intro
     (hCertificateCode : Γ ⊢ₘ[T]
       (certificates ·ₘ numₘ(index)) ≐ₘ
         theory_certificate_code certificate)
-    (hParameter : Γ ⊢ₘ[T] parameter ∈ₘ ωₘ)
-    (hBodyCarrier : Γ ⊢ₘ[T]
-      bodyCode ∈ₘ syntax_formula_code_set_term)
-    (hFirstOutputCarrier : Γ ⊢ₘ[T]
-      firstOutputCode ∈ₘ syntax_formula_code_set_term)
-    (hSecondOutputCarrier : Γ ⊢ₘ[T]
-      secondOutputCode ∈ₘ syntax_formula_code_set_term)
-    (hUnderOneCarrier : Γ ⊢ₘ[T]
-      underOneCode ∈ₘ syntax_formula_code_set_term)
-    (hUnderTwoCarrier : Γ ⊢ₘ[T]
-      underTwoCode ∈ₘ syntax_formula_code_set_term)
-    (hImageCarrier : Γ ⊢ₘ[T]
-      imageCode ∈ₘ syntax_formula_code_set_term)
-    (hCertificate : Γ ⊢ₘ[T]
-      certificate ≐ₘ schema_certificate_payload 2 parameter bodyCode)
-    (hBody : Γ ⊢ₘ[T]
-      formula_code_condition (Sₘ(Sₘ(parameter))) bodyCode)
-    (hFirstOutput : Γ ⊢ₘ[T]
-      formula_weaken_bound_condition
-        (Sₘ(Sₘ(parameter))) numₘ(0) bodyCode firstOutputCode)
-    (hSecondOutput : Γ ⊢ₘ[T]
-      formula_weaken_bound_condition
-        (Sₘ(Sₘ(parameter))) numₘ(1) bodyCode secondOutputCode)
-    (hUnderOne : Γ ⊢ₘ[T]
-      formula_weaken_bound_condition
-        (Sₘ(Sₘ(parameter))) numₘ(2) bodyCode underOneCode)
-    (hUnderTwo : Γ ⊢ₘ[T]
-      formula_weaken_bound_condition
-        (Sₘ(Sₘ(Sₘ(parameter)))) numₘ(2) underOneCode underTwoCode)
-    (hImage : Γ ⊢ₘ[T]
-      formula_swap_bound_condition
-        (Sₘ(Sₘ(Sₘ(Sₘ(parameter))))) numₘ(0) underTwoCode imageCode)
-    (hCore : Γ ⊢ₘ[T]
-      formula_code_condition parameter
-        (replacement_core_code firstOutputCode secondOutputCode imageCode))
+    (hParameter hBodyCarrier hFirstOutputCarrier hSecondOutputCarrier)
+    (hUnderOneCarrier hUnderTwoCarrier hImageCarrier hCertificate hBody)
+    (hFirstOutput hSecondOutput hUnderOne hUnderTwo hImage hCore)
     (hFormula : Γ ⊢ₘ[T]
       formula_code_condition numₘ(0)
         (sequence ·ₘ numₘ(index)))

@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 /-- 从塔高、上方有界 Woodin 序列和同一上方可测基数构造好壳函数。
     ρ 是原序列值域的并，由可测基数的正则性严格界在其下方。
     χ 由塔的 Woodin 性选出。原壳、有限序列空间、闭包函数和俱乐部均在塔高以下。 -/
-theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
+theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η)
     (empty : ∀ x, ¬ M.mem x o) (row : Rd_entry_d o κ η)
     (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
@@ -37,7 +37,7 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
       (∀ Y, Fs_closed_d I ω f Y → ¬ Cr_bad_shell_d I ω χ α₀ X D Y) ∧
       ∀ Y, M.mem Y C → Bh_elem_d I ω X Y ∧ M.mem ω Y ∧ M.mem χ Y ∧ M.mem α₀ Y ∧
         Fs_closed_d I ω f Y ∧ ¬ Cr_bad_shell_d I ω χ α₀ X D Y := by
-  obtain_dep ⟨L,range⟩ := ZF.exists_range_of_setFunction Z I seq.function seq.domain
+  obtainₛ L, range := ⟪ranₛ(η)⟫ via seq.function, seq.domain
   have fn : M.IsSetFunctionFromTo I η ω L := ⟨seq.function,seq.domain,fun i hi => by
     obtain_dep ⟨h,edge⟩ := (seq.domain i).mp hi
     exact ⟨h,(range h).mpr ⟨i,edge⟩,edge⟩⟩
@@ -55,7 +55,7 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
     obtain_dep ⟨i,edge⟩ := (range a).mp ha
     balance [under i]
   obtain_dep ⟨β,βm,ub⟩ := (regm.range_bounded_of_domain_mem Z I wm (fn.mono_target_l I lowL) range).exists_bound
-  obtain ⟨ρ,un⟩ := KP.exists_union kp L
+  obtainₛ ρ, un := ⟪⋃L⟫
   have oρ : M.IsOrdinal ρ := Structure.IsOrdinal.of_union kp un (fun a ha => meas.1.1.mem (lowL a ha))
   have below : M.mem ρ m := ordinal_down_l kp oρ meas.1.1 (b := β) (fun x hx => by
     obtain_dep ⟨a,ha,xa⟩ := (un x).mp hx
@@ -122,12 +122,12 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
   have αW := ZF.v_ordinal_mem_l I Z rankm αm
   have low := ZF.v_mono_l I Z rV rankm (meas.1.1.transitive.memberSubset χm)
   obtain_dep ⟨f,bij⟩ := ZFC.inaccessible_enumeration_l I CM hw wχ regχ strχ rV
-  obtain_dep ⟨g,inv,_⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ g, inv, _ := ⟪invₛ(f)⟫ via bij
   have inf : M.IsInfiniteCardinal I ω χ := ⟨regχ.isCardinal,
     ZF.exists_inclusionInjection Z I (regχ.isCardinal.1.transitive.memberSubset wχ)⟩
-  obtain ⟨V₀,ins₀⟩ := KP.exists_insert (ZF.modelsKP Z) V χ
-  obtain ⟨V₁,ins₁⟩ := KP.exists_insert (ZF.modelsKP Z) V₀ V
-  obtain_dep ⟨A,ins⟩ := KP.exists_insert (ZF.modelsKP Z) V₁ α
+  obtainₛ V₀, ins₀ := ⟪V ∪ {χ}⟫
+  obtainₛ V₁, ins₁ := ⟪V₀ ∪ {V}⟫
+  obtainₛ A, ins := ⟪V₁ ∪ {α}⟫
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf ⟨g,inv.1⟩ ins₀) ins₁) ins
   have vW := ZF.v_mem_l I Z rV rankm χm
@@ -175,13 +175,13 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
   -- 函数图界在 T×X 中，俱乐部界在 X 的幂集中。
   have wV := v_transitive_l I rankδ X xV ω wx
   have tV := ZF.v_fseq_mem_l I Z rankδ regδ.isLimitOrdinal hw wV xV space
-  obtain ⟨P₀,rect⟩ := ZF.exists_cartesianProduct Z I T X
+  obtainₛ P₀, rect := ⟪T × X⟫ using I
   have fV := v_subset_mem_l I rankδ (ZF.v_product_mem_l I Z rankδ regδ.isLimitOrdinal tV xV rect)
     (fun p hp => by
       obtain_dep ⟨a,b,pair⟩ := ff.1.1 p hp
       have edge : Rd_entry_d a b f := ⟨p,pair,hp⟩
       exact (rect p).mpr ⟨a,ff.input_mem_of_pairMember edge,b,ff.output_mem_of_pairMember edge,pair⟩)
-  obtain ⟨P₁,pow⟩ := ZF.exists_powerSet Z X
+  obtainₛ P₁, pow := ⟪𝒫(X)⟫
   have cV := v_subset_mem_l I rankδ (v_power_mem_l I rankδ regδ.isLimitOrdinal xV pow)
     (fun Y h => (pow Y).mpr (club.members Y h).1)
   -- 同一个地面 sharp 既检验坏壳，也等于原全乘积的实际顶条件判定集。

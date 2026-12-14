@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W' g : M.Domain}
+theoremₛ ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W' g}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (cover : Sc_cover_d X) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (model : Smdl_d I c C W) (elementary : Di_elementary_d I ω O A p T S)
@@ -84,7 +84,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.branch_l {ω κ K X R K' Y R' L F P J O Z A p T S q c C W d N V j : M.Domain}
+theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F P J O Z A p T S q c C W d N V j}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (hDC : Dc_d I ω) (branches : Sc_branch_d ω X) (cover : Sc_cover_d X) (power : Sc_power_d X)
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
@@ -145,7 +145,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.node_l {ω κ K X R K' Y R' L F P : M.Domain}
+theoremₛ It_local_d.node_l {ω κ K X R K' Y R' L F P}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (branches : Sc_branch_d ω X) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (cover : Sc_cover_d X)
     (small : Sh_source_d (ZF.modelsKP hZF) ω X) (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)

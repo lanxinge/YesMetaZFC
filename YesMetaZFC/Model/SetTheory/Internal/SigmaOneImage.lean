@@ -20,7 +20,7 @@ local_alias "I" => kp_pair_l k
 local_alias "J" => kp_pair_l l
 include k l ei full
 
-private theorem sb_at_image_l {ω n F r : M.Domain} (hF : Sfm_d I ω n F) {a b : N.Domain} (j : Nat) :
+private theoremₛ sb_at_image_l {ω n F r} (hF : Sfm_d I ω n F) {a b} (j : Nat) :
     Sb_at_d J j (e F) (e r) a b ↔ ∃ x y, Sb_at_d I j F r x y ∧ e x = a ∧ e y = b := by
   have op {c x y} : Sop_d I j c x y ↔ Sop_d J j (e c) (e x) (e y) :=
     YesMetaZFC.SetTheory.Internal.image_sop_l e ei full k l j c x y
@@ -43,7 +43,7 @@ private theorem sb_at_image_l {ω n F r : M.Domain} (hF : Sfm_d I ω n F) {a b :
   · rintro ⟨x, y, ⟨c, rc, h⟩, rfl, rfl⟩
     exact ⟨e c, (image_entry_iff_l e ei full (KP.exists_pair k) l.1 _ _ _).mp rc, op.mp h⟩
 
-theorem ss1_roots_image_l {ω n F T U : M.Domain} (hF : Sfm_d I ω n F) :
+theoremₛ ss1_roots_image_l {ω n F T U} (hF) :
     Ss1_roots_d I F n T U ↔ Ss1_roots_d J (e F) (e n) (e T) (e U) := by
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have pull {r : M.Domain} {i j : N.Domain} (d : Nat) := sb_at_image_l k l e ei full hF (r := r) (a := i) (b := j) d
@@ -93,7 +93,7 @@ theorem ss1_roots_image_l {ω n F T U : M.Domain} (hF : Sfm_d I ω n F) :
       · obtain_dep ⟨i₀, q₀, a₀, rfl, rfl⟩ := (pull 3).mp a
         exact .inr ⟨i₀, q₀, mem.mp hq, a₀⟩
 
-theorem image_ss1_formula_l {ω a n F r : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ image_ss1_formula_l {ω a n F r} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (h : Ss1_formula_d I ω a n F r) : Ss1_formula_d J (e ω) (e a) (e n) (e F) (e r) := by
   obtain_dep ⟨⟨code, pg, hr⟩, T, U, labels, hU⟩ := h
   exact ⟨⟨image_kpair_l e full code, by balance [Iff.mp, image_sfm_kp_l] , (image_member_l e ei full).mpr hr⟩,
@@ -111,7 +111,7 @@ local_alias "I" => kp_pair_l k
 local_alias "J" => kp_pair_l l
 include Z W ei full
 
-theorem image_ss1_formula_pull_l {ω : M.Domain} {a n F r : N.Domain}
+theoremₛ image_ss1_formula_pull_l {ω} {a n F r}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (h : Ss1_formula_d J (e ω) a n F r) :
     ∃ a₀ n₀ F₀ r₀, Ss1_formula_d I ω a₀ n₀ F₀ r₀ ∧ e a₀ = a ∧ e n₀ = n ∧ e F₀ = F ∧ e r₀ = r := by
   obtain_dep ⟨⟨code, pg, hr⟩, T, U, labels, hU⟩ := h

@@ -17,11 +17,11 @@ noncomputable def kc_nat_rows_m {n} (f g b e : Term n) : Formula 1 n :=
   kc_all_m f (kc_all_m f.weaken (kc_nat_row_m f.weaken.weaken g.weaken.weaken
     b.weaken.weaken e.weaken.weaken (.bound 1) .newest))
 
-theorem kc_nat_rows_delta_l {n} (f g b e : Term n) : (kc_nat_rows_m f g b e).IsDelta0 :=
+theoremₛ kc_nat_rows_delta_l {n} (f g b e : Term n) : (kc_nat_rows_m f g b e).IsDelta0 :=
   kc_all_delta_l (kc_all_delta_l (.imp (rd_entry0_delta_l ..) (.conj (kc_bit_delta_l ..)
     (kc_all_delta_l (.iff (kc_edge_delta_l ..) (.existsMem _ (rd_entry0_delta_l ..)))))))
 
-theorem kc_nat_rows_closed_l {n} (f g b e : Term n) (hf : f.freeSupport = [])
+theoremₛ kc_nat_rows_closed_l .. (f g b e) (hf : f.freeSupport = [])
     (hg : g.freeSupport = []) (hb : b.freeSupport = []) (he : e.freeSupport = []) :
     (kc_nat_rows_m f g b e).FreeClosed := by
   refine kc_all_closed_l _ _ hf (kc_all_closed_l _ _ (by simpa using hf)
@@ -30,8 +30,8 @@ theorem kc_nat_rows_closed_l {n} (f g b e : Term n) (hf : f.freeSupport = [])
         (by simpa using hg) (by simpa using hb) rfl rfl,?_⟩⟩)
   all_goals simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,he]
 
-theorem kc_nat_rows_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b e : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+theoremₛ kc_nat_rows_sat_l (E : Extensional M) .. (ρ : Env M n) (f g b e)
+    {ω} (ff : Fn0_d ω ω (f.eval ρ)) :
     Formula.satisfies ρ (kc_nat_rows_m f g b e) ↔ Kc_nat_rows_d ω (f.eval ρ) (g.eval ρ) (b.eval ρ) (e.eval ρ) := by
   have f₁ (i : M.Domain) : Fn0_d ω ω (f.weaken.eval (ρ.push i)) := by
     simpa only [Definitional.Term.eval_weaken] using ff
@@ -47,19 +47,18 @@ private noncomputable def kc_two_m {n} (f g b i j k : Term n) : Formula 1 n :=
   kc_all_m f (.iff (kc_edge_m f.weaken g.weaken b.weaken .newest k.weaken)
     (.disj (Formula.extensionalEq .newest i.weaken) (Formula.extensionalEq .newest j.weaken)))
 
-private theorem kc_two_delta_l {n} (f g b i j k : Term n) : (kc_two_m f g b i j k).IsDelta0 :=
+private theoremₛ kc_two_delta_l {n} (f g b i j k : Term n) : (kc_two_m f g b i j k).IsDelta0 :=
   kc_all_delta_l (.iff (kc_edge_delta_l ..) (.disj (.atom _ _ _) (.atom _ _ _)))
 
-private theorem kc_two_closed_l {n} (f g b i j k : Term n) (hf : f.freeSupport = [])
-    (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = [])
+private theoremₛ kc_two_closed_l .. (f g b i j k hf hg hb) (hi : i.freeSupport = []) (hj : j.freeSupport = [])
     (hk : k.freeSupport = []) : (kc_two_m f g b i j k).FreeClosed := by
   refine kc_all_closed_l _ _ hf ⟨kc_edge_closed_l _ _ _ _ _ (by simpa using hf) (by simpa using hg)
     (by simpa using hb) rfl (by simpa using hk),?_⟩
   exact ⟨Fin.cases rfl (Fin.cases (by simpa using hi) (fun q => Fin.elim0 q)),
     Fin.cases rfl (Fin.cases (by simpa using hj) (fun q => Fin.elim0 q))⟩
 
-private theorem kc_two_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b i j k : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+private theoremₛ kc_two_sat_l (E) .. (ρ f g b i j k)
+    {ω} (ff) :
     Formula.satisfies ρ (kc_two_m f g b i j k) ↔
       Kc_two_d ω (f.eval ρ) (g.eval ρ) (b.eval ρ) (i.eval ρ) (j.eval ρ) (k.eval ρ) := by
   simp only [kc_two_m,kc_all_sat_l ρ _ _ ff,Formula.satisfies_iff_iff,kc_edge_sat_l E,
@@ -77,13 +76,11 @@ noncomputable def kc_pair_row_m {n} (f g b e p q k : Term n) : Formula 1 n :=
     (.conj (rd_entry0_m q.weaken.weaken .newest e.weaken.weaken)
       (kc_pair_cells_m f.weaken.weaken g.weaken.weaken b.weaken.weaken (.bound 1) .newest k.weaken.weaken))))
 
-theorem kc_pair_row_delta_l {n} (f g b e p q k : Term n) : (kc_pair_row_m f g b e p q k).IsDelta0 :=
+theoremₛ kc_pair_row_delta_l {n} (f g b e p q k : Term n) : (kc_pair_row_m f g b e p q k).IsDelta0 :=
   kc_some_delta_l (kc_some_delta_l (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (kc_some_delta_l (kc_some_delta_l (.conj (kc_two_delta_l ..) (.conj (kc_two_delta_l ..) (kc_two_delta_l ..))))))))
 
-private theorem kc_pair_cells_closed_l {n} (f g b i j k : Term n) (hf : f.freeSupport = [])
-    (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hi : i.freeSupport = [])
-    (hj : j.freeSupport = []) (hk : k.freeSupport = []) : (kc_pair_cells_m f g b i j k).FreeClosed := by
+private theoremₛ kc_pair_cells_closed_l .. (f g b i j k hf hg hb hi hj hk) : (kc_pair_cells_m f g b i j k).FreeClosed := by
   refine kc_some_closed_l _ _ hf (kc_some_closed_l _ _ (by simpa using hf) ⟨?_,?_,?_⟩)
   · exact kc_two_closed_l _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
       (by simpa using hi) (by simpa using hi) rfl
@@ -92,17 +89,16 @@ private theorem kc_pair_cells_closed_l {n} (f g b i j k : Term n) (hf : f.freeSu
   · exact kc_two_closed_l _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
       rfl rfl (by simpa using hk)
 
-theorem kc_pair_row_closed_l {n} (f g b e p q k : Term n) (hf : f.freeSupport = [])
-    (hg : g.freeSupport = []) (hb : b.freeSupport = []) (he : e.freeSupport = []) (hp : p.freeSupport = [])
-    (hq : q.freeSupport = []) (hk : k.freeSupport = []) : (kc_pair_row_m f g b e p q k).FreeClosed := by
+theoremₛ kc_pair_row_closed_l .. (f g b e p q k hf hg hb he) (hp : p.freeSupport = [])
+    (hq : q.freeSupport = []) (hk) : (kc_pair_row_m f g b e p q k).FreeClosed := by
   refine kc_some_closed_l _ _ hf (kc_some_closed_l _ _ (by simpa using hf) ⟨?_,?_,?_⟩)
   · simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,he,hp]
   · simp -implicitDefEqProofs [rd_entry0_m,kpair0_m,pair0_m,Definitional.Formula.FreeClosed,he,hq]
   · exact kc_pair_cells_closed_l _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
       rfl rfl (by simpa using hk)
 
-private theorem kc_pair_cells_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b i j k : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+private theoremₛ kc_pair_cells_sat_l (E) .. (ρ f g b i j k)
+    {ω} (ff) :
     Formula.satisfies ρ (kc_pair_cells_m f g b i j k) ↔
       ∃ s, M.mem s ω ∧ ∃ t, M.mem t ω ∧
         Kc_two_d ω (f.eval ρ) (g.eval ρ) (b.eval ρ) (i.eval ρ) (i.eval ρ) s ∧
@@ -116,8 +112,8 @@ private theorem kc_pair_cells_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g 
     kc_two_sat_l E _ _ _ _ _ _ _ (fw' _ _),Definitional.Term.eval_newest,Definitional.Term.eval_weaken]
   rfl
 
-theorem kc_pair_row_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b e p q k : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+theoremₛ kc_pair_row_sat_l (E) .. (ρ f g b e p q k)
+    {ω} (ff) :
     Formula.satisfies ρ (kc_pair_row_m f g b e p q k) ↔
       Kc_pair_row_d ω (f.eval ρ) (g.eval ρ) (b.eval ρ) (e.eval ρ) (p.eval ρ) (q.eval ρ) (k.eval ρ) := by
   have fw (x : M.Domain) : Fn0_d ω ω (f.weaken.eval (ρ.push x)) := by
@@ -157,13 +153,13 @@ private noncomputable def kc_real_from_graph_m {n} (f g b r e z : Term n) : Form
 private noncomputable def kc_real_rows_m {n} (f g b r e z : Term n) : Formula 1 n :=
   .conj (kc_real_to_graph_m f g b r e z) (kc_real_from_graph_m f g b r e z)
 
-private theorem kc_real_rows_delta_l {n} (f g b r e z : Term n) : (kc_real_rows_m f g b r e z).IsDelta0 :=
+private theoremₛ kc_real_rows_delta_l {n} (f g b r e z : Term n) : (kc_real_rows_m f g b r e z).IsDelta0 :=
   .conj (kc_all_delta_l (.imp (kc_edge_delta_l ..)
       (kc_some_delta_l (kc_some_delta_l (.conj (rd_entry0_delta_l ..) (kc_pair_row_delta_l ..))))))
     (kc_all_delta_l (kc_all_delta_l (.imp (rd_entry0_delta_l ..)
       (kc_some_delta_l (.conj (kc_edge_delta_l ..) (kc_pair_row_delta_l ..))))))
 
-private theorem kc_real_rows_closed_l {n} (f g b r e z : Term n) (hf : f.freeSupport = [])
+private theoremₛ kc_real_rows_closed_l .. (f g b r e z) (hf : f.freeSupport = [])
     (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hr : r.freeSupport = [])
     (he : e.freeSupport = []) (hz : z.freeSupport = []) : (kc_real_rows_m f g b r e z).FreeClosed := by
   refine ⟨kc_all_closed_l _ _ hf ⟨kc_edge_closed_l _ _ _ _ _ (by simpa using hf)
@@ -179,8 +175,8 @@ private theorem kc_real_rows_closed_l {n} (f g b r e z : Term n) (hf : f.freeSup
       kc_pair_row_closed_l _ _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
         (by simpa using he) rfl rfl rfl⟩
 
-private theorem kc_real_rows_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b r e z : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+private theoremₛ kc_real_rows_sat_l (E : Extensional M) .. (ρ : Env M n) (f g b r e z)
+    {ω} (ff : Fn0_d ω ω (f.eval ρ)) :
     Formula.satisfies ρ (kc_real_rows_m f g b r e z) ↔
       Kc_real_rows_d ω (z.eval ρ) (f.eval ρ) (g.eval ρ) (b.eval ρ) (r.eval ρ) (e.eval ρ) := by
   have f₁ (i : M.Domain) : Fn0_d ω ω (f.weaken.eval (ρ.push i)) := by
@@ -206,7 +202,7 @@ noncomputable def kc_pred_t : Rt_form_m 3 :=
       (.bounded kc_real_point_m (kc_point_closed_l _ rfl (kc_real_rows_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl))
         (kc_point_delta_l _ (kc_real_rows_delta_l ..))))))
 
-private theorem kc_pred_sat_l (E : Extensional M) {ω z A B f g b : M.Domain} (ff : Fn0_d ω ω f)
+private theoremₛ kc_pred_sat_l (E) {ω z A B f g b} (ff : Fn0_d ω ω f)
     (hz : ∀ x, ¬ M.mem x z) (zw : M.mem z ω) :
     Rt_truth_d A B kc_pred_t (fun i => [f,g,b].get i) ↔
       ∃ r, M.mem r B ∧ M.mem r A ∧ ∃ e, M.mem e B ∧ Kc_nat_rows_d ω f g b e ∧ Kc_real_rows_d ω z f g b r e := by
@@ -224,8 +220,8 @@ private theorem kc_pred_sat_l (E : Extensional M) {ω z A B f g b : M.Domain} (f
     exists_congr fun e => and_congr_right fun _ => and_congr (nat r e) (graph r e)
 
 /-- A 的实数模板与坍塌后的对象满足 A 完全等价。 -/
-theorem kc_pred_truth_l (Z : M.Models ZF) {ω z A B f g b D T F x : M.Domain} (hw : M.IsOmega ω)
-    (ff : Fn0_d ω ω f) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω)
+theoremₛ kc_pred_truth_l (Z : M.Models ZF) {ω z A B f g b D T F x} (hw : M.IsOmega ω)
+    (ff : Fn0_d ω ω f) (hz : ∀ t, ¬ M.mem t z) (zw)
     (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r) (sub : M.MemberSubset A B)
     (cert : Kc_iso_d ω z f g b D T F x) :
     Rt_truth_d A B kc_pred_t (fun i => [f,g,b].get i) ↔ M.mem x A := by

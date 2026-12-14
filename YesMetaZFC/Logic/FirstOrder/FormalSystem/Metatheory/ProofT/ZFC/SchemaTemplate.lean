@@ -63,20 +63,20 @@ noncomputable def three (first second third : Tree) : Fin 3 → Tree :=
   fun i => if i.val = 0 then first else if i.val = 1 then second else third
 
 /-- 与实际模式定义的对应是任意参数数目的语法等式，不依赖样例计算。 -/
-theorem separation_core {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ separation_core {n} (schema : Project.UnarySchema n) :
     build .separation (one (ProjectEncode.formula
       (schema.code.erase.rename BoundEmbedding.unaryUnderTwo))) =
       ProjectEncode.formula (Axioms.Schema.separationCore schema) := by
   rfl
 
-theorem collection_core {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ collection_core {n} (schema : Project.BinarySchema n) :
     build .collection (two
       (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderOne))
       (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderTwo))) =
       ProjectEncode.formula (Axioms.Schema.collectionCore schema) := by
   rfl
 
-theorem replacement_core {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ replacement_core .. (schema) :
     build .replacement (three
       (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.firstOutput))
       (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.secondOutput))
@@ -105,12 +105,12 @@ noncomputable def renameInputs (kind : Kind) (n : Nat) (input : Tree) : Option (
 noncomputable def run (kind : Kind) (n : Nat) (input : Tree) : Option Tree :=
   (renameInputs kind n input).map (build kind)
 
-theorem run_eq_some_iff (kind : Kind) (n : Nat) (input output : Tree) :
+theoremₛ run_eq_some_iff (kind : Kind) (n : Nat) (input output : Tree) :
     run kind n input = some output ↔
       ∃ inputs, renameInputs kind n input = some inputs ∧ build kind inputs = output := by
   exact Option.map_eq_some_iff
 
-theorem run_separation {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ run_separation .. (schema) :
     run .separation n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.separationCore schema)) := by
   dsimp only [run, renameInputs, Bind.bind]
@@ -119,7 +119,7 @@ theorem run_separation {n : Nat} (schema : Project.UnarySchema n) :
   rw [h]
   exact congrArg some (separation_core schema)
 
-theorem run_collection {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ run_collection .. (schema) :
     run .collection n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.collectionCore schema)) := by
   dsimp only [run, renameInputs, Bind.bind]
@@ -132,7 +132,7 @@ theorem run_collection {n : Nat} (schema : Project.BinarySchema n) :
   rw [h]
   exact congrArg some (collection_core schema)
 
-theorem run_replacement {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ run_replacement .. (schema) :
     run .replacement n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.replacementCore schema)) := by
   dsimp only [run, renameInputs, Bind.bind]
@@ -149,7 +149,7 @@ theorem run_replacement {n : Nat} (schema : Project.BinarySchema n) :
   rw [h]
   exact congrArg some (replacement_core schema)
 
-private theorem site_none (site : SchemaRename.Site) (n : Nat) (input : Tree)
+private theoremₛ site_none (site : SchemaRename.Site) (n input)
     (h : SchemaBody.check (site.sourceDepth n) input = false) :
     SchemaRename.run (site.targetDepth n) (site.table n) input = none := by
   have hSome := site.run_isSome n input
@@ -160,7 +160,7 @@ private theorem site_none (site : SchemaRename.Site) (n : Nat) (input : Tree)
     contradiction
 
 /-- 装配步骤不修复非法正文，也不引入新的接受条件；源作用域保持精确。 -/
-theorem run_isSome (kind : Kind) (n : Nat) (input : Tree) :
+theoremₛ run_isSome (kind n input) :
     (run kind n input).isSome = SchemaBody.check (kind.sourceDepth n) input := by
   cases kind with
   | separation =>

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Atomic.Equivalence
 import YesMetaZFC.SetTheory.CumulativeSelection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全局力迫等号类的规范名称构造式
 
@@ -26,19 +26,19 @@ noncomputable def norm_env_l (B R z t : M.Domain) : Env M 4 :=
 noncomputable def norm_args_l {n} (B R z t : Term n) (i : Fin 4) : Term n :=
   match i.val with | 0 => t | 1 => z | 2 => R | _ => B
 
-@[simp] private theorem norm_args_closed_l {n} (B R z t : Term n) (i : Fin 4)
+@[simp] private theoremₛ norm_args_closed_l {n} (B R z t : Term n) (i : Fin 4)
     (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (ht : t.freeSupport = []) :
     (norm_args_l B R z t i).freeSupport = [] := by
   unfold norm_args_l
   split <;> assumption
 
-theorem norm_pred_sat_l (hE : Extensional M) (ρ : Env M 4) (s) :
+theoremₛ norm_pred_sat_l (hE : Extensional M) (ρ : Env M 4) s :
     norm_pred_s.denote ρ s ↔ Name_d M (ρ.bound 3) s ∧ All_eq_d M (ρ.bound 3) (ρ.bound 2) (ρ.bound 1) s (ρ.bound 0) := by
   simp only [schema_eval, norm_pred_s, Formula.satisfies_conj_iff, name_sat_l M hE, all_eq_sat_l M hE]
   rfl
 
-private theorem norm_min_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+private theoremₛ norm_min_sat_l (I : kpair_convention_l.Interpretation M) (hE) {n}
     (ρ : Env M n) (B R z t α S : Term n) :
     Formula.satisfies ρ (v_min_m kpair_convention_l norm_pred_s (norm_args_l B R z t) α S) ↔
       V_min_d I norm_pred_s (norm_env_l M (B.eval ρ) (R.eval ρ) (z.eval ρ) (t.eval ρ)) (α.eval ρ) (S.eval ρ) := by
@@ -52,9 +52,8 @@ variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Norm_name_d / norm_name_m (B R z t q) in M using I :=
   ⟪∃ α S, norm_min_sat_l(B, R, z, t, α, S) ∧ Formula.satisfies_isUnion_iff(q, S)⟫
 
-@[simp] theorem norm_name_closed_l {n} (B R z t q : Term n)
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (ht : t.freeSupport = []) (hq : q.freeSupport = []) : (norm_name_m B R z t q).FreeClosed := by
+@[simp] theoremₛ norm_name_closed_l .. (B R z t q : Term n)
+    (hB hR hz ht) (hq : q.freeSupport = []) : (norm_name_m B R z t q).FreeClosed := by
   balance [norm_name_m_freeClosed]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -70,7 +69,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem norm_name_l (hZF : M.Models ZF) {t q} (ht : Name_d M B t)
+theoremₛ norm_name_l (hZF : M.Models ZF) {t q} (ht : Name_d M B t)
     (h : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q) :
     Name_d M B q ∧ All_eq_d M B R z q t := by
   obtain_dep ⟨α, S, ⟨_, _, hn, hS, _⟩, hU⟩ := h
@@ -90,7 +89,7 @@ theorem norm_name_l (hZF : M.Models ZF) {t q} (ht : Name_d M B t)
       ((eq_force_unfold_l M hZF (names s hs).1 ht).mp ((names s hs).2 p hp hz)).2.2 a b hab r hr hrb
     exact_pack ⟨v, d, c, hv, (entry_union_l M hU d c).mpr ⟨s, hs, hdc⟩, hvc, he⟩
 
-theorem norm_name_unique_l (hZF : M.Models ZF) {t q r}
+theoremₛ norm_name_unique_l (hZF) {t q r}
     (hq : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q)
     (hr : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t r) : q = r := by
   obtain_dep ⟨α, S, hS, hq⟩ := hq
@@ -100,8 +99,8 @@ theorem norm_name_unique_l (hZF : M.Models ZF) {t q r}
   exact hq.eq hZF.1 hr
 
 /-- 全局被迫相等的输入名称具有完全相同的规范构造关系。 -/
-theorem norm_name_class_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t}
-    (hs : Name_d M B s) (ht : Name_d M B t) (hst : All_eq_d M B R z s t) (q) :
+theoremₛ norm_name_class_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t}
+    (hs : Name_d M B s) (ht : Name_d M B t) (hst : All_eq_d M B R z s t) q :
     Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z s q ↔
       Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q := by
   have hc x : norm_pred_s.denote (norm_env_l M B R z s) x ↔ norm_pred_s.denote (norm_env_l M B R z t) x := by
@@ -113,22 +112,22 @@ theorem norm_name_class_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t}
   exact exists_congr fun α => exists_congr fun S => and_congr_left fun _ => v_min_congr_l _ hc α S
 
 /-- 一次给出规范名称、规范幂等证书和与输入的全局等号；只需原 ZF。 -/
-theorem norm_name_exists_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {t} (ht : Name_d M B t) :
+theoremₛ norm_name_exists_l (O hZF) .. (ht) :
     ∃ q, Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t q ∧
       Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z q q ∧
       Name_d M B q ∧ All_eq_d M B R z q t := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨α, S, hS⟩ := ZF.v_min_exists_l I hZF norm_pred_s (norm_env_l M B R z t)
     ⟨t, (norm_pred_sat_l M hZF.1 _ t).mpr ⟨ht, fun p hp _ => eq_force_refl_l O hZF hp ht⟩⟩
-  obtain_dep ⟨q, hq⟩ := KP.exists_union (ZF.modelsKP hZF) S
+  obtainₛ q, hq := ⟪⋃S⟫
   have hn : Norm_name_d M I B R z t q := ⟨α, S, hS, hq⟩
   obtain_dep ⟨hqN, he⟩ := norm_name_l hZF ht hn
   exact ⟨q, hn, by balance [Iff.mpr, norm_name_class_l] , hqN, he⟩
 
-theorem norm_name_congr_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t q r}
-    (hs : Name_d M B s) (ht : Name_d M B t) (hst : All_eq_d M B R z s t)
+theoremₛ norm_name_congr_l (O hZF) {s t q r}
+    (hs ht hst)
     (hq : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z s q)
-    (hr : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t r) : q = r := by
+    (hr) : q = r := by
   balance [norm_name_unique_l, Iff.mp, norm_name_class_l]
 
 end YesMetaZFC.Model.Forcing.Internal

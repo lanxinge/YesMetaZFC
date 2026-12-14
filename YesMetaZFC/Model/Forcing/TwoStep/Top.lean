@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 后继阶段的顶名称
 
@@ -23,7 +23,7 @@ noncomputable def top_env_l (A T t : M.Domain) : Env M 3 := (ord_env_l M A T).pu
 
 include O hZF
 
-theorem forced_top_l {t p} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d M B t)
+theoremₛ forced_top_l {t p} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d M B t)
     (hp : M.mem p B) (hz : p ≠ z)
     (h : Forces_d M B R z (top_m (.bound 1) (.bound 2) .newest) (top_env_l A T t) p) :
     Mem_force_d M B R z p t A ∧
@@ -41,7 +41,7 @@ theorem forced_top_l {t p} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d 
   balance [Iff.mp _ h, force_rel_at_l, hZF.1]
 
 /-- 先在整个首阶段锥下传递顶名称性质，再取得二步最大条件。 -/
-theorem two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT : Name_d M B T)
+theoremₛ two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT)
     {t} (ht : M.mem t W) (hb : b ≠ z)
     (hf : Forces_d M B R z (top_m (.bound 1) (.bound 2) .newest) (top_env_l A T t) b) :
     ∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S := by
@@ -61,10 +61,10 @@ theorem two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT : Name_d M B T)
   exact (two_step_le_l h hy hxC hyps hx).mpr ⟨hp, (top hp).2 s ⟨W, hs, h.closed⟩ hm⟩
 
 /-- 名称库由条件集名称与顶名称唯一确定，并对混合闭合；后继同时给出实际最大条件。 -/
-theorem two_step_pointed_l {t} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d M B t)
+theoremₛ two_step_pointed_l .. (hA hT) (ht : Name_d M B t)
     (hb : M.mem b B) (hz : b ≠ z)
     (hP : Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) b)
-    (hf : Forces_d M B R z (top_m (.bound 1) (.bound 2) .newest) (top_env_l A T t) b) :
+    (hf) :
     ∃ W C S, Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C ∧ Name_pool_d M B A t W ∧
       ∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S := by
   obtain ⟨W, hW⟩ := name_pool_exists_l M hZF hA ht

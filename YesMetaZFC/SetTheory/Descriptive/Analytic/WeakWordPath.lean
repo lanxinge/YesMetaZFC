@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 弱模型中有限词下降列的实际并图 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -8,9 +8,9 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同一个函数图的两个有类型的限制按定义域包含关系排列。 -/
-theorem aw_prefix_mono_l (ext : Extensional M)
-    {A B X f s t : M.Domain} (ff : Fn0_d A X f) (fs : Fn0_d B X s)
-    {C : M.Domain} (ft : Fn0_d C X t)
+theoremₛ aw_prefix_mono_l (ext : Extensional M)
+    {A B X f s t} (ff : Fn0_d A X f) (fs : Fn0_d B X s)
+    {C} (ft : Fn0_d C X t)
     (sf : M.MemberSubset s f) (tf : M.MemberSubset t f) (BC : M.MemberSubset B C) :
     M.MemberSubset s t := by
   intro p ps
@@ -26,16 +26,10 @@ private set_predicate Aw_prefix_pair_d / aw_prefix_pair_m (A X p) in M :=
   ⟪∃ i ∈ A, ∃ x ∈ X, kpair0_sat_l(p,i,x)⟫
 
 /-- 从实际函数图分离出给定子定义域上的实际限制。 -/
-theorem aw_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {A B X f : M.Domain} (ff : Fn0_d A X f) (BA : M.MemberSubset B A) :
+theoremₛ aw_prefix_l (ext) (sep : Sep0_schema_d M)
+    {A B X f} (ff) (BA : M.MemberSubset B A) :
     ∃ s, Fn0_d B X s ∧ M.MemberSubset s f := by
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => X),fun _ => X⟩
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ aw_prefix_pair_m (.bound 1) (.bound 2) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
-  obtain_dep ⟨s,hs⟩ := sep φ ρ f
-  have read p : M.mem p s ↔ M.mem p f ∧ Aw_prefix_pair_d B X p :=
-    (hs p).trans (and_congr_right fun _ => readₛ aw_prefix_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) .newest)
+  obtainₛ s, read := ⟪p ∈ f | ∃ i ∈ B, ∃ x ∈ X, kpair0_sat_l(p, i, x)⟫ via₀ sep
   have sub p hp := ((read p).mp hp).1
   refine ⟨s,⟨fun p hp => ((read p).mp hp).2,?_,?_⟩,sub⟩
   · intro i hi
@@ -50,24 +44,19 @@ private set_predicate Aw_path_at_d / aw_path_at_m (ω X T H j) in M :=
     ∀ i ∈ j, ∀ s ∈ T, rd_entry0_sat_l(i,s,H) → s ⊆ t⟫
 
 /-- 实际逐项延长列在第 j 项的定义域包含 j，并且较早的词包含于该项。 -/
-theorem aw_path_length_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {ω X T H : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
+theoremₛ aw_path_length_l (ext sep)
+    {ω X T H} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
     (path : Fn0_d ω T H)
     (next : ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H → Tb_step_d ω X s t) :
     ∀ j t, Rd_entry_d j t H →
       (∀ n, M.mem n ω → Fn0_d n X t → M.MemberSubset j n) ∧
       ∀ i s, M.mem i j → Rd_entry_d i s H → M.MemberSubset s t := by
-  let ρ : Env M 4 := ⟨fun i => [ω,X,T,H].get i,fun _ => ω⟩
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ aw_path_at_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.conj
-      (.forallMem _ (.imp (fn0_delta_l ..) (.atom _ _ _)))
-      (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.atom _ _ _)))))) }
-  have read j : φ.toUnarySchema.denote ρ j ↔ Aw_path_at_d ω X T H j := readₛ aw_path_at_sat_l ext (ρ.push j) ..
   have all : ∀ j, M.mem j ω → Aw_path_at_d ω X T H j := by
     apply hw.induction (fun j => Aw_path_at_d ω X T H j)
-    · obtain_dep ⟨D,hD⟩ := sep φ ρ ω
-      exact ⟨D,fun j => (hD j).trans (and_congr_right fun _ => read j)⟩
+    · obtainₛ D, hD := ⟪j ∈ ω |
+        ∀ t ∈ T, rd_entry0_sat_l(j, t, H) → (∀ n ∈ ω, Fn0_d(n, X, t) → j ⊆ n) ∧
+          ∀ i ∈ j, ∀ s ∈ T, rd_entry0_sat_l(i, s, H) → s ⊆ t⟫ via₀ sep
+      exact ⟨D,hD⟩
     · intro z zero t ht zt
       exact ⟨fun _ _ _ p hp => (zero p hp).elim,fun i is iz _ => (zero i is).elim⟩
     · intro i iw ih j ij t ht jt
@@ -100,21 +89,16 @@ private set_predicate Aw_used_d / aw_used_m (ω T H p) in M :=
 
 /-- 逐项延长列的全部边在旧乘积上分离成一个实际函数图。
     原列允许从任意内部有限长度开始。 -/
-theorem aw_path_union_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {ω X T H P : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
+theoremₛ aw_path_union_l (ext sep)
+    {ω X T H P} (hw ord)
     (square : ∀ p, M.mem p P ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x X ∧ KPair_d M p i x)
     (word : ∀ t, M.mem t T → ∃ n, M.mem n ω ∧ Fn0_d n X t)
-    (path : Fn0_d ω T H)
-    (next : ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H → Tb_step_d ω X s t) :
+    (path next) :
     ∃ f, Fn0_d ω X f ∧ ∀ p, M.mem p f ↔ ∃ n t, Rd_entry_d n t H ∧ M.mem p t := by
   have cols := aw_path_length_l ext sep hw ord path next
-  let ρ : Env M 3 := ⟨fun i => [ω,T,H].get i,fun _ => H⟩
-  let φ : Delta0UnarySchema 3 := {
-    code := closedₛ aw_used_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _))) }
-  obtain_dep ⟨f,hf⟩ := sep φ ρ P
+  obtainₛ f, hf := ⟪p ∈ P | ∃ n ∈ ω, ∃ t ∈ T, rd_entry0_sat_l(n, t, H) ∧ p ∈ t⟫ via₀ sep
   have read p : M.mem p f ↔ ∃ n t, Rd_entry_d n t H ∧ M.mem p t := by
-    refine (hf p).trans ((and_congr_right fun _ => readₛ aw_used_sat_l ext (ρ.push p) ..).trans ⟨?_,?_⟩)
+    refine (hf p).trans ⟨?_,?_⟩
     · rintro ⟨_,n,_,t,_,nt,pt⟩
       exact ⟨n,t,nt,pt⟩
     · rintro ⟨n,t,nt,pt⟩

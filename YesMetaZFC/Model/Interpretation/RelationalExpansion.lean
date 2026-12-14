@@ -25,7 +25,7 @@ noncomputable def expansion {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
   relation symbol args := (I.relation symbol).satisfies (templateEnv (mapValues I args))
 
 /-- 上述实际构造实现全部函数和关系的定义图。 -/
-theorem expansion_realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+theoremₛ expansion_realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     (h : Functional I M) : Realizes (expansion h) where
   function symbol args output := by
     obtain ⟨hExists, hUnique⟩ := Classical.choose_spec (h symbol args)
@@ -40,8 +40,8 @@ noncomputable def theory (I : Interpretation σ τ) (T : Theory σ) : Theory τ 
   fun target => ∃ source, T source ∧ target = sentence I source
 
 /-- 全部翻译公理为真当且仅当源扩张满足原理论。 -/
-theorem models_iff {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (h : Functional I M) (T : Theory σ) :
+theoremₛ models_iff ..
+    (h) (T : Theory σ) :
     Theory.Models M (theory I T) ↔ Theory.Models (expansion h).model T := by
   constructor
   · intro hModels source hSource
@@ -52,8 +52,8 @@ theorem models_iff {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     balance [Iff.mpr, sentence_correct, expansion_realizes, hModels]
 
 /-- 任意普通源 Hilbert 推导在满足翻译公理的目标模型中成立。 -/
-theorem derives_sound {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (h : Functional I M) {T : Theory σ} {input : Sentence σ}
+theoremₛ derives_sound {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+    (h) {T : Theory σ} {input : Sentence σ}
     (hDerives : Derives T [] input) (hModels : Theory.Models M (theory I T)) :
     (sentence I input).TrueIn M :=
   (sentence_correct (expansion h) (expansion_realizes h) input).mpr

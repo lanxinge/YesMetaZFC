@@ -12,14 +12,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include Z ZN ei ef in
-theorem rq_fn_image_l (D X f : M.Domain) : Fn0_d D X f ↔ Fn0_d (e D) (e X) (e f) := by
+theoremₛ rq_fn_image_l (D X f : M.Domain) : Fn0_d D X f ↔ Fn0_d (e D) (e X) (e f) := by
   let ξ : Env M 3 := ⟨fun i => [D,X,f].get i,fun _ => f⟩
   exact (fn0_sat_l Z.1 ξ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((delta0_image_l e ei ef (fn0_delta_l ..) ξ).trans (fn0_sat_l ZN.1 _ _ _ _))
 
 include Z ZN ei ef in
 /-- 内部有限维数上的全部实际支撑都来自原地面。 -/
-theorem rq_words_image_l {ω n P X : M.Domain}
+theoremₛ rq_words_image_l {ω n P X}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (nw : M.mem n ω) (xx : Rq_words_d n P X) :
     Rq_words_d (e n) (e P) (e X) := by
   intro v
@@ -36,7 +36,7 @@ theorem rq_words_image_l {ω n P X : M.Domain}
 
 include Z ZN ei ef in
 /-- 同一对坐标的实际配对图在旧图之间双向绝对。 -/
-theorem rq_zip_image_l {s v q : M.Domain} (fs : M.IsSetRelation I s)
+theoremₛ rq_zip_image_l {s v q} (fs : M.IsSetRelation I s)
     (fv : M.IsSetRelation I v) (fq : M.IsSetRelation I q) :
     Td_zip_d s v q ↔ Td_zip_d (e s) (e v) (e q) := by
   have en := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZN.1
@@ -73,19 +73,14 @@ theorem rq_zip_image_l {s v q : M.Domain} (fs : M.IsSetRelation I s)
 
 include Z in
 /-- 原树在一个有限真实词上的截面由分离给出。 -/
-theorem rq_tag_section_l (n Q X T s : M.Domain) : ∃ E, Td_tag_section_d n Q X T s E := by
-  let ρ : Env M 4 := ⟨fun i => [s,T,n,Q].get i,fun _ => s⟩
-  let φ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 2)
-    (.conj (fn0_m (.bound 4) (.bound 5) .newest) (td_zip_m (.bound 2) (.bound 1) .newest)))}
-  obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ X
-  refine ⟨E,fun v => (sep v).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
-  rfl
+theoremₛ rq_tag_section_l (n Q X T s : M.Domain) : ∃ E, Td_tag_section_d n Q X T s E := by
+  obtainₛ E, sep := ⟪v ∈ X | ∃ y ∈ T, Fn0_d(n, Q, y) ∧ Td_zip_d(s, v, y)⟫
+  exact ⟨E,sep⟩
 
 include Z ZN ei ef in
 /-- 截面只量化原树节点和固定维数的支撑，故提升的截面恰是原截面的像。 -/
-theorem rq_tag_section_image_l {n P X Q T s E : M.Domain}
-    (fs : M.IsSetRelation I s) (xx : Rq_words_d n P X) (sec : Td_tag_section_d n Q X T s E) :
+theoremₛ rq_tag_section_image_l {n P X Q T s E}
+    (fs xx) (sec : Td_tag_section_d n Q X T s E) :
     Td_tag_section_d (e n) (e Q) (e X) (e T) (e s) (e E) := by
   let kp := ZF.modelsKP Z
   intro v
@@ -106,8 +101,8 @@ theorem rq_tag_section_image_l {n P X Q T s E : M.Domain}
 
 include Z ZN ei ef in
 /-- 指定有限词上的集中性由原截面上的测度判定双向给出。 -/
-theorem rq_concentrates_image_l {n P X Q T s U : M.Domain} {U' : N.Domain}
-    (fs : M.IsSetRelation I s) (xx : Rq_words_d n P X) (u : FilterZF.IsFilter_d (ℳ := M) X U)
+theoremₛ rq_concentrates_image_l {n P X Q T s U} {U'}
+    (fs xx) (u : FilterZF.IsFilter_d (ℳ := M) X U)
     (base : ∀ C, N.mem C U' ↔ N.MemberSubset C (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) C) :
     (∃ E, M.mem E U ∧ Td_tag_section_d n Q X T s E) ↔
       ∃ E, N.mem E U' ∧ Td_tag_section_d (e n) (e Q) (e X) (e T) (e s) E := by
@@ -121,7 +116,7 @@ theorem rq_concentrates_image_l {n P X Q T s U : M.Domain} {U' : N.Domain}
 
 include Z ZN ei ef in
 /-- 实际前缀图在扩张中仍读取精确的同一前缀。 -/
-theorem rq_prefix_law_image_l {X Y t : M.Domain}
+theoremₛ rq_prefix_law_image_l {X Y t}
     (ft : Fn0_d Y X t)
     (law : ∀ a b, Rd_entry_d a b t ↔ M.mem a Y ∧ M.mem b X ∧ M.MemberSubset b a) :
     ∀ a b, Rd_entry_d a b (e t) ↔ N.mem a (e Y) ∧ N.mem b (e X) ∧ N.MemberSubset b a := by
@@ -142,10 +137,10 @@ theorem rq_prefix_law_image_l {X Y t : M.Domain}
 
 include Z ZN ei ef in
 /-- 原有限支撑上的协调检验等价于提升池在同一前缀图上的协调检验。 -/
-theorem rq_project_image_l {ω P n m X Y U V : M.Domain} {U' V' : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (nw : M.mem n ω) (mw : M.mem m ω)
-    (nm : M.MemberSubset n m) (xx : Rq_words_d n P X) (yy : Rq_words_d m P Y)
-    (u : FilterZF.IsFilter_d (ℳ := M) X U) (v : FilterZF.IsFilter_d (ℳ := M) Y V)
+theoremₛ rq_project_image_l {ω P n m X Y U V} {U' V'}
+    (hw hw' nw) (mw : M.mem m ω)
+    (nm : M.MemberSubset n m) (xx) (yy : Rq_words_d m P Y)
+    (u) (v : FilterZF.IsFilter_d (ℳ := M) Y V)
     (u' : FilterZF.Maximal_d (ℳ := N) (e X) U') (v' : FilterZF.Maximal_d (ℳ := N) (e Y) V')
     (ub : ∀ B, N.mem B U' ↔ N.MemberSubset B (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) B)
     (vb : ∀ B, N.mem B V' ↔ N.MemberSubset B (e Y) ∧ ∃ A, M.mem A V ∧ N.MemberSubset (e A) B) :

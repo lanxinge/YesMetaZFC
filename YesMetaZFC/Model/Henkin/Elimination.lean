@@ -26,7 +26,7 @@ noncomputable def witnessTerm (sort : σ.SortSymbol) (index : Nat) :
     (Arguments.nil : Arguments (HSignature σ) [] [] [])
 
 omit [DecidableEq σ.SortSymbol] in
-@[simp] theorem witnessTerm_def (sort : σ.SortSymbol) (index : Nat) :
+@[simp] theoremₛ witnessTerm_def (sort : σ.SortSymbol) (index : Nat) :
     witnessTerm (σ := σ) sort index =
       (Term.app (σ := HSignature σ) (HenkinFunc.witness sort index)
         (Arguments.nil : Arguments (HSignature σ) [] [] [])) :=
@@ -249,8 +249,8 @@ omit [DecidableEq σ.SortSymbol] in
 mutual
 
 /-- 达到项的结构上界后，任意排序的该编号见证都不再出现。 -/
-theorem Term.not_usesWitness_of_witnessBound_le
-    {bound free : SortContext (HSignature σ)}
+theoremₛ Term.not_usesWitness_of_witnessBound_le
+    {bound free}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
     {sort : σ.SortSymbol} →
       (term : Term (HSignature σ) bound free sort) →
@@ -274,9 +274,9 @@ theorem Term.not_usesWitness_of_witnessBound_le
       · balance [Arguments.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_right]
 
 /-- 达到参数列的结构上界后，任意排序的该编号见证都不再出现。 -/
-theorem Arguments.not_usesWitness_of_witnessBound_le
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+theoremₛ Arguments.not_usesWitness_of_witnessBound_le
+    {bound free}
+    (witnessSort witnessIndex) :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments (HSignature σ) bound free sorts) →
       Arguments.witnessBound arguments ≤ witnessIndex →
@@ -295,9 +295,9 @@ end
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 达到公式的结构上界后，任意排序的该编号见证都不再出现。 -/
-theorem Formula.not_usesWitness_of_witnessBound_le
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+theoremₛ Formula.not_usesWitness_of_witnessBound_le
+    {bound free}
+    (witnessSort witnessIndex) :
     (formula : Formula (HSignature σ) bound free) →
     Formula.witnessBound formula ≤ witnessIndex →
       ¬ Formula.usesWitness witnessSort witnessIndex formula
@@ -332,10 +332,10 @@ theorem Formula.not_usesWitness_of_witnessBound_le
 omit [DecidableEq σ.SortSymbol] in
 mutual
 
-@[simp] theorem Term.usesWitness_renameMapped
+@[simp] theoremₛ Term.usesWitness_renameMapped
     {sourceBound sourceFree targetBound targetFree :
       SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+    (witnessSort witnessIndex)
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree) :
     {sort : σ.SortSymbol} →
@@ -352,12 +352,10 @@ mutual
       simp [Term.renameMapped, Term.usesWitness,
         Arguments.usesWitness_renameMapped]
 
-@[simp] theorem Arguments.usesWitness_renameMapped
+@[simp] theoremₛ Arguments.usesWitness_renameMapped
     {sourceBound sourceFree targetBound targetFree :
       SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree) :
+    (witnessSort witnessIndex boundRenaming freeRenaming) :
     {sorts : List σ.SortSymbol} →
       (arguments : Arguments (HSignature σ) sourceBound sourceFree sorts) →
       Arguments.usesWitness witnessSort witnessIndex
@@ -372,12 +370,9 @@ mutual
 end
 
 omit [DecidableEq σ.SortSymbol] in
-@[simp] theorem Formula.usesWitness_renameMapped
-    {sourceBound sourceFree targetBound targetFree :
-      SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree) :
+@[simp] theoremₛ Formula.usesWitness_renameMapped
+    ..
+    (witnessSort witnessIndex boundRenaming freeRenaming) :
     (formula : Formula (HSignature σ) sourceBound sourceFree) →
     Formula.usesWitness witnessSort witnessIndex
         (formula.renameMapped boundRenaming freeRenaming) ↔
@@ -404,9 +399,9 @@ omit [DecidableEq σ.SortSymbol] in
 
 mutual
 
-theorem Term.eliminateWitness_eq_substituteMapped_of_not_uses
+theoremₛ Term.eliminateWitness_eq_substituteMapped_of_not_uses
     {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+    (witnessSort witnessIndex)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       bound targetBound targetFree)
     (freeSubstitution : VariableSubstitution (HSignature σ)
@@ -432,14 +427,9 @@ theorem Term.eliminateWitness_eq_substituteMapped_of_not_uses
       rw [Arguments.eliminateWitness_eq_substituteMapped_of_not_uses
         witnessSort witnessIndex _ _ _ arguments hParts.2]
 
-theorem Arguments.eliminateWitness_eq_substituteMapped_of_not_uses
+theoremₛ Arguments.eliminateWitness_eq_substituteMapped_of_not_uses
     {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort)
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image)
     {sorts : List σ.SortSymbol}
     (arguments : Arguments (HSignature σ) bound sourceFree sorts)
     (hNoWitness : ¬ Arguments.usesWitness witnessSort witnessIndex arguments) :
@@ -458,15 +448,10 @@ theorem Arguments.eliminateWitness_eq_substituteMapped_of_not_uses
 
 end
 
-theorem Formula.eliminateWitness_eq_substituteMapped_of_not_uses
-    {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort)
-    {formula : Formula (HSignature σ) bound sourceFree}
+theoremₛ Formula.eliminateWitness_eq_substituteMapped_of_not_uses
+    ..
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image)
+    {formula}
     (hNoWitness : ¬ Formula.usesWitness witnessSort witnessIndex formula) :
     Formula.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image formula =
@@ -476,28 +461,18 @@ theorem Formula.eliminateWitness_eq_substituteMapped_of_not_uses
       Term.eliminateWitness_eq_substituteMapped_of_not_uses,
       Arguments.eliminateWitness_eq_substituteMapped_of_not_uses]
 
-@[simp] theorem Formula.eliminateWitness_falsum
-    {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort) :
+@[simp] theoremₛ Formula.eliminateWitness_falsum
+    ..
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image) :
     Formula.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image
       (.falsum : Formula (HSignature σ) bound sourceFree) =
       (.falsum : Formula (HSignature σ) targetBound targetFree) := by
   simp [Formula.eliminateWitness]
 
-@[simp] theorem Formula.eliminateWitness_truth
-    {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort) :
+@[simp] theoremₛ Formula.eliminateWitness_truth
+    ..
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image) :
     Formula.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image
       (.truth : Formula (HSignature σ) bound sourceFree) =
@@ -505,15 +480,13 @@ theorem Formula.eliminateWitness_eq_substituteMapped_of_not_uses
   simp [Formula.eliminateWitness]
 
 /-- 见证消去穿过一个新 bound 变量；该自然性是所有公式 binder 融合的共同底座。 -/
-theorem Term.eliminateWitness_weakenBound
+theoremₛ Term.eliminateWitness_weakenBound
     {sourceBound sourceFree targetBound targetFree :
       SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+    (witnessSort witnessIndex)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       sourceBound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort)
+    (freeSubstitution image)
     (introduced : σ.SortSymbol) {sort : σ.SortSymbol}
     (term : Term (HSignature σ) sourceBound sourceFree sort) :
     Term.eliminateWitness witnessSort witnessIndex
@@ -583,14 +556,9 @@ theorem Term.eliminateWitness_weakenBound
 
 mutual
 
-theorem Term.eliminateWitness_instantiateTop
+theoremₛ Term.eliminateWitness_instantiateTop
     {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort)
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image)
     {sort resultSort : σ.SortSymbol}
     (replacement : Term (HSignature σ) bound sourceFree sort)
     (body : Term (HSignature σ) (sort :: bound) sourceFree resultSort) :
@@ -618,16 +586,11 @@ theorem Term.eliminateWitness_instantiateTop
       · simp only [Term.eliminateWitness, Term.instantiateTop_app, dite_eq_right hMatch,
           Arguments.eliminateWitness_instantiateTop]
 
-theorem Arguments.eliminateWitness_instantiateTop
+theoremₛ Arguments.eliminateWitness_instantiateTop
     {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      bound targetBound targetFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree targetBound targetFree)
-    (image : Term (HSignature σ) targetBound targetFree witnessSort)
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image)
     {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
-    (replacement : Term (HSignature σ) bound sourceFree sort)
+    (replacement)
     (arguments : Arguments (HSignature σ) (sort :: bound) sourceFree sorts) :
     Arguments.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image (arguments.instantiateTop replacement) =
@@ -644,10 +607,9 @@ theorem Arguments.eliminateWitness_instantiateTop
         Term.eliminateWitness_instantiateTop, Arguments.eliminateWitness_instantiateTop]
 
 /-- 见证消去后继续执行普通替换，可融合为一次见证消去遍历。 -/
-theorem Term.eliminateWitness_substituteMapped
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+theoremₛ Term.eliminateWitness_substituteMapped
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (witnessSort witnessIndex)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       sourceBound middleBound middleFree)
     (freeSubstitution : VariableSubstitution (HSignature σ)
@@ -657,8 +619,8 @@ theorem Term.eliminateWitness_substituteMapped
       middleBound targetBound targetFree)
     (outerFree : VariableSubstitution (HSignature σ)
       middleFree targetBound targetFree)
-    {sort : σ.SortSymbol}
-    (term : Term (HSignature σ) sourceBound sourceFree sort) :
+    {sort}
+    (term) :
     (Term.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image term).substituteMapped outerBound outerFree =
       Term.eliminateWitness witnessSort witnessIndex
@@ -681,19 +643,11 @@ theorem Term.eliminateWitness_substituteMapped
           Arguments.eliminateWitness_substituteMapped]
 
 /-- 参数列上的见证消去同样与后续普通替换融合。 -/
-theorem Arguments.eliminateWitness_substituteMapped
+theoremₛ Arguments.eliminateWitness_substituteMapped
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (boundSubstitution : VariableSubstitution (HSignature σ)
-      sourceBound middleBound middleFree)
-    (freeSubstitution : VariableSubstitution (HSignature σ)
-      sourceFree middleBound middleFree)
-    (image : Term (HSignature σ) middleBound middleFree witnessSort)
-    (outerBound : VariableSubstitution (HSignature σ)
-      middleBound targetBound targetFree)
-    (outerFree : VariableSubstitution (HSignature σ)
-      middleFree targetBound targetFree)
+    (witnessSort witnessIndex boundSubstitution freeSubstitution image)
+    (outerBound outerFree)
     {sorts : List σ.SortSymbol}
     (arguments : Arguments (HSignature σ) sourceBound sourceFree sorts) :
     (Arguments.eliminateWitness witnessSort witnessIndex boundSubstitution
@@ -711,10 +665,9 @@ theorem Arguments.eliminateWitness_substituteMapped
         Term.eliminateWitness_substituteMapped, Arguments.eliminateWitness_substituteMapped]
 
 /-- 先执行普通替换再消去见证，可融合为一次见证消去遍历。 -/
-theorem Term.eliminateWitness_substituteMapped_source
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+theoremₛ Term.eliminateWitness_substituteMapped_source
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (witnessSort witnessIndex)
     (innerBound : VariableSubstitution (HSignature σ)
       sourceBound middleBound middleFree)
     (innerFree : VariableSubstitution (HSignature σ)
@@ -724,8 +677,8 @@ theorem Term.eliminateWitness_substituteMapped_source
     (freeSubstitution : VariableSubstitution (HSignature σ)
       middleFree targetBound targetFree)
     (image : Term (HSignature σ) targetBound targetFree witnessSort)
-    {sort : σ.SortSymbol}
-    (term : Term (HSignature σ) sourceBound sourceFree sort) :
+    {sort}
+    (term) :
     Term.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image
       (term.substituteMapped innerBound innerFree) =
@@ -749,14 +702,10 @@ theorem Term.eliminateWitness_substituteMapped_source
           Arguments.eliminateWitness_substituteMapped_source]
 
 /-- 参数列上先替换后消去的源端融合律。 -/
-theorem Arguments.eliminateWitness_substituteMapped_source
+theoremₛ Arguments.eliminateWitness_substituteMapped_source
     {sourceBound sourceFree middleBound middleFree targetBound targetFree :
       SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (innerBound : VariableSubstitution (HSignature σ)
-      sourceBound middleBound middleFree)
-    (innerFree : VariableSubstitution (HSignature σ)
-      sourceFree middleBound middleFree)
+    (witnessSort witnessIndex innerBound innerFree)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       middleBound targetBound targetFree)
     (freeSubstitution : VariableSubstitution (HSignature σ)
@@ -780,14 +729,9 @@ theorem Arguments.eliminateWitness_substituteMapped_source
         Term.eliminateWitness_substituteMapped_source, Arguments.eliminateWitness_substituteMapped_source]
 
 /-- 公式上先替换后消去的源端融合律。 -/
-theorem Formula.eliminateWitness_substituteMapped_source
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (innerBound : VariableSubstitution (HSignature σ)
-      sourceBound middleBound middleFree)
-    (innerFree : VariableSubstitution (HSignature σ)
-      sourceFree middleBound middleFree)
+theoremₛ Formula.eliminateWitness_substituteMapped_source
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (witnessSort witnessIndex innerBound innerFree)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       middleBound targetBound targetFree)
     (freeSubstitution : VariableSubstitution (HSignature σ)
@@ -844,20 +788,15 @@ theorem Formula.eliminateWitness_substituteMapped_source
         balance [Term.eliminateWitness_weakenBound]
 
 /-- 公式见证消去与后续普通替换融合，binder 情形由替换核的提升复合律统一处理。 -/
-theorem Formula.eliminateWitness_substituteMapped
-    {sourceBound sourceFree middleBound middleFree targetBound targetFree :
-      SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+theoremₛ Formula.eliminateWitness_substituteMapped
+    {sourceBound sourceFree middleBound middleFree targetBound targetFree}
+    (witnessSort witnessIndex)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       sourceBound middleBound middleFree)
     (freeSubstitution : VariableSubstitution (HSignature σ)
       sourceFree middleBound middleFree)
     (image : Term (HSignature σ) middleBound middleFree witnessSort)
-    (outerBound : VariableSubstitution (HSignature σ)
-      middleBound targetBound targetFree)
-    (outerFree : VariableSubstitution (HSignature σ)
-      middleFree targetBound targetFree)
-    (formula : Formula (HSignature σ) sourceBound sourceFree) :
+    (outerBound outerFree formula) :
     (Formula.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image formula).substituteMapped outerBound outerFree =
       Formula.eliminateWitness witnessSort witnessIndex
@@ -873,16 +812,16 @@ theorem Formula.eliminateWitness_substituteMapped
       VariableSubstitution.weakenBound_substituteMapped, Term.substituteMapped_weakenBound]
 
 /-- 见证消去与最外层 bound 实例化交换。 -/
-theorem Formula.eliminateWitness_instantiateTop
+theoremₛ Formula.eliminateWitness_instantiateTop
     {bound sourceFree targetBound targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+    (witnessSort witnessIndex)
     (boundSubstitution : VariableSubstitution (HSignature σ)
       bound targetBound targetFree)
     (freeSubstitution : VariableSubstitution (HSignature σ)
       sourceFree targetBound targetFree)
     (image : Term (HSignature σ) targetBound targetFree witnessSort)
     {sort : σ.SortSymbol}
-    (replacement : Term (HSignature σ) bound sourceFree sort)
+    (replacement)
     (body : Formula (HSignature σ) (sort :: bound) sourceFree) :
     Formula.eliminateWitness witnessSort witnessIndex boundSubstitution
       freeSubstitution image (body.instantiateTop replacement) =

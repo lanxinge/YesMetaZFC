@@ -12,7 +12,7 @@ namespace YesMetaZFC.Model.Forcing
 open Boolean Logic Logic.FirstOrder
 
 /-- 一次调用生成实际扩张，并自动证明所给每个公式实例的完整真值对应。 -/
-theorem cohen_formula_extension_l (r : Nat → Nat → Prop)
+theoremₛ cohen_formula_extension_l (r : Nat → Nat → Prop)
     (Q : Nat → Fm_query_l cohen_algebra_l (cohen_names_l r))
     (D : Nat → Pos_l cohen_algebra_l.toBA_alg → Prop)
     (hD : ∀ n, (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.Dense_l (D n))
@@ -48,10 +48,7 @@ theorem cohen_formula_extension_l (r : Nat → Nat → Prop)
     exact ⟨q, hq, Eq.mp hc hφ⟩
 
 /-- 全部原一阶公式和有限参数同时满足真值对应；公式调度在内部自动生成。 -/
-theorem cohen_full_extension_l (r : Nat → Nat → Prop)
-    (D : Nat → Pos_l cohen_algebra_l.toBA_alg → Prop)
-    (hD : ∀ n, (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.Dense_l (D n))
-    (p : Pos_l cohen_algebra_l.toBA_alg) :
+theoremₛ cohen_full_extension_l (r D hD p) :
     ∃ U : Filter_l cohen_algebra_l.toBA_alg, U.Maximal_l ∧ U.mem p.1 ∧
       (∀ n, BF_meets_l U (D n)) ∧
       (∀ n, val_l U.mem cohen_real_name_l ≠ real_set_l (r n)) ∧
@@ -73,7 +70,7 @@ theorem cohen_full_extension_l (r : Nat → Nat → Prop)
   exact Eq.mp ht (h i)
 
 /-- 当前实际名称域已保持的四条原 ZFC 公理；无穷见证固定为已有 ω。 -/
-theorem cohen_zfc_base_l (r : Nat → Nat → Prop) (U : Filter_l cohen_algebra_l.toBA_alg) :
+theoremₛ cohen_zfc_base_l (r) (U : Filter_l cohen_algebra_l.toBA_alg) :
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.extensionality ∧
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.emptySet ∧
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.foundation ∧

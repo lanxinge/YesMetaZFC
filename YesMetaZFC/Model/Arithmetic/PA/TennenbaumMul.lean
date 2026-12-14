@@ -37,7 +37,7 @@ private noncomputable def root_m (c : code_m) {Γ Δ : SortContext signature_m}
     (.existsE .num (Logic.Arithmetic.History.graph_m init_m step_m (.bvar .here) (.bvar (.there .here))
       ((a.weakenBound sort_m.num).weakenBound sort_m.num))))
 
-private theorem hist_sat_m {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ)
+private theoremₛ hist_sat_m {Γ Δ} (ρ : Env A Γ Δ)
     (x k y : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.History.graph_m init_m step_m x k y).satisfies ρ ↔ hist_d (x.eval ρ) (k.eval ρ) (y.eval ρ) :=
   History.graph_sat_m init_m step_m _ _ (fun _ _ _ => Iff.rfl) (fun _ _ _ _ _ => Iff.rfl) ρ x k y
@@ -45,7 +45,7 @@ private theorem hist_sat_m {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ)
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
 
-private theorem hist_std_m (x y : num_l A) (k : Nat) : hist_d x (N k) y ↔ power_l x k = y := by
+private theoremₛ hist_std_m (x y : num_l A) (k : Nat) : hist_d x (N k) y ↔ power_l x k = y := by
   have ex (j : Nat) : hist_d x (N j) (power_l x j) := by
     induction j with
     | zero => exact History.zero_m _ _ h rfl
@@ -55,8 +55,8 @@ private theorem hist_std_m (x y : num_l A) (k : Nat) : hist_d x (N k) y ↔ powe
   intro e
   exact e ▸ ex k
 
-private theorem root_sat_m (c : code_m) (hc : ∀ n, eval_l c n = degree_l n)
-    {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ) (i a : Term signature_m Γ Δ .num)
+private theoremₛ root_sat_m (c : code_m) (hc : ∀ n, eval_l c n = degree_l n)
+    .. (ρ) (i a : Term signature_m Γ Δ .num)
     (n : Nat) (e : i.eval ρ = N n) : (root_m c i a).satisfies ρ ↔ root_d (a.eval ρ) n := by
   have s : (root_m c i a).satisfies ρ ↔ ∃ k : num_l A, PrimitiveRecursive.relation_l c (i.eval ρ) k ∧
       ∃ x : num_l A, hist_d x k (a.eval ρ) := by
@@ -70,12 +70,12 @@ private theorem root_sat_m (c : code_m) (hc : ∀ n, eval_l c n = degree_l n)
   · rintro ⟨x,hx⟩
     exact ⟨_,rfl,x,(hist_std_m h x _ _).mpr hx⟩
 
-private theorem power_num_m (x k : Nat) : power_l (N x) k = N (x^k) := by
+private theoremₛ power_num_m (x k : Nat) : power_l (N x) k = N (x^k) := by
   induction k with
   | zero => rfl
   | succ k ih => rw [power_l, ih, Numeral.mul_m (PA.q_models_m h), Nat.pow_succ]
 
-private theorem le_power_m (x : num_l A) {k : Nat} (p : 0 < k) (nz : power_l x k ≠ zero_l A) :
+private theoremₛ le_power_m (x) {k} (p : 0 < k) (nz : power_l x k ≠ zero_l A) :
     le_l x (power_l x k) := by
   cases k with
   | zero => exact (Nat.lt_irrefl _ p).elim
@@ -86,7 +86,7 @@ private theorem le_power_m (x : num_l A) {k : Nat} (p : 0 < k) (nz : power_l x k
     exact t
 
 /-- 正的标准数的任一正次数幂根都在标准闭初段内。 -/
-private theorem numeral_root_m (a i : Nat) (ha : 0 < a) : root_d (N a) i ↔ ∃ x : Nat, x^(degree_l i) = a := by
+private theoremₛ numeral_root_m (a i : Nat) (ha : 0 < a) : root_d (N a) i ↔ ∃ x : Nat, x^(degree_l i) = a := by
   constructor
   · rintro ⟨x,hx⟩
     have p := Nat.lt_trans Nat.zero_lt_one (degree_gt_l i)
@@ -98,7 +98,7 @@ private theorem numeral_root_m (a i : Nat) (ha : 0 < a) : root_d (N a) i ↔ ∃
     exact ⟨N x,(power_num_m h x _).trans (congrArg N e)⟩
 
 /-- 一个模型数的标准幂根关系可以记录任意带参数公式的标准迹。 -/
-theorem std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
+theoremₛ std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :
     ∃ a : num_l A, ∀ i : Nat, root_d a i ↔ φ.satisfies (ρ.pushFree (N i)) := by
   obtain_dep ⟨c,hc⟩ := complete_m (degree_prim_m primitive_l.id_m)
@@ -132,19 +132,19 @@ namespace presentation_m
 noncomputable def mul_l (e : presentation_m A) (x : Nat) : Nat :=
   e.idx_l (Arithmetic.mul_l (e.val_l (fst_l x)) (e.val_l (snd_l x)))
 
-private theorem mul_val_m (e : presentation_m A) (i j : Nat) :
+private theoremₛ mul_val_m (e : presentation_m A) (i j : Nat) :
     e.val_l (e.mul_l (pair_l i j)) = Arithmetic.mul_l (e.val_l i) (e.val_l j) := by
   simp only [mul_l, fst_pair_l, snd_pair_l, e.val_idx_l]
 
 private noncomputable def pow_code_l (e : presentation_m A) (q k : Nat) : Nat :=
   run_l (fun _ => e.idx_l (N 1)) (fun z => e.mul_l (pair_l (snd_l (snd_l z)) (fst_l z))) q k
 
-private theorem pow_rec_m (e : presentation_m A) (m : Rec_d e.mul_l)
-    {q k : Nat → Nat} (hq : Rec_d q) (hk : Rec_d k) : Rec_d (fun z => pow_code_l e (q z) (k z)) :=
+private theoremₛ pow_rec_m (e) (m : Rec_d e.mul_l)
+    {q k} (hq : Rec_d q) (hk : Rec_d k) : Rec_d (fun z => pow_code_l e (q z) (k z)) :=
   Rec_d.run_m (.prim_m (.const_m _))
     (m.comp_m (.prim_m (.pair (primitive_l.snd_m .right) .left))) hq hk
 
-private theorem pow_val_m (e : presentation_m A) (q k : Nat) :
+private theoremₛ pow_val_m (e) (q k : Nat) :
     e.val_l (pow_code_l e q k) = StdRoot.power_l (e.val_l q) k := by
   induction k with
   | zero => exact e.val_idx_l _
@@ -153,8 +153,8 @@ private theorem pow_val_m (e : presentation_m A) (q k : Nat) :
     rw [ih]
 
 /-- 枚举候选根的编号。次数在宿主计算，模型侧只用乘法和单位元的编号。 -/
-private theorem root_ce_m (e : presentation_m A) (m : Rec_d e.mul_l)
-    {f : Nat → Nat} (hf : primitive_l f) : Ce_d (fun i => StdRoot.root_d (e.val_l (f i)) i) := by
+private theoremₛ root_ce_m (e m)
+    {f} (hf : primitive_l f) : Ce_d (fun i => StdRoot.root_d (e.val_l (f i)) i) := by
   have p : Rec_d (fun z => pow_code_l e (snd_l z) (degree_l (fst_l z))) :=
     pow_rec_m e m (.prim_m .right) (.prim_m (degree_prim_m .left))
   refine (p.graph_m primitive_l.id_m (.comp hf .left)).ex_m.congr_m (fun i => ?_)
@@ -171,7 +171,7 @@ private theorem root_ce_m (e : presentation_m A) (m : Rec_d e.mul_l)
 end presentation_m
 
 /-- 任意可数非标准 PA 模型的乘法，在任何自然数编号下都不可计算。 -/
-theorem tennenbaum_mul_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ tennenbaum_mul_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     (non : ∃ a : num_l A, ¬ Numeral.Std_d a) (e : presentation_m A) : ¬ Rec_d e.mul_l := by
   classical
   intro m
@@ -192,8 +192,7 @@ theorem tennenbaum_mul_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   · exact t ((hφ k).1 (r.mpr t) (fun s => t (l.mp s)))
 
 /-- 加法与乘法的两个结论分别对同一任意自然数呈现成立。 -/
-theorem tennenbaum_ops_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (non : ∃ a : num_l A, ¬ Numeral.Std_d a) (e : presentation_m A) : ¬ Rec_d e.add_l ∧ ¬ Rec_d e.mul_l :=
+theoremₛ tennenbaum_ops_m (h non e) : ¬ Rec_d e.add_l ∧ ¬ Rec_d e.mul_l :=
   ⟨tennenbaum_m h non e, tennenbaum_mul_m h non e⟩
 
 end YesMetaZFC.Model.Arithmetic.PA

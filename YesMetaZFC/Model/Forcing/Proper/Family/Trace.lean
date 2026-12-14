@@ -20,7 +20,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-private theorem countable_closed_l (e : Nat → M.Domain) (he : Function.Surjective e)
+private theoremₛ countable_closed_l (e : Nat → M.Domain) (he : Function.Surjective e)
     {ω χ H δ F G b N w v} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
     (hωχ : M.mem ω χ) (hH : H_d I χ H) (hNH : M.MemberSubset N H) (hn : M.CardinalLessOrEqual I N ω)
     (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G)
@@ -57,12 +57,7 @@ private theorem countable_closed_l (e : Nat → M.Domain) (he : Function.Surject
   exact_pack ⟨hωη, heχ ▸ hreg, heω ▸ heχ ▸ (image_member_l g hinj hmem).mpr hωχ,
     heχ ▸ hH', hn', c', T', d', S', hM', hSub', hElem'⟩
 
-theorem ng_closed_forcing_l {ω χ H δ F G b N w v} (hω : M.IsOmega ω)
-    (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (hNH : M.MemberSubset N H) (hn : M.CardinalLessOrEqual I N ω)
-    (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G)
-    (hB : ∀ i B, M.mem i δ → Entry_d M i B F → M.mem B H)
-    (hw : Check_d M b ω w) (hv : Check_d M b χ v) (hc : Ng_closed_d I ω δ F G b H N w) :
+theoremₛ ng_closed_forcing_l .. (hω hχ hωχ hH hNH hn hF hG hB hw hv hc) :
     Hlift_d M ω δ F G b χ H N w v := by
   let ρ : Env M 10 := (((((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push χ).push H).push δ).push F).push G).push b).push N).push w).push v
   let φ : Formula 1 10 := .conj (Formula.isOmega (.bound 9))
@@ -119,7 +114,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
+theoremₛ ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hB : ∀ i B, M.mem i δ → Entry_d M i B F → M.mem B H)
     (hA : M.MemberSubset A H) (ha : M.CardinalLessOrEqual I A ω) (hX : M.MemberSubset X H) :
@@ -129,7 +124,7 @@ theorem ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
   obtain_dep ⟨u, hu, huω⟩ := hω.1.1
   have htr := ZF.h_transitive_l I hZF hH
   have huH := htr ω (ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hωχ) u huω
-  obtain_dep ⟨A', hA'⟩ := KP.exists_insert (ZF.modelsKP hZF) A u
+  obtainₛ A', hA' := ⟪A ∪ {u}⟫
   have hA'H : M.MemberSubset A' H := fun x hx => ((hA' x).mp hx).elim (hA x) (fun he => he.symm ▸ huH)
   have ha' := ZF.countable_insert_l I hZF hω ha hA'
   obtain_dep ⟨c, J, hModel, hMem⟩ := smdl_membership_l I hZF ⟨u, huH⟩
@@ -138,12 +133,12 @@ theorem ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
   have bounds i B hi hiB := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (hB i B hi hiB)
   obtain_dep ⟨P, hP, hp⟩ := ng_joint_exists_l hZFC false ω δ F G b w D huH bounds
   obtain_dep ⟨Q, hQ, hq⟩ := ng_joint_exists_l hZFC true ω δ F G b w D huH bounds
-  obtain_dep ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hK.codes) ⟨id, hid.1⟩ hK.labels
   -- 运算族本身是实际三元集合；标签使用 (运算图,原规则)，无需宿主选择函数。
-  obtain ⟨O₀, h₀⟩ := KP.exists_insert (ZF.modelsKP hZF) u K
-  obtain ⟨O₁, h₁⟩ := KP.exists_insert (ZF.modelsKP hZF) O₀ P
-  obtain ⟨O₂, h₂⟩ := KP.exists_insert (ZF.modelsKP hZF) O₁ Q
+  obtainₛ O₀, h₀ := ⟪u ∪ {K}⟫
+  obtainₛ O₁, h₁ := ⟪O₀ ∪ {P}⟫
+  obtainₛ O₂, h₂ := ⟪O₁ ∪ {Q}⟫
   have hO : ∀ L, M.mem L O₂ ↔ L = K ∨ L = P ∨ L = Q := by
     intro L
     simp only [h₂ L, h₁ L, h₀ L, iff_false_intro (hu L), false_or, or_assoc]
@@ -169,11 +164,9 @@ theorem ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
     hclosed Q ((hO Q).mpr (Or.inr (Or.inr rfl)))⟩
 
 /-- 同一交集 club 的每个见证均带全阶段内部提升证书。 -/
-theorem ng_trace_forcing_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
-    (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
+theoremₛ ng_trace_forcing_l {ω χ H δ F G b A X} (hω hχ hωχ hH)
     (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G)
-    (hB : ∀ i B, M.mem i δ → Entry_d M i B F → M.mem B H)
-    (hA : M.MemberSubset A H) (ha : M.CardinalLessOrEqual I A ω) (hX : M.MemberSubset X H) :
+    (hB hA ha hX) :
     ∃ C w v, Cc_club_d I ω X C ∧ ∀ Y, M.mem Y C → ∃ N,
       Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ (∀ x, M.mem x Y ↔ M.mem x N ∧ M.mem x X) ∧
       Hlift_d M ω δ F G b χ H N w v := by

@@ -14,7 +14,7 @@ variable {M : Structure.{u}}
 set_predicate Dj_succ_link_d / dj_succ_link_m (G ξ e i f) in M :=
   ⟪∃ g, It_map_d(G, i, ξ, g) ∧ It_comp_d(g, e, f)⟫
 
-theorem dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y V e d S : M.Domain}
+theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y V e d S}
     (old : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K) (hα : M.SuccessorOf α ξ)
     (ia : Rd_entry_d ξ a K) (ic : Rd_entry_d ξ c Q) (src : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (stage : Dj_stage_d a X U) (succ : Dj_succ_d a X U b Y V e)
@@ -48,16 +48,8 @@ theorem dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y V
     obtain_dep ⟨g, gmap, comp⟩ := p
     obtain_dep ⟨g', gmap', comp'⟩ := q
     exact comp.unique_l Z.1 ((mapUnique gmap gmap').symm ▸ comp')
-  let ρ : Env M 3 := ⟨fun i => [G, ξ, e].get i, fun _ => ξ⟩
-  let φ : BinarySchema 3 := { code := closedₛ dj_succ_link_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat i f : φ.denote ρ i f ↔ Dj_succ_link_d G ξ e i f := by
-    simp only [φ, schema_eval, dj_succ_link_sat_l Z.1]; rfl
-  have ht i hi := (make i hi).imp (fun f hf => (sat i f).mpr hf)
-  have hd i f f' (hf : φ.denote ρ i f) (hf' : φ.denote ρ i f') := unique i f f' ((sat i f).mp hf) ((sat i f').mp hf')
-  obtain_dep ⟨B, hB⟩ := ZF.exists_functionalImage Z φ ρ α ht hd
-  obtain_dep ⟨P, pfn, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := α) (target := B) ht
-    (fun i _ => hd i) (fun i f hi hf => (hB f).mpr ⟨i, hi, hf⟩)
-  have link i f (ip : Rd_entry_d i f P) := (sat i f).mp ((read i f).mp ip).2
+  obtainₛ B, hB, P, pfn, read := ⟪i ∈ α ↦ f | Dj_succ_link_d(G, ξ, e, i, f)⟫ using I
+  have link i f (ip : Rd_entry_d i f P) := ((read i f).mp ip).2
   have last : Rd_entry_d ξ e P := by
     obtain_dep ⟨g, gg⟩ := endMap ξ hα.predecessor_mem
     have fn := (h.relation ξ ξ g c X R c X R gg ic ic src.2.1 src.2.1).1.1
@@ -68,7 +60,7 @@ theorem dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y V
         exact ⟨y, xy, h.identity ξ g gg x y xy ▸ xz⟩
       · rintro ⟨y, xy, yz⟩
         exact (h.identity ξ g gg x y xy).symm ▸ yz
-    exact (read ξ e).mpr ⟨hα.predecessor_mem, (sat ξ e).mpr ⟨g, gg, comp⟩⟩
+    exact (read ξ e).mpr ⟨hα.predecessor_mem, ⟨g, gg, comp⟩⟩
   refine ⟨P, ⟨pfn.1, pfn.2.1, ?_, ?_, ?_⟩, last⟩
   · intro i f c₀ X₀ A₀ R₀ ip i0 st
     obtain_dep ⟨g, gmap, comp⟩ := link i f ip

@@ -73,7 +73,7 @@ noncomputable def empty_set_symbol_theory : SetTheory :=
   Theory.insert empty_set_definition_axiom empty_set_theory
 
 /-- 恒假分离规格等价于空集规格。 -/
-theorem empty_separation_spec_iff
+theoremₛ empty_separation_spec_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (source empty : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -173,8 +173,8 @@ theorem empty_separation_spec_iff
     FirstOrder.Derives.imp_elim hSchema hReflexive
 
 /-- 同一空集规格的两个候选相等。 -/
-theorem empty_set_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ empty_set_unique
+    {free} {Γ}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       empty_set_spec left ⟶ₘ empty_set_spec right ⟶ₘ (left ≐ₘ right) := by
@@ -183,8 +183,8 @@ theorem empty_set_unique
       (Γ := Γ) left right (empty_condition (bound := []) (free := free)))
 
 /-- 空集常量定义公理可在任意候选项处实例化。 -/
-theorem empty_set_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ empty_set_definition_instance_derives
+    {free} {Γ}
     (candidate : SetOpenTerm free) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       empty_set_definition_instance candidate := by
@@ -198,17 +198,17 @@ theorem empty_set_definition_instance_derives
     empty_condition] using hInstance
 
 /-- 空集常量满足空集规格。 -/
-theorem empty_set_term_spec_derives
-    {free : SetContext} {Γ : Context signature free} :
+theoremₛ empty_set_term_spec_derives
+    {free} {Γ} :
     Γ ⊢ₘ[empty_set_symbol_theory]
       empty_set_spec (∅ₘ : SetOpenTerm free) := by
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
     empty_set_definition_instance_derives]
 
 /-- 满足空集规格的候选等于空集常量。 -/
-theorem empty_set_eq_term_of_spec
-    {free : SetContext} {Γ : Context signature free}
-    (candidate : SetOpenTerm free) :
+theoremₛ empty_set_eq_term_of_spec
+    .. {Γ}
+    (candidate) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       empty_set_spec candidate ⟶ₘ (candidate ≐ₘ ∅ₘ) := by
   apply FirstOrder.Derives.imp_intro
@@ -216,9 +216,9 @@ theorem empty_set_eq_term_of_spec
     empty_set_definition_instance_derives]
 
 /-- 空集规格推出没有任何元素。 -/
-theorem empty_set_has_no_members
+theoremₛ empty_set_has_no_members
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (empty : SetOpenTerm free) :
+    (empty) :
     Γ ⊢ₘ[T] empty_set_spec empty ⟶ₘ set_has_no_members empty := by
   apply FirstOrder.Derives.imp_intro
   apply FirstOrder.Derives.forall_intro
@@ -266,9 +266,9 @@ theorem empty_set_has_no_members
       (FirstOrder.Derives.imp_elim hSchema hAt) hReflexive
 
 /-- 无元素的集合满足任意右端集合的子集条件。 -/
-theorem no_members_implies_subset_condition
+theoremₛ no_members_implies_subset_condition
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+    (left right) :
     Γ ⊢ₘ[T]
       set_has_no_members left ⟶ₘ subset_condition left right := by
   apply FirstOrder.Derives.imp_intro
@@ -299,8 +299,8 @@ theorem no_members_implies_subset_condition
     FirstOrder.Derives.imp_elim hSchema hNotMember
 
 /-- 满足空集规格的集合是任意集合的子集。 -/
-theorem empty_set_subset
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ empty_set_subset
+    {free} {Γ}
     (empty set : SetOpenTerm free) :
     Γ ⊢ₘ[subset_theory]
       empty_set_spec empty ⟶ₘ (empty ⊆ₘ set) := by
@@ -317,8 +317,8 @@ theorem empty_set_subset
   balance [FirstOrder.Derives.iff_elim_right, subset_definition_instance_derives]
 
 /-- 空集常量没有任何给定元素。 -/
-theorem empty_set_term_has_no_members
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ empty_set_term_has_no_members
+    {free} {Γ}
     (element : SetOpenTerm free) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       ¬ₘ (element ∈ₘ (∅ₘ : SetOpenTerm free)) := by
@@ -331,9 +331,9 @@ theorem empty_set_term_has_no_members
   simpa [set_has_no_members] using! hAt
 
 /-- 一个实际成员推出其容器不等于空集常量。 -/
-theorem member_implies_set_nonempty
-    {free : SetContext} {Γ : Context signature free}
-    (element source : SetOpenTerm free) :
+theoremₛ member_implies_set_nonempty
+    .. {Γ}
+    (element source) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       (element ∈ₘ source) ⟶ₘ set_nonempty_condition source := by
   apply FirstOrder.Derives.imp_intro
@@ -351,9 +351,9 @@ theorem member_implies_set_nonempty
     membership_right_iff_of_equality]
 
 /-- 若不存在成员，则该集合满足空集规格。 -/
-theorem not_set_has_member_implies_empty_set_spec
+theoremₛ not_set_has_member_implies_empty_set_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+    (source) :
     Γ ⊢ₘ[T]
       (¬ₘ set_has_member source) ⟶ₘ empty_set_spec source := by
   apply FirstOrder.Derives.imp_intro
@@ -416,18 +416,18 @@ theorem not_set_has_member_implies_empty_set_spec
       (FirstOrder.Derives.imp_elim hSchema hNotMember) hReflexive
 
 /-- 没有成员的集合等于空集常量。 -/
-theorem not_set_has_member_implies_eq_empty
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ not_set_has_member_implies_eq_empty
+    .. {Γ}
+    (source) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       (¬ₘ set_has_member source) ⟶ₘ (source ≐ₘ ∅ₘ) := by
   balance [Metatheory.Derives.imp_trans, not_set_has_member_implies_empty_set_spec,
     empty_set_eq_term_of_spec]
 
 /-- 不等于空集常量的集合必有成员。 -/
-theorem set_nonempty_implies_has_member
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ set_nonempty_implies_has_member
+    .. {Γ}
+    (source) :
     Γ ⊢ₘ[empty_set_symbol_theory]
       set_nonempty_condition source ⟶ₘ set_has_member source := by
   let hasMember : SetOpenFormula free := set_has_member source
@@ -448,7 +448,7 @@ theorem set_nonempty_implies_has_member
         ((¬ₘ hasMember) :: (¬ₘ equalEmpty) :: Γ))
 
 /-- 恒假分离公理推出空集存在。 -/
-theorem empty_set_exists_derives :
+theoremₛ empty_set_exists_derives :
     ([] : Context signature []) ⊢ₘ[empty_set_theory] empty_set_exists := by
   let predicate : SetPredicate [] := empty_predicate
   have hAxiom :

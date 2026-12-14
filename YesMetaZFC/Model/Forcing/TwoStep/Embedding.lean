@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S : M.Domain}
 
 /-- 实际模型内函数图实现阶段嵌入，且每个二步条件由其第一坐标约减。 -/
-theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {t} (ht : M.mem t W)
     (hTop : Forces_d M B R z (top_m (.bound 1) (.bound 2) .newest) (top_env_l A T t) b) :
@@ -32,25 +32,15 @@ theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     ((forces_regular_l O hZF _ _ hn).1 b p h.base hp hTop)
   have mem {p x} (hp : Below_d M B R z p b) (hx : KPair_d M x p t) : M.mem x C :=
     (two_step_mem_l h hx).mpr ⟨ht, hp, (top hp).1⟩
-  let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1) }
-  obtain ⟨P, hP'⟩ := ZF.separation_exists_d hZF φ ρ B
-  have hP p : M.mem p P ↔ Below_d M B R z p b := by
-    refine (hP' p).trans ?_
-    simp only [schema_read, φ, below_sat_l M hZF.1]
-    exact ⟨And.right, fun hp => ⟨hp.1, hp⟩⟩
-  let η : Env M 1 := ⟨fun _ => t, fun _ => t⟩
-  let ψ : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 1) (.bound 2) }
-  have hψ p x : ψ.denote η p x ↔ KPair_d M x p t :=
-    readₛ kpair_sat_l M hZF.1 ((η.push p).push x) _ _ _
-  obtain_dep ⟨F, hFunction, hF'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
-    (source := P) (target := C) (fun p _ => by
-      obtain ⟨x, hx⟩ := I.total p t
-      exact ⟨x, (hψ p x).mpr hx⟩)
-    (fun p _ x y hx hy => kpair_unique_l M hZF.1 ((hψ p x).mp hx) ((hψ p y).mp hy))
-    (fun p x hp hx => mem ((hP p).mp hp) ((hψ p x).mp hx))
+  obtainₛ P, hP' := ⟪p ∈ B | Below_d(B, R, z, p, b)⟫
+  have hP p : M.mem p P ↔ Below_d M B R z p b :=
+    (hP' p).trans ⟨And.right, fun hp => ⟨hp.1, hp⟩⟩
+  obtainₛ F, hFunction, edge := ⟪p ∈ P ↦ x ∈ C | KPair_d(x, p, t)⟫ using I
+  case total => exact fun p _ => I.total p t
+  case unique => exact fun _ _ _ _ h k => kpair_unique_l M hZF.1 h k
+  case bound => exact fun p _ hp hx => mem ((hP p).mp hp) hx
   have hF p x : Entry_d M p x F ↔ Below_d M B R z p b ∧ KPair_d M x p t :=
-    (hF' p x).trans (and_congr (hP p) (hψ p x))
+    (edge p x).trans (and_congr (hP p) Iff.rfl)
   have cmp {x p s q y} (hx : M.mem x C) (hxp : KPair_d M x p s)
       (hy : Entry_d M q y F) : Cmp_d M C S C x y ↔ Cmp_d M P R z p q := by
     obtain ⟨hq, hyq⟩ := (hF q y).mp hy

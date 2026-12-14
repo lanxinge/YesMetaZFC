@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在成员封闭的子载体上，两个传递坍塌给出同一函数值。 -/
-private theorem mh_collapse_agree_l (Z : M.Models ZF) {X Y A B f g : M.Domain}
+private theoremₛ mh_collapse_agree_l (Z : M.Models ZF) {X Y A B f g}
     (small : Mc_map_d X A f) (large : Mc_map_d Y B g) (trA : M.TransitiveSet A) (trB : M.TransitiveSet B)
     (down : ∀ a, M.mem a X → ∀ z, M.mem z a → M.mem z Y → M.mem z X)
     (incl : M.MemberSubset X Y) : ∀ a u, Rd_entry_d a u f → Rd_entry_d a u g := by
@@ -47,7 +47,7 @@ private theorem mh_collapse_agree_l (Z : M.Models ZF) {X Y A B f g : M.Domain}
 
 /-- 初始壳在 C 上的旧迹与扩壳在 K 上的坍塌同时实现。小坍塌正是大坍塌对 C 的值，
     并保留两条回到原载体的实际初等图。 -/
-theorem mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U : M.Domain}
+theoremₛ mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U}
     (hw : M.IsOmega ω) (outer : Smem_d I c H R) (trH : M.TransitiveSet H)
     (low : Smem_d I a C T) (trC : M.TransitiveSet C)
     (high : Smem_d I b K U) (trK : M.TransitiveSet K)
@@ -70,8 +70,8 @@ theorem mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U : M.Domain}
       (∀ s t, Rd_entry_d s t f → (∀ x, M.mem x s → Fn0_d ω ω x) →
         ∀ x, M.mem x t ↔ M.mem x s ∧ M.mem x A) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨X,x⟩ := KP.intersection_exists_d kp B C
-  obtain ⟨Y₀,y⟩ := KP.intersection_exists_d kp Y K
+  obtainₛ X, x := ⟪z ∈ B | z ∈ C⟫
+  obtainₛ Y₀, y := ⟪z ∈ Y | z ∈ K⟫
   have cH := small.subset C cB
   have kH := small.subset K kB
   have cy := incl C cB
@@ -106,13 +106,13 @@ theorem mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U : M.Domain}
     · intro tA
       obtain_dep ⟨a,af⟩ := fiso.onto t tA
       balance [Iff.mp, giso.member, same, ((x a).mp (fiso.function.bound_l af).1).2]
-  obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I (fun a ha => ((x a).mp ha).1)
+  obtainₛ i, ii := ⟪X ↪ B⟫ using I via (fun a ha => ((x a).mp ha).1)
   obtain_dep ⟨h,hi⟩ := bc
-  obtain_dep ⟨k,ki⟩ := ZF.exists_compositionInjection Z I ii hi
+  obtainₛ k, ki := ⟪h ∘ i⟫ via ii, hi
   have aω := ZF.exists_compositionInjection Z I ji.1 ki
   -- 先固定传递集 ω∪{ω}，再由逆初等图固定每个实际旧实数。
   have wX := selem_omega_subset_l I low.2 trC Z hw subX EX sCX
-  obtain_dep ⟨E,ins⟩ := KP.exists_insert kp ω ω
+  obtainₛ E, ins := ⟪ω ∪ {ω}⟫
   have trE : M.TransitiveSet E := fun a ha b hb => (ins b).mpr (.inl
     (((ins a).mp ha).elim (fun h => hw.transitive kp a h b hb) (fun eq => eq ▸ hb)))
   have subE : M.MemberSubset E X := fun a ha => ((ins a).mp ha).elim (wX a) (fun eq => eq.symm ▸ sCX)
@@ -167,7 +167,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 把每个已捕获的分支沿实际坍塌逐项送入目标。反向沿逆初等图送回任意外部枝。
     两个方向都在背景中构造整张 ω 列的图，枝本身可以位于两个片段之外。 -/
-theorem mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T' : M.Domain}
+theoremₛ mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T'}
     (hw : M.IsOmega ω) (trN : M.TransitiveSet N) (trK : M.TransitiveSet K)
     (src : Smem_d I c N R) (dst : Smem_d I d K S) (map : Smap_d I ω c d N K j)
     (iso : Mc_iso_d X N g) (inv : ∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y g)
@@ -200,7 +200,7 @@ theorem mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T' : M.Domai
     have mn : M.MemberSubset m n := fun i hi => by
       obtain_dep ⟨a,_,p,pr,pa⟩ := ft'.2.2 i hi
       exact fs'.input_mem_of_pairMember ⟨p,pr,sub p pa⟩
-    obtain_dep ⟨t,rt⟩ := ZF.exists_restriction Z I s m
+    obtainₛ t, rt := ⟪s ↾ m⟫ using I
     have ft := rt.isSetFunctionFromTo fs mn
     have ts : M.MemberSubset t s := (ds_restrict_iff_l I ft fs.1).mp rt
     have ht := tree.2 s hs t ((space t).mpr ⟨m,hm,ft⟩) ts
@@ -219,8 +219,8 @@ theorem mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T' : M.Domai
     obtain_dep ⟨v,hv,vs,fv⟩ := (read ρ).mp (p.mpr ((read η).mpr ⟨t,ht,ts,fn0_of_function_l kp ft⟩))
     exact ((ds_restrict_iff_l I (fn0_function_l kp fv) fs'.1).mpr vs).eq Z.1
       ((ds_restrict_iff_l I ft' fs'.1).mpr sub) ▸ hv
-  obtain_dep ⟨E,cut⟩ := KP.intersection_exists_d kp X Q
-  obtain_dep ⟨k,restrict⟩ := ZF.exists_restriction Z I g E
+  obtainₛ E, cut := ⟪z ∈ X | z ∈ Q⟫
+  obtainₛ k, restrict := ⟪g ↾ E⟫ using I
   have kf : M.IsSetFunctionFromTo I k E Q' := fn0_function_l kp
     ((fn0_of_function_l kp (restrict.isSetFunctionFromTo fn (fun a h => ((cut a).mp h).1))).retarget_l
       (fun {a b} h => (iso.member a Q b Q' ((restrict.2 a b).mp h).2 qq).mp ((cut a).mp ((restrict.2 a b).mp h).1).2))

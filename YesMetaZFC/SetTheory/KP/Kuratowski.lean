@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.KP.Sigma1
 import YesMetaZFC.SetTheory.Kuratowski
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # KP 中的有界配对图与笛卡尔积
 

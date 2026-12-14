@@ -17,13 +17,13 @@ private set_predicate Cl_limit_index_d / cl_limit_index_m (α V ω E P a F J ν 
     rd_entry0_sat_l(x,m,f) ∧ kpair0_sat_l(p,n,m) ∧ rd_entry0_sat_l(p,y,J)⟫
 
 /-- 阶段的编号可以达到整个 κ。每个阶段的值仍用原计数图编号。 -/
-theorem cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V : M.Domain}
+theoremₛ cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V}
     (sub : M.MemberSubset α κ) (uniform : Sc_uniform_schema_d M κ)
     (choice : M.CardinalLessOrEqual (kp_pair_l K) α ν) (wν : M.MemberSubset ω ν)
     (square : M.IsCartesianProduct (kp_pair_l K) P ν ν)
     (pack : M.IsSetInjectionFromTo (kp_pair_l K) J P ν)
     (tr : M.TransitiveSet V) (aV : M.mem A V) (tags : It_tag_d α Q A p R)
-    {D : M.Domain} (qfn : Fn0_d α D Q)
+    {D} (qfn : Fn0_d α D Q)
     (count : ∀ i c, Rd_entry_d i c Q → ∃ X S, KPair_d M c X S ∧ M.CardinalLessOrEqual (kp_pair_l K) X ω) :
     M.CardinalLessOrEqual (kp_pair_l K) A ν := by
   obtain_dep ⟨a,afn⟩ := choice
@@ -97,10 +97,10 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 传递坍塌的载体在准备行内时，同一实际成员关系和结构码也在行内。 -/
-theorem cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
+theoremₛ cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {X : W.Domain} {d R : M.Domain} (sm : Smem_d (kp_pair_l (ZF.modelsKP Z)) d (e X) R) :
+    {X} {d R} (sm : Smem_d (kp_pair_l (ZF.modelsKP Z)) d (e X) R) :
     ∃ d₀ R₀, Smem_d (kp_pair_l k) d₀ X R₀ ∧ e d₀ = d ∧ e R₀ = R := by
   have ne : ∃ x, W.mem x X := by
     obtain_dep ⟨x,hx⟩ := sm.1.2.1
@@ -122,17 +122,16 @@ theorem cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
 
 /-- 用实际赋值空间逐公式反映原投影腿的背景真值，
     交换和满覆盖则逐边从同一张实际腿表读回。 -/
-theorem cl_native_limit_cone_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω κ C α Q G X P E : W.Domain} {d R : M.Domain}
+theoremₛ cl_native_limit_cone_l (Z k) (sep : Sep_schema_d W)
+    (e ei full)
+    {ω κ C α Q G X P E} {d R}
     (wf : WellFounded M.mem) (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
     (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (sub : W.MemberSubset ω κ)
     (codes : Scode_d (kp_pair_l k) ω C)
     (space : ∀ i b Y S, Rd_entry_d i b Q → Smdl_d (kp_pair_l k) b Y S →
       ∃ D, W.IsFunctionSpace (kp_pair_l k) D ω Y)
     (spaceX : W.IsFunctionSpace (kp_pair_l k) E ω X)
-    (sm : Smem_d (kp_pair_l (ZF.modelsKP Z)) d (e X) R)
+    (sm)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP Z)) (e ω) (e α) (e Q) (e G) d (e X) R (e P))
     (pf : W.IsSetFunction (kp_pair_l k) P) (pd : W.IsDomainOf (kp_pair_l k) α P) :
     ∃ d₀ R₀, Smem_d (kp_pair_l k) d₀ X R₀ ∧ e d₀ = d ∧ e R₀ = R ∧
@@ -162,7 +161,7 @@ namespace YesMetaZFC.SetTheory.Pmax
 open Definitional.Project InnerModel Internal LargeCardinal Model.Forcing.Internal
 
 /-- 整张原极限腿表保持到成员满背景，赋值空间只在源模型重建。 -/
-theorem cl_limit_cone_image_l {M : Structure.{u}} {W : Structure.{v}}
+theoremₛ cl_limit_cone_image_l {M : Structure.{u}} {W : Structure.{v}}
     (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)

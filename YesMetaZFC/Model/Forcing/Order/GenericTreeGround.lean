@@ -9,7 +9,7 @@ import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.SetTheory.FunctionRetraction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全部旧全局稠密集的实际集合与幂集编码
 
@@ -23,21 +23,17 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 include hZF
 
-theorem dense_family_l (Q T z : M.Domain) : ∃ D, ∀ E, M.mem E D ↔ Dense_set_d M Q T z E := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet hZF Q
-  let ρ : Env M 3 := ⟨fun i => [Q,T,z].get i,fun _ => Q⟩
-  let φ : UnarySchema 3 := { code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 3) .newest }
-  have sat E : φ.denote ρ E ↔ Dense_set_d M Q T z E := readₛ dense_set_sat_l M hZF.1 ..
-  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d hZF φ ρ P
-  exact ⟨D,fun E => (read E).trans ⟨fun h => (sat E).mp h.2,
-    fun h => ⟨(power E).mpr (fun q hq => (h.1 q hq).1),(sat E).mpr h⟩⟩⟩
+theoremₛ dense_family_l (Q T z : M.Domain) : ∃ D, ∀ E, M.mem E D ↔ Dense_set_d M Q T z E := by
+  obtainₛ P, power := ⟪𝒫(Q)⟫
+  obtainₛ D, read := ⟪E ∈ P | Dense_set_d(Q, T, z, E)⟫
+  exact ⟨D,fun E => (read E).trans ⟨fun h => h.2,
+    fun h => ⟨(power E).mpr (fun q hq => (h.1 q hq).1),h⟩⟩⟩
 
-theorem dense_family_bound_l {Q T z D δ P : M.Domain}
+theoremₛ dense_family_bound_l {Q T z D δ P}
     (family : ∀ E, M.mem E D → Dense_set_d M Q T z E)
     (power : M.IsPowerSetOf P δ) (small : M.CardinalLessOrEqual I Q δ) : M.CardinalLessOrEqual I D P := by
-  obtain_dep ⟨W,sets⟩ := ZF.exists_powerSet hZF Q
-  obtain_dep ⟨i,fi⟩ := ZF.exists_inclusionInjection hZF I
-    (fun E hE => (sets E).mpr (fun q hq => ((family E hE).1 q hq).1))
+  obtainₛ W, sets := ⟪𝒫(Q)⟫
+  obtainₛ i, fi := ⟪D ↪ W⟫ using I via (fun E hE => (sets E).mpr (fun q hq => ((family E hE).1 q hq).1))
   obtain_dep ⟨f,ff⟩ := small
   obtain_dep ⟨g,fg⟩ := ZF.power_injection_l I hZF sets power ff
   balance [ZF.exists_compositionInjection]
@@ -55,7 +51,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem sequence_filter_l {ω Q T D f : M.Domain} (O : Cond_order_d M Q T Q)
+theoremₛ sequence_filter_l {ω Q T D f} (O : Cond_order_d M Q T Q)
     (hw : M.IsOmega ω) (ff : M.IsSetFunctionFromTo I f ω Q)
     (step : ∀ i j p q, M.SuccessorOf j i → Entry_d M i p f → Entry_d M j q f → Entry_d M q p T)
     (hits : ∀ E, M.mem E D → ∃ i p, Entry_d M i p f ∧ M.mem p E) :
@@ -80,16 +76,7 @@ theorem sequence_filter_l {ω Q T D f : M.Domain} (O : Cond_order_d M Q T Q)
       exact ⟨i,p,ip,O.refl p (ff.output_mem_of_pairMember ip),O.refl p (ff.output_mem_of_pairMember ip)⟩
     · exact ⟨j,q,jq,by balance [chain] ,O.refl q (ff.output_mem_of_pairMember jq)⟩
     · exact ⟨i,p,ip,O.refl p (ff.output_mem_of_pairMember ip),by balance [chain]⟩
-  let η : Env M 2 := ⟨Fin.cases f (fun _ => T),fun _ => f⟩
-  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ i q,
-    ⌜entry_m⌝ₚ(i,q,⌜(.bound 1 : Term 3)⌝ₛ) ∧
-    ⌜entry_m⌝ₚ(q,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
-  have spec p : ψ.denote η p ↔ ∃ i q, Entry_d M i q f ∧ Entry_d M q p T := by
-    simp only [schema_eval,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨H,sep⟩ := ZF.separation_exists_d hZF ψ η Q
-  have members p := (sep p).trans (and_congr_right fun _ => spec p)
+  obtainₛ H, members := ⟪p ∈ Q | ∃ i q, entry_sat_l(i, q, f) ∧ entry_sat_l(q, p, T)⟫
   have includes {i p} (ip : Entry_d M i p f) : M.mem p H :=
     (members p).mpr ⟨ff.output_mem_of_pairMember ip,i,p,ip,O.refl p (ff.output_mem_of_pairMember ip)⟩
   -- 公共加强仍是原列中的实际一项，后续可将它登记回同一个初等壳。
@@ -131,7 +118,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem countable_run_l {ω Q T X e p₀ : M.Domain} (O : Cond_order_d M Q T Q)
+theoremₛ countable_run_l {ω Q T X e p₀} (O : Cond_order_d M Q T Q)
     (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (ef : M.IsSetFunctionFromTo I e ω X) (hp₀ : M.mem p₀ Q) :
     ∃ f, M.IsSetFunctionFromTo I f ω Q ∧
@@ -158,11 +145,10 @@ theorem countable_run_l {ω Q T X e p₀ : M.Domain} (O : Cond_order_d M Q T Q)
   exact ⟨((sat p a q).mp (step i j p q succ ip jq a ia)).1,
     fun E iE => ((sat p E q).mp (step i j p q succ ip jq E iE)).2⟩
 
-theorem countable_filter_l {ω Q T D e p₀ : M.Domain} (O : Cond_order_d M Q T Q)
-    (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ countable_filter_l {ω Q T D e p₀} (O hw dc)
     (dense : ∀ E, M.mem E D → Dense_set_d M Q T Q E)
     (ef : M.IsSetFunctionFromTo I e ω D) (onto : M.IsSetSurjectiveOnto I e ω D)
-    (hp₀ : M.mem p₀ Q) : ∃ H, M.mem p₀ H ∧ Gset_d Q T Q D H := by
+    (hp₀) : ∃ H, M.mem p₀ H ∧ Gset_d Q T Q D H := by
   obtain_dep ⟨f,ff,zero,step⟩ := countable_run_l hZF O hw dc ef hp₀
   obtain_dep ⟨H,members,filter,_⟩ := sequence_filter_l hZF O hw ff
     (fun i j p q succ ip jq => (step i j p q succ ip jq).1) (by
@@ -205,7 +191,7 @@ set_predicate gn_at_native_d / gn_at_m (Q T n e f u) in M satisfies gn_at_shape_
 
 end
 
-theorem gn_at_sat_l (hE : Extensional M) {a} (ρ : Env M a) (Q T n e f u : Term a) :
+theoremₛ gn_at_sat_l (hE : Extensional M) {a} (ρ : Env M a) (Q T n e f u : Term a) :
     Formula.satisfies ρ (gn_at_m Q T n e f u) ↔ Gn_at_d (Q.eval ρ) (T.eval ρ) (n.eval ρ) (e.eval ρ) (f.eval ρ) (u.eval ρ) := by
   simp only [gn_at_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_mem_iff,Formula.satisfies_isSuccessor_iff,entry_sat_l M hE,dense_set_sat_l M hE,Definitional.Term.eval_weaken]
@@ -221,13 +207,13 @@ structure Gn_node_d (ω X Q T n e f u : M.Domain) : Prop where
 set_predicate Gn_node_formula_d / gn_node_m (ω X Q T n e f u) in M satisfies gn_node_formula_l :=
   ⟪n ∈ ω ∧ fn0_sat_l(n, X, e) ∧ fn0_sat_l(n, Q, f) ∧ fn0_sat_l(n, ω, u) ∧ gn_at_sat_l(Q, T, n, e, f, u)⟫
 
-theorem gn_node_sat_l (hE : Extensional M) {a} (ρ : Env M a) (ω X Q T n e f u : Term a) :
+theoremₛ gn_node_sat_l (hE) .. (ρ) (ω X Q T n e f u : Term a) :
     Formula.satisfies ρ (gn_node_m ω X Q T n e f u) ↔
       Gn_node_d (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (n.eval ρ) (e.eval ρ) (f.eval ρ) (u.eval ρ) := by
   simp only [gn_node_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fn0_sat_l hE,gn_at_sat_l hE]
   exact ⟨fun ⟨a,b,c,d,h⟩ => ⟨a,b,c,d,h⟩,fun h => ⟨h.natural,h.enumeration,h.conditions,h.witnesses,h.check⟩⟩
 
-theorem Gn_at_d.prefix_l {Q T n m e f u e' f' u' : M.Domain} (h : Gn_at_d Q T m e f u)
+theoremₛ Gn_at_d.prefix_l {Q T n m e f u e' f' u'} (h : Gn_at_d Q T m e f u)
     (sub : M.MemberSubset n m) (ee : M.MemberSubset e' e) (ff : M.MemberSubset f' f) (uu : M.MemberSubset u' u) :
     Gn_at_d Q T n e' f' u' := by
   have move {F G a b : M.Domain} (sub : M.MemberSubset F G) (ab : Entry_d M a b F) : Entry_d M a b G :=
@@ -235,9 +221,9 @@ theorem Gn_at_d.prefix_l {Q T n m e f u e' f' u' : M.Domain} (h : Gn_at_d Q T m 
   exact ⟨fun i j p q hi hj succ ip jq => h.decreasing i j p q (sub i hi) (sub j hj) succ (move ff ip) (move ff jq),
     fun i k D p hi hk iD ik kp dense => h.hits i k D p (sub i hi) (sub k hk) (move ee iD) (move uu ik) (move ff kp) dense⟩
 
-theorem Gn_node_d.prefix_l {ω X Q T n m e f u e' f' u' : M.Domain} (h : Gn_node_d ω X Q T m e f u)
+theoremₛ Gn_node_d.prefix_l {ω X Q T n m e f u e' f' u'} (h : Gn_node_d ω X Q T m e f u)
     (hn : M.mem n ω) (en : Fn0_d n X e') (fn : Fn0_d n Q f') (un : Fn0_d n ω u')
-    (ee : M.MemberSubset e' e) (ff : M.MemberSubset f' f) (uu : M.MemberSubset u' u) : Gn_node_d ω X Q T n e' f' u' := by
+    (ee ff uu) : Gn_node_d ω X Q T n e' f' u' := by
   have sub : M.MemberSubset n m := fun i hi => by
     obtain_dep ⟨x,_,p,pair,hp⟩ := en.2.1 i hi
     exact (h.enumeration.bound_l ⟨p,pair,ee p hp⟩).1
@@ -247,7 +233,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个命中位置均为内部自然数，所以一个足够长的节点核验该稠密任务。 -/
-theorem gn_branch_run_l {ω X Q T e f u : M.Domain} (hw : M.IsOmega ω)
+theoremₛ gn_branch_run_l {ω X Q T e f u} (hw : M.IsOmega ω)
     (branch : ∀ n, M.mem n ω → ∃ a b c, Gn_node_d ω X Q T n a b c ∧
       M.IsRestrictionOf I a e n ∧ M.IsRestrictionOf I b f n ∧ M.IsRestrictionOf I c u n) :
     Gn_at_d Q T ω e f u := by
@@ -263,27 +249,25 @@ theorem gn_branch_run_l {ω X Q T e f u : M.Domain} (hw : M.IsOmega ω)
       ((cu.2 i k).mpr ⟨hin,ik⟩) ((cf.2 k p).mpr ⟨hkn,kp⟩) dense
 
 /-- 实际逐轮命中方程产生内部自然数命中表，采用下一轮为截止位置。 -/
-theorem gn_deadline_l {ω Q T e f : M.Domain} (hw : M.IsOmega ω) (ff : M.IsSetFunctionFromTo I f ω Q)
+theoremₛ gn_deadline_l {ω Q T e f} (hw) (ff : M.IsSetFunctionFromTo I f ω Q)
     (step : ∀ i j p q, M.SuccessorOf j i → Entry_d M i p f → Entry_d M j q f →
       Entry_d M q p T ∧ ∀ E, Entry_d M i E e → Dense_set_d M Q T Q E → M.mem q E) :
     ∃ u, Fn0_d ω ω u ∧ Gn_at_d Q T ω e f u := by
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  let φ : BinarySchema 0 := { code := closedₛ Formula.isSuccessor .newest (.bound 1) }
-  have sat i k : φ.denote ρ i k ↔ M.SuccessorOf k i := readₛ Formula.satisfies_isSuccessor_iff ..
-  obtain_dep ⟨u,fu,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
-    (fun i hi => (hw.1.2 i hi).imp fun k hk => (sat i k).mpr hk.1)
-    (fun _ _ _ _ a b => ((sat ..).mp a).eq hZF.1 ((sat ..).mp b))
-    (fun i k hi hk => by
-      obtain_dep ⟨l,succ,hl⟩ := hw.1.2 i hi
-      exact succ.eq hZF.1 ((sat i k).mp hk) ▸ hl)
+  obtainₛ u, fu, entries := ⟪i ∈ ω ↦ k ∈ ω | Formula.satisfies_isSuccessor_iff(k, i)⟫ using I
+  case total => exact fun i hi => (hw.1.2 i hi).imp fun k hk => hk.1
+  case unique => exact fun _ _ _ _ a b => a.eq hZF.1 b
+  case bound =>
+    intro i k hi hk
+    obtain_dep ⟨l,succ,hl⟩ := hw.1.2 i hi
+    exact succ.eq hZF.1 hk ▸ hl
   refine ⟨u,by balance [fn0_of_function_l] ,⟨?_,?_⟩⟩
   · exact fun i j p q _ _ succ ip jq => (step i j p q succ ip jq).1
   · intro i k D p hi _ iD ik kp dense
     obtain_dep ⟨q,_,iq⟩ := ff.2.2 i hi
-    exact (step i k q p ((sat i k).mp ((entries i k).mp ik).2) iq kp).2 D iD dense
+    exact (step i k q p (((entries i k).mp ik).2) iq kp).2 D iD dense
 
 /-- 原 DC 工厂直接生产合法总列和命中表，不假定调度成功。 -/
-theorem gn_run_exists_l {ω X Q T e p₀ : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ gn_run_exists_l {ω X Q T e p₀} (hw) (dc : Dc_d I ω)
     (O : Cond_order_d M Q T Q) (fe : M.IsSetFunctionFromTo I e ω X) (hp₀ : M.mem p₀ Q) :
     ∃ f u, Fn0_d ω Q f ∧ Fn0_d ω ω u ∧ Gn_at_d Q T ω e f u ∧
       ∀ o, (∀ x, ¬ M.mem x o) → Entry_d M o p₀ f := by
@@ -292,18 +276,14 @@ theorem gn_run_exists_l {ω X Q T e p₀ : M.Domain} (hw : M.IsOmega ω) (dc : D
   exact_pack ⟨f,u,fn0_of_function_l (ZF.modelsKP hZF) ff,fu,run,zero⟩
 
 /-- 对枚举值域中的全部全局稠密集同时泛型；输出稠密族和滤子都是实际集合。 -/
-theorem gn_run_filter_l {ω X Q T e f u : M.Domain} (hw : M.IsOmega ω) (O : Cond_order_d M Q T Q)
+theoremₛ gn_run_filter_l {ω X Q T e f u} (hw O)
     (fe : Fn0_d ω X e) (ff : Fn0_d ω Q f) (fu : Fn0_d ω ω u) (run : Gn_at_d Q T ω e f u) :
     ∃ N D H, M.IsRangeOf I N e ∧ (∀ E, M.mem E D ↔ M.mem E N ∧ Dense_set_d M Q T Q E) ∧
       (∀ p, M.mem p H ↔ M.mem p Q ∧ ∃ i q, Entry_d M i q f ∧ Entry_d M q p T) ∧ Gset_d Q T Q D H ∧
       ∀ p q, M.mem p H → M.mem q H → ∃ i r, Entry_d M i r f ∧ Entry_d M r p T ∧ Entry_d M r q T := by
   have fe := fn0_function_l (ZF.modelsKP hZF) fe
-  obtain_dep ⟨N,range⟩ := ZF.exists_range_of_setFunction hZF I fe.1 fe.2.1
-  let ρ : Env M 2 := ⟨fun i => [Q,T].get i,fun _ => Q⟩
-  let φ : UnarySchema 2 := { code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ N
-  have members E : M.mem E D ↔ M.mem E N ∧ Dense_set_d M Q T Q E :=
-    (sep E).trans (and_congr_right fun _ => readₛ dense_set_sat_l M hZF.1 ..)
+  obtainₛ N, range := ⟪ranₛ(e)⟫
+  obtainₛ D, members := ⟪E ∈ N | Dense_set_d(Q, T, Q, E)⟫
   obtain_dep ⟨H,filter,gen,generated⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun i j p q succ ip jq => run.decreasing i j p q (ff.bound_l ip).1 (ff.bound_l jq).1 succ ip jq) (D := D) (by
       intro E hE
@@ -346,22 +326,16 @@ structure Gn_tree_d (ω X Q T Z Y d h l r F A : M.Domain) : Prop where
   tree : Tree_d F A
   nodes : ∀ p, M.mem p A ↔ Gn_word_d hZF ω X Q T Y d h l r p
 
-theorem gn_tree_exists_l {ω : M.Domain} (hw : M.IsOmega ω) (X Q T : M.Domain) :
+theoremₛ gn_tree_exists_l {ω} (hw : M.IsOmega ω) (X Q T : M.Domain) :
     ∃ Z Y d h l r F A, Gn_tree_d hZF ω X Q T Z Y d h l r F A := by
-  obtain_dep ⟨Z,inner⟩ := ZF.exists_cartesianProduct hZF I Q ω
-  obtain_dep ⟨Y,outer⟩ := ZF.exists_cartesianProduct hZF I X Z
+  obtainₛ Z, inner := ⟪Q × ω⟫ using I
+  obtainₛ Y, outer := ⟪X × Z⟫ using I
   obtain_dep ⟨l,r,fl,fr,read₁⟩ := cl_pair_maps_l hZF inner
   obtain_dep ⟨d,h,fd,fh,read₂⟩ := cl_pair_maps_l hZF outer
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
-  let ρ : Env M 9 := ⟨fun i => [ω,X,Q,T,Y,d,h,l,r].get i,fun _ => ω⟩
-  let φ : UnarySchema 9 := {
-    code := closedₛ gn_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest }
-  have sat p : φ.denote ρ p ↔ Gn_word_d hZF ω X Q T Y d h l r p := readₛ gn_word_sat_l hZF ..
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtainₛ A, sep := ⟪p ∈ F | Gn_word_d(ω, X, Q, T, Y, d, h, l, r, p)⟫
   have nodes p : M.mem p A ↔ Gn_word_d hZF ω X Q T Y d h l r p := by
     rw [sep p]
-    change (M.mem p F ∧ φ.denote ρ p) ↔ _
-    rw [sat p]
     exact ⟨And.right,fun ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩ =>
       ⟨(space p).mpr ⟨n,node.natural,by balance [fn0_function_l]⟩,n,e,b,f,u,fp,de,hb,lf,ru,node⟩⟩
   refine_pack ⟨Z,Y,d,h,l,r,F,A,inner,outer,fd,fh,fl,fr,read₁,read₂,space,⟨fun p hp => ((sep p).mp hp).1,?_⟩,nodes⟩
@@ -378,8 +352,8 @@ theorem gn_tree_exists_l {ω : M.Domain} (hw : M.IsOmega ω) (X Q T : M.Domain) 
       (fn0_of_function_l (ZF.modelsKP hZF) fu') (de'.mono_l I de sub) (lf'.mono_l I lf bb) (ru'.mono_l I ru bb)⟩
 
 /-- 新无限枝逐坐标给出真实总图，并自动完成全部已枚举稠密任务。 -/
-theorem Gn_tree_d.run_l {ω X Q T Z Y d h l r F A p : M.Domain}
-    (tree : Gn_tree_d hZF ω X Q T Z Y d h l r F A) (hw : M.IsOmega ω)
+theoremₛ Gn_tree_d.run_l {ω X Q T Z Y d h l r F A p}
+    (tree : Gn_tree_d hZF ω X Q T Z Y d h l r F A) (hw)
     (fp : M.IsSetFunctionFromTo I p ω Y) (branch : Branch_d F A p) :
     ∃ e b f u, Fn0_d ω X e ∧ Fn0_d ω Q f ∧ Fn0_d ω ω u ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u ∧ Gn_at_d Q T ω e f u := by
@@ -402,8 +376,8 @@ theorem Gn_tree_d.run_l {ω X Q T Z Y d h l r F A p : M.Domain}
     (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) node.witnesses) fu.1).mpr (rv.mono_l I ru bb)⟩
 
 /-- 任意实际合法总运行都能编码成原树的枝，枚举坐标逐点不变。 -/
-theorem Gn_tree_d.of_run_l {ω X Q T Z Y d h l r F A e f u : M.Domain}
-    (tree : Gn_tree_d hZF ω X Q T Z Y d h l r F A)
+theoremₛ Gn_tree_d.of_run_l {ω X Q T Z Y d h l r F A e f u}
+    (tree)
     (fe : Fn0_d ω X e) (ff : Fn0_d ω Q f) (fu : Fn0_d ω ω u) (run : Gn_at_d Q T ω e f u) :
     ∃ p b, M.IsSetFunctionFromTo I p ω Y ∧ Branch_d F A p ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u := by
@@ -425,8 +399,8 @@ theorem Gn_tree_d.of_run_l {ω X Q T Z Y d h l r F A e f u : M.Domain}
     hn,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     by balance [fn0_of_function_l] ,by balance [run.prefix_l, lg.mono_l, rv.mono_l]⟩
 
-theorem Gn_tree_d.branch_exists_l {ω X Q T Z Y d h l r F A e p₀ : M.Domain}
-    (tree : Gn_tree_d hZF ω X Q T Z Y d h l r F A) (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ Gn_tree_d.branch_exists_l {ω X Q T Z Y d h l r F A e p₀}
+    (tree hw) (dc : Dc_d I ω)
     (O : Cond_order_d M Q T Q) (fe : M.IsSetFunctionFromTo I e ω X) (hp₀ : M.mem p₀ Q) :
     ∃ p b f u, M.IsSetFunctionFromTo I p ω Y ∧ Branch_d F A p ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u ∧
@@ -449,10 +423,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Gn_tree_d.ground_generic_l {ω c X R Z Y d h l r F A p b e f : M.Domain}
+theoremₛ Gn_tree_d.ground_generic_l {ω c X R Z Y d h l r F A p b e f}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
-    {Q T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {Q T}
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) Q T Q)
     (tree : Gn_tree_d hZF ω X Q.val T.val Z Y d h l r F A) (hw : M.IsOmega ω)
     (fp : M.IsSetFunctionFromTo I p ω Y) (branch : Branch_d F A p)
@@ -487,12 +461,11 @@ theorem Gn_tree_d.ground_generic_l {ω c X R Z Y d h l r F A p b e f : M.Domain}
     filter'.ground_global_l native hZF.1 Subtype.val inj full O (fun E hE => (family E).mpr hE)⟩
 
 /-- 可数传递源、DC 及指定正条件实际产生整套树见证和原源上的泛型。 -/
-theorem gn_source_branch_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
+theoremₛ gn_source_branch_l .. (hw) (dc : Dc_d I ω)
+    (source trans native)
     (count : M.CardinalLessOrEqual I X ω)
     (Q T p₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
-    (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) Q T Q)
+    (O)
     (hp₀ : (smdl_structure_l I (R := R) source.1.2.1).mem p₀ Q) :
     ∃ Z Y d h l r F A, Gn_tree_d hZF ω X Q.val T.val Z Y d h l r F A ∧
       ∃ p b e f u H, M.IsSetFunctionFromTo I p ω Y ∧ Branch_d F A p ∧

@@ -18,7 +18,7 @@ variable (hN : N.Models ZF) (hM : Extensional M) (hE : E.Models ZF)
   (ef : ∀ a y, E.mem y (e a) ↔ ∃ t, N.mem t a ∧ e t = y)
 include hN hM hE ki kf ei ef
 
-theorem Gset_d.extension_generic_l {B R z : N.Domain} {D H : M.Domain}
+theoremₛ Gset_d.extension_generic_l {B R z} {D H}
     (O : Cond_order_d N B R z) (filter : Gset_d (k B) (k R) (k z) D H)
     (hits : ∀ C, Dense_set_d E (e B) (e R) (e z) C → ∃ p, M.mem (k p) H ∧ E.mem (e p) C) :
     Generic_d E (e B) (e R) (e z) (Em_generic_d e (fun p => M.mem (k p) H)) := by

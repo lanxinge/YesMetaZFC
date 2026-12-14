@@ -9,7 +9,7 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 原行同时含有定义域和所取常值。它构造的常值图也在载体并中。 -/
-private theorem cl_row_constant_native_l (K : M.Models KP) {ω z δ a E F N J X x : M.Domain}
+private theoremₛ cl_row_constant_native_l (K : M.Models KP) {ω z δ a E F N J X x}
     (rows : Cl_countable_rows_native_d K ω z δ a E F N J X)
     (theory : ∀ i Y L, Rd_entry_d i Y N → Rd_entry_d i L J → Cl_ideal_row_d K δ Y L)
     (xX : M.mem x X) : ∃ f, M.mem f X ∧ Fn0_d δ X f ∧ ∀ i y, Rd_entry_d i y f ↔ M.mem i δ ∧ y = x := by
@@ -22,9 +22,8 @@ private theorem cl_row_constant_native_l (K : M.Models KP) {ω z δ a E F N J X 
   exact ⟨f,sub f fY,fn.mono_target_l sub,read⟩
 
 /-- 全部原行代表及规范商在工作模型内形成实际集合，并保留临界点的常值类。 -/
-theorem cl_common_raw_native_l (K : M.Models KP) {ω z δ a E F N J X U : M.Domain}
-    (hw : M.IsOmega ω) (rows : Cl_countable_rows_native_d K ω z δ a E F N J X)
-    (theory : ∀ i Y L, Rd_entry_d i Y N → Rd_entry_d i L J → Cl_ideal_row_d K δ Y L)
+theoremₛ cl_common_raw_native_l (K) {ω z δ a E F N J X U}
+    (hw : M.IsOmega ω) (rows theory)
     (base : Base_d δ U) :
     ∃ R G c p C T f b, Rd_fun_d .mem X X X R ∧ (∀ h, M.mem h G ↔ M.mem h X ∧ Fn0_d δ X h) ∧
       Rp_model_d (kp_pair_l K) δ X U R c G p C T ∧ Rd_entry_d f b p ∧
@@ -42,9 +41,9 @@ theorem cl_common_raw_native_l (K : M.Models KP) {ω z δ a E F N J X U : M.Doma
   exact_pack ⟨R₀,G,c,p,C,T,f,b,rel,pool,model,fb,constant⟩
 
 /-- 相对超滤只读既有载体的子集，故成员满嵌入保留全部决定和按行的向上封闭。 -/
-private theorem cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.Injective e)
+private theoremₛ cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {X δ U : W.Domain} (u : Sf_ultra_d X δ U) : Sf_ultra_d (e X) (e δ) (e U) := by
+    {X δ U} (u : Sf_ultra_d X δ U) : Sf_ultra_d (e X) (e δ) (e U) := by
   have m {x y : W.Domain} := image_member_l e ei full (a := x) (b := y)
   have s {x y : W.Domain} := image_subset_iff_l e ei full (a := x) (b := y)
   refine ⟨⟨?_,m.mpr u.base.top,?_⟩,?_,?_,?_⟩
@@ -70,10 +69,9 @@ private theorem cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.Inje
     exact (u.decides a b ha (s.mp aδ) hb (fun x => m.symm.trans
       ((comp (e x)).trans (and_congr m (not_congr m))))).imp m.mpr m.mpr
 
-private theorem cl_normal_image_l (K : M.Models KP) (k : W.Models KP)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {X δ U : W.Domain} (h : Cl_normal_d X δ U) : Cl_normal_d (e X) (e δ) (e U) := by
+private theoremₛ cl_normal_image_l (K) (k : W.Models KP)
+    (e ei full)
+    {X δ U} (h : Cl_normal_d X δ U) : Cl_normal_d (e X) (e δ) (e U) := by
   intro A f aU fX fn reg
   obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
   obtain ⟨r,hr,rfl⟩ := (full X f).mp fX
@@ -90,10 +88,9 @@ private theorem cl_normal_image_l (K : M.Models KP) (k : W.Models KP)
   exact d.mp (hit i ib)
 
 /-- 从外部已验证的良基关系回读最小元判据，在工作模型内作原 Mostowski 坍塌。 -/
-theorem cl_collapse_pull_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {C T : W.Domain} {D F : M.Domain} (h : Wc_iso_d (e C) (e T) D F) :
+theoremₛ cl_collapse_pull_l (Z : M.Models ZF) (k) (sep : Sep_schema_d W)
+    (e ei full)
+    {C T} {D F} (h : Wc_iso_d (e C) (e T) D F) :
     ∃ V p, Wc_iso_d C T V p ∧ e V = D ∧ e p = F := by
   let K := ZF.modelsKP Z
   have least := h.well_founded_l K
@@ -117,9 +114,8 @@ theorem cl_collapse_pull_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema
   exact ⟨V,p,iso,im.unique_l Z h,im.graph_unique_l Z h⟩
 
 /-- 后继载体列和理想列都是共同箭头与原列的实际有界复合。 -/
-theorem cl_common_row_columns_l (K : M.Models KP) {ω z δ a E F N J X V j : M.Domain}
-    (hw : M.IsOmega ω) (rows : Cl_countable_rows_native_d K ω z δ a E F N J X)
-    (theory : ∀ i Y L, Rd_entry_d i Y N → Rd_entry_d i L J → Cl_ideal_row_d K δ Y L)
+theoremₛ cl_common_row_columns_l (K) {ω z δ a E F N J X V j}
+    (hw rows theory)
     (arrow : Fn0_d X V j) :
     ∃ N' J' a', Fn0_d ω V N' ∧ Fn0_d ω V J' ∧ Rd_entry_d a a' j ∧
       (∀ i A, Rd_entry_d i A N' ↔ ∃ Y, Rd_entry_d i Y N ∧ Rd_entry_d Y A j) ∧
@@ -160,10 +156,8 @@ theorem cl_common_row_columns_l (K : M.Models KP) {ω z δ a E F N J X V j : M.D
     balance [Iff.mpr, cj.value_l]
 
 /-- 原行可迭代性验证背景中的同一个商。投影、商关系、临界常值类和坍塌在工作模型内实际存在。 -/
-theorem cl_common_collapse_native_l (CM : M.Models ZFC) (k : W.Models KP) (sep : Sep_schema_d W)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {ω z δ a E F N J X U : W.Domain} {Ω : M.Domain}
+theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
+    {ω z δ a E F N J X U} {Ω}
     (wf : WellFounded M.mem) (hw : M.IsOmega (e ω)) (zero : ∀ x, ¬ M.mem x (e z))
     (ho : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) Ω (e ω))
     (ef : M.IsSetFunction (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e E))

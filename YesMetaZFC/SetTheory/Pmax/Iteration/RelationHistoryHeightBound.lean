@@ -11,14 +11,14 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 通过检查的实际档案排除下降后，由同一禁止词空间取得共同秩。 -/
-theorem il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
-    {X Y : Nat → M.Domain}
+theoremₛ il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t}
+    {X Y}
     (hw : M.IsOmega ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one) (dc : Dc_d I ω)
     (words : Fseq_space_d I ω ω L)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
     (iw : M.MemberSubset I₀ ω) (rank : Wc_iso_d I₀ J₀ θ h)
     (prodA : M.IsCartesianProduct I P A ω)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_height_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_height_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (fixed : List (Fin 22 × {j : M.Domain // M.mem j E}))
@@ -53,7 +53,7 @@ local_alias "K'" => ZF.modelsKP (ZFC.models_zf_l ZC)
 local_alias "I'" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 实际末行的任意序数初段进入同一个固定根程序的数字档案。标签图直接描述背景的真实成员关系。 -/
-theorem il_height_archived_l {ω L C P α T Q G z c X R κ J H i d Y S β ν μ θ V U₀ V₁ A E S₀ k I₀ J₀ h : M.Domain}
+theoremₛ il_height_archived_l {ω L C P α T Q G z c X R κ J H i d Y S β ν μ θ V U₀ V₁ A E S₀ k I₀ J₀ h}
     (hw : M.IsOmega ω) (diag : It_diagram_d I' ω α T Q G)
     (lin : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (zα : M.mem z α) (empty : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I' c X R)

@@ -16,9 +16,9 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def FormulaGraph (bound free input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectFormulaSyntax.rules) (node 𝒩 4 [bound, free, input])
 
-theorem syntax_support : Supports ObjectFormulaSyntax.rules := fun _ h => List.mem_append_left _ h
+theoremₛ syntax_support : Supports ObjectFormulaSyntax.rules := fun _ h => List.mem_append_left _ h
 
-theorem constant (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
+theoremₛ constant (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
     (hRule : ObjectFormulaSyntax.constantRule tag ∈ ObjectFormulaSyntax.rules)
     {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) :
     FormulaGraph bound free (node 𝒩 tag []) := by
@@ -29,8 +29,8 @@ theorem constant (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
     (by intro guard hg; cases hg) (by intro premise hp; cases hp)
   simpa [ObjectFormulaSyntax.constantRule, ObjectTermSyntax.node, expr_node, exprValue, FormulaGraph] using! h
 
-theorem relation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
+theoremₛ relation (h𝒩)
+    .. (hBound hFree)
     (symbol : RelationSymbol) (fields : List (𝒩.Carrier .set))
     (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩))
     (hArguments : ArgumentsGraph ObjectFormulaSyntax.rules bound free
@@ -54,9 +54,9 @@ theorem relation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa [ObjectFormulaSyntax.relationRule, ObjectTermSyntax.node, ObjectTermSyntax.rawNode,
     ObjectTermSyntax.cons, expr_node, exprValue, FormulaGraph, node, fieldsCode] using! h
 
-theorem equality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ equality (h𝒩)
     {bound free left right : 𝒩.Carrier .set}
-    (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
+    (hBound hFree)
     (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩))
     (hLeftGraph : TermGraph ObjectFormulaSyntax.rules bound free left) (hRightGraph : TermGraph ObjectFormulaSyntax.rules bound free right) :
     FormulaGraph bound free (node 𝒩 3 [left, right]) := by
@@ -74,11 +74,10 @@ theorem equality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           FormulaGraph, TermGraph] using! hRightGraph)
   simpa [ObjectFormulaSyntax.equalityRule, ObjectTermSyntax.node, expr_node, exprValue, FormulaGraph] using! h
 
-theorem binary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
+theoremₛ binary (h𝒩 tag)
     (hRule : ObjectFormulaSyntax.binaryRule tag ∈ ObjectFormulaSyntax.rules)
-    {bound free left right : 𝒩.Carrier .set}
-    (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
-    (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩))
+    ..
+    (hBound hFree hLeft hRight)
     (hLeftGraph : FormulaGraph bound free left) (hRightGraph : FormulaGraph bound free right) :
     FormulaGraph bound free (node 𝒩 tag [left, right]) := by
   have h := rule_intro h𝒩 ObjectFormulaSyntax.rules (ObjectFormulaSyntax.binaryRule tag) hRule
@@ -94,10 +93,9 @@ theorem binary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
           FormulaGraph, TermGraph] using! hRightGraph)
   simpa [ObjectFormulaSyntax.binaryRule, ObjectTermSyntax.node, expr_node, exprValue, FormulaGraph] using! h
 
-theorem unary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (tag : Nat) (binder : Bool) (hRule : ObjectFormulaSyntax.unaryRule tag binder ∈ ObjectFormulaSyntax.rules)
+theoremₛ unary (h𝒩 tag) (binder : Bool) (hRule : ObjectFormulaSyntax.unaryRule tag binder ∈ ObjectFormulaSyntax.rules)
     {bound free body : 𝒩.Carrier .set}
-    (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) (hBody : mem 𝒩 body (w 𝒩))
+    (hBound hFree) (hBody : mem 𝒩 body (w 𝒩))
     (hBodyGraph : FormulaGraph (if binder then suc 𝒩 bound else bound) free body) :
     FormulaGraph bound free (node 𝒩 tag [body]) := by
   have h := rule_intro h𝒩 ObjectFormulaSyntax.rules (ObjectFormulaSyntax.unaryRule tag binder) hRule

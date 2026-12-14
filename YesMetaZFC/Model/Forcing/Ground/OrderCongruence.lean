@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}} {B R S z : M.Domain} {G : M.Domain → Prop}
 
 /-- 条件域内逐边等价时，名称商同构逐个固定地面检查值，名称代表元也保持。 -/
-theorem extension_order_congr_l (Z : M.Models ZF)
+theoremₛ extension_order_congr_l (Z : M.Models ZF)
     (rel : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S)) :
     Miso_over_d (extension_l M Z B R z G) (extension_l M Z B S z G)
       (Gval_d M B R z G) (Gval_d M B S z G) := by

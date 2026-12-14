@@ -11,13 +11,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem td_round_woodin_l (hKP : M.Models KP) (ρ : Env M 62)
+theoremₛ td_round_woodin_l (hKP : M.Models KP) (ρ : Env M 62)
     (round : Formula.satisfies ρ td_round0_m) : Woodin_d (kp_pair_l hKP) (ρ.bound 21) := by
   have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   exact (woodin_sat_l (kp_pair_l hKP) hKP.1 ..).mp seed.2.2.1
 
-theorem td_issued_woodin_l (hKP : M.Models KP) (ι : Env M 47)
+theoremₛ td_issued_woodin_l (hKP) (ι : Env M 47)
     (issued : Formula.satisfies ι td_issued0_m) : Woodin_d (kp_pair_l hKP) (ι.bound 5) := by
   have control := (td_issued_sat_l (kp_pair_l hKP) hKP.1 ι).mp issued |>.control
   simp only [td_control0_m, td_control_fields_m,Formula.satisfies_conj_iff] at control

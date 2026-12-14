@@ -14,7 +14,7 @@ universe u
 
 noncomputable abbrev EM := ∀ p : Prop, p ∨ ¬p
 
-theorem em_dn (em : EM) {p : Prop} (h : ¬¬p) : p := (em p).resolve_right h
+theoremₛ em_dn (em : EM) {p} (h : ¬¬p) : p := (em p).resolve_right h
 
 noncomputable def rk_le : V.{u} → V.{u} → Prop
   | .sup _ f, b => ∀ i, ∃ j, rk_le (f i) (b.elem j)
@@ -24,12 +24,12 @@ noncomputable def rk_lt (a b : V.{u}) : Prop := ∃ j, rk_le a (b.elem j)
 scoped infix:50 " ≼ " => rk_le
 scoped infix:50 " ≺ " => rk_lt
 
-theorem rk_le_iff {a b : V.{u}} : a ≼ b ↔ ∀ i, a.elem i ≺ b := by cases a; rfl
+theoremₛ rk_le_iff {a b : V.{u}} : a ≼ b ↔ ∀ i, a.elem i ≺ b := by cases a; rfl
 
-theorem rk_refl (a : V.{u}) : a ≼ a := by
+theoremₛ rk_refl (a : V.{u}) : a ≼ a := by
   induction a with | sup _ f ih => exact fun i => ⟨i, ih i⟩
 
-theorem rk_trans {a b c : V.{u}} (h : a ≼ b) (k : b ≼ c) : a ≼ c := by
+theoremₛ rk_trans {a b c : V.{u}} (h : a ≼ b) (k : b ≼ c) : a ≼ c := by
   induction a generalizing b c with
   | sup _ f ih =>
     intro i
@@ -37,15 +37,15 @@ theorem rk_trans {a b c : V.{u}} (h : a ≼ b) (k : b ≼ c) : a ≼ c := by
     obtain_dep ⟨l, hl⟩ := rk_le_iff.mp k j
     exact ⟨l, ih i hj hl⟩
 
-theorem rk_le_lt {a b c : V.{u}} (h : a ≼ b) (k : b ≺ c) : a ≺ c :=
+theoremₛ rk_le_lt {a b c} (h) (k : b ≺ c) : a ≺ c :=
   let ⟨j, hj⟩ := k; ⟨j, rk_trans h hj⟩
 
-theorem rk_lt_le {a b c : V.{u}} (h : a ≺ b) (k : b ≼ c) : a ≺ c :=
+theoremₛ rk_lt_le {a b c : V.{u}} (h : a ≺ b) (k : b ≼ c) : a ≺ c :=
   let ⟨j, hj⟩ := h; rk_le_lt hj (rk_le_iff.mp k j)
 
-theorem rk_child (a : V.{u}) (i : a.idx) : a.elem i ≺ a := ⟨i, rk_refl _⟩
+theoremₛ rk_child (a) (i : a.idx) : a.elem i ≺ a := ⟨i, rk_refl _⟩
 
-theorem rk_acc (a : V.{u}) : Acc rk_lt a := by
+theoremₛ rk_acc (a) : Acc rk_lt a := by
   suffices ∀ b, b ≼ a → Acc rk_lt b from this a (rk_refl a)
   induction a with
   | sup _ f ih =>
@@ -54,11 +54,11 @@ theorem rk_acc (a : V.{u}) : Acc rk_lt a := by
     obtain_dep ⟨i, hi⟩ := rk_lt_le hc hb
     balance [ih]
 
-theorem rk_irrefl (a : V.{u}) : ¬ a ≺ a := by
+theoremₛ rk_irrefl (a) : ¬ a ≺ a := by
   induction a using (show WellFounded rk_lt from ⟨rk_acc⟩).induction with
   | h a ih => exact fun k => ih a k k
 
-theorem rk_not_le (em : EM) {a b : V.{u}} (h : ¬ a ≼ b) : b ≺ a := by
+theoremₛ rk_not_le (em) {a b : V.{u}} (h : ¬ a ≼ b) : b ≺ a := by
   induction a generalizing b with
   | sup _ f ih =>
     apply em_dn em
@@ -70,17 +70,17 @@ theorem rk_not_le (em : EM) {a b : V.{u}} (h : ¬ a ≼ b) : b ≺ a := by
     apply hn
     exact ⟨i, rk_le_iff.mpr fun j => ih i (fun k => hi ⟨j, k⟩)⟩
 
-theorem rk_not_lt (em : EM) {a b : V.{u}} (h : ¬ a ≺ b) : b ≼ a :=
+theoremₛ rk_not_lt (em) {a b : V.{u}} (h : ¬ a ≺ b) : b ≼ a :=
   em_dn em (fun hn => h (rk_not_le em hn))
 
-theorem rk_child_le (a : V.{u}) : ∀ i, a.elem i ≼ a := by
+theoremₛ rk_child_le (a) : ∀ i, a.elem i ≼ a := by
   induction a with
   | sup _ f ih => exact fun i => rk_le_iff.mpr fun j => ⟨i, ih i j⟩
 
-theorem rk_weaken {a b : V.{u}} (h : a ≺ b) : a ≼ b :=
+theoremₛ rk_weaken {a b : V.{u}} (h : a ≺ b) : a ≼ b :=
   let ⟨i, hi⟩ := h; rk_trans hi (rk_child_le b i)
 
-theorem rk_equiv (em : EM) {a b : V.{u}} (h : V.eq a b) : a ≼ b := by
+theoremₛ rk_equiv (em) {a b : V.{u}} (h : V.eq a b) : a ≼ b := by
   induction a generalizing b with
   | sup _ f ih =>
     cases b with
@@ -89,14 +89,14 @@ theorem rk_equiv (em : EM) {a b : V.{u}} (h : V.eq a b) : a ≼ b := by
       obtain_dep ⟨j, hj⟩ := em_dn em (h.1 i)
       exact ⟨j, ih i hj⟩
 
-theorem rk_mem (em : EM) {x a : V.{u}} (h : x ∈ a) : x ≺ a := by
+theoremₛ rk_mem (em) {x a : V.{u}} (h : x ∈ a) : x ≺ a := by
   obtain_dep ⟨i, hi⟩ := em_dn em h
   exact ⟨i, rk_equiv em hi⟩
 
 /-- 任意有见证的性质都有秩最小的见证。这里只在命题内消去存在。 -/
 noncomputable def rk_min (P : V.{u} → Prop) (a : V.{u}) := P a ∧ ∀ b, P b → a ≼ b
 
-theorem rk_min_exists (em : EM) {P : V.{u} → Prop} (h : ∃ a, P a) : ∃ a, rk_min P a := by
+theoremₛ rk_min_exists (em) {P : V.{u} → Prop} (h : ∃ a, P a) : ∃ a, rk_min P a := by
   obtain_dep ⟨a, ha⟩ := h
   induction a using (show WellFounded rk_lt from ⟨rk_acc⟩).induction with
   | h a ih =>
@@ -108,7 +108,7 @@ theorem rk_min_exists (em : EM) {P : V.{u} → Prop} (h : ∃ a, P a) : ∃ a, r
 noncomputable def rk_level : V.{u} → V.{u}
   | .sup ι f => V.union (.sup ι fun i => V.power (rk_level (f i)))
 
-theorem rk_level_mem (em : EM) (a x : V.{u}) : x ∈ rk_level a ↔ x ≺ a := by
+theoremₛ rk_level_mem (em) (a x : V.{u}) : x ∈ rk_level a ↔ x ≺ a := by
   induction a generalizing x with
   | sup ι f ih =>
     let s := V.sup ι (fun i => V.power (rk_level (f i)))
@@ -124,7 +124,7 @@ theorem rk_level_mem (em : EM) (a x : V.{u}) : x ∈ rk_level a ↔ x ≺ a := b
       intro y hy
       balance [Iff.mpr, ih, rk_lt_le, rk_mem]
 
-theorem rk_level_le (em : EM) (a : V.{u}) : rk_level a ≼ a :=
+theoremₛ rk_level_le (em a) : rk_level a ≼ a :=
   rk_le_iff.mpr fun i => (rk_level_mem em a _).mp (V.elem_mem _ i)
 
 end YesMetaZFC.Model.RankModel
@@ -150,13 +150,13 @@ noncomputable abbrev rk_alg (D : V.{u} → Prop) : Sem_algebra.{0,0,0, u+1, u+1}
 noncomputable abbrev rk_sat (D : V.{u} → Prop) {b f} (φ : FirstOrder.Formula ℒ b f)
     (ρ : Zermelo.Env.{u} b f) := (rk_alg D).fm φ ρ
 
-theorem rk_tm (D : V.{u} → Prop) {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Zermelo.Env.{u} b f) :
+theoremₛ rk_tm (D : V.{u} → Prop) {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Zermelo.Env.{u} b f) :
     (rk_alg D).tm t ρ = t.eval ρ := by
   cases t with
   | bvar _ | fvar _ => rfl
   | app f _ => nomatch f
 
-theorem rk_sat_congr {D E : V.{u} → Prop} (d : ∀ x, D x ↔ E x) {b f}
+theoremₛ rk_sat_congr {D E : V.{u} → Prop} (d : ∀ x, D x ↔ E x) {b f}
     (φ : FirstOrder.Formula ℒ b f) {ρ τ : Zermelo.Env.{u} b f} (e : Env_rel ρ τ) :
     rk_sat D φ ρ ↔ rk_sat E φ τ := by
   have term {b f s} {ρ τ : Zermelo.Env.{u} b f} (e : Env_rel ρ τ) (t : FirstOrder.Term ℒ b f s) :
@@ -194,12 +194,12 @@ noncomputable def holds (q : Query V.{u}) (D : V.{u} → Prop) (x : V.{u}) : Pro
 
 noncomputable def bounded (q : Query V.{u}) (a : V.{u}) := ∀ {s} (i : Variable q.ctx s), q.param i ≼ a
 
-theorem holds_congr (q : Query V.{u}) {D E : V.{u} → Prop}
-    (d : ∀ z, D z ↔ E z) {x y : V.{u}} (e : V.eq x y) : q.holds D x ↔ q.holds E y :=
+theoremₛ holds_congr (q : Query V.{u}) {D E}
+    (d : ∀ z, D z ↔ E z) {x y} (e : V.eq x y) : q.holds D x ↔ q.holds E y :=
   rk_sat_congr d q.body (env_push (env_refl _) e)
 
 /-- 有限参数逐项取树中的分支呈现，见证元组仅用于命题内的论证。 -/
-private theorem tuple_rep {b : SortContext ℒ} {a : V.{u}}
+private theoremₛ tuple_rep {b : SortContext ℒ} {a : V.{u}}
     (p : ∀ {s}, Variable b s → V.{u}) (h : ∀ {s} (i : Variable b s), ∃ j, V.eq (p i) (a.elem j)) :
     ∃ f : ∀ {s}, Variable b s → a.idx, ∀ {s} (i : Variable b s), V.eq (p i) (a.elem (f i)) := by
   induction b with
@@ -210,7 +210,7 @@ private theorem tuple_rep {b : SortContext ℒ} {a : V.{u}}
     exact ⟨(fun i => match i with | .here => j | .there i => f i),
       fun i => match i with | .here => hj | .there i => hf i⟩
 
-theorem bounded_rep (em : EM) {q : Query V.{u}} {g : V.{u}} (h : q.bounded g) :
+theoremₛ bounded_rep (em : EM) {q : Query V.{u}} {g : V.{u}} (h : q.bounded g) :
     ∃ k : Query (rk_level (V.succ g)).idx, ∀ D y,
       q.holds D y ↔ (k.map (rk_level (V.succ g)).elem).holds D y := by
   let a := rk_level (V.succ g)
@@ -222,8 +222,8 @@ theorem bounded_rep (em : EM) {q : Query V.{u}} {g : V.{u}} (h : q.bounded g) :
   exact ⟨hf, fun i => nomatch i⟩
 
 /-- 有限环境与一个给定集合在同一初段内有共同秩界。 -/
-theorem finite_bound (em : EM) {b : SortContext ℒ} (p : ∀ {s}, Variable b s → V.{u})
-    {r a : V.{u}} (ha : a ≺ r) (h : ∀ {s} (i : Variable b s), p i ≺ r) :
+theoremₛ finite_bound (em) .. (p)
+    {r a} (ha : a ≺ r) (h : ∀ {s} (i : Variable b s), p i ≺ r) :
     ∃ g, g ≺ r ∧ a ≼ g ∧ ∀ {s} (i : Variable b s), p i ≼ g := by
   induction b with
 | nil => exact ⟨a, ha, rk_refl _, fun i => nomatch i⟩

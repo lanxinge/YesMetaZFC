@@ -15,7 +15,7 @@ attribute [local implicit_reducible] SetTheory.signature
 noncomputable def gl_lift : V.{u} → V.{u+1}
   | .sup ι f => .sup (ULift.{u+1} ι) (fun i => gl_lift (f i.down))
 
-theorem gl_eq : ∀ a b : V.{u}, V.eq (gl_lift a) (gl_lift b) ↔ V.eq a b
+theoremₛ gl_eq : ∀ a b : V.{u}, V.eq (gl_lift a) (gl_lift b) ↔ V.eq a b
   | .sup _ _f, .sup _ _g =>
     ⟨fun h => ⟨fun i => st_use (h.1 ⟨i⟩) (fun ⟨j, e⟩ =>
         nn_in ⟨j.down, (gl_eq _ _).mp e⟩),
@@ -24,7 +24,7 @@ theorem gl_eq : ∀ a b : V.{u}, V.eq (gl_lift a) (gl_lift b) ↔ V.eq a b
         nn_in ⟨⟨j⟩, (gl_eq _ _).mpr e⟩),
       fun j => st_use (h.2 j.down) (fun ⟨i, e⟩ => nn_in ⟨⟨i⟩, (gl_eq _ _).mpr e⟩)⟩⟩
 
-theorem gl_mem (a b : V.{u}) : gl_lift a ∈ gl_lift b ↔ a ∈ b := by
+theoremₛ gl_mem (a b : V.{u}) : gl_lift a ∈ gl_lift b ↔ a ∈ b := by
   cases b with
   | sup ι f =>
     exact nn_congr
@@ -55,20 +55,20 @@ noncomputable def gl_form {b f} : Formula ℒ b f → Formula ℒ b (.set :: f)
   | .existsE .set p => .existsE .set (.conj
       (.rel .membership (.cons (.bvar .here) (.cons (.fvar .here) .nil))) (gl_form p))
 
-theorem gl_tm {b f s} (t : Term ℒ b f s) (ρ : Env.{u} b f) (a : V.{u+1}) :
+theoremₛ gl_tm {b f s} (t : Term ℒ b f s) (ρ : Env.{u} b f) (a : V.{u+1}) :
     (t.weakenFree SetSort.set).eval ((gl_env ρ).pushFree a) = gl_lift (t.eval ρ) := by
   cases t with
   | bvar _ | fvar _ => rfl
   | app g _ => nomatch g
 
-theorem gl_push {b f} (ρ : Env.{u} b f) (x : V.{u}) (a : V.{u+1}) :
+theoremₛ gl_push .. (ρ) (x : V.{u}) (a) :
     Env_rel (((gl_env ρ).pushFree (sort := SetSort.set) a).pushBound (gl_lift x))
       ((gl_env (ρ.pushBound (sort := SetSort.set) x)).pushFree (sort := SetSort.set) a) :=
   ⟨(fun i => match i with | .here => V.eq_refl _ | .there _ => V.eq_refl _),
     fun _ => V.eq_refl _⟩
 
 /-- 任意原公式的精确保真；包含任意量词交替和否定。 -/
-theorem gl_sat {b f} (φ : Formula ℒ b f) (ρ : Env.{u} b f) :
+theoremₛ gl_sat .. (φ : Formula ℒ b f) (ρ) :
     sat (gl_form φ) ((gl_env ρ).pushFree gl_space) ↔ sat φ ρ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
@@ -113,7 +113,7 @@ theorem gl_sat {b f} (φ : Formula ℒ b f) (ρ : Env.{u} b f) :
 noncomputable def gl_args {b f} (ρ : Env.{u} b f) (x y : V.{u}) : Env.{u} b (.set :: .set :: f) :=
   (ρ.pushFree x).pushFree y
 
-theorem gl_bind {b f} (ρ : Env.{u} b f) (x y : V.{u}) (x' y' : V.{u+1})
+theoremₛ gl_bind .. (ρ) (x y : V.{u}) (x' y' : V.{u+1})
     (h : V.eq (gl_lift x) x') (k : V.eq (gl_lift y) y') :
     Env_rel (f := .set :: .set :: .set :: f) ((gl_env (gl_args ρ x y)).pushFree gl_space)
       ((gl_args (gl_env ρ) x' y').pushFree gl_space) :=
@@ -123,13 +123,13 @@ theorem gl_bind {b f} (ρ : Env.{u} b f) (x y : V.{u}) (x' y' : V.{u+1})
     | .there (.there .here) => h
     | .there (.there (.there _)) => V.eq_refl _⟩
 
-theorem gl_member (a : V.{u}) {x : V.{u+1}} (h : x ∈ gl_lift a) :
+theoremₛ gl_member (a) {x} (h : x ∈ gl_lift a) :
     ¬¬∃ y : V.{u}, y ∈ a ∧ V.eq x (gl_lift y) := by
   cases a with
   | sup ι f => exact st_use h (fun ⟨⟨i⟩, e⟩ => nn_in ⟨f i, V.elem_mem (.sup ι f) i, e⟩)
 
 /-- 范围已经固定的公式可再次升层，沿用原范围与原证明，不重建收集见证。 -/
-theorem gl_abs {b f} (φ : Formula ℒ b f) (a : V.{u}) (ρ : Env.{u} b f) :
+theoremₛ gl_abs .. (φ a ρ) :
     sat (gl_form φ) ((gl_env ρ).pushFree (gl_lift a)) ↔ sat (gl_form φ) (ρ.pushFree a) := by
   induction φ with
   | falsum | truth => exact Iff.rfl
@@ -177,8 +177,7 @@ noncomputable def gl_pool {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : E
   .sup {y : V.{u} // ∃ x, x ∈ a ∧ sat φ (gl_args ρ x y)} (fun y => gl_lift y.val)
 
 /-- 池的精确成员式：在高层旧范围中，对源关系作有界投影。 -/
-theorem gl_pool_mem {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
-    (a : V.{u}) (y : V.{u+1}) : y ∈ gl_pool φ ρ a ↔ y ∈ gl_space ∧
+theoremₛ gl_pool_mem .. (φ : Formula ℒ b (.set :: .set :: f)) (ρ a) (y : V.{u+1}) : y ∈ gl_pool φ ρ a ↔ y ∈ gl_space ∧
       ¬¬∃ x : V.{u+1}, x ∈ gl_lift a ∧
         sat (gl_form φ) ((gl_args (gl_env ρ) x y).pushFree gl_space) := by
   constructor
@@ -198,8 +197,7 @@ theorem gl_pool_mem {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u}
         (gl_bind ρ w z x y (V.eq_symm d) (V.eq_symm e))).mpr hr)⟩, e⟩)
 
 /-- 整个收集对象的代数正规形；外延相等可用于原公式的任意上下文。 -/
-theorem gl_pool_eq {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
-    (a : V.{u}) : V.eq (gl_pool φ ρ a) (V.sep gl_space (fun y =>
+theoremₛ gl_pool_eq .. (φ ρ a) : V.eq (gl_pool φ ρ a) (V.sep gl_space (fun y =>
       ¬¬∃ x : V.{u+1}, x ∈ gl_lift a ∧
         sat (gl_form φ) ((gl_args (gl_env ρ) x y).pushFree gl_space))) := by
   let p := fun y => ¬¬∃ x : V.{u+1}, x ∈ gl_lift a ∧
@@ -215,13 +213,11 @@ theorem gl_pool_eq {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} 
   exact V.ext (fun y => (gl_pool_mem φ ρ a y).trans (V.sep_mem gl_space y p he).symm)
 
 /-- 同一旧范围上的所有收集输出，统一落在它的幂集中，与公式复杂度无关。 -/
-theorem gl_pool_bound {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
-    (a : V.{u}) : gl_pool φ ρ a ∈ V.power gl_space :=
+theoremₛ gl_pool_bound .. (φ ρ a) : gl_pool φ ρ a ∈ V.power gl_space :=
   (V.power_mem _ _).mpr (fun y h => ((gl_pool_mem φ ρ a y).mp h).1)
 
 /-- 收集容器留在高层，内部关系交付为高层原语义下的带界公式。 -/
-theorem gl_collect {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f)
-    (a : V.{u}) (h : ∀ x : V.{u}, x ∈ a → ¬¬∃ y : V.{u}, sat φ (gl_args ρ x y)) :
+theoremₛ gl_collect .. (φ ρ a) (h : ∀ x : V.{u}, x ∈ a → ¬¬∃ y : V.{u}, sat φ (gl_args ρ x y)) :
     V.sub (gl_pool φ ρ a) gl_space ∧ ∀ x : V.{u+1}, x ∈ gl_lift a →
       ¬¬∃ y : V.{u+1}, y ∈ gl_pool φ ρ a ∧
         sat (gl_form φ) ((gl_args (gl_env ρ) x y).pushFree gl_space) := by
@@ -237,7 +233,7 @@ theorem gl_collect {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} 
     ⟨V.elem_mem gl_space y, nn_in ⟨x, hx, k⟩⟩, k⟩
 
 /-- 高层通常的全称消去：旧范围条件由变换后的公式本身给出。 -/
-theorem gl_use {f} (φ : Formula ℒ [SetSort.set] f)
+theoremₛ gl_use {f} (φ : Formula ℒ [SetSort.set] f)
     (t : OpenTerm ℒ (.set :: f) SetSort.set) (ρ : Env.{u} [] (.set :: f))
     (h : sat (gl_form (.forallE .set φ)) ρ) (k : t.eval ρ ∈ ρ.freeVal .here) :
     sat ((gl_form φ).instantiateTop t) ρ :=

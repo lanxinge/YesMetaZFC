@@ -14,8 +14,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.low_rank_image_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f x y r H : M.Domain}
+theoremₛ Dj_history_d.low_rank_image_l (Z : M.Models ZF)
+    {D X U α L Q G K V i j a A N c R b B W d S f x y r H}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
     (xy : Rd_entry_d x y f) (ra : M.mem r a) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) r H) :
@@ -50,11 +50,10 @@ private set_predicate Dj_rank_row_d / dj_rank_row_m (a A B f r) in M using (kp_p
     ∀ x ∈ H, (x ∈ A ↔ x ∈ B) ∧ (x ∈ A → rd_entry0_sat_l(x,x,f))⟫
 
 /-- 临界点及以下的整个累积秩段在两层中相同，迭代图在其中逐点恒等。 -/
-theorem Dj_history_d.low_rank_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f r H : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
-    (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
-    (ra : M.mem r a ∨ r = a) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) r H) :
+theoremₛ Dj_history_d.low_rank_l (Z)
+    ..
+    (h ij si sj)
+    (ra : M.mem r a ∨ r = a) (rank) :
     ∀ x, M.mem x H → (M.mem x A ↔ M.mem x B) ∧ (M.mem x A → Rd_entry_d x x f) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

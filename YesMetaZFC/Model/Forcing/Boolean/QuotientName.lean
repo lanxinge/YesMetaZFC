@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Boolean.QuotientProjection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 商条件集的实际首阶段名称
 
@@ -22,7 +22,7 @@ set_predicate Qname_check_d / qname_m (Q c L d P τ) in M satisfies qname_read_l
     entry_sat_l(x, a, P) ∧ q ∈ a)))⟫
 
 
-theorem qname_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q c L d P τ : Term n) :
+theoremₛ qname_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q c L d P τ : Term n) :
     Formula.satisfies ρ (qname_m Q c L d P τ) ↔
       Qname_d (Q.eval ρ) (c.eval ρ) (L.eval ρ) (d.eval ρ) (P.eval ρ) (τ.eval ρ) := by
   simp (disch := assumption) only [qname_read_l (M := M), Qname_check_d, Qname_d]
@@ -40,7 +40,7 @@ theorem qname_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q c L d P τ : Term
 
 include hZF
 
-theorem qname_exists_l {Q c : M.Domain} (hc : M.mem c Q) (L d P : M.Domain) :
+theoremₛ qname_exists_l {Q c} (hc : M.mem c Q) (L d P : M.Domain) :
     ∃ τ, Qname_d Q c L d P τ := by
   obtain_dep ⟨W,mem,names⟩ := check_image_l hZF hc L
   let ρ : Env M 4 := ⟨fun i => [c,L,d,P].get i,fun _ => c⟩
@@ -64,8 +64,8 @@ theorem qname_exists_l {Q c : M.Domain} (hc : M.mem c Q) (L d P : M.Domain) :
   · rintro ⟨hq,x,a,hx,nz,check,xa,qa⟩
     exact ⟨(mem t).mpr ⟨x,hx,check⟩,hq,(sat t q).mpr ⟨x,a,hx,nz,check,xa,qa⟩⟩
 
-theorem Qname_d.force_l {Q T w c L d A P τ x a t q : M.Domain} (O : Cond_order_d M Q T w)
-    (hc : M.mem c Q) (fn : M.IsSetFunctionFromTo I P L A)
+theoremₛ Qname_d.force_l {Q T w c L d A P τ x a t q} (O : Cond_order_d M Q T w)
+    (hc) (fn : M.IsSetFunctionFromTo I P L A)
     (regular : ∀ a, M.mem a A → Ropen_d Q T w a) (name : Qname_d Q c L d P τ)
     (xa : Entry_d M x a P) (check : Check_d M c x t) (hq : Below_d M Q T w q c) :
     Mem_force_d M Q T w q t τ ↔ x ≠ d ∧ M.mem q a := by
@@ -87,8 +87,8 @@ theorem Qname_d.force_l {Q T w c L d A P τ x a t q : M.Domain} (O : Cond_order_
     exact mem_force_entry_l O hZF hq.1 (check_name_l M (check_range_l M hZF) hc check) hq.1
       ((name.2 t q).mpr ⟨hq.1,x,a,fn.input_mem_of_pairMember xa,nz,check,xa,qa⟩) (O.refl q hq.1)
 
-theorem Qname_d.value_l {Q T w c L d P τ : M.Domain} (O : Cond_order_d M Q T w)
-    {H : M.Domain → Prop} (generic : Generic_d M Q T w H) (name : Qname_d Q c L d P τ)
+theoremₛ Qname_d.value_l {Q T w c L d P τ : M.Domain} (O)
+    {H : M.Domain → Prop} (generic : Generic_d M Q T w H) (name)
     {D : (extension_l M hZF Q T w H).Domain} (value : Qval_d M Q T w H τ D)
     (j : M.Domain → (extension_l M hZF Q T w H).Domain)
     (checks : ∀ x t, Check_d M c x t → Qval_d M Q T w H t (j x)) :

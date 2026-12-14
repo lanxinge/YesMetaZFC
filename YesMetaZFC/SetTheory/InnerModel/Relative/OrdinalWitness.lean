@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.OrdinalDefinition
 import YesMetaZFC.SetTheory.Descriptive.Coding.RealSequence
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 相对构造模型的最小序数见证 -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -13,7 +13,7 @@ variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Ja_real_value_d / ja_real_value_m (ω B b q x) in M using I :=
   ⟪∃ s p, Oa_seq_d(B, s) ∧ rs_code_sat_l(ω, s, b) ∧ kpair0_sat_l(p, B, s) ∧ Ob_eval_d(q, p, x)⟫
 
-theorem Ja_real_value_d.unique_l (z : M.Models ZF) {ω B b q x y : M.Domain}
+theoremₛ Ja_real_value_d.unique_l (z : M.Models ZF) {ω B b q x y}
     (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B)
     (hx : Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q x)
     (hy : Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q y) : x = y := by
@@ -29,8 +29,8 @@ theorem Ja_real_value_d.unique_l (z : M.Models ZF) {ω B b q x y : M.Domain}
   balance [ob_eval_unique_l]
 
 /-- 原 OD(B) 码可以用一个实际实数加一个实际序数读出。 -/
-theorem ja_real_value_total_l (z : M.Models ZF) {ω B x : M.Domain}
-    (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B) (hx : Op_d B x) :
+theoremₛ ja_real_value_total_l (z) {ω B x}
+    (space) (hx : Op_d B x) :
     ∃ b q, M.mem b B ∧ M.IsOrdinal q ∧ Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q x := by
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨n,s,p,hn,fs,pair,defn⟩ := (op_statement_l z space.1).mp hx
@@ -53,26 +53,24 @@ set_predicate Ja_real_least_d / ja_real_least_m (v:assign[n] ω B q) in M using 
 
 end
 
-theorem ja_real_search_closed_l {n d} (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d)
+theoremₛ ja_real_search_closed_l {n d} (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hω : ω.freeSupport = []) (hB : B.freeSupport = [])
     (hq : q.freeSupport = []) : (ja_real_search_m φ v ω B q).FreeClosed := by
   balance [ja_real_search_m_freeClosed]
 
-theorem ja_real_search_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {n d} (σ : Env M d) (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d) :
+theoremₛ ja_real_search_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    .. (σ : Env M d) (φ v ω B q) :
     Formula.satisfies σ (ja_real_search_m φ v ω B q) ↔
       ∃ b, M.mem b (B.eval σ) ∧ ∃ x, Ja_real_value_d I (ω.eval σ) (B.eval σ) b (q.eval σ) x ∧
         φ.denote (⟨fun i => (v i).eval σ,σ.free⟩ : Env M n) x := by balance [ja_real_search_read_l]
 
-theorem ja_real_least_closed_l {n d} (φ : UnarySchema n) (v : Fin n → Term d) (ω B q : Term d)
-    (hv : ∀ i, (v i).freeSupport = []) (hω : ω.freeSupport = []) (hB : B.freeSupport = [])
-    (hq : q.freeSupport = []) : (ja_real_least_m φ v ω B q).FreeClosed := by
+theoremₛ ja_real_least_closed_l .. (φ v ω B q hv hω hB hq) : (ja_real_least_m φ v ω B q).FreeClosed := by
   balance [ja_real_least_m_freeClosed]
 
 /-- 把最小序数见证写成一条统一的源公式。参数保持原样，只有真实实数码最后任取。 -/
-theorem ja_real_least_l (z : M.Models ZF) {ω B : M.Domain}
-    (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B) (cover : ∀ x, Op_d B x)
-    {n} (φ : UnarySchema n) (ρ : Env M n) (yes : ∃ x, φ.denote ρ x) :
+theoremₛ ja_real_least_l (z) ..
+    (space) (cover : ∀ x, Op_d B x)
+    {n} (φ) (ρ : Env M n) (yes : ∃ x, φ.denote ρ x) :
     ∃ q b x, M.mem b B ∧ φ.denote ρ x ∧
       Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q x ∧
       ∀ y, Formula.satisfies (((ρ.push B).push ω).push y)

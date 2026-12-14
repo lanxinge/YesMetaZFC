@@ -18,7 +18,7 @@ namespace Derives
 universe u v w
 
 /-- 全称量化的合取可以推出左侧全称公式。 -/
-theorem forall_conj_elim_left {σ : Signature.{u, v, w}}
+theoremₛ forall_conj_elim_left {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)} :
@@ -34,7 +34,7 @@ theorem forall_conj_elim_left {σ : Signature.{u, v, w}}
     FirstOrder.Derives.forall_elim_newest]
 
 /-- 全称量化的合取可以推出右侧全称公式。 -/
-theorem forall_conj_elim_right {σ : Signature.{u, v, w}}
+theoremₛ forall_conj_elim_right {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)} :
@@ -50,7 +50,7 @@ theorem forall_conj_elim_right {σ : Signature.{u, v, w}}
     FirstOrder.Derives.forall_elim_newest]
 
 /-- 两个同 sort 的全称公式可以组成全称合取。 -/
-theorem forall_conj_intro {σ : Signature.{u, v, w}}
+theoremₛ forall_conj_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)} :
@@ -66,7 +66,7 @@ theorem forall_conj_intro {σ : Signature.{u, v, w}}
     FirstOrder.Derives.forall_elim_newest, FirstOrder.Derives.conj_elim_right]
 
 /-- 全称量词分配到同 sort 合取的双向形式。 -/
-theorem forall_conj_iff {σ : Signature.{u, v, w}}
+theoremₛ forall_conj_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)} :
@@ -95,7 +95,7 @@ theorem forall_conj_iff {σ : Signature.{u, v, w}}
       (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 一个类型正确的实例可以引入相应存在公式。 -/
-theorem exists_intro_substitute {σ : Signature.{u, v, w}}
+theoremₛ exists_intro_substitute {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : Formula σ [sort] free}
     {witness : OpenTerm σ free sort} :
@@ -104,7 +104,7 @@ theorem exists_intro_substitute {σ : Signature.{u, v, w}}
   balance [FirstOrder.Derives.exists_intro, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 以当前 free 上下文中的同 sort 变量作为存在见证。 -/
-theorem exists_intro_free_variable {σ : Signature.{u, v, w}}
+theoremₛ exists_intro_free_variable {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} (witness : Variable free sort)
     (body : Formula σ [sort] free) :
@@ -112,7 +112,7 @@ theorem exists_intro_free_variable {σ : Signature.{u, v, w}}
       body.instantiateTop (.fvar witness) ⟶ₘ .existsE sort body := by balance [exists_intro_substitute]
 
 /-- 以 free 上下文顶部规范变量作为见证并关闭该变量。 -/
-theorem exists_intro_self {σ : Signature.{u, v, w}}
+theoremₛ exists_intro_self {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ (sort :: free)}
     {body : OpenFormula σ (sort :: free)} :
@@ -122,7 +122,7 @@ theorem exists_intro_self {σ : Signature.{u, v, w}}
     (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 以 free 上下文顶部规范变量实例化相应全称公式。 -/
-theorem forall_elim_self {σ : Signature.{u, v, w}}
+theoremₛ forall_elim_self {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ (sort :: free)}
     {body : OpenFormula σ (sort :: free)} :
@@ -132,7 +132,7 @@ theorem forall_elim_self {σ : Signature.{u, v, w}}
     (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- vacuous 存在量词可以消去，不需要任何新鲜性证明。 -/
-theorem exists_vacuous_elim {σ : Signature.{u, v, w}}
+theoremₛ exists_vacuous_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ free} :
     Γ ⊢ₘ[T] (body.weakenFree sort).existsFreeTop sort ⟶ₘ body := by
@@ -140,7 +140,7 @@ theorem exists_vacuous_elim {σ : Signature.{u, v, w}}
   balance [FirstOrder.Derives.exists_elim, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 原公式可引入 vacuous 存在量词；sort 非空性由 fresh strengthening 规则承载。 -/
-theorem exists_vacuous_intro {σ : Signature.{u, v, w}}
+theoremₛ exists_vacuous_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ free} :
     Γ ⊢ₘ[T] body ⟶ₘ (body.weakenFree sort).existsFreeTop sort := by
@@ -151,7 +151,7 @@ theorem exists_vacuous_intro {σ : Signature.{u, v, w}}
       simp [FreshVariable.extendContext]))
 
 /-- vacuous 存在量词与原公式等价。 -/
-theorem exists_vacuous_iff {σ : Signature.{u, v, w}}
+theoremₛ exists_vacuous_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ free} :
     Γ ⊢ₘ[T] (body.weakenFree sort).existsFreeTop sort ↔ₘ body := by
@@ -170,7 +170,7 @@ theorem exists_vacuous_iff {σ : Signature.{u, v, w}}
       (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- vacuous 全称量词可以消去。 -/
-theorem forall_vacuous_elim {σ : Signature.{u, v, w}}
+theoremₛ forall_vacuous_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ free} :
     Γ ⊢ₘ[T] (body.weakenFree sort).forallFreeTop sort ⟶ₘ body := by
@@ -179,14 +179,14 @@ theorem forall_vacuous_elim {σ : Signature.{u, v, w}}
     FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 原公式总能引入 vacuous 全称量词。 -/
-theorem forall_vacuous_intro {σ : Signature.{u, v, w}}
+theoremₛ forall_vacuous_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ free} :
     Γ ⊢ₘ[T] body ⟶ₘ (body.weakenFree sort).forallFreeTop sort :=
   FirstOrder.Derives.logical_axiom (.vacuous_forall sort body)
 
 /-- vacuous 全称量词与原公式等价。 -/
-theorem forall_vacuous_iff {σ : Signature.{u, v, w}}
+theoremₛ forall_vacuous_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ free} :
     Γ ⊢ₘ[T] (body.weakenFree sort).forallFreeTop sort ↔ₘ body := by
@@ -207,7 +207,7 @@ theorem forall_vacuous_iff {σ : Signature.{u, v, w}}
 /--
 fresh 上下文中的蕴含可沿存在前件降回原上下文；新鲜性由上下文索引保证。
 -/
-theorem exists_imp_of_imp {σ : Signature.{u, v, w}}
+theoremₛ exists_imp_of_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {body : OpenFormula σ (sort :: free)}
@@ -232,7 +232,7 @@ theorem exists_imp_of_imp {σ : Signature.{u, v, w}}
   balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 空背景中的 fresh 蕴含可推广到任意理论与局部上下文。 -/
-theorem exists_imp_of_theorem {σ : Signature.{u, v, w}}
+theoremₛ exists_imp_of_theorem {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {body : OpenFormula σ (sort :: free)}

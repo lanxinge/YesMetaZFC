@@ -18,8 +18,8 @@ private set_predicate Cl_last_fan_row_d / cl_last_fan_row_m (ω α Qs Gs N S k i
     (∀ t h, rd_entry0_sat_l(t,h,v[3] ) ↔ Cl_last_leg_d(G,k,f,t,h))⟫
 
 /-- 祖先复合本身只需 KP。工作条件的 ω 统一化把所有列的复合表收在一起。 -/
-theorem cl_successor_fans_kp_l
-    {ω α T Qs Gs k N N' S : M.Domain}
+theoremₛ cl_successor_fans_kp_l
+    {ω α T Qs Gs k N N' S}
     (uniform : Sc_uniform_schema_d M ω)
     (qs : M.IsSetFunction I Qs) (qd : M.IsDomainOf I ω Qs)
     (gs : M.IsSetFunction I Gs) (gd : M.IsDomainOf I ω Gs)
@@ -73,10 +73,10 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "L" => ZF.modelsKP Z
 local_alias "J" => kp_pair_l L
 
-theorem Cl_stage_columns_d.successor_fans_l
-    {ω Ω z α T Qs Gs H As L₀ E k N β b F' N' J' X' S : M.Domain}
+theoremₛ Cl_stage_columns_d.successor_fans_l
+    {ω Ω z α T Qs Gs H As L₀ E k N β b F' N' J' X' S}
     (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L₀ E)
-    (toLast : ∀ t, M.mem t α → Rd_entry_d t k T)
+    (toLast)
     (new : Cl_limit_row_table_d CM ω Ω z β b E F' N' J' X')
     (atLast : ∀ i Q, Rd_entry_d i Q Qs → ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d k c Q ∧ Smem_d J c Y R)
     (sf : M.IsSetFunction J S) (sd : M.IsDomainOf J ω S)

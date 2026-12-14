@@ -11,8 +11,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 后继利用实际恒等类，极限利用实际原腿的满覆盖。
     故任意尾箭头固定其起始行临界序数以下的所有序数。 -/
-theorem co_history_tail_fixed_l
-    {ω α T Q G z c X R κ J P H s a A S q η : M.Domain}
+theoremₛ co_history_tail_fixed_l
+    {ω α T Q G z c X R κ J P H s a A S q η}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)

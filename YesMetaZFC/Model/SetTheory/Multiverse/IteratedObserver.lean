@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project InnerModel Internal Model.SmallGraph
 universe u
 
-theorem gh_sg_num_std_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
+theoremₛ gh_sg_num_std_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     Omega_std_d (M := sg_structure) w := by
   have K := ZF.modelsKP (ZFC.models_zf_l sg_project_zfc)
   intro a
@@ -21,13 +21,13 @@ theorem gh_sg_num_std_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     · exact ⟨0,z⟩
     · exact (std_succ_iff_l K.1 h).mpr (ih b h.predecessor_mem hb)
 
-theorem gh_sg_ill_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_ill_l .. (hw)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code) : M.ill_founded_d w := by
   let B := gh_sg_m hw
   obtain_dep ⟨c,s,_⟩ := gh_family_code_l M hM
   have Z := ZFC.models_zf_l (B.models_l c)
   let K := ZF.modelsKP Z
-  obtain ⟨ω,hω⟩ := ZF.exists_omega Z
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   have ns := gh_nonstandard_l K hω s
   let A := { x : M.native_l.Domain // M.native_l.mem x ω ∧ ¬ Std_d x }
   obtain_dep ⟨⟨a,ha⟩,na⟩ := omega_nonstd_l ns
@@ -50,7 +50,7 @@ theorem gh_sg_ill_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   rw [he]
   exact hr (f (n i'))
 
-theorem gh_sg_observer_certificate_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_observer_certificate_l {w : SG_set.{u}} (hw)
     (p : SG_set.{u})
     (hF : ∀ c, Mv_family_formula_d (gh_sg_m hw).pair_l p c ↔ Gh_family_d (gh_sg_m hw) c)
     {k : SG_set.{u}} (hk : Gh_family_d (gh_sg_m hw) k) :
@@ -112,7 +112,7 @@ noncomputable def Gh_points_d (H : SetTheory.Structure.{u}) (N : SetTheory.Struc
   ∀ (φ : Definitional.Project.Formula 1 n), φ.FreeClosed → ∀ x y,
     φ.satisfies (⟨a,x⟩ : SetTheory.Env H n) ↔ φ.satisfies (⟨b,y⟩ : SetTheory.Env N n)
 
-private theorem gh_reduct_pe_l {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+private theoremₛ gh_reduct_pe_l {M : FirstOrder.Structure.{0,0,0,u} ℒ}
     {N : FirstOrder.Structure.{0,0,0,v} ℒ} (j : Str_emb M N) (elem : j.Elementary_m)
     (hM : Extensional (reduct M)) (hN : Extensional (reduct N)) :
     Pe_d (M := reduct M) (N := reduct N) (j.map .set) := by
@@ -128,7 +128,7 @@ private theorem gh_reduct_pe_l {M : FirstOrder.Structure.{0,0,0,u} ℒ}
   rw [h] at b
   exact a.symm.trans ((elem (fo_formula φ cl) ν).trans b)
 
-theorem gh_sg_pointed_observer_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_pointed_observer_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     {n : Nat} (a : Fin n → SG_set.{u}) :
     ∃ N : (gh_sg_m hw).world_m, Gh_family_d (gh_sg_m hw) N.code ∧
       ∃ b : Fin n → N.native_l.Domain, Gh_points_d sg_structure N.native_l a b := by

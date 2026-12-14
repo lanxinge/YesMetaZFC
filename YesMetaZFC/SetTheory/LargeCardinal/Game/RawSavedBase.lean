@@ -17,10 +17,10 @@ noncomputable def Tg_raw_saved_base_d (X₀ R₀ γ₀ D₀ C₀ X R w C U q p :
       ∀ x, Rd_entry_d x γ R → Rd_entry_d x (v 15) R
 
 /-- 同一次源切片和已保存码生产全部以后读取所需的候选界。 -/
-theorem Tg_raw_saved_base_d.of_code_l (hE : Extensional M)
-    {X₀ R₀ γ₀ D₀ C₀ X R w C U q p γ V t : M.Domain}
+theoremₛ Tg_raw_saved_base_d.of_code_l (hE : Extensional M)
+    {X₀ R₀ γ₀ D₀ C₀ X R w C U q p γ V t}
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ V t)
-    (omega : Rd_entry_d w V R) {v : Fin 54 → M.Domain}
+    (omega : Rd_entry_d w V R) {v}
     (code : Tg_saved_code_d X R w U q v)
     (bound : ∀ x, Rd_entry_d x γ R → Rd_entry_d x (v 15) R) :
     Tg_raw_saved_base_d I X₀ R₀ γ₀ D₀ C₀ X R w C U q p := by

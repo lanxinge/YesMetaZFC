@@ -29,7 +29,7 @@ noncomputable def ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
   wf := InvImage.wf (ground_node_l M x f) hM
 
 /-- 一个内部传递包络足以产生该对象的全成员图，无需选择成员的递归呈现。 -/
-theorem ground_decode_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
+theoremₛ ground_decode_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
     {x S} (hx : M.mem x S) (hS : M.TransitiveSet S) :
     ∃ G : WF_graph.{v}, Ground_rep_d M x G := by
   obtain_dep ⟨I, f, hf⟩ := hL S
@@ -43,7 +43,7 @@ theorem ground_decode_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M
   exact ⟨some i, hy, rfl⟩
 
 /-- 任意两幅忠实呈现同一地模型对象的小图，都给出同一个商集合。 -/
-theorem ground_rep_eq_l {x} {G H : WF_graph.{v}}
+theoremₛ ground_rep_eq_l {x} {G H : WF_graph.{v}}
     (h : Ground_rep_d M x G) (k : Ground_rep_d M x H) : SG_set.mk G = SG_set.mk H := by
   obtain_dep ⟨c, hc, hf, hb⟩ := h
   obtain_dep ⟨d, hd, kf, kb⟩ := k
@@ -65,17 +65,17 @@ noncomputable def Ground_d (x : M.Domain) (y : SG_set.{v}) : Prop :=
 noncomputable def ground_map_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : SG_set.{u} :=
   SG_set.mk (ground_graph_l M wf x id)
 
-theorem ground_setlike_l : Setlike_d.{u,u} M := fun a =>
+theoremₛ ground_setlike_l : Setlike_d.{u,u} M := fun a =>
   ⟨{x // M.mem x a},Subtype.val,fun x => ⟨fun h => ⟨⟨x,h⟩,rfl⟩,fun ⟨z,e⟩ => e ▸ z.property⟩⟩
 
-private theorem ground_map_at_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (a : Option M.Domain) :
+private theoremₛ ground_map_at_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (a : Option M.Domain) :
     Ground_rep_d M (ground_node_l M x id a) ((ground_graph_l M wf x id).at_node a) :=
   ⟨ground_node_l M x id,rfl,fun _ _ h => h,fun _ y h => ⟨some y,h,rfl⟩⟩
 
-theorem ground_map_rep_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : Ground_d M x (ground_map_l M wf x) :=
+theoremₛ ground_map_rep_l (wf x) : Ground_d M x (ground_map_l M wf x) :=
   ⟨ground_graph_l M wf x id,⟨ground_node_l M x id,rfl,fun _ _ h => h,fun _ y h => ⟨some y,h,rfl⟩⟩,rfl⟩
 
-theorem ground_map_full_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (y : SG_set.{u}) :
+theoremₛ ground_map_full_l (wf x) (y : SG_set.{u}) :
     y ∈ ground_map_l M wf x ↔ ∃ a, M.mem a x ∧ ground_map_l M wf a = y := by
   let G := ground_graph_l M wf x id
   have same a : SG_set.mk (G.at_node a) = ground_map_l M wf (ground_node_l M x id a) := by
@@ -87,7 +87,7 @@ theorem ground_map_full_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (y : SG
   · rintro ⟨a,ha,e⟩
     exact ⟨some a,ha,e.symm.trans (same (some a)).symm⟩
 
-theorem ground_map_injective_l (wf : _root_.WellFounded M.mem) (ext : Extensional M) :
+theoremₛ ground_map_injective_l (wf) (ext : Extensional M) :
     Function.Injective (ground_map_l M wf) := by
   intro x
   induction x using wf.induction with

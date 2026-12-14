@@ -13,7 +13,7 @@ variable {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hZ₂
 
-theorem sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
+theoremₛ sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
     Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
       (Logic.Arithmetic.Sequence.code_m φ lt_m Logic.Arithmetic.Z2.Beta.graph_m)).instantiateFreeTop n) := by
   apply Derives.theory_weaken hZ₂

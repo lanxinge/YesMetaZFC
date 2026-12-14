@@ -39,7 +39,7 @@ structure IntrinsicProofRowSupport (T : SetTheory)
 namespace IntrinsicProofRowSupport
 
 /-- 证明行承载支撑沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (S : IntrinsicProofRowSupport T)
     (hTU : Theory.Extends U T) :
@@ -60,12 +60,12 @@ derive_theory_subset intrinsic_syntax_carrier_theory ⊆ intrinsic_proof_row_the
 
 derive_theory_subset finite_sequence_support_theory ⊆ intrinsic_proof_row_theory
 
-theorem intrinsic_finite_sequence_space_support :
+theoremₛ intrinsic_finite_sequence_space_support :
     FiniteSequenceSpaceSupport intrinsic_proof_row_theory :=
   finite_sequence_space_support_of_extends
     finite_sequence_support_theory_subset_intrinsic_proof_row_theory
 
-theorem intrinsic_proof_row_support :
+theoremₛ intrinsic_proof_row_support :
     IntrinsicProofRowSupport intrinsic_proof_row_theory where
   toFiniteSequenceSpaceSupport := intrinsic_finite_sequence_space_support
   formula_code_nonempty := by
@@ -74,13 +74,13 @@ theorem intrinsic_proof_row_support :
       intrinsic_syntax_carrier_theory_subset_intrinsic_proof_row_theory
       (intrinsic_syntax_carrier_formula_code_nonempty (Γ := Γ))
 
-theorem intrinsic_proof_row_formula_code_nonempty
+theoremₛ intrinsic_proof_row_formula_code_nonempty
     {T : SetTheory} (S : IntrinsicProofRowSupport T)
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[T] syntax_formula_code_set_term ≠ₘ ∅ₘ := by
   exact S.formula_code_nonempty
 
-theorem intrinsic_proof_row_numeral_mem_omega
+theoremₛ intrinsic_proof_row_numeral_mem_omega
     (number : Nat) :
     ([] : Context signature []) ⊢ₘ[intrinsic_proof_row_theory]
       (numₘ(number) : SetOpenTerm []) ∈ₘ ωₘ := by
@@ -91,9 +91,9 @@ theorem intrinsic_proof_row_numeral_mem_omega
       (finite_numeral_mem_formal_language_encoding_theory
         (Γ := ([] : Context signature [])) number))
 
-theorem intrinsic_proof_row_quote_formula_mem
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
+theoremₛ intrinsic_proof_row_quote_formula_mem
+    {σ} [QuotationNumbering σ]
+    {bound free}
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_proof_row_theory]
       (quote formula : SetOpenTerm []) ∈ₘ syntax_formula_code_set_term := by
@@ -101,10 +101,10 @@ theorem intrinsic_proof_row_quote_formula_mem
     intrinsic_syntax_carrier_theory_subset_intrinsic_proof_row_theory
      (intrinsic_syntax_carrier_quote_formula_mem formula)
 
-theorem intrinsic_proof_row_quote_formula_code_at
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) :
+theoremₛ intrinsic_proof_row_quote_formula_code_at
+    .. [QuotationNumbering σ]
+    {bound free}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[intrinsic_proof_row_theory]
       formula_code_atₘ(
         numₘ(bound.length),
@@ -115,7 +115,7 @@ theorem intrinsic_proof_row_quote_formula_code_at
       formal_language_encoding_theory_subset_intrinsic_syntax_carrier_theory
       (QuineEncoding.quote_formula_code_at formula))
 
-theorem intrinsic_proof_row_quote_formula_element_mem
+theoremₛ intrinsic_proof_row_quote_formula_element_mem
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ}
     (formulas : List (Formula σ bound free))
@@ -128,7 +128,7 @@ theorem intrinsic_proof_row_quote_formula_element_mem
   balance [intrinsic_proof_row_quote_formula_mem]
 
 /-- 规范有限图在有效行位置的函数值等式。 -/
-theorem row_value_of_standard_sequence
+theoremₛ row_value_of_standard_sequence
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     (start : Nat) {elements : List (SetOpenTerm free)}
@@ -143,11 +143,11 @@ theorem row_value_of_standard_sequence
     (Γ := Γ) S start hGet
 
 /-- 规范证明行图在有效行位置的值等式。 -/
-theorem proof_row_value_of_graph
+theoremₛ proof_row_value_of_graph
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     (rows : List (List Nat))
-    (index : Nat) (hIndex : index < rows.length) :
+    (index) (hIndex : index < rows.length) :
     Γ ⊢ₘ[T]
       nat_sequence_graph_term rows[index] ≐ₘ
         (proof_sequence_graph_term rows ·ₘ numₘ(index)) := by
@@ -166,11 +166,10 @@ theorem proof_row_value_of_graph
       index hMappedIndex)
 
 /-- 规范证明行图的有效行值属于结构化公式码载体。 -/
-theorem row_syntax_formula_mem_of_graph
+theoremₛ row_syntax_formula_mem_of_graph
     {T : SetTheory} (S : IntrinsicProofRowSupport T)
     {free : SetContext} {Γ : Context signature free}
-    (rows : List (List Nat))
-    (index : Nat) (hIndex : index < rows.length)
+    (rows index hIndex)
     (hSequence : Γ ⊢ₘ[T]
       proof_sequence_graph_term rows ∈ₘ
         seq₊_spaceₘ(syntax_formula_code_set_term)) :
@@ -209,10 +208,9 @@ theorem row_syntax_formula_mem_of_graph
     S.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport rows index hIndex
   balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
-theorem intrinsic_proof_row_formula_mem_of_graph
+theoremₛ intrinsic_proof_row_formula_mem_of_graph
     {free : SetContext} {Γ : Context signature free}
-    (rows : List (List Nat))
-    (index : Nat) (hIndex : index < rows.length)
+    (rows index hIndex)
     (hSequence : Γ ⊢ₘ[intrinsic_proof_row_theory]
       proof_sequence_graph_term rows ∈ₘ
         seq₊_spaceₘ(syntax_formula_code_set_term)) :
@@ -221,7 +219,7 @@ theorem intrinsic_proof_row_formula_mem_of_graph
         syntax_formula_code_set_term := by
   balance [row_syntax_formula_mem_of_graph intrinsic_proof_row_support]
 
-private theorem numeral_ne_in_free_context
+private theoremₛ numeral_ne_in_free_context
     {T : SetTheory}
     (A : ArithmeticSupport T)
     {free : SetContext}
@@ -246,12 +244,12 @@ private theorem numeral_ne_in_free_context
     hRenamed
 
 /-- 不同自然数列表对应的内在有限图在对象层不可相等。 -/
-theorem nat_sequence_graph_ne
-    {T : SetTheory}
+theoremₛ nat_sequence_graph_ne
+    {T}
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    {left right : List Nat}
+    {free}
+    {Γ}
+    {left right}
     (hNe : left ≠ right) :
     Γ ⊢ₘ[T]
       ¬ₘ (nat_sequence_graph_term (bound := []) (free := free) left ≐ₘ
@@ -361,7 +359,7 @@ theorem nat_sequence_graph_ne
 /-! ## 等式上下文归一 -/
 
 /-- 将等式左端下的矛盾上下文直接迁移到等式右端。 -/
-theorem falsum_of_equality_context_transport
+theoremₛ falsum_of_equality_context_transport
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}

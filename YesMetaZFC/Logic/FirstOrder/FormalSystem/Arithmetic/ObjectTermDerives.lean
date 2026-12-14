@@ -9,11 +9,11 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotation ObjectHorn
 set_option autoImplicit false
 
-theorem parameter_nil_accept (free : Nat) : Acceptance rules (parameterRow free 0 (leaf 0)) := by
+theoremₛ parameter_nil_accept (free : Nat) : Acceptance rules (parameterRow free 0 (leaf 0)) := by
   exact accept_rule parameterNilRule (by table_mem) (fun _ => free)
     (by intro guard h; cases h) (by intro premise h; cases h)
 
-theorem parameter_cons_accept (free count : Nat) (head tail : Tree)
+theoremₛ parameter_cons_accept (free count : Nat) (head tail : Tree)
     (hHead : Acceptance rules (termRow 0 free head))
     (hTail : Acceptance rules (parameterRow free count tail)) :
     Acceptance rules (parameterRow free (count + 1) (.node 0 [head, tail])) := by
@@ -29,7 +29,7 @@ theorem parameter_cons_accept (free count : Nat) (head tail : Tree)
         subst premise
         exact hTail)
 
-theorem parameters_accept {free sorts : SetContext} (args : Arguments signature [] free sorts) :
+theoremₛ parameters_accept {free sorts : SetContext} (args : Arguments signature [] free sorts) :
     Acceptance rules (parameterRow free.length sorts.length (SyntaxParameters.encodeTerms args)) := by
   cases args with
   | nil => exact parameter_nil_accept _
@@ -37,7 +37,7 @@ theorem parameters_accept {free sorts : SetContext} (args : Arguments signature 
     cases sort
     balance [parameter_cons_accept, (term_accept head), (parameters_accept tail)]
 
-theorem envelope_accept {count : Nat} (parameters : SyntaxParameters.Parameters count) :
+theoremₛ envelope_accept {count} (parameters : SyntaxParameters.Parameters count) :
     Acceptance rules (envelopeRow count (SyntaxParameters.encode parameters)) := by
   have h := accept_rule envelopeRule (by table_mem)
     (fun i : Fin 3 => [count, parameters.free.length, treeValue (SyntaxParameters.encodeTerms parameters.args)][i])
@@ -50,7 +50,7 @@ theorem envelope_accept {count : Nat} (parameters : SyntaxParameters.Parameters 
       simpa only [List.length_replicate] using parameters_accept parameters.args)
   exact h
 
-theorem parameters_reject (free sorts : SetContext) (input : Tree)
+theoremₛ parameters_reject (free sorts : SetContext) (input : Tree)
     (hBad : SyntaxParameters.terms free sorts input = none) :
     Rejection rules (parameterRow free.length sorts.length input) := by
   refine_balance [Rejection.of_tagged heads_tagged]
@@ -97,7 +97,7 @@ theorem parameters_reject (free sorts : SetContext) (input : Tree)
         | some args => simp [hTerm, hTail] at hBad
 termination_by sizeOf input
 
-theorem envelope_reject (count : Nat) (input : Tree) (hBad : SyntaxParameters.decode count input = none) :
+theoremₛ envelope_reject (count input) (hBad : SyntaxParameters.decode count input = none) :
     Rejection rules (envelopeRow count input) := by
   refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
@@ -133,14 +133,14 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding NatPacket I
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-@[simp] theorem term_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
+@[simp] theoremₛ term_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (termCondition b f input).substituteMapped bs fs =
       termCondition (b.substituteMapped bs fs) (f.substituteMapped bs fs) (input.substituteMapped bs fs) := by
   simp [termCondition]
 
-@[simp] theorem parameter_substituteMapped {sb sf tb tf : SetContext} (count input : SetTerm sb sf)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ parameter_substituteMapped .. (count input : SetTerm sb sf)
+    (bs fs) :
     (parameterCondition count input).substituteMapped bs fs =
       parameterCondition (count.substituteMapped bs fs) (input.substituteMapped bs fs) := by
   simp [parameterCondition]
@@ -151,20 +151,20 @@ noncomputable def termTemplate : FormulaTemplate.Ternary where
 noncomputable def parameterTemplate : FormulaTemplate.Binary where
   body := parameterCondition (.fvar .here) (.fvar (.there .here))
 
-@[simp] theorem term_template_apply {bound free : SetContext} (b f input : SetTerm bound free) :
+@[simp] theoremₛ term_template_apply {bound free} (b f input : SetTerm bound free) :
     termTemplate b f input = termCondition b f input := by
   simp [termTemplate, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-@[simp] theorem parameter_template_apply {bound free : SetContext} (count input : SetTerm bound free) :
+@[simp] theoremₛ parameter_template_apply {bound free} (count input : SetTerm bound free) :
     parameterTemplate count input = parameterCondition count input := by
   simp [parameterTemplate, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-theorem term_template_delta0 : Formula.IsDelta0 set_levy_bound termTemplate.body := term_delta0 _ _ _
-theorem parameter_template_delta0 : Formula.IsDelta0 set_levy_bound parameterTemplate.body := parameter_delta0 _ _
+theoremₛ term_template_delta0 : Formula.IsDelta0 set_levy_bound termTemplate.body := term_delta0 _ _ _
+theoremₛ parameter_template_delta0 : Formula.IsDelta0 set_levy_bound parameterTemplate.body := parameter_delta0 _ _
 
-theorem term_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ term_positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ) (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (bound free : SetContext) (input : Tree) (result : SetTerm bound free)
     (h : SyntaxDecode.term bound free input = some result) :
@@ -175,16 +175,14 @@ theorem term_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenc
     (node_evaluate C 0 [bound.length, free.length, treeValue (SyntaxEncode.term result)]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
 
-theorem term_negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (bound free : SetContext) (input : Tree) (h : SyntaxDecode.term bound free input = none) :
+theoremₛ term_negative {T} (C) (A : ArithmeticSupport T)
+    (bound free input) (h : SyntaxDecode.term bound free input = none) :
     Derives T [] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
     (node_evaluate C 0 [bound.length, free.length, treeValue input]))
     (ObjectHorn.negative C A (term_reject bound free input h))
 
-theorem term_positive_at_tree {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ) (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (bound free : SetContext) (input : Tree) (result : SetTerm bound free)
+theoremₛ term_positive_at_tree .. (C S hPower hInfinity bound free) (input : Tree) (result)
     (h : SyntaxDecode.term bound free input = some result) :
     Derives T [] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 0 (.cons (Metatheory.Derives.equality_refl _)
@@ -192,16 +190,14 @@ theorem term_positive_at_tree {T : SetTheory} (C : CertificateCore T) (S : Finit
       (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil))))
     (term_positive C S hPower hInfinity bound free input result h)
 
-theorem term_negative_at_tree {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (bound free : SetContext) (input : Tree) (h : SyntaxDecode.term bound free input = none) :
+theoremₛ term_negative_at_tree {T} (C A bound free input h) :
     Derives T [] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 0 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (Metatheory.Derives.equality_refl _)
       (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil)))) (term_negative C A bound free input h)
 
-theorem parameter_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ) (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (count : Nat) (input : Tree) (parameters : SyntaxParameters.Parameters count)
+theoremₛ parameter_positive {T} (C S hPower hInfinity)
+    (count : Nat) (input) (parameters : SyntaxParameters.Parameters count)
     (h : SyntaxParameters.decode count input = some parameters) :
     Derives T [] (parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) := by
   rw [← SyntaxParameters.encode_of_decode h]
@@ -210,23 +206,19 @@ theorem parameter_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSe
     (node_evaluate C 3 [count, treeValue (SyntaxParameters.encode parameters)]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
 
-theorem parameter_negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (count : Nat) (input : Tree) (h : SyntaxParameters.decode count input = none) :
+theoremₛ parameter_negative {T} (C A count input) (h : SyntaxParameters.decode count input = none) :
     Derives T [] (¬ₘ parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 3 [count, treeValue input]))
     (ObjectHorn.negative C A (envelope_reject count input h))
 
-theorem parameter_positive_at_tree {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ) (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (count : Nat) (input : Tree) (parameters : SyntaxParameters.Parameters count)
+theoremₛ parameter_positive_at_tree {T} (C S hPower hInfinity count input parameters)
     (h : SyntaxParameters.decode count input = some parameters) :
     Derives T [] (parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 3 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil)))
     (parameter_positive C S hPower hInfinity count input parameters h)
 
-theorem parameter_negative_at_tree {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (count : Nat) (input : Tree) (h : SyntaxParameters.decode count input = none) :
+theoremₛ parameter_negative_at_tree {T} (C A count input h) :
     Derives T [] (¬ₘ parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 3 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil))) (parameter_negative C A count input h)

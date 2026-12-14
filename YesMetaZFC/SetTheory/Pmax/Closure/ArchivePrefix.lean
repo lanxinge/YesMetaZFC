@@ -10,10 +10,10 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 一个已解码的有序对保留两份实际坐标，连同原有序对码。 -/
-theorem cl_collapse_pair_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
+theoremₛ cl_collapse_pair_l {W R D Y e} (ne : ∃ x, M.mem x W)
     (ext : Extensional (smdl_structure_l I (R := R) ne))
     (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e)
-    {p x y : (smdl_structure_l I (R := R) ne).Domain} {q : M.Domain}
+    {p x y} {q}
     (pair : KPair_d (smdl_structure_l I (R := R) ne) p x y) (pq : Rd_entry_d p.val q e) :
     ∃ a b, Rd_entry_d x.val a e ∧ Rd_entry_d y.val b e ∧ KPair_d M q a b := by
   let S := smdl_structure_l I (R := R) ne
@@ -33,10 +33,8 @@ theorem cl_collapse_pair_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
     balance [Iff.mp, kpair0_sat_l, Z.1, (moved.mp ((kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mpr pair))]⟩
 
 /-- 坍塌后的有序对表，每一条边都能从原表反读出实际端点。 -/
-theorem cl_collapse_entries_l {W R D Y e A : M.Domain} (ne : ∃ x, M.mem x W)
-    (ext : Extensional (smdl_structure_l I (R := R) ne))
-    (init : Cl_initial_d D W R) (iso : Wc_iso_d D R Y e)
-    {a : (smdl_structure_l I (R := R) ne).Domain} (aa : Rd_entry_d a.val A e)
+theoremₛ cl_collapse_entries_l {W R D Y e A} (ne ext init iso)
+    {a} (aa : Rd_entry_d a.val A e)
     (typed : ∀ p, (smdl_structure_l I (R := R) ne).mem p a →
       ∃ x y, KPair_d (smdl_structure_l I (R := R) ne) p x y) :
     ∀ x y, Rd_entry_d x y A ↔
@@ -70,7 +68,7 @@ structure Cl_prefix_tables_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
       Rd_entry_d j.val i e ∧ Rd_entry_d V.val U e
 
 /-- 搬运整份严格前段的有界证书，再复用原历史归纳得到全部内部公式码的初等性。 -/
-theorem Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Domain}
+theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Domain}
     {ne : ∃ x, M.mem x W} {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
     (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)

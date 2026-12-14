@@ -14,8 +14,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 共同图推进原切片的秩、端点及全部前驱；根对应只读取实际选定方块。 -/
-theorem Tg_root_slice_d.common_step_l
-    {X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg P S C' q' L l U V Γ t c d : M.Domain}
+theoremₛ Tg_root_slice_d.common_step_l
+    {X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg P S C' q' L l U V Γ t c d}
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg)
     (common : Ic_common_d I N R P S L l U V Γ t)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)
@@ -75,7 +75,7 @@ theorem Tg_root_slice_d.common_step_l
         ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limitP)
   have ft := fn0_function_l (ZF.modelsKP hZF)
     ((fn0_of_function_l (ZF.modelsKP hZF) slice.injection.1).retarget_l inside)
-  obtain_dep ⟨tg',fn,graph⟩ := ZF.exists_compositionFunction hZF I ft common.injection.1
+  obtainₛ tg', fn, graph := ⟪t ∘ tg⟫ via ft, common.injection.1
   have comp : It_comp_d tg t tg' := ⟨fn.1.1,fun x y => (graph x y).trans
     ⟨And.right,fun ⟨z,xz,zy⟩ => ⟨slice.injection.1.input_mem_of_pairMember xz,z,xz,zy⟩⟩⟩
   have inj : M.IsSetInjectionFromTo I tg' D₀ P := by
@@ -112,13 +112,9 @@ theorem Tg_root_slice_d.common_step_l
     (common.endpoint.2.2 γ').mpr ⟨γ,gn.property,gL,iγ⟩⟩
 
 /-- 原边源等于当前模型时，低秩方块与根复合实际生产公共核心所需的根方块。 -/
-theorem Tg_root_slice_d.step_l
-    {X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg P S C' q' L l U V Γ t c d j : M.Domain}
-    (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg)
-    (common : Ic_common_d I N R P S L l U V Γ t)
-    (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)
-    (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
-    (hP : (smdl_structure_l I (R := S) mp.2.1).Models KP)
+theoremₛ Tg_root_slice_d.step_l
+    {X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg P S C' q' L l U V Γ t c d j}
+    (slice common mn mp hN hP)
     (κ K : (smdl_structure_l I (R := R) mn.2.1).Domain)
     (rankK : V_d (kp_pair_l hN) κ K) (high : Rd_entry_d κ.val L R)
     (below : ∀ x, Rd_entry_d x γ R → Rd_entry_d x κ.val R)
@@ -170,9 +166,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一工厂的实际低秩方块自动供应重置后的完整根数据。 -/
-theorem Tg_root_slice_d.reset_l
-    {c₀ X₀ R₀ w₀ γ₀ B₀ a₀ D₀ A C₀ N R C q γ Vg tg
-      P S C' q' L l U V Γ t c d j κ' a : M.Domain}
+theoremₛ Tg_root_slice_d.reset_l
+    {c₀ X₀ R₀ w₀ γ₀ B₀ a₀ D₀ A C₀ N R C q γ Vg tg P S C' q' L l U V Γ t c d j κ' a}
     (cut : Tg_root_cut_d I c₀ X₀ R₀ w₀ γ₀ B₀ a₀ D₀ A)
     (h₀ : (smdl_structure_l I (R := R₀) cut.model.2.1).Models KP)
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg)
@@ -235,8 +230,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一次逆图和原活动方块生产新根方块，随后调用共有的完整切片推进。 -/
-theorem Tg_root_slice_d.continue_step_l
-    {X₀ R₀ γ₀ D₀ C₀ X p N R C q γ Vg tg P S C' q' L l U V Γ t c d g k j : M.Domain}
+theoremₛ Tg_root_slice_d.continue_step_l
+    {X₀ R₀ γ₀ D₀ C₀ X p N R C q γ Vg tg P S C' q' L l U V Γ t c d g k j}
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ N R C q γ Vg tg)
     (common : Ic_common_d I N R P S L l U V Γ t)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)

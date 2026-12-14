@@ -21,7 +21,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP Z)
 include inj full
 
 /-- 两边的实际秩层由同一成员满像对应时，整个内部理论的满足关系保持。 -/
-theorem ol_rank_image_l {ω α X T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ol_rank_image_l {ω α X T} (hw : M.IsOmega ω)
     (rank : V_d I α X) (target : V_d J (e α) (e X)) :
     Ol_rank_d I ω α T ↔ Ol_rank_d J (e ω) (e α) (e T) := by
   classical
@@ -32,8 +32,8 @@ theorem ol_rank_image_l {ω α X T : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨c,R,mdl,rel⟩ := smdl_membership_l I z ne
     have sm : Smem_d I c X R := ⟨mdl,rel⟩
     have sm' := image_smem_l e inj full kp kN sm
-    obtain_dep ⟨A,space⟩ := ZF.exists_functionSpace z I ω X
-    obtain_dep ⟨B,space'⟩ := ZF.exists_functionSpace Z J (e ω) (e X)
+    obtainₛ A, space := ⟪ω ⟶ X⟫ using I
+    obtainₛ B, space' := ⟪(e ω) ⟶ (e X)⟫ using J
     have mem {x y} := image_member_l e inj full (a := x) (b := y)
     have fn {f} (hf : M.mem f A) : N.mem (e f) B := (space' _).mpr
       (image_function_l (hEN := Z.1) (hPN := KP.exists_pair kN) e inj full ((space f).mp hf))
@@ -79,10 +79,9 @@ theorem ol_rank_image_l {ω α X T : M.Domain} (hw : M.IsOmega ω)
       (fun ⟨A,_,_,r,sm,_⟩ => empty (ZF.v_unique_l J Z r target ▸ sm.1.2.1))
 
 /-- 同一成员满像也保持单个内部句码的秩层真值。 -/
-theorem ol_sentence_image_l {ω α X a : M.Domain} (hw : M.IsOmega ω)
-    (rank : V_d I α X) (target : V_d J (e α) (e X)) :
+theoremₛ ol_sentence_image_l {ω α X a} (hw rank target) :
     Ol_sentence_d I ω α a ↔ Ol_sentence_d J (e ω) (e α) (e a) := by
-  obtain_dep ⟨T,ht⟩ := KP.exists_singleton (ZF.modelsKP z) a
+  obtainₛ T, ht := ⟪{a}⟫
   have ht' x : N.mem x (e T) ↔ x = e a := ⟨fun h => by
     obtain ⟨b,hb,rfl⟩ := (full T x).mp h
     exact congrArg e ((ht b).mp hb),fun eq => eq.symm ▸ (full T _).mpr ⟨a,(ht a).mpr rfl,rfl⟩⟩
@@ -111,10 +110,10 @@ variable {X c R : M.Domain} (s : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
 local_alias "N" => smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) (R := R) (And.left (And.right (And.left s)))
 
 /-- 在真实小泛型扩张中，原生秩模型与整个地模型给出同一 Ω 秩反例。 -/
-theorem ol_small_extension_l {δ : M.Domain} (w : (N).Domain) (hw : M.IsOmega w.val) (above : M.mem w.val δ)
+theoremₛ ol_small_extension_l {δ} (w : (N).Domain) (hw : M.IsOmega w.val) (above : M.mem w.val δ)
     (regular : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ) (rank : V_d I δ X)
-    (zN : (N).Models ZF) {B S z : (N).Domain} (ON : Cond_order_d N B S z)
-    {G : M.Domain → Prop} (g : Generic_d M B.val S.val z.val G) {b : M.Domain} (gb : G b)
+    (zN : (N).Models ZF) {B S z} (ON : Cond_order_d N B S z)
+    {G} (g : Generic_d M B.val S.val z.val G) {b} (gb : G b)
     (e : M.Domain → (extension_l M Z B.val S.val z.val G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B.val S.val z.val G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B.val S.val z.val G t (e a)) :

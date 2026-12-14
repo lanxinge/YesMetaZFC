@@ -69,18 +69,18 @@ noncomputable def comparison : Sentence ℒ :=
   translate (ReducedRosser.presentation.predicate_of ReducedRosser.sentence)
 
 /-- 规范扩张中的源真值与实际纯翻译真值一致。 -/
-theorem translate_truth_iff {ℳ : Structure.{0,0,0,x} ℒ}
+theoremₛ translate_truth_iff {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) (source : SetSentence) :
     (translate source).TrueIn ℳ ↔ source.TrueIn (PureCompletedStage.expansion hℳ).model := by
   balance [RelationalTranslation.sentence_correct, PureCompletedStage.realizes]
 
-theorem truth_iff {ℳ : Structure.{0,0,0,x} ℒ}
-    (hℳ : Theory.Models ℳ PureModel.theory) :
+theoremₛ truth_iff ..
+    (hℳ) :
     sentence.TrueIn ℳ ↔ ReducedRosser.sentence.TrueIn (PureCompletedStage.expansion hℳ).model := by
   balance [translate_truth_iff]
 
 /-- 完整公理验证与固定公平调度给出源推导的实际纯 Hilbert 推导。 -/
-theorem translate_derives {source : SetSentence}
+theoremₛ translate_derives {source : SetSentence}
     (hDerives : Derives intrinsic_zfc_theory [] source) :
     Derives PureModel.theory [] (translate source) := by
   apply Completeness.strong_completeness PureRosserSchedule.target
@@ -88,19 +88,19 @@ theorem translate_derives {source : SetSentence}
   balance [Iff.mpr, translate_truth_iff, hDerives.semantically_entails, PureZFCModels.models]
 
 /-- 先在公式参数上验证联结词保持，避免归约具体 quotation。 -/
-theorem translate_fixed_point {source predicate : SetSentence}
+theoremₛ translate_fixed_point {source predicate : SetSentence}
     (hFixed : Derives intrinsic_zfc_theory [] (.iff source (.neg predicate))) :
     Derives PureModel.theory [] (.iff (translate source) (.neg (translate predicate))) := by
   balance [translate_derives]
 
 /-- 裸 ZFC 证明配置句子等价于其 Rosser 比较式的否定。 -/
-theorem fixed_point :
+theoremₛ fixed_point :
     Derives PureModel.theory [] (.iff sentence (.neg comparison)) := by
   balance [translate_fixed_point, ReducedRosser.fixed_point]
 
 /-- 固定点在所有裸 ZFC 模型中成立。 -/
-theorem fixed_point_truth {ℳ : Structure.{0,0,0,x} ℒ}
-    (hℳ : Theory.Models ℳ PureModel.theory) :
+theoremₛ fixed_point_truth ..
+    (hℳ) :
     sentence.TrueIn ℳ ↔ ¬ comparison.TrueIn ℳ :=
   fixed_point.semantically_entails ℳ hℳ
 
@@ -114,7 +114,7 @@ noncomputable def ComparisonAgreement : Prop :=
     (ReducedRosser.presentation.predicate_of ReducedRosser.sentence) comparison
 
 /-- 两个固定点把句子对应与比较式对应严格等价起来。 -/
-theorem agreement_iff_comparison : Agreement ↔ ComparisonAgreement := by
+theoremₛ agreement_iff_comparison : Agreement ↔ ComparisonAgreement := by
   classical
   have hSource (𝒩 : Structure.{0,0,0,0} signature)
       (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
@@ -139,7 +139,7 @@ theorem agreement_iff_comparison : Agreement ↔ ComparisonAgreement := by
       ((not_congr (hAgrees 𝒩 h𝒩)).trans (hSource 𝒩 h𝒩).symm)
 
 /-- 纯 ZFC 一致性已经足以保证当前源支撑理论的一致性。 -/
-theorem source_consistent
+theoremₛ source_consistent
     (hConsistent : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
     Derives.Consistent intrinsic_zfc_theory ([] : Context signature []) :=
   SemanticTransfer.consistent_of_expands PureRosserSchedule.target
@@ -149,8 +149,8 @@ theorem source_consistent
 noncomputable def contract (hAgrees : Agreement) : PureRosserTransfer.Contract sentence :=
   PureZFCModels.contract (target := sentence) hAgrees
 
-theorem independent_of_agreement (hAgrees : Agreement)
-    (hConsistent : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
+theoremₛ independent_of_agreement (hAgrees : Agreement)
+    (hConsistent) :
     (¬ Derives PureModel.theory [] sentence) ∧
       (¬ Derives PureModel.theory [] (.neg sentence)) := by
   balance [PureRosserTransfer.independent, contract, PureRosserSchedule.source, PureRosserSchedule.target]

@@ -9,19 +9,19 @@ set_option autoImplicit false
 
 noncomputable def row (input : Tree) (output : Nat) : Nat := nodeValue 0 [treeValue input, output]
 
-theorem constant_accept (tag : Nat) (hRule : constantRule tag ∈ rules) :
+theoremₛ constant_accept (tag : Nat) (hRule : constantRule tag ∈ rules) :
     Acceptance rules (row (.node tag []) (treeValue (.node tag []))) := by
   exact accept_rule (constantRule tag) hRule Fin.elim0
     (by intro premise h; cases h)
 
-theorem atom_accept (tag : Nat) (children : List Tree) (hRule : atomRule tag ∈ rules) :
+theoremₛ atom_accept (tag) (children : List Tree) (hRule : atomRule tag ∈ rules) :
     Acceptance rules (row (.node tag children) (treeValue (atom tag children))) := by
   have h := accept_rule (atomRule tag) hRule (fun _ => listValue (children.map treeValue))
     (by intro premise h; cases h)
   simpa only [row, atomRule, node, rawNode, Expr.node_eval, Expr.eval, List.map_cons,
     List.map_nil, treeValue_node, atom_value, nodeValue] using h
 
-theorem unary_accept (tag : Nat) (input output : Tree) (hRule : unaryRule tag ∈ rules)
+theoremₛ unary_accept (tag) (input output : Tree) (hRule : unaryRule tag ∈ rules)
     (hBody : Acceptance rules (row input (treeValue output))) :
     Acceptance rules (row (.node tag [input]) (treeValue (.node tag [output]))) := by
   have h := accept_rule (unaryRule tag) hRule
@@ -33,7 +33,7 @@ theorem unary_accept (tag : Nat) (input output : Tree) (hRule : unaryRule tag �
       exact hBody)
   exact h
 
-theorem binary_accept (tag : Nat) (left right a b : Tree) (hRule : binaryRule tag ∈ rules)
+theoremₛ binary_accept (tag) (left right a b : Tree) (hRule : binaryRule tag ∈ rules)
     (hLeft : Acceptance rules (row left (treeValue a)))
     (hRight : Acceptance rules (row right (treeValue b))) :
     Acceptance rules (row (.node tag [left, right]) (treeValue (.node tag [a, b]))) := by
@@ -50,7 +50,7 @@ theorem binary_accept (tag : Nat) (left right a b : Tree) (hRule : binaryRule ta
   exact h
 
 /-- 对转换成功的输入和输出同步归纳。每个分支只携带对应规则及子树上的归纳假设。 -/
-theorem run_induct (P : Tree → Tree → Prop)
+theoremₛ run_induct (P : Tree → Tree → Prop)
     (hc : ∀ k, constantRule k ∈ rules → P (.node k []) (.node k []))
     (ha : ∀ k xs, atomRule k ∈ rules → P (.node k xs) (atom k xs))
     (hu : ∀ k p x, unaryRule k ∈ rules → P p x → P (.node k [p]) (.node k [x]))
@@ -81,7 +81,7 @@ where
     | _ + 12 => cases h
   termination_by structural input
 
-theorem run_accept (input : Tree) : ∀ output, run input = some output →
+theoremₛ run_accept (input) : ∀ output, run input = some output →
     Acceptance rules (row input (treeValue output)) :=
   run_induct (fun p x => Acceptance rules (row p (treeValue x)))
     constant_accept atom_accept unary_accept binary_accept input

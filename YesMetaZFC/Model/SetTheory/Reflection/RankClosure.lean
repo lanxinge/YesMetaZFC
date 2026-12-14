@@ -16,44 +16,33 @@ variable {M : Structure.{u}} (z : M.Models ZF) {U : M.Domain}
 local_alias "N" => rt_model_l U nU
 include z tr in
 
-private theorem rt_subset_closure_l (C : (N).Models ZFC)
+private theoremₛ rt_subset_closure_l (C : (N).Models ZFC)
     (closed : ∀ a b, M.mem a U → M.IsOrdinal a → M.MemberSubset b a → M.mem b U)
-    (a : (N).Domain) {y : M.Domain} (hy : M.MemberSubset y a.val) : M.mem y U := by
+    (a : (N).Domain) {y} (hy : M.MemberSubset y a.val) : M.mem y U := by
   let zn := ZFC.models_zf_l C
   let kp := ZF.modelsKP z
   obtain_dep ⟨α,f,oa,fn,onto⟩ := ZFC.ordinal_enum_l C (kp_pair_l (ZF.modelsKP zn)) a
   have fn' := (rt_fn_l tr nU z.1 α a f).mp (fn0_of_function_l (ZF.modelsKP zn) fn)
   have entry := rt_entry_l tr nU z.1
-  let ρ : Env M 2 := ⟨Fin.cases y (fun _ => f.val),fun _ => a.val⟩
-  let φ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)))}
-  have read i : φ.denote ρ i ↔ ∃ x, M.mem x y ∧ Rd_entry_d i x f.val := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l z.1]
-    rfl
-  obtain ⟨B,sep⟩ := ZF.separation_exists_d z φ ρ α.val
-  have readB i := (sep i).trans (and_congr_right fun _ => read i)
+  obtainₛ B, readB := ⟪i ∈ α.val | ∃ x ∈ y, rd_entry0_sat_l(i, x, ⌜f.val⌝ₛ)⟫
   let b : (N).Domain := ⟨B,closed α.val B α.property ((rt_ordinal_iff_l tr nU kp α).mp oa) (fun i hi => ((readB i).mp hi).1)⟩
-  let σ : Env (N) 2 := ⟨Fin.cases b (fun _ => f),fun _ => a⟩
-  let ψ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3)))}
-  have image x : ψ.denote σ x ↔ ∃ i, (N).mem i b ∧ Rd_entry_d i x f := by
-    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l zn.1]
-    rfl
-  obtain ⟨v,sv⟩ := ZF.separation_exists_d zn ψ σ a
+  obtainₛ v, sv := ⟪x ∈ a | ∃ i ∈ b, rd_entry0_sat_l(i, x, f)⟫
   have eq := z.1.eq_of_same_members v.val y (fun x => ⟨fun hx => by
     let t : (N).Domain := ⟨x,tr v.val v.property x hx⟩
-    obtain_dep ⟨i,hi,ix⟩ := (image t).mp ((sv t).mp hx).2
+    obtain_dep ⟨i,hi,ix⟩ := ((sv t).mp hx).2
     obtain_dep ⟨w,hw,iw⟩ := ((readB i.val).mp hi).2
     exact ((fn0_function_l kp fn').1.2 i.val w x iw ((entry i t f).mp ix)) ▸ hw,
     fun hx => by
       let t : (N).Domain := ⟨x,tr a.val a.property x (hy x hx)⟩
       obtain_dep ⟨i,hi,it⟩ := onto t (hy x hx)
-      exact (sv t).mpr ⟨hy x hx,(image t).mpr ⟨i,(readB i.val).mpr ⟨hi,x,hx,(entry i t f).mp it⟩,it⟩⟩⟩)
+      exact (sv t).mpr ⟨hy x hx,⟨i,(readB i.val).mpr ⟨hi,x,hx,(entry i t f).mp it⟩,it⟩⟩⟩)
   exact eq ▸ v.property
 
 include tr in
 /-- 若一个传递 ZFC 模型包含其各序数的全部子集，则它正是该高度的累积层。 -/
-theorem rt_rank_of_ordinal_subsets_l (C : (N).Models ZFC) {δ : M.Domain} (lim : M.IsLimitOrdinal δ)
+theoremₛ rt_rank_of_ordinal_subsets_l (C) {δ} (lim : M.IsLimitOrdinal δ)
     (height : ∀ a, M.mem a U ∧ M.IsOrdinal a ↔ M.mem a δ)
-    (closed : ∀ a b, M.mem a U → M.IsOrdinal a → M.MemberSubset b a → M.mem b U) :
+    (closed) :
     V_d (kp_pair_l (ZF.modelsKP z)) δ U := by
   let zn := ZFC.models_zf_l C
   let I := kp_pair_l (ZF.modelsKP z)

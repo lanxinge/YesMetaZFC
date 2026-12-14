@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Absoluteness
 import YesMetaZFC.Model.Forcing.Iteration.Names.Representation
 import YesMetaZFC.Model.Forcing.Proper.Master.Map
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 同一个内部 N 中的坐标重编码图
 
@@ -24,13 +24,13 @@ set_predicate Row_map_check_d / row_map_m (α t C D F) in M satisfies row_map_re
     row_code_sat_l(α, t, c, q))⟫
 
 
-theorem row_map_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t C D F : Term n) :
+theoremₛ row_map_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t C D F : Term n) :
     Formula.satisfies ρ (row_map_m α t C D F) ↔
       Row_map_d M (α.eval ρ) (t.eval ρ) (C.eval ρ) (D.eval ρ) (F.eval ρ) := by
   simp (disch := assumption) only [row_map_read_l (M := M), Row_map_check_d, Row_map_d]
   exact ⟨fun h => ⟨h.1, fun c q hc hq => h.2 c hc q hq⟩, fun h => ⟨h.1, fun c hc q hq => h.2 c q hc hq⟩⟩
 
-theorem Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) (c q) :
+theoremₛ Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) c q :
     Entry_d M c q F ↔ M.mem c C ∧ M.mem q D ∧ Row_code_d M α t c q := by
   constructor
   · intro hcq
@@ -41,13 +41,13 @@ theorem Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) (c q) :
   · rintro ⟨hc, hq, hcode⟩
     balance [Iff.mpr, h.2]
 
-theorem row_map_unique_l (hE : Extensional M) {α t C D F G}
-    (h : Row_map_d M α t C D F) (k : Row_map_d M α t C D G) : F = G :=
+theoremₛ row_map_unique_l (hE) {α t C D F G}
+    (h) (k : Row_map_d M α t C D G) : F = G :=
   entry_ext_l M hE (fun v hv => (h.1 v hv).elim fun c hc => hc.elim fun q hq => ⟨c, q, hq.2.2⟩)
     (fun v hv => (k.1 v hv).elim fun c hc => hc.elim fun q hq => ⟨c, q, hq.2.2⟩)
     (fun c q => (h.entry_l c q).trans (k.entry_l c q).symm)
 
-theorem smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H J}
+theoremₛ smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H J}
     (hM : Smdl_d I c H J) (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hH : M.TransitiveSet H) (α t C D F : (smdl_structure_l I (R := J) hM.2.1).Domain) :
     Row_map_d (smdl_structure_l I (R := J) hM.2.1) α t C D F ↔ Row_map_d M α.val t.val C.val D.val F.val := by
@@ -75,7 +75,7 @@ theorem smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
         ((hf c.val q.val ((smem_member_l I hM hJ c C).mp hc) ((smem_member_l I hM hJ q D).mp hq)).trans
           (smem_row_code_l I hM hJ hH α t c q).symm)
 
-theorem selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (hω : M.IsOmega ω)
+theoremₛ selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ)
     (hωχ : M.mem ω χ) (hH : H_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) x y J ↔
@@ -87,7 +87,7 @@ theorem selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (h�
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   have htr := ZF.h_transitive_l I hZF hH
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I C D
+  obtainₛ P, hP := ⟪C × D⟫ using I
   have hPH := ZFC.h_product_l hZFC hω hχ hωχ hH (hSub.subset C hC) (hSub.subset D hD) hP
   have hFH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hPH F (fun v hv => (hP v).mpr (by
     obtain_dep ⟨c, q, hc, hq, hv⟩ := hF.1 v hv

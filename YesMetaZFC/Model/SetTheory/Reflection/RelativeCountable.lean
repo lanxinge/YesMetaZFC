@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_indexed_rank_l {ω μ c Z R α V A ι : M.Domain}
+theoremₛ sc_indexed_rank_l {ω μ c Z R α V A ι}
     (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
     (theory : Sc_theory_d I ω Z R) (hμZ : M.mem μ Z) (hαZ : M.mem α Z)
     (hne : ∃ β, M.mem β α) (hVZ : M.mem V Z) (hv : Vr_d Z α V)
@@ -55,12 +55,9 @@ theorem sc_indexed_rank_l {ω μ c Z R α V A ι : M.Domain}
     ⟨γ, hb i γ hiγ, W, hW, hγW, hxW⟩
 
 /-- 同一源内编号控制传递域的全部成员，因而可直接用于成员归纳。 -/
-theorem sc_indexed_transitive_rank_l {ω μ c Z R α V D ι : M.Domain}
-    (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
-    (theory : Sc_theory_d I ω Z R) (hμZ : M.mem μ Z) (hαZ : M.mem α Z)
-    (hne : ∃ β, M.mem β α) (hVZ : M.mem V Z) (hv : Vr_d Z α V)
-    (bound : Sc_omega_bound_d μ Z α) (hDZ : M.mem D Z) (hDt : M.TransitiveSet D)
-    (hιZ : M.mem ι Z) (idx : Sc_index_d μ D ι) : M.mem D V := by
+theoremₛ sc_indexed_transitive_rank_l {ω μ c Z R α V D ι}
+    (hω hZ hm theory hμZ hαZ hne hVZ hv bound) (hDZ : M.mem D Z) (hDt : M.TransitiveSet D)
+    (hιZ) (idx : Sc_index_d μ D ι) : M.mem D V := by
   let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2)) }
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => V), fun _ => V⟩
   have sat x : φ.denote ρ x ↔ M.mem x D → M.mem x V := by
@@ -79,10 +76,9 @@ theorem sc_indexed_transitive_rank_l {ω μ c Z R α V D ι : M.Domain}
   balance [sc_indexed_rank_l]
 
 /-- 内部不可数共尾性已蕴含极限性，只需排除空序数。 -/
-theorem sc_omega_bound_limit_l {ω c Z R α : M.Domain}
-    (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
-    (theory : Sc_theory_d I ω Z R) (hωZ : M.mem ω Z) (hαZ : M.mem α Z)
-    (ho : M.IsOrdinal α) (hne : ∃ β, M.mem β α) (bound : Sc_omega_bound_d ω Z α) : M.IsLimitOrdinal α := by
+theoremₛ sc_omega_bound_limit_l ..
+    (hω hZ hm theory) (hωZ : M.mem ω Z) (hαZ)
+    (ho : M.IsOrdinal α) (hne) (bound : Sc_omega_bound_d ω Z α) : M.IsLimitOrdinal α := by
   refine ⟨ho, hne, fun β hβ => ?_⟩
   obtain_dep ⟨f, C, hf, _, fn, eq⟩ := sc_constant_l hZF hω hZ hm theory hωZ (hZ α hαZ β hβ)
   have fn := fn.retarget_l (fun x y h => ((eq x y).mp h).2 ▸ hβ)
@@ -91,11 +87,8 @@ theorem sc_omega_bound_limit_l {ω c Z R α : M.Domain}
   exact ⟨γ, hγ, hg z β ((eq z β).mpr ⟨hz, rfl⟩)⟩
 
 /-- 可数传递域到严格秩层的源内函数，其图和给定的可数性见证均属于该秩层。 -/
-theorem sc_countable_function_rank_l {ω c Z R α V D σ η : M.Domain}
-    (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
-    (theory : Sc_theory_d I ω Z R) (hωZ : M.mem ω Z) (hαZ : M.mem α Z)
-    (hne : ∃ β, M.mem β α) (hVZ : M.mem V Z) (hv : Vr_d Z α V)
-    (bound : Sc_omega_bound_d ω Z α) (hωV : M.MemberSubset ω V) (hDt : M.TransitiveSet D)
+theoremₛ sc_countable_function_rank_l {ω c Z R α V D σ η}
+    (hω hZ hm theory hωZ hαZ hne hVZ hv bound) (hωV : M.MemberSubset ω V) (hDt)
     (hσZ : M.mem σ Z) (hηZ : M.mem η Z) (fn : Fn0_d D V σ)
     (countable : M.IsSetInjectionFromTo I η σ ω) : M.mem σ V ∧ M.mem η V := by
   obtain_dep ⟨hDZ, ι, hιZ, hι⟩ := sc_domain_numbering_l hZF hω hZ hm theory hωZ hηZ hσZ countable fn

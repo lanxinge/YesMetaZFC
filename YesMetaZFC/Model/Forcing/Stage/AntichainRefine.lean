@@ -13,23 +13,14 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC) {B R z : M.Domain}
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem antichain_refine_l (O : Cond_order_d M B R z) {p D A : M.Domain} (hp : M.mem p B)
+theoremₛ antichain_refine_l (O : Cond_order_d M B R z) {p D A} (hp : M.mem p B)
     (dense : Dense_d M B R z (fun q => M.mem q D) p) (anti : Antichain_d M B R z A)
     (below : ∀ a, M.mem a A → Below_d M B R z a p) : ∃ C F,
       Antichain_d M B R z C ∧ (∀ c, M.mem c C → M.mem c D ∧ Below_d M B R z c p) ∧
       (∀ q, Below_d M B R z q p → ∃ c, M.mem c C ∧ Cmp_d M B R z q c) ∧
       M.IsSetInjectionFromTo I F A C ∧ (∀ a c, Entry_d M a c F → Entry_d M c a R) := by
   classical
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,A].get i,fun _ => p⟩
-  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∀ a ∈ ⌜(.bound 4 : Term 5)⌝ₛ,
-    ⌜cmp_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,⌜(.newest : Term 5)⌝ₛ,a) →
-      ⌜entry_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,a,⌜(.bound 2 : Term 5)⌝ₛ)⟫ }
-  obtain_dep ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ D
-  have member c : M.mem c E ↔ M.mem c D ∧ ∀ a, M.mem a A → Cmp_d M B R z c a → Entry_d M c a R := by
-    apply (members c).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,cmp_sat_l M hZFC.1,
-      entry_sat_l M hZFC.1,Definitional.Term.eval_weaken]
-    rfl
+  obtainₛ E, member := ⟪c ∈ D | ∀ a ∈ A, Cmp_d(B, R, z, c, a) → entry_sat_l(c, a, R)⟫
   have denseE : Dense_d M B R z (fun c => M.mem c E) p := by
     intro q hq
     by_cases hit : ∃ a, M.mem a A ∧ Cmp_d M B R z q a

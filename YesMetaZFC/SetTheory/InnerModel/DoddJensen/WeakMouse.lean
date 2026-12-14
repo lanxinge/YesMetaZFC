@@ -16,18 +16,18 @@ local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 include Z
 
-private theorem dj_subcollapse_l {C A Y V c R d S j H G X U F : M.Domain}
+private theoremₛ dj_subcollapse_l {C A Y V c R d S j H G X U F}
     (sc : Spred_d I c C A R) (sy : Spred_d I d Y V S)
     (m : Spred_s0map_d I c R d S j sc.1 sy.1)
     (gc : M.MemberSubset G C) (im : ∀ y, M.mem y H ↔ ∃ x, M.mem x G ∧ Rd_entry_d x y j)
     (iso : Mc_iso_d H X F) (read : ∀ x, M.mem x U ↔ ∃ y, M.mem y V ∧ Rd_entry_d y x F) :
     ∃ g, Mc_iso_d G X g ∧ ∀ x, M.mem x U ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x g := by
-  obtain_dep ⟨r, res⟩ := ZF.exists_restriction Z I j G
+  obtainₛ r, res := ⟪j ↾ G⟫ using I
   have rf := res.isSetFunctionFromTo m.inject.1 gc
   have rh : Fn0_d G H r := (fn0_of_function_l k rf).retarget_l (by
     intro x y xy
     exact (im y).mpr ⟨x, (res.2 x y).mp xy⟩)
-  obtain_dep ⟨g, gf, graph⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k rh) (fn0_function_l k iso.function)
+  obtainₛ g, gf, graph := ⟪F ∘ r⟫ via (fn0_function_l k rh), (fn0_function_l k iso.function)
   have rows {x z} (xz : Rd_entry_d x z g) : ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z F := by
     obtain_dep ⟨_, y, xy, yz⟩ := (graph x z).mp xz
     exact ⟨y, ((res.2 x y).mp xy).2, yz⟩
@@ -55,12 +55,11 @@ private theorem dj_subcollapse_l {C A Y V c R d S j H G X U F : M.Domain}
       obtain_dep ⟨y, uy, yx⟩ := rows ux
       exact ⟨y, (m.pred_l k sc sy uy).mp ua, yx⟩
 
-theorem Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F : M.Domain}
+theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
     (hw : M.IsOmega ω) (it : Dj_iterable_d k b Y V) (vy : M.MemberSubset V Y)
     (gb : M.mem γ b) (qy : M.mem q Y) (ob : M.IsOrdinal β) (ord : Ra_order_value_d V β Y L)
     (seed : ∀ x, M.mem x T ↔ M.mem x γ ∨ x = q) (hull : Ra_sw_hull_d k ω V Y L T H)
-    (tx : M.TransitiveSet X) (iso : Mc_iso_d H X F)
-    (read : ∀ x, M.mem x U ↔ ∃ y, M.mem y V ∧ Rd_entry_d y x F) :
+    (tx : M.TransitiveSet X) (iso read) :
     ∃ s, Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s X ∧ Dj_mouse_construct_d s U := by
   obtain_dep ⟨a, C, A, j, d, V', S, c, R, mouse, ga, _, sy, sc, m, ⟨p, pq⟩, fix⟩ :=
     it.name_core_l Z hw gb qy

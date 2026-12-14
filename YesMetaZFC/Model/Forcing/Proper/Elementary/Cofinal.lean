@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 只需传递环境中的内部初等性；无正则基数、反射或外部可数性假设。 -/
-theorem selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
+theoremₛ selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
     (hω : M.IsOmega ω) (hH : M.TransitiveSet H)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H T N S) (hElem : Selem_d I ω c d)
@@ -37,8 +37,8 @@ theorem selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
     obtain ⟨z, hz⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (Fin.cases rfl (fun _ => rfl))
       ⟨⟨y, by balance [hH, hSub.subset]⟩, (hφ _).mpr ⟨hy, hxy⟩⟩
     exact ⟨z.val, z.property, (hφ _).mp hz⟩
-  obtain ⟨A, hA⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N β
-  obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((hA x).mp hx).1)
+  obtainₛ A, hA := ⟪z ∈ N | z ∈ β⟫
+  obtainₛ f, hf := ⟪A ↪ N⟫ using I via (fun x hx => ((hA x).mp hx).1)
   obtain ⟨g, hg⟩ := hN
   obtain_dep ⟨γ, F, hγ, hγβ, hF, hc, hα⟩ := ZF.cc_cofinal_sequence_l I hZF hω hβ.1
     (fun x hx => ((hA x).mp hx).2) (ZF.exists_compositionInjection hZF I hf hg)

@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.KP.Natural
 import YesMetaZFC.SetTheory.Ord.Code.SquareCertificate
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 import YesMetaZFC.SetTheory.Ord.OrderType
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 自然数关系及一般实数的规范二值编码
 
@@ -21,7 +21,7 @@ noncomputable def Bc_binary_d (ω b : M.Domain) : Prop := Fn0_d ω ω b ∧
   ∀ n y, Rd_entry_d n y b → (∀ t, ¬ M.mem t y) ∨ M.SuccessorOf y n
 
 /-- 二值码在指定坐标的正位等价决定该坐标的全部图条目。 -/
-theorem Bc_binary_d.row_iff_l (kp : M.Models KP) {ω b c i : M.Domain}
+theoremₛ Bc_binary_d.row_iff_l (kp : M.Models KP) {ω b c i}
     (h : Bc_binary_d ω b) (g : Bc_binary_d ω c)
     (pos : (∃ v, M.SuccessorOf v i ∧ Rd_entry_d i v b) ↔ (∃ v, M.SuccessorOf v i ∧ Rd_entry_d i v c)) :
     ∀ v, Rd_entry_d i v b ↔ Rd_entry_d i v c := by
@@ -46,11 +46,11 @@ set_predicate Bc_binary_rows_d / bc_binary_m (ω b) in M satisfies bc_binary_rea
   ⟪Fn0_d(ω, ω, b) ∧
     (∀ n ∈ ω, ∀ y ∈ ω, rd_entry0_sat_l(n, y, b) → ((∀ t ∈ y, ⊥) ∨ KP.succ0_sat_l(y, n)))⟫
 
-theorem bc_binary_delta_l {d} (ω b : Term d) : (bc_binary_m ω b).IsDelta0 :=
+theoremₛ bc_binary_delta_l {d} (ω b : Term d) : (bc_binary_m ω b).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.disj (.forallMem _ .falsum) (KP.succ0_delta_l ..)))))
 
-theorem bc_binary_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b : Term d) :
+theoremₛ bc_binary_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω b) :
     Formula.satisfies ρ (bc_binary_m ω b) ↔ Bc_binary_d (ω.eval ρ) (b.eval ρ) := by
   rw [bc_binary_read_l hE, Bc_binary_rows_d]
   exact ⟨fun ⟨hf,h⟩ => ⟨hf,fun n y edge => h n (hf.bound_l edge).1 y (hf.bound_l edge).2 edge⟩,
@@ -65,13 +65,13 @@ set_predicate Bc_read_d / bc_read_m (ω b r) in M using J :=
   ⟪Fn0_d(ω, ω, r) ∧ (∀ n y, rd_entry0_sat_l(n, y, r) ↔ n ∈ ω ∧ y ∈ ω ∧
     (∃ k ∈ ω, ∃ v ∈ ω, oc_pair_sat_l(n, y, k) ∧ KP.succ0_sat_l(v, k) ∧ rd_entry0_sat_l(k, v, b)))⟫
 
-theorem bc_read_unique_l (hKP : M.Models KP) {J : kpair_convention_l.Interpretation M} {ω b r s : M.Domain}
+theoremₛ bc_read_unique_l (hKP) {J : kpair_convention_l.Interpretation M} {ω b r s : M.Domain}
     (h : Bc_read_d J ω b r) (g : Bc_read_d J ω b s) : r = s :=
   (fn0_function_l hKP h.1).1.1.eq_of_pairMember_iff hKP.1 (fn0_function_l hKP g.1).1.1
     (fun n y => (h.2 n y).trans (g.2 n y).symm)
 
 /-- 任意自然数关系都有实际二值编码；不要求它是函数图。 -/
-theorem bc_edges_encode_l (hZF : M.Models ZF) {ω r : M.Domain} (hω : M.IsOmega ω)
+theoremₛ bc_edges_encode_l (hZF : M.Models ZF) {ω r} (hω : M.IsOmega ω)
     (fr : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) r ω) :
     ∃ b, Bc_binary_d ω b ∧ Bc_edges_d (kp_pair_l (ZF.modelsKP hZF)) ω b r ∧
       ∀ k, (∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b) ↔ M.mem k ω ∧
@@ -92,29 +92,30 @@ theorem bc_edges_encode_l (hZF : M.Models ZF) {ω r : M.Domain} (hω : M.IsOmega
       Formula.satisfies_existsMem_iff,oc_pair_sat_l I hZF.1,rd_entry0_sat_l hZF.1,KP.succ0_sat_l hZF.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl
-  have total k (hk : M.mem k ω) : ∃ v, φ.denote ρ k v := by
+  have bounded k (hk : M.mem k ω) v (hv : (active k ∧ M.SuccessorOf v k) ∨ (¬ active k ∧ v = z)) : M.mem v ω := by
+    rcases hv with ⟨_,succ⟩ | ⟨_,rfl⟩
+    · obtain_dep ⟨s,hs,hsω⟩ := hω.1.2 k hk
+      exact Structure.SuccessorOf.eq hZF.1 hs succ ▸ hsω
+    · exact hzω
+  obtainₛ b, fb, edges := ⟪k ∈ ω ↦ v ∈ ω | sat(k, v)⟫ using I
+  case total =>
+    intro k hk
     classical
     by_cases yes : active k
     · obtain_dep ⟨v,hv,_⟩ := hω.1.2 k hk
-      exact ⟨v,(sat k v).mpr (Or.inl ⟨yes,hv⟩)⟩
-    · exact ⟨z,(sat k z).mpr (Or.inr ⟨yes,rfl⟩)⟩
-  have unique k v w (hv : φ.denote ρ k v) (hw : φ.denote ρ k w) : v = w := by
-    rcases (sat k v).mp hv with ⟨yes,sv⟩ | ⟨no,rfl⟩ <;>
-      rcases (sat k w).mp hw with ⟨yes',sw⟩ | ⟨no',rfl⟩
+      exact ⟨v,(Or.inl ⟨yes,hv⟩)⟩
+    · exact ⟨z,(Or.inr ⟨yes,rfl⟩)⟩
+  case unique =>
+    intro k _ v w hv hw
+    rcases hv with ⟨yes,sv⟩ | ⟨no,rfl⟩ <;>
+      rcases hw with ⟨yes',sw⟩ | ⟨no',rfl⟩
     · balance [Structure.SuccessorOf.eq hZF.1]
     · exact (no' yes).elim
     · exact (no yes').elim
     · rfl
-  have bounded k (hk : M.mem k ω) v (hv : φ.denote ρ k v) : M.mem v ω := by
-    rcases (sat k v).mp hv with ⟨_,succ⟩ | ⟨_,rfl⟩
-    · obtain_dep ⟨s,hs,hsω⟩ := hω.1.2 k hk
-      exact Structure.SuccessorOf.eq hZF.1 hs succ ▸ hsω
-    · exact hzω
-  obtain_dep ⟨b,fb,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
-    total (fun k _ => unique k) (fun k v hk => bounded k hk v)
   have binary : Bc_binary_d ω b := by
     refine ⟨fn0_of_function_l hKP fb,fun k v edge => ?_⟩
-    rcases (sat k v).mp ((edges k v).mp edge).2 with ⟨_,succ⟩ | ⟨_,rfl⟩
+    rcases ((edges k v).mp edge).2 with ⟨_,succ⟩ | ⟨_,rfl⟩
     · exact Or.inr succ
     · exact Or.inl hz
   refine ⟨b,binary,fun n y => ⟨?_,?_⟩,fun k => ⟨?_,?_⟩⟩
@@ -123,24 +124,24 @@ theorem bc_edges_encode_l (hZF : M.Models ZF) {ω r : M.Domain} (hω : M.IsOmega
     obtain_dep ⟨k,code⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals hKP n hn) (hω.members_areOrdinals hKP y hy)
     have hk := oc_pair_natural_l I hZF hω hn hy code
     obtain_dep ⟨v,hv,hvω⟩ := hω.1.2 k hk
-    exact_pack ⟨hn,hy,k,hk,v,hvω,code,hv,(edges k v).mpr ⟨hk,(sat k v).mpr (Or.inl ⟨⟨n,hn,y,hy,code,ny⟩,hv⟩)⟩⟩
+    exact_pack ⟨hn,hy,k,hk,v,hvω,code,hv,(edges k v).mpr ⟨hk,(Or.inl ⟨⟨n,hn,y,hy,code,ny⟩,hv⟩)⟩⟩
   · rintro ⟨_,_,k,_,v,_,code,succ,edge⟩
-    rcases (sat k v).mp ((edges k v).mp edge).2 with ⟨⟨a,_,c,_,code',ac⟩,_⟩ | ⟨_,eq⟩
+    rcases ((edges k v).mp edge).2 with ⟨⟨a,_,c,_,code',ac⟩,_⟩ | ⟨_,eq⟩
     · obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I hZF code' code
       exact ac
     · exact (hz k (eq ▸ succ.predecessor_mem)).elim
   · rintro ⟨v,succ,kv⟩
     obtain_dep ⟨kw,h⟩ := (edges k v).mp kv
     refine ⟨kw,?_⟩
-    rcases (sat k v).mp h with yes | ⟨_,rfl⟩
+    rcases h with yes | ⟨_,rfl⟩
     · exact yes.1
     · exact (hz k succ.predecessor_mem).elim
   · rintro ⟨kw,yes⟩
     obtain_dep ⟨v,succ,_⟩ := hω.1.2 k kw
-    exact ⟨v,succ,(edges k v).mpr ⟨kw,(sat k v).mpr (.inl ⟨yes,succ⟩)⟩⟩
+    exact ⟨v,succ,(edges k v).mpr ⟨kw,(.inl ⟨yes,succ⟩)⟩⟩
 
 /-- 全部一般实数共用关系编码构造；函数性保留在原解码证书中。 -/
-theorem bc_encode_l (hZF : M.Models ZF) {ω r : M.Domain} (hω : M.IsOmega ω) (fr : Fn0_d ω ω r) :
+theoremₛ bc_encode_l (hZF) {ω r} (hω) (fr : Fn0_d ω ω r) :
     ∃ b, Bc_binary_d ω b ∧ Bc_read_d (kp_pair_l (ZF.modelsKP hZF)) ω b r := by
   obtain_dep ⟨b,binary,edges,_⟩ := bc_edges_encode_l hZF hω
     ⟨(fn0_function_l (ZF.modelsKP hZF) fr).1.1,fun _ _ edge => fr.bound_l edge⟩
@@ -163,7 +164,7 @@ set_predicate Bc_entry_d / bc_entry_m (ω X E b n y) in M :=
   ⟪n ∈ ω ∧ y ∈ ω ∧ (∃ p ∈ X, kpair0_sat_l(p, n, y) ∧ (∃ k ∈ ω, rd_entry0_sat_l(p, k, E) ∧ (∃ v ∈ ω,
     KP.succ0_sat_l(v, k) ∧ rd_entry0_sat_l(k, v, b))))⟫
 
-theorem bc_entry_delta_l {d} (ω X E b n y : Term d) : (bc_entry_m ω X E b n y).IsDelta0 :=
+theoremₛ bc_entry_delta_l {d} (ω X E b n y : Term d) : (bc_entry_m ω X E b n y).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (.existsMem _ (.conj (kpair0_delta_l ..)
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (.conj (KP.succ0_delta_l ..) (rd_entry0_delta_l ..))))))))
 
@@ -171,28 +172,28 @@ set_predicate Bc_valid_d / bc_valid_m (ω X E b) in M :=
   ⟪∀ n ∈ ω, ∃ y ∈ ω, Bc_entry_d(ω, X, E, b, n, y) ∧ (∀ v ∈ ω, Bc_entry_d(ω, X, E, b, n, v) →
     Formula.satisfies_extensionalEq_iff_eq(v, y))⟫
 
-theorem bc_valid_delta_l {d} (ω X E b : Term d) : (bc_valid_m ω X E b).IsDelta0 :=
+theoremₛ bc_valid_delta_l .. (ω X E b) : (bc_valid_m ω X E b).IsDelta0 :=
   .forallMem _ (.existsMem _ (.conj (bc_entry_delta_l ..) (.forallMem _ (.imp (bc_entry_delta_l ..) (.atom _ _ _)))))
 
 set_predicate Bc_graph_d / bc_graph_m (ω X E b r) in M :=
   ⟪Fn0_d(ω, ω, r) ∧ (∀ n ∈ ω, ∀ y ∈ ω, (rd_entry0_sat_l(n, y, r) ↔ Bc_entry_d(ω, X, E, b, n, y)))⟫
 
-theorem bc_graph_delta_l {d} (ω X E b r : Term d) : (bc_graph_m ω X E b r).IsDelta0 :=
+theoremₛ bc_graph_delta_l {d} (ω X E b r : Term d) : (bc_graph_m ω X E b r).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (bc_entry_delta_l ..))))
 
-theorem Bc_graph_d.valid_l {ω X E b r : M.Domain} (h : Bc_graph_d ω X E b r) : Bc_valid_d ω X E b := by
+theoremₛ Bc_graph_d.valid_l {ω X E b r : M.Domain} (h : Bc_graph_d ω X E b r) : Bc_valid_d ω X E b := by
   intro n hn
   obtain_dep ⟨y,hy,ny⟩ := h.1.2.1 n hn
   exact ⟨y,hy,(h.2 n hn y hy).mp ny,fun v hv nv => h.1.2.2 n hn v hv y hy ((h.2 n hn v hv).mpr nv) ny⟩
 
-theorem Bc_graph_d.unique_l (hE : Extensional M) {ω X E b r s : M.Domain}
-    (h : Bc_graph_d ω X E b r) (g : Bc_graph_d ω X E b s) : r = s :=
+theoremₛ Bc_graph_d.unique_l (hE : Extensional M) {ω X E b r s}
+    (h) (g : Bc_graph_d ω X E b s) : r = s :=
   h.1.ext_l hE g.1 (fun n hn => by
     obtain_dep ⟨y,hy,ny⟩ := h.1.2.1 n hn
     exact ⟨y,ny,by balance [Iff.mpr, g.2, Iff.mp, h.2]⟩)
 
 /-- 行条件为真时，KP 的有界图构造直接给出实际解码实数。 -/
-theorem bc_decode_l (hKP : M.Models KP) {ω X E b : M.Domain} (valid : Bc_valid_d ω X E b) :
+theoremₛ bc_decode_l (hKP : M.Models KP) {ω X E b : M.Domain} (valid : Bc_valid_d ω X E b) :
     ∃ r, Bc_graph_d ω X E b r := by
   let ρ : Env M 4 := ⟨fun i => [ω,X,E,b].get i,fun _ => ω⟩
   let φ : Delta0BinarySchema 4 := {
@@ -211,7 +212,7 @@ theorem bc_decode_l (hKP : M.Models KP) {ω X E b : M.Domain} (valid : Bc_valid_
     ⟨fun h => (sat n y).mp h.2,fun h => ⟨hn,(sat n y).mpr h⟩⟩⟩
 
 /-- 有界方块读取与原全局规范配对逐项一致。 -/
-theorem bc_entry_pair_l (hZF : M.Models ZF) {ω X η E b n y : M.Domain} (square : Oc_square_d ω X η E) :
+theoremₛ bc_entry_pair_l (hZF : M.Models ZF) {ω X η E b n y} (square : Oc_square_d ω X η E) :
     Bc_entry_d ω X E b n y ↔ M.mem n ω ∧ M.mem y ω ∧ ∃ k, M.mem k ω ∧ ∃ v, M.mem v ω ∧
       Oc_pair_d (kp_pair_l (ZF.modelsKP hZF)) n y k ∧ M.SuccessorOf v k ∧ Rd_entry_d k v b := by
   constructor
@@ -224,7 +225,7 @@ theorem bc_entry_pair_l (hZF : M.Models ZF) {ω X η E b n y : M.Domain} (square
     have eq := oc_pair_unique_l (kp_pair_l (ZF.modelsKP hZF)) hZF code' code
     exact_pack ⟨hn,hy,p,hp,pair,k,hk,eq ▸ pd,v,hv,succ,kv⟩
 
-theorem bc_graph_read_l (hZF : M.Models ZF) {ω X η E b r : M.Domain} (square : Oc_square_d ω X η E) :
+theoremₛ bc_graph_read_l (hZF) {ω X η E b r} (square) :
     Bc_graph_d ω X E b r ↔ Bc_read_d (kp_pair_l (ZF.modelsKP hZF)) ω b r := by
   constructor
   · intro h
@@ -252,19 +253,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem bc_edges_decode_l {ω : M.Domain} (hw : M.IsOmega ω) (b : M.Domain) :
+theoremₛ bc_edges_decode_l {ω} (hw : M.IsOmega ω) (b : M.Domain) :
     ∃ R, M.IsSetRelationOn I R ω ∧ Bc_edges_d I ω b R := by
-  obtain_dep ⟨X,product⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ X, product := ⟪ω × ω⟫ using I
   obtain_dep ⟨η,E,square⟩ := oc_square_exists_l hZF (hw.isOrdinal (ZF.modelsKP hZF)) product
-  let ρ : Env M 4 := ⟨fun i => [ω,X,E,b].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := { code := closedₛ bc_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
-  obtain_dep ⟨R,rel,edges⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
-  have sat n y : φ.denote ρ n y ↔ Bc_entry_d ω X E b n y := readₛ bc_entry_sat_l hZF.1 ..
-  refine ⟨R,rel,fun n y => (edges n y).trans ?_⟩
-  exact (and_congr_right fun _ => and_congr_right fun _ => sat n y).trans
-    ((Iff.intro (fun h => h.2.2) (fun h => ⟨h.1,h.2.1,h⟩)).trans (bc_entry_pair_l hZF square))
+  obtainₛ R, rel, edges := ⟪n, y ∈ ω | bc_entry_sat_l(ω, X, E, b, n, y)⟫ using I
+  refine ⟨R, rel, fun n y => (edges n y).trans ?_⟩
+  exact (Iff.intro (fun h => h.2.2) (fun h => ⟨h.1,h.2.1,h⟩)).trans (bc_entry_pair_l hZF square)
 
-theorem bc_edges_unique_l {ω b R S : M.Domain} (rel : M.IsSetRelation I R) (rel' : M.IsSetRelation I S)
+theoremₛ bc_edges_unique_l {ω b R S} (rel : M.IsSetRelation I R) (rel' : M.IsSetRelation I S)
     (read : Bc_edges_d I ω b R) (read' : Bc_edges_d I ω b S) : R = S :=
   rel.eq_of_pairMember_iff hZF.1 rel' (fun i j => (read i j).trans (read' i j).symm)
 
@@ -273,25 +270,15 @@ noncomputable def Wo_read_d (J : kpair_convention_l.Interpretation M) (ω b D R 
     (∀ i, M.mem i D ↔ Rd_entry_d i i U) ∧ M.IsSetRelation J R ∧
     ∀ i j, Rd_entry_d i j R ↔ M.mem i D ∧ M.mem j D ∧ i ≠ j ∧ Rd_entry_d i j U
 
-theorem wo_decode_l {ω : M.Domain} (hw : M.IsOmega ω) (b : M.Domain) : ∃ D R, Wo_read_d I ω b D R := by
+theoremₛ wo_decode_l .. (hw b) : ∃ D R, Wo_read_d I ω b D R := by
   obtain_dep ⟨U,rel,edges⟩ := bc_edges_decode_l hZF hw b
-  let ρ : Env M 1 := ⟨fun _ => U,fun _ => U⟩
-  let φ : UnarySchema 1 := { code := closedₛ rd_entry0_m .newest .newest (.bound 1) }
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ ω
-  have diag i : M.mem i D ↔ Rd_entry_d i i U := by
-    have sat : φ.denote ρ i ↔ Rd_entry_d i i U := readₛ rd_entry0_sat_l hZF.1 ..
-    exact (sep i).trans ((and_congr_right fun _ => sat).trans ⟨And.right,fun h => ⟨(rel.2 i i h).1,h⟩⟩)
-  let ψ : BinarySchema 1 := {
-    code := closedₛ .conj (Formula.extensionalNe (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  obtain_dep ⟨R,rr,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ D
-  have sat i j : ψ.denote ρ i j ↔ i ≠ j ∧ Rd_entry_d i j U := by
-    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.extensionalNe,
-      Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,rd_entry0_sat_l hZF.1]
-    rfl
-  exact_pack ⟨D,R,U,rel,edges,diag,rr.1,fun i j => (graph i j).trans
-    (and_congr_right fun _ => and_congr_right fun _ => sat i j)⟩
+  obtainₛ D, sep := ⟪i ∈ ω | rd_entry0_sat_l(i, i, U)⟫
+  have diag i : M.mem i D ↔ Rd_entry_d i i U :=
+    (sep i).trans ⟨And.right,fun h => ⟨(rel.2 i i h).1,h⟩⟩
+  obtainₛ R, rr, graph := ⟪i, j ∈ D | i ≠ j ∧ Rd_entry_d(i, j, U)⟫ using I
+  exact_pack ⟨D,R,U,rel,edges,diag,rr.1,graph⟩
 
-theorem Wo_read_d.unique_l {ω b D R D' R' : M.Domain}
+theoremₛ Wo_read_d.unique_l {ω b D R D' R'}
     (read : Wo_read_d I ω b D R) (read' : Wo_read_d I ω b D' R') : D = D' ∧ R = R' := by
   obtain_dep ⟨U,rel,edges,diag,rr,graph⟩ := read
   obtain_dep ⟨U',rel',edges',diag',rr',graph'⟩ := read'
@@ -302,24 +289,16 @@ theorem Wo_read_d.unique_l {ω b D R D' R' : M.Domain}
   exact ⟨rfl,rr.eq_of_pairMember_iff hZF.1 rr' (fun i j => (graph i j).trans (graph' i j).symm)⟩
 
 /-- 任意内部可数严格关系的载体和边同时进入一个实际二值实数。 -/
-theorem wo_encode_l {ω D R : M.Domain} (hw : M.IsOmega ω) (sub : M.MemberSubset D ω)
+theoremₛ wo_encode_l {ω D R} (hw) (sub : M.MemberSubset D ω)
     (rel : M.IsSetRelationOn I R D) (irrefl : ∀ i, M.mem i D → ¬ Rd_entry_d i i R) :
     ∃ b, Bc_binary_d ω b ∧ Wo_read_d I ω b D R := by
-  let ρ : Env M 2 := ⟨fun i => [D,R].get i,fun _ => ω⟩
-  let φ : BinarySchema 2 := {
-    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 1) .newest))
-      (rd_entry0_m (.bound 1) .newest (.bound 3)) }
-  obtain_dep ⟨U,ur,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
-  have sat i j : φ.denote ρ i j ↔ (M.mem i D ∧ i = j) ∨ Rd_entry_d i j R := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,rd_entry0_sat_l hZF.1]
-    rfl
+  obtainₛ U, ur, graph := ⟪i, j ∈ ω | (i ∈ D ∧ i = j) ∨ Rd_entry_d(i, j, R)⟫ using I
   have edges i j : Rd_entry_d i j U ↔ (M.mem i D ∧ i = j) ∨ Rd_entry_d i j R := by
     apply (graph i j).trans
-    exact ⟨fun h => (sat i j).mp h.2.2,fun h => by
+    exact ⟨fun h => h.2.2,fun h => by
       have hi : M.mem i D := h.elim And.left (fun edge => (rel.2 i j edge).1)
       have hj : M.mem j D := h.elim (fun h => h.2 ▸ h.1) (fun edge => (rel.2 i j edge).2)
-      exact ⟨sub i hi,sub j hj,(sat i j).mpr h⟩⟩
+      exact ⟨sub i hi,sub j hj,h⟩⟩
   obtain_dep ⟨b,binary,read,_⟩ := bc_edges_encode_l hZF hw ur
   refine_pack ⟨b,binary,U,ur,read,fun i => ?_,rel.1,fun i j => ?_⟩
   · exact ⟨fun hi => (edges i i).mpr (Or.inl ⟨hi,rfl⟩),fun h =>
@@ -336,7 +315,7 @@ noncomputable def Wo_code_d (J : kpair_convention_l.Interpretation M) (ω b β :
     M.IsSetCodedWellOrder J R D ∧ M.IsWellOrderType J R D β
 
 /-- 实际计数单射先生产原序型的良序副本，再合并载体与边，得到一个吸收实数。 -/
-theorem wo_code_exists_l {ω β : M.Domain} (hw : M.IsOmega ω) (hβ : M.IsOrdinal β)
+theoremₛ wo_code_exists_l {ω β} (hw) (hβ : M.IsOrdinal β)
     (count : M.CardinalLessOrEqual I β ω) : ∃ b, Wo_code_d I ω b β := by
   obtain_dep ⟨f,inj⟩ := count
   obtain_dep ⟨D,R,sub,rel,order,type⟩ := ZF.exists_wellOrderRealization_of_ordinalInjection hZF I hβ inj

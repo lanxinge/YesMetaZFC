@@ -30,8 +30,8 @@ structure It_desc_vectors_d (ω T Q G B θ H C : M.Domain) : Prop where
 
 /-- 同一个坏枝表在每个背景结点给出确切的定义域和原序数值。
     所有边的下降都使用同一条坏枝的同一张原下降图。 -/
-theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
-    {ω T Q G : M.Domain} (d : It_desc_table_d Z ω T Q G) :
+theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
+    {ω T Q G} (d : It_desc_table_d Z ω T Q G) :
     ∃ B θ H C, It_desc_vectors_d Z ω T Q G B θ H C := by
   obtain_dep ⟨B,C,F,θ,bs,ff,ord,law⟩ := d
   have vector (i : M.Domain) :
@@ -40,29 +40,28 @@ theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
     let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
     let φ : UnarySchema 1 := { code := .mem 1 0 }
     obtain_dep ⟨D,dom⟩ := ZF.separation_exists_d Z φ ρ B
-    let η : Env M 2 := ⟨Fin.cases i (fun _ => F),fun _ => i⟩
-    let ψ : BinarySchema 2 := { code := closedₛ it_vector_read_m (.bound 3) (.bound 2) (.bound 1) .newest }
-    have sat b a : ψ.denote η b a ↔ It_vector_read_d F i b a :=
-      readₛ it_vector_read_sat_l Z ((η.push b).push a) ..
-    obtain_dep ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := D) (target := θ)
-      (fun b db => by
-        obtain_dep ⟨bB,ib⟩ := (dom b).mp db
-        obtain_dep ⟨h,_,bh⟩ := ff.2.2 b bB
-        obtain_dep ⟨A,fh⟩ := (law b h bh).1.1
-        obtain_dep ⟨a,_,ia⟩ := fh.2.1 i ib
-        exact ⟨a,(sat b a).mpr ⟨h,bh,ia⟩⟩)
-      (fun b _ a c ha hc => by
-        obtain_dep ⟨f,bf,ia⟩ := (sat b a).mp ha
-        obtain_dep ⟨h,bh,ic⟩ := (sat b c).mp hc
-        have eq := ff.1.2 b f h bf bh
-        subst h
-        obtain_dep ⟨_,fn⟩ := (law b f bf).1.1
-        exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 i a c ia ic)
-      (fun b a _ ha => by
-        obtain_dep ⟨f,bf,ia⟩ := (sat b a).mp ha
-        exact (law b f bf).2 i a ia)
+    obtainₛ f, fn, read := ⟪b ∈ D ↦ a ∈ θ | It_vector_read_d(F, i, b, a)⟫ using I
+    case total =>
+      intro b db
+      obtain_dep ⟨bB,ib⟩ := (dom b).mp db
+      obtain_dep ⟨h,_,bh⟩ := ff.2.2 b bB
+      obtain_dep ⟨A,fh⟩ := (law b h bh).1.1
+      obtain_dep ⟨a,_,ia⟩ := fh.2.1 i ib
+      exact ⟨a,⟨h,bh,ia⟩⟩
+    case unique =>
+      intro b _ a c ha hc
+      obtain_dep ⟨f,bf,ia⟩ := ha
+      obtain_dep ⟨h,bh,ic⟩ := hc
+      have eq := ff.1.2 b f h bf bh
+      subst h
+      obtain_dep ⟨_,fn⟩ := (law b f bf).1.1
+      exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 i a c ia ic
+    case bound =>
+      intro b a _ ha
+      obtain_dep ⟨f,bf,ia⟩ := ha
+      exact (law b f bf).2 i a ia
     exact ⟨D,f,by balance [fn0_of_function_l] ,dom,
-      fun b a => (read b a).trans (and_congr_right fun _ => sat b a)⟩
+      read⟩
   have bounds {i D f} (read : ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a)
       {b a} (ba : Rd_entry_d b a f) : M.IsOrdinal a ∧ Ep_at_d Q i a := by
     obtain_dep ⟨_,h,bh,ia⟩ := (read b a).mp ba
@@ -91,8 +90,8 @@ theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
   exact (law b w bw).1.2.2 i j g a x ij hg ia (eq.symm ▸ jx)
 
 /-- 一个结点的枝函数真的属于该背景模型。只使用原坏枝的大小及值的实际归属。 -/
-theorem it_bad_vector_mem_l (CM : M.Models ZFC)
-    {ω τ κ K X R B P i D θ f : M.Domain}
+theoremₛ it_bad_vector_mem_l (CM)
+    {ω τ κ K X R B P i D θ f}
     (source : Ep_source_d I ω κ K X R) (closed : Ec_closed_d τ X)
     (pow : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ)
     (branches : ∀ b, M.mem b B → M.MemberSubset b ω)
@@ -101,7 +100,7 @@ theorem it_bad_vector_mem_l (CM : M.Models ZFC)
   obtain_dep ⟨c,m⟩ := source.code
   have tr := source.transitive
   have subset : M.MemberSubset D P := fun b hb => (pow b).mpr (branches b ((domain b).mp hb).1)
-  obtain_dep ⟨e,ei⟩ := ZF.exists_inclusionInjection Z I subset
+  obtainₛ e, ei := ⟪D ↪ P⟫ using I via subset
   obtain_dep ⟨g,gi⟩ := size
   have keys b (hb : M.mem b D) : M.mem b X :=
     closed.real_l Z source m pow ⟨g,gi⟩ (branches b ((domain b).mp hb).1)
@@ -109,12 +108,12 @@ theorem it_bad_vector_mem_l (CM : M.Models ZFC)
     (source.algebra_l (ZF.modelsKP Z)).pair (ZF.exists_compositionInjection Z I ei gi) fn keys values
 
 /-- 用复制图中指定结点的真实源读取同一张表。 -/
-theorem It_desc_vectors_d.capture_l (CM : M.Models ZFC)
-    {ω τ T Q G B θ H C P i c κ K X R u : M.Domain}
+theoremₛ It_desc_vectors_d.capture_l (CM)
+    {ω τ T Q G B θ H C P i c κ K X R u}
     (d : It_desc_vectors_d Z ω T Q G B θ H C) (diagram : It_diagram_d I ω ω T Q G)
     (hc : Rd_entry_d i c Q) (model : Smem_d I c X R)
-    (source : Ep_source_d I ω κ K X R) (closed : Ec_closed_d τ X)
-    (power : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ)
+    (source closed)
+    (power : M.IsPowerSetOf P ω) (size)
     (iu : Rd_entry_d i u H) :
     ∃ D f, KPair_d M u D f ∧ Fn0_d D θ f ∧ (∀ b, M.mem b D ↔ M.mem b B ∧ M.mem i b) ∧ M.mem f X := by
   obtain_dep ⟨D,f,p,ff,dom,vals⟩ := d.rows i u iu
@@ -128,14 +127,13 @@ theorem It_desc_vectors_d.capture_l (CM : M.Models ZFC)
 
 /-- 沿任意严格树边，原函数的像仍使用字面相同的坏枝指标。
     后继函数在它的整个定义域上逐点小于前驱函数的像。 -/
-theorem It_desc_vectors_d.transport_l
-    {ω τ T Q G B θ H C P i j g c d κ K X R Y S u v D E f h : M.Domain}
-    (vectors : It_desc_vectors_d Z ω T Q G B θ H C) (diagram : It_diagram_d I ω ω T Q G)
+theoremₛ It_desc_vectors_d.transport_l
+    {ω τ T Q G B θ H C P i j g c d κ K X R Y S u v D E f h}
+    (vectors : It_desc_vectors_d Z ω T Q G B θ H C) (diagram)
     (ig : Rd_entry_d i c Q) (jg : Rd_entry_d j d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
-    (hy : M.TransitiveSet Y) (source : Ep_source_d I ω κ K X R)
-    (closed : Ec_closed_d τ X) (power : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ)
+    (hy : M.TransitiveSet Y) (source closed power size)
     (ij : M.mem i j) (hg : It_map_d G i j g)
-    (iu : Rd_entry_d i u H) (jv : Rd_entry_d j v H) (pu : KPair_d M u D f) (pv : KPair_d M v E h)
+    (iu) (jv : Rd_entry_d j v H) (pu : KPair_d M u D f) (pv : KPair_d M v E h)
     (fX : M.mem f X) :
     Rd_entry_d D D g ∧ M.MemberSubset E D ∧
     ∃ f' C', M.mem f' Y ∧ M.mem C' Y ∧ Rd_entry_d f f' g ∧ Fn0_d D C' f' ∧

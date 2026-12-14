@@ -10,7 +10,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem arithmetic_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
+theoremₛ arithmetic_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
     {left right : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :
     arithmetic 𝒩 operation left right = PureArithmeticStage.arithmetic (PureZFCModels.reduct_models h𝒩) operation left right := by
   cases operation
@@ -18,15 +18,15 @@ theorem arithmetic_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (oper
   · exact (multiplication_agrees h𝒩 hl hr).trans (mul_final _ _ _)
   · exact (exponentiation_agrees h𝒩 hl hr).trans (pow_final _ _ _)
 
-theorem seed_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation) (left : 𝒩.Carrier .set) :
+theoremₛ seed_value (h𝒩 operation) (left : 𝒩.Carrier .set) :
     seed 𝒩 operation left = PureArithmeticRecurrence.seed (PureZFCModels.reduct_models h𝒩) operation left := by
   cases operation
   · rfl
   · exact zero_value h𝒩
   · exact (successor_value h𝒩 _).trans (congrArg _ (zero_value h𝒩))
 
-theorem step_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
-    {left current : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hc : mem 𝒩 current (w 𝒩)) :
+theoremₛ step_value (h𝒩 operation)
+    {left current : 𝒩.Carrier .set} (hl) (hc : mem 𝒩 current (w 𝒩)) :
     step 𝒩 operation left left current =
       PureArithmeticStage.step (PureZFCModels.reduct_models h𝒩) operation left left current := by
   cases operation
@@ -34,8 +34,8 @@ theorem step_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation 
   · exact arithmetic_value h𝒩 .addition hc hl
   · exact arithmetic_value h𝒩 .multiplication hc hl
 
-theorem at_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
-    {left : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) :
+theoremₛ at_zero (h𝒩 operation)
+    .. (hl) :
     arithmetic 𝒩 operation left (z 𝒩) = seed 𝒩 operation left := by
   let hℳ := PureZFCModels.reduct_models h𝒩
   have hl' := (omega_value h𝒩) ▸ hl
@@ -43,8 +43,8 @@ theorem at_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : O
   balance [PureArithmeticSpecifications.ordinal_zero_value, PureArithmeticStage.arithmetic_correct,
     PureArithmeticSpecifications.zero_mem]
 
-theorem at_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
-    {left right : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :
+theoremₛ at_successor (h𝒩 operation)
+    .. (hl hr) :
     arithmetic 𝒩 operation left (suc 𝒩 right) =
       step 𝒩 operation left left (arithmetic 𝒩 operation left right) := by
   let hℳ := PureZFCModels.reduct_models h𝒩

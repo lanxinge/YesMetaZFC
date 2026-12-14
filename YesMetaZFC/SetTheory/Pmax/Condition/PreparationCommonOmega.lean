@@ -8,7 +8,7 @@ universe u v w
 
 /-- 两侧共用旧双幂集以下的子集，因而大扩张不能在同一旧序数上新增可数枚举。
     即使幂集在迫后改变，序数上的有序对本身仍是旧集合的检查值。 -/
-theorem co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {F : Structure.{w}}
+theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {F : Structure.{w}}
     (ka : A.Models KP) (wa : _root_.WellFounded A.mem) (kf : F.Models KP) (sep : Sep_schema_d F)
     (ext : Extensional E) (pair : ∀ a b, ∃ p, Pair_d E p a b)
     (e : A.Domain → E.Domain) (ei : Function.Injective e)

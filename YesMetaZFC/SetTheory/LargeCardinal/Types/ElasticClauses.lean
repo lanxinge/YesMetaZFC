@@ -25,7 +25,7 @@ noncomputable def Ee_inacc_program_d (ω z : M.Domain) : Prop := M.mem z ω ∧
       (M.mem p t ↔ Sc_inaccessible_d ω Y δ)
 
 /-- 最大序数的程序只带 ω 和自然数码，所有参数域随后统一代入。 -/
-theorem ee_largest_program_l {ω : M.Domain} (hω : M.IsOmega ω) :
+theoremₛ ee_largest_program_l {ω} (hω : M.IsOmega ω) :
     ∃ z, Ee_largest_program_d hZF ω z := by
   let φ : Formula 1 0 := .existsE (sv_max_m .newest)
   obtain_dep ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sv_max_m_freeClosed .newest rfl)
@@ -45,7 +45,7 @@ theorem ee_largest_program_l {ω : M.Domain} (hω : M.IsOmega ω) :
     exact ⟨⟨ν, ZF.v_ordinal_mem_l I hZF hY succ.predecessor_mem⟩,
       (sv_max_rank_l I hZF hA hY succ type.point _).mpr rfl⟩
 /-- 不可达性的原程序同样先于任何 κ 型域取定。 -/
-theorem ee_inacc_program_l {ω : M.Domain} (hω : M.IsOmega ω) :
+theoremₛ ee_inacc_program_l .. (hω) :
     ∃ z, Ee_inacc_program_d hZF ω z := by
   let φ : Formula 1 2 := sc_inaccessible_m (.bound 1) .newest
   obtain_dep ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
@@ -60,7 +60,7 @@ theorem ee_inacc_program_l {ω : M.Domain} (hω : M.IsOmega ω) :
       ((smem_formula_l I model nt φ ρ).symm.trans ?_)
   exact ⟨fun h => ⟨hwY, type.point, h⟩, fun ⟨_, _, h⟩ => h⟩
 
-theorem ee_largest_query_l {ω n U D : M.Domain} (hω : M.IsOmega ω) (pool : Tt_pool_d I ω n U D) :
+theoremₛ ee_largest_query_l {ω n U D} (hω) (pool : Tt_pool_d I ω n U D) :
     ∃ p z, Ee_largest_program_d hZF ω z ∧ Tt_code_d n U z p (Fin.elim0 : Fin 0 → M.Domain) ∧
       M.mem p D ∧ ∀ μ Y c R s δ t, V_d I μ Y → Smem_d I c Y R →
         Tt_realized_d I ω c Y R n s δ U D t → (M.mem p t ↔ ∃ ν, M.SuccessorOf μ ν) := by
@@ -69,7 +69,7 @@ theorem ee_largest_query_l {ω n U D : M.Domain} (hω : M.IsOmega ω) (pool : Tt
     (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
   exact_pack ⟨p, z, program, code, hp, (program.2 n U D p pool code).2⟩
 
-theorem ee_inaccessible_query_l {ω n U D : M.Domain} (hω : M.IsOmega ω) (pool : Tt_pool_d I ω n U D)
+theoremₛ ee_inaccessible_query_l .. (hω pool)
     (hw : M.mem ω U) : ∃ p z kw, Ee_inacc_program_d hZF ω z ∧ KPair_d M kw ω ω ∧
       Tt_code_d n U z p (Fin.cases n (fun _ => kw) : Fin 2 → M.Domain) ∧
       M.mem p D ∧ ∀ c Y R s δ t, Smem_d I c Y R →

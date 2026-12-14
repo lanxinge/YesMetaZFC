@@ -11,7 +11,7 @@ universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 单值关系在实际有限表上的像仍由实际有限表准确列出。 -/
-theorem finite_list_image_l {A : Type u} {B : Type v} (P : A → B → Prop) (L : List A)
+theoremₛ finite_list_image_l {A : Type u} {B : Type v} (P : A → B → Prop) (L : List A)
     (total : ∀ a ∈ L, ∃ b, P a b) (single : ∀ a ∈ L, ∀ b c, P a b → P a c → b = c) :
     ∃ Q : List B, ∀ b, b ∈ Q ↔ ∃ a ∈ L, P a b := by
   induction L with
@@ -33,7 +33,7 @@ theorem finite_list_image_l {A : Type u} {B : Type v} (P : A → B → Prop) (L 
       · exact List.mem_cons.mpr (.inr ((hQ y).mpr ⟨x,h,xy⟩))
 
 /-- 外部良基时，每个内部自然数的成员由实际有限表完整列出。 -/
-theorem kp_natural_list_l (K : M.Models KP) (wf : WellFounded M.mem) {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ kp_natural_list_l (K : M.Models KP) (wf : WellFounded M.mem) {ω} (hw : M.IsOmega ω) :
     ∀ t, M.mem t ω → ∃ L : List M.Domain, ∀ v, M.mem v t ↔ v ∈ L := by
   have list {k : Nat} {t : M.Domain} (ht : Internal.Num_d k t) :
       ∃ L : List M.Domain, ∀ v, M.mem v t ↔ v ∈ L := by
@@ -48,17 +48,17 @@ theorem kp_natural_list_l (K : M.Models KP) (wf : WellFounded M.mem) {ω : M.Dom
   obtain_dep ⟨_, h⟩ := Internal.std_of_acc_l K hw (wf.apply t) ht
   exact list h
 
-private theorem oc_finite_set_down_l (k : N.Models KP) (e : N.Domain → M.Domain)
+private theoremₛ oc_finite_set_down_l (k : N.Models KP) (e : N.Domain → M.Domain)
     (full : ∀ a p, M.mem p (e a) ↔ ∃ b, N.mem b a ∧ e b = p) (L : List M.Domain)
     (cover : ∀ x ∈ L, ∃ a, e a = x) : ∃ A : N.Domain, ∀ x, M.mem x (e A) ↔ x ∈ L := by
   induction L with
   | nil =>
-    obtain_dep ⟨A,empty⟩ := KP.exists_empty k
+    obtainₛ A, empty := ⟪∅[N]⟫
     exact ⟨A,fun p => iff_of_false (fun h => ((full A p).mp h).elim fun x hx => empty x hx.1) List.not_mem_nil⟩
   | cons p L ih =>
     obtain_dep ⟨a,ha⟩ := cover p (List.mem_cons_self ..)
     obtain_dep ⟨A,hA⟩ := ih (fun x hx => cover x (List.mem_cons_of_mem _ hx))
-    obtain_dep ⟨B,hB⟩ := KP.exists_insert k A a
+    obtainₛ B, hB := ⟪A ∪ {a}⟫
     refine ⟨B,fun x => (full B x).trans ⟨?_,?_⟩⟩
     · rintro ⟨v,vB,rfl⟩
       rcases (hB v).mp vB with vA | rfl
@@ -71,10 +71,9 @@ private theorem oc_finite_set_down_l (k : N.Models KP) (e : N.Domain → M.Domai
         exact ⟨v,(hB v).mpr (.inl vA),vx⟩
 
 /-- 只把一个内部有限方块的实际坍塌证书下传。目标侧无需 ZF，图值仍是原自然数。 -/
-theorem oc_finite_square_down_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : N.Models KP)
-    (e : N.Domain → M.Domain) (inj : Function.Injective e)
-    (full : ∀ a p, M.mem p (e a) ↔ ∃ b, N.mem b a ∧ e b = p)
-    {ω : M.Domain} (hw : M.IsOmega ω) {w t : N.Domain} (wω : e w = ω) (tw : N.mem t w) :
+theoremₛ oc_finite_square_down_l (Z : M.Models ZF) (wf k e) (inj : Function.Injective e)
+    (full)
+    .. (hw) {w t} (wω : e w = ω) (tw : N.mem t w) :
     ∃ X η F : N.Domain, Oc_square_d t X η F ∧ N.MemberSubset η w := by
   let kp := ZF.modelsKP Z
   let I := kp_pair_l kp

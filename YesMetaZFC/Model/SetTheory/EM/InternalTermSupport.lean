@@ -9,7 +9,7 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem ep_finite_enum_l (z : M.Models ZF) {ω κ H e A : M.Domain}
+private theoremₛ ep_finite_enum_l (z : M.Models ZF) {ω κ H e A}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ)
     (en : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
     (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
@@ -27,7 +27,7 @@ private theorem ep_finite_enum_l (z : M.Models ZF) {ω κ H e A : M.Domain}
   have cb : M.IsSetBijectionFromTo I c A d :=
     ⟨⟨cf,cl.isSetInjective z I order⟩,fun y hy => ((range y).mp hy).imp
       (fun x hx => ⟨cf.input_mem_of_pairMember hx,hx⟩)⟩
-  obtain_dep ⟨f,fb,inv⟩ := ZF.exists_inverseBijectionWithPairs z I cb
+  obtainₛ f, fb, inv := ⟪invₛ(c)⟫ via cb
   have dω : M.mem d ω := by
     rcases Structure.IsOrdinal.trichotomy z.1 do₀ (hw.isOrdinal kp)
         (KP.difference_exists_d kp) (KP.intersection_exists_d kp d ω) with eq | lt | gt
@@ -36,10 +36,10 @@ private theorem ep_finite_enum_l (z : M.Models ZF) {ω κ H e A : M.Domain}
         (ZF.exists_compositionInjection z I (z.1.eq_of_same_members d ω eq ▸ fb.1) gi)).elim
     · exact lt
     · obtain_dep ⟨n,hn,g,gi⟩ := fin
-      obtain_dep ⟨p,pi⟩ := ZF.exists_inclusionInjection z I ((do₀.transitive ω gt) : M.MemberSubset ω d)
-      obtain_dep ⟨q,qi⟩ := ZF.exists_compositionInjection z I fb.1 gi
+      obtainₛ p, pi := ⟪ω ↪ d⟫ using I via ((do₀.transitive ω gt) : M.MemberSubset ω d)
+      obtainₛ q, qi := ⟪g ∘ f⟫ via fb.1, gi
       exact (ZF.omega_not_le_finite_l I z hw n hn (ZF.exists_compositionInjection z I pi qi)).elim
-  obtain_dep ⟨a,fa,raw⟩ := ZF.exists_compositionFunction z I (fb.1.1.mono_target_l I sub) en
+  obtainₛ a, fa, raw := ⟪e ∘ f⟫ via (fb.1.1.mono_target_l I sub), en
   refine_pack ⟨d,a,dω,⟨fn0_of_function_l kp fa,⟨⟨⟨do₀,fa.1,fa.2.1⟩,?_⟩,?_⟩⟩,?_,?_⟩
   · intro i _ x ix
     obtain_dep ⟨_,δ,iδ,δx⟩ := (raw i x).mp ix
@@ -57,16 +57,16 @@ private theorem ep_finite_enum_l (z : M.Models ZF) {ω κ H e A : M.Domain}
     exact ⟨i,(raw i x).mpr ⟨hi,δ,iδ,δx⟩⟩
 
 /-- 把未出现于模板的末坐标当作回归检验点。同一回归颜色给出全部内部项的支撑上界。 -/
-theorem Et_flat_d.ordinal_bound_l (z : M.Models ZF)
-    {ω κ U H e β b c X B V u C T P D f A o p W t x : M.Domain}
+theoremₛ Et_flat_d.ordinal_bound_l (z)
+    {ω κ U H e β b c X B V u C T P D f A o p W t x}
     (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u V C T P D f)
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
+    (hw) (lim : M.IsLimitOrdinal κ)
     (measure : Nm_measure_d κ U) (large : M.mem H U)
     (alphabet : Ep_alphabet_d ω B A o p) (words : Fseq_space_d (kp_pair_l (ZF.modelsKP z)) ω A W)
     (hom : Ep_homogeneous_d (kp_pair_l (ZF.modelsKP z)) ω κ c X u o p T W H)
     (seeds : ∀ y, M.mem y V ↔ M.mem y B ∨ M.mem y H)
     (en : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
-    (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
+    (inc)
     (cut : Rd_entry_d β b e) (hx : M.mem x κ) (value : Rd_entry_d t x f)
     (early : ∀ l s i y j, KPair_d M t l s → Rd_entry_d i y s → Rd_entry_d j y e → ¬ M.mem y B → M.mem j β) :
     M.mem x b := by
@@ -78,15 +78,7 @@ theorem Et_flat_d.ordinal_bound_l (z : M.Models ZF)
   obtain_dep ⟨l',hl,s',hs,pair⟩ := (terms.domain t).mp ht
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M code pair
   obtain_dep ⟨m,hm,params⟩ := (terms.params s).mp hs
-  let σ : Env M 2 := ⟨fun i => [e,B].get i,fun _ => e⟩
-  let ψ : UnarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.neg (.mem .newest (.bound 3)))) }
-  obtain_dep ⟨F,sep⟩ := ZF.separation_exists_d z ψ σ F₀
-  have read j : M.mem j F ↔ M.mem j F₀ ∧ ∃ y, Rd_entry_d j y e ∧ ¬ M.mem y B := by
-    refine (sep j).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
-      Formula.satisfies_mem_iff,rd_entry0_sat_l z.1]
-    rfl
+  obtainₛ F, read := ⟪j ∈ F₀ | ∃ y, rd_entry0_sat_l(j, y, e) ∧ y ∉ B⟫
   have subF : M.MemberSubset F F₀ := fun j hj => ((read j).mp hj).1
   obtain_dep ⟨d,a,hd,ha,ar,cover⟩ := ep_finite_enum_l z hw lim.1 en.1.1 inc
     (ZF.finite_subset_l I z finite subF) (fun i hi => lim.1.transitive γ γk i (bound i (subF i hi)))
@@ -172,18 +164,13 @@ theorem Et_flat_d.ordinal_bound_l (z : M.Models ZF)
   exact yb ▸ jx ▸ xj
 
 /-- 在实际平坦项域中降低序数支撑。原标签与取值保持，参数图长度只要求内部属于 ω。 -/
-theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
-    {ω κ U H e β b c X B V u C T P D f A o p W L t x : M.Domain}
-    (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u V C T P D f)
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (blim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
-    (measure : Nm_measure_d κ U) (large : M.mem H U)
-    (alphabet : Ep_alphabet_d ω B A o p) (words : Fseq_space_d (kp_pair_l (ZF.modelsKP z)) ω A W)
-    (hom : Ep_homogeneous_d (kp_pair_l (ZF.modelsKP z)) ω κ c X u o p T W H)
-    (seeds : ∀ y, M.mem y V ↔ M.mem y B ∨ M.mem y H)
+theoremₛ Et_flat_d.sh30_internal_l (z)
+    {ω κ U H e β b c X B V u C T P D f A o p W L t x}
+    (terms hw lim) (blim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
+    (measure large alphabet words hom seeds)
     (en : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
-    (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
-    (cut : Rd_entry_d β b e) (initial : Bp_initial_d (kp_pair_l (ZF.modelsKP z)) e β L)
-    (below : M.mem x b) (value : Rd_entry_d t x f) :
+    (inc cut) (initial : Bp_initial_d (kp_pair_l (ZF.modelsKP z)) e β L)
+    (below : M.mem x b) (value) :
     ∃ l s r, KPair_d M t l s ∧ ∃ s', KPair_d M r l s' ∧ Rd_entry_d r x f ∧
       ∀ i y, Rd_entry_d i y s' → M.mem y B ∨ M.mem y L := by
   let kp := ZF.modelsKP z
@@ -196,8 +183,8 @@ theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
   have all i (hi : M.mem i F) : M.mem i κ := by
     obtain_dep ⟨y,_,iy,_⟩ := (support i).mp hi
     exact en.1.1.input_mem_of_pairMember iy
-  obtain ⟨F₀,h₀⟩ := KP.intersection_exists_d kp F β
-  obtain ⟨F₁,h₁⟩ := KP.difference_exists_d kp β F
+  obtainₛ F₀, h₀ := ⟪z ∈ F | z ∈ β⟫
+  obtainₛ F₁, h₁ := ⟪z ∈ F | z ∉ β⟫
   have M₀ : M.MemberSubset F₀ F := fun i hi => ((h₀ i).mp hi).1
   have M₁ : M.MemberSubset F₁ F := fun i hi => ((h₁ i).mp hi).1
   by_cases ne : ∃ i, M.mem i F₁
@@ -274,7 +261,7 @@ theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
       · exact Or.inl (en.1.1.1.2 δ b y (z.1.eq_of_same_members β δ eq ▸ cut) δy)
       · exact Or.inr (readLt cut δy lt)
       · exact (((h₁ δ).mp hδ).2 gt).elim
-    obtain_dep ⟨zero,hz⟩ := KP.exists_empty kp
+    obtainₛ zero, hz := ⟪∅[M]⟫
     obtain ⟨δ₀,hδ₀⟩ := ne
     obtain_dep ⟨y,_,δ₀y⟩ := en.1.1.2.2 δ₀ (all δ₀ (M₁ δ₀ hδ₀))
     obtain_dep ⟨i,iy⟩ := vcover δ₀ y hδ₀ δ₀y
@@ -314,19 +301,12 @@ theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
       · exact (ne ⟨δ,(h₁ δ).mpr ⟨hδ,δβ⟩⟩).elim
 
 /-- 任意低于分隔点的实际商值，在同一等价类中有更早支撑的内部项代表。 -/
-theorem Et_quotient_d.sh30_internal_l (z : M.Models ZF)
-    {ω κ U H e β b c X B V u C T P D f A o p W L R E q Q v P₀ a x : M.Domain}
+theoremₛ Et_quotient_d.sh30_internal_l (z)
+    {ω κ U H e β b c X B V u C T P D f A o p W L R E q Q v P₀ a x}
     (quotient : Et_quotient_d D f X R E q Q v P₀)
-    (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u V C T P D f)
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (blim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
-    (measure : Nm_measure_d κ U) (large : M.mem H U)
-    (alphabet : Ep_alphabet_d ω B A o p) (words : Fseq_space_d (kp_pair_l (ZF.modelsKP z)) ω A W)
-    (hom : Ep_homogeneous_d (kp_pair_l (ZF.modelsKP z)) ω κ c X u o p T W H)
-    (seeds : ∀ y, M.mem y V ↔ M.mem y B ∨ M.mem y H)
+    (terms hw lim blim hβ measure large alphabet words hom seeds)
     (en : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
-    (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
-    (cut : Rd_entry_d β b e) (initial : Bp_initial_d (kp_pair_l (ZF.modelsKP z)) e β L)
-    (below : M.mem x b) (value : Rd_entry_d a x v) :
+    (inc cut initial below) (value : Rd_entry_d a x v) :
     ∃ r l s, KPair_d M r l s ∧ Rd_entry_d r a q ∧ Rd_entry_d r x f ∧
       ∀ i y, Rd_entry_d i y s → M.mem y B ∨ M.mem y L := by
   let kp := ZF.modelsKP z

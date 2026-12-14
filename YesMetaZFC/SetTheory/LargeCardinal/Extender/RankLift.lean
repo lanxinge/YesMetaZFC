@@ -15,7 +15,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 omit hZF in
-private theorem el_maximal_rank_l {X α V : M.Domain} (hX : M.TransitiveSet X)
+private theoremₛ el_maximal_rank_l {X α V} (hX : M.TransitiveSet X)
     (hV : M.mem V X) (rank : Vr_d X α V) (nx : Nonempty {x // M.mem x X})
     (nv : Nonempty {x // M.mem x V}) (D U : (rt_model_l V nv).Domain)
     (maximal : Maximal_d (ℳ := rt_model_l X nx)
@@ -56,8 +56,8 @@ private theorem el_maximal_rank_l {X α V : M.Domain} (hX : M.TransitiveSet X)
     exact (sub G U).mp (maximal.2.2 (l G) full full_proper ((sub U G).mpr ug))
 
 /-- 可数共同纤维原公式的向下保持只需极限秩闭包，不要求背景可数完备性。 -/
-theorem ex_countable_rank_l {ω κ K X R α V L F : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV : M.mem V X) (rank : Vr_d X α V)
+theoremₛ ex_countable_rank_l {ω κ K X R α V L F}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV rank)
     (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V) (hL : M.mem L V) (hF : M.mem F V)
     (countable : Formula.satisfies
       (⟨Fin.cases ⟨F, source.transitive V hV F hF⟩ (Fin.cases ⟨L, source.transitive V hV L hL⟩
@@ -92,9 +92,8 @@ theorem ex_countable_rank_l {ω κ K X R α V L F : M.Domain}
   exact ⟨⟨g.val, owned⟩, (ef_fiber_relative_l hZF.1 ht nv ..).mpr hg⟩
 
 /-- 扩展器的全部原参数位于严格极限秩段时，原短扩展器判断在该秩段内成立。 -/
-theorem It_local_d.rank_l {ω κ K X R α V S L F : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV : M.mem V X) (rank : Vr_d X α V)
-    (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V) (hL : M.mem L V) (hF : M.mem F V)
+theoremₛ It_local_d.rank_l {ω κ K X R α V S L F}
+    (source hV rank hα hκ hL hF)
     (code : ∃ c, Smem_d I c V S) (loc : It_local_d I ω X R κ L F) : It_local_d I ω V S κ L F := by
   apply (it_local_mem_l I code).mpr
   have local_copy := (it_local_mem_l I source.code).mp loc
@@ -261,7 +260,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 omit hZF in
-private theorem el_maximal_up_l {X α V : M.Domain} (hX : M.TransitiveSet X)
+private theoremₛ el_maximal_up_l {X α V} (hX : M.TransitiveSet X)
     (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α)
     (nx : Nonempty {x // M.mem x X}) (nv : Nonempty {x // M.mem x V}) (D U : (rt_model_l V nv).Domain)
     (maximal : Maximal_d (ℳ := rt_model_l V nv) D U) :
@@ -304,9 +303,8 @@ private theorem el_maximal_up_l {X α V : M.Domain} (hX : M.TransitiveSet X)
       exact ⟨⟨x.val, ht A.val A.property x.val hx⟩, hx⟩
     exact (sub g U).mp (maximal.2.2 g cut cp ((sub U g).mpr ug))
 
-theorem It_local_d.of_rank_l {ω κ K X R α V S L F : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV : M.mem V X) (rank : Vr_d X α V)
-    (hα : M.IsLimitOrdinal α) (code : ∃ c, Smem_d I c V S) (loc : It_local_d I ω V S κ L F) : It_local_d I ω X R κ L F := by
+theoremₛ It_local_d.of_rank_l {ω κ K X R α V S L F}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hV rank hα) (code : ∃ c, Smem_d I c V S) (loc : It_local_d I ω V S κ L F) : It_local_d I ω X R κ L F := by
   apply (it_local_mem_l I source.code).mpr
   obtain_dep ⟨hω, hκ, hL, hF, old⟩ := (it_local_mem_l I code).mp loc
   have hx := source.transitive

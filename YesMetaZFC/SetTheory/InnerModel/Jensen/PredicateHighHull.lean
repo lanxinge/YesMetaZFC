@@ -13,7 +13,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {ω κ F b B X V H Y f : M.Domain}
 
-theorem Rd_closed_d.with_pred_l (k : M.Models KP) (cl : Rd_closed_d B) (vb : M.mem V B) :
+theoremₛ Rd_closed_d.with_pred_l (k : M.Models KP) (cl : Rd_closed_d B) (vb : M.mem V B) :
     Ra_closed_d V B := by
   refine ⟨cl, fun x xb y cut => ?_⟩
   obtain_dep ⟨A, ab, diff⟩ := cl.exists_l k .diff xb vb xb
@@ -22,8 +22,8 @@ theorem Rd_closed_d.with_pred_l (k : M.Models KP) (cl : Rd_closed_d B) (vb : M.m
   refine (ra_cut_iff_l.mp cut z).trans ⟨fun p => ⟨p.1, fun za => ((diff z).mp za).2 p.2⟩, ?_⟩
   exact fun p => ⟨p.1, Classical.byContradiction fun n => p.2 ((diff z).mpr ⟨p.1, n⟩)⟩
 
-theorem Ra_order_value_d.mem_l (K : M.Models KPi) {a L : M.Domain}
-    (cl : Rd_closed_d B) (tr : M.TransitiveSet B) (vb : M.mem V B) (xb : M.mem X B)
+theoremₛ Ra_order_value_d.mem_l (K : M.Models KPi) {a L}
+    (cl) (tr : M.TransitiveSet B) (vb) (xb : M.mem X B)
     (oa : M.IsOrdinal a) (order : Ra_order_value_d V a X L) : M.mem L B := by
   obtain_dep ⟨p, rec', pair⟩ := order
   obtain_dep ⟨T, tb, tt, pt, _⟩ := ra_order_history_in_l K
@@ -40,7 +40,7 @@ namespace Ra_high_d
 variable (h : Ra_high_d k κ F b B)
 include h
 
-theorem mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.CardinalLessOrEqual I H κ)
+theoremₛ mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.CardinalLessOrEqual I H κ)
     (ty : M.TransitiveSet Y) (g : Mc_map_d H Y f) : M.mem Y B ∧ M.mem f B := by
   obtain_dep ⟨R, rb, rel⟩ := (ja_value_closed_l K h.limit.1 h.level).1.exists_l k .mem hb hb hb
   have edge a c : Rd_entry_d a c R ↔ M.mem a H ∧ M.mem c H ∧ M.mem a c := by
@@ -63,11 +63,12 @@ theorem mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.CardinalLes
       exact ⟨c, ch, (edge c a).mpr ⟨ch, ah, by balance [Iff.mpr, g.member]⟩, cy⟩
     · rintro ⟨c, _, ca, cy⟩
       balance [Iff.mp, g.member, ((edge c a).mp ca).2.2]
-  balance [h.collapse_l, (wf_of_collapse_l Z g.function graph), g.function, g.onto]
+  exact Ra_collect_d.collapse_l Z h.limit.1 h.level (h.collect_domain_l C ok size) hb rb
+    (wf_of_collapse_l Z g.function graph) g.function graph g.onto
 
-theorem hull_l {α a L T : M.Domain} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
-    (wb : M.mem ω B) (vb : M.mem V B) (xb : M.mem X B) (tb : M.mem T B)
-    (oa : M.IsOrdinal a) (lev : Ja_value_d V a X) (wx : M.MemberSubset ω X)
+theoremₛ hull_l {α a L T} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
+    (wb : M.mem ω B) (vb xb) (tb : M.mem T B)
+    (oa) (lev : Ja_value_d V a X) (wx : M.MemberSubset ω X)
     (oα : M.IsOrdinal α) (ord : Ra_order_value_d V α X L)
     (tk : M.CardinalLessOrEqual I T κ) (hull : Ra_sw_hull_d k ω V X L T H) :
     M.mem H B ∧ M.CardinalLessOrEqual I H κ := by

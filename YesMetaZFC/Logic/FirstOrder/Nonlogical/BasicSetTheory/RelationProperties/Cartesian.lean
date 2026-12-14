@@ -18,8 +18,8 @@ open scoped Symbols
 /-! ## 复合母集 -/
 
 /-- 左侧成员生成的单点集包含于二元并。 -/
-theorem singleton_subset_binary_union_left
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ singleton_subset_binary_union_left
+    {free} {Γ}
     (left right element : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (element ∈ₘ left) ⟶ₘ ({element}ₘ ⊆ₘ (left ∪ₘ right)) := by
@@ -34,8 +34,8 @@ theorem singleton_subset_binary_union_left
   balance [FirstOrder.Derives.imp_elim, singleton_subset_of_mem, left]
 
 /-- 两侧成员生成的无序对包含于二元并。 -/
-theorem unordered_pair_subset_binary_union
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ unordered_pair_subset_binary_union
+    {free} {Γ}
     (left right first second : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (first ∈ₘ left) ⟶ₘ
@@ -59,9 +59,9 @@ theorem unordered_pair_subset_binary_union
     hSecondUnion
 
 /-- 左侧成员生成的单点集属于二元并的幂集。 -/
-theorem singleton_mem_power_set_binary_union
-    {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+theoremₛ singleton_mem_power_set_binary_union
+    .. {Γ}
+    (left right element) :
     Γ ⊢ₘ[relation_plane_theory]
       (element ∈ₘ left) ⟶ₘ
         ({element}ₘ ∈ₘ power_set_binary_union_term left right) := by
@@ -77,9 +77,9 @@ theorem singleton_mem_power_set_binary_union
     mem_power_set_binary_union_term_iff_subset]
 
 /-- 两侧成员生成的无序对属于二元并的幂集。 -/
-theorem unordered_pair_mem_power_set_binary_union
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ unordered_pair_mem_power_set_binary_union
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       (first ∈ₘ left) ⟶ₘ
         ((second ∈ₘ right) ⟶ₘ
@@ -101,9 +101,9 @@ theorem unordered_pair_mem_power_set_binary_union
     mem_power_set_binary_union_term_iff_subset]
 
 /-- 坐标分别属于两侧集合时，有序对包含于笛卡尔积的内层幂集。 -/
-theorem ordered_pair_subset_power_set_binary_union
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ ordered_pair_subset_power_set_binary_union
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       (first ∈ₘ left) ⟶ₘ
         ((second ∈ₘ right) ⟶ₘ
@@ -150,9 +150,9 @@ theorem ordered_pair_subset_power_set_binary_union
     hPairPower
 
 /-- 规范有序对属于笛卡尔积的标准母集。 -/
-theorem ordered_pair_mem_cartesian_product_bound
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ ordered_pair_mem_cartesian_product_bound
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       (first ∈ₘ left) ⟶ₘ
         ((second ∈ₘ right) ⟶ₘ
@@ -179,9 +179,9 @@ theorem ordered_pair_mem_cartesian_product_bound
 /-! ## 规范有序对的坐标条件 -/
 
 /-- 坐标成员事实直接生成笛卡尔积的坐标成员条件。 -/
-theorem ordered_pair_cartesian_product_member_condition
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ ordered_pair_cartesian_product_member_condition
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       (first ∈ₘ left) ⟶ₘ
         ((second ∈ₘ right) ⟶ₘ
@@ -209,9 +209,9 @@ theorem ordered_pair_cartesian_product_member_condition
           ⟨first, second⟩ₘ))
 
 /-- 规范有序对属于笛卡尔积的正向坐标合同。 -/
-theorem ordered_pair_mem_cartesian_product
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ ordered_pair_mem_cartesian_product
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       (first ∈ₘ left) ⟶ₘ
         ((second ∈ₘ right) ⟶ₘ
@@ -245,9 +245,9 @@ theorem ordered_pair_mem_cartesian_product
 /-! ## 坐标抽取 -/
 
 /-- 规范有序对满足笛卡尔积成员条件时，其坐标分别属于左右集合。 -/
-theorem ordered_pair_member_condition_implies_coordinates
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ ordered_pair_member_condition_implies_coordinates
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       cartesian_product_member_condition
           left right ⟨first, second⟩ₘ ⟶ₘ
@@ -331,9 +331,9 @@ theorem ordered_pair_member_condition_implies_coordinates
     membership_left_iff_of_equality, FirstOrder.Derives.conj_elim_right]
 
 /-- 规范有序对属于笛卡尔积，当且仅当坐标分别属于左右集合。 -/
-theorem ordered_pair_mem_cartesian_product_iff_coordinates
-    {free : SetContext} {Γ : Context signature free}
-    (left right first second : SetOpenTerm free) :
+theoremₛ ordered_pair_mem_cartesian_product_iff_coordinates
+    .. {Γ}
+    (left right first second) :
     Γ ⊢ₘ[relation_plane_theory]
       (⟨first, second⟩ₘ ∈ₘ (left ×ₘ right)) ↔ₘ
         ((first ∈ₘ left) ∧ₘ (second ∈ₘ right)) := by
@@ -369,9 +369,9 @@ theorem ordered_pair_mem_cartesian_product_iff_coordinates
 /-! ## 笛卡尔积的关系性 -/
 
 /-- 笛卡尔积成员条件中的坐标见证直接给出有序对谓词。 -/
-theorem cartesian_product_member_condition_implies_is_ordered_pair
-    {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+theoremₛ cartesian_product_member_condition_implies_is_ordered_pair
+    .. {Γ}
+    (left right element) :
     Γ ⊢ₘ[relation_plane_theory]
       cartesian_product_member_condition left right element ⟶ₘ
         is_ordered_pair_formula element := by
@@ -435,9 +435,9 @@ theorem cartesian_product_member_condition_implies_is_ordered_pair
         (Γ := Ω) element₂)) hCoordinates
 
 /-- 笛卡尔积的任意成员都是有序对。 -/
-theorem cartesian_product_member_is_ordered_pair
-    {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+theoremₛ cartesian_product_member_is_ordered_pair
+    .. {Γ}
+    (left right element) :
     Γ ⊢ₘ[relation_plane_theory]
       (element ∈ₘ (left ×ₘ right)) ⟶ₘ
         is_ordered_pair_formula element := by
@@ -458,9 +458,9 @@ theorem cartesian_product_member_is_ordered_pair
     FirstOrder.Derives.conj_elim_right]
 
 /-- 任意两个集合的笛卡尔积都是关系。 -/
-theorem cartesian_product_is_relation
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ cartesian_product_is_relation
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula (left ×ₘ right) := by
   apply is_relation_intro
@@ -474,8 +474,8 @@ theorem cartesian_product_is_relation
         (σ := signature) (free := free) SetSort.set))
 
 /-- 任意笛卡尔积子集都是关系。 -/
-theorem subset_cartesian_product_is_relation
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ subset_cartesian_product_is_relation
+    {free} {Γ}
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (candidate ⊆ₘ (left ×ₘ right)) ⟶ₘ
@@ -497,8 +497,8 @@ theorem subset_cartesian_product_is_relation
     hSubset
 
 /-- 同一平方中的规范有序对对坐标交换封闭。 -/
-theorem ordered_pair_mem_square_iff_swap
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_mem_square_iff_swap
+    {free} {Γ}
     (source first second : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (⟨first, second⟩ₘ ∈ₘ (source ×ₘ source)) ↔ₘ
@@ -529,8 +529,8 @@ theorem ordered_pair_mem_square_iff_swap
 /-! ## 关系成员的双重并集坐标界 -/
 
 /-- 一个关系成员按规范有序对表示时，两个坐标都属于关系的双重并集。 -/
-theorem ordered_pair_coordinates_mem_double_union
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_coordinates_mem_double_union
+    {free} {Γ}
     (relation member first second : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (member ∈ₘ relation) ⟶ₘ

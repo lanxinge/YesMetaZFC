@@ -14,7 +14,7 @@ set_predicate Td_zip_d / td_zip_m (t a b) in M :=
     rd_entry0_sat_l(i,x,t) ∧ rd_entry0_sat_l(i,y,a) ∧ kpair0_sat_l(p,x,y)⟫
 
 /-- 两条实际投影图给出完整的配对条目方程。 -/
-theorem td_zip_of_recode_l {n X Y P f g t a b : M.Domain}
+theoremₛ td_zip_of_recode_l {n X Y P f g t a b}
     (pair : M.IsCartesianProduct I P X Y)
     (ff : M.IsSetFunctionFromTo I f P X) (fg : M.IsSetFunctionFromTo I g P Y)
     (read : ∀ p x y, M.mem p P → KPair_d M p x y → Rd_entry_d p x f ∧ Rd_entry_d p y g)
@@ -37,14 +37,14 @@ theorem td_zip_of_recode_l {n X Y P f g t a b : M.Domain}
     exact kpair_unique_l M Z.1 (vy ▸ xu ▸ pair₁) pair₀ ▸ iq
 
 /-- 同长两列的实际配对，与分量投影使用同一有序对解释。 -/
-theorem td_zip_exists_l {n X Y P t a : M.Domain}
-    (pair : M.IsCartesianProduct I P X Y) (ft : Fn0_d n X t) (fa : Fn0_d n Y a) :
+theoremₛ td_zip_exists_l {n X Y P t a}
+    (pair) (ft : Fn0_d n X t) (fa : Fn0_d n Y a) :
     ∃ b, Fn0_d n P b ∧ Td_zip_d t a b := by
   obtain_dep ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z pair
   obtain_dep ⟨b,fb,bt,ba⟩ := cl_pair_word_l Z pair ff fg read ft fa
   exact ⟨b,by balance [fn0_of_function_l] ,by balance [td_zip_of_recode_l]⟩
 
-theorem Td_zip_d.restrict_l {k t a b t' a' b' : M.Domain}
+theoremₛ Td_zip_d.restrict_l {k t a b t' a' b'}
     (p : Td_zip_d t a b) (t₀ : M.IsRestrictionOf I t' t k)
     (a₀ : M.IsRestrictionOf I a' a k) (b₀ : M.IsRestrictionOf I b' b k) :
     Td_zip_d t' a' b' := by
@@ -60,9 +60,9 @@ theorem Td_zip_d.restrict_l {k t a b t' a' b' : M.Domain}
 
 include Z in
 /-- 配对保持两个词的有向前缀包含。 -/
-theorem Td_zip_d.subset_l {n X Y P t a b s u v : M.Domain}
-    (ft : Fn0_d n X t) (fa : Fn0_d n Y a) (fb : Fn0_d n P b)
-    (p : Td_zip_d t a b) (q : Td_zip_d s u v) :
+theoremₛ Td_zip_d.subset_l {n X Y P t a b s u v}
+    (ft fa) (fb : Fn0_d n P b)
+    (p) (q : Td_zip_d s u v) :
     M.MemberSubset b v ↔ M.MemberSubset t s ∧ M.MemberSubset a u := by
   let kp := ZF.modelsKP Z
   have push {x y i a : M.Domain} (sub : M.MemberSubset x y) (ia : Rd_entry_d i a x) : Rd_entry_d i a y :=
@@ -98,34 +98,30 @@ set_predicate Td_tag_map_d / td_tag_map_m (t n P X Y f) in M :=
   ⟪(∀ a b, rd_entry0_sat_l(a,b,f) ↔ a ∈ X ∧ Fn0_d(n,P,b) ∧ Td_zip_d(t,a,b)) ∧ Fn0_d(X,Y,f)⟫
 
 /-- 固定有限标签以后，支撑词到标记支撑词的整张图是实际集合。 -/
-theorem td_tag_map_l {n A B P X Y t : M.Domain}
+theoremₛ td_tag_map_l {n A B P X Y t}
     (pair : M.IsCartesianProduct I P A B) (tag : Fn0_d n A t)
     (words : M.IsFunctionSpace I X n B) (words' : M.IsFunctionSpace I Y n P) :
     ∃ f, Td_tag_map_d t n P X Y f := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 3 := ⟨fun i => [P,n,t].get i,fun _ => t⟩
-  let φ : BinarySchema 3 := {code := closedₛ (.conj (fn0_m (.bound 3) (.bound 2) .newest)
-    (td_zip_m (.bound 4) (.bound 1) .newest))}
-  have sat a b : φ.denote ρ a b ↔ Fn0_d n P b ∧ Td_zip_d t a b := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
-    rfl
-  obtain_dep ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y)
-    (fun a ha => by
-      obtain_dep ⟨b,hb,h⟩ := td_zip_exists_l Z pair tag (fn0_of_function_l kp ((words a).mp ha))
-      exact ⟨b,(sat a b).mpr ⟨hb,h⟩⟩)
-    (fun a ha b c hb hc => by
-      obtain_dep ⟨fb,ab⟩ := (sat a b).mp hb
-      obtain_dep ⟨fc,ac⟩ := (sat a c).mp hc
-      exact (fn0_function_l kp fb).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fc).1.1
-        (fun i x => (ab i x).trans (ac i x).symm))
-    (fun a b _ hb => (words' b).mpr (fn0_function_l kp ((sat a b).mp hb).1))
-  exact ⟨f,fun a b => (read a b).trans (and_congr_right fun _ => sat a b),fn0_of_function_l kp ff⟩
+  obtainₛ f, ff, read := ⟪a ∈ X ↦ b ∈ Y | Fn0_d(n, P, b) ∧ Td_zip_d(t, a, b)⟫ using I
+  case total =>
+    intro a ha
+    obtain_dep ⟨b,hb,h⟩ := td_zip_exists_l Z pair tag (fn0_of_function_l kp ((words a).mp ha))
+    exact ⟨b,⟨hb,h⟩⟩
+  case unique =>
+    intro a ha b c hb hc
+    obtain_dep ⟨fb,ab⟩ := hb
+    obtain_dep ⟨fc,ac⟩ := hc
+    exact (fn0_function_l kp fb).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fc).1.1
+      (fun i x => (ab i x).trans (ac i x).symm)
+  case bound => exact fun a b _ hb => (words' b).mpr (fn0_function_l kp hb.1)
+  exact ⟨f,read,fn0_of_function_l kp ff⟩
 
 /-- 标签相容时，带标签的前缀逆像和未标记的前缀逆像交换。 -/
-theorem Td_tag_map_d.project_l
-    {n m A B P t s X X' Y Y' f g U U' V V' : M.Domain}
+theoremₛ Td_tag_map_d.project_l
+    {n m A B P t s X X' Y Y' f g U U' V V'}
     (ft : Fn0_d n A t) (fs : Fn0_d m A s) (ts : M.MemberSubset t s)
-    (words : M.IsFunctionSpace I X n B) (late : M.IsFunctionSpace I X' m B)
+    (words) (late : M.IsFunctionSpace I X' m B)
     (tagged : M.IsFunctionSpace I Y n P) (tagged' : M.IsFunctionSpace I Y' m P)
     (a : Td_tag_map_d t n P X Y f) (b : Td_tag_map_d s m P X' Y' g)
     (p : Ed_push_d X Y U f V) (q : Ed_push_d X' Y' U' g V')
@@ -139,13 +135,7 @@ theorem Td_tag_map_d.project_l
   intro D dY
   obtain_dep ⟨C,pull⟩ := ed_pull_l Z X f D
   obtain_dep ⟨B₀,law,forward⟩ := project C (fun x hx => ((pull x).mp hx).1)
-  let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
-  obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z ψ ρ Y'
-  have read y : M.mem y E ↔ M.mem y Y' ∧ ∃ r, M.mem r D ∧ M.MemberSubset r y := by
-    apply (sep y).trans
-    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
-    rfl
+  obtainₛ E, read := ⟪y ∈ Y' | ∃ r ∈ D, r ⊆ y⟫
   have nm : M.MemberSubset n m := fun i hi => by
     obtain_dep ⟨x,_,ix⟩ := ft.2.1 i hi
     exact (fs.bound_l (ix.elim fun z hz => ⟨z,hz.1,ts z hz.2⟩)).1
@@ -165,7 +155,7 @@ theorem Td_tag_map_d.project_l
       exact ⟨u,(read u).mpr ⟨(tagged' u).mpr (fn0_function_l kp ((b.1 x u).mp ru).2.1),y,dy,uy⟩,ru⟩
     · rintro ⟨u,ue,xu⟩
       obtain_dep ⟨_,y,yD,yu⟩ := (read u).mp ue
-      obtain_dep ⟨r,rx⟩ := ZF.exists_restriction Z I x n
+      obtainₛ r, rx := ⟪x ↾ n⟫ using I
       have fr := rx.isSetFunctionFromTo fx nm
       have rX := (words r).mpr fr
       obtain_dep ⟨v,_,rv⟩ := a.2.2.1 r rX

@@ -12,7 +12,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem node_row (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩.Carrier .set}
+theoremₛ node_row (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩.Carrier .set}
     (hInput : mem 𝒩 input (w 𝒩)) (hTest : Holds ReducedProofPresentation.nodeTest.condition input) :
     Holds ReducedProofPresentation.rowTest.condition (node 𝒩 0 (input :: [])) := by
   have hFields : ∀ value ∈ ((input :: []) : List (𝒩.Carrier .set)), mem 𝒩 value (w 𝒩) := by
@@ -48,9 +48,9 @@ theorem node_row (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩
         projection_of_witness (field_node h𝒩 0 (input :: []) hFields 0 (by simp))
     · exact hTest
 
-theorem root_row (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ root_row (h𝒩)
     {input conclusion : 𝒩.Carrier .set}
-    (hInput : mem 𝒩 input (w 𝒩)) (hConclusion : mem 𝒩 conclusion (w 𝒩)) :
+    (hInput) (hConclusion : mem 𝒩 conclusion (w 𝒩)) :
     Holds ReducedProofPresentation.rowTest.condition (node 𝒩 1 [input, conclusion]) := by
   let values : Fin 2 → 𝒩.Carrier .set := fun i => [z 𝒩, fieldsCode 𝒩 [input, conclusion]][i]
   have hValues : ∀ i, mem 𝒩 (values i) (w 𝒩) := values_natural
@@ -101,13 +101,13 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable abbrev step : FormulaTemplate.Binary :=
   ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition
 
-theorem branch_variables (shape : ObjectProofTree.Shape) (root : Bool) (i : Fin (shape.extra + 2)) :
+theoremₛ branch_variables (shape : ObjectProofTree.Shape) (root : Bool) (i : Fin (shape.extra + 2)) :
     i ∈ (ObjectProofTree.branch shape root).head.variables := by
   have h := payload_variables shape i
   cases root <;> simp [ObjectHorn.Expr.node, ObjectHorn.Expr.variables, ObjectHorn.Expr.list_variables, h]
 
-theorem branch_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (shape : ObjectProofTree.Shape) (hShape : shape ∈ ObjectProofTree.shapes) (isRoot : Bool)
+theoremₛ branch_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (shape) (hShape : shape ∈ ObjectProofTree.shapes) (isRoot : Bool)
     (values : Fin (shape.extra + 2) → 𝒩.Carrier .set) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (row trace : 𝒩.Carrier .set) (hHead : row = exprValue 𝒩 values (ObjectProofTree.branch shape isRoot).head)
     (hGuards : ∀ guard ∈ (ObjectProofTree.branch shape isRoot).guards,
@@ -124,9 +124,7 @@ theorem branch_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · balance [Iff.mpr _ hLocal, unary_satisfies, templateEnv]
 
 /-- 六类节点共用的内部证明装配：收集子节点轨迹，验证局部条件，再连接根行。 -/
-theorem codeProof_of_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (shape : ObjectProofTree.Shape) (hShape : shape ∈ ObjectProofTree.shapes)
-    (values : Fin (shape.extra + 2) → 𝒩.Carrier .set) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
+theoremₛ codeProof_of_node (h𝒩 shape hShape values hValues)
     (hClosedContext : values 0 = z 𝒩)
     (hLocal : Holds ReducedProofPresentation.nodeTest.condition (exprValue 𝒩 values (ObjectProofTree.payload shape)))
     (hChildren : ∀ index ∈ shape.children, Witness step (node 𝒩 0 [values index])) :
@@ -170,7 +168,7 @@ theorem codeProof_of_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact ⟨hCode, (codeProof_trace _ _).mpr ⟨finalTrace, hFinalBound, hRootMember, hFinalClosed⟩⟩
 
 /-- MP 同时允许非标准证明码与非标准结论码；实际语法检查保留。 -/
-theorem modus_ponens_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ modus_ponens_code (h𝒩)
     {φ ψ premise implication : 𝒩.Carrier .set}
     (hφ : mem 𝒩 φ (w 𝒩)) (hψ : mem 𝒩 ψ (w 𝒩))
     (hSyntaxφ : Holds (queryTest .syntax).condition (node 𝒩 4 [z 𝒩, z 𝒩, φ]))
@@ -197,9 +195,9 @@ theorem modus_ponens_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa [values, expr_node, exprValue, mpCodeOf] using! h
 
 /-- 原 D2 入口保留，标准闭句只是内部公式码构造的特例。 -/
-theorem modus_ponens (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (φ ψ : SetSentence)
-    {premise implication : 𝒩.Carrier .set}
-    (hp : mem 𝒩 premise (w 𝒩)) (hi : mem 𝒩 implication (w 𝒩))
+theoremₛ modus_ponens (h𝒩) (φ ψ : SetSentence)
+    ..
+    (hp hi)
     (hPremise : Proof 𝒩 premise φ) (hImplication : Proof 𝒩 implication (Formula.imp φ ψ)) :
     mem 𝒩 (mpCode 𝒩 premise implication ψ) (w 𝒩) ∧
       Proof 𝒩 (mpCode 𝒩 premise implication ψ) ψ := by

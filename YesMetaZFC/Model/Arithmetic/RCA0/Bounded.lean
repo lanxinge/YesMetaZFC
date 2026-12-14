@@ -12,22 +12,22 @@ local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortContext τ}
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 
-theorem le_nat_m (a b : Nat) : Z2.le_l (ℳ := 𝒩) a b ↔ a ≤ b :=
+theoremₛ le_nat_m (a b : Nat) : Z2.le_l (ℳ := 𝒩) a b ↔ a ≤ b :=
   ⟨fun ⟨_, hk⟩ => Nat.le.intro hk, Nat.le.dest⟩
 
-theorem lt_nat_m (a b : Nat) : Z2.lt_l (ℳ := 𝒩) a b ↔ a < b := by balance [le_nat_m]
+theoremₛ lt_nat_m (a b) : Z2.lt_l (ℳ := 𝒩) a b ↔ a < b := by balance [le_nat_m]
 
-theorem lt_sat_nat_m (η : Env 𝒩 Γ Δ) (t u : Term τ Γ Δ N) :
+theoremₛ lt_sat_nat_m (η : Env 𝒩 Γ Δ) (t u : Term τ Γ Δ N) :
     (Logic.Arithmetic.Z2.lt_m t u).satisfies η ↔ Nat.lt (t.eval η) (u.eval η) :=
   (Z2.lt_sat_m η t u).trans (lt_nat_m (C := C) (hC := hC) _ _)
 
-theorem all_lt_sat_m (η : Env 𝒩 Γ Δ) (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) :
+theoremₛ all_lt_sat_m (η t) (φ : Formula τ (N :: Γ) Δ) :
     (all_lt_m t φ).satisfies η ↔ ∀ i : Nat, Nat.lt i (t.eval η) →
       φ.satisfies (η.pushBound (show (𝒩).Carrier N from i)) := by
   simp only [all_lt_m, Formula.satisfies, lt_sat_nat_m, Term.eval_weakenBound]
   rfl
 
-theorem ex_lt_sat_m (η : Env 𝒩 Γ Δ) (t : Term τ Γ Δ N) (φ : Formula τ (N :: Γ) Δ) :
+theoremₛ ex_lt_sat_m (η t φ) :
     (ex_lt_m t φ).satisfies η ↔ ∃ i : Nat, Nat.lt i (t.eval η) ∧
       φ.satisfies (η.pushBound (show (𝒩).Carrier N from i)) := by
   simp only [ex_lt_m, Formula.satisfies, lt_sat_nat_m, Term.eval_weakenBound]

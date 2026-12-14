@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP native)
 include trans native
 
-theorem rt_selem_recover_l {ω U Y c d R S : M.Domain} (hω : M.IsOmega ω)
+theoremₛ rt_selem_recover_l {ω U Y c d R S} (hω : M.IsOmega ω)
     (hw : M.mem ω N) (hU : M.mem U N) (hY : M.mem Y N)
     (model : Smem_d I c U R) (sub : Ssub_d I c d U R Y S) (elem : Selem_d I ω c d) :
     ∃ a Q b T : (𝒩).Domain,

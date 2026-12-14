@@ -28,7 +28,7 @@ noncomputable def Bl_code_d {ω B α T : M.Domain} (o p l w : M.Domain) (s : Bp_
     ∃ a i, KPair_d M l a i ∧ St_code_d I ω (bl_term_m z t) a i
 
 /-- 把标准嵌套项编译成一个实际平坦项。支撑排序仍使用原序数支撑算法。 -/
-theorem bl_code_l {ω B α T c X C S D K o p B₀ A W F : M.Domain}
+theoremₛ bl_code_l {ω B α T c X C S D K o p B₀ A W F}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (weak : Wsk_d I ω c X B C S T D K)
     (abc : Ep_alphabet_d α B₀ A o p) (bb : M.mem B B₀) (sub : M.MemberSubset B B₀)
     (words : Fseq_space_d I ω A W) (dom : M.IsCartesianProduct I F T W)
@@ -70,7 +70,7 @@ theorem bl_code_l {ω B α T c X C S D K o p B₀ A W F : M.Domain}
     b,r,t,v,bs,es,(fun i => (hv i).2),ws,a₀,i₀,li,lc⟩
 
 /-- 真实赋值覆盖原项的支撑，当且仅当覆盖编译得到的平坦参数词。 -/
-theorem Bl_code_d.covers_l {ω B α T o p l w f : M.Domain} (ne : o ≠ p)
+theoremₛ Bl_code_d.covers_l {ω B α T o p l w f : M.Domain} (ne : o ≠ p)
     {s : Bp_term_m I ω B α T} (code : Bl_code_d z o p l w s) :
     Bl_covers_d p w f ↔ ∀ a, a ∈ s.ord_support → ∃ x, Rd_entry_d a.val x f := by
   obtain_dep ⟨b,r,t,v,bs,_,tags,word,_,_,_,_⟩ := code
@@ -108,14 +108,14 @@ theorem Bl_code_d.covers_l {ω B α T o p l w f : M.Domain} (ne : o ≠ p)
 
 set_option maxHeartbeats 400000 in
 /-- 任意覆盖支撑的真实赋值下，编译出的平坦项读取原标准项值。 -/
-theorem Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q : M.Domain}
-    (hw : M.IsOmega ω) (ne : o ≠ p) (source : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
+    (hw ne) (source : Smem_d I c X R) (tr : M.TransitiveSet X)
     (weak : Wsk_d I ω c X B U V T D K) (subB : M.MemberSubset B X) (subH : M.MemberSubset H X)
-    (ff : M.IsSetFunctionFromTo I f Q H) {s : Bp_term_m I ω B α T}
-    (code : Bl_code_d z o p l w s)
+    (ff : M.IsSetFunctionFromTo I f Q H) {s}
+    (code)
     (v : {x // M.mem x B} ⊕ {x // M.mem x α} → M.Domain)
     (bc : ∀ a, v (.inl a) = a.val) (oc : ∀ a, a ∈ s.ord_support → Rd_entry_d a.val (v (.inr a)) f)
-    {x : M.Domain} (ev : Ep_eval_d I ω c X B o p l w f x) :
+    {x} (ev : Ep_eval_d I ω c X B o p l w f x) :
     Wt_eval_d I K v (St_realize_m I s) x := by
   obtain_dep ⟨b,r,t,d,bs,expand,tags,word,a,i,li,lc⟩ := code
   obtain_dep ⟨w',q,rel,inst,lq,vx⟩ := ev

@@ -16,7 +16,7 @@ noncomputable def kh_cover_closed_m {n} (w D : Term n) : Formula 1 n :=
   .forallE (.forallE (.forallE (.imp (kc_cover_m w.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
     (.conj (.mem (.bound 2) D.weaken.weaken.weaken) (.mem (.bound 1) D.weaken.weaken.weaken)))))
 
-theorem kh_cover_closed_syntax_l {n} (w D : Term n) (hw : w.freeSupport = []) (hD : D.freeSupport = []) :
+theoremₛ kh_cover_closed_syntax_l {n} (w D : Term n) (hw : w.freeSupport = []) (hD : D.freeSupport = []) :
     (kh_cover_closed_m w D).FreeClosed := by
   have lift (a : Term n) (ha : a.freeSupport = []) : a.weaken.weaken.weaken.freeSupport = [] := by
     simpa only [Definitional.Term.freeSupport_weaken] using ha
@@ -25,9 +25,9 @@ theorem kh_cover_closed_syntax_l {n} (w D : Term n) (hw : w.freeSupport = []) (h
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem kh_cover_closed_relative_l (ext : Extensional M) {X : M.Domain} (tr : M.TransitiveSet X)
+theoremₛ kh_cover_closed_relative_l (ext : Extensional M) {X} (tr : M.TransitiveSet X)
     (ne : Nonempty {a : M.Domain // M.mem a X})
-    {n} (ρ : Env (rt_model_l X ne) n) (w D : Term n) :
+    {n} (ρ : Env (rt_model_l X ne) n) (w D) :
     Formula.satisfies ρ (kh_cover_closed_m w D) ↔ Kh_cover_closed_d X (w.eval ρ).val (D.eval ρ).val := by
   let L := rt_model_l X ne
   have cover (T h x : L.Domain) : Formula.satisfies (((ρ.push T).push h).push x)
@@ -43,8 +43,8 @@ theorem kh_cover_closed_relative_l (ext : Extensional M) {X : M.Domain} (tr : M.
   exact ⟨fun h T tX e eX x xX c => h ⟨T,tX⟩ ⟨e,eX⟩ ⟨x,xX⟩ c,
     fun h T e x c => h T.val T.property e.val e.property x.val x.property c⟩
 
-theorem kh_cover_closed_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr : M.TransitiveSet X)
-    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (w D : Term n) :
+theoremₛ kh_cover_closed_model_l {X a R} (src : Smem_d I a X R) (tr)
+    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (w D) :
     Formula.satisfies ρ (kh_cover_closed_m w D) ↔ Kh_cover_closed_d X (w.eval ρ).val (D.eval ρ).val := by
   let ne : Nonempty {a : M.Domain // M.mem a X} := by
     obtain_dep ⟨a,ha⟩ := src.1.2.1
@@ -54,7 +54,7 @@ theorem kh_cover_closed_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr : 
   balance [kh_cover_closed_relative_l, Z.1]
 
 /-- 传递覆盖由到 ω 的计数单射控制遗传大小，计数图再由定义域和值域控制。 -/
-theorem kh_cover_members_l {ω χ D T h x : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
+theoremₛ kh_cover_members_l {ω χ D T h x} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
     (wχ : M.mem ω χ) (hD : H_d I χ D) (cover : Kc_cover_d ω T h x) : M.mem T D ∧ M.mem h D := by
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
   have inj : M.IsSetInjective I h := fun a b i ai bi =>
@@ -67,20 +67,20 @@ theorem kh_cover_members_l {ω χ D T h x : M.Domain} (hw : M.IsOmega ω) (lim :
 noncomputable def Kh_counted_in_d (Y ω x : M.Domain) : Prop :=
   ∃ T, M.mem T Y ∧ ∃ h, M.mem h Y ∧ Kc_cover_d ω T h x
 
-theorem Kh_counted_in_d.mem_l {Y ω x : M.Domain} (tr : M.TransitiveSet Y) (h : Kh_counted_in_d Y ω x) :
+theoremₛ Kh_counted_in_d.mem_l {Y ω x} (tr : M.TransitiveSet Y) (h : Kh_counted_in_d Y ω x) :
     M.mem x Y := by
   obtain_dep ⟨T,tY,_,_,cover⟩ := h
   balance [tr, cover.2.1]
 
-theorem Kh_counted_in_d.transitive_l {Y ω x y : M.Domain}
-    (h : Kh_counted_in_d Y ω x) (yx : M.mem y x) : Kh_counted_in_d Y ω y := by
+theoremₛ Kh_counted_in_d.transitive_l {Y ω x y}
+    (h) (yx : M.mem y x) : Kh_counted_in_d Y ω y := by
   obtain_dep ⟨T,tY,f,fY,tr,xT,fn,inj⟩ := h
   exact_pack ⟨T,tY,f,fY,tr,tr x xT y yx,fn,inj⟩
 
 /-- 实际传递行之间的初等映射固定源行内部 HC 的对象。 -/
-theorem Kh_counted_in_d.fixed_l {ω X a R Y d S j x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Kh_counted_in_d.fixed_l {ω X a R Y d S j x} (hw)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I a X R) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
+    (src) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
     (wX : M.mem ω X) (hc : Kh_counted_in_d X ω x) : Rd_entry_d x x j := by
   obtain_dep ⟨T,tX,h,hX,cover⟩ := hc
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
@@ -91,7 +91,7 @@ theorem Kh_counted_in_d.fixed_l {ω X a R Y d S j x : M.Domain} (hw : M.IsOmega 
   exact fix x cover.2.1
 
 /-- 计数证书位于实际载体内，故沿任意成员满包含双向保持。 -/
-theorem kh_counted_image_l {N : Structure.{v}} (ext : Extensional N) (ext' : Extensional M)
+theoremₛ kh_counted_image_l {N : Structure.{v}} (ext : Extensional N) (ext' : Extensional M)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y) {D ω p : N.Domain} :
     Kh_counted_in_d D ω p ↔ Kh_counted_in_d (e D) (e ω) (e p) := by
@@ -109,9 +109,7 @@ theorem kh_counted_image_l {N : Structure.{v}} (ext : Extensional N) (ext' : Ext
     exact ⟨A,AD,g,gD,(cover A g).mpr c⟩
 
 /-- 迭代图运输同一截面的可数传递覆盖闭性。 -/
-theorem kh_cover_closed_move_l {ω X a R Y d S j D E : M.Domain} (hw : M.IsOmega ω)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I a X R) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
+theoremₛ kh_cover_closed_move_l {ω X a R Y d S j D E} (hw trX trY src dst map)
     (ww : Rd_entry_d ω ω j) (de : Rd_entry_d D E j) : Kh_cover_closed_d X ω D ↔ Kh_cover_closed_d Y ω E := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
@@ -127,10 +125,9 @@ theorem kh_cover_closed_move_l {ω X a R Y d S j D E : M.Domain} (hw : M.IsOmega
       (kh_cover_closed_model_l Z dst trY σ (.bound 0) (.bound 1)))
 
 /-- 大行中的每个实际可数传递覆盖也属于同一行的小遗传模型。 -/
-theorem kh_small_counted_l {ω X a R Y e U j D₀ D₁ x : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I a X R) (dst : Smem_d I e Y U) (iterate : Smap_d I ω a e X Y j)
-    (wX : M.mem ω X) (dj : Rd_entry_d D₀ D₁ j) (closed : Kh_cover_closed_d X ω D₀) :
+theoremₛ kh_small_counted_l {ω X a R Y e U j D₀ D₁ x}
+    (hw trX trY src) (dst : Smem_d I e Y U) (iterate : Smap_d I ω a e X Y j)
+    (wX) (dj : Rd_entry_d D₀ D₁ j) (closed : Kh_cover_closed_d X ω D₀) :
     Kh_counted_in_d D₁ ω x ↔ Kh_counted_in_d Y ω x := by
   have wj := iterate.omega_l I Z hw trX trY src dst wX
   have target := (kh_cover_closed_move_l Z hw trX trY src dst iterate wj dj).mp closed

@@ -9,14 +9,14 @@ namespace YesMetaZFC.SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem js_zero_l (hM : M.Models KPi) {a U R : M.Domain} (ha : ∀ b, ¬ M.mem b a) (h : Js_value_d a U R) :
+theoremₛ js_zero_l (hM : M.Models KPi) {a U R} (ha : ∀ b, ¬ M.mem b a) (h : Js_value_d a U R) :
     (∀ x, ¬ M.mem x U) ∧ (∀ p, ¬ M.mem p R) := by
   obtain_dep ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM h
   have empty A S (h : Rd_entry_d A S Y) : False := ((hy A S).mp h).elim fun b hb => ha b hb.1
   exact ⟨fun x hx => ((rp_union_entry_l hu x).mp hx).elim fun A h => h.elim fun S h => empty A S h.1,
     fun p hp => ((rp_union_entry_l hr p).mp hp).elim fun A h => h.elim fun S h => empty A S h.1⟩
 
-theorem js_successor_l (hM : M.Models KPi) {a b U R V S : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ js_successor_l (hM) {a b U R V S} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf b a) (hU : Js_value_d a U R) (hV : Js_value_d b V S) : Rw_successor_d U R V S := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have hi := js_coherence_l hM ha hU
@@ -37,7 +37,7 @@ theorem js_successor_l (hM : M.Models KPi) {a b U R V S : M.Domain} (ha : M.IsOr
   obtain ⟨rfl, rfl⟩ := rw_join_top_l hKP.1 hv hr bound ((hy A Q).mpr ⟨a, hs.predecessor_mem, U, R, hU, hw⟩) top
   exact hw
 
-theorem js_limit_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal a) (h : Js_value_d a U R) (x : M.Domain) :
+theoremₛ js_limit_l (hM) .. (ha : M.IsLimitOrdinal a) (h) (x : M.Domain) :
     M.mem x U ↔ ∃ b, M.mem b a ∧ ∃ V S, Js_value_d b V S ∧ M.mem x V := by
   constructor
   · intro hx
@@ -50,7 +50,7 @@ theorem js_limit_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal
   · rintro ⟨b, hb, V, S, hv, hx⟩
     exact (js_end_l hM ha.1 hb hv h).1 x hx
 
-theorem js_limit_order_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal a) (h : Js_value_d a U R) (p : M.Domain) :
+theoremₛ js_limit_order_l (hM) .. (ha : M.IsLimitOrdinal a) (h) (p : M.Domain) :
     M.mem p R ↔ ∃ b, M.mem b a ∧ ∃ V S, Js_value_d b V S ∧ M.mem p S := by
   let hE := (KPi.models_iff_l.mp hM).1.1
   constructor
@@ -79,7 +79,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem js_finite_stage_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal a)
+theoremₛ js_finite_stage_l (hM : M.Models KPi) {a U R} (ha : M.IsLimitOrdinal a)
     (hU : Js_value_d a U R) (L : List M.Domain) (hL : ∀ x ∈ L, M.mem x U) :
     ∃ b, M.mem b a ∧ ∃ V S, Js_value_d b V S ∧ ∀ x ∈ L, M.mem x V := by
   let hE := (KPi.models_iff_l.mp hM).1.1
@@ -100,8 +100,7 @@ theorem js_finite_stage_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimit
     · have hxV := (js_end_l hM (ha.1.mem hb) hcb hw hv).1 x hxW
       exact_pack ⟨b, hb, V, S, hv, fun y hy => (List.mem_cons.mp hy).elim (fun he => he ▸ hxV) (hL' y)⟩
 
-theorem js_limit_closed_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal a)
-    (hU : Js_value_d a U R) : Rd_closed_d U := by
+theoremₛ js_limit_closed_l (hM) .. (ha hU) : Rd_closed_d U := by
   let hKP := (KPi.models_iff_l.mp hM).1
   intro k x y z hx hy hz t ht
   obtain_dep ⟨b, hb, V, S, hv, hV⟩ := js_finite_stage_l hM ha hU [x, y, z] (by
@@ -131,7 +130,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem js_witness_prefix_l (hM : M.Models KPi) (ρ : Env M 0) {a p T : M.Domain}
+theoremₛ js_witness_prefix_l (hM : M.Models KPi) (ρ : Env M 0) {a p T}
     (h : (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T) :
     ∃ G, M.mem G T ∧ ∃ w, M.mem w T ∧ Fn0_d a T G ∧
       (∀ b q, Rd_entry_d b q G ↔ M.mem b a ∧ Js_state_d b q) ∧
@@ -156,7 +155,7 @@ theorem js_witness_prefix_l (hM : M.Models KPi) (ρ : Env M 0) {a p T : M.Domain
     have he := js_state_unique_l hM ((value b r).mp (hf.value_l hr)) hq
     exact ⟨hb, he ▸ hr⟩
 
-theorem js_prefix_op_l (hM : M.Models KPi) (ρ : Env M 0) {a p F B : M.Domain}
+theoremₛ js_prefix_op_l (hM ρ) {a p F B}
     (hp : Js_state_d a p) (hf : Fn0_d a B F)
     (he : ∀ b q, Rd_entry_d b q F ↔ M.mem b a ∧ Js_state_d b q) : rw_op_s.schema.denote ρ F p := by
   let hKP := (KPi.models_iff_l.mp hM).1

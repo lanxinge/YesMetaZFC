@@ -25,13 +25,13 @@ noncomputable def Value_d (X : Nat → Bool) : (s : Logic.Arithmetic.Z2.sort_m) 
 
 variable {X : Nat → Bool}
 
-private theorem pre_m {s} {f : Nat → (𝒩).Carrier s} (h : Value_d X s f)
+private theoremₛ pre_m {s} {f : Nat → (𝒩).Carrier s} (h : Value_d X s f)
     {g : Nat → Nat} (hg : primitive_l g) : Value_d X s (fun i => f (g i)) := by
   cases s with
   | num => exact primitive_l.comp h hg
   | set => obtain_dep ⟨Y, hY, e⟩ := h; exact ⟨Y, hY, fun i => e (g i)⟩
 
-private theorem transport_m {Y : Nat → Bool} {s} {f : Nat → (𝒩).Carrier s}
+private theoremₛ transport_m {Y : Nat → Bool} {s} {f : Nat → (𝒩).Carrier s}
     (h : Value_d Y s f) (hy : Prim X (bit_l Y)) : Value_d X s f := by
   cases s with
   | num => exact h
@@ -46,7 +46,7 @@ noncomputable def Env_d (X : Nat → Bool) (η : Nat → Env 𝒩 Γ Δ) : Prop 
 noncomputable def push_l (η : Nat → Env 𝒩 Γ Δ) (z : Nat) : Env 𝒩 (N :: Γ) Δ :=
   (η (fst_l z)).pushBound (show (𝒩).Carrier N from snd_l z)
 
-theorem push_m {η : Nat → Env 𝒩 Γ Δ} (h : Env_d X η) : Env_d X (push_l η) := by
+theoremₛ push_m {η : Nat → Env 𝒩 Γ Δ} (h : Env_d X η) : Env_d X (push_l η) := by
   constructor
   · intro s v
     cases v with
@@ -54,7 +54,7 @@ theorem push_m {η : Nat → Env 𝒩 Γ Δ} (h : Env_d X η) : Env_d X (push_l 
     | there v => exact pre_m (h.1 v) primitive_l.left
   · intro s v; exact pre_m (h.2 v) primitive_l.left
 
-theorem term_rec_m (η : Nat → Env 𝒩 Γ Δ) (h : Env_d X η) :
+theoremₛ term_rec_m (η : Nat → Env 𝒩 Γ Δ) (h) :
     ∀ {s} (t : Term τ Γ Δ s), Value_d X s (fun i => t.eval (η i))
   | _, .bvar v => h.1 v
   | _, .fvar v => h.2 v
@@ -63,8 +63,8 @@ theorem term_rec_m (η : Nat → Env 𝒩 Γ Δ) (h : Env_d X η) :
   | _, .app Logic.Arithmetic.func_m.add (.cons t (.cons v .nil)) => primitive_l.add_m (term_rec_m η h t) (term_rec_m η h v)
   | _, .app Logic.Arithmetic.func_m.mul (.cons t (.cons v .nil)) => primitive_l.mul_m (term_rec_m η h t) (term_rec_m η h v)
 
-theorem bounded_rec_m {φ : Formula τ Γ Δ} (h : Bounded_m φ)
-    (η : Nat → Env 𝒩 Γ Δ) (hv : Env_d X η) : Test_d X (fun i => φ.satisfies (η i)) := by
+theoremₛ bounded_rec_m {φ} (h : Bounded_m φ)
+    (η) (hv : Env_d X η) : Test_d X (fun i => φ.satisfies (η i)) := by
   induction h with
   | falsum => balance [Test_d.const_m]
   | truth => exact Test_d.const_m True
@@ -97,8 +97,8 @@ theorem bounded_rec_m {φ : Formula τ Γ Δ} (h : Bounded_m φ)
     simp only [ex_lt_sat_m, push_l, fst_pair_l, snd_pair_l]
     rfl
 
-private theorem prefix_ce_m {q : Bool} {φ : Formula τ Γ Δ} (h : Prefix_m q φ)
-    (η : Nat → Env 𝒩 Γ Δ) (hv : Env_d X η) :
+private theoremₛ prefix_ce_m {q} {φ} (h : Prefix_m q φ)
+    (η hv) :
     Ce_d X (fun i => if q then φ.satisfies (η i) else ¬ φ.satisfies (η i)) := by
   induction h with
   | @bounded _ _ q φ h =>
@@ -116,8 +116,8 @@ private theorem prefix_ce_m {q : Bool} {φ : Formula τ Γ Δ} (h : Prefix_m q �
     simp [push_l, Formula.satisfies, Classical.not_forall]
     rfl
 
-private theorem params_m {S : (Nat → Bool) → Prop} (hs : Ideal_d S)
-    (inc : ∀ P, C P → Family_d S P) {Δ : SortContext τ} (v : Assignment 𝒩 Δ) :
+private theoremₛ params_m {S} (hs : Ideal_d S)
+    (inc : ∀ P, C P → Family_d S P) {Δ} (v : Assignment 𝒩 Δ) :
     ∃ X, S X ∧ ∀ {s} (i : Variable Δ s), Value_d X s (fun _ => v i) := by
   induction Δ with
   | nil =>
@@ -141,7 +141,7 @@ private theorem params_m {S : (Nat → Bool) → Prop} (hs : Ideal_d S)
       | there i => balance [transport_m, e, Prim.join_right_m]
 
 /-- 混合参数由一个 oracle 固定，另开的数变量可继续用作输入。 -/
-theorem section_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (inc : ∀ P, C P → Family_d F P)
+theoremₛ section_m {F} (hI : Ideal_d F) (inc : ∀ P, C P → Family_d F P)
     (η : Env 𝒩 [] Δ) : ∃ X, F X ∧ Env_d X (fun n => η.pushFree (show Z2.num_l 𝒩 from n)) := by
   obtain_dep ⟨X, hx, fix⟩ := params_m hI inc η.freeVal
   refine ⟨X, hx, (fun v => nomatch v), ?_⟩
@@ -151,8 +151,7 @@ theorem section_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (inc : ∀ P, C
   | there v => exact fix v
 
 /-- 固定所有混合参数后，全部 Σ⁰₁ 断言及 Π⁰₁ 断言的否定都相对同一个 oracle 可枚举。 -/
-theorem prefix_parameters_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F)
-    (inc : ∀ P, C P → Family_d F P) (η : Env 𝒩 [] Δ) :
+theoremₛ prefix_parameters_m {F} (hI inc η) :
     ∃ X, F X ∧ ∀ {q : Bool} {φ : OpenFormula τ (N :: Δ)}, Prefix_m q φ →
       Ce_d X (fun n => if q then φ.satisfies (η.pushFree (show Z2.num_l 𝒩 from n))
         else ¬φ.satisfies (η.pushFree (show Z2.num_l 𝒩 from n))) := by
@@ -187,7 +186,7 @@ noncomputable def real_set_l {F : (Nat → Bool) → Prop} (hF : ∃ Y, F Y) (X 
   ⟨fun i => X i=true, (family_real_m X).mpr hx⟩
 
 /-- 同一数集可以用外延谓词或布尔实数表示。两个方向只在命题中读取其表示。 -/
-theorem family_models_m {S : (Nat → Bool) → Prop} (hs : Ideal_d S)
+theoremₛ family_models_m {S} (hs : Ideal_d S)
     (hc : ∀ P, C P ↔ Family_d S P) : Theory.Models 𝒩 theory_m := by
   intro θ h
   cases h with
@@ -208,7 +207,7 @@ theorem family_models_m {S : (Nat → Bool) → Prop} (hs : Ideal_d S)
     obtain_dep ⟨Y, hY, eq⟩ := characteristic_m pos (neg.congr_m (fun n => not_congr (e n).symm))
     exact ⟨⟨_, (hc _).mpr ⟨Y, hs.down_m X Y hx hY, eq⟩⟩, fun _ => Iff.rfl⟩
 
-theorem ideal_models_m {S : (Nat → Bool) → Prop} (hs : Ideal_d S) :
+theoremₛ ideal_models_m .. (hs) :
     Theory.Models (ideal_l hs) theory_m := family_models_m hs (fun _ => Iff.rfl)
 
 end YesMetaZFC.Model.Arithmetic.RCA0

@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Aleph.Hartogs
 import YesMetaZFC.SetTheory.Axioms.ZFC
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 模型内部选择与序数枚举

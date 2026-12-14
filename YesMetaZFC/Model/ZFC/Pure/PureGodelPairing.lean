@@ -26,7 +26,7 @@ noncomputable def secondBranch (hℳ : Theory.Models ℳ theory) (left right : C
 noncomputable def specification : Formula S [] [s,s,s] :=
   Nonlogical.BasicSetTheory.godel_pairing_condition (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar .here)
 
-theorem specification_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
     specification.satisfies
       (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s,s]) ↔
       membership ℳ output (omega hℳ) ∧ (membership ℳ left right → output = firstBranch hℳ left right) ∧
@@ -44,7 +44,7 @@ noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] :=
 noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
+theoremₛ body_correct (hℳ left right output) :
     body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       (membership ℳ left (omega hℳ) ∧ membership ℳ right (omega hℳ)) ∧
       membership ℳ output (omega hℳ) ∧ (membership ℳ left right → output = firstBranch hℳ left right) ∧
@@ -53,7 +53,7 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carr
     ((openFormula_correct (PureArithmeticStage.expansion hℳ) (PureArithmeticStage.realizes hℳ)
       specification (.cons output (.cons left (.cons right .nil)))).trans (specification_correct hℳ left right output))
 
-theorem compare (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
+theoremₛ compare (hℳ) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     membership ℳ left right ∨ right = left ∨ membership ℳ right left := by
   rcases (omega_project hℳ).membershipWellOrder (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) |>.linear.compare left hLeft right hRight with hEqual | hLess | hGreater
@@ -61,8 +61,8 @@ theorem compare (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
   · exact Or.inl hLess
   · exact Or.inr (Or.inr hGreater)
 
-theorem branches_disjoint (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hLess : membership ℳ left right)
+theoremₛ branches_disjoint (hℳ) {left right}
+    (hLeft) (hLess : membership ℳ left right)
     (hOther : right = left ∨ membership ℳ right left) : False := by
   have hOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft
   rcases hOther with hEqual | hReverse
@@ -71,8 +71,8 @@ theorem branches_disjoint (hℳ : Theory.Models ℳ theory) {left right : Carrie
   · have hSelf := hOrdinal.transitive right hReverse left hLess
     balance [hOrdinal.wellOrder.linear.irrefl]
 
-theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
+theoremₛ exists_body (hℳ) ..
+    (hLeft hRight) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) := by
   classical
   have hTwo := succ_mem hℳ (succ_mem hℳ (zero_mem hℳ))
@@ -85,7 +85,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     exact arithmetic_closed hℳ .addition
       (arithmetic_closed hℳ .addition (arithmetic_closed hℳ .exponentiation hLeft hTwo) hLeft) hRight
 
-theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
+theoremₛ functional (hℳ left right) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
   refine_balance [PureRelationFunctions.totalized_functional]
@@ -96,15 +96,15 @@ theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) 
   · exact (hF.2.2.1 hLess).trans (hS.2.2.1 hLess).symm
   · exact (hF.2.2.2 hOther).trans (hS.2.2.2 hOther).symm
 
-theorem agrees (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) (output : Carrier ℳ) :
+theoremₛ agrees (hℳ) ..
+    (hLeft hRight output) :
     graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       specification.satisfies (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s,s]) := by
   apply (PureRelationFunctions.totalized_agrees body (.cons left (.cons right .nil)) (exists_body hℳ hLeft hRight) output).trans
   exact (body_correct hℳ left right output).trans
     (Iff.trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩ (specification_correct hℳ left right output).symm)
 
-theorem dependencies_covered : formulaCovered PureArithmeticStage.functionCovered
+theoremₛ dependencies_covered : formulaCovered PureArithmeticStage.functionCovered
     PureNaturalRelations.relationCovered specification = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureGodelPairing

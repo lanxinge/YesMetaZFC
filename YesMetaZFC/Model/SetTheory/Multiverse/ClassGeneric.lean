@@ -29,17 +29,14 @@ private set_predicate Cg_item_d / cg_item_m (c w F z o P T t D) in H using I,E :
     (¬ dense_set_sat_l(P,T,P,A) → Formula.satisfies_extensionalEq_iff_eq(D,P))⟫
 end Syntax
 
-private theorem cg_trace_l (V : Mv_bg_m.{u}) (c F z o q a P : V.model.Domain) :
+private theoremₛ cg_trace_l (V : Mv_bg_m.{u}) (c F z o q a P : V.model.Domain) :
     ∃ A, Cg_trace_d V.pair_l c V.omega F z o q a P A := by
-  let ρ : Env V.model 7 := ⟨fun i => [c,V.omega,F,z,o,q,a].get i,fun _ => a⟩
-  let φ : UnarySchema 7 := {
-    code := closedₛ (cg_eval_m (𝒞 := kpair_convention_l)
-      (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest) }
-  obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d V.zf φ ρ P
-  exact ⟨A,fun x => (hA x).trans (and_congr_right fun _ => readₛ cg_eval_sat_l V.pair_l V.zf.1 ..)⟩
+  have zV := V.zf
+  obtainₛ A, hA := ⟪x ∈ P | Cg_eval_d(c, ⌜V.omega⌝ₛ, F, z, o, q, a, x)⟫ using V.pair_l
+  exact ⟨A,hA⟩
 
-private theorem cg_family_l (V : Mv_bg_m.{u}) (K : V.world_m) (count : K.countable_d V.omega)
-    {P T C F z o : V.model.Domain} (O : Cond_order_d V.model P T P)
+private theoremₛ cg_family_l (V) (K : V.world_m) (count : K.countable_d V.omega)
+    {P T C F z o} (O : Cond_order_d V.model P T P)
     (cC : Scode_d V.pair_l V.omega C) :
     ∃ (D e : V.model.Domain), (∀ A, V.model.mem A D → Dense_set_d V.model P T P A) ∧
       V.model.IsSetFunctionFromTo V.pair_l e V.omega D ∧ V.model.IsSetSurjectiveOnto V.pair_l e V.omega D ∧
@@ -49,41 +46,37 @@ private theorem cg_family_l (V : Mv_bg_m.{u}) (K : V.world_m) (count : K.countab
   let J := V.pair_l
   let Z := V.zf
   let KP₀ := ZF.modelsKP Z
-  obtain_dep ⟨X,hX⟩ := ZF.exists_cartesianProduct Z J C K.carrier
-  obtain_dep ⟨Y,hY⟩ := ZF.exists_powerSet Z P
+  obtainₛ X, hX := ⟪C × K.carrier⟫ using J
+  obtainₛ Y, hY := ⟪𝒫(P)⟫
   have Pden : Dense_set_d V.model P T P P :=
     ⟨fun t ht => ⟨ht,fun eq => KP.mem_irrefl_d KP₀ P (eq ▸ ht)⟩,
       fun t ht ne => ⟨t,below_refl_l O ht ne,ht⟩⟩
-  let ρ : Env V.model 7 := ⟨fun i => [K.code,V.omega,F,z,o,P,T].get i,fun _ => P⟩
-  let φ : BinarySchema 7 := {
-    code := closedₛ (cg_item_m (𝒞 := kpair_convention_l)
-      (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) }
-  have item t D : φ.denote ρ t D ↔ Cg_item_d J K.code V.omega F z o P T t D :=
-    readₛ cg_item_sat_l J Z.1 ..
   -- 用全条件域填入不稠密的条目，使整个公式参数积都能进入枚举。
-  have total t (ht : V.model.mem t X) : ∃ D, φ.denote ρ t D := by
+  have dense t D (h : Cg_item_d J K.code V.omega F z o P T t D) : Dense_set_d V.model P T P D := by
+    obtain_dep ⟨_,_,A,_,_,yes,no⟩ := h
+    by_cases hA : Dense_set_d V.model P T P A
+    · exact (yes hA).symm ▸ hA
+    · exact (no hA).symm ▸ Pden
+  obtainₛ v, hv, vp := ⟪t ∈ X ↦ D ∈ Y | Cg_item_d(⌜K.code⌝ₛ, ⌜V.omega⌝ₛ, F, z, o, P, T, t, D)⟫ using J
+  case total =>
+    intro t ht
     obtain_dep ⟨q,_,a,_,pair⟩ := (hX t).mp ht
     obtain_dep ⟨A,hA⟩ := cg_trace_l V K.code F z o q a P
     by_cases h : Dense_set_d V.model P T P A
-    · exact ⟨A,(item _ _).mpr ⟨q,a,A,pair,hA,fun _ => rfl,fun hn => (hn h).elim⟩⟩
-    · exact ⟨P,(item _ _).mpr ⟨q,a,A,pair,hA,fun hp => (h hp).elim,fun _ => rfl⟩⟩
-  have unique t D D' (h : φ.denote ρ t D) (h' : φ.denote ρ t D') : D = D' := by
-    obtain_dep ⟨q,a,A,pair,trace,yes,no⟩ := (item _ _).mp h
-    obtain_dep ⟨q',a',A',pair',trace',yes',no'⟩ := (item _ _).mp h'
+    · exact ⟨A,⟨q,a,A,pair,hA,fun _ => rfl,fun hn => (hn h).elim⟩⟩
+    · exact ⟨P,⟨q,a,A,pair,hA,fun hp => (h hp).elim,fun _ => rfl⟩⟩
+  case unique =>
+    intro t _ D D' h h'
+    obtain_dep ⟨q,a,A,pair,trace,yes,no⟩ := h
+    obtain_dep ⟨q',a',A',pair',trace',yes',no'⟩ := h'
     obtain ⟨rfl,rfl⟩ := J.injective pair pair'
     have eq := Z.1.eq_of_same_members A A' (fun x => (trace x).trans (trace' x).symm)
     subst A'
     by_cases hA : Dense_set_d V.model P T P A
     · exact (yes hA).trans (yes' hA).symm
     · exact (no hA).trans (no' hA).symm
-  have dense t D (h : φ.denote ρ t D) : Dense_set_d V.model P T P D := by
-    obtain_dep ⟨_,_,A,_,_,yes,no⟩ := (item _ _).mp h
-    by_cases hA : Dense_set_d V.model P T P A
-    · exact (yes hA).symm ▸ hA
-    · exact (no hA).symm ▸ Pden
-  obtain_dep ⟨v,hv,vp⟩ := ZF.exists_setFunctionFromTo_of_denote Z J φ ρ (source := X) (target := Y)
-    total (fun t _ => unique t) (fun t D _ h => (hY D).mpr fun x hx => ((dense t D h).1 x hx).1)
-  obtain_dep ⟨D,ran⟩ := ZF.exists_range_of_setFunction Z J hv.1 hv.2.1
+  case bound => exact fun t D _ h => (hY D).mpr fun x hx => ((dense t D h).1 x hx).1
+  obtainₛ D, ran := ⟪ranₛ(v)⟫
   have vD : V.model.IsSetFunctionFromTo J v X D := ⟨hv.1,hv.2.1,fun t ht => by
     obtain_dep ⟨A,_,ta⟩ := hv.2.2 t ht
     exact ⟨A,(ran A).mpr ⟨t,ta⟩,ta⟩⟩
@@ -93,7 +86,7 @@ private theorem cg_family_l (V : Mv_bg_m.{u}) (K : V.world_m) (count : K.countab
   have ht : V.model.mem t X := (hX t).mpr ⟨q,(cC q).mpr ⟨n,F₀,k,hq⟩,a,ha,qt⟩
   obtain_dep ⟨i,hi⟩ := ZF.countable_product_l J Z V.natural (scode_countable_l J Z V.natural cC) count hX
   obtain_dep ⟨j,hj,back⟩ := ZF.injection_retract_l J Z hi (fun _ h => h) ht
-  obtain_dep ⟨e,he,ep⟩ := ZF.exists_compositionFunction Z J hj vD
+  obtainₛ e, he, ep := ⟪v ∘ j⟫ via hj, vD
   refine_pack ⟨D,e,?_,he,?_,?_⟩
   · intro A hA
     obtain_dep ⟨t,ta⟩ := (ran A).mp hA
@@ -105,14 +98,14 @@ private theorem cg_family_l (V : Mv_bg_m.{u}) (K : V.world_m) (count : K.countab
   · intro q a A hq ha trace hd
     obtain_dep ⟨t,qt⟩ := J.total q a
     have ht := (hX t).mpr ⟨q,hq,a,ha,qt⟩
-    have row := (item t A).mpr ⟨q,a,A,qt,trace,fun _ => rfl,fun hn => (hn hd).elim⟩
+    have row : Cg_item_d J K.code V.omega F z o P T t A := ⟨q,a,A,qt,trace,fun _ => rfl,fun hn => (hn hd).elim⟩
     exact (ran A).mpr ⟨t,(vp _ _).mpr ⟨ht,row⟩⟩
 
 /-- 指定副本上的实际滤子同时遇到外部原模型中的每个可定义稠密类。 -/
-theorem gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     {M : (gh_sg_m hw).world_m} (ext : Extensional M.native_l) (P : Mv_poset_m M w)
     (V : Mv_bg_m.{u+1}) (dc : Dc_d V.pair_l V.omega)
-    (K : V.world_m) (count : K.countable_d V.omega) (e : K.native_l.Domain → M.native_l.Domain)
+    (K count) (e : K.native_l.Domain → M.native_l.Domain)
     (ei : Function.Injective e) (eo : Function.Surjective e)
     (em : ∀ x y, K.native_l.mem x y ↔ M.native_l.mem (e x) (e y)) :
     ∃ (Q H : V.model.Domain) (G : SG_set.{u}),
@@ -150,7 +143,7 @@ theorem gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       V.model.PairMember J x.val y.val T ↔ B.model.PairMember B.pair_l (e x).val (e y).val P.order :=
     (Tread _ _).trans ((and_iff_right hx).trans ((and_iff_right hy).trans (Rread x y hx hy)))
   obtain_dep ⟨C,cC⟩ := scode_exists_l J Z V.natural
-  obtain_dep ⟨F,hF⟩ := ZF.exists_functionSpace Z J V.omega K.carrier
+  obtainₛ F, hF := ⟪V.omega ⟶ K.carrier⟫ using J
   obtain_dep ⟨z,hz⟩ := num_exists_l Kp 0
   obtain_dep ⟨o,ho⟩ := num_exists_l Kp 1
   obtain_dep ⟨D,j,Dden,fn,onto,all⟩ := cg_family_l V K count (F := F) (z := z) (o := o) O cC

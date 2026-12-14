@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C W D₀ a₀ f₀ H B D Q Γ e : M.Domain}
+theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C W D₀ a₀ f₀ H B D Q Γ e}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
     (common : ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f N))
     (hB : M.mem B X) (trans : M.TransitiveSet B) (family : Em_source_d ω κ L X F)

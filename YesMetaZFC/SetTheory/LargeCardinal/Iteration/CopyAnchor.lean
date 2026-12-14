@@ -37,14 +37,14 @@ structure Ic_common_d (I : kpair_convention_l.Interpretation M)
 /-! 共同秩段的 `Rr_rank_d` 已经把两端秩对象作为所属模型成员记录。
 单独命名这两个投影，后续历史运输可直接取得高辅助对象的源端归属，
 无需重新展开秩公式。 -/
-theorem Ic_common_d.left_rank_mem_l
+theoremₛ Ic_common_d.left_rank_mem_l
     {X R N S L l U V D t : M.Domain}
     (h : Ic_common_d I X R N S L l U V D t) :
     M.mem U X := by
   obtain_dep ⟨_, hU, _⟩ := h.left_rank
   exact hU
 
-theorem Ic_common_d.right_rank_mem_l
+theoremₛ Ic_common_d.right_rank_mem_l
     {X R N S L l U V D t : M.Domain}
     (h : Ic_common_d I X R N S L l U V D t) :
     M.mem V N := by
@@ -54,7 +54,7 @@ theorem Ic_common_d.right_rank_mem_l
 section
 variable (hKP : M.Models KP)
 
-private theorem ic_limit_closed_l : (Formula.isLimitOrdinal (.newest : Term 1)).FreeClosed := by
+private theoremₛ ic_limit_closed_l : (Formula.isLimitOrdinal (.newest : Term 1)).FreeClosed := by
   simp -implicitDefEqProofs
 attribute [local simp] ic_limit_closed_l
 
@@ -75,13 +75,13 @@ set_predicate Ic_common_native_d / ic_common_m (X R N S L l U V D t) in M
 
 end
 
-@[simp] theorem ic_common_closed_l {d} (X R N S L l U V D t : Term d)
+@[simp] theoremₛ ic_common_closed_l {d} (X R N S L l U V D t : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hN : N.freeSupport = []) (hS : S.freeSupport = [])
     (hL : L.freeSupport = []) (hl : l.freeSupport = []) (hU : U.freeSupport = []) (hV : V.freeSupport = [])
     (hD : D.freeSupport = []) (ht : t.freeSupport = []) : (ic_common_m X R N S L l U V D t).FreeClosed := by
   simp -implicitDefEqProofs [hX, hR, hN, hS, hL, hl, hU, hV, hD, ht]
 
-theorem ic_common_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X R N S L l U V D t : Term d) :
+theoremₛ ic_common_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (X R N S L l U V D t) :
     Formula.satisfies ρ (ic_common_m X R N S L l U V D t) ↔
       Ic_common_d (kp_pair_l hKP) (X.eval ρ) (R.eval ρ) (N.eval ρ) (S.eval ρ) (L.eval ρ) (l.eval ρ)
         (U.eval ρ) (V.eval ρ) (D.eval ρ) (t.eval ρ) := by
@@ -116,7 +116,7 @@ set_predicate Ic_agree_native_d / ic_agree_m (X R A π N S B σ L l φ U V D t) 
 
 end
 
-theorem ic_agree_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X R A π N S B σ L l φ U V D t : Term d) :
+theoremₛ ic_agree_sat_l (hKP) .. (ρ) (X R A π N S B σ L l φ U V D t : Term d) :
     Formula.satisfies ρ (ic_agree_m X R A π N S B σ L l φ U V D t) ↔
       Ic_agree_d (kp_pair_l hKP) (X.eval ρ) (R.eval ρ) (A.eval ρ) (π.eval ρ) (N.eval ρ) (S.eval ρ)
         (B.eval ρ) (σ.eval ρ) (L.eval ρ) (l.eval ρ) (φ.eval ρ) (U.eval ρ) (V.eval ρ) (D.eval ρ) (t.eval ρ) := by
@@ -125,8 +125,8 @@ theorem ic_agree_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X R A π N S B σ
     fun h => ⟨h.common, h.left_trans, h.right_trans, h.limit, h.work, h.left_end, h.right_end, h.points⟩⟩
 
 /-- 源端极限的全部成员实现为目标端点，因此目标仍是非零无顶的极限序数。 -/
-theorem Ic_common_d.right_limit_native_l (I : kpair_convention_l.Interpretation M)
-    {X R Y S L l U V Γ g c d : M.Domain}
+theoremₛ Ic_common_d.right_limit_native_l (I : kpair_convention_l.Interpretation M)
+    {X R Y S L l U V Γ g c d}
     (hE : Extensional M) (common : Ic_common_d I X R Y S L l U V Γ g)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP)
@@ -169,8 +169,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 共同端点的完整极限性由实际工作像读取，不要求原模型满足 KP。 -/
-theorem Ic_agree_d.right_limit_l
-    {ω X R A π N S B σ L l φ U V D t cn cb RB : M.Domain}
+theoremₛ Ic_agree_d.right_limit_l
+    {ω X R A π N S B σ L l φ U V D t cn cb RB}
     (a : Ic_agree_d I X R A π N S B σ L l φ U V D t)
     (hω : M.IsOmega ω) (mn : Smdl_d I cn N S) (mb : Smem_d I cb B RB)
     (map : Smap_d I ω cn cb N B σ) :
@@ -181,17 +181,15 @@ theorem Ic_agree_d.right_limit_l
   exact h.pull_l I hZF hω mn mb.1 map (by simp -implicitDefEqProofs) (fun _ => a.right_end)
 
 /-- 高度比较只读取上述完整极限事实中的序数部分。 -/
-theorem Ic_agree_d.right_ord_l
-    {ω X R A π N S B σ L l φ U V D t cn cb RB : M.Domain}
-    (a : Ic_agree_d I X R A π N S B σ L l φ U V D t)
-    (hω : M.IsOmega ω) (mn : Smdl_d I cn N S) (mb : Smem_d I cb B RB)
-    (map : Smap_d I ω cn cb N B σ) :
+theoremₛ Ic_agree_d.right_ord_l
+    ..
+    (a hω mn mb map) :
     Rr_truth_d I N S (KP.ord0_m .newest) (fun _ : Fin 1 => l) := by
   obtain_dep ⟨m, h⟩ := a.right_limit_l hZF hω mn mb map
   exact ⟨m, ((Formula.satisfies_conj_iff ..).mp h).1⟩
 
 /-- 两个共同层通过已有切片秩历史复合，且保留同一个实际复合图。 -/
-theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domain}
+theoremₛ Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d}
     (a : Ic_common_d I X R N S L l U V D t)
     (b : Ic_common_d I N S C W μ ν A B E s)
     (mn : Smdl_d I c N S) (mc : Smdl_d I d C W)
@@ -223,7 +221,7 @@ theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domai
         ((a.image y).mpr ⟨x, a.injection.1.input_mem_of_pairMember hxy, hxy⟩)⟩
   have ft := fn0_function_l (ZF.modelsKP hZF)
     ((fn0_of_function_l (ZF.modelsKP hZF) a.injection.1).retarget_l inside)
-  obtain_dep ⟨v, fv, graph⟩ := ZF.exists_compositionFunction hZF I ft b.injection.1
+  obtainₛ v, fv, graph := ⟪s ∘ t⟫ via ft, b.injection.1
   have comp : It_comp_d t s v := ⟨fv.1.1, fun x y => (graph x y).trans
     ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨a.injection.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩
   have inj : M.IsSetInjectionFromTo I v D C := by
@@ -285,12 +283,11 @@ theorem Ic_common_d.trans_l {X R N S C W L l U V D t μ ν A B E s c d : M.Domai
       a.left_closed, closed, endpoint, exactness⟩⟩
 
 /-- 严格较早的原生共同层沿下一层延伸；工作秩段和逐点方块同步复合。 -/
-theorem Ic_agree_d.trans_l
-    {ω X R A π N S B σ C T D τ L l φ U V E t μ ν ψ H J F s cn cc cb RB : M.Domain}
+theoremₛ Ic_agree_d.trans_l
+    {ω X R A π N S B σ C T D τ L l φ U V E t μ ν ψ H J F s cn cc cb RB}
     (a : Ic_agree_d I X R A π N S B σ L l φ U V E t)
     (b : Ic_agree_d I N S B σ C T D τ μ ν ψ H J F s)
-    (hω : M.IsOmega ω) (mn : Smdl_d I cn N S) (mc : Smdl_d I cc C T) (mb : Smem_d I cb B RB)
-    (map : Smap_d I ω cn cb N B σ)
+    (hω mn) (mc : Smdl_d I cc C T) (mb map)
     (ext : Extensional (smdl_structure_l I (R := T) mc.2.1)) (lt : Rd_entry_d l μ S) :
     ∃ l' V' v, Rd_entry_d l l' s ∧ Rd_entry_d V V' s ∧ It_comp_d t s v ∧
       Ic_agree_d I X R A π C T D τ L l' φ U V' E v := by
@@ -349,8 +346,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一条活动边的共同层复合，在低秩方块上与同一原树边逐点相等。 -/
-theorem Ic_agree_d.archive_step_l
-    {ω N R B σ P S C τ μ ν ψ U V Γ t c d a RB j : M.Domain}
+theoremₛ Ic_agree_d.archive_step_l
+    {ω N R B σ P S C τ μ ν ψ U V Γ t c d a RB j}
     (step : Ic_agree_d I N R B σ P S C τ μ ν ψ U V Γ t)
     (hω : M.IsOmega ω) (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)
     (mb : Smem_d I a B RB) (map : Smap_d I ω c a N B σ)
@@ -386,14 +383,13 @@ theorem Ic_agree_d.archive_step_l
         fun yE => ⟨y,xy,yE⟩⟩).trans (square y₀ (sub y₀ hy) E))
 
 /-- 两条实际活动边同步复合共同层、工作图和原边，更新同一份旧档案。 -/
-theorem Ic_agree_d.archive_image_l
-    {ω N R B σ P S C τ Y T D υ μ ν ψ U V Γ t L l χ W Z Δ s
-      c d e a b RB RC j k κ : M.Domain}
+theoremₛ Ic_agree_d.archive_image_l
+    {ω N R B σ P S C τ Y T D υ μ ν ψ U V Γ t L l χ W Z Δ s c d e a b RB RC j k κ}
     (first : Ic_agree_d I N R B σ P S C τ μ ν ψ U V Γ t)
     (second : Ic_agree_d I P S C τ Y T D υ L l χ W Z Δ s)
-    (hω : M.IsOmega ω) (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)
-    (my : Smdl_d I e Y T) (mb : Smem_d I a B RB) (mc : Smem_d I b C RC)
-    (map : Smap_d I ω c a N B σ) (copy : Smap_d I ω d b P C τ)
+    (hω mn mp)
+    (my : Smdl_d I e Y T) (mb) (mc : Smem_d I b C RC)
+    (map) (copy : Smap_d I ω d b P C τ)
     (hP : (smdl_structure_l I (R := S) mp.2.1).Models KP)
     (ext : Extensional (smdl_structure_l I (R := T) my.2.1))
     (κ₀ K : (smdl_structure_l I (R := S) mp.2.1).Domain)
@@ -456,8 +452,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_agree_d.common_unique_l
-    {ω X R A π N S B σ L l φ U V D t l' U' V' D' t' c a T : M.Domain}
+theoremₛ Ic_agree_d.common_unique_l
+    {ω X R A π N S B σ L l φ U V D t l' U' V' D' t' c a T}
     (h : Ic_agree_d I X R A π N S B σ L l φ U V D t)
     (g : Ic_common_d I X R N S L l' U' V' D' t')
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
@@ -520,7 +516,7 @@ universe u
 variable {M : Structure.{u}} (hK : M.Models KP)
 local_alias "I" => kp_pair_l hK
 
-theorem Ic_common_d.limit_cut_l {X R Y S L l U V Γ t : M.Domain}
+theoremₛ Ic_common_d.limit_cut_l {X R Y S L l U V Γ t}
     (common : Ic_common_d I X R Y S L l U V Γ t)
     (nx : ∃ x, M.mem x X) (ny : ∃ x, M.mem x Y)
     (hX : (smdl_structure_l I (R := R) nx).Models ZF)
@@ -621,8 +617,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 支撑的每个原成员都在同一共同图的定义域内。 -/
-theorem Ic_agree_d.domain_l
-    {ω X R A π N S B σ L l φ U V D t c a T x : M.Domain}
+theoremₛ Ic_agree_d.domain_l
+    {ω X R A π N S B σ L l φ U V D t c a T x}
     (h : Ic_agree_d I X R A π N S B σ L l φ U V D t)
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
     (map : Smap_d I ω c a X A π) (hx : Rd_entry_d x L R) : M.mem x D := by
@@ -635,12 +631,11 @@ theorem Ic_agree_d.domain_l
     ((ma.2 y W).mpr ⟨hy, hwA, hyW⟩)⟩
 
 /-- 同两行的最大共同层具有同一个原支撑、原生端点及工作高度。 -/
-theorem Ic_agree_d.height_unique_l
-    {ω X R A π N S B σ L l φ U V D t L' l' φ' U' V' D' t' c a T : M.Domain}
-    (h : Ic_agree_d I X R A π N S B σ L l φ U V D t)
+theoremₛ Ic_agree_d.height_unique_l
+    {ω X R A π N S B σ L l φ U V D t L' l' φ' U' V' D' t' c a T}
+    (h)
     (g : Ic_agree_d I X R A π N S B σ L' l' φ' U' V' D' t')
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
-    (map : Smap_d I ω c a X A π) (inj : M.IsSetInjectionFromTo I σ N B) :
+    (hω mx ma map) (inj : M.IsSetInjectionFromTo I σ N B) :
     L = L' ∧ l = l' ∧ φ = φ' := by
   have no {L l φ U V D t L' l' φ' U' V' D' t'}
       (h : Ic_agree_d I X R A π N S B σ L l φ U V D t)
@@ -678,11 +673,10 @@ theorem Ic_agree_d.height_unique_l
     inj.2 l l' φ' (eq ▸ h.right_end) g.right_end, eq⟩
 
 /-- 相同原模型及相同复制图之间不存在带全局缺失见证的共同层。 -/
-theorem Ic_agree_d.not_refl_l
-    {ω X R A π L l φ U V D t c a T : M.Domain}
+theoremₛ Ic_agree_d.not_refl_l
+    {ω X R A π L l φ U V D t c a T}
     (h : Ic_agree_d I X R A π X R A π L l φ U V D t)
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (ma : Smem_d I a A T)
-    (map : Smap_d I ω c a X A π) : False := by
+    (hω mx ma map) : False := by
   have fixed y E (hyE : Rd_entry_d y E t) : y = E := by
     obtain_dep ⟨y', _, yy⟩ := map.1.1.2.2 y
       ((h.common.carrier y).mp (h.common.injection.1.input_mem_of_pairMember hyE)).1
@@ -710,7 +704,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.labels_l {X R N S L l U V Γ t : M.Domain}
+theoremₛ Ic_common_d.labels_l {X R N S L l U V Γ t}
     (h : Ic_common_d I X R N S L l U V Γ t)
     (nx : ∃ x, M.mem x X) (nn : ∃ x, M.mem x N)
     (hX : (smdl_structure_l I (R := R) nx).Models KP)
@@ -804,14 +798,14 @@ set_predicate Ic_past_native_d / ic_past_m (Q L i j X A π Y B σ) in M using hK
 
 end
 
-theorem ic_past_sat_l (hKP : M.Models KP) {d} (η : Env M d) (Q L i j X A π Y B σ : Term d) :
+theoremₛ ic_past_sat_l (hKP : M.Models KP) {d} (η : Env M d) (Q L i j X A π Y B σ : Term d) :
     Formula.satisfies η (ic_past_m Q L i j X A π Y B σ) ↔
       Ic_past_d (kp_pair_l hKP) (Q.eval η) (L.eval η) (i.eval η) (j.eval η) (X.eval η) (A.eval η)
         (π.eval η) (Y.eval η) (B.eval η) (σ.eval η) := by balance [ic_past_read_l]
 
 variable {I : kpair_convention_l.Interpretation M}
 
-theorem Ic_past_d.prior_l {Q L i j X A π Y B σ : M.Domain} (h : Ic_past_d I Q L i j X A π Y B σ) :
+theoremₛ Ic_past_d.prior_l {Q L i j X A π Y B σ} (h : Ic_past_d I Q L i j X A π Y B σ) :
     (∃ c, Rd_entry_d i c Q ∧ Rd_entry_d j c Q ∧ X = Y ∧ A = B ∧ π = σ) ∨
       ∃ ρ l φ U V D t c d R S, Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧
         Smdl_d I c X R ∧ Smdl_d I d Y S ∧ Ic_agree_d I X R A π Y S B σ ρ l φ U V D t := by
@@ -819,8 +813,8 @@ theorem Ic_past_d.prior_l {Q L i j X A π Y B σ : M.Domain} (h : Ic_past_d I Q 
   · exact Or.inl ⟨c, hi, hj, ex, ea, ep⟩
   · exact Or.inr ⟨ρ, l, φ, U, V, D, t, c, d, R, S, rest⟩
 
-theorem Ic_past_d.active_l {Q L i j X A π Y B σ ρ : M.Domain}
-    (h : Ic_past_d I Q L i j X A π Y B σ)
+theoremₛ Ic_past_d.active_l {Q L i j X A π Y B σ ρ}
+    (h)
     (hf : ∀ s t, Rd_entry_d i s L → Rd_entry_d i t L → s = t)
     (hi : Rd_entry_d i ρ L) :
     ∃ l φ U V D t c d R S, Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧
@@ -848,8 +842,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同域共同图的逐点原边方程给出完整图复合。 -/
-theorem Ic_common_d.graph_comp_l
-    {X R N S Y T L l l' U V V' Γ g g' j : M.Domain}
+theoremₛ Ic_common_d.graph_comp_l
+    {X R N S Y T L l l' U V V' Γ g g' j}
     (old : Ic_common_d I X R N S L l U V Γ g)
     (next : Ic_common_d I X R Y T L l' U V' Γ g')
     (graph : ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j)) :
@@ -862,9 +856,9 @@ theorem Ic_common_d.graph_comp_l
     balance [Iff.mpr, graph]
 
 /-- 原生 KP 从严格高度比较生产局部秩历史，再复合同一两张共同图。 -/
-theorem Ic_common_d.native_trans_l
-    {X R N S P T L l U V Γ g μ ν A B Δ t c d : M.Domain}
-    (old : Ic_common_d I X R N S L l U V Γ g)
+theoremₛ Ic_common_d.native_trans_l
+    {X R N S P T L l U V Γ g μ ν A B Δ t c d}
+    (old)
     (step : Ic_common_d I N S P T μ ν A B Δ t)
     (mn : Smdl_d I c N S) (mp : Smdl_d I d P T)
     (hN : (smdl_structure_l I (R := S) mn.2.1).Models KP)
@@ -905,8 +899,8 @@ theorem Ic_common_d.native_trans_l
   exact_pack ⟨l',V',g',il,iV,comp,common,(step.endpoint.2.2 l').mpr ⟨l,old.right_rank.1,below,il⟩⟩
 
 /-- 原工厂的低秩方块将一次共同图复合识别为同一原树边。 -/
-theorem Ic_common_d.native_archive_step_l
-    {N R P S μ ν U V Γ t c d j : M.Domain}
+theoremₛ Ic_common_d.native_archive_step_l
+    {N R P S μ ν U V Γ t c d j}
     (step : Ic_common_d I N R P S μ ν U V Γ t)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)
     (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
@@ -938,12 +932,12 @@ theorem Ic_common_d.native_archive_step_l
       (square y₀ (sub y₀ hy) E))
 
 /-- 两次实际共同层复合，保留原偶数边的同一旧档案像和最终严格端点界。 -/
-theorem Ic_common_d.native_archive_image_l
-    {N R P S Y T μ ν U V Γ t L l W Z Δ s c d e j k κ : M.Domain}
+theoremₛ Ic_common_d.native_archive_image_l
+    {N R P S Y T μ ν U V Γ t L l W Z Δ s c d e j k κ}
     (first : Ic_common_d I N R P S μ ν U V Γ t)
     (second : Ic_common_d I P S Y T L l W Z Δ s)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S) (my : Smdl_d I e Y T)
-    (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
+    (hN)
     (hP : (smdl_structure_l I (R := S) mp.2.1).Models KP)
     (ext : Extensional (smdl_structure_l I (R := T) my.2.1))
     (κ₀ K : (smdl_structure_l I (R := S) mp.2.1).Domain)
@@ -998,7 +992,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
+theoremₛ Ic_common_d.reverse_native_l {X R N S L l U V Γ t c}
     (h : Ic_common_d I X R N S L l U V Γ t) (mx : Smdl_d I c X R)
     (hx : (smdl_structure_l I (R := R) mx.2.1).Models KP) :
     ∃ E k, (∀ x, M.mem x E ↔ M.mem x N ∧ Rd_entry_d x V S) ∧
@@ -1016,11 +1010,11 @@ theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
     have hyX := (mx.2.2.2 y x hy).1
     exact (h.carrier y).mpr ⟨hyX,trans ⟨x,hxX⟩ hxU ⟨y,hyX⟩ hy⟩
   have ft : M.IsSetFunctionFromTo I t Γ N := h.injection.1
-  obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction hZF I ft.1 ft.2.1
+  obtainₛ E, range := ⟪ranₛ(t)⟫
   have bij : M.IsSetBijectionFromTo I t Γ E := ⟨⟨⟨ft.1,ft.2.1,fun x hx =>
     (ft.2.2 x hx).imp fun y hy => ⟨(range y).mpr ⟨x,hy.2⟩,hy.2⟩⟩,h.injection.2⟩,
     fun y hy => ((range y).mp hy).imp fun x hx => ⟨ft.input_mem_of_pairMember hx,hx⟩⟩
-  obtain_dep ⟨k,back,graph⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ k, back, graph := ⟪invₛ(t)⟫ via bij
   have fk : M.IsSetInjectionFromTo I k E X := ⟨⟨back.1.1.1,back.1.1.2.1,fun x hx =>
     (back.1.1.2.2 x hx).imp fun y hy => ⟨((h.carrier y).mp hy.1).1,hy.2⟩⟩,back.1.2⟩
   refine_pack ⟨E,k,?_,fk,?_,?_,graph⟩
@@ -1058,8 +1052,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 完整低层解释沿共同图搬运，目标唯一性识别整个层对象及逐点图。 -/
-theorem Ic_common_d.layer_image_l (hKP : M.Models KP)
-    {X R Y S L l U V Γ t B H f K g : M.Domain}
+theoremₛ Ic_common_d.layer_image_l (hKP : M.Models KP)
+    {X R Y S L l U V Γ t B H f K g}
     (common : Ic_common_d (kp_pair_l hKP) X R Y S L l U V Γ t)
     (nx : ∃ x, M.mem x X) (ext : Rf_ext_d (kp_pair_l hKP) Y S)
     (source : Rr_layer_d (kp_pair_l hKP) B X R H f)
@@ -1079,8 +1073,8 @@ theorem Ic_common_d.layer_image_l (hKP : M.Models KP)
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.anchor_peer_l
-    {ω γ B r Z Q x X R y Y S π σ C₀ L l U V Γ t H f : M.Domain}
+theoremₛ Ic_common_d.anchor_peer_l
+    {ω γ B r Z Q x X R y Y S π σ C₀ L l U V Γ t H f}
     (common : Ic_common_d I X R Y S L l U V Γ t)
     (hω : M.IsOmega ω) (mz : Smdl_d I r Z Q) (mx : Smdl_d I x X R) (my : Smdl_d I y Y S)
     (j : Smap_d I ω r x Z X π) (k : Smap_d I ω r y Z Y σ)
@@ -1088,7 +1082,7 @@ theorem Ic_common_d.anchor_peer_l
     (anchor : Tg_anchor_d I γ B X R π) (target : Tg_anchor_d I γ B Y S σ)
     (source : Rr_layer_d I B X R H f)
     (trans : (smdl_structure_l I (R := R) mx.2.1).TransitiveSet ⟨U, common.left_rank.2.1⟩)
-    (inside : Rd_entry_d H U R)
+    (inside)
     (C : (smdl_structure_l I (R := R) mx.2.1).Domain)
     (D : (smdl_structure_l I (R := S) my.2.1).Domain)
     (ct : (smdl_structure_l I (R := R) mx.2.1).TransitiveSet C)
@@ -1115,26 +1109,11 @@ theorem Ic_common_d.anchor_peer_l
   exact k.1.1.1.2 a z (θ.bound i).val.val point hay ▸ hxz
 
 /-- 目标低层中的实际查询沿共同根回到源；逐点对应仍是原共同图的反向读取。 -/
-theorem Ic_common_d.anchor_back_l
-    {ω γ B r Z Q x X R y Y S π σ C₀ L l U V Γ t H f K g : M.Domain}
-    (common : Ic_common_d I X R Y S L l U V Γ t)
-    (hω : M.IsOmega ω) (mz : Smdl_d I r Z Q) (mx : Smdl_d I x X R) (my : Smdl_d I y Y S)
-    (j : Smap_d I ω r x Z X π) (k : Smap_d I ω r y Z Y σ)
-    (ex : Rf_ext_d I X R) (ey : Rf_ext_d I Y S)
-    (anchor : Tg_anchor_d I γ B X R π) (target : Tg_anchor_d I γ B Y S σ)
-    (source : Rr_layer_d I B X R H f) (next : Rr_layer_d I B Y S K g)
-    (trans : (smdl_structure_l I (R := R) mx.2.1).TransitiveSet ⟨U,common.left_rank.2.1⟩)
-    (inside : Rd_entry_d H U R)
-    (C : (smdl_structure_l I (R := R) mx.2.1).Domain)
-    (D : (smdl_structure_l I (R := S) my.2.1).Domain)
-    (ct : (smdl_structure_l I (R := R) mx.2.1).TransitiveSet C)
-    (dt : (smdl_structure_l I (R := S) my.2.1).TransitiveSet D)
-    (nc : Nonempty {a : (smdl_structure_l I (R := R) mx.2.1).Domain //
-      (smdl_structure_l I (R := R) mx.2.1).mem a C})
-    (nd : Nonempty {a : (smdl_structure_l I (R := S) my.2.1).Domain //
-      (smdl_structure_l I (R := S) my.2.1).mem a D})
-    (iC : Rd_entry_d C₀ C.val π) (iD : Rd_entry_d C₀ D.val σ)
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env (rt_model_l D nd) n)
+theoremₛ Ic_common_d.anchor_back_l
+    {ω γ B r Z Q x X R y Y S π σ C₀ L l U V Γ t H f K g}
+    (common hω mz mx my j k ex ey anchor target source) (next : Rr_layer_d I B Y S K g)
+    (trans inside C D ct dt nc nd iC iD)
+    {n} (φ closed) (ρ : Env (rt_model_l D nd) n)
     (low : ∀ i, Rd_entry_d (ρ.bound i).val.val K S) (valid : Formula.satisfies ρ φ) :
     ∃ θ : Env (rt_model_l C nc) n,
       (∀ i, Rd_entry_d (θ.bound i).val.val (ρ.bound i).val.val t) ∧ Formula.satisfies θ φ := by

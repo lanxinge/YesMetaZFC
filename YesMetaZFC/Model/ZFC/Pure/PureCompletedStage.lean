@@ -33,14 +33,14 @@ noncomputable def relationCovered : RelationSymbol → Bool
   | symbol => PureLogicalStage.relationCovered symbol
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
-theorem prior_extension : CoveredExtension PureLogicalStage.interpretation interpretation.function interpretation.relation
+theoremₛ prior_extension : CoveredExtension PureLogicalStage.interpretation interpretation.function interpretation.relation
     PureLogicalStage.functionCovered PureLogicalStage.relationCovered functionCovered relationCovered := by
   apply extend_m <;> rfl
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureLogicalStage.functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureCompletedStage

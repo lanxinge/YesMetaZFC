@@ -11,10 +11,10 @@ variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 include hKP
 
-theorem it_limit_order_l {α T B : M.Domain} (h : It_order_d α T)
+theoremₛ it_limit_order_l {α T B} (h : It_order_d α T)
     (hl : M.IsLimitOrdinal α) (b : It_branch_d α T B) : ∃ β U, M.SuccessorOf β α ∧ It_order_d β U ∧
       ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B) := by
-  obtain ⟨β, hβ⟩ := KP.exists_successor hKP α
+  obtainₛ β, hβ := ⟪succₛ(α)⟫
   have no : ¬ M.mem α α := fun ha => h.ordinal.wellOrder.linear.irrefl α ha ha
   have sc i : M.mem i β ↔ M.mem i α ∨ i = α := (hβ i).trans
     (or_congr Iff.rfl ⟨hKP.1.eq_of_same_members i α, fun e => e ▸ fun _ => Iff.rfl⟩)
@@ -102,7 +102,7 @@ set_predicate It_finish_d / it_finish_m (α G P e i j f) in M :=
 variable (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
-theorem it_finish_unique_kp_l {α T G B P e i j f g : M.Domain}
+theoremₛ it_finish_unique_kp_l {α T G B P e i j f g}
     (h : It_order_d α T) (gf : M.IsSetFunction I G) (gd : M.IsDomainOf I T G)
     (inside : M.MemberSubset B α) (pf : M.IsSetFunction I P) (pd : M.IsDomainOf I B P)
     (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g := by
@@ -126,23 +126,22 @@ theorem it_finish_unique_kp_l {α T G B P e i j f g : M.Domain}
     · exact (tip hf).elim
     · balance [pf.2]
 
-theorem it_finish_unique_l (Z : M.Models ZF) {α T G B P e i j f g : M.Domain}
-    (h : It_order_d α T) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
+theoremₛ it_finish_unique_l (Z : M.Models ZF) ..
+    (h) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
     (gd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) T G)
-    (inside : M.MemberSubset B α) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
+    (inside) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
     (pd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) B P)
-    (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g := by
+    (hf hg) : f = g := by
   balance [it_finish_unique_kp_l]
 
 /-- 追加入腿只需 KP 的有界图收集。两个坐标被新树序的二重并界定。 -/
-theorem it_finish_maps_kp_l {α T G B P e U : M.Domain}
-    (h : It_order_d α T) (gf : M.IsSetFunction I G) (gd : M.IsDomainOf I T G)
-    (inside : M.MemberSubset B α) (pf : M.IsSetFunction I P) (pd : M.IsDomainOf I B P)
+theoremₛ it_finish_maps_kp_l {α T G B P e U}
+    (h gf gd inside pf pd)
     (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B))
     (rel : M.IsSetRelation I U) : ∃ H, M.IsSetFunction I H ∧ M.IsDomainOf I U H ∧
       ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f := by
-  obtain ⟨U₁,un₁⟩ := KP.exists_union K U
-  obtain ⟨V,un₂⟩ := KP.exists_union K U₁
+  obtainₛ U₁, un₁ := ⟪⋃U⟫
+  obtainₛ V, un₂ := ⟪⋃U₁⟫
   have coord {r i j} (hr : M.mem r U) (hp : KPair_d M r i j) (x : M.Domain) (hx : x = i ∨ x = j) : M.mem x V := by
     obtain_dep ⟨p,rp,px⟩ := (kpair_union_l M hp x).mpr hx
     exact (un₂ x).mpr ⟨p,(un₁ p).mpr ⟨r,hr,rp⟩,px⟩
@@ -213,12 +212,12 @@ theorem it_finish_maps_kp_l {α T G B P e U : M.Domain}
     exact ⟨r,hp,(hs r f).mpr ⟨hr,code hr hp hf⟩⟩
 
 omit K in
-theorem it_finish_maps_l (Z : M.Models ZF) {α T G B P e U : M.Domain}
-    (h : It_order_d α T) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
+theoremₛ it_finish_maps_l (Z) {α T G B P e U}
+    (h) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
     (gd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) T G)
-    (inside : M.MemberSubset B α) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
+    (inside) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
     (pd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) B P)
-    (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B))
+    (us)
     (rel : M.IsSetRelation (kp_pair_l (ZF.modelsKP Z)) U) :
     ∃ H, M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) H ∧ M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) U H ∧
       ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f := by balance [it_finish_maps_kp_l]
@@ -233,7 +232,7 @@ variable {M : Structure.{u}} (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
 /-- 给定完整公式码和一组实际初等入腿，KP 即可延长原图。 -/
-theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
+theoremₛ it_finish_diagram_kp_l {ω α T Q G B d N W P β U C}
     (codes : Scode_d I ω C) (h : It_diagram_d I ω α T Q G)
     (inside : M.MemberSubset B α) (cone : It_embedding_d I ω B Q G d N W P)
     (hβ : M.SuccessorOf β α) (order : It_order_d β U)
@@ -301,11 +300,10 @@ theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_finish_diagram_l {ω α T Q G B d N W P β U : M.Domain}
+theoremₛ it_finish_diagram_l {ω α T Q G B d N W P β U}
     (hω : M.IsOmega ω) (h : It_diagram_d J ω α T Q G)
-    (inside : M.MemberSubset B α) (cone : It_embedding_d J ω B Q G d N W P)
-    (hβ : M.SuccessorOf β α) (order : It_order_d β U)
-    (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) :
+    (inside) (cone : It_embedding_d J ω B Q G d N W P)
+    (hβ order us) :
     ∃ Q' G' e, It_diagram_d J ω β U Q' G' ∧
       (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
@@ -313,8 +311,8 @@ theorem it_finish_diagram_l {ω α T Q G B d N W P β U : M.Domain}
   obtain_dep ⟨_,codes⟩ := scode_exists_l J hZF hω
   balance [it_finish_diagram_kp_l]
 
-theorem it_limit_diagram_l {ω α T Q G B d N W P : M.Domain}
-    (hω : M.IsOmega ω) (h : It_diagram_d J ω α T Q G) (hl : M.IsLimitOrdinal α)
+theoremₛ it_limit_diagram_l {ω α T Q G B d N W P}
+    (hω) (h : It_diagram_d J ω α T Q G) (hl : M.IsLimitOrdinal α)
     (b : It_branch_d α T B) (cone : It_cone_d J ω B Q G d N W P) :
     ∃ β U Q' G' e, M.SuccessorOf β α ∧ It_diagram_d J ω β U Q' G' ∧
       (∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) ∧

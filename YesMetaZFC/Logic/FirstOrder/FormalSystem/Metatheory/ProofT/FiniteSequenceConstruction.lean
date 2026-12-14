@@ -16,11 +16,11 @@ open scoped Nonlogical.BasicSetTheory.Symbols Symbols
 set_option autoImplicit false
 
 /-- 有限定义域等式下，外部有效索引属于对象定义域。 -/
-theorem row_index_mem_of_domain
-    {T : SetTheory}
+theoremₛ row_index_mem_of_domain
+    {T}
     (A : ArithmeticSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (sequence : SetOpenTerm free)
     (length index : Nat)
     (hDomain : Γ ⊢ₘ[T] domₘ(sequence) ≐ₘ numₘ(length))
@@ -36,7 +36,7 @@ theorem row_index_mem_of_domain
   balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality]
 
 /-- 按列表查找计算规范有限图的值，等式方向固定为图值在左。 -/
-theorem standard_sequence_getElem?_value
+theoremₛ standard_sequence_getElem?_value
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     {elements : List (SetOpenTerm free)} {index : Nat} {element : SetOpenTerm free}
@@ -46,8 +46,8 @@ theorem standard_sequence_getElem?_value
     FirstOrder.Derives.eq_symm (standard_sequence_from_getElem?_apply_eq S 0 hGet)
 
 /-- 映射后的列表查找统一经过同一个有限图求值定理。 -/
-theorem standard_sequence_map_value
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
+theoremₛ standard_sequence_map_value
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
     {α : Type} (encode : α → SetOpenTerm free)
     {elements : List α} {index : Nat} {element : α}
@@ -58,9 +58,9 @@ theorem standard_sequence_map_value
   simpa only [List.getElem?_map, Option.map_some] using congrArg (Option.map encode) hGet
 
 /-- 有限图上的有界全称只要求各标准位置的实例。 -/
-theorem standard_sequence_forall_intro
-    {T : SetTheory} (C : FiniteCore T) (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ standard_sequence_forall_intro
+    {T} (C : FiniteCore T) (S : FiniteSequenceGraphSupport T)
+    {free} {Γ}
     (elements : List (SetOpenTerm free)) (body : SetFormula [SetSort.set] free)
     (hRows : ∀ index, index < elements.length →
       Γ ⊢ₘ[T] body.instantiateTop (numₘ(index))) :
@@ -69,10 +69,10 @@ theorem standard_sequence_forall_intro
   balance [bounded_forall_of_bound_eq, standard_sequence_domain_eq, bounded_forall_numeral_intro]
 
 /-- 值域成员证明随列表求值传输，无须各编码构造重复处理 binder。 -/
-theorem standard_sequence_values_mem
-    {T : SetTheory} (C : FiniteCore T) (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free)) (bound : SetOpenTerm free)
+theoremₛ standard_sequence_values_mem
+    .. (C) (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (elements) (bound : SetOpenTerm free)
     (hValues : ∀ element, element ∈ elements → Γ ⊢ₘ[T] element ∈ₘ bound) :
     Γ ⊢ₘ[T] Formula.LevyBound.boundedForall set_levy_bound
       (domₘ(standard_sequence elements))
@@ -94,9 +94,9 @@ theorem standard_sequence_values_mem
   exact hMember
 
 /-- 轨迹比输入多一个位置时，两图的定义域相差一个后继。 -/
-theorem standard_sequence_trace_domain
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ standard_sequence_trace_domain
+    {T} (S : FiniteSequenceGraphSupport T)
+    {free} {Γ}
     (elements trace : List (SetOpenTerm free))
     (hLength : trace.length = elements.length + 1) :
     Γ ⊢ₘ[T] domₘ(standard_sequence trace) ≐ₘ

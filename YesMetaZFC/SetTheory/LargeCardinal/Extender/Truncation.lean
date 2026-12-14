@@ -15,7 +15,7 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem es_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
+theoremₛ es_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F}
     (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X C Y E j) (hY : M.TransitiveSet Y)
     (hc : Wd_crit_d (kp_pair_l (ZF.modelsKP hZF)) X j κ k) (hL : M.IsOrdinal L)
@@ -75,12 +75,10 @@ theorem es_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
   have em := hm'.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hb)
   subst m'
   obtain_dep ⟨H', _, hjH⟩ := hj.2.2 H (space m H hm hH)
-  let ρ : Env M 4 := ⟨Fin.cases f (Fin.cases A (Fin.cases κ (fun _ => n))), fun _ => n⟩
-  let ψ : UnarySchema 4 := { code := closedₛ en_graph_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨B, hs⟩ := ZF.separation_exists_d hZF ψ ρ H
+  obtainₛ B, hs := ⟪s ∈ H | En_graph_d(n, κ, A, f, s)⟫
   have spec s : M.mem s B ↔ M.mem s H ∧ En_graph_d n κ A f s :=
-    (hs s).trans (and_congr_right fun _ => readₛ en_graph_sat_l hZF.1 _ _ _ _ _ _)
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF H
+    hs s
+  obtainₛ P, hP := ⟪𝒫(H)⟫
   have hBX := ht P (v_power_mem_l I hX hδ (space m H hm hH) hP) B
     ((hP B).mpr fun s hs => ((spec s).mp hs).1)
   obtain_dep ⟨B', _, hjB⟩ := hj.2.2 B hBX
@@ -125,21 +123,21 @@ set_predicate Ea_test_native_d / ea_test_m[p] (κ i r s) in M satisfies ea_test_
 
 end
 
-@[simp] theorem ea_test_closed_l {d} (p : Bool) (κ i r s : Term d)
+@[simp] theoremₛ ea_test_closed_l {d} (p : Bool) (κ i r s : Term d)
     (hκ : κ.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = []) :
     (ea_test_m p κ i r s).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [ea_test_m, Definitional.Formula.FreeClosed, hκ, hi, hr, hs]
-theorem ea_test_delta_l {d} (p : Bool) (κ i r s : Term d) : (ea_test_m p κ i r s).IsDelta0 := by
+theoremₛ ea_test_delta_l .. (p κ i r s) : (ea_test_m p κ i r s).IsDelta0 := by
   cases p
   · exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _))))
   · exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
-theorem ea_test_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Bool) (κ i r s : Term d) :
+theoremₛ ea_test_sat_l (hE : Extensional M) .. (ρ : Env M d) (p κ i r s) :
     Formula.satisfies ρ (ea_test_m p κ i r s) ↔ Ea_test_d p (κ.eval ρ) (i.eval ρ) (r.eval ρ) (s.eval ρ) := by
   rw [ea_test_formula_read_l p hE]
   exact exists_congr fun x => ⟨fun ⟨hx, y, hy, hi, hr, ht⟩ => ⟨y, hx, hy, hi, hr, ht⟩,
     fun ⟨y, hx, hy, hi, hr, ht⟩ => ⟨hx, y, hy, hi, hr, ht⟩⟩
 
-theorem ea_test_read_l (p : Bool) {n κ s i r x y : M.Domain} (hs : Fn0_d n κ s)
+theoremₛ ea_test_read_l (p) {n κ s i r x y} (hs : Fn0_d n κ s)
     (hi : Rd_entry_d i x s) (hr : Rd_entry_d r y s) : Ea_test_d p κ i r s ↔ if p then x = y else M.mem x y := by
   refine ⟨fun ⟨x', y', hx, hy, hi', hr', ht⟩ => ?_, fun ht => ⟨x, y, (hs.bound_l hi).2, (hs.bound_l hr).2, hi, hr, ht⟩⟩
   have ex := hs.2.2 i (hs.bound_l hi).1 x' hx x (hs.bound_l hi).2 hi' hi
@@ -161,7 +159,7 @@ variable (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ
 include hZF hω hX hδ h hY hc
 
 /-- 域小于临界点的 κ 值函数由 j 逐点固定。 -/
-theorem ed_bounded_function_fixed_l {n f : M.Domain} (hn : M.mem n κ) (hf : Fn0_d n κ f) :
+theoremₛ ed_bounded_function_fixed_l {n f} (hn : M.mem n κ) (hf : Fn0_d n κ f) :
     Rd_entry_d f f j := by
   have ht := v_transitive_l I hX
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
@@ -176,7 +174,7 @@ theorem ed_bounded_function_fixed_l {n f : M.Domain} (hn : M.mem n κ) (hf : Fn0
     exact ⟨x, hix, by balance [Iff.mp, spred_entry_l, hc.fixed, hc.ordinal.transitive]⟩
   exact eq.symm ▸ hjf
 
-theorem es_atoms_l (hL : M.MemberSubset L k)
+theoremₛ es_atoms_l (hL : M.MemberSubset L k)
     (hSY : M.MemberSubset S Y) (hF : Es_family_d I j κ L S F) : Ea_atoms_d ω κ L F := by
   have ht := v_transitive_l I hX
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
@@ -190,7 +188,7 @@ theorem es_atoms_l (hL : M.MemberSubset L k)
     (fun s => (hD s).trans ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩)
   obtain_dep ⟨D', _, hjD⟩ := hj.2.2 D hDX
   have haD := es_seed_l I hZF hω h ht hY (hc.fixed n hnκ) hc.image hjD hD hL (hSY a hs) ha
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF D
+  obtainₛ P, hP := ⟪𝒫(D)⟫
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ ea_test_m p (.bound 3) (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ ea_test_delta_l .. }
@@ -203,8 +201,8 @@ theorem es_atoms_l (hL : M.MemberSubset L k)
   exact ⟨T, fun s => (spec s).trans (and_congr_left fun _ => hD s),
     read.trans (ea_test_read_l p (ha.mono_target_l hL) hi hr)⟩
 
-theorem es_principal_l (hF : Es_family_d I j κ L S F) {n a U : M.Domain}
-    (hn : M.mem n κ) (ha : Fn0_d n κ a) (haU : Rd_entry_d a U F) :
+theoremₛ es_principal_l (hF) {n a U}
+    (hn) (ha : Fn0_d n κ a) (haU : Rd_entry_d a U F) :
     ∀ A, M.mem A U ↔ (∀ s, M.mem s A → Fn0_d n κ s) ∧ M.mem a A := by
   have ht := v_transitive_l I hX
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
@@ -220,13 +218,13 @@ theorem es_principal_l (hF : Es_family_d I j κ L S F) {n a U : M.Domain}
   · rintro ⟨sub, haA⟩
     have hDX := ZF.v_function_space_mem_l I hZF hX hδ hc.source (hc.ordinal.transitive n hn)
       (fun s => (hD s).trans ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩)
-    obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF D
+    obtainₛ P, hP := ⟪𝒫(D)⟫
     have hAD : M.MemberSubset A D := fun s hs => (hD s).mpr (sub s hs)
     obtain_dep ⟨A', _, hjA⟩ := hj.2.2 A (ht P (v_power_mem_l I hX hδ hDX hP) A ((hP A).mpr hAD))
     exact (hU A).mpr ⟨hAD, A', hjA, (ed_member_l I hZF hω h ht hY fixed hjA).mp haA⟩
 
-theorem es_nonprincipal_l (hF : Es_family_d I j κ L S F) {a U i α : M.Domain}
-    (haU : Rd_entry_d a U F) (hiα : Rd_entry_d i α a) (hα : ¬ M.mem α κ)
+theoremₛ es_nonprincipal_l (hF) {a U i α}
+    (haU) (hiα : Rd_entry_d i α a) (hα : ¬ M.mem α κ)
     (hS : Fseq_space_d I ω L S) : Ed_nonprincipal_d U := by
   have ht := v_transitive_l I hX
   have hωκ := ed_critical_omega_l I hZF hω h ht hY hc
@@ -254,7 +252,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ex_append_unique_l (hE : Extensional M) {n m κ s t u x : M.Domain}
+theoremₛ ex_append_unique_l (hE : Extensional M) {n m κ s t u x}
     (hm : M.SuccessorOf m n) (hs : Fn0_d n κ s) (ht : Fn0_d m κ t) (hu : Fn0_d m κ u)
     (hst : M.MemberSubset s t) (hsu : M.MemberSubset s u) (hnt : Rd_entry_d n x t) (hnu : Rd_entry_d n x u) : t = u := by
   apply ht.ext_l hE hu
@@ -265,7 +263,7 @@ theorem ex_append_unique_l (hE : Extensional M) {n m κ s t u x : M.Domain}
   · have e := hE.eq_of_same_members i n he
     exact ⟨x, e ▸ hnt, e ▸ hnu⟩
 
-theorem ex_prefix_cp_l (hE : Extensional M) {n m κ q s t : M.Domain}
+theoremₛ ex_prefix_cp_l (hE) {n m κ q s t}
     (hq : ∀ i j, Rd_entry_d i j q ↔ M.mem i n ∧ i = j) (hnm : M.MemberSubset n m)
     (ht : Fn0_d n κ t) : Cp0_d n m κ q s t ↔ M.MemberSubset t s := by
   constructor
@@ -283,21 +281,17 @@ theorem ex_prefix_cp_l (hE : Extensional M) {n m κ q s t : M.Domain}
     exact_pack ⟨i, hnm i hi, x, hx, (hq i i).mpr ⟨hi, rfl⟩,
       hix.elim (fun p hp => ⟨p, hp.1, sub p hp.2⟩), hix⟩
 
-theorem ex_prefix_pull_l (hZF : M.Models ZF) {ω κ L F n m a b U V A : M.Domain}
+theoremₛ ex_prefix_pull_l (hZF : M.Models ZF) {ω κ L F n m a b U V A}
     (hc : Es_coherent_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
-    (hn : M.mem n ω) (hm : M.mem m ω) (hnm : M.MemberSubset n m)
+    (hn : M.mem n ω) (hm : M.mem m ω) (hnm)
     (ha : Fn0_d n L a) (hb : Fn0_d m L b) (hab : M.MemberSubset a b)
     (haU : Rd_entry_d a U F) (hbV : Rd_entry_d b V F) (hA : ∀ t, M.mem t A → Fn0_d n κ t) :
     ∃ Z, (∀ s, M.mem s Z ↔ Fn0_d m κ s ∧ ∃ t, M.mem t A ∧ M.MemberSubset t s) ∧
       (M.mem Z V ↔ M.mem A U) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i j : φ.denote ρ i j ↔ i = j := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-  obtain_dep ⟨q, hq, qs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := m)
-    (fun i _ => ⟨i, (sat i i).mpr rfl⟩) (fun i _ j k hj hk => ((sat i j).mp hj).symm.trans ((sat i k).mp hk))
-    (fun i j hi hij => (sat i j).mp hij ▸ hnm i hi)
-  have spec i j : Rd_entry_d i j q ↔ M.mem i n ∧ i = j := (qs i j).trans (and_congr_right fun _ => sat i j)
+  obtainₛ q, hq, qs := ⟪i ∈ n ↦ j ∈ m | i = j⟫ using I
+  case bound => exact fun i j hi hij => hij ▸ hnm i hi
+  have spec i j : Rd_entry_d i j q ↔ M.mem i n ∧ i = j := qs i j
   obtain_dep ⟨Z, hz, hu⟩ := hc n m q b a U V A hn hm (fn0_of_function_l (ZF.modelsKP hZF) hq) hb
     ((ex_prefix_cp_l hZF.1 spec hnm ha).mpr hab) hbV haU hA
   exact ⟨Z, fun s => (hz s).trans (and_congr_right fun _ => exists_congr fun t =>
@@ -319,14 +313,11 @@ set_predicate Ex_bp_at_d / ex_bp_at_m (κ n i A s x) in M :=
 
 noncomputable def Ex_bp_d (κ n i A B : M.Domain) : Prop := ∀ s, M.mem s B ↔ Fn0_d n κ s ∧ ∃ x, Ex_bp_at_d κ n i A s x
 
-theorem ex_bp_exists_l (hZF : M.Models ZF) (κ n i A : M.Domain) : ∃ B, Ex_bp_d κ n i A B := by
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) n κ
-  let ρ := (((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push n).push i).push A
-  let φ : UnarySchema 4 := { code := closedₛ .existsE (ex_bp_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
-  obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ρ D
-  refine ⟨B, fun s => (hb s).trans (and_congr ?_ ?_)⟩
-  · exact (hD s).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
-  · simp only [schema_read, φ, Formula.satisfies_exists_iff, ex_bp_at_sat_l hZF.1]; rfl
+theoremₛ ex_bp_exists_l (hZF : M.Models ZF) (κ n i A : M.Domain) : ∃ B, Ex_bp_d κ n i A B := by
+  obtainₛ D, hD := ⟪n ⟶ κ⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  obtainₛ B, hb := ⟪s ∈ D | ∃ y, Ex_bp_at_d(κ, n, i, A, s, y)⟫
+  refine ⟨B, fun s => (hb s).trans (and_congr ?_ Iff.rfl)⟩
+  exact (hD s).trans ⟨by balance [fn0_of_function_l], by balance [fn0_function_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -340,7 +331,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ex_bp_select_l (hZF : M.Models ZF) {κ n i A B D : M.Domain}
+theoremₛ ex_bp_select_l (hZF : M.Models ZF) {κ n i A B D}
     (hκ : M.IsOrdinal κ) (hne : ∃ z, M.mem z κ) (hB : Ex_bp_d κ n i A B) :
     ∃ f, Fn0_d D κ f ∧ ∀ s x, M.mem s B → Rd_entry_d s x f → Ex_bp_at_d κ n i A s x := by
   classical
@@ -363,13 +354,13 @@ theorem ex_bp_select_l (hZF : M.Models ZF) {κ n i A B D : M.Domain}
     (fun s x _ hx => ((sat s x).mp hx).elim (fun h => h.2.1) (fun h => h.2 ▸ hz))
   exact ⟨f, hf, fun s x hs hx => ((sat s x).mp (spec s x hx)).elim And.right (fun h => (h.1 hs).elim)⟩
 
-theorem ex_bounded_projection_l (hZF : M.Models ZF) {ω κ L F S n m i A B A' B' : M.Domain}
-    (hκ : M.IsOrdinal κ) (hne : ∃ z, M.mem z κ) (hF : Em_family_d ω κ L F)
+theoremₛ ex_bounded_projection_l (hZF) {ω κ L F S n m i A B A' B'}
+    (hκ hne) (hF : Em_family_d ω κ L F)
     (hc : Es_coherent_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
     (normal : En_normal_d ω κ L F) (atoms : Ea_atoms_d ω κ L F)
     (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω L S)
     (hn : M.mem n ω) (hm : M.mem m ω) (hsucc : M.SuccessorOf m n) (hi : M.mem i n)
-    (hA : ∀ s, M.mem s A → Fn0_d m κ s) (hB : Ex_bp_d κ n i A B)
+    (hA : ∀ s, M.mem s A → Fn0_d m κ s) (hB)
     (heA : Ex_value_d F S A A') (heB : Ex_value_d F S B B') : Ex_bp_d L n i A' B' := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hBt s (hs : M.mem s B) := ((hB s).mp hs).1
@@ -424,7 +415,7 @@ theorem ex_bounded_projection_l (hZF : M.Models ZF) {ω κ L F S n m i A B A' B'
       intro s hs
       have hsA := gA s hs
       have hsFn := hA s hsA
-      obtain_dep ⟨t, ht⟩ := ZF.exists_restriction hZF I s n
+      obtainₛ t, ht := ⟪s ↾ n⟫ using I
       have htf := ht.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hsFn) hnm
       have hts := (Descriptive.ds_restrict_iff_l I htf (fn0_function_l (ZF.modelsKP hZF) hsFn).1).mp ht
       obtain_dep ⟨x, hx, hnx⟩ := hsFn.2.1 n hsucc.predecessor_mem
@@ -460,7 +451,7 @@ variable (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ
   (hF : Es_family_d (kp_pair_l (ZF.modelsKP hZF)) j κ L S F)
 include hZF hω hX hδ h hY hc hL hS hSY hF
 
-theorem ex_value_trace_l {A A' B : M.Domain} (hjA : Rd_entry_d A A' j) (he : Ex_value_d F S A B) :
+theoremₛ ex_value_trace_l {A A' B} (hjA : Rd_entry_d A A' j) (he : Ex_value_d F S A B) :
     ∀ a, M.mem a B ↔ M.mem a S ∧ M.mem a A' := by
   have ht := v_transitive_l I hX
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
@@ -484,7 +475,7 @@ theorem ex_value_trace_l {A A' B : M.Domain} (hjA : Rd_entry_d A A' j) (he : Ex_
       (fun s => (hD s).trans ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩)
     obtain_dep ⟨D', _, hjD⟩ := hj.2.2 D hDX
     have haD := es_seed_l I hZF hω h ht hY (hc.fixed n hnκ) hc.image hjD hD hL (hSY a haS) ha
-    obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF D
+    obtainₛ P, hP := ⟪𝒫(D)⟫
     let φ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem _ _ }
     obtain_dep ⟨T, _, spec, read⟩ := ed_separate_delta_l I hZF hω h ht hY hP (ht P (v_power_mem_l I hX hδ hDX hP))
       hjD haD hU φ ⟨fun _ => A, fun _ => A⟩ ⟨fun _ => A', fun _ => A'⟩ (fun _ => hjA)
@@ -492,7 +483,7 @@ theorem ex_value_trace_l {A A' B : M.Domain} (hjA : Rd_entry_d A A' j) (he : Ex_
     exact (he a).mpr ⟨haS, U, T, haU, read.mpr haA, fun s hs => ((spec s).mp hs).2⟩
 
 /-- 整张幂集算子等于原嵌入在有限支撑空间上的限制。 -/
-theorem ex_derived_l {K E : M.Domain} (hK : Fseq_space_d I ω κ K) (he : Ex_operator_d K S F E) :
+theoremₛ ex_derived_l {K E} (hK : Fseq_space_d I ω κ K) (he : Ex_operator_d K S F E) :
     Ex_derived_d j S E := by
   have ht := v_transitive_l I hX
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
@@ -501,7 +492,7 @@ theorem ex_derived_l {K E : M.Domain} (hK : Fseq_space_d I ω κ K) (he : Ex_ope
     obtain_dep ⟨n, hn, hfn⟩ := (hK f).mp hf
     obtain_dep ⟨i, hi, x, hx, hp⟩ := (fn0_of_function_l (ZF.modelsKP hZF) hfn).1 p hp
     exact ⟨i, by balance [hc.ordinal.transitive] , x, hx, hp⟩)
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF K
+  obtainₛ P, hP := ⟪𝒫(K)⟫
   intro A B hab
   obtain_dep ⟨sub, value⟩ := he.at_l hab
   obtain_dep ⟨A', _, hjA⟩ := hj.2.2 A (ht P (v_power_mem_l I hX hδ hKX hP) A ((hP A).mpr sub))
@@ -544,7 +535,7 @@ structure Ex_short_d (I : kpair_convention_l.Interpretation M) (ω κ L F : M.Do
     Es_fiber_d I ω L F H f → ∃ g, Ef_fiber_d ω κ H g
 
 /-- 实际强嵌入生成全部预扩展器性质，特别是正规性和真正的临界基数。 -/
-theorem es_pre_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
+theoremₛ es_pre_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F}
     (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X C Y E j) (hY : M.TransitiveSet Y)
     (hc : Wd_crit_d (kp_pair_l (ZF.modelsKP hZF)) X j κ k) (hL : M.IsOrdinal L) (hκL : M.mem κ L)
@@ -554,7 +545,7 @@ theorem es_pre_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ht := v_transitive_l I hX
   have hωκ := ed_critical_omega_l I hZF hω h ht hY hc
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ P, hP := ⟪𝒫(κ)⟫
   obtain_dep ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h ht hY hc (hLk κ hκL) hP
     (v_power_mem_l I hX hδ hc.source hP)
   have hcard := ed_cardinal_l I hZF hc.ordinal hu hn
@@ -572,8 +563,8 @@ theorem es_pre_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
   exact hZF.1.eq_of_same_members D' D (fun s => (hD' s).trans (hd s).symm) ▸ complete
 
 /-- 算子表述的可数完备性：像层有共同纤维，则原层也有共同纤维。 -/
-theorem ex_countable_l (hZF : M.Models ZF) {ω κ L F K S E H f : M.Domain}
-    (h : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F) (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω L S)
+theoremₛ ex_countable_l (hZF) {ω κ L F K S E H f}
+    (h : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F) (hS)
     (he : Ex_operator_d K S F E) (hH : Ef_levels_d ω κ H)
     (hf : Ef_image_fiber_d (kp_pair_l (ZF.modelsKP hZF)) E ω L H f) : ∃ g, Ef_fiber_d ω κ H g := by
   apply h.countable H f hH
@@ -634,39 +625,39 @@ set_predicate Ex_countable_d / ex_countable_m (ω κ L F) in M using I satisfies
 
 end
 
-theorem em_family_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d) :
+theoremₛ em_family_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (em_family_m ω κ L F) ↔ Em_family_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   simp (disch := assumption) only [em_family_read_l, Em_family_native_d]
   exact ⟨fun ⟨ht, hf, hm⟩ => ⟨ht, hf, hm⟩, fun h => ⟨h.total, h.function, h.measure⟩⟩
 
-theorem ea_part_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Bool) (ω κ L F : Term d) :
+theoremₛ ea_part_sat_l (hE) .. (ρ) (p : Bool) (ω κ L F) :
     Formula.satisfies ρ (ea_part_m p ω κ L F) ↔ Ea_part_d p (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   balance [ea_part_formula_read_l]
 
 set_predicate Ea_atoms_native_d / ea_atoms_m (ω κ L F) in M satisfies ea_atoms_read_l :=
   ⟪ea_part_sat_l[false] (ω, κ, L, F) ∧ ea_part_sat_l[true] (ω, κ, L, F)⟫
 
-theorem ea_atoms_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d) :
+theoremₛ ea_atoms_sat_l (hE) .. (ρ ω κ L F) :
     Formula.satisfies ρ (ea_atoms_m ω κ L F) ↔ Ea_atoms_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   simp (disch := assumption) only [ea_atoms_read_l, Ea_atoms_native_d]
   exact ⟨fun h p => by cases p; exact h.1; exact h.2, fun h => ⟨h false, h true⟩⟩
 
-theorem ex_complete_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ L F : Term d) :
+theoremₛ ex_complete_sat_l (hE) .. (ρ κ L F) :
     Formula.satisfies ρ (ex_complete_m κ L F) ↔ ∀ n a U D, Fn0_d n (L.eval ρ) a → Rd_entry_d a U (F.eval ρ) →
       (∀ s, M.mem s D ↔ Fn0_d n (κ.eval ρ) s) → Ed_complete_d (κ.eval ρ) D U := by
   simp (disch := assumption) only [ex_complete_read_l, Ex_complete_native_d]
 
-theorem ex_principal_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ F : Term d) :
+theoremₛ ex_principal_sat_l (hE) .. (ρ ω κ F) :
     Formula.satisfies ρ (ex_principal_m ω κ F) ↔ ∀ n a U, M.mem n (ω.eval ρ) → Fn0_d n (κ.eval ρ) a →
       Rd_entry_d a U (F.eval ρ) → ∀ A, M.mem A U ↔ (∀ s, M.mem s A → Fn0_d n (κ.eval ρ) s) ∧ M.mem a A := by
   simp (disch := assumption) only [ex_principal_read_l, Ex_principal_native_d]
 
-theorem ex_nonprincipal_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ F : Term d) :
+theoremₛ ex_nonprincipal_sat_l (hE) .. (ρ κ F) :
     Formula.satisfies ρ (ex_nonprincipal_m κ F) ↔ ∀ a U i α, Rd_entry_d a U (F.eval ρ) → Rd_entry_d i α a →
       ¬ M.mem α (κ.eval ρ) → Ed_nonprincipal_d U := by
   simp (disch := assumption) only [ex_nonprincipal_read_l, Ex_nonprincipal_native_d]
 
-theorem ex_countable_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d)
+theoremₛ ex_countable_sat_l (hE) .. (ρ ω κ L F)
     (I : kpair_convention_l.Interpretation M) : Formula.satisfies ρ (ex_countable_m ω κ L F) ↔
       ∀ H f, Ef_levels_d (ω.eval ρ) (κ.eval ρ) H → Es_fiber_d I (ω.eval ρ) (L.eval ρ) (F.eval ρ) H f →
         ∃ g, Ef_fiber_d (ω.eval ρ) (κ.eval ρ) H g := by balance [ex_countable_read_l]
@@ -682,8 +673,8 @@ set_predicate Ex_pre_native_d / ex_pre_m (ω κ L F) in M using I satisfies ex_p
 
 end
 
-theorem ex_pre_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω κ L F : Term d) :
+theoremₛ ex_pre_sat_l (I hE)
+    .. (ρ ω κ L F) :
     Formula.satisfies ρ (ex_pre_m ω κ L F) ↔ Ex_pre_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   simp (disch := assumption) only [ex_pre_read_l (I := I), Ex_pre_native_d]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i, j, k, l, m⟩ => ⟨a, b, c, d, e, f, g, h, i, j, k, l, m⟩,
@@ -698,8 +689,8 @@ set_predicate Ex_short_native_d / ex_short_m (ω κ L F) in M using I satisfies 
 
 end
 
-theorem ex_short_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω κ L F : Term d) :
+theoremₛ ex_short_sat_l (I hE)
+    .. (ρ ω κ L F) :
     Formula.satisfies ρ (ex_short_m ω κ L F) ↔ Ex_short_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   simp (disch := assumption) only [ex_short_read_l (I := I), Ex_short_native_d]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.toEx_pre_d, h.countable⟩⟩
@@ -716,13 +707,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ex_restrict_l (hZF : M.Models ZF) {ω κ L F μ : M.Domain}
+theoremₛ ex_restrict_l (hZF : M.Models ZF) {ω κ L F μ}
     (h : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F) (hμ : M.IsOrdinal μ) (hκμ : M.mem κ μ) (hμL : M.MemberSubset μ L) :
     ∃ G, Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ μ G ∧ ∀ a U, Rd_entry_d a U G ↔
       (∃ n, M.mem n ω ∧ Fn0_d n μ a) ∧ Rd_entry_d a U F := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF h.omega μ
-  obtain_dep ⟨G, hg⟩ := ZF.exists_restriction hZF I F S
+  obtainₛ G, hg := ⟪F ↾ S⟫ using I
   have good a : M.mem a S ↔ ∃ n, M.mem n ω ∧ Fn0_d n μ a := (hS a).trans
     (exists_congr fun n => and_congr_right fun _ => ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩)
   have spec a U : Rd_entry_d a U G ↔ (∃ n, M.mem n ω ∧ Fn0_d n μ a) ∧ Rd_entry_d a U F :=

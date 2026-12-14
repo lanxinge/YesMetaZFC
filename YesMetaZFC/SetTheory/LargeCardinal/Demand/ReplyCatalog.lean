@@ -13,8 +13,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_query_catalog_d.reply_l
-    {ω e δ X Γ S ν A k d q n m η Y c R r τ C V D w a b pending z U₁ U₂ : M.Domain}
+theoremₛ Td_query_catalog_d.reply_l
+    {ω e δ X Γ S ν A k d q n m η Y c R r τ C V D w a b pending z U₁ U₂}
     (table : Td_query_catalog_d hZFC ω e δ X Γ)
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e)
     (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hX : V_d I δ X)

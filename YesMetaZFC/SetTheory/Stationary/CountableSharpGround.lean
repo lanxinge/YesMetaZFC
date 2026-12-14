@@ -23,7 +23,7 @@ noncomputable def Cr_top_d (ω δ P R σ r : M.Domain) : Prop :=
       (⟨fun i => [s,σ,t,u].get i,fun _ => σ⟩ : Env M 4) o
 
 /-- 顶条件及其两个规范检查名固定后，只需选定查询码的检查名。 -/
-theorem cr_top_checks_l (z : M.Models ZF) {ω δ P R σ r o s t : M.Domain}
+theoremₛ cr_top_checks_l (z : M.Models ZF) {ω δ P R σ r o s t}
     (empty : ∀ x, ¬ M.mem x o) (cs : Check_d M o ω s) (ct : Check_d M o δ t) :
     Cr_top_d ω δ P R σ r ↔ ∃ u, Check_d M o r u ∧
       Forces_d M P R P (cr_sharp_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
@@ -38,16 +38,16 @@ theorem cr_top_checks_l (z : M.Models ZF) {ω δ P R σ r o s t : M.Domain}
   · rintro ⟨u,cu,force⟩
     exact_pack ⟨o,s,t,u,empty,cs,ct,cu,force⟩
 
-theorem cr_decision_top_l (z : M.Models ZF) {ω δ P R σ J C r : M.Domain}
+theoremₛ cr_decision_top_l (z) {ω δ P R σ J C r}
     (decision : Cr_sharp_decision_d ω δ P R σ J C) :
     M.mem r C ↔ M.mem r J ∧ Cr_top_d ω δ P R σ r := by
   obtain_dep ⟨o,s,t,empty,cs,ct,read⟩ := decision
   exact (read r).trans (and_congr_right fun _ => (cr_top_checks_l z empty cs ct).symm)
 
 /-- 力迫公式由实际分离给出 Cρ，构造只使用原全乘积及地面任务域。 -/
-theorem cr_sharp_decision_l {ω η δ B T σ J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cr_sharp_decision_l {ω η δ B T σ J} (hw : M.IsOmega ω)
     (product : Fp_product_d Z ω η B T) : ∃ C, Cr_sharp_decision_d ω δ B T σ J C := by
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ o, empty := ⟪∅[M]⟫
   have ho := (product.empty_top_l Z hw empty).1
   obtain_dep ⟨s,hs,_,_⟩ := zf_check_l M Z ho ω
   obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M Z ho δ
@@ -81,10 +81,10 @@ noncomputable def Cr_sharp_chain_d {V : Structure} (e : M.Domain → E.Domain)
     (E.mem (e r) BN ↔ V.mem (k r) D) ∧
     (V.mem (k r) D ↔ M.mem r C)
 
-theorem cr_sharp33_l {V F : Structure}
+theoremₛ cr_sharp33_l {V F : Structure}
     (e : M.Domain → E.Domain) (j : E.Domain → F.Domain) (l : V.Domain → F.Domain) (k : M.Domain → V.Domain)
     {W ω η δ B T σ J dg : M.Domain} {BN : E.Domain} {D : V.Domain}
-    (hw : M.IsOmega ω) (product : Fp_product_d Z ω η B T)
+    (hw product)
     (sub : M.MemberSubset J W) (old : M.MemberSubset dg J)
     (origin : ∀ r, M.mem r J → (M.mem r dg ↔ E.mem (e r) BN))
     (maps : Cr_sharp_common_maps_d e j l k W) (same : l D = j BN)
@@ -117,7 +117,7 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 local_alias "N" => cr_structure_l hZFC h
 
 /-- 从原始低塔和同一共同泛型得到 SH32、SH33 与实际地面 Cρ。 -/
-theorem cr_rank_sharp_l (z : E.Models ZF) (e : M.Domain → E.Domain)
+theoremₛ cr_rank_sharp_l (z : E.Models ZF) (e)
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {Ht : E.Domain} (hits : ∀ x, E.mem x Ht ↔ ∃ p, G p ∧ e p = x)
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
@@ -131,7 +131,7 @@ theorem cr_rank_sharp_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     (pHeight : ∀ x, E.mem x P₀ ∧ E.IsOrdinal x ↔ E.mem x (e m))
     {np : Nonempty {x // E.mem x P₀}} (modelP : (rt_model_l P₀ np).Models ZFC)
     (trace : ∀ Q, M.mem Q W → ∃ H, E.mem H P₀ ∧ ∀ x, E.mem x H ↔ ∃ p, M.mem p Q ∧ G p ∧ e p = x)
-    {B T σ : M.Domain} (product : Fp_product_d Z ω η B T) (name : Rp_name_d Z ω η B σ)
+    {B T σ : M.Domain} (product) (name : Rp_name_d Z ω η B σ)
     (bW : M.mem B W) (tW : M.mem T W)
     {S V : E.Domain} (poset : Cc_poset_d hZFC e G ω η B T S V) {g : E.Domain → Prop} (gen : Generic_d E S V S g) :
     let F := extension_l E z S V S g

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.DenseMap
 import YesMetaZFC.Model.Forcing.Boolean.RegularSet
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Boolean.RegularAlgebra
 import YesMetaZFC.SetTheory.Boolean.OrderIsomorphism
 
@@ -18,26 +18,19 @@ set_predicate Rpull_d / rpull_m (P z F U V) in M :=
 variable (hZF : M.Models ZF)
 include hZF
 
-theorem rpull_exists_l (P z F U : M.Domain) : ∃ V, Rpull_d P z F U V := by
-  let ρ : Env M 3 := ⟨fun i => [z,F,U].get i,fun _ => P⟩
-  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪⌜(.newest : Term 4)⌝ₛ ≠ ⌜(.bound 1 : Term 4)⌝ₛ ∧
-    (∃ x, ⌜entry_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,x,⌜(.bound 2 : Term 4)⌝ₛ) ∧ x ∈ ⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
-  obtain_dep ⟨V,members⟩ := ZF.separation_exists_d hZF φ ρ P
-  refine ⟨V,fun p => (members p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
-    entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
-  rfl
+theoremₛ rpull_exists_l (P z F U : M.Domain) : ∃ V, Rpull_d P z F U V := by
+  obtainₛ V, members := ⟪p ∈ P | p ≠ z ∧ (∃ x, entry_sat_l(p, x, F) ∧ x ∈ U)⟫
+  exact ⟨V,members⟩
 
 omit hZF in
-theorem Rpull_d.read_l {P R z Q S w F U V p x : M.Domain} (h : Dmap_d P R z Q S w F)
+theoremₛ Rpull_d.read_l {P R z Q S w F U V p x} (h : Dmap_d P R z Q S w F)
     (pull : Rpull_d P z F U V) (px : Entry_d M p x F) : M.mem p V ↔ M.mem x U :=
   (pull p).trans ⟨fun ⟨_,_,y,py,hy⟩ => (h.functional p y x py px) ▸ hy,
     fun hx => ⟨(h.domain p x px).1.1,(h.domain p x px).1.2,x,px,hx⟩⟩
 
 omit hZF in
-theorem Rpull_d.regular_l {P R z Q S w F U V : M.Domain} (h : Dmap_d P R z Q S w F)
-    (L : Cond_order_d M Q S w) (pull : Rpull_d P z F U V)
+theoremₛ Rpull_d.regular_l .. (h)
+    (L : Cond_order_d M Q S w) (pull)
     (regular : Ropen_d Q S w U) : Ropen_d P R z V := by
   refine ⟨fun p hp => ⟨((pull p).mp hp).1,((pull p).mp hp).2.1⟩,?_,?_⟩
   · intro p q _ hq hp
@@ -60,8 +53,7 @@ theorem Rpull_d.regular_l {P R z Q S w F U V : M.Domain} (h : Dmap_d P R z Q S w
       (pull.read_l h st).mp sv⟩
 
 omit hZF in
-theorem Rpull_d.order_l {P R z Q S w F U V X Y : M.Domain} (h : Dmap_d P R z Q S w F)
-    (L : Cond_order_d M Q S w) (first : Rpull_d P z F U X) (second : Rpull_d P z F V Y)
+theoremₛ Rpull_d.order_l {P R z Q S w F U V X Y} (h L) (first : Rpull_d P z F U X) (second : Rpull_d P z F V Y)
     (left : Ropen_d Q S w U) (right : Ropen_d Q S w V) : M.MemberSubset X Y ↔ M.MemberSubset U V := by
   constructor
   · intro sub x hx
@@ -91,20 +83,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
-theorem Dmap_d.ropen_image_l {P R z Q S w F V : M.Domain} (h : Dmap_d P R z Q S w F)
+theoremₛ Dmap_d.ropen_image_l {P R z Q S w F V} (h : Dmap_d P R z Q S w F)
     (L : Cond_order_d M Q S w) (regular : Ropen_d P R z V) : ∃ U, Ropen_d Q S w U ∧ Rpull_d P z F U V := by
-  let ρ : Env M 4 := ⟨fun i => [S,w,F,V].get i,fun _ => Q⟩
-  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪⌜(.newest : Term 5)⌝ₛ ≠ ⌜(.bound 2 : Term 5)⌝ₛ ∧
-    (∃ p ∈ ⌜(.bound 4 : Term 5)⌝ₛ, ∃ y, ⌜entry_m⌝ₚ(p,y,⌜(.bound 3 : Term 5)⌝ₛ) ∧
-      ⌜entry_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,y,⌜(.bound 1 : Term 5)⌝ₛ))⟫ }
-  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ Q
-  have member x : M.mem x D ↔ M.mem x Q ∧ x ≠ w ∧ ∃ p y, M.mem p V ∧ Entry_d M p y F ∧ Entry_d M x y S := by
-    apply (members x).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
-      entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    exact and_congr_right fun _ => ⟨fun ⟨p,hp,y,py,xy⟩ => ⟨p,y,hp,py,xy⟩,
-      fun ⟨p,y,hp,py,xy⟩ => ⟨p,hp,y,py,xy⟩⟩
+  obtainₛ D, member := ⟪x ∈ Q | x ≠ w ∧ ∃ p y, p ∈ V ∧ entry_sat_l(p, y, F) ∧ entry_sat_l(x, y, S)⟫
   have lower : Lower_d M Q S w (fun x => M.mem x D) := by
     intro x y hx hy hd
     obtain_dep ⟨_,_,p,v,hp,pv,xv⟩ := (member x).mp hd
@@ -139,7 +120,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Dmap_d.completion_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F)
+theoremₛ Dmap_d.completion_l {P R z Q S w F} (h : Dmap_d P R z Q S w F)
     (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w) : ∃ A T e C V d G,
       (∀ U, M.mem U A ↔ Ropen_d P R z U) ∧
       (∀ U W, Entry_d M U W T ↔ M.mem U A ∧ M.mem W A ∧ M.MemberSubset U W) ∧ BooleanZF.Cba_d I A T e ∧
@@ -149,16 +130,12 @@ theorem Dmap_d.completion_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F
       ∀ U W, Entry_d M U W G ↔ M.mem U C ∧ Rpull_d P z F U W := by
   obtain_dep ⟨A,T,e,source,_,sourceOrder,sourceAlgebra⟩ := ropen_completion_l hZF O
   obtain_dep ⟨C,V,d,target,_,targetOrder,targetAlgebra⟩ := ropen_completion_l hZF L
-  let ρ : Env M 3 := ⟨fun i => [P,z,F].get i,fun _ => P⟩
-  let φ : BinarySchema 3 := { code := closedₛ rpull_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat U W : φ.denote ρ U W ↔ Rpull_d P z F U W := readₛ rpull_sat_l hZF.1 ..
-  obtain_dep ⟨G,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := A)
-    (fun U _ => (rpull_exists_l hZF P z F U).imp fun W hw => (sat U W).mpr hw)
-    (fun U _ X Y hx hy => hZF.1.eq_of_same_members X Y (fun p =>
-      (((sat U X).mp hx) p).trans (((sat U Y).mp hy) p).symm))
-    (fun U W hu hw => (source W).mpr (((sat U W).mp hw).regular_l h L ((target U).mp hu)))
-  have graph U W : Entry_d M U W G ↔ M.mem U C ∧ Rpull_d P z F U W :=
-    (values U W).trans (and_congr_right fun _ => sat U W)
+  obtainₛ G, fn, graph := ⟪U ∈ C ↦ W ∈ A | Rpull_d(P, z, F, U, W)⟫ using I
+  case total => exact fun U _ => rpull_exists_l hZF P z F U
+  case unique =>
+    exact fun U _ X Y hx hy => hZF.1.eq_of_same_members X Y (fun p =>
+      (hx p).trans (hy p).symm)
+  case bound => exact fun U W hu hw => (source W).mpr (hw.regular_l h L ((target U).mp hu))
   have reflect U W X Y (ux : Entry_d M U X G) (wy : Entry_d M W Y G) :
       Entry_d M X Y T ↔ Entry_d M U W V := by
     have hu := fn.input_mem_of_pairMember ux

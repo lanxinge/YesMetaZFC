@@ -23,7 +23,7 @@ private noncomputable def standard_multiplication_trace_elements
     List (SetOpenTerm free) :=
   (List.range (left + 1)).map (fun index => numₘ(index * right))
 
-private theorem standard_multiplication_trace_step
+private theoremₛ standard_multiplication_trace_step
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     (left right index : Nat) (hIndex : index < left) :
@@ -62,9 +62,8 @@ private noncomputable def standard_multiplication_trace_step_formula
         ((trace.weakenFree SetSort.set ·ₘ point) +ₘ
           (numₘ(right) : SetOpenTerm []).weakenFree SetSort.set))).forallFreeTop SetSort.set
 
-private theorem standard_multiplication_trace_step_forall
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (left right : Nat) :
+private theoremₛ standard_multiplication_trace_step_forall
+    .. (S left right) :
     ([] : Context signature []) ⊢ₘ[T]
       standard_multiplication_trace_step_formula left right := by
   let trace : SetOpenTerm [] := standard_sequence_from 0 (standard_multiplication_trace_elements left right)
@@ -87,9 +86,8 @@ private theorem standard_multiplication_trace_step_forall
     VariableSubstitution.abstractFreeTop, VariableSubstitution.abstractBound,
     set_levy_bound, Formula.LevyBound.membership] using! h
 
-theorem standard_sequence_finite_numeral_multiplication
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (left right : Nat) :
+theoremₛ standard_sequence_finite_numeral_multiplication
+    .. (S left right) :
     ([] : Context signature []) ⊢ₘ[T]
       numₘ(left * right) ≐ₘ
         (numₘ(left) *ₘ numₘ(right)) := by

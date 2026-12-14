@@ -9,7 +9,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
 /-- 候选的集中性只读取足以覆盖候选长度的实数前缀。 -/
-theorem rq_candidate_cut_l {ω P Q T x s t U_t m k : M.Domain}
+theoremₛ rq_candidate_cut_l {ω P Q T x s t U_t m k}
     (ft : Fn0_d m U_t t) (mk : M.MemberSubset m k) (ok : M.IsOrdinal k) (xf : M.IsSetFunction I x)
     (sf : M.IsSetFunctionFromTo I s k ω) (cut : M.IsRestrictionOf I s x k) :
     Rq_candidate_d ω P Q T x t ↔ Rq_candidate_d ω P Q T s t := by
@@ -49,9 +49,8 @@ set_predicate Rq_complement_node_d / rq_complement_node_m (ω P Q T U_t e θ J �
     Rq_checks_d(ω,P,Q,T,U_t,e,θ,J,k,s,f)⟫
 
 include Z in
-theorem rq_ready_cut_l {ω P Q T U_t e k x s t n U i : M.Domain}
-    (ok : M.IsOrdinal k) (xf : M.IsSetFunction I x)
-    (sf : M.IsSetFunctionFromTo I s k ω) (cut : M.IsRestrictionOf I s x k) :
+theoremₛ rq_ready_cut_l {ω P Q T U_t e k x s t n U i}
+    (ok xf sf cut) :
     Rq_ready_d ω P Q T U_t e k s t n U i ↔
     Rq_ready_d ω P Q T U_t e k x t n U i := by
   refine and_congr_right fun _ => and_congr_right fun _ => exists_congr fun m =>
@@ -61,9 +60,9 @@ theorem rq_ready_cut_l {ω P Q T U_t e k x s t n U i : M.Domain}
 
 include Z in
 /-- 缩短实数和标签图之后，每条仍被加载的检验由原节点继承。 -/
-theorem Rq_checks_d.restrict_l {ω P Q T U_t e θ J k l x f s g : M.Domain}
+theoremₛ Rq_checks_d.restrict_l {ω P Q T U_t e θ J k l x f s g}
     (ol : M.IsOrdinal l) (lk : M.MemberSubset l k)
-    (xf : M.IsSetFunction I x) (sf : M.IsSetFunctionFromTo I s l ω)
+    (xf) (sf : M.IsSetFunctionFromTo I s l ω)
     (cut : M.IsRestrictionOf I s x l) (gc : M.IsRestrictionOf I g f l)
     (h : Rq_checks_d ω P Q T U_t e θ J k x f) :
     Rq_checks_d ω P Q T U_t e θ J l s g := by

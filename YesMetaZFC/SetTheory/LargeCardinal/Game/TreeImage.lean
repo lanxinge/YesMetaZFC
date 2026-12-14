@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.tree_space_l {ω c X R d N W j w A F S A' F' S' : M.Domain}
+theoremₛ Smap_d.tree_space_l {ω c X R d N W j w A F S A' F' S'}
     (hw : M.IsOmega ω) (source : Smdl_d I c X R) (target : Smem_d I d N W)
     (nt : M.TransitiveSet N) (map : Smap_d I ω c d X N j)
     (pair : ∀ a b, M.mem a N → M.mem b N → ∃ p, M.mem p N ∧ Pair_d M p a b)

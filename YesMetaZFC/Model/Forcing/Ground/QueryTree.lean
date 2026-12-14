@@ -16,9 +16,9 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_rg_at_l (hM : M.Models KP) (hN : Extensional N) (j : M.Domain → N.Domain)
+theoremₛ image_rg_at_l (hM : M.Models KP) (hN : Extensional N) (j : M.Domain → N.Domain)
     (inj : Function.Injective j) (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
-    {n e f v : M.Domain} : Rg_at_d n e f v ↔ Rg_at_d (j n) (j e) (j f) (j v) := by
+    {n e f v} : Rg_at_d n e f v ↔ Rg_at_d (j n) (j e) (j f) (j v) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   constructor
   · intro check i k x hi hk ik ix
@@ -39,7 +39,7 @@ variable (hM : M.Models ZF) (hN : N.Models ZF) (j : M.Domain → N.Domain)
 include hM hN inj full
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem image_jt_letters_l {ω X Y Z W A a b c d l r : M.Domain}
+theoremₛ image_jt_letters_l {ω X Y Z W A a b c d l r}
     (letters : Jt_letters_d hM ω X Y Z W A a b c d l r) :
     Jt_letters_d hN (j ω) (j X) (j Y) (j Z) (j W) (j A) (j a) (j b) (j c) (j d) (j l) (j r) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
@@ -55,8 +55,8 @@ theorem image_jt_letters_l {ω X Y Z W A a b c d l r : M.Domain}
     image_function_l j inj full letters.d_fn,image_function_l j inj full letters.l_fn,image_function_l j inj full letters.r_fn,
     reads letters.read₁,reads letters.read₂,reads letters.read₃⟩
 
-theorem image_jt_cols_l {ω X Y Z W A a b c d l r n q t z s p v w : M.Domain}
-    (letters : Jt_letters_d hM ω X Y Z W A a b c d l r) (fq : M.IsSetFunctionFromTo I q n A)
+theoremₛ image_jt_cols_l {ω X Y Z W A a b c d l r n q t z s p v w}
+    (letters) (fq : M.IsSetFunctionFromTo I q n A)
     (cols : Jt_cols_d hM a b c d l r q t z s p v w) :
     Jt_cols_d hN (j a) (j b) (j c) (j d) (j l) (j r) (j q) (j t) (j z) (j s) (j p) (j v) (j w) := by
   obtain_dep ⟨ft,fz,_,_,_,_⟩ := cols.functions_l hM letters fq
@@ -67,7 +67,7 @@ theorem image_jt_cols_l {ω X Y Z W A a b c d l r n q t z s p v w : M.Domain}
     by balance [image_fseq_recode_l, letters.l_fn, cols.zv] ,
     by balance [image_fseq_recode_l, letters.r_fn, cols.zw]⟩
 
-theorem image_jt_params_l {ω X Q T C : M.Domain} (params : Jt_params_d ω X Q T C) :
+theoremₛ image_jt_params_l {ω X Q T C} (params : Jt_params_d ω X Q T C) :
     Jt_params_d (j ω) (j X) (j Q) (j T) (j C) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   obtain_dep ⟨i,iQ⟩ := params.conditions
@@ -93,7 +93,7 @@ include hM hN inj full
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 
-theorem image_jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A : M.Domain}
+theoremₛ image_jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     (tree : Jt_tree_d hM ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) :
     Jt_tree_d hN (j ω) (j X) (j Q) (j C) (j Ys) (j Yg) (j Zg) (j Fs) (j As) (j Fg) (j Ag)
@@ -152,7 +152,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
 include hM hN inj full
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem image_nr_letters_l {ω A Z W H a b c d l r Y dx dh : M.Domain}
+theoremₛ image_nr_letters_l {ω A Z W H a b c d l r Y dx dh}
     (letters : Nr_letters_d hM ω A Z W H a b c d l r Y dx dh) :
     Nr_letters_d hN (j ω) (j A) (j Z) (j W) (j H) (j a) (j b) (j c) (j d) (j l) (j r) (j Y) (j dx) (j dh) := by
   refine ⟨by balance [image_jt_letters_l, letters.auxiliary] ,image_product_l j inj full letters.product,
@@ -163,8 +163,8 @@ theorem image_nr_letters_l {ω A Z W H a b c d l r Y dx dh : M.Domain}
   have edge := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   exact ⟨(edge q₀ x₀ dx).mp (letters.read q₀ x₀ h₀ hq₀ pair₀).1,(edge q₀ h₀ dh).mp (letters.read q₀ x₀ h₀ hq₀ pair₀).2⟩
 
-theorem image_nr_cols_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w : M.Domain}
-    (letters : Nr_letters_d hM ω A Z W H a b c d l r Y dx dh) (fq : M.IsSetFunctionFromTo I q n Y)
+theoremₛ image_nr_cols_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w}
+    (letters) (fq : M.IsSetFunctionFromTo I q n Y)
     (cols : Nr_cols_d hM a b c d l r dx dh q x h t z s u v w) :
     Nr_cols_d hN (j a) (j b) (j c) (j d) (j l) (j r) (j dx) (j dh) (j q) (j x) (j h) (j t) (j z) (j s) (j u) (j v) (j w) := by
   have fh := cols.witness.function_l I hM letters.witness fq
@@ -172,7 +172,7 @@ theorem image_nr_cols_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w : M.
     by balance [image_fseq_recode_l, letters.witness, cols.witness] ,
     by balance [image_jt_cols_l, letters.auxiliary, cols.auxiliary]⟩
 
-theorem image_jt_projection_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A de df : M.Domain}
+theoremₛ image_jt_projection_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A de df}
     (joint : Jt_tree_d hM ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A)
     (projection : Jt_projection_d hM a c d ds hg lg de df) :
     Jt_projection_d hN (j a) (j c) (j d) (j ds) (j hg) (j lg) (j de) (j df) := by
@@ -199,7 +199,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (j : M.Domain → N.Domain) (in
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include inj full
 
-theorem image_nr_base_l {X Q T ω b τ p : M.Domain} :
+theoremₛ image_nr_base_l {X Q T ω b τ p} :
     Nr_base_d X Q T ω b τ p ↔ Nr_base_d (j X) (j Q) (j T) (j ω) (j b) (j τ) (j p) := by
   let ρ : Env M 7 := ⟨fun i => [X,Q,T,ω,b,τ,p].get i,fun _ => X⟩
   let φ : Formula 1 7 := nr_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
@@ -207,7 +207,7 @@ theorem image_nr_base_l {X Q T ω b τ p : M.Domain} :
     balance [delta0_image_l, nr_base_delta_l]
   balance [tr.trans, nr_base_sat_l, image_env_l]
 
-theorem image_nr_edge_l {X Q T b τ i y p : M.Domain} :
+theoremₛ image_nr_edge_l {X Q T b τ i y p} :
     Nr_edge_d X Q T b τ i y p ↔ Nr_edge_d (j X) (j Q) (j T) (j b) (j τ) (j i) (j y) (j p) := by
   let ρ : Env M 8 := ⟨fun k => [X,Q,T,b,τ,i,y,p].get k,fun _ => X⟩
   let φ : Formula 1 8 := nr_edge_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
@@ -215,7 +215,7 @@ theorem image_nr_edge_l {X Q T b τ i y p : M.Domain} :
     balance [delta0_image_l, nr_edge_delta_l]
   balance [tr.trans, nr_edge_sat_l, image_env_l]
 
-theorem image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f x u v w : M.Domain} :
+theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f x u v w} :
     Nr_at_d ω X Q T n e f x u v w ↔ Nr_at_d (j ω) (j X) (j Q) (j T) (j n) (j e) (j f) (j x) (j u) (j v) (j w) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   have member {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
@@ -296,7 +296,7 @@ include hM hN inj full
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 
-theorem image_nr_tree_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S : M.Domain}
+theoremₛ image_nr_tree_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     (tree : Nr_tree_d hM ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S) :
     Nr_tree_d hN (j ω) (j X) (j Q) (j T) (j A) (j F₀) (j A₀) (j de) (j df) (j Z) (j W) (j H)
@@ -331,9 +331,8 @@ theorem image_nr_tree_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F 
       fn0_of_function_l (ZF.modelsKP hM) fq₀,cols₀,(image_member_l j inj full).mp hs,se₀,sf₀,
       (image_nr_at_l j inj full (ZF.modelsKP hM) hN.1).mpr run⟩)
 
-theorem image_nr_link_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A
-    T de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
+theoremₛ image_nr_link_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A T de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An}
+    (hw hw')
     (joint : Jt_tree_d hM ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A)
     (link : Nr_link_d hM joint T de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An) :
     Nr_link_d hN (image_jt_tree_l hM hN j inj full hw hw' joint) (j T) (j de) (j df) (j Zn) (j Wn) (j Hn)
@@ -350,15 +349,15 @@ variable {M : Structure.{u}} {N : Structure.{v}} (j : M.Domain → N.Domain) (in
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include inj full
 
-theorem image_qs_check_l {φ : Formula 1 4} (hc : φ.FreeClosed) {X Q T σ ω a b τ p : M.Domain} :
+theoremₛ image_qs_check_l {φ} (hc : φ.FreeClosed) {X Q T σ ω a b τ p} :
     Qs_check_d φ X Q T σ ω a b τ p ↔ Qs_check_d φ (j X) (j Q) (j T) (j σ) (j ω) (j a) (j b) (j τ) (j p) := by
   let ρ : Env M 9 := ⟨fun i => [X,Q,T,σ,ω,a,b,τ,p].get i,fun _ => X⟩
   let ψ : Formula 1 9 := qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
   have tr : Formula.satisfies ρ ψ ↔ Formula.satisfies (image_env_l j ρ) ψ := by balance [delta0_image_l, qs_check_delta_l]
   balance [tr.trans, qs_check_sat_l, image_env_l]
 
-theorem image_qs_at_l (hM : M.Models KP) (hN : Extensional N) {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    {X Q T σ ω a n e f v w : M.Domain} :
+theoremₛ image_qs_at_l (hM : M.Models KP) (hN : Extensional N) .. (hc) 
+    {X Q T σ ω a n e f v w} :
     Qs_at_d φ X Q T σ ω a n e f v w ↔
       Qs_at_d φ (j X) (j Q) (j T) (j σ) (j ω) (j a) (j n) (j e) (j f) (j v) (j w) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
@@ -403,7 +402,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN inj full
 
-theorem image_qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
+theoremₛ image_qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S σ a₀ S' : M.Domain}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     {base : Nr_tree_d hM ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S}

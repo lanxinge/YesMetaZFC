@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 全称步在同一准备族选取子公式的否定及其存在量词。原全称树经交叉排斥
     识别为存在反例树的补，因此绑定变量遍历扩张的整个实际实数域。 -/
-theorem co_family_template_forall_l {ω Ω Λ A T S U V W τ : M.Domain} {n : Nat} {φ : Rt_form_m (n+1)}
+theoremₛ co_family_template_forall_l {ω Ω Λ A T S U V W τ : M.Domain} {n : Nat} {φ : Rt_form_m (n+1)}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (oβ : M.IsOrdinal d.β)
     (tW : M.mem T d.W) (sW : M.mem S d.W) (uW : M.mem U d.W) (vW : M.mem V d.W)
     (parent : Kq_template_d I ω A d.B d.Q d.F T (.forallR φ)) (child : Kq_template_d I ω A d.B d.Q d.F U φ)

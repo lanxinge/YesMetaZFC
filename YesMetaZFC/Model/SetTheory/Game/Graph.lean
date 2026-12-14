@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem KPair_d.empty_not_mem_l {e p a b : M.Domain} (he : ∀ x, ¬ M.mem x e)
+theoremₛ KPair_d.empty_not_mem_l {e p a b} (he : ∀ x, ¬ M.mem x e)
     (h : KPair_d M p a b) : ¬ M.mem e p := by
   obtain_dep ⟨s, t, hs, ht, hp⟩ := h
   intro hep
@@ -24,19 +24,19 @@ variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
 local_alias "I" => kpair_interpretation_l M hE hP
 include hirr
 
-theorem Tg_graph_d.not_ordinal_l {k g i : M.Domain} (h : Tg_graph_d I k g) (hi : M.mem i k) :
+theoremₛ Tg_graph_d.not_ordinal_l {k g i} (h : Tg_graph_d I k g) (hi : M.mem i k) :
     ¬ M.IsOrdinal g := by
   obtain_dep ⟨y, p, hp, hpg⟩ := (h.2 i).mp hi
   exact fun hg => hp.not_transitive_l M hirr (hg.mem hpg).transitive
 
-theorem Tg_node_d.not_ordinal_l {k S s t g i : M.Domain} (h : Tg_node_d I k S s t g) (hi : M.mem i k) :
+theoremₛ Tg_node_d.not_ordinal_l {k S s t g i} (h : Tg_node_d I k S s t g) (hi) :
     ¬ M.IsOrdinal S := by
   obtain_dep ⟨q, hq, graph, _⟩ := h.2.2.2
   exact fun hS => graph.not_ordinal_l hE hP hirr hi (hS.mem hq)
 
 /-- 只使用旧对象确实出现；不假设任何标签在新元组中的位置。 -/
-theorem tg_node_recover_l {e k l n X r T S s t g a α β : M.Domain}
-    (he : ∀ x, ¬ M.mem x e) (hk : M.mem e k) (hn : M.SuccessorOf n l)
+theoremₛ tg_node_recover_l {e k l n X r T S s t g a α β}
+    (he) (hk : M.mem e k) (hn : M.SuccessorOf n l)
     (tuple : M.IsSetFunctionFromTo I r n X) (root : Rd_entry_d e T r) (last : Rd_entry_d l β r)
     (set : Sg_set_d I e l r g) (node : Tg_node_d I k T s t g)
     (hα : M.IsOrdinal α) (hS : M.mem e S) (ne : S ≠ α) (old : M.IsSetRelation I a)
@@ -74,7 +74,7 @@ theorem tg_node_recover_l {e k l n X r T S s t g a α β : M.Domain}
 omit hirr
 
 /-- 同域函数性把图包含加强为恰好新增末项；不需要基数计数或标准长度。 -/
-theorem tg_graph_extend_l {j k a g : M.Domain} (hs : M.SuccessorOf k j)
+theoremₛ tg_graph_extend_l {j k a g} (hs : M.SuccessorOf k j)
     (ha : Tg_graph_d I j a) (hg : Tg_graph_d I k g) (sub : M.MemberSubset a g) :
     ∃ z, Rd_entry_d j z g ∧ ∀ p, M.mem p g ↔ M.mem p a ∨ KPair_d M p j z := by
   obtain_dep ⟨z, hz⟩ := (hg.2 j).mp hs.predecessor_mem
@@ -96,7 +96,7 @@ theorem tg_graph_extend_l {j k a g : M.Domain} (hs : M.SuccessorOf k j)
       exact (kpair_unique_l M hE pair cq).symm ▸ hq
 
 /-- 原节点中的标签图仍留在包含树的传递配对闭包中。 -/
-theorem Tg_node_d.labels_mem_l {k S s t g W : M.Domain} (h : Tg_node_d I k S s t g)
+theoremₛ Tg_node_d.labels_mem_l {k S s t g W} (h : Tg_node_d I k S s t g)
     (hW : M.TransitiveSet W) (hS : M.mem S W)
     (pair : ∀ a b, M.mem a W → M.mem b W → ∃ p, M.mem p W ∧ Pair_d M p a b) : M.MemberSubset g W := by
   obtain_dep ⟨q, hq, _, join⟩ := h.2.2.2

@@ -16,24 +16,20 @@ set_predicate Rd_pseudocompact_d / rd_pseudocompact_m (X τ R σ) in M using I :
   ⟪∀ f, Tp_cont_d(X,R,τ,σ,f) → ∃ l ∈ R, ∃ u ∈ R,
     ∀ x y, Formula.satisfies_orderedPairMem_iff(x,y,f) → l ⊆ y ∧ y ⊆ u⟫
 
-theorem rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega ω)
+theoremₛ rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega ω)
     (d : Rd_reals_d I ω z o Q R σ) :
     ∃ P B, M.IsSetFunctionFromTo I B ω P ∧ Tp_exhaust_d I R σ B ∧
       ∀ n S, M.PairMember I n S B → ∃ a b, M.mem a R ∧ M.mem b R ∧
         ∀ y, M.mem y S → M.MemberSubset a y ∧ M.MemberSubset y b := by
   let kp := ZF.modelsKP Z
   let w := hω.isOrdinal kp
-  let φ : BinarySchema 4 := {code := closedₛ (rd_closed_band_m (𝒞 := 𝒞)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 4 := (⟨fun _ => z,fun _ => z⟩ : Env M 1).push o |>.push Q |>.push R
-  have sat n S : φ.denote ρ n S ↔ Rd_closed_band_d I z o Q R n S := readₛ rd_closed_band_sat_l I Z.1 ..
   have closed {l u} (lq : M.mem l Q) (uq : M.mem u Q) :
       ∃ S, Tp_closed_d R σ S ∧ ∀ y, M.mem y S ↔ M.mem y R ∧ ¬ Rd_below_d I z Q y l ∧ ¬ M.mem u y := by
     obtain ⟨_,L,_,lo,_,lower⟩ := rd_real_rays_l I Z hω d lq
     obtain ⟨U,_,uo,_,upper,_⟩ := rd_real_rays_l I Z hω d uq
-    obtain ⟨T,t⟩ := KP.exists_pair kp L U
+    obtainₛ T, t := ⟪{L, U}⟫
     obtain ⟨V,vu,vo⟩ := d.topology.2.2.2.2 T (fun W h => ((t W).mp h).elim (fun e => e.symm ▸ lo) (fun e => e.symm ▸ uo))
-    obtain ⟨S,hs⟩ := KP.difference_exists_d kp V R
+    obtainₛ S, hs := ⟪z ∈ R | z ∉ V⟫
     have v y : M.mem y V ↔ M.mem y L ∨ M.mem y U := by
       refine (vu y).trans ⟨?_,?_⟩
       · rintro ⟨W,wt,yw⟩
@@ -49,24 +45,27 @@ theorem rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega ω)
       rw [hs y,v y,lower y,upper y]
       exact ⟨fun ⟨yr,no⟩ => ⟨yr,fun h => no (Or.inl ⟨yr,h⟩),fun h => no (Or.inr ⟨yr,h⟩)⟩,
         fun ⟨yr,nl,nu⟩ => ⟨yr,fun h => h.elim (fun k => nl k.2) (fun k => nu k.2)⟩⟩
-  obtain ⟨P,pow⟩ := ZF.exists_powerSet Z R
-  obtain ⟨B,fn,out⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := P) (by
+  obtainₛ P, pow := ⟪𝒫(R)⟫
+  obtainₛ B, fn, out := ⟪n ∈ ω ↦ S ∈ P | Rd_closed_band_d(z, o, Q, R, n, S)⟫ using I
+  case total =>
     intro n nw
     obtain ⟨l,u,lq,uq,ends⟩ := rd_dy_band_l I Z hω d.dyadic nw
     obtain ⟨S,_,hs⟩ := closed lq uq
-    exact ⟨S,(sat n S).mpr ⟨l,lq,u,uq,ends,hs⟩⟩) (by
+    exact ⟨S,⟨l,lq,u,uq,ends,hs⟩⟩
+  case unique =>
     intro n _ S T hs ht
-    obtain ⟨l,lq,u,uq,b,s⟩ := (sat n S).mp hs
-    obtain ⟨l',lq',u',uq',b',t⟩ := (sat n T).mp ht
+    obtain ⟨l,lq,u,uq,b,s⟩ := hs
+    obtain ⟨l',lq',u',uq',b',t⟩ := ht
     have l := rd_dy_code_unique_l I b.1 b'.1
     have u := rd_dy_code_unique_l I b.2 b'.2
     subst l'
     subst u'
-    exact Z.1.eq_of_same_members S T (fun y => (s y).trans (t y).symm)) (by
+    exact Z.1.eq_of_same_members S T (fun y => (s y).trans (t y).symm)
+  case bound =>
     intro n S _ ns
-    obtain ⟨_,_,_,_,_,s⟩ := (sat n S).mp ns
-    exact (pow S).mpr (fun x hx => ((s x).mp hx).1))
-  have band {n S} (ns : M.PairMember I n S B) := (sat n S).mp ((out n S).mp ns).2
+    obtain ⟨_,_,_,_,_,s⟩ := ns
+    exact (pow S).mpr (fun x hx => ((s x).mp hx).1)
+  have band {n S} (ns : M.PairMember I n S B) := ((out n S).mp ns).2
   refine ⟨P,B,fn,⟨?_,?_,?_⟩,?_⟩
   · intro n S ns
     obtain ⟨l,lq,u,uq,_,s⟩ := band ns

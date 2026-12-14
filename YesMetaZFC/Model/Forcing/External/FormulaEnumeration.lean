@@ -22,7 +22,7 @@ private noncomputable def values_enum_l : (ss : SortContext ℒ) → Nat →
   | [], _ => .nil
   | _ :: ss, n => .cons (e (NatPairing.first n)) (values_enum_l ss (NatPairing.second n))
 
-private theorem values_enum_surjective_l (he : Function.Surjective e) {ss}
+private theoremₛ values_enum_surjective_l (he : Function.Surjective e) {ss}
     (ts : Values (domain_str_l 𝔹 N).Carrier ss) : ∃ n, values_enum_l 𝔹 N e ss n = ts := by
   induction ts with
   | nil => exact ⟨0, rfl⟩
@@ -37,7 +37,7 @@ private noncomputable def env_enum_l (b f : SortContext ℒ) (n : Nat) :
   boundVal := valuesAssignment (values_enum_l 𝔹 N e b (NatPairing.first n))
   freeVal := valuesAssignment (values_enum_l 𝔹 N e f (NatPairing.second n))
 
-private theorem env_enum_surjective_l (he : Function.Surjective e) {b f}
+private theoremₛ env_enum_surjective_l (he) {b f}
     (ρ : (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f) : ∃ n, env_enum_l 𝔹 N e b f n = ρ := by
   obtain ⟨i, hi⟩ := values_enum_surjective_l 𝔹 N e he (valuesOfAssignment ρ.boundVal)
   obtain ⟨j, hj⟩ := values_enum_surjective_l 𝔹 N e he (valuesOfAssignment ρ.freeVal)
@@ -48,7 +48,7 @@ private theorem env_enum_surjective_l (he : Function.Surjective e) {b f}
     simp only [env_enum_l, NatPairing.second_pair, hj, assignment_values]
 
 /-- 可数名称域上的全部有限参数公式实例可同时枚举；无需假设任何模型公理。 -/
-theorem fm_query_enumeration_l (he : Function.Surjective e) :
+theoremₛ fm_query_enumeration_l (he) :
     ∃ Q : Nat → Fm_query_l 𝔹 N, Function.Surjective Q := by
   obtain ⟨q, hq⟩ := enum_exists_l query_coding_l ⟨[], [], .truth, 0⟩
   let Q n : Fm_query_l 𝔹 N :=

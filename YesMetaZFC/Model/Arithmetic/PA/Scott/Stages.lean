@@ -18,11 +18,11 @@ structure Stage (S : (Nat → Bool) → Prop) (k : Nat) where
   sat : ∀ i, (sentence_l (const_m k) i).TrueIn mdl ↔ code i = true
   pa : Theory.Models (base_l.red mdl) Logic.Arithmetic.PA.theory_m
 
-theorem Stage.truth {k : Nat} (a : Stage S k) (p : Sentence (fin_l k)) :
+theoremₛ Stage.truth {k} (a : Stage S k) (p : Sentence (fin_l k)) :
     p.TrueIn a.mdl ↔ a.code (fm_code (const_m k) p) = true := by simpa using a.sat (fm_code (const_m k) p)
 
-private theorem realize_m {k : Nat} (hS : Scott_d S) {X : Nat → Bool} (hx : S X)
-    (f : Stream (dom_l (K := Fin k))) {g : Nat → Nat} (hg : Rec_d g)
+private theoremₛ realize_m {k} (hS : Scott_d S) {X} (hx : S X)
+    (f : Stream (dom_l (K := Fin k))) {g} (hg : Rec_d g)
     (hf : ∀ i, g (pair_l (Oracle.bit_l X i) i) = opt_l (fm_code (const_m k)) (f i))
     (hc : Derives.Consistent (stream_d f) (free := []) [])
     (hp : ∀ {p}, Logic.Arithmetic.PA.theory_m p → stream_d f (base_l.fm p)) :
@@ -34,7 +34,7 @@ private theorem realize_m {k : Nat} (hS : Scott_d S) {X : Nat → Bool} (hx : S 
   rw [← hc i]
   exact ⟨fun q => (hd _).resolve_right (fun hn => hm _ hn q),hm _⟩
 
-theorem initial_m (hS : Scott_d S) : Nonempty (Stage S 0) := by
+theoremₛ initial_m (hS) : Nonempty (Stage S 0) := by
   obtain_dep ⟨X,hX⟩ := hS.inhabited_m
   let f : Stream (dom_l (K := Fin 0)) := fun i => (pa_stream_l i).map base_l.fm
   have cover {p : Sentence signature_m} (h : Logic.Arithmetic.PA.theory_m p) : stream_d f (base_l.fm p) := by
@@ -62,7 +62,7 @@ noncomputable def bit_sent (p : code_m) {K : Type} (j : K) (i : Nat) : Sentence 
   (base_l.fm (StdBit.bit_m p (.fvar .here) (.fvar (.there .here)))).substituteFree
     (subst_of (.cons (base_l.tm (numeral_m i)) (.cons (const_tm j) .nil)))
 
-theorem bit_sent_m {K : Type} (M : Structure.{0,0,0,0} (lang K))
+theoremₛ bit_sent_m {K} (M : Structure.{0,0,0,0} (lang K))
     (h : Theory.Models (base_l.red M) Logic.Arithmetic.PA.theory_m) (p : code_m) (hp : ∀ i, eval_l p i = 2^i)
     (j : K) (i : Nat) : (bit_sent p j i).TrueIn M ↔ StdBit.bit_d (A := base_l.red M) (const_val M j) i := by
   let A := base_l.red M
@@ -82,8 +82,8 @@ theorem bit_sent_m {K : Type} (M : Structure.{0,0,0,0} (lang K))
   rw [Formula.satisfies_substituteFree,e,base_l.sat_m]
   balance [StdBit.bit_sat_m, Eq.refl]
 
-theorem bit_code_m {K : Type} (C : Symbols (func_m ⊕ K)) (base : ∀ i, C.code (.inl i) = arith_m.code i)
-    (p : code_m) (j : K) :
+theoremₛ bit_code_m {K} (C : Symbols (func_m ⊕ K)) (base : ∀ i, C.code (.inl i) = arith_m.code i)
+    (p j) :
     Rec_d (fun i => fm_code C (bit_sent p j i)) := by
   let θ : OpenFormula (lang K) [s,s] := base_l.fm (StdBit.bit_m p (.fvar .here) (.fvar (.there .here)))
   have e (i : Nat) : fm_code C (bit_sent p j i) = trans_at 4
@@ -112,7 +112,7 @@ private noncomputable def next_l {k : Nat} (a : Stage S k) (p : code_m) (w : For
     (oracle_l (const_m k) a.code (i/2)).map (grow_l k).fm
   else some (signed_l (bit_sent p (real_l k) (i/2)) (Y (i/2)))
 
-private theorem next_old {k : Nat} (a : Stage S k) (p : code_m) (w : Formula (fin_l k) [s] []) (Y : Nat → Bool)
+private theoremₛ next_old {k : Nat} (a p) (w : Formula (fin_l k) [s] []) (Y : Nat → Bool)
     {q : Sentence (fin_l k)} (hq : q.TrueIn a.mdl) : stream_d (next_l a p w Y) ((grow_l k).fm q) := by
   let i := fm_code (const_m k) q
   have hi : i ≠ 0 := by cases q <;> simp [i,fm_code]; rename_i r _; exact nomatch r
@@ -120,7 +120,7 @@ private theorem next_old {k : Nat} (a : Stage S k) (p : code_m) (w : Formula (fi
   refine ⟨2*i,?_⟩
   simp [next_l,show 2*i ≠ 0 by omega,show 2*i/2 = i by omega,show 2*i%2 = 0 by omega,oracle_l,e,i]
 
-private theorem support_m {F : Type} {d : F → List sort_m} (f : Stream d) (l : List (Sentence (sig_m d)))
+private theoremₛ support_m {F : Type} {d : F → List sort_m} (f : Stream d) (l : List (Sentence (sig_m d)))
     (h : ∀ q ∈ l, stream_d f q) : ∃ b, ∀ q ∈ l, ∃ i < b, f i = some q := by
   induction l with
   | nil => exact ⟨0,by simp⟩
@@ -133,7 +133,7 @@ private theorem support_m {F : Type} {d : F → List sort_m} (f : Stream d) (l :
     · obtain_dep ⟨j,hj,e⟩ := hb p hp
       exact ⟨j,Nat.lt_of_lt_of_le hj (Nat.le_max_right _ _),e⟩
 
-private theorem next_rec {k : Nat} (a : Stage S k) (p : code_m) (w : Formula (fin_l k) [s] []) (Y : Nat → Bool) :
+private theoremₛ next_rec {k} (a p w Y) :
     ∃ g : Nat → Nat, Rec_d g ∧ ∀ i,
       g (pair_l (Oracle.bit_l (fun j => if j%2 = 0 then a.code (j/2) else Y (j/2)) i) i) =
         opt_l (fm_code (const_m (k+2))) (next_l a p w Y i) := by
@@ -159,8 +159,7 @@ private theorem next_rec {k : Nat} (a : Stage S k) (p : code_m) (w : Formula (fi
     · cases t : a.code (i/2) <;> simp [g,next_l,e,h,t,j,Oracle.bit_l,oracle_l,opt_l,grow_l,incl_code_m]
     · cases t : Y (i/2) <;> simp [g,next_l,e,h,t,c,j,Oracle.bit_l,signed_l,opt_l,fm_code]
 
-private theorem next_consistent {k : Nat} (a : Stage S k) (p : code_m) (hp : ∀ i, eval_l p i = 2^i)
-    (w : Formula (fin_l k) [s] []) (Y : Nat → Bool) : Derives.Consistent (stream_d (next_l a p w Y)) (free := []) [] := by
+private theoremₛ next_consistent {k} (a p hp w Y) : Derives.Consistent (stream_d (next_l a p w Y)) (free := []) [] := by
   classical
   intro d
   obtain ⟨F⟩ := Derives.finiteTheorySupport d
@@ -223,8 +222,7 @@ private theorem next_consistent {k : Nat} (a : Stage S k) (p : code_m) (hp : ∀
   exact F.derivation.sound model Env.empty (fun _ e => (List.not_mem_nil e).elim)
 
 /-- 一次扩张同时保留旧完全理论、补一个 Henkin 见证并编码给定实数。 -/
-theorem extend_m {k : Nat} (hS : Scott_d S) (a : Stage S k) (p : code_m) (hp : ∀ i, eval_l p i = 2^i)
-    (w : Formula (fin_l k) [s] []) {Y : Nat → Bool} (hy : S Y) :
+theoremₛ extend_m {k} (hS a p hp w) {Y} (hy : S Y) :
     ∃ b : Stage S (k+2), (∀ q : Sentence (fin_l k), q.TrueIn a.mdl → ((grow_l k).fm q).TrueIn b.mdl) ∧
       (wit_l w).TrueIn b.mdl ∧ ∀ i, (signed_l (bit_sent p (real_l k) i) (Y i)).TrueIn b.mdl := by
   obtain_dep ⟨g,hg,he⟩ := next_rec a p w Y

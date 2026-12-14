@@ -39,7 +39,7 @@ noncomputable def eq_aux (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : G.Dom
     (𝔹.iInf fun d : H.Child b => 𝔹.imp (H.val d b)
       (𝔹.iSup fun c : G.Child a => 𝔹.meet (G.val c a) (ih c c.2 d)))
 
-theorem eq_aux_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B)
+theoremₛ eq_aux_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B)
     (a : G.Domain) (b : H.Domain) : eq_aux 𝔹 G H a b = 𝔹.meet
       (𝔹.iInf fun c : G.Child a => 𝔹.imp (G.val c a)
         (𝔹.iSup fun d : H.Child b => 𝔹.meet (H.val d b) (eq_aux 𝔹 G H c d)))
@@ -47,7 +47,7 @@ theorem eq_aux_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B)
         (𝔹.iSup fun c : G.Child a => 𝔹.meet (G.val c a) (eq_aux 𝔹 G H c d))) := by
   rw [eq_aux, WellFounded.fix_eq]
 
-theorem eq_aux_symm (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B)
+theoremₛ eq_aux_symm (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B)
     (a : G.Domain) (b : H.Domain) : eq_aux 𝔹 G H a b = eq_aux 𝔹 H G b a := by
   induction a using G.wf.induction generalizing b with
   | h a ih =>
@@ -72,14 +72,14 @@ noncomputable def bv_eq (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : B :=
 noncomputable def bv_mem (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) : B :=
   𝔹.iSup fun b : H.Child H.root => 𝔹.meet (H.val b H.root) (bv_eq 𝔹 G (H.at_node b))
 
-theorem empty_mem (G : BV_graph.{u, v} B) : bv_mem 𝔹 G (empty.{w, v} 𝔹.toPO_bot) = 𝔹.bot :=
+theoremₛ empty_mem (G : BV_graph.{u, v} B) : bv_mem 𝔹 G (empty.{w, v} 𝔹.toPO_bot) = 𝔹.bot :=
   𝔹.le_antisymm ((𝔹.iSup_le_iff _ _).mpr (fun a => False.elim a.2)) (𝔹.bot_le _)
 
-theorem eq_symm (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
+theoremₛ eq_symm (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
     bv_eq 𝔹 G H = bv_eq 𝔹 H G := by balance [eq_aux_symm]
 
 /-- 名称等同逐项比较两侧带权成员，不把顶值等同定义为 Lean 相等。 -/
-theorem eq_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
+theoremₛ eq_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
     bv_eq 𝔹 G H = 𝔹.meet
       (𝔹.iInf fun a : G.Child G.root => 𝔹.imp (G.val a G.root) (bv_mem 𝔹 (G.at_node a) H))
       (𝔹.iInf fun b : H.Child H.root => 𝔹.imp (H.val b H.root) (bv_mem 𝔹 (H.at_node b) G)) := by
@@ -93,7 +93,7 @@ theorem eq_unfold (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) :
   funext a
   exact congrArg (𝔹.meet (G.val a G.root)) (eq_aux_symm 𝔹 G H a b)
 
-theorem le_eq_iff (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (c : B) :
+theoremₛ le_eq_iff (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (c : B) :
     𝔹.le c (bv_eq 𝔹 G H) ↔
       (∀ a : G.Child G.root, 𝔹.le (𝔹.meet c (G.val a G.root)) (bv_mem 𝔹 (G.at_node a) H)) ∧
       (∀ b : H.Child H.root, 𝔹.le (𝔹.meet c (H.val b H.root)) (bv_mem 𝔹 (H.at_node b) G)) := by
@@ -103,11 +103,11 @@ theorem le_eq_iff (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (c : B) :
   · exact (𝔹.le_iInf_iff _ c).trans (forall_congr' fun b => 𝔹.le_imp_iff _ _ _)
 
 /-- 任意根成员项给出对应的加权隶属下界。 -/
-theorem mem_intro (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (b : H.Child H.root) :
+theoremₛ mem_intro (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (b : H.Child H.root) :
     𝔹.le (𝔹.meet (H.val b H.root) (bv_eq 𝔹 G (H.at_node b))) (bv_mem 𝔹 G H) :=
   𝔹.le_iSup (fun c : H.Child H.root => 𝔹.meet (H.val c H.root) (bv_eq 𝔹 G (H.at_node c))) b
 
-theorem eq_refl (G : BV_graph.{u, v} B) : bv_eq 𝔹 G G = 𝔹.top := by
+theoremₛ eq_refl (G : BV_graph.{u, v} B) : bv_eq 𝔹 G G = 𝔹.top := by
   apply (𝔹.top_le_iff _).mp
   have h (a : G.Domain) : 𝔹.le 𝔹.top (bv_eq 𝔹 (G.at_node a) (G.at_node a)) := by
     induction a using G.wf.induction with
@@ -121,7 +121,7 @@ theorem eq_refl (G : BV_graph.{u, v} B) : bv_eq 𝔹 G G = 𝔹.top := by
         exact (le_eq_iff 𝔹 (G.at_node a) (G.at_node a) 𝔹.top).mpr ⟨hm, hm⟩
   balance [h]
 
-theorem mem_root (G : BV_graph.{u, v} B) (a : G.Child G.root) :
+theoremₛ mem_root (G : BV_graph.{u, v} B) (a : G.Child G.root) :
     𝔹.le (G.val a G.root) (bv_mem 𝔹 (G.at_node a) G) := by
   have h := mem_intro 𝔹 (G.at_node a) G a
   simpa only [eq_refl, BA_alg.meet_top] using h

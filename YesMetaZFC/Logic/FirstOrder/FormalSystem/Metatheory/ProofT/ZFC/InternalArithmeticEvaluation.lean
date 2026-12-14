@@ -15,11 +15,11 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def seedCode (𝒩 : Structure.{0,0,0,x} signature) (operation : ArithmeticOperation) (first : 𝒩.Carrier .set) :=
   term 𝒩 (fun _ => first) (seedTerm operation)
 
-theorem zero_term_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ zero_term_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode := by
   balance [tree_numeral]
 
-theorem seed_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+theoremₛ seed_numeral (h𝒩) (operation : ArithmeticOperation)
     {left first : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) :
     mem 𝒩 (seedCode 𝒩 operation first) (w 𝒩) ∧
@@ -41,9 +41,9 @@ theorem seed_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operatio
     exact ⟨PureSourceNumeralSyntax.next_natural h𝒩 (numeral_natural h𝒩 _),
       PureSourceNumeralSyntax.successor h𝒩 (omega_closed h𝒩).1 (numeral_natural h𝒩 _) (PureSourceNumeralSyntax.zero h𝒩)⟩
 
-theorem evaluation_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+theoremₛ evaluation_zero (h𝒩 operation)
     {left first second result : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
+    (hf hFirst)
     (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) second)
     (ho : mem 𝒩 result (w 𝒩)) (hResult : PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.arithmetic 𝒩 operation left (z 𝒩)) result) :
     ProvableCode 𝒩 (evaluationCode 𝒩 (operationTerm operation) first second result) := by
@@ -97,7 +97,7 @@ noncomputable def ArithmeticStepEvaluates (𝒩 : Structure.{0,0,0,x} signature)
     mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (PureSourceArithmetic.step 𝒩 operation left left current) result →
       ProvableCode 𝒩 (stepCode 𝒩 operation first previous result)
 
-theorem arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
+theoremₛ arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
     (hStep : ArithmeticStepEvaluates 𝒩 operation) : ArithmeticEvaluates 𝒩 operation := by
   intro left right first second result hl hr hf hFirst hs hSecond ho hResult
   have hClosed (left right : 𝒩.Carrier .set) (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :
@@ -127,7 +127,7 @@ theorem arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
     rwa [hShape]
 
 /-- 加法求值不要求数码或输入外部有限。 -/
-theorem addition_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : ArithmeticEvaluates 𝒩 .addition := by
+theoremₛ addition_evaluation (h𝒩) : ArithmeticEvaluates 𝒩 .addition := by
   refine_balance [arithmetic_from_step]
   intro left current first previous result _ hc _ _ hp hPrevious ho hResult
   have h := equal h𝒩 ((omega_closed h𝒩).2 current hc)
@@ -137,18 +137,18 @@ theorem addition_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : 
   rwa [successor_symbol h𝒩]
 
 /-- 乘法后继步消费刚证明的加法求值。 -/
-theorem multiplication_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : ArithmeticEvaluates 𝒩 .multiplication := by
+theoremₛ multiplication_evaluation (h𝒩) : ArithmeticEvaluates 𝒩 .multiplication := by
   refine_balance [arithmetic_from_step]
   intro left current first previous result hl hc hf hFirst hp hPrevious ho hResult
   exact addition_evaluation h𝒩 current left previous first result hc hl hp hPrevious hf hFirst ho hResult
 
 /-- 幂的后继步消费乘法求值，包含零底数与零指数。 -/
-theorem exponentiation_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : ArithmeticEvaluates 𝒩 .exponentiation := by
+theoremₛ exponentiation_evaluation (h𝒩) : ArithmeticEvaluates 𝒩 .exponentiation := by
   refine_balance [arithmetic_from_step]
   intro left current first previous result hl hc hf hFirst hp hPrevious ho hResult
   exact multiplication_evaluation h𝒩 current left previous first result hc hl hp hPrevious hf hFirst ho hResult
 
-theorem arithmetic_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation) :
+theoremₛ arithmetic_evaluation (h𝒩 operation) :
     ArithmeticEvaluates 𝒩 operation := by
   cases operation
   · exact addition_evaluation h𝒩
@@ -156,7 +156,7 @@ theorem arithmetic_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) 
   · exact exponentiation_evaluation h𝒩
 
 /-- 统一求值反射是源理论的实际闭句定理。 -/
-theorem arithmetic_evaluation_derives (operation : ArithmeticOperation) : Derives intrinsic_zfc_theory []
+theoremₛ arithmetic_evaluation_derives (operation) : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.forallNatural
       (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph (operationTerm operation) (.fvar .here)) : SetSentence) := by
   apply Completeness.strong_completeness PureRosserSchedule.source

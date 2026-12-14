@@ -13,7 +13,7 @@ universe u
 local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 
-theorem separate_sat_m {ℳ : Structure.{0,0,0,u} τ} {Δ : SortContext τ} (φ ψ : OpenFormula τ (N :: Δ))
+theoremₛ separate_sat_m {ℳ : Structure.{0,0,0,u} τ} {Δ : SortContext τ} (φ ψ : OpenFormula τ (N :: Δ))
     (η : Env ℳ [] Δ) : (Separation.separate_m φ ψ).satisfies η ↔
     ((∀ n : Z2.num_l ℳ, φ.satisfies (η.pushFree n) → ¬ψ.satisfies (η.pushFree n)) →
       ∃ A : Z2.set_l ℳ, ∀ n : Z2.num_l ℳ, (φ.satisfies (η.pushFree n) → Z2.mem_l n A) ∧
@@ -25,7 +25,7 @@ theorem separate_sat_m {ℳ : Structure.{0,0,0,u} τ} {Δ : SortContext τ} (φ 
 variable {F : (Nat → Bool) → Prop}
 
 /-- 两种分离表述允许任意有限的数、集混合参数。 -/
-theorem omega_separation_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) Separation.theory_m ↔
+theoremₛ omega_separation_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) Separation.theory_m ↔
     Ideal_d F ∧ Separates_d F := by
   constructor
   · intro h
@@ -58,7 +58,7 @@ theorem omega_separation_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) Se
       cases t
 
 /-- 无需可数性或理想闭包假设，两个对象理论在所有标准数域实数族上具有相同模型。 -/
-theorem omega_wkl_scheme_iff_m (hF : ∃ X, F X) :
+theoremₛ omega_wkl_scheme_iff_m (hF) :
     Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ↔ Theory.Models (omega_l hF) Separation.theory_m := by
   rw [omega_wkl_iff_m, omega_separation_iff_m]
   exact ⟨fun h => ⟨h.toIdeal_d, SeparatorTree.separates_m h⟩, fun ⟨h, e⟩ => SeparationPath.scott_m h e⟩

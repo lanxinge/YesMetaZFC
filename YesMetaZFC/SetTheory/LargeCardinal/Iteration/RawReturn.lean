@@ -14,8 +14,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.return_cut_l
-    {ω c₀ X₀ R₀ c N R d P S q zp L l U V Γ g : M.Domain}
+theoremₛ Ic_common_d.return_cut_l
+    {ω c₀ X₀ R₀ c N R d P S q zp L l U V Γ g}
     (common : Ic_common_d I N R P S L l U V Γ g)
     (hω : M.IsOmega ω) (root : Zc_model_d I ω c₀ X₀ R₀)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)

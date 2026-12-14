@@ -18,7 +18,7 @@ set_predicate Tg_query_total_d / tg_query_total_m (ω e δ Q) in M using hZF, hZ
   ⟪∀ κ ∈ δ, ∀ k s t, tg_query_request_sat_l(ω,κ,k,s,t) →
     ∃ x c, rd_quad_sat_l(x,κ,k,s,t) ∧ esp_entry(x,c,Q) ∧ tg_query_packet_sat_l(ω,e,κ,k,s,t,c)⟫
 
-theorem Tg_setup_d.query_total_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X : M.Domain}
+theoremₛ Tg_setup_d.query_total_l (hZFC : M.Models ZFC) {p} {X}
     (setup : Tg_setup_d hZFC p X) {d} (ρ : Env M d) (ω e δ Q : Term d)
     (hw : ω.eval ρ = p.ω) (he : e.eval ρ = p.e) (hd : δ.eval ρ = p.δ) (hq : Q.eval ρ = p.Q) :
     Formula.satisfies ρ (tg_query_total_m ω e δ Q) := by
@@ -66,14 +66,14 @@ set_predicate Tg_tables_d / tg_tables_m (ω e δ E P Q) in M using hZFC, hZF, hK
 
 end
 
-@[simp] theorem tg_tables_closed_l {d} (ω e δ E P Q : Term d)
+@[simp] theoremₛ tg_tables_closed_l {d} (ω e δ E P Q : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
     (hE : E.freeSupport = []) (hP : P.freeSupport = []) (hQ : Q.freeSupport = []) :
     (tg_tables_m ω e δ E P Q).FreeClosed := by
   simp -implicitDefEqProofs [tg_tables_m, Definitional.Formula.FreeClosed, hw, he, hd, hE, hP, hQ]
 
-theorem Tg_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X : M.Domain}
-    (setup : Tg_setup_d hZFC p X) {d} (ρ : Env M d) (ω e δ E P Q : Term d)
+theoremₛ Tg_setup_d.tables_l (hZFC : M.Models ZFC) {p} {X}
+    (setup : Tg_setup_d hZFC p X) {d} (ρ : Env M d) (ω e δ E P Q)
     (hw : ω.eval ρ = p.ω) (he : e.eval ρ = p.e) (hd : δ.eval ρ = p.δ)
     (hE : E.eval ρ = p.E) (hP : P.eval ρ = p.P) (hQ : Q.eval ρ = p.Q) :
     Formula.satisfies ρ (tg_tables_m ω e δ E P Q) := by
@@ -149,12 +149,12 @@ end
 noncomputable def tg_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
   tg_rules_fields_m p.values_l X F L J
 
-@[simp] theorem tg_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
+@[simp] theoremₛ tg_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hF : F.freeSupport = [])
     (hL : L.freeSupport = []) (hJ : J.freeSupport = []) : (tg_rules_m p X F L J).FreeClosed := by
   simp -implicitDefEqProofs [tg_rules_m, p.values_closed_l hp, hX, hF, hL, hJ]
 
-theorem tg_rules_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L J : Term d) :
+theoremₛ tg_rules_sat_l (hZF : M.Models ZF) .. (ρ p X F L J) :
     Formula.satisfies ρ (tg_rules_m p X F L J) ↔ Tg_rules_d hZF (p.map_l (fun t => t.eval ρ))
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ) := by
   rw [tg_rules_m, tg_rules_fields_sat_l hZF]

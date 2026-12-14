@@ -22,7 +22,7 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 include hω rank carrier order generic
 
 /-- O10、O11 与低秩名字求值在同一个实际 P 中同时成立。 -/
-theorem fe_extension_bounded_l (measurable : Measurable_d I m) :
+theoremₛ fe_extension_bounded_l (measurable : Measurable_d I m) :
     let E := extension_l M Z P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧

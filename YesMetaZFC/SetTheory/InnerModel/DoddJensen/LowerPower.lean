@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 临界点以下的内部幂集一旦在源层中成集，迭代图就固定这个幂集本身。 -/
-theorem Dj_history_d.fixed_power_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f r P : M.Domain}
+theoremₛ Dj_history_d.fixed_power_l (Z : M.Models ZF)
+    {D X U α L Q G K V i j a A N c R b B W d S f r P}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
     (ra : M.mem r a) (hP : M.mem P A) (pow : ∀ x, M.mem x P ↔ M.mem x A ∧ M.MemberSubset x r) :
@@ -43,14 +43,14 @@ theorem Dj_history_d.fixed_power_l (Z : M.Models ZF)
     exact ⟨fun ⟨hx, sx⟩ => ⟨(same x sx).mpr hx, sx⟩, fun ⟨hx, sx⟩ => ⟨(same x sx).mp hx, sx⟩⟩
   exact ⟨eq ▸ pp, fun x => eq ▸ eq' x⟩
 
-theorem Dj_iterate_d.subsets_l (Z : M.Models ZF) {D X U i a Y W C : M.Domain}
+theoremₛ Dj_iterate_d.subsets_l (Z) {D X U i a Y W C}
     (p : Dj_iterate_d (ZF.modelsKP Z) D X U i a Y W) (sub : M.MemberSubset C D) :
     M.mem C X ↔ M.mem C Y := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨α, L, Q, G, K, V, c, R, ha, p, si⟩ := p
   have h := (dj_history0_iff_l k).mp p
   have oa := h.diagram.order.ordinal
-  obtain_dep ⟨z, zero⟩ := KP.exists_empty k
+  obtainₛ z, zero := ⟪∅[M]⟫
   have hi := ha.predecessor_mem
   have hz := oa.empty_mem_of_nonempty k ⟨i, hi⟩ zero
   have zi : z = i ∨ M.mem z i :=
@@ -60,12 +60,12 @@ theorem Dj_iterate_d.subsets_l (Z : M.Models ZF) {D X U i a Y W C : M.Domain}
   balance [h.subsets_l]
 
 /-- 对两个可迭代源层，共同临界点界以下的子集在源层中已经按包含关系可比。 -/
-theorem dj_bounded_subsets_compare_l (Z : M.Models ZF) {D X U E Y V : M.Domain}
+theoremₛ dj_bounded_subsets_compare_l (Z) {D X U E Y V}
     (p : Dj_iterable_d (ZF.modelsKP Z) D X U) (q : Dj_iterable_d (ZF.modelsKP Z) E Y V) :
     (∀ C, M.MemberSubset C D → M.MemberSubset C E → M.mem C X → M.mem C Y) ∨
       (∀ C, M.MemberSubset C D → M.MemberSubset C E → M.mem C Y → M.mem C X) := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨o, zero⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ o, zero := ⟪∅[M]⟫
   obtain_dep ⟨δ, X', U', Y', V', _, _, s, t, a⟩ :=
     dj_compare_l Z (Structure.IsOrdinal.of_no_members zero) p q
   rcases a with ⟨_, _, _, _, le, hx, hy, _⟩ | ⟨_, _, _, _, le, hy, hx, _⟩
@@ -73,16 +73,16 @@ theorem dj_bounded_subsets_compare_l (Z : M.Models ZF) {D X U E Y V : M.Domain}
   · exact .inr fun C cd ce cy => (s.subsets_l Z cd).mpr (ja_value_mono_l K le hy hx C ((t.subsets_l Z ce).mp cy))
 
 /-- 给定共同界，收集两份低部幂集迹并实际比较这两个集合。 -/
-theorem dj_lower_powers_l (Z : M.Models ZF) {D X U E Y V r : M.Domain}
-    (p : Dj_iterable_d (ZF.modelsKP Z) D X U) (q : Dj_iterable_d (ZF.modelsKP Z) E Y V)
+theoremₛ dj_lower_powers_l (Z) {D X U E Y V r}
+    (p q)
     (rd : M.MemberSubset r D) (re : M.MemberSubset r E) :
     ∃ A B, (∀ C, M.mem C A ↔ M.MemberSubset C r ∧ M.mem C X) ∧
       (∀ C, M.mem C B ↔ M.MemberSubset C r ∧ M.mem C Y) ∧
       (M.MemberSubset A B ∨ M.MemberSubset B A) := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨P, hp⟩ := ZF.exists_powerSet Z r
-  obtain_dep ⟨A, ha⟩ := KP.intersection_exists_d k P X
-  obtain_dep ⟨B, hb⟩ := KP.intersection_exists_d k P Y
+  obtainₛ P, hp := ⟪𝒫(r)⟫
+  obtainₛ A, ha := ⟪z ∈ P | z ∈ X⟫
+  obtainₛ B, hb := ⟪z ∈ P | z ∈ Y⟫
   have ax C := (ha C).trans (and_congr (hp C) Iff.rfl)
   have by' C := (hb C).trans (and_congr (hp C) Iff.rfl)
   refine ⟨A, B, ax, by', ?_⟩

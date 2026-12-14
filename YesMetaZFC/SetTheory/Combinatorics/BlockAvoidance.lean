@@ -27,7 +27,7 @@ set_predicate Bg_color_d / bg_color_m (ω F e f) in M using I :=
     ¬ Formula.satisfies_orderedPairMem_iff(n, c, f)⟫
 
 /-- 每条在前边在相应列中有一个见证点；不同列的见证点互异。 -/
-theorem bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
+theoremₛ bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
     (hB : Bl_family_d I ω W B) (layout : Bg_layout_d I ω Q B F C)
     (hX : ∀ x, M.mem x X ↔ M.mem x Q ∧ M.mem x e) (small : Bl_width_d I ω B X) :
     ∃ f, Bg_color_d I ω F e f := by
@@ -35,17 +35,13 @@ theorem bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
   let o := hω.isOrdinal K
   obtain ⟨m, hm, bound⟩ := small
   obtain ⟨k, hk, hkω⟩ := hω.1.2 m hm
-  let φ : BinarySchema 2 := {code := closedₛ (bg_edge_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push e
-  have sat i n : φ.denote ρ i n ↔ Bg_edge_d I F e i n := readₛ bg_edge_sat_l I ..
-  obtain ⟨G, _, hG⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ ω
+  obtainₛ G, _rel, hG := ⟪i, n ∈ ω | Bg_edge_d(F, e, i, n)⟫ using I
   obtain ⟨f, hf, proper⟩ := gc_greedy_l I Z hω hm hk (G := G) (by
     intro n hn
-    let ψ : UnarySchema 3 := {code := closedₛ (bg_edge_m (𝒞 := 𝒞) (.bound 3) (.bound 2) .newest (.bound 1))}
-    obtain ⟨A, hA⟩ := ZF.separation_exists_d Z ψ (ρ.push n) n
-    have aa i : M.mem i A ↔ Bg_edge_d I F e i n := by
-      have r : ψ.denote (ρ.push n) i ↔ Bg_edge_d I F e i n := readₛ bg_edge_sat_l I ..
-      exact (hA i).trans ⟨fun h => r.mp h.2, fun h => ⟨h.1, r.mpr h⟩⟩
+    obtainₛ A, hA := ⟪i ∈ n | Bg_edge_d(F, e, i, n)⟫ using I
+    have aa i : M.mem i A ↔ Bg_edge_d I F e i n :=
+      (hA i).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
     obtain ⟨V, hVB, hV⟩ := layout.blocks.1.2.2 n hn
     obtain ⟨T, hT, hTm⟩ := bound V hVB
     let χ : BinarySchema 3 := {code := closedₛ (bg_min_m (𝒞 := 𝒞)
@@ -78,11 +74,11 @@ theorem bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
         ((read j x).mp hj).1.2)
     obtain ⟨_, hg⟩ := hTm
     refine ⟨A, ZF.exists_compositionInjection Z I hAT hg, fun i => (aa i).trans ?_⟩
-    exact ⟨fun h => ⟨h.1, (hG i n).mpr ⟨o.transitive n hn i h.1, hn, (sat i n).mpr h⟩⟩,
-      fun h => (sat i n).mp ((hG i n).mp h.2).2.2⟩)
+    exact ⟨fun h => ⟨h.1, (hG i n).mpr ⟨o.transitive n hn i h.1, hn, h⟩⟩,
+      fun h => ((hG i n).mp h.2).2.2⟩)
   refine ⟨f, k, hkω, hf, fun i n c h hi hn => ?_⟩
   exact proper i n c h.1 ((hG i n).mpr ⟨o.transitive n (hf.input_mem_of_pairMember hn) i h.1,
-    hf.input_mem_of_pairMember hn, (sat i n).mpr h⟩) hi hn
+    hf.input_mem_of_pairMember hn, h⟩) hi hn
 
 set_predicate Bg_fiber_d / bg_fiber_m (f c A) in M using I :=
   ⟪∀ i, i ∈ A ↔ Formula.satisfies_orderedPairMem_iff(i, c, f)⟫
@@ -97,58 +93,48 @@ private set_predicate Bg_family_index_d / bg_family_index_m (D p A) in M using I
   ⟪∃ e c, OrderedPairConvention.Interpretation.satisfies_code_iff(p, e, c) ∧ Bg_class_d(D, e, c, A)⟫
 
 /-- 收集所有颜色类；证书给出从 E×ω 到该族的模型内满射。 -/
-theorem bg_family_l (Z : M.Models ZF) {ω E D P Ω K} (hP : M.IsPowerSetOf P ω)
+theoremₛ bg_family_l (Z) {ω E D P Ω K} (hP : M.IsPowerSetOf P ω)
     (hD : M.IsSetFunctionFromTo I D E K) (hΩ : M.IsCartesianProduct I Ω E ω)
     (hd : ∀ e f, M.PairMember I e f D → ∀ i c, M.PairMember I i c f → M.mem i ω) :
     ∃ H g, M.MemberSubset H P ∧ M.IsSetFunctionFromTo I g Ω H ∧ M.IsSetSurjectiveOnto I g Ω H ∧
       ∀ e f c, M.PairMember I e f D → M.mem c ω → ∃ A, M.mem A H ∧ Bg_fiber_d I f c A := by
-  let φ : UnarySchema 3 := {code := closedₛ (bg_family_m (𝒞 := 𝒞)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push E).push D
-  obtain ⟨H, hH⟩ := ZF.separation_exists_d Z φ ρ P
-  have hh A : M.mem A H ↔ M.mem A P ∧ Bg_family_d I ω E D A :=
-    (hH A).trans (and_congr_right fun _ => by exact readₛ bg_family_sat_l I ..)
+  obtainₛ H, hh := ⟪A ∈ P | Bg_family_d(ω, E, D, A)⟫ using I
   have fiber f c (h : ∀ i, M.PairMember I i c f → M.mem i ω) : ∃ A, Bg_fiber_d I f c A := by
-    let θ : UnarySchema 2 := {code := closedₛ (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))}
-    let η := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push c
-    have sat i : θ.denote η i ↔ M.PairMember I i c f := readₛ Formula.satisfies_orderedPairMem_iff I ..
-    obtain ⟨A, hA⟩ := ZF.separation_exists_d Z θ η ω
-    exact ⟨A, fun i => (hA i).trans ⟨fun h => sat i |>.mp h.2, fun hx => ⟨h i hx, (sat i).mpr hx⟩⟩⟩
-  let ψ : BinarySchema 1 := {code := closedₛ (bg_family_index_m (𝒞 := 𝒞)
-    (.bound 2) (.bound 1) .newest)}
-  let η : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-  have sat p A : ψ.denote η p A ↔ Bg_family_index_d I D p A :=
-    readₛ bg_family_index_sat_l I ..
-  obtain ⟨g, hg, map⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := Ω) (target := H) (by
+    obtainₛ A, hA := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
+    exact ⟨A, fun i => (hA i).trans ⟨And.right, fun hx => ⟨h i hx, hx⟩⟩⟩
+  obtainₛ g, hg, map := ⟪p ∈ Ω ↦ A ∈ H | Bg_family_index_d(D, p, A)⟫ using I
+  case total =>
     intro p hp
     obtain ⟨e, he, c, hcw, hp⟩ := (hΩ p).mp hp
     obtain ⟨f, _, hf⟩ := hD.2.2 e he
     obtain ⟨A, hA⟩ := fiber f c (fun i h => hd e f hf i c h)
-    exact ⟨A, (sat p A).mpr ⟨e, c, hp, f, hf, hA⟩⟩) (by
+    exact ⟨A, ⟨e, c, hp, f, hf, hA⟩⟩
+  case unique =>
     intro p _ A B hA hB
-    obtain ⟨e, c, hp, f, hf, hA⟩ := (sat p A).mp hA
-    obtain ⟨e', c', hp', g, hg, hB⟩ := (sat p B).mp hB
+    obtain ⟨e, c, hp, f, hf, hA⟩ := hA
+    obtain ⟨e', c', hp', g, hg, hB⟩ := hB
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     have e := hD.1.2 _ f g hf hg
     subst g
-    exact Z.1.eq_of_same_members A B (fun i => (hA i).trans (hB i).symm)) (by
+    exact Z.1.eq_of_same_members A B (fun i => (hA i).trans (hB i).symm)
+  case bound =>
     intro p A hp h
-    obtain ⟨e, c, hp', f, hf, hA⟩ := (sat p A).mp h
+    obtain ⟨e, c, hp', f, hf, hA⟩ := h
     obtain ⟨e', he', c', hc', hp⟩ := (hΩ p).mp hp
     obtain ⟨rfl, rfl⟩ := I.injective hp' hp
     exact (hh A).mpr ⟨(hP A).mpr (fun i hi => hd e f hf i c ((hA i).mp hi)),
-      e, he', c, hc', f, hf, hA⟩)
+      e, he', c, hc', f, hf, hA⟩
   refine ⟨H, g, fun A hA => ((hh A).mp hA).1, hg, fun A hA => ?_, fun e f c hf hc => ?_⟩
   · obtain ⟨_, e, he, c, hc, f, hf, h⟩ := (hh A).mp hA
     obtain ⟨p, hp⟩ := I.total e c
     have hpΩ := (hΩ p).mpr ⟨e, he, c, hc, hp⟩
-    exact ⟨p, hpΩ, (map p A).mpr ⟨hpΩ, (sat p A).mpr ⟨e, c, hp, f, hf, h⟩⟩⟩
+    exact ⟨p, hpΩ, (map p A).mpr ⟨hpΩ, ⟨e, c, hp, f, hf, h⟩⟩⟩
   · obtain ⟨A, hA⟩ := fiber f c (fun i h => hd e f hf i c h)
     exact ⟨A, (hh A).mpr ⟨(hP A).mpr (fun i hi => hd e f hf i c ((hA i).mp hi)),
       e, hD.input_mem_of_pairMember hf, c, hc, f, hf, hA⟩, hA⟩
 
 /-- 未被有限染色的任何颜色类分裂的无限集，最终落在其中一个类内。 -/
-theorem bg_mono_l (Z : M.Models ZF) {ω S k f} (hω : M.IsOmega ω)
+theoremₛ bg_mono_l (Z) {ω S k f} (hω)
     (hS : M.MemberSubset S ω) (inf : ¬ Finite_d I ω S) (hk : M.mem k ω)
     (hf : M.IsSetFunctionFromTo I f ω k)
     (unsplit : ∀ c A, M.mem c k → Bg_fiber_d I f c A → ¬ Sp_split_d I ω S A) :
@@ -156,25 +142,18 @@ theorem bg_mono_l (Z : M.Models ZF) {ω S k f} (hω : M.IsOmega ω)
   let K := ZF.modelsKP Z
   apply Classical.byContradiction
   intro no
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet Z ω
-  let θ : UnarySchema 2 := {code := closedₛ (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))}
+  obtainₛ P, hP := ⟪𝒫(ω)⟫
   let η : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   have fiber c : ∃ A, Bg_fiber_d I f c A := by
-    have sat i : θ.denote (η.push c) i ↔ M.PairMember I i c f := readₛ Formula.satisfies_orderedPairMem_iff I ..
-    obtain ⟨A, hA⟩ := ZF.separation_exists_d Z θ (η.push c) ω
-    exact ⟨A, fun i => (hA i).trans ⟨fun h => (sat i).mp h.2, fun h => ⟨hf.input_mem_of_pairMember h, (sat i).mpr h⟩⟩⟩
+    obtainₛ A, hA := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
+    exact ⟨A, fun i => (hA i).trans ⟨fun h => h.2, fun h => ⟨hf.input_mem_of_pairMember h, h⟩⟩⟩
   let φ : BinarySchema 1 := {code := closedₛ (bg_fiber_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   have read c A : φ.denote η c A ↔ Bg_fiber_d I f c A := readₛ bg_fiber_sat_l I ..
-  let ψ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 1)
-    (bg_fiber_m (𝒞 := 𝒞) (.bound 3) .newest (.bound 1)))}
-  obtain ⟨H, hH⟩ := ZF.separation_exists_d Z ψ (η.push k) P
+  obtainₛ H, hH := ⟪A ∈ P | ∃ c ∈ k, Bg_fiber_d(f, c, A)⟫ using I
   have hh A : M.mem A H ↔ ∃ c, M.mem c k ∧ Bg_fiber_d I f c A := by
-    have r : ψ.denote (η.push k) A ↔ ∃ c, M.mem c k ∧ Bg_fiber_d I f c A := by
-      simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, bg_fiber_sat_l I]
-      rfl
-    exact (hH A).trans ⟨fun h => r.mp h.2, fun h => ⟨(hP A).mpr (fun i hi => by
+    exact (hH A).trans ⟨And.right, fun h => ⟨(hP A).mpr (fun i hi => by
       obtain ⟨c, _, h⟩ := h
-      exact hf.input_mem_of_pairMember ((h i).mp hi)), r.mpr h⟩⟩
+      exact hf.input_mem_of_pairMember ((h i).mp hi)), h⟩⟩
   have hfin := ZF.finite_defined_image_l I Z hω
     (⟨k, hk, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ : Finite_d I ω k) φ η
     (fun c _ => (fiber c).imp fun A h => (read c A).mpr h)
@@ -201,8 +180,7 @@ private set_predicate Bg_hop_d / bg_hop_m (S i k) in M :=
   ⟪∃ j, Bg_next_d(S, i, j) ∧ Bg_next_d(S, j, k)⟫
 
 /-- 在未分裂集合中，每次跨两步；左端列具有实际的共尾递增枚举。 -/
-private theorem bg_pair_l (Z : M.Models ZFC) {ω S} (hω : M.IsOmega ω)
-    (hS : M.MemberSubset S ω) (inf : ¬ Finite_d I ω S) :
+private theoremₛ bg_pair_l (Z : M.Models ZFC) .. (hω hS inf) :
     ∃ H, M.IsSetFunctionFromTo I H ω S ∧ ∀ b, M.mem b ω →
       ∃ l i, M.PairMember I l i H ∧ ¬ M.mem i b := by
   let z := ZFC.models_zf_l Z
@@ -246,9 +224,8 @@ private set_predicate Bg_select_d / bg_select_m (F H S x) in M using I :=
   ⟪∃ l i j, Formula.satisfies_orderedPairMem_iff(l, i, H) ∧ Bg_next_d(S, i, j) ∧ Bg_point_d(F, j, i, x)⟫
 
 /-- 引理 4.2：先对每个窄迹贪心染色，再从共同未分裂集的成对坐标取整列包。 -/
-theorem bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hκ : M.IsCardinal I κ) (hs : Sp_s_d I ω P κ)
-    (ha : M.mem a κ) (hE : M.CardinalLessOrEqual I E a) (hB : Bl_family_d I ω W B)
+theoremₛ bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω hP) (hκ : M.IsCardinal I κ) (hs : Sp_s_d I ω P κ)
+    (ha : M.mem a κ) (hE : M.CardinalLessOrEqual I E a) (hB)
     (hQ : M.MemberSubset Q W) (wide : ¬ Bl_width_d I ω B Q)
     (narrow : ∀ e, M.mem e E → ∃ X, Bl_width_d I ω B X ∧ ∀ x, M.mem x X ↔ M.mem x Q ∧ M.mem x e) :
     ∃ r, M.MemberSubset r Q ∧ ¬ Bl_width_d I ω B r ∧ ∀ e, M.mem e E → Fe_orth_d I ω r e := by
@@ -265,7 +242,7 @@ theorem bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω : M.IsOme
     obtain ⟨X, small, hX⟩ := narrow e he
     exact (bg_color_l I z hω hB layout hX small).imp fun f h => (sat e f).mpr h)
   have color e f (hf : M.PairMember I e f D) := (sat e f).mp (d e f hf)
-  obtain ⟨Ω, hΩ⟩ := ZF.exists_cartesianProduct z I E ω
+  obtainₛ Ω, hΩ := ⟪E × ω⟫ using I
   obtain ⟨H, g, HP, hg, onto, fibers⟩ := bg_family_l I z hP hD hΩ (by
     intro e f hf i c hic
     obtain ⟨k, _, f, _⟩ := color e f hf
@@ -278,12 +255,7 @@ theorem bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω : M.IsOme
     (ZF.infinite_product_l I z hω νinf (ZF.exists_compositionInjection z I fE fν) νinf.2 hΩ) hg onto
   obtain ⟨S, hS, inf, unsplit⟩ := sp_small_unsplit_l I hs hν HP small
   obtain ⟨L, hL, cofinal⟩ := bg_pair_l I Z hω hS inf
-  let ψ : UnarySchema 3 := {code := closedₛ (bg_select_m (𝒞 := 𝒞)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let η := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push L).push S
-  obtain ⟨r, hr⟩ := ZF.separation_exists_d z ψ η Q
-  have rr x : M.mem x r ↔ M.mem x Q ∧ Bg_select_d I F L S x :=
-    (hr x).trans (and_congr_right fun _ => by exact readₛ bg_select_sat_l I ..)
+  obtainₛ r, rr := ⟪x ∈ Q | Bg_select_d(F, L, S, x)⟫ using I
   refine ⟨r, fun x hx => ((rr x).mp hx).1, ?_, ?_⟩
   · rintro ⟨n, hn, bound⟩
     obtain ⟨l, i, hli, hin⟩ := cofinal n hn
@@ -298,7 +270,7 @@ theorem bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω : M.IsOme
     obtain ⟨T, hT, tt⟩ := bg_cell_l I z layout hV hj.2.1
     obtain ⟨U, hU, _, hu⟩ := bound V hVB
     obtain ⟨_, g⟩ := hT
-    obtain ⟨_, hTU⟩ := ZF.exists_inclusionInjection z I (fun x hx => by
+    obtainₛ _, hTU := ⟪T ↪ U⟫ using I via (fun x hx => by
       have p := (tt x).mp hx
       have info := bg_point_read_l I layout hV p
       exact (hU x).mpr ⟨(rr x).mpr ⟨info.1, l, i, j, hli, hj, p⟩, info.2.1⟩)
@@ -312,7 +284,7 @@ theorem bl_bounded_avoid_l (Z : M.Models ZFC) {ω W B Q E P κ a} (hω : M.IsOme
       obtain ⟨T, hT, ht⟩ := fibers e f c hf (hω.transitive K k hk c hc)
       have eq := z.1.eq_of_same_members A T fun i => (hA i).trans (ht i).symm
       exact eq.symm ▸ unsplit T hT)
-    obtain ⟨T, hT⟩ := KP.intersection_exists_d K U ω
+    obtainₛ T, hT := ⟪z ∈ U | z ∈ ω⟫
     have fin := ZF.finite_subset_l I z hU (fun x hx => ((hT x).mp hx).1)
     obtain ⟨b, hb, bound⟩ := (fe_fin_iff_bound_l I z hω (fun x hx => ((hT x).mp hx).2)).mp fin
     obtain ⟨s, hs⟩ := bg_next_l I z hω hS inf b hb

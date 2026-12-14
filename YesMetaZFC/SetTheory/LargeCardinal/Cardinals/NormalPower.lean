@@ -14,18 +14,15 @@ set_predicate Nm_pow_value_d / nm_pow_value_m (n U A) in M using I, Z.1 :=
 set_predicate Nm_power_d / nm_power_m (n D U W) in M using Z :=
   ⟪∀ A, A ∈ W ↔ A ⊆ D ∧ Nm_pow_value_d(n,U,A)⟫
 
-theorem nm_power_exists_l {n D U : M.Domain} : ∃ W, Nm_power_d Z n D U W := by
-  let ρ : Env M 2 := ⟨Fin.cases n (fun _ => U),fun _ => D⟩
-  let φ : UnarySchema 2 := {code := closedₛ nm_pow_value_m (.bound 1) (.bound 2) .newest}
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z D
-  obtain_dep ⟨W,sep⟩ := ZF.separation_exists_d Z φ ρ P
-  exact ⟨W,fun A => (sep A).trans (and_congr (pow A) (readₛ nm_pow_value_sat_l Z ..))⟩
+theoremₛ nm_power_exists_l {n D U} : ∃ W, Nm_power_d Z n D U W := by
+  obtainₛ W, sep := ⟪A ∈ 𝒫(D) | Nm_pow_value_d(n, U, A)⟫
+  exact ⟨W, sep⟩
 
-theorem Nm_power_d.unique_l {n D U W V : M.Domain} (h : Nm_power_d Z n D U W) (g : Nm_power_d Z n D U V) : W = V :=
+theoremₛ Nm_power_d.unique_l {n D U W V} (h : Nm_power_d Z n D U W) (g : Nm_power_d Z n D U V) : W = V :=
   Z.1.eq_of_same_members W V (fun A => (h A).trans (g A).symm)
 
 /-- 齐性成员定义给出同一正规有限幂的实际极大滤子。 -/
-theorem nm_power_ultra_l {ω κ U n D W : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
+theoremₛ nm_power_ultra_l {ω κ U n D W} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     (wκ : M.mem ω κ) (measure : Nm_measure_d κ U) (hn : M.mem n ω)
     (full : ∀ s, M.mem s D ↔ Fn0_d n κ s) (pow : Nm_power_d Z n D U W) : FilterZF.Maximal_d D W := by
   let kp := ZF.modelsKP Z
@@ -38,7 +35,7 @@ theorem nm_power_ultra_l {ω κ U n D W : M.Domain} (hw : M.IsOmega ω) (hκ : M
       obtain_dep ⟨ad,H,hH,p⟩ := (pow A).mp hA
       obtain_dep ⟨_,J,hJ,q⟩ := (pow B).mp hB
       obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
-      obtain_dep ⟨C,hC⟩ := KP.intersection_exists_d kp A B
+      obtainₛ C, hC := ⟪z ∈ A | z ∈ B⟫
       exact ⟨C,(pow C).mpr ⟨fun s hs => ad s ((hC s).mp hs).1,K,hK,fun s hs hi =>
         (hC s).mpr ⟨p s (hs.mono_target_l kh) hi,q s (hs.mono_target_l kj) hi⟩⟩,
         fun s hs => ((hC s).mp hs).1,fun s hs => ((hC s).mp hs).2⟩
@@ -54,9 +51,8 @@ theorem nm_power_ultra_l {ω κ U n D W : M.Domain} (hw : M.IsOmega ω) (hκ : M
         ⟨(full s).mpr (hs.mono_target_l (measure.ultra.1.1 H hH)),neg s hs hi⟩⟩)
 
 /-- 可数个有限幂大集的齐性见证可同时取在原测度的一次可数交内。 -/
-theorem nm_power_cc_l (hZFC : M.Models ZFC) {ω κ U n D W : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
-    (hn : M.mem n ω) (full : ∀ s, M.mem s D ↔ Fn0_d n κ s) (pow : Nm_power_d Z n D U W) :
+theoremₛ nm_power_cc_l (hZFC : M.Models ZFC) ..
+    (hw hκ wκ measure hn full pow) :
     FilterZF.Cc_d ω D W := by
   let kp := ZF.modelsKP Z
   intro f ff
@@ -82,9 +78,8 @@ theorem nm_power_cc_l (hZFC : M.Models ZFC) {ω κ U n D W : M.Domain}
 
 /-- 按任意内部递增坐标图投影，有限幂超滤精确保留旧坐标上的测度。
 返回原函数空间间的实际投影，可直接供约化幂的初等提升使用。 -/
-theorem nm_power_project_l {ω κ U m n q D E P Q V W : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
-    (hm : M.mem m ω) (hn : M.mem n ω)
+theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
+    (hm : M.mem m ω) (hn)
     (fq : Fn0_d m n q) (iq : M.IsIncreasingOrdinalSequence I q m)
     (hd : ∀ s, M.mem s D ↔ Fn0_d m κ s) (he : ∀ s, M.mem s E ↔ Fn0_d n κ s)
     (hp : M.IsPowerSetOf P D) (hq : M.IsPowerSetOf Q E)
@@ -114,14 +109,7 @@ theorem nm_power_project_l {ω κ U m n q D E P Q V W : M.Domain} (hw : M.IsOmeg
       (iq.2 i hi j hj ij c d ic jd)]
   refine ⟨t,ft,read,ft,?_⟩
   intro A hA
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => t),fun _ => A⟩
-  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ E
-  have pull : FilterZF.Pull_d E t A B := by
-    intro z
-    refine (sep z).trans (and_congr_right fun _ => ?_)
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-    rfl
+  obtainₛ B, pull := ⟪z ∈ E | ∃ y ∈ A, rd_entry0_sat_l(z, y, t)⟫
   have bh := fun z hz => ((pull z).mp hz).1
   refine ⟨B,(hq B).mpr bh,pull,?_⟩
   constructor
@@ -144,10 +132,10 @@ theorem nm_power_project_l {ω κ U m n q D E P Q V W : M.Domain} (hw : M.IsOmeg
     exact (pull s).mpr ⟨sE,r,pos r fr ri,sr⟩
 
 /-- 单坐标上的实际超滤由原测度沿单元组双射送出。 -/
-theorem nm_power_one_l {κ U o n D P Q W : M.Domain} (hκ : M.IsOrdinal κ)
+theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
     (empty : ∀ i, ¬ M.mem i o) (one : M.SuccessorOf n o) (u : FilterZF.Maximal_d (ℳ := M) κ U)
     (hd : ∀ s, M.mem s D ↔ Fn0_d n κ s) (hp : M.IsPowerSetOf P κ) (hq : M.IsPowerSetOf Q D)
-    (pow : Nm_power_d Z n D U W) :
+    (pow) :
     ∃ t, M.IsSetBijectionFromTo I t D κ ∧ (∀ s a, Rd_entry_d s a t ↔ M.mem s D ∧ Rd_entry_d o a s) ∧
       FilterZF.Push_d κ D P Q U W t := by
   let kp := ZF.modelsKP Z
@@ -157,7 +145,7 @@ theorem nm_power_one_l {κ U o n D P Q W : M.Domain} (hκ : M.IsOrdinal κ)
     · exact Z.1.eq_of_same_members i o h
   have tuple {H a} (hH : M.MemberSubset H κ) (ha : M.mem a H) :
       ∃ s, M.mem s D ∧ Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n ∧ Rd_entry_d o a s := by
-    obtain_dep ⟨s,fs,read⟩ := ZF.exists_constantFunction Z I (source := n) ha
+    obtainₛ s, fs, read := ⟪n ↦ a⟫ using I via ha
     refine ⟨s,(hd s).mpr (fn0_of_function_l kp (fs.mono_target_l I hH)),fn0_of_function_l kp fs,
       ⟨⟨⟨KP.successor_isOrdinal kp (Structure.IsOrdinal.of_no_members empty) one,fs.1,fs.2.1⟩,?_⟩,?_⟩,
       (read o a).mpr ⟨one.predecessor_mem,rfl⟩⟩
@@ -165,14 +153,10 @@ theorem nm_power_one_l {κ U o n D P Q W : M.Domain} (hκ : M.IsOrdinal κ)
       exact ((read i x).mp ix).2.symm ▸ hκ.mem (hH a ha)
     · intro i hi j hj ij
       exact (empty o (by simpa only [single i hi,single j hj] using ij)).elim
-  let ρ : Env M 1 := ⟨fun _ => o,fun _ => o⟩
-  let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 1)}
-  have sat s a : φ.denote ρ s a ↔ Rd_entry_d o a s := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨t,ft,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := κ)
-    (fun s hs => ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => (sat s a).mpr h.2)
-    (fun s hs a b ha hb => (fn0_function_l kp ((hd s).mp hs)).1.2 o a b ((sat s a).mp ha) ((sat s b).mp hb))
-    (fun s a hs ha => (fn0_function_l kp ((hd s).mp hs)).output_mem_of_pairMember ((sat s a).mp ha))
-  have table s a := (graph s a).trans (and_congr_right fun _ => sat s a)
+  obtainₛ t, ft, table := ⟪s ∈ D ↦ a ∈ κ | Rd_entry_d(o, a, s)⟫ using I
+  case total => exact fun s hs => ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => h.2
+  case unique => exact fun s hs a b ha hb => (fn0_function_l kp ((hd s).mp hs)).1.2 o a b ha hb
+  case bound => exact fun s a hs ha => (fn0_function_l kp ((hd s).mp hs)).output_mem_of_pairMember ha
   refine ⟨t,⟨⟨ft,?_⟩,?_⟩,table,fn0_of_function_l kp ft,?_⟩
   · intro s r a sa ra
     obtain_dep ⟨hs,so⟩ := (table s a).mp sa
@@ -193,14 +177,7 @@ theorem nm_power_one_l {κ U o n D P Q W : M.Domain} (hκ : M.IsOrdinal κ)
     obtain_dep ⟨s,hs,_,_,sa⟩ := tuple (fun _ h => h) ha
     exact ⟨s,hs,(table s a).mpr ⟨hs,sa⟩⟩
   · intro A hA
-    let η : Env M 2 := ⟨Fin.cases A (fun _ => t),fun _ => A⟩
-    let ψ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
-    obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z ψ η D
-    have pull : FilterZF.Pull_d D t A B := by
-      intro s
-      refine (sep s).trans (and_congr_right fun _ => ?_)
-      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-      rfl
+    obtainₛ B, pull := ⟪s ∈ D | ∃ y ∈ A, rd_entry0_sat_l(s, y, t)⟫
     have bd s hs := ((pull s).mp hs).1
     refine ⟨B,(hq B).mpr bd,pull,?_⟩
     constructor

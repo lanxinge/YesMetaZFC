@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 无最大元的内部可数序数集合有实际 ω 共尾列，全部值仍取在原集合中。 -/
-theorem cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega ω)
+theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega ω)
     (hβ : M.IsOrdinal β) (hAβ : M.MemberSubset A β) (hA : M.CardinalLessOrEqual I A ω)
     (ha : M.mem a A) (hn : ∀ x, M.mem x A → ∃ y, M.mem y A ∧ M.mem x y) :
     ∃ γ F, M.IsCofinalSubset A γ ∧ M.MemberSubset γ β ∧ M.IsSetFunctionFromTo I F ω A ∧
@@ -71,29 +71,30 @@ theorem cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega �
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, pred_sat_l M, he]
     rfl
-  have least i (hi : M.mem i ω) : ∃ y, ψ.denote ρ i y := by
+  obtainₛ F, hF, hf := ⟪i ∈ ω ↦ y ∈ A | hψ(i, y)⟫ using I
+  case total =>
+    intro i hi
     obtain ⟨C, hC⟩ := separation_exists_d hZF θ (ρ.push i) A
     obtain ⟨y, hy⟩ := total i hi
     obtain_dep ⟨z, hz, hmin⟩ := hβ.wellOrder.least C (fun x hx => hAβ x ((hC x).mp hx).1)
       ⟨y, (hC y).mpr ⟨((hθ i y).mp hy).1, hy⟩⟩
-    refine ⟨z, (hψ i z).mpr ⟨((hC z).mp hz).2, fun x hx => ?_⟩⟩
+    refine ⟨z, ⟨((hC z).mp hz).2, fun x hx => ?_⟩⟩
     rcases hmin x ((hC x).mpr ⟨((hθ i x).mp hx).1, hx⟩) with he | hzx
     · exact fun t ht => (he t).mp ht
     · exact (hβ.mem (hAβ x ((hθ i x).mp hx).1)).transitive.memberSubset hzx
-  obtain_dep ⟨F, hF, hf⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ least (by
+  case unique =>
     intro i _ x y hx hy
-    obtain ⟨hx, hmin⟩ := (hψ i x).mp hx
-    obtain ⟨hy, hmin'⟩ := (hψ i y).mp hy
-    exact hZF.1.eq_of_same_members x y (fun t => ⟨hmin y hy t, hmin' x hx t⟩))
-    (fun i y _ hy => ((hθ i y).mp ((hψ i y).mp hy).1).1)
-  have bound {i x} (hix : M.PairMember I i x F) := (hθ i x).mp ((hψ i x).mp ((hf i x).mp hix).2).1
+    obtain ⟨hx, hmin⟩ := hx
+    obtain ⟨hy, hmin'⟩ := hy
+    exact hZF.1.eq_of_same_members x y (fun t => ⟨hmin y hy t, hmin' x hx t⟩)
+  have bound {i x} (hix : M.PairMember I i x F) := (hθ i x).mp (((hf i x).mp hix).2).1
   have inc : Cc_increasing_d I F := by
     intro i j x y hij hix hjy
     have hiy : θ.denote (ρ.push i) y := (hθ i y).mpr
       ⟨(bound hjy).1, (bound hjy).2.1, fun k hk z hkz => (bound hjy).2.2 k
         (((hω.isOrdinal (ZF.modelsKP hZF)).mem (hF.input_mem_of_pairMember hjy)).transitive i hij k hk) z hkz⟩
-    exact ((hψ i x).mp ((hf i x).mp hix).2).2 y hiy
-  obtain ⟨γ, hγ⟩ := KP.exists_union (modelsKP hZF) A
+    exact (((hf i x).mp hix).2).2 y hiy
+  obtainₛ γ, hγ := ⟪⋃A⟫
   have hγo := Structure.IsOrdinal.of_union (modelsKP hZF) hγ (fun x hx => hβ.mem (hAβ x hx))
   have hAγ x (hx : M.mem x A) : M.mem x γ := by
     obtain_dep ⟨y, hy, hxy⟩ := hn x hx
@@ -110,7 +111,7 @@ theorem cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega �
       ((bound hjz).2.2 i hij.predecessor_mem y (hgr y i hyi)) x hxy⟩
   have ord : M.IsOrdinalValuedSequence I F ω := ⟨⟨hω.isOrdinal (ZF.modelsKP hZF), hF.1, hF.2.1⟩,
     fun _ _ x hx => hβ.mem (hAβ x (hF.output_mem_of_pairMember hx))⟩
-  obtain ⟨J, hJ⟩ := exists_range_of_setFunction hZF I hF.1 hF.2.1
+  obtainₛ J, hJ := ⟪ranₛ(F)⟫
   have lim : M.IsUnionOf γ J := by
     intro x
     constructor

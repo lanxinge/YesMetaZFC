@@ -11,11 +11,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem small_enumeration_l (hZF : M.Models ZF) {δ X ξ : M.Domain} (hδ : M.IsCardinal I δ)
+theoremₛ small_enumeration_l (hZF : M.Models ZF) {δ X ξ} (hδ : M.IsCardinal I δ)
     (hξ : M.mem ξ δ) (hX : M.CardinalLessOrEqual I X ξ) : ∃ μ g,
       M.mem μ δ ∧ M.IsCardinal I μ ∧ M.IsSetBijectionFromTo I g μ X := by
   obtain ⟨f, hf⟩ := hX
-  obtain ⟨S, hs⟩ := exists_range_of_setFunction hZF I hf.1.1 hf.1.2.1
+  obtainₛ S, hs := ⟪ranₛ(f)⟫
   have sub : M.MemberSubset S ξ := fun y hy => ((hs y).mp hy).elim fun _ hx => hf.1.output_mem_of_pairMember hx
   have bij : M.IsSetBijectionFromTo I f X S := ⟨⟨⟨hf.1.1, hf.1.2.1, fun x hx =>
     (hf.1.2.2 x hx).imp fun y hy => ⟨(hs y).mpr ⟨x, hy.2⟩, hy.2⟩⟩, hf.2⟩,
@@ -30,20 +30,20 @@ theorem small_enumeration_l (hZF : M.Models ZF) {δ X ξ : M.Domain} (hδ : M.Is
     rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1.1 (hδ.1.mem hξ) with same | hμξ | hξμ
     · exact same.symm ▸ hξ
     · balance [hδ.1.transitive]
-    · obtain ⟨k, hk⟩ := exists_inclusionInjection hZF I (hμ.1.1.transitive ξ hξμ)
+    · obtainₛ k, hk := ⟪ξ ↪ μ⟫ using I via (hμ.1.1.transitive ξ hξμ)
       exact (hμ.1.2 ξ hξμ (equinumerous_of_cardinalLessOrEqual hZF I ⟨k, hk⟩ μξ)).elim
   exact ⟨μ, g, bound, hμ.1, hg⟩
 
-theorem enumeration_minimal_l (hZF : M.Models ZF) {μ X g ν f : M.Domain}
+theoremₛ enumeration_minimal_l (hZF) {μ X g ν f}
     (hμ : M.IsCardinal I μ) (hg : M.IsSetBijectionFromTo I g μ X) (hν : M.IsOrdinal ν)
     (hf : M.IsSetFunctionFromTo I f ν X) (onto : M.IsSetSurjectiveOnto I f ν X) : M.MemberSubset μ ν := by
-  obtain ⟨id, hid⟩ := exists_identityBijection hZF I ν
+  obtainₛ id, hid := ⟪idₛ(ν)⟫ using I
   obtain ⟨k, hk⟩ := ordinal_image_bound_l I hZF hν ⟨id, hid.1⟩ hf onto
   have μν := exists_compositionInjection hZF I hg.1 hk
   rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1 hν with same | hμν | hνμ
   · exact (same ▸ fun _ h => h)
   · exact hν.transitive μ hμν
-  · obtain ⟨e, he⟩ := exists_inclusionInjection hZF I (hμ.1.transitive ν hνμ)
+  · obtainₛ e, he := ⟪ν ↪ μ⟫ using I via (hμ.1.transitive ν hνμ)
     exact (hμ.2 ν hνμ (equinumerous_of_cardinalLessOrEqual hZF I ⟨e, he⟩ μν)).elim
 
 end YesMetaZFC.SetTheory.ZF

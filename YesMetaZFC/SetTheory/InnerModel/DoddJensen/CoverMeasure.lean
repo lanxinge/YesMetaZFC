@@ -18,7 +18,7 @@ variable {ω μ δ κ B j U : M.Domain} {Φ : List Lr_formula}
   (hw : M.IsOmega ω) (h : Dj_hull_map_d k ω μ δ κ B j Φ)
 include hw h
 
-theorem Dj_hull_map_d.regressive_l {A f : M.Domain} (u : Ed_filter_d I j κ κ U)
+theoremₛ Dj_hull_map_d.regressive_l {A f} (u : Ed_filter_d I j κ κ U)
     (au : M.mem A U) (fb : M.mem f B) (old : ∀ i, M.mem i A → ∃ y, M.mem y i ∧ Rd_entry_d i y f) :
     ∃ y V, M.mem y κ ∧ M.mem V U ∧ ∀ i, M.mem i V → Rd_entry_d i y f := by
   have g := h.toLr_map_d
@@ -42,7 +42,7 @@ theorem Dj_hull_map_d.regressive_l {A f : M.Domain} (u : Ed_filter_d I j κ κ U
     (Fin.cases (h.fixed y yk) (fun _ => ff))
   exact ⟨y, V, yk, large.mpr ((read F y κ).mpr ky), fun i iv => (read f y i).mp ((spec i).mp iv).2⟩
 
-theorem Dj_hull_map_d.tails_l (u : Ed_filter_d I j κ κ U) (x : M.Domain) (xk : M.mem x κ) :
+theoremₛ Dj_hull_map_d.tails_l (u) (x : M.Domain) (xk : M.mem x κ) :
     ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i := by
   let η : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   let φ : Delta0UnarySchema 1 := { code := closedₛ .mem (.bound 1) .newest, delta0 := deltaₛ .mem .. }
@@ -50,7 +50,7 @@ theorem Dj_hull_map_d.tails_l (u : Ed_filter_d I j κ κ U) (x : M.Domain) (xk :
   obtain_dep ⟨A, _, cut, big⟩ := h.toLr_map_d.derived_l Z hw h.move h.upper u φ η η (fun _ => h.fixed x xk)
   exact ⟨A, by balance [big.mpr] , fun i hi => (read i).mp ((cut i).mp hi).2⟩
 
-theorem Dj_hull_map_d.measure_l :
+theoremₛ Dj_hull_map_d.measure_l :
     ∃ U, Ed_filter_d I j κ κ U ∧ Sf_ultra_d B κ U := by
   have g := h.toLr_map_d
   obtain_dep ⟨_, _, tv, emb⟩ := g.unmarked_l Z
@@ -59,7 +59,7 @@ theorem Dj_hull_map_d.measure_l :
   exact ⟨U, u, ultra.source_l field⟩
 
 /-- 只检验 Y 内 κ 的子集与 κ 上的二元关系，无需把整个 Y 放进小壳。 -/
-theorem Dj_hull_map_d.stage_l {Y Q : M.Domain} (u : Ed_filter_d I j κ κ U)
+theoremₛ Dj_hull_map_d.stage_l {Y Q} (u)
     (ly : Ra_level_d U Y) (ky : M.mem κ Y) (sq : M.IsCartesianProduct I Q κ κ)
     (has : ∀ x, M.mem x Y → (M.MemberSubset x κ ∨ M.MemberSubset x Q) → M.mem x B) :
     Dj_stage_d κ Y U := by

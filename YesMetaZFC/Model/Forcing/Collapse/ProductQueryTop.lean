@@ -21,7 +21,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rn_d.product_value_l {ω A P R W n C S b r : M.Domain}
+theoremₛ Rn_d.product_value_l {ω A P R W n C S b r : M.Domain}
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     (stage : Fp_stage_d hZF ω A n C S b) (hn : M.mem n ω) (name : Rn_d I C S b ω r)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -57,12 +57,10 @@ theorem Rn_d.product_value_l {ω A P R W n C S b r : M.Domain}
     have eq : e y = x := qval_unique_l (keep y τ vy) vx
     exact eB ▸ (ef B x).mpr ⟨y,(reals y).mpr ((function y).mpr (eq.symm ▸ fn)),eq⟩
 
-theorem Rp_part_d.monotone_l {ω A P R W n m r s : M.Domain}
-    (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
-    (hn : M.mem n ω) (hm : M.mem m ω) (sub : M.MemberSubset n m)
+theoremₛ Rp_part_d.monotone_l {ω A P R W n m r s : M.Domain}
+    (hw fa product hn) (hm : M.mem m ω) (sub : M.MemberSubset n m)
     (left : Rp_part_d hZF ω A n r) (right : Rp_part_d hZF ω A m s)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
-    (j : M.Domain → (extension_l M hZF P R P G).Domain) (ground : ∀ a, Gval_d M P R P G a (j a))
+    {G : M.Domain → Prop} (generic j ground)
     {Y Z : (extension_l M hZF P R P G).Domain}
     (vy : Qval_d M P R P G r Y) (vz : Qval_d M P R P G s Z) : ∀ x, x ∈ Y → x ∈ Z := by
   obtain_dep ⟨C,S,b,stage,rn⟩ := left
@@ -86,7 +84,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_name_d.stages_l {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.stages_l {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -134,7 +132,7 @@ theorem Rp_name_d.stages_l {ω A P R W r : M.Domain}
     balance [qval_unique_l]
   have function : E.IsSetFunction (kp_pair_l (ZF.modelsKP hE)) F := ⟨rel,unique⟩
   have domain : E.IsDomainOf (kp_pair_l (ZF.modelsKP hE)) (j ω) F := fun a => ⟨total a,fun ⟨Y,ay⟩ => bound a Y ay⟩
-  obtain_dep ⟨V,range⟩ := ZF.exists_range_of_setFunction hE (kp_pair_l (ZF.modelsKP hE)) function domain
+  obtainₛ V, range := ⟪ranₛ(F)⟫
   have fn : Fn0_d (j ω) V F := fn0_of_function_l (ZF.modelsKP hE) ⟨function,domain,fun a ha => by
     obtain_dep ⟨Y,ay⟩ := total a ha
     exact ⟨Y,(range Y).mpr ⟨a,ay⟩,ay⟩⟩
@@ -185,7 +183,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_name_d.sequence_prefix_l {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.sequence_prefix_l {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -241,10 +239,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Rp_name_d.prefix_decides_l {ω A P R r n C S b : M.Domain} (name : Rp_name_d hZF ω A P r)
+theoremₛ Rp_name_d.prefix_decides_l {ω A P R r n C S b} (name : Rp_name_d hZF ω A P r)
     (hw : M.IsOmega ω) (fa : M.IsSetFunction I A) (product : Fp_product_d hZF ω A P R)
     (stage : Fp_stage_d hZF ω A n C S b) (hn : M.mem n ω)
-    {H : M.Domain → Prop} (small : Generic_d M C S C H)
+    {H} (small : Generic_d M C S C H)
     {a k} (φ : Formula a k) (closed : φ.FreeClosed) (ρ : Env M k)
     (params : ∀ i, ρ.bound i = r ∨ Name_d M C (ρ.bound i)) :
     ∃ a, H a ∧ (Forces_d M P R P φ ρ a ∨ Forces_d M P R P (.neg φ) ρ a) := by
@@ -266,12 +264,7 @@ theorem Rp_name_d.prefix_decides_l {ω A P R r n C S b : M.Domain} (name : Rp_na
       ((name.tail_reduce_l hZF hw fa product stage hn φ closed ρ params pa.1 hc cut).mp forced)
 
 /-- 判定见证只来自原前缀滤子；其真值同时覆盖全部实际尾部延伸。 -/
-theorem Rp_name_d.prefix_global_l {ω A P R r n C S b : M.Domain} (name : Rp_name_d hZF ω A P r)
-    (hw : M.IsOmega ω) (fa : M.IsSetFunction I A) (product : Fp_product_d hZF ω A P R)
-    (stage : Fp_stage_d hZF ω A n C S b) (hn : M.mem n ω)
-    {H : M.Domain → Prop} (small : Generic_d M C S C H)
-    {k} (φ : Formula 1 k) (closed : φ.FreeClosed) (ρ : Env M k)
-    (params : ∀ i, ρ.bound i = r ∨ Name_d M C (ρ.bound i)) :
+theoremₛ Rp_name_d.prefix_global_l .. (name hw fa product stage hn) (small) (φ : Formula 1 k) (closed : φ.FreeClosed) (ρ params) :
     ∃ a, H a ∧ (Forces_d M P R P φ ρ a ∨ Forces_d M P R P (.neg φ) ρ a) ∧
       ∀ G, Generic_d M P R P G → (∀ p, H p → G p) →
       ∀ η : Env (extension_l M hZF P R P G) k,
@@ -302,7 +295,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 规范实数并加原前缀名字作参数时，旧集合中的可定义子集已有前缀名字。
 名字在选择泛型之前实际构造；不假定目标子集已在前缀扩张中。 -/
-theorem Rp_name_d.prefix_subset_l {ω A P R W r n C S b : M.Domain}
+theoremₛ Rp_name_d.prefix_subset_l {ω A P R W r n C S b}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     (stage : Fp_stage_d hZF ω A n C S b) (hn : M.mem n ω)
@@ -379,18 +372,18 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从真实唯一定义恢复前缀名字，并证明其前缀解释已是实数。 -/
-theorem Rp_name_d.prefix_real_l {ω A P R W r n C S b : M.Domain}
+theoremₛ Rp_name_d.prefix_real_l {ω A P R W r n C S b}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     (stage : Fp_stage_d hZF ω A n C S b) (hn : M.mem n ω)
     {d} (φ : UnarySchema d) (ρ : Env M d)
     (params : ∀ i, ρ.bound i = r ∨ Name_d M C (ρ.bound i))
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
+    {G} (generic : Generic_d M P R P G)
     (j : M.Domain → (extension_l M hZF P R P G).Domain)
     (ground : ∀ a, Gval_d M P R P G a (j a))
     (η : Env (extension_l M hZF P R P G) d)
     (values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i))
-    {x : (extension_l M hZF P R P G).Domain} (real : Fn0_d (j ω) (j ω) x)
+    {x} (real : Fn0_d (j ω) (j ω) x)
     (define : ∀ y, φ.denote η y ↔ y = x) :
     ∃ σ, Name_d M C σ ∧ Qval_d M P R P G σ x ∧ Rp_value_d hZF ω A P R G x := by
   let E := extension_l M hZF P R P G
@@ -402,7 +395,7 @@ theorem Rp_name_d.prefix_real_l {ω A P R W r n C S b : M.Domain}
   obtain_dep ⟨j₀,checks,full,inj⟩ := check_map_l O hZF generic hp
   have same : j₀ = j := funext fun a => (gval_check_map_l O hZF generic hp j₀ checks a (j a)).mp (ground a)
   subst j₀
-  obtain_dep ⟨Y,productY⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ Y, productY := ⟪ω × ω⟫ using I
   have productE := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) j inj full productY
   obtain_dep ⟨σ,ns,all⟩ := name.prefix_subset_l hZF hw fa product stage hn (od_member_s φ) ρ params Y
   have value := all G generic j ground η values x (fun t ht => (productE t).mpr (real.1 t ht))
@@ -425,18 +418,14 @@ theorem Rp_name_d.prefix_real_l {ω A P R W r n C S b : M.Domain}
 
 /-- 原层参数表示中的 Ob_eval 直接给出真实恢复实例：整个规范实数并、
 一个已有前缀名字的参数对象和一个地序数码定义的实数，仍在该前缀。 -/
-theorem Rp_name_d.prefix_ob_real_l {ω A P R W r n C S b τ q : M.Domain}
-    (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
-    (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
-    (stage : Fp_stage_d hZF ω A n C S b) (hn : M.mem n ω) (nt : Name_d M C τ)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
-    (j : M.Domain → (extension_l M hZF P R P G).Domain)
-    (ground : ∀ a, Gval_d M P R P G a (j a))
+theoremₛ Rp_name_d.prefix_ob_real_l {ω A P R W r n C S b τ q : M.Domain}
+    (name hw fa product stage hn) (nt : Name_d M C τ)
+    {G : M.Domain → Prop} (generic j ground)
     {Z s p x : (extension_l M hZF P R P G).Domain}
     (value : Qval_d M P R P G r Z) (parameter : Qval_d M P R P G τ s)
     (pair : KPair_d (extension_l M hZF P R P G) p Z s)
     (code : Ob_eval_d (kp_pair_l (ZF.modelsKP (preserves_zf_l (product.order_l hZF) hZF generic))) (j q) p x)
-    (real : Fn0_d (j ω) (j ω) x) :
+    (real) :
     ∃ σ, Name_d M C σ ∧ Qval_d M P R P G σ x ∧ Rp_value_d hZF ω A P R G x := by
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
@@ -497,7 +486,7 @@ structure Rp_decision_d (ω A P R r : M.Domain) : Prop where
           (∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i)) →
           (Formula.satisfies η φ ↔ Forces_d M P R P φ ρ a)
 
-theorem Rp_name_d.decision_l {ω A P R r : M.Domain} (name : Rp_name_d hZF ω A P r)
+theoremₛ Rp_name_d.decision_l {ω A P R r} (name : Rp_name_d hZF ω A P r)
     (hw : M.IsOmega ω) (fa : M.IsSetFunction I A) (product : Fp_product_d hZF ω A P R) :
     Rp_decision_d hZF ω A P R r := by
   refine ⟨fun _ _ _ => fp_tail_homogeneous_l hZF hw fa product,?_,?_⟩
@@ -521,7 +510,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_name_d.parameters_l {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.parameters_l {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -564,7 +553,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_name_d.no_new_reals_l {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.no_new_reals_l {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -598,7 +587,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_name_d.derived_model_l {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.derived_model_l {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -646,7 +635,7 @@ noncomputable def Dm_prefix_d (φ : Formula 1 4) (ω A P R r : M.Domain) (produc
             Dm_min_d (preserves_zf_l (product.order_l hZF) hZF h) φ Z' a' (j' q) ∧
               ∀ d, Dm_min_d (preserves_zf_l (product.order_l hZF) hZF h) φ Z' a' d → d = j' q
 
-theorem Rp_name_d.minimum_prefix_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.minimum_prefix_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -694,12 +683,12 @@ theorem Rp_name_d.minimum_prefix_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω A
   exact ⟨minimum,fun d hd => hd.unique_l hE' minimum⟩
 
 /-- 参数本来就在地模型时，原空顶条件迫使同一最小代码；无需先固定非空前缀。 -/
-theorem Rp_name_d.minimum_top_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω A P R r a : M.Domain}
-    (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
-    (fa : M.IsSetFunction I A) (product : Fp_product_d hZF ω A P R)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
+theoremₛ Rp_name_d.minimum_top_l .. (hc) {ω A P R r a}
+    (name hw)
+    (fa : M.IsSetFunction I A) (product)
+    {G} (generic)
     (j : M.Domain → (extension_l M hZF P R P G).Domain) (ground : ∀ x, Gval_d M P R P G x (j x))
-    {Z c : (extension_l M hZF P R P G).Domain} (value : Qval_d M P R P G r Z)
+    {Z c} (value)
     (least : Dm_min_d (preserves_zf_l (product.order_l hZF) hZF generic) φ Z (j a) c) :
     ∃ q o τ κ, M.IsOrdinal q ∧ (∀ x, ¬ M.mem x o) ∧ Check_d M o a τ ∧ Check_d M o q κ ∧ j q = c ∧
       Forces_d M P R P (dm_min_m φ) (⟨fun i => [r,τ,κ].get i,fun _ => r⟩ : Env M 3) o ∧
@@ -716,7 +705,7 @@ theorem Rp_name_d.minimum_top_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω A P 
   have same : j₀ = j := funext fun x => (gval_check_map_l O hZF generic hp j₀ checks x (j x)).mp (ground x)
   subst j₀
   obtain_dep ⟨q,oq,eq⟩ := (ordinals c).mp (least.ordinal_l hE)
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ o, empty := ⟪∅[M]⟫
   obtain_dep ⟨ho,top⟩ := product.empty_top_l hZF hw empty
   have go := generic.upward p o hp ho (top p (generic.proper p hp).1)
   obtain_dep ⟨τ,ca,_,_⟩ := zf_check_l M hZF ho a
@@ -757,7 +746,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rp_name_d.counterexample_l {ω A P R W r : M.Domain}
+theoremₛ Rp_name_d.counterexample_l {ω A P R W r : M.Domain}
     (name : Rp_name_d hZF ω A P r) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
@@ -811,7 +800,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Inn
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem Rp_name_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ Rp_name_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     {ω A P R W r a q o s t τ : M.Domain} (name : Rp_name_d hZF ω A P r)
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) A ω W)
     (product : Fp_product_d hZF ω A P R) (binary : Bc_binary_d ω a)

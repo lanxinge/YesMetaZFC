@@ -21,7 +21,7 @@ local_alias "I'" => kp_pair_l L
 
 include ji jf in
 /-- 原根随规范像进入实际扩张。分离和统一化由原行运输。 -/
-theorem cl_root_row_image_l {ω c X R κ J B : N.Domain}
+theoremₛ cl_root_row_image_l {ω c X R κ J B}
     (hw : N.IsOmega ω) (ow : E.IsOmega (j ω)) (row : Co_row_d W ω c X R κ J B) :
     Co_row_d Z (j ω) (j c) (j X) (j R) (j κ) (j J) (j B) := by
   have mem {a b : N.Domain} := image_member_l j ji jf (a := a) (b := b)
@@ -74,7 +74,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 末临界像为 Ω 时，临界点列的极限闭点给出实际的固定点俱乐部。 -/
-private theorem cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω u : M.Domain}
+private theoremₛ cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω u}
     (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω)
     (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J B)
     (h : Co_trans_history_d Z ω z c κ J α T Q G H) (Ωα : M.mem Ω α)
@@ -85,7 +85,7 @@ private theorem cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω u :
   have inside := h.diagram.order.ordinal.transitive Ω Ωα
   have below {i a} (iΩ : M.mem i Ω) (ia : Rd_entry_d i a F) : M.mem a Ω :=
     inc.2 i (inside i iΩ) Ω Ωα iΩ a Ω ia last
-  obtain_dep ⟨U,cut⟩ := ZF.exists_restriction Z I F Ω
+  obtainₛ U, cut := ⟪F ↾ Ω⟫ using I
   have fn : Fn0_d Ω Ω U := by
     refine ⟨?_,?_,fun i _ a _ b _ ia ib => inc.1.1.2.1.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩
     · intro t ht
@@ -104,11 +104,8 @@ private theorem cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω u :
   exact ((read i i).mp hit).2
 
 /-- 末理想里的任意集合都有早期代表，并避开同一临界点俱乐部的一个尾段。 -/
-theorem cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J' : M.Domain}
-    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω)
-    (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J B)
-    (h : Co_trans_history_d Z ω z c κ J α T Q G H) (Ωα : M.mem Ω α)
-    (zu : It_map_d G z Ω u) (ku : Rd_entry_d κ Ω u) (ju : Rd_entry_d J J' u)
+theoremₛ cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J'}
+    (hw wΩ reg zero root h Ωα zu ku) (ju : Rd_entry_d J J' u)
     (tip : Rd_entry_d Ω d Q) (tr : M.TransitiveSet Y) (sm : Smem_d I d Y S) :
     ∀ V, M.mem V J' → M.MemberSubset V Ω ∧ ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i V → ¬ M.mem i C := by
   obtain_dep ⟨C,club,critical⟩ := cl_terminal_critical_club_l Z hw wΩ reg zero root h Ωα zu ku
@@ -152,7 +149,7 @@ theorem cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J' : M
 end Terminal
 
 /-- 末理想成员有实际俱乐部见证。若集合及其俱乐部见证都进入同一末行，则集合属于该末理想。 -/
-theorem Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
+theoremₛ Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
     (W : N.Models ZF) (Z : E.Models ZF) (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ x, N.mem x a ∧ j x = y)
     {ω Ω z p : N.Domain} (wf : WellFounded N.mem) (hw : N.IsOmega ω) (ow : E.IsOmega (j ω))
@@ -193,7 +190,7 @@ theorem Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
       ((smem_delta_image_l I sm tr (KP.limit0_delta_l .newest) ρ).mpr
         ((KP.limit0_sat_l K (image_env_l (M := D) (N := E) Subtype.val ρ) .newest).mpr endRow.limit))
   have bounded : Id_bounded_d k J₀ := fun i ik => (mem i J₀).mpr (endRow.bounded i.val ((mem i k).mp ik))
-  obtain_dep ⟨B,comp⟩ := KP.difference_exists_d endRow.kp C₀ k
+  obtainₛ B, comp := ⟪z ∈ k | z ∉ C₀⟫ via₀ endRow.kp
   have bJ := cl_club_complement_ideal_l endRow.kp lim endRow.ideal.1 bounded endRow.normal cn comp
   have vB : D.MemberSubset V₀ B := fun i iv => (comp i).mpr
     ⟨(mem i k).mpr (sub _ ((mem i V₀).mp iv)),fun ic => disjoint _ ((mem i V₀).mp iv) ((mem i C₀).mp ic)⟩

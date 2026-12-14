@@ -32,7 +32,7 @@ structure Co_name_tables_d (Z : M.Models ZF) (B R z t κ V W : M.Domain) : Prop 
       (¬ (extension_l M Z B R z G).mem a x ↔ ∃ p, G p ∧ Rd_entry_d p α W)
 
 /-- 两张地面图同时刻画正、负决定。规范名用当前条件作系数，故任意原偏序均可直接读取。 -/
-theorem co_name_decisions_l (Z : M.Models ZF) {B R z t κ : M.Domain}
+theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
     (ord : Cond_order_d M B R z) (name : Name_d M B t) :
     ∃ V W, Co_name_tables_d Z B R z t κ V W := by
   classical
@@ -40,27 +40,19 @@ theorem co_name_decisions_l (Z : M.Models ZF) {B R z t κ : M.Domain}
   let I := kp_pair_l K
   have table (s : Bool) : ∃ U, ∀ p α, Rd_entry_d p α U ↔
       M.mem p B ∧ M.mem α κ ∧ Co_name_bit_d s B R z t α p := by
-    obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I B κ
-    let ρ : Env M 4 := ⟨fun i => [t,z,R,B].get i,fun _ => B⟩
-    let φ : UnarySchema 4 := {
-      code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (co_name_bit_m s (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1)))) }
-    have sat a : φ.denote ρ a ↔ ∃ p α, KPair_d M a p α ∧ Co_name_bit_d s B R z t α p := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-        kpair0_sat_l Z.1,co_name_bit_sat_l s Z.1]
-      rfl
-    obtain_dep ⟨U,read⟩ := ZF.separation_exists_d Z φ ρ D
+    obtainₛ D, prod := ⟪B × κ⟫ using I
+    obtainₛ U, read := ⟪a ∈ D | ∃ p α, KPair_d(a, p, α) ∧ Co_name_bit_d[s] (B, R, z, t, α, p)⟫
     refine ⟨U,fun p α => ⟨?_,?_⟩⟩
     · rintro ⟨a,code,aU⟩
       obtain_dep ⟨aD,ok⟩ := (read a).mp aU
       obtain_dep ⟨p',pB,α',ακ,code'⟩ := (prod a).mp aD
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
-      obtain_dep ⟨p',α',code',ok⟩ := (sat a).mp ok
+      obtain_dep ⟨p',α',code',ok⟩ := ok
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
       exact ⟨pB,ακ,ok⟩
     · rintro ⟨pB,ακ,ok⟩
       obtain_dep ⟨a,code⟩ := I.total p α
-      exact ⟨a,code,(read a).mpr ⟨(prod a).mpr ⟨p,pB,α,ακ,code⟩,(sat a).mpr ⟨p,α,code,ok⟩⟩⟩
+      exact ⟨a,code,(read a).mpr ⟨(prod a).mpr ⟨p,pB,α,ακ,code⟩,⟨p,α,code,ok⟩⟩⟩
   obtain_dep ⟨V,readV⟩ := table true
   obtain_dep ⟨W,readW⟩ := table false
   have rebase {p q a s u : M.Domain} (pB : M.mem p B) (qB : M.mem q B)
@@ -159,7 +151,7 @@ set_predicate Co_name_label_d / co_name_label_m (H ω z f g b p α i) in M using
   ⟪∃ r ∈ H, ∃ x ∈ H, ∃ D ∈ H, ∃ T ∈ H, ∃ F ∈ H,
     kpair0_sat_l(r,α,i) ∧ kpair0_sat_l(x,p,r) ∧ Kc_iso_d(ω,z,f,g,b,D,T,F,x)⟫
 
-theorem co_name_label_delta_l {n} (H ω z f g b p α i : Term n) :
+theoremₛ co_name_label_delta_l {n} (H ω z f g b p α i : Term n) :
     (co_name_label_m H ω z f g b p α i).IsDelta0 := by
   iterate 5 apply Formula.IsDelta0.existsMem
   exact .conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (kc_iso_delta_l ..))
@@ -172,7 +164,7 @@ set_predicate Co_name_real_d / co_name_real_m (H ω z o t f g V W R b) in M usin
     (Co_name_label_d(H,ω,z,f,g,b,p,α,z) ∧ rd_entry0_sat_l(p,α,W)) ∨
     (Co_name_label_d(H,ω,z,f,g,b,p,α,t) ∧ rd_entry0_sat_l(p,α,R))⟫
 
-theorem co_name_real_delta_l {n} (H ω z o t f g V W R b : Term n) :
+theoremₛ co_name_real_delta_l {n} (H ω z o t f g V W R b : Term n) :
     (co_name_real_m H ω z o t f g V W R b).IsDelta0 :=
   .existsMem _ (.existsMem _ (.disj
     (.conj (co_name_label_delta_l ..) (rd_entry0_delta_l ..))
@@ -184,7 +176,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 有根实码的三项解码唯一。 -/
-theorem Co_name_label_d.unique_l (ext : Extensional M) (wf : WellFounded M.mem)
+theoremₛ Co_name_label_d.unique_l (ext : Extensional M) (wf : WellFounded M.mem)
     {H ω z f g b p α i q β j : M.Domain}
     (s : Co_name_label_d H ω z f g b p α i) (t : Co_name_label_d H ω z f g b q β j) :
     p = q ∧ α = β ∧ i = j := by
@@ -195,7 +187,7 @@ theorem Co_name_label_d.unique_l (ext : Extensional M) (wf : WellFounded M.mem)
   exact ⟨pq,kpair_injective_l M tag (rr.symm ▸ tag')⟩
 
 /-- 任意三个 HC 对象都能用同一组自然数坐标编码。 -/
-theorem co_name_label_exists_l {ω Ω z f g H p α i : M.Domain}
+theoremₛ co_name_label_exists_l {ω Ω z f g H p α i}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal Ω)
     (wΩ : M.mem ω Ω) (zw : M.mem z ω) (hH : H_d I Ω H)
     (index : Kc_index_d I ω f g)
@@ -207,7 +199,7 @@ theorem co_name_label_exists_l {ω Ω z f g H p α i : M.Domain}
   have xH := ZF.h_kpair_limit_l Z hw lim wΩ hH pH rH px
   obtain_dep ⟨T,μ,tc,mΩ,⟨a,inj⟩⟩ := (hH x).mp xH
   obtain_dep ⟨e,em⟩ := (hΩ.2 μ (hΩ.1.mem mΩ)).mp mΩ
-  obtain_dep ⟨h,ih⟩ := ZF.exists_compositionInjection Z I inj em
+  obtainₛ h, ih := ⟪e ∘ a⟫ via inj, em
   have cover : Kc_cover_d ω T h x := ⟨tc.1,tc.2.1,fn0_of_function_l K ih.1,
     fun a _ b _ n _ an bn => ih.2 a b n an bn⟩
   obtain_dep ⟨b,D,F,bin,iso⟩ := kc_object_encode_l Z hw zw index cover
@@ -217,7 +209,7 @@ theorem co_name_label_exists_l {ω Ω z f g H p α i : M.Domain}
   exact_pack ⟨b,bin,r,rH,x,xH,D,dH,T,tH,F,fH,ai,px,iso⟩
 
 /-- 用地面决定图分离实际实数谓词。成员满外推保持所有代码及其解码。 -/
-theorem co_name_real_set_image_l (ext : Extensional M) {N : Structure} (W₀ : N.Models ZF)
+theoremₛ co_name_real_set_image_l (ext) {N : Structure} (W₀ : N.Models ZF)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a b, M.mem b (e a) ↔ ∃ x, N.mem x a ∧ e x = b)
     {ℝ H ω z o t f g V W R : N.Domain} :
@@ -232,21 +224,19 @@ theorem co_name_real_set_image_l (ext : Extensional M) {N : Structure} (W₀ : N
     apply (UnarySchema.read_open _ _ ρ b).trans
     exact (delta0_image_l e ei ef (co_name_real_delta_l ..) (ρ.push b)).trans
       (co_name_real_sat_l ext (image_env_l e (ρ.push b)) ..)
-  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d W₀ φ ρ ℝ
+  obtainₛ A, read := ⟪b ∈ ℝ | sat(b)⟫
   refine ⟨A,fun b => ⟨?_,?_⟩⟩
   · intro hb
     obtain ⟨r,hr,rfl⟩ := (ef A b).mp hb
     obtain_dep ⟨rr,rb⟩ := (read r).mp hr
-    exact ⟨(image_member_l e ei ef).mpr rr,(sat r).mp rb⟩
+    exact ⟨(image_member_l e ei ef).mpr rr,rb⟩
   · rintro ⟨hb,code⟩
     obtain ⟨r,hr,rfl⟩ := (ef ℝ b).mp hb
-    exact (image_member_l e ei ef).mpr ((read r).mpr ⟨hr,(sat r).mpr code⟩)
+    exact (image_member_l e ei ef).mpr ((read r).mpr ⟨hr,code⟩)
 
 /-- 在原 L(ℝ) 中同时编码双侧决定及加强，在整个实际 HC 上恢复三张原图。 -/
-theorem co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω)
-    (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
+theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
+    (wf hw hΩ lim wΩ) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
     {V W R : (InnerModel.Relative.lr_model_l Z).Domain}
     (scope : ∀ p α, Rd_entry_d p α V.val ∨ Rd_entry_d p α W.val ∨ Rd_entry_d p α R.val →
       Hmem_d I Ω p ∧ Hmem_d I Ω α) :

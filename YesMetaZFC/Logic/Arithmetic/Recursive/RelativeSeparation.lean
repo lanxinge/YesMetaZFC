@@ -12,7 +12,7 @@ set_option autoImplicit false
 private noncomputable def wins_d (v w : Nat → Nat) (extra n : Nat) : Prop :=
   ∃ s, v (pair_l n s) = 1 ∧ ∀ t < s + extra, w (pair_l n t) ≠ 1
 
-private theorem wins_ce_m {X : Nat → Bool} {v w : Nat → Nat} (hv : Prim X v) (hw : Prim X w) (extra : Nat) :
+private theoremₛ wins_ce_m {X} {v w} (hv : Prim X v) (hw : Prim X w) (extra : Nat) :
     Ce_d X (wins_d v w extra) := by
   have own : Test_d X (fun z => v z = 1) := ⟨v, hv, fun _ => Iff.rfl⟩
   have other : Test_d X (fun z => w z = 1) := ⟨w, hw, fun _ => Iff.rfl⟩
@@ -22,7 +22,7 @@ private theorem wins_ce_m {X : Nat → Bool} {v w : Nat → Nat} (hv : Prim X v)
   intro i; simp only [wins_d, fst_pair_l, snd_pair_l]
 
 /-- 即使原两侧相交，也可取不交的可枚举子集并保留它们的并。 -/
-theorem reduction_m {X : Nat → Bool} {P Q : Nat → Prop} (hp : Ce_d X P) (hq : Ce_d X Q) :
+theoremₛ reduction_m {X} {P Q} (hp : Ce_d X P) (hq : Ce_d X Q) :
     ∃ A B : Nat → Prop, Ce_d X A ∧ Ce_d X B ∧ (∀ n, A n → ¬B n) ∧
       (∀ n, A n → P n) ∧ (∀ n, B n → Q n) ∧ ∀ n, P n ∨ Q n → A n ∨ B n := by
   obtain_dep ⟨v, hv, ep⟩ := hp
@@ -50,7 +50,7 @@ theorem reduction_m {X : Nat → Bool} {P Q : Nat → Prop} (hp : Ce_d X P) (hq 
           · exact before ⟨t, lt, .inl vt⟩
           · exact yes vt
 
-theorem inseparable_m (X : Nat → Bool) :
+theoremₛ inseparable_m (X : Nat → Bool) :
     ∃ A B : Nat → Prop, Ce_d X A ∧ Ce_d X B ∧ (∀ n, A n → ¬B n) ∧
       ∀ Y : Nat → Bool, Rec_d X (bit_l Y) → (∀ n, A n → Y n=true) → (∀ n, B n → Y n=false) → False := by
   let P (z : Nat) := Jump.jump_d X (pair_l (fst_l z) z)

@@ -27,11 +27,11 @@ set_predicate Td_archive_entry_native_d / td_archive_entry_m (g:17) in M using h
 
 end
 
-@[simp] theorem td_archive_entry_closed_l {d} (g : Fin 17 → Term d)
+@[simp] theoremₛ td_archive_entry_closed_l {d} (g : Fin 17 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) : (td_archive_entry_m g).FreeClosed := by
   simp -implicitDefEqProofs [hg]
 
-theorem td_archive_entry_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (g : Fin 17 → Term d) :
+theoremₛ td_archive_entry_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (g) :
     Formula.satisfies ρ (td_archive_entry_m g) ↔
       Td_archive_entry_d (kp_pair_l hKP) ((g 0).eval ρ) ((g 1).eval ρ) ((g 2).eval ρ)
         ((g 3).eval ρ) ((g 4).eval ρ) ((g 5).eval ρ) ((g 6).eval ρ) ((g 7).eval ρ)
@@ -59,11 +59,11 @@ set_predicate Td_archive_native_d / td_archive_m (g:16) in M using hKP, (kp_pair
 
 end
 
-@[simp] theorem td_archive_closed_l {d} (g : Fin 16 → Term d)
+@[simp] theoremₛ td_archive_closed_l {d} (g : Fin 16 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) : (td_archive_m g).FreeClosed := by
   simp -implicitDefEqProofs [td_archive_m,Definitional.Formula.FreeClosed,hg]
 
-theorem td_archive_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (g : Fin 16 → Term d) :
+theoremₛ td_archive_sat_l (hKP) .. (ρ g) :
     Formula.satisfies ρ (td_archive_m g) ↔
       Td_archive_d (kp_pair_l hKP) ((g 0).eval ρ) ((g 1).eval ρ) ((g 2).eval ρ) ((g 3).eval ρ)
         ((g 4).eval ρ) ((g 5).eval ρ) ((g 6).eval ρ) ((g 7).eval ρ) ((g 8).eval ρ)
@@ -76,14 +76,14 @@ set_predicate Td_archive_links_native_d / td_archive_links_m (o Q G E D) in M sa
   ⟪∀ x5 : 75, rd_entry0_sat_l(x5[73] , x5[74] , D) → rt_tuple_sat_l(selectₛ(x5, fun (i : Fin 73) => i.castAdd 2) , x5[74]) → rd_entry0_sat_l(x5[62] , x5[63] , Q) ∧ It_map_d(G, o, x5[62] , x5[66]) ∧ (∃ p κ F, rd_entry0_sat_l(x5[62] , p, E) ∧
     It_payload_d(p, κ, x5[67] , F))⟫
 
-@[simp] theorem td_archive_links_closed_l {d} (o Q G E D : Term d)
+@[simp] theoremₛ td_archive_links_closed_l {d} (o Q G E D : Term d)
     (ho : o.freeSupport = []) (hq : Q.freeSupport = []) (hg : G.freeSupport = [])
     (he : E.freeSupport = []) (hd : D.freeSupport = []) :
     (td_archive_links_m o Q G E D).FreeClosed := by
   simp -implicitDefEqProofs [td_archive_links_m,Definitional.Formula.FreeClosed,ho,hq,hg,he,hd]
 
 set_option maxRecDepth 2048 in
-theorem td_archive_links_sat_l (hE : Extensional M) {d} (ρ : Env M d) (o Q G E D : Term d) :
+theoremₛ td_archive_links_sat_l (hE : Extensional M) .. (ρ o Q G E D) :
     Formula.satisfies ρ (td_archive_links_m o Q G E D) ↔
       Td_archive_links_d (o.eval ρ) (Q.eval ρ) (G.eval ρ) (E.eval ρ) (D.eval ρ) := by
   simp (disch := assumption) only [td_archive_links_read_l, Td_archive_links_native_d]
@@ -104,13 +104,13 @@ set_predicate Td_clear_native_d / td_clear_m (D n T) in M satisfies td_clear_rea
   ⟪∀ x3 : 75, rd_entry0_sat_l(x3[73] , x3[74] , D) → rt_tuple_sat_l(selectₛ(x3, fun (i : Fin 73) => i.castAdd 2) , x3[74]) →
     ¬ rd_entry0_sat_l(x3[62] , n, T)⟫
 
-@[simp] theorem td_clear_closed_l {d} (D n T : Term d)
-    (hd : D.freeSupport = []) (hn : n.freeSupport = []) (ht : T.freeSupport = []) :
+@[simp] theoremₛ td_clear_closed_l .. (D n T : Term d)
+    (hd) (hn : n.freeSupport = []) (ht : T.freeSupport = []) :
     (td_clear_m D n T).FreeClosed := by
   simp -implicitDefEqProofs [td_clear_m,Definitional.Formula.FreeClosed,hd,hn,ht]
 
 set_option maxRecDepth 2048 in
-theorem td_clear_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D n T : Term d) :
+theoremₛ td_clear_sat_l (hE) .. (ρ D n T) :
     Formula.satisfies ρ (td_clear_m D n T) ↔ Td_clear_d (D.eval ρ) (n.eval ρ) (T.eval ρ) := by
   simp (disch := assumption) only [td_clear_read_l, Td_clear_native_d]
   constructor
@@ -168,13 +168,13 @@ set_predicate Td_state_native_d / td_state_m (g:10 v:19 a:47) in M
 
 end
 
-@[simp] theorem td_state_closed_l {d} (g : Fin 10 → Term d) (v : Fin 19 → Term d) (a : Fin 47 → Term d)
+@[simp] theoremₛ td_state_closed_l {d} (g : Fin 10 → Term d) (v : Fin 19 → Term d) (a : Fin 47 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) :
     (td_state_m g v a).FreeClosed := by
   simp -implicitDefEqProofs [hg, hv, ha]
 
-theorem td_state_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d)
-    (g : Fin 10 → Term d) (v : Fin 19 → Term d) (a : Fin 47 → Term d) :
+theoremₛ td_state_sat_l (hZF : M.Models ZF) .. (ρ : Env M d)
+    (g v a) :
     Formula.satisfies ρ (td_state_m g v a) ↔
       Td_state_d hZF (fun i => (g i).eval ρ) (fun i => (v i).eval ρ) (fun i => (a i).eval ρ) := by
   rw [td_state_read_l hZF]
@@ -196,24 +196,24 @@ set_predicate Td_state_code_native_d / td_state_code_m (g:10 s) in M using hZF, 
 
 end
 
-@[simp] theorem td_state_code_closed_l {d} (g : Fin 10 → Term d) (s : Term d)
-    (hg : ∀ i, (g i).freeSupport = []) (hs : s.freeSupport = []) : (td_state_code_m g s).FreeClosed := by
+@[simp] theoremₛ td_state_code_closed_l .. (g) (s : Term d)
+    (hg) (hs : s.freeSupport = []) : (td_state_code_m g s).FreeClosed := by
   simp -implicitDefEqProofs [td_state_code_m,Definitional.Formula.FreeClosed,hg]
   exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs)
 
-theorem td_state_code_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (g : Fin 10 → Term d) (s : Term d) :
+theoremₛ td_state_code_sat_l (hZF) .. (ρ g s) :
     Formula.satisfies ρ (td_state_code_m g s) ↔ Td_state_code_d hZF (fun i => (g i).eval ρ) (s.eval ρ) := by
   simp (disch := first | assumption | exact hZF.1) only [td_state_code_read_l, Td_state_code_native_d, Td_state_code_d]
 
-theorem Td_state_d.pack_l (hZF : M.Models ZF) {g : Fin 10 → M.Domain}
-    {v : Fin 19 → M.Domain} {a : Fin 47 → M.Domain} (h : Td_state_d hZF g v a) :
+theoremₛ Td_state_d.pack_l (hZF) {g}
+    {v} {a} (h : Td_state_d hZF g v a) :
     ∃ s, Rt_tuple_d (Fin.addCases (m := 19) (n := 47) (motive := fun _ => M.Domain) v a) s ∧
       Td_state_code_d hZF g s := by
   obtain_dep ⟨s,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF)
     (Fin.addCases (m := 19) (n := 47) (motive := fun _ => M.Domain) v a)
   exact ⟨s,tuple,_,tuple,by simpa only [Fin.addCases_left,Fin.addCases_right] using h⟩
 
-theorem Td_state_code_d.read_l (hZF : M.Models ZF) {g : Fin 10 → M.Domain}
+theoremₛ Td_state_code_d.read_l (hZF) {g : Fin 10 → M.Domain}
     {s : M.Domain} (h : Td_state_code_d hZF g s) {v : Fin 66 → M.Domain} (tuple : Rt_tuple_d v s) :
     Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i)) := by
   obtain_dep ⟨w,pack,state⟩ := h

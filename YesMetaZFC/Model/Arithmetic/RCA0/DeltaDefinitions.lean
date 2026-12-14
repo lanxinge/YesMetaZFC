@@ -22,7 +22,7 @@ noncomputable def Sigma_d (M : Structure.{0,0,0,u} σ) (X : num_l M → Prop) : 
 private noncomputable def Side_d (L : Structure.{0,0,0,u} τ) (X : Z2.num_l L → Prop) : Prop :=
   ∃ (P : SortContext τ) (p : OpenFormula τ (N₂ :: P)) (ν : Env L [] P), Positive_m p ∧ ∀ n, p.satisfies (ν.pushFree n) ↔ X n
 
-private theorem sides_m {L : Structure.{0,0,0,u} τ} {X : Z2.num_l L → Prop} :
+private theoremₛ sides_m {L : Structure.{0,0,0,u} τ} {X : Z2.num_l L → Prop} :
     Def_d L X ↔ Side_d L X ∧ Side_d L (fun n => ¬ X n) := by
   constructor
   · rintro ⟨P, c, η, hc⟩
@@ -36,24 +36,24 @@ private theorem sides_m {L : Structure.{0,0,0,u} τ} {X : Z2.num_l L → Prop} :
 variable {M : Structure.{0,0,0,u} σ} {X : num_l M → Prop}
 local_alias "L" => ISigma1.EmptySets.structure_l M
 
-private theorem image_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} (h : Sigma_d M X) :
+private theoremₛ image_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} (h : Sigma_d M X) :
     Side_d (Z2.set_structure_l M C hC) X := by
   obtain_dep ⟨P, p, η, hp, ep⟩ := h
   obtain ⟨ν, eq⟩ := Z2.set_section_m (hC := hC) p η
   exact ⟨_, _, ν, sigma_positive_m hp, fun n => (eq n).trans (ep n)⟩
 
-private theorem erase_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) (d : Side_d L X) : Sigma_d M X := by
+private theoremₛ erase_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) (d : Side_d L X) : Sigma_d M X := by
   obtain_dep ⟨P, p, η, hp, ep⟩ := d
   obtain_dep ⟨q, _, hq, _, eq⟩ := internal_normal_forms_m.{u} hp
   obtain_dep ⟨a, ν, ha, ea⟩ := ISigma1.EmptySets.section_m hq η
   exact ⟨_, a, ν, ha, fun n => (ea n).trans (((eq L (ISigma1.EmptySets.models_m h) _).1).trans (ep n))⟩
 
-theorem first_order_iff_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
+theoremₛ first_order_iff_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
     Def_d L X ↔ Sigma_d M X ∧ Sigma_d M (fun n => ¬ X n) :=
   sides_m.trans ⟨fun d => ⟨erase_m h d.1, erase_m h d.2⟩, fun d => ⟨image_m d.1, image_m d.2⟩⟩
 
 /-- 任何同数域 RCA₀ 集族含有每个带有限纯数参数的 Δ₁ 定义集。 -/
-theorem first_order_least_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
+theoremₛ first_order_least_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
     (h : Theory.Models (Z2.set_structure_l M C hC) theory_m) (pos : Sigma_d M X) (neg : Sigma_d M (fun n => ¬ X n)) : C X :=
   closed_m h (sides_m.mpr ⟨image_m pos, image_m neg⟩)
 

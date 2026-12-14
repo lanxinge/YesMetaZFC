@@ -13,14 +13,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P : M.Domain}
+theoremₛ oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P}
     (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (dκ : M.mem δ κ) (club : Oc_club_filter_d κ F) (fn : Fn0_d δ F P) :
     ∃ C, Oc_club_d κ C ∧ ∀ i A, Rd_entry_d i A P → M.MemberSubset C A := by
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨S, hS⟩ := ZF.exists_powerSet z κ
+  obtainₛ S, hS := ⟪𝒫(κ)⟫
   let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => P), fun _ => κ⟩
   let φ : BinarySchema 2 := ⟨closedₛ .conj (oc_club_m (.bound 2) .newest)
     (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.subset (.bound 1) .newest)))⟩
@@ -43,10 +43,9 @@ theorem oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P : M.Domain}
   exact eq ▸ ba x (((common x).mp hx).2 i B ib)
 
 /-- 小指标集不必本身是序数，实际良序枚举把它化为短序列。 -/
-theorem oc_filter_indexed_inter_l (Z : M.Models ZFC) {ω κ δ A F P : M.Domain}
-    (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
-    (dκ : M.mem δ κ) (small : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) A δ)
-    (club : Oc_club_filter_d κ F) (fn : Fn0_d A F P) :
+theoremₛ oc_filter_indexed_inter_l (Z) {ω κ δ A F P}
+    (hw wκ reg dκ) (small : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) A δ)
+    (club) (fn : Fn0_d A F P) :
     ∃ C, Oc_club_d κ C ∧ ∀ i B, Rd_entry_d i B P → M.MemberSubset C B := by
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
@@ -54,21 +53,21 @@ theorem oc_filter_indexed_inter_l (Z : M.Models ZFC) {ω κ δ A F P : M.Domain}
   have oκ := reg.isCardinal.1
   obtain_dep ⟨a, e, ca, he⟩ := ZF.bounded_cardinal_l I z (oκ.mem dκ) small
   obtain_dep ⟨g, hg⟩ := small
-  obtain_dep ⟨f, hf⟩ := ZF.exists_compositionInjection z I he.1 hg
+  obtainₛ f, hf := ⟪g ∘ e⟫ via he.1, hg
   have aκ : M.mem a κ := by
     rcases KP.ordinal_trichotomy_l k ca.1 oκ with rfl | lt | gt
     · exact (ZF.cardinal_not_le_member_l I z reg.isCardinal dκ ⟨f, hf⟩).elim
     · exact lt
-    · obtain_dep ⟨j, hj⟩ := ZF.exists_inclusionInjection z I (ca.1.transitive κ gt)
+    · obtainₛ j, hj := ⟪κ ↪ a⟫ using I via (ca.1.transitive κ gt)
       exact (ZF.cardinal_not_le_member_l I z reg.isCardinal dκ (ZF.exists_compositionInjection z I hj hf)).elim
-  obtain_dep ⟨Q, hQ, comp⟩ := ZF.exists_compositionFunction z I he.1.1 (fn0_function_l k fn)
+  obtainₛ Q, hQ, comp := ⟪P ∘ e⟫ via he.1.1, (fn0_function_l k fn)
   obtain_dep ⟨C, hC, meet⟩ := oc_filter_small_inter_l Z hw wκ reg aκ club (fn0_of_function_l k hQ)
   refine ⟨C, hC, fun i B ib => ?_⟩
   obtain_dep ⟨j, hj, ji⟩ := he.2 i (fn.bound_l ib).1
   exact meet j B ((comp j B).mpr ⟨hj, i, ji, ib⟩)
 
 /-- 正则基数上的 club 有该基数长度的实际递增取值图。 -/
-theorem oc_club_increasing_l (Z : M.Models ZF) {κ C : M.Domain}
+theoremₛ oc_club_increasing_l (Z : M.Models ZF) {κ C}
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP Z)) κ) (club : Oc_club_d κ C) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ e, M.IsSetFunctionFromTo I e κ C ∧ M.IsIncreasingOrdinalSequence I e κ := by
@@ -82,7 +81,7 @@ theorem oc_club_increasing_l (Z : M.Models ZF) {κ C : M.Domain}
     ⟨cl.1, cl.2.1, fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
   have bij : M.IsSetBijectionFromTo I g C a := ⟨⟨fn, cl.isSetInjective Z I order⟩,
     fun y hy => ((ran y).mp hy).imp fun x h => ⟨fn.input_mem_of_pairMember h, h⟩⟩
-  obtain_dep ⟨e, eb, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ e, eb, inv := ⟪invₛ(g)⟫ via bij
   have ef := eb.1.1
   have le : M.MemberSubset κ a := by
     rcases KP.ordinal_trichotomy_l k oκ oa with rfl | lt | short
@@ -96,7 +95,7 @@ theorem oc_club_increasing_l (Z : M.Models ZF) {κ C : M.Domain}
       exact ((bound x xC).elim
         (fun eq => KP.mem_irrefl_d k b (eq ▸ bx))
         (fun xb => KP.mem_irrefl_d k x ((oκ.mem (club.1.1 x xC)).transitive b bx x xb))).elim
-  obtain_dep ⟨f, hf⟩ := ZF.exists_restriction Z I e κ
+  obtainₛ f, hf := ⟪e ↾ κ⟫ using I
   have ff := hf.isSetFunctionFromTo ef le
   refine ⟨f, ff, ⟨⟨⟨oκ, ff.1, ff.2.1⟩, ?_⟩, ?_⟩⟩
   · exact fun _ _ x ix => oκ.mem (club.1.1 x (ff.output_mem_of_pairMember ix))

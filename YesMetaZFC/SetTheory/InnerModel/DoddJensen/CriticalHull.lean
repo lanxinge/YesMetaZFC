@@ -18,7 +18,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 variable {ω κ X U : M.Domain}
 
-theorem Dj_iterable_d.critical_hull_l {ν L T p : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
     (it : Dj_iterable_d k κ X U) (ux : M.MemberSubset U X)
     (on' : M.IsOrdinal ν) (order : Ra_order_value_d U ν X L)
     (seed : ∀ x, M.mem x T ↔ M.mem x κ ∨ x = p) (hull : Ra_sw_hull_d k ω U X L T X) :
@@ -29,7 +29,7 @@ theorem Dj_iterable_d.critical_hull_l {ν L T p : M.Domain} (hw : M.IsOmega ω)
   have dest := move.iterable_l Z it
   obtain_dep ⟨α, L', Q, G, D, P, d, S, suc, rec', sd⟩ := move
   have h := (dj_history0_iff_l k).mp rec'
-  obtain_dep ⟨o, zero⟩ := KP.exists_empty k
+  obtainₛ o, zero := ⟪∅[M]⟫
   obtain_dep ⟨c, R, so⟩ := h.root_at_l ⟨δ, suc.predecessor_mem⟩ zero
   have od := lim.1.empty_mem_of_nonempty k lim.2.1 zero
   obtain_dep ⟨f, leg⟩ := h.map_l (h.diagram.order.ordinal.transitive δ suc.predecessor_mem o od)
@@ -42,7 +42,7 @@ theorem Dj_iterable_d.critical_hull_l {ν L T p : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨q, qy, pq⟩ := m.inject.1.2.2 p px
   obtain_dep ⟨b, ob, ly⟩ := (dest.stage_l Z).level
   obtain_dep ⟨β, J, oβ, ord⟩ := ja_order_rep_l Z ob ly
-  obtain_dep ⟨T', add⟩ := KP.exists_insert k κ q
+  obtainₛ T', add := ⟪κ ∪ {q}⟫
   have seeds y : M.mem y T' ↔ ∃ x, M.mem x T ∧ Rd_entry_d x y f := by
     refine (add y).trans ⟨?_, ?_⟩
     · rintro (lo | rfl)
@@ -68,7 +68,7 @@ theorem Dj_iterable_d.critical_hull_l {ν L T p : M.Domain} (hw : M.IsOmega ω)
     exact (g.pred_l k src dst ((inv x y).mp yx)).mpr yv
 
 /-- 同一可迭代层在临界点上的所有子集都在 K，不要求该层由低序数生成。 -/
-theorem Dj_iterable_d.subset_core_l {x : M.Domain} (hw : M.IsOmega ω) (it : Dj_iterable_d k κ X U)
+theoremₛ Dj_iterable_d.subset_core_l {x} (hw it)
     (xx : M.mem x X) (sub : M.MemberSubset x κ) : Dj_core_d k ω x := by
   have ok := (it.stage_l Z).ordinal
   obtain_dep ⟨_, Y, _, _, _, kd, _, move, _, _⟩ := dj_compare_l Z ok it it

@@ -50,32 +50,32 @@ derive_theory_subset godel_pairing_core_theory ⊆ intrinsic_zfc_theory
 derive_theory_subset power_set_operator_theory ⊆ intrinsic_zfc_theory => intrinsic_zfc_contains_power
 
 /-- 任意 Project ZFC 公理的内在像都是新目标理论公理。 -/
-theorem intrinsic_zfc_axiom_mem
+theoremₛ intrinsic_zfc_axiom_mem
     {sentence : _root_.YesMetaZFC.SetTheory.Definitional.Project.Sentence}
     (hSentence : _root_.YesMetaZFC.SetTheory.ZFC sentence) :
     intrinsic_zfc_theory (project_sentence sentence) :=
   Or.inl ⟨sentence, hSentence, rfl⟩
 
 /-- ZFC 目标理论上的有限算术求值支撑。 -/
-theorem intrinsic_zfc_arithmetic_support :
+theoremₛ intrinsic_zfc_arithmetic_support :
     ArithmeticEvaluationSupport intrinsic_zfc_theory :=
   intrinsic_proof_arithmetic_support.theory_weaken
     intrinsic_proof_theory_subset_intrinsic_zfc_theory
 
 /-- ZFC 目标理论上的证明行承载支撑。 -/
-theorem intrinsic_zfc_row_support :
+theoremₛ intrinsic_zfc_row_support :
     IntrinsicProofRowSupport intrinsic_zfc_theory :=
   intrinsic_proof_row_support_unified.theory_weaken
     intrinsic_proof_theory_subset_intrinsic_zfc_theory
 
 /-- ZFC 目标理论上的直接结构码支撑。 -/
-theorem intrinsic_zfc_structural_sequence_support :
+theoremₛ intrinsic_zfc_structural_sequence_support :
     StructuralSequenceCodeSupport intrinsic_zfc_theory :=
   intrinsic_proof_structural_sequence_support.theory_weaken
     intrinsic_proof_theory_subset_intrinsic_zfc_theory
 
 /-- ZFC 目标理论上的有限证书核心。 -/
-theorem intrinsic_zfc_certificate_core :
+theoremₛ intrinsic_zfc_certificate_core :
     CertificateCore intrinsic_zfc_theory where
   toFiniteCore :=
     ArithmeticSupport.finite_core
@@ -85,7 +85,7 @@ theorem intrinsic_zfc_certificate_core :
       intrinsic_zfc_arithmetic_support left right
 
 /-- ZFC 新证明链消费的完整内在支撑。 -/
-theorem intrinsic_zfc_proof_support :
+theoremₛ intrinsic_zfc_proof_support :
     IntrinsicProofSupport intrinsic_zfc_theory :=
   IntrinsicProofSupport.ofCoreAndRows
     intrinsic_zfc_certificate_core intrinsic_zfc_row_support

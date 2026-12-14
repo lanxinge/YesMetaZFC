@@ -32,14 +32,14 @@ set_predicate Dj_mouse_lt_d / dj_mouse_lt_m (ω s t) in M using k, k.1 :=
   ⟪∃ κ F x y, Dj_compare_stage_d(ω,κ,F) ∧ Dj_mouse_key_d(ω,κ,F,s,x) ∧ Dj_mouse_key_d(ω,κ,F,t,y) ∧
     Dj_tuple_lt_d(x,y)⟫
 
-theorem Dj_mouse_key_d.tuple_l {k : M.Models KP} {ω κ F s x : M.Domain}
+theoremₛ Dj_mouse_key_d.tuple_l {k : M.Models KP} {ω κ F s x : M.Domain}
     (m : Dj_mouse_key_d k ω κ F s x) : Dj_key_tuple_d k ω x := by
   obtain_dep ⟨D,X,U,_,mouse,_,a,ρ,p,code,h⟩ := m
   obtain_dep ⟨oa,fin,ord,_,_,_,_,_,_,_,_,_,_,_,_,_,std,_⟩ := h
   have st := dj_stage0_iff_l.mp mouse.1
   exact ⟨a,ρ,p,code,oa,st.ordinal.mem std.1.1,fin,ord⟩
 
-theorem Dj_mouse_key_d.unique_l (Z : M.Models ZF) {ω κ F s x y : M.Domain}
+theoremₛ Dj_mouse_key_d.unique_l (Z : M.Models ZF) {ω κ F s x y}
     (mx : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F s x) (my : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F s y) : x = y := by
   obtain_dep ⟨D,X,U,sx,_,_,a,ρ,p,tx,kx⟩ := mx
   obtain_dep ⟨E,Y,V,sy,_,_,b,σ,q,ty,ky⟩ := my
@@ -47,8 +47,8 @@ theorem Dj_mouse_key_d.unique_l (Z : M.Models ZF) {ω κ F s x y : M.Domain}
   obtain ⟨rfl,rfl,rfl⟩ := kx.unique_l Z ky
   balance [rd_fun_unique_l, rd_triple_value_l, Z.1]
 
-theorem Dj_mouse_key_d.injective_l (Z : M.Models ZF) {ω κ F s t x : M.Domain}
-    (hw : M.IsOmega ω) (mx : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F s x)
+theoremₛ Dj_mouse_key_d.injective_l (Z) {ω κ F s t x}
+    (hw : M.IsOmega ω) (mx)
     (my : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F t x) : s = t := by
   obtain_dep ⟨D,X,U,sx,m,_,a,ρ,p,tx,kx⟩ := mx
   obtain_dep ⟨E,Y,V,sy,n,_,b,σ,q,ty,ky⟩ := my
@@ -56,7 +56,7 @@ theorem Dj_mouse_key_d.injective_l (Z : M.Models ZF) {ω κ F s t x : M.Domain}
   obtain ⟨rfl,rfl,rfl⟩ := dj_key_injective_l Z hw m.2.2.1 n.2.2.1 kx ky
   balance [rd_fun_unique_l, rd_triple_value_l, Z.1]
 
-private theorem dj_mouse_key_lt_stable_l (Z : M.Models ZF) {ω ℓ κ F P s t x y x' y' : M.Domain}
+theoremₛ dj_mouse_key_lt_stable_l (Z) {ω ℓ κ F P s t x y x' y'}
     (ℓκ : M.mem ℓ κ) (sx : Dj_mouse_key_d (ZF.modelsKP Z) ω ℓ F s x) (ty : Dj_mouse_key_d (ZF.modelsKP Z) ω ℓ F t y)
     (sx' : Dj_mouse_key_d (ZF.modelsKP Z) ω κ P s x') (ty' : Dj_mouse_key_d (ZF.modelsKP Z) ω κ P t y') :
     Dj_tuple_lt_d x y ↔ Dj_tuple_lt_d x' y' := by
@@ -69,7 +69,7 @@ private theorem dj_mouse_key_lt_stable_l (Z : M.Models ZF) {ω ℓ κ F P s t x 
   exact (dj_tuple_lt_read_l w v).trans ((dj_key_lt_stable_l Z ℓκ k k' k₁ k₂).trans (dj_tuple_lt_read_l w' v').symm)
 
 /-- 任取一个合格的共同阶段即可读取全局比较。 -/
-theorem dj_mouse_lt_iff_l (Z : M.Models ZF) {ω κ F s t x y : M.Domain}
+theoremₛ dj_mouse_lt_iff_l (Z) {ω κ F s t x y}
     (stage : Dj_compare_stage_d (ZF.modelsKP Z) ω κ F)
     (sx : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F s x) (ty : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F t y) :
     Dj_mouse_lt_d (ZF.modelsKP Z) ω s t ↔ Dj_tuple_lt_d x y := by
@@ -86,7 +86,7 @@ theorem dj_mouse_lt_iff_l (Z : M.Models ZF) {ω κ F s t x y : M.Domain}
   · balance [Iff.mpr _ h, dj_mouse_key_lt_stable_l]
 
 /-- 任何实际鼠模型集合都能在同一更高的正则基数上比较。 -/
-theorem dj_family_comparison_l (Z : M.Models ZFC) {ω δ C : M.Domain} (hw : M.IsOmega ω) (od : M.IsOrdinal δ)
+theoremₛ dj_family_comparison_l (Z : M.Models ZFC) {ω δ C} (hw) (od : M.IsOrdinal δ)
     (fam : ∀ s, M.mem s C → Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω s) :
     let k := ZF.modelsKP (ZFC.models_zf_l Z)
     ∃ κ F, M.mem δ κ ∧ Dj_compare_stage_d k ω κ F ∧ ∀ s, M.mem s C → ∃ x, Dj_mouse_key_d k ω κ F s x := by
@@ -95,9 +95,9 @@ theorem dj_family_comparison_l (Z : M.Models ZFC) {ω δ C : M.Domain} (hw : M.I
   let I := kp_pair_l k
   obtain_dep ⟨T,tr,cT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l z) C
   obtain_dep ⟨ν,cardν⟩ := ZFC.cardinal_rep_l I Z T
-  obtain_dep ⟨A,hA⟩ := KP.exists_pair k ν ω
-  obtain_dep ⟨B,hB⟩ := KP.exists_insert k A δ
-  obtain_dep ⟨η,hη⟩ := KP.exists_union k B
+  obtainₛ A, hA := ⟪{ν, ω}⟫
+  obtainₛ B, hB := ⟪A ∪ {δ}⟫
+  obtainₛ η, hη := ⟪⋃B⟫
   have oω := hw.isOrdinal k
   have oη := Structure.IsOrdinal.of_union k hη (fun x hx => by
     rcases (hB x).mp hx with hxA | rfl
@@ -119,7 +119,7 @@ theorem dj_family_comparison_l (Z : M.Models ZFC) {ω δ C : M.Domain} (hw : M.I
   intro s sC
   obtain_dep ⟨D,X,U,x,m⟩ := fam s sC
   have xT := (rd_triple_mem_l x tr (tr C cT s sC)).2.1
-  obtain_dep ⟨j,fj⟩ := ZF.exists_inclusionInjection z I (tr X xT)
+  obtainₛ j, fj := ⟪X ↪ T⟫ using I via (tr X xT)
   have size : M.CardinalLessOrEqual I X ν := ZF.exists_compositionInjection z I fj fi.1
   obtain_dep ⟨a,ρ,p,h⟩ := m.regular_key_l Z hw ωκ reg νκ size hF
   obtain_dep ⟨l,lp⟩ := I.total ρ p

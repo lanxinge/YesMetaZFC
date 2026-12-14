@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem rr_native_rank_value_l {N R Γ C W H t A B : M.Domain}
+theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
     (ext : Extensional (smdl_structure_l I (R := W) ny))
     (U α V : (smdl_structure_l I (R := R) nx).Domain)
@@ -86,7 +86,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_native_rank_l {N R Γ C W H t A B : M.Domain}
+theoremₛ rr_native_rank_l {N R Γ C W H t A B}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
     (ext : Extensional (smdl_structure_l I (R := W) ny))

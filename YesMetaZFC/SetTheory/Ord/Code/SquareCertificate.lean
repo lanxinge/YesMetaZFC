@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Code.Pair
 import YesMetaZFC.SetTheory.KP.Kuratowski
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.OrdinalCore
 
@@ -19,11 +19,11 @@ set_predicate Oc_grid_d / oc_grid_m (t X) in M :=
   ⟪(∀ p ∈ X, ∃ a ∈ t, ∃ b ∈ t, kpair0_sat_l(p, a, b)) ∧
     (∀ a ∈ t, ∀ b ∈ t, ∃ p ∈ X, kpair0_sat_l(p, a, b))⟫
 
-theorem oc_grid_delta_l {d} (t X : Term d) : Formula.IsDelta0 (oc_grid_m t X) :=
+theoremₛ oc_grid_delta_l {d} (t X : Term d) : Formula.IsDelta0 (oc_grid_m t X) :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.existsMem _ (kpair0_delta_l ..))))
 
-theorem oc_grid_read_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {t X : M.Domain} :
+theoremₛ oc_grid_read_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {t X} :
     Oc_grid_d t X ↔ M.IsCartesianProduct (kpair_interpretation_l M hE hP) X t t := by
   constructor
   · intro h p
@@ -41,14 +41,14 @@ set_predicate Oc_less_d / oc_less_m (t p q) in M :=
     Formula.satisfies_isOrdinalMaximum_iff(a, b, m) ∧ Formula.satisfies_isOrdinalMaximum_iff(c, d, n) ∧
     (m ∈ n ∨ Formula.satisfies_extensionalEq_iff_eq(m, n) ∧ (a ∈ c ∨ Formula.satisfies_extensionalEq_iff_eq(a, c) ∧ b ∈ d))⟫
 
-theorem oc_less_delta_l {d} (t p q : Term d) : Formula.IsDelta0 (oc_less_m t p q) := by
+theoremₛ oc_less_delta_l {d} (t p q : Term d) : Formula.IsDelta0 (oc_less_m t p q) := by
   have max {n} (a b m : Term n) : (Formula.isOrdinalMaximum a b m).IsDelta0 :=
     .disj (.conj (.atom _ _ _) (.disj (.atom _ _ _) (.mem _ _))) (.conj (.atom _ _ _) (.mem _ _))
   exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (max ..) (.conj (max ..)
       (.disj (.mem _ _) (.conj (.atom _ _ _) (.disj (.mem _ _) (.conj (.atom _ _ _) (.mem _ _))))))))))))))
 
-theorem oc_less_read_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {t X p q : M.Domain}
+theoremₛ oc_less_read_l (hE hP) {t X p q}
     (grid : Oc_grid_d t X) (hp : M.mem p X) (hq : M.mem q X) :
     Oc_less_d t p q ↔ M.CanonicalOrdinalPairLess (kpair_interpretation_l M hE hP) p q := by
   constructor
@@ -91,7 +91,7 @@ set_predicate Oc_square_d / oc_square_m (t X η F) in M using hKP, hKP.1 :=
 
 end
 
-theorem oc_square_delta_l {d} (t X η F : Term d) : Formula.IsDelta0 (oc_square_m t X η F) :=
+theoremₛ oc_square_delta_l {d} (t X η F : Term d) : Formula.IsDelta0 (oc_square_m t X η F) :=
   .conj (KP.ord0_delta_l _) (.conj (oc_grid_delta_l ..) (.conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..)
     (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
       (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
@@ -100,7 +100,7 @@ theorem oc_square_delta_l {d} (t X η F : Term d) : Formula.IsDelta0 (oc_square_
 include hZF
 
 /-- 有界次序同构恢复原良序坍塌的每个成员方程。 -/
-theorem Oc_square_d.collapse_l {t X η F : M.Domain} (cert : Oc_square_d t X η F) :
+theoremₛ Oc_square_d.collapse_l {t X η F} (cert : Oc_square_d t X η F) :
     ∃ R, M.IsCanonicalOrdinalPairOrder I R X t ∧ M.IsWellOrderCollapseFunction I F R X X ∧ M.IsRangeOf I η F := by
   obtain_dep ⟨ordinal,grid,rangeOrdinal,fn,onto,compare⟩ := cert
   have product := (oc_grid_read_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).mp grid
@@ -122,7 +122,7 @@ theorem Oc_square_d.collapse_l {t X η F : M.Domain} (cert : Oc_square_d t X η 
   · intro d
     exact ⟨fun hd => (onto d hd).elim fun p h => ⟨p,h.2⟩,fun ⟨p,pd⟩ => (fn.bound_l pd).2⟩
 
-theorem oc_square_exists_l {t X : M.Domain} (ordinal : M.IsOrdinal t) (product : M.IsCartesianProduct I X t t) :
+theoremₛ oc_square_exists_l {t X} (ordinal : M.IsOrdinal t) (product : M.IsCartesianProduct I X t t) :
     ∃ η F, Oc_square_d t X η F := by
   obtain_dep ⟨R,order,well⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ordinal product
   obtain_dep ⟨η,⟨F,collapse,range⟩,_⟩ := ZF.wellOrderType_existsUnique hZF I well
@@ -142,7 +142,7 @@ theorem oc_square_exists_l {t X : M.Domain} (ordinal : M.IsOrdinal t) (product :
       (edges.symm.trans (collapse.relation_iff_mem hZF I well pd qe))
 
 /-- 原代码选择一个实际完整方块图，原配对对象和代码值均保持。 -/
-theorem oc_pair_square_l {a b c : M.Domain} (code : Oc_pair_d I a b c) :
+theoremₛ oc_pair_square_l {a b c} (code : Oc_pair_d I a b c) :
     ∃ t X η F p, Oc_square_d t X η F ∧ KPair_d M p a b ∧ M.mem p X ∧ Rd_entry_d p c F := by
   obtain_dep ⟨t,p,pair,ordinal,X,R,order,hp,value⟩ := code
   obtain_dep ⟨η,F,cert⟩ := oc_square_exists_l hZF ordinal order.1
@@ -150,7 +150,7 @@ theorem oc_pair_square_l {a b c : M.Domain} (code : Oc_pair_d I a b c) :
   exact_pack ⟨t,X,η,F,p,cert,pair,hp,oc_at_function_l I hZF ordinal order' collapse hp ⟨ordinal,X,R,order,hp,value⟩⟩
 
 /-- 图覆盖值域内每个全局规范代码；因值域传递，特别覆盖当前代码的全部前驱。 -/
-theorem Oc_square_d.codes_l {t X η F : M.Domain} (cert : Oc_square_d t X η F) (a b c : M.Domain) :
+theoremₛ Oc_square_d.codes_l .. (cert) (a b c : M.Domain) :
     Oc_pair_d I a b c ∧ M.mem c η ↔ ∃ p, M.mem p X ∧ KPair_d M p a b ∧ Rd_entry_d p c F := by
   obtain_dep ⟨R,order,collapse,_⟩ := cert.collapse_l hZF
   have well := order.isSetCodedWellOrder hZF cert.1

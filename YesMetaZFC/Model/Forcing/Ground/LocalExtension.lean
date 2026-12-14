@@ -9,7 +9,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u v
 
-theorem image_cond_order_reflect_l {M : Structure.{u}} {N : Structure.{v}} (ZM : M.Models KP)
+theoremₛ image_cond_order_reflect_l {M : Structure.{u}} {N : Structure.{v}} (ZM : M.Models KP)
     (ZN : Extensional N) (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {Q T z : M.Domain} (O : Cond_order_d N (e Q) (e T) (e z)) : Cond_order_d M Q T z := by
@@ -21,10 +21,10 @@ theorem image_cond_order_reflect_l {M : Structure.{u}} {N : Structure.{v}} (ZM :
     fun a ha az => ei (O.zero (e a) (mem.mpr ha) ((entry a z).mp az))⟩
 
 /-- 使用逐点固定的偏序时，提升直接落在同一滤子形成的目标商上。 -/
-theorem em_lift_same_l {M : Structure.{u}} {N : Structure.{v}} (ZM : M.Models ZF) (ZN : N.Models ZF)
-    (e : M.Domain → N.Domain) (ee : Pe_d e)
-    {Q T z : M.Domain} {Q' T' z' : N.Domain} (_q : e Q = Q') (_t : e T = T') (_z : e z = z')
-    (_O : Cond_order_d M Q T z) {G : M.Domain → Prop} {H : N.Domain → Prop}
+theoremₛ em_lift_same_l .. {N} (ZM : M.Models ZF) (ZN : N.Models ZF)
+    (e) (ee : Pe_d e)
+    {Q T z} {Q' T' z'} (_q : e Q = Q') (_t : e T = T') (_z : e z = z')
+    (_O : Cond_order_d M Q T z) {G} {H}
     (_g : Generic_d M Q T z G) (_h : Generic_d N Q' T' z' H) (_same : ∀ p, G p → H (e p)) :
     ∃ j : (extension_l M ZM Q T z G).Domain → (extension_l N ZN Q' T' z' H).Domain,
       Function.Injective j ∧ @Pe_d (extension_l M ZM Q T z G) (extension_l N ZN Q' T' z' H) j ∧
@@ -50,9 +50,9 @@ private set_predicate Lg_bad_d / lg_bad_m (V W t) in M :=
 
 /-- 同一个实际泛型将地面传递集合模型的原名字商呈示为全扩张中的传递集合。
     扩张内还存在从旧名字到取值的整张函数图。所有局部名字在全扩张中的取值相同。 -/
-theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
-    {Q T z : (N).Domain} (_O : Cond_order_d N Q T z)
-    {G : M.Domain → Prop} (_g : Generic_d M Q.val T.val z.val G)
+theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
+    {Q T z} (_O : Cond_order_d N Q T z)
+    {G} (_g : Generic_d M Q.val T.val z.val G)
     (e : M.Domain → (extension_l M Z Q.val T.val z.val G).Domain) (_ei : Function.Injective e)
     (_ef : ∀ a y, (extension_l M Z Q.val T.val z.val G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (_eg : ∀ a, Gval_d M Q.val T.val z.val G a (e a)) :
@@ -88,7 +88,7 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
   have code' : Gset_d (p Q).val (p T).val (p z).val (e X) H := by simpa only [read] using code
   obtain_dep ⟨A,q,C,S,cert⟩ := bg_quotient_l ZE s' tr' ZN' O' code'
   obtain_dep ⟨Y,F,Yt,_,bij,k,ki,kY,kf,keep⟩ := bg_quot_collapse_l ZE s' tr' ZN' O' code' cert
-  obtain_dep ⟨V,vfn,edges⟩ := ZF.exists_compositionFunction ZE J (fn0_function_l (ZF.modelsKP ZE) cert.function) bij.1.1
+  obtainₛ V, vfn, edges := ⟪F ∘ q⟫ via (fn0_function_l (ZF.modelsKP ZE) cert.function), bij.1.1
   have accepted a (ha : (G ∘ Subtype.val) a) : U (p a) := (hits a).mpr ha
   let l : L.Domain → L'.Domain := em_lift_l ZN.1 ZN'.1 p ep accepted
   have li := em_lift_injective_l ZN ZN' p ep accepted O gN g'
@@ -133,11 +133,7 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
       obtain_dep ⟨d,_,td⟩ := cert.function.2.1 (p a).val nt
       exact (edges _ _).mpr ⟨read a ▸ nt,d,read a ▸ td,yx ▸ keep (p a) _ d (values ay) td⟩
   -- 两张实际求值表的反例名字可以在背景扩张中取极小元。
-  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
-  let ρ : Env M 1 := ⟨fun _ => Q.val,fun _ => Q.val⟩
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d Z φ ρ X
-  have readS a : M.mem a S ↔ M.mem a X ∧ Name_d M Q.val a :=
-    (sep a).trans (and_congr_right fun _ => readₛ name_sat_l M Z.1 ..)
+  obtainₛ S, readS := ⟪a ∈ X | Name_d(⌜Q.val⌝ₛ, a)⟫
   have supp : Supp_d M Q.val S := by
     intro a ha v hv
     obtain_dep ⟨aX,W,aW,ws⟩ := (readS a).mp ha
@@ -148,11 +144,7 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
   have eq : d = e := funext fun a => (gval_check_map_l OM Z g gb d checks a (e a)).mp (eg a)
   subst d
   obtain_dep ⟨W,_,wv⟩ := support_values_l Z OM g (g.proper b gb).1 supp e checks
-  let ψ : UnarySchema 2 := {code := closedₛ lg_bad_m (.bound 2) (.bound 1) .newest}
-  let η : Env E 2 := ⟨Fin.cases W (fun _ => V),fun _ => V⟩
-  obtain_dep ⟨K,ksep⟩ := ZF.separation_exists_d ZE ψ η (e X)
-  have bad t : E.mem t K ↔ E.mem t (e X) ∧ Lg_bad_d V W t :=
-    (ksep t).trans (and_congr_right fun _ => readₛ lg_bad_sat_l ZE.1 ..)
+  obtainₛ K, bad := ⟪t ∈ (e X) | Lg_bad_d(V, W, t)⟫
   have next {a : (N).Domain} {y : L.Domain} {x : E.Domain}
       (ay : Qval_d N Q T z (G ∘ Subtype.val) a y) (ax : Qval_d M Q.val T.val z.val G a.val x)
       (outside : ¬ E.mem (e a.val) K) : k (l y) = x := by

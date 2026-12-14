@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rr_trace_transport_l {T Γ Y S k D i t a A B : M.Domain}
+theoremₛ rr_trace_transport_l {T Γ Y S k D i t a A B}
     (fk : M.IsSetInjectionFromTo I k Γ Y)
     (pred : ∀ x y, M.PairMember I x y k → ∀ v,
       M.PairMember I v y S ↔ ∃ s, M.PairMember I s x T ∧ M.PairMember I s v k)
@@ -38,16 +38,12 @@ theorem rr_trace_transport_l {T Γ Y S k D i t a A B : M.Domain}
   exact left.trans (atoms.trans right.symm)
 
 /-- 施加源中的集合迹，精确读取所属模型中同一集合对象的测度成员资格。 -/
-theorem rr_measure_read_l {N T Γ Y S k D i t A B V : M.Domain}
+theoremₛ rr_measure_read_l {N T Γ Y S k D i t A B V}
     (nx : ∃ x, M.mem x N) (ext : Extensional (smdl_structure_l I (R := T) nx))
     (d u a : (smdl_structure_l I (R := T) nx).Domain)
     (dc : ∀ x, M.mem x D ↔ M.mem x N ∧ M.PairMember I x d.val T)
     (fi : M.IsSetFunctionFromTo I i D N)
-    (id : ∀ s x, M.PairMember I s x i ↔ M.mem s D ∧ s = x)
-    (fk : M.IsSetInjectionFromTo I k Γ Y)
-    (pred : ∀ x y, M.PairMember I x y k → ∀ v,
-      M.PairMember I v y S ↔ ∃ s, M.PairMember I s x T ∧ M.PairMember I s v k)
-    (ft : M.IsSetFunctionFromTo I t D Y) (rt : M.IsRestrictionOf I t k D)
+    (id fk pred ft rt)
     (ha : M.PairMember I a.val A k) (sub : (smdl_structure_l I (R := T) nx).MemberSubset a d)
     (bounded : ∀ b : (smdl_structure_l I (R := T) nx).Domain,
       M.PairMember I b.val u.val T → (smdl_structure_l I (R := T) nx).MemberSubset b d)
@@ -73,7 +69,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
+theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
@@ -96,28 +92,19 @@ theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
       Rt_source_d I N T D t₀ P ∧ Rt_source_d I Y S D t P ∧ Rel_ultra_d D P V ∧
       ∀ A, M.mem A V ↔ ∃ B, M.mem B N ∧ Rd_entry_d B u.val T ∧ Rt_trace_d I D t₀ T B A := by
   let N₀ := smdl_structure_l I (R := T) nx
-  let ρ : Env M 2 := ⟨Fin.cases d.val (fun _ => T), fun _ => N⟩
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
-  have dc x : M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T :=
-    (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ D, dc := ⟪x ∈ N | rd_entry0_sat_l(x, ⌜d.val⌝ₛ, T)⟫
   have inside x (hx : M.mem x D) : M.mem x Γ :=
     (carrier x).mpr ⟨((dc x).mp hx).1, trans d hdU ⟨x, ((dc x).mp hx).1⟩ ((dc x).mp hx).2⟩
-  let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
-  let η : Env M 0 := ⟨Fin.elim0, fun _ => N⟩
-  have identity x y : ψ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨t₀, ft₀, ts₀⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
-    (source := D) (target := N) (fun x _ => ⟨x, (identity x x).mpr rfl⟩)
-    (fun x _ y z hy hz => ((identity x y).mp hy).symm.trans ((identity x z).mp hz))
-    (fun x y hx hy => (identity x y).mp hy ▸ ((dc x).mp hx).1)
+  obtainₛ t₀, ft₀, ts₀ := ⟪x ∈ D ↦ y ∈ N | x = y⟫ using I
+  case bound => exact fun x y hx hy => hy ▸ ((dc x).mp hx).1
   have id x y : Rd_entry_d x y t₀ ↔ M.mem x D ∧ x = y :=
-    (ts₀ x y).trans (and_congr_right fun _ => identity x y)
+    ts₀ x y
   have dom₀ s x (hsx : Rd_entry_d s x t₀) : Rd_entry_d x d.val T :=
     ((id s x).mp hsx).2 ▸ ((dc s).mp ((id s x).mp hsx).1).2
   have onto₀ x (hxN : M.mem x N) (hx : Rd_entry_d x d.val T) : ∃ s, M.mem s D ∧ Rd_entry_d s x t₀ := by
     have hxD := (dc x).mpr ⟨hxN, hx⟩
     exact ⟨x, hxD, (id x x).mpr ⟨hxD, rfl⟩⟩
-  obtain_dep ⟨t, rt⟩ := ZF.exists_restriction hZF I k D
+  obtainₛ t, rt := ⟪k ↾ D⟫ using I
   have ft := rt.isSetFunctionFromTo fk.1 inside
   obtain_dep ⟨b, hb, hdb⟩ := fk.1.2.2 d.val ((carrier d.val).mpr ⟨d.property, hdU⟩)
   have hbH := (image b).mpr ⟨d.val, (carrier d.val).mpr ⟨d.property, hdU⟩, hdb⟩
@@ -135,7 +122,7 @@ theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
     constructor
     · intro hA
       obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA
-      obtain_dep ⟨a, cut⟩ := KP.intersection_exists_d hN d (⟨B, hB⟩ : N₀.Domain)
+      obtainₛ a, cut := ⟪z ∈ d | z ∈ ⌜(⟨B, hB⟩ : N₀.Domain)⌝ₛ⟫
       have haU := ownerClosed d.val a.val d.property a.property hdU
         (fun x hx hxa => ((cut ⟨x, hx⟩).mp hxa).1)
       obtain_dep ⟨a', ha', haa⟩ := fk.1.2.2 a.val ((carrier a.val).mpr ⟨a.property, haU⟩)

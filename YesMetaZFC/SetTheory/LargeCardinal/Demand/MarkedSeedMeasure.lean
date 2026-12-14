@@ -19,8 +19,8 @@ structure Td_seed_measure_d (l Y Y' D D' g a R U V : M.Domain) : Prop where
 
 /-- 共用支撑的每个定长词域及其完整幂集都在根秩层。原种子给出集中于
     实际下降纤维的超滤子。 -/
-theorem Td_seed_section_d.measure_l
-    {ω J μY s l Y H C K γ R η W V c d R₀ R₁ g Y' a R' : M.Domain}
+theoremₛ Td_seed_section_d.measure_l
+    {ω J μY s l Y H C K γ R η W V c d R₀ R₁ g Y' a R'}
     (sec : Td_seed_section_d Z μY J s l Y C K γ R)
     (letters : Td_seed_alphabet_d Z ω J γ W Y H)
     (hw : M.IsOmega ω) (lw : M.mem l ω) (rank : V_d I η W) (lim : M.IsLimitOrdinal η)
@@ -30,9 +30,9 @@ theorem Td_seed_section_d.measure_l
     ∃ D D' U, M.mem D W ∧ Td_seed_measure_d Z l Y Y' D D' g a R U V := by
   let kp := ZF.modelsKP Z
   have tw := v_transitive_l I rank
-  obtain_dep ⟨D,space⟩ := ZF.exists_functionSpace Z I l Y
+  obtainₛ D, space := ⟪l ⟶ Y⟫ using I
   have dW := v_subset_mem_l I rank letters.words_mem (fun x hx => (letters.words x).mpr ⟨l,lw,(space x).mp hx⟩)
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z D
+  obtainₛ P, power := ⟪𝒫(D)⟫
   have pW := v_power_mem_l I rank lim dW power
   obtain_dep ⟨D',_,DD'⟩ := map.1.1.2.2 D dW
   have ll := map.natural_l Z hw tw tr src dst wW l lw
@@ -46,36 +46,33 @@ theorem Td_seed_section_d.measure_l
   have words : ∀ x, M.mem x V → (M.mem x D' ↔ Fn0_d l Y' x) :=
     transfer.mp (fun x _ => (space x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
   have ad := (words a aV).mpr fn
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
+  obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω W o V o g := ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   obtain_dep ⟨U,u,ultra⟩ := ed_ultrafilter_l I Z hw emb tw tr power pW DD' ad
   have small : M.MemberSubset R D := fun x hx => (space x).mpr (fn0_function_l kp ((sec.members x).mp hx).1)
   exact_pack ⟨D,D',U,dW,space,DD',words,ad,u,ultra,(ed_filter_member_l I map.1.1.1 u small rR).mpr aR⟩
 
 /-- 派生测度的完备界来自同一根腿逐点固定的序数段。 -/
-theorem Td_seed_measure_d.complete_l {ω l Y Y' D D' g a R U V η W c d R₀ R₁ κ : M.Domain}
+theoremₛ Td_seed_measure_d.complete_l {ω l Y Y' D D' g a R U V η W c d R₀ R₁ κ}
     (measure : Td_seed_measure_d Z l Y Y' D D' g a R U V)
-    (hw : M.IsOmega ω) (rank : V_d I η W) (lim : M.IsLimitOrdinal η)
-    (src : Smem_d I c W R₀) (dst : Smem_d I d V R₁) (tr : M.TransitiveSet V)
-    (map : Smap_d I ω c d W V g) (ord : M.IsOrdinal κ)
+    (hw rank lim src dst tr map) (ord : M.IsOrdinal κ)
     (fixed : ∀ x, M.mem x κ → Rd_entry_d x x g) : Ed_complete_d κ D U := by
-  obtain_dep ⟨b,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ b, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω W b V b g :=
     ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   balance [ed_complete_fixed_l, measure.image, measure.seed, measure.decisions]
 
 /-- 非空有限标记词给出集中于下降纤维的真实地面超滤。
     超滤与种子使用同一共用复制中的末标记嵌入。 -/
-theorem Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D A' F θ e P τ χ η γ S A₀ J Y Y₀ s w h
-      T Q G E Λ H Q' G' : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
+    {ω o c X C V A π z W α t L' D A' F θ e P τ χ η γ S A₀ J Y Y₀ s w h T Q G E Λ H Q' G'} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A₀ J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y Y₀)
     (dsc : Td_bad_descents_d Z ω L' D A' F θ μ) (bad : Td_bad_marks_d Z ω L' D μ)
     (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
     (empty : ∀ x, ¬ M.mem x o) (code : M.IsSetInjectionFromTo I e D P)
     (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P) (succ : M.IsHartogsNumber I χ τ)
     (closed₀ : Ec_closed_d τ W) (γη : M.mem γ η)
-    (rank : V_d I η W) (lim : M.IsLimitOrdinal η) (wη : M.mem ω η)
+    (rank lim) (wη : M.mem ω η)
     (bound : Td_root_bound_d Z ω o L' F γ X A π z W α μ)
     (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E Λ ω H T Q' G')
     (root : Ic_at_d H o X A π z W α) (cut : Td_mark_work_d L' h H Q' G' T Q G E)
@@ -117,16 +114,16 @@ theorem Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
 
 /-- 投影律直接读取两个真实种子。地面子集按图限制取逆像，
     所有判断都沿实际三角形的三条嵌入。 -/
-theorem Td_seed_measure_d.project_l
-    {ω c d e X V₀ V₁ R S₀ S₁ g₀ g₁ g l l' Y Y₀ Y₁ D D' H H' a b a' T T' U U' A η : M.Domain}
-    (hw : M.IsOmega ω) (rank : V_d I η X) (st : M.TransitiveSet V₁)
+theoremₛ Td_seed_measure_d.project_l
+    {ω c d e X V₀ V₁ R S₀ S₁ g₀ g₁ g l l' Y Y₀ Y₁ D D' H H' a b a' T T' U U' A η}
+    (hw) (rank : V_d I η X) (st : M.TransitiveSet V₁)
     (mx : Smem_d I c X R) (mt : Smem_d I e V₁ S₁)
     (endMap : Smap_d I ω c e X V₁ g₁) (edge : Smap_d I ω d e V₀ V₁ g)
     (triangle : ∀ x y z, Rd_entry_d x y g₀ → Rd_entry_d y z g → Rd_entry_d x z g₁)
     (first : Td_seed_measure_d Z l Y Y₀ D D' g₀ a T U V₀)
     (late : Td_seed_measure_d Z l' Y Y₁ H H' g₁ b T' U' V₁)
     (lY : Rd_entry_d Y Y₁ g₁) (lY₀ : Rd_entry_d Y Y₀ g₀)
-    (wV : M.mem ω V₀) (lw : M.mem l ω) (sV : M.TransitiveSet V₀) (m₀ : Smem_d I d V₀ S₀)
+    (wV : M.mem ω V₀) (lw) (sV : M.TransitiveSet V₀) (m₀ : Smem_d I d V₀ S₀)
     (aimg : Rd_entry_d a a' g) (restrict : M.IsRestrictionOf I a' b l)
     (dX : M.mem D X) (hX : M.mem H X) (aD : M.MemberSubset A D)
     (firstMap : Smap_d I ω c d X V₀ g₀) :
@@ -134,13 +131,8 @@ theorem Td_seed_measure_d.project_l
       (M.mem A U ↔ M.mem B U') := by
   let kp := ZF.modelsKP Z
   have sx := v_transitive_l I rank
-  let τ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z ψ τ H
-  have law x : M.mem x B ↔ M.mem x H ∧ ∃ r, M.mem r A ∧ M.MemberSubset r x := by
-    apply (sep x).trans
-    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
-    rfl
+  obtainₛ B, law := ⟪x ∈ H | ∃ r ∈ A, r ⊆ x⟫
   have bH : M.MemberSubset B H := fun x hx => ((law x).mp hx).1
   have fiber : ∀ x, M.mem x H → (M.mem x B ↔ ∃ r, M.mem r A ∧ M.MemberSubset r x) :=
     fun x hx => (law x).trans ⟨And.right,fun h => ⟨hx,h⟩⟩

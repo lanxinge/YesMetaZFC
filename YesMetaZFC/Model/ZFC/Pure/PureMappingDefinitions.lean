@@ -35,20 +35,20 @@ noncomputable def isMapping {bound free : SortContext ℒ} (function source targ
     Formula ℒ bound free :=
   applyTemplate isMappingGraph (.cons function (.cons source (.cons target .nil)))
 
-theorem isMapping_correct (function source target : Carrier ℳ) :
+theoremₛ isMapping_correct (function source target : Carrier ℳ) :
     isMappingGraph.satisfies (templateEnv (.cons function (.cons source (.cons target .nil)))) ↔
       IsMapping ℳ function source target := by
   simp only [isMappingGraph, Formula.satisfies, isFunction_satisfies, pairMember_satisfies]
   rfl
 
-theorem isMapping_satisfies {bound free : SortContext ℒ} (env : Env ℳ bound free)
+theoremₛ isMapping_satisfies {bound free} (env : Env ℳ bound free)
     (function source target : PureTerm bound free) :
     (isMapping function source target).satisfies env ↔
       IsMapping ℳ (function.eval env) (source.eval env) (target.eval env) :=
   (applyTemplate_satisfies env _ _).trans (isMapping_correct _ _ _)
 
 /-- 原支撑映射谓词要求定义域相等、值域包含；这里不额外要求目标集被充满。 -/
-theorem mapping_spec (hℳ : Theory.Models ℳ theory) (function source target domain range : Carrier ℳ)
+theoremₛ mapping_spec (hℳ : Theory.Models ℳ theory) (function source target domain range : Carrier ℳ)
     (hDomain : ∀ input, membership ℳ input domain ↔
       ∃ output, PureKuratowski.PairMember ℳ input output function)
     (hRange : ∀ output, membership ℳ output range ↔
@@ -92,7 +92,7 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
-theorem cartesian_correct (output left right : Carrier ℳ) :
+theoremₛ cartesian_correct (output left right : Carrier ℳ) :
     (graph .cartesianProduct).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       ∀ pair, membership ℳ pair output ↔
         ∃ leftValue, membership ℳ leftValue left ∧
@@ -101,7 +101,7 @@ theorem cartesian_correct (output left right : Carrier ℳ) :
   simp only [body, cartesianBody, Formula.satisfies, code_satisfies]
   rfl
 
-theorem mappingCollection_correct (output source target : Carrier ℳ) :
+theoremₛ mappingCollection_correct (output source target) :
     (graph .mappingCollection).satisfies (templateEnv (.cons output (.cons source (.cons target .nil)))) ↔
       ∀ function, membership ℳ function output ↔ IsMapping ℳ function source target := by
   rw [graph, PureFunctionDefinitions.comprehension_correct]
@@ -109,8 +109,8 @@ theorem mappingCollection_correct (output source target : Carrier ℳ) :
   rfl
 
 /-- 解释已具体化，存在性不再假定抽象的有序对或函数集合同。 -/
-theorem exists_output (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ exists_output (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) := by
   cases primitive with
@@ -130,9 +130,8 @@ theorem exists_output (hℳ : Theory.Models ℳ theory)
     exact ⟨output, (mappingCollection_correct output source target).mpr hOutput⟩
 
 /-- 两个原函数符号的纯图均对任意模型对象参数存在唯一输出。 -/
-theorem functional (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
-    (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
+theoremₛ functional (hℳ)
+    .. (primitive args) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
   obtain_dep ⟨output, hOutput⟩ := exists_output hℳ primitive args

@@ -19,7 +19,7 @@ noncomputable def Er_maps_d (ω N T κ z k k' π σ : M.Domain) : Prop :=
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ea_maps_d.raw_l {ω κ N T N' X Y c Γ Γ' z k k' π σ : M.Domain}
+theoremₛ Ea_maps_d.raw_l {ω κ N T N' X Y c Γ Γ' z k k' π σ}
     (h : Ea_maps_d ω κ X π σ) (fs : Fs_read_d ω N) (mx : Smem_d Kp c N T) (hκ : M.mem κ N)
     (fπ : M.IsSetFunctionFromTo Kp π X Y) (fσ : M.IsSetFunctionFromTo Kp σ N N')
     (zs : ∀ n m, Rd_entry_d n m z ↔ M.mem n ω ∧ n = m)
@@ -39,8 +39,7 @@ theorem Ea_maps_d.raw_l {ω κ N T N' X Y c Γ Γ' z k k' π σ : M.Domain}
     ⟨fσ.output_mem_of_pairMember haa, eq.symm ▸ fπ.output_mem_of_pairMember hAA⟩, eq⟩
 
 /-- 有限幂中的点以单点子集识别；原子集交换条件因此也强制逐点交换。 -/
-theorem Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ κ' z z'
-    n m d x x' A A' : M.Domain}
+theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' κ κ' z z' n m d x x' A A'}
     (hω : M.IsOmega ω) (mx : Smdl_d Kp c N T) (my : Smdl_d Kp c' N' T')
     (map : Smap_d Kp ω c c' N N' σ) (ext : Rf_ext_d Kp N T)
     (parent : Smdl_d Kp h X R) (parent' : Smdl_d Kp h' Y S)

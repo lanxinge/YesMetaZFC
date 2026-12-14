@@ -6,12 +6,12 @@ open Nonlogical.BasicSetTheory NatPacket IntrinsicQuotation
 open _root_.YesMetaZFC.Automation.ObjectHorn
 set_option autoImplicit false
 
-@[simp] theorem extend_length (base : SetContext) (depth : Nat) :
+@[simp] theoremₛ extend_length (base : SetContext) (depth : Nat) :
     (extend base depth).length = depth + base.length := by
   induction depth <;> simp_all [extend, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
 
-theorem boundLift_empty {tb tf : SetContext} (bs : VariableSubstitution signature [] tb tf)
-    (depth : Nat) {sort : SetSort} (entry : Variable (extend [] depth) sort) :
+theoremₛ boundLift_empty {tb tf : SetContext} (bs : VariableSubstitution signature [] tb tf)
+    (depth) {sort : SetSort} (entry : Variable (extend [] depth) sort) :
     SyntaxEncode.term (boundLift bs depth entry) = SyntaxSubstitution.bvar entry.index := by
   induction depth with
   | zero => cases entry
@@ -24,8 +24,8 @@ theorem boundLift_empty {tb tf : SetContext} (bs : VariableSubstitution signatur
       rw [← SyntaxSubstitution.shift_encode, ih]
       rfl
 
-private theorem freeLift_closed {sf tf : SetContext} (fs : VariableSubstitution signature sf [] tf)
-    (depth : Nat) {sort : SetSort} (entry : Variable sf sort) :
+private theoremₛ freeLift_closed {sf tf : SetContext} (fs : VariableSubstitution signature sf [] tf)
+    (depth) {sort : SetSort} (entry : Variable sf sort) :
     SyntaxEncode.term (freeLift fs depth entry) = SyntaxEncode.term (fs entry) := by
   have h : freeLift fs depth entry = (fs entry).embedBoundClosed (extend [] depth) := by
     induction depth with
@@ -36,7 +36,7 @@ private theorem freeLift_closed {sf tf : SetContext} (fs : VariableSubstitution 
       rw [ih]
   rw [h, encode_embedBoundClosed]
 
-theorem freeLift_abstract {free : SetContext} (depth : Nat)
+theoremₛ freeLift_abstract {free : SetContext} (depth)
     {sort : SetSort} (entry : Variable (SetSort.set :: free) sort) :
     SyntaxEncode.term (freeLift (VariableSubstitution.abstractFreeTop (bound := [])) depth entry) =
       match entry with
@@ -49,7 +49,7 @@ theorem freeLift_abstract {free : SetContext} (depth : Nat)
     rw [← SyntaxSubstitution.shift_encode, ih]
     cases entry <;> rfl
 
-private theorem boundLift_point {free : SetContext} (point : SetOpenTerm free) (depth : Nat)
+private theoremₛ boundLift_point {free : SetContext} (point : SetOpenTerm free) (depth)
     {sort : SetSort} (entry : Variable (extend [SetSort.set] depth) sort) :
     SyntaxEncode.term (boundLift (VariableSubstitution.instantiateTop point) depth entry) =
       if entry.index < depth then SyntaxSubstitution.bvar entry.index else SyntaxEncode.term point := by
@@ -71,7 +71,7 @@ private theorem boundLift_point {free : SetContext} (point : SetOpenTerm free) (
         balance [Eq.trans, SyntaxSubstitution.shift_encode, encode_embedBoundClosed]
 
 /-- 同时代入表按当前内核的变量编号取出正确替换项。 -/
-theorem lookup_substitution {free : SetContext} (source : SetContext)
+theoremₛ lookup_substitution {free : SetContext} (source : SetContext)
     (subst : VariableSubstitution signature source [] free)
     {sort : SetSort} (entry : Variable source sort) :
     lookup (listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue)) entry.index =
@@ -87,7 +87,7 @@ theorem lookup_substitution {free : SetContext} (source : SetContext)
       exact ih (fun entry => subst (.there entry)) entry
 
 /-- 加强自由上下文的编码与内核重命名一致。 -/
-theorem weakenFree_encode {free : SetContext} (input : SetOpenFormula free) :
+theoremₛ weakenFree_encode {free} (input : SetOpenFormula free) :
     formula 0 0 0 (SyntaxEncode.formula input) =
       some (treeValue (SyntaxEncode.formula (input.weakenFree SetSort.set))) := by
   have h := formula_substitute 0 0 (by decide)
@@ -101,7 +101,7 @@ theorem weakenFree_encode {free : SetContext} (input : SetOpenFormula free) :
   exact h
 
 /-- 抽象最新自由变量，完整覆盖量词下的深度变化。 -/
-theorem abstractTop_encode {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) :
+theoremₛ abstractTop_encode {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) :
     formula 1 0 0 (SyntaxEncode.formula input) =
       some (treeValue (SyntaxEncode.formula input.abstractFreeTop)) := by
   have h := formula_substitute 1 0 (by decide)
@@ -123,7 +123,7 @@ theorem abstractTop_encode {free : SetContext} (input : SetOpenFormula (SetSort.
   exact h
 
 /-- 实例化的替换项是 bound-closed 项，故跨过量词不会改变其编码。 -/
-theorem instantiateTop_encode {free : SetContext} (input : SetFormula [SetSort.set] free) (point : SetOpenTerm free) :
+theoremₛ instantiateTop_encode .. (input : SetFormula [SetSort.set] free) (point) :
     formula 2 0 (treeValue (SyntaxEncode.term point)) (SyntaxEncode.formula input) =
       some (treeValue (SyntaxEncode.formula (input.instantiateTop point))) := by
   have h := formula_substitute 2 (treeValue (SyntaxEncode.term point)) (by decide)
@@ -144,8 +144,8 @@ theorem instantiateTop_encode {free : SetContext} (input : SetFormula [SetSort.s
   exact h
 
 /-- 有限表同时自由代入，表顺序与实际内核一致。 -/
-theorem substituteFree_encode {source free : SetContext} (input : SetOpenFormula source)
-    (subst : VariableSubstitution signature source [] free) :
+theoremₛ substituteFree_encode {source free} (input : SetOpenFormula source)
+    (subst) :
     formula 3 0 (listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue))
       (SyntaxEncode.formula input) = some (treeValue (SyntaxEncode.formula (input.substituteFree subst))) := by
   have h := formula_substitute 3

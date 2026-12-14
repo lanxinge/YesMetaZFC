@@ -22,7 +22,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 否定的二元模板可沿首参数等式直接替换。 -/
-private theorem neg_apply_two_eq_subst_left
+private theoremₛ neg_apply_two_eq_subst_left
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -56,12 +56,12 @@ private theorem neg_apply_two_eq_subst_left
   exact hTarget
 
 /-- 全部标准 `index < bound` 的反证装配成对象层有限全称。 -/
-theorem rosser_no_smaller
-    {T : SetTheory}
+theoremₛ rosser_no_smaller
+    {T}
     (C : Core T)
     (G : Delta0ProofGraph)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (bound : Nat)
     (right : SetOpenTerm free)
     (hNoSmaller : ∀ index, index < bound →
@@ -122,10 +122,9 @@ theorem rosser_no_smaller
     FirstOrder.Derives.forall_intro hBody
 
 /-- Rosser 比较体打开到规范 fresh 证明码。 -/
-private theorem comparison_body_openBoundTop
-    {T : SetTheory}
-    (C : Core T)
-    (G : Delta0ProofGraph)
+private theoremₛ comparison_body_openBoundTop
+    ..
+    (C G)
     (left right : QuineEncoding.Code) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (C.code_domain.condition (.bvar .here) ∧ₘ
@@ -158,15 +157,14 @@ private theorem comparison_body_openBoundTop
     Delta0ProofGraph.no_smaller_instantiateTop_bvar]
 
 /-- 标准证明码及其更小反证给出 Rosser 比较的正向分支。 -/
-theorem rosser_comparison_positive
-    {T : SetTheory}
-    (C : Core T)
-    (G : Delta0ProofGraph)
+theoremₛ rosser_comparison_positive
+    {T}
+    (C G)
     (hNumeral : ∀ number,
       Derives T ([] : Context signature [])
         (C.code_domain.condition (numₘ(number))))
     (proofCode : Nat)
-    (left right : QuineEncoding.Code)
+    (left right)
     (hCondition : Derives T []
       (G.condition (numₘ(proofCode)) left))
     (hNoSmaller : ∀ code, code < proofCode →
@@ -183,12 +181,9 @@ theorem rosser_comparison_positive
   balance [FirstOrder.Derives.conj_intro]
 
 /-- 右侧标准证明及左侧有限反证排除 Rosser 比较。 -/
-theorem rosser_comparison_negative
-    {T : SetTheory}
-    (C : Core T)
-    (G : Delta0ProofGraph)
-    (proofCode : Nat)
-    (left right : QuineEncoding.Code)
+theoremₛ rosser_comparison_negative
+    {T}
+    (C G proofCode left right)
     (hCondition : Derives T []
       (G.condition (numₘ(proofCode)) right))
     (hNoSmaller : ∀ code, code ≤ proofCode →
@@ -322,13 +317,9 @@ theorem rosser_comparison_negative
     balance [FirstOrder.Derives.neg_elim]
 
 /-- 标准 numeral 属于码域即可从 `Core` 构造完整 Rosser 装配。 -/
-theorem rosser_assembly_of_core
-    {T : SetTheory}
-    (C : Core T)
-    (G : Delta0ProofGraph)
-    (hNumeral : ∀ number,
-      Derives T ([] : Context signature [])
-        (C.code_domain.condition (numₘ(number)))) :
+theoremₛ rosser_assembly_of_core
+    ..
+    (C G hNumeral) :
     RosserAssembly T G C where
   positive proofCode left right hCondition hNoSmaller := by balance [rosser_comparison_positive]
   negative proofCode left right hCondition hNoSmaller :=

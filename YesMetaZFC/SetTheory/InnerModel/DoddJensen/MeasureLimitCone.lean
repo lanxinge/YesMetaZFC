@@ -20,7 +20,7 @@ set_predicate Dj_lim_proj_d / dj_lim_proj_m (α q F P) in M using hE :=
     (∀ i f, rd_entry0_sat_l(i, f, P) → (∀ u ∈ f, ∃ x y, kpair_sat_l(u, x, y)) ∧
       (∀ x y, rd_entry0_sat_l(x, y, f) ↔ Dj_lim_rep_d(q, F, i, x, y)))⟫
 
-theorem Dj_lim_proj_d.unique_l (k : M.Models KP) {α q F P P' : M.Domain}
+theoremₛ Dj_lim_proj_d.unique_l (k : M.Models KP) {α q F P P' : M.Domain}
     (h : Dj_lim_proj_d α q F P) (h' : Dj_lim_proj_d α q F P') : P = P' := by
   let I := kp_pair_l k
   have sub {P P'} (h : Dj_lim_proj_d α q F P) (h' : Dj_lim_proj_d α q F P') : M.MemberSubset P P' := by
@@ -44,14 +44,14 @@ structure Dj_lim_cone_d (I : kpair_convention_l.Interpretation M) (α Q G q F Y 
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z v → Rd_entry_d x z u
   cover : ∀ y, M.mem y Y → ∃ i f x, Rd_entry_d i f P ∧ Rd_entry_d x y f
 
-theorem dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F : M.Domain}
+theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
     (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
     (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S) (iso : Wc_iso_d C E Y F) :
     ∃ P, Dj_lim_cone_d (kp_pair_l (ZF.modelsKP Z)) α Q G q F Y P ∧ Dj_lim_proj_d α q F P := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
-  obtain_dep ⟨r, _, rread⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k lim.projection) (fn0_function_l k iso.function)
+  obtainₛ r, _, rread := ⟪F ∘ q⟫ via (fn0_function_l k lim.projection), (fn0_function_l k iso.function)
   have rep i x y : Dj_lim_rep_d q F i x y ↔ ∃ u, KPair_d M u i x ∧ Rd_entry_d u y r := by
     refine ⟨fun ⟨u, b, ux, ub, by'⟩ => ⟨u, ux, (rread u y).mpr ⟨(lim.projection.bound_l ub).1, b, ub, by'⟩⟩, ?_⟩
     rintro ⟨u, ux, uy⟩
@@ -102,9 +102,8 @@ theorem dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F : M.Domain
     have pr := ((ps i f).mp fi).2
     exact ⟨pr.1, fun x y => (pr.2 x y).trans (rep i x y).symm⟩
 
-theorem dj_limit_realize_l (Z : M.Models ZF) {α L Q G A p H R q C S E c : M.Domain}
-    (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
-    (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S)
+theoremₛ dj_limit_realize_l (Z) {α L Q G A p H R q C S E c}
+    (h sys lim)
     (sm : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c C S) (mem : Di_mem_d C S E) (ext : Wc_ext_d C E)
     (wf : Wf_rel_d C E) :
     ∃ Y F V d W P, Wc_iso_d C E Y F ∧ Di_mark_d S Y F V ∧

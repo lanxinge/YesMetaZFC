@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-private theorem node_min_l (hM : M.Models KPi) {T X p : M.Domain} {k}
+private theoremₛ node_min_l (hM : M.Models KPi) {T X p} {k}
     (ht : M.TransitiveSet T) (hx : M.MemberSubset X T)
     (hs : ∀ c, M.mem c X → ∃ a b d, Pc_node_d k T c a b d)
     (hp : ∀ c, M.mem c X → ∀ i a, Po_arg_d i T c a → Ps_height_d p a)
@@ -68,8 +68,8 @@ private theorem node_min_l (hM : M.Models KPi) {T X p : M.Domain} {k}
     · exact Or.inr (less (Or.inr ⟨h, Or.inl g⟩))
   · exact Or.inr (less (Or.inl h))
 
-theorem po_height_min_l (hM : M.Models KPi) {h X : M.Domain} (hh : KP.N0_d h)
-    (hx : ∀ c, M.mem c X → Ps_height_d h c) (hn : ∃ c, M.mem c X) : Po_min_d Po_lt_d X := by
+theoremₛ po_height_min_l (hM) {h X} (hh : KP.N0_d h)
+    (hx : ∀ c, M.mem c X → Ps_height_d h c) (hn) : Po_min_d Po_lt_d X := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let φ : UnarySchema 0 := { code := closedₛ .imp (KP.n0_m .newest) (.forallE
     (.imp (Formula.forallMem .newest (ps_height_m (.bound 2) .newest))
@@ -127,7 +127,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ps_cert_hull_l (hM : M.Models KPi) {F T a C n c : M.Domain} (hf : Ps_cert_d F T)
+theoremₛ ps_cert_hull_l (hM : M.Models KPi) {F T a C n c} (hf : Ps_cert_d F T)
     (ha : ∀ b, M.mem b T → M.IsOrdinal b → M.mem b a) (hC : Rd_closure_d a C)
     (hc : Rd_entry_d n c F) : M.mem c C := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
@@ -149,10 +149,10 @@ theorem ps_cert_hull_l (hM : M.Models KPi) {F T a C n c : M.Domain} (hf : Ps_cer
   · balance [closed, tag, inc, ha, rd_opair_value_l, hKP.1]
   · balance [closed, tag, rd_opair_value_l, hKP.1, child, rd_triple_value_l]
 
-theorem po_code_bound_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) :
+theoremₛ po_code_bound_l (hM) {c} (hc : Ps_valid_d c) :
     ∃ a C, M.IsOrdinal a ∧ Rd_closure_d a C ∧ M.mem c C := by
   obtain_dep ⟨n, T, F, hf, hc⟩ := hc
-  obtain_dep ⟨B, hB⟩ := KP.exists_pair (KPi.models_iff_l.mp hM).1 T T
+  obtainₛ B, hB := ⟪{T, T}⟫ via (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, ha, hb⟩ := KPi.ordinal_bound_l hM B
   obtain_dep ⟨C, hC⟩ := rd_closure_exists_l hM a
   exact ⟨a, C, ha, hC, ps_cert_hull_l hM hf (hb T ((hB T).mpr (Or.inl rfl))) hC hc⟩
@@ -181,7 +181,7 @@ noncomputable def Pn_key_d (a h c b m d : M.Domain) : Prop :=
 noncomputable def Pn_lt_d (v w : M.Domain) : Prop := ∃ a h c b m d,
   Rd_triple_d v a h c ∧ Rd_triple_d w b m d ∧ Pn_key_d a h c b m d
 
-theorem pn_lt_iff_l {v w a h c b m d : M.Domain} (hv : Rd_triple_d v a h c) (hw : Rd_triple_d w b m d) :
+theoremₛ pn_lt_iff_l {v w a h c b m d : M.Domain} (hv : Rd_triple_d v a h c) (hw : Rd_triple_d w b m d) :
     Pn_lt_d v w ↔ Pn_key_d a h c b m d := by
   constructor
   · rintro ⟨a', h', c', b', m', d', hv', hw', he⟩
@@ -190,7 +190,7 @@ theorem pn_lt_iff_l {v w a h c b m d : M.Domain} (hv : Rd_triple_d v a h c) (hw 
     exact he
   · exact fun he => ⟨a, h, c, b, m, d, hv, hw, he⟩
 
-theorem pn_name_exists_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ v a h, Pn_name_d v a h c := by
+theoremₛ pn_name_exists_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ v a h, Pn_name_d v a h c := by
   obtain_dep ⟨a, C, ha, hC, hcC⟩ := po_code_bound_l hM hc
   obtain_dep ⟨n, T, F, hf, hcn⟩ := hc
   obtain_dep ⟨v, hv⟩ := pc_triple_exists_l (KPi.models_iff_l.mp hM).1 a n c
@@ -198,18 +198,18 @@ theorem pn_name_exists_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) 
 
 noncomputable def Pn_eval_d (v x : M.Domain) : Prop := ∃ a h c, Pn_name_d v a h c ∧ Pc_eval_d c x
 
-theorem pn_eval_total_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : ∃ x, Pn_eval_d v x := by
+theoremₛ pn_eval_total_l (hM) {v : M.Domain} (hv : Pn_valid_d v) : ∃ x, Pn_eval_d v x := by
   obtain_dep ⟨a, h, c, hv⟩ := hv
   obtain_dep ⟨x, hx⟩ := ps_eval_total_l hM hv.2.2.2.1.valid_l
   exact_pack ⟨x, a, h, c, hv, hx⟩
 
-theorem pn_eval_unique_l (hM : M.Models KPi) {v x y : M.Domain} (hx : Pn_eval_d v x) (hy : Pn_eval_d v y) : x = y := by
+theoremₛ pn_eval_unique_l (hM) {v x y : M.Domain} (hx : Pn_eval_d v x) (hy : Pn_eval_d v y) : x = y := by
   obtain_dep ⟨a, h, c, hv, hx⟩ := hx
   obtain_dep ⟨b, m, d, hw, hy⟩ := hy
   obtain ⟨_, _, rfl⟩ := pc_triple_inj_l hv.1 hw.1
   balance [pc_eval_unique_l]
 
-theorem pn_cover_l (hM : M.Models KPi) (x : M.Domain) : L_d x ↔ ∃ v, Pn_eval_d v x := by
+theoremₛ pn_cover_l (hM) (x : M.Domain) : L_d x ↔ ∃ v, Pn_eval_d v x := by
   constructor
   · intro hx
     obtain_dep ⟨c, hc, hx⟩ := (pc_valid_cover_l hM x).mp hx

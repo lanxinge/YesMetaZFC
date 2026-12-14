@@ -8,7 +8,7 @@ universe u v
 
 /-- 对固定的旧实数，可沿截面秩把任一侧的分支收回较小扩张。
     因此整个覆盖语句沿成员满嵌入向下保持。 -/
-theorem Cr_tree_total_d.reflect_l {L : Structure.{u}} {E : Structure.{v}}
+theoremₛ Cr_tree_total_d.reflect_l {L : Structure.{u}} {E : Structure.{v}}
     (CL : L.Models ZFC) (ZE : E.Models ZF) (j : L.Domain → E.Domain)
     (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ x, L.mem x a ∧ j x = y)
     {w H Y F T S : L.Domain} (hw : L.IsOmega w) (hw' : E.IsOmega (j w))
@@ -32,7 +32,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个大泛型强迫覆盖时，其在较小传递源里的限制也覆盖。
     只要求实际源的外部可达性。局部扩张由原泛型限制的名字商给出。 -/
-theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ cr_tree_local_extension_l {c X R} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (CN : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
     (w P Q H Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (hw : M.IsOmega w.val)
@@ -40,7 +40,7 @@ theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr 
     (pos : Tree_d F.val T.val) (neg : Tree_d F.val S.val)
     (O : Cond_order_d M P.val Q.val P.val)
     (O₀ : Cond_order_d (smdl_structure_l I (R := R) src.1.2.1) P Q P)
-    {G : M.Domain → Prop} (g : Generic_d M P.val Q.val P.val G)
+    {G} (g : Generic_d M P.val Q.val P.val G)
     (e : M.Domain → (extension_l M Z P.val Q.val P.val G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P.val Q.val P.val G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (eg : ∀ a, Gval_d M P.val Q.val P.val G a (e a))
@@ -69,7 +69,7 @@ theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr 
     exact (Formula.satisfies_isOmega_iff (⟨ρ.bound,ρ.free⟩ : Env N 1) .newest).mp
       ((smem_formula_l I src nX (Formula.isOmega .newest) ρ).mp
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l tr nX Z.1 w hw)))
-  obtain ⟨Y₀,pair₀⟩ := ZF.exists_cartesianProduct ZN J w H
+  obtainₛ Y₀, pair₀ := ⟪w × H⟫ using J
   have pair' := image_product_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) Subtype.val ni nf pair₀
   have eq := ni (Z.1.eq_of_same_members Y₀.val Y.val (fun x => (pair' x).trans (pair x).symm))
   subst Y₀
@@ -102,9 +102,9 @@ theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr 
     (image_tree_l k ki kf (tree pos)) (image_tree_l k ki kf (tree neg))⟩
 
 /-- 任一正条件上的检查名覆盖，在接受它的实际商中成为同一五项参数的真值。 -/
-theorem Cr_force_cover_d.truth_l {P Q w Y F T S : M.Domain}
+theoremₛ Cr_force_cover_d.truth_l {P Q w Y F T S}
     (h : Cr_force_cover_d P Q w Y F T S) (O : Cond_order_d M P Q P)
-    {G : M.Domain → Prop} (g : Generic_d M P Q P G)
+    {G} (g : Generic_d M P Q P G)
     (j : M.Domain → (extension_l M Z P Q P G).Domain)
     (ground : ∀ a, Gval_d M P Q P G a (j a)) :
     Cr_tree_total_d (preserves_zf_l O Z g) (fun i => [j w,j Y,j F,j T,j S].get i) := by
@@ -126,14 +126,8 @@ theorem Cr_force_cover_d.truth_l {P Q w Y F T S : M.Domain}
 
 /-- 可数背景中，传递源的任何正条件都强迫原树覆盖。
     若某条件失败，先在源中加强至否定，再让背景泛型实际接受该加强。 -/
-theorem cr_force_cover_countable_pull_l {c X R : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (CN : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
-    (w P Q H Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain)
-    (hw : M.IsOmega w.val)
-    (pair : M.IsCartesianProduct I Y.val w.val H.val) (space : Fseq_space_d I w.val Y.val F.val)
-    (pos : Tree_d F.val T.val) (neg : Tree_d F.val S.val)
-    (O : Cond_order_d M P.val Q.val P.val)
+theoremₛ cr_force_cover_countable_pull_l {c X R}
+    (src tr CN w P Q H Y F T S hw pair space pos neg O)
     (cover : Cr_force_cover_d P.val Q.val w.val Y.val F.val T.val S.val)
     (e : Nat → M.Domain) (onto : Function.Surjective e) :
     Cr_force_cover_d P Q w Y F T S := by

@@ -42,18 +42,18 @@ noncomputable abbrev algebra : Sem_algebra.{0,0,0,u+1,u+1} ℒ where
 
 noncomputable abbrev sat {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) : Prop := algebra.fm φ ρ
 
-theorem tm_val {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) :
+theoremₛ tm_val {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) :
     algebra.tm t ρ = t.eval ρ := by
   cases t with
   | bvar _ | fvar _ => rfl
   | app f _ => nomatch f
 
-theorem sat_eq {b f s} (t t' : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) :
+theoremₛ sat_eq {b f s} (t t' : FirstOrder.Term ℒ b f s) (ρ) :
     sat (.equal t t') ρ ↔ V.eq (t.eval ρ) (t'.eval ρ) := by
   change V.eq (algebra.tm t ρ) (algebra.tm t' ρ) ↔ _
   rw [tm_val, tm_val]
 
-theorem sat_mem {b f} (t t' : FirstOrder.Term ℒ b f SetSort.set) (ρ : Env.{u} b f) :
+theoremₛ sat_mem .. (t t' : FirstOrder.Term ℒ b f SetSort.set) (ρ) :
     sat (.rel .membership (.cons t (.cons t' .nil))) ρ ↔ V.mem (t.eval ρ) (t'.eval ρ) := by
   change (algebra.tm t ρ ∈ algebra.tm t' ρ) ↔ _
   rw [tm_val, tm_val]
@@ -77,23 +77,23 @@ noncomputable def Env_rel {b f} (ρ τ : Env.{u} b f) : Prop :=
   (∀ {s} (i : Variable b s), V.eq (ρ.boundVal i) (τ.boundVal i)) ∧
   (∀ {s} (i : Variable f s), V.eq (ρ.freeVal i) (τ.freeVal i))
 
-theorem env_refl {b f} (ρ : Env.{u} b f) : Env_rel ρ ρ :=
+theoremₛ env_refl .. (ρ) : Env_rel ρ ρ :=
   ⟨fun _ => V.eq_refl _, fun _ => V.eq_refl _⟩
 
-theorem env_push {b f s} {ρ τ : Env.{u} b f} (h : Env_rel ρ τ) {x y : V.{u}}
+theoremₛ env_push {b f s} {ρ τ : Env.{u} b f} (h : Env_rel ρ τ) {x y : V.{u}}
     (k : V.eq x y) : Env_rel (ρ.pushBound (sort := s) x) (τ.pushBound y) :=
   ⟨fun i => match i with | .here => k | .there i => h.1 i, h.2⟩
 
-theorem tm_congr {b f s} (t : FirstOrder.Term ℒ b f s) {ρ τ : Env.{u} b f}
-    (h : Env_rel ρ τ) : V.eq (t.eval ρ) (t.eval τ) := by
+theoremₛ tm_congr {b f s} (t) {ρ τ}
+    (h) : V.eq (t.eval ρ) (t.eval τ) := by
   cases t with
   | bvar i => exact h.1 i
   | fvar i => exact h.2 i
   | app f _ => nomatch f
 
 /-- 对全部开放公式及所有参数成立，随后直接用于全分离模式。 -/
-theorem sat_congr {b f} (φ : FirstOrder.Formula ℒ b f) {ρ τ : Env.{u} b f}
-    (h : Env_rel ρ τ) : sat φ ρ ↔ sat φ τ := by
+theoremₛ sat_congr .. (φ : FirstOrder.Formula ℒ b f) {ρ τ}
+    (h) : sat φ ρ ↔ sat φ τ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
   | equal t t' =>
@@ -116,7 +116,7 @@ theorem sat_congr {b f} (φ : FirstOrder.Formula ℒ b f) {ρ τ : Env.{u} b f}
       ⟨fun ⟨x, k⟩ => ⟨x, (ih (env_push h (V.eq_refl x))).mp k⟩,
        fun ⟨x, k⟩ => ⟨x, (ih (env_push h (V.eq_refl x))).mpr k⟩⟩
 
-theorem tm_rename {b f b' f' s} (t : FirstOrder.Term ℒ b f s)
+theoremₛ tm_rename {b f b' f' s} (t)
     (ξ : VariableRenaming b b') (η : VariableRenaming f f')
     (ρ : Env.{u} b' f') (τ : Env.{u} b f)
     (h : ∀ {s} (i : Variable b s), ρ.boundVal (ξ i) = τ.boundVal i)
@@ -128,11 +128,7 @@ theorem tm_rename {b f b' f' s} (t : FirstOrder.Term ℒ b f s)
   | app f _ => nomatch f
 
 /-- 点态重命名律，不把两个环境提升为函数等号。 -/
-theorem sat_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
-    (ξ : VariableRenaming b b') (η : VariableRenaming f f')
-    (ρ : Env.{u} b' f') (τ : Env.{u} b f)
-    (h : ∀ {s} (i : Variable b s), ρ.boundVal (ξ i) = τ.boundVal i)
-    (k : ∀ {s} (i : Variable f s), ρ.freeVal (η i) = τ.freeVal i) :
+theoremₛ sat_rename {b f b' f'} (φ ξ η ρ τ h k) :
     sat (φ.renameMapped ξ η) ρ ↔ sat φ τ := by
   induction φ generalizing b' f' with
   | falsum | truth => exact Iff.rfl
@@ -158,13 +154,13 @@ theorem sat_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
       (fun i => match i with | .here => rfl | .there i => h i) k
     exact nn_congr ⟨fun ⟨x, g⟩ => ⟨x, (e x).mp g⟩, fun ⟨x, g⟩ => ⟨x, (e x).mpr g⟩⟩
 
-theorem tm_weaken {b f s t} (a : FirstOrder.Term ℒ b f t) (ρ : Env.{u} b f) (x : V.{u}) :
+theoremₛ tm_weaken {b f s t} (a : FirstOrder.Term ℒ b f t) (ρ) (x : V.{u}) :
     (a.weakenBound s).eval (ρ.pushBound x) = a.eval ρ :=
   tm_rename a _ _ _ _ (fun _ => rfl) (fun _ => rfl)
 
-theorem tm_subst {b f b' f' s} (t : FirstOrder.Term ℒ b f s)
+theoremₛ tm_subst {b f b' f' s} (t)
     (θ : VariableSubstitution ℒ b b' f') (η : VariableSubstitution ℒ f b' f')
-    (ρ : Env.{u} b' f') (τ : Env.{u} b f)
+    (ρ τ)
     (h : ∀ {s} (i : Variable b s), (θ i).eval ρ = τ.boundVal i)
     (k : ∀ {s} (i : Variable f s), (η i).eval ρ = τ.freeVal i) :
     (t.substituteMapped θ η).eval ρ = t.eval τ := by
@@ -173,11 +169,7 @@ theorem tm_subst {b f b' f' s} (t : FirstOrder.Term ℒ b f s)
   | fvar i => exact k i
   | app f _ => nomatch f
 
-theorem sat_subst {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
-    (θ : VariableSubstitution ℒ b b' f') (η : VariableSubstitution ℒ f b' f')
-    (ρ : Env.{u} b' f') (τ : Env.{u} b f)
-    (h : ∀ {s} (i : Variable b s), (θ i).eval ρ = τ.boundVal i)
-    (k : ∀ {s} (i : Variable f s), (η i).eval ρ = τ.freeVal i) :
+theoremₛ sat_subst {b f b' f'} (φ θ η ρ τ h k) :
     sat (φ.substituteMapped θ η) ρ ↔ sat φ τ := by
   induction φ generalizing b' f' with
   | falsum | truth => exact Iff.rfl
@@ -207,26 +199,26 @@ theorem sat_subst {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
       (fun i => (tm_weaken _ ρ x).trans (k i))
     exact nn_congr ⟨fun ⟨x, g⟩ => ⟨x, (e x).mp g⟩, fun ⟨x, g⟩ => ⟨x, (e x).mpr g⟩⟩
 
-theorem sat_inst {b f s} (φ : FirstOrder.Formula ℒ (s :: b) f)
-    (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) :
+theoremₛ sat_inst {b f s} (φ : FirstOrder.Formula ℒ (s :: b) f)
+    (t : FirstOrder.Term ℒ b f s) (ρ) :
     sat (φ.instantiateTop t) ρ ↔ sat φ (ρ.pushBound (t.eval ρ)) :=
   sat_subst φ _ _ _ _ (fun i => match i with | .here => rfl | .there _ => rfl) (fun _ => rfl)
 
-theorem sat_abstract {b f s} (φ : FirstOrder.Formula ℒ b (s :: f))
-    (ρ : Env.{u} b f) (x : V.{u}) :
+theoremₛ sat_abstract {b f s} (φ : FirstOrder.Formula ℒ b (s :: f))
+    (ρ x) :
     sat φ.abstractFreeTop (ρ.pushBound x) ↔ sat φ (ρ.pushFree x) :=
   sat_subst φ _ _ _ _ (fun _ => rfl) (fun i => match i with | .here => rfl | .there _ => rfl)
 
-theorem sat_forall {b f s} (φ : FirstOrder.Formula ℒ b (s :: f)) (ρ : Env.{u} b f) :
+theoremₛ sat_forall {b f s} (φ ρ) :
     sat (φ.forallFreeTop s) ρ ↔ ∀ x, sat φ (ρ.pushFree x) :=
   ⟨fun h x => (sat_abstract φ ρ x).mp (h x), fun h x => (sat_abstract φ ρ x).mpr (h x)⟩
 
-theorem sat_exists {b f s} (φ : FirstOrder.Formula ℒ b (s :: f)) (ρ : Env.{u} b f) :
+theoremₛ sat_exists {b f s} (φ ρ) :
     sat (φ.existsFreeTop s) ρ ↔ ¬¬∃ x, sat φ (ρ.pushFree x) :=
   nn_congr ⟨fun ⟨x, h⟩ => ⟨x, (sat_abstract φ ρ x).mp h⟩,
     fun ⟨x, h⟩ => ⟨x, (sat_abstract φ ρ x).mpr h⟩⟩
 
-theorem sat_weaken {b f s} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) (x : V.{u}) :
+theoremₛ sat_weaken {b f s} (φ ρ x) :
     sat (φ.weakenFree s) (ρ.pushFree x) ↔ sat φ ρ :=
   sat_rename φ _ _ _ _ (fun _ => rfl) (fun _ => rfl)
 
@@ -239,7 +231,7 @@ noncomputable abbrev model : Sem_model background.{u} where
   app := algebra.app
   rel := algebra.rel
 
-theorem axiom_valid {f} {φ : OpenFormula ℒ f} (h : HilbertBaseAxiom ℒ φ)
+theoremₛ axiom_valid {f} {φ} (h : HilbertBaseAxiom ℒ φ)
     (ρ : Env.{u} [] f) : sat φ ρ := by
   cases h with
   | implication_distribution _ _ _ => exact fun h k p => h p (k p)
@@ -285,7 +277,7 @@ theorem axiom_valid {f} {φ : OpenFormula ℒ f} (h : HilbertBaseAxiom ℒ φ)
       | .there i => nomatch i), fun _ => V.eq_refl _⟩).mp ((sat_inst φ t ρ).mp k)
 
 /-- 原经典逻辑公理及全部六规则，无排中律参数。 -/
-theorem rules : Sem_rules model.{u} where
+theoremₛ rules : Sem_rules model.{u} where
   axiom_valid h := axiom_valid h
   sentence_lift {f} {φ} h ρ := by
     cases f with
@@ -301,7 +293,7 @@ theorem rules : Sem_rules model.{u} where
   substitute {f} {f'} θ {φ} h ρ := (sat_subst φ _ _ ρ (ρ.pullback (.free_map θ))
     (fun _ => rfl) (fun _ => rfl)).mpr (h _)
 
-theorem not_false : ¬ model.{u}.holds (.falsum : FirstOrder.Sentence ℒ) :=
+theoremₛ not_false : ¬ model.{u}.holds (.falsum : FirstOrder.Sentence ℒ) :=
   fun h => h FirstOrder.Env.empty
 
 end YesMetaZFC.Model.Zermelo

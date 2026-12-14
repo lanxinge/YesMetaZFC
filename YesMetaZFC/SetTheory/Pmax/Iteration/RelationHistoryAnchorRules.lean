@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryAnchor
 import YesMetaZFC.SetTheory.Descriptive.Analytic.NumericWitness
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Descriptive.Analytic.WeakWordPath
 import YesMetaZFC.Model.SetTheory.Relations.NumericBitRead
 
@@ -17,9 +17,9 @@ private set_predicate Il_anchor_pair_d / il_anchor_pair_m (E S D F P q) in M :=
 
 /-- 将固定参数匹配的前驱覆盖改写为逐点读一张实际见证表。
     另一方向的边保持仍只核对原匹配表给出的两个坐标。 -/
-theorem il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z E S D R F P Q : M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
+    {ω z E S D R F P Q} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
     (ew : M.MemberSubset E ω) (dw : M.MemberSubset D ω)
     (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
     (cube : ∀ q, M.mem q Q ↔ ∃ p, M.mem p P ∧ ∃ i, M.mem i ω ∧ KPair_d M q p i) :
@@ -29,16 +29,11 @@ theorem il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
         KPair_d M p i y → Rd_entry_d p j G → M.mem j E ∧ Rd_entry_d j i S ∧ Rd_entry_d j y F := by
   constructor
   · intro h
-    let ρ : Env M 5 := ⟨fun i => [E,S,D,F,P].get i,fun _ => E⟩
-    let φ : Delta0UnarySchema 5 := {
-      code := closedₛ il_anchor_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
-        (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))) }
-    obtain_dep ⟨T,hT⟩ := sep φ ρ Q
+    obtainₛ T, hT := ⟪q ∈ Q |
+      ∃ p ∈ P, ∃ j ∈ E, kpair0_sat_l(q, p, j) ∧
+        ∃ i ∈ E, ∃ y ∈ D, kpair0_sat_l(p, i, y) ∧ rd_entry0_sat_l(j, i, S) ∧ rd_entry0_sat_l(j, y, F)⟫ via₀ sep
     have row q : M.mem q T ↔ Il_anchor_pair_d E S D F P q := by
-      refine (hT q).trans ((and_congr_right fun _ =>
-        il_anchor_pair_sat_l ext (ρ.push q) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest).trans ?_)
-      exact ⟨And.right,fun h => ⟨(cube q).mpr
+      exact (hT q).trans ⟨And.right,fun h => ⟨(cube q).mpr
         (h.elim fun p ⟨pP,j,jE,c,_⟩ => ⟨p,pP,j,ew j jE,c⟩),h⟩⟩
     obtain_dep ⟨G,g,select⟩ := an_witness_l ext sep pair ord zw cube (R := T)
     refine ⟨h.1,?_,G,g,?_⟩
@@ -84,9 +79,9 @@ noncomputable def Il_anchor_check_d (E S D R F G : M.Domain) : Prop :=
     KPair_d M p i y → Rd_entry_d p j G → M.mem j E ∧ Rd_entry_d j i S ∧ Rd_entry_d j y F
 
 /-- 在固定参数编号以外补缺省值。反向在原域上分离函数限制，并恢复实际匹配图。 -/
-theorem il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z E S D R P Q : M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
+    {ω z E S D R P Q} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
     (ew : M.MemberSubset E ω) (dw : M.MemberSubset D ω)
     (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
     (cube : ∀ q, M.mem q Q ↔ ∃ p, M.mem p P ∧ ∃ i, M.mem i ω ∧ KPair_d M q p i) :
@@ -187,8 +182,8 @@ noncomputable def il_anchor_rules_m (ω A k E S tF tG dt rt one : M.Domain) : Li
     il_anchor_back_tpl_m.rule_m A k (fun i => [ω,E,S,tF,tG,dt,rt,one].get i)]
 
 /-- 后向条件先读覆盖证人，再在同一实数上读取该证人的匹配像。 -/
-theorem il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A k I J E S tF tG dt rt one D R F G f : M.Domain} {X Y : Nat → M.Domain}
+theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A k I J E S tF tG dt rt one D R F G f} {X Y}
     (ref : Wc_iso_d I J A k) (iw : M.MemberSubset I ω) (ew : M.MemberSubset E ω)
     (ωA : M.MemberSubset ω A) (box : M.MemberSubset (X 1) A) (grid : Nr_grid_d ω X Y)
     (dw : M.MemberSubset D ω) (ff : Fn0_d ω ω f) (map : Fn0_d ω ω F) (wit : Fn0_d (X 1) ω G)

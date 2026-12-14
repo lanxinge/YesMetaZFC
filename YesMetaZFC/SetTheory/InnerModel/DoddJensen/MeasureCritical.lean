@@ -17,7 +17,7 @@ set_predicate Dj_press_down_d / dj_press_down_m (X κ U) in M :=
     (∀ i y, i ∈ A → rd_entry0_sat_l(i, y, f) → y ∈ i) →
     ∃ y V, y ∈ κ ∧ V ∈ U ∧ (∀ i ∈ V, rd_entry0_sat_l(i, y, f))⟫
 
-theorem dj_const_const_l (Z : M.Models ZF) {κ X U R c G p C T B E x y : M.Domain}
+theoremₛ dj_const_const_l (Z : M.Models ZF) {κ X U R c G p C T B E x y}
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
     (hU : Sf_ultra_d X κ U) (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T)
     (hx : M.mem x X) (hy : M.mem y X)
@@ -34,7 +34,7 @@ theorem dj_const_const_l (Z : M.Models ZF) {κ X U R c G p C T B E x y : M.Domai
     exact fn.2.2 i hiκ z (fn.bound_l hiz).2 y hy hiz (val i hiκ) ▸ hxz
   · exact fun hxy => ⟨κ, hU.base.top, fun i hi => ⟨y, val i hi, hxy⟩⟩
 
-theorem dj_regressive_class_l (Z : M.Models ZF) {κ X U G p C A f B : M.Domain}
+theoremₛ dj_regressive_class_l (Z) {κ X U G p C A f B}
     (tX : M.TransitiveSet X) (cX : Rd_closed_d X) (hκ : M.mem κ X)
     (hU : Base_d κ U) (hn : Dj_press_down_d X κ U)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
@@ -51,12 +51,11 @@ theorem dj_regressive_class_l (Z : M.Models ZF) {κ X U G p C A f B : M.Domain}
     ⟨V, hV, fun i hi => ⟨y, hyX, val i hi, gy i (hU.bounds V hV i hi)⟩⟩
   exact ⟨y, V, hy, hV, val, g, e.symm ▸ hg, gy⟩
 
-theorem dj_ordinal_predecessor_l (Z : M.Models ZF) {κ X U R c G p C T B E x : M.Domain}
-    (oκ : M.IsOrdinal κ) (tX : M.TransitiveSet X) (cX : Rd_closed_d X) (hκ : M.mem κ X)
-    (hU : Sf_ultra_d X κ U) (hn : Dj_press_down_d X κ U)
+theoremₛ dj_ordinal_predecessor_l (Z) {κ X U R c G p C T B E x}
+    (oκ : M.IsOrdinal κ) (tX cX hκ)
+    (hU : Sf_ultra_d X κ U) (hn)
     (tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
+    (hr hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T)
     (hx : M.mem x κ) (he : Dj_const_class_d κ p x E) (hb : Rd_entry_d B E T) :
     ∃ y, M.mem y x ∧ Dj_const_class_d κ p y B := by
@@ -82,12 +81,9 @@ theorem dj_ordinal_predecessor_l (Z : M.Models ZF) {κ X U R c G p C T B E x : M
   exact ⟨y, by balance [below, wA, val, wV] , hj⟩
 
 /-- 任何实际传递坍塌都逐点固定 κ 以下的常值类。 -/
-theorem dj_fixed_below_l (Z : M.Models ZF) {κ X U R c G p C T Y F : M.Domain}
-    (oκ : M.IsOrdinal κ) (tX : M.TransitiveSet X) (cX : Rd_closed_d X) (hκ : M.mem κ X)
-    (hU : Sf_ultra_d X κ U) (hn : Dj_press_down_d X κ U)
-    (tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
+theoremₛ dj_fixed_below_l (Z) {κ X U R c G p C T Y F}
+    (oκ tX cX hκ)
+    (hU : Sf_ultra_d X κ U) (hn tails hr hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF : Wc_iso_d C T Y F) :
     ∀ x, M.mem x κ → ∀ B z, Dj_const_class_d κ p x B → Rd_entry_d B z F → x = z := by
   let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases F (fun _ => κ)), fun _ => κ⟩
@@ -125,13 +121,10 @@ theorem dj_fixed_below_l (Z : M.Models ZF) {κ X U R c G p C T Y F : M.Domain}
   exact (sat x).mp ((KPi.models_iff_l.mp (ZF.models_kpi_l Z)).2 φ ρ step x)
 
 /-- κ 的任意子集若属于该传递坍塌，则由原层自身的实测纤维重建。 -/
-theorem dj_no_new_subsets_l (Z : M.Models ZF) {U a X κ R c G p C T Y F b : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (oκ : M.IsOrdinal κ) (hκ : M.mem κ X)
-    (hU : Sf_ultra_d X κ U) (hn : Dj_press_down_d X κ U)
-    (tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF : Wc_iso_d C T Y F)
+theoremₛ dj_no_new_subsets_l (Z) {U a X κ R c G p C T Y F b}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (oκ hκ)
+    (hU : Sf_ultra_d X κ U) (hn tails hr hG)
+    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF)
     (hb : M.mem b Y) (sub : M.MemberSubset b κ) : M.mem b X := by
   let K := ZF.models_kpi_l Z
   have tx := ja_value_trans_l K hX
@@ -155,14 +148,11 @@ theorem dj_no_new_subsets_l (Z : M.Models ZF) {U a X κ R c G p C T Y F b : M.Do
   exact e ▸ hA
 
 /-- 旧 κ 子集由截断函数代表。取 b=κ 时，代表元逐点是恒等函数。 -/
-theorem dj_clip_collapse_l (Z : M.Models ZF) {U a X κ R c G p C T Y F b : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (oκ : M.IsOrdinal κ) (hκ : M.mem κ X)
-    (hU : Sf_ultra_d X κ U) (hn : Dj_press_down_d X κ U)
-    (tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF : Wc_iso_d C T Y F)
-    (hb : M.mem b X) (sub : M.MemberSubset b κ) :
+theoremₛ dj_clip_collapse_l (Z) {U a X κ R c G p C T Y F b}
+    (oa hX oκ hκ)
+    (hU : Sf_ultra_d X κ U) (hn tails hr hG)
+    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF)
+    (hb : M.mem b X) (sub) :
     ∃ f B, (∀ i v, Rd_entry_d i v f ↔ M.mem i κ ∧ (∀ t, M.mem t v ↔ M.mem t b ∧ M.mem t i)) ∧
       Rd_entry_d f B p ∧ Rd_entry_d B b F := by
   let K := ZF.models_kpi_l Z
@@ -205,26 +195,19 @@ theorem dj_clip_collapse_l (Z : M.Models ZF) {U a X κ R c G p C T Y F b : M.Dom
   exact ⟨f, B, clip, hp, eq ▸ hzF⟩
 
 /-- 单步坍塌在 κ 上与原 Jensen 层拥有完全相同的子集。 -/
-theorem dj_preserve_subsets_l (Z : M.Models ZF) {U a X κ R c G p C T Y F b : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (oκ : M.IsOrdinal κ) (hκ : M.mem κ X)
-    (hU : Sf_ultra_d X κ U) (hn : Dj_press_down_d X κ U)
-    (tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF : Wc_iso_d C T Y F)
-    (sub : M.MemberSubset b κ) : M.mem b X ↔ M.mem b Y := by
+theoremₛ dj_preserve_subsets_l (Z) {U a X κ R c G p C T Y F b}
+    (oa hX oκ hκ)
+    (hU : Sf_ultra_d X κ U) (hn tails hr hG)
+    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF sub) : M.mem b X ↔ M.mem b Y := by
   refine ⟨fun hb => ?_, fun hb => dj_no_new_subsets_l Z oa hX oκ hκ hU hn tails hr hG h hF hb sub⟩
   obtain_dep ⟨_, B, _, _, hB⟩ := dj_clip_collapse_l Z oa hX oκ hκ hU hn tails hr hG h hF hb sub
   exact (hF.function.bound_l hB).2
 
 /-- 恒等类坍塌为 κ，并严格落在常值 κ 的坍塌像之内。 -/
-theorem dj_seed_l (Z : M.Models ZF) {U a X κ R c G p C T Y F : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (oκ : M.IsOrdinal κ) (hκ : M.mem κ X)
-    (hU : Sf_ultra_d X κ U) (hn : Dj_press_down_d X κ U)
-    (tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF : Wc_iso_d C T Y F) :
+theoremₛ dj_seed_l (Z) {U a X κ R c G p C T Y F}
+    (oa hX oκ hκ)
+    (hU : Sf_ultra_d X κ U) (hn tails hr hG)
+    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) κ X U R c G p C T) (hF) :
     ∃ f B J z, (∀ i v, Rd_entry_d i v f ↔ M.mem i κ ∧ v = i) ∧ Rd_entry_d f B p ∧
       Rd_entry_d B κ F ∧ Dj_const_class_d κ p κ J ∧ Rd_entry_d J z F ∧ M.mem κ z := by
   let K := ZF.models_kpi_l Z

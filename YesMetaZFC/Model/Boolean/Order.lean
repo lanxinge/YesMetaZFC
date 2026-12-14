@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 /-! # 上确界与链完备偏序
 
 序论接口不要求布尔运算；链上的不动点论证只消费链完备性。
@@ -43,28 +43,28 @@ noncomputable def toCS : CS_order B where
 noncomputable def iSup {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∃ i, f i = b)
 noncomputable def iInf {ι : Sort v} (f : ι → B) : B := 𝔹.sup (fun b => ∀ i, 𝔹.le b (f i))
 
-theorem le_sup {p : B → Prop} {b : B} (h : p b) : 𝔹.le b (𝔹.sup p) :=
+theoremₛ le_sup {p} {b} (h : p b) : 𝔹.le b (𝔹.sup p) :=
   (𝔹.sup_le_iff _ _).mp (𝔹.le_refl _) _ h
 
-theorem iSup_le_iff {ι : Sort v} (f : ι → B) (b : B) :
+theoremₛ iSup_le_iff {ι : Sort v} (f : ι → B) (b : B) :
     𝔹.le (𝔹.iSup f) b ↔ ∀ i, 𝔹.le (f i) b := by
   rw [iSup, 𝔹.sup_le_iff]
   exact ⟨fun h i => h (f i) ⟨i, rfl⟩, fun h _ ⟨i, hi⟩ => hi ▸ h i⟩
 
-theorem le_iSup {ι : Sort v} (f : ι → B) (i : ι) : 𝔹.le (f i) (𝔹.iSup f) :=
+theoremₛ le_iSup {ι : Sort v} (f) (i : ι) : 𝔹.le (f i) (𝔹.iSup f) :=
   𝔹.le_sup (p := fun b => ∃ j, f j = b) (b := f i) ⟨i, rfl⟩
 
-theorem iInf_le {ι : Sort v} (f : ι → B) (i : ι) : 𝔹.le (𝔹.iInf f) (f i) :=
+theoremₛ iInf_le {ι : Sort v} (f i) : 𝔹.le (𝔹.iInf f) (f i) :=
   (𝔹.sup_le_iff _ _).mpr (fun _ h => h i)
 
-theorem le_iInf_iff {ι : Sort v} (f : ι → B) (b : B) :
+theoremₛ le_iInf_iff {ι : Sort v} (f b) :
     𝔹.le b (𝔹.iInf f) ↔ ∀ i, 𝔹.le b (f i) :=
   ⟨fun h i => 𝔹.le_trans h (𝔹.iInf_le f i), fun h => 𝔹.le_sup h⟩
 
-theorem iSup_proof {p : Prop} (h : p) (f : p → B) : 𝔹.iSup f = f h :=
+theoremₛ iSup_proof {p : Prop} (h : p) (f : p → B) : 𝔹.iSup f = f h :=
   𝔹.le_antisymm ((𝔹.iSup_le_iff _ _).mpr (fun _ => 𝔹.le_refl _)) (𝔹.le_iSup f h)
 
-theorem iSup_sigma {ι : Type v} {κ : ι → Type w} (f : (i : ι) → κ i → B) :
+theoremₛ iSup_sigma {ι : Type v} {κ : ι → Type w} (f : (i : ι) → κ i → B) :
     𝔹.iSup (fun a : Σ i, κ i => f a.1 a.2) = 𝔹.iSup (fun i => 𝔹.iSup (f i)) := by
   apply 𝔹.le_antisymm
   · exact (𝔹.iSup_le_iff _ _).mpr (fun a => 𝔹.le_trans (𝔹.le_iSup (f a.1) a.2)

@@ -48,16 +48,16 @@ noncomputable instance value_st {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} 
 noncomputable def PEnv_rel {n} (ρ τ : PEnv.{u} n) : Prop :=
   ∀ t : Project.Term n, V.eq (t.eval ρ) (t.eval τ)
 
-theorem penv_refl {n} (ρ : PEnv.{u} n) : PEnv_rel ρ ρ := fun _ => V.eq_refl _
+theoremₛ penv_refl {n} (ρ : PEnv.{u} n) : PEnv_rel ρ ρ := fun _ => V.eq_refl _
 
-theorem penv_push {n} {ρ τ : PEnv.{u} n} (h : PEnv_rel ρ τ) {x y : V.{u}} (e : V.eq x y) :
+theoremₛ penv_push {n} {ρ τ : PEnv.{u} n} (h : PEnv_rel ρ τ) {x y : V.{u}} (e : V.eq x y) :
     PEnv_rel (ρ.push x) (τ.push y) := by
   intro t
   cases t with
   | free i => exact h (.free i)
   | bound i => exact fin_cases e (fun i => h (.bound i)) i
 
-theorem value_congr {s n} (φ : Project.Formula s n) {ρ τ : PEnv.{u} n} (h : PEnv_rel ρ τ) :
+theoremₛ value_congr {s n} (φ : Project.Formula s n) {ρ τ} (h) :
     value φ ρ ↔ value φ τ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
@@ -80,7 +80,7 @@ theorem value_congr {s n} (φ : Project.Formula s n) {ρ τ : PEnv.{u} n} (h : P
     exact nn_congr ⟨fun ⟨x, k⟩ => ⟨x, (ih (penv_push h (V.eq_refl x))).mp k⟩,
       fun ⟨x, k⟩ => ⟨x, (ih (penv_push h (V.eq_refl x))).mpr k⟩⟩
 
-theorem ptm_bind {n m} (t : Project.Term n) (θ : Fin n → Project.Term m)
+theoremₛ ptm_bind {n m} (t : Project.Term n) (θ : Fin n → Project.Term m)
     (ρ : PEnv.{u} m) (τ : PEnv.{u} n)
     (h : ∀ i, (θ i).eval ρ = τ.bound i) (k : ∀ i, ρ.free i = τ.free i) :
     (t.bind θ).eval ρ = t.eval τ := by
@@ -88,9 +88,7 @@ theorem ptm_bind {n m} (t : Project.Term n) (θ : Fin n → Project.Term m)
   | bound i => exact h i
   | free i => exact k i
 
-theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Term m)
-    (ρ : PEnv.{u} m) (τ : PEnv.{u} n)
-    (h : ∀ i, (θ i).eval ρ = τ.bound i) (k : ∀ i, ρ.free i = τ.free i) :
+theoremₛ value_bind {s n m} (φ θ ρ τ h k) :
     value (φ.bind θ) ρ ↔ value φ τ := by
   induction φ generalizing m with
   | falsum | truth => exact Iff.rfl
@@ -117,7 +115,7 @@ theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Te
       (fun i => fin_cases rfl (fun i => (Term.eval_weaken ρ x (θ i)).trans (h i)) i) k
     exact nn_congr ⟨fun ⟨x, g⟩ => ⟨x, (e x).mp g⟩, fun ⟨x, g⟩ => ⟨x, (e x).mpr g⟩⟩
 
-theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} 0)
+theoremₛ closure_valid .. (φ) (ρ : PEnv.{u} 0)
     (h : ∀ b, value φ ⟨b, ρ.free⟩) : value (Formula.forallClosure n φ) ρ := by
   induction n with
   | zero => balance [h]
@@ -128,7 +126,7 @@ theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} 0)
     exact h _
 
 /-- 分离实例的正文、有限参数及绑定位置均保持原样。 -/
-theorem separation_core {n} (φ : Project.UnarySchema n) (ρ : PEnv.{u} n) :
+theoremₛ separation_core {n} (φ : Project.UnarySchema n) (ρ) :
     value (Axioms.Schema.separationCore φ) ρ := by
   intro a
   let p (x : V.{u}) := value φ.code.erase (ρ.push x)
@@ -140,16 +138,15 @@ theorem separation_core {n} (φ : Project.UnarySchema n) (ρ : PEnv.{u} n) :
   exact (V.sep_mem a x p (fun d =>
     (value_congr φ.code.erase (penv_push (penv_refl ρ) d)).mp)).trans (and_congr Iff.rfl e.symm)
 
-theorem ptm_correct {n} (t : Project.Term n) (hc : t.freeSupport = [])
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (τ : PEnv.{u} n)
+theoremₛ ptm_correct .. (t) (hc : t.freeSupport = [])
+    (ρ : Env.{u} (Project.fo_bound_context n) []) (τ)
     (h : ∀ i, ρ.boundVal (Project.fo_bound_variable i) = τ.bound i) :
     (Project.fo_term t hc).eval ρ = t.eval τ := by
   cases t with
   | bound i => exact h i
   | free _ => cases hc
 
-theorem ptm_substitute {n m} (t : Project.Term n) (hc : t.freeSupport = [])
-    (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = [])
+theoremₛ ptm_substitute .. (t hc θ) (ht : ∀ i, (θ i).freeSupport = [])
     (ρ : Env.{u} (Project.fo_bound_context m) []) (τ : Env.{u} (Project.fo_bound_context n) [])
     (h : ∀ i, (Project.fo_term (θ i) (ht i)).eval ρ = τ.boundVal (Project.fo_bound_variable i)) :
     (Project.fo_term (t.bind θ) ((Term.freeSupport_bind_of_closed θ ht t).trans hc)).eval ρ =
@@ -158,8 +155,7 @@ theorem ptm_substitute {n m} (t : Project.Term n) (hc : t.freeSupport = [])
   | bound i => exact h i
   | free _ => cases hc
 
-theorem ptm_weaken {n} (t : Project.Term n) (hc : t.freeSupport = [])
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (x : V.{u}) :
+theoremₛ ptm_weaken {n} (t hc ρ) (x : V.{u}) :
     (Project.fo_term t.weaken ((Term.freeSupport_weaken t).trans hc)).eval (ρ.pushBound x) =
       (Project.fo_term t hc).eval ρ := by
   cases t with
@@ -167,9 +163,8 @@ theorem ptm_weaken {n} (t : Project.Term n) (hc : t.freeSupport = [])
   | free _ => cases hc
 
 /-- 正确性针对仓库原翻译，不重写对象逻辑或理论公理。 -/
-theorem formula_correct {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed)
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (τ : PEnv.{u} n)
-    (h : ∀ i, ρ.boundVal (Project.fo_bound_variable i) = τ.bound i) :
+theoremₛ formula_correct {s n} (φ) (hc : φ.FreeClosed)
+    (ρ τ h) :
     sat (Project.fo_formula φ hc) ρ ↔ value φ τ := by
   induction φ with
   | falsum | truth => exact Iff.rfl

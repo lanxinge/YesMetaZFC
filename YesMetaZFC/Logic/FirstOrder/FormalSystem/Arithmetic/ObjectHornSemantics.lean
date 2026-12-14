@@ -21,7 +21,7 @@ noncomputable def boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
   | 0, _ => env
   | count + 1, values => (boundEnv env count (fun i => values i.succ)).pushBound (values 0)
 
-@[simp] theorem boundEnv_variable {free : SetContext} (env : Env 𝒩 [] free)
+@[simp] theoremₛ boundEnv_variable {free : SetContext} (env : Env 𝒩 [] free)
     {count : Nat} (values : Fin count → 𝒩.Carrier .set) (i : Fin count) :
     (boundEnv env count values).boundVal (project_bound_variable i) = values i := by
   induction count with
@@ -31,15 +31,14 @@ noncomputable def boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
     | zero => rfl
     | succ i => exact ih (fun j => values j.succ) i
 
-@[simp] theorem boundEnv_free {free : SetContext} (env : Env 𝒩 [] free)
-    {count : Nat} (values : Fin count → 𝒩.Carrier .set) {sort : SetSort} (entry : Variable free sort) :
+@[simp] theoremₛ boundEnv_free {free : SetContext} (env)
+    {count : Nat} (values) {sort : SetSort} (entry : Variable free sort) :
     (boundEnv env count values).freeVal entry = env.freeVal entry := by
   induction count with
   | zero => rfl
   | succ count ih => exact ih (fun i => values i.succ)
 
-@[simp] theorem boundEnv_term {free : SetContext} (env : Env 𝒩 [] free)
-    {count : Nat} (values : Fin count → 𝒩.Carrier .set) (term : SetOpenTerm free) :
+@[simp] theoremₛ boundEnv_term .. (env) (values) (term : SetOpenTerm free) :
     (term.embedBoundClosed (project_bound_context count)).eval (boundEnv env count values) = term.eval env := by
   induction count with
   | zero => rfl
@@ -47,7 +46,7 @@ noncomputable def boundEnv {free : SetContext} (env : Env 𝒩 [] free) :
     simpa only [project_bound_context, List.replicate_succ, Term.embedBoundClosed,
       boundEnv, Term.eval_weakenBound] using ih (fun i => values i.succ)
 
-theorem quantify_satisfies {free : SetContext} (env : Env 𝒩 [] free)
+theoremₛ quantify_satisfies .. (env)
     (count : Nat) (limit : SetOpenTerm free) (body : SetFormula (project_bound_context count) free) :
     (quantify count limit body).satisfies env ↔
       ∃ values : Fin count → 𝒩.Carrier .set,
@@ -71,15 +70,14 @@ theorem quantify_satisfies {free : SetContext} (env : Env 𝒩 [] free)
     · rintro ⟨values, hValues, hBody⟩
       exact ⟨(fun i => values i.succ), (fun i => hValues i.succ), values 0, hValues 0, hBody⟩
 
-@[simp] theorem allOf_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+@[simp] theoremₛ allOf_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (formulas : List (SetFormula bound free)) :
     (allOf formulas).satisfies env ↔ ∀ formula ∈ formulas, formula.satisfies env := by
   induction formulas with
   | nil => simp [allOf, Formula.satisfies]
   | cons head tail ih => simp [allOf, Formula.satisfies, ih]
 
-@[simp] theorem anyOf_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
-    (formulas : List (SetFormula bound free)) :
+@[simp] theoremₛ anyOf_satisfies {bound free} (env formulas) :
     (anyOf formulas).satisfies env ↔ ∃ formula ∈ formulas, formula.satisfies env := by
   induction formulas with
   | nil => simp [anyOf, Formula.satisfies]
@@ -91,14 +89,14 @@ noncomputable def exprValue {n : Nat} (𝒩 : Structure.{0,0,0,x} signature) (va
   | .succ body => 𝒩.funcInterp .successor (.cons (exprValue 𝒩 values body) .nil)
   | .pair left right => 𝒩.funcInterp .godelPairing (.cons (exprValue 𝒩 values left) (.cons (exprValue 𝒩 values right) .nil))
 
-theorem numeral_eval {bound free : SetContext} (env : Env 𝒩 bound free) (number : Nat) :
+theoremₛ numeral_eval {bound free} (env) (number : Nat) :
     (finite_numeral_term number : SetTerm bound free).eval env =
       (finite_numeral_term number : SetTerm [] []).eval (Env.empty : Env 𝒩 [] []) := by
   induction number with
   | zero => rfl
   | succ number ih => exact congrArg (fun value => 𝒩.funcInterp .successor (.cons value .nil)) ih
 
-theorem expr_eval {bound free : SetContext} (env : Env 𝒩 bound free) {n : Nat}
+theoremₛ expr_eval {bound free} (env) {n}
     (terms : Fin n → SetTerm bound free) (expr : Expr n) :
     (expr.term terms).eval env = exprValue 𝒩 (fun i => (terms i).eval env) expr := by
   induction expr with
@@ -109,7 +107,7 @@ theorem expr_eval {bound free : SetContext} (env : Env 𝒩 bound free) {n : Nat
     change 𝒩.funcInterp .godelPairing (.cons ((left.term terms).eval env) (.cons ((right.term terms).eval env) .nil)) = _
     rw [ihLeft, ihRight]; rfl
 
-theorem rule_satisfies (rule : ObjectHorn.Rule) (row trace : 𝒩.Carrier .set) :
+theoremₛ rule_satisfies (rule : ObjectHorn.Rule) (row trace : 𝒩.Carrier .set) :
     rule.template.body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
       ∃ values : Fin rule.arity → 𝒩.Carrier .set,
         (∀ i, mem 𝒩 (values i) (𝒩.funcInterp .successor (.cons row .nil))) ∧
@@ -121,7 +119,7 @@ theorem rule_satisfies (rule : ObjectHorn.Rule) (row trace : 𝒩.Carrier .set) 
     boundEnv_variable, boundEnv_free]
   rfl
 
-theorem step_satisfies (rules : List ObjectHorn.Rule) (row trace : 𝒩.Carrier .set) :
+theoremₛ step_satisfies (rules : List ObjectHorn.Rule) (row trace) :
     (ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
       ∃ rule ∈ rules, rule.template.body.satisfies
         (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) := by
@@ -133,7 +131,7 @@ theorem step_satisfies (rules : List ObjectHorn.Rule) (row trace : 𝒩.Carrier 
   · rintro ⟨rule, hRule, h⟩
     exact ⟨_, List.mem_map.mpr ⟨rule, hRule, rfl⟩, h⟩
 
-theorem local_rule_satisfies {T : SetTheory} (rule : ObjectLocalDecision.Rule T) (row : 𝒩.Carrier .set) :
+theoremₛ local_rule_satisfies {T} (rule : ObjectLocalDecision.Rule T) (row) :
     rule.template.body.satisfies (templateEnv (.cons row .nil) : Env 𝒩 [] [.set]) ↔
       ∃ values : Fin rule.arity → 𝒩.Carrier .set,
         (∀ i, mem 𝒩 (values i) (𝒩.funcInterp .successor (.cons row .nil))) ∧

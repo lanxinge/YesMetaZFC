@@ -16,14 +16,14 @@ private noncomputable def co_wd_row_m : Formula 1 3 :=
     (.forallE (.iff (wd_budget_m (.bound 2) (.bound 1) .newest)
       (spred_core_l (source_core_l (rd_entry0_m (.bound 1) .newest (.bound 4)))))))
 
-private theorem co_wd_row_closed_l : co_wd_row_m.FreeClosed :=
+private theoremₛ co_wd_row_closed_l : co_wd_row_m.FreeClosed :=
   ⟨spred_core_closed_l _ (source_core_closed_l _ ⟨rfl,rfl⟩),
     wd_budget_m_freeClosed _ _ _ rfl rfl rfl,
     spred_core_closed_l _ (source_core_closed_l _ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl))⟩
 
 /-- 带谓词结构内的有界隶属公式读取原传递载体的关系。 -/
-private theorem co_spred_delta_l {X A c R : M.Domain} (tr : M.TransitiveSet X) (h : Spred_d I c X A R)
-    {n} (ρ : Env (smdl_structure_l I (R := R) h.1.2.1) n) {φ : Formula 1 n} (d : φ.IsDelta0) :
+private theoremₛ co_spred_delta_l {X A c R} (tr : M.TransitiveSet X) (h : Spred_d I c X A R)
+    {n} (ρ : Env (smdl_structure_l I (R := R) h.1.2.1) n) {φ} (d : φ.IsDelta0) :
     Formula.satisfies ρ (spred_core_l (source_core_l φ)) ↔
       Formula.satisfies (image_env_l Subtype.val ρ) φ := by
   let hn : Nonempty {x : M.Domain // M.mem x X} := ⟨ρ.free 0⟩
@@ -31,7 +31,7 @@ private theorem co_spred_delta_l {X A c R : M.Domain} (tr : M.TransitiveSet X) (
   exact (spred_core_sat_l I (ZF.modelsKP Z) h hn (source_core_l φ) ξ).trans
     ((source_core_sat_l φ ξ).trans (rt_model_delta_l tr hn d ξ))
 
-private theorem co_wd_row_sat_l {X A c R : M.Domain} (tr : M.TransitiveSet X) (h : Spred_d I c X A R)
+private theoremₛ co_wd_row_sat_l .. (tr h)
     (ρ : Env (smdl_structure_l I (R := R) h.1.2.1) 3) :
     Formula.satisfies ρ co_wd_row_m ↔
       ∀ (β : {x : M.Domain // M.mem x X}), M.mem β.val (ρ.bound 1).val →
@@ -46,7 +46,7 @@ private theorem co_wd_row_sat_l {X A c R : M.Domain} (tr : M.TransitiveSet X) (h
 
 /-- 原行在临界点处的实际截断一旦取像，像的每个窗口内条目恰是原阵列的条目。
     该比较覆盖临界点以上新进入像行定义域的指标。 -/
-theorem co_woodin_row_image_l {ω δ L X R A V N S B i δ' η n W U : M.Domain}
+theoremₛ co_woodin_row_image_l {ω δ L X R A V N S B i δ' η n W U}
     (hw : M.IsOmega ω) (rank : V_d I η X) (lim : M.IsLimitOrdinal η)
     (vL : V_d I L V) (rL : M.IsRegularCardinal I L) (δL : M.mem δ L)
     (strong : Wd_closed_strength_d Z ω δ L X R A V N S B i δ')
@@ -88,10 +88,8 @@ theorem co_woodin_row_image_l {ω δ L X R A V N S B i δ' η n W U : M.Domain}
     (agree β τ t βV τV ht)
 
 /-- 像行中的名称按原空顶条件进入初段行名称的像，包含临界点以上的新条目。 -/
-theorem co_woodin_row_name_l {ω δ L X R A V N S B i δ' η b U U' α : M.Domain}
-    (hw : M.IsOmega ω) (rank : V_d I η X) (lim : M.IsLimitOrdinal η)
-    (vL : V_d I L V) (rL : M.IsRegularCardinal I L) (δL : M.mem δ L)
-    (strong : Wd_closed_strength_d Z ω δ L X R A V N S B i δ')
+theoremₛ co_woodin_row_name_l {ω δ L X R A V N S B i δ' η b U U' α}
+    (hw rank lim vL rL δL strong)
     (empty : ∀ x, ¬ M.mem x b) (ui : Rd_entry_d U U' i) (αX : M.mem α X)
     (name : Ns_nice_fam_name_d M b δ U α) :
     ∃ α', Rd_entry_d α α' i ∧
@@ -163,7 +161,7 @@ private set_predicate Co_joint_budget_d / co_joint_budget_m (F₀ F₂ F₃ ν �
 end
 
 /-- 地面函数逐点同时界住三类实际预算和指定起点。 -/
-private theorem co_joint_budget_l {ω η F₀ F₂ F₃ ν : M.Domain}
+private theoremₛ co_joint_budget_l {ω η F₀ F₂ F₃ ν}
     (hw : M.IsOmega ω) (wd : Woodin_d I η) (νη : M.mem ν η)
     (f₀ : M.IsSetFunctionFromTo I F₀ η η) (f₂ : M.IsSetFunctionFromTo I F₂ η η)
     (f₃ : M.IsSetFunctionFromTo I F₃ η η) :
@@ -207,10 +205,8 @@ private theorem co_joint_budget_l {ω η F₀ F₂ F₃ ν : M.Domain}
   exact ⟨F,fn,fun ξ ζ e => (sat ξ ζ).mp (read ξ ζ e)⟩
 
 /-- NS3 的共同强窗。临界点同时对三类预算封闭，并保留窗口内原阵列的准确条目。 -/
-theorem co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν : M.Domain}
-    (hw : M.IsOmega ω) (wd : Woodin_d I η) (rank : V_d I η X) (νη : M.mem ν η)
-    (f₀ : M.IsSetFunctionFromTo I F₀ η η) (f₂ : M.IsSetFunctionFromTo I F₂ η η)
-    (f₃ : M.IsSetFunctionFromTo I F₃ η η) (rows : M.IsSetFunction I A) :
+theoremₛ co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν}
+    (hw wd) (rank : V_d I η X) (νη f₀ f₂ f₃) (rows : M.IsSetFunction I A) :
     ∃ δ ζ P, M.mem δ η ∧ M.mem ν δ ∧ M.IsRegularCardinal I δ ∧ M.IsStrongLimitCardinal I δ ∧
       M.mem ζ η ∧ M.IsRegularCardinal I ζ ∧ M.IsStrongLimitCardinal I ζ ∧
       (∀ ξ y, M.mem ξ δ → (M.PairMember I ξ y F₀ ∨ M.PairMember I ξ y F₂ ∨ M.PairMember I ξ y F₃) →
@@ -277,9 +273,8 @@ theorem co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν : M.Domain}
     exact tr.trans (code.read_l Z rows limit rank nω nU ht (sub t tV) (sub β βV) (sub τ τV))
 
 /-- 从原坍缩的实际阵列选择同一反射首段。该首段同时得到预稠密截断和地面坏壳见证预算。 -/
-theorem co_lcoll_woodin_budget_l {ω κ η X A P Q b c ν : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η)
-    (rank : V_d I η X) (νη : M.mem ν η) (col : Lcoll_d I ω κ η P Q)
+theoremₛ co_lcoll_woodin_budget_l {ω κ η X A P Q b c ν}
+    (hw) (hκ : M.IsHartogsNumber I κ ω) (wd rank νη) (col : Lcoll_d I ω κ η P Q)
     (empty : ∀ x, ¬ M.mem x b) (check : Check_d M b κ c)
     (array : Ns_nice_array_d I ω κ η X b P Q A) :
     ∃ δ χ ζ W, M.mem δ η ∧ M.mem κ δ ∧ M.mem ν δ ∧

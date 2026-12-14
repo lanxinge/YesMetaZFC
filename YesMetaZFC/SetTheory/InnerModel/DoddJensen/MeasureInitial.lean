@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同一谓词的层号包含给出带测度迹的初段关系。 -/
-theorem dj_initial_of_cut_l (Z : M.Models ZF) {F a b X U Y V : M.Domain}
+theoremₛ dj_initial_of_cut_l (Z : M.Models ZF) {F a b X U Y V}
     (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (le : M.MemberSubset a b)
     (hx : Ja_value_d F a X) (hy : Ja_value_d F b Y)
     (cutX : Ra_cut_d F X U) (cutY : Ra_cut_d F Y V) : Dj_initial_d X U Y V := by
@@ -27,8 +27,8 @@ theorem dj_initial_of_cut_l (Z : M.Models ZF) {F a b X U Y V : M.Domain}
       fun x hx h => cutX.2 x hx ((same x hx).mpr h)⟩
   exact ⟨a, b, oa, ob, le, ja_value_congr_l K oa hx same, ja_value_trace_l K ob hy cutY, cut⟩
 
-theorem Dj_stage_d.restrict_l (Z : M.Models ZF) {D X U Y W a : M.Domain}
-    (s : Dj_stage_d D Y U) (oa : M.IsOrdinal a) (lev : Ja_value_d U a X)
+theoremₛ Dj_stage_d.restrict_l (Z) {D X U Y W a}
+    (s : Dj_stage_d D Y U) (oa) (lev : Ja_value_d U a X)
     (sub : M.MemberSubset X Y) (dX : M.mem D X) (cut : Ra_cut_d U X W) : Dj_stage_d D X W := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -89,8 +89,8 @@ theorem Dj_stage_d.restrict_l (Z : M.Models ZF) {D X U Y W a : M.Domain}
     · exact (no ((ha i).mpr (.inl gt))).elim
 
 /-- 两个实际阶段间的初段包含由恒等图给出有界初等嵌入。 -/
-theorem dj_initial_embedding_l (Z : M.Models ZF) {D X W Y U c A R d B S : M.Domain}
-    (init : Dj_initial_d X W Y U) (dX : M.mem D X)
+theoremₛ dj_initial_embedding_l (Z) {D X W Y U c A R d B S}
+    (init : Dj_initial_d X W Y U) (dX)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X W c A R)
     (sy : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y U d B S) :
     let k := ZF.modelsKP Z
@@ -126,9 +126,8 @@ theorem dj_initial_embedding_l (Z : M.Models ZF) {D X W Y U c A R d B S : M.Doma
   exact ⟨j, incl.s0_l Z lev ty sx.2 sy.2, entries, (entries D D).mpr ⟨dX, rfl⟩⟩
 
 /-- 可迭代阶段的初段，只要包含同一个临界点，本身就可迭代。 -/
-theorem Dj_iterable_d.initial_l (Z : M.Models ZF) {D X W Y U : M.Domain}
-    (it : Dj_iterable_d (ZF.modelsKP Z) D Y U) (init : Dj_initial_d X W Y U)
-    (dX : M.mem D X) : Dj_iterable_d (ZF.modelsKP Z) D X W := by
+theoremₛ Dj_iterable_d.initial_l (Z) ..
+    (it : Dj_iterable_d (ZF.modelsKP Z) D Y U) (init dX) : Dj_iterable_d (ZF.modelsKP Z) D X W := by
   have sy := it.stage_l Z
   obtain_dep ⟨a, b, oa, ob, le, hx, hy, cut⟩ := init
   have sub := ja_value_mono_l (ZF.models_kpi_l Z) le hx hy

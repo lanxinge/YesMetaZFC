@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rc_full_trace_l {ω c' Y S D d t P E z n F r a : M.Domain}
+theoremₛ rc_full_trace_l {ω c' Y S D d t P E z n F r a}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (hd : M.mem d Y) (ft : Fn0_d D Y t) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d S)

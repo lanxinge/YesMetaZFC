@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 /-- 在实际序数值域中先取成员良序的序型。小的极限切口界住序型，极限切口的不跳跃性
     给出坍塌枚举的连续性。这里正则性只用于在任意指标后找到非零极限指标。 -/
-theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
+theoremₛ ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e}
     (hw : M.IsOmega ω) (above : M.mem ω δ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) δ)
     (ord : M.IsOrdinal κ) (sub : M.MemberSubset O κ)
     (en : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) e δ O)
@@ -45,7 +45,7 @@ theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
     ⟨fun xy => (coll.relation_iff_mem z I well xa yb).mp ((relation x y).mpr
       ⟨fg.input_mem_of_pairMember xa,fg.input_mem_of_pairMember yb,xy⟩),
       fun ab => ((relation x y).mp ((coll.relation_iff_mem z I well xa yb).mpr ab)).2.2⟩
-  obtain_dep ⟨f,ff,raw⟩ := ZF.exists_compositionFunction z I en fg
+  obtainₛ f, ff, raw := ⟪g ∘ e⟫ via en, fg
   have comp i a : Rd_entry_d i a f ↔ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d x a g :=
     (raw i a).trans ⟨And.right,fun ⟨x,ix,xa⟩ => ⟨en.input_mem_of_pairMember ix,x,ix,xa⟩⟩
   have fi : M.IsIncreasingOrdinalSequence I f δ := ⟨⟨⟨lim.1,ff.1,ff.2.1⟩,
@@ -58,7 +58,7 @@ theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
     fi.2 i (ff.input_mem_of_pairMember ia) j (ff.input_mem_of_pairMember jb) ij a b ia jb)
   have cut {i b c} (il : M.IsLimitOrdinal i) (ib : Rd_entry_d i b e) (bc : Rd_entry_d b c g) : M.mem c δ := by
     obtain_dep ⟨P,μ,hμ,ps,smallP⟩ := small i b il ib
-    obtain_dep ⟨v,vg⟩ := ZF.exists_restriction z I g P
+    obtainₛ v, vg := ⟪g ↾ P⟫ using I
     have vP := vg.isSetFunctionFromTo fg (fun x hx => ((ps x).mp hx).1)
     have vc : M.IsSetFunctionFromTo I v P c := ⟨vP.1,vP.2.1,fun x hx =>
       (vP.2.2 x hx).imp fun y hy => ⟨(read ((vg.2 x y).mp hy.2).2 bc).mp ((ps x).mp hx).2,hy.2⟩⟩
@@ -72,8 +72,7 @@ theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
         (KP.difference_exists_d kp) (KP.intersection_exists_d kp c δ) with eq | lt | gt
     · exact (ZF.cardinal_not_le_member_l I z reg.1 hμ (z.1.eq_of_same_members c δ eq ▸ sz)).elim
     · exact lt
-    · obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection z I (source := δ)
-          ((γo.mem (fg.output_mem_of_pairMember bc)).transitive δ gt)
+    · obtainₛ i, ii := ⟪δ ↪ c⟫ using I via ((γo.mem (fg.output_mem_of_pairMember bc)).transitive δ gt)
       obtain_dep ⟨j,ji⟩ := sz
       exact (ZF.cardinal_not_le_member_l I z reg.1 hμ (ZF.exists_compositionInjection z I ii ji)).elim
   have eq : γ = δ := by
@@ -92,7 +91,7 @@ theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
       have δc := (read xδ bc).mp ((ord.mem (sub b bO)).transitive y yb x xy)
       exact (KP.mem_irrefl_d kp δ (lim.1.transitive c (cut jl jb bc) δ δc)).elim
   subst γ
-  obtain_dep ⟨C,cs⟩ := ZF.exists_range_of_setFunction z I ff.1 ff.2.1
+  obtainₛ C, cs := ⟪ranₛ(f)⟫
   have fC : M.IsSetFunctionFromTo I f δ C := ⟨ff.1,ff.2.1,fun i hi =>
     (ff.2.2 i hi).imp fun y hy => ⟨(cs y).mpr ⟨i,hy.2⟩,hy.2⟩⟩
   have subC : M.MemberSubset C δ := fun a ha =>
@@ -109,9 +108,9 @@ theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
   have normal : M.IsNormalOrdinalSequence I f δ := ⟨fi,fi.1,by
     intro β hβ c ⟨bl,βc⟩
     obtain_dep ⟨b,βb,bc⟩ := (comp β c).mp βc
-    obtain_dep ⟨r,rf⟩ := ZF.exists_restriction z I f β
+    obtainₛ r, rf := ⟪f ↾ β⟫ using I
     have fr := rf.isSetFunctionFromTo ff (lim.1.transitive β hβ)
-    obtain_dep ⟨A,ar⟩ := ZF.exists_range_of_setFunction z I fr.1 fr.2.1
+    obtainₛ A, ar := ⟪ranₛ(r)⟫
     refine ⟨r,A,rf,ar,fun a => ⟨?_,?_⟩⟩
     · intro ac
       obtain_dep ⟨x,xO,xa⟩ := bg.2 a (lim.1.transitive c (ff.output_mem_of_pairMember βc) a ac)
@@ -158,8 +157,8 @@ noncomputable def Ep_height_d (I : kpair_convention_l.Interpretation M) (ω δ e
 
 /-- 对实际项域限制种子并取序数值域。所得良序的序型恰为指标 δ，且实际坍塌图把
     不可分辨元送成 δ 上的连续 club 枚举。整个证明消费同一测度与实际公式、参数图。 -/
-theorem Et_flat_d.ordinal_height_l (z : M.Models ZF)
-    {ω κ δ U H e c X R B V u C T P D f μ : M.Domain}
+theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
+    {ω κ δ U H e c X R B V u C T P D f μ}
     (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u V C T P D f)
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ)
     (above : M.mem ω δ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) δ) (δκ : M.MemberSubset δ κ)
@@ -202,8 +201,8 @@ theorem Et_flat_d.ordinal_height_l (z : M.Models ZF)
   have certificate : Ep_ready_d I ω κ c X B u H :=
     ⟨C,T,A,o,p,W,terms.codes,terms.labels,alphabet,words,hom⟩
   obtain_dep ⟨L,V₀,P₀,D₀,f₀,E,initial,res,eb,ei,union,part,read⟩ := stage reg.1.1 δκ
-  obtain_dep ⟨Y,range⟩ := ZF.exists_range_of_setFunction z I part.graph.1 part.graph.2.1
-  obtain_dep ⟨O,os⟩ := KP.intersection_exists_d kp κ Y
+  obtainₛ Y, range := ⟪ranₛ(f₀)⟫ via part.graph
+  obtainₛ O, os := ⟪z ∈ κ | z ∈ Y⟫
   have ospec x : M.mem x O ↔ M.mem x κ ∧ ∃ t, Rd_entry_d t x f₀ := (os x).trans (and_congr_right fun _ => range x)
   have eO : M.IsSetFunctionFromTo I E δ O := ⟨eb.1.1.1,eb.1.1.2.1,fun i hi =>
     (eb.1.1.2.2 i hi).imp fun y iy => ⟨(ospec y).mpr ⟨subH y (en.1.1.output_mem_of_pairMember ((res.2 i y).mp iy.2).2),
@@ -276,9 +275,9 @@ theorem Et_flat_d.ordinal_height_l (z : M.Models ZF)
       obtain_dep ⟨v,iv,_⟩ := ZF.exists_inverseBijectionWithPairs z I eb'
       have szV := ZF.infinite_union_two_l I z hw inf ⟨i,ii⟩
         (ZF.exists_compositionInjection z I iv.1 kk) union'
-      obtain_dep ⟨Y',yr⟩ := ZF.exists_range_of_setFunction z I part'.graph.1 part'.graph.2.1
-      obtain_dep ⟨P,ps⟩ := KP.intersection_exists_d kp O b
-      obtain_dep ⟨l,ll⟩ := ZF.exists_inclusionInjection z I (source := P) (target := Y') (fun x hx =>
+      obtainₛ Y', yr := ⟪ranₛ(f')⟫ via part'.graph
+      obtainₛ P, ps := ⟪z ∈ O | z ∈ b⟫
+      obtainₛ l, ll := ⟪P ↪ Y'⟫ using I via (fun x hx =>
         (yr x).mpr (capture x ((ps x).mp hx).1 ((ps x).mp hx).2))
       obtain_dep ⟨m,mm⟩ := part'.range_bound_l z hw inf szV yr
       exact ⟨P,ps,ZF.exists_compositionInjection z I ll mm⟩
@@ -298,7 +297,7 @@ theorem Et_flat_d.ordinal_height_l (z : M.Models ZF)
   intro β a ν bl βa inf bν aν
   obtain_dep ⟨b,βb,ba⟩ := (comp β a).mp βa
   obtain_dep ⟨P,ps,sz⟩ := (before β b bl βb).2 ν inf bν aν
-  obtain_dep ⟨v,vr⟩ := ZF.exists_restriction z I g P
+  obtainₛ v, vr := ⟪g ↾ P⟫ using I
   have vf := vr.isSetFunctionFromTo bg.1.1 (fun x hx => ((ps x).mp hx).1)
   have vfa : M.IsSetFunctionFromTo I v P a := ⟨vf.1,vf.2.1,fun x hx => (vf.2.2 x hx).imp fun y hy =>
     ⟨(iso x b y a ((vr.2 x y).mp hy.2).2 ba).mp ((ps x).mp hx).2,hy.2⟩⟩
@@ -310,21 +309,15 @@ theorem Et_flat_d.ordinal_height_l (z : M.Models ZF)
   balance [ZF.ordinal_image_bound_l, inf.1.1]
 
 /-- 在原相对层的序数截口上，连续性和高度适用于实际取值商的全部序数值。 -/
-theorem ep_height_l (z : M.Models ZF)
-    {ω κ δ U H e c X R B u μ : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ)
-    (above : M.mem ω δ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) δ) (δκ : M.MemberSubset δ κ)
-    (hμ : M.mem μ δ) (bound : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) B μ)
-    (source : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R) (tr : M.TransitiveSet X)
+theoremₛ ep_height_l (z)
+    ..
+    (hw ord above reg δκ hμ bound source tr)
     (sub : M.MemberSubset κ X) (top : ¬ M.mem κ X) (base : M.MemberSubset B X) (hu : M.mem u X)
-    (measure : Nm_measure_d κ U) (large : M.mem H U)
-    (ready : Ep_ready_d (kp_pair_l (ZF.modelsKP z)) ω κ c X B u H)
-    (en : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
-    (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ) :
+    (measure large ready en inc) :
     ∃ K, Ep_height_d (kp_pair_l (ZF.modelsKP z)) ω δ e c X B u R K := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtain_dep ⟨V,seeds⟩ := KP.exists_unionOfTwo kp B H
+  obtainₛ V, seeds := ⟪B ∪ H⟫
   obtain_dep ⟨C,T,P,D,f,terms⟩ := et_flat_exists_l I z hw c hu
     (fun x hx => ((seeds x).mp hx).elim (base x) (fun hx => sub x (measure.ultra.1.1 H large x hx)))
   obtain_dep ⟨L,V₀,P₀,D₀,f₀,O,E,F,g,j,K,init,res,small,part,read,rel,type,bg,iso,comp,bj,normal,club,short,budget⟩ :=
@@ -358,14 +351,13 @@ theorem ep_height_l (z : M.Models ZF)
 
 /-- 在任一实际可测源中，从原可测见证同时产生蓝图及指定长度项商的序数坍塌。
     基集不必是该源中的全体实数。 -/
-theorem bp_measurable_height_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConvention}
+theoremₛ bp_measurable_height_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConvention}
     (K : 𝒞.Interpretation M) {ω κ δ μ c X R B u : M.Domain}
-    (hw : M.IsOmega ω) (meas : Measurable_d K κ)
-    (above : M.mem ω δ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) δ)
-    (hδ : M.mem δ κ) (hμ : M.mem μ δ)
+    (hw) (meas : Measurable_d K κ)
+    (above) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) δ)
+    (hδ : M.mem δ κ) (hμ)
     (small : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) B μ)
-    (source : Smem_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) c X R) (tr : M.TransitiveSet X)
-    (sub : M.MemberSubset κ X) (top : ¬ M.mem κ X) (base : M.MemberSubset B X) (hu : M.mem u X) :
+    (source : Smem_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) c X R) (tr sub top base hu) :
     let I := kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
     ∃ U H e J d K₀, Nm_measure_d κ U ∧ M.mem H U ∧
       M.IsSetBijectionFromTo I e κ H ∧ Bp_set_d I ω c X B u H J d ∧

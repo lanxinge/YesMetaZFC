@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.FinitaryTraceSyntax
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意大小有限元壳的有向并与有限支撑
 
@@ -14,30 +14,21 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 有向族的并中每条内部有限参数列都落在一个实际族成员中。 -/
-theorem ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N} (hω : M.IsOmega ω)
     (hne : ∃ B, M.mem B D) (union : M.IsUnionOf N D)
     (directed : ∀ B C, M.mem B D → M.mem C D →
       ∃ E, M.mem E D ∧ M.MemberSubset B E ∧ M.MemberSubset C E) :
     ∀ n, M.mem n ω → ∀ s, M.IsSetFunctionFromTo I s n N →
       ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B := by
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
-    (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 3))
-    (Formula.existsMem (.bound 2) (Formula.isFunctionFromTo 𝒞 (.bound 1) (.bound 2) .newest))) }
-  let ρ : Env M 2 := ⟨Fin.cases D (fun _ => N), fun _ => ω⟩
-  have sat n : φ.denote ρ n ↔ ∀ s, M.IsSetFunctionFromTo I s n N →
-      ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_existsMem_iff]
-    rfl
   apply hω.induction (fun n => ∀ s, M.IsSetFunctionFromTo I s n N →
     ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B)
-  · obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ ω
-    exact ⟨A, fun n => (hA n).trans (and_congr_right fun _ => sat n)⟩
+  · obtainₛ A, hA := ⟪n ∈ ω | ∀ s, s :[_] n ⟶ N → ∃ B ∈ D, s :[_] n ⟶ B⟫ using I
+    exact ⟨A, hA⟩
   · intro z hz s hs
     obtain_dep ⟨B, hb⟩ := hne
     exact ⟨B, hb, hs.1, hs.2.1, fun i hi => (hz i hi).elim⟩
   · intro n hn ih m hm s hs
-    obtain_dep ⟨t, ht⟩ := ZF.exists_restriction hZF I s n
+    obtainₛ t, ht := ⟪s ↾ n⟫ using I
     obtain_dep ⟨B, hb, hB⟩ := ih t (ht.isSetFunctionFromTo hs (fun i hi => (hm i).mpr (.inl hi)))
     obtain_dep ⟨x, hxN, hnx⟩ := hs.2.2 n hm.predecessor_mem
     obtain_dep ⟨C, hc, hxC⟩ := (union x).mp hxN
@@ -51,10 +42,7 @@ theorem ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N : M.Domain} (hω : M.I
       exact (hs.1.2 n x y hnx (eq ▸ hiy)) ▸ hCE x hxC
 
 /-- 此处仅使用有限参数截取，闭集族成员与其并都可以不可数。 -/
-theorem ZF.fc_directed_union_l (hZF : M.Models ZF) {ω T K D N : M.Domain} (hω : M.IsOmega ω)
-    (hne : ∃ B, M.mem B D) (union : M.IsUnionOf N D)
-    (directed : ∀ B C, M.mem B D → M.mem C D →
-      ∃ E, M.mem E D ∧ M.MemberSubset B E ∧ M.MemberSubset C E)
+theoremₛ ZF.fc_directed_union_l (hZF) {ω T K D N} (hω hne union directed)
     (closed : ∀ B, M.mem B D → Fc_closed_d I ω T K B) : Fc_closed_d I ω T K N := by
   rintro x ⟨n, s, t, p, hn, hs, ht, hp, hpx⟩
   obtain_dep ⟨B, hb, hsB⟩ := fc_directed_fseq_l I hZF hω hne union directed n hn s hs
@@ -66,24 +54,19 @@ set_predicate Fc_finite_seed_d / fc_finite_seed_m (ω X T K A B N) in M using I 
     Fc_seed_d(ω, X, T, K, A, P, N)⟫
 
 /-- 任意种子的实际最小壳具有内部有限支撑；没有可数种子限制。 -/
-theorem ZF.fc_seed_finite_l (hZF : M.Models ZF) {ω X T Q K A B N : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
     (hK : M.IsSetFunctionFromTo I K Q X) (hN : Fc_seed_d I ω X T K A B N) :
     ∀ x, M.mem x N ↔ ∃ L, Fc_finite_seed_d I ω X T K A B L ∧ M.mem x L := by
   have hAX : M.MemberSubset A X := fun x hx => hN.2.2.1 x (hN.1 x hx)
   have hBX : M.MemberSubset B X := fun x hx => hN.2.2.1 x (hN.2.1 x hx)
   have build {n s} (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n B) :
       ∃ P L, M.IsRangeOf I P s ∧ Fc_seed_d I ω X T K A P L := by
-    obtain_dep ⟨P, hp⟩ := ZF.exists_range_of_setFunction hZF I hs.1 hs.2.1
+    obtainₛ P, hp := ⟪ranₛ(s)⟫
     obtain_dep ⟨L, hl⟩ := fc_seed_exists_l I hZF hω hK hAX
       (fun x hx => ((hp x).mp hx).elim (fun i hix => hBX x (hs.output_mem_of_pairMember hix)))
     exact ⟨P, L, hp, hl⟩
-  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF X
-  let φ : UnarySchema 6 := {
-    code := closedₛ fc_finite_seed_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ
-    ⟨Fin.cases B (Fin.cases A (Fin.cases K (Fin.cases T (Fin.cases X (fun _ => ω))))), fun _ => X⟩ P
-  have raw L : M.mem L D ↔ M.mem L P ∧ Fc_finite_seed_d I ω X T K A B L :=
-    (hD L).trans (and_congr_right fun _ => readₛ fc_finite_seed_sat_l I hZF.1 ..)
+  obtainₛ P, power := ⟪𝒫(X)⟫
+  obtainₛ D, raw := ⟪L ∈ P | Fc_finite_seed_d(ω, X, T, K, A, B, L)⟫ using I
   have spec L : M.mem L D ↔ Fc_finite_seed_d I ω X T K A B L := by
     refine (raw L).trans ⟨And.right, fun h => ?_⟩
     obtain_dep ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := h
@@ -109,7 +92,7 @@ theorem ZF.fc_seed_finite_l (hZF : M.Models ZF) {ω X T Q K A B N : M.Domain} (h
       obtain_dep ⟨i, hix⟩ := (hp₂ x).mp hx
       obtain_dep ⟨_, j, _, hjx⟩ := (tl.2 i x).mp hix
       exact (hp₃ x).mpr ⟨j, hjx⟩
-  obtain_dep ⟨Y, union⟩ := KP.exists_union (ZF.modelsKP hZF) D
+  obtainₛ Y, union := ⟪⋃D⟫
   have closed : Fc_closed_d I ω T K Y := by
     apply fc_directed_union_l I hZF hω ⟨L₀, hL₀⟩ union directed
     intro L hl
@@ -119,7 +102,7 @@ theorem ZF.fc_seed_finite_l (hZF : M.Models ZF) {ω X T Q K A B N : M.Domain} (h
   have hBY : M.MemberSubset B Y := by
     intro x hx
     obtain_dep ⟨one, succ, hone⟩ := hω.1.2 z hzω
-    obtain_dep ⟨s, hs, read⟩ := ZF.exists_constantFunction hZF I (source := one) hx
+    obtainₛ s, hs, read := ⟪one ↦ x⟫ using I via hx
     obtain_dep ⟨P₁, L, hp₁, hl⟩ := build hone hs
     exact (union x).mpr ⟨L, (spec L).mpr ⟨one, s, P₁, hone, hs, hp₁, hl⟩,
       hl.2.1 x ((hp₁ x).mpr ⟨z, (read z x).mpr ⟨succ.predecessor_mem, rfl⟩⟩)⟩

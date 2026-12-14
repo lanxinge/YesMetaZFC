@@ -22,10 +22,10 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 自然数方块的完整规范次序坍塌，值域仍是同一 ω。 -/
-theorem kc_natural_square_l {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ kc_natural_square_l {ω} (hw : M.IsOmega ω) :
     ∃ P J, M.IsCartesianProduct I P ω ω ∧ Oc_square_d ω P ω J := by
   have ow := hw.isOrdinal kp
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ P, prod := ⟪ω × ω⟫ using I
   obtain_dep ⟨η,h,sq⟩ := oc_square_exists_l Z ow prod
   have sub : M.MemberSubset η ω := by
     intro k hk
@@ -41,7 +41,7 @@ theorem kc_natural_square_l {ω : M.Domain} (hw : M.IsOmega ω) :
       step.predecessor_mem]⟩
   exact ⟨P,h,prod,ηeq ▸ sq⟩
 
-theorem kc_index_exists_l {ω : M.Domain} (hw : M.IsOmega ω) : ∃ f g, Kc_index_d I ω f g := by
+theoremₛ kc_index_exists_l .. (hw) : ∃ f g, Kc_index_d I ω f g := by
   obtain_dep ⟨P,h,prod,sq⟩ := kc_natural_square_l Z hw
   have bij : M.IsSetBijectionFromTo I h P ω := by
     refine ⟨⟨fn0_function_l kp sq.2.2.2.1,?_⟩,sq.2.2.2.2.1⟩
@@ -53,7 +53,7 @@ theorem kc_index_exists_l {ω : M.Domain} (hw : M.IsOmega ω) : ∃ f g, Kc_inde
     obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z ((sq.codes_l Z i j k).mpr ⟨p,pP,pij,pk⟩).1
       ((sq.codes_l Z a b k).mpr ⟨q,qP,qab,qk⟩).1
     exact kpair_unique_l M Z.1 pij qab
-  obtain_dep ⟨e,eb,read⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ e, eb, read := ⟪invₛ(h)⟫ via bij
   obtain_dep ⟨a,left⟩ := tp_left_l I Z prod
   obtain_dep ⟨f,ff,fc⟩ := ZF.fseq_compose_l I Z left.1 eb.1.1
   obtain_dep ⟨g,gg,gc⟩ := tp_right_l I Z prod eb.1.1
@@ -74,7 +74,7 @@ theorem kc_index_exists_l {ω : M.Domain} (hw : M.IsOmega ω) : ∃ f g, Kc_inde
     exact ⟨(fc.2 k i).mpr ⟨p,ke,(left.2 p i).mpr ⟨pP,j,pair⟩⟩,(gc k j).mpr ⟨p,i,ke,pair⟩⟩
 
 /-- 实数图的全部 Kuratowski 坐标恰好枚举内部自然数。 -/
-theorem kc_digits_l {ω f i : M.Domain} (ff : Fn0_d ω ω f) :
+theoremₛ kc_digits_l {ω f i} (ff : Fn0_d ω ω f) :
     M.mem i ω ↔ ∃ p, M.mem p f ∧ ∃ t, M.mem t p ∧ M.mem i t := by
   constructor
   · intro iw
@@ -101,13 +101,13 @@ noncomputable def kc_some_m {n} (f : Term n) (φ : Formula 1 (n+1)) : Formula 1 
   Formula.existsMem f (Formula.existsMem .newest (Formula.existsMem .newest
     (φ.bind (Fin.cases .newest (fun i => .bound i.succ.succ.succ)))))
 
-theorem kc_all_delta_l {n} {f : Term n} {φ : Formula 1 (n+1)} (h : φ.IsDelta0) : (kc_all_m f φ).IsDelta0 :=
+theoremₛ kc_all_delta_l {n} {f : Term n} {φ : Formula 1 (n+1)} (h : φ.IsDelta0) : (kc_all_m f φ).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (h.bind_l _)))
 
-theorem kc_some_delta_l {n} {f : Term n} {φ : Formula 1 (n+1)} (h : φ.IsDelta0) : (kc_some_m f φ).IsDelta0 :=
+theoremₛ kc_some_delta_l .. {f} {φ} (h) : (kc_some_m f φ).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (h.bind_l _)))
 
-private theorem kc_bind_sat_l {n} (ρ : Env M n) (φ : Formula 1 (n+1)) (p t i : M.Domain) :
+private theoremₛ kc_bind_sat_l {n} (ρ : Env M n) (φ : Formula 1 (n+1)) (p t i : M.Domain) :
     Formula.satisfies (((ρ.push p).push t).push i) (φ.bind (Fin.cases .newest (fun i => .bound i.succ.succ.succ))) ↔
       Formula.satisfies (ρ.push i) φ := by
   let τ : Fin (n+1) → Term (n+3) := Fin.cases .newest (fun i => .bound i.succ.succ.succ)
@@ -120,27 +120,26 @@ private theorem kc_bind_sat_l {n} (ρ : Env M n) (φ : Formula 1 (n+1)) (p t i :
     exact Fin.cases rfl (fun _ => rfl) k
   exact Iff.of_eq (congrArg (fun v => Formula.satisfies v φ) eq)
 
-theorem kc_all_sat_l {n} (ρ : Env M n) (f : Term n) (φ : Formula 1 (n+1)) {ω : M.Domain}
+theoremₛ kc_all_sat_l .. (ρ) (f : Term n) (φ) {ω}
     (ff : Fn0_d ω ω (f.eval ρ)) : Formula.satisfies ρ (kc_all_m f φ) ↔
       ∀ i, M.mem i ω → Formula.satisfies (ρ.push i) φ := by
   simp only [kc_all_m,Formula.satisfies_forallMem_iff,kc_bind_sat_l,Definitional.Term.eval_newest]
   exact ⟨fun h i iw => ((kc_digits_l ff).mp iw).elim fun p ⟨pf,t,tp,it⟩ => h p pf t tp i it,
     fun h p pf t tp i it => h i ((kc_digits_l ff).mpr ⟨p,pf,t,tp,it⟩)⟩
 
-theorem kc_some_sat_l {n} (ρ : Env M n) (f : Term n) (φ : Formula 1 (n+1)) {ω : M.Domain}
-    (ff : Fn0_d ω ω (f.eval ρ)) : Formula.satisfies ρ (kc_some_m f φ) ↔
+theoremₛ kc_some_sat_l .. (ρ f φ) {ω}
+    (ff) : Formula.satisfies ρ (kc_some_m f φ) ↔
       ∃ i, M.mem i ω ∧ Formula.satisfies (ρ.push i) φ := by
   simp only [kc_some_m,Formula.satisfies_existsMem_iff,kc_bind_sat_l,Definitional.Term.eval_newest]
   exact ⟨fun ⟨p,pf,t,tp,i,it,h⟩ => ⟨i,(kc_digits_l ff).mpr ⟨p,pf,t,tp,it⟩,h⟩,
     fun ⟨i,iw,h⟩ => ((kc_digits_l ff).mp iw).elim fun p ⟨pf,t,tp,it⟩ => ⟨p,pf,t,tp,i,it,h⟩⟩
 
-theorem kc_all_closed_l {n} (f : Term n) (φ : Formula 1 (n+1)) (hf : f.freeSupport = [])
+theoremₛ kc_all_closed_l .. (f φ) (hf : f.freeSupport = [])
     (hφ : φ.FreeClosed) : (kc_all_m f φ).FreeClosed := by
   exact ⟨⟨rfl,by simpa using hf⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,
     (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr hφ⟩
 
-theorem kc_some_closed_l {n} (f : Term n) (φ : Formula 1 (n+1)) (hf : f.freeSupport = [])
-    (hφ : φ.FreeClosed) : (kc_some_m f φ).FreeClosed := by
+theoremₛ kc_some_closed_l .. (f φ hf hφ) : (kc_some_m f φ).FreeClosed := by
   exact ⟨⟨rfl,by simpa using hf⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,
     (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr hφ⟩
 
@@ -158,12 +157,12 @@ set_predicate Kc_bit_d / kc_bit_m (f g b i j) in M :=
   ⟪∃ p ∈ f, ∃ t ∈ p, ∃ k ∈ t, rd_entry0_sat_l(k,i,f) ∧ rd_entry0_sat_l(k,j,g) ∧
     ∃ q ∈ b, ∃ s ∈ q, ∃ v ∈ s, kpair0_sat_l(q,k,v) ∧ KP.succ0_sat_l(v,k)⟫
 
-theorem kc_bit_delta_l {n} (f g b i j : Term n) : (kc_bit_m f g b i j).IsDelta0 :=
+theoremₛ kc_bit_delta_l {n} (f g b i j : Term n) : (kc_bit_m f g b i j).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
     (.conj (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (KP.succ0_delta_l ..)))))))))
 
-theorem kc_bit_rows_l {f g b i j : M.Domain} :
+theoremₛ kc_bit_rows_l {f g b i j} :
     Kc_bit_d f g b i j ↔ ∃ k, Rd_entry_d k i f ∧ Rd_entry_d k j g ∧
       ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b := by
   constructor
@@ -175,7 +174,7 @@ theorem kc_bit_rows_l {f g b i j : M.Domain} :
     obtain_dep ⟨s,sq,vs⟩ := (kpair_union_l M pair v).mpr (.inr rfl)
     exact_pack ⟨p,pf,t,tp,k,kt,⟨p,pair',pf⟩,kj,q,qb,s,sq,v,vs,pair,succ⟩
 
-theorem kc_bit_read_l {I : kpair_convention_l.Interpretation M} {ω f g b U : M.Domain}
+theoremₛ kc_bit_read_l {I} {ω f g b U}
     (index : Kc_index_d I ω f g) (real : Fn0_d ω ω b) (read : Bc_edges_d I ω b U) (i j : M.Domain) :
     Kc_bit_d f g b i j ↔ Rd_entry_d i j U := by
   rw [kc_bit_rows_l,read i j]
@@ -192,18 +191,17 @@ set_predicate Kc_edge_d / kc_edge_m (f g b i j) in M :=
   ⟪Kc_bit_d(f,g,b,i,i) ∧ Kc_bit_d(f,g,b,j,j) ∧
     ¬ Formula.satisfies_extensionalEq_iff_eq(i,j) ∧ Kc_bit_d(f,g,b,i,j)⟫
 
-theorem kc_edge_delta_l {n} (f g b i j : Term n) : (kc_edge_m f g b i j).IsDelta0 :=
+theoremₛ kc_edge_delta_l {n} (f g b i j) : (kc_edge_m f g b i j).IsDelta0 :=
   .conj (kc_bit_delta_l ..) (.conj (kc_bit_delta_l ..)
     (.conj (.neg (.atom _ _ _)) (kc_bit_delta_l ..)))
 
-theorem kc_bit_closed_l {n} (f g b i j : Term n) (hf : f.freeSupport = [])
+theoremₛ kc_bit_closed_l {n} (f g b i j) (hf : f.freeSupport = [])
     (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = []) :
     (kc_bit_m f g b i j).FreeClosed := by
   simp -implicitDefEqProofs [kc_bit_m,rd_entry0_m,kpair0_m,pair0_m,KP.succ0_m,Definitional.Formula.FreeClosed,
     hf,hg,hb,hi,hj]
 
-theorem kc_edge_closed_l {n} (f g b i j : Term n) (hf : f.freeSupport = [])
-    (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = []) :
+theoremₛ kc_edge_closed_l {n} (f g b i j hf hg hb hi hj) :
     (kc_edge_m f g b i j).FreeClosed :=
   ⟨kc_bit_closed_l _ _ _ _ _ hf hg hb hi hi,kc_bit_closed_l _ _ _ _ _ hf hg hb hj hj,
     Fin.cases hi (Fin.cases hj (fun i => Fin.elim0 i)),kc_bit_closed_l _ _ _ _ _ hf hg hb hi hj⟩
@@ -212,8 +210,8 @@ structure Kc_rel_d (f g b D R : M.Domain) : Prop where
   carrier : ∀ i, M.mem i D ↔ Kc_bit_d f g b i i
   edges : ∀ i j, Rd_entry_d i j R ↔ Kc_edge_d f g b i j
 
-theorem Kc_rel_d.of_wo_l {kp : M.Models KP} {ω f g b D R : M.Domain}
-    (index : Kc_index_d (kp_pair_l kp) ω f g) (real : Fn0_d ω ω b)
+theoremₛ Kc_rel_d.of_wo_l {kp} {ω f g b D R}
+    (index : Kc_index_d (kp_pair_l kp) ω f g) (real)
     (h : Wo_read_d (kp_pair_l kp) ω b D R) :
     M.IsSetRelationOn (kp_pair_l kp) R D ∧ M.MemberSubset D ω ∧ Kc_rel_d f g b D R := by
   obtain_dep ⟨U,_,read,diag,rel,edges⟩ := h
@@ -227,15 +225,14 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任意实数先解为实际关系；良基、外延与根的检查独立于解码。 -/
-theorem kc_relation_decode_l {ω f g b : M.Domain} (hw : M.IsOmega ω)
-    (index : Kc_index_d I ω f g) (real : Fn0_d ω ω b) :
+theoremₛ kc_relation_decode_l {ω f g b} (hw : M.IsOmega ω)
+    (index : Kc_index_d I ω f g) (real) :
     ∃ D R, M.IsSetRelationOn I R D ∧ M.MemberSubset D ω ∧ Kc_rel_d f g b D R := by
   obtain_dep ⟨D,R,h⟩ := wo_decode_l Z hw b
   exact ⟨D,R,Kc_rel_d.of_wo_l index real h⟩
 
 /-- 任意实际可数无自环关系由同一语法读回，重用原规范二值编码。 -/
-theorem kc_relation_encode_l {ω f g D R : M.Domain} (hw : M.IsOmega ω)
-    (index : Kc_index_d I ω f g) (sub : M.MemberSubset D ω) (rel : M.IsSetRelationOn I R D)
+theoremₛ kc_relation_encode_l {ω f g D R} (hw index) (sub : M.MemberSubset D ω) (rel : M.IsSetRelationOn I R D)
     (irrefl : ∀ i, M.mem i D → ¬ Rd_entry_d i i R) :
     ∃ b, Bc_binary_d ω b ∧ Kc_rel_d f g b D R := by
   obtain_dep ⟨b,binary,h⟩ := wo_encode_l Z hw sub rel irrefl

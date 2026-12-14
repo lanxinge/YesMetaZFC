@@ -20,11 +20,11 @@ noncomputable def cr_query_m (s : Bool) : Formula 1 3 :=
       (if s then cr_sharp_m (.bound 2) (.bound 1) (.bound 3) (.bound 4)
        else .neg (cr_sharp_m (.bound 2) (.bound 1) (.bound 3) (.bound 4)))))))
 
-theorem cr_query_closed_l (s : Bool) : (cr_query_m s).FreeClosed := by
+theoremₛ cr_query_closed_l (s : Bool) : (cr_query_m s).FreeClosed := by
   cases s <;> simp -implicitDefEqProofs [cr_query_m,Definitional.Formula.FreeClosed,
     cr_tasks_m_freeClosed,cr_sharp_m_freeClosed]
 
-theorem cr_query_sat_l (Z : M.Models ZF) (s : Bool) (ρ : Env M 3) :
+theoremₛ cr_query_sat_l (Z : M.Models ZF) (s) (ρ : Env M 3) :
     Formula.satisfies ρ (cr_query_m s) ↔ ∃ A J, Baire_d (kp_pair_l (ZF.modelsKP Z)) (ρ.bound 0) A ∧
       Cr_task_domain_d (kp_pair_l (ZF.modelsKP Z)) (ρ.bound 0) A J ∧ M.mem (ρ.bound 2) J ∧
       (if s then Cr_sharp_d Z (ρ.bound 0) A (ρ.bound 1) (ρ.bound 2)
@@ -39,13 +39,13 @@ noncomputable def cr_query_force_m (s : Bool) : Formula 1 7 :=
       (force_at_m (cr_query_m s) (fun i => ([.bound 1,.newest,.bound 7] : List (Term 9)).get i)
         (.bound 2) (.bound 3) (.bound 2) (.bound 8)))))
 
-theorem cr_query_force_closed_l (s : Bool) : (cr_query_force_m s).FreeClosed := by
+theoremₛ cr_query_force_closed_l (s) : (cr_query_force_m s).FreeClosed := by
   simp only [cr_query_force_m,Definitional.Formula.FreeClosed]
   exact ⟨check_m_freeClosed _ _ _ rfl rfl rfl,check_m_freeClosed _ _ _ rfl rfl rfl,
     force_at_closed_l _ _ _ _ _ _ (cr_query_closed_l s)
       (fun i => Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) i) rfl rfl rfl rfl⟩
 
-theorem cr_query_force_read_l (hE : Extensional M) (s : Bool) (ρ : Env M 7) :
+theoremₛ cr_query_force_read_l (hE : Extensional M) (s) (ρ : Env M 7) :
     Formula.satisfies ρ (cr_query_force_m s) ↔ ∃ u v,
       Check_d M (ρ.bound 4) (ρ.bound 2) u ∧ Check_d M (ρ.bound 4) (ρ.bound 3) v ∧
       Forces_d M (ρ.bound 0) (ρ.bound 1) (ρ.bound 0) (cr_query_m s)
@@ -61,9 +61,9 @@ theorem cr_query_force_read_l (hE : Extensional M) (s : Bool) (ρ : Env M 7) :
 
 set_option maxHeartbeats 500000 in
 /-- 接受原根条件时，直接从原名字的值读取有效查询及其符号。 -/
-theorem cr_query_accepted_l (Z : M.Models ZF) {Q T b p w α τ : M.Domain}
-    (O : Cond_order_d M Q T Q) {G : M.Domain → Prop} (g : Generic_d M Q T Q G)
-    (gb : G b) (gp : G p) (s : Bool)
+theoremₛ cr_query_accepted_l (Z) {Q T b p w α τ}
+    (O : Cond_order_d M Q T Q) {G} (g : Generic_d M Q T Q G)
+    (gb : G b) (gp : G p) (s)
     (force : Formula.satisfies (⟨fun i => [Q,T,w,α,b,τ,p].get i,fun _ => b⟩ : Env M 7)
       (cr_query_force_m s)) :
     let L := extension_l M Z Q T Q G
@@ -97,7 +97,7 @@ set_predicate_rule cr_bad_generic := gset_sat_l
 set_predicate_rule cr_bad_value := nv_value_sat_l
 set_predicate_rule cr_bad_support := supp_sat_l
 
-@[simp] private theorem cr_query_rel_closed_l (s : Bool) {n} (X : Term n) (v : Fin 7 → Term n)
+@[simp] private theoremₛ cr_query_rel_closed_l (s) {n} (X : Term n) (v : Fin 7 → Term n)
     (hX : X.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (lr_rel_m (cr_query_force_m s) X v).FreeClosed := by
   balance [lr_rel_closed_l, cr_query_force_closed_l]
@@ -119,7 +119,7 @@ private set_predicate cr_shell_iso_native_d / cr_shell_iso_m (X Y F) in M using 
     (∀ a b x y, rd_entry0_sat_l(a,x,F) → rd_entry0_sat_l(b,y,F) → (a ∈ b ↔ x ∈ y)) ∧
     ∀ a b y, rd_entry0_sat_l(a,y,F) → rd_entry0_sat_l(b,y,F) → Formula.satisfies_extensionalEq_iff_eq(a,b)⟫
 
-theorem cr_shell_iso_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X Y F : Term n) :
+theoremₛ cr_shell_iso_sat_l (hE) {n} (ρ : Env M n) (X Y F : Term n) :
     Formula.satisfies ρ (cr_shell_iso_m X Y F) ↔ M.TransitiveSet (Y.eval ρ) ∧
       Mc_iso_d (X.eval ρ) (Y.eval ρ) (F.eval ρ) := by
   rw [cr_shell_iso_shape_l (M := M) hE]
@@ -136,22 +136,17 @@ set_predicate Cr_bad_shell_d / cr_bad_shell_m (ω χ α W D X) in M using I, (Ex
       rd_entry0_sat_l(α,β,F) ∧ v_sat_l(κ,U) ∧ Cr_bad_witness_d(Y,U,w,β,D)⟫
 
 /-- R1a 中的坏壳族是原幂集上的实际分离。 -/
-theorem cr_bad_shell_set_l (Z : M.Models ZF) (ω χ α W D : M.Domain) :
+theoremₛ cr_bad_shell_set_l (Z) (ω χ α W D : M.Domain) :
     ∃ A, ∀ X, M.mem X A ↔ Cr_bad_shell_d I ω χ α W D X := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z W
-  let ρ : Env M 5 := ⟨fun i => [D,W,α,χ,ω].get i,fun _ => W⟩
-  let φ : UnarySchema 5 := {
-    code := closedₛ cr_bad_shell_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ P
-  have law X : φ.denote ρ X ↔ Cr_bad_shell_d I ω χ α W D X :=
-    readₛ cr_bad_shell_sat_l I Z.1 (ρ.push X) ..
-  refine ⟨A,fun X => (sep X).trans ((and_congr_right fun _ => law X).trans ?_)⟩
+  obtainₛ P, power := ⟪𝒫(W)⟫
+  obtainₛ A, sep := ⟪X ∈ P | Cr_bad_shell_d(ω, χ, α, W, D, X)⟫ using I
+  refine ⟨A,fun X => (sep X).trans (?_)⟩
   exact ⟨And.right,fun hx => ⟨(power X).mpr (hx.1.subset_l I),hx⟩⟩
 
 omit I in
 /-- 任一接受坏壳条件的真实塔滤子，在原塔目标的种子处产生坏见证。
     种子的坍塌与已有坍塌逐字相同，指定参数恢复为地面的检查值。 -/
-theorem ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A : M.Domain}
+theoremₛ ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A}
     (hw : M.IsOmega ω) (woodin : LargeCardinal.Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) δ V)
     (carrier : Ct_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω V P)
@@ -159,7 +154,7 @@ theorem ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A : M.Dom
     (xV : M.mem X V) (xt : M.TransitiveSet X) (un : M.IsUnionOf X A)
     (params : M.mem ω X ∧ M.mem χ X ∧ M.mem α X)
     (bad : ∀ x, M.mem x A → Cr_bad_shell_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω χ α X D x)
-    {G : M.Domain → Prop} (g : Generic_d M P R P G) (ga : G A) :
+    {G} (g : Generic_d M P R P G) (ga : G A) :
     let Z := ZFC.models_zf_l CM
     let E := extension_l M Z P R P G
     let N := ft_structure_l Z order g

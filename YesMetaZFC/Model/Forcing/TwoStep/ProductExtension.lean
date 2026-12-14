@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Prod_d.step_map_l {Q T P U C R b A ν W D E : M.Domain}
+theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
     (product : Prod_d hZF Q T P U C R)
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P)
     (hb : M.mem b Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
@@ -39,34 +39,26 @@ theorem Prod_d.step_map_l {Q T P U C R b A ν W D E : M.Domain}
       ⟨rfl,p,hp.2,check⟩
     exact (two_step_mem_l step out).mpr ⟨(supp_entry_l M step.closed step.root entry).1,
       below hp.1,check_mem_force_l O hZF hb check name hp.1 (top q hp.1) hp.2⟩
-  let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ q p s,
-    ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,q,p) ∧ ⌜check_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,p,s) ∧
-      ⌜kpair_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,q,s)⟫ }
-  have sat v t : φ.denote ρ v t ↔ ∃ q p s, KPair_d M v q p ∧ Check_d M b p s ∧ KPair_d M t q s := by
-    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1,check_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := D)
-    (fun v hv => by
-      obtain_dep ⟨q,_,p,_,pair⟩ := (product.pair v).mp hv
-      obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
-      obtain_dep ⟨t,out⟩ := (I).total q s
-      exact ⟨t,(sat v t).mpr ⟨q,p,s,pair,check,out⟩⟩)
-    (by
-      intro v _ t t' ht ht'
-      obtain_dep ⟨q,p,s,pair,check,out⟩ := (sat v t).mp ht
-      obtain_dep ⟨q',p',s',pair',check',out'⟩ := (sat v t').mp ht'
-      obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
-      subst q' p'
-      have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b p s s' check check'
-      subst s'
-      balance [kpair_unique_l, hZF.1])
-    (by
-      intro v t hv ht
-      obtain_dep ⟨q,p,s,pair,check,out⟩ := (sat v t).mp ht
-      balance [mapped])
-  have graph v t := (values v t).trans (and_congr_right fun _ => sat v t)
+  obtainₛ F, fn, graph := ⟪v ∈ C ↦ t ∈ D | ∃ q p s, KPair_d(v, q, p) ∧ Check_d(b, p, s) ∧ KPair_d(t, q, s)⟫ using I
+  case total =>
+    intro v hv
+    obtain_dep ⟨q,_,p,_,pair⟩ := (product.pair v).mp hv
+    obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
+    obtain_dep ⟨t,out⟩ := (I).total q s
+    exact ⟨t,⟨q,p,s,pair,check,out⟩⟩
+  case unique =>
+    intro v _ t t' ht ht'
+    obtain_dep ⟨q,p,s,pair,check,out⟩ := ht
+    obtain_dep ⟨q',p',s',pair',check',out'⟩ := ht'
+    obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
+    subst q' p'
+    have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b p s s' check check'
+    subst s'
+    balance [kpair_unique_l, hZF.1]
+  case bound =>
+    intro v t hv ht
+    obtain_dep ⟨q,p,s,pair,check,out⟩ := ht
+    balance [mapped]
   have domain v t (vt : Entry_d M v t F) : (M.mem v C ∧ v ≠ C) ∧ M.mem t D ∧ t ≠ D :=
     ⟨⟨fn.input_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ fn.input_mem_of_pairMember vt)⟩,
       fn.output_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ fn.output_mem_of_pairMember vt)⟩
@@ -126,20 +118,20 @@ noncomputable def Prod_generic_d {Q T q : M.Domain} {H : M.Domain → Prop}
     (G : (extension_l M hZF Q T q H).Domain → Prop) (c : M.Domain) : Prop :=
   M.mem c C ∧ ∃ a b, KPair_d M c a b ∧ H a ∧ G (j b)
 
-theorem Prod_d.extension_values_l {Q T P U C R b : M.Domain}
+theoremₛ Prod_d.extension_values_l {Q T P U C R b}
     (product : Prod_d hZF Q T P U C R)
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (OP : Cond_order_d M C R C)
     (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {H : M.Domain → Prop} (small : Generic_d M Q T Q H) (hb : H b)
+    {H} (small : Generic_d M Q T Q H) (hb : H b)
     (j : M.Domain → (Internal.extension_l M hZF Q T Q H).Domain)
     (checks : ∀ x t, Check_d M b x t → Qval_d M Q T Q H t (j x))
-    {J : (Internal.extension_l M hZF Q T Q H).Domain}
+    {J}
     (order : ∀ x y, (Internal.extension_l M hZF Q T Q H).mem x (j P) →
       (Internal.extension_l M hZF Q T Q H).mem y (j P) →
       (Entry_d (Internal.extension_l M hZF Q T Q H) x y (j U) ↔
         Entry_d (Internal.extension_l M hZF Q T Q H) x y J))
     (K : Cond_order_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P))
-    {G : (Internal.extension_l M hZF Q T Q H).Domain → Prop}
+    {G}
     (generic : Generic_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G) :
     let X := Internal.extension_l M hZF C R C (Prod_generic_d hZF C j G)
     let E := Internal.extension_l M hZF Q T Q H
@@ -191,21 +183,10 @@ theorem Prod_d.extension_values_l {Q T P U C R b : M.Domain}
       fun a b => (em a b).trans (mem _ _),inj.comp ei,onto.comp eo,
       fun x a => (eg x a).trans (ground x _),fun a s t hs ht => values _ t (ev a s t hs ht)⟩
 
-theorem Prod_d.extension_l {Q T P U C R b : M.Domain}
-    (product : Prod_d hZF Q T P U C R)
-    (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (OP : Cond_order_d M C R C)
-    (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {H : M.Domain → Prop} (small : Generic_d M Q T Q H) (hb : H b)
-    (j : M.Domain → (Internal.extension_l M hZF Q T Q H).Domain)
-    (checks : ∀ x t, Check_d M b x t → Qval_d M Q T Q H t (j x))
-    {J : (Internal.extension_l M hZF Q T Q H).Domain}
-    (order : ∀ x y, (Internal.extension_l M hZF Q T Q H).mem x (j P) →
-      (Internal.extension_l M hZF Q T Q H).mem y (j P) →
-      (Entry_d (Internal.extension_l M hZF Q T Q H) x y (j U) ↔
-        Entry_d (Internal.extension_l M hZF Q T Q H) x y J))
-    (K : Cond_order_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P))
-    {G : (Internal.extension_l M hZF Q T Q H).Domain → Prop}
-    (generic : Generic_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G) :
+theoremₛ Prod_d.extension_l ..
+    (product O L OP top) (small hb j checks)
+    (order K)
+    (generic) :
     Generic_d M C R C (Prod_generic_d hZF C j G) ∧
       Miso_over_d (Internal.extension_l M hZF C R C (Prod_generic_d hZF C j G))
         (Internal.extension_l (Internal.extension_l M hZF Q T Q H) (preserves_zf_l O hZF small) (j P) J (j P) G)

@@ -18,7 +18,7 @@ include ei ef
 
 /-- 后继通过原集合证书运输。相对泛型与商数据用有界真值，两个初等箭头用全程序保持。
     因而可以先运输实际后继，再在辅助扩张中取得所需可数性。 -/
-theorem il_succ_image_l {ω c X R κ J H b Y S s : M.Domain}
+theoremₛ il_succ_image_l {ω c X R κ J H b Y S s}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (src : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
     (succ : Il_succ_d I ω c X R κ J H b Y S s) :
@@ -83,7 +83,7 @@ include ei ef
 
 /-- 在任意旧阶段长上运输全部原行、初等腿、实际后继滤子及极限覆盖。
     新背景的旧表成员都来自原表，源内闭性只用来取得后继前驱的原生外延性。 -/
-theorem il_iteration_image_l {ω α T Q G z κ J H c X R : M.Domain}
+theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c X R)
@@ -118,7 +118,7 @@ theorem il_iteration_image_l {ω α T Q G z κ J H c X R : M.Domain}
       ∃ x, Rd_entry_d a x F ∧ e x = b := by
     obtain_dep ⟨a',x,ax,ea,ex⟩ := (image_entries_l e ef fn.1 (e a) b).mp ab
     exact ⟨x,ei ea ▸ ax,ex⟩
-  obtain_dep ⟨D,pair⟩ := KP.exists_pair K Q G
+  obtainₛ D, pair := ⟪{Q, G}⟫
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z D
   have qS := tc.1 D tc.2.1 Q ((pair Q).mpr (.inl rfl))
   have gS := tc.1 D tc.2.1 G ((pair G).mpr (.inr rfl))
@@ -174,9 +174,8 @@ theorem il_iteration_image_l {ω α T Q G z κ J H c X R : M.Domain}
     balance [il_succ_image_l, verify]
 
 /-- 旧坏窗口随原历史一起进入任意成员满外层。旧阶段长和根无需先变可数。 -/
-theorem il_bad_window_image_l {ω α z κ J i η c X R : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (src : Smdl_d I c X R)
-    (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
+theoremₛ il_bad_window_image_l {ω α z κ J i η c X R}
+    (hw hw' src ext)
     (bad : Il_bad_window_d Z ω α z κ J i η c) :
     Il_bad_window_d W (e ω) (e α) (e z) (e κ) (e J) (e i) (e η) (e c) := by
   obtain_dep ⟨T,Q,G,H,b,B,S,j,y,f,diag,linear,zα,empty,root,steps,limits,end',leg,last,model,ηy,down⟩ := bad

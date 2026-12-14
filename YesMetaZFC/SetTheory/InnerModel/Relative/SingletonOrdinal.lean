@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原语言的重复配对公式在单点集合处给出唯一值。 -/
-theorem ja_singleton_parameter_l (he : Extensional M) {x B : M.Domain}
+theoremₛ ja_singleton_parameter_l (he : Extensional M) {x B}
     (single : ∀ y, M.mem y B ↔ y = x) (f : FreeVarId → M.Domain) (y : M.Domain) :
     Formula.satisfies ((⟨fun _ => x,f⟩ : Env M 1).push y) (pair0_m .newest (.bound 1) (.bound 1)) ↔ y = B := by
   refine (pair0_sat_l he _ .newest (.bound 1) (.bound 1)).trans ?_
@@ -18,8 +18,8 @@ theorem ja_singleton_parameter_l (he : Extensional M) {x B : M.Domain}
     fun e => e.symm ▸ fun a => (single a).trans or_self_iff.symm⟩
 
 /-- 单点种子的相对构造类中，每个对象都由同一个固定参数和序数定义。 -/
-theorem ja_singleton_ob_l (z : M.Models ZF) {ω x B S : M.Domain} (hw : M.IsOmega ω)
-    (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x) (tc : Tc_d B S)
+theoremₛ ja_singleton_ob_l (z : M.Models ZF) {ω x B S} (hw : M.IsOmega ω)
+    (real : Fn0_d ω ω x) (single) (tc : Tc_d B S)
     (all : ∀ t, La_d S t) : ∀ t, Ob_d B t := by
   let φ : UnarySchema 1 := { code := .mem 0 1 }
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
@@ -31,8 +31,7 @@ theorem ja_singleton_ob_l (z : M.Models ZF) {ω x B S : M.Domain} (hw : M.IsOmeg
   balance [oa_bracket_l.mp, ja_oa_l]
 
 /-- 真实传递层重新读取原单点实数和原传递种子，内部不需要构造完整实数空间。 -/
-theorem ja_rt_singleton_ob_l (z : M.Models ZF) {ω x B S X : M.Domain} (hw : M.IsOmega ω)
-    (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x) (tc : Tc_d B S)
+theoremₛ ja_rt_singleton_ob_l (z) {ω x B S X : M.Domain} (hw real single tc)
     (tr : M.TransitiveSet X) {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
     (ωX : M.mem ω X) (BX : M.mem B X) (s : (rt_model_l X nx).Domain) (sS : s.val = S)
     (all : ∀ y : (rt_model_l X nx).Domain, La_d s y) :
@@ -64,7 +63,7 @@ set_predicate Ja_ob_pick_d / ja_ob_pick_m (p:assign[n] B x) in M using I, φ :=
 end
 
 /-- 一次原序数分离就从任意给定谓词取出唯一见证。 -/
-theorem ja_ob_pick_l (z : M.Models ZF) {B : M.Domain} {n} (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ ja_ob_pick_l (z) {B} {n} (φ : UnarySchema n) (ρ : Env M n)
     (yes : ∃ x, Ob_d B x ∧ φ.denote ρ x) :
     ∃ x, φ.denote ρ x ∧ ∀ y, Ja_ob_pick_d (kp_pair_l (ZF.modelsKP z)) φ ρ B y ↔ y = x := by
   let kp := ZF.modelsKP z
@@ -87,7 +86,7 @@ theorem ja_ob_pick_l (z : M.Models ZF) {B : M.Domain} {n} (φ : UnarySchema n) (
   · exact (sm q qs ⟨x,qx,hx⟩).elim
 
 /-- 固定参数的同一最小见证公式在并集上分离出原选择公理所需的集合。 -/
-theorem ja_ob_zfc_l (z : M.Models ZF) (B : M.Domain) (all : ∀ x, Ob_d B x) : M.Models ZFC := by
+theoremₛ ja_ob_zfc_l (z) (B : M.Domain) (all : ∀ x, Ob_d B x) : M.Models ZFC := by
   refine ⟨z.1,fun s hs => ?_⟩
   cases hs with
   | zf hs => balance [z.2]
@@ -107,14 +106,14 @@ theorem ja_ob_zfc_l (z : M.Models ZF) (B : M.Domain) (all : ∀ x, Ob_d B x) : M
     have sat x : ψ.denote ρ x ↔ ∃ a, M.mem a A ∧ Ja_ob_pick_d I φ ⟨fun _ => a,f⟩ B x := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,ja_ob_pick_sat_l I φ z.1]
       rfl
-    obtain_dep ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP z) A
-    obtain_dep ⟨C,hC⟩ := ZF.separation_exists_d z ψ ρ U
+    obtainₛ U, hU := ⟪⋃A⟫
+    obtainₛ C, hC := ⟪x ∈ U | sat(x)⟫
     refine ⟨C,fun a ha => ?_⟩
     obtain_dep ⟨x,xa,pick⟩ := ja_ob_pick_l z (B := B) φ ⟨fun _ => a,f⟩
       ((hA.1 a ha).elim fun t ht => ⟨t,all t,ht⟩)
-    refine ⟨x,⟨(hC x).mpr ⟨(hU x).mpr ⟨a,ha,xa⟩,(sat x).mpr ⟨a,ha,(pick x).mpr rfl⟩⟩,xa⟩,?_⟩
+    refine ⟨x,⟨(hC x).mpr ⟨(hU x).mpr ⟨a,ha,xa⟩,⟨a,ha,(pick x).mpr rfl⟩⟩,xa⟩,?_⟩
     intro y hy
-    obtain_dep ⟨b,hb,py⟩ := (sat y).mp ((hC y).mp hy.1).2
+    obtain_dep ⟨b,hb,py⟩ := ((hC y).mp hy.1).2
     by_cases e : a = b
     · exact (pick y).mp (e.symm ▸ py)
     · exact (hA.2 a ha b hb e ⟨y,hy.2,py.1⟩).elim

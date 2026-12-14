@@ -28,7 +28,7 @@ local_alias "τ" => Nonlogical.BasicSetTheory.signature
 variable {M : Structure.{0,0,0,u} ℒ}
 
 /-- 在原模型内部取真正的 ω 到 ω 的函数；全部内部输入遵守算术程序图。 -/
-theorem program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
+theoremₛ program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
     let N := (E h).model
     let R := reduct M
     let I := PureKuratowskiProject.interpretation h
@@ -45,8 +45,9 @@ theorem program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
   let P : BinarySchema 0 := ⟨translate (b := []) (f := [.set, .set]) (d := 2)
     (fun v => nomatch v) (fun v => v.position) θ⟩
   let ρ := PureSeparation.parameterEnv (ℳ := M) .nil (z N)
-  have spec (a b : R.Domain) : P.denote ρ a b ↔ mem N b (w N) ∧
-      (form_m φ).satisfies (templateEnv (.cons b (.cons a .nil) : Values N.Carrier [.set,.set])) := by
+  let Row (a b : R.Domain) := mem N b (w N) ∧
+      (form_m φ).satisfies (templateEnv (.cons b (.cons a .nil) : Values N.Carrier [.set,.set]))
+  have spec (a b : R.Domain) : P.denote ρ a b ↔ Row a b := by
     let v : Values M.Carrier [_root_.YesMetaZFC.SetTheory.SetSort.set,
         _root_.YesMetaZFC.SetTheory.SetSort.set] := .cons b (.cons a .nil)
     change ClosedFormula.denote (M := R) P.code ((ρ.push a).push b).bound ↔ _
@@ -57,7 +58,7 @@ theorem program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
     have e' := openFormula_correct (PureCompletedStage.expansion h) (PureCompletedStage.realizes h)
       ψ (.cons b (.cons a .nil))
     exact e.trans e'
-  have read (a b : omega_l N) : P.denote ρ a.val b.val ↔ relation_l (ℳ := A) c a b := by
+  have read (a b : omega_l N) : Row a.val b.val ↔ relation_l (ℳ := A) c a b := by
     let η : Env A [] [.num,.num] := (Env.empty.pushFree a).pushFree b
     have e : env_m η = templateEnv (.cons b.val (.cons a.val .nil)) := by
       apply Env.ext
@@ -69,22 +70,23 @@ theorem program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
     have t := form_sat_m η φ
     rw [e] at t
     have e' := t.trans (graph_sat_m c η (.fvar (.there .here)) (.fvar .here))
-    exact (spec a.val b.val).trans ⟨fun p => e'.mp p.2, fun p => ⟨b.property, e'.mpr p⟩⟩
-  obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote Z I P ρ
-    (source := w N) (target := w N) (by
-      intro x hx
-      obtain_dep ⟨y, hy, _⟩ := exists_unique_m PA c ⟨x, hx⟩
-      exact ⟨y.val, (read ⟨x, hx⟩ y).mpr hy⟩) (by
-      intro x hx y q hy hq
-      let b : omega_l N := ⟨y, ((spec x y).mp hy).1⟩
-      let d : omega_l N := ⟨q, ((spec x q).mp hq).1⟩
-      exact congrArg Subtype.val (unique_m PA c ((read ⟨x, hx⟩ b).mp hy) ((read ⟨x, hx⟩ d).mp hq)))
-    (fun x y _ p => ((spec x y).mp p).1)
+    exact ⟨fun p => e'.mp p.2, fun p => ⟨b.property, e'.mpr p⟩⟩
+  obtainₛ G, hG, hg := ⟪a ∈ (w N : R.Domain) ↦ b ∈ (w N) | spec(a, b)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨y, hy, _⟩ := exists_unique_m PA c ⟨x, hx⟩
+    exact ⟨y.val, (read ⟨x, hx⟩ y).mpr hy⟩
+  case unique =>
+    intro x hx y q hy hq
+    let b : omega_l N := ⟨y, hy.1⟩
+    let d : omega_l N := ⟨q, hq.1⟩
+    exact congrArg Subtype.val (unique_m PA c ((read ⟨x, hx⟩ b).mp hy) ((read ⟨x, hx⟩ d).mp hq))
+  case bound => exact fun _ _ _ h => h.1
   exact ⟨G, hG, fun a b => (hg a.val b.val).trans
     (⟨fun p => (read a b).mp p.2, fun p => ⟨a.property, (read a b).mpr p⟩⟩)⟩
 
 /-- 由一个实际的原始递归程序产生的数码公式族，其标准有限可满足性给出同一赋值。 -/
-theorem program_type_realize_m (h : Theory.Models M PureModel.theory) (p : code_m)
+theoremₛ program_type_realize_m (h) (p : code_m)
     (c F : PureModel.Carrier M) :
     let N := (E h).model
     let R := reduct M

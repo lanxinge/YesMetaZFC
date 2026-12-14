@@ -17,7 +17,7 @@ noncomputable def Ssep_d (X R E F n r i f D A : M.Domain) : Prop := ∀ x, M.mem
   ∃ g, Senv_update_d I f i x g ∧ Ssat_d I X R E F n r g
 
 /-- 传递隶属结构中的分离集读取是原关系方程的特例。 -/
-theorem ssep_relation_l {c X R E F n r i f D A : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ ssep_relation_l {c X R E F n r i f D A} (hX : M.TransitiveSet X)
     (hm : Smem_d I c X R) (hD : M.mem D X) (hA : M.mem A X) :
     Sr_sep_d I X R E F n r i f D A ↔ Ssep_d I X R E F n r i f D A := by
   have mem x y (hx : M.mem x X) (hy : M.mem y X) : M.PairMember I x y R ↔ M.mem x y :=
@@ -34,7 +34,7 @@ theorem ssep_relation_l {c X R E F n r i f D A : M.Domain} (hX : M.TransitiveSet
       balance [Iff.mp, mem, ((h x hx).mpr ⟨(mem x D hx hD).mpr hd, hs⟩)]
   · exact fun h x hx => (mem x A hx hA).trans ((h x).trans (and_congr (mem x D hx hD).symm Iff.rfl))
 
-theorem ssep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
+theoremₛ ssep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
     (hF : Sfm_d I ω n F) (hb : Sbound_d I F b) (hr : M.mem r n) (hi : M.mem i ω)
     (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) (hg : M.mem g E)
     (ha : Senv_agree_d I b f g) (hD : M.MemberSubset D X) :
@@ -51,8 +51,8 @@ theorem ssep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
     ⟨transfer hf hg ha x hx, by balance [transfer, ha.symm_l]⟩)
 
 /-- 检查指定 A 的分离方程；A、D 是赋值中的参数。 -/
-theorem sfm_sep_test_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hs : M.mem s ω) (ht : M.mem t ω)
+theoremₛ sfm_sep_test_l (hZF) {ω n F r i s t} (hω : M.IsOmega ω)
+    (hF hr hi) (hs : M.mem s ω) (ht : M.mem t ω)
     (hsi : s ≠ i) (hti : t ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D A,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I s D f → M.PairMember I t A f →
@@ -62,9 +62,7 @@ theorem sfm_sep_test_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega ω)
     (read X R E f D A hE hf hD hA).trans (ssep_relation_l I hX hm
       (((hE f).mp hf).output_mem_of_pairMember hD) (((hE f).mp hf).output_mem_of_pairMember hA))⟩
 
-theorem sfm_sep_l (hZF : M.Models ZF) {ω n F r i s t b} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hs : M.mem s ω) (ht : M.mem t ω)
-    (hsi : s ≠ i) (hti : t ≠ i) (hst : s ≠ t) (hb : Sbound_d I F b) (htb : ¬ M.mem t b) :
+theoremₛ sfm_sep_l (hZF) {ω n F r i s t b} (hω hF hr hi hs ht hsi hti) (hst : s ≠ t) (hb) (htb : ¬ M.mem t b) :
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I s D f → (Ssat_d I X R E G m k f ↔ ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A) := by
@@ -85,21 +83,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ssep_exists_l (hZF : M.Models ZF) (X R E F n r i f D : M.Domain) :
+theoremₛ ssep_exists_l (hZF : M.Models ZF) (X R E F n r i f D : M.Domain) :
     ∃ A, Ssep_d I X R E F n r i f D A := by
-  let ρ : Env M 8 := ⟨Fin.cases f (Fin.cases i (Fin.cases r (Fin.cases n (Fin.cases F
-    (Fin.cases E (Fin.cases R (fun _ => X))))))), fun _ => X⟩
-  let φ : UnarySchema 8 := {
-    code := closedₛ .existsE (.conj (senv_update_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest)
-      (ssat_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest)) }
-  obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ D
-  refine ⟨A, fun x => (hA x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    senv_update_sat_l I hZF.1, ssat_sat_l I hZF.1]
-  rfl
+  obtainₛ A, hA := ⟪x ∈ D | ∃ y, Senv_update_d(f, i, x, y) ∧ Ssat_d(X, R, E, F, n, r, y)⟫ using I
+  exact ⟨A, hA⟩
 
 /-- 一个内部自然数同时界住全部程序坐标和两个指定变量。 -/
-theorem sbound_above_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
+theoremₛ sbound_above_l (hZF) {ω n F i j} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j ω) :
     ∃ s, M.mem s ω ∧ Sbound_d I F s ∧ M.mem i s ∧ M.mem j s := by
   obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
@@ -116,8 +106,7 @@ theorem sbound_above_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
   exact ⟨s, hs, fun r i j h => ⟨hbs i (hB r i j h).1, hbs j (hB r i j h).2⟩, hvs i hiv, hjs⟩
 
 /-- 上界本身和它的后继提供两个实际支撑外坐标。 -/
-theorem sbound_fresh_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j ω) : ∃ b s t, Sbound_d I F b ∧ M.mem s ω ∧ M.mem t ω ∧
+theoremₛ sbound_fresh_l (hZF) .. (hω hF hi hj) : ∃ b s t, Sbound_d I F b ∧ M.mem s ω ∧ M.mem t ω ∧
       s ≠ i ∧ t ≠ i ∧ s ≠ j ∧ t ≠ j ∧ s ≠ t ∧ ¬ M.mem s b ∧ ¬ M.mem t b := by
   obtain_dep ⟨s, hs, hB, his, hjs⟩ := sbound_above_l I hZF hω hF hi hj
   obtain_dep ⟨t, ht, htω⟩ := hω.1.2 s hs
@@ -129,11 +118,11 @@ theorem sbound_fresh_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     ir s, fun h => ir t (hst t h)⟩
 
 /-- 只需像集合的实际幂集包含于目标，不要求整个目标是 V 层或满足 ZF。 -/
-theorem smap_separation_l (hZF : M.Models ZF) {ω c d X R Y S j E F n r i f D D' P}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+theoremₛ smap_separation_l (hZF) {ω c d X R Y S j E F n r i f D D' P}
+    (hω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hP : M.IsPowerSetOf P D') (hPY : M.MemberSubset P Y)
-    (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω)
+    (hE : M.IsFunctionSpace I E ω X) (hF) (hr : M.mem r n) (hi)
     (hf : M.mem f E) (hD : M.PairMember I D D' j) : ∃ A, M.mem A X ∧ Ssep_d I X R E F n r i f D A := by
   have hDX := hj.1.1.input_mem_of_pairMember hD
   obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
@@ -142,7 +131,7 @@ theorem smap_separation_l (hZF : M.Models ZF) {ω c d X R Y S j E F n r i f D D'
   have hf' := (hE f').mpr hfu
   have hsD := (hu.2 s D).mpr (Or.inl ⟨rfl, rfl⟩)
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 hfu
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨B, hB⟩ := ssep_exists_l I hZF Y S K F n r i g D'
   have hBY := hPY B ((hP B).mpr fun x hx => ((hB x).mp hx).1)
   have truth := (code Y S K d g D' hY hn hK ((hK g).mpr hg) (hfg s hs D D' hsD hD)).mpr ⟨B, hBY, hB⟩
@@ -162,7 +151,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem v_separation_hull_l (hZFC : M.Models ZFC) {ω δ Y A} (hω : M.IsOmega ω)
+theoremₛ v_separation_hull_l (hZFC : M.Models ZFC) {ω δ Y A} (hω : M.IsOmega ω)
     (hδ : M.IsLimitOrdinal δ) (hY : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ Y)
     (hA : M.MemberSubset A Y)
     (hc : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) A ω) :
@@ -185,7 +174,7 @@ theorem v_separation_hull_l (hZFC : M.Models ZFC) {ω δ Y A} (hω : M.IsOmega �
     exact ⟨b, hb, (hp x b).mpr hf⟩
   · intro E F n r i f D hE hF hr hi hf hD
     obtain_dep ⟨D', hDY, hDD⟩ := hj.1.1.2.2 D hD
-    obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF D'
+    obtainₛ P, hP := ⟪𝒫(D')⟫
     exact smap_separation_l I hZF hω hB hYt hs ⟨hm, hR⟩ hj hP
       (hYt P (v_power_mem_l I hY hδ hDY hP)) hE hF hr hi hf hDD
 

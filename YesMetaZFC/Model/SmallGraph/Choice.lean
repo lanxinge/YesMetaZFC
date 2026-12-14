@@ -12,7 +12,7 @@ namespace YesMetaZFC.Model.SmallGraph.SG_set
 universe u
 
 /-- 任意背景谓词的分离，由根成员节点的子类型直接构造。 -/
-theorem separation (x : SG_set.{u}) (p : SG_set.{u} → Prop) :
+theoremₛ separation (x : SG_set.{u}) (p : SG_set.{u} → Prop) :
     ∃ y : SG_set.{u}, ∀ z, z ∈ y ↔ z ∈ x ∧ p z := by
   induction x using Quotient.inductionOn with
   | _ G =>
@@ -26,7 +26,7 @@ theorem separation (x : SG_set.{u}) (p : SG_set.{u} → Prop) :
         exact ⟨⟨a, ha, hp⟩, rfl⟩
 
 /-- 全幂集由所有根成员子族的图并合构造，不提高节点或模型载体层级。 -/
-theorem power (x : SG_set.{u}) :
+theoremₛ power (x) :
     ∃ y : SG_set.{u}, ∀ z, z ∈ y ↔ ∀ w, w ∈ z → w ∈ x := by
   induction x using Quotient.inductionOn with
   | _ G =>
@@ -48,7 +48,7 @@ theorem power (x : SG_set.{u}) :
           exact a.2.2
 
 /-- 任意关系的全收集；不额外要求关系为函数。 -/
-theorem collection (x : SG_set.{u}) (r : SG_set.{u} → SG_set.{u} → Prop)
+theoremₛ collection (x) (r : SG_set.{u} → SG_set.{u} → Prop)
     (h : ∀ a, a ∈ x → ∃ b, r a b) :
     ∃ y : SG_set.{u}, ∀ a, a ∈ x → ∃ b, b ∈ y ∧ r a b := by
   obtain_dep ⟨ι, f, hf⟩ := small_presentation x
@@ -59,7 +59,7 @@ theorem collection (x : SG_set.{u}) (r : SG_set.{u} → SG_set.{u} → Prop)
   exact ⟨g i, (hy _).mpr ⟨i, rfl⟩, hg i⟩
 
 /-- 两个给定图的二元并合给出无序对。 -/
-theorem pair (x y : SG_set.{u}) : ∃ p : SG_set.{u}, ∀ z, z ∈ p ↔ z = x ∨ z = y := by
+theoremₛ pair (x y : SG_set.{u}) : ∃ p : SG_set.{u}, ∀ z, z ∈ p ↔ z = x ∨ z = y := by
   induction x using Quotient.inductionOn with
   | _ G =>
       induction y using Quotient.inductionOn with
@@ -78,7 +78,7 @@ theorem pair (x y : SG_set.{u}) : ∃ p : SG_set.{u}, ∀ z, z ∈ p ↔ z = x �
             · exact ⟨.inr PUnit.unit, h⟩
 
 /-- 并集由原图中长度为二的成员路径收集而成。 -/
-theorem union (x : SG_set.{u}) :
+theoremₛ union (x) :
     ∃ y : SG_set.{u}, ∀ z, z ∈ y ↔ ∃ a, a ∈ x ∧ z ∈ a := by
   induction x using Quotient.inductionOn with
   | _ G =>
@@ -107,7 +107,7 @@ section _merged_1_Choice
 namespace YesMetaZFC.Model.SmallGraph.SG_set
 universe u
 
-theorem foundation (x : SG_set.{u}) (h : ∃ a, a ∈ x) :
+theoremₛ foundation (x : SG_set.{u}) (h : ∃ a, a ∈ x) :
     ∃ a, a ∈ x ∧ ∀ b, b ∈ x → ¬ b ∈ a := by
   classical
   obtain ⟨a, ha⟩ := h
@@ -121,7 +121,7 @@ theorem foundation (x : SG_set.{u}) (h : ∃ a, a ∈ x) :
   balance [hmin]
 
 /-- 对两两不交的非空集合族构造原选择公理要求的选择集。 -/
-theorem choice (x : SG_set.{u})
+theoremₛ choice (x)
     (hne : ∀ a, a ∈ x → ∃ b, b ∈ a)
     (hdis : ∀ a, a ∈ x → ∀ b, b ∈ x → a ≠ b → ¬ ∃ z, z ∈ a ∧ z ∈ b) :
     ∃ c : SG_set.{u}, ∀ a, a ∈ x →

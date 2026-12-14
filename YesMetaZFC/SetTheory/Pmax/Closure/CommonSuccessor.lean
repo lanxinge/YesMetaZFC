@@ -10,8 +10,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 代表池的实际元素各属于某个原始后继行。有限组代表可以在同一个行内读取。 -/
-theorem Cl_raw_row_table_d.finite_cover_l
-    {ω Ω z δ a E F N J X U G P C T D k b B : M.Domain}
+theoremₛ Cl_raw_row_table_d.finite_cover_l
+    {ω Ω z δ a E F N J X U G P C T D k b B}
     (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f) (map : Rp_map_d I δ X U G P C)
     (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B)
@@ -51,13 +51,12 @@ theorem Cl_raw_row_table_d.finite_cover_l
         (fun e => e.symm ▸ xi) (fun hv => ((r y).mp (cover y hv)).1)⟩
 
 /-- 各原始后继良基且向下封闭，由此整个共同商良基并外延，坍塌后临界点等于先前的精确序型。 -/
-theorem Cl_limit_row_table_d.raw_collapse_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B β r : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+theoremₛ Cl_limit_row_table_d.raw_collapse_l
+    {ω Ω z δ a E F N J X U R G c P C T D k b B β r}
+    (wf : WellFounded M.mem) (hw h)
     (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R)
-    (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I δ X U R c G P C T) (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B)
+    (pool)
+    (model : Rp_model_d I δ X U R c G P C T) (raw)
     (old : Wc_iso_d B T β r)
     (well : ∀ i Y', Rd_entry_d i Y' D → WellFounded (fun x y : {a // M.mem a Y'} => Rd_entry_d x.val y.val T)) :
     ∃ V e, Wc_iso_d C T V e ∧ Rd_entry_d b β e := by
@@ -87,9 +86,9 @@ theorem Cl_limit_row_table_d.raw_collapse_l
   exact ⟨V,e,iso,read.1⟩
 
 /-- 从许可共同正规超滤子直接得到全部良基后继以及同一份共同坍塌。 -/
-theorem Cl_limit_row_table_d.simultaneous_successor_l {ω Ω z δ a E F N J X U : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+theoremₛ Cl_limit_row_table_d.simultaneous_successor_l {ω Ω z δ a E F N J X U}
+    (wf hw) (zero : ∀ x, ¬ M.mem x z)
+    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E) (h)
     (sub : M.MemberSubset U X) (ultra : Sf_ultra_d X δ U) (norm : Cl_normal_d X δ U)
     (avoid : ∀ j V A, Rd_entry_d j V J → M.mem A V → ¬ M.mem A U) :
     ∃ W R G c P C T k b B β r D V e,

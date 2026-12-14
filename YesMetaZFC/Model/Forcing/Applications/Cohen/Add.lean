@@ -22,7 +22,7 @@ local_alias "J" => kpair_interpretation_l E (extension_ext_l O (ZFC.models_zf_l 
   (internal_pair_l O (ZFC.models_zf_l hZFC) hU)
 include O hZFC hU
 
-theorem cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCartesianProduct I P κ ω)
+theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCartesianProduct I P κ ω)
     (hY : Pair_d M Y o l) (hol : o ≠ l)
     (hB : ∀ p, M.mem p B ↔ Fn_d I ω P Y p)
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
@@ -86,7 +86,7 @@ noncomputable def Cohen_result_d (ω κ : M.Domain) : Prop :=
 end
 
 /-- 原公式规格的任意实际实现都得到 CCC、基数保持与互异新实数族。 -/
-theorem cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) {κ B R : M.Domain}
+theoremₛ cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) {κ B R}
     (h : Cohen_spec_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ B R) :
     ∃ ω, M.IsOmega ω ∧ ∃ O : Cond_order_d M B R B,
@@ -121,7 +121,7 @@ theorem cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
     A, H, hA, hH, hnew⟩
 
 /-- 给定任意模型内指标集 κ，一次构造 Add(ω,κ)、可数链条件及互异新实数族。 -/
-theorem cohen_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) (κ : M.Domain) :
+theoremₛ cohen_forcing_l (M : SetTheory.Structure.{u}) (hZFC) (κ : M.Domain) :
     ∃ ω B R, M.IsOmega ω ∧ ∃ O : Cond_order_d M B R B,
       (∃ p, M.mem p B ∧ p ≠ B) ∧
       Ccc_d M (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R B ∧
@@ -133,7 +133,7 @@ theorem cohen_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) (κ 
   exact_pack ⟨ω, B, R, hω, O, hp, hc, h⟩
 
 /-- 可数地模型上，添加量 κ 是唯一额外数学参数；偏序、泛型和实数族自动生成。 -/
-theorem cohen_extension_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC) (κ : M.Domain)
+theoremₛ cohen_extension_l (M : SetTheory.Structure.{u}) (hZFC κ)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ ω B R U, M.IsOmega ω ∧ ∃ O : Cond_order_d M B R B, ∃ hU : Generic_d M B R B U,
       Ccc_d M (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R B ∧

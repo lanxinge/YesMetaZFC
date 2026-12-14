@@ -14,30 +14,22 @@ local_alias "N" => cr_structure_l hZFC h
 local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 即使地面集合 B 本身达到 m，只要 B 的成员在 Vₘ，扩张即可分离 j∞(B) 的完整迹。 -/
-theorem cr_rank_trace_l (hE : E.Models ZF)
+theoremₛ cr_rank_trace_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ b y, E.mem y (e b) ↔ ∃ x, M.mem x b ∧ e x = y)
     (above : M.mem ω m) (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    {A q C S C₀ S₀ j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
+    {A q C S C₀ S₀ j D F} (quot : Fe_quotient_d Z (G := G) e W A q C S)
     (lo : Wc_iso_d C₀ S₀ D F) (map : E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hE)) j C₀ C)
-    {b t : (N).Domain} {B : M.Domain}
+    {b t} {B}
     (rel : Cr_rank_iso_d hZFC h e q j F D b) (it : Cr_image_d hZFC h B t) (sub : M.MemberSubset B W) :
     ∃ T, E.MemberSubset T D ∧ ∀ x, E.mem x T ↔
       ∃ p, (N).mem p t ∧ Cr_rank_copy_d hZFC h e q j F p x := by
-  let σ : Env E 6 := ⟨fun i => [e B,e W,A,q,j,F].get i,fun _ => A⟩
-  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪∃ f a c y,
-    f ∈ ⌜(Term.bound 3)⌝ₛ ∧ a ∈ ⌜(Term.bound 2)⌝ₛ ∧ ⌜fn0_m⌝ₚ(a,⌜(Term.bound 1)⌝ₛ,f) ∧
-    ⌜rd_entry0_m⌝ₚ(f,c,⌜(Term.bound 4)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(y,c,⌜(Term.bound 5)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(y,⌜(Term.bound 0)⌝ₛ,⌜(Term.bound 6)⌝ₛ)⟫ }
-  have read x : φ.denote σ x ↔ ∃ f a c y, E.mem f A ∧ E.mem a (e W) ∧ Fn0_d a (e B) f ∧
-      Rd_entry_d f c q ∧ Rd_entry_d y c j ∧ Rd_entry_d y x F := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,fn0_sat_l hE.1,rd_entry0_sat_l hE.1]
-    rfl
-  obtain_dep ⟨T,hT⟩ := ZF.separation_exists_d hE φ σ D
+  obtainₛ T, hT := ⟪x ∈ D |
+    ∃ f a c y, f ∈ A ∧ a ∈ ⌜e W⌝ₛ ∧ Fn0_d(a, ⌜e B⌝ₛ, f) ∧ rd_entry0_sat_l(f,
+      c, q) ∧ rd_entry0_sat_l(y, c, j) ∧ rd_entry0_sat_l(y, x, F)⟫
   refine ⟨T,fun x hx => ((hT x).mp hx).1,fun x => ⟨?_,?_⟩⟩
   · intro hx
-    obtain_dep ⟨f,a,c,y,hf,ha,fn,fc,yc,yx⟩ := (read x).mp ((hT x).mp hx).2
+    obtain_dep ⟨f,a,c,y,hf,ha,fn,fc,yc,yx⟩ := ((hT x).mp hx).2
     obtain ⟨r,hr,rfl⟩ := (quot.representatives f).mp hf
     obtain ⟨d,_,rfl⟩ := (full W a).mp ha
     have fn' := (fe_fn_image_l Z.1 hE.1 e inj full d B r.graph).mpr fn
@@ -68,7 +60,7 @@ theorem cr_rank_trace_l (hE : E.Models ZF)
     obtain_dep ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
     have relr : Fe_corresponds_d Z h.order h.generic e W q ((k) p) c := ⟨r,hr',er,fc⟩
     have eq := (relr.equality_l Z h.order h.generic quot pc').mp rfl
-    exact (hT x).mpr ⟨(lo.function.bound_l yx).2,(read x).mpr ⟨e r.graph,e r.condition,c,y,allowed,
+    exact (hT x).mpr ⟨(lo.function.bound_l yx).2,⟨e r.graph,e r.condition,c,y,allowed,
       (image_member_l e inj full).mpr hr,by
         balance [Iff.mp, fe_fn_image_l, Z.1, hE.1, fn0_of_function_l, ZF.modelsKP] ,fc,eq.symm ▸ yc',yx⟩⟩
 

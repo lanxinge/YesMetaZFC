@@ -1,5 +1,5 @@
 import Lean.Elab.Tactic.Omega
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 
 /-! # 平方分层配对的可计算宿主接口
 
@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 noncomputable def pair_l (m n : Nat) : Nat := if m < n then n * n + m else m * m + m + n
 
-theorem pair_le (a b : Nat) : a ≤ pair_l a b ∧ b ≤ pair_l a b := by
+theoremₛ pair_le (a b : Nat) : a ≤ pair_l a b ∧ b ≤ pair_l a b := by
   have h := Nat.le_mul_self (n := a)
   have k := Nat.le_mul_self (n := b)
   unfold pair_l
@@ -20,7 +20,7 @@ noncomputable def unpair_l (n : Nat) : Nat × Nat :=
   let s := n.sqrt
   if n - s * s < s then (n - s * s, s) else (s, n - s * s - s)
 
-theorem pair_unpair_l (n : Nat) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
+theoremₛ pair_unpair_l (n : Nat) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
   have h₀ := Nat.sqrt_le n
   have h₁ := Nat.lt_succ_sqrt n
   have h₂ : (n.sqrt + 1) * (n.sqrt + 1) = n.sqrt * n.sqrt + n.sqrt + n.sqrt + 1 := by
@@ -36,7 +36,7 @@ theorem pair_unpair_l (n : Nat) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
     omega
 
 /-- 两个相邻平方之间的区间唯一确定配对所在的层。 -/
-theorem unpair_pair_l (a b : Nat) : unpair_l (pair_l a b) = (a, b) := by
+theoremₛ unpair_pair_l (a b) : unpair_l (pair_l a b) = (a, b) := by
   have layer {k n : Nat} (lo : k*k ≤ n) (hi : n < (k+1)*(k+1)) : n.sqrt = k := by
     apply Nat.le_antisymm
     · apply Nat.le_of_not_gt

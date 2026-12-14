@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
+theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
     {i k s t n x : M.Domain} {v w : Fin 66 → M.Domain}
     (succ : M.SuccessorOf k i) (hs : Rd_entry_d i s H) (ht : Rd_entry_d k t H)
     (cv : Rt_tuple_d v s) (cw : Rt_tuple_d w t) (real : Td_real_d I v n x) : Td_real_d I w n x := by
@@ -84,8 +84,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
-    {i k s t n x : M.Domain} (ik : M.mem i k) (hs : Rd_entry_d i s H) (ht : Rd_entry_d k t H)
+theoremₛ Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
+    {i k s t n x} (ik : M.mem i k) (hs : Rd_entry_d i s H) (ht : Rd_entry_d k t H)
     (real : Td_real_record_d I s n x) : Td_real_record_d I t n x := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => H⟩
   let φ : BinarySchema 0 := { code := closedₛ .forallE (.forallE
@@ -122,8 +122,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
-    (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4)) {A : M.Domain}
+theoremₛ Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
+    (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4)) {A}
     (letters : ∀ x, M.mem x A ↔ M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4)) :
     ∃ F, Td_run_play_d I (g 0) A H F := by
   have hw := u.tree.omega
@@ -153,21 +153,13 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
       exact same hs rx (eq ▸ ry)
     · balance [same, run.real_mono_l]
     · balance [same, run.real_mono_l]
-  let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ n s,
-    ⌜rd_entry0_m⌝ₚ(n,s,⌜(.bound 2 : Term 3)⌝ₛ) ∧
-      ⌜td_real_record_m⌝ₚ(s,⌜(.bound 1 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  have sat i x : φ.denote ρ i x ↔ ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1,td_real_record_sat_l I hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (fun i hi => (total i hi).imp fun x hx => (sat i x).mpr hx.2)
-    (fun i _ x y hx hy => unique i x y ((sat i x).mp hx) ((sat i y).mp hy)) (by
-      intro i x hi hx
-      obtain_dep ⟨y,hy,trace⟩ := total i hi
-      exact (unique i y x trace ((sat i x).mp hx)) ▸ hy)
+  let I₀ := I
+  obtainₛ F, fn, graph := ⟪i ∈ (g 0) ↦ x ∈ A | ∃ n s, Rd_entry_d(n, s, H) ∧ Td_real_record_d(s, i, x)⟫ using I₀
+  case bound =>
+    intro i x hi hx
+    obtain_dep ⟨y,hy,trace⟩ := total i hi
+    exact (unique i y x trace hx) ▸ hy
   exact ⟨F,by balance [fn0_of_function_l] ,
-    fun i x => (graph i x).trans (and_congr_right fun _ => sat i x)⟩
+    graph⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

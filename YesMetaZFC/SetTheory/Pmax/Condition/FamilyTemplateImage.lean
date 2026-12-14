@@ -16,9 +16,9 @@ local_alias "I" => kp_pair_l K
 local_alias "J" => kp_pair_l (ZF.modelsKP ZE)
 
 /-- 沿实际选槽图拉回原 A 树。交叉截面秩识别新实数上的原谓词模板。 -/
-theorem co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
+theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {ω Ω Λ A T S : M.Domain} {C A' : E.Domain} {n : Nat} {i : Fin n}
+    {ω Ω Λ A T S} {C A'} {n} {i}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
     (tW : M.mem T d.W) (sW : M.mem S d.W) (repr : Kq_template_d I ω A d.B d.Q d.F T (.holds i))
     (p : ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω d.Q d.F T x ↔ ¬ Tp_projection_d I ω ω d.Q d.F S x))
@@ -119,10 +119,10 @@ local_alias "I" => kp_pair_l K
 
 /-- 同一个小泛型扩张同时交付原参数集合、检验集及全部实参数模板的真值。
     每个模板在两侧使用同一对树，且仍由原可数池的同一提升解释。 -/
-theorem co_family_template_image_l {ω Ω Λ A W τ : M.Domain}
+theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (oβ : M.IsOrdinal d.β)
     (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
-    {B R Y W' μ b : M.Domain} (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    {B R Y W' μ b} (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z B R B G).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))

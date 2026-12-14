@@ -16,7 +16,7 @@ local_alias "I'" => kp_pair_l H
 
 include Z ZE ei ef in
 /-- 原自然数配对双射的实际像仍是全双射。 -/
-theorem kq_digits_image_l {ω N : M.Domain} (digits : Npair_d I ω N) :
+theoremₛ kq_digits_image_l {ω N} (digits : Npair_d I ω N) :
     Npair_d I' (e ω) (e N) := by
   obtain_dep ⟨L,prod,bij⟩ := digits
   refine ⟨e L,image_product_l (hEN := ZE.1) (hPN := KP.exists_pair H) e ei ef prod,
@@ -27,7 +27,7 @@ theorem kq_digits_image_l {ω N : M.Domain} (digits : Npair_d I ω N) :
 
 include Z ZE ei ef in
 /-- 算术表在新背景上逐项计算规范配对，读取的仍是原表的成员。 -/
-theorem kq_pair_table_image_l {ω L J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kq_pair_table_image_l {ω L J} (hw : M.IsOmega ω)
     (prod : M.IsCartesianProduct I L ω ω) (fn : M.IsSetFunctionFromTo I J L ω)
     (tab : ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k) :
     ∀ a b k, Kq_pair_d (e L) (e J) a b k ↔ E.mem a (e ω) ∧ E.mem b (e ω) ∧ Oc_pair_d I' a b k := by
@@ -54,7 +54,7 @@ theorem kq_pair_table_image_l {ω L J : M.Domain} (hw : M.IsOmega ω)
 
 include Z ZE ei ef in
 /-- 真实有限图的字面像继续检查每个输出位，包括新实数的实际有限初段。 -/
-theorem kq_join_graph_image_l {ω L J N o F g : M.Domain} (map : Pf_map_d I ω F g)
+theoremₛ kq_join_graph_image_l {ω L J N o F g} (map : Pf_map_d I ω F g)
     (read : ∀ u v n, Rd_entry_d u v g → M.mem n ω → Fn0_d n ω u → Kq_join_prefix_d ω L J N o n u v) :
     Pf_map_d I' (e ω) (e F) (e g) ∧ ∀ u v n, Rd_entry_d u v (e g) → E.mem n (e ω) → Fn0_d n (e ω) u →
       Kq_join_prefix_d (e ω) (e L) (e J) (e N) (e o) n u v := by

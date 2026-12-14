@@ -33,7 +33,7 @@ namespace IsSingularCardinal
 定理 3.10：具有共尾度见证的基数是奇异的，当且仅当它是一个较小基数指标族的并，
 且族中每个集合的基数都严格小于它。
 -/
-theorem iff_exists_smallCardinalityUnionFamily
+theoremₛ iff_exists_smallCardinalityUnionFamily
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {κ cf : ℳ.Domain} (hκ : ℳ.IsCardinal 𝕀 κ) (hCofinality : ℳ.IsCofinality 𝕀 cf κ) :
@@ -66,11 +66,8 @@ theorem iff_exists_smallCardinalityUnionFamily
     have hμEquinumerous := hμ.2
     rcases hμEquinumerous with
       ⟨μToSet, hμToSet⟩
-    rcases ZF.exists_inclusionInjection hZF 𝕀 (hκ.1.transitive set hSetκ) with
-      ⟨setToκ, hSetToκ⟩
-    rcases ZF.exists_compositionInjection hZF 𝕀
-        hμToSet.1 hSetToκ with
-      ⟨μToκ, hμToκ⟩
+    obtainₛ setToκ, hSetToκ := ⟪set ↪ κ⟫ using 𝕀 via (hκ.1.transitive set hSetκ)
+    obtainₛ μToκ, hμToκ := ⟪setToκ ∘ μToSet⟫ via hμToSet.1, hSetToκ
     rcases hμ.1.eq_or_mem_of_cardinalLessOrEqual
         hZF 𝕀 hκ ⟨μToκ, hμToκ⟩ with
       hEq | hμκ

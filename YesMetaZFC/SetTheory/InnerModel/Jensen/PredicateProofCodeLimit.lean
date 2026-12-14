@@ -10,7 +10,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 极限的最小叶参数集连同一份推导已在某个实际稳定初段中，且在该初段仍最小。 -/
-theorem Ra_liminf_d.least_pc_param_l (Z : M.Models ZF) {θ F δ Y P ω x : M.Domain}
+theoremₛ Ra_liminf_d.least_pc_param_l (Z : M.Models ZF) {θ F δ Y P ω x}
     (h : Ra_liminf_d θ F δ Y P) (lim : M.IsLimitOrdinal δ) (hw : M.IsOmega ω) (hx : M.mem x Y) :
     let k := ZF.modelsKP Z
     ∃ p β X A, Ra_stable_d θ F β X A ∧ Ra_pc_param_d k ω P Y x p ∧ Ra_pc_param_d k ω A X x p ∧
@@ -42,8 +42,8 @@ theorem Ra_liminf_d.least_pc_param_l (Z : M.Models ZF) {θ F δ Y P ω x : M.Dom
   exact ⟨p, β, X, A, (h.2.2.1 β X A).mpr ⟨hβ, hX, cut⟩, source, down, fun q hq => least q (hq.elim id (up q))⟩
 
 /-- 极限元素的完整有限序数参数及两份核验界已同时出现在一个真实稳定初段。 -/
-theorem Ra_liminf_d.ordinal_name_l (Z : M.Models ZF) {θ F δ Y P ω x : M.Domain}
-    (h : Ra_liminf_d θ F δ Y P) (lim : M.IsLimitOrdinal δ) (hw : M.IsOmega ω) (hx : M.mem x Y) :
+theoremₛ Ra_liminf_d.ordinal_name_l (Z) ..
+    (h lim hw hx) :
     ∃ p β X A T W, Ra_stable_d θ F β X A ∧ M.mem p X ∧
       Finite_d (kp_pair_l (ZF.modelsKP Z)) ω p ∧ (∀ b, M.mem b p → M.IsOrdinal b) ∧
       M.mem T X ∧ M.mem W X ∧ Ra_si_name_d P T W p x ∧ Ra_si_name_d A T W p x := by

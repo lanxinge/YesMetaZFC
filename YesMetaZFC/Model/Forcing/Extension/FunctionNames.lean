@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem function_names_l {B R z b D X : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ function_names_l {B R z b D X} (O : Cond_order_d M B R z)
     (hb : M.mem b B) (top : ∀ p, M.mem p B → Entry_d M p b R) (inh : ∃ x, M.mem x X) :
     ∃ t w P a f s W A, Check_d M b D t ∧ Check_d M b X w ∧
       M.IsCartesianProduct I P D X ∧ Check_d M b P a ∧ M.IsSetFunctionFromTo I f D X ∧
@@ -27,8 +27,8 @@ theorem function_names_l {B R z b D X : M.Domain} (O : Cond_order_d M B R z)
               (internal_pair_l O hZF generic)) y d x →
           ∃ v, M.mem v A ∧ Qval_d M B R z U v y := by
   obtain_dep ⟨x,hx⟩ := inh
-  obtain_dep ⟨f,fn,_⟩ := ZF.exists_constantFunction hZF I (source := D) hx
-  obtain_dep ⟨P,product⟩ := ZF.exists_cartesianProduct hZF I D X
+  obtainₛ f, fn, _ := ⟪D ↦ x⟫ using I via hx
+  obtainₛ P, product := ⟪D × X⟫ using I
   obtain_dep ⟨t,ht,nt,_⟩ := zf_check_l M hZF hb D
   obtain_dep ⟨w,hw,nw,_⟩ := zf_check_l M hZF hb X
   obtain_dep ⟨a,ha,na,_⟩ := zf_check_l M hZF hb P
@@ -50,8 +50,7 @@ theorem function_names_l {B R z b D X : M.Domain} (O : Cond_order_d M B R z)
     apply imp_congr_right; intro _
     exact forces_env_l hZF.1 fn_body_m fn_body_closed_l _ (fn_env_l t w v)
       (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) p
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d hZF χ η W
-  have family v := (sep v).trans (and_congr_right fun _ => spec v)
+  obtainₛ A, family := ⟪v ∈ W | spec(v)⟫
   refine_pack ⟨t,w,P,a,f,s,W,A,ht,hw,product,ha,fn,hs,pool,
     (family s).mpr ⟨pool.right,fallback⟩,family,?_⟩
   intro U generic d x y td wx fy

@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 自动构造两种空间及其两种秩接口，没有外加的序数标号或选择函数。 -/
-theorem dst_borel_rank_l (hZF : M.Models ZF) : ∃ ω D B C A S,
+theoremₛ dst_borel_rank_l (hZF : M.Models ZF) : ∃ ω D B C A S,
     Baire_d I ω B ∧ M.IsOrdinalTwo D ∧ M.IsFunctionSpace I C ω D ∧
     Fseq_space_d I ω ω A ∧ Fseq_space_d I ω D S ∧
     (∀ Q c, Bcode_d I ω A Q c → ∃ α, M.IsOrdinal α ∧ M.CardinalLessOrEqual I α ω ∧ Bcr_d I ω A Q c α) ∧

@@ -10,14 +10,14 @@ variable {M : Structure.{u}}
 private set_predicate Cl_row_count_d / cl_row_count_m (U F ω i e) in M using (Extensional M) :=
   ⟪∃ A ∈ U, rd_entry0_sat_l(i,A,F) ∧ Co_inj0_d(A,ω,e)⟫
 
-private theorem cl_row_count_delta_l {n} (U F ω i e : Term n) :
+private theoremₛ cl_row_count_delta_l {n} (U F ω i e : Term n) :
     (cl_row_count_m U F ω i e).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (co_inj0_delta_l ..))
 
 private set_predicate Cl_count_pick_d / cl_count_pick_m (B e U F ω i s) in M using (Extensional M) :=
   ⟪∃ f ∈ B, rd_entry0_sat_l(s,f,e) ∧ Cl_row_count_d(U,F,ω,i,f)⟫
 
-private theorem cl_count_pick_delta_l {n} (B e U F ω i s : Term n) :
+private theoremₛ cl_count_pick_delta_l {n} (B e U F ω i s : Term n) :
     (cl_count_pick_m B e U F ω i s).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (cl_row_count_delta_l ..))
 
@@ -26,7 +26,7 @@ private set_predicate Cl_union_value_d / cl_union_value_m (P X ω U F ν J e d D
     kpair0_sat_l(p,i,n) ∧ rd_entry0_sat_l(p,t,J) ∧ rd_entry0_sat_l(i,A,F) ∧
     rd_entry0_sat_l(i,s,e) ∧ rd_entry0_sat_l(s,f,d) ∧ y ∈ A ∧ rd_entry0_sat_l(y,n,f)⟫
 
-private theorem cl_union_value_delta_l {n} (P X ω U F ν J e d D t y : Term n) :
+private theoremₛ cl_union_value_delta_l {n} (P X ω U F ν J e d D t y : Term n) :
     (cl_union_value_m P X ω U F ν J e d D t y).IsDelta0 := by
   iterate 6 apply Formula.IsDelta0.existsMem
   exact .conj (kpair0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
@@ -34,24 +34,21 @@ private theorem cl_union_value_delta_l {n} (P X ω U F ν J e d D t y : Term n) 
 
 /-- 对计数图作一次有界收集，从候选图的序数枚举中逐行选取。
     把配对指标嵌进给定目标索引集，空位用同一个原元素补齐。 -/
-theorem cl_countable_family_surjection_l (K : M.Models KP)
+theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
     (choice : ∀ A, ∃ ν e, M.IsOrdinal ν ∧ M.IsSetBijectionFromTo (kp_pair_l K) e ν A)
-    {ω X κ θ U F P J b : M.Domain} (fn : Fn0_d X U F)
+    {ω X κ θ U F P J b} (fn : Fn0_d X U F)
     (count : ∀ i A, Rd_entry_d i A F → M.CardinalLessOrEqual (kp_pair_l K) A ω)
     (cover : ∀ y, M.mem y θ ↔ ∃ i A, Rd_entry_d i A F ∧ M.mem y A)
     (prod : M.IsCartesianProduct (kp_pair_l K) P X ω)
     (pack : M.IsSetInjectionFromTo (kp_pair_l K) J P κ) (bθ : M.mem b θ) :
     ∃ p, Fn0_d κ θ p ∧ M.IsSetSurjectiveOnto (kp_pair_l K) p κ θ := by
   classical
-  let φ : Delta0BinarySchema 3 := {
-    code := closedₛ cl_row_count_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := deltaₛ cl_row_count_delta_l .. }
-  let ρ : Env M 3 := ⟨fun i => [U,F,ω].get i,fun _ => ω⟩
-  have sat i f : φ.toBinarySchema.denote ρ i f ↔ Cl_row_count_d U F ω i f := readₛ cl_row_count_sat_l K.1 ..
-  obtain ⟨D,hD⟩ := KP.collection_exists_d K φ ρ X (fun i hi => by
+  obtainₛ D, hD := ⟪∀ i ∈ X, ∃ f ∈ D, cl_row_count_sat_l(U, F, ω, i, f)⟫
+  case total =>
+    intro i hi
     obtain_dep ⟨A,aU,iA⟩ := fn.2.1 i hi
     obtain_dep ⟨f,hf⟩ := count i A iA
-    exact ⟨f,(sat i f).mpr ⟨A,aU,iA,(co_inj0_iff_l K).mpr hf⟩⟩)
+    exact ⟨f,⟨A,aU,iA,(co_inj0_iff_l K).mpr hf⟩⟩
   obtain_dep ⟨ν,d,oν,enum⟩ := choice D
   let ψ : Delta0BinarySchema 5 := {
     code := closedₛ cl_count_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
@@ -61,7 +58,7 @@ theorem cl_countable_family_surjection_l (K : M.Models KP)
   obtain_dep ⟨e,ef,hpick⟩ := cl_least_ordinal_l K ψ η oν (X := X) (fun i hi => by
     obtain_dep ⟨f,fD,hf⟩ := hD i hi
     obtain_dep ⟨s,sν,sf⟩ := enum.2 f fD
-    exact ⟨s,sν,(pick i s).mpr ⟨f,fD,sf,(sat i f).mp hf⟩⟩)
+    exact ⟨s,sν,(pick i s).mpr ⟨f,fD,sf,hf⟩⟩)
   have valid {i s f A} (is : Rd_entry_d i s e) (sf : Rd_entry_d s f d) (ia : Rd_entry_d i A F) :
       M.IsSetInjectionFromTo (kp_pair_l K) f A ω := by
     obtain_dep ⟨h,_,sh,B,_,ib,inj⟩ := (pick i s).mp (hpick i s is)

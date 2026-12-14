@@ -8,7 +8,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_closed_congr_l {A B C : M.Domain}
+theoremₛ ra_closed_congr_l {A B C}
     (h : ∀ x, M.mem x C → ∀ t, M.mem t x → (M.mem t A ↔ M.mem t B)) : Ra_closed_d A C ↔ Ra_closed_d B C := by
   have cut x (hx : M.mem x C) y : Ra_cut_d A x y ↔ Ra_cut_d B x y := by
     simp only [ra_cut_iff_l]
@@ -17,7 +17,7 @@ theorem ra_closed_congr_l {A B C : M.Domain}
     fun h => ⟨h.1, fun x hx y hy => h.2 x hx y ((cut x hx y).mp hy)⟩⟩
 
 /-- 闭包只在其成员的元素上读取谓词。 -/
-theorem ra_closure_congr_l (K : M.Models KPi) {A B U C : M.Domain}
+theoremₛ ra_closure_congr_l (K : M.Models KPi) {A B U C}
     (hc : Ra_closure_d A U C)
     (hab : ∀ x, M.mem x C → ∀ t, M.mem t x → (M.mem t A ↔ M.mem t B)) : Ra_closure_d B U C := by
   obtain ⟨D, hd⟩ := ra_closure_exists_l K B U
@@ -28,14 +28,14 @@ theorem ra_closure_congr_l (K : M.Models KPi) {A B U C : M.Domain}
   have e : D = C := (KPi.models_iff_l.mp K).1.1.eq_of_same_members D C (fun x => ⟨hDC x, hCD x⟩)
   exact e ▸ hd
 
-theorem ja_step_congr_l (K : M.Models KPi) {A B X Y : M.Domain}
+theoremₛ ja_step_congr_l (K) {A B X Y}
     (hy : Ja_step_d A X Y)
     (hab : ∀ x, M.mem x Y → ∀ t, M.mem t x → (M.mem t A ↔ M.mem t B)) : Ja_step_d B X Y := by
   obtain_dep ⟨S, hs, hy⟩ := hy
   exact ⟨S, hs, ra_closure_congr_l K hy hab⟩
 
 /-- 较早各层及其宏后继相同，便给出同一层值。 -/
-theorem ja_value_of_prior_l (K : M.Models KPi) {A B a X : M.Domain} (hX : Ja_value_d A a X)
+theoremₛ ja_value_of_prior_l (K) {A B a X} (hX : Ja_value_d A a X)
     (prior : ∀ i, M.mem i a → ∀ U W, Ja_value_d A i U → Ja_step_d A U W →
       Ja_value_d B i U ∧ Ja_step_d B U W) : Ja_value_d B a X := by
   let k := (KPi.models_iff_l.mp K).1
@@ -55,7 +55,7 @@ theorem ja_value_of_prior_l (K : M.Models KPi) {A B a X : M.Domain} (hX : Ja_val
   exact eq.symm ▸ hY
 
 /-- 在第 a 层上相同的谓词给出同一第 a 层及以前的层。 -/
-theorem ja_value_congr_l (K : M.Models KPi) {A B a Y : M.Domain}
+theoremₛ ja_value_congr_l (K) {A B a Y}
     (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y)
     (hab : ∀ t, M.mem t Y → (M.mem t A ↔ M.mem t B)) : Ja_value_d B a Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
@@ -80,18 +80,18 @@ theorem ja_value_congr_l (K : M.Models KPi) {A B a Y : M.Domain}
       ⟨c, hba c hc, V, hv, W, hw, by balance [ja_step_trans_l, ja_value_trans_l]⟩)
   exact ja_value_of_prior_l K hx (fun _ hc _ _ hv hw => ⟨before hc hv,step hc hv hw⟩)
 
-theorem ja_value_trace_l (K : M.Models KPi) {A B a Y : M.Domain}
-    (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y) (hb : Ra_cut_d A Y B) : Ja_value_d B a Y :=
+theoremₛ ja_value_trace_l (K) {A B a Y}
+    (oa hy) (hb : Ra_cut_d A Y B) : Ja_value_d B a Y :=
   ja_value_congr_l K oa hy (fun t ht => ⟨fun h => hb.2 t ht h, fun h => (hb.1 t h).2⟩)
 
-theorem ja_next_trace_l (K : M.Models KPi) {A X Y : M.Domain}
-    (hy : Ja_step_d A X Y) : ∃ B, M.mem B Y ∧ Ra_cut_d A X B := by
+theoremₛ ja_next_trace_l (K) {A X Y}
+    (hy) : ∃ B, M.mem B Y ∧ Ra_cut_d A X B := by
   obtain ⟨B, hb⟩ := ra_cut_exists_l (KPi.models_iff_l.mp K).1 A X
   have h := ja_step_spec_l K hy
   exact ⟨B, h.1.2 X h.2.2 B hb, hb⟩
 
-private theorem ja_step_empty_l (K : M.Models KPi) {A X Y : M.Domain}
-    (ha : ∀ t, ¬ M.mem t A) (hy : Ja_step_d A X Y) : Jh_step_d X Y := by
+private theoremₛ ja_step_empty_l (K) {A X Y}
+    (ha : ∀ t, ¬ M.mem t A) (hy) : Jh_step_d X Y := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨S, hs, hy⟩ := hy
   obtain ⟨C, hc⟩ := rd_closure_exists_l K S
@@ -106,8 +106,8 @@ private theorem ja_step_empty_l (K : M.Models KPi) {A X Y : M.Domain}
   exact ⟨S, hs, e ▸ hc⟩
 
 /-- 空谓词的第 a 层与普通 Jensen 层逐层相同。 -/
-theorem ja_empty_l (K : M.Models KPi) {A a Y : M.Domain}
-    (ha : ∀ t, ¬ M.mem t A) (hy : Ja_value_d A a Y) : Jh_value_d a Y := by
+theoremₛ ja_empty_l (K) {A a Y}
+    (ha hy) : Jh_value_d a Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp
@@ -134,8 +134,8 @@ theorem ja_empty_l (K : M.Models KPi) {A a Y : M.Domain}
       exact ⟨c, hc, Z, hz, Q, hq, ht⟩
   exact e.symm ▸ hu
 
-theorem ja_value_ordinals_l (K : M.Models KPi) {A a Y : M.Domain}
-    (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y) : M.MemberSubset a Y := by
+theoremₛ ja_value_ordinals_l (K) {A a Y}
+    (oa hy) : M.MemberSubset a Y := by
   obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE (.imp

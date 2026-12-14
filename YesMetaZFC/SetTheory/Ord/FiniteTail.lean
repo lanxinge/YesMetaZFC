@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.OmegaAddition
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 序数的有限后继尾段
 
@@ -16,16 +16,11 @@ set_predicate Ot_tail_d / ot_tail_m (ω n ν) in M using I :=
     ((∀ x, ¬ x ∈ α) ∨ Formula.satisfies_isLimitOrdinal_iff(α)) ∧
     Formula.satisfies_isOrdinalAddition_iff(ν, α, n)⟫
 
-theorem ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν : M.Domain} (hω : M.IsOmega ω) (hν : M.IsOrdinal ν) :
+theoremₛ ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν} (hω : M.IsOmega ω) (hν : M.IsOrdinal ν) :
     ∃ n, Ot_tail_d I ω n ν := by
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (ot_tail_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1)) }
-  have sat v : φ.denote ρ v ↔ ∃ n, Ot_tail_d I ω n v := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, ot_tail_sat_l I hZF.1]
-    rfl
   apply hν.induction (fun v => ∃ n, Ot_tail_d I ω n v)
-  · obtain ⟨D, cut⟩ := ZF.separation_exists_d hZF φ.neg ρ ν
-    exact ⟨D, fun v => (cut v).trans (and_congr Iff.rfl (not_congr (sat v)))⟩
+  · obtainₛ D, cut := ⟪v ∈ ν | ¬ ∃ n, Ot_tail_d(ω, n, v)⟫ using I
+    exact ⟨D, cut⟩
   · intro v hv ih
     rcases hv.classify hZF.1 with empty | ⟨u, _, next⟩ | limit
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
@@ -38,7 +33,7 @@ theorem ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν : M.Domain} (hω : M.IsOm
       exact_pack ⟨e, heω, v, hv, Or.inr limit, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩
 
 /-- 同一有限尾长不可能在同一个相邻极限区间中出现两次。 -/
-theorem ZF.ot_tail_gap_l (hZF : M.Models ZF) {ω n ν μ k β : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ZF.ot_tail_gap_l (hZF) {ω n ν μ k β} (hω)
     (low : Ot_tail_d I ω n ν) (high : Ot_tail_d I ω n μ) (lt : M.mem ν μ)
     (hk : M.mem k ω) (sum : M.IsOrdinalAddition I β ν k) : M.mem β μ := by
   obtain_dep ⟨hn, a, ha, za, sa⟩ := low

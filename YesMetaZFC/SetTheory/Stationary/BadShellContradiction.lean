@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 源端坏壳沿同一图成为目标内部坏壳，源端正确性由实际秩窗口证明。 -/
-theorem bh_bad_image_l {ω δ κ L V R A V₀ N S B i κ' K U E Z K' U' E' Z' : M.Domain}
+theoremₛ bh_bad_image_l {ω δ κ L V R A V₀ N S B i κ' K U E Z K' U' E' Z'}
     (hω : M.IsOmega ω) (rank : V_d I δ V) (limit : M.IsLimitOrdinal δ)
     (strong : Wd_closed_strength_d hZF ω κ L V R A V₀ N S B i κ')
     (rankK : V_d I κ K) (power : M.IsPowerSetOf U K) (subE : M.MemberSubset E K)
@@ -68,14 +68,14 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- ST8 实际产生的端延伸直接反驳同一图所搬运的坏壳断言。 -/
-theorem bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ i κ' : M.Domain}
+theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B₀ i κ'}
     (hω : M.IsOmega ω) (regular : M.IsRegularCardinal I χ) (above : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hwX : M.mem ω X) (smallX : M.CardinalLessOrEqual I X ω)
     (strong : Wd_closed_strength_d Z₀ ω κ L V R₀ A₀ V₀ N S₀ B₀ i κ')
     (rank : V_d I δ V) (limit : M.IsLimitOrdinal δ)
     (rankV : V_d I L V₀) (limitL : M.IsLimitOrdinal L) (hκL : M.mem κ L)
-    {K U U' Z q e T u C Q D F G b t E E' : M.Domain}
+    {K U U' Z q e T u C Q D F G b t E E'}
     (rankK : V_d I κ K) (power : M.IsPowerSetOf U K) (imageU : Rd_entry_d U U' i)
     (subE : M.MemberSubset E K) (imageE : Rd_entry_d E E' i)
     (trace : Sp_inter_d U X Z) (bad : Bh_bad_d I ω κ K U E Z)
@@ -140,14 +140,12 @@ theorem bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N 
 
 /-- 平稳坏壳不能与像预稠密族中的任何实际低塔条件相容。
 大环境、全部有限参数、限制图、Skolem 图及同时捕获的初始壳均在证明内构造。 -/
-theorem bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ' K U U' E E' A F b : M.Domain}
-    (hω : M.IsOmega ω) (rank : V_d I δ V) (limit : M.IsLimitOrdinal δ)
+theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ' K U U' E E' A F b}
+    (hω rank limit)
     (strong : Wd_closed_strength_d Z₀ ω κ L V R A₀ V₀ N S B₀ i κ')
-    (rankV : V_d I L V₀) (limitL : M.IsLimitOrdinal L) (hκL : M.mem κ L)
-    (rankK : V_d I κ K) (power : M.IsPowerSetOf U K) (imageU : Rd_entry_d U U' i)
-    (subE : M.MemberSubset E K) (imageE : Rd_entry_d E E' i)
+    (rankV limitL hκL rankK power imageU subE imageE)
     (bad : Bh_badset_d I ω κ K U E A) (stationary : Fs_stationary_d I ω U F A)
-    (hbE : M.mem b E') (hb : Ct_cond_d I ω V b) : ¬ Ct_compatible_d I ω V A b := by
+    (hbE) (hb : Ct_cond_d I ω V b) : ¬ Ct_compatible_d I ω V A b := by
   rintro ⟨p,hp,pa,pb⟩
   obtain_dep ⟨_,_,mv,mn,map,_,_⟩ := strong.models
   have vt := v_transitive_l I rank
@@ -157,7 +155,7 @@ theorem bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ' K 
   have hAV := bad.rank_l I Z₀ limit rank hUV
   have ha : Ct_cond_d I ω V A := ⟨⟨hAV,U,F,stationary.union_l I Z₀ hω,stationary⟩,
     fun z hz => ((bad z).mp hz).2.1⟩
-  obtain_dep ⟨q,restrict⟩ := ZF.exists_restriction Z₀ I i U
+  obtainₛ q, restrict := ⟪i ↾ U⟫ using I
   obtain_dep ⟨K',_,ik⟩ := map.1.1.2.2 K hKV
   have hKU := (power K).mpr (fun _ h => h)
   have hK'U' := (map.member_l I Z₀ hω mv mn ik imageU).mp hKU
@@ -166,8 +164,8 @@ theorem bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ' K 
   obtain_dep ⟨u,C,Q,D,F₀,G,skolem⟩ := ssk_exists_l I hZFC hω e mt.2.1
   obtain_dep ⟨χ,H,B,regular,above,hH,bh,smallB,hwB,hqB,hDB,hGB,hVH⟩ := fj_environment_l hZFC hω ω q D G V
   have ht := ZF.h_transitive_l I Z₀ hH
-  obtain ⟨B₁,addA⟩ := KP.exists_insert (ZF.modelsKP Z₀) B A
-  obtain ⟨B₂,addb⟩ := KP.exists_insert (ZF.modelsKP Z₀) B₁ b
+  obtainₛ B₁, addA := ⟪B ∪ {A}⟫
+  obtainₛ B₂, addb := ⟪B₁ ∪ {b}⟫
   have old : M.MemberSubset B B₂ := fun x hx => (addb x).mpr (Or.inl ((addA x).mpr (Or.inl hx)))
   have haB₂ := (addb A).mpr (Or.inl ((addA A).mpr (Or.inr rfl)))
   have hbB₂ := (addb b).mpr (Or.inr rfl)

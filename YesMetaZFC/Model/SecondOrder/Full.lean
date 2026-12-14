@@ -19,7 +19,7 @@ noncomputable abbrev structure_of (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
   relInterp _ p := p
 
 /-- 规范结构实际覆盖原生背景的全部谓词。 -/
-theorem predicate_full (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
+theoremₛ predicate_full (ℳ : FirstOrder.Structure.{u, v, w, x} σ) :
     (Model.Native.predicate_domain (structure_of ℳ)).Full :=
   (Model.Native.predicate_full_iff _).mpr (fun _ p => ⟨p, fun _ => Iff.rfl⟩)
 
@@ -32,7 +32,7 @@ noncomputable def Env.to_henkin {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
   freeRel := ρ.freeRel
 
 /-- 对象量词与关系量词都使用同一环境扩展，因而整个二阶公式保持真值。 -/
-theorem satisfies_iff {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
+theoremₛ satisfies_iff {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
     {b f : ObjContext.{u, v, w, i} σ} {r t : RelContext.{u, v, w, i} σ}
     (φ : SecondOrder.Formula σ b f r t) (ρ : Env ℳ b f r t) :
     Henkin.Formula.satisfies ρ.to_henkin φ ↔ Formula.satisfies ρ φ := by

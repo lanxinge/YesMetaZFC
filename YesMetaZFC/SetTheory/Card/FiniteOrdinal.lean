@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 非空内部有限序数子集的最大元；不使用选择公理。 -/
-theorem finite_max_l (hZF : M.Models ZF) {ω α D} (hω : M.IsOmega ω)
+theoremₛ finite_max_l (hZF : M.Models ZF) {ω α D} (hω : M.IsOmega ω)
     (hα : M.IsOrdinal α) (hD : Finite_d I ω D) (hd : M.MemberSubset D α)
     (hne : ∃ i, M.mem i D) : ∃ m, M.mem m D ∧ ∀ i, M.mem i D → M.mem i m ∨ i = m := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
@@ -48,9 +48,9 @@ theorem finite_max_l (hZF : M.Models ZF) {ω α D} (hω : M.IsOmega ω)
   exact ((hφ D).mp h hd).elim (fun he => False.elim (hne.elim fun i hi => he i hi)) id
 
 /-- 序数并中的有限子集由一个阶段界住；空支撑只要求阶段集非空。 -/
-theorem finite_union_bound_l (hZF : M.Models ZF) {ω δ σ D} (hω : M.IsOmega ω)
+theoremₛ finite_union_bound_l (hZF) {ω δ σ D} (hω)
     (hδ : M.IsOrdinal δ) (hσ : M.IsUnionOf σ δ) (hne : ∃ α, M.mem α δ)
-    (hD : Finite_d I ω D) (hd : M.MemberSubset D σ) :
+    (hD) (hd : M.MemberSubset D σ) :
     ∃ α, M.mem α δ ∧ M.MemberSubset D α := by
   classical
   by_cases he : ∃ i, M.mem i D
@@ -65,7 +65,7 @@ theorem finite_union_bound_l (hZF : M.Models ZF) {ω δ σ D} (hω : M.IsOmega �
     exact ⟨α, hα, fun i hi => False.elim (he ⟨i, hi⟩)⟩
 
 /-- 内部有限的自然数集严格界于同一个自然数。 -/
-theorem finite_nat_bound_l (Z : M.Models ZF) {ω D : M.Domain} (hw : M.IsOmega ω)
+theoremₛ finite_nat_bound_l (Z : M.Models ZF) {ω D} (hw)
     (fin : Finite_d I ω D) (sub : M.MemberSubset D ω) : ∃ t, M.mem t ω ∧ M.MemberSubset D t := by
   let k := ZF.modelsKP Z
   have u : M.IsUnionOf ω ω := fun a => ⟨fun ha => by

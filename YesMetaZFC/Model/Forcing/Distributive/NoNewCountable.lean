@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Functions.Surjection
 import YesMetaZFC.Model.Forcing.Distributive.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.SetTheory.FunctionRetraction
@@ -29,7 +29,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 include O
 
 /-- 在函数证书以下，决定全部内部 ω 坐标的实际旧函数图形成稠密集。 -/
-theorem distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M) B R z ω)
+theoremₛ distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M) B R z ω)
     (h : Fn_name_d M B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b X w) :
     Dense_d M B R z (Old_fn_d I B R z b f ω X) a := by
@@ -60,15 +60,15 @@ theorem distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M) B
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       old_value_sat_l hZF.1]
     rfl
-  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push q)
-    (source := ω) (target := X) (by
-      intro i hi
-      obtain_dep ⟨x, hx⟩ := (hφ i q).mp (hdec i hi)
-      exact ⟨x, (hψ i x).mpr hx⟩) (by
-      intro i _ x y hx hy
-      exact old_value_unique_l O hZF h ha.1 hb hqa hqb ((hψ i x).mp hx).2 ((hψ i y).mp hy).2)
-    (fun i x _ hx => ((hψ i x).mp hx).1)
-  exact ⟨q, hq, F, hF, fun i x hi => ((hψ i x).mp ((hf i x).mp hi).2).2⟩
+  obtainₛ F, hF, hf := ⟪i ∈ ω ↦ x ∈ X | hψ(i, x)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨x, hx⟩ := (hφ i q).mp (hdec i hi)
+    exact ⟨x, hx⟩
+  case unique =>
+    intro i _ x y hx hy
+    exact old_value_unique_l O hZF h ha.1 hb hqa hqb hx.2 hy.2
+  exact ⟨q, hq, F, hF, fun i x hi => (((hf i x).mp hi).2).2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Function
@@ -91,10 +91,10 @@ local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal
 include O hU
 
 /-- 任意旧目标集上的新 ω 函数，都有实际旧函数图作为规范嵌入原像。 -/
-theorem no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (hb : U b)
+theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (hb : U b)
     (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    {F : (E).Domain} (hF : (E).IsSetFunctionFromTo J F (e ω) (e X)) :
+    {F} (hF : (E).IsSetFunctionFromTo J F (e ω) (e X)) :
     ∃ G, M.IsSetFunctionFromTo I G ω X ∧ e G = F := by
   have hbB := (hU.proper b hb).1
   obtain_dep ⟨f, hfN, hf⟩ := value_name_l F
@@ -162,10 +162,10 @@ local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal
 include O hU
 
 /-- 扩张内部可数的旧集合子集，恰好是一个地模型内部可数子集的像。 -/
-theorem no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d (M := M) B R z ω) (hb : U b)
+theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d (M := M) B R z ω) (hb : U b)
     (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    {Y : (E).Domain} (hY : (E).MemberSubset Y (e X)) (hy : (E).CardinalLessOrEqual J Y (e ω)) :
+    {Y} (hY : (E).MemberSubset Y (e X)) (hy : (E).CardinalLessOrEqual J Y (e ω)) :
     ∃ A, M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ e A = Y := by
   classical
   by_cases hn : ∃ y, y ∈ Y
@@ -176,7 +176,7 @@ theorem no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d (M
       obtain_dep ⟨x, hx, hix⟩ := hF.2.2 i hi
       exact ⟨x, hY x hx, hix⟩⟩
     obtain_dep ⟨G, hG, hGF⟩ := no_new_functions_l O hZF hU hD hb e hv he hFX
-    obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hG.1 hG.2.1
+    obtainₛ A, hA := ⟪ranₛ(G)⟫
     have hGA : M.IsSetFunctionFromTo I G ω A := ⟨hG.1, hG.2.1, fun i hi => by
       obtain_dep ⟨x, _, hix⟩ := hG.2.2 i hi
       exact ⟨x, (hA x).mpr ⟨i, hix⟩, hix⟩⟩

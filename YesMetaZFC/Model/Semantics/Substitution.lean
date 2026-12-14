@@ -66,7 +66,7 @@ variable {A : Sem_algebra.{u, v, w, x, y} σ}
 
 mutual
 /-- 项代入的正确性只消费变量与应用的作用律。 -/
-theorem tm_eval (R : Tm_substitution A) {b f b' f' s}
+theoremₛ tm_eval (R : Tm_substitution A) {b f b' f' s}
     (θ : Substitution σ b f b' f') (t : Term σ b f s) :
     A.tm (t.substitute θ) = R.tm θ (A.tm t) := by
   cases t with
@@ -80,8 +80,8 @@ theorem tm_eval (R : Tm_substitution A) {b f b' f' s}
       rw [R.args_eval, R.app_eq]
 
 /-- 异质参数列逐项代入。 -/
-theorem args_eval (R : Tm_substitution A) {b f b' f' ss}
-    (θ : Substitution σ b f b' f') (ts : Arguments σ b f ss) :
+theoremₛ args_eval (R) {b f b' f' ss}
+    (θ) (ts : Arguments σ b f ss) :
     A.args (ts.substitute θ) = (A.args ts).map (fun _ => R.tm θ) := by
   cases ts with
   | nil => cases θ <;> rfl
@@ -99,7 +99,7 @@ namespace Sem_substitution
 variable {A : Sem_algebra.{u, v, w, x, y} σ}
 
 /-- 完整公式的代入正确性，包含量词下的变量提升。 -/
-theorem fm_eval (R : Sem_substitution A) {b f b' f'}
+theoremₛ fm_eval (R : Sem_substitution A) {b f b' f'}
     (θ : Substitution σ b f b' f') (φ : Formula σ b f) :
     A.fm (φ.substitute θ) = R.fm θ (A.fm φ) := by
   induction φ generalizing b' f' with
@@ -156,7 +156,7 @@ namespace Pointwise
 variable (ℳ : Structure.{u, v, w, x} σ)
 
 /-- 原生环境的拉回保持连续代入；包括非闭项与全部排序。 -/
-theorem pullback_comp {b f b' f' b'' f''}
+theoremₛ pullback_comp {b f b' f' b'' f''}
     (θ : Substitution σ b f b' f') (η : Substitution σ b' f' b'' f'')
     (ρ : Env ℳ b'' f'') : ρ.pullback (η.comp θ) = (ρ.pullback η).pullback θ := by
   cases η with
@@ -202,7 +202,7 @@ noncomputable def pull : Sem_substitution (point_alg ℳ L) where
     funext ρ
     exact congrArg (L.ex s) (funext fun a => congrArg p (Env.pullback_liftBound ρ θ s a).symm)
 
-theorem action : Sem_action (pull ℳ L) where
+theoremₛ action : Sem_action (pull ℳ L) where
   tm_id _ := rfl
   fm_id _ := rfl
   tm_comp θ η t := funext fun ρ => congrArg t (pullback_comp ℳ θ η ρ).symm
@@ -213,7 +213,7 @@ end Pointwise
 namespace Ast
 
 /-- 标准码的参数装配与代入交换。 -/
-theorem arguments_substitute {b f b' f' ss} (θ : Substitution σ b f b' f')
+theoremₛ arguments_substitute {b f b' f' ss} (θ : Substitution σ b f b' f')
     (ts : Values (Term σ b f) ss) :
     (arguments ts).substitute θ = arguments (ts.map (fun _ t => t.substitute θ)) := by
   cases θ <;> induction ts with
@@ -244,7 +244,7 @@ noncomputable def substitution (σ : Signature.{u, v, w}) : Sem_substitution (al
   ex_eq θ _ _ := by cases θ <;> rfl
 
 /-- 语法背景的恒等与复合由原核的代入定理核验。 -/
-theorem action (σ : Signature.{u, v, w}) : Sem_action (substitution σ) where
+theoremₛ action (σ : Signature.{u, v, w}) : Sem_action (substitution σ) where
   tm_id _ := rfl
   fm_id _ := rfl
   tm_comp θ η t := Term.substitute_comp η θ t

@@ -26,7 +26,7 @@ variable {ω D X U α L Q G K V i j a A N c R b B W d S f : M.Domain}
 include h
 
 /-- 源测度已取实际迹时，所有阶段都无需再裁剪谓词。 -/
-theorem trace_model_l (ux : M.MemberSubset U X) (si : Dj_at_d Q K V i a A N c R) :
+theoremₛ trace_model_l (ux : M.MemberSubset U X) (si : Dj_at_d Q K V i a A N c R) :
     Dj_stage_model_d I A N c N R := by
   have hi := (h.index_domain i).mpr ⟨a, si.1⟩
   obtain_dep ⟨_, P, src⟩ := h.stages i a A N c R si
@@ -44,10 +44,10 @@ theorem trace_model_l (ux : M.MemberSubset U X) (si : Dj_at_d Q K V i a A N c R)
     (show Ra_cut_d N A N from ⟨fun x hx => ⟨sub x hx, hx⟩, fun _ _ hx => hx⟩)
   exact eq ▸ src
 
-theorem cofinal_l (hw : M.IsOmega ω) (ij : It_map_d G i j f) (si : Dj_at_d Q K V i a A N c R)
+theoremₛ cofinal_l (hw : M.IsOmega ω) (ij : It_map_d G i j f) (si)
     (sj : Dj_at_d Q K V j b B W d S) : Ra_cofinal_d B f := by
   obtain ⟨hi, hj⟩ := h.diagram.order.bound i j (h.diagram.map_bound_l ij)
-  obtain_dep ⟨o, zero⟩ := KP.exists_empty k
+  obtainₛ o, zero := ⟪∅[M]⟫
   have ord := h.diagram.order.ordinal
   have ho := ord.empty_mem_of_nonempty k ⟨i, hi⟩ zero
   obtain_dep ⟨_, _, _, c₀, R₀, so⟩ := h.at_l ho
@@ -64,9 +64,7 @@ theorem cofinal_l (hw : M.IsOmega ω) (ij : It_map_d G i j f) (si : Dj_at_d Q K 
   exact ⟨P, H, ph, (rd_entry_transitive_l (h.trans_image_l Z so sj oq th tr)
     ((h.mem_iff_l oq ff' th).mp ft) sy).2⟩
 
-theorem shift_l {γ : M.Domain} (hw : M.IsOmega ω) (ux : M.MemberSubset U X)
-    (ij : It_map_d G i j f) (si : Dj_at_d Q K V i a A N c R)
-    (sj : Dj_at_d Q K V j b B W d S) (low : M.MemberSubset γ a) :
+theoremₛ shift_l {γ} (hw ux ij si sj) (low : M.MemberSubset γ a) :
     Dj_shift_d Z γ a A N b B W f := by
   have src := h.trace_model_l Z ux si
   have dst := h.trace_model_l Z ux sj
@@ -81,15 +79,11 @@ theorem shift_l {γ : M.Domain} (hw : M.IsOmega ω) (ux : M.MemberSubset U X)
 
 end Dj_history_d
 
-namespace Dj_shift_d
-variable {γ a X U b Y V c T W f g : M.Domain}
-
-theorem comp_l (lx : Ra_level_d U X) (u : Dj_shift_d Z γ a X U b Y V f) (v : Dj_shift_d Z γ b Y V c T W g) :
-    ∃ h, Dj_shift_d Z γ a X U c T W h ∧
-      ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h := by
-  have p := (ra_fin_map_iff_l k).mp u.1
-  have q := (ra_fin_map_iff_l k).mp v.1
-  obtain_dep ⟨h, fn, read⟩ := ZF.exists_compositionFunction Z I p.inject.1 q.inject.1
+/-- 有限运算图的复合不要求中间载体传递，也不要求任一张图共尾。 -/
+theoremₛ Ra_fin_map_d.comp_l {X U Y V T W f g}
+    (p : Ra_fin_map_d k X U Y V f) (q : Ra_fin_map_d k Y V T W g) :
+    ∃ h, Ra_fin_map_d k X U T W h ∧ ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h := by
+  obtainₛ h, fn, read := ⟪g ∘ f⟫ via p.inject.1, q.inject.1
   have leg x y z (xy : Rd_entry_d x y f) (yz : Rd_entry_d y z g) : Rd_entry_d x z h :=
     (read x z).mpr ⟨p.inject.1.input_mem_of_pairMember xy, y, xy, yz⟩
   have mid {x z} (xz : Rd_entry_d x z h) := ((read x z).mp xz).2
@@ -116,6 +110,17 @@ theorem comp_l (lx : Ra_level_d U X) (u : Dj_shift_d Z γ a X U b Y V f) (v : Dj
       obtain_dep ⟨_, zz, c'⟩ := mid zc
       obtain_dep ⟨_, ww, d'⟩ := mid wd
       exact q.rud r a' b' c' d' (p.rud r xx yy zz ww t)
+  exact ⟨h, m, leg⟩
+
+namespace Dj_shift_d
+variable {γ a X U b Y V c T W f g : M.Domain}
+
+theoremₛ comp_l (lx : Ra_level_d U X) (u : Dj_shift_d Z γ a X U b Y V f) (v : Dj_shift_d Z γ b Y V c T W g) :
+    ∃ h, Dj_shift_d Z γ a X U c T W h ∧
+      ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h := by
+  have p := (ra_fin_map_iff_l k).mp u.1
+  have q := (ra_fin_map_iff_l k).mp v.1
+  obtain_dep ⟨h, m, leg⟩ := p.comp_l Z q
   refine ⟨h, ⟨(ra_fin_map_iff_l k).mpr m, ?_, leg a b c u.2.2.1 v.2.2.1, u.2.2.2.1,
     v.2.2.2.2.1, fun x hx => leg x x x (u.2.2.2.2.2 x hx) (v.2.2.2.2.2 x hx)⟩, leg⟩
   intro y yt

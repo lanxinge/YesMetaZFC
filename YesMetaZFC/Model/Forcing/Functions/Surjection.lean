@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.Forcing.Check.Order
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 函数名称的旧值判定
 
@@ -20,7 +20,7 @@ set_predicate Old_value_d[M] / old_value_m (B R z b f p i x) in M :=
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem old_value_lower_l {b f i x} (hb : M.mem b B) (hf : Name_d M B f) :
+theoremₛ old_value_lower_l {b f i x} (hb : M.mem b B) (hf : Name_d M B f) :
     Lower_d M B R z (fun p => Old_value_d M B R z b f p i x) := by
   rintro p q hp hq ⟨s, hs, t, ht, h⟩
   exact ⟨s, hs, t, ht, (rel_force_regular_l O hZF hf
@@ -28,8 +28,8 @@ theorem old_value_lower_l {b f i x} (hb : M.mem b B) (hf : Name_d M B f) :
     (check_name_l M (check_range_l M hZF) hb ht)).1 p q hp hq h⟩
 
 /-- 正条件下函数的同一旧输入，不能判为两个不同旧输出。 -/
-theorem old_value_unique_l {a b T w f p i x y} (h : Fn_name_d M B R z a T w f)
-    (ha : M.mem a B) (hb : M.mem b B) (hpa : Below_d M B R z p a) (hpb : Below_d M B R z p b)
+theoremₛ old_value_unique_l {a b T w f p i x y} (h : Fn_name_d M B R z a T w f)
+    (ha : M.mem a B) (hb) (hpa : Below_d M B R z p a) (hpb : Below_d M B R z p b)
     (hx : Old_value_d M B R z b f p i x) (hy : Old_value_d M B R z b f p i y) : x = y := by
   obtain_dep ⟨s, hs, t, ht, hst⟩ := hx
   obtain_dep ⟨s', hs', v, hv, hsv⟩ := hy
@@ -38,8 +38,7 @@ theorem old_value_unique_l {a b T w f p i x y} (h : Fn_name_d M B R z a T w f)
   balance [check_force_reflect_l, fn_name_eq_l, check_name_l, check_range_l]
 
 /-- 取值于旧集合的函数名称，在每个旧输入处都能加强到决定旧输出。 -/
-theorem old_value_dense_l {a b T w f D X i} (h : Fn_name_d M B R z a T w f)
-    (hb : M.mem b B) (ha : Below_d M B R z a b) (hT : Check_d M b D T)
+theoremₛ old_value_dense_l {a b T w f D X i} (h hb) (ha : Below_d M B R z a b) (hT : Check_d M b D T)
     (hw : Check_d M b X w) (hi : M.mem i D) :
     Dense_d M B R z (fun p => ∃ x, M.mem x X ∧ Old_value_d M B R z b f p i x) a := by
   intro p hp
@@ -65,7 +64,7 @@ variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Onto_body_formula_d / onto_body_m (x0 x1 x2) bound in M using I satisfies onto_body_formula_l :=
   ⟪Formula.satisfies_isSurjectiveOnto_iff(x0, x1, x2)⟫
 
-theorem onto_body_closed_l : onto_body_m.FreeClosed := onto_body_m_freeClosed
+theoremₛ onto_body_closed_l : onto_body_m.FreeClosed := onto_body_m_freeClosed
 
 noncomputable def Onto_name_d (B R z a T w f : M.Domain) : Prop := Fn_name_d M B R z a T w f ∧
   Forces_d M B R z onto_body_m (fn_env_l T w f) a
@@ -73,7 +72,7 @@ noncomputable def Onto_name_d (B R z a T w f : M.Domain) : Prop := Fn_name_d M B
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z a T w f)
+theoremₛ onto_old_dense_l {a b T w f D X x} (name : Onto_name_d B R z a T w f)
     (hb : M.mem b B) (ha : Below_d M B R z a b) (hT : Check_d M b D T) (hw : Check_d M b X w)
     (hx : M.mem x X) : Dense_d M B R z (fun p => ∃ i, M.mem i D ∧ Old_value_d M B R z b f p i x) a := by
   let ρ := fn_env_l T w f
@@ -112,7 +111,7 @@ theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z 
     (force_entry_l hZF.1 (η.push t) r .newest (.bound 1) (.bound 2)).mp replaced⟩
 
 /-- 每个真实满射名字值给出原泛型中的满射力迫证书。 -/
-theorem onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
+theoremₛ onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
     (generic : Generic_d M B R z G) (hb : G b)
     {D X F : (extension_l M hZF B R z G).Domain}
     (vt : Qval_d M B R z G T D) (vw : Qval_d M B R z G w X) (vf : Qval_d M B R z G f F)

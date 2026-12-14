@@ -222,7 +222,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
 
 /-! ## 结构自然性 -/
 
-@[simp] theorem ordered_pair_member_condition_renameMapped
+@[simp] theoremₛ ordered_pair_member_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (member left right : SetTerm bound sourceFree) :
@@ -237,7 +237,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
     Formula.renameMapped]
 
 /-- 有序对函数项与任意 bound/free 重命名严格交换。 -/
-@[simp] theorem ordered_pair_term_renameMapped
+@[simp] theoremₛ ordered_pair_term_renameMapped
     {sourceBound targetBound sourceFree targetFree : SetContext}
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree)
@@ -248,10 +248,9 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   rfl
 
 /-- 左投影函数项与任意 bound/free 重命名严格交换。 -/
-@[simp] theorem left_projection_term_renameMapped
-    {sourceBound targetBound sourceFree targetFree : SetContext}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ left_projection_term_renameMapped
+    ..
+    (boundRenaming freeRenaming)
     (pair : SetTerm sourceBound sourceFree) :
     ((pair)₀ₘ).renameMapped boundRenaming freeRenaming =
       (pair.renameMapped boundRenaming freeRenaming)₀ₘ := by
@@ -259,30 +258,26 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
     Arguments.renameMapped]
 
 /-- 右投影函数项与任意 bound/free 重命名严格交换。 -/
-@[simp] theorem right_projection_term_renameMapped
-    {sourceBound targetBound sourceFree targetFree : SetContext}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
-    (pair : SetTerm sourceBound sourceFree) :
+@[simp] theoremₛ right_projection_term_renameMapped
+    ..
+    (boundRenaming freeRenaming pair) :
     ((pair)₁ₘ).renameMapped boundRenaming freeRenaming =
       (pair.renameMapped boundRenaming freeRenaming)₁ₘ := by
   simp [right_projection_term, Term.renameMapped,
     Arguments.renameMapped]
 
 /-- 有序对反转函数项与任意 bound/free 重命名严格交换。 -/
-@[simp] theorem ordered_pair_reverse_term_renameMapped
-    {sourceBound targetBound sourceFree targetFree : SetContext}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
-    (pair : SetTerm sourceBound sourceFree) :
+@[simp] theoremₛ ordered_pair_reverse_term_renameMapped
+    ..
+    (boundRenaming freeRenaming pair) :
     pair⁻¹ₘ.renameMapped boundRenaming freeRenaming =
       (pair.renameMapped boundRenaming freeRenaming)⁻¹ₘ := by
   simp [ordered_pair_reverse_term, Term.renameMapped,
     Arguments.renameMapped]
 
-@[simp] theorem ordered_pair_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ ordered_pair_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (left right pair : SetTerm bound sourceFree) :
     (ordered_pair_spec left right pair).renameMapped
         VariableRenaming.id ρ =
@@ -295,8 +290,8 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   simp [singleton_term, unordered_pair_term,
     Term.renameMapped, Arguments.renameMapped]
 
-@[simp] theorem ordered_pair_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ ordered_pair_spec_weakenFree
+    {bound free} (introduced : SetSort)
     (left right pair : SetTerm bound free) :
     (ordered_pair_spec left right pair).weakenFree introduced =
       ordered_pair_spec
@@ -306,10 +301,9 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   rw [Formula.weakenFree_eq_renameMapped]
   balance [ordered_pair_spec_renameMapped]
 
-@[simp] theorem left_projection_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (pair left : SetTerm bound sourceFree) :
+@[simp] theoremₛ left_projection_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ pair left) :
     (left_projection_spec pair left).renameMapped VariableRenaming.id ρ =
       left_projection_spec
         (pair.renameMapped VariableRenaming.id ρ)
@@ -322,9 +316,8 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
     Term.renameMapped_weakenFree_lift]
   rfl
 
-@[simp] theorem left_projection_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
-    (pair left : SetTerm bound free) :
+@[simp] theoremₛ left_projection_spec_weakenFree
+    {bound free} (introduced pair left) :
     (left_projection_spec pair left).weakenFree introduced =
       left_projection_spec (pair.weakenFree introduced)
         (left.weakenFree introduced) := by
@@ -332,8 +325,8 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   balance [left_projection_spec_renameMapped]
 
 /-- 左投影规格的顶部参数槽实例化后恢复原上下文规格。 -/
-@[simp] theorem left_projection_spec_instantiateFreeTop_context
-    {bound free : SetContext}
+@[simp] theoremₛ left_projection_spec_instantiateFreeTop_context
+    {bound free}
     (pair candidate : SetTerm bound free) :
     (left_projection_spec
         (pair.weakenFree SetSort.set)
@@ -345,9 +338,9 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   simp only [subst_free]
 
 /-- 右投影规格的顶部参数槽实例化后恢复原上下文规格。 -/
-@[simp] theorem right_projection_spec_instantiateFreeTop_context
-    {bound free : SetContext}
-    (pair candidate : SetTerm bound free) :
+@[simp] theoremₛ right_projection_spec_instantiateFreeTop_context
+    {bound free}
+    (pair candidate) :
     (right_projection_spec
         (pair.weakenFree SetSort.set)
         (.fvar .here : SetTerm bound (SetSort.set :: free))).instantiateFreeTop
@@ -358,10 +351,9 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   simp only [subst_free]
 
 /-- 右投影规格与 free 重命名自然交换。 -/
-@[simp] theorem right_projection_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (pair right : SetTerm bound sourceFree) :
+@[simp] theoremₛ right_projection_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ pair right) :
     (right_projection_spec pair right).renameMapped VariableRenaming.id ρ =
       right_projection_spec
         (pair.renameMapped VariableRenaming.id ρ)
@@ -375,9 +367,8 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
   rfl
 
 /-- 右投影规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem right_projection_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
-    (pair right : SetTerm bound free) :
+@[simp] theoremₛ right_projection_spec_weakenFree
+    {bound free} (introduced pair right) :
     (right_projection_spec pair right).weakenFree introduced =
       right_projection_spec (pair.weakenFree introduced)
         (right.weakenFree introduced) := by
@@ -410,7 +401,7 @@ derive_theory_subset relation_function_theory ⊆ ordered_pair_reverse_operator_
 
 /-! ## 有序对存在、唯一性与定义合同 -/
 
-theorem ordered_pair_paper_condition_iff_member_condition
+theoremₛ ordered_pair_paper_condition_iff_member_condition
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (member left right : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -423,7 +414,7 @@ theorem ordered_pair_paper_condition_iff_member_condition
       (φ := member ≐ₘ {left}ₘ)
       (ψ := member ≐ₘ {left, right}ₘ))
 
-theorem ordered_pair_paper_spec_iff_spec
+theoremₛ ordered_pair_paper_spec_iff_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right pair : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -443,9 +434,9 @@ theorem ordered_pair_paper_spec_iff_spec
     (Metatheory.Derives.iff_right_congr_m
       (φ := member ∈ₘ pair.weakenFree SetSort.set) hCondition)
 
-theorem ordered_pair_paper_exists_iff_exists
+theoremₛ ordered_pair_paper_exists_iff_exists
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+    (left right) :
     Γ ⊢ₘ[T]
       ordered_pair_paper_exists left right ↔ₘ
         ordered_pair_exists left right := by
@@ -460,22 +451,22 @@ theorem ordered_pair_paper_exists_iff_exists
       (left.weakenFree SetSort.set)
       (right.weakenFree SetSort.set) pair)
 
-theorem ordered_pair_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_exists_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[pairing_theory] ordered_pair_exists left right := by
   simpa [ordered_pair_exists, ordered_pair_spec] using!
     (pair_exists_derives (Γ := Γ) {left}ₘ {left, right}ₘ)
 
-theorem ordered_pair_paper_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_paper_exists_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[pairing_theory] ordered_pair_paper_exists left right := by
   balance [FirstOrder.Derives.iff_elim_right, ordered_pair_paper_exists_iff_exists,
     ordered_pair_exists_derives]
 
-theorem ordered_pair_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_unique
+    {free} {Γ}
     (first second left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       ordered_pair_spec first second left ⟶ₘ
@@ -483,8 +474,8 @@ theorem ordered_pair_unique
   simpa [ordered_pair_spec] using
     (pair_unique (Γ := Γ) {first}ₘ {first, second}ₘ left right)
 
-theorem ordered_pair_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_definition_instance_derives
+    {free} {Γ}
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       ordered_pair_definition_instance left right candidate := by
@@ -502,24 +493,24 @@ theorem ordered_pair_definition_instance_derives
   simpa only [subst_free, ordered_pair_definition_instance, ordered_pair_spec,
     pair_spec, pair_member_condition] using hInstance
 
-theorem ordered_pair_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_term_spec_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       ordered_pair_spec left right ⟨left, right⟩ₘ := by
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
     ordered_pair_definition_instance_derives]
 
-theorem ordered_pair_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+theoremₛ ordered_pair_eq_iff_spec
+    {free} {Γ}
+    (left right candidate) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       (candidate ≐ₘ ⟨left, right⟩ₘ) ↔ₘ
         ordered_pair_spec left right candidate := by balance [ordered_pair_definition_instance_derives]
 
-theorem is_ordered_pair_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_definition_instance_derives
+    {free} {Γ}
+    (pair) :
     Γ ⊢ₘ[relation_function_theory]
       is_ordered_pair_definition_instance pair := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -533,9 +524,9 @@ theorem is_ordered_pair_definition_instance_derives
 
 /-! ## 左投影的抽象性质 -/
 
-theorem left_projection_spec_membership_iff
+theoremₛ left_projection_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (pair left member : SetOpenTerm free)
+    (pair left member)
     (hSpec : Γ ⊢ₘ[T] left_projection_spec pair left) :
     Γ ⊢ₘ[T]
       intersection_member_condition pair member ↔ₘ (member ≐ₘ left) := by
@@ -543,9 +534,9 @@ theorem left_projection_spec_membership_iff
   simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
     left_projection_spec, intersection_member_condition] using hAt
 
-theorem left_projection_unique
+theoremₛ left_projection_unique
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (pair left right : SetOpenTerm free) :
+    (pair left right) :
     Γ ⊢ₘ[T]
       left_projection_spec pair left ⟶ₘ
         left_projection_spec pair right ⟶ₘ (left ≐ₘ right) := by
@@ -567,9 +558,9 @@ theorem left_projection_unique
   balance [FirstOrder.Derives.iff_elim_left]
 
 /-- 规范 Kuratowski 有序对的左投影是第一坐标。 -/
-theorem ordered_pair_term_left_projection_spec
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ ordered_pair_term_left_projection_spec
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       left_projection_spec ⟨left, right⟩ₘ left := by
   unfold left_projection_spec
@@ -642,8 +633,8 @@ theorem ordered_pair_term_left_projection_spec
         hSingletonMembership hPairMembership)
 
 /-- 左投影规格的对象单孔模板在顶部实例化后恢复开放规格。 -/
-@[simp] theorem left_projection_spec_instantiateTop_pair_context
-    {free : SetContext}
+@[simp] theoremₛ left_projection_spec_instantiateTop_pair_context
+    {free}
     (left replacement : SetOpenTerm free) :
     (left_projection_spec
         (.bvar .here : SetTerm [SetSort.set] free)
@@ -655,9 +646,9 @@ theorem ordered_pair_term_left_projection_spec
   rw [Term.instantiateTop_bvar_here]
 
 /-- 有序对对象等式可反向运输左投影规格。 -/
-theorem left_projection_spec_transport_pair_of_equality
+theoremₛ left_projection_spec_transport_pair_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (first second left : SetOpenTerm free)
+    (first second left)
     (hEquality : Γ ⊢ₘ[T] first ≐ₘ second)
     (hSpec : Γ ⊢ₘ[T] left_projection_spec second left) :
     Γ ⊢ₘ[T] left_projection_spec first left := by
@@ -673,7 +664,7 @@ theorem left_projection_spec_transport_pair_of_equality
   balance [FirstOrder.Derives.iff_elim_right]
 
 /-- 两个坐标等式可组合为有序对函数项等式。 -/
-theorem ordered_pair_term_congr_of_equalities
+theoremₛ ordered_pair_term_congr_of_equalities
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free)
     (hFirst : Γ ⊢ₘ[T] leftFirst ≐ₘ rightFirst)
@@ -716,8 +707,8 @@ theorem ordered_pair_term_congr_of_equalities
   exact hResult
 
 /-- Kuratowski 有序对函数项相等，当且仅当两坐标分别相等。 -/
-theorem ordered_pair_term_eq_iff_coordinates
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_term_eq_iff_coordinates
+    {free} {Γ}
     (left₁ right₁ left₂ right₂ : SetOpenTerm free) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       (⟨left₁, right₁⟩ₘ ≐ₘ ⟨left₂, right₂⟩ₘ) ↔ₘ

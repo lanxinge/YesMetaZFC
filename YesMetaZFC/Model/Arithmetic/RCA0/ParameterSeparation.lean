@@ -31,14 +31,14 @@ private noncomputable def numbers_l : Str_iso standard_m (Z2.reduct_m tags_l) wh
   function_eq
     | .zero, .nil | .succ, .cons _ .nil | .add, .cons _ (.cons _ .nil) | .mul, .cons _ (.cons _ .nil) => rfl
 
-theorem ext_not_derivable_m : ¬Derives ParamInd.theory_m [] Logic.Arithmetic.Z2.extensionality_m := by
+theoremₛ ext_not_derivable_m : ¬Derives ParamInd.theory_m [] Logic.Arithmetic.Z2.extensionality_m := by
   intro h
   have no : false = true := h.sound (standard_induction_m numbers_l) Env.empty (by intro χ hc; cases hc)
     (show Z2.set_l tags_l from false) (show Z2.set_l tags_l from true) (fun _ => Iff.rfl)
   cases no
 
 /-- 一个集合存在量词足以区分仅含外延性及带参数归纳的理论与 RCA₀。 -/
-theorem full_set_separates_m :
+theoremₛ full_set_separates_m :
     Derives Logic.Arithmetic.RCA0.theory_m [] (Logic.Arithmetic.Z2.comprehension_m (.truth : OpenFormula τ [N])) ∧
     ¬Derives theory_m [] (Logic.Arithmetic.Z2.comprehension_m (.truth : OpenFormula τ [N])) := by
   let p : OpenFormula τ [N] := .truth

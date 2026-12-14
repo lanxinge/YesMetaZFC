@@ -8,18 +8,11 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
-private theorem cr_ord_le_l (z : E.Models ZF) {A B F : E.Domain}
+private theoremₛ cr_ord_le_l (z : E.Models ZF) {A B F}
     (a : E.IsOrdinal A) (b : E.IsOrdinal B) (fn : Fn0_d A B F)
     (inc : ∀ i j x y, E.mem i j → Rd_entry_d i x F → Rd_entry_d j y F → E.mem x y) :
     E.MemberSubset A B := by
-  let s : Env E 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))) }
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d z φ s A
-  have read i : E.mem i D ↔ E.mem i A ∧ ∃ x, Rd_entry_d i x F ∧ E.mem x i := by
-    apply (hD i).trans
-    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l z.1,Formula.satisfies_mem_iff]
-    rfl
+  obtainₛ D, read := ⟪i ∈ A | ∃ x, rd_entry0_sat_l(i, x, F) ∧ x ∈ i⟫
   have no i (hi : E.mem i D) : False := by
     obtain_dep ⟨j,hj,least⟩ := a.wellOrder.least D (fun i hi => ((read i).mp hi).1) ⟨i,hi⟩
     obtain_dep ⟨hjA,x,jx,hx⟩ := (read j).mp hj
@@ -47,7 +40,7 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 序数判断在真实秩坍塌中绝对。 -/
-theorem Cr_rank_iso_d.ordinal_l {e : M.Domain → E.Domain} {q j F D : E.Domain} {b : (N).Domain}
+theoremₛ Cr_rank_iso_d.ordinal_l {e} {q j F D} {b}
     (rel : Cr_rank_iso_d hZFC h e q j F D b) (hE : E.Models KP) (tb : (N).TransitiveSet b)
     (td : E.TransitiveSet D) {p x} (px : Cr_rank_copy_d hZFC h e q j F p x) :
     (N).IsOrdinal p ↔ E.IsOrdinal x := by
@@ -62,13 +55,13 @@ theorem Cr_rank_iso_d.ordinal_l {e : M.Domain → E.Domain} {q j F D : E.Domain}
       σ τ (fun _ => px)).trans (KP.ord0_sat_l hE τ .newest))
 
 /-- 低塔常值序数在内部形成保序图，故低塔高度达到上方坍塌的精确高度。 -/
-theorem cr_rank_height_l (hE : E.Models ZF)
+theoremₛ cr_rank_height_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (meas : Measurable_d I m) {A q C S V f C₀ S₀ j D F : E.Domain}
+    (meas : Measurable_d I m) {A q C S V f C₀ S₀ j D F}
     (quot : Fe_quotient_d Z (G := G) e W A q C S) (iso : Wc_iso_d C S V f)
     (lo : Wc_iso_d C₀ S₀ D F) (map : E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hE)) j C₀ C)
-    {b : (N).Domain} (ib : Cr_image_d hZFC h W b) (rel : Cr_rank_iso_d hZFC h e q j F D b) :
+    {b} (ib : Cr_image_d hZFC h W b) (rel) :
     ∀ x, E.mem x D ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
   let u := ZF.modelsKP hE
   let J := kp_pair_l u
@@ -80,17 +73,13 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   have height := fe_p_height_l hZFC h.omega h.rank h.carrier h.order h.generic hE e inj full quot iso meas
   have hm : E.IsOrdinal (e m) :=
     (image_ordinal_kp_iff_l e inj full (ZF.modelsKP Z) u).mp meas.1.1
-  obtain_dep ⟨O,hO⟩ := ZF.separation_exists_d hE ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
-    ⟨Fin.elim0,fun _ => D⟩ D
-  have ord x : E.mem x O ↔ E.mem x D ∧ E.IsOrdinal x :=
-    (hO x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l u ..)
+  obtainₛ O, ord := ⟪x ∈ D | Ord(x)⟫
   have ho : E.IsOrdinal O := (KP.ord0_iff_l u).mp
     ⟨fun x hx y hy => (ord y).mpr ⟨lo.transitive x ((ord x).mp hx).1 y hy,((ord x).mp hx).2.mem hy⟩,
       fun x hx => ((ord x).mp hx).2.transitive,fun x hx y hy =>
         (Structure.IsOrdinal.trichotomy hE.1 ((ord x).mp hx).2 ((ord y).mp hy).2
           (KP.difference_exists_d u) (KP.intersection_exists_d u x y)).imp_left (hE.1.eq_of_same_members _ _)⟩
-  obtain_dep ⟨F',fn',read'⟩ := ZF.exists_inverseBijectionWithPairs hE J
-    (show E.IsSetBijectionFromTo J F C₀ D from
+  obtainₛ F', fn', read' := ⟪invₛ(F)⟫ via hE, (show E.IsSetBijectionFromTo J F C₀ D from
       ⟨⟨fn0_function_l u lo.function,fun a b x ax bx =>
         lo.injective a (lo.function.bound_l ax).1 b (lo.function.bound_l bx).1 x
           (lo.function.bound_l ax).2 ax bx⟩,lo.onto⟩)
@@ -121,21 +110,16 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   have topBound {x y} (hx : E.mem x O) (xy : Rd_entry_d x y I₁) : E.mem y (e m) := by
     obtain_dep ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
     exact (height y).mp ⟨(comp₁.1.bound_l xy).2,(topOrd px xy).mp ((ord x).mp hx).2⟩
-  let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
-  let ρ : Env E 1 := ⟨fun _ => I₁,fun _ => I₁⟩
-  have entry x y : ψ.denote ρ x y ↔ Rd_entry_d x y I₁ := readₛ rd_entry0_sat_l hE.1 ..
-  obtain_dep ⟨F₁,fn₁,read₁⟩ := ZF.exists_setFunctionFromTo_of_denote hE J ψ ρ
-    (source := O) (target := e m)
-    (fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun y h => (entry x y).mpr h.2)
-    (fun x _ y z xy xz => (fn0_function_l u comp₁.1).1.2 x y z ((entry x y).mp xy) ((entry x z).mp xz))
-    (fun x y hx xy => topBound hx ((entry x y).mp xy))
+  obtainₛ F₁, fn₁, read₁ := ⟪x ∈ O ↦ y ∈ (e m) | Rd_entry_d(x, y, I₁)⟫ using J
+  case total => exact fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun y h => h.2
+  case unique => exact fun x _ y z xy xz => (fn0_function_l u comp₁.1).1.2 x y z xy xz
   have sub := cr_ord_le_l hE ho hm (fn0_of_function_l u fn₁) (fun x y s t xy xs yt => by
     have hx := ((ord x).mp ((fn0_of_function_l u fn₁).bound_l xs).1).1
     have hy := ((ord y).mp ((fn0_of_function_l u fn₁).bound_l yt).1).1
     obtain_dep ⟨p,px⟩ := (rel.right x).mp hx
     obtain_dep ⟨r,ry⟩ := (rel.right y).mp hy
-    have xs' := (entry x s).mp ((read₁ x s).mp xs).2
-    have yt' := (entry y t).mp ((read₁ y t).mp yt).2
+    have xs' := ((read₁ x s).mp xs).2
+    have yt' := ((read₁ y t).mp yt).2
     exact ((readTop px).mp xs').member_l Z h.order h.generic quot iso ((readTop ry).mp yt') |>.mp
       ((cr_to_high_member_l Z h.order h.generic ω η p r).mpr ((rel.compare p r x y px ry).2.mpr xy)))
   suffices eq : O = e m by exact fun x => (ord x).symm.trans (eq ▸ Iff.rfl)

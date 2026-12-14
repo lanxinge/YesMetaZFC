@@ -9,7 +9,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinalExponentiation
 /-- 固定底数和指数基数时，基数指数的结果唯一。 -/
-theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {first second base exponent : ℳ.Domain} (hFirst :
       ℳ.IsCardinalExponentiation 𝕀 first base exponent) (hSecond :
@@ -37,10 +37,9 @@ theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hSpaceEquinumerous.trans hZF 𝕀 <|
       hSecondCardinal.2.symm hZF 𝕀
 /-- `(3.5)`：乘积底数的幂等于两个幂的乘积。 -/
-theorem multiplicative_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {firstBase secondBase baseProduct exponent
-      leftPower firstPower secondPower rightPower : ℳ.Domain} (hBaseProduct :
+theoremₛ multiplicative_base .. (hZF)
+    {𝒞} (𝕀)
+    {firstBase secondBase baseProduct exponent leftPower firstPower secondPower rightPower} (hBaseProduct :
       ℳ.IsCardinalMultiplication 𝕀
         baseProduct firstBase secondBase) (hLeftPower :
       ℳ.IsCardinalExponentiation 𝕀
@@ -72,15 +71,10 @@ theorem multiplicative_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF
     ⟨firstPowerSet, secondPowerSet, rightProduct,
       hFirstPowerSet, hSecondPowerSet,
       hRightProduct, hRightCardinal⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 exponentSet baseProductSet with
-    ⟨normalizedLeft, hNormalizedLeft⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 exponentSet firstBaseSet with
-    ⟨normalizedFirst, hNormalizedFirst⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 exponentSet secondBaseSet with
-    ⟨normalizedSecond, hNormalizedSecond⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀
-      normalizedFirst normalizedSecond with
-    ⟨normalizedRight, hNormalizedRight⟩
+  obtainₛ normalizedLeft, hNormalizedLeft := ⟪exponentSet ⟶ baseProductSet⟫ using 𝕀
+  obtainₛ normalizedFirst, hNormalizedFirst := ⟪exponentSet ⟶ firstBaseSet⟫ using 𝕀
+  obtainₛ normalizedSecond, hNormalizedSecond := ⟪exponentSet ⟶ secondBaseSet⟫ using 𝕀
+  obtainₛ normalizedRight, hNormalizedRight := ⟪normalizedFirst × normalizedSecond⟫ using 𝕀
   have hBaseToProduct :
       ℳ.Equinumerous 𝕀 leftPowerBaseSet baseProductSet :=
     hLeftPowerBaseSet.2.symm hZF 𝕀 |>.trans hZF 𝕀
@@ -140,10 +134,9 @@ theorem multiplicative_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF
         hRightNormalized.trans hZF 𝕀 <|
           hRightCardinal.2.symm hZF 𝕀
 /-- `(3.6)`：指数上的基数加法转化为两个幂的乘法。 -/
-theorem additive_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base firstExponent secondExponent exponentSum
-      leftPower firstPower secondPower rightPower : ℳ.Domain} (hExponentSum :
+theoremₛ additive_exponent .. (hZF)
+    {𝒞} (𝕀)
+    {base firstExponent secondExponent exponentSum leftPower firstPower secondPower rightPower} (hExponentSum :
       ℳ.IsCardinalAddition 𝕀
         exponentSum firstExponent secondExponent) (hLeftPower :
       ℳ.IsCardinalExponentiation 𝕀
@@ -151,9 +144,7 @@ theorem additive_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
       ℳ.IsCardinalExponentiation 𝕀
         firstPower base firstExponent) (hSecondPower :
       ℳ.IsCardinalExponentiation 𝕀
-        secondPower base secondExponent) (hRightPower :
-      ℳ.IsCardinalMultiplication 𝕀
-        rightPower firstPower secondPower) :
+        secondPower base secondExponent) (hRightPower) :
     leftPower = rightPower := by
   rcases hExponentSum with
     ⟨firstExponentSet, secondExponentSet, exponentUnion,
@@ -174,15 +165,10 @@ theorem additive_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ⟨firstPowerSet, secondPowerSet, rightProduct,
       hFirstPowerSet, hSecondPowerSet,
       hRightProduct, hRightCardinal⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 exponentUnion baseSet with
-    ⟨normalizedLeft, hNormalizedLeft⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 firstExponentSet baseSet with
-    ⟨normalizedFirst, hNormalizedFirst⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 secondExponentSet baseSet with
-    ⟨normalizedSecond, hNormalizedSecond⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀
-      normalizedFirst normalizedSecond with
-    ⟨normalizedRight, hNormalizedRight⟩
+  obtainₛ normalizedLeft, hNormalizedLeft := ⟪exponentUnion ⟶ baseSet⟫ using 𝕀
+  obtainₛ normalizedFirst, hNormalizedFirst := ⟪firstExponentSet ⟶ baseSet⟫ using 𝕀
+  obtainₛ normalizedSecond, hNormalizedSecond := ⟪secondExponentSet ⟶ baseSet⟫ using 𝕀
+  obtainₛ normalizedRight, hNormalizedRight := ⟪normalizedFirst × normalizedSecond⟫ using 𝕀
   have hExponentSumToUnion :
       ℳ.Equinumerous 𝕀 exponentSumSet exponentUnion :=
     hExponentSumSet.2.symm hZF 𝕀 |>.trans hZF 𝕀
@@ -240,10 +226,9 @@ theorem additive_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
         hRightNormalized.trans hZF 𝕀 <|
           hRightCardinal.2.symm hZF 𝕀
 /-- `(3.7)`：幂的幂等于以指数乘积为指数的幂。 -/
-theorem iterated_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base firstExponent secondExponent innerPower
-      leftPower exponentProduct rightPower : ℳ.Domain} (hInnerPower :
+theoremₛ iterated_exponent .. (hZF)
+    {𝒞} (𝕀)
+    {base firstExponent secondExponent innerPower leftPower exponentProduct rightPower} (hInnerPower :
       ℳ.IsCardinalExponentiation 𝕀
         innerPower base firstExponent) (hLeftPower :
       ℳ.IsCardinalExponentiation 𝕀
@@ -269,15 +254,9 @@ theorem iterated_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ⟨rightBaseSet, rightExponentSet, rightSpace,
       hRightBaseSet, hRightExponentSet,
       hRightSpace, hRightCardinal⟩
-  rcases ZF.exists_functionSpace hZF 𝕀
-      secondExponentSet innerSpace with
-    ⟨normalizedLeft, hNormalizedLeft⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀
-      firstExponentSet secondExponentSet with
-    ⟨normalizedProduct, hNormalizedProduct⟩
-  rcases ZF.exists_functionSpace hZF 𝕀
-      normalizedProduct baseSet with
-    ⟨normalizedRight, hNormalizedRight⟩
+  obtainₛ normalizedLeft, hNormalizedLeft := ⟪secondExponentSet ⟶ innerSpace⟫ using 𝕀
+  obtainₛ normalizedProduct, hNormalizedProduct := ⟪firstExponentSet × secondExponentSet⟫ using 𝕀
+  obtainₛ normalizedRight, hNormalizedRight := ⟪normalizedProduct ⟶ baseSet⟫ using 𝕀
   have hLeftBaseToInner :
       ℳ.Equinumerous 𝕀 leftBaseSet innerSpace :=
     hLeftBaseSet.2.symm hZF 𝕀 |>.trans hZF 𝕀
@@ -324,9 +303,9 @@ theorem iterated_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
         hRightNormalized.trans hZF 𝕀 <|
           hRightCardinal.2.symm hZF 𝕀
 /-- `(3.8)`：固定指数时，基数指数关于底数单调。 -/
-theorem monotone_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {firstPower secondPower firstBase secondBase exponent : ℳ.Domain} (hBase :
+theoremₛ monotone_base .. (hZF)
+    {𝒞} (𝕀)
+    {firstPower secondPower firstBase secondBase exponent} (hBase :
       ℳ.CardinalLessOrEqual 𝕀 firstBase secondBase) (hFirst :
       ℳ.IsCardinalExponentiation 𝕀
         firstPower firstBase exponent) (hSecond :
@@ -349,12 +328,8 @@ theorem monotone_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
   rcases hBase with ⟨baseInjection, hBaseInjection⟩
   rcases hSecondBase.2 with
     ⟨secondBaseMap, hSecondBaseMap⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hFirstBaseMap.1 hBaseInjection with
-    ⟨firstComposite, hFirstComposite⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hFirstComposite hSecondBaseMap.1 with
-    ⟨baseMap, hBaseMap⟩
+  obtainₛ firstComposite, hFirstComposite := ⟪baseInjection ∘ firstBaseMap⟫
+  obtainₛ baseMap, hBaseMap := ⟪secondBaseMap ∘ firstComposite⟫ via hFirstComposite, hSecondBaseMap.1
   rcases ZF.exists_functionSpaceTransportInjection hZF 𝕀
       hFirstSpace hSecondSpace hDomainMap hBaseMap with
     ⟨spaceInjection, hSpaceInjection⟩
@@ -362,14 +337,12 @@ theorem monotone_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ⟨firstPowerMap, hFirstPowerMap⟩
   rcases hSecondPower.2.symm hZF 𝕀 with
     ⟨secondPowerMap, hSecondPowerMap⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hFirstPowerMap.1 hSpaceInjection with
-    ⟨toSecondSpace, hToSecondSpace⟩
+  obtainₛ toSecondSpace, hToSecondSpace := ⟪spaceInjection ∘ firstPowerMap⟫
   balance [ZF.exists_compositionInjection, hSecondPowerMap.1]
 /-- `(3.9)`：非空的较小指数不大于较大指数时，基数指数保持单调。 -/
-theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {firstPower secondPower base firstExponent secondExponent : ℳ.Domain} (hFirstExponentNonempty :
+theoremₛ monotone_exponent_of_nonempty .. (hZF)
+    {𝒞} (𝕀)
+    {firstPower secondPower base firstExponent secondExponent} (hFirstExponentNonempty :
       ∃ value, ℳ.mem value firstExponent) (hExponent :
       ℳ.CardinalLessOrEqual 𝕀 firstExponent secondExponent) (hFirst :
       ℳ.IsCardinalExponentiation 𝕀
@@ -398,12 +371,8 @@ theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models Se
     ⟨exponentInjection, hExponentInjection⟩
   rcases hSecondExponent.2 with
     ⟨toSecondExponentSet, hToSecondExponentSet⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hToFirstExponent.1 hExponentInjection with
-    ⟨toSecondExponent, hToSecondExponent⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hToSecondExponent hToSecondExponentSet.1 with
-    ⟨domainMap, hDomainMap⟩
+  obtainₛ toSecondExponent, hToSecondExponent := ⟪exponentInjection ∘ toFirstExponent⟫
+  obtainₛ domainMap, hDomainMap := ⟪toSecondExponentSet ∘ toSecondExponent⟫
   have hBaseEquinumerous :
       ℳ.Equinumerous 𝕀 firstBaseSet secondBaseSet :=
     hFirstBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondBase.2
@@ -453,14 +422,12 @@ theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models Se
     ⟨firstPowerMap, hFirstPowerMap⟩
   rcases hSecondPower.2.symm hZF 𝕀 with
     ⟨secondPowerMap, hSecondPowerMap⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hFirstPowerMap.1 hSpaceInjection with
-    ⟨toSecondSpace, hToSecondSpace⟩
+  obtainₛ toSecondSpace, hToSecondSpace := ⟪spaceInjection ∘ firstPowerMap⟫
   balance [ZF.exists_compositionInjection, hSecondPowerMap.1]
 /-- `(3.10)`：任意基数的零次幂等于一。 -/
-theorem zero_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base zero one zeroSet oneSet oneValue : ℳ.Domain} (hZero : ℳ.IsCardinalOf 𝕀 zero zeroSet) (hZeroSet : ∀ value, ¬ ℳ.mem value zeroSet)
+theoremₛ zero_exponent .. (hZF)
+    {𝒞} (𝕀)
+    {power base zero one zeroSet oneSet oneValue} (hZero : ℳ.IsCardinalOf 𝕀 zero zeroSet) (hZeroSet : ∀ value, ¬ ℳ.mem value zeroSet)
     (hOne : ℳ.IsCardinalOf 𝕀 one oneSet) (hOneSet : ℳ.IsSingletonOf oneSet oneValue) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power base zero) :
     power = one := by
@@ -486,16 +453,15 @@ theorem zero_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hSpaceToOneSet.trans hZF 𝕀 <|
       hOne.2.symm hZF 𝕀
 /-- `(3.10)`：一的任意基数次幂仍等于一。 -/
-theorem one_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power exponent one oneSet oneValue : ℳ.Domain} (hOne : ℳ.IsCardinalOf 𝕀 one oneSet) (hOneSet : ℳ.IsSingletonOf oneSet oneValue) (hPower :
+theoremₛ one_base .. (hZF)
+    {𝒞} (𝕀)
+    {power exponent one oneSet oneValue} (hOne hOneSet) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power one exponent) :
     power = one := by
   rcases hPower with
     ⟨baseSet, exponentSet, space,
       hBase, _, hSpace, hResult⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 exponentSet oneSet with
-    ⟨normalizedSpace, hNormalizedSpace⟩
+  obtainₛ normalizedSpace, hNormalizedSpace := ⟪exponentSet ⟶ oneSet⟫ using 𝕀
   have hBaseToOneSet :
       ℳ.Equinumerous 𝕀 baseSet oneSet :=
     hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hOne.2
@@ -512,10 +478,9 @@ theorem one_base {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
       hNormalizedToOneSet.trans hZF 𝕀 <|
         hOne.2.symm hZF 𝕀
 /-- `(3.10)`：非空指数下，零的基数次幂等于零。 -/
-theorem zero_base_of_nonempty_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power exponent zero zeroSet : ℳ.Domain} (hExponentNonempty : ∃ value, ℳ.mem value exponent) (hZero : ℳ.IsCardinalOf 𝕀 zero zeroSet)
-    (hZeroSet : ∀ value, ¬ ℳ.mem value zeroSet) (hPower :
+theoremₛ zero_base_of_nonempty_exponent .. (hZF)
+    {𝒞} (𝕀)
+    {power exponent zero zeroSet} (hExponentNonempty : ∃ value, ℳ.mem value exponent) (hZero hZeroSet) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power zero exponent) :
     power = zero := by
   rcases hPower with
@@ -530,8 +495,7 @@ theorem zero_base_of_nonempty_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models S
     rcases hExponentMap.1.1.2.2 value hValue with
       ⟨image, hImage, _⟩
     exact ⟨image, hImage⟩
-  rcases ZF.exists_functionSpace hZF 𝕀 exponentSet zeroSet with
-    ⟨normalizedSpace, hNormalizedSpace⟩
+  obtainₛ normalizedSpace, hNormalizedSpace := ⟪exponentSet ⟶ zeroSet⟫ using 𝕀
   have hBaseToZeroSet :
       ℳ.Equinumerous 𝕀 baseSet zeroSet :=
     hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hZero.2

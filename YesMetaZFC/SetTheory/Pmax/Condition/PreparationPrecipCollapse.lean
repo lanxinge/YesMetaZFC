@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿准备档案的原回嵌反射，使用小壳的同一个泛型滤子求值。 -/
-theorem co_preparation_precip_collapse_l {ω η χ K H c d S R f : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_preparation_precip_collapse_l {ω η χ K H c d S R f : M.Domain} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (src : Smem_d I c K R) (dst : Smem_d I d H S) (map : Smap_d I ω c d K H f)
     {Q T p : (smdl_structure_l I (R := R) src.1.2.1).Domain}

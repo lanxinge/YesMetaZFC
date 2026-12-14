@@ -10,7 +10,7 @@ open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
 mutual
-theorem term {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr : VariableRenaming sf tf)
+theoremₛ term {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr : VariableRenaming sf tf)
     (hb : ∀ {sort} (entry : Variable sb sort), (br entry).index = entry.index)
     (hf : ∀ {sort} (entry : Variable sf sort), (fr entry).index = entry.index) :
     {sort : SetSort} → (input : Term signature sb sf sort) →
@@ -21,9 +21,7 @@ theorem term {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr : Vari
     simp only [Term.renameMapped, SyntaxEncode.term_app]
     rw [arguments br fr hb hf args]
 
-theorem arguments {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr : VariableRenaming sf tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), (br entry).index = entry.index)
-    (hf : ∀ {sort} (entry : Variable sf sort), (fr entry).index = entry.index) :
+theoremₛ arguments {sb sf tb tf : SetContext} (br fr hb hf) :
     {sorts : SetContext} → (input : Arguments signature sb sf sorts) →
     SyntaxEncode.argumentsList (input.renameMapped br fr) = SyntaxEncode.argumentsList input
   | _, .nil => rfl
@@ -32,9 +30,7 @@ theorem arguments {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr :
     rw [term br fr hb hf first, arguments br fr hb hf rest]
 end
 
-theorem formula {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr : VariableRenaming sf tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), (br entry).index = entry.index)
-    (hf : ∀ {sort} (entry : Variable sf sort), (fr entry).index = entry.index)
+theoremₛ formula .. (br fr hb hf)
     (input : SetFormula sb sf) :
     SyntaxEncode.formula (input.renameMapped br fr) = SyntaxEncode.formula input := by
   induction input generalizing tb tf with
@@ -54,16 +50,16 @@ theorem formula {sb sf tb tf : SetContext} (br : VariableRenaming sb tb) (fr : V
     | there entry => exact congrArg Nat.succ (hb entry)
 
 /-- 公式的自由加强在代入前被消去，只需跳过变量像表的首项。 -/
-theorem weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
+theoremₛ weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
     (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature (introduced :: sf) tb tf)
-    (input : SetFormula sb sf) :
+    (input) :
     (input.weakenFree introduced).substituteMapped bs fs =
       input.substituteMapped bs (fun entry => fs (.there entry)) := by
   balance [Formula.substituteMapped_weakenFree_tail]
 
 /-- 在空束缚上下文中先加强再抽象，不改变正文 quotation。 -/
-theorem vacuous_body {free : SetContext} (input : SetOpenFormula free) :
+theoremₛ vacuous_body {free} (input : SetOpenFormula free) :
     SyntaxEncode.formula ((input.weakenFree SetSort.set).abstractFreeTop) = SyntaxEncode.formula input := by
   change SyntaxEncode.formula ((input.weakenFree SetSort.set).substituteMapped
     (fun entry => VariableSubstitution.abstractBound (σ := signature) (bound := []) (free := free) SetSort.set entry)
@@ -74,14 +70,14 @@ theorem vacuous_body {free : SetContext} (input : SetOpenFormula free) :
   rw [Formula.substituteMapped_of_bound_renaming]
   exact formula _ _ (by intro sort entry; cases entry) (fun _ => rfl) input
 
-@[simp] theorem fromSentence {free : SetContext} (input : SetSentence) :
+@[simp] theoremₛ fromSentence {free : SetContext} (input : SetSentence) :
     SyntaxEncode.formula (Formula.fromSentence (free := free) input) = SyntaxEncode.formula input := by
   cases free with
   | nil => rfl
   | cons sort free =>
     exact formula VariableRenaming.id VariableRenaming.empty (fun _ => rfl) (by intro sort entry; cases entry) input
 
-@[simp] theorem substitutionArguments_substitution {bound free : SetContext} {sorts : SetContext}
+@[simp] theoremₛ substitutionArguments_substitution {bound free : SetContext} {sorts : SetContext}
     (args : Arguments signature bound free sorts) :
     SyntaxEncode.substitutionArguments sorts (SyntaxDecode.substitution args) = args := by
   cases args with

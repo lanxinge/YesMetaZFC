@@ -29,8 +29,8 @@ variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_reset_tree_l
-    {Ω c₀ X₀ R₀ n m T Q G E c N R o q z Da χ D₀ : M.Domain}
+theoremₛ td_reset_tree_l
+    {Ω c₀ X₀ R₀ n m T Q G E c N R o q z Da χ D₀}
     (root : Zc_model_d I Ω c₀ X₀ R₀)
     (tree : It_tree_d hZF Ω c₀ m T Q G E) (hm : M.SuccessorOf m n)
     (qr : Rd_entry_d o c₀ Q) (qn : Rd_entry_d n c Q)
@@ -221,8 +221,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原重置一次选定两条树边及回答；随后对每个实数落子登记同一原回合。 -/
-theorem td_raw_reset_l
-    {Ω c₀ X₀ R₀ n m T Q G E o cN N R qN zn Da D₀ : M.Domain}
+theoremₛ td_raw_reset_l
+    {Ω c₀ X₀ R₀ n m T Q G E o cN N R qN zn Da D₀}
     (root : Zc_model_d I Ω c₀ X₀ R₀)
     (tree : It_tree_d hZF Ω c₀ m T Q G E) (owned : It_owned_d I Ω Q E) (hm : M.SuccessorOf m n)
     (qr : Rd_entry_d o c₀ Q) (qn : Rd_entry_d n cN Q)
@@ -235,7 +235,7 @@ theorem td_raw_reset_l
       (td_reset_control_m (tg_control_params_d Term.bound)))
     (reset : ι.bound 23 = ι.bound 1)
     (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
-    {U₁ U₂ z χn : (smdl_structure_l I (R := R) mn.2.1).Domain}
+    {U₁ U₂ z χn}
     (treeS : Td_tree_d (kp_pair_l hN) (ι.bound 0) (ι.bound 6) (ι.bound 7))
     (alphabet : Td_alphabet_d (ι.bound 7) U₁ U₂)
     (chosen : (smdl_structure_l I (R := R) mn.2.1).mem z U₁)
@@ -246,7 +246,7 @@ theorem td_raw_reset_l
       (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val zn (ι.bound 20).val D₀ qN)
     (treeLinks : Td_archive_links_d o Q G E Da)
     (archiveBound : Rd_entry_d χn.val (ι.bound 24).val R)
-    {wr zr γ₀ C₀ C γ Vγ tγ mA : M.Domain}
+    {wr zr γ₀ C₀ C γ Vγ tγ mA}
     (rootNumbers : Rr_layer_d I Ω X₀ R₀ wr zr)
     (slice : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ N R C qN γ Vγ tγ)
     (below : ∀ x, Rd_entry_d x γ R → Rd_entry_d x (ι.bound 24).val R)

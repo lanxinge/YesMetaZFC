@@ -20,7 +20,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 将较早行的载体和逐点包含图收集为两张实际函数。
     两列的过渡腿是同一个共同箭头的限制，故这些包含图与整个阶段图交换。 -/
-theorem cl_limit_pair_rows_l {ω α T N G N' G' J : M.Domain}
+theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
     (hw : M.IsOmega ω) (small : It_diagram_d I ω α T N G) (large : It_diagram_d I ω α T N' G')
     (rows : ∀ t c X R d Y S, Rd_entry_d t c N → Rd_entry_d t d N' →
       Smdl_d I c X R → Smdl_d I d Y S →

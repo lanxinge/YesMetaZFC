@@ -9,10 +9,10 @@ universe u
 variable {M : Structure.{u}} {B R z b A T W C S : M.Domain}
 
 /-- 真实二步滤子分解后的扩张同构逐个保留地面检查值，第二阶段使用规范化后的关系。 -/
-theorem two_step_factors_over_l (O : Cond_order_d M B R z) (Z : M.Models ZF)
+theoremₛ two_step_factors_over_l (O : Cond_order_d M B R z) (Z : M.Models ZF)
     (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (nT : Name_d M B T)
     (pre : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
-    {V : M.Domain → Prop} (g : Generic_d M C S C V) :
+    {V} (g : Generic_d M C S C V) :
     let G := First_generic_d M B R V
     let E := extension_l M Z B R z G
     ∃ g₀ : Generic_d M B R z G, G b ∧

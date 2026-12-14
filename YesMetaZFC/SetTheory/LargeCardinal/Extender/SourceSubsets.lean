@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.subsets_l {ω κ K X R L F P N S : M.Domain}
+theoremₛ It_local_d.subsets_l {ω κ K X R L F P N S}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hP : M.mem P X) (power : FilterZF.Source_d X K P)
     (loc : It_local_d I ω X R κ L F) (next : Ep_successor_d hZF ω κ L X R F N S) : Ea_subset_d ω L N X := by
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
@@ -35,8 +35,8 @@ theorem It_local_d.subsets_l {ω κ K X R L F P N S : M.Domain}
   exact fun t ht => (hd t).mp (sub t ht)
 
 /-- 指定的实际后继也能回收编码：与所属模型自身超幂比较，不另换调用者的目标。 -/
-theorem It_local_d.return_l {ω κ K X R K' Y S L F N V : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+theoremₛ It_local_d.return_l {ω κ K X R K' Y S L F N V}
+    (source) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
     (agree : Ea_agree_d ω κ X Y) (branches : Sc_branch_d ω Y) (power : Sc_power_d Y) (cover : Sc_cover_d Y)
     (loc : It_local_d I ω Y S κ L F) (next : Ep_successor_d hZF ω κ L X R F N V) :
     Ea_subset_d ω L N Y ∧ ∃ b d N' V' j K₀,

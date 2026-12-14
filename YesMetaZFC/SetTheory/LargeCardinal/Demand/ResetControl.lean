@@ -29,7 +29,7 @@ noncomputable def Td_reset_seed_d (p : Tg_params_d M.Domain) (a ℓ κ u U₁ U�
   Tg_program_data_d p.P (v 8) (v 21) (v 23) (Fin.cases (v 36) (Fin.cases (v 37)
     (Fin.cases (v 38) (Fin.cases (v 39) (Fin.cases (v 40) (Fin.cases (v 41) (fun _ => v 42)))))))
 
-theorem Td_setup_d.reset_input_l {p : Tg_params_d M.Domain} {X n h a ℓ κ u U₁ U₂ z χ : M.Domain}
+theoremₛ Td_setup_d.reset_input_l {p} {X n h a ℓ κ u U₁ U₂ z χ}
     (setup : Td_setup_d hZFC p X) (woodin : Woodin_d I p.δ)
     (aux : Td_aux_d hZF p n h a) (data : Td_move_d a ℓ p.e κ u)
     (tree : Td_tree_d I p.ω p.A p.S) (alphabet : Td_alphabet_d p.S U₁ U₂)
@@ -127,18 +127,18 @@ set_predicate Td_reset_body_d / td_reset_body_m (v:56) in M using td_seed0_close
 
 noncomputable def td_reset_body0_m : Formula 1 56 := td_reset_body_m Term.bound
 
-theorem td_reset_body0_closed_l : td_reset_body0_m.FreeClosed :=
+theoremₛ td_reset_body0_closed_l : td_reset_body0_m.FreeClosed :=
   td_reset_body_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def td_reset_result0_m : Formula 1 13 := rb_exists_m (n := 43) td_reset_body0_m
 
-theorem td_reset_result0_closed_l : td_reset_result0_m.FreeClosed :=
+theoremₛ td_reset_result0_closed_l : td_reset_result0_m.FreeClosed :=
   (rb_exists_closed_l _).mpr td_reset_body0_closed_l
 
 noncomputable def td_reset_result_m {d} (ω e δ S ν E P a A U₁ U₂ z χ : Term d) : Formula 1 d :=
   td_reset_result0_m.bind (fun i => [ω,e,δ,S,ν,E,P,a,A,U₁,U₂,z,χ].get i)
 
-@[simp] theorem td_reset_result_closed_l {d} (ω e δ S ν E P a A U₁ U₂ z χ : Term d)
+@[simp] theoremₛ td_reset_result_closed_l {d} (ω e δ S ν E P a A U₁ U₂ z χ : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
     (hS : S.freeSupport = []) (hn : ν.freeSupport = []) (hE : E.freeSupport = []) (hP : P.freeSupport = [])
     (ha : a.freeSupport = []) (hA : A.freeSupport = []) (hU : U₁.freeSupport = []) (hV : U₂.freeSupport = [])
@@ -148,8 +148,8 @@ noncomputable def td_reset_result_m {d} (ω e δ S ν E P a A U₁ U₂ z χ : T
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw,he,hd,hS,hn,hE,hP,ha,hA,hU,hV,hz,hχ,fun i => Fin.elim0 i⟩
 
-theorem Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
-    {p : Tg_params_d M.Domain} {X n h a ℓ κ u U₁ U₂ z χ : M.Domain}
+theoremₛ Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
+    {p} {X n h a ℓ κ u U₁ U₂ z χ}
     (setup : Td_setup_d hZFC p X) (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.δ)
     (aux : Td_aux_d (ZFC.models_zf_l hZFC) p n h a) (data : Td_move_d a ℓ p.e κ u)
     (tree : Td_tree_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.ω p.A p.S)
@@ -189,11 +189,11 @@ set_predicate Td_reset_control_fields_d / td_reset_control_fields_m (p:12 ) in M
 noncomputable def td_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_reset_control_fields_m p.values_l
 
-theorem td_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
+theoremₛ td_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (td_reset_control_m p).FreeClosed := by
   balance [td_reset_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem td_reset_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) {X : M.Domain}
+theoremₛ td_reset_control_l (hZFC) .. (ρ : Env M d) (p) {X}
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (p.δ.eval ρ)) :
     Formula.satisfies ρ (td_reset_control_m p) := by

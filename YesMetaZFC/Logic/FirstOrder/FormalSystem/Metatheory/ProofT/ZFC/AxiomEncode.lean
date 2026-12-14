@@ -14,13 +14,13 @@ noncomputable def term {depth : Nat} : Project.Term depth → Tree
   | .bound entry => .node 0 [leaf entry.val]
   | .free id => .node 1 [leaf id]
 
-@[simp] theorem term_roundtrip {depth : Nat} (input : Project.Term depth)
+@[simp] theoremₛ term_roundtrip {depth} (input : Project.Term depth)
     (hClosed : input.freeSupport = []) : ProjectDecode.term depth (term input) = some input := by
   cases input with
   | bound entry => simp [term, ProjectDecode.term, scalar, leaf, entry.isLt]
   | free id => cases hClosed
 
-theorem pairArguments_eta {depth : Nat} (args : TermVector 2 depth) :
+theoremₛ pairArguments_eta {depth} (args : TermVector 2 depth) :
     Project.Formula.pairArguments (args 0) (args 1) = args := by
   have h : (Project.Formula.pairArguments (args 0) (args 1)).terms = args.terms := by
     apply Array.ext
@@ -49,7 +49,7 @@ noncomputable def formula {depth : Nat} : Project.Formula 1 depth → Tree
   | .forallE body => .node 9 [formula body]
   | .existsE body => .node 10 [formula body]
 
-@[simp] theorem formula_roundtrip {depth : Nat} (input : Project.Formula 1 depth)
+@[simp] theoremₛ formula_roundtrip {depth} (input : Project.Formula 1 depth)
     (hClosed : input.FreeClosed) : ProjectDecode.formula depth (formula input) = some input := by
   induction input with
   | falsum | truth => rfl
@@ -70,14 +70,14 @@ noncomputable def formula {depth : Nat} : Project.Formula 1 depth → Tree
     simp only [Definitional.Formula.FreeClosed] at hClosed
     exact read_m (hl hClosed.1) (read_m (hr hClosed.2) rfl)
 
-@[simp] theorem unary_roundtrip {count : Nat} (schema : Project.UnarySchema count) :
+@[simp] theoremₛ unary_roundtrip {count} (schema : Project.UnarySchema count) :
     ProjectDecode.unarySchema count (formula schema.code.erase) = some schema := by
   unfold ProjectDecode.unarySchema
   rw [formula_roundtrip schema.code.erase schema.code.closed]
   change (if h : schema.code.erase.FreeClosed then some ⟨closedₛ[h] schema.code.erase⟩ else none) = some schema
   rw [dite_eq_left schema.code.closed, ClosedFormula.of_open_erase]
 
-@[simp] theorem binary_roundtrip {count : Nat} (schema : Project.BinarySchema count) :
+@[simp] theoremₛ binary_roundtrip {count} (schema : Project.BinarySchema count) :
     ProjectDecode.binarySchema count (formula schema.code.erase) = some schema := by
   unfold ProjectDecode.binarySchema
   rw [formula_roundtrip schema.code.erase schema.code.closed]
@@ -97,7 +97,7 @@ noncomputable def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
   | @ZFCAxiomCertificate.separation count schema => .node 8 [leaf count, ProjectEncode.formula schema.code.erase]
   | @ZFCAxiomCertificate.collection count schema => .node 9 [leaf count, ProjectEncode.formula schema.code.erase]
 
-@[simp] theorem zfc_base_axiom_roundtrip (certificate : ZFCAxiomCertificate) :
+@[simp] theoremₛ zfc_base_axiom_roundtrip (certificate : ZFCAxiomCertificate) :
     zfc_base_axiom_decode (zfc_base_axiom_encode certificate) = some certificate := by
   cases certificate with
   | extensionality => rfl

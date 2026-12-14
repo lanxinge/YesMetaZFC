@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_answer_result_d.input_l
-    {N R w η C Ω z m χ X₀ R₀ γ₀ D₀ C₀ A₀ S₀ p H g A B t x f : M.Domain}
+theoremₛ Tg_raw_answer_result_d.input_l
+    {N R w η C Ω z m χ X₀ R₀ γ₀ D₀ C₀ A₀ S₀ p H g A B t x f}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N)
     (native : (smdl_structure_l I (R := R) nx).Models ZF)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //

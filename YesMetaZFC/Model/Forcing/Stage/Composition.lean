@@ -12,22 +12,13 @@ universe u
 variable {M : SetTheory.Structure.{u}} {P R z Q S w T V v F G : M.Domain}
 
 /-- 正条件上的恒等图给出阶段系统的实际起始嵌入。 -/
-theorem reg_embed_id_l (hZF : M.Models ZF) (O : Cond_order_d M P R z) :
+theoremₛ reg_embed_id_l (hZF : M.Models ZF) (O : Cond_order_d M P R z) :
     ∃ F, (∀ p x, Entry_d M p x F ↔ M.mem p P ∧ p ≠ z ∧ x = p) ∧
       Reg_embed_d M P R z P R z F := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 1 := ⟨fun _ => z, fun _ => z⟩
-  let φ : BinarySchema 1 := {
-    code := closedₛ .conj (Formula.extensionalEq .newest (.bound 1))
-      (.neg (Formula.extensionalEq (.bound 1) (.bound 2))) }
-  have hφ p x : φ.denote ρ p x ↔ x = p ∧ p ≠ z := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1]
-    rfl
-  obtain_dep ⟨F, hGraph, hf⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ P
+  obtainₛ F, hGraph, hf := ⟪p, x ∈ P | x = p ∧ p ≠ z⟫ using I
   have hF p x : Entry_d M p x F ↔ M.mem p P ∧ p ≠ z ∧ x = p := by
     refine (hf p x).trans ?_
-    rw [hφ]
     exact ⟨fun ⟨hp, _, he, hz⟩ => ⟨hp, hz, he⟩,
       fun ⟨hp, hz, he⟩ => ⟨hp, he.symm ▸ hp, he, hz⟩⟩
   refine ⟨F, hF, {
@@ -51,24 +42,15 @@ theorem reg_embed_id_l (hZF : M.Models ZF) (O : Cond_order_d M P R z) :
     exact ⟨y, ⟨hq, hqz, hqx⟩, O.refl y hq⟩
 
 /-- 完全嵌入实际复合为地模型内的图，并保留目标条件约减。 -/
-theorem reg_embed_comp_l (hZF : M.Models ZF) (L : Cond_order_d M T V v)
+theoremₛ reg_embed_comp_l (hZF) (L : Cond_order_d M T V v)
     (h : Reg_embed_d M P R z Q S w F) (k : Reg_embed_d M Q S w T V v G) :
     ∃ H, (∀ p x, Entry_d M p x H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G) ∧
       Reg_embed_d M P R z T V v H := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push G
-  let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 4))
-      (entry_m .newest (.bound 1) (.bound 3))) }
-  have hφ p x : φ.denote ρ p x ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
-    rfl
-  obtain ⟨A, hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) P T
-  obtain_dep ⟨H, hGraph, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
+  obtainₛ A, hA := ⟪P ∪ T⟫
+  obtainₛ H, hGraph, hH' := ⟪p, x ∈ A | ∃ q, Entry_d(p, q, F) ∧ Entry_d(q, x, G)⟫ using I
   have hH p x : Entry_d M p x H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G := by
     refine (hH' p x).trans ?_
-    rw [hφ]
     exact ⟨fun h => h.2.2, fun ⟨q, hpq, hqx⟩ =>
       ⟨(hA p).mpr (Or.inl (h.domain p q hpq).1),
         (hA x).mpr (Or.inr (k.domain q x hqx).2.2.1), q, hpq, hqx⟩⟩

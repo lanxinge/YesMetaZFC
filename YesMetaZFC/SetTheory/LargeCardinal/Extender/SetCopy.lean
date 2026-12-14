@@ -16,12 +16,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_support_l
-    {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c d b b' π σ F F'
-      Z R₂ Z' R₃ z z' j₁ Y' S' d' P Rₚ o j₀ V₀
-      J O U A p T V q e C W i g
-      J₁ O₁ U₁ A₁ p₁ T₁ V₁ q₁ e₁ C₁ W₁ i₁ g₁
-      J₂ O₂ U₂ A₂ p₂ T₂ V₂ q₂ C₂ W₂ τ ν t k : M.Domain}
+theoremₛ ep_set_support_l
+    {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c d b b' π σ F F' Z R₂ Z' R₃ z z' j₁ Y' S' d' P Rₚ o j₀ V₀ J O U A p T V q e C W i g J₁ O₁ U₁ A₁ p₁ T₁ V₁ q₁ e₁ C₁ W₁ i₁ g₁ J₂ O₂ U₂ A₂ p₂ T₂ V₂ q₂ C₂ W₂ τ ν t k}
     (source : Ep_source_d I ω κ K X R) (small : Ep_source_d I ω κ' K' Y S)
     (ambient : Ep_source_d I ω κ' K₂ Z R₂)
     (owner : Ep_source_d I ω κ K₀ H Q) (owner' : Ep_source_d I ω κ' K₁ H' Q')
@@ -161,11 +157,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_factor_l
-    {ω κ κ' K K' K₂ K₃ L L' X R Y S H Q H' Q' c d b b' π σ F F'
-      Z R₂ Z' R₃ z z' j₁ Y' S' d' μ
-      J O U A p T V q e C W i
-      J₁ O₁ U₁ A₁ p₁ T₁ V₁ q₁ e₁ C₁ W₁ i₁ g₁ : M.Domain}
+theoremₛ ep_set_factor_l
+    {ω κ κ' K K' K₂ K₃ L L' X R Y S H Q H' Q' c d b b' π σ F F' Z R₂ Z' R₃ z z' j₁ Y' S' d' μ J O U A p T V q e C W i J₁ O₁ U₁ A₁ p₁ T₁ V₁ q₁ e₁ C₁ W₁ i₁ g₁}
     (source : Ep_source_d I ω κ K X R) (small : Ep_source_d I ω κ' K' Y S)
     (ambient : Ep_source_d I ω κ' K₂ Z R₂) (target : Ep_source_d I ω μ K₃ Z' R₃)
     (hm : Smem_d I c X R) (hs : Smem_d I d Y S)
@@ -264,8 +257,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c d b b' π σ F F'
-    Z R₂ Z' R₃ z z' j₁ Y' S' d' P Rₚ o j₀ V₀ : M.Domain}
+theoremₛ ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c d b b' π σ F F' Z R₂ Z' R₃ z z' j₁ Y' S' d' P Rₚ o j₀ V₀}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (small : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (ambient : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₂ Z R₂)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ H Q) (owner' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₁ H' Q')
@@ -322,7 +314,7 @@ theorem ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c d 
       owner.transitive owner'.transitive h₀ h₁ hσ owner.theory owner.omega_mem hLσ hFσ
       family family' coherent coherent' maps system limit model constants
       system₁ limit₁ model₁ hg₁ hj₁ constants₁ square₁ hY cover
-  obtain_dep ⟨inv, bi, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ inv, bi, inverse := ⟪invₛ(g)⟫ via bij
   have back := smap_of_iso_l I hZF source.omega mdl.1 model bi (fun x y E H hx hy =>
     ((mdl.2 x y).trans ⟨And.right ∘ And.right, fun h =>
       ⟨bi.1.1.input_mem_of_pairMember hx, bi.1.1.input_mem_of_pairMember hy, h⟩⟩).trans

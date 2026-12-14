@@ -39,7 +39,7 @@ set_predicate Cr_tasks_native_d / cr_tasks_m (ω B J) in M using z, z.1, (ZF.mod
 
 end
 
-theorem cr_tasks_sat_l (z : M.Models ZF) {n} (σ : Env M n) (ω B J : Term n) :
+theoremₛ cr_tasks_sat_l (z : M.Models ZF) {n} (σ : Env M n) (ω B J : Term n) :
     Formula.satisfies σ (cr_tasks_m ω B J) ↔
       Cr_task_domain_d (kp_pair_l (ZF.modelsKP z)) (ω.eval σ) (B.eval σ) (J.eval σ) :=
   cr_tasks_read_l z σ ω B J
@@ -58,7 +58,7 @@ set_predicate cr_ind_native_d / cr_ind_m (ω c X B H) in M using z, z.1, (ZF.mod
 
 end
 
-theorem cr_ind_sat_l (z : M.Models ZF) {n} (σ : Env M n) (ω c X B H : Term n) :
+theoremₛ cr_ind_sat_l (z) .. (σ) (ω c X B H : Term n) :
     Formula.satisfies σ (cr_ind_m ω c X B H) ↔
       Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) (ω.eval σ) (c.eval σ) (X.eval σ)
         (B.eval σ) (B.eval σ) (H.eval σ) := by
@@ -69,7 +69,7 @@ theorem cr_ind_sat_l (z : M.Models ZF) {n} (σ : Env M n) (ω c X B H : Term n) 
   rfl
 
 /-- 齐化针对完整相对构造层。蓝图自身的秩只由公式及有限实参数决定。 -/
-theorem cr_blueprint_source_l {ω m W B : M.Domain}
+theoremₛ cr_blueprint_source_l {ω m W B}
     (hw : M.IsOmega ω) (rank : V_d I m W) (meas : Measurable_d I m)
     (hb : Baire_d I ω B) :
     ∃ S X c R H J d, Tc_d (M := M) B S ∧ Relative.Ja_value_d S m X ∧
@@ -112,7 +112,7 @@ local notation "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local notation "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 local notation "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
-private theorem cr_image_unique_l {x : M.Domain} {p r : (N).Domain}
+private theoremₛ cr_image_unique_l {x} {p r}
     (ip : Cr_image_d hZFC h x p) (ir : Cr_image_d hZFC h x r) : p = r :=
   cr_to_high_injective_l Z h.order h.generic ω η ((ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ip ir).mpr rfl)
 
@@ -127,13 +127,13 @@ noncomputable def Cr_ground_blueprint_d (w J d : (N).Domain) (Jg dg : M.Domain) 
       Nm_measure_d m U ∧ M.mem H U
 
 /-- 在同一次坍塌中构造 B_N。全部任务码使用同一个真实实数基集，源真值仍在原始极限的相对层中读取。 -/
-theorem cr_rank_blueprint_l (hE : E.Models ZF)
+theoremₛ cr_rank_blueprint_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ b y, E.mem y (e b) ↔ ∃ x, M.mem x b ∧ e x = y)
-    (meas : Measurable_d I m) {A₀ q C S₀ V F C₁ S₁ j f D : E.Domain}
+    (meas) {A₀ q C S₀ V F C₁ S₁ j f D}
     (quot : Fe_quotient_d Z (G := G) e W A₀ q C S₀) (iso : Wc_iso_d C S₀ V F)
     (lo : Wc_iso_d C₁ S₁ D f) (map : E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hE)) j C₁ C)
-    {b : (N).Domain} (ib : Cr_image_d hZFC h W b) (rel : Cr_rank_iso_d hZFC h e q j f D b)
+    {b} (ib : Cr_image_d hZFC h W b) (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (nd : Nonempty {x // E.mem x D}) (model : (rt_model_l D nd).Models ZFC) :
     ∃ (A BN T H' g' S' Y : E.Domain) (w r t S X c H J d g R' : (N).Domain),
       Cr_image_d hZFC h m t ∧ Tc_d (M := N) r S ∧ Relative.Ja_value_d S t X ∧
@@ -165,7 +165,7 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
         (N).mem p J ∧ Bp_truth_d I₁ w c X r r H p) ∧
       ∃ Jg dg, Cr_ground_blueprint_d hZFC h w J d Jg dg := by
   obtain_dep ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
-  obtain_dep ⟨B,space⟩ := ZF.exists_functionSpace Z I ω ω
+  obtainₛ B, space := ⟪ω ⟶ ω⟫ using I
   have groundBaire : Baire_d I ω B := ⟨h.omega,space⟩
   obtain_dep ⟨Sg,Xg,cg,Rg,Hg,Jg,dg,tc,level,source,ind,tasks,bp,hS,hJ,hd,subH,gg,bijection,increasing,ready,U,measure,hU⟩ :=
     cr_blueprint_source_l hZFC h.omega h.rank meas groundBaire

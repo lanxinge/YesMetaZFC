@@ -15,7 +15,7 @@ noncomputable def Mh_internal_projection_d {c K R : M.Domain} (src : Smem_d I c 
     (mh_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
 
 /-- 传递背景只限制分支见证所在的位置，前缀和坐标一律按实际成员关系读取。 -/
-theorem mh_projection_model_l {c K R : M.Domain} (src : Smem_d I c K R) (trK : M.TransitiveSet K)
+theoremₛ mh_projection_model_l {c K R} (src : Smem_d I c K R) (trK : M.TransitiveSet K)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω Q T x : Term n) :
     Formula.satisfies ρ (mh_projection_m ω Q T x) ↔ ∃ q, M.mem q K ∧
       Mh_branch_d (ω.eval ρ).val (Q.eval ρ).val (T.eval ρ).val (x.eval ρ).val q := by
@@ -32,7 +32,7 @@ theorem mh_projection_model_l {c K R : M.Domain} (src : Smem_d I c K R) (trK : M
 
 /-- 源只是极限指标的遗传片段时，原树的整枝已由节点的传递闭包界住。
     同一个逆初等图把这一判定送进坍塌模型，并逐点固定参与判定的实数。 -/
-theorem mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x : M.Domain}
+theoremₛ mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
     (dst : Smem_d I c K R) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
     (map : Smap_d I ω d c N K j) (wj : Rd_entry_d ω ω j) (qj : Rd_entry_d Q' Q j) (tj : Rd_entry_d T' T j)

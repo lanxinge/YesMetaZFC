@@ -25,14 +25,14 @@ noncomputable def WitnessClosed_m (e : Str_emb ℳ 𝒩) : Prop :=
     (∃ a, Formula.satisfies ((ρ.map e.map).pushBound a) φ) →
       ∃ a, Formula.satisfies ((ρ.map e.map).pushBound (e.map s a)) φ
 
-theorem witness_of_elementary_m (e : Str_emb ℳ 𝒩) (h : e.Elementary_m) :
+theoremₛ witness_of_elementary_m (e : Str_emb ℳ 𝒩) (h : e.Elementary_m) :
     e.WitnessClosed_m := by
   intro b f s φ ρ hφ
   obtain ⟨a, ha⟩ := (h (.existsE s φ) ρ).mpr hφ
   exact ⟨a, by simpa only [Env.map_pushBound] using (h φ (ρ.pushBound a)).mp ha⟩
 
 /-- 真子结构也可使用的见证判据；原子公式只消费已有嵌入条件。 -/
-theorem elementary_of_witness_m (e : Str_emb ℳ 𝒩) (h : e.WitnessClosed_m) :
+theoremₛ elementary_of_witness_m (e) (h : e.WitnessClosed_m) :
     e.Elementary_m := by
   intro b f φ ρ
   induction φ with
@@ -70,28 +70,27 @@ theorem elementary_of_witness_m (e : Str_emb ℳ 𝒩) (h : e.WitnessClosed_m) :
         exact ⟨a, (ih (ρ.pushBound a)).mpr (by simpa only [Env.map_pushBound] using ha)⟩
 
 /-- Tarski–Vaught：普通结构嵌入初等，当且仅当目标见证可取在其像中。 -/
-theorem tarski_vaught_m (e : Str_emb ℳ 𝒩) : e.Elementary_m ↔ e.WitnessClosed_m :=
+theoremₛ tarski_vaught_m (e) : e.Elementary_m ↔ e.WitnessClosed_m :=
   ⟨e.witness_of_elementary_m, e.elementary_of_witness_m⟩
 
-theorem elementary_of_surjective_m (e : Str_emb ℳ 𝒩)
+theoremₛ elementary_of_surjective_m (e)
     (h : ∀ s, Function.Surjective (e.map s)) : e.Elementary_m := e.formula_iff h
 
-theorem elementary_refl_m (ℳ : Structure.{u, v, w, x} σ) :
+theoremₛ elementary_refl_m (ℳ : Structure.{u, v, w, x} σ) :
     (Str_emb.refl ℳ).Elementary_m :=
   (Str_emb.refl ℳ).elementary_of_surjective_m (fun _ a => ⟨a, rfl⟩)
 
-theorem elementary_comp_m {𝒱 : Structure.{u, v, w, z} σ}
-    (g : Str_emb 𝒩 𝒱) (e : Str_emb ℳ 𝒩)
+theoremₛ elementary_comp_m {𝒱 : Structure.{u, v, w, z} σ}
+    (g : Str_emb 𝒩 𝒱) (e)
     (hg : g.Elementary_m) (he : e.Elementary_m) : (g.comp e).Elementary_m :=
   fun φ ρ => (he φ ρ).trans (hg φ (ρ.map e.map))
 
 /-- 用于子模型链：已知复合及第二段初等，可消去第二段。 -/
-theorem elementary_cancel_m {𝒱 : Structure.{u, v, w, z} σ}
-    (g : Str_emb 𝒩 𝒱) (e : Str_emb ℳ 𝒩)
-    (hg : g.Elementary_m) (h : (g.comp e).Elementary_m) : e.Elementary_m :=
+theoremₛ elementary_cancel_m {𝒱 : Structure.{u, v, w, z} σ}
+    (g e hg) (h : (g.comp e).Elementary_m) : e.Elementary_m :=
   fun φ ρ => (h φ ρ).trans (hg φ (ρ.map e.map)).symm
 
-theorem elementary_models_iff_m (e : Str_emb ℳ 𝒩) (h : e.Elementary_m)
+theoremₛ elementary_models_iff_m (e) (h : e.Elementary_m)
     (T : Theory σ) : Theory.Models ℳ T ↔ Theory.Models 𝒩 T := by
   have k (φ : Sentence σ) : φ.TrueIn ℳ ↔ φ.TrueIn 𝒩 := by
     simpa only [Formula.TrueIn, Env.map_empty] using h φ Env.empty

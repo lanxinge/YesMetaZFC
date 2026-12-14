@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.Mostowski
 import YesMetaZFC.SetTheory.KP.Natural
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_PairReflection
 /-! # 非传递源的有序对坐标回收
@@ -18,19 +18,19 @@ namespace Mc_map_d
 include h ht
 
 /-- 像中一个成员的原像必须是原二元集合中的某个元素。 -/
-theorem pair_preimage_l {p q a b z : M.Domain} (hp : Pair_d M p a b)
+theoremₛ pair_preimage_l {p q a b z} (hp : Pair_d M p a b)
     (edge : Rd_entry_d p q F) (hz : M.mem z q) : Rd_entry_d a z F ∨ Rd_entry_d b z F := by
   obtain_dep ⟨u,hu⟩ := h.onto z (ht q (h.function.bound_l edge).2 z hz)
   exact ((hp u).mp ((h.member u p z q hu edge).mpr hz)).elim
     (fun eq => Or.inl (eq ▸ hu)) (fun eq => Or.inr (eq ▸ hu))
 
-theorem singleton_preimage_l {p q a z : M.Domain} (hp : M.IsSingletonOf p a)
-    (edge : Rd_entry_d p q F) (hz : M.mem z q) : Rd_entry_d a z F :=
+theoremₛ singleton_preimage_l {p q a z} (hp : M.IsSingletonOf p a)
+    (edge hz) : Rd_entry_d a z F :=
   (h.pair_preimage_l ht (fun u => (hp u).trans ⟨Or.inl,fun e => e.elim id id⟩) edge hz).elim id id
 
 /-- 异坐标的像不能由缺失坐标或倒置的单、双元素集合产生。 -/
-theorem kpair_preimage_l {p q a b x y : M.Domain} (hp : KPair_d M p a b)
-    (hq : KPair_d M q x y) (edge : Rd_entry_d p q F) (ne : x ≠ y) :
+theoremₛ kpair_preimage_l {p q a b x y} (hp : KPair_d M p a b)
+    (hq : KPair_d M q x y) (edge) (ne : x ≠ y) :
     M.mem a Q ∧ M.mem b Q ∧ Rd_entry_d a x F ∧ Rd_entry_d b y F := by
   obtain_dep ⟨s,t,single,pair,outer⟩ := hp
   obtain_dep ⟨v,w,single',pair',outer'⟩ := hq
@@ -54,8 +54,8 @@ theorem kpair_preimage_l {p q a b x y : M.Domain} (hp : KPair_d M p a b)
   exact ⟨(h.function.bound_l ax).1,(h.function.bound_l by').1,ax,by'⟩
 
 /-- 原对本来就在对角线上时，非空对角像也唯一回收原坐标。 -/
-theorem diagonal_preimage_l (hE : Extensional M) {p q a x : M.Domain} (hp : KPair_d M p a a)
-    (hq : KPair_d M q x x) (edge : Rd_entry_d p q F) : Rd_entry_d a x F := by
+theoremₛ diagonal_preimage_l (hE : Extensional M) {p q a x} (hp : KPair_d M p a a)
+    (hq : KPair_d M q x x) (edge) : Rd_entry_d a x F := by
   obtain_dep ⟨s,t,single,pair,outer⟩ := hp
   have eq : s = t := hE.eq_of_same_members s t fun z =>
     (single z).trans ((pair z).trans ⟨fun e => e.elim id id,Or.inl⟩).symm
@@ -95,7 +95,7 @@ set_predicate mc_nat_native_d / mc_nat_m (ω z c s) in M satisfies mc_nat_native
     fn0_sat_l(ω, ω, s) ∧
     (∀ i, ∀ y, (rd_entry0_sat_l(i, y, s) ↔ i ∈ ω ∧ KP.succ0_sat_l(y, i)))⟫
 
-theorem mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n) :
+theoremₛ mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n) :
     Formula.satisfies ρ (mc_nat_m ω z c s) ↔ Mc_nat_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (s.eval ρ) := by
   simp only [mc_nat_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,Formula.satisfies_isEmpty_iff,
     fn0_sat_l hE,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,rd_entry0_sat_l hE,
@@ -104,7 +104,7 @@ theorem mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n)
   exact ⟨fun h => ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2.1,h.2.2.2.2.2⟩,
     fun h => ⟨h.omega,h.empty,h.constant,h.constant_entry,h.successor,h.successor_entry⟩⟩
 
-theorem mc_nat_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsOmega ω) :
+theoremₛ mc_nat_exists_l (hKP : M.Models KP) {ω} (hω : M.IsOmega ω) :
     ∃ z c s, Mc_nat_d ω z c s := by
   obtain_dep ⟨z,hz,hzω⟩ := hω.1.1
   let δ : Delta0BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2), delta0 := deltaₛ .atom _ _ _ }
@@ -129,7 +129,7 @@ theorem mc_nat_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsOmega ω)
     hs,fun n y => (es n y).trans (and_congr_right fun _ => succ n y)⟩
 
 /-- 满成员映射在源序数上已单射，不要求它在整个载体上单射。 -/
-theorem Mc_map_d.ordinal_injective_l (hKP : M.Models KP) {Q B F a b y : M.Domain}
+theoremₛ Mc_map_d.ordinal_injective_l (hKP) {Q B F a b y}
     (h : Mc_map_d Q B F) (ha : M.IsOrdinal a) (hb : M.IsOrdinal b)
     (ea : Rd_entry_d a y F) (eb : Rd_entry_d b y F) : a = b := by
   rcases ha.trichotomy hKP.1 hb (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP a b) with eq | lt | gt
@@ -138,8 +138,8 @@ theorem Mc_map_d.ordinal_injective_l (hKP : M.Models KP) {Q B F a b y : M.Domain
   · exact (KP.mem_irrefl_d hKP y ((h.member b a y y eb ea).mp gt)).elim
 
 /-- 像图只需包含正确的常零边与后继边，便强制自然数支撑完整。 -/
-theorem Mc_map_d.naturals_l (hKP : M.Models KP) {Q B F ω z c s C S : M.Domain}
-    (h : Mc_map_d Q B F) (ht : M.TransitiveSet B)
+theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
+    (h) (ht : M.TransitiveSet B)
     (basis : Mc_nat_d ω z c s) (ec : Rd_entry_d c C F) (es : Rd_entry_d s S F)
     (hc : ∀ n, M.mem n ω → Rd_entry_d n z C)
     (hs : ∀ n, M.mem n ω → ∀ v, M.SuccessorOf v n → Rd_entry_d n v S) :
@@ -162,12 +162,9 @@ theorem Mc_map_d.naturals_l (hKP : M.Models KP) {Q B F ω z c s C S : M.Domain}
     have ne : one ≠ z := fun eq => basis.empty z (eq ▸ ho.predecessor_mem)
     obtain_dep ⟨n,m,nm,_,em⟩ := lift basis.constant ec (hc one hoω) ne
     exact ((basis.constant_entry n m).mp nm).2 ▸ em
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : Delta0UnarySchema 1 := { code := closedₛ rd_entry0_m .newest .newest (.bound 1), delta0 := deltaₛ rd_entry0_delta_l .. }
-  have sat n : φ.toUnarySchema.denote ρ n ↔ Rd_entry_d n n F := readₛ rd_entry0_sat_l hKP.1 ..
-  obtain_dep ⟨D,hd⟩ := KP.separation_exists_d hKP φ ρ ω
+  obtainₛ D, hd := ⟪n ∈ ω | rd_entry0_sat_l(n, n, F)⟫ via₀ hKP
   have all : ∀ n, M.mem n ω → Rd_entry_d n n F := hω.induction _
-    ⟨D,fun n => (hd n).trans (and_congr_right fun _ => sat n)⟩
+    ⟨D,hd⟩
     (fun e he => by
       have eq := hKP.1.eq_of_same_members e z (fun a => iff_of_false (he a) (basis.empty a))
       exact eq.symm ▸ zero)

@@ -19,7 +19,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两个实际源的共同幂集和闭性在大模型中成为一个原生真值。 -/
-theorem il_budget_source_l {κ D P N d S : M.Domain}
+theoremₛ il_budget_source_l {κ D P N d S}
     (dst : Smem_d I d N S) (trN : M.TransitiveSet N) (trD : M.TransitiveSet D)
     (dN : M.mem D N) (κD : M.mem κ D) (pD : M.mem P D)
     (pow : FilterZF.Source_d N κ P)
@@ -52,11 +52,11 @@ theorem il_budget_source_l {κ D P N d S : M.Domain}
     fun f h => (mem f d₀).mpr (closed _ f.property (fn0_function_l (ZF.modelsKP Z) ((fn f).mp h)))⟩
 
 /-- 原生成员闭性可沿任意原关系初等图继续传递。 -/
-theorem il_native_budget_image_l {ω N d S C b T j : M.Domain}
+theoremₛ il_native_budget_image_l {ω N d S C b T j}
     (hw : M.IsOmega ω) (src : Smdl_d I d N S) (dst : Smdl_d I b C T)
     (ext : Rf_ext_d I N S) (h : Smap_d I ω d b N C j)
     (k m p : (smdl_structure_l I (R := S) src.2.1).Domain)
-    {κ' D' P' : M.Domain} (kk : Rd_entry_d k.val κ' j) (dd : Rd_entry_d m.val D' j)
+    {κ' D' P'} (kk : Rd_entry_d k.val κ' j) (dd : Rd_entry_d m.val D' j)
     (pp : Rd_entry_d p.val P' j) (budget : Il_budget_d k m p) :
     let L := smdl_structure_l I (R := T) dst.2.1
     Il_budget_d (M := L) ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
@@ -76,9 +76,8 @@ theorem il_native_budget_image_l {ω N d S C b T j : M.Domain}
   exact (il_budget_sat_l (Rf_ext_d.native_l I extK dst.2.1) η (.bound 0) (.bound 1) (.bound 2)).mp (move.mp valid)
 
 /-- 真理想作为原公式沿实际初等图传递，只使用对应的两个参数。 -/
-theorem il_native_ideal_image_l {ω N d S C b T j κ J κ' J' : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I d N S) (dst : Smdl_d I b C T)
-    (h : Smap_d I ω d b N C j) (kk : Rd_entry_d κ κ' j) (jj : Rd_entry_d J J' j)
+theoremₛ il_native_ideal_image_l {ω N d S C b T j κ J κ' J'}
+    (hw src dst h) (kk : Rd_entry_d κ κ' j) (jj : Rd_entry_d J J' j)
     (ideal : Id_ideal_d (M := smdl_structure_l I (R := S) src.2.1)
       ⟨κ,h.1.1.input_mem_of_pairMember kk⟩ ⟨J,h.1.1.input_mem_of_pairMember jj⟩) :
     Id_ideal_d (M := smdl_structure_l I (R := T) dst.2.1)
@@ -95,13 +94,8 @@ theorem il_native_ideal_image_l {ω N d S C b T j κ J κ' J' : M.Domain}
       (Fin.cases kk (Fin.cases jj (fun i => Fin.elim0 i)))).mp ((id_ideal_sat_l ξ (.bound 0) (.bound 1)).mpr ideal))
 
 /-- 同一个实际初等图把配对的原生闭性送到后继，即使后继仍只是原关系模型。 -/
-theorem il_budget_image_l {ω κ D P N d S C b T j κ' D' P' : M.Domain}
-    (hw : M.IsOmega ω) (dst : Smem_d I d N S) (src : Smdl_d I b C T) (trN : M.TransitiveSet N)
-    (trD : M.TransitiveSet D) (dN : M.mem D N) (κD : M.mem κ D) (pD : M.mem P D)
-    (pow : FilterZF.Source_d N κ P)
-    (subs : ∀ Q, M.mem Q D → ∀ A, M.mem A N → M.MemberSubset A Q → M.mem A D)
-    (closed : ∀ f, M.mem f N → M.IsSetFunctionFromTo I f κ D → M.mem f D)
-    (h : Smap_d I ω d b N C j) (kk : Rd_entry_d κ κ' j) (dd : Rd_entry_d D D' j) (pp : Rd_entry_d P P' j) :
+theoremₛ il_budget_image_l {ω κ D P N d S C b T j κ' D' P'}
+    (hw) (dst : Smem_d I d N S) (src : Smdl_d I b C T) (trN trD dN κD pD pow subs closed h kk) (dd : Rd_entry_d D D' j) (pp : Rd_entry_d P P' j) :
     let L := smdl_structure_l I (R := T) src.2.1
     Il_budget_d (M := L) ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
       ⟨D',h.1.1.output_mem_of_pairMember dd⟩ ⟨P',h.1.1.output_mem_of_pairMember pp⟩ := by

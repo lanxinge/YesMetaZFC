@@ -26,7 +26,7 @@ structure Wd_closed_strength_d (hZF : M.Models ZF) (ω κ L X R A V N S B i κ' 
   bounded : M.MemberSubset N X
 
 /-- 传递载体的隶属嵌入不会降低集合秩。归纳只读取地面中的实际图。 -/
-private theorem wd_factor_rank_l (Z : M.Models ZF) {N Y k : M.Domain}
+private theoremₛ wd_factor_rank_l (Z : M.Models ZF) {N Y k}
     (tr : M.TransitiveSet N) (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) k N Y)
     (mem : ∀ a b s t, Rd_entry_d a s k → Rd_entry_d b t k → M.mem a b → M.mem s t) :
     ∀ a b α β, Rd_entry_d a b k → Rk_d (kp_pair_l (ZF.modelsKP Z)) a α →
@@ -62,20 +62,20 @@ private theorem wd_factor_rank_l (Z : M.Models ZF) {N Y k : M.Domain}
     · exact (v_ordinal_l I rV).transitive β' ββ α' lt)) b)
   exact fun a b => all b a
 
-theorem Wd_closed_strength_d.source {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
+theoremₛ Wd_closed_strength_d.source {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ') :
     ∃ c, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R := by
   obtain_dep ⟨c, _, hc, _⟩ := h.models
   exact ⟨c, hc⟩
 
-theorem Wd_closed_strength_d.target {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
-    (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ') :
+theoremₛ Wd_closed_strength_d.target {hZF} {ω κ L X R A V N S B i κ'}
+    (h) :
     ∃ d, Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N S := by
   obtain_dep ⟨_, d, _, hd, _⟩ := h.models
   exact ⟨d, hd⟩
 
 /-- 对每个谓词固定临界点，再按强度界选同一实际强超幂及其闭性。 -/
-theorem woodin_closed_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
+theoremₛ woodin_closed_strength_l (hZFC : M.Models ZFC) {δ}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) :
     let hZF := ZFC.models_zf_l hZFC
     let I := kp_pair_l (ZF.modelsKP hZF)

@@ -85,6 +85,8 @@
 
 ## 轻量证明派生
 
+各层导入、声明及构造用法见 [数学 DSL 与证明策略](../YesMetaZFC/Tactic/README.md)。上层声明用 `theoremₛ`，重复的参数由有作用域的类型登记表恢复，特殊前提保留显式类型。新构造用 `obtainₛ` 表达模型内的集合、关系和函数图。底层先建立构造定理，避免循环依赖。
+
 主入口为 [`YesMetaZFC.Tactic`](../YesMetaZFC/Tactic.lean)（模块划分背景见 [PROVER_SPLIT.md](PROVER_SPLIT.md)）。各策略仅负责对应的机械逻辑或结构步骤，不额外引入更强的数学假设：
 
 | 证明任务 | 策略 / 命令入口 | 适用范围与边界 |
@@ -95,6 +97,8 @@
 | **理论集合包含关系** | `theory_inclusion`、`derive_theory_subset` | 沿理论的 `union`、`insert` 与别名结构自动生成包含证明。 |
 | **有限公理基的模型满足性** | `finite_basis_models [h₁, …]` | 将显式给出的闭句满足性证据与已验证子基组装为整个有限基的 `Theory.Models` 证明。 |
 | **受控定义约化** | `deep_rfl` | 使用 `Definitional` 专用白名单做受控展开，保持底层原子定义体的封装。 |
+| **定理声明** | `theoremₛ`、`theoremₛ?`、`slotsₛ` | [Slots](../YesMetaZFC/Tactic/Slots.lean) 根据当前作用域、命名约定及类型依赖复用参数。|
+| **模型内构造** | `obtainₛ` | [Witness](../YesMetaZFC/Tactic/Witness.lean) 构造见证和刻画。[ProofNodes](../YesMetaZFC/Tactic/ProofNodes.lean) 按结论复用已有定理。|
 | **定理参数配平** | `balance [f, g]`、`refine_balance [f, g]`、`balance? [f, g]` | [Balance](../YesMetaZFC/Tactic/Balance.lean) 随主库各模块导入。三种写法用指定引理和局部证据配平，分别要求闭合、保留具名缺口、给出直接证明。用 `f (x := a)` 消歧。 |
 | **长见证链解构** | `obtain_dep ⟨x, hx, rest⟩ := h` | 在命题目标中按模式投影合取、消去存在并一次引入字段。末尾名字接住剩余见证，分支及 `rfl` 等模式沿用原生 `obtain`。可单独导入 [ObtainDep](../YesMetaZFC/Tactic/ObtainDep.lean)。 |
 

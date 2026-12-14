@@ -31,18 +31,11 @@ local_alias "I" => kp_pair_l K
 
 /-- 对原商序数代表的任意非空子集，若无极小元，则每次选最早代表阶段及最小代表序数。
     两次唯一值替代和 ω 递归给出实际下降图。故无需依赖选择就能证明序数部分良基。 -/
-theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P} (hw : M.IsOmega ω)
     (diag : It_diagram_d I ω Ω T Q G) (cone : It_cone_d I ω Ω Q G d Y S P)
     (good : ∀ f, ¬ Il_descent_d ω Y S f) :
     ∃ O, (∀ b, M.mem b O ↔ M.mem b Y ∧ ∃ i x, Co_terminal_ord_rep_d P i x b) ∧ Wf_rel_d O S := by
-  let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
-  let φ : UnarySchema 1 := {
-    code := closedₛ .existsE (.existsE (co_terminal_ord_rep_m (.bound 3) (.bound 1) .newest (.bound 2))) }
-  have sat b : φ.denote ρ b ↔ ∃ i x, Co_terminal_ord_rep_d P i x b := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,co_terminal_ord_rep_sat_l Z.1]
-    rfl
-  obtain_dep ⟨O,read⟩ := ZF.separation_exists_d Z φ ρ Y
-  have spec b := (read b).trans (and_congr_right fun _ => sat b)
+  obtainₛ O, spec := ⟪b ∈ Y | ∃ i x, Co_terminal_ord_rep_d(P, i, x, b)⟫
   refine ⟨O,spec,?_⟩
   intro A sub ne
   apply Classical.byContradiction
@@ -53,7 +46,7 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
     exact no ⟨a,ha,fun b hb ab => h ⟨b,hb,ab⟩⟩
   have inStage {i f : M.Domain} (h : Rd_entry_d i f P) : M.mem i Ω := (cone.domain i).mpr ⟨f,h⟩
   obtain_dep ⟨V,tc⟩ := ZF.tc_exists_l I Z Q
-  obtain_dep ⟨U,sing⟩ := KP.exists_singleton K V
+  obtainₛ U, sing := ⟪{V}⟫
   obtain_dep ⟨θ,ord,bound⟩ := KPi.ordinal_bound_l (ZF.models_kpi_l Z) U
   have xθ {i x b} (r : Co_terminal_ord_rep_d P i x b) : M.mem x θ := by
     obtain_dep ⟨ox,f,if',xb⟩ := r
@@ -86,17 +79,13 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
     (fun a x _ h => by
       obtain_dep ⟨i,_,b,_,_,r⟩ := (chi a x).mp h
       exact xθ r)
-  let ξ : Env M 3 := ⟨fun i => [P,F,U'].get i,fun _ => A⟩
-  let ζ : BinarySchema 3 := {
-    code := closedₛ co_ordinal_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have zeta a b : ζ.denote ξ a b ↔ Co_ordinal_next_d P F U' a b := readₛ co_ordinal_next_sat_l Z.1 ..
-  have chosen a (ha : M.mem a A) : ∃ b, M.mem b A ∧ Rd_entry_d b a S ∧ ζ.denote ξ a b := by
+  have chosen a (ha : M.mem a A) : ∃ b, M.mem b A ∧ Rd_entry_d b a S ∧ Co_ordinal_next_d P F U' a b := by
     obtain_dep ⟨x,_,ax⟩ := funU.2.1 a ha
     obtain_dep ⟨i,ai,b,hb,ba,r⟩ := (chi a x).mp (selU a x ax)
-    exact ⟨b,hb,ba,(zeta a b).mpr ⟨i,x,ai,ax,r⟩⟩
-  have equal a b c (ab : ζ.denote ξ a b) (ac : ζ.denote ξ a c) : b = c := by
-    obtain_dep ⟨i,x,ai,ax,ox,f,if',xb⟩ := (zeta a b).mp ab
-    obtain_dep ⟨j,y,aj,ay,oy,g,jg,yc⟩ := (zeta a c).mp ac
+    exact ⟨b,hb,ba,⟨i,x,ai,ax,r⟩⟩
+  have equal a b c (ab : Co_ordinal_next_d P F U' a b) (ac : Co_ordinal_next_d P F U' a c) : b = c := by
+    obtain_dep ⟨i,x,ai,ax,ox,f,if',xb⟩ := ab
+    obtain_dep ⟨j,y,aj,ay,oy,g,jg,yc⟩ := ac
     have ei := (fn0_function_l K fn).1.2 a i j ai aj
     have ex := (fn0_function_l K funU).1.2 a x y ax ay
     subst j y
@@ -104,12 +93,11 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
     subst g
     obtain_dep ⟨d₀,D,R,id,m⟩ := diag.model_l Z (inStage if')
     exact (cone.elementary i f d₀ D R if' id m).1.1.1.2 x b c xb yc
-  obtain_dep ⟨g,fg,gr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ζ ξ (source := A) (target := A)
-    (fun a ha => (chosen a ha).imp fun _ h => h.2.2)
-    (fun a _ b c => equal a b c)
-    (fun a b ha h => by
-      obtain_dep ⟨c,hc,_,r⟩ := chosen a ha
-      exact equal a c b r h ▸ hc)
+  obtainₛ g, fg, gr := ⟪a ∈ A ↦ b ∈ A | Co_ordinal_next_d(P, F, U', a, b)⟫ using I
+  case bound =>
+    intro a b ha h
+    obtain_dep ⟨c,hc,_,r⟩ := chosen a ha
+    exact equal a c b r h ▸ hc
   obtain_dep ⟨a,ha⟩ := ne
   obtain_dep ⟨f,ff,_,step⟩ := ZFC.iterate_l I Z hw fg ha
   have fy : M.IsSetFunctionFromTo I f ω Y := ff.mono_target_l I (fun a ha => ((spec a).mp (sub a ha)).1)

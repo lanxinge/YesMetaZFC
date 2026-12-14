@@ -11,8 +11,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention}
 
-theorem ot_addition_tail_l (Z : M.Models ZF) (I : 𝒞.Interpretation M)
-    {α δ β : M.Domain} (od : M.IsOrdinal δ) (ob : M.IsOrdinal β)
+theoremₛ ot_addition_tail_l (Z : M.Models ZF) (I : 𝒞.Interpretation M)
+    {α δ β} (od : M.IsOrdinal δ) (ob : M.IsOrdinal β)
     (sum : M.IsOrdinalAddition I α δ β) : ∃ f, Ot_reindex_d I α δ β f := by
   let ρ : Env M 1 := ⟨fun _ => δ, fun _ => δ⟩
   have sat i x := BinarySchema.denote_ordinalAddition_iff I Z.1 ρ i x

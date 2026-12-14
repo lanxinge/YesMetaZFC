@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一项序列空间的坐标恰好回收字母表；目标源不必预先拥有 κ。 -/
-theorem Ea_subset_d.alphabet_l {ω κ K X R μ J Y S : M.Domain}
+theoremₛ Ea_subset_d.alphabet_l {ω κ K X R μ J Y S}
     (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ J Y S) (ho : M.IsOrdinal κ) : ∃ K', Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S := by
   obtain_dep ⟨z, _, hz⟩ := source.omega.1.1
@@ -39,7 +39,7 @@ theorem Ea_subset_d.alphabet_l {ω κ K X R μ J Y S : M.Domain}
       obtain_dep ⟨f, hf, hpf⟩ := (us p).mp hp
       exact (((ds f).mp hf).bound_l ⟨p, pair, hpf⟩).2
     · intro ha
-      obtain_dep ⟨f, fn, values⟩ := ZF.exists_constantFunction hZF I (source := o) ha
+      obtainₛ f, fn, values := ⟪o ↦ a⟫ using I via ha
       obtain_dep ⟨p, pair, hpf⟩ := (values z a).mpr ⟨os.predecessor_mem, rfl⟩
       have hp := (us p).mpr ⟨f, (ds f).mpr (fn0_of_function_l (ZF.modelsKP hZF) fn), hpf⟩
       exact_pack ⟨(coords z a ⟨p, pair, hp⟩).2, p, hp, z, hz, pair⟩)
@@ -47,8 +47,8 @@ theorem Ea_subset_d.alphabet_l {ω κ K X R μ J Y S : M.Domain}
   exact target.rebase_l hκY source.below
     (sc_ordinal_small_l hZF target.omega target.transitive hc target.theory hκY ho)
 
-theorem Ea_subset_d.set_l {ω κ K X R K' Y S A : M.Domain}
-    (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+theoremₛ Ea_subset_d.set_l {ω κ K X R K' Y S A}
+    (subsets source)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hA : M.mem A X) (sub : M.MemberSubset A κ) : M.mem A Y := by
   obtain_dep ⟨c, hc⟩ := source.code
   obtain_dep ⟨d, hd⟩ := target.code
@@ -61,8 +61,8 @@ theorem Ea_subset_d.set_l {ω κ K X R K' Y S A : M.Domain}
   balance [sc_function_domain_mem_l, target.omega, target.transitive, target.theory]
 
 /-- 目标中的实际有限幂编号与反向包含把序数子集覆盖升级为有限幂覆盖。 -/
-theorem ea_subset_cover_l {ω κ K X R K' Y S : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (ho : M.IsOrdinal κ)
+theoremₛ ea_subset_cover_l {ω κ K X R K' Y S}
+    (source target ho)
     (cover : ∀ A, M.mem A X → M.MemberSubset A κ → M.mem A Y)
     (back : Ea_subset_d ω κ Y X) : Ea_subset_d ω κ X Y := by
   obtain_dep ⟨c, hc⟩ := source.code
@@ -102,7 +102,7 @@ theorem ea_subset_cover_l {ω κ K X R K' Y S : M.Domain}
       exact ⟨sub a ha, y, (cs y).mpr ⟨hy, (read y).mpr ⟨a, ha, hay⟩⟩, hay⟩)
   exact eq ▸ hB
 
-theorem Es_strength_d.agree_l {ω L K X R K' Y S : M.Domain}
+theoremₛ Es_strength_d.agree_l {ω L K X R K' Y S}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K' Y S)
     (ho : M.IsOrdinal L) (hωL : M.mem ω L) (back : Ea_subset_d ω L Y X)
     (strength : Es_strength_d X L Y) : ∀ μ, M.mem μ L → Ea_agree_d ω μ X Y := by

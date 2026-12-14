@@ -20,7 +20,7 @@ local_alias "I" => kpair_interpretation_l M hE hP
 include hirr
 
 /-- 先恢复端点再读取树的最小字母域，端点识别不预设两组标签的值域。 -/
-theorem td_node_endpoints_l {e j k l n X r T S s a b α β : M.Domain}
+theoremₛ td_node_endpoints_l {e j k l n X r T S s a b α β}
     (he : ∀ x, ¬ M.mem x e) (hk : M.SuccessorOf k j) (hn : M.SuccessorOf n l)
     (tuple : M.IsSetFunctionFromTo I r n X) (root : Rd_entry_d e T r) (last : Rd_entry_d l β r)
     (labels : Td_labels_d I e l r a b) (node : Tg_node_d I k T s a b)
@@ -56,17 +56,14 @@ theorem td_node_endpoints_l {e j k l n X r T S s a b α β : M.Domain}
   exact ⟨startS,endα⟩
 
 /-- 真实出现的旧标签和指定待回应点恢复两个端点与两张精确追加图。 -/
-theorem td_node_recover_l {e j k l n X r T S s a b a' b' U₁ U₂ z p α β : M.Domain}
-    (he : ∀ x, ¬ M.mem x e) (hk : M.SuccessorOf k j) (hn : M.SuccessorOf n l)
-    (tuple : M.IsSetFunctionFromTo I r n X) (root : Rd_entry_d e T r) (last : Rd_entry_d l β r)
+theoremₛ td_node_recover_l {e j k l n X r T S s a b a' b' U₁ U₂ z p α β}
+    (he hk hn tuple root last)
     (labels : Td_labels_d I e l r a' b') (node : Tg_node_d I k T s a' b')
     (fa : M.IsSetFunctionFromTo I a j U₁) (fb : M.IsSetFunctionFromTo I b j U₂)
     (fa' : M.IsSetFunctionFromTo I a' k U₁) (fb' : M.IsSetFunctionFromTo I b' k U₂)
     (disjoint : ∀ x, M.mem x U₁ → ¬ M.mem x U₂)
     (hz : M.mem z U₁) (pending : KPair_d M p j z)
-    (hα : M.IsOrdinal α) (hS : M.mem e S) (ne : S ≠ α)
-    (seenS : ∃ i, M.mem i n ∧ Rd_entry_d i S r)
-    (seenα : ∃ i, M.mem i n ∧ Rd_entry_d i α r)
+    (hα hS ne seenS seenα)
     (seen : ∀ q, M.mem q a ∨ M.mem q b ∨ q = p → ∃ i, M.mem i n ∧ Rd_entry_d i q r) :
     T = S ∧ β = α ∧ M.MemberSubset a a' ∧ M.MemberSubset b b' ∧
       Rd_entry_d j z a' ∧ (∀ q, M.mem q a' ↔ M.mem q a ∨ KPair_d M q j z) ∧

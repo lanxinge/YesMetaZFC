@@ -17,14 +17,14 @@ noncomputable def Value (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.
 noncomputable def Natural (𝒩 : Structure.{0,0,0,x} signature) (row : Row (𝒩.Carrier .set)) : Prop :=
   ∀ value ∈ row.fields, mem 𝒩 value (w 𝒩)
 
-theorem value_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {row : Row (𝒩.Carrier .set)} (hr : Natural 𝒩 row) : mem 𝒩 (Value 𝒩 row) (w 𝒩) :=
+theoremₛ value_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    {row} (hr : Natural 𝒩 row) : mem 𝒩 (Value 𝒩 row) (w 𝒩) :=
   node_natural h𝒩 row.tag hr
 
-theorem input_natural {row : Row (𝒩.Carrier .set)} (hr : Natural 𝒩 row) :
+theoremₛ input_natural .. (hr) :
     mem 𝒩 row.input (w 𝒩) := hr _ row.input_mem
 
-theorem map_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
+theoremₛ map_natural (h𝒩) {n}
     (values : Fin n → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩)) (row : Row (ObjectHorn.Expr n)) :
     Natural 𝒩 (row.map (exprValue 𝒩 values)) := by
   intro value hValue
@@ -32,26 +32,26 @@ theorem map_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
   obtain ⟨expr, _, rfl⟩ := List.mem_map.mp hValue
   balance [PureSourceHorn.expr_natural]
 
-theorem value_map {n : Nat} (values : Fin n → 𝒩.Carrier .set) (row : Row (ObjectHorn.Expr n)) :
+theoremₛ value_map .. (values row) :
     Value 𝒩 (row.map (exprValue 𝒩 values)) = exprValue 𝒩 values row.expr := by
   rw [Value, Row.map_tag, Row.map_fields, Row.expr, expr_node]
 
-theorem rank_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right : Row (𝒩.Carrier .set)} (hl : Natural 𝒩 left) (hr : Natural 𝒩 right)
+theoremₛ rank_unique (h𝒩)
+    {left right} (hl : Natural 𝒩 left) (hr : Natural 𝒩 right)
     (he : Value 𝒩 left = Value 𝒩 right) : left.input = right.input := by
   obtain ⟨ht, hf⟩ := PureSourceCodingInversion.node_injective h𝒩 hl hr he
   cases left <;> cases right <;>
     simp_all [Row.tag, Row.fields, Row.input]
 
-theorem below_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
-    (values : Fin n → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {child parent : ObjectHorn.Expr n} (h : Below child parent) :
+theoremₛ below_value (h𝒩) ..
+    (values hv)
+    {child parent} (h : Below child parent) :
     mem 𝒩 (exprValue 𝒩 values child) (exprValue 𝒩 values parent) := by
   obtain_dep ⟨index, body, rfl, rfl, hi⟩ := h
   balance [expr_bound]
 
 /-- 只反演一条原规则；每个子行仍读取原内部轨迹。 -/
-theorem rule_ranked (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ rule_ranked (h𝒩)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules)
     (values : Fin rule.arity → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩)) :
     ∃ head : Row (𝒩.Carrier .set), Natural 𝒩 head ∧ Value 𝒩 head = exprValue 𝒩 values rule.head ∧

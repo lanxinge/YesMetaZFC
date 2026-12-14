@@ -20,7 +20,7 @@ noncomputable def pc_named_s : S1_binary 0 where
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..)
       (.conj (pc_at_delta_l ..) (kpair0_delta_l ..))))) }
 
-theorem pc_named_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c p : M.Domain) :
+theoremₛ pc_named_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c p : M.Domain) :
     pc_named_s.schema.denote ρ c p ↔ ∃ x, Pc_eval_d c x ∧ KPair_d M p c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pc_named_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -34,7 +34,7 @@ noncomputable def Pc_table_d (C F : M.Domain) : Prop :=
 
 noncomputable def pc_table_s : S1_binary 0 := pc_named_s.image
 
-theorem pc_table_sat_l (hM : M.Models KPi) (ρ : Env M 0) (C F : M.Domain)
+theoremₛ pc_table_sat_l (hM : M.Models KPi) (ρ) (C F : M.Domain)
     (hc : ∀ c, M.mem c C → Ps_valid_d c) : pc_table_s.schema.denote ρ C F ↔ Pc_table_d C F := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [pc_table_s, S1_binary.image_sat_l hKP]
@@ -49,7 +49,7 @@ theorem pc_table_sat_l (hM : M.Models KPi) (ρ : Env M 0) (C F : M.Domain)
     have he := pc_eval_unique_l hM hx hy; subst y
     balance [kpair_unique_l, hKP.1]
 
-theorem pc_table_exists_l (hM : M.Models KPi) (C : M.Domain) (hc : ∀ c, M.mem c C → Ps_valid_d c) :
+theoremₛ pc_table_exists_l (hM C hc) :
     ∃ F, Pc_table_d C F := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := jh_env_l C
@@ -65,7 +65,7 @@ theorem pc_table_exists_l (hM : M.Models KPi) (C : M.Domain) (hc : ∀ c, M.mem 
     balance [kpair_unique_l, hKP.1])
   exact ⟨F, fun p => (hf p).trans (exists_congr fun c => and_congr_right fun _ => pc_named_sat_l hKP ρ c p)⟩
 
-theorem Pc_table_d.entry_l {C F c x : M.Domain} (hf : Pc_table_d C F) :
+theoremₛ Pc_table_d.entry_l {C F c x} (hf : Pc_table_d C F) :
     Rd_entry_d c x F ↔ M.mem c C ∧ Pc_eval_d c x := by
   constructor
   · rintro ⟨p, hp, hpf⟩
@@ -75,7 +75,7 @@ theorem Pc_table_d.entry_l {C F c x : M.Domain} (hf : Pc_table_d C F) :
   · rintro ⟨hc, n, T, G, hg, r, hr, p, hp, hrc⟩
     exact ⟨p, hp, (hf p).mpr ⟨c, hc, x, ⟨n, T, G, hg, r, hr, p, hp, hrc⟩, hp⟩⟩
 
-theorem pc_table_unique_l (hE : Extensional M) {C F G : M.Domain} (hf : Pc_table_d C F) (hg : Pc_table_d C G) : F = G :=
+theoremₛ pc_table_unique_l (hE : Extensional M) {C F G} (hf) (hg : Pc_table_d C G) : F = G :=
   hE.eq_of_same_members F G (fun p => (hf p).trans (hg p).symm)
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -99,7 +99,7 @@ noncomputable def pc_code_s : S1_binary 0 where
       (.conj (pc_cert_m .newest (.bound 2)) (pc_at_m .newest (.bound 1) (.bound 3) (.bound 4))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..))) }
 
-theorem pc_code_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x c : M.Domain) :
+theoremₛ pc_code_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x c : M.Domain) :
     pc_code_s.schema.denote ρ x c ↔ Pc_eval_d c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pc_code_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -107,7 +107,7 @@ theorem pc_code_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x c : M.Domain) :
   exact ⟨fun ⟨T, h, _, F, _, hf, hx⟩ => ⟨h, T, F, hf, hx⟩,
     fun ⟨h, T, F, hf, hx⟩ => ⟨T, h, (hf.at_l hx).1, F, hf.graph, hf, hx⟩⟩
 
-theorem pc_set_cover_l (hM : M.Models KPi) (X : M.Domain) (hx : ∀ x, M.mem x X → L_d x) :
+theoremₛ pc_set_cover_l (hM : M.Models KPi) (X : M.Domain) (hx : ∀ x, M.mem x X → L_d x) :
     ∃ C F, Pc_table_d C F ∧ Fn0_d C X F ∧ ∀ x, M.mem x X → ∃ c, M.mem c C ∧ Rd_entry_d c x F := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let η := jh_env_l X
@@ -127,13 +127,13 @@ theorem pc_set_cover_l (hM : M.Models KPi) (X : M.Domain) (hx : ∀ x, M.mem x X
       pc_code_s.matrix.toUnarySchema.denote ((η.push x).push c) w := by
     simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
-  obtain_dep ⟨C, hC⟩ := KP.separation_exists_d hKP δ ρ B
+  obtainₛ C, hC := ⟪c ∈ B | hδ(c)⟫ via₀ hKP
   have source c (hc : M.mem c C) : ∃ x, M.mem x X ∧ Pc_eval_d c x := by
-    obtain_dep ⟨x, hx, w, _, hw⟩ := (hδ c).mp ((hC c).mp hc).2
+    obtain_dep ⟨x, hx, w, _, hw⟩ := ((hC c).mp hc).2
     exact ⟨x, hx, (pc_code_sat_l hKP η x c).mp ((pc_code_s.sat_l η x c).mpr ⟨w, hw⟩)⟩
   have onto x (hx : M.mem x X) : ∃ c, M.mem c C ∧ Pc_eval_d c x := by
     obtain_dep ⟨c, hc, w, hwB, hw⟩ := hb x hx
-    exact ⟨c, (hC c).mpr ⟨hc, (hδ c).mpr ⟨x, hx, w, hwB, hw⟩⟩,
+    exact ⟨c, (hC c).mpr ⟨hc, ⟨x, hx, w, hwB, hw⟩⟩,
       (pc_code_sat_l hKP η x c).mp ((pc_code_s.sat_l η x c).mpr ⟨w, hw⟩)⟩
   obtain_dep ⟨F, hf⟩ := pc_table_exists_l hM C (fun c hc => (source c hc).elim fun _ h => pc_eval_valid_l hKP h.2)
   have bound {c x} (hc : M.mem c C) (he : Pc_eval_d c x) : M.mem x X := by

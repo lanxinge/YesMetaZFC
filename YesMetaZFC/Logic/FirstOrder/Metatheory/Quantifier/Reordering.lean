@@ -16,7 +16,7 @@ namespace Derives
 universe u v w
 
 /-- 在双 fresh 上下文中，把存在量词目标按交换后的槽位顺序重新封闭。 -/
-private theorem exists_exchange_payload {σ : Signature.{u, v, w}}
+private theoremₛ exists_exchange_payload {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {first second : σ.SortSymbol}
     {Γ : Context σ (first :: second :: free)}
@@ -77,7 +77,7 @@ private theorem exists_exchange_payload {σ : Signature.{u, v, w}}
   simpa [Formula.swapFreeTop] using hBack
 
 /-- 两个相邻存在量词可以交换顺序。 -/
-theorem exists_exchange_imp {σ : Signature.{u, v, w}}
+theoremₛ exists_exchange_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {first second : σ.SortSymbol} {Γ : Context σ free}
     {body : OpenFormula σ (first :: second :: free)} :
@@ -101,7 +101,7 @@ theorem exists_exchange_imp {σ : Signature.{u, v, w}}
     (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 两个相邻存在量词交换顺序的双向形式。 -/
-theorem exists_exchange_iff {σ : Signature.{u, v, w}}
+theoremₛ exists_exchange_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {first second : σ.SortSymbol} {Γ : Context σ free}
     {body : OpenFormula σ (first :: second :: free)} :
@@ -124,7 +124,7 @@ theorem exists_exchange_iff {σ : Signature.{u, v, w}}
     simpa [Formula.swapFreeTop] using hReverse
 
 /-- 两个相邻全称量词可以交换顺序。 -/
-theorem forall_exchange_imp {σ : Signature.{u, v, w}}
+theoremₛ forall_exchange_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {first second : σ.SortSymbol} {Γ : Context σ free}
     {body : OpenFormula σ (first :: second :: free)} :
@@ -159,7 +159,7 @@ theorem forall_exchange_imp {σ : Signature.{u, v, w}}
   balance [FirstOrder.Derives.forall_intro]
 
 /-- 两个相邻全称量词交换顺序的双向形式。 -/
-theorem forall_exchange_iff {σ : Signature.{u, v, w}}
+theoremₛ forall_exchange_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {first second : σ.SortSymbol} {Γ : Context σ free}
     {body : OpenFormula σ (first :: second :: free)} :
@@ -182,7 +182,7 @@ theorem forall_exchange_iff {σ : Signature.{u, v, w}}
     simpa [Formula.swapFreeTop] using hReverse
 
 /-- 在同一 sort 上重复量化存在式只增加一个 vacuous 外层量词。 -/
-theorem exists_repeat_iff {σ : Signature.{u, v, w}}
+theoremₛ exists_repeat_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)} :
     Γ ⊢ₘ[T]
@@ -190,7 +190,7 @@ theorem exists_repeat_iff {σ : Signature.{u, v, w}}
         body.existsFreeTop sort) := by balance [exists_vacuous_iff]
 
 /-- 在同一 sort 上重复量化全称式只增加一个 vacuous 外层量词。 -/
-theorem forall_repeat_iff {σ : Signature.{u, v, w}}
+theoremₛ forall_repeat_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)} :
     Γ ⊢ₘ[T]

@@ -13,7 +13,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 对单元素谓词应用已有的准备加强。根处的传递坍塌是原根，因此根行已包含指定实数。 -/
-theorem co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b : M.Domain}
+theoremₛ co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -37,7 +37,7 @@ theorem co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b : M.Domain}
   obtain_dep ⟨q,s,x,v,Q,code,lt⟩ := co_pmax_prepare_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas
     baire tc la (fun x hx => ((read x).mp hx).1) zero P
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
-  obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, id := ⟪idₛ(ω)⟫ using I
   have regular := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,id.1⟩ hΩ
   obtain ⟨HΩ,hH⟩ := ZF.h_exists_l I Z regular.isCardinal
   have wH := ZF.h_ordinal_l I Z regular.isLimitOrdinal hH wΩ
@@ -79,11 +79,8 @@ theorem co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b : M.Domain}
   exact ⟨q,Q.condition_l CM code,bD,lt⟩
 
 /-- 在已有 LR 准备定理的同一大基数背景下，任意实际严格下降链都有实际下界。 -/
-theorem cl_descending_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
+theoremₛ cl_descending_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E}
+    (wf hw zero hΩ hΛ wΛ cof Λm meas baire tc)
     (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
@@ -102,12 +99,8 @@ private set_predicate Cl_first_condition_d / cl_first_condition_m (E i) in M usi
   ⟪∃ p, rd_entry0_sat_l(i,p,E) ∧ ∀ j ∈ i, ¬ rd_entry0_sat_l(j,p,E)⟫
 
 /-- 对实际非增链，最终常值时直接取末值，否则取首次出现下标中的实际严格共尾子链。 -/
-theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
+theoremₛ cl_nonincreasing_lower_bound_lr_l ..
+    (wf hw zero hΩ hΛ wΛ cof Λm meas baire tc chain dom)
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p))
     (desc : ∀ {i j p q}, M.mem i j → Rd_entry_d i p E → Rd_entry_d j q E →
       ∀ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q),
@@ -124,12 +117,7 @@ theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
     · exact .inl (chain.2 i q p (Z.1.eq_of_same_members j i eq ▸ jq) ip)
     · balance [desc]
     · exact .inl (tail j q ij jq)
-  let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
-  let φ : UnarySchema 1 := {code := closedₛ cl_first_condition_m (.bound 1) .newest}
-  have sat i : φ.denote η i ↔ Cl_first_condition_d E i := readₛ cl_first_condition_sat_l Z.1 (η.push i) ..
-  obtain_dep ⟨B,hB⟩ := ZF.separation_exists_d Z φ η ω
-  have read i : M.mem i B ↔ M.mem i ω ∧ Cl_first_condition_d E i :=
-    (hB i).trans (and_congr_right fun _ => sat i)
+  obtainₛ B, read := ⟪i ∈ ω | Cl_first_condition_d(E, i)⟫
   have sub : M.MemberSubset B ω := fun i hi => ((read i).mp hi).1
   have cofinal : M.IsCofinalSubset B ω := ⟨hw.isLimitOrdinal K,sub,by
     intro i
@@ -169,7 +157,7 @@ theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
   have fw : M.IsSetFunctionFromTo I F ω ω := ⟨ff.1,ff.2.1,fun i iw => by
     obtain_dep ⟨j,jB,ij⟩ := ff.2.2 i iw
     exact ⟨j,sub j jB,ij⟩⟩
-  obtain_dep ⟨D,df,comp⟩ := ZF.exists_compositionFunction Z I fw ef
+  obtainₛ D, df, comp := ⟪E ∘ F⟫ via fw, ef
   have step {i j p q} (ij : M.SuccessorOf j i) (ip : Rd_entry_d i p D) (jq : Rd_entry_d j q D) :
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q := by
     obtain_dep ⟨iw,k,ik,kp⟩ := (comp i p).mp ip

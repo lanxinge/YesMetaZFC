@@ -12,13 +12,11 @@ open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
+theoremₛ sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (hD : M.mem D X) :
     ∃ P, Source_d X D P ∧ Field_d D P := by
-  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
-  obtain ⟨P, hp⟩ := KP.separation_exists_d (ZF.modelsKP hZF) φ ⟨fun _ => D, fun _ => D⟩ X
-  have hP : Source_d X D P := fun A => (hp A).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
+  obtainₛ P, hP := ⟪A ∈ X | A ⊆ D⟫ via₀ (ZF.modelsKP hZF)
   refine ⟨P, hP, ⟨fun A hA => ((hP A).mp hA).2, (hP D).mpr ⟨hD, fun _ h => h⟩, ?_, ?_⟩⟩
   · intro A hA
     let ψ : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
@@ -39,10 +37,8 @@ theorem sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
       (hc v).trans (and_congr_right fun _ => Iff.rfl)
     exact ⟨C, (hP C).mpr ⟨hCX, fun v hv => ((hP A).mp hA).2 v ((spec v).mp hv).1⟩, spec⟩
 
-theorem sc_source_ultrafilter_l (hZF : M.Models ZF) {ω c X R D U}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
-    (theory : Sc_theory_d I ω X R)
-    (hD : M.mem D X) (hU : Sf_ultra_d X D U) :
+theoremₛ sc_source_ultrafilter_l (hZF) {ω c X R D U}
+    (hω hX hm theory hD) (hU : Sf_ultra_d X D U) :
     ∃ P V, Source_d X D P ∧ Rel_ultra_d D P V ∧ ∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U := by
   obtain_dep ⟨P, hP, hp⟩ := sc_source_field_l I hZF hω hX hm theory hD
   obtain_dep ⟨V, hV, hv⟩ := hU.restrict_l (ZF.modelsKP hZF) (fun A hA => ((hP A).mp hA).1) hp

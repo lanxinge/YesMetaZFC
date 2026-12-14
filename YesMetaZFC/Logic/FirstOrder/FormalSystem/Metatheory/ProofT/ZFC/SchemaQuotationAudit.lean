@@ -20,13 +20,13 @@ private noncomputable def isHilbert {bound free : SetContext} : SetFormula bound
   | .imp left right => isHilbert left && isHilbert right
   | _ => false
 
-private theorem hilbertize_isHilbert {bound free : SetContext} (formula : SetFormula bound free) :
+private theoremₛ hilbertize_isHilbert {bound free} (formula : SetFormula bound free) :
     isHilbert (Formula.hilbertize SetSort.set formula) = true := by
   induction formula <;>
     simp_all [isHilbert, Formula.hilbertize, Formula.hilbert_truth,
       Formula.hilbert_falsum, Formula.hilbert_conj, Formula.hilbert_iff]
 
-private theorem forallClosure_isHilbert {n : Nat}
+private theoremₛ forallClosure_isHilbert {n}
     (body : Project.Formula 1 n) (h : body.FreeClosed) :
     isHilbert (project_sentence (Project.Sentence.forallClosure body h)) =
       isHilbert (project_formula body h) := by
@@ -42,7 +42,7 @@ private theorem forallClosure_isHilbert {n : Nat}
       balance [Eq.trans, ih]
 
 
-private theorem ne_hilbertize_of_false (formula : SetSentence)
+private theoremₛ ne_hilbertize_of_false (formula : SetSentence)
     (h : isHilbert formula = false) :
     formula ≠ Formula.hilbertize SetSort.set formula := by
   intro hEq
@@ -51,7 +51,7 @@ private theorem ne_hilbertize_of_false (formula : SetSentence)
   contradiction
 
 /-- 分离实例含原生存在量词，因而不等于其 Hilbert 化。 -/
-theorem separation_ne_hilbertize {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ separation_ne_hilbertize {n} (schema : Project.UnarySchema n) :
     project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.separation schema) ≠
       Formula.hilbertize SetSort.set
         (project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.separation schema)) := by
@@ -64,7 +64,7 @@ theorem separation_ne_hilbertize {n : Nat} (schema : Project.UnarySchema n) :
         project_formula, isHilbert])
 
 /-- 收集实例的像集存在量词保留在当前内在 AST 中。 -/
-theorem collection_ne_hilbertize {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ collection_ne_hilbertize {n} (schema : Project.BinarySchema n) :
     project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.collection schema) ≠
       Formula.hilbertize SetSort.set
         (project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.collection schema)) := by
@@ -77,7 +77,7 @@ theorem collection_ne_hilbertize {n : Nat} (schema : Project.BinarySchema n) :
       simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore, project_formula, isHilbert, Bool.and_false])
 
 /-- Jech 风格替换也有同一旧 quotation 冲突；此声明不把替换新增为 ZFC 原始公理。 -/
-theorem replacement_ne_hilbertize {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ replacement_ne_hilbertize .. (schema) :
     project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacement schema) ≠
       Formula.hilbertize SetSort.set
         (project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacement schema)) := by
@@ -90,7 +90,7 @@ theorem replacement_ne_hilbertize {n : Nat} (schema : Project.BinarySchema n) :
       simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore, project_formula, isHilbert, Bool.and_false])
 
 /-- 新 quotation 在所有上述碰撞对上均保持严格区分。 -/
-theorem intrinsic_quote_ne_hilbertize (formula : SetSentence)
+theoremₛ intrinsic_quote_ne_hilbertize (formula)
     (h : formula ≠ Formula.hilbertize SetSort.set formula) :
     IntrinsicQuotation.quote formula ≠
       IntrinsicQuotation.quote (Formula.hilbertize SetSort.set formula) :=
@@ -101,7 +101,7 @@ noncomputable def axiomCertificate (certificate : ZFCAxiomCertificate) : Intrins
     (Sum.inl certificate)⟩
 
 /-- 真实公理证明码接受其原始结论，却拒绝不同 AST 的 Hilbert 化结论。 -/
-theorem axiom_check_collision (certificate : ZFCAxiomCertificate)
+theoremₛ axiom_check_collision (certificate : ZFCAxiomCertificate)
     (hDifferent : (axiomCertificate certificate).conclusion ≠
       Formula.hilbertize SetSort.set (axiomCertificate certificate).conclusion) :
     let code := intrinsic_zfc_nat_encode (axiomCertificate certificate)
@@ -119,14 +119,14 @@ theorem axiom_check_collision (certificate : ZFCAxiomCertificate)
     cases Option.some.inj hDecoded
     exact hDifferent hConclusion
 
-theorem separation_check_collision {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ separation_check_collision .. (schema) :
     let certificate := axiomCertificate (.separation schema)
     let code := intrinsic_zfc_nat_encode certificate
     intrinsic_zfc_nat_check code certificate.conclusion = true ∧
       intrinsic_zfc_nat_check code (Formula.hilbertize SetSort.set certificate.conclusion) = false := by
   balance [axiom_check_collision, separation_ne_hilbertize]
 
-theorem collection_check_collision {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ collection_check_collision .. (schema) :
     let certificate := axiomCertificate (.collection schema)
     let code := intrinsic_zfc_nat_encode certificate
     intrinsic_zfc_nat_check code certificate.conclusion = true ∧
@@ -134,7 +134,7 @@ theorem collection_check_collision {n : Nat} (schema : Project.BinarySchema n) :
   balance [axiom_check_collision, collection_ne_hilbertize]
 
 /-- 这是真正的不可表示结论，不以任何尚未完成的对象图为假设。 -/
-theorem no_legacy_nat_representation
+theoremₛ no_legacy_nat_representation
     (hConsistent : Derives.Consistent intrinsic_zfc_theory ([] : Context signature []))
     (condition : FormulaTemplate.Binary)
     (positive : ∀ n φ, intrinsic_zfc_nat_check n φ = true →

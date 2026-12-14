@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Relations.NumericGateRule
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 数字公式的原子和联结词规则 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -13,18 +13,18 @@ private set_predicate Nr_same_d / nr_same_m (X p q r) in M using ext :=
 
 private noncomputable def nr_same_task_m : Formula 1 4 := nr_same_m (.bound 3) (.bound 0) (.bound 1) (.bound 2)
 
-private theorem nr_same_task_closed_l : nr_same_task_m.FreeClosed := by
+private theoremₛ nr_same_task_closed_l : nr_same_task_m.FreeClosed := by
   balance [nr_same_m_freeClosed, Eq.refl]
 
-private theorem nr_same_task_delta_l : nr_same_task_m.IsDelta0 :=
+private theoremₛ nr_same_task_delta_l : nr_same_task_m.IsDelta0 :=
   .conj (.mem ..) (.conj (.atom ..) (.atom ..))
 
 noncomputable def nr_same_rule_m (A k one X : M.Domain) (tags : Fin 3 → M.Domain) (g : Nr_gate) : Af_rule M :=
   nr_gate_rule_m A k one tags (fun _ : Fin 1 => X) g nr_same_task_m nr_same_task_closed_l nr_same_task_delta_l
 
 /-- 常值、否定和二元联结词都只比较同一赋值行。 -/
-theorem nr_same_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k f one X : M.Domain} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
+theoremₛ nr_same_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A E S k f one X} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
     (ωA : M.MemberSubset ω A) (XA : M.MemberSubset X A) (ff : Fn0_d ω ω f)
     (tags : Fin 3 → M.Domain) (g : Nr_gate)
     (keys : ∀ i p r, M.mem p X → KPair_d M r (tags i) p → M.mem r A) :
@@ -67,7 +67,7 @@ private noncomputable def Nr_atom.key_m {n d} (b : Nr_atom n) (v : Fin (n+1) →
   | .dom i => Formula.extensionalEq q (v i.castSucc)
   | .edge i j => kpair0_m q (v i.castSucc) (v j.castSucc)
 
-private theorem Nr_atom.key_sat_l (ext : Extensional M) {n d} (b : Nr_atom n)
+private theoremₛ Nr_atom.key_sat_l (ext) {n d} (b : Nr_atom n)
     (ρ : Env M d) (v : Fin (n+1) → Term d) (q : Term d) :
     Formula.satisfies ρ (b.key_m v q) ↔ b.key_d (fun i => (v i).eval ρ) (q.eval ρ) := by
   cases b with
@@ -81,7 +81,7 @@ private noncomputable def nr_atom_task_m {n} (b : Nr_atom n) : Formula 1 5 :=
       (.conj (rt_tuple0_m v (rt_lift_m (n+1) (.bound 0)))
         (b.key_m v (rt_lift_m (n+1) (.bound 1))))))
 
-private theorem nr_atom_task_closed_l {n} (b : Nr_atom n) : (nr_atom_task_m b).FreeClosed := by
+private theoremₛ nr_atom_task_closed_l .. (b) : (nr_atom_task_m b).FreeClosed := by
   refine ⟨⟨rfl,rfl⟩,(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩,?_⟩
   apply rt_bexists_closed_l _ _ rfl
   refine ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,?_⟩
@@ -89,7 +89,7 @@ private theorem nr_atom_task_closed_l {n} (b : Nr_atom n) : (nr_atom_task_m b).F
   | dom i => exact (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩
   | edge i j => balance [kpair0_m_freeClosed, Eq.refl]
 
-private theorem nr_atom_task_delta_l {n} (b : Nr_atom n) : (nr_atom_task_m b).IsDelta0 := by
+private theoremₛ nr_atom_task_delta_l .. (b) : (nr_atom_task_m b).IsDelta0 := by
   refine .conj (.mem ..) (.conj (.atom ..) (rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) ?_)))
   cases b with
   | dom => exact .atom ..
@@ -99,8 +99,8 @@ noncomputable def nr_atom_rule_m {n} (ω A k one X t s : M.Domain) (b : Nr_atom 
   nr_gate_rule_m A k one (fun i => [t,s,s].get i) (fun (i : Fin 2) => [ω,X].get i)
     .copy (nr_atom_task_m b) (nr_atom_task_closed_l b) (nr_atom_task_delta_l b)
 
-private theorem nr_atom_task_sat_l {n} (ext : Extensional M) (b : Nr_atom n) (ρ : Env M 5)
-    {ω X p q r : M.Domain} (h₀ : ρ.bound 0 = p) (h₁ : ρ.bound 1 = q) (h₂ : ρ.bound 2 = r)
+private theoremₛ nr_atom_task_sat_l .. (ext b) (ρ : Env M 5)
+    {ω X p q r} (h₀ : ρ.bound 0 = p) (h₁ : ρ.bound 1 = q) (h₂ : ρ.bound 2 = r)
     (h₃ : ρ.bound 3 = ω) (h₄ : ρ.bound 4 = X) :
     Formula.satisfies ρ (nr_atom_task_m b) ↔ M.mem p X ∧ r = q ∧
       ∃ e : Rt_env ω n, Rt_tuple_d (fun i => (e i).val) p ∧ b.key_d (fun i => (e i).val) q := by
@@ -128,10 +128,9 @@ private theorem nr_atom_task_sat_l {n} (ext : Extensional M) (b : Nr_atom n) (ρ
       simpa only [rt_lift_eval_l,Term.eval_bound,row,h₁] using key
 
 /-- 原子把赋值行接到载体列或边列的实际键。 -/
-theorem nr_atom_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k f one X t s : M.Domain} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
-    (ωA : M.MemberSubset ω A) (XA : M.MemberSubset X A) (ff : Fn0_d ω ω f)
-    {n} (b : Nr_atom n) (space : Rt_table_d (n := n) ω (fun _ => True) X)
+theoremₛ nr_atom_rule_l (ext pair)
+    {ω A E S k f one X t s} (ew ref ωA XA ff)
+    {n} (b) (space : Rt_table_d (n := n) ω (fun _ => True) X)
     (kt : ∀ p r, M.mem p X → KPair_d M r t p → M.mem r A)
     (ks : ∀ (e : Rt_env ω n) q, b.key_d (fun i => (e i).val) q → M.mem q A ∧
       ∀ r, KPair_d M r s q → M.mem r A) :

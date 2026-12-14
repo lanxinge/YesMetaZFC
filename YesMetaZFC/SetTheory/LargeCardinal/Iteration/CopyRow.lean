@@ -23,7 +23,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Domain}
+theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
     (hω : M.IsOmega ω) (mn : Smdl_d I c N T) (mb : Smem_d I d B S) (ma : Smem_d I a A R)
     (map : Smap_d I ω c d N B σ) (copy : M.IsSetFunctionFromTo I π P A)
     (en : Extensional (smdl_structure_l I (R := T) mn.2.1))
@@ -82,7 +82,7 @@ theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Doma
     exact (ma.2 y D).mpr ⟨hy, hD, by balance [rank.subset_mem_l, ((ma.2 x D).mp hxD).2.2]⟩
   have agree := er_agree_layer_l I mb.1.2.1 eb w' U' ξ' natural finite' dc layer.injection
     layer.image pred closed' ac hκD
-  obtain_dep ⟨θ, fθ, graph⟩ := ZF.exists_compositionFunction hZF I fk.1 copy
+  obtainₛ θ, fθ, graph := ⟪π ∘ k⟫ via fk.1, copy
   have first : It_comp_d k π θ := ⟨fθ.1.1, fun x y => (graph x y).trans
     ⟨And.right, fun ⟨s, hxs, hsy⟩ => ⟨fk.1.input_mem_of_pairMember hxs, s, hxs, hsy⟩⟩⟩
   refine_pack ⟨z', k', θ, natural, digits, agree, identity, dc, layer.image, ac, first, fθ.1.1, ?_⟩
@@ -118,10 +118,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ic_copy_step_l
-    {ω κ L F K₁ K₂ K₃ K₄ A S B T Z V U W α β a d z π σ
-      hs P RP bs Ns Ts zs Γ ks Vₚ Ls Js Os Zs Ds ps Vs Ws qs os CP UP js
-      D₀ η Dp Bp t₀ l U₁ V₂ Γ₁ k₁ : M.Domain}
+theoremₛ ic_copy_step_l
+    {ω κ L F K₁ K₂ K₃ K₄ A S B T Z V U W α β a d z π σ hs P RP bs Ns Ts zs Γ ks Vₚ Ls Js Os Zs Ds ps Vs Ws qs os CP UP js D₀ η Dp Bp t₀ l U₁ V₂ Γ₁ k₁}
     (small : Ep_source_d I ω ω K₁ A S) (cut : Ep_source_d I ω ω K₂ B T)
     (ambient : Ic_model_d hZF ω ω K₃ Z V) (outer : Ic_model_d hZF ω ω K₄ U W)
     (hA : M.mem A Z) (ra : Vr_d Z α A) (hα : M.IsLimitOrdinal α)
@@ -377,13 +375,13 @@ set_predicate Ic_row_d / ic_row_m (ω c X A π z Z α) in M using hZF, hZF.1, (Z
     smap_sat_l(ω, c, a, X, A, π)⟫
 
 /-- 同一复制行自动给出原关系源和全部内部数字坐标。 -/
-theorem Ic_row_d.source_l {ω c X A π z Z α : M.Domain} (row : Ic_row_d hZF ω c X A π z Z α) :
+theoremₛ Ic_row_d.source_l {ω c X A π z Z α} (row : Ic_row_d hZF ω c X A π z Z α) :
     It_source_d hZF ω c := by
   obtain_dep ⟨R, S, V, a, K, K', mx, ma, _, small, _, _, _, _, map⟩ := row
   exact (it_source_mem_l hZF ma small).pull_l hZF mx ma.1 map
 
 /-- 只在工作侧重定临界点；原临界点仍是原模型中的对象码。 -/
-theorem Ic_row_d.rebase_l {ω c X A π z Z α κ κ' : M.Domain} (row : Ic_row_d hZF ω c X A π z Z α)
+theoremₛ Ic_row_d.rebase_l {ω c X A π z Z α κ κ'} (row)
     (ord : M.IsOrdinal κ') (below : M.MemberSubset ω κ') (image : Rd_entry_d κ κ' π) :
     ∃ R S V a K K', Smdl_d I c X R ∧ Smem_d I a A S ∧ Smem_d I z Z V ∧
       Ep_source_d I ω κ' K A S ∧ Ic_model_d hZF ω κ' K' Z V ∧
@@ -403,7 +401,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定原源与实际初等图，正规工作外层提供首行。 -/
-theorem ic_initial_row_l {ω δ Z α A X R c a S π : M.Domain}
+theoremₛ ic_initial_row_l {ω δ Z α A X R c a S π}
     (source : It_source_d hZF ω c) (mx : Smdl_d I c X R) (ma : Smem_d I a A S)
     (map : Smap_d I ω c a X A π) (above : M.mem ω δ) (regular : M.IsRegularCardinal I δ)
     (outer : V_d I δ Z) (hA : M.mem A Z) (rank : Vr_d Z α A) (limit : M.IsLimitOrdinal α) :
@@ -414,9 +412,8 @@ theorem ic_initial_row_l {ω δ Z α A X R c a S π : M.Domain}
   exact_pack ⟨z, R, S, V, a, K, K', mx, ma, mz, small, ambient, hA, rank, limit, map⟩
 
 /-- 同一原关系后继实际生成下一行；原后继的良基性由复制证明。 -/
-theorem Ic_row_d.step_l
-    {ω c X A π z Z α b H B σ u U β Rₕ Rₓ κ L F o P Rₚ j₀ zs Γ ks
-      Vₚ Ls Js Os Zs Ds ps Vs Ws qs D₀ η Dp Bp t₀ l U₁ V₂ Γ₁ k₁ : M.Domain}
+theoremₛ Ic_row_d.step_l
+    {ω c X A π z Z α b H B σ u U β Rₕ Rₓ κ L F o P Rₚ j₀ zs Γ ks Vₚ Ls Js Os Zs Ds ps Vs Ws qs D₀ η Dp Bp t₀ l U₁ V₂ Γ₁ k₁}
     (row : Ic_row_d hZF ω c X A π z Z α) (own : Ic_row_d hZF ω b H B σ u U β)
     (mx : Smdl_d I c X Rₓ) (mh : Smdl_d I b H Rₕ)
     (hN : (smdl_structure_l I (R := Rₕ) mh.2.1).Models KP)

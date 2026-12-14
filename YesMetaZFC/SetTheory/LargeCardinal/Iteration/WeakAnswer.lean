@@ -18,7 +18,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ : M.Domain}
+theoremₛ Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ}
     (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (hw : M.IsOmega ω)
     (hα : M.SuccessorOf α ξ) (hc : Rd_entry_d ξ c Q) (hπ : Rd_entry_d ξ π P)
     (mx : Smdl_d I c X R) (mn : Smem_d I d N W)
@@ -63,7 +63,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wi_state_d.limit_l {ω α T Q G a A S P : M.Domain}
+theoremₛ Wi_state_d.limit_l {ω α T Q G a A S P}
     (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (ma : Smem_d I a A S)
     (limit : M.IsLimitOrdinal α) (count : M.CardinalLessOrEqual I α ω) :
     ∃ β U Q' G' P' c N W H σ, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' ∧
@@ -117,7 +117,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wi_state_d.successor_l {ω α ξ T Q G a A S P θ c T₀ Q₀ G₀ E₀ : M.Domain}
+theoremₛ Wi_state_d.successor_l {ω α ξ T Q G a A S P θ c T₀ Q₀ G₀ E₀}
     (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (rank : V_d I θ A) (ma : Smem_d I a A S)
     (hα : M.SuccessorOf α ξ) (hc : Rd_entry_d ξ c Q)
     (tree : It_tree_d hZF ω c ω T₀ Q₀ G₀ E₀) (copy : It_copyable_d hZF ω c T₀ Q₀ G₀ E₀) :
@@ -168,7 +168,7 @@ private set_predicate Wi_union_d / wi_union_m (H x) in M using hE :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d hZF ω a A S α D H)
+theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a A S α D H)
     (limit : M.IsLimitOrdinal α) : ∃ T Q G P, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧
       ∀ i U Q' G' P', Wi_at_d H i U Q' G' P' → Wi_keep_d Q' G' P' Q G P := by
   have ff := fn0_function_l (ZF.modelsKP hZF) hist.function
@@ -199,12 +199,8 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
     exact kpair_unique_l M hZF.1 pair' pair ▸ hr'
   obtain_dep ⟨Z, zt, hD, _⟩ := ZF.tc_exists_l I hZF D
   have collect (k : Fin 3) : ∃ C, ∀ x, M.mem x C ↔ Wi_union_d k H x := by
-    let φ : UnarySchema 1 := { code := closedₛ wi_union_m k (.bound 1) .newest }
-    let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
-    obtain_dep ⟨C, cs⟩ := ZF.separation_exists_d hZF φ ρ Z
+    obtainₛ C, cs := ⟪x ∈ Z | Wi_union_d[k] (H, x)⟫
     refine ⟨C, fun x => (cs x).trans ?_⟩
-    change (M.mem x Z ∧ φ.denote ρ x) ↔ _
-    rw [show φ.denote ρ x ↔ Wi_union_d k H x from readₛ wi_union_sat_l hZF.1 k ..]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain_dep ⟨i, s, T, Q, G, P, hs, pack, hx⟩ := h
     have owned := pack.mem_l zt (zt D hD s (hist.function.bound_l hs).2)
@@ -390,7 +386,7 @@ noncomputable def Wi_success_tree_d (hZF : M.Models ZF) (ω α t B Q G : M.Domai
 
 variable (hZF : M.Models ZF)
 
-theorem Wi_success_tree_d.to_success_d {ω α t B Q G : M.Domain}
+theoremₛ Wi_success_tree_d.to_success_d {ω α t B Q G}
     (h : Wi_success_tree_d hZF ω α t B Q G) : Wi_success_d hZF ω α t B Q G := by
   obtain_dep ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch, _, limit, _, edge, root⟩ := h
   exact_pack ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch,
@@ -402,8 +398,8 @@ noncomputable def Wi_continuous_tree_d (hZF : M.Models ZF) (ω a A S α H Q' G' 
     ∀ i j, M.mem i α → (It_map_d G' i α j ↔ Rd_entry_d i j F)
 
 
-theorem Wi_continuous_tree_d.to_continuous_d
-    {ω a A S α H Q' G' : M.Domain}
+theoremₛ Wi_continuous_tree_d.to_continuous_d
+    {ω a A S α H Q' G'}
     (h : Wi_continuous_tree_d hZF ω a A S α H Q' G') :
     Wi_continuous_d hZF ω a A S α H Q' G' := by
   obtain_dep ⟨T, Q, G, P, c, N, W, F, state, past, hc, limit, _, _, edges⟩ := h
@@ -419,8 +415,8 @@ noncomputable def Wi_answer_d (hZF : M.Models ZF) (ω a A S o s₀ α H t B s : 
     Wi_past_d H Q G P ∧ ((α = o ∧ B = o ∧ s = s₀) ∨ Wi_success_d hZF ω α t B Q G ∨
       (M.IsLimitOrdinal α ∧ B = o ∧ Wi_continuous_d hZF ω a A S α H Q G))
 
-theorem Wi_answer_tree_d.to_answer_d
-    {ω a A S o s₀ α H t B s : M.Domain}
+theoremₛ Wi_answer_tree_d.to_answer_d
+    {ω a A S o s₀ α H t B s}
     (h : Wi_answer_tree_d hZF ω a A S o s₀ α H t B s) :
     Wi_answer_d hZF ω a A S o s₀ α H t B s := by
   obtain_dep ⟨β, T, Q, G, P, succ, pack, state, past, cases⟩ := h
@@ -432,7 +428,7 @@ theorem Wi_answer_tree_d.to_answer_d
       Or.inr (Or.inr ⟨continuous.1, continuous.2.1, continuous.2.2.to_continuous_d⟩)⟩
 variable (hZF : M.Models ZF)
 
-theorem Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P : M.Domain}
+theoremₛ Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P}
     (hist : Wi_history_d hZF ω a A S α D H) (hα : M.SuccessorOf α ξ) (last : Wi_at_d H ξ T Q G P) :
     Wi_past_d H Q G P := by
   intro i U Q' G' P' hi
@@ -446,16 +442,15 @@ theorem Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P : M.Domain}
     obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := (eq ▸ ps).unique_l pt
     balance [Wi_keep_d.refl_l]
 
-theorem wi_answer_root_l {ω a A S o s₀ α D H t T Q G P : M.Domain}
+theoremₛ wi_answer_root_l {ω a A S o s₀ α D H t T Q G P}
     (ho : ∀ x, ¬ M.mem x o) (hα : M.SuccessorOf α o) (pack : Rd_quad_d s₀ T Q G P)
     (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (hist : Wi_history_d hZF ω a A S o D H) :
     Wi_answer_d hZF ω a A S o s₀ o H t o s₀ :=
   ⟨α, T, Q, G, P, hα, pack, state, fun i _ _ _ _ ⟨_, hs, _⟩ => (ho i (hist.function.bound_l hs).1).elim,
     Or.inl ⟨rfl, rfl, rfl⟩⟩
 
-theorem wi_answer_tree_root_l {ω a A S o s₀ α D H t T Q G P : M.Domain}
-    (ho : ∀ x, ¬ M.mem x o) (hα : M.SuccessorOf α o) (pack : Rd_quad_d s₀ T Q G P)
-    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (hist : Wi_history_d hZF ω a A S o D H) :
+theoremₛ wi_answer_tree_root_l {ω a A S o s₀ α D H t T Q G P}
+    (ho hα pack state) (hist : Wi_history_d hZF ω a A S o D H) :
     Wi_answer_tree_d hZF ω a A S o s₀ o H t o s₀ :=
   ⟨α, T, Q, G, P, hα, pack, state,
     fun i _ _ _ _ ⟨_, hs, _⟩ => (ho i (hist.function.bound_l hs).1).elim,
@@ -465,9 +460,9 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF'" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF')
 
-theorem wi_answer_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T₀ Q₀ G₀ E₀ L₀ : M.Domain}
+theoremₛ wi_answer_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T₀ Q₀ G₀ E₀ L₀}
     (hist : Wi_history_d hZF' ω a A S α D H) (hα : M.SuccessorOf α ξ)
-    (last : Wi_at_d H ξ T Q G P) (hc : Rd_entry_d ξ c Q) (pack : Wi_tree_d t T₀ Q₀ G₀ E₀ L₀)
+    (last) (hc : Rd_entry_d ξ c Q) (pack : Wi_tree_d t T₀ Q₀ G₀ E₀ L₀)
     (nice : It_nice_d hZF' ω c ω T₀ Q₀ G₀ E₀ L₀) (rank : V_d I θ A) (ma : Smem_d I a A S) :
     ∃ B s, Wi_answer_d hZF' ω a A S o s₀ α H t B s := by
   obtain_dep ⟨α', hα', state⟩ := hist.at_l hZF' last
@@ -483,10 +478,10 @@ theorem wi_answer_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T₀ Q�
 
 /-! 后继应答的强证书出口。它与旧 `Wi_success_d` 共享同一 producer，
 只额外保留返回树枝、`L↔T` 运输和极限良基性。 -/
-theorem wi_success_tree_successor_l {ω a A S α D H ξ T Q G P θ c t T₀ Q₀ G₀ E₀ L₀ : M.Domain}
+theoremₛ wi_success_tree_successor_l {ω a A S α D H ξ T Q G P θ c t T₀ Q₀ G₀ E₀ L₀}
     (hist : Wi_history_d hZF' ω a A S α D H) (hα : M.SuccessorOf α ξ)
-    (last : Wi_at_d H ξ T Q G P) (hc : Rd_entry_d ξ c Q) (pack : Wi_tree_d t T₀ Q₀ G₀ E₀ L₀)
-    (nice : It_nice_d hZF' ω c ω T₀ Q₀ G₀ E₀ L₀) (rank : V_d I θ A) (ma : Smem_d I a A S) :
+    (last hc) (pack : Wi_tree_d t T₀ Q₀ G₀ E₀ L₀)
+    (nice rank ma) :
     ∃ B Q' G', Wi_success_tree_d hZF' ω α t B Q' G' := by
   obtain_dep ⟨α', hα', state⟩ := hist.at_l hZF' last
   have eq := Structure.SuccessorOf.eq hZF'.1 hα' hα
@@ -497,9 +492,9 @@ theorem wi_success_tree_successor_l {ω a A S α D H ξ T Q G P θ c t T₀ Q₀
     branch, wfBranch, limit, strong, edge, root⟩
 
 /-! 连续极限路径的强证书出口。 -/
-theorem wi_continuous_tree_limit_l {ω a A S α D H : M.Domain}
+theoremₛ wi_continuous_tree_limit_l {ω a A S α D H}
     (hist : Wi_history_d hZF' ω a A S α D H) (limit : M.IsLimitOrdinal α)
-    (count : M.CardinalLessOrEqual I α ω) (ma : Smem_d I a A S) :
+    (count : M.CardinalLessOrEqual I α ω) (ma) :
     ∃ Q' G', Wi_continuous_tree_d hZF' ω a A S α H Q' G' := by
   obtain_dep ⟨T, Q, G, P, state, past⟩ := hist.union_l hZF' limit
   obtain_dep ⟨β, U, Q', G', P', c, N, W, F, σ, next, extension, hc, _, lim, strong,
@@ -507,10 +502,10 @@ theorem wi_continuous_tree_limit_l {ω a A S α D H : M.Domain}
   exact_pack ⟨Q', G', T, Q, G, P, c, N, W, F, state, past, hc, lim, strong,
     wfBranch, edges⟩
 /-! 强应答的两条实际构造出口。 -/
-theorem wi_answer_tree_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T₀ Q₀ G₀ E₀ L₀ : M.Domain}
+theoremₛ wi_answer_tree_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T₀ Q₀ G₀ E₀ L₀}
     (hist : Wi_history_d hZF' ω a A S α D H) (hα : M.SuccessorOf α ξ)
-    (last : Wi_at_d H ξ T Q G P) (hc : Rd_entry_d ξ c Q) (pack : Wi_tree_d t T₀ Q₀ G₀ E₀ L₀)
-    (nice : It_nice_d hZF' ω c ω T₀ Q₀ G₀ E₀ L₀) (rank : V_d I θ A) (ma : Smem_d I a A S) :
+    (last hc) (pack : Wi_tree_d t T₀ Q₀ G₀ E₀ L₀)
+    (nice rank ma) :
     ∃ B s, Wi_answer_tree_d hZF' ω a A S o s₀ α H t B s := by
   obtain_dep ⟨α', hα', state⟩ := hist.at_l hZF' last
   have eq := Structure.SuccessorOf.eq hZF'.1 hα' hα
@@ -524,9 +519,8 @@ theorem wi_answer_tree_successor_l {ω a A S o s₀ α D H ξ T Q G P θ c t T�
     Or.inr (Or.inl ⟨ξ, T₀, Q₀, G₀, E₀, L₀, d, N, W, F, j, hα, pack, hd,
       branch, wfBranch, limit, strong, edge, root⟩)⟩
 
-theorem wi_answer_tree_limit_l {ω a A S o s₀ α D H t : M.Domain}
-    (hist : Wi_history_d hZF' ω a A S α D H) (limit : M.IsLimitOrdinal α)
-    (count : M.CardinalLessOrEqual I α ω) (ma : Smem_d I a A S) :
+theoremₛ wi_answer_tree_limit_l {ω a A S o s₀ α D H t}
+    (hist : Wi_history_d hZF' ω a A S α D H) (limit count ma) :
     ∃ s, Wi_answer_tree_d hZF' ω a A S o s₀ α H t o s := by
   obtain_dep ⟨T, Q, G, P, state, past⟩ := hist.union_l hZF' limit
   obtain_dep ⟨β, U, Q', G', P', c, N, W, F, σ, next, extension, hc, _, lim, strong,
@@ -536,9 +530,8 @@ theorem wi_answer_tree_limit_l {ω a A S o s₀ α D H t : M.Domain}
     fun i V Q₁ G₁ P₁ hi => (past i V Q₁ G₁ P₁ hi).trans_l (extension.keep_l hZF' state),
     Or.inr (Or.inr ⟨limit, rfl, T, Q, G, P, c, N, W, F, state, past, hc, lim,
       strong, wfBranch, edges⟩)⟩
-theorem wi_answer_limit_l {ω a A S o s₀ α D H t : M.Domain}
-    (hist : Wi_history_d hZF' ω a A S α D H) (limit : M.IsLimitOrdinal α)
-    (count : M.CardinalLessOrEqual I α ω) (ma : Smem_d I a A S) :
+theoremₛ wi_answer_limit_l {ω a A S o s₀ α D H t}
+    (hist : Wi_history_d hZF' ω a A S α D H) (limit count ma) :
     ∃ s, Wi_answer_d hZF' ω a A S o s₀ α H t o s := by
   obtain_dep ⟨T, Q, G, P, state, past⟩ := hist.union_l hZF' limit
   obtain_dep ⟨β, U, Q', G', P', c, N, W, F, σ, next, extension, hc, _, lim, _, _, _, edges, _⟩ :=

@@ -19,7 +19,7 @@ noncomputable def entryAt : {context : SortContext ℒ} → Fin context.length �
   | .nil, entry => Fin.elim0 entry
   | .cons .set _, entry => Fin.cases .here (fun previous => .there (entryAt previous)) entry
 
-theorem entryAt_position {context : SortContext ℒ} (entry : Variable context setSort) :
+theoremₛ entryAt_position {context : SortContext ℒ} (entry : Variable context setSort) :
     entryAt entry.position = entry := by
   induction context with
   | nil => cases entry
@@ -35,13 +35,13 @@ noncomputable def parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {context : Sor
   bound entry := (templateEnv args).freeVal (entryAt entry)
   free := fun _ => default
 
-theorem parameter_lookup {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
-    (args : Values ℳ.Carrier context) (default : Carrier ℳ) (entry : Variable context setSort) :
+theoremₛ parameter_lookup {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
+    (args : Values ℳ.Carrier context) (default : Carrier ℳ) (entry) :
     (parameterEnv args default).bound entry.position = (templateEnv args).freeVal entry := by
   simp only [parameterEnv, entryAt_position]
 
-theorem parameter_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext ℒ}
-    (args : Values ℳ.Carrier context) (element default : Carrier ℳ) :
+theoremₛ parameter_cons ..
+    (args) (element default : Carrier ℳ) :
     parameterEnv (.cons element args) default = (parameterEnv args default).push element := by
   unfold parameterEnv _root_.YesMetaZFC.SetTheory.Env.push
   rw [_root_.YesMetaZFC.SetTheory.Env.mk.injEq]
@@ -55,9 +55,9 @@ noncomputable def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (
   code := Project.FromFirstOrder.translate (b := []) (f := setSort :: parameters)
     (d := parameters.length + 1) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
 
-theorem schema_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ schema_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
-    (args : Values ℳ.Carrier parameters) (element default : Carrier ℳ) :
+    (args : Values ℳ.Carrier parameters) (element default) :
     (schema body).denote (parameterEnv args default) element ↔
       body.satisfies (templateEnv (.cons element args)) := by
   change ClosedFormula.denote (M := Project.FirstOrderSemantics.reduct ℳ) (schema body).code ((parameterEnv args default).push element).bound ↔ _
@@ -66,9 +66,8 @@ theorem schema_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models 
     (fun entry => nomatch entry) (parameter_lookup (.cons element args) default)
 
 /-- 任意纯正文的分离存在性，参数仍用当前核的值列传入。 -/
-theorem exists_subset {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
-    (args : Values ℳ.Carrier parameters) (ambient : Carrier ℳ) :
+theoremₛ exists_subset {ℳ} (hℳ)
+    {parameters} (body args) (ambient : Carrier ℳ) :
     ∃ output, ∀ element, membership ℳ element output ↔
       membership ℳ element ambient ∧ body.satisfies (templateEnv (.cons element args)) := by
   obtain ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d
@@ -77,9 +76,8 @@ theorem exists_subset {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models �
     (and_congr Iff.rfl (schema_correct hℳ body args element ambient))⟩
 
 /-- 成员条件一旦具有集合母集，就给出实际纯图及任意参数的唯一输出。 -/
-theorem bounded_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
-    (args : Values ℳ.Carrier parameters) (ambient : Carrier ℳ)
+theoremₛ bounded_functional {ℳ} (hℳ)
+    {parameters} (body args ambient)
     (hBound : ∀ element, body.satisfies (templateEnv (.cons element args)) → membership ℳ element ambient) :
     ∃ output, (PureFunctionDefinitions.comprehension body).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (PureFunctionDefinitions.comprehension body).satisfies (templateEnv (.cons other args)) → other = output := by

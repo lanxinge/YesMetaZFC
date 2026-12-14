@@ -14,8 +14,8 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem expr_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
-    {values : Fin n → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩)) (expr : ObjectHorn.Expr n) :
+theoremₛ expr_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n}
+    {values} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩)) (expr : ObjectHorn.Expr n) :
     mem 𝒩 (exprValue 𝒩 values expr) (w 𝒩) := by
   induction expr with
   | literal number => balance [PureSourceCoding.numeral_natural]
@@ -23,8 +23,7 @@ theorem expr_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
   | succ body ih => exact (omega_closed h𝒩).2 _ ih
   | pair left right ihLeft ihRight => exact (PureSourceCoding.pairing_spec h𝒩 ihLeft ihRight).1
 
-theorem expr_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
-    {values : Fin n → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩)) (expr : ObjectHorn.Expr n) :
+theoremₛ expr_agrees (h𝒩) .. (hValues expr) :
     exprValue 𝒩 values expr = exprValue (canonical h𝒩) values expr := by
   induction expr with
   | literal number => balance [numeral_agrees]
@@ -36,7 +35,7 @@ theorem expr_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
     rw [PureSourceCoding.pairing_agrees h𝒩 (expr_natural h𝒩 hValues left) (expr_natural h𝒩 hValues right), ihLeft, ihRight]
     rfl
 
-theorem rule_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (rule : ObjectHorn.Rule)
+theoremₛ rule_agrees (h𝒩) (rule : ObjectHorn.Rule)
     {row : 𝒩.Carrier .set} (hRow : mem 𝒩 row (w 𝒩)) (trace : 𝒩.Carrier .set) :
     rule.template.body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
       rule.template.body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env (canonical h𝒩) [] [.set,.set]) := by
@@ -52,15 +51,15 @@ theorem rule_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (rule : Ob
   simp only [expr_agrees h𝒩 hNatural]
   rfl
 
-theorem step_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (rules : List ObjectHorn.Rule)
-    {row : 𝒩.Carrier .set} (hRow : mem 𝒩 row (w 𝒩)) (trace : 𝒩.Carrier .set) :
+theoremₛ step_agrees (h𝒩) (rules : List ObjectHorn.Rule)
+    .. (hRow trace) :
     (ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
       (ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env (canonical h𝒩) [] [.set,.set]) := by
   rw [step_satisfies, step_satisfies]
   exact exists_congr (fun rule => and_congr Iff.rfl (rule_agrees h𝒩 rule hRow trace))
 
 /-- 任意固定规则表的整个对象轨迹图保持，包括非标准轨迹。 -/
-theorem condition_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (rules : List ObjectHorn.Rule)
+theoremₛ condition_agrees (h𝒩 rules)
     {bound free : SetContext} (env : Env 𝒩 bound free) (other : Env (canonical h𝒩) bound free)
     (root : SetTerm bound free) (hRoot : root.eval env = root.eval other) :
     (ObjectHorn.condition rules root).satisfies env ↔ (ObjectHorn.condition rules root).satisfies other := by
@@ -73,16 +72,16 @@ noncomputable def UnaryAgreement (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
     (condition.body.satisfies (templateEnv (.cons row .nil) : Env 𝒩 [] [.set]) ↔
       condition.body.satisfies (templateEnv (.cons row .nil) : Env (canonical h𝒩) [] [.set]))
 
-theorem horn_localTest {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ horn_localTest {T} (h𝒩)
     (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (rules : List ObjectHorn.Rule) (rank : Nat → Nat) (descending : ObjectHorn.Descending rules rank) :
+    (rules) (rank : Nat → Nat) (descending : ObjectHorn.Descending rules rank) :
     UnaryAgreement h𝒩 (ObjectHorn.localTest C S hPower hInfinity rules rank descending).condition := by
   intro row _
   balance [condition_agrees, Eq.refl]
 
-theorem local_rule_agrees {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ local_rule_agrees {T} (h𝒩)
     (rule : ObjectLocalDecision.Rule T)
     (hQueries : ∀ query ∈ rule.queries, UnaryAgreement h𝒩 query.1.condition) :
     UnaryAgreement h𝒩 rule.template := by
@@ -103,8 +102,7 @@ theorem local_rule_agrees {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_
     rw [← expr_agrees h𝒩 hNatural query.2]
     balance [hQueries, expr_natural]
 
-theorem localTest {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (C : CertificateCore T) (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
+theoremₛ localTest .. (h𝒩 C) (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (rules : List (ObjectLocalDecision.Rule T))
     (hQueries : ∀ rule ∈ rules, ∀ query ∈ rule.queries, UnaryAgreement h𝒩 query.1.condition) :
     UnaryAgreement h𝒩 (ObjectLocalDecision.localTest C hSuccessor rules).condition := by

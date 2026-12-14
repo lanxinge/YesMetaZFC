@@ -13,8 +13,8 @@ local_alias "N" => InnerModel.Relative.lr_model_l Z
 local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- 原档案已逐行传递时，C3 的坍塌行与原行相同，并且参数迹沿原根腿运输。 -/
-theorem Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D R g : M.Domain}
-    {v : Fin 29 → M.Domain}
+theoremₛ Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D R g}
+    {v}
     (P : Co_prepared_q_d CM ω Ω A z X p a x v)
     (hw : M.IsOmega ω) (bounded : ∀ t, M.mem t α → t = Ω ∨ M.mem t Ω)
     (hist : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T Q G H)
@@ -43,12 +43,12 @@ theorem Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D R g
   exact ⟨A',hAD,gg ▸ same.symm ▸ au,trace,truth⟩
 
 /-- 保存档案的末行读取 C3。根条件可换成已在同一载体与理想上构造的新参数条件。 -/
-theorem Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s : M.Domain} {v : Fin 29 → M.Domain}
+theoremₛ Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s} {v}
     (Q : Co_prepared_q_d CM ω Ω A z X p a x v)
     (P : Co_pmax_condition_d Z ω Ω z q) (S : Co_pmax_condition_d Z ω Ω z s)
     (sameD : P.D = Q.D) (sameJ : P.J.val = Q.J.val)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    {t : Fin 19 → M.Domain} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val s t) :
+    (wf : WellFounded M.mem) (hw) (hΩ : M.IsHartogsNumber I Ω ω)
+    {t} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val s t) :
     M.TransitiveSet (t 12) ∧ Smem_d I (t 11) (t 12) (t 13) ∧
     Smap_d I ω Q.c (t 11) Q.D (t 12) (t 14) ∧ Rd_entry_d Q.k.val S.k.val (t 14) ∧
     ∃ A', Rd_entry_d Q.A₀ A' (t 14) ∧
@@ -72,9 +72,8 @@ theorem Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s : M.Domain} {v
     sameK ▸ κg,A',aa,elem⟩
 
 /-- 将同一 C3 证书应用到原根处的真实恒等历史。 -/
-theorem Co_prepared_q_d.root_hc_l {ω Ω A z X p a x : M.Domain} {v : Fin 29 → M.Domain}
-    (P : Co_prepared_q_d CM ω Ω A z X p a x v)
-    (hw : M.IsOmega ω) (zΩ : M.mem z Ω) (zero : ∀ x, ¬ M.mem x z) :
+theoremₛ Co_prepared_q_d.root_hc_l {ω Ω A z X p a x} {v}
+    (P hw) (zΩ : M.mem z Ω) (zero : ∀ x, ¬ M.mem x z) :
     ∀ n (φ : Kh_form_m n) (w : Fin n → M.Domain), (∀ i, Kh_counted_in_d P.D ω (w i)) →
       (Kh_truth_d P.A₀ (Kh_counted_in_d P.D ω) φ w ↔ Kh_truth_d A (Hmem_d I Ω) φ w) := by
   obtain_dep ⟨o,α,T,Q,G,H,u,empty,len,diag,lin,first,steps,limits,leg,_,_,filters⟩ :=
@@ -92,10 +91,9 @@ theorem Co_prepared_q_d.root_hc_l {ω Ω A z X p a x : M.Domain} {v : Fin 29 →
   exact pars ▸ truth
 
 /-- 由同一个原 L(ℝ) 偏序中的任意真实名字取得决定表，并在任意根以下准备逐位正确的条件。 -/
-theorem co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z : M.Domain}
-    {w k z₀ B R t : (N).Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
+theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
+    {w k z₀ B R t}
+    (wf hw zero hΩ) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
     (ew : w.val = ω) (ek : k.val = Ω) (ez : z₀.val = z) (ord : Co_pmax_poset_d W w k z₀ B R)
@@ -133,7 +131,7 @@ theorem co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   have kEq : k' = k := Subtype.ext (ek'.trans ek.symm)
   subst w' k'
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
-  obtain_dep ⟨id,iw⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, iw := ⟪idₛ(ω)⟫ using I
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,iw.1⟩ hΩ
   obtain_dep ⟨H',hc⟩ := ZF.h_exists_l I Z reg.isCardinal
   have cover x (hx : Hmem_d I (e k) x) : ∃ a, e a = x := ((agree x).mp (ek ▸ hx)).imp fun _ h => h.1

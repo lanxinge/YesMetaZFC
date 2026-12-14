@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_extend_congr_l (h : M.Models KP) {A B U V Y : M.Domain}
+theoremₛ ra_extend_congr_l (h : M.Models KP) {A B U V Y}
     (same : ∀ x, M.mem x U → ∀ t, M.mem t x → (M.mem t A ↔ M.mem t B)) :
     Ra_extend_d A U V Y ↔ Ra_extend_d B U V Y := by
   rw [ra_extend_iff_l h, ra_extend_iff_l h]
@@ -21,13 +21,13 @@ theorem ra_extend_congr_l (h : M.Models KP) {A B U V Y : M.Domain}
   rw [ra_cut_iff_l, ra_cut_iff_l]
   exact forall_congr' fun t => iff_congr Iff.rfl (and_congr_right fun ht => same x hx t ht)
 
-theorem ra_extend_trace_l (h : M.Models KP) {A B U V Y : M.Domain} (hu : M.TransitiveSet U)
+theoremₛ ra_extend_trace_l (h) {A B U V Y} (hu : M.TransitiveSet U)
     (hb : Ra_cut_d A U B) : Ra_extend_d A U V Y ↔ Ra_extend_d B U V Y :=
   ra_extend_congr_l h (fun x hx t ht =>
     (((ra_cut_iff_l.mp hb) t).trans (and_iff_right (hu x hx t ht))).symm)
 
-theorem ra_cut_family_l (h : M.Models KP) {A C U : M.Domain} (hc : Ra_closed_d A C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) :
+theoremₛ ra_cut_family_l (h) {A C U} (hc : Ra_closed_d A C)
+    (hU : M.mem U C) (hu) :
     ∃ P, M.mem P C ∧ ∀ y, M.mem y P ↔ Ra_value_d A U y := by
   obtain ⟨B, hb⟩ := ra_cut_exists_l h A U
   have hBC := hc.2 U hU B hb
@@ -65,8 +65,7 @@ theorem ra_cut_family_l (h : M.Models KP) {A C U : M.Domain} (hc : Ra_closed_d A
   exact ⟨P, hPC, fun y => (hp y).trans (exists_congr fun x => and_congr_right fun hx =>
     (forall_congr' fun z => iff_congr Iff.rfl (fiber hx z)).trans ra_cut_iff_l.symm)⟩
 
-theorem ra_step_closed_l (h : M.Models KP) {A C U Y : M.Domain} (hc : Ra_closed_d A C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) (hy : Ra_step_d A U Y) : M.mem Y C := by
+theoremₛ ra_step_closed_l (h) {A C U Y} (hc hU hu) (hy : Ra_step_d A U Y) : M.mem Y C := by
   obtain ⟨V, hv⟩ := rd_step_exists_l h U
   obtain_dep ⟨P, hpC, hp⟩ := ra_cut_family_l h hc hU hu
   obtain_dep ⟨W, hwC, hw⟩ := hc.1.union_l h (rd_step_closed_l h hc.1 hU hu hv) hpC
@@ -78,7 +77,7 @@ variable (h : M.Models KP) in
 set_predicate Ra_micro_d / ra_micro_m (A X Y) in M using h, h.1 :=
   ⟪∃ S V, KP.succ0_sat_l(S, X) ∧ rd_step_sat_l(S, V) ∧ Ra_extend_d(A, S, V, Y)⟫
 
-theorem ra_micro_iff_l (h : M.Models KP) {A X Y : M.Domain} :
+theoremₛ ra_micro_iff_l (h) {A X Y} :
     Ra_micro_d A X Y ↔ ∃ S, M.SuccessorOf S X ∧ Ra_step_d A S Y := by
   constructor
   · rintro ⟨S, V, hs, hv, hy⟩
@@ -87,39 +86,38 @@ theorem ra_micro_iff_l (h : M.Models KP) {A X Y : M.Domain} :
     obtain ⟨V, hv⟩ := rd_step_exists_l h S
     exact ⟨S, V, hs, hv, (ra_step_iff_l h hv).mpr hy⟩
 
-theorem ra_micro_exists_l (h : M.Models KP) (A X : M.Domain) : ∃ Y, Ra_micro_d A X Y := by
-  obtain ⟨S, hs⟩ := KP.exists_insert h X X
+theoremₛ ra_micro_exists_l (h) (A X : M.Domain) : ∃ Y, Ra_micro_d A X Y := by
+  obtainₛ S, hs := ⟪X ∪ {X}⟫
   obtain ⟨V, hv⟩ := rd_step_exists_l h S
   obtain ⟨Y, hy⟩ := ra_extend_exists_l h A S V
   exact ⟨Y, S, V, fun t => (hs t).trans (or_congr_right
     ⟨fun e => e ▸ (fun _ => Iff.rfl), h.1.eq_of_same_members _ _⟩), hv, hy⟩
 
-theorem ra_micro_unique_l (h : M.Models KP) {A X Y Z : M.Domain}
+theoremₛ ra_micro_unique_l (h) {A X Y Z : M.Domain}
     (hy : Ra_micro_d A X Y) (hz : Ra_micro_d A X Z) : Y = Z := by
   obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
   obtain_dep ⟨T, ht, hz⟩ := (ra_micro_iff_l h).mp hz
   have e := Structure.SuccessorOf.eq h.1 hs ht; subst T
   exact h.1.eq_of_same_members Y Z (fun t => (hy t).trans (hz t).symm)
 
-theorem ra_micro_spec_l (h : M.Models KP) {A X Y : M.Domain} (hy : Ra_micro_d A X Y) :
+theoremₛ ra_micro_spec_l (h) {A X Y} (hy) :
     M.MemberSubset X Y ∧ M.mem X Y := by
   obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
   exact ⟨fun t ht => (hy t).mpr (Or.inl ((hs t).mpr (Or.inl ht))),
     (hy X).mpr (Or.inl hs.predecessor_mem)⟩
 
-theorem ra_succ_trans_l (h : Extensional M) {X S : M.Domain} (hx : M.TransitiveSet X)
+theoremₛ ra_succ_trans_l (h : Extensional M) {X S} (hx : M.TransitiveSet X)
     (hs : M.SuccessorOf S X) : M.TransitiveSet S := by
   intro x hxS t ht
   apply (hs t).mpr; apply Or.inl
   exact ((hs x).mp hxS).elim (fun h => hx x h t ht) (fun e => h.eq_of_same_members x X e ▸ ht)
 
-theorem ra_micro_trans_l (h : M.Models KP) {A X Y : M.Domain} (hx : M.TransitiveSet X)
-    (hy : Ra_micro_d A X Y) : M.TransitiveSet Y := by
+theoremₛ ra_micro_trans_l (h : M.Models KP) {A X Y} (hx hy) : M.TransitiveSet Y := by
   obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
   balance [ra_step_trans_l, ra_succ_trans_l, h.1]
 
-theorem ra_micro_closed_l (h : M.Models KP) {A C X Y : M.Domain} (hc : Ra_closed_d A C)
-    (hX : M.mem X C) (hx : M.TransitiveSet X) (hy : Ra_micro_d A X Y) : M.mem Y C := by
+theoremₛ ra_micro_closed_l (h : M.Models KP) {A C X Y} (hc)
+    (hX : M.mem X C) (hx hy) : M.mem Y C := by
   obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
   balance [ra_step_closed_l, rd_succ_closed_l, ra_succ_trans_l, hc.1, h.1]
 

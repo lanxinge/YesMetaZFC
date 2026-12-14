@@ -19,7 +19,7 @@ structure Dmap_d (P R z Q S w F : M.Domain) : Prop where
   dense : ∀ x, M.mem x Q → x ≠ w → ∃ p y, Entry_d M p y F ∧ Entry_d M y x S
 
 /-- 保持并反映序且像稠密的实际图自动反映相容性。 -/
-theorem dmap_of_order_l {P R z Q S w F : M.Domain} (L : Cond_order_d M Q S w)
+theoremₛ dmap_of_order_l {P R z Q S w F} (L : Cond_order_d M Q S w)
     (total : ∀ p, M.mem p P → p ≠ z → ∃ x, Entry_d M p x F)
     (domain : ∀ p x, Entry_d M p x F → (M.mem p P ∧ p ≠ z) ∧ M.mem x Q ∧ x ≠ w)
     (functional : ∀ p x y, Entry_d M p x F → Entry_d M p y F → x = y)
@@ -34,8 +34,8 @@ theorem dmap_of_order_l {P R z Q S w F : M.Domain} (L : Cond_order_d M Q S w)
   exact ⟨s,⟨hs.1.1,hs.1.2,by balance [Iff.mp, order, L.trans, hs.2.1, hr.1, (domain p x px).2.1, hr.2.2]⟩,
     by balance [Iff.mp, order, L.trans, hs.2.1, hr.1, (domain q y qy).2.1]⟩
 
-theorem Dmap_d.lower_l {P R z Q S w F p x q : M.Domain} (h : Dmap_d P R z Q S w F)
-    (L : Cond_order_d M Q S w) (px : Entry_d M p x F) (qx : Below_d M Q S w q x) :
+theoremₛ Dmap_d.lower_l {P R z Q S w F p x q} (h : Dmap_d P R z Q S w F)
+    (L) (px : Entry_d M p x F) (qx : Below_d M Q S w q x) :
     ∃ s y, Below_d M P R z s p ∧ Entry_d M s y F ∧ Below_d M Q S w y q := by
   obtain_dep ⟨r,v,rv,vq⟩ := h.dense q qx.1 qx.2.1
   have hv := (h.domain r v rv).2

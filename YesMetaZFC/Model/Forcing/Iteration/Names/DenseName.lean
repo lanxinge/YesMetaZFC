@@ -21,7 +21,7 @@ noncomputable def row_dense_env_l (K E V τ : M.Domain) : Env M 4 :=
   (((⟨fun _ => K, fun _ => K⟩ : Env M 1).push E).push V).push τ
 
 /-- 遇到指定稠密集的存在力迫只需 ZF；没有先验名称选择假设。 -/
-theorem row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V E p τ K ν η}
+theoremₛ row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V E p τ K ν η}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y J ↔
@@ -74,19 +74,18 @@ theorem row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V E 
     forces_exists_intro_l h.order hZF.1 hσ (forces_regular_l h.order hZF _ _ hρσ).1 hba.1 hf⟩
 
 /-- 任意阶段间，自动选择进入 E∩N 的商加强名称，原前缀 p 不作加强。 -/
-theorem row_dense_name_l (hZFC : M.Models ZFC) {ω χ H c J d N S α B R e D V E p τ K}
-    (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
+theoremₛ row_dense_name_l (hZFC : M.Models ZFC) {ω χ H c J d N S α B R e D V E p τ K}
+    (hω hχ)
     (hH : H_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) x y J ↔
       M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) c d H J N S)
     (hElem : Selem_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω c d)
-    (hB : M.mem B N) (hR : M.mem R N) (hD : M.mem D N) (hV : M.mem V N) (hE : M.mem E N)
-    (h : Row_stage_d M α B R e) (L : Cond_order_d M D V D)
+    (hB hR hD hV hE h L)
     (k : Row_link_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) α B R D V)
-    (hd : Dense_set_d M D V D E) (hm : Mstr_d M B R B N p)
+    (hd hm)
     (hK : Row_quot_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) α B e D N K)
-    (hτ : Name_d M B τ) (hτK : Mem_force_d M B R B p τ K) :
+    (hτ hτK) :
     ∃ σ ν η, Name_d M B σ ∧ Check_d M e V ν ∧ Check_d M e E η ∧
       Mem_force_d M B R B p σ K ∧ Mem_force_d M B R B p σ η ∧ Rel_force_d M B R B ν p σ τ := by
   let hZF := ZFC.models_zf_l hZFC

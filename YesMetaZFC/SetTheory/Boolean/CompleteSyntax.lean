@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.CompleteHom
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 完备代数及完全同态的原语言公式
 
@@ -14,7 +14,7 @@ set_predicate imp_native_d / imp_m[𝒞] (B R a b c) in M using I satisfies imp_
   ⟪c ∈ B ∧ (∀ d ∈ B, Formula.satisfies_orderedPairMem_iff(d, c, R) ↔
     (∀ m, Meet_d(B, R, d, a, m) → Formula.satisfies_orderedPairMem_iff(m, b, R)))⟫
 
-theorem imp_sat_l {n} (ρ : Env M n) (B R a b c : Term n) :
+theoremₛ imp_sat_l {n} (ρ : Env M n) (B R a b c : Term n) :
     Formula.satisfies ρ (imp_m 𝒞 B R a b c) ↔ Imp_d I (B.eval ρ) (R.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) := by
   simp only [imp_m,Imp_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_forallMem_iff,
     Formula.satisfies_iff_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
@@ -25,7 +25,7 @@ set_predicate bsup_native_d / bsup_m[𝒞] (B R A a) in M using I satisfies bsup
   ⟪a ∈ B ∧ (∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(x, a, R)) ∧
     (∀ b ∈ B, (∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(x, b, R)) → Formula.satisfies_orderedPairMem_iff(a, b, R))⟫
 
-theorem bsup_sat_l {n} (ρ : Env M n) (B R A a : Term n) :
+theoremₛ bsup_sat_l .. (ρ) (B R A a : Term n) :
     Formula.satisfies ρ (bsup_m 𝒞 B R A a) ↔ Bsup_d I (B.eval ρ) (R.eval ρ) (A.eval ρ) (a.eval ρ) := by
   simp only [bsup_m,Bsup_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_orderedPairMem_iff I,
@@ -45,7 +45,7 @@ set_predicate cba_native_d / cba_m[𝒞] (B R z) in M using I satisfies cba_nati
     imp_sat_l(B, R, b, z, c) → Formula.satisfies_extensionalEq_iff_eq(c, a)) ∧
     (∀ A, A ⊆ B → ∃ a, bsup_sat_l(B, R, A, a))⟫
 
-theorem cba_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
+theoremₛ cba_sat_l (hE : Extensional M) .. (ρ) (B R z : Term n) :
     Formula.satisfies ρ (cba_m 𝒞 B R z) ↔ Cba_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
   simp only [cba_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
@@ -76,7 +76,7 @@ set_predicate cbh_native_d / cbh_m[𝒞] (B R z C S w F) in M using I satisfies 
     (∀ d ∈ C, (∀ b ∈ A, ∀ y, Formula.satisfies_orderedPairMem_iff(b, y, F) → Formula.satisfies_orderedPairMem_iff(y, d, S)) →
     Formula.satisfies_orderedPairMem_iff(x, d, S)))⟫
 
-theorem cbh_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z C S w F : Term n) :
+theoremₛ cbh_sat_l (hE) .. (ρ) (B R z C S w F : Term n) :
     Formula.satisfies ρ (cbh_m 𝒞 B R z C S w F) ↔
       Cbh_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (C.eval ρ) (S.eval ρ) (w.eval ρ) (F.eval ρ) := by
   simp only [cbh_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,

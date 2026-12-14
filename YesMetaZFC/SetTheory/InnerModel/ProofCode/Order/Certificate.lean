@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.SetCover
 import YesMetaZFC.SetTheory.InnerModel.Order.Selection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Rule
 /-! # 构造树的字典序规则
@@ -42,13 +42,13 @@ set_predicate Po_step_fields_d / po_step_m (T F h c d) in M satisfies po_step_re
     (∃ a ∈ T, ∃ b ∈ T, ∃ x ∈ T, ∃ y ∈ T, kpair0_sat_l(c, a, x) ∧ kpair0_sat_l(d, b, y) ∧ a ∈ b) ∨
     (⋁ˡ k ∈ rd_menu_l, binary_pred_anchor_l[(po_node_s k).toBinarySchema] (consₛ(h,consₛ(F,constₛ(1,T))), c, d, T))⟫
 
-theorem po_step_delta_l {n} (T F h c d : Term n) : (po_step_m T F h c d).IsDelta0 :=
+theoremₛ po_step_delta_l {n} (T F h c d : Term n) : (po_step_m T F h c d).IsDelta0 :=
   .disj (.existsMem _ (.existsMem _ (.conj (pc_leaf_delta_l ..) (.conj (pc_leaf_delta_l ..) (.mem _ _)))))
     (.disj (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.mem _ _)))))))
       (rd_any_delta_l _ _ (fun k => (po_node_s k).delta0.bind_l _)))
 
-theorem po_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T F h c d : Term n) :
+theoremₛ po_step_sat_l (hE : Extensional M) .. (ρ : Env M n) (T F h c d) :
     Formula.satisfies ρ (po_step_m T F h c d) ↔
       Po_step_d (T.eval ρ) (Pc_read_d (F.eval ρ) (h.eval ρ)) (c.eval ρ) (d.eval ρ) := by
   rw [po_step_read_l hE, Po_step_fields_d, Po_step_d]
@@ -64,7 +64,7 @@ theorem po_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T F h c d : Term 
     rfl
   exact ⟨fun ⟨k, _, hk⟩ => ⟨k, (hs k).mp hk⟩, fun ⟨k, hk⟩ => ⟨k, rd_menu_mem_l k, (hs k).mpr hk⟩⟩
 
-theorem po_step_mono_l {T U : M.Domain} {R S : M.Domain → M.Domain → Prop}
+theoremₛ po_step_mono_l {T U} {R S}
     (ht : M.MemberSubset T U) (hr : ∀ a b, R a b → S a b) {c d} :
     Po_step_d T R c d → Po_step_d U S c d := by
   have leaf {c a} : Pc_leaf_d T c a → Pc_leaf_d U c a := fun ⟨e, he, h⟩ => ⟨e, ht e he, h⟩
@@ -102,11 +102,11 @@ set_predicate Po_cert_fields_d / po_cert_m (F T) in M satisfies po_cert_read_l :
   ⟪Formula.satisfies_isTransitive_iff(T) ∧ F ∈ T ∧ (∀ p ∈ F,
     ∃ h ∈ T, ∃ c ∈ T, ∃ d ∈ T, rd_triple0_sat_l(p, h, c, d) ∧ KP.n0_sat_l(h) ∧ po_step_sat_l(T, F, h, c, d))⟫
 
-theorem po_cert_delta_l {n} (F T : Term n) : (po_cert_m F T).IsDelta0 :=
+theoremₛ po_cert_delta_l {n} (F T : Term n) : (po_cert_m F T).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.forallMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_triple0_delta_l ..) (.conj (KP.n0_delta_l _) (po_step_delta_l ..))))))))
 
-theorem po_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (F T : Term n) :
+theoremₛ po_cert_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (F T) :
     Formula.satisfies ρ (po_cert_m F T) ↔ Po_cert_d (F.eval ρ) (T.eval ρ) := by
   simp only [po_cert_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
@@ -114,7 +114,7 @@ theorem po_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (F T : Term n) :
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.trans, h.graph, h.row⟩⟩
 
-theorem Po_cert_d.at_l {F T h c x : M.Domain} (hf : Po_cert_d F T) (hx : Pc_at_d F h c x) :
+theoremₛ Po_cert_d.at_l {F T h c x} (hf : Po_cert_d F T) (hx : Pc_at_d F h c x) :
     M.mem h T ∧ M.mem c T ∧ M.mem x T ∧ KP.N0_d h ∧ Po_step_d T (Pc_read_d F h) c x := by
   obtain_dep ⟨r, hr, hx⟩ := hx
   obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
@@ -129,7 +129,7 @@ noncomputable def po_rank_s : S1_binary 1 where
       (pc_at_m .newest (.bound 4) (.bound 3) (.bound 2)))
     delta0 := deltaₛ .existsMem _ (.conj (po_cert_delta_l ..) (pc_at_delta_l ..)) }
 
-theorem po_rank_sat_l (hKP : M.Models KP) (ρ : Env M 1) (c x : M.Domain) :
+theoremₛ po_rank_sat_l (hKP) (ρ : Env M 1) (c x : M.Domain) :
     po_rank_s.schema.denote ρ c x ↔ Po_rank_d (ρ.bound 0) c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, po_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, po_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -139,7 +139,7 @@ theorem po_rank_sat_l (hKP : M.Models KP) (ρ : Env M 1) (c x : M.Domain) :
 set_predicate Po_rank_syntax_d / po_rank_m (h c x) in M satisfies po_rank_anchor_read_l :=
   ⟪binary_pred_anchor_l[po_rank_s.schema] (constₛ(1,h), c, x, h)⟫
 
-theorem po_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c x : Term n) :
+theoremₛ po_rank_formula_l (hKP) {n} (ρ) (h c x : Term n) :
     Formula.satisfies ρ (po_rank_m h c x) ↔ Po_rank_d (h.eval ρ) (c.eval ρ) (x.eval ρ) := by
   rw [po_rank_m, binary_pred_sat_l, po_rank_sat_l hKP]
 
@@ -151,7 +151,7 @@ noncomputable def po_lt_s : S1_binary 0 where
       (.conj (po_cert_m .newest (.bound 2)) (pc_at_m .newest (.bound 1) (.bound 4) (.bound 3))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (po_cert_delta_l ..) (pc_at_delta_l ..))) }
 
-theorem po_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c x : M.Domain) :
+theoremₛ po_lt_sat_l (hKP) (ρ : Env M 0) (c x) :
     po_lt_s.schema.denote ρ c x ↔ Po_lt_d c x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, po_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, po_cert_sat_l hKP, pc_at_sat_l hKP.1]
@@ -162,7 +162,7 @@ theorem po_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c x : M.Domain) :
 set_predicate Po_lt_syntax_d / po_lt_m (c x) in M satisfies po_lt_anchor_read_l :=
   ⟪binary_pred_anchor_l[po_lt_s.schema] (rowₛ[], c, x, c)⟫
 
-theorem po_lt_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (c x : Term n) :
+theoremₛ po_lt_formula_l (hKP) {n} (ρ c x) :
     Formula.satisfies ρ (po_lt_m c x) ↔ Po_lt_d (c.eval ρ) (x.eval ρ) := by
   rw [po_lt_m, binary_pred_sat_l, po_lt_sat_l hKP]
 

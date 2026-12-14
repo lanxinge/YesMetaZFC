@@ -26,7 +26,7 @@ private set_predicate Bl_hit_d / bl_hit_m (ω F x) in M using I :=
   ⟪∃ i ∈ ω, ∃ T, Formula.satisfies_orderedPairMem_iff(i, T, F) ∧ x ∈ T⟫
 
 /-- 逐行取共同正交尾部中的完整包，再用递减目标列估计早期误差。 -/
-private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsOmega ω)
+private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsOmega ω)
     (hBF : ∀ A, M.mem A B → Finite_d I ω A)
     (hBD : ∀ A V, M.mem A B → M.mem V B → A ≠ V → ∀ x, M.mem x A → ¬ M.mem x V)
     (hP : M.IsPowerSetOf P ω) (hC : M.IsSetFunctionFromTo I C ω P)
@@ -40,14 +40,12 @@ private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsO
       (∀ i A, M.PairMember I i A Y → Fe_subset_d I ω Q A) ∧
       ∀ e, M.mem e E → Fe_orth_d I ω Q e := by
   let K := ZF.modelsKP Z
-  let φ : BinarySchema 3 := {code := closedₛ (bl_min_pick_m (𝒞 := 𝒞)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push C).push R
-  have read i T : φ.denote ρ i T ↔ Bl_min_pick_d I B C R i T := readₛ bl_min_pick_sat_l I Z.1 _ _ _ _ _ _
   have nat {i T} (h : Bl_pick_d I B C R i T) : M.MemberSubset T ω := by
     obtain ⟨_, _, _, _, _, ht⟩ := h
     exact fun x hx => hnat x ((ht x).mp hx).2.1
-  obtain ⟨F, FF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := P) (by
+  obtainₛ F, FF, hf := ⟪i ∈ ω ↦ T ∈ P | Bl_min_pick_d(B, C, R, i, T)⟫ using I
+  case total =>
     intro i hi
     obtain ⟨T, ht⟩ := packet i hi
     have hn : ¬ M.CardinalLessOrEqual I T i := by
@@ -56,18 +54,15 @@ private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsO
     have hne : ∃ x, M.mem x T := Classical.byContradiction fun h => hn
       (ZF.exists_inclusionInjection Z I (fun x hx => (h ⟨x, hx⟩).elim))
     obtain ⟨x, hx⟩ := hne
-    let θ : UnarySchema 4 := {code := closedₛ (bl_point_m (𝒞 := 𝒞)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-    have sat y : θ.denote (ρ.push i) y ↔ Bl_point_d I B C R i y := readₛ bl_point_sat_l I Z.1 _ _ _ _ _ _
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d Z θ (ρ.push i) ω
-    have hD' y := (hD y).trans (and_congr_right fun _ => sat y)
+    obtainₛ D, hD' := ⟪y ∈ ω | Bl_point_d(B, C, R, i, y)⟫ using I
     obtain ⟨y, hy, hm⟩ := KP.mem_minimal_exists_d K ⟨x, (hD' x).mpr ⟨nat ht x hx, T, ht, hx⟩⟩
     obtain ⟨hyω, S, hs, hyS⟩ := (hD' y).mp hy
-    exact ⟨S, (read i S).mpr ⟨hs, y, hyS, fun z hz he =>
-      hm z ((hD' z).mpr ⟨hω.transitive K y hyω z hz, he⟩) hz⟩⟩) (by
+    exact ⟨S, ⟨hs, y, hyS, fun z hz he =>
+      hm z ((hD' z).mpr ⟨hω.transitive K y hyω z hz, he⟩) hz⟩⟩
+  case unique =>
     intro i _ T U h g
-    obtain ⟨h, x, hx, hm⟩ := (read i T).mp h
-    obtain ⟨g, y, hy, hn⟩ := (read i U).mp g
+    obtain ⟨h, x, hx, hm⟩ := h
+    obtain ⟨g, y, hy, hn⟩ := g
     have eq : x = y := ((hω.isOrdinal K).compare_eq_l Z.1 (nat h x hx) (nat g y hy)).elim id
       (fun h' => (h'.elim (fun hxy => hn x hxy ⟨T, h, hx⟩) (fun hyx => hm y hyx ⟨U, g, hy⟩)).elim)
     subst y
@@ -78,14 +73,10 @@ private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsO
     have e : V = V' := Classical.byContradiction (fun h =>
       hBD V V' hv hv' h x ((ht x).mp hx).2.2 ((hu x).mp hy).2.2)
     subst V'
-    exact Z.1.eq_of_same_members T U (fun z => (ht z).trans (hu z).symm))
-    (fun i T _ h => (hP T).mpr (nat ((read i T).mp h).1))
-  have pick i T (h : M.PairMember I i T F) := ((read i T).mp ((hf i T).mp h).2).1
-  let ψ : UnarySchema 2 := {code := closedₛ (bl_hit_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let η := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F
-  obtain ⟨Q, hQ⟩ := ZF.separation_exists_d Z ψ η R
-  have spec x : M.mem x Q ↔ M.mem x R ∧ Bl_hit_d I ω F x :=
-    (hQ x).trans (and_congr_right fun _ => by exact readₛ bl_hit_sat_l I _ _ _ _)
+    exact Z.1.eq_of_same_members T U (fun z => (ht z).trans (hu z).symm)
+  case bound => exact fun i T _ h => (hP T).mpr (nat h.1)
+  have pick i T (h : M.PairMember I i T F) := (((hf i T).mp h).2).1
+  obtainₛ Q, spec := ⟪x ∈ R | Bl_hit_d(ω, F, x)⟫ using I
   have hit_sub T i (hi : M.mem i ω) (hit : M.PairMember I i T F) : M.MemberSubset T Q := by
     obtain ⟨_, _, _, _, _, ht⟩ := pick i T hit
     exact fun x hx => (spec x).mpr ⟨((ht x).mp hx).2.1, i, hi, T, hit, hx⟩
@@ -99,7 +90,7 @@ private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsO
     obtain ⟨T, _, ht⟩ := FF.2.2 n hn
     obtain ⟨_, V, _, hv, hnT, hs⟩ := pick n T ht
     obtain ⟨D, hD, d, hd⟩ := h V hv
-    obtain ⟨e, he⟩ := ZF.exists_inclusionInjection Z I (fun x hx =>
+    obtainₛ e, he := ⟪T ↪ D⟫ using I via (fun x hx =>
       (hD x).mpr ⟨by balance [hit_sub] , ((hs x).mp hx).2.2⟩)
     balance [hnT, ZF.exists_compositionInjection]
   · intro n A hnA
@@ -125,10 +116,7 @@ private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsO
     exact ⟨D, hD, fun x hx => hd x ((spec x).mp hx).1⟩
 
 /-- 递减的块宽正集若逐行正交，则有块宽正的共同正交伪交。 -/
-theorem bl_diag_extract_l (Z : M.Models ZF) {ω W B P N C E κ a} (hω : M.IsOmega ω)
-    (hBF : ∀ A, M.mem A B → Finite_d I ω A)
-    (hBD : ∀ A V, M.mem A B → M.mem V B → A ≠ V → ∀ x, M.mem x A → ¬ M.mem x V)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hC : M.IsSetFunctionFromTo I C ω P)
+theoremₛ bl_diag_extract_l (Z) {ω W B P N C E κ a} (hω hBF hBD hP) (hN : M.IsFunctionSpace I N ω ω) (hC)
     (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ) (hE : M.CardinalLessOrEqual I E a)
     (hpos : ∀ i A, M.PairMember I i A C → M.MemberSubset A W ∧ ¬ Bl_width_d I ω B A)
     (hdec : ∀ i j A A', M.mem i j → M.PairMember I i A C → M.PairMember I j A' C → M.MemberSubset A' A)
@@ -141,8 +129,8 @@ theorem bl_diag_extract_l (Z : M.Models ZF) {ω W B P N C E κ a} (hω : M.IsOme
   obtain ⟨J, hJ, hw, hfin⟩ := bl_width_ideal_l I Z hω W B
   have packet i (hi : M.mem i ω) : ∃ T, Bl_pick_d I B C R i T := by
     obtain ⟨A, _, hiA⟩ := hC.2.2 i hi
-    obtain ⟨D, hD⟩ := KP.difference_exists_d K R A
-    obtain ⟨Y, hY⟩ := KP.intersection_exists_d K A R
+    obtainₛ D, hD := ⟪z ∈ A | z ∉ R⟫
+    obtainₛ Y, hY := ⟪z ∈ A | z ∈ R⟫
     obtain ⟨hAW, hp⟩ := hpos i A hiA
     have hDJ := hfin D (fun x hx => hAW x ((hD x).mp hx).1) ((fe_subset_iff_diff_l I Z hD).mp (hr i A hiA))
     have hy : ¬ Bl_bound_d I B Y i := by
@@ -158,7 +146,7 @@ theorem bl_diag_extract_l (Z : M.Models ZF) {ω W B P N C E κ a} (hω : M.IsOme
     have hex : ∃ V T, M.mem V B ∧ ¬ M.CardinalLessOrEqual I T i ∧
         (∀ x, M.mem x T ↔ M.mem x Y ∧ M.mem x V) := Classical.byContradiction fun h =>
       hy (fun V hv => by
-        obtain ⟨T, hT⟩ := KP.intersection_exists_d K Y V
+        obtainₛ T, hT := ⟪z ∈ Y | z ∈ V⟫
         exact ⟨T, hT, Classical.byContradiction (fun ht => h ⟨V, T, hv, ht, hT⟩)⟩)
     obtain ⟨V, T, hv, ht, hT⟩ := hex
     exact ⟨T, A, V, hiA, hv, ht, fun x => (hT x).trans ((and_congr_left fun _ => hY x).trans and_assoc)⟩
@@ -167,16 +155,9 @@ theorem bl_diag_extract_l (Z : M.Models ZF) {ω W B P N C E κ a} (hω : M.IsOme
     (fun i A hiA => (hpos i A hiA).1) hdec (fun x hx => ((hR x).mp hx).1) ho packet
 
 /-- 每行只需足够大的有限包；在共同截断以后仍选取整包。 -/
-theorem bl_diag_packets_l (Z : M.Models ZF) {ω W B P N C Y E κ a} (hω : M.IsOmega ω)
-    (hBF : ∀ A, M.mem A B → Finite_d I ω A)
-    (hBD : ∀ A V, M.mem A B → M.mem V B → A ≠ V → ∀ x, M.mem x A → ¬ M.mem x V)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
-    (hC : M.IsSetFunctionFromTo I C ω P) (hY : M.IsSetFunctionFromTo I Y ω P)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ) (hE : M.CardinalLessOrEqual I E a)
-    (sub : ∀ i X A, M.PairMember I i X C → M.PairMember I i A Y → M.MemberSubset X A)
-    (hw : ∀ i A, M.PairMember I i A Y → M.MemberSubset A W)
+theoremₛ bl_diag_packets_l (Z) .. (hω hBF hBD hP hN hC hY hb hκ ha hE sub hw)
     (hdec : ∀ i j A A', M.mem i j → M.PairMember I i A Y → M.PairMember I j A' Y → M.MemberSubset A' A)
-    (horth : ∀ e, M.mem e E → ∀ i A, M.PairMember I i A C → Fe_orth_d I ω A e)
+    (horth)
     (large : ∀ i A, M.PairMember I i A C → ∀ b, M.mem b ω →
       ∃ V T, M.mem V B ∧ ¬ M.CardinalLessOrEqual I T i ∧
         ∀ x, M.mem x T → M.mem x A ∧ M.mem x V ∧ ¬ M.mem x b) :
@@ -190,11 +171,11 @@ theorem bl_diag_packets_l (Z : M.Models ZF) {ω W B P N C Y E κ a} (hω : M.IsO
   obtain ⟨A, hA, hiA⟩ := hC.2.2 i hi
   obtain ⟨b, hb, tail⟩ := (fe_subset_tail_l I Z hω ((hP A).mp hA)).mp (hr i A hiA)
   obtain ⟨V, T, hV, hsize, hT⟩ := large i A hiA b hb
-  obtain ⟨S, hS⟩ := KP.intersection_exists_d K A R
-  obtain ⟨U, hU⟩ := KP.intersection_exists_d K S V
+  obtainₛ S, hS := ⟪z ∈ A | z ∈ R⟫
+  obtainₛ U, hU := ⟪z ∈ S | z ∈ V⟫
   have hu x : M.mem x U ↔ M.mem x A ∧ M.mem x R ∧ M.mem x V :=
     ((hU x).trans (and_congr_left fun _ => hS x)).trans and_assoc
-  obtain ⟨_, hTU⟩ := ZF.exists_inclusionInjection Z I (fun x hx => by
+  obtainₛ _, hTU := ⟪T ↪ U⟫ using I via (fun x hx => by
     obtain ⟨hxa, hxv, hxb⟩ := hT x hx
     exact (hu x).mpr ⟨hxa, tail x hxa hxb, hxv⟩)
   exact ⟨U, A, V, hiA, hV, fun ⟨_, h⟩ => hsize (ZF.exists_compositionInjection Z I hTU h), hu⟩

@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- κ 长实际历史末行中的 κ 值函数，在充分晚的旧临界点处，
     其值严格小于紧接阶段的临界点。回拉用原极限腿，取值用原尾嵌入。 -/
-theorem cl_history_value_l {ω z c X R κ J P α T N G H l d Y S h q : M.Domain}
+theoremₛ cl_history_value_l {ω z c X R κ J P α T N G H l d Y S h q}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (root : Co_row_d Z ω c X R κ J P) (a : Co_trans_history_d Z ω z c κ J α T N G H)
     (lα : M.mem l α) (lim : M.IsLimitOrdinal l) (ld : Rd_entry_d l d N)

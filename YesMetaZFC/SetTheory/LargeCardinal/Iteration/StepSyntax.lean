@@ -47,7 +47,7 @@ noncomputable def It_extension_d (α ξ k T Q G E β U Q' G' E' : M.Domain) : Pr
   (∀ i a, i ≠ ξ → (Rd_entry_d i a E' ↔ Rd_entry_d i a E))
 
 /-- 每个已有操作只有原树定义中的空操作或真实扩展器两种情形。 -/
-theorem It_tree_d.move_cases_l (hZF : M.Models ZF) {ω c α T Q G E i p : M.Domain}
+theoremₛ It_tree_d.move_cases_l (hZF : M.Models ZF) {ω c α T Q G E i p}
     (tree : It_tree_d hZF ω c α T Q G E) (hp : Rd_entry_d i p E) :
     (∀ x, ¬ M.mem x p) ∨ ∃ κ ρ F, It_payload_d p κ ρ F := by
   obtain_dep ⟨j, hj, succ⟩ := (tree.move_domain i).mp ⟨p, hp⟩
@@ -62,12 +62,12 @@ variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 /-- 操作列添加一项，已有图条目精确保留。 -/
-theorem it_move_push_l {E ξ p : M.Domain} (hf : M.IsSetFunction I E)
+theoremₛ it_move_push_l {E ξ p} (hf : M.IsSetFunction I E)
     (fresh : ∀ x, ¬ Rd_entry_d ξ x E) : ∃ E', M.IsSetFunction I E' ∧
       ∀ i x, Rd_entry_d i x E' ↔ Rd_entry_d i x E ∨ i = ξ ∧ x = p := by
   obtain_dep ⟨r, hr⟩ := (I).total ξ p
-  obtain_dep ⟨B, hb⟩ := KP.exists_singleton hKP r
-  obtain_dep ⟨E', he⟩ := KP.exists_unionOfTwo hKP E B
+  obtainₛ B, hb := ⟪{r}⟫
+  obtainₛ E', he := ⟪E ∪ B⟫
   have read i x : Rd_entry_d i x E' ↔ Rd_entry_d i x E ∨ i = ξ ∧ x = p := by
     constructor
     · rintro ⟨s, hs, hsE⟩
@@ -102,7 +102,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_countable_l {ω α c₀ T Q G E X₀ R₀ : M.Domain}
+theoremₛ it_countable_l {ω α c₀ T Q G E X₀ R₀}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (short : M.MemberSubset α ω)
     (mx : Smdl_d I c₀ X₀ R₀) (cx : M.CardinalLessOrEqual I X₀ ω) :
     ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω := by
@@ -164,7 +164,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_diagram_pull_l {ω B R b K U S u J C V π T Q G T' Q' G' : M.Domain}
+theoremₛ it_diagram_pull_l {ω B R b K U S u J C V π T Q G T' Q' G'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hC : M.mem C B) (ct : M.TransitiveSet C) (vt : M.TransitiveSet V)
@@ -261,7 +261,7 @@ variable {M : Structure.{u}}
 set_predicate It_image_d / it_image_m (G i δ y) in M :=
   ⟪∃ f, It_map_d(G, i, δ, f) ∧ ∃ x, jf_entry(x, y, f)⟫
 
-theorem it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ : M.Domain}
+theoremₛ it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (hδ : M.mem δ α) (cover : It_limit_d T Q G δ) :
     ∃ c Y V J L A p B R e, Rd_entry_d δ c Q ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c Y V ∧
       Di_system_d J L A p B R ∧ Di_limit_d A p B R e Y V ∧
@@ -271,15 +271,9 @@ theorem it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ : M.Domain}
       (∀ a i y, Rd_entry_d a i p → Rd_entry_d a y e → KPair_d M a i y) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, Y, V, hc, model⟩ := h.model_l hZF hδ
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨J, js⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases δ (fun _ => T), fun _ => δ⟩ δ
-  have index i : M.mem i J ↔ M.mem i δ ∧ Rd_entry_d i δ T :=
-    (js i).trans (and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 ..)
+  obtainₛ J, index := ⟪i ∈ δ | Rd_entry_d(i, δ, T)⟫
   have inside i (hi : M.mem i J) := h.order.ordinal.transitive δ hδ i ((index i).mp hi).1
-  let ψ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
-  obtain_dep ⟨L, _, ls⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ⟨fun _ => T, fun _ => T⟩ J
-  have order i j : Rd_entry_d i j L ↔ M.mem i J ∧ M.mem j J ∧ Rd_entry_d i j T :=
-    (ls i j).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 ..)
+  obtainₛ L, _rel, order := ⟪i, j ∈ J | Rd_entry_d(i, j, T)⟫ using I
   have directed : Di_order_d J L := ⟨fun i hi => (order i i).mpr ⟨hi, hi, h.order.refl i (inside i hi)⟩,
     fun i j k hij hjk => (order i k).mpr ⟨((order i j).mp hij).1, ((order j k).mp hjk).2.1,
       h.order.trans i j k ((order i j).mp hij).2.2 ((order j k).mp hjk).2.2⟩,
@@ -300,53 +294,43 @@ theorem it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ : M.Domain}
     obtain_dep ⟨z, hz, hxz⟩ := gg.1.1.2.2 x (ff.1.1.input_mem_of_pairMember hxy)
     obtain_dep ⟨y', _, hzy⟩ := kk.1.1.2.2 z hz
     exact ⟨k, hk, z, ff.1.1.1.2 x y' y (h.comp i j δ g k f hg hk hf x z y' hxz hzy) hxy ▸ hzy⟩
-  obtain_dep ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I J Y
-  let ρ : Env M 4 := ⟨Fin.cases J (Fin.cases Y (Fin.cases G (fun _ => δ))), fun _ => δ⟩
-  let θ : UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair_m (.bound 2) (.bound 1) .newest) (it_image_m (.bound 5) (.bound 1) (.bound 6) .newest))) }
-  obtain_dep ⟨A, as⟩ := ZF.separation_exists_d hZF θ ρ D
+  obtainₛ D, hd := ⟪J × Y⟫ using I
+  obtainₛ A, as := ⟪a ∈ D | ∃ i ∈ J, ∃ y ∈ Y, KPair_d(a, i, y) ∧ It_image_d(G, i, δ, y)⟫
   have nodes a : M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ y, M.mem y Y ∧ KPair_d M a i y ∧ It_image_d G i δ y := by
-    have sat : θ.denote ρ a ↔ ∃ i, M.mem i J ∧ ∃ y, M.mem y Y ∧ KPair_d M a i y ∧ It_image_d G i δ y := by
-      simp only [θ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-        kpair_sat_l M hZF.1, it_image_sat_l hZF.1]; rfl
-    exact (as a).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
-      fun ⟨i, hi, y, hy, hp, image⟩ => ⟨(hd a).mpr ⟨i, hi, y, hy, hp⟩, i, hi, y, hy, hp, image⟩⟩)
-  let first : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
-  let second : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) .newest (.bound 1)) }
-  let η : Env M 0 := ⟨Fin.elim0, fun _ => Y⟩
-  have fval a i : first.denote η a i ↔ ∃ y, KPair_d M a i y := by
-    simp only [first, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
-  have sval a y : second.denote η a y ↔ ∃ i, KPair_d M a i y := by
-    simp only [second, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
-  obtain_dep ⟨p, hp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I first η (source := A) (target := J)
-    (fun a ha => by obtain_dep ⟨i, _, y, _, pair, _⟩ := (nodes a).mp ha; exact ⟨i, (fval a i).mpr ⟨y, pair⟩⟩)
-    (fun a _ i j hi hj => by
-      obtain_dep ⟨x, hx⟩ := (fval a i).mp hi
-      obtain_dep ⟨y, hy⟩ := (fval a j).mp hj
-      exact (kpair_injective_l M hx hy).1)
-    (fun a i ha hi => by
-      obtain_dep ⟨j, hj, y, _, pair, _⟩ := (nodes a).mp ha
-      obtain_dep ⟨x, pair'⟩ := (fval a i).mp hi
-      exact (kpair_injective_l M pair pair').1 ▸ hj)
-  obtain_dep ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I second η (source := A) (target := Y)
-    (fun a ha => by obtain_dep ⟨i, _, y, _, pair, _⟩ := (nodes a).mp ha; exact ⟨y, (sval a y).mpr ⟨i, pair⟩⟩)
-    (fun a _ x y hx hy => by
-      obtain_dep ⟨i, hi⟩ := (sval a x).mp hx
-      obtain_dep ⟨j, hj⟩ := (sval a y).mp hy
-      exact (kpair_injective_l M hi hj).2)
-    (fun a y ha hy => by
-      obtain_dep ⟨i, _, x, hx, pair, _⟩ := (nodes a).mp ha
-      obtain_dep ⟨j, pair'⟩ := (sval a y).mp hy
-      exact (kpair_injective_l M pair pair').2 ▸ hx)
+    exact (as a).trans ⟨And.right,
+      fun ⟨i, hi, y, hy, hp, image⟩ => ⟨(hd a).mpr ⟨i, hi, y, hy, hp⟩, i, hi, y, hy, hp, image⟩⟩
+  obtainₛ p, hp, ps := ⟪a ∈ A ↦ i ∈ J | ∃ y, KPair_d(a, i, y)⟫ using I
+  case total => exact fun a ha => by obtain_dep ⟨i, _, y, _, pair, _⟩ := (nodes a).mp ha; exact ⟨i, ⟨y, pair⟩⟩
+  case unique =>
+    intro a _ i j hi hj
+    obtain_dep ⟨x, hx⟩ := hi
+    obtain_dep ⟨y, hy⟩ := hj
+    exact (kpair_injective_l M hx hy).1
+  case bound =>
+    intro a i ha hi
+    obtain_dep ⟨j, hj, y, _, pair, _⟩ := (nodes a).mp ha
+    obtain_dep ⟨x, pair'⟩ := hi
+    exact (kpair_injective_l M pair pair').1 ▸ hj
+  obtainₛ e, he, es := ⟪a ∈ A ↦ y ∈ Y | ∃ i, KPair_d(a, i, y)⟫ using I
+  case total => exact fun a ha => by obtain_dep ⟨i, _, y, _, pair, _⟩ := (nodes a).mp ha; exact ⟨y, ⟨i, pair⟩⟩
+  case unique =>
+    intro a _ x y hx hy
+    obtain_dep ⟨i, hi⟩ := hx
+    obtain_dep ⟨j, hj⟩ := hy
+    exact (kpair_injective_l M hi hj).2
+  case bound =>
+    intro a y ha hy
+    obtain_dep ⟨i, _, x, hx, pair, _⟩ := (nodes a).mp ha
+    obtain_dep ⟨j, pair'⟩ := hy
+    exact (kpair_injective_l M pair pair').2 ▸ hx
   have read a i y (hai : Rd_entry_d a i p) (hay : Rd_entry_d a y e) : KPair_d M a i y := by
-    obtain_dep ⟨x, hx⟩ := (fval a i).mp ((ps a i).mp hai).2
-    obtain_dep ⟨j, hj⟩ := (sval a y).mp ((es a y).mp hay).2
+    obtain_dep ⟨x, hx⟩ := ((ps a i).mp hai).2
+    obtain_dep ⟨j, hj⟩ := ((es a y).mp hay).2
     exact (kpair_injective_l M hx hj).2 ▸ hx
   have node i y (hi : M.mem i J) (hy : M.mem y Y) (image : It_image_d G i δ y) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a y e := by
     obtain_dep ⟨a, pair⟩ := I.total i y
     have ha := (nodes a).mpr ⟨i, hi, y, hy, pair, image⟩
-    exact ⟨a, (ps a i).mpr ⟨ha, (fval a i).mpr ⟨y, pair⟩⟩, (es a y).mpr ⟨ha, (sval a y).mpr ⟨i, pair⟩⟩⟩
+    exact ⟨a, (ps a i).mpr ⟨ha, ⟨y, pair⟩⟩, (es a y).mpr ⟨ha, ⟨i, pair⟩⟩⟩
   have value a i y (hai : Rd_entry_d a i p) (hay : Rd_entry_d a y e) : It_image_d G i δ y := by
     obtain_dep ⟨j, _, x, _, pair, image⟩ := (nodes a).mp (hp.input_mem_of_pairMember hai)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair (read a i y hai hay)
@@ -382,7 +366,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 set_predicate Ea_agree_native_d / ea_agree_m (ω κ X Y) in M satisfies ea_agree_read_l :=
   ⟪∀ n D A, n ∈ ω → Ep_space_d(κ, n, D) → A ⊆ D → (A ∈ X ↔ A ∈ Y)⟫
 
-theorem ea_agree_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ X Y : Term d) :
+theoremₛ ea_agree_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ X Y : Term d) :
     Formula.satisfies η (ea_agree_m ω κ X Y) ↔ Ea_agree_d (ω.eval η) (κ.eval η) (X.eval η) (Y.eval η) := by
   simp (disch := assumption) only [ea_agree_read_l, Ea_agree_native_d, Ea_agree_d]
   rfl
@@ -391,7 +375,7 @@ set_predicate Ep_constants_native_d / ep_constants_m (X q i) in M satisfies ep_c
   ⟪∀ x E, esp_entry(x, E, i) → ∃ u a B f D, D ∈ X ∧ Sfun_d(X, D, f) ∧
     Rs_const_d(D, x, f) ∧ f ∈ B ∧ eb_pair(u, a, B) ∧ esp_entry(u, E, q)⟫
 
-theorem ep_constants_sat_l (hE : Extensional M) {d} (η : Env M d) (X q i : Term d) :
+theoremₛ ep_constants_sat_l (hE) .. (η) (X q i : Term d) :
     Formula.satisfies η (ep_constants_m X q i) ↔ Ep_constants_d (X.eval η) (q.eval η) (i.eval η) := by
   simp (disch := assumption) only [ep_constants_read_l, Ep_constants_native_d, Ep_constants_d]
 
@@ -410,7 +394,7 @@ set_predicate It_ultra_native_d / it_ultra_m (ω κ L F c d' j) in M using J sat
 
 end
 
-theorem it_ultra_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M) {d} (η : Env M d) (ω κ L F c d' j : Term d) :
+theoremₛ it_ultra_sat_l (J : kpair_convention_l.Interpretation M) (hE) .. (η) (ω κ L F c d' j : Term d) :
     Formula.satisfies η (it_ultra_m ω κ L F c d' j) ↔
       It_ultra_d J (ω.eval η) (κ.eval η) (L.eval η) (F.eval η) (c.eval η) (d'.eval η) (j.eval η) := by
   simp (disch := assumption) only [it_ultra_fields_read_l (J := J), It_ultra_native_d, It_ultra_d]
@@ -420,7 +404,7 @@ set_predicate It_source_native_d / it_source_m (ω c) in M using hZF, hZF.1, I s
     Smdl_d(c, X, R) ∧
     er_source_sat_l(ω, w, w, K, X, R) ∧ sc_layer(ω, X, R, w, z))⟫
 
-theorem it_source_sat_l {d} (η : Env M d) (ω c : Term d) :
+theoremₛ it_source_sat_l .. (η ω c) :
     Formula.satisfies η (it_source_m ω c) ↔ It_source_d hZF (ω.eval η) (c.eval η) := by
   rw [it_source_read_l hZF]
   exact ⟨fun ⟨hw, h⟩ => ⟨hw, h⟩, fun h => ⟨h.omega, h.objects⟩⟩

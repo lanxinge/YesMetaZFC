@@ -15,29 +15,29 @@ noncomputable def lr_env_l {d} (ρ : Env M d) : {k : Nat} → (Fin k → M.Domai
   | 0, _ => ρ
   | k+1, v => (lr_env_l ρ (fun i : Fin k => v i.succ)).push (v 0)
 
-theorem lr_env_bound_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (i : Fin k) :
+theoremₛ lr_env_bound_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (i : Fin k) :
     (lr_env_l ρ v).bound ⟨i.val, by omega⟩ = v i := by
   induction k with
   | zero => exact Fin.elim0 i
   | succ k ih => exact Fin.cases rfl (fun j => ih (fun i => v i.succ) j) i
 
-theorem lr_env_shift_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (i : Fin d) :
+theoremₛ lr_env_shift_l .. (ρ v) (i : Fin d) :
     (lr_env_l ρ v).bound ⟨i.val+k, by omega⟩ = ρ.bound i := by
   induction k with
   | zero => rfl
   | succ k ih => exact ih (fun i => v i.succ)
 
-theorem lr_env_free_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) : (lr_env_l ρ v).free = ρ.free := by
+theoremₛ lr_env_free_l .. (ρ v) : (lr_env_l ρ v).free = ρ.free := by
   induction k with
   | zero => rfl
   | succ k ih => exact ih (fun i => v i.succ)
 
 noncomputable def lr_shift_l {d} (k : Nat) (x : Term d) : Term (d+k) := x.rename (fun i => ⟨i.val+k, by omega⟩)
 
-@[simp] theorem lr_shift_closed_l {d} (k : Nat) (x : Term d) : (lr_shift_l k x).freeSupport = x.freeSupport :=
+@[simp] theoremₛ lr_shift_closed_l {d} (k : Nat) (x : Term d) : (lr_shift_l k x).freeSupport = x.freeSupport :=
   Definitional.Term.freeSupport_rename _ _
 
-theorem lr_shift_sat_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (x : Term d) :
+theoremₛ lr_shift_sat_l .. (ρ v x) :
     (lr_shift_l k x).eval (lr_env_l ρ v) = x.eval ρ := by
   cases x with
   | bound i => balance [lr_env_shift_l]
@@ -47,7 +47,7 @@ noncomputable def lr_all_m : (k : Nat) → {d : Nat} → Term d → Formula 1 (d
   | 0, _, _, φ => φ
   | k+1, _, X, φ => lr_all_m k X (Formula.forallMem (lr_shift_l k X) φ)
 
-@[simp] theorem lr_all_closed_l (k : Nat) {d} (X : Term d) (φ : Formula 1 (d+k))
+@[simp] theoremₛ lr_all_closed_l (k) {d} (X : Term d) (φ : Formula 1 (d+k))
     (hX : X.freeSupport = []) (hφ : φ.FreeClosed) : (lr_all_m k X φ).FreeClosed := by
   induction k with
   | zero => exact hφ
@@ -57,7 +57,7 @@ noncomputable def lr_all_m : (k : Nat) → {d : Nat} → Term d → Formula 1 (d
       Definitional.Term.freeSupport_weaken, lr_shift_closed_l]
     exact ⟨⟨trivial, hX⟩, hφ⟩
 
-theorem lr_all_sat_l (k : Nat) {d} (ρ : Env M d) (X : Term d) (φ : Formula 1 (d+k)) :
+theoremₛ lr_all_sat_l (k) .. (ρ X φ) :
     Formula.satisfies ρ (lr_all_m k X φ) ↔ ∀ v : Fin k → M.Domain,
       (∀ i, M.mem (v i) (X.eval ρ)) → Formula.satisfies (lr_env_l ρ v) φ := by
   induction k with
@@ -71,7 +71,7 @@ theorem lr_all_sat_l (k : Nat) {d} (ρ : Env M d) (X : Term d) (φ : Formula 1 (
       simpa only [lr_env_l, Fin.cases_zero, Fin.cases_succ] using h (Fin.cases x v) (Fin.cases hx hv)
 
 /-- 自由闭合的原公式只读取 bound 参数，不要求两个自由环境相同。 -/
-theorem lr_env_congr_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ η : Env M n)
+theoremₛ lr_env_congr_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ η : Env M n)
     (h : ∀ i, ρ.bound i = η.bound i) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   have ht {n} (ρ η : Env M n) (h : ∀ i, ρ.bound i = η.bound i) (t : Term n)
       (hc : t.freeSupport = []) : t.eval ρ = t.eval η := by

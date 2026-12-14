@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.CompositionGraph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系代表族的一阶规格
 
@@ -16,7 +16,7 @@ set_predicate Rc_family_d / rc_family_m (Y S D d t G) in M using I :=
   ⟪∀ g, g ∈ G ↔ fn0_sat_l(D, Y, g) ∧ (∃ f, rf_fun_sat_l(Y, S, d, f) ∧ rc_graph_sat_l(Y, S, t, f, g))⟫
 
 
-theorem rc_family_native_l {Y S D t G : M.Domain} (ny : ∃ y, M.mem y Y)
+theoremₛ rc_family_native_l {Y S D t G} (ny : ∃ y, M.mem y Y)
     (en : Extensional (smdl_structure_l I (R := S) ny))
     (d : (smdl_structure_l I (R := S) ny).Domain) (ft : Fn0_d D Y t) :
     Rc_family_d I Y S D d.val t G ↔ ∀ g, M.mem g G ↔ Fn0_d D Y g ∧
@@ -48,7 +48,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem Rc_graph_d.unique_l (hE : Extensional M) {Y S D t f g g' : M.Domain}
+theoremₛ Rc_graph_d.unique_l (hE : Extensional M) {Y S D t f g g'}
     (ft : Fn0_d D Y t) (fg : Fn0_d D Y g) (fg' : Fn0_d D Y g')
     (h : Rc_graph_d I Y S t f g) (h' : Rc_graph_d I Y S t f g') : g = g' := by
   apply fg.ext_l hE fg'
@@ -60,45 +60,39 @@ theorem Rc_graph_d.unique_l (hE : Extensional M) {Y S D t f g g' : M.Domain}
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rc_eval_exists_l {ω Y S D t G p C a : M.Domain}
+theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     (ny : ∃ y, M.mem y Y) (ext : Extensional (smdl_structure_l Kp (R := S) ny))
-    (d : (smdl_structure_l Kp (R := S) ny).Domain) (ft : Fn0_d D Y t)
+    (d : (smdl_structure_l Kp (R := S) ny).Domain) (ft)
     (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
     (family : Rc_family_d Kp Y S D d.val t G) (hp : M.IsSetFunctionFromTo Kp p G C)
     (ha : M.IsSetFunctionFromTo Kp a ω Y) (repr : Pe_repr_d Kp ω d.val Y S a) :
     ∃ v, M.IsSetFunctionFromTo Kp v ω C ∧ Rc_eval_d Kp ω d.val Y S t p a v := by
-  let ρ : Env M 6 := ⟨Fin.cases Y (Fin.cases S (Fin.cases t
-    (Fin.cases G (Fin.cases p (fun _ => a))))), fun _ => Y⟩
-  let φ : BinarySchema 6 := { code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 6)
-    (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 9))
-      (.conj (rc_graph_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest)
-        (rd_entry0_m .newest (.bound 2) (.bound 8))))) }
-  have read i B : φ.denote ρ i B ↔ ∃ f, M.mem f Y ∧ ∃ g, M.mem g G ∧
-      Rd_entry_d i f a ∧ Rc_graph_d Kp Y S t f g ∧ Rd_entry_d g B p := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, rc_graph_sat_l Kp hZF.1]; rfl
-  obtain_dep ⟨v, fv, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := ω) (target := C)
-    (fun i hi => by
-      obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
-      have ff := repr i f hi hif
-      obtain_dep ⟨B, fn⟩ := (rf_fun_native_l Kp ny ext d ⟨f, hf⟩).mp ff
-      obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF ny ext d B ⟨f, hf⟩ fn ft domain
-      have gr := (rc_graph_native_l Kp ny ext ft fg ⟨f, hf⟩).mpr decode
-      have hg := (family g).mpr ⟨fg, f, ff, gr⟩
-      obtain_dep ⟨b, _, hgb⟩ := hp.2.2 g hg
-      exact ⟨b, (read i b).mpr ⟨f, hf, g, hg, hif, gr, hgb⟩⟩)
-    (fun i _ b c hb hc => by
-      obtain_dep ⟨f, _, g, hg, hif, gr, hgb⟩ := (read i b).mp hb
-      obtain_dep ⟨f', _, g', hg', hif', gr', hgc⟩ := (read i c).mp hc
-      have eq := ha.1.2 i f' f hif' hif
-      have eg := gr.unique_l Kp hZF.1 ft ((family g).mp hg).1 ((family g').mp hg').1 (eq ▸ gr')
-      exact hp.1.2 g b c hgb (eg.symm ▸ hgc))
-    (fun i B _ h => by
-      obtain_dep ⟨_, _, g, _, _, _, hgB⟩ := (read i B).mp h
-      exact hp.output_mem_of_pairMember hgB)
+  obtainₛ v, fv, graph := ⟪i ∈ ω ↦ B ∈ C |
+    ∃ f ∈ Y, ∃ g ∈ G, Rd_entry_d(i, f, a) ∧ Rc_graph_d(Y, S, t, f, g) ∧ Rd_entry_d(g, B, p)⟫ using Kp
+  case total =>
+    intro i hi
+    obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
+    have ff := repr i f hi hif
+    obtain_dep ⟨B, fn⟩ := (rf_fun_native_l Kp ny ext d ⟨f, hf⟩).mp ff
+    obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF ny ext d B ⟨f, hf⟩ fn ft domain
+    have gr := (rc_graph_native_l Kp ny ext ft fg ⟨f, hf⟩).mpr decode
+    have hg := (family g).mpr ⟨fg, f, ff, gr⟩
+    obtain_dep ⟨b, _, hgb⟩ := hp.2.2 g hg
+    exact ⟨b, ⟨f, hf, g, hg, hif, gr, hgb⟩⟩
+  case unique =>
+    intro i _ b c hb hc
+    obtain_dep ⟨f, _, g, hg, hif, gr, hgb⟩ := hb
+    obtain_dep ⟨f', _, g', hg', hif', gr', hgc⟩ := hc
+    have eq := ha.1.2 i f' f hif' hif
+    have eg := gr.unique_l Kp hZF.1 ft ((family g).mp hg).1 ((family g').mp hg').1 (eq ▸ gr')
+    exact hp.1.2 g b c hgb (eg.symm ▸ hgc)
+  case bound =>
+    intro i B _ h
+    obtain_dep ⟨_, _, g, _, _, _, hgB⟩ := h
+    exact hp.output_mem_of_pairMember hgB
   refine ⟨v, fv, fun i hi => ?_⟩
   obtain_dep ⟨B, _, hiB⟩ := fv.2.2 i hi
-  obtain_dep ⟨f, _, g, _, hif, gr, hgB⟩ := (read i B).mp ((graph i B).mp hiB).2
+  obtain_dep ⟨f, _, g, _, hif, gr, hgB⟩ := ((graph i B).mp hiB).2
   exact_pack ⟨f, g, B, hif, repr i f hi hif, gr, hgB, hiB⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -114,7 +108,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 覆盖全部原定义域的求值图唯一确定函数码。 -/
-theorem Rc_graph_d.code_unique_l {X R t d f f' g : M.Domain}
+theoremₛ Rc_graph_d.code_unique_l {X R t d f f' g}
     (nx : ∃ x, M.mem x X) (ext : Rf_ext_d I X R)
     (onto : ∀ x, M.PairMember I x d R → ∃ s, Rd_entry_d s x t)
     (ff : Rf_fun_d I X R d f) (ff' : Rf_fun_d I X R d f')
@@ -142,7 +136,7 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原代表族中的每个实际图，自动复制为目标原代表族中的实际图。 -/
-theorem rc_copy_family_l {ω c a X R Y S π D E d e t u G H : M.Domain}
+theoremₛ rc_copy_family_l {ω c a X R Y S π D E d e t u G H}
     (hω : M.IsOmega ω) (mx : Smdl_d Kp c X R) (my : Smdl_d Kp a Y S)
     (map : Smap_d Kp ω c a X Y π) (ext : Rf_ext_d Kp X R) (hd : Rd_entry_d d e π)
     (fu : Fn0_d E Y u)
@@ -172,34 +166,27 @@ theorem rc_copy_family_l {ω c a X R Y S π D E d e t u G H : M.Domain}
     have eq := map.1.1.1.2 f v' f' hvv hff
     subst v'
     balance [graph'.unique_l, ((target h).mp hh).1, ((target k).mp hk).1, hZF.1]
-  let ρ : Env M 9 := ⟨Fin.cases X (Fin.cases R (Fin.cases d (Fin.cases t
-    (Fin.cases Y (Fin.cases S (Fin.cases u (Fin.cases π (fun _ => H)))))))), fun _ => X⟩
-  let φ : BinarySchema 9 := { code := closedₛ .conj (.mem .newest (.bound 10)) (rc_copy_m
-    (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest) }
-  have sat g h : φ.denote ρ g h ↔ M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rc_copy_sat_l Kp hZF.1]; rfl
-  obtain_dep ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := G) (target := H)
-    (fun g hg => (make g hg).imp fun h hh => (sat g h).mpr hh)
-    (fun g _ h k hh hk => unique g h k ((sat g h).mp hh).1 ((sat g k).mp hk).1
-      ((sat g h).mp hh).2 ((sat g k).mp hk).2)
-    (fun g h _ hh => ((sat g h).mp hh).1)
-  exact ⟨K, fn, fun g h => (spec g h).trans (and_congr_right fun _ => sat g h)⟩
+  let I₀ := Kp
+  obtainₛ K, fn, spec := ⟪g ∈ G ↦ h ∈ H | h ∈ H ∧ Rc_copy_d(X, R, d, t, Y, S, u, π, g, h)⟫ using I₀
+  case unique =>
+    exact fun g _ h k hh hk => unique g h k hh.1 hk.1
+      hh.2 hk.2
+  exact ⟨K, fn, spec⟩
 
 /-- 源结构同构时，实际代表复制满到整个目标代表族，逆图读取同一对函数码。 -/
-theorem rc_copy_family_iso_l {ω c a X R Y S π D E d e t u G H : M.Domain}
-    (hw : M.IsOmega ω) (mx : Smdl_d Kp c X R) (my : Smdl_d Kp a Y S)
-    (map : Smap_d Kp ω c a X Y π) (bij : M.IsSetBijectionFromTo Kp π X Y)
+theoremₛ rc_copy_family_iso_l ..
+    (hw mx my map) (bij : M.IsSetBijectionFromTo Kp π X Y)
     (ext : Rf_ext_d Kp X R) (de : Rd_entry_d d e π)
-    (ft : Fn0_d D X t) (fu : Fn0_d E Y u)
+    (ft : Fn0_d D X t) (fu)
     (dt : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d R)
     (du : ∀ s x, Rd_entry_d s x u → Rd_entry_d x e S)
     (ot : ∀ x, Rd_entry_d x d R → ∃ s, Rd_entry_d s x t)
     (ou : ∀ x, Rd_entry_d x e S → ∃ s, Rd_entry_d s x u)
-    (source : Rc_family_d Kp X R D d t G) (target : Rc_family_d Kp Y S E e u H) :
+    (source target) :
     ∃ K, M.IsSetBijectionFromTo Kp K G H ∧ ∀ g h, Rd_entry_d g h K ↔
       M.mem g G ∧ M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
   obtain_dep ⟨K,Kf,ks⟩ := rc_copy_family_l hZF hw mx my map ext de fu ot du source target
-  obtain_dep ⟨π',inverse,ip⟩ := ZF.exists_inverseBijectionWithPairs hZF Kp bij
+  obtainₛ π', inverse, ip := ⟪invₛ(π)⟫ via bij
   have rev := smap_of_iso_l Kp hZF hw my mx inverse (fun a b x y ax by₀ =>
     (map.relation_l Kp hZF hw mx my ((ip a x).mp ax) ((ip b y).mp by₀)).symm)
   have ext' := map.extensional_l hZF hw mx my ext
@@ -226,7 +213,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g : M.Domain}
+theoremₛ Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I a Y S)
     (map : Smap_d I ω c a X Y π) (ext : Rf_ext_d I X R)
     (hd : Rd_entry_d d e π) (fu : Fn0_d E Y u) (fg : Fn0_d E Y g)
@@ -270,8 +257,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 以有限重排图表述投影，完整初等性覆盖目标定义域的全部新坐标。 -/
-theorem rc_copy_pull_l
-    {ω c X R c' Y S π D E D' E' d e d' e' u v u' v' t t' r r' g h g' h' : M.Domain}
+theoremₛ rc_copy_pull_l
+    {ω c X R c' Y S π D E D' E' d e d' e' u v u' v' t t' r r' g h g' h'}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I c' Y S)
     (map : Smap_d I ω c c' X Y π) (ext : Rf_ext_d I X R)
     (hd : Rd_entry_d d d' π) (he : Rd_entry_d e e' π) (hr : Rd_entry_d r r' π)

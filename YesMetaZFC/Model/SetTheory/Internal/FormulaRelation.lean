@@ -15,7 +15,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 noncomputable def sr_pair_env_l {N : Structure} (x y : N.Domain) : Env N 2 :=
   ⟨Fin.cases y (fun _ => x), fun _ => x⟩
 
-theorem smdl_formula_relation_l {c X R : M.Domain} (hm : Smdl_d I c X R)
+theoremₛ smdl_formula_relation_l {c X R} (hm : Smdl_d I c X R)
     (φ : Formula 1 2) (hc : φ.FreeClosed) :
     ∃ Q, M.IsSetRelationOn I Q X ∧ ∀ x y : (smdl_structure_l I (R := R) hm.2.1).Domain,
       Rd_entry_d x.val y.val Q ↔ Formula.satisfies (sr_pair_env_l (N := smdl_structure_l I (R := R) hm.2.1) x y) φ := by

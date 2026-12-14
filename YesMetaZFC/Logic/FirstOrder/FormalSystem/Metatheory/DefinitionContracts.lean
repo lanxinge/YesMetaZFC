@@ -18,7 +18,7 @@ open Nonlogical.BasicSetTheory
 open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped Symbols
 
-private theorem structural_syntax_axiom_derives :
+private theoremₛ structural_syntax_axiom_derives :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       Formula.fromSentence structural_syntax_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
@@ -26,8 +26,8 @@ private theorem structural_syntax_axiom_derives :
 /-! ## 结构语法递归方程 -/
 
 /-- 项码递归方程可在任意开放上下文中直接实例化。 -/
-theorem term_code_at_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ term_code_at_definition_instance_derives
+    {free} {Γ}
     (depth code : SetOpenTerm free) :
     Γ ⊢ₘ[formal_language_encoding_theory]
       term_code_at_definition_instance depth code := by
@@ -46,8 +46,8 @@ theorem term_code_at_definition_instance_derives
     hInstance
 
 /-- 参数列码递归方程可在任意开放上下文中直接实例化。 -/
-theorem term_list_code_at_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ term_list_code_at_definition_instance_derives
+    {free} {Γ}
     (depth length code : SetOpenTerm free) :
     Γ ⊢ₘ[formal_language_encoding_theory]
       term_list_code_at_definition_instance depth length code := by
@@ -68,9 +68,9 @@ theorem term_list_code_at_definition_instance_derives
     term_list_code_at_definition_instance_substituteFree] using hInstance
 
 /-- 公式码递归方程可在任意开放上下文中直接实例化。 -/
-theorem formula_code_at_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (depth code : SetOpenTerm free) :
+theoremₛ formula_code_at_definition_instance_derives
+    .. {Γ}
+    (depth code) :
     Γ ⊢ₘ[formal_language_encoding_theory]
       formula_code_at_definition_instance depth code := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
@@ -89,8 +89,8 @@ theorem formula_code_at_definition_instance_derives
 /-! ## 结构变换与自由变量出现 -/
 
 /-- 统一结构变换图可在任意开放上下文中直接实例化。 -/
-theorem syntax_transform_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ syntax_transform_definition_instance_derives
+    {free} {Γ}
     (kind operation depth variableIndex replacement source target :
       SetOpenTerm free) :
     Γ ⊢ₘ[expression_encoding_theory]
@@ -124,9 +124,9 @@ theorem syntax_transform_definition_instance_derives
     syntax_transform_definition_instance_substituteFree] using hInstance
 
 /-- 自由变量出现递归方程可在任意开放上下文中直接实例化。 -/
-theorem free_variable_occurs_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (kind variableIndex code : SetOpenTerm free) :
+theoremₛ free_variable_occurs_definition_instance_derives
+    .. {Γ}
+    (kind variableIndex code) :
     Γ ⊢ₘ[expression_encoding_theory]
       free_variable_occurs_definition_instance kind variableIndex code := by
   let body : SetOpenFormula
@@ -150,15 +150,15 @@ theorem free_variable_occurs_definition_instance_derives
 
 /-! ## 逻辑公理闭包与 modus ponens -/
 
-private theorem logical_axiom_code_axiom_derives :
+private theoremₛ logical_axiom_code_axiom_derives :
     ([] : Context signature []) ⊢ₘ[logical_axiom_code_theory]
       Formula.fromSentence logical_axiom_code_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
 /-- 基础逻辑公理集合的成员关系等价于十二个结构化公理族的析取。 -/
-theorem base_logical_axiom_set_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (code : SetOpenTerm free) :
+theoremₛ base_logical_axiom_set_definition_instance_derives
+    .. {Γ}
+    (code) :
     Γ ⊢ₘ[logical_axiom_code_theory]
       ((code ∈ₘ BaseLogicAxiomsₘ) ↔ₘ
         base_logical_axiom_condition code) := by
@@ -176,9 +176,9 @@ theorem base_logical_axiom_set_definition_instance_derives
   simpa only [subst_free, body, base_logical_axiom_condition] using hInstance
 
 /-- 逻辑公理码谓词等价于逻辑公理闭包集合的成员关系。 -/
-theorem logical_axiom_code_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (code : SetOpenTerm free) :
+theoremₛ logical_axiom_code_definition_instance_derives
+    .. {Γ}
+    (code) :
     Γ ⊢ₘ[logical_axiom_code_theory]
       (logical_axiom_codeₘ(code) ↔ₘ code ∈ₘ LogicAxiomsₘ) := by
   let body : SetOpenFormula [SetSort.set] :=
@@ -196,8 +196,8 @@ theorem logical_axiom_code_definition_instance_derives
   simpa only [subst_free, body] using hInstance
 
 /-- `modus_ponensₘ` 等价于结构化公式码与蕴含码条件。 -/
-theorem modus_ponens_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ modus_ponens_definition_instance_derives
+    {free} {Γ}
     (premise implication conclusion : SetOpenTerm free) :
     Γ ⊢ₘ[logical_rule_encoding_theory]
       (modus_ponensₘ(premise, implication, conclusion) ↔ₘ
@@ -234,12 +234,12 @@ theorem modus_ponens_definition_instance_derives
     hNum] using hInstance
 
 /-- 三条公式码证书和蕴含码等式足以推出一次对象化 modus ponens。 -/
-theorem modus_ponens_derives_of_condition
+theoremₛ modus_ponens_derives_of_condition
     {free : SetContext} {T : SetTheory} {Γ : Context signature free}
     (hLogicalRules :
       ∀ sentence : SetSentence,
         logical_rule_encoding_theory sentence → T sentence)
-    (premise implication conclusion : SetOpenTerm free)
+    (premise implication conclusion)
     (hPremiseFormulaCode : Γ ⊢ₘ[T] formula_codeₘ(premise))
     (hImplicationFormulaCode : Γ ⊢ₘ[T] formula_codeₘ(implication))
     (hConclusionFormulaCode : Γ ⊢ₘ[T] formula_codeₘ(conclusion))

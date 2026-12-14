@@ -15,7 +15,7 @@ namespace Derives
 universe u v w
 
 /-- 局部假设。 -/
-theorem assumption {σ : Signature.{u, v, w}}
+theoremₛ assumption {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hMem : formula ∈ Γ) :
@@ -23,7 +23,7 @@ theorem assumption {σ : Signature.{u, v, w}}
   assumption_of_mem hMem
 
 /-- 蕴含引入。 -/
-theorem imp_intro {σ : Signature.{u, v, w}}
+theoremₛ imp_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {antecedent consequent : OpenFormula σ free}
@@ -32,7 +32,7 @@ theorem imp_intro {σ : Signature.{u, v, w}}
   deduction hBody
 
 /-- 蕴含消去。 -/
-theorem imp_elim {σ : Signature.{u, v, w}}
+theoremₛ imp_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {antecedent consequent : OpenFormula σ free}
@@ -41,7 +41,7 @@ theorem imp_elim {σ : Signature.{u, v, w}}
     Derives T Γ consequent := by balance [modus_ponens]
 
 /-- 蕴含的传递组合。 -/
-theorem imp_trans {σ : Signature.{u, v, w}}
+theoremₛ imp_trans {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {first middle last : OpenFormula σ free}
@@ -54,14 +54,14 @@ theorem imp_trans {σ : Signature.{u, v, w}}
       (assumption List.mem_cons_self))
 
 /-- 真公式引入。 -/
-theorem truth_intro {σ : Signature.{u, v, w}}
+theoremₛ truth_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} :
     Derives T Γ (.truth : OpenFormula σ free) :=
   logical_axiom .truth_intro
 
 /-- 从假推出任意结论。 -/
-theorem falsum_elim {σ : Signature.{u, v, w}}
+theoremₛ falsum_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {conclusion : OpenFormula σ free}
     (hFalsum : Derives T Γ .falsum) :
@@ -69,7 +69,7 @@ theorem falsum_elim {σ : Signature.{u, v, w}}
   imp_elim (logical_axiom (.falsum_elimination conclusion)) hFalsum
 
 /-- 否定引入。 -/
-theorem neg_intro {σ : Signature.{u, v, w}}
+theoremₛ neg_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hRefute : Derives T (formula :: Γ) .falsum) :
@@ -78,7 +78,7 @@ theorem neg_intro {σ : Signature.{u, v, w}}
     (imp_intro hRefute)
 
 /-- 否定消去得到假。 -/
-theorem neg_elim {σ : Signature.{u, v, w}}
+theoremₛ neg_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hFormula : Derives T Γ formula)
@@ -91,16 +91,15 @@ theorem neg_elim {σ : Signature.{u, v, w}}
   balance [imp_elim]
 
 /-- 公式与其否定推出任意结论。 -/
-theorem contradiction_elim {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ : Context σ free}
-    {formula conclusion : OpenFormula σ free}
-    (hFormula : Derives T Γ formula)
-    (hNegation : Derives T Γ (.neg formula)) :
+theoremₛ contradiction_elim ..
+    {T} {free}
+    {Γ}
+    {formula conclusion}
+    (hFormula hNegation) :
     Derives T Γ conclusion := by balance [falsum_elim, neg_elim]
 
 /-- 合取引入。 -/
-theorem conj_intro {σ : Signature.{u, v, w}}
+theoremₛ conj_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
     (hLeft : Derives T Γ left) (hRight : Derives T Γ right) :
@@ -112,7 +111,7 @@ theorem conj_intro {σ : Signature.{u, v, w}}
   balance [imp_elim]
 
 /-- 合取消去左分量。 -/
-theorem conj_elim_left {σ : Signature.{u, v, w}}
+theoremₛ conj_elim_left {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
     (hConjunction : Derives T Γ (.conj left right)) :
@@ -122,37 +121,35 @@ theorem conj_elim_left {σ : Signature.{u, v, w}}
     hConjunction
 
 /-- 合取消去右分量。 -/
-theorem conj_elim_right {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ : Context σ free} {left right : OpenFormula σ free}
-    (hConjunction : Derives T Γ (.conj left right)) :
+theoremₛ conj_elim_right ..
+    (hConjunction) :
     Derives T Γ right :=
   imp_elim
     (logical_axiom (.conjunction_elim_right left right))
     hConjunction
 
 /-- 析取左引入。 -/
-theorem disj_intro_left {σ : Signature.{u, v, w}}
+theoremₛ disj_intro_left {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
-    (hLeft : Derives T Γ left) :
+    (hLeft) :
     Derives T Γ (.disj left right) :=
   imp_elim
     (logical_axiom (.disjunction_intro_left left right))
     hLeft
 
 /-- 析取右引入。 -/
-theorem disj_intro_right {σ : Signature.{u, v, w}}
+theoremₛ disj_intro_right {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
-    (hRight : Derives T Γ right) :
+    (hRight) :
     Derives T Γ (.disj left right) :=
   imp_elim
     (logical_axiom (.disjunction_intro_right left right))
     hRight
 
 /-- 析取消去。 -/
-theorem disj_elim {σ : Signature.{u, v, w}}
+theoremₛ disj_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {left right conclusion : OpenFormula σ free}
@@ -173,7 +170,7 @@ theorem disj_elim {σ : Signature.{u, v, w}}
   balance [imp_elim]
 
 /-- 双条件引入。 -/
-theorem iff_intro {σ : Signature.{u, v, w}}
+theoremₛ iff_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
     (hForward : Derives T (left :: Γ) right)
@@ -187,11 +184,11 @@ theorem iff_intro {σ : Signature.{u, v, w}}
   balance [imp_elim, imp_intro]
 
 /-- 双条件向右消去。 -/
-theorem iff_elim_left {σ : Signature.{u, v, w}}
+theoremₛ iff_elim_left {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
     (hIff : Derives T Γ (.iff left right))
-    (hLeft : Derives T Γ left) :
+    (hLeft) :
     Derives T Γ right :=
   imp_elim
     (imp_elim
@@ -200,10 +197,8 @@ theorem iff_elim_left {σ : Signature.{u, v, w}}
     hLeft
 
 /-- 双条件向左消去。 -/
-theorem iff_elim_right {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ : Context σ free} {left right : OpenFormula σ free}
-    (hIff : Derives T Γ (.iff left right))
+theoremₛ iff_elim_right ..
+    (hIff)
     (hRight : Derives T Γ right) :
     Derives T Γ left :=
   imp_elim
@@ -215,7 +210,7 @@ theorem iff_elim_right {σ : Signature.{u, v, w}}
 namespace Propositional
 
 /-- 蕴含对共同前件的分配。 -/
-theorem imp_distribution {σ : Signature.{u, v, w}}
+theoremₛ imp_distribution {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     (antecedent middle consequent : OpenFormula σ free) :
@@ -226,14 +221,14 @@ theorem imp_distribution {σ : Signature.{u, v, w}}
     (.implication_distribution antecedent middle consequent)
 
 /-- 蕴含的自反性。 -/
-theorem imp_refl {σ : Signature.{u, v, w}}
+theoremₛ imp_refl {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} (formula : OpenFormula σ free) :
     Derives T Γ (.imp formula formula) :=
   of_provable (Provable.self_implication formula)
 
 /-- 已知前件时可忽略额外假设。 -/
-theorem imp_const {σ : Signature.{u, v, w}}
+theoremₛ imp_const {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     (formula extra : OpenFormula σ free) :
@@ -241,14 +236,14 @@ theorem imp_const {σ : Signature.{u, v, w}}
   logical_axiom (.weakening formula extra)
 
 /-- 经典归约模式。 -/
-theorem classical_reduction {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ : Context σ free} (formula : OpenFormula σ free) :
+theoremₛ classical_reduction ..
+    {T} {free}
+    {Γ} (formula) :
     Derives T Γ (.imp (.imp (.neg formula) formula) formula) :=
   logical_axiom (.classical formula)
 
 /-- 经典二分模式。 -/
-theorem case_analysis {σ : Signature.{u, v, w}}
+theoremₛ case_analysis {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     (formula conclusion : OpenFormula σ free) :

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Minimum
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # OD 参数下的唯一可定义闭性与规范选择集
 
@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 从一个 OD 参数唯一可定义的对象仍为 OD。 -/
-theorem od_unique_parameter_l (hZF : M.Models ZF) {A x : M.Domain} (hA : Od_d A)
+theoremₛ od_unique_parameter_l (hZF : M.Models ZF) {A x} (hA : Od_d A)
     (φ : UnarySchema 1)
     (hx : ∀ y, φ.denote (⟨fun _ => A, fun _ => A⟩ : Env M 1) y ↔ y = x) : Od_d x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -34,19 +34,11 @@ variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Od_choices_d / od_choices_m (A C) in M using I :=
   ⟪∀ x, x ∈ C ↔ (∃ a ∈ A, od_pick_sat_l(a, x))⟫
 
-theorem od_choices_exists_l (hZF : M.Models ZF) (I : kpair_convention_l.Interpretation M)
-    {A : M.Domain} (hA : Od_d A) : ∃ C, Od_d C ∧ Od_choices_d I A C := by
-  obtain ⟨U, hU⟩ := KP.exists_union (ZF.modelsKP hZF) A
-  let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let φ : UnarySchema 1 := {
-    code := closedₛ Formula.existsMem (.bound 1)
-      (od_pick_m (𝒞 := kpair_convention_l) .newest (.bound 1)) }
-  have sat x : φ.denote ρ x ↔ ∃ a, M.mem a A ∧ Od_pick_d I a x := by
-    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, od_pick_sat_l I hZF.1]
-    rfl
-  obtain ⟨C, hc⟩ := ZF.separation_exists_d hZF φ ρ U
-  have hC : Od_choices_d I A C := fun x => (hc x).trans ((and_congr_right fun _ => sat x).trans
-    ⟨And.right, fun ⟨a, ha, hx⟩ => ⟨(hU x).mpr ⟨a, ha, hx.1⟩, a, ha, hx⟩⟩)
+theoremₛ od_choices_exists_l (hZF) (I : kpair_convention_l.Interpretation M)
+    .. (hA) : ∃ C, Od_d C ∧ Od_choices_d I A C := by
+  obtainₛ U, hU := ⟪⋃A⟫
+  obtainₛ C, hc := ⟪x ∈ U | ∃ a ∈ A, Od_pick_d(a, x)⟫ using I
+  have hC : Od_choices_d I A C := fun x => (hc x).trans (⟨And.right, fun ⟨a, ha, hx⟩ => ⟨(hU x).mpr ⟨a, ha, hx.1⟩, a, ha, hx⟩⟩)
   let ψ : UnarySchema 1 := { code := closedₛ od_choices_m (.bound 1) .newest }
   refine ⟨C, od_unique_parameter_l hZF hA ψ (fun D => ?_), hC⟩
   simp only [schema_read, ψ]

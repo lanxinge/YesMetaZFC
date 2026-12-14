@@ -30,10 +30,10 @@ noncomputable def localInterpretation : Interpretation S ℒ where
 noncomputable def localExpansion (hℳ : Theory.Models ℳ theory) : Expansion localInterpretation ℳ where
   function := (E hℳ).function
   relation := relations hℳ (state hℳ)
-theorem local_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
+theoremₛ local_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues localInterpretation args = mapValues PureSyntaxStage.interpretation args := rfl
 
-theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpansion hℳ) where
+theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpansion hℳ) where
   function symbol args output := by
     change (PureSyntaxStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues localInterpretation args))) ↔ _
     rw [local_map_values]
@@ -53,7 +53,7 @@ theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpans
       cases tail6
       balance [graph_correct]
 
-theorem local_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
+theoremₛ local_definition (hℳ) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) : Env (localExpansion hℳ).model [] [s,s,s,s,s,s,s]) := by
   apply (equation hℳ a0 a1 a2 a3 a4 a5 a6).trans
@@ -72,10 +72,10 @@ noncomputable def localInterpretation : Interpretation S ℒ where
 noncomputable def localExpansion (hℳ : Theory.Models ℳ theory) : Expansion localInterpretation ℳ where
   function := (E hℳ).function
   relation := relations hℳ (state hℳ)
-theorem local_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
+theoremₛ local_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues localInterpretation args = mapValues PureSyntaxStage.interpretation args := rfl
 
-theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpansion hℳ) where
+theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpansion hℳ) where
   function symbol args output := by
     change (PureSyntaxStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues localInterpretation args))) ↔ _
     rw [local_map_values]
@@ -91,7 +91,7 @@ theorem local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExpans
       cases tail2
       balance [graph_correct]
 
-theorem local_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ) :
+theoremₛ local_definition (hℳ) (a0 a1 a2 : Carrier ℳ) :
     (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil))) : Env (localExpansion hℳ).model [] [s,s,s]) := by
   apply (equation hℳ a0 a1 a2).trans
@@ -116,36 +116,36 @@ noncomputable def relationCovered : RelationSymbol → Bool
   | symbol => PureLogicalSchemaStage.relationCovered symbol
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
-theorem prior_extension : CoveredExtension PureLogicalSchemaStage.interpretation interpretation.function interpretation.relation
+theoremₛ prior_extension : CoveredExtension PureLogicalSchemaStage.interpretation interpretation.function interpretation.relation
     PureLogicalSchemaStage.functionCovered PureLogicalSchemaStage.relationCovered functionCovered relationCovered := by
   apply extend_m <;> rfl
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureLogicalSchemaStage.functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureLogicalSchemaStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureLogicalSchemaStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureLogicalSchemaStage.realizes, realizes]
 
-theorem syntax_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ syntax_transfer (hℳ) .. (body)
     (hTranslate : openFormula interpretation body = openFormula PureSyntaxStage.interpretation body)
-    (args : Values (expansion hℳ).model.Carrier parameters) :
+    (args) :
     body.satisfies (templateEnv args : Env (PureSyntaxStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureSyntaxStage.realizes hℳ, realizes hℳ]
 
-theorem prior_function_graph (symbol : FunctionSymbol) : interpretation.function symbol = PureLogicalSchemaStage.interpretation.function symbol := rfl
+theoremₛ prior_function_graph (symbol : FunctionSymbol) : interpretation.function symbol = PureLogicalSchemaStage.interpretation.function symbol := rfl
 noncomputable def syntaxTransform_covered : RelationSymbol → Bool
   | .syntaxTransform => true
   | symbol => PureSyntaxStage.relationCovered symbol
 
-theorem syntaxTransform_translation {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ syntaxTransform_translation .. (body)
     (hCovered : formulaCovered PureSyntaxStage.functionCovered syntaxTransform_covered body = true) :
     openFormula interpretation body = openFormula PureSyntaxTransform.localInterpretation body := by
   exact openFormula_congr PureSyntaxTransform.localInterpretation interpretation.function interpretation.relation
@@ -153,7 +153,7 @@ theorem syntaxTransform_translation {parameters : SortContext S} (body : Formula
     (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
     (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) body hCovered
 
-theorem syntaxTransform_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
+theoremₛ syntaxTransform_definition (hℳ) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) := by
   let sentence : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
@@ -162,13 +162,13 @@ theorem syntaxTransform_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a
   rw [syntaxTransform_translation sentence rfl]
   exact hOld
 
-theorem syntaxTransform_dependencies : formulaCovered functionCovered relationCovered PureSyntaxTransform.condition = true := rfl
+theoremₛ syntaxTransform_dependencies : formulaCovered functionCovered relationCovered PureSyntaxTransform.condition = true := rfl
 
 noncomputable def freeVariableOccurs_covered : RelationSymbol → Bool
   | .freeVariableOccurs => true
   | symbol => PureSyntaxStage.relationCovered symbol
 
-theorem freeVariableOccurs_translation {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ freeVariableOccurs_translation .. (body)
     (hCovered : formulaCovered PureSyntaxStage.functionCovered freeVariableOccurs_covered body = true) :
     openFormula interpretation body = openFormula PureFreeVariableOccurs.localInterpretation body := by
   exact openFormula_congr PureFreeVariableOccurs.localInterpretation interpretation.function interpretation.relation
@@ -176,7 +176,7 @@ theorem freeVariableOccurs_translation {parameters : SortContext S} (body : Form
     (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
     (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) body hCovered
 
-theorem freeVariableOccurs_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ) :
+theoremₛ freeVariableOccurs_definition (hℳ a0 a1 a2) :
     (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
   let sentence : Formula S [] [s,s,s] := FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
@@ -185,6 +185,6 @@ theorem freeVariableOccurs_definition (hℳ : Theory.Models ℳ theory) (a0 a1 a
   rw [freeVariableOccurs_translation sentence rfl]
   exact hOld
 
-theorem freeVariableOccurs_dependencies : formulaCovered functionCovered relationCovered PureFreeVariableOccurs.condition = true := rfl
+theoremₛ freeVariableOccurs_dependencies : formulaCovered functionCovered relationCovered PureFreeVariableOccurs.condition = true := rfl
 end PureTransformStage
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

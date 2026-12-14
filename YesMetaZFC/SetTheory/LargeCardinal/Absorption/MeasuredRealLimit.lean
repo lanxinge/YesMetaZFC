@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 成对记录和其相对低层原像对每个元素给出同一真实返回值。
 用两列的锥覆盖识别返回像，再由传递性识别两个极限的载体和返回图。 -/
-theorem ab_measured_limit_compare_l
+theoremₛ ab_measured_limit_compare_l
     {ω T β V₀ d₀ S₀ P₀ c₀ R₀ π cV V W cU U κ μ F H D : M.Domain}
     {n} {v : Fin n → M.Domain} {Φ : List Lr_formula}
     (test : Rf_hull_d Z ω T Φ v β V₀ d₀ S₀ P₀ c₀ R₀ π)
@@ -87,7 +87,7 @@ theorem ab_measured_limit_compare_l
       have eq := lim.function.2 i j f' ij if₁
       obtain_dep ⟨_,a',_,a't⟩ := (compare t).mpr ⟨x,a,eq ▸ xa,ha⟩
       exact ⟨a',a't⟩
-  obtain_dep ⟨A,ra⟩ := ZF.exists_range_of_setFunction Z I ret.1.1.1 ret.1.1.2.1
+  obtainₛ A, ra := ⟪ranₛ(η)⟫ via ret.1.1
   exact nm_range_return_unique_l Z hw mn lim.model target nt lim.transitive ret returned ra
     (fun t => (ra t).trans (same t))
 
@@ -123,11 +123,11 @@ noncomputable def Ab_measured_final_d (ω P C Y W₀ π cV V cU U κ μ F B ℓ 
 
 /-- 原泛型极限的全部实数恰为测试壳的实数。携带正规测度的高层极限
 包含该原载体作秩段，且高层返回图限制为该原载体的真实返回图。 -/
-theorem ab_measured_real_limit_l
+theoremₛ ab_measured_real_limit_l
     {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ α S F E B D ℓ : M.Domain}
     {n m} {v : Fin m → M.Domain} {φ : Formula 1 n} {hc : φ.FreeClosed}
     (test : Rf_hull_d Z ω T (ab_test_queries_l φ hc ++ ab_measured_queries_l) v β V₀ d₀ S₀ P c₀ R₀ π)
-    (hw : M.IsOmega ω) (hω : M.mem ω P)
+    (hw) (hω : M.mem ω P)
     {C Y W₀ : (smdl_structure_l I (R := R₀) test.model.1.2.1).Domain}
     (cC : Rd_entry_d C.val cV π) (yV : Rd_entry_d Y.val V π) (sW : Rd_entry_d W₀.val W π)
     (mv : Smem_d I cV V W) (rankV : V_d I κ V) (regκ : M.IsRegularCardinal I κ)
@@ -135,7 +135,7 @@ theorem ab_measured_real_limit_l
     (measure : Nm_measure_d κ μ)
     (ordinal : M.IsLimitOrdinal ℓ) (support : Nm_trans_limit_d Z ω κ ℓ μ U)
     (space : Rb_reals_d P ω B) (enum : M.IsSetFunctionFromTo I E ω B) (onto : M.IsSetSurjectiveOnto I E ω B)
-    (fn : M.IsSetFunctionFromTo I F ω D)
+    (fn)
     (rows : ∀ i r, Rd_entry_d i r F → (∃ z, Rd_entry_d z r π) ∧ ∃ x, Rd_entry_d i x E ∧
       Ab_measured_record_d Z ω cV V W cU U κ μ i x r)
     (steps : ∀ i j p q x, M.SuccessorOf j i → Rd_entry_d i p F → Rd_entry_d j q F → Rd_entry_d j x E →

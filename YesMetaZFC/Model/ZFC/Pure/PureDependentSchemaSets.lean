@@ -38,7 +38,7 @@ noncomputable def condition : Kind → Formula S [] [s]
 noncomputable def member (kind : Kind) : Formula ℒ [] [setSort] := openFormula PureTransformStage.interpretation (condition kind)
 noncomputable def graph (kind : Kind) : Formula ℒ [] [setSort] := PureFunctionDefinitions.comprehension (member kind)
 
-theorem constructor_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind)
+theoremₛ constructor_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind)
     (args : Values (E hℳ).model.Carrier (parameters kind)) :
     membership ℳ ((constructor kind).eval (templateEnv args)) ((E hℳ).function .omega .nil) := by
   apply (PureTransformStage.syntax_transfer hℳ
@@ -49,7 +49,7 @@ theorem constructor_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind)
   cases kind <;> apply PureTotalCodeBounds.node hℳ _ .implication
 
 /-- 在抽象源结构中提取模式外壳，避免展开具体递归关系的纯图。 -/
-theorem constructor_witness (𝒩 : Structure.{0,0,0,x} S) (kind : Kind) (code : 𝒩.Carrier s)
+theoremₛ constructor_witness (𝒩 : Structure.{0,0,0,x} S) (kind) (code : 𝒩.Carrier s)
     (h : (condition kind).satisfies (templateEnv (.cons code .nil) : Env 𝒩 [] [s])) :
     ∃ args : Values 𝒩.Carrier (parameters kind), code = (constructor kind).eval (templateEnv args) := by
   cases kind
@@ -69,28 +69,28 @@ theorem constructor_witness (𝒩 : Structure.{0,0,0,x} S) (kind : Kind) (code :
     obtain_dep ⟨variableIndex,replacement,body,result,_,rfl⟩ := h
     exact ⟨.cons variableIndex (.cons replacement (.cons body (.cons result .nil))),rfl⟩
 
-theorem condition_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)
+theoremₛ condition_bounded (hℳ kind) (code : Carrier ℳ)
     (h : (condition kind).satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s])) :
     membership ℳ code ((E hℳ).function .omega .nil) := by
   obtain ⟨args,rfl⟩ := constructor_witness (E hℳ).model kind code h
   balance [constructor_bounded]
 
-theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)
+theoremₛ member_bounded (hℳ kind code)
     (h : (member kind).satisfies (templateEnv (.cons code .nil))) : membership ℳ code ((E hℳ).function .omega .nil) := by
   balance [condition_bounded, Iff.mp, openFormula_correct, E, PureTransformStage.realizes]
 
-theorem functional (hℳ : Theory.Models ℳ theory) (kind : Kind) :
+theoremₛ functional (hℳ kind) :
     ∃ output : Carrier ℳ, (graph kind).satisfies (templateEnv (.cons output .nil)) ∧
       ∀ other, (graph kind).satisfies (templateEnv (.cons other .nil)) → other = output := by
   balance [PureSeparation.bounded_functional, member_bounded]
 
-theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (output : Carrier ℳ) :
+theoremₛ graph_correct (hℳ kind) (output : Carrier ℳ) :
     (graph kind).satisfies (templateEnv (.cons output .nil)) ↔
       ∀ code, membership ℳ code output ↔ (condition kind).satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s]) := by
   apply (PureFunctionDefinitions.comprehension_correct (member kind) .nil output).trans
   apply forall_congr'; intro code
   exact iff_congr Iff.rfl (openFormula_correct (E hℳ) (PureTransformStage.realizes hℳ) (condition kind) (.cons code .nil))
 
-theorem dependencies_covered (kind : Kind) :
+theoremₛ dependencies_covered (kind) :
     formulaCovered PureTransformStage.functionCovered PureTransformStage.relationCovered (condition kind) = true := by cases kind <;> rfl
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureDependentSchemaSets

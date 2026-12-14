@@ -29,13 +29,13 @@ end ZFL
 
 noncomputable abbrev ZFL : Definitional.Project.Theory := ZFL.Axiom
 
-theorem KPL.constructibility_d : Definitional.Project.Derives KPL Axioms.vl_axiom := by
+theoremₛ KPL.constructibility_d : Definitional.Project.Derives KPL Axioms.vl_axiom := by
   have h := Logic.FirstOrder.Derives.theory_axiom
     (free := []) (Γ := []) (T := fo_theory KPL)
     (show fo_theory KPL (fo_sentence Axioms.vl_axiom) from ⟨_, .constructible, rfl⟩)
   simpa [Logic.FirstOrder.Formula.fromSentence, Logic.FirstOrder.Renaming.emptyFree] using! h
 
-theorem ZFL.constructibility_d : Definitional.Project.Derives ZFL Axioms.vl_axiom := by
+theoremₛ ZFL.constructibility_d : Definitional.Project.Derives ZFL Axioms.vl_axiom := by
   have h := Logic.FirstOrder.Derives.theory_axiom
     (free := []) (Γ := []) (T := fo_theory ZFL)
     (show fo_theory ZFL (fo_sentence Axioms.vl_axiom) from ⟨_, .constructible, rfl⟩)

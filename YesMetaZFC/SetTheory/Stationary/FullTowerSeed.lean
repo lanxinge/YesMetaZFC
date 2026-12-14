@@ -20,15 +20,15 @@ noncomputable def Ft_seed_d {G : M.Domain → Prop} (X : M.Domain) (s : Ft_rep_m
     M.PairMember I a x s.graph ↔ Sp_inter_d X a x
 
 /-- 源条件上的交迹图在 ZF 中实际构造，不挑选商代表。 -/
-theorem ft_seed_rep_l (hZF : M.Models ZF) {G : M.Domain → Prop} {A X Y}
+theoremₛ ft_seed_rep_l (hZF : M.Models ZF) {G} {A X Y}
     (hA : G A) (hY : M.IsUnionOf Y A) (sub : M.MemberSubset X Y) : ∃ s : Ft_rep_m I G,
     s.condition = A ∧ s.support = Y ∧ Ft_seed_d I X s := by
-  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF X
+  obtainₛ Q, power := ⟪𝒫(X)⟫
   obtain_dep ⟨f, hf, graph⟩ := sp_projection_exists_l I hZF power A
   refine ⟨⟨A, Y, hY, f, hf.1, hf.2.1, hA⟩, rfl, rfl, sub, ?_⟩
   exact fun a ha x => (graph a x).trans ⟨And.right, fun h => ⟨ha, h⟩⟩
 
-theorem Ft_seed_d.eval_l (hE : Extensional M) {G : M.Domain → Prop} {s : Ft_rep_m I G}
+theoremₛ Ft_seed_d.eval_l (hE : Extensional M) {G : M.Domain → Prop} {s : Ft_rep_m I G}
     {X q z : M.Domain} (seed : Ft_seed_d I X s)
     (below : Ft_le_d (M := M) q s.condition) (hz : M.mem z q) (x : M.Domain) :
     Ft_eval_d I s z x ↔ Sp_inter_d X z x := by
@@ -50,7 +50,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 种子成员在共同条件上给出实际回归函数图。 -/
-theorem ft_seed_regressive_l (hZF : M.Models ZF) {G : M.Domain → Prop} {q X Y : M.Domain}
+theoremₛ ft_seed_regressive_l (hZF : M.Models ZF) {G : M.Domain → Prop} {q X Y : M.Domain}
     {r s : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G}
     (seed : Ft_seed_d (kp_pair_l (ZF.modelsKP hZF)) X s)
     (hY : M.IsUnionOf Y q) (below : Ft_le_d (M := M) q s.condition)
@@ -84,7 +84,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 每个支撑元素的常值像都属于种子；此方向只需 ZF 及泛型细性。 -/
-private theorem ft_seed_image_member_l (hZF : M.Models ZF) {ω δ V P R : M.Domain} {G : M.Domain → Prop}
+private theoremₛ ft_seed_image_member_l (hZF : M.Models ZF) {ω δ V P R : M.Domain} {G : M.Domain → Prop}
     (hω : M.IsOmega ω) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ V)
     (carrier : Ft_refines_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
@@ -123,7 +123,7 @@ variable (admissible : Ft_refines_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZF
 include admissible
 
 /-- 每个原始种子成员都等于一个真实地面常值像。 -/
-private theorem ft_seed_member_image_l {X : M.Domain} {r s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
+private theoremₛ ft_seed_member_image_l {X} {r s} (seed : Ft_seed_d I X s)
     (member : Ft_mem_d I r s) : ∃ x, M.mem x X ∧
       Ft_image_d Z order generic x (ft_class_l Z order generic r) := by
   obtain_dep ⟨q, hq, qr, qs, values⟩ := member
@@ -145,7 +145,7 @@ private theorem ft_seed_member_image_l {X : M.Domain} {r s : Ft_rep_m I G} (seed
   exact ⟨x, hx, c, hc, ((ft_class_eq_l Z order generic r c).mpr equal).symm⟩
 
 /-- 原始商内种子的全部成员恰是 J 在支撑上的像，无多余成员。 -/
-theorem ft_seed_refine_exact_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
+theoremₛ ft_seed_refine_exact_l .. (seed)
     (q : Ft_raw_m Z order generic) :
     ft_member_d Z order generic q (ft_class_l Z order generic s) ↔
       ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
@@ -161,14 +161,14 @@ end Refine
 
 include carrier
 
-theorem ft_seed_exact_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
+theoremₛ ft_seed_exact_l {X} {s} (seed : Ft_seed_d I X s)
     (q : Ft_raw_m Z order generic) :
     ft_member_d Z order generic q (ft_class_l Z order generic s) ↔
       ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   balance [ft_seed_refine_exact_l, Ft_carrier_d.refines_l]
 
 /-- 在已有较大支撑上，实际构造任意子支撑的像种子。 -/
-theorem ft_seed_exists_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
+theoremₛ ft_seed_exists_l {A X Y} (hA : G A) (hY : M.IsUnionOf Y A)
     (sub : M.MemberSubset X Y) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
@@ -176,9 +176,9 @@ theorem ft_seed_exists_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   exact ⟨ft_class_l Z order generic s, by balance [ft_seed_exact_l]⟩
 
 /-- 所有点包含 X 时，交迹代表就是 X 的常值代表，因而其成员全为地面常值像。 -/
-theorem ft_full_seed_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
-    (all : ∀ z, M.mem z A → M.MemberSubset X z) {p : Ft_raw_m Z order generic}
-    (image : Ft_image_d Z order generic X p) (q : Ft_raw_m Z order generic) :
+theoremₛ ft_full_seed_l {A X Y} (hA hY)
+    (all : ∀ z, M.mem z A → M.MemberSubset X z) {p}
+    (image : Ft_image_d Z order generic X p) (q) :
     ft_member_d Z order generic q p ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   have point := fun a ha => ft_generic_point_l Z carrier generic (a := a) ha
   obtain_dep ⟨z,hz⟩ := point A hA
@@ -189,7 +189,7 @@ theorem ft_full_seed_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
     ft_seed_exact_l hZFC hω hV carrier order generic seed q
 
 /-- 每个低秩地面集合都有实际像种子；支撑由泛型命中已证明的稠密集取得。 -/
-theorem ft_rank_seed_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain} (hX : M.mem X V) :
+theoremₛ ft_rank_seed_l (hδ : M.IsLimitOrdinal δ) {X} (hX : M.mem X V) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic hX

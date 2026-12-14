@@ -60,9 +60,9 @@ noncomputable def equality_reflexivity_row_certificate_code
     (row : EqualityReflexivityRow σ sort free) : SetOpenTerm [] :=
   logical_certificate_code (equality_reflexivity_row_branch_code row)
 
-theorem intrinsic_zfc_equality_reflexivity_formula_code_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_equality_reflexivity_formula_code_member
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : EqualityReflexivityRow σ sort free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       equality_reflexivity_row_formula_code row ∈ₘ
@@ -70,10 +70,10 @@ theorem intrinsic_zfc_equality_reflexivity_formula_code_member
   exact intrinsic_zfc_quote_formula_mem
     (.equal row.term row.term)
 
-theorem intrinsic_zfc_equality_reflexivity_branch_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualityReflexivityRow σ sort free) :
+theoremₛ intrinsic_zfc_equality_reflexivity_branch_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       equality_reflexivity_row_branch_code row ∈ₘ ωₘ := by
   apply godel_pairing_mem_omega_of_extends
@@ -81,21 +81,21 @@ theorem intrinsic_zfc_equality_reflexivity_branch_certificate_member
   · exact intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega 11
   · balance [intrinsic_zfc_quote_term_mem_omega]
 
-theorem intrinsic_zfc_equality_reflexivity_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualityReflexivityRow σ sort free) :
+theoremₛ intrinsic_zfc_equality_reflexivity_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_certificate_code (equality_reflexivity_row_branch_code row) ∈ₘ ωₘ := by
   balance [intrinsic_zfc_logical_certificate_mem_omega,
     intrinsic_zfc_equality_reflexivity_branch_certificate_member]
 
-theorem intrinsic_zfc_equality_reflexivity_row_instance
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    {Γ : Context signature []}
+theoremₛ intrinsic_zfc_equality_reflexivity_row_instance
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    {Γ}
     (sequence certificates : SetOpenTerm [])
-    (row : EqualityReflexivityRow σ sort free)
+    (row)
     (index : Nat)
     (hBranchBound : Γ ⊢ₘ[intrinsic_zfc_theory]
       equality_reflexivity_row_branch_code row ∈ₘ ωₘ)
@@ -201,9 +201,9 @@ noncomputable def logical_transcript_row_certificate_code
     (row : LogicalTranscriptRow σ sort free) : SetOpenTerm [] :=
   logical_certificate_code (logical_transcript_row_branch_code row)
 
-theorem intrinsic_zfc_logical_transcript_row_formula_code_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_logical_transcript_row_formula_code_member
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : LogicalTranscriptRow σ sort free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_transcript_row_formula_code row ∈ₘ
@@ -228,10 +228,10 @@ theorem intrinsic_zfc_logical_transcript_row_formula_code_member
       simpa [logical_transcript_row_formula_code] using
         intrinsic_zfc_equality_reflexivity_formula_code_member row
 
-theorem intrinsic_zfc_logical_transcript_row_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : LogicalTranscriptRow σ sort free) :
+theoremₛ intrinsic_zfc_logical_transcript_row_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_transcript_row_certificate_code row ∈ₘ ωₘ := by
   cases row with
@@ -259,11 +259,11 @@ theorem intrinsic_zfc_logical_transcript_row_certificate_member
         logical_transcript_row_branch_code] using
         intrinsic_zfc_equality_reflexivity_certificate_member row
 
-theorem intrinsic_zfc_logical_transcript_row_instance
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    {Γ : Context signature []}
-    (row : LogicalTranscriptRow σ sort free)
+theoremₛ intrinsic_zfc_logical_transcript_row_instance
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    {Γ}
+    (row)
     (sequence certificates : SetOpenTerm [])
     (index : Nat)
     (hBranchBound : Γ ⊢ₘ[intrinsic_zfc_theory]
@@ -313,10 +313,10 @@ theorem intrinsic_zfc_logical_transcript_row_instance
           sequence certificates row index
           hBranchBound hLogicalCertificate hCurrent
 
-theorem intrinsic_zfc_logical_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ intrinsic_zfc_logical_transcript_condition
+    {σ} [QuotationNumbering σ]
+    {sort}
+    {free}
     (rows : List (LogicalTranscriptRow σ sort free))
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -356,10 +356,10 @@ theorem intrinsic_zfc_logical_transcript_condition
             intrinsic_zfc_equality_reflexivity_branch_certificate_member row
     balance [intrinsic_zfc_logical_transcript_row_instance]
 
-theorem intrinsic_zfc_vacuous_forall_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ intrinsic_zfc_vacuous_forall_transcript_condition
+    {σ} [QuotationNumbering σ]
+    {sort}
+    {free}
     (rows : List (VacuousForallRow σ sort free))
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -373,9 +373,9 @@ theorem intrinsic_zfc_vacuous_forall_transcript_condition
   simpa [logicalRows, Function.comp_def] using!
     intrinsic_zfc_logical_transcript_condition logicalRows hLogicalNonempty
 
-theorem intrinsic_zfc_equality_substitution_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_equality_substitution_transcript_condition
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (rows : List (EqualitySubstitutionRow σ sort free))
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -389,9 +389,9 @@ theorem intrinsic_zfc_equality_substitution_transcript_condition
   simpa [logicalRows, Function.comp_def] using!
     intrinsic_zfc_logical_transcript_condition logicalRows hLogicalNonempty
 
-theorem intrinsic_zfc_equality_reflexivity_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_equality_reflexivity_transcript_condition
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (rows : List (EqualityReflexivityRow σ sort free))
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]

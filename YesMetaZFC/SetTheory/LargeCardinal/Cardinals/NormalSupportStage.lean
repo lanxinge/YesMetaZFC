@@ -19,8 +19,8 @@ noncomputable def Nm_stage_d (ω ℓ U G D q j Y d K : M.Domain) : Prop :=
     M.TransitiveSet Y ∧ Smem_d I d Y K ∧ M.IsSetBijectionFromTo I j C Y ∧ Smap_d I ω c d C Y j
 
 /-- 从同一个原关系取前缀并坍塌，保留实际的项投影及有限分量图。 -/
-theorem nm_stage_realize_l (hZFC : M.Models ZFC)
-    {ω κ i ℓ U S G X c R D A Q E q C T : M.Domain}
+theoremₛ nm_stage_realize_l (hZFC : M.Models ZFC)
+    {ω κ i ℓ U S G X c R D A Q E q C T}
     (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (oi : M.IsOrdinal i) (le : M.MemberSubset i ℓ)
     (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (xt : M.TransitiveSet X) (source : Smem_d I c X R) (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
@@ -39,15 +39,15 @@ theorem nm_stage_realize_l (hZFC : M.Models ZFC)
   exact_pack ⟨q₀,j,Y,d,K,A₀,Q₀,E₀,C₀,T₀,c₀,terms₀,edge₀,eqv₀,quot₀,model₀,finite,ty,mem,bj,element⟩
 
 /-- 过渡把一个原项在早晚两个传递模型中的值对应起来。 -/
-theorem nm_stage_map_l {ω i ℓ U G D q j Y d K p l Z₀ b R : M.Domain}
-    (hw : M.IsOmega ω) (le : M.MemberSubset i ℓ)
+theoremₛ nm_stage_map_l {ω i ℓ U G D q j Y d K p l Z₀ b R}
+    (hw le)
     (old : Nm_stage_d Z ω i U G D q j Y d K) (new : Nm_stage_d Z ω ℓ U G D p l Z₀ b R) :
     ∃ k, Smap_d I ω d b Y Z₀ k ∧
       ∀ t x y, Nm_stage_value_d q j t x → Nm_stage_value_d p l t y → Rd_entry_d x y k := by
   obtain_dep ⟨A,Q,E,C,T,c,terms,edge,eqv,quot,model,fin,_,mem,bj,jj⟩ := old
   obtain_dep ⟨A',Q',E',C',T',c',terms',edge',eqv',quot',model',fin',_,mem',bl,jl⟩ := new
   obtain_dep ⟨g,eg,read⟩ := nm_prefix_elementary_l Z hw le terms terms' edge edge' eqv eqv' quot quot' model model' fin fin'
-  obtain_dep ⟨j₀,bi,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bj
+  obtainₛ j₀, bi, inv := ⟪invₛ(j)⟫ via bj
   have elem := smap_of_iso_l I Z hw mem.1 model bi (fun a b x y ax by₀ =>
     (jj.relation_l I Z hw model mem.1 ((inv a x).mp ax) ((inv b y).mp by₀)).symm)
   obtain_dep ⟨f,ef,cf⟩ := smap_comp_l I Z elem eg
@@ -57,10 +57,9 @@ theorem nm_stage_map_l {ω i ℓ U G D q j Y d K p l Z₀ b R : M.Domain}
   exact (ck x y).mpr ⟨hx,b,(cf x b).mpr ⟨hx,a,(inv x a).mpr ax,(read a b).mpr ⟨t,ta,tb⟩⟩,by₀⟩
 
 /-- 指定有限支撑的约化幂沿原项取值直接进入真实的整个阶段。 -/
-theorem nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (source : Smem_d I c X R) (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
+theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
+    (hw hκ wκ) (hℓ : M.IsOrdinal ℓ)
+    (measure space funs source diag)
     (stage : Nm_stage_d Z ω ℓ U G D q j Y d K) (hn : M.mem n ω)
     (be : M.IsSetBijectionFromTo I e n A) (inc : M.IsIncreasingOrdinalSequence I e n) (aℓ : M.MemberSubset A ℓ)
     (full : ∀ z, M.mem z P ↔ Fn0_d n κ z) (pow : Nm_power_d Z n P U W) :
@@ -72,8 +71,8 @@ theorem nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W : M.Domain
   let kp := ZF.modelsKP Z
   obtain_dep ⟨A₀,Q,E,C₀,T₀,c',terms,edge,eqv,quot,model,finite,_,_,bj,jj⟩ := stage
   obtain_dep ⟨x,hx⟩ := source.1.2.1
-  obtain_dep ⟨F,ff⟩ := ZF.exists_functionSpace Z I P X
-  obtain_dep ⟨f,fg,_⟩ := ZF.exists_constantFunction Z I (source := P) hx
+  obtainₛ F, ff := ⟪P ⟶ X⟫ using I
+  obtainₛ f, fg, _ := ⟪P ↦ x⟫ using I via hx
   have ultra := nm_power_ultra_l Z hw hκ wκ measure hn full pow
   obtain_dep ⟨c₀,p,C,T,localModel⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((ff f).mp hf)) ⟨f,(ff f).mpr fg⟩ R
@@ -102,20 +101,17 @@ theorem nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W : M.Domain
       exact ⟨b,(ck b y).mpr ⟨el.1.1.input_mem_of_pairMember ba,a,ba,ay⟩⟩
 
 /-- 空支撑的常值嵌入进入整个实际阶段，任意空支撑代表都给出同一取值。 -/
-theorem nm_stage_ground_l (hZFC : M.Models ZFC)
-    {ω κ ℓ U S G X c R D q j Y d K : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (source : Smem_d I c X R) (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
-    (stage : Nm_stage_d Z ω ℓ U G D q j Y d K) :
+theoremₛ nm_stage_ground_l (hZFC)
+    ..
+    (hw hκ wκ hℓ measure space funs source diag stage) :
     ∃ a, Smap_d I ω c d X Y a ∧ ∀ x t y, M.mem x X → Nm_term_d Z ω ℓ G t → Nm_ground_term_d S x t →
       (Rd_entry_d x y a ↔ Nm_stage_value_d q j t y) := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨e,be⟩ := ZF.exists_identityBijection Z I o
+  obtainₛ e, be := ⟪idₛ(o)⟫ using I
   have inc : M.IsIncreasingOrdinalSequence I e o := ⟨⟨⟨Structure.IsOrdinal.of_no_members empty,be.1.1.1,be.1.1.2.1⟩,
     fun i hi => (empty i hi).elim⟩,fun i hi => (empty i hi).elim⟩
-  obtain_dep ⟨P,hP⟩ := ZF.exists_functionSpace Z I o κ
+  obtainₛ P, hP := ⟪o ⟶ κ⟫ using I
   have full v := (hP v).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨V,pow⟩ := nm_power_exists_l Z (n := o) (D := P) (U := U)
   obtain_dep ⟨G₀,c₀,p,C,T,k,ff,model,elem,read,_⟩ := nm_stage_chart_l Z hw hκ wκ hℓ measure space funs source diag

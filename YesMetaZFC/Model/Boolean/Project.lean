@@ -35,7 +35,7 @@ noncomputable def value {s : Nat} : {n : Nat} → Project.Formula s n → Env �
   | _, .existsE φ, ρ => 𝔹.iSup (fun G => value φ (ρ.push G))
 termination_by structural _ φ _ => φ
 
-theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Term m) (ρ : Env 𝔹 m) :
+theoremₛ value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Term m) (ρ : Env 𝔹 m) :
     value 𝔹 (φ.bind θ) ρ = value 𝔹 φ (Definitional.Env.substitute ρ θ) := by
   induction φ generalizing m with
   | falsum => rfl
@@ -50,16 +50,16 @@ theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Te
   | forallE φ ih => simp only [Formula.bind, value, ih, Semantics.substitute_lift]
   | existsE φ ih => simp only [Formula.bind, value, ih, Semantics.substitute_lift]
 
-theorem value_rename {s n m} (φ : Project.Formula s n) (ξ : Fin n → Fin m) (ρ : Env 𝔹 m) :
+theoremₛ value_rename .. (φ) (ξ : Fin n → Fin m) (ρ) :
     value 𝔹 (φ.rename ξ) ρ = value 𝔹 φ (ρ.reindex ξ) := by rw [Formula.rename, value_bind]; rfl
 
 noncomputable def Env_rel {n} (c : B) (ρ τ : Env 𝔹 n) : Prop :=
   ∀ t : Project.Term n, 𝔹.le c (bv_eq 𝔹 (t.eval ρ) (t.eval τ))
 
-theorem env_refl {n} (c : B) (ρ : Env 𝔹 n) : Env_rel 𝔹 c ρ ρ := by
+theoremₛ env_refl {n} (c : B) (ρ : Env 𝔹 n) : Env_rel 𝔹 c ρ ρ := by
   intro t; rw [eq_refl]; exact 𝔹.le_top _
 
-theorem env_push {n c} {ρ τ : Env 𝔹 n} (h : Env_rel 𝔹 c ρ τ) (G H : BV_graph.{u, u} B)
+theoremₛ env_push {n c} {ρ τ : Env 𝔹 n} (h : Env_rel 𝔹 c ρ τ) (G H : BV_graph.{u, u} B)
     (k : 𝔹.le c (bv_eq 𝔹 G H)) : Env_rel 𝔹 c (ρ.push G) (τ.push H) := by
   intro t
   cases t with
@@ -67,7 +67,7 @@ theorem env_push {n c} {ρ τ : Env 𝔹 n} (h : Env_rel 𝔹 c ρ τ) (G H : BV
   | bound i =>
     exact Fin.cases k (fun i => h (.bound i)) i
 
-theorem value_congr {s n c} (φ : Project.Formula s n) (ρ τ : Env 𝔹 n) (h : Env_rel 𝔹 c ρ τ) :
+theoremₛ value_congr .. (φ) (ρ τ : Env 𝔹 n) (h) :
     𝔹.Agree c (value 𝔹 φ ρ) (value 𝔹 φ τ) := by
   induction φ with
   | falsum => exact 𝔹.agree_refl _ _
@@ -93,19 +93,19 @@ theorem value_congr {s n c} (φ : Project.Formula s n) (ρ τ : Env 𝔹 n) (h :
       rw [eq_refl]; exact 𝔹.le_top _)))
 
 /-- 任意开放正文及固定参数实际给出尊重名称等号的谓词。 -/
-theorem value_stable {s n} (φ : Project.Formula s (n+1)) (ρ : Env 𝔹 n) :
+theoremₛ value_stable {s n} (φ : Project.Formula s (n+1)) (ρ) :
     Stable 𝔹 (fun G => value 𝔹 φ (ρ.push G)) := by
   intro G H
   exact (value_congr 𝔹 φ _ _ (env_push 𝔹 (env_refl 𝔹 _ ρ) G H (𝔹.le_refl _))).1
 
-theorem value_stable_left {s n} (φ : Project.Formula s (n+2)) (ρ : Env 𝔹 n)
+theoremₛ value_stable_left {s n} (φ : Project.Formula s (n+2)) (ρ)
     (K : BV_graph.{u, u} B) : Stable 𝔹 (fun G => value 𝔹 φ ((ρ.push G).push K)) := by
   intro G H
   exact (value_congr 𝔹 φ _ _ (env_push 𝔹
     (env_push 𝔹 (env_refl 𝔹 _ ρ) G H (𝔹.le_refl _)) K K (by rw [eq_refl]; exact 𝔹.le_top _))).1
 
 /-- 全称闭合保留任意有限参数赋值。 -/
-theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : Env 𝔹 0)
+theoremₛ closure_valid .. (φ) (ρ : Env 𝔹 0)
     (h : ∀ b, 𝔹.le 𝔹.top (value 𝔹 φ ⟨b, ρ.free⟩)) :
     𝔹.le 𝔹.top (value 𝔹 (Formula.forallClosure n φ) ρ) := by
   induction n with
@@ -118,13 +118,13 @@ theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : Env 𝔹 0)
     intro G
     simpa only [SetTheory.Env.push] using h (fin_cases G b)
 
-theorem mem_value {b} (t t' : Logic.FirstOrder.Term ℒ b [] SetSort.set)
+theoremₛ mem_value {b} (t t' : Logic.FirstOrder.Term ℒ b [] SetSort.set)
     (ρ : (name_structure 𝔹).Env 𝔹.toBA_alg b []) :
     BV_str.value 𝔹 (name_structure 𝔹) (Project.fo_mem t t') ρ = bv_mem 𝔹 (t.eval ρ) (t'.eval ρ) := by
   rw [Project.fo_mem, BV_str.value_rel]; rfl
 
 /-- 原翻译的每个自由闭合公式恰有相同的布尔值。 -/
-theorem formula_correct {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed)
+theoremₛ formula_correct .. (φ) (hc : φ.FreeClosed)
     (ρ : (name_structure 𝔹).Env 𝔹.toBA_alg (Project.fo_bound_context n) [])
     (f : FreeVarId → BV_graph.{u, u} B) :
     BV_str.value 𝔹 (name_structure 𝔹) (Project.fo_formula φ hc) ρ =

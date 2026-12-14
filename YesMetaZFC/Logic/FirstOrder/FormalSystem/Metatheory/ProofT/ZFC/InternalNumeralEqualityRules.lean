@@ -20,7 +20,7 @@ noncomputable def reverseEqualityBody : SetOpenFormula [.set,.set] := (.fvar (.t
 noncomputable def successorEqualityBody : SetOpenFormula [.set,.set] := Sₘ(.fvar .here) ≐ₘ Sₘ(.fvar (.there .here))
 noncomputable def firstNaturalBody : SetOpenFormula [.set,.set] := (.fvar .here) ∈ₘ ωₘ
 
-theorem pair_numeralValues {left right first second : 𝒩.Carrier .set}
+theoremₛ pair_numeralValues {left right first second : 𝒩.Carrier .set}
     (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second) :
@@ -28,17 +28,15 @@ theorem pair_numeralValues {left right first second : 𝒩.Carrier .set}
   numeralValues_prepend (fun _ => ⟨hs, right, hr, hSecond⟩) hl hf hFirst
 
 /-- 相等的内部数值生成其两个数码之间的等式证明。 -/
-theorem equal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right first second : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
-    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
+theoremₛ equal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    .. (hl hf hs hFirst hSecond)
     (hEqual : left = right) : ProvableCode 𝒩 (node 𝒩 3 [first, second]) := by
   subst right
   rw [← PureSourceNumeralSyntax.functional h𝒩 hl hf hs hFirst hSecond]
   exact specialize h𝒩 ((.fvar .here : SetOpenTerm [.set]) ≐ₘ (.fvar .here))
     (Metatheory.Derives.equality_refl _) hl hf hFirst
 
-theorem inequality_symmetry_derives : Derives intrinsic_zfc_theory []
+theoremₛ inequality_symmetry_derives : Derives intrinsic_zfc_theory []
     (.imp (.neg equalityBody) (.neg reverseEqualityBody)) := by
   apply Derives.imp_intro
   apply Derives.neg_intro
@@ -48,11 +46,9 @@ theorem inequality_symmetry_derives : Derives intrinsic_zfc_theory []
     Derives.assumption (by simp)
   balance [Derives.neg_elim, Metatheory.Derives.equality_symm]
 
-theorem inequality_symmetry (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
-    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
+theoremₛ inequality_symmetry (h𝒩)
+    ..
+    (hl hr hf hs hFirst hSecond)
     (hProof : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [first, second]])) :
     ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [second, first]]) := by
   have hValues := pair_numeralValues hl hr hf hs hFirst hSecond
@@ -60,7 +56,7 @@ theorem inequality_symmetry (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     h𝒩 (.neg equalityBody) (.neg reverseEqualityBody) hValues hProof
     (specialize_values h𝒩 _ inequality_symmetry_derives hValues)
 
-theorem successor_inequality_derives : Derives intrinsic_zfc_theory []
+theoremₛ successor_inequality_derives : Derives intrinsic_zfc_theory []
     (.imp firstNaturalBody (.imp (.neg equalityBody) (.neg successorEqualityBody))) := by
   have hClosed : Derives intrinsic_zfc_theory []
       (((Formula.imp firstNaturalBody (.imp (.neg equalityBody) (.neg successorEqualityBody))).forallFreeTop SetSort.set).forallFreeTop SetSort.set) := by
@@ -73,12 +69,9 @@ theorem successor_inequality_derives : Derives intrinsic_zfc_theory []
     exact hne (PureSourceCodingInversion.successor_injective h𝒩 hl heq)
   balance [Derives.forall_elim_newest (Γ := [])]
 
-theorem successor_inequality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
-    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
-    (hProof : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [first, second]])) :
+theoremₛ successor_inequality (h𝒩)
+    ..
+    (hl hr hf hs hFirst hSecond hProof) :
     ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [PureSourceNumeralSyntax.next 𝒩 first, PureSourceNumeralSyntax.next 𝒩 second]]) := by
   have hValues := pair_numeralValues hl hr hf hs hFirst hSecond
   have hNat : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) firstNaturalBody) := by
@@ -97,7 +90,7 @@ theorem successor_inequality (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact h
 
 /-- 零测试的既有负反射可与任意合法的零数码配对。 -/
-theorem nonzero_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ nonzero_code (h𝒩)
     {input named zeroNamed : 𝒩.Carrier .set}
     (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩)) (hz : mem 𝒩 zeroNamed (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named) (hZero : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) zeroNamed)

@@ -32,17 +32,17 @@ private set_predicate Nv_matrix_step_d / nv_matrix_step_m (ω e F A) in M using 
   ⟪Nv_antichain_d(ω, A) ∧ (∀ j B, Formula.satisfies_orderedPairMem_iff(j, B, F) → Nv_refines_d(ω, A, B)) ∧
     ∃ i D, Formula.satisfies_isDomain_iff(i, F) ∧ Formula.satisfies_orderedPairMem_iff(i, D, e) ∧ A ⊆ D⟫
 
-private theorem nv_below_dense_l (h : M.Models ZF) {ω A D} (hw : M.IsOmega ω)
+private theoremₛ nv_below_dense_l (h : M.Models ZF) {ω A D} (hw : M.IsOmega ω)
     (ad : Nv_antichain_d I ω A) (read : ∀ X, M.mem X D ↔ Nv_below_d I ω A X) :
     Sp_dense_d I ω D := by
   let K := ZF.modelsKP h
-  obtain ⟨O, emp⟩ := KP.exists_empty K
+  obtainₛ O, emp := ⟪∅[M]⟫
   have mono {X Y} (xy : M.MemberSubset X Y) : Fe_subset_d I ω X Y :=
     ⟨O, ZF.finite_empty_l I h hw emp, fun x hx => Or.inl (xy x hx)⟩
   refine ⟨fun X xd => ((read X).mp xd).1, ?_, ?_⟩
   · intro X xi
     obtain ⟨B, ba, hit⟩ := ad.2 X xi
-    obtain ⟨Y, yy⟩ := KP.intersection_exists_d K X B
+    obtainₛ Y, yy := ⟪z ∈ X | z ∈ B⟫
     have yx : M.MemberSubset Y X := fun x hx => ((yy x).mp hx).1
     have yb : M.MemberSubset Y B := fun x hx => ((yy x).mp hx).2
     exact ⟨Y, (read Y).mpr ⟨⟨fun x hx => xi.1 x (yx x hx), fun yf => hit ((fe_orth_iff_inter_l I h yy).mpr yf)⟩,
@@ -52,8 +52,8 @@ private theorem nv_below_dense_l (h : M.Models ZF) {ω A D} (hw : M.IsOmega ω)
     exact (read Y).mpr ⟨yi, B, ba, fe_subset_trans_l I h hw yx xb⟩
 
 /-- 逐层取稠密开族的共同细化。每个真初段可数，故给定无限集以下仍有共同细化。 -/
-theorem nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
-    (hw : M.IsOmega ω) (sc : M.IsCardinalSuccessor I κ ω) (hP : M.IsPowerSetOf P ω)
+theoremₛ nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
+    (hw) (sc : M.IsCardinalSuccessor I κ ω) (hP : M.IsPowerSetOf P ω)
     (gc : M.IsCardinalOf I κ G) (hd : Sp_h_witness_d I ω G) :
     ∃ T, Nv_refining_matrix_d I ω κ T := by
   classical
@@ -63,7 +63,7 @@ theorem nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
   let ko := sc.1.1
   have wi : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I h hw, ZF.exists_inclusionInjection h I (fun _ => id)⟩
   obtain ⟨e, eb⟩ := gc.2
-  obtain ⟨Q, pq⟩ := ZF.exists_powerSet h P
+  obtainₛ Q, pq := ⟪𝒫(P)⟫
   let φ : BinarySchema 2 := {code := closedₛ (nv_matrix_step_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push e
   have sat F A : φ.denote ρ F A ↔ Nv_matrix_step_d I ω e F A := readₛ nv_matrix_step_sat_l I h.1 ..
@@ -79,12 +79,9 @@ theorem nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
     obtain ⟨J, jf, jr⟩ := ZF.exists_setFunctionFromTo_of_denote h I ψ η (source := i) (target := Q)
       (fun j ji => by
         obtain ⟨A, ja⟩ := (hist.1.2.2 j).mp ji
-        let ψ : UnarySchema 2 := {code := closedₛ (nv_below_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-        let η := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A
-        have sat X : ψ.denote η X ↔ Nv_below_d I ω A X := readₛ nv_below_sat_l I h.1 ..
-        obtain ⟨D, dd⟩ := ZF.separation_exists_d h ψ η P
-        exact ⟨D, (view j D).mpr ⟨A, ja, fun X => (dd X).trans ⟨fun h => (sat X).mp h.2,
-          fun h => ⟨(hP X).mpr h.1.1, (sat X).mpr h⟩⟩⟩⟩)
+        obtainₛ D, dd := ⟪X ∈ P | Nv_below_d(ω, A, X)⟫ using I
+        exact ⟨D, (view j D).mpr ⟨A, ja, fun X => (dd X).trans ⟨fun h => h.2,
+          fun h => ⟨(hP X).mpr h.1.1, h⟩⟩⟩⟩)
       (fun j _ D E d e => by
         obtain ⟨A, ja, a⟩ := (view j D).mp d
         obtain ⟨B, jb, b⟩ := (view j E).mp e
@@ -95,13 +92,13 @@ theorem nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
         obtain ⟨A, _, read⟩ := (view j D).mp hd'
         exact (hP X).mpr ((read X).mp xd).1.1))
     have read' j D (jd : M.PairMember I j D J) := (view j D).mp ((jr j D).mp jd).2
-    obtain ⟨U, ur⟩ := ZF.exists_range_of_setFunction h I jf.1 jf.2.1
+    obtainₛ U, ur := ⟪ranₛ(J)⟫
     have ju : M.IsSetFunctionFromTo I J i U := ⟨jf.1, jf.2.1, fun j ji =>
       (jf.2.2 j ji).imp fun D jd => ⟨(ur D).mpr ⟨j, jd.2⟩, jd.2⟩⟩
     have size := ZF.ordinal_image_bound_l I h wo (ZF.cardinal_succ_bound_l I h sc ik) ju
       (fun D du => ((ur D).mp du).imp fun j jd => ⟨jf.input_mem_of_pairMember jd, jd⟩)
     obtain ⟨D₀, dg, id⟩ := eb.1.1.2.2 i ik
-    obtain ⟨V, vv⟩ := KP.exists_insert K U D₀
+    obtainₛ V, vv := ⟪U ∪ {D₀}⟫
     have dense D (dv : M.mem D V) : Sp_dense_d I ω D := by
       rcases (vv D).mp dv with du | rfl
       · obtain ⟨j, jd⟩ := (ur D).mp du
@@ -141,14 +138,14 @@ theorem nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
     have eq := jd.eq h.1 (rr.isDomainOf seq.1.2.2 (ko.transitive i ik))
     have eq' := eb.1.1.1.2 i D' D (eq ▸ jd') id
     obtain ⟨B, ba, xb⟩ := a.2 X xi
-    obtain ⟨Y, yy⟩ := KP.difference_exists_d K B X
+    obtainₛ Y, yy := ⟪z ∈ X | z ∉ B⟫
     have xy : Fe_subset_d I ω X B := (fe_subset_iff_diff_l I h yy).mpr (Classical.byContradiction fun yi => by
       have yx : M.MemberSubset Y X := fun x hx => ((yy x).mp hx).1
       obtain ⟨C, ca, yc⟩ := a.2 Y ⟨fun x hx => xi.1 x (yx x hx), yi⟩
       have ne : B ≠ C := fun eq => yc (by
-        obtain ⟨O, emp⟩ := KP.exists_empty K
+        obtainₛ O, emp := ⟪∅[M]⟫
         exact ⟨O, ZF.finite_empty_l I h hw emp, fun x hx xb => (((yy x).mp hx).2 (eq.symm ▸ xb)).elim⟩)
-      obtain ⟨O, emp⟩ := KP.exists_empty K
+      obtainₛ O, emp := ⟪∅[M]⟫
       have xc : ¬ Fe_orth_d I ω X C := fun orth =>
         yc (fe_orth_almost_left_l I h hw ⟨O, ZF.finite_empty_l I h hw emp, fun x hx => Or.inl (yx x hx)⟩ orth)
       exact no ⟨i, A, B, C, ia, ba, ca, ne, xb, xc⟩)

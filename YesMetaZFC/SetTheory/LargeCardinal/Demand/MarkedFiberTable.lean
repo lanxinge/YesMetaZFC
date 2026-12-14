@@ -12,7 +12,7 @@ private set_predicate Td_section_code_d / td_section_code_m (L J s l Y C K γ R)
     (∀ n B, rd_entry0_sat_l(n,B,K) ↔ n ∈ l ∧ td_seed_domain_sat_l(L,J,s,n,B)) ∧
     ∀ a, a ∈ R ↔ td_seed_test_sat_l(l,Y,C,K,γ,a)⟫
 
-private theorem td_section_code_l {L J s l Y C K γ R : M.Domain} :
+private theoremₛ td_section_code_l {L J s l Y C K γ R} :
     Td_section_code_d L J s l Y C K γ R ↔ Td_seed_section_d Z L J s l Y C K γ R :=
   ⟨fun ⟨f,d,m⟩ => ⟨fn0_function_l (ZF.modelsKP Z) f,d,m⟩,fun h =>
     ⟨fn0_of_function_l (ZF.modelsKP Z) h.domains,h.domain,h.members⟩⟩
@@ -30,8 +30,8 @@ structure Td_fiber_table_d (o L J Y H γ T F U₀ C G : M.Domain) : Prop where
     ((l = o ∧ M.mem R U₀) ∨ ∃ U, Rd_entry_d s U F ∧ M.mem R U)
 
 /-- 同一张表包含零维全纤维及所有非空标记的下降纤维。 -/
-theorem Td_seed_table_d.fiber_table_l
-    {ω o L D e F θ S A J Y H W γ Gₘ U₀ Uₚ χ : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.fiber_table_l
+    {ω o L D e F θ S A J Y H W γ Gₘ U₀ Uₚ χ} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y H)
     (mark : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T) (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x o)
     (pool : Td_measure_pool_d Z ω χ o L μ.Y J Y γ S Gₘ U₀ Uₚ) (CM : M.Models ZFC) :
@@ -69,7 +69,7 @@ theorem Td_seed_table_d.fiber_table_l
       obtain_dep ⟨l,_,P,K,R,fl,_,_,_,sec,rU⟩ := pool.measures s U sU
       exact ⟨R,(sat s R).mpr ⟨l,P,K,fl,(td_section_code_l Z).mpr sec,.inr ⟨U,sU,rU⟩⟩⟩)
   have read s R (sR : Rd_entry_d s R G) := (sat s R).mp (rows s R sR)
-  obtain_dep ⟨C,power⟩ := ZF.exists_powerSet Z H
+  obtainₛ C, power := ⟪𝒫(H)⟫
   refine ⟨C,G,⟨fn.1,fn.2.1,?_⟩,power,?_⟩
   · intro s st
     obtain_dep ⟨R,_,sR⟩ := fn.2.2 s st
@@ -84,8 +84,8 @@ theorem Td_seed_table_d.fiber_table_l
     exact_pack ⟨l,P,K,fs,(td_section_code_l Z).mp sc,h⟩
 
 /-- 剪去后续标记，只会删除后续定义域和比较。 -/
-theorem Td_seed_section_d.prefix_l
-    {L J s t l k Y C K D H γ R S a b : M.Domain}
+theoremₛ Td_seed_section_d.prefix_l
+    {L J s t l k Y C K D H γ R S a b}
     (fs : Fn0_d l L s) (ft : Fn0_d k L t)
     (st : M.MemberSubset s t) (ab : M.MemberSubset a b) (fa : Fn0_d l Y a)
     (sec : Td_seed_section_d Z L J s l Y C K γ R)
@@ -117,50 +117,48 @@ private set_predicate Td_fiber_read_d / td_fiber_read_m (L h G n R) in M using Z
   ⟪∃ s, Fn0_d(n,L,s) ∧ s ⊆ h ∧ rd_entry0_sat_l(s,R,G)⟫
 
 /-- 完备塔在实际下降纤维表上给出一条共同枝。 -/
-theorem Td_fiber_table_d.thread_l {ω o L J Y H γ T F U₀ C G h B : M.Domain}
+theoremₛ Td_fiber_table_d.thread_l {ω o L J Y H γ T F U₀ C G h B}
     (tab : Td_fiber_table_d Z o L J Y H γ T F U₀ C G)
-    (hw : M.IsOmega ω) (space : Fseq_space_d I ω L B)
+    (hw) (space : Fseq_space_d I ω L B)
     (fh : M.IsSetFunctionFromTo I h ω L) (path : Branch_d B T h)
     (complete : Td_thread_complete_d Z ω o L Y H h F U₀) :
     ∃ f, M.IsSetFunctionFromTo I f ω Y ∧ Td_fiber_thread_d ω L Y G h f := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 3 := ⟨fun i => [G,h,L].get i,fun _ => h⟩
-  let φ : BinarySchema 3 := {code := closedₛ td_fiber_read_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat n R : φ.denote ρ n R ↔ Td_fiber_read_d L h G n R := readₛ td_fiber_read_sat_l Z ..
-  have unique n R S (r : φ.denote ρ n R) (s : φ.denote ρ n S) : R = S := by
-    obtain_dep ⟨a,fa,ah,aR⟩ := (sat n R).mp r
-    obtain_dep ⟨b,fb,bh,bS⟩ := (sat n S).mp s
+  obtainₛ A, fa, read := ⟪n ∈ ω ↦ R ∈ C | Td_fiber_read_d(L, h, G, n, R)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨a,aT,r⟩ := (tree_branch_l I Z hw space fh).mp path n nw
+    have fn := r.isSetFunctionFromTo fh (hw.transitive kp n nw)
+    obtain_dep ⟨R,_,ar⟩ := tab.function.2.2 a aT
+    exact ⟨R,⟨a,fn0_of_function_l kp fn,(ds_restrict_iff_l I fn fh.1).mp r,ar⟩⟩
+  case unique =>
+    intro n _ R S r s
+    obtain_dep ⟨a,fa,ah,aR⟩ := r
+    obtain_dep ⟨b,fb,bh,bS⟩ := s
     have a₀ := (ds_restrict_iff_l I (fn0_function_l kp fa) fh.1).mpr ah
     have b₀ := (ds_restrict_iff_l I (fn0_function_l kp fb) fh.1).mpr bh
     exact tab.function.1.2 a R S aR ((a₀.eq Z.1 b₀).symm ▸ bS)
-  obtain_dep ⟨A,fa,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := C)
-    (fun n nw => by
-      obtain_dep ⟨a,aT,r⟩ := (tree_branch_l I Z hw space fh).mp path n nw
-      have fn := r.isSetFunctionFromTo fh (hw.transitive kp n nw)
-      obtain_dep ⟨R,_,ar⟩ := tab.function.2.2 a aT
-      exact ⟨R,(sat n R).mpr ⟨a,fn0_of_function_l kp fn,(ds_restrict_iff_l I fn fh.1).mp r,ar⟩⟩)
-    (fun n _ R S => unique n R S)
-    (fun n R _ hr => by
-      obtain_dep ⟨a,_,_,ar⟩ := (sat n R).mp hr
-      exact tab.function.output_mem_of_pairMember ar)
+  case bound =>
+    intro n R _ hr
+    obtain_dep ⟨a,_,_,ar⟩ := hr
+    exact tab.function.output_mem_of_pairMember ar
   have large : Td_thread_large_d o L h F U₀ A := by
     intro n R nr
-    obtain_dep ⟨s,fs,sh,sr⟩ := (sat n R).mp ((read n R).mp nr).2
+    obtain_dep ⟨s,fs,sh,sr⟩ := ((read n R).mp nr).2
     obtain_dep ⟨l,_,_,fs',_,big⟩ := tab.section_at s R sr
     have eq := (fn0_function_l kp fs').2.1.eq Z.1 (fn0_function_l kp fs).2.1
     rcases big with ⟨lo,rU⟩ | ⟨U,sU,rU⟩
     · exact .inl ⟨eq.symm.trans lo,rU⟩
     · exact .inr ⟨s,U,fs,sh,sU,rU⟩
   obtain_dep ⟨f,ff,thread⟩ := complete C A tab.power (fn0_of_function_l kp fa) large
-  exact ⟨f,ff,fun n nw s R fs sh sr => thread n R ((read n R).mpr ⟨nw,(sat n R).mpr ⟨s,fs,sh,sr⟩⟩)⟩
+  exact ⟨f,ff,fun n nw s R fs sh sr => thread n R ((read n R).mpr ⟨nw,⟨s,fs,sh,sr⟩⟩)⟩
 
 /-- 下降纤维的实际分支排除坏标记。 -/
-theorem Td_fiber_table_d.not_bad_l
-    {ω o D e F θ S A J Y W H γ T Gₘ U₀ C G h f P B : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_fiber_table_d.not_bad_l
+    {ω o D e F θ S A J Y W H γ T Gₘ U₀ C G h f P B} {μ}
     (tab : Td_fiber_table_d Z o μ.Y J Y H γ T Gₘ U₀ C G)
-    (seeds : Td_seed_table_d Z D e F θ S A J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y H)
-    (hw : M.IsOmega ω) (space : Fseq_space_d I ω μ.Y B) (code : M.IsSetInjectionFromTo I e D P)
-    (fh : M.IsSetFunctionFromTo I h ω μ.Y) (path : Branch_d B T h)
+    (seeds letters hw) (space : Fseq_space_d I ω μ.Y B) (code : M.IsSetInjectionFromTo I e D P)
+    (fh : M.IsSetFunctionFromTo I h ω μ.Y) (path)
     (ff : M.IsSetFunctionFromTo I f ω Y) (thread : Td_fiber_thread_d ω μ.Y Y G h f) :
     ¬ M.mem h D := by
   intro hb

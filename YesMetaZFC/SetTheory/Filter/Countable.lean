@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Filter.Relative
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 滤子族的内部可数交性质
 

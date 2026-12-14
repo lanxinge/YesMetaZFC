@@ -17,7 +17,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models KP) (hN : Extens
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include hM hN inj full
 
-theorem image_kpair_pull_l {p : M.Domain} {x y : N.Domain} (pair : KPair_d N (j p) x y) :
+theoremₛ image_kpair_pull_l {p} {x y} (pair : KPair_d N (j p) x y) :
     ∃ a b, KPair_d M p a b ∧ j a = x ∧ j b = y := by
   have saved := pair
   obtain_dep ⟨_,t,_,tp,pt⟩ := saved
@@ -28,27 +28,27 @@ theorem image_kpair_pull_l {p : M.Domain} {x y : N.Domain} (pair : KPair_d N (j 
   have eq := inj (kpair_unique_l N hN (ax ▸ by' ▸ image_kpair_l j full qp) pair)
   exact ⟨a,b,eq ▸ qp,ax,by'⟩
 
-theorem image_kpair_iff_l {p a b : M.Domain} :
+theoremₛ image_kpair_iff_l {p a b} :
     KPair_d M p a b ↔ KPair_d N (j p) (j a) (j b) := by
   refine ⟨image_kpair_l j full,fun pair => ?_⟩
   obtain_dep ⟨x,y,xy,xa,yb⟩ := image_kpair_pull_l hM hN j inj full pair
   exact inj xa ▸ inj yb ▸ xy
 
 /-- 原集合的关系条目必有原坐标；集合本身不必预先证明为关系。 -/
-theorem image_entry_pull_l {F : M.Domain} {a b : N.Domain} (edge : Entry_d N a b (j F)) :
+theoremₛ image_entry_pull_l {F} {a b} (edge : Entry_d N a b (j F)) :
     ∃ x y, Entry_d M x y F ∧ j x = a ∧ j y = b := by
   obtain_dep ⟨p,pair,hp⟩ := edge
   obtain ⟨q,hq,rfl⟩ := (full F p).mp hp
   obtain_dep ⟨x,y,pair₀,ex,ey⟩ := image_kpair_pull_l hM hN j inj full pair
   exact ⟨x,y,⟨q,pair₀,hq⟩,ex,ey⟩
 
-theorem image_successor_iff_l {a b : M.Domain} : M.SuccessorOf a b ↔ N.SuccessorOf (j a) (j b) := by
+theoremₛ image_successor_iff_l {a b} : M.SuccessorOf a b ↔ N.SuccessorOf (j a) (j b) := by
   refine ⟨by balance [image_successor_l, hM.1] ,fun h => ?_⟩
-  obtain_dep ⟨c,succ⟩ := KP.exists_successor hM b
+  obtainₛ c, succ := ⟪succₛ(b)⟫
   have eq := inj ((image_successor_l (hEN := hN) j inj full hM.1 succ).eq hN h)
   exact eq ▸ succ
 
-theorem image_cond_order_l {B R z : M.Domain} (O : Cond_order_d M B R z) :
+theoremₛ image_cond_order_l {B R z} (O : Cond_order_d M B R z) :
     Cond_order_d N (j B) (j R) (j z) := by
   have entry := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   constructor
@@ -79,7 +79,7 @@ variable {M : Structure.{u}} {N : Structure.{v}}
   (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 include inj full
 
-theorem image_check_l (hM : M.Models KP) (hN : Extensional N) {b x t : M.Domain}
+theoremₛ image_check_l (hM : M.Models KP) (hN : Extensional N) {b x t}
     (check : Check_d M b x t) : Check_d N (e b) (e x) (e t) := by
   obtain_dep ⟨F,graph,xt⟩ := check
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN
@@ -109,7 +109,7 @@ theorem image_check_l (hM : M.Models KP) (hN : Extensional N) {b x t : M.Domain}
       exact (full s p).mpr ⟨q,(members q).mpr ⟨c,r₀,hc,cr,pair₀⟩,
         kpair_unique_l N hN (image_kpair_l e full pair₀) pair⟩
 
-theorem image_check_iff_l (hM : M.Models ZF) (hN : N.Models ZF) (b x t : M.Domain) :
+theoremₛ image_check_iff_l (hM : M.Models ZF) (hN : N.Models ZF) (b x t : M.Domain) :
     Check_d M b x t ↔ Check_d N (e b) (e x) (e t) := by
   refine ⟨image_check_l e inj full (ZF.modelsKP hM) hN.1,fun check => ?_⟩
   obtain_dep ⟨s,cs⟩ := check_exists_l M hM.1 (check_ind_l M hM) (check_ops_l M hM) b x
@@ -129,10 +129,10 @@ open SetTheory
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Generic_d.ground_pull_l (hM : M.Models KP) (hN : Extensional N)
+theoremₛ Generic_d.ground_pull_l (hM : M.Models KP) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R z : M.Domain} {H : N.Domain → Prop}
+    {B R z} {H}
     (generic : Generic_d N (e B) (e R) (e z) H) :
     Generic_d M B R z (H ∘ e) := by
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN
@@ -174,7 +174,7 @@ variable {B R z C S w P T v b : M.Domain} {H G K : M.Domain → Prop}
 local_alias "E" => extension_l M hM B R z H
 local_alias "D" => extension_l M hM C S w G
 
-theorem Miso_over_d.check_step_l (O : Cond_order_d M B R z) (L : Cond_order_d M C S w)
+theoremₛ Miso_over_d.check_step_l (O : Cond_order_d M B R z) (L : Cond_order_d M C S w)
     (U : Cond_order_d M P T v) (small : Generic_d M B R z H) (generic : Generic_d M C S w G)
     (iso : Miso_over_d E D (Gval_d M B R z H) (Gval_d M C S w G)) (hb : H b)
     (j : M.Domain → (E).Domain) (ji : Function.Injective j)
@@ -212,9 +212,9 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_ck_bound_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ image_ck_bound_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) {B b D t : M.Domain} :
+    (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) {B b D t} :
     Ck_bound_d B b D t ↔ Ck_bound_d (e B) (e b) (e D) (e t) := by
   constructor
   · intro bound v hv
@@ -229,7 +229,7 @@ theorem image_ck_bound_l (hM : M.Models ZF) (hN : N.Models ZF)
     exact_pack ⟨s₀,p₀,d₀,pair₀,(image_member_l e inj full).mp (ep.symm ▸ hp),hd₀,
       (image_check_iff_l e inj full hM hN b d₀ s₀).mpr (es.symm ▸ check)⟩
 
-theorem Smem_d.check_pool_l (hZF : M.Models ZF) {c X R θ : M.Domain}
+theoremₛ Smem_d.check_pool_l (hZF) {c X R θ : M.Domain}
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (trans : M.TransitiveSet X)
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) θ X)
     (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Models ZF)
@@ -240,7 +240,7 @@ theorem Smem_d.check_pool_l (hZF : M.Models ZF) {c X R θ : M.Domain}
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   have member {a d : L.Domain} : M.mem a.val d.val ↔ L.mem a d := image_member_l (M := L) (N := M) Subtype.val inj full
-  obtain_dep ⟨Z,union⟩ := KP.exists_union (ZF.modelsKP native) W
+  obtainₛ Z, union := ⟪⋃W⟫
   intro t
   constructor
   · intro ht
@@ -256,7 +256,7 @@ theorem Smem_d.check_pool_l (hZF : M.Models ZF) {c X R θ : M.Domain}
       have es : s₀.val = s := by balance [check_unique_l, check_ind_l, image_check_l, ZF.modelsKP, hZF.1]
       obtain ⟨q,pair₀⟩ := (kp_pair_l (ZF.modelsKP native)).total s₀ p₀
       have eqv : q.val = v := kpair_unique_l M hZF.1 (es ▸ image_kpair_l Subtype.val full pair₀) pair
-      obtain_dep ⟨r,single⟩ := KP.exists_singleton (ZF.modelsKP native) q
+      obtainₛ r, single := ⟪{q}⟫
       have small : Ck_bound_d B b D r := by
         intro y hy
         have eqy := (single y).mp hy

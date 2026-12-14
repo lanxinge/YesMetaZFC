@@ -44,7 +44,7 @@ noncomputable def terminal_sequence_template
   body.abstractFreeTop
 
 /-- 终端条件沿结论项等式保持。 -/
-theorem terminal_condition_of_conclusion_eq
+theoremₛ terminal_condition_of_conclusion_eq
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -90,12 +90,10 @@ theorem terminal_condition_of_conclusion_eq
     Arguments.substituteMapped] using! hRight
 
 /-- 终端条件沿序列项等式保持。 -/
-theorem terminal_condition_of_sequence_eq
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ terminal_condition_of_sequence_eq
+    ..
     (left right conclusion : SetOpenTerm free)
-    (hEquality : Γ ⊢ₘ[T] left ≐ₘ right)
+    (hEquality)
     (hTerminal :
       Γ ⊢ₘ[T]
         proof_sequence_terminal_condition left conclusion) :
@@ -137,8 +135,8 @@ theorem terminal_condition_of_sequence_eq
 
 /-! ## 有限定义域的末行消去 -/
 
-private theorem open_term_bound_substitute_newest
-    {free : SetContext}
+private theoremₛ open_term_bound_substitute_newest
+    {free}
     (term : SetOpenTerm free) :
     (term.weakenBound SetSort.set).substituteMapped
         (VariableSubstitution.instantiateTop
@@ -149,12 +147,12 @@ private theorem open_term_bound_substitute_newest
       term.weakenFree SetSort.set := by balance [Term.openBoundTop_weakenBound]
 
 /-- 有限定义域的终端条件在最后值不匹配时推出矛盾。 -/
-theorem terminal_falsum_of_domain_eq
-    {T : SetTheory}
+theoremₛ terminal_falsum_of_domain_eq
+    {T}
     (C : FiniteCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence conclusion : SetOpenTerm free)
+    {free}
+    {Γ}
+    (sequence conclusion)
     (length : Nat)
     (hDomain : Γ ⊢ₘ[T]
       domₘ(sequence) ≐ₘ numₘ(length))
@@ -354,14 +352,14 @@ theorem terminal_falsum_of_domain_eq
             exact hNumeralNeAt)))
 
 /-- 标准有限图按外部列表值不匹配时直接推出矛盾。 -/
-theorem terminal_falsum_of_standard_sequence_mismatch
-    {T : SetTheory}
-    (C : FiniteCore T)
+theoremₛ terminal_falsum_of_standard_sequence_mismatch
+    ..
+    (C)
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (elements : List (SetOpenTerm free))
-    (conclusion : SetOpenTerm free)
+    (conclusion)
     (hDomain : Γ ⊢ₘ[T]
       domₘ(standard_sequence elements) ≐ₘ numₘ(elements.length))
     (hTerminal : Γ ⊢ₘ[T]
@@ -382,14 +380,13 @@ theorem terminal_falsum_of_standard_sequence_mismatch
   · balance [hMismatch]
 
 /-- 证明行图按外部行值不匹配时直接推出矛盾。 -/
-theorem terminal_falsum_of_proof_sequence_row_mismatch
-    {T : SetTheory}
-    (C : FiniteCore T)
-    (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ terminal_falsum_of_proof_sequence_row_mismatch
+    ..
+    (C S)
+    {free}
+    {Γ}
     (rows : List (List Nat))
-    (conclusion : SetOpenTerm free)
+    (conclusion)
     (hDomain : Γ ⊢ₘ[T]
       domₘ(proof_sequence_graph_term rows) ≐ₘ numₘ(rows.length))
     (hTerminal : Γ ⊢ₘ[T]
@@ -409,22 +406,17 @@ theorem terminal_falsum_of_proof_sequence_row_mismatch
   · simpa only [List.length_map, List.getElem_map] using hMismatch
 
 /-- 证明行列表与目标行列表不匹配时，终端条件直接矛盾。 -/
-theorem terminal_falsum_of_proof_sequence_list_mismatch
-    {T : SetTheory}
-    (C : FiniteCore T)
-    (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat))
+theoremₛ terminal_falsum_of_proof_sequence_list_mismatch
+    ..
+    (C S)
+    {free}
+    {Γ}
+    (rows)
     (targetRow : List Nat)
-    (conclusion : SetOpenTerm free)
+    (conclusion)
     (hConclusion : Γ ⊢ₘ[T]
       conclusion ≐ₘ nat_sequence_graph_term targetRow)
-    (hDomain : Γ ⊢ₘ[T]
-      domₘ(proof_sequence_graph_term rows) ≐ₘ numₘ(rows.length))
-    (hTerminal : Γ ⊢ₘ[T]
-      proof_sequence_terminal_condition
-        (proof_sequence_graph_term rows) conclusion)
+    (hDomain hTerminal)
     (hMismatch :
       ∀ (index : Nat) (hIndex : index < rows.length),
         rows.length = index + 1 →

@@ -19,8 +19,8 @@ set_predicate Td_measure_row_d / td_measure_row_m (o L Y J A s U) in M using Z, 
     ed_filter_sat_l(g,a,D,U)⟫
 
 /-- 原复制中求得的种子，在末标记的有限复制图上逐坐标有同一取值。 -/
-theorem Td_seed_measure_d.row_l
-    {ω o L Y J A s h U n l v q j H Q' G' T Q G E g D D' a A₁ R V : M.Domain}
+theoremₛ Td_seed_measure_d.row_l
+    {ω o L Y J A s h U n l v q j H Q' G' T Q G E g D D' a A₁ R V}
     (hw : M.IsOmega ω) (lw : M.mem l ω)
     (cut : Td_mark_work_d L h H Q' G' T Q G E) (fh : M.IsSetFunction I h)
     (sh : M.MemberSubset s h) (nl : M.SuccessorOf l n) (fs : Fn0_d l Y s)
@@ -48,12 +48,10 @@ theorem Td_seed_measure_d.row_l
     exact_pack ⟨k,t,b₁,B,f,u,p,i,g₁,km,ft,fun x hx => sh x (ts x hx),tb,bf,mu,ui,(same.maps i _ g₁ jw).mpr ig,fy⟩
 
 /-- 实际有限复制给每一行唯一的超滤。扩展原输入时可另选尾部。 -/
-theorem Td_measure_row_d.eq_l
-    {ω o L Y J A s h n l v q j H Q' G' T Q G E U₀ U₁ : M.Domain}
-    (hw : M.IsOmega ω) (lw : M.mem l ω) (lf : M.IsSetFunction I L)
-    (d : It_diagram_d I ω ω T Q' G') (cut : Td_mark_work_d L h H Q' G' T Q G E)
-    (sh : M.MemberSubset s h) (nl : M.SuccessorOf l n) (fs : Fn0_d l Y s)
-    (nv : Rd_entry_d n v s) (vq : KPair_d M v q j)
+theoremₛ Td_measure_row_d.eq_l
+    {ω o L Y J A s h n l v q j H Q' G' T Q G E U₀ U₁}
+    (hw lw) (lf : M.IsSetFunction I L)
+    (d : It_diagram_d I ω ω T Q' G') (cut sh nl fs nv vq)
     (x : Td_measure_row_d Z o L Y J A s U₀) (y : Td_measure_row_d Z o L Y J A s U₁) : U₀ = U₁ := by
   let kp := ZF.modelsKP Z
   have sf := fn0_function_l kp fs
@@ -91,11 +89,11 @@ theorem Td_measure_row_d.eq_l
   exact ed_filter_unique_l I Z.1 hx (ae.symm ▸ hy)
 
 /-- 零维词域恰是空图的单点集，主超滤对任意实际索引长度封闭。 -/
-private theorem td_zero_measure_l {o A : M.Domain} (empty : ∀ x, ¬ M.mem x o) :
+private theoremₛ td_zero_measure_l {o A} (empty : ∀ x, ¬ M.mem x o) :
     ∃ D U, M.IsFunctionSpace I D o A ∧ FilterZF.Maximal_d (ℳ := M) D U ∧ ∀ κ, Ed_complete_d κ D U := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨D,point⟩ := KP.exists_singleton kp o
-  obtain_dep ⟨U,one⟩ := KP.exists_singleton kp D
+  obtainₛ D, point := ⟪{o}⟫
+  obtainₛ U, one := ⟪{D}⟫
   have same {B : M.Domain} (sub : M.MemberSubset B D) (ne : ∃ x, M.mem x B) : B = D := by
     obtain_dep ⟨x,hx⟩ := ne
     have xo := (point x).mp (sub x hx)
@@ -143,14 +141,14 @@ structure Td_measure_pool_d (ω χ o L Y J A γ S F U₀ Uₚ : M.Domain) : Prop
 
 /-- 全体合法非空词的测度取值仍来自同一份固定复制。
     每行既有连续统后继完备性，也有由原根切片送入地面的指定完备界。 -/
-theorem Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D A' F θ e P τ χ η γ S A₀ J Y Y₀ a κ : M.Domain}
-    {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
+    {ω o c X C V A π z W α t L' D A' F θ e P τ χ η γ S A₀ J Y Y₀ a κ}
+    {μ}
     (seeds : Td_seed_table_d Z D e F θ S A₀ J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y Y₀)
     (dsc : Td_bad_descents_d Z ω L' D A' F θ μ) (bad : Td_bad_marks_d Z ω L' D μ)
     (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
-    (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I X ω)
-    (empty : ∀ x, ¬ M.mem x o) (code : M.IsSetInjectionFromTo I e D P)
+    (hw) (small : M.CardinalLessOrEqual I X ω)
+    (empty) (code : M.IsSetInjectionFromTo I e D P)
     (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P) (succ : M.IsHartogsNumber I χ τ)
     (closed₀ : Ec_closed_d τ W) (γη : M.mem γ η)
     (rank : V_d I η W) (lim : M.IsLimitOrdinal η) (wη : M.mem ω η)
@@ -195,19 +193,19 @@ theorem Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
   obtain_dep ⟨B,G,fn,rows⟩ := ZFC.collect_choice_l I CM φ ξ S (fun s hs => by
     obtain_dep ⟨U,_,_,_,_,_,row,_⟩ := build s hs
     exact ⟨U,(sat s U).mpr row⟩)
-  obtain ⟨Uₚ,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ Uₚ, range := ⟪ranₛ(G)⟫
   have fg : M.IsSetFunctionFromTo I G S Uₚ := ⟨fn.1,fn.2.1,fun s hs => by
     obtain_dep ⟨U,_,su⟩ := fn.2.2 s hs
     exact ⟨U,(range U).mpr ⟨s,su⟩,su⟩⟩
   obtain_dep ⟨b,bf⟩ := ZF.countable_fseq_l I Z hw (p.countable small) mark.words
-  obtain_dep ⟨a,af⟩ := ZF.exists_inclusionInjection Z I (fun s hs => mark.tree.1 s ((seeds.domain s).mp hs).1)
+  obtainₛ a, af := ⟪S ↪ μ.B⟫ using I via (fun s hs => mark.tree.1 s ((seeds.domain s).mp hs).1)
   obtain ⟨f,ff⟩ := ZFC.surjection_bound_l I CM fg (fun U hU => by
     obtain_dep ⟨s,su⟩ := (range U).mp hU
     exact ⟨s,fg.input_mem_of_pairMember su,su⟩)
-  obtain_dep ⟨e',ef⟩ := ZF.exists_compositionInjection Z I ff af
+  obtainₛ e', ef := ⟪a ∘ f⟫ via ff, af
   have read s U (su : Rd_entry_d s U G) := (sat s U).mp (rows s U su)
   obtain_dep ⟨Dₑ,Uₑ,spaceₑ,ultraₑ,completeₑ⟩ := td_zero_measure_l (A := Y) Z empty
-  obtain ⟨Pₑ,ins⟩ := KP.exists_insert kp Uₚ Uₑ
+  obtainₛ Pₑ, ins := ⟪Uₚ ∪ {Uₑ}⟫
   have fP := fg.mono_target_l I (fun x hx => (ins x).mpr (.inl hx))
   have countP := ZF.countable_insert_l I Z hw (ZF.exists_compositionInjection Z I ef bf) ins
   have base : Td_measure_pool_d Z ω χ o L' μ.Y J Y γ S G Uₑ Pₑ := by

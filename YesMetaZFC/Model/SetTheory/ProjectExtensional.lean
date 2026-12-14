@@ -10,7 +10,7 @@ namespace YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics
 open Logic.FirstOrder
 universe u
 
-theorem extensional_iff_l {M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ} :
+theoremₛ extensional_iff_l {M : Logic.FirstOrder.Structure.{0,0,0,u} ℒ} :
     (fo_sentence SetTheory.Axioms.extensionality).TrueIn M ↔ Extensional (reduct M) := by
   simp only [Formula.TrueIn, fo_sentence, SetTheory.Axioms.extensionality,
     Project.Sentence.ofFormula, fo_formula, fo_mem, fo_term, fo_bound_variable,

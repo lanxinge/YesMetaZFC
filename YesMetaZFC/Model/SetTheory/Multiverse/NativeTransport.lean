@@ -14,7 +14,7 @@ universe u v
 attribute [local implicit_reducible] SetTheory.signature
 local_alias "s" => SetSort.set
 
-theorem gh_sat_image_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} {N : FirstOrder.Structure.{0,0,0,v} ℒ}
+theoremₛ gh_sat_image_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} {N : FirstOrder.Structure.{0,0,0,v} ℒ}
     (e : Str_emb M N) (onto : ∀ t, Function.Surjective (e.map t)) (S : Mv_saturated_d M) :
     Mv_saturated_d N := by
   intro Δ η p rec finite
@@ -54,15 +54,14 @@ noncomputable def gh_mem_emb_m {M : SetTheory.Structure.{u}} {N : SetTheory.Stru
     match a with
     | .cons x (.cons y .nil) => exact m x y
 
-theorem gh_mem_sat_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+theoremₛ gh_mem_sat_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
     (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
     (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) (S : Mv_saturated_d (model_l M)) :
     Mv_saturated_d (model_l N) :=
   gh_sat_image_l (gh_mem_emb_m e i m) (fun _ => o) S
 
-theorem gh_mem_models_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
-    (e : M.Domain → N.Domain) (o : Function.Surjective e)
-    (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) {T : SetTheory.Theory} (Z : M.Models T) :
+theoremₛ gh_mem_models_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (e o m) {T : SetTheory.Theory} (Z : M.Models T) :
     N.Models T := by
   refine ⟨⟨?_⟩, fun φ hp => ?_⟩
   · intro x y h
@@ -76,28 +75,26 @@ theorem gh_mem_models_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{
     exact (Formula.closed_env_l φ.formula φ.freeClosed (funext (fun i => Fin.elim0 i))).mp
       ((formula_image_l e o m φ.formula ρ).mp ((SetTheory.Structure.satisfiesSentence_iff M φ).mp (Z.2 φ hp) ρ.free))
 
-theorem gh_mem_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
-    (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
-    (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) :
+theoremₛ gh_mem_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (e i o m) :
     ∃ r : N.Domain → M.Domain, Function.Injective r ∧ Function.Surjective r ∧
       ∀ x y, N.mem x y ↔ M.mem (r x) (r y) := by
   obtain_dep ⟨r,hr⟩ := Classical.axiomOfChoice o
   exact ⟨r,fun x y h => (hr x).symm.trans ((congrArg e h).trans (hr y)),
     fun x => ⟨e x,i (hr (e x))⟩,fun x y => by rw [m (r x) (r y),hr x,hr y]⟩
 
-theorem gh_mem_models_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
-    (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
-    (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) {T : SetTheory.Theory} (Z : N.Models T) :
+theoremₛ gh_mem_models_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (e i o m) {T : SetTheory.Theory} (Z : N.Models T) :
     M.Models T := by
   obtain_dep ⟨r,_,o,m⟩ := gh_mem_inv_l e i o m
   balance [gh_mem_models_l]
 
-theorem gh_reduct_zfc_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (Z : Theory.Models M (fo_theory ZFC)) :
+theoremₛ gh_reduct_zfc_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (Z : Theory.Models M (fo_theory ZFC)) :
     (reduct M).Models ZFC := by
   have ax := Z (fo_sentence Axioms.extensionality) ⟨_, .zf .extensionality, rfl⟩
   exact (models_iff (ℳ := M) ⟨ax⟩ ZFC).mp Z
 
-theorem gh_reduct_sat_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (S : Mv_saturated_d M) :
+theoremₛ gh_reduct_sat_l (M S) :
     Mv_saturated_d (model_l (reduct M)) := by
   let e (t : (ℒ).SortSymbol) : M.Carrier t → (model_l (reduct M)).Carrier t := by cases t; exact id
   let j : Str_emb M (model_l (reduct M)) :=
@@ -106,7 +103,7 @@ theorem gh_reduct_sat_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (S : Mv_saturat
       match a with | .cons x (.cons y .nil) => exact Iff.rfl⟩
   exact gh_sat_image_l j (fun t => by cases t; exact fun x => ⟨x,rfl⟩) S
 
-theorem gh_enum_of_inj_l {A : Type u} {B : Type v} (a : Nonempty A) (e : A → B)
+theoremₛ gh_enum_of_inj_l {A : Type u} {B : Type v} (a : Nonempty A) (e : A → B)
     (inj : Function.Injective e) (cnt : ∃ f : Nat → B, Function.Surjective f) :
     ∃ f : Nat → A, Function.Surjective f := by
   obtain ⟨a⟩ := a

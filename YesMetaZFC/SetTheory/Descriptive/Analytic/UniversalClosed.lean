@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Projective.Section
 import YesMetaZFC.SetTheory.Descriptive.Normal.Closed
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际通用闭集
 
@@ -18,15 +18,11 @@ set_predicate Uv_d / uv_m (A E z p x) in M using I :=
 set_predicate Uc_d / uc_m (A B J E z q) in M using I :=
   ⟪∃ p x, p ∈ B ∧ x ∈ B ∧ rp_sat_l(J, p, x, q) ∧ Uv_d(A, E, z, p, x)⟫
 
-theorem uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
+theoremₛ uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (E z : M.Domain) :
     ∃ C, Cl_d A B C ∧ ∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q := by
   classical
-  let ρ : Env M 5 := ((((⟨fun _ => A, fun _ => A⟩ : Env M 1).push B).push J).push E).push z
-  let φ : UnarySchema 5 := { code := closedₛ uc_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ B
-  have hC q : M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q :=
-    (hC' q).trans (and_congr_right fun _ => readₛ uc_sat_l I _ _ _ _ _ _ _)
+  obtainₛ C, hC := ⟪q ∈ B | Uc_d(A, B, J, E, z, q)⟫ using I
   obtain_dep ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun q hq => ((hC q).mp hq).1, U, hU, ⟨fun q hq => ((hU q).mp hq).1, ?_⟩⟩, hC⟩
   intro q hq
@@ -50,8 +46,7 @@ theorem uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   exact val s hs ob.1 ob.2
 
 /-- 固定实际编号和零，通用闭关系的定义与各闭集的截面使用同一份编号。 -/
-theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hJ : Npair_d I ω J)
+theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInjectionFromTo I E A ω) (hJ)
     (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω) :
     ∃ C, Cl_d A B C ∧ (∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q) ∧
       ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
@@ -61,29 +56,23 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
   obtain_dep ⟨C, hc, ec⟩ := uc_closed_l I hZF hB hA hJ E z
   refine ⟨C, hc, ec, fun K hk => ?_⟩
   obtain_dep ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
-  let ρ : Env M 3 := ((⟨fun _ => T, fun _ => T⟩ : Env M 1).push z).push o
-  let φ : BinarySchema 3 := {
-    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))
-      (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 3))) }
-  have hp s v : φ.denote ρ s v ↔ (M.mem s T ∧ v = o) ∨ (¬ M.mem s T ∧ v = z) := by
-    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff]; rfl
-  obtain_dep ⟨G, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := ω)
-    (fun s _ => by
-      by_cases hs : M.mem s T
-      · exact ⟨o, (hp s o).mpr (Or.inl ⟨hs, rfl⟩)⟩
-      · exact ⟨z, (hp s z).mpr (Or.inr ⟨hs, rfl⟩)⟩)
-    (by
-      intro s _ v w hv hw
-      rcases (hp s v).mp hv with ⟨ht, hv⟩ | ⟨ht, hv⟩ <;> rcases (hp s w).mp hw with ⟨hu, hw⟩ | ⟨hu, hw⟩
-      · exact hv.trans hw.symm
-      · exact (hu ht).elim
-      · exact (ht hu).elim
-      · exact hv.trans hw.symm)
-    (fun s v _ hv => ((hp s v).mp hv).elim (fun h => h.2.symm ▸ hoω) (fun h => h.2.symm ▸ hzω))
+  obtainₛ G, hg, eg := ⟪s ∈ A ↦ v ∈ ω | (s ∈ T ∧ v = o) ∨ (s ∉ T ∧ v = z)⟫ using I
+  case total =>
+    intro s _
+    by_cases hs : M.mem s T
+    · exact ⟨o, (Or.inl ⟨hs, rfl⟩)⟩
+    · exact ⟨z, (Or.inr ⟨hs, rfl⟩)⟩
+  case unique =>
+    intro s _ v w hv hw
+    rcases hv with ⟨ht, hv⟩ | ⟨ht, hv⟩ <;> rcases hw with ⟨hu, hw⟩ | ⟨hu, hw⟩
+    · exact hv.trans hw.symm
+    · exact (hu ht).elim
+    · exact (ht hu).elim
+    · exact hv.trans hw.symm
+  case bound => exact fun s v _ hv => hv.elim (fun h => h.2.symm ▸ hoω) (fun h => h.2.symm ▸ hzω)
   obtain_dep ⟨p, hpf, ep⟩ := nv_encode_l I hZF he hg hzω
   have zero s (hs : M.mem s A) : Nv_d I E p s z ↔ ¬ M.mem s T := by
-    refine (ep s z hs).trans (((eg s z).trans (and_congr_right fun _ => hp s z)).trans ⟨?_, ?_⟩)
+    refine (ep s z hs).trans ((eg s z).trans ⟨?_, ?_⟩)
     · exact fun h => h.2.elim (fun h => (noz h.2.symm).elim) And.left
     · exact fun h => ⟨hs, Or.inr ⟨h, rfl⟩⟩
   refine ⟨p, (hB.2 p).mpr hpf, fun x q hx pair => ?_⟩
@@ -100,8 +89,7 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
   · intro hxK
     exact_pack ⟨hq, p, x, (hB.2 p).mpr hpf, hx, pair, value.mpr ((body x).mp hxK).2⟩
 
-theorem universal_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
+theoremₛ universal_closed_l (hZF) .. (hB hA) (ha : M.CardinalLessOrEqual I A ω) (hJ) :
     ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
   obtain_dep ⟨E,he⟩ := ha
   obtain_dep ⟨z,hz,hzω⟩ := hB.1.1.1

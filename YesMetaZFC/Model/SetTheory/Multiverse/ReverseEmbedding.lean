@@ -12,17 +12,17 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project InnerModel Internal Model.SmallGraph FirstOrderSemantics
 universe u v
 
-theorem gh_pe_num_l {M : Structure.{u}} {N : Structure.{v}} {e : M.Domain → N.Domain}
+theoremₛ gh_pe_num_l {M : Structure.{u}} {N : Structure.{v}} {e : M.Domain → N.Domain}
     (he : Pe_d e) {x : M.Domain} (n : Nat) : Num_d n x ↔ Num_d n (e x) := by
   let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
   exact (num_sat_l n ρ .newest).symm.trans ((he (num_m n .newest) (num_closed_l n _ rfl) ρ).trans
     (num_sat_l n (image_env_l e ρ) .newest))
 
-theorem gh_trace_at_l {M : Structure.{u}} (E : Extensional M) {n : Nat} {k a : M.Domain}
+theoremₛ gh_trace_at_l {M : Structure.{u}} (E : Extensional M) {n : Nat} {k a : M.Domain}
     (nk : Num_d n k) : Mv_trace_d a n ↔ M.mem k a :=
   ⟨fun ⟨_,nt,ta⟩ => num_unique_l E nt nk ▸ ta,fun h => ⟨k,nk,h⟩⟩
 
-theorem gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (K : (gh_sg_m hw).world_m) (φ a j : SG_set.{u}) (h : (gh_sg_m hw).embedding_d M K φ a j) :
     ∃ i y, K.iso_map_d M i ∧ (gh_sg_m hw).model.PairMember (gh_sg_m hw).pair_l a y j ∧
@@ -37,8 +37,8 @@ theorem gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have ⟨_,Ks,Kc⟩ := gh_family_code_l K (gh_sg_realizes_closed_l hw cM hM hA hR cK).1
   let MP := ZF.modelsKP (ZFC.models_zf_l MZ)
   let KP₁ := ZF.modelsKP (ZFC.models_zf_l KZ)
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
-  obtain ⟨κ,hκ⟩ := ZF.exists_omega (ZFC.models_zf_l KZ)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
+  obtainₛ κ, hκ := ⟪ωₛ[K.native_l]⟫
   obtain_dep ⟨f,pe,hf⟩ := map.project_l I B.zf hw M.spec K.spec
   have fm (x y : M.native_l.Domain) : M.native_l.mem x y ↔ K.native_l.mem (f x) (f y) :=
     map.relation_l I B.zf hw M.spec K.spec (hf x) (hf y)
@@ -64,22 +64,14 @@ theorem gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
         ((fm t x).symm.trans ((gh_trace_at_l MZ.1 nt).symm.trans (hx n)))
     · rintro ⟨x,hx⟩
       obtain_dep ⟨b,hb⟩ := eo ⟨x.val,cover x⟩
-      let ρ : Env V.model 4 := ⟨fun i => [J,R,b.val,A.carrier].get i,fun _ => b.val⟩
-      let ψ : UnarySchema 4 := {
-        code := closedₛ Formula.existsMem (.bound 4) (.conj
-          (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 2))
-          (Formula.orderedPairMem kpair_convention_l .newest (.bound 4) (.bound 3))) }
-      obtain_dep ⟨s,hs⟩ := ZF.separation_exists_d V.zf ψ ρ V.omega
-      have read u : ψ.denote ρ u ↔ ∃ y, V.model.mem y A.carrier ∧
-          V.model.PairMember V.pair_l u y J ∧ V.model.PairMember V.pair_l y b.val R := by
-        simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-          Formula.satisfies_orderedPairMem_iff V.pair_l]
-        rfl
-      have pull (u : A.native_l.Domain) : ψ.denote ρ u.val ↔ K.native_l.mem (f (e u)) x := by
+      obtainₛ s, hs := ⟪u ∈ V.omega |
+        ∃ y ∈ ⌜A.carrier⌝ₛ, ⟨u, y⟩[_] ∈ J ∧ ⟨y, ⌜b.val⌝ₛ⟩[_] ∈ R⟫ via V.zf using V.pair_l
+      have pull (u : A.native_l.Domain) : (∃ y, V.model.mem y A.carrier ∧
+          V.model.PairMember V.pair_l u.val y J ∧ V.model.PairMember V.pair_l y b.val R) ↔ K.native_l.mem (f (e u)) x := by
         have bx : (e b).val = x.val := congrArg (fun p : M.native_l.Domain => p.val) hb
         constructor
         · intro hy
-          obtain_dep ⟨a,ha,jy,ry⟩ := (read _).mp hy
+          obtain_dep ⟨a,ha,jy,ry⟩ := hy
           let y : A.native_l.Domain := ⟨a,ha⟩
           have jy := (jV u y u.property y.property).mp jy
           have eq := map.1.1.1.2 _ _ _ (hf (e u)) jy
@@ -90,7 +82,7 @@ theorem gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
           obtain_dep ⟨y,hy⟩ := eo ⟨(f (e u)).val,cover (f (e u))⟩
           have eq : (e y).val = (f (e u)).val := congrArg (fun p : M.native_l.Domain => p.val) hy
           change B.model.PairMember I (f (e u)).val x.val K.rel at hx
-          exact (read _).mpr ⟨y.val,y.property,(jV u y u.property y.property).mpr (eq.symm ▸ hf (e u)),
+          exact ⟨y.val,y.property,(jV u y u.property y.property).mpr (eq.symm ▸ hf (e u)),
             (rV y b y.property b.property).mpr (eq.symm ▸ bx.symm ▸ hx)⟩
       refine ⟨s,fun n => ?_⟩
       obtain_dep ⟨u,nu⟩ := num_exists_l (ZF.modelsKP (ZFC.models_zf_l AZ)) n
@@ -121,9 +113,7 @@ theorem gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     exact gm s t
   · exact ⟨f a₀,rfl,congrArg (fun x : M.native_l.Domain => x.val) (ga _ List.mem_cons_self)⟩
 
-theorem gh_sg_reverse_embedding_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
-    (K : (gh_sg_m hw).world_m) (φ a j : SG_set.{u}) (h : (gh_sg_m hw).embedding_d M K φ a j) :
+theoremₛ gh_sg_reverse_embedding_l .. (hw M hM K φ a j h) :
     (gh_sg_m hw).predecessor_d (Gh_family_d (gh_sg_m hw)) M φ a := by
   obtain_dep ⟨i,y,k,hj,hi⟩ := gh_sg_embedding_target_l hw M hM K φ a j h
   exact_pack ⟨M,K,a,j,i,y,hM,h,k,hj,hi⟩

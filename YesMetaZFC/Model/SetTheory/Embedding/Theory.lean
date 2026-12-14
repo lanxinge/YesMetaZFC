@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.native_models_l {ω c X R d Y S j : M.Domain} {𝒯 : Theory}
+theoremₛ Smap_d.native_models_l {ω c X R d Y S j} {𝒯}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y j) (h : (smdl_structure_l I (R := R) mx.2.1).Models 𝒯) :
     (smdl_structure_l I (R := S) my.2.1).Models 𝒯 := by

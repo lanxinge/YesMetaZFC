@@ -22,7 +22,7 @@ local_alias "J" => kp_pair_l l
 local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw
 
-theorem dj_core_iterable_l {κ : M.Domain} (it : Dj_iterable_d k κ Y V) :
+theoremₛ dj_core_iterable_l {κ} (it : Dj_iterable_d k κ Y V) :
     ∃ m H F : D.Domain, Dj_iterable_d l m H F := by
   have st := it.stage_l Z
   obtain_dep ⟨δ, T, A, _, _, kd, _, move, _⟩ := dj_compare_l Z st.ordinal it it
@@ -31,21 +31,21 @@ theorem dj_core_iterable_l {κ : M.Domain} (it : Dj_iterable_d k κ Y V) :
   obtain_dep ⟨s, code⟩ := pc_triple_exists_l k d B U
   have cs : Dj_mouse_code_d k ω s := ⟨d, B, U, code, mouse⟩
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨w, wo⟩ := ZF.exists_omega W
+  obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   let t : D.Domain := ⟨s, dj_core_of_single_l Z (.inr ⟨s, cs, dj_mouse_construct_self_l Z s⟩)⟩
   have cw : Dj_mouse_code_d k w.val s := eq.symm ▸ cs
   obtain_dep ⟨m, H, F, _, h⟩ := (im.dj_mouse_l W Z (s := t) wo (eq.symm ▸ hw)).mpr cw
   exact ⟨m, H, F, h.2.1⟩
 
-theorem Dj_cutoff_d.club_l {d t : D.Domain} (wk : M.mem ω d.val)
+theoremₛ Dj_cutoff_d.club_l {d t} (wk : M.mem ω d.val)
     (card : D.IsCardinal J d) (next : D.IsHartogsNumber J t d)
     (cut : Dj_cutoff_d k ω d.val U V b Y) :
     ∃ P F a B A : D.Domain, Oc_club_filter_d t F ∧ Dj_low_level_d l d t F P a B A ∧
       ¬ D.CardinalLessOrEqual J P d ∧
       ∀ x, M.mem x P.val ↔ M.MemberSubset x d.val ∧ M.mem x Y := by
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨w, wo⟩ := ZF.exists_omega W
+  obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have wd : D.mem w d := Eq.mpr (congrArg (fun z => M.mem z d.val) eq) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩

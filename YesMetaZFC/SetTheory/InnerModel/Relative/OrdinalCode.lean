@@ -16,7 +16,7 @@ open Definitional.Project Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-private theorem wc_pullback_l (Z : M.Models ZF) {a T f : M.Domain} (tr : M.TransitiveSet T)
+private theoremₛ wc_pullback_l (Z : M.Models ZF) {a T f} (tr : M.TransitiveSet T)
     (bij : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) f a T) :
     ∃ R, M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) R a ∧ Wc_map_d a R T f := by
   let k := ZF.modelsKP Z
@@ -37,9 +37,9 @@ private theorem wc_pullback_l (Z : M.Models ZF) {a T f : M.Domain} (tr : M.Trans
     obtain_dep ⟨_, _, u, v, ju, iv, uv⟩ := (read j i).mp ji
     exact fn.1.2 j u y ju jy ▸ fn.1.2 i v x iv ix ▸ uv
 
-private theorem wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain → N.Domain)
+private theoremₛ wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {a R T f : M.Domain} (h : Wc_map_d a R T f) : Wc_map_d (e a) (e R) (e T) (e f) := by
+    {a R T f} (h : Wc_map_d a R T f) : Wc_map_d (e a) (e R) (e T) (e f) := by
   let η : Env M 4 := ⟨Fin.cases a (Fin.cases R (Fin.cases T (fun _ => f))), fun _ => f⟩
   let φ := wc_map_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   have out := delta0_image_l e ei full (φ := φ) (wc_map_delta_l ..) η
@@ -55,8 +55,8 @@ local_alias "L₀" => l_model_l K
 local_alias "Nₛ" => la_model_l S K
 
 include Z tr in
-theorem la_collapse_l {a R T f : M.Domain} (ha : La_d S a) (hr : La_d S R)
-    (h : Wc_map_d a R T f) : La_d S T := by
+theoremₛ la_collapse_l .. (ha : La_d S a) (hr : La_d S R)
+    (h) : La_d S T := by
   let W := la_model_zf_l S Z tr
   let e : Nₛ.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
@@ -67,7 +67,7 @@ theorem la_collapse_l {a R T f : M.Domain} (ha : La_d S a) (hr : La_d S R)
   exact (Wc_map_d.unique_l Z (wc_image_l W.1 Z.1 e ei full iso) h) ▸ B.property
 
 /-- 只在 L 中选择序数对的枚举，因而同一张表在每个相对模型中可用。 -/
-private theorem l_square_enum_l {a : M.Domain} (oa : M.IsOrdinal a) :
+private theoremₛ l_square_enum_l {a} (oa : M.IsOrdinal a) :
     ∃ b P g, M.IsOrdinal b ∧ M.IsCartesianProduct I P a a ∧ L_d P ∧ L_d g ∧
       M.IsSetBijectionFromTo I g b P := by
   let W := l_model_zf_l Z
@@ -77,13 +77,13 @@ private theorem l_square_enum_l {a : M.Domain} (oa : M.IsOrdinal a) :
   have full (x : L₀.Domain) y : M.mem y (e x) ↔ ∃ b, L₀.mem b x ∧ e b = y :=
     ⟨fun h => ⟨⟨y, l_transitive_l K x.property h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
   let u : L₀.Domain := ⟨a, l_ordinal_l K oa⟩
-  obtain_dep ⟨P, prod⟩ := ZF.exists_cartesianProduct W (kp_pair_l l) u u
+  obtainₛ P, prod := ⟪u × u⟫ using (kp_pair_l l)
   obtain_dep ⟨b, cb, g, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) (l_model_zfc_l Z) P
   exact ⟨e b, e P, e g, (KP.kp_ord_image_l l k e ei full).mp cb.1,
     image_product_l e ei full prod, P.property, g.property, by balance [KP.kp_bijection_image_l]⟩
 
 include Z tr in
-private theorem la_relation_code_l {a R : M.Domain} (oa : M.IsOrdinal a) (hr : La_d S R)
+private theoremₛ la_relation_code_l .. (oa hr)
     (rel : M.IsSetRelationOn I R a) :
     ∃ b C, M.IsOrdinal b ∧ M.MemberSubset C b ∧ La_d S C ∧
       ∀ B, M.TransitiveSet B → La_d B C → La_d B R := by
@@ -125,7 +125,7 @@ private theorem la_relation_code_l {a R : M.Domain} (oa : M.IsOrdinal a) (hr : L
 
 include tr in
 /-- 编码本身仍在原相对模型内，解码只要求种子传递。 -/
-theorem la_ordinal_code_l (base : Nₛ.Models ZFC) {T : M.Domain} (ht : La_d S T) (tt : M.TransitiveSet T) :
+theoremₛ la_ordinal_code_l (base : Nₛ.Models ZFC) {T} (ht : La_d S T) (tt : M.TransitiveSet T) :
     ∃ b C, M.IsOrdinal b ∧ M.MemberSubset C b ∧ La_d S C ∧
       ∀ B, M.TransitiveSet B → La_d B C → La_d B T := by
   let W := ZFC.models_zf_l base

@@ -13,22 +13,14 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_levels_l {E : M.Domain} (function : M.IsSetFunction I E) :
+theoremₛ it_levels_l {E} (function : M.IsSetFunction I E) :
     ∃ L, M.IsSetFunction I L ∧
       ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
   obtain_dep ⟨T,trans,hET,_⟩ := ZF.tc_exists_l I hZF E
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ p κ F,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,p,⌜(.bound 2 : Term 3)⌝ₛ) ∧
-      ⌜it_payload_m⌝ₚ(p,κ,⌜(.newest : Term 3)⌝ₛ,F)⟫ }
-  let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
-  have sat i ρ : φ.denote η i ρ ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1,it_payload_sat_l hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨L,relation,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ η T
+  obtainₛ L, relation, graph := ⟪i, ρ ∈ T | ∃ p κ F, Rd_entry_d(i, p, E) ∧ It_payload_d(p, κ, ρ, F)⟫ using I
   have law i ρ : Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
     change M.PairMember I i ρ L ↔ _
-    rw [graph,sat]
+    rw [graph]
     refine ⟨fun h => h.2.2,fun h => ?_⟩
     obtain_dep ⟨p,κ,F,⟨t,pair,ht⟩,r,pr,rf⟩ := h
     have bounds := pair.mem_l M trans (trans E hET t ht)
@@ -50,7 +42,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_row_d.frame_l {ω c₀ c X R A π z Z α o m T Q G E χ : M.Domain}
+theoremₛ Ic_row_d.frame_l {ω c₀ c X R A π z Z α o m T Q G E χ}
     (row : Ic_row_d hZF ω c X A π z Z α)
     (tree : It_tree_d hZF ω c₀ m T Q G E) (succ : M.SuccessorOf m o)
     (empty : ∀ x, ¬ M.mem x o) (node : Rd_entry_d o c Q)

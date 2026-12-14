@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Vr_d.transitive_cover_l {X α V x : M.Domain} (rank : Vr_d X α V)
+theoremₛ Vr_d.transitive_cover_l {X α V x} (rank : Vr_d X α V)
     (xt : M.TransitiveSet X) (hV : M.mem V X) (hα : M.IsLimitOrdinal α) (hx : M.mem x V) :
     ∃ B, M.mem B V ∧ M.TransitiveSet B ∧ M.mem x B := by
   obtain_dep ⟨C, f, hC, hf, cert⟩ := rank
@@ -28,10 +28,10 @@ theorem Vr_d.transitive_cover_l {X α V x : M.Domain} (rank : Vr_d X α V)
 namespace LargeCardinal
 
 /-- 两源中的同一有界值函数图自动落入共同极限秩段。 -/
-theorem Ep_source_d.common_functions_l {ω κ K X R K' Y S α V B : M.Domain}
+theoremₛ Ep_source_d.common_functions_l {ω κ K X R K' Y S α V B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
-    (hV : M.mem V X) (rank : Vr_d X α V) (hV' : M.mem V Y) (rank' : Vr_d Y α V)
-    (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V) (hB : M.mem B V) :
+    (hV rank) (hV' : M.mem V Y) (rank' : Vr_d Y α V)
+    (hα) (hκ : M.mem κ V) (hB : M.mem B V) :
     ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f Y) := by
   have hω := rank.subset_mem_l source.transitive hV hκ source.omega_mem source.below
   have hK := rank.relations_mem_l source.transitive hV hα hω hκ source.finite.mem_l
@@ -47,13 +47,12 @@ theorem Ep_source_d.common_functions_l {ω κ K X R K' Y S α V B : M.Domain}
     fun hf => source.transitive V hV f (rank'.relation_mem_l target.transitive hV' hα hK hB hf bound)⟩
 
 /-- 共同秩段内每个集合的实际常值像相同，只需极限秩闭包。 -/
-theorem it_ultra_common_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α V : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+theoremₛ it_ultra_common_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α V}
+    (source) (source' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
     (power : Sc_power_d X) (hL : M.mem L X) (hF : M.mem F X) (family : Em_source_d ω κ L X F)
     (hm : Smem_d I c X R) (hm' : Smem_d I c' Y S) (hn : Smem_d I d N T) (hn' : Smem_d I d' N' T')
     (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) (ultra' : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c' d' j')
-    (hV : M.mem V X) (rank : Vr_d X α V) (hV' : M.mem V Y) (rank' : Vr_d Y α V)
-    (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V) :
+    (hV rank hV' rank' hα hκ) :
     ∀ x y, M.mem x V → Rd_entry_d x y j → Rd_entry_d x y j' := by
   have hN := ultra.transitive_l hZF hn.1
   have hN' := ultra'.transitive_l hZF hn'.1

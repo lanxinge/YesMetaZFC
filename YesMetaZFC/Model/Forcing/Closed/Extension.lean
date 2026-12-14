@@ -19,7 +19,7 @@ local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 include O hU
 
-theorem closed_extension_l {ω b} (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) (hb : U b) :
+theoremₛ closed_extension_l {ω b} (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) (hb : U b) :
     (E).Models ZFC ∧ ∃ e : M.Domain → (E).Domain,
       (∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧ Function.Injective e ∧ (E).IsOmega (e ω) ∧

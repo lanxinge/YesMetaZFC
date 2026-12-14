@@ -8,7 +8,7 @@ universe u v w
 variable {M : Structure.{u}} {L : Structure.{v}} {N : Structure.{w}}
 
 /-- 原条件的整图证书由实际迭代箭头运输。五个参数都使用该箭头的实际条目。 -/
-theorem co_ad_norm_smap_l (Z : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_ad_norm_smap_l (Z : M.Models ZF) {ω c d X Y R S j} (hw : M.IsOmega ω)
     (src : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c X R) (dst : Smdl_d (kp_pair_l (ZF.modelsKP Z)) d Y S)
     (map : Smap_d (kp_pair_l (ZF.modelsKP Z)) ω c d X Y j)
     (k : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) src.2.1).Models KP)
@@ -25,7 +25,7 @@ theorem co_ad_norm_smap_l (Z : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : 
       (co_ad_norm_sat_l l η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
 
 /-- 在同一共同背景中比较两份原图。种子、初始分块和每一项的递归值都由同一判据确定。 -/
-theorem co_ad_norm_unique_l (Z : M.Models ZF) (wf : WellFounded M.mem) {ω κ a x G J : M.Domain}
+theoremₛ co_ad_norm_unique_l (Z) (wf : WellFounded M.mem) {ω κ a x G J}
     (ord : M.IsOrdinal κ) (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ)
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d ω κ a x J) : G = J := by
   let k := ZF.modelsKP Z
@@ -64,12 +64,12 @@ theorem co_ad_norm_unique_l (Z : M.Models ZF) (wf : WellFounded M.mem) {ω κ a 
   exact ⟨r,ir,rq.symm ▸ iq⟩
 
 /-- 两条实际历史的末行只需共同的序数、参数和实数像，原规范族的像便相同。 -/
-theorem co_ad_norm_agree_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : L.Models KP) (l : N.Models KP)
+theoremₛ co_ad_norm_agree_l (Z wf) (k : L.Models KP) (l : N.Models KP)
     (e : L.Domain → M.Domain) (f : N.Domain → M.Domain)
     (ei : Function.Injective e) (fi : Function.Injective f)
     (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
     (ff : ∀ x y, M.mem y (f x) ↔ ∃ z, N.mem z x ∧ f z = y)
-    {ω κ a x G : L.Domain} {v η b y J : N.Domain} (same : e ω = f v ∧ e κ = f η ∧ e a = f b ∧ e x = f y)
+    {ω κ a x G} {v η b y J} (same : e ω = f v ∧ e κ = f η ∧ e a = f b ∧ e x = f y)
     (ord : L.IsOrdinal κ) (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ)
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d v η b y J) : e G = f J := by
   let kp := ZF.modelsKP Z

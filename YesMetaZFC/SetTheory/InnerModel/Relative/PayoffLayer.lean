@@ -12,7 +12,7 @@ open Definitional.Project Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem la_payoff_layer_l
+theoremₛ la_payoff_layer_l
     (hZF : M.Models ZF)
     {ω B S : M.Domain} (seed : Lr_seed_d hZF ω B S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
@@ -20,7 +20,7 @@ theorem la_payoff_layer_l
       M.MemberSubset A.val U ∧ M.MemberSubset B U := by
   let hM := ZF.models_kpi_l hZF
   let hKP := ZF.modelsKP hZF
-  obtain_dep ⟨X, hX⟩ := KP.exists_unionOfTwo hKP A.val B
+  obtainₛ X, hX := ⟪A.val ∪ B⟫
   have hmem : ∀ x, M.mem x X → La_d S x := by
     intro x hx
     rcases (hX x).mp hx with hxA | hxB
@@ -40,9 +40,9 @@ noncomputable def la_family_s : S1_binary 1 where
 
 /-! 同一收益集的所有成员还可由一次 Σ₁ 收集放入统一证书族。
 后续树编码可在这个族上读取各点的 `La0_d` 递归见证。 -/
-theorem la_payoff_witness_family_l
-    (hZF : M.Models ZF)
-    {ω B S : M.Domain} (seed : Lr_seed_d hZF ω B S)
+theoremₛ la_payoff_witness_family_l
+    (hZF)
+    {ω B S : M.Domain} (seed)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     ∃ C, ∀ x, M.mem x A.val →
       ∃ T, M.mem T C ∧ La0_d S T x := by
@@ -64,7 +64,7 @@ theorem la_payoff_witness_family_l
 /-! 一旦递归证书载体保留其 Jensen 层归属，`La0_d` 中的全部对象就能
 回收到同一个相对内模型。这个桥显式记录后续 producer 必须携带的最弱
 层归属字段，不把它从 `Rc_cert_d` 虚构出来。 -/
-theorem la0_layered_mem_l
+theoremₛ la0_layered_mem_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {T x : M.Domain} (h0 : La0_d S T x)
     (layer : ∃ a Y, Ja_d S a Y ∧ M.mem T Y) :
@@ -89,7 +89,7 @@ noncomputable def La0_layered_family_d (S A : M.Domain) : Prop :=
 noncomputable def La0_layer_mem_d (S T : M.Domain) : Prop :=
   ∃ a Y, Ja_d S a Y ∧ M.mem T Y
 
-theorem la0_layer_mem_d_iff (S T : M.Domain) :
+theoremₛ la0_layer_mem_d_iff (S T : M.Domain) :
     La0_layer_mem_d S T ↔ ∃ a Y, Ja_d S a Y ∧ M.mem T Y := Iff.rfl
 
 noncomputable def la0_collection_s : BinarySchema 1 where
@@ -98,7 +98,7 @@ noncomputable def la0_collection_s : BinarySchema 1 where
 /-! 以下运输链把内模型中的递归证书逐项送回背景模型。证书检查和条目
 关系都是 Δ₀，故只用相对模型的有界绝对性，不把 carrier 的层归属当作
 `Rc_cert_d` 的隐藏字段。 -/
-theorem la0_rc_cert_inner_outer_l
+theoremₛ la0_rc_cert_inner_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {n} {φ : S1_binary n} {ρ : Env (la_model_l S (ZF.models_kpi_l hZF)) n}
     {A F T : (la_model_l S (ZF.models_kpi_l hZF)).Domain}
@@ -144,7 +144,7 @@ theorem la0_rc_cert_inner_outer_l
   rw [hAeval, hFeval, hTeval] at ho'
   exact ho'
 
-theorem la0_rd_entry_inner_outer_l
+theoremₛ la0_rd_entry_inner_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {p a b : (la_model_l S (ZF.models_kpi_l hZF)).Domain} (h : Rd_entry_d p a b) :
     Rd_entry_d p.val a.val b.val := by
@@ -161,7 +161,7 @@ theorem la0_rd_entry_inner_outer_l
       (Term.bound 2) (Term.bound 1) (Term.bound 0)).mp ho
   simpa [η, image_env_l, Env.push, fin_cases] using hout
 
-theorem la0_ja_value_inner_outer_l
+theoremₛ la0_ja_value_inner_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {a Y : (la_model_l S (ZF.models_kpi_l hZF)).Domain}
     (h : Ja_value_d (M := la_model_l S (ZF.models_kpi_l hZF))
@@ -180,7 +180,7 @@ theorem la0_ja_value_inner_outer_l
     ⟨T.val, A.val, F.val, hcert', haA, hentry'⟩
   balance [Iff.mpr, rc_value_sat_l, hZF.1, a.val, Y.val]
 
-theorem la0_ordinal_inner_l
+theoremₛ la0_ordinal_inner_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S) {a : M.Domain}
     (ha : M.IsOrdinal a) :
     (la_model_l S (ZF.models_kpi_l hZF)).IsOrdinal
@@ -199,7 +199,7 @@ theorem la0_ordinal_inner_l
     (la_model_delta_l S hM hS (KP.ord0_delta_l Term.newest) η).mpr ho
   balance [Iff.mp, KP.ord0_sat_l, ZF.modelsKP, la_model_zf_l]
 
-theorem la0_inner_of_outer_l
+theoremₛ la0_inner_of_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S) {x : M.Domain}
     (hx : La_d S x) :
     La_d (M := la_model_l S (ZF.models_kpi_l hZF))
@@ -221,7 +221,7 @@ theorem la0_inner_of_outer_l
     exact hxy
   refine ⟨a', Y', ⟨la0_ordinal_inner_l hZF hS ha.1, hY'⟩, hmem⟩
 
-theorem la0_inner_outer_l
+theoremₛ la0_inner_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {x y : (la_model_l S (ZF.models_kpi_l hZF)).Domain}
     (h : La0_d (M := la_model_l S (ZF.models_kpi_l hZF))
@@ -244,7 +244,7 @@ theorem la0_inner_outer_l
 
 /-! 收集定理的内部版本保留证书 carrier、函数图和层递归见证本身，
 供后续把 `La0_d` 编译成树节点，而不是先退回外部谓词再丢失见证。 -/
-theorem la0_internal_collection_l
+theoremₛ la0_internal_collection_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     ∃ C : (la_model_l S (ZF.models_kpi_l hZF)).Domain,
@@ -276,7 +276,7 @@ theorem la0_internal_collection_l
 /-! 这里实际构造递归证书载体的 Jensen 层归属字段。证书池 `C` 本身是
 相对内模型元素，故 `C.property` 给出一个层 `U`；相对 Jensen 层的传递性
 再把每个 `T ∈ C` 送入同一个 `U`。 -/
-theorem la0_internal_collection_with_layer_l
+theoremₛ la0_internal_collection_with_layer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     ∃ C : (la_model_l S (ZF.models_kpi_l hZF)).Domain,
@@ -299,7 +299,7 @@ theorem la0_internal_collection_with_layer_l
 /-! 将池自身的层、覆盖见证和每个证书成员的层归属一次性导出。
 这个出口保留内部 subtype 的真实证明字段，后续 producer 可以直接读取
 `La0_layer_mem_d`，不必再次从 `C.property` 重建同一层。 -/
-theorem la0_internal_layered_fields_l
+theoremₛ la0_internal_layered_fields_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     ∃ C : (la_model_l S (ZF.models_kpi_l hZF)).Domain,
@@ -325,7 +325,7 @@ theorem la0_internal_layered_fields_l
 /-! 层归属字段还可以一次性运输 `La0_d` 的所有有限证书坐标。这个输出
 保留原始 `Rc_cert_d` 和 `Rd_entry_d`，所以后续树编码读取的是实际证书，
 而不是由层归属反向猜出的占位关系。 -/
-theorem la0_certificate_layer_fields_l
+theoremₛ la0_certificate_layer_fields_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {T x : M.Domain} (h0 : La0_d S T x)
     (layer : La0_layer_mem_d S T) :
@@ -348,7 +348,7 @@ theorem la0_certificate_layer_fields_l
 /-! 内部收集的载体本身带有 `La_d` 证明，因此可以把该证明逐项运输到
 证书成员上。这个定理把缺失的 Jensen 层归属字段显式构造出来，所有字段
 都仍在相对内模型中，后续树生产器可直接读取而无需重新选择层号。 -/
-theorem la0_internal_layered_family_l
+theoremₛ la0_internal_layered_family_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     ∃ C : (la_model_l S (ZF.models_kpi_l hZF)).Domain,
@@ -380,7 +380,7 @@ theorem la0_internal_layered_family_l
 /-! 内部收集的每个递归见证现在同时带有外部 Jensen 层中的完整证书
 坐标。这个出口把内部 `La0_d` 运输到背景模型，再调用已构造的层字段，
 因此后续树编码可以直接读取 `T`、其层 `U` 以及 `Rc_cert_d` 的实际图。 -/
-theorem la0_internal_certificate_layered_fields_l
+theoremₛ la0_internal_certificate_layered_fields_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     ∃ C : (la_model_l S (ZF.models_kpi_l hZF)).Domain,
@@ -410,7 +410,7 @@ theorem la0_internal_certificate_layered_fields_l
   exact_pack ⟨T, hTC, hT, a, Y, A₀, F, U, α, hU, hTU, haU, hYU, hA₀U, hFU,
     hxU, ha, haT, hYT, hxY, hcert, haA₀, hYF⟩
 
-theorem la0_layered_family_l
+theoremₛ la0_layered_family_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain} :
     La0_layered_family_d S A.val := by
@@ -426,8 +426,8 @@ theorem la0_layered_family_l
   · intro T hTC
     exact ⟨a, U, hU, by balance [ja_transitive_l, hU.2, C.val]⟩
 
-theorem La0_layered_family_d.of_common_layer_l
-    {S A C U : M.Domain}
+theoremₛ La0_layered_family_d.of_common_layer_l
+    {S A C U}
     (pool : ∃ a, Ja_d S a U ∧ M.mem C U)
     (cover : ∀ x, M.mem x A → ∃ T, M.mem T C ∧ La0_d S T x)
     (members : ∀ T, M.mem T C → M.mem T U) :
@@ -437,7 +437,7 @@ theorem La0_layered_family_d.of_common_layer_l
   intro T hT
   exact ⟨a, U, hU, members T hT⟩
 
-theorem La0_layered_family_d.inner_l
+theoremₛ La0_layered_family_d.inner_l
     (hZF : M.Models ZF)
     {A : (la_model_l S (ZF.models_kpi_l hZF)).Domain}
     (family : La0_layered_family_d S A.val) :

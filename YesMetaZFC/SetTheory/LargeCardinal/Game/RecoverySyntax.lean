@@ -16,7 +16,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-theorem tg_one_graph_recovery_l {ω e j k l n U D s t q₁ q₂ r δ S α a B ν u : M.Domain}
+theoremₛ tg_one_graph_recovery_l {ω e j k l n U D s t q₁ q₂ r δ S α a B ν u}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hek : M.mem e k)
     (hk : M.SuccessorOf k j) (hl : M.SuccessorOf l k) (hln : M.SuccessorOf n l)
     (nodeQuery : Tg_node_query_d I ω e n l U D s t k q₁) (maxQuery : Tg_max_query_d I ω l n U D q₂)
@@ -90,9 +90,9 @@ end
 noncomputable def tg_reply_base_m {d} (ω e l n r b h : Term d) : Formula 1 d :=
   tg_reply_base0_m.bind (fun i => [ω, e, l, n, r, b, h].get i)
 
-theorem tg_reply_base0_closed_l : tg_reply_base0_m.FreeClosed := tg_reply_base0_m_freeClosed
+theoremₛ tg_reply_base0_closed_l : tg_reply_base0_m.FreeClosed := tg_reply_base0_m_freeClosed
 
-@[simp] theorem tg_reply_base_closed_l {d} (ω e l n r b h : Term d)
+@[simp] theoremₛ tg_reply_base_closed_l {d} (ω e l n r b h : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hr : r.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
     (tg_reply_base_m ω e l n r b h).FreeClosed := by
@@ -100,13 +100,13 @@ theorem tg_reply_base0_closed_l : tg_reply_base0_m.FreeClosed := tg_reply_base0_
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, he, hl, hn, hr, hb, hh, fun i => Fin.elim0 i⟩
 
-theorem tg_reply_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e l n r b h : Term d) :
+theoremₛ tg_reply_base_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω e l n r b h) :
     Formula.satisfies ρ (tg_reply_base_m ω e l n r b h) ↔
       Tg_reply_base_d I (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (r.eval ρ) (b.eval ρ) (h.eval ρ) := by
   rw [tg_reply_base_m, Formula.satisfies_bind]
   balance [tg_reply_base0_read_l]
 
-theorem Tg_reply_base_d.scope_l (hKP : M.Models KP) {ω e l n r b h V W : M.Domain}
+theoremₛ Tg_reply_base_d.scope_l (hKP) {ω e l n r b h V W}
     (base : Tg_reply_base_d I ω e l n r b h) (pool : Tt_pool_d I ω n V W) (hw : M.mem ω V) :
     Tg_root_query_d I ω e n V W r ∧ Tg_bound_query_d I ω e l n V W b ∧ Tg_height_query_d I ω l n V W h := by
   obtain_dep ⟨U, D, pair, small, root, bound, height⟩ := base
@@ -114,11 +114,11 @@ theorem Tg_reply_base_d.scope_l (hKP : M.Models KP) {ω e l n r b h V W : M.Doma
     (fun eq => eq.symm ▸ hw) (fun eq => eq.symm ▸ hw)
   exact ⟨by balance [root.scope_l] , by balance [bound.scope_l] , by balance [height.scope_l]⟩
 
-theorem tg_reply_base_l (hZF : M.Models ZF) {ω e l n : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tg_reply_base_l (hZF : M.Models ZF) {ω e l n} (hω : M.IsOmega ω)
     (he : ∀ x, ¬ M.mem x e) (hen : M.mem e n) (hl : M.mem l n) :
     ∃ r b h, Tg_reply_base_d (kp_pair_l (ZF.modelsKP hZF)) ω e l n r b h := by
   let J := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨U, pair⟩ := KP.exists_pair (ZF.modelsKP hZF) ω ω
+  obtainₛ U, pair := ⟪{ω, ω}⟫
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l J hZF hω n U
   obtain_dep ⟨r, root⟩ := tt_root_query_l hZF hω he hen pool
   obtain_dep ⟨b, bound⟩ := tt_bound_query_l hZF hω hen hl ((pair ω).mpr (Or.inl rfl)) pool
@@ -141,11 +141,11 @@ set_predicate Tq_basis_native_d / tq_basis_m (ω s t k U) in M satisfies tq_basi
   ⟪ω ∈ U ∧ s ∈ U ∧ t ∈ U ∧ k ∈ U ∧
     (∀ x ∈ U, std_eq(x, ω) ∨ std_eq(x, s) ∨ std_eq(x, t) ∨ std_eq(x, k))⟫
 
-theorem tq_basis_delta_l {d} (ω s t k U : Term d) : (tq_basis_m ω s t k U).IsDelta0 :=
+theoremₛ tq_basis_delta_l {d} (ω s t k U : Term d) : (tq_basis_m ω s t k U).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..)
     (.forallMem _ (.disj (.atom ..) (.disj (.atom ..) (.disj (.atom ..) (.atom ..))))))))
 
-theorem tq_basis_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω s t k U : Term d) :
+theoremₛ tq_basis_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω s t k U) :
     Formula.satisfies ρ (tq_basis_m ω s t k U) ↔
       ∀ x, M.mem x (U.eval ρ) ↔ x = ω.eval ρ ∨ x = s.eval ρ ∨ x = t.eval ρ ∨ x = k.eval ρ := by
   simp (disch := assumption) only [tq_basis_read_l, Tq_basis_native_d]
@@ -171,9 +171,9 @@ end
 noncomputable def tg_query_base_m {d} (ω e l n k s t r m b h q : Term d) : Formula 1 d :=
   tg_query_base0_m.bind (fun i => [ω, e, l, n, k, s, t, r, m, b, h, q].get i)
 
-theorem tg_query_base0_closed_l : tg_query_base0_m.FreeClosed := tg_query_base0_m_freeClosed
+theoremₛ tg_query_base0_closed_l : tg_query_base0_m.FreeClosed := tg_query_base0_m_freeClosed
 
-@[simp] theorem tg_query_base_closed_l {d} (ω e l n k s t r m b h q : Term d)
+@[simp] theoremₛ tg_query_base_closed_l {d} (ω e l n k s t r m b h q : Term d)
     (hω : ω.freeSupport = []) (he : e.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hk : k.freeSupport = []) (hs : s.freeSupport = []) (ht : t.freeSupport = []) (hr : r.freeSupport = [])
     (hm : m.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) (hq : q.freeSupport = []) :
@@ -182,7 +182,7 @@ theorem tg_query_base0_closed_l : tg_query_base0_m.FreeClosed := tg_query_base0_
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hω, he, hl, hn, hk, hs, ht, hr, hm, hb, hh, hq, fun i => Fin.elim0 i⟩
 
-theorem tg_query_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e l n k s t r m b h q : Term d) :
+theoremₛ tg_query_base_sat_l (hKP : M.Models KP) .. (ρ ω e l n k s t r m b h q) :
     Formula.satisfies ρ (tg_query_base_m ω e l n k s t r m b h q) ↔
       Tg_query_base_d I (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (k.eval ρ) (s.eval ρ) (t.eval ρ)
         (r.eval ρ) (m.eval ρ) (b.eval ρ) (h.eval ρ) (q.eval ρ) := by
@@ -197,7 +197,7 @@ set_predicate Tg_query_row_fields_d / tg_query_row0_m (ω e l n k s t r m b h q)
     Formula.satisfies_isSuccessor_iff(l,k) ∧ Formula.satisfies_isSuccessor_iff(n,l)⟫
 
 /-- 空间中的查询行直接给出同一赋值下的十二项基底。 -/
-theorem tg_query_row_iff_l {M : Structure} (ρ : Env M 12) :
+theoremₛ tg_query_row_iff_l {M} (ρ : Env M 12) :
     Formula.satisfies ρ tg_query_row0_m ↔ Formula.satisfies ρ tg_query_base0_m ∧
       M.SuccessorOf (ρ.bound 2) (ρ.bound 4) ∧ M.SuccessorOf (ρ.bound 3) (ρ.bound 2) := by
   let f (i : Fin 12) : Term 12 := [.bound 0, .bound 1, .bound 2, .bound 3, .bound 4, .bound 5, .bound 6, .bound 7, .bound 8, .bound 9, .bound 10, .bound 11].get i
@@ -209,16 +209,16 @@ theorem tg_query_row_iff_l {M : Structure} (ρ : Env M 12) :
   simp only [tg_query_row0_m, Formula.satisfies_conj_iff, tg_query_base_m, Formula.satisfies_isSuccessor_iff]
   exact and_congr base Iff.rfl
 
-theorem tg_query_row0_closed_l : tg_query_row0_m.FreeClosed := tg_query_row0_m_freeClosed
+theoremₛ tg_query_row0_closed_l : tg_query_row0_m.FreeClosed := tg_query_row0_m_freeClosed
 
-theorem tg_query_row_sat_l (hKP : M.Models KP) (ρ : Env M 12) :
+theoremₛ tg_query_row_sat_l (hKP ρ) :
     Formula.satisfies ρ tg_query_row0_m ↔
       Tg_query_base_d I (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6)
         (ρ.bound 7) (ρ.bound 8) (ρ.bound 9) (ρ.bound 10) (ρ.bound 11) ∧
       M.SuccessorOf (ρ.bound 2) (ρ.bound 4) ∧ M.SuccessorOf (ρ.bound 3) (ρ.bound 2) :=
   tg_query_row_read_l I hKP ρ
 
-theorem Tg_query_base_d.scope_l (hKP : M.Models KP) {ω e l n k s t r m b h q V W : M.Domain}
+theoremₛ Tg_query_base_d.scope_l (hKP) {ω e l n k s t r m b h q V W}
     (base : Tg_query_base_d I ω e l n k s t r m b h q) (pool : Tt_pool_d I ω n V W)
     (hw : M.mem ω V) (hs : M.mem s V) (ht : M.mem t V) (hk : M.mem k V) :
     Tg_root_query_d I ω e n V W r ∧ Tg_max_query_d I ω l n V W m ∧
@@ -234,13 +234,13 @@ theorem Tg_query_base_d.scope_l (hKP : M.Models KP) {ω e l n k s t r m b h q V 
   exact ⟨by balance [root.scope_l] , by balance [max.scope_l] ,
     by balance [bound.scope_l] , by balance [height.scope_l] , by balance [node.scope_l]⟩
 
-theorem tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t : M.Domain}
+theoremₛ tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hl : M.mem l n) (hel : M.mem e l) :
     ∃ r m b h q, Tg_query_base_d (kp_pair_l (ZF.modelsKP hZF)) ω e l n k s t r m b h q := by
   let J := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨A, pair⟩ := KP.exists_pair (ZF.modelsKP hZF) ω s
-  obtain_dep ⟨B, pair'⟩ := KP.exists_pair (ZF.modelsKP hZF) t k
-  obtain_dep ⟨U, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A B
+  obtainₛ A, pair := ⟪{ω, s}⟫
+  obtainₛ B, pair' := ⟪{t, k}⟫
+  obtainₛ U, union := ⟪A ∪ B⟫
   have basis x : M.mem x U ↔ x = ω ∨ x = s ∨ x = t ∨ x = k := by
     simpa only [or_assoc] using (union x).trans (or_congr (pair x) (pair' x))
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l J hZF hω n U
@@ -254,10 +254,10 @@ theorem tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t : M.Domain}
   exact_pack ⟨r, m, b, h, q, ⟨U, D, basis, pool, root, max, bound, height, node⟩, reply⟩
 
 /-- 查询只受四个低参数的秩控制，与随后使用的 κ 型常量域无关。 -/
-theorem Tg_query_base_d.rank_l (hZF : M.Models ZF) {ω e l n k s t r m b h q β Z : M.Domain}
+theoremₛ Tg_query_base_d.rank_l (hZF) {ω e l n k s t r m b h q β Z}
     (base : Tg_query_base_d (kp_pair_l (ZF.modelsKP hZF)) ω e l n k s t r m b h q)
-    (hω : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) β Z) (limit : M.IsLimitOrdinal β)
-    (hw : M.mem ω Z) (hn : M.mem n ω) (hs : M.mem s Z) (ht : M.mem t Z) (hk : M.mem k Z) :
+    (hω) (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) β Z) (limit : M.IsLimitOrdinal β)
+    (hw : M.mem ω Z) (hn) (hs : M.mem s Z) (ht : M.mem t Z) (hk : M.mem k Z) :
     M.mem r Z ∧ M.mem m Z ∧ M.mem b Z ∧ M.mem h Z ∧ M.mem q Z := by
   let J := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨U, D, basis, pool, root, max, bound, height, node⟩ := base.1
@@ -326,7 +326,7 @@ noncomputable def tc_recovered0_m : Formula 1 29 := tc_recovered_m
   (.bound 15) (.bound 16) (.bound 22) (.bound 23) (.bound 24) (.bound 25) (.bound 26) (.bound 27)
   (.bound 28) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
 
-theorem tc_recovered0_closed_l : tc_recovered0_m.FreeClosed := by
+theoremₛ tc_recovered0_closed_l : tc_recovered0_m.FreeClosed := by
   simp -implicitDefEqProofs [tc_recovered0_m]
 
 section
@@ -342,17 +342,17 @@ end
 
 noncomputable def tc_recover_result0_m : Formula 1 22 := tc_recover_result_fields_m Term.bound
 
-theorem tc_recover_seed0_closed_l : tc_recover_seed0_m.FreeClosed :=
+theoremₛ tc_recover_seed0_closed_l : tc_recover_seed0_m.FreeClosed :=
   tc_recover_seed_fields_m_freeClosed _ (fun _ => rfl)
-theorem tc_recover_result0_closed_l : tc_recover_result0_m.FreeClosed :=
+theoremₛ tc_recover_result0_closed_l : tc_recover_result0_m.FreeClosed :=
   tc_recover_result_fields_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def tc_recover_m : Formula 1 0 := Formula.forallClosure 22 (.imp tc_recover_seed0_m tc_recover_result0_m)
 
-theorem tc_recover_closed_l : tc_recover_m.FreeClosed :=
+theoremₛ tc_recover_closed_l : tc_recover_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tc_recover_seed0_closed_l, tc_recover_result0_closed_l⟩
 
-theorem tc_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
+theoremₛ tc_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) tc_recover_m := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (Formula.satisfies_forallClosure_iff ε _).mpr

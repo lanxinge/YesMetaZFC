@@ -18,12 +18,12 @@ local_alias "Ext" => Logic.Arithmetic.Z2.extensionality_m
 
 noncomputable abbrev theory_m : Theory τ := Theory.insert Ext ParamInd.theory_m
 
-theorem rca_extends_m : Theory.Extends Logic.Arithmetic.RCA0.theory_m theory_m := by
+theoremₛ rca_extends_m : Theory.Extends Logic.Arithmetic.RCA0.theory_m theory_m := by
   rintro θ (rfl | h)
   · exact .extensionality
   · exact ParamInd.rca_extends_m h
 
-theorem extension_m {L : Structure.{0,0,0,u} τ} (h : Theory.Models L theory_m) :
+theoremₛ extension_m {L : Structure.{0,0,0,u} τ} (h : Theory.Models L theory_m) :
     ∃ (A : Structure.{0,0,0,u} τ) (e : Str_emb L A), Function.Surjective (e.map N) ∧ Theory.Models A Logic.Arithmetic.RCA0.theory_m := by
   obtain ⟨hex, hi⟩ := Theory.models_insert.mp h
   let i := Z2.ExtensionalDomain.embedding_l L hex
@@ -32,7 +32,7 @@ theorem extension_m {L : Structure.{0,0,0,u} τ} (h : Theory.Models L theory_m) 
     (hD := Delta.inhabited_m (Z2.ExtensionalDomain.structure_l L)) (fun _ hx => Delta.includes_m hx)
   exact ⟨_, j.comp i, (fun n => ⟨n, rfl⟩), Delta.models_m old⟩
 
-private theorem discharge_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ}
+private theoremₛ discharge_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ}
     (hyp : ∀ ψ ∈ Γ, arith_m ψ) (hφ : arith_m φ) : arith_m (Context.discharge Γ φ) := by
   induction Γ generalizing φ with
   | nil => exact hφ
@@ -40,8 +40,8 @@ private theorem discharge_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : Ope
     exact ih (fun χ hc => hyp χ (List.mem_cons_of_mem _ hc)) (Bool.and_eq_true_iff.mpr ⟨hyp ψ (by simp), hφ⟩)
 
 /-- 有限的局部算术假设与结论均可含自由集参数。 -/
-theorem conservative_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ}
-    (hyp : ∀ ψ ∈ Γ, arith_m ψ) (hφ : arith_m φ) :
+theoremₛ conservative_m ..
+    (hyp hφ) :
     Derives Logic.Arithmetic.RCA0.theory_m Γ φ ↔ Derives theory_m Γ φ := by
   refine ⟨fun h => ?_, fun h => h.theory_weaken rca_extends_m⟩
   let ψ := Context.discharge Γ φ
@@ -53,7 +53,7 @@ theorem conservative_m {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenForm
   exact (ACA0.absolute_m e num ψ (discharge_m hyp hφ) η).mpr (hp.sound ha _ (by intro χ hc; cases hc))
 
 /-- Π¹₁ 闭句以带任意有限数、集自由槽的算术矩阵作全称闭合。 -/
-theorem universal_m {Δ : SortContext τ} {φ : OpenFormula τ Δ} (hφ : arith_m φ) :
+theoremₛ universal_m .. (hφ) :
     Derives Logic.Arithmetic.RCA0.theory_m [] (Metatheory.Formula.forall_close φ) ↔
       Derives theory_m [] (Metatheory.Formula.forall_close φ) := by
   refine ⟨fun h => ?_, fun h => h.theory_weaken rca_extends_m⟩

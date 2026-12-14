@@ -8,11 +8,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ord_range_bound_l (Z : M.Models ZF) {κ μ A f : M.Domain}
+theoremₛ ord_range_bound_l (Z : M.Models ZF) {κ μ A f}
     (regular : M.IsRegularCardinal I κ) (hμ : M.mem μ κ)
     (small : M.CardinalLessOrEqual I A μ) (fn : M.IsSetFunctionFromTo I f A κ) :
     ∃ β, M.mem β κ ∧ M.IsSetFunctionFromTo I f A β := by
-  obtain ⟨B,range⟩ := exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ B, range := ⟪ranₛ(f)⟫
   have onto : M.IsSetFunctionFromTo I f A B := ⟨fn.1,fn.2.1,fun a ha =>
     (fn.2.2 a ha).imp fun x hx => ⟨(range x).mpr ⟨a,hx.2⟩,hx.2⟩⟩
   have size := ordinal_image_bound_l I Z (regular.isCardinal.1.mem hμ) small onto

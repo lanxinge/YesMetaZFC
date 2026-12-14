@@ -11,7 +11,7 @@ import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
 import YesMetaZFC.SetTheory.InaccessibleEnumeration
 import YesMetaZFC.SetTheory.Card.SmallEnumeration
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 相对秩层的实际初始实例与初等传输
 
@@ -23,7 +23,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem vr_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ vr_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
     (hn : Nonempty {x : M.Domain // M.mem x X}) {n} (ρ : Env (rt_model_l X hn) n) (α V : Term n) :
     Formula.satisfies ρ (v_sigma_m α V) ↔ Vr_d X (α.eval ρ).val (V.eval ρ).val := by
   have matrix (η : Env (rt_model_l X hn) (n+3)) :
@@ -46,8 +46,7 @@ variable (hKP : M.Models KP) in
 set_predicate Sc_hierarchy_check_d / sc_hierarchy_m () bound in M using hKP satisfies sc_hierarchy_read_l :=
   ⟪∀ a, KP.ord0_sat_l(a) → ∃ X, v_sigma_sat_l(a, X)⟫
 
-theorem sc_hierarchy_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
-    (hn : Nonempty {x : M.Domain // M.mem x X}) (ρ : Env (rt_model_l X hn) 0) :
+theoremₛ sc_hierarchy_sat_l (hKP) .. (hX hn) (ρ : Env (rt_model_l X hn) 0) :
     Formula.satisfies ρ sc_hierarchy_m ↔ Sc_hierarchy_d X := by
   have ord (η : Env (rt_model_l X hn) 1) : Formula.satisfies η (KP.ord0_m .newest) ↔ M.IsOrdinal (η.bound 0).val :=
     (rt_model_delta_l hX hn (KP.ord0_delta_l _) η).trans (KP.ord0_sat_l hKP ..)
@@ -56,7 +55,7 @@ theorem sc_hierarchy_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.Transitive
   exact ⟨fun h α hα ho => (h ⟨α, hα⟩ ho).elim fun V hV => ⟨V.val, V.property, hV⟩,
     fun h α ho => (h α.val α.property ho).elim fun V hV => ⟨⟨V, hV.1⟩, hV.2⟩⟩
 
-theorem sc_v_hierarchy_l (hZF : M.Models ZF) {δ X : M.Domain} (hδ : M.IsLimitOrdinal δ)
+theoremₛ sc_v_hierarchy_l (hZF : M.Models ZF) {δ X} (hδ : M.IsLimitOrdinal δ)
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) : Sc_hierarchy_d X := by
   intro α hα ho
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -65,8 +64,8 @@ theorem sc_v_hierarchy_l (hZF : M.Models ZF) {δ X : M.Domain} (hδ : M.IsLimitO
   obtain_dep ⟨B, F, hB, hF, cert, _⟩ := vr_source_l hZF hX hδ hαδ hV
   exact_pack ⟨V, by balance [ZF.v_mem_l] , B, F, hB, hF, fun t _ => cert t⟩
 
-theorem sc_hierarchy_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+theoremₛ sc_hierarchy_iff_l (hZF) {ω c d X R Y S j}
+    (hω : M.IsOmega ω) (hX) (hY : M.TransitiveSet Y)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) : Sc_hierarchy_d X ↔ Sc_hierarchy_d Y := by
@@ -77,24 +76,23 @@ theorem sc_hierarchy_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨y, hy⟩⟩
   let ρ : Env (rt_model_l X nx) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I he, hn.empty_pred_l I he, hj⟩ nx ny
     sc_hierarchy_m (by simp -implicitDefEqProofs [sc_hierarchy_m, Definitional.Formula.FreeClosed]) ρ η (fun i => Fin.elim0 i)
   exact (sc_hierarchy_sat_l (ZF.modelsKP hZF) hX nx ρ).symm.trans
     (tr.trans (sc_hierarchy_sat_l (ZF.modelsKP hZF) hY ny η))
 
-theorem Smap_d.hierarchy_l (hZF : M.Models ZF) {ω c d X R Y S j α β V W : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+theoremₛ Smap_d.hierarchy_l (hZF) {ω c d X R Y S j α β V W}
+    (hω hX hY hm)
     (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
-    (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j)
+    (hj)
     (ha : Rd_entry_d α β j) (hV : Rd_entry_d V W j) : Vr_d X α V ↔ Vr_d Y β W := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hαX := hj.1.1.input_mem_of_pairMember ha
   have hβY := hj.1.1.output_mem_of_pairMember ha
   let nx : Nonempty {a // M.mem a X} := ⟨⟨α, hαX⟩⟩
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨β, hβY⟩⟩
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I he, hn.empty_pred_l I he, hj⟩ nx ny
     (v_sigma_m (d := 2) (.bound 1) .newest) (by simp -implicitDefEqProofs)
     ⟨Fin.cases ⟨V, hj.1.1.input_mem_of_pairMember hV⟩ (fun _ => ⟨α, hαX⟩), fun _ => ⟨α, hαX⟩⟩
@@ -121,29 +119,29 @@ set_predicate Sc_omega_bound_check_d / sc_omega_bound_m (ω δ f) in M satisfies
   ⟪fn0_sat_l(ω, δ, f) → (∃ β ∈ δ, ∀ n ∈ ω, ∀ y ∈ δ, rd_entry0_sat_l(n, y, f) → y ∈ β)⟫
 
 
-theorem sc_omega_bound_delta_l {n} (ω δ f : Term n) : (sc_omega_bound_m ω δ f).IsDelta0 :=
+theoremₛ sc_omega_bound_delta_l {n} (ω δ f : Term n) : (sc_omega_bound_m ω δ f).IsDelta0 :=
   .imp (fn0_delta_l ..) (.existsMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _)))))
 
-theorem sc_omega_bound_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω δ f : Term n) :
+theoremₛ sc_omega_bound_sat_l (hE : Extensional M) .. (ρ : Env M n) (ω δ f) :
     Formula.satisfies ρ (sc_omega_bound_m ω δ f) ↔ (Fn0_d (ω.eval ρ) (δ.eval ρ) (f.eval ρ) →
       ∃ β, M.mem β (δ.eval ρ) ∧ ∀ i y, Rd_entry_d i y (f.eval ρ) → M.mem y β) := by
   simp (disch := assumption) only [sc_omega_bound_read_l (M := M), Sc_omega_bound_check_d]
   exact ⟨fun h hf => (h hf).imp fun β hb => ⟨hb.1, fun i y hy => hb.2 i (hf.bound_l hy).1 y (hf.bound_l hy).2 hy⟩,
     fun h hf => (h hf).imp fun β hb => ⟨hb.1, fun i _ y _ hy => hb.2 i y hy⟩⟩
 
-theorem sc_regular_bound_l (hZF : M.Models ZF) {ω δ : M.Domain}
+theoremₛ sc_regular_bound_l (hZF : M.Models ZF) {ω δ}
     (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP hZF)) δ) (hωδ : M.mem ω δ) (X : M.Domain) :
     Sc_omega_bound_d ω X δ := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro f _ hf
   have fn := fn0_function_l (ZF.modelsKP hZF) hf
-  obtain_dep ⟨A, ha⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
+  obtainₛ A, ha := ⟪ranₛ(f)⟫
   obtain_dep ⟨β, hβ, bound⟩ := (hr.range_bounded_of_domain_mem hZF I hωδ fn ha).exists_bound
   obtain_dep ⟨γ, hγ, hβγ⟩ := hr.isLimitOrdinal.2.2 β hβ
   exact ⟨γ, hγ, fun i y hy => (bound y ((ha y).mpr ⟨i, hy⟩)).elim
     (fun eq => eq.symm ▸ hβγ) ((hr.isCardinal.1.mem hγ).transitive β hβγ y)⟩
 
-theorem smap_omega_bound_l (hZF : M.Models ZF) {ω c d X R Y S j δ ε : M.Domain}
+theoremₛ smap_omega_bound_l (hZF) {ω c d X R Y S j δ ε}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) (hωX : M.mem ω X) (hδε : Rd_entry_d δ ε j) :
@@ -157,14 +155,12 @@ theorem smap_omega_bound_l (hZF : M.Models ZF) {ω c d X R Y S j δ ε : M.Domai
 /-- 模型内正则性所需的全部较小序数域；不要求背景中的正则性。 -/
 noncomputable def Sc_regular_d (X δ : M.Domain) : Prop := ∀ μ, M.mem μ δ → Sc_omega_bound_d μ X δ
 
-theorem sc_regular_l (hZF : M.Models ZF) {δ : M.Domain}
-    (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP hZF)) δ) (X : M.Domain) : Sc_regular_d X δ :=
+theoremₛ sc_regular_l (hZF) ..
+    (hr X) : Sc_regular_d X δ :=
   fun _ hμ => sc_regular_bound_l hZF hr hμ X
 
-theorem Smap_d.regular_l (hZF : M.Models ZF) {ω c d X R Y S j δ ε : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
-    (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) (hδε : Rd_entry_d δ ε j) :
+theoremₛ Smap_d.regular_l (hZF) ..
+    (hω hX hY hm hn hj hδε) :
     Sc_regular_d X δ ↔ Sc_regular_d Y ε := by
   have tr := hj.forall_delta_l hZF hω hX hY hm hn (n := 1)
     (Formula.forallMem (.bound 1) (sc_omega_bound_m .newest (.bound 2) (.bound 1)))
@@ -190,7 +186,7 @@ variable {M : Structure.{u}}
 noncomputable def Sc_power_d (X : M.Domain) : Prop := ∀ A, M.mem A X → ∃ P, M.mem P X ∧ Source_d X A P
 
 /-- 给定相对幂集的实际像收集目标中全部已有子集。 -/
-theorem Smap_d.power_l (hZF : M.Models ZF) {ω c d X R Y S j A A' P P' : M.Domain}
+theoremₛ Smap_d.power_l (hZF : M.Models ZF) {ω c d X R Y S j A A' P P'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j)
@@ -204,10 +200,9 @@ theorem Smap_d.power_l (hZF : M.Models ZF) {ω c d X R Y S j A A' P P' : M.Domai
   exact fun x => ⟨fun hx => ⟨hY P' (hj.1.1.output_mem_of_pairMember hP) x hx,
     by balance [Iff.mp, read, hY, hj.1.1.output_mem_of_pairMember]⟩, fun ⟨hx, hs⟩ => (read x hx).mpr hs⟩
 
-theorem sc_power_subset_l (hZF : M.Models ZF) {ω c X R A B P : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+theoremₛ sc_power_subset_l (hZF) {ω c X R A B P} (hω hX hm)
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
-    (hB : M.mem B X) (hP : M.mem P X) (power : Source_d X A P) (sub : M.MemberSubset B A) :
+    (hB : M.mem B X) (hP : M.mem P X) (power) (sub : M.MemberSubset B A) :
     ∃ Q, M.mem Q X ∧ Source_d X B Q := by
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
   let φ : UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1) }
@@ -219,9 +214,7 @@ theorem sc_power_subset_l (hZF : M.Models ZF) {ω c X R A B P : M.Domain} (hω :
     fun ⟨hc, cb⟩ => ⟨(power C).mpr ⟨hc, fun x hx => sub x (cb x hx)⟩, cb⟩⟩
 
 /-- 相对幂集只收集源已有的函数；不增添外部代表元。 -/
-theorem sc_function_space_l (hZF : M.Models ZF) {ω c X R D A : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R) (power : Sc_power_d X)
+theoremₛ sc_function_space_l (hZF) {ω c X R D A} (hω hX hm theory) (power : Sc_power_d X)
     (hD : M.mem D X) (hA : M.mem A X) : ∃ G, M.mem G X ∧ ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D A f := by
   obtain_dep ⟨P, hP, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product D A hD hA
   obtain_dep ⟨B, hB, subsets⟩ := power P hP
@@ -238,7 +231,7 @@ theorem sc_function_space_l (hZF : M.Models ZF) {ω c X R D A : M.Domain} (hω :
 set_predicate Sc_power_check_d / sc_power_m () bound in M satisfies sc_power_read_l :=
   ⟪∀ a, ∃ p, Formula.satisfies_isPowerSet_iff(p, a)⟫
 
-theorem sc_power_sat_l {X : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ sc_power_sat_l .. (hX)
     (hn : Nonempty {x // M.mem x X}) (ρ : Env (rt_model_l X hn) 0) :
     Formula.satisfies ρ sc_power_m ↔ Sc_power_d X := by
   have sub {d} (η : Env (rt_model_l X hn) d) (a b : Term d) : Formula.satisfies η (Formula.subset a b) ↔
@@ -256,29 +249,28 @@ theorem sc_power_sat_l {X : M.Domain} (hX : M.TransitiveSet X)
     obtain_dep ⟨P, hp, spec⟩ := h A.val A.property
     exact ⟨⟨P, hp⟩, fun B => (spec B.val).trans (and_iff_right B.property)⟩
 
-theorem sc_v_power_l (hKP : M.Models KP) {δ V : M.Domain} (hδ : M.IsLimitOrdinal δ)
+theoremₛ sc_v_power_l (hKP : M.Models KP) {δ V} (hδ : M.IsLimitOrdinal δ)
     (hV : V_d (kp_pair_l hKP) δ V) : Sc_power_d V := by
   intro A hA
   obtain_dep ⟨P, hp⟩ := v_power_exists_l _ hKP hV hA
   exact ⟨P, v_power_mem_l _ hV hδ hA hp, fun B => (hp B).trans
     ⟨fun sub => ⟨v_subset_mem_l _ hV hA sub, sub⟩, And.right⟩⟩
 
-theorem sc_power_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
-    (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) : Sc_power_d X ↔ Sc_power_d Y := by
+theoremₛ sc_power_iff_l (hZF) {ω c d X R Y S j}
+    (hω hX hY hm) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
+    (hj) : Sc_power_d X ↔ Sc_power_d Y := by
   obtain_dep ⟨x, hx⟩ := hm.1.2.1
   obtain_dep ⟨y, hy⟩ := hn.1.2.1
   let nx : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨y, hy⟩⟩
   let ρ : Env (rt_model_l X nx) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
   let η : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ he, hn.empty_pred_l _ he, hj⟩ nx ny
     sc_power_m (by simp -implicitDefEqProofs [sc_power_m, Definitional.Formula.FreeClosed]) ρ η (fun i => Fin.elim0 i)
   exact (sc_power_sat_l hX nx ρ).symm.trans (tr.trans (sc_power_sat_l hY ny η))
 
-theorem Sc_power_d.rank_l {Z α V : M.Domain} (h : Sc_power_d Z)
+theoremₛ Sc_power_d.rank_l {Z α V} (h : Sc_power_d Z)
     (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (rank : Vr_d Z α V) (hα : M.IsLimitOrdinal α) : Sc_power_d V := by
   intro A hA
   obtain_dep ⟨P, hP, spec⟩ := h A (hZ V hV A hA)
@@ -307,7 +299,7 @@ noncomputable def Sc_inaccessible_d (ω X κ : M.Domain) : Prop :=
     (⟨Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, hω⟩), fun _ => ⟨ω, hω⟩⟩ : Env (rt_model_l X ⟨⟨ω, hω⟩⟩) 2)
     (sc_inaccessible_m (.bound 1) .newest)
 
-theorem sc_inaccessible_sat_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ sc_inaccessible_sat_l (hE : Extensional M) {X} (hX : M.TransitiveSet X)
     (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (ω κ : Term d) :
     Formula.satisfies ρ (sc_inaccessible_m ω κ) ↔ Sc_inaccessible_d (ω.eval ρ).val X (κ.eval ρ).val := by
@@ -318,8 +310,7 @@ theorem sc_inaccessible_sat_l (hE : Extensional M) {X : M.Domain} (hX : M.Transi
   exact ⟨fun h => ⟨(ω.eval ρ).property, (κ.eval ρ).property, h⟩, fun ⟨_, _, h⟩ => h⟩
 
 /-- 内部正则性的实际共尾见证保证该序数在背景中也是极限序数。 -/
-theorem Sc_inaccessible_d.limit_l (hKP : M.Models KP) {ω X κ : M.Domain} (hX : M.TransitiveSet X)
-    (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
+theoremₛ Sc_inaccessible_d.limit_l (hKP : M.Models KP) {ω X κ} (hX hp)
     (h : Sc_inaccessible_d ω X κ) : M.IsLimitOrdinal κ := by
   obtain_dep ⟨hω, hκ, h⟩ := h
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hω⟩⟩
@@ -329,11 +320,11 @@ theorem Sc_inaccessible_d.limit_l (hKP : M.Models KP) {ω X κ : M.Domain} (hX :
   balance [Iff.mp, rt_limit_l, h.2.1.isLimitOrdinal]
 
 /-- 完整初等图传输原始公式，不把目标内部不可达性提升为背景不可达性。 -/
-theorem Sc_inaccessible_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+theoremₛ Sc_inaccessible_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ'}
+    (hω : M.IsOmega ω) (hX) (hY : M.TransitiveSet Y)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) (hκ : Rd_entry_d κ κ' j)
-    (h : Sc_inaccessible_d ω X κ) : Sc_inaccessible_d ω Y κ' := by
+    (h) : Sc_inaccessible_d ω Y κ' := by
   obtain_dep ⟨hωX, hκX, h⟩ := h
   have hωj := hj.omega_l _ hZF hω hX hY hm hn hωX
   have hωY := hj.1.1.output_mem_of_pairMember hωj
@@ -342,13 +333,13 @@ theorem Sc_inaccessible_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ' : M
     ⟨Fin.cases ⟨κ, hκX⟩ (fun _ => ⟨ω, hωX⟩), fun _ => ⟨ω, hωX⟩⟩
   let η : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 2 :=
     ⟨Fin.cases ⟨κ', hκY⟩ (fun _ => ⟨ω, hωY⟩), fun _ => ⟨ω, hωY⟩⟩
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   exact ⟨hωY, hκY, (spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩
     ⟨⟨ω, hωX⟩⟩ ⟨⟨ω, hωY⟩⟩ (sc_inaccessible_m (.bound 1) .newest) (by simp -implicitDefEqProofs)
     ρ η (Fin.cases hκ (fun _ => hωj))).mp h⟩
 
 /-- 极限 Vκ 中的坐标编码仍在 Vκ，故整个函数图属于任意包含 κ 的秩层。 -/
-theorem sc_rank_graph_l (hZF : M.Models ZF) {δ X κ K A B f : M.Domain}
+theoremₛ sc_rank_graph_l (hZF) {δ X κ K A B f}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hκ : M.mem κ X)
     (limit : M.IsLimitOrdinal κ) (hK : V_d (kp_pair_l (ZF.modelsKP hZF)) κ K)
     (hA : M.MemberSubset A K) (hB : M.MemberSubset B K)
@@ -368,8 +359,8 @@ theorem sc_rank_graph_l (hZF : M.Models ZF) {δ X κ K A B f : M.Domain}
   exact kpair_unique_l M hZF.1 cp code ▸ hq
 /-- 任意包含 κ 的秩层都正确读取其不可达性；无需层高为极限。
     图中每个有序对属于 Vκ，故整张图属于外层。 -/
-theorem sc_v_inaccessible_l (hZF : M.Models ZF) {δ X ω κ : M.Domain}
-    (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hκ : M.mem κ X) (above : M.mem ω κ)
+theoremₛ sc_v_inaccessible_l (hZF) {δ X ω κ}
+    (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hκ) (above : M.mem ω κ)
     (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP hZF)) κ)
     (hs : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP hZF)) κ) : Sc_inaccessible_d ω X κ := by
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -426,7 +417,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain}
+theoremₛ Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ}
     (hX : M.TransitiveSet X) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V)
     (h : Sc_inaccessible_d ω X κ) : Sc_inaccessible_d ω V κ := by
@@ -499,9 +490,8 @@ theorem Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain}
       ((rt_bijection_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq g P k).mp gg)⟩
 
 /-- 截断也包含原源中所有相关图和小幂集，故原不可达性判断反向保持。 -/
-theorem Sc_inaccessible_d.of_rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain}
-    (hX : M.TransitiveSet X) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
-    (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α)
+theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
+    (hX hp hV rank hα)
     (h : Sc_inaccessible_d ω V κ) : Sc_inaccessible_d ω X κ := by
   obtain_dep ⟨hω, hκ, h⟩ := h
   have ht := rank.transitive_l hX hV
@@ -588,7 +578,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_v_inaccessible_read_l {η Y ω κ : M.Domain} (hY : V_d I η Y)
+theoremₛ sc_v_inaccessible_read_l {η Y ω κ} (hY : V_d I η Y)
     (h : Sc_inaccessible_d ω Y κ) :
     M.mem ω κ ∧ M.IsRegularCardinal I κ ∧ M.IsStrongLimitCardinal I κ := by
   obtain_dep ⟨hw, hk, h⟩ := h
@@ -652,7 +642,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ : M.Domain}
+theoremₛ sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ}
     (hδ : M.IsLimitOrdinal δ) (hX : V_d (kp_pair_l hKP) δ X)
     (h : Sc_inaccessible_d ω X κ) : M.mem ω κ ∧
       M.IsRegularCardinal (kp_pair_l hKP) κ ∧
@@ -731,7 +721,7 @@ set_predicate Sc_rank_size_check_d / sc_rank_size_m (L) in M using hKP satisfies
   ⟪(∃ W f, v_sigma_sat_l(L, W) ∧ sh_bijection_sat_l(f, L, W)) ∧
     ∀ α ∈ L, ∃ W, ∃ μ ∈ L, ∃ f, v_sigma_sat_l(α, W) ∧ sh_bijection_sat_l(f, μ, W)⟫
 
-theorem sc_rank_size_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ sc_rank_size_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (L : Term d) :
     Formula.satisfies ρ (sc_rank_size_m L) ↔ Sc_rank_size_d (kp_pair_l hKP) X (L.eval ρ).val := by
   have bij {n} (η : Env (rt_model_l X nx) n) (f A B : Term n) :
@@ -753,8 +743,8 @@ theorem sc_rank_size_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.Transitive
     obtain_dep ⟨W, μ, f, hW, rank, hμ, hf, bf⟩ := h.lower α.val hα
     exact_pack ⟨⟨W, hW⟩, ⟨μ, hX (L.eval ρ).val (L.eval ρ).property μ hμ⟩, hμ, ⟨f, hf⟩, rank, bf⟩
 
-theorem Smap_d.rank_size_l (hZF : M.Models ZF) {ω c d X R Y S j L L' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+theoremₛ Smap_d.rank_size_l (hZF : M.Models ZF) {ω c d X R Y S j L L'}
+    (hω : M.IsOmega ω) (hX) (hY : M.TransitiveSet Y)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) (hL : Rd_entry_d L L' j) :
     Sc_rank_size_d (kp_pair_l (ZF.modelsKP hZF)) X L ↔ Sc_rank_size_d (kp_pair_l (ZF.modelsKP hZF)) Y L' := by
@@ -762,14 +752,14 @@ theorem Smap_d.rank_size_l (hZF : M.Models ZF) {ω c d X R Y S j L L' : M.Domain
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨L', hj.1.1.output_mem_of_pairMember hL⟩⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨L, hj.1.1.input_mem_of_pairMember hL⟩, fun _ => ⟨L, hj.1.1.input_mem_of_pairMember hL⟩⟩
   let η : Env (rt_model_l Y ny) 1 := ⟨fun _ => ⟨L', hj.1.1.output_mem_of_pairMember hL⟩, fun _ => ⟨L', hj.1.1.output_mem_of_pairMember hL⟩⟩
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩ nx ny
     (sc_rank_size_m .newest) (by simp -implicitDefEqProofs) ρ η (fun _ => hL)
   exact (sc_rank_size_sat_l (ZF.modelsKP hZF) hX nx ρ .newest).symm.trans
     (tr.trans (sc_rank_size_sat_l (ZF.modelsKP hZF) hY ny η .newest))
 
-theorem Sc_rank_size_d.rank_l (hZF : M.Models ZF) {X α V L : M.Domain}
-    (hX : M.TransitiveSet X) (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hL : M.mem L V)
+theoremₛ Sc_rank_size_d.rank_l (hZF) {X α V L}
+    (hX) (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hL : M.mem L V)
     (h : Sc_rank_size_d (kp_pair_l (ZF.modelsKP hZF)) X L) : Sc_rank_size_d (kp_pair_l (ZF.modelsKP hZF)) V L := by
   have ht := rank.transitive_l hX hV
   have move {β μ W f} (hβ : M.mem β V) (hμ : M.mem μ V) (hW : M.mem W X) (hw : Vr_d X β W)
@@ -805,7 +795,7 @@ set_predicate Sc_inaccessible_closure_check_d / sc_inaccessible_closure_m (ω) i
   ⟪∀ L, Sc_inaccessible_check_d(ω, L) →
     (∀ μ ∈ L, ∀ f, Sc_omega_bound_check_d(μ, L, f)) ∧ Sc_rank_size_check_d(L)⟫
 
-theorem sc_inaccessible_closure_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
+theoremₛ sc_inaccessible_closure_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
     (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (ω : Term d) :
     Formula.satisfies ρ (sc_inaccessible_closure_m ω) ↔
@@ -828,8 +818,8 @@ theorem sc_inaccessible_closure_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M
     obtain_dep ⟨regular, sizes⟩ := all L.val hL
     exact ⟨fun μ hμ f => regular μ.val hμ f.val f.property, sizes⟩
 
-theorem sc_inaccessible_closure_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+theoremₛ sc_inaccessible_closure_iff_l (hZF : M.Models ZF) {ω c d X R Y S j}
+    (hω : M.IsOmega ω) (hX) (hY : M.TransitiveSet Y)
     (px : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (py : ∀ a b, M.mem a Y → M.mem b Y → ∃ p, M.mem p Y ∧ Pair_d M p a b)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
@@ -842,14 +832,14 @@ theorem sc_inaccessible_closure_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, hωY⟩⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨ω, hωX⟩, fun _ => ⟨ω, hωX⟩⟩
   let η : Env (rt_model_l Y ny) 1 := ⟨fun _ => ⟨ω, hωY⟩, fun _ => ⟨ω, hωY⟩⟩
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩ nx ny
     (sc_inaccessible_closure_m .newest) (by simp -implicitDefEqProofs) ρ η (fun _ => hw)
   exact (sc_inaccessible_closure_sat_l (ZF.modelsKP hZF) hX px nx ρ .newest).symm.trans
     (tr.trans (sc_inaccessible_closure_sat_l (ZF.modelsKP hZF) hY py ny η .newest))
 
-theorem Sc_inaccessible_closure_d.rank_l (hZF : M.Models ZF) {ω X α V : M.Domain}
-    (hX : M.TransitiveSet X) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
+theoremₛ Sc_inaccessible_closure_d.rank_l (hZF) {ω X α V}
+    (hX hp)
     (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α)
     (h : Sc_inaccessible_closure_d (kp_pair_l (ZF.modelsKP hZF)) ω X) :
     Sc_inaccessible_closure_d (kp_pair_l (ZF.modelsKP hZF)) ω V := by
@@ -871,7 +861,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_rank_stage_l {ω c X R α V B F β W : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_rank_stage_l {ω c X R α V B F β W} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hV : M.mem V X) (hB : M.mem B X) (hF : M.mem F X)
     (cert : ∀ t, M.mem t X → Vc_d α V B F t) (hβ : M.mem β α) (hW : Rd_entry_d β W F) : Vr_d X β W := by
@@ -898,9 +888,7 @@ theorem sc_rank_stage_l {ω c X R α V B F β W : M.Domain} (hω : M.IsOmega ω)
       ((cert t ht).2.2.1 δ (ho.transitive β hβ δ hδ) U hu ((edge δ hδ U).mp hg))
   · exact (step β (fun _ h => h) W t).mp ((cert t ht).2.2.1 β hβ W (fn.bound_l hW).2 hW)
 
-theorem sc_rank_limit_l {ω c X R L V x : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (hV : M.mem V X) (rank : Vr_d X L V) (limit : M.IsLimitOrdinal L) (hx : M.mem x V) :
+theoremₛ sc_rank_limit_l {ω c X R L V x} (hω hX hm theory hV) (rank : Vr_d X L V) (limit : M.IsLimitOrdinal L) (hx : M.mem x V) :
     ∃ β W, M.mem β L ∧ M.mem W X ∧ Vr_d X β W ∧ M.mem x W := by
   obtain_dep ⟨B, F, hB, hF, cert⟩ := rank
   have hxX := hX V hV x hx
@@ -923,7 +911,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sf_maximal_relative_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sf_maximal_relative_l {ω c X R} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hn : Nonempty {x // M.mem x X}) (D U P : (rt_model_l X hn).Domain)
     (power : Source_d X D.val P.val) (maximal : Maximal_d (ℳ := rt_model_l X hn) D U) :
@@ -1005,7 +993,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem sc_v_rank_size_l (hZFC : M.Models ZFC) {δ X ω L : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_v_rank_size_l (hZFC : M.Models ZFC) {δ X ω L} (hω : M.IsOmega ω)
     (hδ : M.IsLimitOrdinal δ) (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X)
     (h : Sc_inaccessible_d ω X L) : Sc_rank_size_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X L := by
   let hZF := ZFC.models_zf_l hZFC
@@ -1032,8 +1020,7 @@ theorem sc_v_rank_size_l (hZFC : M.Models ZFC) {δ X ω L : M.Domain} (hω : M.I
   obtain_dep ⟨μ, f, hμ, _, bf⟩ := ZF.small_enumeration_l I hZF hr.isCardinal hξ bound
   exact_pack ⟨W, μ, f, hW, rank, hμ, by balance [owned, ht] , bf⟩
 
-theorem sc_v_inaccessible_closure_l (hZFC : M.Models ZFC) {δ X ω : M.Domain} (hω : M.IsOmega ω)
-    (hδ : M.IsLimitOrdinal δ) (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) :
+theoremₛ sc_v_inaccessible_closure_l (hZFC) .. (hω hδ hX) :
     Sc_inaccessible_closure_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X :=
   fun _ h => ⟨sc_regular_l (ZFC.models_zf_l hZFC)
     (sc_v_inaccessible_up_l (ZF.modelsKP (ZFC.models_zf_l hZFC)) hδ hX h).2.1 X, sc_v_rank_size_l hZFC hω hδ hX h⟩

@@ -54,7 +54,7 @@ noncomputable def schema_certificate_payload {bound free : SetContext}
     SetTerm bound free :=
   godel_pairₘ(numₘ(tag), godel_pairₘ(parameterCount, bodyCode))
 
-@[simp] theorem schema_certificate_payload_substituteMapped
+@[simp] theoremₛ schema_certificate_payload_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (tag : Nat) (parameterCount bodyCode : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -85,13 +85,9 @@ noncomputable def separation_core_code {bound free : SetContext}
     schema_exists_code
       (all_codeₘ(matrix)))
 
-@[simp] theorem separation_core_code_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
-    (bodyCode : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+@[simp] theoremₛ separation_core_code_substituteMapped
+    ..
+    (bodyCode boundSubstitution freeSubstitution) :
     (separation_core_code bodyCode).substituteMapped
         boundSubstitution freeSubstitution =
       separation_core_code
@@ -157,14 +153,11 @@ noncomputable def replacement_core_code {bound free : SetContext}
             (mem_codeₘ(element, imageSet)) imageMembership)))
   imp_codeₘ(functionality, imageDefinition)
 
-@[simp] theorem replacement_core_code_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ replacement_core_code_substituteMapped
+    ..
     (firstOutputCode secondOutputCode imageCode :
       SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     (replacement_core_code firstOutputCode secondOutputCode imageCode).substituteMapped
         boundSubstitution freeSubstitution =
       replacement_core_code
@@ -257,14 +250,11 @@ noncomputable def separation_condition
   separation_condition_at formula certificate
     schema_parameter schema_body schema_shift_one schema_shift_two
 
-@[simp] theorem separation_condition_at_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ separation_condition_at_substituteMapped
+    ..
     (formula certificate parameter bodyCode shiftOne shiftTwo :
       SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (separation_condition_at formula certificate parameter bodyCode
           shiftOne shiftTwo) =
@@ -280,7 +270,7 @@ noncomputable def separation_condition
     Formula.substituteMapped, Term.substituteMapped,
     Arguments.substituteMapped]
 
-theorem separation_condition_delta0
+theoremₛ separation_condition_delta0
     (formula certificate : SetTerm schema_bound schema_free) :
     Formula.IsDelta0 set_levy_bound
       (separation_condition formula certificate) := by
@@ -354,8 +344,8 @@ noncomputable def collection_condition
             formula_code_condition numₘ(0) formula) ∧ₘ
           forall_prefix_code_condition parameter coreCode formula)))
 
-theorem collection_condition_delta0
-    (formula certificate : SetTerm schema_bound schema_free) :
+theoremₛ collection_condition_delta0
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (collection_condition formula certificate) := by
   let parameter := schema_parameter
@@ -532,14 +522,11 @@ noncomputable def replacement_condition
     replacement_second_output replacement_under_one replacement_under_two
     replacement_image
 
-@[simp] theorem replacement_condition_at_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ replacement_condition_at_substituteMapped
+    ..
     (formula certificate parameter bodyCode firstOutputCode secondOutputCode
       underOneCode underTwoCode imageCode : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (replacement_condition_at formula certificate parameter bodyCode
           firstOutputCode secondOutputCode underOneCode underTwoCode imageCode) =
@@ -562,7 +549,7 @@ noncomputable def replacement_condition
     Formula.substituteMapped, Term.substituteMapped,
     Arguments.substituteMapped]
 
-theorem replacement_condition_delta0
+theoremₛ replacement_condition_delta0
     (formula certificate : SetTerm replacement_bound schema_free) :
     Formula.IsDelta0 set_levy_bound
       (replacement_condition formula certificate) := by

@@ -24,7 +24,7 @@ noncomputable abbrev allE {n : Nat} (a : Expr n) : Expr n := node 9 [a]
 noncomputable abbrev exE {n : Nat} (a : Expr n) : Expr n := node 10 [a]
 noncomputable abbrev eqE {n : Nat} (a b : Expr n) : Expr n := node 3 [a, b]
 
-@[simp] theorem abstract_imp {bound free : SetContext} (left right : SetFormula bound (SetSort.set :: free)) :
+@[simp] theoremₛ abstract_imp {bound free : SetContext} (left right : SetFormula bound (SetSort.set :: free)) :
     SyntaxEncode.formula ((Formula.imp left right).abstractFreeTop) =
       .node 7 [SyntaxEncode.formula left.abstractFreeTop, SyntaxEncode.formula right.abstractFreeTop] := rfl
 
@@ -110,7 +110,7 @@ noncomputable def shapes : List Shape :=
 
 set_option maxHeartbeats 1000000 in
 /-- 每个见证都出现在公理码或结论码里，因此由根行给出统一有限界。 -/
-theorem head_variables (shape : Shape) (h : shape ∈ shapes) : ∀ i, i ∈ shape.head.variables := by
+theoremₛ head_variables (shape : Shape) (h : shape ∈ shapes) : ∀ i, i ∈ shape.head.variables := by
   have ok : shapes.all (fun a => decide (∀ i, i ∈ a.head.variables)) = true := by decide +kernel
   exact of_decide_eq_true (List.all_eq_true.mp ok shape h)
 
@@ -128,7 +128,7 @@ noncomputable def checked (root : Nat) : Bool :=
   shapes.any fun shape => (environments root shape.arity).any fun values =>
     (root == shape.head.eval values) && shape.queries.all (fun q => queryChecked q.1 (q.2.eval values))
 
-theorem checked_iff (root : Nat) : checked root = true ↔
+theoremₛ checked_iff (root : Nat) : checked root = true ↔
     ∃ shape, shape ∈ shapes ∧ ∃ values : Fin shape.arity → Nat,
       (∀ i, values i ≤ root) ∧ root = shape.head.eval values ∧
       ∀ query, query ∈ shape.queries → queryChecked query.1 (query.2.eval values) = true := by
@@ -144,7 +144,7 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteS
     (ObjectSyntaxTransform.localTest C S hPower hInfinity)))
 
 
-theorem localTest_checked {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ localTest_checked {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) :

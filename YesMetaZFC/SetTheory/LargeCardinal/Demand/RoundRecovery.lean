@@ -21,7 +21,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已搬入第一后继的旧轮和同次 subtype 实际产生原候选的实现。 -/
-theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0_m)
+theoremₛ td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0_m)
     (η : Env M 17) (subtype : Formula.satisfies η tg_subtype0_m)
     (same : ∀ i : Fin 5, η.bound ([0,1,2,5,9].get i) = ρ.bound ([19,9,0,2,4].get i))
     (program : Formula.satisfies (η.reindex
@@ -77,9 +77,8 @@ theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0
       limit below finite base constants pool).mp member).2⟩
 
 /-- 原继续规则中的历史事件、旧元数和两个常量域自动对齐，再读出当前 max。 -/
-theorem Td_continue_d.max_l
-    {ω e a c δ stage history ℓ κ k n U D u v₀ v₁ ℓ₀ j κ₀ u₀ τ w
-      d₀ q₀ h m B₀ U₀ D₀ ph q B V E Bq pm g₀ g₁ : M.Domain}
+theoremₛ Td_continue_d.max_l
+    {ω e a c δ stage history ℓ κ k n U D u v₀ v₁ ℓ₀ j κ₀ u₀ τ w d₀ q₀ h m B₀ U₀ D₀ ph q B V E Bq pm g₀ g₁}
     (rule : Td_continue_d hZF ω e a c δ stage history ℓ κ k n U D u)
     (hw : M.IsOmega ω) (oc : M.IsOrdinal c) (fh : M.IsSetFunction I history)
     (request : Tg_event_d I c ℓ e history v₀) (move : Td_move_d v₀ ℓ₀ j κ₀ u₀)
@@ -120,10 +119,9 @@ theorem Td_continue_d.max_l
     height maxQuery heightMember drop ⟨largest,parameters⟩ exceeds
 
 /-- 第一原后继中的实际 subtype 自动实现原 u；最大序数固定回同一旧高度 α。 -/
-theorem td_return_recovery_l
-    {ω e j k d q h m l n δ η Y c R r S α B₀ a b p z A U₁ U₂ s
-      κ τ U D w B V W u pn pm b₀ a₀ z₀ : M.Domain} {σ : Fin 7 → M.Domain}
-    (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e)
+theoremₛ td_return_recovery_l
+    {ω e j k d q h m l n δ η Y c R r S α B₀ a b p z A U₁ U₂ s κ τ U D w B V W u pn pm b₀ a₀ z₀} {σ}
+    (hw) (empty : ∀ x, ¬ M.mem x e)
     (rank : V_d I η Y) (model : Smem_d I c Y R)
     (oldType : Tt_realized_d I ω c Y R m r δ U D w)
     (record : Td_record_d I ω e j Y S a b p α d q h m r)
@@ -179,7 +177,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 旧实数字母域严格落在回答的秩层内，供下一次临界点以下的共同方块使用。 -/
-theorem td_round_letters_l (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
+theoremₛ td_round_letters_l (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
     V_d I (ρ.bound 0) (ρ.bound 1) ∧ M.mem (ρ.bound 50) (ρ.bound 1) := by
   obtain_dep ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
@@ -204,8 +202,8 @@ theorem td_round_letters_l (ρ : Env M 62) (round : Formula.satisfies ρ td_roun
       (fun x hx => limit.1.transitive _ below x hx) _ ha
   · exact eq.symm ▸ ZF.v_ordinal_mem_l I hZF rank below
 
-theorem td_round_recover_l (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m)
-    {n k s U D u pn pm : M.Domain}
+theoremₛ td_round_recover_l (ρ round)
+    {n k s U D u pn pm}
     (next : M.SuccessorOf k (ρ.bound 25)) (last : M.SuccessorOf n (ρ.bound 9))
     (real : Ts_real_d hZF (ρ.bound 19) (ρ.bound 21) (ρ.bound 9) (ρ.bound 10) n U D u (ρ.bound 5))
     (nodeQuery : Td_node_query_d I (ρ.bound 19) (ρ.bound 20) n (ρ.bound 9) U D s k pn)

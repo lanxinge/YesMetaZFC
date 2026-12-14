@@ -12,31 +12,26 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (modelsKP hZF)
 
-theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
+theoremₛ v_finite_function_of_mem_l {ω η Y n F} (hω : M.IsOmega ω)
     (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hnY : M.mem n Y) (hn : M.mem n ω)
     (hf : M.IsSetFunctionFromTo Q F n Y) :
     ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y := by
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Y), fun _ => F⟩
-  let φ : BinarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 3)
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1))) }
-  have sat i α : φ.denote ρ i α ↔ ∃ x, M.mem x Y ∧ Rd_entry_d i x F ∧ Rk_d Q x α := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, rk_sat_l Q hZF.1]
-    rfl
-  obtain_dep ⟨G, hg, graph⟩ := exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := n) (target := η)
-    (fun i hi => by
-      obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
-      obtain ⟨α, hα⟩ := rk_exists_l Q hZF x
-      exact ⟨α, (sat i α).mpr ⟨x, hx, hix, hα⟩⟩)
-    (fun i _ α β ha hb => by
-      obtain_dep ⟨x, _, hix, ha⟩ := (sat i α).mp ha
-      obtain_dep ⟨y, _, hiy, hb⟩ := (sat i β).mp hb
-      exact rk_unique_l Q hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb))
-    (fun i α _ h => by
-      obtain_dep ⟨x, hx, _, hα⟩ := (sat i α).mp h
-      balance [Iff.mp, rk_mem_l])
-  obtain_dep ⟨S, range⟩ := exists_range_of_setFunction hZF Q hg.1 hg.2.1
+  obtainₛ G, hg, graph := ⟪i ∈ n ↦ α ∈ η | ∃ x ∈ Y, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using Q
+  case total =>
+    intro i hi
+    obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
+    obtain ⟨α, hα⟩ := rk_exists_l Q hZF x
+    exact ⟨α, ⟨x, hx, hix, hα⟩⟩
+  case unique =>
+    intro i _ α β ha hb
+    obtain_dep ⟨x, _, hix, ha⟩ := ha
+    obtain_dep ⟨y, _, hiy, hb⟩ := hb
+    exact rk_unique_l Q hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb)
+  case bound =>
+    intro i α _ h
+    obtain_dep ⟨x, hx, _, hα⟩ := h
+    balance [Iff.mp, rk_mem_l]
+  obtainₛ S, range := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo Q G n S := ⟨hg.1, hg.2.1,
     fun i hi => (hg.2.2 i hi).imp fun α ha => ⟨(range α).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have finite : Finite_d Q ω S := ⟨n, hn, ordinal_image_bound_l Q hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
@@ -50,7 +45,7 @@ theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
   have hCY := v_mem_l Q hZF hc hY hξ
   have values i x (hx : M.PairMember Q i x F) : M.mem x C := by
     obtain_dep ⟨α, _, hα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hx)
-    obtain_dep ⟨y, _, hy, rank⟩ := (sat i α).mp ((graph i α).mp hα).2
+    obtain_dep ⟨y, _, hy, rank⟩ := ((graph i α).mp hα).2
     exact (rk_mem_l Q hZF (hf.1.2 i y x hy hx ▸ rank) hc).mpr (bound α ((range α).mpr ⟨i, hα⟩))
   have fc : M.IsSetFunctionFromTo Q F n C := ⟨hf.1, hf.2.1,
     fun i hi => (hf.2.2 i hi).imp fun x hx => ⟨values i x hx.2, hx.2⟩⟩
@@ -59,9 +54,7 @@ theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
     (fn0_of_function_l (modelsKP hZF) fc).1 p hp |>.elim fun i hi => hi.2.elim fun x hx =>
       ⟨i, hnB i hi.1, x, hcB x hx.1, hx.2⟩⟩
 
-theorem v_finite_function_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
-    (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hωY : M.mem ω Y) (hn : M.mem n ω)
-    (hf : M.IsSetFunctionFromTo Q F n Y) :
+theoremₛ v_finite_function_l .. (hω hη hY) (hωY : M.mem ω Y) (hn hf) :
     ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y := by
   balance [v_finite_function_of_mem_l, v_transitive_l]
 

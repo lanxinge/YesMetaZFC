@@ -41,12 +41,12 @@ private noncomputable def Match_d (η : Env L Γ Δ) (ν : Env M (ctx_m Γ) (ctx
   (∀ v : Variable Γ N₂, ν.boundVal (var_m v) = η.boundVal v) ∧
   (∀ v : Variable Δ N₂, ν.freeVal (var_m v) = η.freeVal v)
 
-private theorem bound_m {η : Env L Γ Δ} {ν : Env M (ctx_m Γ) (ctx_m Δ)} (h : Match_d η ν) (n : num_l M) :
+private theoremₛ bound_m {η : Env L Γ Δ} {ν : Env M (ctx_m Γ) (ctx_m Δ)} (h : Match_d η ν) (n : num_l M) :
     Match_d (η.pushBound (show (L).Carrier N₂ from n)) (ν.pushBound (show M.Carrier N from n)) := by
   refine ⟨?_, h.2⟩
   intro v; cases v with | here => rfl | there v => exact h.1 v
 
-private theorem term_eval_m {η : Env L Γ Δ} {ν : Env M (ctx_m Γ) (ctx_m Δ)} (h : Match_d η ν) :
+private theoremₛ term_eval_m .. (h) :
     ∀ {s} (t : Term τ Γ Δ s), match s, t with
       | .num, t => (term_m t).eval ν = t.eval η
       | .set, _ => True
@@ -61,7 +61,7 @@ private theorem term_eval_m {η : Env L Γ Δ} {ν : Env M (ctx_m Γ) (ctx_m Δ)
 private noncomputable def Represents_d (M : Structure.{0,0,0,u} σ) (φ : Formula τ Γ Δ) (p : Formula σ (ctx_m Γ) (ctx_m Δ)) : Prop :=
   ∀ η ν, Match_d (M := M) η ν → (p.satisfies ν ↔ φ.satisfies η)
 
-private theorem bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bounded_m φ) :
+private theoremₛ bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bounded_m φ) :
     ∃ p, Logic.Arithmetic.ISigma1.Bounded_m p ∧ Represents_d M φ p := by
   induction h with
   | falsum => exact ⟨.falsum, .falsum, fun _ _ _ => Iff.rfl⟩
@@ -105,7 +105,7 @@ private theorem bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bou
         RCA0.Internal.ex_m, show (term_m t).eval ν = t.eval η from term_eval_m e t]
       exact exists_congr (fun n => and_congr Iff.rfl (ep _ _ (bound_m e n)))
 
-private theorem prefix_m {q : Bool} {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Prefix_m q φ) :
+private theoremₛ prefix_m {q : Bool} {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Prefix_m q φ) :
     ∃ p, Logic.Arithmetic.RCA0.Prefix_m q (Logic.Arithmetic.PA.Translation.formula_m p) ∧ Represents_d M φ p := by
   induction h with
   | bounded h => obtain_dep ⟨p, hp, e⟩ := bounded_m (M := M) h; exact ⟨p, .bounded hp, e⟩
@@ -116,7 +116,7 @@ private theorem prefix_m {q : Bool} {φ : Formula τ Γ Δ} (h : Logic.Arithmeti
     obtain_dep ⟨p, hp, ep⟩ := ih
     exact ⟨.forallE N p, .all hp, fun _ _ e => forall_congr' (fun n => ep _ _ (bound_m e n))⟩
 
-private theorem names_m {Δ : SortContext τ} (v : Assignment L Δ) :
+private theoremₛ names_m {Δ} (v : Assignment L Δ) :
     ∃ f : Assignment M (ctx_m Δ), ∀ i : Variable Δ N₂, f (var_m i) = v i := by
   induction Δ with
   | nil => exact ⟨Assignment.empty, fun i => nomatch i⟩
@@ -131,7 +131,7 @@ private theorem names_m {Δ : SortContext τ} (v : Assignment L Δ) :
       intro i; cases i with | there i => exact hf i
 
 /-- 每个带混合参数的前缀截面都由同极性的一阶公式和有限数参数表示。 -/
-theorem section_m {Δ : SortContext τ} {q : Bool} {φ : OpenFormula τ (N₂ :: Δ)}
+theoremₛ section_m {Δ : SortContext τ} {q : Bool} {φ : OpenFormula τ (N₂ :: Δ)}
     (h : Logic.Arithmetic.RCA0.Prefix_m q φ) (η : Env L [] Δ) :
     ∃ (p : OpenFormula σ (N :: ctx_m Δ)) (ν : Env M [] (ctx_m Δ)),
       Logic.Arithmetic.RCA0.Prefix_m q (Logic.Arithmetic.PA.Translation.formula_m p) ∧
@@ -143,7 +143,7 @@ theorem section_m {Δ : SortContext τ} {q : Bool} {φ : OpenFormula τ (N₂ ::
   · intro i; cases i
   · intro i; cases i with | here => rfl | there i => exact hf i
 
-theorem models_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
+theoremₛ models_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
     Theory.Models L Logic.Arithmetic.RCA0.ParamInd.theory_m := by
   intro θ ht
   cases ht with

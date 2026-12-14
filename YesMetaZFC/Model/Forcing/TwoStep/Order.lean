@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 
 section _merged_0_Class
@@ -26,7 +26,7 @@ set_predicate Step_named_d / step_named_m (B R z b A x) in M :=
 
 variable {M} {B R z b A T : M.Domain}
 
-theorem step_le_iff_l {x y p s q t} (hx : KPair_d M x p s) (hy : KPair_d M y q t) :
+theoremₛ step_le_iff_l {x y p s q t} (hx : KPair_d M x p s) (hy : KPair_d M y q t) :
     Step_le_d M B R z T x y ↔ Below_d M B R z p q ∧ Rel_force_d M B R z T p s t := by
   constructor
   · rintro ⟨p', s', q', t', hx', hy', h⟩
@@ -40,7 +40,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
 include O hZF hA hT hb hP
 
-private theorem named_preord_l {p} (hp : Below_d M B R z p b) :
+private theoremₛ named_preord_l {p} (hp : Below_d M B R z p b) :
     Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) p := by
   apply (forces_regular_l O hZF _ _ ?_).1 b p hb hp hP
   intro t
@@ -48,12 +48,12 @@ private theorem named_preord_l {p} (hp : Below_d M B R z p b) :
   | free _ => exact hT
   | bound i => exact Fin.cases hA (fun _ => hT) i
 
-theorem step_named_refl_l {x} (hx : Step_named_d M B R z b A x) : Step_le_d M B R z T x x := by
+theoremₛ step_named_refl_l {x} (hx : Step_named_d M B R z b A x) : Step_le_d M B R z T x x := by
   obtain_dep ⟨p, s, hx, hs, hp, hm⟩ := hx
   exact (step_le_iff_l hx hx).mpr ⟨below_refl_l O hp.1 hp.2.1,
     (forced_preord_l O hZF hA hT hp.1 hp.2.1 (named_preord_l O hZF hA hT hb hP hp)).1 s hs hm⟩
 
-theorem step_named_trans_l {x y z'} (hx : Step_named_d M B R z b A x)
+theoremₛ step_named_trans_l {x y z'} (hx)
     (hy : Step_named_d M B R z b A y) (hz : Step_named_d M B R z b A z')
     (hxy : Step_le_d M B R z T x y) (hyz : Step_le_d M B R z T y z') : Step_le_d M B R z T x z' := by
   obtain_dep ⟨p, s, hx, hs, hpb, hsm⟩ := hx
@@ -93,7 +93,7 @@ structure Two_step_d (B R z b A T W C S : M.Domain) : Prop where
 
 variable {M} {B R z b A T W C S : M.Domain}
 
-theorem two_step_mem_l (h : Two_step_d M B R z b A T W C S) {x p s} (hx : KPair_d M x p s) :
+theoremₛ two_step_mem_l (h : Two_step_d M B R z b A T W C S) {x p s} (hx : KPair_d M x p s) :
     M.mem x C ↔ M.mem s W ∧ Below_d M B R z p b ∧ Mem_force_d M B R z p s A := by
   rw [h.conditions x]
   constructor
@@ -103,23 +103,23 @@ theorem two_step_mem_l (h : Two_step_d M B R z b A T W C S) {x p s} (hx : KPair_
   · intro h
     exact ⟨p, s, hx, h⟩
 
-theorem two_step_le_l (h : Two_step_d M B R z b A T W C S) {x y p s q t}
+theoremₛ two_step_le_l (h) {x y p s q t}
     (hx : M.mem x C) (hy : M.mem y C) (hxp : KPair_d M x p s) (hyq : KPair_d M y q t) :
     Entry_d M x y S ↔ Below_d M B R z p q ∧ Rel_force_d M B R z T p s t := by
   exact (h.relation x y).trans ⟨fun h => (step_le_iff_l hxp hyq).mp h.2.2,
     fun hl => ⟨hx, hy, (step_le_iff_l hxp hyq).mpr hl⟩⟩
 
 /-- 固定名称库后，条件集和实际关系图由逐成员、逐条目方程唯一确定。 -/
-theorem two_step_unique_l (hE : Extensional M) {C' S'}
-    (h : Two_step_d M B R z b A T W C S) (h' : Two_step_d M B R z b A T W C' S') : C = C' ∧ S = S' := by
+theoremₛ two_step_unique_l (hE : Extensional M) {C' S'}
+    (h) (h' : Two_step_d M B R z b A T W C' S') : C = C' ∧ S = S' := by
   have he := hE.eq_of_same_members C C' (fun x => (h.conditions x).trans (h'.conditions x).symm)
   subst C'
   exact ⟨rfl, entry_ext_l M hE h.graph h'.graph (fun x y => (h.relation x y).trans (h'.relation x y).symm)⟩
 
 /-- 确定的混合闭库同时消除了名称库、条件集和序关系三处任意见证。 -/
-theorem two_step_pool_unique_l (hE : Extensional M) {t W' C' S'}
+theoremₛ two_step_pool_unique_l (hE) {t W' C' S'}
     (hW : Name_pool_d M B A t W) (hW' : Name_pool_d M B A t W')
-    (h : Two_step_d M B R z b A T W C S) (h' : Two_step_d M B R z b A T W' C' S') :
+    (h) (h' : Two_step_d M B R z b A T W' C' S') :
     W = W' ∧ C = C' ∧ S = S' := by
   have he := name_pool_unique_l M hE hW hW'
   subst W'
@@ -128,7 +128,7 @@ theorem two_step_pool_unique_l (hE : Extensional M) {t W' C' S'}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem two_step_order_l (h : Two_step_d M B R z b A T W C S)
+theoremₛ two_step_order_l (h)
     (hT : Name_d M B T)
     (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b) :
     Cond_order_d M C S C := by
@@ -145,40 +145,24 @@ theorem two_step_order_l (h : Two_step_d M B R z b A T W C S)
     exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((h.relation x C).mp hx).2.1)
 
 /-- 在指定闭名称库上装配后继步，供包含顶名称的阶段嵌入复用。 -/
-theorem two_step_on_l {A T b W : M.Domain} (hW : Supp_d M B W) (hAW : M.mem A W)
-    (hT : Name_d M B T) (hb : M.mem b B)
-    (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b) :
+theoremₛ two_step_on_l {A T b W} (hW : Supp_d M B W) (hAW : M.mem A W)
+    (hT) (hb : M.mem b B)
+    (hP) :
     ∃ C S, Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A
-  let φ : BinarySchema 5 := {
-    code := closedₛ .conj (below_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 3))
-      (mem_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)) }
-  have hφ p s : φ.denote ρ p s ↔ Below_d M B R z p b ∧ Mem_force_d M B R z p s A := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, mem_force_sat_l M hZF.1]
-    rfl
-  obtain_dep ⟨P, hP'⟩ := ZF.exists_cartesianProduct hZF I B W
-  obtain_dep ⟨C, hC'⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l φ) ρ P
+  obtainₛ P, hP' := ⟪B × W⟫ using I
+  obtainₛ C, cut := ⟪x ∈ P |
+    ∃ p s, KPair_d(x, p, s) ∧ s ∈ W ∧ Below_d(B, R, z, p, b) ∧ Mem_force_d(B, R, z, p, s, A)⟫
   have hC x : M.mem x C ↔ Step_cond_d M B R z b W A x := by
-    rw [hC' x, Formula.satisfies_relationMember_iff I φ ρ x, hP' x]
-    constructor
-    · rintro ⟨⟨p, hp, s, hs, hx⟩, q, t, hx', hφ'⟩
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hx hx'
-      exact ⟨p, s, hx, hs, (hφ p s).mp hφ'⟩
-    · rintro ⟨p, s, hx, hs, hp, hm⟩
-      exact ⟨⟨p, hp.1, s, hs, hx⟩, p, s, hx, (hφ p s).mpr ⟨hp, hm⟩⟩
-  let η : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push T
-  let ψ : BinarySchema 4 := { code := closedₛ step_le_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨S, hGraph, hS⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η C
-  have hr x y : Entry_d M x y S ↔ M.mem x C ∧ M.mem y C ∧ Step_le_d M B R z T x y := by
-    exact (hS x y).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      readₛ step_le_sat_l M hZF.1 _ _ _ _ _ _ _)
+    refine (cut x).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
+    obtain_dep ⟨p, s, hx, hs, hp, _⟩ := h
+    exact (hP' x).mpr ⟨p, hp.1, s, hs, hx⟩
+  obtainₛ S, hGraph, hr := ⟪x, y ∈ C | Step_le_d(B, R, z, T, x, y)⟫ using I
   let h : Two_step_d M B R z b A T W C S := ⟨hGraph.1, hb, hAW, hW, hC, hr⟩
   exact ⟨C, S, h, by balance [two_step_order_l]⟩
 
 /-- 后继步自动产生地模型中的条件集、序关系和预序证书；不要求地模型外部良基。 -/
-theorem two_step_l {A T b : M.Domain} (hA : Name_d M B A) (hT : Name_d M B T) (hb : M.mem b B)
-    (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b) :
+theoremₛ two_step_l {A T b} (hA : Name_d M B A) (hT hb hP) :
     ∃ W C S, Name_pool_d M B A A W ∧ Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C := by
   obtain_dep ⟨W, hW⟩ := name_pool_exists_l M hZF hA hA
   obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP

@@ -20,7 +20,7 @@ structure Contract (target : Sentence ℒ) where
   agrees : reduction.Agrees ReducedRosser.sentence target
 
 /-- 实际总函数图及全部支撑公理模型证明足以填充扩张这一侧。 -/
-theorem expands_of_interpretation (I : RelationalTranslation.Interpretation signature ℒ)
+theoremₛ expands_of_interpretation (I : RelationalTranslation.Interpretation signature ℒ)
     (hFunctional : ∀ ℳ : Structure.{0, 0, 0, 0} ℒ, Theory.Models ℳ PureModel.theory →
       RelationalTranslation.Functional I ℳ)
     (hModels : ∀ (ℳ : Structure.{0, 0, 0, 0} ℒ) (hℳ : Theory.Models ℳ PureModel.theory),
@@ -29,7 +29,7 @@ theorem expands_of_interpretation (I : RelationalTranslation.Interpretation sign
   fun ℳ hℳ => ⟨(RelationalTranslation.expansion (hFunctional ℳ hℳ)).model, hModels ℳ hℳ⟩
 
 /-- 合同填满后，终局前提精确是裸 ZFC 的一致性。 -/
-theorem independent {target : Sentence ℒ} (contract : Contract target)
+theoremₛ independent {target} (contract : Contract target)
     (sourceSchedule : Completeness.Henkin.Schedule signature)
     (targetSchedule : Completeness.Henkin.Schedule ℒ)
     (hConsistent : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :

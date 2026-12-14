@@ -37,13 +37,13 @@ set_predicate Ra_liminf_d / ra_liminf_m (θ F δ Y P) in M using k :=
     (∀ β X A, Ra_stable_d(θ, F, β, X, A) ↔ β ∈ δ ∧ Ja_value_d(P, β, X) ∧ Ra_cut_d(P, X, A)) ∧
     ∀ x, x ∈ P ↔ Ra_stable_member_d(θ, F, x)⟫
 
-theorem Ra_stable_d.ordinal_l {θ F β X A : M.Domain} (p : Ra_stable_d θ F β X A) : M.IsOrdinal β := by
+theoremₛ Ra_stable_d.ordinal_l {θ F β X A} (p : Ra_stable_d θ F β X A) : M.IsOrdinal β := by
   obtain_dep ⟨i, hi, tail⟩ := p
   obtain_dep ⟨_, _, _, _, o, lt, _, _, _⟩ := tail i hi (.inl rfl)
   exact o.mem lt
 
 /-- 一个稳定初段自动给出每个更短的稳定初段，谓词逐项限制。 -/
-theorem Ra_stable_d.below_l (Z : M.Models ZF) {θ F γ Y B β : M.Domain}
+theoremₛ Ra_stable_d.below_l (Z : M.Models ZF) {θ F γ Y B β}
     (h : Ra_stable_d θ F γ Y B) (lt : M.mem β γ) :
     ∃ X A, Ra_stable_d θ F β X A := by
   let k := ZF.modelsKP Z
@@ -63,7 +63,7 @@ theorem Ra_stable_d.below_l (Z : M.Models ZF) {θ F γ Y B β : M.Domain}
       ((ra_cut_iff_l.mp ha) t).trans (and_congr_right fun ht => same t ht)⟩
 
 /-- 两个稳定初段可在同一尾阶段读取，并且小段的谓词确为大段的限制。 -/
-theorem Ra_stable_d.compat_l (Z : M.Models ZF) {θ F β γ X A Y B : M.Domain}
+theoremₛ Ra_stable_d.compat_l (Z) {θ F β γ X A Y B}
     (o : M.IsOrdinal θ) (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F)
     (h : Ra_stable_d θ F β X A) (p : Ra_stable_d θ F γ Y B)
     (le : M.MemberSubset β γ) : M.MemberSubset X Y ∧ Ra_cut_d B X A := by
@@ -85,16 +85,15 @@ theorem Ra_stable_d.compat_l (Z : M.Models ZF) {θ F β γ X A Y B : M.Domain}
   exact ⟨xy, ra_cut_iff_l.mpr fun x => ((ra_cut_iff_l.mp ha) x).trans
     (and_congr_right fun hx => (((ra_cut_iff_l.mp hb) x).trans (and_iff_right (xy x hx))).symm)⟩
 
-theorem Ra_stable_d.unique_l (Z : M.Models ZF) {θ F β X A Y B : M.Domain}
-    (o : M.IsOrdinal θ) (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F)
-    (h : Ra_stable_d θ F β X A) (p : Ra_stable_d θ F β Y B) : X = Y ∧ A = B := by
+theoremₛ Ra_stable_d.unique_l (Z) {θ F β X A Y B}
+    (o fn h) (p : Ra_stable_d θ F β Y B) : X = Y ∧ A = B := by
   have ⟨xy, ab⟩ := h.compat_l Z o fn p (fun _ h => h)
   have ⟨yx, ba⟩ := p.compat_l Z o fn h (fun _ h => h)
   exact ⟨Z.1.eq_of_same_members X Y fun x => ⟨xy x, yx x⟩,
     Z.1.eq_of_same_members A B fun t => ⟨fun ha => (ab.1 t ha).2, fun hb => (ba.1 t hb).2⟩⟩
 
-private theorem ra_stable_union_l (Z : M.Models ZF) {θ F δ P : M.Domain}
-    (o : M.IsOrdinal θ) (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F)
+private theoremₛ ra_stable_union_l (Z) {θ F δ P}
+    (o fn)
     (od : M.IsOrdinal δ) (domain : ∀ β, M.mem β δ ↔ ∃ X A, Ra_stable_d θ F β X A)
     (pred : ∀ x, M.mem x P ↔ Ra_stable_member_d θ F x) :
     ∃ Y, Ra_liminf_d θ F δ Y P := by
@@ -135,8 +134,8 @@ private theorem ra_stable_union_l (Z : M.Models ZF) {θ F δ P : M.Domain}
   exact (ra_cut_unique_l k.1 hA h'.2.2).symm ▸ h
 
 /-- 有界阶段档案的所有最终稳定初段拼成一个实际被动 Jensen 层。 -/
-theorem ra_liminf_exists_l (Z : M.Models ZF) {θ F : M.Domain}
-    (o : M.IsOrdinal θ) (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F) :
+theoremₛ ra_liminf_exists_l (Z) ..
+    (o fn) :
     ∃ δ Y P, Ra_liminf_d θ F δ Y P := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -151,20 +150,12 @@ theorem ra_liminf_exists_l (Z : M.Models ZF) {θ F : M.Domain}
       M.mem β T ∧ ∀ x, M.mem x A → M.mem x T := by
     obtain_dep ⟨i, hi, read⟩ := h
     exact coords (read i hi (.inl rfl))
-  let ρ : Env M 2 := ⟨fun i => [θ, F].get i, fun _ => F⟩
-  let f : UnarySchema 2 := {code := closedₛ ra_stable_index_m (.bound 1) (.bound 2) .newest}
-  let g : UnarySchema 2 := {code := closedₛ ra_stable_member_m (.bound 1) (.bound 2) .newest}
-  have read_f β : f.denote ρ β ↔ Ra_stable_index_d θ F β := by
-    simp only [f, schema_eval, ra_stable_index_sat_l k]; rfl
-  have read_g x : g.denote ρ x ↔ Ra_stable_member_d θ F x := by
-    simp only [g, schema_eval, ra_stable_member_sat_l k]; rfl
-  obtain_dep ⟨δ, hd⟩ := ZF.separation_exists_d Z f ρ T
-  obtain_dep ⟨P, hp⟩ := ZF.separation_exists_d Z g ρ T
+  obtainₛ δ, hd := ⟪β ∈ T | Ra_stable_index_d(θ, F, β)⟫
+  obtainₛ P, hp := ⟪x ∈ T | Ra_stable_member_d(θ, F, x)⟫
   have domain β : M.mem β δ ↔ ∃ X A, Ra_stable_d θ F β X A :=
-    (hd β).trans ((and_congr_right fun _ => read_f β).trans
-      ⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ p => (bound p).1, h⟩⟩)
+    (hd β).trans (⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ p => (bound p).1, h⟩⟩)
   have pred x : M.mem x P ↔ Ra_stable_member_d θ F x :=
-    (hp x).trans ((and_congr_right fun _ => read_g x).trans ⟨And.right, fun h => by
+    (hp x).trans (⟨And.right, fun h => by
       obtain_dep ⟨β, X, A, h, hx⟩ := h
       exact ⟨(bound h).2 x hx, ⟨β, X, A, h, hx⟩⟩⟩)
   have trans : M.TransitiveSet δ := by
@@ -178,7 +169,7 @@ theorem ra_liminf_exists_l (Z : M.Models ZF) {θ F : M.Domain}
   exact ⟨δ, Y, P, lim⟩
 
 /-- 稳定初段完全确定极限的高度、载体和谓词。 -/
-theorem Ra_liminf_d.unique_l (Z : M.Models ZF) {θ F δ Y P δ' Y' P' : M.Domain}
+theoremₛ Ra_liminf_d.unique_l (Z) {θ F δ Y P δ' Y' P' : M.Domain}
     (h : Ra_liminf_d θ F δ Y P) (p : Ra_liminf_d θ F δ' Y' P') : δ = δ' ∧ Y = Y' ∧ P = P' := by
   let K := ZF.models_kpi_l Z
   have domain {δ Y P : M.Domain} (h : Ra_liminf_d θ F δ Y P) (β : M.Domain) :

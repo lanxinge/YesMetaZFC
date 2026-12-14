@@ -12,8 +12,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.generator_range_l (Z : M.Models ZF)
-    {ω D X U α L Q G K V i j a Y W c R b N S d P f ρ p : M.Domain}
+theoremₛ Dj_history_d.generator_range_l (Z : M.Models ZF)
+    {ω D X U α L Q G K V i j a Y W c R b N S d P f ρ p}
     (hw : M.IsOmega ω) (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a Y W c R) (sj : Dj_at_d Q K V j b N S d P)
     (gen : Dj_gen1_d (ZF.modelsKP Z) ω a Y W ρ p) :
@@ -41,7 +41,7 @@ theorem Dj_history_d.generator_range_l (Z : M.Models ZF)
   have f₀ := f₁.s0_l I
   obtain_dep ⟨q,_,pq⟩ := f₁.inject.1.2.2 p pY
   obtain_dep ⟨β,J,oβ,hJ⟩ := ja_order_rep_l Z ot hN
-  obtain_dep ⟨T,hT⟩ := KP.exists_insert k ρ q
+  obtainₛ T, hT := ⟪ρ ∪ {q}⟫
   have fix x (hx : M.mem x ρ) := h.fixed_l Z ij si.1 (st.ordinal.transitive ρ rh x hx)
   have seeds y : M.mem y T ↔ ∃ x, M.mem x T₀ ∧ Rd_entry_d x y f := by
     refine (hT y).trans ⟨?_,?_⟩

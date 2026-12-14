@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_prefix_congr_l (h : M.Models KP) {A B X T n F : M.Domain} (ht : M.TransitiveSet T)
+theoremₛ ra_prefix_congr_l (h : M.Models KP) {A B X T n F} (ht : M.TransitiveSet T)
     (same : ∀ t, M.mem t T → (M.mem t A ↔ M.mem t B)) :
     Ra_prefix_d A X T n F ↔ Ra_prefix_d B X T n F := by
   have move (A B : M.Domain) (same : ∀ t, M.mem t T → (M.mem t A ↔ M.mem t B))
@@ -31,7 +31,7 @@ private set_predicate Ra_row_witness_d / ra_row_witness_m (F i q) in M using h, 
 end
 
 /-- 一个宏后继中的任意元素都有共同微层界下的有限生成证书。 -/
-theorem ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t} (hw : M.IsOmega ω)
     (tx : M.TransitiveSet X) (hy : Ja_step_d A X Y) (ht : M.mem t Y) :
     ∃ n F T, M.mem n Y ∧ M.mem F Y ∧ M.mem T Y ∧ M.TransitiveSet T ∧ M.mem X T ∧
       Ra_prefix_d A X T n F ∧ ∃ i, M.mem i n ∧ ∃ U, M.mem U T ∧ Rd_entry_d i U F ∧
@@ -46,32 +46,29 @@ theorem ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t : M.Domain} (hw : M.I
   obtain_dep ⟨n, hn, hnω⟩ := hw.1.2 i iω
   obtain_dep ⟨hnY, F, hFY, hf⟩ := loc n hnω
   have fn := hf.isSetFunctionFromTo hg ((hw.isOrdinal h).transitive n hnω)
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => X⟩
-  let φ : BinarySchema 1 := { code := closedₛ ra_row_witness_m (.bound 2) (.bound 1) .newest }
-  have sat j p : φ.denote ρ j p ↔ Ra_row_witness_d F j p := by
-    simp only [schema_eval, φ, ra_row_witness_sat_l h]; rfl
   have inY {j p : M.Domain} (hp : Ra_row_witness_d F j p) : M.mem p Y := by
     obtain_dep ⟨U, S, V, hU, hs, hv, hpair⟩ := hp
     obtain ⟨hUY, htU⟩ := inside j U ((hf.2 j U).mp hU).2
     balance [closed, rd_triple_value_l, h.1, rd_step_closed_l, ra_succ_trans_l, rd_succ_closed_l]
-  obtain_dep ⟨W, hW, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := n) (target := Y)
-    (fun j hj => by
-      obtain_dep ⟨U, _, hu⟩ := fn.2.2 j hj
-      obtain ⟨S, hs⟩ := KP.exists_insert h U U
-      have ss : M.SuccessorOf S U := fun t => (hs t).trans (or_congr_right
-        ⟨fun e => e ▸ (fun _ => Iff.rfl), h.1.eq_of_same_members _ _⟩)
-      obtain ⟨V, hv⟩ := rd_step_exists_l h S
-      obtain ⟨r, hr⟩ := I.total S V
-      obtain ⟨p, hp⟩ := I.total U r
-      exact ⟨p, (sat j p).mpr ⟨U, S, V, hu, ss, hv, r, hr, hp⟩⟩)
-    (fun j _ p q hp hq => by
-      obtain_dep ⟨U, S, V, hu, hs, hv, hp⟩ := (sat j p).mp hp
-      obtain_dep ⟨U', S', V', hu', hs', hv', hq⟩ := (sat j q).mp hq
-      have e := fn.1.2 j U U' hu hu'; subst U'
-      have e := Structure.SuccessorOf.eq h.1 hs hs'; subst S'
-      have e := rd_step_unique_l h.1 hv hv'; subst V'
-      exact rd_fun_unique_l h.1 (rd_triple_value_l h.1 hp) (rd_triple_value_l h.1 hq))
-    (fun j p _ hp => inY ((sat j p).mp hp))
+  obtainₛ W, hW, spec := ⟪j ∈ n ↦ p ∈ Y | Ra_row_witness_d(F, j, p)⟫ using I
+  case total =>
+    intro j hj
+    obtain_dep ⟨U, _, hu⟩ := fn.2.2 j hj
+    obtain ⟨S, hs⟩ := KP.exists_insert h U U
+    have ss : M.SuccessorOf S U := fun t => (hs t).trans (or_congr_right
+      ⟨fun e => e ▸ (fun _ => Iff.rfl), h.1.eq_of_same_members _ _⟩)
+    obtain ⟨V, hv⟩ := rd_step_exists_l h S
+    obtain ⟨r, hr⟩ := I.total S V
+    obtain ⟨p, hp⟩ := I.total U r
+    exact ⟨p, ⟨U, S, V, hu, ss, hv, r, hr, hp⟩⟩
+  case unique =>
+    intro j _ p q hp hq
+    obtain_dep ⟨U, S, V, hu, hs, hv, hp⟩ := hp
+    obtain_dep ⟨U', S', V', hu', hs', hv', hq⟩ := hq
+    have e := fn.1.2 j U U' hu hu'; subst U'
+    have e := Structure.SuccessorOf.eq h.1 hs hs'; subst S'
+    have e := rd_step_unique_l h.1 hv hv'; subst V'
+    exact rd_fun_unique_l h.1 (rd_triple_value_l h.1 hp) (rd_triple_value_l h.1 hq)
   have inc := ZF.cc_increasing_of_successor_l I Z hw hg (fun i j U V h hU hV =>
     (ra_micro_spec_l (ZF.modelsKP Z) (succ i j U V h hU hV)).1)
   obtain_dep ⟨l, T, hT, hWT⟩ := ZF.cc_fseq_bound_l I Z hw hg inc union hnω hW
@@ -80,7 +77,7 @@ theorem ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t : M.Domain} (hw : M.I
       M.SuccessorOf S V ∧ Rd_step_d S V' := by
     have hj := fn.input_mem_of_pairMember hv
     obtain_dep ⟨p, hpT, ep⟩ := hWT.2.2 j hj
-    obtain_dep ⟨V', S, D, hv', hs, hd, q, hq, hp⟩ := (sat j p).mp ((spec j p).mp ep).2
+    obtain_dep ⟨V', S, D, hv', hs, hd, q, hq, hp⟩ := ((spec j p).mp ep).2
     have e := fn.1.2 j V' V hv' hv; subst V'
     have bounds := po_pair_bound_l tT hpT hp
     have sq := po_pair_bound_l tT bounds.2 hq

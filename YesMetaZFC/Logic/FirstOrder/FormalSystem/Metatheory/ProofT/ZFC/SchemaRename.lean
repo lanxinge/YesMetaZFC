@@ -19,15 +19,15 @@ noncomputable def lift (table : List Nat) : List Nat := 0 :: table.map Nat.succ
 noncomputable def encodeMap {sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) :
     List Nat := List.ofFn (fun index => (indexMap index).val)
 
-@[simp] theorem encodeMap_length {sourceDepth targetDepth : Nat}
+@[simp] theoremₛ encodeMap_length {sourceDepth targetDepth}
     (indexMap : Fin sourceDepth → Fin targetDepth) : (encodeMap indexMap).length = sourceDepth :=
   List.length_ofFn
 
-@[simp] theorem lift_length (table : List Nat) : (lift table).length = table.length + 1 := by
+@[simp] theoremₛ lift_length (table : List Nat) : (lift table).length = table.length + 1 := by
   simp [lift]
 
-@[simp] theorem lift_encodeMap {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth) :
+@[simp] theoremₛ lift_encodeMap ..
+    (indexMap) :
     lift (encodeMap indexMap) = encodeMap (BoundEmbedding.lift indexMap) := by
   simp [encodeMap, lift, List.ofFn_succ, BoundEmbedding.lift, List.map_ofFn, Function.comp_def]
 
@@ -77,7 +77,7 @@ noncomputable def formula (table : List Nat) (input : Tree) : Option Tree :=
 termination_by structural input
 
 /-- 任意有限表的重命名，恰好要求原项索引落在表长给出的源作用域内。 -/
-theorem term_isSome (table : List Nat) (input : Tree) :
+theoremₛ term_isSome (table) (input : Tree) :
     (term table input).isSome = SchemaTerm.check table.length input := by
   cases input with
   | node tag fields =>
@@ -99,8 +99,8 @@ theorem term_isSome (table : List Nat) (input : Tree) :
               · simp [term, SchemaTerm.check, ProjectDecode.term, scalar, h]
               · simp [term, SchemaTerm.check, ProjectDecode.term, scalar, h]
 
-@[simp] theorem term_encode_rename {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth) (input : Project.Term sourceDepth)
+@[simp] theoremₛ term_encode_rename ..
+    (indexMap) (input : Project.Term sourceDepth)
     (hClosed : input.freeSupport = []) :
     term (encodeMap indexMap) (ProjectEncode.term input) =
       some (ProjectEncode.term (input.rename indexMap)) := by
@@ -112,8 +112,8 @@ theorem term_isSome (table : List Nat) (input : Tree) :
   | free _ => cases hClosed
 
 /-- 原始树递归与类型化重命名逐构造子交换，量词分支使用提升后的同一张表。 -/
-theorem formula_encode_rename {sourceDepth targetDepth : Nat}
-    (indexMap : Fin sourceDepth → Fin targetDepth) (input : Project.Formula 1 sourceDepth)
+theoremₛ formula_encode_rename ..
+    (indexMap) (input : Project.Formula 1 sourceDepth)
     (hClosed : input.FreeClosed) :
     formula (encodeMap indexMap) (ProjectEncode.formula input) =
       some (ProjectEncode.formula (input.rename indexMap)) := by
@@ -144,7 +144,7 @@ theorem formula_encode_rename {sourceDepth targetDepth : Nat}
     rfl
 
 /-- 对所有原始输入，重命名成功恰好等价于源正文合法；畸形输入不能被修复后混入。 -/
-theorem formula_isSome (table : List Nat) (input : Tree) :
+theoremₛ formula_isSome (table input) :
     (formula table input).isSome = SchemaBody.check table.length input := by
   obtain ⟨k, xs⟩ := input
   match k with
@@ -171,7 +171,7 @@ theorem formula_isSome (table : List Nat) (input : Tree) :
   | _ + 12 => rfl
 termination_by structural input
 
-theorem formula_eq_none_iff (table : List Nat) (input : Tree) :
+theoremₛ formula_eq_none_iff (table input) :
     formula table input = none ↔ ProjectDecode.formula table.length input = none := by
   have h := Iff.of_eq (congrArg (fun value => value = false) (formula_isSome table input))
   simpa only [SchemaBody.check, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] using h
@@ -180,7 +180,7 @@ theorem formula_eq_none_iff (table : List Nat) (input : Tree) :
 noncomputable def valid (targetDepth : Nat) (table : List Nat) : Bool :=
   table.all (fun index => decide (index < targetDepth))
 
-theorem valid_eq_true_iff (targetDepth : Nat) (table : List Nat) :
+theoremₛ valid_eq_true_iff (targetDepth : Nat) (table) :
     valid targetDepth table = true ↔ ∀ index, index ∈ table → index < targetDepth := by
   have and_true : ∀ left right : Bool, (left && right) = true → left = true ∧ right = true := by
     intro left right h
@@ -210,12 +210,12 @@ noncomputable def indexMap (targetDepth : Nat) (table : List Nat) (hValid : vali
   ⟨table[index.val]'index.isLt,
     (valid_eq_true_iff targetDepth table).mp hValid _ (List.getElem_mem index.isLt)⟩
 
-@[simp] theorem encode_indexMap (targetDepth : Nat) (table : List Nat)
+@[simp] theoremₛ encode_indexMap (targetDepth table)
     (hValid : valid targetDepth table = true) :
     encodeMap (indexMap targetDepth table hValid) = table := by
   exact List.ofFn_getElem
 
-@[simp] theorem valid_encodeMap {sourceDepth targetDepth : Nat}
+@[simp] theoremₛ valid_encodeMap {sourceDepth targetDepth}
     (mapping : Fin sourceDepth → Fin targetDepth) : valid targetDepth (encodeMap mapping) = true := by
   apply (valid_eq_true_iff targetDepth _).mpr
   intro index hIndex
@@ -224,8 +224,7 @@ noncomputable def indexMap (targetDepth : Nat) (table : List Nat) (hValid : vali
   exact (mapping position).isLt
 
 /-- 任意原始输入及候选输出的完整数据层图，含失败分支。 -/
-theorem formula_eq_some_iff (targetDepth : Nat) (table : List Nat)
-    (hValid : valid targetDepth table = true) (input output : Tree) :
+theoremₛ formula_eq_some_iff (targetDepth table hValid) (input output : Tree) :
     formula table input = some output ↔
       ∃ body : Project.Formula 1 table.length,
         body.FreeClosed ∧ ProjectEncode.formula body = input ∧
@@ -243,8 +242,7 @@ theorem formula_eq_some_iff (targetDepth : Nat) (table : List Nat)
     simpa only [encode_indexMap, hCode, hOutput] using h
 
 /-- 解码与重命名对整个 `Option` 结果交换，不以解析成功为假设。 -/
-theorem decode_formula (targetDepth : Nat) (table : List Nat)
-    (hValid : valid targetDepth table = true) (input : Tree) :
+theoremₛ decode_formula (targetDepth table hValid input) :
     (formula table input).bind (ProjectDecode.formula targetDepth) =
       (ProjectDecode.formula table.length input).map
         (fun body => body.rename (indexMap targetDepth table hValid)) := by
@@ -264,27 +262,26 @@ theorem decode_formula (targetDepth : Nat) (table : List Nat)
 noncomputable def run (targetDepth : Nat) (table : List Nat) (input : Tree) : Option Tree :=
   if valid targetDepth table then formula table input else none
 
-theorem run_isSome (targetDepth : Nat) (table : List Nat) (input : Tree) :
+theoremₛ run_isSome (targetDepth table input) :
     (run targetDepth table input).isSome =
       (valid targetDepth table && SchemaBody.check table.length input) := by
   unfold run
   cases valid targetDepth table <;> simp [formula_isSome]
 
-theorem run_reject_iff (targetDepth : Nat) (table : List Nat) (input : Tree) :
+theoremₛ run_reject_iff (targetDepth table input) :
     (run targetDepth table input).isSome = false ↔
       valid targetDepth table = false ∨ SchemaBody.check table.length input = false := by
   rw [run_isSome, Bool.and_eq_false_iff]
 
 /-- 加上目标表检查之后，仍然逐构造子得到原类型化重命名结果。 -/
-theorem run_encode_rename {sourceDepth targetDepth : Nat}
-    (mapping : Fin sourceDepth → Fin targetDepth) (input : Project.Formula 1 sourceDepth)
-    (hClosed : input.FreeClosed) :
+theoremₛ run_encode_rename {sourceDepth targetDepth}
+    (mapping input hClosed) :
     run targetDepth (encodeMap mapping) (ProjectEncode.formula input) =
       some (ProjectEncode.formula (input.rename mapping)) := by
   simpa only [run, valid_encodeMap, ↓reduceIte] using formula_encode_rename mapping input hClosed
 
 /-- 对任意候选输出，图的成功判准同时包含目标表合法性和完整正文规格。 -/
-theorem run_eq_some_iff (targetDepth : Nat) (table : List Nat) (input output : Tree) :
+theoremₛ run_eq_some_iff (targetDepth table input output) :
     run targetDepth table input = some output ↔
       ∃ hValid : valid targetDepth table = true,
         ∃ body : Project.Formula 1 table.length,
@@ -300,8 +297,7 @@ theorem run_eq_some_iff (targetDepth : Nat) (table : List Nat) (input output : T
   · simp [run, hValid]
 
 /-- 固定合法目标表后，任意错误候选输出的拒绝等价于排除所有可能的源正文。 -/
-theorem run_ne_some_iff (targetDepth : Nat) (table : List Nat)
-    (hValid : valid targetDepth table = true) (input output : Tree) :
+theoremₛ run_ne_some_iff (targetDepth table hValid input output) :
     run targetDepth table input ≠ some output ↔
       ∀ body : Project.Formula 1 table.length, body.FreeClosed → ProjectEncode.formula body = input →
         ProjectEncode.formula (body.rename (indexMap targetDepth table hValid)) ≠ output := by
@@ -309,8 +305,7 @@ theorem run_ne_some_iff (targetDepth : Nat) (table : List Nat)
   simpa only [run, hValid, ↓reduceIte, not_exists, not_and] using h
 
 /-- 任意输入的有限表重命名，直接与类型安全内核的 AST 重命名交换。 -/
-theorem run_intrinsic (targetDepth : Nat) (table : List Nat)
-    (hValid : valid targetDepth table = true) (input : Tree) :
+theoremₛ run_intrinsic (targetDepth table hValid input) :
     (run targetDepth table input).bind (SchemaBody.intrinsic targetDepth) =
       (SchemaBody.intrinsic table.length input).map
         (fun body => body.renameMapped
@@ -334,8 +329,7 @@ theorem run_intrinsic (targetDepth : Nat) (table : List Nat)
       rw [hIntrinsic, Option.map_some, QuineEncoding.project_formula_rename]
 
 /-- 新 quotation 直接引用上述实际 AST；整个交换律也覆盖解析失败的输入。 -/
-theorem run_quotation (targetDepth : Nat) (table : List Nat)
-    (hValid : valid targetDepth table = true) (input : Tree) :
+theoremₛ run_quotation (targetDepth table hValid input) :
     ((run targetDepth table input).bind (SchemaBody.intrinsic targetDepth)).map IntrinsicQuotation.quote =
       (SchemaBody.intrinsic table.length input).map
         (fun body => IntrinsicQuotation.quote (body.renameMapped

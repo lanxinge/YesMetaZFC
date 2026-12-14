@@ -28,7 +28,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 set_predicate Pn_cell_d / pn_cell_m (r a X P π ι) in M :=
   ⟪∃ q, sb_triple(r, X, P, q) ∧ sb_triple(q, a, π, ι)⟫
 
-theorem Pn_cell_d.unique_l {r a X P π ι b Y N σ η : M.Domain}
+theoremₛ Pn_cell_d.unique_l {r a X P π ι b Y N σ η : M.Domain}
     (h : Pn_cell_d r a X P π ι) (g : Pn_cell_d r b Y N σ η) : a = b ∧ X = Y ∧ P = N ∧ π = σ ∧ ι = η := by
   obtain_dep ⟨q, hq, hr⟩ := h
   obtain_dep ⟨q', hq', hr'⟩ := g
@@ -37,7 +37,7 @@ theorem Pn_cell_d.unique_l {r a X P π ι b Y N σ η : M.Domain}
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 行的定义域由源内图实际回收；故固定传递包络能容纳每次新行。 -/
-theorem Pn_row_d.cell_l {ω a X P π ι C : M.Domain} (h : Pn_row_d hZF ω a X P π ι)
+theoremₛ Pn_row_d.cell_l {ω a X P π ι C} (h : Pn_row_d hZF ω a X P π ι)
     (ct : M.TransitiveSet C) (algebra : Sc_algebra_d C) (ha : M.mem a C) (hP : M.mem P C) :
     ∃ r, M.mem r C ∧ Pn_cell_d r a X P π ι := by
   obtain_dep ⟨_, R, S, c, μ, K, _, hn, model, hp, hi, emb, _⟩ := h
@@ -64,7 +64,7 @@ set_predicate Pn_past_d / pn_past_m (L i j X P π Y N σ) in M using hKP, hKP.1 
 
 end
 
-theorem Pn_past_d.prior_l {L i j X P π Y N σ : M.Domain} (h : Pn_past_d L i j X P π Y N σ) :
+theoremₛ Pn_past_d.prior_l {L i j X P π Y N σ : M.Domain} (h : Pn_past_d L i j X P π Y N σ) :
     (X = Y ∧ P = N ∧ π = σ) ∨ ∃ ρ φ, Pn_agree_d X P π Y N σ ρ φ ∧ Es_strength_d X ρ Y := by
   rcases h.1 with ⟨hx,hp,hπ,_⟩ | ⟨_,ρ,φ,_,_,_,_,agree,strong⟩
   · exact Or.inl ⟨hx,hp,hπ⟩
@@ -86,17 +86,17 @@ set_predicate Pn_history_native_d / pn_history_m (ω Q L C n H) in M using hZF, 
     Pn_cell_d(r, a, X, P, π, ι) → Pn_cell_d(s, b, Y, N, σ, η) →
     Pn_past_d(L, i, j, X, P, π, Y, N, σ))⟫
 
-theorem pn_history_sat_l {d} (ρ : Env M d) (ω Q L C n H : Term d) : Formula.satisfies ρ (pn_history_m ω Q L C n H) ↔
+theoremₛ pn_history_sat_l {d} (ρ : Env M d) (ω Q L C n H : Term d) : Formula.satisfies ρ (pn_history_m ω Q L C n H) ↔
     Pn_history_d hZF (ω.eval ρ) (Q.eval ρ) (L.eval ρ) (C.eval ρ) (n.eval ρ) (H.eval ρ) := by
   rw [pn_history_read_l hZF]
   exact ⟨fun ⟨f, r, p⟩ => ⟨f, r, p⟩, fun h => ⟨h.function, h.rows, h.past⟩⟩
 
-theorem pn_history_start_l {ω Q L C z o a X P π ι r : M.Domain}
+theoremₛ pn_history_start_l {ω Q L C z o a X P π ι r}
     (hz : ∀ x, ¬ M.mem x z) (ho : M.SuccessorOf o z) (hq : Rd_entry_d z a Q)
     (cell : Pn_cell_d r a X P π ι) (row : Pn_row_d hZF ω a X P π ι) (hr : M.mem r C) :
     ∃ H, Pn_history_d hZF ω Q L C o H ∧ Rd_entry_d z r H := by
   have only i (hi : M.mem i o) : i = z := ((ho i).mp hi).elim (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
-  obtain_dep ⟨H, fn, spec⟩ := ZF.exists_constantFunction hZF I (source := o) hr
+  obtainₛ H, fn, spec := ⟪o ↦ r⟫ using I via hr
   refine ⟨H, ⟨by balance [fn0_of_function_l] , ?_, ?_⟩, (spec z r).mpr ⟨ho.predecessor_mem, rfl⟩⟩
   · intro i s hs
     obtain ⟨hi, rfl⟩ := (spec i s).mp hs
@@ -105,7 +105,7 @@ theorem pn_history_start_l {ω Q L C z o a X P π ι r : M.Domain}
     exact (hz i (only j (fn.input_mem_of_pairMember hj) ▸ hij)).elim
 
 /-- 将实际新行及已证明的全前驱关系装入同一有限图。 -/
-theorem Pn_history_d.push_l {ω Q L C m H a X P π ι s : M.Domain}
+theoremₛ Pn_history_d.push_l {ω Q L C m H a X P π ι s}
     (h : Pn_history_d hZF ω Q L C m H) (mo : M.IsOrdinal m)
     (next : Pn_row_d hZF ω a X P π ι) (hq : Rd_entry_d m a Q) (hs : Pn_cell_d s a X P π ι) (hC : M.mem s C)
     (past : ∀ i r b Y N σ η, Rd_entry_d i r H → Pn_cell_d r b Y N σ η → Pn_past_d L i m Y N σ X P π) :
@@ -114,7 +114,7 @@ theorem Pn_history_d.push_l {ω Q L C m H a X P π ι s : M.Domain}
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   obtain_dep ⟨G, gf, spec⟩ := it_move_push_l (ZF.modelsKP hZF) (fn0_function_l (ZF.modelsKP hZF) h.function).1
     (fun t ht => ir m (h.function.bound_l ht).1)
-  obtain_dep ⟨k, hk⟩ := KP.exists_successor (ZF.modelsKP hZF) m
+  obtainₛ k, hk := ⟪succₛ(m)⟫
   have km i : M.mem i k ↔ M.mem i m ∨ i = m := (hk i).trans
     (or_congr Iff.rfl ⟨hZF.1.eq_of_same_members i m, fun e => e ▸ fun _ => Iff.rfl⟩)
   have fn : M.IsSetFunctionFromTo I G k C := ⟨gf, fun i => ⟨fun hi =>
@@ -140,11 +140,11 @@ theorem Pn_history_d.push_l {ω Q L C m H a X P π ι s : M.Domain}
       balance [past]
 
 /-- 活动步以真实最大强度更新全部旧行；此前的恒等段沿同一支撑一并接入。 -/
-theorem Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P π ι s : M.Domain}
+theoremₛ Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P π ι s}
     (h : Pn_history_d hZF ω Q L C m H) (hm : M.SuccessorOf m n) (hn : M.IsOrdinal n)
     (hr : Rd_entry_d n r H) (cell : Pn_cell_d r b Y N σ η) (row : Pn_row_d hZF ω b Y N σ η)
     (hl : Rd_entry_d n ρ L) (increasing : ∀ i α, M.mem i n → Rd_entry_d i α L → M.mem α ρ)
-    (next : Pn_row_d hZF ω a X P π ι) (hq : Rd_entry_d m a Q) (hs : Pn_cell_d s a X P π ι) (hC : M.mem s C)
+    (next hq hs hC)
     (inside : M.mem P N) (adjacent : Pn_agree_d Y N σ X P π ρ φ) (strength : Es_strength_d Y ρ X) :
     ∃ k G, M.SuccessorOf k m ∧ Pn_history_d hZF ω Q L C k G ∧
       ∀ i t, Rd_entry_d i t G ↔ Rd_entry_d i t H ∨ i = m ∧ t = s := by
@@ -174,10 +174,9 @@ theorem Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P π 
       Or.inr inside, fun _ => inside⟩
 
 /-- 恒等步沿用同一模型行，故只有尚无支撑的末行允许相等。 -/
-theorem Pn_history_d.pad_push_l {ω Q L C n m H r b Y N σ η : M.Domain}
-    (h : Pn_history_d hZF ω Q L C m H)
-    (hm : M.SuccessorOf m n) (hn : M.IsOrdinal n)
-    (hr : Rd_entry_d n r H) (cell : Pn_cell_d r b Y N σ η) (row : Pn_row_d hZF ω b Y N σ η)
+theoremₛ Pn_history_d.pad_push_l {ω Q L C n m H r b Y N σ η}
+    (h hm hn)
+    (hr : Rd_entry_d n r H) (cell row)
     (hq : Rd_entry_d m b Q) (inactive : ∀ ρ, ¬ Rd_entry_d n ρ L) :
     ∃ k G, M.SuccessorOf k m ∧ Pn_history_d hZF ω Q L C k G ∧
       ∀ i t, Rd_entry_d i t G ↔ Rd_entry_d i t H ∨ i = m ∧ t = r := by
@@ -215,8 +214,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem pn_copy_step_l
-    {ω κ κ' K K' K₀ K₁ L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' P Rₚ o j₀ ι η D a Q α : M.Domain}
+theoremₛ pn_copy_step_l
+    {ω κ κ' K K' K₀ K₁ L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' P Rₚ o j₀ ι η D a Q α}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Pn_model_d hZF ω κ' K' Y S)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (owner' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₁ N' R₁)
     (agree : Ea_agree_d ω κ X N) (inside : M.MemberSubset N' Y)
@@ -382,8 +381,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem pn_cut_step_l
-    {ω κ K K₀ K₁ L F X R N S P T c o j α A β B δ D γ a b d Q Q₀ Q₁ Y Z π σ ι η : M.Domain}
+theoremₛ pn_cut_step_l
+    {ω κ K K₀ K₁ L F X R N S P T c o j α A β B δ D γ a b d Q Q₀ Q₁ Y Z π σ ι η}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N S)
     (next : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K₁ P T) (mx : Smem_d I c X R)
     (mp : Smem_d I o P T) (agree : Ea_agree_d ω κ X N) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c o j)
@@ -489,8 +488,8 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 
 /-- 每一段合法历史的下一步由原树数据构造，没有额外的可延伸性前提。 -/
-theorem pn_history_active_l
-    {ω c T Q G E L A D C n m H : M.Domain}
+theoremₛ pn_history_active_l
+    {ω c T Q G E L A D C n m H}
     (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L)
     (cuts : It_cut_d (ZFC.models_zf_l hZFC) ω ω Q E A D)
     (drop : ∀ i j k f p κ ρ F α β, M.SuccessorOf j i → It_pred_d T k j → It_map_d G k j f →
@@ -583,17 +582,11 @@ theorem pn_history_active_l
     hr cell row hl (fun i ρ hi hρ => nice.increasing i n ρ _ hρ hl hi) new hd' cell'' hs' hBZ adjacent exactness
   exact ⟨l, J, succ, result, fun i r hr => (entries i r).mpr (Or.inl hr)⟩
 /-- 统一下一步：真实扩展器严格缩小模型，空操作保存已保持的同一秩段。 -/
-theorem pn_history_extend_l {ω c T Q G E L A D C n m H : M.Domain}
-    (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L)
-    (cuts : It_cut_d (ZFC.models_zf_l hZFC) ω ω Q E A D)
+theoremₛ pn_history_extend_l ..
+    (nice cuts)
     (pads : ∀ i j p, M.SuccessorOf j i → Rd_entry_d i p E → (∀ x, ¬ M.mem x p) →
       ∀ a, Rd_entry_d i a D ↔ Rd_entry_d j a D)
-    (drop : ∀ i j k f p κ ρ F α β, M.SuccessorOf j i → It_pred_d T k j → It_map_d G k j f →
-      Rd_entry_d i p E → It_payload_d p κ ρ F → Rd_entry_d k α A → Rd_entry_d j β A →
-        ∃ γ, Rd_entry_d α γ f ∧ M.mem β γ)
-    (history : Pn_history_d (ZFC.models_zf_l hZFC) ω D L C m H)
-    (hn : M.mem n ω) (hm : M.SuccessorOf m n) (ct : M.TransitiveSet C) (algebra : Sc_algebra_d C)
-    (codes : ∀ i a, Rd_entry_d i a D → M.mem a C) :
+    (drop history hn hm ct algebra codes) :
     ∃ l J, M.SuccessorOf l m ∧ Pn_history_d (ZFC.models_zf_l hZFC) ω D L C l J ∧
       ∀ i r, Rd_entry_d i r H → Rd_entry_d i r J := by
   classical
@@ -634,7 +627,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_cut_normalize_l {ω c T Q G E L A D o : M.Domain}
+theoremₛ it_cut_normalize_l {ω c T Q G E L A D o}
     (nice : It_pnice_d hZF ω c ω T Q G E L) (cuts : It_cut_d hZF ω ω Q E A D)
     (ho : ∀ x, ¬ M.mem x o)
     (drop : ∀ i j k f α β, M.SuccessorOf j i → It_pred_d T k j → It_map_d G k j f →
@@ -695,16 +688,16 @@ theorem it_cut_normalize_l {ω c T Q G E L A D o : M.Domain}
     obtain_dep ⟨a, _, ha⟩ := rf.2.2 i hi
     obtain_dep ⟨b, _, _, _, hab, _⟩ := hold i a ha
     exact ⟨a, (nice.tree.diagram.model_domain a).mpr ⟨b, hab⟩, ha⟩⟩
-  obtain_dep ⟨V, vs⟩ := ZF.exists_range_of_setFunction hZF I cuts.heights cuts.height_domain
-  obtain_dep ⟨W, ws⟩ := ZF.exists_range_of_setFunction hZF I cuts.codes cuts.code_domain
+  obtainₛ V, vs := ⟪ranₛ(A)⟫ via cuts.heights, cuts.height_domain
+  obtainₛ W, ws := ⟪ranₛ(D)⟫ via cuts.codes, cuts.code_domain
   have af : M.IsSetFunctionFromTo I A ω V := ⟨cuts.heights, cuts.height_domain, fun i hi => by
     obtain_dep ⟨a, ha⟩ := (cuts.height_domain i).mp hi
     exact ⟨a, (vs a).mpr ⟨i, ha⟩, ha⟩⟩
   have df : M.IsSetFunctionFromTo I D ω W := ⟨cuts.codes, cuts.code_domain, fun i hi => by
     obtain_dep ⟨a, ha⟩ := (cuts.code_domain i).mp hi
     exact ⟨a, (ws a).mpr ⟨i, ha⟩, ha⟩⟩
-  obtain_dep ⟨A', af', as⟩ := ZF.exists_compositionFunction hZF I rr af
-  obtain_dep ⟨D', df', ds⟩ := ZF.exists_compositionFunction hZF I rr df
+  obtainₛ A', af', as := ⟪A ∘ r⟫ via rr, af
+  obtainₛ D', df', ds := ⟪D ∘ r⟫ via rr, df
   have eq_at i a (ha : Rd_entry_d i a r) :
       (∀ β, Rd_entry_d i β A' ↔ Rd_entry_d a β A) ∧ (∀ d, Rd_entry_d i d D' ↔ Rd_entry_d a d D) := by
     have unique b (hb : Rd_entry_d i b r) := rr.1.2 i b a hb ha
@@ -805,7 +798,7 @@ private set_predicate Pn_last_d / pn_last_m (s P) in M :=
 variable (hZFC : M.Models ZFC)
 
 /-- 含恒等步的 nice 树，其实际正则秩段列不能沿每条后继边严格下降。 -/
-theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
+theoremₛ it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι}
     (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L)
     (cuts : It_cut_d (ZFC.models_zf_l hZFC) ω ω Q E A D)
     (hz : ∀ x, ¬ M.mem x z) (hq : Rd_entry_d z a D) (initial : Pn_row_d (ZFC.models_zf_l hZFC) ω a X P π ι) :
@@ -821,7 +814,7 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
   obtain_dep ⟨A', D', cuts', _, roots, pads, strict⟩ := it_cut_normalize_l hZFC nice cuts hz drop
   have hq' := (roots a).mpr hq
   -- 固定包络容纳原码列和初始模型；后续模型沿隶属下降，始终留在此包络。
-  obtain_dep ⟨B, pair⟩ := KP.exists_pair (ZF.modelsKP hZF) D' P
+  obtainₛ B, pair := ⟪{D', P}⟫
   obtain_dep ⟨χ, C, reg, above, hc, hBC⟩ := ZFC.h_cover_l I hZFC hω B
   have ct := ZF.h_transitive_l I hZF hc
   have algebra := sc_h_algebra_l hZFC hω reg above hc
@@ -835,15 +828,11 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
   obtain ⟨s₀, pair₀⟩ := I.total z H₀
   have first : Pn_state_d hZF ω D' L C s₀ := ⟨z, H₀, o, pair₀, hzω, ho, history₀⟩
   obtain_dep ⟨S, seq⟩ := ZF.fseq_space_exists_l I hZF hω C
-  obtain_dep ⟨U, product⟩ := ZF.exists_cartesianProduct hZF I ω S
+  obtainₛ U, product := ⟪ω × S⟫ using I
   let η : Env M 4 := ⟨Fin.cases C (Fin.cases L (Fin.cases D' (fun _ => ω))), fun _ => ω⟩
-  let φ : UnarySchema 4 := { code := closedₛ pn_state_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read s : φ.denote η s ↔ Pn_state_d hZF ω D' L C s := readₛ pn_state_sat_l hZF ..
-  obtain_dep ⟨B, bs⟩ := ZF.separation_exists_d hZF φ η U
+  obtainₛ B, bs := ⟪s ∈ U | Pn_state_d(ω, D', L, C, s)⟫
   have state s : M.mem s B ↔ Pn_state_d hZF ω D' L C s := by
     rw [bs s]
-    change (M.mem s U ∧ φ.denote η s) ↔ _
-    rw [read s]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain_dep ⟨n, H, m, pair, hn, hm, hist⟩ := h
     exact (product s).mpr ⟨n, hn, H, (seq H).mpr ⟨m, succ_mem hn hm, by balance [fn0_function_l, hist.function]⟩, pair⟩
@@ -860,36 +849,20 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
     obtain_dep ⟨v, pv, pr⟩ := path
     exact (pv.mem_l M ct (pr.mem_l M ct (hist.function.bound_l hr).2).2).1
   -- 第一层基础：所有合法历史的末模型组成一个真实集合。
-  let ψ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (pn_last_m .newest (.bound 1)) }
-  let θ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  have readP P : ψ.denote θ P ↔ ∃ s, M.mem s B ∧ Pn_last_d s P := by
-    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, pn_last_sat_l hZF.1]; rfl
-  obtain_dep ⟨V, vs⟩ := ZF.separation_exists_d hZF ψ θ C
+  obtainₛ V, vs := ⟪P ∈ C | ∃ s ∈ B, Pn_last_d(s, P)⟫
   have ps P : M.mem P V ↔ ∃ s, M.mem s B ∧ Pn_last_d s P := by
     refine (vs P).trans ?_
-    change (M.mem P C ∧ ψ.denote θ P) ↔ _
-    rw [readP]
     exact ⟨And.right, fun h => ⟨by obtain_dep ⟨s, hs, last⟩ := h; exact last_mem s P hs last, h⟩⟩
   obtain ⟨P₀, last₀⟩ := last_exists s₀ ((state s₀).mpr first)
   obtain_dep ⟨P, hP, minP⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨P₀, (ps P₀).mpr ⟨s₀, (state s₀).mpr first, last₀⟩⟩
   -- 第二层基础：固定末模型后，原高度仍是已有高度列的一个子集。
-  let χ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ s ∈ ⌜(Term.bound 2 : Term 4)⌝ₛ,
-    ⌜pn_last_m⌝ₚ(s, ⌜(Term.bound 1 : Term 4)⌝ₛ) ∧
-    (∃ n H, ⌜kpair_m⌝ₚ(s, n, H) ∧ ⌜rd_entry0_m⌝ₚ(n, ⌜(Term.newest : Term 4)⌝ₛ, ⌜(Term.bound 3 : Term 4)⌝ₛ))⟫ }
-  let ξ : Env M 3 := ⟨Fin.cases P (Fin.cases B (fun _ => A)), fun _ => A⟩
-  have readA α : χ.denote ξ α ↔ ∃ s, M.mem s B ∧ Pn_last_d s P ∧
-      ∃ n H, KPair_d M s n H ∧ Rd_entry_d n α A := by
-    simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_exists_iff, pn_last_sat_l hZF.1, kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1,
-      Definitional.Term.eval_weaken]; rfl
-  obtain_dep ⟨W, ws⟩ := ZF.exists_range_of_setFunction hZF I cuts.heights cuts.height_domain
-  obtain_dep ⟨U, us⟩ := ZF.separation_exists_d hZF χ ξ W
+  obtainₛ W, ws := ⟪ranₛ(A)⟫ via cuts.heights, cuts.height_domain
+  obtainₛ U, us := ⟪α ∈ W |
+    ∃ s ∈ B, Pn_last_d(s, P) ∧ ∃ n H, KPair_d(s, n, H) ∧ rd_entry0_sat_l(n, α, A)⟫
   have values α : M.mem α U ↔ ∃ s, M.mem s B ∧ Pn_last_d s P ∧
       ∃ n H, KPair_d M s n H ∧ Rd_entry_d n α A := by
     refine (us α).trans ?_
-    change (M.mem α W ∧ χ.denote ξ α) ↔ _
-    rw [readA]
     exact ⟨And.right, fun h => ⟨by obtain_dep ⟨_, _, _, n, _, _, hα⟩ := h; exact (ws α).mpr ⟨n, hα⟩, h⟩⟩
   have nonempty : ∃ α, M.mem α U := by
     obtain_dep ⟨s, hs, last⟩ := (ps P).mp hP

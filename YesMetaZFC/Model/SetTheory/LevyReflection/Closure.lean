@@ -21,7 +21,7 @@ noncomputable def lr_iter_s (Φ : Lr_family) : BinarySchema 1 := {
       (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))))
       (Formula.isLimitLengthSequenceWithUnion 𝒞 (.bound 1) .newest)) }
 
-theorem lr_iter_sat_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 1) (s y : M.Domain) :
+theoremₛ lr_iter_sat_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 1) (s y : M.Domain) :
     (lr_iter_s (𝒞 := 𝒞) Φ).denote ρ s y ↔
       M.IsZeroSuccessorLimitStep I (fun x => x = ρ.bound 0) (Lr_next_d I Φ) s y := by
   simp only [lr_iter_s, schema_eval, Structure.IsZeroSuccessorLimitStep,
@@ -31,7 +31,7 @@ theorem lr_iter_sat_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 1) (s y 
     Formula.satisfies_isLimitLengthSequenceWithUnion_iff I hE]
   rfl
 
-theorem ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ : Lr_family) (A : M.Domain) :
+theoremₛ ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ) (A : M.Domain) :
     ∃ P Q, M.IsSetFunctionFromTo I Q ω P ∧
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e A Q) ∧
       ∀ i j X Y, M.SuccessorOf j i → M.PairMember I i X Q → M.PairMember I j Y Q → Lr_next_d I Φ X Y := by
@@ -46,7 +46,7 @@ theorem ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ : Lr_fam
     exact ⟨x, (lr_iter_sat_l I hZF.1 Φ ρ s x).mpr hx,
       fun y hy => hu y ((lr_iter_sat_l I hZF.1 Φ ρ s y).mp hy)⟩
   obtain_dep ⟨Q, hQ⟩ := recursiveSequence_exists hZF I ρ (lr_iter_s Φ) hop (hω.isOrdinal (ZF.modelsKP hZF))
-  obtain_dep ⟨P, hP⟩ := exists_range_of_setFunction hZF I hQ.1.2.1 hQ.1.2.2
+  obtainₛ P, hP := ⟪ranₛ(Q)⟫ via hQ.1.2
   refine ⟨P, Q, ⟨hQ.1.2.1, hQ.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
   · obtain_dep ⟨x, hx⟩ := (hQ.1.2.2 i).mp hi
     exact ⟨x, (hP x).mpr ⟨i, hx⟩, hx⟩
@@ -88,7 +88,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem lr_params_bound_l (hZF : M.Models ZF) {ω P Q X} (hω : M.IsOmega ω)
+theoremₛ lr_params_bound_l (hZF : M.Models ZF) {ω P Q X} (hω : M.IsOmega ω)
     (hQ : M.IsSetFunctionFromTo I Q ω P) (hm : Cc_increasing_d I Q) (hu : Cc_union_d I Q X)
     (hX : ∃ x, M.mem x X) {n} (v : Fin n → M.Domain) (hv : ∀ i, M.mem (v i) X) :
     ∃ j Y, M.PairMember I j Y Q ∧ ∀ i, M.mem (v i) Y := by
@@ -96,9 +96,9 @@ theorem lr_params_bound_l (hZF : M.Models ZF) {ω P Q X} (hω : M.IsOmega ω)
   obtain_dep ⟨d, hd⟩ := num_exists_l (ZF.modelsKP hZF) n
   have hinj : Function.Injective k := fun i j hij => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hk i) (hij.symm ▸ hk j))
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨f, hf, he⟩ := senv_params_l I hZF hE hX k v hinj (fun i => num_mem_l hZF.1 hω (hk i)) hv
-  obtain_dep ⟨g, hg⟩ := ZF.exists_restriction hZF I f d
+  obtainₛ g, hg := ⟪f ↾ d⟫ using I
   have hdω := num_mem_l hZF.1 hω hd
   have hgX := hg.isSetFunctionFromTo ((hE f).mp hf) (hω.transitive (ZF.modelsKP hZF) d hdω)
   obtain_dep ⟨j, Y, hj, hy⟩ := ZF.cc_fseq_bound_l I hZF hω hQ hm hu hdω hgX
@@ -106,7 +106,7 @@ theorem lr_params_bound_l (hZF : M.Models ZF) {ω P Q X} (hω : M.IsOmega ω)
     ((hg.2 (k i) (v i)).mpr ⟨num_lt_l hZF.1 (hk i) hd i.isLt, he i⟩)⟩
 
 /-- 任意有限见证族都有任意高的实际 V 层，对其中全部参数统一闭合。 -/
-theorem ZF.lr_closed_layer_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
+theoremₛ ZF.lr_closed_layer_l (hZF) .. (hω)
     (Φ : Lr_family) (A : M.Domain) : ∃ α X, V_d I α X ∧ M.IsLimitOrdinal α ∧ M.mem A X ∧ Lr_step_d Φ X X := by
   obtain_dep ⟨β, B, hB, hAB⟩ := v_cover_l I hZF A
   obtain_dep ⟨P, Q, hQ, hz, hs⟩ := lr_chain_l I hZF hω Φ B
@@ -123,8 +123,8 @@ theorem ZF.lr_closed_layer_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
       exact ((hs j i Z Y hij hj hi).cover_l I hZF).1
     · have h0 : ∀ x, ¬ M.mem x i := fun x hx => he ⟨x, hx⟩
       exact hQ.1.2 i B Y (hz i h0) hi ▸ ⟨β, hB⟩
-  obtain_dep ⟨C, hC⟩ := exists_range_of_setFunction hZF I hQ.1 hQ.2.1
-  obtain_dep ⟨X, hX⟩ := KP.exists_union (modelsKP hZF) C
+  obtainₛ C, hC := ⟪ranₛ(Q)⟫
+  obtainₛ X, hX := ⟪⋃C⟫
   have hu : Cc_union_d I Q X := fun x => (hX x).trans
     ⟨fun ⟨Y, hY, hx⟩ => (hC Y).mp hY |>.elim fun i hi => ⟨i, Y, hi, hx⟩,
       fun ⟨i, Y, hi, hx⟩ => ⟨Y, (hC Y).mpr ⟨i, hi⟩, hx⟩⟩

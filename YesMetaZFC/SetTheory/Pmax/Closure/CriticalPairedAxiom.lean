@@ -14,7 +14,7 @@ local_alias "N" => InnerModel.Relative.lr_model_l Z
 local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- (E4) 在同一个真实扩张中成立。右侧只需一个与给定集合不交的正集。 -/
-theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -70,14 +70,14 @@ theorem co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       ((image_subset_iff_l j ji jf).mpr (cl_condition_parameter_subset_l W S))
     obtain_dep ⟨J,jJ,tr⟩ := trace p gp S T Q F H u Y root
     obtain_dep ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := cl_generic_ulam_l W ZE ji jf ow ωE wE S root jJ tr
-    obtain_dep ⟨Pow,pow⟩ := ZF.exists_powerSet ZE (j k)
+    obtainₛ Pow, pow := ⟪𝒫(j k)⟫
     obtain_dep ⟨μ,f,ord,fn⟩ := cl_canonical_powerset_l ZE ωE wE reg ns pow bp cp dis family pos sep (fun a => agree a U V)
     obtain_dep ⟨H,hH⟩ := ZF.h_exists_l iE ZE (ord.isCardinal ZE iE)
     obtain_dep ⟨g,hg⟩ := cl_hsmall_wellorder_l ZE ωE hκE ord pow fn hH
     have eqμ : ν = μ := ZE.1.eq_of_same_members _ _ fun a =>
       ⟨fun ha => ((hν.2 a (hν.1.mem ha)).trans (ord.2 a (hν.1.mem ha)).symm).mp ha,
         fun ha => ((ord.2 a (ord.1.mem ha)).trans (hν.2 a (ord.1.mem ha)).symm).mp ha⟩
-    obtain ⟨i₀,idk⟩ := ZF.exists_identityBijection ZE iE (j k)
+    obtainₛ i₀, idk := ⟪idₛ(j k)⟫ using iE
     have kμ := (ord.2 (j k) hκE.1).mpr ⟨i₀,idk.1⟩
     have wμ := ord.1.transitive (j k) kμ (j w) wE
     have lim := ZF.infiniteCardinal_isLimitOrdinal ZE iE ωE (ZF.omega_cardinal_l iE ZE ωE)

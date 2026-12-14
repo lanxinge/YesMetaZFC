@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同一个真实蓝图同时实现所有指定序型的初段；所有数据均从原可测见证生产。 -/
-theorem bp_ordinal_family_l (hM : M.Models ZFDC) {ω κ μ c X R B u : M.Domain}
+theoremₛ bp_ordinal_family_l (hM : M.Models ZFDC) {ω κ μ c X R B u}
     (hω : M.IsOmega ω)
     (meas : Measurable_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) κ)
     (hμκ : M.mem μ κ)

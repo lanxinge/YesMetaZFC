@@ -22,14 +22,14 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-private theorem parameter_models (hℳ : Theory.Models ℳ theory) (kind : SupportParameters.Kind) :
+private theoremₛ parameter_models (hℳ : Theory.Models ℳ theory) (kind : SupportParameters.Kind) :
     Theory.Models (E hℳ).model (SupportAssembly.parameterBasis kind).theory := by
   intro φ hφ
   have hEqual : φ = SupportAssembly.closedTemplate kind := List.mem_singleton.mp hφ
   exact hEqual.symm ▸ PureSupportSeparation.parameter_template hℳ kind
 
 /-- 任意裸 ZFC 模型的规范扩张满足全部原支撑公理及其无限参数族。 -/
-theorem support_models (hℳ : Theory.Models ℳ theory) :
+theoremₛ support_models (hℳ) :
     Theory.Models (E hℳ).model intrinsic_proof_theory := by
   apply (FiniteAxiomBasis.models_iff SupportAxioms.intrinsic_proof.basis (E hℳ).model).mp
   finite_basis_models [

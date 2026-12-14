@@ -17,7 +17,7 @@ noncomputable def le_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l �
 noncomputable def lt_l {ℳ : Structure.{0, 0, 0, u} signature_m} (m n : num_l ℳ) : Prop :=
   le_l (succ_l m) n
 
-theorem le_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}
+theoremₛ le_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}
     {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ) (s t : Term signature_m Γ Δ .num) :
     (le_m s t).satisfies η ↔ le_l (s.eval η) (t.eval η) := by
   rw [le_m, Formula.satisfies_existsFreeTop]
@@ -25,8 +25,7 @@ theorem le_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}
     Term.eval_weakenFree]
   rfl
 
-theorem lt_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}
-    {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ) (s t : Term signature_m Γ Δ .num) :
+theoremₛ lt_sat_m .. (η s t) :
     (lt_m s t).satisfies η ↔ lt_l (s.eval η) (t.eval η) := by balance [le_sat_m]
 
 end YesMetaZFC.Model.Arithmetic

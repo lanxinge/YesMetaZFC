@@ -15,7 +15,7 @@ set_predicate Rq_proj_letter_d / rq_proj_letter_m (ω P C J R u v) in M :=
     kpair0_sat_l(s,a,b) ∧ rd_entry0_sat_l(s,d,J) ∧ kpair0_sat_l(u,d,c) ∧
     kpair0_sat_l(r,b,c) ∧ kpair0_sat_l(v,a,r)⟫
 
-theorem rq_proj_letter_delta_l {n} (ω P C J R u v : Term n) :
+theoremₛ rq_proj_letter_delta_l {n} (ω P C J R u v : Term n) :
     (rq_proj_letter_m ω P C J R u v).IsDelta0 := by
   refine .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ ?_
   exact .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..)
@@ -31,16 +31,12 @@ structure Rq_proj_letters_d (ω P Q J C R V f : M.Domain) : Prop where
   bij : M.IsSetBijectionFromTo I f Q V
   read : ∀ u v, Rd_entry_d u v f ↔ M.mem u Q ∧ Rq_proj_letter_d ω P C J R u v
 
-theorem rq_proj_letters_l {ω P Q J : M.Domain}
+theoremₛ rq_proj_letters_l {ω P Q J}
     (old : M.IsCartesianProduct I Q ω P) (Jω : Npair_d I ω J) :
     ∃ C R V f, Rq_proj_letters_d Z ω P Q J C R V f := by
   obtain_dep ⟨C,codes,digits⟩ := Jω
-  obtain_dep ⟨R,support⟩ := ZF.exists_cartesianProduct Z I ω P
-  obtain_dep ⟨V,new⟩ := ZF.exists_cartesianProduct Z I ω R
-  let ρ : Env M 5 := ⟨fun i => [R,J,C,P,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ rq_proj_letter_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat u v : φ.denote ρ u v ↔ Rq_proj_letter_d ω P C J R u v := readₛ rq_proj_letter_sat_l Z.1 ..
+  obtainₛ R, support := ⟪ω × P⟫ using I
+  obtainₛ V, new := ⟪ω × R⟫ using I
   have decode {u v} (h : Rq_proj_letter_d ω P C J R u v) :
       ∃ a b c d s r, M.mem a ω ∧ M.mem b ω ∧ M.mem c P ∧ KPair_d M s a b ∧ Rd_entry_d s d J ∧
         KPair_d M u d c ∧ KPair_d M r b c ∧ KPair_d M v a r := by
@@ -51,25 +47,27 @@ theorem rq_proj_letters_l {ω P Q J : M.Domain}
       (bc : KPair_d M r b c) (ar : KPair_d M v a r) : Rq_proj_letter_d ω P C J R u v :=
     ⟨a,aw,b,bw,d,digits.1.1.output_mem_of_pairMember sd,c,cp,s,(codes s).mpr ⟨a,aw,b,bw,ab⟩,
       r,(support r).mpr ⟨b,bw,c,cp,bc⟩,ab,sd,dc,bc,ar⟩
-  obtain_dep ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := Q) (target := V)
-    (fun u h => by
-      obtain_dep ⟨d,dw,c,cp,dc⟩ := (old u).mp h
-      obtain_dep ⟨s,sC,sd⟩ := digits.2 d dw
-      obtain_dep ⟨a,aw,b,bw,ab⟩ := (codes s).mp sC
-      obtain_dep ⟨r,bc⟩ := (I).total b c
-      obtain_dep ⟨v,ar⟩ := (I).total a r
-      exact ⟨v,(sat u v).mpr (build aw bw cp ab sd dc bc ar)⟩)
-    (fun u _ v w hv hw => by
-      obtain_dep ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode ((sat u v).mp hv)
-      obtain_dep ⟨a',b',c',d',s',r',_,_,_,ab',sd',dc',bc',ar'⟩ := decode ((sat u w).mp hw)
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M dc dc'
-      obtain rfl := digits.1.2 s s' d sd sd'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab ab'
-      exact kpair_unique_l M Z.1 ar ((kpair_unique_l M Z.1 bc' bc) ▸ ar'))
-    (fun u v _ h => by
-      obtain_dep ⟨a,b,c,d,s,r,aw,bw,cp,_,_,_,bc,ar⟩ := decode ((sat u v).mp h)
-      exact (new v).mpr ⟨a,aw,r,(support r).mpr ⟨b,bw,c,cp,bc⟩,ar⟩)
-  have edges u v := (read u v).trans (and_congr_right fun _ => sat u v)
+  obtainₛ f, fn, edges := ⟪u ∈ Q ↦ v ∈ V | Rq_proj_letter_d(ω, P, C, J, R, u, v)⟫ using I
+  case total =>
+    intro u h
+    obtain_dep ⟨d,dw,c,cp,dc⟩ := (old u).mp h
+    obtain_dep ⟨s,sC,sd⟩ := digits.2 d dw
+    obtain_dep ⟨a,aw,b,bw,ab⟩ := (codes s).mp sC
+    obtain_dep ⟨r,bc⟩ := (I).total b c
+    obtain_dep ⟨v,ar⟩ := (I).total a r
+    exact ⟨v,(build aw bw cp ab sd dc bc ar)⟩
+  case unique =>
+    intro u _ v w hv hw
+    obtain_dep ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode hv
+    obtain_dep ⟨a',b',c',d',s',r',_,_,_,ab',sd',dc',bc',ar'⟩ := decode hw
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M dc dc'
+    obtain rfl := digits.1.2 s s' d sd sd'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab ab'
+    exact kpair_unique_l M Z.1 ar ((kpair_unique_l M Z.1 bc' bc) ▸ ar')
+  case bound =>
+    intro u v _ h
+    obtain_dep ⟨a,b,c,d,s,r,aw,bw,cp,_,_,_,bc,ar⟩ := decode h
+    exact (new v).mpr ⟨a,aw,r,(support r).mpr ⟨b,bw,c,cp,bc⟩,ar⟩
   have inj : M.IsSetInjective I f := by
     intro u u' v uv u'v
     obtain_dep ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode ((edges u v).mp uv).2
@@ -90,7 +88,7 @@ theorem rq_proj_letters_l {ω P Q J : M.Domain}
     exact ⟨u,uQ,(edges u v).mpr ⟨uQ,build aw bw cp ab sd dc bc ar⟩⟩
   exact_pack ⟨C,R,V,f,old,codes,digits,support,new,⟨⟨fn,inj⟩,sur⟩,edges⟩
 
-theorem Rq_proj_letters_d.zip_l {ω P Q J C R V f n x y d c u r v : M.Domain}
+theoremₛ Rq_proj_letters_d.zip_l {ω P Q J C R V f n x y d c u r v}
     (h : Rq_proj_letters_d Z ω P Q J C R V f) (fu : Fn0_d n Q u)
     (fx : Fn0_d n ω x) (fy : Fn0_d n ω y) (fc : Fn0_d n P c)
     (pair : Rp_d I J x y d) (old : Td_zip_d d c u) (tag : Td_zip_d y c r)
@@ -121,10 +119,10 @@ theorem Rq_proj_letters_d.zip_l {ω P Q J C R V f n x y d c u r v : M.Domain}
       r₀,(h.support r₀).mpr ⟨b,bw,c₀,cp,bc⟩,ab,se,ec,bc,ar⟩⟩
 
 /-- 只用旧成员的满像即可运输这张有限字母重排图。 -/
-theorem Rq_proj_letters_d.image_l {N : Structure.{v}} (ZN : N.Models ZF)
+theoremₛ Rq_proj_letters_d.image_l {N : Structure.{v}} (ZN : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x)
-    {ω P Q J C R V f : M.Domain} (h : Rq_proj_letters_d Z ω P Q J C R V f) :
+    {ω P Q J C R V f : M.Domain} (h) :
     Rq_proj_letters_d ZN (e ω) (e P) (e Q) (e J) (e C) (e R) (e V) (e f) := by
   let H := ZF.modelsKP ZN
   let JN := kp_pair_l H

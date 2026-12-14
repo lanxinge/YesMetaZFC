@@ -11,7 +11,7 @@ variable {M : Structure.{u}}
 noncomputable def kh_counted_m {n} (ω x : Term n) : Formula 1 n :=
   .existsE (.existsE (kc_cover_m ω.weaken.weaken (.bound 1) .newest x.weaken.weaken))
 
-theorem kh_counted_closed_l {n} (ω x : Term n) (hw : ω.freeSupport = []) (hx : x.freeSupport = []) :
+theoremₛ kh_counted_closed_l {n} (ω x : Term n) (hw : ω.freeSupport = []) (hx : x.freeSupport = []) :
     (kh_counted_m ω x).FreeClosed := by
   exact kc_cover_m_freeClosed _ _ _ _ (by simpa using hw) rfl rfl (by simpa using hx)
 
@@ -25,7 +25,7 @@ noncomputable def Kh_form_m.native_l : {n d : Nat} → Kh_form_m n → (Fin n �
   | _, _, .existsE φ, v, ω, A => .existsE (.conj (kh_counted_m ω.weaken .newest)
       (φ.native_l (Fin.cases .newest (fun i => (v i).weaken)) ω.weaken A.weaken))
 
-theorem Kh_form_m.native_closed_l {n d} (φ : Kh_form_m n) (v : Fin n → Term d) (ω A : Term d)
+theoremₛ Kh_form_m.native_closed_l {n d} (φ : Kh_form_m n) (v : Fin n → Term d) (ω A : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hw : ω.freeSupport = []) (hA : A.freeSupport = []) :
     (φ.native_l v ω A).FreeClosed := by
   induction φ generalizing d with
@@ -42,8 +42,8 @@ theorem Kh_form_m.native_closed_l {n d} (φ : Kh_form_m n) (v : Fin n → Term d
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem kh_counted_native_sat_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
-    {n} (ρ : Env (smdl_structure_l I (R := R) sm.1.2.1) n) (ω x : Term n) :
+theoremₛ kh_counted_native_sat_l {D c R} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
+    {n} (ρ : Env (smdl_structure_l I (R := R) sm.1.2.1) n) (ω x) :
     Formula.satisfies ρ (kh_counted_m ω x) ↔ Kh_counted_in_d D (ω.eval ρ).val (x.eval ρ).val := by
   have sat (T h : (smdl_structure_l I (R := R) sm.1.2.1).Domain) :
       Formula.satisfies ((ρ.push T).push h) (kc_cover_m ω.weaken.weaken (.bound 1) .newest x.weaken.weaken) ↔
@@ -62,9 +62,9 @@ theorem kh_counted_native_sat_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M
     fun ⟨T,tD,h,hD,ok⟩ => ⟨⟨T,tD⟩,⟨h,hD⟩,ok⟩⟩
 
 /-- 编译后的 HC 公式能在同一实际传递行中直接交给分离模式。 -/
-theorem Kh_form_m.native_sat_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
-    {n d} (φ : Kh_form_m n) (ρ : Env (smdl_structure_l I (R := R) sm.1.2.1) d)
-    (v : Fin n → Term d) (ω A : Term d) :
+theoremₛ Kh_form_m.native_sat_l .. (sm tr)
+    {n d} (φ) (ρ : Env (smdl_structure_l I (R := R) sm.1.2.1) d)
+    (v ω A) :
     Formula.satisfies ρ (φ.native_l v ω A) ↔
       Kh_truth_d (A.eval ρ).val (Kh_counted_in_d D (ω.eval ρ).val) φ (fun i => ((v i).eval ρ).val) := by
   have ext := smem_ext_l I sm.1 sm.2 tr Z.1

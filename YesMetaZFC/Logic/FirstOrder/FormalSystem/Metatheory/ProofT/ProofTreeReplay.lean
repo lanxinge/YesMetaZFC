@@ -11,15 +11,15 @@ open Nonlogical.BasicSetTheory IntrinsicQuotation
 open _root_.YesMetaZFC.Automation.ObjectCodeProjection
 set_option autoImplicit false
 
-theorem readHeader_length {free : SetContext} {code : Nat} {formula : SetOpenFormula free}
+theoremₛ readHeader_length {free} {code} {formula}
     (h : readHeader free code = some formula) : field code 0 = free.length := by
   unfold readHeader at h
   split at h
   · assumption
   · cases h
 
-theorem readHeader_value {free : SetContext} {code : Nat} {formula : SetOpenFormula free}
-    (h : readHeader free code = some formula) : treeValue (SyntaxEncode.formula formula) = field code 1 := by
+theoremₛ readHeader_value ..
+    (h) : treeValue (SyntaxEncode.formula formula) = field code 1 := by
   unfold readHeader at h
   split at h
   · obtain_dep ⟨input, hInput, hFormula⟩ := Option.bind_eq_some_iff.mp h
@@ -31,8 +31,8 @@ noncomputable def HeaderProvable (T : SetTheory) (code : Nat) : Prop :=
   ∃ formula : SetOpenFormula (List.replicate (field code 0) SetSort.set),
     readHeader _ code = some formula ∧ Provable T formula
 
-theorem HeaderProvable.use {T : SetTheory} {code : Nat} (h : HeaderProvable T code)
-    {free : SetContext} {formula : SetOpenFormula free} (hRead : readHeader free code = some formula) :
+theoremₛ HeaderProvable.use {T} {code} (h : HeaderProvable T code)
+    {free} {formula} (hRead : readHeader free code = some formula) :
     Provable T formula := by
   have hLength := readHeader_length hRead
   unfold HeaderProvable at h
@@ -48,14 +48,13 @@ noncomputable def childCodes (code : Nat) : List Nat :=
   | 5 => [field code 4]
   | _ => []
 
-theorem localCheck_eq_true {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
+theoremₛ localCheck_eq_true {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     (code : Nat) : localCheck decoder code = true ↔ localRun decoder code = some true := by
   unfold localCheck
   cases localRun decoder code <;> simp
 
 /-- 任意数码节点的局部检查成功且所指子证明可靠，则该节点本身可靠。 -/
-theorem localCheck_sound {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
-    (code : Nat) (h : localCheck decoder code = true)
+theoremₛ localCheck_sound .. (decoder code) (h : localCheck decoder code = true)
     (children : ∀ child, child ∈ childCodes code → HeaderProvable T child) : HeaderProvable T code := by
   have hRun := (localCheck_eq_true decoder code).mp h
   unfold localRun at hRun

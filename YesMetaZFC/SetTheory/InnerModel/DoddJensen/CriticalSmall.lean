@@ -22,23 +22,23 @@ local_alias "J" => kp_pair_l l
 local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw wk ok
 
-theorem dj_ordinal_size_l :
+theoremₛ dj_ordinal_size_l :
     ∃ w d a : D.Domain, D.IsOmega w ∧ M.IsOmega w.val ∧ d.val = κ ∧
       D.IsInfiniteCardinal J w a ∧ D.CardinalLessOrEqual J d a ∧ D.CardinalLessOrEqual J a d := by
   let d : D.Domain := ⟨κ, dj_core_ordinal_l Z κ ok⟩
   have im := dj_core_inner_l Z ω
   have od := (KP.kp_ord_image_l l k e im.inj im.full (a := d)).mpr ok
-  obtain_dep ⟨w, wo⟩ := ZF.exists_omega W
+  obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have wd : D.mem w d := Eq.mpr (congrArg (fun t => M.mem t κ) eq) wk
   obtain_dep ⟨a, ca, _⟩ := ZF.ordinalCardinal_existsUnique W J od
   obtain_dep ⟨f, fa⟩ := ca.2.symm W J
   obtain_dep ⟨g, ga⟩ := ca.2
-  obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection W J (od.transitive w wd)
+  obtainₛ _, inc := ⟪w ↪ d⟫ using J via W, (od.transitive w wd)
   have wa := ZF.exists_compositionInjection W J inc fa.1
   exact ⟨w, d, a, wo, eq.symm ▸ hw, rfl, ⟨ca.1, wa⟩, ⟨f, fa.1⟩, g, ga.1⟩
 
-theorem dj_jensen_small_l {a : M.Domain} (oa : M.IsOrdinal a) (le : M.MemberSubset a κ)
+theoremₛ dj_jensen_small_l {a} (oa : M.IsOrdinal a) (le : M.MemberSubset a κ)
     (lx : Jh_value_d a X) : Dj_small_d k ω κ X := by
   obtain_dep ⟨w, d, b, wo, _, ed, inf, ⟨_, db⟩, ⟨_, bd⟩⟩ := dj_ordinal_size_l C hw ok wk
   let v : D.Domain := ⟨a, dj_core_ordinal_l Z a oa⟩
@@ -48,7 +48,7 @@ theorem dj_jensen_small_l {a : M.Domain} (oa : M.IsOrdinal a) (le : M.MemberSubs
   have out := ly.image_l e im.inj im.full
   have eq : Y.val = X := jh_value_unique_l (ZF.models_kpi_l Z) out lx
   have ad : D.MemberSubset v d := fun i hi => Eq.mpr (congrArg (M.mem i.val) ed) (le i.val hi)
-  obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection W J ad
+  obtainₛ _, inc := ⟪v ↪ d⟫ using J via W, ad
   have smallv := ZF.exists_compositionInjection W J inc db
   have smallY := jh_cardinal_bound_l (dj_core_zfc_l C hw) wo inf ov smallv ly
   obtain_dep ⟨_, yb⟩ := smallY
@@ -57,7 +57,7 @@ theorem dj_jensen_small_l {a : M.Domain} (oa : M.IsOrdinal a) (le : M.MemberSubs
   exact small
 
 /-- 生成界可以包含 κ 本身。先把生成式搬入 K，再在那里用 κ 的基数代表计算壳的大小。 -/
-theorem Ra_generated_d.core_small_l {ρ p : M.Domain}
+theoremₛ Ra_generated_d.core_small_l {ρ p}
     (cx : Dj_core_d k ω X) (cu : Dj_core_d k ω U) (oρ : M.IsOrdinal ρ)
     (low : ∀ i, M.mem i ρ → M.mem i κ ∨ i = κ) (gen : Ra_generated_d k ω U X ρ p) :
     Dj_small_d k ω κ X := by
@@ -69,14 +69,14 @@ theorem Ra_generated_d.core_small_l {ρ p : M.Domain}
     exact hull.1 p ((seed p).mpr (.inr rfl))
   let q : D.Domain := ⟨p, cx.transitive_l Z px⟩
   obtain_dep ⟨w, d, b, wo, wo', ed, inf, db, ⟨_, bd⟩⟩ := dj_ordinal_size_l C hw ok wk
-  obtain_dep ⟨s, hs⟩ := KP.exists_insert l d d
+  obtainₛ s, hs := ⟪d ∪ {d}⟫ via l
   have rs : D.MemberSubset r s := by
     intro i hi
     refine (hs i).mpr ?_
     rcases low i.val hi with lt | eq
     · exact .inl (Eq.mpr (congrArg (M.mem i.val) ed) lt)
     · exact .inr (Subtype.ext (eq.trans ed.symm))
-  obtain_dep ⟨_, ri⟩ := ZF.exists_inclusionInjection W J rs
+  obtainₛ _, ri := ⟪r ↪ s⟫ using J via W, rs
   obtain_dep ⟨_, si⟩ := ZF.infinite_insert_l J W wo inf db hs
   have g : Ra_generated_d k w.val U X ρ p := (wo'.eq_l Z.1 hw).symm ▸ gen
   have inside := (dj_core_inner_l Z ω).generated_l W Z (x := x) (u := v) (r := r) (p := q) wo wo' g
@@ -86,7 +86,7 @@ theorem Ra_generated_d.core_small_l {ρ p : M.Domain}
   exact small
 
 omit ok in
-theorem Dj_iterable_d.critical_small_l {p : M.Domain} (it : Dj_iterable_d k κ X U)
+theoremₛ Dj_iterable_d.critical_small_l {p} (it : Dj_iterable_d k κ X U)
     (gen : Ra_generated_d k ω U X κ p) : Dj_small_d k ω κ X := by
   have st := it.stage_l Z
   obtain_dep ⟨a, oa, lx⟩ := st.level

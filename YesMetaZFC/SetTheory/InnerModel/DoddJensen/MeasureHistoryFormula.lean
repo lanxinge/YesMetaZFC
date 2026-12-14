@@ -23,14 +23,13 @@ private noncomputable def pr_truth_m {d n} (p : Formula 1 n) (X R : Term d) (v :
   .conj (.existsE (.mem .newest X.weaken))
     (.conj (rr_params_m v X) (rr_rel_m kpair_convention_l p X R v))
 
-@[simp] private theorem pr_truth_m_freeClosed {d n} (p : Formula 1 n) (cp : p.FreeClosed)
+@[simp] private theoremₛ pr_truth_m_freeClosed {d n} (p : Formula 1 n) (cp : p.FreeClosed)
     (X R : Term d) (v : Fin n → Term d) (cx : X.freeSupport = []) (cr : R.freeSupport = [])
     (cv : ∀ i, (v i).freeSupport = []) : (pr_truth_m p X R v).FreeClosed :=
   ⟨⟨rfl, (Definitional.Term.freeSupport_weaken X).trans cx⟩,
     rr_params_closed_l v X cv cx, rr_rel_closed_l kpair_convention_l p cp X R v cx cr cv⟩
 
-private theorem pr_truth_sat_l (I : kpair_convention_l.Interpretation M) {n} (p : Formula 1 n)
-    (cp : p.FreeClosed) {d} (ρ : Env M d) (X R : Term d) (v : Fin n → Term d) :
+private theoremₛ pr_truth_sat_l (I : kpair_convention_l.Interpretation M) {n} (p cp) {d} (ρ : Env M d) (X R v) :
     Formula.satisfies ρ (pr_truth_m p X R v) ↔ Pr_truth_d I (X.eval ρ) (R.eval ρ) p (fun i => (v i).eval ρ) := by
   rw [pr_truth_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, rr_params_sat_l, Formula.satisfies_exists_iff]
   simp only [Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
@@ -43,8 +42,8 @@ private theorem pr_truth_sat_l (I : kpair_convention_l.Interpretation M) {n} (p 
   · rintro ⟨x, hx, hv, h⟩
     exact ⟨⟨x, hx⟩, hv, (read x hx hv).mpr h⟩
 
-private theorem pr_truth_env_l (I : kpair_convention_l.Interpretation M) {X R : M.Domain}
-    (nx : ∃ x, M.mem x X) {n} (p : Formula 1 n) (cp : p.FreeClosed)
+private theoremₛ pr_truth_env_l (I) {X R}
+    (nx : ∃ x, M.mem x X) {n} (p cp)
     (ρ : Env (smdl_structure_l I (R := R) nx) n) :
     Pr_truth_d I X R p (fun i => (ρ.bound i).val) ↔ Formula.satisfies ρ p := by
   constructor
@@ -60,8 +59,8 @@ private set_predicate Dj_pmap_d / dj_pmap_m[p] (X R Y S f) in M using (kp_pair_l
   ⟪∀ v : n, ∀ w : n, (⋀ᶠ i : n, rd_entry0_sat_l(v[i] , w[i] , f)) →
       (pr_truth_sat_l(X, R, v) ↔ pr_truth_sat_l(Y, S, w))⟫
 
-private theorem dj_pmap_iff_l (k : M.Models KP) {n} (p : Formula 1 n) (cp : p.FreeClosed)
-    {c X R d Y S f : M.Domain} (sx : Smdl_d (kp_pair_l k) c X R) (sy : Smdl_d (kp_pair_l k) d Y S)
+private theoremₛ dj_pmap_iff_l (k : M.Models KP) .. (p cp)
+    {c X R d Y S f} (sx : Smdl_d (kp_pair_l k) c X R) (sy : Smdl_d (kp_pair_l k) d Y S)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) f X Y) :
     Dj_pmap_d p k X R Y S f ↔ Pr_map_d (kp_pair_l k) sx sy f p := by
   let I := kp_pair_l k
@@ -91,8 +90,8 @@ def Dj_row_map_d (k : M.Models KP) {n} (p : Formula 1 n) (j Q G : M.Domain) : Pr
     ∀ (sx : Smdl_d (kp_pair_l k) c X R) (sy : Smdl_d (kp_pair_l k) d Y S),
       Pr_map_d (kp_pair_l k) sx sy f p
 
-private theorem dj_row_map0_iff_l (k : M.Models KP) {α L Q G j : M.Domain}
-    (D : It_rel_diagram_d (kp_pair_l k) α L Q G) {n} (p : Formula 1 n) (cp : p.FreeClosed) :
+private theoremₛ dj_row_map0_iff_l (k) {α L Q G j}
+    (D : It_rel_diagram_d (kp_pair_l k) α L Q G) {n} (p cp) :
     Dj_row_map0_d p k j Q G ↔ Dj_row_map_d k p j Q G := by
   constructor
   · intro h i f c X R d Y S ij ic jd sx sy
@@ -109,7 +108,7 @@ private noncomputable def dj_row_fragment_m {d} (A : List (Σ n, Formula 1 n)) (
     Formula 1 d :=
   A.foldr (fun a r => .conj (dj_row_map_m a.2 j Q G) r) .truth
 
-private theorem dj_row_fragment_closed_l {d} (A : List (Σ n, Formula 1 n)) (j Q G : Term d)
+private theoremₛ dj_row_fragment_closed_l {d} (A : List (Σ n, Formula 1 n)) (j Q G : Term d)
     (cp : ∀ p ∈ A, p.2.FreeClosed) (cj : j.freeSupport = []) (cq : Q.freeSupport = []) (cg : G.freeSupport = []) :
     (dj_row_fragment_m A j Q G).FreeClosed := by
   induction A with
@@ -118,9 +117,8 @@ private theorem dj_row_fragment_closed_l {d} (A : List (Σ n, Formula 1 n)) (j Q
     exact ⟨dj_row_map_m_freeClosed p.2 j Q G (cp p (List.mem_cons_self ..)) cj cq cg,
       ih fun q hq => cp q (List.mem_cons_of_mem _ hq)⟩
 
-theorem dj_row_fragment_schema_l (k : M.Models KP) {α L Q G : M.Domain}
-    (D : It_rel_diagram_d (kp_pair_l k) α L Q G) (A : List (Σ n, Formula 1 n))
-    (cp : ∀ p ∈ A, p.2.FreeClosed) :
+theoremₛ dj_row_fragment_schema_l (k) ..
+    (D A cp) :
     ∃ φ : UnarySchema 2, ∀ j, φ.denote ⟨fun i => [Q, G].get i, fun _ => α⟩ j ↔
       ∀ p ∈ A, Dj_row_map_d k p.2 j Q G := by
   let φ : UnarySchema 2 := ⟨Definitional.ClosedFormula.of_open (dj_row_fragment_m A .newest (.bound 1) (.bound 2))

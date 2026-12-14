@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Internal
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部滤子的单元素扩张与超滤判据
 
@@ -15,7 +15,7 @@ variable {ℳ : Structure.{u}}
 set_predicate maximal_native_d / maximal_m (A F) in ℳ satisfies maximal_native_sat_l :=
   ⟪filter_sat_d(A, F) ∧ Proper_d(F) ∧ ∀ x2, filter_sat_d(A, x2) → Proper_d(x2) → F ⊆ x2 → x2 ⊆ F⟫
 
-theorem maximal_sat_d {n : Nat} (e : Env ℳ n) (A F : Term n) :
+theoremₛ maximal_sat_d {n} (e : Env ℳ n) (A F : Term n) :
     Formula.satisfies e (maximal_m A F) ↔ Maximal_d (A.eval e) (F.eval e) := by
   simp only [schema_read, maximal_m, Maximal_d, Formula.satisfies_conj_iff, filter_sat_d,
     proper_sat_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -27,22 +27,13 @@ noncomputable def adjoin_m : Delta0UnarySchema 2 where
     (.imp (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))
   delta0 := deltaₛ .existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))
 
-theorem adjoin_exists_d (hKP : ℳ.Models KP) {A F B P : ℳ.Domain}
+theoremₛ adjoin_exists_d (hKP : ℳ.Models KP) {A F B P}
     (power : ℳ.IsPowerSetOf P A)
     (hF : IsFilter_d (ℳ := ℳ) A F) (hB : Subset_d (ℳ := ℳ) B A) :
     ∃ G, IsFilter_d (ℳ := ℳ) A G ∧ Subset_d (ℳ := ℳ) F G ∧ ℳ.mem B G ∧
       ∀ t, ℳ.mem t G ↔ Subset_d (ℳ := ℳ) t A ∧
         ∃ s, ℳ.mem s F ∧ ∀ x, ℳ.mem x s → ℳ.mem x B → ℳ.mem x t := by
-  let e : Env ℳ 2 := ⟨Fin.cases B (fun _ => F), fun _ => A⟩
-  obtain ⟨G, hG⟩ := KP.separation_exists_d hKP adjoin_m e P
-  have k : ∀ t, ℳ.mem t G ↔ Subset_d (ℳ := ℳ) t A ∧
-      ∃ s, ℳ.mem s F ∧ ∀ x, ℳ.mem x s → ℳ.mem x B → ℳ.mem x t := by
-    intro t
-    rw [hG, power]
-    simp only [schema_read, adjoin_m, Formula.satisfies_existsMem_iff,
-      Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-      Term.eval_bound, Subset_d]
-    rfl
+  obtainₛ G, k := ⟪t ∈ 𝒫(A) | ∃ s ∈ F, ∀ x ∈ s, x ∈ B → x ∈ t⟫
   refine ⟨G, ⟨fun t ht => ((k t).mp ht).1,
     (k A).mpr ⟨fun _ hx => hx, A, hF.2.1, fun _ hx _ => hx⟩, ?_, ?_⟩,
     fun s hs => (k s).mpr ⟨hF.1 s hs, s, hs, fun _ hx _ => hx⟩,
@@ -54,14 +45,14 @@ theorem adjoin_exists_d (hKP : ℳ.Models KP) {A F B P : ℳ.Domain}
     obtain_dep ⟨r, hr, h⟩ := ((k s).mp hs).2
     obtain_dep ⟨q, hq, h₁⟩ := ((k t).mp ht).2
     obtain_dep ⟨v, hv, hvr, hvq⟩ := hF.2.2.2 r q hr hq
-    obtain ⟨w, hw⟩ := KP.intersection_exists_d hKP v B
+    obtainₛ w, hw := ⟪z ∈ v | z ∈ B⟫
     exact ⟨w, (k w).mpr ⟨fun x hx => hB x ((hw x).mp hx).2,
       v, hv, fun x hx hb => (hw x).mpr ⟨hx, hb⟩⟩,
       fun x hx => h x (hvr x ((hw x).mp hx).1) ((hw x).mp hx).2,
       fun x hx => h₁ x (hvq x ((hw x).mp hx).1) ((hw x).mp hx).2⟩
 
-theorem adjoin_proper_d {A F B C G : ℳ.Domain}
-    (hF : IsFilter_d (ℳ := ℳ) A F)
+theoremₛ adjoin_proper_d {A F B C G}
+    (hF)
     (hC : ∀ x, ℳ.mem x C ↔ ℳ.mem x A ∧ ¬ ℳ.mem x B)
     (hG : ∀ t, ℳ.mem t G ↔ Subset_d (ℳ := ℳ) t A ∧
       ∃ s, ℳ.mem s F ∧ ∀ x, ℳ.mem x s → ℳ.mem x B → ℳ.mem x t)
@@ -77,10 +68,9 @@ theorem adjoin_proper_d {A F B C G : ℳ.Domain}
   · exact fun x hx => ((hC x).mp hx).1
 
 /-- 给定载体的幂集已存在时，KP 足以从极大性推出二择。 -/
-theorem maximal_decides_d (hKP : ℳ.Models KP) {A F B C P : ℳ.Domain}
-    (power : ℳ.IsPowerSetOf P A)
-    (h : Maximal_d (ℳ := ℳ) A F) (hB : Subset_d (ℳ := ℳ) B A)
-    (hC : ∀ x, ℳ.mem x C ↔ ℳ.mem x A ∧ ¬ ℳ.mem x B) :
+theoremₛ maximal_decides_d (hKP) {A F B C P}
+    (power)
+    (h : Maximal_d (ℳ := ℳ) A F) (hB hC) :
     ℳ.mem B F ∨ ℳ.mem C F := by
   rcases Classical.em (ℳ.mem C F) with hc | hc
   · exact Or.inr hc
@@ -88,13 +78,13 @@ theorem maximal_decides_d (hKP : ℳ.Models KP) {A F B C P : ℳ.Domain}
     exact Or.inl (h.2.2 G hG (adjoin_proper_d h.1 hC k hc) hFG B hb)
 
 /-- 二择性质反推极大性；互补集合仍是内部集合。 -/
-theorem maximal_of_decides_d (hKP : ℳ.Models KP) {A F : ℳ.Domain}
-    (hF : IsFilter_d (ℳ := ℳ) A F) (h : Proper_d (ℳ := ℳ) F)
+theoremₛ maximal_of_decides_d (hKP) ..
+    (hF) (h : Proper_d (ℳ := ℳ) F)
     (k : ∀ B C, Subset_d (ℳ := ℳ) B A →
       (∀ x, ℳ.mem x C ↔ ℳ.mem x A ∧ ¬ ℳ.mem x B) → ℳ.mem B F ∨ ℳ.mem C F) :
     Maximal_d (ℳ := ℳ) A F := by
   refine ⟨hF, h, fun G hG hp hFG B hb => ?_⟩
-  obtain ⟨C, hc⟩ := KP.difference_exists_d hKP B A
+  obtainₛ C, hc := ⟪z ∈ A | z ∉ B⟫
   rcases k B C (hG.1 B hb) hc with h₁ | h₁
   · exact h₁
   · obtain_dep ⟨r, hr, hrB, hrC⟩ := hG.2.2.2 B C hb (hFG C h₁)

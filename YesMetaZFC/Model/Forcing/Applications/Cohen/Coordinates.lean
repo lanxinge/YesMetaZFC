@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
 import YesMetaZFC.Model.Forcing.Functions.Generic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 参数化 Cohen 坐标的稠密要求
 
@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem fresh_rows_l (hZFC : M.Models ZFC) {ω p} (hω : M.IsOmega ω)
+theoremₛ fresh_rows_l (hZFC : M.Models ZFC) {ω p} (hω : M.IsOmega ω)
     (hp : Finite_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω p) (i j : M.Domain) :
     ∃ n, M.mem n ω ∧ ∀ a, (KPair_d M a i n ∨ KPair_d M a j n) → ¬ ∃ c, Entry_d M a c p := by
@@ -38,8 +38,8 @@ theorem fresh_rows_l (hZFC : M.Models ZFC) {ω p} (hω : M.IsOmega ω)
   refine ⟨n, hn, fun a ha ⟨c, s, hs, hsp⟩ => ?_⟩
   exact hf s hsp ((hφ n s).mpr ⟨a, c, hs, ha⟩)
 
-theorem fn_input_l {B R ω X Y : M.Domain} {U : M.Domain → Prop}
-    (O : Cond_order_d M B R B) (hZF : M.Models ZF) (hU : Generic_d M B R B U) (hω : M.IsOmega ω)
+theoremₛ fn_input_l {B R ω X Y} {U}
+    (O : Cond_order_d M B R B) (hZF : M.Models ZF) (hU : Generic_d M B R B U) (hω)
     (hB : ∀ p, M.mem p B ↔ Fn_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω X Y p)
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
     (hY : ∃ y, M.mem y Y) {a} (ha : M.mem a X) : ∃ p, U p ∧ ∃ y, Entry_d M a y p := by
@@ -69,9 +69,9 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include O hZFC hU hω
 
 omit O in
-theorem rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
+theoremₛ rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
     (hB : ∀ p, M.mem p B ↔ Fn_d I ω P Y p)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
+    (hR)
     {i j} (hi : M.mem i κ) (hj : M.mem j κ) (hne : i ≠ j) : ∃ p, U p ∧ Split_d M ω i j o l p := by
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push i).push j).push o).push l
@@ -103,10 +103,8 @@ set_predicate Diagonal_d[M] / diagonal_m (ω i A o l p) in M :=
 
 
 omit O in
-theorem row_diagonal_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
-    (hB : ∀ p, M.mem p B ↔ Fn_d I ω P Y p)
-    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {i} (hi : M.mem i κ) (A : M.Domain) : ∃ p, U p ∧ Diagonal_d M ω i A o l p := by
+theoremₛ row_diagonal_l (hP hY hB hR)
+    .. (hi) (A : M.Domain) : ∃ p, U p ∧ Diagonal_d M ω i A o l p := by
   classical
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push i).push A).push o).push l

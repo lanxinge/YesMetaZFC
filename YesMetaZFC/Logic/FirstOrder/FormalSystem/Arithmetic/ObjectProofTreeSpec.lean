@@ -8,22 +8,22 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT
 open ObjectHorn ObjectCodeProjection
 set_option autoImplicit false
 
-@[simp] theorem payload_free (shape : Shape) (values : Fin (shape.extra + 2) → Nat) :
+@[simp] theoremₛ payload_free (shape : Shape) (values : Fin (shape.extra + 2) → Nat) :
     field (payloadValue shape values) 0 = values 0 := by
   simp [payloadValue, List.ofFn_succ]
 
-@[simp] theorem payload_formula (shape : Shape) (values : Fin (shape.extra + 2) → Nat) :
+@[simp] theoremₛ payload_formula (shape values) :
     field (payloadValue shape values) 1 = values 1 := by
   simp [payloadValue, List.ofFn_succ]
 
-theorem payload_children (shape : Shape) (h : shape ∈ shapes) (values : Fin (shape.extra + 2) → Nat) :
+theoremₛ payload_children (shape) (h : shape ∈ shapes) (values) :
     ProofTreeCode.childCodes (payloadValue shape values) = shape.children.map values := by
   simp only [shapes, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl
   all_goals simp [logicalShape, theoryShape, mpShape, forallShape, strengtheningShape,
     substitutionShape, payloadValue, List.ofFn_succ, ProofTreeCode.childCodes]
 
-theorem node_iff (localCheck : Nat → Bool) (code : Nat) :
+theoremₛ node_iff (localCheck : Nat → Bool) (code : Nat) :
     nodeChecked localCheck code = true ↔ localCheck code = true ∧
       ∃ shape, shape ∈ shapes ∧ ∃ values : Fin (shape.extra + 2) → Nat,
         code = payloadValue shape values ∧
@@ -52,7 +52,7 @@ theorem node_iff (localCheck : Nat → Bool) (code : Nat) :
       (nodeValue 0 [code])).mp hOriginal
     simpa only [rowCheck, tag_node, field_node, get_zero, ite_true] using hStep
 
-theorem root_iff (localCheck : Nat → Bool) (code conclusion : Nat) :
+theoremₛ root_iff (localCheck) (code conclusion : Nat) :
     checked localCheck code conclusion = true ↔
       ∃ shape, shape ∈ shapes ∧ ∃ values : Fin (shape.extra + 2) → Nat,
         code = payloadValue shape values ∧ conclusion = values 1 ∧ values 0 = 0 ∧
@@ -82,7 +82,7 @@ theorem root_iff (localCheck : Nat → Bool) (code conclusion : Nat) :
     exact root_intro localCheck shape hShape values hZero (hCode ▸ hNode)
 
 /-- 根连接同时检查闭上下文与结论码，不接受仅有形状正确的开证明。 -/
-theorem checked_of_node (localCheck : Nat → Bool) (code conclusion : Nat)
+theoremₛ checked_of_node (localCheck code conclusion)
     (hClosed : field code 0 = 0) (hConclusion : field code 1 = conclusion)
     (hNode : nodeChecked localCheck code = true) : checked localCheck code conclusion = true := by
   obtain_dep ⟨_, shape, hShape, values, hCode, _⟩ := (node_iff localCheck code).mp hNode

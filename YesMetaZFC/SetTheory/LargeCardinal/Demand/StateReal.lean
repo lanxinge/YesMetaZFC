@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include hE
 
-theorem td_issued_real_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issued0_m) :
+theoremₛ td_issued_real_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issued0_m) :
     ∃ x, Fn0_d (ρ.bound 19) (ρ.bound 6) x ∧
       ∀ i y, Rd_entry_d i y x → Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) y := by
   have aux := ((td_issued_sat_l I hE ρ).mp issued).auxiliary
@@ -31,8 +31,8 @@ theorem td_issued_real_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issue
   have event : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) h y := (digits.2 i y (fn.bound_l iy).1).mp iy
   balance [event.end_l]
 
-theorem td_issued_real_unique_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issued0_m)
-    {i x y : M.Domain} (left : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) x)
+theoremₛ td_issued_real_unique_l (ρ issued)
+    {i x y} (left : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) x)
     (right : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) y) : x = y := by
   have data := (td_issued_sat_l I hE ρ).mp issued
   have control := data.control
@@ -58,7 +58,7 @@ universe u
 variable {M : Structure.{u}}
 
 noncomputable def td_real_event0_m : Formula 1 5 := tg_event_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-theorem td_real_event0_closed_l : td_real_event0_m.FreeClosed := by simp -implicitDefEqProofs [td_real_event0_m]
+theoremₛ td_real_event0_closed_l : td_real_event0_m.FreeClosed := by simp -implicitDefEqProofs [td_real_event0_m]
 
 noncomputable def Td_real_d (I : kpair_convention_l.Interpretation M) (v : Fin 66 → M.Domain) (i x : M.Domain) : Prop :=
   ∃ n y, Rd_entry_d i n (v 4) ∧ Rd_entry_d x y (v 3) ∧
@@ -76,13 +76,13 @@ set_predicate Td_real_native_d / td_real_m (v:66 i x) in M using I, td_real_even
 
 end
 
-@[simp] theorem td_real_closed_l {d} (v : Fin 66 → Term d) (i x : Term d)
+@[simp] theoremₛ td_real_closed_l {d} (v : Fin 66 → Term d) (i x : Term d)
     (hv : ∀ j, (v j).freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
     (td_real_m v i x).FreeClosed := by
   simp -implicitDefEqProofs [hv, hi, hx]
 
-theorem td_real_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (v : Fin 66 → Term d) (i x : Term d) :
+theoremₛ td_real_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    .. (ρ : Env M d) (v i x) :
     Formula.satisfies ρ (td_real_m v i x) ↔ Td_real_d I (fun j => (v j).eval ρ) (i.eval ρ) (x.eval ρ) := by
   rw [td_real_read_l I hE]
   unfold Td_real_native_d Td_real_d
@@ -101,8 +101,8 @@ set_predicate Td_real_record_d / td_real_record_m (s i x) in M using I :=
 
 end
 
-@[simp] theorem td_real_record_closed_l {d} (s i x : Term d)
-    (hs : s.freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
+@[simp] theoremₛ td_real_record_closed_l .. (s i x : Term d)
+    (hs : s.freeSupport = []) (hi hx) :
     (td_real_record_m s i x).FreeClosed := by
   simp -implicitDefEqProofs [td_real_record_m,Definitional.Formula.FreeClosed,hi,hx]
   exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs)
@@ -120,7 +120,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_state_d.native_base_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain} {a : Fin 47 → M.Domain}
+theoremₛ Td_state_d.native_base_l {g} {v} {a}
     (state : Td_state_d hZF g v a) :
     let N := smdl_structure_l I (R := v 1) state.model.2.1
     Extensional N ∧ ∀ x y : N.Domain, ∃ p, Pair_d N p x y := by
@@ -132,9 +132,9 @@ theorem Td_state_d.native_base_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Dom
     ⟨Fin.elim0,fun _ => ⟨a 0,state.issued.1 0⟩⟩
   exact ⟨ext,(sc_pair_union_l ext ρ (source.theory.algebra state.model.2.1 ρ)).1⟩
 
-theorem Td_state_d.real_unique_l {g : Fin 10 → M.Domain} {v : Fin 66 → M.Domain}
+theoremₛ Td_state_d.real_unique_l {g} {v}
     (state : Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i)))
-    (root : Smdl_d I (g 1) (g 3) (g 4)) {i x y : M.Domain}
+    (root : Smdl_d I (g 1) (g 3) (g 4)) {i x y}
     (hx : Td_real_d I v i x) (hy : Td_real_d I v i y) : x = y := by
   have map := state.tree.diagram.elementary (g 2) (v 5) (v 3) (g 1) (g 3) (g 4)
     (v 2) (v 0) (v 1) state.origin state.root_node state.node root state.model
@@ -157,11 +157,11 @@ theorem Td_state_d.real_unique_l {g : Fin 10 → M.Domain} {v : Fin 66 → M.Dom
   exact map.1.2 x y z' (eq ▸ xz) yz'
 
 /-- 每个已完成的背景轮号都有一个原根字母，其像就是当前原历史中的实数落子。 -/
-theorem Td_state_d.real_total_l {g : Fin 10 → M.Domain} {v : Fin 66 → M.Domain} {A : M.Domain}
-    (state : Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i)))
+theoremₛ Td_state_d.real_total_l {g} {v} {A}
+    (state)
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
     (letters : ∀ x, M.mem x A ↔ M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4))
-    {i : M.Domain} (hi : M.mem i (v 12)) : ∃ x, M.mem x A ∧ Td_real_d I v i x := by
+    {i} (hi : M.mem i (v 12)) : ∃ x, M.mem x A ∧ Td_real_d I v i x := by
   have map := state.tree.diagram.elementary (g 2) (v 5) (v 3) (g 1) (g 3) (g 4)
     (v 2) (v 0) (v 1) state.origin state.root_node state.node root.model state.model
   have native := ZFC.models_zf_l ((root.map_l hZF state.tree.omega state.model map).native_l I hZF state.tree.omega)

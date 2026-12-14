@@ -16,24 +16,25 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 noncomputable def Tp_left_d (Y A d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y A ∧
   ∀ v a, M.PairMember I v a d ↔ M.mem v Y ∧ ∃ z, (I).Codes v a z
 
-theorem tp_left_l (hZF : M.Models ZF) {Y A Γ : M.Domain}
+theoremₛ tp_left_l (hZF : M.Models ZF) {Y A Γ}
     (pair : M.IsCartesianProduct I Y A Γ) : ∃ d, Tp_left_d I Y A d := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Y⟩
   let φ : BinarySchema 0 := { code := closedₛ .existsE (kpair_convention_l.code (.bound 2) (.bound 1) .newest) }
   have sat v a : φ.denote ρ v a ↔ ∃ z, (I).Codes v a z := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, I.satisfies_code_iff]; rfl
-  obtain_dep ⟨d, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := A)
-    (fun v hv => ((pair v).mp hv).elim fun a ha => ⟨a, (sat v a).mpr
-      (ha.2.elim fun z hz => ⟨z, hz.2⟩)⟩)
-    (fun _ _ _ _ h k => ((sat ..).mp h).elim fun z hz =>
-      ((sat ..).mp k).elim fun w hw => (I.injective hz hw).1) (by
-        intro v a hv h
-        obtain_dep ⟨z, code⟩ := (sat v a).mp h
-        obtain_dep ⟨b, hb, w, _, code'⟩ := (pair v).mp hv
-        exact (I.injective code code').1.symm ▸ hb)
-  exact ⟨d, fn, fun v a => (graph v a).trans (and_congr_right fun _ => sat v a)⟩
+  obtainₛ d, fn, graph := ⟪v ∈ Y ↦ a ∈ A | sat(v, a)⟫ using I
+  case total => exact fun v hv => ((pair v).mp hv).elim fun a ha => ⟨a, (ha.2.elim fun z hz => ⟨z, hz.2⟩)⟩
+  case unique =>
+    exact fun _ _ _ _ h k => h.elim fun z hz =>
+      k.elim fun w hw => (I.injective hz hw).1
+  case bound =>
+    intro v a hv h
+    obtain_dep ⟨z, code⟩ := h
+    obtain_dep ⟨b, hb, w, _, code'⟩ := (pair v).mp hv
+    exact (I.injective code code').1.symm ▸ hb
+  exact ⟨d, fn, graph⟩
 
-theorem Tp_left_d.projection_l (hZF : M.Models ZF) {Y A d n q x : M.Domain}
+theoremₛ Tp_left_d.projection_l (hZF) {Y A d n q x}
     (left : Tp_left_d I Y A d) (fq : M.IsSetFunctionFromTo I q n Y) :
     Fseq_recode_d I d q x ↔ M.IsLeftFunctionProjection I x q n A := by
   have graph i a : (∃ v, M.PairMember I i v q ∧ M.PairMember I v a d) ↔
@@ -50,20 +51,19 @@ theorem Tp_left_d.projection_l (hZF : M.Models ZF) {Y A d n q x : M.Domain}
 noncomputable def Tp_filter_d (d F T K C : M.Domain) : Prop :=
   ∃ S, Tr_pull_d I d F K S ∧ ∀ s, M.mem s C ↔ M.mem s T ∧ M.mem s S
 
-theorem tp_filter_l (hZF : M.Models ZF) (d F T K : M.Domain) : ∃ C, Tp_filter_d I d F T K C := by
+theoremₛ tp_filter_l (hZF) (d F T K : M.Domain) : ∃ C, Tp_filter_d I d F T K C := by
   obtain_dep ⟨S, pull⟩ := tr_pull_exists_l I hZF d F K
   obtain_dep ⟨C, inter⟩ := tree_inter_exists_l hZF T S
   exact ⟨C, S, pull, inter⟩
 
-theorem Tp_filter_d.tree_l (hZF : M.Models ZF) {ω A Y d F H T K C : M.Domain}
-    (left : Tp_left_d I Y A d) (space : Fseq_space_d I ω Y F) (hist : Fseq_space_d I ω A H)
+theoremₛ Tp_filter_d.tree_l (hZF) {ω A Y d F H T K C}
+    (left) (space : Fseq_space_d I ω Y F) (hist : Fseq_space_d I ω A H)
     (tree : Tree_d F T) (control : Tree_d H K) (filter : Tp_filter_d I d F T K C) : Tree_d F C := by
   obtain_dep ⟨S, pull, inter⟩ := filter
   balance [tree_inter_l, pull.tree_l, left.1]
 
-theorem Tp_filter_d.branch_l (hZF : M.Models ZF) {ω A Y d F H T K C q x : M.Domain}
-    (hw : M.IsOmega ω) (left : Tp_left_d I Y A d) (space : Fseq_space_d I ω Y F)
-    (hist : Fseq_space_d I ω A H) (filter : Tp_filter_d I d F T K C)
+theoremₛ Tp_filter_d.branch_l (hZF) {ω A Y d F H T K C q x}
+    (hw : M.IsOmega ω) (left space hist filter)
     (fq : M.IsSetFunctionFromTo I q ω Y) (proj : M.IsLeftFunctionProjection I x q ω A) :
     Branch_d F C q ↔ Branch_d F T q ∧ Branch_d H K x := by
   obtain_dep ⟨S, pull, inter⟩ := filter
@@ -84,8 +84,8 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem np_decode_function_l
-    (hZF : M.Models ZF) {ω J P : M.Domain}
+theoremₛ np_decode_function_l
+    (hZF : M.Models ZF) {ω J P}
     (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
     (hP : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω) :
     ∃ f, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) f ω P ∧
@@ -108,30 +108,29 @@ theorem np_decode_function_l
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
       Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     rfl
-  obtain_dep ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := ω) (target := P) (by
-      intro v hv
-      obtain_dep ⟨a, b, ha, hb, hn⟩ := np_surj_l I hJ hv
-      obtain_dep ⟨p, hp⟩ := I.total a b
-      exact ⟨p, (sat v p).mpr ⟨a, b, ha, hb, hn, hp⟩⟩)
-    (by
-      intro v hv p q hp hq
-      obtain_dep ⟨a, b, _, _, hn, hcp⟩ := (sat v p).mp hp
-      obtain_dep ⟨c, d, _, _, hn', hcq⟩ := (sat v q).mp hq
-      obtain ⟨rfl, rfl⟩ := np_injective_l I hJ hn hn'
-      balance [I.unique])
-    (by
-      intro v p hv hp
-      obtain_dep ⟨a, b, ha, hb, _, hcp⟩ := (sat v p).mp hp
-      exact (hP p).mpr ⟨a, ha, b, hb, hcp⟩)
+  obtainₛ f, hf, graph := ⟪v ∈ ω ↦ p ∈ P | sat(v, p)⟫ using I
+  case total =>
+    intro v hv
+    obtain_dep ⟨a, b, ha, hb, hn⟩ := np_surj_l I hJ hv
+    obtain_dep ⟨p, hp⟩ := I.total a b
+    exact ⟨p, ⟨a, b, ha, hb, hn, hp⟩⟩
+  case unique =>
+    intro v hv p q hp hq
+    obtain_dep ⟨a, b, _, _, hn, hcp⟩ := hp
+    obtain_dep ⟨c, d, _, _, hn', hcq⟩ := hq
+    obtain ⟨rfl, rfl⟩ := np_injective_l I hJ hn hn'
+    balance [I.unique]
+  case bound =>
+    intro v p hv hp
+    obtain_dep ⟨a, b, ha, hb, _, hcp⟩ := hp
+    exact (hP p).mpr ⟨a, ha, b, hb, hcp⟩
   refine ⟨f, hf, ?_⟩
   intro v p
-  exact (graph v p).trans (and_congr_right fun _ => sat v p)
+  exact graph v p
 
-theorem np_encode_function_l
-    (hZF : M.Models ZF) {ω J P : M.Domain}
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
-    (hP : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω) :
+theoremₛ np_encode_function_l
+    (hZF) ..
+    (hJ hP) :
     ∃ f, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) f P ω ∧
       ∀ p v, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) p v f ↔
         M.mem p P ∧ ∃ a b, M.mem a ω ∧ M.mem b ω ∧
@@ -152,7 +151,7 @@ theorem np_encode_function_l
     obtain_dep ⟨v, hv, hn⟩ := np_total_l I hJ ha hb
     exact ⟨v, hv, (hgg v p).mpr ⟨hv, a, b, ha, hb, hn, hcode⟩⟩
   have bij : M.IsSetBijectionFromTo I g ω P := ⟨⟨hg, injective⟩, surjective⟩
-  obtain_dep ⟨f, hf, hfg⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ f, hf, hfg := ⟪invₛ(g)⟫ via bij
   refine ⟨f, hf.1.1, ?_⟩
   intro p v
   rw [hfg p v]
@@ -163,8 +162,8 @@ theorem np_encode_function_l
   · rintro ⟨hp, a, b, ha, hb, hn, hcode⟩
     exact (hgg v p).mpr ⟨(np_type_l I hJ hn).2.2, a, b, ha, hb, hn, hcode⟩
 
-theorem np_left_recode_l
-    (hZF : M.Models ZF) {D P ω d x y q : M.Domain}
+theoremₛ np_left_recode_l
+    (hZF) {D P ω d x y q}
     (left : Tp_left_d (kp_pair_l (ZF.modelsKP hZF)) P ω d)
     (fq : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) q D P)
     (fx : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) x D ω)
@@ -194,12 +193,9 @@ theorem np_left_recode_l
 
 /-! `Rp_d` 的一个分支先逐项改写为直接的有序对字母。
 这一步只生产函数图和逐点规格，不涉及树回拉。 -/
-theorem np_pair_recode_l
-    (hZF : M.Models ZF) {D P ω J x y t : M.Domain}
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
-    (hP : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω)
-    (fx : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) x D ω)
-    (fy : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) y D ω)
+theoremₛ np_pair_recode_l
+    (hZF) {D P ω J x y t}
+    (hJ hP fx fy)
     (hr : Rp_d (kp_pair_l (ZF.modelsKP hZF)) J x y t) :
     ∃ q, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) q D P ∧
       ∀ i p, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) i p q ↔
@@ -227,16 +223,15 @@ theorem np_pair_recode_l
       (ggraph v p).mpr ⟨hv, a, b, fx.output_mem_of_pairMember ia,
         fy.output_mem_of_pairMember ib, np, code⟩⟩
 
-theorem np_inverse_recode_l
-    (hZF : M.Models ZF) {ω J P D x y p q e : M.Domain}
+theoremₛ np_inverse_recode_l
+    (hZF) {ω J P D x y p q e}
     (encode_graph : ∀ r v, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) r v e ↔
       M.mem r P ∧ ∃ a b, M.mem a ω ∧ M.mem b ω ∧
         Np_d (kp_pair_l (ZF.modelsKP hZF)) J a b v ∧
           (kp_pair_l (ZF.modelsKP hZF)).Codes r a b)
-    (fx : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) x D ω)
-    (fy : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) y D ω)
+    (fx fy)
     (fp : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) p D ω)
-    (fq : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) q D P)
+    (fq)
     (hr : Rp_d (kp_pair_l (ZF.modelsKP hZF)) J x y p)
     (qgraph : ∀ i r, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) i r q ↔
       M.mem i D ∧ ∃ a b, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) i a x ∧
@@ -264,11 +259,10 @@ theorem np_inverse_recode_l
       exact (hr.2 i v).mpr ⟨a, b, ia, ib, (eab.1 ▸ eab.2 ▸ hn)⟩
 
 /-! 编码函数沿有限序列和树回拉运输。 -/
-theorem np_tree_pullback_l
-    (hZF : M.Models ZF) {ω J P A T : M.Domain}
+theoremₛ np_tree_pullback_l
+    (hZF) {ω J P A T}
     (hw : M.IsOmega ω)
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
-    (hP : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω)
+    (hJ hP)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A)
     (tree : Tree_d A T) :
     ∃ d F S,
@@ -296,17 +290,13 @@ theorem np_tree_pullback_l
 
 /-! 组合 pair-code 重编码、树回拉和左投影，直接把一条 `Rp_d` 分支
 送成 `Tp_projection_d`。这正是 `Tpath_d` 接入 6.7 投影所需的桥。 -/
-theorem rp_to_tp_projection_l
-    (hZF : M.Models ZF) {ω J P A T x y p : M.Domain}
-    (hw : M.IsOmega ω)
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
-    (hP : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω)
-    (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A)
-    (tree : Tree_d A T)
+theoremₛ rp_to_tp_projection_l
+    (hZF) {ω J P A T x y p}
+    (hw hJ hP space tree)
     (fx : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) x ω ω)
     (fy : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) y ω ω)
     (fp : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) p ω ω)
-    (hr : Rp_d (kp_pair_l (ZF.modelsKP hZF)) J x y p)
+    (hr)
     (branch : Branch_d A T p) :
     ∃ F S, Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω P F ∧
       Tree_d F S ∧
@@ -324,10 +314,9 @@ theorem rp_to_tp_projection_l
 
 /-! 反向桥把任意回拉树上的 `Tp` 分支解码回原 `Rp_d` 分支。
 它同时核验左右坐标、逆编码函数和原树分支，闭合前向桥遗漏的反向蕴含。 -/
-theorem tp_to_rp_l
-    (hZF : M.Models ZF) {ω J P A T F S d q x : M.Domain}
-    (hw : M.IsOmega ω)
-    (hP : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω)
+theoremₛ tp_to_rp_l
+    (hZF) {ω J P A T F S d q x}
+    (hw hP)
     (spaceP : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω P F)
     (spaceω : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A)
     (fd : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) d P ω)
@@ -376,12 +365,12 @@ theorem tp_to_rp_l
 /-! `an_prefix_iff_l` 的树正规形现在与 `Tp_projection_d` 完全等价。
 该桥固定同一 pair-code 字母表、有限列空间和回拉树，因此可直接交给
 双树决定性，而不会在每个实数点重新选择树。 -/
-theorem an_prefix_tp_l
-    (hZF : M.Models ZF) {ω A B J K : M.Domain}
-    (hw : M.IsOmega ω) (hB : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
+theoremₛ an_prefix_tp_l
+    (hZF) {ω A B J K}
+    (hw) (hB : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
     (hA : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A)
     (ha : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF)) A ω)
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
+    (hJ)
     (hK : An_d (kp_pair_l (ZF.modelsKP hZF)) ω A B J K) :
     ∃ P F S, M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω ∧
       Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω P F ∧ Tree_d F S ∧
@@ -389,7 +378,7 @@ theorem an_prefix_tp_l
         Tp_projection_d (kp_pair_l (ZF.modelsKP hZF)) ω ω P F S x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨T, tree, path⟩ := (an_prefix_iff_l I hZF hB hA ha hJ).mp hK
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ P, hP := ⟪ω × ω⟫ using I
   obtain_dep ⟨d, F, S, fd, dgraph, fspace, pull, f_tree, branchEq⟩ :=
     np_tree_pullback_l hZF hw hJ hP hA tree
   obtain_dep ⟨dleft, left⟩ := tp_left_l I hZF hP
@@ -417,13 +406,10 @@ theorem an_prefix_tp_l
 
 /-! Borel 码的补码与解析树正规形给出真实的 exhaustive 双树对。
 该节点先闭合 Borel 特例，后续 Jensen 证书编译器只需生产 Borel 码。 -/
-theorem borel_exhaustive_tp_pair_l
-    (hZF : M.Models ZF)
-    {ω B A J c : M.Domain}
-    (hw : M.IsOmega ω) (hB : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
-    (hA : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A)
-    (ha : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF)) A ω)
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
+theoremₛ borel_exhaustive_tp_pair_l
+    (hZF)
+    {ω B A J c}
+    (hw hB hA ha hJ)
     (hc : Bcode_d (kp_pair_l (ZF.modelsKP hZF)) ω A A c) :
     ∃ P F S P' F' S',
       M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω ∧
@@ -456,13 +442,10 @@ theorem borel_exhaustive_tp_pair_l
 
 /-! 内部可数 Borel 证书族直接生产 exhaustive 双树。
 该接口把 Jensen 侧剩余义务精确化为一个 Bfam_d 证书族。 -/
-theorem bfamily_exhaustive_tp_pair_l
-    (hZF : M.Models ZF)
-    {ω B A J H : M.Domain}
-    (hw : M.IsOmega ω) (hB : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
-    (hA : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω A)
-    (ha : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF)) A ω)
-    (hJ : Npair_d (kp_pair_l (ZF.modelsKP hZF)) ω J)
+theoremₛ bfamily_exhaustive_tp_pair_l
+    (hZF)
+    {ω B A J H}
+    (hw hB hA ha hJ)
     (hH : Bfam_d (kp_pair_l (ZF.modelsKP hZF)) ω A A H) :
     ∃ P F S P' F' S' c,
       Bcode_d (kp_pair_l (ZF.modelsKP hZF)) ω A A c ∧
@@ -495,7 +478,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tp_left_d.image_l {Y A d : M.Domain} (left : Tp_left_d I Y A d) :
+theoremₛ Tp_left_d.image_l {Y A d} (left : Tp_left_d I Y A d) :
     Tp_left_d J (e Y) (e A) (e d) := by
   refine ⟨image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he left.1,
     fun v a => ⟨?_, ?_⟩⟩
@@ -510,8 +493,8 @@ theorem Tp_left_d.image_l {Y A d : M.Domain} (left : Tp_left_d I Y A d) :
     have eq := ((J).injective (image_kpair_l e he code') code).1
     exact eq ▸ (image_entries_l e he left.1.1.1 (e p) (e x)).mpr ⟨p, x, px, rfl, rfl⟩
 
-theorem Tp_filter_d.image_l {ω Y A d F T K C : M.Domain}
-    (left : Tp_left_d I Y A d) (space : Fseq_space_d I ω Y F) (filter : Tp_filter_d I d F T K C) :
+theoremₛ Tp_filter_d.image_l {ω Y A d F T K C}
+    (left) (space : Fseq_space_d I ω Y F) (filter : Tp_filter_d I d F T K C) :
     Tp_filter_d J (e d) (e F) (e T) (e K) (e C) := by
   obtain_dep ⟨S, pull, inter⟩ := filter
   refine ⟨e S, by balance [image_tree_pullback_l, left.1] , fun s => ⟨?_, ?_⟩⟩
@@ -524,7 +507,7 @@ theorem Tp_filter_d.image_l {ω Y A d F T K C : M.Domain}
     exact (image_member_l e hi he).mpr ((inter t).mpr ⟨hg, (image_member_l e hi he).mp hs⟩)
 
 /-- 实际分支与其首坐标图沿成员满映射一同保持。 -/
-theorem Tp_projection_d.image_l {ω A H Y F T x : M.Domain}
+theoremₛ Tp_projection_d.image_l {ω A H Y F T x}
     (pair : M.IsCartesianProduct I Y A H) (project : Tp_projection_d I ω A Y F T x) :
     Tp_projection_d J (e ω) (e A) (e Y) (e F) (e T) (e x) := by
   obtain_dep ⟨d,left⟩ := tp_left_l I hM pair
@@ -537,9 +520,9 @@ theorem Tp_projection_d.image_l {ω A H Y F T x : M.Domain}
   obtain ⟨t,ht,rfl⟩ := (he F s).mp hs
   exact (image_member_l e hi he).mpr (branch t ht ((image_subset_iff_l e hi he).mp sub))
 
-theorem tp_projection_reflect_l {ω A Γ Y F T x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ tp_projection_reflect_l {ω A Γ Y F T x} (hw : M.IsOmega ω)
     (hwN : N.IsOmega (e ω)) (dc : Dc_d I ω) (pair : M.IsCartesianProduct I Y A Γ)
-    (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) (fx : M.IsSetFunctionFromTo I x ω A)
+    (space) (tree : Tree_d F T) (fx : M.IsSetFunctionFromTo I x ω A)
     (project : Tp_projection_d J (e ω) (e A) (e Y) (e F) (e T) (e x)) : Tp_projection_d I ω A Y F T x := by
   classical
   apply Classical.byContradiction

@@ -17,7 +17,7 @@ noncomputable def lr_and_m {d} : {k : Nat} → (Fin k → Formula 1 d) → Formu
   | 0, _ => .truth
   | k+1, f => .conj (f 0) (lr_and_m (fun i : Fin k => f i.succ))
 
-@[simp] theorem lr_and_closed_l {d k} (f : Fin k → Formula 1 d) (h : ∀ i, (f i).FreeClosed) :
+@[simp] theoremₛ lr_and_closed_l {d k} (f : Fin k → Formula 1 d) (h : ∀ i, (f i).FreeClosed) :
     (lr_and_m f).FreeClosed := by
   induction k with
   | zero => simp only [lr_and_m, Definitional.Formula.FreeClosed]
@@ -25,7 +25,7 @@ noncomputable def lr_and_m {d} : {k : Nat} → (Fin k → Formula 1 d) → Formu
     simp only [lr_and_m, Definitional.Formula.FreeClosed]
     exact ⟨h 0, ih (fun i => f i.succ) (fun i => h i.succ)⟩
 
-theorem lr_and_sat_l {d k} (ρ : Env M d) (f : Fin k → Formula 1 d) :
+theoremₛ lr_and_sat_l .. (ρ : Env M d) (f) :
     Formula.satisfies ρ (lr_and_m f) ↔ ∀ i, Formula.satisfies ρ (f i) := by
   induction k with
   | zero => exact (Formula.satisfies_truth_iff ρ).trans ⟨fun _ i => Fin.elim0 i, fun _ => trivial⟩
@@ -36,13 +36,13 @@ theorem lr_and_sat_l {d k} (ρ : Env M d) (f : Fin k → Formula 1 d) :
 noncomputable def Lr_bound_d {n} (φ : UnarySchema n) (X Y : M.Domain) : Prop :=
   ∀ ρ : Env M n, (∀ i, M.mem (ρ.bound i) X) → (∃ x, φ.denote ρ x) → ∃ x, M.mem x Y ∧ φ.denote ρ x
 
-theorem Lr_bound_d.mono_l {n} {φ : UnarySchema n} {X Y A B} (h : Lr_bound_d φ X Y)
+theoremₛ Lr_bound_d.mono_l {n} {φ : UnarySchema n} {X Y A B} (h : Lr_bound_d φ X Y)
     (hA : M.MemberSubset A X) (hB : M.MemberSubset Y B) : Lr_bound_d φ A B := by
   intro ρ hρ hx
   obtain_dep ⟨x, hxY, hx⟩ := h ρ (fun i => hA _ (hρ i)) hx
   exact ⟨x, hB x hxY, hx⟩
 
-theorem lr_pred_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (p : Fin n → M.Domain) (x : M.Domain) :
+theoremₛ lr_pred_sat_l {n d} (φ : UnarySchema n) (ρ) (p : Fin n → M.Domain) (x : M.Domain) :
     Formula.satisfies ((lr_env_l ρ p).push x)
       (pred_m φ (fun i => (Term.bound ⟨i.val, by omega⟩ : Term (d+n)).weaken) .newest) ↔
         φ.denote ⟨p, ρ.free⟩ x := by
@@ -59,14 +59,14 @@ noncomputable def lr_bound_m {n d} (φ : UnarySchema n) (X Y : Term d) : Formula
   let ψ := pred_m φ (fun i => (Term.bound ⟨i.val, by omega⟩ : Term (d+n)).weaken) .newest
   lr_all_m n X (.imp (.existsE ψ) (Formula.existsMem (lr_shift_l n Y) ψ))
 
-@[simp] theorem lr_bound_closed_l {n d} (φ : UnarySchema n) (X Y : Term d)
+@[simp] theoremₛ lr_bound_closed_l {n d} (φ) (X Y : Term d)
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) : (lr_bound_m φ X Y).FreeClosed := by
   apply lr_all_closed_l _ _ _ hX
   simp -implicitDefEqProofs only [Definitional.Formula.FreeClosed, Formula.existsMem]
   exact ⟨pred_m_freeClosed _ _ _ (fun _ => rfl) rfl,
     ⟨⟨rfl, by simpa using hY⟩, pred_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩⟩
 
-theorem lr_bound_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (X Y : Term d) :
+theoremₛ lr_bound_sat_l .. (φ ρ X Y) :
     Formula.satisfies ρ (lr_bound_m φ X Y) ↔ Lr_bound_d φ (X.eval ρ) (Y.eval ρ) := by
   rw [lr_bound_m, lr_all_sat_l]
   simp only [Formula.satisfies_imp_iff, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff,
@@ -87,9 +87,9 @@ noncomputable def lr_fiber_m {n d} (φ : UnarySchema n) (v : Fin n → Term d) (
     (lr_and_m (fun i => Formula.orderedPairMem 𝒞 (lr_shift_l n (v i)) (a i) (lr_shift_l n f)))
     (.imp (.existsE ψ) (Formula.existsMem (lr_shift_l n Y) ψ)))
 
-@[simp] theorem lr_fiber_closed_l {n d} (φ : UnarySchema n) (v : Fin n → Term d) (X f Y : Term d)
-    (hv : ∀ i, (v i).freeSupport = []) (hX : X.freeSupport = []) (hf : f.freeSupport = [])
-    (hY : Y.freeSupport = []) : (lr_fiber_m (𝒞 := 𝒞) φ v X f Y).FreeClosed := by
+@[simp] theoremₛ lr_fiber_closed_l .. (φ) (v : Fin n → Term d) (X f Y : Term d)
+    (hv : ∀ i, (v i).freeSupport = []) (hX) (hf : f.freeSupport = [])
+    (hY) : (lr_fiber_m (𝒞 := 𝒞) φ v X f Y).FreeClosed := by
   apply lr_all_closed_l _ _ _ hX
   simp -implicitDefEqProofs only [Definitional.Formula.FreeClosed, Formula.existsMem]
   refine ⟨lr_and_closed_l _ (fun i => ?_), ?_, ?_⟩
@@ -97,7 +97,7 @@ noncomputable def lr_fiber_m {n d} (φ : UnarySchema n) (v : Fin n → Term d) (
   · balance [pred_m_freeClosed, Eq.refl]
   · exact ⟨⟨rfl, by simpa using hY⟩, pred_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩
 
-theorem lr_fiber_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (v : Fin n → Term d) (X f Y : Term d) :
+theoremₛ lr_fiber_sat_l {n d} (φ ρ v X f Y) :
     Formula.satisfies ρ (lr_fiber_m (𝒞 := 𝒞) φ v X f Y) ↔
       Lr_fiber_d I φ (fun i => (v i).eval ρ) (X.eval ρ) (f.eval ρ) (Y.eval ρ) := by
   have he : Formula.satisfies ρ (lr_fiber_m (𝒞 := 𝒞) φ v X f Y) ↔
@@ -136,22 +136,20 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 include I
 
-theorem ZF.lr_bound_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
+theoremₛ ZF.lr_bound_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
     (A : M.Domain) {n} (φ : UnarySchema n) : ∃ Y, Lr_bound_d φ A Y := by
   classical
   obtain ⟨a⟩ := M.nonempty
-  obtain_dep ⟨X, hAX⟩ := KP.exists_insert (modelsKP hZF) A a
+  obtainₛ X, hAX := ⟪A ∪ {a}⟫
   have hX : ∃ x, M.mem x X := ⟨a, (hAX a).mpr (Or.inr rfl)⟩
   obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice (fun i : Fin n => num_exists_l (modelsKP hZF) i.val)
   have hvω i := num_mem_l hZF.1 hω (hv i)
   have hinj : Function.Injective v := fun i j hij => Fin.ext
     (num_injective_l (modelsKP hZF) (hv i) (hij.symm ▸ hv j))
-  obtain_dep ⟨E, hE⟩ := exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   let ρ : Env M (n+1) := ⟨Fin.cases X v, fun _ => X⟩
-  let ψ : BinarySchema (n+1) := {
-    code := closedₛ lr_fiber_m (𝒞 := 𝒞) φ (fun i => .bound ⟨i.val+3, by omega⟩) (.bound 2) (.bound 1) .newest }
-  have hψ f Y : ψ.denote ρ f Y ↔ Lr_fiber_d I φ v X f Y := readₛ lr_fiber_sat_l I φ _ _ _ _ _
-  obtain ⟨C, hC⟩ := collection_exists_d hZF ψ ρ E (by
+  obtainₛ C, hC := ⟪∀ f ∈ E, ∃ Y ∈ C, lr_fiber_sat_l[φ] (v, X, f, Y)⟫
+  case total =>
     intro f hf
     have hf := (hE f).mp hf
     obtain_dep ⟨p, hp⟩ := Classical.axiomOfChoice (fun i => hf.2.2 (v i) (hvω i))
@@ -162,16 +160,16 @@ theorem ZF.lr_bound_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
         (funext (Fin.cases rfl (fun i => (hf.1.2 (v i) (p i) (δ.bound i) (hp i).2 (hd i)).symm))))
     by_cases hex : ∃ x, φ.denote η x
     · obtain_dep ⟨x, hx⟩ := hex
-      obtain_dep ⟨Y, hY⟩ := KP.exists_pair (modelsKP hZF) x x
-      exact ⟨Y, (hψ f Y).mpr (fun δ _ hd _ => ⟨x, (hY x).mpr (Or.inl rfl), (same δ hd x).mpr hx⟩)⟩
-    · obtain_dep ⟨Y, _⟩ := KP.exists_empty (modelsKP hZF)
-      exact ⟨Y, (hψ f Y).mpr (fun δ _ hd ⟨x, hx⟩ => (hex ⟨x, (same δ hd x).mp hx⟩).elim)⟩)
-  obtain_dep ⟨Y, hY⟩ := KP.exists_union (modelsKP hZF) C
+      obtainₛ Y, hY := ⟪{x, x}⟫
+      exact ⟨Y, (fun δ _ hd _ => ⟨x, (hY x).mpr (Or.inl rfl), (same δ hd x).mpr hx⟩)⟩
+    · obtainₛ Y, _hY := ⟪∅[M]⟫
+      exact ⟨Y, (fun δ _ hd ⟨x, hx⟩ => (hex ⟨x, (same δ hd x).mp hx⟩).elim)⟩
+  obtainₛ Y, hY := ⟪⋃C⟫
   refine ⟨Y, fun η hη hx => ?_⟩
   have hηX i := (hAX (η.bound i)).mpr (Or.inl (hη i))
   obtain_dep ⟨f, hf, hp⟩ := senv_params_l I hZF hE hX v η.bound hinj hvω hηX
   obtain_dep ⟨Z, hZ, hz⟩ := hC f hf
-  obtain_dep ⟨x, hxZ, hφ⟩ := (hψ f Z).mp hz η hηX hp hx
+  obtain_dep ⟨x, hxZ, hφ⟩ := hz η hηX hp hx
   exact ⟨x, (hY x).mpr ⟨Z, hZ, hxZ⟩, hφ⟩
 
 end YesMetaZFC.SetTheory

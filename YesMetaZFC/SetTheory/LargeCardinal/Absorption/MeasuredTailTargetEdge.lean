@@ -9,29 +9,24 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 当返回像落在指定阶段的像内，沿原终点嵌入分解为到该阶段的实际返回图。 -/
-theorem nm_range_factor_l {ω c d e X Y W r j H : M.Domain}
+theoremₛ nm_range_factor_l {ω c d e X Y W r j H}
     (ret : Smap_d I ω c e X W r) (into : Smap_d I ω d e Y W j) (range : M.IsRangeOf I H r)
     (sub : ∀ x, M.mem x H → ∃ y, Rd_entry_d y x j) :
     ∃ p, Smap_d I ω c d X Y p ∧
       (∀ x y z, Rd_entry_d x y p → Rd_entry_d y z j → Rd_entry_d x z r) ∧
       ∀ z, M.mem z H ↔ ∃ x y, Rd_entry_d x y p ∧ Rd_entry_d y z j := by
-  let ρ : Env M 2 := ⟨Fin.cases r (fun _ => j),fun _ => j⟩
-  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
-    (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))}
-  have sat x y : φ.denote ρ x y ↔ ∃ z, Rd_entry_d x z r ∧ Rd_entry_d y z j := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨p,fp,ps⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y) (by
+  obtainₛ p, fp, table := ⟪x ∈ X ↦ y ∈ Y | ∃ z, Rd_entry_d(x, z, r) ∧ Rd_entry_d(y, z, j)⟫ using I
+  case total =>
     intro x hx
     obtain_dep ⟨z,_,xz⟩ := ret.1.1.2.2 x hx
     obtain_dep ⟨y,yz⟩ := sub z ((range z).mpr ⟨x,xz⟩)
-    exact ⟨y,(sat x y).mpr ⟨z,xz,yz⟩⟩)
-    (fun x _ y w xy xw => by
-      obtain_dep ⟨z,xz,yz⟩ := (sat x y).mp xy
-      obtain_dep ⟨v,xv,wv⟩ := (sat x w).mp xw
-      exact into.1.2 y w z yz ((ret.1.1.1.2 x z v xz xv).symm ▸ wv))
-    (fun x y _ xy => into.1.1.input_mem_of_pairMember ((sat x y).mp xy).choose_spec.2)
-  have table x y := (ps x y).trans (and_congr_right fun _ => sat x y)
+    exact ⟨y,⟨z,xz,yz⟩⟩
+  case unique =>
+    intro x _ y w xy xw
+    obtain_dep ⟨z,xz,yz⟩ := xy
+    obtain_dep ⟨v,xv,wv⟩ := xw
+    exact into.1.2 y w z yz ((ret.1.1.1.2 x z v xz xv).symm ▸ wv)
+  case bound => exact fun x y _ xy => into.1.1.input_mem_of_pairMember xy.choose_spec.2
   have commute x y z (xy : Rd_entry_d x y p) (yz : Rd_entry_d y z j) : Rd_entry_d x z r := by
     obtain_dep ⟨_,w,xw,yw⟩ := (table x y).mp xy
     exact into.1.1.1.2 y w z yw yz ▸ xw
@@ -42,7 +37,7 @@ theorem nm_range_factor_l {ω c d e X Y W r j H : M.Domain}
   · exact fun ⟨x,y,xy,yz⟩ => ⟨x,commute x y z xy yz⟩
 
 /-- “在模型内是定义域为指定集合的函数”随完整初等图双向搬运。 -/
-theorem nm_tail_sfun_l {ω c d X R Y S j D D' f f' : M.Domain}
+theoremₛ nm_tail_sfun_l {ω c d X R Y S j D D' f f'}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (j₀ : Smap_d I ω c d X Y j)
     (dd : Rd_entry_d D D' j) (ff : Rd_entry_d f f' j) : Sfun_d X D f ↔ Sfun_d Y D' f' := by
@@ -72,9 +67,9 @@ theorem nm_tail_sfun_l {ω c d X R Y S j D D' f f' : M.Domain}
     (move.trans (read ty dst (j₀.1.1.output_mem_of_pairMember dd) (j₀.1.1.output_mem_of_pairMember ff)))
 
 /-- 同一正规后继的源侧复制像，由末模型中旧像函数在该种子处求值精确给出。 -/
-theorem nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a K z H H' : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (ty' : M.TransitiveSet Y') (tw : M.TransitiveSet W)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (next : Smem_d I e Y' T) (last : Smem_d I b W V)
+theoremₛ nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a K z H H'}
+    (hw tx ty) (ty' : M.TransitiveSet Y') (tw : M.TransitiveSet W)
+    (src dst) (next : Smem_d I e Y' T) (last : Smem_d I b W V)
     (ret : Smap_d I ω c d X Y π) (step : Smap_d I ω d e Y Y' j)
     (cone : Smap_d I ω d b Y W l) (cone' : Smap_d I ω e b Y' W l')
     (comm : ∀ x y w, Rd_entry_d x y j → Rd_entry_d y w l' → Rd_entry_d x w l)
@@ -94,7 +89,7 @@ theorem nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a K 
   obtain_dep ⟨r,rr,rs⟩ := smap_comp_l I Z er cone'
   have thy := theory.map_l I Z hw src.1 dst.1 ret
   have ⟨trace,E,de,ae,_⟩ := target
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
+  obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
   have dec {g f v w : M.Domain} (lfg : Rd_entry_d g f l)
       (ev : Ee_value_d j a g v) (vw : Rd_entry_d v w l') : Rd_entry_d z w f := by
@@ -145,7 +140,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任一后继的两条末模型锥映射都读取原有标签投影。
 旧阶段的临界点及测度在末模型中的值始终由同一条原点嵌入确定。 -/
-theorem nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M₀ v : M.Domain}
+theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M₀ v}
     (hw : M.IsOmega ω) (ol : M.IsOrdinal ℓ) (oκ : M.IsOrdinal κ) (κY : M.mem κ Y)
     (src : Smem_d I c Y R₀) (ty : M.TransitiveSet Y)
     (target : Nm_tail_frame_d Z ω κ ℓ U c Y L B p F V g W R A d J)
@@ -202,7 +197,7 @@ theorem nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M₀ 
       exact ⟨x,(Js x z).mpr ⟨eJ.1.1.input_mem_of_pairMember xy,y,xy,
         (ls₀ y z).mpr ⟨eh₀.1.1.input_mem_of_pairMember yb,b,yb,
           (rs₀ b z).mpr ⟨eh₀.1.1.output_mem_of_pairMember yb,bz⟩⟩⟩⟩
-  obtain_dep ⟨H,hr⟩ := ZF.exists_range_of_setFunction Z I target.origin.1.1.1 target.origin.1.1.2.1
+  obtainₛ H, hr := ⟪ranₛ(J)⟫ via target.origin.1.1
   have same := (nm_range_return_unique_l Z hw src src target.terminal ty ty target.origin eJ' hr
     (fun z => (hr z).trans ((zero z).trans (jr z).symm))).2
   have leg {x y z} (xy : Rd_entry_d x y J₀) (xz : Rd_entry_d x z J) : Rd_entry_d y z l₀ := by

@@ -8,10 +8,10 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotat
 open ObjectTermSyntax
 set_option autoImplicit false
 
-theorem relation_mem (symbol : RelationSymbol) : symbol ∈ SyntaxDecode.relationSymbols.toList :=
+theoremₛ relation_mem (symbol : RelationSymbol) : symbol ∈ SyntaxDecode.relationSymbols.toList :=
   Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.relation_roundtrip symbol))
 
-theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+theoremₛ accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
@@ -23,7 +23,7 @@ noncomputable def argumentRow (bound free count : Nat) (input : List Tree) : Nat
   nodeValue 1 [bound, free, count, listValue (input.map treeValue)]
 noncomputable def formulaRow (bound free : Nat) (input : Tree) : Nat := nodeValue 4 [bound, free, treeValue input]
 
-theorem variable_accept (isFree : Bool) (bound free index : Nat)
+theoremₛ variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :
     Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) := by
   have h := accept_rule (variableRule isFree) (by cases isFree <;> table_mem)
@@ -36,7 +36,7 @@ theorem variable_accept (isFree : Bool) (bound free index : Nat)
     (by intro premise h; cases h)
   simpa [termRow, variableRule, variableRule.rawNodeVar, ObjectTermSyntax.node, Expr.eval, leaf] using h
 
-theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input : List Tree)
+theoremₛ application_accept (symbol : FunctionSymbol) (bound free) (input : List Tree)
     (hArgs : Acceptance rules (argumentRow bound free (signature.funcDomain symbol).length input)) :
     Acceptance rules (termRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) := by
   have h := accept_rule (applicationRule symbol)
@@ -53,12 +53,12 @@ theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input :
       exact hArgs)
   simpa [applicationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval, termRow, leaf, listValue, nodeValue] using h
 
-theorem nil_accept (bound free : Nat) : Acceptance rules (argumentRow bound free 0 []) := by
+theoremₛ nil_accept (bound free) : Acceptance rules (argumentRow bound free 0 []) := by
   exact accept_rule nilRule (by table_mem)
     (fun i : Fin 2 => if i.val = 0 then bound else free)
     (by intro guard h; cases h) (by intro premise h; cases h)
 
-theorem cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
+theoremₛ cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
     (hHead : Acceptance rules (termRow bound free head))
     (hTail : Acceptance rules (argumentRow bound free count tail)) :
     Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) := by
@@ -75,7 +75,7 @@ theorem cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
         exact hTail)
 
 mutual
-theorem term_accept {bound free : SetContext} : (input : SetTerm bound free) →
+theoremₛ term_accept {bound free} : (input : SetTerm bound free) →
     Acceptance rules (termRow bound.length free.length (SyntaxEncode.term input))
   | .bvar entry => variable_accept false _ _ _ (SyntaxDecode.variable_lt entry)
   | .fvar entry => variable_accept true _ _ _ (SyntaxDecode.variable_lt entry)
@@ -85,7 +85,7 @@ theorem term_accept {bound free : SetContext} : (input : SetTerm bound free) →
 termination_by input => sizeOf (SyntaxEncode.term input)
 decreasing_by rw [SyntaxEncode.term_app]; simp_wf; omega
 
-theorem arguments_accept {bound free : SetContext} :
+theoremₛ arguments_accept {bound free : SetContext} :
     {sorts : SetContext} → (input : Arguments signature bound free sorts) →
     Acceptance rules (argumentRow bound.length free.length sorts.length (SyntaxEncode.argumentsList input))
   | [] , .nil => nil_accept _ _
@@ -94,7 +94,7 @@ termination_by _ input => sizeOf (SyntaxEncode.argumentsList input)
 decreasing_by all_goals simp only [SyntaxEncode.argumentsList]; all_goals simp_wf; all_goals omega
 end
 
-theorem constant_accept (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (bound free : Nat) :
+theoremₛ constant_accept (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (bound free) :
     Acceptance rules (formulaRow bound free (.node tag [])) := by
   apply accept_rule (constantRule tag)
     (by rcases hTag with rfl | rfl <;> table_mem)
@@ -102,7 +102,7 @@ theorem constant_accept (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (bound free : N
   · intro guard h; cases h
   · intro premise h; cases h
 
-theorem relation_accept (symbol : RelationSymbol) (bound free : Nat) (input : List Tree)
+theoremₛ relation_accept (symbol bound free input)
     (hArgs : Acceptance rules (argumentRow bound free (signature.relDomain symbol).length input)) :
     Acceptance rules (formulaRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) := by
   have h := accept_rule (relationRule symbol)
@@ -120,7 +120,7 @@ theorem relation_accept (symbol : RelationSymbol) (bound free : Nat) (input : Li
       exact hArgs)
   simpa [relationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval, formulaRow, leaf, listValue, nodeValue] using h
 
-theorem equality_accept (bound free : Nat) (left right : Tree)
+theoremₛ equality_accept (bound free) (left right : Tree)
     (hLeft : Acceptance rules (termRow bound free left))
     (hRight : Acceptance rules (termRow bound free right)) :
     Acceptance rules (formulaRow bound free (.node 3 [left, right])) := by
@@ -134,8 +134,8 @@ theorem equality_accept (bound free : Nat) (left right : Tree)
       subst premise
       exact hRight
 
-theorem unary_accept (tag : Nat) (binder : Bool)
-    (hRule : unaryRule tag binder ∈ formulaRules) (bound free : Nat) (body : Tree)
+theoremₛ unary_accept (tag) (binder : Bool)
+    (hRule : unaryRule tag binder ∈ formulaRules) (bound free) (body : Tree)
     (hBody : Acceptance rules (formulaRow (if binder then bound + 1 else bound) free body)) :
     Acceptance rules (formulaRow bound free (.node tag [body])) := by
   have h := accept_rule (unaryRule tag binder) (List.mem_append_right _ hRule)
@@ -148,8 +148,8 @@ theorem unary_accept (tag : Nat) (binder : Bool)
       cases binder <;> exact hBody)
   exact h
 
-theorem binary_accept (tag : Nat) (hRule : binaryRule tag ∈ formulaRules)
-    (bound free : Nat) (left right : Tree)
+theoremₛ binary_accept (tag) (hRule : binaryRule tag ∈ formulaRules)
+    (bound free left right)
     (hLeft : Acceptance rules (formulaRow bound free left))
     (hRight : Acceptance rules (formulaRow bound free right)) :
     Acceptance rules (formulaRow bound free (.node tag [left, right])) := by
@@ -163,7 +163,7 @@ theorem binary_accept (tag : Nat) (hRule : binaryRule tag ∈ formulaRules)
       subst premise
       exact hRight
 
-theorem formula_accept {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ formula_accept {bound free} (input : SetFormula bound free) :
     Acceptance rules (formulaRow bound.length free.length (SyntaxEncode.formula input)) := by
   induction input with
   | falsum => balance [constant_accept, (Or.inl rfl)]
@@ -185,7 +185,7 @@ theorem formula_accept {bound free : SetContext} (input : SetFormula bound free)
     exact unary_accept 10 true (by table_mem) _ _ _ ih
 
 /-- 当前 AST 的任意合法公式都被固定图的实际检查器接受。 -/
-theorem checked_encode {bound free : SetContext} (formula : SetFormula bound free) :
+theoremₛ checked_encode {bound free} (formula : SetFormula bound free) :
     checked bound.length free.length (treeValue (SyntaxEncode.formula formula)) = true :=
   acceptance_check rules rank descending _ (formula_accept formula)
 

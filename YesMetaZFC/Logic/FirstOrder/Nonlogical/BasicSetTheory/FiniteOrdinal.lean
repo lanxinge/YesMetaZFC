@@ -43,11 +43,8 @@ noncomputable def finite_numeral_term {bound free : SetContext} : Nat → SetTer
   | 0 => (∅ₘ : SetTerm bound free)
   | number + 1 => Sₘ(finite_numeral_term number)
 
-scoped notation:max "numₘ(" number ")" =>
-  finite_numeral_term number
-
 /-- 有限数码不含变量，任意类型化替换都在根节点命中闭项快路径。 -/
-@[simp] theorem finite_numeral_term_substituteMapped
+@[simp] theoremₛ finite_numeral_term_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (boundSubstitution :
       VariableSubstitution signature sourceBound targetBound targetFree)
@@ -65,10 +62,10 @@ scoped notation:max "numₘ(" number ")" =>
   | succ number ih =>
       exact congrArg successor_term ih
 
-@[simp] theorem finite_numeral_term_weakenBound
-    {bound free : SetContext}
+@[simp] theoremₛ finite_numeral_term_weakenBound
+    {bound free}
     (introduced : SetSort)
-    (number : Nat) :
+    (number) :
     (finite_numeral_term
       (bound := bound) (free := free) number).weakenBound introduced =
       finite_numeral_term
@@ -79,10 +76,9 @@ scoped notation:max "numₘ(" number ")" =>
   | succ number ih =>
       exact congrArg successor_term ih
 
-@[simp] theorem finite_numeral_term_weakenFree
-    {bound free : SetContext}
-    (introduced : SetSort)
-    (number : Nat) :
+@[simp] theoremₛ finite_numeral_term_weakenFree
+    {bound free}
+    (introduced number) :
     (finite_numeral_term
       (bound := bound) (free := free) number).weakenFree introduced =
       finite_numeral_term
@@ -93,11 +89,11 @@ scoped notation:max "numₘ(" number ")" =>
   | succ number ih =>
       exact congrArg successor_term ih
 
-@[simp] theorem finite_numeral_term_renameMapped
+@[simp] theoremₛ finite_numeral_term_renameMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree)
-    (number : Nat) :
+    (number) :
     (finite_numeral_term
       (bound := sourceBound) (free := sourceFree) number).renameMapped
         boundRenaming freeRenaming =

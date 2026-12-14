@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
+theoremₛ force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     {p A T μ u w v ν w' X C} (hp : M.mem p B) (hpz : p ≠ z)
     (hμ : Name_d M B μ) (hu : Name_d M B u) (hw : Name_d M B w) (hv : Name_d M B v) (hν : Name_d M B ν)
     (hLift : Forces_d M B R z hsub_body_m (hsub_env_l w v ν μ) p)
@@ -87,12 +87,12 @@ theorem force_next_master_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) p).mp ((forces_bind_l hZF.1 _ _ _ _).mp hf)
 
 /-- 全阶段提升证书与实际 club 名称，自动产生当前阶段的主加强存在力迫。 -/
-theorem hlift_master_exists_l {ω δ F G b χ H N w v i A T w' X C u p μ}
-    (O : Cond_order_d M B R B) (hZFC : M.Models ZFC) (hLift : Hlift_d M ω δ F G b χ H N w v)
+theoremₛ hlift_master_exists_l {ω δ F G b χ H N w v i A T w' X C u p μ}
+    (O : Cond_order_d M B R B) (hZFC) (hLift : Hlift_d M ω δ F G b χ H N w v)
     (hi : M.mem i δ) (hiN : M.mem i N) (hiB : Entry_d M i B F) (hiR : Entry_d M i R G)
     (hb : M.mem b B) (hm : Mstr_d M B R B N p) (hpb : Entry_d M p b R)
     (hPr : Pr_name_d M B R B p A T w' X C) (hwN : M.mem w' N) (hCN : M.mem C N)
-    (hμ : Ng_name_d M B N μ) (hu : Name_d M B u)
+    (hμ : Ng_name_d M B N μ) (hu)
     (huN : Mem_force_d M B R B p u μ) (huA : Mem_force_d M B R B p u A) :
     Forces_d M B R B mstr_lower_exists_m (mstr_env_l A T μ u) p := by
   let hZF := ZFC.models_zf_l hZFC

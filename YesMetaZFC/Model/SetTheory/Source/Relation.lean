@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_apply_on_l {ω c X R D A f x : M.Domain}
+theoremₛ sc_apply_on_l {ω c X R D A f x}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (model : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (hD : M.mem D X) (hA : M.mem A X)
     (hf : M.mem f X) (ff : Fn0_d D X f) (hx : M.mem x X) (fx : Fn0_d D X x)
@@ -73,7 +73,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_insert_enumeration_l {ω c Z R κ A f x : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_insert_enumeration_l {ω c Z R κ A f x} (hω : M.IsOmega ω)
     (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R) (theory : Sc_theory_d I ω Z R)
     (hωZ : M.mem ω Z) (hκZ : M.mem κ Z) (hωκ : M.MemberSubset ω κ)
     (hA : M.mem A Z) (hf : M.mem f Z) (hx : M.mem x Z) (bij : M.IsSetBijectionFromTo I f κ A) :
@@ -172,7 +172,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_fiber_function_l {ω c X R D P : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_fiber_function_l {ω c X R D P} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hD : M.mem D X) (hP : M.mem P X) : ∃ F C, M.mem F X ∧ M.mem C X ∧ Fn0_d D C F ∧
       ∀ d t, Rd_entry_d d t F ↔ M.mem d D ∧ Rd_fiber_d P d t := by
@@ -191,10 +191,9 @@ theorem sc_fiber_function_l {ω c X R D P : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨u, _, hdu⟩ := hf.2.1 d hd
   exact hZF.1.eq_of_same_members u t (fun x => ((sat d u).mp (select d u hdu) x).trans (ht x).symm) ▸ hdu
 
-theorem sc_separation_function_l {ω c X R D A : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ sc_separation_function_l {ω c X R D A} (hω hX hm theory)
     {p} (φ : BinarySchema p) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p) (hρ : ∀ i, M.mem (ρ.bound i) X)
-    (hD : M.mem D X) (hA : M.mem A X) : ∃ F C, M.mem F X ∧ M.mem C X ∧ Fn0_d D C F ∧
+    (hD) (hA : M.mem A X) : ∃ F C, M.mem F X ∧ M.mem C X ∧ Fn0_d D C F ∧
       ∀ d t, Rd_entry_d d t F → ∀ x, M.mem x t ↔ M.mem x A ∧ φ.denote ρ d x := by
   let e : Fin (p+2) → Fin (p+2) := Fin.cases 1 (Fin.cases 0 (fun i => i.succ.succ))
   let ψ : BinarySchema p := {
@@ -213,9 +212,7 @@ theorem sc_separation_function_l {ω c X R D A : M.Domain} (hω : M.IsOmega ω)
       fun ⟨hx, h⟩ => ⟨hx, (hf.bound_l hdt).1, (sat x d).mpr h⟩⟩)⟩
 
 /-- 反向图由已有图在实际乘积中的有界分离恢复，故同一个逆图仍属于源。 -/
-theorem sc_inverse_mem_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (hA : M.mem A X) (hB : M.mem B X) (hf : M.mem f X) (fn : Fn0_d B A g)
+theoremₛ sc_inverse_mem_l {ω c X R A B f g} (hω hX hm theory hA) (hB : M.mem B X) (hf : M.mem f X) (fn : Fn0_d B A g)
     (inverse : ∀ b a, Rd_entry_d b a g ↔ Rd_entry_d a b f) : M.mem g X := by
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
@@ -241,7 +238,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_reindex_l {ω c X R m n κ q D E} (hω : M.IsOmega ω)
+theoremₛ sc_reindex_l {ω c X R m n κ q D E} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hmX : M.mem m X) (hnX : M.mem n X) (hκX : M.mem κ X) (hqX : M.mem q X) (hEX : M.mem E X)
     (hq : Fn0_d m n q) (hD : ∀ s, M.mem s D ↔ Fn0_d m κ s) (hE : ∀ s, M.mem s E ↔ Fn0_d n κ s) :
@@ -295,7 +292,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_relation_relative_l {ω c X R B : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_relation_relative_l {ω c X R B} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hn : Nonempty {x // M.mem x X}) {p} (φ : BinarySchema p) (ρ : Env (rt_model_l X hn) p)
     (hB : M.mem B X) : ∃ Q, M.mem Q X ∧ M.IsSetRelationOn I Q B ∧

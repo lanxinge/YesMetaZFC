@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Analytic.WeakWordPath
 import YesMetaZFC.Model.Forcing.Ground.Collapse
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 有限禁止词的实际前缀树 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -11,14 +11,14 @@ variable {M : Structure.{u}}
 set_predicate Af_avoid_d / af_avoid_m (B f) in M :=
   ⟪∀ b ∈ B, ¬ (b ⊆ f)⟫
 
-theorem af_avoid_delta_l {n} (B f : Term n) : (af_avoid_m B f).IsDelta0 :=
+theoremₛ af_avoid_delta_l {n} (B f : Term n) : (af_avoid_m B f).IsDelta0 :=
   .forallMem _ (.neg (.atom _ _ _))
 
 set_predicate Af_edge_pair_d / af_edge_pair_m (ω X T p) in M :=
   ⟪∃ t ∈ T, ∃ s ∈ T, kpair0_sat_l(p,t,s) ∧ Tb_step_d(ω,X,s,t)⟫
 
-theorem af_edge_entry_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω X T R s t : M.Domain} (row : ∀ p, M.mem p R ↔ Af_edge_pair_d ω X T p) :
+theoremₛ af_edge_entry_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω X T R s t} (row : ∀ p, M.mem p R ↔ Af_edge_pair_d ω X T p) :
     Rd_entry_d t s R ↔ M.mem s T ∧ M.mem t T ∧ Tb_step_d ω X s t := by
   constructor
   · rintro ⟨p,c,hp⟩
@@ -30,33 +30,23 @@ theorem af_edge_entry_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     exact ⟨p,c,(row p).mpr ⟨t,ht,s,hs,c,step⟩⟩
 
 /-- 在旧词空间及其平方中分离实际树与实际单步延长关系。 -/
-theorem af_tree_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {ω X L P B : M.Domain}
+theoremₛ af_tree_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
+    {ω X L P B}
     (square : ∀ p, M.mem p P ↔ ∃ s, M.mem s L ∧ ∃ t, M.mem t L ∧ KPair_d M p s t) :
     ∃ T R, (∀ s, M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s) ∧ Tree_d L T ∧
       ∀ p, M.mem p R ↔ Af_edge_pair_d ω X T p := by
-  let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
-  let φ : Delta0UnarySchema 1 := {code := closedₛ af_avoid_m (.bound 1) .newest, delta0 := deltaₛ af_avoid_delta_l ..}
-  obtain_dep ⟨T,hT⟩ := sep φ ρ L
-  have tree s : M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s :=
-    (hT s).trans (and_congr_right fun _ => readₛ af_avoid_sat_l (ρ.push s) (.bound 1) .newest)
-  let σ : Env M 3 := ⟨fun i => [ω,X,T].get i,fun _ => T⟩
-  let ψ : Delta0UnarySchema 3 := {
-    code := closedₛ af_edge_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))) }
-  obtain_dep ⟨R,hR⟩ := sep ψ σ P
+  obtainₛ T, tree := ⟪s ∈ L | Af_avoid_d(B, s)⟫ via₀ sep
+  obtainₛ R, hR := ⟪p ∈ P | ∃ t ∈ T, ∃ s ∈ T, kpair0_sat_l(p, t, s) ∧ Tb_step_d(ω, X, s, t)⟫ via₀ sep
   have row p : M.mem p R ↔ Af_edge_pair_d ω X T p := by
-    refine (hR p).trans ((and_congr_right fun _ =>
-      af_edge_pair_sat_l ext (σ.push p) (.bound 1) (.bound 2) (.bound 3) .newest).trans ?_)
-    exact ⟨And.right,fun h => ⟨(square p).mpr
+    exact (hR p).trans ⟨And.right,fun h => ⟨(square p).mpr
       (h.elim fun t ⟨ht,s,hs,c,_⟩ => ⟨t,((tree t).mp ht).1,s,((tree s).mp hs).1,c⟩),h⟩⟩
   refine ⟨T,R,tree,⟨fun s hs => ((tree s).mp hs).1,?_⟩,row⟩
   intro s hs t ht ts
   exact (tree t).mpr ⟨ht,fun b hb bt => ((tree s).mp hs).2 b hb (fun p hp => ts p (bt p hp))⟩
 
 /-- 成员满像保留同一棵禁止词树及其全部原始边。 -/
-theorem af_tree_image_l {N : Structure.{v}} (ext : Extensional M) (ext' : Extensional N)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
+theoremₛ af_tree_image_l {N : Structure.{v}} (ext) (ext' : Extensional N)
+    (pair)
     (k : M.Domain → N.Domain) (ki : Function.Injective k)
     (full : ∀ a x, N.mem x (k a) ↔ ∃ b, M.mem b a ∧ k b = x)
     {ω X L B T R : M.Domain}
@@ -102,28 +92,22 @@ private set_predicate Af_read_pair_d / af_read_pair_m (ω X L f p) in M :=
 
 /-- 全长读数避开禁止词，当且仅当实际树有内部 ω 下降列。
     下降列可从任意内部有限长度开始。 -/
-theorem af_desc_iff_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω X L P Q B T R : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
+theoremₛ af_desc_iff_l (ext sep pair)
+    {ω X L P Q B T R} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
     (space : ∀ s, M.mem s L ↔ ∃ n, M.mem n ω ∧ Fn0_d n X s)
     (letters : ∀ p, M.mem p P ↔ ∃ n, M.mem n ω ∧ ∃ x, M.mem x X ∧ KPair_d M p n x)
     (words : ∀ p, M.mem p Q ↔ ∃ n, M.mem n ω ∧ ∃ s, M.mem s L ∧ KPair_d M p n s)
     (forbidden : M.MemberSubset B L)
-    (tree : ∀ s, M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s)
+    (tree)
     (edges : ∀ s t, Rd_entry_d t s R ↔ M.mem s T ∧ M.mem t T ∧ Tb_step_d ω X s t) :
     (∃ f, Fn0_d ω X f ∧ Af_avoid_d B f) ↔
       ∃ H, Fn0_d ω L H ∧ Wf_desc_d R H := by
   constructor
   · rintro ⟨f,ff,avoid⟩
-    let ρ : Env M 4 := ⟨fun i => [ω,X,L,f].get i,fun _ => f⟩
-    let φ : Delta0UnarySchema 4 := {
-      code := closedₛ af_read_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (fn0_delta_l ..) (.atom _ _ _)))) }
-    obtain_dep ⟨H,hH⟩ := sep φ ρ Q
+    obtainₛ H, hH := ⟪p ∈ Q |
+      ∃ n ∈ ω, ∃ s ∈ L, kpair0_sat_l(p, n, s) ∧ Fn0_d(n, X, s) ∧ s ⊆ f⟫ via₀ sep
     have row p : M.mem p H ↔ Af_read_pair_d ω X L f p := by
-      refine (hH p).trans ((and_congr_right fun _ =>
-        af_read_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans ?_)
-      exact ⟨And.right,fun h => ⟨(words p).mpr
+      exact (hH p).trans ⟨And.right,fun h => ⟨(words p).mpr
         (h.elim fun n ⟨hn,s,hs,c,_⟩ => ⟨n,hn,s,hs,c⟩),h⟩⟩
     have read n s : Rd_entry_d n s H ↔
         M.mem n ω ∧ M.mem s L ∧ Fn0_d n X s ∧ M.MemberSubset s f := by

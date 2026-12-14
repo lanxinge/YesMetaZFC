@@ -20,13 +20,13 @@ set_predicate Ts_rebound_d / ts_rebound_m (ω n b z U N E D t σ:7) in M using h
     ∀ C' ∈ E, ts_column_sat_l(ω, n, ξ, τ, m, N, w, b, C', σ) →
     ∀ q ∈ D, ∀ q' ∈ D, kpair0_sat_l(q, z, C) → kpair0_sat_l(q', z, C') → (q ∈ t ↔ q' ∈ t)⟫
 
-@[simp] theorem ts_rebound_closed_l {d} (ω n b z U N E D t : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ ts_rebound_closed_l {d} (ω n b z U N E D t : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hz : z.freeSupport = [])
     (hU : U.freeSupport = []) (hN : N.freeSupport = []) (hE : E.freeSupport = []) (hD : D.freeSupport = [])
     (ht : t.freeSupport = []) (hσ : ∀ i, (σ i).freeSupport = []) : (ts_rebound_m ω n b z U N E D t σ).FreeClosed := by
   simp -implicitDefEqProofs [ts_rebound_m, Definitional.Formula.FreeClosed, hw, hn, hb, hz, hU, hN, hE, hD, ht, hσ]
 
-theorem ts_rebound_delta_l {d} (ω n b z U N E D t : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_rebound_delta_l .. (ω n b z U N E D t σ) :
     (ts_rebound_m ω n b z U N E D t σ).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
     (.imp (.conj (KP.limit0_delta_l ..) (.conj (KP.limit0_delta_l ..) (.conj (KP.limit0_delta_l ..) (.conj (.mem ..) (.mem ..)))))
@@ -36,14 +36,14 @@ theorem ts_rebound_delta_l {d} (ω n b z U N E D t : Term d) (σ : Fin 7 → Ter
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ts_program_d.rebound_l {ω n b a z η Y c R s δ U N E D t : M.Domain}
-    (hω : M.IsOmega ω) {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
+theoremₛ Ts_program_d.rebound_l {ω n b a z η Y c R s δ U N E D t}
+    (hω : M.IsOmega ω) {σ} (prog : Ts_program_d hZF ω n b σ a z)
     (hY : V_d I η Y) (model : Smem_d I c Y R) (type : Tt_realized_d I ω c Y R n s δ U D t)
     (names : Tn_names_d n U N) (hωU : M.mem ω U) (hωsub : M.MemberSubset ω U) : Ts_rebound_d ω n b z U N E D t σ := by
   intro κ hκU ξ hξU τ hτU m hm w hw ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C _ col C' _ col' q _ q' _ pair pair'
   obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
-  obtain_dep ⟨p, hp⟩ := KP.exists_pair (ZF.modelsKP hZF) τ τ
-  obtain_dep ⟨V, hV⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B p
+  obtainₛ p, hp := ⟪{τ, τ}⟫
+  obtainₛ V, hV := ⟪B ∪ p⟫
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ :=
     (hV x).trans (or_congr Iff.rfl ((hp x).trans ⟨fun h => h.elim id id, Or.inl⟩))
   obtain_dep ⟨Q, pool⟩ := tt_pool_exists_l I hZF hω m V
@@ -65,7 +65,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
+theoremₛ Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D'}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
     (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (theory : Sc_theory_d I ω Y S) (hnω : M.mem n ω)
@@ -108,7 +108,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M.Domain}
+theoremₛ Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j) (hωX : M.mem ω X)
     {σ : Fin 7 → M.Domain} (hnω : M.mem n ω) (hb : M.mem b ω) (hz : M.mem z ω) (hσ : ∀ i, M.mem (σ i) ω)
@@ -136,13 +136,10 @@ theorem Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M.Do
     exact eq ▸ Iff.rfl
   exact (read U N E D t).symm.trans (tr.trans (read U' N' E' D' t'))
 
-theorem Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' η A c₀ R₀ r δ
-    κ ξ τ m V w : M.Domain} {σ : Fin 7 → M.Domain}
-    (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
-    (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (hj : Smap_d I ω c d X Y j) (theory : Sc_theory_d I ω Y S)
+theoremₛ Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' η A c₀ R₀ r δ κ ξ τ m V w} {σ}
+    (hω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX hY hm hn hj) (theory : Sc_theory_d I ω Y S)
     (prog : Ts_program_d hZF ω n b σ a z) (hUX : M.mem U X)
-    (hU : Rd_entry_d U U' j) (hD : Rd_entry_d D D' j) (ht : Rd_entry_d t t' j)
+    (hU : Rd_entry_d U U' j) (hD ht)
     (hA : V_d I η A) (model : Smem_d I c₀ A R₀) (type : Tt_realized_d I ω c₀ A R₀ n r δ U D t)
     (hωU : M.mem ω U) (nat : M.MemberSubset ω U)
     (hκ : M.IsLimitOrdinal κ) (hξ : M.IsLimitOrdinal ξ) (hτ : M.IsLimitOrdinal τ)

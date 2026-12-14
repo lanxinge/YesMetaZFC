@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Basic
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Names
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 添加量名称参数化的坐标后继实例
 
@@ -20,7 +20,7 @@ set_predicate Row_cohen_d / row_cohen_m (α B R e κ D V) in M using I :=
 
 
 /-- 唯一性同时消去名称见证差异与具体二步条件表示差异。 -/
-theorem row_cohen_unique_l (hZF : M.Models ZF) {α B R e κ D V D' V'}
+theoremₛ row_cohen_unique_l (hZF : M.Models ZF) {α B R e κ D V D' V'}
     (O : Cond_order_d M B R B) (hκ : Name_d M B κ)
     (h : Row_cohen_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R e κ D V)
     (h' : Row_cohen_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R e κ D' V') :
@@ -34,9 +34,9 @@ theorem row_cohen_unique_l (hZF : M.Models ZF) {α B R e κ D V D' V'}
   balance [row_next_unique_l, hZF.1]
 
 /-- 任意已有坐标阶段都可实际添加指定名称数量的 Cohen 实数后继，保留两类支撑。 -/
-theorem row_cohen_successor_l (hZF : M.Models ZF)
-    {α β B R e κ : M.Domain} (h : Row_stage_d M α B R e) (hβ : M.SuccessorOf β α)
-    (hκ : Name_d M B κ) : ∃ D V G, Row_stage_d M β D V e ∧
+theoremₛ row_cohen_successor_l (hZF)
+    {α β B R e κ} (h : Row_stage_d M α B R e) (hβ : M.SuccessorOf β α)
+    (hκ) : ∃ D V G, Row_stage_d M β D V e ∧
         Row_cohen_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R e κ D V ∧
         Reg_embed_d M B R B D V D G ∧
         (∀ p q, Entry_d M p q G ↔ M.mem p B ∧ q = p) ∧

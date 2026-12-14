@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两次加强有相同高度和参数时，原见证坍塌成同一条历史。
     共同末箭头和末载体仍属于两边的加强模型，末理想在两侧各自有精确迹。 -/
-theorem co_strength_history_common_l {ω Ω z p q r : M.Domain}
+theoremₛ co_strength_history_common_l {ω Ω z p q r}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
     (R : Co_pmax_condition_d Z ω Ω z r) (pq : Co_pmax_lt_d Z P Q) (pr : Co_pmax_lt_d Z P R)

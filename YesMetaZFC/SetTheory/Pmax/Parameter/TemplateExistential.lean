@@ -15,7 +15,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 使用模型自己的幂集和分离回收母背景的全部有限词。有限图闭包保证没有遗漏。 -/
-theorem kq_fseq_native_l {X c R ω Q : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ kq_fseq_native_l {X c R ω Q} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
     (power : ∀ A, ∃ P, (smdl_structure_l I (R := R) src.1.2.1).IsPowerSetOf P A)
     (alg : Sc_algebra_d X) (hw : M.IsOmega ω) (wX : M.mem ω X) (qX : M.mem Q X) :
@@ -51,11 +51,11 @@ private set_predicate Kq_zip0_d / kq_zip0_m (n X P Q s v b) in M :=
   ⟪∀ i ∈ n, ∀ p ∈ Q, rd_entry0_sat_l(i,p,b) ↔ ∃ x ∈ X, ∃ y ∈ P,
     rd_entry0_sat_l(i,x,s) ∧ rd_entry0_sat_l(i,y,v) ∧ kpair0_sat_l(p,x,y)⟫
 
-private theorem kq_zip0_delta_l {d} (n X P Q s v b : Term d) : (kq_zip0_m n X P Q s v b).IsDelta0 :=
+private theoremₛ kq_zip0_delta_l {d} (n X P Q s v b : Term d) : (kq_zip0_m n X P Q s v b).IsDelta0 :=
   .forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))))))
 
-private theorem kq_zip0_iff_l {n X P Q s v b : M.Domain} (pair : M.IsCartesianProduct I Q X P)
+private theoremₛ kq_zip0_iff_l {n X P Q s v b} (pair : M.IsCartesianProduct I Q X P)
     (fs : Fn0_d n X s) (fv : Fn0_d n P v) (fb : Fn0_d n Q b) :
     Kq_zip0_d n X P Q s v b ↔ Td_zip_d s v b := by
   constructor
@@ -78,7 +78,7 @@ private set_predicate Kq_pull_node_d / kq_pull_node_m (ω P Q K H g T b) in M :=
     Fn0_d(n,ω,s) ∧ Fn0_d(n,ω,t) ∧ Fn0_d(n,P,v) ∧ Fn0_d(n,Q,b) ∧ Fn0_d(n,Q,w) ∧
     rd_entry0_sat_l(s,t,g) ∧ Kq_zip0_d(n,ω,P,Q,s,v,b) ∧ Kq_zip0_d(n,ω,P,Q,t,v,w)⟫
 
-private theorem kq_pull_node_delta_l {d} (ω P Q K H g T b : Term d) :
+private theoremₛ kq_pull_node_delta_l {d} (ω P Q K H g T b : Term d) :
     (kq_pull_node_m ω P Q K H g T b).IsDelta0 := by
   refine .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ ?_))))
   exact .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..)
@@ -86,12 +86,9 @@ private theorem kq_pull_node_delta_l {d} (ω P Q K H g T b : Term d) :
       (.conj (kq_zip0_delta_l ..) (kq_zip0_delta_l ..)))))))
 
 /-- 在同一个模型中分离出拉回树。有限词图及节点的逐位配对在母背景中保持原值。 -/
-theorem kq_pullback_native_l {X c R ω P Q K g T : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (power : ∀ A, ∃ P, (smdl_structure_l I (R := R) src.1.2.1).IsPowerSetOf P A)
-    (alg : Sc_algebra_d X) (hw : M.IsOmega ω) (wX : M.mem ω X)
-    (pX : M.mem P X) (qX : M.mem Q X) (kX : M.mem K X) (gX : M.mem g X) (tX : M.mem T X)
+theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
+    (src tr sep power alg hw wX)
+    (pX : M.mem P X) (qX) (kX : M.mem K X) (gX : M.mem g X) (tX : M.mem T X)
     (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω ω K)
     (map : Pf_map_d I ω K g) (tree : ∃ F, Fseq_space_d I ω Q F ∧ Tree_d F T) :
     ∃ F U, Fseq_space_d I ω Q F ∧ M.mem U X ∧ Tree_d F U ∧ Tp_prefix_pull_d ω P Q F g T U := by
@@ -147,7 +144,7 @@ private set_predicate Kq_left_entry_d / kq_left_entry_m (ω P Q q e) in M :=
     rd_entry0_sat_l(i,p,q) ∧ kpair0_sat_l(p,a,b)⟫
 
 /-- 绑定值是实际分支的首坐标图，由工作模型在 ω×ω 内直接分离。 -/
-private theorem kq_left_real_l {X c R ω P Q L q : M.Domain}
+private theoremₛ kq_left_real_l {X c R ω P Q L q}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
     (wX : M.mem ω X) (pX : M.mem P X) (qX : M.mem Q X) (lX : M.mem L X) (bX : M.mem q X)
@@ -188,18 +185,17 @@ private theorem kq_left_real_l {X c R ω P Q L q : M.Domain}
   exact ⟨x,eq ▸ yX,proj⟩
 
 /-- 对实际子树，没有约束绑定值必须预先属于工作模型。整树回收提供其中真正的见证实数。 -/
-theorem kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
+theoremₛ kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T}
+    (src tr sep)
     (power : ∀ A, ∃ P, (smdl_structure_l I (R := R) src.1.2.1).IsPowerSetOf P A) (alg : Sc_algebra_d X)
     (rank : (smdl_structure_l I (R := R) src.1.2.1).SatisfiesSentence mh_branch_rank_s)
     (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x o) (ow : M.mem o ω) (aw : M.mem a ω)
-    (wX : M.mem ω X) (cX : M.mem C X) (lX : M.mem L X) (jX : M.mem J X) (sX : M.mem s X)
-    (pX : M.mem P X) (qX : M.mem Q X) (tX : M.mem T X)
+    (wX) (cX : M.mem C X) (lX) (jX : M.mem J X) (sX : M.mem s X)
+    (pX qX) (tX : M.mem T X)
     (ba : Baire_d I ω B) (fs : Fn0_d a C s) (reals : ∀ r, M.mem r C → Fn0_d ω ω r)
-    (prod : M.IsCartesianProduct I L ω ω)
+    (prod)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
-    (pair : M.IsCartesianProduct I Q ω P) (space : Fseq_space_d I ω Q F) (tree : Tree_d F T)
+    (pair) (space : Fseq_space_d I ω Q F) (tree : Tree_d F T)
     (has : ∃ x t z, M.mem x B ∧ Cons_d I o x s t ∧ Rs_pack_d I ω t z ∧ Tp_projection_d I ω ω Q F T z) :
     ∃ x, M.mem x X ∧ M.mem x B ∧ ∃ b t z, M.SuccessorOf b a ∧ M.IsSetFunctionFromTo I t b B ∧
       Cons_d I o x s t ∧ Rs_pack_d I ω t z ∧ Tp_projection_d I ω ω Q F T z := by
@@ -223,17 +219,11 @@ theorem kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T : M.Domain}
       (eval y t u yB cons pack)).mp ⟨r,fr,rU,left⟩⟩
 
 /-- 准备档案给出的原生理论足以在同一模型内回收相邻量词模板的见证。 -/
-theorem kq_witness_native_l {X c R ω B C L J A P Q F T W G S : M.Domain} {n : Nat}
-    {φ : Rt_form_m (n + 1)}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ kq_witness_native_l {X c R ω B C L J A P Q F T W G S} {n}
+    {φ}
+    (src tr) (wf : WellFounded M.mem) (hw)
     (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d)
-    (rank : (smdl_structure_l I (R := R) src.1.2.1).SatisfiesSentence mh_branch_rank_s)
-    (wX : M.mem ω X) (cX : M.mem C X) (lX : M.mem L X) (jX : M.mem J X)
-    (pX : M.mem P X) (qX : M.mem Q X) (tX : M.mem T X)
-    (prod : M.IsCartesianProduct I L ω ω)
-    (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
-    (pair : M.IsCartesianProduct I Q ω P) (space : Fseq_space_d I ω Q F) (tree : Tree_d F T)
-    (ba : Baire_d I ω B) (reals : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x))
+    (rank wX cX lX jX pX qX tX prod table pair space tree ba) (reals : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x))
     (repr : Kq_template_d I ω A B W G S φ)
     (same : ∀ x, Tp_projection_d I ω ω Q F T x ↔ Tp_projection_d I ω ω W G S x)
     (v : Fin n → M.Domain) (vX : ∀ i, M.mem (v i) X) (vB : ∀ i, M.mem (v i) B)

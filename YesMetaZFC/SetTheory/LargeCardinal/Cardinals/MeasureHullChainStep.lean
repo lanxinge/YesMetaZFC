@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullStep
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullChainUnion
 import YesMetaZFC.SetTheory.Card.SmallUnion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 真实测度扩壳后继的内部选择图
 
@@ -38,7 +38,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原测度扩壳在全部好壳上产生真正增长后继，并被收集成一张实际选择图。 -/
-theorem mc_choice_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B P : M.Domain}
+theoremₛ mc_choice_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B P}
     (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
     (hωχ : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)

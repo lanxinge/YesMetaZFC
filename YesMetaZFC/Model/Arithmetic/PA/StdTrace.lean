@@ -13,7 +13,7 @@ noncomputable def read_d (β : OpenFormula signature_m [.num,.num]) (i a : num_l
   β.satisfies ((Env.empty.pushFree a).pushFree i)
 
 /-- 若读回公式能实现每个标准有限模式，则它能用一个数记录任何带参数公式的标准迹。 -/
-theorem code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     (non : ∃ b : num_l A, ¬ Numeral.Std_d b) (β : OpenFormula signature_m [.num,.num])
     (finite : ∀ (P : Nat → Prop) n, ∃ a : num_l A, ∀ i < n, read_d β (N i) a ↔ P i)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :

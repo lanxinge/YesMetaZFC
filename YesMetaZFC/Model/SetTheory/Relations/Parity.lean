@@ -20,7 +20,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rr_realize_delta_l {Γ Y S k : M.Domain} (hΓ : M.TransitiveSet Γ)
+theoremₛ rr_realize_delta_l {Γ Y S k} (hΓ : M.TransitiveSet Γ)
     (nx : Nonempty {x // M.mem x Γ}) (ny : ∃ y, M.mem y Y)
     (fk : M.IsSetInjectionFromTo I k Γ Y)
     (pred : ∀ x a, M.PairMember I x a k → ∀ b,
@@ -46,11 +46,9 @@ theorem rr_realize_delta_l {Γ Y S k : M.Domain} (hΓ : M.TransitiveSet Γ)
   exact Formula.closed_env_l φ closed (funext fun i =>
     Subtype.ext (fk.1.1.2 _ _ _ (hf (ρ.bound i)).2 (params i)))
 
-theorem rr_realize_function_l (hM : Extensional M) {Γ Y S k D E t : M.Domain}
-    (hΓ : M.TransitiveSet Γ) (ny : ∃ y, M.mem y Y) (ext : Rf_ext_d I Y S)
-    (fk : M.IsSetInjectionFromTo I k Γ Y)
-    (pred : ∀ x a, M.PairMember I x a k → ∀ b,
-      M.PairMember I b a S ↔ ∃ y, M.mem y x ∧ M.PairMember I y b k)
+theoremₛ rr_realize_function_l (hM : Extensional M) {Γ Y S k D E t}
+    (hΓ ny) (ext : Rf_ext_d I Y S)
+    (fk pred)
     (d e p : (smdl_structure_l I (R := S) ny).Domain)
     (hD : M.PairMember I D d.val k) (hE : M.PairMember I E e.val k) (ht : M.PairMember I t p.val k)
     (ft : Fn0_d E D t) : Fn0_d e d p ∧ ∀ s r x y,
@@ -102,7 +100,7 @@ variable (hKP : M.Models KP) in
 set_predicate Rr_small_check_d / rr_small_m (H) bound in M using hKP :=
   ⟪∀ a ∈ H, Sc_small_check_d(a)⟫
 
-theorem rr_closed_native_l {Y S} (ny : ∃ y, M.mem y Y) (H : (smdl_structure_l I (R := S) ny).Domain) :
+theoremₛ rr_closed_native_l {Y S} (ny : ∃ y, M.mem y Y) (H : (smdl_structure_l I (R := S) ny).Domain) :
     Formula.satisfies (⟨fun _ => H, fun _ => H⟩ : Env (smdl_structure_l I (R := S) ny) 1) rr_closed_m ↔
       Rr_closed_d I Y S H.val := by
   simp only [rr_closed_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
@@ -110,14 +108,14 @@ theorem rr_closed_native_l {Y S} (ny : ∃ y, M.mem y Y) (H : (smdl_structure_l 
   exact ⟨fun h a b ha hb haH sub => h ⟨a, ha⟩ haH ⟨b, hb⟩ (fun x => sub x.val x.property),
     fun h a ha b sub => h a.val b.val a.property b.property ha (fun x hx => sub ⟨x, hx⟩)⟩
 
-theorem rr_small_native_l {Y S} (ny : ∃ y, M.mem y Y) (H : (smdl_structure_l I (R := S) ny).Domain) :
+theoremₛ rr_small_native_l .. (ny H) :
     Formula.satisfies (⟨fun _ => H, fun _ => H⟩ : Env (smdl_structure_l I (R := S) ny) 1) rr_small_m ↔
       Rr_small_d I Y S H.val := by
   rw [rr_small_m, Formula.satisfies_forallMem_iff]
   exact ⟨fun h a ha haH => ⟨ha, h ⟨a, ha⟩ haH⟩,
     fun h a ha => (h a.val a.property ha).elim fun _ valid => valid⟩
 
-theorem Smap_d.rr_closed_l (hZF : M.Models ZF) {ω c Y S o C W j H H' : M.Domain}
+theoremₛ Smap_d.rr_closed_l (hZF : M.Models ZF) {ω c Y S o C W j H H'}
     (hω : M.IsOmega ω) (my : Smdl_d I c Y S) (mc : Smdl_d I o C W)
     (hj : Smap_d I ω c o Y C j) (hH : M.PairMember I H H' j) :
     Rr_closed_d I Y S H ↔ Rr_closed_d I C W H' := by
@@ -128,9 +126,8 @@ theorem Smap_d.rr_closed_l (hZF : M.Models ZF) {ω c Y S o C W j H H' : M.Domain
       (by simp -implicitDefEqProofs [rr_closed_m, Formula.forallMem, Definitional.Formula.FreeClosed])
       ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => b, fun _ => b⟩ (fun _ => hH)).trans (rr_closed_native_l I mc.2.1 b))
 
-theorem Smap_d.rr_small_l (hZF : M.Models ZF) {ω c Y S o C W j H H' : M.Domain}
-    (hω : M.IsOmega ω) (my : Smdl_d I c Y S) (mc : Smdl_d I o C W)
-    (hj : Smap_d I ω c o Y C j) (hH : M.PairMember I H H' j) :
+theoremₛ Smap_d.rr_small_l (hZF) ..
+    (hω my mc hj hH) :
     Rr_small_d I Y S H ↔ Rr_small_d I C W H' := by
   let a : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨H, hj.1.1.input_mem_of_pairMember hH⟩
   let b : (smdl_structure_l I (R := W) mc.2.1).Domain := ⟨H', hj.1.1.output_mem_of_pairMember hH⟩
@@ -167,14 +164,14 @@ set_predicate rr_layer_native_d / rr_layer_m (Γ Y S H k) in M using I satisfies
       ∀ w, Formula.satisfies_orderedPairMem_iff(w, z, S) ↔
         ∃ y ∈ x, Formula.satisfies_orderedPairMem_iff(y, w, k))⟫
 
-theorem rr_layer_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Γ Y S H k : Term d) :
+theoremₛ rr_layer_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Γ Y S H k : Term d) :
     Formula.satisfies ρ (rr_layer_m Γ Y S H k) ↔
       Rr_layer_d I (Γ.eval ρ) (Y.eval ρ) (S.eval ρ) (H.eval ρ) (k.eval ρ) := by
   rw [rr_layer_read_l I hE]
   exact ⟨fun ⟨t,h,f,i,p⟩ => ⟨t,h,f,i,p⟩, fun h => ⟨h.transitive,h.member,h.injection,h.image,h.predecessors⟩⟩
 
 /-- 完整前驱解释把任意背景序数读成原关系中的有界序数公式。 -/
-theorem Rr_layer_d.ordinal_l (hE : Extensional M) {Γ Y R H k : M.Domain}
+theoremₛ Rr_layer_d.ordinal_l (hE) {Γ Y R H k}
     (hΓ : M.IsOrdinal Γ) (layer : Rr_layer_d I Γ Y R H k) :
     Rr_truth_d I Y R (KP.ord0_m .newest) (fun _ : Fin 1 => H) := by
   let N := smdl_structure_l I (R := R) ⟨H, layer.member⟩
@@ -207,11 +204,11 @@ theorem Rr_layer_d.ordinal_l (hE : Extensional M) {Γ Y R H k : M.Domain}
   exact ⟨trans, members, compare⟩
 
 /-- 用实际限制图实现任意传递子层；新层的成员方程就是原前驱方程。 -/
-theorem Rr_layer_d.restrict_l (hZF : M.Models ZF) {Γ Y S H k B b : M.Domain}
+theoremₛ Rr_layer_d.restrict_l (hZF : M.Models ZF) {Γ Y S H k B b}
     (h : Rr_layer_d I Γ Y S H k) (trans : M.TransitiveSet B) (image : M.PairMember I B b k) :
     ∃ t, Rr_layer_d I B Y S b t ∧ M.IsRestrictionOf I t k B := by
   have inside := h.transitive B (h.injection.1.input_mem_of_pairMember image)
-  obtain_dep ⟨t, ht⟩ := ZF.exists_restriction hZF I k B
+  obtainₛ t, ht := ⟪k ↾ B⟫ using I
   refine ⟨t, ⟨trans, h.injection.1.output_mem_of_pairMember image,
     ⟨ht.isSetFunctionFromTo h.injection.1 inside, fun x y z hx hy =>
       h.injection.2 x y z ((ht.2 x z).mp hx).2 ((ht.2 y z).mp hy).2⟩, ?_, ?_⟩, ht⟩
@@ -230,7 +227,7 @@ variable (hKP : M.Models KP)
 local_alias "Kp" => kp_pair_l hKP
 
 /-- 完整前驱图搬运同一个传递层；复合的中间值仍是原对象码。 -/
-theorem Rr_layer_d.image_l {Γ X R H z D Y S t K : M.Domain}
+theoremₛ Rr_layer_d.image_l {Γ X R H z D Y S t K}
     (h : Rr_layer_d Kp Γ X R H z) (ft : M.IsSetInjectionFromTo Kp t D Y)
     (inside : ∀ a x, M.PairMember Kp a x z → M.mem x D)
     (pred : ∀ x y, M.PairMember Kp x y t → ∀ v,
@@ -281,18 +278,13 @@ theorem Rr_layer_d.image_l {Γ X R H z D Y S t K : M.Domain}
 end Image
 
 /-- 原隶属模型的实际低层以恒等限制图实现，作为生产调用的初始实例。 -/
-theorem rr_layer_mem_l (hZF : M.Models ZF) {c Y S Γ : M.Domain} (model : Smem_d I c Y S)
+theoremₛ rr_layer_mem_l (hZF) {c Y S Γ} (model : Smem_d I c Y S)
     (hY : M.TransitiveSet Y) (hΓ : M.mem Γ Y) (trans : M.TransitiveSet Γ) :
     ∃ k, Rr_layer_d I Γ Y S Γ k ∧ ∀ x y, M.PairMember I x y k ↔ M.mem x Γ ∧ x = y := by
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Γ⟩
-  have read x y : φ.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨k, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := Γ) (target := Y) (fun x _ => ⟨x, (read x x).mpr rfl⟩)
-    (fun x _ y z hy hz => ((read x y).mp hy).symm.trans ((read x z).mp hz))
-    (fun x y hx hy => (read x y).mp hy ▸ hY Γ hΓ x hx)
+  obtainₛ k, fn, spec := ⟪x ∈ Γ ↦ y ∈ Y | x = y⟫ using I
+  case bound => exact fun x y hx hy => hy ▸ hY Γ hΓ x hx
   have graph x y : M.PairMember I x y k ↔ M.mem x Γ ∧ x = y :=
-    (spec x y).trans (and_congr Iff.rfl (read x y))
+    spec x y
   refine ⟨k, ⟨trans, hΓ, ⟨fn, fun x y z hx hy => ((graph x z).mp hx).2.trans ((graph y z).mp hy).2.symm⟩, ?_, ?_⟩, graph⟩
   · intro z
     apply (model.2 z Γ).trans
@@ -305,7 +297,7 @@ theorem rr_layer_mem_l (hZF : M.Models ZF) {c Y S Γ : M.Domain} (model : Smem_d
       fun ⟨y, hy, hw⟩ => ((graph y w).mp hw).2 ▸ ⟨by balance [hY, trans] , hY Γ hΓ x hx, hy⟩⟩
 
 /-- 全量词相对化与低层原真值等价；前驱满性同时处理两个定义原子。 -/
-theorem Rr_layer_d.relative_l {Γ Y S H k : M.Domain} (h : Rr_layer_d I Γ Y S H k)
+theoremₛ Rr_layer_d.relative_l .. (h)
     (nc : Nonempty {x // M.mem x Γ}) {n d} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env (rt_model_l Γ nc) n) (η : Env (smdl_structure_l I (R := S) ⟨H, h.member⟩) d)
     (T : Term d) (a : Fin n → Term d) (hT : (T.eval η).val = H)
@@ -406,7 +398,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rf_full_overlap_l {X R D E N S f g : M.Domain}
+theoremₛ rf_full_overlap_l {X R D E N S f g}
     (wf : Wf_rel_d X R) (sub : M.MemberSubset D X)
     (ff : M.IsSetFunctionFromTo I f D N) (fg : M.IsSetFunctionFromTo I g E N)
     (downD : ∀ x y, M.mem x D → Rd_entry_d y x R → M.mem y D)
@@ -418,22 +410,7 @@ theorem rf_full_overlap_l {X R D E N S f g : M.Domain}
     (ext : Rf_ext_d I N S) :
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d x z g → y = z := by
   classical
-  let ρ : Env M 3 := ⟨fun i => [N,f,g].get i,fun _ => X⟩
-  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪
-    ∃ y ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ∃ z ∈ ⌜(.bound 1 : Term 4)⌝ₛ,
-      ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,y,⌜(.bound 2 : Term 4)⌝ₛ) ∧
-      ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,z,⌜(.bound 3 : Term 4)⌝ₛ) ∧ ¬ y = z⟫ }
-  have read x : φ.denote ρ x ↔ ∃ y z, M.mem y N ∧ M.mem z N ∧
-      Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ y ≠ z := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
-    change (∃ y, M.mem y N ∧ ∃ z, M.mem z N ∧ Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ y ≠ z) ↔ _
-    exact ⟨fun ⟨y,hy,z,hz,a,b,c⟩ => ⟨y,z,hy,hz,a,b,c⟩,
-      fun ⟨y,z,hy,hz,a,b,c⟩ => ⟨y,hy,z,hz,a,b,c⟩⟩
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d hZF φ ρ X
-  have bad x : M.mem x B ↔ M.mem x X ∧ ∃ y z, M.mem y N ∧ M.mem z N ∧
-      Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ y ≠ z := (sep x).trans (and_congr_right fun _ => read x)
+  obtainₛ B, bad := ⟪x ∈ X | ∃ y z, y ∈ N ∧ z ∈ N ∧ Rd_entry_d(x, y, f) ∧ Rd_entry_d(x, z, g) ∧ y ≠ z⟫
   intro x y z xy xz
   apply Classical.byContradiction
   intro ne
@@ -474,7 +451,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 /-- 两张完整低层图在同一外延原关系中相同。 -/
-theorem Rr_layer_d.unique_l {Γ X R H V k t : M.Domain}
+theoremₛ Rr_layer_d.unique_l {Γ X R H V k t}
     (a : Rr_layer_d I Γ X R H k) (b : Rr_layer_d I Γ X R V t) (ext : Rf_ext_d I X R) :
     H = V ∧ k = t := by
   let ρ : Env M 3 := ⟨Fin.cases k (Fin.cases t (fun _ => X)), fun _ => Γ⟩
@@ -519,7 +496,7 @@ theorem Rr_layer_d.unique_l {Γ X R H V k t : M.Domain}
   exact ⟨ext H a.member V b.member (fun x _ => (a.image x).trans (b.image x).symm), rfl⟩
 
 /-- 在真实传递隶属表示中，完整低层图的每个值都是原对象本身。 -/
-theorem Rr_layer_d.mem_l {Γ c X R H k : M.Domain} (a : Rr_layer_d I Γ X R H k)
+theoremₛ Rr_layer_d.mem_l {Γ c X R H k} (a)
     (trans : M.TransitiveSet X) (model : Smem_d I c X R) :
     H = Γ ∧ ∀ x y, Rd_entry_d x y k ↔ M.mem x Γ ∧ y = x := by
   let ρ : Env M 2 := ⟨Fin.cases k (fun _ => X), fun _ => Γ⟩
@@ -573,7 +550,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 后继方程只读取完整前驱及两侧外延性。 -/
-theorem Rr_layer_d.successor_l (hM : Extensional M) {Γ Y R w z n m : M.Domain}
+theoremₛ Rr_layer_d.successor_l (hM : Extensional M) {Γ Y R w z n m}
     (layer : Rr_layer_d I Γ Y R w z)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨w, layer.member⟩))
     (a b : (smdl_structure_l I (R := R) ⟨w, layer.member⟩).Domain)
@@ -597,7 +574,7 @@ theorem Rr_layer_d.successor_l (hM : Extensional M) {Γ Y R w z n m : M.Domain}
       exact ⟨n, step.predecessor_mem, hna⟩
 
 /-- 对背景全部内部自然数归纳，坐标满像在任意归纳集内。 -/
-theorem Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z} (hω : M.IsOmega ω)
     (layer : Rr_layer_d I ω Y R w z)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨w, layer.member⟩)) :
     (smdl_structure_l I (R := R) ⟨w, layer.member⟩).IsOmega ⟨w, layer.member⟩ := by
@@ -651,8 +628,8 @@ theorem Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z : M.Domain} (hω : M.
   exact (read n).mp (all n hn) x.val x.property hnx
 
 /-- 实际自然数层确定原地模型 ω 的像，不把对象码等同于背景 ω。 -/
-theorem Smap_d.omega_chart_l (hZF : M.Models ZF) {ω c X R d Y S q w z : M.Domain}
-    (hω : M.IsOmega ω) (ht : M.TransitiveSet X) (hm : Smem_d I c X R)
+theoremₛ Smap_d.omega_chart_l (hZF : M.Models ZF) {ω c X R d Y S q w z}
+    (hω) (ht : M.TransitiveSet X) (hm : Smem_d I c X R)
     (hn : Smdl_d I d Y S) (ext : Extensional (smdl_structure_l I (R := S) hn.2.1))
     (hq : Smap_d I ω c d X Y q) (hw : M.mem ω X) (numbers : Rr_layer_d I ω Y S w z) :
     M.PairMember I ω w q := by
@@ -674,7 +651,7 @@ theorem Smap_d.omega_chart_l (hZF : M.Models ZF) {ω c X R d Y S q w z : M.Domai
   exact same ▸ hwv
 
 /-- 完整自然数坐标沿初等子模型回拉；背景内部归纳包含所有非标准长度。 -/
-theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.Domain}
+theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I Ω c d X Y q) (image : M.PairMember I w v q)
     (numbers : Rr_layer_d I Ω Y S v t) (ext : Rf_ext_d I Y S) :
@@ -738,19 +715,20 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
       have eq : b = b' := congrArg Subtype.val
         (next.eq ey (numbers.successor_l I hZF.1 ey ⟨y, hy⟩ ⟨b', hb'⟩ hny hmb step))
       exact ⟨a.val, a.property, (read m a.val).mpr ⟨b', hb', hmb, eq ▸ hab⟩⟩
-  obtain_dep ⟨z, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Ω) (target := X)
-    (fun n hn => (all n hn).elim fun x hx => ⟨x, hx.2⟩)
-    (fun n _ x x' hx hx' => by
-      obtain_dep ⟨y, _, hny, hxy⟩ := (read n x).mp hx
-      obtain_dep ⟨y', _, hny', hx'y'⟩ := (read n x').mp hx'
-      have eq := numbers.injection.1.1.2 n y y' hny hny'
-      exact map.1.2 x x' y hxy (eq.symm ▸ hx'y'))
-    (fun n x _ hx => (read n x).mp hx |>.elim fun _ h => map.1.1.input_mem_of_pairMember h.2.2)
+  obtainₛ z, fn, spec := ⟪n ∈ Ω ↦ x ∈ X | read(n, x)⟫ using I
+  case total => exact fun n hn => (all n hn).imp fun x h => (read n x).mp h.2
+  case unique =>
+    intro n _ x x' hx hx'
+    obtain_dep ⟨y, _, hny, hxy⟩ := hx
+    obtain_dep ⟨y', _, hny', hx'y'⟩ := hx'
+    have eq := numbers.injection.1.1.2 n y y' hny hny'
+    exact map.1.2 x x' y hxy (eq.symm ▸ hx'y')
+  case bound => exact fun n x _ hx => hx |>.elim fun _ h => map.1.1.input_mem_of_pairMember h.2.2
   have graph n x : M.PairMember I n x z ↔ ∃ y, M.PairMember I n y t ∧ M.PairMember I x y q := by
     rw [spec]
-    exact ⟨fun ⟨_, hx⟩ => (read n x).mp hx |>.elim fun y h => ⟨y, h.2⟩,
+    exact ⟨fun ⟨_, hx⟩ => hx |>.elim fun y h => ⟨y, h.2⟩,
       fun ⟨y, hny, hxy⟩ => ⟨numbers.injection.1.input_mem_of_pairMember hny,
-        (read n x).mpr ⟨y, numbers.injection.1.output_mem_of_pairMember hny, hny, hxy⟩⟩⟩
+        ⟨y, numbers.injection.1.output_mem_of_pairMember hny, hny, hxy⟩⟩⟩
   refine ⟨z, ⟨numbers.transitive, hw, ⟨fn, ?_⟩, ?_, ?_⟩, graph⟩
   · intro n m x hnx hmx
     obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
@@ -779,8 +757,8 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
       balance [Iff.mpr, map.relation_l, ((numbers.predecessors n y hny b).mpr ⟨m, hm, hmb⟩)]
 
 /-- 只有在实际传递隶属模型中，完整数字坐标才逐点还原为背景恒等图。 -/
-theorem Rr_layer_d.omega_mem_l (hKP : M.Models KP) {Ω c X R w z : M.Domain}
-    (hΩ : M.IsOmega Ω) (layer : Rr_layer_d I Ω X R w z)
+theoremₛ Rr_layer_d.omega_mem_l (hKP) {Ω c X R w z}
+    (hΩ) (layer : Rr_layer_d I Ω X R w z)
     (trans : M.TransitiveSet X) (model : Smem_d I c X R) :
     w = Ω ∧ ∀ n x, M.PairMember I n x z ↔ M.mem n Ω ∧ x = n := by
   let N := smdl_structure_l I (R := R) model.1.2.1
@@ -834,8 +812,8 @@ theorem Rr_layer_d.omega_mem_l (hKP : M.Models KP) {Ω c X R w z : M.Domain}
     exact ((model.2 x w).mp ((layer.image x).mpr ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩)).2.2
 
 /-- 两张完整自然数坐标图逐点相同；闭包证书可使用实际递归给出的任一张图。 -/
-theorem Rr_layer_d.omega_unique_l (hKP : M.Models KP) {ω X R w v z t : M.Domain}
-    (hω : M.IsOmega ω) (a : Rr_layer_d I ω X R w z) (b : Rr_layer_d I ω X R v t)
+theoremₛ Rr_layer_d.omega_unique_l (hKP) {ω X R w v z t}
+    (hω) (a : Rr_layer_d I ω X R w z) (b : Rr_layer_d I ω X R v t)
     (ext : Rf_ext_d I X R) : w = v ∧ z = t := by
   let N := smdl_structure_l I (R := R) ⟨w, a.member⟩
   have en := ext.native_l I ⟨w, a.member⟩
@@ -887,8 +865,8 @@ theorem Rr_layer_d.omega_unique_l (hKP : M.Models KP) {ω X R w v z t : M.Domain
   exact ⟨ext w a.member v b.member (fun x _ => (a.image x).trans (b.image x).symm), rfl⟩
 
 /-- 初等图保持原生 ω；两张完整数字坐标因此逐点交换。 -/
-theorem Rr_layer_d.omega_map_l (hZF : M.Models ZF) {ω c X R d Y S q w v z t : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
+theoremₛ Rr_layer_d.omega_map_l (hZF) {ω c X R d Y S q w v z t}
+    (hω mx my)
     (map : Smap_d I ω c d X Y q) (ext : Rf_ext_d I X R) (ext' : Rf_ext_d I Y S)
     (source : Rr_layer_d I ω X R w z) (target : Rr_layer_d I ω Y S v t) :
     M.PairMember I w v q ∧
@@ -915,10 +893,10 @@ theorem Rr_layer_d.omega_map_l (hZF : M.Models ZF) {ω c X R d Y S q w v z t : M
   exact target.injection.1.1.2 n y' y hny' hny ▸ hxy
 
 /-- 完整数字坐标在实际传递隶属像中逐点还原为背景自然数。 -/
-theorem Rr_layer_d.omega_image_mem_l (hZF : M.Models ZF) {Ω c X R d Y S q w z : M.Domain}
-    (hΩ : M.IsOmega Ω) (numbers : Rr_layer_d I Ω X R w z) (ext : Rf_ext_d I X R)
-    (mx : Smdl_d I c X R) (my : Smem_d I d Y S) (trans : M.TransitiveSet Y)
-    (map : Smap_d I Ω c d X Y q) : M.PairMember I w Ω q ∧
+theoremₛ Rr_layer_d.omega_image_mem_l (hZF) {Ω c X R d Y S q w z}
+    (hΩ) (numbers : Rr_layer_d I Ω X R w z) (ext : Rf_ext_d I X R)
+    (mx) (my : Smem_d I d Y S) (trans : M.TransitiveSet Y)
+    (map) : M.PairMember I w Ω q ∧
       ∀ n x, M.PairMember I n x z → M.PairMember I x n q := by
   let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 1 :=
     ⟨fun _ => ⟨w, numbers.member⟩, fun _ => ⟨w, numbers.member⟩⟩
@@ -972,7 +950,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rr_layer_d.even_l {Ω X R w z m : M.Domain}
+theoremₛ Rr_layer_d.even_l {Ω X R w z m}
     (layer : Rr_layer_d I Ω X R w z) (hΩ : M.IsOmega Ω)
     (hN : (smdl_structure_l I (R := R) ⟨w,layer.member⟩).Models ZF)
     (hm : M.mem m Ω) (n : (smdl_structure_l I (R := R) ⟨w,layer.member⟩).Domain)

@@ -19,7 +19,7 @@ noncomputable def Witness (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .
   ∃ trace, mem 𝒩 trace (powerset 𝒩 (w 𝒩)) ∧ mem 𝒩 root trace ∧ Closed step trace
 
 /-- 相同根值的轨迹对应只依赖自然数行上的局部对应。 -/
-theorem witness_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ witness_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (step : FormulaTemplate.Binary) (root : 𝒩.Carrier .set)
     (hStep : ∀ row, mem 𝒩 row (w 𝒩) → ∀ trace,
       step.body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
@@ -32,7 +32,7 @@ theorem witness_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (.fvar .here) rfl (fun trace _ row _ hRow => hStep row hRow trace)
   simpa only [condition_satisfies] using! h
 
-theorem union_exists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ union_exists (h𝒩)
     (left right : 𝒩.Carrier .set) :
     ∃ joined, ∀ row, mem 𝒩 row joined ↔ mem 𝒩 row left ∨ mem 𝒩 row right := by
   obtain ⟨family, hFamily⟩ := PureModel.pair (PureZFCModels.reduct_models h𝒩) left right
@@ -51,7 +51,7 @@ theorem union_exists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · exact ⟨left, (hFamily left).mpr (Or.inl rfl), h⟩
     · exact ⟨right, (hFamily right).mpr (Or.inr rfl), h⟩
 
-theorem insert_exists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ insert_exists (h𝒩)
     (row trace : 𝒩.Carrier .set) :
     ∃ extended, ∀ point, mem 𝒩 point extended ↔ point = row ∨ mem 𝒩 point trace := by
   obtain ⟨singleton, hSingleton⟩ := PureModel.pair (PureZFCModels.reduct_models h𝒩) row row
@@ -63,8 +63,7 @@ theorem insert_exists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     fun h => h.elim (fun h => Or.inl (Or.inl h)) Or.inr⟩
 
 /-- 合并两份有界闭轨迹，并保留两侧所有行。 -/
-theorem merge (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
+theoremₛ merge (h𝒩 step) (hMono : Monotone (𝒩 := 𝒩) step)
     {left right : 𝒩.Carrier .set}
     (hLeftBound : mem 𝒩 left (powerset 𝒩 (w 𝒩)))
     (hRightBound : mem 𝒩 right (powerset 𝒩 (w 𝒩)))
@@ -81,8 +80,7 @@ theorem merge (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (trace_row_natural h𝒩 hLeftBound) (trace_row_natural h𝒩 hRightBound)
 
 /-- 插入一行，保留自然数界、原轨迹和全部局部检查。 -/
-theorem insert (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
+theoremₛ insert (h𝒩 step hMono)
     {trace row : 𝒩.Carrier .set}
     (hTraceBound : mem 𝒩 trace (powerset 𝒩 (w 𝒩)))
     (hNatural : mem 𝒩 row (w 𝒩)) (hClosed : Closed step trace)
@@ -99,8 +97,7 @@ theorem insert (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · balance [trace_row_natural]
 
 /-- 收集固定语法参数列的轨迹；每份轨迹自身可以外部非有限。 -/
-theorem collect (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
+theoremₛ collect (h𝒩 step hMono)
     (roots : List (𝒩.Carrier .set)) (hRoots : ∀ root ∈ roots, Witness step root) :
     ∃ trace, mem 𝒩 trace (powerset 𝒩 (w 𝒩)) ∧
       (∀ root ∈ roots, mem 𝒩 root trace) ∧ Closed step trace := by

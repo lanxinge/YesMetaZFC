@@ -11,18 +11,14 @@ local_alias "I" => kp_pair_l K
 
 /-- 初段像等于原末腿的序数像时，规范序型恰为原阶段的序数高度。
     实际坍塌图由原末腿反向限制而成。 -/
-private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
+private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
     (hw : M.IsOmega ω) (trY : M.TransitiveSet Y) (trW : M.TransitiveSet W)
     (row : Smem_d I d Y S) (last : Smem_d I b W V) (map : Smap_d I ω d b Y W f)
     (oβ : M.IsOrdinal β) (βW : ∀ y, M.mem y β ↔ M.mem y W ∧ M.IsOrdinal y)
     (align : ∀ y, M.mem y β →
       ((∃ x, M.mem x i ∧ Rd_entry_d x y p) ↔ ∃ x, Rd_entry_d x y f)) :
     ∃ θ, (∀ x, M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x) ∧ Cl_otp_d i β p θ := by
-  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Y⟩
-  obtain ⟨θ,cut⟩ := KP.separation_exists_d K φ ρ Y
-  have height x : M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x :=
-    (cut x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l K ..)
+  obtainₛ θ, height := ⟪x ∈ Y | Ord(x)⟫ via₀ K
   have trans : M.TransitiveSet θ := fun x xθ y yx =>
     (height y).mpr ⟨trY x ((height x).mp xθ).1 y yx,((height x).mp xθ).2.mem yx⟩
   obtain_dep ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
@@ -57,11 +53,11 @@ private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
   exact_pack ⟨θ,height,A,R,r,slice.1,slice.2.1,slice.2.2.1,iso⟩
 
 /-- 原迭代与满射的共同 club 上，同时得到临界索引固定及规范序型的精确值。 -/
-theorem cl_history_common_club_inside_l
-    {ω z c X R κ J P α T Q G H l b W V j e E L β p : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
+theoremₛ cl_history_common_club_inside_l
+    {ω z c X R κ J P α T Q G H l b W V j e E L β p}
+    (hw) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
     (a : Co_trans_history_d Z ω z c κ J α T Q G H) (hα : M.SuccessorOf α l)
-    (lim : M.IsLimitOrdinal l) (lb : Rd_entry_d l b Q) (trW : M.TransitiveSet W) (last : Smem_d I b W V)
+    (lim : M.IsLimitOrdinal l) (lb : Rd_entry_d l b Q) (trW last)
     (zj : It_map_d G z l j) (κl : Rd_entry_d κ l j) (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
     (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
     (wE : M.mem W E) (jE : M.mem j E) (ωE : M.mem ω E) (lE : M.mem l E) (pE : M.mem p E)
@@ -70,7 +66,7 @@ theorem cl_history_common_club_inside_l
       It_map_d G i l f → M.mem Y E ∧ M.mem f E)
     (count : ∀ i d Y S, M.mem i l → Rd_entry_d i d Q → Smdl_d I d Y S →
       ∃ f, M.mem f E ∧ M.IsSetInjectionFromTo I f Y ω)
-    (βW : ∀ y, M.mem y β ↔ M.mem y W ∧ M.IsOrdinal y) (pf : Fn0_d l β p)
+    (βW) (pf : Fn0_d l β p)
     (onto : ∀ y, M.mem y β → ∃ i, Rd_entry_d i y p) :
     let N := smdl_structure_l I (R := L) srcE.1.2.1
     Sep_schema_d N →

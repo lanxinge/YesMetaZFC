@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Demand.Reply
 import YesMetaZFC.Model.SetTheory.Demand.Untag
 import YesMetaZFC.SetTheory.Descriptive.Tree.HistoryTree
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 双辅助字母域的不交不变量
 
@@ -17,7 +17,7 @@ set_predicate Td_separated_d / td_separated_m (S) in M :=
   ⟪∀ z, td_letter_sat_l[false] (S, z) → ¬ td_letter_sat_l[true] (S, z)⟫
 
 
-theorem Td_separated_d.alphabet_l {S A B : M.Domain}
+theoremₛ Td_separated_d.alphabet_l {S A B}
     (h : Td_separated_d S) (alphabet : Td_alphabet_d S A B) :
     ∀ z, M.mem z A → ¬ M.mem z B :=
   fun z ha hb => h z ((alphabet.1 z).mp ha) ((alphabet.2 z).mp hb)
@@ -26,17 +26,17 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原树先实际重编码；两个标签集合不相交，故最小出现域也不相交。 -/
-theorem Td_tree_d.separate_l {ω A S : M.Domain} (hw : M.IsOmega ω) (tree : Td_tree_d I ω A S) :
+theoremₛ Td_tree_d.separate_l {ω A S} (hw : M.IsOmega ω) (tree : Td_tree_d I ω A S) :
     ∃ e o U V T U' V', e ≠ o ∧ Td_alphabet_d S U V ∧
       Td_tree_d I ω A T ∧ Td_separated_d T ∧ Td_alphabet_d T U' V' ∧
       Nonempty (Td_retag_d hZF ω A S U V e o T U' V') := by
   obtain_dep ⟨U,V,P,Y,F,alphabet,pair,triple,space,old⟩ := tree.space_l hZF hw
-  obtain_dep ⟨e,he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   obtain_dep ⟨o,so,_⟩ := hw.1.2 e (num_mem_l hZF.1 hw (show Num_d 0 e from he))
   have ne : e ≠ o := fun eq => he e (eq.symm ▸ so.predecessor_mem)
   obtain_dep ⟨_,Uc,Vc,cu,cv,disjoint,_⟩ := ZF.tagged_union_exists_d hZF I ne U V
-  obtain_dep ⟨Pc,pairc⟩ := ZF.exists_cartesianProduct hZF I Uc Vc
-  obtain_dep ⟨Yc,triplec⟩ := ZF.exists_cartesianProduct hZF I A Pc
+  obtainₛ Pc, pairc := ⟪Uc × Vc⟫ using I
+  obtainₛ Yc, triplec := ⟪A × Pc⟫ using I
   have decode x (hx : M.mem x Yc) : ∃ y, M.mem y Y ∧ Td_tag_d e o x y := by
     obtain_dep ⟨r,hr,t,ht,xt⟩ := (triplec x).mp hx
     obtain_dep ⟨c,hc,d,hd,td⟩ := (pairc t).mp ht
@@ -56,17 +56,12 @@ theorem Td_tree_d.separate_l {ω A S : M.Domain} (hw : M.IsOmega ω) (tree : Td_
     exact_pack ⟨x,(triplec x).mpr ⟨r,hr,t,(pairc t).mpr
       ⟨c,(cu c).mpr ⟨a,ha,ca⟩,d,(cv d).mpr ⟨b,hb,db⟩,td⟩,xt⟩,
       r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩
-  let ρ : Env M 2 := ⟨fun i => [e,o].get i,fun _ => e⟩
-  let φ : BinarySchema 2 := { code := closedₛ td_tag_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat x y : φ.denote ρ x y ↔ Td_tag_d e o x y := readₛ td_tag_sat_l hZF.1 ..
-  obtain_dep ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := Yc) (target := Y) (fun x hx => (decode x hx).imp fun y hy => (sat x y).mpr hy.2)
-    (fun x _ y z hy hz => (td_tag_unique_l hZF.1 ((sat x y).mp hy) ((sat x z).mp hz)).mp rfl)
-    (fun x y hx xy => by
-      obtain_dep ⟨z,hz,xz⟩ := decode x hx
-      exact ((td_tag_unique_l hZF.1 xz ((sat x y).mp xy)).mp rfl) ▸ hz)
-  have entry x y : Rd_entry_d x y f ↔ M.mem x Yc ∧ Td_tag_d e o x y :=
-    (graph x y).trans (and_congr_right fun _ => sat x y)
+  obtainₛ f, fn, entry := ⟪x ∈ Yc ↦ y ∈ Y | Td_tag_d(e, o, x, y)⟫ using I
+  case unique => exact fun x _ y z hy hz => (td_tag_unique_l hZF.1 hy hz).mp rfl
+  case bound =>
+    intro x y hx xy
+    obtain_dep ⟨z,hz,xz⟩ := decode x hx
+    exact ((td_tag_unique_l hZF.1 xz xy).mp rfl) ▸ hz
   have bij : M.IsSetBijectionFromTo I f Yc Y := ⟨⟨fn,fun x x' y xy x'y =>
     (td_tag_unique_l hZF.1 ((entry x y).mp xy).2 ((entry x' y).mp x'y).2).mpr rfl⟩,
     fun y hy => (encode y hy).imp fun x hx => ⟨hx.1,(entry x y).mpr hx⟩⟩

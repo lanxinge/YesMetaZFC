@@ -11,7 +11,7 @@ private set_predicate Rp_class0_d / rp_class0_m (Q U G f B) in M using (Extensio
   ⟪B ⊆ G ∧ ∀ g ∈ G, g ∈ B ↔ Rp_eq_d(Q,U,f,g)⟫
 
 /-- 类由有界分离给出，KP 收集实际投影及其值域。 -/
-theorem rp_map_kp_l (K : M.Models KP) {D Q U G : M.Domain}
+theoremₛ rp_map_kp_l (K : M.Models KP) {D Q U G}
     (hG : ∀ f, M.mem f G → Fn0_d D Q f) : ∃ p C, Rp_map_d (kp_pair_l K) D Q U G p C := by
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ rp_class0_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
@@ -25,12 +25,8 @@ theorem rp_map_kp_l (K : M.Models KP) {D Q U G : M.Domain}
       ⟨fun h g => ⟨fun hg => ⟨h.1 g hg,(h.2 g (h.1 g hg)).mp hg⟩,fun ⟨hg,eq⟩ => (h.2 g hg).mpr eq⟩,
         fun h => ⟨fun g hg => ((h g).mp hg).1,fun g hg => (h g).trans (and_iff_right hg)⟩⟩
   have total f : ∃ B, Rp_class_d Q U G f B := by
-    let χ : Delta0UnarySchema 3 := {
-      code := closedₛ rp_eq_m (.bound 3) (.bound 2) (.bound 1) .newest
-      delta0 := deltaₛ rp_eq_delta_l ..}
-    let η : Env M 3 := ⟨fun i => [f,U,Q].get i,fun _ => Q⟩
-    obtain_dep ⟨B,cut⟩ := KP.separation_exists_d K χ η G
-    exact ⟨B,fun g => (cut g).trans (and_congr_right fun _ => readₛ rp_eq_sat_l K.1 ..)⟩
+    obtainₛ B, cut := ⟪g ∈ G | Rp_eq_d(Q, U, f, g)⟫ via₀ K
+    exact ⟨B,cut⟩
   obtain_dep ⟨p,graph⟩ := KP.s1_graph_l K ψ ρ G
     (fun f _ => (total f).imp fun B h => (read f B).mpr h)
     (fun f _ B C hb hc => K.1.eq_of_same_members B C (fun g => ((read f B).mp hb g).trans ((read f C).mp hc g).symm))
@@ -61,25 +57,21 @@ private set_predicate Rp_edge0_d / rp_edge0_m (Q U R G p C t) in M using (Extens
     rd_entry0_sat_l(f,B,p) ∧ rd_entry0_sat_l(g,E,p) ∧ Rp_rel0_d(Q,U,R,f,g)⟫
 
 /-- 同一规范类投影上的商关系由有界分离构造。 -/
-theorem rp_model_kp_l (K : M.Models KP) {D Q U G R : M.Domain} (base : FilterZF.Base_d (ℳ := M) D U)
+theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
     (fs : ∀ f, M.mem f G → Fn0_d D Q f) (ne : ∃ f, M.mem f G) :
     ∃ c p C T, Rp_model_d (kp_pair_l K) D Q U R c G p C T := by
   let I := kp_pair_l K
   obtain_dep ⟨p,C,hp⟩ := rp_map_kp_l K (U := U) fs
   obtain_dep ⟨f,fG⟩ := ne
   obtain_dep ⟨B,bC,_⟩ := hp.projection.2.2 f fG
-  obtain_dep ⟨A,prod⟩ := KP.kprod_exists_l K C C
-  let φ : Delta0UnarySchema 6 := {
-    code := closedₛ rp_edge0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
-      (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rp_rel0_delta_l ..))))))) }
-  let ρ : Env M 6 := ⟨fun i => [Q,U,R,G,p,C].get i,fun _ => Q⟩
-  obtain_dep ⟨T,cut⟩ := KP.separation_exists_d K φ ρ A
+  obtainₛ A, prod := ⟪C ×ₖ C⟫
+  obtainₛ T, cut := ⟪t ∈ A |
+    ∃ B ∈ C, ∃ E ∈ C, kpair0_sat_l(t, B, E) ∧
+      ∃ f ∈ G, ∃ g ∈ G, rd_entry0_sat_l(f, B, p) ∧ rd_entry0_sat_l(g, E, p) ∧ Rp_rel0_d(Q, U, R, f, g)⟫ via₀ K
   have sat t : M.mem t T ↔ Rp_edge0_d Q U R G p C t :=
-    (cut t).trans ((and_congr_right fun _ => readₛ rp_edge0_sat_l K.1 ..).trans
-      ⟨And.right,fun h => by
+    (cut t).trans ⟨And.right,fun h => by
         obtain_dep ⟨X,xC,Y,yC,tag,read⟩ := h
-        exact ⟨(prod t).mpr ⟨X,xC,Y,yC,tag⟩,X,xC,Y,yC,tag,read⟩⟩)
+        exact ⟨(prod t).mpr ⟨X,xC,Y,yC,tag⟩,X,xC,Y,yC,tag,read⟩⟩
   obtain_dep ⟨c,tag⟩ := I.total C T
   have mdl : Smdl0_d c C T := ⟨tag,⟨B,bC,trivial⟩,fun t tt => by
     obtain_dep ⟨X,xC,Y,yC,pair,_⟩ := (sat t).mp tt

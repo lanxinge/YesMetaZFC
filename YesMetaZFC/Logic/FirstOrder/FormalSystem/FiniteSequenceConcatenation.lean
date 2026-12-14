@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.HereditarilyFinite
+import YesMetaZFC.Tactic.DSL.FiniteHierarchy
 
 /-!
 # 有限序列合并与有限折叠

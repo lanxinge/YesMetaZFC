@@ -15,20 +15,20 @@ variable {M : Structure.{u}} {N : Structure.{v}} (k : M.Models KP) (l : N.Models
   (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include k l ei full
 
-theorem it_map_pull_l {G : M.Domain} {i j f : N.Domain} (h : It_map_d (e G) i j f) :
+theoremₛ it_map_pull_l {G} {i j f} (h : It_map_d (e G) i j f) :
     ∃ a b g, It_map_d G a b g ∧ e a = i ∧ e b = j ∧ e g = f := by
   obtain_dep ⟨p, t, pf⟩ := h
   obtain_dep ⟨q, g, qg, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full pf
   obtain_dep ⟨a, b, hq, ha, hb⟩ := image_kpair_pull_l k l.1 e ei full t
   exact ⟨a, b, g, ⟨q, hq, qg⟩, ha, hb, rfl⟩
 
-theorem it_map_image_l {G i j f : M.Domain} : It_map_d G i j f ↔ It_map_d (e G) (e i) (e j) (e f) := by
+theoremₛ it_map_image_l {G i j f} : It_map_d G i j f ↔ It_map_d (e G) (e i) (e j) (e f) := by
   refine ⟨fun ⟨p, hp, pf⟩ => ⟨e p, image_kpair_l e full hp, by balance [KP.kp_edge_image_l]⟩, ?_⟩
   intro h
   obtain_dep ⟨a, b, g, h, ha, hb, hg⟩ := it_map_pull_l k l e ei full h
   exact ei ha ▸ ei hb ▸ ei hg ▸ h
 
-private theorem ep_at_image_l {Q : M.Domain} {i x : N.Domain} : Ep_at_d (e Q) i x ↔
+private theoremₛ ep_at_image_l {Q} {i x} : Ep_at_d (e Q) i x ↔
     ∃ a b, Ep_at_d Q a b ∧ e a = i ∧ e b = x := by
   constructor
   · rintro ⟨c, C, R, ic, tag, hx⟩
@@ -40,7 +40,7 @@ private theorem ep_at_image_l {Q : M.Domain} {i x : N.Domain} : Ep_at_d (e Q) i 
     exact ⟨e c, e C, e R, by balance [KP.kp_edge_image_l] , image_kpair_l e full tag,
       (image_member_l e ei full).mpr hb⟩
 
-private theorem ep_rel_image_l {Q i x y : M.Domain} : Ep_rel_d Q i x y ↔ Ep_rel_d (e Q) (e i) (e x) (e y) := by
+private theoremₛ ep_rel_image_l {Q i x y} : Ep_rel_d Q i x y ↔ Ep_rel_d (e Q) (e i) (e x) (e y) := by
   refine ⟨fun ⟨c, C, R, ic, tag, xy⟩ => ⟨e c, e C, e R, by balance [KP.kp_edge_image_l] ,
     image_kpair_l e full tag, by balance [KP.kp_edge_image_l]⟩, ?_⟩
   rintro ⟨c, C, R, ic, tag, xy⟩
@@ -48,7 +48,7 @@ private theorem ep_rel_image_l {Q i x y : M.Domain} : Ep_rel_d Q i x y ↔ Ep_re
   obtain_dep ⟨C₀, R₀, tag₀, rfl, rfl⟩ := image_kpair_pull_l k l.1 e ei full tag
   exact ⟨c₀, C₀, R₀, ei ei₀ ▸ ic₀, tag₀, by balance [Iff.mpr _ xy, image_entry_iff_l, KP.exists_pair, l.1]⟩
 
-theorem It_tag_d.image_l {B Q A p R : M.Domain} (h : It_tag_d B Q A p R) :
+theoremₛ It_tag_d.image_l {B Q A p R} (h : It_tag_d B Q A p R) :
     It_tag_d (e B) (e Q) (e A) (e p) (e R) := by
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have read {x y F : M.Domain} : Rd_entry_d x y F ↔ Rd_entry_d (e x) (e y) (e F) :=
@@ -87,7 +87,7 @@ theorem It_tag_d.image_l {B Q A p R : M.Domain} (h : It_tag_d B Q A p R) :
       subst j'
       exact read.mp ((h.relations a b).mpr ⟨ha, hb, j, x₀, y₀, ax, by', (ep_rel_image_l k l e ei full).mpr xy⟩)
 
-theorem It_system_d.image_l {B L Q G A p H R : M.Domain} (h : It_system_d B L Q G A p H R) :
+theoremₛ It_system_d.image_l {B L Q G A p H R} (h : It_system_d B L Q G A p H R) :
     It_system_d (e B) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) := by
   have sys := h.system.image_l k l e ei full
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)

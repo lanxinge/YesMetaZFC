@@ -67,8 +67,8 @@ variable {σ : Signature.{u, v, w}} {𝒱 : Sem_background.{u, v, w, x, y} σ}
   {ℳ : Sem_model 𝒱}
 
 /-- 对原始证明树归纳的相对可靠性；没有内部证明码反射。 -/
-theorem proof_sound (R : Sem_rules ℳ) {T : Theory σ} (hT : ℳ.models T)
-    {f} {φ : OpenFormula σ f} (d : HilbertDerivation T f φ) : ℳ.holds φ := by
+theoremₛ proof_sound (R : Sem_rules ℳ) {T} (hT : ℳ.models T)
+    {f} {φ} (d : HilbertDerivation T f φ) : ℳ.holds φ := by
   induction d with
   | logical_axiom h => exact R.axiom_valid h
   | theory_axiom h => balance [R.sentence_lift, hT]
@@ -78,15 +78,15 @@ theorem proof_sound (R : Sem_rules ℳ) {T : Theory σ} (hT : ℳ.models T)
   | free_substitution θ _ h => exact R.substitute θ h
 
 /-- 公共 `Derives` 的相对语义出口，保留任意有限局部上下文。 -/
-theorem derives_sound (R : Sem_rules ℳ) {T : Theory σ} (hT : ℳ.models T)
+theoremₛ derives_sound (R) {T : Theory σ} (hT)
     {f} {Γ : Context σ f} {φ : OpenFormula σ f} (h : Derives T Γ φ) :
     ℳ.entails Γ φ := by
   rcases h with ⟨d⟩
   balance [R.proof_sound]
 
 /-- 背景不认可矛盾且认可理论公理，就排除该理论的外部标准矛盾证明。 -/
-theorem consistent_of_models (R : Sem_rules ℳ)
-    (h₀ : ¬ ℳ.holds (.falsum : Sentence σ)) {T : Theory σ} (hT : ℳ.models T) :
+theoremₛ consistent_of_models (R)
+    (h₀ : ¬ ℳ.holds (.falsum : Sentence σ)) .. (hT) :
     Derives.Consistent T ([] : Context σ []) :=
   fun h => h₀ (R.derives_sound hT h)
 
@@ -105,12 +105,12 @@ noncomputable abbrev model : Sem_model (background ℳ) where
   app := (algebra ℳ).app
   rel := (algebra ℳ).rel
 
-theorem holds_iff {f} (φ : OpenFormula σ f) :
+theoremₛ holds_iff {f} (φ : OpenFormula σ f) :
     (model ℳ).holds φ ↔ ∀ ρ : Env ℳ [] f, Formula.satisfies ρ φ :=
   ⟨fun h ρ => (fm_eq ℳ φ ρ).mp (h ρ), fun h ρ => (fm_eq ℳ φ ρ).mpr (h ρ)⟩
 
 /-- 默认模型性精确恢复原 `Theory.Models`，没有增加任何模型条件。 -/
-theorem models_iff (T : Theory σ) : (model ℳ).models T ↔ Theory.Models ℳ T := by
+theoremₛ models_iff (T : Theory σ) : (model ℳ).models T ↔ Theory.Models ℳ T := by
   constructor
   · intro h φ hφ
     exact (holds_iff ℳ φ).mp (h φ hφ) Env.empty
@@ -121,7 +121,7 @@ theorem models_iff (T : Theory σ) : (model ℳ).models T ↔ Theory.Models ℳ 
     balance [h]
 
 /-- 原生六规则证书；非空性只在删除未使用的自由变量时使用。 -/
-theorem rules : Sem_rules (model ℳ) where
+theoremₛ rules : Sem_rules (model ℳ) where
   axiom_valid h := (holds_iff ℳ _).mpr (fun ρ => h.sound ρ)
   sentence_lift h := by
     apply (holds_iff ℳ _).mpr
@@ -149,7 +149,7 @@ theorem rules : Sem_rules (model ℳ) where
     exact (holds_iff ℳ _).mp h (ρ.pullback (Substitution.free_map θ))
 
 /-- 原生一致性接口不使用完备性、枚举、quotation 或额外选择实例。 -/
-theorem consistent {T : Theory σ} (hT : Theory.Models ℳ T) :
+theoremₛ consistent {T} (hT : Theory.Models ℳ T) :
     Derives.Consistent T ([] : Context σ []) :=
   (rules ℳ).consistent_of_models
     (fun h => (holds_iff ℳ _).mp h Env.empty) ((models_iff ℳ T).mpr hT)
@@ -170,13 +170,13 @@ noncomputable abbrev model (U : Theory σ) : Sem_model (background U) where
   app := (algebra σ).app
   rel := (algebra σ).rel
 
-theorem holds_iff (U : Theory σ) {f} (φ : OpenFormula σ f) :
+theoremₛ holds_iff (U : Theory σ) {f} (φ : OpenFormula σ f) :
     (model U).holds φ ↔ Provable U φ := by
   change Provable U ((algebra σ).fm φ) ↔ Provable U φ
   rw [fm_eq]
 
 /-- 纯句法背景的六规则证书由原核构造子给出。 -/
-theorem rules (U : Theory σ) : Sem_rules (model U) where
+theoremₛ rules (U) : Sem_rules (model U) where
   axiom_valid h := (holds_iff U _).mpr (Provable.logical_axiom h)
   sentence_lift {f} {φ} h := by
     apply (holds_iff U _).mpr
@@ -194,12 +194,12 @@ theorem rules (U : Theory σ) : Sem_rules (model U) where
     (holds_iff U _).mpr (Provable.free_substitution θ ((holds_iff U _).mp h))
 
 /-- 任意背景理论都认可自己的公理；这里没有一致性或模型存在性前提。 -/
-theorem models_self (U : Theory σ) : (model U).models U := by
+theoremₛ models_self (U) : (model U).models U := by
   intro φ h
   exact (holds_iff U φ).mpr (Provable.theory_axiom (free := []) h)
 
 /-- 内部标准推导可以在背景理论中逐规则回放，但不被反射为外部模型真值。 -/
-theorem derives_transfer {U T : Theory σ} (hT : (model U).models T)
+theoremₛ derives_transfer {U T : Theory σ} (hT : (model U).models T)
     {f} {Γ : Context σ f} {φ : OpenFormula σ f} (h : Derives T Γ φ) : Derives U Γ φ :=
   (holds_iff U _).mp ((rules U).derives_sound hT h)
 

@@ -14,12 +14,12 @@ variable (hKP : M.Models KP) in
 private set_predicate Cl_ord_height_d / cl_ord_height_m (D θ) in M using hKP :=
   ⟪θ ⊆ D ∧ ∀ x ∈ D, x ∈ θ ↔ KP.ord0_sat_l(x)⟫
 
-private theorem cl_ord_height_delta_l {n} (D θ : Term n) : (cl_ord_height_m D θ).IsDelta0 :=
+private theoremₛ cl_ord_height_delta_l {n} (D θ : Term n) : (cl_ord_height_m D θ).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (KP.ord0_delta_l ..)))
 
 include Z in
 /-- 逐行序数高度一次收集，值域恰由原行表确定。 -/
-private theorem cl_row_heights_l (F : M.Domain) :
+private theoremₛ cl_row_heights_l (F : M.Domain) :
     ∃ H, ∀ θ, M.mem θ H ↔ ∃ i D, Rd_entry_d i D F ∧
       ∀ x, M.mem x θ ↔ M.mem x D ∧ M.IsOrdinal x := by
   obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
@@ -34,9 +34,8 @@ private theorem cl_row_heights_l (F : M.Domain) :
       fun ⟨xd,ox⟩ => (h.2 x xd).mpr ox⟩,
       fun h => ⟨fun x hx => ((h x).mp hx).1,fun x xd => (h x).trans (and_iff_right xd)⟩⟩
   obtain ⟨H,hH⟩ := KP.s1_image_l K ψ ρ R (fun D _ => by
-    let χ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
-    obtain ⟨θ,cut⟩ := KP.separation_exists_d K χ ρ D
-    exact ⟨θ,(sat D θ).mpr fun x => (cut x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l K ..)⟩)
+    obtainₛ θ, cut := ⟪x ∈ D | Ord(x)⟫ via₀ K
+    exact ⟨θ,(sat D θ).mpr cut⟩)
     (fun D _ s t hs ht => Z.1.eq_of_same_members s t
       (fun x => ((sat D s).mp hs x).trans ((sat D t).mp ht x).symm))
   refine ⟨H,fun θ => (hH θ).trans ⟨?_,?_⟩⟩
@@ -56,7 +55,7 @@ noncomputable def Cl_chain_cuts_d (κ F : M.Domain) : Prop :=
 
 /-- 给定原行表，以及从各份已存原历史得到的规范函数和支配 club，
     直接构造共同原商中 κ 常值类以下的传递塌缩。序型是原行高度的精确上确界。 -/
-theorem cl_critical_initial_chain_l {α F X κ U : M.Domain}
+theoremₛ cl_critical_initial_chain_l {α F X κ U}
     (oa : M.IsOrdinal α) (ne : ∃ i, M.mem i α) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I α F)
     (union : ∀ x, M.mem x X ↔ ∃ i, M.mem i α ∧ ∃ D, Rd_entry_d i D F ∧ M.mem x D)
     (nested : ∀ i j D E, M.mem i j → Rd_entry_d i D F → Rd_entry_d j E F → M.MemberSubset D E)
@@ -120,12 +119,11 @@ theorem cl_critical_initial_chain_l {α F X κ U : M.Domain}
   exact_pack ⟨W,R,G,c,P,C,T,h,b,D,Θ,J,heights,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩
 
 /-- 指定一行的正集后直接构造共同正规超滤子，并得到该原商的整个临界初段。 -/
-theorem cl_critical_initial_seed_chain_l {ω α F H X κ p : M.Domain}
+theoremₛ cl_critical_initial_seed_chain_l {ω α F H X κ p}
     (hw : M.IsOmega ω) (count : M.CardinalLessOrEqual I X ω)
-    (oa : M.IsOrdinal α) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I α F)
+    (oa fn dom)
     (ig : M.IsSetFunction I H) (gd : M.IsDomainOf I α H)
-    (union : ∀ x, M.mem x X ↔ ∃ i, M.mem i α ∧ ∃ D, Rd_entry_d i D F ∧ M.mem x D)
-    (nested : ∀ i j D E, M.mem i j → Rd_entry_d i D F → Rd_entry_d j E F → M.MemberSubset D E)
+    (union nested)
     (model : ∀ i D J, Rd_entry_d i D F → Rd_entry_d i J H →
       ∃ c R, M.TransitiveSet D ∧ ∃ src : Smem_d I c D R,
         ∃ _KD : (smdl_structure_l I (R := R) src.1.2.1).Models KP,
@@ -134,8 +132,8 @@ theorem cl_critical_initial_seed_chain_l {ω α F H X κ p : M.Domain}
           Id_ideal_d k j ∧ Id_bounded_d k j ∧ Id_normal_d k j)
     (compatible : ∀ i j D J L, M.mem i j → Rd_entry_d i D F → Rd_entry_d i J H → Rd_entry_d j L H →
       ∀ A, M.mem A D → (M.mem A J ↔ M.mem A L))
-    (cuts : Cl_chain_cuts_d Z κ F)
-    {i D J : M.Domain} (iD : Rd_entry_d i D F) (iJ : Rd_entry_d i J H)
+    (cuts)
+    {i D J} (iD : Rd_entry_d i D F) (iJ : Rd_entry_d i J H)
     (pD : M.mem p D) (pos : Id_pos_d κ J p) :
     ∃ U W R G c P C T h b B Θ e,
       M.mem p U ∧ M.MemberSubset U X ∧ Sf_ultra_d X κ U ∧ Cl_normal_d X κ U ∧

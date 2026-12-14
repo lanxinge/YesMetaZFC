@@ -28,8 +28,8 @@ variable {T : Theory (HSignature σ)} {background : Background T}
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 完成候选不可能同时包含闭句及其否定。 -/
-theorem not_both (result : Result background)
-    {sentence : Sentence (HSignature σ)}
+theoremₛ not_both (result : Result background)
+    {sentence}
     (hSentence : result.candidate sentence)
     (hNegated : result.candidate (.neg sentence)) : False := by
   have hConsistent :
@@ -47,7 +47,7 @@ theorem not_both (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 完成候选对背景理论上的有限闭句推导封闭。 -/
-theorem contains_of_derives (result : Result background)
+theoremₛ contains_of_derives (result)
     {Γ : Context (HSignature σ) []}
     {sentence : Sentence (HSignature σ)}
     (hDerives : Derives T Γ sentence)
@@ -70,8 +70,8 @@ theorem contains_of_derives (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 背景理论中的每条闭句都进入完成候选。 -/
-theorem contains_background (result : Result background)
-    {sentence : Sentence (HSignature σ)}
+theoremₛ contains_background (result)
+    {sentence}
     (hSentence : T sentence) : result.candidate sentence :=
   result.contains_of_derives (Γ := [])
     (Derives.theory_axiom hSentence) (by
@@ -80,7 +80,7 @@ theorem contains_background (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 真闭句属于完成候选。 -/
-theorem contains_truth (result : Result background) :
+theoremₛ contains_truth (result) :
     result.candidate (.truth : Sentence (HSignature σ)) :=
   result.contains_of_derives (Γ := []) Derives.truth_intro (by
     intro target hTarget
@@ -88,7 +88,7 @@ theorem contains_truth (result : Result background) :
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 假闭句不属于完成候选。 -/
-theorem not_contains_falsum (result : Result background) :
+theoremₛ not_contains_falsum (result) :
     ¬ result.candidate (.falsum : Sentence (HSignature σ)) := by
   intro hFalsum
   have hConsistent :
@@ -105,7 +105,7 @@ theorem not_contains_falsum (result : Result background) :
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 最大一致候选中的否定成员关系就是元层否定。 -/
-theorem neg_mem_iff (result : Result background)
+theoremₛ neg_mem_iff (result)
     {sentence : Sentence (HSignature σ)} :
     result.candidate (.neg sentence) ↔
       ¬ result.candidate sentence := by
@@ -121,7 +121,7 @@ theorem neg_mem_iff (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 合取的候选成员关系逐分量分解。 -/
-theorem conj_mem_iff (result : Result background)
+theoremₛ conj_mem_iff (result)
     {left right : Sentence (HSignature σ)} :
     result.candidate (.conj left right) ↔
       result.candidate left ∧ result.candidate right := by
@@ -164,7 +164,7 @@ theorem conj_mem_iff (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 析取的候选成员关系分解为元层析取。 -/
-theorem disj_mem_iff (result : Result background)
+theoremₛ disj_mem_iff (result)
     {left right : Sentence (HSignature σ)} :
     result.candidate (.disj left right) ↔
       result.candidate left ∨ result.candidate right := by
@@ -220,7 +220,7 @@ theorem disj_mem_iff (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 蕴含的候选成员关系就是候选成员间的元层函数。 -/
-theorem imp_mem_iff (result : Result background)
+theoremₛ imp_mem_iff (result)
     {left right : Sentence (HSignature σ)} :
     result.candidate (.imp left right) ↔
       (result.candidate left → result.candidate right) := by
@@ -263,7 +263,7 @@ theorem imp_mem_iff (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 双条件的候选成员关系就是两侧成员关系的元层等价。 -/
-theorem iff_mem_iff (result : Result background)
+theoremₛ iff_mem_iff (result)
     {left right : Sentence (HSignature σ)} :
     result.candidate (.iff left right) ↔
       (result.candidate left ↔ result.candidate right) := by
@@ -340,7 +340,7 @@ theorem iff_mem_iff (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 任意内在类型正确的闭项与自身的等词属于完成候选。 -/
-theorem equal_mem_refl (result : Result background)
+theoremₛ equal_mem_refl (result)
     {sort : σ.SortSymbol}
     (term : OpenTerm (HSignature σ) [] sort) :
     result.candidate (.equal term term) :=
@@ -350,7 +350,7 @@ theorem equal_mem_refl (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 完成候选对核心 Leibniz 等词替换规则封闭。 -/
-theorem substitute_mem_of_equal_mem (result : Result background)
+theoremₛ substitute_mem_of_equal_mem (result)
     {sort : σ.SortSymbol}
     {left right : OpenTerm (HSignature σ) [] sort}
     {body : Formula (HSignature σ) [sort] []}
@@ -375,10 +375,9 @@ theorem substitute_mem_of_equal_mem (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 完成候选中的等词成员关系具有对称性。 -/
-theorem equal_mem_symm (result : Result background)
-    {sort : σ.SortSymbol}
-    {left right : OpenTerm (HSignature σ) [] sort}
-    (hEquality : result.candidate (.equal left right)) :
+theoremₛ equal_mem_symm (result)
+    ..
+    (hEquality) :
     result.candidate (.equal right left) :=
   result.contains_of_derives (Γ := [Formula.equal left right])
     (Derives.eq_symm
@@ -392,7 +391,7 @@ theorem equal_mem_symm (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 完成候选中的等词成员关系具有传递性。 -/
-theorem equal_mem_trans (result : Result background)
+theoremₛ equal_mem_trans (result)
     {sort : σ.SortSymbol}
     {left middle right : OpenTerm (HSignature σ) [] sort}
     (hLeftMiddle : result.candidate (.equal left middle))
@@ -418,8 +417,8 @@ theorem equal_mem_trans (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 全称式的否定推出否定体的存在式。 -/
-theorem neg_forall_mem_imp_exists_neg_mem
-    (result : Result background)
+theoremₛ neg_forall_mem_imp_exists_neg_mem
+    (result)
     {sort : σ.SortSymbol}
     {body : Formula (HSignature σ) [sort] []}
     (hNegForall : result.candidate (.neg (.forallE sort body))) :
@@ -483,7 +482,7 @@ theorem neg_forall_mem_imp_exists_neg_mem
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 存在量词属于候选，当且仅当某个内在类型正确的闭项实例属于候选。 -/
-theorem exists_mem_iff (result : Result background)
+theoremₛ exists_mem_iff (result)
     {sort : σ.SortSymbol}
     {body : Formula (HSignature σ) [sort] []} :
     result.candidate (.existsE sort body) ↔
@@ -508,7 +507,7 @@ theorem exists_mem_iff (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 全称量词属于候选，当且仅当每个内在类型正确的闭项实例都属于候选。 -/
-theorem forall_mem_iff (result : Result background)
+theoremₛ forall_mem_iff (result)
     {sort : σ.SortSymbol}
     {body : Formula (HSignature σ) [sort] []} :
     result.candidate (.forallE sort body) ↔

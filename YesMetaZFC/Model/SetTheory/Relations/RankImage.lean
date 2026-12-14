@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Relations.Hierarchy
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Embedding.Theory
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系秩证书的编码与实际表示读取 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem rr_rank_truth_l {X R a V : M.Domain} : Rr_rank_d I X R a V ↔
+theoremₛ rr_rank_truth_l {X R a V} : Rr_rank_d I X R a V ↔
     Rr_truth_d I X R (v_sigma_m (.bound 1) .newest) (Fin.cases V (fun _ : Fin 1 => a)) := by
   constructor
   · rintro ⟨ha, hv, h⟩
@@ -27,11 +27,11 @@ set_predicate Rr_rank_formula_d / rr_rank_m (X R a V) in M
     satisfies rr_rank_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[V,a])⟫
 
-@[simp] theorem rr_rank_closed_l {d} (X R a V : Term d)
+@[simp] theoremₛ rr_rank_closed_l {d} (X R a V : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : a.freeSupport = []) (hv : V.freeSupport = []) :
     (rr_rank_m X R a V).FreeClosed := by balance [rr_rank_m_freeClosed]
 
-theorem rr_rank_sat_l {d} (ρ : Env M d) (X R a V : Term d) :
+theoremₛ rr_rank_sat_l .. (ρ : Env M d) (X R a V) :
     Formula.satisfies ρ (rr_rank_m X R a V) ↔ Rr_rank_d I (X.eval ρ) (R.eval ρ) (a.eval ρ) (V.eval ρ) := by
   have row : Surface.sp_cons (V.eval ρ) (Surface.sp_cons (a.eval ρ) Fin.elim0) =
       Fin.cases (V.eval ρ) (fun _ : Fin 1 => a.eval ρ) :=
@@ -39,7 +39,7 @@ theorem rr_rank_sat_l {d} (ρ : Env M d) (X R a V : Term d) :
   rw [rr_rank_read_l I, Rr_rank_formula_d, row]
   exact (rr_rank_truth_l I).symm
 
-theorem rr_rank_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rr_rank_native_l {X R} (nx : ∃ x, M.mem x X)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
     (a V : (smdl_structure_l I (R := R) nx).Domain) :
     Rr_rank_d I X R a.val V.val ↔ V_d (kp_pair_l hN) a V := by
@@ -52,7 +52,7 @@ theorem rr_rank_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   rw [eq] at read
   balance [read.trans, v_sigma_sat_l]
 
-theorem rr_rank_mem_l (hKP : M.Models KP) {c X R a V : M.Domain}
+theoremₛ rr_rank_mem_l (hKP : M.Models KP) {c X R a V}
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (ha : M.mem a X) (hv : M.mem V X) :
     Rr_rank_d I X R a V ↔ Vr_d X a V := by
   let nx : Nonempty {x // M.mem x X} := ⟨⟨a, ha⟩⟩
@@ -74,7 +74,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.rank_image_l {ω c X R a A S π : M.Domain}
+theoremₛ Smap_d.rank_image_l {ω c X R a A S π}
     (map : Smap_d I ω c a X A π) (hω : M.IsOmega ω)
     (mx : Smdl_d I c X R) (ma : Smem_d I a A S) (trans : M.TransitiveSet A)
     (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP)

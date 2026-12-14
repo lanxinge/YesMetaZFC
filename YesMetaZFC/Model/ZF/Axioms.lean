@@ -11,10 +11,10 @@ open Zermelo Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-theorem rk_subset_le (em : EM) {a b : V.{u}} (h : V.sub a b) : a ≼ b :=
+theoremₛ rk_subset_le (em : EM) {a b : V.{u}} (h : V.sub a b) : a ≼ b :=
   rk_le_iff.mpr fun i => rk_mem em (h _ (V.elem_mem a i))
 
-theorem rk_domain_pair (em : EM) {a b : V.{u}} (ha : rk_domain a) (hb : rk_domain b) :
+theoremₛ rk_domain_pair (em) {a b : V.{u}} (ha : rk_domain a) (hb : rk_domain b) :
     rk_domain (V.pair a b) := by
   have cover (t : V.{u}) (h : a ≼ t) (k : b ≼ t) : V.pair a b ≼ V.succ t := by
     apply rk_le_iff.mpr
@@ -24,16 +24,16 @@ theorem rk_domain_pair (em : EM) {a b : V.{u}} (ha : rk_domain a) (hb : rk_domai
   · exact fun r hr => rk_domain_succ em hb r (rk_trans hr (cover b h (rk_refl _)))
   · exact fun r hr => rk_domain_succ em ha r (rk_trans hr (cover a (rk_refl _) (rk_weaken (rk_not_le em h))))
 
-theorem rk_domain_union {a : V.{u}} (ha : rk_domain a) : rk_domain (V.union a) := by
+theoremₛ rk_domain_union .. (ha) : rk_domain (V.union a) := by
   have le : V.union a ≼ a := rk_le_iff.mpr fun ⟨i, j⟩ => ⟨i, rk_child_le _ j⟩
   exact fun r hr => ha r (rk_trans hr le)
 
-theorem rk_domain_power (em : EM) {a : V.{u}} (ha : rk_domain a) : rk_domain (V.power a) := by
+theoremₛ rk_domain_power (em) .. (ha) : rk_domain (V.power a) := by
   have le : V.power a ≼ V.succ a := rk_le_iff.mpr fun i =>
     ⟨.inr ⟨⟩, rk_subset_le em ((V.power_mem a _).mp (V.elem_mem _ i))⟩
   exact fun r hr => rk_domain_succ em ha r (rk_trans hr le)
 
-private theorem rk_separation (em : EM) {n} (φ : Project.UnarySchema n) :
+private theoremₛ rk_separation (em) {n} (φ : Project.UnarySchema n) :
     rk_model.{u}.holds (Project.fo_sentence (Axioms.Schema.separation φ)) := by
   intro ρ _
   refine_balance [rk_close]
@@ -52,7 +52,7 @@ private theorem rk_separation (em : EM) {n} (φ : Project.UnarySchema n) :
   exact (mem x).trans (and_congr Iff.rfl read.symm)
 
 /-- 小树的双模拟解释满足全部原 ZF 公理，含两条任意有限参数模式。 -/
-theorem rk_models_zf_of_em (em : EM) : rk_model.{u}.models (Project.fo_theory SetTheory.ZF) := by
+theoremₛ rk_models_zf_of_em (em) : rk_model.{u}.models (Project.fo_theory SetTheory.ZF) := by
   rintro _ ⟨s, hs, rfl⟩
   cases hs with
   | separation φ => balance [rk_separation]
@@ -83,7 +83,7 @@ theorem rk_models_zf_of_em (em : EM) : rk_model.{u}.models (Project.fo_theory Se
     obtain_dep ⟨m, hm, hmin⟩ := em_dn em (V.foundation a (nn_in ⟨x, hx⟩))
     exact ⟨m, rk_domain_mem em ha hm, hm, fun y _ => hmin y⟩
 
-theorem rk_models_zf : rk_model.{u}.models (Project.fo_theory SetTheory.ZF) :=
+theoremₛ rk_models_zf : rk_model.{u}.models (Project.fo_theory SetTheory.ZF) :=
   rk_models_zf_of_em Classical.em
 
 end YesMetaZFC.Model.RankModel

@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_reset_type_l {ω e l n ν η X δ U D S : M.Domain}
+theoremₛ tg_reset_type_l {ω e l n ν η X δ U D S}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω)
     (hl : M.SuccessorOf l e) (hln : M.SuccessorOf n l)
     (hX : V_d I η X) (hη : M.SuccessorOf η ν)

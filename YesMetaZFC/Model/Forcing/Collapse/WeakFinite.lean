@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l kp
 include kp
 
 /-- 原有限初段条件族由 ω×X 的一个幂集分离。顺序仍为反向包含。 -/
-theorem wfc_order_l {ω X : M.Domain}
+theoremₛ wfc_order_l {ω X}
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (hw : M.IsOmega ω) :
     ∃ B R, Fseq_space_d I ω X B ∧ Cond_order_d M B R B ∧
       ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p := by
@@ -33,7 +33,7 @@ theorem wfc_order_l {ω X : M.Domain}
     fun p _ pB => (KP.mem_irrefl_d kp B ((order p B).mp pB).2.1).elim⟩,order⟩
 
 /-- 整段补值一次分离。做法适用于所有内部有限长度。 -/
-theorem wfc_fill_l {n m X p x : M.Domain} (fn : Fn0_d n X p)
+theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
     (nm : M.MemberSubset n m) (xX : M.mem x X) :
     ∃ q, Fn0_d m X q ∧ M.MemberSubset p q ∧
       ∀ i, M.mem i m → ¬ M.mem i n → Rd_entry_d i x q := by
@@ -73,14 +73,14 @@ variable {ω X B R : M.Domain} {G : M.Domain → Prop}
   (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
 
 include order in
-private theorem wfc_below_l {p q : M.Domain}
+private theoremₛ wfc_below_l {p q}
     (hp : M.mem p B) (hq : M.mem q B) (sub : M.MemberSubset p q) : Below_d M B R B q p :=
   ⟨hq,fun eq => KP.mem_irrefl_d kp B (eq ▸ hq),(order q p).mpr ⟨hq,hp,sub⟩⟩
 
 include hw space order
 
-private theorem wfc_extend_input_l (inh : ∃ x, M.mem x X) {i p : M.Domain}
-    (hi : M.mem i ω) (hp : M.mem p B) : ∃ q, Below_d M B R B q p ∧ ∃ x, Rd_entry_d i x q := by
+private theoremₛ wfc_extend_input_l (inh : ∃ x, M.mem x X) {i p}
+    (hi : M.mem i ω) (hp) : ∃ q, Below_d M B R B q p ∧ ∃ x, Rd_entry_d i x q := by
   classical
   obtain_dep ⟨n,hn,fn⟩ := (space p).mp hp
   by_cases h : M.mem i n
@@ -95,7 +95,7 @@ private theorem wfc_extend_input_l (inh : ∃ x, M.mem x X) {i p : M.Domain}
     obtain_dep ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn) nj xX
     exact ⟨q,wfc_below_l kp order hp ((space q).mpr ⟨j,hj,fn0_function_l kp f⟩) pq,x,fill i s.predecessor_mem h⟩
 
-private theorem wfc_extend_output_l {x p : M.Domain} (hx : M.mem x X) (hp : M.mem p B) :
+private theoremₛ wfc_extend_output_l {x p} (hx : M.mem x X) (hp) :
     ∃ q, Below_d M B R B q p ∧ ∃ i, Rd_entry_d i x q := by
   obtain_dep ⟨n,hn,fn⟩ := (space p).mp hp
   obtain_dep ⟨j,s,hj⟩ := hw.1.2 n hn
@@ -105,7 +105,7 @@ private theorem wfc_extend_output_l {x p : M.Domain} (hx : M.mem x X) (hp : M.me
     n,fill n s.predecessor_mem (KP.mem_irrefl_d kp n)⟩
 
 /-- 两类稠密集由原有限条件和实际分离形成。 -/
-theorem wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) (inh : ∃ x, M.mem x X) :
+theoremₛ wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) (inh) :
     (∀ i, M.mem i ω → ∃ p, G p ∧ ∃ x, Rd_entry_d i x p) ∧
     ∀ x, M.mem x X → ∃ p, G p ∧ ∃ i, Rd_entry_d i x p := by
   obtain_dep ⟨p,hp⟩ := g.inhabited
@@ -127,7 +127,7 @@ theorem wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) (in
 
 omit hw space order in
 /-- 有界函数图在成员满嵌入下保留。 -/
-theorem image_fn0_weak_iff_l {N : Structure.{v}} (ext : Extensional N)
+theoremₛ image_fn0_weak_iff_l {N : Structure.{v}} (ext : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {n X p : M.Domain} : Fn0_d n X p ↔ Fn0_d (e n) (e X) (e p) := by
@@ -137,7 +137,7 @@ theorem image_fn0_weak_iff_l {N : Structure.{v}} (ext : Extensional N)
     ((delta0_image_l e ei full (fn0_delta_l ..) ρ (φ := φ)).trans (fn0_sat_l ext (image_env_l e ρ) ..))
 
 omit hw space order in
-theorem image_fn0_weak_l {N : Structure.{v}} (ext : Extensional N)
+theoremₛ image_fn0_weak_l {N : Structure.{v}} (ext : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {n X p : M.Domain} (fn : Fn0_d n X p) : Fn0_d (e n) (e X) (e p) := by
@@ -145,7 +145,7 @@ theorem image_fn0_weak_l {N : Structure.{v}} (ext : Extensional N)
 
 omit hw space order in
 /-- 外部良基的自然数层上，每张背景有限函数图都有精确的地面图。 -/
-theorem image_finite_function_weak_pull_l {N : Structure.{v}} (ext : Extensional N) (wf : WellFounded M.mem)
+theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext : Extensional N) (wf : WellFounded M.mem)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω X n : M.Domain} {f : N.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
@@ -187,7 +187,7 @@ theorem image_finite_function_weak_pull_l {N : Structure.{v}} (ext : Extensional
 omit hw space order in
 /-- 有限初段条件的规范像包含目标中的全部有限序列。沿旧 ω 的外部基础逐个取回前缀，
     地面只需 KP，目标只需外延性。逐坐标读取目标原函数图即可。 -/
-theorem image_fseq_weak_l {N : Structure.{v}} (ext : Extensional N) (wf : _root_.WellFounded M.mem)
+theoremₛ image_fseq_weak_l {N : Structure.{v}} (ext : Extensional N) (wf : _root_.WellFounded M.mem)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     (hω : M.IsOmega ω) (hspace : Fseq_space_d (kp_pair_l kp) ω X B) :

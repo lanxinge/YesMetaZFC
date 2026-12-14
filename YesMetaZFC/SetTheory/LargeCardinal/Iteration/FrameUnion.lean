@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p : M.Domain}
+theoremₛ it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smdl_d I d X R) (my : Smdl_d I b Y S)
     (hj : Smap_d I ω d b X Y j) (source : It_source_d hZF ω b)
@@ -89,10 +89,8 @@ theorem it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p : M.Domain}
   · exact source
 
 /-- 本次原关系超幂的同一目标、常值图和操作码直接进入指定树前驱。 -/
-theorem it_apply_l {ω c₀ α ξ T Q G E k c d b j p : M.Domain}
-    (h : It_active_d hZF ω c d b j p) (tree : It_tree_d hZF ω c₀ α T Q G E)
-    (hα : M.SuccessorOf α ξ) (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q)
-    (source : It_source_d hZF ω b) :
+theoremₛ it_apply_l {ω c₀ α ξ T Q G E k c d b j p}
+    (h : It_active_d hZF ω c d b j p) (tree hα hc hd source) :
     ∃ β U Q' G' E', It_tree_d hZF ω c₀ β U Q' G' E' ∧
       It_extension_d α ξ k T Q G E β U Q' G' E' ∧
       Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ Rd_entry_d ξ p E' ∧
@@ -138,8 +136,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原恒等边不产生支撑；原支撑列逐项保持。 -/
-theorem It_extension_d.levels_pad_l
-    {m n k T Q G E θ T₁ Q₁ G₁ E₁ L : M.Domain}
+theoremₛ It_extension_d.levels_pad_l
+    {m n k T Q G E θ T₁ Q₁ G₁ E₁ L}
     (extension : It_extension_d m n k T Q G E θ T₁ Q₁ G₁ E₁)
     (empty : ∀ p, Rd_entry_d n p E₁ → ∀ x, ¬ M.mem x p)
     (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F) :
@@ -158,11 +156,11 @@ theorem It_extension_d.levels_pad_l
     · exact (levels i ρ).mpr ⟨p,κ,F,(extension.2.2.2.2.2 i p eq).mp hp,pay⟩
 
 /-- 同一次实际扩展器的支撑进入原列，并保留全部旧条目。 -/
-theorem It_tree_d.levels_extend_l
-    {ω c n m T Q G E L k l T₁ Q₁ G₁ E₁ p κ μ F : M.Domain}
+theoremₛ It_tree_d.levels_extend_l
+    {ω c n m T Q G E L k l T₁ Q₁ G₁ E₁ p κ μ F}
     (tree : It_tree_d hZF ω c m T Q G E) (hm : M.SuccessorOf m n)
     (function : M.IsSetFunction I L)
-    (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
+    (levels)
     (next : It_tree_d hZF ω c l T₁ Q₁ G₁ E₁)
     (extension : It_extension_d m n k T Q G E l T₁ Q₁ G₁ E₁)
     (move : Rd_entry_d n p E₁) (payload : It_payload_d p κ μ F) :
@@ -205,20 +203,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_root_l {ω c : M.Domain} (ready : It_source_d hZF ω c) :
+theoremₛ it_root_l {ω c} (ready : It_source_d hZF ω c) :
     ∃ z α T Q G, (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf α z ∧ It_tree_d hZF ω c α T Q G z := by
   obtain_dep ⟨X, R, _, _, _, code, _, _⟩ := ready.objects
   obtain_dep ⟨z, hz, hzω⟩ := ready.omega.1.1
   obtain_dep ⟨α, hα, hαω⟩ := ready.omega.1.2 z hzω
   have one i (hi : M.mem i α) : i = z := ((hα i).mp hi).elim
     (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => z⟩
-  have idread i j := Formula.denote_identityValue_iff hZF.1 ρ i j
-  obtain_dep ⟨T, ht, ts₀⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I BinarySchema.identityValue ρ (source := α) (target := α)
-    (fun i _ => ⟨i, (idread i i).mpr rfl⟩)
-    (fun i _ j k hj hk => ((idread i j).mp hj).symm.trans ((idread i k).mp hk))
-    (fun i j hi hj => (idread i j).mp hj ▸ hi)
-  have ts i j : Rd_entry_d i j T ↔ M.mem i α ∧ i = j := (ts₀ i j).trans (and_congr_right fun _ => idread i j)
+  obtainₛ T, ht, ts₀ := ⟪i ∈ α ↦ j ∈ α | i = j⟫ using I
+  have ts i j : Rd_entry_d i j T ↔ M.mem i α ∧ i = j := ts₀ i j
   have impossible i j (hj : M.mem j α) (hs : M.SuccessorOf j i) : False :=
     hz i (one j hj ▸ hs.predecessor_mem)
   have no_limit i (hi : M.mem i α) (hl : M.IsLimitOrdinal i) : False := by
@@ -245,7 +238,7 @@ theorem it_root_l {ω c : M.Domain} (ready : It_source_d hZF ω c) :
   · intro i
     exact ⟨fun ⟨x, hx⟩ => (empty i x hx).elim, fun ⟨j, hj, hs⟩ => (impossible i j hj hs).elim⟩
 
-theorem it_pad_l {ω c₀ α ξ T Q G E : M.Domain} (tree : It_tree_d hZF ω c₀ α T Q G E)
+theoremₛ it_pad_l {ω c₀ α ξ T Q G E} (tree : It_tree_d hZF ω c₀ α T Q G E)
     (hα : M.SuccessorOf α ξ) : ∃ β U Q' G' E' c j, M.SuccessorOf β α ∧ It_tree_d hZF ω c₀ β U Q' G' E' ∧
       It_extension_d α ξ ξ T Q G E β U Q' G' E' ∧ Rd_entry_d ξ c Q ∧ Rd_entry_d α c Q' ∧ It_map_d G' ξ α j ∧
       (∀ x y, Rd_entry_d x y j → x = y) ∧ (∀ i f, Rd_entry_d i f E → Rd_entry_d i f E') ∧
@@ -253,7 +246,7 @@ theorem it_pad_l {ω c₀ α ξ T Q G E : M.Domain} (tree : It_tree_d hZF ω c�
   obtain_dep ⟨c, hc⟩ := (tree.diagram.model_domain ξ).mp hα.predecessor_mem
   obtain_dep ⟨X, R, _, _, _, code, _, _⟩ := (tree.sources ξ c hc).objects
   obtain_dep ⟨j, hj, js⟩ := smap_identity_l I hZF (c := c) (X := X) tree.omega
-  obtain_dep ⟨p, hp⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ p, hp := ⟪∅[M]⟫
   have idj x y (hxy : Rd_entry_d x y j) := ((js x y).mp hxy).2
   obtain_dep ⟨β, U, Q', G', E', hβ, h', us, qs, gs, es, edge⟩ := it_tree_extend_l hZF tree hα hc hc code code hj
     (tree.sources ξ c hc) (Or.inl ⟨hp, rfl, rfl, idj⟩)
@@ -294,7 +287,7 @@ structure It_nice_d (ω c α T Q G E L : M.Domain) : Prop extends It_pnice_d hZF
   active : ∀ i p, Rd_entry_d i p E → ∃ κ ρ F, It_payload_d p κ ρ F
 
 /-- 有限树的末项支撑界住整列；最后一项允许等号。 -/
-theorem It_pnice_d.last_bound_l {ω c β α ξ T Q G E H L : M.Domain}
+theoremₛ It_pnice_d.last_bound_l {ω c β α ξ T Q G E H L}
     (h : It_pnice_d hZF ω c β T Q G E H) (hb : M.SuccessorOf β α) (ha : M.SuccessorOf α ξ)
     (last : Rd_entry_d ξ L H) : ∀ i μ, Rd_entry_d i μ H → M.mem μ L ∨ μ = L := by
   intro i μ hi
@@ -309,7 +302,7 @@ theorem It_pnice_d.last_bound_l {ω c β α ξ T Q G E H L : M.Domain}
   · have eq := hZF.1.eq_of_same_members i ξ eq
     exact Or.inr (h.function.2 ξ μ L (eq ▸ hi) last)
 
-theorem it_nice_root_l {ω c : M.Domain} (source : It_source_d hZF ω c) :
+theoremₛ it_nice_root_l {ω c} (source : It_source_d hZF ω c) :
     ∃ z α T Q G, (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf α z ∧ It_nice_d hZF ω c α T Q G z z := by
   obtain_dep ⟨z, α, T, Q, G, hz, hα, tree⟩ := it_root_l hZF source
   have no i p (h : Rd_entry_d i p z) : False := h.elim fun r hr => hz r hr.2
@@ -332,7 +325,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原树步中的 padding 与非空扩展器码矛盾，故读取的是同一条实际超幂边。 -/
-theorem It_pnice_d.step_l {ω c₀ α T Q G E L i j : M.Domain}
+theoremₛ It_pnice_d.step_l {ω c₀ α T Q G E L i j}
     (h : It_pnice_d hZF ω c₀ α T Q G E L) (hj : M.mem j α) (succ : M.SuccessorOf j i) (active : ∃ ρ, Rd_entry_d i ρ L) :
     ∃ k c d b f p κ ρ F X R Y S,
       It_pred_d T k j ∧ Rd_entry_d i c Q ∧ Rd_entry_d k d Q ∧ Rd_entry_d j b Q ∧ It_map_d G k j f ∧
@@ -354,8 +347,8 @@ theorem It_pnice_d.step_l {ω c₀ α T Q G E L i j : M.Domain}
       raw, strength, inaccessible, (h.levels i ρ).mpr ⟨p, κ, F, hp, payload⟩⟩
 
 /-- 原树步中的 padding 与非空扩展器码矛盾，故读取的是同一条实际超幂边。 -/
-theorem It_nice_d.step_l {ω c₀ α T Q G E L i j : M.Domain}
-    (h : It_nice_d hZF ω c₀ α T Q G E L) (hj : M.mem j α) (succ : M.SuccessorOf j i) :
+theoremₛ It_nice_d.step_l {ω c₀ α T Q G E L i j}
+    (h : It_nice_d hZF ω c₀ α T Q G E L) (hj succ) :
     ∃ k c d b f p κ ρ F X R Y S,
       It_pred_d T k j ∧ Rd_entry_d i c Q ∧ Rd_entry_d k d Q ∧ Rd_entry_d j b Q ∧ It_map_d G k j f ∧
       Rd_entry_d i p E ∧ It_payload_d p κ ρ F ∧ Smem_d I c X R ∧ M.TransitiveSet X ∧ Smdl_d I d Y S ∧ It_active_d hZF ω c d b f p ∧
@@ -365,7 +358,7 @@ theorem It_nice_d.step_l {ω c₀ α T Q G E L i j : M.Domain}
   exact h.toIt_pnice_d.step_l hZF hj succ ⟨ρ, (h.levels i ρ).mpr ⟨p, κ, F, hp, pay⟩⟩
 
 /-- 同一个真实扩展器添枝，同时延长其最大强度列。 -/
-theorem it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p : M.Domain}
+theoremₛ it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p}
     (h : It_pnice_d hZF ω c₀ α T Q G E L) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (xt : M.TransitiveSet X)
     (payload : It_payload_d p κ ρ F) (active : It_active_d hZF ω c d b j p)
@@ -423,7 +416,7 @@ theorem it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p : M.Do
       · exact (ir _ him).elim
 
 /-- 恒等延长保存原模型与全部旧图，支撑列保持原值。 -/
-theorem It_pnice_d.pad_l {ω c₀ α ξ T Q G E L : M.Domain}
+theoremₛ It_pnice_d.pad_l {ω c₀ α ξ T Q G E L}
     (h : It_pnice_d hZF ω c₀ α T Q G E L) (succ : M.SuccessorOf α ξ) :
     ∃ β U Q' G' E' c j, It_pnice_d hZF ω c₀ β U Q' G' E' L ∧
       It_extension_d α ξ ξ T Q G E β U Q' G' E' ∧ Rd_entry_d ξ c Q ∧ Rd_entry_d α c Q' ∧
@@ -458,8 +451,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem _root_.YesMetaZFC.SetTheory.Internal.Smap_d.column_l
-    {ω B R b U S u π C V A A' f g : M.Domain} (hω : M.IsOmega ω)
+theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.column_l
+    {ω B R b U S u π C V A A' f g} (hω : M.IsOmega ω)
     (bt : M.TransitiveSet B) (ut : M.TransitiveSet U) (vt : M.TransitiveSet V)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hCV : Rd_entry_d C V π) (hAA : Rd_entry_d A A' π) (hfg : Rd_entry_d f g π)
@@ -470,20 +463,17 @@ theorem _root_.YesMetaZFC.SetTheory.Internal.Smap_d.column_l
       obtain_dep ⟨x, hx⟩ := (gd i).mp hi
       exact ⟨x, (rd_entry_transitive_l vt hg hx).2, hx⟩⟩)
 
-theorem _root_.YesMetaZFC.SetTheory.Internal.Smap_d.entry_preimage_l
-    {ω B R b U S u π D C f g i i' y : M.Domain} (hω : M.IsOmega ω)
-    (bt : M.TransitiveSet B) (ut : M.TransitiveSet U) (mb : Smem_d I b B R) (mu : Smem_d I u U S)
-    (hj : Smap_d I ω b u B U π) (cb : M.MemberSubset C B) (ff : Fn0_d D C f)
-    (gf : M.IsSetFunction I g) (hf : Rd_entry_d f g π) (hi : Rd_entry_d i i' π)
+theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.entry_preimage_l
+    {ω B R b U S u π D C f g i i' y} (hω bt ut mb mu hj) (cb : M.MemberSubset C B) (ff : Fn0_d D C f)
+    (gf) (hf : Rd_entry_d f g π) (hi : Rd_entry_d i i' π)
     (hiD : M.mem i D) (hy : Rd_entry_d i' y g) : ∃ x, M.mem x C ∧ Rd_entry_d i x f ∧ Rd_entry_d x y π := by
   obtain_dep ⟨x, hx, hix⟩ := ff.2.1 i hiD
   obtain_dep ⟨z, _, hxz⟩ := hj.1.1.2.2 x (cb x hx)
   have eq := gf.2 i' z y ((hj.entry_l hZF hω bt ut mb mu hi hxz hf).mp hix) hy
   exact ⟨x, hx, hix, eq ▸ hxz⟩
 
-theorem it_payload_pull_l {ω B R b U S u π p p' κ' L' F' : M.Domain}
-    (hω : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
-    (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
+theoremₛ it_payload_pull_l {ω B R b U S u π p p' κ' L' F'}
+    (hω bt ut mb mu hj)
     (hpp : Rd_entry_d p p' π) (big : It_payload_d p' κ' L' F') :
     ∃ κ L F, It_payload_d p κ L F ∧ Rd_entry_d κ κ' π ∧ Rd_entry_d L L' π ∧ Rd_entry_d F F' π := by
   obtain_dep ⟨r', hp, hr⟩ := big
@@ -514,17 +504,17 @@ structure It_cut_d (ω α Q E A D : M.Domain) : Prop where
     Smem_d I a V S → M.mem ρ V
 
 /-- 单根的实际严格正则秩段给出高度列和结构码列的原生实例。 -/
-theorem it_root_cut_l {ω c X R K β V : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K X R)
+theoremₛ it_root_cut_l {ω c X R K β V} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K X R)
     (model : Smem_d I c X R) (hV : M.mem V X) (rank : Vr_d X β V) (regular : Sc_regular_d X β)
     (hω : M.mem ω V) : ∃ z α T Q G A D a S,
       (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf α z ∧ It_nice_d hZF ω c α T Q G z z ∧
       It_cut_d hZF ω α Q z A D ∧ Rd_entry_d z a D ∧ Smem_d I a V S := by
   obtain_dep ⟨z, α, T, Q, G, hz, hα, nice⟩ := it_nice_root_l hZF (it_source_mem_l hZF model source)
   obtain_dep ⟨a, S, code⟩ := smdl_membership_l I hZF ⟨ω, hω⟩
-  obtain_dep ⟨C, cs⟩ := KP.exists_singleton (ZF.modelsKP hZF) β
-  obtain_dep ⟨A, af, as⟩ := ZF.exists_constantFunction hZF I (source := α) ((cs β).mpr rfl)
-  obtain_dep ⟨B, bs⟩ := KP.exists_singleton (ZF.modelsKP hZF) a
-  obtain_dep ⟨D, df, ds⟩ := ZF.exists_constantFunction hZF I (source := α) ((bs a).mpr rfl)
+  obtainₛ C, cs := ⟪{β}⟫
+  obtainₛ A, af, as := ⟪α ↦ β⟫ using I via ((cs β).mpr rfl)
+  obtainₛ B, bs := ⟪{a}⟫
+  obtainₛ D, df, ds := ⟪α ↦ a⟫ using I via ((bs a).mpr rfl)
   refine_pack ⟨z, α, T, Q, G, A, D, a, S, hz, hα, nice, ⟨af.1, af.2.1, df.1, df.2.1, ?_, ?_, ?_, ?_⟩,
     (ds z a).mpr ⟨hα.predecessor_mem, rfl⟩, code⟩
   · intro i d hd
@@ -568,7 +558,7 @@ private set_predicate It_mem0_native_d / it_mem0_m (c) in M using hKP, (kp_pair_
 
 end
 
-private theorem it_mem0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (c : Term d) :
+private theoremₛ it_mem0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (c : Term d) :
     Formula.satisfies ρ (it_mem0_m c) ↔ It_mem_d (kp_pair_l hKP) (c.eval ρ) := by
   simp (disch := assumption) only [it_mem0_read_l, It_mem0_native_d, It_mem_d]
 
@@ -576,26 +566,17 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个内部有限实际终点以前的节点，均由原活动所属或同码 padding 恢复。 -/
-theorem It_pnice_d.models_before_l {ω c α T Q G E L n b : M.Domain}
+theoremₛ It_pnice_d.models_before_l {ω c α T Q G E L n b}
     (nice : It_pnice_d hZF ω c α T Q G E L) (hn : M.mem n ω)
     (hb : Rd_entry_d n b Q) (model : It_mem_d I b) :
     ∀ i a, (i = n ∨ M.mem i n) → Rd_entry_d i a Q → It_mem_d I a := by
-  let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => α),fun _ => α⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪
-    ⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ → ∀ b,
-      ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,b,⌜(.bound 1 : Term 3)⌝ₛ) → ⌜it_mem0_m⌝ₚ(b) →
-      ∀ i a, (i = ⌜(.newest : Term 3)⌝ₛ ∨ i ∈ ⌜(.newest : Term 3)⌝ₛ) →
-        ⌜rd_entry0_m⌝ₚ(i,a,⌜(.bound 1 : Term 3)⌝ₛ) → ⌜it_mem0_m⌝ₚ(a)⟫ }
-  have sat m : φ.denote ρ m ↔ M.mem m α → ∀ b, Rd_entry_d m b Q → It_mem_d I b →
-      ∀ i a, (i = m ∨ M.mem i m) → Rd_entry_d i a Q → It_mem_d I a := by
-    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_forall_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      rd_entry0_sat_l hZF.1,it_mem0_sat_l (ZF.modelsKP hZF),Definitional.Term.eval_weaken]; rfl
   have all : ∀ m, M.mem m ω → M.mem m α → ∀ b, Rd_entry_d m b Q → It_mem_d I b →
       ∀ i a, (i = m ∨ M.mem i m) → Rd_entry_d i a Q → It_mem_d I a := by
     apply nice.tree.omega.induction
-    · obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨D,fun m => (ds m).trans (and_congr_right fun _ => sat m)⟩
+    · obtainₛ D, ds := ⟪m ∈ ω |
+        m ∈ α → ∀ b, rd_entry0_sat_l(m, b, Q) → it_mem0_sat_l(b) → ∀ i a,
+          (i = m ∨ i ∈ m) → rd_entry0_sat_l(i, a, Q) → it_mem0_sat_l(a)⟫
+      exact ⟨D,ds⟩
     · intro m empty _ b hb mb i a bound ha
       rcases bound with eq | hi
       · subst i
@@ -628,7 +609,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem It_tree_d.extension_keep_l {ω c α T Q G E β T' Q' G' E' ξ k : M.Domain}
+theoremₛ It_tree_d.extension_keep_l {ω c α T Q G E β T' Q' G' E' ξ k}
     (h : It_tree_d hZF ω c α T Q G E) (e : It_extension_d α ξ k T Q G E β T' Q' G' E') :
     (∀ i j, M.mem j α → (Rd_entry_d i j T' ↔ Rd_entry_d i j T)) ∧
     M.MemberSubset T T' ∧ M.MemberSubset Q Q' ∧ M.MemberSubset G G' ∧ M.MemberSubset E E' := by
@@ -649,7 +630,7 @@ theorem It_tree_d.extension_keep_l {ω c α T Q G E β T' Q' G' E' ξ k : M.Doma
     ⟨r,pair,(h.diagram.map_domain r).mpr ⟨f,hr⟩⟩).2).mpr ⟨r,pair,hr⟩
   exact kpair_unique_l M hZF.1 pair' pair ▸ hf
 
-theorem it_levels_subset_l (hE : Extensional M) {E E' L L' : M.Domain}
+theoremₛ it_levels_subset_l (hE : Extensional M) {E E' L L'}
     (rel : ∀ p, M.mem p L → ∃ i l, KPair_d M p i l)
     (old : ∀ i l, Rd_entry_d i l L → ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ l F)
     (next : ∀ i l, (∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ l F) → Rd_entry_d i l L')
@@ -677,14 +658,14 @@ set_predicate Tg_tree_keep_d / tg_tree_keep_m (v:14 w:14) in M :=
     (⋀ᶠ a : 6, v[⌜Fin.natAdd 8 a⌝ₛ] ⊆ w[⌜Fin.natAdd 8 a⌝ₛ]) ∧
     ∀ i, esp_entry(i, (v[7]), v[8]) → esp_entry(i, (w[7]), w[8])⟫
 
-@[simp] theorem tg_tree_keep_closed_l {d} (v w : Fin 14 → Term d)
+@[simp] theoremₛ tg_tree_keep_closed_l {d} (v w : Fin 14 → Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) : (tg_tree_keep_m v w).FreeClosed := by
   simp -implicitDefEqProofs [tg_tree_keep_m,Definitional.Formula.FreeClosed,hv,hw]
 
-theorem Tg_tree_keep_d.refl_l (v : Fin 14 → M.Domain) : Tg_tree_keep_d v v :=
+theoremₛ Tg_tree_keep_d.refl_l (v : Fin 14 → M.Domain) : Tg_tree_keep_d v v :=
   ⟨fun _ h => h,fun _ _ _ => Iff.rfl,fun _ _ h => h,fun _ h => h⟩
 
-theorem Tg_tree_keep_d.trans_l {v w z : Fin 14 → M.Domain} (h : Tg_tree_keep_d v w) (g : Tg_tree_keep_d w z) :
+theoremₛ Tg_tree_keep_d.trans_l {v w z : Fin 14 → M.Domain} (h : Tg_tree_keep_d v w) (g : Tg_tree_keep_d w z) :
     Tg_tree_keep_d v z := ⟨fun x hx => g.1 x (h.1 x hx),
   fun i j hj => (g.2.1 i j (h.1 j hj)).trans (h.2.1 i j hj),
   fun a x hx => g.2.2.1 a x (h.2.2.1 a x hx),fun i hi => g.2.2.2 i (h.2.2.2 i hi)⟩
@@ -698,15 +679,15 @@ set_predicate Tg_run_keep_d / tg_run_keep_m[idx] (s t) in M satisfies tg_run_kee
 
 end
 
-@[simp] theorem tg_run_keep_closed_l {d n} (idx : Fin 14 → Fin (n+1)) (s t : Term d)
+@[simp] theoremₛ tg_run_keep_closed_l {d n} (idx : Fin 14 → Fin (n+1)) (s t : Term d)
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) : (tg_run_keep_m idx s t).FreeClosed := by
   simp -implicitDefEqProofs [hs, ht]
 
-theorem tg_run_keep_sat_l (hE : Extensional M) {d n} (η : Env M d) (idx : Fin 14 → Fin (n+1)) (s t : Term d) :
+theoremₛ tg_run_keep_sat_l (hE : Extensional M) .. (η : Env M d) (idx s t) :
     Formula.satisfies η (tg_run_keep_m idx s t) ↔ Tg_run_keep_d idx (s.eval η) (t.eval η) :=
   tg_run_keep_read_l idx hE η s t
 
-theorem Tg_run_keep_d.trans_l {n} {idx : Fin 14 → Fin (n+1)} {s t u : M.Domain}
+theoremₛ Tg_run_keep_d.trans_l {n} {idx : Fin 14 → Fin (n+1)} {s t u : M.Domain}
     (h : Tg_run_keep_d idx s t) (g : Tg_run_keep_d idx t u) : Tg_run_keep_d idx s u := by
   obtain_dep ⟨v,w,vs,wt,h⟩ := h
   obtain_dep ⟨w',z,wt',zu,g⟩ := g
@@ -715,10 +696,10 @@ theorem Tg_run_keep_d.trans_l {n} {idx : Fin 14 → Fin (n+1)} {s t u : M.Domain
   exact ⟨v,z,vs,zu,h.trans_l g⟩
 
 /-- 可定义保持关系沿内部ω传播；两份记录在较晚的真实阶段共同比较。 -/
-theorem Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
-    {ω D f : M.Domain} (hω : M.IsOmega ω) (hf : Fn0_d ω D f)
+theoremₛ Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx}
+    {ω D f} (hω : M.IsOmega ω) (hf : Fn0_d ω D f)
     (next : ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s f → Rd_entry_d j t f → Tg_run_keep_d idx s t)
-    {i j s t} {v w : Fin (n+1) → M.Domain}
+    {i j s t} {v w}
     (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
     ∃ k r, ∃ z : Fin (n+1) → M.Domain, Rd_entry_d k r f ∧ Rt_tuple_d z r ∧
       Tg_tree_keep_d (fun a => v (idx a)) (fun a => z (idx a)) ∧
@@ -767,10 +748,10 @@ set_predicate Tg_run_value_d / tg_run_value0_m[a] (f x) bound in M satisfies tg_
 
 end
 
-theorem tg_run_value0_closed_l {n} (a : Fin (n+1)) : (tg_run_value0_m a).FreeClosed := by
+theoremₛ tg_run_value0_closed_l {n} (a : Fin (n+1)) : (tg_run_value0_m a).FreeClosed := by
   simp -implicitDefEqProofs []
 
-theorem tg_run_value0_sat_l (hE : Extensional M) {n} (a : Fin (n+1)) (η : Env M 2) :
+theoremₛ tg_run_value0_sat_l (hE : Extensional M) .. (a) (η : Env M 2) :
     Formula.satisfies η (tg_run_value0_m a) ↔ Tg_run_value_d a (η.bound 0) (η.bound 1) :=
   tg_run_value0_read_l a hE η
 
@@ -796,17 +777,17 @@ structure It_frames_d {n} (idx : Fin 14 → Fin (n+1)) (ω c D f : M.Domain) : P
 
 variable {n : Nat} {idx : Fin 14 → Fin (n+1)}
 
-theorem It_frames_d.read_l {ω c D f i s : M.Domain} (h : It_frames_d hZF idx ω c D f)
+theoremₛ It_frames_d.read_l {ω c D f i s} (h : It_frames_d hZF idx ω c D f)
     (v : Fin (n+1) → M.Domain) (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s) :
     It_frame_d hZF ω c i (fun j => v (idx j)) := by
   obtain_dep ⟨w,pack,frame⟩ := h.rows i s hs
   exact rt_tuple_inj_l pack code ▸ frame
 
 /-- 合并不会在任何旧终点之前加入新的前驱。 -/
-theorem It_frames_d.order_l {ω c D f i s x y : M.Domain} {U : Fin 6 → M.Domain}
-    {v : Fin (n+1) → M.Domain} (h : It_frames_d hZF idx ω c D f)
+theoremₛ It_frames_d.order_l {ω c D f i s x y : M.Domain} {U : Fin 6 → M.Domain}
+    {v : Fin (n+1) → M.Domain} (h)
     (columns : ∀ a z, M.mem z (U a) ↔ Tg_run_value_d (idx ⟨8+a.val,by omega⟩) f z)
-    (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s) (hy : M.mem y (v (idx 6))) :
+    (hs code) (hy : M.mem y (v (idx 6))) :
     Rd_entry_d x y (U 0) ↔ Rd_entry_d x y (v (idx 8)) := by
   constructor
   · rintro ⟨p,pair,hp⟩
@@ -816,7 +797,7 @@ theorem It_frames_d.order_l {ω c D f i s x y : M.Domain} {U : Fin 6 → M.Domai
   · rintro ⟨p,pair,hp⟩
     exact ⟨p,pair,(columns 0 p).mpr ⟨v,i,s,hs,code,hp⟩⟩
 
-theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c D f)
+theoremₛ It_frames_d.union_l .. (h)
     (hω : M.IsOmega ω) : ∃ U : Fin 6 → M.Domain,
     It_tree_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) ∧ M.IsSetFunction I (U 4) ∧
     (∀ i L, Rd_entry_d i L (U 4) ↔ ∃ p κ F, Rd_entry_d i p (U 3) ∧ It_payload_d p κ L F) ∧
@@ -828,13 +809,8 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
     h.merge i j s t v w hs ht ps pt
   obtain_dep ⟨B, bt, hDB, _⟩ := ZF.tc_exists_l I hZF D
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Tg_run_value_d (idx ⟨8+a.val, by omega⟩) f x := by
-    let ψ : UnarySchema 1 := {
-      code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr (tg_run_value0_closed_l _)] (tg_run_value0_m (idx ⟨8+a.val, by omega⟩)).bind (Fin.cases (.bound 1) (fun _ => .newest)) }
-    let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-    have value x : ψ.denote ρ x ↔ Tg_run_value_d (idx ⟨8+a.val, by omega⟩) f x := by
-      rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, Formula.satisfies_bind, tg_run_value0_sat_l hZF.1]; rfl
-    obtain_dep ⟨U, us⟩ := ZF.separation_exists_d hZF ψ ρ B
-    refine ⟨U, fun x => (us x).trans ((and_congr_right fun _ => value x).trans ⟨And.right, fun hx => ⟨?_, hx⟩⟩)⟩
+    obtainₛ U, us := ⟪x ∈ B | Tg_run_value_d[n, (idx ⟨8+a.val, by omega⟩)] (f, x)⟫
+    refine ⟨U, fun x => (us x).trans (⟨And.right, fun hx => ⟨?_, hx⟩⟩)⟩
     obtain_dep ⟨q, i, s, hs, code, hx⟩ := hx
     balance [bt, Rt_tuple_d.members_l, (h.function.bound_l hs).2]
   obtain_dep ⟨T, ts⟩ := collect 0

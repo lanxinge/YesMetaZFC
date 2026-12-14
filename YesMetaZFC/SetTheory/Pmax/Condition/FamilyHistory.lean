@@ -13,7 +13,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 准备偏序的量词只遍历原条件域，坍塌后由同一个回嵌逐条读取序关系。 -/
-private theorem co_order_pull_l {ω D C c R a T j Q U Q' U' : M.Domain}
+private theoremₛ co_order_pull_l {ω D C c R a T j Q U Q' U'}
     (hw : M.IsOmega ω) (td : M.TransitiveSet D) (tc : M.TransitiveSet C)
     (src : Smem_d I c D R) (dst : Smem_d I a C T) (map : Smap_d I ω c a D C j)
     (qq : Rd_entry_d Q Q' j) (rr : Rd_entry_d U U' j) (order : Cond_order_d M Q' U' Q') :
@@ -111,10 +111,9 @@ structure Co_family_history_d (ω Ω χ C a θ K b W P Q F B μ η X R c κ J r 
 
 /-- 先构造原史和真实准备，再把它们及编码表作为有限种子送入原测度扩壳。
     准备滤子同时对这一次得到的大小坍塌泛型。 -/
-theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν k Uₜ η Pη
-    X R c κ J P₀ r z Tₑ Dₑ Fω Jω : M.Domain}
+theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν k Uₜ η Pη X R c κ J P₀ r z Tₑ Dₑ Fω Jω}
     (certify : ∀ {NS}, Co_c1_seed_d CM ω Ω z c X κ J r NS C → M.Domain → Prop)
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hη : Woodin_d I η)
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) (hη : Woodin_d I η)
     (reg : M.IsRegularCardinal I χ) (hC : H_d I χ C) (dst₀ : Smem_d I a C V)
     (powη : M.IsPowerSetOf Pη η) (smallη : M.CardinalLess I Pη χ)
     (rΘ : M.IsRegularCardinal I Θ) (wΘ : M.mem ω Θ) (hH : H_d I Θ H) (dst : Smem_d I d H E)

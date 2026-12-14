@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Proper.Family.IndexedSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 共同泛型闭包的内部证书
 

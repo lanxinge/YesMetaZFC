@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l k
 
 /-- 归一到同一成员截面后，代表族、等价类、商关系和常值映射都逐项相同。
     指定的两个传递目标随后由 Mostowski 唯一性识别。 -/
-theorem il_succ_transitive_unique_l {ω c X R κ J H a Y S f b W T g : M.Domain}
+theoremₛ il_succ_transitive_unique_l {ω c X R κ J H a Y S f b W T g}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (κX : M.mem κ X)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (th : Sc_theory_d I ω X R) (un : Sc_uniform_d I ω X R κ)

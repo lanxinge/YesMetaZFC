@@ -18,7 +18,7 @@ set_predicate Ep_positive_d / ep_positive_m (ω κ X F) in M :=
   ⟪∀ n a U D B, n ∈ ω → esp_fn(n, κ, a) → ep_component_space(κ, n, D) →
     esp_entry(a, U, F) → B ∈ X → B ⊆ D → a ∈ B → B ∈ U⟫
 
-theorem It_local_d.principal_l {ω κ K X R L F n a U B : M.Domain}
+theoremₛ It_local_d.principal_l {ω κ K X R L F n a U B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (loc : It_local_d I ω X R κ L F)
     (hn : M.mem n ω) (ha : Fn0_d n κ a) (haU : Rd_entry_d a U F) (hB : M.mem B X) :
     M.mem B U ↔ (∀ s, M.mem s B → Fn0_d n κ s) ∧ M.mem a B := by
@@ -39,8 +39,8 @@ theorem It_local_d.principal_l {ω κ K X R L F n a U B : M.Domain}
       fun h s hs => (rt_fn_l source.transitive nx hZF.1 ..).mpr (h s.val hs)⟩ Iff.rfl)
 
 /-- 临界点计算只读取原坐标、正规性和有界主测度条款。 -/
-theorem It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ'}
+    (source) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (atoms : Ea_atoms_d ω κ L F)
     (normal : En_source_d ω κ L X F) (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
     (principal : Ep_positive_d ω κ X F)
@@ -62,7 +62,7 @@ theorem It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ' : M.Domain}
   have hαX := source.transitive κ source.cardinal_mem α hα
   obtain_dep ⟨α', _, image⟩ := hj.1.1.2.2 α hαX
   obtain_dep ⟨n, ⟨o, ho, succ⟩, hnω⟩ := source.omega.exists_ordinalOne_mem
-  obtain_dep ⟨a, fn, graph⟩ := ZF.exists_constantFunction hZF I (source := n) hα
+  obtainₛ a, fn, graph := ⟪n ↦ α⟫ using I via hα
   have small := fn0_of_function_l (ZF.modelsKP hZF) fn
   have ha := small.mono_target_l (hL.transitive κ hκL)
   have single x (hx : M.mem x n) : x = o := ((succ x).mp hx).elim (fun h => (ho x h).elim) (hZF.1.eq_of_same_members x o)
@@ -90,12 +90,10 @@ theorem It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ' : M.Domain}
   have same := bij.1.1.1.2 E α α' hE (eq.symm ▸ hH)
   exact same.symm ▸ image
 
-theorem It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T}
+    (source family)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ Z T) (agree : Ea_agree_d ω κ X Z)
-    (loc : It_local_d I ω Z T κ L F) (hκL : M.mem κ L)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
-    (hκj : Rd_entry_d κ κ' j) : Wd_crit_d I X j κ κ' := by
+    (loc : It_local_d I ω Z T κ L F) (hκL hm hn ultra hκj) : Wd_crit_d I X j κ κ' := by
   have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
   have reverse : Ea_agree_d ω κ Z X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
@@ -107,10 +105,9 @@ theorem It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T : M.Domain
   exact (loc.principal_l hZF owner hn ha haU hBZ).mpr ⟨fun s hs => (ds s).mp (sub s hs), haB⟩
 
 /-- 所属模型内部的真实预扩展器直接给出同一内部超幂的临界点。 -/
-theorem It_ultra_d.critical_pre_l {ω κ K L X R F c d Y S j κ' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (pre : Ex_pre_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) (hκj : Rd_entry_d κ κ' j) : Wd_crit_d I X j κ κ' := by
+theoremₛ It_ultra_d.critical_pre_l {ω κ K L X R F c d Y S j κ'}
+    (source) (pre : Ex_pre_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
+    (hm hn ultra hκj) : Wd_crit_d I X j κ κ' := by
   apply It_ultra_d.critical_source_l hZF source (pre.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) (pre.coherent.source_l I X)
     pre.atoms (pre.normal.source_l X) pre.critical.1 pre.length ?_ pre.above hm hn ultra hκj
   intro n a U D B hn ha ds haU _ sub haB

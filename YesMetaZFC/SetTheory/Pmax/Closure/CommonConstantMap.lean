@@ -18,7 +18,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同一个值在共同商只有一个常值类。 -/
-theorem cl_const_unique_l {δ X U G P C x q r : M.Domain}
+theoremₛ cl_const_unique_l {δ X U G P C x q r}
     (K₀ : M.Models KP) (map : Rp_map_d (kp_pair_l K₀) δ X U G P C)
     (h : Cl_const0_d δ G P x q) (k : Cl_const0_d δ G P x r) : q = r := by
   obtain_dep ⟨f,fg,fq,fc⟩ := h
@@ -27,9 +27,9 @@ theorem cl_const_unique_l {δ X U G P C x q r : M.Domain}
   exact map.projection.1.2 f q r fq (eq.symm ▸ gr)
 
 /-- 常值类的成员关系直接由同一超滤子的逐点读值给出。 -/
-theorem cl_const_mem_l {δ X U R G c P C T x y q r : M.Domain}
+theoremₛ cl_const_mem_l {δ X U R G c P C T x y q r}
     (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R) (model : Rp_model_d I δ X U R c G P C T)
-    (h : Cl_const0_d δ G P x q) (k : Cl_const0_d δ G P y r) :
+    (h) (k : Cl_const0_d δ G P y r) :
     Rd_entry_d q r T ↔ M.mem x y := by
   obtain_dep ⟨f,fg,fq,fc⟩ := h
   obtain_dep ⟨g,gg,gr,gc⟩ := k
@@ -49,9 +49,9 @@ theorem cl_const_mem_l {δ X U R G c P C T x y q r : M.Domain}
         (cl_mem_graph_l K rel).mpr ⟨ff.output_mem_of_pairMember fx,gf.output_mem_of_pairMember gy,xy⟩⟩⟩
 
 /-- 给定每个源点的实际常值类，以 Δ₀ 函数图构造整个共同嵌入。 -/
-theorem cl_constant_map_native_l (K₀ : M.Models KP) {δ X U G P C T V e : M.Domain}
+theoremₛ cl_constant_map_native_l (K₀) {δ X U G P C T V e}
     (classes : ∀ x, M.mem x X → ∃ q, Cl_const0_d δ G P x q)
-    (u : Sf_ultra_d X δ U) (map : Rp_map_d (kp_pair_l K₀) δ X U G P C) (iso : Wc_iso_d C T V e) :
+    (u map) (iso : Wc_iso_d C T V e) :
     ∃ j, M.IsSetInjectionFromTo (kp_pair_l K₀) j X V ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e := by
   let I₀ := kp_pair_l K₀
@@ -88,10 +88,10 @@ theorem cl_constant_map_native_l (K₀ : M.Models KP) {δ X U G P C T V e : M.Do
     ((fn0_function_l K₀ (map.functions g gg)).1.2 i a y ig (gc i id))
 
 /-- 整个共同源的常值嵌入是实际单射图。 -/
-theorem cl_constant_map_l {δ X U G P C T V e : M.Domain}
+theoremₛ cl_constant_map_l {δ X U G P C T V e}
     (cover : Cl_kp_cover_d Z X) (δX : M.mem δ X)
-    (u : Sf_ultra_d X δ U) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (map : Rp_map_d I δ X U G P C) (iso : Wc_iso_d C T V e) :
+    (u) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
+    (map : Rp_map_d I δ X U G P C) (iso) :
     ∃ j, M.IsSetInjectionFromTo I j X V ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e := by
   refine_balance [cl_constant_map_native_l]
@@ -102,11 +102,10 @@ theorem cl_constant_map_l {δ X U G P C T V e : M.Domain}
   exact ⟨q,f,fg,fq,fun i hi => (fc i x).mpr ⟨hi,rfl⟩⟩
 
 /-- 在一个传递行与其共同坍塌后的传递像中，常值实参的原生真值逐公式保持。 -/
-theorem cl_const_row_truth_l {ω δ X Y S c U R G o P C T W A a L σ j V e : M.Domain}
+theoremₛ cl_const_row_truth_l {ω δ X Y S c U R G o P C T W A a L σ j V e}
     (hw : M.IsOmega ω) (cover : Cl_work_cover_d Z ω δ X)
     (src : Smem_d I c Y S) (tr : M.TransitiveSet Y) (dst : Smem_d I a A L)
-    (yX : M.mem Y X) (δX : M.mem δ X) (u : Sf_ultra_d X δ U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
+    (yX : M.mem Y X) (δX u rel pool)
     (model : Rp_model_d I δ X U R o G P C T)
     (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
     (ne : ∃ x, M.mem x W) (iso : Wc_iso_d W T A σ)
@@ -157,8 +156,8 @@ variable (CM : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l CM
 
 /-- 有限个商的源参数可置入同一个具有分离的原工作行。 -/
-theorem Cl_limit_row_table_d.kp_cover_l {ω Ω z δ a E F N J X : M.Domain}
-    (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) : Cl_kp_cover_d Z₀ X := by
+theoremₛ Cl_limit_row_table_d.kp_cover_l {ω Ω z δ a E F N J X}
+    (hw) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) : Cl_kp_cover_d Z₀ X := by
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   exact cl_kp_cover_chain_l Z₀ (hw.isOrdinal (ZF.modelsKP Z₀)) ⟨i,iw⟩ h.models.1 h.models.2 h.union
     (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) (fun l Y ly => by
@@ -167,15 +166,12 @@ theorem Cl_limit_row_table_d.kp_cover_l {ω Ω z δ a E F N J X : M.Domain}
       exact_pack ⟨c,R,src.transitive,src.model,src.kp,sep⟩)
 
 /-- 对任意有限组实参，实际共同常值图双向保持背景的有界真值。 -/
-theorem Cl_limit_row_table_d.common_delta_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B V e j : M.Domain}
-    (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R)
-    (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
+theoremₛ Cl_limit_row_table_d.common_delta_l
+    {ω Ω z δ a E F N J X U R G c P C T D k b B V e j}
+    (hw h u rel pool)
     (model : Rp_model_d (kp_pair_l (ZF.modelsKP Z₀)) δ X U R c G P C T)
-    (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B) (big : Wc_iso_d C T V e)
-    (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (bounded : φ.IsDelta0)
+    (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B) (big read)
+    {n} (φ) (closed : φ.FreeClosed) (bounded : φ.IsDelta0)
     (ρ η : Env M n) (edges : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let I₀ := kp_pair_l (ZF.modelsKP Z₀)

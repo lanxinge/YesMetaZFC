@@ -14,7 +14,7 @@ set_predicate Rq_prefix_hit_d / rq_prefix_hit_m (P U_t K₀ F t v) in M :=
 
 include Z in
 /-- 缩短两个分量后，较早的测试仍由同一个支撑前缀见证。 -/
-theorem Rq_prefix_hit_d.restrict_l {ω P U_t K₀ F t v s u n : M.Domain}
+theoremₛ Rq_prefix_hit_d.restrict_l {ω P U_t K₀ F t v s u n}
     (hw : M.IsOmega ω) (nw : M.mem n ω) (fs : Fn0_d n U_t s)
     (fu : M.IsSetFunctionFromTo I u n P) (vf : M.IsSetFunction I v)
     (st : M.MemberSubset s t) (uv : M.IsRestrictionOf I u v n)
@@ -33,9 +33,9 @@ private set_predicate Rq_prefix_pull_d / rq_prefix_pull_m (P U_t F t X U k E) in
     rd_entry0_sat_l(r,D,F) ∧ ∀ v, v ∈ E ↔ v ∈ X ∧ ∃ u ∈ D, Fn0_d(k,P,u) ∧ u ⊆ v⟫
 
 include Z in
-theorem Rq_common_table_d.row_at_l {ω P Q T x B G U_t K K₀ C F t D m n U : M.Domain}
+theoremₛ Rq_common_table_d.row_at_l {ω P Q T x B G U_t K K₀ C F t D m n U}
     (c : Rq_common_table_d Z ω P Q T x B G U_t K K₀ C F)
-    (hw : M.IsOmega ω) (mw : M.mem m ω) (ft : Fn0_d m U_t t) (s : M.SuccessorOf m n)
+    (hw) (mw : M.mem m ω) (ft : Fn0_d m U_t t) (s : M.SuccessorOf m n)
     (nU : Rd_entry_d n U t) (td : Rd_entry_d t D F) :
     M.mem D U ∧ ∀ v, M.mem v D → Fn0_d n P v ∧
       ∀ N, M.mem N B → M.MemberSubset t N → ∀ A R,
@@ -53,13 +53,11 @@ theorem Rq_common_table_d.row_at_l {ω P Q T x B G U_t K K₀ C F t D m n U : M.
 
 /-- 固定实际候选 t，沿每个较短候选的投影把共同测试拉回最后一维。
     只需在最后一维对内部有限列取交。 -/
-theorem Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
-    {ω P Q T x B G U_t L K K₀ C F t m n U X : M.Domain}
-    (c : Rq_common_table_d Z ω P Q T x B G U_t K K₀ C F)
-    (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L) (tree : Tree_d L K)
+theoremₛ Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
+    {ω P Q T x B G U_t L K K₀ C F t m n U X}
+    (c hw) (words : Fseq_space_d I ω U_t L) (tree : Tree_d L K)
     (cand : Rq_candidate_d ω P Q T x t) (tk : M.mem t K)
-    (mw : M.mem m ω) (ft : Fn0_d m U_t t) (s : M.SuccessorOf m n)
-    (nU : Rd_entry_d n U t) (xx : Rq_words_d n P X)
+    (mw ft s nU) (xx : Rq_words_d n P X)
     (u : FilterZF.IsFilter_d (ℳ := M) X U) :
     ∃ D, M.mem D U ∧ ∀ v, M.mem v D ↔ M.mem v X ∧ Rq_prefix_hit_d P U_t K₀ F t v := by
   let kp := ZF.modelsKP Z
@@ -77,7 +75,7 @@ theorem Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
     obtain_dep ⟨l,b,lw⟩ := hw.1.2 k kw
     have lm : M.MemberSubset l m := fun i il => ((b i).mp il).elim
       (fun ik => ((hw.isOrdinal kp).mem mw).transitive k km i ik) (fun e => (Z.1.eq_of_same_members i k e).symm ▸ km)
-    obtain_dep ⟨r,cut⟩ := ZF.exists_restriction Z I t l
+    obtainₛ r, cut := ⟪t ↾ l⟫ using I
     have rf := cut.isSetFunctionFromTo tf lm
     have fr := fn0_of_function_l kp rf
     have rt := (ds_restrict_iff_l I rf tf.1).mp cut
@@ -98,11 +96,7 @@ theorem Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
   have all : Fn0_d m U J := fn0_of_function_l kp ⟨jf.1,jf.2.1,fun k km =>
     (jf.2.2 k km).imp fun E h => ⟨(read h.2).1,h.2⟩⟩
   obtain_dep ⟨A,aU,sub⟩ := FilterZF.finite_meet_l Z hw u.base_l m mw J all
-  let ξ : Env M 5 := ⟨fun i => [t,F,K₀,U_t,P].get i,fun _ => n⟩
-  let ψ : UnarySchema 5 := {code := closedₛ rq_prefix_hit_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ξ X
-  have val v : M.mem v D ↔ M.mem v X ∧ Rq_prefix_hit_d P U_t K₀ F t v :=
-    (sep v).trans (and_congr_right fun _ => readₛ rq_prefix_hit_sat_l Z.1 (ξ.push v) ..)
+  obtainₛ D, val := ⟪v ∈ X | Rq_prefix_hit_d(P, U_t, K₀, F, t, v)⟫
   refine ⟨D,u.2.2.1 A D aU (fun v va => (val v).mpr ⟨u.1 A aU v va,?_⟩)
     (fun v vd => ((val v).mp vd).1),val⟩
   intro r _ rt l k S fr b rs
@@ -131,7 +125,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
-theorem Td_zip_d.length_l {n m X Y W t v b : M.Domain} (zip : Td_zip_d t v b)
+theoremₛ Td_zip_d.length_l {n m X Y W t v b : M.Domain} (zip : Td_zip_d t v b)
     (ft : Fn0_d n X t) (fv : Fn0_d n Y v) (fb : Fn0_d m W b) : m = n := by
   apply Z.1.eq_of_same_members
   intro i
@@ -150,7 +144,7 @@ set_predicate Rq_pair_node_d / rq_pair_node_m (ω P U_t K K₀ F b) in M :=
 
 /-- 两列采用同长配对。长度为 n 的候选词只规定 k<n 的测试，
     在长度 n 的支撑词上已有足够坐标检验这些测试。 -/
-theorem rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H : M.Domain}
+theoremₛ rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H}
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L) (tree : Tree_d L K)
     (c : Rq_common_table_d Z ω P Q T x B G U_t K K₀ C F)
     (bad : Rq_bad_tests_d Z ω P U_t L K B C' G)
@@ -158,12 +152,7 @@ theorem rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H : M.Domain}
     ∃ R, Tree_d H R ∧ (∀ b, M.mem b R ↔ M.mem b H ∧ Rq_pair_node_d ω P U_t K K₀ F b) ∧
       ∀ f, M.IsSetFunctionFromTo I f ω Y → ¬ Branch_d H R f := by
   let kp := ZF.modelsKP Z
-  let ξ : Env M 6 := ⟨fun i => [F,K₀,K,U_t,P,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 6 := {code := closedₛ (rq_pair_node_m (.bound 6) (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  obtain_dep ⟨R,sep⟩ := ZF.separation_exists_d Z φ ξ H
-  have val b : M.mem b R ↔ M.mem b H ∧ Rq_pair_node_d ω P U_t K K₀ F b :=
-    (sep b).trans (and_congr_right fun _ => readₛ rq_pair_node_sat_l Z.1 (ξ.push b) ..)
+  obtainₛ R, val := ⟪b ∈ H | Rq_pair_node_d(ω, P, U_t, K, K₀, F, b)⟫
   refine ⟨R,⟨fun b hb => ((val b).mp hb).1,?_⟩,val,?_⟩
   · intro b bR d dH db
     obtain_dep ⟨bh,n,nw,t,tk,v,ft,fv,zip,hit⟩ := (val b).mp bR
@@ -175,8 +164,8 @@ theorem rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H : M.Domain}
     have kn : M.MemberSubset k n := fun i ik => by
       obtain_dep ⟨p,_,ip⟩ := df.2.2 i ik
       exact bf.input_mem_of_pairMember ((dn.2 i p).mp ip).2
-    obtain_dep ⟨s,rs⟩ := ZF.exists_restriction Z I t k
-    obtain_dep ⟨u,ru⟩ := ZF.exists_restriction Z I v k
+    obtainₛ s, rs := ⟪t ↾ k⟫ using I
+    obtainₛ u, ru := ⟪v ↾ k⟫ using I
     have tf := fn0_function_l kp ft
     have vf := fn0_function_l kp fv
     have sf := rs.isSetFunctionFromTo tf kn

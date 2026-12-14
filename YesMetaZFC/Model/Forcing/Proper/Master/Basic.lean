@@ -8,12 +8,12 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem mstr_lower_l (O : Cond_order_d M B R z) {N q p}
+theoremₛ mstr_lower_l (O : Cond_order_d M B R z) {N q p}
     (hq : Mstr_d M B R z N q) (hp : Below_d M B R z p q) : Mstr_d M B R z N p :=
   ⟨hp.1, hp.2.1, fun D hD hd r hr => hq.2.2 D hD hd r (below_trans_l O hq.1 hr hp)⟩
 
 /-- 在含全部条件的 X 上取交，不丢失稠密集中的主条件见证。 -/
-theorem mstr_trace_l {N X Y q} (hX : M.MemberSubset B X)
+theoremₛ mstr_trace_l {N X Y q} (hX : M.MemberSubset B X)
     (hY : ∀ x, M.mem x Y ↔ M.mem x N ∧ M.mem x X) (hm : Mstr_d M B R z N q) :
     Mstr_d M B R z Y q := by
   refine ⟨hm.1, hm.2.1, fun D hD hd r hr => ?_⟩
@@ -21,8 +21,8 @@ theorem mstr_trace_l {N X Y q} (hX : M.MemberSubset B X)
   exact ⟨s, hsD, (hY s).mpr ⟨hsN, hX s (hd.1 s hsD).1⟩, hc⟩
 
 /-- 接受主条件的任意泛型都在 N 内遇到 N 的每个实际稠密集。 -/
-theorem mstr_generic_l (hZF : M.Models ZF) {N q U}
-    (hU : Generic_d M B R z U) (hq : U q) (hm : Mstr_d M B R z N q)
+theoremₛ mstr_generic_l (hZF : M.Models ZF) {N q U}
+    (hU : Generic_d M B R z U) (hq : U q) (hm)
     {D} (hD : M.mem D N) (hd : Dense_set_d M B R z D) :
     ∃ s, M.mem s N ∧ M.mem s D ∧ U s := by
   let ρ : Env M 3 := ((⟨fun _ => D, fun _ => D⟩ : Env M 1).push N).push R

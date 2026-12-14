@@ -12,10 +12,10 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 新原图的全部行载体由固定根载体与 ω 的同一个上界界定。 -/
-theorem Il_numeric_rows_d.carrier_l {ω α T Q G z E N c X R C : M.Domain}
+theoremₛ Il_numeric_rows_d.carrier_l {ω α T Q G z E N c X R C}
     (diag : It_diagram_d I ω α T Q G) (rows : Il_numeric_rows_d I ω α Q z E N)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c X R) (xC : M.MemberSubset X C) (wC : M.MemberSubset ω C)
-    {i d Y S : M.Domain} (id : Rd_entry_d i d N) (dst : Smdl_d I d Y S) : M.MemberSubset Y C := by
+    {i d Y S} (id : Rd_entry_d i d N) (dst : Smdl_d I d Y S) : M.MemberSubset Y C := by
   obtain_dep ⟨a,A,V,p,b,Y',S',π,row⟩ := rows.toIl_recode_rows_d.node_l Z diag ((rows.model_domain i).mpr ⟨d,id⟩)
   have eb := rows.models.2 i b d row.new_entry id
   subst b
@@ -37,7 +37,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 任意可数原迭代的原图与滤子表同时换到固定极限秩层内。
     预算仅依赖固定根代码、ω 及阶段序数。 -/
-theorem il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V : M.Domain}
+theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (zα : M.mem z α) (empty : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I c X R)
@@ -92,7 +92,7 @@ theorem il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V : M.Domain}
       exact ⟨x,cap ia mi x (e.1.1.input_mem_of_pairMember xy'),y,
         cap jb mj y (e.1.1.output_mem_of_pairMember xy'),xy⟩
     exact ⟨r,ta r rt,l,fa l lF,code⟩)
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z C
+  obtainₛ P, pow := ⟪𝒫(C)⟫
   obtain_dep ⟨L,LV,αL,pL⟩ := v_joint_bound_l I rank aV (v_power_mem_l I rank lim CV pow)
   have HV := v_relation_mem_l I rank lim LV (fun p hp => by
     obtain_dep ⟨i,u,code⟩ := steps'.1.1 p hp
@@ -110,17 +110,11 @@ theorem il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V : M.Domain}
   exact_pack ⟨E,N,K,H',C,rows,arrows,new,root',steps',limits',TV,NV,KV,HV,CV,fun _ _ _ _ => cap⟩
 
 /-- 旧坏窗口使用同一数值历史，并将指定的下降列沿末行同构搬运。 -/
-theorem il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
-    (zα : M.mem z α) (empty : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I c X R)
-    (κX : M.mem κ X) (JX : M.mem J X) (kx : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (th : Sc_theory_d I ω X R) (un : Sc_uniform_d I ω X R κ)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)
-    (sizeα : M.CardinalLessOrEqual I α ω) (sizeX : M.CardinalLessOrEqual I X ω)
+theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
+    (hw diag linear zα empty root src κX JX kx th un steps limits sizeα sizeX)
     (ij : It_map_d G z i j) (id : Rd_entry_d i d Q) (dst : Smdl_d I d Y S)
     (ab : Rd_entry_d a b j) (bad : Il_descent0_d ω Y S b f)
-    (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V) (wV : M.mem ω V) (aV : M.mem α V) (cV : M.mem c V) :
+    (lim rank wV aV cV) :
     ∃ N K H' d' Y' S' j' b' f',
       It_diagram_d I ω α T N K ∧ Rd_entry_d z c N ∧
       Il_input_successors_d Z ω α N K z κ J H' ∧ Il_input_limits_d Z α N K ∧
@@ -149,7 +143,7 @@ theorem il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V : M.Do
   obtain_dep ⟨j',ij'⟩ := arrows.image_edge_l Z diag.map_domain ij
   have jtest := arrows.read z i j q p c d' σ π j' ij base.archive row.archive base.code row.code ij'
   have ab' := (jtest.2 a b').mpr ⟨a,b,fix a (old.1.1.input_mem_of_pairMember ab),ab,bb⟩
-  obtain_dep ⟨f',fn,read⟩ := ZF.exists_compositionFunction Z I (fn0_function_l kp bad.1) row.bij.1.1
+  obtainₛ f', fn, read := ⟪π ∘ f⟫ via (fn0_function_l kp bad.1), row.bij.1.1
   have descent : Il_descent0_d ω Y' S' b' f' := by
     refine ⟨fn0_of_function_l kp fn,?_,?_⟩
     · intro k kω x xY kx

@@ -40,14 +40,14 @@ private noncomputable def co_rw_support_m : Formula 1 49 :=
           (.conj (co_inj0_m B (.bound (co_rw_old_l 0)) f) (.conj (.mem (.bound (co_rw_new_l 7)) D)
             (co_ns_trace0_m (.bound (co_rw_hist_l 24)) (.bound (co_rw_hist_l 21)) (.bound (co_rw_new_l 2)))))))))))
 
-private theorem co_rw_support_closed_l : co_rw_support_m.FreeClosed := by
+private theoremₛ co_rw_support_closed_l : co_rw_support_m.FreeClosed := by
   refine_pack ⟨(rb_conj_closed_l _).mpr (fun _ => ⟨rfl,rfl⟩),
     co_c1_cert0_m_freeClosed _ (fun _ => rfl), (rb_conj_closed_l _).mpr (fun _ =>
       (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩), Formula.isTransitive_freeClosed _ rfl,
     (rb_conj_closed_l _).mpr (fun _ => ⟨rfl,rfl⟩),⟨rfl,rfl⟩,⟨rfl,rfl⟩,
     co_inj0_m_freeClosed _ _ _ rfl rfl rfl,⟨rfl,rfl⟩,co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl⟩
 
-private theorem co_rw_support_delta_l : co_rw_support_m.IsDelta0 := by
+private theoremₛ co_rw_support_delta_l : co_rw_support_m.IsDelta0 := by
   have δ {n} (f : Fin n → Formula 1 49) (h : ∀ j, (f j).IsDelta0) : (rb_conj_m f).IsDelta0 := by
     induction n with
     | zero => exact .truth
@@ -97,7 +97,7 @@ structure Co_rw_support_d (w : Fin 49 → M.Domain) : Prop where
   trace_mem : M.mem (w (co_rw_new_l 7)) (w (co_rw_new_l 1))
   ns : Co_ns_trace0_d (w (co_rw_hist_l 24)) (w (co_rw_hist_l 21)) (w (co_rw_new_l 2))
 
-private theorem co_rw_support_sat_l (w : Fin 49 → M.Domain) :
+private theoremₛ co_rw_support_sat_l (w : Fin 49 → M.Domain) :
     Formula.satisfies (⟨w,fun _ => w 0⟩ : Env M 49) co_rw_support_m ↔ Co_rw_support_d CM w := by
   let ρ : Env M 49 := ⟨w,fun _ => w 0⟩
   have p i : w (co_rw_hist_l (co_rw_fixed_l i)) = co_fixed_slots_l (w ∘ co_rw_hist_l) i := by
@@ -113,7 +113,7 @@ private theorem co_rw_support_sat_l (w : Fin 49 → M.Domain) :
       (show M.mem (w (co_rw_hist_l (co_rw_fixed_l i))) (w (co_rw_hist_l 28)) from (p i).symm ▸ pins i),
       seed,g,(co_inj0_iff_l K).mpr inj,b,ns⟩
 
-private theorem co_rw_body_truth_l {ω Ω A : M.Domain} (ψ : Co_matrix_m 2) (w : Fin 49 → M.Domain)
+private theoremₛ co_rw_body_truth_l {ω Ω A} (ψ : Co_matrix_m 2) (w)
     (own : ∀ i, Hmem_d I Ω (w i)) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (ew : w (co_rw_old_l 0) = ω)
     (pair : M.IsCartesianProduct I (w (co_rw_old_l 8)) ω ω)
@@ -159,8 +159,7 @@ structure Co_rw_payload_d (ω Ω A : M.Domain) (ψ : Co_matrix_m 2)
       (w (co_rw_new_l 2)) (w (co_rw_new_l 7)) (w (co_rw_old_l 3))
 
 /-- 组合句在实际 HC 上双向读回真实条件、迭代档案、参数像检验和见证。 -/
-theorem co_witness_reflect_iff_l {ω Ω A : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ψ : Co_matrix_m 2) (a : Fin 11 → M.Domain)
+theoremₛ co_witness_reflect_iff_l {ω Ω A} (wf : WellFounded M.mem) (hw hΩ ψ) (a : Fin 11 → M.Domain)
     (aw : a 0 = ω) (zero : ∀ y, ¬ M.mem y (a 1)) (own : ∀ i, Hmem_d I Ω (a i))
     (pair : M.IsCartesianProduct I (a 8) ω ω) (letters : M.IsCartesianProduct I (a 9) ω (a 8))
     (codes : Scode_d I ω (a 10)) :
@@ -212,12 +211,11 @@ theorem co_witness_reflect_iff_l {ω Ω A : M.Domain} (wf : WellFounded M.mem) (
     exact ⟨v,fun i => small ⟨i,by omega⟩,env.symm ▸ (check w fix small).mpr ⟨sup,base,it,trace,wit⟩⟩
 
 /-- 原条件码、指定输入和全部原语法对象均是实际 HC 参数。 -/
-theorem co_rw_source_hc_l {ω Ω z p x P L C : M.Domain} (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
+theoremₛ co_rw_source_hc_l {ω Ω z p x P L C} (hw hΩ) (zero : ∀ y, ¬ M.mem y z)
     (Q : Co_pmax_condition_d Z ω Ω z p) (xQ : M.mem x Q.D)
     (pair : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C) :
     ∀ i, Hmem_d I Ω (co_rw_source_l ω z p x Q.c Q.k.val Q.J.val Q.a.val P L C i) := by
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -243,14 +241,13 @@ theorem co_rw_source_hc_l {ω Ω z p x P L C : M.Domain} (hw : M.IsOmega ω)
         (Fin.cases PH (Fin.cases LH (Fin.cases CH fun i => i.elim0)))))))))) i
 
 /-- 实际准备输出直接实现反射句，原档案各坐标和见证取值都逐项保留。 -/
-theorem Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    (zero : ∀ y, ¬ M.mem y z) (Q : Co_pmax_condition_d Z ω Ω z p) (xQ : M.mem x Q.D)
-    {v : Fin 29 → M.Domain} (d : Co_prepared_q_d CM ω Ω A z Q.D p s b v)
+theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
+    (wf hw hΩ zero Q xQ)
+    {v} (d : Co_prepared_q_d CM ω Ω A z Q.D p s b v)
     (code : Rt_tuple_d (fun i : Fin 3 => [d.D,d.J.val,d.a.val].get i) q)
-    (pair : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
+    (pair ops codes)
     (hz : v 8 = z) (hk : v 9 = Q.k.val) (hJ : v 10 = Q.J.val) (hc : v 25 = Q.c) (ha : v 26 = Q.a.val)
-    (ψ : Co_matrix_m 2) (wit : Co_witness_in_d K ψ d.D d.k.val (v 23) d.J.val d.A₀ x) :
+    (ψ) (wit : Co_witness_in_d K ψ d.D d.k.val (v 23) d.J.val d.A₀ x) :
     Kh_truth_d A (Hmem_d I Ω) (co_witness_reflect_m ψ)
       (co_rw_source_l ω z p x Q.c Q.k.val Q.J.val Q.a.val P L C) := by
   let a := co_rw_source_l ω z p x Q.c Q.k.val Q.J.val Q.a.val P L C
@@ -266,7 +263,7 @@ theorem Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C : M.Domain
   have new (i : Fin 9) : w (co_rw_new_l i) = u i := (Fin.addCases_left ..).trans (Fin.addCases_right ..)
   have arch (i : Fin 29) : w (co_rw_hist_l i) = v i := (Fin.addCases_left ..).trans (Fin.addCases_left ..)
   have vEq : w ∘ co_rw_hist_l = v := funext arch
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal

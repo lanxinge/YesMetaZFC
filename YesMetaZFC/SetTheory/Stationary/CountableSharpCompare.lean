@@ -16,7 +16,7 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 从同一上方可测基数取得比较高度，覆盖任意给定的低秩地面参数和序数界。 -/
-theorem sh12_comparison_height_l {ω m W P R ξ : M.Domain}
+theoremₛ sh12_comparison_height_l {ω m W P R ξ}
     (hw : M.IsOmega ω) (meas : Measurable_d I m) (rank : V_d I m W)
     (pW : M.mem P W) (rW : M.mem R W) (ξm : M.mem ξ m) :
     ∃ α V, M.mem ξ α ∧ M.mem α m ∧ M.mem ω α ∧ M.IsRegularCardinal I α ∧
@@ -42,12 +42,12 @@ theorem sh12_comparison_height_l {ω m W P R ξ : M.Domain}
   · exact done θm (fun _ a h => ⟨a.transitive θ h ξ gt,h⟩)
 
 /-- 同一不可达秩层界住实数、原乘积和对称实数名的支撑。地面与实际扩张共用此构造。 -/
-theorem sh12_rank_budget_l {ω η L ρ m W α U P R σ A : M.Domain}
-    (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I η ω L)
+theoremₛ sh12_rank_budget_l {ω η L ρ m W α U P R σ A}
+    (hw) (fn : M.IsSetFunctionFromTo I η ω L)
     (woodin : ∀ i d, Rd_entry_d i d η → Woodin_d I d)
     (inc : ∀ i j a b, M.SuccessorOf j i → Rd_entry_d i a η → Rd_entry_d j b η → M.mem a b)
     (lim : M.IsLimitOrdinal ρ) (bound : ∀ i a, Rd_entry_d i a η → M.mem a ρ)
-    (below : M.mem ρ m) (meas : Measurable_d I m) (rW : V_d I m W)
+    (below : M.mem ρ m) (meas) (rW : V_d I m W)
     (αm : M.mem α m) (wα : M.mem ω α) (reg : M.IsRegularCardinal I α)
     (strong : M.IsStrongLimitCardinal I α) (rU : V_d I α U)
     (pU : M.mem P U) (r₀ : M.mem R U) (prod : Fp_product_d Z ω η P R)
@@ -74,19 +74,14 @@ theorem sh12_rank_budget_l {ω η L ρ m W α U P R σ A : M.Domain}
     by balance [comp] ,by balance [comp] ,supp,sub _ sU,sσ,comp si sn⟩⟩
 
 /-- 从地面 Woodin 序列和原偏序的实际秩界构造完整的扩张预算。 -/
-theorem sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀ : M.Domain}
-    (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I η ω L)
-    (woodin : ∀ i d, Rd_entry_d i d η → Woodin_d I d)
-    (inc : ∀ i j a b, M.SuccessorOf j i → Rd_entry_d i a η → Rd_entry_d j b η → M.mem a b)
-    (lim : M.IsLimitOrdinal ρ) (bound : ∀ i a, Rd_entry_d i a η → M.mem a ρ)
-    (below : M.mem ρ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
-    (αm : M.mem α m) (wα : M.mem ω α) (reg : M.IsRegularCardinal I α)
-    (strong : M.IsStrongLimitCardinal I α) (rank : V_d I α V)
+theoremₛ sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀}
+    (hw fn woodin inc lim bound below meas) (acc : Acc M.mem m)
+    (αm wα reg strong) (rank : V_d I α V)
     (pV : M.mem P V) (rV : M.mem R V) (product : Fp_product_d Z ω η P R)
     (μa : M.mem μ α) (small : M.CardinalLessOrEqual I Q μ) (O : Cond_order_d M Q T z)
     (rank₀ : V_d I θ U₀) (q₀ : M.mem Q U₀) (t₀ : M.mem T U₀) (z₀ : M.mem z U₀)
     (low : ∀ i d, Rd_entry_d i d η → M.MemberSubset θ d)
-    {G : M.Domain → Prop} (g : Generic_d M Q T z G) (gb : G b)
+    {G} (g : Generic_d M Q T z G) (gb : G b)
     (e : M.Domain → (extension_l M Z Q T z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z Q T z G).mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     (ec : ∀ a s, Check_d M b a s → Qval_d M Q T z G s (e a)) :
@@ -155,11 +150,11 @@ variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 两套实际 SH12 预算分别给出完整实数 sharp 及其全内部长度项秩。
     SH11 在每个旧码上比较两侧的任务资格和实际短层的 sharp 公式真值。 -/
-theorem Sh12_budget_d.compare_l (CM : M.Models ZFC) (CN : N.Models ZFC)
+theoremₛ Sh12_budget_d.compare_l (CM : M.Models ZFC) (CN : N.Models ZFC)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {ω η L ρ m W P R σ A α μ S : M.Domain}
-    {η' L' ρ' m' W' σ' A' μ' S' : N.Domain}
+    {ω η L ρ m W P R σ A α μ S}
+    {η' L' ρ' m' W' σ' A' μ' S'}
     (b : Sh12_budget_d (ZFC.models_zf_l CM) ω η L ρ m W P R σ A α μ S)
     (b' : Sh12_budget_d (ZFC.models_zf_l CN) (e ω) η' L' ρ' m' W'
       (e P) (e R) σ' A' (e α) μ' S')

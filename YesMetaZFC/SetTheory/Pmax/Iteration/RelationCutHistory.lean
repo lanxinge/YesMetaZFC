@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 给定大行已有的原滤子和后继箭头，小后继就是原目标中标记像的全部成员。
     比较在关系码上进行，因而包括原目标尚未证明良基的情形。 -/
-theorem il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀ m₀ : M.Domain}
+theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀ m₀}
     (hw : M.IsOmega ω) (sub : Ssub_d I c d N R D S)
     (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R)
     (mN : M.mem m N) (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D)
@@ -67,7 +67,7 @@ theorem il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀ m�
     gen.2.1 gen.2.1 (fun x y xy => ((ei x y).mp xy).2 ▸ Iff.rfl) us us'
   obtain_dep ⟨_,h,_,hb,he,_,_,comm⟩ := il_rel_ult_iso_l Z hw sub.source sub.source ee eb ek ex ft fn
     bt bt' ot ot' wb wo chart ultra.base ultra'.base same original lu
-  obtain_dep ⟨i,ib,iv⟩ := ZF.exists_inverseBijectionWithPairs Z I hb
+  obtainₛ i, ib, iv := ⟪invₛ(h)⟫ via hb
   have ie := smap_of_iso_l I Z hw lu.model.code original.model.code ib (fun x y u v xu yv =>
     (he.relation_l I Z hw original.model.code lu.model.code ((iv x u).mp xu) ((iv y v).mp yv)).symm)
   obtain_dep ⟨f,fe,fg⟩ := smap_comp_l I Z ie νe
@@ -88,7 +88,7 @@ theorem il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀ m�
   have jC : M.IsSetFunctionFromTo I j B' C' := ⟨jb.1.1.1,jb.1.1.2.1,fun x hx => by
     obtain_dep ⟨y,hy,xy⟩ := jb.1.1.2.2 x hx
     exact ⟨y,sub'.subset y hy,xy⟩⟩
-  obtain_dep ⟨v,vf,vg⟩ := ZF.exists_compositionFunction Z I jC fe.1.1
+  obtainₛ v, vf, vg := ⟪f ∘ j⟫ via jC, fe.1.1
   have target {x y} (xy : Rd_entry_d x y v) : M.mem y D₀ := by
     obtain_dep ⟨_,z,xz,zy⟩ := (vg x y).mp xy
     exact (cut₀ y).mpr ((fe.relation_l I Z hw lu.model.code pres zy mark).mp
@@ -156,7 +156,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 给定大模型的实际迭代史及可作截面的根，构造保留所有原滤子的全长小史。
     所有临界点、理想和标记沿原大图移动，后继与极限均使用同一份限制图。 -/
-theorem il_cut_history_l {ω α T Q G z c N R D S d m κ P J H : M.Domain}
+theoremₛ il_cut_history_l {ω α T Q G z c N R D S d m κ P J H}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T) (hz : ∀ x, ¬ M.mem x z)
     (root : Rd_entry_d z c Q) (base : Ssub_d I c d N R D S)

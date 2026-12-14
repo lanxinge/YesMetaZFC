@@ -11,7 +11,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem kq_avoid_branch_l {T F B f : M.Domain}
+private theoremₛ kq_avoid_branch_l {T F B f}
     (nodes : ∀ s, M.mem s T ↔ M.mem s F ∧ Af_avoid_d B s)
     (sub : M.MemberSubset B F) : Branch_d F T f ↔ Af_avoid_d B f := by
   constructor
@@ -20,7 +20,7 @@ private theorem kq_avoid_branch_l {T F B f : M.Domain}
   · intro avoid s sF sf
     exact (nodes s).mpr ⟨sF,fun b hb bs => avoid b hb (fun x hx => sf x (bs x hx))⟩
 
-private theorem kq_zip_chart_l {ω Q N d h x f w : M.Domain}
+private theoremₛ kq_zip_chart_l {ω Q N d h x f w}
     (digits : Npair_d I ω N) (fw : Fn0_d ω Q w) (fx : Fn0_d ω ω x) (ff : Fn0_d ω ω f)
     (zip : Td_zip_d x f w) (fd : M.IsSetFunctionFromTo I d Q ω) (fh : M.IsSetFunctionFromTo I h Q ω)
     (chart : ∀ q a b i, M.mem q Q → KPair_d M q a b → Np_d I N a b i → Rd_entry_d q i d ∧ Rd_entry_d q b h) :
@@ -49,17 +49,16 @@ private theorem kq_zip_chart_l {ω Q N d h x f w : M.Domain}
     obtain_dep ⟨i,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
     exact fh.1.2 q b' b (chart q a b' i (fw.bound_l kq).2 qab h).2 qb ▸ kb
 
-private theorem kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S₁ T N d h x : M.Domain}
-    (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I Q ω ω) (digits : Npair_d I ω N)
+private theoremₛ kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S₁ T N d h x}
+    (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I Q ω ω) (digits)
     (words : Fseq_space_d I ω Q F) (reals : Fseq_space_d I ω ω C)
-    (fd : M.IsSetFunctionFromTo I d Q ω) (fh : M.IsSetFunctionFromTo I h Q ω)
-    (chart : ∀ q a b i, M.mem q Q → KPair_d M q a b → Np_d I N a b i → Rd_entry_d q i d ∧ Rd_entry_d q b h)
+    (fd fh chart)
     (sub₀ : M.MemberSubset B₀ C) (sub₁ : M.MemberSubset B₁ C)
     (nodes₀ : ∀ s, M.mem s T₀ ↔ M.mem s C ∧ Af_avoid_d B₀ s)
     (nodes₁ : ∀ s, M.mem s T₁ ↔ M.mem s C ∧ Af_avoid_d B₁ s)
     (p₀ : Tr_pull_d I h F T₀ S₀) (p₁ : Tr_pull_d I d F T₁ S₁)
     (meet : ∀ s, M.mem s T ↔ M.mem s S₀ ∧ M.mem s S₁)
-    (fx : Fn0_d ω ω x) :
+    (fx) :
     Tp_projection_d I ω ω Q F T x ↔
       ∃ f p, Fn0_d ω ω f ∧ Fn0_d ω ω p ∧ Rp_d I N x f p ∧ Af_avoid_d B₀ f ∧ Af_avoid_d B₁ p := by
   have check {w f p : M.Domain} (fw : Fn0_d ω Q w)
@@ -81,9 +80,7 @@ private theorem kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S₁ 
 
 /-- 两组实际禁止词分别检查证书与逐点配对的列。二者同在一棵投影树中，
     并且在保留旧有限词的外模型中仍给出同一个判据。 -/
-theorem kq_checked_tree_l {ω N C B₀ B₁ : M.Domain} (hw : M.IsOmega ω)
-    (digits : Npair_d I ω N) (reals : Fseq_space_d I ω ω C)
-    (sub₀ : M.MemberSubset B₀ C) (sub₁ : M.MemberSubset B₁ C) :
+theoremₛ kq_checked_tree_l {ω N C B₀ B₁} (hw digits reals sub₀ sub₁) :
     ∃ Q F T, M.IsCartesianProduct I Q ω ω ∧ Fseq_space_d I ω Q F ∧ Tree_d F T ∧
       ∀ (E : Structure.{v}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
         (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) → E.IsOmega (e ω) →
@@ -92,11 +89,11 @@ theorem kq_checked_tree_l {ω N C B₀ B₁ : M.Domain} (hw : M.IsOmega ω)
             ∃ f p, Fn0_d (e ω) (e ω) f ∧ Fn0_d (e ω) (e ω) p ∧
               Rp_d (kp_pair_l (ZF.modelsKP ZE)) (e N) x f p ∧ Af_avoid_d (e B₀) f ∧ Af_avoid_d (e B₁) p) := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
-  obtain_dep ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ Q, prod := ⟪ω × ω⟫ using I
   obtain_dep ⟨F,words⟩ := ZF.fseq_space_exists_l I Z hw Q
   obtain_dep ⟨d,fd,rd⟩ := np_encode_function_l Z digits prod
   obtain_dep ⟨g,h,fg,fh,rh⟩ := cl_pair_maps_l Z prod
-  obtain ⟨C₂,square⟩ := KP.kprod_exists_l K C C
+  obtainₛ C₂, square := ⟪C ×ₖ C⟫
   obtain_dep ⟨T₀,R₀,n₀,ht₀,e₀⟩ := af_tree_exists_l Z.1 sep (ω := ω) (X := ω) (B := B₀) square
   obtain_dep ⟨T₁,R₁,n₁,ht₁,e₁⟩ := af_tree_exists_l Z.1 sep (ω := ω) (X := ω) (B := B₁) square
   obtain ⟨S₀,p₀⟩ := tr_pull_exists_l I Z h F T₀
@@ -150,7 +147,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem kq_tuple_image_l {E : Structure.{u}} (e : M.Domain → E.Domain)
+private theoremₛ kq_tuple_image_l {E : Structure.{u}} (e : M.Domain → E.Domain)
     (full : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {n : Nat} {w : Fin (n+1) → M.Domain} {q : M.Domain} (h : Rt_tuple_d w q) :
     Rt_tuple_d (e ∘ w) (e q) := by
@@ -162,8 +159,8 @@ private theorem kq_tuple_image_l {E : Structure.{u}} (e : M.Domain → E.Domain)
 
 /-- 在地面构造一棵实际检查树。在外部，整枝的存在恰好等于原有界公式
     在同一参数列上的真值，输入实数和证书都可以是新增的。 -/
-theorem kq_bounded_tree_l {ω N C : M.Domain} (hw : M.IsOmega ω) (digits : Npair_d I ω N)
-    (space : Fseq_space_d I ω ω C) {n : Nat} (φ : Formula 1 n) (closed : φ.FreeClosed) (bounded : φ.IsDelta0) :
+theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω N)
+    (space : Fseq_space_d I ω ω C) {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (bounded : φ.IsDelta0) :
     ∃ Q F T, M.IsCartesianProduct I Q ω ω ∧ Fseq_space_d I ω Q F ∧ Tree_d F T ∧
       ∀ (E : Structure.{u}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
         (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) → E.IsOmega (e ω) →
@@ -179,7 +176,7 @@ theorem kq_bounded_tree_l {ω N C : M.Domain} (hw : M.IsOmega ω) (digits : Npai
   let w : Rt_env ω n := Fin.lastCases ⟨p.zero,p.zw⟩ (fun i => ⟨c.tag i,tw i⟩)
   obtain_dep ⟨row,rowX,wr⟩ := p.grid.row_exists_l (I).total w
   obtain_dep ⟨G,H,slot⟩ := kq_query_tables_l Z hw digits c.tag
-  obtain_dep ⟨L,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ L, prod := ⟪ω × ω⟫ using I
   let d₀ := kq_domain_rule_m ω c.V c.H p.dt c.D p.one
   let r₀ := kq_root_rule_m ω c.V c.H p.root row p.one
   let e₁ := kq_edge_rule_m ω c.D c.V c.H G H L N p.rt p.zero p.one

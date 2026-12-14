@@ -15,19 +15,19 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ssk_full_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOmega ω)
+theoremₛ ssk_full_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOmega ω)
     (hM : Smdl_d I c X R) (hC : Scode_d I ω C) (hN : M.MemberSubset N X) (hu : M.mem u N)
     (hs : Ssk_closed_d I ω c X u C N) : Stv_d I ω c X C N := by
   rintro a i f ha hi hf ⟨x, g, hx, hg, ht⟩
   obtain_dep ⟨n, F, k, hCode⟩ := (hC a).mp ha
   obtain_dep ⟨b, hb, hBound⟩ := sbound_exists_l I hZF hω hCode.2.1
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   have agree {p q} (hp : M.IsSetFunctionFromTo I p ω X) (hq : M.IsSetFunctionFromTo I q ω X)
       (he : Senv_agree_d I b p q) : Satisfies_d I ω c a p ↔ Satisfies_d I ω c a q :=
     (satisfies_decode_l I hZF.1 hM hCode hE).trans
       ((ssat_agree_l I hZF hCode.2.1 hBound hE hCode.2.2 ((hE p).mpr hp) ((hE q).mpr hq) he).trans
         (satisfies_decode_l I hZF.1 hM hCode hE).symm)
-  obtain_dep ⟨s, hRestr⟩ := ZF.exists_restriction hZF I f b
+  obtainₛ s, hRestr := ⟪f ↾ b⟫ using I
   have hbw := hω.transitive (ZF.modelsKP hZF) b hb
   have hsN := hRestr.isSetFunctionFromTo hf hbw
   obtain_dep ⟨f₀, hFill, hf₀⟩ := senv_fill_exists_l I hZF (ω := ω) hsN hu
@@ -57,7 +57,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
+theoremₛ ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
     (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) (hTV : Stv_d I ω c X C N)
     (hF : Sfm_d I ω n F) (hE : M.IsFunctionSpace I E ω X) (hD : M.IsFunctionSpace I D ω N)
     (hk : M.mem k n) (hf : M.mem f D) : Ssat_d I X R E F n k f ↔ Ssat_d I N S D F n k f := by
@@ -108,10 +108,10 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
       exact ⟨x, g, hS.subset x hx, hg, ((hφ j).mp (ih j hj) g hgD).mpr ht⟩
 
 /-- 完整内部见证回拉蕴含全部内部公式、全部内部赋值下的初等性。 -/
-theorem selem_of_tv_l (hZF : M.Models ZF) {ω c d X R N S C}
-    (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) (hTV : Stv_d I ω c X C N) : Selem_d I ω c d := by
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
+theoremₛ selem_of_tv_l (hZF) ..
+    (hS hC hTV) : Selem_d I ω c d := by
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ N⟫ using I
   apply (selem_decode_l I hZF.1 hS hC).mpr
   intro a f ha hf
   obtain_dep ⟨n, F, k, hk⟩ := (hC a).mp ha
@@ -120,11 +120,11 @@ theorem selem_of_tv_l (hZF : M.Models ZF) {ω c d X R N S C}
       (satisfies_decode_l I hZF.1 hS.target hk hD).symm)
 
 /-- 初等性反过来给出内部见证回拉；使用实际追加的存在指令。 -/
-theorem stv_of_selem_l (hZF : M.Models ZF) {ω c d X R N S C} (hω : M.IsOmega ω)
-    (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) (he : Selem_d I ω c d) : Stv_d I ω c X C N := by
+theoremₛ stv_of_selem_l (hZF) .. (hω : M.IsOmega ω)
+    (hS hC) (he : Selem_d I ω c d) : Stv_d I ω c X C N := by
   have elem := (selem_decode_l I hZF.1 hS hC).mp he
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ N⟫ using I
   rintro a i f ha hi hf ⟨x, g, hx, hg, ht⟩
   obtain_dep ⟨n, F, k, hA⟩ := (hC a).mp ha
   obtain_dep ⟨m, G, r, hb, hex⟩ := sfm_ex_l I hZF hω hA.2.1 hi hA.2.2
@@ -138,8 +138,7 @@ theorem stv_of_selem_l (hZF : M.Models ZF) {ω c d X R N S C} (hω : M.IsOmega �
   have hFn := hh.function_l I hf hi hy
   exact ⟨y, h, hy, hh, by balance [Iff.mpr, elem, satisfies_decode_l, hZF.1, hS.target]⟩
 
-theorem selem_iff_tv_l (hZF : M.Models ZF) {ω c d X R N S C} (hω : M.IsOmega ω)
-    (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) : Selem_d I ω c d ↔ Stv_d I ω c X C N :=
+theoremₛ selem_iff_tv_l (hZF) .. (hω hS hC) : Selem_d I ω c d ↔ Stv_d I ω c X C N :=
   ⟨stv_of_selem_l I hZF hω hS hC, selem_of_tv_l I hZF hS hC⟩
 
 end YesMetaZFC.SetTheory.Internal

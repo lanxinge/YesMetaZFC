@@ -10,35 +10,26 @@ universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
 /-- 把检查子名消去后，接受表只含低秩的地面坐标与塔条件。 -/
-theorem ct_name_accept_l (z : M.Models ZF) {A Q b τ P : M.Domain}
+theoremₛ ct_name_accept_l (z : M.Models ZF) {A Q b τ P}
     (prod : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) P A Q) :
     ∃ F, M.MemberSubset F P ∧ ∀ d c, Rd_entry_d d c F ↔
       M.mem d A ∧ M.mem c Q ∧ ∃ t, Check_d M b d t ∧ Entry_d M t c τ := by
   let i := kp_pair_l (ZF.modelsKP z)
-  let σ : Env M 2 := ⟨Fin.cases b (fun _ => τ),fun _ => τ⟩
-  let a : Term 3 := .bound 1
-  let k : Term 3 := .bound 2
   let v : Term 3 := .newest
-  let φ : UnarySchema 2 := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,a,k,v]] set[3] ⟪∃ d c t, ⌜kpair0_m⌝ₚ(⌜v⌝ₛ,d,c) ∧ ⌜check_m⌝ₚ(⌜a⌝ₛ,d,t) ∧ ⌜rd_entry0_m⌝ₚ(t,c,⌜k⌝ₛ)⟫ }
-  have sat v : φ.denote σ v ↔ ∃ d c t, KPair_d M v d c ∧ Check_d M b d t ∧ Entry_d M t c τ := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l z.1,check_sat_l M z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨F,hF⟩ := ZF.separation_exists_d z φ σ P
+  obtainₛ F, hF := ⟪v ∈ P | ∃ d c t, KPair_d(v, d, c) ∧ Check_d(b, d, t) ∧ entry_sat_l(t, c, τ)⟫
   refine ⟨F,fun _ hv => ((hF _).mp hv).1,fun d c => ⟨?_,?_⟩⟩
   · rintro ⟨v,pair,hv⟩
     obtain_dep ⟨d',hd,c',hc,pair'⟩ := (prod v).mp ((hF v).mp hv).1
-    obtain_dep ⟨r,s,t,pair₀,ct,tc⟩ := (sat v).mp ((hF v).mp hv).2
+    obtain_dep ⟨r,s,t,pair₀,ct,tc⟩ := ((hF v).mp hv).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair₀
     exact ⟨hd,hc,t,ct,tc⟩
   · rintro ⟨hd,hc,t,ct,tc⟩
     obtain_dep ⟨v,pair⟩ := i.total d c
-    exact ⟨v,pair,(hF v).mpr ⟨(prod v).mpr ⟨d,hd,c,hc,pair⟩,(sat v).mpr ⟨d,c,t,pair,ct,tc⟩⟩⟩
+    exact ⟨v,pair,(hF v).mpr ⟨(prod v).mpr ⟨d,hd,c,hc,pair⟩,⟨d,c,t,pair,ct,tc⟩⟩⟩
 
 /-- 任意地面接受表在给定低塔上限制后，由真实检查名字求值。 -/
-theorem ct_accept_name_l (z : M.Models ZF) {B Q b F : M.Domain} (hb : M.mem b Q) :
+theoremₛ ct_accept_name_l (z) {B Q b F} (hb : M.mem b Q) :
     ∃ τ, Ck_bound_d Q b B τ ∧ ∀ t c, Entry_d M t c τ ↔
       M.mem c Q ∧ ∃ d, M.mem d B ∧ Check_d M b d t ∧ Rd_entry_d d c F := by
   obtain_dep ⟨S,source,names⟩ := check_image_l z hb B
@@ -65,10 +56,10 @@ theorem ct_accept_name_l (z : M.Models ZF) {B Q b F : M.Domain} (hb : M.mem b Q)
       exact ⟨(source t).mpr ⟨d,hd,check⟩,hc,(read t c).mpr ⟨d,check,accept⟩⟩
 
 /-- 在统一的地面表界内，解释全部且恰好解释此低塔扩张中的旧集合子集。 -/
-theorem ct_subset_tables_l (z : M.Models ZF) {B K Q R o P : M.Domain}
+theoremₛ ct_subset_tables_l (z) {B K Q R o P}
     (prod : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) P B K)
     (subQ : M.MemberSubset Q K) (O : Cond_order_d M Q R o)
-    {G : M.Domain → Prop} (g : Generic_d M Q R o G)
+    {G} (g : Generic_d M Q R o G)
     (j : M.Domain → (extension_l M z Q R o G).Domain)
     (ground : ∀ a, Gval_d M Q R o G a (j a)) :
     (∀ y : (extension_l M z Q R o G).Domain, (extension_l M z Q R o G).MemberSubset y (j B) →
@@ -91,7 +82,7 @@ theorem ct_subset_tables_l (z : M.Models ZF) {B K Q R o P : M.Domain}
   constructor
   · intro y hy
     let I := kp_pair_l (ZF.modelsKP z)
-    obtain_dep ⟨C,Qprod⟩ := ZF.exists_cartesianProduct z I B Q
+    obtainₛ C, Qprod := ⟪B × Q⟫ using I
     obtain_dep ⟨T,pool⟩ := ck_pool_exists_l z hbQ B
     obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M z hbQ B
     obtain_dep ⟨τ,hτ,vy⟩ := pool.represent_l z O hbQ ca g (lc B a ca) hy

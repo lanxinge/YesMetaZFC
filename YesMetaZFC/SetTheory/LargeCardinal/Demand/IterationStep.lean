@@ -6,11 +6,11 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-theorem Td_game_d.iteration_start_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Td_game_d.iteration_start_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G J B W O Z g σ U₁ U₂ a : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G J B W O Z g σ U₁ U₂ a}
     (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -72,7 +72,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem td_target_bounds_l {N : Structure.{u}} (hN : N.Models KP)
+private theoremₛ td_target_bounds_l {N : Structure.{u}} (hN : N.Models KP)
     (ψ : Env N 47) (issued : Formula.satisfies ψ td_issued0_m) {γ l : N.Domain}
     (low : N.mem γ l) (bound : N.mem l (ψ.bound 24)) :
     N.mem l (ψ.bound 5) ∧ ∀ x, N.mem x γ → N.mem x (ψ.bound 24) := by
@@ -84,8 +84,8 @@ private theorem td_target_bounds_l {N : Structure.{u}} (hN : N.Models KP)
       ((ordinal.mem bound).transitive γ low x hx)⟩
 
 set_option maxHeartbeats 600000 in
-theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain} {a : Fin 47 → M.Domain}
-    {wr zr x : M.Domain} (h : Td_state_d hZF g v a)
+theoremₛ Td_state_d.advance_l {g} {v} {a}
+    {wr zr x} (h : Td_state_d hZF g v a)
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
     (rootNumbers : Rr_layer_d I (g 0) (g 3) (g 4) wr zr)
     (input : M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4)) :

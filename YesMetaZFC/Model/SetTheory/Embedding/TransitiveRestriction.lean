@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个大行初等图将整个实际子根初等地送往其像。限制图读取原边，
     用背景良基性将每个内部程序还原后，应用两侧的同一相对化公式。 -/
-theorem Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀ : M.Domain}
+theoremₛ Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
     (pa : Smem_d I b B R) (pb : Smem_d I u U S) (map : Smap_d I ω b u B U π)
     (xy : Rd_entry_d X Y π) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
@@ -31,8 +31,8 @@ theorem Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀ : M.Do
       exact ⟨x,y,(fread x x).mpr ⟨hx,rfl⟩,edge,(gread y y).mpr ⟨hy,rfl⟩⟩
   obtain_dep ⟨id,idmap,idread⟩ := smap_identity_l I Z (c := b) hw
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
-  obtain_dep ⟨D,space'⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, space' := ⟪ω ⟶ Y⟫ using I
   let nx : Nonempty {x // M.mem x X} := src.1.2.1.elim fun x hx => ⟨⟨x,hx⟩⟩
   let ny : Nonempty {y // M.mem y Y} := dst.1.2.1.elim fun y hy => ⟨⟨y,hy⟩⟩
   refine ⟨j,⟨fn,C,codes,fun a h k ha hh hk assign => ?_⟩,graph⟩

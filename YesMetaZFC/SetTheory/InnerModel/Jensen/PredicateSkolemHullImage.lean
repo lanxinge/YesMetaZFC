@@ -13,8 +13,8 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem skolem_fixed_l (Z : M.Models ZF)
-    {ω c X A R d Y B S j α β : M.Domain} (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
+private theoremₛ skolem_fixed_l (Z : M.Models ZF)
+    {ω c X A R d Y B S j α β} (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
     (hx : Ja_value_d A α X) (hy : Ja_value_d B β Y)
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1) :
@@ -34,11 +34,11 @@ private theorem skolem_fixed_l (Z : M.Models ZF)
     (rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank) (fun i hi => ZF.v_ordinal_mem_l I Z rank hi) ha.1)⟩
 
 /-- 规范闭壳的实际像仍对目标层的规范选值封闭。 -/
-theorem Ra_sw_closed_d.image_l (Z : M.Models ZF)
-    {ω α β γ δ A X L c R B Y P d S j H H' : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hx : Ja_value_d A α X) (ob : M.IsOrdinal β) (hy : Ja_value_d B β Y)
+theoremₛ Ra_sw_closed_d.image_l (Z)
+    {ω α β γ δ A X L c R B Y P d S j H H'}
+    (hw oa hx) (ob : M.IsOrdinal β) (hy)
     (og : M.IsOrdinal γ) (hl : Ra_order_value_d A γ X L) (od : M.IsOrdinal δ) (hp : Ra_order_value_d B δ Y P)
-    (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
+    (sx sy)
     (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
     (h : Ra_sw_closed_d (ZF.modelsKP Z) ω A X L H)
     (im : ∀ y, M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y j) :
@@ -51,7 +51,7 @@ theorem Ra_sw_closed_d.image_l (Z : M.Models ZF)
   have ty := ja_value_trans_l K hy
   have cl := (ja_value_closed_l K oa hx).1
   obtain ⟨nat,code⟩ := skolem_fixed_l Z hw oa hx hy sx sy g
-  obtain_dep ⟨J,r⟩ := ZF.exists_restriction Z I j H
+  obtainₛ J, r := ⟪j ↾ H⟫ using I
   have inc y (hy : M.mem y H') : M.mem y Y :=
     ((im y).mp hy).elim fun _ hy => f.inject.1.output_mem_of_pairMember hy.2
   have jf := r.isSetFunctionFromTo f.inject.1 h.1
@@ -62,11 +62,11 @@ theorem Ra_sw_closed_d.image_l (Z : M.Models ZF)
       exact ⟨y,(im y).mpr ⟨x,hx,((r.2 x y).mp xy).2⟩,xy⟩
     · intro y hy
       exact ((im y).mp hy).imp fun x hx => ⟨hx.1,(r.2 x y).mpr hx⟩
-  obtain_dep ⟨E,inv,er⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ E, inv, er := ⟪invₛ(J)⟫ via bij
   refine ⟨inc,?_⟩
   intro u hu a n F l ha i hi b hb s fs y yY val
   obtain_dep ⟨v,vH,vu⟩ := (im u).mp hu
-  obtain_dep ⟨s₀,fn,read⟩ := ZF.exists_compositionFunction Z I fs inv.1.1
+  obtainₛ s₀, fn, read := ⟪E ∘ s⟫ via fs, inv.1.1
   have fnX := fn.mono_target_l I h.1
   have sX := rd_finite_seq_mem_l Z hw cl (h.1 v vH) hb fnX
   obtain_dep ⟨t,_,st⟩ := f.inject.1.2.2 s₀ sX
@@ -82,11 +82,9 @@ theorem Ra_sw_closed_d.image_l (Z : M.Models ZF)
   exact (im y).mpr ⟨x,h.2 v vH a n F l ha i hi b hb s₀ fn x (f.inject.1.input_mem_of_pairMember xy) src,xy⟩
 
 /-- 目标的闭壳也可以沿同一图取实际原像。 -/
-theorem Ra_sw_closed_d.preimage_l (Z : M.Models ZF)
-    {ω α β γ δ A X L c R B Y P d S j H H' : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hx : Ja_value_d A α X) (ob : M.IsOrdinal β) (hy : Ja_value_d B β Y)
-    (og : M.IsOrdinal γ) (hl : Ra_order_value_d A γ X L) (od : M.IsOrdinal δ) (hp : Ra_order_value_d B δ Y P)
-    (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
+theoremₛ Ra_sw_closed_d.preimage_l (Z)
+    {ω α β γ δ A X L c R B Y P d S j H H'}
+    (hw oa hx ob hy og hl od hp sx sy)
     (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
     (h : Ra_sw_closed_d (ZF.modelsKP Z) ω B Y P H')
     (pre : ∀ x, M.mem x H ↔ ∃ y, M.mem y H' ∧ Rd_entry_d x y j) :
@@ -117,11 +115,9 @@ theorem Ra_sw_closed_d.preimage_l (Z : M.Models ZF)
   exact (pre x).mpr ⟨y,by balance [h.2] ,xy⟩
 
 /-- 规范 Skolem 壳的像恰是目标层中由种子像生成的最小壳。 -/
-theorem Ra_sw_hull_d.image_l (Z : M.Models ZF)
-    {ω α β γ δ A X L c R B Y P d S j T T' H : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hx : Ja_value_d A α X) (ob : M.IsOrdinal β) (hy : Ja_value_d B β Y)
-    (og : M.IsOrdinal γ) (hl : Ra_order_value_d A γ X L) (od : M.IsOrdinal δ) (hp : Ra_order_value_d B δ Y P)
-    (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
+theoremₛ Ra_sw_hull_d.image_l (Z)
+    {ω α β γ δ A X L c R B Y P d S j T T' H}
+    (hw oa hx ob hy og hl od hp sx sy)
     (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A X L T H)
     (seed : ∀ y, M.mem y T' ↔ ∃ x, M.mem x T ∧ Rd_entry_d x y j) :
@@ -129,22 +125,17 @@ theorem Ra_sw_hull_d.image_l (Z : M.Models ZF)
       ∀ y, M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y j := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨J,p⟩ := ZF.exists_restriction Z I j H
+  obtainₛ J, p := ⟪j ↾ H⟫ using I
   have jf := p.isSetFunctionFromTo f.inject.1 h.2.1.1
-  obtain_dep ⟨H',range⟩ := ZF.exists_range_of_setFunction Z I jf.1 jf.2.1
+  obtainₛ H', range := ⟪ranₛ(J)⟫
   have im y : M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y j :=
     (range y).trans (exists_congr fun x => p.2 x y)
   refine ⟨H',⟨fun y hy => (im y).mpr (((seed y).mp hy).imp fun x hx => ⟨h.1 x hx.1,hx.2⟩),
     by balance [h.2.1.image_l] ,?_⟩,im⟩
   intro D inc cl y hy'
-  let ρ : Env M 2 := ⟨Fin.cases D (fun _ => j),fun _ => D⟩
-  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
-  have sat x : φ.denote ρ x ↔ ∃ y, M.mem y D ∧ Rd_entry_d x y j := by
-    simp only [φ,schema_read,Formula.satisfies_existsMem_iff,rd_entry0_sat_l k.1]; rfl
-  obtain_dep ⟨F,pF⟩ := ZF.separation_exists_d Z φ ρ X
+  obtainₛ F, pF := ⟪x ∈ X | ∃ y ∈ D, rd_entry0_sat_l(x, y, j)⟫
   have pre x : M.mem x F ↔ ∃ y, M.mem y D ∧ Rd_entry_d x y j :=
-    (pF x).trans ((and_congr_right fun _ => sat x).trans
-      ⟨And.right,fun h => h.elim fun _ h => ⟨f.inject.1.input_mem_of_pairMember h.2,⟨_,h⟩⟩⟩)
+    (pF x).trans (⟨And.right,fun h => h.elim fun _ h => ⟨f.inject.1.input_mem_of_pairMember h.2,⟨_,h⟩⟩⟩)
   have sub : M.MemberSubset T F := by
     intro x hx
     obtain_dep ⟨y,_,xy⟩ := f.inject.1.2.2 x (h.2.1.1 x (h.1 x hx))

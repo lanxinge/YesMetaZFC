@@ -13,8 +13,8 @@ section
 variable {ω γ T Q G V z κ J c m D α H : M.Domain}
 
 /-- 递归值读出的阶段由实际定义域唯一决定。旧列包含和新边证书随同一记录返回。 -/
-theorem il_lift_read_l (seq : M.IsRecursiveSequence I (Il_lift_next_d Z ω γ T Q G V z κ J c m D) H α)
-    {i r : M.Domain} (ir : Rd_entry_d i r H) :
+theoremₛ il_lift_read_l (seq : M.IsRecursiveSequence I (Il_lift_next_d Z ω γ T Q G V z κ J c m D) H α)
+    {i r} (ir : Rd_entry_d i r H) :
     ∃ P, M.IsRestrictionOf I P H i ∧ ∃ v : Fin 8 → M.Domain, Il_lift_row_d Z ω T Q G i r v ∧
       (∀ j s, Rd_entry_d j s P → ∀ u : Fin 8 → M.Domain, Rt_tuple_d u s →
         ∀ a : Fin 6, M.MemberSubset (u (Fin.natAdd 2 a)) (v (Fin.natAdd 2 a))) ∧
@@ -28,8 +28,8 @@ theorem il_lift_read_l (seq : M.IsRecursiveSequence I (Il_lift_next_d Z ω γ T 
   exact_pack ⟨P,rest,v,row,fun j s js u us => keep j s js u us,root,succ,lim⟩
 
 /-- 已服从递归规则的任意初段自动给出实际历史。所有早期记录仍逐项等于固定输入的对应限制。 -/
-theorem il_lift_prefix_l (fixed : It_diagram_d I ω γ T Q G) (inside : M.MemberSubset α γ)
-    (seq : M.IsRecursiveSequence I (Il_lift_next_d Z ω γ T Q G V z κ J c m D) H α) :
+theoremₛ il_lift_prefix_l (fixed : It_diagram_d I ω γ T Q G) (inside : M.MemberSubset α γ)
+    (seq) :
     Il_input_prefix_d Z ω T Q G α H := by
   obtain_dep ⟨U,order,sub,ord⟩ := il_order_prefix_l Z fixed.order seq.1.1 inside
   obtain_dep ⟨A,B,small,_,_,mdl,maps⟩ := il_diagram_prefix_l Z fixed inside order sub ord
@@ -52,7 +52,7 @@ theorem il_lift_prefix_l (fixed : It_diagram_d I ω γ T Q G) (inside : M.Member
 end
 
 /-- 将实际追加的最后一个记录写成递归算子的一步证书。 -/
-theorem il_lift_write_l {ω γ T Q G V z κ J c m D i H H' r : M.Domain} {v : Fin 8 → M.Domain}
+theoremₛ il_lift_write_l {ω γ T Q G V z κ J c m D i H H' r : M.Domain} {v : Fin 8 → M.Domain}
     (hi : M.mem i γ) (old : M.IsSequenceOfLength I H i)
     (pre : Il_input_prefix_d Z ω T Q G (v 0) H')
     (len : M.SuccessorOf (v 0) i) (code : Rt_tuple_d v r) (ir : Rd_entry_d i r H')
@@ -93,7 +93,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对六张实际表取并。小行逐字等于原图；大行的每个后继与极限见证都属于同一份并图。 -/
-theorem il_lift_assemble_l {ω γ T Q G V z κ J c m D H : M.Domain}
+theoremₛ il_lift_assemble_l {ω γ T Q G V z κ J c m D H}
     (fixed : It_diagram_d I ω γ T Q G) (zγ : M.mem z γ)
     (h : M.IsRecursiveSequence I (Il_lift_next_d Z ω γ T Q G V z κ J c m D) H γ) :
     ∃ Q' G' A F, Il_lifted_d Z ω z κ J V c m D (fun j : Fin 8 => [γ,T,Q,G,Q',G',A,F].get j) := by
@@ -169,8 +169,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 在同一个对象背景中选择所有阶段。后继使用输入的原滤子，极限使用输入的原腿。
     每个选出的实际记录保留两行和数学证书，全长递归同时保留各阶段的全部交换方程。 -/
-theorem il_history_lift_l
-    {ω γ T Q G V z d D S c N R m κ J P : M.Domain}
+theoremₛ il_history_lift_l
+    {ω γ T Q G V z d D S c N R m κ J P}
     (hw : M.IsOmega ω) (fixed : It_diagram_d I ω γ T Q G)
     (linear : ∀ i j, M.mem j γ → M.mem i j → Rd_entry_d i j T)
     (hz : ∀ x, ¬ M.mem x z) (zd : Rd_entry_d z d Q)

@@ -26,12 +26,12 @@ set_predicate Tg_raw_critical_native_d / tg_raw_critical_m (p:9) in M using I sa
 
 end
 
-@[simp] theorem tg_raw_critical_closed_l {d} (p : Fin 9 → Term d)
+@[simp] theoremₛ tg_raw_critical_closed_l {d} (p : Fin 9 → Term d)
     (hp : ∀ i, (p i).freeSupport = []) : (tg_raw_critical_m p).FreeClosed := by
   simp -implicitDefEqProofs [tg_raw_critical_m,Definitional.Formula.FreeClosed,hp]
 
-theorem tg_raw_critical_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (p : Fin 9 → Term d) :
+theoremₛ tg_raw_critical_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    .. (ρ : Env M d) (p) :
     Formula.satisfies ρ (tg_raw_critical_m p) ↔
       Tg_raw_critical_d I ((p 0).eval ρ) ((p 1).eval ρ) ((p 2).eval ρ) ((p 3).eval ρ)
         ((p 4).eval ρ) ((p 5).eval ρ) ((p 6).eval ρ) ((p 7).eval ρ) ((p 8).eval ρ) := by
@@ -76,13 +76,13 @@ set_predicate Tg_raw_request_native_d / tg_raw_request_m (r:24 v:46) in M using 
 
 end
 
-@[simp] theorem tg_raw_request_closed_l {d} (r : Fin 24 → Term d) (v : Fin 46 → Term d)
+@[simp] theoremₛ tg_raw_request_closed_l {d} (r : Fin 24 → Term d) (v : Fin 46 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_raw_request_m r v).FreeClosed := by
   simp -implicitDefEqProofs [hr, hv]
 
-theorem tg_raw_request_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
-    (r : Fin 24 → Term d) (v : Fin 46 → Term d) : Formula.satisfies ρ (tg_raw_request_m r v) ↔
+theoremₛ tg_raw_request_sat_l (hKP : M.Models KP) .. (ρ : Env M d)
+    (r v) : Formula.satisfies ρ (tg_raw_request_m r v) ↔
       Tg_raw_request_d (kp_pair_l hKP) ((r 0).eval ρ) ((r 1).eval ρ) ((r 2).eval ρ) ((r 3).eval ρ)
         ((r 4).eval ρ) ((r 5).eval ρ) ((r 6).eval ρ) ((r 7).eval ρ) ((r 8).eval ρ) ((r 9).eval ρ)
         ((r 10).eval ρ) ((r 11).eval ρ) ((r 12).eval ρ) ((r 13).eval ρ) ((r 14).eval ρ)
@@ -123,14 +123,14 @@ set_predicate Tg_raw_iteration_native_d / tg_raw_iteration_m (g:11 v:20 a:46) in
 
 end
 
-@[simp] theorem tg_raw_iteration_closed_l {d} (g : Fin 11 → Term d) (v : Fin 20 → Term d)
+@[simp] theoremₛ tg_raw_iteration_closed_l {d} (g : Fin 11 → Term d) (v : Fin 20 → Term d)
     (a : Fin 46 → Term d) (hg : ∀ i, (g i).freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) :
     (tg_raw_iteration_m g v a).FreeClosed := by
   simp -implicitDefEqProofs [tg_raw_iteration_m,Definitional.Formula.FreeClosed,hg,hv,ha]
 
-theorem tg_raw_iteration_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d)
-    (g : Fin 11 → Term d) (v : Fin 20 → Term d) (a : Fin 46 → Term d) :
+theoremₛ tg_raw_iteration_sat_l (hZF : M.Models ZF) .. (ρ : Env M d)
+    (g v a) :
     Formula.satisfies ρ (tg_raw_iteration_m g v a) ↔
       Tg_raw_iteration_d hZF ((g 0).eval ρ) ((g 1).eval ρ) ((g 2).eval ρ) ((g 3).eval ρ)
         ((g 4).eval ρ) ((g 5).eval ρ) ((g 6).eval ρ) ((g 7).eval ρ) ((g 8).eval ρ)
@@ -148,14 +148,13 @@ set_predicate Tg_raw_iteration_code_native_d / tg_raw_iteration_code_m (g:11 s) 
 
 end
 
-@[simp] theorem tg_raw_iteration_code_closed_l {d} (g : Fin 11 → Term d) (s : Term d)
-    (hg : ∀ i, (g i).freeSupport = []) (hs : s.freeSupport = []) :
+@[simp] theoremₛ tg_raw_iteration_code_closed_l .. (g) (s : Term d)
+    (hg) (hs : s.freeSupport = []) :
     (tg_raw_iteration_code_m g s).FreeClosed := by
   simp -implicitDefEqProofs [tg_raw_iteration_code_m,Definitional.Formula.FreeClosed,hg]
   exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs)
 
-theorem tg_raw_iteration_code_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d)
-    (g : Fin 11 → Term d) (s : Term d) : Formula.satisfies ρ (tg_raw_iteration_code_m g s) ↔
+theoremₛ tg_raw_iteration_code_sat_l (hZF) .. (ρ g s) : Formula.satisfies ρ (tg_raw_iteration_code_m g s) ↔
       Tg_raw_iteration_code_d hZF ((g 0).eval ρ) ((g 1).eval ρ) ((g 2).eval ρ) ((g 3).eval ρ)
         ((g 4).eval ρ) ((g 5).eval ρ) ((g 6).eval ρ) ((g 7).eval ρ) ((g 8).eval ρ)
         ((g 9).eval ρ) ((g 10).eval ρ) (s.eval ρ) := by

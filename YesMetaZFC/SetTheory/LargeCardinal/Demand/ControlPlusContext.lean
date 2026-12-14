@@ -16,8 +16,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_game_d.control_context_l
-    {p : Tg_params_d M.Domain} {A F L G J B W O Z g σ : M.Domain}
+theoremₛ Td_game_d.control_context_l
+    {p} {A F L G J B W O Z g σ}
     (game : Td_game_d hZFC p A F L G J B W O Z g) (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I false p.ω A F J B W σ) :
     ∃ H r θ X R c K η C, M.IsRegularCardinal I θ ∧ V_d I θ X ∧ Smem_d I c X R ∧
@@ -68,12 +68,12 @@ set_predicate Td_issued_control_fields_d / td_issued_control_fields_m (p:12 ) in
 noncomputable def td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_issued_control_fields_m p.values_l
 
-@[simp] theorem td_issued_control_closed_l {d} (p : Tg_params_d (Term d))
+@[simp] theoremₛ td_issued_control_closed_l {d} (p : Tg_params_d (Term d))
     (hp : p.closed_l) : (td_issued_control_m p).FreeClosed := by
   balance [td_issued_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem Td_setup_d.issued_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
-    (p : Tg_params_d (Term d)) {X : M.Domain}
+theoremₛ Td_setup_d.issued_control_l (hZFC : M.Models ZFC) .. (ρ : Env M d)
+    (p) {X}
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       (p.δ.eval ρ)) :
@@ -96,19 +96,19 @@ variable {M : Structure.{u}}
 noncomputable def td_issued_control0_m : Formula 1 19 :=
   td_issued_control_m (tg_control_params_d (fun i => (.bound i : Term 19)))
 
-theorem td_issued_control0_closed_l : td_issued_control0_m.FreeClosed := by
+theoremₛ td_issued_control0_closed_l : td_issued_control0_m.FreeClosed := by
   apply td_issued_control_closed_l
   simp only [Tg_params_d.closed_l]
   exact_pack ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 noncomputable def td_control_plus_m : Formula 1 19 := .conj td_control0_m td_issued_control0_m
 
-theorem td_control_plus_closed_l : td_control_plus_m.FreeClosed :=
+theoremₛ td_control_plus_closed_l : td_control_plus_m.FreeClosed :=
   ⟨td_control0_closed_l, td_issued_control0_closed_l⟩
 
-theorem Td_game_d.issued_control_l
-    (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain}
-    {A F L G J B W O Z g σ : M.Domain}
+theoremₛ Td_game_d.issued_control_l
+    (hZFC : M.Models ZFC) {p}
+    {A F L G J B W O Z g σ}
     (game : Td_game_d hZFC p A F L G J B W O Z g)
     (tail : M.Domain)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.δ)
@@ -131,13 +131,10 @@ theorem Td_game_d.issued_control_l
   change Formula.satisfies ρ td_issued_control0_m
   simpa [td_issued_control0_m,q] using h
 
-theorem Td_game_d.control_plus_context_l
-    (hZFC : M.Models ZFC)
-    {p : Tg_params_d M.Domain} {A F L G J B W O Z g σ : M.Domain}
-    (game : Td_game_d hZFC p A F L G J B W O Z g)
-    (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.δ)
-    (root : M.mem p.e p.S)
-    (win : Cg_win_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) false p.ω A F J B W σ) :
+theoremₛ Td_game_d.control_plus_context_l
+    (hZFC)
+    ..
+    (game woodin root win) :
     ∃ H r θ X R c K η C, M.IsRegularCardinal
         (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) θ ∧
       V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) θ X ∧

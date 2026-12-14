@@ -10,7 +10,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
+theoremₛ ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
     (φ : UnarySchema (n+2)) (ρ : Env M n) {ω A a} (hw : M.IsOmega ω)
     (step : ∀ s x, V.denote ρ s → M.mem x A → ∃ t, V.denote ρ t ∧ φ.denote ((ρ.push s).push x) t) :
     ∃ X D K, M.mem a X ∧ M.IsCartesianProduct I D X A ∧ M.IsSetFunctionFromTo I K D X ∧
@@ -37,7 +37,7 @@ theorem ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
     obtain ⟨t,ht⟩ := step s x hv hx
     exact closed ⟨n+2,ψ⟩ (by simp) ((ρ.push s).push x)
       (Fin.cases (tr A alphabet x hx) (Fin.cases hs params)) ⟨t,(sat s x t).mpr ht⟩
-  obtain ⟨D,product⟩ := ZF.exists_cartesianProduct hZF I X A
+  obtainₛ D, product := ⟪X × A⟫ using I
   let aenv := ρ.push a
   let e' : Fin n → Term (n+5) := fun i => .bound ⟨i.val+5,by omega⟩
   let f : Fin (n+2) → Term (n+5) := Fin.cases .newest (Fin.cases (.bound 1) e')

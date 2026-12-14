@@ -16,7 +16,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hB : Ja_value_d A α B) (lim : M.IsLimitOrdinal ρ)
     (nat : M.MemberSubset ω B) (sub : M.MemberSubset ρ B) (iw : M.mem i ω) (ar : M.mem a ρ) :
     ∃ b U, M.mem b ρ ∧ M.mem U B ∧ M.TransitiveSet U ∧ Oc_index0_d U i a b := by
@@ -33,7 +33,7 @@ theorem ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a : M.Domain} (hw :
   obtain_dep ⟨t,tw,top⟩ := kp_list_omega_bound_l k hw [i,n]
   have it := top i (by simp) iw
   have nt := top n (by simp) nw
-  obtain_dep ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I t t
+  obtainₛ X, prod := ⟪t × t⟫ using I
   obtain_dep ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem tw) prod
   obtain_dep ⟨xB,ηB,pB⟩ := rd_nat_square_mem_l Z hw (ja_value_trans_l K hB) cl nat tw sq
   obtain_dep ⟨m,pair⟩ := oc_pair_exists_l I Z (ow.mem iw) (ow.mem nw)
@@ -67,12 +67,12 @@ set_predicate Ra_is_d / ra_is_m (U n F P) in M using k, k.1 :=
     (∀ i ∈ n, ∀ a ∈ U, rd_entry0_sat_l(i,a,F) → ∃ y ∈ P, Oc_index0_d(U,i,a,y)) ∧
     ∀ y ∈ P, ∃ i ∈ n, ∃ a ∈ U, rd_entry0_sat_l(i,a,F) ∧ Oc_index0_d(U,i,a,y)⟫
 
-theorem ra_is_delta_l {d} (U n F P : Term d) : (ra_is_m U n F P).IsDelta0 :=
+theoremₛ ra_is_delta_l {d} (U n F P : Term d) : (ra_is_m U n F P).IsDelta0 :=
   .conj (KP.n0_delta_l _) (.conj (fn0_delta_l ..) (.conj
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (oc_index0_delta_l ..)))))
     (.forallMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (oc_index0_delta_l ..)))))))
 
-theorem Ra_is_d.unique_l (Z : M.Models ZF) {ω U V n m F G P : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_is_d.unique_l (Z) {ω U V n m F G P : M.Domain} (hw)
     (h : Ra_is_d U n F P) (g : Ra_is_d V m G P) : n = m ∧ F = G := by
   let k := ZF.modelsKP Z
   have sub {U V n m F G} (h : Ra_is_d U n F P) (g : Ra_is_d V m G P) {i a} (ia : Rd_entry_d i a F) :
@@ -87,7 +87,7 @@ theorem Ra_is_d.unique_l (Z : M.Models ZF) {ω U V n m F G P : M.Domain} (hw : M
   exact ⟨h.2.1.domain_eq_l Z.1 g.2.1,rfl⟩
 
 /-- 有界嵌入同时搬运序数列与其编码证书。 -/
-theorem Ra_is_d.image_l (k : M.Models KP) {c R X A d S Y B j U n F P U' n' F' P' : M.Domain}
+theoremₛ Ra_is_d.image_l (k : M.Models KP) {c R X A d S Y B j U n F P U' n' F' P'}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (uu : Rd_entry_d U U' j) (nn : Rd_entry_d n n' j) (ff : Rd_entry_d F F' j) (pp : Rd_entry_d P P' j) :
@@ -101,8 +101,7 @@ theorem Ra_is_d.image_l (k : M.Models KP) {c R X A d S Y B j U n F P U' n' F' P'
   exact (read U n F P).symm.trans ((f.base_l _ k sx sy tx ty (ra_is_delta_l ..) pc _ _ image).trans (read U' n' F' P'))
 
 /-- 在同一限序数内读回编码列的所有值。 -/
-theorem Ra_is_d.sequence_l (Z : M.Models ZF) {ω U n F P ρ : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal ρ) (small : M.MemberSubset P ρ) (h : Ra_is_d U n F P) :
+theoremₛ Ra_is_d.sequence_l (Z) {ω U n F P ρ} (hw lim) (small : M.MemberSubset P ρ) (h) :
     M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) F n ρ := by
   refine fn0_function_l (ZF.modelsKP Z) (h.2.1.retarget_l (fun i a ia => ?_))
   obtain ⟨hi,ha⟩ := h.2.1.bound_l ia
@@ -110,10 +109,9 @@ theorem Ra_is_d.sequence_l (Z : M.Models ZF) {ω U n F P ρ : M.Domain} (hw : M.
   exact (code.value_l Z hw).bound_l Z hw lim (small b bP)
 
 /-- 已进入 Σ₁ 图像的序数列支持，其唯一解码列也进入同一个图像。 -/
-theorem Ra_is_d.pullback_l (Z : M.Models ZF) {ω c R X A d S Y B j n n' P P' U' F' : M.Domain}
-    (hw : M.IsOmega ω) (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
-    (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (nn : Rd_entry_d n n' j) (pp : Rd_entry_d P P' j) (uY : M.mem U' Y) (fY : M.mem F' Y) (code : Ra_is_d U' n' F' P') :
+theoremₛ Ra_is_d.pullback_l (Z) {ω c R X A d S Y B j n n' P P' U' F'}
+    (hw) (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
+    (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1) (tx ty nn pp) (uY : M.mem U' Y) (fY : M.mem F' Y) (code : Ra_is_d U' n' F' P') :
     ∃ U F, M.mem U X ∧ Rd_entry_d F F' j ∧ Ra_is_d U n F P := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -144,9 +142,7 @@ private set_predicate Ra_is_row_d / ra_is_row_m (ρ F i w) in M using k, k.1 :=
   ⟪∃ a b V, rd_entry0_sat_l(i,a,F) ∧ b ∈ ρ ∧ kpair0_sat_l(w,V,b) ∧ Oc_index0_d(V,i,a,b)⟫
 
 /-- 在低层中编码任意内部有限的低序数列，并在同一低层给出全部核验数据。 -/
-theorem ja_is_exists_l (Z : M.Models ZF) {ω A α B ρ n F : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hB : Ja_value_d A α B) (lim : M.IsLimitOrdinal ρ)
-    (nat : M.MemberSubset ω B) (sub : M.MemberSubset ρ B) (nw : M.mem n ω)
+theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.mem n ω)
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) F n ρ) :
     ∃ U P, M.mem U B ∧ M.mem P B ∧ Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P ∧ M.MemberSubset P ρ ∧
       Ra_is_d U n F P := by

@@ -16,7 +16,7 @@ open ObjectHorn
 set_option autoImplicit false
 
 /-- 计算规格同时覆盖成功结果、失败输入以及错误的候选输出。 -/
-theorem checked_iff (mode depth parameter input output : Nat) :
+theoremₛ checked_iff (mode depth parameter input output : Nat) :
     checked mode depth parameter input output = true ↔
       (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) = some output := by
   constructor
@@ -28,14 +28,14 @@ theorem checked_iff (mode depth parameter input output : Nat) :
     rw [← treeValue_of_decode hTree]
     balance [checked_complete]
 
-theorem checked_false_iff (mode depth parameter input output : Nat) :
+theoremₛ checked_false_iff (mode depth parameter input output) :
     checked mode depth parameter input output = false ↔
       (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output := by
   rw [Bool.eq_false_iff]
   balance [not_congr, checked_iff]
 
 /-- 同一输入至多接受一个输出。 -/
-theorem checked_functional (mode depth parameter input left right : Nat)
+theoremₛ checked_functional (mode depth parameter input left right : Nat)
     (hLeft : checked mode depth parameter input left = true)
     (hRight : checked mode depth parameter input right = true) : left = right :=
   Option.some.inj (((checked_iff _ _ _ _ _).mp hLeft).symm.trans ((checked_iff _ _ _ _ _).mp hRight))
@@ -54,27 +54,27 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation QuineE
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem checked_weakenFree {free : SetContext} (input : SetOpenFormula free) (output : Nat) :
+theoremₛ checked_weakenFree {free} (input : SetOpenFormula free) (output : Nat) :
     checked 0 0 0 (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.weakenFree SetSort.set)) = output := by
   rw [checked_iff]
   simp only [decode_treeValue, Option.bind_some, SyntaxTransform.weakenFree_encode, Option.some.injEq]
 
-theorem checked_abstractTop {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) (output : Nat) :
+theoremₛ checked_abstractTop {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) (output) :
     checked 1 0 0 (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula input.abstractFreeTop) = output := by
   rw [checked_iff]
   simp only [decode_treeValue, Option.bind_some, SyntaxTransform.abstractTop_encode, Option.some.injEq]
 
-theorem checked_instantiateTop {free : SetContext} (input : SetFormula [SetSort.set] free)
-    (point : SetOpenTerm free) (output : Nat) :
+theoremₛ checked_instantiateTop {free} (input : SetFormula [SetSort.set] free)
+    (point : SetOpenTerm free) (output) :
     checked 2 0 (treeValue (SyntaxEncode.term point)) (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.instantiateTop point)) = output := by
   rw [checked_iff]
   simp only [decode_treeValue, Option.bind_some, SyntaxTransform.instantiateTop_encode, Option.some.injEq]
 
-theorem checked_substituteFree {source free : SetContext} (input : SetOpenFormula source)
-    (subst : VariableSubstitution signature source [] free) (output : Nat) :
+theoremₛ checked_substituteFree {source free : SetContext} (input : SetOpenFormula source)
+    (subst : VariableSubstitution signature source [] free) (output) :
     checked 3 0 (listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue))
       (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.substituteFree subst)) = output := by
@@ -82,7 +82,7 @@ theorem checked_substituteFree {source free : SetContext} (input : SetOpenFormul
   simp only [decode_treeValue, Option.bind_some, SyntaxTransform.substituteFree_encode, Option.some.injEq]
 
 /-- 独立计算成功后生成普通对象推导。 -/
-theorem positive_of_run {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive_of_run {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (mode depth parameter input output : Nat)
     (h : (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) = some output) :
@@ -90,8 +90,8 @@ theorem positive_of_run {T : SetTheory} (C : CertificateCore T) (S : FiniteSeque
   balance [positive, Iff.mpr, checked_iff]
 
 /-- 失败输入或错误输出均生成同一对象公式的否定。 -/
-theorem negative_of_run_ne {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (mode depth parameter input output : Nat)
+theoremₛ negative_of_run_ne {T} (C) (A : ArithmeticSupport T)
+    (mode depth parameter input output)
     (h : (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output) :
     Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
   balance [negative, Iff.mpr, checked_false_iff]

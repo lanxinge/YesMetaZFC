@@ -20,7 +20,7 @@ noncomputable def Rr_rank_d (Kp : kpair_convention_l.Interpretation M) (Y S a v 
       Env (smdl_structure_l Kp (R := S) ⟨a, ha⟩) 2) (v_sigma_m (.bound 1) .newest)
 
 /-- 低层中较早的相对秩段本身对子集封闭，且其全部新成员仍有内部编号。 -/
-theorem rr_rank_low_l {Γ Y S H k α V v : M.Domain}
+theoremₛ rr_rank_low_l {Γ Y S H k α V v}
     (hΓ : M.TransitiveSet Γ) (fk : M.IsSetInjectionFromTo I k Γ Y)
     (image : ∀ z, Rd_entry_d z H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x z k)
     (pred : ∀ x z, Rd_entry_d x z k → ∀ w, Rd_entry_d w z S ↔ ∃ y, M.mem y x ∧ Rd_entry_d y w k)
@@ -34,15 +34,12 @@ theorem rr_rank_low_l {Γ Y S H k α V v : M.Domain}
   · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
     exact small a ha ((image a).mpr ⟨x, hΓ V hV x hx, hxa⟩)
 
-theorem rr_realize_rank_l {c Y S Γ H k α V : M.Domain}
-    (model : Smdl_d I c Y S) (ext : Rf_ext_d I Y S) (hΓ : M.TransitiveSet Γ)
-    (fk : M.IsSetInjectionFromTo I k Γ Y)
-    (image : ∀ z, Rd_entry_d z H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x z k)
-    (pred : ∀ x z, Rd_entry_d x z k → ∀ w, Rd_entry_d w z S ↔ ∃ y, M.mem y x ∧ Rd_entry_d y w k)
+theoremₛ rr_realize_rank_l {c Y S Γ H k α V}
+    (model : Smdl_d I c Y S) (ext : Rf_ext_d I Y S) (hΓ fk image pred)
     (closed : ∀ a b, M.mem a Y → M.mem b Y → Rd_entry_d a H S →
       (∀ x, M.mem x Y → Rd_entry_d x b S → Rd_entry_d x a S) → Rd_entry_d b H S)
     (a v : (smdl_structure_l I (R := S) model.2.1).Domain)
-    (hα : Rd_entry_d α a.val k) (hV : Rd_entry_d V v.val k) (rank : Vr_d Γ α V) :
+    (hα : Rd_entry_d α a.val k) (hV : Rd_entry_d V v.val k) (rank) :
     Formula.satisfies (⟨Fin.cases v (fun _ => a), fun _ => a⟩ :
       Env (smdl_structure_l I (R := S) model.2.1) 2) (v_sigma_m (.bound 1) .newest) := by
   have hαΓ := fk.1.input_mem_of_pairMember hα

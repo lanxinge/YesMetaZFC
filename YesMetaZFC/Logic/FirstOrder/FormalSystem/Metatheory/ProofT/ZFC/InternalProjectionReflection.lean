@@ -15,7 +15,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem projectionGet_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (index : SetTerm bound free) :
+theoremₛ projectionGet_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (index : SetTerm bound free) :
     (ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph index).satisfies env ↔
       ∀ input, mem 𝒩 input (w 𝒩) → ∀ output, mem 𝒩 output (w 𝒩) →
         Witness (ObjectHorn.step ObjectProjection.rules) (node 𝒩 1 [input, index.eval env, output]) →
@@ -24,7 +24,7 @@ theorem projectionGet_satisfies {bound free : SetContext} (env : Env 𝒩 bound 
     horn_satisfies, hornAt_satisfies, node_eval, List.map_cons, List.map_nil, Term.eval_weakenFree]
   rfl
 
-theorem projectionGet_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ projectionGet_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {index : 𝒩.Carrier .set} (hk : mem 𝒩 index (w 𝒩)) :
     (ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
       (templateEnv (.cons index .nil) : Env 𝒩 [] [.set]) ↔
@@ -47,9 +47,9 @@ theorem projectionGet_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hProof.trans (iff_of_eq (congrArg (HornProv (canonical h𝒩) ObjectProjection.rules) he)))
 
 /-- 仅取尾分支需要较小索引；根行反演保留原内部轨迹。 -/
-theorem projection_get_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ projection_get_step (h𝒩)
     {input index output : 𝒩.Carrier .set}
-    (hi : mem 𝒩 input (w 𝒩)) (hk : mem 𝒩 index (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
+    (hi : mem 𝒩 input (w 𝒩)) (hk) (ho : mem 𝒩 output (w 𝒩))
     (hLower : ∀ previous, mem 𝒩 previous (w 𝒩) → index = suc 𝒩 previous →
       ∀ tail result, mem 𝒩 tail (w 𝒩) → mem 𝒩 result (w 𝒩) →
         Witness (ObjectHorn.step ObjectProjection.rules) (node 𝒩 1 [tail, previous, result]) →
@@ -80,9 +80,9 @@ theorem projection_get_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exact False.elim ((by decide : (1 : Nat) ≠ 2) hParts.1)
 
 /-- 索引可为非标准自然数，输入无需满足树或列表规范性。 -/
-theorem projection_get_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input index output : 𝒩.Carrier .set}
-    (hi : mem 𝒩 input (w 𝒩)) (hk : mem 𝒩 index (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
+theoremₛ projection_get_positive (h𝒩)
+    {input index output}
+    (hi hk ho)
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) (node 𝒩 1 [input, index, output])) :
     HornProv 𝒩 ObjectProjection.rules (node 𝒩 1 [input, index, output]) := by
   let property : SetOpenFormula [.set] := ObjectHornReflection.getAt ReducedProofPresentation.presentation.graph (.fvar .here)
@@ -104,7 +104,7 @@ theorem projection_get_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   exact (projectionGet_satisfies _ _).mp (hAll index hk) input hi output ho hg
 
 /-- 原投影局部测试的全部七条规则都具有内部正反射。 -/
-theorem projection_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ projection_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) root) : HornProv 𝒩 ObjectProjection.rules root := by
   obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases h𝒩 ObjectProjection.rules hr hg
@@ -120,7 +120,7 @@ theorem projection_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · apply projection_get_positive h𝒩 (hv 1) (hv 2) (hv 3)
     simpa only [ObjectProjection.fieldPositive, expr_node, List.map_cons, List.map_nil, exprValue] using! hPremises _ List.mem_cons_self
 
-theorem projection_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ projection_term_positive (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (root : SetOpenTerm free) (hr : TermEvaluates env values root)
     (hg : (ObjectHorn.condition ObjectProjection.rules root).satisfies env) :
@@ -128,7 +128,7 @@ theorem projection_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
   (horn_term_transfer h𝒩 env values hv ObjectProjection.rules root hr).mpr
     (projection_positive h𝒩 hr.1 ((horn_satisfies env ObjectProjection.rules root).mp hg))
 
-theorem projection_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ projection_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectHornReflection.onNaturals ReducedProofPresentation.presentation.graph ObjectProjection.rules) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

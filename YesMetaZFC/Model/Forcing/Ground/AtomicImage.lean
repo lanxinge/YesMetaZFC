@@ -8,10 +8,10 @@ variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 同一双模拟证书在满成员地嵌入下仍然是双模拟。
     目标任意加强、条目及证书三元组的坐标都有原像。 -/
-theorem image_eq_force_l (ZM : M.Models KP) (ZN : Extensional N)
+theoremₛ image_eq_force_l (ZM : M.Models KP) (ZN : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {Q T z p s t : M.Domain} (h : Eq_force_d M Q T z p s t) :
+    {Q T z p s t} (h : Eq_force_d M Q T z p s t) :
     Eq_force_d N (e Q) (e T) (e z) (e p) (e s) (e t) := by
   obtain_dep ⟨pQ,F,bisim,pst⟩ := h
   have entry := image_entry_iff_l e ei ef (KP.exists_pair ZM) ZN

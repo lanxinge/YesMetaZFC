@@ -18,7 +18,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include I hE
 
-theorem tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issued0_m) :
+theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issued0_m) :
     ∃ h x s B U D r m b q f,
       Fseq_end_d I (ρ.bound 0) (ρ.bound 20) h (ρ.bound 21) ∧
       (Fn0_d (ρ.bound 19) (ρ.bound 6) x ∧ ∀ i v, M.mem i (ρ.bound 19) →
@@ -160,8 +160,8 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Ext
 
 include hE in
 /-- 原控制记录在任意后继反射层内决定唯一事件值。 -/
-theorem tg_control_event_unique_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_control0_m)
-    {n r h v w m X : M.Domain} (fn : Fn0_d m X h)
+theoremₛ tg_control_event_unique_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_control0_m)
+    {n r h v w m X} (fn : Fn0_d m X h)
     (left : Tg_event_d I (ρ.bound 4) n r h v) (right : Tg_event_d I (ρ.bound 4) n r h w) : v = w := by
   simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at valid
   have clock := (tg_index_sat_l I hE ..).mp valid.2.2.2.2.2.2.2.2.2
@@ -172,14 +172,14 @@ theorem tg_control_event_unique_l (ρ : Env M 19) (valid : Formula.satisfies ρ 
   balance [fn.2.2, (fn.bound_l vi).1, (fn.bound_l vi).2, (fn.bound_l wj).2]
 
 /-- 任意保留原图的延长都保留全部旧事件。 -/
-theorem Tg_event_d.mono_l {c n r h t v : M.Domain}
+theoremₛ Tg_event_d.mono_l {c n r h t v}
     (event : Tg_event_d I c n r h v) (sub : M.MemberSubset h t) : Tg_event_d I c n r t v := by
   obtain_dep ⟨i, clock, p, pair, hp⟩ := event
   exact ⟨i, clock, p, pair, sub p hp⟩
 
 include I hE in
 /-- 由两份真实请求及其历史包含关系直接读出规则 (4) 的严格增长。 -/
-theorem tg_issued_growth_l (ρ θ : Env M 46)
+theoremₛ tg_issued_growth_l (ρ θ : Env M 46)
     (valid : Formula.satisfies ρ tg_issued0_m) (next : Formula.satisfies θ tg_issued0_m)
     (same : ∀ i : Fin 19, θ.bound (i.castAdd 27) = ρ.bound (i.castAdd 27))
     (succ : M.SuccessorOf (θ.bound 19) (ρ.bound 19)) (sub : M.MemberSubset (ρ.bound 20) (θ.bound 20)) :
@@ -211,10 +211,10 @@ set_predicate Tg_round_event_d / tg_round_event_m (c e a n h t z) in M using I :
 noncomputable def tg_round_event0_m : Formula 1 7 :=
   tg_round_event_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
 
-theorem tg_round_event0_closed_l : tg_round_event0_m.FreeClosed := by
+theoremₛ tg_round_event0_closed_l : tg_round_event0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_round_event0_m]
 
-theorem Tg_round_event_d.mono_l {c e a n h h' t z : M.Domain}
+theoremₛ Tg_round_event_d.mono_l {c e a n h h' t z}
     (event : Tg_round_event_d I c e a n h t z) (sub : M.MemberSubset h h') :
     Tg_round_event_d I c e a n h' t z := by
   obtain_dep ⟨⟨v, l, κ, u, aux, data⟩, answer⟩ := event
@@ -233,7 +233,7 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem tg_query_base_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tg_query_base_scope_l {ω C γ Z} (hω : M.IsOmega ω)
     (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 12)
     (rank : V_d I γ Z) (limit : M.IsLimitOrdinal γ) (hw : (ρ.bound 0).val = ω)
     (hn : M.mem (ρ.bound 3).val ω) (low : ∀ i : Fin 7, M.mem (ρ.bound (i.castAdd 5)).val Z)
@@ -272,9 +272,8 @@ theorem tg_query_base_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
       (Fin.cases (trans _ hm) (Fin.cases (trans _ hb) (Fin.cases (trans _ hh)
         (Fin.cases (trans _ hq) (fun i => Fin.elim0 i))))))))))))
 
-theorem tg_issued_query_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
-    (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 46)
-    (rank : V_d I γ Z) (limit : M.IsLimitOrdinal γ) (hw : (ρ.bound 0).val = ω)
+theoremₛ tg_issued_query_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 46)
+    (rank limit) (hw : (ρ.bound 0).val = ω)
     (omega : M.mem ω Z) (letters : M.mem (ρ.bound 6).val Z)
     (valid : Formula.satisfies ρ tg_issued0_m) :
     ∃ ψ χ : Env (rt_model_l C nc) 12,
@@ -338,9 +337,8 @@ theorem tg_issued_query_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
           (Fin.cases (same 11) (fun i => Fin.elim0 i))))))))))))
 
 /-- 旧回答的三个查询由同一自然数基底给出，其整个查询域属于任何含 ω 的极限秩段。 -/
-theorem tg_reply_base_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
-    (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 7)
-    (rank : V_d I γ Z) (limit : M.IsLimitOrdinal γ) (hw : (ρ.bound 0).val = ω)
+theoremₛ tg_reply_base_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 7)
+    (rank limit) (hw : (ρ.bound 0).val = ω)
     (hn : M.mem (ρ.bound 3).val ω) (low : ∀ i : Fin 4, M.mem (ρ.bound (i.castAdd 3)).val Z)
     (valid : Formula.satisfies ρ tg_reply_base0_m) : ∀ i, M.mem (ρ.bound i).val Z := by
   simp only [tg_reply_base0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
@@ -382,9 +380,9 @@ attribute [local simp] tg_round_event0_closed_l
 set_predicate Tg_event_in_fields_d / tg_event_in0_m (v:assign[8]) bound in M using tg_round_event0_closed_l :=
   ⟪lr_rel_anchor_sat_l[⟨tg_round_event0_m,tg_round_event0_closed_l⟩] (v[0] ,selectₛ(v, fun i : Fin 7 => i.succ))⟫
 
-theorem tg_event_in0_closed_l : tg_event_in0_m.FreeClosed := tg_event_in0_m_freeClosed
+theoremₛ tg_event_in0_closed_l : tg_event_in0_m.FreeClosed := tg_event_in0_m_freeClosed
 
-theorem tg_event_in0_delta_l : tg_event_in0_m.IsDelta0 := lr_rel_delta_l ..
+theoremₛ tg_event_in0_delta_l : tg_event_in0_m.IsDelta0 := lr_rel_delta_l ..
 
 attribute [local simp] tg_event_in0_closed_l
 
@@ -392,9 +390,9 @@ set_predicate Tg_trace_check_d / tg_trace0_m (ω C c e a n h t τ w) bound in M 
   ⟪n ∈ C ∧ t ∈ C ∧ (∃ k ∈ ω, ∃ z ∈ C,
     Fn0_d(k,ω,t) ∧ kpair0_sat_l(z,τ,w) ∧ Formula.satisfies_bind_closed_l[⟨tg_event_in0_m,tg_event_in0_closed_l⟩] (ω,rowₛ[C,c,e,a,n,h,t,z]))⟫
 
-theorem tg_trace0_closed_l : tg_trace0_m.FreeClosed := tg_trace0_m_freeClosed
+theoremₛ tg_trace0_closed_l : tg_trace0_m.FreeClosed := tg_trace0_m_freeClosed
 
-theorem tg_trace0_delta_l : tg_trace0_m.IsDelta0 :=
+theoremₛ tg_trace0_delta_l : tg_trace0_m.IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.existsMem _ (.existsMem _
     (.conj (fn0_delta_l ..) (.conj (kpair0_delta_l ..) (tg_event_in0_delta_l.bind_l _))))))
 
@@ -407,7 +405,7 @@ set_predicate Tg_trace_native_d / tg_trace_m (X R ω C c e a n h t τ w) in M
     using I, tg_trace0_m, tg_trace0_closed_l satisfies tg_trace_read_l :=
   ⟪rr_truth_sat_l(X,R,rowₛ[ω,C,c,e,a,n,h,t,τ,w])⟫
 
-@[simp] theorem tg_trace_closed_l {d} (X R ω C c e a n h t τ w : Term d)
+@[simp] theoremₛ tg_trace_closed_l {d} (X R ω C c e a n h t τ w : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hw : ω.freeSupport = [])
     (hC : C.freeSupport = []) (hc : c.freeSupport = []) (he : e.freeSupport = [])
     (ha : a.freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
@@ -415,7 +413,7 @@ set_predicate Tg_trace_native_d / tg_trace_m (X R ω C c e a n h t τ w) in M
     (tg_trace_m X R ω C c e a n h t τ w).FreeClosed := by
   simp -implicitDefEqProofs [hX, hR, hw, hC, hc, he, ha, hn, hh, ht, hτ, hw']
 
-theorem tg_trace_sat_l {d} (ρ : Env M d) (X R ω C c e a n h t τ w : Term d) :
+theoremₛ tg_trace_sat_l .. (ρ : Env M d) (X R ω C c e a n h t τ w) :
     Formula.satisfies ρ (tg_trace_m X R ω C c e a n h t τ w) ↔
       Tg_trace_d I (X.eval ρ) (R.eval ρ) (ω.eval ρ) (C.eval ρ) (c.eval ρ) (e.eval ρ) (a.eval ρ) (n.eval ρ)
         (h.eval ρ) (t.eval ρ) (τ.eval ρ) (w.eval ρ) := by
@@ -425,7 +423,7 @@ theorem tg_trace_sat_l {d} (ρ : Env M d) (X R ω C c e a n h t τ w : Term d) :
   exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))))
 
 /-- 原结构内部的事件见证，构造与读取共用同一公式。 -/
-theorem tg_trace0_build_l (hE : Extensional M) {ω C k τ w : M.Domain}
+theoremₛ tg_trace0_build_l (hE : Extensional M) {ω C k τ w}
     (trans : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
     (c e a n h t z : (rt_model_l C nc).Domain) (hk : M.mem k ω) (fn : Fn0_d k ω t.val)
     (pair : KPair_d M z.val τ w) (event : Formula.satisfies
@@ -451,12 +449,9 @@ theorem tg_trace0_build_l (hE : Extensional M) {ω C k τ w : M.Domain}
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) i
 
 /-- 隶属实例将同一原结构内部的事件见证写入其关系码。 -/
-theorem tg_trace_build_l (hE : Extensional M) {b X R ω C k τ w : M.Domain}
+theoremₛ tg_trace_build_l (hE) {b X R ω C k τ w}
     (model : Smem_d I b X R) (xt : M.TransitiveSet X) (hC : M.mem C X) (hw : M.mem ω X)
-    (trans : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (c e a n h t z : (rt_model_l C nc).Domain) (hk : M.mem k ω) (fn : Fn0_d k ω t.val)
-    (pair : KPair_d M z.val τ w) (event : Formula.satisfies
-      (⟨fun i => [c, e, a, n, h, t, z].get i, fun _ => z⟩ : Env (rt_model_l C nc) 7) tg_round_event0_m) :
+    (trans nc c e a n h t z hk fn pair event) :
     Tg_trace_d I X R ω C c.val e.val a.val n.val h.val t.val τ w := by
   apply (rr_truth_mem_l I xt model tg_trace0_m tg_trace0_delta_l _).mpr
   have low := pair.mem_l M trans z.property
@@ -467,9 +462,8 @@ theorem tg_trace_build_l (hE : Extensional M) {b X R ω C k τ w : M.Domain}
     by balance [tg_trace0_build_l]⟩
 
 /-- 在所属结构内读取同一标签、回答对及原事件。 -/
-theorem tg_trace0_read_l (hE : Extensional M) {ω C n t τ w : M.Domain}
-    (trans : M.TransitiveSet C)
-    (nc : Nonempty {x // M.mem x C}) (c e a h : (rt_model_l C nc).Domain)
+theoremₛ tg_trace0_read_l (hE) {ω C n t τ w}
+    (trans nc c e a h)
     (trace : Formula.satisfies
       (⟨fun i => [ω,C,c.val,e.val,a.val,n,h.val,t,τ,w].get i, fun _ => ω⟩ : Env M 10) tg_trace0_m) :
     ∃ k, M.mem k ω ∧ Fn0_d k ω t ∧ ∃ n' t' z : (rt_model_l C nc).Domain,
@@ -499,9 +493,8 @@ theorem tg_trace0_read_l (hE : Extensional M) {ω C n t τ w : M.Domain}
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))).mp rel
 
 /-- 隶属实例沿现用语义读取，事件主体不再另证。 -/
-theorem Tg_trace_d.read_l (hE : Extensional M) {b X R ω C n t τ w : M.Domain}
-    (model : Smem_d I b X R) (xt : M.TransitiveSet X) (trans : M.TransitiveSet C)
-    (nc : Nonempty {x // M.mem x C}) (c e a h : (rt_model_l C nc).Domain)
+theoremₛ Tg_trace_d.read_l (hE) {b X R ω C n t τ w}
+    (model xt trans nc c e a h)
     (trace : Tg_trace_d I X R ω C c.val e.val a.val n h.val t τ w) :
     ∃ k, M.mem k ω ∧ Fn0_d k ω t ∧ ∃ n' t' z : (rt_model_l C nc).Domain,
       n'.val = n ∧ t'.val = t ∧ KPair_d M z.val τ w ∧ Formula.satisfies
@@ -509,7 +502,7 @@ theorem Tg_trace_d.read_l (hE : Extensional M) {b X R ω C n t τ w : M.Domain}
   balance [tg_trace0_read_l, ((rr_truth_mem_l I xt model tg_trace0_m tg_trace0_delta_l _).mp trace).2]
 
 /-- 十个对象码在其原所属结构中的逐坐标解释。 -/
-theorem tg_trace_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ tg_trace_native_l {X R} (nx : ∃ x, M.mem x X)
     (ω C c e a n h t τ w : (smdl_structure_l I (R := R) nx).Domain) :
     Tg_trace_d I X R ω.val C.val c.val e.val a.val n.val h.val t.val τ.val w.val ↔
       Formula.satisfies (⟨fun i => [ω,C,c,e,a,n,h,t,τ,w].get i, fun _ => ω⟩ :
@@ -524,13 +517,13 @@ theorem tg_trace_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   balance [rr_truth_native_l, tg_trace0_m, tg_trace0_closed_l]
 
 /-- 同一原模型的历史增长保留每一条旧事件，不要求载体是背景传递集。 -/
-theorem Tg_trace_d.native_mono_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Tg_trace_d.native_mono_l {X R} (nx)
     (hE : Extensional (smdl_structure_l I (R := R) nx))
-    (ω C : (smdl_structure_l I (R := R) nx).Domain)
+    (ω C)
     (trans : (smdl_structure_l I (R := R) nx).TransitiveSet C)
     (nc : Nonempty {x // (smdl_structure_l I (R := R) nx).mem x C})
     (J : kpair_convention_l.Interpretation (rt_model_l C nc))
-    (c e a h h' : (rt_model_l C nc).Domain) (n t τ w : (smdl_structure_l I (R := R) nx).Domain)
+    (c e a h h' : (rt_model_l C nc).Domain) (n t τ w)
     (trace : Tg_trace_d I X R ω.val C.val c.val.val e.val.val a.val.val n.val h.val.val t.val τ.val w.val)
     (sub : (smdl_structure_l I (R := R) nx).MemberSubset h.val h'.val) :
     Tg_trace_d I X R ω.val C.val c.val.val e.val.val a.val.val n.val h'.val.val t.val τ.val w.val := by
@@ -543,9 +536,8 @@ theorem Tg_trace_d.native_mono_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     ((tg_round_event_sat_l J ext ..).mpr event)
 
 /-- 旧历史逐项包含于新历史时，整份旧轮对应保留。 -/
-theorem Tg_trace_d.mono_l (hE : Extensional M) {b X R ω C n t τ w : M.Domain}
-    (model : Smem_d I b X R) (xt : M.TransitiveSet X) (trans : M.TransitiveSet C)
-    (nc : Nonempty {x // M.mem x C}) (J : kpair_convention_l.Interpretation (rt_model_l C nc))
+theoremₛ Tg_trace_d.mono_l (hE) {b X R ω C n t τ w}
+    (model xt trans nc) (J : kpair_convention_l.Interpretation (rt_model_l C nc))
     (c e a h h' : (rt_model_l C nc).Domain) (trace : Tg_trace_d I X R ω C c.val e.val a.val n h.val t τ w)
     (sub : M.MemberSubset h.val h'.val) : Tg_trace_d I X R ω C c.val e.val a.val n h'.val t τ w := by
   obtain_dep ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := trace.read_l I hE model xt trans nc c e a h
@@ -556,8 +548,8 @@ theorem Tg_trace_d.mono_l (hE : Extensional M) {b X R ω C n t τ w : M.Domain}
     hk (et.symm ▸ fn) pair ((tg_round_event_sat_l J ext ..).mpr event)
 
 /-- 原关系初等图搬运全部十个坐标，不预设自然数、标签或回答的像等于原值。 -/
-theorem Tg_trace_d.map_l (hZF : M.Models ZF)
-    {ω X R b Y S d j o o' C C' c c' e e' a a' n n' h h' t t' τ τ' w w' : M.Domain}
+theoremₛ Tg_trace_d.map_l (hZF : M.Models ZF)
+    {ω X R b Y S d j o o' C C' c c' e e' a a' n n' h h' t t' τ τ' w w'}
     (hw : M.IsOmega ω) (mx : Smdl_d I b X R) (my : Smdl_d I d Y S) (map : Smap_d I ω b d X Y j)
     (io : M.PairMember I o o' j) (iC : M.PairMember I C C' j) (ic : M.PairMember I c c' j)
     (ie : M.PairMember I e e' j) (ia : M.PairMember I a a' j) (inn : M.PairMember I n n' j)
@@ -585,15 +577,15 @@ variable (J : kpair_convention_l.Interpretation M) in
 set_predicate Tg_play_body_d / tg_play_body0_m (c b h s) bound in M using J :=
   ⟪∀ i x, esp_entry(i,x,s) → Tg_event_d(c,i,b,h,x)⟫
 
-theorem tg_play_body0_closed_l : tg_play_body0_m.FreeClosed := tg_play_body0_m_freeClosed
+theoremₛ tg_play_body0_closed_l : tg_play_body0_m.FreeClosed := tg_play_body0_m_freeClosed
 
 set_predicate Tg_play_check_d / tg_play0_m (v:assign[5]) bound in M :=
   ⟪v[4] ∈ v[0] ∧ lr_rel_anchor_sat_l[⟨tg_play_body0_m,tg_play_body0_closed_l⟩]
     (v[0] ,selectₛ(v, fun i : Fin 4 => i.succ))⟫
 
-theorem tg_play0_closed_l : tg_play0_m.FreeClosed := tg_play0_m_freeClosed
+theoremₛ tg_play0_closed_l : tg_play0_m.FreeClosed := tg_play0_m_freeClosed
 
-theorem tg_play0_delta_l : tg_play0_m.IsDelta0 := .conj (.mem ..) (lr_rel_delta_l ..)
+theoremₛ tg_play0_delta_l : tg_play0_m.IsDelta0 := .conj (.mem ..) (lr_rel_delta_l ..)
 
 variable (I : kpair_convention_l.Interpretation M)
 
@@ -604,13 +596,13 @@ set_predicate Tg_play_native_d / tg_play_m (X R C c b h s) in M
     using I, tg_play0_m, tg_play0_closed_l satisfies tg_play_fields_read_l :=
   ⟪rr_truth_sat_l(X,R,rowₛ[C,c,b,h,s])⟫
 
-@[simp] theorem tg_play_closed_l {d} (X R C c b h s : Term d)
+@[simp] theoremₛ tg_play_closed_l {d} (X R C c b h s : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hC : C.freeSupport = [])
     (hc : c.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) (hs : s.freeSupport = []) :
     (tg_play_m X R C c b h s).FreeClosed := by
   simp -implicitDefEqProofs [hX, hR, hC, hc, hb, hh, hs]
 
-theorem tg_play_sat_l {d} (ρ : Env M d) (X R C c b h s : Term d) :
+theoremₛ tg_play_sat_l .. (ρ : Env M d) (X R C c b h s) :
     Formula.satisfies ρ (tg_play_m X R C c b h s) ↔
       Tg_play_d I (X.eval ρ) (R.eval ρ) (C.eval ρ) (c.eval ρ) (b.eval ρ) (h.eval ρ) (s.eval ρ) := by
   rw [tg_play_fields_read_l I]
@@ -618,15 +610,15 @@ theorem tg_play_sat_l {d} (ρ : Env M d) (X R C c b h s : Term d) :
   apply iff_of_eq; congr 1
   exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
 
-theorem Tg_play_d.member_l {X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b h s) : M.PairMember I s C R :=
+theoremₛ Tg_play_d.member_l {X R C c b h s} (p : Tg_play_d I X R C c b h s) : M.PairMember I s C R :=
   p.elim fun _ valid => ((Formula.satisfies_conj_iff ..).mp valid).1
 
 /-- 只有实际隶属关系码才能把前缀成员关系读成背景成员关系。 -/
-theorem Tg_play_d.mem_l {a X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b h s)
+theoremₛ Tg_play_d.mem_l {a X R C c b h s} (p)
     (model : Smem_d I a X R) : M.mem s C := ((model.2 s C).mp (p.member_l I)).2.2
 
 /-- 首坐标给出反射层，其余四个坐标在层内逐点读取前缀事件。 -/
-private theorem tg_play0_read_l {C : M.Domain} (ct : M.TransitiveSet C)
+private theoremₛ tg_play0_read_l {C} (ct : M.TransitiveSet C)
     (nc : Nonempty {x // M.mem x C}) (hE : Extensional (rt_model_l C nc))
     (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h s : (rt_model_l C nc).Domain) :
     Formula.satisfies (⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩ : Env M 5) tg_play0_m ↔
@@ -641,7 +633,7 @@ private theorem tg_play0_read_l {C : M.Domain} (ct : M.TransitiveSet C)
   balance [rel.trans, tg_play_body0_sat_l]
 
 /-- 原关系中的反射层直接读取全部前缀事件，不要求所属模型是背景隶属模型。 -/
-theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ tg_play_native_l {X R} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (ct : (smdl_structure_l I (R := R) nx).TransitiveSet C)
@@ -662,12 +654,7 @@ theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   balance [native.trans, tg_play0_read_l, rt_model_ext_l]
 
 /-- 原关系内的历史包含保留全部短前缀事件。 -/
-theorem Tg_play_d.native_mono_l {X R s : M.Domain} (nx : ∃ x, M.mem x X)
-    (ext : Extensional (smdl_structure_l I (R := R) nx))
-    (C : (smdl_structure_l I (R := R) nx).Domain)
-    (ct : (smdl_structure_l I (R := R) nx).TransitiveSet C)
-    (nc : Nonempty {x // (smdl_structure_l I (R := R) nx).mem x C})
-    (J : kpair_convention_l.Interpretation (rt_model_l C nc))
+theoremₛ Tg_play_d.native_mono_l {X R s} (nx ext C ct nc J)
     (c b h h' : (rt_model_l C nc).Domain)
     (play : Tg_play_d I X R C.val c.val.val b.val.val h.val.val s)
     (sub : (smdl_structure_l I (R := R) nx).MemberSubset h.val h'.val) :
@@ -678,9 +665,8 @@ theorem Tg_play_d.native_mono_l {X R s : M.Domain} (nx : ∃ x, M.mem x X)
     ((tg_play_native_l I nx ext C ct nc J c b h t).mp play i x hi).mono_l J (fun p hp => sub p.val hp)
 
 /-- 传递隶属实例中的字面读取，关系码始终取自当前模型。 -/
-theorem tg_play_read_l (hE : Extensional M) {a X R C : M.Domain} (model : Smem_d I a X R)
-    (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h s : (rt_model_l C nc).Domain) :
+theoremₛ tg_play_read_l (hE : Extensional M) {a X R C} (model)
+    (xt : M.TransitiveSet X) (hC : M.mem C X) (ct nc J c b h s) :
     Tg_play_d I X R C c.val b.val h.val s.val ↔ ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x := by
   let η : Env M 5 := ⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩
   have domain : ∀ i, M.mem (η.bound i) X := Fin.cases hC (Fin.cases (xt C hC c.val c.property)
@@ -690,9 +676,7 @@ theorem tg_play_read_l (hE : Extensional M) {a X R C : M.Domain} (model : Smem_d
   rw [and_iff_right domain]
   balance [tg_play0_read_l, rt_model_ext_l]
 
-theorem Tg_play_d.mono_l (hE : Extensional M) {a X R C s : M.Domain} (model : Smem_d I a X R)
-    (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h h' : (rt_model_l C nc).Domain)
+theoremₛ Tg_play_d.mono_l (hE) {a X R C s} (model xt hC ct nc J) (c b h h' : (rt_model_l C nc).Domain)
     (play : Tg_play_d I X R C c.val b.val h.val s) (sub : M.MemberSubset h.val h'.val) :
     Tg_play_d I X R C c.val b.val h'.val s := by
   have hs := play.mem_l I model
@@ -700,7 +684,7 @@ theorem Tg_play_d.mono_l (hE : Extensional M) {a X R C s : M.Domain} (model : Sm
     ((tg_play_read_l I hE model xt hC ct nc J c b h ⟨s,hs⟩).mp play i x hi).mono_l J (fun p hp => sub p.val hp)
 
 /-- 原关系初等图搬运前缀证书，源与目标均不要求背景传递。 -/
-theorem Tg_play_d.map_l (hZF : M.Models ZF) {ω X R d Y S e j C C' c c' b b' h h' s s' : M.Domain}
+theoremₛ Tg_play_d.map_l (hZF : M.Models ZF) {ω X R d Y S e j C C' c c' b b' h h' s s'}
     (hw : M.IsOmega ω) (mx : Smdl_d I d X R) (my : Smdl_d I e Y S) (map : Smap_d I ω d e X Y j)
     (iC : M.PairMember I C C' j) (ic : M.PairMember I c c' j) (ib : M.PairMember I b b' j)
     (ih : M.PairMember I h h' j) (is : M.PairMember I s s' j) (play : Tg_play_d I X R C c b h s) :
@@ -708,9 +692,7 @@ theorem Tg_play_d.map_l (hZF : M.Models ZF) {ω X R d Y S e j C C' c c' b b' h h
   Rr_truth_d.map_l I hZF hw mx my map tg_play0_closed_l play
     (Fin.cases iC (Fin.cases ic (Fin.cases ib (Fin.cases ih (Fin.cases is (fun i => Fin.elim0 i))))))
 
-theorem Tg_play_d.entry_eq_l (hE : Extensional M) {a X R C s t i x y : M.Domain} (model : Smem_d I a X R)
-    (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (ρ : Env (rt_model_l C nc) 46)
+theoremₛ Tg_play_d.entry_eq_l (hE) {a X R C s t i x y} (model xt hC ct nc J) (ρ : Env (rt_model_l C nc) 46)
     (valid : Formula.satisfies ρ tg_issued0_m)
     (left : Tg_play_d I X R C (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 20).val s)
     (right : Tg_play_d I X R C (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 20).val t)
@@ -726,12 +708,7 @@ theorem Tg_play_d.entry_eq_l (hE : Extensional M) {a X R C s t i x y : M.Domain}
     ⟨i,ix.1⟩ ⟨y,iy.2⟩ ((rt_entry_l ct nc hE _ _ _).mpr hy)
   exact congrArg Subtype.val (tg_control_event_unique_l J (rt_model_ext_l hE ct nc) _ state.control state.history ex ey)
 
-theorem Tg_play_d.subset_l (hE : Extensional M) {a X R C s t n m : M.Domain} (model : Smem_d I a X R)
-    (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (ρ : Env (rt_model_l C nc) 46)
-    (valid : Formula.satisfies ρ tg_issued0_m)
-    (left : Tg_play_d I X R C (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 20).val s)
-    (right : Tg_play_d I X R C (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 20).val t)
+theoremₛ Tg_play_d.subset_l (hE) {a X R C s t n m} (model xt hC ct nc J ρ valid left right)
     (gs : Tg_graph_d I n s) (gt : Tg_graph_d I m t) (nm : M.MemberSubset n m) : M.MemberSubset s t := by
   have read {p i x : M.Domain} : I.Codes p i x ↔ KPair_d M p i x :=
     (I.satisfies_code_iff (⟨fun k => [p,i,x].get k,fun _ => p⟩ : Env M 3) (.bound 0) (.bound 1) (.bound 2)).symm.trans
@@ -755,7 +732,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem Tg_play_d.native_subset_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Tg_play_d.native_subset_l {X R} (nx : ∃ x, M.mem x X)
     (hE : Extensional (smdl_structure_l I (R := R) nx))
     (hP : ∀ a b : (smdl_structure_l I (R := R) nx).Domain, ∃ p, Pair_d _ p a b)
     (C : (smdl_structure_l I (R := R) nx).Domain)

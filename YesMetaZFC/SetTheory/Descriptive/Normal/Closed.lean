@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.FunctionCode
 import YesMetaZFC.SetTheory.Descriptive.Analytic.Code
 import YesMetaZFC.SetTheory.Descriptive.Topology.Completion
 import YesMetaZFC.SetTheory.Descriptive.Game.Closed
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # Borel 求值的闭证书语法
 
@@ -49,7 +49,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem nf_nodiff_l (hZF : M.Models ZF) {ω n s x} (hω : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ nf_nodiff_l (hZF : M.Models ZF) {ω n s x} (hω : M.IsOmega ω) (hn : M.mem n ω)
     (hs : M.IsSetFunctionFromTo I s n ω) (hx : M.IsSetFunctionFromTo I x ω ω)
     (h : ∀ j, ¬ Diff_d I s x j) : M.MemberSubset s x := by
   intro p hp
@@ -59,9 +59,9 @@ theorem nf_nodiff_l (hZF : M.Models ZF) {ω n s x} (hω : M.IsOmega ω) (hn : M.
   obtain_dep ⟨q, hq, hqx⟩ := hb
   exact (I.unique (e ▸ hc) hq).symm ▸ hqx
 
-theorem nb_agree_l (hZF : M.Models ZF) {ω A T R N F E z x w V} (hω : M.IsOmega ω)
+theoremₛ nb_agree_l (hZF) {ω A T R N F E z x w V} (hω)
     (hA : Fseq_space_d I ω ω A) (hc : Btree_d I ω A A T R N F)
-    (he : M.IsSetFunctionFromTo I E T ω) (hx : M.IsSetFunctionFromTo I x ω ω)
+    (he : M.IsSetFunctionFromTo I E T ω) (hx)
     (hw : M.IsSetFunctionFromTo I w ω ω) (hn : ¬ Nb_d I T R N F E z x w)
     (hv : Bsem_d I T R N F x V) : ∀ a, M.mem a T → ∀ v, Nv_d I E w a v → (M.mem a V ↔ v ≠ z) := by
   classical
@@ -108,11 +108,9 @@ theorem nb_agree_l (hZF : M.Models ZF) {ω A T R N F E z x w V} (hω : M.IsOmega
           exact ⟨b, hb, hba, ((hp b).mp (ih b hb hba) u hbu).mpr hne'⟩))
   exact fun a ha => (hp a).mp (all a ha)
 
-theorem nb_sound_l (hZF : M.Models ZF) {ω A c T R N F E z x w} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hc : Btree_d I ω A A T R N F) (hpack : Bpack_d I c T R N F)
-    (he : M.IsSetFunctionFromTo I E T ω) (hz : ∀ p, ¬ M.mem p z)
-    (hx : M.IsSetFunctionFromTo I x ω ω) (hw : M.IsSetFunctionFromTo I w ω ω)
-    (hn : ¬ Nb_d I T R N F E z x w) : Bsat_d I ω A A c x := by
+theoremₛ nb_sound_l (hZF) {ω A c T R N F E z x w} (hω hA hc) (hpack : Bpack_d I c T R N F)
+    (he) (hz : ∀ p, ¬ M.mem p z)
+    (hx hw hn) : Bsat_d I ω A A c x := by
   obtain_dep ⟨e, he0, het⟩ := hc.root
   have hzT := hZF.1.eq_of_same_members e z (fun p => iff_of_false (he0 p) (hz p)) ▸ het
   obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF hc.wf N F x
@@ -138,21 +136,18 @@ set_predicate Ch_d / ch_m (R E V a j) in M using I :=
 set_predicate Nj_d / nj_m (R E V a j) in M using I :=
   ⟪Ch_d(R, E, V, a, j) ∧ (∀ k, Ch_d(R, E, V, a, k) → k ∉ j)⟫
 
-theorem nj_exists_l (hZF : M.Models ZF) {ω T R E V a} (he : M.IsSetFunctionFromTo I E T ω)
+theoremₛ nj_exists_l (hZF : M.Models ZF) {ω T R E V a} (he : M.IsSetFunctionFromTo I E T ω)
     (h : ∃ b, M.mem b T ∧ Rd_entry_d b a R ∧ M.mem b V) : ∃ j, Nj_d I R E V a j := by
-  let ρ : Env M 4 := (((⟨fun _ => R, fun _ => R⟩ : Env M 1).push E).push V).push a
-  let φ : UnarySchema 4 := { code := closedₛ ch_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ ω
-  have hD j : M.mem j D ↔ Ch_d I R E V a j := ((hD' j).trans
-    (and_congr_right fun _ => readₛ ch_sat_l I hZF.1 _ _ _ _ _ _)).trans
+  obtainₛ D, hD' := ⟪j ∈ ω | Ch_d(R, E, V, a, j)⟫ using I
+  have hD j : M.mem j D ↔ Ch_d I R E V a j := (hD' j).trans
       ⟨And.right, fun h => ⟨h.elim fun _ h => he.output_mem_of_pairMember h.2.2, h⟩⟩
   obtain_dep ⟨b, hb, hba, hbV⟩ := h
   obtain_dep ⟨i, _, hbi⟩ := he.2.2 b hb
   obtain_dep ⟨j, hj, hmin⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨i, (hD i).mpr ⟨b, hbV, hba, hbi⟩⟩
   exact ⟨j, (hD j).mp hj, fun k hk => hmin k ((hD k).mpr hk)⟩
 
-theorem nj_unique_l (hE : Extensional M) {ω T R E V a i j} (hω : M.IsOrdinal ω)
-    (he : M.IsSetFunctionFromTo I E T ω) (h : Nj_d I R E V a i) (k : Nj_d I R E V a j) : i = j := by
+theoremₛ nj_unique_l (hE : Extensional M) {ω T R E V a i j} (hω : M.IsOrdinal ω)
+    (he) (h : Nj_d I R E V a i) (k : Nj_d I R E V a j) : i = j := by
   have typed {i} (h : Ch_d I R E V a i) := h.elim fun _ h => he.output_mem_of_pairMember h.2.2
   rcases hω.compare_eq_l hE (typed h.1) (typed k.1) with e | hij | hji
   · exact e
@@ -164,7 +159,7 @@ set_predicate Nw_d / nw_m (R N F E V z o a v) in M using I :=
     Formula.satisfies_extensionalEq_iff_eq(v, o) ∨ Buni_d(N, F, a) ∧ (∃ j, Nj_d(R, E, V, a, j) ∧
     Formula.satisfies_isSuccessor_iff(v, j)))⟫
 
-theorem nw_real_l (hZF : M.Models ZF) {ω T R N F E V z x} (hω : M.IsOmega ω)
+theoremₛ nw_real_l (hZF) {ω T R N F E V z x} (hω : M.IsOmega ω)
     (he : M.IsSetInjectionFromTo I E T ω) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
     (hv : Bsem_d I T R N F x V) : ∃ w, M.IsSetFunctionFromTo I w ω ω ∧
       (∀ a v, M.mem a T → Nv_d I E w a v → (M.mem a V ↔ v ≠ z)) ∧
@@ -172,40 +167,37 @@ theorem nw_real_l (hZF : M.Models ZF) {ω T R N F E V z x} (hω : M.IsOmega ω)
         ∃ b j, M.mem b T ∧ Rd_entry_d b a R ∧ M.mem b V ∧ M.PairMember I b j E ∧ M.SuccessorOf v j := by
   classical
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
-  let ρ : Env M 7 := ((((((⟨fun _ => R, fun _ => R⟩ : Env M 1).push N).push F).push E).push V).push z).push o
-  let φ : BinarySchema 7 := { code := closedₛ nw_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp a v : φ.denote ρ a v ↔ Nw_d I R N F E V z o a v := readₛ nw_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
   have typed {a j} (h : Nj_d I R E V a j) := h.1.elim fun _ h => he.1.output_mem_of_pairMember h.2.2
-  obtain_dep ⟨G, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := ω)
-    (by
-      intro a ha
-      by_cases haV : M.mem a V
-      · by_cases hu : Buni_d I N F a
-        · obtain_dep ⟨j, hj⟩ := nj_exists_l I hZF he.1 ((bsem_union_l I hv ha hu.1 hu.2).mp haV)
-          obtain_dep ⟨v, hvj, _⟩ := hω.1.2 j (typed hj)
-          exact ⟨v, (hp a v).mpr (Or.inr ⟨haV, Or.inr ⟨hu, j, hj, hvj⟩⟩)⟩
-        · exact ⟨o, (hp a o).mpr (Or.inr ⟨haV, Or.inl ⟨hu, rfl⟩⟩)⟩
-      · exact ⟨z, (hp a z).mpr (Or.inl ⟨haV, rfl⟩)⟩)
-    (by
-      intro a _ v u hv hu
-      rcases (hp a v).mp hv with ⟨hn, rfl⟩ | ⟨ha, hv⟩ <;> rcases (hp a u).mp hu with ⟨hn', rfl⟩ | ⟨ha', hu⟩
+  obtainₛ G, hg, eg := ⟪a ∈ T ↦ v ∈ ω | Nw_d(R, N, F, E, V, z, o, a, v)⟫ using I
+  case total =>
+    intro a ha
+    by_cases haV : M.mem a V
+    · by_cases hu : Buni_d I N F a
+      · obtain_dep ⟨j, hj⟩ := nj_exists_l I hZF he.1 ((bsem_union_l I hv ha hu.1 hu.2).mp haV)
+        obtain_dep ⟨v, hvj, _⟩ := hω.1.2 j (typed hj)
+        exact ⟨v, (Or.inr ⟨haV, Or.inr ⟨hu, j, hj, hvj⟩⟩)⟩
+      · exact ⟨o, (Or.inr ⟨haV, Or.inl ⟨hu, rfl⟩⟩)⟩
+    · exact ⟨z, (Or.inl ⟨haV, rfl⟩)⟩
+  case unique =>
+    intro a _ v u hv hu
+    rcases hv with ⟨hn, rfl⟩ | ⟨ha, hv⟩ <;> rcases hu with ⟨hn', rfl⟩ | ⟨ha', hu⟩
+    · rfl
+    · exact (hn ha').elim
+    · exact (hn' ha).elim
+    · rcases hv with ⟨hn, rfl⟩ | ⟨hn, j, hj, hv⟩ <;> rcases hu with ⟨hn', rfl⟩ | ⟨hn', k, hk, hu⟩
       · rfl
-      · exact (hn ha').elim
-      · exact (hn' ha).elim
-      · rcases hv with ⟨hn, rfl⟩ | ⟨hn, j, hj, hv⟩ <;> rcases hu with ⟨hn', rfl⟩ | ⟨hn', k, hk, hu⟩
-        · rfl
-        · exact (hn hn').elim
-        · exact (hn' hn).elim
-        · exact Structure.SuccessorOf.eq hZF.1 hv (nj_unique_l I hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) he.1 hk hj ▸ hu))
-    (by
-      intro a v _ hv
-      rcases (hp a v).mp hv with ⟨_, e⟩ | ⟨_, ⟨_, e⟩ | ⟨_, j, hj, hv⟩⟩
-      · exact e.symm ▸ hzω
-      · exact e.symm ▸ hoω
-      · obtain_dep ⟨u, hu, huω⟩ := hω.1.2 j (typed hj)
-        exact Structure.SuccessorOf.eq hZF.1 hu hv ▸ huω)
+      · exact (hn hn').elim
+      · exact (hn' hn).elim
+      · exact Structure.SuccessorOf.eq hZF.1 hv (nj_unique_l I hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) he.1 hk hj ▸ hu)
+  case bound =>
+    intro a v _ hv
+    rcases hv with ⟨_, e⟩ | ⟨_, ⟨_, e⟩ | ⟨_, j, hj, hv⟩⟩
+    · exact e.symm ▸ hzω
+    · exact e.symm ▸ hoω
+    · obtain_dep ⟨u, hu, huω⟩ := hω.1.2 j (typed hj)
+      exact Structure.SuccessorOf.eq hZF.1 hu hv ▸ huω
   obtain_dep ⟨w, hw, ew⟩ := nv_encode_l I hZF he hg hzω
-  have val a v (ha : M.mem a T) (hav : Nv_d I E w a v) := (hp a v).mp ((eg a v).mp ((ew a v ha).mp hav)).2
+  have val a v (ha : M.mem a T) (hav : Nv_d I E w a v) := ((eg a v).mp ((ew a v ha).mp hav)).2
   refine ⟨w, hw, ?_, ?_⟩
   · intro a v ha hav
     rcases val a v ha hav with ⟨haV, e⟩ | ⟨haV, ⟨_, e⟩ | ⟨_, j, _, hj⟩⟩
@@ -227,7 +219,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem nb_complete_l (hZF : M.Models ZF) {ω A c T R N F E z x} (hω : M.IsOmega ω)
+theoremₛ nb_complete_l (hZF : M.Models ZF) {ω A c T R N F E z x} (hω : M.IsOmega ω)
     (hc : Btree_d I ω A A T R N F) (hpack : Bpack_d I c T R N F)
     (he : M.IsSetInjectionFromTo I E T ω) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
     (hx : M.IsSetFunctionFromTo I x ω ω) (h : Bsat_d I ω A A c x) :
@@ -284,14 +276,14 @@ noncomputable def No_d (ω x w : M.Domain) (P : M.Domain → M.Domain → Prop) 
   M.mem n ω ∧ M.IsRestrictionOf I s x n ∧ M.IsRestrictionOf I t w n ∧
     ∀ u v, M.MemberSubset s u → M.MemberSubset t v → P u v
 
-theorem no_map_l {ω x w} {P Q : M.Domain → M.Domain → Prop} (h : No_d I ω x w P)
+theoremₛ no_map_l {ω x w} {P Q} (h : No_d I ω x w P)
     (f : ∀ u v, P u v → Q u v) : No_d I ω x w Q := by
   obtain_dep ⟨n, s, t, hn, hs, ht, h⟩ := h
   exact_pack ⟨n, s, t, hn, hs, ht, fun u v hu hv => f u v (h u v hu hv)⟩
 
-theorem no_and_l (hZF : M.Models ZF) {ω x w} (hω : M.IsOmega ω)
+theoremₛ no_and_l (hZF : M.Models ZF) .. (hω : M.IsOmega ω)
     (hx : M.IsSetFunctionFromTo I x ω ω) (hw : M.IsSetFunctionFromTo I w ω ω)
-    {P Q : M.Domain → M.Domain → Prop} (h : No_d I ω x w P) (k : No_d I ω x w Q) :
+    {P Q} (h) (k : No_d I ω x w Q) :
     No_d I ω x w (fun u v => P u v ∧ Q u v) := by
   obtain_dep ⟨n, s, t, hn, hs, ht, h⟩ := h
   obtain_dep ⟨m, u, v, hm, hu, hv, k⟩ := k
@@ -310,8 +302,7 @@ theorem no_and_l (hZF : M.Models ZF) {ω x w} (hω : M.IsOmega ω)
   · exact_pack ⟨n, s, t, hn, hs, ht, fun a b ha hb =>
       ⟨h a b ha hb, k a b (fun p hp => ha p (inc hx hm hn hu hs le p hp)) (fun p hp => hb p (inc hw hm hn hv ht le p hp))⟩⟩
 
-theorem no_pair_l (hZF : M.Models ZF) {ω x w i a} (hω : M.IsOmega ω)
-    (hx : M.IsSetFunctionFromTo I x ω ω) (hw : M.IsSetFunctionFromTo I w ω ω)
+theoremₛ no_pair_l (hZF) {ω x w i a} (hω hx hw)
     (b : Bool) (h : M.PairMember I i a (if b then w else x)) :
     No_d I ω x w (fun u v => M.PairMember I i a (if b then v else u)) := by
   have hi : M.mem i ω := by cases b; exact hx.input_mem_of_pairMember h; exact hw.input_mem_of_pairMember h
@@ -323,23 +314,20 @@ theorem no_pair_l (hZF : M.Models ZF) {ω x w i a} (hω : M.IsOmega ω)
   · exact ((hs.2 i a).mpr ⟨hn.predecessor_mem, h⟩).elim fun p hp => ⟨p, hp.1, hu p hp.2⟩
   · exact ((ht.2 i a).mpr ⟨hn.predecessor_mem, h⟩).elim fun p hp => ⟨p, hp.1, hv p hp.2⟩
 
-theorem no_nv_l (hZF : M.Models ZF) {ω E x w a v} (hω : M.IsOmega ω)
-    (hx : M.IsSetFunctionFromTo I x ω ω) (hw : M.IsSetFunctionFromTo I w ω ω) (h : Nv_d I E w a v) :
+theoremₛ no_nv_l (hZF) {ω E x w a v} (hω hx hw) (h : Nv_d I E w a v) :
     No_d I ω x w (fun _ t => Nv_d I E t a v) := by
   obtain_dep ⟨i, hi, hv⟩ := h
   exact no_map_l I (no_pair_l I hZF hω hx hw true hv) (fun _ _ h => ⟨i, hi, h⟩)
 
-theorem no_sub_l (hZF : M.Models ZF) {ω A x w s} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hx : M.IsSetFunctionFromTo I x ω ω)
-    (hw : M.IsSetFunctionFromTo I w ω ω) (hs : M.mem s A) (h : M.MemberSubset s x) :
+theoremₛ no_sub_l (hZF) {ω A x w s} (hω)
+    (hA : Fseq_space_d I ω ω A) (hx hw) (hs : M.mem s A) (h : M.MemberSubset s x) :
     No_d I ω x w (fun u _ => M.MemberSubset s u) := by
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
   obtain_dep ⟨t, _, ht, _⟩ := ds_prefix_l I hZF hω hw hn
   exact_pack ⟨n, s, t, hn, (ds_restrict_iff_l I hs hx.1).mpr h, ht, fun _ _ h _ => h⟩
 
-theorem nb_observe_l (hZF : M.Models ZF) {ω A T R N F E z x w} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hc : Btree_d I ω A A T R N F)
-    (hx : M.IsSetFunctionFromTo I x ω ω) (hw : M.IsSetFunctionFromTo I w ω ω)
+theoremₛ nb_observe_l (hZF) {ω A T R N F E z x w} (hω hA) (hc : Btree_d I ω A A T R N F)
+    (hx hw)
     (h : Nb_d I T R N F E z x w) : No_d I ω x w (fun u v => Nb_d I T R N F E z u v) := by
   have read {a v} (h : Nv_d I E w a v) := no_nv_l I hZF hω hx hw h
   rcases h with h | h | h | ⟨a, v, hu, hav, h⟩
@@ -372,15 +360,11 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Nc_d / nc_m (B J T R N F E z p) in M using I :=
   ⟪∃ x w, x ∈ B ∧ w ∈ B ∧ rp_sat_l(J, x, w, p) ∧ ¬ Nb_d(T, R, N, F, E, z, x, w)⟫
 
-theorem nc_closed_l (hZF : M.Models ZF) {ω A B J T R N F} (hB : Baire_d I ω B)
+theoremₛ nc_closed_l (hZF : M.Models ZF) {ω A B J T R N F} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (hc : Btree_d I ω A A T R N F) (E z : M.Domain) :
     ∃ C, Cl_d A B C ∧ ∀ p, M.mem p C ↔ M.mem p B ∧ Nc_d I B J T R N F E z p := by
   classical
-  let ρ : Env M 8 := (((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push J).push T).push R).push N).push F).push E).push z
-  let φ : UnarySchema 8 := { code := closedₛ nc_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ B
-  have hC p : M.mem p C ↔ M.mem p B ∧ Nc_d I B J T R N F E z p :=
-    (hC' p).trans (and_congr_right fun _ => readₛ nc_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _)
+  obtainₛ C, hC := ⟪p ∈ B | Nc_d(B, J, T, R, N, F, E, z, p)⟫ using I
   obtain_dep ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun p hp => ((hC p).mp hp).1, U, hU, ⟨fun p hp => ((hU p).mp hp).1, ?_⟩⟩, hC⟩
   intro p hp
@@ -401,13 +385,12 @@ theorem nc_closed_l (hZF : M.Models ZF) {ω A B J T R N F} (hB : Baire_d I ω B)
   balance [hn, obs]
 
 /-- 每个 Borel 解释都是一个实际闭证书集的投影。 -/
-theorem borel_closed_proj_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
+theoremₛ borel_closed_proj_l (hZF) {ω A B J K} (hB hA) (ha : M.CardinalLessOrEqual I A ω) (hJ)
     (hk : Borel_d I ω A A B K) : ∃ C, Cl_d A B C ∧ Pr_d I B J C K := by
   obtain_dep ⟨c, hc, hk⟩ := hk
   obtain_dep ⟨T, R, N, F, hpack, hc⟩ := hc
   obtain_dep ⟨G, hg⟩ := ha
-  obtain_dep ⟨E, hE⟩ := ZF.exists_restriction hZF I G T
+  obtainₛ E, hE := ⟪G ↾ T⟫ using I
   have he : M.IsSetInjectionFromTo I E T ω := ⟨hE.isSetFunctionFromTo hg.1 hc.tree.1,
     fun a b i hai hbi => hg.2 a b i ((hE.2 a i).mp hai).2 ((hE.2 b i).mp hbi).2⟩
   obtain_dep ⟨z, hz, hzω⟩ := hB.1.1.1

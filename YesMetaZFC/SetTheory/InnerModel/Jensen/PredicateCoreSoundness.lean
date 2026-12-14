@@ -12,7 +12,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem spred_fixed_rud_l (k : M.Models KP) {c C A R j Q : M.Domain}
+private theoremₛ spred_fixed_rud_l (k : M.Models KP) {c C A R j Q}
     (hs : Spred_d (kp_pair_l k) c C A R) (emb : Spred_s1map_d (kp_pair_l k) c R c R j hs.1 hs.1)
     (tr : M.TransitiveSet C) (cl : Rd_closed_d C)
     (mem : ∀ x, M.mem x Q ↔ M.mem x C ∧ Rd_entry_d x x j) : Rd_closed_d Q := by
@@ -36,7 +36,7 @@ private theorem spred_fixed_rud_l (k : M.Models KP) {c C A R j Q : M.Domain}
   exact (mem v).mpr ⟨vC, e.symm ▸ vw⟩
 
 /-- 第一核与原结构相同时，固定标准参数即强制整个逆坍塌为恒等图。 -/
-theorem Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b : M.Domain}
+theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ)
     (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H C A j b) (pp : Rd_entry_d p p j) :
@@ -52,13 +52,7 @@ theorem Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b : M.Dom
   subst d'
   subst S'
   obtain_dep ⟨T, β, L, ht, ob, hL, hull⟩ := h.hull
-  let ψ : Delta0UnarySchema 1 := {
-    code := closedₛ rd_entry0_m .newest .newest (.bound 1)
-    delta0 := deltaₛ rd_entry0_delta_l .. }
-  let σ : Env M 1 := ⟨fun _ => j, fun _ => p⟩
-  obtain_dep ⟨Q, q⟩ := KP.separation_exists_d k ψ σ C
-  have mem x : M.mem x Q ↔ M.mem x C ∧ Rd_entry_d x x j :=
-    (q x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l k.1 ..)
+  obtainₛ Q, mem := ⟪x ∈ C | rd_entry0_sat_l(x, x, j)⟫ via₀ k
   have fix {x} (hx : M.mem x Q) := ((mem x).mp hx).2
   have sub : M.MemberSubset Q C := fun x hx => ((mem x).mp hx).1
   have low : M.MemberSubset ρ Q := fun x hx => (mem x).mpr
@@ -95,9 +89,8 @@ theorem Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b : M.Dom
     fun hx => h.range.1.1.output_mem_of_pairMember (all x hx)⟩, all⟩
 
 /-- 纯 J 的第一规范 Skolem 壳穷尽原层，且逆坍塌逐点为恒等。 -/
-theorem Ra_c1_d.empty_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A)
+theoremₛ Ra_c1_d.empty_sound_l (Z) {ω A α c C R ρ p H B D j b}
+    (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A)
     (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
     b = α ∧ B = C ∧ D = A ∧ H = C ∧ (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain ⟨be, ce⟩ := h.empty_height_l Z hw oa hC hs empty hp
@@ -108,9 +101,8 @@ theorem Ra_c1_d.empty_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : 
   exact ⟨be, rfl, rfl, by balance [h.self_sound_l, hp.1]⟩
 
 /-- 非空 (J_α) 的第一核、标准参数和恒等逆图一并取到。 -/
-theorem ja_empty_sound_l (Z : M.Models ZF) {ω A α c C R : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A) :
+theoremₛ ja_empty_sound_l (Z) ..
+    (hw oa hC hs empty) :
     ∃ ρ p j, Ra_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)

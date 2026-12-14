@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.HereditaryKP
 import YesMetaZFC.SetTheory.Pmax.Hull.HereditaryCollapse
 import YesMetaZFC.SetTheory.Pmax.Prep.MASyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # Martin 公理在实际遗传片段中的下传 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -27,7 +27,7 @@ local_alias "I" => kp_pair_l K
 
 /-- c.c.c. 的每个背景反链与所得滤子都是片段偏序的子集。
     片段内给出的任务计数单射在背景有效，故可直接调用背景 MA。 -/
-theorem co_hchi_ma_l {χ H η : M.Domain} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
+theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (nh : Nonempty {x // M.mem x H}) (w κ : (rt_model_l H nh).Domain)
     (hw : M.IsOmega w.val) (wχ : M.mem w.val χ)
     (lt : ¬ M.CardinalLessOrEqual I η κ.val) (ma : Ma_d M I w.val η) :
@@ -40,7 +40,7 @@ theorem co_hchi_ma_l {χ H η : M.Domain} (lim : M.IsLimitOrdinal χ) (hH : H_d 
   have pair x y (xH : M.mem x H) (yH : M.mem y H) : ∃ p, M.mem p H ∧ Pair_d M p x y := by
     obtain_dep ⟨T,μ,t,_,μχ,_,sz,h⟩ := mh_param_bound_l Z hw lim wχ hH
       (Fin.cases x (fun _ : Fin 1 => y)) (Fin.cases xH (fun _ => yH))
-    obtain_dep ⟨p,hp⟩ := KP.exists_pair K x y
+    obtainₛ p, hp := ⟪{x, y}⟫
     exact ⟨p,(hH p).mpr (ZF.hmem_of_subset_l I Z lim t
       (fun q hq => ((hp q).mp hq).elim (fun e => e.symm ▸ h 0) (fun e => e.symm ▸ h 1)) μχ sz),hp⟩
   let J := rt_pair_l tr nh Z.1 pair

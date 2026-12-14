@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness
 
 /-! # 单射的带默认值反向函数
 
@@ -11,35 +11,28 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
+theoremₛ injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
     (hG : M.IsSetInjectionFromTo I G X Y) (hXZ : M.MemberSubset X Z) (ha : M.mem a Z) :
     ∃ F, M.IsSetFunctionFromTo I F Y Z ∧ ∀ x i, M.PairMember I x i G → M.PairMember I i x F := by
   classical
-  let ρ : Env M 2 := (⟨fun _ => G, fun _ => G⟩ : Env M 1).push a
-  let φ : BinarySchema 2 := {
-    code := closedₛ .disj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3))
-      (.conj (.neg (.existsE (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 4))))
-        (Formula.extensionalEq .newest (.bound 2))) }
-  have hφ i x : φ.denote ρ i x ↔ M.PairMember I x i G ∨ ((¬ ∃ y, M.PairMember I y i G) ∧ x = a) := by
-    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_orderedPairMem_iff I,
-      Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1]
-    rfl
-  obtain_dep ⟨F, hF, hf⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Z) (by
+  obtainₛ F, hF, hf := ⟪i ∈ Y ↦ x ∈ Z | ⟨x, i⟩[_] ∈ G ∨ ((¬ ∃ y, ⟨y, i⟩[_] ∈ G) ∧ x = a)⟫ using I
+  case total =>
     intro i _
     by_cases h : ∃ y, M.PairMember I y i G
     · obtain ⟨y, hy⟩ := h
-      exact ⟨y, (hφ i y).mpr (Or.inl hy)⟩
-    · exact ⟨a, (hφ i a).mpr (Or.inr ⟨h, rfl⟩)⟩) (by
+      exact ⟨y, (Or.inl hy)⟩
+    · exact ⟨a, (Or.inr ⟨h, rfl⟩)⟩
+  case unique =>
     intro i _ x y hx hy
-    rcases (hφ i x).mp hx with hx | hx <;> rcases (hφ i y).mp hy with hy | hy
+    rcases hx with hx | hx <;> rcases hy with hy | hy
     · balance [hG.2]
     · exact (hy.1 ⟨x, hx⟩).elim
     · exact (hx.1 ⟨y, hy⟩).elim
-    · exact hx.2.trans hy.2.symm) (by
+    · exact hx.2.trans hy.2.symm
+  case bound =>
     intro i x _ hx
-    exact ((hφ i x).mp hx).elim (fun hx => hXZ x (hG.1.input_mem_of_pairMember hx)) (fun hx => hx.2.symm ▸ ha))
+    exact hx.elim (fun hx => hXZ x (hG.1.input_mem_of_pairMember hx)) (fun hx => hx.2.symm ▸ ha)
   exact ⟨F, hF, fun x i hxi => (hf i x).mpr
-    ⟨hG.1.output_mem_of_pairMember hxi, (hφ i x).mpr (Or.inl hxi)⟩⟩
+    ⟨hG.1.output_mem_of_pairMember hxi, (Or.inl hxi)⟩⟩
 
 end YesMetaZFC.SetTheory.ZF

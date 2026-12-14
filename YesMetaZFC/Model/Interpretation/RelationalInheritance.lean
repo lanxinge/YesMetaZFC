@@ -36,7 +36,7 @@ variable {lastFunctions : (symbol : σ.FuncSymbol) → Formula τ [] (I.sort (σ
 variable {lastRelations : (symbol : σ.RelSymbol) → Formula τ [] ((σ.relDomain symbol).map I.sort)}
 
 /-- 覆盖增长与实际图等式一起组合，避免把中间阶段暴露给规格调用者。 -/
-theorem CoveredExtension.trans
+theoremₛ CoveredExtension.trans
     (first : CoveredExtension I functions relations fc rc nextFC nextRC)
     (second : CoveredExtension (regraph I functions relations) lastFunctions lastRelations nextFC nextRC finalFC finalRC) :
     CoveredExtension I lastFunctions lastRelations fc rc finalFC finalRC where
@@ -50,29 +50,28 @@ theorem CoveredExtension.trans
     ⟨hSecond.1, hSecond.2.trans hFirst.2⟩
 
 /-- 对原覆盖中任意正文复用语法同余，保留所有参数与量词。 -/
-theorem CoveredExtension.translation
+theoremₛ CoveredExtension.translation
     (h : CoveredExtension I functions relations fc rc nextFC nextRC)
-    {free : SortContext σ} (body : Formula σ [] free) (hCovered : formulaCovered fc rc body = true) :
+    {free} (body : Formula σ [] free) (hCovered : formulaCovered fc rc body = true) :
     openFormula (regraph I functions relations) body = openFormula I body :=
   openFormula_congr I functions relations fc rc
     (fun symbol hSymbol => (h.function symbol hSymbol).2)
     (fun symbol hSymbol => (h.relation symbol hSymbol).2) body hCovered
 
 /-- 实现证书两端图的任意扩张都保持已覆盖正文。 -/
-theorem CoveredExtension.transfer {ℳ : Structure.{0,0,0,x} τ}
-    (h : CoveredExtension I functions relations fc rc nextFC nextRC)
+theoremₛ CoveredExtension.transfer {ℳ : Structure.{0,0,0,x} τ}
+    (h)
     (source : Expansion I ℳ) (hSource : Realizes source)
     (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)
-    {free : SortContext σ} (body : Formula σ [] free) (hCovered : formulaCovered fc rc body = true)
+    {free : SortContext σ} (body hCovered)
     (args : Values source.model.Carrier free) :
     body.satisfies (templateEnv args : Env source.model [] free) ↔
       body.satisfies (templateEnv args : Env target.model [] free) := by
   balance [transfer_regraph, h.translation]
 
 /-- 函数图和原正文保持时，在原有全部假设下传输整项规格。 -/
-theorem specification_regraph {ℳ : Structure.{0,0,0,x} τ}
-    (source : Expansion I ℳ) (hSource : Realizes source)
-    (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)
+theoremₛ specification_regraph ..
+    (source hSource target hTarget)
     (symbol : σ.FuncSymbol) (spec : Formula σ [] (σ.funcCodomain symbol :: σ.funcDomain symbol))
     (hGraph : functions symbol = I.function symbol)
     (hTranslate : openFormula (regraph I functions relations) spec = openFormula I spec)

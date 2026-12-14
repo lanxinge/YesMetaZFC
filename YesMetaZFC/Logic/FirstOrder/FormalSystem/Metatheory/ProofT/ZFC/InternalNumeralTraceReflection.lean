@@ -20,12 +20,12 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem nextTerm_eval {bound free : SetContext} (env : Env 𝒩 bound free) (output : SetTerm bound free) :
+theoremₛ nextTerm_eval {bound free : SetContext} (env : Env 𝒩 bound free) (output : SetTerm bound free) :
     (nextTerm output).eval env = PureSourceNumeralSyntax.next 𝒩 (output.eval env) := by
   simp only [nextTerm, node_eval, List.map_cons, List.map_nil, numeral_eval]
   rfl
 
-theorem nextTerm_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ nextTerm_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {output : SetOpenTerm free} (ho : TermEvaluates env values output) : TermEvaluates env values (nextTerm output) := by
   refine_balance [node_term_evaluation]
@@ -35,7 +35,7 @@ theorem nextTerm_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · obtain rfl := List.mem_singleton.mp hf
     exact ho
 
-theorem numeral_trace_zero_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_zero_derives : Derives intrinsic_zfc_theory []
     (template ∅ₘ (numₘ(ObjectNumeralSyntax.zeroCode)) : SetSentence) := by
   apply source_complete
   intro 𝒩 h𝒩 env
@@ -45,7 +45,7 @@ theorem numeral_trace_zero_derives : Derives intrinsic_zfc_theory []
 noncomputable def numeralTraceStep : SetOpenFormula [.set,.set] :=
   template (Sₘ(.fvar .here)) (nextTerm (.fvar (.there .here)))
 
-theorem numeral_trace_step_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_step_derives : Derives intrinsic_zfc_theory []
     (.imp ((naturalBody : SetOpenFormula [.set]).weakenFree SetSort.set)
       (.imp (firstNaturalBody : SetOpenFormula [.set,.set]) (.imp template.body numeralTraceStep))) := by
   apply source_complete
@@ -56,7 +56,7 @@ theorem numeral_trace_step_derives : Derives intrinsic_zfc_theory []
   rw [numeralTraceStep, ObjectNumeralTraceReflection.template_apply, PureSourceNumeralSyntax.satisfies, nextTerm_eval]
   balance [PureSourceNumeralSyntax.successor]
 
-theorem numeral_trace_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeral_trace_zero (h𝒩)
     {first second : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 (z 𝒩) first)
     (hSecond : PureSourceNumeralSyntax.Graph 𝒩 (numeral 𝒩 ObjectNumeralSyntax.zeroCode) second) :
@@ -71,10 +71,10 @@ theorem numeral_trace_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (zero_evaluation h𝒩 Env.empty values hv) (numeral_term_evaluation h𝒩 Env.empty values hv _)
     hf hs hFirst hSecond' (specialize_values h𝒩 _ numeral_trace_zero_derives hv)
 
-theorem numeral_trace_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeral_trace_step (h𝒩)
     {input output first second result named : 𝒩.Carrier .set}
     (hi : mem 𝒩 input (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
+    (hf hs)
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 input first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 output second)
     (hr : mem 𝒩 result (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hResult : PureSourceNumeralSyntax.Graph 𝒩 (suc 𝒩 input) result)
@@ -119,7 +119,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem numeralTraceAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (input : SetTerm bound free) :
+theoremₛ numeralTraceAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (input : SetTerm bound free) :
     (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph input).satisfies env ↔
       ∀ output, mem 𝒩 output (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) output →
         ∀ first, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) first →
@@ -130,7 +130,7 @@ theorem numeralTraceAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound
     formula_eval, Term.eval_weakenFree, ObjectNumeralReflection.map_prepend]
   rfl
 
-theorem numeralTraceAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeralTraceAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) :
     (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
@@ -151,9 +151,9 @@ theorem numeralTraceAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact instance_provability_agrees h𝒩 (fun i => by cases i <;> assumption) rfl template.body
 
 /-- 原数码图的真值产生原证明谓词接受的数码实例证明，输入允许非标准。 -/
-theorem numeral_trace_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeral_trace_positive (h𝒩)
     {input output first second : 𝒩.Carrier .set}
-    (hi : mem 𝒩 input (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
+    (hi) (ho : mem 𝒩 output (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 input first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 output second)
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input output) :
@@ -178,7 +178,7 @@ theorem numeral_trace_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         ((numeralTraceAt_satisfies _ _).mp hProperty previous hp hPrevious first hf hFirst second hs hSecond)
   exact (numeralTraceAt_satisfies _ _).mp (hAll input hi) output ho hg first hf hFirst second hs hSecond
 
-theorem numeral_trace_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.forallNatural
       (ObjectNumeralTraceReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)) : SetSentence) := by
   apply source_complete

@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 在原前缀上被迫 σ≤τ 时，低于 σ 的实际尾部加强也低于 τ；无需偏序分离性。 -/
-theorem row_quot_lower_mono_l (hZF : M.Models ZF) {α B R b D V N σ τ p q K ν}
+theoremₛ row_quot_lower_mono_l (hZF : M.Models ZF) {α B R b D V N σ τ p q K ν}
     (h : Row_stage_d M α B R b) (L : Cond_order_d M D V D)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     (hq : M.mem q D)

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.CumulativeSelection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原模型内部的集合秩
 
@@ -15,10 +15,10 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Rk_d / rk_m (x α) in M using I :=
   ⟪∃ V, v_sat_l(α, V) ∧ x ⊆ V ∧ ∀ β W, v_sat_l(β, W) → x ⊆ W → α ⊆ β⟫
 
-theorem Rk_d.ordinal {x α} (h : Rk_d I x α) : M.IsOrdinal α :=
+theoremₛ Rk_d.ordinal {x α} (h : Rk_d I x α) : M.IsOrdinal α :=
   h.elim fun _ h => v_ordinal_l I h.1
 
-theorem rk_unique_l (hE : Extensional M) {x α β} (h : Rk_d I x α) (k : Rk_d I x β) : α = β := by
+theoremₛ rk_unique_l (hE : Extensional M) {x α β} (h) (k : Rk_d I x β) : α = β := by
   obtain_dep ⟨V, hV, hxV, h⟩ := h
   obtain_dep ⟨W, hW, hxW, k⟩ := k
   exact hE.eq_of_same_members α β (fun y => ⟨h β W hW hxW y, k α V hV hxV y⟩)
@@ -26,7 +26,7 @@ theorem rk_unique_l (hE : Extensional M) {x α β} (h : Rk_d I x α) (k : Rk_d I
 namespace ZF
 
 /-- 内部集合秩实际存在，不要求模型成员关系在外部良基。 -/
-theorem rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := by
+theoremₛ rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   let φ : UnarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   have hφ y : φ.denote ρ y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
@@ -35,7 +35,7 @@ theorem rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := 
   subst y
   obtain_dep ⟨α, W, hαγ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp ((hS x).mp hy).1
   refine ⟨α, W, hW, hxW, fun β U hU hxU => ?_⟩
-  obtain ⟨δ, hδ⟩ := KP.exists_successor (modelsKP hZF) β
+  obtainₛ δ, hδ := ⟪succₛ(β)⟫
   obtain ⟨Z, hZ⟩ := v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hU) hδ)
   have hγδ := hMin δ ⟨Z, hZ, x, (v_unfold_l I hZF hZ x).mpr ⟨β, U, hδ.predecessor_mem, hU, hxU⟩, (hφ x).mpr rfl⟩
   rcases (hδ α).mp (hγδ α hαγ) with hαβ | hαβ
@@ -43,7 +43,7 @@ theorem rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := 
   · exact fun a ha => (hαβ a).mp ha
 
 /-- 层级成员资格恰好是秩严格小于层级指标。 -/
-theorem rk_mem_l (hZF : M.Models ZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I β V) :
+theoremₛ rk_mem_l (hZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I β V) :
     M.mem x V ↔ M.mem α β := by
   obtain_dep ⟨W, hW, hxW, hMin⟩ := hx
   constructor
@@ -57,7 +57,7 @@ theorem rk_mem_l (hZF : M.Models ZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I 
       exact (v_ordinal_l I hV).transitive γ hγβ α hαγ'
   · exact fun hαβ => (v_unfold_l I hZF hV x).mpr ⟨α, W, hαβ, hW, hxW⟩
 
-theorem rk_member_l (hZF : M.Models ZF) {x y α β} (hx : Rk_d I x α) (hy : Rk_d I y β)
+theoremₛ rk_member_l (hZF) {x y α β} (hx) (hy : Rk_d I y β)
     (hxy : M.mem x y) : M.mem α β := by
   obtain_dep ⟨V, hV, hyV, _⟩ := hy
   balance [Iff.mp, rk_mem_l, hyV]

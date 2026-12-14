@@ -13,7 +13,7 @@ private set_predicate Cl_ulam_grid0_d / cl_ulam_grid0_m (Ω ω J L P F) in M :=
       rd_entry0_sat_l(p,A,F) ∧ rd_entry0_sat_l(q,B,F) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(p,q) →
         Cl_pair_disjoint_d(A,B)⟫
 
-private theorem cl_ulam_grid0_delta_l {n} (Ω ω J L P F : Term n) : (cl_ulam_grid0_m Ω ω J L P F).IsDelta0 :=
+private theoremₛ cl_ulam_grid0_delta_l {n} (Ω ω J L P F : Term n) : (cl_ulam_grid0_m Ω ω J L P F).IsDelta0 :=
   .conj (.forallMem _ (.forallMem _ (.existsMem _ (kpair0_delta_l ..)))) <| .conj (fn0_delta_l ..) <|
     .conj (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.conj (.atom ..) (.neg (.mem ..)))))) <|
     .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.imp
@@ -28,8 +28,8 @@ local_alias "k" => ZF.modelsKP W
 local_alias "I" => kp_pair_l K
 
 /-- 某一条泛型原根的 Ulam 矩阵给出 Ω 个实际互不相交的平稳块。 -/
-theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.Domain → E.Domain}
-    {A T Q F H u Y J NS : E.Domain}
+theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
+    {A T Q F H u Y J NS}
     (ji : Function.Injective j) (jf : ∀ x y, E.mem y (j x) ↔ ∃ b, M.mem b x ∧ j b = y)
     (hw : M.IsOmega ω) (ow : E.IsOmega (j ω)) (wΩ : E.mem (j ω) (j Ω))
     (S : Co_pmax_condition_d W ω Ω z p) (root : Co_generic_root_d W Z j G A S T Q F H u Y)
@@ -78,21 +78,19 @@ theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.
   have ωn : E.mem n (j Ω) := by balance [root.history.diagram.order.ordinal.transitive]
   have ωo : E.mem o (j Ω) := by balance [root.history.diagram.order.ordinal.transitive]
   have distinct : o ≠ n := fun eq => KP.mem_irrefl_d K n (eq ▸ one.predecessor_mem)
-  let σ : Env E 2 := ⟨Fin.cases o (fun _ => F'),fun _ => F'⟩
-  let ψ : BinarySchema 2 := {code := closedₛ cl_ulam_column_m (.bound 1) (.bound 2) .newest (.bound 3)}
-  have read i S : ψ.denote σ i S ↔ ∃ p, KPair_d E p i o ∧ Rd_entry_d p S F' :=
-    readₛ cl_ulam_column_sat_l Z.1 ((σ.push i).push S) ..
-  obtain_dep ⟨f,ff,readF⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ σ (source := j Ω) (target := P')
-    (fun i iΩ => by
-      obtain_dep ⟨p,pL,pair⟩ := grid i iΩ o ow₀
-      obtain_dep ⟨S,_,pS⟩ := fn.2.1 p pL
-      exact ⟨S,(read i S).mpr ⟨p,pair,pS⟩⟩)
-    (fun i _ S T is it => by
-      obtain_dep ⟨p,pi,ps⟩ := (read i S).mp is
-      obtain_dep ⟨q,qi,qt⟩ := (read i T).mp it
-      exact (fn0_function_l K fn).1.2 p S T ps (kpair_unique_l E Z.1 pi qi ▸ qt))
-    (fun i S _ is => ((read i S).mp is).elim fun _ h => (fn.bound_l h.2).2)
-  have recover {i S} (is : Rd_entry_d i S f) := (read i S).mp ((readF i S).mp is).2
+  obtainₛ f, ff, readF := ⟪i ∈ (j Ω) ↦ S ∈ P' | ∃ p, KPair_d(p, i, o) ∧ Rd_entry_d(p, S, F')⟫ using I
+  case total =>
+    intro i iΩ
+    obtain_dep ⟨p,pL,pair⟩ := grid i iΩ o ow₀
+    obtain_dep ⟨S,_,pS⟩ := fn.2.1 p pL
+    exact ⟨S,⟨p,pair,pS⟩⟩
+  case unique =>
+    intro i _ S T is it
+    obtain_dep ⟨p,pi,ps⟩ := is
+    obtain_dep ⟨q,qi,qt⟩ := it
+    exact (fn0_function_l K fn).1.2 p S T ps (kpair_unique_l E Z.1 pi qi ▸ qt)
+  case bound => exact fun i S _ is => is.elim fun _ h => (fn.bound_l h.2).2
+  have recover {i S} (is : Rd_entry_d i S f) := ((readF i S).mp is).2
   have real {p S} (ps : Rd_entry_d p S F') : Id_pos_d (j Ω) NS S := by
     obtain_dep ⟨pL,sP⟩ := fn.bound_l ps
     obtain ⟨sΩ,nJ⟩ := positive p pL S sP ps

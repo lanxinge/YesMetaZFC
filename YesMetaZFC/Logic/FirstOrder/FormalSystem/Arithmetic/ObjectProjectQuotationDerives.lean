@@ -8,7 +8,7 @@ open ObjectHorn
 open SyntaxEncode (read_m)
 set_option autoImplicit false
 
-private theorem unary_result (tag : Nat) (body : Tree) (out : Nat)
+private theoremₛ unary_result (tag : Nat) (body : Tree) (out : Nat)
     (hTag : tag = 4 ∨ tag = 9 ∨ tag = 10) (hBody : (run body).map treeValue = some out) :
     (run (.node tag [body])).map treeValue = some (nodeValue tag [out]) := by
   obtain ⟨decoded, hRun, rfl⟩ := Option.map_eq_some_iff.mp hBody
@@ -16,7 +16,7 @@ private theorem unary_result (tag : Nat) (body : Tree) (out : Nat)
   rcases hTag with rfl | rfl | rfl
   all_goals exact read_m hRun rfl
 
-private theorem binary_result (tag : Nat) (left right : Tree) (a b : Nat)
+private theoremₛ binary_result (tag) (left right : Tree) (a b : Nat)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
     (hLeft : (run left).map treeValue = some a) (hRight : (run right).map treeValue = some b) :
     (run (.node tag [left, right])).map treeValue = some (nodeValue tag [a, b]) := by
@@ -27,7 +27,7 @@ private theorem binary_result (tag : Nat) (left right : Tree) (a b : Nat)
   all_goals
     balance [read_m, Eq.refl]
 
-private theorem unary_matched (tag : Nat) (input : Tree) (output : Nat) (values : Fin 2 → Nat)
+private theoremₛ unary_matched (tag) (input : Tree) (output : Nat) (values : Fin 2 → Nat)
     (hTag : tag = 4 ∨ tag = 9 ∨ tag = 10)
     (hHead : row input output = nodeValue 0 [nodeValue tag [values 0] , nodeValue tag [values 1]])
     (hBad : (run input).map treeValue ≠ some output)
@@ -47,13 +47,11 @@ private theorem unary_matched (tag : Nat) (input : Tree) (output : Nat) (values 
   rw [h.2]
   balance [unary_result]
 
-private theorem binary_matched (tag : Nat) (input : Tree) (output : Nat) (values : Fin 4 → Nat)
+private theoremₛ binary_matched (tag input output) (values : Fin 4 → Nat)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
     (hHead : row input output = nodeValue 0
       [nodeValue tag [values 0, values 1] , nodeValue tag [values 2, values 3]])
-    (hBad : (run input).map treeValue ≠ some output)
-    (ih : ∀ child out, sizeOf child < sizeOf input → (run child).map treeValue ≠ some out →
-      Rejection rules (row child out)) :
+    (hBad ih) :
     ∃ premise, premise ∈ (binaryRule tag).premises ∧ Rejection rules (premise.eval values) := by
   classical
   have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
@@ -74,7 +72,7 @@ private theorem binary_matched (tag : Nat) (input : Tree) (output : Nat) (values
     rw [← hLeft]
     exact ih left _ (by simp; omega) hRunLeft
 
-private theorem atom_matched (tag : Nat) (input : Tree) (output : Nat) (values : Fin 1 → Nat)
+private theoremₛ atom_matched (tag input output) (values : Fin 1 → Nat)
     (hTag : tag = 2 ∨ tag = 3 ∨ tag = 11)
     (hHead : row input output = (atomRule tag).head.eval values) :
     (run input).map treeValue = some output := by
@@ -97,7 +95,7 @@ private theorem atom_matched (tag : Nat) (input : Tree) (output : Nat) (values :
     rcases hTag with rfl | rfl | rfl
     all_goals exact congrArg some hOut
 
-theorem run_reject (input : Tree) (output : Nat) (hBad : (run input).map treeValue ≠ some output) :
+theoremₛ run_reject (input output hBad) :
     Rejection rules (row input output) := by
   refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
@@ -141,7 +139,7 @@ open ObjectHorn
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (input output : Tree) (h : run input = some output) :
@@ -150,16 +148,13 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
   exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [treeValue input, treeValue output]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
 
-theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (input : Tree) (output : Nat) (h : (run input).map treeValue ≠ some output) :
+theoremₛ negative .. (C) (A : ArithmeticSupport T)
+    (input) (output : Nat) (h : (run input).map treeValue ≠ some output) :
     Derives T [] (¬ₘ condition (numₘ(treeValue input)) (numₘ(output) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [treeValue input, output]))
     (ObjectHorn.negative C A (run_reject input output h))
 
-theorem positive_at_tree {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (input output : Tree) (h : run input = some output) :
+theoremₛ positive_at_tree .. (C S hPower hInfinity input output h) :
     Derives T [] (condition (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
   ObjectHorn.transport rules (node_congr 0
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input))

@@ -13,7 +13,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega ω)
+theoremₛ cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega ω)
     (hA : M.CardinalLessOrEqual I A ω) (hn : ∃ a, M.mem a A)
     (hd : ∀ a b, M.mem a A → M.mem b A → ∃ c, M.mem c A ∧ M.MemberSubset a c ∧ M.MemberSubset b c)
     (hU : M.IsUnionOf U A) : ∃ F, M.IsSetFunctionFromTo I F ω A ∧ Cc_increasing_d I F ∧ Cc_union_d I F U := by
@@ -48,11 +48,8 @@ theorem cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega ω)
   · rintro ⟨i, b, hib, hxb⟩
     exact (hU x).mpr ⟨b, hF.output_mem_of_pairMember hib, hxb⟩
 
-theorem cc_club_directed_l (hZFC : M.Models ZFC) {ω X C A U} (hω : M.IsOmega ω)
-    (hC : Cc_club_d I ω X C) (hAC : M.MemberSubset A C) (hA : M.CardinalLessOrEqual I A ω)
-    (hn : ∃ a, M.mem a A)
-    (hd : ∀ a b, M.mem a A → M.mem b A → ∃ c, M.mem c A ∧ M.MemberSubset a c ∧ M.MemberSubset b c)
-    (hU : M.IsUnionOf U A) : M.mem U C := by
+theoremₛ cc_club_directed_l (hZFC) {ω X C A U} (hω)
+    (hC : Cc_club_d I ω X C) (hAC : M.MemberSubset A C) (hA hn hd hU) : M.mem U C := by
   obtain_dep ⟨F, hF, hm, hu⟩ := cc_directed_chain_l I hZFC hω hA hn hd hU
   balance [hC.closed, hF.mono_target_l]
 

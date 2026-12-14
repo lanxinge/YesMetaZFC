@@ -16,23 +16,23 @@ local notation "I" => kp_pair_l K
 local notation "W[" K₀ "," h "," R₀ "]" => smdl_structure_l (kp_pair_l K₀) (R := R₀)
   (And.left (And.right (And.left h)))
 
-private theorem cl_tuple_source_l (K₀ : M.Models KP) {C c R : M.Domain}
+private theoremₛ cl_tuple_source_l (K₀ : M.Models KP) {C c R : M.Domain}
     (src : Smem_d (kp_pair_l K₀) c C R) (tr : M.TransitiveSet C) {n : Nat}
     {v : Fin (n+1) → (W[K₀,src,R]).Domain} {p : (W[K₀,src,R]).Domain}
     (h : Rt_tuple_d (M := M) (fun i => (v i).val) p.val) : Rt_tuple_d (M := W[K₀,src,R]) v p :=
   (cl_tuple_image_l K₀.1 (smem_ext_l (kp_pair_l K₀) src.1 src.2 tr K₀.1)
     Subtype.val (fun _ _ h => Subtype.ext h) (smem_full_l (kp_pair_l K₀) src tr)).mpr h
 
-private theorem cl_limit_record_source_l (K₀ : M.Models KP) {C c R : M.Domain}
-    (src : Smem_d (kp_pair_l K₀) c C R) (tr : M.TransitiveSet C) (k : (W[K₀,src,R]).Models KP)
+private theoremₛ cl_limit_record_source_l (K₀) {C c R : M.Domain}
+    (src tr) (k : (W[K₀,src,R]).Models KP)
     {ω z δ a p : (W[K₀,src,R]).Domain} {v : Fin 19 → (W[K₀,src,R]).Domain}
     (h : Cl_limit_record_d (M := M) ω.val z.val δ.val a.val p.val (fun i => (v i).val)) :
     Cl_limit_record_d (M := W[K₀,src,R]) ω z δ a p v :=
   (cl_limit_record_image_l K₀ k Subtype.val (fun _ _ h => Subtype.ext h) (smem_full_l (kp_pair_l K₀) src tr)).mpr h
 
 /-- 实际档案、行、理想、计数图一旦属于同一传递模型，就满足该模型内部的原行表公式。 -/
-theorem cl_countable_rows_source_l {C c R : M.Domain}
-    (src : Smem_d I c C R) (tr : M.TransitiveSet C) (k : (W[K,src,R]).Models KP) {ω z δ a E F N J X g : (W[K,src,R]).Domain} {Ω : M.Domain}
+theoremₛ cl_countable_rows_source_l {C c R : M.Domain}
+    (src : Smem_d I c C R) (tr) (k : (W[K,src,R]).Models KP) {ω z δ a E F N J X g : (W[K,src,R]).Domain} {Ω : M.Domain}
     (h : Cl_row_core_d CM ω.val Ω z.val δ.val a.val E.val F.val N.val J.val X.val)
     (count : M.IsSetInjectionFromTo I g.val X.val ω.val) :
     Cl_countable_rows_native_d k ω z δ a E F N J X := by
@@ -109,12 +109,12 @@ theorem cl_countable_rows_source_l {C c R : M.Domain}
 
 /-- 只要实数进入工作模型，实际初始行表及其计数图就全部进入该模型。
     返回原坐标的逐项归属、内部原行表公式，以及数据包在该模型中的遗传可数证书。 -/
-theorem cl_initial_table_decode_l {ω Ω z δ a E F N J X g p f₀ f₁ b D T G C c R : M.Domain}
+theoremₛ cl_initial_table_decode_l {ω Ω z δ a E F N J X g p f₀ f₁ b D T G C c R}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (tag : Rt_tuple_d (fun i : Fin 10 => [ω,z,δ,a,E,F,N,J,X,g].get i) p)
     (rows : Cl_row_core_d CM ω Ω z δ a E F N J X) (inj : M.IsSetInjectionFromTo I g X ω)
     (index : Kc_index_d I ω f₀ f₁) (iso : Kc_iso_d ω z f₀ f₁ b D T G p)
-    (src : Smem_d I c C R) (tr : M.TransitiveSet C)
+    (src : Smem_d I c C R) (tr)
     (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
     (wC : M.mem ω C) (nw : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wC⟩) (bC : M.mem b C) :
@@ -134,13 +134,12 @@ theorem cl_initial_table_decode_l {ω Ω z δ a E F N J X g p f₀ f₁ b D T G 
     rows inj⟩
 
 /-- 任一含实码的实际条件恢复同一张可数行表，并在内部证明表的高度低于自身的高度。 -/
-theorem Cl_limit_row_table_d.decode_condition_l
-    {ω Ω z δ a E F N J X g d f₀ f₁ b D T G q : M.Domain}
+theoremₛ Cl_limit_row_table_d.decode_condition_l
+    {ω Ω z δ a E F N J X g d f₀ f₁ b D T G q}
     (rows : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (inj : M.IsSetInjectionFromTo I g X ω)
+    (wf hw zero inj)
     (tag : Rt_tuple_d (fun i : Fin 10 => [ω,z,δ,a,E,F,N,J,X,g].get i) d)
-    (index : Kc_index_d I ω f₀ f₁) (iso : Kc_iso_d ω z f₀ f₁ b D T G d)
+    (index) (iso : Kc_iso_d ω z f₀ f₁ b D T G d)
     (P : Co_pmax_condition_d Z ω Ω z q) (bP : M.mem b P.D) :
     Kh_counted_in_d P.D ω d ∧ (∀ i p, Rd_entry_d i p E → Kh_counted_in_d P.D ω p) ∧
     ∃ own : ∀ i : Fin 10, M.mem ([ω,z,δ,a,E,F,N,J,X,g].get i) P.D,
@@ -180,8 +179,8 @@ theorem Cl_limit_row_table_d.decode_condition_l
   exact ⟨hc,roots,own,(P.height.2 (v 2) oδ).mpr (eq ▸ small),native⟩
 
 /-- 对原下降链一次选码，任一含实码的实际条件内均可解回同一行表。 -/
-theorem cl_descending_initial_in_condition_l {ω Ω z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_descending_initial_in_condition_l {ω Ω z E}
+    (wf hw zero)
     (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :

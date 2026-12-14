@@ -23,11 +23,11 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 include hω rank carrier order generic
 
 /-- 实际秩表把关系拉回扩张内的地面序数序，从而在扩张中坍塌。 -/
-theorem fe_rank_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+theoremₛ fe_rank_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {A q C L : E.Domain} (quot : Fe_quotient_d Z (G := G) e V A q C L) :
+    {A q C L} (quot : Fe_quotient_d Z (G := G) e V A q C L) :
     Wf_rel_d C L ∧ ∃ U f, Fn0_d C U f ∧ Wc_graph_d C L f ∧
       (∀ x, E.mem x U ↔ ∃ a, Rd_entry_d a x f) ∧ E.TransitiveSet U := by
   have limit := regular.isLimitOrdinal
@@ -38,8 +38,7 @@ theorem fe_rank_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I
   exact ⟨wf,wc_collapse_l (ZF.modelsKP hE) (ZF.separates_l hE) wf⟩
 
 /-- 全部构造在真实名字商扩张中实现，输出真正的传递坍塌集合与坍塌图。 -/
-theorem fe_extension_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) (O : Cond_order_d M P R P) :
+theoremₛ fe_extension_collapse_l (above regular strong cofinal) (O : Cond_order_d M P R P) :
     let E := extension_l M Z P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧

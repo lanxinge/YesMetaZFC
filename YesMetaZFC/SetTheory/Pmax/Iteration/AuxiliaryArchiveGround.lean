@@ -24,7 +24,7 @@ set_predicate Il_aux_collapse_d / il_aux_collapse_m (ω θ A P X B R) in M using
     (∀ p q, rd_entry0_sat_l(p,q,R) ↔ p ∈ B ∧ q ∈ B ∧ q ⊆ p)⟫
 
 /-- 原顺序用实际反向包含定义；空条件域外的排除值就是条件集合本身。 -/
-theorem il_aux_collapse_order_l (kp : M.Models KP) {ω θ A P X B R : M.Domain}
+theoremₛ il_aux_collapse_order_l (kp : M.Models KP) {ω θ A P X B R}
     (h : Il_aux_collapse_d ω θ A P X B R) :
     Fseq_space_d (kp_pair_l kp) ω X B ∧ Cond_order_d M B R B ∧
       ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p := by
@@ -39,7 +39,7 @@ theorem il_aux_collapse_order_l (kp : M.Models KP) {ω θ A P X B R : M.Domain}
 
 noncomputable def il_archive_key_depth_m : Nat := 23 + il_bad_query_m.height_l
 
-theorem il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_key_depth_m := by
+theoremₛ il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_key_depth_m := by
   balance [Nat.le_refl]
 
 attribute [irreducible] il_archive_key_depth_m
@@ -53,7 +53,7 @@ noncomputable def Il_ground_frame_d {n} (ω : Fin n) (a : Fin n → M.Domain) (v
 
 set_option maxRecDepth 4096 in
 /-- 原参数决定所需闭性。所有通过规格的见证都能用于同一档案真值比较。 -/
-theorem il_ground_frame_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_ground_frame_exists_l (kp) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (local_rank : Il_local_rank_d (M := M))
     {n} (ω : Fin n) (a : Fin n → M.Domain) (hw : M.IsOmega (a ω)) :
     ∃ v, Il_ground_frame_d ω a v := by
@@ -62,9 +62,9 @@ theorem il_ground_frame_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain_dep ⟨A,trA,inc,tower⟩ := nr_pair_tower_exists_l kp power tr (hw.isOrdinal kp).transitive
     (il_archive_key_depth_m+2)
   have aA i : M.mem (a i) A := inc _ (tr D dA _ (hD _ (List.mem_ofFn.mpr ⟨i,rfl⟩)).2)
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l kp (a ω) (a ω)
+  obtainₛ P, prod := ⟪(a ω) ×ₖ (a ω)⟫
   obtain_dep ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l kp sep local_rank hw A
-  obtain_dep ⟨X,hX⟩ := KP.exists_unionOfTwo kp θ A
+  obtainₛ X, hX := ⟪θ ∪ A⟫
   obtain_dep ⟨B,R,space,_,order⟩ := wfc_order_l kp (X := X) power hw
   let v : Fin 8 → M.Domain := fun i => [A,P,ν,μ,θ,X,B,R].get i
   exact ⟨v,⟨trA,prod,hX,fun p => (space p).trans (exists_congr fun n => and_congr_right fun _ =>
@@ -81,7 +81,7 @@ noncomputable def il_frame_test_m {n} (ω : Fin n) (want : List (Fin 22 × Fin n
   il_archive_test_m (ω.castAdd 3) ((0 : Fin 3).natAdd n) ((2 : Fin 3).natAdd n) ((1 : Fin 3).natAdd n)
     (il_frame_slots_m want)
 
-theorem il_frame_test_closed_l {n} (ω : Fin n) (want : List (Fin 22 × Fin n)) :
+theoremₛ il_frame_test_closed_l .. (ω) (want : List (Fin 22 × Fin n)) :
     (il_frame_test_m ω want).FreeClosed :=
   il_archive_test_closed_l ..
 
@@ -100,7 +100,7 @@ noncomputable def il_bad_ground_m {d n} (ω : Fin n) (want : List (Fin 22 × Fin
       some_check_forces_m (il_frame_test_m ω want) (il_frame_values_m b v) (v 6) (v 7) (v 6)
 
 set_option maxRecDepth 4096 in
-theorem il_bad_ground_closed_l {d n} (ω : Fin n) (want : List (Fin 22 × Fin n)) (a : Fin n → Term d)
+theoremₛ il_bad_ground_closed_l {d n} (ω want) (a : Fin n → Term d)
     (closed : ∀ i, (a i).freeSupport = []) : (il_bad_ground_m ω want a).FreeClosed := by
   have lift i : (rt_lift_m 8 (a i)).freeSupport = [] := by simpa [rt_lift_m] using closed i
   apply (rt_exists_closed_l _).mpr
@@ -120,8 +120,8 @@ theorem il_bad_ground_closed_l {d n} (ω : Fin n) (want : List (Fin 22 × Fin n)
 
 set_option maxRecDepth 4096 in
 /-- 正文精确读作一份预算见证和一个强迫坏档案存在的非零条件。 -/
-theorem il_bad_ground_sat_l (kp : M.Models KP) {d n} (ρ : Env M d)
-    (ω : Fin n) (want : List (Fin 22 × Fin n)) (a : Fin n → Term d) :
+theoremₛ il_bad_ground_sat_l (kp) {d n} (ρ : Env M d)
+    (ω want a) :
     Formula.satisfies ρ (il_bad_ground_m ω want a) ↔ ∃ v : Fin 8 → M.Domain,
       Il_ground_frame_d ω (fun i => (a i).eval ρ) v ∧
       Some_check_forces_d (v 6) (v 7) (v 6) (il_frame_test_m ω want)
@@ -163,22 +163,22 @@ variable {M N : Structure.{u}}
 
 /-- 固定槽位的原参数通过实际泛型编号选取。完整档案的双向转移使用
     同一次辅助强迫、同一公共秩域及同一旧词空间。 -/
-theorem il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
+theoremₛ il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
     (sep : Sep_schema_d M) (sepN : Sep_schema_d N)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (powerN : ∀ A, ∃ P, N.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) H ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) H ν A)
     (wf : _root_.WellFounded M.mem) (wn : _root_.WellFounded N.mem) (j : M.Domain → N.Domain)
     (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    {ω θ A X B R : M.Domain} {U V : Nat → M.Domain} (hw : M.IsOmega ω)
+    {ω θ A X B R} {U V} (hw : M.IsOmega ω)
     (oθ : M.IsOrdinal θ) (trA : M.TransitiveSet A)
     (θX : M.MemberSubset θ X) (aX : M.MemberSubset A X) (inh : ∃ x, M.mem x X)
-    (grid : Nr_grid_d ω U V) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω U V) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (U n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (U n) → KPair_d M r t p → M.mem r A)
     (space : Fseq_space_d (kp_pair_l kp) ω X B) (O : Cond_order_d M B R B)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {G : N.Domain → Prop} (g : Generic_d N (j B) (j R) (j B) G) :
+    {G} (g : Generic_d N (j B) (j R) (j B) G) :
     let E := ext_structure_l (il_weak_names_l kp wf B) (G ∘ j)
     let F := ext_structure_l (il_weak_names_l kn wn (j B)) G
     ∃ (e : M.Domain → E.Domain) (k : E.Domain → F.Domain)
@@ -199,7 +199,7 @@ theorem il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
   have extE := ext_extensional_l W (G ∘ j)
   have extF := ext_extensional_l Z G
   have empty {T : Structure.{u}} (ht : T.Models KP) (P : T.Domain) : ∃ t, Name_d T P t := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty ht
+    obtainₛ z, hz := ⟪∅[T]⟫
     exact ⟨z,name_empty_l T (KP.exists_pair ht) P z hz⟩
   have small := g.ground_pull_l kp kn.1 j ji jf
   have on := image_cond_order_l kp kn.1 j ji jf O
@@ -224,8 +224,8 @@ theorem il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
   obtain_dep ⟨z,emptyZ,zw⟩ := hw.1.1
   obtain_dep ⟨one,zOne,ow⟩ := hw.1.2 z zw
   have zo : e z ≠ e one := ei.ne (fun h => emptyZ z (h.symm ▸ zOne.predecessor_mem))
-  obtain_dep ⟨P,prodA⟩ := KP.kprod_exists_l kp A ω
-  obtain ⟨Q,prodω⟩ := KP.kprod_exists_l kp ω ω
+  obtainₛ P, prodA := ⟪A ×ₖ ω⟫
+  obtainₛ Q, prodω := ⟪ω ×ₖ ω⟫
   have keysE n (nd : n ≤ d) t p r (tw : E.mem t (e ω)) (hp : E.mem p (e (U n)))
       (cr : KPair_d E r t p) : E.mem r (e A) := by
     obtain ⟨a,aw,rfl⟩ := (ef ω t).mp tw
@@ -288,7 +288,7 @@ variable {M N : Structure.{u}}
 
 /-- 在同一个外层泛型内比较地面见证与完整档案。
     正向只要求该泛型接受见证的公共加强，反向在该滤子内找回地面条件。 -/
-theorem il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
+theoremₛ il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
     (sep : Sep_schema_d M) (sepN : Sep_schema_d N)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (powerN : ∀ A, ∃ P, N.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) H ν A ∧
@@ -297,15 +297,15 @@ theorem il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
     (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
     {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) (a : Fin n → M.Domain)
     (ha : ∀ q ∈ want, M.mem (a q.2) (a A))
-    {X B R : M.Domain} {U V : Nat → M.Domain}
+    {X B R} {U V}
     (hw : M.IsOmega (a ω)) (oθ : M.IsOrdinal (a θ)) (trA : M.TransitiveSet (a A))
     (θX : M.MemberSubset (a θ) X) (aX : M.MemberSubset (a A) X) (inh : ∃ x, M.mem x X)
-    (grid : Nr_grid_d (a ω) U V) (pU : a P = U 1) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
+    (grid : Nr_grid_d (a ω) U V) (pU : a P = U 1) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (U n) (a A))
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t (a ω) → M.mem p (U n) → KPair_d M r t p → M.mem r (a A))
     (space : Fseq_space_d (kp_pair_l kp) (a ω) X B) (O : Cond_order_d M B R B)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {G : N.Domain → Prop} (g : Generic_d N (j B) (j R) (j B) G) :
+    {G} (g : Generic_d N (j B) (j R) (j B) G) :
     let W := il_weak_names_l kn wn (j B)
     let F := ext_structure_l W G
     ∃ (f : M.Domain → F.Domain) (pair : ∀ x y, ∃ p, Pair_d F p x y) (I J h D S c : F.Domain),
@@ -321,7 +321,7 @@ theorem il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
   let wanted : List (Fin 22 × {x : M.Domain // M.mem x (a A)}) :=
     want.attach.map (fun q => (q.val.1,⟨a q.val.2,ha q.val q.property⟩))
   have empty : ∃ t, Name_d M B t := by
-    obtain_dep ⟨s,hs⟩ := KP.exists_empty kp
+    obtainₛ s, hs := ⟪∅[M]⟫
     exact ⟨s,name_empty_l M (KP.exists_pair kp) B s hs⟩
   have small := g.ground_pull_l kp kn.1 j ji jf
   have check := il_ground_archive_generic_l kp sep wf O empty ω P θ A want a hw small e emap
@@ -335,13 +335,9 @@ theorem il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
 
 /-- 每一份通过地面公式的框架都在同一个真实外层扩张中给出三层秩、
     两份实际数字副本及地面强迫与实际坏历史档案之间的双向比较。 -/
-theorem il_aux_ground_budget_l (kp : M.Models KP) (zc : N.Models ZFC)
-    (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
-    (enum : ∀ A, ∃ ν H, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) H ν A ∧
-      M.IsSetSurjectiveOnto (kp_pair_l kp) H ν A)
-    (wf : _root_.WellFounded M.mem) (wn : _root_.WellFounded N.mem) (j : M.Domain → N.Domain)
-    (ji : Function.Injective j) (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    {n} (ω : Fin n) (want : List (Fin 22 × Fin n)) (a : Fin n → M.Domain) (hw : M.IsOmega (a ω))
+theoremₛ il_aux_ground_budget_l (kp) (zc : N.Models ZFC)
+    (sep power enum wf wn j ji jf)
+    .. (ω want a hw)
     (s : Fin 8 → M.Domain) (frame : Il_ground_frame_d ω a s) :
     let A := s 0
     let P := s 1
@@ -409,7 +405,7 @@ theorem il_aux_ground_budget_l (kp : M.Models KP) (zc : N.Models ZFC)
     (vω.symm ▸ space) O order g
   obtain_dep ⟨f,pair,E,S,e,D,T,k,fmap,hwF,ew,copy,dw,ref,eq⟩ := h
   have empty : ∃ s, Name_d N (j B) s := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kn
+    obtainₛ z, hz := ⟪∅[N]⟫
     exact ⟨z,by balance [name_empty_l, KP.exists_pair, j]⟩
   have zfc := val_extension_zfc_l (image_cond_order_l kp kn.1 j ji jf O) zc wn empty g
   let ZF' := ZFC.models_zf_l zfc

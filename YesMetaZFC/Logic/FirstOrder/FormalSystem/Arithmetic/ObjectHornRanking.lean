@@ -42,7 +42,7 @@ noncomputable def below {n : Nat} : Expr n → Expr n → Bool
   | .var index, .succ body => decide (index ∈ body.variables)
   | _, _ => false
 
-theorem below_sound {n : Nat} {child parent : Expr n} (h : below child parent = true) :
+theoremₛ below_sound {n : Nat} {child parent : Expr n} (h : below child parent = true) :
     ObjectSyntaxReflection.Below child parent := by
   cases child <;> cases parent <;> simp only [below, Bool.false_eq_true] at h
   rename_i index body
@@ -67,14 +67,14 @@ noncomputable def checkShapes (plan : Plan) (rules : List Rule) : Bool :=
   rules.all fun rule => decide (WellFormed plan rule.head) &&
     rule.premises.all fun premise => decide (WellFormed plan premise)
 
-theorem checkShapes_sound (plan : Plan) (rules : List Rule) (h : checkShapes plan rules = true) : Shapes plan rules := by
+theoremₛ checkShapes_sound (plan : Plan) (rules : List Rule) (h : checkShapes plan rules = true) : Shapes plan rules := by
   simpa only [checkShapes, Shapes, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using h
 
 noncomputable def check (plan : Plan) (rules : List Rule) : Bool :=
   rules.all fun rule => decide (WellFormed plan rule.head) &&
     rule.premises.all fun premise => decide (WellFormed plan premise ∧ Earlier plan premise rule.head)
 
-theorem check_sound (plan : Plan) (rules : List Rule) (h : check plan rules = true) : Valid plan rules := by
+theoremₛ check_sound (plan rules) (h : check plan rules = true) : Valid plan rules := by
   simpa only [check, Valid, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using h
 
 /-- 固定数量的自然数参数全称量化，由原有存在见证块对偶得到。 -/

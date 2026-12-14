@@ -13,7 +13,7 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-theorem numeral_m (c : code_m) (n : Nat) :
+theoremₛ numeral_m (c : code_m) (n : Nat) :
     relation_l c (Numeral.value_l (ℳ := ℳ) n) (Numeral.value_l (eval_l c n)) := by
   induction c generalizing n with
   | zero => rfl
@@ -43,7 +43,7 @@ theorem numeral_m (c : code_m) (n : Nat) :
           Numeral.pair_m hPA (NatPairing.unpair_l n).1 (NatPairing.unpair_l n).2
       · exact hrun _ _
 
-theorem numeral_iff_m (c : code_m) (n : Nat) (y : num_l ℳ) :
+theoremₛ numeral_iff_m (c n) (y : num_l ℳ) :
     relation_l c (Numeral.value_l n) y ↔ Numeral.value_l (eval_l c n) = y := by
   constructor
   · exact fun h => unique_m hPA c (numeral_m hPA c n) h

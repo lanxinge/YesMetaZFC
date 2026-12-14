@@ -10,7 +10,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinalSuccessor
 /-- 同一基数的两个基数后继相等。 -/
-theorem eq {ℳ : Structure.{u}}
+theoremₛ eq {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {first second predecessor : ℳ.Domain} (hFirst : ℳ.IsCardinalSuccessor 𝕀 first predecessor) (hSecond : ℳ.IsCardinalSuccessor 𝕀 second predecessor) :
@@ -31,7 +31,7 @@ private noncomputable def cardinalAboveMembership (𝒞 : Definitional.Project.O
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .conj (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0)) (.mem (.bound 1) (.bound 0))
 /-- 基数上界分离模式的模型语义。 -/
-private theorem satisfies_cardinalAboveMembership_iff
+private theoremₛ satisfies_cardinalAboveMembership_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (candidate : ℳ.Domain) :
     (cardinalAboveMembership 𝒞).denote env candidate ↔
@@ -51,9 +51,8 @@ private noncomputable def alephValueCardinalAt (𝒞 : Definitional.Project.Orde
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isAlephNumber 𝒞 (.bound 2) (.bound 1) (.bound 0))
     (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0))
 /-- Aleph 值基数性归纳模式的模型语义。 -/
-private theorem satisfies_alephValueCardinalAt_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (index : ℳ.Domain) :
+private theoremₛ satisfies_alephValueCardinalAt_iff
+    .. (𝕀 hExt env) (index : ℳ.Domain) :
     (alephValueCardinalAt 𝒞).denote env index ↔
       ∀ value,
         ℳ.IsAlephNumber 𝕀 (env.bound 0) index value →
@@ -70,10 +69,10 @@ private theorem satisfies_alephValueCardinalAt_iff
         ℳ.IsCardinal 𝕀 value)
   rfl
 /-- 引理 3.4(i) 的最小化形式：每个序数都有唯一的基数后继。 -/
-theorem cardinalSuccessor_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {predecessor : ℳ.Domain} (hPredecessor : ℳ.IsOrdinal predecessor) :
+theoremₛ cardinalSuccessor_existsUnique
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {predecessor} (hPredecessor : ℳ.IsOrdinal predecessor) :
     ∃ successor,
       ℳ.IsCardinalSuccessor 𝕀 successor predecessor ∧
         ∀ other,
@@ -83,23 +82,8 @@ theorem cardinalSuccessor_existsUnique
     ⟨firstUpper, hFirstUpperCardinal, hPredecessorFirstUpper⟩
   rcases exists_cardinalAbove hZF 𝕀 hFirstUpperCardinal.1 with
     ⟨bound, hBoundCardinal, hFirstUpperBound⟩
-  let env : Env ℳ 1 := {
-    bound := fun _ => predecessor
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (cardinalAboveMembership 𝒞) env bound with
-    ⟨candidates, hCandidates⟩
-  have hCandidatesSemantic (candidate : ℳ.Domain) :
-      ℳ.mem candidate candidates ↔
-        ℳ.mem candidate bound ∧
-          ℳ.IsCardinal 𝕀 candidate ∧
-            ℳ.mem predecessor candidate := by
-    rw [hCandidates candidate]
-    constructor
-    · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, by balance [Iff.mp, satisfies_cardinalAboveMembership_iff, hZF.1]⟩
-    · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, by balance [Iff.mpr, satisfies_cardinalAboveMembership_iff, hZF.1]⟩
+  obtainₛ candidates, hCandidatesSemantic := ⟪candidate ∈ bound |
+    Definitional.Project.Formula.satisfies_isCardinal_iff(candidate) ∧ predecessor ∈ candidate⟫ using 𝕀
   have hCandidatesSubset : ℳ.MemberSubset candidates bound := by
     intro candidate hCandidate
     exact (hCandidatesSemantic candidate).mp hCandidate |>.1
@@ -142,9 +126,9 @@ theorem cardinalSuccessor_existsUnique
   exact ⟨successor, hSuccessor, fun other hOther =>
     Structure.IsCardinalSuccessor.eq hOther hSuccessor⟩
 /-- Aleph 后继运算在任意输入上全定义且单值。 -/
-theorem alephSuccessorOperation_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (previous : ℳ.Domain) :
+theoremₛ alephSuccessorOperation_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀) (previous : ℳ.Domain) :
     ∃ output,
       ℳ.IsAlephSuccessorOperation 𝕀 previous output ∧
         ∀ other,
@@ -158,8 +142,7 @@ theorem alephSuccessorOperation_existsUnique
     rcases hOther with hOther | hOther
     · balance [hUnique, hOther.2]
     · exact False.elim <| hOther.1 hPrevious
-  · rcases KP.exists_empty (ZF.modelsKP hZF) with
-      ⟨output, hOutput⟩
+  · obtainₛ output, hOutput := ⟪∅[ℳ]⟫
     refine ⟨output, Or.inr ⟨hPrevious, hOutput⟩, ?_⟩
     intro other hOther
     rcases hOther with hOther | hOther
@@ -168,17 +151,17 @@ theorem alephSuccessorOperation_existsUnique
       intro value
       balance [iff_of_false, hOther.2, hOutput]
 /-- Aleph 的零、后继、极限递归步在所有超限序列上全定义且单值。 -/
-theorem alephStep_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω : ℳ.Domain) :
+theoremₛ alephStep_isClassFunctionOnTransfiniteSequences
+    .. (hZF)
+    {𝒞} (𝕀) (ω : ℳ.Domain) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsAlephStep 𝕀 ω) := by
   exact zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     hZF 𝕀 (fun initial => initial = ω) (ℳ.IsAlephSuccessorOperation 𝕀)
     ⟨ω, rfl, fun other hOther => hOther⟩ (alephSuccessorOperation_existsUnique hZF 𝕀)
 /-- Aleph 递归算子的 schema 解释在所有超限序列上全定义且单值。 -/
-theorem alephOperator_isClassFunctionOnTransfiniteSequences
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) :
+theoremₛ alephOperator_isClassFunctionOnTransfiniteSequences
+    .. (hZF)
+    {𝒞} (𝕀 env) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 ((Definitional.Project.BinarySchema.alephOperator 𝒞).denote env) := by
   have hStep :=
     alephStep_isClassFunctionOnTransfiniteSequences
@@ -191,9 +174,9 @@ theorem alephOperator_isClassFunctionOnTransfiniteSequences
   · intro other hOther
     balance [hUnique, Iff.mp, Definitional.Project.BinarySchema.denote_alephOperator_iff, hZF.1]
 /-- Aleph 关系在所有序数指标上全定义且单值。 -/
-theorem aleph_isClassFunctionOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω : ℳ.Domain) :
+theoremₛ aleph_isClassFunctionOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀 ω) :
     ℳ.IsClassFunctionOnOrdinals (fun index value => ℳ.IsAlephNumber 𝕀 ω index value) := by
   let env : Env ℳ 1 := {
     bound := fun _ => ω
@@ -216,19 +199,19 @@ theorem aleph_isClassFunctionOnOrdinals
         𝕀 hZF.1 env index other).mpr
     simpa [env] using hOther
 /-- Aleph 数对每个序数指标存在唯一。 -/
-theorem aleph_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω : ℳ.Domain) {index : ℳ.Domain} (hIndex : ℳ.IsOrdinal index) :
+theoremₛ aleph_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀 ω) {index} (hIndex : ℳ.IsOrdinal index) :
     ∃ value,
       ℳ.IsAlephNumber 𝕀 ω index value ∧
         ∀ other,
           ℳ.IsAlephNumber 𝕀 ω index other →
             other = value := by balance [aleph_isClassFunctionOnOrdinals]
 /-- Aleph 的零步方程：`aleph(0) = ω`。 -/
-theorem aleph_zero_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω zero value : ℳ.Domain} (hZero : ∀ member, ¬ ℳ.mem member zero) :
+theoremₛ aleph_zero_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω zero value} (hZero : ∀ member, ¬ ℳ.mem member zero) :
     ℳ.IsAlephNumber 𝕀 ω zero value ↔
       value = ω := by
   have value_eq {selected : ℳ.Domain} (hSelected :
@@ -258,10 +241,10 @@ theorem aleph_zero_iff
 /--
 Aleph 的后继步方程：后继指标处的值由前一 Aleph 值施行基数后继总化运算得到。
 -/
-theorem aleph_successor_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω predecessor successor value : ℳ.Domain} (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor) :
+theoremₛ aleph_successor_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω predecessor successor value} (hPredecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor) :
     ℳ.IsAlephNumber 𝕀 ω successor value ↔
       ∃ previous,
         ℳ.IsAlephNumber 𝕀 ω predecessor previous ∧
@@ -316,10 +299,10 @@ theorem aleph_successor_iff
     have hSelectedEq : selected = value := by balance [Eq.trans, hValueUnique, (hValueUnique value hValue).symm]
     simpa [hSelectedEq] using hSelected
 /-- Aleph 的极限步方程：极限指标处的值是此前全部 Aleph 值组成之集合的并。 -/
-theorem aleph_limit_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω limit value : ℳ.Domain} (hLimit : ℳ.IsLimitOrdinal limit) :
+theoremₛ aleph_limit_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω limit value} (hLimit : ℳ.IsLimitOrdinal limit) :
     ℳ.IsAlephNumber 𝕀 ω limit value ↔
       ∃ range, (∀ member,
           ℳ.mem member range ↔
@@ -367,26 +350,21 @@ theorem aleph_limit_iff
 若 Aleph 递归的首项 `ω` 是基数，则每个 Aleph 值都是基数。
 后继步使用基数后继的定义，极限步使用引理 3.4(ii)：基数族的并仍是基数。
 -/
-theorem aleph_isCardinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω index value : ℳ.Domain} (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hIndex : ℳ.IsOrdinal index) (hValue : ℳ.IsAlephNumber 𝕀 ω index value) :
+theoremₛ aleph_isCardinal
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω index value} (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hIndex) (hValue : ℳ.IsAlephNumber 𝕀 ω index value) :
     ℳ.IsCardinal 𝕀 value := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => ω
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∀ selected,
       ℳ.IsAlephNumber 𝕀 ω current selected →
         ℳ.IsCardinal 𝕀 selected
   have hProperty : property index := by
     refine_balance [Structure.IsOrdinal.induction]
-    · rcases separation_exists_d hZF (alephValueCardinalAt 𝒞).neg env index with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
-      exact and_congr_right fun _ => not_congr (satisfies_alephValueCardinalAt_iff 𝕀 hZF.1 env current)
+    · obtainₛ D, hD := ⟪x ∈ index |
+        ¬ ∀ y, Definitional.Project.Formula.satisfies_isAlephNumber_iff(ω, x, y) →
+          Definitional.Project.Formula.satisfies_isCardinal_iff(y)⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro current hCurrent hPrevious selected hSelected
       rcases Structure.IsOrdinal.classify hZF.1 hCurrent with
         hZero | hSuccessor | hLimit
@@ -418,11 +396,10 @@ theorem aleph_isCardinal
 /--
 在基数首项假设下，Aleph 的后继步就是通常的基数后继，而非总化定义的域外分支。
 -/
-theorem aleph_successor_cardinal_iff
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω predecessor successor value : ℳ.Domain} (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hPredecessor : ℳ.IsOrdinal predecessor)
-    (hSuccessor : ℳ.SuccessorOf successor predecessor) :
+theoremₛ aleph_successor_cardinal_iff
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω predecessor successor value} (hωCardinal hPredecessor hSuccessor) :
     ℳ.IsAlephNumber 𝕀 ω successor value ↔
       ∃ previous,
         ℳ.IsAlephNumber 𝕀 ω predecessor previous ∧
@@ -444,10 +421,10 @@ theorem aleph_successor_cardinal_iff
           hPredecessor hPrevious).1,
           hSuccessorCardinal⟩⟩
 /-- 在基数首项假设下，Aleph 枚举在序数指标上严格递增。 -/
-theorem aleph_isIncreasingOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω : ℳ.Domain} (hωCardinal : ℳ.IsCardinal 𝕀 ω) :
+theoremₛ aleph_isIncreasingOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω} (hωCardinal) :
     ℳ.IsIncreasingOnOrdinals (fun index value =>
         ℳ.IsAlephNumber 𝕀 ω index value) := by
   let env : Env ℳ 1 := {
@@ -519,18 +496,18 @@ theorem aleph_isIncreasingOnOrdinals
   rw [hRelation] at hIncreasing
   exact hIncreasing
 /-- Aleph 枚举在非零极限指标处连续。 -/
-theorem aleph_isContinuousOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (ω : ℳ.Domain) :
+theoremₛ aleph_isContinuousOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀 ω) :
     ℳ.IsContinuousOnOrdinals (fun index value =>
         ℳ.IsAlephNumber 𝕀 ω index value) := by
   intro limit value hData
   exact (aleph_limit_iff hZF 𝕀 hData.1).mp hData.2
 /-- 在基数首项假设下，Aleph 关系是序数类上的正规函数。 -/
-theorem aleph_isNormalOrdinalFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω : ℳ.Domain} (hωCardinal : ℳ.IsCardinal 𝕀 ω) :
+theoremₛ aleph_isNormalOrdinalFunction
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω} (hωCardinal) :
     ℳ.IsNormalOrdinalFunction (fun index value =>
         ℳ.IsAlephNumber 𝕀 ω index value) :=
   ⟨⟨aleph_isClassFunctionOnOrdinals hZF 𝕀 ω,
@@ -540,14 +517,13 @@ theorem aleph_isNormalOrdinalFunction
     aleph_isIncreasingOnOrdinals hZF 𝕀 hωCardinal,
     aleph_isContinuousOnOrdinals hZF 𝕀 ω⟩
 /-- 在基数首项假设下，每个 Aleph 值都是不小于首项的无限基数。 -/
-theorem aleph_isInfiniteCardinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω index value : ℳ.Domain} (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hIndex : ℳ.IsOrdinal index) (hValue : ℳ.IsAlephNumber 𝕀 ω index value) :
+theoremₛ aleph_isInfiniteCardinal
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω index value} (hωCardinal hIndex hValue) :
     ℳ.IsInfiniteCardinal 𝕀 ω value := by
   refine ⟨by balance [aleph_isCardinal] , ?_⟩
-  rcases KP.exists_empty (ZF.modelsKP hZF) with
-    ⟨zero, hZero⟩
+  obtainₛ zero, hZero := ⟪∅[ℳ]⟫
   have hZeroOrdinal : ℳ.IsOrdinal zero :=
     Structure.IsOrdinal.of_no_members hZero
   have hZeroValue : ℳ.IsAlephNumber 𝕀 ω zero ω := (aleph_zero_iff hZF 𝕀 hZero).mpr rfl

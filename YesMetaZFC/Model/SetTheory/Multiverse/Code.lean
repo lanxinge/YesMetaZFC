@@ -77,7 +77,7 @@ noncomputable def ill_founded_d (ω : H.Domain) : Prop :=
       H.PairMember I y x M.rel
 
 /-- 自然数中的下降链本身就是全隶属关系的下降链，此方向不需要可数性。 -/
-theorem ill_founded_of_omega_l {ω : H.Domain} (h : M.ill_omega_d ω) : M.ill_founded_d ω := by
+theoremₛ ill_founded_of_omega_l {ω} (h : M.ill_omega_d ω) : M.ill_founded_d ω := by
   obtain_dep ⟨_, _, f, hf, _, descend⟩ := h
   exact ⟨f, hf, descend⟩
 

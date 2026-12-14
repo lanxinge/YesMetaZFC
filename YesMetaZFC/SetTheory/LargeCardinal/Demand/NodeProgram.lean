@@ -20,7 +20,7 @@ set_predicate Td_node_program_d / td_node_program0_m (ω e l i j z) bound in M
     (sc_sat_formula_l(ω,c,z,f) ↔ ∃ a b, a ∈ X ∧ b ∈ X ∧
       Td_groups_d(ω,e,l,f,a,b) ∧ Tg_node_d(k,S,s,a,b)))⟫
 
-theorem td_node_program0_closed_l : td_node_program0_m.FreeClosed := td_node_program0_m_freeClosed
+theoremₛ td_node_program0_closed_l : td_node_program0_m.FreeClosed := td_node_program0_m_freeClosed
 
 noncomputable def Td_node_code_d (n i j z p s k : M.Domain) : Prop :=
   ∃ C a b, KPair_d M p z C ∧ KPair_d M a s s ∧ KPair_d M b k k ∧
@@ -30,27 +30,14 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 编译原两组程序，其全部自由参数均为原生自然数。 -/
-theorem td_node_program_l {ω e l b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ td_node_program_l {ω e l b} (hw : M.IsOmega ω)
     (hl : M.mem l ω) (hb : M.mem b ω) (he : M.mem e l) (lb : M.MemberSubset l b)
     (σ : Fin 2 → M.Domain) (hs : ∀ i, M.mem (σ i) b) :
     ∃ z, Td_node_program_d I ω e l (σ 0) (σ 1) z := by
-  let ρ : Env M 2 := ⟨Fin.cases e (fun _ => ω),fun _ => ω⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
-    ⌜(Descriptive.gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
-    ¬ ⌜(Descriptive.gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  obtain_dep ⟨O,hO⟩ := ZF.separation_exists_d hZF ψ ρ l
-  obtain_dep ⟨E,hE⟩ := ZF.separation_exists_d hZF φ ρ l
-  have od x : ψ.denote ρ x ↔ x ≠ e ∧ ¬ Descriptive.Gm_even_d I ω x := by
-    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Descriptive.gm_even_sat_l I hZF.1]
-    rfl
-  have ev x : φ.denote ρ x ↔ x ≠ e ∧ Descriptive.Gm_even_d I ω x := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Descriptive.gm_even_sat_l I hZF.1]
-    rfl
-  have odd x := (hO x).trans (and_congr_right fun _ => od x)
-  have even x := (hE x).trans (and_congr_right fun _ => ev x)
+  obtainₛ O, hO := ⟪x ∈ l | x ≠ e ∧ ¬ Descriptive.Gm_even_d(ω, x)⟫ using I
+  obtainₛ E, hE := ⟪x ∈ l | x ≠ e ∧ Descriptive.Gm_even_d(ω, x)⟫ using I
+  have odd x := hO x
+  have even x := hE x
   obtain_dep ⟨a,m,G,u,form,read⟩ := td_node_build_l hZF (A := O) (B := E) hw hl hb he lb σ hs
   obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hw form
   refine ⟨z,sc_num_natural_l I hZF hw code,fun c X R f S s k model trans fn root real len => ?_⟩
@@ -75,8 +62,8 @@ theorem td_node_program_l {ω e l b : M.Domain} (hw : M.IsOmega ω)
           fun ⟨a,b⟩ => ⟨(groups g h |>.mpr a).1,(groups g h |>.mpr a).2,b⟩⟩))
 
 /-- 名字列的实际成员来自完整查询池，故不额外假设列长度或名字域。 -/
-theorem Td_node_program_d.query_l {ω e l i j z n U D p s k : M.Domain}
-    (hw : M.IsOmega ω) (hl : M.mem l n) (he : M.mem e l)
+theoremₛ Td_node_program_d.query_l {ω e l i j z n U D p s k}
+    (hw) (hl : M.mem l n) (he)
     (program : Td_node_program_d I ω e l i j z)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D)
     (code : Td_node_code_d n i j z p s k) : Td_node_query_d I ω e n l U D s k p := by
@@ -113,9 +100,8 @@ theorem Td_node_program_d.query_l {ω e l i j z n U D p s k : M.Domain}
       fun ⟨_,a,b⟩ => ⟨(groups g h).mpr b,a⟩⟩)
 
 /-- 同一次编译返回完整语义和可运输列；所有参数都有实际构造。 -/
-theorem td_node_query_program_l {ω e n l U D s k : M.Domain} (hw : M.IsOmega ω)
-    (hn : M.mem n ω) (hl : M.mem l n) (he : M.mem e l)
-    (pool : Tt_pool_d I ω n U D) (hs : M.mem s U) (hk : M.mem k U) :
+theoremₛ td_node_query_program_l {ω e n l U D s k} (hw)
+    (hn : M.mem n ω) (hl : M.mem l n) (he pool) (hs : M.mem s U) (hk : M.mem k U) :
     ∃ i j z p, M.mem i ω ∧ M.mem j ω ∧ Td_node_program_d I ω e l i j z ∧
       Td_node_code_d n i j z p s k ∧ Td_node_query_d I ω e n l U D s k p := by
   obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hw hn 2

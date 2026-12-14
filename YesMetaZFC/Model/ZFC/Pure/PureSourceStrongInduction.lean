@@ -14,7 +14,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem strong_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ strong_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {parameters : SetContext} (body : SetOpenFormula (.set :: parameters))
     (args : Values 𝒩.Carrier parameters)
     (hAgreement : ∀ input, mem 𝒩 input (w 𝒩) →

@@ -7,14 +7,14 @@ set_option autoImplicit false
 
 noncomputable def context (free : SetContext) : Tree := leaf free.length
 
-@[simp] theorem context_roundtrip (free : SetContext) : SyntaxDecode.context (context free) = some free := by
+@[simp] theoremₛ context_roundtrip (free : SetContext) : SyntaxDecode.context (context free) = some free := by
   have h : List.replicate free.length SetSort.set = free := by
     induction free with
     | nil => rfl
     | cons sort tail ih => cases sort; simp only [List.length_cons, List.replicate_succ, ih]
   simp [context, SyntaxDecode.context, scalar, leaf, h]
 
-@[simp] theorem variable_roundtrip {free : SetContext} (entry : Variable free SetSort.set) :
+@[simp] theoremₛ variable_roundtrip {free : SetContext} (entry : Variable free SetSort.set) :
     SyntaxDecode.decodeVariable free entry.index = some entry := by
   induction free with
   | nil => cases entry
@@ -36,11 +36,11 @@ noncomputable def argumentsList {bound free sorts : SetContext} : Arguments sign
   | .cons head tail => term head :: argumentsList tail
 end
 
-@[simp] theorem term_bvar {bound free : SetContext} {sort : SetSort} (entry : Variable bound sort) :
+@[simp] theoremₛ term_bvar {bound free : SetContext} {sort : SetSort} (entry : Variable bound sort) :
     term (.bvar entry : Term signature bound free sort) = .node 0 [leaf entry.index] := rfl
-@[simp] theorem term_fvar {bound free : SetContext} {sort : SetSort} (entry : Variable free sort) :
+@[simp] theoremₛ term_fvar {bound free : SetContext} {sort : SetSort} (entry : Variable free sort) :
     term (.fvar entry : Term signature bound free sort) = .node 1 [leaf entry.index] := rfl
-@[simp] theorem term_app {bound free : SetContext} (symbol : FunctionSymbol)
+@[simp] theoremₛ term_app {bound free : SetContext} (symbol : FunctionSymbol)
     (args : Arguments signature bound free (signature.funcDomain symbol)) :
     term (.app symbol args) = .node 2 (leaf symbol.ctorIdx :: argumentsList args) := rfl
 
@@ -48,13 +48,13 @@ noncomputable def arguments {bound free sorts : SetContext} (args : Arguments si
   .node 0 (argumentsList args)
 
 /-- 顺序读取一项后，只需在读出的值上继续验证剩余字段。 -/
-theorem read_m {α β : Type} {o : Option α} {a : α} {k : α → Option β} {b : β}
+theoremₛ read_m {α β : Type} {o : Option α} {a : α} {k : α → Option β} {b : β}
     (h : o = some a) (next : k a = some b) : o.bind k = some b := by
   cases h
   exact next
 
 mutual
-@[simp] theorem term_roundtrip {bound free : SetContext} : (input : SetTerm bound free) →
+@[simp] theoremₛ term_roundtrip {bound free} : (input : SetTerm bound free) →
     SyntaxDecode.term bound free (term input) = some input
   | .bvar entry => by
       rw [term_bvar]
@@ -69,7 +69,7 @@ mutual
 termination_by input => sizeOf (term input)
 decreasing_by rw [term_app]; simp_wf; omega
 
-@[simp] theorem argumentsList_roundtrip {bound free : SetContext} :
+@[simp] theoremₛ argumentsList_roundtrip {bound free : SetContext} :
     {sorts : SetContext} → (args : Arguments signature bound free sorts) →
     SyntaxDecode.argumentsList bound free sorts (argumentsList args) = some args
   | [] , .nil => rfl
@@ -80,7 +80,7 @@ termination_by _ args => sizeOf (argumentsList args)
 decreasing_by all_goals simp only [argumentsList]; all_goals simp_wf; all_goals omega
 end
 
-@[simp] theorem arguments_roundtrip {bound free sorts : SetContext} (args : Arguments signature bound free sorts) :
+@[simp] theoremₛ arguments_roundtrip {bound free sorts : SetContext} (args : Arguments signature bound free sorts) :
     SyntaxDecode.arguments bound free sorts (arguments args) = some args := by
   simp [arguments, SyntaxDecode.arguments]
 
@@ -97,7 +97,7 @@ noncomputable def formula {bound free : SetContext} : SetFormula bound free → 
   | .forallE _ body => .node 9 [formula body]
   | .existsE _ body => .node 10 [formula body]
 
-@[simp] theorem formula_roundtrip {bound free : SetContext} (input : SetFormula bound free) :
+@[simp] theoremₛ formula_roundtrip {bound free} (input : SetFormula bound free) :
     SyntaxDecode.formula bound free (formula input) = some input := by
   induction input with
   | falsum | truth => rw [formula, leaf]; rfl
@@ -125,7 +125,7 @@ noncomputable def substitutionArguments {bound free : SetContext} : (source : Se
   | [] , _ => .nil
   | .set :: tail, subst => .cons (subst .here) (substitutionArguments tail (fun entry => subst (.there entry)))
 
-@[simp] theorem substitution_roundtrip {bound free : SetContext} (source : SetContext)
+@[simp] theoremₛ substitution_roundtrip {bound free : SetContext} (source : SetContext)
     (subst : VariableSubstitution signature source bound free) :
     @SyntaxDecode.substitution bound free source (substitutionArguments source subst) = @subst := by
   induction source with

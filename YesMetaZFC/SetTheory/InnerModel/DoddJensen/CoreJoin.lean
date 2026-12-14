@@ -18,7 +18,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "N" => la_model_l S K₀
 
-theorem la_target_unions_l (hw : M.IsOmega ω) (oi : M.IsOrdinal i) (tr : M.TransitiveSet S)
+theoremₛ la_target_unions_l (hw : M.IsOmega ω) (oi : M.IsOrdinal i) (tr : M.TransitiveSet S)
     (hA : La_d S A) (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω s) :
     ∃ B W, La_d S B ∧ La_d S W ∧
       (∀ x, M.mem x B ↔ ∃ s Y V, M.mem s A ∧ Dj_target_d k i s Y V ∧ M.mem x Y) ∧
@@ -69,7 +69,7 @@ local_alias "k" => ZF.modelsKP z
 local_alias "K₀" => ZF.models_kpi_l z
 
 /-- 共同生成元在 L(A) 中，并且它生成的相对类逐个包含 A 的成员。 -/
-theorem dj_family_join_l (hw : M.IsOmega ω) (od : M.IsOrdinal δ)
+theoremₛ dj_family_join_l (hw : M.IsOmega ω) (od : M.IsOrdinal δ)
     (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω s) (ne : ∃ s, M.mem s A) :
     ∃ κ F b Y W t, M.mem δ κ ∧ Dj_compare_stage_d k ω κ F ∧ M.IsOrdinal b ∧
       Ja_value_d F b Y ∧ Ra_cut_d F Y W ∧ Dj_iterable_d k κ Y W ∧ Rd_triple_d t κ Y W ∧

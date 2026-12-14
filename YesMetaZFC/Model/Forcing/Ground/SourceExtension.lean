@@ -20,8 +20,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 include trans
 
-theorem Smem_d.extension_source_l {B T z : (N).Domain} (O : Cond_order_d N B T z)
-    {H : M.Domain → Prop} (generic : Generic_d M B.val T.val z.val H)
+theoremₛ Smem_d.extension_source_l {B T z} (O : Cond_order_d N B T z)
+    {H} (generic : Generic_d M B.val T.val z.val H)
     (j : M.Domain → (extension_l M hZF B.val T.val z.val H).Domain) (ji : Function.Injective j)
     (jf : ∀ a y, y ∈ j a ↔ ∃ b, M.mem b a ∧ j b = y)
     (ground : ∀ a, Gval_d M B.val T.val z.val H a (j a)) :

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Embedding.AttemptRelative
 import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 条件与固定参数列的同枚举登记
 
@@ -18,7 +18,7 @@ set_predicate Rg_at_d / rg_at_m (n e f v) in M :=
   ⟪∀ i k x, i ∈ n → k ∈ n → rd_entry0_sat_l(i, k, v) → rd_entry0_sat_l(i, x, f) → rd_entry0_sat_l(k, x, e)⟫
 
 
-theorem Rg_at_d.prefix_l {X n m e f v e' f' v' : M.Domain} (h : Rg_at_d m e f v)
+theoremₛ Rg_at_d.prefix_l {X n m e f v e' f' v'} (h : Rg_at_d m e f v)
     (fe : Fn0_d m X e) (fn : Fn0_d n X e')
     (ee : M.MemberSubset e' e) (ff : M.MemberSubset f' f) (vv : M.MemberSubset v' v) : Rg_at_d n e' f' v' := by
   have move {F G a b : M.Domain} (sub : M.MemberSubset F G) (ab : Rd_entry_d a b F) : Rd_entry_d a b G :=
@@ -30,7 +30,7 @@ theorem Rg_at_d.prefix_l {X n m e f v e' f' v' : M.Domain} (h : Rg_at_d m e f v)
   have eq := fe.2.2 k (sub k hk) y hy x (fe.bound_l kx).2 (move ee ky) kx
   exact eq ▸ ky
 
-theorem Rg_d.range_l {ω X N e f v : M.Domain} (h : Rg_d e f v)
+theoremₛ Rg_d.range_l {ω X N e f v : M.Domain} (h : Rg_d e f v)
     (fe : Fn0_d ω N e) (ff : Fn0_d ω X f) (fv : Fn0_d ω ω v) : Fn0_d ω N f := by
   apply ff.retarget_l
   intro i x ix
@@ -40,7 +40,7 @@ theorem Rg_d.range_l {ω X N e f v : M.Domain} (h : Rg_d e f v)
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rg_lift_l {ω N e f : M.Domain} (hw : M.IsOmega ω) (fe : Fn0_d ω N e)
+theoremₛ rg_lift_l {ω N e f} (hw : M.IsOmega ω) (fe)
     (onto : M.IsSetSurjectiveOnto I e ω N) (ff : Fn0_d ω N f) : ∃ v, Fn0_d ω ω v ∧ Rg_d e f v := by
   obtain_dep ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) fe) onto
@@ -49,7 +49,7 @@ theorem rg_lift_l {ω N e f : M.Domain} (hw : M.IsOmega ω) (fe : Fn0_d ω N e)
   exact ⟨v,comp.1,fun i k x ik ix => section' x k ((comp.value_l ff fi ix).mp ik)⟩
 
 /-- 源列只按可见坐标读取；固定参数列无需截成节点内部的新对象。 -/
-theorem rg_branch_l {ω e f v : M.Domain} (hw : M.IsOmega ω) (fv : Fn0_d ω ω v)
+theoremₛ rg_branch_l {ω e f v} (hw fv)
     (prefixes : ∀ n, M.mem n ω → ∃ a b, Rg_at_d n a f b ∧ M.IsRestrictionOf I a e n ∧ M.IsRestrictionOf I b v n) :
     Rg_d e f v := by
   intro i k x ik ix

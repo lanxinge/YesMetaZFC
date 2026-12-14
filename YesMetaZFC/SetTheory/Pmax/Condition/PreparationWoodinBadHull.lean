@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 规范名称在源内逐条读取，并在目标内仍命名原载体的全部名称值。 -/
-private theorem co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
+private theoremₛ co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
     (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
     (strong : Wd_closed_strength_d Z ω δ L X R A V N S F i δ')
     (nx : Nonempty {a // M.mem a X}) (ny : Nonempty {a // M.mem a N})
@@ -39,9 +39,9 @@ private theorem co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
 
 /-- 坏壳目录的准确性与主条件的目录隶属力迫进入同一个传递目标。
     原首段条件和空顶条件逐点固定，坏壳和载体的名称仍是目标中的规范名称。 -/
-theorem co_lcoll_woodin_bad_catalog_l
-    {ω κ δ η X T A L V N S F i δ' b B R H s w k μ α X₀ μ₀ p₀ W : M.Domain}
-    (hw : M.IsOmega ω) (wκ : M.mem ω κ) (κδ : M.mem κ δ) (δη : M.mem δ η)
+theoremₛ co_lcoll_woodin_bad_catalog_l
+    {ω κ δ η X T A L V N S F i δ' b B R H s w k μ α X₀ μ₀ p₀ W}
+    (hw) (wκ : M.mem ω κ) (κδ : M.mem κ δ) (δη : M.mem δ η)
     (rδ : M.IsRegularCardinal I δ) (sδ : M.IsStrongLimitCardinal I δ)
     (rη : M.IsRegularCardinal I η) (sη : M.IsStrongLimitCardinal I η)
     (rank : V_d I η X) (rankδ : V_d I δ W) (rankL : V_d I L V)
@@ -54,7 +54,7 @@ theorem co_lcoll_woodin_bad_catalog_l
     (nμ : Ng_name_d M B H μ) (ns : Name_d M B s) (nα : Name_d M B α)
     (nμ₀ : Ng_name_d M B X₀ μ₀) (pB : M.mem p₀ B)
     (cat : Forces_d M B R B co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ α).push s) b)
-    (hit : Mem_force_d M B R B p₀ μ₀ s) (ny : Nonempty {a // M.mem a N}) :
+    (hit : Mem_force_d M B R B p₀ μ₀ s) (ny) :
     let E := rt_model_l N ny
     ∃ C U t q h H' X' w' k' : E.Domain, ∃ ξ : Env E 5,
       Rd_entry_d B C.val i ∧ Rd_entry_d R U.val i ∧ t.val = b ∧ q.val = p₀ ∧
@@ -196,7 +196,7 @@ theorem co_lcoll_woodin_bad_catalog_l
 
 /-- 任一接受固定首段条件的目标泛型中，两个规范名称的值是实际名称池，
     且小壳值满足完整的原坏壳公式。 -/
-theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
+theoremₛ co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
     {C U t q h H X : E.Domain} (O : Cond_order_d E C U C)
     (ξ : Env E 5) (names : ∀ i, Name_d E C (ξ.bound i))
     (carrier : Ng_name_d E C H (ξ.bound 3)) (shell : Ng_name_d E C X h)
@@ -232,8 +232,8 @@ theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
     (accurate Y).mp ((qval_mem_forcing_l O ZE g vY (vals 0)).mp ⟨q,qg,hit⟩)⟩
 
 /-- 在接受外层主条件的同一泛型中，目标内的小壳是坏壳，原行的指定成员同时命中所选迹。 -/
-theorem co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.TransitiveSet N)
-    (ny : Nonempty {a // M.mem a N}) (ZE : (rt_model_l N ny).Models ZF)
+theoremₛ co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.TransitiveSet N)
+    (ny) (ZE : (rt_model_l N ny).Models ZF)
     {C U t q h H X w k a c τ : (rt_model_l N ny).Domain}
     (O : Cond_order_d M C.val U.val C.val)
     (ξ : Env (rt_model_l N ny) 5) (names : ∀ i, Name_d (rt_model_l N ny) C (ξ.bound i))

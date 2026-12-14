@@ -26,7 +26,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_guard_d.append_l {ω b τ g U H Γ n A V a v a' v' d r : M.Domain}
+theoremₛ Ag_guard_d.append_l {ω b τ g U H Γ n A V a v a' v' d r}
     (guard : Ag_guard_d b τ g U H Γ a v) (hw : M.IsOmega ω) (hn : M.mem n ω)
     (fa : Fn0_d n A a) (fv : Fn0_d n V v)
     (ea : Fseq_end_d I ω a' a d) (ev : Fseq_end_d I ω v' v r)
@@ -62,9 +62,9 @@ theorem Ag_guard_d.append_l {ω b τ g U H Γ n A V a v a' v' d r : M.Domain}
     · exact guard.dense i e k t (use (Or.inl (fv.bound_l kt).1)) kt ki
     · exact hit i e ki (use (Or.inr rfl))
 
-theorem Ag_guard_d.reply_l {ω b τ g U H Γ D V B F n a v r₀ : M.Domain}
-    (guard : Ag_guard_d b τ g U H Γ a v) (hw : M.IsOmega ω) (empty : ∀ z, ¬ M.mem z b)
-    (hn : M.mem n ω) (fa : Fn0_d n D a) (fv : Fn0_d n V v)
+theoremₛ Ag_guard_d.reply_l {ω b τ g U H Γ D V B F n a v r₀}
+    (guard hw) (empty : ∀ z, ¬ M.mem z b)
+    (hn) (fa : Fn0_d n D a) (fv)
     (hτ : M.mem τ V) (bound : M.MemberSubset g V) (start : M.mem r₀ g)
     (prod : M.IsCartesianProduct I B D g) (fn : Fn0_d B g F)
     (reply : ∀ d r z s, KPair_d M z d r → Entry_d M z s F → Entry_d M s r U ∧ Ag_safe_d H Γ d s) :
@@ -113,7 +113,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_game_d.enumerated_filter_l {ω X Q T D P A F R e σ : M.Domain}
+theoremₛ Ag_game_d.enumerated_filter_l {ω X Q T D P A F R e σ}
     (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω)
     (O : Cond_order_d M Q T Q) (ef : Fn0_d ω D e) (onto : M.IsSetSurjectiveOnto I e ω D)
     (first : Gt_strategy_d hZF true ω A R σ) :
@@ -148,7 +148,7 @@ set_predicate Ag_round_d / ag_round_m (ω D V A b τ g U H Γ h) in M using I :=
     dg_weave_sat_l(ω, h, a, v) ∧
     ag_guard_sat_l(b, τ, g, U, H, Γ, a, v)⟫
 
-theorem ag_round_root_l (hZF : M.Models ZF) {ω D V A b τ g U H Γ : M.Domain}
+theoremₛ ag_round_root_l (hZF : M.Models ZF) {ω D V A b τ g U H Γ}
     (hw : M.IsOmega ω) (empty : ∀ z, ¬ M.mem z b) :
     Ag_round_d (kp_pair_l (ZF.modelsKP hZF)) ω D V A b τ g U H Γ b := by
   let J := kp_pair_l (ZF.modelsKP hZF)
@@ -174,22 +174,21 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.dense_bound_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_system_d.dense_bound_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
     (strong : M.IsStrongLimitCardinal I δ) (small : M.mem κ δ) :
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual I s.E μ := by
   obtain_dep ⟨ν,hν,infinite,bound,_⟩ := ZF.common_cardinal_l I hZF strong.1.1 above small small
   have size := ZF.fseq_bound_l I hZF hw infinite bound p.small_space
-  obtain_dep ⟨D,power⟩ := ZF.exists_powerSet hZF p.Q
+  obtainₛ D, power := ⟪𝒫(p.Q)⟫
   obtain_dep ⟨μ,hμ,f,ff⟩ := ZF.strong_power_bound_l I hZF strong hν size power
-  obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I
+  obtainₛ g, fg := ⟪s.E ↪ D⟫ using I via
     (fun E hE => (power E).mpr (fun q hq => (s.source.dense E hE).1 q hq |>.1))
   exact ⟨μ,hμ,ZF.exists_compositionInjection hZF I fg ff⟩
 
-theorem Ag_system_d.dense_enumeration_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
-    (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
-    (strong : M.IsStrongLimitCardinal I δ) (small : M.mem κ δ)
-    {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
+theoremₛ Ag_system_d.dense_enumeration_l .. {p}
+    (s hw above strong small)
+    {G} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
     (j : M.Domain → (extension_l M hZF p.P p.U p.P G).Domain) (inj : Function.Injective j)
     (full : ∀ a y, (extension_l M hZF p.P p.U p.P G).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M p.P p.U p.P G t (j a)) :
@@ -198,7 +197,7 @@ theorem Ag_system_d.dense_enumeration_l {ω κ δ X : M.Domain} {p : Ag_forcing_
     let J := kp_pair_l (ZF.modelsKP hN)
     ∃ e, N.IsSetFunctionFromTo J e (j ω) (j s.E) ∧ N.IsSetSurjectiveOnto J e (j ω) (j s.E) := by
   obtain_dep ⟨μ,hμ,f,ff⟩ := s.dense_bound_l hZF hw above strong small
-  obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection hZF I (strong.1.1.transitive μ hμ)
+  obtainₛ g, fg := ⟪μ ↪ δ⟫ using I via (strong.1.1.transitive μ hμ)
   exact fseq_small_enumeration_l hZF p.big_order hw p.big_space p.big_edges
     (ZF.exists_compositionInjection hZF I ff fg) ⟨p.Q,s.source.full⟩ generic hb j inj full checks
 
@@ -215,7 +214,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.collapse_play_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_system_d.collapse_play_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
     (strong : M.IsStrongLimitCardinal I δ) (small : M.mem κ δ)
     {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
@@ -259,7 +258,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.separate_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_system_d.separate_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) :
     ∃ e o T U V a, e ≠ o ∧ Td_tree_d I ω s.A T ∧ Td_separated_d T ∧ Td_alphabet_d T U V ∧
       Nonempty (Td_retag_d hZF ω s.A s.S p.D s.V₀ e o T U V) ∧
@@ -270,7 +269,7 @@ theorem Ag_system_d.separate_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω 
   subst U₀ V₀
   obtain_dep ⟨a,pair⟩ := (I).total e p.dp
   obtain_dep ⟨f,bij,_⟩ := tag_map_l hZF retag.left
-  obtain_dep ⟨g,inv,_⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ g, inv, _ := ⟪invₛ(f)⟫ via bij
   obtain_dep ⟨c,code⟩ := p.dense_code
   exact_pack ⟨e,o,T,U,V,a,ne,tree,sep,alphabet,⟨retag⟩,(retag.left a).mpr ⟨p.dp,p.chosen_dense,pair⟩,pair,
     ZF.exists_compositionInjection hZF I inv.1 code⟩
@@ -294,7 +293,7 @@ set_predicate Ag_tag_round_d / ag_tag_round_m (ω D V A e o b τ g U H Γ h) in 
     Tag_graph_d(e, a, c) ∧ Tag_graph_d(o, v, d) ∧ dg_weave_sat_l(ω, h, c, d) ∧
     ag_guard_sat_l(b, τ, g, U, H, Γ, a, v)⟫
 
-theorem ag_tag_round_root_l (hZF : M.Models ZF) {ω D V A e o b τ g U H Γ : M.Domain}
+theoremₛ ag_tag_round_root_l (hZF : M.Models ZF) {ω D V A e o b τ g U H Γ}
     (hw : M.IsOmega ω) (empty : ∀ z, ¬ M.mem z b) :
     Ag_tag_round_d (kp_pair_l (ZF.modelsKP hZF)) ω D V A e o b τ g U H Γ b := by
   let J := kp_pair_l (ZF.modelsKP hZF)
@@ -333,10 +332,10 @@ structure Ag_witness_d {ω κ δ X : M.Domain} (p : Ag_forcing_d hZF ω κ δ X)
   values : ∀ q r n y, N.mem (k q) H → N.mem (k r) g → Entry_d N (k n) (k y) x →
     Ag_value_d p.C p.R p.c τ q r n y
 
-theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
+theoremₛ Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X}
     (p : Ag_forcing_d hZF ω κ δ X) (hw : M.IsOmega ω)
     (card : M.IsUncountableCardinal I ω δ) (smallκ : M.mem κ δ)
-    {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
+    {G} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
     (k : M.Domain → (extension_l M hZF p.P p.U p.P G).Domain) (ki : Function.Injective k)
     (full : ∀ a y, (extension_l M hZF p.P p.U p.P G).mem y (k a) ↔ ∃ c, M.mem c a ∧ k c = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M p.P p.U p.P G t (k a))
@@ -447,7 +446,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.collapse_witness_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_system_d.collapse_witness_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
     (strong : M.IsStrongLimitCardinal I δ) (smallκ : M.mem κ δ)
     {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
@@ -489,7 +488,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem Ag_witness_d.guard_aux_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
+theoremₛ Ag_witness_d.guard_aux_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
     {s : Ag_system_d hM p} (hw : M.IsOmega ω) {f x H g : N.Domain} {τ Γ : M.Domain}
     (w : Ag_witness_d hM p j H x g τ) (run : Ag_trace_d hN (j ω) (j X) (j s.A) (j s.F₀) (j s.R₀) f x H)
     (table : ∀ q r d, Ag_drel_d Γ q r d ↔ M.mem q p.Q ∧ M.mem r p.P ∧ M.mem d p.D ∧
@@ -526,13 +525,10 @@ theorem Ag_witness_d.guard_aux_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω
       (run.values (j k) (j i) (j a') (j t) (j r') ((image_member_l j inj full).mpr hk)
         (image_nat_add_l hM hN j inj full hw hk add) (edge ia) (image_kpair_l j full ap))
 
-theorem Ag_witness_d.guard_node_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
-    {s : Ag_system_d hM p} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
-    {f x H g : N.Domain} {τ Γ : M.Domain} (w : Ag_witness_d hM p j H x g τ)
-    (run : Ag_trace_d hN (j ω) (j X) (j s.A) (j s.F₀) (j s.R₀) f x H)
-    (table : ∀ q r d, Ag_drel_d Γ q r d ↔ M.mem q p.Q ∧ M.mem r p.P ∧ M.mem d p.D ∧
-      Ag_demand_d p.Q p.T p.b q r d)
-    {n h a v : N.Domain} (hn : N.mem n (j ω))
+theoremₛ Ag_witness_d.guard_node_l .. {p}
+    {s} (hw) (hw' : N.IsOmega (j ω))
+    {f x H g} {τ Γ} (w run table)
+    {n h a v} (hn : N.mem n (j ω))
     (fh : Fn0_d n (j s.A) h) (fa : Fn0_d n (j p.D) a) (fv : Fn0_d n (j s.V) v)
     (sub : N.MemberSubset h f) (guard : Ag_guard_d (j p.b) (j τ) g (j p.U) H (j Γ) a v) :
     Tg_node_d J n (j s.S) h a v ∧ Fn0_d n (j s.V₀) v := by
@@ -588,7 +584,7 @@ open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     {N : Structure.{v}} (hN : N.Models ZFC) (j : M.Domain → N.Domain) (inj : Function.Injective j)
     (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
     {H x g : N.Domain} {τ : M.Domain} (w : Ag_witness_d hZF p j H x g τ)
@@ -602,7 +598,7 @@ theorem Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ
   let hNZF := ZFC.models_zf_l hN
   let J := kp_pair_l (ZF.modelsKP hNZF)
   obtain ⟨Γ,table⟩ := ag_demand_relation_l hZF p.Q p.T p.b p.P p.D
-  obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct hNZF J (j p.D) g
+  obtainₛ B, prod := ⟪(j p.D) × g⟫ using J
   let ρ : Env N 3 := ⟨fun i => [j p.U,H,j Γ].get i,fun _ => H⟩
   let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ d r,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,d,r) ∧
@@ -643,7 +639,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u v
 
-theorem ag_end_length_l {M : Structure.{u}} (hZF : M.Models ZF)
+theoremₛ ag_end_length_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω n m A h t d : M.Domain} (fh : Fn0_d n A h) (ft : Fn0_d m A t)
     (end' : Fseq_end_d (kp_pair_l (ZF.modelsKP hZF)) ω t h d) : M.SuccessorOf m n := by
   obtain_dep ⟨m',n',data⟩ := end'
@@ -657,7 +653,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem Ag_witness_d.round_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
+theoremₛ Ag_witness_d.round_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
     {s : Ag_system_d hM p} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     {f x H g : N.Domain} {τ Γ : M.Domain} (w : Ag_witness_d hM p j H x g τ)
     (run : Ag_trace_d hN (j ω) (j X) (j s.A) (j s.F₀) (j s.R₀) f x H)
@@ -736,7 +732,7 @@ local_alias "hN" => ZFC.models_zf_l hNZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem Ag_witness_d.no_first_win_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
+theoremₛ Ag_witness_d.no_first_win_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
     {s : Ag_system_d hM p} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     {f x H g : N.Domain} {τ : M.Domain} (w : Ag_witness_d hM p j H x g τ)
     (run : Ag_trace_d hN (j ω) (j X) (j s.A) (j s.F₀) (j s.R₀) f x H)
@@ -749,14 +745,8 @@ theorem Ag_witness_d.no_first_win_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM
     game.runs game.payoff win
   obtain_dep ⟨α,K,rank⟩ := control.rank_l hN hw' (ZFC.dc_l J hNZFC hw') game.runs game.payoff win
   obtain_dep ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
-  let ρ : Env N 10 := ⟨fun i => [j ω,j p.D,j s.V,V,j p.b,j τ,g,j p.U,H,j Γ].get i,fun _ => H⟩
-  let φ : UnarySchema 10 := {
-    code := closedₛ ag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest }
-  have sat h : φ.denote ρ h ↔ Ag_round_d J (j ω) (j p.D) (j s.V) V (j p.b) (j τ) g (j p.U) H (j Γ) h :=
-    readₛ ag_round_sat_l J hN.1 ..
-  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
-  have states h := (read h).trans (and_congr_right fun _ => sat h)
+  obtainₛ A, states := ⟪h ∈ R |
+    Ag_round_d(⌜j ω⌝ₛ, ⌜j p.D⌝ₛ, ⌜j s.V⌝ₛ, V, ⌜j p.b⌝ₛ, ⌜j τ⌝ₛ, g, ⌜j p.U⌝ₛ, H, ⌜j Γ⌝ₛ, h)⟫ using J
   have root := ag_round_root_l hN (D := j p.D) (V := j s.V) (A := V)
     (τ := j τ) (g := g) (U := j p.U) (H := H) (Γ := j Γ) hw' empty
   obtain_dep ⟨h,hh,least⟩ := rank.minimal_l hN (Q := A) (fun h hh => ((states h).mp hh).1)
@@ -781,7 +771,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
+theoremₛ Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
     {s : Ag_system_d hM p} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     {f x H g : N.Domain} {τ Γ : M.Domain} (w : Ag_witness_d hM p j H x g τ)
     (run : Ag_trace_d hN (j ω) (j X) (j s.A) (j s.F₀) (j s.R₀) f x H)
@@ -879,7 +869,7 @@ local_alias "hN" => ZFC.models_zf_l hNZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem Ag_witness_d.tagged_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
+theoremₛ Ag_witness_d.tagged_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM ω κ δ X}
     {s : Ag_system_d hM p} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     {f x H g : N.Domain} {τ : M.Domain} (w : Ag_witness_d hM p j H x g τ)
     (run : Ag_trace_d hN (j ω) (j X) (j s.A) (j s.F₀) (j s.R₀) f x H)
@@ -892,14 +882,9 @@ theorem Ag_witness_d.tagged_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d
     game.runs game.payoff win
   obtain_dep ⟨α,K,rank⟩ := control.rank_l hN hw' (ZFC.dc_l J hNZFC hw') game.runs game.payoff win
   obtain_dep ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
-  let ρ : Env N 12 := ⟨fun i => [j ω,j p.D,j s.V₀,V,e,o,j p.b,j τ,g,j p.U,H,j Γ].get i,fun _ => H⟩
-  let φ : UnarySchema 12 := {
-    code := closedₛ ag_tag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) .newest }
-  have sat h : φ.denote ρ h ↔ Ag_tag_round_d J (j ω) (j p.D) (j s.V₀) V e o (j p.b) (j τ) g (j p.U) H (j Γ) h :=
-    readₛ ag_tag_round_sat_l J hN.1 ..
-  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
-  have states h := (read h).trans (and_congr_right fun _ => sat h)
+  obtainₛ A, states := ⟪h ∈ R |
+    Ag_tag_round_d(⌜j ω⌝ₛ, ⌜j p.D⌝ₛ, ⌜j s.V₀⌝ₛ, V, e, o,
+      ⌜j p.b⌝ₛ, ⌜j τ⌝ₛ, g, ⌜j p.U⌝ₛ, H, ⌜j Γ⌝ₛ, h)⟫ using J
   have root := ag_tag_round_root_l hN (D := j p.D) (V := j s.V₀) (A := V) (e := e) (o := o)
     (τ := j τ) (g := g) (U := j p.U) (H := H) (Γ := j Γ) hw' empty
   obtain_dep ⟨h,hh,least⟩ := rank.minimal_l hN (Q := A) (fun h hh => ((states h).mp hh).1)
@@ -922,7 +907,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.collapse_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_system_d.collapse_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
     (strong : M.IsStrongLimitCardinal I δ) (smallκ : M.mem κ δ)
     {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
@@ -945,13 +930,8 @@ theorem Ag_system_d.collapse_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_
   have omega : N.IsOmega (j ω) := by balance [image_omega_kp_l, hZF, ZF.modelsKP]
   exact ⟨f, ff, branch, played, by balance [w.no_first_win_l]⟩
 
-theorem Ag_system_d.collapse_not_negative_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
-    (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
-    (strong : M.IsStrongLimitCardinal I δ) (smallκ : M.mem κ δ)
-    {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
-    (j : M.Domain → (extension_l M hZF p.P p.U p.P G).Domain) (inj : Function.Injective j)
-    (full : ∀ a y, (extension_l M hZF p.P p.U p.P G).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
-    (checks : ∀ a t, Check_d M b a t → Qval_d M p.P p.U p.P G t (j a)) :
+theoremₛ Ag_system_d.collapse_not_negative_l ..
+    (s hw above strong smallκ) (generic) (hb j inj full checks) :
     ¬ Td_tree_negative_d (preserves_zf_l p.big_order hZF generic)
       (j ω) (j s.A) (j s.F₀) (j s.R₀) (j p.D) (j s.V₀) (j s.S) := by
   rintro ⟨σ,first,wins⟩
@@ -972,7 +952,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.separated_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
+theoremₛ Ag_system_d.separated_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
     (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
     (strong : M.IsStrongLimitCardinal I δ) (smallκ : M.mem κ δ)
     {e o T U V : M.Domain} (retag : Td_retag_d hZF ω s.A s.S p.D s.V₀ e o T U V)
@@ -997,14 +977,8 @@ theorem Ag_system_d.separated_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing
   obtain ⟨retag'⟩ := retag.image_l hZF hN j inj full hw omega
   exact ⟨f, ff, branch, played, by balance [w.tagged_no_first_l]⟩
 
-theorem Ag_system_d.separated_not_negative_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ δ X}
-    (s : Ag_system_d hZF p) (hw : M.IsOmega ω) (above : M.mem ω δ)
-    (strong : M.IsStrongLimitCardinal I δ) (smallκ : M.mem κ δ)
-    {e o T U V : M.Domain} (retag : Td_retag_d hZF ω s.A s.S p.D s.V₀ e o T U V)
-    {G : M.Domain → Prop} (generic : Generic_d M p.P p.U p.P G) {b} (hb : G b)
-    (j : M.Domain → (extension_l M hZF p.P p.U p.P G).Domain) (inj : Function.Injective j)
-    (full : ∀ a y, (extension_l M hZF p.P p.U p.P G).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
-    (checks : ∀ a t, Check_d M b a t → Qval_d M p.P p.U p.P G t (j a)) :
+theoremₛ Ag_system_d.separated_not_negative_l ..
+    (s hw above strong smallκ) (retag) (generic) (hb j inj full checks) :
     ¬ Td_tree_negative_d (preserves_zf_l p.big_order hZF generic)
       (j ω) (j s.A) (j s.F₀) (j s.R₀) (j U) (j V) (j T) := by
   rintro ⟨σ,first,wins⟩
@@ -1023,7 +997,7 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-theorem Ag_system_d.not_collapse_l {Ω c X R : M.Domain}
+theoremₛ Ag_system_d.not_collapse_l {Ω c X R : M.Domain}
     (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (dc : Dc_d I Ω)
     {ω κ δ A : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
@@ -1044,7 +1018,7 @@ theorem Ag_system_d.not_collapse_l {Ω c X R : M.Domain}
   let J := kp_pair_l (ZF.modelsKP hN)
   have infinite : N.IsInfiniteCardinal J ω δ :=
     ⟨strong.1,by balance [ZF.exists_inclusionInjection, strong.1.1.transitive]⟩
-  obtain_dep ⟨i,identity⟩ := ZF.exists_identityBijection hN J δ
+  obtainₛ i, identity := ⟪idₛ(δ)⟫ using J
   have bound := ZF.fseq_bound_l J hN hw infinite ⟨i,identity.1⟩ p.big_space
   obtain_dep ⟨H,_,hb,generic⟩ := count.generic_l hZF hΩ dc source trans hN δ p.P p.U p.b p.big_order bound p.big_base
   intro collapse

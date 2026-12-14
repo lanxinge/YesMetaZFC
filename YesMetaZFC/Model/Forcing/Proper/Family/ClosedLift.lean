@@ -18,7 +18,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 local_alias "E" => extension_l M hZF B R B U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem ng_indexed_lift_l {ω δ F G X u w C T S D K L N i q}
+theoremₛ ng_indexed_lift_l {ω δ F G X u w C T S D K L N i q}
     (hb : U b) (hω : M.IsOmega ω) (hu : Name_d M B u) (huN : M.mem u N) (hw : Check_d M b ω w)
     (hC : Scode_d I ω C) (hT : M.IsCartesianProduct I T C ω)
     (hS : Fseq_space_d I ω X S) (hD : M.IsCartesianProduct I D T S)
@@ -58,7 +58,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 local_alias "E" => extension_l M hZF B R B U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem ng_closed_lift_l {ω χ H δ F G N w i q} (hb : U b) (hω : M.IsOmega ω)
+theoremₛ ng_closed_lift_l {ω χ H δ F G N w i q} (hb : U b) (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H) (hBH : M.mem B H)
     (hNX : M.MemberSubset N H) (hn : M.CardinalLessOrEqual I N ω) (hw : Check_d M b ω w)
     (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G) (hc : Ng_closed_d I ω δ F G b H N w)

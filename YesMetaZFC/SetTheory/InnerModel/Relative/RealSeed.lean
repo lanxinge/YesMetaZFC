@@ -16,7 +16,7 @@ private noncomputable def cr_reach_m (n : Nat) {d} (x A : Term d) : Formula 1 d 
   | 0 => Formula.extensionalEq x A
   | k + 1 => .disj (Formula.extensionalEq x A) (Formula.existsMem A (cr_reach_m k x.weaken .newest))
 
-private theorem cr_reach_free_l (n : Nat) {d} (x A : Term d) (hx : x.freeSupport = []) (hA : A.freeSupport = []) :
+private theoremₛ cr_reach_free_l (n : Nat) {d} (x A : Term d) (hx : x.freeSupport = []) (hA : A.freeSupport = []) :
     (cr_reach_m n x A).FreeClosed := by
   induction n generalizing d with
   | zero => simp -implicitDefEqProofs [cr_reach_m, hx, hA]
@@ -25,7 +25,7 @@ private theorem cr_reach_free_l (n : Nat) {d} (x A : Term d) (hx : x.freeSupport
     simp -implicitDefEqProofs [cr_reach_m, Formula.existsMem, Definitional.Formula.FreeClosed, hx, hA] at tail ⊢
     exact tail
 
-private theorem cr_reach_sat_l (h : Extensional M) (n : Nat) {d} (σ : Env M d) (x A : Term d) :
+private theoremₛ cr_reach_sat_l (h : Extensional M) (n) .. (σ : Env M d) (x A) :
     Formula.satisfies σ (cr_reach_m n x A) ↔ tc_real_reach_d M n (x.eval σ) (A.eval σ) := by
   induction n generalizing d with
   | zero => balance [Formula.satisfies_extensionalEq_iff_eq]
@@ -33,23 +33,22 @@ private theorem cr_reach_sat_l (h : Extensional M) (n : Nat) {d} (σ : Env M d) 
     simp only [cr_reach_m,tc_real_reach_d,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq h,
       Formula.satisfies_existsMem_iff,ih,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
-theorem tc_real_reach_mem_l {A T : M.Domain} (tr : M.TransitiveSet T) (hA : M.mem A T)
-    (n : Nat) {x : M.Domain} (h : tc_real_reach_d M n x A) : M.mem x T := by
+theoremₛ tc_real_reach_mem_l {A T} (tr : M.TransitiveSet T) (hA : M.mem A T)
+    (n) {x} (h : tc_real_reach_d M n x A) : M.mem x T := by
   induction n generalizing A with
   | zero => exact h ▸ hA
   | succ n ih => exact h.elim (fun eq => eq ▸ hA) (fun ⟨y,hy,hr⟩ => ih (tr A hA y hy) hr)
 
-theorem tc_real_reach_l (z : M.Models ZF) {ω A T : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tc_real_reach_l (z : M.Models ZF) {ω A T} (hω : M.IsOmega ω)
     (reals : ∀ r, M.mem r A → Fn0_d ω ω r) (tc : Tc_d (M := M) A T) :
     ∀ x, M.mem x T ↔ tc_real_reach_d M 4 x A := by
   let σ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   let φ : UnarySchema 1 := {
     code := closedₛ[cr_reach_free_l 4 _ _ rfl rfl] cr_reach_m 4 .newest (.bound 1) }
-  obtain ⟨S,hS⟩ := ZF.separation_exists_d z φ σ T
-  have read x : M.mem x S ↔ tc_real_reach_d M 4 x A := by
-    apply (hS x).trans
-    exact (and_congr_right fun _ => cr_reach_sat_l z.1 4 (σ.push x) .newest (.bound 1)).trans
-      ⟨And.right, fun h => ⟨tc_real_reach_mem_l tc.1 tc.2.1 4 h,h⟩⟩
+  have hit x : φ.denote σ x ↔ tc_real_reach_d M 4 x A := readₛ cr_reach_sat_l z.1 4 ..
+  obtainₛ S, hS := ⟪x ∈ T | hit(x)⟫
+  have read x : M.mem x S ↔ tc_real_reach_d M 4 x A :=
+    (hS x).trans ⟨And.right, fun h => ⟨tc_real_reach_mem_l tc.1 tc.2.1 4 h, h⟩⟩
   have hs : M.TransitiveSet S := by
     intro x hx y hy
     have rx := (read x).mp hx

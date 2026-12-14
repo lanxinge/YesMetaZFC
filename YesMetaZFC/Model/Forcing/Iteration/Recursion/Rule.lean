@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSuccessor
 import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 读取整个内部历史的后继规则
 
@@ -16,7 +16,7 @@ variable {M : SetTheory.Structure.{u}}
 noncomputable def row_rule_env_l {n} (ρ : Env M n) (δ F H e : M.Domain) : Env M (n+4) :=
   (((ρ.push δ).push F).push H).push e
 
-theorem row_rule_env_cons_l {n} (ρ : Env M n) (δ F H e : M.Domain) :
+theoremₛ row_rule_env_cons_l {n} (ρ : Env M n) (δ F H e : M.Domain) :
     (⟨Surface.sp_cons e (Surface.sp_cons H (Surface.sp_cons F (Surface.sp_cons δ ρ.bound))),
       ρ.free⟩ : Env M (n+4)) = row_rule_env_l ρ δ F H e := by
   rw [row_rule_env_l, Env.mk.injEq]
@@ -43,14 +43,14 @@ set_predicate Cohen_rule_d / cohen_rule_m (κ δ F H e D V) in M using I :=
 noncomputable def cohen_rule_s : BinarySchema 5 := {
   code := closedₛ cohen_rule_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
-theorem cohen_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (ρ : Env M 1) (δ F H e D V) : cohen_rule_s.denote (row_rule_env_l ρ δ F H e) D V ↔
+theoremₛ cohen_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    (ρ : Env M 1) δ F H e D V : cohen_rule_s.denote (row_rule_env_l ρ δ F H e) D V ↔
       Cohen_rule_d I (ρ.bound 0) δ F H e D V := by
   simp only [cohen_rule_s, schema_read]
   balance [cohen_rule_sat_l]
 
 /-- 任意地模型添加量产生真实的规则实例；通用递归的规则输入允许读取全部历史。 -/
-theorem cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (ρ : Env M 1) :
+theoremₛ cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (ρ) :
     Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω cohen_rule_s ρ := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro δ F H e h hSupp hSucc

@@ -14,14 +14,14 @@ noncomputable def Bp_initial_d (e α L : M.Domain) : Prop :=
   ∀ x, M.mem x L ↔ ∃ i, M.mem i α ∧ M.PairMember I i x e
 
 /-- 任意序数初段的真实值域及其指定长度递增双射。 -/
-theorem bp_initial_exists_l (hZF : M.Models ZF) {κ H e α : M.Domain}
+theoremₛ bp_initial_exists_l (hZF : M.Models ZF) {κ H e α}
     (hα : M.IsOrdinal α) (sub : M.MemberSubset α κ)
     (he : M.IsSetFunctionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ) :
     ∃ L f, Bp_initial_d I e α L ∧ M.MemberSubset L H ∧ M.IsRestrictionOf I f e α ∧
       M.IsSetBijectionFromTo I f α L ∧ M.IsIncreasingOrdinalSequence I f α := by
-  obtain ⟨f, restrict⟩ := ZF.exists_restriction hZF I e α
+  obtainₛ f, restrict := ⟪e ↾ α⟫ using I
   have ff := restrict.isSetFunctionFromTo he sub
-  obtain ⟨L, range⟩ := ZF.exists_range_of_setFunction hZF I ff.1 ff.2.1
+  obtainₛ L, range := ⟪ranₛ(f)⟫
   have image : Bp_initial_d I e α L := fun x => (range x).trans
     ⟨fun ⟨i, hi⟩ => ⟨i, (restrict.2 i x).mp hi⟩,
       fun ⟨i, hi⟩ => ⟨i, (restrict.2 i x).mpr hi⟩⟩
@@ -50,15 +50,15 @@ theorem bp_initial_exists_l (hZF : M.Models ZF) {κ H e α : M.Domain}
     · intro i hi j hj hij x y hx hy
       balance [inc.2, sub, ((restrict.2 i x).mp hx).2, ((restrict.2 j y).mp hy).2]
 
-theorem Bp_initial_d.mono_l {e α β L N : M.Domain}
+theoremₛ Bp_initial_d.mono_l {e α β L N}
     (h : Bp_initial_d I e α L) (g : Bp_initial_d I e β N) (sub : M.MemberSubset α β) :
     M.MemberSubset L N := by
   intro x hx
   obtain_dep ⟨i, hi, hix⟩ := (h x).mp hx
   exact (g x).mpr ⟨i, sub i hi, hix⟩
 
-theorem Bp_initial_d.unique_l (hE : Extensional M) {e α L N : M.Domain}
-    (h : Bp_initial_d I e α L) (g : Bp_initial_d I e α N) : L = N :=
+theoremₛ Bp_initial_d.unique_l (hE : Extensional M) {e α L N}
+    (h) (g : Bp_initial_d I e α N) : L = N :=
   hE.eq_of_same_members L N fun x => (h x).trans (g x).symm
 
 end YesMetaZFC.SetTheory.Internal

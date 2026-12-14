@@ -12,7 +12,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 扩张中重新计算的 NS 与原末理想具有完全相同的末模型迹。 -/
-theorem co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Domain → E.Domain) (ei : Function.Injective e)
+theoremₛ co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, L.mem b a ∧ e b = x)
     {κ P J Y J₀ : L.Domain} {J' : E.Domain} (power : L.IsPowerSetOf P κ) (bound : L.MemberSubset J P)
     (trace : Co_ns_trace0_d (e J₀) (e Y) (e J)) (old : Co_old_ns_d (e κ) (e P) (e J))
@@ -41,7 +41,7 @@ theorem co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Domai
       (old (e a) (mem.mpr aP)).mpr ((nonstat aS).mp aj)⟩
 
 /-- 原片段的保持句沿原壳回嵌反射，再在指定的实际滤子中解释四个旧参数。 -/
-theorem co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (src : Smem_d I c K R) (dst : Smem_d I d H S) (map : Smap_d I ω c d K H f)
     {Q T z p : (smdl_structure_l I (R := R) src.1.2.1).Domain}
@@ -116,7 +116,7 @@ theorem co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.I
   refine ⟨powers,?_⟩
   intro e ei ef ev
   have empty : ∃ a, Name_d L Q a := by
-    obtain_dep ⟨a,ha⟩ := KP.exists_empty k
+    obtainₛ a, ha := ⟪∅[L]⟫
     exact ⟨a,name_empty_l L (KP.exists_pair k) Q a ha⟩
   let η : Env E 4 := ⟨e ∘ v,fun _ => e (v 0)⟩
   have truth : Formula.satisfies η co_prepared_cut_m :=

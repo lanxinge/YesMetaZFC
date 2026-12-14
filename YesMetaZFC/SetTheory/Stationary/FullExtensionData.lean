@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.FullTowerValue
 import YesMetaZFC.Model.Forcing.Extension.GenericSet
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
 
@@ -24,12 +24,12 @@ set_predicate Fe_rel_d / fe_rel_m (x y) in M using hE :=
 
 end
 
-@[simp] theorem fe_rel_closed_l (k : Bool) {d} (x y : Term d)
+@[simp] theoremₛ fe_rel_closed_l (k : Bool) {d} (x y : Term d)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) : (fe_rel_m k x y).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [fe_rel_m, Formula.extensionalEq,
     Definitional.Formula.FreeClosed, hx, hy]
 
-private theorem fe_eval_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (X F z x : Term d) :
+private theoremₛ fe_eval_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (X F z x : Term d) :
     Formula.satisfies ρ (ft_eval_m (𝒞 := kpair_convention_l) X F z x) ↔
       ∃ t, Sp_inter_d (X.eval ρ) (z.eval ρ) t ∧ Rd_entry_d t (x.eval ρ) (F.eval ρ) := by
   balance [ft_eval_sat_l, kp_pair_l, ZF.modelsKP]
@@ -54,8 +54,8 @@ set_predicate Fe_compare_d / fe_compare_m (V a f g) in M using hZF, hZF.1 :=
 end
 
 /-- 给定两张真实有界代表图，比较表的定义正好恢复原始商的逐点证书。 -/
-theorem fe_compare_read_l (hZF : M.Models ZF) {G : M.Domain → Prop}
-    {r s : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G} {V a : M.Domain} (k : Bool)
+theoremₛ fe_compare_read_l (hZF) {G : M.Domain → Prop}
+    {r s : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G} {V a : M.Domain} (k)
     (fr : Fn0_d r.condition V r.graph) (fs : Fn0_d s.condition V s.graph) :
     Fe_compare_d k V a r.graph s.graph ↔ Ft_le_d (M := M) a r.condition ∧
       Ft_le_d (M := M) a s.condition ∧ Ft_at_d (kp_pair_l (ZF.modelsKP hZF)) (Fe_rel_d k) a r s := by
@@ -72,12 +72,10 @@ theorem fe_compare_read_l (hZF : M.Models ZF) {G : M.Domain → Prop}
     exact_pack ⟨r.condition, s.condition, r.support, s.support, fr, fs, r.union, s.union, ar, bs, truth⟩
 
 /-- 每对有界地面图的全部比较条件，是真实地面集合。 -/
-theorem fe_comparison_set_l (hZF : M.Models ZF) (k : Bool) (V P f g : M.Domain) : ∃ D,
+theoremₛ fe_comparison_set_l (hZF k) (V P f g : M.Domain) : ∃ D,
     ∀ a, M.mem a D ↔ M.mem a P ∧ Fe_compare_d k V a f g := by
-  let ρ : Env M 3 := ⟨Fin.cases g (Fin.cases f (fun _ => V)), fun _ => P⟩
-  let φ : UnarySchema 3 := { code := closedₛ fe_compare_m k (.bound 3) .newest (.bound 2) (.bound 1) }
-  obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ P
-  exact ⟨D, fun a => (sep a).trans (and_congr_right fun _ => readₛ fe_compare_sat_l hZF k ..)⟩
+  obtainₛ D, sep := ⟪a ∈ P | Fe_compare_d[k] (V, a, f, g)⟫
+  exact ⟨D, sep⟩
 
 noncomputable def Fe_table_d (k : Bool) (V P J W Q T : M.Domain) : Prop :=
   (∀ w, M.mem w W ↔ ∃ f, M.mem f J ∧ ∃ g, M.mem g J ∧ KPair_d M w f g) ∧
@@ -94,36 +92,34 @@ set_predicate fe_table_value_native_d / fe_table_value_m (V P w D) in M using hZ
 
 end
 
-theorem fe_table_value_sat_l (hZF : M.Models ZF) (k : Bool) {d} (ρ : Env M d) (V P w D : Term d) :
+theoremₛ fe_table_value_sat_l (hZF k) .. (ρ) (V P w D : Term d) :
     Formula.satisfies ρ (fe_table_value_m k V P w D) ↔ ∀ a,
       M.mem a (D.eval ρ) ↔ M.mem a (P.eval ρ) ∧ ∃ f g,
         KPair_d M (w.eval ρ) f g ∧ Fe_compare_d k (V.eval ρ) a f g := by
   balance [fe_table_value_native_sat_l]
 
 /-- 所有有界地面代表的比较条件集收集成同一张真实函数表。 -/
-theorem fe_table_exists_l (hZF : M.Models ZF) (k : Bool) (V P J : M.Domain) :
+theoremₛ fe_table_exists_l (hZF k) (V P J : M.Domain) :
     ∃ W Q T, Fe_table_d k V P J W Q T := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨W, product⟩ := ZF.exists_cartesianProduct hZF I J J
-  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF P
-  let ρ : Env M 2 := ⟨Fin.cases P (fun _ => V), fun _ => V⟩
-  let φ : BinarySchema 2 := { code := closedₛ fe_table_value_m k (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat w D : φ.denote ρ w D ↔ ∀ a,
-      M.mem a D ↔ M.mem a P ∧ ∃ f g, KPair_d M w f g ∧ Fe_compare_d k V a f g :=
-    readₛ fe_table_value_sat_l hZF k ..
-  have total w (hw : M.mem w W) : ∃ D, φ.denote ρ w D := by
+  obtainₛ W, product := ⟪J × J⟫ using I
+  obtainₛ Q, power := ⟪𝒫(P)⟫
+  obtainₛ T, fn, graph := ⟪w ∈ W ↦ D ∈ Q |
+    ∀ a, a ∈ D ↔ a ∈ P ∧ ∃ f g, KPair_d(w, f, g) ∧ Fe_compare_d[k] (V, a, f, g)⟫ using I
+  case total =>
+    intro w hw
     obtain_dep ⟨f, _, g, _, code⟩ := (product w).mp hw
     obtain_dep ⟨D, read⟩ := fe_comparison_set_l hZF k V P f g
-    refine ⟨D, (sat w D).mpr (fun a => (read a).trans (and_congr_right fun _ => ?_))⟩
+    refine ⟨D, (fun a => (read a).trans (and_congr_right fun _ => ?_))⟩
     exact ⟨fun h => ⟨f, g, code, h⟩, fun ⟨f', g', code', h⟩ => by
       obtain ⟨rfl, rfl⟩ := I.injective code code'
       exact h⟩
-  obtain_dep ⟨T, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total
-    (fun w _ D E hD hE => hZF.1.eq_of_same_members D E (fun a =>
-      ((sat w D).mp hD a).trans ((sat w E).mp hE a).symm))
-    (fun w D _ hD => (power D).mpr (fun a ha => (((sat w D).mp hD a).mp ha).1))
+  case unique =>
+    exact fun w _ D E hD hE => hZF.1.eq_of_same_members D E (fun a =>
+      (hD a).trans (hE a).symm)
+  case bound => exact fun w D _ hD => (power D).mpr (fun a ha => ((hD a).mp ha).1)
   exact_pack ⟨W, Q, T, product, power, by balance [fn0_of_function_l] ,
-    fun w D edge => (sat w D).mp ((graph w D).mp edge).2⟩
+    fun w D edge => ((graph w D).mp edge).2⟩
 
 set_predicate_rule fe_pair := kpair_sat_l
 
@@ -131,14 +127,11 @@ set_predicate_rule fe_pair := kpair_sat_l
 set_predicate Fe_selected_d / fe_selected_m (H T f g) in M :=
   ⟪∃ w D a, fe_pair(w, f, g) ∧ st_entry(w, D, T) ∧ a ∈ H ∧ a ∈ D⟫
 
-theorem fe_selected_relation_l (hZF : M.Models ZF) (A H T : M.Domain) : ∃ R,
+theoremₛ fe_selected_relation_l (hZF) (A H T : M.Domain) : ∃ R,
     M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R A ∧ ∀ f g,
       Rd_entry_d f g R ↔ M.mem f A ∧ M.mem g A ∧ Fe_selected_d H T f g := by
-  let ρ : Env M 2 := ⟨Fin.cases T (fun _ => H), fun _ => A⟩
-  let φ : BinarySchema 2 := { code := closedₛ fe_selected_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ A
-  exact ⟨R, rel, fun f g => (read f g).trans
-    (and_congr_right fun _ => and_congr_right fun _ => readₛ fe_selected_sat_l hZF.1 ..)⟩
+  obtainₛ R, rel, read := ⟪f, g ∈ A | fe_selected_sat_l(H, T, f, g)⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  exact ⟨R, rel, read⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_FullExtensionSyntax
@@ -155,7 +148,7 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
-theorem fe_fn_image_l (hM : Extensional M) (hE : Extensional E)
+theoremₛ fe_fn_image_l (hM : Extensional M) (hE : Extensional E)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) (a V f : M.Domain) :
     Fn0_d a V f ↔ Fn0_d (e a) (e V) (e f) := by
@@ -166,23 +159,15 @@ theorem fe_fn_image_l (hM : Extensional M) (hE : Extensional E)
 noncomputable def Fe_allowed_d (J V H A : E.Domain) : Prop := ∀ f,
   E.mem f A ↔ E.mem f J ∧ ∃ a, E.mem a H ∧ Fn0_d a V f
 
-theorem fe_allowed_exists_l (hZF : E.Models ZF) (J V H : E.Domain) :
+theoremₛ fe_allowed_exists_l (hZF : E.Models ZF) (J V H : E.Domain) :
     ∃ A, Fe_allowed_d J V H A := by
-  let ρ : Env E 2 := ⟨Fin.cases H (fun _ => V), fun _ => V⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
-    (fn0_m .newest (.bound 3) (.bound 1))) }
-  obtain_dep ⟨A, read⟩ := ZF.separation_exists_d hZF φ ρ J
-  refine ⟨A, fun f => (read f).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hZF.1]
-  rfl
+  obtainₛ A, read := ⟪f ∈ J | ∃ y ∈ H, Fn0_d(y, V, f)⟫
+  exact ⟨A, read⟩
 
-theorem fe_allowed_read_l (hM : Extensional M) (hE : Extensional E)
-    (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
+theoremₛ fe_allowed_read_l (hM hE e inj full)
     {G : M.Domain → Prop} {J V : M.Domain} {H A : E.Domain}
     (generic : ∀ y, E.mem y H ↔ ∃ a, G a ∧ e a = y) (allowed : Fe_allowed_d (e J) (e V) H A)
-    (f : M.Domain) : E.mem (e f) A ↔ M.mem f J ∧ ∃ a, G a ∧ Fn0_d a V f := by
+    (f) : E.mem (e f) A ↔ M.mem f J ∧ ∃ a, G a ∧ Fn0_d a V f := by
   rw [allowed, image_member_l e inj full]
   apply and_congr_right
   intro _
@@ -193,11 +178,9 @@ theorem fe_allowed_read_l (hM : Extensional M) (hE : Extensional E)
   · rintro ⟨a, ha, fn⟩
     exact ⟨e a, (generic (e a)).mpr ⟨a, ha, rfl⟩, by balance [Iff.mp, fe_fn_image_l]⟩
 
-theorem fe_selected_read_l (hZF : M.Models ZF) (hE : Extensional E)
-    (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {G : M.Domain → Prop} {H : E.Domain} (generic : ∀ y, E.mem y H ↔ ∃ a, G a ∧ e a = y)
-    {k : Bool} {V P J W Q T f g : M.Domain} (table : Fe_table_d k V P J W Q T)
+theoremₛ fe_selected_read_l (hZF : M.Models ZF) (hE e inj full)
+    .. {H} (generic)
+    {k} {V P J W Q T f g} (table : Fe_table_d k V P J W Q T)
     (proper : ∀ a, G a → M.mem a P) (hf : M.mem f J) (hg : M.mem g J) :
     Fe_selected_d H (e T) (e f) (e g) ↔ ∃ a, G a ∧ Fe_compare_d k V a f g := by
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -229,25 +212,20 @@ theorem fe_selected_read_l (hZF : M.Models ZF) (hE : Extensional E)
       (image_member_l e inj full).mpr ((read code edge a).mpr ⟨proper a ha,comp⟩)⟩
 
 /-- 允许的实际图给出原始塔代表，不从存在性选择全局代表函数。 -/
-theorem fe_allowed_rep_l (hZF : M.Models ZF) (hE : Extensional E)
-    (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {G : M.Domain → Prop} {J V : M.Domain} {H A : E.Domain}
-    (generic : ∀ y, E.mem y H ↔ ∃ a, G a ∧ e a = y) (allowed : Fe_allowed_d (e J) (e V) H A)
-    {x : E.Domain} (hx : E.mem x A) : ∃ r : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G,
+theoremₛ fe_allowed_rep_l (hZF hE e inj full)
+    .. {J V} {H A}
+    (generic allowed)
+    {x} (hx : E.mem x A) : ∃ r : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G,
       M.mem r.graph J ∧ Fn0_d r.condition V r.graph ∧ e r.graph = x := by
   obtain ⟨f,hf,rfl⟩ := (full J x).mp ((allowed x).mp hx).1
   obtain_dep ⟨_,a,ha,fn⟩ := (fe_allowed_read_l hZF.1 hE e inj full generic allowed f).mp hx
-  obtain_dep ⟨X,hX⟩ := KP.exists_union (ZF.modelsKP hZF) a
+  obtainₛ X, hX := ⟪⋃a⟫
   have fun' := fn0_function_l (ZF.modelsKP hZF) fn
   exact ⟨⟨a,X,hX,f,fun'.1,fun'.2.1,ha⟩,hf,fn,rfl⟩
 
-theorem fe_selected_atom_l (hZF : M.Models ZF) (hE : Extensional E)
-    (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {G : M.Domain → Prop} {H : E.Domain} (generic : ∀ y, E.mem y H ↔ ∃ a, G a ∧ e a = y)
-    {k : Bool} {V P J W Q T : M.Domain} (table : Fe_table_d k V P J W Q T)
-    (proper : ∀ a, G a → M.mem a P) {r s : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G}
+theoremₛ fe_selected_atom_l (hZF hE e inj full)
+    {G : M.Domain → Prop} {H : E.Domain} (generic)
+    {k : Bool} {V P J W Q T : M.Domain} (table proper) {r s : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G}
     (hr : M.mem r.graph J) (hs : M.mem s.graph J)
     (fr : Fn0_d r.condition V r.graph) (fs : Fn0_d s.condition V s.graph) :
     Fe_selected_d H (e T) (e r.graph) (e s.graph) ↔

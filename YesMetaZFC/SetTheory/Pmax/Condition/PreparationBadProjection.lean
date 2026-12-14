@@ -22,7 +22,7 @@ set_predicate Co_bad_catalog_d / co_bad_catalog_m (ω κ H A D) in M using I₀,
 end
 
 /-- 后续扩张保持平稳性时，投影仍逐点读取原先的坏壳集合。 -/
-theorem co_bad_projection_image_l {N : Structure.{u}}
+theoremₛ co_bad_projection_image_l {N : Structure.{u}}
     (Z : M.Models ZF) (ZN : N.Models ZF)
     (j : M.Domain → N.Domain) (inj : Function.Injective j)
     (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
@@ -74,16 +74,11 @@ theorem co_bad_projection_image_l {N : Structure.{u}}
     balance [Iff.mpr, image_member_l, ((read a).mpr ⟨ak,X,XD,(slice a X).mp hs⟩)]
 
 /-- 在原坏壳载体的幂集中实际分离，定义对任意四个参数总是有值。 -/
-theorem co_bad_catalog_exists_l (Z : M.Models ZF) (ω κ H A : M.Domain) :
+theoremₛ co_bad_catalog_exists_l (Z) (ω κ H A : M.Domain) :
     ∃ D, Co_bad_catalog_d (kp_pair_l (ZF.modelsKP Z)) ω κ H A D := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet Z H
-  let ρ : Env M 4 := (((⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push κ).push H).push A
-  let φ : UnarySchema 4 := {
-    code := closedₛ sp_bad_hull_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z φ ρ P
-  exact ⟨D,fun Y => (hD Y).trans ((and_congr (hP Y) (readₛ sp_bad_hull_sat_l I Z.1 (ρ.push Y) ..)).trans
-    ⟨And.right,fun h => ⟨h.1,h⟩⟩)⟩
+  obtainₛ D, hD := ⟪Y ∈ 𝒫(H) | Sp_bad_hull_d(ω, κ, H, A, Y)⟫ using I
+  exact ⟨D, fun Y => (hD Y).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩⟩
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM
@@ -91,7 +86,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在初段模型分离出整份坏壳集合。该集合在指定的真实 Hχ 上平稳。 -/
-theorem co_bad_hull_set_l {ω κ ℓ W χ H A : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_bad_hull_set_l {ω κ ℓ W χ H A} (hw : M.IsOmega ω)
     (ord : M.IsOrdinal κ) (wκ : M.mem ω κ) (add : M.IsOrdinalAddition I ℓ κ ω) (core : V_d I ℓ W)
     (sub : ∀ B, M.mem B A → M.MemberSubset B κ) (bad : ¬ Sp_semiproper_d I ω κ A)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H) (WH : M.mem W H) :
@@ -104,10 +99,10 @@ theorem co_bad_hull_set_l {ω κ ℓ W χ H A : M.Domain} (hw : M.IsOmega ω)
 
 /-- 一根覆盖 H 的后段坐标足以产生 NS2 的实际编号与平稳投影。
     计算使用原坏壳的检查值，故每个命中的壳可沿原地面嵌入回收。 -/
-theorem co_lcoll_bad_projection_l {ω κ J B R b H D μ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_lcoll_bad_projection_l {ω κ J B R b H D μ} (hw)
     (hκ : M.IsHartogsNumber I κ ω) (κH : M.MemberSubset κ H) (hμ : M.mem μ J)
     (size : M.CardinalLessOrEqual I H μ) (col : Lcoll_on_d I ω κ J B R)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G) (bg : G b)
+    (O : Cond_order_d M B R B) {G} (g : Generic_d M B R B G) (bg : G b)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R B G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ev : ∀ a s, Check_d M b a s → Qval_d M B R B G s (e a))
@@ -126,7 +121,7 @@ theorem co_lcoll_bad_projection_l {ω κ J B R b H D μ : M.Domain} (hw : M.IsOm
       E.IsSetInjectionFromTo IE (e f) (e A) (e Z₀) := image_injection_l e ei ef h
   obtain_dep ⟨j,jj⟩ := lcoll_on_collapse_l CM O hw hκ col g bg e ei ef ev hμ
   have upper : E.CardinalLessOrEqual IE (e H) (e κ) := ZF.exists_compositionInjection ZE IE (im_inj ii) jj
-  obtain_dep ⟨k,kk⟩ := ZF.exists_inclusionInjection Z I κH
+  obtainₛ k, kk := ⟪κ ↪ H⟫ using I via κH
   obtain_dep ⟨f,ff⟩ := ZF.equinumerous_of_cardinalLessOrEqual ZE IE ⟨e k,im_inj kk⟩ upper
   have memE X (hX : E.mem X (e D)) : E.MemberSubset X (e H) ∧ E.CardinalLessOrEqual IE X (e ω) := by
     obtain ⟨Y,YD,rfl⟩ := (ef D X).mp hX

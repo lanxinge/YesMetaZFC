@@ -27,7 +27,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 合法出题的界是极限序数，直接从回复语言的第四项读取。 -/
-theorem tg_issued_limit_l
+theoremₛ tg_issued_limit_l
     (J : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 46)
     (issued : Formula.satisfies ρ tg_issued0_m) : M.IsLimitOrdinal (ρ.bound 24) := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, language⟩ :=
@@ -38,7 +38,7 @@ theorem tg_issued_limit_l
   exact (Formula.satisfies_isLimitOrdinal_iff ..).mp ((Formula.satisfies_conj_iff ..).mp h).1
 
 /-- 原合法请求自动选择旧完整源，历史中的旧回答与该源的存档逐字相同。 -/
-theorem Tg_past_events_d.continue_l {ω H X R₀ b₀ b Q C : M.Domain}
+theoremₛ Tg_past_events_d.continue_l {ω H X R₀ b₀ b Q C}
     (model₀ : Smem_d I b₀ X R₀) (xt : M.TransitiveSet X)
     (trans : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
     (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (ρ : Env (rt_model_l C nc) 46)
@@ -110,7 +110,7 @@ variable {ω X R μ K η C Y S μ' K' η' D : M.Domain}
   (nd : Nonempty {x // M.mem x D}) (ι : Env (rt_model_l D nd) 46)
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
-theorem Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W : M.Domain}
+theoremₛ Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W}
     (context : Tg_context_d I ω X R η C) (current : Tg_context_d I ω Y S η' D)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ' K' Y S)
     (numbers : Rr_layer_d I ω B T w z) (rootExt : Rf_ext_d I B T)
@@ -194,8 +194,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.continue_tree_l {ω X η C Y η₀ C₀ μ μ₀ K K₀ R S c₀ α ξ T J G E H
-    k c d o π π₀ Cᵣ γ Z₀ ζ V H₀ Lᵣ Vᵣ qᵣ : M.Domain}
+theoremₛ Tg_context_d.continue_tree_l {ω X η C Y η₀ C₀ μ μ₀ K K₀ R S c₀ α ξ T J G E H k c d o π π₀ Cᵣ γ Z₀ ζ V H₀ Lᵣ Vᵣ qᵣ}
     (context : Tg_context_d I ω X R η C) (prior : Tg_context_d I ω Y S η₀ C₀)
     (owner : Ic_model_d hZF ω μ K X R) (source : Ic_model_d hZF ω μ₀ K₀ Y S)
     (nc : Nonempty {x // M.mem x C}) (nc₀ : Nonempty {x // M.mem x C₀})
@@ -320,7 +319,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_past_events_d.continue_tree_l {ω X R μ K η C c₀ α ξ T Q G E L H b c o π Cᵣ γ Z : M.Domain}
+theoremₛ Tg_past_events_d.continue_tree_l {ω X R μ K η C c₀ α ξ T Q G E L H b c o π Cᵣ γ Z}
     (context : Tg_context_d I ω X R η C) (source : Ic_model_d hZF ω μ K X R)
     (nc : Nonempty {x // M.mem x C}) (ι : Env (rt_model_l C nc) 46)
     (issued : Formula.satisfies ι tg_issued0_m) (hw : (ι.bound 0).val = ω) (ne : ι.bound 23 ≠ ι.bound 1)
@@ -393,7 +392,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b c o π Cᵣ γ Z : M.Domain}
+theoremₛ Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b c o π Cᵣ γ Z}
     (context : Tg_context_d I ω X R η C) (source : Ic_model_d hZF ω μ K X R)
     (nc : Nonempty {x // M.mem x C}) (ι : Env (rt_model_l C nc) 46)
     (issued : Formula.satisfies ι tg_issued0_m) (hw : (ι.bound 0).val = ω)
@@ -517,7 +516,7 @@ structure Tg_run_d (ω c₀ o Cᵣ γ Z A : M.Domain) (v : Fin 18 → M.Domain) 
   play : Tg_past_play_d I ω (v 13) Z (v 0) (v 1) (v 5) (u 4) (u 3) (u 20)
   critical : It_critical_bound_d I γ (v 9) (v 11)
 
-theorem Tg_run_d.read_l {ω c₀ o Cᵣ γ Z A : M.Domain} {v : Fin 18 → M.Domain} {u : Fin 46 → M.Domain}
+theoremₛ Tg_run_d.read_l {ω c₀ o Cᵣ γ Z A} {v} {u}
     (h : Tg_run_d hZF ω c₀ o Cᵣ γ Z A v u) :
     let X₀ := smdl_structure_l I (R := v 1) h.model.1.2.1
     let C : X₀.Domain := ⟨v 5, h.context.member⟩
@@ -556,13 +555,13 @@ set_predicate Tg_run_native_d / tg_run_m (ω c₀ o C γ Z A v:18 u:46) in M
     u[19] ∈ v[6] ∧ tg_common_tree_sat_l(ω,v[13] ,v[10] ,o,v[16] ,u[7]) ∧
     tg_past_play_sat_l(ω,v[13] ,Z,v[0] ,v[1] ,v[5] ,u[4] ,u[3] ,u[20]) ∧ It_critical_bound_d(γ,v[9] ,v[11])⟫
 
-@[simp] theorem tg_run_closed_l {d} (ω c₀ o C γ Z A : Term d) (v : Fin 18 → Term d) (u : Fin 46 → Term d)
+@[simp] theoremₛ tg_run_closed_l {d} (ω c₀ o C γ Z A : Term d) (v : Fin 18 → Term d) (u : Fin 46 → Term d)
     (hw : ω.freeSupport = []) (hc : c₀.freeSupport = []) (ho : o.freeSupport = []) (hC : C.freeSupport = [])
     (hγ : γ.freeSupport = []) (hZ : Z.freeSupport = []) (hA : A.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hu : ∀ i, (u i).freeSupport = []) : (tg_run_m ω c₀ o C γ Z A v u).FreeClosed := by
   simp -implicitDefEqProofs [hw, hc, ho, hC, hγ, hZ, hA, hv, hu]
 
-theorem tg_run_sat_l {d} (η : Env M d) (ω c₀ o C γ Z A : Term d) (v : Fin 18 → Term d) (u : Fin 46 → Term d) :
+theoremₛ tg_run_sat_l .. (η : Env M d) (ω c₀ o C γ Z A v u) :
     Formula.satisfies η (tg_run_m ω c₀ o C γ Z A v u) ↔
       Tg_run_d hZF (ω.eval η) (c₀.eval η) (o.eval η) (C.eval η) (γ.eval η) (Z.eval η) (A.eval η)
         (fun i => (v i).eval η) (fun i => (u i).eval η) := by
@@ -577,20 +576,19 @@ noncomputable def Tg_run_code_d (ω c₀ o C γ Z A n s : M.Domain) : Prop := �
 set_predicate existing Tg_run_code_d / tg_run_code0_m (ω c₀ o C γ Z A n s) bound in M using hZF, hZF.1 :=
   ⟪∃ q : 64, rt_tuple_sat_l(q, s) ∧ tg_run_sat_l(ω, c₀, o, C, γ, Z, A, selectₛ(q, fun (i : Fin 18) => i.castAdd 46) , selectₛ(q, fun (i : Fin 46) => Fin.natAdd 18 i)) ∧ esp_eq(q[37] , n)⟫
 
-theorem tg_run_code0_closed_l : tg_run_code0_m.FreeClosed := tg_run_code0_m_freeClosed
+theoremₛ tg_run_code0_closed_l : tg_run_code0_m.FreeClosed := tg_run_code0_m_freeClosed
 
 noncomputable def tg_run_code_m {d} (ω c₀ o C γ Z A n s : Term d) : Formula 1 d :=
   tg_run_code0_m.bind (fun i => [ω,c₀,o,C,γ,Z,A,n,s].get i)
 
-@[simp] theorem tg_run_code_closed_l {d} (ω c₀ o C γ Z A n s : Term d)
-    (hw : ω.freeSupport = []) (hc : c₀.freeSupport = []) (ho : o.freeSupport = []) (hC : C.freeSupport = [])
-    (hγ : γ.freeSupport = []) (hZ : Z.freeSupport = []) (hA : A.freeSupport = [])
+@[simp] theoremₛ tg_run_code_closed_l .. (ω c₀ o C γ Z A n s : Term d)
+    (hw hc ho hC hγ hZ hA)
     (hn : n.freeSupport = []) (hs : s.freeSupport = []) : (tg_run_code_m ω c₀ o C γ Z A n s).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _
     (Fin.cases hw (Fin.cases hc (Fin.cases ho (Fin.cases hC (Fin.cases hγ (Fin.cases hZ
       (Fin.cases hA (Fin.cases hn (Fin.cases hs (fun i => Fin.elim0 i)))))))))) _).mpr tg_run_code0_closed_l
 
-theorem tg_run_code_sat_l {d} (η : Env M d) (ω c₀ o C γ Z A n s : Term d) :
+theoremₛ tg_run_code_sat_l .. (η ω c₀ o C γ Z A n s) :
     Formula.satisfies η (tg_run_code_m ω c₀ o C γ Z A n s) ↔
       Tg_run_code_d hZF (ω.eval η) (c₀.eval η) (o.eval η) (C.eval η) (γ.eval η) (Z.eval η) (A.eval η) (n.eval η) (s.eval η) := by
   rw [tg_run_code_m, Formula.satisfies_bind, tg_run_code0_sat_l hZF]
@@ -619,13 +617,13 @@ set_predicate Tg_run_next_d / tg_run_next_fields_m (ω c₀ v:18 u:46 w:18 t:46)
 noncomputable def tg_run_next_m {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) : Formula 1 d :=
   tg_run_next_fields_m ω c₀ v u w t
 
-@[simp] theorem tg_run_next_closed_l {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d)
+@[simp] theoremₛ tg_run_next_closed_l {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d)
     (hw : ω.freeSupport = []) (hc : c₀.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw' : ∀ i, (w i).freeSupport = [])
     (hu : ∀ i, (u i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) : (tg_run_next_m ω c₀ v w u t).FreeClosed := by
   balance [tg_run_next_fields_m_freeClosed]
 
-theorem tg_run_next_sat_l {d} (η : Env M d) (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) :
+theoremₛ tg_run_next_sat_l .. (η : Env M d) (ω c₀ v w u t) :
     Formula.satisfies η (tg_run_next_m ω c₀ v w u t) ↔ Tg_run_next_d hZF (ω.eval η) (c₀.eval η)
       (fun i => (v i).eval η) (fun i => (u i).eval η) (fun i => (w i).eval η) (fun i => (t i).eval η) := by
   balance [tg_run_next_fields_read_l]
@@ -639,7 +637,7 @@ set_predicate existing Tg_run_edge_d / tg_run_edge0_m (ω c₀ s t) bound in M u
   ⟪∃ q : 128, rt_tuple_sat_l(selectₛ(q, fun (i : Fin 64) => i.castAdd 64) , s) ∧ rt_tuple_sat_l(selectₛ(q, fun (i : Fin 64) => Fin.natAdd 64 i) , t) ∧
     Tg_run_next_d(ω, c₀, selectₛ(q, fun (i : Fin 18) => (i.castAdd 46).castAdd 64) , selectₛ(q, fun (i : Fin 46) => (Fin.natAdd 18 i).castAdd 64) , selectₛ(q, fun (i : Fin 18) => Fin.natAdd 64 (i.castAdd 46)) , selectₛ(q, fun (i : Fin 46) => Fin.natAdd 64 (Fin.natAdd 18 i)))⟫
 
-theorem Tg_run_edge_d.read_l {ω c s t : M.Domain} {v w : Fin 64 → M.Domain}
+theoremₛ Tg_run_edge_d.read_l {ω c s t : M.Domain} {v w : Fin 64 → M.Domain}
     (edge : Tg_run_edge_d hZF ω c s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
     Tg_run_next_d hZF ω c (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 18 i))
       (fun i => w (i.castAdd 46)) (fun i => w (Fin.natAdd 18 i)) := by
@@ -648,22 +646,22 @@ theorem Tg_run_edge_d.read_l {ω c s t : M.Domain} {v w : Fin 64 → M.Domain}
   have ew := rt_tuple_inj_l pt' pt
   exact ev ▸ ew ▸ step
 
-theorem tg_run_edge0_closed_l : tg_run_edge0_m.FreeClosed := tg_run_edge0_m_freeClosed
+theoremₛ tg_run_edge0_closed_l : tg_run_edge0_m.FreeClosed := tg_run_edge0_m_freeClosed
 
 noncomputable def tg_run_edge_m {d} (ω c₀ s t : Term d) : Formula 1 d := tg_run_edge0_m.bind (fun i => [ω,c₀,s,t].get i)
 
-@[simp] theorem tg_run_edge_closed_l {d} (ω c₀ s t : Term d)
-    (hw : ω.freeSupport = []) (hc : c₀.freeSupport = []) (hs : s.freeSupport = []) (ht : t.freeSupport = []) :
+@[simp] theoremₛ tg_run_edge_closed_l .. (ω c₀ s t : Term d)
+    (hw hc) (hs : s.freeSupport = []) (ht : t.freeSupport = []) :
     (tg_run_edge_m ω c₀ s t).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _
     (Fin.cases hw (Fin.cases hc (Fin.cases hs (Fin.cases ht (fun i => Fin.elim0 i))))) _).mpr tg_run_edge0_closed_l
 
-theorem tg_run_edge_sat_l {d} (η : Env M d) (ω c₀ s t : Term d) :
+theoremₛ tg_run_edge_sat_l .. (η ω c₀ s t) :
     Formula.satisfies η (tg_run_edge_m ω c₀ s t) ↔ Tg_run_edge_d hZF (ω.eval η) (c₀.eval η) (s.eval η) (t.eval η) := by
   rw [tg_run_edge_m, Formula.satisfies_bind, tg_run_edge0_sat_l hZF]
   rfl
 
-theorem Tg_run_d.pack_l {ω c₀ o C γ Z A : M.Domain} {v : Fin 18 → M.Domain} {u : Fin 46 → M.Domain}
+theoremₛ Tg_run_d.pack_l {ω c₀ o C γ Z A} {v} {u}
     (h : Tg_run_d hZF ω c₀ o C γ Z A v u) : ∃ s, Tg_run_code_d hZF ω c₀ o C γ Z A (u 19) s := by
   let q : Fin 64 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v u
   obtain_dep ⟨s, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
@@ -685,7 +683,7 @@ variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_pnice_d.extension_keep_l {ω c α T Q G E L β T' Q' G' E' L' ξ k : M.Domain}
+theoremₛ It_pnice_d.extension_keep_l {ω c α T Q G E L β T' Q' G' E' L' ξ k}
     (h : It_pnice_d hZF ω c α T Q G E L) (g : It_pnice_d hZF ω c β T' Q' G' E' L')
     (e : It_extension_d α ξ k T Q G E β T' Q' G' E') :
     (∀ i j, M.mem j α → (Rd_entry_d i j T' ↔ Rd_entry_d i j T)) ∧
@@ -693,7 +691,7 @@ theorem It_pnice_d.extension_keep_l {ω c α T Q G E L β T' Q' G' E' L' ξ k : 
   obtain_dep ⟨order,t,q,gmap,e'⟩ := h.tree.extension_keep_l hZF e
   exact_pack ⟨order,t,q,gmap,e',it_levels_subset_l hZF.1 h.function.1
     (fun i l => (h.levels i l).mp) (fun i l => (g.levels i l).mpr) e'⟩
-theorem Tg_run_next_d.keep_l {ω c o C γ Z A : M.Domain} {v w : Fin 64 → M.Domain}
+theoremₛ Tg_run_next_d.keep_l {ω c o C γ Z A : M.Domain} {v w : Fin 64 → M.Domain}
     (h : Tg_run_d hZF ω c o C γ Z A (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 18 i)))
     (g : Tg_run_d hZF ω c o C γ Z A (fun i => w (i.castAdd 46)) (fun i => w (Fin.natAdd 18 i)))
     (step : Tg_run_next_d hZF ω c (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 18 i))
@@ -737,7 +735,7 @@ structure Tg_sequence_d (ω c o C γ Z A D f : M.Domain) : Prop where
   rows : ∀ i s, Rd_entry_d i s f → ∃ n, M.SuccessorOf n i ∧ Tg_run_code_d hZF ω c o C γ Z A n s
   steps : ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s f → Rd_entry_d j t f → Tg_run_edge_d hZF ω c s t
 
-theorem Tg_sequence_d.read_l {ω c o C γ Z A D f : M.Domain}
+theoremₛ Tg_sequence_d.read_l {ω c o C γ Z A D f : M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f) {i s} {v : Fin 64 → M.Domain}
     (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s) :
     Tg_run_d hZF ω c o C γ Z A (fun j => v (j.castAdd 46)) (fun j => v (Fin.natAdd 18 j)) ∧ M.mem i (v 6) := by
@@ -747,8 +745,8 @@ theorem Tg_sequence_d.read_l {ω c o C γ Z A D f : M.Domain}
   exact ⟨run, run.tree.tree.diagram.order.ordinal.transitive n (num ▸ run.span) i ns.predecessor_mem⟩
 
 /-- 并列中的每个真实扩展器来自某一有限轮，故保留同一个临界点下界。 -/
-theorem Tg_sequence_d.critical_bound_l {ω c o C γ Z A D f Q E : M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f)
+theoremₛ Tg_sequence_d.critical_bound_l {ω c o C γ Z A D f Q E}
+    (h)
     (models : ∀ x, M.mem x Q ↔ Tg_run_value_d (n := 63) 9 f x)
     (column : ∀ x, M.mem x E ↔ Tg_run_value_d (n := 63) 11 f x) : It_critical_bound_d I γ Q E := by
   rintro i p κ L F ⟨q, pair, hq⟩ payload
@@ -757,9 +755,9 @@ theorem Tg_sequence_d.critical_bound_l {ω c o C γ Z A D f Q E : M.Domain}
     (h.read_l hZF hs code).1.critical i p κ L F ⟨q, pair, hq⟩ payload
   exact_pack ⟨a, X, R, ⟨r, hp, (models r).mpr ⟨v, n, s, hs, code, hr⟩⟩, model, lower⟩
 
-theorem Tg_sequence_d.merge_l {ω c o C γ Z A D f : M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hω : M.IsOmega ω) {i j s t} {v w : Fin 64 → M.Domain}
-    (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
+theoremₛ Tg_sequence_d.merge_l {ω c o C γ Z A D f : M.Domain}
+    (h) (hω : M.IsOmega ω) {i j s t} {v w : Fin 64 → M.Domain}
+    (hs) (ht : Rd_entry_d j t f) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
     ∃ k r, ∃ z : Fin 64 → M.Domain, Rd_entry_d k r f ∧ Rt_tuple_d z r ∧ Tg_tree_keep_d (fun i => v (i.castAdd 50)) (fun i => z (i.castAdd 50)) ∧ Tg_tree_keep_d (fun i => w (i.castAdd 50)) (fun i => z (i.castAdd 50)) := by
   have read {i s} {v : Fin 64 → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s) := h.read_l hZF hs code
   have next {i j s t} (ij : M.SuccessorOf j i) (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) : Tg_run_keep_d (fun i : Fin 14 => i.castAdd 50) s t := by
@@ -768,8 +766,8 @@ theorem Tg_sequence_d.merge_l {ω c o C γ Z A D f : M.Domain}
   balance [Tg_run_keep_d.merge_l, h.function]
 
 /-- 旧运行直接提供公共有限框架，不另行构造或重选原树。 -/
-theorem Tg_sequence_d.frames_l {ω c o C γ Z A D f : M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω) :
+theoremₛ Tg_sequence_d.frames_l ..
+    (h hw) :
     It_frames_d hZF (fun i : Fin 14 => i.castAdd 50) ω c D f := by
   refine ⟨h.function,?_,fun _ _ _ _ _ _ hs ht ps pt => h.merge_l hZF hw hs ht ps pt⟩
   intro i s hs
@@ -780,15 +778,15 @@ theorem Tg_sequence_d.frames_l {ω c o C γ Z A D f : M.Domain}
   exact_pack ⟨v,code,read.1.tree.tree,finite,read.2,read.1.tree.function,read.1.tree.levels,read.1.past.sequence.2.1⟩
 
 /-- 并树在旧终点之前的限制由同一公共框架恢复。 -/
-theorem Tg_sequence_d.order_l {ω c o C γ Z A D f i s x y : M.Domain} {U : Fin 6 → M.Domain}
-    {v : Fin 64 → M.Domain} (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω)
+theoremₛ Tg_sequence_d.order_l {ω c o C γ Z A D f i s x y : M.Domain} {U : Fin 6 → M.Domain}
+    {v : Fin 64 → M.Domain} (h hw)
     (columns : ∀ a z, M.mem z (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val,by omega⟩ f z)
-    (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s) (hy : M.mem y (v 6)) :
+    (hs code) (hy : M.mem y (v 6)) :
     Rd_entry_d x y (U 0) ↔ Rd_entry_d x y (v 8) :=
   (h.frames_l hZF hw).order_l hZF columns hs code hy
 
-theorem Tg_sequence_d.union_l {ω c o C γ Z A D f : M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω) : ∃ U : Fin 6 → M.Domain,
+theoremₛ Tg_sequence_d.union_l ..
+    (h hw) : ∃ U : Fin 6 → M.Domain,
     It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4) ∧ M.IsSetFunction I (U 5) ∧
       ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val,by omega⟩ f x := by
   obtain_dep ⟨U,tree,lf,levels,archive,columns⟩ := (h.frames_l hZF hw).union_l hZF hw
@@ -826,20 +824,20 @@ noncomputable def Tg_run_name_d (S s : M.Domain) : Prop := ∃ v : Fin 64 → M.
 set_predicate existing Tg_run_name_d / tg_run_name0_m (S s) bound in M :=
   ⟪∃ v : 64, rt_tuple_sat_l(v, s) ∧ esp_entry(S, v[25] , v[16])⟫
 
-theorem tg_run_name0_closed_l : tg_run_name0_m.FreeClosed := tg_run_name0_m_freeClosed
+theoremₛ tg_run_name0_closed_l : tg_run_name0_m.FreeClosed := tg_run_name0_m_freeClosed
 
 noncomputable def tg_run_name_m {d} (S s : Term d) : Formula 1 d := tg_run_name0_m.bind (Fin.cases S (fun _ => s))
-@[simp] theorem tg_run_name_closed_l {d} (S s : Term d) (hS : S.freeSupport = []) (hs : s.freeSupport = []) :
+@[simp] theoremₛ tg_run_name_closed_l {d} (S s : Term d) (hS : S.freeSupport = []) (hs : s.freeSupport = []) :
     (tg_run_name_m S s).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hS (fun _ => hs)) _).mpr tg_run_name0_closed_l
 
-theorem tg_run_name_sat_l (hE : Extensional M) {d} (η : Env M d) (S s : Term d) :
+theoremₛ tg_run_name_sat_l (hE : Extensional M) .. (η : Env M d) (S s) :
     Formula.satisfies η (tg_run_name_m S s) ↔ Tg_run_name_d (S.eval η) (s.eval η) := by
   rw [tg_run_name_m, Formula.satisfies_bind, tg_run_name0_sat_l hE]; rfl
 
 variable (hZF : M.Models ZF)
 
-theorem Tg_run_edge_d.name_l {ω c o C γ Z A n m s t S : M.Domain}
+theoremₛ Tg_run_edge_d.name_l {ω c o C γ Z A n m s t S}
     (h : Tg_run_code_d hZF ω c o C γ Z A n s) (g : Tg_run_code_d hZF ω c o C γ Z A m t)
     (step : Tg_run_edge_d hZF ω c s t) (name : Tg_run_name_d S s) : Tg_run_name_d S t := by
   obtain_dep ⟨v, vs, h, _⟩ := h
@@ -856,7 +854,7 @@ theorem Tg_run_edge_d.name_l {ω c o C γ Z A n m s t S : M.Domain}
   exact ⟨w, wt, g.tree.tree.diagram.comp o (v 7) (w 7) (v 16) j (w 16)
     root even g.root S (v 25) (w 25) image (images 7)⟩
 
-theorem Tg_sequence_d.root_tree_l {ω c o C γ Z A D f S : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.root_tree_l {ω c o C γ Z A D f S : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
     (names : ∀ i s, Rd_entry_d i s f → Tg_run_name_d S s) : Tg_root_tree_d ω (U 5) (U 2) o S := by
@@ -884,7 +882,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem Tg_sequence_d.even_branch_l {ω c o C γ Z A D f : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.even_branch_l {ω c o C γ Z A D f : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_tree_d hZF ω c ω (U 0) (U 1) (U 2) (U 3))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val,by omega⟩ f x) :
@@ -917,7 +915,7 @@ noncomputable def Tg_odd_tail_d (ω H T G B b : M.Domain) : Prop := ∃ z,
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.late_odd_l {ω c o C γ Z A D f B e s₀ y : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.late_odd_l {ω c o C γ Z A D f B e s₀ y : M.Domain} {U : Fin 6 → M.Domain}
     {v₀ : Fin 64 → M.Domain} (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
@@ -981,11 +979,9 @@ theorem Tg_sequence_d.late_odd_l {ω c o C γ Z A D f B e s₀ y : M.Domain} {U 
     exact (not_even ((even y).mpr ⟨v, k, s, hs, code,
       yr.symm ▸ tree.tree.diagram.order.refl (v 7) (h.read_l hZF hs code).1.finite⟩)).elim
 
-theorem Tg_sequence_d.odd_tail_l {ω c o C γ Z A D f B b : M.Domain} {U : Fin 6 → M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f)
-    (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
-    (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
-    (even_branch : It_branch_d ω (U 0) B) (even : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 64) f (U 0) x)
+theoremₛ Tg_sequence_d.odd_tail_l {ω c o C γ Z A D f B b} {U}
+    (h tree columns)
+    (even_branch : It_branch_d ω (U 0) B) (even)
     (branch : It_branch_d ω (U 0) b) (ne : b ≠ B) :
     Tg_odd_cofinal_d ω b (U 5) ∧ Tg_odd_tail_d ω (U 5) (U 0) (U 2) B b := by
   classical

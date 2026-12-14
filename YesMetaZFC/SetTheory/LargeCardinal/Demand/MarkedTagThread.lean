@@ -22,8 +22,8 @@ private set_predicate Td_tag_pull_test_d / td_tag_pull_test_m
     FilterZF.pull_sat_l(X,f,Q,R) ∧ R ∈ U⟫
 
 /-- 同时拉回整张带标签测试表，在原塔取共同线程，再按固定标签逐坐标配对。 -/
-theorem Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
-    {ω o L A B P T F U₀ K G U_t H h t C E : M.Domain}
+theoremₛ Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
+    {ω o L A B P T F U₀ K G U_t H h t C E}
     (pool : Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t)
     (pair : M.IsCartesianProduct I P A B)
     (words : Fseq_space_d I ω B H)
@@ -50,7 +50,7 @@ theorem Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
     have sub := ((ed Q).mp qV).1
     exact ⟨R,(sat n R).mpr ⟨Q,s,v,k,X,Y,U,f,nQ,at₀,sh,vt,hX,hY,src,map,rR,
       (ed.member_l Z.1 sub rR).mp qV⟩⟩)
-  obtain_dep ⟨D,power⟩ := ZF.exists_powerSet Z H
+  obtainₛ D, power := ⟪𝒫(H)⟫
   have test := fun n R (nR : Rd_entry_d n R A₀) => (sat n R).mp (read n R nR)
   have dom : M.IsSetFunctionFromTo I A₀ ω D := by
     refine ⟨fn.1,fn.2.1,fun n nw => ?_⟩
@@ -90,14 +90,12 @@ noncomputable def Td_coherent_tower_d (P N : M.Domain) : Prop :=
 
 /-- 在实际标记枝和固定标签列上，整个推前测度序列由替换构造。
     原塔的投影律和整塔可数完备性一并保留。 -/
-theorem Td_tag_measure_pool_d.tower_l (CM : M.Models ZFC)
-    {ω o L A B P T F U₀ K G U_t H H' h t χ L' J γ S Uₚ : M.Domain}
+theoremₛ Td_tag_measure_pool_d.tower_l (CM)
+    {ω o L A B P T F U₀ K G U_t H H' h t χ L' J γ S Uₚ}
     (tab : Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t)
     (old : Td_measure_pool_d Z ω χ o L' L J B γ S F U₀ Uₚ) (empty : ∀ x, ¬ M.mem x o)
-    (hw : M.IsOmega ω) (mark : Fseq_space_d I ω L H') (words : Fseq_space_d I ω B H)
-    (pair : M.IsCartesianProduct I P A B)
-    (fh : M.IsSetFunctionFromTo I h ω L) (hb : Branch_d H' T h) (ft : Fn0_d ω A t)
-    (complete : Td_thread_complete_d Z ω o L B H h F U₀) :
+    (hw : M.IsOmega ω) (mark : Fseq_space_d I ω L H') (words pair)
+    (fh : M.IsSetFunctionFromTo I h ω L) (hb : Branch_d H' T h) (ft complete) :
     ∃ N, Fn0_d ω U_t N ∧
       (∀ n U, Rd_entry_d n U N ↔ M.mem n ω ∧ ∃ k s v,
         Td_tag_index_d n L A k s v ∧ M.MemberSubset s h ∧ M.MemberSubset v t ∧ Rd_entry_d k U G) ∧
@@ -107,37 +105,34 @@ theorem Td_tag_measure_pool_d.tower_l (CM : M.Models ZFC)
         ∃ b, Fn0_d ω P b ∧ ∀ n Q, Rd_entry_d n Q E →
           ∃ r, M.mem r Q ∧ Fn0_d n P r ∧ M.MemberSubset r b := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 5 := ⟨fun i => [G,t,h,A,L].get i,fun _ => L⟩
-  let φ : BinarySchema 5 := {code := closedₛ (td_tag_tower_entry_m (.bound 6) (.bound 5)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n U : φ.denote ρ n U ↔ Td_tag_tower_entry_d L A h t G n U :=
-    readₛ td_tag_tower_entry_sat_l Z.1 ..
   let tf := fn0_function_l kp ft
-  obtain_dep ⟨N,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := U_t)
-    (fun n nw => by
-      obtain_dep ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark fh).mp hb n nw
-      have fs := sh.isSetFunctionFromTo fh (hw.transitive kp n nw)
-      obtain_dep ⟨v,fv,vt,_⟩ := ds_prefix_l I Z hw tf nw
-      obtain_dep ⟨k,kv⟩ := (I).total s v
-      have idx : Td_tag_index_d n L A k s v := ⟨kv,fn0_of_function_l kp fs,fn0_of_function_l kp fv⟩
-      have kK := (tab.domain k).mpr ⟨n,s,v,nw,sT,idx⟩
-      obtain_dep ⟨U,_,kU⟩ := tab.function.2.2 k kK
-      exact ⟨U,(sat n U).mpr ⟨k,s,v,idx,
-        (ds_restrict_iff_l I fs fh.1).mp sh,(ds_restrict_iff_l I fv tf.1).mp vt,kU⟩⟩)
-    (fun n _ U V hU hV => by
-      obtain_dep ⟨k,s,v,i,sh,vt,kU⟩ := (sat n U).mp hU
-      obtain_dep ⟨l,s',v',j,sh',vt',lV⟩ := (sat n V).mp hV
-      have es := ((ds_restrict_iff_l I (fn0_function_l kp j.2.1) fh.1).mpr sh').eq Z.1
-        ((ds_restrict_iff_l I (fn0_function_l kp i.2.1) fh.1).mpr sh)
-      have ev := ((ds_restrict_iff_l I (fn0_function_l kp j.2.2) tf.1).mpr vt').eq Z.1
-        ((ds_restrict_iff_l I (fn0_function_l kp i.2.2) tf.1).mpr vt)
-      subst s' v'
-      have el := kpair_unique_l M Z.1 j.1 i.1
-      exact tab.function.1.2 k U V kU (el ▸ lV))
-    (fun n U nw row => by
-      obtain_dep ⟨k,_,_,_,_,_,kU⟩ := (sat n U).mp row
-      exact tab.function.output_mem_of_pairMember kU)
-  have read n U := (graph n U).trans (and_congr_right fun _ => sat n U)
+  obtainₛ N, fn, read := ⟪n ∈ ω ↦ U ∈ U_t | Td_tag_tower_entry_d(L, A, h, t, G, n, U)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark fh).mp hb n nw
+    have fs := sh.isSetFunctionFromTo fh (hw.transitive kp n nw)
+    obtain_dep ⟨v,fv,vt,_⟩ := ds_prefix_l I Z hw tf nw
+    obtain_dep ⟨k,kv⟩ := (I).total s v
+    have idx : Td_tag_index_d n L A k s v := ⟨kv,fn0_of_function_l kp fs,fn0_of_function_l kp fv⟩
+    have kK := (tab.domain k).mpr ⟨n,s,v,nw,sT,idx⟩
+    obtain_dep ⟨U,_,kU⟩ := tab.function.2.2 k kK
+    exact ⟨U,⟨k,s,v,idx,
+      (ds_restrict_iff_l I fs fh.1).mp sh,(ds_restrict_iff_l I fv tf.1).mp vt,kU⟩⟩
+  case unique =>
+    intro n _ U V hU hV
+    obtain_dep ⟨k,s,v,i,sh,vt,kU⟩ := hU
+    obtain_dep ⟨l,s',v',j,sh',vt',lV⟩ := hV
+    have es := ((ds_restrict_iff_l I (fn0_function_l kp j.2.1) fh.1).mpr sh').eq Z.1
+      ((ds_restrict_iff_l I (fn0_function_l kp i.2.1) fh.1).mpr sh)
+    have ev := ((ds_restrict_iff_l I (fn0_function_l kp j.2.2) tf.1).mpr vt').eq Z.1
+      ((ds_restrict_iff_l I (fn0_function_l kp i.2.2) tf.1).mpr vt)
+    subst s' v'
+    have el := kpair_unique_l M Z.1 j.1 i.1
+    exact tab.function.1.2 k U V kU (el ▸ lV)
+  case bound =>
+    intro n U nw row
+    obtain_dep ⟨k,_,_,_,_,_,kU⟩ := row
+    exact tab.function.output_mem_of_pairMember kU
   refine ⟨N,fn0_of_function_l kp fn,read,?_,?_⟩
   · intro n m U V nU mV nm
     obtain_dep ⟨_,k,s,v,is,sh,vt,kU⟩ := (read n U).mp nU

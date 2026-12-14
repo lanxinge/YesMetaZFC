@@ -11,7 +11,7 @@ set_predicate Co_shell_intersect_d / co_shell_intersect_m (X H Y) in M :=
   ⟪∀ x, x ∈ Y ↔ x ∈ X ∧ x ∈ H⟫
 
 /-- 把壳层上的俱乐部拉回任意包含该壳层的环境。构造实际交壳序列来验证闭性。 -/
-theorem co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D : M.Domain}
+theoremₛ co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D}
     (hw : M.IsOmega ω) (HK : M.MemberSubset H K)
     (club : Cc_club_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω H D) :
     ∃ C, Cc_club_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω K C ∧
@@ -22,25 +22,16 @@ theorem co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D : M.Domain}
   let P := ZF.modelsKP Z
   let I := kp_pair_l P
   obtain_dep ⟨C₀,all,read₀⟩ := ZFC.cc_all_l I CM hw K
-  let ρ : Env M 2 := ⟨Fin.cases H (fun _ => D),fun _ => H⟩
-  let φ : UnarySchema 2 :=
-    {code := closedₛ Formula.existsMem (.bound 2) (co_shell_intersect_m (.bound 1) (.bound 2) .newest)}
-  obtain_dep ⟨C,read⟩ := ZF.separation_exists_d Z φ ρ C₀
-  have spec X : M.mem X C ↔ M.MemberSubset X K ∧ M.CardinalLessOrEqual I X ω ∧
-      ∃ Y, M.mem Y D ∧ Co_shell_intersect_d X H Y := by
-    rw [read X,read₀ X, and_assoc]
-    exact and_congr_right (fun _ => and_congr_right fun _ =>
-      (Formula.satisfies_existsMem_iff (ρ.push X) (.bound 2) _).trans
-        (exists_congr fun Y => and_congr_right fun _ =>
-          co_shell_intersect_sat_l ((ρ.push X).push Y) (.bound 1) (.bound 2) .newest))
+  obtainₛ C, spec := ⟪X ∈ 𝒫(K) |
+    Formula.satisfies_cardinalLessOrEqual_iff(X, ω) ∧ ∃ Y ∈ D, Co_shell_intersect_d(X, H, Y)⟫ using I
   refine ⟨C,⟨fun X h => ⟨((spec X).mp h).1,((spec X).mp h).2.1⟩,?_,?_⟩,spec⟩
   · intro A AK aω
-    obtain_dep ⟨Y,hY⟩ := KP.intersection_exists_d P A H
+    obtainₛ Y, hY := ⟪z ∈ A | z ∈ H⟫
     obtain_dep ⟨f,inj⟩ := aω
-    obtain_dep ⟨_,inc⟩ := ZF.exists_inclusionInjection Z I (fun x h => ((hY x).mp h).1)
+    obtainₛ _, inc := ⟪Y ↪ A⟫ using I via (fun x h => ((hY x).mp h).1)
     obtain_dep ⟨B,bD,yB⟩ := club.unbounded Y (fun x h => ((hY x).mp h).2)
       (ZF.exists_compositionInjection Z I inc inj)
-    obtain_dep ⟨X,hX⟩ := KP.exists_unionOfTwo P A B
+    obtainₛ X, hX := ⟪A ∪ B⟫
     have ⟨bH,bω⟩ := club.members B bD
     have xK : M.MemberSubset X K := fun x h => ((hX x).mp h).elim (AK x) (fun h => HK x (bH x h))
     have meet : Co_shell_intersect_d X H B := fun x =>
@@ -49,36 +40,30 @@ theorem co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D : M.Domain}
     exact ⟨X,(spec X).mpr ⟨xK,ZF.countable_union_two_l I Z hw ⟨f,inj⟩ bω hX,B,bD,meet⟩,
       fun x h => (hX x).mpr (.inl h)⟩
   · intro f X ff inc un
-    let σ : Env M 2 := ⟨Fin.cases f (fun _ => H),fun _ => H⟩
-    let ψ : BinarySchema 2 :=
-      {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-        (co_shell_intersect_m .newest (.bound 4) (.bound 1)))}
-    have sat a Y : ψ.denote σ a Y ↔ ∃ s, Rd_entry_d a s f ∧ Co_shell_intersect_d s H Y := by
-      apply (BinarySchema.read_open _ _ σ a Y).trans
-      exact (Formula.satisfies_exists_iff _ _).trans (exists_congr fun s =>
-        (Formula.satisfies_conj_iff _ _ _).trans (and_congr
-          (rd_entry0_sat_l Z.1 _ _ _ _) (co_shell_intersect_sat_l _ _ _ _)))
-    obtain_dep ⟨g,fg,edges⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ σ (source := ω) (target := D)
-      (fun n hn => by
-        obtain_dep ⟨s,sC,ns⟩ := ff.2.2 n hn
-        obtain_dep ⟨Y,_,hY⟩ := ((spec s).mp sC).2.2
-        exact ⟨Y,(sat n Y).mpr ⟨s,ns,hY⟩⟩)
-      (fun n _ A B a b => by
-        obtain_dep ⟨s,ns,sa⟩ := (sat n A).mp a
-        obtain_dep ⟨t,nt,tb⟩ := (sat n B).mp b
-        have eq := ff.1.2 n s t ns nt
-        exact Z.1.eq_of_same_members _ _ fun x => (sa x).trans ((eq ▸ tb : Co_shell_intersect_d s H B) x).symm)
-      (fun n Y hn a => by
-        obtain_dep ⟨s,ns,ys⟩ := (sat n Y).mp a
-        obtain_dep ⟨B,bD,bs⟩ := ((spec s).mp (ff.output_mem_of_pairMember ns)).2.2
-        exact (Z.1.eq_of_same_members B Y (fun x => (bs x).trans (ys x).symm)) ▸ bD)
-    have readG {n Y} (h : Rd_entry_d n Y g) := (sat n Y).mp ((edges n Y).mp h).2
+    obtainₛ g, fg, edges := ⟪a ∈ ω ↦ Y ∈ D | ∃ s, Rd_entry_d(a, s, f) ∧ Co_shell_intersect_d(s, H, Y)⟫ using I
+    case total =>
+      intro n hn
+      obtain_dep ⟨s,sC,ns⟩ := ff.2.2 n hn
+      obtain_dep ⟨Y,_,hY⟩ := ((spec s).mp sC).2.2
+      exact ⟨Y,⟨s,ns,hY⟩⟩
+    case unique =>
+      intro n _ A B a b
+      obtain_dep ⟨s,ns,sa⟩ := a
+      obtain_dep ⟨t,nt,tb⟩ := b
+      have eq := ff.1.2 n s t ns nt
+      exact Z.1.eq_of_same_members _ _ fun x => (sa x).trans ((eq ▸ tb : Co_shell_intersect_d s H B) x).symm
+    case bound =>
+      intro n Y hn a
+      obtain_dep ⟨s,ns,ys⟩ := a
+      obtain_dep ⟨B,bD,bs⟩ := ((spec s).mp (ff.output_mem_of_pairMember ns)).2.2
+      exact (Z.1.eq_of_same_members B Y (fun x => (bs x).trans (ys x).symm)) ▸ bD
+    have readG {n Y} (h : Rd_entry_d n Y g) := ((edges n Y).mp h).2
     have gi : Cc_increasing_d I g := fun n m Y W nm ny mw x xy => by
       obtain_dep ⟨s,ns,ys⟩ := readG ny
       obtain_dep ⟨t,mt,wt⟩ := readG mw
       obtain_dep ⟨xs,xH⟩ := (ys x).mp xy
       exact (wt x).mpr ⟨inc n m s t nm ns mt x xs,xH⟩
-    obtain_dep ⟨Y,hy⟩ := KP.intersection_exists_d P X H
+    obtainₛ Y, hy := ⟪z ∈ X | z ∈ H⟫
     have gu : Cc_union_d I g Y := fun x => ⟨fun hx => by
       obtain_dep ⟨xX,xH⟩ := (hy x).mp hx
       obtain_dep ⟨n,s,ns,xs⟩ := (un x).mp xX
@@ -98,9 +83,9 @@ theorem co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D : M.Domain}
 
 /-- 可数分配坍缩中，原俱乐部的检查名仍给出实际俱乐部。
     任意递增序列都整体回拉，随后比较两边的并。 -/
-theorem co_shell_club_ground_l (Z : M.Models ZF) {B R z ω b H C : M.Domain}
-    (O : Cond_order_d M B R z) (hw : M.IsOmega ω) (dist : Distributive_d (M := M) B R z ω)
-    {G : M.Domain → Prop} (g : Generic_d M B R z G) (bg : G b)
+theoremₛ co_shell_club_ground_l (Z : M.Models ZF) {B R z ω b H C}
+    (O : Cond_order_d M B R z) (hw) (dist : Distributive_d (M := M) B R z ω)
+    {G} (g : Generic_d M B R z G) (bg : G b)
     (club : Cc_club_d (kp_pair_l (ZF.modelsKP Z)) ω H C)
     (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
@@ -123,8 +108,8 @@ theorem co_shell_club_ground_l (Z : M.Models ZF) {B R z ω b H C : M.Domain}
       sub.mp (inc (e n) (e m) (e X) (e Y) (mem.mpr nm)
         (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZF₀.1 n X f |>.mp nx)
         (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZF₀.1 m Y f |>.mp my))
-    obtain_dep ⟨A,ha⟩ := SetTheory.ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-    obtain ⟨Y₀,hy⟩ := KP.exists_union (ZF.modelsKP Z) A
+    obtainₛ A, ha := ⟪ranₛ(f)⟫
+    obtainₛ Y₀, hy := ⟪⋃A⟫
     have un₀ : Cc_union_d I f Y₀ := fun x =>
       (hy x).trans ⟨fun ⟨W,wa,xw⟩ => let ⟨n,nw⟩ := (ha W).mp wa; ⟨n,W,nw,xw⟩,
         fun ⟨n,W,nw,xw⟩ => ⟨W,(ha W).mpr ⟨n,nw⟩,xw⟩⟩
@@ -144,8 +129,8 @@ theorem co_shell_club_ground_l (Z : M.Models ZF) {B R z ω b H C : M.Domain}
 
 /-- 外层选壳俱乐部同时确保交壳承接目标内部公式、包含指定行名，
     并对旧壳中每个对象保留其 Woodin 逐点像。 -/
-theorem co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K D τ : M.Domain}
-    (CM : M.Models ZFC) (hw : M.IsOmega ω) (tr : M.TransitiveSet A)
+theoremₛ co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K D τ}
+    (CM hw) (tr : M.TransitiveSet A)
     (strong : Wd_closed_strength_d (ZFC.models_zf_l CM) ω δ L A R B V N S F i δ')
     (image : Rd_entry_d H H' i) (HK : M.MemberSubset H' K) (τH : M.mem τ H')
     (d : Cc_club_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω H' D) :
@@ -158,8 +143,8 @@ theorem co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K D �
   obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
   have hA := map.1.1.input_mem_of_pairMember image
   obtain_dep ⟨C₀,c₀,read₀⟩ := co_shell_club_pull_l CM hw HK d
-  obtain_dep ⟨u,hu⟩ := KP.exists_empty P
-  obtain_dep ⟨T,hT⟩ := KP.exists_insert P u τ
+  obtainₛ u, hu := ⟪∅[M]⟫
+  obtainₛ T, hT := ⟪u ∪ {τ}⟫
   have tK : M.MemberSubset T K := fun x hx =>
     ((hT x).mp hx).elim (fun h => (hu x h).elim) (fun e => e.symm ▸ HK τ τH)
   have uω : M.CardinalLessOrEqual I u ω :=

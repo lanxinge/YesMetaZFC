@@ -18,16 +18,16 @@ set_predicate Ss1_roots_d / ss1_roots_m (F n T U) in M using I :=
 set_predicate Ss1_formula_d / ss1_formula_m (ω a n F r) in M using I :=
   ⟪Sformula_d(ω, a, n, F, r) ∧ ∃ T U, Ss1_roots_d(F, n, T, U) ∧ r ∈ U⟫
 
-theorem Sb_formula_d.sigma1_l {ω a n F r} (h : Sb_formula_d I ω a n F r) : Ss1_formula_d I ω a n F r := by
+theoremₛ Sb_formula_d.sigma1_l {ω a n F r} (h : Sb_formula_d I ω a n F r) : Ss1_formula_d I ω a n F r := by
   obtain_dep ⟨T, hT, hr⟩ := h.2
   exact ⟨h.1, T, T, ⟨hT, hT.1, fun _ h => .inl h⟩, hr⟩
 
 /-- 追加一个无界存在量词，保留原有界矩阵和原前缀。 -/
-theorem ss1_ex_build_l (Z : M.Models ZF) {ω n F T U i q} (hw : M.IsOmega ω)
+theoremₛ ss1_ex_build_l (Z : M.Models ZF) {ω n F T U i q} (hw : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (h : Ss1_roots_d I F n T U) (hi : M.mem i ω) (hq : M.mem q U) :
     ∃ m G V, Sbuild_d I ω n F m G n ∧ Ss1_roots_d I G m T V ∧ M.mem n V ∧ Sb_at_d I 3 G n i q := by
   obtain_dep ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF 3 (by decide) ⟨hi, h.2.1 q hq⟩
-  obtain_dep ⟨V, hv⟩ := KP.exists_insert (ZF.modelsKP Z) U n
+  obtainₛ V, hv := ⟪U ∪ {n}⟫
   have sub x (hx : M.mem x U) := (hv x).mpr (.inl hx)
   refine ⟨m, G, V, g, ⟨h.1.extend_l I g, fun x hx => ((hv x).mp hx).elim
     (fun hx => g.span x (h.2.1 x hx)) (fun e => e.symm ▸ g.root), ?_⟩, (hv n).mpr (.inr rfl), e⟩
@@ -39,8 +39,8 @@ theorem ss1_ex_build_l (Z : M.Models ZF) {ω n F T U i q} (hw : M.IsOmega ω)
   · exact .inr ⟨i, q, sub q hq, e⟩
 
 /-- 绑定见证变量后，查询的外部更新值任意，原查询有见证当且仅当新查询为真。 -/
-theorem ss1_witness_close_l (Z : M.Models ZF) {ω a n F r i} (hw : M.IsOmega ω)
-    (ha : Ss1_formula_d I ω a n F r) (hi : M.mem i ω) :
+theoremₛ ss1_witness_close_l (Z) {ω a n F r i} (hw)
+    (ha : Ss1_formula_d I ω a n F r) (hi) :
     ∃ a' m G q, Ss1_formula_d I ω a' m G q ∧
       ∀ {c C A R u b s e}, Spred_d I c C A R → M.mem u C → M.mem b ω →
         M.IsSetFunctionFromTo I s b C → M.mem e C →
@@ -52,7 +52,7 @@ theorem ss1_witness_close_l (Z : M.Models ZF) {ω a n F r i} (hw : M.IsOmega ω)
   refine ⟨a', m, G, n, ⟨form, T, V, roots, nV⟩, fun {c C A R u b s e} hs hu bw fn em => ?_⟩
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn hu (ω := ω)
   obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff hi em
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω C
+  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z C R E G build.program.2.1.1
   obtain ⟨p, hp, op⟩ := h
   have read {x v} (uv : Senv_update_d I g i x v) :
@@ -75,8 +75,8 @@ theorem ss1_witness_close_l (Z : M.Models ZF) {ω a n F r i} (hw : M.IsOmega ω)
 private set_predicate Ss1_up_d / ss1_up_m (X R E Y S D F n U r) in M using I :=
   ⟪r ∈ U → ∀ f ∈ E, Ssat_d(X, R, E, F, n, r, f) → Ssat_d(Y, S, D, F, n, r, f)⟫
 
-theorem ss1_upward_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T U r f : M.Domain}
-    (hF : Sfm_d I ω n F) (h : Ss1_roots_d I F n T U) (hr : M.mem r U)
+theoremₛ ss1_upward_l (Z) {ω c X A R d Y B S E D n F T U r f}
+    (hF h) (hr : M.mem r U)
     (hX : Spred_d I c X A R) (hY : Spred_d I d Y B S)
     (tr : M.TransitiveSet X) (sub : M.MemberSubset X Y)
     (cut : ∀ x, M.mem x X → (M.mem x A ↔ M.mem x B))
@@ -105,13 +105,11 @@ theorem ss1_upward_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T U r f : M.D
     rintro ⟨x, g, hx, hg, hxg⟩
     exact ⟨x, g, sub x hx, hg, (sat q).mp (ih q hq') hq g ((hE g).mpr (hg.function_l I fu hi hx)) hxg⟩
 
-theorem Ss1_formula_d.upward_l (Z : M.Models ZF) {ω a n F r c X A R d Y B S f : M.Domain}
-    (h : Ss1_formula_d I ω a n F r) (hX : Spred_d I c X A R) (hY : Spred_d I d Y B S)
-    (tr : M.TransitiveSet X) (sub : M.MemberSubset X Y)
-    (cut : ∀ x, M.mem x X → (M.mem x A ↔ M.mem x B)) (hf : M.IsSetFunctionFromTo I f ω X) :
+theoremₛ Ss1_formula_d.upward_l (Z) {ω a n F r c X A R d Y B S f}
+    (h : Ss1_formula_d I ω a n F r) (hX hY tr sub cut) (hf : M.IsSetFunctionFromTo I f ω X) :
     Satisfies_d I ω c a f → Satisfies_d I ω d a f := by
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω X
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨T, U, hTU, hr⟩ := h.2
   rw [satisfies_decode_l I Z.1 hX.1 h.1 hE, satisfies_decode_l I Z.1 hY.1 h.1 hD]
   balance [ss1_upward_l, ((hE f).mpr hf), h.1.2.1]

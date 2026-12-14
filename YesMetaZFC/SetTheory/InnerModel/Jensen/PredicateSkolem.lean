@@ -25,10 +25,10 @@ private noncomputable def ra_sw_pack_m {d} (A V u a i s w : Term d) : Formula 1 
       (ra_swc_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
         (rt_lift_m 5 u) (rt_lift_m 5 a) (rt_lift_m 5 i) (rt_lift_m 5 s))))
 
-private theorem ra_sw_pack_delta_l {d} (A V u a i s w : Term d) : (ra_sw_pack_m A V u a i s w).IsDelta0 :=
+private theoremₛ ra_sw_pack_delta_l {d} (A V u a i s w : Term d) : (ra_sw_pack_m A V u a i s w).IsDelta0 :=
   rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) (.conj (ra_cut_delta_l ..) (ra_swc_delta_l ..)))
 
-@[simp] private theorem ra_sw_pack_closed_l {d} (A V u a i s w : Term d)
+@[simp] private theoremₛ ra_sw_pack_closed_l .. (A V u a i s w)
     (hA : A.freeSupport = []) (hV : V.freeSupport = []) (hu : u.freeSupport = []) (ha : a.freeSupport = [])
     (hi : i.freeSupport = []) (hs : s.freeSupport = []) (hw : w.freeSupport = []) :
     (ra_sw_pack_m A V u a i s w).FreeClosed := by
@@ -39,7 +39,7 @@ private theorem ra_sw_pack_delta_l {d} (A V u a i s w : Term d) : (ra_sw_pack_m 
   · refine_balance [ra_swc_m_freeClosed, Eq.refl]
     all_goals simpa only [rt_lift_m, Definitional.Term.freeSupport_rename] using ‹_›
 
-private theorem ra_sw_pack_sat_l (k : M.Models KP) {d} (ρ : Env M d) (A V u a i s w : Term d) :
+private theoremₛ ra_sw_pack_sat_l (k : M.Models KP) .. (ρ : Env M d) (A V u a i s w) :
     Formula.satisfies ρ (ra_sw_pack_m A V u a i s w) ↔
       Ra_sw_pack_d k (A.eval ρ) (V.eval ρ) (u.eval ρ) (a.eval ρ) (i.eval ρ) (s.eval ρ) (w.eval ρ) := by
   rw [ra_sw_pack_m, rt_bexists_sat_l]
@@ -54,7 +54,7 @@ set_predicate_rule sw_pack := ra_sw_pack_sat_l
 private set_predicate Ra_sw_first_d / ra_sw_first_m (w x) in M :=
   ⟪∃ t ∈ w, ∃ q ∈ t, kpair0_sat_l(w, x, q)⟫
 
-private theorem ra_sw_first_delta_l {d} (w x : Term d) : (ra_sw_first_m w x).IsDelta0 :=
+private theoremₛ ra_sw_first_delta_l {d} (w x : Term d) : (ra_sw_first_m w x).IsDelta0 :=
   .existsMem _ (.existsMem _ (kpair0_delta_l ..))
 
 variable (k : M.Models KP) in
@@ -62,7 +62,7 @@ private set_predicate Ra_sw_min_d / ra_sw_min_m (E V S u a i s w x) in M using k
   ⟪w ∈ V ∧ sw_pack(E, V, u, a, i, s, w) ∧
     (∀ y ∈ V, rd_entry0_sat_l(y, w, S) → ¬ sw_pack(E, V, u, a, i, s, y)) ∧ Ra_sw_first_d(w, x)⟫
 
-private theorem ra_sw_min_delta_l {d} (E V S u a i s w x : Term d) :
+private theoremₛ ra_sw_min_delta_l {d} (E V S u a i s w x : Term d) :
     (ra_sw_min_m E V S u a i s w x).IsDelta0 :=
   .conj (.mem ..) (.conj (ra_sw_pack_delta_l ..)
     (.conj (.forallMem _ (.imp (rd_entry0_delta_l ..) (.neg (ra_sw_pack_delta_l ..)))) (ra_sw_first_delta_l ..)))
@@ -78,12 +78,12 @@ set_predicate Ra_sw_val0_d / ra_sw_val0_m (A C L u a i s x) in M using k, k.1 :=
     (∀ p ∈ L, ∀ v ∈ p, ∀ t ∈ v, kpair0_sat_l(p, t, w) → ¬ sw_pack(A, C, u, a, i, s, t)) ∧
     Ra_sw_first_d(w, x)⟫
 
-theorem ra_sw_val0_delta_l {n} (A C L u a i s x : Term n) : (ra_sw_val0_m A C L u a i s x).IsDelta0 :=
+theoremₛ ra_sw_val0_delta_l {n} (A C L u a i s x : Term n) : (ra_sw_val0_m A C L u a i s x).IsDelta0 :=
   .existsMem _ (.conj (ra_sw_pack_delta_l ..) (.conj
     (.forallMem _ (.forallMem _ (.forallMem _ (.imp (kpair0_delta_l ..) (.neg (ra_sw_pack_delta_l ..))))))
     (ra_sw_first_delta_l ..)))
 
-theorem ra_sw_val0_iff_l (k : M.Models KP) {A C L u a i s x : M.Domain} :
+theoremₛ ra_sw_val0_iff_l (k) {A C L u a i s x} :
     Ra_sw_val0_d k A C L u a i s x ↔ Ra_sw_val_d k A C L u a i s x := by
   constructor
   · rintro ⟨w, hw, hp, least, hₓ⟩
@@ -95,7 +95,7 @@ theorem ra_sw_val0_iff_l (k : M.Models KP) {A C L u a i s x : M.Domain} :
     exact ⟨w, hw, hp, fun p hL _ _ t _ hc => least t ⟨p, hc, hL⟩, hₓ⟩
 
 /-- 已有良序中的候选前驱由关系集合界定，故整项规范选值在传递嵌入下绝对。 -/
-theorem Ra_sw_val_d.image_iff_l {N : Structure.{v}} (k : M.Models KP) (l : N.Models KP)
+theoremₛ Ra_sw_val_d.image_iff_l {N : Structure.{v}} (k) (l : N.Models KP)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {A C L u a i s x : M.Domain} :
@@ -109,7 +109,7 @@ theorem Ra_sw_val_d.image_iff_l {N : Structure.{v}} (k : M.Models KP) (l : N.Mod
     (ra_sw_val0_sat_l l (image_env_l e ρ) ..).trans (ra_sw_val0_iff_l l)
   exact src.symm.trans ((delta0_image_l e ei full (ra_sw_val0_delta_l ..) ρ).trans dst)
 
-private theorem ra_sw_pack_trace_l (k : M.Models KP) {A E C V u a i s w : M.Domain}
+private theoremₛ ra_sw_pack_trace_l (k) {A E C V u a i s w}
     (tr : M.TransitiveSet V) (hV : M.MemberSubset V C) (hw : M.mem w V)
     (same : ∀ y, M.mem y V → (M.mem y A ↔ M.mem y E)) :
     Ra_sw_pack_d k A C u a i s w ↔ Ra_sw_pack_d k E V u a i s w := by
@@ -129,15 +129,14 @@ noncomputable def pr_skw_body_m {d} (v : Fin 8 → Term d) (x u a i s : Term d) 
     (.conj (pr_cut_m (v 6) (v 4))
       (pr_base_m (ra_sw_min_m (v 4) (v 6) (v 5) u a i s (v 7) x)))
 
-theorem pr_skw_body_closed_l {d} (v : Fin 8 → Term d) (x u a i s : Term d)
-    (hv : ∀ j, (v j).freeSupport = []) (hx : x.freeSupport = []) (hu : u.freeSupport = [])
-    (ha : a.freeSupport = []) (hi : i.freeSupport = []) (hs : s.freeSupport = []) :
+theoremₛ pr_skw_body_closed_l {d} (v : Fin 8 → Term d) (x u a i s)
+    (hv : ∀ j, (v j).freeSupport = []) (hx : x.freeSupport = []) (hu ha hi hs) :
     (pr_skw_body_m v x u a i s).FreeClosed :=
   ⟨pr_osc_m_freeClosed _ _ _ _ _ _ (hv 0) (hv 3) (hv 2) (hv 1) (hv 6) (hv 5),
     pr_cut_closed_l _ _ (hv 6) (hv 4),
     pr_base_closed_l _ (ra_sw_min_m_freeClosed _ _ _ _ _ _ _ _ _ (hv 4) (hv 6) (hv 5) hu ha hi hs (hv 7) hx)⟩
 
-theorem pr_skw_body_delta_l {d} (v : Fin 8 → Term d) (x u a i s : Term d) :
+theoremₛ pr_skw_body_delta_l {d} (v x u a i s) :
     Pr_delta_d (pr_skw_body_m v x u a i s) :=
   .conj (pr_osc_delta_l ..) (.conj (.cut ..) (.pure (ra_sw_min_delta_l ..)))
 
@@ -145,28 +144,28 @@ theorem pr_skw_body_delta_l {d} (v : Fin 8 → Term d) (x u a i s : Term d) :
 noncomputable def pr_skw_m : Formula 1 5 :=
   rt_exists_m 8 (pr_skw_body_m (fun j => .bound ⟨j.val, by omega⟩) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12))
 
-theorem pr_skw_closed_l : pr_skw_m.FreeClosed :=
+theoremₛ pr_skw_closed_l : pr_skw_m.FreeClosed :=
   (rt_exists_closed_l _).mpr (pr_skw_body_closed_l _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl)
 
-theorem pr_skw_sigma1_l : Pr_sigma1_d pr_skw_m :=
+theoremₛ pr_skw_sigma1_l : Pr_sigma1_d pr_skw_m :=
   .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .bounded (pr_skw_body_delta_l ..)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_sw_min_sat_l (k : M.Models KP) {c C B R : M.Domain}
+private theoremₛ pr_sw_min_sat_l (k) {c C B R}
     (hs : Spred_d (kp_pair_l k) c C B R) (tr : M.TransitiveSet C) {d}
-    (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) d) (E V S u a i s w x : Term d) :
+    (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) d) (E V S u a i s w x) :
     Formula.satisfies ρ (pr_base_m (ra_sw_min_m E V S u a i s w x)) ↔
       Ra_sw_min_d k (E.eval ρ).val (V.eval ρ).val (S.eval ρ).val (u.eval ρ).val (a.eval ρ).val
         (i.eval ρ).val (s.eval ρ).val (w.eval ρ).val (x.eval ρ).val := by
   rw [pr_base_sat_l _ k hs tr _ _ (ra_sw_min_delta_l ..)]
   simpa only [pr_eval_l] using (ra_sw_min_sat_l k (pr_env_l _ (hs := hs) ρ) E V S u a i s w x)
 
-theorem pr_skw_body_congr_l (k : M.Models KP) {c C B R : M.Domain}
-    (hs : Spred_d (kp_pair_l k) c C B R) (tr : M.TransitiveSet C) {m n}
+theoremₛ pr_skw_body_congr_l (k) ..
+    (hs tr) {m n}
     (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) m)
     (η : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) n)
-    {v : Fin 8 → Term m} {w : Fin 8 → Term n} {x u a i s : Term m} {x' u' a' i' s' : Term n}
+    {v} {w} {x u a i s} {x' u' a' i' s'}
     (hw : ∀ j, (v j).eval ρ = (w j).eval η) (hx : x.eval ρ = x'.eval η)
     (hu : u.eval ρ = u'.eval η) (ha : a.eval ρ = a'.eval η)
     (hi : i.eval ρ = i'.eval η) (hf : s.eval ρ = s'.eval η) :
@@ -174,7 +173,7 @@ theorem pr_skw_body_congr_l (k : M.Models KP) {c C B R : M.Domain}
   simp only [pr_skw_body_m, Formula.satisfies_conj_iff, pr_osc_sat_l k hs tr, pr_cut_term_sat_l _ k hs tr,
     pr_sw_min_sat_l k hs tr, hw, hx, hu, ha, hi, hf]
 
-theorem pr_skw_read_l (Z : M.Models ZF) {A B α β c C R L : M.Domain}
+theoremₛ pr_skw_read_l (Z : M.Models ZF) {A B α β c C R L}
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 5) :
@@ -227,11 +226,11 @@ theorem pr_skw_read_l (Z : M.Models ZF) {A B α β c C R L : M.Domain}
       (eq wV).mp check, fun y hy h hy' => least y ((init.2 y w wV).mpr ⟨hy, h⟩) ((eq hy).mpr hy'), value⟩
 
 /-- 任意槽位上的证书等价于同一张选值图的原证书。 -/
-theorem pr_skw_body_read_l (Z : M.Models ZF) {A B α β c C R L : M.Domain}
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+theoremₛ pr_skw_body_read_l (Z) {A B α β c C R L}
+    (oa hC ob) (hL : Ra_order_value_d A β C L)
+    (hs same)
     {d} (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) d)
-    (x u a i s : Term d) :
+    (x u a i s) :
     (∃ v : Fin 8 → {y // M.mem y C}, Formula.satisfies (rt_push_d ρ 8 v)
       (pr_skw_body_m (fun j => .bound ⟨j.val, by omega⟩) (rt_lift_m 8 x) (rt_lift_m 8 u)
         (rt_lift_m 8 a) (rt_lift_m 8 i) (rt_lift_m 8 s))) ↔
@@ -257,11 +256,11 @@ set_predicate Ra_sw_cert_d / ra_sw_cert_m (A D T p b E S V w x u a i s) in M usi
   ⟪ra_cut_sat_l(A, T, D) ∧ Ra_osc_d(D, b, p, T, V, S) ∧ ra_cut_sat_l(A, V, E) ∧
     Ra_sw_min_d(E, V, S, u, a, i, s, w, x)⟫
 
-theorem ra_sw_cert_delta_l {d} (A D T p b E S V w x u a i s : Term d) :
+theoremₛ ra_sw_cert_delta_l {d} (A D T p b E S V w x u a i s : Term d) :
     (ra_sw_cert_m A D T p b E S V w x u a i s).IsDelta0 :=
   .conj (ra_cut_delta_l ..) (.conj (ra_osc_delta_l ..) (.conj (ra_cut_delta_l ..) (ra_sw_min_delta_l ..)))
 
-theorem ra_sw_cert_trace_l {k : M.Models KP} {A B : M.Domain} {v : Fin 8 → M.Domain} {x u a i s : M.Domain}
+theoremₛ ra_sw_cert_trace_l {k : M.Models KP} {A B : M.Domain} {v : Fin 8 → M.Domain} {x u a i s : M.Domain}
     (hT : ∀ y, M.mem y (v 1) → (M.mem y A ↔ M.mem y B))
     (hV : ∀ y, M.mem y (v 6) → (M.mem y A ↔ M.mem y B)) :
     Ra_sw_cert_d k A (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) x u a i s ↔
@@ -271,9 +270,8 @@ theorem ra_sw_cert_trace_l {k : M.Models KP} {A B : M.Domain} {v : Fin 8 → M.D
     exact forall_congr' fun y => iff_congr Iff.rfl (and_congr_right fun hy => h y hy)
   exact and_congr (cut hT) (and_congr Iff.rfl (and_congr (cut hV) Iff.rfl))
 
-theorem ra_sw_cert_value_l (Z : M.Models ZF) {A B α β c C R L x u a i s : M.Domain}
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+theoremₛ ra_sw_cert_value_l (Z) {A B α β c C R L x u a i s}
+    (oa hC ob hL hs same)
     (xC : M.mem x C) (uC : M.mem u C) (aC : M.mem a C) (iC : M.mem i C) (sC : M.mem s C) :
     (∃ v : Fin 8 → M.Domain, (∀ j, M.mem (v j) C) ∧
       Ra_sw_cert_d (ZF.modelsKP Z) B (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) x u a i s) ↔
@@ -293,14 +291,14 @@ theorem ra_sw_cert_value_l (Z : M.Models ZF) {A B α β c C R L x u a i s : M.Do
   exact ⟨fun ⟨v, h, g⟩ => ⟨fun j => ⟨v j, h j⟩, (cert _).mpr g⟩,
     fun ⟨v, h⟩ => ⟨fun j => (v j).val, fun j => (v j).property, (cert v).mp h⟩⟩
 
-private theorem ra_sw_first_l {w : M.Domain} {v : Fin 5 → M.Domain} (h : Rt_tuple_d v w) :
+private theoremₛ ra_sw_first_l {w : M.Domain} {v : Fin 5 → M.Domain} (h : Rt_tuple_d v w) :
     Ra_sw_first_d w (v 0) := by
   obtain ⟨q, hq, _⟩ := h
   obtain_dep ⟨t, tw, qt⟩ := (kpair_union_l M hq q).mpr (.inr rfl)
   exact ⟨t, tw, q, qt, hq⟩
 
 /-- 同一规范良序上的最小记录唯一，因而选值图是偏函数。 -/
-theorem Ra_sw_val_d.unique_l {k : M.Models KP} {A C L u a i s x y : M.Domain}
+theoremₛ Ra_sw_val_d.unique_l {k} {A C L u a i s x y}
     (h : Ra_sw_val_d k A C L u a i s x) (g : Ra_sw_val_d k A C L u a i s y)
     (wo : M.IsSetCodedWellOrder (kp_pair_l k) L C) : x = y := by
   obtain_dep ⟨p, pC, hp, pm, hx⟩ := h
@@ -313,9 +311,8 @@ theorem Ra_sw_val_d.unique_l {k : M.Models KP} {A C L u a i s x y : M.Domain}
   · exact (pm q lt hq).elim
 
 /-- 原生内部 Σ₁ 式有见证时，统一的 Σ₁ 图选出唯一返回值，且该值满足原式。 -/
-theorem ja_skw_l (Z : M.Models ZF) {ω A B α c C R n F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+theoremₛ ja_skw_l (Z) {ω A B α c C R n F r}
+    (hw : M.IsOmega ω) (oa hC hs same)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 4)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω (ρ.bound 1).val n F r) (hi : M.mem (ρ.bound 2).val ω) :
     let P := Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val
@@ -356,13 +353,7 @@ theorem ja_skw_l (Z : M.Models ZF) {ω A B α c C R n F r : M.Domain}
     let v : Fin 5 → {y // M.mem y C} := fun j => [x, ⟨U, uC⟩, ⟨D, dC⟩, ⟨S, sC⟩, ⟨W, wC⟩].get j
     obtain_dep ⟨w, tag⟩ := rt_tuple_exists_l k (fun j => (v j).val)
     have check : Q w := ⟨_, fun j => (v j).property, tag, (cut uC).mpr hD, tu, uU, xU, rel, truth⟩
-    let φ : UnarySchema 6 := { code := closedₛ ra_sw_pack_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-    let σ : Env M 6 := ⟨fun j => [s, i, a, u, C, A].get j, fun _ => u⟩
-    have sat t : φ.denote σ t ↔ Q t := by
-      simp only [φ, schema_read, ra_sw_pack_sat_l k]
-      rfl
-    obtain_dep ⟨E, hE⟩ := ZF.separation_exists_d Z φ σ C
-    have mem t := (hE t).trans (and_congr_right fun _ => sat t)
+    obtainₛ E, mem := ⟪t ∈ C | ra_sw_pack_sat_l(A, C, u, a, i, s, t)⟫
     obtain_dep ⟨p, hp, least⟩ := wo.least E (fun t ht => ((mem t).mp ht).1)
       ⟨w, (mem w).mpr ⟨rd_tuple_mem_l k cl tag (fun j => (v j).property), check⟩⟩
     obtain ⟨pC, pQ⟩ := (mem p).mp hp

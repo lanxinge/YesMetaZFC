@@ -27,7 +27,7 @@ noncomputable def rr_rel0_m : {n d : Nat} → Formula 1 n → Term d → Term d 
   | _, _, .forallE φ, D, R, v => Formula.forallMem D
       (rr_rel0_m φ D.weaken R.weaken (Fin.cases .newest (fun i => (v i).weaken)))
 
-theorem rr_rel0_delta_l {n d} (φ : Formula 1 n) (D R : Term d) (v : Fin n → Term d) :
+theoremₛ rr_rel0_delta_l {n d} (φ : Formula 1 n) (D R : Term d) (v : Fin n → Term d) :
     (rr_rel0_m φ D R v).IsDelta0 := by
   induction φ generalizing d with
   | falsum => exact .falsum
@@ -45,8 +45,8 @@ theorem rr_rel0_delta_l {n d} (φ : Formula 1 n) (D R : Term d) (v : Fin n → T
   | existsE _ ih => exact .existsMem _ (ih ..)
   | forallE _ ih => exact .forallMem _ (ih ..)
 
-theorem rr_rel0_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
-    (D R : Term d) (v : Fin n → Term d) (d0 : D.freeSupport = []) (r0 : R.freeSupport = [])
+theoremₛ rr_rel0_closed_l .. (φ) (hc : φ.FreeClosed)
+    (D R v) (d0 : D.freeSupport = []) (r0 : R.freeSupport = [])
     (v0 : ∀ i, (v i).freeSupport = []) : (rr_rel0_m φ D R v).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hc
   case falsum | truth => trivial
@@ -65,9 +65,9 @@ theorem rr_rel0_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     exact ⟨⟨rfl,by simpa using d0⟩,ih hc D.weaken R.weaken _ (by simpa using d0)
       (by simpa using r0) (Fin.cases rfl (fun i => by simpa using v0 i))⟩
 
-theorem rr_rel0_sat_l (ext : Extensional M) (I : kpair_convention_l.Interpretation M)
-    {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
-    (ρ : Env M d) (D R : Term d) (v : Fin n → Term d) :
+theoremₛ rr_rel0_sat_l (ext : Extensional M) (I : kpair_convention_l.Interpretation M)
+    .. (φ hc)
+    (ρ : Env M d) (D R v) :
     Formula.satisfies ρ (rr_rel0_m φ D R v) ↔
       Rr_denote_d I (D.eval ρ) (R.eval ρ) φ (fun i => (v i).eval ρ) := by
   have entry (x y R : M.Domain) : M.PairMember I x y R ↔ Rd_entry_d x y R := by

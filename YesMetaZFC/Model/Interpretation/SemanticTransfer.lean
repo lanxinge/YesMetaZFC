@@ -24,7 +24,7 @@ structure Reduction (S : Theory σ) (T : Theory τ) where
 noncomputable def Reduction.Agrees (reduction : Reduction S T) (source : Sentence σ) (target : Sentence τ) : Prop :=
   ∀ ℳ, Theory.Models ℳ S → (target.TrueIn (reduction.model ℳ) ↔ source.TrueIn ℳ)
 
-theorem consistent_of_expands [DecidableEq τ.SortSymbol]
+theoremₛ consistent_of_expands [DecidableEq τ.SortSymbol]
     (schedule : Completeness.Henkin.Schedule τ) (hExpansion : Expands S T)
     (hConsistent : Derives.Consistent T ([] : Context τ [])) :
     Derives.Consistent S ([] : Context σ []) := by
@@ -34,27 +34,27 @@ theorem consistent_of_expands [DecidableEq τ.SortSymbol]
   balance [hFalse.semantically_entails]
 
 /-- 句子级真值对应经通用强完备性给出所需方向的推导反射。 -/
-theorem Reduction.reflect [DecidableEq σ.SortSymbol]
+theoremₛ Reduction.reflect [DecidableEq σ.SortSymbol]
     (reduction : Reduction S T) (schedule : Completeness.Henkin.Schedule σ)
-    {source : Sentence σ} {target : Sentence τ} (hAgrees : reduction.Agrees source target)
+    {source} {target} (hAgrees : reduction.Agrees source target)
     (hDerives : Derives T [] target) : Derives S [] source := by
   apply Completeness.strong_completeness schedule
   intro ℳ hℳ
   balance [Iff.mp, hAgrees, hDerives.semantically_entails, reduction.models]
 
-theorem Reduction.agrees_neg (reduction : Reduction S T)
-    {source : Sentence σ} {target : Sentence τ} (hAgrees : reduction.Agrees source target) :
+theoremₛ Reduction.agrees_neg (reduction)
+    .. (hAgrees) :
     reduction.Agrees (.neg source) (.neg target) :=
   fun ℳ hℳ => not_congr (hAgrees ℳ hℳ)
 
 /-- 只要求源独立性定理和两种模型合同，最终前提是目标理论的一致性。 -/
-theorem independent [DecidableEq σ.SortSymbol] [DecidableEq τ.SortSymbol]
+theoremₛ independent [DecidableEq σ.SortSymbol] [DecidableEq τ.SortSymbol]
     (sourceSchedule : Completeness.Henkin.Schedule σ) (targetSchedule : Completeness.Henkin.Schedule τ)
-    (hExpansion : Expands S T) (reduction : Reduction S T)
-    {source : Sentence σ} {target : Sentence τ} (hAgrees : reduction.Agrees source target)
+    (hExpansion reduction)
+    .. (hAgrees)
     (hIndependent : Derives.Consistent S ([] : Context σ []) →
       (¬ Derives S [] source) ∧ (¬ Derives S [] (.neg source)))
-    (hConsistent : Derives.Consistent T ([] : Context τ [])) :
+    (hConsistent) :
     (¬ Derives T [] target) ∧ (¬ Derives T [] (.neg target)) := by
   obtain ⟨hPositive, hNegative⟩ := hIndependent (consistent_of_expands targetSchedule hExpansion hConsistent)
   exact ⟨fun h => hPositive (reduction.reflect sourceSchedule hAgrees h),

@@ -18,7 +18,7 @@ private set_predicate Nv_split_at_d / nv_split_at_m (ω X T i f s j) in M using 
     Nv_child_d(ω, X, B, C) ∧ Nv_child_d(ω, X, B, D)⟫
 
 /-- 可数多个节点可在同一更晚层各取两个与种子相容的后继。 -/
-theorem nv_split_level_l (Z : M.Models ZFC) {ω κ T X i A S f}
+theoremₛ nv_split_level_l (Z : M.Models ZFC) {ω κ T X i A S f}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ) (wk : M.mem ω κ)
     (m : Nv_refining_matrix_d I ω κ T) (xi : Sp_inf_d I ω X)
     (ia : M.PairMember I i A T) (sw : M.CardinalLessOrEqual I S ω)

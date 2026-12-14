@@ -23,7 +23,7 @@ set_predicate Tg_program_packet_d / tg_program_packet_m (ω n r) in M using hZF,
 
 end
 
-@[simp] theorem tg_program_packet_closed_l {d} (ω n r : Term d)
+@[simp] theoremₛ tg_program_packet_closed_l {d} (ω n r : Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
     (tg_program_packet_m ω n r).FreeClosed := by
   simp -implicitDefEqProofs [hw, hn, hr]
@@ -32,7 +32,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_program_packet_exists_l {ω H n : M.Domain} (hω : M.IsOmega ω) (hH : V_d I ω H) (hn : M.mem n ω) :
+theoremₛ tg_program_packet_exists_l {ω H n} (hω : M.IsOmega ω) (hH : V_d I ω H) (hn : M.mem n ω) :
     ∃ r, M.mem r H ∧ Tg_program_packet_d hZF ω n r := by
   obtain_dep ⟨b, σ, a, z, prog⟩ := ts_program_l hZF hω hn
   have algebra := sc_v_algebra_l hZFC (hω.isLimitOrdinal (ZF.modelsKP hZF)) hH
@@ -53,7 +53,7 @@ theorem tg_program_packet_exists_l {ω H n : M.Domain} (hω : M.IsOmega ω) (hH 
 noncomputable def Tg_program_catalog_d (ω H Γ : M.Domain) : Prop := Fn0_d ω H Γ ∧
   ∀ n r, Rd_entry_d n r Γ → Tg_program_packet_d hZF ω n r
 
-theorem tg_program_catalog_l {ω : M.Domain} (hω : M.IsOmega ω) :
+theoremₛ tg_program_catalog_l .. (hω) :
     ∃ H Γ, V_d I ω H ∧ Tg_program_catalog_d hZFC ω H Γ ∧ M.MemberSubset Γ H := by
   obtain_dep ⟨H, hH⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
@@ -100,9 +100,9 @@ end
 noncomputable def tg_reply_language_m {d} (ω e l n κ B U D r b h : Term d) : Formula 1 d :=
   tg_reply_language0_m.bind (fun i => [ω, e, l, n, κ, B, U, D, r, b, h].get i)
 
-@[simp] theorem tg_reply_language0_closed_l : tg_reply_language0_m.FreeClosed := tg_reply_language0_m_freeClosed
+@[simp] theoremₛ tg_reply_language0_closed_l : tg_reply_language0_m.FreeClosed := tg_reply_language0_m_freeClosed
 
-@[simp] theorem tg_reply_language_m_freeClosed {d} (ω e l n κ B U D r b h : Term d)
+@[simp] theoremₛ tg_reply_language_m_freeClosed {d} (ω e l n κ B U D r b h : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = [])
     (hk : κ.freeSupport = []) (hB : B.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = [])
     (hr : r.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
@@ -111,7 +111,7 @@ noncomputable def tg_reply_language_m {d} (ω e l n κ B U D r b h : Term d) : F
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, he, hl, hn, hk, hB, hU, hD, hr, hb, hh, fun i => Fin.elim0 i⟩
 
-theorem tg_reply_language_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω e l n κ B U D r b h : Term d) :
+theoremₛ tg_reply_language_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω e l n κ B U D r b h) :
     Formula.satisfies ρ (tg_reply_language_m ω e l n κ B U D r b h) ↔ Tg_reply_language_d hZF
       (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (κ.eval ρ) (B.eval ρ) (U.eval ρ) (D.eval ρ)
       ⟨r.eval ρ, b.eval ρ, h.eval ρ⟩ := by
@@ -128,19 +128,19 @@ set_predicate Tg_query_request_d / tg_query_request0_m (ω κ k s t) bound in M 
 
 end
 
-@[simp] theorem tg_query_request0_closed_l : tg_query_request0_m.FreeClosed := tg_query_request0_m_freeClosed
+@[simp] theoremₛ tg_query_request0_closed_l : tg_query_request0_m.FreeClosed := tg_query_request0_m_freeClosed
 
 noncomputable def tg_query_request_m {d} (ω κ k s t : Term d) : Formula 1 d :=
   tg_query_request0_m.bind (fun i => [ω, κ, k, s, t].get i)
 
-@[simp] theorem tg_query_request_m_freeClosed {d} (ω κ k s t : Term d)
-    (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hn : k.freeSupport = [])
+@[simp] theoremₛ tg_query_request_m_freeClosed .. (ω κ k s t : Term d)
+    (hw hk) (hn : k.freeSupport = [])
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) : (tg_query_request_m ω κ k s t).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_query_request0_closed_l
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, hk, hn, hs, ht, fun i => Fin.elim0 i⟩
 
-theorem tg_query_request_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω κ k s t : Term d) :
+theoremₛ tg_query_request_sat_l (hZF) .. (ρ ω κ k s t) :
     Formula.satisfies ρ (tg_query_request_m ω κ k s t) ↔
       Tg_query_request_d hZF (ω.eval ρ) (κ.eval ρ) (k.eval ρ) (s.eval ρ) (t.eval ρ) := by
   rw [tg_query_request_m, Formula.satisfies_bind]
@@ -161,7 +161,7 @@ set_predicate Tg_query_packet_d / tg_query_packet_m (ω e κ k s t c) in M using
 
 end
 
-theorem tg_query_packet_exists_l (hZFC : M.Models ZFC) {ω e δ X κ k s t : M.Domain}
+theoremₛ tg_query_packet_exists_l (hZFC : M.Models ZFC) {ω e δ X κ k s t}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) (hk : M.mem κ δ)
     (request : Tg_query_request_d (ZFC.models_zf_l hZFC) ω κ k s t) :
@@ -223,7 +223,7 @@ noncomputable def Tg_query_catalog_d (ω e δ X Γ : M.Domain) : Prop := Fn0_d X
   ∀ κ k s t x c, Rd_quad_d x κ k s t → M.mem κ δ → Tg_query_request_d hZF ω κ k s t →
     Rd_entry_d x c Γ → Tg_query_packet_d hZF ω e κ k s t c
 
-theorem tg_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
+theoremₛ tg_query_catalog_l {ω e δ X} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
     (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hX : V_d I δ X) :
     ∃ Γ, Tg_query_catalog_d hZFC ω e δ X Γ ∧ M.MemberSubset Γ X := by
   classical
@@ -262,8 +262,8 @@ theorem tg_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
       (fn.input_mem_of_pairMember entry) (fn.output_mem_of_pairMember entry)
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
 
-theorem Tg_query_catalog_d.get_l {ω e δ X Γ κ k s t : M.Domain} (table : Tg_query_catalog_d hZFC ω e δ X Γ)
-    (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hX : V_d I δ X)
+theoremₛ Tg_query_catalog_d.get_l {ω e δ X Γ κ k s t} (table : Tg_query_catalog_d hZFC ω e δ X Γ)
+    (hδ hwδ hX)
     (hk : M.mem κ δ) (request : Tg_query_request_d hZF ω κ k s t) :
     ∃ x c, Rd_quad_d x κ k s t ∧ Rd_entry_d x c Γ ∧ Tg_query_packet_d hZF ω e κ k s t c := by
   obtain_dep ⟨limit, finite, B, U, rank, constants, hs, ht⟩ := request
@@ -290,7 +290,7 @@ set_predicate Tg_aux_data_d / tg_aux_data_m (a ℓ t κ u) in M :=
   ⟪∃ b,
     sb_triple(a, ℓ, t, b) ∧ eb_pair(b, κ, u)⟫
 
-theorem Tg_aux_data_d.unique_l {a ℓ t κ u ℓ' t' κ' u' : M.Domain}
+theoremₛ Tg_aux_data_d.unique_l {a ℓ t κ u ℓ' t' κ' u' : M.Domain}
     (h : Tg_aux_data_d a ℓ t κ u) (h' : Tg_aux_data_d a ℓ' t' κ' u') :
     ℓ = ℓ' ∧ t = t' ∧ κ = κ' ∧ u = u' := by
   obtain_dep ⟨b, head, tail⟩ := h
@@ -308,7 +308,7 @@ set_predicate Tg_ee_data_native_d / tg_ee_data_m (Γ κ n B U D g h i e) in M sa
     Rd_quad_d(c, B, U, D, p) ∧ Rd_quad_d(p, g, h, i, e)⟫
 
 /-- 同一实际函数表的同一个键只能读出同一整行。 -/
-theorem Tg_ee_data_d.unique_l {I : kpair_convention_l.Interpretation M} (hE : Extensional M)
+theoremₛ Tg_ee_data_d.unique_l {I : kpair_convention_l.Interpretation M} (hE : Extensional M)
     {Γ κ n B U D B' U' D' : M.Domain} {q q' : Ee_queries_d M}
     (fn : M.IsSetFunction I Γ) (h : Tg_ee_data_d Γ κ n B U D q) (h' : Tg_ee_data_d Γ κ n B' U' D' q') :
     B = B' ∧ U = U' ∧ D = D' ∧ q = q' := by
@@ -326,7 +326,7 @@ theorem Tg_ee_data_d.unique_l {I : kpair_convention_l.Interpretation M} (hE : Ex
   obtain_dep ⟨a, b, c, d⟩ := codes.unique_l codes'
   exact ⟨rfl, rfl, rfl, by cases q; cases q'; cases a; cases b; cases c; cases d; rfl⟩
 
-theorem tg_ee_data_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Γ κ n B U D g h i e : Term d) :
+theoremₛ tg_ee_data_sat_l (hE) {d} (ρ : Env M d) (Γ κ n B U D g h i e : Term d) :
     Formula.satisfies ρ (tg_ee_data_m Γ κ n B U D g h i e) ↔
       Tg_ee_data_d (Γ.eval ρ) (κ.eval ρ) (n.eval ρ) (B.eval ρ) (U.eval ρ) (D.eval ρ)
         ⟨g.eval ρ, h.eval ρ, i.eval ρ, e.eval ρ⟩ := by
@@ -342,8 +342,8 @@ set_predicate Tg_program_data_d / tg_program_data_m (Γ n b z σ:7) in M :=
     esp_entry(n, c, Γ) ∧ Rd_quad_d(c, b, z, p, q) ∧
     Rd_quad_d(p, σ[0] , σ[1] , σ[2] , σ[3]) ∧ sb_triple(q, σ[4] , σ[5] , σ[6])⟫
 
-theorem Tg_program_data_d.unique_l {I : kpair_convention_l.Interpretation M} (hE : Extensional M)
-    {Γ n b z b' z' : M.Domain} {σ σ' : Fin 7 → M.Domain} (fn : M.IsSetFunction I Γ)
+theoremₛ Tg_program_data_d.unique_l {I : kpair_convention_l.Interpretation M} (hE)
+    {Γ n b z b' z' : M.Domain} {σ σ' : Fin 7 → M.Domain} (fn)
     (h : Tg_program_data_d Γ n b z σ) (h' : Tg_program_data_d Γ n b' z' σ') : b = b' ∧ z = z' ∧ σ = σ' := by
   obtain_dep ⟨c, p, q, entry, row, first, last⟩ := h
   obtain_dep ⟨c', p', q', entry', row', first', last'⟩ := h'
@@ -360,7 +360,7 @@ theorem Tg_program_data_d.unique_l {I : kpair_convention_l.Interpretation M} (hE
   exact Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (Fin.cases e
     (Fin.cases f (Fin.cases g (fun i => Fin.elim0 i)))))))
 
-@[simp] theorem tg_program_data_closed_l {d} (Γ n b z : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ tg_program_data_closed_l {d} (Γ n b z : Term d) (σ : Fin 7 → Term d)
     (hΓ : Γ.freeSupport = []) (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hz : z.freeSupport = [])
     (hσ : ∀ j, (σ j).freeSupport = []) : (tg_program_data_m Γ n b z σ).FreeClosed := by
   simp -implicitDefEqProofs [tg_program_data_m, Definitional.Formula.FreeClosed, hΓ, hn, hb, hz, hσ]
@@ -378,7 +378,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ee_catalog_d.read_l {ω δ X P Γ κ n B U D : M.Domain} {q : Ee_queries_d M}
+theoremₛ Ee_catalog_d.read_l {ω δ X P Γ κ n B U D} {q}
     (table : Ee_catalog_d hZFC ω δ X P Γ) (hk : M.mem κ δ) (hn : M.mem n ω) (hκ : M.IsLimitOrdinal κ)
     (data : Tg_ee_data_d Γ κ n B U D q) : Ee_language_d hZF ω κ n B U D q := by
   rcases q with ⟨g, h, i, e⟩
@@ -388,16 +388,15 @@ theorem Ee_catalog_d.read_l {ω δ X P Γ κ n B U D : M.Domain} {q : Ee_queries
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := codes'.unique_l codes
   exact language
 
-theorem Ee_catalog_d.get_l {ω δ X P Γ κ n : M.Domain} (table : Ee_catalog_d hZFC ω δ X P Γ)
-    (hk : M.mem κ δ) (hn : M.mem n ω) (hκ : M.IsLimitOrdinal κ) :
+theoremₛ Ee_catalog_d.get_l .. (table hk hn hκ) :
     ∃ B U D, ∃ q : Ee_queries_d M, Tg_ee_data_d Γ κ n B U D q ∧ Ee_language_d hZF ω κ n B U D q := by
   obtain_dep ⟨x, key⟩ := (I).total κ n
   obtain_dep ⟨c, _, entry⟩ := table.2.1.2.1 x ((table.1 x).mpr ⟨κ, hk, n, hn, key⟩)
   obtain_dep ⟨B, U, D, g, h, i, e, p, row, codes, language⟩ := table.2.2 κ n x c hk hn hκ key entry
   exact_pack ⟨B, U, D, ⟨g, h, i, e⟩, ⟨x, c, p, key, entry, row, codes⟩, language⟩
 
-theorem Tg_query_catalog_d.read_l {ω e δ X Γ κ k s t B U D r m b h q : M.Domain}
-    (table : Tg_query_catalog_d hZFC ω e δ X Γ) (hk : M.mem κ δ)
+theoremₛ Tg_query_catalog_d.read_l {ω e δ X Γ κ k s t B U D r m b h q}
+    (table : Tg_query_catalog_d hZFC ω e δ X Γ) (hk)
     (request : Tg_query_request_d hZF ω κ k s t) (data : Tg_query_data_d Γ κ k s t B U D r m b h q) :
     ∃ l n, M.SuccessorOf l k ∧ M.SuccessorOf n l ∧ Tg_reply_language_d hZF ω e l n κ B U D ⟨r, b, h⟩ ∧
       Tg_max_query_d I ω l n U D m ∧ Tg_node_query_d I ω e n l U D s t k q ∧
@@ -410,7 +409,7 @@ theorem Tg_query_catalog_d.read_l {ω e δ X Γ κ k s t B U D r m b h q : M.Dom
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M tail' tail
   exact_pack ⟨l, n, next, last, lang, max, node, (tg_query_row_sat_l I (ZF.modelsKP hZF) _).mpr ⟨base, next, last⟩⟩
 
-theorem Tg_program_catalog_d.read_l {ω H Γ n b z : M.Domain} {σ : Fin 7 → M.Domain}
+theoremₛ Tg_program_catalog_d.read_l {ω H Γ n b z : M.Domain} {σ : Fin 7 → M.Domain}
     (table : Tg_program_catalog_d hZFC ω H Γ) (data : Tg_program_data_d Γ n b z σ) :
     ∃ a, Ts_program_d hZF ω n b σ a z := by
   obtain_dep ⟨c, p, q, entry, row, first, last⟩ := data
@@ -425,8 +424,7 @@ theorem Tg_program_catalog_d.read_l {ω H Γ n b z : M.Domain} {σ : Fin 7 → M
       (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) j
   exact ⟨a, eq ▸ prog⟩
 
-theorem Tg_program_catalog_d.get_l {ω H Γ n : M.Domain} (table : Tg_program_catalog_d hZFC ω H Γ)
-    (hn : M.mem n ω) : ∃ b z, ∃ σ : Fin 7 → M.Domain, ∃ a,
+theoremₛ Tg_program_catalog_d.get_l {ω H Γ n} (table hn) : ∃ b z, ∃ σ : Fin 7 → M.Domain, ∃ a,
       Tg_program_data_d Γ n b z σ ∧ Ts_program_d hZF ω n b σ a z := by
   obtain_dep ⟨c, _, entry⟩ := table.1.2.1 n hn
   obtain_dep ⟨b, z, p, q, s₀, s₁, s₂, s₃, s₄, s₅, s₆, a, row, first, last, prog⟩ := table.2 n c entry

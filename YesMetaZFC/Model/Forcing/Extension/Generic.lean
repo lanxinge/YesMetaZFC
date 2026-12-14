@@ -12,7 +12,7 @@ open SetTheory
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem enumerated_setlike_l (e : Nat → M.Domain) (he : Function.Surjective e) : Setlike_d.{u,0} M := by
+theoremₛ enumerated_setlike_l (e : Nat → M.Domain) (he : Function.Surjective e) : Setlike_d.{u,0} M := by
   intro a
   refine ⟨{n : Nat // M.mem (e n) a}, fun n => e n.1, fun x => ?_⟩
   constructor
@@ -22,7 +22,7 @@ theorem enumerated_setlike_l (e : Nat → M.Domain) (he : Function.Surjective e)
   · rintro ⟨n, rfl⟩
     exact n.2
 
-theorem internal_generic_l (O : Cond_order_d M B R z) (e : Nat → M.Domain) (he : Function.Surjective e)
+theoremₛ internal_generic_l (O : Cond_order_d M B R z) (e he)
     {p} (hp : M.mem p B) (hn : p ≠ z) : ∃ U, Generic_d M B R z U ∧ U p := by
   classical
   let P := {q : M.Domain // M.mem q B ∧ q ≠ z}

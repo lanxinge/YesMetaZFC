@@ -12,12 +12,12 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同一个内部公式码读取两条实际递增元组上的原语言真值。 -/
-theorem Mc_indiscernible_d.standard_l (z : M.Models ZF)
-    {ω κ c X R B u H : M.Domain}
+theoremₛ Mc_indiscernible_d.standard_l (z : M.Models ZF)
+    {ω κ c X R B u H}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (src : Smdl_d (kp_pair_l (ZF.modelsKP z)) c X R)
     (kx : M.MemberSubset κ X) (bx : M.MemberSubset B X) (ux : M.mem u X)
     (hk : M.MemberSubset H κ) (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) ω c X B u H)
-    {n m d : Nat} (φ : Formula d (n+m+1)) (closed : φ.FreeClosed)
+    {n m d} (φ : Formula d (n+m+1)) (closed : φ.FreeClosed)
     (a a' : Fin n → M.Domain) (b : Fin m → M.Domain)
     (ha : ∀ i, M.mem (a i) H) (ha' : ∀ i, M.mem (a' i) H) (hb : ∀ i, M.mem (b i) B)
     (inc : ∀ i j, i < j → M.mem (a i) (a j)) (inc' : ∀ i j, i < j → M.mem (a' i) (a' j)) :
@@ -54,9 +54,9 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 把一个固定源公式在真实元组图上的取值收成集合。头部参数固定，最后一槽读取候选值。 -/
-theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
+theoremₛ st_tuple_table_l (z : M.Models ZF) {c X R S Y}
     (src : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R) (tr : M.TransitiveSet X)
-    (sub : M.MemberSubset Y X) {n m : Nat} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed)
+    (sub : M.MemberSubset Y X) {n m} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed)
     (p : Fin m → M.Domain) (hp : ∀ i, M.mem (p i) X) :
     let I := kp_pair_l (ZF.modelsKP z)
     ∃ V, ∀ (a : Fin n → M.Domain) s y, ∀ ha : ∀ i, M.mem (a i) X,
@@ -142,17 +142,18 @@ theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
       exact v
     · intro v
       exact ⟨a,fun i => (sa.entries _ _).mpr ⟨i,hq i,rfl⟩,ha,v⟩
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct z I S Y
-  obtain_dep ⟨V,sep⟩ := ZF.separation_exists_d z (UnarySchema.relationMember kpair_convention_l ψ) σ D
+  obtainₛ D, prod := ⟪S × Y⟫ using I
+  have pairs := Formula.satisfies_relationMember_iff I ψ σ
+  obtainₛ V, sep := ⟪d ∈ D | pairs(d)⟫
   refine ⟨V,fun a s y ha sa hs hy => ⟨?_,?_⟩⟩
   · rintro ⟨d,code,hd⟩
-    obtain_dep ⟨s',y',code',h⟩ := (Formula.satisfies_relationMember_iff I ψ σ d).mp ((sep d).mp hd).2
+    obtain_dep ⟨s',y',code',h⟩ := ((sep d).mp hd).2
     obtain ⟨rfl,rfl⟩ := I.injective code' code
     balance [Iff.mp, read]
   · intro v
     obtain_dep ⟨d,code⟩ := I.total s y
     exact ⟨d,code,(sep d).mpr ⟨(prod d).mpr ⟨s,hs,y,hy,code⟩,
-      (Formula.satisfies_relationMember_iff I ψ σ d).mpr ⟨s,y,code,by balance [Iff.mpr, read]⟩⟩⟩
+      ⟨s,y,code,by balance [Iff.mpr, read]⟩⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_1_StandardTupleTable
@@ -164,10 +165,10 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem em_tail_exists_l {H : M.Domain}
+theoremₛ em_tail_exists_l {H}
     (ord : ∀ x, M.mem x H → M.IsOrdinal x)
     (next : ∀ x, M.mem x H → ∃ y, M.mem y H ∧ M.mem x y)
-    (n : Nat) {x : M.Domain} (hx : M.mem x H) :
+    (n : Nat) {x} (hx : M.mem x H) :
     ∃ a : Fin (n+1) → M.Domain, a 0 = x ∧ (∀ i, M.mem (a i) H) ∧
       ∀ i j, i < j → M.mem (a i) (a j) := by
   induction n generalizing x with
@@ -189,12 +190,12 @@ theorem em_tail_exists_l {H : M.Domain}
 
 /-- 两段相隔的尾列在同一个源公式下确实取同值。正规性用在由实际元组表
     构造的最小回归函数上。 -/
-theorem st_separated_values_l (z : M.Models ZF) {ω κ U H c X R : M.Domain}
+theoremₛ st_separated_values_l (z : M.Models ZF) {ω κ U H c X R}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (src : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R)
     (tr : M.TransitiveSet X) (sub : M.MemberSubset κ X)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (nc : Ed_nonprincipal_d U)
     (cp : Ed_complete_d κ κ U) (nm : Nm_normal_d κ U) (hH : M.mem H U)
-    {n m : Nat} (φ : Formula 1 (n+1+m+1)) (cl : φ.FreeClosed)
+    {n m} (φ : Formula 1 (n+1+m+1)) (cl : φ.FreeClosed)
     (p : Fin m → M.Domain) (hp : ∀ i, M.mem (p i) X)
     (ready : ∀ (a : Fin (n+1) → M.Domain) (ha : ∀ i, M.mem (a i) H),
       (∀ i j, i < j → M.mem (a i) (a j)) → ∃ y, ∃ hy : M.mem y (a 0),
@@ -217,7 +218,7 @@ theorem st_separated_values_l (z : M.Models ZF) {ω κ U H c X R : M.Domain}
   have HK := hU.1.1 H hH
   obtain_dep ⟨N,hN⟩ := num_exists_l k (n+1)
   obtain_dep ⟨o,ho⟩ := num_exists_l k 0
-  obtain_dep ⟨F,func⟩ := ZF.exists_functionSpace z I N H
+  obtainₛ F, func := ⟪N ⟶ H⟫ using I
   let σ : Env M 1 := ⟨fun _ => N,fun _ => N⟩
   let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
   obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z ψ σ F

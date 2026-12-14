@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Generic.Elementary
 import YesMetaZFC.SetTheory.FinitarySlice
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 以阶段编号索引的共同泛型选择图
 
@@ -18,7 +18,7 @@ set_predicate Ng_index_d / ng_index_m (ω δ F G X k i B R μ a) in M using I :=
     (∃ l f s, kpair_sat_l(k, l, s) ∧ fseq_end_sat_l(ω, s, f, i) ∧ kpair_sat_l(a, l, f))⟫
 
 
-theorem ng_index_unique_l (hE : Extensional M) {ω δ F G X k i B R μ a j C S ν d}
+theoremₛ ng_index_unique_l (hE : Extensional M) {ω δ F G X k i B R μ a j C S ν d}
     (hF : ∀ i B C, Entry_d M i B F → Entry_d M i C F → B = C)
     (hG : ∀ i R S, Entry_d M i R G → Entry_d M i S G → R = S)
     (h : Ng_index_d I ω δ F G X k i B R μ a) (h' : Ng_index_d I ω δ F G X k j C S ν d) :
@@ -36,7 +36,7 @@ noncomputable def Ng_index_op_d (k : Bool) (B R b ω X w μ u a t : M.Domain) : 
   if k then Ng_select_op_d I (ssk_mem_s kpair_convention_l) (ng_elementary_env_l w μ u) B R B b ω X u a t
   else Ng_dense_op_d (ssk_mem_s kpair_convention_l) (ng_elementary_env_l w μ u) B R B b X a t
 
-private theorem ng_dense_anchor_sat_l (hE : Extensional M) {n d} (φ : UnarySchema (n+3)) (ρ : Env M d)
+private theoremₛ ng_dense_anchor_sat_l (hE) {n d} (φ : UnarySchema (n+3)) (ρ : Env M d)
     (e : Fin n → Term d) (B R z b X k D u : Term d) :
     Formula.satisfies ρ (ng_dense_op_m φ e B R z b X k D) ↔
       Ng_dense_op_d φ ⟨fun i => (e i).eval ρ, fun _ => u.eval ρ⟩
@@ -45,8 +45,7 @@ private theorem ng_dense_anchor_sat_l (hE : Extensional M) {n d} (φ : UnarySche
     (ng_dense_env_l hE φ ⟨fun i => (e i).eval ρ, ρ.free⟩
       ⟨fun i => (e i).eval ρ, fun _ => u.eval ρ⟩ (fun _ => rfl) ..)
 
-private theorem ng_select_anchor_sat_l (hE : Extensional M) {n d} (φ : UnarySchema (n+3)) (ρ : Env M d)
-    (e : Fin n → Term d) (B R z b ω X u k t : Term d) :
+private theoremₛ ng_select_anchor_sat_l (hE) .. (φ ρ e) (B R z b ω X u k t : Term d) :
     Formula.satisfies ρ (ng_select_op_m φ e B R z b ω X u k t) ↔
       Ng_select_op_d I φ ⟨fun i => (e i).eval ρ, fun _ => u.eval ρ⟩
         (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (ω.eval ρ) (X.eval ρ) (u.eval ρ) (k.eval ρ) (t.eval ρ) :=
@@ -60,7 +59,7 @@ set_predicate Ng_index_op_check_d / ng_index_op_m (B R b ω X w μ u a t) in M
   ⟪if k then ng_select_anchor_sat_l(rowₛ[u,μ,w], B, R, B, b, ω, X, u, a, t)
     else ng_dense_anchor_sat_l(rowₛ[u,μ,w], B, R, B, b, X, a, t, u)⟫
 
-theorem ng_index_op_sat_l (hE : Extensional M) {n} (k : Bool) (ρ : Env M n)
+theoremₛ ng_index_op_sat_l (hE) {n} (k : Bool) (ρ : Env M n)
     (B R b ω X w μ u a t : Term n) :
     Formula.satisfies ρ (ng_index_op_m k B R b ω X w μ u a t) ↔
       Ng_index_op_d I k (B.eval ρ) (R.eval ρ) (b.eval ρ) (ω.eval ρ) (X.eval ρ)

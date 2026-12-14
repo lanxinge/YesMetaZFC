@@ -17,18 +17,18 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem natural_irrefl (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩.Carrier .set}
+theoremₛ natural_irrefl (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩.Carrier .set}
     (hi : mem 𝒩 input (w 𝒩)) : ¬ mem 𝒩 input input :=
   PureArithmeticOrder.lt_irrefl (PureZFCModels.reduct_models h𝒩) (PureSourceCodingInversion.natural_pure h𝒩 hi)
 
-theorem zero_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {input : 𝒩.Carrier .set}
-    (hi : mem 𝒩 input (w 𝒩)) : mem 𝒩 (z 𝒩) (suc 𝒩 input) := by
+theoremₛ zero_bound (h𝒩) ..
+    (hi) : mem 𝒩 (z 𝒩) (suc 𝒩 input) := by
   rcases natural_compare h𝒩 (omega_closed h𝒩).1 hi with he | hl | hg
   · exact (successor_spec h𝒩 _ _).mpr (Or.inr he)
   · exact (successor_spec h𝒩 _ _).mpr (Or.inl hl)
   · exact False.elim (empty_spec h𝒩 _ hg)
 
-theorem successor_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ successor_bound (h𝒩)
     {a b : 𝒩.Carrier .set} (ha : mem 𝒩 a (w 𝒩)) (hb : mem 𝒩 b (w 𝒩))
     (h : mem 𝒩 a (suc 𝒩 b)) : mem 𝒩 (suc 𝒩 a) (suc 𝒩 (suc 𝒩 b)) := by
   rcases natural_compare h𝒩 ((omega_closed h𝒩).2 a ha) hb with he | hl | hg
@@ -42,7 +42,7 @@ theorem successor_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       · exact False.elim (natural_irrefl h𝒩 ha (he ▸ hg))
     · rw [he]; exact (successor_spec h𝒩 _ _).mpr (Or.inr rfl)
 
-theorem addConst_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
+theoremₛ addConst_bound (h𝒩) {n : Nat}
     (values : Fin n → 𝒩.Carrier .set) (body : ObjectHorn.Expr n)
     {input : 𝒩.Carrier .set} (lower upper : Nat) (hle : lower ≤ upper)
     (h : mem 𝒩 input (exprValue 𝒩 values (ObjectPacket.Expr.addConst lower body))) :
@@ -57,7 +57,7 @@ theorem addConst_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Na
     · exact he ▸ h
     · exact (successor_spec h𝒩 _ _).mpr (Or.inl (ih (by omega)))
 
-theorem affineBounds_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (tail : SetTerm bound free) :
+theoremₛ affineBounds_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (tail : SetTerm bound free) :
     (ObjectPacketRanking.affineBounds tail).satisfies env ↔
       ∀ digit, mem 𝒩 digit (w 𝒩) → ∀ output, mem 𝒩 output (w 𝒩) →
         Witness (ObjectHorn.step ObjectPacket.rules) (node 𝒩 0 [digit, tail.eval env, output]) →
@@ -67,7 +67,7 @@ theorem affineBounds_satisfies {bound free : SetContext} (env : Env 𝒩 bound f
   simp only [Formula.satisfies, Arguments.eval, Term.eval_weakenFree, Term.eval]
   rfl
 
-theorem affineBounds_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ affineBounds_agrees (h𝒩)
     {tail : 𝒩.Carrier .set} (ht : mem 𝒩 tail (w 𝒩)) :
     (ObjectPacketRanking.affineBounds (.fvar .here)).satisfies
       (templateEnv (.cons tail .nil) : Env 𝒩 [] [.set]) ↔
@@ -89,9 +89,9 @@ theorem affineBounds_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (mem 𝒩 tail (suc (canonical h𝒩) output) ∧ (tail ≠ z (canonical h𝒩) → mem 𝒩 tail output))
   rw [successor_agrees h𝒩, empty_agrees h𝒩]
 
-theorem affine_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ affine_bounds (h𝒩)
     {digit tail output : 𝒩.Carrier .set} (hd : mem 𝒩 digit (w 𝒩))
-    (ht : mem 𝒩 tail (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
+    (ht) (ho : mem 𝒩 output (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectPacket.rules) (node 𝒩 0 [digit, tail, output])) :
     mem 𝒩 tail (suc 𝒩 output) ∧ (tail ≠ z 𝒩 → mem 𝒩 tail output) := by
   let property : SetOpenFormula [.set] := ObjectPacketRanking.affineBounds (.fvar .here)

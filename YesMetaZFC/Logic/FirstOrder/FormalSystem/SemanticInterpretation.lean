@@ -318,7 +318,7 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
 
 /-! ## 结构语义替换自然性 -/
 
-@[simp] theorem related_term_code_at_definition_instance_substituteFree
+@[simp] theoremₛ related_term_code_at_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
     (τ : VariableSubstitution signature sourceFree bound targetFree)
     (symbols depth code : SetTerm bound sourceFree) :
@@ -332,9 +332,9 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
     weaken_set_three, term_weaken_free_three, structural_list_code_term,
     structural_raw_node_code_term, godel_pairing_term] <;> rfl
 
-@[simp] theorem related_term_list_code_at_definition_instance_substituteFree
-    {bound sourceFree targetFree : SetContext}
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
+@[simp] theoremₛ related_term_list_code_at_definition_instance_substituteFree
+    ..
+    (τ)
     (symbols depth length code : SetTerm bound sourceFree) :
     (related_term_list_code_at_definition_instance
       symbols depth length code).substituteFree τ =
@@ -346,10 +346,9 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
     term_weaken_free_three, structural_list_code_term, structural_raw_node_code_term,
     godel_pairing_term] <;> rfl
 
-@[simp] theorem related_formula_code_at_definition_instance_substituteFree
-    {bound sourceFree targetFree : SetContext}
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
-    (symbols depth code : SetTerm bound sourceFree) :
+@[simp] theoremₛ related_formula_code_at_definition_instance_substituteFree
+    ..
+    (τ symbols depth code) :
     (related_formula_code_at_definition_instance
       symbols depth code).substituteFree τ =
       related_formula_code_at_definition_instance
@@ -362,9 +361,9 @@ noncomputable def related_formula_set_definition_axiom : SetSentence :=
     weaken_set_three, term_weaken_free_two, term_weaken_free_three, structural_list_code_term,
     structural_node_code_term, structural_raw_node_code_term, godel_pairing_term] <;> rfl
 
-@[simp] theorem related_formula_set_definition_instance_substituteFree
-    {bound sourceFree targetFree : SetContext}
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
+@[simp] theoremₛ related_formula_set_definition_instance_substituteFree
+    ..
+    (τ)
     (symbols candidate : SetTerm bound sourceFree) :
     (related_formula_set_definition_instance symbols candidate).substituteFree τ =
       related_formula_set_definition_instance

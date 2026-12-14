@@ -55,8 +55,8 @@ derive_theory_subset extensionality_theory ⊆ relation_plane_theory
 /-! ## 并集与子集 -/
 
 /-- 集合族中的一个容器所含元素属于该集合族的并集。 -/
-theorem mem_union_of_mem_of_mem
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ mem_union_of_mem_of_mem
+    {free} {Γ}
     (source container element : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (container ∈ₘ source) ⟶ₘ
@@ -83,8 +83,8 @@ theorem mem_union_of_mem_of_mem
         (T := relation_plane_theory) (Γ := Δ) (by simp [Δ]))
 
 /-- 集合族的任意成员包含于该集合族的并集。 -/
-theorem member_subset_union
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ member_subset_union
+    {free} {Γ}
     (source member : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (member ∈ₘ source) ⟶ₘ (member ⊆ₘ ⋃ₘ source) := by
@@ -114,8 +114,8 @@ theorem member_subset_union
     hElementMember
 
 /-- 并集运算保持子集关系。 -/
-theorem union_mono
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ union_mono
+    {free} {Γ}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       (left ⊆ₘ right) ⟶ₘ ((⋃ₘ left) ⊆ₘ (⋃ₘ right)) := by
@@ -184,8 +184,8 @@ theorem union_mono
   simpa [element', right'] using! hResult
 
 /-- 关系的任意子集仍是关系。 -/
-theorem is_relation_of_subset
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_relation_of_subset
+    {free} {Γ}
     (relation candidate : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula relation ⟶ₘ
@@ -233,9 +233,9 @@ theorem is_relation_of_subset
   balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hOrdered hRelation)]
 
 /-- 左集合中的元素进入二元并。 -/
-theorem mem_binary_union_left
-    {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+theoremₛ mem_binary_union_left
+    .. {Γ}
+    (left right element) :
     Γ ⊢ₘ[relation_plane_theory]
       (element ∈ₘ left) ⟶ₘ (element ∈ₘ (left ∪ₘ right)) := by
   apply FirstOrder.Derives.imp_intro
@@ -252,9 +252,9 @@ theorem mem_binary_union_left
     (FirstOrder.Derives.assumption (by simp [Δ]))
 
 /-- 右集合中的元素进入二元并。 -/
-theorem mem_binary_union_right
-    {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+theoremₛ mem_binary_union_right
+    .. {Γ}
+    (left right element) :
     Γ ⊢ₘ[relation_plane_theory]
       (element ∈ₘ right) ⟶ₘ (element ∈ₘ (left ∪ₘ right)) := by
   apply FirstOrder.Derives.imp_intro
@@ -271,9 +271,9 @@ theorem mem_binary_union_right
     (FirstOrder.Derives.assumption (by simp [Δ]))
 
 /-- 若左集合包含于右集合，则二元并吸收到右集合。 -/
-theorem binary_union_term_eq_right_of_subset
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ binary_union_term_eq_right_of_subset
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory]
       (left ⊆ₘ right) ⟶ₘ ((left ∪ₘ right) ≐ₘ right) := by
   apply FirstOrder.Derives.imp_intro
@@ -337,8 +337,8 @@ theorem binary_union_term_eq_right_of_subset
 /-! ## 配对规格与有限成员 -/
 
 /-- 无序对规格对两个参数对称。 -/
-theorem pair_spec_comm_iff
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ pair_spec_comm_iff
+    {free} {Γ}
     (left right pair : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       pair_spec left right pair ↔ₘ pair_spec right left pair := by
@@ -377,9 +377,9 @@ theorem pair_spec_comm_iff
   balance [Metatheory.Derives.iff_right_congr_m]
 
 /-- 无序对函数项满足交换律。 -/
-theorem unordered_pair_term_comm
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ unordered_pair_term_comm
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory]
       {left, right}ₘ ≐ₘ {right, left}ₘ := by
   have hLeft : Γ ⊢ₘ[relation_plane_theory]
@@ -404,9 +404,9 @@ theorem unordered_pair_term_comm
     (FirstOrder.Derives.imp_elim hUnique hLeft) hRight
 
 /-- 配对候选的两个生成元都在某集合中时，该候选包含于该集合。 -/
-theorem pair_spec_implies_subset_of_members
-    {free : SetContext} {Γ : Context signature free}
-    (left right pair source : SetOpenTerm free) :
+theoremₛ pair_spec_implies_subset_of_members
+    .. {Γ}
+    (left right pair source) :
     Γ ⊢ₘ[relation_plane_theory]
       pair_spec left right pair ⟶ₘ
         ((left ∈ₘ source) ⟶ₘ
@@ -469,9 +469,9 @@ theorem pair_spec_implies_subset_of_members
       SetSort.set]
 
 /-- 两个生成元都在某集合中时，它们的无序对包含于该集合。 -/
-theorem unordered_pair_subset_of_members
-    {free : SetContext} {Γ : Context signature free}
-    (left right source : SetOpenTerm free) :
+theoremₛ unordered_pair_subset_of_members
+    .. {Γ}
+    (left right source) :
     Γ ⊢ₘ[relation_plane_theory]
       (left ∈ₘ source) ⟶ₘ
         ((right ∈ₘ source) ⟶ₘ ({left, right}ₘ ⊆ₘ source)) := by
@@ -494,9 +494,9 @@ theorem unordered_pair_subset_of_members
     (FirstOrder.Derives.assumption (by simp))
 
 /-- 一个元素属于某集合时，其单点集包含于该集合。 -/
-theorem singleton_subset_of_mem
-    {free : SetContext} {Γ : Context signature free}
-    (element source : SetOpenTerm free) :
+theoremₛ singleton_subset_of_mem
+    .. {Γ}
+    (element source) :
     Γ ⊢ₘ[relation_plane_theory]
       (element ∈ₘ source) ⟶ₘ ({element}ₘ ⊆ₘ source) := by
   apply FirstOrder.Derives.imp_intro
@@ -532,9 +532,9 @@ theorem singleton_subset_of_mem
     source.weakenFree]
 
 /-- 元素属于其规范单点集。 -/
-theorem mem_singleton_self
-    {free : SetContext} {Γ : Context signature free}
-    (element : SetOpenTerm free) :
+theoremₛ mem_singleton_self
+    .. {Γ}
+    (element) :
     Γ ⊢ₘ[relation_plane_theory] element ∈ₘ {element}ₘ := by
   have hSpec : Γ ⊢ₘ[relation_plane_theory]
       singleton_spec element {element}ₘ :=
@@ -545,9 +545,9 @@ theorem mem_singleton_self
     Metatheory.Derives.equality_refl]
 
 /-- 左生成元属于其规范无序对。 -/
-theorem mem_unordered_pair_left
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ mem_unordered_pair_left
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory] left ∈ₘ {left, right}ₘ := by
   have hSpec : Γ ⊢ₘ[relation_plane_theory]
       pair_spec left right {left, right}ₘ :=
@@ -561,9 +561,9 @@ theorem mem_unordered_pair_left
         (T := relation_plane_theory) (Γ := Γ) left))
 
 /-- 右生成元属于其规范无序对。 -/
-theorem mem_unordered_pair_right
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ mem_unordered_pair_right
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory] right ∈ₘ {left, right}ₘ := by
   have hSpec : Γ ⊢ₘ[relation_plane_theory]
       pair_spec left right {left, right}ₘ :=
@@ -577,9 +577,9 @@ theorem mem_unordered_pair_right
         (T := relation_plane_theory) (Γ := Γ) right))
 
 /-- 左坐标单点集属于其 Kuratowski 有序对。 -/
-theorem singleton_mem_ordered_pair
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ singleton_mem_ordered_pair
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory] {left}ₘ ∈ₘ ⟨left, right⟩ₘ := by
   have hSpec : Γ ⊢ₘ[relation_plane_theory]
       ordered_pair_spec left right ⟨left, right⟩ₘ :=
@@ -594,9 +594,9 @@ theorem singleton_mem_ordered_pair
         (T := relation_plane_theory) (Γ := Γ) {left}ₘ))
 
 /-- 坐标无序对属于其 Kuratowski 有序对。 -/
-theorem unordered_pair_mem_ordered_pair
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ unordered_pair_mem_ordered_pair
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory] {left, right}ₘ ∈ₘ ⟨left, right⟩ₘ := by
   have hSpec : Γ ⊢ₘ[relation_plane_theory]
       ordered_pair_spec left right ⟨left, right⟩ₘ :=
@@ -613,9 +613,9 @@ theorem unordered_pair_mem_ordered_pair
 /-! ## Kuratowski 有序对的并集 -/
 
 /-- Kuratowski 有序对的一元并恰好是其两个坐标的无序对。 -/
-theorem union_ordered_pair_term_eq_unordered_pair
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ union_ordered_pair_term_eq_unordered_pair
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[relation_plane_theory]
       (⋃ₘ ⟨left, right⟩ₘ) ≐ₘ {left, right}ₘ := by
   let singleton : SetOpenTerm free := {left}ₘ

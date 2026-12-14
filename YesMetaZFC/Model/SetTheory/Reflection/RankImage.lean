@@ -9,11 +9,11 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 成员满单射的值域若为实际秩层，其内部的层值就是背景中的同一个层值。 -/
-theorem image_v_of_rank_range_l (kp : M.Models KP) (kn : N.Models KP)
+theoremₛ image_v_of_rank_range_l (kp : M.Models KP) (kn : N.Models KP)
     (j : M.Domain → N.Domain) (inj : Function.Injective j)
     (full : ∀ a x, N.mem x (j a) ↔ ∃ b, M.mem b a ∧ j b = x)
-    {θ U : N.Domain} (rank : V_d (kp_pair_l kn) θ U)
-    (range : ∀ x, N.mem x U ↔ ∃ a, j a = x) {α X : M.Domain} (low : V_d (kp_pair_l kp) α X) :
+    {θ U} (rank : V_d (kp_pair_l kn) θ U)
+    (range : ∀ x, N.mem x U ↔ ∃ a, j a = x) {α X} (low : V_d (kp_pair_l kp) α X) :
     V_d (kp_pair_l kn) (j α) (j X) := by
   have inside a := (range (j a)).mpr ⟨a,rfl⟩
   let nn : Nonempty {x // N.mem x U} := ⟨⟨j α,inside α⟩⟩

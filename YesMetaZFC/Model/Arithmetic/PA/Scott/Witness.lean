@@ -7,7 +7,7 @@ set_option autoImplicit false
 local_alias "s" => sort_m.num
 
 mutual
-private theorem term_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {u : sort_m} (t : Term (lang Nat) Γ Δ u),
+private theoremₛ term_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {u : sort_m} (t : Term (lang Nat) Γ Δ u),
     tm_code nat_sym t < k → ∃ q : Term (fin_l k) Γ Δ u, (all_l k).tm q = t
   | _, .bvar i, _ => ⟨.bvar i,rfl⟩
   | _, .fvar i, _ => ⟨.fvar i,rfl⟩
@@ -17,7 +17,7 @@ private theorem term_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {u : sort_m} (t
   | _, .app (Sum.inr i) .nil, h => by
     have hi := Nat.lt_trans (field_lt 2 (i+4) 0).1 h
     exact ⟨const_tm ⟨i,by omega⟩,rfl⟩
-private theorem args_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {l : List sort_m} (ts : Arguments (lang Nat) Γ Δ l),
+private theoremₛ args_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {l : List sort_m} (ts : Arguments (lang Nat) Γ Δ l),
     args_code nat_sym ts < k → ∃ q : Arguments (fin_l k) Γ Δ l, (all_l k).args q = ts
   | _, .nil, _ => ⟨.nil,rfl⟩
   | _, .cons t ts, h => by
@@ -26,7 +26,7 @@ private theorem args_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {l : List sort_
     exact ⟨.cons x xs,rfl⟩
 end
 
-theorem formula_bound {Γ Δ : SortContext (lang Nat)} (p : Formula (lang Nat) Γ Δ) {k : Nat}
+theoremₛ formula_bound {Γ Δ} (p : Formula (lang Nat) Γ Δ) {k}
     (h : fm_code nat_sym p < k) : ∃ q : Formula (fin_l k) Γ Δ, (all_l k).fm q = p := by
   induction p with
   | falsum => exact ⟨.falsum,rfl⟩
@@ -53,7 +53,7 @@ noncomputable abbrev witnesses_d (M : Structure.{0,0,0,0} (lang Nat)) :=
   ∀ (p : Formula (lang Nat) [s] []), (Formula.existsE s p).TrueIn M →
     ∃ i, p.satisfies ((Env.empty (M := M)).pushBound (const_val M i))
 
-private theorem named_args {l : List sort_m} (xs : Values (fun t => {a // named_d M t a}) l) :
+private theoremₛ named_args {l : List sort_m} (xs : Values (fun t => {a // named_d M t a}) l) :
     ∃ ts : Arguments (lang Nat) [] [] l, ts.eval (Env.empty (M := M)) = xs.map (fun _ a => a.val) := by
   induction xs with
   | nil => exact ⟨.nil,rfl⟩
@@ -80,12 +80,12 @@ noncomputable def names_l (h : witnesses_d M) : Substructure_m M where
     rw [← e]
     exact (test _).mp hi
 
-theorem names_surjective_m (h : witnesses_d M) : Function.Surjective (const_val (names_l h).structure_m) := by
+theoremₛ names_surjective_m (h : witnesses_d M) : Function.Surjective (const_val (names_l h).structure_m) := by
   rintro ⟨a, ha⟩
   obtain_dep ⟨i, e⟩ := ha
   exact ⟨i, Subtype.ext e⟩
 
-theorem names_elem_m (h : witnesses_d M) : (names_l h).Elementary_m := by
+theoremₛ names_elem_m (h) : (names_l h).Elementary_m := by
   apply (names_l h).tarski_vaught_m.mpr
   intro b f t φ ρ hρ hw
   classical

@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable def template (rules : List ObjectHorn.Rule) : ProofT.FormulaTemplate.Binary :=
   ⟨ObjectHorn.condition rules (.fvar .here)⟩
 
-theorem template_apply (rules : List ObjectHorn.Rule) {bound free : SetContext} (row other : SetTerm bound free) :
+theoremₛ template_apply (rules : List ObjectHorn.Rule) {bound free} (row other : SetTerm bound free) :
     template rules row other = ObjectHorn.condition rules row := by
   unfold template ProofT.FormulaTemplate.apply_two ProofT.FormulaTemplate.instantiate
   dsimp only

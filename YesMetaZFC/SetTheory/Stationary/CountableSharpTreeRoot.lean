@@ -13,10 +13,10 @@ noncomputable def cr_tree_root_m (s : Bool) : Formula 1 4 :=
   let φ : Formula 1 4 := cr_real_query_m (.bound 1) (.bound 2) (.bound 3)
   if s then φ else .neg φ
 
-theorem cr_tree_root_closed_l (s : Bool) : (cr_tree_root_m s).FreeClosed := by
+theoremₛ cr_tree_root_closed_l (s : Bool) : (cr_tree_root_m s).FreeClosed := by
   cases s <;> simp -implicitDefEqProofs [cr_tree_root_m,Definitional.Formula.FreeClosed]
 
-theorem cr_tree_root_sat_l {M : Structure.{u}} (Z : M.Models ZF) (s : Bool) (ρ : Env M 4) :
+theoremₛ cr_tree_root_sat_l {M : Structure.{u}} (Z : M.Models ZF) (s) (ρ : Env M 4) :
     Formula.satisfies ρ (cr_tree_root_m s) ↔
       if s then Cr_real_query_d Z (ρ.bound 1) (ρ.bound 2) (ρ.bound 3)
       else ¬ Cr_real_query_d Z (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by
@@ -29,7 +29,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 根所接受的原查询名字在实际壳商中的像正是分支的第一坐标。
     因此同一个实码在两侧分别给出地面 sharp 的成员性和非成员性。 -/
-theorem cr_good_shell_root_l {ω χ α₀ X D Y B F κ V c R A α x : M.Domain}
+theoremₛ cr_good_shell_root_l {ω χ α₀ X D Y B F κ V c R A α x}
     (hw : M.IsOmega ω) (ba : Baire_d I ω A) (sharp : Cr_sharp_club_d Z ω A α D)
     (good : ¬ Cr_bad_shell_d I ω χ α₀ X D Y)
     (elem : Bh_elem_d I ω X Y) (count : M.CardinalLessOrEqual I Y ω)

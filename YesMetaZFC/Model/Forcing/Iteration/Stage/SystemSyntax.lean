@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.System
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部迭代不变式的原公式
 
@@ -24,7 +24,7 @@ set_predicate Row_link_formula_d / row_link_m (α B R D V) in M using I satisfie
     row_splice_sat_l(α, z, x, u) → v ∈ D → entry_sat_l(v, x, V) → entry_sat_l(v, z, V) →
     entry_sat_l(v, u, V)) ∧ row_tail_reg_sat_l(α, B, R, D, V)⟫
 
-theorem row_link_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R D V : Term n) :
+theoremₛ row_link_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R D V : Term n) :
     Formula.satisfies ρ (row_link_m α B R D V) ↔
       Row_link_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (D.eval ρ) (V.eval ρ) := by
   simp only [row_link_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
@@ -41,7 +41,7 @@ set_predicate Row_system_formula_d / row_system_m (δ F H e) in M using I satisf
     row_stage_sat_l(x, y, z, e)) ∧ (∀ x y z u v w, entry_sat_l(x, z, F) → entry_sat_l(x, u, H) →
     entry_sat_l(y, v, F) → entry_sat_l(y, w, H) → x ⊆ y → row_link_sat_l(x, z, u, v, w))⟫
 
-theorem row_system_sat_l (hE : Extensional M) {n} (ρ : Env M n) (δ F H e : Term n) :
+theoremₛ row_system_sat_l (hE) .. (ρ) (δ F H e : Term n) :
     Formula.satisfies ρ (row_system_m δ F H e) ↔
       Row_system_d I (δ.eval ρ) (F.eval ρ) (H.eval ρ) (e.eval ρ) := by
   simp only [row_system_m, Formula.satisfies_conj_iff, Formula.satisfies_isSequenceOfLength_iff I hE,
@@ -56,7 +56,7 @@ set_predicate Row_system_supp_formula_d / row_system_supp_m (ω F) in M
     using I, k satisfies row_system_supp_formula_l :=
   ⟪∀ α B, entry_sat_l(α, B, F) → ∀ p, p ∈ B → row_supp_sat_l(ω, p)⟫
 
-theorem row_system_supp_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (ω F : Term n) :
+theoremₛ row_system_supp_sat_l (hE) (k : Bool) .. (ρ) (ω F : Term n) :
     Formula.satisfies ρ (row_system_supp_m k ω F) ↔ Row_system_supp_d I k (ω.eval ρ) (F.eval ρ) := by
   simp only [row_system_supp_m, Row_system_supp_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_mem_iff, entry_sat_l M hE, row_supp_sat_l I hE,

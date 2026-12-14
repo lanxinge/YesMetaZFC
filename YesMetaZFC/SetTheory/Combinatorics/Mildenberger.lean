@@ -12,7 +12,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 /-- 若 cf(d)<s，先构造两个低共尾度超滤子，再在支配数规模的见证族上逐项分离其投影。
     Blass–Mildenberger 的近相干定理与这些分离证书矛盾。 -/
-theorem ev_s_le_cf_d_l (Z : M.Models ZFC) {ω P N s d δ} (hw : M.IsOmega ω)
+theoremₛ ev_s_le_cf_d_l (Z : M.Models ZFC) {ω P N s d δ} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
     (sc : M.IsCardinal I s) (dc : M.IsCardinal I d) (split : Sp_s_d I ω P s)
     (hd : Ev_d_d I ω N d) (cf : M.IsCofinality I δ d) : M.CardinalLessOrEqual I s δ := by
@@ -35,7 +35,7 @@ theorem ev_s_le_cf_d_l (Z : M.Models ZFC) {ω P N s d δ} (hw : M.IsOmega ω)
     (en.2.2 i hi).imp fun f hf => ⟨dn f hf.1, hf.2⟩⟩
   have ds := ZF.ordinal_image_bound_l I h dc.1 (ZF.exists_inclusionInjection h I (fun _ h => h)) en onto
   obtain ⟨L, ⟨g, hg⟩, typed, near⟩ := ev_near_witnesses_l I Z hw hP hN di dom ds
-  obtain ⟨idω, idf⟩ := ZF.exists_identityBijection h I ω
+  obtainₛ idω, idf := ⟪idₛ(ω)⟫ using I
   obtain ⟨f₀, _, ff, ft, _⟩ := ev_adjacent_rounds_l I Z hw idf.1.1
   obtain ⟨V₀, vf₀, _⟩ := fi_push_ultra_l I h ff hu
   obtain ⟨t₀, tL, _⟩ := near U U f₀ hu hu uf uf ⟨ff, ft, V₀, vf₀, vf₀⟩
@@ -58,10 +58,9 @@ theorem ev_s_le_cf_d_l (Z : M.Models ZFC) {ω P N s d δ} (hw : M.IsOmega ω)
   exact ev_avoid_projection_ne_l I h avoided hv.2.1 hv.1 qu qv rfl
 
 /-- s=c 时，s ≤ cf(d) ≤ d ≤ c 全部取等号，故连续统正则。 -/
-theorem ev_split_continuum_regular_l (Z : M.Models ZFC) {ω P c} (hw : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hc : M.IsCardinalOf I c P) (split : Sp_s_d I ω P c) : M.IsRegularCardinal I c := by
+theoremₛ ev_split_continuum_regular_l (Z) {ω P c} (hw hP) (hc : M.IsCardinalOf I c P) (split : Sp_s_d I ω P c) : M.IsRegularCardinal I c := by
   let h := ZFC.models_zf_l Z
-  obtain ⟨N, hN⟩ := ZF.exists_functionSpace h I ω ω
+  obtainₛ N, hN := ⟪ω ⟶ ω⟫ using I
   obtain ⟨d, dc, hd⟩ := ev_d_exists_l I Z hw hN
   have wd := ev_d_gt_omega_l I h hw hN dc hd
   have di : M.IsInfiniteCardinal I ω d := ⟨dc, ZF.exists_inclusionInjection h I (dc.1.transitive ω wd)⟩

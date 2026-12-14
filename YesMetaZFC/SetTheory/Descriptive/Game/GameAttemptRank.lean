@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 获胜策略在合法有限历史上的实际后继
 
@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一项追加的任意严格有限前缀已经包含于旧历史。 -/
-theorem ds_before_end_l {ω X F n s t a q : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ds_before_end_l {ω X F n s t a q} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
     (endt : Fseq_end_d I ω t s a) (hq : M.mem q F) (qt : M.MemberSubset q t)
     (proper : ¬ M.MemberSubset t q) : M.MemberSubset q s := by
@@ -31,10 +31,9 @@ theorem ds_before_end_l {ω X F n s t a q : M.Domain} (hω : M.IsOmega ω)
     have last := (rq.2 n a).mpr ⟨gt, d.last_value⟩
     exact (proper (ds_append_sub_l I hZF.1 fs ⟨m, n, d⟩ sq last)).elim
 
-theorem Cg_legal_d.extend_l {ω X F L G n s t a : M.Domain} (legal : Cg_legal_d (M := M) F L G)
-    (hω : M.IsOmega ω) (space : Fseq_space_d I ω X F) (hn : M.mem n ω)
-    (fs : M.IsSetFunctionFromTo I s n X) (hs : M.mem s G)
-    (endt : Fseq_end_d I ω t s a) (ht : M.mem t F) (check : M.mem t L) : M.mem t G := by
+theoremₛ Cg_legal_d.extend_l {ω X F L G n s t a} (legal : Cg_legal_d (M := M) F L G)
+    (hω space hn fs) (hs : M.mem s G)
+    (endt) (ht : M.mem t F) (check : M.mem t L) : M.mem t G := by
   classical
   refine (legal t).mpr ⟨ht, fun q hq qt => ?_⟩
   by_cases tq : M.MemberSubset t q
@@ -42,9 +41,8 @@ theorem Cg_legal_d.extend_l {ω X F L G n s t a : M.Domain} (legal : Cg_legal_d 
     exact eq.symm ▸ check
   · exact ((legal s).mp hs).2 q hq (ds_before_end_l hZF hω space hn fs endt hq qt tq)
 
-theorem Cg_follows_d.extend_l {ι : Bool} {ω X J σ n s t a : M.Domain} (hω : M.IsOmega ω)
-    (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
-    (follows : Cg_follows_d I ι ω J σ s) (endt : Fseq_end_d I ω t s a)
+theoremₛ Cg_follows_d.extend_l {ι} {ω X J σ n s t a} (hω hn fs)
+    (follows : Cg_follows_d I ι ω J σ s) (endt)
     (move : (if ι then M.mem n J else ¬ M.mem n J) → Rd_entry_d s a σ) : Cg_follows_d I ι ω J σ t := by
   obtain_dep ⟨m, n', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
@@ -61,10 +59,9 @@ theorem Cg_follows_d.extend_l {ι : Bool} {ω X J σ n s t a : M.Domain} (hω : 
     exact eh.symm ▸ ev.symm ▸ move turn
 
 /-- 原策略负责的时刻使用其原值，其余时刻允许任意对手落子。 -/
-theorem Cg_tail_win_d.extend_l {ι : Bool} {ω X F J B W σ n s t a : M.Domain}
-    (win : Cg_tail_win_d I ι ω X F J B W s σ) (hω : M.IsOmega ω)
-    (runs : M.IsFunctionSpace I B ω X) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
-    (endt : Fseq_end_d I ω t s a) (move : (if ι then M.mem n J else ¬ M.mem n J) → Rd_entry_d s a σ) :
+theoremₛ Cg_tail_win_d.extend_l .. {ω X F J B W σ n s t a}
+    (win : Cg_tail_win_d I ι ω X F J B W s σ) (hω)
+    (runs : M.IsFunctionSpace I B ω X) (hn fs endt move) :
     Cg_tail_win_d I ι ω X F J B W t σ := by
   obtain_dep ⟨m, n', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
@@ -87,9 +84,8 @@ theorem Cg_tail_win_d.extend_l {ι : Bool} {ω X F J B W σ n s t a : M.Domain}
     exact follows i hi turn h hr th v hv
 
 /-- 沿原策略到达的有限位置，其后继续使用同一策略仍获胜。 -/
-theorem Cg_win_d.tail_l {ι : Bool} {ω X F J B W σ n s : M.Domain}
-    (win : Cg_win_d I ι ω X F J B W σ) (hω : M.IsOmega ω)
-    (runs : M.IsFunctionSpace I B ω X) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X)
+theoremₛ Cg_win_d.tail_l {ι} {ω X F J B W σ n s}
+    (win : Cg_win_d I ι ω X F J B W σ) (hω runs hn fs)
     (played : Cg_follows_d I ι ω J σ s) : Cg_tail_win_d I ι ω X F J B W s σ := by
   classical
   refine ⟨win.1, fun f hf sf follows => win.2 f hf ?_⟩
@@ -105,13 +101,11 @@ theorem Cg_win_d.tail_l {ι : Bool} {ω X F J B W σ n s : M.Domain}
       (ds_prefix_mono_l I fs (hr.isSetFunction ff.1) sr hr ((hω.members_areOrdinals (ZF.modelsKP hZF) i hi).transitive n gt)) v hv
 
 /-- 获胜策略不会从合法位置作出首次违规的走法。 -/
-theorem Cg_tail_win_d.legal_step_l {ι : Bool} {ω X F L G J B W σ n s t a : M.Domain}
-    (win : Cg_tail_win_d I ι ω X F J B W s σ) (hω : M.IsOmega ω)
-    (space : Fseq_space_d I ω X F) (runs : M.IsFunctionSpace I B ω X)
-    (legal : Cg_legal_d (M := M) F L G) (payoff : Cg_payoff_d ω X F L J B W)
-    (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X) (hs : M.mem s G)
+theoremₛ Cg_tail_win_d.legal_step_l {ι} {ω X F L G J B W σ n s t a}
+    (win : Cg_tail_win_d I ι ω X F J B W s σ) (hω space runs legal) (payoff : Cg_payoff_d ω X F L J B W)
+    (hn fs hs)
     (ha : M.mem a X) (turn : if ι then M.mem n J else ¬ M.mem n J) (value : Rd_entry_d s a σ)
-    (endt : Fseq_end_d I ω t s a) (ht : M.mem t F) : M.mem t G := by
+    (endt ht) : M.mem t G := by
   refine_balance [legal.extend_l]
   apply Classical.byContradiction
   intro bad
@@ -160,14 +154,14 @@ set_predicate Cg_control_rules_d / cg_control_m (ω e X F L G J σ R) in M using
       (((if b then n ∉ J else n ∈ J) ∧ t ∈ L) ∨
         ((if b then n ∈ J else n ∉ J) ∧ rd_entry0_sat_l(h, a, σ))) → t ∈ R)⟫
 
-@[simp] theorem cg_control_closed_l (b : Bool) {d} (ω e X F L G J σ R : Term d)
+@[simp] theoremₛ cg_control_closed_l (b : Bool) {d} (ω e X F L G J σ R : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hX : X.freeSupport = [])
     (hF : F.freeSupport = []) (hL : L.freeSupport = []) (hG : G.freeSupport = [])
     (hJ : J.freeSupport = []) (hs : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (cg_control_m b ω e X F L G J σ R).FreeClosed := by
   cases b <;> simp -implicitDefEqProofs [cg_control_m, Definitional.Formula.FreeClosed, hw, he, hX, hF, hL, hG, hJ, hs, hR]
 
-theorem cg_control_sat_l (hE : Extensional M) (b : Bool) {d} (ρ : Env M d) (ω e X F L G J σ R : Term d) :
+theoremₛ cg_control_sat_l (hE : Extensional M) (b) .. (ρ : Env M d) (ω e X F L G J σ R) :
     Formula.satisfies ρ (cg_control_m b ω e X F L G J σ R) ↔ Cg_control_d I b
       (ω.eval ρ) (e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ) := by
   rw [cg_control_read_l I hE b, Cg_control_rules_d]
@@ -175,18 +169,14 @@ theorem cg_control_sat_l (hE : Extensional M) (b : Bool) {d} (ρ : Env M d) (ω 
     fun h => ⟨h.space, h.strategy, h.legal, h.root, h.positions,
       fun n hn s hs a ha t => h.step n s a t hn hs ha⟩⟩
 
-theorem cg_control_l (hZF : M.Models ZF) {b : Bool} {ω e X F L G J B W σ : M.Domain}
+theoremₛ cg_control_l (hZF : M.Models ZF) {b} {ω e X F L G J B W σ}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω X F)
     (legal : Cg_legal_d (M := M) F L G) (root : M.mem e G)
     (runs : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP hZF)) B ω X) (payoff : Cg_payoff_d ω X F L J B W)
     (win : Cg_win_d (kp_pair_l (ZF.modelsKP hZF)) b ω X F J B W σ) :
     ∃ R, Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) b ω e X F L G J σ R := by
   let K := kp_pair_l (ZF.modelsKP hZF)
-  let ρ : Env M 3 := ⟨Fin.cases σ (Fin.cases J (fun _ => ω)), fun _ => ω⟩
-  let φ : UnarySchema 3 := { code := closedₛ cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨R, sep⟩ := ZF.separation_exists_d hZF φ ρ G
-  have positions h : M.mem h R ↔ M.mem h G ∧ Cg_follows_d K b ω J σ h :=
-    (sep h).trans (and_congr Iff.rfl (readₛ cg_follows_sat_l K hZF.1 ..))
+  obtainₛ R, positions := ⟪h ∈ G | Cg_follows_d[b] (ω, J, σ, h)⟫ using K
   refine_pack ⟨R, space, win.1, legal, (positions e).mpr ⟨root, ?_⟩, positions, ?_⟩
   · intro i _ _ h _ v hv
     exact (hv.elim fun p hp => he p hp.2).elim
@@ -222,7 +212,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Cg_control_d.tree_l {b : Bool} {ω e X F L G J σ R : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Cg_control_d.tree_l {b} {ω e X F L G J σ R} (hω : M.IsOmega ω)
     (control : Cg_control_d I b ω e X F L G J σ R) : Tree_d F R := by
   refine ⟨fun s hs => ((control.legal s).mp ((control.positions s).mp hs).1).1, ?_⟩
   intro s hs t ht sub
@@ -239,7 +229,7 @@ theorem Cg_control_d.tree_l {b : Bool} {ω e X F L G J σ R : M.Domain} (hω : M
   exact follows i hi turn h rs v
     (hv.elim fun p hp => ⟨p, hp.1, sub p hp.2⟩)
 
-theorem Cg_control_d.no_branch_l {ω e X F L G J B W σ R f : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Cg_control_d.no_branch_l {ω e X F L G J B W σ R f} (hω)
     (control : Cg_control_d I false ω e X F L G J σ R) (runs : M.IsFunctionSpace I B ω X)
     (payoff : Cg_payoff_d (M := M) ω X F L J B W) (win : Cg_win_d I false ω X F J B W σ)
     (ff : M.IsSetFunctionFromTo I f ω X) : ¬ Branch_d F R f := by
@@ -258,9 +248,8 @@ theorem Cg_control_d.no_branch_l {ω e X F L G J B W σ R f : M.Domain} (hω : M
   exact ((control.positions t).mp ht).2 i hi turn h ((ds_restrict_iff_l I fh ft.1).mpr ht')
     v ((rt.2 i v).mpr ⟨succ.predecessor_mem, hv⟩)
 
-theorem Cg_control_d.rank_l {ω e X F L G J B W σ R : M.Domain} (hω : M.IsOmega ω) (dc : Dc_d I ω)
-    (control : Cg_control_d I false ω e X F L G J σ R) (runs : M.IsFunctionSpace I B ω X)
-    (payoff : Cg_payoff_d (M := M) ω X F L J B W) (win : Cg_win_d I false ω X F J B W σ) :
+theoremₛ Cg_control_d.rank_l {ω e X F L G J B W σ R} (hω) (dc : Dc_d I ω)
+    (control runs payoff win) :
     ∃ α H, Cg_rank_d ω X R α H := by
   exact tree_rank_l hZF hω dc control.space (control.tree_l hZF hω)
     (fun _ ff => control.no_branch_l hZF hω runs payoff win ff)

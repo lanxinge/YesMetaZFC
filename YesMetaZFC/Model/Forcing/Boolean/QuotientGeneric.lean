@@ -16,7 +16,7 @@ noncomputable def Qgeneric_d (j : M.Domain → N.Domain) (G : M.Domain → Prop)
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
+theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
     (O : Cond_order_d M Q T w)
     (family : ∀ a, M.mem a K ↔ Ropen_d Q T w a)
     (order : ∀ a b, Entry_d M a b S ↔ M.mem a K ∧ M.mem b K ∧ M.MemberSubset a b)
@@ -24,13 +24,13 @@ theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
     (interval : BooleanZF.Bi_d I K S u A) (target : BooleanZF.Boolean_d I L V d)
     (hom : BooleanZF.Bh_d I A S e L V d J) (fn : M.IsSetFunctionFromTo I P L A)
     (adj : ∀ b a, Entry_d M b a P → BooleanZF.Badj_d I A S L V J b a)
-    {H G : M.Domain → Prop} (small : Generic_d M Q T w H) (big : Generic_d M L V d G)
+    {H G} (small : Generic_d M Q T w H) (big : Generic_d M L V d G)
     (read : ∀ a y, Entry_d M a y J → (G y ↔ ∃ q, H q ∧ M.mem q a))
     (hitU : ∃ q, H q ∧ M.mem q u) (hc : H c) (name : Qname_d Q c L d P τ)
     (j : M.Domain → (extension_l M hZF Q T w H).Domain) (inj : Function.Injective j)
     (full : ∀ a y, (extension_l M hZF Q T w H).mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
     (checks : ∀ a t, Check_d M c a t → Qval_d M Q T w H t (j a))
-    {D : (extension_l M hZF Q T w H).Domain} (quotient : Qread_d j H A L V d J D)
+    {D} (quotient : Qread_d j H A L V d J D)
     (value : Qval_d M Q T w H τ D) :
     Generic_d (extension_l M hZF Q T w H) D (j V) (j d) (Qgeneric_d j G) := by
   let E := extension_l M hZF Q T w H

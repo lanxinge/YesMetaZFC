@@ -56,7 +56,7 @@ abbrev Dj_lim_s1transport_d (I : kpair_convention_l.Interpretation M) (Q G P : M
   ∀ {n} (p : Formula 1 n), p.FreeClosed → Pr_sigma1_d p → Dj_lim_transport_d I Q G P p
 
 /-- 实际极限提供量词运输所需的阶段、过渡映射及见证。 -/
-theorem dj_lim_access_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P : M.Domain}
+theoremₛ dj_lim_access_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P}
     (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
     (sys : It_system_d α L Q G A p H R) (lim : Di_limit_d A p H R q C S)
     (mem : Di_mem_d C S E) (iso : Wc_iso_d C E Y F) (mark : Di_mark_d S Y F V)
@@ -84,7 +84,7 @@ theorem dj_lim_access_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P : M.
       ((proj t).2 (x 0) y).mpr (rx 0)⟩
 
 /-- 有限组极限参数可在一个阶段上同时读取。 -/
-theorem dj_lim_params_l {I : kpair_convention_l.Interpretation M} {Q G P Y V : M.Domain}
+theoremₛ dj_lim_params_l {I} {Q G P Y V}
     (h : Dj_lim_access_d I Q G P Y V) (root : Dj_lim_node_m I Q P)
     {n} (y : Fin n → {z // M.mem z Y}) :
     ∃ (s : Dj_lim_node_m I Q P) (x : Fin n → {z // M.mem z s.carrier}),
@@ -111,7 +111,7 @@ def Dj_lim_read_d {n} (φ : Formula 1 n) : Prop :=
 variable (h : Dj_lim_access_d I Q G P Y V)
 include h
 
-private theorem dj_lim_env_l {n} (s : Dj_lim_node_m I Q P) (ρ : s.env_m n)
+private theoremₛ dj_lim_env_l {n} (s : Dj_lim_node_m I Q P) (ρ : s.env_m n)
     (η : Env (smdl_structure_l I (R := W) dst.1.2.1) n)
     (rep : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val s.map) (y : {z // M.mem z Y}) :
     ∃ (t : Dj_lim_node_m I Q P) (g : M.Domain) (x : {z // M.mem z t.carrier}) (σ : t.env_m n),
@@ -130,7 +130,7 @@ private theorem dj_lim_env_l {n} (s : Dj_lim_node_m I Q P) (ρ : s.env_m n)
   have same := (h.inject s).1.1.2 _ _ _ (comm _ _ _ (lift i).2 hz) (rep i)
   exact same ▸ hz
 
-theorem dj_lim_exists_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q) (P := P) dst p)
+theoremₛ dj_lim_exists_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q) (P := P) dst p)
     (move : Dj_lim_transport_d I Q G P (.existsE p)) :
     Dj_lim_read_d (Q := Q) (P := P) dst (.existsE p) := by
   intro s ρ η rep
@@ -145,7 +145,7 @@ theorem dj_lim_exists_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q) (
     exact (Formula.satisfies_exists_iff ..).mp
       ((move s t g edge ρ σ rσ).mpr ((Formula.satisfies_exists_iff ..).mpr ⟨x, hs⟩))
 
-theorem dj_lim_forall_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q) (P := P) dst p)
+theoremₛ dj_lim_forall_l .. (dp)
     (move : Dj_lim_transport_d I Q G P (.forallE p)) :
     Dj_lim_read_d (Q := Q) (P := P) dst (.forallE p) := by
   intro s ρ η rep

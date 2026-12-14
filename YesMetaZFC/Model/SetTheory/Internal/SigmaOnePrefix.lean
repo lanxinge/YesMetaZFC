@@ -24,7 +24,7 @@ private set_predicate Sg_bind_build_d / sg_bind_build_m (ω N F p T n) in M usin
     N ⊆ m ∧ q ∈ U ∧ Sg_bind_d(n, m, G, V, p, q)⟫
 
 /-- 逐坐标绑定，返回实际 Σ₁ 程序和存在前缀的根表。 -/
-theorem sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω)
+theoremₛ sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n} (hw : M.IsOmega ω) (nw : M.mem n ω)
     (hF : Sfm_d I ω N F) (hU : Ss1_roots_d I F N T U) (pU : M.mem p U) :
     ∃ m G W q V, Sbuild_d I ω N F m G q ∧ Ss1_roots_d I G m T W ∧ M.mem q W ∧ Sg_bind_d I n m G V p q := by
   let k := ZF.modelsKP Z
@@ -39,7 +39,7 @@ theorem sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n : M.Domain} (hw : M.Is
     refine_balance [hw.induction, ZF.separation_exists_d]
     · intro z ze
       obtain_dep ⟨l, zl, _⟩ := hw.1.2 z (num_mem_l Z.1 hw (show Num_d 0 z from ze))
-      obtain_dep ⟨V, fv, read⟩ := ZF.exists_constantFunction Z I (source := l) (hU.2.1 p pU)
+      obtainₛ V, fv, read := ⟪l ↦ p⟫ using I via (hU.2.1 p pU)
       have zp := (read z p).mpr ⟨zl.predecessor_mem,rfl⟩
       have self : M.IsRestrictionOf I F F N := ⟨hF.2.1.2.1.1, fun i y => ⟨fun iy =>
         ⟨(hF.2.1.2.2 i).mpr ⟨y,iy⟩,iy⟩, And.right⟩⟩
@@ -73,8 +73,7 @@ private set_predicate Sg_bind_eval_d / sg_bind_eval_m (ω X R E m F V l p i) in 
   ⟪i ∈ l → ∀ r, st_entry(i, r, V) → ∀ f ∈ E,
     (Ssat_d(X, R, E, F, m, r, f) ↔ ∃ g ∈ E, Senv_tail_d(ω, i, f, g) ∧ Ssat_d(X, R, E, F, m, p, g))⟫
 
-theorem Sg_bind_d.read_l (Z : M.Models ZF) {ω n m F V p q : M.Domain} (hw : M.IsOmega ω)
-    (nw : M.mem n ω) (hF : Sfm_d I ω m F) (h : Sg_bind_d I n m F V p q)
+theoremₛ Sg_bind_d.read_l (Z) {ω n m F V p q} (hw nw) (hF : Sfm_d I ω m F) (h : Sg_bind_d I n m F V p q)
     {X R E f} (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) :
     Ssat_d I X R E F m q f ↔ ∃ g, M.mem g E ∧ Senv_tail_d I ω n f g ∧ Ssat_d I X R E F m p g := by
   let k := ZF.modelsKP Z

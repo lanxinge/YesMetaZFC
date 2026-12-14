@@ -27,7 +27,7 @@ set_predicate Sc_trans_cover_d / sc_trans_cover_m (X) in M :=
   ⟪∀ a ∈ X, ∃ U ∈ X, Formula.satisfies_isTransitive_iff(U) ∧ a ∈ U⟫
 
 open scoped Classical in
-private theorem sc_rel_updates_l {ω W R E F n r i j f x y : M.Domain}
+private theoremₛ sc_rel_updates_l {ω W R E F n r i j f x y}
     (space : M.IsFunctionSpace I E ω W) (ff : M.mem f E) (hi : M.mem i ω) (hj : M.mem j ω)
     (xW : M.mem x W) (yW : M.mem y W) {d} (v a : Fin d → M.Domain)
     (edge : ∀ k, Rd_entry_d (v k) (a k) f) :
@@ -46,7 +46,7 @@ private theorem sc_rel_updates_l {ω W R E F n r i j f x y : M.Domain}
     · rw [ite_eq_right ej,ite_eq_right ei]
       exact (w.2 _ _).mpr (.inr ⟨ej,(u.2 _ _).mpr (.inr ⟨ei,edge k⟩)⟩)
 
-theorem sc_trans_cover_of_kp_l (wf : WellFounded M.mem) {c X R : M.Domain}
+theoremₛ sc_trans_cover_of_kp_l (wf : WellFounded M.mem) {c X R}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) : Sc_trans_cover_d X := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -60,9 +60,8 @@ theorem sc_trans_cover_of_kp_l (wf : WellFounded M.mem) {c X R : M.Domain}
     (test.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr tu)),(smem_member_l I src.1 src.2 ⟨a,aX⟩ U).mp au⟩
 
 /-- 在 KP 中，把任意原公式限制在实际传递容器上，只需有界收集来收集容器。 -/
-theorem sc_rel_collect_of_kp_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) : Sc_rel_collect_d Z ω X := by
+theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
+    (hw : M.IsOmega ω) (src tr kp) : Sc_rel_collect_d Z ω X := by
   classical
   let L := smdl_structure_l I (R := R) src.1.2.1
   intro F n r i j f p hr hi hj P pX A aX ff total
@@ -131,7 +130,7 @@ theorem sc_rel_collect_of_kp_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
     constructor
     · rintro ⟨y,yu,ty⟩
       obtain_dep ⟨c,S,sm,rel⟩ := smdl_membership_l I Z ⟨x.val,xu⟩
-      obtain_dep ⟨E,sp⟩ := ZF.exists_functionSpace Z I ω U.val
+      obtainₛ E, sp := ⟪ω ⟶ U.val⟫ using I
       have fe := (sp f).mpr (fn.mono_target_l I sub)
       exact_pack ⟨y,yu,c,S,E,⟨sm,rel⟩,sp,fe,(truth yu ⟨sm,rel⟩ sp fe).mpr ty⟩
     · rintro ⟨y,yu,c,S,E,sm,sp,fe,h⟩
@@ -146,8 +145,8 @@ theorem sc_rel_collect_of_kp_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
   exact ⟨U.val,(mem U C).mp uC,(test x₀ U).mp h⟩
 
 /-- 收集到的传递容器取并，便给出原有界公式的真正见证界。 -/
-theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ sc_rel_collect_schema_l ..
+    (hw src tr)
     (pair : ∀ a b, M.mem a X → M.mem b X → ∃ q, M.mem q X ∧ Pair_d M q a b)
     (union : ∀ a, M.mem a X → ∃ q, M.mem q X ∧ M.IsUnionOf q a)
     (cover : Sc_trans_cover_d X) (collect : Sc_rel_collect_d Z ω X)
@@ -182,7 +181,7 @@ theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
   let i := v 1
   let j := v 0
   let a := fun k => (((ρ.push A).push A).bound k).val
-  obtain_dep ⟨E,sp⟩ := ZF.exists_functionSpace Z I ω P
+  obtainₛ E, sp := ⟪ω ⟶ P⟫ using I
   obtain_dep ⟨f,fe,edges⟩ := senv_params_l I Z sp ⟨A.val,aP⟩ v a inj vw
     (Fin.cases aP (Fin.cases aP pP))
   have fn := (sp f).mp fe
@@ -229,7 +228,7 @@ theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
     have xu := tu B bU x ((hB x).mpr (.inl rfl))
     have yu := tu B bU y.val ((hB y.val).mpr (.inr rfl))
     obtain_dep ⟨c₀,S,sm,rel⟩ := smdl_membership_l I Z ⟨x,xu⟩
-    obtain ⟨E₀,sp₀⟩ := ZF.exists_functionSpace Z I ω U
+    obtainₛ E₀, sp₀ := ⟪ω ⟶ U⟫ using I
     exact_pack ⟨U,uX,tu,xu,tu P pU,y.val,yu,c₀,S,E₀,⟨sm,rel⟩,sp₀,(sp₀ f).mpr (fn.mono_target_l I (tu P pU)),
       (truth tu (tu P pU) ⟨sm,rel⟩ sp₀ x₀ y xu yu).mpr hy⟩
   obtain_dep ⟨C,cX,found⟩ := collect F n r i j f prog.2.1 prog.2.2 (vw 1) (vw 0)

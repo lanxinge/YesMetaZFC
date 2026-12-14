@@ -15,10 +15,10 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 同一分离构造同时给出原关系内部的交集与差集。 -/
-theorem sc_cut_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
+theoremₛ sc_cut_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
-    (k : Bool) {D B : M.Domain} (hD : M.mem D Y) (hB : M.mem B Y) :
+    (k : Bool) {D B} (hD : M.mem D Y) (hB : M.mem B Y) :
     ∃ Q, M.mem Q Y ∧ ∀ x, M.mem x Y →
       (M.PairMember I x Q S ↔ M.PairMember I x D S ∧
         if k then M.PairMember I x B S else ¬ M.PairMember I x B S) := by
@@ -32,9 +32,9 @@ theorem sc_cut_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
     Definitional.Term.eval, Definitional.Term.newest, Env.push, fin_cases, smdl_structure_l] using cut ⟨x, hx⟩
 
 /-- 源内低层对子集的封闭传到原关系的全部新参数。 -/
-theorem Smap_d.subsets_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q B H : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
-    (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q) (hBH : M.PairMember I B H q)
+theoremₛ Smap_d.subsets_raw_l (hZF) {ω c X R c' Y S q B H}
+    (hω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
+    (model hq) (hBH : M.PairMember I B H q)
     (closed : ∀ a b, M.mem a B → M.mem b X → M.MemberSubset b a → M.mem b B) :
     ∀ a b, M.mem a Y → M.mem b Y → M.PairMember I a H S →
       (∀ x, M.mem x Y → M.PairMember I x b S → M.PairMember I x a S) → M.PairMember I b H S := by
@@ -57,7 +57,7 @@ theorem Smap_d.subsets_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q B H : M.Doma
     Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff] at moved
   exact fun a b ha hb h sub => moved ⟨a, ha⟩ h ⟨b, hb⟩ (fun x => sub x.val x.property)
 
-theorem rr_capture_l {Y S H Γ k D d Z : M.Domain}
+theoremₛ rr_capture_l {Y S H Γ k D d Z}
     (closed : Rr_closed_d I Y S H)
     (hΓ : M.TransitiveSet Γ) (fk : M.IsSetInjectionFromTo I k Γ Y)
     (image : ∀ a, M.PairMember I a H S ↔ ∃ x, M.mem x Γ ∧ M.PairMember I x a k)
@@ -75,15 +75,9 @@ theorem rr_capture_l {Y S H Γ k D d Z : M.Domain}
   exact fk.2 r s x hrx hsx ▸ hr
 
 /-- 每个实际坐标子集都是共同低层中的同一个集合，而不只是与之同构。 -/
-theorem Rt_source_d.recover_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k D d t P : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
-    (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
-    (closed : Rr_closed_d I Y S H)
-    (hΓ : M.TransitiveSet Γ) (fk : M.IsSetInjectionFromTo I k Γ Y)
-    (image : ∀ a, M.PairMember I a H S ↔ ∃ x, M.mem x Γ ∧ M.PairMember I x a k)
-    (pred : ∀ x a, M.PairMember I x a k → ∀ b,
-      M.PairMember I b a S ↔ ∃ y, M.mem y x ∧ M.PairMember I y b k)
-    (hDd : M.PairMember I D d k) (ht : M.IsRestrictionOf I t k D)
+theoremₛ Rt_source_d.recover_l (hZF) {ω c X R c' Y S q H Γ k D d t P}
+    (hω) (hm : Smdl_d I c X R)
+    (theory model hq closed hΓ fk image pred hDd) (ht : M.IsRestrictionOf I t k D)
     (hP : Rt_source_d I Y S D t P) : M.MemberSubset P Γ := by
   have hd := fk.1.output_mem_of_pairMember hDd
   have hDH := (image d).mpr ⟨D, fk.1.input_mem_of_pairMember hDd, hDd⟩
@@ -113,12 +107,12 @@ theorem Rt_source_d.recover_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k D d 
       exact (trace s).mpr ⟨hsD, x, (ht.2 s x).mpr ⟨hsD, sk⟩, hxZ⟩
   exact eq.symm ▸ hA₀
 
-theorem Rt_source_d.field_l (hZF : M.Models ZF) {ω c X R c' Y S q D d t P : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
-    (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
+theoremₛ Rt_source_d.field_l (hZF) {ω c X R c' Y S q D d t P}
+    (hω) (hm : Smdl_d I c X R)
+    (theory model hq)
     (hd : M.mem d Y) (ft : M.IsSetFunctionFromTo I t D Y)
     (domain : ∀ s x, M.PairMember I s x t → M.PairMember I x d S)
-    (hP : Rt_source_d I Y S D t P) : Field_d D P := by
+    (hP) : Field_d D P := by
   have bounds A (hA : M.mem A P) : M.MemberSubset A D := by
     obtain_dep ⟨_, _, trace⟩ := (hP A).mp hA
     exact fun s hs => ((trace s).mp hs).1
@@ -151,7 +145,7 @@ theorem Rt_source_d.field_l (hZF : M.Models ZF) {ω c X R c' Y S q D d t P : M.D
     · exact iff_of_false (fun h => hs (bounds C hC s h)) (fun h => hs (bounds A hA s h.1))
 
 /-- 任意已有低层实现直接提供真实测度的原关系坐标与限制，供递归后继重用。 -/
-theorem Smap_d.measure_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k N D U : M.Domain}
+theoremₛ Smap_d.measure_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k N D U}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
     (closed : Rr_closed_d I Y S H)
@@ -164,7 +158,7 @@ theorem Smap_d.measure_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k N D U
       Rt_source_d I Y S D t P ∧ M.MemberSubset P N ∧ Rel_ultra_d D P U' ∧
         ∀ A, M.mem A U' ↔ M.mem A P ∧ M.mem A U := by
   obtain_dep ⟨d, hd, hDd⟩ := fk.1.2.2 D hD
-  obtain_dep ⟨t, ht⟩ := ZF.exists_restriction hZF I k D
+  obtainₛ t, ht := ⟪k ↾ D⟫ using I
   have ft := ht.isSetFunctionFromTo fk.1 (hΓ D hD)
   have domain s x (hsx : M.PairMember I s x t) := (pred D d hDd x).mpr
     ⟨s, ((ht.2 s x).mp hsx).1, ((ht.2 s x).mp hsx).2⟩
@@ -187,7 +181,7 @@ open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rr_power_l {Y S H Γ k N D P : M.Domain}
+theoremₛ rr_power_l {Y S H Γ k N D P}
     (ny : ∃ y, M.mem y Y) (closed : Rr_closed_d I Y S H)
     (hΓ : M.TransitiveSet Γ) (inside : M.MemberSubset Γ N) (fk : M.IsSetInjectionFromTo I k Γ Y)
     (image : ∀ a, M.PairMember I a H S ↔ ∃ x, M.mem x Γ ∧ M.PairMember I x a k)
@@ -220,7 +214,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.small_raw_l {ω c X R c' Y S q B H : M.Domain}
+theoremₛ Smap_d.small_raw_l {ω c X R c' Y S q B H}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q) (hBH : Rd_entry_d B H q)
     (trans : M.TransitiveSet B) (small : Sc_small_d X B) : Rr_small_d I Y S H := by

@@ -1,70 +1,49 @@
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverCutoff
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverCountable
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CutoffHereditary
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAdmissibleHeight
 
-/-! # 最早完整测度迹的共尾度下界
+/-! # 极限层的高度就是 K 中临界点的后继基数
 
-给极限层以前的每一层取一个幂集编号上界。若某列层号所对应的上界仍有共同界，
-从测度迹选出编号超过该界的集合，它的出现层就严格超过列中所有层。
+借助层内的收集直接辨认宏索引。后继基数的共尾度条件从而可原样用于这个索引。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
-open Definitional.Project Internal LargeCardinal Model.Forcing.Internal
+open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ U V b Y σ P f : M.Domain} (C : M.Models ZFC)
+variable {M : Structure.{u}} {ω U V b Y : M.Domain} (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
-local_alias "K" => ZF.models_kpi_l Z
-local_alias "I" => kp_pair_l k
+local_alias "D" => dj_core_model_l Z ω
+variable (hw : M.IsOmega ω)
+local_alias "W" => dj_core_zf_l Z hw
+local_alias "l" => ZF.modelsKP W
+local_alias "J" => kp_pair_l l
+include hw
 
-variable (e : Extensional M) in
-private set_predicate Dj_bound_row_d / dj_bound_row_m (U f c j) in M using e :=
-  ⟪∃ T, Ja_value_d(U,c,T) ∧ ∀ x ∈ T, ∀ i, rd_entry0_sat_l(x,i,f) → i ∈ j⟫
-
-variable (cut : Dj_cutoff_d k ω κ U V b Y) (en : Dj_enum_d k ω κ σ P f)
-include cut en
-
-theorem Dj_cutoff_d.cofinal_l :
-    ∃ g, Fn0_d b σ g ∧ ∀ v, M.mem v σ → ∃ d, M.mem d b ∧
-      ∀ c j, Rd_entry_d c j g → M.mem j v → M.mem c d := by
-  let φ : BinarySchema 2 := ⟨closedₛ dj_bound_row_m (.bound 3) (.bound 2) (.bound 1) .newest⟩
-  let ρ : Env M 2 := ⟨Fin.cases f (fun _ => U), fun _ => U⟩
-  have sat c j : φ.denote ρ c j ↔ Dj_bound_row_d U f c j := readₛ dj_bound_row_sat_l Z.1 ..
-  obtain_dep ⟨g, fn, pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := b) (Y := σ) (by
-    intro c cb
-    obtain_dep ⟨T, lt⟩ := ja_value_exists_l K U c
-    obtain_dep ⟨j, js, high⟩ := en.bound T (cut.before c cb T lt)
-    exact ⟨j, js, (sat c j).mpr ⟨T, lt, high⟩⟩)
-  refine ⟨g, fn0_of_function_l k fn, ?_⟩
-  intro v vs
-  obtain_dep ⟨T, tm, inc⟩ := en.below v vs
-  obtain_dep ⟨x, xv, nt⟩ := cut.escape T tm
-  obtain_dep ⟨d, db, L, ll, xl⟩ := (ja_limit_l K cut.limit cut.layer x).mp (cut.trace.1 x xv).1
-  have xp := (en.power x).mpr ⟨(cut.iterable.stage_l Z).ultra.base.bounds x xv,
-    (cut.before d db L ll).1.transitive_l Z xl⟩
-  obtain_dep ⟨i, _, xi⟩ := en.graph.2.1 x xp
-  refine ⟨d, db, ?_⟩
-  intro c j cj jv
-  obtain_dep ⟨S, ls, high⟩ := (sat c j).mp (pick c j cj)
-  have cb := fn.input_mem_of_pairMember cj
-  have no : ¬ M.mem x S := by
-    intro xs
-    have ij := high x xs i xi
-    exact nt (inc x i xi ((en.ordinal.mem vs).transitive j jv i ij))
-  rcases cut.limit.1.compare_eq_l Z.1 cb db with eq | lt | gt
-  · subst c
-    exact (no (ja_value_unique_l K ll ls ▸ xl)).elim
-  · exact lt
-  · exact (no (ja_value_mono_l K ((cut.limit.1.mem cb).transitive d gt) ll ls x xl)).elim
-
-theorem Dj_cutoff_d.wide_l (wide : Lr_wide_d ω σ) : Lr_wide_d ω b := by
-  obtain_dep ⟨g, gf, high⟩ := cut.cofinal_l C en
-  intro F fn
-  obtain_dep ⟨h, hf, comp⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k fn) (fn0_function_l k gf)
-  obtain_dep ⟨v, vs, bound⟩ := wide h (fn0_of_function_l k hf)
-  obtain_dep ⟨d, db, low⟩ := high v vs
-  refine ⟨d, db, ?_⟩
-  intro i c ic
-  obtain_dep ⟨j, _, cj⟩ := gf.2.1 c (fn.bound_l ic).2
-  exact low c j cj (bound i j ((comp i j).mpr ⟨(fn.bound_l ic).1, c, ic, cj⟩))
+theoremₛ Dj_cutoff_d.height_l {d t} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+    (next : D.IsHartogsNumber J t d) (cut : Dj_cutoff_d k ω d.val U V b Y) : b = t.val := by
+  let ne : Nonempty {x // M.mem x Y} := ⟨⟨d.val, (cut.iterable.stage_l Z).index⟩⟩
+  have height := ja_admissible_height_l Z cut.limit.1 cut.layer ne (cut.model_l C hw wk ne)
+  have im := dj_core_inner_l Z ω
+  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
+  have eq := cut.hereditary_l C hw wk card next hh
+  obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
+  have ew := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
+  have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x d.val) ew) wk
+  have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
+  have lim := (ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next).isLimitOrdinal
+  apply Z.1.eq_of_same_members
+  intro x
+  rw [height, eq]
+  constructor
+  · rintro ⟨xh, ox⟩
+    let a : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
+    have oa := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := a)).mpr ox
+    obtain_dep ⟨μ, mt, _, f⟩ := ZF.hmem_size_l J W ((hh a).mp xh)
+    obtain_dep ⟨_, g⟩ := (next.2 μ (next.1.mem mt)).mp mt
+    exact (next.2 a oa).mpr (ZF.exists_compositionInjection W J f g)
+  · intro xt
+    let a : D.Domain := ⟨x, t.property.transitive_l Z xt⟩
+    exact ⟨ZF.h_ordinal_l J W lim hh (α := a) xt,
+      (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := a)).mp (next.1.mem xt)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

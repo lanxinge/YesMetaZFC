@@ -24,7 +24,7 @@ set_predicate Ti_image_native_d / ti_image_m (ω κ δ τ U D u X K R L F c d Y 
 variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s) :
+theoremₛ ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s) :
     Formula.satisfies ρ (ti_image_m ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u') ↔
     V_d I (δ.eval ρ) (X.eval ρ) ∧ Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) ∧
     M.mem (L.eval ρ) (δ.eval ρ) ∧ M.mem (κ.eval ρ) (L.eval ρ) ∧ M.mem (τ.eval ρ) (L.eval ρ) ∧

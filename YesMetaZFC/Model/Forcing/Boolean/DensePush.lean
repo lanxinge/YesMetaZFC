@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.DenseGround
 import YesMetaZFC.Model.Forcing.Embedding.Rank
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Truth.Definability
 
 section _merged_0_DenseLocal
@@ -32,7 +32,7 @@ set_predicate Dmap_at_formula_d / dmap_at_m (P R z Q S w F a) in M satisfies dma
     below_sat_l(Q, S, w, x, a)) ∧ (∀ x, below_sat_l(Q, S, w, x, a) → ∃ p y, entry_sat_l(p, y, F) ∧
     entry_sat_l(y, x, S))⟫
 
-theorem dmap_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P R z Q S w F a : Term n) :
+theoremₛ dmap_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P R z Q S w F a : Term n) :
     Formula.satisfies ρ (dmap_at_m P R z Q S w F a) ↔
       Dmap_at_d (P.eval ρ) (R.eval ρ) (z.eval ρ) (Q.eval ρ) (S.eval ρ) (w.eval ρ) (F.eval ρ) (a.eval ρ) := by
   simp only [dmap_at_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
@@ -43,7 +43,7 @@ theorem dmap_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P R z Q S w F a :
   exact ⟨fun ⟨a,b,c,d,e,f,g,h⟩ => ⟨⟨a,b,c,d,e⟩,f,g,h⟩,
     fun h => ⟨h.total,h.domain,h.mono,h.compat,h.reduction,h.functional,h.range,h.dense⟩⟩
 
-theorem Dmap_at_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
+theoremₛ Dmap_at_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (elem : Pe_d e) {P R z Q S w F a : M.Domain}
     (h : Dmap_at_d P R z Q S w F a) : Dmap_at_d (e P) (e R) (e z) (e Q) (e S) (e w) (e F) (e a) := by
   let ρ : Env M 8 := ⟨fun i => [P,R,z,Q,S,w,F,a].get i,fun _ => a⟩
@@ -52,7 +52,7 @@ theorem Dmap_at_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensi
     ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((dmap_at_sat_l hM ρ _ _ _ _ _ _ _ _).mpr h))
 
 /-- 在指定源条件以下提升目标加强；共同加强来自实际相容性反射。 -/
-theorem Dmap_at_d.lower_l {P R z Q S w F a p x y : M.Domain} (h : Dmap_at_d P R z Q S w F a)
+theoremₛ Dmap_at_d.lower_l {P R z Q S w F a p x y} (h)
     (L : Cond_order_d M Q S w) (ha : M.mem a Q) (px : Entry_d M p x F)
     (yx : Below_d M Q S w y x) : ∃ r v, Below_d M P R z r p ∧ Entry_d M r v F ∧ Below_d M Q S w v y := by
   obtain_dep ⟨s,t,st,ty⟩ := h.dense y (below_trans_l L ha yx (h.range p x px))
@@ -85,7 +85,7 @@ variable (hZF : M.Models ZF) {P R z Q S w F a : M.Domain}
   (h : Dmap_at_d P R z Q S w F a) (L : Cond_order_d M Q S w)
 include hZF h L
 
-theorem Dmap_at_d.push_generic_l (ha : M.mem a Q) {G : M.Domain → Prop}
+theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
     (generic : Generic_d M P R z G) : Generic_d M Q S w (Push_generic_d Q S F G) := by
   refine ⟨?_,?_,?_,?_,?_⟩
   · rintro q ⟨hq,p,x,_,px,xq⟩
@@ -121,7 +121,7 @@ theorem Dmap_at_d.push_generic_l (ha : M.mem a Q) {G : M.Domain → Prop}
     exact ⟨t,⟨ht,r,y,hr,ry,yt⟩,td⟩
 
 /-- 同一泛型先回拉、再取像的向上闭包，精确恢复全部原条件。 -/
-theorem Dmap_at_d.push_pull_l {H : M.Domain → Prop} (generic : Generic_d M Q S w H) (ha : H a) :
+theoremₛ Dmap_at_d.push_pull_l {H} (generic : Generic_d M Q S w H) (ha : H a) :
     Push_generic_d Q S F (Pull_generic_d M F H) = H := by
   funext q
   apply propext
@@ -147,7 +147,7 @@ theorem Dmap_at_d.push_pull_l {H : M.Domain → Prop} (generic : Generic_d M Q S
 
 omit hZF L in
 /-- 目标条件有原像时，正向滤子运输与初等像交换；图不必整体逐点固定。 -/
-theorem Dmap_at_d.push_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
+theoremₛ Dmap_at_d.push_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (elem : Pe_d e) {G : M.Domain → Prop}
     (proper : ∀ p, G p → M.mem p P ∧ p ≠ z)
     (covers : ∀ q, N.mem q (e Q) → ∃ p, M.mem p Q ∧ e p = q) :
@@ -166,8 +166,7 @@ theorem Dmap_at_d.push_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Ex
     exact_pack ⟨(em_member_l e elem q Q).mp hq,e p,e x,⟨p,hp,rfl⟩,(edge p x F).mp px,(edge x q S).mp xq⟩
 
 omit hZF L in
-theorem Dmap_at_d.pull_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
-    (e : M.Domain → N.Domain) (elem : Pe_d e) (H : M.Domain → Prop)
+theoremₛ Dmap_at_d.pull_image_l .. (hM hN e elem) (H : M.Domain → Prop)
     (covers : ∀ p, N.mem p (e P) → ∃ q, M.mem q P ∧ e q = p) :
     Pull_generic_d N (e F) (Em_generic_d e H) = Em_generic_d e (Pull_generic_d M F H) := by
   have moved := h.image_l hM hN e elem

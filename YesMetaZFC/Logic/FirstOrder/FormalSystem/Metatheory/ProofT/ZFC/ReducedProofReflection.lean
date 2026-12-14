@@ -26,7 +26,7 @@ noncomputable def verificationMatrix (φ : SetSentence) : SetOpenFormula [.set] 
     (ReducedProofPresentation.presentation.graph.condition
       (.bvar .here) ((IntrinsicQuotation.quote φ : SetOpenTerm []).weakenBound SetSort.set))
 
-private theorem naturalMatrix_split (graph : Delta0ProofGraph) (conclusion : SetTerm [.set] []) :
+private theoremₛ naturalMatrix_split (graph : Delta0ProofGraph) (conclusion : SetTerm [.set] []) :
     Formula.openBoundTop SetSort.set ((NaturalProofPresentation.graph graph).condition (.bvar .here) conclusion) =
       .conj InternalNumeralReflection.naturalBody
         (Formula.openBoundTop SetSort.set (graph.condition (.bvar .here) conclusion)) := by
@@ -35,18 +35,18 @@ private theorem naturalMatrix_split (graph : Delta0ProofGraph) (conclusion : Set
   rw [NaturalProofPresentation.template_apply]
   rfl
 
-theorem proofMatrix_split (φ : SetSentence) :
+theoremₛ proofMatrix_split (φ : SetSentence) :
     proofMatrix φ = .conj InternalNumeralReflection.naturalBody (verificationMatrix φ) := by
   balance [naturalMatrix_split]
 
 /-- 重新封闭后逐字恢复当前普通可证明性句子。 -/
-theorem proofMatrix_exists (φ : SetSentence) :
+theoremₛ proofMatrix_exists (φ) :
     (proofMatrix φ).existsFreeTop SetSort.set = provable φ := by
   rw [proofMatrix, Formula.existsFreeTop_openBoundTop]
   rfl
 
-theorem proofMatrix_satisfies {𝒩 : Structure.{0,0,0,x} signature}
-    (φ : SetSentence) (input : 𝒩.Carrier .set) :
+theoremₛ proofMatrix_satisfies {𝒩 : Structure.{0,0,0,x} signature}
+    (φ) (input : 𝒩.Carrier .set) :
     (proofMatrix φ).satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
       mem 𝒩 input (w 𝒩) ∧ PureNaturalRosserAgreement.Proof 𝒩 input φ := by
   have h := Formula.satisfies_abstractFreeTop (Env.empty : Env 𝒩 [] []) input (proofMatrix φ)
@@ -68,7 +68,7 @@ theorem proofMatrix_satisfies {𝒩 : Structure.{0,0,0,x} signature}
   exact NaturalRosserSemantics.natural_graph_satisfies ReducedProofPresentation.presentation.graph input _
 
 /-- 条件性装配：参数是实际矩阵在内部数码实例上的正反射。 -/
-theorem introspection_of_matrix_reflection (φ : SetSentence)
+theoremₛ introspection_of_matrix_reflection (φ)
     (hReflection : ∀ (𝒩 : Structure.{0,0,0,0} signature), Theory.Models 𝒩 intrinsic_zfc_theory →
       ∀ input, mem 𝒩 input (w 𝒩) →
         (proofMatrix φ).satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) →
@@ -87,8 +87,8 @@ theorem introspection_of_matrix_reflection (φ : SetSentence)
   exact (provable_satisfies (provable φ)).mpr h
 
 /-- 数码自然数判断已由内部归纳证明；矩阵装配只消费原检查器正文的证明。 -/
-theorem matrix_of_verification {𝒩 : Structure.{0,0,0,x} signature}
-    (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (φ : SetSentence)
+theoremₛ matrix_of_verification {𝒩 : Structure.{0,0,0,x} signature}
+    (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (φ)
     {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named)
     (hVerification : ProvableCode 𝒩 (PureSourceInstantiation.formula 𝒩 (fun _ => named) (verificationMatrix φ))) :
@@ -97,7 +97,7 @@ theorem matrix_of_verification {𝒩 : Structure.{0,0,0,x} signature}
   balance [InternalNumeralProof.instance_conj_intro, InternalNumeralReflection.natural]
 
 /-- D3 装配接口：自然数 guard 的反射已消去，消费实际检查器反射。 -/
-theorem introspection_of_verification_reflection (φ : SetSentence)
+theoremₛ introspection_of_verification_reflection (φ)
     (hReflection : ∀ (𝒩 : Structure.{0,0,0,0} signature), Theory.Models 𝒩 intrinsic_zfc_theory →
       ∀ input, mem 𝒩 input (w 𝒩) →
         (verificationMatrix φ).satisfies (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) →

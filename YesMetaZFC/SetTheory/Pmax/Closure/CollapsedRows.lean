@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l K
 
 include Z in
 /-- 同一个共同坍塌限制到初段。若初段由一个原对象指定，则传递像正是该对象的坍塌值。 -/
-theorem cl_collapse_row_section_l {C R V e D s A : M.Domain}
+theoremₛ cl_collapse_row_section_l {C R V e D s A}
     (iso : Wc_iso_d C R V e) (init : Cl_initial_d D C R) (se : Rd_entry_d s A e)
     (below : ∀ x, M.mem x D ↔ M.mem x C ∧ Rd_entry_d x s R) :
     ∃ f, Wc_iso_d D R A f ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ Rd_entry_d x y e := by
@@ -56,8 +56,8 @@ variable {CM : M.Models ZFC}
 local_alias "Z₀" => ZFC.models_zf_l CM
 
 /-- 每个原始后继行的传递坍塌同属共同目标，并精确对应原载体的常值类。 -/
-theorem Cl_raw_row_table_d.collapsed_row_l
-    {ω Ω z δ a E F N J X C T P G D k b B V e i Y Y' : M.Domain}
+theoremₛ Cl_raw_row_table_d.collapsed_row_l
+    {ω Ω z δ a E F N J X C T P G D k b B V e i Y Y'}
     (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B) (iso : Wc_iso_d C T V e)
     (iy : Rd_entry_d i Y N) (iy' : Rd_entry_d i Y' D) :

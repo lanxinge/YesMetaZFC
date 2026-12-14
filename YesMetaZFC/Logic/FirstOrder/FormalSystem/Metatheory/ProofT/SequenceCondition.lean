@@ -88,7 +88,7 @@ noncomputable def nat_sequence_code_condition {bound free : SetContext}
     traceCondition.existsE SetSort.set
 
 /-- 自然数序列编码条件与任意类型化替换交换。 -/
-@[simp] theorem nat_sequence_code_condition_substituteMapped
+@[simp] theoremₛ nat_sequence_code_condition_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (sequence code : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -111,7 +111,7 @@ noncomputable def nat_sequence_code_condition {bound free : SetContext}
 
 /-! 顶部实例化快路：直接复用通用替换闭合性。 -/
 
-@[simp] theorem nat_sequence_code_condition_instantiateTop
+@[simp] theoremₛ nat_sequence_code_condition_instantiateTop
     {bound free : SetContext}
     (sequence code : SetTerm (SetSort.set :: bound) free)
     (replacement : SetTerm bound free) :
@@ -153,8 +153,8 @@ noncomputable def proof_sequence_code_step_condition {bound free : SetContext}
     sequence trace index rowCode
 
 /-- 四槽递推步直接命中规范 bound 打开快路。 -/
-@[simp] theorem proof_sequence_code_step_condition_openBoundTop
-    {free : SetContext}
+@[simp] theoremₛ proof_sequence_code_step_condition_openBoundTop
+    {free}
     (sequence trace index rowCode : SetTerm [SetSort.set] free) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (proof_sequence_code_step_condition
@@ -195,11 +195,11 @@ noncomputable def proof_sequence_code_row_condition {bound free : SetContext}
     sequence trace code index
 
 /-- 四槽逐行条件直接命中公式模板的顶部实例化快路。 -/
-@[simp] theorem proof_sequence_code_row_condition_instantiateTop
+@[simp] theoremₛ proof_sequence_code_row_condition_instantiateTop
     {bound free : SetContext}
     (sequence trace code index :
       SetTerm (SetSort.set :: bound) free)
-    (replacement : SetTerm bound free) :
+    (replacement) :
     Formula.instantiateTop replacement
         (proof_sequence_code_row_condition sequence trace code index) =
       proof_sequence_code_row_condition
@@ -210,8 +210,8 @@ noncomputable def proof_sequence_code_row_condition {bound free : SetContext}
   balance [ProofT.FormulaTemplate.apply_four_instantiateTop_arguments]
 
 /-! 逐行步条件以顶部见证项实例化时直接恢复四槽条件。 -/
-@[simp] theorem proof_sequence_code_step_condition_instantiateTop_bvar
-    {free : SetContext}
+@[simp] theoremₛ proof_sequence_code_step_condition_instantiateTop_bvar
+    {free}
     (sequence trace index rowCode : SetOpenTerm free) :
     Formula.instantiateTop rowCode
         (proof_sequence_code_step_condition
@@ -269,8 +269,8 @@ noncomputable def proof_sequence_code_trace_body {bound free : SetContext}
   ProofT.proof_sequence_code_trace_body_template sequence code trace
 
 /-- 三槽轨迹主体直接命中规范 bound 打开快路。 -/
-@[simp] theorem proof_sequence_code_trace_body_openBoundTop
-    {free : SetContext}
+@[simp] theoremₛ proof_sequence_code_trace_body_openBoundTop
+    {free}
     (sequence code trace : SetTerm [SetSort.set] free) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (proof_sequence_code_trace_body sequence code trace) =

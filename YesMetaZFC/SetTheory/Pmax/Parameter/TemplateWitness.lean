@@ -32,30 +32,28 @@ variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-private theorem kq_fn_model_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+private theoremₛ kq_fn_model_l {X c R} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (A B f : Term n) :
     Formula.satisfies ρ (fn0_m A B f) ↔ Fn0_d (A.eval ρ).val (B.eval ρ).val (f.eval ρ).val := by
   refine (smem_delta_image_l I src tr (fn0_delta_l ..) ρ).trans ?_
   simpa only [@eval_image_env_l (smdl_structure_l I (R := R) src.1.2.1) M Subtype.val] using
     fn0_sat_l Z.1 (image_env_l Subtype.val ρ) A B f
 
-private theorem kq_pack_model_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (ω B L J a s b : Term n) :
+private theoremₛ kq_pack_model_l .. (src tr) (ρ) (ω B L J a s b : Term n) :
     Formula.satisfies ρ (kq_pack_m ω B L J a s b) ↔
       Kq_pack_d (ω.eval ρ).val (B.eval ρ).val (L.eval ρ).val (J.eval ρ).val (a.eval ρ).val (s.eval ρ).val (b.eval ρ).val := by
   refine (smem_delta_image_l I src tr (kq_pack_delta_l ..) ρ).trans ?_
   simpa only [@eval_image_env_l (smdl_structure_l I (R := R) src.1.2.1) M Subtype.val] using
     kq_pack_sat_l Z.1 (image_env_l Subtype.val ρ) ω B L J a s b
 
-private theorem kq_cons_model_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (B o a b s x t : Term n) :
+private theoremₛ kq_cons_model_l .. (src tr) (ρ) (B o a b s x t : Term n) :
     Formula.satisfies ρ (kq_cons_m B o a b s x t) ↔
       Kq_cons_d (B.eval ρ).val (o.eval ρ).val (a.eval ρ).val (b.eval ρ).val (s.eval ρ).val (x.eval ρ).val (t.eval ρ).val := by
   refine (smem_delta_image_l I src tr (kq_cons_delta_l ..) ρ).trans ?_
   simpa only [@eval_image_env_l (smdl_structure_l I (R := R) src.1.2.1) M Subtype.val] using
     kq_cons_sat_l Z.1 (image_env_l Subtype.val ρ) B o a b s x t
 
-private theorem kq_witness_model_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+private theoremₛ kq_witness_model_l .. (src tr)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 11) :
     Formula.satisfies ρ kq_witness_m ↔ Kq_witness_d X (fun i => (ρ.bound i).val) := by
   simp only [kq_witness_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_exists_iff,
@@ -74,10 +72,10 @@ private theorem kq_witness_model_l {X c R : M.Domain} (src : Smem_d I c X R) (tr
     exact_pack ⟨⟨y,tr (ρ.bound 1).val (ρ.bound 1).property y yb⟩,yb,⟨t,tx⟩,⟨z,zx⟩,cons,pack',g⟩
 
 /-- 全称见证句沿同一个工作模型初等图运输。其结论量化目标模型的全部实参数列。 -/
-theorem kq_witness_move_l {ω X c R Y d S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kq_witness_move_l {ω X c R Y d S j} (hw : M.IsOmega ω)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
-    {v w : Fin 11 → M.Domain} (points : ∀ i, Rd_entry_d (v i) (w i) j) :
+    (src) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
+    {v w} (points : ∀ i, Rd_entry_d (v i) (w i) j) :
     Kq_witness_d X v ↔ Kq_witness_d Y w := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
@@ -92,9 +90,7 @@ theorem kq_witness_move_l {ω X c R Y d S j : M.Domain} (hw : M.IsOmega ω)
     ((smap_source_l I Z hw src.1 dst.1 map kq_witness_m closed ρ σ points).trans (kq_witness_model_l Z dst trY σ))
 
 /-- 模型中的实数集在完整初等图下仍精确包含目标已有的全部实数。 -/
-theorem kq_reals_move_l {ω X c R Y d S j B C : M.Domain} (hw : M.IsOmega ω)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
+theoremₛ kq_reals_move_l {ω X c R Y d S j B C} (hw trX trY src dst map)
     (ww : Rd_entry_d ω ω j) (bc : Rd_entry_d B C j) :
     (∀ x, M.mem x X → (M.mem x B ↔ Fn0_d ω ω x)) ↔
       (∀ x, M.mem x Y → (M.mem x C ↔ Fn0_d ω ω x)) := by
@@ -135,7 +131,7 @@ noncomputable def Kq_template_d (J : kpair_convention_l.Interpretation M) (ω A 
     (Tp_projection_d J ω ω P F T b ↔ Rt_truth_d A B φ v)
 
 /-- 标准值列及其二值码唯一，故模板的真值方程适用于后来在任何模型中取得的同一载荷。 -/
-theorem Kq_template_d.truth_l {n : Nat} {ω A B P F T s b : M.Domain} {φ : Rt_form_m n}
+theoremₛ Kq_template_d.truth_l {n : Nat} {ω A B P F T s b : M.Domain} {φ : Rt_form_m n}
     (repr : Kq_template_d I ω A B P F T φ) {v : Fin n → M.Domain} (vB : ∀ i, M.mem (v i) B)
     (seq : Wt_seq_d I v s) (pack : Rs_pack_d I ω s b) :
     Tp_projection_d I ω ω P F T b ↔ Rt_truth_d A B φ v := by
@@ -146,7 +142,7 @@ theorem Kq_template_d.truth_l {n : Nat} {ω A B P F T s b : M.Domain} {φ : Rt_f
 
 /-- 在原遗传片段中逐项兑现实际见证句。参数图、子公式的载荷、分支分别
     由有限积、实际实数集和子树的传递闭包界住。 -/
-theorem kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Domain} {φ : Rt_form_m (n+1)}
+theoremₛ kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Domain} {φ : Rt_form_m (n+1)}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
     (bK : M.mem B K) (uK : M.mem U K) (ba : Baire_d I ω B)
     (zero : Num_d 0 o) (na : Num_d n a) (ab : M.SuccessorOf b a)
@@ -176,19 +172,17 @@ theorem kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Domai
 
 /-- 目标中的父模板有内部正枝时，从搬运后的见证句取得真实绑定值，
     并用同一子模板的外部投影方程读出背景真值。 -/
-theorem kq_witness_recover_l {n : Nat} {ω X c R A B C L J o a b P F T Q G U P' F' T' Q' G' U' : M.Domain}
-    {φ : Rt_form_m (n+1)} (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ kq_witness_recover_l .. {ω X c R A B C L J o a b P F T Q G U P' F' T' Q' G' U'}
+    {φ} (hw) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (kX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (cX : M.mem C X) (ba : Baire_d I ω B)
-    (reals : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x)) (zero : Num_d 0 o) (na : Num_d n a)
-    (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
-    (parent : Kq_template_d I ω A B P F T (.existsR φ)) (child : Kq_template_d I ω A B Q G U φ)
+    (cX : M.mem C X) (ba)
+    (reals : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x)) (zero na table parent child)
     (same : ∀ x, Tp_projection_d I ω ω P' F' T' x ↔ Tp_projection_d I ω ω P F T x)
     (same' : ∀ x, Tp_projection_d I ω ω Q' G' U' x ↔ Tp_projection_d I ω ω Q G U x)
     (cap : ∀ x, M.mem x X → Tp_projection_d I ω ω P' F' T' x → ∃ f, M.mem f X ∧ Mh_branch_d ω P' T' x f)
     (gs : Fseq_space_d I ω Q' G')
     (witness : Kq_witness_d X (fun i : Fin 11 => [ω,C,L,J,o,a,b,P',Q',T',U'].get i))
-    (v : Fin n → M.Domain) (vX : ∀ i, M.mem (v i) X) (vB : ∀ i, M.mem (v i) B) :
+    (v : Fin n → M.Domain) (vX : ∀ i, M.mem (v i) X) (vB) :
     Rt_truth_d A B (.existsR φ) v → ∃ y, M.mem y X ∧ M.mem y B ∧ Rt_truth_d A B φ (Fin.cases y v) := by
   intro yes
   have vC i := (reals (v i) (vX i)).mpr (fn0_of_function_l kp ((ba.2 (v i)).mp (vB i)))

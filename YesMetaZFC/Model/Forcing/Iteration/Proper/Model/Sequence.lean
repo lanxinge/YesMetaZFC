@@ -15,7 +15,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem smem_coord_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
+theoremₛ smem_coord_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
     (hM : Smdl_d I c H T) (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hH : M.TransitiveSet H) (p D : (smdl_structure_l I (R := T) hM.2.1).Domain) :
     Coord_d (smdl_structure_l I (R := T) hM.2.1) p D ↔ Coord_d M p.val D.val := by
@@ -41,7 +41,7 @@ theorem smem_coord_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
       exact ⟨s.val, by balance [Iff.mp, smem_entry_l]⟩
 
 /-- 实际坐标集属于 N；不要求原图单值、支撑可数或 χ 正则。 -/
-theorem selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
+theoremₛ selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hT : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y T ↔
@@ -69,8 +69,8 @@ theorem selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
   exact coord_unique_l M hZF.1 ((hφ _).mp ha) hD ▸ a.property
 
 /-- N 中可数支撑条件的每个非平凡坐标都属于 N，包括内部非标准指标。 -/
-theorem row_supp_subset_model_l (hZFC : M.Models ZFC) {ω χ H c T d N S p}
-    (hω : M.IsOmega ω)
+theoremₛ row_supp_subset_model_l (hZFC : M.Models ZFC) {ω χ H c T d N S p}
+    (hω)
     (hχ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ)
     (hωχ : M.mem ω χ)
     (hH : H_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ H)
@@ -78,7 +78,7 @@ theorem row_supp_subset_model_l (hZFC : M.Models ZFC) {ω χ H c T d N S p}
       M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) c d H T N S)
     (hElem : Selem_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω c d)
-    (hωN : M.mem ω N) (hp : M.mem p N)
+    (hωN : M.mem ω N) (hp)
     (hs : Row_supp_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) true ω p) :
     ∀ i s, Entry_d M i s p → M.mem i N := by
   let hZF := ZFC.models_zf_l hZFC
@@ -104,24 +104,20 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 内部可数 N 的全部稠密集可在原 ZF 中枚举；载体本身作为默认稠密集。 -/
-theorem mstr_dense_sequence_l (hZF : M.Models ZF) {ω N D V}
+theoremₛ mstr_dense_sequence_l (hZF : M.Models ZF) {ω N D V}
     (hN : M.CardinalLessOrEqual (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) N ω)
     (hD : M.mem D N) (L : Cond_order_d M D V D) :
     ∃ E, M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) E ω N ∧
       (∀ i X, Entry_d M i X E → Dense_set_d M D V D X) ∧
       ∀ X, M.mem X N → Dense_set_d M D V D X → ∃ i, M.mem i ω ∧ Entry_d M i X E := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 2 := (⟨fun _ => D, fun _ => D⟩ : Env M 1).push V
-  let φ : UnarySchema 2 := { code := closedₛ dense_set_m (.bound 2) (.bound 1) (.bound 2) .newest }
-  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ N
-  have mem X : M.mem X C ↔ M.mem X N ∧ Dense_set_d M D V D X :=
-    (hC X).trans (and_congr_right fun _ => readₛ dense_set_sat_l M hZF.1 _ _ _ _ _)
+  obtainₛ C, mem := ⟪X ∈ N | Dense_set_d(D, V, D, X)⟫
   have hDC : M.mem D C := (mem D).mpr ⟨hD,
     (fun p hp => ⟨hp, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hp)⟩),
     fun p hp hn => ⟨p, ⟨hp, hn, L.refl p hp⟩, hp⟩⟩
-  obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I (fun X hX => ((mem X).mp hX).1)
+  obtainₛ f, hf := ⟪C ↪ N⟫ using I via (fun X hX => ((mem X).mp hX).1)
   obtain_dep ⟨g, hg⟩ := hN
-  obtain_dep ⟨h, hh⟩ := ZF.exists_compositionInjection hZF I hf hg
+  obtainₛ h, hh := ⟪g ∘ f⟫ via hf, hg
   obtain_dep ⟨E, hE, he⟩ := ZF.injection_retract_l I hZF hh (fun _ h => h) hDC
   refine ⟨E, hE.mono_target_l I (fun X hX => ((mem X).mp hX).1),
     fun _ _ hi => ((mem _).mp (hE.output_mem_of_pairMember hi)).2, fun X hXN hX => ?_⟩
@@ -133,13 +129,13 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 一次构造极限证明所需的两张内部 ω 图，并证明原 N 条件的支撑界。 -/
-theorem row_model_sequence_l {ω χ H c T d N S β α D V}
+theoremₛ row_model_sequence_l {ω χ H c T d N S β α D V}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H T N S) (hElem : Selem_d I ω c d)
     (hN : M.CardinalLessOrEqual I N ω) (hωN : M.mem ω N)
     (hβ : M.IsLimitOrdinal β) (hβN : M.mem β N) (hαβ : M.mem α β) (hαN : M.mem α N)
-    (hD : M.mem D N) (L : Cond_order_d M D V D) :
+    (hD L) :
     ∃ A γ F E, (∀ x, M.mem x A ↔ M.mem x N ∧ M.mem x β) ∧
       M.IsCofinalSubset A γ ∧ M.MemberSubset γ β ∧ M.IsSetFunctionFromTo I F ω A ∧
       M.IsCofinalNondecreasingOrdinalSequence I F ω γ ∧

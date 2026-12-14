@@ -49,7 +49,7 @@ variable {A : Sem_algebra.{u, v, w, x, y} σ}
 noncomputable def models (T : Theory σ) : Prop := ∀ φ, T φ → 𝒱.valid (I.fm (A.fm φ))
 
 /-- 标准像上的模型性由完整公式解释交换决定，不需要所有内部码的反射。 -/
-theorem models_iff (T : Theory σ) : I.models ℳ T ↔ ℳ.models T := by
+theoremₛ models_iff (T : Theory σ) : I.models ℳ T ↔ ℳ.models T := by
   unfold models Sem_model.models Sem_model.holds
   simp only [I.fm_eval]
 
@@ -71,13 +71,13 @@ variable {C : Sem_algebra.{u, v, w, x, y} σ} {T : Theory σ}
 noncomputable def has_proof {f} (φ : C.Pr [] f) : Prop := ∃ p, P.checks p φ
 
 /-- 标准推导总能进入其已核验的内部表示。没有反向解码步骤。 -/
-theorem standard_provable {f} {φ : OpenFormula σ f} (h : Provable T φ) :
+theoremₛ standard_provable {f} {φ : OpenFormula σ f} (h : Provable T φ) :
     P.has_proof (C.fm φ) := by
   rcases h with ⟨d⟩
   exact ⟨P.quote d, P.quote_checks d⟩
 
 /-- 无内部矛盾码足以排除标准矛盾证明；反方向不由接口提供。 -/
-theorem standard_consistent (h : ¬ P.has_proof (C.bot (b := []) (f := []))) :
+theoremₛ standard_consistent (h : ¬ P.has_proof (C.bot (b := []) (f := []))) :
     Derives.Consistent T ([] : Context σ []) :=
   fun d => h (P.standard_provable d)
 
@@ -94,7 +94,7 @@ noncomputable def proofs (T : Theory σ) :
   quote_checks _ := (fm_eq _).symm
 
 /-- 只有默认 AST 证明树实例具有这个已证明的反向读取定理。 -/
-theorem has_proof_iff (T : Theory σ) {f} (φ : OpenFormula σ f) :
+theoremₛ has_proof_iff (T : Theory σ) {f} (φ : OpenFormula σ f) :
     (proofs T).has_proof ((algebra σ).fm φ) ↔ Provable T φ := by
   constructor
   · rintro ⟨⟨ψ, d⟩, h⟩
@@ -104,7 +104,7 @@ theorem has_proof_iff (T : Theory σ) {f} (φ : OpenFormula σ f) :
   · exact (proofs T).standard_provable
 
 /-- 默认码的可靠性消费原生模型的实际公理证据。此结论不推广到任意内部码视角。 -/
-theorem proof_sound (ℳ : Structure.{u, v, w, z} σ) {T : Theory σ}
+theoremₛ proof_sound (ℳ : Structure.{u, v, w, z} σ) {T : Theory σ}
     (hT : Theory.Models ℳ T) {f} {φ : OpenFormula σ f}
     (h : (proofs T).has_proof ((algebra σ).fm φ)) (ρ : Env ℳ [] f) :
     Formula.satisfies ρ φ :=
@@ -143,7 +143,7 @@ noncomputable def Full (D : Predicate_domain.{u, v, w, x, y, z} A) : Prop :=
 noncomputable def Formula_closed (D : Predicate_domain.{u, v, w, x, y, z} A) : Prop :=
   ∀ {ss} (φ : Formula σ [] ss), ∃ r, D.denote r = A.fm φ
 
-theorem formula_closed_of_full {D : Predicate_domain.{u, v, w, x, y, z} A}
+theoremₛ formula_closed_of_full {D : Predicate_domain.{u, v, w, x, y, z} A}
     (h : D.Full) : D.Formula_closed := fun φ => h (A.fm φ)
 
 /-- 规范关系域直接使用所选背景的谓词对象，保持该谓词域的 universe。 -/
@@ -152,7 +152,7 @@ noncomputable def canonical (A : Sem_algebra.{u, v, w, x, y} σ) :
   Rel ss := A.Pr [] ss
   denote := id
 
-theorem canonical_full (A : Sem_algebra.{u, v, w, x, y} σ) : (canonical A).Full :=
+theoremₛ canonical_full (A : Sem_algebra.{u, v, w, x, y} σ) : (canonical A).Full :=
   fun p => ⟨p, rfl⟩
 
 end Predicate_domain
@@ -167,7 +167,7 @@ noncomputable def predicate_domain (H : SecondOrder.Henkin.Structure.{u, v, w, x
   denote r ρ := H.relInterp _ r (valuesOfAssignment ρ.freeVal)
 
 /-- 原生相对满性精确表示“覆盖所有外部类型正确谓词”，没有假定关系对象外延性。 -/
-theorem predicate_full_iff (H : SecondOrder.Henkin.Structure.{u, v, w, x, z} σ) :
+theoremₛ predicate_full_iff (H : SecondOrder.Henkin.Structure.{u, v, w, x, z} σ) :
     (predicate_domain H).Full ↔
       ∀ ss (p : Values H.base.Carrier ss → Prop),
         ∃ r, ∀ a, H.relInterp ss r a ↔ p a := by

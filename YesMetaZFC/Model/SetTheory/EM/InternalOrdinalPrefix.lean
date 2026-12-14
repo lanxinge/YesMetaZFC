@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 一元投影公式给出每个种子在实际平坦项域中的代表。 -/
-theorem Et_flat_d.seed_l (z : M.Models ZF) {ω c X R u B C T P D f x : M.Domain}
+theoremₛ Et_flat_d.seed_l (z : M.Models ZF) {ω c X R u B C T P D f x}
     (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u B C T P D f)
     (hw : M.IsOmega ω) (source : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R)
     (tr : M.TransitiveSet X) (hx : M.mem x B) : ∃ t, Rd_entry_d t x f := by
@@ -45,21 +45,20 @@ theorem Et_flat_d.seed_l (z : M.Models ZF) {ω c X R u B C T P D f x : M.Domain}
   exact (terms.domain t).mpr ⟨l,(terms.labels l).mpr ⟨a,ha,i,hi,al⟩,s,hs,ts⟩
 
 /-- 参数种子的缩小只限制原取值图，公式池、标签及每个保留项的取值都相同。 -/
-theorem Et_flat_d.narrow_l (z : M.Models ZF) {ω c X u B B' C T P D f : M.Domain}
-    (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u B C T P D f)
-    (hw : M.IsOmega ω) (sub : M.MemberSubset B' B) :
+theoremₛ Et_flat_d.narrow_l (z) {ω c X u B B' C T P D f}
+    (terms hw) (sub : M.MemberSubset B' B) :
     ∃ P' D' f', Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u B' C T P' D' f' ∧
       ∀ t x, Rd_entry_d t x f' ↔ Rd_entry_d t x f ∧
         ∃ l s, KPair_d M t l s ∧ ∀ i y, Rd_entry_d i y s → M.mem y B' := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   obtain_dep ⟨P',params⟩ := ZF.fseq_space_exists_l I z hw B'
-  obtain_dep ⟨D',domain⟩ := ZF.exists_cartesianProduct z I T P'
+  obtainₛ D', domain := ⟪T × P'⟫ using I
   have dsub t (ht : M.mem t D') : M.mem t D := by
     obtain_dep ⟨l,hl,s,hs,code⟩ := (domain t).mp ht
     obtain_dep ⟨n,hn,fs⟩ := (params s).mp hs
     exact (terms.domain t).mpr ⟨l,hl,s,(terms.params s).mpr ⟨n,hn,fs.mono_target_l I sub⟩,code⟩
-  obtain_dep ⟨f',cut⟩ := ZF.exists_restriction z I f D'
+  obtainₛ f', cut := ⟪f ↾ D'⟫ using I
   refine ⟨P',D',f',⟨terms.point,fun x hx => terms.subset x (sub x hx),terms.codes,terms.labels,params,domain,
     cut.isSetFunctionFromTo terms.graph dsub,?_⟩,?_⟩
   · intro t x
@@ -80,9 +79,8 @@ theorem Et_flat_d.narrow_l (z : M.Models ZF) {ω c X u B B' C T P D f : M.Domain
       exact ⟨(domain t).mpr ⟨l,hl,s,(params s).mpr ⟨n,hn,fs'⟩,code⟩,tx⟩
 
 /-- 实际内部项值的大小由种子集与模型内的可数公式池给出。 -/
-theorem Et_flat_d.range_bound_l (z : M.Models ZF) {ω c X u B C T P D f Y μ : M.Domain}
-    (terms : Et_flat_d (kp_pair_l (ZF.modelsKP z)) ω c X u B C T P D f)
-    (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP z)) ω μ)
+theoremₛ Et_flat_d.range_bound_l (z) {ω c X u B C T P D f Y μ}
+    (terms hw) (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP z)) ω μ)
     (small : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) B μ)
     (range : M.IsRangeOf (kp_pair_l (ZF.modelsKP z)) Y f) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) Y μ := by
@@ -108,7 +106,7 @@ variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 初段使用原公式池，只限制参数域及原取值图。 -/
-theorem Et_flat_d.prefix_l {ω κ α c X B H e u V C T P D f : M.Domain}
+theoremₛ Et_flat_d.prefix_l {ω κ α c X B H e u V C T P D f}
     (terms : Et_flat_d I ω c X u V C T P D f) (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (sub : M.MemberSubset α κ)
     (seeds : ∀ y, M.mem y V ↔ M.mem y B ∨ M.mem y H)
@@ -120,19 +118,19 @@ theorem Et_flat_d.prefix_l {ω κ α c X B H e u V C T P D f : M.Domain}
       ∀ t x, Rd_entry_d t x f₀ ↔ Rd_entry_d t x f ∧
         ∃ l s, KPair_d M t l s ∧ ∀ i y, Rd_entry_d i y s → M.mem y V₀ := by
   obtain_dep ⟨L,E,initial,LH,restrict,eb,ei⟩ := bp_initial_exists_l I z oa sub en inc
-  obtain ⟨V₀,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP z) B L
+  obtainₛ V₀, union := ⟪B ∪ L⟫
   obtain_dep ⟨P₀,D₀,f₀,small,read⟩ := terms.narrow_l z hw (fun x hx =>
     (seeds x).mpr (((union x).mp hx).imp_right (LH x)))
   exact_pack ⟨L,V₀,P₀,D₀,f₀,E,initial,restrict,eb,ei,union,small,read⟩
 
 /-- 非零极限指标处，短项的序数值恰是全项序数值在该不可分辨元以下的截口。
     正则性不参与此比较，原齐性涵盖全部内部有限长度。 -/
-theorem Et_flat_d.limit_ordinal_cut_l
-    {ω κ β b U H e c X B u V C T P D f L V₀ P₀ D₀ f₀ : M.Domain}
-    (terms : Et_flat_d I ω c X u V C T P D f) (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
+theoremₛ Et_flat_d.limit_ordinal_cut_l
+    {ω κ β b U H e c X B u V C T P D f L V₀ P₀ D₀ f₀}
+    (terms hw) (lim : M.IsLimitOrdinal κ)
     (blim : M.IsLimitOrdinal β) (edge : Rd_entry_d β b e) (measure : Nm_measure_d κ U) (large : M.mem H U)
-    (ready : Ep_ready_d I ω κ c X B u H) (seeds : ∀ y, M.mem y V ↔ M.mem y B ∨ M.mem y H)
-    (en : M.IsSetBijectionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ)
+    (ready : Ep_ready_d I ω κ c X B u H) (seeds)
+    (en : M.IsSetBijectionFromTo I e κ H) (inc)
     (initial : Bp_initial_d I e β L) (union : ∀ y, M.mem y V₀ ↔ M.mem y B ∨ M.mem y L)
     (part : Et_flat_d I ω c X u V₀ C T P₀ D₀ f₀)
     (read : ∀ t x, Rd_entry_d t x f₀ ↔ Rd_entry_d t x f ∧

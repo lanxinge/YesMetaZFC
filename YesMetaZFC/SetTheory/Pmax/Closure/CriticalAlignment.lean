@@ -12,14 +12,14 @@ local_alias "I" => kp_pair_l K₀
 private set_predicate Cl_critical_read_d / cl_critical_read_m (A G z κ i δ) in M using (Extensional M) :=
   ⟪∃ f ∈ A, It_map0_d(G,z,i,f) ∧ rd_entry0_sat_l(κ,δ,f)⟫
 
-private theorem cl_critical_read_delta_l {n} (A G z κ i δ : Term n) :
+private theoremₛ cl_critical_read_delta_l {n} (A G z κ i δ : Term n) :
     (cl_critical_read_m A G z κ i δ).IsDelta0 :=
   .existsMem _ (.conj (it_map0_delta_l ..) (rd_entry0_delta_l ..))
 
 /-- 直接从原箭头档案取得内部临界点图。
     原历史的严格增长和连续性使该图的每个非零极限闭包点都是原临界点。 -/
-theorem cl_history_critical_inside_l
-    {ω z c X R κ J P α T Q G H l j e E L : M.Domain}
+theoremₛ cl_history_critical_inside_l
+    {ω z c X R κ J P α T Q G H l j e E L}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
     (a : Co_trans_history_d Z ω z c κ J α T Q G H) (hα : M.SuccessorOf α l)
     (zj : It_map_d G z l j) (κl : Rd_entry_d κ l j) (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
@@ -92,8 +92,8 @@ theorem cl_history_critical_inside_l
   exact (exactRead i i).mpr ⟨il,((read i i).mp ii).2⟩
 
 /-- 若实际早期行的序数均低于 γ，则 γ 行的原临界像恰为 γ。 -/
-theorem cl_history_height_fixed_l {ω z c X R κ J P α T Q G H γ : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
+theoremₛ cl_history_height_fixed_l {ω z c X R κ J P α T Q G H γ}
+    (hw zero root)
     (h : Co_trans_history_d Z ω z c κ J α T Q G H) (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ)
     (bound : ∀ i d Y S, M.mem i γ → Rd_entry_d i d Q → Smem_d I d Y S →
       ∀ b, M.mem b Y → M.IsOrdinal b → M.mem b γ) :

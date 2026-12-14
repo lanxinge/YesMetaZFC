@@ -29,8 +29,8 @@ private set_predicate Cr_task_pair_d / cr_task_pair_m (ω B L F H Q T S o d n E 
 
 /-- 以同一个实际有限秩层为索引，一次选择所有拉回树。两侧共享各自标签的同一个前缀图。
     实际像合并为可直接交给扩壳的可数树族。 -/
-theorem cr_task_family_l (CM : M.Models ZFC)
-    {ω B L F H Q T S o d n E D X : M.Domain}
+theoremₛ cr_task_family_l (CM : M.Models ZFC)
+    {ω B L F H Q T S o d n E D X}
     (ba : Baire_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω B)
     (r : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω X) (ow : M.mem o ω) (zero : Num_d 0 o)
     (sd : M.IsSingletonOf d o) (idx : Rc_index_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω X n E D)
@@ -49,15 +49,15 @@ theorem cr_task_family_l (CM : M.Models ZFC)
   let Z := ZFC.models_zf_l CM
   let kp := ZF.modelsKP Z
   let I := kp_pair_l kp
-  obtain_dep ⟨A,pow⟩ := ZF.exists_powerSet Z F
-  obtain_dep ⟨B',prod⟩ := ZF.exists_cartesianProduct Z I A A
+  obtainₛ A, pow := ⟪𝒫(F)⟫
+  obtainₛ B', prod := ⟪A × A⟫ using I
   let ρ : Env M 13 := ⟨fun i => [ω,B,L,F,H,Q,T,S,o,d,n,E,D].get i,fun _ => ω⟩
   let φ : BinarySchema 13 := {
     code := closedₛ cr_task_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
       (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 1) .newest }
   have sat c p : φ.denote ρ c p ↔ Cr_task_pair_d Z ω B L F H Q T S o d n E D c p := readₛ cr_task_pair_sat_l Z ..
   obtain_dep ⟨J,fJ,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := X) (Y := B') (fun c cX => by
-    obtain_dep ⟨e,ec⟩ := KP.exists_singleton kp c
+    obtainₛ e, ec := ⟪{c}⟫
     obtain_dep ⟨f,ff,read,lip⟩ := rc_task_map_l Z ba r ow zero cX sd ec idx
     obtain_dep ⟨h,hm,eval⟩ := pf_map_exists_l Z ba words ff (fun x x' y y' n xy x'y' => lip x x' y y' xy x'y' n)
     obtain_dep ⟨V,tr,pull⟩ := tp_prefix_pull_l Z hm words space pos
@@ -70,9 +70,9 @@ theorem cr_task_family_l (CM : M.Models ZFC)
   obtain_dep ⟨g,left⟩ := tp_left_l I Z prod
   obtain_dep ⟨J₀,f₀,left₀⟩ := ZF.fseq_compose_l I Z left.1 fJ
   obtain_dep ⟨J₁,f₁,right₁⟩ := tp_right_l I Z prod fJ
-  obtain ⟨W₀,range₀⟩ := ZF.exists_range_of_setFunction Z I f₀.1 f₀.2.1
-  obtain ⟨W₁,range₁⟩ := ZF.exists_range_of_setFunction Z I f₁.1 f₁.2.1
-  obtain_dep ⟨W,un⟩ := KP.exists_unionOfTwo kp W₀ W₁
+  obtainₛ W₀, range₀ := ⟪ranₛ(J₀)⟫
+  obtainₛ W₁, range₁ := ⟪ranₛ(J₁)⟫
+  obtainₛ W, un := ⟪W₀ ∪ W₁⟫
   have bound : M.CardinalLessOrEqual I X ω := ⟨E,idx.fixed⟩
   have small {J W} (fn : M.IsSetFunctionFromTo I J X A) (ran : M.IsRangeOf I W J) : M.CardinalLessOrEqual I W ω := by
     have fr := fn0_function_l kp ((fn0_of_function_l kp fn).retarget_l (fun _ y xy => (ran y).mpr ⟨_,xy⟩))
@@ -119,7 +119,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个实际测度池为任一相对构造参数及其全部实数量词模板提供正负树。
     固定非解析检验集也属于这些参数。 -/
-theorem cr_lr_template_trees_l {ω η o κ δ ζ m β : M.Domain}
+theoremₛ cr_lr_template_trees_l {ω η o κ δ ζ m β}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
     (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
     (meas : Measurable_d I m) (acc : Acc M.mem m)
@@ -182,7 +182,7 @@ theorem cr_lr_template_trees_l {ω η o κ δ ζ m β : M.Domain}
   obtain_dep ⟨C₀,cC,all,select⟩ := cr_task_family_l CM ba r₀ wo₀ empty₀ sd₀ index₀ words space tr sr
   let v : Fin 2 → M.Domain := Fin.cases Tₐ (fun _ => Sₐ)
   obtain_dep ⟨X,fin,read⟩ := ZF.finite_params_l I Z hw v
-  obtain_dep ⟨C,join⟩ := KP.exists_unionOfTwo kp C₀ X
+  obtainₛ C, join := ⟪C₀ ∪ X⟫
   have into x (hx : M.mem x C₀) : M.mem x C := (join x).mpr (.inl hx)
   have add i : M.mem (v i) C := (join _).mpr (.inr ((read _).mpr ⟨i,rfl⟩))
   have exactA x : M.mem x A ↔ Tp_projection_d I ω ω Y F Tₐ x := by

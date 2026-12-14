@@ -15,7 +15,7 @@ universe u v w x y
 variable {σ : Signature.{u, v, w}} {B : Type y}
   (𝔹 : CB_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B)
 
-theorem value_rename {b f b' f'} (ξ : Renaming σ b f b' f') (φ : Formula σ b f)
+theoremₛ value_rename {b f b' f'} (ξ : Renaming σ b f b' f') (φ : Formula σ b f)
     (ρ : ℳ.Env 𝔹.toBA_alg b' f') :
     value 𝔹 ℳ (φ.rename ξ) ρ = value 𝔹 ℳ φ (ρ.pullbackRenaming ξ) := by
   cases ξ with
@@ -25,31 +25,31 @@ theorem value_rename {b f b' f'} (ξ : Renaming σ b f b' f') (φ : Formula σ b
       rw [Formula.renameMapped_eq_substituteMapped]
       exact value_substitute 𝔹 ℳ (.map (fun i => .bvar (α i)) (fun i => .fvar (β i))) φ ρ
 
-theorem value_sentence {f} (φ : Sentence σ) (ρ : ℳ.Env 𝔹.toBA_alg [] f) :
+theoremₛ value_sentence {f} (φ : Sentence σ) (ρ : ℳ.Env 𝔹.toBA_alg [] f) :
     value 𝔹 ℳ φ.fromSentence ρ = value 𝔹 ℳ φ FirstOrder.Env.empty := by
   rw [Formula.fromSentence, value_rename, FirstOrder.Env.pullbackRenaming_emptyFree]
 
-theorem value_weaken {b f s} (φ : Formula σ b f) (ρ : ℳ.Env 𝔹.toBA_alg b f) (a : ℳ.Carrier s) :
+theoremₛ value_weaken {b f s} (φ) (ρ : ℳ.Env 𝔹.toBA_alg b f) (a : ℳ.Carrier s) :
     value 𝔹 ℳ (φ.weakenFree s) (ρ.pushFree a) = value 𝔹 ℳ φ ρ := by
   rw [Formula.weakenFree, value_rename]
   apply congrArg (value 𝔹 ℳ φ)
   apply FirstOrder.Env.ext <;> intro s i <;> rfl
 
-theorem value_instantiate {b f s} (φ : Formula σ (s :: b) f) (t : Term σ b f s)
-    (ρ : ℳ.Env 𝔹.toBA_alg b f) :
+theoremₛ value_instantiate {b f s} (φ : Formula σ (s :: b) f) (t : Term σ b f s)
+    (ρ) :
     value 𝔹 ℳ (φ.instantiateTop t) ρ = value 𝔹 ℳ φ (ρ.pushBound (t.eval ρ)) := by
   rw [Formula.instantiateTop, value_substitute, FirstOrder.Env.pullback_instantiateTop]
 
-theorem value_abstract {b f s} (φ : Formula σ b (s :: f))
-    (ρ : ℳ.Env 𝔹.toBA_alg b f) (a : ℳ.Carrier s) :
+theoremₛ value_abstract {b f s} (φ : Formula σ b (s :: f))
+    (ρ a) :
     value 𝔹 ℳ φ.abstractFreeTop (ρ.pushBound a) = value 𝔹 ℳ φ (ρ.pushFree a) := by
   rw [Formula.abstractFreeTop, value_substitute, FirstOrder.Env.pullback_abstractFreeTop]
 
-theorem value_forall {b f} (s : σ.SortSymbol) (φ : Formula σ b (s :: f)) (ρ : ℳ.Env 𝔹.toBA_alg b f) :
+theoremₛ value_forall {b f} (s : σ.SortSymbol) (φ ρ) :
     value 𝔹 ℳ (φ.forallFreeTop s) ρ = 𝔹.iInf (fun a => value 𝔹 ℳ φ (ρ.pushFree a)) :=
   congrArg 𝔹.iInf (funext (fun a => value_abstract 𝔹 ℳ φ ρ a))
 
-theorem value_exists {b f} (s : σ.SortSymbol) (φ : Formula σ b (s :: f)) (ρ : ℳ.Env 𝔹.toBA_alg b f) :
+theoremₛ value_exists {b f} (s φ ρ) :
     value 𝔹 ℳ (φ.existsFreeTop s) ρ = 𝔹.iSup (fun a => value 𝔹 ℳ φ (ρ.pushFree a)) :=
   congrArg 𝔹.iSup (funext (fun a => value_abstract 𝔹 ℳ φ ρ a))
 
@@ -70,7 +70,7 @@ variable {σ : Signature.{u, v, w}} {B : Type y}
   (𝔹 : CB_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B)
 
 /-- 每个原基础逻辑公理的布尔值为顶。 -/
-theorem axiom_valid (L : BV_laws 𝔹.toBA_alg ℳ) {f} {φ : OpenFormula σ f}
+theoremₛ axiom_valid (L : BV_laws 𝔹.toBA_alg ℳ) {f} {φ}
     (h : HilbertBaseAxiom σ φ) (ρ : ℳ.Env 𝔹.toBA_alg [] f) :
     𝔹.le 𝔹.top (value 𝔹 ℳ φ ρ) := by
   cases h <;> try simp only [value_bot, value_top, value_neg, value_conj, value_disj,
@@ -157,7 +157,7 @@ noncomputable abbrev model : Sem_model (background 𝔹 ℳ) where
   rel := (algebra 𝔹 ℳ).rel
 
 /-- 已证明的布尔背景六规则证书。 -/
-theorem rules (L : BV_laws 𝔹.toBA_alg ℳ) : Sem_rules (model 𝔹 ℳ) where
+theoremₛ rules (L) : Sem_rules (model 𝔹 ℳ) where
   axiom_valid h := axiom_valid 𝔹 ℳ L h
   sentence_lift {f} {φ} h ρ := by
     change 𝔹.le 𝔹.top (value 𝔹 ℳ φ.fromSentence ρ)

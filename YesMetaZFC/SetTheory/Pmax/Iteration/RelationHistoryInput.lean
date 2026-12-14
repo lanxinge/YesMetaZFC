@@ -10,19 +10,14 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
-theorem il_order_prefix_l {α T β : M.Domain} (order : It_order_d α T) (o : M.IsOrdinal β)
+theoremₛ il_order_prefix_l {α T β} (order : It_order_d α T) (o : M.IsOrdinal β)
     (sub : M.MemberSubset β α) : ∃ U, It_order_d β U ∧ M.MemberSubset U T ∧
     ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∧ M.mem j β := by
-  let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (.existsE (kpair0_m (.bound 2) .newest (.bound 1)))}
-  let ρ : Env M 1 := ⟨fun _ => β,fun _ => β⟩
-  have test p : φ.denote ρ p ↔ ∃ j, M.mem j β ∧ ∃ i, KPair_d M p i j := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,kpair0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨U,sep⟩ := ZF.separation_exists_d Z φ ρ T
+  obtainₛ U, sep := ⟪p ∈ T | ∃ j ∈ β, ∃ i, KPair_d(p, i, j)⟫
   have inc : M.MemberSubset U T := fun x hx => ((sep x).mp hx).1
   have read i j : Rd_entry_d i j U ↔ Rd_entry_d i j T ∧ M.mem j β := by
-    refine ⟨fun ⟨p,hp,pu⟩ => ?_,fun ⟨⟨p,hp,pt⟩,hj⟩ => ⟨p,hp,(sep p).mpr ⟨pt,(test p).mpr ⟨j,hj,i,hp⟩⟩⟩⟩
-    obtain_dep ⟨j',hj',i',hi'⟩ := (test p).mp ((sep p).mp pu).2
+    refine ⟨fun ⟨p,hp,pu⟩ => ?_,fun ⟨⟨p,hp,pt⟩,hj⟩ => ⟨p,hp,(sep p).mpr ⟨pt,⟨j,hj,i,hp⟩⟩⟩⟩
+    obtain_dep ⟨j',hj',i',hi'⟩ := ((sep p).mp pu).2
     exact ⟨⟨p,hp,inc p pu⟩,(kpair_injective_l M hi' hp).2 ▸ hj'⟩
   have below i j (ij : Rd_entry_d i j T) (hj : M.mem j β) : M.mem i β :=
     (order.forward i j ij).elim (fun e => e.symm ▸ hj) (o.transitive j hj i)
@@ -45,10 +40,10 @@ theorem il_order_prefix_l {α T β : M.Domain} (order : It_order_d α T) (o : M.
     obtain_dep ⟨j,jδ,jδ',jhi⟩ := order.cofinal δ (sub δ hδ) hl i hi
     exact ⟨j,jδ,(read j δ).mpr ⟨jδ',hδ⟩,jhi⟩
 
-theorem il_table_prefix_l {A B U : M.Domain} (fn : M.IsSetFunction I A) (dom : M.IsDomainOf I B A)
+theoremₛ il_table_prefix_l {A B U} (fn : M.IsSetFunction I A) (dom : M.IsDomainOf I B A)
     (inside : M.MemberSubset U B) : ∃ Q, M.IsSetFunction I Q ∧ M.IsDomainOf I U Q ∧ M.MemberSubset Q A ∧
       ∀ x y, Rd_entry_d x y Q ↔ M.mem x U ∧ Rd_entry_d x y A := by
-  obtain_dep ⟨Q,r⟩ := ZF.exists_restriction Z I A U
+  obtainₛ Q, r := ⟪A ↾ U⟫ using I
   have qf : M.IsSetFunction I Q := ⟨r.1,fun x y z xy xz => fn.2 x y z ((r.2 x y).mp xy).2 ((r.2 x z).mp xz).2⟩
   have qd : M.IsDomainOf I U Q := fun x => ⟨fun hx => by
     obtain_dep ⟨y,xy⟩ := (dom x).mp (inside x hx)
@@ -60,7 +55,7 @@ theorem il_table_prefix_l {A B U : M.Domain} (fn : M.IsSetFunction I A) (dom : M
   exact ⟨Q,qf,qd,sub,r.2⟩
 
 /-- 限制结构码表和全部初等图。新表中的旧箭头逐项就是输入史的箭头。 -/
-theorem il_diagram_prefix_l {ω α T Q G β U : M.Domain} (h : It_diagram_d I ω α T Q G)
+theoremₛ il_diagram_prefix_l {ω α T Q G β U} (h : It_diagram_d I ω α T Q G)
     (inside : M.MemberSubset β α) (order : It_order_d β U) (sub : M.MemberSubset U T)
     (read : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∧ M.mem j β) :
     ∃ Q' G', It_diagram_d I ω β U Q' G' ∧ M.MemberSubset Q' Q ∧ M.MemberSubset G' G ∧
@@ -86,9 +81,9 @@ theorem il_diagram_prefix_l {ω α T Q G β U : M.Domain} (h : It_diagram_d I ω
     balance [h.comp, ((arrow i j f).mp hf).2, ((arrow j k g).mp hg).2, ((arrow i k p).mp hp).2]
 
 /-- 给定两份原图及其比较，限制到任意序数初段并打包实际前缀。 -/
-theorem il_pair_prefix_l {ω α T Q G Q' G' A F β : M.Domain}
+theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
     (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
-    (pair : Il_pair_rows_d I α Q G Q' G' A F) (o : M.IsOrdinal β) (inside : M.MemberSubset β α) :
+    (pair : Il_pair_rows_d I α Q G Q' G' A F) (o inside) :
     ∃ r, ∃ v : Fin 8 → M.Domain, Rt_tuple_d v r ∧ v 0 = β ∧ Il_frame_d I ω α T v ∧
       (∀ a : Fin 6, M.MemberSubset (v (Fin.natAdd 2 a)) ([Q,G,Q',G',A,F].get a)) ∧
       (∀ i x, (Rd_entry_d i x (v 2) ↔ M.mem i β ∧ Rd_entry_d i x Q) ∧
@@ -144,7 +139,7 @@ set_predicate Il_input_limits_d / il_input_limits_m (α Q G) in M using Z, I, Z.
     ∀ y ∈ B, ∃ k ∈ i, ∃ f x, It_map_d(G,k,i,f) ∧ rd_entry0_sat_l(x,y,f)⟫
 
 /-- 同一原图的所有极限腿通过替换收集。在任意已给实际前缀上使用原腿，得到完整极限锥。 -/
-theorem il_input_limit_l {ω α T Q G i A B c X R : M.Domain}
+theoremₛ il_input_limit_l {ω α T Q G i A B c X R}
     (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k j, M.mem j α → M.mem k j → Rd_entry_d k j T)
     (limits : Il_input_limits_d Z α Q G)
@@ -153,20 +148,14 @@ theorem il_input_limit_l {ω α T Q G i A B c X R : M.Domain}
     (maps : ∀ k j f, It_map_d B k j f → It_map_d G k j f) :
     ∃ P, It_cone_d I ω i A B c X R P ∧
       ∀ k f, Rd_entry_d k f P ↔ M.mem k i ∧ It_map_d G k i f := by
-  obtain_dep ⟨U,range⟩ := ZF.exists_range_of_setFunction Z I diag.map_function diag.map_domain
-  let ρ : Env M 2 := ⟨Fin.cases G (fun _ => i),fun _ => G⟩
-  let φ : BinarySchema 2 := {code := closedₛ it_map_m (.bound 2) (.bound 1) (.bound 3) .newest}
-  have read k f : φ.denote ρ k f ↔ It_map_d G k i f := by
-    simp only [φ,schema_eval,it_map_sat_l Z.1]
-    rfl
-  obtain_dep ⟨P,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := i) (target := U)
-    (fun k hk => (diag.map_l Z (linear k i hi hk)).imp fun f h => (read k f).mpr h)
-    (fun k _ f g hf hg => diag.map_unique_l Z ((read k f).mp hf) ((read k g).mp hg))
-    (fun k f _ h => by
-      obtain_dep ⟨p,_,pf⟩ := (read k f).mp h
-      exact (range f).mpr ⟨p,pf⟩)
-  have leg k f : Rd_entry_d k f P ↔ M.mem k i ∧ It_map_d G k i f :=
-    (rows k f).trans (and_congr_right fun _ => read k f)
+  obtainₛ U, range := ⟪ranₛ(G)⟫ via diag.map_function, diag.map_domain
+  obtainₛ P, fn, leg := ⟪k ∈ i ↦ f ∈ U | It_map_d(G, k, i, f)⟫ using I
+  case total => exact fun k hk => diag.map_l Z (linear k i hi hk)
+  case unique => exact fun k _ f g hf hg => diag.map_unique_l Z hf hg
+  case bound =>
+    intro k f _ h
+    obtain_dep ⟨p,_,pf⟩ := h
+    exact (range f).mpr ⟨p,pf⟩
   refine ⟨P,⟨⟨mx,fn.1,fn.2.1,?_,?_⟩,?_⟩,leg⟩
   · intro k f a Y S kf ka my
     balance [diag.elementary, ((leg k f).mp kf).2, models]

@@ -16,11 +16,11 @@ structure Cl_prefix_row_d (ω z c κ J δ Q₀ G₀ H₀ n α T Q G H : M.Domain
   bounded : M.MemberSubset α δ
   history : Co_trans_history_d Z ω z c κ J α T Q G H
 
-theorem cl_union_graph_l (kp : M.Models KP) (F : M.Domain) :
+theoremₛ cl_union_graph_l (kp : M.Models KP) (F : M.Domain) :
     ∃ U, (∀ p, M.mem p U ↔ ∃ n G, Rd_entry_d n G F ∧ M.mem p G) ∧
       ∀ x y, Rd_entry_d x y U ↔ ∃ n G, Rd_entry_d n G F ∧ Rd_entry_d x y G := by
   obtain_dep ⟨B,range⟩ := rd_fun_exists_l kp .range F F F
-  obtain_dep ⟨U,un⟩ := KP.exists_union kp B
+  obtainₛ U, un := ⟪⋃B⟫
   have read p : M.mem p U ↔ ∃ n G, Rd_entry_d n G F ∧ M.mem p G := by
     constructor
     · intro hp
@@ -38,7 +38,7 @@ theorem cl_union_graph_l (kp : M.Models KP) (F : M.Domain) :
 
 /-- 从三张实际前缀表构造共尾并。新图在每个已经出现的阶段保留原载体、
     全部末腿及原滤子，故后继和极限判据可以直接在原前缀中验证。 -/
-theorem cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀ : M.Domain}
+theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
     (oδ : M.IsOrdinal δ) (zl : M.mem z δ)
     (qf : M.IsSetFunction I Q₀) (gf : M.IsSetFunction I G₀) (hf : M.IsSetFunction I H₀)
     (qd : M.IsDomainOf I D Q₀) (gd : M.IsDomainOf I D G₀) (hd : M.IsDomainOf I D H₀)

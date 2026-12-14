@@ -18,11 +18,11 @@ set_predicate Cl_hrel0_d / cl_hrel0_m (D L F B p) in M using (Extensional M) :=
   ⟪∃ i ∈ D, ∃ j ∈ D, ¬ Formula.satisfies_extensionalEq_iff_eq(i,j) ∧
     kpair0_sat_l(p,i,j) ∧ Cl_hmark0_d(L,F,B,i,j)⟫
 
-theorem cl_hrel0_delta_l {m} (D L F B p : Term m) : (cl_hrel0_m D L F B p).IsDelta0 :=
+theoremₛ cl_hrel0_delta_l {m} (D L F B p : Term m) : (cl_hrel0_m D L F B p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (.neg (.atom ..)) (.conj (kpair0_delta_l ..) (cl_hmark0_delta_l ..))))
 
 include Z in
-private theorem cl_hgrid_eq_l {κ L L' : M.Domain} (a : Oc_grid_d κ L) (b : Oc_grid_d κ L') : L = L' := by
+private theoremₛ cl_hgrid_eq_l {κ L L' : M.Domain} (a : Oc_grid_d κ L) (b : Oc_grid_d κ L') : L = L' := by
   have sub {A B} (a : Oc_grid_d κ A) (b : Oc_grid_d κ B) : M.MemberSubset A B := by
     intro p hp
     obtain_dep ⟨i,hi,j,hj,tag⟩ := a.1 p hp
@@ -32,7 +32,7 @@ private theorem cl_hgrid_eq_l {κ L L' : M.Domain} (a : Oc_grid_d κ L) (b : Oc_
 
 include Z in
 /-- 同一个序数子集只有一个实际坍塌值。 -/
-theorem cl_hvalue_unique_l {κ z B x y : M.Domain}
+theoremₛ cl_hvalue_unique_l {κ z B x y : M.Domain}
     (hx : Cl_hvalue_d κ z B x) (hy : Cl_hvalue_d κ z B y) : x = y := by
   obtain_dep ⟨L,η,F,D,R,r,V,f,sq,h,iso,rx⟩ := hx
   obtain_dep ⟨L',η',F',D',R',r',V',f',sq',h',iso',ry⟩ := hy
@@ -67,7 +67,7 @@ include Z ei ef
 
 include k in
 /-- 把解码见证外化只使用有界证书。 -/
-theorem cl_hvalue_image_l {κ z B x : N.Domain} (h : Cl_hvalue_d κ z B x) :
+theoremₛ cl_hvalue_image_l {κ z B x} (h : Cl_hvalue_d κ z B x) :
     Cl_hvalue_d (e κ) (e z) (e B) (e x) := by
   obtain_dep ⟨L,η,F,D,R,r,V,f,sq,h,iso,rx⟩ := h
   let ρ : Env N 8 := ⟨fun i => [κ,z,L,F,B,D,R,r].get i,fun _ => z⟩
@@ -84,8 +84,8 @@ theorem cl_hvalue_image_l {κ z B x : N.Domain} (h : Cl_hvalue_d κ z B x) :
     (image_entry_iff_l e ei ef (KP.exists_pair k) Z.1 ..).mp rx⟩
 
 /-- 弱传递模型用自身的典范方块解码。同一个背景坍塌反射为内部坍塌。 -/
-theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.IsOrdinal κ)
-    {L η F D R r V f x : M.Domain} (sq : Oc_square_d (e κ) L η F)
+theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal κ)
+    {L η F D R r V f x} (sq : Oc_square_d (e κ) L η F)
     (read : Cl_hread_d (e κ) (e z) L F (e B) D R r)
     (iso : Wc_iso_d D R V f) (rx : Rd_entry_d r x f) (tc : Tc_d x V) :
     ∃ a, e a = x ∧ Cl_hvalue_d κ z B a ∧ Cl_hsmall_d k κ a := by
@@ -101,13 +101,7 @@ theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.I
       ((delta0_image_l e ei ef (cl_hmark0_delta_l ..) ρ).trans
         ((cl_hmark0_sat_l (hE := Z.1) (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).trans
           (cl_hmark_square_l Z sq' sq)))
-  let φ : Delta0UnarySchema 3 := {
-    code := closedₛ cl_hmark0_m (.bound 1) (.bound 2) (.bound 3) .newest .newest
-    delta0 := deltaₛ cl_hmark0_delta_l .. }
-  let ρ : Env N 3 := ⟨fun i => [U,G,B].get i,fun _ => z⟩
-  obtain ⟨D₀,d⟩ := KP.separation_exists_d k φ ρ κ
-  have ds i : N.mem i D₀ ↔ N.mem i κ ∧ Cl_hmark0_d U G B i i :=
-    (d i).trans (and_congr_right fun _ => readₛ cl_hmark0_sat_l (hE := k.1) ..)
+  obtainₛ D₀, ds := ⟪i ∈ κ | Cl_hmark0_d(U, G, B, i, i)⟫ via₀ k
   have dEq : e D₀ = D := Z.1.eq_of_same_members _ _ fun i => by
     constructor
     · intro hi
@@ -118,13 +112,8 @@ theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.I
       obtain ⟨j,jk,rfl⟩ := (ef κ i).mp (read.1 i hi)
       exact mem.mpr ((ds j).mpr ⟨jk,(mark j j).mpr ((read.2.1 (e j) (mem.mpr jk)).mp hi)⟩)
   subst D
-  let ψ : Delta0UnarySchema 4 := {
-    code := closedₛ cl_hrel0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := deltaₛ cl_hrel0_delta_l .. }
   let σ : Env N 4 := ⟨fun i => [D₀,U,G,B].get i,fun _ => z⟩
-  obtain ⟨R₀,rel⟩ := KP.separation_exists_d k ψ σ U
-  have rs p : N.mem p R₀ ↔ N.mem p U ∧ Cl_hrel0_d D₀ U G B p :=
-    (rel p).trans (and_congr_right fun _ => readₛ cl_hrel0_sat_l k.1 ..)
+  obtainₛ R₀, rs := ⟪p ∈ U | Cl_hrel0_d(D₀, U, G, B, p)⟫ via₀ k
   have row p : Cl_hrel0_d D₀ U G B p ↔ Cl_hrel0_d (e D₀) (e U) F (e B) (e p) := by
     have h := (cl_hrel0_sat_l k.1 (σ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).symm.trans
       ((delta0_image_l e ei ef (cl_hrel0_delta_l ..) (σ.push p)).trans

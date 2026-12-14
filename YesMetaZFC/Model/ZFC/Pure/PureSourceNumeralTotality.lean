@@ -14,7 +14,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem uniqueOutput_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ uniqueOutput_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (input : SetTerm bound free) :
     (ObjectNumeralSyntax.uniqueOutputCondition input).satisfies env ↔
       ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 (input.eval env) output ∧
@@ -23,7 +23,7 @@ theorem uniqueOutput_satisfies {bound free : SetContext} (env : Env 𝒩 bound f
     Formula.satisfies_forallFreeTop, Formula.satisfies, satisfies, Term.eval_weakenFree, and_imp]
   rfl
 
-theorem uniqueOutput_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ uniqueOutput_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
     (ObjectNumeralSyntax.uniqueOutputCondition (.fvar .here)).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
@@ -45,8 +45,8 @@ theorem uniqueOutput_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   balance [imp_congr, agrees, Iff.rfl]
 
 /-- 总性与唯一性覆盖模型内部整个 ω。 -/
-theorem exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
+theoremₛ exists_unique (h𝒩)
+    .. (hInput) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output ∧
       ∀ other, mem 𝒩 other (w 𝒩) → Graph 𝒩 input other → other = output := by
   have hAll := PureSourceInduction.induction h𝒩
@@ -64,20 +64,20 @@ theorem exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       exact hEqual.trans (congrArg (next 𝒩) (hUnique previous hp hPrevious)))
   exact (uniqueOutput_satisfies _ _).mp (hAll input hInput)
 
-theorem total (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
+theoremₛ total (h𝒩)
+    .. (hInput) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output := by
   obtain_dep ⟨output, hOutput, hGraph, _⟩ := exists_unique h𝒩 hInput
   exact ⟨output, hOutput, hGraph⟩
 
-theorem functional (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ functional (h𝒩)
     {input first second : 𝒩.Carrier .set}
-    (hInput : mem 𝒩 input (w 𝒩)) (hFirst : mem 𝒩 first (w 𝒩)) (hSecond : mem 𝒩 second (w 𝒩))
+    (hInput) (hFirst : mem 𝒩 first (w 𝒩)) (hSecond : mem 𝒩 second (w 𝒩))
     (hGraphFirst : Graph 𝒩 input first) (hGraphSecond : Graph 𝒩 input second) : first = second := by
   obtain_dep ⟨_, _, _, hUnique⟩ := exists_unique h𝒩 hInput
   exact (hUnique first hFirst hGraphFirst).trans (hUnique second hSecond hGraphSecond).symm
 
-theorem standard_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number : Nat)
+theoremₛ standard_iff (h𝒩) (number : Nat)
     {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) :
     Graph 𝒩 (numeral 𝒩 number) output ↔ output = numeral 𝒩 (ObjectNumeralSyntax.value number) := by
   constructor
@@ -87,7 +87,7 @@ theorem standard_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number :
     balance [standard_graph]
 
 /-- 实际源理论中的闭句推导，不将数码总性当作新的假设。 -/
-theorem totalUnique_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax.totalUnique := by
+theoremₛ totalUnique_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax.totalUnique := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   simp only [ObjectNumeralSyntax.totalUnique, Formula.TrueIn, Formula.satisfies_forallFreeTop,

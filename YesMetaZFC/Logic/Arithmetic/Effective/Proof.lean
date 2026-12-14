@@ -105,7 +105,7 @@ noncomputable def logical_at (Δ : List sort_m) (n : Nat) : Option (Logical d Δ
   | 26 => (t v).map (fun x => ⟨_,.equality_reflexivity x⟩)
   | _+27 => none
 
-@[simp] theorem logical_roundtrip {Δ : List sort_m} {p : OpenFormula (sig_m d) Δ}
+@[simp] theoremₛ logical_roundtrip {Δ} {p}
     (h : HilbertBaseAxiom (sig_m d) p) : logical_at C Δ (logical_code C h) = some ⟨p,h⟩ := by
   cases h with
   | forall_specialization a p t | forall_distribution a p t => cases a <;> simp [logical_at,logical_code]
@@ -146,7 +146,7 @@ private noncomputable def subst_args {Γ Δ : List sort_m} : (Θ : List sort_m) 
   | [] , _ => .nil
   | _::Θ, ρ => .cons (ρ .here) (subst_args Θ (fun v => ρ (.there v)))
 
-@[simp] private theorem subst_roundtrip {Γ Δ Θ : List sort_m}
+@[simp] private theoremₛ subst_roundtrip {Γ Δ Θ : List sort_m}
     (ρ : VariableSubstitution (sig_m d) Θ Γ Δ) : @subst_of F d Γ Δ Θ (subst_args Θ ρ) = @ρ := by
   induction Θ with
   | nil => funext a v; cases v
@@ -160,7 +160,7 @@ noncomputable def align {T : Theory (sig_m d)} {Δ : List sort_m} (q : OpenFormu
     (p : Checked T Δ) : Option (HilbertDerivation T Δ q) :=
   if e : fm_code C p.1 = fm_code C q then some (p.2.castFormula (fm_inj C e)) else none
 
-@[simp] private theorem align_same {T : Theory (sig_m d)} {Δ : List sort_m}
+@[simp] private theoremₛ align_same {T : Theory (sig_m d)} {Δ : List sort_m}
     {p : OpenFormula (sig_m d) Δ} (h : HilbertDerivation T Δ p) : align C p ⟨p,h⟩ = some h := by
   simp [align]
 
@@ -201,7 +201,7 @@ private noncomputable def receives_d {T : Theory (sig_m d)} (ax : Axioms T) {Δ 
     (p : OpenFormula (sig_m d) Δ) (c : Nat) : Prop :=
   ∀ k, c < k → ∃ h, proof_read C ax Δ k c = some ⟨p,h⟩
 
-private theorem proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : ax.Covers) :
+private theoremₛ proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : ax.Covers) :
     ∀ {Δ : List sort_m} {p : OpenFormula (sig_m d) Δ}, HilbertDerivation T Δ p → ∃ c, receives_d C ax p c
   | _,_,.logical_axiom h => by
     refine ⟨node_l 0 (logical_code C h),fun k hk => ?_⟩
@@ -272,7 +272,7 @@ noncomputable def refute (T : Theory (sig_m d)) (ax : Axioms T) (n : Nat) : Bool
   ((proof_read C ax [] (n+1) n).map (fun p => decide
     (fm_code C p.1 = fm_code C (.falsum : Sentence (sig_m d))))).getD false
 
-theorem refute_sound {T : Theory (sig_m d)} (ax : Axioms T) {n : Nat} (e : refute C T ax n = true) :
+theoremₛ refute_sound {T} (ax : Axioms T) {n} (e : refute C T ax n = true) :
     Derives T [] (.falsum : Sentence (sig_m d)) := by
   cases h : proof_read C ax [] (n+1) n with
   | none => simp [refute,h] at e
@@ -281,7 +281,7 @@ theorem refute_sound {T : Theory (sig_m d)} (ax : Axioms T) {n : Nat} (e : refut
     exact Derives.of_provable ⟨p.2.castFormula (fm_inj C ep)⟩
 
 /-- 每个内在反证都能被某个自然数证书发现。 -/
-theorem refute_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : ax.Covers)
+theoremₛ refute_complete .. (ha)
     (h : Derives T [] (.falsum : Sentence (sig_m d))) : ∃ n, refute C T ax n = true := by
   rcases h with ⟨p⟩
   change HilbertDerivation T [] (.falsum : Sentence (sig_m d)) at p

@@ -35,7 +35,7 @@ private noncomputable def cantorNormalFormBelowUniqueness (𝒞 : OrderedPairCon
       .conj (Formula.extensionalEq (.bound 5) (.bound 1)) (Formula.extensionalEq (.bound 4) Term.newest)
 end UnarySchema
 namespace Formula
-private theorem satisfies_cantorNormalFormExistence_iff
+private theoremₛ satisfies_cantorNormalFormExistence_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (α : ℳ.Domain) :
     (UnarySchema.cantorNormalFormExistence 𝒞).denote env α ↔
@@ -48,9 +48,8 @@ private theorem satisfies_cantorNormalFormExistence_iff
     satisfies_isCantorNormalForm_iff 𝕀 hExt,
     Term.eval_newest]
   rfl
-private theorem satisfies_ordinalExponentiationStrictUpperBound_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (candidate : ℳ.Domain) :
+private theoremₛ satisfies_ordinalExponentiationStrictUpperBound_iff
+    .. (𝕀 hExt) (env : Env ℳ 2) (candidate : ℳ.Domain) :
     (UnarySchema.ordinalExponentiationStrictUpperBound
           𝒞).denote env candidate ↔
       ∃ power,
@@ -63,9 +62,8 @@ private theorem satisfies_ordinalExponentiationStrictUpperBound_iff
     satisfies_isOrdinalExponentiation_iff 𝕀 hExt,
     Term.eval_newest]
   rfl
-private theorem satisfies_cantorNormalFormBelowUniqueness_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (α : ℳ.Domain) :
+private theoremₛ satisfies_cantorNormalFormBelowUniqueness_iff
+    .. (𝕀 hExt env α) :
     (UnarySchema.cantorNormalFormBelowUniqueness
           𝒞).denote env α ↔
       ∀ bound
@@ -90,7 +88,7 @@ end Project
 end Definitional
 namespace ZF
 /-- 零序数具有空项列的内部 Cantor 正规形。 -/
-theorem exists_cantorNormalForm_of_empty
+theoremₛ exists_cantorNormalForm_of_empty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ω zero : ℳ.Domain} (hω : ℳ.IsOmega ω) (hZero : ∀ value, ¬ ℳ.mem value zero) :
@@ -145,10 +143,10 @@ theorem exists_cantorNormalForm_of_empty
 每个非零序数恰好落在相邻两个 `ω` 幂之间。
 这里先构造一个首指数；其唯一性将在正规形唯一性证明中由幂值严格单调性直接推出。
 -/
-theorem ordinalExponentiation_exists_leadingExponent
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsOrdinal α) (hαNonempty : ∃ value, ℳ.mem value α) :
+theoremₛ ordinalExponentiation_exists_leadingExponent
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α} (hω) (hα : ℳ.IsOrdinal α) (hαNonempty : ∃ value, ℳ.mem value α) :
     ∃ exponent successor power successorPower,
       ℳ.IsOrdinal exponent ∧
         ℳ.SuccessorOf successor exponent ∧
@@ -160,14 +158,11 @@ theorem ordinalExponentiation_exists_leadingExponent
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
   rcases hω.exists_ordinalOne_mem with
     ⟨one, hOne, hOneOmega⟩
-  rcases KP.exists_successor (ZF.modelsKP hZF) α with
-    ⟨ordinalSuccessor, hαSuccessor⟩
+  obtainₛ ordinalSuccessor, hαSuccessor := ⟪succₛ(α)⟫
   have hαSuccessorOrdinal :=
     KP.successor_isOrdinal (ZF.modelsKP hZF)
       hα hαSuccessor
-  rcases KP.exists_successor (ZF.modelsKP hZF)
-      ordinalSuccessor with
-    ⟨candidateBound, hCandidateBound⟩
+  obtainₛ candidateBound, hCandidateBound := ⟪succₛ(ordinalSuccessor)⟫
   have hCandidateBoundOrdinal :=
     KP.successor_isOrdinal (ZF.modelsKP hZF)
       hαSuccessorOrdinal hCandidateBound
@@ -186,32 +181,9 @@ theorem ordinalExponentiation_exists_leadingExponent
     · exact (ordinalExponentiation_isOrdinal hZF 𝕀
           hωOrdinal hαSuccessorOrdinal hUpperPower).transitive
           ordinalSuccessor hMember α hαOrdinalSuccessor
-  let env : Env ℳ 2 := {
-    bound := fun
-      | 0 => ω
-      | 1 => α
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (Definitional.Project.UnarySchema.ordinalExponentiationStrictUpperBound 𝒞)
-      env candidateBound with
-    ⟨candidates, hCandidates⟩
-  have hCandidatesSemantic :
-      ∀ candidate,
-        ℳ.mem candidate candidates ↔
-          ℳ.mem candidate candidateBound ∧
-            ∃ power,
-              ℳ.IsOrdinalExponentiation 𝕀
-                  power ω candidate ∧
-                ℳ.mem α power := by
-    intro candidate
-    rw [hCandidates candidate]
-    constructor
-    · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, by
-        balance [Iff.mp, Definitional.Project.Formula.satisfies_ordinalExponentiationStrictUpperBound_iff, hZF.1]⟩
-    · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, by
-        balance [Iff.mpr, Definitional.Project.Formula.satisfies_ordinalExponentiationStrictUpperBound_iff, hZF.1]⟩
+  obtainₛ candidates, hCandidatesSemantic := ⟪candidate ∈ candidateBound |
+    ∃ power, Definitional.Project.Formula.satisfies_isOrdinalExponentiation_iff(power,
+      ω, candidate) ∧ α ∈ power⟫ using 𝕀
   have hCandidatesSubset :
       ℳ.MemberSubset candidates candidateBound := by
     intro candidate hCandidate
@@ -308,13 +280,10 @@ theorem ordinalExponentiation_exists_leadingExponent
       exact False.elim <|
         hLeastOrdinal.wellOrder.linear.irrefl least hSelf hSelf
 /-- 同一非零序数的相邻 `ω` 幂区间具有唯一指数。 -/
-theorem ordinalExponentiation_leadingExponent_unique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α
-      firstExponent firstSuccessor firstPower firstSuccessorPower
-      secondExponent secondSuccessor secondPower
-      secondSuccessorPower : ℳ.Domain} (hω : ℳ.IsOmega ω) (hFirstExponent : ℳ.IsOrdinal firstExponent) (hFirstSuccessor :
+theoremₛ ordinalExponentiation_leadingExponent_unique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α firstExponent firstSuccessor firstPower firstSuccessorPower secondExponent secondSuccessor secondPower secondSuccessorPower} (hω) (hFirstExponent : ℳ.IsOrdinal firstExponent) (hFirstSuccessor :
       ℳ.SuccessorOf firstSuccessor firstExponent) (hFirstPower :
       ℳ.IsOrdinalExponentiation 𝕀
         firstPower ω firstExponent) (hFirstSuccessorPower :
@@ -467,11 +436,10 @@ theorem ordinalExponentiation_leadingExponent_unique
 上界 `α < ω^(exponent+1)` 排除商达到 `ω`，下界
 `ω^exponent ≤ α` 排除零商。
 -/
-theorem ordinalDivision_omegaPower_quotient_mem_omega
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α exponent successor power successorPower
-      quotient remainder : ℳ.Domain} (hω : ℳ.IsOmega ω) (hExponent : ℳ.IsOrdinal exponent) (hSuccessor : ℳ.SuccessorOf successor exponent) (hPower :
+theoremₛ ordinalDivision_omegaPower_quotient_mem_omega
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α exponent successor power successorPower quotient remainder} (hω) (hExponent : ℳ.IsOrdinal exponent) (hSuccessor : ℳ.SuccessorOf successor exponent) (hPower :
       ℳ.IsOrdinalExponentiation 𝕀 power ω exponent) (hSuccessorPower :
       ℳ.IsOrdinalExponentiation 𝕀
         successorPower ω successor) (hPowerLeOrdinal : power = α ∨ ℳ.mem power α) (hαSuccessorPower : ℳ.mem α successorPower) (hDivision :
@@ -562,7 +530,7 @@ theorem ordinalDivision_omegaPower_quotient_mem_omega
     · balance [hPowerOrdinal.wellOrder.linear.irrefl, hPowerOrdinal.transitive]
   exact ⟨hQuotientOmega, hQuotientNonempty⟩
 /-- 表示非零序数的有界 Cantor 正规形具有非零长度。 -/
-theorem cantorNormalFormBelow_length_nonempty
+theoremₛ cantorNormalFormBelow_length_nonempty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -587,8 +555,8 @@ theorem cantorNormalFormBelow_length_nonempty
   rcases hαNonempty with ⟨member, hMember⟩
   balance [hZero]
 /-- 非零序数的普通 Cantor 正规形具有非零长度。 -/
-theorem cantorNormalForm_length_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ cantorNormalForm_length_nonempty
+    {ℳ : Structure.{u}} (hZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω α length exponents coefficients values : ℳ.Domain} (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
@@ -600,10 +568,10 @@ theorem cantorNormalForm_length_nonempty
 返回的 `previous` 是去掉最高次项后的余项，`coefficient` 是非零自然数，并且最高
 指数给出相邻幂区间 `power ≤ α < successorPower`。
 -/
-theorem cantorNormalFormBelow_exists_leadingTerm_of_length_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω bound α length exponents coefficients values : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLengthNonempty : ∃ index, ℳ.mem index length) (hForm :
+theoremₛ cantorNormalFormBelow_exists_leadingTerm_of_length_nonempty
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω bound α length exponents coefficients values} (hω) (hLengthNonempty : ∃ index, ℳ.mem index length) (hForm :
       ℳ.IsCantorNormalFormBelow 𝕀
         ω bound α length exponents coefficients values) :
     ∃ previousLength exponent coefficient previous
@@ -674,8 +642,7 @@ theorem cantorNormalFormBelow_exists_leadingTerm_of_length_nonempty
         α power coefficient previous :=
     ⟨hCoefficientOrdinal, hPreviousPower,
       monomial, hMonomial, hOutput⟩
-  rcases KP.exists_successor (ZF.modelsKP hZF) exponent with
-    ⟨successor, hSuccessor⟩
+  obtainₛ successor, hSuccessor := ⟪succₛ(exponent)⟫
   have hSuccessorOrdinal :=
     KP.successor_isOrdinal (ZF.modelsKP hZF)
       hExponentOrdinal hSuccessor
@@ -713,10 +680,10 @@ theorem cantorNormalFormBelow_exists_leadingTerm_of_length_nonempty
       hSuccessor, hSuccessorPower, hPowerLeOutput,
       hαSuccessorPower⟩
 /-- 从表示非零序数的有界 Cantor 正规形读出最高次项。 -/
-theorem cantorNormalFormBelow_exists_leadingTerm
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω bound α length exponents coefficients values : ℳ.Domain} (hω : ℳ.IsOmega ω) (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
+theoremₛ cantorNormalFormBelow_exists_leadingTerm
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω bound α length exponents coefficients values} (hω) (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
       ℳ.IsCantorNormalFormBelow 𝕀
         ω bound α length exponents coefficients values) :
     ∃ previousLength exponent coefficient previous
@@ -742,10 +709,10 @@ theorem cantorNormalFormBelow_exists_leadingTerm
   balance [cantorNormalFormBelow_exists_leadingTerm_of_length_nonempty,
     cantorNormalFormBelow_length_nonempty]
 /-- 从非零序数的普通 Cantor 正规形读出最高次项。 -/
-theorem cantorNormalForm_exists_leadingTerm
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α length exponents coefficients values : ℳ.Domain} (hω : ℳ.IsOmega ω) (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
+theoremₛ cantorNormalForm_exists_leadingTerm
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α length exponents coefficients values} (hω) (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
       ℳ.IsCantorNormalForm 𝕀
         ω α length exponents coefficients values) :
     ∃ previousLength exponent coefficient previous
@@ -771,10 +738,10 @@ theorem cantorNormalForm_exists_leadingTerm
 /--
 去掉有界 Cantor 正规形的最高次项后，函数图限制给出同一环境上界下的余项正规形。
 -/
-theorem cantorNormalFormBelow_exists_prefix
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω bound α length exponents coefficients values : ℳ.Domain} (hω : ℳ.IsOmega ω) (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
+theoremₛ cantorNormalFormBelow_exists_prefix
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω bound α length exponents coefficients values} (hω) (hαNonempty : ∃ member, ℳ.mem member α) (hForm :
       ℳ.IsCantorNormalFormBelow 𝕀
         ω bound α length exponents coefficients values) :
     ∃ previousLength exponent coefficient previous
@@ -828,15 +795,9 @@ theorem cantorNormalFormBelow_exists_prefix
     hLengthOrdinal.mem hPreviousLengthLength
   have hLengthValueLength :
       ℳ.mem length valueLength := (hValueLengthSuccessor length).mpr (Or.inr fun _ => Iff.rfl)
-  rcases exists_restriction hZF 𝕀
-      exponents previousLength with
-    ⟨previousExponents, hPreviousExponentsRestriction⟩
-  rcases exists_restriction hZF 𝕀
-      coefficients previousLength with
-    ⟨previousCoefficients, hPreviousCoefficientsRestriction⟩
-  rcases exists_restriction hZF 𝕀
-      values length with
-    ⟨previousValues, hPreviousValuesRestriction⟩
+  obtainₛ previousExponents, hPreviousExponentsRestriction := ⟪exponents ↾ previousLength⟫ using 𝕀
+  obtainₛ previousCoefficients, hPreviousCoefficientsRestriction := ⟪coefficients ↾ previousLength⟫ using 𝕀
+  obtainₛ previousValues, hPreviousValuesRestriction := ⟪values ↾ length⟫ using 𝕀
   have hPreviousExponentsSequence :
       ℳ.IsSequenceOfLength 𝕀
         previousExponents previousLength :=
@@ -1002,10 +963,10 @@ theorem cantorNormalFormBelow_exists_prefix
       hPreviousValuesRestriction,
       hPreviousForm⟩
 /-- 有界 Cantor 正规形若表示空序数，则其长度为空。 -/
-theorem cantorNormalFormBelow_length_empty_of_ordinal_empty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω bound α length exponents coefficients values : ℳ.Domain} (hω : ℳ.IsOmega ω) (hαEmpty : ∀ member, ¬ ℳ.mem member α) (hForm :
+theoremₛ cantorNormalFormBelow_length_empty_of_ordinal_empty
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω bound α length exponents coefficients values} (hω) (hαEmpty : ∀ member, ¬ ℳ.mem member α) (hForm :
       ℳ.IsCantorNormalFormBelow 𝕀
         ω bound α length exponents coefficients values) :
     ∀ index, ¬ ℳ.mem index length := by
@@ -1027,13 +988,10 @@ theorem cantorNormalFormBelow_length_empty_of_ordinal_empty
     exact hαEmpty member (by simpa [hEqual] using hMember)
   · balance [hαEmpty]
 /-- 同一空序数的两个有界 Cantor 正规形完全相等。 -/
-theorem cantorNormalFormBelow_unique_of_ordinal_empty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω bound α
-      firstLength firstExponents firstCoefficients firstValues
-      secondLength secondExponents secondCoefficients secondValues :
-        ℳ.Domain} (hω : ℳ.IsOmega ω) (hαEmpty : ∀ member, ¬ ℳ.mem member α) (hFirst :
+theoremₛ cantorNormalFormBelow_unique_of_ordinal_empty
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω bound α firstLength firstExponents firstCoefficients firstValues secondLength secondExponents secondCoefficients secondValues} (hω hαEmpty) (hFirst :
       ℳ.IsCantorNormalFormBelow 𝕀
         ω bound α firstLength
         firstExponents firstCoefficients firstValues) (hSecond :
@@ -1122,18 +1080,12 @@ theorem cantorNormalFormBelow_unique_of_ordinal_empty
     · balance [transfer]
   exact ⟨rfl, hExponentsEq, hCoefficientsEq, hValuesEq⟩
 /-- 将新的最高次单项式追加到余项的对象层正规形。 -/
-theorem exists_cantorNormalForm_of_remainder
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α remainder length exponents coefficients values
-      exponent successor power successorPower quotient : ℳ.Domain} (hω : ℳ.IsOmega ω) (hRemainderForm :
+theoremₛ exists_cantorNormalForm_of_remainder
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α remainder length exponents coefficients values exponent successor power successorPower quotient} (hω) (hRemainderForm :
       ℳ.IsCantorNormalForm 𝕀
-        ω remainder length exponents coefficients values) (hExponent : ℳ.IsOrdinal exponent) (hSuccessor : ℳ.SuccessorOf successor exponent) (hPower :
-      ℳ.IsOrdinalExponentiation 𝕀 power ω exponent) (hSuccessorPower :
-      ℳ.IsOrdinalExponentiation 𝕀
-        successorPower ω successor) (hPowerLeOrdinal : power = α ∨ ℳ.mem power α) (hαSuccessorPower : ℳ.mem α successorPower) (hDivision :
-      ℳ.IsOrdinalDivision 𝕀
-        α power quotient remainder) :
+        ω remainder length exponents coefficients values) (hExponent hSuccessor hPower hSuccessorPower hPowerLeOrdinal) (hαSuccessorPower hDivision) :
     ∃ newLength newExponents newCoefficients newValues,
       ℳ.IsCantorNormalForm 𝕀
         ω α newLength
@@ -1393,28 +1345,21 @@ theorem exists_cantorNormalForm_of_remainder
       newValueLength, hNewValueLengthSuccessor,
       hNewValuesOrdinal, hNewInitial, hNewFinal, hNewSteps⟩
 /-- 每个序数都有一个对象层有限 Cantor 正规形。 -/
-theorem cantorNormalForm_exists
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsOrdinal α) :
+theoremₛ cantorNormalForm_exists
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α} (hω hα) :
     ∃ length exponents coefficients values,
       ℳ.IsCantorNormalForm 𝕀
         ω α length exponents coefficients values := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => ω
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∃ length exponents coefficients values,
       ℳ.IsCantorNormalForm 𝕀
         ω current length exponents coefficients values
   apply hα.induction property
-  · rcases separation_exists_d hZF (Definitional.Project.UnarySchema.cantorNormalFormExistence 𝒞).neg
-        env α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
-    exact and_congr_right fun _ => not_congr (Definitional.Project.Formula.satisfies_cantorNormalFormExistence_iff 𝕀 hZF.1 env current)
+  · obtainₛ D, hD := ⟪x ∈ α |
+      ¬ ∃ n e c v, Definitional.Project.Formula.satisfies_isCantorNormalForm_iff(ω, x, n, e, c, v)⟫ using 𝕀
+    exact ⟨D, hD⟩
   · intro current hCurrent hPrevious
     by_cases hCurrentEmpty : ∀ value, ¬ ℳ.mem value current
     · balance [exists_cantorNormalForm_of_empty]
@@ -1455,28 +1400,15 @@ theorem cantorNormalForm_exists
           hRemainderForm⟩
       balance [exists_cantorNormalForm_of_remainder]
 /-- 同一序数的两套同上界 Cantor 正规形完全相等。 -/
-theorem cantorNormalFormBelow_unique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsOrdinal α)
-    {bound
-      firstLength firstExponents firstCoefficients firstValues
-      secondLength secondExponents secondCoefficients secondValues :
-        ℳ.Domain} (hFirst :
-      ℳ.IsCantorNormalFormBelow 𝕀
-        ω bound α firstLength
-        firstExponents firstCoefficients firstValues) (hSecond :
-      ℳ.IsCantorNormalFormBelow 𝕀
-        ω bound α secondLength
-        secondExponents secondCoefficients secondValues) :
+theoremₛ cantorNormalFormBelow_unique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α} (hω hα)
+    {bound firstLength firstExponents firstCoefficients firstValues secondLength secondExponents secondCoefficients secondValues} (hFirst hSecond) :
     firstLength = secondLength ∧
       firstExponents = secondExponents ∧
       firstCoefficients = secondCoefficients ∧
       firstValues = secondValues := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => ω
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ∀ bound
         firstLength firstExponents firstCoefficients firstValues
@@ -1492,12 +1424,12 @@ theorem cantorNormalFormBelow_unique
           firstValues = secondValues
   have hProperty : property α := by
     apply hα.induction property
-    · rcases separation_exists_d hZF (Definitional.Project.UnarySchema.cantorNormalFormBelowUniqueness
-            𝒞).neg env α with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
-      exact and_congr_right fun _ => not_congr (Definitional.Project.Formula.satisfies_cantorNormalFormBelowUniqueness_iff 𝕀 hZF.1 env current)
+    · obtainₛ D, hD := ⟪x ∈ α |
+        ¬ ∀ b n e c v m f d w,
+          (Definitional.Project.Formula.satisfies_isCantorNormalFormBelow_iff(ω, b, x, n, e, c, v) ∧
+            Definitional.Project.Formula.satisfies_isCantorNormalFormBelow_iff(ω, b, x, m, f, d, w)) →
+          n = m ∧ e = f ∧ c = d ∧ v = w⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro current hCurrent hPrevious
       intro currentBound
           firstLength firstExponents firstCoefficients firstValues
@@ -1643,13 +1575,11 @@ theorem cantorNormalFormBelow_unique
       secondLength secondExponents secondCoefficients secondValues
       ⟨hFirst, hSecond⟩
 /-- 同一序数的两套普通 Cantor 正规形完全相等。 -/
-theorem cantorNormalForm_unique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsOrdinal α)
-    {firstLength firstExponents firstCoefficients firstValues
-      secondLength secondExponents secondCoefficients secondValues :
-        ℳ.Domain} (hFirst :
+theoremₛ cantorNormalForm_unique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α} (hω hα)
+    {firstLength firstExponents firstCoefficients firstValues secondLength secondExponents secondCoefficients secondValues} (hFirst :
       ℳ.IsCantorNormalForm 𝕀
         ω α firstLength
         firstExponents firstCoefficients firstValues) (hSecond :
@@ -1663,7 +1593,7 @@ theorem cantorNormalForm_unique
   cantorNormalFormBelow_unique
     hZF 𝕀 hω hα hFirst hSecond
 /-- 有界 Cantor 正规形中的每个系数都非空。 -/
-theorem cantorNormalFormBelow_coefficient_nonempty
+theoremₛ cantorNormalFormBelow_coefficient_nonempty
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -1689,10 +1619,10 @@ theorem cantorNormalFormBelow_coefficient_nonempty
   exact (hSteps index hIndex exponent coefficient previous
       hExponent hCoefficient hPrevious).1
 /-- 每个序数都具有唯一的对象层有限 Cantor 正规形。 -/
-theorem cantorNormalForm_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsOrdinal α) :
+theoremₛ cantorNormalForm_existsUnique
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α} (hω hα) :
     ∃ length exponents coefficients values,
       ℳ.IsCantorNormalForm 𝕀
           ω α length exponents coefficients values ∧
@@ -1717,10 +1647,10 @@ theorem cantorNormalForm_existsUnique
 内部指数序列按低到高严格递增，因此反向读取即文献中的严格降序；每个系数都属于
 `ω` 且非零。
 -/
-theorem cantorNormalForm_existsUnique_of_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsOrdinal α) (hαNonempty : ∃ member, ℳ.mem member α) :
+theoremₛ cantorNormalForm_existsUnique_of_nonempty
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω α} (hω hα) (hαNonempty : ∃ member, ℳ.mem member α) :
     ∃ length exponents coefficients values,
       ℳ.IsCantorNormalForm 𝕀
           ω α length exponents coefficients values ∧ (∃ index, ℳ.mem index length) ∧ (∀ index, ℳ.mem index length →

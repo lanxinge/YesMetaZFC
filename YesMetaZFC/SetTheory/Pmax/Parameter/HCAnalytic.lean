@@ -31,7 +31,7 @@ private noncomputable def kh_an_agree_m : Kh_form_m 5 :=
 noncomputable def kh_analytic_m : Kh_form_m 4 :=
   .existsE (.conj (Kh_form_m.of_formula_l kh_an_tree_m (by decide)) kh_an_agree_m)
 
-private theorem kh_an_branch_delta_l : kh_an_branch_m.IsDelta0 :=
+private theoremₛ kh_an_branch_delta_l : kh_an_branch_m.IsDelta0 :=
   .conj (kq_pair_word_delta_l ..) (.forallMem _ (.imp (.atom ..) (.mem ..)))
 
 variable (CM : M.Models ZFC)
@@ -41,7 +41,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 原解析正规形中的树、两份实参数和配对实数都在实际 HC 中。
     解释该句只用全体实数、实际有限词及配对表。 -/
-theorem kh_analytic_truth_l {ω Ω F L J B A : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kh_analytic_truth_l {ω Ω F L J B A} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (ba : Baire_d I ω B) (words : Fseq_space_d I ω ω F)
     (count : M.CardinalLessOrEqual I F ω) (prod : M.IsCartesianProduct I L ω ω)
     (digits : Npair_d I ω J) (sub : M.MemberSubset A B) :
@@ -49,10 +49,10 @@ theorem kh_analytic_truth_l {ω Ω F L J B A : M.Domain} (hw : M.IsOmega ω)
     (∀ i, Kh_counted_d ω (v i)) ∧
       (Kh_truth_d A (Kh_counted_d ω) kh_analytic_m v ↔ An_d I ω F B J A) := by
   classical
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have ow := hw.isOrdinal K
   have wΩ := (hΩ.2 ω ow).mpr ⟨id,ii.1⟩
-  obtain_dep ⟨j,jj⟩ := ZF.exists_inclusionInjection Z I (hΩ.1.transitive.memberSubset wΩ)
+  obtainₛ j, jj := ⟪ω ↪ Ω⟫ using I via (hΩ.1.transitive.memberSubset wΩ)
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨hΩ.isCardinal Z I,⟨j,jj⟩⟩
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)

@@ -30,7 +30,7 @@ noncomputable abbrev Bq_image_m (ω B κ T L K : M.Domain) :=
   {q : Wt_carrier_l I (T := T) K (bp_seed_l (B := B) (κ := κ)) // Bq_image_d I (ω := ω) (L := L) K q}
 
 /-- 空序数支撑也有实际标准项：编译零元假公式，其弱 Skolem 值为指定默认点。 -/
-theorem bq_term_nonempty_l (hZF : M.Models ZF) {ω c X u C S T Dw K B κ L : M.Domain}
+theoremₛ bq_term_nonempty_l (hZF : M.Models ZF) {ω c X u C S T Dw K B κ L}
     (hω : M.IsOmega ω) (hK : Wsk_d I ω c X u C S T Dw K) : Nonempty (Bq_term_m I ω B κ T L) := by
   obtain_dep ⟨l, _, _⟩ := st_label_exists_l I hZF hω hK (.falsum : Formula 0 (0+1)) True.intro
   refine ⟨⟨.app l 0 Fin.elim0, ?_⟩⟩
@@ -56,20 +56,20 @@ variable {ω κ c X R B u H J D Cw Sw T Dw K Cf Q S P Tf A Ff L : M.Domain}
   (sub : M.MemberSubset L H)
 
 include hκX hBX in
-private theorem bq_seed_bound_l (g : {x // M.mem x B} ⊕ {x // M.mem x κ}) : M.mem (bp_seed_l g) X := by
+private theoremₛ bq_seed_bound_l (g : {x // M.mem x B} ⊕ {x // M.mem x κ}) : M.mem (bp_seed_l g) X := by
   cases g with
   | inl b => exact hBX b.val b.property
   | inr a => exact hκX a.val a.property
 
 include hω hκX hBX hK in
-private theorem bq_total_l (t : Bq_term_m I ω B κ T L) :
+private theoremₛ bq_total_l (t : Bq_term_m I ω B κ T L) :
     ∃ x, M.mem x X ∧ Wt_eval_d I K bp_seed_l (St_realize_m I t.val) x := by
   balance [wt_eval_total_l, ZF.modelsKP, bq_seed_bound_l]
 
 include hω hκ hM hκX hBX hK ext family blueprint ind sub
 
 /-- 原蓝图等号与既有真实项商的类相等一致；此处只证明，不重定义原子。 -/
-theorem bq_class_eq_l (s t : Bq_term_m I ω B κ T L) :
+theoremₛ bq_class_eq_l (s t : Bq_term_m I ω B κ T L) :
     Bp_atom_d I ω B κ T D false s.val t.val ↔ bq_term_class_l I K s = bq_term_class_l I K t := by
   obtain_dep ⟨x, _, hx⟩ := bq_total_l hZF hω hκX hBX hK s
   obtain_dep ⟨y, _, hy⟩ := bq_total_l hZF hω hκX hBX hK t
@@ -94,7 +94,7 @@ noncomputable def bq_realize_l : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext fam
   Quotient.lift (bq_term_class_l I K)
     (fun s t h => (bq_class_eq_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub s t).mp h)
 
-theorem bq_realize_injective_l : Function.Injective
+theoremₛ bq_realize_injective_l : Function.Injective
     (bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) := by
   intro q r
   induction q using Quotient.inductionOn with
@@ -111,7 +111,7 @@ noncomputable def bq_image_l (q : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext fa
     induction q using Quotient.inductionOn with
     | h t => exact ⟨t, rfl⟩⟩
 
-theorem bq_image_bijective_l : Function.Injective
+theoremₛ bq_image_bijective_l : Function.Injective
     (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) ∧ Function.Surjective
     (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) := by
   constructor
@@ -121,7 +121,7 @@ theorem bq_image_bijective_l : Function.Injective
     exact ⟨Quotient.mk _ t, Subtype.ext ht⟩
 
 /-- 原蓝图成员原子与两个实际类的原关系一致。 -/
-theorem bq_class_mem_l (s t : Bq_term_m I ω B κ T L) :
+theoremₛ bq_class_mem_l (s t) :
     Bp_atom_d I ω B κ T D true s.val t.val ↔ ∃ x y,
       Wt_value_d I K bp_seed_l (bq_term_class_l I K s) x ∧
       Wt_value_d I K bp_seed_l (bq_term_class_l I K t) y ∧ M.PairMember I x y R := by
@@ -135,7 +135,7 @@ theorem bq_class_mem_l (s t : Bq_term_m I ω B κ T L) :
   have ey := wt_eval_unique_l I hZF.1 hK.graph.1 bp_seed_l (St_realize_m I t.val) hb hy
   exact ex ▸ ey ▸ hab
 
-theorem bq_mem_congr_l (s t s' t' : Bq_term_m I ω B κ T L)
+theoremₛ bq_mem_congr_l (s t s' t' : Bq_term_m I ω B κ T L)
     (hs : Bp_atom_d I ω B κ T D false s.val s'.val)
     (ht : Bp_atom_d I ω B κ T D false t.val t'.val) :
     Bp_atom_d I ω B κ T D true s.val t.val ↔ Bp_atom_d I ω B κ T D true s'.val t'.val := by
@@ -149,7 +149,7 @@ noncomputable def bq_member_d (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext
     (fun s t s' t' hs ht => propext
       (bq_mem_congr_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub s t s' t' hs ht))
 
-theorem bq_member_value_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) :
+theoremₛ bq_member_value_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) :
     bq_member_d hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q r ↔ ∃ x y,
       Wt_value_d I K bp_seed_l (bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q) x ∧
       Wt_value_d I K bp_seed_l (bq_realize_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub r) y ∧
@@ -174,7 +174,7 @@ noncomputable def bq_image_structure_l : Structure.{u} where
   mem q r := ∃ x y, Wt_value_d I K bp_seed_l q.val x ∧ Wt_value_d I K bp_seed_l r.val y ∧
     M.PairMember I x y R
 
-theorem bq_image_member_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub) :
+theoremₛ bq_image_member_l (q r) :
     (bq_structure_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub).mem q r ↔
       (bq_image_structure_l hZF hω hK (R := R) (B := B) (κ := κ) (L := L)).mem
         (bq_image_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub q)
@@ -182,7 +182,7 @@ theorem bq_image_member_l (q r : Bq_carrier_l hZF hω hκ hM hκX hBX hK ext fam
   balance [bq_member_value_l]
 
 /-- 实际源关系的外部良基性同时传给蓝图商和其精确标准项像。 -/
-theorem bq_external_wf_l
+theoremₛ bq_external_wf_l
     (hw : _root_.WellFounded (fun a b : {x : M.Domain // M.mem x X} => M.PairMember I a.val b.val R)) :
     _root_.WellFounded (bq_structure_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub).mem ∧
       _root_.WellFounded (bq_image_structure_l hZF hω hK (R := R) (B := B) (κ := κ) (L := L)).mem := by

@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在传递 KP 源内分离，返回的集合按背景成员关系逐点读取。 -/
-theorem il_delta_separate_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ il_delta_separate_l {c X R A} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) {n}
     (φ : Delta0UnarySchema n) (ρ : Env M n) (params : ∀ i, M.mem (ρ.bound i) X) (aX : M.mem A X) :
     ∃ B, M.mem B X ∧ ∀ x, M.mem x B ↔ M.mem x A ∧ φ.toUnarySchema.denote ρ x := by
@@ -32,9 +32,8 @@ theorem il_delta_separate_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.
     exact (mem y B).mp ((sep y).mpr ⟨(mem y a).mpr h,(read y).mpr v⟩)
 
 /-- 在传递 KP 源内对实际存在的有界见证作一次收集。 -/
-theorem il_delta_collect_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) {n}
-    (φ : Delta0BinarySchema n) (ρ : Env M n) (params : ∀ i, M.mem (ρ.bound i) X) (aX : M.mem A X)
+theoremₛ il_delta_collect_l .. (src tr kp)
+    (φ : Delta0BinarySchema n) (ρ params aX)
     (total : ∀ x, M.mem x A → ∃ y, M.mem y X ∧ φ.toBinarySchema.denote ρ x y) :
     ∃ B, M.mem B X ∧ ∀ x, M.mem x A → ∃ y, M.mem y B ∧ φ.toBinarySchema.denote ρ x y := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -54,8 +53,8 @@ theorem il_delta_collect_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.T
   exact ⟨y.val,(mem y B).mp hy,(read x₀ y).mp h⟩
 
 /-- 源的任一实际 rudimentary 运算可在 KP 中先构造，再用 Δ₀ 绝对性读回。 -/
-theorem il_rudimentary_of_kp_l (K : M.Models KP) {c X R : M.Domain}
-    (src : Smem_d (kp_pair_l K) c X R) (tr : M.TransitiveSet X)
+theoremₛ il_rudimentary_of_kp_l (K : M.Models KP) {c X R}
+    (src : Smem_d (kp_pair_l K) c X R) (tr)
     (kp : (smdl_structure_l (kp_pair_l K) (R := R) src.1.2.1).Models KP) : Rd_closed_d X := by
   intro k a b c ha hb hc d hd
   let J := kp_pair_l K
@@ -74,8 +73,7 @@ theorem il_rudimentary_of_kp_l (K : M.Models KP) {c X R : M.Domain}
       ((rd_graph_sat_l kp ρ k a' b' c' p').mpr hp))
   exact (K.1.eq_of_same_members p.val d (fun x => (h x).trans (hd x).symm)) ▸ p.property
 
-theorem il_kp_rudimentary_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) : Rd_closed_d X := by
+theoremₛ il_kp_rudimentary_l .. (src tr kp) : Rd_closed_d X := by
   balance [il_rudimentary_of_kp_l]
 
 end YesMetaZFC.SetTheory.Pmax

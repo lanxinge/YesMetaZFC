@@ -12,7 +12,7 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-private theorem dj_positive_union_l {D X U V : M.Domain} (h : Dj_stage_d D X U) (hV : M.mem V U) :
+private theoremₛ dj_positive_union_l {D X U V} (h : Dj_stage_d D X U) (hV : M.mem V U) :
     Rd_fun_d .union V V V D := by
   intro i
   constructor
@@ -25,8 +25,8 @@ private theorem dj_positive_union_l {D X U V : M.Domain} (h : Dj_stage_d D X U) 
     balance [h.ordinal.transitive, h.ultra.base.bounds]
 
 /-- 延拓图取到目标单测度的临界序数，源谓词以其原像为顶集。 -/
-theorem Dj_stage_d.pullback_critical_l (Z : M.Models ZF)
-    {D C U c A R Y B b e S j : M.Domain}
+theoremₛ Dj_stage_d.pullback_critical_l (Z : M.Models ZF)
+    {D C U c A R Y B b e S j}
     (h : Dj_stage_d D C U) (sc : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) C U c A R)
     (ob : M.IsOrdinal b) (hy : Ja_value_d B b Y)
     (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y B S)
@@ -63,7 +63,7 @@ theorem Dj_stage_d.pullback_critical_l (Z : M.Models ZF)
     (h.ultra.base.bounds x' (sc.1.1 _ ((g.pred_l k sy sc.2 xx).mp hx)).2)
 
 /-- 带测度标记的有界见证沿 Σ₁ 图反射。 -/
-private theorem dj_marked_exists_l (k : M.Models KP) {X A c R Y B d S j : M.Domain}
+private theoremₛ dj_marked_exists_l (k : M.Models KP) {X A c R Y B d S j}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s1map_d (kp_pair_l k) c R d S j sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) {n}
@@ -101,12 +101,9 @@ private set_predicate Dj_regr_d / dj_regr_m (A T f) in M using e :=
   ⟪∀ i ∈ A, ∀ y ∈ T, rd_entry0_sat_l(i,y,f) → y ∈ i⟫
 
 /-- 回拉正规性只用图的有界矩阵与带标记的常值纤维见证。 -/
-private theorem dj_pullback_normal_l (Z : M.Models ZF)
-    {D C U c A R Y B b e S j d : M.Domain}
-    (h : Dj_stage_d D C U) (sc : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) C U c A R)
-    (hy : Ja_value_d B b Y)
-    (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y B S)
-    (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) e S c R j sy.1 sc.2.1)
+private theoremₛ dj_pullback_normal_l (Z)
+    {D C U c A R Y B b e S j d}
+    (h sc hy sy f)
     (dd : Rd_entry_d d D j) : Dj_press_down_d Y d B := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -154,12 +151,9 @@ private theorem dj_pullback_normal_l (Z : M.Models ZF)
   exact ⟨z,E,zd,eB,hz⟩
 
 /-- 单测度的滤基、正规性和尾段沿实际 Σ₁ 延拓回到同一个 Jensen 层。 -/
-theorem Dj_stage_d.pullback_l (Z : M.Models ZF)
-    {D C U c A R Y B b e S j : M.Domain}
-    (h : Dj_stage_d D C U) (sc : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) C U c A R)
-    (ob : M.IsOrdinal b) (hy : Ja_value_d B b Y)
-    (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y B S)
-    (f : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) e S c R j sy.1 sc.2.1) :
+theoremₛ Dj_stage_d.pullback_l (Z)
+    {D C U c A R Y B b e S j}
+    (h sc ob hy sy f) :
     ∃ d, Dj_stage_d d Y B ∧ Rd_entry_d d D j := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -244,10 +238,10 @@ theorem Dj_stage_d.pullback_l (Z : M.Models ZF)
     by balance [dj_pullback_normal_l] ,tails⟩,dd⟩
 
 /-- 单测度阶段的第一归约向下延拓为实际单测度层，并恢复原归约及其嵌入。 -/
-theorem Dj_stage_d.downward_extension_l (Z : M.Models ZF)
-    {ω D U A α c C R ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ e₀ S₀ j : M.Domain}
+theoremₛ Dj_stage_d.downward_extension_l (Z)
+    {ω D U A α c C R ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ e₀ S₀ j}
     (hw : M.IsOmega ω) (stage : Dj_stage_d D C U) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (sc : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) C U c A R)
+    (sc)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (pC : M.mem p C)
     (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
     (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)

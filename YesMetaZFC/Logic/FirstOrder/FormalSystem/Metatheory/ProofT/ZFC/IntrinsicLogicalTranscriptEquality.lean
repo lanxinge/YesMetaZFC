@@ -78,9 +78,9 @@ noncomputable def equality_substitution_row_certificate_code
     (row : EqualitySubstitutionRow σ sort free) : SetOpenTerm [] :=
   logical_certificate_code (equality_substitution_row_branch_code row)
 
-theorem intrinsic_zfc_equality_substitution_formula_code_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_equality_substitution_formula_code_member
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (row : EqualitySubstitutionRow σ sort free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       equality_substitution_row_formula_code row ∈ₘ
@@ -90,10 +90,10 @@ theorem intrinsic_zfc_equality_substitution_formula_code_member
       (.imp (equality_substitution_row_left_result row)
         (equality_substitution_row_right_result row)))
 
-theorem intrinsic_zfc_equality_substitution_branch_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualitySubstitutionRow σ sort free) :
+theoremₛ intrinsic_zfc_equality_substitution_branch_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       equality_substitution_row_branch_code row ∈ₘ ωₘ := by
   apply godel_pairing_mem_omega_of_extends
@@ -113,21 +113,21 @@ theorem intrinsic_zfc_equality_substitution_branch_certificate_member
           · balance [intrinsic_zfc_quote_formula_mem_omega]
           · balance [intrinsic_zfc_quote_formula_mem_omega]
 
-theorem intrinsic_zfc_equality_substitution_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (row : EqualitySubstitutionRow σ sort free) :
+theoremₛ intrinsic_zfc_equality_substitution_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (row) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_certificate_code (equality_substitution_row_branch_code row) ∈ₘ ωₘ := by
   balance [intrinsic_zfc_logical_certificate_mem_omega,
     intrinsic_zfc_equality_substitution_branch_certificate_member]
 
-theorem intrinsic_zfc_equality_substitution_row_instance
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    {Γ : Context signature []}
+theoremₛ intrinsic_zfc_equality_substitution_row_instance
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    {Γ}
     (sequence certificates : SetOpenTerm [])
-    (row : EqualitySubstitutionRow σ sort free)
+    (row)
     (index : Nat)
     (hBranchBound : Γ ⊢ₘ[intrinsic_zfc_theory]
       equality_substitution_row_branch_code row ∈ₘ ωₘ)

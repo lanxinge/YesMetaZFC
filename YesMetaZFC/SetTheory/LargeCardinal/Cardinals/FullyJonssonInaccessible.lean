@@ -17,7 +17,7 @@ variable {κ V P : M.Domain} (limit : M.IsLimitOrdinal κ)
 local_alias "N" => rt_model_l P np
 include limit rank power
 
-theorem fj_cardinal_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ).val = κ) :
+theoremₛ fj_cardinal_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ).val = κ) :
     Formula.satisfies ρ (Formula.isCardinal kpair_convention_l kt) ↔ M.IsCardinal I κ := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
   have subκ := ZF.v_ordinal_subset_l I hZF rank
@@ -36,7 +36,7 @@ theorem fj_cardinal_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval �
 
 omit limit in
 /-- 完整幂集层包含其任何成员的所有实际子集，故相对幂集没有遗漏。 -/
-theorem fj_power_absolute_l {d} (ρ : Env N d) (pt at' : Term d) :
+theoremₛ fj_power_absolute_l .. (ρ) (pt at' : Term d) :
     Formula.satisfies ρ (Formula.isPowerSet pt at') ↔
       M.IsPowerSetOf (pt.eval ρ).val (at'.eval ρ).val := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
@@ -54,7 +54,7 @@ theorem fj_power_absolute_l {d} (ρ : Env N d) (pt at' : Term d) :
     exact ⟨fun hb x hx => (h B.val).mp hb x.val hx,
       fun sub => (h B.val).mpr (fun x hx => sub ⟨x, trans B.val B.property x hx⟩ hx)⟩
 
-theorem fj_regular_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ).val = κ) :
+theoremₛ fj_regular_absolute_l .. (ρ kt hk) :
     Formula.satisfies ρ (Formula.isRegularCardinal kpair_convention_l kt) ↔ M.IsRegularCardinal I κ := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
   have subκ := ZF.v_ordinal_subset_l I hZF rank
@@ -89,7 +89,7 @@ theorem fj_regular_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ
     exact (regular.2.2 μ.val ⟨g.val, cg⟩).imp (fun eq => Subtype.ext (hk.trans eq))
       (fun lt => show M.mem (kt.eval ρ).val μ.val from hk.symm ▸ lt)
 
-theorem fj_strong_limit_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval ρ).val = κ) :
+theoremₛ fj_strong_limit_absolute_l .. (ρ kt hk) :
     Formula.satisfies ρ (Formula.isStrongLimitCardinal kpair_convention_l kt) ↔ M.IsStrongLimitCardinal I κ := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
   have subκ := ZF.v_ordinal_subset_l I hZF rank
@@ -121,7 +121,7 @@ theorem fj_strong_limit_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.ev
       fun ⟨g, hg⟩ => no ⟨g.val, hg⟩⟩
 
 /-- 原始不可达性在两层之间双向一致，而非仅由大模型向下保持。 -/
-theorem fj_inaccessible_absolute_l {d} (ρ : Env N d) (wt kt : Term d) (hk : (kt.eval ρ).val = κ) :
+theoremₛ fj_inaccessible_absolute_l .. (ρ) (wt kt : Term d) (hk) :
     Formula.satisfies ρ (sc_inaccessible_m wt kt) ↔
       M.mem (wt.eval ρ).val κ ∧ M.IsRegularCardinal I κ ∧ M.IsStrongLimitCardinal I κ := by
   rw [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,

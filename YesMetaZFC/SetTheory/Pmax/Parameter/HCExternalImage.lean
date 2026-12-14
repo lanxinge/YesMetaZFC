@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l K
 local_alias "J" => kp_pair_l (ZF.modelsKP ZE)
 
 include ei ef in
-theorem Kc_index_d.image_l {ω f g : M.Domain} (hw : M.IsOmega ω) (h : Kc_index_d I ω f g) :
+theoremₛ Kc_index_d.image_l {ω f g} (hw : M.IsOmega ω) (h : Kc_index_d I ω f g) :
     Kc_index_d J (e ω) (e f) (e g) := by
   have ent := image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1
   have mem {a b : M.Domain} := image_member_l e ei ef (a := a) (b := b)
@@ -37,7 +37,7 @@ theorem Kc_index_d.image_l {ω f g : M.Domain} (hw : M.IsOmega ω) (h : Kc_index
     exact eq.symm ▸ ⟨(ent k₀ i₀ f).mp ki,(ent k₀ j₀ g).mp kj⟩
 
 include Z ZE ei ef in
-theorem Kc_iso_d.image_l {ω o f g b D T F x : M.Domain} (h : Kc_iso_d ω o f g b D T F x) :
+theoremₛ Kc_iso_d.image_l {ω o f g b D T F x} (h : Kc_iso_d ω o f g b D T F x) :
     Kc_iso_d (e ω) (e o) (e f) (e g) (e b) (e D) (e T) (e F) (e x) := by
   let ρ : Env M 9 := ⟨fun j => [ω,o,f,g,b,D,T,F,x].get j,fun _ => ω⟩
   let t : Fin 9 → Term 9 := .bound

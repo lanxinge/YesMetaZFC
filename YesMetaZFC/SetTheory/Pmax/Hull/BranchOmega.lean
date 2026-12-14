@@ -18,7 +18,7 @@ private noncomputable def mb_hartogs_m {n} (κ ω : Term n) : Formula 1 n :=
 
 derive_free_closed mb_hartogs_m
 
-private theorem mb_hartogs_sat_l (KP₀ : M.Models KP) {n} (ρ : Env M n) (κ ω : Term n) :
+private theoremₛ mb_hartogs_sat_l (KP₀ : M.Models KP) {n} (ρ : Env M n) (κ ω : Term n) :
     Formula.satisfies ρ (mb_hartogs_m κ ω) ↔
       M.IsHartogsNumber (kp_pair_l KP₀) (κ.eval ρ) (ω.eval ρ) := by
   simp only [mb_hartogs_m,Structure.IsHartogsNumber,Formula.satisfies_conj_iff,
@@ -28,7 +28,7 @@ private theorem mb_hartogs_sat_l (KP₀ : M.Models KP) {n} (ρ : Env M n) (κ ω
     Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 /-- 源片段包含全部有关的实际单射图，因此精确计算 ω 的 Hartogs 数。 -/
-private theorem mb_h_hartogs_l {ω θ K κ : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ mb_h_hartogs_l {ω θ K κ} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
     (hk : M.IsHartogsNumber I κ ω) (wk : M.mem ω K) (kk : M.mem κ K) :
     let L := rt_model_l K ⟨⟨ω,wk⟩⟩
@@ -51,16 +51,14 @@ private theorem mb_h_hartogs_l {ω θ K κ : M.Domain} (hw : M.IsOmega ω)
   have h := hk.2 a.val ((rt_ordinal_iff_l tr nK kP a).mp oa)
   refine h.trans ⟨?_,fun ⟨f,hf⟩ => ⟨f.val,hf⟩⟩
   rintro ⟨f,hf⟩
-  obtain_dep ⟨T,pair⟩ := ZF.exists_cartesianProduct Z I a.val ω
+  obtainₛ T, pair := ⟪a.val × ω⟫ using I
   have tK := ZF.h_product_limit_l Z hw lim wθ hK a.property wk pair
   have fK := ZF.h_subsets_l I Z lim hK tK f
     (fun p hp => (pair p).mpr ((fn0_of_function_l kP hf.1).1 p hp))
   exact ⟨⟨f,fK⟩,hf⟩
 
 /-- 两个实际坍塌分别沿逆图读取自身的第一不可数序数。 -/
-theorem mb_collapse_hartogs_l {ω ω' θ K c R N d S j κ κ' : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (hk : M.IsHartogsNumber I κ ω)
+theoremₛ mb_collapse_hartogs_l {ω ω' θ K c R N d S j κ κ'} (hw lim wθ hK hk)
     (dst : Smem_d I c K R) (src : Smem_d I d N S)
     (map : Smap_d I ω d c N K j) (ww : Rd_entry_d ω' ω j) (kk : Rd_entry_d κ' κ j)
     (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP) :
@@ -92,19 +90,19 @@ theorem mb_collapse_hartogs_l {ω ω' θ K c R N d S j κ κ' : M.Domain} (hw : 
 
 /-- 原小片段的 κ 长函数闭性经大坍塌限制到实际大模型中的代表图。
     使用同一条初等图搬运函数、定义域和小模型对象。 -/
-theorem mh_collapse_functions_l {ω χ cf C K c R N d S j κ κ' D : M.Domain}
-    (hw : M.IsOmega ω) (hc : M.IsCofinality I cf χ) (wχ : M.mem ω χ)
+theoremₛ mh_collapse_functions_l {ω χ cf C K c R N d S j κ κ' D}
+    (hw) (hc : M.IsCofinality I cf χ) (wχ : M.mem ω χ)
     (kχ : M.mem κ χ) (kc : M.mem κ cf) (hC : H_d I χ C)
-    (dst : Smem_d I c K R) (trK : M.TransitiveSet K)
-    (src : Smem_d I d N S) (trN : M.TransitiveSet N)
-    (map : Smap_d I ω d c N K j) (kk : Rd_entry_d κ' κ j) (cd : Rd_entry_d D C j) :
+    (dst) (trK : M.TransitiveSet K)
+    (src) (trN : M.TransitiveSet N)
+    (map) (kk : Rd_entry_d κ' κ j) (cd : Rd_entry_d D C j) :
     ∀ f, M.mem f N → M.IsSetFunctionFromTo I f κ' D → M.mem f D := by
   intro f fN fn
   obtain_dep ⟨g,_,fg⟩ := map.1.1.2.2 f fN
   have gf := (map.function_l Z hw trN trK src dst kk cd fg).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
   obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
   have kC := ZF.h_ordinal_l I Z cof.1 hC kχ
-  obtain_dep ⟨i,ii⟩ := ZF.exists_identityBijection Z I κ
+  obtainₛ i, ii := ⟪idₛ(κ)⟫ using I
   have gC := mh_cofinal_function_l CM hw hc wχ kχ kc hC kC ⟨i,ii.1⟩
     (fn0_function_l (ZF.modelsKP Z) gf)
   exact (map.member_l I Z hw src dst fg cd).mpr gC

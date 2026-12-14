@@ -7,7 +7,7 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.LogicalAxiomEncode
 open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
-theorem encode_of_decode (free : SetContext) (input : Tree) (result : LogicalAxiomDecode.Result free)
+theoremₛ encode_of_decode (free : SetContext) (input : Tree) (result : LogicalAxiomDecode.Result free)
     (h : LogicalAxiomDecode.decode free input = some result) : encode result.2 = input := by
   cases input with
   | node tag fields =>

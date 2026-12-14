@@ -16,7 +16,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 完全消费现有 proper 后继实例，不要求调用者预给有限区间或递归状态。 -/
-theorem row_pr_omega_thread_l {ω δ F G b U χ H N w v α B R D V p τ K}
+theoremₛ row_pr_omega_thread_l {ω δ F G b U χ H N w v α B R D V p τ K}
     (h : Row_system_d I δ F G b) (hU : Row_pr_family_d I δ F G b U)
     (hN : Hsub_d I ω χ H N) (hLift : Hlift_d M ω δ F G b χ H N w v)
     (hFN : M.mem F N) (hGN : M.mem G N) (hUN : M.mem U N) (hωN : M.mem ω N)

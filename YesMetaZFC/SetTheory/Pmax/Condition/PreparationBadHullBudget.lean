@@ -25,7 +25,7 @@ set_predicate Co_bad_budget_d / co_bad_budget_m (F₀ F₂ δ ζ) in M using J, 
 end
 
 /-- 第三类统一秩界只选取三个不可达点并读取既有预算。各行和各条件共用同一个界。 -/
-theorem co_bad_budget_select_l {η F₀ F₂ : M.Domain}
+theoremₛ co_bad_budget_select_l {η F₀ F₂}
     (above : ∀ a, M.mem a η → ∃ b, M.mem a b ∧ M.mem b η ∧
       M.IsRegularCardinal I b ∧ M.IsStrongLimitCardinal I b)
     (f₀ : M.IsSetFunctionFromTo I F₀ η η) (f₂ : M.IsSetFunctionFromTo I F₂ η η)
@@ -66,7 +66,7 @@ noncomputable def Co_bad_budget_hits_d (I₀ : kpair_convention_l.Interpretation
 
 /-- 同一第三类界内保留原投影的力迫断言，并取得实际有界偏序中的平稳交条件。
     两个预算参数是第一、第二类预算在选定坐标上的实例。 -/
-private theorem co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B R C S L Q P J b c A : M.Domain}
+private theoremₛ co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B R C S L Q P J b c A}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (κδ : M.mem κ δ)
     (δθ : M.mem δ θ) (θγ : M.mem θ γ) (γy : M.mem γ y) (yt : M.mem y t)
     (tζ : M.mem t ζ) (ζη : M.mem ζ η) (ordη : M.IsOrdinal η)
@@ -161,10 +161,9 @@ noncomputable def Co_lcoll_predense_window_d (ω κ A b δ V : M.Domain) : Prop 
             ∀ X, Qval_d M B R B G α X → Ns_predense_fam_d (e κ) X
 
 /-- 从同一实际阵列选择三类预算。前两类控制首段预稠密性，第三类给出地面反例见证。 -/
-theorem co_lcoll_bad_budget_l {ω κ η V P J b c A : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η)
-    (rank : V_d I η V) (whole : Lcoll_d I ω κ η P J) (empty : ∀ x, ¬ M.mem x b)
-    (check : Check_d M b κ c) (array : Ns_nice_array_d I ω κ η V b P J A) :
+theoremₛ co_lcoll_bad_budget_l {ω κ η V P J b c A}
+    (hw hκ) (wd : Woodin_d I η)
+    (rank : V_d I η V) (whole empty check) (array : Ns_nice_array_d I ω κ η V b P J A) :
     ∃ F₀ F₂ F₃, M.IsSetFunctionFromTo I F₀ η η ∧ M.IsSetFunctionFromTo I F₂ η η ∧
       M.IsSetFunctionFromTo I F₃ η η ∧
       (∀ δ, M.mem κ δ → M.mem δ η → M.IsRegularCardinal I δ → M.IsStrongLimitCardinal I δ →
@@ -207,7 +206,7 @@ theorem co_lcoll_bad_budget_l {ω κ η V P J b c A : M.Domain}
       have bound := (spec₀ ξ ξη t edge).2.2 n W β τ nω nW βξ h Vt C S vt col
       exact ZF.v_mono_l I Z vt vδ (rδ.isCardinal.1.transitive.memberSubset tδ) τ bound.1
     have VδV := ZF.v_mem_l I Z vδ rank δη
-    obtain_dep ⟨U,restrict⟩ := ZF.exists_restriction Z I W δ
+    obtainₛ U, restrict := ⟪W ↾ δ⟫ using I
     have UV := v_relation_mem_l I rank rη.isLimitOrdinal VδV (F := U) (fun p hp => by
       obtain_dep ⟨ξ,τ,pair⟩ := restrict.1 p hp
       obtain ⟨ξδ,ξτ⟩ := (restrict.2 ξ τ).mp ⟨p,pair,hp⟩

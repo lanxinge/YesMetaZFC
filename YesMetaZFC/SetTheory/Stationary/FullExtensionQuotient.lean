@@ -33,28 +33,20 @@ structure Fe_quotient_d (e : M.Domain → E.Domain) (V : M.Domain) (A q C L : E.
 
 omit hZF order generic in
 /-- 通过实际商图把代表上的关系送到商载体。 -/
-theorem fe_quotient_relation_l (z : E.Models ZF) (q C B : E.Domain) :
+theoremₛ fe_quotient_relation_l (z : E.Models ZF) (q C B : E.Domain) :
     ∃ L, E.IsSetRelationOn (kp_pair_l (ZF.modelsKP z)) L C ∧ ∀ D F,
       Rd_entry_d D F L ↔ E.mem D C ∧ E.mem F C ∧ ∃ x y,
         Rd_entry_d x D q ∧ Rd_entry_d y F q ∧ Rd_entry_d x y B := by
-  let ρ : Env E 2 := ⟨Fin.cases B (fun _ => q),fun _ => C⟩
-  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ x y,
-    ⌜rd_entry_m⌝ₚ(x,⌜Term.bound 1⌝ₛ,⌜Term.bound 3⌝ₛ) ∧
-    ⌜rd_entry_m⌝ₚ(y,⌜Term.bound 0⌝ₛ,⌜Term.bound 3⌝ₛ) ∧
-    ⌜rd_entry_m⌝ₚ(x,y,⌜Term.bound 2⌝ₛ)⟫ }
-  have sat D F : φ.denote ρ D F ↔ ∃ x y,
-      Rd_entry_d x D q ∧ Rd_entry_d y F q ∧ Rd_entry_d x y B := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry_sat_l z.1]
-    rfl
-  obtain_dep ⟨L,rel,law⟩ := ZF.exists_setRelationOn_of_denote z (kp_pair_l (ZF.modelsKP z)) φ ρ C
-  exact ⟨L,rel,fun D F => (law D F).trans (and_congr_right fun _ => and_congr_right fun _ => sat D F)⟩
+  obtainₛ L, rel, law := ⟪D, F ∈ C |
+    ∃ x y, Rd_entry_d(x, D, q) ∧ Rd_entry_d(y, F, q) ∧ Rd_entry_d(x, y, B)⟫ using (kp_pair_l (ZF.modelsKP z))
+  exact ⟨L,rel,law⟩
 
 omit order generic in
-theorem fe_quotient_exists_l (hE : E.Models ZF)
+theoremₛ fe_quotient_exists_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
-    (generic : Generic_d M P R P G) {H : E.Domain}
+    (generic : Generic_d M P R P G) {H}
     (hH : ∀ y, E.mem y H ↔ ∃ a, G a ∧ e a = y) (V : M.Domain) :
     ∃ A q C L, Fe_quotient_d hZF (G := G) e V A q C L := by
   obtain_dep ⟨A,allowed⟩ := fe_allowed_exists_l hE (e V) (e V) H
@@ -117,7 +109,7 @@ theorem fe_quotient_exists_l (hE : E.Models ZF)
 
 include order generic in
 /-- 真实 forcing extension 提供前面全部对象的实例。 -/
-theorem fe_extension_quotient_l (O : Cond_order_d M P R P)
+theoremₛ fe_extension_quotient_l (O : Cond_order_d M P R P)
     (V : M.Domain) : let E := extension_l M hZF P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧

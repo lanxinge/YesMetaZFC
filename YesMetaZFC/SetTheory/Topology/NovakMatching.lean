@@ -21,21 +21,18 @@ set_predicate Nv_match_d / nv_match_m (ω P A f) in M using I :=
     ∀ X B, Formula.satisfies_orderedPairMem_iff(X, B, f) → ¬ Fe_orth_d(ω, X, B)⟫
 
 /-- 每个真初段耗用少于连续统个节点，故逐项可选尚未分配的相容成员。 -/
-theorem nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
+theoremₛ nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (pc : M.IsCardinalOf I c P) : ∃ f, Nv_match_d I ω P A f := by
   classical
   let h := ZFC.models_zf_l Z
-  let φ : UnarySchema 3 := {code := closedₛ (nv_rich_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push P |>.push A
-  have sat X : φ.denote ρ X ↔ Nv_rich_d I ω P A X := readₛ nv_rich_sat_l I h.1 ..
-  obtain ⟨E, er⟩ := ZF.separation_exists_d h φ ρ P
+  obtainₛ E, er := ⟪X ∈ P | Nv_rich_d(ω, P, A, X)⟫ using I
   have rich X : M.mem X E ↔ Nv_rich_d I ω P A X :=
-    (er X).trans ⟨fun he => (sat X).mp he.2, fun he => ⟨(hP X).mpr he.1.1, (sat X).mpr he⟩⟩
+    (er X).trans ⟨fun he => he.2, fun he => ⟨(hP X).mpr he.1.1, he⟩⟩
   obtain ⟨a, ac, e, eb⟩ := ZFC.cardinal_rep_l I Z E
   obtain ⟨u, ub⟩ := pc.2
-  obtain ⟨v, vb⟩ := ZF.exists_inverseBijection h I ub
-  obtain ⟨w, wb⟩ := ZF.exists_inclusionInjection h I (fun X xe => (er X).mp xe |>.1)
-  obtain ⟨s, sc⟩ := ZF.exists_compositionInjection h I wb vb.1
+  obtainₛ v, vb := ⟪invₛ(u)⟫ via ub
+  obtainₛ w, wb := ⟪E ↪ P⟫ using I via (fun X xe => (er X).mp xe |>.1)
+  obtainₛ s, sc := ⟪v ∘ w⟫ via wb, vb.1
   have small i (ia : M.mem i a) : M.mem i c := by
     rcases ac.eq_or_mem_of_cardinalLessOrEqual h I pc.1
       (ZF.exists_compositionInjection h I eb.1 sc) with eq | lt
@@ -53,7 +50,7 @@ theorem nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
     intro i H ia hist
     obtain ⟨X, xe, ix⟩ := eb.1.1.2.2 i ia
     obtain ⟨_, f, ff, hit⟩ := (rich X).mp xe
-    obtain ⟨R, rr⟩ := ZF.exists_range_of_setFunction h I hist.1.2.1 hist.1.2.2
+    obtainₛ R, rr := ⟪ranₛ(H)⟫ via hist.1.2
     have hf : M.IsSetFunctionFromTo I H i R := ⟨hist.1.2.1, hist.1.2.2, fun k ki =>
       ((hist.1.2.2 k).mp ki).imp fun B kb => ⟨(rr B).mpr ⟨k, kb⟩, kb⟩⟩
     obtain ⟨r, ri⟩ := ZFC.surjection_bound_l I Z hf
@@ -65,7 +62,7 @@ theorem nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
         Classical.byContradiction fun br => no ⟨B, ff.1.output_mem_of_pairMember bB, br, hit b B bB⟩
       have fR : M.IsSetInjectionFromTo I f P R := ⟨⟨ff.1.1, ff.1.2.1, fun b bp =>
         (ff.1.2.2 b bp).imp fun B hb => ⟨sub b B hb.2, hb.2⟩⟩, ff.2⟩
-      obtain ⟨s, si⟩ := ZF.exists_compositionInjection h I fR ri
+      obtainₛ s, si := ⟪r ∘ f⟫ via fR, ri
       balance [ZF.cardinal_not_le_member_l I, pc.1, small, ZF.exists_compositionInjection, ub.1]
     obtain ⟨B, ba, fresh, xb⟩ := fresh
     exact ⟨B, (read H B).mpr ⟨ba, fun k kb => fresh ((rr B).mpr ⟨k, kb⟩), i, X, hist.1.2.2, ix, xb⟩⟩)
@@ -75,8 +72,8 @@ theorem nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
   have distinct {i j B} (ij : M.mem i j) (ib : M.PairMember I i B F) (jb : M.PairMember I j B F) : False := by
     obtain ⟨R, rr, data⟩ := row seq jb
     exact data.2.1 i ((rr.2 i B).mpr ⟨ij, ib⟩)
-  obtain ⟨t, tt, inverse⟩ := ZF.exists_inverseBijectionWithPairs h I eb
-  obtain ⟨f, ff, fr⟩ := ZF.exists_compositionFunction h I tt.1.1 fn
+  obtainₛ t, tt, inverse := ⟪invₛ(e)⟫ via eb
+  obtainₛ f, ff, fr := ⟪F ∘ t⟫ via tt.1.1, fn
   refine ⟨f, E, rich, ⟨ff, ?_⟩, ?_⟩
   · intro X Y B xb yb
     obtain ⟨_, i, xi, ib⟩ := (fr X B).mp xb

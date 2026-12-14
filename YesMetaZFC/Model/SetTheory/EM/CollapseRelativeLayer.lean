@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 上界来自嵌入的序数部分，下界来自实际的全长种子序列。比较只用实际函数图。 -/
-theorem er_height_l (z : M.Models ZF) {C X k κ α H e : M.Domain}
+theoremₛ er_height_l (z : M.Models ZF) {C X k κ α H e}
     (kf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
     (ord : ∀ a x, Rd_entry_d a x k → (M.IsOrdinal a ↔ M.IsOrdinal x))
@@ -26,13 +26,13 @@ theorem er_height_l (z : M.Models ZF) {C X k κ α H e : M.Domain}
   let I := kp_pair_l kp
   rcases Structure.IsOrdinal.trichotomy z.1 oα oκ (KP.difference_exists_d kp) (KP.intersection_exists_d kp α κ) with h | h | h
   · exact z.1.eq_of_same_members α κ h
-  · obtain_dep ⟨Y,yr⟩ := ZF.exists_range_of_setFunction z I kf.1.1 kf.1.2.1
+  · obtainₛ Y, yr := ⟪ranₛ(k)⟫
     have kb : M.IsSetBijectionFromTo I k C Y := ⟨⟨⟨kf.1.1,kf.1.2.1,fun a ha =>
       (kf.1.2.2 a ha).imp fun x hx => ⟨(yr x).mpr ⟨a,hx.2⟩,hx.2⟩⟩,kf.2⟩,fun x hx =>
       ((yr x).mp hx).imp fun a ax => ⟨kf.1.input_mem_of_pairMember ax,ax⟩⟩
-    obtain_dep ⟨j,jb,js⟩ := ZF.exists_inverseBijectionWithPairs z I kb
+    obtainₛ j, jb, js := ⟪invₛ(k)⟫ via kb
     have eY := en.mono_target_l I (fun x hx => (yr x).mpr (cover x hx))
-    obtain_dep ⟨g,gf,gs⟩ := ZF.exists_compositionFunction z I eY jb.1.1
+    obtainₛ g, gf, gs := ⟪j ∘ e⟫ via eY, jb.1.1
     have into i a (ia : Rd_entry_d i a g) : M.mem a α := by
       obtain_dep ⟨_,x,ix,xa⟩ := (gs i a).mp ia
       have ax := (js x a).mp xa
@@ -46,7 +46,7 @@ theorem er_height_l (z : M.Models ZF) {C X k κ α H e : M.Domain}
         (inc.2 i (en.input_mem_of_pairMember ix) j (en.input_mem_of_pairMember jy) ij x y ix jy)
     obtain_dep ⟨a,ha,ax⟩ := g₀.2.2 α h
     exact (nm_no_drop_l I z oκ g₀ up α a ax ha).elim
-  · obtain_dep ⟨g,gs⟩ := ZF.exists_restriction z I k α
+  · obtainₛ g, gs := ⟪k ↾ α⟫ using I
     have gf := gs.isSetFunctionFromTo kf.1 (fun a ha => ((cutC a).mp ha).1)
     have g₀ : M.IsSetFunctionFromTo I g α κ := ⟨gf.1,gf.2.1,fun a ha => (gf.2.2 a ha).imp fun x hx =>
       ⟨(cutX x).mpr ⟨hx.1,(ord a x ((gs.2 a x).mp hx.2).2).mp ((cutC a).mp ha).2⟩,hx.2⟩⟩
@@ -55,7 +55,7 @@ theorem er_height_l (z : M.Models ZF) {C X k κ α H e : M.Domain}
     obtain_dep ⟨a,ha,ax⟩ := g₀.2.2 κ h
     exact (nm_no_drop_l I z oα g₀ up κ a ax ha).elim
 
-theorem er_ordinal_l (z : M.Models ZF) {C X k : M.Domain}
+theoremₛ er_ordinal_l (z) {C X k : M.Domain}
     (trC : M.TransitiveSet C) (trX : M.TransitiveSet X)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     (kf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
@@ -74,10 +74,9 @@ theorem er_ordinal_l (z : M.Models ZF) {C X k : M.Domain}
 
 /-- 短项模型的序型证书已在原取值域上。把序数嵌入限制到坍塌截口，
     得到与该证书同一个良序的实际双射。 -/
-theorem er_height_from_order_l (z : M.Models ZF) {C X k α O δ g : M.Domain}
+theoremₛ er_height_from_order_l (z) {C X k α O δ g}
     (kf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
-    (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
-    (ord : ∀ a x, Rd_entry_d a x k → (M.IsOrdinal a ↔ M.IsOrdinal x))
+    (km ord)
     (oa : M.IsOrdinal α) (od : M.IsOrdinal δ)
     (cut : ∀ x, M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x)
     (range : ∀ x, M.mem x O ↔ M.IsOrdinal x ∧ ∃ a, Rd_entry_d a x k)
@@ -86,12 +85,12 @@ theorem er_height_from_order_l (z : M.Models ZF) {C X k α O δ g : M.Domain}
     α = δ ∧ ∀ a x, Rd_entry_d a x k → M.IsOrdinal a → Rd_entry_d x a g := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtain_dep ⟨f,fs⟩ := ZF.exists_restriction z I k α
+  obtainₛ f, fs := ⟪k ↾ α⟫ using I
   have ff := fs.isSetFunctionFromTo kf.1 (fun a ha => ((cut a).mp ha).1)
   have f₀ : M.IsSetFunctionFromTo I f α O := ⟨ff.1,ff.2.1,fun a ha => (ff.2.2 a ha).imp fun x hx => by
     have ax := ((fs.2 a x).mp hx.2).2
     exact ⟨(range x).mpr ⟨(ord a x ax).mp ((cut a).mp ha).2,a,ax⟩,hx.2⟩⟩
-  obtain_dep ⟨j,jf,js⟩ := ZF.exists_compositionFunction z I f₀ gb.1.1
+  obtainₛ j, jf, js := ⟪g ∘ f⟫ via f₀, gb.1.1
   have read a ξ : Rd_entry_d a ξ j ↔ M.mem a α ∧ ∃ x, Rd_entry_d a x k ∧ Rd_entry_d x ξ g :=
     (js a ξ).trans ⟨fun ⟨ha,x,ax,h⟩ => ⟨ha,x,((fs.2 a x).mp ax).2,h⟩,
       fun ⟨ha,x,ax,h⟩ => ⟨ha,x,(fs.2 a x).mpr ⟨ha,ax⟩,h⟩⟩
@@ -107,7 +106,7 @@ theorem er_height_from_order_l (z : M.Models ZF) {C X k α O δ g : M.Domain}
     obtain_dep ⟨ox,a,ax⟩ := (range x).mp hx
     have ha := (cut a).mpr ⟨kf.1.input_mem_of_pairMember ax,(ord a x ax).mpr ox⟩
     exact ⟨a,ha,(read a ξ).mpr ⟨ha,x,ax,xξ⟩⟩⟩
-  obtain_dep ⟨l,lf,ls⟩ := ZF.exists_inverseBijectionWithPairs z I jb
+  obtainₛ l, lf, ls := ⟪invₛ(j)⟫ via jb
   have down := nm_no_drop_l I z od lf.1.1 (fun i j a b ij ia jb =>
     (jmem a b i j ((ls i a).mp ia) ((ls j b).mp jb)).mpr ij)
   have up := nm_no_drop_l I z oa jf (fun i j a b ij ia jb => (jmem i j a b ia jb).mp ij)
@@ -128,13 +127,11 @@ theorem er_height_from_order_l (z : M.Models ZF) {C X k α O δ g : M.Domain}
   · exact (up a ξ aξ h).elim
 
 /-- 固定传递种子后从真实初等嵌入反映相对可构造性；精确指标由坍塌自身的序数截口给出。 -/
-theorem er_relative_cut_l (z : M.Models ZF) {C X S k : M.Domain}
-    (trC : M.TransitiveSet C)
+theoremₛ er_relative_cut_l (z) {C X S k : M.Domain}
+    (trC)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     (zC : (rt_model_l C nc).Models ZF) (zX : (rt_model_l X nx).Models ZF)
-    (kf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
-    (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
-      (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
+    (kf elem)
     (fix : Rd_entry_d S S k)
     (all : ∀ x : (rt_model_l X nx).Domain, La_d (⟨S,kf.output_mem_of_pairMember fix⟩ : (rt_model_l X nx).Domain) x) :
     ∃ α, M.IsOrdinal α ∧ (∀ x, M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x) ∧ Ja_value_d S α C := by
@@ -158,16 +155,16 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- SH31 的同一个实际短项商坍塌成整个相对层。
     原 club 枚举逐点等于这张坍塌图在不可分辨元上的限制。 -/
-theorem Ep_height_d.relative_collapse_l
+theoremₛ Ep_height_d.relative_collapse_l
     {ω κ δ e c X B R K₀ S H J D Cw Sw T Dw K Cf Q S₁ P T₀ A F : M.Domain}
     (height : Ep_height_d I ω δ e c X B B R K₀)
-    (level : Ja_value_d S κ X) (tc : Tc_d B S) (oκ : M.IsOrdinal κ)
+    (level : Ja_value_d S κ X) (tc : Tc_d B S) (oκ)
     (hw : M.IsOmega ω) (realFn : ∀ x, M.mem x B → Fn0_d ω ω x) (source : Smem_d I c X R)
     (weak : Wsk_d I ω c X B Cw Sw T Dw K)
     (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S₁ P T₀ J A F)
     (bp : Bp_set_d I ω c X B B H J D) (ind : Mc_indiscernible_d I ω c X B B H)
-    (en : M.IsSetFunctionFromTo I e κ H) (hH : M.MemberSubset H κ) (ωδ : M.MemberSubset ω δ)
-    (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}} (zX : (rt_model_l X nx).Models ZF)
+    (en) (hH : M.MemberSubset H κ) (ωδ : M.MemberSubset ω δ)
+    (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}} (zX)
     (space : Baire_d (kp_pair_l (ZF.modelsKP zX)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
     (code : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x)
     (sX : (rt_model_l X nx).Domain) (sXS : sX.val = S) (all : ∀ x, La_d sX x)

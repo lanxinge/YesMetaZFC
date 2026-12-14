@@ -29,13 +29,13 @@ set_predicate Ra_si_rule_d / ra_si_rule_m (T F R L m h c q a b d) in M using k.1
       pc_node_read_l[f] (T, c, u, v, w) ∧ Ra_si_child_d(T, F, R, h, a, u) ∧
       Ra_si_child_d(T, F, R, h, b, v) ∧ Ra_si_child_d(T, F, R, h, d, w))⟫
 
-private theorem ra_si_row_delta_l {n} (F R i h c x : Term n) : (ra_si_row_m F R i h c x).IsDelta0 :=
+private theoremₛ ra_si_row_delta_l {n} (F R i h c x : Term n) : (ra_si_row_m F R i h c x).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_triple0_delta_l ..))
 
-private theorem ra_si_child_delta_l {n} (T F R h i c : Term n) : (ra_si_child_m T F R h i c).IsDelta0 :=
+private theoremₛ ra_si_child_delta_l {n} (T F R h i c : Term n) : (ra_si_child_m T F R h i c).IsDelta0 :=
   .existsMem _ (.existsMem _ (ra_si_row_delta_l ..))
 
-theorem ra_si_rule_delta_l {n} (T F R L m h c q a b d : Term n) :
+theoremₛ ra_si_rule_delta_l {n} (T F R L m h c q a b d : Term n) :
     (ra_si_rule_m T F R L m h c q a b d).IsDelta0 := by
   refine .disj ?_ (.disj ?_ ?_)
   · exact .conj (num0_delta_l ..) <| .conj (num0_delta_l ..) <| .conj (num0_delta_l ..) <|
@@ -60,7 +60,7 @@ set_predicate Ra_si_trace_d / ra_si_trace_m (A n m S L T F R t X η P) in M usin
     ∀ i ∈ n, ∃ h ∈ T, ∃ c ∈ T, ∃ x ∈ T, ∃ z ∈ t,
       Ra_si_row_d(F, R, i, h, c, x) ∧ rd_entry0_sat_l(i, z, S) ∧ Ra_si_unpack_d(T, F, R, L, m, t, X, P, h, c, z)⟫
 
-theorem ra_si_trace_delta_l {n} (A N m S L T F R t X η P : Term n) :
+theoremₛ ra_si_trace_delta_l {n} (A N m S L T F R t X η P : Term n) :
     (ra_si_trace_m A N m S L T F R t X η P).IsDelta0 :=
   .conj (ra_pc_cert_delta_l ..) <| .conj (oc_square_delta_l ..) <| .conj (fn0_delta_l ..) <|
     .conj (fn0_delta_l ..) <| .conj (fn0_delta_l ..) <| .forallMem _ <| .existsMem _ <| .existsMem _ <|
@@ -68,11 +68,11 @@ theorem ra_si_trace_delta_l {n} (A N m S L T F R t X η P : Term n) :
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (oc_sq_quad_delta_l ..) (ra_si_rule_delta_l ..)
 
-theorem Ra_si_row_d.pc_l {F R i h c x : M.Domain} (u : Ra_si_row_d F R i h c x) : Pc_at_d F h c x :=
+theoremₛ Ra_si_row_d.pc_l {F R i h c x : M.Domain} (u : Ra_si_row_d F R i h c x) : Pc_at_d F h c x :=
   u.elim fun p h => ⟨p, h.1, h.2.2⟩
 
-private theorem Ra_si_row_d.fields_l (k : M.Models KP) {n F R i h c x j d y : M.Domain}
-    (r : Fn0_d n F R) (u : Ra_si_row_d F R i h c x) (v : Ra_si_row_d F R i j d y) :
+private theoremₛ Ra_si_row_d.fields_l (k : M.Models KP) {n F R i h c x j d y}
+    (r : Fn0_d n F R) (u) (v : Ra_si_row_d F R i j d y) :
     h = j ∧ c = d ∧ x = y := by
   obtain_dep ⟨p, _, ip, hp⟩ := u
   obtain_dep ⟨q, _, iq, hq⟩ := v
@@ -80,8 +80,8 @@ private theorem Ra_si_row_d.fields_l (k : M.Models KP) {n F R i h c x j d y : M.
   subst q
   balance [pc_triple_inj_l]
 
-private theorem Ra_si_trace_d.decode_l (Z : M.Models ZF)
-    {A n m S L T F R t X η P i h c x : M.Domain}
+private theoremₛ Ra_si_trace_d.decode_l (Z : M.Models ZF)
+    {A n m S L T F R t X η P i h c x}
     (g : Ra_si_trace_d A n m S L T F R t X η P) (hi : M.mem i n) (r : Ra_si_row_d F R i h c x) :
     ∃ z q a b d, Rd_entry_d i z S ∧ Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) q a b d z ∧
       Ra_si_rule_d T F R L m h c q a b d := by
@@ -90,7 +90,7 @@ private theorem Ra_si_trace_d.decode_l (Z : M.Models ZF)
   obtain ⟨rfl, rfl, rfl⟩ := r.fields_l (ZF.modelsKP Z) fn r'
   exact ⟨z, q, a, b, d, iz, by balance [sq.quad_l] , step⟩
 
-private theorem Ra_si_rule_d.equal_l (k : M.Models KP)
+private theoremₛ Ra_si_rule_d.equal_l (k)
     {T F R U G V L m n h l c e q a b d : M.Domain} (ls : Fn0_d m T L)
     (r : Ra_si_rule_d T F R L m h c q a b d) (s : Ra_si_rule_d U G V L n l e q a b d)
     (child : ∀ i v w, Ra_si_child_d T F R h i v → Ra_si_child_d U G V l i w → v = w) :
@@ -125,11 +125,11 @@ private set_predicate Ra_si_agree_d / ra_si_agree_m (n F R G V h) in M :=
     Formula.satisfies_extensionalEq_iff_eq(c, d)⟫
 
 /-- 同一编号和同一序数叶表确定所读值，允许重放使用不同的实际推导与方块。 -/
-theorem ra_si_value_unique_l (Z : M.Models ZF)
-    {A n m S L T F R t X η P U G V u Y ν Q i h c x l d y : M.Domain}
-    (g : Ra_si_trace_d A n m S L T F R t X η P)
+theoremₛ ra_si_value_unique_l (Z)
+    {A n m S L T F R t X η P U G V u Y ν Q i h c x l d y}
+    (g)
     (j : Ra_si_trace_d A n m S L U G V u Y ν Q)
-    (hi : M.mem i n) (r : Ra_si_row_d F R i h c x) (s : Ra_si_row_d G V i l d y) : x = y := by
+    (hi) (r : Ra_si_row_d F R i h c x) (s : Ra_si_row_d G V i l d y) : x = y := by
   let k := ZF.modelsKP Z
   let φ : UnarySchema 5 := { code := closedₛ ra_si_agree_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨fun i => [V, G, R, F, n].get i, fun _ => T⟩

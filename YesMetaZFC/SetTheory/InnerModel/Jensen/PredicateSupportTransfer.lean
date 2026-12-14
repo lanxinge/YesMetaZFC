@@ -11,7 +11,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Spred_s0map_d.mark_l (k : M.Models KP) {c R X A d S Y B j x y : M.Domain}
+theoremₛ Spred_s0map_d.mark_l (k : M.Models KP) {c R X A d S Y B j x y}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (xy : Rd_entry_d x y j) :
     M.mem x A ↔ M.mem y B := by
@@ -27,9 +27,8 @@ theorem Spred_s0map_d.mark_l (k : M.Models KP) {c R X A d S Y B j x y : M.Domain
   rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff] at h
   exact (spred_read_l I k sx x x).1.symm.trans (h.trans (spred_read_l I k sy y y).1)
 
-theorem Ra_np_d.image_l (k : M.Models KP) {c R X A d S Y B j U P N K U' P' N' K' : M.Domain}
-    (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
-    (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
+theoremₛ Ra_np_d.image_l (k) {c R X A d S Y B j U P N K U' P' N' K'}
+    (sx sy f) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (uu : Rd_entry_d U U' j) (pp : Rd_entry_d P P' j) (nn : Rd_entry_d N N' j) (kk : Rd_entry_d K K' j) :
     Ra_np_d U P N K ↔ Ra_np_d U' P' N' K' := by
   let ρ (U P N K : M.Domain) : Env M 4 := ⟨fun l => [U,P,N,K].get l,fun _ => P⟩
@@ -41,11 +40,10 @@ theorem Ra_np_d.image_l (k : M.Models KP) {c R X A d S Y B j U P N K U' P' N' K'
     Fin.cases uu (Fin.cases pp (Fin.cases nn (Fin.cases kk (fun l => l.elim0))))
   exact (read U P N K).symm.trans ((f.base_l _ k sx sy tx ty p₀ pc _ _ image).trans (read U' P' N' K'))
 
-private theorem Ra_fq_matrix_d.image_l (k : M.Models KP) {c R X A d S Y B j P P' : M.Domain}
-    (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
-    (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
+private theoremₛ Ra_fq_matrix_d.image_l (k) {c R X A d S Y B j P P' : M.Domain}
+    (sx sy f tx ty)
     {v v' : Fin 7 → M.Domain} {w w' : Fin 30 → M.Domain}
-    (pp : Rd_entry_d P P' j) (vv : ∀ l, Rd_entry_d (v l) (v' l) j) (ww : ∀ l, Rd_entry_d (w l) (w' l) j) :
+    (pp) (vv : ∀ l, Rd_entry_d (v l) (v' l) j) (ww : ∀ l, Rd_entry_d (w l) (w' l) j) :
     Ra_fq_matrix_d k P (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) w ↔
       Ra_fq_matrix_d k P' (v' 0) (v' 1) (v' 2) (v' 3) (v' 4) (v' 5) (v' 6) w' := by
   let ρ (P : M.Domain) (v : Fin 7 → M.Domain) (w : Fin 30 → M.Domain) : Env M 38 :=
@@ -70,11 +68,9 @@ private theorem Ra_fq_matrix_d.image_l (k : M.Models KP) {c R X A d S Y B j P P'
   exact (read P v w).symm.trans ((f.base_l _ k sx sy tx ty p₀ pc _ _ image).trans (read P' v' w'))
 
 /-- 对任一真值方向，原查询的实际低层见证沿有界图搬运。 -/
-theorem Ra_nr_d.forward_l (k : M.Models KP) {c R X A d S Y B j P P' N N' : M.Domain}
-    (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
-    (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    {v v' : Fin 7 → M.Domain} (vv : ∀ l, Rd_entry_d (v l) (v' l) j)
-    (pp : Rd_entry_d P P' j) (nn : Rd_entry_d N N' j) {o : Bool}
+theoremₛ Ra_nr_d.forward_l (k) {c R X A d S Y B j P P' N N'}
+    (sx sy f tx ty)
+    {v v'} (vv pp nn) {o}
     (h : Ra_nr_d k o X A P N v) : Ra_nr_d k o Y B P' N' v' := by
   obtain_dep ⟨U,ux,F,fx,pair,w,wx,mark,cert⟩ := h
   obtain_dep ⟨U',uy,uu⟩ := f.inject.1.2.2 U ux
@@ -87,8 +83,8 @@ theorem Ra_nr_d.forward_l (k : M.Models KP) {c R X A d S Y B j P P' N N' : M.Dom
     (ra_fq_sign_congr_l o (Spred_s0map_d.mark_l k sx sy f (ww 0))).mp mark,
     (Ra_fq_matrix_d.image_l k sx sy f tx ty ff vv ww).mp cert⟩
 
-private theorem Ra_fq_params_d.hf_mem_l (Z : M.Models ZF) {ω V : M.Domain}
-    (hw : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) ω V) {v : Fin 7 → M.Domain}
+private theoremₛ Ra_fq_params_d.hf_mem_l (Z : M.Models ZF) {ω V}
+    (hw : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) ω V) {v}
     (h : Ra_fq_params_d (ZF.modelsKP Z) ω v) : ∀ l, M.mem (v l) V := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -104,7 +100,7 @@ private theorem Ra_fq_params_d.hf_mem_l (Z : M.Models ZF) {ω V : M.Domain}
     (Fin.cases (nat _ (hw.transitive k _ h.length _ h.input)) (Fin.cases (nat _ (hw.transitive k _ h.length _ h.defaultSlot))
       (Fin.cases (nat _ h.program.1) (Fin.cases mem.1 (Fin.cases mem.2 (fun l => l.elim0)))))))
 
-theorem ra_limit_omega_l (Z : M.Models ZF) {ω ρ : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ρ) : M.MemberSubset ω ρ := by
+theoremₛ ra_limit_omega_l (Z) {ω ρ} (hw) (lim : M.IsLimitOrdinal ρ) : M.MemberSubset ω ρ := by
   let k := ZF.modelsKP Z
   rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) lim.1 with eq | lt | gt
   · exact eq ▸ fun _ h => h
@@ -114,12 +110,12 @@ theorem ra_limit_omega_l (Z : M.Models ZF) {ω ρ : M.Domain} (hw : M.IsOmega ω
     exact (((ns b).mp br).elim (fun bn => KP.mem_irrefl_d k n ((lim.1.mem ns.predecessor_mem).transitive b bn n nb))
       (fun eq => KP.mem_irrefl_d k n (Z.1.eq_of_same_members b n eq ▸ nb))).elim
 
-theorem Spred_s0map_d.low_image_l (Z : M.Models ZF) {ω B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j P P' : M.Domain}
-    (hw : M.IsOmega ω) (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
+theoremₛ Spred_s0map_d.low_image_l (Z) {ω B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j P P'}
+    (hw) (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
     (s₁ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₁ B Q R₁)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ c₁ R₁ j s₀.1 s₁.1)
     (tr₀ : M.TransitiveSet B₀) (tr : M.TransitiveSet B) (cl₀ : Rd_closed_d B₀) (nat : M.MemberSubset ω B₀)
-    (o₀ : M.IsOrdinal ρ₀) (ht : Ra_height_d ρ B) (pp : Rd_entry_d P P' j)
+    (o₀ : M.IsOrdinal ρ₀) (ht : Ra_height_d ρ B) (pp)
     (fp : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) (pr : M.MemberSubset P ρ₀) :
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P' ∧ M.MemberSubset P' ρ := by
   let k := ZF.modelsKP Z
@@ -135,17 +131,14 @@ theorem Spred_s0map_d.low_image_l (Z : M.Models ZF) {ω B₀ Q₀ ρ₀ c₀ R�
   exact (ht y).mpr ⟨f.inject.1.output_mem_of_pairMember xy,(read y).mp (law.mp ((read x).mpr (o₀.mem (pr x hx))))⟩
 
 /-- 有界嵌入下的两种查询都可回读。低层自行构造查询行，固定程序由 Vω 的逐点固定得到。 -/
-theorem Ra_nq_d.pullback_query_l (Z : M.Models ZF)
-    {ω A₀ β B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j N E q X c S g H A P P' O O' : M.Domain}
-    {v : Pr_name_atom → Fin 7 → M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_nq_d.pullback_query_l (Z)
+    {ω A₀ β B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j N E q X c S g H A P P' O O'}
+    {v} (hw)
     (h : Ra_nq_d (ZF.modelsKP Z) ω B Q ρ N E q X c S g H A v)
     (ob : M.IsOrdinal β) (h₀ : Ja_value_d A₀ β B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
-    (ht : Ra_height_d ρ B) (tr : M.TransitiveSet B)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀) (s₁ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₁ B Q R₁)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ c₁ R₁ j s₀.1 s₁.1)
-    (pp : Rd_entry_d P P' j) (oo : Rd_entry_d O O' j)
-    (fp : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) (fo : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω O)
-    (pr : M.MemberSubset P ρ₀) (orr : M.MemberSubset O ρ₀) (o : Pr_name_atom) (sign : Bool) :
+    (ht tr s₀ s₁ f pp) (oo : Rd_entry_d O O' j)
+    (fp) (fo : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω O)
+    (pr) (orr : M.MemberSubset O ρ₀) (o : Pr_name_atom) (sign : Bool) :
     Ra_nr_d (ZF.modelsKP Z) sign B₀ Q₀ P O (v o) ↔ Ra_nr_d (ZF.modelsKP Z) sign B Q P' O' (v o) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

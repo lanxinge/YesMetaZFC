@@ -13,21 +13,21 @@ noncomputable def Wd_budget_d (A z a b : M.Domain) : Prop :=
   ∃ p q, M.mem p A ∧ KPair_d M p z q ∧ KPair_d M q a b
 
 /-- 极限秩窗包含其任意两个坐标的实际有序对。 -/
-theorem wd_pair_mem_l (hZF : M.Models ZF) {μ V p a b : M.Domain}
+theoremₛ wd_pair_mem_l (hZF : M.Models ZF) {μ V p a b}
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) μ V) (hμ : M.IsLimitOrdinal μ)
     (ha : M.mem a V) (hb : M.mem b V) (hp : KPair_d M p a b) : M.mem p V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV ha hb
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF Y
+  obtainₛ P, hP := ⟪𝒫(Y)⟫
   have haP : M.mem a P := (hP a).mpr hAY
   have hbP : M.mem b P := (hP b).mpr hBY
-  obtain_dep ⟨s, hs⟩ := KP.exists_singleton (ZF.modelsKP hZF) p
+  obtainₛ s, hs := ⟪{p}⟫
   have hsV := v_relation_mem_l I hV hμ (v_power_mem_l I hV hμ hY hP) (F := s)
     (fun x hx => ⟨a, haP, b, hbP, (hs x).mp hx ▸ hp⟩)
   balance [v_transitive_l, ((hs p).mpr rfl)]
 
 /-- 从实际图分离预算标签，同时保留给定额外谓词的其他标签。 -/
-theorem wd_budget_predicate_l (hZF : M.Models ZF) {δ X f z D : M.Domain}
+theoremₛ wd_budget_predicate_l (hZF) {δ X f z D}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (hz : M.mem z X)
     (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) f δ δ) :
@@ -35,18 +35,7 @@ theorem wd_budget_predicate_l (hZF : M.Models ZF) {δ X f z D : M.Domain}
       (∀ a b, Wd_budget_d A z a b ↔ Rd_entry_d a b f) ∧
       ∀ p, (¬ ∃ q, KPair_d M p z q) → (M.mem p A ↔ M.mem p X ∧ M.mem p D) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 3 := {
-    code := closedₛ .disj
-      (Formula.existsMem (.bound 3) (kpair0_m (.bound 1) (.bound 2) .newest))
-      (.conj (.mem .newest (.bound 2)) (.neg (.existsE (kpair0_m (.bound 1) (.bound 2) .newest)))) }
-  let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases D (fun _ => f)), fun _ => z⟩
-  obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ X
-  have spec p : M.mem p A ↔ M.mem p X ∧
-      ((∃ q, M.mem q f ∧ KPair_d M p z q) ∨ M.mem p D ∧ ¬ ∃ q, KPair_d M p z q) := by
-    simp only [schema_read, φ, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff,
-      Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_exists_iff, kpair0_sat_l hZF.1] at hA
-    exact hA p
+  obtainₛ A, spec := ⟪p ∈ X | ((∃ q ∈ f, KPair_d(p, z, q)) ∨ p ∈ D ∧ ¬ ∃ q, KPair_d(p, z, q))⟫
   refine ⟨A, fun p hp => ((spec p).mp hp).1, fun a b => ?_, fun p hp => ?_⟩
   · constructor
     · rintro ⟨p, q, hp, hpq, hq⟩
@@ -66,7 +55,7 @@ theorem wd_budget_predicate_l (hZF : M.Models ZF) {δ X f z D : M.Domain}
 
 private noncomputable def wd_kpair_m {n} (p a b : Term n) : Formula 1 n :=
   spred_core_l (source_core_l (kpair0_m p a b))
-private theorem wd_kpair_m_freeClosed {n} (p a b : Term n) (hp : p.freeSupport = [])
+private theoremₛ wd_kpair_m_freeClosed {n} (p a b : Term n) (hp : p.freeSupport = [])
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) : (wd_kpair_m p a b).FreeClosed := by
   balance [spred_core_closed_l, source_core_closed_l, kpair0_m_freeClosed]
 
@@ -79,7 +68,7 @@ set_predicate Wd_budget_fields_d / wd_budget_m (z a b) in M satisfies wd_budget_
     Formula.satisfies_bind_closed_l[⟨wd_kpair_m (.bound 0) (.bound 1) (.bound 2 : Term 3),
       wd_kpair_m_freeClosed _ _ _ rfl rfl rfl⟩] (a,rowₛ[q,a,b])⟫
 
-theorem wd_budget_sat_l (hZF : M.Models ZF) {X A c R : M.Domain}
+theoremₛ wd_budget_sat_l (hZF) {X A c R}
     (hX : M.TransitiveSet X) (h : Spred_d (kp_pair_l (ZF.modelsKP hZF)) c X A R)
     {n} (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) h.1.2.1) n)
     (z a b : Term n) :
@@ -111,8 +100,8 @@ theorem wd_budget_sat_l (hZF : M.Models ZF) {X A c R : M.Domain}
       (spred_read_l I (ZF.modelsKP hZF) h p p).1.mpr hp, hpq, hq⟩
 
 /-- 扩张语言的初等性保持预算截面单值性，包含所有目标模型中的新自变量。 -/
-private theorem wd_budget_unique_l (hZF : M.Models ZF) {ω X A N B i z : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hN : M.TransitiveSet N)
+private theoremₛ wd_budget_unique_l (hZF) {ω X A N B i z}
+    (hω : M.IsOmega ω) (hX) (hN : M.TransitiveSet N)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A N B i)
     (hz : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) z z i)
     (hA : ∀ a b c, Wd_budget_d A z a b → Wd_budget_d A z a c → b = c) :
@@ -152,9 +141,8 @@ private theorem wd_budget_unique_l (hZF : M.Models ZF) {ω X A N B i z : M.Domai
     ⟨a, (read hab).1⟩ ⟨b, (read hab).2⟩ ⟨c, (read hac).2⟩ ⟨hab, hac⟩
 
 /-- 同一谓词的任意固定标签截面在坐标像上保持。 -/
-theorem wd_budget_map_l (hZF : M.Models ZF) {ω X A N B i z a a' b b' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hN : M.TransitiveSet N)
-    (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A N B i)
+theoremₛ wd_budget_map_l (hZF) {ω X A N B i z a a' b b'}
+    (hω hX hN h)
     (hz : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) z z i)
     (ha : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) a a' i)
     (hb : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) b b' i) :
@@ -174,7 +162,7 @@ theorem wd_budget_map_l (hZF : M.Models ZF) {ω X A N B i z a a' b b' : M.Domain
     ρ η (Fin.cases hb (Fin.cases ha (fun _ => hz)))
   exact (wd_budget_sat_l hZF hX hx ρ ..).symm.trans (tr.trans (wd_budget_sat_l hZF hN hy η ..))
 
-theorem wd_budget_code_l (hE : Extensional M) {p q t a b : M.Domain}
+theoremₛ wd_budget_code_l (hE : Extensional M) {p q t a b}
     (hp : KPair_d M p t q) (hq : KPair_d M q a b) (P : M.Domain) :
     Wd_budget_d P t a b ↔ M.mem p P := by
   constructor
@@ -184,7 +172,7 @@ theorem wd_budget_code_l (hE : Extensional M) {p q t a b : M.Domain}
   · intro h
     exact ⟨p, q, h, hp, hq⟩
 /-- 同一强性见证在秩窗口内逐个保留已编码的预算值。 -/
-theorem wd_budget_agree_l (hZF : M.Models ZF) {ω κ L X R A V N S B i k z a b : M.Domain}
+theoremₛ wd_budget_agree_l (hZF) {ω κ L X R A V N S B i k z a b}
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) L V) (hL : M.IsLimitOrdinal L)
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i k)
     (hz : M.mem z V) (ha : M.mem a L) (hb : M.mem b L) :
@@ -198,9 +186,9 @@ theorem wd_budget_agree_l (hZF : M.Models ZF) {ω κ L X R A V N S B i k z a b :
   exact (read A).trans ((h.agreement p hpV).trans (read B).symm)
 
 /-- 额外谓词的非预算标签在同一强性见证的全部秩窗口中可按背景集合直接读取。 -/
-theorem wd_budget_other_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B i k z D p : M.Domain}
+theoremₛ wd_budget_other_l (hZF) {δ ω κ L X R A V N S B i k z D p}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hLδ : M.mem L δ)
-    (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) L V)
+    (hV)
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i k)
     (other : ∀ q, (¬ ∃ r, KPair_d M q z r) → (M.mem q A ↔ M.mem q X ∧ M.mem q D))
     (hp : M.mem p V) (htag : ¬ ∃ q, KPair_d M p z q) : M.mem p B ↔ M.mem p D := by
@@ -208,7 +196,7 @@ theorem wd_budget_other_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B i k z D 
   have hpX := ZF.v_mono_l I hZF hV hX ((v_ordinal_l I hX).transitive L hLδ) p hp
   exact (h.agreement p hp).symm.trans ((other p htag).trans ⟨And.right, fun hD => ⟨hpX, hD⟩⟩)
 /-- 任一不同标签的二元关系在其三个坐标都进入窗口时保持原值。 -/
-theorem wd_budget_other_entry_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B i k z t D a b : M.Domain}
+theoremₛ wd_budget_other_entry_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B i k z t D a b}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hLδ : M.mem L δ)
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) L V) (hL : M.IsLimitOrdinal L)
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i k)
@@ -224,7 +212,7 @@ theorem wd_budget_other_entry_l (hZF : M.Models ZF) {δ ω κ L X R A V N S B i 
   exact (read B).trans ((wd_budget_other_l hZF hX hLδ hV h other hpV label).trans (read D).symm)
 /-- 实际预算图给出同一个闭包临界点。超过该点预算的强度窗口在目标读回该值，
 并保留同一初等嵌入、谓词、秩覆盖与可数闭性。额外谓词 D 的其他标签随同传输。 -/
-theorem woodin_budget_l (hZFC : M.Models ZFC) {δ f : M.Domain}
+theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) f δ δ)
     (D : M.Domain) :

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 任意 X∈Vδ 的完整幂集都是全塔的真实条件。 -/
-theorem ft_power_condition_l (hZF : M.Models ZF) {ω δ V X}
+theoremₛ ft_power_condition_l (hZF : M.Models ZF) {ω δ V X}
     (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ) (hV : V_d I δ V) (hX : M.mem X V) :
     ∃ A, M.IsPowerSetOf A X ∧ Ft_cond_d I ω V A := by
   obtain_dep ⟨S, A, power, stationary⟩ := fs_all_exists_l I hZF hω X
@@ -20,8 +20,8 @@ theorem ft_power_condition_l (hZF : M.Models ZF) {ω δ V X}
     X, S, stationary.union_l I hZF hω, stationary⟩
 
 /-- 平稳子集以同一并支撑成为加强；无额外投影或正规性假设。 -/
-theorem ft_stationary_refine_l (hZF : M.Models ZF) {ω δ V A T X S}
-    (hω : M.IsOmega ω) (hV : V_d I δ V) (hA : Ft_cond_d I ω V A)
+theoremₛ ft_stationary_refine_l (hZF) {ω δ V A T X S}
+    (hω hV) (hA : Ft_cond_d I ω V A)
     (union : M.IsUnionOf X A) (sub : M.MemberSubset T A)
     (stationary : Fs_stationary_d I ω X S T) :
     Ft_cond_d I ω V T ∧ Ft_le_d (M := M) T A := by
@@ -33,8 +33,8 @@ theorem ft_stationary_refine_l (hZF : M.Models ZF) {ω δ V A T X S}
 
 omit I in
 /-- 实际极限秩层中的全塔非空，并携带已构造的内部加强序。 -/
-theorem ft_rank_exists_l (hZF : M.Models ZF) {ω δ V}
-    (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+theoremₛ ft_rank_exists_l (hZF) {ω δ V}
+    (hω hδ)
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ V) : ∃ P R,
     Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P ∧
     (∀ a b, YesMetaZFC.Model.Forcing.Internal.Entry_d M a b R ↔

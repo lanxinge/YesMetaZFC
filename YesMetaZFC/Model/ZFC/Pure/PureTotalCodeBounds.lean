@@ -17,7 +17,7 @@ universe x
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem pairing (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
+theoremₛ pairing (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
     membership ℳ ((E hℳ).function .godelPairing (.cons left (.cons right .nil))) (omega hℳ) := by
   let output := (E hℳ).function .godelPairing (.cons left (.cons right .nil))
   have hGraph := ((PureSyntaxStage.realizes hℳ).function .godelPairing (.cons left (.cons right .nil)) output).mpr rfl
@@ -39,7 +39,7 @@ theorem pairing (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
     rw [hEqual]
     exact zero_mem hℳ
 
-theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ raw_node (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (payload : SetTerm bound free) :
     membership ℳ ((structural_raw_node_code_term tag payload).eval env) (omega hℳ) := by
   change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor
@@ -47,7 +47,7 @@ theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
   rw [PureSyntaxOperator.succ_eq hℳ]
   balance [succ_mem, pairing]
 
-theorem node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (fields : List (SetTerm bound free)) :
+theoremₛ node (hℳ) ..
+    (env tag) (fields : List (SetTerm bound free)) :
     membership ℳ ((structural_node_code_term tag fields).eval env) (omega hℳ) := raw_node hℳ env tag _
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureTotalCodeBounds

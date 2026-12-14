@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.Card.Cantor
 import YesMetaZFC.SetTheory.Card.CantorBernstein
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.Witness.Maps
 
 /-! # 连续统假设的原语言公式与基数判据
 
@@ -44,7 +44,7 @@ namespace ZF
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 序数的所有真初段可嵌入 X，而本身不能时，它恰为 X 的 Hartogs 序数。 -/
-theorem hartogs_bound_l (hZF : M.Models ZF) {κ X} (hκ : M.IsOrdinal κ)
+theoremₛ hartogs_bound_l (hZF : M.Models ZF) {κ X} (hκ : M.IsOrdinal κ)
     (hs : ∀ α, M.mem α κ → M.CardinalLessOrEqual I α X)
     (hn : ¬ M.CardinalLessOrEqual I κ X) : M.IsHartogsNumber I κ X := by
   refine ⟨hκ, fun α hα => ⟨hs α, fun hαX => ?_⟩⟩
@@ -52,12 +52,12 @@ theorem hartogs_bound_l (hZF : M.Models ZF) {κ X} (hκ : M.IsOrdinal κ)
       (KP.intersection_exists_d (ZF.modelsKP hZF) α κ) with he | hακ | hκα
   · exact False.elim (hn (hZF.1.eq_of_same_members α κ he ▸ hαX))
   · exact hακ
-  · obtain ⟨F, hF⟩ := ZF.exists_inclusionInjection hZF I (hα.transitive κ hκα)
+  · obtainₛ F, hF := ⟪κ ↪ α⟫ using I via (hα.transitive κ hκα)
     obtain ⟨G, hG⟩ := hαX
     exact False.elim (hn (ZF.exists_compositionInjection hZF I hF hG))
 
 /-- 超过 ω₁ 的可区分实数族直接否定原 CH 句子的语义。 -/
-theorem not_ch_l (hZF : M.Models ZF) {ω P κ μ} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
+theoremₛ not_ch_l (hZF) {ω P κ μ} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
     (hκ : M.IsHartogsNumber I κ ω) (hμP : M.CardinalLessOrEqual I μ P)
     (hn : ¬ M.CardinalLessOrEqual I μ κ) : ¬ CH_d I := by
   rintro ⟨ω', P', κ', hω', hP', hκ', hCH⟩
@@ -79,7 +79,7 @@ namespace ZFC
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 一个序数界的所有真初段可数且足以覆盖实数时，该界自动就是 ω₁。 -/
-theorem continuum_bound_l (hZFC : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
+theoremₛ continuum_bound_l (hZFC : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (hκ : M.IsOrdinal κ)
     (hs : ∀ α, M.mem α κ → M.CardinalLessOrEqual I α ω) (hb : M.CardinalLessOrEqual I P κ) : CH_d I := by
   let hZF := models_zf_l hZFC

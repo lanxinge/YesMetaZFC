@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在同一份历史内选种子、兑现任务、追加实际泛型和新行的全枚举。 -/
-theorem co_history_scheduled_successor_l
+theoremₛ co_history_scheduled_successor_l
     {ω Ω α ξ T Q G z c₀ X₀ R₀ κ₀ J₀ P₀ H E S d X R : M.Domain}
     {policy : M.Domain → M.Domain → M.Domain → M.Domain → Prop}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (oΩ : M.IsOrdinal Ω) (αΩ : M.mem α Ω)
@@ -80,7 +80,7 @@ set_predicate Co_scheduled_d / co_scheduled_m (α Q G z κ₀ J₀ H E S) in M u
     rd_entry0_sat_l(ξ,c,Q) → Smem_d(c,X,R) → It_map_d(G,ξ,i,g) → Co_seed_leg_d(S,E,G,H,i,ξ,a,J,X,g)⟫
 
 /-- 原前缀的调度请求由目标行截断，扩展模型和枚举表不会改变其候选集合。 -/
-theorem co_seed_request_prefix_l {ω α T Q G G' E E' S ξ a J A : M.Domain}
+theoremₛ co_seed_request_prefix_l {ω α T Q G G' E E' S ξ a J A}
     (diag : It_diagram_d I ω α T Q G) (ξα : M.mem ξ α)
     (arrows : ∀ i j f, M.mem j α → (It_map_d G' i j f ↔ It_map_d G i j f))
     (rows : ∀ i e, M.mem i α → (Rd_entry_d i e E' ↔ Rd_entry_d i e E)) :
@@ -95,11 +95,11 @@ theorem co_seed_request_prefix_l {ω α T Q G G' E E' S ξ a J A : M.Domain}
     exact_pack ⟨sub,pos,i,n,t,C,e,B,f,key,hC,aC,(rows i e iα).mpr ie,nB,(arrows i ξ f ξα).mpr ig,bA⟩
 
 /-- 保留全部旧记录并加入本次后继。从原图的函数性恢复证书参数的唯一性。 -/
-theorem co_scheduled_append_l {ω α β T T' Q Q' G G' z κ₀ J₀ H H' E E' S : M.Domain}
-    (diag : It_diagram_d I ω α T Q G) (out : It_diagram_d I ω β T' Q' G') (hβ : M.SuccessorOf β α)
+theoremₛ co_scheduled_append_l {ω α β T T' Q Q' G G' z κ₀ J₀ H H' E E' S}
+    (diag) (out : It_diagram_d I ω β T' Q' G') (hβ : M.SuccessorOf β α)
     (old : Co_scheduled_d Z α Q G z κ₀ J₀ H E S)
     (modelRows : ∀ i c, M.mem i α → (Rd_entry_d i c Q' ↔ Rd_entry_d i c Q))
-    (arrows : ∀ i j f, M.mem j α → (It_map_d G' i j f ↔ It_map_d G i j f))
+    (arrows)
     (enums : ∀ i e, M.mem i α → (Rd_entry_d i e E' ↔ Rd_entry_d i e E))
     (filters : ∀ i U, M.mem i α → Rd_entry_d i U H → Rd_entry_d i U H')
     (tip : ∀ ξ, M.SuccessorOf α ξ → ∃ p a J c X R g,
@@ -131,10 +131,8 @@ theorem co_scheduled_append_l {ω α β T T' Q Q' G G' z κ₀ J₀ H H' E E' S 
     exact archive
 
 /-- 将已兑现的这一任务写成新历史上的证书，允许用旧前缀查找其种子。 -/
-theorem co_seed_leg_append_l {ω α T Q G G' H' E E' S ξ a J X g U b : M.Domain}
-    (diag : It_diagram_d I ω α T Q G) (ξα : M.mem ξ α)
-    (arrows : ∀ i j f, M.mem j α → (It_map_d G' i j f ↔ It_map_d G i j f))
-    (rows : ∀ i e, M.mem i α → (Rd_entry_d i e E' ↔ Rd_entry_d i e E))
+theoremₛ co_seed_leg_append_l {ω α T Q G G' H' E E' S ξ a J X g U b}
+    (diag ξα arrows rows)
     (αU : Rd_entry_d α U H') (ab : Rd_entry_d a b g) (lt : M.mem a b)
     (fix : ∀ x, M.mem x a → Rd_entry_d x x g)
     (request : ∀ A, Co_seed_request_d S E G ξ a J A → M.mem A U)

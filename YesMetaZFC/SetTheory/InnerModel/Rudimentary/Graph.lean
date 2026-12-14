@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Bounded
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.Witness
 
 /-! # 十三项运算的统一 Δ₀ 图
 
@@ -35,12 +35,12 @@ noncomputable def rd_graph_m {n} : Rd_sym → Term n → Term n → Term n → T
   | .adj, x, y, z, w => rd_adj_graph_m x y z w
   | .fiber, x, y, _, w => rd_fiber0_m x y w
 
-@[simp] theorem rd_graph_closed_l {n} (k : Rd_sym) (x y z w : Term n)
+@[simp] theoremₛ rd_graph_closed_l {n} (k : Rd_sym) (x y z w : Term n)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hz : z.freeSupport = []) (hw : w.freeSupport = []) :
     (rd_graph_m k x y z w).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [rd_graph_m, hx, hy, hz, hw]
 
-theorem rd_graph_delta_l {n} (k : Rd_sym) (x y z w : Term n) : (rd_graph_m k x y z w).IsDelta0 := by
+theoremₛ rd_graph_delta_l .. (k x y z w) : (rd_graph_m k x y z w).IsDelta0 := by
   cases k
   · exact pair0_delta_l ..
   · exact .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (.neg (.mem _ _))))
@@ -56,7 +56,7 @@ theorem rd_graph_delta_l {n} (k : Rd_sym) (x y z w : Term n) : (rd_graph_m k x y
   · exact .existsMem _ (.conj (kpair0_delta_l ..) (pair0_delta_l ..))
   · exact rd_fiber0_delta_l ..
 
-theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y z w : Term n) :
+theoremₛ rd_graph_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (k x y z w) :
     Formula.satisfies ρ (rd_graph_m k x y z w) ↔ Rd_fun_d k (x.eval ρ) (y.eval ρ) (z.eval ρ) (w.eval ρ) := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have image (k : Ri_sym) := (ri_image_sat_l hKP ρ k x y w).trans
@@ -95,7 +95,7 @@ theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y 
     rw [rd_graph_m, rd_adj_graph_sat_l hKP.1, Rd_adj_bounds_d]
     refine ⟨fun ⟨q, _, hq, hp⟩ => rd_adj_value_l hKP.1 hq hp, fun h => ?_⟩
     obtain_dep ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
-    obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP (x.eval ρ) q
+    obtainₛ p, hp := ⟪{x.eval ρ, q}⟫
     have he := rd_fun_unique_l hKP.1 (rd_adj_value_l hKP.1 hq hp) h
     exact ⟨q, he ▸ (hp q).mpr (Or.inr rfl), hq, he ▸ hp⟩
 

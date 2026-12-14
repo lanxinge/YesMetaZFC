@@ -11,7 +11,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_lim_index_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P K : M.Domain}
+theoremₛ dj_lim_index_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P K}
     (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
     (ne : ∃ i, M.mem i α) (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L)
     (stages : ∀ i c X W, Rd_entry_d i c Q → Smdl_d (kp_pair_l (ZF.modelsKP Z)) c X W →

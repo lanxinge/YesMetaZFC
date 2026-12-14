@@ -46,7 +46,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_counterexample_run_l
+theoremₛ ab_counterexample_run_l
     {Ω c X R cY Y S θ j G : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (target : Smem_d I cY Y S) (rank : V_d I θ Y)
@@ -77,7 +77,7 @@ theorem ab_counterexample_run_l
 
 /-- 从原真类 Woodin 前提和 lr_ad 否定构造两层 hull 及完整反例吸收列。
 备用 Woodin、序列共同界和真实第一坐标像仍留在同一个初始源中。 -/
-theorem wd_counterexample_run_l
+theoremₛ wd_counterexample_run_l
     (proper : Wd_proper_d I)
     (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
     ∃ x : Fin 18 → M.Domain, ∃ seed : Lr_seed_d hZF (x 0) (x 2) (x 1), Jp_counter_d lr_payoff_m x ∧
@@ -121,7 +121,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π : M.Domain}
+theoremₛ Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π : M.Domain}
     {Φ : List Lr_formula} {n} {z : Fin n → M.Domain}
     (test : Rf_hull_d hZF Ω T₀ Φ z α V₀ d₀ S₀ P c₀ R₀ π) (hw : M.IsOmega Ω) (hω : M.mem Ω P)
     {cY Y S : (smdl_structure_l I (R := R₀) test.model.1.2.1).Domain} {F : M.Domain}
@@ -194,14 +194,14 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem_d I c X R)
-    {ω A Q U μ a o κ : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+theoremₛ Ab_counter_run_d.limit_l {c X R dY Y S π G K} (source : Smem_d I c X R)
+    {ω A Q U μ a o κ}
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R) (target : Smem_d I dY Y S)
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A ω μ)
     (binary : Bc_binary_d ω a) (empty : ∀ t, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem t o)
     (first : Entry_d (smdl_structure_l I (R := R) source.1.2.1) o κ A) (image : Rd_entry_d κ.val K π)
-    {x : Fin 18 → M.Domain} (param : a.val = x 4)
+    {x} (param : a.val = x 4)
     (h : Ab_counter_run_d hZF ω.val c X R dY Y S π A.val Q.val U.val G x) :
     ∃ T₀ α V₀ d₀ W₀ P b R₀ π₀, ∃ z : Fin 23 → M.Domain,
     Rf_hull_d hZF ω.val T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α V₀ d₀ W₀ P b R₀ π₀ ∧

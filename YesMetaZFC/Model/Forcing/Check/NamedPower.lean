@@ -7,12 +7,12 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 整份旧闭支撑内指定的一池名称可以在同一实际滤子下共同求值。 -/
-theorem val_name_pool_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
-    {B b S H : M.Domain} {U : M.Domain → Prop} (bB : M.mem b B) (bu : U b)
+theoremₛ val_name_pool_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
+    {B b S H} {U} (bB : M.mem b B) (bu : U b)
     (supp : Supp_d M B S) (sub : M.MemberSubset H S) :
     ∃ t Y, Val_d M B U t Y ∧ ∀ x : SG_set.{u}, x ∈ Y ↔ ∃ s, M.mem s H ∧ Val_d M B U s x := by
-  obtain ⟨J,hJ⟩ := KP.exists_singleton kp b
-  obtain ⟨t,ht⟩ := KP.kprod_exists_l kp H J
+  obtainₛ J, hJ := ⟪{b}⟫
+  obtainₛ t, ht := ⟪H ×ₖ J⟫
   have name : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) supp (fun p hp => by
     obtain_dep ⟨s,hs,r,hr,c⟩ := (ht p).mp hp
     exact ⟨s,r,c,sub s hs,((hJ r).mp hr).symm ▸ bB⟩)
@@ -30,10 +30,10 @@ private noncomputable def co_named_power_row_s : UnarySchema 4 := {code := close
     (mem_force_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1) (.bound 6))))}
 
 /-- 用原名称支撑与偏序的积构造候选池，候选权行只允许已经强迫落在目标中的值。 -/
-theorem val_powerset_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf : _root_.WellFounded M.mem)
-    {B R z b s : M.Domain} (O : Cond_order_d M B R z) {U : M.Domain → Prop}
-    (g : Generic_d M B R z U) (bu : U b) {X : SG_set.{u}} (sx : Val_d M B U s X) :
+theoremₛ val_powerset_name_l (kp) (sep : Sep_schema_d M)
+    (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf)
+    {B R z b s} (O : Cond_order_d M B R z) {U}
+    (g : Generic_d M B R z U) (bu) {X} (sx : Val_d M B U s X) :
     ∃ t Y, Val_d M B U t Y ∧ ∀ W : SG_set.{u}, W ∈ Y ↔
       (∃ r, Val_d M B U r W) ∧ ∀ x, x ∈ W → x ∈ X := by
   let I := kp_pair_l kp
@@ -44,7 +44,7 @@ theorem val_powerset_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
       kpair0_sat_l kp.1,mem_force_sat_l M kp.1]
     rfl
   obtain_dep ⟨S,sS,hS⟩ := sx.elim fun _ h => h.1.1
-  obtain ⟨P,hP⟩ := KP.kprod_exists_l kp S B
+  obtainₛ P, hP := ⟪S ×ₖ B⟫
   obtain ⟨A,hA⟩ := sep φ (ρ s) P
   obtain ⟨H,hH⟩ := power A
   have rows {t p} (tH : M.mem t H) (pt : M.mem p t) :
@@ -54,7 +54,7 @@ theorem val_powerset_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨a₀,r₀,c',f⟩ := (read s p).mp pf
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
     exact_pack ⟨a,r,aS,rB,c,f⟩
-  obtain ⟨D,hd⟩ := KP.exists_unionOfTwo kp S H
+  obtainₛ D, hd := ⟪S ∪ H⟫
   have closed : Supp_d M B D := by
     intro t td p pt
     rcases (hd t).mp td with tS | tH

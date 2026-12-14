@@ -13,15 +13,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Et_stretch_d.subtype_l {ω θ κ L F X R n U D t t₀ E v b a z : M.Domain}
+theoremₛ Et_stretch_d.subtype_l {ω θ κ L F X R n U D t t₀ E v b a z}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
-    (hUX : M.mem U X) (hDX : M.mem D X) {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
+    (hUX : M.mem U X) (hDX : M.mem D X) {σ} (prog : Ts_program_d hZF ω n b σ a z)
     (minus : Tm_minus_d I ω D t t₀)
-    {ν μ A Y c₀ R₀ d₀ S₀ s δ : M.Domain} (hA : V_d I ν A) (hY : V_d I μ Y) (hs : M.SuccessorOf μ ν)
+    {ν μ A Y c₀ R₀ d₀ S₀ s δ} (hA : V_d I ν A) (hY : V_d I μ Y) (hs : M.SuccessorOf μ ν)
     (lower : Smem_d I c₀ A R₀) (upper : Smem_d I d₀ Y S₀) (type : Tt_realized_d I ω d₀ Y S₀ n s δ U D t)
     (tuple : Fn0_d n A s) (point : M.mem δ A) (constants : M.MemberSubset U A)
     (h : Et_stretch_d hZF ω κ L F X R t₀ E v)
-    {ℓ τ m U₀ w : M.Domain} (subtype : Ts_subtype_d ω n ℓ τ m U₀ w b σ z v) :
+    {ℓ τ m U₀ w} (subtype : Ts_subtype_d ω n ℓ τ m U₀ w b σ z v) :
     ∃ v', Et_stretch_d hZF ω κ L F X R t E v' ∧ Ts_subtype_d ω n ℓ τ m U₀ w b σ z v' := by
   obtain_dep ⟨c, d, Z, S, j, t₀', hm, hn, ultra, ht₀, cut⟩ := h
   have hj := ultra.elementary_l hZF hm.1 hn.1
@@ -36,10 +36,7 @@ theorem Et_stretch_d.subtype_l {ω θ κ L F X R n U D t t₀ E v b a z : M.Doma
   obtain_dep ⟨C, H, pair, column, omega⟩ := omega
   have raised := hj.subtype_minus_l hZF hω hX hθ hωX hZ hm hn prog hUX hDD htt ht₀ minus
     hA hY hs lower upper type tuple point constants pair column omega ((cut q).mp hq).2
-  let φ : UnarySchema 1 := { code := .mem 0 1 }
-  let ρ : Env M 1 := ⟨fun _ => t', fun _ => t'⟩
-  obtain_dep ⟨v', sep⟩ := ZF.separation_exists_d hZF φ ρ E
-  have cut' p : M.mem p v' ↔ M.mem p E ∧ M.mem p t' := sep p
+  obtainₛ v', cut' := ⟪p ∈ E | p ∈ t'⟫
   exact_pack ⟨v', ⟨c, d, Z, S, j, t', hm, hn, ultra, htt, cut'⟩,
     hτ, nm, q, code, (cut' q).mpr ⟨((cut q).mp hq).1, raised⟩⟩
 

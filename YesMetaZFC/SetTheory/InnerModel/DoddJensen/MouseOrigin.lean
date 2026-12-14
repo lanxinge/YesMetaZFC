@@ -26,7 +26,7 @@ set_predicate Dj_result_d / dj_result_m (b V H s) in M using e :=
     (∀ u v x y, rd_entry0_sat_l(u,x,F) → rd_entry0_sat_l(v,y,F) → (u ∈ v ↔ x ∈ y)) ∧
     rd_entry0_sat_l(b,a,F) ∧ (∀ x, x ∈ U ↔ ∃ y ∈ V, rd_entry0_sat_l(y,x,F))⟫
 
-theorem Dj_result_d.unique_l (K : M.Models KPi) {b V H s t : M.Domain}
+theoremₛ Dj_result_d.unique_l (K : M.Models KPi) {b V H s t : M.Domain}
     (h : Dj_result_d b V H s) (g : Dj_result_d b V H t) : s = t := by
   obtain_dep ⟨d, X, U, F, sx, tx, f, onto, rel, bd, read⟩ := h
   obtain_dep ⟨e, B, W, G, tb, tr, j, sur, mem, be, read'⟩ := g
@@ -43,7 +43,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
-theorem comp_l {d B W g r : M.Domain} (h : Dj_origin_d k ω b Y V ρ q s)
+theoremₛ comp_l {d B W g r} (h : Dj_origin_d k ω b Y V ρ q s)
     (gg : Spred_s1_emb_d I Y V B W g) (bd : Rd_entry_d b d g)
     (qr : Rd_entry_d q r g) (fix : ∀ i, M.mem i ρ → Rd_entry_d i i g) :
     Dj_origin_d k ω d B W ρ r s := by
@@ -56,8 +56,8 @@ theorem comp_l {d B W g r : M.Domain} (h : Dj_origin_d k ω b Y V ρ q s)
   exact ⟨a, X, U, p, j, code, st, ux, gen, ⟨c, R, l, T, sx, sb, hj⟩, move ab bd, move pq qr,
     fun i hi => move (fixed i hi) (fix i hi)⟩
 
-theorem collapse_l {β L T H : M.Domain} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
-    (h : Dj_origin_d k ω b Y V ρ q s) (ob : M.IsOrdinal β) (order : Ra_order_value_d V β Y L)
+theoremₛ collapse_l {β L T H} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
+    (h) (ob : M.IsOrdinal β) (order : Ra_order_value_d V β Y L)
     (seed : ∀ i, M.mem i T ↔ M.mem i ρ ∨ i = q) (hull : Ra_sw_hull_d k ω V Y L T H) :
     Dj_result_d b V H s := by
   obtain_dep ⟨a, X, U, p, f, code, st, ux, gen, ⟨c, R, e, S, sx, sy, hf⟩, ab, pq, fix⟩ := h
@@ -90,8 +90,7 @@ theorem collapse_l {β L T H : M.Domain} (hw : M.IsOmega ω) (dst : Dj_stage_d b
   · rintro ⟨y, hy, yx⟩
     exact (g.pred_l k sx sy ((inv x y).mp yx)).mpr hy
 
-theorem unique_l (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
-    (h : Dj_origin_d k ω b Y V ρ q s) (g : Dj_origin_d k ω b Y V ρ q t) : s = t := by
+theoremₛ unique_l (hw dst h) (g : Dj_origin_d k ω b Y V ρ q t) : s = t := by
   have bounds : M.MemberSubset ρ Y ∧ M.mem q Y := by
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, ⟨_, _, _, _, _, _, j⟩, _, pq, fix⟩ := h
     exact ⟨fun i hi => j.inject.1.output_mem_of_pairMember (fix i hi), j.inject.1.output_mem_of_pairMember pq⟩

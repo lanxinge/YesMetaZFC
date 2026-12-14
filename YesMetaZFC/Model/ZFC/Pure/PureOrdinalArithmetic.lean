@@ -34,7 +34,7 @@ noncomputable def env (left default : Carrier ℳ) : _root_.YesMetaZFC.SetTheory
   bound := fun _ => left
   free := fun _ => default
 
-theorem denote_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right output default : Carrier ℳ) :
+theoremₛ denote_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right output default : Carrier ℳ) :
     (schema operation).denote (env left default) right output ↔ OrdinalValue hℳ operation output left right := by
   cases operation
   · balance [Project.BinarySchema.denote_ordinalAddition_iff, (project_models hℳ).1]
@@ -45,7 +45,7 @@ noncomputable def ordinalGraph (operation : Operation) : Formula ℒ [] [setSort
   applyTemplate (PureProjectTemplate.toPure (schema operation).code.erase (schema operation).code.closed)
     (.cons (.fvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) .nil)))
 
-theorem ordinal_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (output left right : Carrier ℳ) :
+theoremₛ ordinal_correct (hℳ operation output left right) :
     (ordinalGraph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       OrdinalValue hℳ operation output left right := by
   rw [ordinalGraph, applyTemplate_satisfies]
@@ -68,7 +68,7 @@ noncomputable def naturalGuard : Formula ℒ [] [setSort,setSort,setSort] :=
     .conj (PureRelationDefinitions.mem (.fvar (.there .here)) (.bvar .here))
       (PureRelationDefinitions.mem (.fvar (.there (.there .here))) (.bvar .here))
 
-theorem guard_correct (hℳ : Theory.Models ℳ theory) (output left right : Carrier ℳ) :
+theoremₛ guard_correct (hℳ output left right) :
     naturalGuard.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       membership ℳ left (omega hℳ) ∧ membership ℳ right (omega hℳ) := by
   simp only [naturalGuard, Formula.satisfies, applyTemplate_satisfies]
@@ -85,14 +85,13 @@ noncomputable def body (operation : Operation) : Formula ℒ [] [setSort,setSort
 noncomputable def graph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
   _root_.YesMetaZFC.Automation.TotalizedGraph.formula (body operation) PureRelationFunctions.emptyFallback
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (output left right : Carrier ℳ) :
+theoremₛ body_correct (hℳ operation output left right) :
     (body operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       (membership ℳ left (omega hℳ) ∧ membership ℳ right (omega hℳ)) ∧ OrdinalValue hℳ operation output left right :=
   and_congr (guard_correct hℳ output left right) (ordinal_correct hℳ operation output left right)
 
 /-- 序数递归保证任意自然数输入的实际输出存在唯一。 -/
-theorem ordinal_existsUnique (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    (left : Carrier ℳ) {right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
+theoremₛ ordinal_existsUnique (hℳ operation left) {right} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     ∃ output, OrdinalValue hℳ operation output left right ∧
       ∀ other, OrdinalValue hℳ operation other left right → other = output := by
   have hOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) right hRight
@@ -102,21 +101,21 @@ theorem ordinal_existsUnique (hℳ : Theory.Models ℳ theory) (operation : Oper
   · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_existsUnique (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
       ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft) hOrdinal
 
-theorem ordinal_unique (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right first second : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ ordinal_unique (hℳ operation)
+    {left right first second} (hLeft hRight)
     (hFirst : OrdinalValue hℳ operation first left right) (hSecond : OrdinalValue hℳ operation second left right) : first = second := by
   obtain_dep ⟨_, _, hUnique⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
   balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
 
-theorem closed (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right output : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ closed (hℳ operation)
+    {left right output} (hLeft hRight)
     (hOutput : OrdinalValue hℳ operation output left right) : membership ℳ output (omega hℳ) := by
   cases operation
   · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_mem_omega (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (omega_project hℳ) hLeft hRight hOutput
   · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_mem_omega (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (omega_project hℳ) hLeft hRight hOutput
   · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_mem_omega (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (omega_project hℳ) hLeft hRight hOutput
 
-theorem functional (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right : Carrier ℳ) :
+theoremₛ functional (hℳ operation left right) :
     ∃ output, (graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, (graph operation).satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
   refine_balance [PureRelationFunctions.totalized_functional]
@@ -125,9 +124,8 @@ theorem functional (hℳ : Theory.Models ℳ theory) (operation : Operation) (le
   have hS := (body_correct hℳ operation second left right).mp hSecond
   balance [ordinal_unique, hF.1.1, hF.1.2, hF.2, hS.2]
 
-theorem agrees (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
-    (output : Carrier ℳ) :
+theoremₛ agrees (hℳ operation)
+    {left right} (hLeft hRight output) :
     (graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔ OrdinalValue hℳ operation output left right := by
   obtain_dep ⟨witness,hWitness,_⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
   exact (PureRelationFunctions.totalized_agrees (body operation) (.cons left (.cons right .nil))
@@ -135,8 +133,8 @@ theorem agrees (hℳ : Theory.Models ℳ theory) (operation : Operation)
       ((body_correct hℳ operation output left right).trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩)
 
 /-- 一列序数算术值由替换收集为内部有限函数图。 -/
-theorem sequence_exists (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left length : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hLength : membership ℳ length (omega hℳ)) :
+theoremₛ sequence_exists (hℳ operation)
+    {left length} (hLeft) (hLength : membership ℳ length (omega hℳ)) :
     ∃ sequence, PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ length) (omega hℳ) ∧
       ∀ input output, PureKuratowski.PairMember ℳ input output sequence ↔
         membership ℳ input (succ hℳ length) ∧ OrdinalValue hℳ operation output left input := by

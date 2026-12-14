@@ -44,13 +44,13 @@ set_predicate Ra_sw_eval_d / ra_sw_eval_m (ω A C L q x) in M using k, k.1 :=
   ⟪∃ t v a i s b u e, kpair_sat_l(q, t, v) ∧ Ra_sw_label_d(ω, t, a, i) ∧
     Ra_sw_args_d(ω, C, v, s, b, u, e) ∧ x ∈ C ∧ Ra_sw_val_d(A, C, L, u, a, i, s, x)⟫
 
-private theorem Ra_sw_label_d.natural_l (Z : M.Models ZF) {ω t a i : M.Domain}
+private theoremₛ Ra_sw_label_d.natural_l (Z : M.Models ZF) {ω t a i}
     (hw : M.IsOmega ω) (h : Ra_sw_label_d (ZF.modelsKP Z) ω t a i) : M.mem t ω := by
   obtain_dep ⟨iw, z, n, F, r, ht, hz, _⟩ := h
   balance [oc_pair_natural_l, sc_num_natural_l, kp_pair_l]
 
-private theorem Ra_sw_eval_d.unique_l (Z : M.Models ZF) {ω A β C L q x y : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L)
+private theoremₛ Ra_sw_eval_d.unique_l (Z) {ω A β C L q x y}
+    (hw) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L)
     (h : Ra_sw_eval_d (ZF.modelsKP Z) ω A C L q x) (g : Ra_sw_eval_d (ZF.modelsKP Z) ω A C L q y) :
     x = y := by
   let k := ZF.modelsKP Z
@@ -83,39 +83,25 @@ private theorem Ra_sw_eval_d.unique_l (Z : M.Models ZF) {ω A β C L q x y : M.D
   exact hx.unique_l hy (ra_order_coherence_l (ZF.models_kpi_l Z) ob hL).2.1
 
 /-- 将实际 Skolem 选值图收集成以自然规则号和内部有限实参列为输入的偏函数。 -/
-theorem ra_sw_table_l (Z : M.Models ZF) {ω A β C L : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L) :
+theoremₛ ra_sw_table_l (Z) ..
+    (hw ob hL) :
     ∃ D G, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) G D C ∧
       ∀ q x, Rd_entry_d q x G ↔ Ra_sw_eval_d (ZF.modelsKP Z) ω A C L q x := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I Z hw C
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct Z I ω S
-  let ρ : Env M 4 := ⟨fun j => [L, C, A, ω].get j, fun _ => C⟩
-  let φ : BinarySchema 4 := {code := closedₛ (ra_sw_eval_m (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ψ : UnarySchema 4 := {code := closedₛ .existsE φ.code.erase}
-  have sat q x : φ.denote ρ q x ↔ Ra_sw_eval_d k ω A C L q x :=
-    readₛ ra_sw_eval_sat_l k ..
-  have src q : ψ.denote ρ q ↔ ∃ x, Ra_sw_eval_d k ω A C L q x := by
-    simp only [ψ, schema_read, Formula.satisfies_exists_iff]
-    exact exists_congr fun x => (φ.denote_iff ρ q x).symm.trans (sat q x)
+  obtainₛ P, hP := ⟪ω × S⟫ using I
   have bound {q x} (h : Ra_sw_eval_d k ω A C L q x) : M.mem q P ∧ M.mem x C := by
     obtain_dep ⟨t, v, a, i, s, b, u, e, ht, hl, hs, xC, _⟩ := h
     exact ⟨(hP q).mpr ⟨t, hl.natural_l Z hw, v, (hS v).mpr ⟨e, hs.2.1, hs.2.2.2.1⟩, ht⟩, xC⟩
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d Z ψ ρ P
-  have dom q : M.mem q D ↔ ∃ x, Ra_sw_eval_d k ω A C L q x :=
-    ((hD q).trans (and_congr_right fun _ => src q)).trans
-      ⟨And.right, fun h => ⟨h.elim (fun _ v => (bound v).1), h⟩⟩
-  obtain_dep ⟨G, fn, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := C)
-    (fun q h => ((dom q).mp h).imp fun x => (sat q x).mpr)
-    (fun q _ x y h g => ((sat q x).mp h).unique_l Z hw ob hL ((sat q y).mp g))
-    (fun q x _ h => (bound ((sat q x).mp h)).2)
-  exact ⟨D, G, fn, fun q x => ((read q x).trans (and_congr_right fun _ => sat q x)).trans
-    ⟨And.right, fun h => ⟨(dom q).mpr ⟨x, h⟩, h⟩⟩⟩
+  obtainₛ D, dom := ⟪q ∈ P | ∃ x, ra_sw_eval_sat_l(ω, A, C, L, q, x)⟫
+  obtainₛ G, fn, read := ⟪q ∈ D ↦ x ∈ C | ra_sw_eval_sat_l(ω, A, C, L, q, x)⟫ using I
+  case unique => exact fun _ _ _ _ h g => h.unique_l Z hw ob hL g
+  exact ⟨D, G, fn, fun q x => (read q x).trans
+    ⟨And.right, fun h => ⟨(dom q).mpr ⟨(bound h).1, x, h⟩, h⟩⟩⟩
 
 /-- 偏函数的一步运算值恰是规范选值，保留原公式和有限实参。 -/
-theorem ra_sw_table_value_l (Z : M.Models ZF) {ω A C L G H x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_sw_table_value_l (Z) {ω A C L G H x} (hw)
     (read : ∀ q x, Rd_entry_d q x G ↔ Ra_sw_eval_d (ZF.modelsKP Z) ω A C L q x)
     (hH : M.MemberSubset H C) :
     Fc_value_d (kp_pair_l (ZF.modelsKP Z)) ω ω G H x ↔ Ra_sw_value_d (ZF.modelsKP Z) ω A C L H x := by
@@ -147,9 +133,7 @@ theorem ra_sw_table_value_l (Z : M.Models ZF) {ω A C L G H x : M.Domain} (hw : 
     exact ⟨e, v, t, q, ew, fv, by balance [oc_pair_natural_l] , hq,
       (read q x).mpr ⟨t, v, a, i, s, b, u, e, hq, ⟨iw, z, n, F, r, ht, hz, ha⟩, args, xC, hx⟩⟩
 
-theorem ra_sw_table_closed_l (Z : M.Models ZF) {ω A C L G H : M.Domain} (hw : M.IsOmega ω)
-    (read : ∀ q x, Rd_entry_d q x G ↔ Ra_sw_eval_d (ZF.modelsKP Z) ω A C L q x)
-    (hH : M.MemberSubset H C) :
+theoremₛ ra_sw_table_closed_l (Z) .. (hw read hH) :
     Fc_closed_d (kp_pair_l (ZF.modelsKP Z)) ω ω G H ↔ Ra_sw_closed_d (ZF.modelsKP Z) ω A C L H := by
   have val (x : M.Domain) := ra_sw_table_value_l Z hw (x := x) read hH
   exact ⟨fun h => ⟨hH, fun u hu a n F r hF i hi b hb s hs x hx hₓ =>
@@ -158,8 +142,8 @@ theorem ra_sw_table_closed_l (Z : M.Models ZF) {ω A C L G H : M.Domain} (hw : M
       balance [h.2]⟩
 
 /-- 最小规范壳是同一张偏函数图的 ω 步闭包，每一步在原模型内可读。 -/
-theorem Ra_sw_hull_d.chain_l (Z : M.Models ZF) {ω A β C L T H : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L)
+theoremₛ Ra_sw_hull_d.chain_l (Z) {ω A β C L T H}
+    (hw ob hL)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ D G P Q, M.IsSetFunctionFromTo I G D C ∧

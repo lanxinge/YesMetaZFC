@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InternalState
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Initial
 /-! # Jensen 序的精确初段及其层内集合化
@@ -19,17 +19,17 @@ noncomputable def Js_initial_d (x I : M.Domain) : Prop := L_d x ∧ ∀ y, M.mem
 set_predicate Js_pred_bounds_d / js_pred_m (U R x I) in M satisfies js_pred_read_l :=
   ⟪(∀ y ∈ I, y ∈ U ∧ rd_entry0_sat_l(y, x, R)) ∧
     (∀ y ∈ U, rd_entry0_sat_l(y, x, R) → y ∈ I)⟫
-theorem js_pred_delta_l {n} (U R x I : Term n) : (js_pred_m U R x I).IsDelta0 :=
+theoremₛ js_pred_delta_l {n} (U R x I : Term n) : (js_pred_m U R x I).IsDelta0 :=
   .conj (.forallMem _ (.conj (.mem _ _) (rd_entry0_delta_l ..)))
     (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _)))
 
-theorem js_pred_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U R x I : Term n) :
+theoremₛ js_pred_sat_l (hE : Extensional M) .. (ρ : Env M n) (U R x I) :
     Formula.satisfies ρ (js_pred_m U R x I) ↔ Js_pred_d (U.eval ρ) (R.eval ρ) (x.eval ρ) (I.eval ρ) := by
   rw [js_pred_read_l hE, Js_pred_bounds_d, Js_pred_d]
   exact ⟨fun ⟨h, g⟩ y => ⟨h y, fun hy => g y hy.1 hy.2⟩,
     fun h => ⟨fun y => (h y).mp, fun y hy hxy => (h y).mpr ⟨hy, hxy⟩⟩⟩
 
-theorem js_initial_at_l (hM : M.Models KPi) {a U R x I : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ js_initial_at_l (hM : M.Models KPi) {a U R x I} (ha : M.IsOrdinal a)
     (h : Js_value_d a U R) (hx : M.mem x U) : Js_initial_d x I ↔ Js_pred_d U R x I := by
   have slice y : Js_lt_d y x ↔ M.mem y U ∧ Rd_entry_d y x R :=
     ⟨fun hy => let hyU := js_less_initial_l hM ha h hx hy
@@ -38,12 +38,12 @@ theorem js_initial_at_l (hM : M.Models KPi) {a U R x I : M.Domain} (ha : M.IsOrd
   exact ⟨fun hi y => (hi.2 y).trans (slice y), fun hi =>
     ⟨l_transitive_l hM (js_value_constructible_l hM ha h).1 hx, fun y => (hi y).trans (slice y).symm⟩⟩
 
-theorem js_initial_unique_l (hE : Extensional M) {x I K : M.Domain}
+theoremₛ js_initial_unique_l (hE) {x I K : M.Domain}
     (hi : Js_initial_d x I) (hk : Js_initial_d x K) : I = K :=
   hE.eq_of_same_members I K (fun y => (hi.2 y).trans (hk.2 y).symm)
 
 /-- 可见微层内作分离，得到的是真正全局初段；输出本身属于所选闭包。 -/
-theorem js_initial_in_l (hM : M.Models KPi) {C x : M.Domain} (hC : Rd_closed_d C)
+theoremₛ js_initial_in_l (hM) {C x} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hx : Js_access_d C x) : ∃ I, M.mem I C ∧ Js_initial_d x I := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
@@ -59,11 +59,11 @@ theorem js_initial_in_l (hM : M.Models KPi) {C x : M.Domain} (hC : Rd_closed_d C
   exact ⟨I, hIC, (js_initial_at_l hM ha ⟨p, hp, hpUR⟩ hx).mpr pred⟩
 
 /-- 每个端点的全局前驱集合留在包含该端点的每一个原 J 层中。 -/
-theorem jh_initial_in_l (hM : M.Models KPi) {a C x : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ jh_initial_in_l (hM) {a C x} (ha)
     (h : Jh_value_d a C) (hx : M.mem x C) : ∃ I, M.mem I C ∧ Js_initial_d x I := by
   balance [js_initial_in_l, jh_value_closed_l, jh_value_transitive_l, js_rep_access_l, jh_order_rep_l]
 
-theorem js_initial_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ I, L_d I ∧ Js_initial_d x I := by
+theoremₛ js_initial_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ I, L_d I ∧ Js_initial_d x I := by
   obtain_dep ⟨a, C, ha, hx⟩ := hx
   obtain_dep ⟨I, hi, hI⟩ := jh_initial_in_l hM ha.1 ha.2 hx
   exact ⟨I, ⟨a, C, ha, hi⟩, hI⟩
@@ -101,19 +101,19 @@ noncomputable def js_initial_s : S1_binary 0 where
       (.conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (.conj (js_wit_delta_l ..)
         (.conj (.mem _ _) (js_pred_delta_l ..)))))))) }
 
-theorem js_initial_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x I T : M.Domain) :
+theoremₛ js_initial_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x I T : M.Domain) :
     js_initial_s.matrix.toUnarySchema.denote ((ρ.push x).push I) T ↔ Js_initial_cert_d ρ T x I := by
   simp only [schema_read, js_initial_s, Js_initial_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l ρ, Formula.satisfies_mem_iff, js_pred_sat_l hKP.1]; rfl
 
-theorem Js_initial_cert_d.sound_l (hM : M.Models KPi) {ρ : Env M 0} {T x I : M.Domain}
+theoremₛ Js_initial_cert_d.sound_l (hM : M.Models KPi) {ρ : Env M 0} {T x I : M.Domain}
     (h : Js_initial_cert_d ρ T x I) : Js_initial_d x I := by
   obtain_dep ⟨a, _, p, _, U, _, R, _, ha, hp, hm, hx, hi⟩ := h
   have state := (js_state_env_l ρ a p).mp ((S1_binary.sat_l _ ρ a p).mpr ⟨T, hm⟩)
   exact (js_initial_at_l hM ha ⟨p, state, hp⟩ hx).mpr hi
 
-theorem js_initial_cert_in_l (hM : M.Models KPi) {C x I : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hx : Js_access_d C x) (hi : Js_initial_d x I) (ρ : Env M 0) :
+theoremₛ js_initial_cert_in_l (hM) {C x I} (hC : Rd_closed_d C)
+    (hc : M.TransitiveSet C) (hx : Js_access_d C x) (hi : Js_initial_d x I) (ρ) :
     ∃ T, M.mem T C ∧ Js_initial_cert_d ρ T x I := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
@@ -124,7 +124,7 @@ theorem js_initial_cert_in_l (hM : M.Models KPi) {C x I : M.Domain} (hC : Rd_clo
   have bounds := po_pair_bound_l ht hpT hpUR
   exact_pack ⟨T, hTC, a, ht A hf.domain a haA, p, hpT, U, bounds.1, R, bounds.2, ha, hpUR, hm, hx, pred⟩
 
-theorem js_initial_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x I : M.Domain) :
+theoremₛ js_initial_sat_l (hM ρ x I) :
     js_initial_s.schema.denote ρ x I ↔ Js_initial_d x I := by
   rw [S1_binary.sat_l]; simp only [js_initial_matrix_l (KPi.models_iff_l.mp hM).1]
   refine ⟨fun ⟨_, h⟩ => h.sound_l hM, fun hi => ?_⟩
@@ -134,8 +134,7 @@ theorem js_initial_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x I : M.Domain) :
     (js_rep_access_l hM hC (jh_order_rep_l hM ha.1 ha.2) x hx) hi ρ
   exact ⟨T, ht⟩
 
-theorem js_initial_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (cover : ∀ x, M.mem x C → Js_access_d C x)
+theoremₛ js_initial_local_l (hM) .. (hC hc) (cover : ∀ x, M.mem x C → Js_access_d C x)
     (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 0)
     (x I : (rt_model_l C hn).Domain) : js_initial_s.schema.denote ρ x I ↔ Js_initial_d x.val I.val := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -155,14 +154,13 @@ theorem js_initial_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d 
   exact ⟨⟨T, hTC⟩, ht⟩
 
 /-- 端点和输出属于 Jₐ 时，层内公式等价于背景中的完整全局初段规格。 -/
-theorem jh_initial_local_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
-    (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 0) (x I : (rt_model_l C hn).Domain) :
+theoremₛ jh_initial_local_l (hM) {a C} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
+    (hn ρ x I) :
     js_initial_s.schema.denote ρ x I ↔ Js_initial_d x.val I.val := by
   balance [js_initial_local_l, jh_value_closed_l, jh_value_transitive_l, js_rep_access_l, jh_order_rep_l]
 
 /-- 单层内部的初段图是实际总函数；不要求该层满足任何收集模式。 -/
-theorem jh_initial_function_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
-    (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 0) (x : (rt_model_l C hn).Domain) :
+theoremₛ jh_initial_function_l (hM) {a C} (ha h hn ρ x) :
     ∃ I : (rt_model_l C hn).Domain, js_initial_s.schema.denote ρ x I ∧
       ∀ K, js_initial_s.schema.denote ρ x K → K = I := by
   obtain_dep ⟨I, hIC, hi⟩ := jh_initial_in_l hM ha h x.property

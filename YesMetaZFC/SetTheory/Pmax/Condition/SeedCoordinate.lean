@@ -11,7 +11,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 点态落入 κ 的实际函数在源内限制为到 κ 的函数。 -/
-private theorem co_restrict_inside_l {D c R κ A f : M.Domain} (tr : M.TransitiveSet D) (src : Smem_d I c D R)
+private theoremₛ co_restrict_inside_l {D c R κ A f} (tr : M.TransitiveSet D) (src : Smem_d I c D R)
     (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (κD : M.mem κ D) (aD : M.mem A D)
     (fD : M.mem f D) (ff : Fn0_d κ D f) (aκ : M.MemberSubset A κ)
     (bounded : ∀ x, M.mem x A → ∀ y, Rd_entry_d x y f → M.mem y κ) :
@@ -54,9 +54,8 @@ structure Co_id_class_d (κ P U j S d : M.Domain) : Prop where
   reads : ∀ A a, M.mem A P → Rd_entry_d A a j → (Rd_entry_d d a S ↔ M.mem A U)
 
 /-- 原坐标图本身是恒等函数的代表。它的前驱和正集读取与坐标重标号无关。 -/
-theorem co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j : M.Domain}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (κD : M.mem κ D)
+theoremₛ co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j}
+    (hw : M.IsOmega ω) (tr src kD κD)
     (th : Sc_theory_d I ω D R) (lim : M.IsLimitOrdinal κ) (pow : FilterZF.Source_d D κ P)
     (ultra : FilterZF.Rel_ultra_d (ℳ := M) κ P H) (normal : Co_normal_d D κ H)
     (null : ∀ A, M.mem A H → ¬ M.mem A J) (bound : Id_bounded_d κ J)

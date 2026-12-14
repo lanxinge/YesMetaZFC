@@ -35,7 +35,7 @@ noncomputable def Choice (hℳ : Theory.Models ℳ theory) (left right input out
 
 noncomputable def selectorPure : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation selector
 
-theorem selector_correct (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) :
+theoremₛ selector_correct (hℳ : Theory.Models ℳ theory) (left right input output : Carrier ℳ) :
     selectorPure.satisfies (templateEnv (.cons output (.cons input (.cons left (.cons right .nil))))) ↔ Choice hℳ left right input output := by
   apply (openFormula_correct (E hℳ) (PureNaturalDifferenceStage.realizes hℳ) selector (.cons output (.cons input (.cons left (.cons right .nil))))).trans
   simp only [selector,Formula.satisfies_existsFreeTop,Formula.satisfies,
@@ -48,7 +48,7 @@ theorem selector_correct (hℳ : Theory.Models ℳ theory) (left right input out
   simp only [value_eq hℳ]
   rfl
 
-theorem choice_unique (hℳ : Theory.Models ℳ theory) {left right input first second : Carrier ℳ}
+theoremₛ choice_unique (hℳ) {left right input first second}
     (hLeft : Finite hℳ left) (hRight : Finite hℳ right)
     (hFirst : Choice hℳ left right input first) (hSecond : Choice hℳ left right input second) : first = second := by
   rcases hFirst with ⟨hInput,hFirst⟩ | ⟨i,hi,hInput,hFirst⟩
@@ -67,8 +67,8 @@ noncomputable def Concats (hℳ : Theory.Models ℳ theory) (left right output :
     (∀ input, membership ℳ input (domain hℳ left) → value hℳ output input = value hℳ left input) ∧
       ∀ input, membership ℳ input (domain hℳ right) → value hℳ output (add hℳ (domain hℳ left) input) = value hℳ right input
 
-theorem exists_concatenation (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : Finite hℳ left) (hRight : Finite hℳ right) : ∃ output, Concats hℳ left right output := by
+theoremₛ exists_concatenation (hℳ) ..
+    (hLeft hRight) : ∃ output, Concats hℳ left right output := by
   let length := add hℳ (domain hℳ left) (domain hℳ right)
   let target := (E hℳ).function .binaryUnion (.cons (range hℳ left) (.cons (range hℳ right) .nil))
   have hTarget := (PureRelationSetOperations.binaryUnion_correct hℳ target (range hℳ left) (range hℳ right)).mp
@@ -95,8 +95,8 @@ theorem exists_concatenation (hℳ : Theory.Models ℳ theory) {left right : Car
     have hPair := (hValues _ (value hℳ right index)).mpr ⟨hInLength,(selector_correct hℳ left right _ _).mpr (Or.inr ⟨index,hIndex,rfl,rfl⟩)⟩
     exact (hMap.1.2 _ _ _ hPair (application_member hℳ hMap hInLength)).symm
 
-theorem unique (hℳ : Theory.Models ℳ theory) {left right first second : Carrier ℳ}
-    (hLeft : Finite hℳ left) (hRight : Finite hℳ right)
+theoremₛ unique (hℳ) {left right first second}
+    (hLeft hRight)
     (hFirst : Concats hℳ left right first) (hSecond : Concats hℳ left right second) : first = second := by
   apply function_ext hℳ hFirst.1.1 hSecond.1.1 (hFirst.2.1.trans hSecond.2.1.symm)
   intro input hInput
@@ -112,8 +112,8 @@ noncomputable def specification : Formula S [] [s,s,s] := FormalSystem.finite_se
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
-theorem specification_correct (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : Finite hℳ left) (hRight : Finite hℳ right) (output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ) ..
+    (hLeft hRight output) :
     specification.satisfies (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (E hℳ).model [] [s,s,s]) ↔ Concats hℳ left right output := by
   simp only [specification,FormalSystem.finite_sequence_concatenation_spec,
     FormalSystem.finite_sequence_concatenation_left_condition,FormalSystem.finite_sequence_concatenation_right_condition,
@@ -134,7 +134,7 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) {left right : Ca
     · intro input hInput
       exact ⟨hDomain.symm ▸ (add_parts hℳ hLeft.2 hRight.2 _).mpr (Or.inr ⟨input,hInput,rfl⟩),hS input hInput⟩
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carrier ℳ) :
+theoremₛ body_correct (hℳ left right output) :
     body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       (Finite hℳ left ∧ Finite hℳ right) ∧ Concats hℳ left right output := by
   apply (openFormula_correct (E hℳ) (PureNaturalDifferenceStage.realizes hℳ) (.conj guard specification) (.cons output (.cons left (.cons right .nil)))).trans
@@ -147,12 +147,12 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (left right output : Carr
   · rintro ⟨hG,hSpec⟩
     exact ⟨hGuard.mpr hG,(specification_correct hℳ hG.1 hG.2 output).mpr hSpec⟩
 
-theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ} (hLeft : Finite hℳ left) (hRight : Finite hℳ right) :
+theoremₛ exists_body (hℳ) .. (hLeft hRight) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) := by
   obtain_dep ⟨output,hOutput⟩ := exists_concatenation hℳ hLeft hRight
   exact ⟨output,(body_correct hℳ left right output).mpr ⟨⟨hLeft,hRight⟩,hOutput⟩⟩
 
-theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
+theoremₛ functional (hℳ left right) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
   refine_balance [PureRelationFunctions.totalized_functional]
@@ -161,12 +161,12 @@ theorem functional (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) 
   have hS := (body_correct hℳ left right second).mp hSecond
   exact unique hℳ hF.1.1 hF.1.2 hF.2 hS.2
 
-theorem agrees (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ} (hLeft : Finite hℳ left) (hRight : Finite hℳ right) (output : Carrier ℳ) :
+theoremₛ agrees (hℳ) .. (hLeft hRight output) :
     graph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       specification.satisfies (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (E hℳ).model [] [s,s,s]) :=
   (PureRelationFunctions.totalized_agrees body (.cons left (.cons right .nil)) (exists_body hℳ hLeft hRight) output).trans
     ((body_correct hℳ left right output).trans (Iff.trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩ (specification_correct hℳ hLeft hRight output).symm))
 
-theorem dependencies_covered : formulaCovered PureNaturalDifferenceStage.functionCovered PureNaturalDifferenceStage.relationCovered (.conj guard specification) = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureNaturalDifferenceStage.functionCovered PureNaturalDifferenceStage.relationCovered (.conj guard specification) = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSequenceConcatenation

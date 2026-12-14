@@ -10,7 +10,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 配对表可以在选壳前一次选定。两个实际集合均属于原遗传片段。 -/
-theorem kq_pair_hmem_l {ω θ K : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
+theoremₛ kq_pair_hmem_l {ω θ K} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hK : H_d I θ K) :
     ∃ L J, M.mem L K ∧ M.mem J K ∧ M.IsCartesianProduct I L ω ω ∧ M.IsSetFunctionFromTo I J L ω ∧
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
@@ -20,8 +20,8 @@ theorem kq_pair_hmem_l {ω θ K : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimit
   exact_pack ⟨L,J,lK,by balance [kq_function_hmem_l] ,prod,fn,table⟩
 
 /-- 有限种子进入坍塌图以后，配对定义域和表的原像就是原集合。 -/
-theorem kq_pair_preimage_l {ω X c R Y d S j L J L' J' : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
+theoremₛ kq_pair_preimage_l {ω X c R Y d S j L J L' J'}
+    (hw) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (kx : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (ky : (smdl_structure_l I (R := S) dst.1.2.1).Models KP)

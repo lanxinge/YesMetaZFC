@@ -3,7 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.SourceProjection
 
 /-! # 单测度层的内部完备性
 
-若一个短序列的交不是测度一集，在其补集上逐点选择见证该点遗漏的下标。
+只要求容纳值域的测度迹属于本层。若一个短序列的交不是测度一集，在其补集上逐点选择见证该点遗漏的下标。
 把定义域限制到下标上界之后便得到回归函数，正规性给出矛盾。
 -/
 
@@ -19,9 +19,9 @@ private set_predicate Dj_miss_d / dj_miss_m (μ U f D i x) in M using e :=
   ⟪x ∈ D → i ∈ μ ∧ ∃ A ∈ U, rd_entry0_sat_l(i,A,f) ∧ x ∉ A⟫
 
 include Z in
-theorem Dj_stage_d.complete_l {κ X U μ f : M.Domain} (st : Dj_stage_d κ X U)
-    (ux : M.mem U X) (mk : M.mem μ κ) (fx : M.mem f X) (ff : Fn0_d μ U f) :
-    ∃ B, M.mem B X ∧ M.mem B U ∧ ∀ x, M.mem x B ↔ M.mem x κ ∧ Ed_all_d μ U f x := by
+theoremₛ Dj_stage_d.complete_l {κ X V U μ f} (st : Dj_stage_d κ X V)
+    (ux : M.mem U X) (sub : M.MemberSubset U V) (mk : M.mem μ κ) (fx : M.mem f X) (ff : Fn0_d μ U f) :
+    ∃ B, M.mem B X ∧ M.mem B V ∧ ∀ x, M.mem x B ↔ M.mem x κ ∧ Ed_all_d μ U f x := by
   classical
   obtain_dep ⟨a, oa, lx⟩ := st.level
   have tr := ja_value_trans_l K lx
@@ -58,13 +58,13 @@ theorem Dj_stage_d.complete_l {κ X U μ f : M.Domain} (st : Dj_stage_d κ X U)
   have miss x i (xi : Rd_entry_d x i g) := (sat i x).mp (wrong x i xi)
   obtain_dep ⟨T, tu, tail⟩ := st.tails μ mk
   obtain_dep ⟨H, hu, hd, ht⟩ := st.ultra.base.meet D T ud tu
-  obtain_dep ⟨i, V, _, vu, val⟩ := st.normal H g hu gx (fg.mono_target_l (tr κ st.index))
+  obtain_dep ⟨i, T₀, _, vu, val⟩ := st.normal H g hu gx (fg.mono_target_l (tr κ st.index))
     (fun x y xh xy => (st.ordinal.mem (st.ultra.base.bounds H hu x xh)).transitive μ
       (tail x (ht x xh)) y (miss x y xy (hd x xh)).1)
-  obtain_dep ⟨R, ru, rv, rd⟩ := st.ultra.base.meet V D vu ud
+  obtain_dep ⟨R, ru, rv, rd⟩ := st.ultra.base.meet T₀ D vu ud
   obtain_dep ⟨x, xr⟩ := st.ultra.proper R ru
   obtain_dep ⟨_, A, au, ia, _⟩ := miss x i (val x (rv x xr)) (rd x xr)
-  obtain_dep ⟨S, su, sr, sa⟩ := st.ultra.base.meet R A ru au
+  obtain_dep ⟨S, su, sr, sa⟩ := st.ultra.base.meet R A ru (sub A au)
   obtain_dep ⟨y, ys⟩ := st.ultra.proper S su
   obtain_dep ⟨_, E, _, ie, ye⟩ := miss y i (val y (rv y (sr y ys))) (rd y (sr y ys))
   exact (ye ((fn0_function_l k ff).1.2 i A E ia ie ▸ sa y ys)).elim

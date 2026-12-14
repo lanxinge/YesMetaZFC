@@ -24,7 +24,7 @@ noncomputable def parameterIdentity_m : (parameters : SetContext) → VariableSu
   | [] => VariableSubstitution.empty
   | _ :: _ => VariableSubstitution.freeId
 
-theorem parameterIdentity_apply_m {parameters : SetContext} {s : SetSort} (v : Variable parameters s) :
+theoremₛ parameterIdentity_apply_m {parameters : SetContext} {s : SetSort} (v : Variable parameters s) :
     parameterIdentity_m parameters v = .fvar v := by
   cases parameters with
   | nil => cases v
@@ -42,7 +42,7 @@ noncomputable def instantiate {parameters : SetContext} (body : ParameterFormula
 noncomputable def value {parameters : SetContext} (body : ParameterFormula_m parameters) (number : Nat) : Nat :=
   treeValue (SyntaxEncode.formula (instantiate body number))
 
-theorem instantiate_eq_m {parameters : SetContext} (body : ParameterFormula_m parameters) (number : Nat) :
+theoremₛ instantiate_eq_m {parameters} (body : ParameterFormula_m parameters) (number : Nat) :
     instantiate body number = body.instantiateFreeTop (numₘ(number)) := by
   simp only [instantiate, Formula.substituteFree, Formula.substitute,
     Substitution.free_map, Formula.instantiateFreeTop, Substitution.instantiateFreeTop]
@@ -64,7 +64,7 @@ structure Support (T : SetTheory) where
 
 noncomputable def numeral : FormulaTemplate.Ternary where
   body := ObjectNumeralSyntax.condition (.fvar .here) (.fvar (.there (.there .here)))
-@[simp] theorem numeral_apply {bound free : SetContext} (input parameter output : SetTerm bound free) :
+@[simp] theoremₛ numeral_apply {bound free} (input parameter output : SetTerm bound free) :
     numeral input parameter output = ObjectNumeralSyntax.condition input output := by
   simp [numeral, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
@@ -72,7 +72,7 @@ noncomputable def numeral : FormulaTemplate.Ternary where
 noncomputable def substitutionCondition {parameters : SetContext} {bound free : SetContext} (input parameter output : SetTerm bound free) : SetFormula bound free :=
   ObjectSyntaxTransform.condition (numₘ(3)) (numₘ(0))
     (structural_list_code_term (parameter :: (parameterCodes_m parameters).map (fun n => numₘ(n)))) input output
-@[simp] theorem substitutionCondition_substituteMapped {parameters : SetContext} {sb sf tb tf : SetContext}
+@[simp] theoremₛ substitutionCondition_substituteMapped {parameters : SetContext} {sb sf tb tf : SetContext}
     (input parameter output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (substitutionCondition (parameters := parameters) input parameter output).substituteMapped bs fs =
       substitutionCondition (parameters := parameters) (input.substituteMapped bs fs) (parameter.substituteMapped bs fs) (output.substituteMapped bs fs) := by
@@ -80,12 +80,12 @@ noncomputable def substitutionCondition {parameters : SetContext} {bound free : 
 
 noncomputable def substitution {parameters : SetContext} : FormulaTemplate.Ternary where
   body := substitutionCondition (parameters := parameters) (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-@[simp] theorem substitution_apply {parameters : SetContext} {bound free : SetContext} (input parameter output : SetTerm bound free) :
+@[simp] theoremₛ substitution_apply {parameters} {bound free} (input parameter output) :
     substitution (parameters := parameters) input parameter output = substitutionCondition (parameters := parameters) input parameter output := by
   simp [substitution, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-private theorem substitution_row_m {parameters : SetContext} {T : SetTheory} (C : CertificateCore T) (input parameter output : Nat) :
+private theoremₛ substitution_row_m {parameters} {T} (C : CertificateCore T) (input parameter output : Nat) :
     Derives T ([] : Context signature []) (IntrinsicQuotation.node 3 [numₘ(3), numₘ(0), numₘ(listValue (parameter :: parameterCodes_m parameters)), numₘ(input), numₘ(output)] ≐ₘ
       IntrinsicQuotation.node 3 [numₘ(3), numₘ(0), structural_list_code_term ((parameter :: parameterCodes_m parameters).map (fun n => numₘ(n))), numₘ(input), numₘ(output)]) :=
   node_congr 3 (.cons (Metatheory.Derives.equality_refl _)
@@ -93,7 +93,7 @@ private theorem substitution_row_m {parameters : SetContext} {T : SetTheory} (C 
       (.cons (FirstOrder.Derives.eq_symm (numeral_list_evaluate C (parameter :: parameterCodes_m parameters)))
         (.cons (Metatheory.Derives.equality_refl _) (.cons (Metatheory.Derives.equality_refl _) .nil)))))
 
-private theorem substitution_checked {parameters : SetContext} (body : ParameterFormula_m parameters) (number output : Nat) :
+private theoremₛ substitution_checked .. (body) (number output : Nat) :
     ObjectSyntaxTransform.checked 3 0 (listValue (ObjectNumeralSyntax.value number :: parameterCodes_m parameters)) (code body) output = true ↔
       value body number = output := by
   simpa only [code, value, instantiate, ← ObjectNumeralSyntax.value_encode_m, SyntaxEncode.substitutionArguments,
@@ -101,17 +101,17 @@ private theorem substitution_checked {parameters : SetContext} (body : Parameter
     using ObjectSyntaxTransform.checked_substituteFree body
       (VariableSubstitution.cons (numₘ(number) : SetOpenTerm parameters) (parameterIdentity_m parameters)) output
 
-theorem numeral_positive {T : SetTheory} (S : Support T) (number : Nat) :
+theoremₛ numeral_positive {T} (S : Support T) (number) :
     Derives T [] (numeral (numₘ(number)) (numₘ(0)) (numₘ(ObjectNumeralSyntax.value number) : Code)) := by
   rw [numeral_apply]
   balance [ObjectNumeralSyntax.positive S.certificate S.sequences, S.power, S.infinity]
 
-theorem numeral_negative {T : SetTheory} (S : Support T) (number output : Nat) (h : ObjectNumeralSyntax.value number ≠ output) :
+theoremₛ numeral_negative {T} (S number output) (h : ObjectNumeralSyntax.value number ≠ output) :
     Derives T [] (¬ₘ numeral (numₘ(number)) (numₘ(0)) (numₘ(output) : Code)) := by
   rw [numeral_apply]
   balance [ObjectNumeralSyntax.negative, S.certificate, S.sequences.toArithmeticSupport]
 
-theorem substitution_positive {parameters : SetContext} {T : SetTheory} (S : Support T) (body : ParameterFormula_m parameters) (number : Nat) :
+theoremₛ substitution_positive .. {T} (S body number) :
     Derives T [] (substitution (parameters := parameters) (numₘ(code body)) (numₘ(ObjectNumeralSyntax.value number)) (numₘ(value body number) : Code)) := by
   rw [substitution_apply]
   change Derives T [] (ObjectHorn.condition ObjectSyntaxTransform.rules _)
@@ -120,7 +120,7 @@ theorem substitution_positive {parameters : SetContext} {T : SetTheory} (S : Sup
   exact ObjectHorn.transport ObjectSyntaxTransform.rules
     (substitution_row_m (parameters := parameters) S.certificate (code body) (ObjectNumeralSyntax.value number) (value body number)) h
 
-theorem substitution_negative {parameters : SetContext} {T : SetTheory} (S : Support T) (body : ParameterFormula_m parameters) (number output : Nat)
+theoremₛ substitution_negative .. {T} (S body) (number output : Nat)
     (h : value body number ≠ output) :
     Derives T [] (¬ₘ substitution (parameters := parameters) (numₘ(code body)) (numₘ(ObjectNumeralSyntax.value number)) (numₘ(output) : Code)) := by
   rw [substitution_apply]
@@ -152,23 +152,23 @@ noncomputable abbrev minimumNumeral (D : Delta0CodeDomain) := ObjectMinimumRelat
 noncomputable abbrev minimumSubstitution (D : Delta0CodeDomain) {parameters : SetContext} :=
   ObjectMinimumRelation.template D (substitution (parameters := parameters))
 
-private theorem domain_open {T : SetTheory} (S : Support T) {free : SetContext}
+private theoremₛ domain_open {T : SetTheory} (S : Support T) {free : SetContext}
     {Γ : Context signature free} (number : Nat) :
     Derives T Γ (S.core.code_domain.condition (numₘ(number))) := by
   simpa only [Formula.substituteFree, Formula.substitute, Substitution.free_map,
     FormulaTemplate.apply_one_substituteMapped, finite_numeral_term_substituteMapped]
     using ObjectLeastWitness.closed (free := free) (Γ := Γ) (S.numeral_domain number)
 
-theorem minimum_numeral_positive {T : SetTheory} (S : Support T) {free : SetContext}
-    {Γ : Context signature free} (number : Nat) :
+theoremₛ minimum_numeral_positive {T : SetTheory} (S) {free : SetContext}
+    {Γ : Context signature free} (number) :
     Derives T Γ (minimumNumeral S.core.code_domain (numₘ(number)) (numₘ(0)) (numₘ(ObjectNumeralSyntax.value number))) := by
   apply ObjectMinimumRelation.positive S.core numeral _ _ _ (domain_open S _)
     (ObjectRelationBinder.closed_three numeral _ _ _ (numeral_positive S number))
   intro index hIndex
   balance [ObjectRelationBinder.closed_three_negative, numeral_negative, Nat.ne_of_gt]
 
-theorem minimum_numeral_unique {T : SetTheory} (S : Support T) {free : SetContext}
-    {Γ : Context signature free} (number : Nat) (point : SetOpenTerm free)
+theoremₛ minimum_numeral_unique .. (S) {free}
+    {Γ} (number) (point : SetOpenTerm free)
     (h : Derives T Γ (minimumNumeral S.core.code_domain (numₘ(number)) (numₘ(0)) point)) :
     Derives T Γ (point ≐ₘ numₘ(ObjectNumeralSyntax.value number)) := by
   apply ObjectMinimumRelation.unique S.core numeral _ _ point _ h
@@ -176,8 +176,8 @@ theorem minimum_numeral_unique {T : SetTheory} (S : Support T) {free : SetContex
   intro index _ hNe
   balance [ObjectRelationBinder.closed_three_negative, numeral_negative, Ne.symm]
 
-theorem minimum_substitution_positive {T : SetTheory} (S : Support T) {free : SetContext}
-    {Γ : Context signature free} (body : ParameterFormula_m parameters) (number : Nat) :
+theoremₛ minimum_substitution_positive {T : SetTheory} (S) {free : SetContext}
+    {Γ : Context signature free} (body : ParameterFormula_m parameters) (number) :
     Derives T Γ (minimumSubstitution S.core.code_domain (parameters := parameters) (numₘ(code body))
       (numₘ(ObjectNumeralSyntax.value number)) (numₘ(value body number))) := by
   apply ObjectMinimumRelation.positive S.core (substitution (parameters := parameters)) _ _ _ (domain_open S _)
@@ -185,8 +185,8 @@ theorem minimum_substitution_positive {T : SetTheory} (S : Support T) {free : Se
   intro index hIndex
   balance [ObjectRelationBinder.closed_three_negative, substitution_negative, Nat.ne_of_gt]
 
-theorem minimum_substitution_unique {T : SetTheory} (S : Support T) {free : SetContext}
-    {Γ : Context signature free} (body : ParameterFormula_m parameters) (number : Nat) (point : SetOpenTerm free)
+theoremₛ minimum_substitution_unique .. (S) {free}
+    {Γ} (body number point)
     (h : Derives T Γ (minimumSubstitution S.core.code_domain (parameters := parameters) (numₘ(code body))
       (numₘ(ObjectNumeralSyntax.value number)) point)) :
     Derives T Γ (point ≐ₘ numₘ(value body number)) := by
@@ -204,7 +204,7 @@ noncomputable def condition (D : Delta0CodeDomain) {parameters : SetContext} {bo
     (input output : SetTerm bound free) : SetFormula bound free :=
   .existsE SetSort.set (relationBody D (parameters := parameters) input output)
 
-@[simp] theorem condition_substituteMapped (D : Delta0CodeDomain) {sb sf tb tf : SetContext}
+@[simp] theoremₛ condition_substituteMapped (D : Delta0CodeDomain) {sb sf tb tf : SetContext}
     (input output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature sf tb tf) :
     (condition D (parameters := parameters) input output).substituteMapped bs fs =
@@ -216,12 +216,12 @@ noncomputable def condition (D : Delta0CodeDomain) {parameters : SetContext} {bo
 noncomputable def relation (D : Delta0CodeDomain) {parameters : SetContext} : FormulaTemplate.Binary where
   body := condition D (parameters := parameters) (.fvar .here) (.fvar (.there .here))
 
-@[simp] theorem relation_apply (D : Delta0CodeDomain) {bound free : SetContext}
+@[simp] theoremₛ relation_apply (D) {bound free}
     (input output : SetTerm bound free) : relation D (parameters := parameters) input output = condition D (parameters := parameters) input output := by
   simp [relation, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-@[simp] theorem relationBody_at (D : Delta0CodeDomain) {free : SetContext}
+@[simp] theoremₛ relationBody_at (D) {free}
     (input output point : SetOpenTerm free) :
     (relationBody D (parameters := parameters) input output).instantiateTop point =
       (minimumNumeral D input (numₘ(0)) point ∧ₘ minimumSubstitution D (parameters := parameters) input point output) := by
@@ -230,8 +230,8 @@ noncomputable def relation (D : Delta0CodeDomain) {parameters : SetContext} : Fo
     ObjectRelationBinder.numeral_at]
   rfl
 
-@[simp] theorem relationBody_open (D : Delta0CodeDomain) {free : SetContext}
-    (input output : SetOpenTerm free) :
+@[simp] theoremₛ relationBody_open (D) {free}
+    (input output) :
     Formula.openBoundTop (σ := signature) SetSort.set (relationBody D (parameters := parameters) input output) =
       (minimumNumeral D (input.weakenFree SetSort.set) (numₘ(0)) (.fvar .here) ∧ₘ
         minimumSubstitution D (parameters := parameters) (input.weakenFree SetSort.set) (.fvar .here) (output.weakenFree SetSort.set)) := by
@@ -244,8 +244,8 @@ noncomputable def relation (D : Delta0CodeDomain) {parameters : SetContext} : Fo
     ObjectRelationBinder.numeral_at, Term.instantiateTop_weakenBound]
   rfl
 
-theorem positive {T : SetTheory} (S : Support T) {free : SetContext}
-    {Γ : Context signature free} (body : ParameterFormula_m parameters) :
+theoremₛ positive {T : SetTheory} (S) {free : SetContext}
+    {Γ : Context signature free} (body) :
     Derives T Γ (relation S.core.code_domain (parameters := parameters) (numₘ(code body)) (numₘ(value body (code body)))) := by
   rw [relation_apply, condition]
   apply FirstOrder.Derives.exists_intro (numₘ(ObjectNumeralSyntax.value (code body)))
@@ -253,8 +253,8 @@ theorem positive {T : SetTheory} (S : Support T) {free : SetContext}
   exact FirstOrder.Derives.conj_intro (minimum_numeral_positive S _)
     (minimum_substitution_positive S body _)
 
-theorem unique {T : SetTheory} (S : Support T) {free : SetContext}
-    {Γ : Context signature free} (body : ParameterFormula_m parameters) (point : SetOpenTerm free)
+theoremₛ unique .. (S) {free}
+    {Γ} (body point)
     (h : Derives T Γ (relation S.core.code_domain (parameters := parameters) (numₘ(code body)) point)) :
     Derives T Γ (point ≐ₘ numₘ(value body (code body))) := by
   rw [relation_apply, condition] at h

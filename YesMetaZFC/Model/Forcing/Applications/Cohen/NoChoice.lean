@@ -22,12 +22,12 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 
 /-- 以小图模型的可数初等子模型作为地模型，构造实际的 Project 反模型。 -/
-theorem cohen_no_choice_l :
+theoremₛ cohen_no_choice_l :
     ∃ N : Structure.{1}, N.Models ZF ∧ ¬ N.SatisfiesSentence Axioms.choice := by
   obtain_dep ⟨M, Z, wf, enum, onto⟩ := countable_ground_l
   let ZF₀ := ZFC.models_zf_l Z
   let I := kp_pair_l (ZF.modelsKP ZF₀)
-  obtain ⟨κ, hκ⟩ := ZF.exists_omega ZF₀
+  obtainₛ κ, hκ := ⟪ωₛ[M]⟫
   obtain_dep ⟨B, R, spec⟩ := cohen_spec_exists_l I ZF₀ κ
   have ord := (cohen_spec_top_l I ZF₀ spec).1
   obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hB, _, hR⟩ := spec
@@ -132,7 +132,7 @@ theorem cohen_no_choice_l :
   balance [ni, cr_unique_row_l, (hU.proper p up).1]
 
 /-- 反模型满足原 Project 的 ZF 与显式否定句。 -/
-theorem zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
+theoremₛ zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
   obtain_dep ⟨N, zf, nac⟩ := cohen_no_choice_l
   have hn : N.SatisfiesSentence not_choice_sentence_l := by
     intro free
@@ -145,13 +145,13 @@ theorem zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
   exact ⟨N, zf.1, fun s h => h.elim (zf.2 s) (fun e => e.symm ▸ hn)⟩
 
 /-- 对象层 ZF 中选择公理不可推导。 -/
-theorem zf_not_derives_choice_l : ¬ Derives ZF Axioms.choice := by
+theoremₛ zf_not_derives_choice_l : ¬ Derives ZF Axioms.choice := by
   intro h
   obtain_dep ⟨N, zf, nac⟩ := cohen_no_choice_l
   balance [nac, FirstOrderSemantics.sound_l]
 
 /-- 在原 Project 推导核中，ZF 既不证明选择公理，也不证明其否定。 -/
-theorem ac_independent_l : ¬ Derives ZF Axioms.choice ∧ ¬ Derives ZF not_choice_sentence_l := by
+theoremₛ ac_independent_l : ¬ Derives ZF Axioms.choice ∧ ¬ Derives ZF not_choice_sentence_l := by
   refine ⟨zf_not_derives_choice_l, fun h => ?_⟩
   let M := Model.SmallGraph.sg_structure.{0}
   have zfc : M.Models ZFC := Model.SmallGraph.sg_project_zfc

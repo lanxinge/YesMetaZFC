@@ -14,12 +14,12 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 
 include h in
 /-- 所有实际低塔的条件并是同一个地面低秩集合。 -/
-theorem Cr_context_d.carrier_union_l :
+theoremₛ Cr_context_d.carrier_union_l :
     ∃ Q, M.mem Q W ∧ M.MemberSubset Q K ∧
       ∀ p, M.mem p Q ↔ ∃ s : Cr_stage_m Z ω η, M.mem p s.conditions := by
   obtain_dep ⟨B,F,power,fn,read⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
-  obtain_dep ⟨A,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  obtain_dep ⟨Q,union⟩ := KP.exists_union (ZF.modelsKP Z) A
+  obtainₛ A, ran := ⟪ranₛ(F)⟫
+  obtainₛ Q, union := ⟪⋃A⟫
   have sub : M.MemberSubset Q K := by
     intro p hp
     obtain_dep ⟨C,hC,hp⟩ := (union p).mp hp
@@ -38,7 +38,7 @@ theorem Cr_context_d.carrier_union_l :
 
 include h in
 /-- 每个原子判定在两个代表共同所在的实际低塔中已有见证。 -/
-private theorem cr_low_atom_l {Q B : M.Domain}
+private theoremₛ cr_low_atom_l {Q B}
     (cover : ∀ p, M.mem p Q ↔ ∃ t : Cr_stage_m Z ω η, M.mem p t.conditions)
     (k : Bool) (r s : Ft_rep_m I G) (hr : M.mem r.condition Q) (hs : M.mem s.condition Q)
     (fr : Fn0_d r.condition B r.graph) (fs : Fn0_d s.condition B s.graph) :
@@ -73,16 +73,16 @@ private theorem cr_low_atom_l {Q B : M.Domain}
     exact ⟨p,⟨(cover p).mpr ⟨t,pT⟩,gp⟩,(fe_compare_read_l Z k fr fs).mpr cmp⟩
 
 /-- 比较表的对角、行幂集和函数图分别控制其秩。 -/
-private theorem cr_table_rank_l {m W B Q J X Y T : M.Domain} {k : Bool} (rank : V_d I m W)
+private theoremₛ cr_table_rank_l {m W B Q J X Y T} {k} (rank : V_d I m W)
     (lim : M.IsLimitOrdinal m) (qW : M.mem Q W) (jW : M.mem J W)
     (table : Fe_table_d k B Q J X Y T) : M.mem T W := by
   have xW := ZF.v_product_mem_l I Z rank lim jW jW (show M.IsCartesianProduct I X J J from table.1)
   have yW := v_power_mem_l I rank lim qW table.2.1
-  obtain_dep ⟨S,prod⟩ := ZF.exists_cartesianProduct Z I X Y
+  obtainₛ S, prod := ⟪X × Y⟫ using I
   exact v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim xW yW prod)
     (fun p hp => (prod p).mpr (table.2.2.1.1 p hp))
 
-private theorem cr_selected_image_l {L : Structure} (zL : L.Models KP) (zE : E.Models ZF)
+private theoremₛ cr_selected_image_l {L : Structure} (zL : L.Models KP) (zE : E.Models ZF)
     (v : L.Domain → E.Domain) (vi : Function.Injective v)
     (vf : ∀ a x, E.mem x (v a) ↔ ∃ b, L.mem b a ∧ v b = x)
     {H T X Y f g : L.Domain} (fn : Fn0_d X Y T) :
@@ -119,9 +119,9 @@ structure Cr_bounded_quotient_d (e : M.Domain → E.Domain) (B Q : M.Domain)
 include h in
 /-- 两张地面比较表和有界泛型迹在 P 内形成同一个低塔商。
     商的判等及成员关系逐项回读原始塔。 -/
-theorem cr_bounded_quotient_l (zE : E.Models ZF) {e : M.Domain → E.Domain}
+theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
     (ei : Function.Injective e) (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {B : M.Domain} (bW : M.mem B W) (lim : M.IsLimitOrdinal m)
+    {B : M.Domain} (bW : M.mem B W) (lim)
     {V : E.Domain} (tr : E.TransitiveSet V) (fixed : E.MemberSubset (e W) V)
     {nv : Nonempty {x // E.mem x V}} (zV : (rt_model_l V nv).Models ZF)
     (trace : ∀ Q, M.mem Q W → ∃ H, E.mem H V ∧ ∀ x, E.mem x H ↔ ∃ p, M.mem p Q ∧ G p ∧ e p = x) :
@@ -140,8 +140,8 @@ theorem cr_bounded_quotient_l (zE : E.Models ZF) {e : M.Domain → E.Domain}
   let F : M.Domain → Prop := fun p => M.mem p Q ∧ G p
   have hit x : E.mem x H ↔ ∃ p, F p ∧ e p = x :=
     (readH x).trans ⟨fun ⟨p,hp,gp,eq⟩ => ⟨p,⟨hp,gp⟩,eq⟩,fun ⟨p,⟨hp,gp⟩,eq⟩ => ⟨p,hp,gp,eq⟩⟩
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I K B
-  obtain_dep ⟨J,pow⟩ := ZF.exists_powerSet Z D
+  obtainₛ D, prod := ⟪K × B⟫ using I
+  obtainₛ J, pow := ⟪𝒫(D)⟫
   have kW := ZF.v_mem_l I Z h.boundRank h.rank h.below
   have jW := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim kW bW prod) pow
   let J₀ := put J jW

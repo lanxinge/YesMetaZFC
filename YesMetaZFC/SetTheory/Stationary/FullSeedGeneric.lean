@@ -16,14 +16,14 @@ variable {P R : M.Domain} {G : M.Domain → Prop}
   (generic : Generic_d M P R P G)
 include order generic
 
-theorem ft_seed_generic_l {a X : M.Domain} (ha : M.mem a P) (union : M.IsUnionOf X a)
-    {s : Ft_rep_m I G} (seed : Ft_seed_d I X s) {p : Ft_raw_m hZF order generic}
+theoremₛ ft_seed_generic_l {a X} (ha : M.mem a P) (union : M.IsUnionOf X a)
+    {s} (seed : Ft_seed_d I X s) {p}
     (image : Ft_image_d hZF order generic a p) :
     ft_member_d hZF order generic (ft_class_l hZF order generic s) p ↔ G a := by
   obtain ⟨c,constant,rfl⟩ := image
   constructor
   · rintro ⟨b,hb,bs,bc,values⟩
-    obtain ⟨Y,hY⟩ := KP.exists_union (ZF.modelsKP hZF) b
+    obtainₛ Y, hY := ⟪⋃b⟫
     have sub := (ft_le_read_l hZF.1 hY s.union bs).1
     have ba : Ft_le_d (M := M) b a := by
       refine_pack ⟨Y,X,hY,union,fun x hx => sub x (seed.1 x hx),fun z hz => ?_⟩
@@ -36,7 +36,7 @@ theorem ft_seed_generic_l {a X : M.Domain} (ha : M.mem a P) (union : M.IsUnionOf
     obtain_dep ⟨d,hd,db,dc⟩ := ft_generic_common_l order generic hb c.generic
     have da := ft_le_trans_l hZF.1 db ba
     have ds := ft_le_trans_l hZF.1 db bs
-    obtain ⟨Y,hY⟩ := KP.exists_union (ZF.modelsKP hZF) d
+    obtainₛ Y, hY := ⟪⋃d⟫
     refine ⟨d,hd,ds,dc,fun z hz => ?_⟩
     obtain_dep ⟨x,hx,cap⟩ := (ft_le_read_l hZF.1 hY union da).2 z hz
     exact ⟨x,a,(seed.eval_l I hZF.1 ds hz x).mpr cap,constant.eval_l hZF dc hz,hx⟩

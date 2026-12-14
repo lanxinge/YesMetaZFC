@@ -30,10 +30,10 @@ noncomputable def E (hℳ : Theory.Models ℳ theory) : Expansion PureRelatedSta
     | symbol => (PureRoundTwoStage.expansion hℳ).function symbol args
   relation := (PureRelatedStage.expansion hℳ).relation
 
-theorem round_two_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
+theoremₛ round_two_map_values {sorts : SortContext S} (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues PureRelatedStage.interpretation args = mapValues PureRoundTwoStage.interpretation args := rfl
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (E hℳ) where
+theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (E hℳ) where
   function := by
     refine update_m SyntaxEncode.function_roundtrip
       [.relatedNonlogicalSymbolSet, .relatedTermSet, .relatedFormulaSet]
@@ -43,11 +43,11 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (E hℳ) where
       all_goals exact (PureRelatedStage.realizes hℳ).function _ args output
   relation symbol args := (PureRelatedStage.realizes hℳ).relation symbol args
 
-theorem zero_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .emptySet .nil = zero hℳ := PureSyntaxOperator.zero_eq hℳ
-theorem omega_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .omega .nil = omega hℳ := PureSyntaxOperator.omega_eq hℳ
-theorem succ_eq (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) : (E hℳ).function .successor (.cons input .nil) = succ hℳ input := PureSyntaxOperator.succ_eq hℳ input
+theoremₛ zero_eq (hℳ) : (E hℳ).function .emptySet .nil = zero hℳ := PureSyntaxOperator.zero_eq hℳ
+theoremₛ omega_eq (hℳ) : (E hℳ).function .omega .nil = omega hℳ := PureSyntaxOperator.omega_eq hℳ
+theoremₛ succ_eq (hℳ) (input : Carrier ℳ) : (E hℳ).function .successor (.cons input .nil) = succ hℳ input := PureSyntaxOperator.succ_eq hℳ input
 
-theorem tuple_eval (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ tuple_eval (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (kind : Kind) (length code result : Term S bound free s) :
     (tupleTerm kind length code result).eval env = tuple hℳ kind (length.eval env) (code.eval env) (result.eval env) := by cases kind <;> rfl
 
@@ -83,7 +83,7 @@ noncomputable def sourceRelations (𝒩 : Structure.{0,0,0,x} S) (state : 𝒩.C
     𝒩.relInterp .membership (.cons (sourceTuple 𝒩 .termList length code result) (.cons state .nil))
   | symbol,args => 𝒩.relInterp symbol args
 
-theorem source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free : SortContext S}
+theoremₛ source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free}
     (env : Env 𝒩 bound free) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ sourceRelations 𝒩 (state.eval env) symbol (args.eval env) := by
@@ -97,8 +97,8 @@ theorem source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free : Sort
     · match args with
       | .cons _carrier (.cons _interpretation (.cons _symbols (.cons _assignment (.cons length (.cons code (.cons result .nil)))))) => rfl
 
-theorem source_relations_actual (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ)
-    (symbol : RelationSymbol) (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
+theoremₛ source_relations_actual (hℳ) (state : Carrier ℳ)
+    (symbol) (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
     sourceRelations (E hℳ).model state symbol args ↔ relations hℳ state symbol args := by
   revert symbol
   refine rel_iff_m selected ?_ ?_
@@ -117,9 +117,8 @@ theorem source_relations_actual (hℳ : Theory.Models ℳ theory) (state : Carri
           (templateEnv (.cons length (.cons code (.cons result .nil))) : Env (E hℳ).model [] [s,s,s])) state ↔ _
         rw [tuple_eval hℳ]; rfl
 
-theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
-    (env : Env (E hℳ).model bound free) (state : Term S bound free s) (symbol : RelationSymbol)
-    (args : Arguments S bound free (S.relDomain symbol)) :
+theoremₛ replace_correct (hℳ) {bound free}
+    (env state symbol args) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) :=
   (source_replace_correct (E hℳ).model env state symbol args).trans
     (source_relations_actual hℳ (state.eval env) symbol (args.eval env))
@@ -139,11 +138,11 @@ noncomputable def condition (kind : Kind) : Formula S [] [s,s,s,s,s,s,s] :=
 noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) (kind : Kind)
     (carrier interpretation symbols assignment length code result : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons length (.cons code (.cons result (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))))) (condition kind)
-theorem positive (kind : Kind) : PredicateExpansion.positive selected (condition kind) = true := by cases kind <;> rfl
+theoremₛ positive (kind) : PredicateExpansion.positive selected (condition kind) = true := by cases kind <;> rfl
 
-theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
+theoremₛ condition_mono (hℳ) {first second}
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
-    (kind : Kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
+    (kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
     Condition hℳ first kind carrier interpretation symbols assignment length code result → Condition hℳ second kind carrier interpretation symbols assignment length code result := by
   refine_balance [positive_m, relations, positive]
   · rfl
@@ -159,7 +158,7 @@ noncomputable def body : Formula ℒ [] [setSort,setSort,setSort,setSort,setSort
 noncomputable def Step (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ) : Prop :=
   ∃ kind length code result, output = tuple hℳ kind length code result ∧ Condition hℳ state kind carrier interpretation symbols assignment length code result
 
-theorem branch_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (carrier interpretation symbols assignment state output : Carrier ℳ) :
+theoremₛ branch_correct (hℳ kind) (carrier interpretation symbols assignment state output : Carrier ℳ) :
     (branch kind).satisfies (templateEnv (.cons output (.cons state (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) : Env (E hℳ).model [] [s,s,s,s,s,s]) ↔
       ∃ length code result, output = tuple hℳ kind length code result ∧ Condition hℳ state kind carrier interpretation symbols assignment length code result := by
   change (∃ length code result, _ ∧ _) ↔ _
@@ -173,7 +172,7 @@ theorem branch_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (carrier 
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
     balance [PredicateExpansion.evaluate_applyTemplate]
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ) :
+theoremₛ body_correct (hℳ carrier interpretation symbols assignment state output) :
     PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) state output ↔ Step hℳ carrier interpretation symbols assignment state output := by
   apply (openFormula_correct (E hℳ) (realizes hℳ) step (.cons output (.cons state (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil))))))).trans
   change ((branch .term).satisfies _ ∨ (branch .termList).satisfies _ ∨ (branch .formula).satisfies _) ↔ _
@@ -190,8 +189,8 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (carrier interpretation s
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
 
-theorem body_mono (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment first second : Carrier ℳ)
-    (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
+theoremₛ body_mono (hℳ) (carrier interpretation symbols assignment first second : Carrier ℳ)
+    (hSubset output) :
     PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) first output → PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) second output := by
   intro h
   obtain_dep ⟨kind,length,code,result,hEqual,h⟩ := (body_correct hℳ carrier interpretation symbols assignment first output).mp h
@@ -200,14 +199,14 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (carrier interpretation symb
 
 noncomputable def resultRange (hℳ : Theory.Models ℳ theory) (carrier : Carrier ℳ) : Carrier ℳ :=
   (E hℳ).function .binaryUnion (.cons carrier (.cons (omega hℳ) .nil))
-theorem resultRange_correct (hℳ : Theory.Models ℳ theory) (carrier result : Carrier ℳ) :
+theoremₛ resultRange_correct (hℳ carrier result) :
     membership ℳ result (resultRange hℳ carrier) ↔ membership ℳ result carrier ∨ membership ℳ result (omega hℳ) :=
   (PureRelationSetOperations.binaryUnion_correct hℳ _ carrier (omega hℳ)).mp
     (((realizes hℳ).function .binaryUnion (.cons carrier (.cons (omega hℳ) .nil)) _).mpr rfl) result
 noncomputable def ambient (hℳ : Theory.Models ℳ theory) (carrier : Carrier ℳ) :=
   product hℳ (omega hℳ) (product hℳ (omega hℳ) (product hℳ (omega hℳ) (resultRange hℳ carrier)))
 
-theorem term_set_bounded (hℳ : Theory.Models ℳ theory) (symbols code : Carrier ℳ)
+theoremₛ term_set_bounded (hℳ symbols code)
     (h : membership ℳ code ((E hℳ).function .relatedTermSet (.cons symbols .nil))) : membership ℳ code (omega hℳ) :=
   PureRelatedSyntaxSets.member_bounded hℳ .term symbols code
     (((PureFunctionDefinitions.comprehension_correct (PureRelatedSyntaxSets.member .term) (.cons symbols .nil) _).mp
@@ -218,16 +217,16 @@ noncomputable abbrev structural_nil_code_term {bound free : SortContext S} : Ter
 noncomputable abbrev structural_cons_code_term {bound free : SortContext S} (head tail : Term S bound free s) : Term S bound free s :=
   structural_raw_node_code_term .listCons (godel_pairing_term head tail)
 
-theorem nil_bounded (hℳ : Theory.Models ℳ theory) :
+theoremₛ nil_bounded (hℳ) :
     membership ℳ ((structural_nil_code_term : Term S [] [] s).eval (templateEnv .nil : Env (E hℳ).model [] [])) (omega hℳ) :=
   PureTotalCodeBounds.raw_node hℳ (templateEnv .nil : Env (PureSyntaxStage.expansion hℳ).model [] []) .listNil empty_set_term
-theorem cons_bounded (hℳ : Theory.Models ℳ theory) (head tail : Carrier ℳ) :
+theoremₛ cons_bounded (hℳ) (head tail : Carrier ℳ) :
     membership ℳ ((structural_cons_code_term (.fvar .here) (.fvar (.there .here))).eval
       (templateEnv (.cons head (.cons tail .nil)) : Env (E hℳ).model [] [s,s])) (omega hℳ) :=
   PureTotalCodeBounds.raw_node hℳ (templateEnv (.cons head (.cons tail .nil)) : Env (PureSyntaxStage.expansion hℳ).model [] [s,s]) .listCons (godel_pairing_term (.fvar .here) (.fvar (.there .here)))
 
-theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ) (kind : Kind)
-    (carrier interpretation symbols assignment length code result : Carrier ℳ) (h : Condition hℳ state kind carrier interpretation symbols assignment length code result) :
+theoremₛ condition_bounded (hℳ state kind)
+    (carrier interpretation symbols assignment length code result) (h : Condition hℳ state kind carrier interpretation symbols assignment length code result) :
     membership ℳ length (omega hℳ) ∧ membership ℳ code (omega hℳ) ∧ membership ℳ result (resultRange hℳ carrier) := by
   cases kind
   case term =>
@@ -250,11 +249,11 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ
         (resultRange_correct hℳ carrier result).mpr (Or.inr (hResult.symm ▸ cons_bounded hℳ headValue tailValues))⟩
   case formula => exact False.elim h
 
-theorem body_bounded (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ)
+theoremₛ body_bounded (hℳ carrier interpretation symbols assignment state output)
     (h : PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) state output) : membership ℳ output (ambient hℳ carrier) := by
   obtain_dep ⟨kind,length,code,result,rfl,hCondition⟩ := (body_correct hℳ carrier interpretation symbols assignment state output).mp h
   have h := condition_bounded hℳ state kind carrier interpretation symbols assignment length code result hCondition
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 
-theorem dependencies_covered : formulaCovered PureRelatedStage.functionCovered PureRelatedStage.relationCovered step = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureRelatedStage.functionCovered PureRelatedStage.relationCovered step = true := rfl
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureValueOperator

@@ -14,33 +14,21 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 传递集合的实际秩图满射到一个内部序数。 -/
-theorem rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
+theoremₛ rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
     ∃ α F, M.IsOrdinal α ∧ M.IsSetFunctionFromTo I F T α ∧ M.IsSetSurjectiveOnto I F T α ∧
       ∀ x β, M.PairMember I x β F ↔ M.mem x T ∧ Rk_d I x β := by
   classical
   obtain ⟨γ, hγ⟩ := rk_exists_l I hZF T
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => T⟩
-  let φ : BinarySchema 0 := { code := closedₛ rk_m (𝒞 := 𝒞) (.bound 1) .newest }
-  have hφ x β : φ.denote ρ x β ↔ Rk_d I x β := readₛ rk_sat_l I hZF.1 _ _ _
-  obtain_dep ⟨F, hF, hf'⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := γ)
-    (fun x _ => (rk_exists_l I hZF x).elim fun β hβ => ⟨β, (hφ x β).mpr hβ⟩)
-    (fun x _ α β ha hb => rk_unique_l I hZF.1 ((hφ x α).mp ha) ((hφ x β).mp hb))
-    (fun x β hx hβ => rk_member_l I hZF ((hφ x β).mp hβ) hγ hx)
-  have hf x β : M.PairMember I x β F ↔ M.mem x T ∧ Rk_d I x β :=
-    (hf' x β).trans (and_congr_right fun _ => hφ x β)
-  obtain ⟨A, hA⟩ := exists_range_of_setFunction hZF I hF.1 hF.2.1
+  obtainₛ F, hF, hf := ⟪x ∈ T ↦ β ∈ γ | Rk_d(x, β)⟫ using I
+  case total => exact fun x _ => rk_exists_l I hZF x
+  case unique => exact fun x _ α β ha hb => rk_unique_l I hZF.1 ha hb
+  case bound => exact fun x β hx hβ => rk_member_l I hZF hβ hγ hx
+  obtainₛ A, hA := ⟪ranₛ(F)⟫
   have hAγ : M.MemberSubset A γ := fun α ha => (hA α).mp ha |>.elim fun x hx => hF.output_mem_of_pairMember hx
   have hAtrans : M.TransitiveSet A := by
     intro α hα β hβα
     have hβo := (hγ.ordinal I).mem (hAγ α hα) |>.mem hβα
-    let η : Env M 1 := ⟨fun _ => β, fun _ => β⟩
-    let ψ : UnarySchema 1 := { code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (.mem (.bound 1) .newest) }
-    obtain ⟨D, hD'⟩ := separation_exists_d hZF ψ η A
-    have hD δ : M.mem δ D ↔ M.mem δ A ∧ (δ = β ∨ M.mem β δ) := by
-      rw [hD' δ]
-      simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-        Formula.satisfies_mem_iff]
-      rfl
+    obtainₛ D, hD := ⟪δ ∈ A | (δ = β ∨ β ∈ δ)⟫
     obtain_dep ⟨δ, hδ, hMin⟩ := (hγ.ordinal I).wellOrder.least D
       (fun δ hδ => hAγ δ ((hD δ).mp hδ).1) ⟨α, (hD α).mpr ⟨hα, Or.inr hβα⟩⟩
     obtain ⟨hδA, he | hβδ⟩ := (hD δ).mp hδ
@@ -76,13 +64,13 @@ theorem rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
   exact ⟨α, (hA α).mpr ⟨x, hxα⟩, hxα⟩
 
 /-- 小于基数 κ 的传递集合本身属于 Vκ。其序数秩像给出整个集合的共同层界。 -/
-theorem rk_transitive_mem_l (hZF : M.Models ZF) {T κ μ V}
-    (hT : M.TransitiveSet T) (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ)
+theoremₛ rk_transitive_mem_l (hZF) {T κ μ V}
+    (hT) (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ)
     (ht : M.CardinalLessOrEqual I T μ) (hV : V_d I κ V) : M.mem T V := by
   obtain_dep ⟨α, F, hα, hF, hs, hf⟩ := rk_image_l I hZF hT
   obtain ⟨G, hG⟩ := ordinal_image_bound_l I hZF (hκ.1.mem hμ) ht hF hs
   have not_le (hκα : M.MemberSubset κ α) : False := by
-    obtain ⟨J, hJ⟩ := exists_inclusionInjection hZF I hκα
+    obtainₛ J, hJ := ⟪κ ↪ α⟫ using I via hκα
     balance [hκ.2, equinumerous_of_cardinalLessOrEqual, exists_inclusionInjection,
       hκ.1.transitive.memberSubset, exists_compositionInjection]
   have hακ : M.mem α κ := by
@@ -98,9 +86,8 @@ theorem rk_transitive_mem_l (hZF : M.Models ZF) {T κ μ V}
   balance [Iff.mpr, rk_mem_l, ((hf x β).mp hxβ).2]
 
 /-- 传递集合的全部成员亦落在同一秩层。 -/
-theorem rk_transitive_bound_l (hZF : M.Models ZF) {T κ μ V}
-    (hT : M.TransitiveSet T) (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ)
-    (ht : M.CardinalLessOrEqual I T μ) (hV : V_d I κ V) : M.MemberSubset T V :=
+theoremₛ rk_transitive_bound_l (hZF) ..
+    (hT hκ hμ ht hV) : M.MemberSubset T V :=
   v_transitive_l I hV T (rk_transitive_mem_l I hZF hT hκ hμ ht hV)
 
 end YesMetaZFC.SetTheory.ZF

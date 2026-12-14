@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Base
 import YesMetaZFC.Model.Forcing.Maximum.Bounded
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # proper 后继的统一 club 名称
 
@@ -17,7 +17,7 @@ variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
 set_predicate Pr_name_body_formula_d / pr_name_body_m (x0 x1 x2 x3 x4) bound in M using I satisfies pr_name_body_formula_l :=
   ⟪Formula.satisfies_isOmega_iff(x2) ∧ pr_base_sat_l(x2, x3, x4, x3, x1, x0)⟫
 
-@[simp] theorem pr_name_body_closed_l : pr_name_body_m.FreeClosed := by
+@[simp] theoremₛ pr_name_body_closed_l : pr_name_body_m.FreeClosed := by
   simp only [pr_name_body_m, Definitional.Formula.FreeClosed]
   exact ⟨Formula.isOmega_freeClosed _ rfl, by balance [pr_base_m_freeClosed, Eq.refl]⟩
 
@@ -34,14 +34,14 @@ set_predicate Pr_name_check_d / pr_name_m (B R z b A T w X C) in M
   ⟪name_sat_l(B, A) ∧ name_sat_l(B, T) ∧ name_sat_l(B, w) ∧ name_sat_l(B, X) ∧ name_sat_l(B, C) ∧
     force_at_anchor_sat_l(rowₛ[C,X,w,A,T], B, R, z, b, T)⟫
 
-@[simp] theorem pr_name_closed_l {n} (B R z b A T w X C : Term n)
+@[simp] theoremₛ pr_name_closed_l {n} (B R z b A T w X C : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hb : b.freeSupport = [])
     (hA : A.freeSupport = []) (hT : T.freeSupport = []) (hw : w.freeSupport = [])
     (hX : X.freeSupport = []) (hC : C.freeSupport = []) :
     (pr_name_m B R z b A T w X C).FreeClosed := by balance [pr_name_m_freeClosed]
 
-theorem pr_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
-    (B R z b A T w X C : Term n) : Formula.satisfies ρ (pr_name_m B R z b A T w X C) ↔
+theoremₛ pr_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+    (B R z b A T w X C) : Formula.satisfies ρ (pr_name_m B R z b A T w X C) ↔
       Pr_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (A.eval ρ) (T.eval ρ) (w.eval ρ) (X.eval ρ) (C.eval ρ) := by
   simp only [pr_name_read_l M hE, Pr_name_check_d, Pr_name_d]
   apply and_congr_right; intro _
@@ -55,7 +55,7 @@ theorem pr_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 /-- 一次选择在同一条件上成立的全部 proper club 名称。 -/
-theorem pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T}
+theoremₛ pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T}
     (hA : Name_d M B A) (hT : Name_d M B T) (hb : M.mem b B) (hz : b ≠ z)
     (h : Forces_d M B R z (proper_exists_m .newest (.bound 1)) (ord_env_l M A T) b) :
     ∃ w X C, Pr_name_d M B R z b A T w X C := by
@@ -98,7 +98,7 @@ theorem pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T
   exact_pack ⟨w, X, C, hA, hT, hw, hX, hC, (hCF b hb hz).mp hXEx⟩
 
 /-- club 名称证书在任意接受原条件的泛型中成为实际的 proper club 见证。 -/
-theorem pr_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {U}
+theoremₛ pr_name_value_l (O) (hZF : M.Models ZF) {U}
     (hU : Generic_d M B R z U) {b A T w X C} (h : Pr_name_d M B R z b A T w X C) (hb : U b)
     {a t v x c : (extension_l M hZF B R z U).Domain}
     (ha : Qval_d M B R z U A a) (ht : Qval_d M B R z U T t) (hv : Qval_d M B R z U w v)
@@ -117,8 +117,8 @@ theorem pr_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {U}
       ((Formula.satisfies_conj_iff _ _ _).mp hv').2⟩
 
 /-- 实际 club 名称证书随条件加强保持；此步骤只使用 ZF。 -/
-theorem pr_name_lower_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b q A T w X C}
-    (hb : M.mem b B) (h : Pr_name_d M B R z b A T w X C) (hq : Below_d M B R z q b) :
+theoremₛ pr_name_lower_l (O hZF) {b q A T w X C}
+    (hb) (h : Pr_name_d M B R z b A T w X C) (hq : Below_d M B R z q b) :
     Pr_name_d M B R z q A T w X C := by
   have hn : ∀ t : Term 5, Name_d M B (t.eval (pr_name_env_l A T w X C)) := by
     intro t

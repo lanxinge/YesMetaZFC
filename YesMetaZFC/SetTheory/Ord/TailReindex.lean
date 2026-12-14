@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.SetTheory.KP.Ordinal
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 序数尾段的实际重新编号
 
@@ -19,26 +19,11 @@ structure Ot_reindex_d (I : 𝒞.Interpretation M) (α δ β f : M.Domain) : Pro
   range : ∀ x, (∃ i, M.PairMember I i x f) ↔ M.mem x α ∧ (δ = x ∨ M.mem δ x)
   order : ∀ i j x y, M.PairMember I i x f → M.PairMember I j y f → (M.mem i j ↔ M.mem x y)
 
-theorem ot_reindex_exists_l (Z : M.Models ZF) (I : 𝒞.Interpretation M) {α δ : M.Domain}
+theoremₛ ot_reindex_exists_l (Z : M.Models ZF) (I : 𝒞.Interpretation M) {α δ}
     (oa : M.IsOrdinal α) : ∃ β f, Ot_reindex_d I α δ β f := by
   let k := ZF.modelsKP Z
-  let φ : Delta0UnarySchema 1 := {
-    code := closedₛ .disj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) .newest)
-    delta0 := deltaₛ .disj (.atom ..) (.mem ..) }
-  let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
-  obtain_dep ⟨B,hB⟩ := KP.separation_exists_d k φ ρ α
-  have mem x : M.mem x B ↔ M.mem x α ∧ (δ = x ∨ M.mem δ x) := by
-    refine (hB x).trans (and_congr_right fun _ => ?_)
-    simp only [φ,schema_read,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq Z.1]
-    rfl
-  let ψ : BinarySchema 0 := { code := closedₛ .mem (.bound 1) .newest }
-  let σ : Env M 0 := ⟨Fin.elim0,fun _ => α⟩
-  obtain_dep ⟨R,rR,hR⟩ := ZF.exists_setRelationOn_of_denote Z I ψ σ B
-  have rel i j : M.PairMember I i j R ↔ M.mem i B ∧ M.mem j B ∧ M.mem i j := by
-    refine (hR i j).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)
-    simp only [ψ,schema_read,Formula.satisfies_mem_iff]
-    rfl
+  obtainₛ B, mem := ⟪x ∈ α | (δ = x ∨ δ ∈ x)⟫ via₀ k
+  obtainₛ R, rR, rel := ⟪i, j ∈ B | i ∈ j⟫ using I
   have sub x (xB : M.mem x B) := ((mem x).mp xB).1
   have order : M.IsSetCodedWellOrder I R B := by
     refine ⟨⟨rR.1,⟨fun x _ xx => KP.mem_irrefl_d k x ((rel x x).mp xx).2.2,?_⟩,?_⟩,?_⟩
@@ -60,7 +45,7 @@ theorem ot_reindex_exists_l (Z : M.Models ZF) (I : 𝒞.Interpretation M) {α δ
     ⟨hg.1,hg.2.1,fun x hx => ((hg.2.1 x).mp hx).imp fun i xi => ⟨(ran i).mpr ⟨x,xi⟩,xi⟩⟩
   have bij : M.IsSetBijectionFromTo I g B β :=
     ⟨⟨fn,hg.isSetInjective Z I order⟩,fun i hi => ((ran i).mp hi).imp fun x xi => ⟨fn.input_mem_of_pairMember xi,xi⟩⟩
-  obtain_dep ⟨f,hf,rev⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ f, hf, rev := ⟪invₛ(g)⟫ via bij
   have range x : (∃ i, M.PairMember I i x f) ↔ M.mem x B :=
     ⟨fun ⟨i,ix⟩ => hf.1.1.output_mem_of_pairMember ix,fun hx => (hf.2 x hx).imp fun _ h => h.2⟩
   have ff : M.IsSetFunctionFromTo I f β α :=
@@ -70,7 +55,7 @@ theorem ot_reindex_exists_l (Z : M.Models ZF) (I : 𝒞.Interpretation M) {α δ
       ((rel x y).trans ((and_iff_right (hf.1.1.output_mem_of_pairMember ix)).trans
         (and_iff_right (hf.1.1.output_mem_of_pairMember jy))))⟩
 
-theorem Ot_reindex_d.root_l {I : 𝒞.Interpretation M} {α δ β f z x : M.Domain}
+theoremₛ Ot_reindex_d.root_l {I : 𝒞.Interpretation M} {α δ β f z x : M.Domain}
     (h : Ot_reindex_d I α δ β f) (δα : M.mem δ α) (zero : ∀ i, ¬ M.mem i z)
     (zx : M.PairMember I z x f) : δ = x := by
   rcases ((h.range x).mp ⟨z,zx⟩).2 with eq | lt
@@ -78,8 +63,8 @@ theorem Ot_reindex_d.root_l {I : 𝒞.Interpretation M} {α δ β f z x : M.Doma
   · obtain_dep ⟨i,iδ⟩ := (h.range δ).mpr ⟨δα,.inl rfl⟩
     exact (zero i ((h.order i z δ x iδ zx).mpr lt)).elim
 
-theorem Ot_reindex_d.successor_l (Z : M.Models ZF) {I : 𝒞.Interpretation M} {α δ β f i j x y : M.Domain}
-    (h : Ot_reindex_d I α δ β f) (oa : M.IsOrdinal α) (s : M.SuccessorOf j i)
+theoremₛ Ot_reindex_d.successor_l (Z) {I} {α δ β f i j x y}
+    (h oa) (s : M.SuccessorOf j i)
     (ix : M.PairMember I i x f) (jy : M.PairMember I j y f) : M.SuccessorOf y x := by
   have yα := h.inject.1.output_mem_of_pairMember jy
   have xy := (h.order i j x y ix jy).mp s.predecessor_mem
@@ -101,8 +86,8 @@ theorem Ot_reindex_d.successor_l (Z : M.Models ZF) {I : 𝒞.Interpretation M} {
     · exact Z.1.eq_of_same_members t x e ▸ xy
 
 /-- 极限以前的新编号在旧极限以前共尾。 -/
-theorem Ot_reindex_d.limit_l (k : M.Models KP) {I : 𝒞.Interpretation M} {α δ β f j y : M.Domain}
-    (h : Ot_reindex_d I α δ β f) (oa : M.IsOrdinal α) (lim : M.IsLimitOrdinal j) (jy : M.PairMember I j y f) :
+theoremₛ Ot_reindex_d.limit_l (k : M.Models KP) {I} {α δ β f j y}
+    (h oa) (lim : M.IsLimitOrdinal j) (jy) :
     M.IsLimitOrdinal y ∧ ∀ x, M.mem x y → ∃ i a, M.mem i j ∧ M.PairMember I i a f ∧ M.mem x a := by
   have yα := h.inject.1.output_mem_of_pairMember jy
   have oy := oa.mem yα

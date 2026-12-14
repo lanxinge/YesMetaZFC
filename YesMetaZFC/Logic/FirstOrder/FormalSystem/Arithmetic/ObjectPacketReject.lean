@@ -10,20 +10,20 @@ set_option autoImplicit false
 
 noncomputable def forestCode (input : List Tree) : Nat := listValue (input.map treeValue)
 
-theorem tree_code (tag : Nat) (children : List Tree) :
+theoremₛ tree_code (tag : Nat) (children : List Tree) :
     treeValue (.node tag children) = godel_pair_value tag (forestCode children) + 1 := treeValue_node _ _
 
-theorem forestCode_cons (head : Tree) (rest : List Tree) :
+theoremₛ forestCode_cons (head : Tree) (rest : List Tree) :
     forestCode (head :: rest) = godel_pair_value 1 (godel_pair_value (treeValue head) (forestCode rest)) + 1 := rfl
 
-theorem forest_head_le (head : Tree) (rest : List Tree) : treeValue head ≤ forestCode (head :: rest) :=
+theoremₛ forest_head_le (head rest) : treeValue head ≤ forestCode (head :: rest) :=
   list_field_le List.mem_cons_self
 
-theorem forest_tail_code_le (head : Tree) (rest : List Tree) : forestCode rest ≤ forestCode (head :: rest) :=
+theoremₛ forest_tail_code_le (head rest) : forestCode rest ≤ forestCode (head :: rest) :=
   Nat.le_trans (right_le_godel_pair_value _ _)
     (Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _))
 
-theorem tree_rule_accept (tag : Nat) (children : List Tree) (tail : Nat)
+theoremₛ tree_rule_accept (tag children) (tail : Nat)
     (hForest : Acceptance rules (nodeValue 4 [forestCode children, children.length, tail, forest children tail])) :
     Acceptance rules (nodeValue 3 [treeValue (.node tag children), tail, tree (.node tag children) tail]) := by
   let mid := forest children tail
@@ -60,12 +60,12 @@ theorem tree_rule_accept (tag : Nat) (children : List Tree) (tail : Nat)
   rw [tree_code, tree_node]
   exact h
 
-theorem forest_nil_accept (tail : Nat) : Acceptance rules (nodeValue 4 [forestCode [] , 0, tail, tail]) :=
+theoremₛ forest_nil_accept (tail) : Acceptance rules (nodeValue 4 [forestCode [] , 0, tail, tail]) :=
   accept_head forestNil (by table_mem) (fun _ => tail) (by decide)
     (by intro guard h; exact False.elim (List.not_mem_nil h))
     (by intro premise h; exact False.elim (List.not_mem_nil h))
 
-theorem forest_cons_accept (head : Tree) (rest : List Tree) (tail : Nat)
+theoremₛ forest_cons_accept (head rest tail)
     (hRest : Acceptance rules (nodeValue 4 [forestCode rest, rest.length, tail, forest rest tail]))
     (hHead : Acceptance rules (nodeValue 3 [treeValue head, forest rest tail, tree head (forest rest tail)])) :
     Acceptance rules (nodeValue 4 [forestCode (head :: rest), (head :: rest).length, tail, forest (head :: rest) tail]) := by
@@ -100,13 +100,13 @@ theorem forest_cons_accept (head : Tree) (rest : List Tree) (tail : Nat)
   exact h
 
 mutual
-theorem tree_accept (input : Tree) (tail : Nat) :
+theoremₛ tree_accept (input : Tree) (tail) :
     Acceptance rules (nodeValue 3 [treeValue input, tail, tree input tail]) := by
   cases input with
   | node tag children => balance [tree_rule_accept, forest_accept]
 termination_by sizeOf input
 
-theorem forest_accept (input : List Tree) (tail : Nat) :
+theoremₛ forest_accept (input : List Tree) (tail) :
     Acceptance rules (nodeValue 4 [forestCode input, input.length, tail, forest input tail]) := by
   cases input with
   | nil => exact forest_nil_accept tail
@@ -126,7 +126,7 @@ open ObjectHorn
 set_option autoImplicit false
 
 mutual
-theorem tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail ≠ output) :
+theoremₛ tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail ≠ output) :
     Rejection rules (nodeValue 3 [treeValue input, tail, output]) := by
   cases input with
   | node tag children =>
@@ -159,7 +159,7 @@ theorem tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail �
       balance [forest_reject]
 termination_by sizeOf input
 
-theorem forest_reject (input : List Tree) (count tail output : Nat)
+theoremₛ forest_reject (input : List Tree) (count tail output : Nat)
     (hBad : ¬ (count = input.length ∧ forest input tail = output)) :
     Rejection rules (nodeValue 4 [forestCode input, count, tail, output]) := by
   refine_balance [Rejection.of_tagged heads_tagged]

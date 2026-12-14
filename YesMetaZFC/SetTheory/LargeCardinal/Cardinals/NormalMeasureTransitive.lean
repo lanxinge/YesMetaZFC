@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 若载体包含临界点的全部子集，原正规测度的每项性质都可在该载体中读取。 -/
-theorem nm_measure_transitive_l (hE : Extensional M) {B κ U : M.Domain}
+theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
     (tr : M.TransitiveSet B) (hκ : M.mem κ B) (hU : M.mem U B)
     (subsets : ∀ x, M.MemberSubset x κ → M.mem x B) (h : Nm_measure_d κ U) :
     Nm_measure_d (M := rt_model_l B ⟨⟨κ,hκ⟩⟩) ⟨κ,hκ⟩ ⟨U,hU⟩ := by
@@ -74,7 +74,7 @@ theorem nm_measure_transitive_l (hE : Extensional M) {B κ U : M.Domain}
       (fiber x.val).trans (and_congr_right fun _ => (rt_entry_l tr nb hE x b' f).symm)⟩
 
 /-- 搬运同一个模型内的正规测度及其临界点。 -/
-theorem nm_measure_map_l (hZF : M.Models ZF) {ω c d X R Y S π : M.Domain}
+theoremₛ nm_measure_map_l (hZF : M.Models ZF) {ω c d X R Y S π : M.Domain}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (my : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S) (j : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y π)
     {k u : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) mx.1.2.1).Domain}
@@ -95,7 +95,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 传递模型中的正规测度给出其实际代表族使用的滤基。 -/
-theorem nm_base_trans_l {Y y K : M.Domain} (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
+theoremₛ nm_base_trans_l {Y y K : M.Domain} (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
     {k u : (smdl_structure_l I (R := K) dst.1.2.1).Domain}
     (measure : Nm_measure_d k u) : FilterZF.Base_d k.val u.val := by
   have base := measure.ultra.1.base_l

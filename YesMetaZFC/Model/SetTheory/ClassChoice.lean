@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 类状态与转移均由原公式给出；只在构造出的集合层内使用对象选择公理。 -/
-theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
+theoremₛ ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
     (V : BinarySchema n) (φ : UnarySchema (n+2)) (ρ : Env M n)
     {ω o a} (hω : M.IsOmega ω) (ho : ∀ x, ¬ M.mem x o) (ha : V.denote ρ o a)
     (ht : ∀ i j x, M.mem i ω → M.SuccessorOf j i → V.denote ρ i x →
@@ -74,15 +74,8 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
     · exact ⟨a, haX, (hθ i x a).mpr (Or.inr ⟨hv, rfl⟩)⟩)
   have valid : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x F → V.denote ρ i x := by
     apply hω.induction (fun i => ∀ x, M.PairMember I i x F → V.denote ρ i x)
-    · let t : Fin n → Term (n+3) := fun i => .bound ⟨i.val+3, by omega⟩
-      let η : UnarySchema (n+1) := {
-        code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, t]] .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-          (binary_pred_m V t (.bound 1) .newest)) }
-      obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF η (ρ.push F) ω
-      refine ⟨C, fun i => (hC i).trans (and_congr_right fun _ => ?_)⟩
-      simp only [schema_read, η, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-        Formula.satisfies_orderedPairMem_iff I, binary_pred_sat_l]
-      rfl
+    · obtainₛ C, hC := ⟪i ∈ ω | ∀ x, ⟨i, x⟩[_] ∈ F → binary_pred_sat_l[V] (ρ, i, x)⟫ using I
+      exact ⟨C, hC⟩
     · intro z hz' x hzx
       have he := hZF.1.eq_of_same_members z o (fun t => iff_of_false (hz' t) (ho t))
       have hx := hF.1.2 z x a hzx (hz z hz')

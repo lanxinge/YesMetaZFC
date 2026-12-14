@@ -13,7 +13,7 @@ variable {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
-theorem add_right_cancel_m {s t : Term signature_m [] Δ .num}
+theoremₛ add_right_cancel_m {s t}
     (u : Term signature_m [] Δ .num)
     (h : Derives T Γ (.equal (add_m s u) (add_m t u))) :
     Derives T Γ (.equal s t) := by
@@ -48,15 +48,15 @@ theorem add_right_cancel_m {s t : Term signature_m [] Δ .num}
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h₂
   balance [Derives.imp_elim]
 
-theorem add_left_cancel_m (s : Term signature_m [] Δ .num)
-    {t u : Term signature_m [] Δ .num}
+theoremₛ add_left_cancel_m (s : Term signature_m [] Δ .num)
+    {t u}
     (h : Derives T Γ (.equal (add_m s t) (add_m s u))) :
     Derives T Γ (.equal t u) :=
   add_right_cancel_m hO s (Derives.eq_trans (add_comm_m hO t s)
     (Derives.eq_trans h (add_comm_m hO s u)))
 
 /-- 和为零时左加数为零；后继分支由 Q 的非零公理排除。 -/
-theorem add_eq_zero_left_m {s t : Term signature_m [] Δ .num}
+theoremₛ add_eq_zero_left_m {s t}
     (h : Derives T Γ (.equal (add_m s t) zero_m)) : Derives T Γ (.equal s zero_m) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
@@ -87,8 +87,8 @@ theorem add_eq_zero_left_m {s t : Term signature_m [] Δ .num}
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h₂
   balance [Derives.imp_elim]
 
-theorem add_eq_zero_right_m {s t : Term signature_m [] Δ .num}
-    (h : Derives T Γ (.equal (add_m s t) zero_m)) : Derives T Γ (.equal t zero_m) := by
+theoremₛ add_eq_zero_right_m ..
+    (h) : Derives T Γ (.equal t zero_m) := by
   balance [add_eq_zero_left_m, Derives.eq_trans, add_comm_m]
 
 end YesMetaZFC.Logic.Arithmetic.PA

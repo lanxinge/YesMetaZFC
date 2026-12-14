@@ -21,8 +21,8 @@ noncomputable def Ol_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop :=
     ∀ j : M.Domain → E.Domain, (∀ x t, Check_d M b x t → Qval_d M B R z G t (j x)) →
       ∀ α, M.IsOrdinal α → Ol_rank_d J (j ω) (j α) (j T) → Ol_sentence_d J (j ω) (j α) (j a)
 
-theorem ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
-    {ω T a : M.Domain} (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a) :
+theoremₛ ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
+    {ω T a} (valid : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a) :
     Ol_generic_d Z ω T a := by
   intro B R z O G g b gb E J j check α ord rank
   let K := ZF.modelsKP Z
@@ -95,8 +95,8 @@ theorem ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Func
   balance [Iff.mp, ol_sentence_sat_l, (preserves_zf_l O Z g).1,
     ((compare g gp j check' hV k kc ol_sentence_body_m a).mpr truth)]
 
-theorem ol_generic_valid_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
-    {ω T a : M.Domain} (valid : Ol_generic_d Z ω T a) : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a := by
+theoremₛ ol_generic_valid_l (Z d onto)
+    {ω T a} (valid : Ol_generic_d Z ω T a) : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a := by
   intro B R z alg α ord p hp nz _ premise
   let O := cond_order_l M Z.1 (KP.exists_pair (ZF.modelsKP Z)) alg.toBoolean_d
   obtain_dep ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, α, ω].get i)

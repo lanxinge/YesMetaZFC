@@ -39,7 +39,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只要求实际字母载体可数；不把整个模型可数作为枚举的前提。 -/
-theorem td_enum_l {Ω X R U A z : M.Domain}
+theoremₛ td_enum_l {Ω X R U A z}
     (carrier : ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U R)
     (count : M.CardinalLessOrEqual I A Ω) (hz : M.mem z X) (letter : Rd_entry_d z U R) :
     ∃ E, Td_enum_d Ω X R U E := by
@@ -50,8 +50,8 @@ theorem td_enum_l {Ω X R U A z : M.Domain}
     fun x hx hU => onto x ((carrier x).mpr ⟨hx,hU⟩)⟩
 
 /-- 重置使奇祖先列为空；已有合法字母直接满足零深度调度。 -/
-theorem td_depth_zero_l (J : kpair_convention_l.Interpretation M)
-    {Ω X R U z : M.Domain} (hΩ : M.IsOmega Ω) :
+theoremₛ td_depth_zero_l (J : kpair_convention_l.Interpretation M)
+    {Ω X R U z} (hΩ : M.IsOmega Ω) :
     ∃ d F, (∀ x, ¬ M.mem x d) ∧ Td_depth_d J Ω X R U d F ∧ Td_pick_d J Ω d F z := by
   obtain_dep ⟨d,empty,hd⟩ := hΩ.1.1
   have product : M.IsCartesianProduct J d d Ω := fun p =>
@@ -65,8 +65,8 @@ theorem td_depth_zero_l (J : kpair_convention_l.Interpretation M)
     exact (empty n succ.predecessor_mem).elim
 
 /-- 从实际父表和父枚举构造新表。只用函数图及字母成员关系保持。 -/
-theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
-    (old : Td_depth_d I Ω X R U d F) (hΩ : M.IsOmega Ω)
+theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
+    (old : Td_depth_d I Ω X R U d F) (hΩ)
     (edge : M.IsSetFunctionFromTo I j X Y)
     (image : ∀ x y, Rd_entry_d x y j → Rd_entry_d x U R → Rd_entry_d y V S)
     (enum : Fn0_d Ω X E)
@@ -75,13 +75,13 @@ theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
       ∀ p y, Rd_entry_d p y F' ↔ Td_depth_next_d Ω d F E j p y := by
   obtain_dep ⟨D,product,fn⟩ := old.table
   obtain_dep ⟨d',succ,hd'⟩ := hΩ.1.2 d old.natural
-  obtain_dep ⟨D',product'⟩ := ZF.exists_cartesianProduct hZF I d' Ω
-  let φ : BinarySchema 5 := {
-    code := closedₛ td_depth_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
-  let ρ : Env M 5 := ⟨fun i => [Ω,d,F,E,j].get i,fun _ => d⟩
-  have sat p y : φ.denote ρ p y ↔ Td_depth_next_d Ω d F E j p y :=
-    readₛ td_depth_next_sat_l hZF.1 ..
-  have total p (hp : M.mem p D') : ∃ y, φ.denote ρ p y := by
+  obtainₛ D', product' := ⟪d' × Ω⟫ using I
+  have target p y (_ : M.mem p D') (hy : Td_depth_next_d Ω d F E j p y) : M.mem y Y := by
+    obtain_dep ⟨_,_,_,_,_,_,xy⟩ := hy
+    exact edge.output_mem_of_pairMember xy
+  obtainₛ F', fn', graph := ⟪p ∈ D' ↦ y ∈ Y | Td_depth_next_d(Ω, d, F, E, j, p, y)⟫ using I
+  case total =>
+    intro p hp
     obtain_dep ⟨i,hi,e,he,pair⟩ := (product' p).mp hp
     have entry : ∃ x, M.mem x X ∧
         ((M.mem i d ∧ Rd_entry_d p x F) ∨ (i = d ∧ Rd_entry_d e x E)) := by
@@ -92,10 +92,11 @@ theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
         exact ⟨x,hx,Or.inr ⟨hZF.1.eq_of_same_members i d eq,ex⟩⟩
     obtain_dep ⟨x,hx,value⟩ := entry
     obtain_dep ⟨y,_,xy⟩ := edge.2.2 x hx
-    exact ⟨y,(sat p y).mpr ⟨i,e,x,pair,he,value,xy⟩⟩
-  have unique p (_ : M.mem p D') y y' (hy : φ.denote ρ p y) (hy' : φ.denote ρ p y') : y = y' := by
-    obtain_dep ⟨i,e,x,pair,_,value,xy⟩ := (sat p y).mp hy
-    obtain_dep ⟨i',e',x',pair',_,value',xy'⟩ := (sat p y').mp hy'
+    exact ⟨y,⟨i,e,x,pair,he,value,xy⟩⟩
+  case unique =>
+    intro p _ y y' hy hy'
+    obtain_dep ⟨i,e,x,pair,_,value,xy⟩ := hy
+    obtain_dep ⟨i',e',x',pair',_,value',xy'⟩ := hy'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     have eq : x = x' := by
       rcases value with ⟨hi,px⟩ | ⟨rfl,ex⟩ <;> rcases value' with ⟨hi',px'⟩ | ⟨eq,ex'⟩
@@ -104,13 +105,9 @@ theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) _ hi').elim
       · exact (fn0_function_l (ZF.modelsKP hZF) enum).1.2 _ x x' ex ex'
     exact edge.1.2 x y y' xy (eq.symm ▸ xy')
-  have target p y (_ : M.mem p D') (hy : φ.denote ρ p y) : M.mem y Y := by
-    obtain_dep ⟨_,_,_,_,_,_,xy⟩ := (sat p y).mp hy
-    exact edge.output_mem_of_pairMember xy
-  obtain_dep ⟨F',fn',graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique target
   have law p y : Rd_entry_d p y F' ↔ Td_depth_next_d Ω d F E j p y := by
     change M.PairMember I p y F' ↔ _
-    rw [graph,sat]
+    rw [graph]
     refine ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,e,x,pair,he,value,_⟩ := h
     have hi : M.mem i d' := (succ i).mpr (value.elim
@@ -123,8 +120,8 @@ theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
     (value.elim (fun h => old.letters p x h.2) (fun h => letters e x h.2))
 
 /-- 从当前深度直接选字母。规范配对可能留有空号，空号使用已有合法字母。 -/
-theorem Td_depth_d.pick_l {Ω X R U d F z₀ : M.Domain}
-    (table : Td_depth_d I Ω X R U d F) (hΩ : M.IsOmega Ω)
+theoremₛ Td_depth_d.pick_l {Ω X R U d F z₀}
+    (table : Td_depth_d I Ω X R U d F) (hΩ)
     (hz : M.mem z₀ X) (letter : Rd_entry_d z₀ U R) :
     ∃ z, M.mem z X ∧ Rd_entry_d z U R ∧ Td_pick_d I Ω d F z := by
   classical
@@ -148,7 +145,7 @@ theorem Td_depth_d.pick_l {Ω X R U d F z₀ : M.Domain}
   · exact ⟨z₀,hz,letter,fun n i e _ hs hi he code _ => (task ⟨n,i,e,hs,hi,he,code⟩).elim⟩
 
 /-- 每个实际任务在其配对代码的下一深度命中；不含全局阶段命中前提。 -/
-theorem Td_pick_d.hit_l {Ω d F z i e n p y : M.Domain}
+theoremₛ Td_pick_d.hit_l {Ω d F z i e n p y}
     (pick : Td_pick_d I Ω d F z) (fn : M.IsSetFunction I F)
     (hi : M.mem i Ω) (he : M.mem e Ω) (code : Oc_pair_d I i e n)
     (succ : M.SuccessorOf d n) (pair : KPair_d M p i e) (value : Rd_entry_d p y F) :

@@ -22,7 +22,7 @@ structure Cl_limit_scale_d {W : Structure.{u}} (k : W.Models KP) (ω κ α ν : 
   packing : ∃ A j, W.IsCartesianProduct (kp_pair_l k) A ν ν ∧ W.IsSetInjectionFromTo (kp_pair_l k) j A ν
 
 /-- 真正低于临界点的前段用自然数编号。全长前段使用同一条件内的 κ 配对图。 -/
-theorem cl_limit_scale_l {W : Structure.{u}} (hZF : M.Models ZF) (k : W.Models KP)
+theoremₛ cl_limit_scale_l {W : Structure.{u}} (hZF : M.Models ZF) (k : W.Models KP)
     (sep : Sep_schema_d W) (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
     {ω κ α ν : W.Domain} (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
@@ -42,9 +42,9 @@ theorem cl_limit_scale_l {W : Structure.{u}} (hZF : M.Models ZF) (k : W.Models K
 
 /-- 从原递归前段取并，对任意列在同一实际条件内构造规范商和坍塌。
     外部可迭代性只用于验证这份商，取值方程与原图的旧坐标同时保留。 -/
-theorem Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
     {ω₀ z₀ E S F α ν : W[P.src,P.R].Domain}
-    (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+    (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E.val)
     (roots : ∀ i p, Rd_entry_d i p E.val → Nonempty (Co_pmax_condition_d Z ω Ω z p))
     (lim : W[P.src,P.R].IsLimitOrdinal α) (scale : Cl_limit_scale_d P.kpD ω₀ P.k α ν)
@@ -178,7 +178,7 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 把原递归的全部可数传递极限、完整初等腿和计数图收进同一工作条件内的一张实际表。 -/
-theorem Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
     {ω₀ z₀ E S F α ν : W[P.src,P.R].Domain}
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E.val)

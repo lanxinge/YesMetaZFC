@@ -24,13 +24,13 @@ noncomputable def codeGraph : Formula ℒ [] [setSort] :=
   .existsE setSort <| .conj (applyTemplate logicalGraph (.cons (.bvar .here) .nil))
     (PureRelationDefinitions.mem (.fvar .here) (.bvar .here))
 
-theorem logical_unique (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
+theoremₛ logical_unique (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
     (hFirst : logicalGraph.satisfies (templateEnv (.cons first .nil)))
     (hSecond : logicalGraph.satisfies (templateEnv (.cons second .nil))) : first = second := by
   obtain_dep ⟨output,_,hUnique⟩ := logical_functional hℳ
   balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
 
-theorem code_graph_correct (hℳ : Theory.Models ℳ theory) {output : Carrier ℳ}
+theoremₛ code_graph_correct (hℳ) {output : Carrier ℳ}
     (hOutput : logicalGraph.satisfies (templateEnv (.cons output .nil))) (code : Carrier ℳ) :
     codeGraph.satisfies (templateEnv (.cons code .nil)) ↔ membership ℳ code output := by
   change (∃ candidate, _ ∧ membership ℳ code candidate) ↔ _
@@ -59,11 +59,11 @@ noncomputable def relationCovered : RelationSymbol → Bool
   | symbol => PureAllSchemaStage.relationCovered symbol
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
-theorem prior_extension : CoveredExtension PureAllSchemaStage.interpretation interpretation.function interpretation.relation
+theoremₛ prior_extension : CoveredExtension PureAllSchemaStage.interpretation interpretation.function interpretation.relation
     PureAllSchemaStage.functionCovered PureAllSchemaStage.relationCovered functionCovered relationCovered := by
   apply extend_m <;> rfl
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.baseLogicalAxiomSet, .logicalAxiomSet]
     (PureAllSchemaStage.functional hℳ) ?_ ?_
   · rfl
@@ -72,47 +72,47 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     · exact logical_functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 noncomputable def baseValue (hℳ : Theory.Models ℳ theory) : Carrier ℳ := (expansion hℳ).function .baseLogicalAxiomSet .nil
 noncomputable def logicalValue (hℳ : Theory.Models ℳ theory) : Carrier ℳ := (expansion hℳ).function .logicalAxiomSet .nil
-theorem base_graph (hℳ : Theory.Models ℳ theory) : baseGraph.satisfies (templateEnv (.cons (baseValue hℳ) .nil)) :=
+theoremₛ base_graph (hℳ) : baseGraph.satisfies (templateEnv (.cons (baseValue hℳ) .nil)) :=
   ((realizes hℳ).function .baseLogicalAxiomSet .nil _).mpr rfl
-theorem logical_graph (hℳ : Theory.Models ℳ theory) : logicalGraph.satisfies (templateEnv (.cons (logicalValue hℳ) .nil)) :=
+theoremₛ logical_graph (hℳ) : logicalGraph.satisfies (templateEnv (.cons (logicalValue hℳ) .nil)) :=
   ((realizes hℳ).function .logicalAxiomSet .nil _).mpr rfl
 
-theorem prior_translation {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ prior_translation {parameters} (body : Formula S [] parameters)
     (hCovered : formulaCovered PureAllSchemaStage.functionCovered PureAllSchemaStage.relationCovered body = true) :
     openFormula interpretation body = openFormula PureAllSchemaStage.interpretation body := by
   balance [prior_extension.translation]
 
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) .. (body)
     (hTranslate : openFormula interpretation body = openFormula PureAllSchemaStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureAllSchemaStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureAllSchemaStage.realizes hℳ, realizes hℳ]
 
-theorem base_membership (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
+theoremₛ base_membership (hℳ code) :
     membership ℳ code (baseValue hℳ) ↔ baseCondition.satisfies
       (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) :=
   ((base_correct hℳ _).mp (base_graph hℳ) code).trans
     (transfer hℳ baseCondition (prior_translation _ rfl) (.cons code .nil))
 
-theorem generation_specification (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
+theoremₛ generation_specification (hℳ code) :
     membership ℳ code (logicalValue hℳ) ↔ generation.satisfies
       (templateEnv (.cons code (.cons (logicalValue hℳ) .nil)) : Env (expansion hℳ).model [] [s,s]) :=
   (logical_fixed hℳ (logical_graph hℳ) code).trans
     (transfer hℳ generation (prior_translation _ dependencies_covered) (.cons code (.cons (logicalValue hℳ) .nil)))
 
-theorem base_subset (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ)
+theoremₛ base_subset (hℳ code)
     (hCode : membership ℳ code (baseValue hℳ)) : membership ℳ code (logicalValue hℳ) := by
   have hBase := ((base_correct hℳ _).mp (base_graph hℳ) code).mp hCode
   have hStep := (body_correct hℳ (logicalValue hℳ) code).mpr (Or.inl hBase)
   exact ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalInduction.omega hℳ) (body_bounded hℳ)
     (body_mono hℳ) (logical_graph hℳ)).1 code).mpr hStep
 
-theorem closure_rule (hℳ : Theory.Models ℳ theory) (source index target : Carrier ℳ)
+theoremₛ closure_rule (hℳ) (source index target : Carrier ℳ)
     (hSource : membership ℳ source (logicalValue hℳ))
     (hClosure : (canonical_forall_closure_code_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons source (.cons index (.cons target .nil))) : Env (expansion hℳ).model [] [s,s,s])) :
@@ -122,7 +122,7 @@ theorem closure_rule (hℳ : Theory.Models ℳ theory) (source index target : Ca
   exact ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalInduction.omega hℳ) (body_bounded hℳ)
     (body_mono hℳ) (logical_graph hℳ)).1 target).mpr hStep
 
-theorem logical_closed (hℳ : Theory.Models ℳ theory) :
+theoremₛ logical_closed (hℳ) :
     (logical_axiom_code_closed_condition (logical_axiom_set_term : Term S [] [] s)).satisfies
       (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   constructor
@@ -131,24 +131,24 @@ theorem logical_closed (hℳ : Theory.Models ℳ theory) :
   · intro source index target h
     exact closure_rule hℳ source index target h.1 h.2
 
-theorem logical_generated (hℳ : Theory.Models ℳ theory) :
+theoremₛ logical_generated (hℳ) :
     (logical_axiom_code_generated_condition (logical_axiom_set_term : Term S [] [] s)).satisfies
       (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   intro code
   exact generation_specification hℳ code
 
-theorem logical_definition (hℳ : Theory.Models ℳ theory) :
+theoremₛ logical_definition (hℳ) :
     logical_axiom_set_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) :=
   ⟨logical_closed hℳ,logical_generated hℳ⟩
-theorem base_definition (hℳ : Theory.Models ℳ theory) :
+theoremₛ base_definition (hℳ) :
     base_logical_axiom_set_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   intro code; exact base_membership hℳ code
 
-theorem code_definition (hℳ : Theory.Models ℳ theory) (code : Carrier ℳ) :
+theoremₛ code_definition (hℳ code) :
     (expansion hℳ).relation .isLogicalAxiomCode (.cons code .nil) ↔ membership ℳ code (logicalValue hℳ) :=
   ((realizes hℳ).relation .isLogicalAxiomCode (.cons code .nil)).symm.trans (code_graph_correct hℳ (logical_graph hℳ) code)
 
-theorem logical_code_axioms (hℳ : Theory.Models ℳ theory) :
+theoremₛ logical_code_axioms (hℳ) :
     logical_axiom_code_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) :=
   ⟨base_definition hℳ,logical_definition hℳ,fun code => code_definition hℳ code⟩
 

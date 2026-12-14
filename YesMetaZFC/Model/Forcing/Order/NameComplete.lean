@@ -10,7 +10,7 @@ import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.Forcing.Order.NameContext
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 联合枝的共享枚举与全部登记读取
 
@@ -37,7 +37,7 @@ structure Jt_prefix_d (X C As Ag n s p e e' f v w s₀ p₀ e₀ f₀ v₀ w₀ 
   conditions : Rg_at_d n e₀ f₀ v₀
   parameters : Rg_at_d n e₀ C w₀
 
-theorem Jt_tree_d.prefixes_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A q t z s p v w e e' g f : M.Domain}
+theoremₛ Jt_tree_d.prefixes_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A q t z s p v w e e' g f}
     (tree : Jt_tree_d hZF ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A)
     (hw : M.IsOmega ω) (fq : M.IsSetFunctionFromTo I q ω Y) (branch : Branch_d F A q)
     (cols : Jt_cols_d hZF a b c d l r q t z s p v w)
@@ -66,9 +66,8 @@ theorem Jt_tree_d.prefixes_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a 
     by balance [Iff.mpr, ds_restrict_iff_l, ff.1, gf₀.mono_l, pg₀.mono_l] ,
     (ds_restrict_iff_l I fv₀ fv.1).mpr vv,(ds_restrict_iff_l I fw₀ fw.1).mpr ww,reg,params⟩
 
-theorem Jt_tree_d.decode_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A q : M.Domain}
-    (tree : Jt_tree_d hZF ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A)
-    (hw : M.IsOmega ω) (fq : M.IsSetFunctionFromTo I q ω Y) (branch : Branch_d F A q) :
+theoremₛ Jt_tree_d.decode_l ..
+    (tree hw fq branch) :
     ∃ t z s p v w e g f, Jt_cols_d hZF a b c d l r q t z s p v w ∧
       M.IsSetFunctionFromTo I s ω Ys ∧ M.IsSetFunctionFromTo I p ω Yg ∧
       Fn0_d ω X e ∧ Fn0_d ω Q f ∧ Fn0_d ω ω v ∧ Fn0_d ω ω w ∧ Branch_d Fs As s ∧ Branch_d Fg Ag p ∧
@@ -112,12 +111,12 @@ theorem Jt_tree_d.decode_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b 
     exact ⟨e₀,w₀,node.parameters,node.left_cut,node.parameter_cut⟩
 
 /-- 共享枚举且登记完整的两条实际分量枝，总能合成原联合树的枝。 -/
-theorem Jt_tree_d.of_data_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A s p v w e g f : M.Domain}
-    (tree : Jt_tree_d hZF ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A)
+theoremₛ Jt_tree_d.of_data_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A s p v w e g f}
+    (tree)
     (fs : M.IsSetFunctionFromTo I s ω Ys) (bs : Branch_d Fs As s)
     (fp : M.IsSetFunctionFromTo I p ω Yg) (bp : Branch_d Fg Ag p)
     (fv : Fn0_d ω ω v) (fw : Fn0_d ω ω w)
-    (se : Fseq_recode_d I ds s e) (pe : Fseq_recode_d I dg p e) (pg : Fseq_recode_d I hg p g) (gf : Fseq_recode_d I lg g f)
+    (se) (pe : Fseq_recode_d I dg p e) (pg gf)
     (reg : Rg_d e f v) (params : Rg_d e C w) :
     ∃ q t z, M.IsSetFunctionFromTo I q ω Y ∧ Branch_d F A q ∧ Jt_cols_d hZF a b c d l r q t z s p v w := by
   obtain_dep ⟨q,t,z,fq,cols⟩ := tree.letters.word_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fs)
@@ -158,7 +157,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Gh_closed_d.run_l {ω Q T H N e p₀ : M.Domain} (closed : Gh_closed_d Q T H N)
+theoremₛ Gh_closed_d.run_l {ω Q T H N e p₀} (closed : Gh_closed_d Q T H N)
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (fe : M.IsSetFunctionFromTo I e ω N)
     (onto : M.IsSetSurjectiveOnto I e ω N) (hp₀ : M.mem p₀ N) (hpH : M.mem p₀ H) :
     ∃ f v, Fn0_d ω N f ∧ Fn0_d ω ω v ∧ (∀ i p, Entry_d M i p f → M.mem p H) ∧
@@ -167,7 +166,7 @@ theorem Gh_closed_d.run_l {ω Q T H N e p₀ : M.Domain} (closed : Gh_closed_d Q
       (∀ i j p q, M.SuccessorOf j i → Entry_d M i p f → Entry_d M j q f →
         ∀ a, Entry_d M i a e → Gh_step_d Q T H p a q) ∧
       ∀ p, M.mem p N → M.mem p H → ∃ i q, Entry_d M i q f ∧ Entry_d M q p T := by
-  obtain_dep ⟨S,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N H
+  obtainₛ S, inter := ⟪z ∈ N | z ∈ H⟫
   let ρ : Env M 3 := ⟨fun i => [Q,T,H].get i,fun _ => H⟩
   let φ : UnarySchema 5 := { code := closedₛ gh_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) (.bound 1) .newest }
   have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q T H p a q := readₛ gh_step_sat_l hZF.1 ..
@@ -206,7 +205,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem gh_branches_l {ω c X R a C L T E K W D J Y d h F A H B Z Y' d' h' l r F' A' : M.Domain}
+theoremₛ gh_branches_l {ω c X R a C L T E K W D J Y d h F A H B Z Y' d' h' l r F' A'}
     (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (P V p₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -233,7 +232,7 @@ theorem gh_branches_l {ω c X R a C L T E K W D J Y d h F A H B Z Y' d' h' l r F
   let params : Fin 3 → M.Domain := Fin.cases p₀.val (Fin.cases P.val (Fin.cases V.val Fin.elim0))
   have owned i : M.mem (params i) X := Fin.cases p₀.property (Fin.cases P.property (Fin.cases V.property (fun i => Fin.elim0 i))) i
   obtain_dep ⟨S,finite,read⟩ := ZF.finite_params_l I hZF hw params
-  obtain_dep ⟨B',union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B S
+  obtainₛ B', union := ⟪B ∪ S⟫
   have sub' : M.MemberSubset B' X := fun x hx => ((union x).mp hx).elim (sub x)
     (fun hx => ((read x).mp hx).elim fun i eq => eq.symm ▸ owned i)
   obtain_dep ⟨N,cN,RN,inside,nx,small,closed,model,elem,compatible⟩ := gh_hull_l hZFC hw source trans native
@@ -286,7 +285,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem gr_model_l {ω c X R N d S e f u : M.Domain} (hw : M.IsOmega ω)
+theoremₛ gr_model_l {ω c X R N d S e f u} (hw : M.IsOmega ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (model : Ssub_d I c d X R N S) (elem : Selem_d I ω c d)
@@ -334,7 +333,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从两棵已构造的分量树和原参数列，实际装配全部联合树数据。 -/
-theorem jt_context_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag P V B : M.Domain}
+theoremₛ jt_context_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag P V B}
     (hw : M.IsOmega ω) (sh : Sh_tree_d hZF ω c X R u S L T E K Wₛ D J Ys ds hs Fs As)
     (gn : Gn_tree_d hZF ω X P V Zg Yg dg hg lg rg Fg Ag) (hP : M.mem P X) (hV : M.mem V X) (fb : Fn0_d ω X B) :
     ∃ C, Jt_params_d ω X P V C ∧ (∀ i x, Entry_d M i x B → ∃ k, Entry_d M k x C) ∧
@@ -344,12 +343,12 @@ theorem jt_context_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg l
     sh.sequences gn.sequences sh.tree gn.tree
   exact_pack ⟨C,params,cover,Z,W,Y,a,b,c',d',l,r,F,A,tree⟩
 
-theorem jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A q : M.Domain}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A q}
+    (hw) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (P V : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P V P)
-    (sh : Sh_tree_d hZF ω c X R u S L T E K Wₛ D J Ys ds hs Fs As)
+    (sh)
     (gn : Gn_tree_d hZF ω X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (params : Jt_params_d ω X P.val V.val C) (fq : M.IsSetFunctionFromTo I q ω Y) (branch : Branch_d F A q) :
@@ -395,7 +394,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem jt_complete_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A H B : M.Domain}
+theoremₛ jt_complete_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A H B}
     (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (P V p₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -420,12 +419,12 @@ theorem jt_complete_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg 
   have full := smem_full_l I source trans
   have edge := image_entry_iff_l Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1
   have fC := fn0_function_l (ZF.modelsKP hZF) params.function
-  obtain ⟨B₀,range⟩ := ZF.exists_range_of_setFunction hZF I fC.1 fC.2.1
+  obtainₛ B₀, range := ⟪ranₛ(C)⟫
   have fB := params.function.retarget_l (fun i x ix => (range x).mpr ⟨i,ix⟩)
   have ontoB : M.IsSetSurjectiveOnto I C ω B₀ := fun x hx => ((range x).mp hx).imp fun i ix => ⟨(fB.bound_l ix).1,ix⟩
   obtain_dep ⟨ι,fi,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) fB) ontoB
-  obtain_dep ⟨B',union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B B₀
+  obtainₛ B', union := ⟪B ∪ B₀⟫
   have sub' : M.MemberSubset B' X := fun x hx => ((union x).mp hx).elim (sub x)
     (fun hx => ((range x).mp hx).elim fun _ h => (params.function.bound_l h).2)
   obtain_dep ⟨N,cN,RN,e,s,p,g,f,u₀,v,inside,small,hull,fe,onto,fn,fv,fs,bs,se,fp,bp,pe,pg,gf,_,kept,reg,zero,cofinal⟩ :=
@@ -478,61 +477,51 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem nr_deadline_l {ω X Q T b τ x f : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nr_deadline_l {ω X Q T b τ x f} (hw : M.IsOmega ω)
     (total : ∀ i, M.mem i ω → ∃ k, M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k) :
     ∃ u, Fn0_d ω ω u ∧ ∀ i k, Rd_entry_d i k u → Nr_hit_d X Q T b τ x f i k := by
   let ρ : Env M 8 := ⟨fun i => [ω,X,Q,T,b,τ,x,f].get i,fun _ => ω⟩
   let hit : BinarySchema 8 := {
     code := closedₛ nr_hit_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
   have read i k : hit.denote ρ i k ↔ Nr_hit_d X Q T b τ x f i k := readₛ nr_hit_sat_l hZF.1 ..
-  let least : BinarySchema 8 := {
-    code := closedₛ[by simp -implicitDefEqProofs [hit,Definitional.Formula.FreeClosed]] .conj (.mem .newest (.bound 2)) (.conj hit.code.erase (set[10] ⟪∀ l ∈ ⌜(.newest : Term 10)⌝ₛ,
-      ¬ ⌜nr_hit_m⌝ₚ(⌜(.bound 3 : Term 10)⌝ₛ,⌜(.bound 4 : Term 10)⌝ₛ,⌜(.bound 5 : Term 10)⌝ₛ,
-        ⌜(.bound 6 : Term 10)⌝ₛ,⌜(.bound 7 : Term 10)⌝ₛ,⌜(.bound 8 : Term 10)⌝ₛ,⌜(.bound 9 : Term 10)⌝ₛ,
-        ⌜(.bound 1 : Term 10)⌝ₛ,l)⟫)) }
-  have sat i k : least.denote ρ i k ↔ M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k ∧
-      ∀ l, M.mem l k → ¬ Nr_hit_d X Q T b τ x f i l := by
-    apply (BinarySchema.read_open _ _ ρ i k).trans
-    simp only [hit, schema_read, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, nr_hit_sat_l hZF.1, Definitional.Term.eval_weaken]
-    rfl
   have ordinal := hw.isOrdinal (ZF.modelsKP hZF)
-  obtain_dep ⟨u,fu,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I least ρ (source := ω) (target := ω) (by
+  obtainₛ u, fu, entries := ⟪i ∈ ω ↦ k ∈ ω |
+    k ∈ ω ∧ Nr_hit_d(X, Q, T, b, τ, x, f, i, k) ∧ ∀ l ∈ k, ¬ Nr_hit_d(X, Q, T, b, τ, x, f, i, l)⟫ using I
+  case total =>
     intro i hi
-    obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d hZF (⟨hit.code⟩ : UnarySchema 9) (ρ.push i) ω
-    have members k : M.mem k D ↔ M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k := (sep k).trans (and_congr_right fun _ => read i k)
+    obtainₛ D, members := ⟪k ∈ ω | Nr_hit_d(X, Q, T, b, τ, x, f, i, k)⟫
     obtain_dep ⟨k,hk,success⟩ := total i hi
     obtain_dep ⟨l,hl,minimal⟩ := ordinal.wellOrder.least D (fun k hk => ((members k).mp hk).1) ⟨k,(members k).mpr ⟨hk,success⟩⟩
     obtain ⟨hlω,hitl⟩ := (members l).mp hl
-    refine ⟨l,(sat i l).mpr ⟨hlω,hitl,?_⟩⟩
+    refine ⟨l,⟨hlω,hitl,?_⟩⟩
     intro j jl hj
     rcases minimal j ((members j).mpr ⟨ordinal.transitive l hlω j jl,hj⟩) with eq | lj
     · exact KP.mem_irrefl_d (ZF.modelsKP hZF) l ((hZF.1.eq_of_same_members l j eq).symm ▸ jl)
-    · exact KP.mem_irrefl_d (ZF.modelsKP hZF) l ((ordinal.mem hlω).transitive j jl l lj))
-    (fun i _ k l hk hl => by
-      obtain_dep ⟨hk,ak,mk⟩ := (sat i k).mp hk
-      obtain_dep ⟨hl,al,ml⟩ := (sat i l).mp hl
-      rcases ordinal.wellOrder.linear.compare k hk l hl with eq | kl | lk
-      · exact hZF.1.eq_of_same_members k l eq
-      · exact (ml k kl ak).elim
-      · exact (mk l lk al).elim)
-    (fun i k _ hk => ((sat i k).mp hk).1)
-  exact ⟨u,by balance [fn0_of_function_l] ,fun i k ik => ((sat i k).mp ((entries i k).mp ik).2).2.1⟩
+    · exact KP.mem_irrefl_d (ZF.modelsKP hZF) l ((ordinal.mem hlω).transitive j jl l lj)
+  case unique =>
+    intro i _ k l hk hl
+    obtain_dep ⟨hk,ak,mk⟩ := hk
+    obtain_dep ⟨hl,al,ml⟩ := hl
+    rcases ordinal.wellOrder.linear.compare k hk l hl with eq | kl | lk
+    · exact hZF.1.eq_of_same_members k l eq
+    · exact (ml k kl ak).elim
+    · exact (mk l lk al).elim
+  exact ⟨u,by balance [fn0_of_function_l] ,fun i k ik => (((entries i k).mp ik).2).2.1⟩
 
-theorem nr_run_l {ω X Q T N e f x b τ p : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nr_run_l {ω X Q T N e f x b τ p} (hw)
     (fe : Fn0_d ω N e) (onto : M.IsSetSurjectiveOnto I e ω N) (ff : Fn0_d ω Q f) (fx : Fn0_d ω ω x)
     (hb : M.mem b N) (hτ : M.mem τ N)
     (root : M.mem b Q ∧ Rd_entry_d p b T ∧ Nr_base_d X Q T ω b τ p)
     (zero : ∀ o, (∀ y, ¬ M.mem y o) → Rd_entry_d o p f)
-    (total : ∀ i, M.mem i ω → ∃ k, M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k) :
+    (total) :
     ∃ u v w, Fn0_d ω ω u ∧ Fn0_d ω ω v ∧ Fn0_d ω ω w ∧ Nr_at_d ω X Q T ω e f x u v w ∧
       (∀ i k z, Rd_entry_d i k v → Rd_entry_d k z e → z = b) ∧
       (∀ i k z, Rd_entry_d i k w → Rd_entry_d k z e → z = τ) := by
   obtain_dep ⟨u,fu,hit⟩ := nr_deadline_l hZF hw total
   obtain_dep ⟨a,ha,ab⟩ := onto b hb
   obtain_dep ⟨c,hc,cτ⟩ := onto τ hτ
-  obtain_dep ⟨v,fv,cv⟩ := ZF.exists_constantFunction hZF I (source := ω) ha
-  obtain_dep ⟨w,fw,cw⟩ := ZF.exists_constantFunction hZF I (source := ω) hc
+  obtainₛ v, fv, cv := ⟪ω ↦ a⟫ using I via ha
+  obtainₛ w, fw, cw := ⟪ω ↦ c⟫ using I via hc
   have ef := fn0_function_l (ZF.modelsKP hZF) fe
   have pf := fn0_function_l (ZF.modelsKP hZF) ff
   have xf := fn0_function_l (ZF.modelsKP hZF) fx
@@ -573,7 +562,7 @@ variable {c X R : M.Domain} (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R
   (trans : M.TransitiveSet X)
 include trans
 
-theorem Gh_collapse_d.real_pull_l {N d H B F j e V P U G H₀ x : M.Domain}
+theoremₛ Gh_collapse_d.real_pull_l {N d H B F j e V P U G H₀ x}
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF) :
     let L := smdl_structure_l I (R := R) source.1.2.1
     let E := extension_l L native
@@ -666,7 +655,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem jt_collapse_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A q : M.Domain}
+theoremₛ jt_collapse_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A q}
     (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans : M.TransitiveSet X) (certificate : Zc_model_d I ω c X R)
     (P V : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P V P)
@@ -708,8 +697,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Nr_link_d.complete_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
-    de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An H x : M.Domain}
+theoremₛ Nr_link_d.complete_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An H x}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω P V p₀ b₀ τ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)

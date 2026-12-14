@@ -76,9 +76,9 @@ noncomputable def Tg_raw_reset_factory_d
 variable (hZFC : M.Models ZFC)
 
 /-- 实际请求直接调用原反射核、保存工厂和原树延伸；原生理论由根图自动供应。 -/
-theorem Tg_raw_request_d.reset_factory_l
-    {ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q c₀ n m T Q G E Λ d o : M.Domain}
-    {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.reset_factory_l
+    {ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q c₀ n m T Q G E Λ d o}
+    {v}
     (request : Tg_raw_request_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q ⟨o,n,Q,G,Λ⟩ v)
     (root : Zc_model_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c₀ X₀ R₀)

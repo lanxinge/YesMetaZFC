@@ -14,11 +14,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem kripke_generic_l {C S z a ω κ Q T : M.Domain} (O : Cond_order_d M C S z)
+theoremₛ kripke_generic_l {C S z a ω κ Q T} (O : Cond_order_d M C S z)
     (hw : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I C κ)
     (space : Fseq_space_d I ω κ Q) (L : Cond_order_d M Q T Q)
     (order : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
-    {H : M.Domain → Prop} (generic : Generic_d M C S z H) (ha : H a) (collapse : Collapses_d C S z a ω κ) :
+    {H} (generic : Generic_d M C S z H) (ha : H a) (collapse : Collapses_d C S z a ω κ) :
     ∃ Γ, Dmap_at_d Q T Q C S z Γ a ∧ Generic_d M Q T Q (Pull_generic_d M Γ H) ∧
       Miso_over_d (extension_l M hZF Q T Q (Pull_generic_d M Γ H)) (extension_l M hZF C S z H)
         (Gval_d M Q T Q (Pull_generic_d M Γ H)) (Gval_d M C S z H) := by

@@ -10,8 +10,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 /-- 只读取标准根行的有限多个旧赋值坐标。等号指令使用实际等号，
     所以该解码适用于带谓词的对角线关系。 -/
-theorem pf_ssat_standard_l (Z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I ω n F)
-    {k : Nat} (hr : M.mem r n) (nr : Num_d k r) :
+theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
+    {k} (hr : M.mem r n) (nr : Num_d k r) :
     ∃ d, ∃ φ : Pf_formula d, ∃ v : Fin d → M.Domain, φ.FreeClosed ∧ (∀ i, M.mem (v i) ω) ∧
       ∀ {c X R E H : M.Domain} (s : Smdl_d I c X R),
         M.IsFunctionSpace I E ω X → Seval_d I X R E F n H →
@@ -74,7 +74,7 @@ theorem pf_ssat_standard_l (Z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I
         exact ⟨y.val,g,y.property,hg,(env y g hg ((hE g).mpr hgE)).mpr hy⟩
 
 /-- 实际图在所有有限带谓词公式上初等时，在标准自然数上的整个内部码域也初等。 -/
-theorem pf_smap_l (Z : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ pf_smap_l (Z) {ω c d X Y R S j} (hw : M.IsOmega ω)
     (std : Omega_std_d ω)
     (s : Smdl_d I c X R) (t : Smdl_d I d Y S) (hj : M.IsSetInjectionFromTo I j X Y)
     (e : (smdl_structure_l I (R := R) s.2.1).Domain → (smdl_structure_l I (R := S) t.2.1).Domain)
@@ -82,8 +82,8 @@ theorem pf_smap_l (Z : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : M.IsOmeg
     (el : ∀ {n} (φ : Pf_formula n), φ.FreeClosed → ∀ ρ : Env (smdl_structure_l I (R := R) s.2.1) n,
       Pf_sat_d ρ φ ↔ Pf_sat_d (image_env_l e ρ) φ) : Smap_d I ω c d X Y j := by
   obtain_dep ⟨C,cs⟩ := scode_exists_l I Z hw
-  obtain_dep ⟨A,a⟩ := ZF.exists_functionSpace Z I ω X
-  obtain_dep ⟨B,b⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ A, a := ⟪ω ⟶ X⟫ using I
+  obtainₛ B, b := ⟪ω ⟶ Y⟫ using I
   refine ⟨hj,C,cs,?_⟩
   intro r f g hr hf hg align
   obtain_dep ⟨n,F,k,code⟩ := (cs r).mp hr
@@ -104,7 +104,7 @@ theorem pf_smap_l (Z : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : M.IsOmeg
       ((read t b hJ (image_env_l e ρ) g ((b g).mpr hg) hρ).symm.trans (satisfies_decode_l I Z.1 t code b).symm)))
 
 /-- 实际谓词结构的对角线编码保留全部带谓词公式。 -/
-private theorem pf_spred_image_l {c X A R : M.Domain}
+private theoremₛ pf_spred_image_l {c X A R}
     (s : Spred_d I c X A R) (hX : Nonempty {x // M.mem x X}) {n} (φ : Pf_formula n)
     (ρ : Env (pf_expand_l (InnerModel.rt_model_l X hX) (fun a => M.mem a.val A)) n) :
     Pf_sat_d ρ φ ↔ Pf_sat_d (⟨ρ.bound,ρ.free⟩ : Env (smdl_structure_l I (R := R) s.1.2.1) n) φ := by
@@ -117,11 +117,10 @@ private theorem pf_spred_image_l {c X A R : M.Domain}
     fun h => h.2.2.elim Or.inl (fun ⟨eq,ha⟩ => Or.inr ⟨Subtype.ext eq,ha⟩)⟩
 
 /-- 在标准自然数上，以实际图构造完整的内部带谓词初等证书。 -/
-theorem pf_spred_l (Z : M.Models ZF) {ω X A Y B j : M.Domain} (hw : M.IsOmega ω)
-    (std : Omega_std_d ω)
+theoremₛ pf_spred_l (Z) {ω X A Y B j} (hw std)
     (sa : M.MemberSubset A X) (sb : M.MemberSubset B Y)
     (nx : Nonempty {x // M.mem x X}) (ny : Nonempty {y // M.mem y Y})
-    (hj : M.IsSetInjectionFromTo I j X Y)
+    (hj)
     (e : (InnerModel.rt_model_l X nx).Domain → (InnerModel.rt_model_l Y ny).Domain)
     (graph : ∀ x, M.PairMember I x.val (e x).val j)
     (el : ∀ {n} (φ : Pf_formula n), φ.FreeClosed →

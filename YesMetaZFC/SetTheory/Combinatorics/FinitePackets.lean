@@ -37,21 +37,20 @@ private set_predicate Bl_extra_d / bl_extra_m (D F Q m) in M :=
   ⟪∃ A X, Bl_lift_d(D, F, X, A, m) ∧ X ⊆ Q⟫
 
 omit I in
-private theorem bl_nat_succ_l (Z : M.Models ZF) {ω n k} (hω : M.IsOmega ω)
+private theoremₛ bl_nat_succ_l (Z : M.Models ZF) {ω n k} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hk : M.SuccessorOf k n) : M.mem k ω := by
   obtain ⟨j, hj, hjω⟩ := hω.1.2 n hn
   exact hj.eq Z.1 hk ▸ hjω
 
-private theorem bl_packet_size_l (Z : M.Models ZF) {ω n T}
-    (hn : M.mem n ω) (hne : ∃ i, M.mem i n) (h : M.Equinumerous I n T) :
+private theoremₛ bl_packet_size_l (Z) {ω n T}
+    (hn) (hne : ∃ i, M.mem i n) (h : M.Equinumerous I n T) :
     Finite_d I ω T ∧ ∃ x, M.mem x T := by
   obtain ⟨G, hG⟩ := h.symm Z I
   obtain ⟨_, hF⟩ := h
   obtain ⟨i, hi⟩ := hne
   exact ⟨⟨n, hn, G, hG.1⟩, (hF.1.1.2.2 i hi).imp fun x hx => hx.1⟩
 
-private theorem bl_delete_card_l (Z : M.Models ZF) {ω n k A X m} (hω : M.IsOmega ω)
-    (hn : M.mem n ω) (hk : M.SuccessorOf k n) (hA : M.Equinumerous I k A)
+private theoremₛ bl_delete_card_l (Z) {ω n k A X m} (hω hn hk) (hA : M.Equinumerous I k A)
     (hm : M.mem m A) (hX : ∀ x, M.mem x X ↔ M.mem x A ∧ x ≠ m) :
     M.Equinumerous I n X := by
   let K := ZF.modelsKP Z
@@ -70,7 +69,7 @@ private theorem bl_delete_card_l (Z : M.Models ZF) {ω n k A X m} (hω : M.IsOme
       exact ⟨fun hx => (Classical.em (x = m)).elim Or.inr (fun h => Or.inl ⟨hx, h⟩),
         fun h => h.elim And.left (fun he => he.symm ▸ hm)⟩
     obtain ⟨_, hAs⟩ := ZF.insert_bound_l I Z hs ⟨H, hH.1⟩ hi
-    obtain ⟨_, hsn⟩ := ZF.exists_inclusionInjection Z I (source := s) (target := n) (fun x hx =>
+    obtainₛ _, hsn := ⟪s ↪ n⟫ using I via (fun x hx =>
       ((hs x).mp hx).elim ((o.mem hn).transitive j h x) (fun hx => Z.1.eq_of_same_members x j hx ▸ h))
     obtain ⟨_, hAn⟩ := ZF.exists_compositionInjection Z I hAs hsn
     obtain ⟨_, hKA⟩ := hA
@@ -78,8 +77,7 @@ private theorem bl_delete_card_l (Z : M.Models ZF) {ω n k A X m} (hω : M.IsOme
   · obtain ⟨_, hXn⟩ := hle
     exact (ZF.cardinal_not_le_member_l I Z hj h (ZF.exists_compositionInjection Z I hF.1 hXn)).elim
 
-private theorem bl_project_exists_l (Z : M.Models ZF) {ω n k A} (hω : M.IsOmega ω)
-    (hn : M.mem n ω) (hk : M.SuccessorOf k n) (hA : M.MemberSubset A ω)
+private theoremₛ bl_project_exists_l (Z) {ω n k A} (hω hn hk) (hA : M.MemberSubset A ω)
     (h : M.Equinumerous I k A) : ∃ X m, Bl_project_d A X m := by
   obtain ⟨hf, hne⟩ := bl_packet_size_l I Z (bl_nat_succ_l Z hω hn hk) ⟨n, hk.predecessor_mem⟩ h
   obtain ⟨m, hm, hmax⟩ := ZF.finite_max_l I Z hω (hω.isOrdinal (ZF.modelsKP Z)) hf hA hne
@@ -87,7 +85,7 @@ private theorem bl_project_exists_l (Z : M.Models ZF) {ω n k A} (hω : M.IsOmeg
   exact ⟨X, m, hm, hmax, hX⟩
 
 /-- 固定大小的候选包的单点情形就是正集上的单点抽取。 -/
-theorem bl_packets_one_l (Z : M.Models ZFC) {ω W k P N B E κ a o} (hω : M.IsOmega ω)
+theoremₛ bl_packets_one_l (Z : M.Models ZFC) {ω W k P N B E κ a o} (hω)
     (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
     (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
     (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B)
@@ -95,7 +93,7 @@ theorem bl_packets_one_l (Z : M.Models ZFC) {ω W k P N B E κ a o} (hω : M.IsO
     Bl_extract_d I ω B E k := by
   let z := ZFC.models_zf_l Z
   intro _ D hD avoid
-  obtain ⟨V, hV⟩ := KP.exists_union (ZF.modelsKP z) D
+  obtainₛ V, hV := ⟪⋃D⟫
   have hVo : M.MemberSubset V ω := by
     intro x hx
     obtain ⟨T, hT, hx⟩ := (hV x).mp hx
@@ -121,7 +119,7 @@ theorem bl_packets_one_l (Z : M.Models ZFC) {ω W k P N B E κ a o} (hω : M.IsO
   exact ⟨T, hT, fun j hj => ((hy j).mp hj |>.trans ((hy x).mp hxT).symm).symm ▸ hx, x, hxT, hn⟩
 
 /-- 过滤已排除成员后，去掉包的最大点，对投影使用归纳假设，再提升。 -/
-theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω)
+theoremₛ bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B)
     (hn : M.mem n ω) (hk : M.SuccessorOf k n) (hne : ∃ j, M.mem j n)
     (ih : Bl_extract_d I ω B E n) (hD : Bl_packets_d I B k D) (avoid : Bl_avoid_d I ω E D)
@@ -134,11 +132,8 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
   have nat A (hA : M.mem A D) : M.MemberSubset A ω := by
     obtain ⟨_, U, hU, hAU⟩ := hD A hA
     exact fun x hx => hB.1 x ((hB.2.2 U hU).1 x (hAU x hx))
-  let φ : UnarySchema 2 := {code := closedₛ (bl_proj_set_m (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => D, fun _ => D⟩ : Env M 1).push F
-  obtain ⟨S, hS⟩ := ZF.separation_exists_d z φ ρ P
-  have ss X : M.mem X S ↔ M.mem X P ∧ Bl_proj_set_d D F X :=
-    (hS X).trans (and_congr_right fun _ => by exact readₛ bl_proj_set_sat_l z.1 _ _ _ _)
+  obtainₛ S, ss := ⟪X ∈ P | Bl_proj_set_d(D, F, X)⟫
   have hS' : Bl_packets_d I B n S := by
     intro X hX
     obtain ⟨_, A, m, hA, _, hp⟩ := (ss X).mp hX
@@ -147,7 +142,7 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
       fun x hx => hAU x ((hp.2.2 x).mp hx).1⟩
   have av : Bl_avoid_d I ω E S := by
     intro G hG fG c hc
-    obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K F G
+    obtainₛ U, hU := ⟪F ∪ G⟫
     have hUE i (hi : M.mem i U) : M.mem i E := ((hU i).mp hi).elim (hF i) (hG i)
     obtain ⟨A, hA, h⟩ := avoid U hUE (ZF.finite_union_l I z hω fF fG hU) c hc
     obtain ⟨X, m, hp⟩ := bl_project_exists_l I z hω hn hk (nat A hA) (hD A hA).1
@@ -157,10 +152,7 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
       fun x hx => ⟨(h x (sub x hx)).1,
         fun e he => (h x (sub x hx)).2 e ((hU e).mpr (Or.inr he))⟩⟩
   obtain ⟨Q, hQ, many, orth⟩ := ih hne S hS' av
-  let ψ : UnarySchema 3 := {code := closedₛ (bl_extra_m (.bound 3) (.bound 2) (.bound 1) .newest)}
-  obtain ⟨Y, hY⟩ := ZF.separation_exists_d z ψ (ρ.push Q) ω
-  have yy m : M.mem m Y ↔ M.mem m ω ∧ Bl_extra_d D F Q m :=
-    (hY m).trans (and_congr_right fun _ => by exact readₛ bl_extra_sat_l z.1 _ _ _ _ _)
+  obtainₛ Y, yy := ⟪m ∈ ω | Bl_extra_d(D, F, Q, m)⟫
   have lift_union {X A m Z U} (hp : Bl_project_d A X m)
       (hX : M.MemberSubset X Q) (hm : M.mem m Z) (hU : ∀ x, M.mem x U ↔ M.mem x Q ∨ M.mem x Z) :
       M.MemberSubset A U := fun x hx => (hU x).mpr ((Classical.em (x = m)).elim
@@ -169,11 +161,11 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
       (h : Fe_orth_d I ω Q e) (k : Fe_orth_d I ω R e) : Fe_orth_d I ω U e := by
     obtain ⟨A, hA, h⟩ := h
     obtain ⟨B, hB, k⟩ := k
-    obtain ⟨C, hC⟩ := KP.exists_unionOfTwo K A B
+    obtainₛ C, hC := ⟪A ∪ B⟫
     exact ⟨C, by balance [ZF.finite_union_l] , fun x hx he => (hC x).mpr
       (((hU x).mp hx).imp (fun hx => h x hx he) (fun hx => k x hx he))⟩
   by_cases all : ∀ e, M.mem e E → Fe_orth_d I ω Y e
-  · obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K Q Y
+  · obtainₛ U, hU := ⟪Q ∪ Y⟫
     refine Or.inl ⟨U, fun x hx => ((hU x).mp hx).elim (hQ x) (fun hx => ((yy x).mp hx).1),
       ?_, fun e he => union_orth hU (orth e he) (all e he)⟩
     intro c hc
@@ -183,7 +175,7 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
     exact ⟨A, hA, lift_union hp hXQ hmY hU, x, ((hp.2.2 x).mp hx).1, hxn⟩
   · obtain ⟨e, he, no⟩ : ∃ e, M.mem e E ∧ ¬ Fe_orth_d I ω Y e :=
       Classical.byContradiction fun h => all (fun e he => Classical.byContradiction fun ne => h ⟨e, he, ne⟩)
-    obtain ⟨R, hR⟩ := KP.intersection_exists_d K Y e
+    obtainₛ R, hR := ⟪z ∈ Y | z ∈ e⟫
     have rn : M.MemberSubset R ω := fun x hx => ((yy x).mp ((hR x).mp hx).1).1
     have cof c (hc : M.mem c ω) : ∃ m, M.mem m R ∧ ¬ M.mem m c := by
       apply Classical.byContradiction
@@ -195,7 +187,7 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
     have hnot (h : M.mem e F) : False := by
       obtain ⟨A, X, ⟨_, miss, hp⟩, _⟩ := ((yy m).mp ((hR m).mp hm).1).2
       exact miss m hp.1 e h ((hR m).mp hm).2
-    obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K Q R
+    obtainₛ U, hU := ⟪Q ∪ R⟫
     refine Or.inr ⟨e, U, he, hnot, fun x hx => ((hU x).mp hx).elim (hQ x) (rn x), ?_, ?_⟩
     · intro c hc
       obtain ⟨m, hm, hmc⟩ := cof c hc
@@ -213,16 +205,11 @@ private set_predicate Bl_touch_set_d / bl_touch_set_m (b V) in M :=
   ⟪∃ x ∈ b, x ∈ V⟫
 
 /-- 与有限初段相交的所有块合起来仍有有限界。 -/
-theorem bl_touch_bound_l (Z : M.Models ZF) {ω W B b} (hω : M.IsOmega ω)
-    (hB : Bl_family_d I ω W B) (hb : M.mem b ω) :
+theoremₛ bl_touch_bound_l (Z : M.Models ZF) {ω W B b} (hω hB) (hb : M.mem b ω) :
     ∃ c, M.mem c ω ∧ ∀ V, M.mem V B → (∃ x, M.mem x b ∧ M.mem x V) → M.MemberSubset V c := by
   let K := ZF.modelsKP Z
-  let φ : UnarySchema 1 := {code := closedₛ (bl_touch_set_m (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  obtain ⟨S, hS⟩ := ZF.separation_exists_d Z φ ρ B
-  have ss V : M.mem V S ↔ M.mem V B ∧ Bl_touch_set_d b V :=
-    (hS V).trans (and_congr_right fun _ => by exact readₛ bl_touch_set_sat_l _ _ _)
-  obtain ⟨T, hT⟩ := KP.intersection_exists_d K W b
+  obtainₛ S, ss := ⟪V ∈ B | Bl_touch_set_d(b, V)⟫
+  obtainₛ T, hT := ⟪z ∈ W | z ∈ b⟫
   have fin : Finite_d I ω T := ⟨b, hb, ZF.exists_inclusionInjection Z I (fun x hx => ((hT x).mp hx).2)⟩
   let ψ : BinarySchema 1 := {code := closedₛ (bl_touch_m (.bound 2) (.bound 1) .newest)}
   let η : Env M 1 := ⟨fun _ => B, fun _ => B⟩
@@ -246,9 +233,8 @@ theorem bl_touch_bound_l (Z : M.Models ZF) {ω W B b} (hω : M.IsOmega ω)
   exact ⟨c, hc, fun V hv h x hx => bound x (cover V ((ss V).mpr ⟨hv, h⟩) x hx)⟩
 
 /-- 有限初段只触及有限多个块，故足够晚的见证点所在整块避开该初段。 -/
-theorem bl_late_avoid_l (Z : M.Models ZF) {ω W B k D Q b} (hω : M.IsOmega ω)
-    (hB : Bl_family_d I ω W B) (hD : Bl_packets_d I B k D) (many : Fe_late_d ω D Q)
-    (hb : M.mem b ω) :
+theoremₛ bl_late_avoid_l (Z : M.Models ZF) {ω W B k D Q b} (hω hB hD) (many : Fe_late_d ω D Q)
+    (hb) :
     ∃ A, M.mem A D ∧ M.MemberSubset A Q ∧ ∀ x, M.mem x A → ¬ M.mem x b := by
   obtain ⟨c, hc, bound⟩ := bl_touch_bound_l I Z hω hB hb
   obtain ⟨A, hA, hAQ, x, hxA, hn⟩ := many c hc
@@ -273,16 +259,13 @@ private set_predicate Bl_inc_d / bl_inc_m (F j) in M using I :=
     Formula.satisfies_orderedPairMem_iff(j, H, F) → A ⊆ H⟫
 
 /-- 相邻阶段的排除族单调，便可沿全部内部自然数阶段追踪一次排除。 -/
-private theorem bl_inc_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
+private theoremₛ bl_inc_l (Z : M.Models ZF) {ω F U} (hω)
     (hF : M.IsSetFunctionFromTo I F ω U)
     (step : ∀ i j A H, M.SuccessorOf j i → M.PairMember I i A F → M.PairMember I j H F → M.MemberSubset A H) :
     ∀ j, M.mem j ω → Bl_inc_d I F j := by
-  let φ : UnarySchema 1 := {code := closedₛ (bl_inc_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  have sat j : φ.denote ρ j ↔ Bl_inc_d I F j := readₛ bl_inc_sat_l I _ _ _
   refine_balance [hω.induction]
-  · obtain ⟨S, hS⟩ := ZF.separation_exists_d Z φ ρ ω
-    exact ⟨S, fun j => (hS j).trans (and_congr_right fun _ => sat j)⟩
+  · obtainₛ S, hS := ⟪j ∈ ω | Bl_inc_d(F, j)⟫ using I
+    exact ⟨S, hS⟩
   · exact fun o ho i hi => (ho i hi).elim
   · intro i hi ih j hj l hl A H hlA hjH
     obtain ⟨U, _, hiU⟩ := hF.2.2 i hi
@@ -293,23 +276,16 @@ private theorem bl_inc_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
       exact he.symm ▸ sub
 
 /-- 提升若一直遇到例外，就逐步排除新例外，再从这些行对角取包。 -/
-private theorem bl_packets_step_l (Z : M.Models ZFC) {ω W B P N E κ a n k D} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
-    (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B)
-    (hn : M.mem n ω) (hk : M.SuccessorOf k n) (hne : ∃ j, M.mem j n)
-    (ih : Bl_extract_d I ω B E n) (hD : Bl_packets_d I B k D) (avoid : Bl_avoid_d I ω E D) :
+private theoremₛ bl_packets_step_l (Z : M.Models ZFC) {ω W B P N E κ a n k D} (hω hP hN)
+    (hb : Ev_b_d I ω N κ) (hκ ha hE ad hB hn) (hk : M.SuccessorOf k n) (hne : ∃ j, M.mem j n)
+    (ih hD avoid) :
     ∃ Q, M.MemberSubset Q ω ∧ Fe_late_d ω D Q ∧ ∀ e, M.mem e E → Fe_orth_d I ω Q e := by
   apply Classical.byContradiction
   intro no
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
-  obtain ⟨V, hV⟩ := ZF.exists_powerSet z E
-  let θ : UnarySchema 1 := {code := closedₛ finite_m 𝒞 (.bound 1) .newest}
   let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain ⟨U, hU⟩ := ZF.separation_exists_d z θ η V
-  have uu F : M.mem F U ↔ M.MemberSubset F E ∧ Finite_d I ω F :=
-    (hU F).trans (and_congr (hV F) (by exact readₛ finite_sat_l I z.1 _ _ _))
+  obtainₛ U, uu := ⟪F ∈ 𝒫(E) | Finite_d(ω, F)⟫ using I
   let φ : BinarySchema 3 := {code := closedₛ (bl_move_m (𝒞 := 𝒞)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (η.push E).push D
@@ -319,7 +295,7 @@ private theorem bl_packets_step_l (Z : M.Models ZFC) {ω W B P N E κ a n k D} (
     obtain ⟨sub, fin⟩ := (uu F).mp hF
     obtain ⟨e, Q, he, hnF, hQ, many, horth⟩ :=
       (bl_lift_row_l I z hω hP ad hB hn hk hne ih hD avoid sub fin).resolve_left no
-    obtain ⟨H, hH⟩ := KP.exists_insert K F e
+    obtainₛ H, hH := ⟪F ∪ {e}⟫
     exact ⟨H, (uu H).mpr ⟨fun x hx => ((hH x).mp hx).elim (sub x) (fun h => h.symm ▸ he),
       by balance [ZF.finite_insert_l]⟩, (sat F H).mpr ⟨Q, e, he, hnF, hH, hQ, many, horth⟩⟩)
   obtain ⟨o, ho, how⟩ := hω.1.1
@@ -371,19 +347,12 @@ private theorem bl_packets_step_l (Z : M.Models ZFC) {ω W B P N E κ a n k D} (
   exact no ⟨Q, hQ, hq, ort⟩
 
 /-- 有限包抽取对模型内的所有正有限大小成立。 -/
-theorem bl_packets_extract_l (Z : M.Models ZFC) {ω W B P N E κ a} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
-    (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B) :
+theoremₛ bl_packets_extract_l (Z : M.Models ZFC) {ω W B P N E κ a} (hω hP hN hb hκ ha hE ad hB) :
     ∀ k, M.mem k ω → Bl_extract_d I ω B E k := by
   let z := ZFC.models_zf_l Z
-  let φ : UnarySchema 3 := {code := closedₛ (bl_extract_m (𝒞 := 𝒞)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push E
-  have sat k : φ.denote ρ k ↔ Bl_extract_d I ω B E k := readₛ bl_extract_sat_l I z.1 ..
   refine_balance [hω.induction]
-  · obtain ⟨S, hS⟩ := ZF.separation_exists_d z φ ρ ω
-    exact ⟨S, fun k => (hS k).trans (and_congr_right fun _ => sat k)⟩
+  · obtainₛ S, hS := ⟪k ∈ ω | Bl_extract_d(ω, B, E, k)⟫ using I
+    exact ⟨S, hS⟩
   · exact fun o ho ⟨i, hi⟩ => (ho i hi).elim
   · intro n hn ih k hk
     classical
@@ -404,8 +373,7 @@ private set_predicate Bl_pos_row_d / bl_pos_row_m (ω B Y E i R) in M using I :=
     R ⊆ A ∧ Bl_cof_packets_d(ω, B, k, R) ∧ ∀ e ∈ E, Fe_orth_d(ω, R, e)⟫
 
 /-- 理想正性给出任意指定大小的避让包族。 -/
-private theorem bl_pos_candidates_l (Z : M.Models ZF) {ω W B P E J A k} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hW : M.MemberSubset W ω) (hA : M.MemberSubset A W)
+private theoremₛ bl_pos_candidates_l (Z : M.Models ZF) {ω W B P E J A k} (hω hP) (hW : M.MemberSubset W ω) (hA : M.MemberSubset A W)
     (hJ : Ideal.Id_base_d W J)
     (hw : ∀ X, M.mem X J ↔ M.MemberSubset X W ∧ Bl_width_d I ω B X)
     (hj : ∀ X, M.MemberSubset X W → Finite_d I ω X → M.mem X J)
@@ -413,16 +381,12 @@ private theorem bl_pos_candidates_l (Z : M.Models ZF) {ω W B P E J A k} (hω : 
     ∃ D, (∀ T, M.mem T D ↔ Bl_source_d I B A k T) ∧
       Bl_packets_d I B k D ∧ Bl_avoid_d I ω E D := by
   let K := ZF.modelsKP Z
-  let φ : UnarySchema 3 := {code := closedₛ (bl_source_m (𝒞 := 𝒞)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push A).push k
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d Z φ ρ P
+  obtainₛ D, hD := ⟪T ∈ P | Bl_source_d(B, A, k, T)⟫ using I
   have dd T : M.mem T D ↔ Bl_source_d I B A k T := by
-    have sat : φ.denote ρ T ↔ Bl_source_d I B A k T := readₛ bl_source_sat_l I Z.1 ..
-    exact (hD T).trans ⟨fun h => sat.mp h.2, fun h =>
-      ⟨(hP T).mpr (fun x hx => hW x (hA x (h.1 x hx))), sat.mpr h⟩⟩
+    exact (hD T).trans ⟨And.right, fun h =>
+      ⟨(hP T).mpr (fun x hx => hW x (hA x (h.1 x hx))), h⟩⟩
   refine ⟨D, dd, fun T hT => ((dd T).mp hT).2, fun F hFE hF b hb => ?_⟩
-  obtain ⟨R, hR⟩ := KP.intersection_exists_d K W b
+  obtainₛ R, hR := ⟪z ∈ W | z ∈ b⟫
   have rJ := hj R (fun x hx => ((hR x).mp hx).1)
     ⟨b, hb, ZF.exists_inclusionInjection Z I (fun x hx => ((hR x).mp hx).2)⟩
   obtain ⟨V, T, hV, hT, h⟩ := bl_pos_exact_packet_l I Z hω hk hJ hw hW hA hp hF hFE rJ
@@ -431,11 +395,8 @@ private theorem bl_pos_candidates_l (Z : M.Models ZF) {ω W B P E J A k} (hω : 
   exact (h x hx).2.2.1 ((hR x).mpr ⟨hA x (h x hx).1, hxb⟩)
 
 /-- 引理 4.1 的块情形：由正性构造逐行正交的包族，再取块宽正的共同伪交。 -/
-theorem bl_pos_diag_extract_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hY : M.IsSetFunctionFromTo I Y ω P)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
-    (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B)
-    (hw : ∀ X, M.mem X J ↔ M.MemberSubset X W ∧ Bl_width_d I ω B X)
+theoremₛ bl_pos_diag_extract_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω hP hN) (hY : M.IsSetFunctionFromTo I Y ω P)
+    (hb hκ ha hE ad hB hw)
     (pos : ∀ i A, M.PairMember I i A Y → M.MemberSubset A W ∧ ¬ Ideal.Id_fin_extend_d I ω W J E A)
     (dec : ∀ i j A A', M.mem i j → M.PairMember I i A Y → M.PairMember I j A' Y → M.MemberSubset A' A) :
     ∃ Q, M.MemberSubset Q W ∧ ¬ Bl_width_d I ω B Q ∧
@@ -458,7 +419,7 @@ theorem bl_pos_diag_extract_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω : 
     obtain ⟨D, hd, hD, avoid⟩ := bl_pos_candidates_l I z hω hP hB.1 hAW hJ hw hJf hpos hk
     obtain ⟨Q, _, many, orth⟩ :=
       bl_packets_extract_l I Z hω hP hN hb hκ ha hE ad hB k hk ⟨i, hki.predecessor_mem⟩ D hD avoid
-    obtain ⟨R, hR⟩ := KP.intersection_exists_d K Q A
+    obtainₛ R, hR := ⟪z ∈ Q | z ∈ A⟫
     refine ⟨R, (hP R).mpr (fun x hx => (hP A).mp hA x ((hR x).mp hx).2),
       (sat i R).mpr ⟨A, k, hiA, hki, fun x hx => ((hR x).mp hx).2, ?_, ?_⟩⟩
     · intro b hb
@@ -486,24 +447,20 @@ theorem bl_pos_diag_extract_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω : 
     exact ⟨V, T, hV, size, fun x hx => ⟨hTR x hx, hTV x hx, hTb x hx⟩⟩
 
 /-- 单个理想正集内存在块宽正的正交子集。 -/
-theorem bl_pos_orth_l (Z : M.Models ZFC) {ω W B P N A E κ a J} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
-    (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B)
-    (hw : ∀ X, M.mem X J ↔ M.MemberSubset X W ∧ Bl_width_d I ω B X)
+theoremₛ bl_pos_orth_l (Z : M.Models ZFC) {ω W B P N A E κ a J} (hω hP hN hb hκ ha hE ad hB hw)
     (hA : M.MemberSubset A W) (pos : ¬ Ideal.Id_fin_extend_d I ω W J E A) :
     ∃ Q, M.MemberSubset Q A ∧ ¬ Bl_width_d I ω B Q ∧ ∀ e, M.mem e E → Fe_orth_d I ω Q e := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
-  obtain ⟨Y, hY, hy⟩ := ZF.exists_constantFunction z I (source := ω) ((hP A).mpr (fun x hx => hB.1 x (hA x hx)))
+  obtainₛ Y, hY, hy := ⟪ω ↦ A⟫ using I via ((hP A).mpr (fun x hx => hB.1 x (hA x hx)))
   obtain ⟨Q, hQ, hwidth, sub, orth⟩ := bl_pos_diag_extract_l I Z hω hP hN hY hb hκ ha hE ad hB hw
     (fun i V hV => ((hy i V).mp hV).2.symm ▸ And.intro hA pos)
     (fun i j V T _ hiV hjT => ((hy i V).mp hiV).2.symm ▸ ((hy j T).mp hjT).2.symm ▸ fun _ hx => hx)
   obtain ⟨o, _, ho⟩ := hω.1.1
   obtain ⟨F, hF, hf⟩ := sub o A ((hy o A).mpr ⟨ho, rfl⟩)
-  obtain ⟨R, hR⟩ := KP.intersection_exists_d K Q A
+  obtainₛ R, hR := ⟪z ∈ Q | z ∈ A⟫
   obtain ⟨L, hL, wl, fl⟩ := bl_width_ideal_l I z hω W B
-  obtain ⟨U, hU⟩ := KP.intersection_exists_d K Q F
+  obtainₛ U, hU := ⟪z ∈ Q | z ∈ F⟫
   have hu := fl U (fun x hx => hQ x ((hU x).mp hx).1) (ZF.finite_subset_l I z hF (fun x hx => ((hU x).mp hx).2))
   refine ⟨R, fun x hx => ((hR x).mp hx).2, fun hr => ?_, fun e he => ?_⟩
   · have hrL := (wl R).mpr ⟨fun x hx => hQ x ((hR x).mp hx).1, hr⟩
@@ -520,12 +477,7 @@ private set_predicate Bl_width_row_d / bl_width_row_m (ω B Y E i R) in M using 
     ¬ Bl_width_d(ω, B, R) ∧ ∀ e ∈ E, Fe_orth_d(ω, R, e)⟫
 
 /-- 将逐行的块宽正交子集收集成一个内部函数图。 -/
-theorem bl_pos_orth_rows_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hY : M.IsSetFunctionFromTo I Y ω P)
-    (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ)
-    (hE : M.CardinalLessOrEqual I E a) (ad : Fe_ad_d I ω E) (hB : Bl_family_d I ω W B)
-    (hw : ∀ X, M.mem X J ↔ M.MemberSubset X W ∧ Bl_width_d I ω B X)
-    (pos : ∀ i A, M.PairMember I i A Y → M.MemberSubset A W ∧ ¬ Ideal.Id_fin_extend_d I ω W J E A) :
+theoremₛ bl_pos_orth_rows_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω hP hN hY hb hκ ha hE ad hB hw pos) :
     ∃ C, M.IsSetFunctionFromTo I C ω P ∧
       ∀ i R, M.PairMember I i R C → ¬ Bl_width_d I ω B R ∧
         (∀ A, M.PairMember I i A Y → M.MemberSubset R A) ∧

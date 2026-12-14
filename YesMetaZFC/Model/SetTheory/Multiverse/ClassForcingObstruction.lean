@@ -13,18 +13,18 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 
 /-- 这个类偏序的泛型扩张若满足有界分离，地面 ω 的像就没有幂集。 -/
-theorem mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_l.Models ZF) :
+theoremₛ mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_l.Models ZF) :
     ∃ P : Mv_poset_m M B.omega, ∀ (G : B.model.Domain) (N : B.world_m),
       P.generic_d G → P.extension_d G N → Sep0_schema_d N.native_l →
       ∃ a : N.native_l.Domain, ¬ ∃ L, N.native_l.IsPowerSetOf L a := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtain_dep ⟨w,hw⟩ := ZF.exists_omega Z
+  obtainₛ w, hw := ⟪ωₛ[M.native_l]⟫
   obtain_dep ⟨P,cond,ord⟩ := mv_collapse_poset_l B M Z hw
   refine ⟨P,fun G N g ext sep => ?_⟩
   obtain_dep ⟨j,v,h⟩ := ext
   obtain_dep ⟨empty,hit,agree⟩ := mv_collapse_generic_l (Z := Z) hw P cond ord g
-  obtain_dep ⟨b,hb⟩ := KP.exists_empty K
+  obtainₛ b, hb := ⟪∅[M.native_l]⟫
   have bG := empty b hb
   have value (a : M.native_l.Domain) : ∃ y : N.native_l.Domain,
       B.model.PairMember B.pair_l a.val y.val j := by
@@ -108,20 +108,9 @@ theorem mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_
     obtain_dep ⟨i,iw,ie⟩ := ro (e t) teS
     exact_pack ⟨i,iw,e t,teS,ie,(Fr (e t) y).mpr ⟨t,tS',rfl,ty⟩⟩
   -- 中间值限于地支撑 e(S)，输出限于候选幂集 L，因而对角分离是有界的。
-  let ρ : Env N.native_l 4 := ⟨fun i => [r,F,e S,L].get i,fun _ => r⟩
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ .neg (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5) (.conj
-      (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.conj
-        (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem (.bound 2) .newest)))))
-    delta0 := deltaₛ .neg (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
-      (.conj (rd_entry0_delta_l ..) (.mem _ _))))) }
-  obtain_dep ⟨D,hD⟩ := sep φ ρ (e w)
-  have diag i : N.native_l.mem i D ↔ N.native_l.mem i (e w) ∧ ¬ ∃ a, N.native_l.mem a (e S) ∧
-      ∃ y, N.native_l.mem y L ∧ Entry_d N.native_l i a r ∧ Entry_d N.native_l a y F ∧ N.native_l.mem i y := by
-    refine (hD i).trans (and_congr_right fun _ => ?_)
-    simp only [φ,schema_eval,Formula.satisfies_neg_iff,
-      Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l h.ext,Formula.satisfies_mem_iff]
-    rfl
+  have ext := h.ext
+  obtainₛ D, diag := ⟪i ∈ (e w) |
+    ¬ ∃ a ∈ ⌜e S⌝ₛ, ∃ y ∈ L, rd_entry0_sat_l(i, a, r) ∧ rd_entry0_sat_l(a, y, F) ∧ i ∈ y⟫ via₀ sep
   have DL := (hL D).mpr fun x hx => ((diag x).mp hx).1
   obtain_dep ⟨i,iw,a,aS,ia,aD⟩ := onto D DL
   by_cases hx : N.native_l.mem i D

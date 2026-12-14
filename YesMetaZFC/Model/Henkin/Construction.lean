@@ -40,10 +40,10 @@ namespace Background
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 背景理论避开任意指定见证，直接供推导消去器消费。 -/
-theorem avoids {T : Theory (HSignature σ)}
+theoremₛ avoids {T}
     (background : Background T)
     (sort : σ.SortSymbol) (index : Nat)
-    {sentence : Sentence (HSignature σ)} (hSentence : T sentence) :
+    {sentence} (hSentence : T sentence) :
     ¬ Formula.usesWitness sort index sentence := by balance [background.avoidsWitness]
 
 end Background
@@ -60,7 +60,7 @@ noncomputable def witnessBound : Context (HSignature σ) [] → Nat
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 上下文成员的公式上界不超过整个上下文上界。 -/
-theorem formula_witnessBound_le
+theoremₛ formula_witnessBound_le
     {Γ : Context (HSignature σ) []}
     {sentence : Sentence (HSignature σ)}
     (hSentence : sentence ∈ Γ) :
@@ -81,7 +81,7 @@ noncomputable def freshWitnessIndex
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 焦点公式不含其计算出的新见证编号。 -/
-theorem focus_avoids_freshWitnessIndex
+theoremₛ focus_avoids_freshWitnessIndex
     (focus : Sentence (HSignature σ))
     (Γ : Context (HSignature σ) [])
     (sort : σ.SortSymbol) :
@@ -90,12 +90,10 @@ theorem focus_avoids_freshWitnessIndex
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 当前上下文的每个成员都不含计算出的新见证编号。 -/
-theorem member_avoids_freshWitnessIndex
-    (focus : Sentence (HSignature σ))
-    (Γ : Context (HSignature σ) [])
-    (sort : σ.SortSymbol)
-    {sentence : Sentence (HSignature σ)}
-    (hSentence : sentence ∈ Γ) :
+theoremₛ member_avoids_freshWitnessIndex
+    (focus Γ sort)
+    ..
+    (hSentence) :
     ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) sentence := by
   balance [Formula.not_usesWitness_of_witnessBound_le, Nat.le_trans, formula_witnessBound_le,
     Nat.le_max_right]
@@ -108,7 +106,7 @@ end Context
 若一个存在闭句已在一致上下文中，且指定见证常量不出现在背景、上下文和量词体中，
 则加入该见证实例仍保持一致。
 -/
-theorem consistent_witness_instance
+theoremₛ consistent_witness_instance
     {T : Theory (HSignature σ)}
     (background : Background T)
     {Γ : Context (HSignature σ) []}
@@ -160,14 +158,11 @@ theorem consistent_witness_instance
 /--
 有限上下文中的存在闭句总有一个由绝对结构上界计算出的新见证实例，并保持一致。
 -/
-theorem consistent_fresh_witness_instance
-    {T : Theory (HSignature σ)}
-    (background : Background T)
-    {Γ : Context (HSignature σ) []}
-    (hConsistent : Derives.Consistent T Γ)
-    {sort : σ.SortSymbol}
-    {body : Formula (HSignature σ) [sort] []}
-    (hExists : (Formula.existsE sort body : Sentence (HSignature σ)) ∈ Γ) :
+theoremₛ consistent_fresh_witness_instance
+    ..
+    (background)
+    (hConsistent)
+    (hExists) :
     let index := Context.freshWitnessIndex
       (Formula.existsE sort body : Sentence (HSignature σ)) Γ
     Derives.Consistent T
@@ -228,7 +223,7 @@ noncomputable def refutation_seed {T : Theory (HSignature σ)}
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 有限阶段诱导的闭句理论携带 Lindenbaum 所需的有限一致性。 -/
-theorem wf {T : Theory (HSignature σ)} {background : Background T}
+theoremₛ wf {T : Theory (HSignature σ)} {background : Background T}
     (stage : Stage background) :
     Derives.WF_Candidate T (Theory.ofList stage.sentences) :=
   ⟨Derives.FinitelyConsistent.ofList_iff.mpr stage.consistent⟩
@@ -272,7 +267,7 @@ namespace Extension
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 若负分支保持有限一致，则当前阶段尚未包含被否定的闭句。 -/
-theorem not_mem_of_negative
+theoremₛ not_mem_of_negative
     {T : Theory (HSignature σ)}
     {background : Background T}
     (current : Stage background)
@@ -319,10 +314,10 @@ private noncomputable def positive_without_witness
   }
 
 /-- 每条闭句都能完成一次保持一致的 Lindenbaum/Henkin 扩张。 -/
-theorem nonempty
-    {T : Theory (HSignature σ)}
-    {background : Background T}
-    (current : Stage background)
+theoremₛ nonempty
+    ..
+    {background}
+    (current)
     (sentence : Sentence (HSignature σ)) :
     Nonempty (Extension current sentence) := by
   classical
@@ -460,16 +455,16 @@ noncomputable def stage {T : Theory (HSignature σ)}
         (schedule.sentence index)).next
 
 @[simp]
-theorem stage_zero {T : Theory (HSignature σ)}
+theoremₛ stage_zero {T : Theory (HSignature σ)}
     {background : Background T}
     (initial : Stage background) (schedule : Schedule σ) :
     stage initial schedule 0 = initial :=
   rfl
 
 @[simp]
-theorem stage_succ {T : Theory (HSignature σ)}
-    {background : Background T}
-    (initial : Stage background) (schedule : Schedule σ)
+theoremₛ stage_succ ..
+    {background}
+    (initial schedule)
     (index : Nat) :
     stage initial schedule (index + 1) =
       (Extension.choose (stage initial schedule index)
@@ -477,17 +472,17 @@ theorem stage_succ {T : Theory (HSignature σ)}
   rfl
 
 /-- 每个阶段的闭句都保留到下一阶段。 -/
-theorem subset_succ {T : Theory (HSignature σ)}
+theoremₛ subset_succ {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
-    (index : Nat) {sentence : Sentence (HSignature σ)}
+    (index) {sentence : Sentence (HSignature σ)}
     (hSentence : sentence ∈ (stage initial schedule index).sentences) :
     sentence ∈ (stage initial schedule (index + 1)).sentences :=
   (Extension.choose (stage initial schedule index)
     (schedule.sentence index)).subset sentence hSentence
 
 /-- 阶段闭句沿自然数序单调保留。 -/
-theorem subset_of_le {T : Theory (HSignature σ)}
+theoremₛ subset_of_le {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
     {small large : Nat} (hLe : small ≤ large)
@@ -499,10 +494,10 @@ theorem subset_of_le {T : Theory (HSignature σ)}
   | step hPrevious ih => balance [subset_succ]
 
 /-- 第 `index` 步决定调度到的闭句。 -/
-theorem decision_at {T : Theory (HSignature σ)}
+theoremₛ decision_at {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
-    (index : Nat) :
+    (index) :
     schedule.sentence index ∈
         (stage initial schedule (index + 1)).sentences ∨
       .neg (schedule.sentence index) ∈
@@ -511,10 +506,10 @@ theorem decision_at {T : Theory (HSignature σ)}
     (schedule.sentence index)).decision
 
 /-- 已在当前阶段出现的存在闭句在该调度步骤后获得见证。 -/
-theorem witness_at {T : Theory (HSignature σ)}
+theoremₛ witness_at {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
-    (index : Nat) {sort : σ.SortSymbol}
+    (index) {sort : σ.SortSymbol}
     {body : Formula (HSignature σ) [sort] []}
     (hShape : schedule.sentence index = .existsE sort body)
     (hMember : schedule.sentence index ∈
@@ -535,7 +530,7 @@ noncomputable def candidate {T : Theory (HSignature σ)}
     ∃ index, sentence ∈ (stage initial schedule index).sentences
 
 /-- 任意阶段成员进入极限候选。 -/
-theorem candidate_of_stage {T : Theory (HSignature σ)}
+theoremₛ candidate_of_stage {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
     {index : Nat} {sentence : Sentence (HSignature σ)}
@@ -544,7 +539,7 @@ theorem candidate_of_stage {T : Theory (HSignature σ)}
   ⟨index, hSentence⟩
 
 /-- 初始种子中的每个闭句都保留到极限候选。 -/
-theorem candidate_of_initial {T : Theory (HSignature σ)}
+theoremₛ candidate_of_initial {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
     {sentence : Sentence (HSignature σ)}
@@ -553,7 +548,7 @@ theorem candidate_of_initial {T : Theory (HSignature σ)}
   candidate_of_stage (index := 0) (by simpa using hSentence)
 
 /-- 极限候选中的有限上下文总能同时落入某个有限阶段。 -/
-theorem context_in_stage {T : Theory (HSignature σ)}
+theoremₛ context_in_stage {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ}
     (Γ : Context (HSignature σ) [])
@@ -582,7 +577,7 @@ theorem context_in_stage {T : Theory (HSignature σ)}
       · balance [subset_of_le, Nat.le_max_right, hTailAt]
 
 /-- 极限候选相对背景理论保持有限一致。 -/
-theorem candidate_finitelyConsistent
+theoremₛ candidate_finitelyConsistent
     {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ} :
@@ -592,7 +587,7 @@ theorem candidate_finitelyConsistent
   balance [Derives.Consistent.mono, (stage initial schedule index).consistent]
 
 /-- 公平调度保证极限候选决定每条闭句。 -/
-theorem candidate_decides
+theoremₛ candidate_decides
     {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ} :
@@ -610,7 +605,7 @@ theorem candidate_decides
       simpa [hScheduled] using hNegative)
 
 /-- 公平调度保证极限候选中的每个存在闭句最终获得见证。 -/
-theorem candidate_witnessed
+theoremₛ candidate_witnessed
     {T : Theory (HSignature σ)}
     {background : Background T}
     {initial : Stage background} {schedule : Schedule σ} :

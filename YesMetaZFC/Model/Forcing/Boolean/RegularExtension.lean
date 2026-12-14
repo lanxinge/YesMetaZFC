@@ -12,12 +12,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem ropen_extension_l {B R z C L V d : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
     (cone : Ropen_d B R z C)
     (family : ∀ X, M.mem X L ↔ Ropen_d B R z X ∧ M.MemberSubset X C)
     (order : ∀ X Y, M.mem X L → M.mem Y L → (Entry_d M X Y V ↔ M.MemberSubset X Y))
     (target : BooleanZF.Boolean_d I L V d) (empty : ∀ p, ¬ M.mem p d)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hit : ∃ p, G p ∧ M.mem p C) :
+    {G} (generic : Generic_d M B R z G) (hit : ∃ p, G p ∧ M.mem p C) :
     Miso_over_d (extension_l M hZF B R z G)
       (extension_l M hZF L V d (fun X => M.mem X L ∧ ∃ p, G p ∧ M.mem p X))
       (Gval_d M B R z G) (Gval_d M L V d (fun X => M.mem X L ∧ ∃ p, G p ∧ M.mem p X)) := by

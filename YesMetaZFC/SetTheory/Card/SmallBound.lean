@@ -14,7 +14,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
+theoremₛ common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
     (hκ : M.IsOrdinal κ) (hωκ : M.mem ω κ) (ha : M.mem a κ) (hb : M.mem b κ) :
     ∃ ν, M.mem ν κ ∧ M.IsInfiniteCardinal I ω ν ∧
       M.CardinalLessOrEqual I a ν ∧ M.CardinalLessOrEqual I b ν := by
@@ -34,19 +34,19 @@ theorem common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
     · exact (hν.1.2 d hdν (hν.2.symm hZF I)).elim
   obtain ⟨F, hF⟩ := hν.2.symm hZF I
   have bound {x} (hx : M.MemberSubset x d) : M.CardinalLessOrEqual I x ν := by
-    obtain ⟨G, hG⟩ := exists_inclusionInjection hZF I hx
+    obtainₛ G, hG := ⟪x ↪ d⟫ using I via hx
     balance [exists_compositionInjection, hF.1]
   exact ⟨ν, hνκ, ⟨hν.1, bound hωd⟩, bound (fun x hx => hcd x (hac x hx)), bound (fun x hx => hcd x (hbc x hx))⟩
 
 /-- 小于共尾度的单射大小界已经足以推出序数子集有界。 -/
-theorem small_subset_bounded_l (hZF : M.Models ZF) {κ cf Y μ}
+theoremₛ small_subset_bounded_l (hZF) {κ cf Y μ}
     (hcf : M.IsCofinality I cf κ) (hY : M.MemberSubset Y κ)
     (hμ : M.mem μ cf) (hy : M.CardinalLessOrEqual I Y μ) : M.IsBoundedSubsetOfOrdinal Y κ := by
   obtain ⟨G, hG⟩ := hy
   obtain ⟨Q, hQ⟩ := hcf.hasCofinalSequence
   obtain ⟨a, ha⟩ := hQ.isLimitOrdinal.2.1
   obtain_dep ⟨F, hF, hf⟩ := injection_retract_l I hZF hG hY ha
-  obtain ⟨D, hD⟩ := exists_range_of_setFunction hZF I hF.1 hF.2.1
+  obtainₛ D, hD := ⟪ranₛ(F)⟫
   obtain_dep ⟨b, hb, hDb⟩ := (hcf.range_bounded_of_domain_mem hZF I hμ hF hD).exists_bound
   refine ⟨hQ.isLimitOrdinal.1, hY, b, hb, fun y hy => ?_⟩
   obtain_dep ⟨i, _, hiy⟩ := hG.1.2.2 y hy

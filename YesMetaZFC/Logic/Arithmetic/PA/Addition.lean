@@ -13,7 +13,7 @@ open FirstOrder
 set_option autoImplicit false
 
 /-- 归纳变量取后继时，原自由参数保持不变。 -/
-theorem next_weaken_m {Δ : SortContext signature_m}
+theoremₛ next_weaken_m {Δ}
     (t : Term signature_m [] Δ .num) :
     (t.weakenFree sort_m.num).substituteMapped VariableSubstitution.boundId next_m =
       t.weakenFree sort_m.num := by
@@ -21,19 +21,19 @@ theorem next_weaken_m {Δ : SortContext signature_m}
   balance [Term.substituteMapped_of_renaming]
 
 /-- 对公式归纳后在任意项处实例化；不限制该项为外部数码。 -/
-theorem induction_term_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
-    {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
-    {φ : Formula signature_m [] (.num :: Δ)}
+theoremₛ induction_term_m {T} (hPA : Theory.Extends T theory_m)
+    {Δ} {Γ}
+    {φ}
     (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
     (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
-      (.imp φ (φ.substituteFree next_m))) (t : Term signature_m [] Δ .num) :
+      (.imp φ (φ.substituteFree next_m))) (t) :
     Derives T Γ (φ.instantiateFreeTop t) := by
   simpa only [Formula.forallFreeTop, Formula.instantiateTop_abstractFreeTop] using
     Derives.forall_elim t (induction_rule_m hPA h₀ h₁)
 
-theorem zero_add_m {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
-    {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
-    (t : Term signature_m [] Δ .num) : Derives T Γ (.equal (add_m zero_m t) t) := by
+theoremₛ zero_add_m {T} (hO : Theory.Extends T Fragment.qf_m)
+    {Δ} {Γ}
+    (t) : Derives T Γ (.equal (add_m zero_m t) t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let φ : Formula signature_m [] (.num :: Δ) :=
     .equal (add_m zero_m (.fvar .here)) (.fvar .here)
@@ -63,7 +63,7 @@ variable {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
-theorem succ_add_m (s t : Term signature_m [] Δ .num) :
+theoremₛ succ_add_m (s t : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (add_m (succ_m s) t) (succ_m (add_m s t))) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let u := s.weakenFree sort_m.num
@@ -90,7 +90,7 @@ theorem succ_add_m (s t : Term signature_m [] Δ .num) :
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h
   exact h
 
-theorem add_comm_m (s t : Term signature_m [] Δ .num) :
+theoremₛ add_comm_m (s t) :
     Derives T Γ (.equal (add_m s t) (add_m t s)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let u := s.weakenFree sort_m.num
@@ -117,7 +117,7 @@ theorem add_comm_m (s t : Term signature_m [] Δ .num) :
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h
   exact h
 
-theorem add_assoc_m (s t u : Term signature_m [] Δ .num) :
+theoremₛ add_assoc_m (s t u : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (add_m (add_m s t) u) (add_m s (add_m t u))) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
@@ -149,7 +149,7 @@ theorem add_assoc_m (s t u : Term signature_m [] Δ .num) :
   exact h
 
 /-- 交换末尾两项；只组合已有加法规律，不再进行公式归纳。 -/
-theorem add_right_comm_m (s t u : Term signature_m [] Δ .num) :
+theoremₛ add_right_comm_m (s t u) :
     Derives T Γ (.equal (add_m (add_m s t) u) (add_m (add_m s u) t)) := by
   balance [Derives.eq_trans, add_assoc_m, add_right_congr_m, add_comm_m, Derives.eq_symm]
 

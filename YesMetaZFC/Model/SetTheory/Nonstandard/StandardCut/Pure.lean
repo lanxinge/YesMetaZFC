@@ -15,7 +15,7 @@ attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature Expan
 universe u
 variable {M : Structure.{0, 0, 0, u} ℒ}
 
-theorem std_num_iff_m (hM : Theory.Models M theory) (k : Nat) {a : Carrier M} :
+theoremₛ std_num_iff_m (hM : Theory.Models M theory) (k : Nat) {a : Carrier M} :
     Num_d (M := Project.FirstOrderSemantics.reduct M) k a ↔ a = numeral (E hM).model k := by
   let N := (E hM).model
   let R := Project.FirstOrderSemantics.reduct M
@@ -32,7 +32,7 @@ theorem std_num_iff_m (hM : Theory.Models M theory) (k : Nat) {a : Carrier M} :
       balance [PureNaturalInduction.succ_project]
   exact ⟨fun h => num_unique_l (project_modelsZF hM).1 h (num k), fun h => h.symm ▸ num k⟩
 
-theorem std_acc_iff_m (hM : Theory.Models M theory) {a : Carrier M}
+theoremₛ std_acc_iff_m (hM) {a : Carrier M}
     (ha : mem (E hM).model a (w (E hM).model)) :
     Acc (membership M) a ↔ ∃ k, a = numeral (E hM).model k := by
   rw [mem_final, omega_final] at ha

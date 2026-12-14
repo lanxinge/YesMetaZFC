@@ -16,13 +16,13 @@ noncomputable def Curried : (free : SortContext σ) → (Values ℳ.Carrier free
   | .nil, body => body .nil
   | .cons _ rest, body => ∀ value, Curried rest (fun args => body (.cons value args))
 
-theorem Curried.apply {free : SortContext σ} {body : Values ℳ.Carrier free → Prop}
+theoremₛ Curried.apply {free} {body}
     (h : Curried free body) (args : Values ℳ.Carrier free) : body args := by
   induction args with
   | nil => exact h
   | cons value args ih => exact ih (h value)
 
-theorem all_environments {free : SortContext σ} (body : Formula σ [] free) :
+theoremₛ all_environments {free} (body : Formula σ [] free) :
     (∀ args, body.satisfies (templateEnv args : Env ℳ [] free)) ↔
       ∀ env : Env ℳ [] free, body.satisfies env := by
   constructor
@@ -32,7 +32,7 @@ theorem all_environments {free : SortContext σ} (body : Formula σ [] free) :
   · intro h args; exact h _
 
 /-- 全称闭包的语义不依赖外部自由变量编号或标准性。 -/
-theorem forall_close_iff {free : SortContext σ} (body : Formula σ [] free) :
+theoremₛ forall_close_iff .. (body) :
     (Metatheory.Formula.forall_close body).satisfies (Env.empty : Env ℳ [] []) ↔
       ∀ env : Env ℳ [] free, body.satisfies env := by
   induction free with
@@ -58,12 +58,12 @@ theorem forall_close_iff {free : SortContext σ} (body : Formula σ [] free) :
     · intro h env
       exact (Formula.satisfies_forallFreeTop env body).mpr (fun value => h (env.pushFree value))
 
-theorem close_of_values {free : SortContext σ} (body : Formula σ [] free)
+theoremₛ close_of_values .. (body)
     (hBody : ∀ args, body.satisfies (templateEnv args : Env ℳ [] free)) :
     (Metatheory.Formula.forall_close body).satisfies (Env.empty : Env ℳ [] []) :=
   (forall_close_iff body).mpr ((all_environments body).mp hBody)
 
-theorem close_of_curried {free : SortContext σ} (body : Formula σ [] free)
+theoremₛ close_of_curried .. (body)
     (hBody : Curried free (fun args => body.satisfies (templateEnv args : Env ℳ [] free))) :
     (Metatheory.Formula.forall_close body).satisfies (Env.empty : Env ℳ [] []) :=
   close_of_values body hBody.apply

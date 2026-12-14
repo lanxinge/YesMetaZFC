@@ -26,10 +26,11 @@ local_alias "l" => (KPi.models_iff_l.mp h.native).1
 local_alias "e" => (Subtype.val : N.Domain → M.Domain)
 include hw h
 
-theorem Dj_extract_d.front_l {a r u : N.Domain}
+theoremₛ Dj_extract_d.height_l {a r u : N.Domain}
     (basis : Dj_basis_d k ω θ A) (lim : M.IsLimitOrdinal r.val)
     (aj : Rd_entry_d a.val A j) (ex : Dj_extract_d l ⟨ω, h.omega⟩ r a u) :
-    Dj_front_d k ω r.val a.val := by
+    ∀ t, M.mem t a.val → Dj_short_d k ω r.val t ∧
+      ∀ s, Dj_short_d k ω r.val s → Dj_height_le_d k ω s t → M.mem s a.val := by
   intro t ta
   let v : N.Domain := ⟨t, h.trans a.val a.property t ta⟩
   obtain ⟨run, moves⟩ := ex.2 v ta
@@ -46,8 +47,15 @@ theorem Dj_extract_d.front_l {a r u : N.Domain}
   let i' : N.Domain := ⟨i, h.trans r.val r.property i ir⟩
   exact (moves i' ir).read_l Z h.trans h.ne_l h.native hw tc m.2.1 move init bc gb rt step qc fin ord orig
 
+theoremₛ Dj_extract_d.front_l ..
+    (basis lim aj ex) :
+    Dj_front_d k ω r.val a.val := by
+  intro t ht
+  obtain ⟨small, sub⟩ := ex.height_l Z hw h basis lim aj t ht
+  exact ⟨small, fun s hs lt => sub s hs lt.height_l⟩
+
 omit hw in
-theorem rt_dj_construct_l {a u : N.Domain} (hc : Dj_mouse_construct_d a u) :
+theoremₛ rt_dj_construct_l {a u : N.Domain} (hc : Dj_mouse_construct_d a u) :
     ∃ T α Y, Tc_d a.val T ∧ M.IsOrdinal α ∧ Relative.Ja_value_d T α Y ∧ M.mem u.val Y ∧
       M.mem T B ∧ M.mem α B ∧ M.mem Y B := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -58,8 +66,8 @@ theorem rt_dj_construct_l {a u : N.Domain} (hc : Dj_mouse_construct_d a u) :
   exact ⟨T.val, α.val, Y.val, out, (rt_ordinal_iff_l h.trans h.ne_l k α).mp oa,
     lv, uy, T.property, α.property, Y.property⟩
 
-theorem dj_extract_reflect_l {a r u : N.Domain}
-    (aj : Rd_entry_d a.val A j) (rj : Rd_entry_d r.val θ j) (uj : Rd_entry_d u.val x j)
+theoremₛ dj_extract_reflect_l {a r u : N.Domain}
+    (aj) (rj : Rd_entry_d r.val θ j) (uj : Rd_entry_d u.val x j)
     (mem : (⟨4, dj_extract_m .newest (.bound 1) (.bound 2) (.bound 3),
       by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (ex : Dj_extract_d k ω θ A x) : Dj_extract_d l ⟨ω, h.omega⟩ r a u := by

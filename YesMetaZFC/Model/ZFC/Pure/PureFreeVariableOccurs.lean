@@ -21,7 +21,7 @@ noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureSyntaxStage.expansion hℳ
 
-theorem omega_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .omega .nil = omega hℳ := PureSyntaxOperator.omega_eq hℳ
+theoremₛ omega_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .omega .nil = omega hℳ := PureSyntaxOperator.omega_eq hℳ
 
 noncomputable def selected : RelationSymbol → Bool
   | .freeVariableOccurs => true
@@ -39,7 +39,7 @@ noncomputable def relations (hℳ : Theory.Models ℳ theory) (state : Carrier �
       PureNaturalTuple.value hℳ [a0,a1,a2]) state
   | symbol,args => (E hℳ).relation symbol args
 
-theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ replace_correct (hℳ) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (state : Term S bound free s) (symbol : RelationSymbol)
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
@@ -58,9 +58,9 @@ noncomputable def condition : Formula S [] [s,s,s] := FormalSystem.free_variable
 noncomputable def Condition (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 : Carrier ℳ) : Prop :=
   PredicateExpansion.evaluate (relations hℳ state) (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil)))) condition
 
-theorem positive : PredicateExpansion.positive selected condition = true := rfl
+theoremₛ positive : PredicateExpansion.positive selected condition = true := rfl
 
-theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
+theoremₛ condition_mono (hℳ) {first second}
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (a0 a1 a2 : Carrier ℳ) : Condition hℳ first a0 a1 a2 → Condition hℳ second a0 a1 a2 := by
   apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ positive
@@ -74,7 +74,7 @@ noncomputable def step : Formula S [] [s,s] :=
     (PredicateExpansion.expand replace (.fvar (.there .here)) original))
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureSyntaxStage.interpretation step
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (state output : Carrier ℳ) :
+theoremₛ body_correct (hℳ) (state output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body .nil state output ↔
       ∃ a0 a1 a2, output = PureNaturalTuple.value hℳ [a0,a1,a2] ∧ Condition hℳ state a0 a1 a2 := by
   apply (openFormula_correct (E hℳ) (PureSyntaxStage.realizes hℳ) step (.cons output (.cons state .nil))).trans
@@ -90,14 +90,14 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (state output : Carrier �
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
     balance [PredicateExpansion.evaluate_applyTemplate]
 
-theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
-    (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
+theoremₛ body_mono (hℳ) (first second : Carrier ℳ)
+    (hSubset output) :
     PureLeastFixedPoint.Holds body .nil first output → PureLeastFixedPoint.Holds body .nil second output := by
   intro h
   obtain_dep ⟨a0,a1,a2,hEq,h⟩ := (body_correct hℳ first output).mp h
   exact (body_correct hℳ second output).mpr ⟨a0,a1,a2,hEq,by balance [condition_mono]⟩
 
-theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 : Carrier ℳ)
+theoremₛ condition_bounded (hℳ state a0 a1 a2)
     (h : Condition hℳ state a0 a1 a2) : ∀ field, field ∈ [a0,a1,a2] → membership ℳ field (omega hℳ) := by
   change ((membership ℳ a0 ((E hℳ).function .omega .nil) ∧ membership ℳ a1 ((E hℳ).function .omega .nil)) ∧ membership ℳ a2 ((E hℳ).function .omega .nil)) ∧ _ at h
   have hg := h.1
@@ -109,21 +109,21 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 : Ca
   · exact hg.1.2
   · exact hg.2
 
-theorem body_bounded (hℳ : Theory.Models ℳ theory) (state output : Carrier ℳ)
+theoremₛ body_bounded (hℳ state output)
     (h : PureLeastFixedPoint.Holds body .nil state output) : membership ℳ output (PureNaturalTuple.ambient hℳ 3) := by
   obtain_dep ⟨a0,a1,a2,rfl,hCondition⟩ := (body_correct hℳ state output).mp h
   balance [PureNaturalTuple.bounded, condition_bounded]
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=
   Classical.choose (PureLeastFixedPoint.functional hℳ body .nil (PureNaturalTuple.ambient hℳ 3) (body_bounded hℳ))
-theorem state_graph (hℳ : Theory.Models ℳ theory) :
+theoremₛ state_graph (hℳ) :
     (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons (state hℳ) .nil)) :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body .nil (PureNaturalTuple.ambient hℳ 3) (body_bounded hℳ))).1
-theorem state_unique (hℳ : Theory.Models ℳ theory) {other : Carrier ℳ}
+theoremₛ state_unique (hℳ) {other : Carrier ℳ}
     (hOther : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons other .nil))) : other = state hℳ :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body .nil (PureNaturalTuple.ambient hℳ 3) (body_bounded hℳ))).2 other hOther
 
-theorem equation (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ) :
+theoremₛ equation (hℳ a0 a1 a2) :
     membership ℳ (PureNaturalTuple.value hℳ [a0,a1,a2]) (state hℳ) ↔ Condition hℳ (state hℳ) a0 a1 a2 := by
   apply ((PureLeastFixedPoint.fixed hℳ body .nil (PureNaturalTuple.ambient hℳ 3) (body_bounded hℳ) (body_mono hℳ) (state_graph hℳ)).1 _).trans
   apply (body_correct hℳ _ _).trans
@@ -144,7 +144,7 @@ noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] :=
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
     (applyTemplate query (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) .nil)))))
 
-theorem query_correct (hℳ : Theory.Models ℳ theory) (candidate a0 a1 a2 : Carrier ℳ) :
+theoremₛ query_correct (hℳ) (candidate a0 a1 a2 : Carrier ℳ) :
     query.satisfies (templateEnv (.cons candidate (.cons a0 (.cons a1 (.cons a2 .nil))))) ↔ membership ℳ (PureNaturalTuple.value hℳ [a0,a1,a2]) candidate := by
   apply (openFormula_correct (E hℳ) (PureSyntaxStage.realizes hℳ) querySource (.cons candidate (.cons a0 (.cons a1 (.cons a2 .nil))))).trans
   change membership ℳ ((PureNaturalTuple.term [(.fvar (.there .here)),(.fvar (.there (.there .here))),(.fvar (.there (.there (.there .here))))]).eval
@@ -152,7 +152,7 @@ theorem query_correct (hℳ : Theory.Models ℳ theory) (candidate a0 a1 a2 : Ca
   rw [PureNaturalTuple.eval hℳ]
   rfl
 
-theorem graph_correct (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ) :
+theoremₛ graph_correct (hℳ a0 a1 a2) :
     graph.satisfies (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil)))) ↔ membership ℳ (PureNaturalTuple.value hℳ [a0,a1,a2]) (state hℳ) := by
   change (∃ candidate, _ ∧ _) ↔ _
   constructor
@@ -165,5 +165,5 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) (a0 a1 a2 : Carrier ℳ)
     · balance [Iff.mpr, applyTemplate_satisfies, state_graph]
     · balance [Iff.mpr, applyTemplate_satisfies, query_correct]
 
-theorem dependencies_covered : formulaCovered PureSyntaxStage.functionCovered PureSyntaxStage.relationCovered step = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureSyntaxStage.functionCovered PureSyntaxStage.relationCovered step = true := rfl
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFreeVariableOccurs

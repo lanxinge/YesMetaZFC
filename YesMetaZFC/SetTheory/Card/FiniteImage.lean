@@ -12,13 +12,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention}
   (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem finite_image_l {ω X Y F} (hω : M.IsOmega ω) (hx : Finite_d I ω X)
+theoremₛ finite_image_l {ω X Y F} (hω : M.IsOmega ω) (hx : Finite_d I ω X)
     (hf : M.IsSetFunctionFromTo I F X Y) (onto : M.IsSetSurjectiveOnto I F X Y) :
     Finite_d I ω Y := by
   obtain_dep ⟨n, hn, hi⟩ := hx
   exact ⟨n, hn, by balance [ordinal_image_bound_l, hω.members_areOrdinals, ZF.modelsKP]⟩
 
-theorem finite_defined_image_l {ω X Y} (hω : M.IsOmega ω) (hx : Finite_d I ω X)
+theoremₛ finite_defined_image_l {ω X Y} (hω hx)
     {k} (φ : BinarySchema k) (ρ : Env M k)
     (total : ∀ x, M.mem x X → ∃ y, φ.denote ρ x y)
     (unique : ∀ x, M.mem x X → ∀ y z, φ.denote ρ x y → φ.denote ρ x z → y = z)
@@ -30,8 +30,7 @@ theorem finite_defined_image_l {ω X Y} (hω : M.IsOmega ω) (hx : Finite_d I ω
     exact ⟨x, hx, (graph x y).mpr ⟨hx, hxy⟩⟩)
 
 /-- 两个内部有限指标集的积仍内部有限，包括非标准有限长度。 -/
-theorem finite_product_l {ω X Y W} (hω : M.IsOmega ω)
-    (hx : Finite_d I ω X) (hy : Finite_d I ω Y)
+theoremₛ finite_product_l {ω X Y W} (hω hx) (hy : Finite_d I ω Y)
     (hw : M.IsCartesianProduct I W X Y) : Finite_d I ω W := by
   let ρ : Env M 2 := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push ω
   let φ : UnarySchema 2 := {
@@ -48,7 +47,7 @@ theorem finite_product_l {ω X Y W} (hω : M.IsOmega ω)
   · intro A a B _ ih insert
     apply (sat B).mpr
     intro P hp
-    obtain ⟨D, hd⟩ := exists_cartesianProduct hZF I A Y
+    obtainₛ D, hd := ⟪A × Y⟫ using I
     obtain ⟨E, he⟩ := exists_cartesianRow hZF I a Y
     let η : Env M 1 := ⟨fun _ => a, fun _ => a⟩
     have row := finite_defined_image_l I hZF hω hy (BinarySchema.orderedPairWithLeft 𝒞) η
@@ -72,21 +71,21 @@ theorem finite_product_l {ω X Y W} (hω : M.IsOmega ω)
         exact (hp p).mpr ⟨a, (insert a).mpr (Or.inr rfl), y, hy, code⟩
 
 /-- 两个自然数大小界给出统一的并界，界的选择独立于被并集合。 -/
-theorem finite_union_size_l {ω n m} (hω : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) :
+theoremₛ finite_union_size_l {ω n m} (hω) (hn : M.mem n ω) (hm : M.mem m ω) :
     ∃ k, M.mem k ω ∧ ∀ X Y U, M.IsUnionOfTwo U X Y → M.CardinalLessOrEqual I X n →
       M.CardinalLessOrEqual I Y m → M.CardinalLessOrEqual I U k := by
   let K := ZF.modelsKP hZF
   obtain ⟨a, ha, haω⟩ := hω.1.1
   obtain ⟨b, hb, hbω⟩ := hω.1.2 a haω
   have hab : a ≠ b := fun h => ha a (h.symm ▸ hb.predecessor_mem)
-  obtain ⟨D, hD⟩ := KP.exists_pair K a b
+  obtainₛ D, hD := ⟪{a, b}⟫
   have hd : Finite_d I ω D := by
-    obtain ⟨s, hs⟩ := KP.exists_singleton K a
+    obtainₛ s, hs := ⟪{a}⟫
     have hf : Finite_d I ω s := ⟨b, hbω, exists_inclusionInjection hZF I
       (fun x hx => ((hs x).mp hx).symm ▸ hb.predecessor_mem)⟩
     exact finite_insert_l I hZF hω hf (fun x => (hD x).trans (or_congr (hs x).symm Iff.rfl))
-  obtain ⟨N, hN⟩ := KP.exists_unionOfTwo K n m
-  obtain ⟨P, hP⟩ := exists_cartesianProduct hZF I D N
+  obtainₛ N, hN := ⟪n ∪ m⟫
+  obtainₛ P, hP := ⟪D × N⟫ using I
   obtain ⟨k, hk, g, hg⟩ := finite_product_l I hZF hω hd
     (finite_union_l I hZF hω
       ⟨n, hn, exists_inclusionInjection hZF I (fun _ h => h)⟩
@@ -108,33 +107,36 @@ theorem finite_union_size_l {ω n m} (hω : M.IsOmega ω) (hn : M.mem n ω) (hm 
   have same {t} (ht : t = a ∨ t = b) {i} (hi : M.mem i n ∨ M.mem i m) :
       ∀ p, I.Codes p t i → M.mem p P := fun p hp =>
     (hP p).mpr ⟨t, (hD t).mpr ht, i, (hN i).mpr hi, hp⟩
-  obtain ⟨F, hF, h⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := U) (target := P) (by
+  obtainₛ F, hF, h := ⟪x ∈ U ↦ p ∈ P | read(x, p)⟫ using I
+  case total =>
     intro x hx
     classical
     by_cases h : M.mem x X
     · obtain ⟨i, _, hxi⟩ := hf.1.2.2 x h
       obtain ⟨p, hp⟩ := I.total a i
-      exact ⟨p, (read x p).mpr ⟨i, Or.inl ⟨hxi, hp⟩⟩⟩
+      exact ⟨p, ⟨i, Or.inl ⟨hxi, hp⟩⟩⟩
     · obtain ⟨i, _, hxi⟩ := he.1.2.2 x (((hU x).mp hx).resolve_left h)
       obtain ⟨p, hp⟩ := I.total b i
-      exact ⟨p, (read x p).mpr ⟨i, Or.inr ⟨h, hxi, hp⟩⟩⟩) (by
+      exact ⟨p, ⟨i, Or.inr ⟨h, hxi, hp⟩⟩⟩
+  case unique =>
     intro x _ p q hp hq
-    obtain ⟨i, hp⟩ := (read x p).mp hp
-    obtain ⟨j, hq⟩ := (read x q).mp hq
+    obtain ⟨i, hp⟩ := hp
+    obtain ⟨j, hq⟩ := hq
     rcases hp with ⟨hi, hp⟩ | ⟨hx, hi, hp⟩ <;> rcases hq with ⟨hj, hq⟩ | ⟨hy, hj, hq⟩
     · exact I.unique hp (hf.1.1.2 x i j hi hj ▸ hq)
     · exact (hy (hf.1.input_mem_of_pairMember hi)).elim
     · exact (hx (hf.1.input_mem_of_pairMember hj)).elim
-    · exact I.unique hp (he.1.1.2 x i j hi hj ▸ hq)) (by
+    · exact I.unique hp (he.1.1.2 x i j hi hj ▸ hq)
+  case bound =>
     intro x p _ hp
-    obtain ⟨i, h⟩ := (read x p).mp hp
+    obtain ⟨i, h⟩ := hp
     rcases h with ⟨hi, hp⟩ | ⟨_, hi, hp⟩
     · exact same (Or.inl rfl) (Or.inl (hf.1.output_mem_of_pairMember hi)) p hp
-    · exact same (Or.inr rfl) (Or.inr (he.1.output_mem_of_pairMember hi)) p hp)
+    · exact same (Or.inr rfl) (Or.inr (he.1.output_mem_of_pairMember hi)) p hp
   refine exists_compositionInjection hZF I ⟨hF, ?_⟩ hg
   intro x y p hx hy
-  obtain ⟨i, hx⟩ := (read x p).mp ((h x p).mp hx).2
-  obtain ⟨j, hy⟩ := (read y p).mp ((h y p).mp hy).2
+  obtain ⟨i, hx⟩ := ((h x p).mp hx).2
+  obtain ⟨j, hy⟩ := ((h y p).mp hy).2
   rcases hx with ⟨hi, hx⟩ | ⟨_, hi, hx⟩ <;> rcases hy with ⟨hj, hy⟩ | ⟨_, hj, hy⟩
   · exact hf.2 x y i hi ((I.injective hx hy).2.symm ▸ hj)
   · exact (hab (I.injective hx hy).1).elim

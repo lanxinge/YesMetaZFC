@@ -12,10 +12,10 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 后继档案保持实数参数的迹，因而其泛型末像正好是整个末载体上的迹。 -/
-theorem Co_generic_root_d.real_trace_l
+theoremₛ Co_generic_root_d.real_trace_l
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ x, N.mem x a ∧ j x = y)
-    {ω Ω z B p A A₀ : N.Domain} {G : N.Domain → Prop} {a T Q F H u Y : E.Domain}
+    {ω Ω z B p A A₀} {G} {a T Q F H u Y}
     (wf : WellFounded N.mem) (hw : N.IsOmega ω) (ow : E.IsOmega (j ω))
     (P : Co_pmax_condition_d W ω Ω z p) (root : Co_generic_root_d W Z j G a P T Q F H u Y)
     (feed : ∀ q, G q → N.mem q B) (aP : N.mem A₀ P.D)
@@ -76,7 +76,7 @@ theorem Co_generic_root_d.real_trace_l
 
 /-- 泛型命中经分离得到的实际稠密集。原根与加强根的末腿交换，
     并在同一个泛型扩张中交付遗传大小受控的见证和真实两谓词的矩阵。 -/
-theorem cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
+theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
@@ -150,7 +150,7 @@ theorem cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   have old : l' = y := pmap.1.1.1.2 _ _ _ ((comp.2 _ _).mpr ⟨l₀,xl₀,ll'⟩) xy
   have same := (map.entry_l Z ow (image_transitive_l j jf S.transitive) tr src srcY xx' ll' ju).mp xl₀
   have lval := pmap.1.1.1.2 _ _ _ entry same
-  obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection Z I (j Ω)
+  obtainₛ id, identity := ⟪idₛ(j Ω)⟫ using I
   have Ωμ := (hμ.2 (j Ω) oΩ).mpr ⟨id,identity.1⟩
   have agree := co_matrix_trace_l tr
     (fun t ht => ⟨fun h => (nsTrace.1 t h).2,fun h => nsTrace.2 t ht h⟩)

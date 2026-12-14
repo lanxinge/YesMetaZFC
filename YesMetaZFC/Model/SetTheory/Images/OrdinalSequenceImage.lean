@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Images.BinaryImage
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.SetTheory.Ord.Code.Sequence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 规范序数配对沿成员满嵌入保持
 
@@ -14,10 +14,10 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem oc_pair_image_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ oc_pair_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {a b c : M.Domain} (code : Oc_pair_d (kp_pair_l (ZF.modelsKP hM)) a b c) :
+    {a b c} (code : Oc_pair_d (kp_pair_l (ZF.modelsKP hM)) a b c) :
     Oc_pair_d (kp_pair_l (ZF.modelsKP hN)) (e a) (e b) (e c) := by
   obtain_dep ⟨t,X,η,F,p,square,pair,hp,pc⟩ := oc_pair_square_l hM code
   have moved := (oc_square_image_l e ei ef (ZF.modelsKP hM) (ZF.modelsKP hN)).mp square
@@ -47,7 +47,7 @@ private set_predicate Oc_read0_formula_d / oc_read0_m (n F H b a) bound in M
   ⟪∃ i ∈ n, KP.succ0_sat_l(n, i) ∧ rd_entry0_sat_l(i, b, H) ∧ rd_entry0_sat_l(i, a, F) ∧
     KP.ord0_sat_l(b) ∧ KP.ord0_sat_l(a)⟫
 
-private theorem oc_read0_sat_l {L : Structure} (hL : L.Models KP) {n F H b a : L.Domain}
+private theoremₛ oc_read0_sat_l {L} (hL : L.Models KP) {n F H b a}
     (seq : L.IsSequenceOfLength (kp_pair_l hL) H n) :
     Formula.satisfies (⟨fun i => [n,F,H,b,a].get i,fun _ => n⟩ : Env L 5) oc_read0_m ↔
       Oc_read_d (kp_pair_l hL) F H b a := by
@@ -65,7 +65,7 @@ private theorem oc_read0_sat_l {L : Structure} (hL : L.Models KP) {n F H b a : L
 
 include ei ef
 
-theorem oc_fold_image_l {ω F n c : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ oc_fold_image_l {ω F n c} (hw : M.IsOmega ω) (hn : M.mem n ω)
     (fn : M.IsSetFunction I F) (fold : Oc_fold_d I F n c) : Oc_fold_d J (e F) (e n) (e c) := by
   refine_balance [image_finite_recursion_l]
   intro H c i _ seq step
@@ -99,7 +99,7 @@ theorem oc_fold_image_l {ω F n c : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n 
     subst l a
     exact no ⟨b₀,a₀,(read b₀ a₀).mpr valid⟩
 
-theorem oc_seq_image_l {ω F c : M.Domain} (hw : M.IsOmega ω) (code : Oc_seq_d I ω F c) :
+theoremₛ oc_seq_image_l {ω F c} (hw) (code : Oc_seq_d I ω F c) :
     Oc_seq_d J (e ω) (e F) (e c) := by
   obtain_dep ⟨n,b,hn,seq,fold,pair⟩ := code
   refine_pack ⟨e n,e b,(image_member_l e ei ef).mpr hn,

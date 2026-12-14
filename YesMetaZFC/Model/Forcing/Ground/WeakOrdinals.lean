@@ -10,8 +10,8 @@ variable {M : Structure.{u}}
 
 /-- 名称的序数值严格小于地面中包含它的成员秩界。
     归纳沿有序对左坐标的成员路径进行，无须扩张满足收集。 -/
-theorem weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) {Q t : M.Domain} {G : M.Domain → Prop} {x : SG_set.{u}}
+theoremₛ weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
+    (wf : _root_.WellFounded M.mem) {Q t} {G} {x}
     (val : Val_d M Q G t x) (ord : sg_structure.{u}.IsOrdinal x) :
     ∃ α, M.IsOrdinal α ∧ ground_map_l M wf α = x := by
   let V := sg_structure.{u}
@@ -50,8 +50,7 @@ theorem weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
     exact ⟨α,(oθ.mem βθ).mem αβ,eq⟩
 
 /-- 在同一实际解释中，每个内部序数均为唯一旧序数的真值。 -/
-theorem weak_no_new_ordinals_l (K : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) {Q : M.Domain} (empty : ∃ s, Name_d M Q s)
+theoremₛ weak_no_new_ordinals_l (K sep wf) {Q} (empty : ∃ s, Name_d M Q s)
     (G : M.Domain → Prop) :
     let N := name_domain_l M wf (ground_setlike_l M) Q empty
     let E := ext_structure_l N G

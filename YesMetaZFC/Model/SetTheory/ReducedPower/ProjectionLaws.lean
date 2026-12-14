@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rs_projection_id_l {D X U G p C K j t}
+theoremₛ rs_projection_id_l {D X U G p C K j t}
     (hp : Rp_map_d I D X U G p C) (hj : M.IsSetFunctionFromTo I j C C)
     (ht : ∀ v w, Rd_entry_d v w t ↔ M.mem v D ∧ v = w)
     (hK : ∀ f g, M.PairMember I f g K ↔ M.mem f G ∧ M.mem g G ∧ Cp0_d D D X t f g)
@@ -27,7 +27,7 @@ theorem rs_projection_id_l {D X U G p C K j t}
   exact fun B A => ⟨fun h => ⟨hj.input_mem_of_pairMember h,
     by balance [hj.1.2, fixed, hj.input_mem_of_pairMember]⟩, fun ⟨hB, he⟩ => he ▸ fixed B hB⟩
 
-theorem rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ p₀ p₁ p₂ C₀ C₁ C₂ K₀₁ K₁₂ K₀₂ j₀₁ j₁₂ j₀₂ t s u}
+theoremₛ rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ p₀ p₁ p₂ C₀ C₁ C₂ K₀₁ K₁₂ K₀₂ j₀₁ j₁₂ j₀₂ t s u}
     (hp₀ : Rp_map_d I D₀ X U₀ G₀ p₀ C₀) (hp₁ : Rp_map_d I D₁ X U₁ G₁ p₁ C₁) (hp₂ : Rp_map_d I D₂ X U₂ G₂ p₂ C₂)
     (ht : Fn0_d D₁ D₀ t) (hs : Fn0_d D₂ D₁ s) (hu : Cp0_d D₂ D₁ D₀ s t u)
     (hK₀₁ : M.IsSetFunctionFromTo I K₀₁ G₀ G₁) (hK₁₂ : M.IsSetFunctionFromTo I K₁₂ G₁ G₂)
@@ -59,7 +59,7 @@ theorem rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ p�
     have ea := hj₀₁.1.2 B A' A hBA' hBA
     exact hj₁₂.1.2 A C' C (ea ▸ hAC') hAC ▸ hBC'
 
-theorem rs_projection_constant_l {D E X U V F G p q C N K j i₀ i₁ t}
+theoremₛ rs_projection_constant_l {D E X U V F G p q C N K j i₀ i₁ t}
     (hp : Rp_map_d I D X U F p C) (hq : Rp_map_d I E X V G q N)
     (ht : Fn0_d E D t) (hK : M.IsSetFunctionFromTo I K F G)
     (hk : ∀ f g, M.PairMember I f g K → Cp0_d E D X t f g)

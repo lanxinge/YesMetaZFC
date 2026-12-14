@@ -14,13 +14,13 @@ variable {T : Theory signature_m} (hQ : Theory.Extends T theory_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hQ
 
-theorem numeral_add_m (m n : Nat) : Derives T Γ
+theoremₛ numeral_add_m (m n : Nat) : Derives T Γ
     (.equal (add_m (numeral_m m) (numeral_m n)) (numeral_m (m + n))) := by
   induction n with
   | zero => balance [add_zero_m]
   | succ n h => balance [Derives.eq_trans, add_succ_m, succ_congr_m]
 
-theorem numeral_mul_m (m n : Nat) : Derives T Γ
+theoremₛ numeral_mul_m (m n) : Derives T Γ
     (.equal (mul_m (numeral_m m) (numeral_m n)) (numeral_m (m * n))) := by
   induction n with
   | zero => balance [mul_zero_m]
@@ -28,7 +28,7 @@ theorem numeral_mul_m (m n : Nat) : Derives T Γ
     exact Derives.eq_trans (mul_succ_m hQ _ _)
       (Derives.eq_trans (add_left_congr_m _ h) (numeral_add_m hQ _ _))
 
-theorem numeral_ne_m (m n : Nat) (h : m ≠ n) : Derives T Γ
+theoremₛ numeral_ne_m (m n) (h : m ≠ n) : Derives T Γ
     (.neg (.equal (numeral_m m) (numeral_m n))) := by
   induction m generalizing n with
   | zero =>

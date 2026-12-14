@@ -116,7 +116,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
 /-! ## 结构自然性 -/
 
 /-- 笛卡尔积成员条件与 free 重命名自然交换。 -/
-@[simp] theorem cartesian_product_member_condition_renameMapped
+@[simp] theoremₛ cartesian_product_member_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (left right element : SetTerm bound sourceFree) :
@@ -141,9 +141,9 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
   rfl
 
 /-- 笛卡尔积规格与 free 重命名自然交换。 -/
-@[simp] theorem cartesian_product_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ cartesian_product_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (left right product : SetTerm bound sourceFree) :
     (cartesian_product_spec left right product).renameMapped
         VariableRenaming.id ρ =
@@ -162,8 +162,8 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
   simp [Term.renameMapped, VariableRenaming.lift]
 
 /-- 笛卡尔积规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem cartesian_product_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ cartesian_product_spec_weakenFree
+    {bound free} (introduced : SetSort)
     (left right product : SetTerm bound free) :
     (cartesian_product_spec left right product).weakenFree introduced =
       cartesian_product_spec
@@ -174,10 +174,9 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
   balance [cartesian_product_spec_renameMapped]
 
 /-- 笛卡尔积存在式与 free 重命名自然交换。 -/
-@[simp] theorem cartesian_product_exists_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (left right : SetTerm bound sourceFree) :
+@[simp] theoremₛ cartesian_product_exists_renameMapped
+    {bound sourceFree targetFree}
+    (ρ left right) :
     (cartesian_product_exists left right).renameMapped
         VariableRenaming.id ρ =
       cartesian_product_exists
@@ -191,9 +190,8 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
   rfl
 
 /-- 笛卡尔积存在式与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem cartesian_product_exists_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
-    (left right : SetTerm bound free) :
+@[simp] theoremₛ cartesian_product_exists_weakenFree
+    {bound free} (introduced left right) :
     (cartesian_product_exists left right).weakenFree introduced =
       cartesian_product_exists
         (left.weakenFree introduced)
@@ -202,8 +200,8 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
   balance [cartesian_product_exists_renameMapped]
 
 /-- 参数化笛卡尔积谓词在规范 fresh 元素处恢复成员条件。 -/
-@[simp] theorem cartesian_product_predicate_atNewest
-    {free : SetContext} (left right : SetOpenTerm free) :
+@[simp] theoremₛ cartesian_product_predicate_atNewest
+    {free} (left right : SetOpenTerm free) :
     (cartesian_product_predicate left right).atNewest =
       cartesian_product_member_condition
         (left.weakenFree SetSort.set)
@@ -214,8 +212,8 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
     cartesian_product_member_condition, FreshVariable.newest]
 
 /-- 谓词参数扩张后在下一规范 fresh 元素处仍命中同一快路径。 -/
-@[simp] theorem cartesian_product_predicate_weakenFree_atNewest
-    {free : SetContext} (left right : SetOpenTerm free) :
+@[simp] theoremₛ cartesian_product_predicate_weakenFree_atNewest
+    {free} (left right) :
     ((cartesian_product_predicate left right).weakenFree).atNewest =
       cartesian_product_member_condition
         ((left.weakenFree SetSort.set).weakenFree SetSort.set)
@@ -265,9 +263,9 @@ derive_theory_subset extensionality_theory ⊆ cartesian_product_base_theory
 /-! ## 复合母集合同 -/
 
 /-- 文献三重复合项满足幂集规格。 -/
-theorem power_set_binary_union_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ power_set_binary_union_term_spec_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[cartesian_product_base_theory]
       power_set_spec (left ∪ₘ right)
         (power_set_binary_union_term left right) :=
@@ -276,9 +274,9 @@ theorem power_set_binary_union_term_spec_derives
     (power_set_term_spec_derives (Γ := Γ) (left ∪ₘ right))
 
 /-- 文献四重复合母集满足外层幂集规格。 -/
-theorem cartesian_product_bound_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ cartesian_product_bound_term_spec_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[cartesian_product_base_theory]
       power_set_spec (power_set_binary_union_term left right)
         (cartesian_product_bound_term left right) :=
@@ -288,8 +286,8 @@ theorem cartesian_product_bound_term_spec_derives
       (power_set_binary_union_term left right))
 
 /-- 三重复合项的成员关系等价于对子集条件。 -/
-theorem mem_power_set_binary_union_term_iff_subset
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ mem_power_set_binary_union_term_iff_subset
+    {free} {Γ}
     (left right element : SetOpenTerm free) :
     Γ ⊢ₘ[cartesian_product_base_theory]
       (element ∈ₘ power_set_binary_union_term left right) ↔ₘ
@@ -299,9 +297,9 @@ theorem mem_power_set_binary_union_term_iff_subset
     (mem_power_set_term_iff_subset (Γ := Γ) (left ∪ₘ right) element)
 
 /-- 四重复合母集的成员关系等价于对三重复合项的子集条件。 -/
-theorem mem_cartesian_product_bound_term_iff_subset
-    {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+theoremₛ mem_cartesian_product_bound_term_iff_subset
+    {free} {Γ}
+    (left right element) :
     Γ ⊢ₘ[cartesian_product_base_theory]
       (element ∈ₘ cartesian_product_bound_term left right) ↔ₘ
         (element ⊆ₘ power_set_binary_union_term left right) :=
@@ -313,9 +311,9 @@ theorem mem_cartesian_product_bound_term_iff_subset
 /-! ## 分离存在性、实例化与唯一性 -/
 
 /-- 笛卡尔积分离 schema 可直接消费任意两个因子。 -/
-theorem cartesian_product_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ cartesian_product_exists_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[cartesian_product_theory]
       cartesian_product_exists left right := by
   have hGeneric := SetPredicate.separation_exists_derives
@@ -339,8 +337,8 @@ theorem cartesian_product_exists_derives
     FreshVariable.newest] using! hLifted
 
 /-- 笛卡尔积函数符号定义公理可在任意三个集合项处实例化。 -/
-theorem cartesian_product_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ cartesian_product_definition_instance_derives
+    {free} {Γ}
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[cartesian_product_operator_theory]
       cartesian_product_definition_instance left right candidate := by
@@ -359,7 +357,7 @@ theorem cartesian_product_definition_instance_derives
     cartesian_product_spec, cartesian_product_member_condition] using hInstance
 
 /-- 笛卡尔积规格在任意元素处的点态实例。 -/
-theorem cartesian_product_spec_membership_iff
+theoremₛ cartesian_product_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right product element : SetOpenTerm free)
     (hSpec : Γ ⊢ₘ[T] cartesian_product_spec left right product) :
@@ -372,8 +370,8 @@ theorem cartesian_product_spec_membership_iff
     cartesian_product_spec, cartesian_product_member_condition] using hAt
 
 /-- 同一对参数的两个笛卡尔积候选必相等。 -/
-theorem cartesian_product_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ cartesian_product_unique
+    {free} {Γ}
     (left right first second : SetOpenTerm free) :
     Γ ⊢ₘ[cartesian_product_base_theory]
       cartesian_product_spec left right first ⟶ₘ
@@ -392,18 +390,18 @@ theorem cartesian_product_unique
   balance [FirstOrder.Derives.theory_weaken extensionality_theory_subset_cartesian_product_base_theory]
 
 /-- 定义扩张中的规范笛卡尔积项满足其成员规格。 -/
-theorem cartesian_product_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ cartesian_product_term_spec_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[cartesian_product_operator_theory]
       cartesian_product_spec left right (left ×ₘ right) := by
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
     cartesian_product_definition_instance_derives]
 
 /-- 一个候选项等于规范笛卡尔积，当且仅当它满足笛卡尔积规格。 -/
-theorem cartesian_product_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+theoremₛ cartesian_product_eq_iff_spec
+    {free} {Γ}
+    (left right candidate) :
     Γ ⊢ₘ[cartesian_product_operator_theory]
       (candidate ≐ₘ (left ×ₘ right)) ↔ₘ
         cartesian_product_spec left right candidate := by

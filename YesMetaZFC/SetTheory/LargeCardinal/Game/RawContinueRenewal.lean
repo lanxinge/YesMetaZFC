@@ -20,7 +20,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.realize_native_l {w X R η C : M.Domain}
+theoremₛ Tg_context_d.realize_native_l {w X R η C}
     (context : Tg_context_d I w X R η C) (nx : ∃ x, M.mem x X)
     (ground : (smdl_structure_l I (R := R) nx).Models ZF)
     (omega : (smdl_structure_l I (R := R) nx).IsOmega ⟨w, context.omega_mem⟩)
@@ -91,9 +91,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.continue_renewal_l
-    {Ω c₀ X₀ R₀ c N R w z η C p d P S w' z' η' C' q
-      L l U V Γ g Dp tₛ γ₀ D₀ C₀ γ' Vγ' tγ' S₀ : M.Domain}
+theoremₛ Ic_common_d.continue_renewal_l
+    {Ω c₀ X₀ R₀ c N R w z η C p d P S w' z' η' C' q L l U V Γ g Dp tₛ γ₀ D₀ C₀ γ' Vγ' tγ' S₀}
     (common : Ic_common_d I N R P S L l U V Γ g)
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)

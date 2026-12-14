@@ -20,20 +20,20 @@ noncomputable def Search_d (f : Nat → Nat) : Prop :=
 namespace Ce_d
 variable {P Q : Nat → Prop}
 
-theorem congr_m (h : Ce_d P) (e : ∀ x, P x ↔ Q x) : Ce_d Q := by
+theoremₛ congr_m (h : Ce_d P) (e : ∀ x, P x ↔ Q x) : Ce_d Q := by
   obtain_dep ⟨v, hv, s⟩ := h
   exact ⟨v, hv, fun x => (e x).symm.trans (s x)⟩
 
-theorem prim_m {v : Nat → Nat} (h : primitive_l v) (e : ∀ x, P x ↔ v x = 1) : Ce_d P :=
+theoremₛ prim_m {v} (h : primitive_l v) (e : ∀ x, P x ↔ v x = 1) : Ce_d P :=
   ⟨fun x => v (fst_l x), .comp h .left, fun x => (e x).trans (by simp)⟩
 
-theorem pre_m (h : Ce_d P) {f : Nat → Nat} (hf : primitive_l f) : Ce_d (fun x => P (f x)) := by
+theoremₛ pre_m (h) {f} (hf : primitive_l f) : Ce_d (fun x => P (f x)) := by
   obtain_dep ⟨v, hv, s⟩ := h
   refine ⟨fun x => v (pair_l (f (fst_l x)) (snd_l x)), .comp hv (.pair (.comp hf .left) .right), ?_⟩
   intro x
   simpa only [fst_pair_l, snd_pair_l] using s (f x)
 
-theorem and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
+theoremₛ and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
   obtain_dep ⟨v, hv, s⟩ := hP
   obtain_dep ⟨w, hw, t⟩ := hQ
   refine ⟨fun x => v (pair_l (fst_l x) (fst_l (snd_l x))) * w (pair_l (fst_l x) (snd_l (snd_l x))),
@@ -44,7 +44,7 @@ theorem and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
   exact ⟨fun ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ => ⟨pair_l a b, by simp [ha, hb]⟩,
     fun ⟨c, ha, hb⟩ => ⟨⟨fst_l c, ha⟩, ⟨snd_l c, hb⟩⟩⟩
 
-theorem ex_m (h : Ce_d P) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
+theoremₛ ex_m (h) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
   obtain_dep ⟨v, hv, s⟩ := h
   refine ⟨fun x => v (pair_l (pair_l (fst_l x) (fst_l (snd_l x))) (snd_l (snd_l x))),
     .comp hv (.pair (.pair .left (primitive_l.fst_m .right)) (primitive_l.snd_m .right)), ?_⟩
@@ -54,7 +54,7 @@ theorem ex_m (h : Ce_d P) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
 
 
 /-- 各个实例的证书按索引打包，原始递归地逐项检查。 -/
-theorem all_m (h : Ce_d P) {b : Nat → Nat} (hb : primitive_l b) :
+theoremₛ all_m (h) {b} (hb : primitive_l b) :
     Ce_d (fun x => ∀ j < b x, P (pair_l x j)) := by
   obtain_dep ⟨v, hv, s⟩ := h
   let check (z : Nat) := v (pair_l (pair_l (fst_l (fst_l z)) (snd_l z))
@@ -71,21 +71,21 @@ end Ce_d
 namespace Rec_d
 variable {f g : Nat → Nat}
 
-theorem prim_m (h : primitive_l f) : Rec_d f :=
+theoremₛ prim_m (h : primitive_l f) : Rec_d f :=
   Ce_d.prim_m (primitive_l.eq_test_m (.comp h .left) .right) (by intro x; simp)
 
-theorem graph_m (h : Rec_d f) {p q : Nat → Nat} (hp : primitive_l p) (hq : primitive_l q) :
+theoremₛ graph_m (h : Rec_d f) {p q} (hp : primitive_l p) (hq : primitive_l q) :
     Ce_d (fun x => f (p x) = q x) :=
   (Ce_d.pre_m h (.pair hp hq)).congr_m (by intro x; simp)
 
-theorem comp_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => f (g x)) := by
+theoremₛ comp_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => f (g x)) := by
   have h₁ := hg.graph_m (primitive_l.fst_m .left) (.right)
   have h₂ := hf.graph_m (.right) (primitive_l.snd_m .left)
   refine (h₁.and_m h₂).ex_m.congr_m (fun x => ?_)
   simp only [fst_pair_l, snd_pair_l]
   exact ⟨fun ⟨y, e, h⟩ => e.symm ▸ h, fun h => ⟨g (fst_l x), rfl, h⟩⟩
 
-theorem pair_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => pair_l (f x) (g x)) := by
+theoremₛ pair_m (hf hg) : Rec_d (fun x => pair_l (f x) (g x)) := by
   refine ((hf.graph_m .left (primitive_l.fst_m .right)).and_m
     (hg.graph_m .left (primitive_l.snd_m .right))).congr_m (fun x => ?_)
   exact ⟨fun ⟨a, b⟩ => by
@@ -94,7 +94,7 @@ theorem pair_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => pair_l (f x) (g x
     ⟨(fst_pair_l _ _).symm.trans (congrArg fst_l e), (snd_pair_l _ _).symm.trans (congrArg snd_l e)⟩⟩
 
 /-- 用初值、逐步赋值和末值检验一段给定长度的递归。 -/
-theorem fold_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => run_l f g (fst_l x) (snd_l x)) := by
+theoremₛ fold_m (hf hg) : Rec_d (fun x => run_l f g (fst_l x) (snd_l x)) := by
   -- 编号 z 记录输入 (a,n)、预期的输出及 n+1 项轨迹 v。
   let a (z : Nat) := fst_l (fst_l (fst_l z))
   let n (z : Nat) := snd_l (fst_l (fst_l z))
@@ -132,12 +132,12 @@ theorem fold_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => run_l f g (fst_l 
       rfl
     · rwa [entry_pack_l _ (Nat.lt_succ_self k)]
 
-theorem run_m (hf : Rec_d f) (hg : Rec_d g) {a n : Nat → Nat} (ha : Rec_d a) (hn : Rec_d n) :
+theoremₛ run_m (hf hg) {a n} (ha : Rec_d a) (hn : Rec_d n) :
     Rec_d (fun x => run_l f g (a x) (n x)) := by
   simpa only [fst_pair_l, snd_pair_l] using (hf.fold_m hg).comp_m (ha.pair_m hn)
 
 /-- 函数图的证书与单次无界搜索相互编译。每个输入有接受证书且输出唯一。 -/
-theorem search_iff_m : Rec_d f ↔ Search_d f := by
+theoremₛ search_iff_m : Rec_d f ↔ Search_d f := by
   constructor
   · rintro ⟨v,hv,s⟩
     -- 搜索编号的首分量指定输出，其余部分是该输出的图证书。

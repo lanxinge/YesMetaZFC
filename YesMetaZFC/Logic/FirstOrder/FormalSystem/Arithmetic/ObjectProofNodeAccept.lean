@@ -12,26 +12,26 @@ set_option autoImplicit false
 
 noncomputable abbrev ctx (free : Nat) : SetContext := List.replicate free .set
 
-theorem formula_iff (free input : Nat) :
+theoremₛ formula_iff (free input : Nat) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank (nodeValue 4 [0, free, input]) = true ↔
     ∃ formula : SetOpenFormula (ctx free), treeValue (SyntaxEncode.formula formula) = input := by
   simpa only [ObjectFormulaSyntax.checked, ctx, List.length_replicate, List.length_nil] using ObjectFormulaSyntax.checked_iff [] (ctx free) input
 
-theorem arguments_iff (free sorts input : Nat) :
+theoremₛ arguments_iff (free sorts input : Nat) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank (nodeValue 1 [0, free, sorts, input]) = true ↔
     ∃ args : Arguments signature [] (ctx free) (ctx sorts), listValue ((SyntaxEncode.argumentsList args).map treeValue) = input := by
   simpa only [ctx, List.length_replicate, List.length_nil] using ObjectFormulaSyntax.checked_arguments_iff [] (ctx free) (ctx sorts) input
 
-theorem header_of_value (free : SetContext) (input : Nat) (formula : SetOpenFormula free)
+theoremₛ header_of_value (free : SetContext) (input) (formula : SetOpenFormula free)
     (hLength : field input 0 = free.length) (hFormula : treeValue (SyntaxEncode.formula formula) = field input 1) :
     ProofTreeCode.readHeader free input = some formula := by
   simp [ProofTreeCode.readHeader, hLength, ← hFormula]
 
-@[simp] theorem header_node (free : SetContext) (tag : Nat) (formula : SetOpenFormula free) (extra : List Nat) :
+@[simp] theoremₛ header_node (free) (tag : Nat) (formula) (extra : List Nat) :
     ProofTreeCode.readHeader free (nodeValue tag (free.length :: treeValue (SyntaxEncode.formula formula) :: extra)) = some formula := by
   simp [ProofTreeCode.readHeader]
 
-theorem checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (axiomChecked : Nat → Bool)
     (hAxiom : ∀ packet output, axiomChecked (nodeValue 0 [packet, output]) = true →
       ∃ certificate, NatPacket.encode (codec.encode certificate) = packet ∧
@@ -118,18 +118,18 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation ObjectHorn ObjectCodeProjection
 set_option autoImplicit false
 
-private theorem accept (axiomChecked : Nat → Bool) (shape : Shape) (hShape : shape ∈ shapes)
+private theoremₛ accept (axiomChecked : Nat → Bool) (shape : Shape) (hShape : shape ∈ shapes)
     (values : Fin shape.arity → Nat) (hBound : ∀ i, values i ≤ shape.head.eval values)
     (hQueries : ∀ query, query ∈ shape.queries → queryChecked axiomChecked query.1 (query.2.eval values) = true) :
     checked axiomChecked (shape.head.eval values) = true :=
   (checked_iff _ _).mpr ⟨shape, hShape, values, hBound, rfl, hQueries⟩
 
-private theorem all_bound (shape : Shape) (hAll : ∀ i, i ∈ shape.head.variables) (values : Fin shape.arity → Nat) :
+private theoremₛ all_bound (shape) (hAll : ∀ i, i ∈ shape.head.variables) (values) :
     ∀ i, values i ≤ shape.head.eval values := fun i => shape.head.variable_le values (hAll i)
 
-private theorem header_bound (shape : Shape) (missing child : Fin shape.arity)
+private theoremₛ header_bound (shape) (missing child : Fin shape.arity)
     (hChild : child ∈ shape.head.variables) (hRest : ∀ i, i ≠ missing → i ∈ shape.head.variables)
-    (values : Fin shape.arity → Nat) (hMissing : values missing = field (values child) 1) :
+    (values) (hMissing : values missing = field (values child) 1) :
     ∀ i, values i ≤ shape.head.eval values := by
   intro i
   by_cases h : i = missing
@@ -137,12 +137,12 @@ private theorem header_bound (shape : Shape) (missing child : Fin shape.arity)
     balance [Nat.le_trans, ObjectProjection.field_le, shape.head.variable_le]
   · balance [shape.head.variable_le, hRest]
 
-private theorem formula_accept {free : SetContext} (input : SetOpenFormula free) :
+private theoremₛ formula_accept {free} (input : SetOpenFormula free) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank
       (nodeValue 4 [0, free.length, treeValue (SyntaxEncode.formula input)]) = true :=
   ObjectFormulaSyntax.checked_encode input
 
-private theorem arguments_accept {free sorts : SetContext} (input : Arguments signature [] free sorts) :
+private theoremₛ arguments_accept {free sorts : SetContext} (input : Arguments signature [] free sorts) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank
       (nodeValue 1 [0, free.length, sorts.length, listValue ((SyntaxEncode.argumentsList input).map treeValue)]) = true :=
   (ObjectFormulaSyntax.checked_arguments_iff [] free sorts _).mpr ⟨input, rfl⟩
@@ -151,8 +151,8 @@ attribute [local simp] Fin.val_ofNat node Expr.eval queryChecked ObjectProjectio
   formula_accept arguments_accept SyntaxEncode.formula ProofTreeCode.encode_formula ProofTreeCode.encode_free
   Formula.forallFreeTop
 
-theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
-    (codec : AxiomCodec decoder) (axiomChecked : Nat → Bool)
+theoremₛ checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
+    (codec : AxiomCodec decoder) (axiomChecked)
     (hAxiom : ∀ certificate, axiomChecked (nodeValue 0 [NatPacket.encode (codec.encode certificate),
       treeValue (SyntaxEncode.formula (axioms.sentence certificate))]) = true)
     {free : SetContext} {formula : SetOpenFormula free} (proof : ProofCertificate axioms free formula) :

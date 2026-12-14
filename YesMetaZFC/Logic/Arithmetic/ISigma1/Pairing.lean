@@ -9,7 +9,7 @@ local_alias "σ" => Arithmetic.signature_m
 local_alias "N" => Arithmetic.sort_m.num
 variable {Γ Δ : SortContext σ}
 
-theorem pair_bounded_m (a b c : Term σ Γ Δ N) : Bounded_m (Pairing.graph_m a b c) :=
+theoremₛ pair_bounded_m (a b c : Term σ Γ Δ N) : Bounded_m (Pairing.graph_m a b c) :=
   .disj (.conj (lt_bounded_m a b) (.eq _ _)) (.conj (.neg (lt_bounded_m a b)) (.eq _ _))
 
 end YesMetaZFC.Logic.Arithmetic.ISigma1

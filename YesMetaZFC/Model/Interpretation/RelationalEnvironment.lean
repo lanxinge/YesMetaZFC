@@ -12,7 +12,7 @@ set_option autoImplicit false
 universe x
 variable {σ τ : Signature.{0, 0, 0}}
 
-@[simp] theorem argumentsSubstitution_eval {M : Structure.{0, 0, 0, x} τ}
+@[simp] theoremₛ argumentsSubstitution_eval {M : Structure.{0, 0, 0, x} τ}
     {bound free sorts : SortContext τ} (env : Env M bound free)
     (args : Arguments τ bound free sorts) {sort : τ.SortSymbol} (entry : Variable sorts sort) :
     (argumentsSubstitution args entry).eval env = valuesAssignment (args.eval env) entry := by
@@ -22,16 +22,14 @@ variable {σ τ : Signature.{0, 0, 0}}
     | here => rfl
     | there previous => exact argumentsSubstitution_eval env tail previous
 
-theorem pullback_arguments {M : Structure.{0, 0, 0, x} τ}
-    {bound free sorts : SortContext τ} (env : Env M bound free)
-    (args : Arguments τ bound free sorts) :
+theoremₛ pullback_arguments .. (env args) :
     env.pullback (Substitution.map VariableSubstitution.empty (argumentsSubstitution args)) =
       templateEnv (args.eval env) := by
   apply Env.ext
   · intro sort entry; exact nomatch entry
   · intro sort entry; exact argumentsSubstitution_eval env args entry
 
-theorem pullback_free_arguments {M : Structure.{0, 0, 0, x} τ}
+theoremₛ pullback_free_arguments {M : Structure.{0, 0, 0, x} τ}
     {free sorts : SortContext τ} (env : Env M [] free)
     (args : Arguments τ [] free sorts) :
     env.pullback (Substitution.free_map (argumentsSubstitution args)) =
@@ -41,9 +39,9 @@ theorem pullback_free_arguments {M : Structure.{0, 0, 0, x} τ}
   · intro sort entry; exact argumentsSubstitution_eval env args entry
 
 /-- 固定关系模板的语义只依赖实际参数值。 -/
-theorem applyTemplate_satisfies {M : Structure.{0, 0, 0, x} τ}
-    {bound free sorts : SortContext τ} (env : Env M bound free)
-    (body : Formula τ [] sorts) (args : Arguments τ bound free sorts) :
+theoremₛ applyTemplate_satisfies ..
+    {bound free sorts} (env)
+    (body : Formula τ [] sorts) (args) :
     (applyTemplate body args).satisfies env ↔ body.satisfies (templateEnv (args.eval env)) := by
   have h := Formula.satisfies_substitute env
     (Substitution.map VariableSubstitution.empty (argumentsSubstitution args)) body
@@ -57,25 +55,25 @@ noncomputable def pushBlock {M : Structure.{0, 0, 0, x} τ} {bound free sorts : 
   | .nil => env
   | .cons head tail => (pushBlock env tail).pushBound head
 
-@[simp] theorem pushBlock_skip {M : Structure.{0, 0, 0, x} τ}
-    {bound free sorts : SortContext τ} (env : Env M bound free) (values : Values M.Carrier sorts)
+@[simp] theoremₛ pushBlock_skip {M : Structure.{0, 0, 0, x} τ}
+    {bound free sorts : SortContext τ} (env) (values : Values M.Carrier sorts)
     {sort : τ.SortSymbol} (entry : Variable bound sort) :
     (pushBlock env values).boundVal (skip sorts entry) = env.boundVal entry := by
   induction values with
   | nil => rfl
   | cons head tail ih => exact ih
 
-@[simp] theorem pushBlock_free {M : Structure.{0, 0, 0, x} τ}
-    {bound free sorts : SortContext τ} (env : Env M bound free) (values : Values M.Carrier sorts)
-    {sort : τ.SortSymbol} (entry : Variable free sort) :
+@[simp] theoremₛ pushBlock_free ..
+    {bound free sorts} (env values)
+    {sort} (entry : Variable free sort) :
     (pushBlock env values).freeVal entry = env.freeVal entry := by
   induction values with
   | nil => rfl
   | cons head tail ih => exact ih
 
-@[simp] theorem weakenTerm_eval {M : Structure.{0, 0, 0, x} τ}
-    {bound free sorts : SortContext τ} (env : Env M bound free) (values : Values M.Carrier sorts)
-    {sort : τ.SortSymbol} (input : Term τ bound free sort) :
+@[simp] theoremₛ weakenTerm_eval ..
+    {bound free sorts} (env values)
+    {sort} (input : Term τ bound free sort) :
     (weakenTerm sorts input).eval (pushBlock env values) = input.eval env := by
   have h := Term.eval_rename (pushBlock env values) (Renaming.map (skip sorts) VariableRenaming.id) input
   change (weakenTerm sorts input).eval (pushBlock env values) = _ at h
@@ -87,8 +85,8 @@ noncomputable def pushBlock {M : Structure.{0, 0, 0, x} τ} {bound free sorts : 
   · intro sort entry
     exact pushBlock_free env values entry
 
-@[simp] theorem witnesses_eval {M : Structure.{0, 0, 0, x} τ}
-    {bound free sorts : SortContext τ} (env : Env M bound free) (values : Values M.Carrier sorts) :
+@[simp] theoremₛ witnesses_eval ..
+    {bound free sorts} (env values) :
     (witnesses sorts).eval (pushBlock env values) = values := by
   induction values with
   | nil => rfl
@@ -97,8 +95,8 @@ noncomputable def pushBlock {M : Structure.{0, 0, 0, x} τ} {bound free sorts : 
       Arguments.eval_weakenBound, ih]
 
 /-- 存在量词块精确对应一个任意对象值列。 -/
-theorem existsBlock_satisfies {M : Structure.{0, 0, 0, x} τ}
-    {bound free : SortContext τ} (env : Env M bound free) (sorts : SortContext τ)
+theoremₛ existsBlock_satisfies ..
+    {bound free} (env) (sorts : SortContext τ)
     (body : Formula τ (sorts ++ bound) free) :
     (existsBlock sorts body).satisfies env ↔
       ∃ values : Values M.Carrier sorts, body.satisfies (pushBlock env values) := by

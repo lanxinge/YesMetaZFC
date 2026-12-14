@@ -14,7 +14,7 @@ noncomputable def lo_not_lt_s : S1_binary 0 where
   matrix := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (lo_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
     delta0 := deltaₛ .disj (.atom _ _ _) (lo_lt_s.matrix.delta0.bind_l _) }
-theorem lo_not_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) :
+theoremₛ lo_not_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) :
     lo_not_lt_s.schema.denote ρ x y ↔ x = y ∨ Lo_lt_d y x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, lo_not_lt_s, Formula.satisfies_disj_iff,
@@ -24,7 +24,7 @@ theorem lo_not_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) :
     fun h => h.elim (fun he => ⟨x, Or.inl he⟩) (fun h =>
       ((lo_lt_s.sat_l ρ y x).mp ((lo_lt_sat_l hM ρ y x).mpr h)).imp (fun _ h => Or.inr h))⟩
 
-theorem lo_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d y) (ρ : Env M 0) :
+theoremₛ lo_delta1_l (hM) {x y} (hx : L_d x) (hy : L_d y) (ρ) :
     lo_lt_s.schema.denote ρ x y ↔ ¬ lo_not_lt_s.schema.denote ρ x y := by
   rw [lo_lt_sat_l hM, lo_not_lt_sat_l hM]
   constructor
@@ -38,10 +38,10 @@ theorem lo_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d 
 noncomputable def Lo_table_d (X R : M.Domain) : Prop :=
   ∀ p, M.mem p R ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y X ∧ KPair_d M p x y ∧ Lo_lt_d x y
 
-theorem lo_table_exists_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → L_d x) : ∃ R, Lo_table_d X R := by
+theoremₛ lo_table_exists_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) : ∃ R, Lo_table_d X R := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := (jh_env_l X).push X
-  obtain ⟨P, hp⟩ := KP.kprod_exists_l hKP X X
+  obtainₛ P, hp := ⟪X ×ₖ X⟫
   obtain ⟨R, hr⟩ := KP.d1_separation_l hKP (pn_pair_s lo_lt_s) (pn_pair_s lo_not_lt_s) ρ P (by
     intro p hpP
     obtain_dep ⟨x, hxX, y, hyX, hpair⟩ := (hp p).mp hpP
@@ -52,7 +52,7 @@ theorem lo_table_exists_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem 
   simp only [lo_lt_sat_l hM]
   exact ⟨And.right, fun h => ⟨h.elim (fun x hx => hx.2.elim (fun y hy => (hp p).mpr ⟨x, hx.1, y, hy.1, hy.2.1⟩)), h⟩⟩
 
-theorem Lo_table_d.entry_l (hKP : M.Models KP) {X R x y : M.Domain} (hr : Lo_table_d X R) :
+theoremₛ Lo_table_d.entry_l (hKP : M.Models KP) {X R x y} (hr : Lo_table_d X R) :
     Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ Lo_lt_d x y := by
   constructor
   · rintro ⟨p, hp, hpR⟩
@@ -63,11 +63,10 @@ theorem Lo_table_d.entry_l (hKP : M.Models KP) {X R x y : M.Domain} (hr : Lo_tab
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hr p).mpr ⟨x, hx, y, hy, hp, h⟩⟩
 
-theorem lo_table_unique_l (hE : Extensional M) {X R S : M.Domain} (hr : Lo_table_d X R) (hs : Lo_table_d X S) : R = S :=
+theoremₛ lo_table_unique_l (hE : Extensional M) {X R S} (hr) (hs : Lo_table_d X S) : R = S :=
   hE.eq_of_same_members R S (fun p => (hr p).trans (hs p).symm)
 
-theorem Lo_table_d.wellorder_l (hM : M.Models KPi) {X R : M.Domain} (hx : ∀ x, M.mem x X → L_d x)
-    (hr : Lo_table_d X R) : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
+theoremₛ Lo_table_d.wellorder_l (hM) {X R} (hx hr) : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have entry x y : M.PairMember (kp_pair_l hKP) x y R ↔ M.mem x X ∧ M.mem y X ∧ Lo_lt_d x y := hr.entry_l hKP
   refine ⟨⟨?_, ⟨?_, ?_⟩, ?_⟩, ?_⟩
@@ -87,7 +86,7 @@ theorem Lo_table_d.wellorder_l (hM : M.Models KPi) {X R : M.Domain} (hx : ∀ x,
     exact ⟨x, hxY, fun y hyY => (hm y hyY).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl)))
       (fun he => Or.inr ((entry x y).mpr ⟨hy x hxY, hy y hyY, he⟩))⟩
 
-theorem lo_order_table_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → L_d x) :
+theoremₛ lo_order_table_l (hM) {X} (hx) :
     ∃ R, Lo_table_d X R ∧ M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
   obtain ⟨R, hr⟩ := lo_table_exists_l hM hx
   exact ⟨R, hr, hr.wellorder_l hM hx⟩
@@ -107,11 +106,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem lo_l_compare_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
+theoremₛ lo_l_compare_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
     x = y ∨ Lo_lt_d (M := l_model_l hM) x y ∨ Lo_lt_d (M := l_model_l hM) y x := by
   balance [lo_compare_l, l_model_kpi_l, l_internal_constructible_l]
 
-theorem lo_l_absolute_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
+theoremₛ lo_l_absolute_l (hM x y) :
     Lo_lt_d (M := l_model_l hM) x y ↔ Lo_lt_d (M := M) x.val y.val := by
   have up (x y : (l_model_l hM).Domain) (h : Lo_lt_d (M := l_model_l hM) x y) : Lo_lt_d (M := M) x.val y.val := by
     let ρ : Env (l_model_l hM) 0 := jh_env_l x
@@ -124,7 +123,7 @@ theorem lo_l_absolute_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
   · exact (lo_irrefl_l hM x.val (lo_trans_l hM h (up y x he))).elim
 
 /-- 背景中的精确对象初段本身属于 L。 -/
-theorem lo_initial_in_l_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ Y, L_d Y ∧ Lo_initial_d x Y := by
+theoremₛ lo_initial_in_l_l (hM) {x : M.Domain} (hx : L_d x) : ∃ Y, L_d Y ∧ Lo_initial_d x Y := by
   let a : (l_model_l hM).Domain := ⟨x, hx⟩
   obtain ⟨Y, hy⟩ := lo_initial_exists_l (l_model_kpi_l hM) (l_internal_constructible_l hM a)
   let ρ : Env (l_model_l hM) 0 := jh_env_l a
@@ -133,12 +132,12 @@ theorem lo_initial_in_l_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ 
   exact ⟨Y.val, Y.property, by balance [Iff.mp, lo_initial_sat_l, image_env_l]⟩
 
 /-- J 内任意集合自动获得由统一公式定义的实际良序关系表。 -/
-theorem lo_l_order_table_l (hM : M.Models KPi) (X : (l_model_l hM).Domain) :
+theoremₛ lo_l_order_table_l (hM) (X : (l_model_l hM).Domain) :
     ∃ R, Lo_table_d (M := l_model_l hM) X R ∧
       (l_model_l hM).IsSetCodedWellOrder (kp_pair_l (l_model_kp_l hM)) R X :=
   lo_order_table_l (l_model_kpi_l hM) (fun x _ => l_internal_constructible_l hM x)
 
-theorem lo_l_delta1_l (hM : M.Models KPi) (ρ : Env (l_model_l hM) 0) (x y : (l_model_l hM).Domain) :
+theoremₛ lo_l_delta1_l (hM) (ρ : Env (l_model_l hM) 0) (x y) :
     lo_lt_s.schema.denote ρ x y ↔ ¬ lo_not_lt_s.schema.denote ρ x y := by
   balance [lo_delta1_l, l_model_kpi_l, l_internal_constructible_l]
 
@@ -159,7 +158,7 @@ variable {M : Structure.{u}}
 
 noncomputable def lo_universe_s : Sentence := gw_sentence_s lo_lt_s.schema
 
-theorem lo_universe_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) : M.SatisfiesSentence lo_universe_s := by
+theoremₛ lo_universe_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) : M.SatisfiesSentence lo_universe_s := by
   rw [Structure.satisfiesSentence_iff]
   intro f
   have all : ∀ x : M.Domain, L_d x := (vl_sat_l (KPi.models_iff_l.mp hM).1 f).mp
@@ -171,11 +170,11 @@ theorem lo_universe_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_a
     fun x => (lo_initial_exists_l hM (all x)).imp (fun _ h => h.2)⟩
 
 /-- Jensen 模型满足已固定的原对象语言全局良序句子。 -/
-theorem lo_l_model_l (hM : M.Models KPi) : (l_model_l hM).SatisfiesSentence lo_universe_s :=
+theoremₛ lo_l_model_l (hM) : (l_model_l hM).SatisfiesSentence lo_universe_s :=
   lo_universe_l (l_model_kpi_l hM) (l_model_vl_l hM)
 
 /-- 将比较公式相对化到 J 后，所得关系与背景模型在 L 上的比较完全一致。 -/
-theorem lo_rel_sat_l (hM : M.Models KPi) {n} (ρ : Env (l_model_l hM) n) (x y : Term n) :
+theoremₛ lo_rel_sat_l (hM) {n} (ρ : Env (l_model_l hM) n) (x y : Term n) :
     Formula.satisfies (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) (l_rel_m (lo_lt_m x y)) ↔
       Lo_lt_d (M := M) (x.eval ρ).val (y.eval ρ).val :=
   (l_rel_sat_l hM (lo_lt_m x y) ρ).symm.trans

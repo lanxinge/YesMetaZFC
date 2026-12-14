@@ -13,8 +13,8 @@ private set_predicate Rq_follow_row_d / rq_follow_row_m (ω P Q T U_t N e J x f 
     rd_entry0_sat_l(n,U,N) ∧ rd_entry0_sat_l(i,a,f) ∧ Rq_label_value_d(J,U,g,a)⟫
 
 /-- 沿任意原集中完备塔，完整标签图给出整条实际下降代表列。 -/
-theorem Rq_checks_d.not_measured_l (CM : M.Models ZFC)
-    {ω P Q T U_t e θ C J Λ L x f : M.Domain}
+theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
+    {ω P Q T U_t e θ C J Λ L x f}
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L)
     (ef : M.IsSetFunctionFromTo I e L ω) (ff : Fn0_d ω Λ f)
     (pool : Rq_measure_pool_d ω P U_t) (charts : Rq_pool_quotients_d Z ω P θ U_t C J)
@@ -98,7 +98,7 @@ private set_predicate Rq_chart_ord_d / rq_chart_ord_m (J U δ) in M :=
   ⟪∃ c X G q, rd_entry0_sat_l(U,c,J) ∧ Rd_quad_d(c,X,G,δ,q)⟫
 
 /-- 字母表取 θ 与规范商序型的并。它在选取任意实数以前固定。 -/
-theorem rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J : M.Domain}
+theoremₛ rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J}
     (oθ : M.IsOrdinal θ) (charts : Rq_pool_quotients_d Z ω P θ U_t C J) :
     ∃ Λ, M.IsOrdinal Λ ∧ M.MemberSubset θ Λ ∧
       ∀ U a, Rq_label_bound_d J U a → M.mem a Λ := by
@@ -110,9 +110,9 @@ theorem rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J : M.Domain}
     obtain_dep ⟨c,_,uc⟩ := charts.function.2.1 U u_t
     obtain_dep ⟨n,X,G,δ,q,_,code,_,_,_⟩ := charts.row U c uc
     exact ⟨δ,(sat U δ).mpr ⟨c,X,G,q,uc,code⟩⟩)
-  obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction Z I df.1 df.2.1
-  obtain_dep ⟨A,ins⟩ := KP.exists_insert kp E θ
-  obtain ⟨Λ,un⟩ := KP.exists_union kp A
+  obtainₛ E, range := ⟪ranₛ(D)⟫
+  obtainₛ A, ins := ⟪E ∪ {θ}⟫
+  obtainₛ Λ, un := ⟪⋃A⟫
   have ord : M.IsOrdinal Λ := Structure.IsOrdinal.of_union kp un (fun δ hd => by
     rcases (ins δ).mp hd with dE | eq
     · obtain_dep ⟨U,ud⟩ := (range δ).mp dE
@@ -137,7 +137,7 @@ private set_predicate Rq_numbered_fill_d / rq_numbered_fill_m (e A z i a) in M u
     ¬ ∃ b, Rq_numbered_row_d(e,A,i,b))⟫
 
 /-- 用编号把标签图写入实际 ω 列。未使用的编号统一填已有的序数字母。 -/
-theorem rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z : M.Domain}
+theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
     (hw : M.IsOmega ω) (ei : M.IsSetInjectionFromTo I e L ω) (zΛ : M.mem z Λ)
     (d : ∀ t, M.mem t K₀ ↔ (∃ m, M.mem m ω ∧ Fn0_d m U_t t) ∧
       Rq_candidate_d ω P Q T x t ∧ ∃ v, M.mem v t)
@@ -155,30 +155,29 @@ theorem rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z : M.Domain}
     obtain_dep ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
     obtain_dep ⟨U,_,nU⟩ := ft.2.1 n s.predecessor_mem
     balance [bound, labels.labels]
-  let ρ : Env M 3 := ⟨fun i => [z,A,e].get i,fun _ => z⟩
-  let φ : BinarySchema 3 := {code := closedₛ rq_numbered_fill_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i a : φ.denote ρ i a ↔ Rq_numbered_fill_d e A z i a := readₛ rq_numbered_fill_sat_l Z ..
   have uniq {i a b} (ha : Rq_numbered_row_d e A i a) (hb : Rq_numbered_row_d e A i b) : a = b := by
     obtain_dep ⟨t,ti,ta⟩ := ha
     obtain_dep ⟨s,si,sb⟩ := hb
     have e := ei.2 t s i ti si
     exact (fn0_function_l kp labels.function).1.2 t a b ta (e.symm ▸ sb)
-  obtain_dep ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := Λ)
-    (fun i iw => by
-      by_cases h : ∃ a, Rq_numbered_row_d e A i a
-      · obtain_dep ⟨a,ia⟩ := h
-        exact ⟨a,(sat i a).mpr (.inl ia)⟩
-      · exact ⟨z,(sat i z).mpr (.inr ⟨rfl,h⟩)⟩)
-    (fun i iw a b ia ib => by
-      rcases (sat i a).mp ia with ra | ⟨rfl,na⟩
-      · exact ((sat i b).mp ib).elim (uniq ra) (fun h => (h.2 ⟨a,ra⟩).elim)
-      · exact ((sat i b).mp ib).elim (fun rb => (na ⟨b,rb⟩).elim) (fun h => h.1.symm))
-    (fun i a iw ia => ((sat i a).mp ia).elim (fun ⟨t,_,ta⟩ => rank ta) (fun h => h.1.symm ▸ zΛ))
+  obtainₛ f, ff, read := ⟪i ∈ ω ↦ a ∈ Λ | Rq_numbered_fill_d(e, A, z, i, a)⟫ using I
+  case total =>
+    intro i iw
+    by_cases h : ∃ a, Rq_numbered_row_d e A i a
+    · obtain_dep ⟨a,ia⟩ := h
+      exact ⟨a,(.inl ia)⟩
+    · exact ⟨z,(.inr ⟨rfl,h⟩)⟩
+  case unique =>
+    intro i iw a b ia ib
+    rcases ia with ra | ⟨rfl,na⟩
+    · exact ib.elim (uniq ra) (fun h => (h.2 ⟨a,ra⟩).elim)
+    · exact ib.elim (fun rb => (na ⟨b,rb⟩).elim) (fun h => h.1.symm)
+  case bound => exact fun i a iw ia => ia.elim (fun ⟨t,_,ta⟩ => rank ta) (fun h => h.1.symm ▸ zΛ)
   have label {t i a} (ti : Rd_entry_d t i e) (lt : M.mem t K₀) (ia : Rd_entry_d i a f) :
       Rd_entry_d t a A := by
     obtain_dep ⟨b,_,tb⟩ := labels.function.2.1 t lt
     have hb : Rq_numbered_row_d e A i b := ⟨t,ti,tb⟩
-    have ha := (sat i a).mp ((read i a).mp ia).2
+    have ha := ((read i a).mp ia).2
     exact ha.elim (fun ha => uniq hb ha ▸ tb) (fun h => (h.2 ⟨b,hb⟩).elim)
   have line {t n U i a} (r : Rq_ready_d ω P Q T U_t e ω x t n U i) (ia : Rd_entry_d i a f) :
       ∃ m, Fn0_d m U_t t ∧ M.SuccessorOf m n ∧ Rd_entry_d n U t ∧ Rd_entry_d t a A := by
@@ -203,15 +202,14 @@ structure Rq_complement_budget_d (ω P U_t κ θ Λ J' : M.Domain) : Prop where
   labels : ∀ U a, Rq_label_bound_d J' U a → M.mem a Λ
 
 /-- 对一份固定的规范商表，完整标签图恰好见证原测度投影失败。 -/
-theorem rq_checks_exact_l (CM : M.Models ZFC) {ω P Q T U_t W τ κ Y H θ C J L e Λ x z : M.Domain}
-    (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I U_t ω)
+theoremₛ rq_checks_exact_l (CM) {ω P Q T U_t W τ κ Y H θ C J L e Λ x z}
+    (hw) (small : M.CardinalLessOrEqual I U_t ω)
     (power : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ)
     (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ) (wκ : M.mem ω κ) (pool : Rq_complete_pool_d ω P κ U_t)
     (pair : M.IsCartesianProduct I Y U_t P) (space : Fseq_space_d I ω Y H)
-    (oθ : M.IsOrdinal θ) (bound : ¬ M.CardinalLessOrEqual I θ H)
-    (charts : Rq_pool_quotients_d Z ω P θ U_t C J)
-    (words : Fseq_space_d I ω U_t L) (ei : M.IsSetInjectionFromTo I e L ω)
-    (zΛ : M.mem z Λ) (range : ∀ U a, Rq_label_bound_d J U a → M.mem a Λ) :
+    (oθ) (bound : ¬ M.CardinalLessOrEqual I θ H)
+    (charts)
+    (words : Fseq_space_d I ω U_t L) (ei zΛ) (range : ∀ U a, Rq_label_bound_d J U a → M.mem a Λ) :
     (∃ f, Fn0_d ω Λ f ∧ Rq_checks_d ω P Q T U_t e θ J ω x f) ↔
       ¬ Td_measured_projection_d ω P Q T U_t x := by
   constructor
@@ -223,10 +221,8 @@ theorem rq_checks_exact_l (CM : M.Models ZFC) {ω P Q T U_t W τ κ Y H θ C J L
     balance [rq_numbered_labels_l]
 
 /-- 原可数测度池为全部原树提供同一套地面编号、商表和互补节点公式。 -/
-theorem rq_measured_complements_l (CM : M.Models ZFC) {ω P U_t W τ κ : M.Domain}
-    (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I U_t ω)
-    (power : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ)
-    (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ) (wκ : M.mem ω κ) (pool : Rq_complete_pool_d ω P κ U_t) :
+theoremₛ rq_measured_complements_l (CM) ..
+    (hw small power size oκ τκ wκ pool) :
     ∃ L e θ C J Λ Y H,
       Fseq_space_d I ω U_t L ∧ M.IsSetInjectionFromTo I e L ω ∧
       Rq_complement_budget_d Z ω P U_t κ θ Λ J ∧ Rq_pool_quotients_d Z ω P θ U_t C J ∧
@@ -235,7 +231,7 @@ theorem rq_measured_complements_l (CM : M.Models ZFC) {ω P U_t W τ κ : M.Doma
       ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω Y H R x ↔ ¬ Td_measured_projection_d ω P Q T U_t x) := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨L,words,e,ei⟩ := ZF.fseq_countable_space_l I Z hw small
-  obtain_dep ⟨V,prod⟩ := ZF.exists_cartesianProduct Z I U_t P
+  obtainₛ V, prod := ⟪U_t × P⟫ using I
   obtain_dep ⟨B,bw⟩ := ZF.fseq_space_exists_l I Z hw V
   obtain ⟨β,hβ⟩ := ZFC.cardinal_rep_l I CM B
   obtain_dep ⟨g,gb⟩ := hβ.2.symm Z I
@@ -255,7 +251,7 @@ theorem rq_measured_complements_l (CM : M.Models ZFC) {ω P U_t W τ κ : M.Doma
   obtain_dep ⟨C,J,charts⟩ := rq_pool_quotients_l Z CM hw oθ ne meas
   obtain_dep ⟨Λ,oΛ,sub,range⟩ := rq_label_alphabet_l Z CM oθ charts
   obtain ⟨z,zθ⟩ := ne
-  obtain_dep ⟨Y,pair⟩ := ZF.exists_cartesianProduct Z I ω Λ
+  obtainₛ Y, pair := ⟪ω × Λ⟫ using I
   obtain_dep ⟨H,space⟩ := ZF.fseq_space_exists_l I Z hw Y
   refine_pack ⟨L,e,θ,C,J,Λ,Y,H,words,ei,⟨card,κθ,⟨V,B,β,prod,bw,βθ,g,gb.1⟩,sub,range⟩,
     charts,oΛ,pair,space,fun Q T => ?_⟩

@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 裸类型的原语法投影与 dcp
 
@@ -19,7 +19,7 @@ set_predicate Td_query_d / td_query_m (n m p q) in M using I :=
     OrderedPairConvention.Interpretation.satisfies_code_iff(q, z, F) ∧ td_column_sat_l(n, m, E, F)⟫
 
 
-theorem Td_query_d.unique_l (hE : Extensional M) {n m p q r : M.Domain}
+theoremₛ Td_query_d.unique_l (hE : Extensional M) {n m p q r}
     (h : Td_query_d I n m p q) (k : Td_query_d I n m p r) : q = r := by
   obtain_dep ⟨z, E, F, cp, cq, cf⟩ := h
   obtain_dep ⟨z', E', F', cp', cr, cf'⟩ := k
@@ -27,7 +27,7 @@ theorem Td_query_d.unique_l (hE : Extensional M) {n m p q r : M.Domain}
   subst z' E'
   exact I.unique cq (cf'.unique_l I hE cf ▸ cr)
 
-theorem td_query_exists_l (hZF : M.Models ZF) {ω n m U D P p : M.Domain}
+theoremₛ td_query_exists_l (hZF : M.Models ZF) {ω n m U D P p}
     (sub : M.MemberSubset n m) (small : Tt_pool_d I ω n U D) (large : Tt_pool_d I ω m U P) (hp : M.mem p D) :
     ∃ q, M.mem q P ∧ Td_query_d I n m p q := by
   obtain_dep ⟨N, E, names, seq, prod⟩ := small
@@ -42,18 +42,11 @@ set_predicate Td_project_d / td_project_m (n m D t u) in M using I :=
   ⟪∀ p, p ∈ u ↔ p ∈ D ∧ (∃ q, td_query_sat_l(n, m, p, q) ∧ q ∈ t)⟫
 
 
-theorem td_project_exists_l (hZF : M.Models ZF) (n m D t : M.Domain) : ∃ u, Td_project_d I n m D t u := by
-  let φ : UnarySchema 3 := {
-    code := closedₛ set[4] ⟪∃ q, ⌜td_query_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ, ⌜(.bound 2 : Term 4)⌝ₛ,
-      ⌜(.newest : Term 4)⌝ₛ, q) ∧ q ∈ ⌜(.bound 1 : Term 4)⌝ₛ⟫ }
-  let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases m (fun _ => n)), fun _ => n⟩
-  obtain_dep ⟨u, sep⟩ := ZF.separation_exists_d hZF φ ρ D
-  refine ⟨u, fun p => (sep p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    td_query_sat_l I hZF.1, Formula.satisfies_mem_iff]
-  rfl
+theoremₛ td_project_exists_l (hZF) (n m D t : M.Domain) : ∃ u, Td_project_d I n m D t u := by
+  obtainₛ u, sep := ⟪p ∈ D | ∃ q, Td_query_d(n, m, p, q) ∧ q ∈ t⟫ using I
+  exact ⟨u, sep⟩
 
-theorem Td_project_d.unique_l (hE : Extensional M) {n m D t u v : M.Domain}
+theoremₛ Td_project_d.unique_l (hE) {n m D t u v}
     (h : Td_project_d I n m D t u) (k : Td_project_d I n m D t v) : u = v :=
   hE.eq_of_same_members u v (fun p => (h p).trans (k p).symm)
 
@@ -61,7 +54,7 @@ set_predicate Td_dcp_d / td_dcp_m (n m D t u) in M using I :=
   ⟪Formula.satisfies_isSuccessor_iff(m, n) ∧ td_project_sat_l(n, m, D, t, u)⟫
 
 
-theorem Td_dcp_d.unique_l (hE : Extensional M) {n m D t u v : M.Domain}
+theoremₛ Td_dcp_d.unique_l (hE) {n m D t u v}
     (h : Td_dcp_d I n m D t u) (k : Td_dcp_d I n m D t v) : u = v := h.2.unique_l I hE k.2
 
 end YesMetaZFC.SetTheory.Internal
@@ -76,7 +69,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Td_name_d.value_l (hKP : M.Models KP) {n m U X s r δ a b : M.Domain}
+theoremₛ Td_name_d.value_l (hKP : M.Models KP) {n m U X s r δ a b}
     (h : Td_name_d n m a b) (on : M.IsOrdinal n) (om : M.IsOrdinal m)
     (fs : Fn0_d n X s) (fr : Fn0_d m X r) (point : M.mem δ X) (constants : M.MemberSubset U X)
     (kept : ∀ i x, Rd_entry_d i x s → Rd_entry_d i x r) (ha : Tn_name_d n U a) (x : M.Domain) :
@@ -91,7 +84,7 @@ theorem Td_name_d.value_l (hKP : M.Models KP) {n m U X s r δ a b : M.Domain}
   obtain_dep ⟨y, _, hy⟩ := tn_value_exists_l hKP fs point constants ha
   exact (tn_value_unique_l hKP om fr hx (go y hy)).symm ▸ hy
 
-theorem Td_column_d.domain_l (I : kpair_convention_l.Interpretation M) {n m b E F : M.Domain}
+theoremₛ Td_column_d.domain_l (I : kpair_convention_l.Interpretation M) {n m b E F}
     (h : Td_column_d I n m E F) (dom : M.IsDomainOf I b E) : M.IsDomainOf I b F := by
   intro i
   refine ⟨fun hi => ?_, fun ⟨x, hx⟩ => ?_⟩
@@ -104,10 +97,8 @@ theorem Td_column_d.domain_l (I : kpair_convention_l.Interpretation M) {n m b E 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_column_d.assign_l {n m U X N b E F s r δ v : M.Domain}
-    (h : Td_column_d I n m E F) (on : M.IsOrdinal n) (om : M.IsOrdinal m)
-    (fs : Fn0_d n X s) (fr : Fn0_d m X r) (point : M.mem δ X) (constants : M.MemberSubset U X)
-    (kept : ∀ i x, Rd_entry_d i x s → Rd_entry_d i x r) (names : Tn_names_d n U N)
+theoremₛ Td_column_d.assign_l {n m U X N b E F s r δ v}
+    (h : Td_column_d I n m E F) (on om fs fr point constants kept) (names : Tn_names_d n U N)
     (col : M.IsSetFunctionFromTo I E b N) (assign : Tn_assign_d n s δ E v) : Tn_assign_d m r δ F v := by
   refine ⟨assign.1, fun i x => (assign.2 i x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨a, ha, hx⟩
@@ -119,9 +110,9 @@ theorem Td_column_d.assign_l {n m U X N b E F s r δ v : M.Domain}
     exact ⟨a, ha,
       (ab.value_l (ZF.modelsKP hZF) on om fs fr point constants kept ((names a).mp (col.output_mem_of_pairMember ha)) x).mpr hx⟩
 
-theorem Td_query_d.read_l {ω c X R n m U D P s r δ t p q : M.Domain}
+theoremₛ Td_query_d.read_l {ω c X R n m U D P s r δ t p q}
     (hω : M.IsOmega ω) (hn : M.mem n ω) (type : Tt_realized_d I ω c X R m r δ U P t)
-    (fs : Fn0_d n X s) (kept : ∀ i x, Rd_entry_d i x s → Rd_entry_d i x r)
+    (fs kept)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D) (code : Td_query_d I n m p q) :
     Tt_query_d I ω c n s δ p ↔ Tt_query_d I ω c m r δ q := by
   obtain_dep ⟨N, E, names, seq, prod⟩ := pool
@@ -151,11 +142,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tt_realized_d.project_l {ω c X R n m U D P r δ t : M.Domain}
+theoremₛ Tt_realized_d.project_l {ω c X R n m U D P r δ t}
     (hω : M.IsOmega ω) (hn : M.mem n ω) (sub : M.MemberSubset n m)
     (type : Tt_realized_d I ω c X R m r δ U P t) (pool : Tt_pool_d I ω n U D) :
     ∃ s u, M.IsRestrictionOf I s r n ∧ Td_project_d I n m D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
-  obtain_dep ⟨s, cut⟩ := ZF.exists_restriction hZF I r n
+  obtainₛ s, cut := ⟪r ↾ n⟫ using I
   have fs := fn0_of_function_l (ZF.modelsKP hZF) (cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) type.tuple) sub)
   have kept i x (hx : Rd_entry_d i x s) : Rd_entry_d i x r := ((cut.2 i x).mp hx).2
   obtain_dep ⟨u, project⟩ := td_project_exists_l I hZF n m D t
@@ -168,9 +159,9 @@ theorem Tt_realized_d.project_l {ω c X R n m U D P r δ t : M.Domain}
     exact ⟨q, code, (type.truth q).mpr ⟨hq, by balance [Iff.mp, code.read_l]⟩⟩
 
 /-- 原 5.8 的 dcp：内部后继元数的末位删除，结果字面唯一。 -/
-theorem Tt_realized_d.dcp_l {ω c X R n m U D P r δ t : M.Domain}
-    (hω : M.IsOmega ω) (succ : M.SuccessorOf m n)
-    (type : Tt_realized_d I ω c X R m r δ U P t) (pool : Tt_pool_d I ω n U D) :
+theoremₛ Tt_realized_d.dcp_l ..
+    (hω) (succ : M.SuccessorOf m n)
+    (type pool) :
     ∃ s u, M.IsRestrictionOf I s r n ∧ Td_dcp_d I n m D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
   obtain_dep ⟨s, u, cut, project, small⟩ := type.project_l hZF hω
     (hω.transitive (ZF.modelsKP hZF) m type.finite n succ.predecessor_mem) (fun i hi => (succ i).mpr (Or.inl hi)) pool
@@ -189,7 +180,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tt_realized_d.append_l {ω c X R n m s δ U D P t x : M.Domain}
+theoremₛ Tt_realized_d.append_l {ω c X R n m s δ U D P t x}
     (hω : M.IsOmega ω) (succ : M.SuccessorOf m n) (type : Tt_realized_d I ω c X R n s δ U D t)
     (hx : M.mem x X) (pool : Tt_pool_d I ω m U P) :
     ∃ r u, Tt_realized_d I ω c X R m r δ U P u ∧ Td_dcp_d I n m D u t ∧
@@ -227,11 +218,11 @@ local_alias "N" => rt_model_l X nx
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hX nx hE pair
 
-private theorem rt_td_name_l (n m a b : (N).Domain) : Td_name_d n m a b ↔ Td_name_d n.val m.val a.val b.val := by
+private theoremₛ rt_td_name_l (n m a b : (N).Domain) : Td_name_d n m a b ↔ Td_name_d n.val m.val a.val b.val := by
   have eq (x y : (N).Domain) : x = y ↔ x.val = y.val := ⟨congrArg Subtype.val, Subtype.ext⟩
   exact or_congr (and_congr (eq a n) (eq b m)) (and_congr (not_congr (eq a n)) (eq b a))
 
-theorem rt_td_column_l (n m E F : (N).Domain) : Td_column_d J n m E F ↔ Td_column_d I n.val m.val E.val F.val := by
+theoremₛ rt_td_column_l (n m E F : (N).Domain) : Td_column_d J n m E F ↔ Td_column_d I n.val m.val E.val F.val := by
   have ent := rt_entry_l hX nx hE
   constructor
   · rintro ⟨rel, read⟩
@@ -252,7 +243,7 @@ theorem rt_td_column_l (n m E F : (N).Domain) : Td_column_d J n m E F ↔ Td_col
     · rintro ⟨a, hia, name⟩
       exact (ent ..).mpr ((read i.val b.val).mpr ⟨a.val, (ent ..).mp hia, (rt_td_name_l nx ..).mp name⟩)
 
-theorem rt_td_query_l (n m p q : (N).Domain) : Td_query_d J n m p q ↔ Td_query_d I n.val m.val p.val q.val := by
+theoremₛ rt_td_query_l (n m p q : (N).Domain) : Td_query_d J n m p q ↔ Td_query_d I n.val m.val p.val q.val := by
   have cp := rt_kpair_l hE hP hX nx pair
   constructor
   · rintro ⟨z, E, F, hp, hq, col⟩
@@ -263,7 +254,7 @@ theorem rt_td_query_l (n m p q : (N).Domain) : Td_query_d J n m p q ↔ Td_query
     exact_pack ⟨⟨z, zE.1⟩, ⟨E, zE.2⟩, ⟨F, zF.2⟩, (cp ..).mpr hp, (cp ..).mpr hq,
       by balance [Iff.mpr, rt_td_column_l]⟩
 
-theorem rt_td_project_l (n m D t v : (N).Domain) :
+theoremₛ rt_td_project_l (n m D t v : (N).Domain) :
     Td_project_d J n m D t v ↔ Td_project_d I n.val m.val D.val t.val v.val := by
   constructor
   · intro h p
@@ -280,7 +271,7 @@ theorem rt_td_project_l (n m D t v : (N).Domain) :
         fun ⟨q, code, hq⟩ => ⟨q.val, by balance [Iff.mp, rt_td_query_l] , hq⟩⟩)
 
 include hX pair in
-theorem td_dcp_source_l {d} (ρ : Env N d) (n m D t v : Term d) :
+theoremₛ td_dcp_source_l {d} (ρ : Env N d) (n m D t v : Term d) :
     Formula.satisfies ρ (td_dcp_m n m D t v) ↔
       Td_dcp_d I (n.eval ρ).val (m.eval ρ).val (D.eval ρ).val (t.eval ρ).val (v.eval ρ).val :=
   (td_dcp_sat_l J (rt_model_ext_l hE hX nx) ρ n m D t v).trans
@@ -288,7 +279,7 @@ theorem td_dcp_source_l {d} (ρ : Env N d) (n m D t v : Term d) :
 
 include hX in
 /-- 原投影在源内由相对分离实际产生，重编码见证由传递性绝对读取。 -/
-theorem td_project_source_exists_l (hZF : M.Models ZF) {ω c R n m D t : M.Domain}
+theoremₛ td_project_source_exists_l (hZF : M.Models ZF) {ω c R n m D t}
     (hω : M.IsOmega ω) (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
     (hn : M.mem n X) (hm : M.mem m X) (hD : M.mem D X) (ht : M.mem t X) :
@@ -327,7 +318,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.type_dcp_l {ω c d X R Y S j n m D t v n' m' D' t' v' : M.Domain}
+theoremₛ Smap_d.type_dcp_l {ω c d X R Y S j n m D t v n' m' D' t' v'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (px : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
@@ -344,7 +335,7 @@ theorem Smap_d.type_dcp_l {ω c d X R Y S j n m D t v n' m' D' t' v' : M.Domain}
   let η : Env (rt_model_l Y ny) 5 := ⟨Fin.cases ⟨v', outside hv⟩ (Fin.cases ⟨t', outside ht⟩
     (Fin.cases ⟨D', outside hD⟩ (Fin.cases ⟨m', outside hk⟩ (fun _ => ⟨n', outside hh⟩)))), fun _ => ⟨v', outside hv⟩⟩
   let φ : Formula 1 5 := td_dcp_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I he, hn.empty_pred_l I he, hj⟩ nx ny φ
     (by simp -implicitDefEqProofs [φ]) ρ η (Fin.cases hv (Fin.cases ht (Fin.cases hD (Fin.cases hk (fun _ => hh)))))
   exact (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx px ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans

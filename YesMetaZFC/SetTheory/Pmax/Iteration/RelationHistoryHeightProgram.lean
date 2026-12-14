@@ -13,7 +13,7 @@ noncomputable def il_height_rules_m (ω A k I J E S z one t : M.Domain) (X : Nat
   il_height_edge_rule_m ω A (X 23) (X 1) k b.selectTag z b.matchTag b.edgeTag t one ::
     il_archive_rules_for_m ω A k I J E S z one X b fixed
 
-theorem il_archive_extra_layout_l (ext : Extensional M) {ω : M.Domain}
+theoremₛ il_archive_extra_layout_l (ext : Extensional M) {ω}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (φ : Nr_formula 23) :
     ∃ (b : Il_archive_layout M φ) (t : M.Domain),
       (b.tags_m ++ [t]).Nodup ∧ ∀ s ∈ (b.tags_m ++ [t]), M.mem s ω := by
@@ -28,7 +28,7 @@ theorem il_archive_extra_layout_l (ext : Extensional M) {ω : M.Domain}
 
 attribute [local irreducible] il_height_query_m
 
-private theorem il_height_eval_l (K : M.Models KP) {ω D R : M.Domain}
+private theoremₛ il_height_eval_l (K : M.Models KP) {ω D R : M.Domain}
     (dw : M.MemberSubset D ω) (e : Rt_env ω 23) {B F p : M.Domain} {w : Fin 22 → M.Domain}
     (iso : Wc_iso_d D R B F) (op : Rd_entry_d (e (Fin.last 22).castSucc).val p F)
     (edge : ∀ i, Rd_entry_d (e i.castSucc.castSucc).val (w i) F) :
@@ -43,9 +43,9 @@ private theorem il_height_eval_l (K : M.Models KP) {ω D R : M.Domain}
   rw [eq]
   balance [il_height_code_read_l, (iso.function.bound_l op).1]
 
-private theorem il_height_value_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {ω P I J θ h E S A k D R H : M.Domain} {fixed : List (Fin 22 × {j : M.Domain // M.mem j E})}
-    {e : Rt_env ω 23} (rank : Wc_iso_d I J θ h) (ref : Wc_iso_d E S A k)
+private theoremₛ il_height_value_l (K) (sep : Sep_schema_d M)
+    {ω P I J θ h E S A k D R H} {fixed}
+    {e} (rank : Wc_iso_d I J θ h) (ref : Wc_iso_d E S A k)
     (data : Il_archive_data_d ω P I J E S D R H il_height_query_m fixed e) :
     ∃ (B F : M.Domain) (w : Fin 22 → M.Domain), Wc_iso_d D R B F ∧ Cp0_d E D B H F k ∧
       Il_height_cols_d K w ∧ (∀ i, Rd_entry_d (e i.castSucc.castSucc).val (w i) F) ∧
@@ -81,7 +81,7 @@ noncomputable def Il_height_address_d (P J A k t : M.Domain) : Prop :=
   ∀ a b i, Ab_address0_d P J a b i ↔ ∃ p, M.mem p P ∧ KPair_d M p a b ∧ Nr_tag_coord_d A k t p i
 
 /-- 传递锚上的真值编号决定程序的固定参数；两边的每个槽位都由同一实际图命中。 -/
-theorem il_height_fixed_l {E S A k : M.Domain} (ref : Wc_iso_d E S A k)
+theoremₛ il_height_fixed_l .. (ref)
     (want : List (Fin 22 × M.Domain)) (inside : ∀ q ∈ want, M.mem q.2 A) :
     ∃ fixed : List (Fin 22 × {j : M.Domain // M.mem j E}),
       (∀ q ∈ want, ∃ j : {j : M.Domain // M.mem j E}, (q.1,j) ∈ fixed ∧ Rd_entry_d j.val q.2 k) ∧
@@ -107,8 +107,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 一次选齐算术检查的标记与实际禁止词，随后对所有原历史复用。 -/
-theorem il_height_forbidden_l {ω z one A E S k I₀ J₀ L : M.Domain} {X : Nat → M.Domain}
-    (hw : M.IsOmega ω) (words : Fseq_space_d I ω ω L)
+theoremₛ il_height_forbidden_l {ω z one A E S k I₀ J₀ L} {X}
+    (hw) (words : Fseq_space_d I ω ω L)
     (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) :
     ∃ (b : Il_archive_layout M il_height_query_m) (t B : M.Domain),
       (b.tags_m ++ [t]).Nodup ∧ (∀ s ∈ (b.tags_m ++ [t]), M.mem s ω) ∧
@@ -124,16 +124,16 @@ theorem il_height_forbidden_l {ω z one A E S k I₀ J₀ L : M.Domain} {X : Nat
 
 /-- 固定同一程序、原参数和自然数对地址。每条通过检查的枝都回读实际原史及精确序数边，
     有实际数字档案的每个序数边集也可逆向写进一条枝。 -/
-theorem il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain} {X Y : Nat → M.Domain}
-    (hw : M.IsOmega ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
+theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
+    (hw) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
-    (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
+    (ew : M.MemberSubset E ω) (ref) (ωA : M.MemberSubset ω A)
     (iw : M.MemberSubset I₀ ω) (rank : Wc_iso_d I₀ J₀ θ h)
     (prodA : M.IsCartesianProduct I P A ω)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_height_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_height_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
-    (fixed : List (Fin 22 × {j : M.Domain // M.mem j E}))
+    (fixed)
     (b : Il_archive_layout M il_height_query_m) (distinct : (b.tags_m ++ [t]).Nodup)
     (tagω : ∀ s ∈ (b.tags_m ++ [t]), M.mem s ω)
     (spec : ∀ u, M.mem u B ↔ M.mem u L ∧ ∃ r ∈ il_height_rules_m ω A k I₀ J₀ E S z one t X b fixed, r.reject_d u) :

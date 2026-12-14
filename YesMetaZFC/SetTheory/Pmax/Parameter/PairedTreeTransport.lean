@@ -18,7 +18,7 @@ set_predicate Ka_rank_d / ka_rank_m (ω P Q T U D α H) in M using kp, kp.1 :=
     ∀ p ∈ D, ∀ q ∈ D, ∀ a ∈ α, ∀ b ∈ α, rd_entry0_sat_l(p,a,H) → rd_entry0_sat_l(q,b,H) →
       Ka_step_d(ω,P,Q,T,U,p,q) → b ∈ a⟫
 
-theorem ka_rank_delta_l {n} (ω P Q T U D α H : Term n) : (ka_rank_m ω P Q T U D α H).IsDelta0 := by
+theoremₛ ka_rank_delta_l {n} (ω P Q T U D α H : Term n) : (ka_rank_m ω P Q T U D α H).IsDelta0 := by
   refine .conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..) (.conj ?_ ?_))
   · exact .forallMem _ (.forallMem _ (.forallMem _ (.imp (ka_match_delta_l ..) (.existsMem _ (kpair0_delta_l ..)))))
   · exact .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
@@ -32,47 +32,46 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 从两条争夺同一实数的分支取实际同步前缀图，其秩值构成实际序数下降列。 -/
-theorem Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x : M.Domain}
+theoremₛ Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x}
     (rank : Ka_rank_d ω P Q T U D α H) (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω P F) (space' : Fseq_space_d I ω Q G)
     (pos : Tp_projection_d I ω ω P F T x) : ¬ Tp_projection_d I ω ω Q G U x := by
   rintro ⟨g,fg,bg,xg⟩
   obtain_dep ⟨f,ff,bf,xf⟩ := pos
-  let ρ : Env M 6 := ⟨fun i => [P,Q,T,U,f,g].get i,fun _ => ω⟩
-  let φ : BinarySchema 6 := {
-    code := closedₛ ka_branch_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat n p : φ.denote ρ n p ↔ Ka_branch_node_d P Q T U f g n p := readₛ ka_branch_node_sat_l Z.1 ..
-  obtain_dep ⟨J,fj,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := D)
-    (fun n nw => by
-      obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space ff).mp bf n nw
-      obtain_dep ⟨t,tu,rt⟩ := (tree_branch_l I Z hw space' fg).mp bg n nw
-      have fs := rs.isSetFunctionFromTo ff (hw.transitive kp n nw)
-      have ft := rt.isSetFunctionFromTo fg (hw.transitive kp n nw)
-      have sf := (ds_restrict_iff_l I fs ff.1).mp rs
-      have tg := (ds_restrict_iff_l I ft fg.1).mp rt
-      obtain_dep ⟨p,_,pq⟩ := rank.2.2.1 s st t tu n nw (ka_branch_prefix_l Z fs ft sf tg ff fg xf xg)
-      exact ⟨p,(sat n p).mpr ⟨s,st,t,tu,pq,fn0_of_function_l kp fs,fn0_of_function_l kp ft,sf,tg⟩⟩)
-    (fun n _ p q np nq => by
-      obtain_dep ⟨s,_,t,_,pq,fs,ft,sf,tg⟩ := (sat n p).mp np
-      obtain_dep ⟨v,_,w,_,qr,fv,fw,vf,wg⟩ := (sat n q).mp nq
-      have sv := ((ds_restrict_iff_l I (fn0_function_l kp fs) ff.1).mpr sf).eq Z.1
-        ((ds_restrict_iff_l I (fn0_function_l kp fv) ff.1).mpr vf)
-      have tw := ((ds_restrict_iff_l I (fn0_function_l kp ft) fg.1).mpr tg).eq Z.1
-        ((ds_restrict_iff_l I (fn0_function_l kp fw) fg.1).mpr wg)
-      exact kpair_unique_l M Z.1 (sv ▸ tw ▸ pq) qr)
-    (fun n p nw np => by
-      obtain_dep ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := (sat n p).mp np
-      obtain_dep ⟨q,qd,code⟩ := rank.2.2.1 s st t tu n nw
-        (ka_branch_prefix_l Z (fn0_function_l kp fs) (fn0_function_l kp ft) sf tg ff fg xf xg)
-      exact kpair_unique_l M Z.1 code pair ▸ qd)
+  obtainₛ J, fj, read := ⟪n ∈ ω ↦ p ∈ D | Ka_branch_node_d(P, Q, T, U, f, g, n, p)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space ff).mp bf n nw
+    obtain_dep ⟨t,tu,rt⟩ := (tree_branch_l I Z hw space' fg).mp bg n nw
+    have fs := rs.isSetFunctionFromTo ff (hw.transitive kp n nw)
+    have ft := rt.isSetFunctionFromTo fg (hw.transitive kp n nw)
+    have sf := (ds_restrict_iff_l I fs ff.1).mp rs
+    have tg := (ds_restrict_iff_l I ft fg.1).mp rt
+    obtain_dep ⟨p,_,pq⟩ := rank.2.2.1 s st t tu n nw (ka_branch_prefix_l Z fs ft sf tg ff fg xf xg)
+    exact ⟨p,⟨s,st,t,tu,pq,fn0_of_function_l kp fs,fn0_of_function_l kp ft,sf,tg⟩⟩
+  case unique =>
+    intro n _ p q np nq
+    obtain_dep ⟨s,_,t,_,pq,fs,ft,sf,tg⟩ := np
+    obtain_dep ⟨v,_,w,_,qr,fv,fw,vf,wg⟩ := nq
+    have sv := ((ds_restrict_iff_l I (fn0_function_l kp fs) ff.1).mpr sf).eq Z.1
+      ((ds_restrict_iff_l I (fn0_function_l kp fv) ff.1).mpr vf)
+    have tw := ((ds_restrict_iff_l I (fn0_function_l kp ft) fg.1).mpr tg).eq Z.1
+      ((ds_restrict_iff_l I (fn0_function_l kp fw) fg.1).mpr wg)
+    exact kpair_unique_l M Z.1 (sv ▸ tw ▸ pq) qr
+  case bound =>
+    intro n p nw np
+    obtain_dep ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := np
+    obtain_dep ⟨q,qd,code⟩ := rank.2.2.1 s st t tu n nw
+      (ka_branch_prefix_l Z (fn0_function_l kp fs) (fn0_function_l kp ft) sf tg ff fg xf xg)
+    exact kpair_unique_l M Z.1 code pair ▸ qd
   obtain_dep ⟨R,fr,comp⟩ := ZF.fseq_compose_l I Z (fn0_function_l kp rank.2.1) fj
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j a b ij ia jb
   obtain_dep ⟨p,ip,pa⟩ := (comp.2 i a).mp ia
   obtain_dep ⟨q,jq,qb⟩ := (comp.2 j b).mp jb
-  obtain_dep ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := (sat i p).mp ((read i p).mp ip).2
-  obtain_dep ⟨v,vt,w,wu,code,fv,fw,vf,wg⟩ := (sat j q).mp ((read j q).mp jq).2
+  obtain_dep ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := ((read i p).mp ip).2
+  obtain_dep ⟨v,vt,w,wu,code,fv,fw,vf,wg⟩ := ((read j q).mp jq).2
   have sub : M.MemberSubset i j := fun i hi => (ij i).mpr (.inl hi)
   have sv := ds_prefix_mono_l I (fn0_function_l kp fs) (fn0_function_l kp fv).1
     ((ds_restrict_iff_l I (fn0_function_l kp fs) ff.1).mpr sf)
@@ -105,7 +104,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 同步节点是两树的积的子集。秩满到其序数界，所以只需原极限基数的遗传大小预算。 -/
-theorem ka_rank_hmem_l {ω θ K P Q F G T U Γ : M.Domain}
+theoremₛ ka_rank_hmem_l {ω θ K P Q F G T U Γ}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (card : M.IsCardinal I θ)
     (hK : H_d I θ K) (tK : M.mem T K) (uK : M.mem U K)
     (pair : M.IsCartesianProduct I P ω Γ) (space : Fseq_space_d I ω P F) (space' : Fseq_space_d I ω Q G)
@@ -113,7 +112,7 @@ theorem ka_rank_hmem_l {ω θ K P Q F G T U Γ : M.Domain}
     (no : ∀ x, Tp_projection_d I ω ω P F T x → ¬ Tp_projection_d I ω ω Q G U x) :
     ∃ D α H, M.mem D K ∧ M.mem α K ∧ M.mem H K ∧ Ka_rank_d ω P Q T U D α H := by
   obtain_dep ⟨D,α,H,nodes,oα,fn,onto,drop⟩ := ka_paired_rank_l Z hw dc pair space space' tree tree' no
-  obtain_dep ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I T U
+  obtainₛ X, prod := ⟪T × U⟫ using I
   have small := ZF.h_product_limit_l Z hw lim wθ hK tK uK prod
   have dK := ZF.h_subsets_l I Z lim hK small D fun p pd => by
     obtain_dep ⟨s,st,t,tu,_,_,pq,_⟩ := (nodes p).mp pd
@@ -124,10 +123,10 @@ theorem ka_rank_hmem_l {ω θ K P Q F G T U Γ : M.Domain}
     rcases oα.trichotomy Z.1 lim.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp α θ) with eq | lt | gt
     · exact (ZF.cardinal_not_le_member_l I Z card μθ ⟨g,Z.1.eq_of_same_members α θ eq ▸ gg⟩).elim
     · exact lt
-    · obtain_dep ⟨f,ff⟩ := ZF.exists_inclusionInjection Z I (oα.transitive.memberSubset gt)
+    · obtainₛ f, ff := ⟪θ ↪ α⟫ using I via (oα.transitive.memberSubset gt)
       exact (ZF.cardinal_not_le_member_l I Z card μθ (ZF.exists_compositionInjection Z I ff gg)).elim
   have aK := ZF.h_ordinal_l I Z lim hK aθ
-  obtain_dep ⟨Y,pro⟩ := ZF.exists_cartesianProduct Z I D α
+  obtainₛ Y, pro := ⟪D × α⟫ using I
   have hH := ZF.h_subsets_l I Z lim hK (ZF.h_product_limit_l Z hw lim wθ hK dK aK pro) H fun p ph => by
     obtain_dep ⟨a,b,pair⟩ := fn.1.1 p ph
     exact (pro p).mpr ⟨a,fn.input_mem_of_pairMember ⟨p,pair,ph⟩,b,fn.output_mem_of_pairMember ⟨p,pair,ph⟩,pair⟩
@@ -137,8 +136,8 @@ theorem ka_rank_hmem_l {ω θ K P Q F G T U Γ : M.Domain}
   exact ⟨p,(nodes p).mpr ⟨s,st,t,tu,n,nw,pt,sync⟩,pt⟩
 
 /-- 对实际初等图，若完整目标行已传递，秩证书覆盖其中全部同步前缀。 -/
-theorem ka_rank_move_l {ω X c R Y d S j P Q T U D α H P' Q' T' U' D' α' H' : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
+theoremₛ ka_rank_move_l {ω X c R Y d S j P Q T U D α H P' Q' T' U' D' α' H'}
+    (hw) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (ww : Rd_entry_d ω ω j) (pp : Rd_entry_d P P' j) (qq : Rd_entry_d Q Q' j)
     (tt : Rd_entry_d T T' j) (uu : Rd_entry_d U U' j) (dd : Rd_entry_d D D' j)
@@ -154,11 +153,10 @@ theorem ka_rank_move_l {ω X c R Y d S j P Q T U D α H P' Q' T' U' D' α' H' : 
   exact (ka_rank_sat_l kp ρ ..).symm.trans (move.trans (ka_rank_sat_l kp σ ..))
 
 /-- 从 Hθ 中的实际秩证书反射存在。共用时钟与两个树的逆像取自同一个坍塌图。 -/
-theorem ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H : M.Domain}
-    (hw : M.IsOmega ω) (hK : H_d I θ K) (trN : M.TransitiveSet N)
+theoremₛ ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H}
+    (hw hK) (trN : M.TransitiveSet N)
     (src : Smem_d I c N R) (dst : Smem_d I d K S) (map : Smap_d I ω c d N K j)
-    (ww : Rd_entry_d ω ω j) (pp : Rd_entry_d P P' j) (qq : Rd_entry_d Q Q' j)
-    (tt : Rd_entry_d T T' j) (uu : Rd_entry_d U U' j)
+    (ww pp qq tt uu)
     (dK : M.mem D K) (aK : M.mem α K) (hH : M.mem H K) (rank : Ka_rank_d ω P' Q' T' U' D α H) :
     ∃ E β J, M.mem E N ∧ M.mem β N ∧ M.mem J N ∧ Ka_rank_d ω P Q T U E β J := by
   let L := smdl_structure_l I (R := R) src.1.2.1

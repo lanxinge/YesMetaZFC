@@ -22,19 +22,19 @@ noncomputable def bit_d (a : num_l A) (i : Nat) : Prop := ∃ r, rem_d a i r ∧
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
 
-theorem rem_exists_m (a : num_l A) (i : Nat) : ∃ r, rem_d a i r := by
+theoremₛ rem_exists_m (a : num_l A) (i : Nat) : ∃ r, rem_d a i r := by
   have hd : N (2^(i+1)) ≠ zero_l A := fun e =>
     Nat.ne_of_gt (Nat.pow_pos (by decide : 0 < 2)) (Numeral.injective_m (PA.q_models_m h) (n := 0) e)
   obtain_dep ⟨q,r,hr⟩ := Division.exists_m h a (N (2^(i+1))) hd
   obtain_dep ⟨j,e⟩ := (Numeral.lt_value_m h _).mp hr.2
   exact ⟨j.val,q,e ▸ hr⟩
 
-theorem rem_unique_m {a : num_l A} {i r s : Nat} (hr : rem_d a i r) (hs : rem_d a i s) : r = s := by
+theoremₛ rem_unique_m {a : num_l A} {i r s : Nat} (hr : rem_d a i r) (hs : rem_d a i s) : r = s := by
   obtain_dep ⟨_, hr⟩ := hr
   obtain_dep ⟨_, hs⟩ := hs
   exact Numeral.injective_m (PA.q_models_m h) (Division.unique_m h hr hs).2
 
-theorem not_bit_m (a : num_l A) (i : Nat) : ¬ bit_d a i ↔ ∃ r, rem_d a i r ∧ r < 2^i := by
+theoremₛ not_bit_m (a i) : ¬ bit_d a i ↔ ∃ r, rem_d a i r ∧ r < 2^i := by
   constructor
   · intro n
     obtain_dep ⟨r,hr⟩ := rem_exists_m h a i
@@ -42,12 +42,12 @@ theorem not_bit_m (a : num_l A) (i : Nat) : ¬ bit_d a i ↔ ∃ r, rem_d a i r 
   · rintro ⟨r,hr,lo⟩ ⟨s,hs,hi⟩
     exact Nat.not_le_of_gt lo ((rem_unique_m h hs hr) ▸ hi)
 
-private theorem num_rem_m (a i : Nat) : rem_d (N a) i (a % 2^(i+1)) := by
+private theoremₛ num_rem_m (a i : Nat) : rem_d (N a) i (a % 2^(i+1)) := by
   let d := 2^(i+1)
   refine ⟨N (a/d), ?_, (Numeral.lt_m h _ _).mpr (Nat.mod_lt _ (Nat.pow_pos (by decide)))⟩
   rw [Numeral.mul_m (PA.q_models_m h), Numeral.add_m (PA.q_models_m h), Nat.div_add_mod']
 
-theorem numeral_bit_m (a i : Nat) : bit_d (N a) i ↔ a.testBit i = true := by
+theoremₛ numeral_bit_m (a i) : bit_d (N a) i ↔ a.testBit i = true := by
   have ht : (a % 2^(i+1)).testBit i = a.testBit i := by simp
   rw [← ht]
   constructor
@@ -71,15 +71,14 @@ noncomputable def read_l (c : code_m) (x a : num_l A) : Prop :=
   StdTrace.read_d (bit_m c (.fvar .here) (.fvar (.there .here))) x a
 
 omit h in
-theorem read_sat_m (c : code_m) {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ)
+theoremₛ read_sat_m (c : code_m) {Γ Δ} (ρ : Env A Γ Δ)
     (x a : Term signature_m Γ Δ .num) : (bit_m c x a).satisfies ρ ↔ read_l c (x.eval ρ) (a.eval ρ) := by
   simp only [bit_m,read_l,StdTrace.read_d,Formula.satisfies,PrimitiveRecursive.graph_sat_m,
     Division.graph_sat_m,le_sat_m,Term.eval_weakenBound]
   rfl
 
-theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
-    {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ) (x a : Term signature_m Γ Δ .num)
-    (i : Nat) (e : x.eval ρ = N i) : (bit_m c x a).satisfies ρ ↔ bit_d (a.eval ρ) i := by
+theoremₛ bit_sat_m (c) (hc : ∀ i, eval_l c i = 2^i)
+    .. (ρ x a i) (e : x.eval ρ = N i) : (bit_m c x a).satisfies ρ ↔ bit_d (a.eval ρ) i := by
   have s : (bit_m c x a).satisfies ρ ↔ ∃ p, PrimitiveRecursive.relation_l c (x.eval ρ) p ∧
       ∃ q r, Division.graph_l (a.eval ρ) (add_l p p) q r ∧ le_l p r := by
     simp only [bit_m, Formula.satisfies, PrimitiveRecursive.graph_sat_m, Division.graph_sat_m,
@@ -100,12 +99,12 @@ theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
   · rintro ⟨r,⟨q,hr⟩,hl⟩
     exact_pack ⟨_,rfl,q,N r,d.symm ▸ hr,(le r).mpr hl⟩
 
-theorem read_numeral_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i) (a : num_l A) (i : Nat) :
+theoremₛ read_numeral_m (c hc) (a : num_l A) (i) :
     read_l c (N i) a ↔ bit_d a i := by balance [bit_sat_m, Eq.refl]
 
 omit h in
 /-- 宿主自然数实现每个有限位串。归纳时只改变最高位。 -/
-theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
+theoremₛ pack_bits_m (P : Nat → Prop) (n : Nat) :
     ∃ a, a < 2^n ∧ ∀ i < n, a.testBit i = true ↔ P i := by
   classical
   induction n with
@@ -127,7 +126,7 @@ theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
       · simp [f, pn]
 
 /-- 任意带参数算术公式的所有标准真值，由同一个模型数的标准位记录。 -/
-theorem std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
+theoremₛ std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :
     ∃ a : num_l A, ∀ i : Nat, bit_d a i ↔ φ.satisfies (ρ.pushFree (N i)) := by
   obtain_dep ⟨c, hc⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)

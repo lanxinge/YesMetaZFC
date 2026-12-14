@@ -33,7 +33,7 @@ variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_short_d.run_l {ω θ s : M.Domain} (hw : M.IsOmega ω) (h : Dj_short_d k ω θ s) :
+theoremₛ Dj_short_d.run_l {ω θ s} (hw : M.IsOmega ω) (h : Dj_short_d k ω θ s) :
     Dj_short_run_d k ω θ s := by
   obtain_dep ⟨D, X, U, γ, ρ, p, code, m, rt, step, rd, fin, op, A, β, L, T, cut, ob, ord, seed, hull⟩ := h
   have eq : A = U := Z.1.eq_of_same_members _ _ fun x =>
@@ -42,7 +42,7 @@ theorem Dj_short_d.run_l {ω θ s : M.Domain} (hw : M.IsOmega ω) (h : Dj_short_
   exact ⟨D, X, U, γ, ρ, p, code, m.1, m.2.2.1, rt, step, rd, fin, op, β, L, T, ob, ord, seed,
     hull.1, hull.2.1, hull.run_l Z hw ob ord⟩
 
-theorem Dj_basis_d.recover_l {ω θ A b Y V γ ρ q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_basis_d.recover_l {ω θ A b Y V γ ρ q} (hw)
     (h : Dj_basis_d k ω θ A) (it : Dj_iterable_d k b Y V) (sub : M.MemberSubset V Y)
     (gb : M.mem γ b) (step : M.SuccessorOf ρ γ) (rt : M.mem ρ θ) (qy : M.mem q Y)
     (fin : Finite_d I ω q) (ord : ∀ x, M.mem x q → M.IsOrdinal x) :
@@ -66,7 +66,7 @@ variable (l : N.Models KP)
 local_alias "e" => (Subtype.val : N.Domain → M.Domain)
 include Z tr l
 
-theorem rt_sw_hull_l {w V Y L T H : N.Domain} (hw : M.IsOmega w.val)
+theoremₛ rt_sw_hull_l {w V Y L T H} (hw : M.IsOmega w.val)
     (th : N.MemberSubset T H) (cl : Ra_sw_closed_d l w V Y L H) (run : Ra_sw_run_d l w V Y L T H) :
     Ra_sw_hull_d k w.val V.val Y.val L.val T.val H.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -75,7 +75,7 @@ theorem rt_sw_hull_l {w V Y L T H : N.Domain} (hw : M.IsOmega w.val)
     run.minimal_l l Z e ei full (rt_omega_l tr ne Z.1 w hw) hw⟩
 
 omit Z l in
-theorem rt_insert_l {ρ q T : N.Domain} (seed : ∀ x, N.mem x T ↔ N.mem x ρ ∨ x = q) :
+theoremₛ rt_insert_l {ρ q T} (seed : ∀ x, N.mem x T ↔ N.mem x ρ ∨ x = q) :
     ∀ x, M.mem x T.val ↔ M.mem x ρ.val ∨ x = q.val := by
   intro x
   constructor
@@ -85,7 +85,7 @@ theorem rt_insert_l {ρ q T : N.Domain} (seed : ∀ x, N.mem x T ↔ N.mem x ρ 
     · exact (seed ⟨x, tr ρ.val ρ.property x hx⟩).mpr (.inl hx)
     · exact (seed q).mpr (.inr rfl)
 
-theorem Dj_hull_d.read_l {w Y V ρ q H : N.Domain} (hw : M.IsOmega w.val)
+theoremₛ Dj_hull_d.read_l {w Y V ρ q H} (hw)
     (h : Dj_hull_d l w Y V ρ q H) :
     ∃ β L T, M.IsOrdinal β ∧ Ra_order_value_d V.val β Y.val L ∧
       (∀ x, M.mem x T ↔ M.mem x ρ.val ∨ x = q.val) ∧ Ra_sw_hull_d k w.val V.val Y.val L T H.val := by
@@ -97,7 +97,7 @@ theorem Dj_hull_d.read_l {w Y V ρ q H : N.Domain} (hw : M.IsOmega w.val)
   have hull := rt_sw_hull_l Z tr ne l (w := w) hw th cl run
   exact ⟨β.val, L.val, T.val, (rt_ordinal_iff_l tr ne k β).mp ob, order, ins, hull⟩
 
-theorem rt_dj_result_l {b V H s : N.Domain} (h : Dj_result_d b V H s) :
+theoremₛ rt_dj_result_l {b V H s : N.Domain} (h : Dj_result_d b V H s) :
     Dj_result_d b.val V.val H.val s.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
@@ -116,7 +116,7 @@ theorem rt_dj_result_l {b V H s : N.Domain} (h : Dj_result_d b V H s) :
     let u : N.Domain := ⟨y, tr V.val V.property y hy⟩
     exact (read v).mpr ⟨u, hy, (rt_entry_l tr ne Z.1 u v F).mpr yx⟩
 
-theorem Dj_recover_d.read_l {w A b Y V ρ q : N.Domain} {s : M.Domain} (hw : M.IsOmega w.val)
+theoremₛ Dj_recover_d.read_l {w A b Y V ρ q} {s} (hw)
     (h : Dj_recover_d l w A b Y V ρ q) (st : Dj_stage_d b.val Y.val V.val)
     (orig : Dj_origin_d k w.val b.val Y.val V.val ρ.val q.val s) : M.mem s A.val := by
   obtain_dep ⟨t, ta, H, gen, res⟩ := h

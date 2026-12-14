@@ -23,8 +23,8 @@ variable (hZF : M.Models ZF)
 local_alias "K" => ZF.modelsKP hZF
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem ol_event_valid_countable_l (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
-    {ω δ C T a : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsOrdinalAddition Q δ ω ω) (hC : Scode_d Q ω C)
+private theoremₛ ol_event_valid_countable_l (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
+    {ω δ C T a} (hω : M.IsOmega ω) (hδ : M.IsOrdinalAddition Q δ ω ω) (hC : Scode_d Q ω C)
     (hT : ∀ x, M.mem x T ↔ M.mem x C ∧ Ol_event_d Q ω x ∧ Ol_sentence_d Q ω δ x)
     (code : Ol_limit_code_d Q ω a) :
     Ol_valid_d Q ω T a := by
@@ -58,9 +58,9 @@ private theorem ol_event_valid_countable_l (enumerate : Nat → M.Domain) (onto 
       balance [Iff.mpr, ol_limit_sentence_l])
   balance [Iff.mpr _ forced, ol_force_env_l, ol_sentence_body_closed_l]
 
-private theorem ol_event_fragment_refute_l {ω T S a : M.Domain} (hω : M.IsOmega ω)
+private theoremₛ ol_event_fragment_refute_l {ω T S a} (hω)
     (hT : ∀ x, M.mem x T → (∃ m F r, Sformula_d Q ω x m F r) ∧ Ol_event_d Q ω x)
-    (code : Ol_limit_code_d Q ω a) (sub : M.MemberSubset S T) (fin : Finite_d Q ω S) :
+    (code) (sub : M.MemberSubset S T) (fin : Finite_d Q ω S) :
     ¬ Ol_valid_d Q ω S a := by
   intro valid
   obtain_dep ⟨b, α, stage, ord, suc, rank⟩ := ol_event_fragment_rank_l Q hZF hω hT fin sub
@@ -95,8 +95,8 @@ private theorem ol_event_fragment_refute_l {ω T S a : M.Domain} (hω : M.IsOmeg
   exact refutes ((ol_sentence_sat_l Q hZF.1 σ (.bound 2) (.bound 1) .newest).mp
     ((formula_image_l j onto mem ol_sentence_body_m σ).mpr conclusion))
 
-private theorem ol_noncompact_countable_l (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
-    {ω : M.Domain} (hω : M.IsOmega ω) : Ol_noncompact_d Q ω := by
+private theoremₛ ol_noncompact_countable_l (enumerate onto)
+    .. (hω) : Ol_noncompact_d Q ω := by
   obtain_dep ⟨δ, hδ, _⟩ := ZF.ordinalAddition_existsUnique hZF Q ω (hω.isOrdinal K)
   obtain_dep ⟨C, T, hC, limitModel, hT⟩ := ol_event_theory_l Q hZF hω hδ
   obtain_dep ⟨a, code⟩ := ol_limit_code_l Q hZF hω
@@ -109,7 +109,7 @@ private theorem ol_noncompact_countable_l (enumerate : Nat → M.Domain) (onto :
       (fun x hx => ⟨(hC x).mp ((hT x).mp hx).1, ((hT x).mp hx).2.1⟩) code sub fin⟩
 
 /-- Ω 后承不紧致。有限性以及整个理论均取自任意地模型的内部。 -/
-theorem ol_noncompact_l {ω : M.Domain} (hω : M.IsOmega ω) : Ol_noncompact_d Q ω := by
+theoremₛ ol_noncompact_l .. (hω) : Ol_noncompact_d Q ω := by
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   obtain_dep ⟨N, eN, theory, η, transfer, f, onto⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
   have hN := (theory ZF).mpr hZF

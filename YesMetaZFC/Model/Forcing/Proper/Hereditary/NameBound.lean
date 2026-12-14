@@ -20,8 +20,8 @@ variable {ω χ H : M.Domain} (hω : M.IsOmega ω)
 include hω hχ hωχ hH
 
 /-- 遗传小名称族及遗传小条件集上的任意加权子图仍遗传小。 -/
-theorem h_name_bound_l {B A t} (hA : M.mem A H) (hB : M.mem B H) (ht : Name_bound_d M B A t) : M.mem t H := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I A B
+theoremₛ h_name_bound_l {B A t} (hA : M.mem A H) (hB : M.mem B H) (ht : Name_bound_d M B A t) : M.mem t H := by
+  obtainₛ P, hP := ⟪A × B⟫ using I
   apply ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hA hB hP) t
   intro p hp
   obtain_dep ⟨a, b, hp, ha, hb⟩ := ht p hp

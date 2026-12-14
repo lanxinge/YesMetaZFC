@@ -21,13 +21,13 @@ noncomputable def tree {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
       .node 5 [SyntaxEncode.context source,
         SyntaxEncode.arguments (SyntaxEncode.substitutionArguments source subst), tree codec premise]
 
-@[simp] theorem formulaEq_self {bound free : SetContext} (formula : SetFormula bound free) :
+@[simp] theoremₛ formulaEq_self {bound free} (formula : SetFormula bound free) :
     SyntaxDecode.formulaEq formula formula = isTrue rfl := by
   cases h : SyntaxDecode.formulaEq formula formula with
   | isTrue hEq => rfl
   | isFalse hNe => exact False.elim (hNe rfl)
 
-private theorem mp_roundtrip {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContext}
+private theoremₛ mp_roundtrip {T : SetTheory} {axioms : AxiomPresentation T} {free : SetContext}
     {a b : SetOpenFormula free} (p : ProofCertificate axioms free a)
     (q : ProofCertificate axioms free (.imp a b)) :
     NatDecode.modusPonens ⟨a, p⟩ ⟨.imp a b, q⟩ = some ⟨b, .modus_ponens p q⟩ := by
@@ -44,7 +44,7 @@ private theorem mp_roundtrip {T : SetTheory} {axioms : AxiomPresentation T} {fre
     exact False.elim (h a b q rfl)
 
 /-- 树级往返保留整个证书，而不只是保留其结论。 -/
-@[simp] theorem tree_roundtrip {T : SetTheory} {axioms : AxiomPresentation T}
+@[simp] theoremₛ tree_roundtrip {T : SetTheory} {axioms : AxiomPresentation T}
     {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder)
     {free : SetContext} {formula : SetOpenFormula free} (certificate : ProofCertificate axioms free formula) :
     NatDecode.tree decoder free (tree codec certificate) = some ⟨formula, certificate⟩ := by
@@ -107,8 +107,7 @@ noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     (codec : AxiomCodec decoder) (certificate : ClosedProofCertificate axioms) : Nat :=
   NatPacket.encode (tree codec certificate.proof)
 
-@[simp] theorem decode_encode {T : SetTheory} {axioms : AxiomPresentation T}
-    {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder) (certificate : ClosedProofCertificate axioms) :
+@[simp] theoremₛ decode_encode .. (codec) (certificate : ClosedProofCertificate axioms) :
     NatDecode.decode decoder (encode codec certificate) = some certificate := by
   unfold encode NatDecode.decode
   rw [NatPacket.decode_encode]
@@ -118,16 +117,16 @@ noncomputable def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder
   cases certificate
   rfl
 
-@[simp] theorem check_encode {T : SetTheory} {axioms : AxiomPresentation T}
-    {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder) (certificate : ClosedProofCertificate axioms) :
+@[simp] theoremₛ check_encode {T} {axioms}
+    {decoder} (codec certificate) :
     NatDecode.check decoder (encode codec certificate) certificate.conclusion = true := by
   unfold NatDecode.check
   rw [decode_encode]
   exact (ClosedProofCertificate.check_eq_true_iff certificate certificate.conclusion).mpr rfl
 
 /-- 每个原理论推导都给出可接受的自然数证明码。 -/
-theorem check_complete {T : SetTheory} {axioms : AxiomPresentation T}
-    {decoder : AxiomDecoder axioms} (codec : AxiomCodec decoder)
+theoremₛ check_complete {T : SetTheory} {axioms : AxiomPresentation T}
+    {decoder : AxiomDecoder axioms} (codec)
     {formula : SetSentence} (h : Derives T [] formula) :
     ∃ code, NatDecode.check decoder code formula = true := by
   obtain_dep ⟨certificate, hChecked⟩ := ClosedProofCertificate.check_complete axioms h

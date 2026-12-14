@@ -18,19 +18,19 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def numeral (𝒩 : Structure.{0,0,0,x} signature) (number : Nat) : 𝒩.Carrier .set :=
   (numₘ(number) : SetTerm [] []).eval (Env.empty : Env 𝒩 [] [])
 
-theorem numeral_eval {bound free : SetContext} (env : Env 𝒩 bound free) (number : Nat) :
+theoremₛ numeral_eval {bound free : SetContext} (env : Env 𝒩 bound free) (number : Nat) :
     (numₘ(number) : SetTerm bound free).eval env = numeral 𝒩 number := by
   induction number with
   | zero => rfl
   | succ number ih => exact congrArg (suc 𝒩) ih
 
-theorem numeral_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number : Nat) :
+theoremₛ numeral_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number) :
     mem 𝒩 (numeral 𝒩 number) (w 𝒩) :=
   (intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega (free := []) (Γ := []) number).semantically_entails 𝒩 h𝒩
 
 /-- 外部有限序号的严格次序在任意原模型中保持。 -/
-theorem numeral_lt (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right : Nat} (h : left < right) : mem 𝒩 (numeral 𝒩 left) (numeral 𝒩 right) := by
+theoremₛ numeral_lt (h𝒩)
+    {left right} (h : left < right) : mem 𝒩 (numeral 𝒩 left) (numeral 𝒩 right) := by
   induction right with
   | zero => omega
   | succ right ih =>
@@ -39,7 +39,7 @@ theorem numeral_lt (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · exact Or.inr (congrArg (numeral 𝒩) hEqual)
     · exact Or.inl (ih (by omega))
 
-theorem pairing_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ pairing_spec (h𝒩)
     {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
     mem 𝒩 (pair 𝒩 left right) (w 𝒩) ∧
       (mem 𝒩 left right → pair 𝒩 left right = sum 𝒩 (power 𝒩 right (numeral 𝒩 2)) left) ∧
@@ -51,8 +51,8 @@ theorem pairing_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (templateEnv (.cons (pair 𝒩 left right) (.cons left (.cons right .nil)))) (by intro φ h; cases h)
   exact (h ⟨hLeft,hRight⟩).mp rfl
 
-theorem pairing_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right : 𝒩.Carrier .set} (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
+theoremₛ pairing_agrees (h𝒩)
+    .. (hLeft hRight) :
     pair 𝒩 left right = pair (canonical h𝒩) left right := by
   have hSource := pairing_spec h𝒩 hLeft hRight
   have hLeft' : mem (canonical h𝒩) left (w (canonical h𝒩)) := omega_agrees h𝒩 ▸ hLeft
@@ -88,7 +88,7 @@ noncomputable def fieldsCode (𝒩 : Structure.{0,0,0,x} signature) : List (𝒩
 noncomputable def node (𝒩 : Structure.{0,0,0,x} signature) (tag : Nat) (fields : List (𝒩.Carrier .set)) : 𝒩.Carrier .set :=
   suc 𝒩 (pair 𝒩 (numeral 𝒩 tag) (fieldsCode 𝒩 fields))
 
-theorem fields_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ fields_natural (h𝒩)
     {fields : List (𝒩.Carrier .set)} (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩)) :
     mem 𝒩 (fieldsCode 𝒩 fields) (w 𝒩) := by
   induction fields with
@@ -98,8 +98,8 @@ theorem fields_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       ((pairing_spec h𝒩 (hFields head List.mem_cons_self)
         (ih (fun field h => hFields field (List.mem_cons_of_mem head h)))).1)).1)
 
-theorem fields_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {fields : List (𝒩.Carrier .set)} (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩)) :
+theoremₛ fields_agrees (h𝒩)
+    .. (hFields) :
     fieldsCode 𝒩 fields = fieldsCode (canonical h𝒩) fields := by
   induction fields with
   | nil =>
@@ -119,33 +119,33 @@ theorem fields_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           (pair (canonical h𝒩) head (fieldsCode (canonical h𝒩) tail)))
     rw [show numeral 𝒩 1 = numeral (canonical h𝒩) 1 from numeral_agrees h𝒩 1, ih hTail]
 
-theorem node_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
-    {fields : List (𝒩.Carrier .set)} (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩)) :
+theoremₛ node_natural (h𝒩) (tag : Nat)
+    .. (hFields) :
     mem 𝒩 (node 𝒩 tag fields) (w 𝒩) :=
   (omega_closed h𝒩).2 _ (pairing_spec h𝒩 (numeral_natural h𝒩 tag) (fields_natural h𝒩 hFields)).1
 
-theorem node_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
-    {fields : List (𝒩.Carrier .set)} (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩)) :
+theoremₛ node_agrees (h𝒩 tag)
+    .. (hFields) :
     node 𝒩 tag fields = node (canonical h𝒩) tag fields := by
   unfold node
   rw [successor_agrees h𝒩, pairing_agrees h𝒩 (numeral_natural h𝒩 tag) (fields_natural h𝒩 hFields)]
   rw [show numeral 𝒩 tag = numeral (canonical h𝒩) tag from numeral_agrees h𝒩 tag,
     fields_agrees h𝒩 hFields]
 
-theorem fields_eval {bound free : SetContext} (env : Env 𝒩 bound free) (fields : List (SetTerm bound free)) :
+theoremₛ fields_eval .. (env) (fields : List (SetTerm bound free)) :
     (structural_list_code_term fields).eval env = fieldsCode 𝒩 (fields.map (fun field => field.eval env)) := by
   induction fields with
   | nil => rfl
   | cons head tail ih => exact congrArg (fun rest => suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 (head.eval env) rest))) ih
 
-theorem node_eval {bound free : SetContext} (env : Env 𝒩 bound free) (tag : Nat) (fields : List (SetTerm bound free)) :
+theoremₛ node_eval .. (env tag fields) :
     (IntrinsicQuotation.node tag fields).eval env = node 𝒩 tag (fields.map (fun field => field.eval env)) := by
   change suc 𝒩 (pair 𝒩 ((numₘ(tag) : SetTerm bound free).eval env)
     ((structural_list_code_term fields).eval env)) = _
   rw [numeral_eval, fields_eval]
   rfl
 
-theorem quotation_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
+theoremₛ quotation_natural (h𝒩) (formula : SetSentence) :
     mem 𝒩 ((IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])) (w 𝒩) := by
   have hValue := (IntrinsicQuotation.quote_evaluate intrinsic_zfc_certificate_core formula).semantically_entails 𝒩 h𝒩
   exact hValue.symm ▸ numeral_natural h𝒩 (IntrinsicQuotation.value formula)

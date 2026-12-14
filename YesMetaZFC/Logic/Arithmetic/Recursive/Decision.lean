@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 private noncomputable def Next_d (p : Nat → Bool) (j i : Nat) : Prop := j = i+1 ∧ p i = false
 
-private theorem acc_m (p : Nat → Bool) (i n : Nat) (h : p (i+n) = true) : Acc (Next_d p) i := by
+private theoremₛ acc_m (p : Nat → Bool) (i n : Nat) (h : p (i+n) = true) : Acc (Next_d p) i := by
   induction n generalizing i with
   | zero =>
     refine .intro _ ?_
@@ -38,7 +38,7 @@ private noncomputable def witness_l (p : Nat → Bool) (h : ∃ j, p j = true) :
   seek_l p ⟨0, by obtain ⟨n, hn⟩ := h; exact acc_m p 0 n (by simpa using hn)⟩
 
 /-- 同一特征函数在图可枚举意义下可计算，恰当且仅当该集合正反均可枚举。 -/
-theorem RecSet_d.char_iff_m {P : Nat → Prop} {f : Nat → Bool} (e : ∀ i, P i ↔ f i = true) :
+theoremₛ RecSet_d.char_iff_m {P : Nat → Prop} {f : Nat → Bool} (e : ∀ i, P i ↔ f i = true) :
     RecSet_d P ↔ Rec_d (fun i => (f i).toNat) := by
   constructor
   · rintro ⟨hp, hn⟩
@@ -50,7 +50,7 @@ theorem RecSet_d.char_iff_m {P : Nat → Prop} {f : Nat → Bool} (e : ∀ i, P 
   · intro h
     exact (RecSet_d.of_rec_m h).congr_m (fun i => by cases b : f i <;> simp [e, b])
 
-theorem decide_cert_m {P : Nat → Prop} (p q : Nat → Nat)
+theoremₛ decide_cert_m {P : Nat → Prop} (p q : Nat → Nat)
     (ep : ∀ i, P i ↔ ∃ t, p (pair_l i t) = 1) (eq : ∀ i, (¬ P i) ↔ ∃ t, q (pair_l i t) = 1) :
     ∃ f : Nat → Bool, ∀ i, P i ↔ f i = true := by
   let hit (i t : Nat) := decide (p (pair_l i t) = 1 ∨ q (pair_l i t) = 1)
@@ -70,7 +70,7 @@ theorem decide_cert_m {P : Nat → Prop} (p q : Nat → Nat)
     exact h.resolve_right (fun hq => (eq i).mpr ⟨_, hq⟩ hi)
   exact ⟨f, e⟩
 
-theorem RecSet_d.characteristic_m {P : Nat → Prop} (hp : RecSet_d P) :
+theoremₛ RecSet_d.characteristic_m {P} (hp : RecSet_d P) :
     ∃ f : Nat → Bool, Rec_d (fun i => (f i).toNat) ∧ ∀ i, P i ↔ f i = true := by
   obtain_dep ⟨p, _, ep⟩ := hp.1
   obtain_dep ⟨q, _, eq⟩ := hp.2

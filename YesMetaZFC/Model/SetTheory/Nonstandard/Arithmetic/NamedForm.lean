@@ -63,15 +63,15 @@ private noncomputable def env_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortCont
     (ρ : Env (henkinReduct (henkinReduct C)) Γ Δ) : Env C Γ [] :=
   ⟨ρ.boundVal, Assignment.empty⟩
 
-private theorem push_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
+private theoremₛ push_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
     (ρ : Env (henkinReduct (henkinReduct C)) Γ Δ) {s : (ℒ).SortSymbol}
     (x : C.Carrier s) : env_m (ρ.pushBound x) = (env_m ρ).pushBound x := by
   apply Env.ext
   · intro t v; cases v <;> rfl
   · intro t v; cases v
 
-private theorem term_sat_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
-    (ρ : Env (henkinReduct (henkinReduct C)) Γ Δ)
+private theoremₛ term_sat_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
+    (ρ)
     (k : Nat ⊕ Nat → Variable Δ s₀) {s : (ℒ).SortSymbol} (t : Term Kℒ Γ [] s)
     (h : ∀ j ∈ term_keys_m t, ρ.freeVal (k j) = value_l C j) :
     (term_m k t).eval ρ = t.eval (env_m ρ) := by
@@ -87,9 +87,8 @@ private theorem term_sat_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext �
     | witness s i => cases s; cases a; exact h (.inr i) List.mem_cons_self
 
 /-- 只要求被替换的候选实际出现的名字逐个对应。 -/
-theorem open_sat_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
-    (ρ : Env (henkinReduct (henkinReduct C)) Γ Δ)
-    (k : Nat ⊕ Nat → Variable Δ s₀) (φ : Formula Kℒ Γ [])
+theoremₛ open_sat_m ..
+    (ρ k) (φ : Formula Kℒ Γ [])
     (h : ∀ j ∈ keys_m φ, ρ.freeVal (k j) = value_l C j) :
     (open_m k φ).satisfies ρ ↔ φ.satisfies (env_m ρ) := by
   have hl {l r : List (Nat ⊕ Nat)} (h : ∀ j ∈ l ++ r, ρ.freeVal (k j) = value_l C j) :
@@ -134,9 +133,9 @@ theorem open_sat_m {C : Structure.{0,0,0,u} Kℒ} {Γ Δ : SortContext ℒ}
       have t := open_sat_m (ρ.pushBound x) k φ h
       exact t.trans (Iff.of_eq (congrArg (fun η => φ.satisfies η) (push_m (C := C) ρ x)))
 
-theorem sentence_sat_m {C : Structure.{0,0,0,u} Kℒ} {Δ : SortContext ℒ}
+theoremₛ sentence_sat_m {C : Structure.{0,0,0,u} Kℒ} {Δ : SortContext ℒ}
     (ρ : Env (henkinReduct (henkinReduct C)) [] Δ)
-    (k : Nat ⊕ Nat → Variable Δ s₀) (φ : Sentence Kℒ)
+    (k) (φ : Sentence Kℒ)
     (h : ∀ j ∈ keys_m φ, ρ.freeVal (k j) = value_l C j) :
     (open_m k φ).satisfies ρ ↔ φ.TrueIn C := by
   have e : env_m ρ = Env.empty := by apply Env.ext <;> intro s v <;> cases v

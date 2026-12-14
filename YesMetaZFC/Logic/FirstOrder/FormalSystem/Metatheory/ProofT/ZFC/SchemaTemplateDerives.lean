@@ -18,10 +18,10 @@ set_option autoImplicit false
 noncomputable def program : List (Nat × Template 3) :=
   [(0, separation), (1, collection), (2, replacement)]
 
-theorem program_entry (kind : Kind) : (kind.tag, kind.shape) ∈ program := by
+theoremₛ program_entry (kind : Kind) : (kind.tag, kind.shape) ∈ program := by
   cases kind <;> simp [program, Kind.tag, Kind.shape]
 
-theorem shape_of_tag (kind : Kind) (entry : Nat × Template 3)
+theoremₛ shape_of_tag (kind) (entry : Nat × Template 3)
     (hEntry : entry ∈ program) (hTag : kind.tag = entry.1) : entry.2 = kind.shape := by
   simp only [program, List.mem_cons, List.not_mem_nil, or_false] at hEntry
   rcases hEntry with rfl | rfl | rfl <;> cases kind <;> simp_all [Kind.tag, Kind.shape]
@@ -30,12 +30,12 @@ noncomputable def condition {bound free : SetContext} (tag : SetTerm bound free)
     (inputs : Fin 3 → SetTerm bound free) (output : SetTerm bound free) : SetFormula bound free :=
   ObjectTreeTemplate.graph program tag inputs output
 
-theorem condition_delta0 {bound free : SetContext} (tag : SetTerm bound free)
+theoremₛ condition_delta0 {bound free} (tag : SetTerm bound free)
     (inputs : Fin 3 → SetTerm bound free) (output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition tag inputs output) := by
   balance [ObjectTreeTemplate.graph_delta0]
 
-@[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext}
+@[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext}
     (tag : SetTerm sb sf) (inputs : Fin 3 → SetTerm sb sf) (output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition tag inputs output).substituteMapped bs fs =
@@ -50,8 +50,7 @@ noncomputable def template : FormulaTemplate [SetSort.set, SetSort.set, SetSort.
       else .fvar (.there (.there (.there .here))))
     (.fvar (.there (.there (.there (.there .here)))))
 
-theorem template_apply {bound free : SetContext} (tag : SetTerm bound free)
-    (inputs : Fin 3 → SetTerm bound free) (output : SetTerm bound free) :
+theoremₛ template_apply {bound free} (tag inputs output) :
     template.instantiate (VariableSubstitution.cons tag
       (VariableSubstitution.cons (inputs 0) (VariableSubstitution.cons (inputs 1)
         (VariableSubstitution.cons (inputs 2) (VariableSubstitution.cons output
@@ -62,17 +61,17 @@ theorem template_apply {bound free : SetContext} (tag : SetTerm bound free)
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hi with rfl | rfl | rfl <;> rfl
 
-theorem template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _ _
+theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _ _
 
 /-- 标准数值槽位可以是任意自然数，不预先要求它们是合法正文树码。 -/
-theorem positive (kind : Kind) (inputs : Fin 3 → Nat) (output : Nat)
+theoremₛ positive (kind) (inputs : Fin 3 → Nat) (output : Nat)
     (h : kind.shape.expr.eval inputs = output) :
     Derives intrinsic_zfc_theory []
       (condition (numₘ(kind.tag)) (fun i => numₘ(inputs i)) (numₘ(output) : Code)) :=
   ObjectTreeTemplate.graph_positive program kind.tag _ _ kind.shape (program_entry kind)
     (kind.shape.positive intrinsic_zfc_certificate_core inputs output h)
 
-theorem negative (kind : Kind) (inputs : Fin 3 → Nat) (output : Nat)
+theoremₛ negative (kind inputs output)
     (h : kind.shape.expr.eval inputs ≠ output) :
     Derives intrinsic_zfc_theory []
       (¬ₘ condition (numₘ(kind.tag)) (fun i => numₘ(inputs i)) (numₘ(output) : Code)) := by
@@ -81,14 +80,14 @@ theorem negative (kind : Kind) (inputs : Fin 3 → Nat) (output : Nat)
   rw [shape_of_tag kind entry hEntry hTag]
   balance [kind.shape.negative intrinsic_zfc_certificate_core]
 
-theorem positive_at_tree (kind : Kind) (inputs : Fin 3 → Tree) (output : Tree)
+theoremₛ positive_at_tree (kind) (inputs : Fin 3 → Tree) (output : Tree)
     (h : build kind inputs = output) :
     Derives intrinsic_zfc_theory []
       (condition (numₘ(kind.tag)) (fun i => tree (inputs i)) (tree output)) := by
   balance [ObjectTreeTemplate.graph_positive, program_entry, kind.shape.positive_at_tree]
 
 /-- 候选输出允许任意畸形原始树；只要不是逐节点装配结果就可否定。 -/
-theorem negative_at_tree (kind : Kind) (inputs : Fin 3 → Tree) (output : Tree)
+theoremₛ negative_at_tree (kind inputs output)
     (h : build kind inputs ≠ output) :
     Derives intrinsic_zfc_theory []
       (¬ₘ condition (numₘ(kind.tag)) (fun i => tree (inputs i)) (tree output)) := by
@@ -98,7 +97,7 @@ theorem negative_at_tree (kind : Kind) (inputs : Fin 3 → Tree) (output : Tree)
   balance [kind.shape.negative_at_tree intrinsic_zfc_certificate_core]
 
 /-- 未知模板标签在任意闭项槽位上被拒绝，不需要槽位可解析。 -/
-theorem unknown_tag_negative (tag : Nat) (inputs : Fin 3 → Code) (output : Code)
+theoremₛ unknown_tag_negative (tag : Nat) (inputs : Fin 3 → Code) (output : Code)
     (h0 : tag ≠ 0) (h1 : tag ≠ 1) (h2 : tag ≠ 2) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(tag)) inputs output) := by
   apply ObjectTreeTemplate.graph_negative intrinsic_zfc_certificate_core
@@ -110,7 +109,7 @@ theorem unknown_tag_negative (tag : Nat) (inputs : Fin 3 → Code) (output : Cod
   · exact False.elim (h2 hTag)
 
 /-- 以下出口直接连接仓库中的实际模式核心，参数数目任意。 -/
-theorem separation_positive {n : Nat}
+theoremₛ separation_positive {n}
     (schema : Project.UnarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(0))
       (fun i => tree (one (ProjectEncode.formula (schema.code.erase.rename
@@ -118,7 +117,7 @@ theorem separation_positive {n : Nat}
       (tree (ProjectEncode.formula (Axioms.Schema.separationCore schema)))) := by
   balance [positive_at_tree, separation_core]
 
-theorem collection_positive {n : Nat}
+theoremₛ collection_positive {n}
     (schema : Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(1))
       (fun i => tree (two
@@ -127,8 +126,8 @@ theorem collection_positive {n : Nat}
       (tree (ProjectEncode.formula (Axioms.Schema.collectionCore schema)))) := by
   balance [positive_at_tree, collection_core]
 
-theorem replacement_positive {n : Nat}
-    (schema : Project.BinarySchema n) :
+theoremₛ replacement_positive ..
+    (schema) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(2))
       (fun i => tree (three
         (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.firstOutput))

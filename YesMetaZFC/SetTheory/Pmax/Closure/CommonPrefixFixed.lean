@@ -9,7 +9,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 工作行内可数的旧传递域及全部成员，由实际共同常值图逐点固定。 -/
-theorem cl_common_counted_fixed_l {ω δ X U R G c P C T V e j A m : M.Domain}
+theoremₛ cl_common_counted_fixed_l {ω δ X U R G c P C T V e j A m}
     (hw : M.IsOmega ω) (cover : Cl_work_cover_d Z ω δ X) (kp : Cl_kp_cover_d Z X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
     (tail : ∃ H, M.mem H U ∧ ∀ i, M.mem i H → M.mem ω i) (ord : M.IsOrdinal δ) (ωδ : M.mem ω δ)
@@ -48,15 +48,14 @@ local_alias "Z₀" => ZFC.models_zf_l CM
 local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 原下降链中每份档案的严格早期阶段，载体及其中的全部点在共同坍塌中固定。 -/
-theorem Cl_limit_row_table_d.archive_carriers_fixed_l
-    {ω Ω z δ a E F N J X U R G c P C T V e j i l Y W L J₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ Cl_limit_row_table_d.archive_carriers_fixed_l
+    {ω Ω z δ a E F N J X U R G c P C T V e j i l Y W L J₀}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I₀ E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
+    (u sub norm)
     (avoid : ∀ A, M.mem A J₀ → ¬ M.mem A U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I₀ δ X U R c G P C T) (iso : Wc_iso_d C T V e)
-    (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
+    (rel pool)
+    (model : Rp_model_d I₀ δ X U R c G P C T) (iso read)
     (il : M.mem i l) (iy : Rd_entry_d i Y N) (ij₀ : Rd_entry_d i L J)
     (lw : Rd_entry_d l W N) (lj : Rd_entry_d l J₀ J) :
     ∃ p r, ∃ _root : Co_pmax_condition_d Z₀ ω Ω z p, ∃ v : Fin 19 → M.Domain,

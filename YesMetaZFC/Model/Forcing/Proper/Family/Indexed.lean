@@ -12,7 +12,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 两类阶段运算均在原 ZFC 中实际存在；输入域无须在外部可数。 -/
-theorem ng_joint_exists_l (hZFC : M.Models ZFC) (k : Bool) (ω δ F G b w D : M.Domain) {X u}
+theoremₛ ng_joint_exists_l (hZFC : M.Models ZFC) (k : Bool) (ω δ F G b w D : M.Domain) {X u}
     (hu : M.mem u X) (hX : ∀ i B, M.mem i δ → Entry_d M i B F →
       ∀ A, M.MemberSubset A B → M.mem A X) : ∃ K,
     M.IsSetFunctionFromTo (kpair_interpretation_l M hZFC.1
@@ -46,7 +46,7 @@ theorem ng_joint_exists_l (hZFC : M.Models ZFC) (k : Bool) (ω δ F G b w D : M.
   exact ⟨K, hK, fun p t hp => (hφ p t).mp (hk p t hp)⟩
 
 /-- 有效阶段的唯一解码排除默认分支，并把共同选择恢复为该阶段的原运算。 -/
-theorem ng_joint_resolve_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ ng_joint_resolve_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {k ω δ F G b X w u p t i B R μ a}
     (hF : ∀ i B C, Entry_d M i B F → Entry_d M i C F → B = C)
     (hG : ∀ i R S, Entry_d M i R G → Entry_d M i S G → R = S)
@@ -58,7 +58,7 @@ theorem ng_joint_resolve_l (I : kpair_convention_l.Interpretation M) (hE : Exten
   · exact (hn ⟨i, B, R, μ, a, hi⟩).elim
 
 /-- 一个阶段属于 N 时，共同闭包自动给出该阶段的完整判定／选择闭包。 -/
-theorem ng_joint_slice_l (hZF : M.Models ZF) {k ω δ F G b X w u S T D K i B R μ}
+theoremₛ ng_joint_slice_l (hZF : M.Models ZF) {k ω δ F G b X w u S T D K i B R μ}
     (hω : M.IsOmega ω)
     (hS : Fseq_space_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω X S)
     (hD : M.IsCartesianProduct (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) D T S)

@@ -23,7 +23,7 @@ structure It_prefix_codes_d (ω o Q G B A₀ S₀ x E D H : M.Domain) : Prop whe
   link : ∀ n m p q u v, M.mem n m → Rd_entry_d n p H → Rd_entry_d m q H →
     It_prefix_decode_d E p u → It_prefix_decode_d E q v → It_prefix_link_d Z Q G u v
 
-private theorem it_prefix_decode_unique_l {ω V E p u v : M.Domain}
+private theoremₛ it_prefix_decode_unique_l {ω V E p u v}
     (inj : M.IsSetInjectionFromTo I E V ω) (h : It_prefix_decode_d E p u) (k : It_prefix_decode_d E p v) : u = v := by
   obtain_dep ⟨i,n,a,pin,uia,an⟩ := h
   obtain_dep ⟨j,m,b,pjm,vjb,bm⟩ := k
@@ -32,8 +32,8 @@ private theorem it_prefix_decode_unique_l {ω V E p u v : M.Domain}
   exact kpair_unique_l M Z.1 uia (eq.symm ▸ vjb)
 
 /-- 已通过的编号检验直接恢复实际代表图，只用编号的单射性。 -/
-theorem It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x E V D H : M.Domain}
-    (inj : M.IsSetInjectionFromTo I E V ω) (test : It_prefix_codes_d Z ω o Q G B A₀ S₀ x E D H) :
+theoremₛ It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x E V D H}
+    (inj) (test : It_prefix_codes_d Z ω o Q G B A₀ S₀ x E D H) :
     ∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L := by
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => H),fun _ => H⟩
   -- 读编号列的实际图时，公式交换编号和代表的角色。
@@ -58,14 +58,14 @@ theorem It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x E 
     balance [test.link]
 
 /-- 统一对象编号在选择实数、树和枝以前固定。有限检验与编号列双向等价。 -/
-theorem it_prefix_codes_iff_l (CM : M.Models ZFC) {ω T o Q G B A₀ S₀ x E V : M.Domain}
-    (diagram : It_diagram_d I ω ω T Q G) (inj : M.IsSetInjectionFromTo I E V ω)
+theoremₛ it_prefix_codes_iff_l (CM) {ω T o Q G B A₀ S₀ x E V}
+    (diagram : It_diagram_d I ω ω T Q G) (inj)
     (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X V) :
     (∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L) ↔
     ∃ D H, It_prefix_codes_d Z ω o Q G B A₀ S₀ x E D H := by
   constructor
   · rintro ⟨C,L,tests⟩
-    obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I ω ω
+    obtainₛ D, pair := ⟪ω × ω⟫ using I
     let ρ : Env M 2 := ⟨Fin.cases E (fun _ => L),fun _ => L⟩
     let φ : BinarySchema 2 := { code := closedₛ it_prefix_coded_row_m (.bound 2) (.bound 3) (.bound 1) .newest }
     have sat n p : φ.denote ρ n p ↔ It_prefix_coded_row_d E L n p := readₛ it_prefix_coded_row_sat_l Z ..

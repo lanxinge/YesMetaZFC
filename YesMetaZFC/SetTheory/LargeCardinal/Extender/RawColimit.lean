@@ -17,7 +17,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
+theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
     (hω : M.IsOmega ω) (ex : Rf_ext_d Kp X R) (mx : Smdl_d Kp c X R)
     (theory : Sc_theory_d Kp ω X R) (collection : Sc_collection_d Kp ω X R)
     (model : Smdl_d Kp c' Y S) (hq : Smap_d Kp ω c c' X Y q)

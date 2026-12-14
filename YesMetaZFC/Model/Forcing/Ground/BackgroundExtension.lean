@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
@@ -28,7 +28,7 @@ private set_predicate bg_atom_native_d / bg_atom_m (B R z p x y) bound in M usin
 
 end
 
-private theorem bg_atom_closed_l (k : Bool) : (bg_atom_m k).FreeClosed := by
+private theoremₛ bg_atom_closed_l (k : Bool) : (bg_atom_m k).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [bg_atom_m]
 
 /-- 商类图同时读取 Lean 名字商的等号与隶属；所有编码对象都在背景模型中。 -/
@@ -46,7 +46,7 @@ structure Bg_quot_d (B T z : (N).Domain) (H A q C S : M.Domain) : Prop where
       (Rd_entry_d a b S ↔ (extension_l N native B T z (fun p => M.mem p.val H)).mem x y)
 
 include trans in
-theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
+theoremₛ bg_quotient_l {B T z} {H}
     (O : Cond_order_d N B T z) (generic : Gset_d B.val T.val z.val X H) :
     ∃ A q C S, Bg_quot_d hM source native B T z H A q C S := by
   let G : (N).Domain → Prop := fun p => M.mem p.val H
@@ -115,22 +115,15 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
   have kernel (s t : (N).Domain) {x y a b} (sx : Qval_d N B T z G s x) (ty : Qval_d N B T z G t y)
       (sa : Rd_entry_d s.val a q) (tb : Rd_entry_d t.val b q) : a = b ↔ x = y :=
     (quotient.kernel_l hM.1 equiv sa tb).trans (eqRead s t sx ty)
-  let δ : Env M 2 := ⟨fun i => [q,V].get i,fun _ => A⟩
-  let ψ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ s t,
-    ⌜rd_entry0_m⌝ₚ(s,⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(t,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(s,t,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
-  have sat a b : ψ.denote δ a b ↔ ∃ s t, Rd_entry_d s a q ∧ Rd_entry_d t b q ∧ Rd_entry_d s t V := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hM.1]
-    rfl
-  obtain_dep ⟨S,_,edges⟩ := ZF.exists_setRelationOn_of_denote hM I ψ δ C
+  obtainₛ S, _rel, edges := ⟪a, b ∈ C |
+    ∃ s t, Rd_entry_d(s, a, q) ∧ Rd_entry_d(t, b, q) ∧ Rd_entry_d(s, t, V)⟫ using I
   refine_pack ⟨A,q,C,S,inside,names,quotient.function,fun a ha => (quotient.range a).mp ha,
     fun a b ab => ⟨((edges a b).mp ab).1,((edges a b).mp ab).2.1⟩,
     fun s t x y a b => kernel s t,?_⟩
   intro s t x y a b sx ty sa tb
   constructor
   · intro ab
-    obtain_dep ⟨u,v,ua,vb,uv⟩ := (sat a b).mp ((edges a b).mp ab).2.2
+    obtain_dep ⟨u,v,ua,vb,uv⟩ := ((edges a b).mp ab).2.2
     obtain_dep ⟨w,uw⟩ := val u (quotient.function.bound_l ua).1
     obtain_dep ⟨z',vz⟩ := val v (quotient.function.bound_l vb).1
     have ex : w = x := (kernel _ _ uw sx ua sa).mp rfl
@@ -138,7 +131,7 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
     exact ex ▸ ey ▸ (memRead _ _ uw vz).mp uv
   · intro xy
     exact (edges a b).mpr ⟨(quotient.function.bound_l sa).2,(quotient.function.bound_l tb).2,
-      (sat a b).mpr ⟨s.val,t.val,sa,tb,(memRead s t sx ty).mpr xy⟩⟩
+      ⟨s.val,t.val,sa,tb,(memRead s t sx ty).mpr xy⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -156,7 +149,7 @@ variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
 variable {B T z : ((smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1)).Domain} {H A q C S : M.Domain}
 include trans
 
-theorem bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1) B T z)
+theoremₛ bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1) B T z)
     (generic : Gset_d B.val T.val z.val X H) (code : Bg_quot_d hM source native B T z H A q C S) : Wf_rel_d (M := M) C S := by
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1
   let G : N.Domain → Prop := fun p => M.mem p.val H
@@ -165,13 +158,7 @@ theorem bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mode
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l (kp_pair_l (ZF.modelsKP hM)) source trans
   intro D sub ⟨a,ha⟩
-  let ρ : Env M 2 := ⟨fun i => [D,q].get i,fun _ => D⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
-  have sat t : φ.denote ρ t ↔ ∃ b, M.mem b D ∧ Rd_entry_d t b q := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hM.1]; rfl
-  obtain_dep ⟨U,sep⟩ := ZF.separation_exists_d hM φ ρ A
-  have pre t : M.mem t U ↔ M.mem t A ∧ ∃ b, M.mem b D ∧ Rd_entry_d t b q :=
-    (sep t).trans (and_congr_right fun _ => sat t)
+  obtainₛ U, pre := ⟪t ∈ A | ∃ b ∈ D, Rd_entry_d(t, b, q)⟫
   obtain_dep ⟨t,ta⟩ := onto a (sub a ha)
   obtain_dep ⟨t,ht,minimal⟩ := entry_min_l hM ⟨t,(pre t).mpr ⟨(fn.bound_l ta).1,a,ha,ta⟩⟩
   obtain_dep ⟨htA,a,ha,ta⟩ := (pre t).mp ht
@@ -190,8 +177,7 @@ theorem bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mode
     (KP.exists_pair (ZF.modelsKP native)) hM.1 u p t₀).mp up)
     ((pre u.val).mpr ⟨hu,b,hb,eq ▸ ud⟩)
 
-theorem bg_quot_ext_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1) B T z)
-    (generic : Gset_d B.val T.val z.val X H) (code : Bg_quot_d hM source native B T z H A q C S) : Wc_ext_d (M := M) C S := by
+theoremₛ bg_quot_ext_l (order generic code) : Wc_ext_d (M := M) C S := by
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1
   let G : N.Domain → Prop := fun p => M.mem p.val H
   rcases code with ⟨inside,names,fn,onto,_,kernel,member⟩
@@ -212,8 +198,7 @@ theorem bg_quot_ext_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mod
     ((same d hd).trans (member u t₀ w y d b uw ty ud tb))
 
 /-- 坍塌图保留每个原名字的商类；实际嵌入覆盖其像对象的全部背景成员。 -/
-theorem bg_quot_collapse_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1) B T z)
-    (generic : Gset_d B.val T.val z.val X H) (code : Bg_quot_d hM source native B T z H A q C S) :
+theoremₛ bg_quot_collapse_l (order generic code) :
     let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1
     let G : N.Domain → Prop := fun p => M.mem p.val H
     let E := extension_l N native B T z G
@@ -274,7 +259,7 @@ variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include trans
 
-theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domain} {H : M.Domain}
+theoremₛ bg_extension_l {B T z} {H}
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) B T z)
     (generic : Gset_d B.val T.val z.val X H) :
     let N := smdl_structure_l I (R := R) source.1.2.1

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Names.Witness
 
 section _merged_0_Selection
@@ -21,7 +21,7 @@ set_predicate Row_pick_d / row_pick_m (α B R b t D N τ s p) in M :=
 
 
 /-- 商成员力迫直接给出稠密的旧条件决定分支。 -/
-theorem row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
+theoremₛ row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
     (h : Row_stage_d M α B R b) (hStep : Two_step_d M B R B b A T W C S)
     (k : Row_repr_d M α t C S D V)
     (hK : Row_quot_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B b D N K)
@@ -37,10 +37,9 @@ theorem row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
   exact_pack ⟨a, haq, s, r, c, v, hr, hrN, hc, hcsr, hrv, hac, he⟩
 
 /-- 后继坐标的混合保持在已经装配的名称库内，并在每个决定分支上取正确值。 -/
-theorem row_select_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
-    (h : Row_stage_d M α B R b) (hStep : Two_step_d M B R B b A T W C S)
-    (hPool : Name_pool_d M B A t W) (k : Row_repr_d M α t C S D V)
-    (hK : Row_quot_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B b D N K)
+theoremₛ row_select_l (hZF) {α B R b A T t W C S D V N K τ p}
+    (h hStep)
+    (hPool : Name_pool_d M B A t W) (k hK)
     (hτ : Name_d M B τ)
     (hm : Mem_force_d M B R B p τ K) : ∃ u,
     M.mem u W ∧ Mem_force_d M B R B p u A ∧
@@ -82,11 +81,9 @@ theorem row_select_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
       ((regular_mem_l h.order s A).1 c a hc hac hsA)⟩
 
 /-- 选出的名称解释为被商条件名称选中的旧条件的后继坐标。 -/
-theorem row_select_value_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p u}
-    (h : Row_stage_d M α B R b) (hStep : Two_step_d M B R B b A T W C S)
-    (k : Row_repr_d M α t C S D V)
-    (hK : Row_quot_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B b D N K)
-    (hτ : Name_d M B τ) (hm : Mem_force_d M B R B p τ K)
+theoremₛ row_select_value_l (hZF) {α B R b A T t W C S D V N K τ p u}
+    (h hStep k hK)
+    (hτ : Name_d M B τ) (hm)
     (hs : ∀ s a, Row_pick_d (M := M) α B R b t D N τ s a → Eq_force_d M B R B a u s)
     {U} (hU : Generic_d M B R B U) (hp : U p)
     {x y : (extension_l M hZF B R B U).Domain}
@@ -137,7 +134,7 @@ set_predicate Row_below_name_d / row_below_name_m (α B R b t D N T τ p s) in M
 
 
 /-- 对混合坐标的加强，在每个旧条件决定分支上也是加强。 -/
-theorem row_select_below_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p u s}
+theoremₛ row_select_below_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p u s}
     (h : Row_stage_d M α B R b) (hStep : Two_step_d M B R B b A T W C S)
     (k : Row_repr_d M α t C S D V) (hT : Name_d M B T) (hu : Name_d M B u) (hs : Name_d M B s)
     (hp : M.mem p B) (hle : Rel_force_d M B R B T p s u)
@@ -155,9 +152,8 @@ theorem row_select_below_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p 
   exact (force_rel_at_l M hZF.1 (ρ.push v) a (.bound 1) .newest (.bound 2)).mp hf
 
 /-- 旧条件已被决定且其前缀高于 p 时，商序比较恢复真正的整条条件加强。 -/
-theorem row_below_name_ground_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p s q r a u v}
-    (h : Row_stage_d M α B R b) (hStep : Two_step_d M B R B b A T W C S)
-    (k : Row_repr_d M α t C S D V) (hq : M.mem q D) (hp : M.mem p B)
+theoremₛ row_below_name_ground_l (hZF) {α B R b A T t W C S D V N τ p s q r a u v}
+    (h hStep k) (hq : M.mem q D) (hp)
     (hpq : Row_append_d M α t p s q) (hr : M.mem r D) (hrN : M.mem r N)
     (ha : M.mem a B) (har : Row_append_d M α t a u r) (hpa : Entry_d M p a R)
     (hv : Check_d M b r v) (he : Eq_force_d M B R B p τ v)

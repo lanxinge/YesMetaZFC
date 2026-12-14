@@ -19,8 +19,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem woodin_demand_continue_l
-    {ω δ e k d₀ q₀ l n τ U D w η Y c R r s₀ ψ S a b p β s a' b' k' p' χ : M.Domain}
+theoremₛ woodin_demand_continue_l
+    {ω δ e k d₀ q₀ l n τ U D w η Y c R r s₀ ψ S a b p β s a' b' k' p' χ}
     (hd : Woodin_d I δ) (hw : M.IsOmega ω) (empty : ∀ y, ¬ M.mem y e)
     (hτ : M.IsOrdinal τ) (hτχ : M.MemberSubset τ χ) (hχ : M.mem χ δ)
     (hY : V_d I η Y) (model : Smem_d I c Y R)
@@ -66,7 +66,7 @@ theorem woodin_demand_continue_l
   have twice : M.IsOrdinalAddition I l k' k' :=
     (ZF.ordinalAddition_successor_iff hZF I ok next).mpr ⟨q₀,eq ▸ hv,record.pending_end⟩
   -- 旧高度以前的每个值均为原树、两组旧标签或已指定 pending。
-  obtain ⟨r₁,cut⟩ := ZF.exists_restriction hZF I s₀ l
+  obtainₛ r₁, cut := ⟪s₀ ↾ l⟫ using I
   have fr₁ := cut.isSetFunctionFromTo fn (on.transitive l record.height_end.predecessor_mem)
   have small : M.IsSetFunctionFromTo I r₁ l Z := ⟨fr₁.1,fr₁.2.1,fun i hi => by
     obtain_dep ⟨y,_,iy⟩ := fr₁.2.2 i hi
@@ -80,7 +80,7 @@ theorem woodin_demand_continue_l
       · exact left y ((appendA y).mpr (Or.inr hp))⟩
   have fq₁ := fn0_of_function_l (ZF.modelsKP hZF) small
   have pending : Rd_entry_d q₀ p r₁ := (cut.2 q₀ p).mpr ⟨record.pending_end.predecessor_mem,record.pending⟩
-  obtain ⟨r₀,cut₀⟩ := ZF.exists_restriction hZF I r₁ q₀
+  obtainₛ r₀, cut₀ := ⟪r₁ ↾ q₀⟫ using I
   have fq₀ := fn0_of_function_l (ZF.modelsKP hZF)
     (cut₀.isSetFunctionFromTo small (ol.transitive q₀ record.pending_end.predecessor_mem))
   have same₀ i y (hi : M.mem i q₀) : Rd_entry_d i y s₀ ↔ Rd_entry_d i y r₀ := by
@@ -164,9 +164,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_counter_continue_l
-    {ω δ A e k d₀ q₀ l n θ U D w η Y c R r s₀ ψ S a b p β χ
-      U₁ U₂ x V F L G J B W O τ C h : M.Domain}
+theoremₛ td_counter_continue_l
+    {ω δ A e k d₀ q₀ l n θ U D w η Y c R r s₀ ψ S a b p β χ U₁ U₂ x V F L G J B W O τ C h}
     (hd : Woodin_d I δ) (hw : M.IsOmega ω) (empty : ∀ y, ¬ M.mem y e)
     (hθ : M.IsOrdinal θ) (hθχ : M.MemberSubset θ χ) (hχ : M.mem χ δ)
     (hY : V_d I η Y) (model : Smem_d I c Y R)
@@ -230,10 +229,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_generic_reply_l
-    {ω δ A e k d₀ q l m κ τ U D V W B C v w b₀ a₀ z₀ η Y c R r α
-      q₁ q₂ q₃ S a b ζ χ U₁ U₂ x V₀ F₀ L₀ G₀ J₀ B₀ W₀ O₀ σ₀ C₀ h : M.Domain}
-    {σ : Fin 7 → M.Domain}
+theoremₛ td_generic_reply_l
+    {ω δ A e k d₀ q l m κ τ U D V W B C v w b₀ a₀ z₀ η Y c R r α q₁ q₂ q₃ S a b ζ χ U₁ U₂ x V₀ F₀ L₀ G₀ J₀ B₀ W₀ O₀ σ₀ C₀ h}
+    {σ}
     (hd : Woodin_d I δ) (hw : M.IsOmega ω) (empty : ∀ y, ¬ M.mem y e)
     (prog : Ts_program_d hZF ω q b₀ σ a₀ z₀)
     (hY : V_d I η Y) (model : Smem_d I c Y R)

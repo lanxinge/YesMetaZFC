@@ -32,21 +32,21 @@ def extendContext {σ : Signature.{u, v, w}}
   List.map (Formula.weakenFree sort)
 
 /-- 规范新变量不能来自旧 free 上下文。 -/
-@[simp] theorem newest_not_strengthenable {σ : Signature.{u, v, w}}
+@[simp] theoremₛ newest_not_strengthenable {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol) :
     (newest (σ := σ) (free := free) sort).strengthenFreeTop? sort = none :=
   rfl
 
 /-- 旧公式进入 fresh 扩展后可由 strengthening 精确恢复。 -/
-@[simp] theorem strengthen_weakened_formula {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol)
+@[simp] theoremₛ strengthen_weakened_formula ..
+    {free} (sort)
     (formula : OpenFormula σ free) :
     (formula.weakenFree sort).strengthenFreeTop? sort = some formula :=
   Formula.strengthenFreeTop?_weakenFree sort formula
 
 /-- 整个旧上下文进入 fresh 扩展后可逐式恢复。 -/
-theorem strengthen_extended_context {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol)
+theoremₛ strengthen_extended_context ..
+    {free} (sort)
     (context : Context σ free) :
     (extendContext sort context).map
         (Formula.strengthenFreeTop? sort) =
@@ -101,12 +101,12 @@ def preservePersistent {σ : Signature.{u, v, w}}
               (fun entry => substitution (.there entry)) previous
 
 /-- 保留持久变量时，原上下文中的变量仍取给定项像。 -/
-@[simp] theorem preservePersistent_appendRight
-    {σ : Signature.{u, v, w}}
-    {source target : SortContext σ} (sort : σ.SortSymbol)
+@[simp] theoremₛ preservePersistent_appendRight
+    ..
+    {source target} (sort)
     (substitution : VariableSubstitution σ source []
       (persistentContext target sort))
-    {resultSort : σ.SortSymbol} (entry : Variable source resultSort) :
+    {resultSort} (entry : Variable source resultSort) :
     preservePersistent sort substitution (Variable.appendRight sort entry) =
       substitution entry := by
   induction entry with
@@ -116,11 +116,8 @@ def preservePersistent {σ : Signature.{u, v, w}}
       exact ih (substitution := fun entry => substitution (.there entry))
 
 /-- 保留持久变量时，源上下文末位变量映到目标末位变量。 -/
-@[simp] theorem preservePersistent_last
-    {σ : Signature.{u, v, w}}
-    {source target : SortContext σ} (sort : σ.SortSymbol)
-    (substitution : VariableSubstitution σ source []
-      (persistentContext target sort)) :
+@[simp] theoremₛ preservePersistent_last
+    .. (sort substitution) :
     preservePersistent sort substitution (Variable.last source sort) =
       persistent (σ := σ) (free := target) sort := by
   induction source with
@@ -165,7 +162,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
       | .there previous =>
           (instantiateLastBound rest replacement previous).weakenBound introduced
 
-@[simp] theorem instantiateLastBound_cons
+@[simp] theoremₛ instantiateLastBound_cons
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (introduced : σ.SortSymbol) (prefixContext : SortContext σ)
     {sort : σ.SortSymbol} (replacement : Term σ [] free sort) :
@@ -185,7 +182,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
 尾槽实例化在变量上只有两种结果：前缀变量保持原索引，唯一尾槽变为闭项在当前
 前缀下的规范嵌入。
 -/
-theorem instantiateLastBound_bvar
+theoremₛ instantiateLastBound_bvar
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (prefixContext : SortContext σ) {sort resultSort : σ.SortSymbol}
     (replacement : Term σ [] free sort)
@@ -236,7 +233,7 @@ def openLastBound {σ : Signature.{u, v, w}}
       | .there previous =>
           (openLastBound rest sort previous).weakenBound introduced
 
-@[simp] theorem openLastBound_single
+@[simp] theoremₛ openLastBound_single
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (introduced sort : σ.SortSymbol) :
@@ -256,7 +253,7 @@ def openLastBound {σ : Signature.{u, v, w}}
       | here => rfl
       | there impossible => exact nomatch impossible
 
-@[simp] theorem openLastBound_cons
+@[simp] theoremₛ openLastBound_cons
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (introduced : σ.SortSymbol)
@@ -313,7 +310,7 @@ def abstractFreeTopLast {σ : Signature.{u, v, w}}
   .map boundSubstitution freeSubstitution
 
 /-- 尾槽抽象穿过一个既有 binder，等于对抽象替换做一次 bound 提升。 -/
-@[simp] theorem abstractFreeTopLast_cons
+@[simp] theoremₛ abstractFreeTopLast_cons
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (introduced : σ.SortSymbol)
     (prefixContext : SortContext σ) (sort : σ.SortSymbol) :
@@ -344,7 +341,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
     Term σ prefixContext free resultSort :=
   term.substitute (Substitution.instantiateLastBound prefixContext replacement)
 
-@[simp] theorem instantiateLastBound_nil
+@[simp] theoremₛ instantiateLastBound_nil
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     {sort resultSort : σ.SortSymbol}
     (replacement : Term σ [] free sort)
@@ -397,7 +394,7 @@ def openBoundTop {σ : Signature.{u, v, w}}
       (VariableSubstitution.of_renaming (σ := σ)
       (VariableRenaming.weaken sort))
 
-theorem openBoundTop_eq_openBoundLast
+theoremₛ openBoundTop_eq_openBoundLast
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (sort : σ.SortSymbol)
@@ -421,7 +418,7 @@ theorem openBoundTop_eq_openBoundLast
   | here => rfl
   | there previous => exact nomatch previous
 
-@[simp] theorem openBoundLast_weakenBound
+@[simp] theoremₛ openBoundLast_weakenBound
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (introduced : σ.SortSymbol)
@@ -440,7 +437,7 @@ theorem openBoundTop_eq_openBoundLast
   · intro resultSort entry; rfl
 
 /-- 闭项先提升再打开，严格等于 free weakening。 -/
-@[simp] theorem openBoundTop_weakenBound
+@[simp] theoremₛ openBoundTop_weakenBound
     {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol)
     {resultSort : σ.SortSymbol}
@@ -472,7 +469,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
   arguments.substitute
     (Substitution.instantiateLastBound prefixContext replacement)
 
-@[simp] theorem instantiateLastBound_nil
+@[simp] theoremₛ instantiateLastBound_nil
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     {sort : σ.SortSymbol} (replacement : Term σ [] free sort)
     {sorts : List σ.SortSymbol}
@@ -489,7 +486,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
     | there previous => exact nomatch previous
 
 /-- bound 尾槽实例化与参数列排序索引的 transport 交换。 -/
-@[simp] theorem instantiateLastBound_cast
+@[simp] theoremₛ instantiateLastBound_cast
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (prefixContext : SortContext σ) {sort : σ.SortSymbol}
     (replacement : Term σ [] free sort)
@@ -516,7 +513,7 @@ def abstractFreeTopLast {σ : Signature.{u, v, w}}
     (Substitution.abstractFreeTopLast prefixContext sort)
 
 /-- 尾槽抽象与参数列排序索引的 transport 交换。 -/
-@[simp] theorem abstractFreeTopLast_cast
+@[simp] theoremₛ abstractFreeTopLast_cast
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (prefixContext : SortContext σ) (sort : σ.SortSymbol)
     {sourceSorts targetSorts : List σ.SortSymbol}
@@ -542,7 +539,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
     Formula σ prefixContext free :=
   body.substitute (Substitution.instantiateLastBound prefixContext replacement)
 
-@[simp] theorem instantiateLastBound_nil
+@[simp] theoremₛ instantiateLastBound_nil
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     {sort : σ.SortSymbol} (replacement : Term σ [] free sort)
     (body : Formula σ [sort] free) :
@@ -556,7 +553,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
     | here => rfl
     | there previous => exact nomatch previous
 
-@[simp] theorem instantiateLastBound_forallE
+@[simp] theoremₛ instantiateLastBound_forallE
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (prefixContext : SortContext σ) {sort : σ.SortSymbol}
     (replacement : Term σ [] free sort) (quantified : σ.SortSymbol)
@@ -572,7 +569,7 @@ def instantiateLastBound {σ : Signature.{u, v, w}}
   · intro resultSort entry; cases entry <;> rfl
   · intro resultSort entry; rfl
 
-@[simp] theorem instantiateLastBound_existsE
+@[simp] theoremₛ instantiateLastBound_existsE
     {σ : Signature.{u, v, w}} {free : SortContext σ}
     (prefixContext : SortContext σ) {sort : σ.SortSymbol}
     (replacement : Term σ [] free sort) (quantified : σ.SortSymbol)
@@ -599,7 +596,7 @@ def abstractFreeTopLast {σ : Signature.{u, v, w}}
   body.substitute (Substitution.abstractFreeTopLast prefixContext sort)
 
 /-- 根部没有局部 binder 时，尾槽抽象就是公共顶部抽象。 -/
-@[simp] theorem abstractFreeTopLast_nil
+@[simp] theoremₛ abstractFreeTopLast_nil
     {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol)
     (body : Formula σ [] (sort :: free)) :
@@ -629,7 +626,7 @@ def weakenBoundUnderTop
 /--
 量词下插入的外层 bound 槽被实例化后严格消去；公式树只经一次复合替换。
 -/
-@[simp] theorem substituteMapped_liftBound_instantiateTop_weakenBoundUnderTop
+@[simp] theoremₛ substituteMapped_liftBound_instantiateTop_weakenBoundUnderTop
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ}
     {top introduced : σ.SortSymbol}
@@ -647,7 +644,7 @@ def weakenBoundUnderTop
   · intro resultSort entry; rfl
 
 /-- bound 顶部实例化与 free weakening 在公式层严格交换。 -/
-@[simp] theorem instantiateTop_weakenFree
+@[simp] theoremₛ instantiateTop_weakenFree
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ}
     {sort introduced : σ.SortSymbol}
@@ -694,7 +691,7 @@ def openBoundTop {σ : Signature.{u, v, w}}
       (VariableRenaming.weaken sort))
 
 /-- 规范打开等于先嵌入 fresh 上下文，再以最新变量实例化。 -/
-theorem openBoundTop_eq_instantiateTop_weakenFree
+theoremₛ openBoundTop_eq_instantiateTop_weakenFree
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (sort : σ.SortSymbol)
@@ -718,7 +715,7 @@ theorem openBoundTop_eq_instantiateTop_weakenFree
   rw [Formula.substituteMapped_comp]
   congr
 
-theorem openBoundTop_eq_openBoundLast
+theoremₛ openBoundTop_eq_openBoundLast
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (sort : σ.SortSymbol)
@@ -741,7 +738,7 @@ theorem openBoundTop_eq_openBoundLast
   | here => rfl
   | there previous => exact nomatch previous
 
-@[simp] theorem openBoundLast_existsE
+@[simp] theoremₛ openBoundLast_existsE
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (prefixContext : SortContext σ)
@@ -770,7 +767,7 @@ theorem openBoundTop_eq_openBoundLast
   · intro resultSort entry; rfl
 
 /-- 规范打开后的顶部 free 变量重新抽象时严格恢复原量词体。 -/
-@[simp] theorem abstractFreeTop_openBoundTop
+@[simp] theoremₛ abstractFreeTop_openBoundTop
     {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol)
     (body : Formula σ [sort] free) :
@@ -786,7 +783,7 @@ theorem openBoundTop_eq_openBoundLast
   · intro resultSort entry; rfl
 
 /-- 规范打开后重新全称封闭，严格恢复原全称式。 -/
-@[simp] theorem forallFreeTop_openBoundTop
+@[simp] theoremₛ forallFreeTop_openBoundTop
     {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol)
     (body : Formula σ [sort] free) :
@@ -795,7 +792,7 @@ theorem openBoundTop_eq_openBoundLast
   exact congrArg (Formula.forallE sort) (Formula.abstractFreeTop_openBoundTop sort body)
 
 /-- 规范打开后重新存在封闭，严格恢复原存在式。 -/
-@[simp] theorem existsFreeTop_openBoundTop
+@[simp] theoremₛ existsFreeTop_openBoundTop
     {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol)
     (body : Formula σ [sort] free) :

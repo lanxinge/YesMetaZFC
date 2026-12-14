@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Cumulative
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Levy
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 累积层级的全称递归证书
 
@@ -17,7 +17,7 @@ variable {M : Structure.{u}}
 set_predicate Vc_step_d / vc_step_m (a B F W t) in M :=
   ⟪t ∈ W ↔ ∃ b ∈ a,  ∃ Y ∈ B, rd_entry0_sat_l(b, Y, F) ∧ t ⊆ Y⟫
 
-theorem vc_step_delta_l {d} (a B F W t : Term d) : Formula.IsDelta0 (vc_step_m a B F W t) :=
+theoremₛ vc_step_delta_l {d} (a B F W t : Term d) : Formula.IsDelta0 (vc_step_m a B F W t) :=
   .iff (.mem _ _) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
 
 section
@@ -29,11 +29,11 @@ set_predicate Vc_d / vc_matrix_m (a X B F t) in M using hKP, hKP.1 :=
 
 end
 
-theorem vc_matrix_delta_l {d} (a X B F t : Term d) : Formula.IsDelta0 (vc_matrix_m a X B F t) :=
+theoremₛ vc_matrix_delta_l {d} (a X B F t : Term d) : Formula.IsDelta0 (vc_matrix_m a X B F t) :=
   .conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..) (.conj
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (vc_step_delta_l ..)))) (vc_step_delta_l ..)))
 
-theorem vc_sound_l (hKP : M.Models KP) {a X B F : M.Domain} (h : ∀ t, Vc_d a X B F t) :
+theoremₛ vc_sound_l (hKP : M.Models KP) {a X B F} (h : ∀ t, Vc_d a X B F t) :
     V_d (kp_pair_l hKP) a X := by
   have hf := fn0_function_l hKP (h X).2.1
   refine ⟨F, ⟨⟨(h X).1, hf.1, hf.2.1⟩, ?_⟩, ?_⟩
@@ -48,7 +48,7 @@ theorem vc_sound_l (hKP : M.Models KP) {a X B F : M.Domain} (h : ∀ t, Vc_d a X
     exact ((h t).2.2.2).trans ⟨fun ⟨b, _, Y, _, hy, ht⟩ => ⟨b, Y, hy, ht⟩,
       fun ⟨b, Y, hy, ht⟩ => ⟨b, hf.input_mem_of_pairMember hy, Y, hf.output_mem_of_pairMember hy, hy, ht⟩⟩
 
-theorem vc_complete_l (hKP : M.Models KP) {a X : M.Domain} (h : V_d (kp_pair_l hKP) a X) :
+theoremₛ vc_complete_l (hKP) {a X} (h : V_d (kp_pair_l hKP) a X) :
     ∃ B F, ∀ t, Vc_d a X B F t := by
   obtain_dep ⟨F, hf, hx⟩ := h
   obtain_dep ⟨B, hB⟩ := rd_fun_exists_l hKP .range F F F
@@ -73,10 +73,10 @@ set_predicate v_sigma_native_d / v_sigma_m (a X) in M using hKP satisfies v_sigm
 
 end
 
-theorem v_sigma_complexity_l {d} (a X : Term d) : (v_sigma_m a X).IsSigma2 :=
+theoremₛ v_sigma_complexity_l .. (a X) : (v_sigma_m a X).IsSigma2 :=
   .existsE (.existsE (.lift (.forallE (.lift (.base (vc_matrix_delta_l ..))))))
 
-theorem v_sigma_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (a X : Term d) :
+theoremₛ v_sigma_sat_l (hKP) .. (ρ : Env M d) (a X) :
     Formula.satisfies ρ (v_sigma_m a X) ↔ V_d (kp_pair_l hKP) (a.eval ρ) (X.eval ρ) := by
   simp only [v_sigma_m, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
     vc_matrix_sat_l hKP, Definitional.Term.eval_weaken]

@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.common_rank_l {Ω c X R z Q G b f : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ag_branch_d.common_rank_l {Ω c X R z Q G b f : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A V : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -66,13 +66,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem _root_.YesMetaZFC.SetTheory.Internal.Smap_d.old_product_l
-    {Ω c X R d Y S j κ H : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.old_product_l
+    {Ω c X R d Y S j κ H} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (target : Smem_d I d Y S) (trans' : M.TransitiveSet Y) (map : Smap_d I Ω c d X Y j)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (native' : (smdl_structure_l I (R := S) target.1.2.1).Models ZF)
-    {ω V A₀ P T W σ : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {ω V A₀ P T W σ}
     (rx : Vr_d X κ V.val) (hV : M.mem V.val Y) (ry : Vr_d Y κ V.val)
     (fixedκ : Rd_entry_d κ κ j) (points : ∀ x, M.mem x V.val → Rd_entry_d x x j)
     (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω)

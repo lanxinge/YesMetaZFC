@@ -47,9 +47,9 @@ noncomputable def standard_sequence_pair_member_condition {free : SetContext} (s
 
 namespace FiniteSequenceSemantics
 
-private theorem empty_member_iff_falsum
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+private theoremₛ empty_member_iff_falsum
+    {T} (S : FiniteSequenceGraphSupport T)
+    {free} {Γ}
     (member : SetOpenTerm free) :
     Γ ⊢ₘ[T] (member ∈ₘ (∅ₘ : SetOpenTerm free)) ↔ₘ
       (.falsum : SetOpenFormula free) := by
@@ -63,9 +63,9 @@ private theorem empty_member_iff_falsum
   · exact FirstOrder.Derives.falsum_elim
       (FirstOrder.Derives.assumption List.mem_cons_self)
 
-private theorem binary_union_member_iff_of_support
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+private theoremₛ binary_union_member_iff_of_support
+    .. (S)
+    {free} {Γ}
     (left right member : SetOpenTerm free) :
     Γ ⊢ₘ[T] (member ∈ₘ (left ∪ₘ right)) ↔ₘ
       ((member ∈ₘ left) ∨ₘ (member ∈ₘ right)) := by
@@ -76,9 +76,9 @@ private theorem binary_union_member_iff_of_support
       (binary_union_term_spec_derives (Γ := Γ) left right)
   balance [binary_union_spec_membership_iff]
 
-private theorem singleton_member_iff_of_support
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+private theoremₛ singleton_member_iff_of_support
+    .. (S)
+    {free} {Γ}
     (element member : SetOpenTerm free) :
     Γ ⊢ₘ[T] (member ∈ₘ {element}ₘ) ↔ₘ (member ≐ₘ element) := by
   have hSpec : Γ ⊢ₘ[T]
@@ -90,9 +90,9 @@ private theorem singleton_member_iff_of_support
       (singleton_term_spec_derives (Γ := Γ) element)
   balance [singleton_spec_membership_iff]
 
-private theorem ordered_pair_eq_iff_coordinates_of_support
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+private theoremₛ ordered_pair_eq_iff_coordinates_of_support
+    .. (S)
+    {free} {Γ}
     (left₁ right₁ left₂ right₂ : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       (⟨left₁, right₁⟩ₘ ≐ₘ ⟨left₂, right₂⟩ₘ) ↔ₘ
@@ -102,11 +102,11 @@ private theorem ordered_pair_eq_iff_coordinates_of_support
     (ordered_pair_term_eq_iff_coordinates
       (Γ := Γ) left₁ right₁ left₂ right₂)
 
-private theorem pair_condition_index_ne
-    {T : SetTheory} (A : ArithmeticSupport T)
-    {free : SetContext}
+private theoremₛ pair_condition_index_ne
+    {T} (A : ArithmeticSupport T)
+    {free}
     (start previous : Nat) (hPrevious : previous < start)
-    {elements : List (SetOpenTerm free)}
+    {elements}
     (index value : SetOpenTerm free) :
     ([] : Context signature free) ⊢ₘ[T]
       standard_sequence_pair_member_condition
@@ -196,7 +196,7 @@ private theorem pair_condition_index_ne
                   start (head :: tail) index value]))
             (FirstOrder.Derives.assumption List.mem_cons_self)
 
-private theorem disj_conj_imp
+private theoremₛ disj_conj_imp
     {T : SetTheory} {free : SetContext}
     {left₁ left₂ right₁ right₂ conclusion : SetOpenFormula free}
     (h₁₁ : ([] : Context signature free) ⊢ₘ[T]
@@ -212,10 +212,10 @@ private theorem disj_conj_imp
 
   derive_prop
 
-private theorem pair_condition_unique
-    {T : SetTheory} (A : ArithmeticSupport T)
-    {free : SetContext}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+private theoremₛ pair_condition_unique
+    .. (A)
+    {free}
+    (start) {elements}
     (index first second : SetOpenTerm free) :
     ([] : Context signature free) ⊢ₘ[T]
       (standard_sequence_pair_member_condition
@@ -303,10 +303,10 @@ private theorem pair_condition_unique
       simpa [headFirst, headSecond, tailFirst, tailSecond,
         standard_sequence_pair_member_condition] using hCombined
 
-private theorem ordered_pair_of_equality
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (member left right : SetOpenTerm free)
+private theoremₛ ordered_pair_of_equality
+    .. (S)
+    {free} {Γ}
+    (member left right)
     (hEquality : Γ ⊢ₘ[T] member ≐ₘ ⟨left, right⟩ₘ) :
     Γ ⊢ₘ[T] is_ordered_pair_formula member := by
   have hDefinition : Γ ⊢ₘ[T]
@@ -318,11 +318,11 @@ private theorem ordered_pair_of_equality
         (Γ := Γ) member)
   balance [FirstOrder.Derives.iff_elim_right, is_ordered_pair_condition_intro]
 
-private theorem standard_sequence_member_condition_is_ordered_pair
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext}
-    (start : Nat) {elements : List (SetOpenTerm free)}
-    (member : SetOpenTerm free) :
+private theoremₛ standard_sequence_member_condition_is_ordered_pair
+    .. (S)
+    {free}
+    (start) {elements}
+    (member) :
     ([] : Context signature free) ⊢ₘ[T]
       standard_sequence_member_condition start elements member ⟶ₘ
         is_ordered_pair_formula member := by
@@ -359,7 +359,7 @@ end FiniteSequenceSemantics
 
 /-! ## 成员反演 -/
 
-theorem standard_sequence_from_member_iff
+theoremₛ standard_sequence_from_member_iff
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {free : SetContext} {Γ : Context signature free}
     (start : Nat) {elements : List (SetOpenTerm free)}
@@ -397,10 +397,10 @@ theorem standard_sequence_from_member_iff
 
 /-! ## 关系性 -/
 
-theorem standard_sequence_from_is_relation
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (start : Nat) (elements : List (SetOpenTerm free)) :
+theoremₛ standard_sequence_from_is_relation
+    .. (S)
+    {free} {Γ}
+    (start) (elements : List (SetOpenTerm free)) :
     Γ ⊢ₘ[T] is_relation_formula (standard_sequence_from start elements) := by
   apply is_relation_intro
     (hRelationTheory := fun hSentence =>
@@ -450,10 +450,10 @@ theorem standard_sequence_from_is_relation
 
 /-! ## 坐标反演 -/
 
-theorem standard_sequence_from_pair_member_iff
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ standard_sequence_from_pair_member_iff
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     (index value : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       (⟨index, value⟩ₘ ∈ₘ standard_sequence_from start elements) ↔ₘ
@@ -500,11 +500,11 @@ theorem standard_sequence_from_pair_member_iff
         standard_sequence_pair_member_condition, pair, singleton,
         tailSequence, member] using hStep
 
-private theorem standard_sequence_from_pair_member_unique
+private theoremₛ standard_sequence_from_pair_member_unique
     {T : SetTheory} (A : ArithmeticSupport T)
-    (S : FiniteSequenceGraphSupport T)
+    (S)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     (index first second : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       ((⟨index, first⟩ₘ ∈ₘ standard_sequence_from start elements) ∧ₘ
@@ -544,10 +544,10 @@ private theorem standard_sequence_from_pair_member_unique
   balance [FirstOrder.Derives.imp_elim, hUnique'.context_weaken_cons, FirstOrder.Derives.conj_intro,
     FirstOrder.Derives.iff_elim_left, hSecond.context_weaken_cons]
 
-theorem standard_sequence_from_is_function
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (start : Nat) (elements : List (SetOpenTerm free)) :
+theoremₛ standard_sequence_from_is_function
+    .. (S)
+    {free} {Γ}
+    (start elements) :
     Γ ⊢ₘ[T] is_function_formula (standard_sequence_from start elements) := by
   have hRelation := standard_sequence_from_is_relation
     (Γ := Γ) S start elements
@@ -599,10 +599,10 @@ theorem standard_sequence_from_is_function
 /-! ## 列表取值 -/
 
 /-- 列表取出的元素在规范有限图中位于对应坐标。 -/
-theorem standard_sequence_from_getElem?_graph_mem
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ standard_sequence_from_getElem?_graph_mem
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     {index : Nat} {element : SetOpenTerm free}
     (hGet : elements[index]? = some element) :
     Γ ⊢ₘ[T]

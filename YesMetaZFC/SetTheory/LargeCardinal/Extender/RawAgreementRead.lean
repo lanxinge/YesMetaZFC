@@ -17,7 +17,7 @@ variable (I : kpair_convention_l.Interpretation M) (ext : Extensional M)
 include ext
 
 /-- 有限闭包涵盖背景的所有内部有限长度，无须整个源满足 KP。 -/
-theorem er_space_mem_l {ω c X R κ n D : M.Domain}
+theoremₛ er_space_mem_l {ω c X R κ n D}
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (hκ : M.mem κ X) (hn : M.mem n ω) :
     Er_space_d I X R κ n D ↔ M.mem D X ∧ Ep_space_d κ n D := by
   have hnx := fs.transitive ω fs.omega_mem n hn
@@ -48,7 +48,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两个真实传递源的共同对象直接构成完整前驱图及全部有限幂子集对应。 -/
-theorem Ea_agree_d.raw_l {ω c X R d Y S κ : M.Domain}
+theoremₛ Ea_agree_d.raw_l {ω c X R d Y S κ}
     (agree : Ea_agree_d ω κ X Y) (fs : Fs_read_d ω X) (hω : M.TransitiveSet ω)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (hy : M.TransitiveSet Y)
     (hκ : M.mem κ X) (hκ' : M.mem κ Y) :
@@ -57,7 +57,7 @@ theorem Ea_agree_d.raw_l {ω c X R d Y S κ : M.Domain}
       (∀ x, M.mem x Γ ↔ M.mem x X ∧ M.mem x Y) ∧
       ∀ x y, Rd_entry_d x y k ↔ M.mem x Γ ∧ x = y := by
   obtain_dep ⟨z, numbers, zs⟩ := rr_layer_mem_l I hZF mx fs.transitive fs.omega_mem hω
-  obtain ⟨Γ, gs⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) X Y
+  obtainₛ Γ, gs := ⟪z ∈ X | z ∈ Y⟫
   obtain_dep ⟨k, fk, ks⟩ := fn0_identity_l (ZF.modelsKP hZF) Γ
   have inj : M.IsSetInjectionFromTo I k Γ Y :=
     ⟨fn0_function_l (ZF.modelsKP hZF) (fk.mono_target_l (fun x hx => ((gs x).mp hx).2)),
@@ -100,7 +100,7 @@ variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 /-- 实际商分量沿共同恒等图展开后，保留原代表族、原测度和原结构码。 -/
-theorem Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k : M.Domain}
+theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (hy : M.TransitiveSet Y) (algebra : Sc_algebra_d Y)
     (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X)
@@ -192,7 +192,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_agree_d.identity_l {ω c X R d Y S κ z Γ k : M.Domain}
+theoremₛ Er_agree_d.identity_l {ω c X R d Y S κ z Γ k}
     (a : Er_agree_d I ω X R κ z Γ Y S k) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) : ∀ x y, Rd_entry_d x y k → x = y := by
   let ρ : Env M 2 := ⟨Fin.cases Γ (fun _ => k),fun _ => Γ⟩
@@ -225,9 +225,9 @@ theorem Er_agree_d.identity_l {ω c X R d Y S κ z Γ k : M.Domain}
       exact (sat u).mp (ih u ux) (a.injection.1.input_mem_of_pairMember uv) v uv ▸ ux) x
   exact fun x y hxy => (sat x).mp (all x) (a.injection.1.input_mem_of_pairMember hxy) y hxy
 
-theorem Er_agree_d.mem_l {ω c X R d Y S κ z Γ k : M.Domain}
-    (a : Er_agree_d I ω X R κ z Γ Y S k) (fs : Fs_read_d ω X)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (yt : M.TransitiveSet Y)
+theoremₛ Er_agree_d.mem_l ..
+    (a) (fs : Fs_read_d ω X)
+    (mx my yt)
     (zs : ∀ n m, Rd_entry_d n m z ↔ M.mem n ω ∧ n = m) : Ea_agree_d ω κ X Y := by
   have identity := a.identity_l hZF mx my fs.transitive yt
   have hκ := a.domain κ a.critical

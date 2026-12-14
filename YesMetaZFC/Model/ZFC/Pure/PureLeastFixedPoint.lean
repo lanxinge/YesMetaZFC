@@ -39,7 +39,7 @@ noncomputable def member (body : Formula ℒ [] (setSort :: setSort :: parameter
 noncomputable def graph (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Formula ℒ [] (setSort :: parameters) := PureFunctionDefinitions.comprehension (member body)
 
-theorem closed_correct (body : Formula ℒ [] (setSort :: setSort :: parameters))
+theoremₛ closed_correct (body : Formula ℒ [] (setSort :: setSort :: parameters))
     (args : Values ℳ.Carrier parameters) (state : Carrier ℳ) :
     (closed body).satisfies (templateEnv (.cons state args)) ↔ Closed body args state := by
   simp only [closed,Formula.satisfies_forallFreeTop,Formula.satisfies]
@@ -52,8 +52,7 @@ theorem closed_correct (body : Formula ℒ [] (setSort :: setSort :: parameters)
   rw [hEnv]
   rfl
 
-theorem member_correct (body : Formula ℒ [] (setSort :: setSort :: parameters))
-    (args : Values ℳ.Carrier parameters) (element : Carrier ℳ) :
+theoremₛ member_correct (body args) (element : Carrier ℳ) :
     (member body).satisfies (templateEnv (.cons element args)) ↔
       ∀ state, Closed body args state → membership ℳ element state := by
   simp only [member,Formula.satisfies_forallFreeTop,Formula.satisfies]
@@ -69,8 +68,8 @@ theorem member_correct (body : Formula ℒ [] (setSort :: setSort :: parameters)
   rw [hEnv] at hRename
   exact imp_congr (hRename.trans (closed_correct body args state)) Iff.rfl
 
-theorem functional (hℳ : Theory.Models ℳ theory)
-    (body : Formula ℒ [] (setSort :: setSort :: parameters)) (args : Values ℳ.Carrier parameters)
+theoremₛ functional (hℳ : Theory.Models ℳ theory)
+    (body args)
     (ambient : Carrier ℳ) (hBound : ∀ state element, Holds body args state element → membership ℳ element ambient) :
     ∃ output, (graph body).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph body).satisfies (templateEnv (.cons other args)) → other = output := by
@@ -79,9 +78,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
   exact (member_correct body args element).mp hElement ambient (hBound ambient)
 
 /-- 最小闭合集合满足一步生成方程，且包含于每一个闭合集合。 -/
-theorem fixed (hℳ : Theory.Models ℳ theory)
-    (body : Formula ℒ [] (setSort :: setSort :: parameters)) (args : Values ℳ.Carrier parameters)
-    (ambient : Carrier ℳ) (hBound : ∀ state element, Holds body args state element → membership ℳ element ambient)
+theoremₛ fixed (hℳ body args ambient hBound)
     (hMono : ∀ first second, (∀ element, membership ℳ element first → membership ℳ element second) →
       ∀ element, Holds body args first element → Holds body args second element)
     {output : Carrier ℳ} (hOutput : (graph body).satisfies (templateEnv (.cons output args))) :

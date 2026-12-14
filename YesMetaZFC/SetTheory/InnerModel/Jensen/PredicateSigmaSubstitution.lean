@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
 
-private theorem pr_bind_comp_l {a n m l : Nat} (p : Formula a n) (s : Fin n → Term m) (t : Fin m → Term l) :
+private theoremₛ pr_bind_comp_l {a n m l} (p : Formula a n) (s : Fin n → Term m) (t : Fin m → Term l) :
     (p.bind s).bind t = p.bind (fun j => (s j).bind t) := by
   induction p generalizing m l with
   | falsum | truth => rfl
@@ -39,17 +39,17 @@ private theorem pr_bind_comp_l {a n m l : Nat} (p : Formula a n) (s : Fin n → 
       cases s i <;> rfl
     rw [eq]
 
-private theorem pr_source_bind_l {a n m : Nat} (p : Formula a n) (s : Fin n → Term m) :
+private theoremₛ pr_source_bind_l .. (p s) :
     source_core_l (p.bind s) = (source_core_l p).bind s := by
   induction p generalizing m <;> simp only [source_core_l,Definitional.Formula.bind, *]
   case atom r h v => simp only [pr_bind_comp_l,Definitional.TermVector.get_bind]
 
-private theorem pr_trace_bind_l {n m : Nat} (p : Formula 0 n) (s : Fin n → Term m) :
+private theoremₛ pr_trace_bind_l .. (p : Formula 0 n) (s) :
     spred_core_l (p.bind s) = (spred_core_l p).bind s := by
   induction p generalizing m <;> simp only [spred_core_l,Definitional.Formula.bind, *]
   case atom r h v => have h : (0 : Nat) < 0 := h; omega
 
-theorem Pr_delta_d.bind_l {n m} {φ : Formula 1 n} (h : Pr_delta_d φ) (s : Fin n → Term m) :
+theoremₛ Pr_delta_d.bind_l .. {φ} (h : Pr_delta_d φ) (s) :
     Pr_delta_d (φ.bind s) := by
   induction h generalizing m with
   | pure h => rw [pr_base_m,← pr_trace_bind_l,← pr_source_bind_l]; exact .pure (h.bind_l s)
@@ -69,13 +69,13 @@ theorem Pr_delta_d.bind_l {n m} {φ : Formula 1 n} (h : Pr_delta_d φ) (s : Fin 
     simpa only [pr_some_m,pr_mem_m,Definitional.Formula.bind,e] using!
       (Pr_delta_d.some (x.bind s) (ih (Term.liftSubstitution s)))
 
-theorem Pr_sigma1_d.bind_l {n m} {φ : Formula 1 n} (h : Pr_sigma1_d φ) (s : Fin n → Term m) :
+theoremₛ Pr_sigma1_d.bind_l .. {φ} (h : Pr_sigma1_d φ) (s) :
     Pr_sigma1_d (φ.bind s) := by
   induction h generalizing m with
   | bounded h => exact .bounded (h.bind_l s)
   | existsE h ih => exact .existsE (ih (Term.liftSubstitution s))
 
-theorem Pr_delta_d.rb_conj_l {n d} {φ : Fin n → Formula 1 d} (h : ∀ i, Pr_delta_d (φ i)) : Pr_delta_d (rb_conj_m φ) := by
+theoremₛ Pr_delta_d.rb_conj_l {n d} {φ : Fin n → Formula 1 d} (h : ∀ i, Pr_delta_d (φ i)) : Pr_delta_d (rb_conj_m φ) := by
   induction n with
   | zero =>
     simpa only [rb_conj_m,pr_base_m,source_core_l,spred_core_l] using
@@ -83,7 +83,7 @@ theorem Pr_delta_d.rb_conj_l {n d} {φ : Fin n → Formula 1 d} (h : ∀ i, Pr_d
   | succ n ih => exact .conj (h 0) (ih (fun i => h i.succ))
 
 /-- 有界前提移入存在前缀后，保持和原合取同样的真值。 -/
-theorem pr_s1_guard_l {n} {a φ : Formula 1 n} (ha : Pr_delta_d a) (ca : a.FreeClosed)
+theoremₛ pr_s1_guard_l {n} {a φ} (ha : Pr_delta_d a) (ca : a.FreeClosed)
     (hf : Pr_sigma1_d φ) (cf : φ.FreeClosed) : ∃ ψ : Formula 1 n, Pr_sigma1_d ψ ∧ ψ.FreeClosed ∧
       ∀ {N : Structure.{u}} (ρ : Env N n), Formula.satisfies ρ ψ ↔ Formula.satisfies ρ a ∧ Formula.satisfies ρ φ := by
   induction hf with

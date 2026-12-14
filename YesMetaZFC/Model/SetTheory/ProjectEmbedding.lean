@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {N : Structure.{v}}
 noncomputable def Pe_d (j : M.Domain → N.Domain) : Prop := ∀ {n} (φ : Formula 1 n), φ.FreeClosed →
   ∀ ρ : Env M n, Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ
 
-theorem Pe_d.injective_l {j : M.Domain → N.Domain} (hM : Extensional M) (hN : Extensional N)
+theoremₛ Pe_d.injective_l {j : M.Domain → N.Domain} (hM : Extensional M) (hN : Extensional N)
     (hj : Pe_d j) : Function.Injective j := by
   intro x y eq
   let ρ : Env M 2 := ⟨Fin.cases y (fun _ => x), fun _ => x⟩
@@ -26,8 +26,8 @@ theorem Pe_d.injective_l {j : M.Domain → N.Domain} (hM : Extensional M) (hN : 
 namespace Definitional.Project.FirstOrderSemantics
 open Logic.FirstOrder
 
-theorem embedding_formula_l (j : Str_emb (model_l M) (model_l N)) (hj : j.Elementary_m)
-    (hM : Extensional M) (hN : Extensional N) {n} (φ : Project.Formula 1 n)
+theoremₛ embedding_formula_l (j : Str_emb (model_l M) (model_l N)) (hj : j.Elementary_m)
+    (hM hN) {n} (φ : Project.Formula 1 n)
     (hc : φ.FreeClosed) (ρ : SetTheory.Env M n) :
     Project.Formula.satisfies ρ φ ↔ Project.Formula.satisfies
       ⟨fun i => j.map .set (ρ.bound i), fun i => j.map .set (ρ.free i)⟩ φ := by

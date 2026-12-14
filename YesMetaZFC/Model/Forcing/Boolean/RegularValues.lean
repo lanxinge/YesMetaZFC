@@ -11,8 +11,8 @@ variable {B R z K S e : M.Domain} (O : Cond_order_d M B R z)
   (order : ∀ U V, Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V)
 include O family order
 
-theorem ropen_neg_values_l (algebra : BooleanZF.Boolean_d I K S e)
-    (empty : ∀ p, ¬ M.mem p e) {A V : M.Domain} (hA : M.mem A K)
+theoremₛ ropen_neg_values_l (algebra : BooleanZF.Boolean_d I K S e)
+    (empty : ∀ p, ¬ M.mem p e) {A V} (hA : M.mem A K)
     (neg : BooleanZF.Imp_d I K S A e V) :
     ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Neg_d M B R z (fun q => M.mem q A) p := by
   obtain_dep ⟨W,regular,values⟩ := ropen_imp_l hZF O ((family A).mp hA) ((family e).mp algebra.bot_mem)
@@ -41,10 +41,10 @@ theorem ropen_neg_values_l (algebra : BooleanZF.Boolean_d I K S e)
   exact (values p).trans (and_congr_right fun _ => and_congr_right fun _ =>
     ⟨fun h q hq ha => empty q (h q hq ha),fun h q hq ha => (h q hq ha).elim⟩)
 
-theorem ropen_sup_values_l (algebra : BooleanZF.Order_d I K S) {D V : M.Domain} (sub : M.MemberSubset D K)
+theoremₛ ropen_sup_values_l (algebra : BooleanZF.Order_d I K S) {D V} (sub : M.MemberSubset D K)
     (sup : BooleanZF.Bsup_d I K S D V) : ∃ U, M.IsUnionOf U D ∧
       ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Dense_d M B R z (fun q => M.mem q U) p := by
-  obtain_dep ⟨U,union⟩ := KP.exists_union (ZF.modelsKP hZF) D
+  obtainₛ U, union := ⟪⋃D⟫
   obtain_dep ⟨W,regular,values⟩ := ropen_closure_l hZF O U
   have hw := (family W).mpr regular
   have lower : Lower_d M B R z (fun q => M.mem q U) := by
@@ -73,8 +73,8 @@ theorem ropen_sup_values_l (algebra : BooleanZF.Order_d I K S) {D V : M.Domain} 
 variable {G : M.Domain → Prop} (generic : Generic_d M B R z G)
 include generic
 
-theorem ropen_hit_neg_l (algebra : BooleanZF.Boolean_d I K S e)
-    (empty : ∀ p, ¬ M.mem p e) {A V : M.Domain} (hA : M.mem A K) (neg : BooleanZF.Imp_d I K S A e V) :
+theoremₛ ropen_hit_neg_l (algebra : BooleanZF.Boolean_d I K S e)
+    (empty) .. (hA neg) :
     (∃ p, G p ∧ M.mem p V) ↔ ¬ ∃ p, G p ∧ M.mem p A := by
   have values := ropen_neg_values_l hZF O family order algebra empty hA neg
   let φ : UnarySchema 1 := { code := .mem 0 1 }
@@ -83,8 +83,8 @@ theorem ropen_hit_neg_l (algebra : BooleanZF.Boolean_d I K S e)
   exact exists_congr fun p => and_congr_right fun hp => (values p).trans
     ⟨fun h => h.2.2,fun h => ⟨(generic.proper p hp).1,(generic.proper p hp).2,h⟩⟩
 
-theorem ropen_hit_sup_l (algebra : BooleanZF.Order_d I K S)
-    {D V : M.Domain} (sub : M.MemberSubset D K) (sup : BooleanZF.Bsup_d I K S D V) :
+theoremₛ ropen_hit_sup_l (algebra : BooleanZF.Order_d I K S)
+    .. (sub sup) :
     (∃ p, G p ∧ M.mem p V) ↔ ∃ A, M.mem A D ∧ ∃ p, G p ∧ M.mem p A := by
   obtain_dep ⟨U,union,values⟩ := ropen_sup_values_l hZF O family order algebra sub sup
   constructor

@@ -20,7 +20,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_system_d.elementary_l {ω α T Q G B L A p H R : M.Domain}
+theoremₛ It_system_d.elementary_l {ω α T Q G B L A p H R}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (s : It_system_d B L Q G A p H R)
     (inside : M.MemberSubset B α)
     (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
@@ -52,8 +52,8 @@ theorem It_system_d.elementary_l {ω α T Q G B L A p H R : M.Domain}
     exact (ws a b).mpr ⟨ha, y, (vs a y).mpr ⟨ha, x, (es a x).mpr ⟨ha, hp⟩, hxy⟩,
       (us y b).mpr ⟨hb, hq'⟩⟩
 
-theorem it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S : M.Domain}
-    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (s : It_system_d B L Q G A p H R)
+theoremₛ it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S}
+    (hω h s)
     (elementary : Di_elementary_d I ω L A p H R)
     (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V)
     (hi : M.mem i B) (hd : Rd_entry_d i d Q) (mx : Smdl_d I d X S) :
@@ -76,8 +76,7 @@ theorem it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S : M.Domain}
   exact ⟨(us x a).mpr ⟨haY, hp⟩, (es a y).mpr ⟨haY, hay⟩⟩
 
 /-- 非空树枝的原始极限总能实际构造；其良基性留给独立的数学判据证明。 -/
-theorem it_branch_data_l {ω α T Q G B : M.Domain} (hω : M.IsOmega ω)
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (b : It_branch_d α T B) (ne : ∃ i, M.mem i B) :
+theoremₛ it_branch_data_l {ω α T Q G B} (hω h) (b : It_branch_d α T B) (ne : ∃ i, M.mem i B) :
     ∃ L A p H R q c C V,
       (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
       It_system_d B L Q G A p H R ∧ Di_elementary_d I ω L A p H R ∧
@@ -122,7 +121,7 @@ structure It_cone_d (J : kpair_convention_l.Interpretation M) (ω B Q G d N W P 
 只要给出待运输集合已经落在极限模型 `N` 中，锥的实际覆盖字段就直接
 返回其所在阶段、该阶段的嵌入图以及成员的 owner 见证；这一步不把外部
 可数性或 branch-wise coverage 偷换成模型内覆盖。 -/
-theorem It_cone_d.owner_l
+theoremₛ It_cone_d.owner_l
     {J : kpair_convention_l.Interpretation M} (cone : It_cone_d J ω B Q G d N W P) {U : M.Domain}
     (inside : M.MemberSubset U N) :
     ∀ y, M.mem y U → ∃ i f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
@@ -134,9 +133,9 @@ theorem It_cone_d.owner_l
 `owner_l` 接受成员包含；这里用传递性把一个已知属于 `N` 的集合自动
 转成该包含关系。这样后续只需证明 `j(U₁) ∈ N`，就能读取全部阶段 owner，
 而不把该成员性或外部 bookkeeping 偷塞进本定理。 -/
-theorem It_cone_d.owner_mem_l
-    {J : kpair_convention_l.Interpretation M} {ω B Q G d N W P U : M.Domain}
-    (cone : It_cone_d J ω B Q G d N W P) (transitive : M.TransitiveSet N)
+theoremₛ It_cone_d.owner_mem_l
+    {J} {ω B Q G d N W P U}
+    (cone) (transitive : M.TransitiveSet N)
     (hU : M.mem U N) :
     ∀ y, M.mem y U → ∃ i f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
   apply cone.owner_l
@@ -146,7 +145,7 @@ theorem It_cone_d.owner_mem_l
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b X S : M.Domain}
+theoremₛ it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b X S}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (s : It_system_d B L Q G A p H R)
     (elementary : Di_elementary_d I ω L A p H R) (limit : Di_limit_d A p H R q C V)
     (model : Smdl_d I c C V) (he : Smap_d I ω c d C N e)
@@ -180,7 +179,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_cone_d.fixed_l {ω α T Q G b o c X R d N W P K : M.Domain}
+theoremₛ It_cone_d.fixed_l {ω α T Q G b o c X R d N W P K}
     (hw : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (branch : It_branch_d α T b)
     (root : Rd_entry_d o c Q) (mx : Smdl_d I c X R)
     (mn : Smem_d I d N W) (nt : M.TransitiveSet N) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P)
@@ -275,7 +274,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一原箭头的两端回拉后，锥交换律使它们在极限中的像相等。 -/
-theorem it_cone_pull_entry_l {ω B R b U S u π T Q G Q₀ G₀ A d N W P i j f a a' b₀ b' p q x y : M.Domain}
+theoremₛ it_cone_pull_entry_l {ω B R b U S u π T Q G Q₀ G₀ A d N W P i j f a a' b₀ b' p q x y}
     (hw : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hωB : M.mem ω B) (hG : Rd_entry_d G₀ G π)
@@ -300,13 +299,12 @@ theorem it_cone_pull_entry_l {ω B R b U S u π T Q G Q₀ G₀ A d N W P i j f 
   exact (cone.elementary i p c X R₀ hp hc mx).1.1.1.2 a x y hax
     (cone.commute i j g p q ⟨r, pair, hr⟩ hp hq a b₀ y entry hby)
 
-theorem it_cone_pull_subset_l {ω B R b U S u π T Q G Q₀ G₀ A d N W P : M.Domain}
-    (hw : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U) (nt : M.TransitiveSet N)
-    (mb : Smem_d I b B R) (mu : Smem_d I u U S) (mn : Smem_d I d N W)
-    (hj : Smap_d I ω b u B U π) (hωB : M.mem ω B) (hQ : M.mem Q₀ B) (hG : Rd_entry_d G₀ G π)
-    (small : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q₀ G₀) (big : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
+theoremₛ it_cone_pull_subset_l ..
+    (hw bt ut) (nt : M.TransitiveSet N)
+    (mb mu) (mn : Smem_d I d N W)
+    (hj hωB) (hQ : M.mem Q₀ B) (hG small big)
     (models : ∀ i c, Rd_entry_d i c Q₀ → ∃ X R, Smem_d I c X R ∧ M.TransitiveSet X)
-    (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω A Q₀ G₀ d N W P) : It_pull_subset_d G π P := by
+    (cone) : It_pull_subset_d G π P := by
   intro i j f a a' b' b'' z p q x y hf haa hbb haz sub hp hq hax hby
   have order := big.map_bound_l hZF hf
   have bounds := big.order.bound i j order
@@ -349,7 +347,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem It_comp_d.assoc_l {f g h p q r : M.Domain}
+theoremₛ It_comp_d.assoc_l {f g h p q r : M.Domain}
     (hp : It_comp_d f g p) (hq : It_comp_d g h q) (hr : It_comp_d f q r) : It_comp_d p h r := by
   refine ⟨hr.1, fun x z => ⟨?_, ?_⟩⟩
   · intro hxz
@@ -360,7 +358,7 @@ theorem It_comp_d.assoc_l {f g h p q r : M.Domain}
     obtain_dep ⟨y, hxy, hyv⟩ := (hp.2 x v).mp hxv
     exact (hr.2 x z).mpr ⟨y, hxy, (hq.2 y z).mpr ⟨v, hyv, hvz⟩⟩
 
-theorem It_embedding_d.comp_l (hZF : M.Models ZF) {ω α T Q G B a A S P i j f u v : M.Domain}
+theoremₛ It_embedding_d.comp_l (hZF : M.Models ZF) {ω α T Q G B a A S P i j f u v}
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
     (maps : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G a A S P)
     (hf : It_map_d G i j f) (hu : Rd_entry_d i u P) (hv : Rd_entry_d j v P) : It_comp_d f v u := by
@@ -389,7 +387,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e : M.Domain}
+theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
     (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
     (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V) (target : Smdl_d I d N W)
@@ -397,8 +395,7 @@ theorem it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e : M.Domain}
     ∃ P r, It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P ∧ Fn0_d A N r ∧
       (∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e) ∧
       ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
-  obtain_dep ⟨r, hr, rs⟩ := ZF.exists_compositionFunction hZF I
-    (fn0_function_l (ZF.modelsKP hZF) limit.projection) he.1.1
+  obtainₛ r, hr, rs := ⟪e ∘ q⟫ via (fn0_function_l (ZF.modelsKP hZF) limit.projection), he.1.1
   have leg i (hi : M.mem i B) : ∃ f, It_project_d r i f := by
     obtain_dep ⟨b, X, S, hb, mx⟩ := h.model_l hZF (inside i hi)
     obtain_dep ⟨f, _, hf⟩ := it_project_elementary_l hZF hω h s elementary limit model he rs hi hb mx
@@ -431,10 +428,8 @@ theorem it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e : M.Domain}
       ⟨a, hp, (rs a y).mpr ⟨(limit.projection.bound_l haz).1, z, haz, hzy⟩⟩⟩
   exact_pack ⟨P, r, ⟨⟨target, pf, pd, typed, commute⟩, cover⟩, by balance [fn0_of_function_l] , rs, ps⟩
 
-theorem it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S : M.Domain}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
-    (s : It_system_d B L Q G A p H R) (elementary : Di_elementary_d I ω L A p H R)
-    (limit : Di_limit_d A p H R q C V) (model : Smdl_d I c C V) (wf : Wf_rel_d C V)
+theoremₛ it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S}
+    (h inside s elementary limit model) (wf : Wf_rel_d C V)
     (hi : M.mem i B) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) (source : It_source_d hZF ω b) :
     ∃ d N W P e r, It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P ∧ It_source_d hZF ω d ∧
       Smem_d I d N W ∧ M.TransitiveSet N ∧ Wc_graph_d C V e ∧ M.IsSetBijectionFromTo I e C N ∧
@@ -473,18 +468,18 @@ set_predicate Tg_limit_value_d / tg_limit_value_m[b,a] (f P i x) in M satisfies 
 
 end
 
-@[simp] theorem tg_limit_value_closed_l {d n} (b a : Fin (n+1)) (f P i x : Term d)
+@[simp] theoremₛ tg_limit_value_closed_l {d n} (b a : Fin (n+1)) (f P i x : Term d)
     (hf : f.freeSupport = []) (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
     (tg_limit_value_m b a f P i x).FreeClosed := by
   simp -implicitDefEqProofs [hf, hP, hi, hx]
 
-theorem tg_limit_value_sat_l (hE : Extensional M) {d n} (b a : Fin (n+1))
-    (η : Env M d) (f P i x : Term d) : Formula.satisfies η (tg_limit_value_m b a f P i x) ↔
+theoremₛ tg_limit_value_sat_l (hE : Extensional M) .. (b a)
+    (η : Env M d) (f P i x) : Formula.satisfies η (tg_limit_value_m b a f P i x) ↔
       Tg_limit_value_d b a (f.eval η) (P.eval η) (i.eval η) (x.eval η) := by
   balance [tg_limit_value_read_l]
 
-theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
-    {ω B Q G d N W P D f : M.Domain} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P)
+theoremₛ It_embedding_d.record_values_l (hZF : M.Models ZF) .. (b a)
+    {ω B Q G d N W P D f} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P)
     (fn : Fn0_d ω D f) (records : ∀ i s, Rd_entry_d i s f → ∃ v : Fin (n+1) → M.Domain, Rt_tuple_d v s)
     (nodes : ∀ i s (v : Fin (n+1) → M.Domain), Rd_entry_d i s f → Rt_tuple_d v s →
       ∃ c X R, Rd_entry_d (v b) c Q ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c X R ∧ M.mem (v a) X ∧ M.mem (v b) B) :
@@ -508,18 +503,14 @@ theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
     subst k
     obtain_dep ⟨c,X,R,node,model,_⟩ := nodes i s v hs ps
     exact (cone.elementary (v b) j c X R hj node model).1.1.1.2 _ x y hx hy
-  let η : Env M 2 := ⟨fun i => [f,P].get i,fun _ => f⟩
-  let φ : BinarySchema 2 := { code := closedₛ tg_limit_value_m b a (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat i x : φ.denote η i x ↔ Tg_limit_value_d b a f P i x := readₛ tg_limit_value_sat_l hZF.1 ..
-  obtain_dep ⟨F,ff,fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η
-    (fun i hi => (total i hi).imp fun x hx => (sat i x).mpr hx)
-    (fun i _ x y hx hy => unique i x y ((sat i x).mp hx) ((sat i y).mp hy)) (by
-      intro i x _ hx
-      obtain_dep ⟨v,s,j,hs,code,hj,hx⟩ := (sat i x).mp hx
-      obtain_dep ⟨c,X,R,node,model,_⟩ := nodes i s v hs code
-      exact (cone.elementary (v b) j c X R hj node model).1.1.output_mem_of_pairMember hx)
+  obtainₛ F, ff, fs := ⟪i ∈ ω ↦ x ∈ N | Tg_limit_value_d[n, b, a] (f, P, i, x)⟫ using I
+  case bound =>
+    intro i x _ hx
+    obtain_dep ⟨v,s,j,hs,code,hj,hx⟩ := hx
+    obtain_dep ⟨c,X,R,node,model,_⟩ := nodes i s v hs code
+    exact (cone.elementary (v b) j c X R hj node model).1.1.output_mem_of_pairMember hx
   refine ⟨F,by balance [fn0_of_function_l] ,fun i x => (fs i x).trans ?_⟩
-  exact (and_congr_right fun _ => sat i x).trans ⟨And.right,fun hx =>
+  exact ⟨And.right,fun hx =>
     ⟨hx.elim fun _ hv => hv.elim fun _ hs => hs.elim fun _ hs => (fn.bound_l hs.1).1,hx⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -539,19 +530,19 @@ noncomputable def It_wf_d (I : kpair_convention_l.Interpretation M) (c : M.Domai
   ∃ X R, Smdl_d I c X R ∧ Wf_rel_d X R
 
 /-- 任意实际隶属模型由背景正则性给出良基证书，无需载体传递。 -/
-theorem it_wf_mem_l (hKP : M.Models KP) {c X R : M.Domain}
+theoremₛ it_wf_mem_l (hKP : M.Models KP) {c X R}
     (model : Smem_d (kp_pair_l hKP) c X R) : It_wf_d (kp_pair_l hKP) c := by
   refine ⟨X, R, model.1, fun Z _ ne => ?_⟩
   obtain_dep ⟨x, hx, minimal⟩ := KP.mem_minimal_exists_d hKP ne
   exact ⟨x, hx, fun y hy rel => minimal y hy ((model.2 y x).mp rel).2.2⟩
 
-theorem It_wf_d.read_l (I : kpair_convention_l.Interpretation M) {c X R : M.Domain}
+theoremₛ It_wf_d.read_l (I : kpair_convention_l.Interpretation M) {c X R}
     (h : It_wf_d I c) (model : Smdl_d I c X R) : Wf_rel_d X R := by
   obtain_dep ⟨Y, S, code, wf⟩ := h
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I code model
   exact wf
 
-theorem It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H : M.Domain}
+theoremₛ It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H}
     (h : It_tag_d B Q A p R) (hq : Fn0_d D H Q)
     (models : ∀ i c, M.mem i B → Rd_entry_d i c Q → It_wf_d (kp_pair_l (ZF.modelsKP hZF)) c) :
     Di_wf_d A p R := by
@@ -560,23 +551,21 @@ theorem It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H : M.Domain}
   obtain_dep ⟨u, hu⟩ := hn
   obtain_dep ⟨_, _, c, _, _, hc, _, _⟩ := h.label_l (indexed u hu)
   obtain_dep ⟨X, S, model, wx⟩ := models i c (h.projection.bound_l (indexed u hu)).2 hc
-  let φ : BinarySchema 1 := { code := closedₛ kpair_m (.bound 1) (.bound 2) .newest }
-  let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
-  have sat a x : φ.denote ρ a x ↔ KPair_d M a i x := readₛ kpair_sat_l M hZF.1 ..
-  obtain_dep ⟨f, hf, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Z) (target := X)
-    (fun a ha => by
-      obtain_dep ⟨x, hx, _⟩ := h.label_l (indexed a ha)
-      exact ⟨x, (sat a x).mpr hx⟩)
-    (fun a _ x y hx hy => (kpair_injective_l M ((sat a x).mp hx) ((sat a y).mp hy)).2)
-    (fun a x ha hx => (ep_at_read_l hq hc model.1).mp (h.at_l (hz a ha) ((sat a x).mp hx)))
+  obtainₛ f, hf, fs := ⟪a ∈ Z ↦ x ∈ X | KPair_d(a, i, x)⟫ using I
+  case total =>
+    intro a ha
+    obtain_dep ⟨x, hx, _⟩ := h.label_l (indexed a ha)
+    exact ⟨x, hx⟩
+  case unique => exact fun a _ x y hx hy => (kpair_injective_l M hx hy).2
+  case bound => exact fun a x ha hx => (ep_at_read_l hq hc model.1).mp (h.at_l (hz a ha) hx)
   have wz : Wf_rel_d Z R := wf_of_map_l hZF wx (fn0_of_function_l (ZF.modelsKP hZF) hf) (by
     intro a b x y hab hax hby
-    have ha := (sat a x).mp ((fs a x).mp hax).2
-    have hb := (sat b y).mp ((fs b y).mp hby).2
+    have ha := ((fs a x).mp hax).2
+    have hb := ((fs b y).mp hby).2
     exact (ep_rel_read_l hq hc model.1).mp ((h.relation_l ha hb).mp hab).2.2)
   exact wz Z (fun _ hx => hx) ⟨u, hu⟩
 
-theorem It_branch_d.forward_l {α T B i j : M.Domain} (h : It_order_d α T) (b : It_branch_d α T B)
+theoremₛ It_branch_d.forward_l {α T B i j} (h : It_order_d α T) (b : It_branch_d α T B)
     (hi : M.mem i B) (hj : M.mem j B) (below : i = j ∨ M.mem i j) : Rd_entry_d i j T := by
   rcases below with rfl | hij
   · balance [h.refl, b.subset]
@@ -587,14 +576,14 @@ theorem It_branch_d.forward_l {α T B i j : M.Domain} (h : It_order_d α T) (b :
       · exact (h.ordinal.wellOrder.linear.irrefl j (b.subset j hj)
           ((h.ordinal.mem (b.subset j hj)).transitive i hij j hji)).elim
 
-theorem It_branch_d.sigma_l (hZF : M.Models ZF) {ω α κ T B L : M.Domain}
-    (h : It_order_d α T) (b : It_branch_d α T B)
+theoremₛ It_branch_d.sigma_l (hZF) {ω α κ T B L}
+    (h b)
     (hκ : M.IsCofinality (kp_pair_l (ZF.modelsKP hZF)) κ α) (hωκ : M.mem ω κ)
     (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) : Di_sigma_d ω B L := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro f hf
   have ff := fn0_function_l (ZF.modelsKP hZF) (hf.mono_target_l b.subset)
-  obtain_dep ⟨D, hd⟩ := ZF.exists_range_of_setFunction hZF I ff.1 ff.2.1
+  obtainₛ D, hd := ⟪ranₛ(f)⟫
   obtain_dep ⟨k, hk, upper⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ ff hd).exists_bound
   obtain_dep ⟨j, hj, above⟩ := b.cofinal k hk
   refine ⟨j, hj, fun n i hni => (ls i j).mpr ⟨(hf.bound_l hni).2, hj, b.forward_l h (hf.bound_l hni).2 hj ?_⟩⟩
@@ -618,11 +607,10 @@ noncomputable def It_ill_branch_d (hZF : M.Models ZF) (ω α T Q G B : M.Domain)
     It_system_d B L Q G A p H R ∧ Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω L A p H R ∧
     Di_limit_d A p H R q C V ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C V ∧ ¬ Wf_rel_d C V
 
-theorem it_sigma_branch_l (hZF : M.Models ZF) {ω α κ T Q G B : M.Domain}
-    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (b : It_branch_d α T B)
-    (hκ : M.IsCofinality (kp_pair_l (ZF.modelsKP hZF)) κ α) (hωκ : M.mem ω κ)
+theoremₛ it_sigma_branch_l (hZF) {ω α κ T Q G B}
+    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (b hκ hωκ)
     (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
-    (models : ∀ i c, M.mem i B → Rd_entry_d i c Q → It_wf_d (kp_pair_l (ZF.modelsKP hZF)) c) :
+    (models) :
     It_wf_branch_d hZF ω α T Q G B := by
   obtain_dep ⟨i, hi⟩ := hκ.hasCofinalSequence.elim fun _ hf => hf.1.2.1
   obtain_dep ⟨j, hj, _⟩ := b.cofinal i hi
@@ -645,8 +633,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 枝上任一实际节点都嵌入同一个良基直接极限。 -/
-theorem It_wf_branch_d.node_wf_l
-    {ω α T Q G B i c X R : M.Domain}
+theoremₛ It_wf_branch_d.node_wf_l
+    {ω α T Q G B i c X R}
     (wf : It_wf_branch_d hZF ω α T Q G B) (hw : M.IsOmega ω)
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (hi : M.mem i B)
     (node : Rd_entry_d i c Q) (model : Smdl_d I c X R) : Wf_rel_d X R := by
@@ -656,11 +644,11 @@ theorem It_wf_branch_d.node_wf_l
     (fun a b x y ab ax by' => (map.relation_l I hZF hw model target ax by').mp ab)
 
 /-- ω 长原图的每条共尾枝含有根；非良基根因而不可能有良基共尾枝。 -/
-theorem It_wf_branch_d.root_wf_l
-    {ω T Q G B o c X R : M.Domain}
-    (wf : It_wf_branch_d hZF ω ω T Q G B) (hw : M.IsOmega ω)
+theoremₛ It_wf_branch_d.root_wf_l
+    {ω T Q G B o c X R}
+    (wf : It_wf_branch_d hZF ω ω T Q G B) (hw)
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (empty : ∀ x, ¬ M.mem x o)
-    (node : Rd_entry_d o c Q) (model : Smdl_d I c X R) : Wf_rel_d X R := by
+    (node : Rd_entry_d o c Q) (model) : Wf_rel_d X R := by
   have ho := num_mem_l hZF.1 hw (show Num_d 0 o from empty)
   obtain_dep ⟨k,hk,_⟩ := wf.1.cofinal o ho
   balance [wf.node_wf_l, wf.1.down, diagram.order.root_l, wf.1.subset]
@@ -679,7 +667,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem It_pred_d.unique_l {ω T i j y : M.Domain} (order : It_order_d ω T)
+theoremₛ It_pred_d.unique_l {ω T i j y} (order : It_order_d ω T)
     (h : It_pred_d T i y) (g : It_pred_d T j y) (hy : M.mem y ω) : i = j := by
   have ij := ((g.2 i).mp ((h.2 i).mpr (Or.inr (order.refl i (order.ordinal.transitive y hy i h.1))))).elim
     (fun eq => (KP.mem_irrefl_d (ZF.modelsKP hZF) y (eq ▸ h.1)).elim) id
@@ -691,8 +679,8 @@ theorem It_pred_d.unique_l {ω T i j y : M.Domain} (order : It_order_d ω T)
     · exact eq.symm
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((order.ordinal.mem (order.bound j i ji).2).transitive j gt i lt)).elim
 
-theorem It_branch_d.successor_sequence_l {ω T B z : M.Domain} (hw : M.IsOmega ω)
-    (order : It_order_d ω T) (branch : It_branch_d ω T B) (hz : M.mem z B) :
+theoremₛ It_branch_d.successor_sequence_l {ω T B z} (hw : M.IsOmega ω)
+    (order) (branch : It_branch_d ω T B) (hz : M.mem z B) :
     ∃ F, Fn0_d ω B F ∧ (∀ e, (∀ x, ¬ M.mem x e) → Rd_entry_d e z F) ∧
       (∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x F → Rd_entry_d j y F → It_pred_d T x y) ∧
       ∀ i x, Rd_entry_d i x F → z = x ∨ M.mem z x := by
@@ -702,35 +690,25 @@ theorem It_branch_d.successor_sequence_l {ω T B z : M.Domain} (hw : M.IsOmega �
     obtain_dep ⟨y, hy, le⟩ := branch.cofinal j hj
     exact ⟨y, hy, le.elim (fun eq => eq ▸ succ.predecessor_mem)
       (fun h => (ord.mem (branch.subset y hy)).transitive j h x succ.predecessor_mem)⟩
-  let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ ∧
-    ⌜(.bound 1 : Term 3)⌝ₛ ∈ ⌜(.newest : Term 3)⌝ₛ ∧
-    (∀ y ∈ ⌜(.bound 2 : Term 3)⌝ₛ, ⌜(.bound 1 : Term 3)⌝ₛ ∈ y → ⌜(.newest : Term 3)⌝ₛ ⊆ y)⟫ }
-  have sat x y : φ.denote ρ x y ↔ M.mem y B ∧ M.mem x y ∧
-      ∀ v, M.mem v B → M.mem x v → M.MemberSubset y v := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff]; rfl
-  have least x (hx : M.mem x B) : ∃ y, φ.denote ρ x y := by
-    let ψ : UnarySchema 1 := { code := .mem 1 0 }
-    let η : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-    obtain_dep ⟨C, spec⟩ := ZF.separation_exists_d hZF ψ η B
-    have read v : M.mem v C ↔ M.mem v B ∧ M.mem x v := spec v
+  have least x (hx : M.mem x B) : ∃ y, M.mem y B ∧ M.mem x y ∧ ∀ v, M.mem v B → M.mem x v → M.MemberSubset y v := by
+    obtainₛ C, read := ⟪v ∈ B | x ∈ v⟫
     obtain_dep ⟨y, hy, hxy⟩ := next x hx
     obtain_dep ⟨v, hv, min⟩ := ord.wellOrder.least C (fun v h => branch.subset v ((read v).mp h).1)
       ⟨y, (read y).mpr ⟨hy, hxy⟩⟩
-    refine ⟨v, (sat x v).mpr ⟨((read v).mp hv).1, ((read v).mp hv).2, fun w hw xw => ?_⟩⟩
+    refine ⟨v, ⟨((read v).mp hv).1, ((read v).mp hv).2, fun w hw xw => ?_⟩⟩
     rcases min w ((read w).mpr ⟨hw, xw⟩) with eq | lt
     · exact fun a ha => (eq a).mp ha
     · exact (ord.mem (branch.subset w hw)).transitive v lt
-  obtain_dep ⟨G, gf, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ least (by
+  obtainₛ G, gf, gs := ⟪x ∈ B ↦ y ∈ B | y ∈ B ∧ x ∈ y ∧ ∀ v ∈ B, x ∈ v → y ⊆ v⟫ using I
+  case total => exact least
+  case unique =>
     intro x _ y v hy hv
-    obtain_dep ⟨hy, xy, ly⟩ := (sat x y).mp hy
-    obtain_dep ⟨hv, xv, lv⟩ := (sat x v).mp hv
-    exact hZF.1.eq_of_same_members y v (fun a => ⟨ly v hv xv a, lv y hy xy a⟩))
-    (fun x y _ h => ((sat x y).mp h).1)
+    obtain_dep ⟨hy, xy, ly⟩ := hy
+    obtain_dep ⟨hv, xv, lv⟩ := hv
+    exact hZF.1.eq_of_same_members y v (fun a => ⟨ly v hv xv a, lv y hy xy a⟩)
   obtain_dep ⟨F, ff, first, steps⟩ := ZFC.iterate_l I hZF hw gf hz
   have step i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) :=
-    (sat x y).mp ((gs x y).mp (steps i j x y succ hx hy)).2
+    ((gs x y).mp (steps i j x y succ hx hy)).2
   have pred i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) : It_pred_d T x y := by
     obtain_dep ⟨hyB, xy, least⟩ := step i j x y succ hx hy
     obtain_dep ⟨l, _, yl⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (branch.subset y hyB) ⟨x, xy⟩
@@ -768,7 +746,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem It_branch_d.child_unique_l {ω T B k x y : M.Domain} (order : It_order_d ω T)
+theoremₛ It_branch_d.child_unique_l {ω T B k x y} (order : It_order_d ω T)
     (branch : It_branch_d ω T B) (hx : M.mem x B) (hy : M.mem y B)
     (px : It_pred_d T k x) (py : It_pred_d T k y) : x = y := by
   have no a (ha : M.mem a ω) (ka : M.mem k a) (ak : Rd_entry_d a k T) : False := by
@@ -779,8 +757,8 @@ theorem It_branch_d.child_unique_l {ω T B k x y : M.Domain} (order : It_order_d
   · exact ((py.2 x).mp xy).elim id (fun h => (no x (branch.subset x hx) px.1 h).elim)
   · exact ((px.2 y).mp yx).elim Eq.symm (fun h => (no y (branch.subset y hy) py.1 h).elim)
 
-theorem It_branch_d.successor_range_l {ω T B z F : M.Domain} (hw : M.IsOmega ω)
-    (order : It_order_d ω T) (branch : It_branch_d ω T B) (hz : M.mem z B)
+theoremₛ It_branch_d.successor_range_l {ω T B z F} (hw : M.IsOmega ω)
+    (order branch) (hz : M.mem z B)
     (fn : Fn0_d ω B F) (first : ∀ e, (∀ x, ¬ M.mem x e) → Rd_entry_d e z F)
     (step : ∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x F → Rd_entry_d j y F → It_pred_d T x y) :
     ∀ y, M.mem y B → (z = y ∨ M.mem z y) → ∃ i, Rd_entry_d i y F := by
@@ -829,7 +807,7 @@ noncomputable def Tg_odd_node_d (H y : M.Domain) : Prop := ∃ n r t, Rd_entry_d
 noncomputable def Tg_odd_cofinal_d (ω b H : M.Domain) : Prop := ∀ i, M.mem i ω →
   ∃ j, M.mem j b ∧ (i = j ∨ M.mem i j) ∧ Tg_odd_node_d H j
 
-theorem It_branch_d.separate_l (hE : Extensional M) {ω T B b α : M.Domain}
+theoremₛ It_branch_d.separate_l (hE : Extensional M) {ω T B b α}
     (order : It_order_d ω T) (branch : It_branch_d ω T b) (other : It_branch_d ω T B)
     (ne : b ≠ B) (hα : M.mem α ω) : ∀ i, M.mem i ω →
       ∃ y, M.mem y b ∧ (i = y ∨ M.mem i y) ∧ ¬ M.mem y B ∧ ¬ M.mem y α := by

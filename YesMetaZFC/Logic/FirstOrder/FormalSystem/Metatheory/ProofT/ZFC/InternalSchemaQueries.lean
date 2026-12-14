@@ -11,11 +11,11 @@ attribute [local irreducible] Positive Evaluates ReducedAxioms.basis ReducedAxio
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem axiomTest (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ axiomTest (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     Positive 𝒩 ReducedAxiomNumber.localTest.condition.body := by
   balance [binaryTest, axiomCondition, fvar, intrinsic_zfc_arithmetic_support.contains_successor]
 
-theorem packet_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ packet_term_positive (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input output : SetOpenTerm free} (hi : TermEvaluates env values input) (ho : TermEvaluates env values output) :
     (SchemaPacket.condition input output).satisfies env →
@@ -23,29 +23,28 @@ theorem packet_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [← SchemaPacket.template_apply]
   balance [binary_terms, packet, fvar]
 
-theorem axiom_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input output : SetOpenTerm free} (hi : TermEvaluates env values input) (ho : TermEvaluates env values output) :
+theoremₛ axiom_term_positive (h𝒩)
+    .. (env values hv) (hi ho) :
     (ReducedAxiomNumber.condition input output).satisfies env →
       ProvableCode 𝒩 (formula 𝒩 values (ReducedAxiomNumber.condition input output)) := by
   rw [← ReducedAxiomNumber.template_apply]
   balance [binary_terms, axiomCondition, fvar]
 
-theorem axiom_query_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {root : SetOpenTerm free} (hr : TermEvaluates env values root) :
+theoremₛ axiom_query_positive (h𝒩)
+    .. (env values hv)
+    {root} (hr : TermEvaluates env values root) :
     (ReducedAxiomNumber.localTest.condition root).satisfies env →
       ProvableCode 𝒩 (formula 𝒩 values (ReducedAxiomNumber.localTest.condition root)) := by
   balance [unary_terms, axiomTest]
 
-theorem axiom_query_named (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ axiom_query_named (h𝒩)
     {root named : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 root named)
     (ht : ReducedAxiomNumber.localTest.condition.body.satisfies (templateEnv (.cons root .nil) : Env 𝒩 [] [.set])) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) ReducedAxiomNumber.localTest.condition.body) := by
   balance [unary_named, axiomTest]
 
-theorem axiom_query_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ axiom_query_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectPositiveReflection.onNaturals ReducedProofPresentation.presentation.graph ReducedAxiomNumber.localTest.condition.body) :=
   positive_derives _ (fun _ h𝒩 => axiomTest h𝒩)
 

@@ -12,7 +12,7 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_real_level_l (Z : M.Models ZF) {U a X D R c G p C T Y F V A j : M.Domain}
+theoremₛ dj_real_level_l (Z : M.Models ZF) {U a X D R c G p C T Y F V A j}
     (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
@@ -44,10 +44,8 @@ structure Dj_stage_d (D X U : M.Domain) : Prop where
   tails : ∀ x, M.mem x D → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i
 
 /-- 同一实际商给出可继续作超幂的 Jensen 层和带谓词初等嵌入。 -/
-theorem dj_jensen_successor_l (Z : M.Models ZF) {U X D R c G p C T : M.Domain}
-    (s : Dj_stage_d D X U) (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (wf : Wf_rel_d C T) :
+theoremₛ dj_jensen_successor_l (Z) ..
+    (s : Dj_stage_d D X U) (hG h hr) (wf : Wf_rel_d C T) :
     ∃ Y F V d j A, Dj_stage_d d Y V ∧ Wc_iso_d C T Y F ∧ Dj_collapse_pred_d U p F Y V ∧
       Ra_cut_d U X A ∧ Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j ∧
       Rd_entry_d D d j ∧ M.mem D d ∧ (∀ x, M.mem x D → Rd_entry_d x x j) ∧

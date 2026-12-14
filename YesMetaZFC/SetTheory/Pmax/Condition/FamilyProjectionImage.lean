@@ -11,7 +11,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem co_projection_set_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T : N.Domain}
+private theoremₛ co_projection_set_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T : N.Domain}
     (reals : Baire_d (kp_pair_l (ZF.modelsKP ZN)) ω B) :
     ∃ A, N.MemberSubset A B ∧
       ∀ x, N.mem x A ↔ Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) ω ω Q F T x := by
@@ -20,10 +20,10 @@ private theorem co_projection_set_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B
     (sep x).trans (and_iff_right_of_imp fun h => (reals.2 x).mpr (h.elim fun _ p => p.2.2.1))⟩
 
 /-- 对准备构造实际使用的整个可数树族共用同一提升池，并在扩张中形成两个真实参数集合。 -/
-theorem co_family_projection_image_l {ω Ω Λ A P τ : M.Domain}
+theoremₛ co_family_projection_image_l {ω Ω Λ A P τ}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (oβ : M.IsOrdinal d.β)
     (pow : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ) (τβ : M.mem τ d.β)
-    {B R S W μ b : M.Domain} (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    {B R S W μ b} (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ x y, (extension_l M Z B R B G).mem y (e x) ↔ ∃ d, M.mem d x ∧ e d = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))

@@ -27,7 +27,7 @@ structure Rq_common_reps_d (P U_t θ K₀ V A : M.Domain) : Prop where
 
 /-- 在全部候选共用的秩下，同时生成每个有限候选的实际序数值代表。
     候选 t 的最后一个测度位于 n，因此取 t 的长度 n 的前缀，与长度 n 的支撑词配对。 -/
-theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G Y H θ : M.Domain}
+theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G Y H θ}
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L) (tree : Tree_d L K)
     (nodes : ∀ t, M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q T x t)
     (c : Rq_common_table_d Z ω P Q T x B G U_t K K₀ C F)
@@ -52,13 +52,9 @@ theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G
     obtain_dep ⟨j,a,pr⟩ := tf.1.1 p pt
     have jm := tf.input_mem_of_pairMember ⟨p,pr,pt⟩
     obtain_dep ⟨n,nw,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨j,jm⟩
-    obtain_dep ⟨s,cut⟩ := ZF.exists_restriction Z I t n
+    obtainₛ s, cut := ⟪t ↾ n⟫ using I
     have sf := cut.isSetFunctionFromTo tf (fun i hi => (suc i).mpr (.inl hi))
-    obtain_dep ⟨X,xx⟩ := ZF.exists_functionSpace Z I n P
-    let ξ : Env M 4 := ⟨fun i => [α,J,R,s].get i,fun _ => θ⟩
-    let ψ : BinarySchema 4 := {code := closedₛ (rq_pair_val_m (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest)}
-    have read v a : ψ.denote ξ v a ↔ Rq_pair_val_d s R J α v a := readₛ rq_pair_val_sat_l Z ..
+    obtainₛ X, xx := ⟪n ⟶ P⟫ using I
     have total v : ∃ a, Rq_pair_val_d s R J α v a := by
       classical
       by_cases h : ∃ b, M.mem b R ∧ Td_zip_d s v b
@@ -75,14 +71,13 @@ theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G
           exact (fn0_function_l kp rank.function).1.2 c a b ca (eq.symm ▸ db)
         · exact (nb ⟨c,cr,zc⟩).elim
       · exact vb.elim (fun ⟨d,dr,zd,_⟩ => (na ⟨d,dr,zd⟩).elim) (fun h => ea.trans h.1.symm)
-    obtain_dep ⟨f,ff,law⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := X) (target := θ)
-      (fun v _ => (total v).imp fun a h => (read v a).mpr h)
-      (fun v _ a b ha hb => uniq v a b ((read v a).mp ha) ((read v b).mp hb))
-      (fun v a _ ha => ((read v a).mp ha).elim
-        (fun ⟨b,_,_,ba⟩ => a_sub _ (rank.function.bound_l ba).2) (fun h => h.1.symm ▸ aθ))
+    obtainₛ f, ff, law := ⟪v ∈ X ↦ a ∈ θ | Rq_pair_val_d(s, R, J, α, v, a)⟫ using I
+    case bound =>
+      exact fun v a _ ha => ha.elim
+        (fun ⟨b,_,_,ba⟩ => a_sub _ (rank.function.bound_l ba).2) (fun h => h.1.symm ▸ aθ)
     exact ⟨f,(sat t f).mpr ⟨n,m,s,X,suc,fn0_of_function_l kp tf,fn0_of_function_l kp sf,
       (ds_restrict_iff_l I sf tf.1).mp cut,(rq_words_l Z).mpr xx,fn0_of_function_l kp ff,
-      fun v hv a => (law v a).trans ((and_iff_right hv).trans (read v a))⟩⟩)
+      fun v hv a => (law v a).trans (and_iff_right hv)⟩⟩)
   have row {t f} (tf : Rd_entry_d t f A) := (sat t f).mp (rf t f tf)
   have read {t f n m U' : M.Domain} (tf : Rd_entry_d t f A) (ft : Fn0_d m U' t)
       (suc : M.SuccessorOf m n) : ∃ s X, Fn0_d n U_t s ∧ M.MemberSubset s t ∧
@@ -140,7 +135,7 @@ theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G
     obtain_dep ⟨vw,hit⟩ := (dom v).mp vd
     have fv := (ww v).mp vw
     have vf := fn0_function_l kp fv
-    obtain_dep ⟨u,cut⟩ := ZF.exists_restriction Z I v n
+    obtainₛ u, cut := ⟪v ↾ n⟫ using I
     have uf := cut.isSetFunctionFromTo vf sub
     have fu := fn0_of_function_l kp uf
     have uv := (ds_restrict_iff_l I uf vf.1).mp cut

@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 可数链条件的原公式
 
@@ -24,7 +24,7 @@ variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
 set_predicate Ccc_exists_formula_d / ccc_exists_m (B R) in M using I satisfies ccc_exists_formula_l :=
   ⟪∃ x, Formula.satisfies_isOmega_iff(x) ∧ ccc_formula_l(x, B, R, B)⟫
 
-theorem antichain_sat_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
+theoremₛ antichain_sat_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z A : Term n) : Formula.satisfies ρ (antichain_m B R z A) ↔
       Antichain_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) := by
   simp only [antichain_m, Antichain_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
@@ -34,15 +34,15 @@ theorem antichain_sat_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
   exact ⟨fun h => ⟨h.1, fun p q hp hq => h.2 p hp q hq⟩,
     fun h => ⟨h.1, fun p hp q hq => h.2 p q hp hq⟩⟩
 
-theorem ccc_sat_l {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention}
-    (I : 𝒞.Interpretation M) (hE : Extensional M) {n} (ρ : Env M n) (ω B R z : Term n) :
+theoremₛ ccc_sat_l {M} {𝒞}
+    (I : 𝒞.Interpretation M) (hE) {n} (ρ) (ω B R z : Term n) :
     Formula.satisfies ρ (ccc_m 𝒞 ω B R z) ↔ Ccc_d M I (ω.eval ρ) (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
   simp only [ccc_m, Ccc_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     antichain_sat_l M hE, Formula.satisfies_cardinalLessOrEqual_iff I hE,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
-theorem ccc_exists_sat_l {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    (hE : Extensional M) {n} (ρ : Env M n) (B R : Term n) :
+theoremₛ ccc_exists_sat_l {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
+    (hE) {n} (ρ B R) :
     Formula.satisfies ρ (ccc_exists_m B R) ↔ ∃ ω, M.IsOmega ω ∧ Ccc_d M I ω (B.eval ρ) (R.eval ρ) (B.eval ρ) := by
   simp only [ccc_exists_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOmega_iff, ccc_sat_l I hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]

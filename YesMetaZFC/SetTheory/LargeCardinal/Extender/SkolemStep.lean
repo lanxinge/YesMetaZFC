@@ -21,7 +21,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.codes_rank_l {ω κ K Z S α V C : M.Domain}
+theoremₛ Ep_source_d.codes_rank_l {ω κ K Z S α V C}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hV : M.mem V Z) (rank : Vr_d Z α V)
     (hα : M.IsLimitOrdinal α) (hω : M.mem ω V) (hC : M.mem C Z) (codes : Scode_d I ω C) : M.mem C V := by
   have algebra := (source.algebra_l (ZF.modelsKP hZF)).rank_l hZF source.transitive hV rank hα
@@ -48,9 +48,9 @@ theorem Ep_source_d.codes_rank_l {ω κ K Z S α V C : M.Domain}
     · balance [row, source.omega.transitive, ZF.modelsKP]
   exact (bs a).mpr ⟨F, (js F).mpr ⟨n, program.1, fn⟩, r, source.omega.transitive (ZF.modelsKP hZF) n program.1 r hr, pair⟩
 
-theorem Ep_source_d.skolem_rank_l {ω κ K Z S α V : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (small : Sh_source_d (ZF.modelsKP hZF) ω Z)
-    (hV : M.mem V Z) (rank : Vr_d Z α V) (hα : M.IsLimitOrdinal α) (hω : M.mem ω V) :
+theoremₛ Ep_source_d.skolem_rank_l ..
+    (source) (small : Sh_source_d (ZF.modelsKP hZF) ω Z)
+    (hV rank hα hω) :
     Sh_source_d (ZF.modelsKP hZF) ω V := by
   intro c A R U μ f hA hR hU hμ hf hm ho hw sub bij
   have vz := source.transitive V hV
@@ -81,7 +81,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_skolem_collapse_l {ω κ K Z W c A R U f : M.Domain}
+theoremₛ ep_skolem_collapse_l {ω κ K Z W c A R U f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (small : Sh_source_d (ZF.modelsKP hZF) ω Z)
     (hA : M.mem A Z) (hU : M.mem U Z) (hf : M.mem f Z) (hm : Smem_d I c A R)
     (hAt : M.TransitiveSet A) (hκ : M.IsOrdinal κ) (hUA : M.MemberSubset U A)
@@ -126,12 +126,10 @@ theorem ep_skolem_collapse_l {ω κ K Z W c A R U f : M.Domain}
   exact_pack ⟨N, B, F, j, e, S, g, hN, hB, hF, hg.1, hull.1, hull.2.1, ht, collapse, hj, inverse, model, embedding, gb⟩
 
 /-- 只需编码的单向搬运，壳与塌缩即自动属于目标源。 -/
-theorem ep_skolem_step_l {ω κ K Z W L Y V c A R U f : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y V)
-    (small : Sh_source_d (ZF.modelsKP hZF) ω Z) (subsets : Ea_subset_d ω κ Z Y)
-    (hA : M.mem A Z) (hU : M.mem U Z) (hf : M.mem f Z) (hm : Smem_d I c A R)
-    (hAt : M.TransitiveSet A) (hκ : M.IsOrdinal κ) (hUA : M.MemberSubset U A)
-    (bij : M.IsSetBijectionFromTo I f κ U) :
+theoremₛ ep_skolem_step_l {ω κ K Z W L Y V c A R U f}
+    (source) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y V)
+    (small) (subsets : Ea_subset_d ω κ Z Y)
+    (hA hU hf hm hAt hκ hUA bij) :
     ∃ N B F j e S, M.mem B Y ∧ M.mem B Z ∧ M.mem F Z ∧ M.MemberSubset U N ∧ M.MemberSubset N A ∧
       M.TransitiveSet B ∧ Mc_iso_d N B F ∧ M.IsSetBijectionFromTo I j B N ∧
       (∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) ∧ Smem_d I e B S ∧ Smap_d I ω e c B A j := by
@@ -155,7 +153,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_skolem_adjust_l {ω κ K Z W L Y V a c D A R T σ ι : M.Domain}
+theoremₛ ep_skolem_adjust_l {ω κ K Z W L Y V a c D A R T σ ι}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y V)
     (small : Sh_source_d (ZF.modelsKP hZF) ω Z) (subsets : Ea_subset_d ω κ Z Y)
     (level : Er_level_d Z κ T) (hA : M.mem A Z) (hAt : M.TransitiveSet A) (hm : Smem_d I c A R)
@@ -199,15 +197,13 @@ theorem ep_skolem_adjust_l {ω κ K Z W L Y V a c D A R T σ ι : M.Domain}
     hUB κ ((us κ).mpr (Or.inr rfl)), hDB, hkB, hη, elem, hi, fun x y hxy hy => fixed x y hxy ((us y).mpr hy)⟩
 
 /-- 尝试树回收、严格秩界和小壳调整的直接入口；不预设新嵌入属于秩初段。 -/
-theorem ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L Y V)
-    (small : Sh_source_d (ZF.modelsKP hZF) ω Z) (subsets : Ea_subset_d ω κ Z Y)
-    (branches : Sc_branch_d ω Z) (hierarchy : Sc_hierarchy_d Z) (power : Sc_power_d Z) (level : Er_level_d Z κ T)
-    (hA : M.mem A Z) (rank : Vr_d Z α A) (regular : Sc_regular_d Z α)
-    (hTA : M.MemberSubset T A) (hκA : M.mem κ A)
+theoremₛ ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ}
+    (source target small subsets)
+    (branches : Sc_branch_d ω Z) (hierarchy : Sc_hierarchy_d Z) (power : Sc_power_d Z) (level hA) (rank : Vr_d Z α A) (regular : Sc_regular_d Z α)
+    (hTA hκA)
     (hD : M.mem D Z) (hDt : M.TransitiveSet D) (hm : Smem_d I a D Q) (hn : Smem_d I c A R)
     (hτ : M.mem τ Z) (hι : M.mem ι Z) (countable : M.IsSetInjectionFromTo I ι D ω)
-    (hσ : Smap_d I ω a c D A σ) (prescribed : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y σ) :
+    (hσ) (prescribed : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y σ) :
     ∃ B e S j k η L, M.mem B Y ∧ M.mem B Z ∧ M.TransitiveSet B ∧ Smem_d I e B S ∧
       M.mem ω B ∧ Smap_d I ω e c B A j ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L B S ∧
       Sc_branch_d ω B ∧ Sc_hierarchy_d B ∧ Sc_power_d B ∧ Sc_cover_d B ∧ Sh_source_d (ZF.modelsKP hZF) ω B ∧

@@ -12,8 +12,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.recover_mouse_l (Z : M.Models ZF)
-    {ω D X U α L Q G K V i j a Y W c R b N S d P f ρ p B : M.Domain}
+theoremₛ Dj_history_d.recover_mouse_l (Z : M.Models ZF)
+    {ω D X U α L Q G K V i j a Y W c R b N S d P f ρ p B}
     (hw : M.IsOmega ω) (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a Y W c R) (sj : Dj_at_d Q K V j b N S d P)
     (gen : Dj_gen1_d (ZF.modelsKP Z) ω a Y W ρ p) (sub : M.MemberSubset W Y)
@@ -54,11 +54,11 @@ theorem Dj_history_d.recover_mouse_l (Z : M.Models ZF)
   exact ⟨hY, eq ▸ hW'⟩
 
 /-- 在同一 club 滤子下，容纳比较像的任一较高层连同其迹即可恢复源鼠模型。 -/
-theorem Dj_key_d.recover_l (Z : M.Models ZF) {ω κ F D X U a ρ q s B b C S : M.Domain}
-    (hw : M.IsOmega ω) (key : Dj_key_d (ZF.modelsKP Z) ω κ F D X U a ρ q)
+theoremₛ Dj_key_d.recover_l (Z) {ω κ F D X U a ρ q s B b C S}
+    (hw) (key : Dj_key_d (ZF.modelsKP Z) ω κ F D X U a ρ q)
     (sub : M.MemberSubset U X) (sx : Rd_triple_d s D X U)
     (ob : M.IsOrdinal b) (hC : Ja_value_d F b C) (cut : Ra_cut_d F C S)
-    (le : M.MemberSubset a b) (tr : M.TransitiveSet B)
+    (le : M.MemberSubset a b) (tr)
     (cL : Relative.La_d B C) (sL : Relative.La_d B S) : Relative.La_d B s := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
@@ -79,7 +79,7 @@ theorem Dj_key_d.recover_l (Z : M.Models ZF) {ω κ F D X U a ρ q s B b C S : M
   balance [Relative.la_closed_l, rd_triple_value_l, Z.1]
 
 /-- 较小鼠模型可由较大鼠模型在同一比较阶段的实际迭代层重构。 -/
-theorem Dj_mouse_lt_d.construct_from_iterate_l (Z : M.Models ZF) {ω s t : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_mouse_lt_d.construct_from_iterate_l (Z) {ω s t} (hw)
     (h : Dj_mouse_lt_d (ZF.modelsKP Z) ω s t) :
     let k := ZF.modelsKP Z
     ∃ κ E Y U C W v, Rd_triple_d t E Y U ∧ Dj_iterate_d k E Y U κ κ C W ∧

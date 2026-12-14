@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.Interval
+import YesMetaZFC.Tactic.Witness.Standard
 
 section _merged_0_Projection
 /-! # 相交到主区间的实际完全同态
@@ -12,19 +13,15 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem Bi_d.project_l {B R z u A : M.Domain} (interval : Bi_d I B R u A)
+theoremₛ Bi_d.project_l {B R z u A} (interval : Bi_d I B R u A)
     (source : Boolean_d I B R z) : ∃ F, Cbh_d I B R z A R z F ∧
       ∀ a c, M.PairMember I a c F ↔ M.mem a B ∧ Meet_d I B R a u c := by
-  let ρ : Env M 3 := ⟨fun i => [B,R,u].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := { code := closedₛ meet_m 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 4) .newest }
-  have sat a c : φ.denote ρ a c ↔ Meet_d I B R a u c := readₛ meet_sat_d I ..
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := A)
-    (fun a ha => (source.meet a u ha interval.bound).imp fun c hc => (sat a c).mpr hc)
-    (fun a _ c d hc hd => ((sat a c).mp hc).unique_l I source.order ((sat a d).mp hd))
-    (fun a c _ hc => (interval.carrier c).mpr ⟨((sat a c).mp hc).1,
-      (meet_bounds_d I source.order ((sat a c).mp hc)).2⟩)
-  have graph a c : M.PairMember I a c F ↔ M.mem a B ∧ Meet_d I B R a u c :=
-    (values a c).trans (and_congr_right fun _ => sat a c)
+  obtainₛ F, fn, graph := ⟪a ∈ B ↦ c ∈ A | Meet_d(B, R, a, u, c)⟫ using I
+  case total => exact fun a ha => source.meet a u ha interval.bound
+  case unique => exact fun a _ c d hc hd => hc.unique_l I source.order hd
+  case bound =>
+    exact fun a c _ hc => (interval.carrier c).mpr ⟨hc.1,
+      (meet_bounds_d I source.order hc).2⟩
   have algebra := interval.boolean_l I source
   refine ⟨F,⟨⟨fn,(graph z z).mpr ⟨source.bot_mem,meet_of_le_l I source.order source.bot_mem interval.bound
     (source.bot_le u interval.bound)⟩,?_,?_⟩,?_⟩,graph⟩
@@ -88,7 +85,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem Cbh_d.kernel_l {B R z C S w F : M.Domain} (hom : Cbh_d I B R z C S w F)
+theoremₛ Cbh_d.kernel_l {B R z C S w F} (hom : Cbh_d I B R z C S w F)
     (source : Cba_d I B R z) (target : Boolean_d I C S w) :
     ∃ N k u A G,
       (∀ a, M.mem a N ↔ M.mem a B ∧ M.PairMember I a w F) ∧ Bsup_d I B R N k ∧
@@ -100,11 +97,7 @@ theorem Cbh_d.kernel_l {B R z C S w F : M.Domain} (hom : Cbh_d I B R z C S w F)
         (M.PairMember I x y S ↔ M.PairMember I a b R)) ∧
       ∀ a y, M.PairMember I a y F → ∃ d, M.PairMember I d y G := by
   -- 零纤维在原模型内成集；完全性使其上确界仍在核内，故核恰为 ↓k。
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => w),fun _ => F⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
-  obtain_dep ⟨N,members⟩ := ZF.separation_exists_d hZF φ ρ B
-  have kernel a : M.mem a N ↔ M.mem a B ∧ M.PairMember I a w F :=
-    (members a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)
+  obtainₛ N, kernel := ⟪a ∈ B | ⟨a, w⟩[_] ∈ F⟫ using I
   have sub : M.MemberSubset N B := fun a ha => ((kernel a).mp ha).1
   obtain_dep ⟨k,sup⟩ := source.sup N sub
   obtain_dep ⟨t,ht,kt⟩ := hom.function.2.2 k sup.1
@@ -123,14 +116,10 @@ theorem Cbh_d.kernel_l {B R z C S w F : M.Domain} (hom : Cbh_d I B R z C S w F)
         (hom.toBh_d.mono_l I source.toBoolean_d target ax zero ak) (target.bot_le x hx)
       exact eq ▸ ax
   obtain_dep ⟨u,neg⟩ := source.imp k z sup.1 source.bot_mem
-  let η : Env M 2 := ⟨Fin.cases R (fun _ => u),fun _ => R⟩
-  let ψ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
-  obtain_dep ⟨A,carrier⟩ := ZF.separation_exists_d hZF ψ η B
-  have domain a : M.mem a A ↔ M.mem a B ∧ M.PairMember I a u R :=
-    (carrier a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)
+  obtainₛ A, domain := ⟪a ∈ B | ⟨a, u⟩[_] ∈ R⟫ using I
   have interval : Bi_d I B R u A := ⟨neg.1,domain⟩
   have algebra := interval.complete_l I source
-  obtain_dep ⟨G,cut⟩ := ZF.exists_restriction hZF I F A
+  obtainₛ G, cut := ⟪F ↾ A⟫ using I
   have fn := cut.isSetFunctionFromTo hom.function (fun a ha => ((domain a).mp ha).1)
   obtain_dep ⟨v,hv,uv⟩ := hom.function.2.2 u neg.1
   have top := hom.neg k u w v zero uv neg
@@ -213,7 +202,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem Cba_d.project_kernel_l {B R z u : M.Domain} (source : Cba_d I B R z) (hu : M.mem u B) :
+theoremₛ Cba_d.project_kernel_l {B R z u} (source : Cba_d I B R z) (hu : M.mem u B) :
     ∃ A F N k G, Bi_d I B R u A ∧ Cba_d I A R z ∧ Cbh_d I B R z A R z F ∧
       (∀ a b, M.PairMember I a b F ↔ M.mem a B ∧ Meet_d I B R a u b) ∧
       (∀ a, M.mem a N ↔ M.mem a B ∧ M.PairMember I a z F) ∧ Bsup_d I B R N k ∧

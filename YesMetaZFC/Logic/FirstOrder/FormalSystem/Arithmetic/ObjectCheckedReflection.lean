@@ -12,8 +12,8 @@ set_option autoImplicit false
 noncomputable def template (rules : List Rule) (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary :=
   ⟨ObjectCheckedTrace.condition rules localCondition (.fvar .here)⟩
 
-theorem template_apply (rules : List Rule) (localCondition : FormulaTemplate.Unary)
-    {bound free : SetContext} (row other : SetTerm bound free) :
+theoremₛ template_apply (rules : List Rule) (localCondition : FormulaTemplate.Unary)
+    {bound free} (row other : SetTerm bound free) :
     template rules localCondition row other = ObjectCheckedTrace.condition rules localCondition row := by
   unfold template FormulaTemplate.apply_two FormulaTemplate.instantiate
   dsimp only
@@ -48,7 +48,7 @@ noncomputable def proofPlan : Plan where
   slot := fun tag => ⟨0, by split <;> decide⟩
   phase := fun tag => tag
 
-theorem proof_valid : Valid proofPlan ObjectProofTree.rules :=
+theoremₛ proof_valid : Valid proofPlan ObjectProofTree.rules :=
   check_sound _ _ (by decide +kernel)
 
 end YesMetaZFC.Automation.ObjectCheckedReflection

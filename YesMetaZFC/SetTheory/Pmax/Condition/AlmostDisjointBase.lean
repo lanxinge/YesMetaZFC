@@ -10,7 +10,7 @@ open Definitional.Project InnerModel Relative
 universe u
 variable {M : Structure.{u}}
 
-private theorem co_ad_least0_sat_l (K : M.Models KP) {n} (ρ : Env M n) (ω F S s r W : Term n) :
+private theoremₛ co_ad_least0_sat_l (K : M.Models KP) {n} (ρ : Env M n) (ω F S s r W : Term n) :
     Formula.satisfies ρ (ja_order_least0_m co_ad_next_s (Fin.cases F (fun _ => ω)) S s r W) ↔
       Ja_order_least0_d co_ad_next_s
         ⟨Fin.cases (F.eval ρ) (fun _ => ω.eval ρ),ρ.free⟩ (S.eval ρ) (s.eval ρ) (r.eval ρ) (W.eval ρ) := by
@@ -35,7 +35,7 @@ noncomputable def Co_ad_step0_d (S s ω κ B G r W : M.Domain) : Prop :=
     ((M.mem i ω ∧ Rd_entry_d i r B) ∨
       (¬ M.mem i ω ∧ Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r W))
 
-theorem co_ad_step0_delta_l {n} (S s ω κ B G r W : Term n) : (co_ad_step0_m S s ω κ B G r W).IsDelta0 := by
+theoremₛ co_ad_step0_delta_l {n} (S s ω κ B G r W : Term n) : (co_ad_step0_m S s ω κ B G r W).IsDelta0 := by
   unfold co_ad_step0_m
   exact .existsMem _ <| .existsMem _ <| .conj (.mem ..) <| .conj (KP.ord0_delta_l _) <| .conj (fn0_delta_l ..) <|
     .conj (rd_graph_delta_l ..) <| .disj (.conj (.mem ..) (rd_entry0_delta_l ..))
@@ -53,7 +53,7 @@ noncomputable def co_ad_step_s : S1_binary 5 :=
 
 noncomputable def co_ad_step_env_l (S s ω κ B : M.Domain) : Env M 5 := ⟨fun i => [S,s,ω,κ,B].get i,fun _ => ω⟩
 
-theorem co_ad_step_sat_l (K : M.Models KP) (S s ω κ B G r : M.Domain) :
+theoremₛ co_ad_step_sat_l (K) (S s ω κ B G r : M.Domain) :
     co_ad_step_s.schema.denote (co_ad_step_env_l S s ω κ B) G r ↔
     ∃ i F, M.mem i κ ∧ M.IsOrdinal i ∧ Fn0_d i F G ∧ Rd_fun_d .range G G G F ∧
       ((M.mem i ω ∧ Rd_entry_d i r B) ∨
@@ -72,11 +72,11 @@ theorem co_ad_step_sat_l (K : M.Models KP) (S s ω κ B G r : M.Domain) :
     exact (ja_order_least0_iff_l K co_ad_next_s (co_ad_env_l ω F)).mpr ⟨W,p⟩
   · rintro ⟨i,F,iκ,ord,fn,range,mode⟩
     rcases mode with base | ⟨n,p⟩
-    · obtain_dep ⟨W,h⟩ := KP.exists_pair K i F
+    · obtainₛ W, h := ⟪{i, F}⟫
       exact ⟨W,(read W).mpr ⟨i,(h i).mpr (.inl rfl),F,(h F).mpr (.inr rfl),iκ,ord,fn,range,.inl base⟩⟩
     · obtain_dep ⟨T,h⟩ := (ja_order_least0_iff_l K co_ad_next_s (co_ad_env_l ω F)).mp p
-      obtain_dep ⟨P,pa⟩ := KP.exists_pair K i F
-      obtain_dep ⟨W,un⟩ := KP.exists_unionOfTwo K P T
+      obtainₛ P, pa := ⟪{i, F}⟫
+      obtainₛ W, un := ⟪P ∪ T⟫
       have lift (p : Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r T) :
           Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r W := by
         obtain_dep ⟨cand,a,aT,b,bT,U,uT,R,rT,q,qT,V,vT,J,jT,data⟩ := p
@@ -85,7 +85,7 @@ theorem co_ad_step_sat_l (K : M.Models KP) (S s ω κ B G r : M.Domain) :
       exact ⟨W,(read W).mpr ⟨i,(un i).mpr (.inl ((pa i).mpr (.inl rfl))),F,(un F).mpr (.inl ((pa F).mpr (.inr rfl))),
         iκ,ord,fn,range,.inr ⟨n,lift h⟩⟩⟩
 
-theorem co_ad_step_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {S O s ω κ B : M.Domain}
+theoremₛ co_ad_step_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {S O s ω κ B}
     (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O S) (bound : Rw_bound_d S O)
     (base : M.IsSetFunction (kp_pair_l (KPi.models_iff_l.mp K).1) B) :
@@ -119,7 +119,7 @@ set_predicate Co_ad_pair0_d / co_ad_pair0_m (ω p n W) in M using K, K.1 :=
   ⟪∃ t ∈ W, ∃ D ∈ W, ∃ a ∈ W, ∃ G ∈ W,
     t ∈ ω ∧ Oc_square_d(t,D,a,G) ∧ p ∈ D ∧ rd_entry0_sat_l(p,n,G)⟫
 
-theorem co_ad_pair0_delta_l {n} (ω p a W : Term n) : (co_ad_pair0_m ω p a W).IsDelta0 :=
+theoremₛ co_ad_pair0_delta_l {n} (ω p a W : Term n) : (co_ad_pair0_m ω p a W).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (.mem ..) (.conj (oc_square_delta_l ..) (.conj (.mem ..) (rd_entry0_delta_l ..)))
 
@@ -128,7 +128,7 @@ noncomputable def co_ad_pair_s : S1_binary 1 where
 
 noncomputable def co_ad_pair_env_l (ω : M.Domain) : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
 
-theorem co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
+theoremₛ co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
     co_ad_pair_s.schema.denote (co_ad_pair_env_l ω) p n ↔ ∃ t D a G,
       M.mem t ω ∧ Oc_square_d t D a G ∧ M.mem p D ∧ Rd_entry_d p n G := by
   rw [S1_binary.sat_l]
@@ -145,14 +145,14 @@ theorem co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
     exact ⟨W,(read W).mpr ⟨t,(cover t (by simp)).2,D,(cover D (by simp)).2,
       a,(cover a (by simp)).2,G,(cover G (by simp)).2,ht,h,d,p⟩⟩
 
-theorem co_ad_pair_code_l (Z : M.Models ZF) {ω p n i j : M.Domain} (tag : KPair_d M p i j)
+theoremₛ co_ad_pair_code_l (Z : M.Models ZF) {ω p n i j} (tag : KPair_d M p i j)
     (h : co_ad_pair_s.schema.denote (co_ad_pair_env_l ω) p n) : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) i j n := by
   obtain_dep ⟨t,D,a,G,_,cert,pD,pn⟩ := (co_ad_pair_sat_l (ZF.modelsKP Z) ω p n).mp h
   exact ((cert.codes_l Z i j n).mpr ⟨p,pD,tag,pn⟩).1
 
-theorem co_ad_pair_up_l (e : N.Domain → M.Domain)
+theoremₛ co_ad_pair_up_l (e : N.Domain → M.Domain)
     (ei : Function.Injective e) (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
-    {w p n : N.Domain} (cert : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
+    {w p n} (cert : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
     co_ad_pair_s.schema.denote (co_ad_pair_env_l (e w)) (e p) (e n) := by
   obtain_dep ⟨V,mat⟩ := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mp cert
   refine (co_ad_pair_s.sat_l (co_ad_pair_env_l (e w)) (e p) (e n)).mpr
@@ -168,7 +168,7 @@ theorem co_ad_pair_up_l (e : N.Domain → M.Domain)
 set_predicate Co_ad_cell0_d / co_ad_cell0_m (ω X C i r) in M :=
   ⟪r ⊆ ω ∧ ∀ n ∈ ω, n ∈ r ↔ ∃ j ∈ ω, ∃ p ∈ X, kpair0_sat_l(p,i,j) ∧ rd_entry0_sat_l(p,n,C)⟫
 
-theorem co_ad_cell0_delta_l {n} (ω X C i r : Term n) : (co_ad_cell0_m ω X C i r).IsDelta0 :=
+theoremₛ co_ad_cell0_delta_l {n} (ω X C i r : Term n) : (co_ad_cell0_m ω X C i r).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))))
 
@@ -179,10 +179,9 @@ set_predicate Co_ad_base_d / co_ad_base_m (ω B) in M using K, K.1 :=
     ∀ i ∈ ω, ∀ r ∈ Y, rd_entry0_sat_l(i,r,B) → Co_ad_cell0_d(ω,X,C,i,r)⟫
 
 /-- 每个有限方块证书都已在目标 KP 模型中。Σ₁ 收集配对值，再以有界分离造出各纤维和整列。 -/
-theorem co_ad_base_exists_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : N.Models KP)
-    (e : N.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
-    {ω : M.Domain} (hw : M.IsOmega ω) {w : N.Domain} (nw : N.IsOmega w) (wω : e w = ω) :
+theoremₛ co_ad_base_exists_l (Z) (wf : WellFounded M.mem) (k : N.Models KP)
+    (e ei ef)
+    {ω} (hw : M.IsOmega ω) {w} (nw : N.IsOmega w) (wω : e w = ω) :
     ∃ B, Co_ad_base_d w B := by
   let kp := ZF.modelsKP Z
   let I := kp_pair_l kp
@@ -225,19 +224,10 @@ theorem co_ad_base_exists_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : N.Mo
   let ρ : Env N 3 := ⟨fun i => [w,X,C].get i,fun _ => w⟩
   have sat i r : φ.toBinarySchema.denote ρ i r ↔ Co_ad_cell0_d w X C i r := readₛ co_ad_cell0_sat_l (hE := k.1) ..
   have total i : ∃ r, φ.toBinarySchema.denote ρ i r := by
-    let ψ : Delta0UnarySchema 4 := {
-      code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-        (.conj (kpair0_m .newest (.bound 6) (.bound 1)) (rd_entry0_m .newest (.bound 2) (.bound 5))))
-      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
-    let η := ρ.push i
-    let θ : Env N 4 := ⟨fun j => [w,X,C,i].get j,η.free⟩
-    have cells n : ψ.toUnarySchema.denote θ n ↔ ∃ j, N.mem j w ∧ ∃ p, N.mem p X ∧
-        KPair_d N p i j ∧ Rd_entry_d p n C := by
-      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l k.1,rd_entry0_sat_l k.1]
-      rfl
-    obtain_dep ⟨r,hr⟩ := KP.separation_exists_d k ψ θ w
+    obtainₛ r, hr := ⟪n ∈ w |
+      ∃ j ∈ w, ∃ p ∈ X, kpair0_sat_l(p, i, j) ∧ rd_entry0_sat_l(p, n, C)⟫ via₀ k
     exact ⟨r,(sat i r).mpr ⟨fun n nr => ((hr n).mp nr).1,fun n nw =>
-      (hr n).trans ((and_iff_right nw).trans (cells n))⟩⟩
+      (hr n).trans (and_iff_right nw)⟩⟩
   have unique i r t (hr : φ.toBinarySchema.denote ρ i r) (ht : φ.toBinarySchema.denote ρ i t) : r = t := by
     have a := (sat i r).mp hr
     have b := (sat i t).mp ht
@@ -261,9 +251,8 @@ noncomputable def Co_ad_rows_d (ω B : M.Domain) : Prop :=
     ∃ b, M.mem b ω ∧ ∀ m, M.mem m r → M.mem m t → M.mem m b
 
 /-- 初始分块公式连同每一项的有限配对证书可经传递包含上传。 -/
-theorem co_ad_base_image_l (k : N.Models KP) (l : M.Models KP) (e : N.Domain → M.Domain)
-    (ei : Function.Injective e) (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
-    {w B : N.Domain} (base : Co_ad_base_d w B) : Co_ad_base_d (e w) (e B) := by
+theoremₛ co_ad_base_image_l (k) (l : M.Models KP) (e ei ef)
+    {w B} (base : Co_ad_base_d w B) : Co_ad_base_d (e w) (e B) := by
   obtain_dep ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
   have push {A R T : N.Domain} (fn : Fn0_d A R T) : Fn0_d (e A) (e R) (e T) := by
     let ρ : Env N 3 := ⟨fun i => [A,R,T].get i,fun _ => T⟩
@@ -289,10 +278,8 @@ theorem co_ad_base_image_l (k : N.Models KP) (l : M.Models KP) (e : N.Domain →
       ((delta0_image_l e ei ef (co_ad_cell0_delta_l ..) τ).mp ((co_ad_cell0_sat_l (hE := k.1) τ ..).mpr h))
 
 /-- 纤维成员关系由环境中的实际自然数配对确定。 -/
-theorem co_ad_base_cell_l (Z : M.Models ZF) (k : N.Models KP)
-    (e : N.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
-    {w B i r : N.Domain} (base : Co_ad_base_d w B) (ir : Rd_entry_d i r B) :
+theoremₛ co_ad_base_cell_l (Z k e ei ef)
+    {w B i r} (base) (ir : Rd_entry_d i r B) :
     N.mem i w ∧ ∀ n, N.mem n r ↔ N.mem n w ∧ ∃ j, N.mem j w ∧
       Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) (e i) (e j) (e n) := by
   obtain_dep ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
@@ -319,10 +306,8 @@ theorem co_ad_base_cell_l (Z : M.Models ZF) (k : N.Models KP)
     exact (cell.2 n nw).mpr ⟨j,jw,p,pX,tag,eq ▸ pm⟩
 
 /-- 两个传递模型中构造的同编号纤维具有完全相同的环境像。 -/
-theorem co_ad_base_cell_image_l (Z : M.Models ZF) (k : N.Models KP)
-    (e : N.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
-    {w B i r : N.Domain} (base : Co_ad_base_d w B) (ir : Rd_entry_d i r B) (m : M.Domain) :
+theoremₛ co_ad_base_cell_image_l (Z k e ei ef)
+    .. (base ir) (m : M.Domain) :
     M.mem m (e r) ↔ M.mem m (e w) ∧ ∃ j, M.mem j (e w) ∧
       Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) (e i) j m := by
   have cell := (co_ad_base_cell_l Z k e ei ef base ir).2
@@ -337,10 +322,8 @@ theorem co_ad_base_cell_image_l (Z : M.Models ZF) (k : N.Models KP)
     exact (image_member_l e ei ef).mpr ((cell n).mpr ⟨nw,a,aw,h⟩)
 
 /-- 自然数配对的各个留数类在目标模型中无界且两两不交。 -/
-theorem co_ad_base_rows_l (Z : M.Models ZF) (k : N.Models KP)
-    (e : N.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
-    {w B : N.Domain} (nw : N.IsOmega w) (mw : M.IsOmega (e w)) (base : Co_ad_base_d w B) :
+theoremₛ co_ad_base_rows_l (Z k e ei ef)
+    .. (nw) (mw : M.IsOmega (e w)) (base) :
     Co_ad_rows_d w B := by
   let I := kp_pair_l (ZF.modelsKP Z)
   have rows {i r} (ir : Rd_entry_d i r B) := co_ad_base_cell_l Z k e ei ef base ir

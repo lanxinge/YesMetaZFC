@@ -13,7 +13,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem natural_pure (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {a : 𝒩.Carrier .set}
+theoremₛ natural_pure (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {a : 𝒩.Carrier .set}
     (ha : mem 𝒩 a (w 𝒩)) :
     PureModel.membership (PureProjectEmbedding.reduct 𝒩) a
       (PureNaturalInduction.omega (PureZFCModels.reduct_models h𝒩)) := by
@@ -21,9 +21,9 @@ theorem natural_pure (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {a : 𝒩
   rw [omega_agrees h𝒩] at ha
   simpa only [canonical, omega_final] using ha
 
-theorem pair_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ pair_injective (h𝒩)
     {a b c d : 𝒩.Carrier .set}
-    (ha : mem 𝒩 a (w 𝒩)) (hb : mem 𝒩 b (w 𝒩))
+    (ha) (hb : mem 𝒩 b (w 𝒩))
     (hc : mem 𝒩 c (w 𝒩)) (hd : mem 𝒩 d (w 𝒩))
     (h : pair 𝒩 a b = pair 𝒩 c d) : a = c ∧ b = d := by
   rw [pairing_agrees h𝒩 ha hb, pairing_agrees h𝒩 hc hd] at h
@@ -34,8 +34,8 @@ theorem pair_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact ((PureCompletedStage.realizes (PureZFCModels.reduct_models h𝒩)).function
     .godelPairing (.cons c (.cons d .nil)) _).mpr h
 
-theorem successor_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {a b : 𝒩.Carrier .set} (ha : mem 𝒩 a (w 𝒩))
+theoremₛ successor_injective (h𝒩)
+    {a b : 𝒩.Carrier .set} (ha)
     (h : suc 𝒩 a = suc 𝒩 b) : a = b := by
   rw [successor_agrees h𝒩, successor_agrees h𝒩,
     show suc (canonical h𝒩) a = PureNaturalInduction.succ (PureZFCModels.reduct_models h𝒩) a from succ_final _ _,
@@ -47,14 +47,14 @@ theorem successor_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [h]
   balance [PureNaturalInduction.succ_project]
 
-theorem numeral_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {a b : Nat} (h : numeral 𝒩 a = numeral 𝒩 b) : a = b := by
+theoremₛ numeral_injective (h𝒩)
+    {a b} (h : numeral 𝒩 a = numeral 𝒩 b) : a = b := by
   classical
   by_cases hEq : a = b
   · exact hEq
   · exact False.elim ((intrinsic_zfc_certificate_core.numeral_ne hEq).semantically_entails 𝒩 h𝒩 h)
 
-theorem fields_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ fields_injective (h𝒩)
     {left right : List (𝒩.Carrier .set)}
     (hLeft : ∀ a ∈ left, mem 𝒩 a (w 𝒩)) (hRight : ∀ a ∈ right, mem 𝒩 a (w 𝒩))
     (h : fieldsCode 𝒩 left = fieldsCode 𝒩 right) : left = right := by
@@ -90,9 +90,9 @@ theorem fields_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       have hFields := pair_injective h𝒩 hA (fields_natural h𝒩 hAs) hB (fields_natural h𝒩 hBs) hInner
       rw [hFields.1, ih hAs hBs hFields.2]
 
-theorem node_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {tag other : Nat} {left right : List (𝒩.Carrier .set)}
-    (hLeft : ∀ a ∈ left, mem 𝒩 a (w 𝒩)) (hRight : ∀ a ∈ right, mem 𝒩 a (w 𝒩))
+theoremₛ node_injective (h𝒩)
+    {tag other} {left right}
+    (hLeft hRight)
     (h : node 𝒩 tag left = node 𝒩 other right) : tag = other ∧ left = right := by
   have hPair := successor_injective h𝒩
     (pairing_spec h𝒩 (numeral_natural h𝒩 tag) (fields_natural h𝒩 hLeft)).1 h

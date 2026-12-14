@@ -18,9 +18,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_cmp_l (hZF : M.Models ZF) (hN : Extensional N)
+theoremₛ image_cmp_l (hZF : M.Models ZF) (hN : Extensional N)
     (j : M.Domain → N.Domain) (inj : Function.Injective j)
-    (full : ∀ a y, N.mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y) {B R z p q : M.Domain} :
+    (full : ∀ a y, N.mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y) {B R z p q} :
     Cmp_d N (j B) (j R) (j z) (j p) (j q) ↔ Cmp_d M B R z p q := by
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
   constructor
@@ -35,10 +35,9 @@ noncomputable def Qread_d (j : M.Domain → N.Domain) (H : M.Domain → Prop) (A
   ∀ x, N.mem x D ↔ ∃ q, M.mem q L ∧ q ≠ d ∧ j q = x ∧
     ∀ a y, M.mem a A → (∃ r, H r ∧ M.mem r a) → Entry_d M a y J → Cmp_d M L V d q y
 
-theorem Qread_d.order_l (hZF : M.Models ZF) (hN : Extensional N)
-    {j : M.Domain → N.Domain} (inj : Function.Injective j)
-    (full : ∀ a y, N.mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y)
-    {H : M.Domain → Prop} {A L V d J : M.Domain} {D : N.Domain}
+theoremₛ Qread_d.order_l (hZF hN)
+    {j} (inj full)
+    {H} {A L V d J} {D}
     (read : Qread_d j H A L V d J D) (O : Cond_order_d M L V d) : Cond_order_d N D (j V) (j d) := by
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
   refine ⟨?_,?_,?_⟩
@@ -57,8 +56,8 @@ theorem Qread_d.order_l (hZF : M.Models ZF) (hN : Extensional N)
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M Q T w)
-    {H : M.Domain → Prop} (generic : Generic_d M Q T w H) (fn : M.IsSetFunctionFromTo I J A L) :
+theoremₛ quotient_intermediate_l {Q T w A L V d J} (O : Cond_order_d M Q T w)
+    {H} (generic : Generic_d M Q T w H) (fn : M.IsSetFunctionFromTo I J A L) :
     ∃ c, H c ∧ ∃ j : M.Domain → (extension_l M hZF Q T w H).Domain, Function.Injective j ∧
       (∀ a y, (extension_l M hZF Q T w H).mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y) ∧
       (∀ a t, Check_d M c a t → Qval_d M Q T w H t (j a)) ∧
@@ -72,13 +71,7 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
   have ground := gname_value_l hZF O generic name value j checks
   have hy r : E.mem (j r) Y ↔ H r :=
     (ground (j r)).trans ⟨fun ⟨s,hs,eq⟩ => inj eq ▸ hs,fun hr => ⟨r,hr,rfl⟩⟩
-  let ρ : Env E 1 := ⟨fun _ => Y,fun _ => Y⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))) }
-  obtain_dep ⟨W,members⟩ := ZF.separation_exists_d hE φ ρ (j A)
-  have member x : E.mem x W ↔ E.mem x (j A) ∧ ∃ r, E.mem r x ∧ E.mem r Y := by
-    have h := members x
-    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at h
-    exact h
+  obtainₛ W, member := ⟪x ∈ (j A) | ∃ r ∈ x, r ∈ Y⟫
   have oldMember a : E.mem (j a) W ↔ M.mem a A ∧ ∃ r, H r ∧ M.mem r a := by
     apply (member (j a)).trans
     apply and_congr (image_member_l j inj full)
@@ -88,19 +81,8 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
       exact ⟨r,(hy r).mp hY,ra⟩
     · rintro ⟨r,hr,ra⟩
       exact ⟨j r,(full a (j r)).mpr ⟨r,ra,rfl⟩,(hy r).mpr hr⟩
-  let η : Env E 5 := ⟨fun i => [j L,j V,j d,j J,W].get i,fun _ => Y⟩
-  let ψ : UnarySchema 5 := { code := closedₛ set[6] ⟪
-    ⌜(.newest : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
-    (∀ a ∈ ⌜(.bound 5 : Term 6)⌝ₛ, ∀ y, ⌜entry_m⌝ₚ(a,y,⌜(.bound 4 : Term 6)⌝ₛ) →
-      ⌜cmp_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.newest : Term 6)⌝ₛ,y))⟫ }
-  obtain_dep ⟨D,conditions⟩ := ZF.separation_exists_d hE ψ η (j L)
-  have read x : E.mem x D ↔ E.mem x (j L) ∧ x ≠ j d ∧
-      ∀ a, E.mem a W → ∀ y, Entry_d E a y (j J) → Cmp_d E (j L) (j V) (j d) x y := by
-    apply (conditions x).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hE.1,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
-      Formula.satisfies_imp_iff,entry_sat_l E hE.1,cmp_sat_l E hE.1,Definitional.Term.eval_weaken]
-    rfl
+  obtainₛ D, read := ⟪x ∈ (j L) |
+    x ≠ ⌜j d⌝ₛ ∧ ∀ a ∈ W, ∀ y, entry_sat_l(a, y, ⌜j J⌝ₛ) → Cmp_d(⌜j L⌝ₛ, ⌜j V⌝ₛ, ⌜j d⌝ₛ, x, y)⟫
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hE.1
   have imageFn := image_function_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) j inj full fn
   refine_pack ⟨b,hb,j,inj,full,checks,D,fun x => (read x).trans ⟨?_,?_⟩⟩
@@ -130,7 +112,7 @@ universe u v
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem boolean_cmp_meet_l {A R z a b m : M.Domain} (h : BooleanZF.Boolean_d I A R z)
+theoremₛ boolean_cmp_meet_l {A R z a b m} (h : BooleanZF.Boolean_d I A R z)
     (meet : BooleanZF.Meet_d I A R a b m) : Cmp_d M A R z a b ↔ m ≠ z := by
   constructor
   · rintro ⟨r,hr,rb⟩ eq
@@ -140,7 +122,7 @@ theorem boolean_cmp_meet_l {A R z a b m : M.Domain} (h : BooleanZF.Boolean_d I A
     have bounds := BooleanZF.meet_bounds_d I h.order meet
     exact ⟨m,⟨meet.1,nz,bounds.1⟩,bounds.2⟩
 
-theorem badj_cmp_l {A R z B S w F b a c y : M.Domain}
+theoremₛ badj_cmp_l {A R z B S w F b a c y}
     (L : BooleanZF.Boolean_d I A R z) (K : BooleanZF.Boolean_d I B S w)
     (h : BooleanZF.Bh_d I A R z B S w F) (ba : BooleanZF.Badj_d I A R B S F b a)
     (cy : Entry_d M c y F) : Cmp_d M B S w b y ↔ Cmp_d M A R z a c := by
@@ -168,14 +150,14 @@ variable {Q T w K S e : M.Domain} (O : Cond_order_d M Q T w)
 include O family order algebra empty generic
 
 omit O in
-theorem ropen_hit_cmp_l {a b : M.Domain} (ha : M.mem a K) (hb : M.mem b K)
+theoremₛ ropen_hit_cmp_l {a b} (ha : M.mem a K) (hb : M.mem b K)
     (hitA : ∃ q, H q ∧ M.mem q a) (hitB : ∃ q, H q ∧ M.mem q b) : Cmp_d M K S e a b := by
   obtain_dep ⟨m,meet⟩ := algebra.meet a b ha hb
   have inter := ropen_meet_values_l hZF family order algebra ha hb meet
   obtain_dep ⟨q,_,qm⟩ := (ropen_hit_inter_l ((family a).mp ha) ((family b).mp hb) inter generic).mpr ⟨hitA,hitB⟩
   exact (boolean_cmp_meet_l hZF algebra meet).mpr (fun eq => empty q (eq ▸ qm))
 
-theorem ropen_hit_iff_all_cmp_l {a : M.Domain} (ha : M.mem a K) :
+theoremₛ ropen_hit_iff_all_cmp_l .. (ha) :
     (∃ q, H q ∧ M.mem q a) ↔ ∀ c, M.mem c K → (∃ q, H q ∧ M.mem q c) → Cmp_d M K S e a c := by
   refine ⟨fun hit c hc hhit => ropen_hit_cmp_l hZF family order algebra empty generic ha hc hit hhit,?_⟩
   intro all
@@ -186,7 +168,7 @@ theorem ropen_hit_iff_all_cmp_l {a : M.Domain} (ha : M.mem a K) :
   obtain_dep ⟨r,hr,rn⟩ := all n neg.1 hit
   balance [hr.2.1, algebra.disjoint_l, hr.1, hr.2.2]
 
-theorem ropen_interval_hit_neg_l {u A a n : M.Domain} (interval : BooleanZF.Bi_d I K S u A)
+theoremₛ ropen_interval_hit_neg_l {u A a n} (interval : BooleanZF.Bi_d I K S u A)
     (hit : ∃ q, H q ∧ M.mem q u) (ha : M.mem a A) (neg : BooleanZF.Imp_d I A S a e n) :
     (∃ q, H q ∧ M.mem q n) ↔ ¬ ∃ q, H q ∧ M.mem q a := by
   obtain_dep ⟨v,av⟩ := algebra.imp a e ((interval.carrier a).mp ha).1 algebra.bot_mem
@@ -197,8 +179,7 @@ theorem ropen_interval_hit_neg_l {u A a n : M.Domain} (interval : BooleanZF.Bi_d
   exact (ropen_hit_inter_l ((family u).mp interval.bound) ((family v).mp av.1) inter generic).trans
     ((and_iff_right hit).trans (ropen_hit_neg_l hZF O family order generic algebra empty ((interval.carrier a).mp ha).1 av))
 
-theorem ropen_interval_hit_iff_all_cmp_l {u A a : M.Domain} (interval : BooleanZF.Bi_d I K S u A)
-    (hit : ∃ q, H q ∧ M.mem q u) (ha : M.mem a A) :
+theoremₛ ropen_interval_hit_iff_all_cmp_l .. (interval hit ha) :
     (∃ q, H q ∧ M.mem q a) ↔ ∀ c, M.mem c A → (∃ q, H q ∧ M.mem q c) → Cmp_d M A S e a c := by
   have L := interval.boolean_l I algebra
   constructor
@@ -216,9 +197,8 @@ theorem ropen_interval_hit_iff_all_cmp_l {u A a : M.Domain} (interval : BooleanZ
     obtain_dep ⟨r,hr,rn⟩ := all n neg.1 nhit
     balance [hr.2.1, L.disjoint_l, hr.1, hr.2.2]
 
-theorem Qread_d.projection_l {N : Structure.{v}} {j : M.Domain → N.Domain} (inj : Function.Injective j)
-    {u A L V d J x a : M.Domain} {D : N.Domain} (interval : BooleanZF.Bi_d I K S u A)
-    (hit : ∃ q, H q ∧ M.mem q u) (target : BooleanZF.Boolean_d I L V d)
+theoremₛ Qread_d.projection_l {N : Structure.{v}} {j : M.Domain → N.Domain} (inj : Function.Injective j)
+    {u A L V d J x a : M.Domain} {D : N.Domain} (interval hit) (target : BooleanZF.Boolean_d I L V d)
     (hom : BooleanZF.Bh_d I A S e L V d J) (read : Qread_d j H A L V d J D)
     (xa : BooleanZF.Badj_d I A S L V J x a) :
     N.mem (j x) D ↔ x ≠ d ∧ ∃ q, H q ∧ M.mem q a := by

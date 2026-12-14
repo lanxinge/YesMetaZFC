@@ -9,15 +9,15 @@ universe u
 variable {M N : Structure.{u}}
 
 /-- 地面旧名称的闭支撑可限制到小地面中实际存在的传递容器。 -/
-private theorem il_weak_name_down_l (kp : M.Models KP) (kn : N.Models KP)
+private theoremₛ il_weak_name_down_l (kp : M.Models KP) (kn : N.Models KP)
     (wf : _root_.WellFounded M.mem) (j : M.Domain → N.Domain) (ji : Function.Injective j)
     (jf : ∀ a x, N.mem x (j a) ↔ ∃ b, M.mem b a ∧ j b = x)
     (subsets : ∀ A X, N.MemberSubset X (j A) → ∃ Y, j Y = X)
-    {B t : M.Domain} (named : Name_d N (j B) (j t)) : Name_d M B t := by
+    {B t} (named : Name_d N (j B) (j t)) : Name_d M B t := by
   have ki : M.Models KPi := (KPi.models_iff_l).mpr ⟨kp,fun _ _ step x => wf.induction x step⟩
   obtain_dep ⟨T,tr,tT⟩ := KPi.transitive_cover_l ki t
   obtain_dep ⟨S,tS,hS⟩ := named
-  obtain ⟨A,hA⟩ := KP.intersection_exists_d kn S (j T)
+  obtainₛ A, hA := ⟪z ∈ S | z ∈ ⌜(j T)⌝ₛ⟫
   obtain ⟨U,jU⟩ := subsets T A (fun a h => ((hA a).mp h).2)
   have tr' : N.TransitiveSet (j T) := by
     intro x hx y hy
@@ -35,13 +35,11 @@ private theorem il_weak_name_down_l (kp : M.Models KP) (kn : N.Models KP)
 
 /-- 旧小模型是大地面中的集合时，整个小扩张是同一个大泛型下的实际集合值。
     定义域是小模型的名称集合，向下还原由共享子集和传递支撑保证。 -/
-theorem il_weak_extension_range_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_schema_d N)
-    (wf : _root_.WellFounded M.mem) (wn : _root_.WellFounded N.mem)
-    (j : M.Domain → N.Domain) (ji : Function.Injective j)
-    (jf : ∀ a x, N.mem x (j a) ↔ ∃ b, M.mem b a ∧ j b = x)
-    (subsets : ∀ A X, N.MemberSubset X (j A) → ∃ Y, j Y = X)
+theoremₛ il_weak_extension_range_l (kp kn) (sep : Sep_schema_d N)
+    (wf) (wn : _root_.WellFounded N.mem)
+    (j ji jf subsets)
     (C : N.Domain) (range : ∀ x, N.mem x C ↔ ∃ a, j a = x)
-    {B : M.Domain} {b : N.Domain} {G : N.Domain → Prop} (bB : N.mem b (j B)) (bG : G b) :
+    {B} {b} {G} (bB : N.mem b (j B)) (bG : G b) :
     let E := ext_structure_l (il_weak_names_l kp wf B) (G ∘ j)
     let F := ext_structure_l (il_weak_names_l kn wn (j B)) G
     ∃ t, ∃ D : F.Domain, Ng_name_d N (j B) C t ∧ Val_d N (j B) G t D.val ∧
@@ -49,15 +47,11 @@ theorem il_weak_extension_range_l (kp : M.Models KP) (kn : N.Models KP) (sep : S
   let E := ext_structure_l (il_weak_names_l kp wf B) (G ∘ j)
   let F := ext_structure_l (il_weak_names_l kn wn (j B)) G
   have empty {L : Structure.{u}} (k : L.Models KP) (P : L.Domain) : ∃ t, Name_d L P t := by
-    obtain ⟨t,ht⟩ := KP.exists_empty k
+    obtainₛ t, ht := ⟪∅[L]⟫
     exact ⟨t,name_empty_l L (KP.exists_pair k) P t ht⟩
   let aeval := ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j)
   let xeval := ext_iff_l N wn (ground_setlike_l N) (j B) (empty kn (j B)) G
-  let ρ : Env N 1 := ⟨fun _ => j B,fun _ => j B⟩
-  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
-  obtain ⟨S,spec⟩ := sep φ ρ C
-  have read t : N.mem t S ↔ N.mem t C ∧ Name_d N (j B) t :=
-    (spec t).trans (and_congr_right fun _ => readₛ name_sat_l N kn.1 (ρ.push t) (.bound 1) .newest)
+  obtainₛ S, read := ⟪t ∈ C | Name_d(⌜j B⌝ₛ, t)⟫ via sep
   have sup : Supp_d N (j B) S := by
     intro s sS p ps
     obtain ⟨sC,n⟩ := (read s).mp sS
@@ -69,7 +63,7 @@ theorem il_weak_extension_range_l (kp : M.Models KP) (kn : N.Models KP) (sep : S
     obtain ⟨q₀,_,rfl⟩ := (jf p₀ q).mp qp
     obtain ⟨a₀,_,rfl⟩ := (jf q₀ a).mp aq
     exact ⟨j a₀,r,ar,(read (j a₀)).mpr ⟨(range _).mpr ⟨a₀,rfl⟩,T,aT,hT⟩,rB⟩
-  obtain ⟨t,prod⟩ := KP.kprod_exists_l kn S (j B)
+  obtainₛ t, prod := ⟪S ×ₖ (j B)⟫
   have tn : Name_d N (j B) t := name_adjoin_l N (KP.exists_pair kn) (KP.exists_union kn) sup (fun p hp => by
     obtain_dep ⟨s,sS,r,rB,sr⟩ := (prod p).mp hp
     exact ⟨s,r,sr,sS,rB⟩)

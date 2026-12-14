@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Stage.Embedding
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 局部阶段映射的约减公式与受限加强
 
@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}} in
 set_predicate Red_formula_d / red_m (R Q S w F x p) in M satisfies red_formula_l :=
   ⟪∀ y z, entry_sat_l(y, z, F) ∧ entry_sat_l(y, p, R) → cmp_sat_l(Q, S, w, x, z)⟫
 
-theorem red_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
+theoremₛ red_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (ρ : Env M n) (R Q S w F x p : Term n) :
     Formula.satisfies ρ (red_m R Q S w F x p) ↔
       Red_d M (R.eval ρ) (Q.eval ρ) (S.eval ρ) (w.eval ρ) (F.eval ρ) (x.eval ρ) (p.eval ρ) := by
@@ -27,21 +27,20 @@ theorem red_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
 
 variable {M : SetTheory.Structure.{u}} {P R z Q S w F : M.Domain}
 
-theorem red_lower_l (O : Cond_order_d M P R z) (h : Reg_map_d M P R z Q S w F)
+theoremₛ red_lower_l (O : Cond_order_d M P R z) (h : Reg_map_d M P R z Q S w F)
     {x p q} (hp : M.mem p P) (hq : Below_d M P R z q p) (hr : Red_d M R Q S w F x p) :
     Red_d M R Q S w F x q :=
   fun r y hry hrq => hr r y hry (O.trans r q p (h.domain r y hry).1 hq.1 hp hrq hq.2.2)
 
-theorem red_image_l (L : Cond_order_d M Q S w) (h : Reg_map_d M P R z Q S w F)
+theoremₛ red_image_l (L : Cond_order_d M Q S w) (h)
     {p x} (hx : Entry_d M p x F) : Red_d M R Q S w F x p := by
   intro q y hy hqp
   have hyQ := (h.domain q y hy).2.2
   exact ⟨y, ⟨hyQ.1, hyQ.2, by balance [h.mono]⟩, L.refl y hyQ.1⟩
 
 /-- 目标条件位于另一阶段像以下时，源约减可与该源界共同加强。 -/
-theorem red_refine_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (h : Reg_map_d M P R z Q S w F) {x p q y}
-    (hx : M.mem x Q) (hp : M.mem p P) (hpz : p ≠ z) (hr : Red_d M R Q S w F x p)
+theoremₛ red_refine_l (O L h) {x p q y}
+    (hx : M.mem x Q) (hp) (hpz : p ≠ z) (hr)
     (hy : Entry_d M q y F) (hxy : Entry_d M x y S) :
     ∃ r, Below_d M P R z r p ∧ Entry_d M r q R ∧ Red_d M R Q S w F x r := by
   obtain ⟨v, hpv⟩ := h.total p hp hpz
@@ -51,9 +50,8 @@ theorem red_refine_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   exact ⟨r, hrp, hrq, by balance [red_lower_l]⟩
 
 /-- 每个阶段像以下的正目标条件，都有位于对应源条件以下的实际约减。 -/
-theorem reg_reduce_below_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (h : Reg_map_d M P R z Q S w F) {x p y}
-    (hx : M.mem x Q) (hxw : x ≠ w) (hy : Entry_d M p y F) (hxy : Entry_d M x y S) :
+theoremₛ reg_reduce_below_l (O L h) {x p y}
+    (hx : M.mem x Q) (hxw : x ≠ w) (hy : Entry_d M p y F) (hxy) :
     ∃ r, Below_d M P R z r p ∧ Red_d M R Q S w F x r := by
   obtain_dep ⟨q, hq, hqz, hr⟩ := h.reduction x hx hxw p y hy hxy
   obtain_dep ⟨r, hrq, hrp, hred⟩ := red_refine_l O L h hx hq hqz hr hy hxy

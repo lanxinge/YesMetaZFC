@@ -19,7 +19,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem It_local_d.function_l {ω X R κ L F : M.Domain} (ht : M.TransitiveSet X)
+theoremₛ It_local_d.function_l {ω X R κ L F} (ht : M.TransitiveSet X)
     (pair : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (code : ∃ c, Smem_d I c X R) (loc : It_local_d I ω X R κ L F) : M.IsSetFunction I F := by
   obtain_dep ⟨hw, hk, hl, hf, loc⟩ := (it_local_mem_l I code).mp loc
@@ -31,8 +31,8 @@ theorem It_local_d.function_l {ω X R κ L F : M.Domain} (ht : M.TransitiveSet X
   exact (rt_function_l ht nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pair ⟨F, hf⟩).mp graph
 
 /-- 一个已拥有的有限列相对幂集，实际分离出每个有限幂的相对幂集。 -/
-theorem sf_finite_power_l {ω κ K X R P : M.Domain} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
-    (code : ∃ c, Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ sf_finite_power_l {ω κ K X R P} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
+    (code) (theory : Sc_theory_d I ω X R)
     (finite : Fseq_space_d I ω κ K) (hP : M.mem P X) (power : Source_d X K P) :
     ∀ n D, M.mem n ω → M.mem D X → Ep_space_d κ n D → ∃ Q, M.mem Q X ∧ Source_d X D Q := by
   obtain_dep ⟨c, model⟩ := code
@@ -40,8 +40,8 @@ theorem sf_finite_power_l {ω κ K X R P : M.Domain} (hω : M.IsOmega ω) (hX : 
   exact sc_power_subset_l hZF hω hX model theory hD hP power
     (fun s hs => (finite s).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ((space s).mp hs)⟩)
 
-theorem em_family_relative_l {ω κ c X R L F : M.Domain}
-    (hω : M.IsOmega ω) (source : Fs_read_d ω X) (model : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ em_family_relative_l {ω κ c X R L F}
+    (hω) (source : Fs_read_d ω X) (model : Smem_d I c X R) (theory)
     (powers : ∀ n D, M.mem n ω → M.mem D X → Ep_space_d κ n D → ∃ Q, M.mem Q X ∧ Source_d X D Q)
     (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X)
     (family : Formula.satisfies
@@ -76,17 +76,14 @@ theorem em_family_relative_l {ω κ c X R L F : M.Domain}
     exact_pack ⟨n.val, D.val, hn, (rt_fn_l source.transitive ne hZF.1 ..).mp ha, space,
       sf_maximal_relative_l hZF hω source.transitive model theory ne D ⟨U, au.2⟩ ⟨Q, hQ⟩ subsets hU⟩
 
-theorem It_local_d.measures_l {ω κ X R L F : M.Domain} (hω : M.IsOmega ω) (source : Fs_read_d ω X)
-    (code : ∃ c, Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (powers : ∀ n D, M.mem n ω → M.mem D X → Ep_space_d κ n D → ∃ Q, M.mem Q X ∧ Source_d X D Q)
+theoremₛ It_local_d.measures_l {ω κ X R L F} (hω source code theory powers)
     (locality : It_local_d I ω X R κ L F) : Em_source_d ω κ L X F := by
   obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp locality
   obtain_dep ⟨c, model⟩ := code
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff] at loc
   balance [em_family_relative_l, loc.1.2.2.2.2.2.2.1]
 
-theorem ec_coherent_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
-    (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X) (coherent : Formula.satisfies
+theoremₛ ec_coherent_relative_l .. (source hκ hL hF) (coherent : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, source.omega_mem⟩))),
         fun _ => ⟨ω, source.omega_mem⟩⟩ : Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) 4)
       (es_coherent_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest)) : Ec_source_d I ω κ L X F := by
@@ -136,15 +133,13 @@ theorem ec_coherent_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X
   · rfl
   · exact hn
 
-theorem It_local_d.coherent_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
-    (code : ∃ c, Smem_d I c X R) (locality : It_local_d I ω X R κ L F) : Ec_source_d I ω κ L X F := by
+theoremₛ It_local_d.coherent_l .. (source code locality) : Ec_source_d I ω κ L X F := by
   obtain_dep ⟨hω, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp locality
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff] at loc
   balance [ec_coherent_relative_l, loc.1.2.2.2.2.2.2.2.1]
 
 /-- 所有内部有限坐标图都在源中，故原子测度集合的完整背景规格可直接读取。 -/
-theorem ea_atoms_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
-    (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X) (atoms : Formula.satisfies
+theoremₛ ea_atoms_relative_l .. (source hκ hL hF) (atoms : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, source.omega_mem⟩))),
         fun _ => ⟨ω, source.omega_mem⟩⟩ : Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) 4)
       (ea_atoms_m (.bound 3) (.bound 2) (.bound 1) .newest)) : Ea_atoms_d ω κ L F := by
@@ -182,8 +177,7 @@ theorem ea_atoms_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
   · let s' : N.Domain := ⟨s, source.functions n κ s hn (source.transitive κ hκ) hs.1⟩
     exact (ts s').mpr ⟨(rt_fn_l source.transitive ne hZF.1 ..).mpr hs.1, (test s').mpr hs.2⟩
 
-theorem It_local_d.atoms_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
-    (code : ∃ c, Smem_d I c X R) (loc : It_local_d I ω X R κ L F) : Ea_atoms_d ω κ L F := by
+theoremₛ It_local_d.atoms_l {ω κ X R L F} (source code loc) : Ea_atoms_d ω κ L F := by
   obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp loc
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp loc).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
@@ -191,8 +185,7 @@ theorem It_local_d.atoms_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
   balance [ea_atoms_relative_l]
 
 /-- 正规性只读取源内代表；测度及其成员均由原源内扩展器图提供。 -/
-theorem en_normal_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
-    (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X) (normal : Formula.satisfies
+theoremₛ en_normal_relative_l .. (source hκ hL hF) (normal : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, source.omega_mem⟩))),
         fun _ => ⟨ω, source.omega_mem⟩⟩ : Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) 4)
       (en_normal_m (.bound 3) (.bound 2) (.bound 1) .newest)) : En_source_d ω κ L X F := by
@@ -232,8 +225,7 @@ theorem en_normal_relative_l {ω κ X L F : M.Domain} (source : Fs_read_d ω X)
   exact (en_graph_sat_l hZF.1 ..).mp ((rt_model_delta_l source.transitive ne (en_graph_delta_l ..) ρ).mp
     ((en_graph_sat_l he ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr (point s' hs)))
 
-theorem It_local_d.normal_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
-    (code : ∃ c, Smem_d I c X R) (loc : It_local_d I ω X R κ L F) : En_source_d ω κ L X F := by
+theoremₛ It_local_d.normal_l {ω κ X R L F} (source code loc) : En_source_d ω κ L X F := by
   obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp loc
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp loc).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
@@ -242,7 +234,7 @@ theorem It_local_d.normal_l {ω κ X R L F : M.Domain} (source : Fs_read_d ω X)
 
 omit hZF in
 /-- 内部所属判断和子集一致性直接生成施加源的完整初等定向极限。 -/
-theorem It_local_d.apply_l (hZFC : M.Models ZFC) {ω κ K K' X R Y S L F P : M.Domain}
+theoremₛ It_local_d.apply_l (hZFC : M.Models ZFC) {ω κ K K' X R Y S L F P}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S)
     (hP : M.mem P Y) (power : Source_d Y K' P) (agree : Ea_agree_d ω κ Y X)
@@ -257,8 +249,8 @@ theorem It_local_d.apply_l (hZFC : M.Models ZFC) {ω κ K K' X R Y S L F P : M.D
   balance [ep_apply_l]
 
 /-- 同一内部测度的有界商全部留在当前源中，可供枝反射读取下降链。 -/
-theorem It_local_d.bounded_model_l {ω κ X S L F Q R a U : M.Domain}
-    (hω : M.IsOmega ω) (source : Fs_read_d ω X) (code : ∃ c, Smem_d I c X S)
+theoremₛ It_local_d.bounded_model_l {ω κ X S L F Q R a U}
+    (hω) (source : Fs_read_d ω X) (code : ∃ c, Smem_d I c X S)
     (theory : Sc_theory_d I ω X S) (power : Sc_power_d X) (locality : It_local_d I ω X S κ L F)
     (ha : Rd_entry_d a U F) (hQ : M.mem Q X) (hR : M.mem R X) (nonempty : ∃ x, M.mem x Q) :
     ∃ n D G d p C T, M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧

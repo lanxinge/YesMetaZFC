@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Basic
 import YesMetaZFC.Model.Forcing.Functions.Generic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意阶段在指定前缀泛型下的旧条件名称
 
@@ -20,7 +20,7 @@ set_predicate Row_quot_d / row_quot_m (α B b D N K) in M using I :=
 
 
 /-- 商条件名称由旧条件和前缀唯一确定，不需要选择名称或商代表。 -/
-theorem row_quot_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (α D N : M.Domain) :
+theoremₛ row_quot_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (α D N : M.Domain) :
     ∃ K, Row_quot_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B b D N K := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨X, hX, hn⟩ := check_image_l hZF hb D
@@ -40,7 +40,7 @@ theorem row_quot_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (α D N : M
     ⟨(hX v).mpr (h.2.elim fun r h => ⟨r, h.1, h.2.2.2⟩),
       h.1, (hφ v a).mpr h.2⟩⟩
 
-theorem row_quot_unique_l (hE : Extensional M) {I : kpair_convention_l.Interpretation M} {α B b D N K L}
+theoremₛ row_quot_unique_l (hE : Extensional M) {I : kpair_convention_l.Interpretation M} {α B b D N K L}
     (hK : Row_quot_d I α B b D N K) (hL : Row_quot_d I α B b D N L) : K = L := by
   have rel {v} (hv : Name_d M B v) : ∀ x, M.mem x v → ∃ a b, KPair_d M x a b := by
     obtain_dep ⟨W, hv, hW⟩ := hv
@@ -54,8 +54,8 @@ set_predicate Row_dec_d / row_dec_m (α B R b D N τ c r a v) in M using I :=
 
 
 /-- 任意阶段的商成员力迫直接给出稠密的旧条件决定分支。 -/
-theorem row_quot_decide_l {I : kpair_convention_l.Interpretation M} {α B R b D N K τ p}
-    (hK : Row_quot_d I α B b D N K) (hτ : Mem_force_d M B R B p τ K) :
+theoremₛ row_quot_decide_l {I} {α B R b D N K τ p}
+    (hK) (hτ : Mem_force_d M B R B p τ K) :
     Dense_d M B R B (fun c => ∃ r a v, Row_dec_d I α B R b D N τ c r a v) p := by
   intro q hq
   obtain_dep ⟨c, v, a, hcq, hva, hca, he⟩ := hτ.2 q hq
@@ -63,8 +63,8 @@ theorem row_quot_decide_l {I : kpair_convention_l.Interpretation M} {α B R b D 
   exact_pack ⟨c, hcq, r, a, v, hr, hrN, ha, har, hv, ⟨hcq.1, hcq.2.1, hca⟩, he⟩
 
 /-- 旧条件的规范名称给出商条件名称的实际实例。 -/
-theorem row_quot_check_l (hZF : M.Models ZF) {I : kpair_convention_l.Interpretation M} {α B R b D N K r a v p}
-    (O : Cond_order_d M B R B) (hb : M.mem b B) (hK : Row_quot_d I α B b D N K)
+theoremₛ row_quot_check_l (hZF) {I} {α B R b D N K r a v p}
+    (O : Cond_order_d M B R B) (hb hK)
     (hr : M.mem r D) (hrN : M.mem r N) (ha : M.mem a B) (har : M.IsRestrictionOf I a r α)
     (hv : Check_d M b r v) (hp : M.mem p B) (hpa : Entry_d M p a R) :
     Mem_force_d M B R B p v K :=
@@ -72,10 +72,10 @@ theorem row_quot_check_l (hZF : M.Models ZF) {I : kpair_convention_l.Interpretat
     ((hK.2 v a).mpr ⟨ha, r, hr, hrN, har, hv⟩) hpa
 
 /-- 商条件名称被迫取值于每个包含 D∩N 的旧集合。 -/
-theorem row_quot_subset_l (hZF : M.Models ZF) {I : kpair_convention_l.Interpretation M} {α B R b D N K X ν τ p}
-    (O : Cond_order_d M B R B) (hb : M.mem b B) (hK : Row_quot_d I α B b D N K)
+theoremₛ row_quot_subset_l (hZF) {I} {α B R b D N K X ν τ p}
+    (O hb hK)
     (hX : ∀ r, M.mem r D → M.mem r N → M.mem r X)
-    (hν : Check_d M b X ν) (hpb : Entry_d M p b R) (hτ : Mem_force_d M B R B p τ K) :
+    (hν : Check_d M b X ν) (hpb : Entry_d M p b R) (hτ) :
     Mem_force_d M B R B p τ ν := by
   refine ⟨hτ.1, fun q hq => ?_⟩
   obtain_dep ⟨r, t, a, hrq, hta, _, he⟩ := hτ.2 q hq
@@ -85,9 +85,9 @@ theorem row_quot_subset_l (hZF : M.Models ZF) {I : kpair_convention_l.Interpreta
   exact_pack ⟨r, t, b, hrq, htb, O.trans r p b hrq.1 hτ.1 hb (below_trans_l O hτ.1 hrq hq).2.2 hpb, he⟩
 
 /-- 泛型值恰是 N 中前缀被该泛型接受的旧条件，没有额外条件混入。 -/
-theorem row_quot_value_l (hZF : M.Models ZF) {I : kpair_convention_l.Interpretation M} {α B R b D N K U}
-    (O : Cond_order_d M B R B) (hU : Generic_d M B R B U)
-    (hK : Row_quot_d I α B b D N K)
+theoremₛ row_quot_value_l (hZF) {I : kpair_convention_l.Interpretation M} {α B R b D N K U}
+    (O) (hU : Generic_d M B R B U)
+    (hK)
     {Y : (extension_l M hZF B R B U).Domain} (hY : Qval_d M B R B U K Y)
     (e : M.Domain → (extension_l M hZF B R B U).Domain)
     (he : ∀ r v, Check_d M b r v → Qval_d M B R B U v (e r))
@@ -103,9 +103,9 @@ theorem row_quot_value_l (hZF : M.Models ZF) {I : kpair_convention_l.Interpretat
     exact ⟨v, a, (hK.2 v a).mpr ⟨(hU.proper a ha).1, r, hr, hrN, har, hv⟩, ha, he r v hv⟩
 
 /-- 真实后继表示反射任意已有追加的两个坐标及其成员力迫。 -/
-theorem row_repr_decode_l (hZF : M.Models ZF) {α B R e A T t W C S D V r a s}
+theoremₛ row_repr_decode_l (hZF) {α B R e A T t W C S D V r a s}
     (h : Row_stage_d M α B R e) (hStep : Two_step_d M B R B e A T W C S)
-    (k : Row_repr_d M α t C S D V) (hr : M.mem r D) (ha : M.mem a B)
+    (k : Row_repr_d M α t C S D V) (hr ha)
     (har : Row_append_d M α t a s r) :
     M.mem s W ∧ Mem_force_d M B R B a s A ∧ ∃ x, M.mem x C ∧ KPair_d M x a s := by
   obtain_dep ⟨x, hx, a', s', hxa, har'⟩ := (k.conditions r).mp hr

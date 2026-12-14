@@ -16,13 +16,13 @@ set_predicate Il_raw_le_d / il_raw_le_m (X R q x y) in M using (Extensional M) :
 set_predicate Il_raw_below_d / il_raw_below_m (X R q x y) in M using (Extensional M) :=
   ⟪rd_entry0_sat_l(x,q,R) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(x,q) ∧ Il_raw_le_d(X,R,q,x,y)⟫
 
-private theorem il_raw_subset_delta_l {n} (X R x y : Term n) : (il_raw_subset_m X R x y).IsDelta0 :=
+private theoremₛ il_raw_subset_delta_l {n} (X R x y : Term n) : (il_raw_subset_m X R x y).IsDelta0 :=
   .forallMem _ (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
-private theorem il_raw_le_delta_l {n} (X R q x y : Term n) : (il_raw_le_m X R q x y).IsDelta0 :=
+private theoremₛ il_raw_le_delta_l {n} (X R q x y : Term n) : (il_raw_le_m X R q x y).IsDelta0 :=
   .conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (il_raw_subset_delta_l ..))
 
-private theorem il_raw_below_delta_l {n} (X R q x y : Term n) : (il_raw_below_m X R q x y).IsDelta0 :=
+private theoremₛ il_raw_below_delta_l .. (X R q x y) : (il_raw_below_m X R q x y).IsDelta0 :=
   .conj (rd_entry0_delta_l ..) (.conj (.neg (.atom _ _ _)) (il_raw_le_delta_l ..))
 
 /-- 滤子是背景中的实际集合。稠密集遍历原关系模型中的全部对象。 -/
@@ -39,7 +39,7 @@ set_predicate Il_pos_generic_d / il_pos_generic_m (X R κ J q H) in M using (Ext
       ∃ z ∈ H, rd_entry0_sat_l(z,a,R)⟫
 
 /-- 原模型中的全稠密集检验只量化原行载体和实际滤子。 -/
-theorem il_pos_generic_delta_l {n} (X R κ J q H : Term n) :
+theoremₛ il_pos_generic_delta_l {n} (X R κ J q H : Term n) :
     (il_pos_generic_m X R κ J q H).IsDelta0 := by
   refine .conj (.mem _ _) (.conj (.atom _ _ _) ?_)
   refine .conj (.forallMem _ (.iff (rd_entry0_delta_l ..)
@@ -58,7 +58,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 一阶证书与原模型中的正集载体及原商泛型逐项等价。 -/
-theorem il_pos_generic_iff_l {c X R H : M.Domain} (S : Smdl_d I c X R)
+theoremₛ il_pos_generic_iff_l {c X R H} (S : Smdl_d I c X R)
     (κ J q s : (smdl_structure_l I (R := R) S.2.1).Domain) :
     let N := smdl_structure_l I (R := R) S.2.1
     (∀ x y, Entry_d N x y s ↔ N.mem x q ∧ N.mem y q ∧ N.MemberSubset x y) →
@@ -127,7 +127,7 @@ theorem il_pos_generic_iff_l {c X R H : M.Domain} (S : Smdl_d I c X R)
       exact ⟨z.val,hz,zd⟩
 
 /-- 从实际证书恢复原模型中的商偏序，供给定后继的提升直接使用。 -/
-theorem il_pos_generic_read_l {c X R κ J q H : M.Domain} (S : Smdl_d I c X R)
+theoremₛ il_pos_generic_read_l {c X R κ J q H} (S)
     (K : (smdl_structure_l I (R := R) S.2.1).Models KP)
     (hk : M.mem κ X) (hj : M.mem J X) (h : Il_pos_generic_d X R κ J q H) :
     let N := smdl_structure_l I (R := R) S.2.1

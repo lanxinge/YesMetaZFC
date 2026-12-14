@@ -16,9 +16,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 固定 cert 与已恢复 subtype 共用原目标、代表池、活动边及新根切片。 -/
-theorem Er_rank_cut_at_d.continue_step_l
-    {ω c₀ Xᵣ Rᵣ c X Rₓ b N Rₕ q Γ ks zs n m T Q G E Λ k o qN Cᵣ D₀ γ₀ CN γ Vγ tγ
-      Ls Js Os Zs Ds ps Vs Ws qs d P Rₚ j q' p Dₛ tₛ wₚ Cₚ wₛ Cₛ gold : M.Domain}
+theoremₛ Er_rank_cut_at_d.continue_step_l
+    {ω c₀ Xᵣ Rᵣ c X Rₓ b N Rₕ q Γ ks zs n m T Q G E Λ k o qN Cᵣ D₀ γ₀ CN γ Vγ tγ Ls Js Os Zs Ds ps Vs Ws qs d P Rₚ j q' p Dₛ tₛ wₚ Cₚ wₛ Cₛ gold}
     (mx : Smdl_d I c X Rₓ) (mn : Smdl_d I b N Rₕ)
     (hN : (smdl_structure_l I (R := Rₕ) mn.2.1).Models KP)
     (U₀ w ξ ℓ e β X₀ K₀ jN : (smdl_structure_l I (R := Rₕ) mn.2.1).Domain)

@@ -18,7 +18,7 @@ noncomputable abbrev Sigma1_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) :
 noncomputable abbrev delta_theory_m : Theory σ := Fragment.theory_m (fun φ => Bounded_m φ)
 noncomputable abbrev theory_m : Theory σ := Fragment.theory_m (fun φ => Sigma1_m φ)
 
-theorem open_bounded_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) (h : Fragment.Open_m φ) : Bounded_m φ := by
+theoremₛ open_bounded_m {Γ Δ} (φ : Formula σ Γ Δ) (h : Fragment.Open_m φ) : Bounded_m φ := by
   match φ, h with
   | .falsum, _ => exact .falsum
   | .truth, _ => exact .truth
@@ -31,11 +31,11 @@ theorem open_bounded_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) (h : Fra
   | .iff p q, e => exact .iff (open_bounded_m p (Bool.and_eq_true_iff.mp e).1) (open_bounded_m q (Bool.and_eq_true_iff.mp e).2)
   | .forallE _ _, h | .existsE _ _, h => exact nomatch h
 
-theorem delta_extends_qf_m : Theory.Extends delta_theory_m Fragment.qf_m := Fragment.extends_m open_bounded_m
+theoremₛ delta_extends_qf_m : Theory.Extends delta_theory_m Fragment.qf_m := Fragment.extends_m open_bounded_m
 
-theorem extends_delta_m : Theory.Extends theory_m delta_theory_m := Fragment.extends_m (fun _ h => .bounded h)
+theoremₛ extends_delta_m : Theory.Extends theory_m delta_theory_m := Fragment.extends_m (fun _ h => .bounded h)
 
-theorem fragment_image_m {F : RCA0.ParamInd.Class_m} {θ : Sentence σ}
+theoremₛ fragment_image_m {F : RCA0.ParamInd.Class_m} {θ : Sentence σ}
     (h : Fragment.theory_m (fun φ => F (formula_m φ)) θ) : RCA0.ParamInd.fragment_m F (formula_m θ) := by
   cases h with
   | number h =>
@@ -45,14 +45,14 @@ theorem fragment_image_m {F : RCA0.ParamInd.Class_m} {θ : Sentence σ}
     rw [formula_close_m, PA.Translation.induction_image_m]
     exact .induction _ h
 
-theorem induction_image_m {θ : Sentence σ} (h : theory_m θ) : RCA0.ParamInd.theory_m (formula_m θ) := fragment_image_m h
+theoremₛ induction_image_m {θ} (h : theory_m θ) : RCA0.ParamInd.theory_m (formula_m θ) := fragment_image_m h
 
-theorem delta_image_m {θ : Sentence σ} (h : delta_theory_m θ) : RCA0.ParamInd.delta_theory_m (formula_m θ) := fragment_image_m h
+theoremₛ delta_image_m {θ} (h : delta_theory_m θ) : RCA0.ParamInd.delta_theory_m (formula_m θ) := fragment_image_m h
 
-theorem rca_image_m {θ : Sentence σ} (h : theory_m θ) : RCA0.theory_m (formula_m θ) :=
+theoremₛ rca_image_m {θ} (h : theory_m θ) : RCA0.theory_m (formula_m θ) :=
   RCA0.ParamInd.rca_extends_m (induction_image_m h)
 
-theorem translates_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} (h : Derives theory_m Γ φ) :
+theoremₛ translates_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} (h : Derives theory_m Γ φ) :
     Derives RCA0.theory_m (Γ.map formula_m) (formula_m φ) :=
   derives_of_axioms_m (fun hθ => Provable.theory_axiom (rca_image_m hθ)) h
 

@@ -30,7 +30,7 @@ variable (hω : M.IsOmega ω)
   (hαN : M.mem α N) (htN : M.mem t N) (hCN : M.mem C N) (hDN : M.mem D N)
 include hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN
 
-theorem selem_row_repr_l {B R z b A T} (h : Two_step_d M B R z b A T W C S)
+theoremₛ selem_row_repr_l {B R z b A T} (h : Two_step_d M B R z b A T W C S)
     (hrow : ∀ p, M.mem p B → Row_d M α p) (k : Row_repr_d M α t C S D V) : ∃ F,
     M.mem F N ∧ M.IsSetBijectionFromTo I F C D ∧
     (∀ x q, Entry_d M x q F ↔ M.mem x C ∧ Row_code_d M α t x q) ∧
@@ -44,14 +44,14 @@ theorem selem_row_repr_l {B R z b A T} (h : Two_step_d M B R z b A T W C S)
   have hFN := selem_row_map_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN hMap
   exact ⟨F, hFN, hF, hf, he⟩
 
-theorem row_repr_master_l {B R z b A T x q} (h : Two_step_d M B R z b A T W C S)
+theoremₛ row_repr_master_l {B R z b A T x q} (h : Two_step_d M B R z b A T W C S)
     (hrow : ∀ p, M.mem p B → Row_d M α p) (k : Row_repr_d M α t C S D V)
     (hm : Mstr_d M C S C N x) (hxq : Row_code_d M α t x q) : Mstr_d M D V D N q := by
   obtain_dep ⟨F, hFN, hF, hf, he⟩ := selem_row_repr_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN h hrow k
   exact mstr_map_l hZF hω hχ.isLimitOrdinal hH hJ hSub hElem hCN hFN hF he hm ((hf x q).mpr ⟨hm.1, hxq⟩)
 
 /-- N 中的坐标条件经实际逆图解码，其原前缀和第二坐标名称仍属于 N。 -/
-theorem row_repr_coords_mem_l {B R z b A T x q p s} (h : Two_step_d M B R z b A T W C S)
+theoremₛ row_repr_coords_mem_l {B R z b A T x q p s} (h : Two_step_d M B R z b A T W C S)
     (hrow : ∀ p, M.mem p B → Row_d M α p) (k : Row_repr_d M α t C S D V)
     (hx : M.mem x C) (hxq : Row_code_d M α t x q) (hxp : KPair_d M x p s) (hqN : M.mem q N) :
     M.mem p N ∧ M.mem s N := by
@@ -63,10 +63,10 @@ theorem row_repr_coords_mem_l {B R z b A T x q p s} (h : Two_step_d M B R z b A 
   exact selem_kpair_coords_l I hZF hω htr hJ hSub hElem (hyx ▸ hyN) hxp
 
 /-- 保留给定主前缀 p，把任意被迫的 N[G] 主条件名称装入实际坐标后继。 -/
-theorem row_step_master_l {B R e A T W p μ v}
+theoremₛ row_step_master_l {B R e A T W p μ v}
     (hB : M.mem B N) (hR : M.mem R N) (h : Row_stage_d M α B R e)
     (hStep : Two_step_d M B R B e A T W C S) (hPool : Name_pool_d M B A t W)
-    (k : Row_repr_d M α t C S D V) (L : Cond_order_d M D V D) (hT : Name_d M B T)
+    (k) (L : Cond_order_d M D V D) (hT : Name_d M B T)
     (hm : Mstr_d M B R B N p) (hμ : Ng_name_d M B N μ) (hv : Name_d M B v)
     (hvA : Mem_force_d M B R B p v A)
     (hvM : Forces_d M B R B mstr_body_m (mstr_env_l A T μ v) p) :
@@ -90,12 +90,10 @@ theorem row_step_master_l {B R e A T W p μ v}
     by balance [row_repr_master_l, h.rows] , hsv⟩
 
 /-- 在指定的主前缀 p 上选择后继主加强，同时低于原坐标条件；无需再次加强 p。 -/
-theorem row_step_lower_master_l {B R e A T W r a u p μ}
-    (hB : M.mem B N) (hR : M.mem R N) (h : Row_stage_d M α B R e)
-    (hStep : Two_step_d M B R B e A T W C S) (hPool : Name_pool_d M B A t W)
-    (k : Row_repr_d M α t C S D V) (L : Cond_order_d M D V D) (hT : Name_d M B T)
+theoremₛ row_step_lower_master_l {B R e A T W r a u p μ}
+    (hB hR h hStep hPool k L hT)
     (hr : M.mem r D) (ha : M.mem a B) (har : Row_append_d M α t a u r) (hpa : Entry_d M p a R)
-    (hm : Mstr_d M B R B N p) (hμ : Ng_name_d M B N μ)
+    (hm hμ)
     (hex : Forces_d M B R B (.existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.code.erase))
       (mstr_env_l A T μ u) p) :
     ∃ s q, Name_d M B s ∧ Row_append_d M α t p s q ∧ M.mem q D ∧ Entry_d M q r V ∧
@@ -141,7 +139,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 旧条件可以是任意商条件名称；同一主前缀延长为低于该名称的后继主条件。 -/
-theorem row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J L' τ p}
+theoremₛ row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J L' τ p}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hRel : ∀ x y, M.PairMember I x y J' ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J' N K) (hElem : Selem_d I ω c d)
@@ -196,19 +194,10 @@ theorem row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t W C
     row_select_below_l hZF h hStep k hPr.2.1 hu hs hm.1 hsu hsel⟩
 
 /-- 对 N 内旧条件，指定的 N 主前缀一次延长为后继 N 主加强，不另加主加强存在假设。 -/
-theorem row_step_proper_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J r a p}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (hRel : ∀ x y, M.PairMember I x y J' ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
-    (hSub : Ssub_d I c d H J' N K) (hElem : Selem_d I ω c d)
-    (hLift : Hlift_d M ω δ F G e χ H N w v)
-    (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G) (hFN : M.mem F N) (hGN : M.mem G N)
-    (hα : M.mem α δ) (hαN : M.mem α N) (hiB : Entry_d M α B F) (hiR : Entry_d M α R G)
-    (htN : M.mem t N) (hCN : M.mem C N) (hDN : M.mem D N)
-    (h : Row_stage_d M α B R e) (hStep : Two_step_d M B R B e A T W C S)
-    (hPool : Name_pool_d M B A t W) (k : Row_repr_d M α t C S D V) (L : Cond_order_d M D V D)
-    (hPr : Pr_name_d M B R B e A T w' X J) (hwN : M.mem w' N) (hJN : M.mem J N)
+theoremₛ row_step_proper_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D V w' X J r a p}
+    (hω hχ hωχ hH hRel hSub hElem hLift hF hG hFN hGN hα hαN hiB hiR htN hCN) (hDN h hStep hPool k L hPr hwN hJN)
     (hr : M.mem r D) (hrN : M.mem r N) (hpre : M.IsRestrictionOf I a r α)
-    (hpa : Entry_d M p a R) (hm : Mstr_d M B R B N p) :
+    (hpa : Entry_d M p a R) (hm) :
     ∃ s q, Name_d M B s ∧ Row_append_d M α t p s q ∧ M.mem q D ∧ Entry_d M q r V ∧
       M.IsRestrictionOf I p q α ∧ Mstr_d M D V D N q := by
   obtain_dep ⟨x, hx, a', u, hxa, har⟩ := (k.conditions r).mp hr

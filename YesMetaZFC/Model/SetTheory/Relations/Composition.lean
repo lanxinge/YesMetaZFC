@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.SourceComposition
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.SeparationSource
 import YesMetaZFC.Model.SetTheory.Embedding.Range
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系模型内部的函数复合
 
@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_compose_raw_l {ω c' Y S : M.Domain}
+theoremₛ sc_compose_raw_l {ω c' Y S}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (theory : Sc_theory_d I ω Y S)
     (en : Extensional (smdl_structure_l I (R := S) model.2.1))
     (A B C t f : (smdl_structure_l I (R := S) model.2.1).Domain)
@@ -74,11 +74,10 @@ set_predicate Rf_pull_d / rf_pull_m (Y S d t f g) in M using I :=
     rf_val_sat_l(Y, S, y, z, f)))⟫
 
 
-theorem rf_pull_exists_l {ω c X R c' Y S q f : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
-    (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
-    (ext : Rf_ext_d I Y S) (A B t : (smdl_structure_l I (R := S) model.2.1).Domain)
-    (ft : Fn0_d A B t) (ff : Rf_fun_d I Y S B.val f) : ∃ g, Rf_pull_d hZF Y S A.val t.val f g := by
+theoremₛ rf_pull_exists_l {ω c X R c' Y S q f}
+    (hω) (hm : Smdl_d I c X R)
+    (theory : Sc_theory_d I ω X R) (model) (hq : Smap_d I ω c c' X Y q)
+    (ext : Rf_ext_d I Y S) (A B t ft) (ff : Rf_fun_d I Y S B.val f) : ∃ g, Rf_pull_d hZF Y S A.val t.val f g := by
   have en := ext.native_l I model.2.1
   let F : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨f, ff.mem_l I⟩
   obtain_dep ⟨C, fn⟩ := (rf_fun_native_l I model.2.1 en B F).mp ff

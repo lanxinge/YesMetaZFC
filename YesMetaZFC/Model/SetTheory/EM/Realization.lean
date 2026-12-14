@@ -29,21 +29,14 @@ structure Et_quotient_d (D f X R E q Q v S : M.Domain) : Prop where
     (Rd_entry_d B C S ↔ Rd_entry_d x y R)
 
 /-- 值相等商及其取值图由实际内部函数直接构造。 -/
-theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
+theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
     (hf : Fn0_d D X f) (R : M.Domain) :
     ∃ E q Q v S, Et_quotient_d D f X R E q Q v S := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have single := (fn0_function_l (ZF.modelsKP hZF) hf).1.2
-  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 3))
-      (rd_entry_m (.bound 1) .newest (.bound 3))) }
-  obtain_dep ⟨E, _, hE⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨fun _ => f, fun _ => f⟩ D
+  obtainₛ E, _rel, hE := ⟪s, t ∈ D | ∃ x, Rd_entry_d(s, x, f) ∧ Rd_entry_d(t, x, f)⟫ using I
   have kernel s t : Rd_entry_d s t E ↔ ∃ x, Rd_entry_d s x f ∧ Rd_entry_d t x f := by
-    have sat : φ.denote (⟨fun _ => f, fun _ => f⟩ : Env M 1) s t ↔
-        ∃ x, Rd_entry_d s x f ∧ Rd_entry_d t x f := by
-      simp only [φ, schema_eval, Formula.satisfies_exists_iff,
-        Formula.satisfies_conj_iff, rd_entry_sat_l hZF.1]; rfl
-    change M.PairMember I s t E ↔ _
-    rw [hE s t, sat]
+    apply (hE s t).trans
     exact ⟨fun h => h.2.2, fun ⟨x, hs, ht⟩ => ⟨(hf.bound_l hs).1, (hf.bound_l ht).1, x, hs, ht⟩⟩
   have eqv : Qt_equiv_d D E := by
     refine ⟨?_, ?_, ?_⟩
@@ -74,16 +67,7 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
     obtain_dep ⟨s, hs, hx⟩ := repr B x hB
     obtain_dep ⟨t, ht, hy⟩ := repr C x hC
     balance [Iff.mpr, hq.kernel_l, hZF.1, ((kernel s t).mpr ⟨x, hx, hy⟩)]
-  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.existsE
-    (.conj (rd_entry_m (.bound 3) (.bound 1) (.bound 4))
-      (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
-        (rd_entry_m (.bound 1) .newest (.bound 5))))) }
-  let ρ : Env M 2 := ⟨Fin.cases v (fun _ => R), fun _ => v⟩
-  obtain_dep ⟨S, hS, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ Q
-  have sat B C : ψ.denote ρ B C ↔
-      ∃ x y, Rd_entry_d B x v ∧ Rd_entry_d C y v ∧ Rd_entry_d x y R := by
-    simp only [ψ, schema_eval, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, rd_entry_sat_l hZF.1]; rfl
+  obtainₛ S, hS, spec := ⟪B, C ∈ Q | ∃ x y, Rd_entry_d(B, x, v) ∧ Rd_entry_d(C, y, v) ∧ Rd_entry_d(x, y, R)⟫ using I
   refine_pack ⟨E, q, Q, v, S, kernel, eqv, hq, hv, commute, inj, ?_, ?_⟩
   · intro p hp
     obtain_dep ⟨B, C, hBC⟩ := hS.1 p hp
@@ -91,7 +75,7 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
     exact ⟨B, hs.1, C, hs.2.1, hBC⟩
   · intro B C x y hx hy
     change M.PairMember I B C S ↔ _
-    rw [spec B C, sat]
+    rw [spec B C]
     constructor
     · rintro ⟨_, _, a, b, ha, hb, hab⟩
       have ex := vsingle B a x ha hx
@@ -103,14 +87,14 @@ namespace Et_quotient_d
 variable {D f X R E q Q v S : M.Domain}
 
 /-- 商的像恰是原取值图的值域；不把满射到值域误写成满射到整个目标 X。 -/
-theorem range_l (hZF : M.Models ZF) (h : Et_quotient_d D f X R E q Q v S)
-    (hf : Fn0_d D X f) : ∃ H, Fn0_d Q H v ∧
+theoremₛ range_l (hZF) (h : Et_quotient_d D f X R E q Q v S)
+    (hf) : ∃ H, Fn0_d Q H v ∧
       (∀ x, M.mem x H ↔ ∃ t, Rd_entry_d t x f) ∧
       ∀ x, M.mem x H → ∃ B, M.mem B Q ∧ Rd_entry_d B x v := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ff := fn0_function_l (ZF.modelsKP hZF) hf
   have vf := fn0_function_l (ZF.modelsKP hZF) h.values
-  obtain_dep ⟨H, range⟩ := ZF.exists_range_of_setFunction hZF I ff.1 ff.2.1
+  obtainₛ H, range := ⟪ranₛ(f)⟫
   have inside B x (hx : Rd_entry_d B x v) : M.mem x H := by
     obtain_dep ⟨t, ht⟩ := (h.classes.range B).mp (h.values.bound_l hx).1
     obtain_dep ⟨y, _, hy⟩ := hf.2.1 t (h.classes.function.bound_l ht).1
@@ -123,12 +107,12 @@ theorem range_l (hZF : M.Models ZF) (h : Et_quotient_d D f X R E q Q v S)
   exact ⟨B, hB, h.commute t B x htB ht⟩
 
 /-- 模型内部的良基性通过已构造取值图回拉。 -/
-theorem wf_l (hZF : M.Models ZF) (h : Et_quotient_d D f X R E q Q v S)
+theoremₛ wf_l (hZF h)
     (hw : Wf_rel_d X R) : Wf_rel_d Q S :=
   wf_of_map_l hZF hw h.values (fun B C x y hBC hx hy => (h.atoms B C x y hx hy).mp hBC)
 
 /-- 外部良基性直接沿原关系回拉；不由内部 Foundation 推出。 -/
-theorem external_wf_l (h : Et_quotient_d D f X R E q Q v S)
+theoremₛ external_wf_l (h)
     (hw : _root_.WellFounded (fun a b : {x : M.Domain // M.mem x X} => Rd_entry_d a.val b.val R)) :
     _root_.WellFounded (fun a b : {x : M.Domain // M.mem x Q} => Rd_entry_d a.val b.val S) := by
   have lift (x : {x : M.Domain // M.mem x X}) (hx : Acc (fun a b => Rd_entry_d a.val b.val R) x) :
@@ -176,18 +160,18 @@ structure Et_flat_d (ω c X u B C T S D f : M.Domain) : Prop where
   values : ∀ t x, M.PairMember I t x f ↔ M.mem t D ∧ Wsk_choice_d I ω c X u t x
 
 /-- 从实际公式池构造参数受限的取值图，不接收预先给定的解释映射。 -/
-theorem et_flat_exists_l (hZF : M.Models ZF) {ω X u B : M.Domain} (hω : M.IsOmega ω)
+theoremₛ et_flat_exists_l (hZF : M.Models ZF) {ω X u B} (hω : M.IsOmega ω)
     (c : M.Domain) (hu : M.mem u X) (hB : M.MemberSubset B X) :
     ∃ C T S D f, Et_flat_d I ω c X u B C T S D f := by
   obtain_dep ⟨C, P, T, A, K, w⟩ := wsk_exists_l I hZF hω c hu
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω B
-  obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I T S
+  obtainₛ D, hD := ⟪T × S⟫ using I
   have sub : M.MemberSubset D A := by
     intro p hp
     obtain_dep ⟨t, ht, s, hs, code⟩ := (hD p).mp hp
     obtain_dep ⟨n, hn, fn⟩ := (hS s).mp hs
     exact (w.domain p).mpr ⟨t, ht, s, (w.params s).mpr ⟨n, hn, fn.mono_target_l I hB⟩, code⟩
-  obtain_dep ⟨f, hf⟩ := ZF.exists_restriction hZF I K D
+  obtainₛ f, hf := ⟪K ↾ D⟫ using I
   refine_pack ⟨C, T, S, D, f, hu, hB, w.codes, w.labels, hS, hD,
     hf.isSetFunctionFromTo w.graph sub, ?_⟩
   intro t x
@@ -195,8 +179,8 @@ theorem et_flat_exists_l (hZF : M.Models ZF) {ω X u B : M.Domain} (hω : M.IsOm
     ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, sub t h.1, h.2⟩⟩)
 
 /-- 商确实由当前结构的公式取值生成；良基性分别作为可调用的结论给出。 -/
-theorem et_realized_exists_l (hZF : M.Models ZF) {ω X u B : M.Domain}
-    (hω : M.IsOmega ω) (c R : M.Domain) (hu : M.mem u X) (hB : M.MemberSubset B X) :
+theoremₛ et_realized_exists_l (hZF) ..
+    (hω) (c R : M.Domain) (hu hB) :
     let I := kp_pair_l (ZF.modelsKP hZF)
     ∃ C T S D f E q Q v P,
       Et_flat_d I ω c X u B C T S D f ∧ Et_quotient_d D f X R E q Q v P := by
@@ -206,8 +190,8 @@ theorem et_realized_exists_l (hZF : M.Models ZF) {ω X u B : M.Domain}
 
 omit I in
 /-- 实际成员结构给出不额外假设目标内部良基性的实例。 -/
-theorem et_membership_exists_l (hZF : M.Models ZF) {ω X u B : M.Domain}
-    (hω : M.IsOmega ω) (hu : M.mem u B) (hB : M.MemberSubset B X) :
+theoremₛ et_membership_exists_l (hZF) {ω X u B}
+    (hω) (hu : M.mem u B) (hB) :
     let I := kp_pair_l (ZF.modelsKP hZF)
     ∃ c R C T S D f E q Q v P,
       Smem_d I c X R ∧ Et_flat_d I ω c X u B C T S D f ∧

@@ -10,8 +10,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 所属与父模型同时改用双射呈示，共同层的全前驱及有限幂两侧的
 全部子集对应沿原共同图搬运。新的共同图逐点是原图的共轭。 -/
-theorem Er_agree_d.conjugate_l
-    {ω c X R d Y S c' X' R' d' Y' S' σ π κ κ' z z' Γ k : M.Domain}
+theoremₛ Er_agree_d.conjugate_l
+    {ω c X R d Y S c' X' R' d' Y' S' σ π κ κ' z z' Γ k}
     (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (mx' : Smdl_d I c' X' R') (my' : Smdl_d I d' Y' S')
     (sx : Smap_d I ω c c' X X' σ) (sy : Smap_d I ω d d' Y Y' π)
@@ -22,9 +22,9 @@ theorem Er_agree_d.conjugate_l
     ∃ Γ' k', Er_agree_d I ω X' R' κ' z' Γ' Y' S' k' ∧
       ∀ x' y', Rd_entry_d x' y' k' ↔
         ∃ x y, Rd_entry_d x y k ∧ Rd_entry_d x x' σ ∧ Rd_entry_d y y' π := by
-  obtain_dep ⟨r,hr⟩ := ZF.exists_restriction Z I σ Γ
+  obtainₛ r, hr := ⟪σ ↾ Γ⟫ using I
   have fr : M.IsSetFunctionFromTo I r Γ X' := hr.isSetFunctionFromTo bx.1.1 a.domain
-  obtain ⟨Γ',range⟩ := ZF.exists_range_of_setFunction Z I fr.1 fr.2.1
+  obtainₛ Γ', range := ⟪ranₛ(r)⟫
   have carrier x' : M.mem x' Γ' ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x x' σ := by
     exact (range x').trans (exists_congr fun x => hr.2 x x')
   have br : M.IsSetBijectionFromTo I r Γ Γ' :=
@@ -33,8 +33,8 @@ theorem Er_agree_d.conjugate_l
         exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩,
       fun x y v hx hy => bx.1.2 x y v ((hr.2 x v).mp hx).2 ((hr.2 y v).mp hy).2⟩,
       fun y hy => ((range y).mp hy).imp fun x hx => ⟨(fr.input_mem_of_pairMember hx),hx⟩⟩
-  obtain_dep ⟨s,bs,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I br
-  obtain_dep ⟨t,ft,ts⟩ := ZF.exists_compositionFunction Z I bs.1.1 a.injection.1
+  obtainₛ s, bs, inv := ⟪invₛ(r)⟫ via br
+  obtainₛ t, ft, ts := ⟪k ∘ s⟫ via bs.1.1, a.injection.1
   obtain_dep ⟨k',fk,ks⟩ := ZF.exists_compositionFunction Z I ft by₀.1.1
   have graph x' y' : Rd_entry_d x' y' k' ↔
       ∃ x y, Rd_entry_d x y k ∧ Rd_entry_d x x' σ ∧ Rd_entry_d y y' π := by

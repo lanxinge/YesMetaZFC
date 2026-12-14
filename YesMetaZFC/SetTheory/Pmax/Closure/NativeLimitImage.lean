@@ -11,10 +11,10 @@ variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 取并后的每列在同一条件内取得带标号的实际载体、规范商投影和实际结构码。
     对旧箭头的原子检验读取其在背景中的同一张完整初等图。 -/
-theorem cl_native_limit_raw_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
+theoremₛ cl_native_limit_raw_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω κ α T Q G : W.Domain} (nw : M.IsOmega (e ω)) (lim : W.IsLimitOrdinal κ)
+    {ω κ α T Q G} (nw : M.IsOmega (e ω)) (lim : W.IsLimitOrdinal κ)
     (branch : Mb_branch_schema_d W κ) (ne : ∃ i, W.mem i α)
     (d : It_diagram_d (kp_pair_l k) ω α T Q G)
     (lin : ∀ i j, W.mem j α → W.mem i j → Rd_entry_d i j T)
@@ -68,7 +68,7 @@ variable (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
 include K k ei full
 
 /-- 过渡图及分量关系在同一批带标号对象上满足原定向系统的全部公理。 -/
-theorem cl_di_system_image_l {J L A p T R : W.Domain} (s : Di_system_d J L A p T R) :
+theoremₛ cl_di_system_image_l {J L A p T R} (s : Di_system_d J L A p T R) :
     Di_system_d (e J) (e L) (e A) (e p) (e T) (e R) := by
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
@@ -132,7 +132,7 @@ theorem cl_di_system_image_l {J L A p T R : W.Domain} (s : Di_system_d J L A p T
       ((rd x u T).mpr xu) ((rd y v T).mpr yv)).trans (rd u v R))
 
 /-- 相等与成员关系的共同后继见证从实际过渡边拉回。背景商保留原投影、载体及关系。 -/
-theorem cl_di_limit_image_l {A p T R q C S : W.Domain} (h : Di_limit_d A p T R q C S) :
+theoremₛ cl_di_limit_image_l {A p T R q C S} (h : Di_limit_d A p T R q C S) :
     Di_limit_d (e A) (e p) (e T) (e R) (e q) (e C) (e S) := by
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
@@ -182,7 +182,7 @@ theorem cl_di_limit_image_l {A p T R q C S : W.Domain} (h : Di_limit_d A p T R q
     exact ⟨e B,e D,image_kpair_l e full tag⟩
 
 /-- 同一系统的标签、分量关系与迭代箭头都按原图读取。 -/
-theorem cl_it_system_image_l {B L Q G A p H R : W.Domain} (h : It_system_d B L Q G A p H R) :
+theoremₛ cl_it_system_image_l {B L Q G A p H R} (h : It_system_d B L Q G A p H R) :
     It_system_d (e B) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) := by
   have rd x y F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full

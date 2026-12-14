@@ -26,8 +26,8 @@ structure Cl_stage_incoming_d (ω Ω z α Qs Gs H As E β b F' N' J' X' C D : M.
         ∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j
 
 /-- 把新行表及全部实际入腿追加到原阶段史。原模型和箭头保持逐项相同。 -/
-theorem Cl_stage_columns_d.append_l
-    {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C D : M.Domain}
+theoremₛ Cl_stage_columns_d.append_l
+    {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C D}
     (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (lin : ∀ t s, M.mem s α → M.mem t s → Rd_entry_d t s T)
@@ -53,7 +53,7 @@ theorem Cl_stage_columns_d.append_l
   obtain_dep ⟨G,og⟩ := (h.arrows.2 o).mp ow
   have ord := (h.diagram o Q G oq og).order
   have no := KP.mem_irrefl_d K α
-  obtain ⟨η,hη⟩ := KP.exists_successor K α
+  obtainₛ η, hη := ⟪succₛ(α)⟫
   have oh := KP.successor_isOrdinal K ord.ordinal hη
   have idx t : M.mem t η ↔ M.mem t α ∨ t = α := (hη t).trans <|
     or_congr Iff.rfl ⟨Z.1.eq_of_same_members t α,fun e => e ▸ fun _ => Iff.rfl⟩

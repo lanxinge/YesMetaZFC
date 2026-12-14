@@ -21,13 +21,13 @@ noncomputable def Coi_d (r : A → A → Prop) (I P : A → Prop) : Prop :=
 noncomputable def Min_d (r : A → A → Prop) (P : A → Prop) : Prop :=
   (∃ a, P a) → ∃ a, P a ∧ ∀ b, r b a → ¬ P b
 
-theorem Min_d.congr_l (h : Min_d r P) (e : ∀ a, P a ↔ Q a) : Min_d r Q := by
+theoremₛ Min_d.congr_l (h : Min_d r P) (e : ∀ a, P a ↔ Q a) : Min_d r Q := by
   rintro ⟨b, hb⟩
   obtain_dep ⟨a, ha, hm⟩ := h ⟨b, (e b).mpr hb⟩
   exact ⟨a, (e a).mp ha, fun b hba hb => hm b hba ((e b).mpr hb)⟩
 
 /-- 若 b 下方没有截面外的 P 点，则「到 b 之前再无 P 点」恰好定义截面外侧。 -/
-theorem overspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b)
+theoremₛ overspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b)
     (down : ∀ ⦃a b⦄, r a b → I b → I a)
     (prev : ∀ b, ¬ I b → ∃ a, ¬ I a ∧ r a b)
     (min : ∀ b, ¬ I b → Min_d r (fun a => ∀ x, r a x → r x b → ¬ P x))
@@ -46,7 +46,7 @@ theorem overspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b)
   balance [hm, stop]
 
 /-- 取 a 上方首个 P 点。若它在截面外，共初性便给出更小的 P 点。 -/
-theorem underspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b) (proper : ∃ b, ¬ I b)
+theoremₛ underspill_l (cross) (proper : ∃ b, ¬ I b)
     (min : ∀ a, I a → Min_d r (fun b => r a b ∧ P b))
     (h : Coi_d r I P) : Cof_d r I P := by
   intro a ha
@@ -58,7 +58,7 @@ theorem underspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b) (proper :
   exact hm z hzy ⟨cross ha nz, hz⟩
 
 /-- 若 P 包含整条截面，则对 ¬P 应用欠留可得延入截面外的初段。 -/
-theorem initial_l (spill : Coi_d r I (fun x => ¬ P x) → Cof_d r I (fun x => ¬ P x))
+theoremₛ initial_l (spill : Coi_d r I (fun x => ¬ P x) → Cof_d r I (fun x => ¬ P x))
     (nonempty : ∃ a, I a) (h : ∀ a, I a → P a) : ∃ b, ¬ I b ∧ ∀ a, r a b → P a := by
   apply Classical.byContradiction
   intro no
@@ -73,8 +73,8 @@ theorem initial_l (spill : Coi_d r I (fun x => ¬ P x) → Cof_d r I (fun x => �
   balance [nb, h]
 
 /-- 若 P 包含截面外侧，则对 ¬P 应用强溢流可得从截面内开始的尾段。 -/
-theorem final_l (spill : Cof_d r I (fun x => ¬ P x) → Coi_d r I (fun x => ¬ P x))
-    (proper : ∃ b, ¬ I b) (h : ∀ b, ¬ I b → P b) : ∃ a, I a ∧ ∀ b, r a b → P b := by
+theoremₛ final_l (spill : Cof_d r I (fun x => ¬ P x) → Coi_d r I (fun x => ¬ P x))
+    (proper) (h : ∀ b, ¬ I b → P b) : ∃ a, I a ∧ ∀ b, r a b → P b := by
   apply Classical.byContradiction
   intro no
   have d : Cof_d r I (fun x => ¬ P x) := by

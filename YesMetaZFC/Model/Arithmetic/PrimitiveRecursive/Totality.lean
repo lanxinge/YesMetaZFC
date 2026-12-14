@@ -28,17 +28,17 @@ noncomputable def relation_l : code_m → num_l ℳ → num_l ℳ → Prop
       PA.History.graph_l (relation_l c)
         (iteration_l (relation_l d)) a n y
 
-theorem iteration_sat_m (G : History.binary_m) (R : num_l ℳ → num_l ℳ → Prop)
+theoremₛ iteration_sat_m (G : History.binary_m) (R : num_l ℳ → num_l ℳ → Prop)
     (hG : ∀ {Γ Δ} (η : Env ℳ Γ Δ) (s t : Term signature_m Γ Δ .num),
       (G s t).satisfies η ↔ R (s.eval η) (t.eval η))
-    {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ) (x i a d : Term signature_m Γ Δ .num) :
+    {Γ Δ} (η : Env ℳ Γ Δ) (x i a d : Term signature_m Γ Δ .num) :
     (iteration_m G x i a d).satisfies η ↔
       iteration_l R (x.eval η) (i.eval η) (a.eval η) (d.eval η) := by
   simp only [iteration_m, Formula.satisfies, Pairing.graph_sat_m, hG, Term.eval_weakenBound]
   rfl
 
-theorem graph_sat_m (c : code_m) {Γ Δ : SortContext signature_m}
-    (η : Env ℳ Γ Δ) (s t : Term signature_m Γ Δ .num) :
+theoremₛ graph_sat_m (c : code_m) ..
+    (η) (s t : Term signature_m Γ Δ .num) :
     (graph_m c s t).satisfies η ↔ relation_l c (s.eval η) (t.eval η) := by
   induction c generalizing Γ Δ with
   | zero => rfl
@@ -82,7 +82,7 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-theorem exists_unique_m (c : code_m) (x : num_l ℳ) :
+theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
     ∃ y, relation_l c x y ∧ ∀ z, relation_l c x z → z = y := by
   induction c generalizing x with
   | zero => exact ⟨zero_l ℳ, rfl, fun _ h => h.symm⟩
@@ -139,11 +139,11 @@ theorem exists_unique_m (c : code_m) (x : num_l ℳ) :
       obtain ⟨rfl, rfl⟩ := PA.Pairing.injective_m (PA.delta_models_m hPA) v j a n hpair hx
       balance [PA.History.unique_m]
 
-theorem total_m (c : code_m) (x : num_l ℳ) : ∃ y, relation_l c x y := by
+theoremₛ total_m (c x) : ∃ y, relation_l c x y := by
   obtain_dep ⟨y, h, _⟩ := exists_unique_m hPA c x
   exact ⟨y, h⟩
 
-theorem unique_m (c : code_m) {x y z : num_l ℳ} (hy : relation_l c x y) (hz : relation_l c x z) : y = z := by
+theoremₛ unique_m (c) {x y z : num_l ℳ} (hy : relation_l c x y) (hz : relation_l c x z) : y = z := by
   obtain_dep ⟨a, _, h⟩ := exists_unique_m hPA c x
   exact (h y hy).trans (h z hz).symm
 

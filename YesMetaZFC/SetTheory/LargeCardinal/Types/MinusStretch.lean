@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个实际查询域都满足槽位封闭性；此外不要求两个查询域之间有包含关系。 -/
-theorem Et_stretch_d.minus_l {ω θ κ L F X R D t u D₀ v : M.Domain}
+theoremₛ Et_stretch_d.minus_l {ω θ κ L F X R D t u D₀ v}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
     (hD : M.mem D X) (slots : Tt_slots_d ω D) (slots₀ : Tt_slots_d ω D₀)
     (sub : M.MemberSubset t D) (minus : Tm_minus_d I ω D t u)

@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (ρ : Env M n)
+theoremₛ indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (ρ : Env M n)
     {ω X a} (hω : M.IsOmega ω) (ha : M.mem a X)
     (ht : ∀ i x, M.mem i ω → M.mem x X → ∃ y, M.mem y X ∧ φ.denote ((ρ.push i).push x) y) :
     ∃ F, M.IsSetFunctionFromTo I F ω X ∧
@@ -20,7 +20,7 @@ theorem indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (ρ 
       ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x F → M.PairMember I j y F →
         φ.denote ((ρ.push i).push x) y := by
   have hZF := models_zf_l hZFC
-  obtain ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I ω X
+  obtainₛ D, hD := ⟪ω × X⟫ using I
   let e : Fin (n+2) → Term (n+4) := Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound ⟨i.val+4, by omega⟩))
   have he : ∀ i, (e i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
   let ψ : BinarySchema n := {

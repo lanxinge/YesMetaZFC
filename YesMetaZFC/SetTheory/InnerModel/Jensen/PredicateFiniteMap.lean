@@ -14,13 +14,13 @@ variable {M : Structure.{u}}
 private noncomputable def ra_fin_rud_m {n} (a b c d u v w z : Term n) : Formula 1 n :=
   rd_all_m fun r => .imp (rd_graph_m r a b c d) (rd_graph_m r u v w z)
 
-@[simp] private theorem ra_fin_rud_m_freeClosed {n} (a b c d u v w z : Term n)
+@[simp] private theoremₛ ra_fin_rud_m_freeClosed {n} (a b c d u v w z : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = []) (hd : d.freeSupport = [])
     (hu : u.freeSupport = []) (hv : v.freeSupport = []) (hw : w.freeSupport = []) (hz : z.freeSupport = []) :
     (ra_fin_rud_m a b c d u v w z).FreeClosed :=
   rd_all_closed_l _ fun r => ⟨rd_graph_closed_l r _ _ _ _ ha hb hc hd,rd_graph_closed_l r _ _ _ _ hu hv hw hz⟩
 
-private theorem ra_fin_rud_sat_l (k : M.Models KP) {n} (ρ : Env M n) (a b c d u v w z : Term n) :
+private theoremₛ ra_fin_rud_sat_l (k : M.Models KP) .. (ρ : Env M n) (a b c d u v w z) :
     Formula.satisfies ρ (ra_fin_rud_m a b c d u v w z) ↔
       ∀ r, Rd_fun_d r (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) →
         Rd_fun_d r (u.eval ρ) (v.eval ρ) (w.eval ρ) (z.eval ρ) := by
@@ -44,7 +44,7 @@ structure Ra_fin_map_d (k : M.Models KP) (X A Y B j : M.Domain) : Prop where
   rud : ∀ r {a b c d u v w z}, Rd_entry_d a u j → Rd_entry_d b v j → Rd_entry_d c w j → Rd_entry_d d z j →
     Rd_fun_d r a b c d → Rd_fun_d r u v w z
 
-theorem ra_fin_map_iff_l (k : M.Models KP) {X A Y B j : M.Domain} :
+theoremₛ ra_fin_map_iff_l (k) {X A Y B j} :
     Ra_fin_map0_d k X A Y B j ↔ Ra_fin_map_d k X A Y B j := by
   constructor
   · rintro ⟨fn,mem,tr,cut,rud⟩
@@ -54,7 +54,7 @@ theorem ra_fin_map_iff_l (k : M.Models KP) {X A Y B j : M.Domain} :
     exact ⟨f.inject,fun _ _ _ _ => f.member,fun _ _ => f.transitive,fun _ _ _ _ => f.cut,
       fun _ _ _ _ _ _ _ _ au bv cw dz r => f.rud r au bv cw dz⟩
 
-theorem Spred_s0map_d.fin_map_l (k : M.Models KP) {c R d S X A Y B j : M.Domain}
+theoremₛ Spred_s0map_d.fin_map_l (k) {c R d S X A Y B j}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (h : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) :
     Ra_fin_map_d k X A Y B j :=

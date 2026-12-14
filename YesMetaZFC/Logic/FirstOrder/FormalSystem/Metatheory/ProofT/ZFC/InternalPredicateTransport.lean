@@ -30,7 +30,7 @@ noncomputable def transportTo (toNames : Bool) (template : FormulaTemplate.Binar
     (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   transportFrom (!toNames) template positive left right
 
-theorem predicate_transport_derives (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
+theoremₛ predicate_transport_derives (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool)
     (left right : SetOpenTerm free) :
     Derives intrinsic_zfc_theory [] (.imp (atomicLeft left) (.imp (atomicRight right)
       (.imp (transportFrom toNames template positive left right) (transportTo toNames template positive left right)))) := by
@@ -42,8 +42,8 @@ theorem predicate_transport_derives (toNames : Bool) (template : FormulaTemplate
       NaturalRosserSemantics.binary_satisfies]
   all_goals intro hl hr hp; simpa only [hl, hr] using hp
 
-theorem predicate_terms_code (values : Nat → 𝒩.Carrier .set) (first second : 𝒩.Carrier .set)
-    (template : FormulaTemplate.Binary) (positive : Bool) (left right : SetOpenTerm free) :
+theoremₛ predicate_terms_code (values : Nat → 𝒩.Carrier .set) (first second : 𝒩.Carrier .set)
+    (template positive left right) :
     formula 𝒩 (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values))
       (predicateTerms template positive left right) = formula 𝒩 values (polarity positive (template left right)) := by
   have ht (input : SetOpenTerm free) : ObjectCodeInstantiation.term (node 𝒩)
@@ -53,8 +53,7 @@ theorem predicate_terms_code (values : Nat → 𝒩.Carrier .set) (first second 
     formula, ObjectCodeInstantiation.formula, ObjectCodeInstantiation.binary_template,
     ht]
 
-theorem predicate_names_code (values : Nat → 𝒩.Carrier .set) (first second : 𝒩.Carrier .set)
-    (template : FormulaTemplate.Binary) (positive : Bool) :
+theoremₛ predicate_names_code (values first second template positive) :
     formula 𝒩 (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values))
       (predicateNames (free := free) template positive) =
     formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) (polarity positive template.body) := by
@@ -63,9 +62,9 @@ theorem predicate_names_code (values : Nat → 𝒩.Carrier .set) (first second 
   all_goals rfl
 
 /-- 两个方向以及正负公式共用同一同余证明。 -/
-theorem predicate_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (toNames : Bool) (template : FormulaTemplate.Binary) (positive : Bool) (left right : SetOpenTerm free)
+theoremₛ predicate_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (env : Env 𝒩 [] free) (values) (hv : NumeralValues 𝒩 values)
+    (toNames template positive left right)
     (hl : TermEvaluates env values left) (hr : TermEvaluates env values right)
     {first second : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 (left.eval env) first)

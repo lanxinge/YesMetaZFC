@@ -18,14 +18,14 @@ set_predicate Oc_tail_d / oc_tail_m (U c n l F a) in M using k,k.1 :=
     (∀ i ∈ n, ∃ j ∈ l, KP.succ0_sat_l(j,i) ∧ ∃ x ∈ U, ∃ y ∈ U,
       rd_entry0_sat_l(i,x,F) ∧ rd_entry0_sat_l(j,y,F) ∧ KP.succ0_sat_l(y,x))⟫
 
-theorem oc_tail_delta_l {d} (U c n l F a : Term d) : (oc_tail_m U c n l F a).IsDelta0 :=
+theoremₛ oc_tail_delta_l {d} (U c n l F a : Term d) : (oc_tail_m U c n l F a).IsDelta0 :=
   .conj (KP.n0_delta_l _) <| .conj (.disj (num0_delta_l ..) (KP.limit0_delta_l _)) <| .conj (KP.succ0_delta_l ..) <|
     .conj (fn0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
     .conj (.existsMem _ (.conj (num0_delta_l ..) (rd_entry0_delta_l ..)))
       (.forallMem _ (.existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _
         (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (KP.succ0_delta_l ..))))))))
 
-theorem Oc_tail_d.retarget_l {U V c n l F a : M.Domain} (h : Oc_tail_d U c n l F a)
+theoremₛ Oc_tail_d.retarget_l {U V c n l F a} (h : Oc_tail_d U c n l F a)
     (inside : ∀ i x, Rd_entry_d i x F → M.mem x V) :
     Oc_tail_d V c n l F a := by
   obtain_dep ⟨nn,base,nl,ff,na,start,step⟩ := h
@@ -33,11 +33,11 @@ theorem Oc_tail_d.retarget_l {U V c n l F a : M.Domain} (h : Oc_tail_d U c n l F
   obtain_dep ⟨j,jl,ij,x,_,y,_,ix,jy,xy⟩ := step i hi
   exact ⟨j,jl,ij,x,inside i x ix,y,inside j y jy,ix,jy,xy⟩
 
-theorem Oc_tail_d.mono_l {U V c n l F a : M.Domain} (h : Oc_tail_d U c n l F a) (uv : M.MemberSubset U V) :
+theoremₛ Oc_tail_d.mono_l {U V c n l F a} (h) (uv : M.MemberSubset U V) :
     Oc_tail_d V c n l F a :=
   h.retarget_l fun _ x hx => uv x (h.2.2.2.1.bound_l hx).2
 
-private theorem oc_tail_base_ord_l {a : M.Domain} (h : Num_d 0 a ∨ M.IsLimitOrdinal a) : M.IsOrdinal a :=
+private theoremₛ oc_tail_base_ord_l {a} (h : Num_d 0 a ∨ M.IsLimitOrdinal a) : M.IsOrdinal a :=
   h.elim Structure.IsOrdinal.of_no_members And.left
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (e : Extensional M) in
@@ -45,7 +45,7 @@ private set_predicate Oc_tail_at_d / oc_tail_at_m (U l F c i) in M using I,e :=
   ⟪i ∈ l → ∀ x ∈ U, rd_entry0_sat_l(i,x,F) → Formula.satisfies_isOrdinalAddition_iff(x,c,i)⟫
 
 /-- 逐行核验的后继列读回原序数加法。 -/
-theorem Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a : M.Domain} (hw : M.IsOmega ω) (h : Oc_tail_d U c n l F a) :
+theoremₛ Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a} (hw : M.IsOmega ω) (h : Oc_tail_d U c n l F a) :
     M.mem n ω ∧ (Num_d 0 c ∨ M.IsLimitOrdinal c) ∧ M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) a c n := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -81,8 +81,8 @@ theorem Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a : M.Domain} (hw : M.
   exact ⟨nw,base,all nl.predecessor_mem a (ff.bound_l na).2 na⟩
 
 /-- 零或极限部分与有限尾由端点唯一决定。 -/
-theorem oc_tail_coordinates_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {ω c d n m a : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω) (mw : M.mem m ω)
+theoremₛ oc_tail_coordinates_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+    {ω c d n m a : M.Domain} (hw) (nw : M.mem n ω) (mw : M.mem m ω)
     (hc : Num_d 0 c ∨ M.IsLimitOrdinal c) (hd : Num_d 0 d ∨ M.IsLimitOrdinal d)
     (h : M.IsOrdinalAddition I a c n) (g : M.IsOrdinalAddition I a d m) : c = d ∧ n = m := by
   let k := ZF.modelsKP Z
@@ -102,7 +102,7 @@ theorem oc_tail_coordinates_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (
   · exact (impossible cd hd nw mw h g).elim
   · exact (impossible dc hc mw nw g h).elim
 
-theorem oc_tail_exists_l (Z : M.Models ZF) {ω U a : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal U)
+theoremₛ oc_tail_exists_l (Z) {ω U a} (hw) (lim : M.IsLimitOrdinal U)
     (aU : M.mem a U) : ∃ c n l F, Oc_tail_d U c n l F a := by
   obtain_dep ⟨n,nw,l,F,G,b,nl,ff,_,na,_,⟨z,zl,c,_,zz,base,zc,_⟩,step⟩ := oc_double_exists_l Z hw lim aU
   obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
@@ -111,8 +111,7 @@ theorem oc_tail_exists_l (Z : M.Models ZF) {ω U a : M.Domain} (hw : M.IsOmega �
   obtain_dep ⟨j,jl,ij,x,xU,y,yU,_,_,_,_,_,_,ix,jy,_,_,xy,_,_⟩ := step i hi
   exact ⟨j,jl,ij,x,xU,y,yU,ix,jy,xy⟩
 
-theorem oc_tail_cert_l (Z : M.Models ZF) {ω U c n a : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal U)
-    (aU : M.mem a U) (hc : Num_d 0 c ∨ M.IsLimitOrdinal c) (nw : M.mem n ω)
+theoremₛ oc_tail_cert_l (Z) {ω U c n a} (hw lim aU hc nw)
     (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) a c n) : ∃ l F, Oc_tail_d U c n l F a := by
   obtain_dep ⟨d,m,l,F,h⟩ := oc_tail_exists_l Z hw lim aU
   obtain_dep ⟨mw,hd,value⟩ := h.value_l Z hw

@@ -25,7 +25,7 @@ set_predicate Ra_fs_cert_d / ra_fs_cert_m (X b E m D H) in M :=
       rd_entry0_sat_l(i, B, H) ∧ rd_entry0_sat_l(j, F, H) ∧ Ra_fs_next_d(i, X, B, F)) ∧
     rd_entry0_sat_l(b, E, H)⟫
 
-theorem ra_fs_cert_delta_l {d} (X b E m D H : Term d) : (ra_fs_cert_m X b E m D H).IsDelta0 := by
+theoremₛ ra_fs_cert_delta_l {d} (X b E m D H : Term d) : (ra_fs_cert_m X b E m D H).IsDelta0 := by
   refine .conj (KP.n0_delta_l _) <| .conj (KP.succ0_delta_l ..) <| .conj (fn0_delta_l ..) <| .conj ?_ <|
     .conj ?_ (rd_entry0_delta_l ..)
   · exact .existsMem _ <| .conj (num0_delta_l ..) <| .existsMem _ <| .conj (rd_entry0_delta_l ..) <|
@@ -35,7 +35,7 @@ theorem ra_fs_cert_delta_l {d} (X b E m D H : Term d) : (ra_fs_cert_m X b E m D 
         (.forallMem _ (.existsMem _ (.existsMem _ (ra_fs_append_delta_l ..))))
         (.forallMem _ (.forallMem _ (.existsMem _ (ra_fs_append_delta_l ..))))
 
-private theorem ra_fs_zero_iff_l (Z : M.Models ZF) {X E e : M.Domain} (he : Num_d 0 e) :
+private theoremₛ ra_fs_zero_iff_l (Z : M.Models ZF) {X E e} (he : Num_d 0 e) :
     Ra_fs_zero_d E ↔ M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E e X := by
   let I := kp_pair_l (ZF.modelsKP Z)
   have empty : M.IsSetFunctionFromTo I e e X :=
@@ -53,7 +53,7 @@ private theorem ra_fs_zero_iff_l (Z : M.Models ZF) {X E e : M.Domain} (he : Num_
   · intro h
     exact ⟨e, (h e).mpr empty, he, fun f hf => eq f ((h f).mp hf)⟩
 
-private theorem ra_fs_next_iff_l (Z : M.Models ZF) {i j X E D : M.Domain} (oi : M.IsOrdinal i)
+private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
     (hs : M.SuccessorOf j i) (hE : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E i X) :
     Ra_fs_next_d i X E D ↔ M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) D j X := by
   let k := ZF.modelsKP Z
@@ -94,7 +94,7 @@ private theorem ra_fs_next_iff_l (Z : M.Models ZF) {i j X E D : M.Domain} (oi : 
     · obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs ((hD g).mp hg)
       exact ⟨f, (hE f).mpr hf, x, hx, app⟩
     · obtain_dep ⟨p, hp⟩ := I.total i x
-      obtain_dep ⟨g, ins⟩ := KP.exists_insert k f p
+      obtainₛ g, ins := ⟪f ∪ {p}⟫
       have app : Ra_fs_append_d i f g x := ⟨fun p hp => (ins p).mpr (.inl hp), p, (ins p).mpr (.inr rfl), hp,
         fun a => (ins a).mp⟩
       exact ⟨g, (hD g).mpr (add ((hE f).mp hf) hx app), app⟩
@@ -104,7 +104,7 @@ private set_predicate Ra_fs_stage_d / ra_fs_stage_m (m H X i) in M using k.1, (k
   ⟪i ∈ m → ∀ E, rd_entry0_sat_l(i, E, H) → Formula.satisfies_isFunctionSpace_iff(E, i, X)⟫
 
 /-- 核验零处与后继方程即得到完整函数空间，适用于非标准有限长度。 -/
-theorem Ra_fs_cert_d.space_l (Z : M.Models ZF) {ω X b E m D H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_fs_cert_d.space_l (Z) {ω X b E m D H} (hw : M.IsOmega ω)
     (h : Ra_fs_cert_d X b E m D H) : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E b X := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -140,7 +140,7 @@ theorem Ra_fs_cert_d.space_l (Z : M.Models ZF) {ω X b E m D H : M.Domain} (hw :
     exact (ra_fs_next_iff_l Z (ow.mem iw) sj ((sat i).mp ih ((hs i).mpr (.inl ib)) A iA)).mp next
 
 /-- 完整有限赋值空间的整份有界证书都在原 Jensen 层。 -/
-theorem ja_finite_space_cert_l (Z : M.Models ZF) {ω A α C X b E : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_finite_space_cert_l (Z) {ω A α C X b E} (hw)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem X C) (bw : M.mem b ω)
     (hE : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E b X) :
     ∃ m D H, M.mem m C ∧ M.mem D C ∧ M.mem H C ∧ Ra_fs_cert_d X b E m D H := by
@@ -159,12 +159,12 @@ theorem ja_finite_space_cert_l (Z : M.Models ZF) {ω A α C X b E : M.Domain} (h
   have ex i (hi : M.mem i m) := ja_finite_space_l Z hw oa hC hx (ow.transitive m mw i hi)
   have uniq {i F G : M.Domain} (hf : M.IsFunctionSpace I F i X) (hg : M.IsFunctionSpace I G i X) :
       F = G := Z.1.eq_of_same_members F G fun f => (hf f).trans (hg f).symm
-  obtain_dep ⟨H, hn, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := m) (target := C)
-    (fun i hi => (ex i hi).imp (fun F h => (sat i F).mpr h.2))
-    (fun i _ F G h g => uniq ((sat i F).mp h) ((sat i G).mp g))
-    (fun i F hi h => by
-      obtain_dep ⟨G, gC, hg⟩ := ex i hi
-      exact (uniq hg ((sat i F).mp h)) ▸ gC)
+  obtainₛ H, hn, read := ⟪i ∈ m ↦ F ∈ C | sat(i, F)⟫ using I
+  case total => exact fun i hi => (ex i hi).imp (fun F h => h.2)
+  case bound =>
+    intro i F hi h
+    obtain_dep ⟨G, gC, hg⟩ := ex i hi
+    exact (uniq hg h) ▸ gC
   have hc := rd_finite_seq_mem_l Z hw cl hx mw hn
   obtain_dep ⟨D, dc, ran⟩ := cl.exists_l k .range hc hc hc
   have fn : Fn0_d m D H := fn0_of_function_l k ⟨hn.1, hn.2.1, fun i hi => by
@@ -178,8 +178,8 @@ theorem ja_finite_space_cert_l (Z : M.Models ZF) {ω A α C X b E : M.Domain} (h
     · exact (he b gt).elim
   obtain_dep ⟨B, bD, eB⟩ := fn.2.1 e em
   refine ⟨m, D, H, ja_natural_mem_l Z hC hx ((nat m).mp mw), dc, hc, (nat b).mp bw, hs, fn,
-    ⟨e, em, he, B, bD, eB, (ra_fs_zero_iff_l Z he).mpr ((sat e B).mp ((read e B).mp eB).2)⟩,
-    ?_, (read b E).mpr ⟨hs.predecessor_mem, (sat b E).mpr hE⟩⟩
+    ⟨e, em, he, B, bD, eB, (ra_fs_zero_iff_l Z he).mpr (((read e B).mp eB).2)⟩,
+    ?_, (read b E).mpr ⟨hs.predecessor_mem, hE⟩⟩
   intro i ib
   obtain_dep ⟨j, sj, jw⟩ := hw.1.2 i (ow.transitive b bw i ib)
   have jm : M.mem j m := by
@@ -192,6 +192,6 @@ theorem ja_finite_space_cert_l (Z : M.Models ZF) {ω A α C X b E : M.Domain} (h
   obtain_dep ⟨B, hb, iB⟩ := fn.2.1 i ((hs i).mpr (.inl ib))
   obtain_dep ⟨G, hg, jG⟩ := fn.2.1 j jm
   exact ⟨j, jm, sj, B, hb, G, hg, iB, jG, (ra_fs_next_iff_l Z ((ow.mem bw).mem ib) sj
-    ((sat i B).mp ((read i B).mp iB).2)).mpr ((sat j G).mp ((read j G).mp jG).2)⟩
+    (((read i B).mp iB).2)).mpr (((read j G).mp jG).2)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

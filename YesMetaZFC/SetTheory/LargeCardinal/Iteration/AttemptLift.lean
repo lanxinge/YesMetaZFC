@@ -16,7 +16,7 @@ set_predicate Ja_lift_d / ja_lift_m (T G U k π P) in M using I :=
     (∀ i p, esp_entry(i, p, P) → st_rel(p) ∧
     (∀ n y, esp_entry(n, y, p) ↔ n ∈ k ∧ Ja_value_d(G, U, k, π, i, n, y)))⟫
 
-theorem Ja_lift_d.unique_l (hKP : M.Models KP) {T G U k π P Q : M.Domain}
+theoremₛ Ja_lift_d.unique_l (hKP : M.Models KP) {T G U k π P Q}
     (h : Ja_lift_d (kp_pair_l hKP) T G U k π P) (g : Ja_lift_d (kp_pair_l hKP) T G U k π Q) : P = Q := by
   have sub {P Q} (h : Ja_lift_d (kp_pair_l hKP) T G U k π P) (g : Ja_lift_d (kp_pair_l hKP) T G U k π Q)
       i p (hp : Rd_entry_d i p P) : Rd_entry_d i p Q := by
@@ -26,7 +26,7 @@ theorem Ja_lift_d.unique_l (hKP : M.Models KP) {T G U k π P Q : M.Domain}
     exact eq.symm ▸ hq
   exact h.1.1.eq_of_pairMember_iff hKP.1 g.1.1 (fun i p => ⟨sub h g i p, sub g h i p⟩)
 
-theorem Ja_node_d.lift_l (hZF : M.Models ZF) {ω T Q G U G₀ U₀ A S o q k P π : M.Domain}
+theoremₛ Ja_node_d.lift_l (hZF : M.Models ZF) {ω T Q G U G₀ U₀ A S o q k P π}
     (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d (kp_pair_l (ZF.modelsKP hZF)) ω ω Q U)
     (node : Ja_node_d (kp_pair_l (ZF.modelsKP hZF)) ω T Q G U A S o q k P)
     (values : ∀ i p, Rd_entry_d i p P → ∀ n y, Rd_entry_d n y p ↔ M.mem n k ∧ Ja_value_d G₀ U₀ k π i n y) :

@@ -11,16 +11,16 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain → N.Domain)
+theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {ω n : M.Domain} {B : N.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+    {ω n} {B} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (hn : M.mem n ω) (sub : N.MemberSubset B (e n)) : ∃ A, M.MemberSubset A n ∧ e A = B := by
   classical
   let k := ZF.modelsKP Z
   let l := ZF.modelsKP W
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty k
-  obtain_dep ⟨o, ho⟩ := KP.exists_singleton k z
-  obtain_dep ⟨D, hD⟩ := KP.exists_pair k z o
+  obtainₛ z, hz := ⟪∅[M]⟫
+  obtainₛ o, ho := ⟪{z}⟫
+  obtainₛ D, hD := ⟪{z, o}⟫
   have cod := image_pair_l e full hD
   have one : e o ≠ e z := fun eq => hz z (ei eq ▸ (ho z).mpr rfl)
   let ρ : Env N 3 := ⟨fun i => [e z, e o, B].get i, fun _ => B⟩
@@ -45,16 +45,11 @@ theorem image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Do
     ((image_member_l e ei full).mpr hn) hf
   have eq : m = n := ei em
   subst m
-  let η : Env M 2 := ⟨Fin.cases o (fun _ => g), fun _ => g⟩
-  let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := deltaₛ rd_entry0_delta_l .. }
-  have sat a : ψ.toUnarySchema.denote η a ↔ Rd_entry_d a o g := readₛ rd_entry0_sat_l k.1 ..
-  obtain_dep ⟨A, hA⟩ := KP.separation_exists_d k ψ η n
+  obtainₛ A, hA := ⟪a ∈ n | rd_entry0_sat_l(a, o, g)⟫ via₀ k
   have entry a : Rd_entry_d a o g ↔ N.PairMember (kp_pair_l l) (e a) (e o) f :=
     eg ▸ image_entry_iff_l e ei full (KP.exists_pair k) W.1 a o g
   have read' a : M.mem a A ↔ N.mem (e a) B := by
-    rw [hA a, sat, entry, read, val]
+    rw [hA a, entry, read, val]
     refine ⟨?_, fun hb => ⟨(image_member_l e ei full).mp (sub _ hb), sub _ hb, (ite_eq_left hb).symm⟩⟩
     rintro ⟨_, _, h⟩
     by_cases hb : N.mem (e a) B

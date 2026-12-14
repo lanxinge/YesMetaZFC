@@ -14,8 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_graph_d.bounded_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W'
-    b D₀ a₀ f₀ H₀ E : M.Domain}
+theoremₛ Er_graph_d.bounded_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W' b D₀ a₀ f₀ H₀ E}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
@@ -89,27 +88,14 @@ theorem Er_graph_d.bounded_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W'
     x, P, px, quotient.map.representative_l I ultra.base gp, eq.symm ▸ hxE⟩
 
 /-- 处处有界的任意代表在同一个原关系极限中确实属于原常值像。 -/
-theorem Er_graph_d.bound_mem_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V W r C W'
-    b D₀ a₀ f₀ H₀ α g E : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
-    (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
-    (U w ξ ℓ e : (smdl_structure_l I (R := T) nx).Domain)
-    (numbers : Rr_layer_d I ω N T w.val z) (finite : Fs_read_d w U)
-    (powers : ∀ m d : (smdl_structure_l I (R := T) nx).Domain,
-      (smdl_structure_l I (R := T) nx).mem m w → Ep_space_d ξ m d →
-        ∃ p, (smdl_structure_l I (R := T) nx).IsPowerSetOf p d)
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x U.val T)
-    (ownerClosed : Rr_closed_d I N T U.val) (fk : M.IsSetInjectionFromTo I k Γ Y)
-    (image : ∀ y, Rd_entry_d y H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k)
-    (pred : ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y S ↔ ∃ s, Rd_entry_d s x T ∧ Rd_entry_d s v k)
-    (closed : Rr_closed_d I Y S H) (hξ : (smdl_structure_l I (R := T) nx).mem ξ U)
-    (length : ∀ x, M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T)
-    (h : Er_graph_d I ω L N T ξ.val ℓ.val e.val z Y S k J O Z A p V W)
-    (diagram : Di_system_d J O A p V W) (limit : Di_limit_d A p V W r C W') (hb : M.mem b Y)
-    (ff₀ : Fn0_d D₀ Y f₀) (constant : Rs_const_d D₀ b f₀) (fv : Ep_repr_d r a₀ f₀ H₀)
+theoremₛ Er_graph_d.bound_mem_l {ω c X R c' Y S q Γ H k N T z L J O Z A p V W r C W' b D₀ a₀ f₀ H₀ α g E}
+    (hω) (mx : Smdl_d I c X R)
+    (theory : Sc_theory_d I ω X R) (model) (hq : Smap_d I ω c c' X Y q)
+    (nx hN U w ξ ℓ e numbers finite powers carrier ownerClosed fk image pred)
+    (closed hξ length h diagram limit) (hb : M.mem b Y)
+    (ff₀ constant fv)
     (bound : ∀ s y, Rd_entry_d s y g → Rd_entry_d y b S) (gv : Ep_repr_d r α g E)
-    (loc : It_local_d I w.val N T ξ.val ℓ.val e.val) : Rd_entry_d E H₀ W' := by
+    (loc) : Rd_entry_d E H₀ W' := by
   obtain_dep ⟨u, B, pu, hgB, huE⟩ := gv
   obtain_dep ⟨v, B₀, pv, hfB₀, hvH⟩ := fv
   obtain_dep ⟨β, x, y, hxβ, hyβ, hux, hvy⟩ := diagram.common_l (limit.projection.bound_l huE).1 (limit.projection.bound_l hvH).1
@@ -161,7 +147,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_graph_d.bounded_value_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W' α b : M.Domain}
+theoremₛ Er_graph_d.bounded_value_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W' α b}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
@@ -263,7 +249,7 @@ set_predicate Er_eval_native_d / er_eval_m (ω L N T z Γ Y k r u E) in M using 
     er_frame_rf_val(N, T, s, v, f)) ∧
     Cp0_d(D, Γ, Y, F, k, g) ∧ Ep_repr_d(r, α, g, E)⟫
 
-theorem er_eval_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T z Γ Y k r u E : Term n) :
+theoremₛ er_eval_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T z Γ Y k r u E : Term n) :
     Formula.satisfies ρ (er_eval_m ω L N T z Γ Y k r u E) ↔
       Er_eval_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (z.eval ρ) (Γ.eval ρ)
         (Y.eval ρ) (k.eval ρ) (r.eval ρ) (u.eval ρ) (E.eval ρ) := by
@@ -276,7 +262,7 @@ theorem er_eval_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T z Γ Y 
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_eval_d.read_l {ω L N T z Γ Y k r α E w : M.Domain}
+theoremₛ Er_eval_d.read_l {ω L N T z Γ Y k r α E w}
     (numbers : Rr_layer_d Kp ω N T w z)
     (ext : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
     (u a f d β : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
@@ -303,7 +289,7 @@ theorem Er_eval_d.read_l {ω L N T z Γ Y k r α E w : M.Domain}
   exact_pack ⟨D, F, g, dc, fF, fun s v => (graph s.val v.val s.property v.property).trans
     (rf_val_native_l Kp _ ext s v f), comp, ev⟩
 
-theorem Er_eval_d.write_l {ω L N T z Γ Y k r α D F g E : M.Domain}
+theoremₛ Er_eval_d.write_l {ω L N T z Γ Y k r α D F g E}
     (nx : ∃ x, M.mem x N) (ext : Extensional (smdl_structure_l Kp (R := T) nx))
     (u a f d β : (smdl_structure_l Kp (R := T) nx).Domain)
     (ca : Rr_finite_d Kp ω L N T z α a.val) (fn : Fn0_d d β f)
@@ -316,8 +302,8 @@ theorem Er_eval_d.write_l {ω L N T z Γ Y k r α D F g E : M.Domain}
     fun s v hs hv => (graph ⟨s, hs⟩ ⟨v, hv⟩).trans (rf_val_native_l Kp nx ext ⟨s, hs⟩ ⟨v, hv⟩ f).symm, comp, value⟩
 
 /-- 原池函数的共同层像直接解释同一个求值代表；无需另给函数图对应假设。 -/
-theorem Er_eval_d.function_l {ω L N T w z Γ Y S k r α D t y b' f' E : M.Domain}
-    (numbers : Rr_layer_d Kp ω N T w z)
+theoremₛ Er_eval_d.function_l {ω L N T w z Γ Y S k r α D t y b' f' E}
+    (numbers)
     (en : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
     (ny : ∃ y, M.mem y Y) (ey : Extensional (smdl_structure_l Kp (R := S) ny))
     (U u a f d b : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
@@ -325,12 +311,12 @@ theorem Er_eval_d.function_l {ω L N T w z Γ Y S k r α D t y b' f' E : M.Domai
     (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x U.val T)
     (fk : M.IsSetInjectionFromTo Kp k Γ Y)
     (pred : ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y S ↔ ∃ s, Rd_entry_d s x T ∧ Rd_entry_d s v k)
-    (ca : Rr_finite_d Kp ω L N T z α a.val) (ff : Fn0_d d b f)
-    (pair : KPair_d (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩) u a f)
+    (ca) (ff : Fn0_d d b f)
+    (pair)
     (dc : ∀ s, M.mem s D ↔ M.mem s N ∧ Rd_entry_d s d.val T)
     (ft : Fn0_d D Y t) (rt : M.IsRestrictionOf Kp t k D)
     (hdy : Rd_entry_d d.val y k) (hbb : Rd_entry_d b.val b' k) (hff : Rd_entry_d f.val f' k)
-    (value : Er_eval_d Kp ω L N T z Γ Y k r u.val E) :
+    (value) :
     Rf_fun_d Kp Y S y f' ∧ ∃ g, Rc_graph_d Kp Y S t f' g ∧ Ep_repr_d r α g E := by
   let d₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨y, fk.1.output_mem_of_pairMember hdy⟩
   let b₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨b', fk.1.output_mem_of_pairMember hbb⟩

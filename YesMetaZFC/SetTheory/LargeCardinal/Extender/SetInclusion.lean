@@ -18,7 +18,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_matrix_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a b B E H G t : M.Domain}
+theoremₛ ep_matrix_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D a b B E H G t}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
     (model : Smdl_d I c C W) (hN : M.TransitiveSet N) (target : Smem_d I d N S) (he : Smap_d I ω c d C N e)
@@ -87,8 +87,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_value_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀
-    a₀ A₀ R₀ a₁ A₁ R₁ n D a U b l P r g t : M.Domain}
+theoremₛ ep_set_value_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀ a₀ A₀ R₀ a₁ A₁ R₁ n D a U b l P r g t}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' N S)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
@@ -149,8 +148,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀
-    a₀ A₀ R₀ a₁ A₁ R₁ K₀ n D a U o G p₀ C₀ T₀ k : M.Domain}
+theoremₛ ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀ a₀ A₀ R₀ a₁ A₁ R₁ K₀ n D a U o G p₀ C₀ T₀ k}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' N S)
     (small : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ A₀ R₀)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
@@ -174,9 +172,9 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
   obtain_dep ⟨P, U₀, hp, hu, us, cmp⟩ := rs_restrict_model_l hZF small.omega small.transitive h₀ small.theory
     (small.space_mem_l hZF hnω space) ultra hG component
   obtain_dep ⟨Codes, codes⟩ := scode_exists_l I hZF source.omega
-  obtain ⟨Eω, hEω⟩ := ZF.exists_functionSpace hZF I ω A₀
-  obtain ⟨Qω, hQω⟩ := ZF.exists_functionSpace hZF I ω C₀
-  obtain ⟨Tω, hTω⟩ := ZF.exists_functionSpace hZF I ω A₁
+  obtainₛ Eω, hEω := ⟪ω ⟶ A₀⟫ using I
+  obtainₛ Qω, hQω := ⟪ω ⟶ C₀⟫ using I
+  obtainₛ Tω, hTω := ⟪ω ⟶ A₁⟫ using I
   refine ⟨hk, Codes, codes, fun z u v hz fu fv assign => ?_⟩
   obtain_dep ⟨l, F₀, r, code⟩ := (codes z).mp hz
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF source.omega code.2.1
@@ -192,8 +190,8 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
     obtain_dep ⟨B, _, hfB⟩ := component.map.projection.2.2 f hf
     exact_pack ⟨f, B, hmf, sf f hf, hfB, by balance [eval]⟩
   -- 只转置程序实际读取的有限代表；量词的全部赋值仍由原真值表解释。
-  obtain ⟨g₀, gr⟩ := ZF.exists_restriction hZF I g b
-  obtain ⟨v₀, vr⟩ := ZF.exists_restriction hZF I v b
+  obtainₛ g₀, gr := ⟪g ↾ b⟫ using I
+  obtainₛ v₀, vr := ⟪v ↾ b⟫ using I
   have fg₁ := fn0_of_function_l (ZF.modelsKP hZF) (gr.isSetFunctionFromTo fg₀ bω)
   have fv₁ := fn0_of_function_l (ZF.modelsKP hZF) (vr.isSetFunctionFromTo fv bω)
   obtain_dep ⟨B, E₀, H, hB, hE₀, hH, hE, fH, matrix⟩ := small.matrix_l hZF hb (small.space_mem_l hZF hnω space)
@@ -258,8 +256,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀
-    a₀ A₀ R₀ a₁ A₁ R₁ K₀ J₀ O₀ Z₀ D₀ p₀ T₀ V₀ q₀ c₁ C₀ W₀ : M.Domain}
+theoremₛ ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j c₀ a₀ A₀ R₀ a₁ A₁ R₁ K₀ J₀ O₀ Z₀ D₀ p₀ T₀ V₀ q₀ c₁ C₀ W₀}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' N S)
     (small : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ A₀ R₀)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)

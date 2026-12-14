@@ -14,16 +14,11 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 实际递增序数图不可能在某个指标处严格下降到指标以下。 -/
-theorem nm_no_drop_l (hZF : M.Models ZF) {θ X e : M.Domain} (hθ : M.IsOrdinal θ)
+theoremₛ nm_no_drop_l (hZF : M.Models ZF) {θ X e} (hθ : M.IsOrdinal θ)
     (he : M.IsSetFunctionFromTo I e θ X)
     (inc : ∀ i j x y, M.mem i j → M.PairMember I i x e → M.PairMember I j y e → M.mem x y) :
     ∀ i x, M.PairMember I i x e → ¬ M.mem x i := by
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))) }
-  obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => e, fun _ => θ⟩ θ
-  have spec i : M.mem i B ↔ M.mem i θ ∧ ∃ x, M.PairMember I i x e ∧ M.mem x i := by
-    simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff] using! hB i
+  obtainₛ B, spec := ⟪i ∈ θ | ∃ x, ⟨i, x⟩[_] ∈ e ∧ x ∈ i⟫ using I
   intro i x hix hxi
   obtain_dep ⟨j, hj, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨i, (spec i).mpr ⟨he.input_mem_of_pairMember hix, x, hix, hxi⟩⟩
@@ -33,7 +28,7 @@ theorem nm_no_drop_l (hZF : M.Models ZF) {θ X e : M.Domain} (hθ : M.IsOrdinal 
   exact minimal y ((spec y).mpr ⟨hyθ, z, hyz, inc y j z y hyj hyz hjy⟩) hyj
 
 /-- 同一个非主完备测度的每个大集都有恰好 κ 长的实际递增双射枚举。 -/
-theorem nm_large_enumeration_l (hZF : M.Models ZF) {κ U H : M.Domain}
+theoremₛ nm_large_enumeration_l (hZF) {κ U H}
     (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (hHU : M.mem H U) :
     ∃ e, M.IsSetBijectionFromTo I e κ H ∧ M.IsIncreasingOrdinalSequence I e κ := by
@@ -47,7 +42,7 @@ theorem nm_large_enumeration_l (hZF : M.Models ZF) {κ U H : M.Domain}
   have cb : M.IsSetBijectionFromTo I c H θ :=
     ⟨⟨cf, collapse.isSetInjective hZF I order⟩, fun y hy =>
       ((range y).mp hy).imp (fun x hxy => ⟨cf.input_mem_of_pairMember hxy, hxy⟩)⟩
-  obtain_dep ⟨e, eb, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I cb
+  obtainₛ e, eb, inverse := ⟪invₛ(c)⟫ via cb
   have inc i j x y (hij : M.mem i j) (hix : M.PairMember I i x e) (hjy : M.PairMember I j y e) :
       M.mem x y := ((relation x y).mp ((collapse.relation_iff_mem hZF I order
         ((inverse i x).mp hix) ((inverse j y).mp hjy)).mpr hij)).2.2
@@ -70,18 +65,17 @@ theorem nm_large_enumeration_l (hZF : M.Models ZF) {κ U H : M.Domain}
     exact (nm_no_drop_l I hZF hθ eb.1.1 inc κ x hκx (hHκ x hxH)).elim
 
 /-- 排除短恒等枚举及其端点，得到大集的严格无界性。 -/
-theorem nm_large_unbounded_l (hZF : M.Models ZF) {κ U H : M.Domain}
-    (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-    (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (hHU : M.mem H U) :
+theoremₛ nm_large_unbounded_l (hZF) ..
+    (hκ hU nonprincipal complete hHU) :
     ∀ α, M.mem α κ → ∃ β, M.mem β H ∧ M.mem α β := by
   let K := kp_pair_l (ZF.modelsKP hZF)
   intro α hα
-  obtain ⟨f, hf⟩ := ZF.exists_identityBijection hZF K α
+  obtainₛ f, hf := ⟪idₛ(α)⟫ using K
   obtain_dep ⟨C, hCU, hc⟩ := ed_range_complement_l K hZF hU nonprincipal complete hα
     (hf.1.1.mono_target_l K (hκ.transitive α hα))
-  obtain ⟨s, hs⟩ := KP.exists_singleton (ZF.modelsKP hZF) α
-  obtain ⟨D, hd⟩ := KP.difference_exists_d (ZF.modelsKP hZF) s κ
-  obtain ⟨P, hp⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ s, hs := ⟪{α}⟫
+  obtainₛ D, hd := ⟪z ∈ κ | z ∉ s⟫
+  obtainₛ P, hp := ⟪𝒫(κ)⟫
   have hDU := (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU
     (fun x hx => (hs x).mp hx ▸ hα) hd).elim (fun h => (nonprincipal α s hs h).elim) id
   obtain_dep ⟨A, hAU, hAH, hAC⟩ := hU.1.2.2.2 H C hHU hCU

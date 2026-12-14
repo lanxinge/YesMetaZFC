@@ -7,7 +7,7 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (K : M.Models KP)
 
-private theorem co_list_least_l {A : Type u} {P : A → Prop} {r : A → A → Prop}
+private theoremₛ co_list_least_l {A : Type u} {P : A → Prop} {r : A → A → Prop}
     (cmp : ∀ a b, P a → P b → a = b ∨ r a b ∨ r b a)
     (trans : ∀ a b c, P a → P b → P c → r a b → r b c → r a c)
     (L : List A) (ne : ∃ a ∈ L, P a) :
@@ -44,11 +44,11 @@ private theorem co_list_least_l {A : Type u} {P : A → Prop} {r : A → A → P
 set_predicate Co_stem_lt0_d / co_stem_lt0_m (ω s t) in M :=
   ⟪∃ n ∈ t, n ∉ s ∧ ∀ m ∈ ω, n ∈ m → (m ∈ s ↔ m ∈ t)⟫
 
-theorem co_stem_lt0_delta_l {n} (ω s t : Term n) : (co_stem_lt0_m ω s t).IsDelta0 :=
+theoremₛ co_stem_lt0_delta_l {n} (ω s t : Term n) : (co_stem_lt0_m ω s t).IsDelta0 :=
   .existsMem _ (.conj (.neg (.mem ..)) (.forallMem _ (.imp (.mem ..) (.iff (.mem ..) (.mem ..)))))
 
 include K in
-theorem co_stem_lt_bound_l {ω n s t : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω)
+theoremₛ co_stem_lt_bound_l {ω n s t} (hw : M.IsOmega ω) (nw : M.mem n ω)
     (sw : M.MemberSubset s ω) (tn : M.MemberSubset t n) (lt : Co_stem_lt0_d ω s t) : M.MemberSubset s n := by
   have ow := hw.isOrdinal K
   obtain_dep ⟨a,aT,_,agree⟩ := lt
@@ -64,7 +64,7 @@ theorem co_stem_lt_bound_l {ω n s t : M.Domain} (hw : M.IsOmega ω) (nw : M.mem
     exact tn b bt
 
 /-- 最大不同位给出有限干的内部良序。每个有界初段的全部子集都有实际有限表。 -/
-theorem co_stem_well_l (wf : WellFounded M.mem) {ω S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
     (space : ∀ s, M.mem s S ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n) :
     ∃ R, M.IsSetCodedWellOrder (kp_pair_l K) R S ∧
       ∀ s t, M.mem s S → M.mem t S → (Rd_entry_d s t R ↔ Co_stem_lt0_d ω s t) := by
@@ -176,23 +176,16 @@ theorem co_stem_well_l (wf : WellFounded M.mem) {ω S : M.Domain} (hw : M.IsOmeg
         exact (uq ((hQ u).mpr fun a ha => (hL a).mp (un a ha))).elim
 
 /-- 良序的坍塌图实际落在 ω 中，因为任意严格前驱都是同一有限自然数段的子集。 -/
-theorem co_stem_count_l (sep : Sep_schema_d M) (wf : WellFounded M.mem) {ω κ V : M.Domain}
-    (hw : M.IsOmega ω) (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) :
+theoremₛ co_stem_count_l (sep : Sep_schema_d M) (wf) {ω κ V}
+    (hw) (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) :
     ∃ S C, (∀ s, M.mem s S ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n) ∧
       M.IsSetInjectionFromTo (kp_pair_l K) C S ω := by
-  let φ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest)
-    delta0 := deltaₛ .existsMem _ (.atom ..) }
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => V⟩
-  obtain_dep ⟨S,hS⟩ := KP.separation_exists_d K φ ρ V
+  obtainₛ S, hS := ⟪s ∈ V | ∃ n ∈ ω, s ⊆ n⟫ via₀ K
   have ow := hw.isOrdinal K
-  have sat s : φ.toUnarySchema.denote ρ s ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
-    rfl
   have space s : M.mem s S ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n := by
-    refine (hS s).trans ⟨fun h => (sat s).mp h.2,?_⟩
+    refine (hS s).trans ⟨fun h => h.2,?_⟩
     rintro ⟨n,nw,sn⟩
-    exact ⟨(pow s).mpr (fun a ha => wκ a (ow.transitive n nw a (sn a ha))),(sat s).mpr ⟨n,nw,sn⟩⟩
+    exact ⟨(pow s).mpr (fun a ha => wκ a (ow.transitive n nw a (sn a ha))),⟨n,nw,sn⟩⟩
   obtain_dep ⟨R,wo,read⟩ := co_stem_well_l K wf hw space
   obtain_dep ⟨δ,C,oδ,bj,cmp⟩ := wc_wellorder_l K sep wo
   have output {s c} (sc : Rd_entry_d s c C) : M.mem c ω := by
@@ -225,13 +218,12 @@ theorem co_stem_count_l (sep : Sep_schema_d M) (wf : WellFounded M.mem) {ω κ V
 set_predicate Co_stem_color0_d / co_stem_color0_m (S V C p n) in M :=
   ⟪∃ s ∈ S, ∃ F ∈ V, kpair0_sat_l(p,s,F) ∧ rd_entry0_sat_l(s,n,C)⟫
 
-theorem co_stem_color0_delta_l {d} (S V C p n : Term d) : (co_stem_color0_m S V C p n).IsDelta0 :=
+theoremₛ co_stem_color0_delta_l {d} (S V C p n : Term d) : (co_stem_color0_m S V C p n).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))
 
 /-- 每个反链的实际颜色图注入 ω，两个同色条件必具有同一有限干。 -/
-theorem co_code_ccc_l {ω κ B V Y Z P R : M.Domain}
-    (O : Co_code_poset_d K ω κ B Y Z P R) (sep : Sep_schema_d M) (wf : WellFounded M.mem)
-    (hw : M.IsOmega ω) (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) :
+theoremₛ co_code_ccc_l {ω κ B V Y Z P R}
+    (O : Co_code_poset_d K ω κ B Y Z P R) (sep wf hw wκ pow) :
     Ccc_d M (kp_pair_l K) ω P R P := by
   obtain_dep ⟨S,C,space,code⟩ := co_stem_count_l K sep wf hw wκ pow
   intro A ant

@@ -18,7 +18,7 @@ set_predicate Dj_local_ultra_d / dj_local_ultra_m (D B P Q) in M :=
     (∀ x ∈ B, ∀ y ∈ B, (∀ t ∈ x, t ∈ D) → (∀ t ∈ y, t ∈ D) →
       (∀ t ∈ D, t ∈ y ↔ t ∉ x) → x ∈ P ∨ y ∈ P)⟫
 
-theorem dj_local_ultra_delta_l {n} (D B P Q : Term n) : (dj_local_ultra_m D B P Q).IsDelta0 := by
+theoremₛ dj_local_ultra_delta_l {n} (D B P Q : Term n) : (dj_local_ultra_m D B P Q).IsDelta0 := by
   unfold dj_local_ultra_m
   refine .conj ?_ (.conj ?_ (.conj ?_ ?_))
   · exact .forallMem _ (.conj (.forallMem _ (.mem _ _)) (.existsMem _ .truth))
@@ -27,7 +27,7 @@ theorem dj_local_ultra_delta_l {n} (D B P Q : Term n) : (dj_local_ultra_m D B P 
   · exact .forallMem _ (.forallMem _ (.imp (.forallMem _ (.mem _ _)) (.imp (.forallMem _ (.mem _ _))
       (.imp (.forallMem _ (.iff (.mem _ _) (.neg (.mem _ _)))) (.disj (.mem _ _) (.mem _ _))))))
 
-theorem dj_local_ultra_l (Z : M.Models ZF) {X D U B E L P Q : M.Domain}
+theoremₛ dj_local_ultra_l (Z : M.Models ZF) {X D U B E L P Q}
     (hX : M.TransitiveSet X) (hB : M.mem B X) (hL : M.mem L X) (hU : Sf_ultra_d X D U)
     (he : Rd_step_d B E) (hl : Rd_step_d E L) (hp : Ra_cut_d U B P) (hq : Ra_cut_d U L Q) :
     Dj_local_ultra_d D B P Q := by
@@ -69,7 +69,7 @@ variable (Z : M.Models ZF) {U a X D R c G p C T Y F V d : M.Domain}
 
 include oa hX hD hU hG h hr hF pred hd
 
-private theorem dj_real_local_ultra_l {n} (y : Fin n → M.Domain) (hy : ∀ i, M.mem (y i) Y) :
+private theoremₛ dj_real_local_ultra_l {n} (y : Fin n → M.Domain) (hy : ∀ i, M.mem (y i) Y) :
     ∃ W P₁ Q₁, Dj_local_ultra_d d W P₁ Q₁ ∧ (∀ i, M.mem (y i) W) ∧
       (∀ x, M.mem x W → (M.mem x V ↔ M.mem x P₁)) ∧ M.MemberSubset Q₁ V := by
   let k := ZF.modelsKP Z
@@ -100,7 +100,7 @@ private theorem dj_real_local_ultra_l {n} (y : Fin n → M.Domain) (hy : ∀ i, 
   exact (dj_local_ultra_sat_l η _ _ _ _).mp (tr.mp ((dj_local_ultra_sat_l ρ _ _ _ _).mpr src))
 
 /-- 商的传递像在其内部子集上仍带有实际的相对超滤。 -/
-theorem dj_real_ultra_l : Sf_ultra_d Y d V := by
+theoremₛ dj_real_ultra_l : Sf_ultra_d Y d V := by
   have marked x (hx : M.mem x V) := ((pred x).mp hx).1
   have pool {n} (y : Fin n → M.Domain) (hy : ∀ i, M.mem (y i) Y) :=
     dj_real_local_ultra_l Z oa hX hD hU hG h hr hF pred hd y hy

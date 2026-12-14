@@ -27,7 +27,7 @@ private set_predicate Oc_filtration_next_d / oc_filtration_next_m (ω α e A₀ 
       ∃ j C D, Formula.satisfies_isSuccessor_iff(i,j) ∧ Oc_closure_d(α,V,C) ∧
         Oc_add_index_d(α,e,j,C,D) ∧ Oc_window_hull_d(ω,α,D,B))⟫
 
-private theorem oc_add_index_exists_l (Z : M.Models ZF) {ω κ α e j C μ}
+private theoremₛ oc_add_index_exists_l (Z : M.Models ZF) {ω κ α e j C μ}
     (hw : M.IsOmega ω) (kc : M.IsCardinal I κ) (wk : M.mem ω κ)
     (ef : M.IsSetInjectionFromTo I e α κ) (sub : M.MemberSubset C α)
     (mκ : M.mem μ κ) (size : M.CardinalLessOrEqual I C μ) :
@@ -36,7 +36,7 @@ private theorem oc_add_index_exists_l (Z : M.Models ZF) {ω κ α e j C μ}
   classical
   by_cases hit : ∃ x, M.PairMember I x j e
   · obtain ⟨x,xj⟩ := hit
-    obtain ⟨D,dd⟩ := KP.exists_insert (ZF.modelsKP Z) C x
+    obtainₛ D, dd := ⟪C ∪ {x}⟫
     have eq y : y = x ↔ M.mem y α ∧ M.PairMember I y j e :=
       ⟨fun h => h.symm ▸ ⟨ef.1.input_mem_of_pairMember xj,xj⟩,fun ⟨_,yj⟩ => ef.2 y x j yj xj⟩
     obtain ⟨a,ak,ai,_,ma⟩ := ZF.common_cardinal_l I Z kc.1 wk wk mκ
@@ -48,10 +48,10 @@ private theorem oc_add_index_exists_l (Z : M.Models ZF) {ω κ α e j C μ}
   · exact ⟨C,fun y => ⟨Or.inl,fun h => h.resolve_right (fun h => hit ⟨y,h.2⟩)⟩,sub,μ,mκ,size⟩
 
 /-- 从给定小种子出发，在每个后继阶段补闭包和新的编号点，在极限阶段取并。 -/
-theorem oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ) (ao : M.IsOrdinal α)
-    (ef : M.IsSetInjectionFromTo I e α κ) (aα : M.MemberSubset A₀ α)
-    (mκ : M.mem μ κ) (small : M.CardinalLessOrEqual I A₀ μ) :
+theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
+    (hw wk) (reg : M.IsRegularCardinal I κ) (ao : M.IsOrdinal α)
+    (ef) (aα : M.MemberSubset A₀ α)
+    (mκ) (small : M.CardinalLessOrEqual I A₀ μ) :
     ∃ F, Oc_filtration_d I κ α F ∧
       (∀ i A, M.PairMember I i A F → M.MemberSubset A₀ A ∧ Oc_predecessors_d (M := M) A) ∧
       ∀ i j A B, M.SuccessorOf j i → M.PairMember I i A F → M.PairMember I j B F →
@@ -61,13 +61,10 @@ theorem oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
   let ko := reg.isCardinal.1
   obtain ⟨S,sv,seedsub,seedpred,seedk⟩ := oc_window_hull_l I Z hw wk reg ao aα mκ small
   have sα : M.MemberSubset S α := fun x xs => ((sv x).mp xs).1
-  obtain ⟨P,pp⟩ := ZF.exists_powerSet h α
-  let φ : UnarySchema 2 := {code := closedₛ (oc_filtration_set_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => κ,fun _ => κ⟩ : Env M 1).push α
-  have sat A : φ.denote ρ A ↔ Oc_filtration_set_d I κ α A := readₛ oc_filtration_set_sat_l I h.1 ..
-  obtain ⟨T,tt⟩ := ZF.separation_exists_d h φ ρ P
-  have typed A : M.mem A T ↔ Oc_filtration_set_d I κ α A := ⟨fun ha => (sat A).mp ((tt A).mp ha).2,
-    fun ha => (tt A).mpr ⟨(pp A).mpr ha.1,(sat A).mpr ha⟩⟩
+  obtainₛ P, pp := ⟪𝒫(α)⟫
+  obtainₛ T, tt := ⟪A ∈ P | Oc_filtration_set_d(κ, α, A)⟫ using I
+  have typed A : M.mem A T ↔ Oc_filtration_set_d I κ α A := ⟨fun ha => ((tt A).mp ha).2,
+    fun ha => (tt A).mpr ⟨(pp A).mpr ha.1,ha⟩⟩
   let ψ : BinarySchema 4 := {code := closedₛ (oc_filtration_next_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let σ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push α |>.push e |>.push S
@@ -87,8 +84,8 @@ theorem oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
   have exists' F (below : M.IsSequenceInBelow I F κ T) :
       ∃ B, ψ.denote σ F B ∧ M.mem B T ∧ ∀ B', ψ.denote σ F B' → B' = B := by
     obtain ⟨_,i,ik,io,ff⟩ := below
-    obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction h I ff.1 ff.2.1
-    obtain ⟨V,vu⟩ := KP.exists_union kp R
+    obtainₛ R, rr := ⟪ranₛ(F)⟫
+    obtainₛ V, vu := ⟪⋃R⟫
     have past x : M.mem x V ↔ ∃ j A, M.PairMember I j A F ∧ M.mem x A :=
       (vu x).trans ⟨fun ⟨A,ar,xa⟩ => ((rr A).mp ar).imp fun j ja => ⟨A,ja,xa⟩,
         fun ⟨j,A,ja,xa⟩ => ⟨A,(rr A).mpr ⟨j,ja⟩,xa⟩⟩
@@ -199,7 +196,7 @@ theorem oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
     · exact (no_succ lim sj).elim
   · intro x xα
     obtain ⟨i,ik,xi⟩ := ef.1.2.2 x xα
-    obtain ⟨j,sj⟩ := KP.exists_successor kp i
+    obtainₛ j, sj := ⟪succₛ(i)⟫
     have ji : M.mem j κ := by
       obtain ⟨b,bk,ib⟩ := reg.isLimitOrdinal.2.2 i ik
       apply ordinal_down_l kp (KP.successor_isOrdinal kp (ko.mem ik) sj) ko

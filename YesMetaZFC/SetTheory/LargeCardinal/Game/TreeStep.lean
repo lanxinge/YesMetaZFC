@@ -17,8 +17,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.control_context_l
-    {p : Tg_params_d M.Domain} {A F L G J B W O Z g σ : M.Domain}
+theoremₛ Tg_game_d.control_context_l
+    {p} {A F L G J B W O Z g σ}
     (game : Tg_game_d hZFC p A F L G J B W O Z g) (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I false p.ω A F J B W σ) :
     ∃ H r θ X R c K η C,
@@ -65,7 +65,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.root_l {p : Tg_params_d M.Domain} {A F L G J B W O Z g σ : M.Domain}
+theoremₛ Tg_game_d.root_l {p} {A F L G J B W O Z g σ}
     (game : Tg_game_d hZFC p A F L G J B W O Z g) (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I false p.ω A F J B W σ) :
     ∃ H r θ X R c K η C, M.IsRegularCardinal I θ ∧ V_d I θ X ∧ Smem_d I c X R ∧
@@ -163,7 +163,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.run_start_l {p : Tg_params_d M.Domain} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ : M.Domain}
+theoremₛ Tg_game_d.run_start_l {p} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ}
     (game : Tg_game_d hZFC p A F₀ L₀ G₀ J₀ B₀ W₀ O Z g) (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I false p.ω A F₀ J₀ B₀ W₀ σ) :
     ∃ θ X R c C γ V, M.IsRegularCardinal I θ ∧ V_d I θ X ∧ Smem_d I c X R ∧

@@ -12,7 +12,7 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_real_const_mem_l (Z : M.Models ZF) {D X U R c G p C T Y F x z y w : M.Domain}
+theoremₛ dj_real_const_mem_l (Z : M.Models ZF) {D X U R c G p C T Y F x z y w}
     (hU : Sf_ultra_d X D U)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
@@ -24,11 +24,10 @@ theorem dj_real_const_mem_l (Z : M.Models ZF) {D X U R c G p C T Y F x z y w : M
   obtain ⟨hec, hw⟩ := hF.function.bound_l ew
   exact (dj_const_const_l Z hr hU h hx hz hb he).symm.trans (hF.member b hbc e hec y hy w hw by' ew)
 
-theorem dj_real_sigma_l (Z : M.Models ZF) {U a X D R c G p C T Y F V A c₀ R₀ c₁ R₁ : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
+theoremₛ dj_real_sigma_l (Z) {U a X D R c G p C T Y F V A c₀ R₀ c₁ R₁}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
+    (h hr hF)
     (pred : Dj_collapse_pred_d U p F Y V) (cut : Ra_cut_d U X A)
     (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ X A R₀) (s₁ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₁ Y V R₁)
     {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (dφ : Pr_sigma1_d φ)
@@ -90,12 +89,8 @@ theorem dj_real_sigma_l (Z : M.Models ZF) {U a X D R c G p C T Y F V A c₀ R₀
     exact (read k s₀ tx ρ).1 ρ' src (eq.mpr (hs η' dst inside))
 
 /-- 原谓词取实际源载体上的限制，目标谓词由同一商的坍塌给出。 -/
-theorem dj_real_sigma_emb_l (Z : M.Models ZF) {U a X D R c G p C T Y F V A j : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    (pred : Dj_collapse_pred_d U p F Y V) (cut : Ra_cut_d U X A)
+theoremₛ dj_real_sigma_emb_l (Z) {U a X D R c G p C T Y F V A j}
+    (oa hX hD hU hG h hr hF pred cut)
     (hj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X Y)
     (graph : ∀ x y, Rd_entry_d x y j → Dj_real_const_d D p F x y) :
     Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by

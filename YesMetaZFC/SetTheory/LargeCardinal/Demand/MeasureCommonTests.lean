@@ -11,7 +11,7 @@ noncomputable def Rq_complete_pool_d (ω P κ U_t : M.Domain) : Prop :=
   ∀ U, M.mem U U_t → ∃ n X, M.mem n ω ∧ Rq_words_d n P X ∧
     FilterZF.Maximal_d (ℳ := M) X U ∧ Ed_complete_d κ X U
 
-theorem Rq_complete_pool_d.countably_complete_l {ω P κ U_t : M.Domain}
+theoremₛ Rq_complete_pool_d.countably_complete_l {ω P κ U_t}
     (pool : Rq_complete_pool_d ω P κ U_t) (wκ : M.mem ω κ) : Rq_measure_pool_d ω P U_t := by
   intro U hU
   obtain_dep ⟨n,X,nw,xx,ultra,complete⟩ := pool U hU
@@ -30,22 +30,16 @@ structure Rq_common_table_d (ω P Q T x B G U_t K K₀ C F : M.Domain) : Prop wh
 
 /-- 在选取任何秩标签之前，对全部非空合法候选词收集 (4.3) 的实际集合。
     每行同时满足原树截面和全部通过该节点的坏塔检验。 -/
-theorem rq_common_table_l (CM : M.Models ZFC)
-    {ω P Q T x U_t L K B C G τ κ : M.Domain}
+theoremₛ rq_common_table_l (CM : M.Models ZFC)
+    {ω P Q T x U_t L K B C G τ κ}
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L)
     (nodes : ∀ t, M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q T x t)
     (bad : Rq_bad_tests_d Z ω P U_t L K B C G)
-    (pool : Rq_complete_pool_d ω P κ U_t) (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ)
+    (pool) (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ)
     (bound : M.CardinalLessOrEqual I B τ) :
     ∃ K₀ C' F, Rq_common_table_d Z ω P Q T x B G U_t K K₀ C' F := by
   let kp := ZF.modelsKP Z
-  let ξ : Env M 0 := ⟨Fin.elim0,fun _ => K⟩
-  let ψ : UnarySchema 0 := {code := closedₛ Formula.existsMem .newest (Formula.extensionalEq .newest .newest)}
-  obtain ⟨K₀,sep⟩ := ZF.separation_exists_d Z ψ ξ K
-  have dom t : M.mem t K₀ ↔ M.mem t K ∧ ∃ v, M.mem v t := by
-    apply (sep t).trans
-    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_extensionalEq_iff_eq Z.1]
-    exact and_congr_right fun _ => ⟨fun ⟨v,h,_⟩ => ⟨v,h⟩,fun ⟨v,h⟩ => ⟨v,h,True.intro⟩⟩
+  obtainₛ K₀, dom := ⟪t ∈ K | ∃ v, v ∈ t⟫
   let ρ : Env M 8 := ⟨fun i => [U_t,G,B,x,T,Q,P,ω].get i,fun _ => x⟩
   let φ : BinarySchema 8 := {code := closedₛ (rq_common_row_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -70,7 +64,7 @@ theorem rq_common_table_l (CM : M.Models ZFC)
       (fn0_function_l kp ((yy v).mp vY)).2.1
     subst l
     obtain_dep ⟨S,sU,test⟩ := bad.inter_l Z CM oκ τκ bound nU ultra.1.2.1 complete
-    obtain_dep ⟨D,cut⟩ := KP.intersection_exists_d kp E S
+    obtainₛ D, cut := ⟪z ∈ E | z ∈ S⟫
     have value v : M.mem v D ↔ M.mem v X ∧ M.mem v E ∧
         ∀ N, M.mem N B → M.MemberSubset t N → ∀ A R,
           Rd_entry_d N A G → Rd_entry_d n R A → M.mem v R := by
@@ -86,12 +80,11 @@ theorem rq_common_table_l (CM : M.Models ZFC)
 
 /-- 给定原树在一个实数上的测度投影失败，一次得到候选树、全部坏枝的见证
     和每个非空节点上的共同测度一集合。 -/
-theorem rq_bad_candidate_data_l (CM : M.Models ZFC)
-    {ω P Q T x U_t W τ κ : M.Domain}
-    (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I U_t ω)
+theoremₛ rq_bad_candidate_data_l (CM)
+    {ω P Q T x U_t W τ κ}
+    (hw) (small : M.CardinalLessOrEqual I U_t ω)
     (power : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ)
-    (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ)
-    (pool : Rq_complete_pool_d ω P κ U_t) (no : ¬ Td_measured_projection_d ω P Q T U_t x) :
+    (oκ τκ pool) (no : ¬ Td_measured_projection_d ω P Q T U_t x) :
     ∃ L K B C G K₀ C' F, Fseq_space_d I ω U_t L ∧ Tree_d L K ∧
       (∀ t, M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q T x t) ∧
       (∀ N, Fn0_d ω U_t N → (Branch_d L K N ↔ Rq_candidate_d ω P Q T x N)) ∧

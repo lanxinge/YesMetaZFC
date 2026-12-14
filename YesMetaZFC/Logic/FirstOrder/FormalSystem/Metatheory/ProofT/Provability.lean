@@ -21,16 +21,16 @@ noncomputable def provable (P : Delta1ProofPresentation Traw Thilbert)
 noncomputable def consistency (P : Delta1ProofPresentation Traw Thilbert) : SetSentence :=
   ¬ₘ P.provable Formula.falsum
 
-theorem provable_sigma1 (P : Delta1ProofPresentation Traw Thilbert)
+theoremₛ provable_sigma1 (P : Delta1ProofPresentation Traw Thilbert)
     (formula : SetSentence) : Formula.IsSigma1 set_levy_bound (P.provable formula) :=
   P.graph.provability_sigma1 _
 
-theorem consistency_pi1 (P : Delta1ProofPresentation Traw Thilbert) :
+theoremₛ consistency_pi1 (P) :
     Formula.IsPi1 set_levy_bound P.consistency :=
   P.graph.neg_provability_pi1 _
 
 /-- D1：每个普通推导都能在表示理论内证明自己的可证明性。 -/
-theorem necessitation (P : Delta1ProofPresentation Traw Thilbert)
+theoremₛ necessitation (P)
     {formula : SetSentence} (hDerives : Derives Thilbert [] formula) :
     Derives Traw [] (P.provable formula) := by
   obtain ⟨code, hCode⟩ := P.realize hDerives

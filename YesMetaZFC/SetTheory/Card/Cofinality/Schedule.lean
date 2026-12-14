@@ -11,13 +11,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ord_repeat_l (Z : M.Models ZF) {ω κ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ord_repeat_l (Z : M.Models ZF) {ω κ} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω κ) :
     ∃ F, M.IsSetFunctionFromTo I F κ κ ∧ ∀ α β, M.mem α κ → M.mem β κ →
       ∃ i, M.mem i κ ∧ M.mem β i ∧ M.PairMember I i α F := by
   let w := omega_cardinal_l I Z hw
   have lim := infiniteCardinal_isLimitOrdinal Z I hw w inf
-  obtain ⟨P,prod⟩ := exists_cartesianProduct Z I κ κ
+  obtainₛ P, prod := ⟪κ × κ⟫ using I
   obtain ⟨g,gi⟩ := cartesianSquare_cardinalLessOrEqual_of_selfMultiplication Z I
     ⟨inf.1,Structure.Equinumerous.refl Z I κ⟩ prod (infiniteCardinal_selfMultiplication Z I hw w inf)
   obtain ⟨o,hο⟩ := lim.2.1
@@ -28,27 +28,29 @@ theorem ord_repeat_l (Z : M.Models ZF) {ω κ : M.Domain} (hw : M.IsOmega ω)
   have read p a : φ.denote ρ p a ↔ ∃ b, I.Codes p a b := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,I.realizes]
     rfl
-  obtain_dep ⟨L,Lf,left⟩ := exists_setFunctionFromTo_of_denote Z I φ ρ (source := P) (target := κ)
-    (fun p hp => by obtain_dep ⟨a,_,b,_,ab⟩ := (prod p).mp hp; exact ⟨a,(read p a).mpr ⟨b,ab⟩⟩)
-    (fun p _ a b ha hb => by
-      obtain ⟨x,hx⟩ := (read p a).mp ha
-      obtain ⟨y,hy⟩ := (read p b).mp hb
-      exact (I.injective hx hy).1)
-    (fun p a hp ha => by
-      obtain ⟨b,hb⟩ := (read p a).mp ha
-      obtain_dep ⟨a',h',b',_,h⟩ := (prod p).mp hp
-      exact (I.injective h hb).1 ▸ h')
+  obtainₛ L, Lf, left := ⟪p ∈ P ↦ a ∈ κ | read(p, a)⟫ using I
+  case total => exact fun p hp => by obtain_dep ⟨a,_,b,_,ab⟩ := (prod p).mp hp; exact ⟨a,⟨b,ab⟩⟩
+  case unique =>
+    intro p _ a b ha hb
+    obtain ⟨x,hx⟩ := ha
+    obtain ⟨y,hy⟩ := hb
+    exact (I.injective hx hy).1
+  case bound =>
+    intro p a hp ha
+    obtain ⟨b,hb⟩ := ha
+    obtain_dep ⟨a',h',b',_,h⟩ := (prod p).mp hp
+    exact (I.injective h hb).1 ▸ h'
   obtain_dep ⟨F,Ff,comp⟩ := exists_compositionFunction Z I Rf Lf
   refine ⟨F,Ff,fun α β hα hβ => ?_⟩
   let σ : Env M 1 := ⟨fun _ => α,fun _ => α⟩
   let ψ : BinarySchema 1 := {code := closedₛ 𝒞.code .newest (.bound 2) (.bound 1)}
   have law a b : ψ.denote σ a b ↔ I.Codes b α a := readₛ I.realizes ..
-  obtain_dep ⟨H,Hf,Hd⟩ := exists_setFunctionFromTo_of_denote Z I ψ σ (source := κ) (target := P)
-    (fun a _ => (I.total α a).imp fun p hp => (law a p).mpr hp)
-    (fun a _ p q hp hq => I.unique ((law a p).mp hp) ((law a q).mp hq))
-    (fun a p ha hp => (prod p).mpr ⟨α,hα,a,ha,(law a p).mp hp⟩)
+  obtainₛ H, Hf, Hd := ⟪a ∈ κ ↦ b ∈ P | law(a, b)⟫ using I
+  case total => exact fun a _ => I.total α a
+  case unique => exact fun a _ p q hp hq => I.unique hp hq
+  case bound => exact fun a p ha hp => (prod p).mpr ⟨α,hα,a,ha,hp⟩
   have Hi : M.IsSetInjectionFromTo I H κ P := ⟨Hf,fun a b p ap bp =>
-    (I.injective ((law a p).mp ((Hd a p).mp ap).2) ((law b p).mp ((Hd b p).mp bp).2)).2⟩
+    (I.injective (((Hd a p).mp ap).2) (((Hd b p).mp bp).2)).2⟩
   obtain_dep ⟨J,Jf,jrow⟩ := exists_compositionFunction Z I Hf gi.1
   have injective a b i (ai : M.PairMember I a i J) (bi : M.PairMember I b i J) : a = b := by
     obtain_dep ⟨_,p,hp,pi⟩ := (jrow a i).mp ai
@@ -63,7 +65,7 @@ theorem ord_repeat_l (Z : M.Models ZF) {ω κ : M.Domain} (hw : M.IsOmega ω)
     have into : M.IsSetFunctionFromTo I J κ b := ⟨Jf.1,Jf.2.1,fun a ha => by
       obtain_dep ⟨i,hi,ai⟩ := Jf.2.2 a ha
       obtain_dep ⟨_,p,hp,pi⟩ := (jrow a i).mp ai
-      have nb : ¬ M.mem β i := fun h => no ⟨p,i,pi,⟨a,(law a p).mp ((Hd a p).mp hp).2⟩,h⟩
+      have nb : ¬ M.mem β i := fun h => no ⟨p,i,pi,⟨a,((Hd a p).mp hp).2⟩,h⟩
       rcases lim.1.compare_eq_l Z.1 hi hβ with eq | lt | gt
       · exact ⟨i,eq.symm ▸ bβ,ai⟩
       · exact ⟨i,(lim.1.mem bκ).transitive β bβ i lt,ai⟩
@@ -73,6 +75,6 @@ theorem ord_repeat_l (Z : M.Models ZF) {ω κ : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨p,i,pi,⟨a,code⟩,bi⟩ := found
   have hi := gi.1.output_mem_of_pairMember pi
   exact ⟨i,hi,bi,(comp i α).mpr
-    ⟨hi,p,retract p i pi,(left p α).mpr ⟨gi.1.input_mem_of_pairMember pi,(read p α).mpr ⟨a,code⟩⟩⟩⟩
+    ⟨hi,p,retract p i pi,(left p α).mpr ⟨gi.1.input_mem_of_pairMember pi,⟨a,code⟩⟩⟩⟩
 
 end YesMetaZFC.SetTheory.ZF

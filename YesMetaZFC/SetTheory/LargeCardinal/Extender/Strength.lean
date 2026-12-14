@@ -25,7 +25,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_predicate_component_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ S F J O Z D p T V q c C W g W' a b : M.Domain}
+theoremₛ ep_predicate_component_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ S F J O Z D p T V q c C W g W' a b}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hδ : M.IsRegularCardinal I δ) (hωδ : M.mem ω δ)
     (hV : V_d I δ X) (hH : H_d I δ X)
     (hx : Spred_d I c₀ X A R₀) (hy : Spred_d I c₁ Y B R₁) (hj : Smap_d I ω c₀ c₁ X Y j)
@@ -59,7 +59,7 @@ theorem ep_predicate_component_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁
   have hωκ := ed_critical_omega_l I hZF source.omega embed source.transitive hY hc
   have haQ := es_seed_l I hZF source.omega embed source.transitive hY
     (hc.fixed n (hc.ordinal.transitive ω hωκ n hn)) hc.image hjQ hQ hL (hSY a haS) ha
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF Q
+  obtainₛ P, hP := ⟪𝒫(Q)⟫
   have hPX := source.transitive P (v_power_mem_l I hV hδ.isLimitOrdinal hQX hP)
   have sf f (hf : M.mem f G) := source.function_l hZF ((hG f).mp hf).1 ((hG f).mp hf).2
   have ultra := hF.at_l hZF.1 haU ha hQ
@@ -82,8 +82,8 @@ theorem ep_predicate_component_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁
       (fn0_function_l (ZF.modelsKP hZF) hf), hf⟩, hv.1, vr, vs⟩
 
 /-- 原过渡图在扩张关系下仍对全部内部代码初等。 -/
-theorem ep_predicate_map_l {ω κ K L X R F a b m n s Q₀ Q₁ U V G₀ G₁ r₀ r₁ H₀ H₁ c₀ c₁ T₀ T₁ j c S : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hF : Em_family_d ω κ L F) (coherent : Es_coherent_d I ω κ L F)
+theoremₛ ep_predicate_map_l {ω κ K L X R F a b m n s Q₀ Q₁ U V G₀ G₁ r₀ r₁ H₀ H₁ c₀ c₁ T₀ T₁ j c S}
+    (source hF coherent)
     (hm : M.mem m ω) (hn : M.mem n ω) (hs : Fn0_d m n s) (hb : Fn0_d n L b) (ha : Cp0_d m n L s b a)
     (hQ₀ : Ep_space_d κ m Q₀) (hQ₁ : Ep_space_d κ n Q₁) (haU : Rd_entry_d a U F) (hbV : Rd_entry_d b V F)
     (hG₀ : ∀ f, M.mem f G₀ ↔ M.mem f X ∧ Fn0_d Q₀ X f) (hG₁ : ∀ f, M.mem f G₁ ↔ M.mem f X ∧ Fn0_d Q₁ X f)
@@ -93,8 +93,8 @@ theorem ep_predicate_map_l {ω κ K L X R F a b m n s Q₀ Q₁ U V G₀ G₁ r�
     (spec : ∀ E H, Rd_entry_d E H j ↔ M.mem E H₀ ∧ M.mem H H₁ ∧ Ep_arrow_d ω κ L X a b E H) :
     Smap_d I ω c₀ c₁ H₀ H₁ j := by
   obtain_dep ⟨t, K', _, ht, ts, hK, ks⟩ := source.family_l hZF hm hn hs hQ₀ hQ₁ hG₀ hG₁
-  obtain ⟨P₀, hP₀⟩ := ZF.exists_powerSet hZF Q₀
-  obtain ⟨P₁, hP₁⟩ := ZF.exists_powerSet hZF Q₁
+  obtainₛ P₀, hP₀ := ⟪𝒫(Q₀)⟫
+  obtainₛ P₁, hP₁ := ⟪𝒫(Q₁)⟫
   have push : Push_d Q₀ Q₁ P₀ P₁ U V t := ⟨ht, fun E hE => by
     obtain_dep ⟨H, hH, eq⟩ := coherent m n s b a U V E hm hn hs hb ha hbV haU
       (fun r hr => (hQ₀ r).mp ((hP₀ E).mp hE r hr))
@@ -125,7 +125,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_predicate_limit_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ S F J O Z D p T V q c C W g t : M.Domain}
+theoremₛ ep_predicate_limit_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ S F J O Z D p T V q c C W g t}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hδ : M.IsRegularCardinal I δ) (hωδ : M.mem ω δ)
     (hV : V_d I δ X) (hH : H_d I δ X)
     (hx : Spred_d I c₀ X A R₀) (hy : Spred_d I c₁ Y B R₁) (hj : Smap_d I ω c₀ c₁ X Y j)
@@ -246,7 +246,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_inaccessible_bound_l {ω κ K L X R F J O Z A p T S q C W b d N V i t e P Γ : M.Domain}
+theoremₛ ep_inaccessible_bound_l {ω κ K L X R F J O Z A p T S q C W b d N V i t e P Γ}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (hm : Smem_d I b X R) (hn : Smem_d I d N V) (hN : M.TransitiveSet N) (hi : Smap_d I ω b d X N i)
@@ -284,23 +284,14 @@ theorem ep_inaccessible_bound_l {ω κ K L X R F J O Z A p T S q C W b d N V i t
   obtain_dep ⟨_, n, hnω, ha, Q', space, ff⟩ := fv.source_l hZF family system limit
   have eq := (sf.function_l source.transitive).domain_eq_l hZF.1 ff
   subst Q'
-  obtain_dep ⟨PL, hPL⟩ := ZF.exists_powerSet hZF L
+  obtainₛ PL, hPL := ⟪𝒫(L)⟫
   -- 分离只收集原投影实际求值为 L 子集的节点，不另造求值关系。
-  let ρ : Env M 10 := ⟨Fin.cases PL (Fin.cases e (Fin.cases q (Fin.cases X (Fin.cases J
-    (Fin.cases P (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω))))))))), fun _ => ω⟩
-  let φ : UnarySchema 10 := {
-    code := closedₛ .conj
-      (eb_node_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 4) .newest)
-      (Formula.existsMem (.bound 1) (.existsE (.conj (eb_value_m (.bound 5) (.bound 2) .newest)
-        (rd_entry0_m .newest (.bound 1) (.bound 4))))) }
-  obtain ⟨D₀, ds⟩ := ZF.separation_exists_d hZF φ ρ B
-  have spec u : M.mem u D₀ ↔ M.mem u B ∧ Eb_node_d ω κ L K P J X X u ∧
-      ∃ x, M.mem x PL ∧ ∃ E, Eb_value_d q u E ∧ Rd_entry_d E x e := by
-    simpa only [schema_read, φ, Formula.satisfies_conj_iff, eb_node_sat_l hZF.1, Formula.satisfies_existsMem_iff,
-      Formula.satisfies_exists_iff, eb_value_sat_l hZF.1, rd_entry0_sat_l hZF.1] using! ds u
+  obtainₛ D₀, spec := ⟪u ∈ B |
+    Eb_node_d(ω, κ, L, K, P, J, X, X, u) ∧ ∃ x ∈ PL, ∃ E,
+      Eb_value_d(q, u, E) ∧ rd_entry0_sat_l(E, x, e)⟫
   obtain_dep ⟨v, vf, vs⟩ := eb_projection_l hZF source family system limit (source.transitive P hPX)
     (fun u hu => ((spec u).mp hu).2.1)
-  obtain_dep ⟨g, gf, gs⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) vf) bij.1.1
+  obtainₛ g, gf, gs := ⟪e ∘ v⟫ via (fn0_function_l (ZF.modelsKP hZF) vf), bij.1.1
   have into u x (hux : Rd_entry_d u x g) : M.mem x PL := by
     obtain_dep ⟨hu, E, huE, hEx⟩ := (gs u x).mp hux
     obtain_dep ⟨_, _, y, hy, H', value, hHy⟩ := (spec u).mp hu
@@ -320,8 +311,8 @@ theorem ep_inaccessible_bound_l {ω κ K L X R F J O Z A p T S q C W b d N V i t
     have hu := (spec u').mpr ⟨node_rank u' node, node, x, hx, E, ⟨a', f', pair', value⟩, hEx⟩
     exact ⟨u', hu, (gs u' x).mpr ⟨hu, E, (vs u' E).mpr ⟨hu, a', f', pair', value⟩, hEx⟩⟩
   obtain_dep ⟨r, rb⟩ := ZFC.inaccessible_enumeration_l I hZFC source.omega hωL hr hs hB
-  obtain_dep ⟨s, sb⟩ := ZF.exists_inverseBijection hZF I rb
-  obtain_dep ⟨t', ti⟩ := ZF.exists_inclusionInjection hZF I (fun u hu => ((spec u).mp hu).1)
+  obtainₛ s, sb := ⟪invₛ(r)⟫ via rb
+  obtainₛ t', ti := ⟪D₀ ↪ B⟫ using I via (fun u hu => ((spec u).mp hu).1)
   have small := ZF.exists_compositionInjection hZF I ti sb.1
   have bound := ZF.ordinal_image_bound_l I hZF hr.isCardinal.1 small
     (fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) gf).retarget_l into)) onto
@@ -361,7 +352,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q c C W ν V : M.Domain}
+theoremₛ ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q c C W ν V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hδ : M.IsRegularCardinal I δ) (hωδ : M.mem ω δ)
     (hVX : V_d I δ X) (hHX : H_d I δ X) (h : Spred_emb_d I ω X A Y B j) (hY : M.TransitiveSet Y)
     (hc : Wd_crit_d I X j κ κ₀) (hL : M.MemberSubset L κ₀)
@@ -381,16 +372,12 @@ theorem ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q c C
     hSY family hF coherent system limit model hg any ht.1 constants
   obtain_dep ⟨b, d, N, S, i, k, κ', hm, hn, ht, hi, hk, rel, range, triangle, _, _, crit, bound, realizer⟩ := length
   obtain_dep ⟨t', e', ht', ct, wc, bij, he', comp⟩ := realizer
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ P, hP := ⟪𝒫(κ)⟫
   have missing := ep_inaccessible_bound_l hZFC source (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) system limit hm hn ht hi ct wc bij comp hP
     (v_power_mem_l I hVX hδ.isLimitOrdinal source.cardinal_mem hP) crit.image bound hκL hωL rL sL
   obtain_dep ⟨hVN, fixed⟩ := mem_embedding_fixed_l hZF ht hk rel (v_transitive_l I hV)
     (fun x hx => (range x).mpr (cover x hx))
-  let ρ := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push k
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  obtain_dep ⟨B', bs⟩ := ZF.separation_exists_d hZF φ ρ N
-  have spec x : M.mem x B' ↔ M.mem x N ∧ ∃ y, M.mem y B ∧ Rd_entry_d x y k := by
-    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1] using! bs x
+  obtainₛ B', spec := ⟪x ∈ N | ∃ y ∈ B, rd_entry0_sat_l(x, y, k)⟫
   have predicate x y (hxy : Rd_entry_d x y k) : M.mem x B' ↔ M.mem y B := (spec x).trans
     ⟨fun ⟨_, z, hz, hxz⟩ => hk.1.1.2 x z y hxz hxy ▸ hz,
       fun hy => ⟨hk.1.input_mem_of_pairMember hxy, y, hy, hxy⟩⟩

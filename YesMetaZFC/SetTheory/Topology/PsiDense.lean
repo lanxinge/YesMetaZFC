@@ -14,7 +14,7 @@ private set_predicate Tp_single_d / tp_single_m (a U) in M :=
   ⟪∀ x, x ∈ U ↔ Formula.satisfies_extensionalEq_iff_eq(x, a)⟫
 
 /-- 有限多个可命中的集合可由一个内部有限点集同时命中。 -/
-theorem tp_finite_hit_l (Z : M.Models ZF) {ω Y G} (hω : M.IsOmega ω) (hf : Finite_d I ω G)
+theoremₛ tp_finite_hit_l (Z : M.Models ZF) {ω Y G} (hω : M.IsOmega ω) (hf : Finite_d I ω G)
     (h : ∀ U, M.mem U G → ∃ x, M.mem x Y ∧ M.mem x U) :
     ∃ F, Finite_d I ω F ∧ M.MemberSubset F Y ∧ ∀ U, M.mem U G → ∃ x, M.mem x F ∧ M.mem x U := by
   let K := ZF.modelsKP Z
@@ -30,7 +30,7 @@ theorem tp_finite_hit_l (Z : M.Models ZF) {ω Y G} (hω : M.IsOmega ω) (hf : Fi
     intro h
     obtain ⟨F, hf, hFY, hF⟩ := (r G).mp ih (fun V hv => h V ((hD V).mpr (Or.inl hv)))
     obtain ⟨x, hxY, hxU⟩ := h U ((hD U).mpr (Or.inr rfl))
-    obtain ⟨E, hE⟩ := KP.exists_insert K F x
+    obtainₛ E, hE := ⟪F ∪ {x}⟫
     refine ⟨E, ZF.finite_insert_l I Z hω hf hE, fun y hy => ((hE y).mp hy).elim (hFY y) (fun e => e.symm ▸ hxY),
       fun V hv => ?_⟩
     rcases (hD V).mp hv with hv | rfl
@@ -39,7 +39,7 @@ theorem tp_finite_hit_l (Z : M.Models ZF) {ω Y G} (hω : M.IsOmega ω) (hf : Fi
     · exact ⟨x, (hE x).mpr (Or.inr rfl), hxU⟩
 
 /-- Ψ 的 Vietoris 基本邻域中总有一个非空有限自然数集。 -/
-theorem psi_vt_dense_l (Z : M.Models ZF) {ω A X τ H σ U} (hω : M.IsOmega ω)
+theoremₛ psi_vt_dense_l (Z) {ω A X τ H σ U} (hω)
     (hA : Fe_ad_d I ω A) (hΨ : Psi_space_d I ω A X τ) (hτ : Top_d X τ)
     (hH : Vt_space_d X τ H) (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U)
     (hU : M.mem U σ) (hne : ∃ F, M.mem F U) :
@@ -49,8 +49,8 @@ theorem psi_vt_dense_l (Z : M.Models ZF) {ω A X τ H σ U} (hω : M.IsOmega ω)
   obtain ⟨uH, op⟩ := (hσ U).mp hU
   obtain ⟨O, ho, G, hg, hG, htest, test⟩ := op L hL
   obtain ⟨x, hx, _⟩ := ((hH L).mp (uH L hL)).2
-  obtain ⟨Y, hY⟩ := KP.intersection_exists_d K ω O
-  obtain ⟨D, hD⟩ := KP.exists_insert K G O
+  obtainₛ Y, hY := ⟪z ∈ ω | z ∈ O⟫
+  obtainₛ D, hD := ⟪G ∪ {O}⟫
   obtain ⟨F, hf, hFY, hF⟩ := tp_finite_hit_l I Z hω (ZF.finite_insert_l I Z hω hg hD) (Y := Y) (by
     intro V hv
     rcases (hD V).mp hv with h | rfl
@@ -67,40 +67,34 @@ theorem psi_vt_dense_l (Z : M.Models ZF) {ω A X τ H σ U} (hω : M.IsOmega ω)
     hn, hf, y, hy⟩
 
 /-- 每个非空有限自然数集都是 Ψ 超空间的孤立点。 -/
-theorem psi_vt_isolated_l (Z : M.Models ZF) {ω A X τ H σ F} (hω : M.IsOmega ω) (hA : Fe_ad_d I ω A)
-    (hΨ : Psi_space_d I ω A X τ) (hH : Vt_space_d X τ H) (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U)
+theoremₛ psi_vt_isolated_l (Z) {ω A X τ H σ F} (hω hA hΨ hH hσ)
     (hF : M.MemberSubset F ω) (hf : Finite_d I ω F) (hne : ∃ x, M.mem x F) :
     ∃ U, M.mem U σ ∧ ∀ x, M.mem x U ↔ x = F := by
   let K := ZF.modelsKP Z
   have openF : M.mem F τ := (hΨ.2 F).mpr ⟨fun x hx => (hΨ.1 x).mpr (Or.inl (hF x hx)),
     fun a ha h => (psi_ad_not_nat_l I Z hA ha (hF a h)).elim⟩
-  let φ : BinarySchema 0 := {code := closedₛ tp_single_m (.bound 1) .newest}
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-  have r a U : φ.denote ρ a U ↔ Tp_single_d a U := readₛ tp_single_sat_l Z.1 _ _ _
   have hnat a (ha : M.mem a F) : ∃ U, M.mem U τ ∧ Tp_single_d a U :=
     psi_isolated_l I K hΨ (fun h => psi_ad_not_nat_l I Z hA h (hF a ha)) (hF a ha)
-  have total a (ha : M.mem a F) : ∃ U, φ.denote ρ a U :=
-    (hnat a ha).imp (fun U h => (r a U).mpr h.2)
-  have unique a (_ : M.mem a F) U V (h : φ.denote ρ a U) (g : φ.denote ρ a V) : U = V :=
-    Z.1.eq_of_same_members U V (fun x => (((r a U).mp h) x).trans (((r a V).mp g) x).symm)
-  obtain ⟨G, hG⟩ := ZF.exists_functionalImageOn Z φ ρ F total unique
-  have hg := ZF.finite_defined_image_l I Z hω hf φ ρ total unique hG
+  obtainₛ G, hG, g, fn, edge := ⟪a ∈ F ↦ U | tp_single_sat_l(a, U)⟫ using I
+  case unique => exact fun _ _ U V h k => Z.1.eq_of_same_members U V fun x => (h x).trans (k x).symm
+  have hg := ZF.finite_image_l I Z hω hf fn
+    (fun U hu => ((hG U).mp hu).imp fun a h => ⟨h.1, (edge a U).mpr h⟩)
   have hgτ : M.MemberSubset G τ := fun U hu => by
     obtain ⟨a, ha, he⟩ := (hG U).mp hu
     obtain ⟨V, hv, h⟩ := hnat a ha
-    exact (unique a ha V U ((r a V).mpr h) he) ▸ hv
+    exact (Z.1.eq_of_same_members V U fun x => (h x).trans (he x).symm) ▸ hv
   obtain ⟨U, hu, hu'⟩ := vt_basic_l I Z (H := H) openF hg hgτ
   refine ⟨U, (hσ U).mpr hu, fun D => (hu' D).trans ⟨fun ⟨_, hDF, hDG⟩ => ?_, ?_⟩⟩
   · apply Z.1.eq_of_same_members D F
     intro x
     refine ⟨hDF x, fun hx => ?_⟩
-    obtain ⟨V, hV⟩ := total x hx
+    obtain ⟨V, _, hV⟩ := hnat x hx
     obtain ⟨y, hy, hyV⟩ := hDG V ((hG V).mpr ⟨x, hx, hV⟩)
-    exact (((r x V).mp hV) y).mp hyV ▸ hy
+    exact (hV y).mp hyV ▸ hy
   · rintro rfl
     exact ⟨(hH D).mpr ⟨by balance [psi_closed_finite_l] , hne.imp (fun _ h => ⟨h, h⟩)⟩,
       fun _ h => h, fun V hv => by
         obtain ⟨a, ha, h⟩ := (hG V).mp hv
-        exact ⟨a, ha, (((r a V).mp h) a).mpr rfl⟩⟩
+        exact ⟨a, ha, (h a).mpr rfl⟩⟩
 
 end YesMetaZFC.SetTheory.Topology

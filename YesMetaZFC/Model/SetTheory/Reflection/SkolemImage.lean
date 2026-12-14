@@ -19,7 +19,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 
 omit hM hN in
-theorem ssk_fill_image_l (hP : M.Models KP) (hQ : N.Models KP) {ω u n s f : M.Domain}
+theoremₛ ssk_fill_image_l (hP : M.Models KP) (hQ : N.Models KP) {ω u n s f}
     (fs : M.IsSetRelation (kp_pair_l hP) s)
     (fill : Senv_fill_d (kp_pair_l hP) ω u n s f) :
     Senv_fill_d (kp_pair_l hQ) (j ω) (j u) (j n) (j s) (j f) := by
@@ -44,16 +44,16 @@ theorem ssk_fill_image_l (hP : M.Models KP) (hQ : N.Models KP) {ω u n s f : M.D
       exact (edge a u f).mp ((fill.2 a u).mpr ⟨ha,Or.inr ⟨fun h => hn (mem.mpr h),rfl⟩⟩)
 
 /-- 真实有限赋值上的司寇伦见证与同一内部公式一起保持。 -/
-theorem image_ssk_wit_l {ω c X R u a i n s x l F r : M.Domain}
+theoremₛ image_ssk_wit_l {ω c X R u a i n s x l F r}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω)) (model : Smdl_d I c X R)
     (point : M.mem u X) (code : Sformula_d I ω a l F r) (hi : M.mem i ω)
     (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X) (hx : M.mem x X) :
     Ssk_wit_d I ω c X u a i s x ↔ Ssk_wit_d J (j ω) (j c) (j X) (j u) (j a) (j i) (j s) (j x) := by
   obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I hM (ω := ω) fs point
   obtain_dep ⟨g,update,fg⟩ := senv_update_exists_l I hM ff hi hx
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   -- 目标的完整赋值空间重新构造；只搬运本次规范补值和更新得到的赋值。
-  obtain_dep ⟨D,space'⟩ := ZF.exists_functionSpace hN J (j ω) (j X)
+  obtainₛ D, space' := ⟪(j ω) ⟶ (j X)⟫ using J
   have model' := image_smdl_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) model
   have code' : Sformula_d J (j ω) (j a) (j l) (j F) (j r) :=
     ⟨image_kpair_l j full code.1,by balance [Iff.mp, image_sfm_l, code.2.1] ,
@@ -66,8 +66,7 @@ theorem image_ssk_wit_l {ω c X R u a i n s x l F r : M.Domain}
       (image_function_l j inj full fs) (ssk_fill_image_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) fs.1.1 fill)
       (image_update_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) ff hi hx update)).symm)
 
-theorem image_ssk_l {ω c X R u C S T D K : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
-    (model : Smdl_d I c X R) (skolem : Ssk_d I ω c X u C S T D K) :
+theoremₛ image_ssk_l {ω c X R u C S T D K} (hw hw' model) (skolem : Ssk_d I ω c X u C S T D K) :
     Ssk_d J (j ω) (j c) (j X) (j u) (j C) (j S) (j T) (j D) (j K) := by
   refine_pack ⟨(image_member_l j inj full).mpr skolem.point,by balance [image_scode_l, skolem.codes] ,
     by balance [image_fseq_l, skolem.params] ,image_product_l j inj full skolem.labels,

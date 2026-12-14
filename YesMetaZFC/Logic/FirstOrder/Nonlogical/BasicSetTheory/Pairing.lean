@@ -32,7 +32,7 @@ noncomputable def pair_spec {bound free : SetContext}
       (right.weakenFree SetSort.set))
 
 /-- 配对成员条件与 free 重命名自然交换。 -/
-@[simp] theorem pair_member_condition_renameMapped
+@[simp] theoremₛ pair_member_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (element left right : SetTerm bound sourceFree) :
@@ -45,9 +45,9 @@ noncomputable def pair_spec {bound free : SetContext}
   rfl
 
 /-- 配对规格与 free 重命名自然交换。 -/
-@[simp] theorem pair_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ pair_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (left right pair : SetTerm bound sourceFree) :
     (pair_spec left right pair).renameMapped VariableRenaming.id ρ =
       pair_spec
@@ -62,8 +62,8 @@ noncomputable def pair_spec {bound free : SetContext}
   rfl
 
 /-- 配对规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem pair_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ pair_spec_weakenFree
+    {bound free} (introduced : SetSort)
     (left right pair : SetTerm bound free) :
     (pair_spec left right pair).weakenFree introduced =
       pair_spec (left.weakenFree introduced)
@@ -120,9 +120,9 @@ noncomputable def singleton_spec {bound free : SetContext}
     (member ≐ₘ element.weakenFree SetSort.set)
 
 /-- 单点集规格与 free 重命名自然交换。 -/
-@[simp] theorem singleton_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ singleton_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (element singleton : SetTerm bound sourceFree) :
     (singleton_spec element singleton).renameMapped VariableRenaming.id ρ =
       singleton_spec
@@ -135,8 +135,8 @@ noncomputable def singleton_spec {bound free : SetContext}
   rfl
 
 /-- 单点集规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem singleton_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ singleton_spec_weakenFree
+    {bound free} (introduced)
     (element singleton : SetTerm bound free) :
     (singleton_spec element singleton).weakenFree introduced =
       singleton_spec (element.weakenFree introduced)
@@ -168,8 +168,8 @@ noncomputable def singleton_operator_theory : SetTheory :=
   Theory.insert singleton_definition_axiom pairing_operator_theory
 
 /-- 配对存在公理可在任意两个集合项处实例化。 -/
-theorem pair_exists_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ pair_exists_derives
+    {free} {Γ}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[pairing_theory] pair_exists left right := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -183,8 +183,8 @@ theorem pair_exists_derives
     hInstance
 
 /-- 同一对元素的两个配对候选必相等。 -/
-theorem pair_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ pair_unique
+    {free} {Γ}
     (first second left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       pair_spec first second left ⟶ₘ
@@ -199,7 +199,7 @@ theorem pair_unique
       (Γ := Γ) left right condition)
 
 /-- 重复元素的配对规格恰好就是单点集规格。 -/
-theorem pair_repeated_spec_iff_singleton_spec
+theoremₛ pair_repeated_spec_iff_singleton_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (element candidate : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -222,9 +222,9 @@ theorem pair_repeated_spec_iff_singleton_spec
     FreshVariable.newest] using! hCongruence
 
 /-- 配对存在公理推出任意集合的单点集存在。 -/
-theorem singleton_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (element : SetOpenTerm free) :
+theoremₛ singleton_exists_derives
+    {free} {Γ}
+    (element) :
     Γ ⊢ₘ[pairing_theory] singleton_exists element := by
   have hPair := pair_exists_derives (Γ := Γ) element element
   have hBridge :
@@ -243,9 +243,9 @@ theorem singleton_exists_derives
   balance [FirstOrder.Derives.iff_elim_left]
 
 /-- 无序对定义公理可在任意三个集合项处实例化。 -/
-theorem pair_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+theoremₛ pair_definition_instance_derives
+    {free} {Γ}
+    (left right candidate) :
     Γ ⊢ₘ[pairing_operator_theory]
       pair_definition_instance left right candidate := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -263,24 +263,24 @@ theorem pair_definition_instance_derives
     pair_member_condition] using hInstance
 
 /-- 定义扩张中的无序对项满足配对规格。 -/
-theorem unordered_pair_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ unordered_pair_term_spec_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[pairing_operator_theory]
       pair_spec left right {left, right}ₘ := by
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
     pair_definition_instance_derives]
 
 /-- 一个候选项等于规范无序对，当且仅当它满足对应规格。 -/
-theorem unordered_pair_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+theoremₛ unordered_pair_eq_iff_spec
+    {free} {Γ}
+    (left right candidate) :
     Γ ⊢ₘ[pairing_operator_theory]
       (candidate ≐ₘ {left, right}ₘ) ↔ₘ
         pair_spec left right candidate := by balance [pair_definition_instance_derives]
 
 /-- 两个参数的已证明等式可组合为无序对项等式。 -/
-theorem unordered_pair_term_congr_of_equalities
+theoremₛ unordered_pair_term_congr_of_equalities
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free)
     (hFirst : Γ ⊢ₘ[T] leftFirst ≐ₘ rightFirst)
@@ -321,9 +321,9 @@ theorem unordered_pair_term_congr_of_equalities
   exact hResult
 
 /-- 两组参数等式推出对应无序对项相等。 -/
-theorem unordered_pair_term_congr
+theoremₛ unordered_pair_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free) :
+    (leftFirst rightFirst leftSecond rightSecond) :
     Γ ⊢ₘ[T]
       (leftFirst ≐ₘ rightFirst) ⟶ₘ
         ((leftSecond ≐ₘ rightSecond) ⟶ₘ
@@ -337,10 +337,9 @@ theorem unordered_pair_term_congr
     (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 两组参数等式可运输同一个候选对象的无序对等式。 -/
-theorem unordered_pair_eq_transport
+theoremₛ unordered_pair_eq_transport
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (leftFirst rightFirst leftSecond rightSecond candidate :
-      SetOpenTerm free) :
+    (leftFirst rightFirst leftSecond rightSecond candidate) :
     Γ ⊢ₘ[T]
       (leftFirst ≐ₘ rightFirst) ⟶ₘ
         ((leftSecond ≐ₘ rightSecond) ⟶ₘ
@@ -367,9 +366,9 @@ theorem unordered_pair_eq_transport
     hCandidateEquality hPairEquality
 
 /-- 单点集定义公理可在任意集合项处实例化。 -/
-theorem singleton_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (element : SetOpenTerm free) :
+theoremₛ singleton_definition_instance_derives
+    {free} {Γ}
+    (element) :
     Γ ⊢ₘ[singleton_operator_theory]
       singleton_definition_instance element := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -382,18 +381,18 @@ theorem singleton_definition_instance_derives
   simpa only [subst_free, singleton_definition_instance] using hInstance
 
 /-- 定义扩张中的单点集项等于对应的重复无序对项。 -/
-theorem singleton_term_eq_pair_derives
-    {free : SetContext} {Γ : Context signature free}
-    (element : SetOpenTerm free) :
+theoremₛ singleton_term_eq_pair_derives
+    {free} {Γ}
+    (element) :
     Γ ⊢ₘ[singleton_operator_theory]
       {element}ₘ ≐ₘ {element, element}ₘ := by
   simpa [singleton_definition_instance] using
     (singleton_definition_instance_derives (Γ := Γ) element)
 
 /-- 定义扩张中的单点集项满足单点集规格。 -/
-theorem singleton_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (element : SetOpenTerm free) :
+theoremₛ singleton_term_spec_derives
+    {free} {Γ}
+    (element) :
     Γ ⊢ₘ[singleton_operator_theory]
       singleton_spec element {element}ₘ := by
   let singleton : SetOpenTerm free := {element}ₘ
@@ -426,7 +425,7 @@ theorem singleton_term_spec_derives
     FirstOrder.Derives.iff_elim_right hCongruence' hRepeatedSpec
 
 /-- 配对规格在任意成员项处的点态实例。 -/
-theorem pair_spec_membership_iff
+theoremₛ pair_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right pair member : SetOpenTerm free)
     (hSpec : Γ ⊢ₘ[T] pair_spec left right pair) :
@@ -438,7 +437,7 @@ theorem pair_spec_membership_iff
     membership_specification] using! hAt
 
 /-- 单点集规格在任意成员项处的点态实例。 -/
-theorem singleton_spec_membership_iff
+theoremₛ singleton_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (element singleton member : SetOpenTerm free)
     (hSpec : Γ ⊢ₘ[T] singleton_spec element singleton) :
@@ -447,9 +446,9 @@ theorem singleton_spec_membership_iff
   simpa [singleton_spec, membership_specification] using! hAt
 
 /-- 同一个配对候选在首项固定时，第二项唯一。 -/
-theorem pair_spec_right_unique
+theoremₛ pair_spec_right_unique
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (first left right pair : SetOpenTerm free) :
+    (first left right pair) :
     Γ ⊢ₘ[T]
       pair_spec first left pair ⟶ₘ
         pair_spec first right pair ⟶ₘ (left ≐ₘ right) := by
@@ -494,7 +493,7 @@ theorem pair_spec_right_unique
   · exact FirstOrder.Derives.assumption List.mem_cons_self
 
 /-- 相等的两个配对候选在首项固定时具有相同的第二项。 -/
-theorem pair_spec_right_unique_of_pair_equality
+theoremₛ pair_spec_right_unique_of_pair_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (first left right pairLeft pairRight : SetOpenTerm free)
     (hLeftSpec : Γ ⊢ₘ[T] pair_spec first left pairLeft)
@@ -521,7 +520,7 @@ theorem pair_spec_right_unique_of_pair_equality
     hRightSpecLeft
 
 /-- 配对规格的首元素可沿已证明的等式反向运输。 -/
-theorem pair_spec_transport_first_of_equality
+theoremₛ pair_spec_transport_first_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (first second fixed pair : SetOpenTerm free)
     (hEquality : Γ ⊢ₘ[T] first ≐ₘ second)

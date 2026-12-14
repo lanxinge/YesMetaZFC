@@ -13,10 +13,10 @@ open SetTheory
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_aut_l (hM : M.Models KP) (hN : N.Models KP)
+theoremₛ image_aut_l (hM : M.Models KP) (hN : N.Models KP)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R z F : M.Domain} (h : Aut_d M B R z F) : Aut_d N (e B) (e R) (e z) (e F) := by
+    {B R z F} (h : Aut_d M B R z F) : Aut_d N (e B) (e R) (e z) (e F) := by
   have bij := aut_bij_l hM.1 (KP.exists_pair hM) h
   have fn := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair hN) e inj full bij.1
   have entry := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
@@ -35,9 +35,8 @@ theorem image_aut_l (hM : M.Models KP) (hN : N.Models KP)
       fun eq => congrArg e ((h.zero a b ab).mpr (inj eq))⟩
 
 /-- 这个等式同时识别两个实际泛型谓词，不另外选择滤子。 -/
-theorem image_pull_l (e : M.Domain → N.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R z F : M.Domain} (h : Aut_d M B R z F) (G : M.Domain → Prop) :
+theoremₛ image_pull_l (e inj full)
+    .. (h) (G : M.Domain → Prop) :
     Pull_generic_d N (e F) (Em_generic_d e G) = Em_generic_d e (Pull_generic_d M F G) := by
   funext p
   apply propext
@@ -61,7 +60,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Smem_d.filter_pull_set_l {c X R : M.Domain}
+theoremₛ Smem_d.filter_pull_set_l {c X R}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (B T F : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (aut : Aut_d (smdl_structure_l I (R := R) source.1.2.1) B T B F) (K : M.Domain) :
@@ -72,16 +71,9 @@ theorem Smem_d.filter_pull_set_l {c X R : M.Domain}
   let N := smdl_structure_l I (R := R) source.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  let ρ : Env M 2 := ⟨fun i => [F.val,K].get i,fun _ => K⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
-    (entry_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
-  have sat p : φ.denote ρ p ↔ ∃ q, Entry_d M p q F.val ∧ M.mem q K := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      entry_sat_l M hZF.1,Formula.satisfies_mem_iff]
-    rfl
-  obtain_dep ⟨L,members⟩ := ZF.separation_exists_d hZF φ ρ B.val
+  obtainₛ L, members := ⟪p ∈ B.val | ∃ q, entry_sat_l(p, q, ⌜F.val⌝ₛ) ∧ q ∈ K⟫
   refine ⟨L,fun p hp => ((members p).mp hp).1,fun p => ?_⟩
-  apply ((members p.val).trans (and_congr_right fun _ => sat p.val)).trans
+  apply (members p.val).trans
   constructor
   · rintro ⟨_,q,pq,hq⟩
     obtain_dep ⟨a,b,ab,ap,bq⟩ := (image_entries_l Subtype.val full aut.graph p.val q).mp pq

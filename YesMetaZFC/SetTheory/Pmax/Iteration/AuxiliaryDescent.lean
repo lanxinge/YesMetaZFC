@@ -11,12 +11,12 @@ variable {M : Structure.{u}}
 
 /-- 对旧集合上的实际边图，内部良基产生真实序数秩。若外部不良基，取内部无极小元子集，
     在旧矩形的实际扩张幂集中生成下降图。扩张不需要完整替换或依赖选择。 -/
-theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν L, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) L ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) L ν A)
-    (wf : _root_.WellFounded M.mem) {ω C B R b : M.Domain} (hw : M.IsOmega ω)
-    (O : Cond_order_d M B R B) {U : M.Domain → Prop} (g : Generic_d M B R B U) (gb : U b) :
+    (wf : _root_.WellFounded M.mem) {ω C B R b} (hw : M.IsOmega ω)
+    (O : Cond_order_d M B R B) {U} (g : Generic_d M B R B U) (gb : U b) :
     let E := ext_structure_l (il_weak_names_l kp wf B) U
     ∀ (e : M.Domain → E.Domain), (∀ a, (e a).val = ground_map_l M wf a) →
       (∀ a x, E.mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x) → ∀ S : E.Domain,
@@ -28,7 +28,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
   intro e emap full S
   let r (x y : {x : E.Domain // E.mem x (e C)}) := Rd_entry_d x.val y.val S
   have empty : ∃ t, Name_d M B t := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kp
+    obtainₛ z, hz := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have ext := ext_extensional_l Q U
   have pair := val_pair_l kp wf (ground_setlike_l M) empty g
@@ -111,7 +111,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
         obtain ⟨x,xw,rfl⟩ := (full ω i).mp iw
         obtain ⟨y,yw,rfl⟩ := (full ω j).mp jw
         exact (entry x y W).mp ((hW.entry_l kp).mpr ⟨xw,yw,mem.mp ij⟩)
-    obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω C
+    obtainₛ P, hP := ⟪ω ×ₖ C⟫
     have prod := image_product_l (hEM := kp.1) (hPM := KP.exists_pair kp) (hEN := ext) (hPN := pair) e ei full hP
     obtain_dep ⟨P',H,eq,pow⟩ := il_weak_ground_power_l kp sep power wf O g gb P
     have same : P' = e P := Subtype.ext (eq.trans (emap P).symm)
@@ -136,7 +136,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
 
 /-- 在共同的旧载体上，外层有实际下降列时弱辅助扩张已有自己的下降列。
     两侧必用同一边图及其成员满像。 -/
-theorem il_aux_descent_absolute_l {F : Structure.{v}} (extF : Extensional F)
+theoremₛ il_aux_descent_absolute_l {F : Structure.{v}} (extF : Extensional F)
     (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν L, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) L ν A ∧

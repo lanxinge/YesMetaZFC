@@ -28,21 +28,21 @@ structure Ft_rep_m (G : M.Domain → Prop) where
 noncomputable def Ft_eval_d {G : M.Domain → Prop} (r : Ft_rep_m I G) (z x : M.Domain) : Prop :=
   ∃ t, Sp_inter_d r.support z t ∧ M.PairMember I t x r.graph
 
-theorem Ft_rep_m.eval_unique_l (hE : Extensional M) {G : M.Domain → Prop}
-    (r : Ft_rep_m I G) {z x y : M.Domain} (hx : Ft_eval_d I r z x) (hy : Ft_eval_d I r z y) : x = y := by
+theoremₛ Ft_rep_m.eval_unique_l (hE : Extensional M) {G}
+    (r : Ft_rep_m I G) {z x y} (hx : Ft_eval_d I r z x) (hy : Ft_eval_d I r z y) : x = y := by
   obtain_dep ⟨s, hs, hx⟩ := hx
   obtain_dep ⟨t, ht, hy⟩ := hy
   have eq := hs.unique_l hE ht
   exact r.function.2 t x y (eq ▸ hx) hy
 
-theorem Ft_rep_m.eval_trace_l {G : M.Domain → Prop} (r : Ft_rep_m I G) {X z t x : M.Domain}
+theoremₛ Ft_rep_m.eval_trace_l .. (r) {X z t x}
     (sub : M.MemberSubset r.support X) (cap : Sp_inter_d X z t) :
     Ft_eval_d I r z x ↔ Ft_eval_d I r t x :=
   ⟨fun ⟨s, hs, h⟩ => ⟨s, cap.restrict_l sub hs, h⟩,
     fun ⟨s, hs, h⟩ => ⟨s, cap.comp_l sub hs, h⟩⟩
 
-theorem Ft_rep_m.eval_total_l (hE : Extensional M) {G : M.Domain → Prop}
-    (r : Ft_rep_m I G) {a z : M.Domain} (h : Ft_le_d (M := M) a r.condition) (hz : M.mem z a) :
+theoremₛ Ft_rep_m.eval_total_l (hE) ..
+    (r) {a z} (h : Ft_le_d (M := M) a r.condition) (hz : M.mem z a) :
     ∃ x, Ft_eval_d I r z x := by
   obtain_dep ⟨X, Y, _, hY, _, trace⟩ := h
   have eq := hY.eq hE r.union
@@ -51,8 +51,8 @@ theorem Ft_rep_m.eval_total_l (hE : Extensional M) {G : M.Domain → Prop}
   obtain_dep ⟨x, hx⟩ := (r.domain t).mp ht
   exact ⟨x, t, cap, hx⟩
 
-theorem Ft_rep_m.eval_at_l (hE : Extensional M) {G : M.Domain → Prop}
-    (r : Ft_rep_m I G) {z x : M.Domain} (hz : M.mem z r.condition) :
+theoremₛ Ft_rep_m.eval_at_l (hE) ..
+    (r) {z x} (hz : M.mem z r.condition) :
     Ft_eval_d I r z x ↔ M.PairMember I z x r.graph := by
   have cap : Sp_inter_d r.support z z := fun t =>
     ⟨fun ht => ⟨ht, (r.union t).mpr ⟨z, hz, ht⟩⟩, And.left⟩
@@ -71,7 +71,7 @@ noncomputable abbrev Ft_eq_d {G : M.Domain → Prop} (r s : Ft_rep_m I G) := Ft_
 noncomputable abbrev Ft_mem_d {G : M.Domain → Prop} (r s : Ft_rep_m I G) := Ft_atom_d I M.mem r s
 
 /-- 交迹复合把比较证书下移到任意更强条件。 -/
-theorem Ft_at_d.pull_l (hE : Extensional M) {G : M.Domain → Prop} {rel : M.Domain → M.Domain → Prop}
+theoremₛ Ft_at_d.pull_l (hE) {G : M.Domain → Prop} {rel : M.Domain → M.Domain → Prop}
     {a b : M.Domain} {r s : Ft_rep_m I G} (h : Ft_at_d I rel a r s)
     (hb : Ft_le_d (M := M) b a) (hr : Ft_le_d (M := M) a r.condition)
     (hs : Ft_le_d (M := M) a s.condition) : Ft_at_d I rel b r s := by
@@ -83,7 +83,7 @@ theorem Ft_at_d.pull_l (hE : Extensional M) {G : M.Domain → Prop} {rel : M.Dom
   obtain_dep ⟨x, y, hx, hy, rel⟩ := h t ht
   exact ⟨x, y, (r.eval_trace_l I rY cap).mpr hx, (s.eval_trace_l I sY cap).mpr hy, rel⟩
 
-theorem Ft_atom_d.flip_l {G : M.Domain → Prop} {rel : M.Domain → M.Domain → Prop}
+theoremₛ Ft_atom_d.flip_l {G : M.Domain → Prop} {rel : M.Domain → M.Domain → Prop}
     {r s : Ft_rep_m I G} (h : Ft_atom_d I rel r s) : Ft_atom_d I (fun x y => rel y x) s r := by
   obtain_dep ⟨a, ha, hr, hs, h⟩ := h
   exact ⟨a, ha, hs, hr, fun z hz => (h z hz).elim fun x hx => hx.elim fun y hy => ⟨y, x, hy.2.1, hy.1, hy.2.2⟩⟩
@@ -105,24 +105,24 @@ variable {ω V P R : M.Domain} {G : M.Domain → Prop}
   (generic : Generic_d M P R P G)
 
 include order generic in
-theorem ft_generic_common_l {a b : M.Domain} (ha : G a) (hb : G b) :
+theoremₛ ft_generic_common_l {a b} (ha : G a) (hb : G b) :
     ∃ c, G c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
   obtain_dep ⟨c, hc, hca, hcb⟩ := generic.directed a b ha hb
   exact ⟨c, hc, ((order c a).mp hca).2.2, ((order c b).mp hcb).2.2⟩
 
-theorem ft_eq_refl_l (r : Ft_rep_m I G) : Ft_eq_d I r r := by
+theoremₛ ft_eq_refl_l (r : Ft_rep_m I G) : Ft_eq_d I r r := by
   have hr := ft_le_refl_l r.union
   refine ⟨r.condition, r.generic, hr, hr, fun z hz => ?_⟩
   obtain_dep ⟨x, hx⟩ := r.eval_total_l I hZF.1 hr hz
   exact ⟨x, x, hx, hx, rfl⟩
 
-theorem Ft_eq_d.symm_l {r s : Ft_rep_m I G} (h : Ft_eq_d I r s) : Ft_eq_d I s r := by
+theoremₛ Ft_eq_d.symm_l {r s : Ft_rep_m I G} (h : Ft_eq_d I r s) : Ft_eq_d I s r := by
   obtain_dep ⟨a, ha, hr, hs, h⟩ := h
   exact ⟨a, ha, hs, hr, fun z hz => (h z hz).elim fun x hx => hx.elim fun y hy => ⟨y, x, hy.2.1, hy.1, hy.2.2.symm⟩⟩
 
 include order generic
 
-theorem Ft_eq_d.trans_l {r s t : Ft_rep_m I G} (h : Ft_eq_d I r s) (g : Ft_eq_d I s t) : Ft_eq_d I r t := by
+theoremₛ Ft_eq_d.trans_l {r s t} (h) (g : Ft_eq_d I s t) : Ft_eq_d I r t := by
   obtain_dep ⟨a, ha, har, has, h⟩ := h
   obtain_dep ⟨b, hb, hbs, hbt, g⟩ := g
   obtain_dep ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
@@ -133,7 +133,7 @@ theorem Ft_eq_d.trans_l {r s t : Ft_rep_m I G} (h : Ft_eq_d I r s) (g : Ft_eq_d 
   obtain_dep ⟨y', w, hy', hw, hyw⟩ := g' z hz
   exact ⟨x, w, hx, hw, hxy.trans ((s.eval_unique_l I hZF.1 hy hy').trans hyw)⟩
 
-theorem Ft_atom_d.left_l {rel : M.Domain → M.Domain → Prop} {r r' s : Ft_rep_m I G}
+theoremₛ Ft_atom_d.left_l {rel : M.Domain → M.Domain → Prop} {r r' s : Ft_rep_m I G}
     (h : Ft_atom_d I rel r s) (g : Ft_eq_d I r r') : Ft_atom_d I rel r' s := by
   obtain_dep ⟨a, ha, har, has, h⟩ := h
   obtain_dep ⟨b, hb, hbr, hbr', g⟩ := g
@@ -145,11 +145,11 @@ theorem Ft_atom_d.left_l {rel : M.Domain → M.Domain → Prop} {r r' s : Ft_rep
   obtain_dep ⟨x', w, hx', hw, hxw⟩ := g' z hz
   exact ⟨w, y, hw, hy, (r.eval_unique_l I hZF.1 hx hx').trans hxw ▸ hxy⟩
 
-theorem Ft_atom_d.right_l {rel : M.Domain → M.Domain → Prop} {r s s' : Ft_rep_m I G}
+theoremₛ Ft_atom_d.right_l {rel : M.Domain → M.Domain → Prop} {r s s' : Ft_rep_m I G}
     (h : Ft_atom_d I rel r s) (g : Ft_eq_d I s s') : Ft_atom_d I rel r s' :=
   ((h.flip_l I).left_l hZF order generic g).flip_l I
 
-theorem ft_atom_congr_l {rel : M.Domain → M.Domain → Prop} {r s r' s' : Ft_rep_m I G}
+theoremₛ ft_atom_congr_l {rel : M.Domain → M.Domain → Prop} {r s r' s' : Ft_rep_m I G}
     (hr : Ft_eq_d I r r') (hs : Ft_eq_d I s s') : Ft_atom_d I rel r s ↔ Ft_atom_d I rel r' s' :=
   ⟨fun h => (h.left_l hZF order generic hr).right_l hZF order generic hs,
     fun h => (h.left_l hZF order generic (hr.symm_l hZF)).right_l hZF order generic (hs.symm_l hZF)⟩
@@ -166,32 +166,32 @@ noncomputable def ft_class_l (r : Ft_rep_m I G) : Ft_raw_m hZF order generic := 
 noncomputable def ft_member_d (q r : Ft_raw_m hZF order generic) : Prop :=
   Quotient.liftOn₂ q r (Ft_mem_d I) (fun _ _ _ _ h g => propext (ft_atom_congr_l hZF order generic h g))
 
-theorem ft_class_eq_l (r s : Ft_rep_m I G) :
+theoremₛ ft_class_eq_l (r s : Ft_rep_m I G) :
     ft_class_l hZF order generic r = ft_class_l hZF order generic s ↔ Ft_eq_d I r s :=
   ⟨Quotient.exact, fun h => Quotient.sound (s := ft_setoid_l hZF order generic) h⟩
 
-theorem ft_class_member_l (r s : Ft_rep_m I G) :
+theoremₛ ft_class_member_l (r s) :
     ft_member_d hZF order generic (ft_class_l hZF order generic r) (ft_class_l hZF order generic s) ↔ Ft_mem_d I r s := Iff.rfl
 
 omit order generic in
 /-- 指定泛型条件上的实际常值代表，条件与支撑均保持原给定对象。 -/
-theorem ft_const_on_rep_l {a X : M.Domain} (ha : G a) (hX : M.IsUnionOf X a) (x : M.Domain) :
+theoremₛ ft_const_on_rep_l {a X} (ha) (hX : M.IsUnionOf X a) (x : M.Domain) :
     ∃ r : Ft_rep_m I G, r.condition = a ∧ Ft_const_d I x r := by
-  obtain_dep ⟨B, hB⟩ := KP.exists_singleton (ZF.modelsKP hZF) x
-  obtain_dep ⟨f, hf, graph⟩ := ZF.exists_constantFunction hZF I (source := a) ((hB x).mpr rfl)
+  obtainₛ B, hB := ⟪{x}⟫
+  obtainₛ f, hf, graph := ⟪a ↦ x⟫ using I via ((hB x).mpr rfl)
   exact ⟨⟨a, X, hX, f, hf.1, hf.2.1, ha⟩, rfl, fun t ht => (graph t x).mpr ⟨ht, rfl⟩⟩
 
 omit order in
 /-- 任意地面元素有一个实际常值函数代表，构造留在存在命题中。 -/
-theorem ft_const_rep_l (x : M.Domain) : ∃ r : Ft_rep_m I G, Ft_const_d I x r := by
+theoremₛ ft_const_rep_l (x) : ∃ r : Ft_rep_m I G, Ft_const_d I x r := by
   obtain_dep ⟨a, ha⟩ := generic.inhabited
-  obtain_dep ⟨X, hX⟩ := KP.exists_union (ZF.modelsKP hZF) a
+  obtainₛ X, hX := ⟪⋃a⟫
   obtain_dep ⟨r, _, hr⟩ := ft_const_on_rep_l hZF ha hX x
   exact ⟨r, hr⟩
 
 omit order generic in
 /-- 常值代表在每个更强条件的交迹处仍取同一个地面值。 -/
-theorem Ft_const_d.eval_l {x a z : M.Domain} {r : Ft_rep_m I G}
+theoremₛ Ft_const_d.eval_l {x a z : M.Domain} {r : Ft_rep_m I G}
     (h : Ft_const_d I x r) (ha : Ft_le_d (M := M) a r.condition) (hz : M.mem z a) :
     Ft_eval_d I r z x := by
   obtain_dep ⟨y, t, cap, hty⟩ := r.eval_total_l I hZF.1 ha hz
@@ -200,12 +200,12 @@ theorem Ft_const_d.eval_l {x a z : M.Domain} {r : Ft_rep_m I G}
 omit order in
 include carrier in
 /-- 泛型条件的实际非空性来自全平稳条件的非空条款。 -/
-theorem ft_generic_point_l {a : M.Domain} (ha : G a) : ∃ z, M.mem z a := by
+theoremₛ ft_generic_point_l {a} (ha) : ∃ z, M.mem z a := by
   obtain_dep ⟨_, _, _, _, stationary⟩ := (carrier a).mp (generic.proper a ha).1
   exact stationary.2.2.1
 
 /-- 常值代表的全部原子直接反映地面原子，不使用 Łoś 或良基性。 -/
-theorem ft_const_atom_l (points : ∀ a, G a → ∃ z, M.mem z a)
+theoremₛ ft_const_atom_l (points : ∀ a, G a → ∃ z, M.mem z a)
     {rel : M.Domain → M.Domain → Prop} {x y : M.Domain} {r s : Ft_rep_m I G}
     (hr : Ft_const_d I x r) (hs : Ft_const_d I y s) : Ft_atom_d I rel r s ↔ rel x y := by
   constructor
@@ -223,20 +223,20 @@ theorem ft_const_atom_l (points : ∀ a, G a → ∃ z, M.mem z a)
 noncomputable def Ft_image_d (x : M.Domain) (q : Ft_raw_m hZF order generic) : Prop :=
   ∃ r : Ft_rep_m I G, Ft_const_d I x r ∧ ft_class_l hZF order generic r = q
 
-theorem ft_image_total_l (x : M.Domain) : ∃ q, Ft_image_d hZF order generic x q := by
+theoremₛ ft_image_total_l (x) : ∃ q, Ft_image_d hZF order generic x q := by
   obtain_dep ⟨r, hr⟩ := ft_const_rep_l hZF generic x
   exact ⟨ft_class_l hZF order generic r, r, hr, rfl⟩
 
-theorem ft_image_eq_l (points : ∀ a, G a → ∃ z, M.mem z a)
-    {x y : M.Domain} {q r : Ft_raw_m hZF order generic}
+theoremₛ ft_image_eq_l (points)
+    {x y} {q r}
     (hx : Ft_image_d hZF order generic x q) (hy : Ft_image_d hZF order generic y r) : q = r ↔ x = y := by
   obtain ⟨s, hs, rfl⟩ := hx
   obtain ⟨t, ht, rfl⟩ := hy
   exact (ft_class_eq_l hZF order generic s t).trans (ft_const_atom_l hZF order generic points hs ht)
 
-theorem ft_image_member_l (points : ∀ a, G a → ∃ z, M.mem z a)
-    {x y : M.Domain} {q r : Ft_raw_m hZF order generic}
-    (hx : Ft_image_d hZF order generic x q) (hy : Ft_image_d hZF order generic y r) :
+theoremₛ ft_image_member_l (points)
+    ..
+    (hx hy) :
     ft_member_d hZF order generic q r ↔ M.mem x y := by
   obtain ⟨s, hs, rfl⟩ := hx
   obtain ⟨t, ht, rfl⟩ := hy

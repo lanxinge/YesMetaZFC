@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.demand_alphabet_l {ω c X R d Y S j : M.Domain}
+theoremₛ Smap_d.demand_alphabet_l {ω c X R d Y S j}
     (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y j)
     (ext : Extensional (smdl_structure_l I (R := R) mx.2.1))
@@ -64,20 +64,12 @@ theorem Smap_d.demand_alphabet_l {ω c X R d Y S j : M.Domain}
 
 /-! 若目标侧已经有同一树的 alphabet 证书，则运输得到的字母域由外延性唯一化。
 该接口把全图运输和字母唯一性分开，调用方仍必须提供目标侧四点图。 -/
-theorem Smap_d.demand_alphabet_unique_l
-    (hZF : M.Models ZF) {ω c X R d Y S j : M.Domain}
-    (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (map : Smap_d I ω c d X Y j)
-    (ext : Extensional (smdl_structure_l I (R := R) mx.2.1))
+theoremₛ Smap_d.demand_alphabet_unique_l
+    (hZF : M.Models ZF) ..
+    (hw mx my map ext)
     (targetExt : Extensional (smdl_structure_l I (R := S) my.2.1))
-    (v : Fin 4 → (smdl_structure_l I (R := R) mx.2.1).Domain)
-    (w : Fin 4 → (smdl_structure_l I (R := S) my.2.1).Domain)
-    (points : ∀ i, Rd_entry_d (v i).val (w i).val j)
-    (alphabet : Td_alphabet_d (v 0) (v 1) (v 2))
-    (disjoint : ∀ x, (smdl_structure_l I (R := R) mx.2.1).mem x (v 1) →
-      ¬ (smdl_structure_l I (R := R) mx.2.1).mem x (v 2))
-    (chosen : (smdl_structure_l I (R := R) mx.2.1).mem (v 3) (v 1))
-    {A B : (smdl_structure_l I (R := S) my.2.1).Domain}
+    (v w points alphabet disjoint chosen)
+    {A B}
     (target : Td_alphabet_d (w 0) A B) :
     (w 1 = A) ∧ (w 2 = B) ∧
       (smdl_structure_l I (R := S) my.2.1).mem (w 3) A := by
@@ -88,17 +80,9 @@ theorem Smap_d.demand_alphabet_unique_l
 
 /-! 初等图的总性实际产生目标四点，并保留其图成员性与不交性。
 源、目标可以是一般关系呈示；字母域始终是原树的最小字母域。 -/
-theorem Smap_d.demand_alphabet_image_l
-    {ω c d j X R Y S : M.Domain}
-    (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (map : Smap_d I ω c d X Y j)
-    (hw : M.IsOmega ω)
-    (ext : Extensional (smdl_structure_l I (R := R) mx.2.1))
-    (v : Fin 4 → (smdl_structure_l I (R := R) mx.2.1).Domain)
-    (alphabet : Td_alphabet_d (v 0) (v 1) (v 2))
-    (disjoint : ∀ x, (smdl_structure_l I (R := R) mx.2.1).mem x (v 1) →
-      ¬ (smdl_structure_l I (R := R) mx.2.1).mem x (v 2))
-    (chosen : (smdl_structure_l I (R := R) mx.2.1).mem (v 3) (v 1)) :
+theoremₛ Smap_d.demand_alphabet_image_l
+    {ω c d j X R Y S}
+    (mx my map hw ext v alphabet disjoint chosen) :
     ∃ w : Fin 4 → (smdl_structure_l I (R := S) my.2.1).Domain,
       (∀ i, Rd_entry_d (v i).val (w i).val j) ∧
       Td_alphabet_d (w 0) (w 1) (w 2) ∧

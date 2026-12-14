@@ -41,14 +41,14 @@ noncomputable def env_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : Sort
   boundVal := valuesAssignment (vals_m (valuesOfAssignment ρ.boundVal))
   freeVal := valuesAssignment (vals_m (valuesOfAssignment ρ.freeVal))
 
-private theorem val_m {h : Theory.Models N intrinsic_zfc_theory} {Γ : SortContext σ}
+private theoremₛ val_m {h : Theory.Models N intrinsic_zfc_theory} {Γ : SortContext σ}
     (a : Assignment (reduct_m h) Γ) {s : sort_m} (v : Variable Γ s) :
     valuesAssignment (vals_m (valuesOfAssignment a)) (var_m v) = (a v).val := by
   induction v with
   | here => rfl
   | there v ih => exact ih _
 
-private theorem env_bound_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortContext σ}
+private theoremₛ env_bound_m {h} {Γ Δ}
     (ρ : Env (reduct_m h) Γ Δ) (s : sort_m) (x : omega_l N) :
     env_m (ρ.pushBound (sort := s) x) = (env_m ρ).pushBound x.val := by
   apply Env.ext
@@ -56,8 +56,8 @@ private theorem env_bound_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : 
   · intro t v; rfl
 
 mutual
-theorem term_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortContext σ}
-    (ρ : Env (reduct_m h) Γ Δ) {s : sort_m} (t : Term σ Γ Δ s) :
+theoremₛ term_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortContext σ}
+    (ρ) {s : sort_m} (t : Term σ Γ Δ s) :
     (term_m t).eval (env_m ρ) = (t.eval ρ).val := by
   match t with
   | .bvar v => balance [val_m]
@@ -70,8 +70,8 @@ theorem term_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortCont
     · cases a.eval ρ with | cons x v => cases v with | cons y v => cases v; rfl
     · cases a.eval ρ with | cons x v => cases v with | cons y v => cases v; rfl
 
-theorem args_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ Θ : SortContext σ}
-    (ρ : Env (reduct_m h) Γ Δ) (a : Arguments σ Γ Δ Θ) :
+theoremₛ args_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ Θ : SortContext σ}
+    (ρ) (a : Arguments σ Γ Δ Θ) :
     (args_m a).eval (env_m ρ) = vals_m (a.eval ρ) := by
   match a with
   | .nil => rfl
@@ -81,8 +81,8 @@ theorem args_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ Θ : SortC
 end
 
 /-- 保持带参数的全部公式，包括对非标准内部输入的量化。 -/
-theorem form_sat_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortContext σ}
-    (ρ : Env (reduct_m h) Γ Δ) (φ : Formula σ Γ Δ) :
+theoremₛ form_sat_m {h} {Γ Δ}
+    (ρ) (φ : Formula σ Γ Δ) :
     (form_m φ).satisfies (env_m ρ) ↔ φ.satisfies ρ := by
   match φ with
   | .falsum | .truth => exact Iff.rfl

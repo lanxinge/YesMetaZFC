@@ -31,7 +31,7 @@ structure Cl_raw_row_table_d (ω δ N C T P G D k b B : M.Domain) : Prop where
     Cl_initial_d B Y' T ∧ (∀ x, M.mem x B ↔ M.mem x Y' ∧ Rd_entry_d x b T)
 
 /-- 在实际商投影中收集所有成员截面。临界初段的识别在整张行表上使用同一张图。 -/
-theorem Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T k b B : M.Domain}
+theoremₛ Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T k b B}
     (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (base : Base_d δ U) (rel : Rd_fun_d .mem X X X R)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
@@ -123,9 +123,9 @@ theorem Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T k 
     exact ⟨kb,bA,⟨fun x hx => ((spec x).mp hx).1,fun x xb y ya yx => (spec y).mpr ⟨ya,trans x xb y ya yx⟩⟩,spec⟩
 
 /-- 任意许可的共同正规超滤子同时产生全部原始后继行，以及每行共用的可数良序初段。 -/
-theorem Cl_limit_row_table_d.simultaneous_raw_l {ω Ω z δ a E F N J X U : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
+theoremₛ Cl_limit_row_table_d.simultaneous_raw_l {ω Ω z δ a E F N J X U}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
+    (ef : M.IsSetFunction I E) (h)
     (sub : M.MemberSubset U X) (ultra : Sf_ultra_d X δ U) (norm : Cl_normal_d X δ U)
     (avoid : ∀ j V A, Rd_entry_d j V J → M.mem A V → ¬ M.mem A U) :
     ∃ W R G c P C T k b B Θ e D,

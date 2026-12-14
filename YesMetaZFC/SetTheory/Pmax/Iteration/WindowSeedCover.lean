@@ -12,10 +12,10 @@ local_alias "I" => kp_pair_l K
 
 /-- 一个原窗口参数决定某个合格遗传截面。种子、共同幂集及用于后继的全内部闭性
     都在同一根上取得，原临界载体由原理想唯一确定。 -/
-theorem il_window_cover_seed_l {ω N c R : M.Domain}
+theoremₛ il_window_cover_seed_l {ω N c R}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (src : Smem_d I c N R) (trN : M.TransitiveSet N)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (weak : Mh_weak_ground_d kp)
-    (covers : Il_window_covers_d kp) (theory : Il_section_theory_d Z ω src kp) {wN : M.mem ω N}
+    (covers : Il_window_covers_d kp) (theory : Il_section_theory_d Z ω src kp) {wN}
     (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
     (δ κ η J : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (oδ : (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal δ)

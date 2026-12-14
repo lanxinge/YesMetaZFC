@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.Model.Forcing.Order.NameTree
 
@@ -29,7 +29,7 @@ set_predicate qs_word_native_d / qs_word_m (X Q T σ ω a₀ Y de df a b c d l r
 
 end
 
-@[simp] theorem qs_word_closed_l {m} {φ : Formula 1 4} (hc : φ.FreeClosed) 
+@[simp] theoremₛ qs_word_closed_l {m} {φ} (hc : φ.FreeClosed) 
     (X Q T σ ω a₀ Y de df a b c d l r dx dh q : Term m)
     (hX : X.freeSupport = []) (hQ : Q.freeSupport = []) (hT : T.freeSupport = []) (hσ : σ.freeSupport = [])
     (hw : ω.freeSupport = []) (ha₀ : a₀.freeSupport = []) (hY : Y.freeSupport = [])
@@ -39,8 +39,8 @@ end
     (qs_word_m φ X Q T σ ω a₀ Y de df a b c d l r dx dh q).FreeClosed := by
   simp -implicitDefEqProofs [qs_word_m,Definitional.Formula.FreeClosed,hc,hX,hQ,hT,hσ,hw,ha₀,hY,hde,hdf,ha,hb,hc',hd,hl,hr,hx,hh,hq]
 
-theorem qs_word_sat_l {m} {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M m)
-    (X Q T σ ω a₀ Y de df a b c d l r dx dh q : Term m) :
+theoremₛ qs_word_sat_l .. (hc) (ρ : Env M m)
+    (X Q T σ ω a₀ Y de df a b c d l r dx dh q) :
     Formula.satisfies ρ (qs_word_m φ X Q T σ ω a₀ Y de df a b c d l r dx dh q) ↔
       Qs_word_d hZF φ (X.eval ρ) (Q.eval ρ) (T.eval ρ) (σ.eval ρ) (ω.eval ρ) (a₀.eval ρ) (Y.eval ρ)
         (de.eval ρ) (df.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (dx.eval ρ) (dh.eval ρ) (q.eval ρ) := by
@@ -54,18 +54,12 @@ structure Qs_tree_d (φ : Formula 1 4)
   tree : Tree_d F S'
   nodes : ∀ q, M.mem q S' ↔ M.mem q S ∧ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q
 
-theorem qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S : M.Domain}
+theoremₛ qs_tree_l .. (hc) 
+    {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S}
     (base : Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S) (σ a₀ : M.Domain) :
     ∃ S', Qs_tree_d hZF φ base σ a₀ S' := by
-  let ρ : Env M 17 := ⟨fun i => [X,Q,T,σ,ω,a₀,Y,de,df,a,b,c,d,l,r,dx,dh].get i,fun _ => X⟩
-  let ψ : UnarySchema 17 := {
-    code := closedₛ[by simp -implicitDefEqProofs [hc]] qs_word_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-      (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) .newest }
-  have sat q : ψ.denote ρ q ↔ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q := readₛ qs_word_sat_l hZF hc ..
-  obtain_dep ⟨S',sep⟩ := ZF.separation_exists_d hZF ψ ρ S
-  have nodes q : M.mem q S' ↔ M.mem q S ∧ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q :=
-    (sep q).trans (and_congr_right fun _ => sat q)
+  obtainₛ S', nodes := ⟪q ∈ S |
+    qs_word_native_d[φ] (X, Q, T, σ, ω, a₀, Y, de, df, a, b, c, d, l, r, dx, dh, q)⟫
   refine ⟨S',⟨⟨fun q hq => base.tree.1 q ((nodes q).mp hq).1,?_⟩,nodes⟩⟩
   intro q hq q' hq' sub
   obtain_dep ⟨old,m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,se,sf,check⟩ := (nodes q).mp hq

@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 一般加强的任一原关系行沿末腿继承背景内部良基性。
     坍塌后保留该行到原末模型的实际初等箭头及精确分解。 -/
-theorem co_strength_row_collapse_l {ω α T Q G z c X R i d B V l e Y S : M.Domain}
+theoremₛ co_strength_row_collapse_l {ω α T Q G z c X R i d B V l e Y S}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (tr : M.TransitiveSet X) (src : Smem_d I c X R)
@@ -44,8 +44,8 @@ theorem co_strength_row_collapse_l {ω α T Q G z c X R i d B V l e Y S : M.Doma
         exact (bij.1.2 x u v xv ((inv u v).mp vu)).symm ▸ uy⟩⟩⟩
 
 /-- 用源载体、末载体和源到末行的箭头，在加强模型中分离出下一行的实际末腿像。 -/
-theorem co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L : M.Domain}
-    (hw : M.IsOmega ω) (root : Co_row_d Z ω c D R κ J P)
+theoremₛ co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L}
+    (hw) (root : Co_row_d Z ω c D R κ J P)
     (trY : M.TransitiveSet Y) (dst : Smem_d I a Y T) (step : Il_succ_d I ω c D R κ J H a Y T k)
     (trW : M.TransitiveSet W) (last : Smem_d I b W V) (tail : Smap_d I ω a b Y W s)
     (fixed : Rd_entry_d κ κ s) (comp : It_comp_d k s r)
@@ -83,9 +83,8 @@ theorem co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L : 
       (read y).mpr ⟨f,fD,⟨B,bD,fb⟩,F,tail.1.1.output_mem_of_pairMember h,fF,ky⟩⟩
 
 /-- 在传递加强模型中重做一个实际良基外延关系的坍塌，集合像和坍塌图都取原值。 -/
-private theorem co_owned_collapse_l {e E L C B Y f : M.Domain}
-    (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
+private theoremₛ co_owned_collapse_l {e E L C B Y f}
+    (trE srcE kE)
     (sep : Sep_schema_d (smdl_structure_l I (R := L) srcE.1.2.1))
     (cE : M.mem C E) (bE : M.mem B E) (iso : Wc_iso_d C B Y f) :
     M.mem Y E ∧ M.mem f E := by
@@ -119,13 +118,9 @@ private theorem co_owned_collapse_l {e E L C B Y f : M.Domain}
   exact ⟨actual.unique_l Z iso ▸ D.property,actual.graph_unique_l Z iso ▸ g.property⟩
 
 /-- 已在加强模型中的末腿像经内坍塌，精确恢复原传递行和它的实际末腿。 -/
-theorem co_strength_range_collapse_l {ω a Y T b W V s e E L C : M.Domain}
-    (hw : M.IsOmega ω) (trY : M.TransitiveSet Y) (row : Smem_d I a Y T)
-    (last : Smem_d I b W V) (tail : Smap_d I ω a b Y W s)
-    (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := L) srcE.1.2.1))
-    (cE : M.mem C E) (range : M.IsRangeOf I C s) :
+theoremₛ co_strength_range_collapse_l {ω a Y T b W V s e E L C}
+    (hw trY) (row : Smem_d I a Y T)
+    (last tail trE srcE kE sep cE) (range : M.IsRangeOf I C s) :
     M.mem Y E ∧ M.mem s E ∧ ∃ B h, M.mem B E ∧ M.mem h E ∧
       Rd_fun_d .mem C C C B ∧ Wc_iso_d C B Y h ∧ ∀ x y, Rd_entry_d y x h ↔ Rd_entry_d x y s := by
   have close := il_kp_rudimentary_l Z srcE trE kE
@@ -146,7 +141,7 @@ theorem co_strength_range_collapse_l {ω a Y T b W V s e E L C : M.Domain}
       exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩
   have bij : M.IsSetBijectionFromTo I s Y C :=
     ⟨⟨fn,tail.1.2⟩,fun y hy => ((range y).mp hy).imp fun x xy => ⟨fn.input_mem_of_pairMember xy,xy⟩⟩
-  obtain_dep ⟨f,fb,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ f, fb, inv := ⟪invₛ(s)⟫ via bij
   have iso : Wc_iso_d C B Y f :=
     ⟨trY,fn0_of_function_l kp fb.1.1,fb.2,fun x _ y _ v _ => fb.1.2 x y v,
       fun x xC y yC a _ b _ xa yb => (edge x y).trans
@@ -183,11 +178,8 @@ theorem co_strength_range_collapse_l {ω a Y T b W V s e E L C : M.Domain}
 
 /-- 两个相邻末腿像之间的后继运算只使用末载体和末临界点。
     用于求值的旧临界点是前一像集在末临界点下的截面。 -/
-theorem co_strength_image_next_l {ω κ D c R P H J a Y T k b W V s r A B Θ : M.Domain}
-    (hw : M.IsOmega ω) (root : Co_row_d Z ω c D R κ J P)
-    (trY : M.TransitiveSet Y) (dst : Smem_d I a Y T) (step : Il_succ_d I ω c D R κ J H a Y T k)
-    (trW : M.TransitiveSet W) (last : Smem_d I b W V) (tail : Smap_d I ω a b Y W s)
-    (fixed : Rd_entry_d κ κ s) (comp : It_comp_d k s r)
+theoremₛ co_strength_image_next_l {ω κ D c R P H J a Y T k b W V s r A B Θ}
+    (hw root trY dst step trW last tail fixed comp)
     (κΘ : Rd_entry_d κ Θ r) (low : ∀ x, M.mem x κ → Rd_entry_d x x r)
     (before : M.IsRangeOf I A r) (after : M.IsRangeOf I B s) :
     M.mem κ Θ ∧ (∀ x, M.mem x κ ↔ M.mem x A ∧ M.mem x Θ) ∧
@@ -243,7 +235,7 @@ theorem co_strength_image_next_l {ω κ D c R P H J a Y T k b W V s r A B Θ : M
     exact ⟨f,F,(reflect fF).mpr ff,fF,fy⟩
 
 /-- 原图的极限满覆盖精确决定该行到同一末模型的值域。 -/
-theorem co_strength_limit_image_l {ω α T Q G i l a Y S b W V s : M.Domain}
+theoremₛ co_strength_limit_image_l {ω α T Q G i l a Y S b W V s}
     (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ j k, M.mem k α → M.mem j k → Rd_entry_d j k T)
     (limits : Il_input_limits_d Z α Q G) (hi : M.mem i α) (lim : M.IsLimitOrdinal i)
@@ -268,22 +260,18 @@ theorem co_strength_limit_image_l {ω α T Q G i l a Y S b W V s : M.Domain}
 
 /-- 在极限阶段，先前末腿像表的值域之并恰为该行的末腿像。
     一旦前缀表在加强模型中，极限像、原传递行和原末腿均在其中。 -/
-theorem co_strength_limit_inside_l {ω α T Q G i l a Y S b W V s F e E L : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
+theoremₛ co_strength_limit_inside_l {ω α T Q G i l a Y S b W V s F e E L}
+    (hw diag)
     (linear : ∀ j k, M.mem k α → M.mem j k → Rd_entry_d j k T)
-    (limits : Il_input_limits_d Z α Q G) (hi : M.mem i α) (lim : M.IsLimitOrdinal i)
-    (ia : Rd_entry_d i a Q) (trY : M.TransitiveSet Y) (row : Smem_d I a Y S)
-    (lb : Rd_entry_d l b Q) (last : Smem_d I b W V) (is : It_map_d G i l s)
-    (trE : M.TransitiveSet E) (srcE : Smem_d I e E L)
-    (kE : (smdl_structure_l I (R := L) srcE.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := L) srcE.1.2.1))
+    (limits hi lim ia trY) (row : Smem_d I a Y S)
+    (lb) (last : Smem_d I b W V) (is trE srcE kE sep)
     (fE : M.mem F E) (dom : M.IsDomainOf I i F)
     (read : ∀ j D, Rd_entry_d j D F → ∀ f, It_map_d G j l f → M.IsRangeOf I D f) :
     ∃ C, M.mem C E ∧ M.IsRangeOf I C s ∧ M.mem Y E ∧ M.mem s E := by
   have close := il_kp_rudimentary_l Z srcE trE kE
   obtain_dep ⟨B,ran⟩ := rd_fun_exists_l kp .range F F F
   have bE := close .range F F F fE fE fE B ran
-  obtain_dep ⟨C,un⟩ := KP.exists_union kp B
+  obtainₛ C, un := ⟪⋃B⟫
   have cE := close .union B B B bE bE bE C un
   have image := co_strength_limit_image_l Z diag linear limits hi lim ia row.1 lb last.1 is
   have range : M.IsRangeOf I C s := by
@@ -307,8 +295,8 @@ theorem co_strength_limit_inside_l {ω α T Q G i l a Y S b W V s F e E L : M.Do
 
 /-- 完整原史的根坐标由一个内部可数传递支撑固定。将原史送入后一次迭代的末模型，
     从有界检验恢复真实后继与极限，再串接两次理想迹。 -/
-theorem co_checked_strength_move_l {ω D c R E d S f W J K J₁ b X R₀ p : M.Domain}
-    {v : Fin 29 → M.Domain} (hw : M.IsOmega ω) (trD : M.TransitiveSet D) (trE : M.TransitiveSet E)
+theoremₛ co_checked_strength_move_l {ω D c R E d S f W J K J₁ b X R₀ p : M.Domain}
+    {v : Fin 29 → M.Domain} (hw) (trD : M.TransitiveSet D) (trE)
     (src : Smem_d I c D R) (dst : Smem_d I d E S) (map : Smap_d I ω c d D E f) (sub : M.MemberSubset E W)
     (inside : ∀ i, M.mem (v i) D) (cert : Co_c1_cert0_d kp v) (wω : v 1 = ω)
     (root : Smdl_d I (v 25) X R₀) (kX : (smdl_structure_l I (R := R₀) root.2.1).Models KP)

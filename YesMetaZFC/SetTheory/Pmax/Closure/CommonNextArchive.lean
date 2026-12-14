@@ -12,8 +12,8 @@ local_alias "I" => kp_pair_l K
 
 /-- 给定两张后继行的精确常值像，较晚行含有较早行的实际搬运档案，
     并仍有原根条件的可数传递覆盖及计数图。 -/
-theorem Cl_limit_row_table_d.next_archive_l
-    {ω Ω z δ a E F N J X U R G c P C T V e j D k b B β a' i l Y W L J₀ A W' L' : M.Domain}
+theoremₛ Cl_limit_row_table_d.next_archive_l
+    {ω Ω z δ a E F N J X U R G c P C T V e j D k b B β a' i l Y W L J₀ A W' L'}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)

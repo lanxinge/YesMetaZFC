@@ -67,13 +67,6 @@ noncomputable abbrev finite_hierarchy_value_term {bound free : SetContext}
     (index : SetTerm bound free) : SetTerm bound free :=
   Vseqₘ ·ₘ index
 
-namespace Symbols
-
-scoped notation:max "Vₘ(" index ")" => finite_hierarchy_value_term index
-scoped notation:max "Vω⁺ₘ[" level "]" => finite_universe_successor_term level
-
-end Symbols
-
 /-! ## 自然数上的成员序 -/
 
 noncomputable abbrev natural_membership_order_term : SetOpenTerm [] := εₘ(ωₘ)

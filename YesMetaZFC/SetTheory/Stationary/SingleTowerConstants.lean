@@ -21,7 +21,7 @@ noncomputable def Ct_copy_d (p : (N).Domain) (x : E.Domain) : Prop :=
     (∀ a, E.mem a C → ∃ r, (N).mem r jW ∧ Fe_corresponds_d Z order generic e W q r a) ∧
     Fe_collapse_d Z order generic e W q f p x
 
-theorem Ct_copy_d.unique_l (ZE : E.Models ZF) {p : (N).Domain} {x y : E.Domain}
+theoremₛ Ct_copy_d.unique_l (ZE : E.Models ZF) {p} {x y}
     (px : Ct_copy_d zC order generic e p x) (py : Ct_copy_d zC order generic e p y) : x = y := by
   obtain_dep ⟨θ,W,jW,A,q,C,L,U,f,rW,iW,tr,qu,is,fwd,back,px⟩ := px
   obtain_dep ⟨η,S,jS,A',q',C',L',U',f',rS,iS,ts,qu',is',fwd',back',py⟩ := py
@@ -61,7 +61,7 @@ local_alias "FExt" => extension_l M (ZFC.models_zf_l zC) P R P G
 
 include hw woodin rank carrier ii ifull ig in
 /-- 未截断的原始塔商有传递坍塌。每个值及其全部前驱都来自原扩张内的实际集合坍塌。 -/
-theorem ct_collapse_l :
+theoremₛ ct_collapse_l :
     (∀ p, ∃ x, Ct_copy_d zC order generic i p x) ∧
     (∀ p x, Ct_copy_d zC order generic i p x → ∀ y, (FExt).mem y x ↔
       ∃ s, (N).mem s p ∧ Ct_copy_d zC order generic i s y) ∧
@@ -117,40 +117,36 @@ variable {P R : M.Domain} {G : M.Domain → Prop}
 local_alias "N" => ft_structure_l (ZFC.models_zf_l zC) order generic
 
 /-- 用固定的实际泛型条件为整个地面集合编译常值图，再与真实商图和坍塌复合。 -/
-theorem ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
+theoremₛ ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
     (ef : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {θ W T D X : M.Domain} (lim : M.IsLimitOrdinal θ) (rW : V_d I θ W)
+    {θ W T D X} (lim : M.IsLimitOrdinal θ) (rW : V_d I θ W)
     (tW : M.mem T W) (dW : M.mem D W) (gD : G D) (un : M.IsUnionOf X D)
-    {A q C L U f : E.Domain} (qu : Fe_quotient_d Z (G := G) e W A q C L) (is : Wc_iso_d C L U f) :
+    {A q C L U f} (qu : Fe_quotient_d Z (G := G) e W A q C L) (is : Wc_iso_d C L U f) :
     ∃ H, Fn0_d (e T) U H ∧ ∀ x y, Rd_entry_d (e x) y H → ∃ p,
       Ft_image_d Z order generic x p ∧ Fe_collapse_d Z order generic e W q f p y := by
-  let η : Env M 2 := ⟨Fin.cases D (fun _ => W),fun _ => W⟩
   let ψ : Formula 1 4 := .conj (fn0_m (.bound 2) (.bound 3) .newest)
     (Formula.forallMem (.bound 2) (rd_entry0_m .newest (.bound 2) (.bound 1)))
-  let φ : BinarySchema 2 := { code := closedₛ[by decide] ψ }
-  have law x g : φ.denote η x g ↔ Fn0_d D W g ∧
-      ∀ p, M.mem p D → Rd_entry_d p x g := by
-    simp only [φ,ψ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,
-      Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1]
-    rfl
   obtain_dep ⟨B,bW,dB,tB⟩ := v_joint_bound_l I rW dW tW
-  obtain_dep ⟨K,kFn,kLaw⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ η (source := T) (target := W)
-    (fun x hx => by
-      obtain_dep ⟨g,gf,read⟩ := ZF.exists_constantFunction Z I (source := D) (v_transitive_l I rW T tW x hx)
-      exact ⟨g,(law x g).mpr ⟨by balance [fn0_of_function_l] ,fun p hp => (read p x).mpr ⟨hp,rfl⟩⟩⟩)
-    (fun x _ g g' hg hg' =>
-      ((law x g).mp hg).1.ext_l Z.1 ((law x g').mp hg').1
-        (fun p hp => ⟨x,((law x g).mp hg).2 p hp,((law x g').mp hg').2 p hp⟩))
-    (fun x g hx hg => by
-      obtain_dep ⟨fn,read⟩ := (law x g).mp hg
-      refine v_relation_mem_l I rW lim bW (fun p hp => ?_)
-      obtain_dep ⟨a,ha,b,hb,code⟩ := fn.1 p hp
-      have ab : Rd_entry_d a b g := ⟨p,code,hp⟩
-      have eq := (fn0_function_l (ZF.modelsKP Z) fn).1.2 a b x ab (read a ha)
-      exact ⟨a,dB a ha,b,eq.symm ▸ tB x hx,code⟩)
+  obtainₛ K, kFn, kLaw := ⟪x ∈ T ↦ g ∈ W | Fn0_d(D, W, g) ∧ ∀ p ∈ D, Rd_entry_d(p, x, g)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨g,gf,read⟩ := ZF.exists_constantFunction Z I (source := D) (v_transitive_l I rW T tW x hx)
+    exact ⟨g,⟨by balance [fn0_of_function_l] ,fun p hp => (read p x).mpr ⟨hp,rfl⟩⟩⟩
+  case unique =>
+    exact fun x _ g g' hg hg' =>
+      hg.1.ext_l Z.1 hg'.1
+        (fun p hp => ⟨x,hg.2 p hp,hg'.2 p hp⟩)
+  case bound =>
+    intro x g hx hg
+    obtain_dep ⟨fn,read⟩ := hg
+    refine v_relation_mem_l I rW lim bW (fun p hp => ?_)
+    obtain_dep ⟨a,ha,b,hb,code⟩ := fn.1 p hp
+    have ab : Rd_entry_d a b g := ⟨p,code,hp⟩
+    have eq := (fn0_function_l (ZF.modelsKP Z) fn).1.2 a b x ab (read a ha)
+    exact ⟨a,dB a ha,b,eq.symm ▸ tB x hx,code⟩
   have rep x g (xg : M.PairMember I x g K) :
       ∃ r : Ft_rep_m I G, r.graph = g ∧ Fe_bounded_d Z W r ∧ Ft_const_d I x r := by
-    obtain_dep ⟨fn,read⟩ := (law x g).mp ((kLaw x g).mp xg).2
+    obtain_dep ⟨fn,read⟩ := ((kLaw x g).mp xg).2
     have gf := fn0_function_l (ZF.modelsKP Z) fn
     let r : Ft_rep_m I G := ⟨D,X,un,g,gf.1,gf.2.1,gD⟩
     exact ⟨r,rfl,⟨kFn.output_mem_of_pairMember xg,fn⟩,read⟩

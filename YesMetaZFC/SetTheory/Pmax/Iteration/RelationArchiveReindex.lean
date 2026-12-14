@@ -6,7 +6,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem il_graph_separate_l (sep : Sep0_schema_d M)
+private theoremₛ il_graph_separate_l (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {D E P : M.Domain} {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
     {r : M.Domain → M.Domain → Prop}
@@ -43,9 +43,8 @@ private set_predicate Il_rank_reindex_row_d / il_rank_reindex_row_m (D E I T F h
     rd_entry0_sat_l(x,i,F) ∧ rd_entry0_sat_l(i,a,h) ∧ rd_entry0_sat_l(j,a,k)⟫
 
 /-- 原秩值代表的序数保持原值，只在新的序数副本中更换其编号。 -/
-theorem il_rank_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω P D R I J E S T F h k : M.Domain}
+theoremₛ il_rank_reindex_l (ext : Extensional M) (sep pair)
+    {ω P D R I J E S T F h k}
     (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
     (dw : M.MemberSubset D ω) (ew : M.MemberSubset E ω)
     (old : Wc_iso_d I J T h) (new : Wc_iso_d E S T k) (rank : Il_rank_num_d D R I J F) :
@@ -84,12 +83,9 @@ private set_predicate Il_anchor_reindex_row_d / il_anchor_reindex_row_m (D E I T
     rd_entry0_sat_l(i,x,F) ∧ rd_entry0_sat_l(i,a,h) ∧ rd_entry0_sat_l(j,a,k)⟫
 
 /-- 新参数编号先对回同一个参数值，再读取旧匹配图。恢复的图逐点保留参数值。 -/
-theorem il_anchor_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω P D R I J E S T F h k : M.Domain}
-    (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
-    (dw : M.MemberSubset D ω) (ew : M.MemberSubset E ω)
-    (old : Wc_iso_d I J T h) (new : Wc_iso_d E S T k) (anchor : Il_anchor0_d I J D R F) :
+theoremₛ il_anchor_reindex_l (ext sep pair)
+    {ω P D R I J E S T F h k}
+    (square dw ew old new) (anchor : Il_anchor0_d I J D R F) :
     ∃ G, Il_anchor0_d E S D R G ∧ ∀ i j a x, Rd_entry_d i a h → Rd_entry_d j a k →
       (Rd_entry_d j x G ↔ Rd_entry_d i x F) := by
   let ρ : Env M 7 := ⟨fun i => [D,E,I,T,F,h,k].get i,fun _ => P⟩
@@ -147,12 +143,11 @@ noncomputable def Il_param_archive_d (K : kpair_convention_l.Interpretation M) (
 
 /-- 档案的存在性只依赖真实参数值和秩域。给定任意实际副本，
     在同一数字平方上更换秩及匹配两列，候选边图和根行保持原值。 -/
-theorem il_param_archive_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
+theoremₛ il_param_archive_l (ext sep pair)
     (K : kpair_convention_l.Interpretation M)
-    {ω P θ A I J E S h k : M.Domain}
-    (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y)
-    (iw : M.MemberSubset I ω) (ew : M.MemberSubset E ω)
+    {ω P θ A I J E S h k}
+    (square)
+    (iw : M.MemberSubset I ω) (ew)
     (rank : Wc_iso_d I J θ h) (ref : Wc_iso_d E S A k)
     (want : List (Fin 22 × {a : M.Domain // M.mem a A}))
     (code : {a : M.Domain // M.mem a A} → {j : M.Domain // M.mem j E})

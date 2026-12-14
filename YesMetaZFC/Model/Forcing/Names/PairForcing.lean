@@ -14,7 +14,7 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 noncomputable def npair_env_l (a b t : M.Domain) : Env M 3 := ((⟨fun _ => a, fun _ => a⟩ : Env M 1).push b).push t
 
-theorem npair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
+theoremₛ npair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
     (ha : Name_d M B a) (hb : Name_d M B b) (ht : Npair_d M B a b t) (hp : M.mem p B) (hz : p ≠ z) :
     Forces_d M B R z (Formula.isUnorderedPair .newest (.bound 2) (.bound 1)) (npair_env_l a b t) p := by
   let φ : Formula 1 3 := Formula.isUnorderedPair .newest (.bound 2) (.bound 1)
@@ -30,8 +30,8 @@ theorem npair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
     balance [Iff.mpr, pair_sat_l, extension_ext_l, (npair_val_l L hN hU hn (hξ 2) (hξ 1) (hξ 0))]
   · exact Fin.cases (npair_name_l M hZF ha hb ht) (Fin.cases hb (fun _ => ha))
 
-theorem nkpair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
-    (ha : Name_d M B a) (hb : Name_d M B b) (ht : Nkpair_d M B a b t) (hp : M.mem p B) (hz : p ≠ z) :
+theoremₛ nkpair_forces_l (O hZF) {a b t p}
+    (ha hb) (ht : Nkpair_d M B a b t) (hp hz) :
     Forces_d M B R z (kpair_m .newest (.bound 2) (.bound 1)) (npair_env_l a b t) p := by
   let φ : Formula 1 3 := kpair_m .newest (.bound 2) (.bound 1)
   let α : Formula 1 7 := nkpair_m (.bound 3) (.bound 6) (.bound 5) (.bound 4)

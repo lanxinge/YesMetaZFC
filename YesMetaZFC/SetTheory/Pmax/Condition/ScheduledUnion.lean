@@ -16,16 +16,16 @@ structure Co_sequence_d (ω Ω z c₀ κ₀ J₀ S F δ : M.Domain) : Prop where
   keep : ∀ i j r s (v w : Fin 6 → M.Domain), M.mem i j → Rd_entry_d i r F → Rd_entry_d j s F →
     Rt_tuple_d v r → Rt_tuple_d w s → Co_keeps_d (v 0) (v 2) (v 3) (v 4) (v 5) (w 2) (w 3) (w 4) (w 5)
 
-theorem Co_sequence_d.read_l {ω Ω z c₀ κ₀ J₀ S F δ i r : M.Domain} {v : Fin 6 → M.Domain}
+theoremₛ Co_sequence_d.read_l {ω Ω z c₀ κ₀ J₀ S F δ i r : M.Domain} {v : Fin 6 → M.Domain}
     (seq : Co_sequence_d Z ω Ω z c₀ κ₀ J₀ S F δ) (ir : Rd_entry_d i r F) (code : Rt_tuple_d v r) :
     M.SuccessorOf (v 0) i ∧ Co_history_d Z ω Ω z c₀ κ₀ J₀ S (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) := by
   obtain_dep ⟨w,cw,hw⟩ := seq.row i r ir
   exact rt_tuple_inj_l cw code ▸ hw
 
-theorem co_keeps_refl_l {δ Q G H E : M.Domain} : Co_keeps_d δ Q G H E Q G H E :=
+theoremₛ co_keeps_refl_l {δ Q G H E : M.Domain} : Co_keeps_d δ Q G H E Q G H E :=
   ⟨fun _ _ _ => Iff.rfl,fun _ _ _ _ => Iff.rfl,fun _ _ _ => Iff.rfl,fun _ _ _ => Iff.rfl⟩
 
-theorem Co_keeps_d.trans_l {δ a Q G H E q g h e q' g' h' e' : M.Domain}
+theoremₛ Co_keeps_d.trans_l {δ a Q G H E q g h e q' g' h' e'}
     (sub : M.MemberSubset δ a) (first : Co_keeps_d δ Q G H E q g h e)
     (last : Co_keeps_d a q g h e q' g' h' e') : Co_keeps_d δ Q G H E q' g' h' e' :=
   ⟨fun i hi b => (last.1 i (sub i hi) b).trans (first.1 i hi b),
@@ -33,7 +33,7 @@ theorem Co_keeps_d.trans_l {δ a Q G H E q g h e q' g' h' e' : M.Domain}
     fun i hi u => (last.2.2.1 i (sub i hi) u).trans (first.2.2.1 i hi u),
     fun i hi u => (last.2.2.2 i (sub i hi) u).trans (first.2.2.2 i hi u)⟩
 
-theorem co_successor_prefix_l {δ i a : M.Domain} (E : Extensional M)
+theoremₛ co_successor_prefix_l {δ i a} (E : Extensional M)
     (oδ : M.IsOrdinal δ) (iδ : M.mem i δ) (sa : M.SuccessorOf a i) :
     M.MemberSubset a δ := fun j ja => ((sa j).mp ja).elim (oδ.transitive i iδ j) (fun eq =>
       (E.eq_of_same_members j i eq).symm ▸ iδ)
@@ -45,19 +45,16 @@ private set_predicate Co_column_d / co_column_m[a] (C x) in M :=
 end
 
 /-- 对实际值域取四表的并。极限检验和调度判据在其原目标的前缀中兑现。 -/
-theorem co_sequence_union_l {ω Ω z c₀ κ₀ J₀ S F δ : M.Domain}
-    (lim : M.IsLimitOrdinal δ) (seq : Co_sequence_d Z ω Ω z c₀ κ₀ J₀ S F δ) :
+theoremₛ co_sequence_union_l ..
+    (lim : M.IsLimitOrdinal δ) (seq) :
     ∃ T Q G H E, Co_history_d Z ω Ω z c₀ κ₀ J₀ S δ T Q G H E ∧
       ∀ i r (v : Fin 6 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r →
         Co_keeps_d (v 0) (v 2) (v 3) (v 4) (v 5) Q G H E := by
-  obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I seq.indexed.2.1 seq.indexed.2.2
+  obtainₛ C, range := ⟪ranₛ(F)⟫ via seq.indexed.2
   obtain_dep ⟨B,bt,BC,_⟩ := ZF.tc_exists_l I Z C
   have collect (a : Fin 4) : ∃ U, ∀ x, M.mem x U ↔ Co_column_d a C x := by
-    let φ : UnarySchema 1 := {code := closedₛ co_column_m a (.bound 1) .newest}
-    let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-    obtain_dep ⟨U,us⟩ := ZF.separation_exists_d Z φ ρ B
-    have sat x : φ.denote ρ x ↔ Co_column_d a C x := readₛ co_column_sat_l a (hE := Z.1) ..
-    refine ⟨U,fun x => (us x).trans ((and_congr_right fun _ => sat x).trans ⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
+    obtainₛ U, us := ⟪x ∈ B | Co_column_d[a] (C, x)⟫
+    refine ⟨U,fun x => (us x).trans (⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     obtain_dep ⟨v,r,hr,code,hx⟩ := q
     balance [bt, Rt_tuple_d.members_l]
   obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect

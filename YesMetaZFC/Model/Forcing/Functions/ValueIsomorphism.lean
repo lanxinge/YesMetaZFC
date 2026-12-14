@@ -5,7 +5,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
 import YesMetaZFC.Model.Forcing.Names.CheckPools
 import YesMetaZFC.Model.Forcing.Embedding.Rank
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际函数名称的原公式证书
 
@@ -21,7 +21,7 @@ variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
 set_predicate Fn_body_formula_d / fn_body_m (x0 x1 x2) bound in M using I satisfies fn_body_formula_l :=
   ⟪Formula.satisfies_isFunctionFromTo_iff(x0, x1, x2)⟫
 
-@[simp] theorem fn_body_closed_l : fn_body_m.FreeClosed := by
+@[simp] theoremₛ fn_body_closed_l : fn_body_m.FreeClosed := by
   unfold fn_body_m
   balance [Formula.isFunctionFromTo_freeClosed, Eq.refl]
 
@@ -29,7 +29,7 @@ noncomputable def fn_env_l {M : SetTheory.Structure.{u}} (t w f : M.Domain) : En
   ((⟨fun _ => w, fun _ => w⟩ : Env M 1).push t).push f
 
 /-- 函数环境的三个槽位均由实际名称填充。 -/
-theorem fn_env_names_l {M : SetTheory.Structure.{u}} {B t w f : M.Domain}
+theoremₛ fn_env_names_l {M : SetTheory.Structure.{u}} {B t w f : M.Domain}
     (ht : Name_d M B t) (hw : Name_d M B w) (hf : Name_d M B f) :
     ∀ v : Term 3, Name_d M B (v.eval (fn_env_l t w f)) := by
   intro v
@@ -46,12 +46,12 @@ set_predicate Fn_name_check_d / fn_name_m (B R z b t w f) in M
   ⟪name_sat_l(B, t) ∧ name_sat_l(B, w) ∧ name_sat_l(B, f) ∧
     force_at_anchor_sat_l(rowₛ[f,t,w], B, R, z, b, w)⟫
 
-@[simp] theorem fn_name_closed_l {n} (B R z b t w f : Term n)
+@[simp] theoremₛ fn_name_closed_l {n} (B R z b t w f : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hb : b.freeSupport = []) (ht : t.freeSupport = []) (hw : w.freeSupport = []) (hf : f.freeSupport = []) :
     (fn_name_m B R z b t w f).FreeClosed := by balance [fn_name_m_freeClosed]
 
-theorem fn_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f : Term n) :
+theoremₛ fn_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f) :
     Formula.satisfies ρ (fn_name_m B R z b t w f) ↔
       Fn_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (t.eval ρ) (w.eval ρ) (f.eval ρ) := by
   simp only [fn_name_read_l M hE, Fn_name_check_d, Fn_name_d]
@@ -62,7 +62,7 @@ theorem fn_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _
 
 /-- 函数力迫证书在每个接受其条件的泛型中成为实际集合函数。 -/
-theorem fn_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
+theoremₛ fn_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) {U} (hU : Generic_d M B R z U)
     (h : Fn_name_d M B R z b t w f) (hb : U b)
     {T W F : (extension_l M hZF B R z U).Domain}
@@ -93,7 +93,7 @@ variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
 set_predicate Inj_body_formula_d / inj_body_m (x0 x1 x2) bound in M using I satisfies inj_body_formula_l :=
   ⟪Formula.satisfies_isInjectionFromTo_iff(x0, x1, x2)⟫
 
-@[simp] theorem inj_body_closed_l : inj_body_m.FreeClosed := by
+@[simp] theoremₛ inj_body_closed_l : inj_body_m.FreeClosed := by
   unfold inj_body_m
   balance [Formula.isInjectionFromTo_freeClosed, Eq.refl]
 
@@ -101,7 +101,7 @@ noncomputable def Inj_name_d (M : SetTheory.Structure.{u}) (B R z b t w f : M.Do
   Name_d M B t ∧ Name_d M B w ∧ Name_d M B f ∧ Forces_d M B R z inj_body_m (fn_env_l t w f) b
 
 /-- 单射证书直接提供相同条件上的函数证书。 -/
-theorem inj_name_function_l {M : SetTheory.Structure.{u}} {B R z b t w f}
+theoremₛ inj_name_function_l {M : SetTheory.Structure.{u}} {B R z b t w f}
     (h : Inj_name_d M B R z b t w f) : Fn_name_d M B R z b t w f :=
   ⟨h.1, h.2.1, h.2.2.1, ((forces_conj_l _ _ _ _).mp h.2.2.2).1⟩
 
@@ -111,12 +111,12 @@ set_predicate Inj_name_check_d / inj_name_m (B R z b t w f) in M
   ⟪name_sat_l(B, t) ∧ name_sat_l(B, w) ∧ name_sat_l(B, f) ∧
     force_at_anchor_sat_l(rowₛ[f,t,w], B, R, z, b, w)⟫
 
-@[simp] theorem inj_name_closed_l {n} (B R z b t w f : Term n)
+@[simp] theoremₛ inj_name_closed_l {n} (B R z b t w f : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hb : b.freeSupport = []) (ht : t.freeSupport = []) (hw : w.freeSupport = []) (hf : f.freeSupport = []) :
     (inj_name_m B R z b t w f).FreeClosed := by balance [inj_name_m_freeClosed]
 
-theorem inj_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f : Term n) :
+theoremₛ inj_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f) :
     Formula.satisfies ρ (inj_name_m B R z b t w f) ↔
       Inj_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (t.eval ρ) (w.eval ρ) (f.eval ρ) := by
   simp only [inj_name_read_l M hE, Inj_name_check_d, Inj_name_d]
@@ -127,9 +127,9 @@ theorem inj_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (�
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _
 
 /-- 单射力迫证书在每个接受其条件的泛型中成为实际集合单射。 -/
-theorem inj_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
+theoremₛ inj_name_val_l {M : SetTheory.Structure.{u}} {B R z b t w f}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) {U} (hU : Generic_d M B R z U)
-    (h : Inj_name_d M B R z b t w f) (hb : U b)
+    (h) (hb : U b)
     {T W F : (extension_l M hZF B R z U).Domain}
     (ht : Qval_d M B R z U t T) (hw : Qval_d M B R z U w W) (hf : Qval_d M B R z U f F) :
     (extension_l M hZF B R z U).IsSetInjectionFromTo
@@ -155,14 +155,14 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-private theorem push_l {n} {ρ : Env M n} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ))
+private theoremₛ push_l {n} {ρ} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ))
     {s} (hs : Name_d M B s) : ∀ t : Term (n+1), Name_d M B (t.eval (ρ.push s)) := by
   intro t
   cases t with
   | free i => exact hρ (.free i)
   | bound i => exact Fin.cases hs (fun i => hρ (.bound i)) i
 
-theorem force_entry_l (hE : Extensional M) {n} (ρ : Env M n) (p : M.Domain) (s t F : Term n) :
+theoremₛ force_entry_l (hE : Extensional M) {n} (ρ : Env M n) (p : M.Domain) (s t F : Term n) :
     Forces_d M B R z (entry_m s t F) ρ p ↔ Rel_force_d M B R z (F.eval ρ) p (s.eval ρ) (t.eval ρ) := by
   have h : rel_at_m s t F = entry_m s t F := by
     change (entry_m (.bound 1) .newest (.bound 2) : Formula 1 3).bind
@@ -182,7 +182,7 @@ set_predicate Nvalue_d[M] / nvalue_m (B R z b f p s i) in M :=
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem forced_transitive_l {A s t p} (hA : Name_d M B A) (hs : Name_d M B s) (ht : Name_d M B t)
+theoremₛ forced_transitive_l {A s t p} (hA : Name_d M B A) (hs) (ht : Name_d M B t)
     (hp : M.mem p B) (hz : p ≠ z)
     (h : Forces_d M B R z (Formula.isTransitive (.bound 0)) (⟨fun _ => A, fun _ => A⟩ : Env M 1) p)
     (hsA : Mem_force_d M B R z p s A) (hts : Mem_force_d M B R z p t s) : Mem_force_d M B R z p t A := by
@@ -197,9 +197,9 @@ theorem forced_transitive_l {A s t p} (hA : Name_d M B A) (hs : Name_d M B s) (h
     (forces_regular_l O hZF _ _ (push_l (push_l hρ hs) ht)) hp hz h₃ ((forces_mem_l hZF.1 _ _ _ p).mpr hts))
 
 /-- 被迫单射在同一条件上把相同值的两个名称判为相等。 -/
-theorem inj_name_eq_l {b T w f p s t v} (h : Inj_name_d M B R z b T w f)
+theoremₛ inj_name_eq_l {b T w f p s t v} (h : Inj_name_d M B R z b T w f)
     (hb : M.mem b B) (hp : Below_d M B R z p b)
-    (hs : Name_d M B s) (ht : Name_d M B t) (hv : Name_d M B v)
+    (hs ht) (hv : Name_d M B v)
     (hsv : Rel_force_d M B R z f p s v) (htv : Rel_force_d M B R z f p t v) : Eq_force_d M B R z p s t := by
   let ρ := fn_env_l T w f
   have hρ := fn_env_names_l h.1 h.2.1 h.2.2.1
@@ -214,10 +214,10 @@ theorem inj_name_eq_l {b T w f p s t v} (h : Inj_name_d M B R z b T w f)
   balance [Iff.mp _ h₂, code_eq_l, hZF.1]
 
 /-- 函数证书在同一正条件上把同一输入的两个输出判为相等。 -/
-theorem fn_name_eq_l {b T w f p s t v} (h : Fn_name_d M B R z b T w f)
-    (hb : M.mem b B) (hp : Below_d M B R z p b)
-    (hs : Name_d M B s) (ht : Name_d M B t) (hv : Name_d M B v)
-    (hst : Rel_force_d M B R z f p s t) (hsv : Rel_force_d M B R z f p s v) :
+theoremₛ fn_name_eq_l {b T w f p s t v} (h : Fn_name_d M B R z b T w f)
+    (hb) (hp : Below_d M B R z p b)
+    (hs ht hv)
+    (hst : Rel_force_d M B R z f p s t) (hsv) :
     Eq_force_d M B R z p t v := by
   let ρ := fn_env_l T w f
   have hρ := fn_env_names_l h.1 h.2.1 h.2.2.1
@@ -233,9 +233,9 @@ theorem fn_name_eq_l {b T w f p s t v} (h : Fn_name_d M B R z b T w f)
   balance [Iff.mp _ h₂, code_eq_l, hZF.1]
 
 /-- 给定条件下的名称成员，其函数值可在该条件以下决定为规范旧索引。 -/
-theorem fn_name_index_l {b c T w f μ p s} (h : Fn_name_d M B R z b T w f)
-    (hb : M.mem b B) (hc : M.mem c B) (hw : Check_d M c μ w) (hp : Below_d M B R z p b)
-    (hs : Name_d M B s) (hsT : Mem_force_d M B R z p s T) :
+theoremₛ fn_name_index_l {b c T w f μ p s} (h : Fn_name_d M B R z b T w f)
+    (hb) (hc : M.mem c B) (hw : Check_d M c μ w) (hp : Below_d M B R z p b)
+    (hs) (hsT : Mem_force_d M B R z p s T) :
     ∃ q i, Below_d M B R z q p ∧ M.mem i μ ∧ Nvalue_d M B R z c f q s i := by
   let ρ := fn_env_l T w f
   have hρ := fn_env_names_l h.1 h.2.1 h.2.2.1
@@ -266,9 +266,9 @@ theorem fn_name_index_l {b c T w f μ p s} (h : Fn_name_d M B R z b T w f)
   exact_pack ⟨r, i, below_trans_l O hp.1 hrq hqp, hi, a, hia, hfa⟩
 
 /-- 将规范目标的标签移到当前条件；只替换目标名称，不改变单射或定义域。 -/
-theorem inj_name_check_l {b c T μ w f} (h : Inj_name_d M B R z b T w f)
-    (hb : M.mem b B) (hz : b ≠ z) (hc : M.mem c B) (hbc : Entry_d M b c R)
-    (hw : Check_d M c μ w) : ∃ v, Check_d M b μ v ∧ Inj_name_d M B R z b T v f := by
+theoremₛ inj_name_check_l {b c T μ w f} (h : Inj_name_d M B R z b T w f)
+    (hb) (hz : b ≠ z) (hc) (hbc : Entry_d M b c R)
+    (hw) : ∃ v, Check_d M b μ v ∧ Inj_name_d M B R z b T v f := by
   obtain_dep ⟨v, hv, hvN, _⟩ := zf_check_l M hZF hb μ
   have hwv := check_force_bases_l O hZF hc hb hw hv hb hbc (O.refl b hb)
   have hρ := fn_env_names_l h.1 h.2.1 h.2.2.1
@@ -312,7 +312,7 @@ variable (hN : N.Models ZF) {B R z : N.Domain} (O : Cond_order_d N B R z)
 local_alias "E" => extension_l N hN B R z G
 include O generic
 
-theorem nentry_truth_l {b τ : N.Domain} (hb : G b) {y : (E).Domain} (value : Qval_d N B R z G τ y)
+theoremₛ nentry_truth_l {b τ : N.Domain} (hb : G b) {y : (E).Domain} (value : Qval_d N B R z G τ y)
     (j : N.Domain → (E).Domain) (checks : ∀ a t, Check_d N b a t → Qval_d N B R z G t (j a)) (a c : N.Domain) :
     (∃ p, G p ∧ Nentry_d B R z b τ a c p) ↔ Entry_d E (j a) (j c) y := by
   constructor
@@ -325,9 +325,8 @@ theorem nentry_truth_l {b τ : N.Domain} (hb : G b) {y : (E).Domain} (value : Qv
     exact_pack ⟨p,hp,s,t,cs,ct,force⟩
 
 /-- 固定原名字及任意已接受基准，真值定理给出该名字的函数性条件。 -/
-theorem fn_name_of_value_l {D A b τ : N.Domain} (hb : G b)
-    (j : N.Domain → (E).Domain) (ground : ∀ a, Gval_d N B R z G a (j a))
-    {y : (E).Domain} (value : Qval_d N B R z G τ y) (fn : Fn0_d (j D) (j A) y) :
+theoremₛ fn_name_of_value_l {D A b τ} (hb j) (ground : ∀ a, Gval_d N B R z G a (j a))
+    {y} (value) (fn : Fn0_d (j D) (j A) y) :
     ∃ p t w, G p ∧ Check_d N b D t ∧ Check_d N b A w ∧ Fn_name_d N B R z p t w τ := by
   have hE := preserves_zf_l O hN generic
   obtain_dep ⟨j₀,checks,_,_⟩ := check_map_l O hN generic hb
@@ -347,9 +346,9 @@ theorem fn_name_of_value_l {D A b τ : N.Domain} (hb : G b)
   exact_pack ⟨p,t,w,hp,ct,cw,qval_name_l (checks D t ct),qval_name_l (checks A w cw),qval_name_l value,force⟩
 
 /-- 任意已有的函数解释都实际产生原模型名字；不用指定名字覆盖库。 -/
-theorem fn_code_of_value_l (k : N.Domain → M.Domain) {D A : N.Domain} {x : M.Domain}
-    (j : N.Domain → (E).Domain) (ground : ∀ a, Gval_d N B R z G a (j a))
-    {y : (E).Domain} (fn : Fn0_d (j D) (j A) y) (read : Fn_read_d k j y x) :
+theoremₛ fn_code_of_value_l (k : N.Domain → M.Domain) .. {x}
+    (j ground)
+    {y} (fn) (read : Fn_read_d k j y x) :
     Fn_code_d k B R z D A G x := by
   obtain_dep ⟨b,hb⟩ := generic.inhabited
   obtain_dep ⟨τ,_,value⟩ := value_name_l y
@@ -363,7 +362,7 @@ theorem fn_code_of_value_l (k : N.Domain → M.Domain) {D A : N.Domain} {x : M.D
     and_congr_right fun _ => (nentry_truth_l hN O generic hb value j checks a b).symm)
 
 /-- 名字证书在原泛型扩张中恢复实际函数及完整背景图解释。 -/
-theorem Fn_code_d.value_l (k : N.Domain → M.Domain) {D A : N.Domain} {x : M.Domain}
+theoremₛ Fn_code_d.value_l (k) {D A} {x}
     (code : Fn_code_d k B R z D A G x) :
     ∃ j : N.Domain → (E).Domain, Function.Injective j ∧
       (∀ a, Gval_d N B R z G a (j a)) ∧ ∃ y, Fn0_d (j D) (j A) y ∧ Fn_read_d k j y x := by
@@ -402,8 +401,8 @@ noncomputable def Rn_d (B R b ω r : M.Domain) : Prop := ∃ D t W, Rn_data_d I 
 variable (hZF : M.Models ZF)
 local_alias "J" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem rn_exists_l {B R b ω : M.Domain} (hb : M.mem b B) : ∃ r, Rn_d J B R b ω r := by
-  obtain_dep ⟨D,product⟩ := ZF.exists_cartesianProduct hZF J ω ω
+theoremₛ rn_exists_l {B R b ω} (hb : M.mem b B) : ∃ r, Rn_d J B R b ω r := by
+  obtainₛ D, product := ⟪ω × ω⟫ using J
   obtain_dep ⟨t,check,_,_⟩ := zf_check_l M hZF hb ω
   obtain_dep ⟨W,pool⟩ := ck_pool_exists_l hZF hb D
   let ρ : Env M 3 := ⟨fun i => [B,R,t].get i,fun _ => t⟩
@@ -413,8 +412,8 @@ theorem rn_exists_l {B R b ω : M.Domain} (hb : M.mem b B) : ∃ r, Rn_d J B R b
   exact_pack ⟨r,D,t,W,product,check,pool,nr,fun s p => (entries s p).trans
     (and_congr_right fun _ => and_congr_right fun _ => readₛ fn_name_sat_l hZF.1 ((ρ.push s).push p) ..)⟩
 
-theorem Rn_data_d.value_l {B R b ω D t W r : M.Domain} (h : Rn_data_d J B R b ω D t W r)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G) (hb : G b) :
+theoremₛ Rn_data_d.value_l {B R b ω D t W r} (h : Rn_data_d J B R b ω D t W r)
+    (O : Cond_order_d M B R B) {G} (g : Generic_d M B R B G) (hb : G b) :
     let E := extension_l M hZF B R B G
     ∃ j : M.Domain → E.Domain, (∀ a, Gval_d M B R B G a (j a)) ∧
       ∃ Z, Qval_d M B R B G r Z ∧ ∀ x, E.mem x Z ↔ Fn0_d (j ω) (j ω) x := by
@@ -465,7 +464,7 @@ set_predicate Rn_data_check_d / rn_data_m (B R b ω D t W r) in M using I satisf
   ⟪Formula.satisfies_isCartesianProduct_iff(D, ω, ω) ∧ check_sat_l(b, ω, t) ∧ ck_pool_sat_l(B, b, D, W) ∧
     name_sat_l(B, r) ∧ ∀ s p, entry_sat_l(s, p, r) ↔ s ∈ W ∧ p ∈ B ∧ fn_name_sat_l(B, R, B, p, t, t, s)⟫
 
-theorem rn_data_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R b ω D t W r : Term n) :
+theoremₛ rn_data_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R b ω D t W r : Term n) :
     Formula.satisfies ρ (rn_data_m B R b ω D t W r) ↔
       Rn_data_d I (B.eval ρ) (R.eval ρ) (b.eval ρ) (ω.eval ρ) (D.eval ρ) (t.eval ρ) (W.eval ρ) (r.eval ρ) :=
   (rn_data_read_l I hE ρ B R b ω D t W r).trans
@@ -474,7 +473,7 @@ theorem rn_data_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R b ω D t W r 
 set_predicate existing Rn_d / rn_m (B R b ω r) in M using I :=
   ⟪∃ D t W, rn_data_sat_l(B, R, b, ω, D, t, W, r)⟫
 
-theorem Rn_d.unique_l (hZF : M.Models ZF) {B R b ω r s : M.Domain}
+theoremₛ Rn_d.unique_l (hZF : M.Models ZF) {B R b ω r s}
     (h : Rn_d I B R b ω r) (k : Rn_d I B R b ω s) : r = s := by
   obtain_dep ⟨D,t,W,h⟩ := h
   obtain_dep ⟨D',t',W',k⟩ := k
@@ -507,15 +506,15 @@ noncomputable def Fn_value_d (hN : N.Models ZF) (k : N.Domain → M.Domain) (B R
   ∃ j : N.Domain → E.Domain, ∃ y : E.Domain, Qval_d N B R z G τ y ∧
     (∀ a, Gval_d N B R z G a (j a)) ∧ Fn0_d (j ω) (j ω) y ∧ Fn_read_d k j y x
 
-theorem Fn_value_d.code_l (hN : N.Models ZF) {k : N.Domain → M.Domain} {B R z ω τ : N.Domain} {G : N.Domain → Prop} {x : M.Domain}
+theoremₛ Fn_value_d.code_l (hN : N.Models ZF) {k : N.Domain → M.Domain} {B R z ω τ : N.Domain} {G : N.Domain → Prop} {x : M.Domain}
     (O : Cond_order_d N B R z) (generic : Generic_d N B R z G) (h : Fn_value_d hN k B R z ω τ G x) :
     Fn_code_d k B R z ω ω G x := by
   obtain_dep ⟨j,y,_,ground,fn,read⟩ := h
   balance [fn_code_of_value_l]
 
-theorem Fn_value_d.entry_l (hN : N.Models ZF) {k : N.Domain → M.Domain} {B R z ω τ b : N.Domain} {G : N.Domain → Prop} {x : M.Domain}
-    (O : Cond_order_d N B R z) (generic : Generic_d N B R z G) (ki : Function.Injective k)
-    (h : Fn_value_d hN k B R z ω τ G x) (hb : G b) (a c : N.Domain) :
+theoremₛ Fn_value_d.entry_l (hN) .. {B R z ω τ b} {G} {x}
+    (O generic) (ki : Function.Injective k)
+    (h) (hb : G b) (a c : N.Domain) :
     Entry_d M (k a) (k c) x ↔ ∃ p, G p ∧ Nentry_d B R z b τ a c p := by
   obtain_dep ⟨j,y,value,ground,_,read⟩ := h
   have checks a t (check : Check_d N b a t) : Qval_d N B R z G t (j a) := by
@@ -536,7 +535,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}} {V : Structure.{w}}
 
-theorem Fn_value_d.elementary_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Fn_value_d.elementary_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (elem : Pe_d e)
     {B R z ω τ : M.Domain}
     (cover : ∀ a, N.mem a (e ω) → ∃ b, M.mem b ω ∧ e b = a)
@@ -597,7 +596,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}} {V : Structure.{w}}
 
-theorem Fn_value_d.iso_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Fn_value_d.iso_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (onto : Function.Surjective e)
     (mem : ∀ a b, M.mem a b ↔ N.mem (e a) (e b))
     {B R z ω τ : M.Domain} (O : Cond_order_d M B R z)

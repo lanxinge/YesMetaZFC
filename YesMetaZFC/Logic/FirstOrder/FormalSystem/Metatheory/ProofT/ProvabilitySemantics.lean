@@ -9,7 +9,7 @@ open _root_.YesMetaZFC.Automation.NaturalRosserSemantics
 set_option autoImplicit false
 universe x
 
-theorem provability_satisfies {𝒩 : Structure.{0,0,0,x} signature}
+theoremₛ provability_satisfies {𝒩 : Structure.{0,0,0,x} signature}
     (G : Delta0ProofGraph) {bound free : SetContext}
     (env : Env 𝒩 bound free) (conclusion : SetTerm bound free) :
     (G.provability conclusion).satisfies env ↔

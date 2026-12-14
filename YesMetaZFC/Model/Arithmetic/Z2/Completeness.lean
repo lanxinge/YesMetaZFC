@@ -17,8 +17,8 @@ noncomputable def coding_m : SymbolCoding signature_m where
   function := Arithmetic.Completeness.function_coding_m
   relation := ⟨fun _ => 0, by intro r s _; cases r; cases s; rfl⟩
 
-theorem derives_m {T : Theory signature_m} {Δ : SortContext signature_m}
-    {Γ : Context signature_m Δ} {φ : OpenFormula signature_m Δ}
+theoremₛ derives_m {T} {Δ}
+    {Γ} {φ}
     (h : ∀ (ℳ : Structure.{0, 0, 0, 0} signature_m), Theory.Models ℳ T →
       ∀ η : Env ℳ [] Δ, φ.satisfies η) : Derives T Γ φ :=
   Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)

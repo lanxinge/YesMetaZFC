@@ -11,10 +11,10 @@ universe u v
 variable {M : Structure.{u}} {L : Structure.{v}}
 
 /-- 编码里的无界交是有界公式，传递包含保持整份原编码。 -/
-theorem co_code_real_image_l (k : L.Models KP) (l : M.Models KP)
+theoremₛ co_code_real_image_l (k : L.Models KP) (l : M.Models KP)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a v, M.mem v (e a) ↔ ∃ b, L.mem b a ∧ e b = v)
-    {ω B G y : L.Domain} (h : Co_code_real_d ω B G y) : Co_code_real_d (e ω) (e B) (e G) (e y) := by
+    {ω B G y} (h : Co_code_real_d ω B G y) : Co_code_real_d (e ω) (e B) (e G) (e y) := by
   refine ⟨?_,?_⟩
   · intro m my
     obtain ⟨a,ay,rfl⟩ := (ef y m).mp my
@@ -33,7 +33,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实数自身被实际箭头固定。原编码公式把它与源集合和源规范族的同一份末图相连。 -/
-theorem co_code_real_end_l {ω c d X Y R S j B G b g : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_code_real_end_l {ω c d X Y R S j B G b g} (hw : M.IsOmega ω)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (map : Smap_d I ω c d X Y j)
     (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (wX : M.mem ω X)
@@ -69,7 +69,7 @@ theorem co_code_real_end_l {ω c d X Y R S j B G b g : M.Domain} (hw : M.IsOmega
   balance [co_code_real_image_l l, ZF.modelsKP, smem_full_l]
 
 /-- U3 的末端读值。对同一实数和同一末端规范族，两个实际集合像在任一有效指标上的取值相同。 -/
-theorem co_code_real_compare_l {ω B C G y i z : M.Domain}
+theoremₛ co_code_real_compare_l {ω B C G y i z}
     (b : Co_code_real_d ω B G y) (c : Co_code_real_d ω C G y)
     (row : Rd_entry_d i z G) : M.mem i B ↔ M.mem i C :=
   (b.2 i z row).trans (c.2 i z row).symm
@@ -88,15 +88,15 @@ local_alias "I" => kp_pair_l k
 
 /-- 在同一真实源行上比较两条后继。已知后尾固定当前临界点时，
     从共同的原规范族末图逐个读取任意源子集，得到整份实际滤子相等。 -/
-theorem co_history_filter_agree_l
-    {ω c X R κ J P H₀ H₁ c₀ X₀ R₀ c₁ X₁ R₁ j₀ j₁ d₀ Y₀ S₀ d₁ Y₁ S₁ t₀ t₁ l₀ l₁ F : M.Domain}
+theoremₛ co_history_filter_agree_l
+    {ω c X R κ J P H₀ H₁ c₀ X₀ R₀ c₁ X₁ R₁ j₀ j₁ d₀ Y₀ S₀ d₁ Y₁ S₁ t₀ t₁ l₀ l₁ F}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (src : Co_row_d Z ω c X R κ J P)
     (wX : M.mem ω X) (sep : Sep_schema_d (smdl_structure_l I (R := R) src.model.1.2.1))
     (nw : (smdl_structure_l I (R := R) src.model.1.2.1).IsOmega ⟨ω,wX⟩)
     (height : (smdl_structure_l I (R := R) src.model.1.2.1).IsHartogsNumber (kp_pair_l src.kp)
       ⟨κ,src.kappa_mem⟩ ⟨ω,wX⟩)
     (ma : Co_ma_le_d (kp_pair_l src.kp) ⟨ω,wX⟩ ⟨κ,src.kappa_mem⟩)
-    {a x G : (smdl_structure_l I (R := R) src.model.1.2.1).Domain}
+    {a x G}
     (aκ : (smdl_structure_l I (R := R) src.model.1.2.1).MemberSubset a ⟨κ,src.kappa_mem⟩)
     (xw : (smdl_structure_l I (R := R) src.model.1.2.1).MemberSubset x ⟨ω,wX⟩)
     (norm : Co_ad_norm_d (M := smdl_structure_l I (R := R) src.model.1.2.1) ⟨ω,wX⟩ ⟨κ,src.kappa_mem⟩ a x G)

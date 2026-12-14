@@ -94,11 +94,11 @@ noncomputable def proof_code_component_bound {bound free : SetContext}
   component ∈ₘ Sₘ(proofCode)
 
 /-- 总证明码的两个内在坐标由规范反配对值唯一决定。 -/
-theorem components_unique
-    {T : SetTheory}
+theoremₛ components_unique
+    {T}
     (C : ProofT.CertificateCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (number : Nat)
     (formulaCode certificateCode : SetTerm [] free)
     (hFormulaBound :
@@ -271,7 +271,7 @@ noncomputable def line_condition_with_logical
           sequence certificates index))
 
 /-- 逐行条件与任意类型化替换交换，避免下游重复展开四个证书分支。 -/
-@[simp] theorem line_condition_with_logical_substituteMapped
+@[simp] theoremₛ line_condition_with_logical_substituteMapped
     (verifier : ObjectVerifier)
     (logicalCondition : LogicalCondition)
     {sourceBound sourceFree targetBound targetFree : SetContext}
@@ -350,16 +350,12 @@ noncomputable def code_condition_body
           godel_pairₘ(formulaCode, certificateCode)) ∧ₘ
         proof_sequence_terminal_condition sequence conclusion))
 
-theorem code_condition_body_substituteMapped
-    (verifier : ObjectVerifier)
-    (logicalCondition : LogicalCondition)
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+theoremₛ code_condition_body_substituteMapped
+    (verifier logicalCondition)
+    ..
     (proofCode conclusion sequence certificates formulaCode certificateCode :
       SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (code_condition_body verifier proofCode conclusion sequence certificates
           formulaCode certificateCode logicalCondition) =
@@ -471,10 +467,9 @@ noncomputable def code_condition
     (code_condition_template_body verifier logicalCondition)
 
 /-- 总码模板应用后直接恢复四层依赖有界闭包。 -/
-@[simp] theorem code_condition_apply
-    (verifier : ObjectVerifier)
-    (logicalCondition : LogicalCondition)
-    {bound free : SetContext}
+@[simp] theoremₛ code_condition_apply
+    (verifier logicalCondition)
+    {bound free}
     (proofCode conclusion : SetTerm bound free) :
     code_condition verifier logicalCondition proofCode conclusion =
       let proofCodeOne : SetTerm (SetSort.set :: bound) free :=
@@ -541,12 +536,11 @@ noncomputable def code_condition
 `BoundedWitnessAssignment` 中按依赖顺序检查，调用方只需提供最终矩阵的
 八个原子/复合条件，不再暴露 binder 对齐或 freshness 参数。
 -/
-theorem code_condition_intro
+theoremₛ code_condition_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (verifier : ObjectVerifier)
-    (logicalCondition : LogicalCondition)
+    (verifier logicalCondition)
     (proofCode conclusion sequence certificates formulaCode certificateCode :
       SetOpenTerm free)
     (hSequence : Γ ⊢ₘ[T]
@@ -723,14 +717,11 @@ noncomputable def line_condition
     verifier.as_object sequence certificates index verifier.logical_condition
 
 /-- checked 逐行条件直接继承四分支条件的替换同态。 -/
-@[simp] theorem line_condition_substituteMapped
+@[simp] theoremₛ line_condition_substituteMapped
     (verifier : CheckedVerifier)
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+    ..
     (sequence certificates index : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (verifier.line_condition sequence certificates index) =
       verifier.line_condition
@@ -756,28 +747,17 @@ noncomputable def code_condition
     verifier.as_object verifier.logical_condition
 
 /-- 由序列、分量界和终止条件构造 checked verifier 的总证明码条件。 -/
-theorem code_condition_intro
+theoremₛ code_condition_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (verifier : CheckedVerifier)
+    (verifier)
     (proofCode conclusion sequence certificates formulaCode certificateCode :
       SetOpenTerm free)
     (hSequence : Γ ⊢ₘ[T]
       verifier.sequence_condition sequence certificates)
-    (hProofSequence : Γ ⊢ₘ[T]
-      object_sequence_code_condition syntax_formula_code_set_term
-        sequence formulaCode)
-    (hCertificateSequence : Γ ⊢ₘ[T]
-      object_sequence_code_condition ωₘ certificates certificateCode)
-    (hFormulaBound : Γ ⊢ₘ[T]
-      proof_code_component_bound proofCode formulaCode)
-    (hCertificateBound : Γ ⊢ₘ[T]
-      proof_code_component_bound proofCode certificateCode)
-    (hPair : Γ ⊢ₘ[T]
-      proofCode ≐ₘ godel_pairₘ(formulaCode, certificateCode))
-    (hTerminal : Γ ⊢ₘ[T]
-      proof_sequence_terminal_condition sequence conclusion) :
+    (hProofSequence hCertificateSequence hFormulaBound hCertificateBound)
+    (hPair hTerminal) :
     Γ ⊢ₘ[T] verifier.code_condition proofCode conclusion := by
   balance [StructuredCertificateCondition.code_condition_intro]
 

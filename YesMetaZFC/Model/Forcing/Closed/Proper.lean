@@ -18,7 +18,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include O
 
 /-- 任意内部可数闭偏序具有实际 club 主条件 properness。 -/
-theorem closed_proper_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) : Proper_d I ω B R z := by
+theoremₛ closed_proper_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) : Proper_d I ω B R z := by
   intro X hBX
   obtain_dep ⟨C₀, hC₀, _⟩ := ZFC.cc_all_l I hZFC hω X
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z

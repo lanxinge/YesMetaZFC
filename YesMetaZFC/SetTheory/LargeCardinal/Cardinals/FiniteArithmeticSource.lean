@@ -17,7 +17,7 @@ local_alias "N" => rt_model_l C nc
 local_alias "J" => rt_pair_l fs.transitive nc (And.left hZF) fs.pair
 include hw
 
-theorem fs_add_step_l (a f x n : (N).Domain) (hn : M.mem n.val ω) (seq : M.IsSequenceOfLength I f.val n.val) :
+theoremₛ fs_add_step_l (a f x n : (N).Domain) (hn : M.mem n.val ω) (seq : M.IsSequenceOfLength I f.val n.val) :
     (N).IsOrdinalAdditionStep J a f x ↔ M.IsOrdinalAdditionStep I a.val f.val x.val := by
   have sq := rt_sequence_l (ZF.modelsKP hZF) fs.transitive nc fs.pair
   have ent := rt_entry_l fs.transitive nc hZF.1
@@ -58,7 +58,7 @@ theorem fs_add_step_l (a f x n : (N).Domain) (hn : M.mem n.val ω) (seq : M.IsSe
     let b' : (N).Domain := ⟨b,fs.transitive _ x.property b hx.predecessor_mem⟩
     exact ⟨b',(last b').mpr hb,(rt_successor_l fs.transitive nc hZF.1 x b').mpr hx⟩
 
-theorem fs_add_recursion_l (a f b : (N).Domain) (hb : M.mem b.val ω) :
+theoremₛ fs_add_recursion_l (a f b : (N).Domain) (hb : M.mem b.val ω) :
     (N).IsRecursiveSequence J ((N).IsOrdinalAdditionStep J a) f b ↔
       M.IsRecursiveSequence I (M.IsOrdinalAdditionStep I a.val) f.val b.val := by
   have sq := rt_sequence_l (ZF.modelsKP hZF) fs.transitive nc fs.pair
@@ -84,7 +84,7 @@ theorem fs_add_recursion_l (a f b : (N).Domain) (hb : M.mem b.val ω) :
     let g' : (N).Domain := ⟨g,fs.functions i.val C g hiω (fun _ h => h) (fn0_of_function_l (ZF.modelsKP hZF) gf)⟩
     exact ⟨g',(cut ..).mpr hg,(fs_add_step_l hZF hw fs nc a g' x i hiω ⟨seq.1.mem hi,gf.1,gf.2.1⟩).mpr hx⟩
 
-theorem fs_add_l (a b x : (N).Domain) (ha : M.mem a.val ω) (hb : M.mem b.val ω) :
+theoremₛ fs_add_l (a b x) (ha : M.mem a.val ω) (hb) :
     (N).IsOrdinalAddition J x a b ↔ M.IsOrdinalAddition I x.val a.val b.val := by
   constructor
   · rintro ⟨f,hf,hx⟩
@@ -99,7 +99,7 @@ theorem fs_add_l (a b x : (N).Domain) (ha : M.mem a.val ω) (hb : M.mem b.val ω
     let f' : (N).Domain := ⟨f,fs.functions b.val ω f hb (fs.transitive ω fs.omega_mem) (fn0_of_function_l (ZF.modelsKP hZF) ff)⟩
     exact ⟨f',by balance [Iff.mpr, fs_add_recursion_l] ,by balance [Iff.mpr, fs_add_step_l, hf.1]⟩
 
-theorem fs_even_l (w n : (N).Domain) (hw' : w.val = ω) :
+theoremₛ fs_even_l (w n : (N).Domain) (hw' : w.val = ω) :
     Gm_even_d J w n ↔ Gm_even_d I ω n.val := by
   constructor
   · rintro ⟨k,hk,sum⟩

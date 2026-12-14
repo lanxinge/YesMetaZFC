@@ -23,8 +23,8 @@ private set_predicate Ja_agree_stage_d / ja_agree_stage_m (A B f g a) in M using
     Ja_value_d(B,a,U) ∧ ja_step_sat_l(B,U,W) ∧ ∀ x ∈ W, Ja_agree_at_d(f,g,x)⟫
 
 /-- 一致性由微起层及其成员扩展到下一微层及其成员。 -/
-private theorem ja_agree_micro_l (k : M.Models KP)
-    {X A c R Y B d S C P e T f g U V : M.Domain}
+private theoremₛ ja_agree_micro_l (k : M.Models KP)
+    {X A c R Y B d S C P e T f g U V}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (sc : Spred_d (kp_pair_l k) e C P T)
     (hf : Spred_s0map_d (kp_pair_l k) c R e T f sx.1 sc.1)
@@ -80,8 +80,8 @@ private theorem ja_agree_micro_l (k : M.Models KP)
       exact ra_cut_unique_l k.1 hw hy ▸ xw
 
 /-- 在公共目标中对较低层的序数一致的有界初等图，在该层的全部集合上也一致。 -/
-theorem Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
-    {ω X A a c R Y B b d S C P e T f g : M.Domain}
+theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
+    {ω X A a c R Y B b d S C P e T f g}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (ob : M.IsOrdinal b)
     (hX : Ja_value_d A a X) (hY : Ja_value_d B b Y)
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R)
@@ -89,7 +89,7 @@ theorem Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
     (sc : Spred_d (kp_pair_l (ZF.modelsKP Z)) e C P T)
     (hf : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R e T f sx.1 sc.1)
     (hg : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) d S e T g sy.1 sc.1)
-    (tc : M.TransitiveSet C)
+    (tc)
     (ord : ∀ x y, M.IsOrdinal x → Rd_entry_d x y f → Rd_entry_d x y g) :
     Ja_value_d B a X ∧ (∀ x y, Rd_entry_d x y f → Rd_entry_d x y g) ∧
       ∀ x, M.mem x X → (M.mem x A ↔ M.mem x B) := by

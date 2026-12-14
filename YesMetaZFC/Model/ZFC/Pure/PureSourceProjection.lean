@@ -13,13 +13,13 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem values_natural
+theoremₛ values_natural
     {fields : List (𝒩.Carrier .set)} (hFields : ∀ value ∈ fields, mem 𝒩 value (w 𝒩))
     (i : Fin fields.length) : mem 𝒩 fields[i] (w 𝒩) :=
   hFields _ (List.getElem_mem _)
 
-theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (fields : List (𝒩.Carrier .set)) (hFields : ∀ value ∈ fields, mem 𝒩 value (w 𝒩))
+theoremₛ get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (fields : List (𝒩.Carrier .set)) (hFields)
     (index : Nat) (hIndex : index < fields.length) :
     Witness (ObjectHorn.step ObjectProjection.rules)
       (node 𝒩 1 [fieldsCode 𝒩 fields, numeral 𝒩 index, fields[index]]) := by
@@ -71,9 +71,8 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         exprValue, List.getElem_cons_zero, List.getElem_cons_succ, fieldsCode] using! h
 
 /-- 任意自然数字段列表的合法位置都有实际投影轨迹。 -/
-theorem field_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
-    (fields : List (𝒩.Carrier .set)) (hFields : ∀ value ∈ fields, mem 𝒩 value (w 𝒩))
-    (index : Nat) (hIndex : index < fields.length) :
+theoremₛ field_node (h𝒩) (tag : Nat)
+    (fields hFields index hIndex) :
     Witness (ObjectHorn.step ObjectProjection.rules)
       (node 𝒩 2 [node 𝒩 tag fields, numeral 𝒩 index, fields[index]]) := by
   have h := rule_intro h𝒩 ObjectProjection.rules ObjectProjection.fieldPositive

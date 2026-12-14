@@ -9,8 +9,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 对序数目标上的有界检验取最小成功指标，得到工作模型内的实际图。 -/
-theorem cl_least_ordinal_l (K : M.Models KP) {n : Nat} (φ : Delta0BinarySchema n) (ρ : Env M n)
-    {X κ : M.Domain} (ord : M.IsOrdinal κ)
+theoremₛ cl_least_ordinal_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
+    {X κ} (ord : M.IsOrdinal κ)
     (total : ∀ x, M.mem x X → ∃ y, M.mem y κ ∧ φ.toBinarySchema.denote ρ x y) :
     ∃ F, Fn0_d X κ F ∧ ∀ x y, Rd_entry_d x y F → φ.toBinarySchema.denote ρ x y := by
   let ψ : Delta0BinarySchema (n + 1) := {
@@ -52,11 +52,11 @@ theorem cl_least_ordinal_l (K : M.Models KP) {n : Nat} (φ : Delta0BinarySchema 
 private set_predicate Cl_prefix_bound_d / cl_prefix_bound_m (κ F γ δ) in M using (Extensional M) :=
   ⟪γ ∈ δ ∧ ∀ x ∈ γ, ∀ y ∈ κ, rd_entry0_sat_l(x,y,F) → y ∈ δ⟫
 
-private theorem cl_prefix_bound_delta_l {n} (κ F γ δ : Term n) :
+private theoremₛ cl_prefix_bound_delta_l {n} (κ F γ δ : Term n) :
     (cl_prefix_bound_m κ F γ δ).IsDelta0 :=
   .conj (.mem ..) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..))))
 
-private theorem cl_advance_l (K : M.Models KP) {κ F : M.Domain} (lim : M.IsLimitOrdinal κ)
+private theoremₛ cl_advance_l (K) {κ F} (lim : M.IsLimitOrdinal κ)
     (fn : Fn0_d κ κ F)
     (bounded : ∀ {α f}, M.mem α κ → Fn0_d α κ f →
       ∃ β, M.mem β κ ∧ ∀ i y, Rd_entry_d i y f → M.mem y β) :
@@ -92,26 +92,16 @@ private theorem cl_advance_l (K : M.Models KP) {κ F : M.Domain} (lim : M.IsLimi
   exact ⟨h.1,fun x y xγ xy => h.2 x xγ y (fn.bound_l xy).2 xy⟩
 
 /-- 只用工作模型内的可数序数值有界性，构造函数的非零极限闭点集。 -/
-theorem cl_function_club_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {ω κ F : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ) (lim : M.IsLimitOrdinal κ)
-    (bounded : ∀ {α f}, M.mem α κ → Fn0_d α κ f →
-      ∃ β, M.mem β κ ∧ ∀ i y, Rd_entry_d i y f → M.mem y β)
-    (fn : Fn0_d κ κ F) :
+theoremₛ cl_function_club_l (K) (sep : Sep_schema_d M)
+    {ω κ F} (hw : M.IsOmega ω) (wκ : M.mem ω κ) (lim bounded fn) :
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔
       M.mem α κ ∧ M.IsLimitOrdinal α ∧ ∀ x y, M.mem x α → Rd_entry_d x y F → M.mem y α := by
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ .conj (KP.limit0_m .newest) (Formula.forallMem .newest (Formula.forallMem (.bound 2)
-      (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 2)))))
-    delta0 := deltaₛ .conj (KP.limit0_delta_l _) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)))) }
-  let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => F),fun _ => F⟩
-  obtain_dep ⟨C,read⟩ := KP.separation_exists_d K φ ρ κ
+  obtainₛ C, read := ⟪α ∈ κ | KP.limit0_sat_l(α) ∧
+    ∀ x ∈ α, ∀ y ∈ κ, rd_entry0_sat_l(x, y, F) → y ∈ α⟫ via₀ K
   have spec α : M.mem α C ↔ M.mem α κ ∧ M.IsLimitOrdinal α ∧
-      ∀ x y, M.mem x α → Rd_entry_d x y F → M.mem y α := by
-    refine (read α).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_conj_iff,KP.limit0_sat_l K,Formula.satisfies_forallMem_iff,
-      Formula.satisfies_imp_iff,rd_entry0_sat_l K.1,Formula.satisfies_mem_iff]
-    exact and_congr Iff.rfl
-      ⟨fun h x y xa xy => h x xa y (fn.bound_l xy).2 xy,fun h x xa y _ xy => h x y xa xy⟩
+      ∀ x y, M.mem x α → Rd_entry_d x y F → M.mem y α :=
+    (read α).trans (and_congr_right fun _ => and_congr Iff.rfl
+      ⟨fun h x y xa xy => h x xa y (fn.bound_l xy).2 xy, fun h x xa y _ xy => h x y xa xy⟩)
   refine ⟨C,⟨⟨fun α ha => ((spec α).mp ha).1,fun α aκ acc => ?_⟩,?_⟩,spec⟩
   · refine (spec α).mpr ⟨aκ,acc.limit_l (lim.1.mem aκ),fun x y xa xy => ?_⟩
     obtain_dep ⟨β,ba,xb,bC⟩ := acc.2 x xa
@@ -122,7 +112,7 @@ theorem cl_function_club_l (K : M.Models KP) (sep : Sep_schema_d M)
   obtain_dep ⟨z,hz,_⟩ := hw.1.1
   obtain_dep ⟨H,hH,hzH,step⟩ := kp_iterate_l K sep hw hz bk g
   obtain_dep ⟨R,ran⟩ := rd_fun_exists_l K .range H H H
-  obtain ⟨α,hα⟩ := KP.exists_union K R
+  obtainₛ α, hα := ⟪⋃R⟫
   obtain_dep ⟨d,dk,cap⟩ := bounded wκ hH
   have below : M.MemberSubset α d := by
     intro x xa
@@ -152,10 +142,8 @@ theorem cl_function_club_l (K : M.Models KP) (sep : Sep_schema_d M)
   exact (hα y).mpr ⟨δ,dr,(advance γ δ gd).2 x y xg xy⟩
 
 /-- 在弱准备行内交两条俱乐部。使用同一个可数函数有界性实例。 -/
-theorem cl_inter_club_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {ω κ C D : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ) (lim : M.IsLimitOrdinal κ)
-    (bounded : ∀ {α f}, M.mem α κ → Fn0_d α κ f →
-      ∃ β, M.mem β κ ∧ ∀ i y, Rd_entry_d i y f → M.mem y β)
+theoremₛ cl_inter_club_l (K sep)
+    {ω κ C D} (hw wκ lim bounded)
     (hc : Oc_club_d κ C) (hd : Oc_club_d κ D) :
     ∃ B, Oc_club_d κ B ∧ ∀ t, M.mem t B → M.mem t C ∧ M.mem t D := by
   let φ : Delta0BinarySchema 2 := {

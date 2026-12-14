@@ -17,7 +17,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 自动选择正则 H(χ)、可数初等 N 及主加强，统一提升为扩张中实际 H(eχ) 的初等子模型。 -/
-theorem ng_hchi_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
+theoremₛ ng_hchi_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
     (hA : M.CardinalLessOrEqual I A ω) (hp : M.mem p B) (hpz : p ≠ z) :
     ∃ χ X c T N d S q, M.IsRegularCardinal I χ ∧ M.mem ω χ ∧ H_d I χ X ∧
       Smem_d I c X T ∧ Ssub_d I c d X T N S ∧ Selem_d I ω c d ∧
@@ -33,7 +33,7 @@ theorem ng_hchi_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
           (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x) ∧
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧ Smem_d J c' Y T' ∧
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
-  obtain_dep ⟨Q, hQ⟩ := KP.exists_pair (ZF.modelsKP hZF) A B
+  obtainₛ Q, hQ := ⟪{A, B}⟫
   obtain_dep ⟨χ, X, hχ, hωχ, hH, hQX⟩ := ZFC.h_cover_l I hZFC hω Q
   have hX := ZF.h_transitive_l I hZF hH
   have hAX := hX Q hQX A ((hQ A).mpr (Or.inl rfl))

@@ -23,7 +23,7 @@ variable (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
 include h𝒩
 
 /-- 原逻辑模式表的所有分支，包括量词、相等与全部命题联结词。 -/
-theorem logical :
+theoremₛ logical :
     Positive 𝒩 (ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition.body := by
   apply InternalPositiveFormula.localTest h𝒩
   intro rule hr
@@ -34,7 +34,7 @@ theorem logical :
   | false => exact horn h𝒩 _ (fun _ => syntax_positive h𝒩) (fvar _)
   | true => exact horn h𝒩 _ (fun _ => transform_positive h𝒩) (fvar _)
 
-theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test.condition.body)
+theoremₛ query (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test.condition.body)
     (kind : ObjectProofNode.Kind) :
     Positive 𝒩 (ObjectProofNode.queryTest C S hSuccessor hPower hInfinity test kind).condition.body := by
   cases kind with
@@ -45,7 +45,7 @@ theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 tes
   | «axiom» => exact hTest
 
 /-- 子证明的局部头部条件全部检查；递归子证明有效性仍由原整树图负责。 -/
-theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test.condition.body) :
+theoremₛ node (test hTest) :
     Positive 𝒩 (ObjectProofNode.localTest C S hSuccessor hPower hInfinity test).condition.body := by
   apply InternalPositiveFormula.localTest h𝒩
   intro rule hr
@@ -54,7 +54,7 @@ theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test
   obtain ⟨query, _, rfl⟩ := List.mem_map.mp hq
   balance [InternalProofQueryReflection.query]
 
-theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test.condition.body) :
+theoremₛ row (test hTest) :
     Positive 𝒩 (ObjectProofRow.localTest C S hSuccessor hPower hInfinity test).condition.body := by
   apply InternalPositiveFormula.localTest h𝒩
   intro rule hr
@@ -73,13 +73,13 @@ theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : Positive 𝒩 test.
     cases hq
 
 /-- 当前节点条件的反射，公理参数已由实际 schema／有限表查询消去。 -/
-theorem currentNode : Positive 𝒩 ReducedProofPresentation.nodeTest.condition.body :=
+theoremₛ currentNode : Positive 𝒩 ReducedProofPresentation.nodeTest.condition.body :=
   node h𝒩 intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest (InternalSchemaReflection.axiomTest h𝒩)
 
 /-- 当前 verifier 实际消费的局部行条件。 -/
-theorem currentRow : Positive 𝒩 ReducedProofPresentation.rowTest.condition.body :=
+theoremₛ currentRow : Positive 𝒩 ReducedProofPresentation.rowTest.condition.body :=
   row h𝒩 intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedProofPresentation.nodeTest (currentNode h𝒩)

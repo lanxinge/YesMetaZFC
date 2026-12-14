@@ -13,9 +13,9 @@ include K
 
 /-- 在每个更早指标已有实际值证书时，一次 Σ₁ 收集产生整个前缀。
     规则只需在已有值处单值，前缀端点的取值存在性留给具体构造。 -/
-theorem rc_ord_prefix_l {n} (φ : S1_binary n) (ρ : Env M n)
+theoremₛ rc_ord_prefix_l {n} (φ : S1_binary n) (ρ : Env M n)
     (single : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
-    {α : M.Domain} (earlier : ∀ i, M.mem i α → ∃ y, Rc_value_d φ ρ i y) :
+    {α} (earlier : ∀ i, M.mem i α → ∃ y, Rc_value_d φ ρ i y) :
     ∃ B G, Fn0_d α B G ∧ ∀ i y, Rd_entry_d i y G ↔ M.mem i α ∧ Rc_value_d φ ρ i y := by
   let ψ := rc_value_s φ
   have sat i y : ψ.schema.denote ρ i y ↔ Rc_value_d φ ρ i y := rc_value_sat_l kp.1 ..
@@ -30,9 +30,8 @@ theorem rc_ord_prefix_l {n} (φ : S1_binary n) (ρ : Env M n)
   exact ⟨B,G,fn,fun i y => (edge i y).trans (and_congr_right fun _ => sat i y)⟩
 
 /-- 给定同一规则的原值图。每个旧点的规则输入就是原图在该点的限制。 -/
-theorem rc_ord_prefix_steps_l {n} (φ : S1_binary n) (ρ : Env M n)
-    (single : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
-    {α G : M.Domain} (ord : M.IsOrdinal α)
+theoremₛ rc_ord_prefix_steps_l .. (φ ρ single)
+    {α G} (ord : M.IsOrdinal α)
     (values : ∀ i y, Rd_entry_d i y G ↔ M.mem i α ∧ Rc_value_d φ ρ i y) :
     ∀ i, M.mem i α → ∀ y, Rd_entry_d i y G → ∃ R, M.IsRestrictionOf I R G i ∧ φ.schema.denote ρ R y := by
   intro i iα y iy
@@ -41,9 +40,9 @@ theorem rc_ord_prefix_steps_l {n} (φ : S1_binary n) (ρ : Env M n)
     ⟨ji,(values j z).mpr ⟨ord.transitive i iα j ji,h⟩⟩,fun ⟨ji,jz⟩ => ⟨ji,((values j z).mp jz).2⟩⟩⟩,step⟩
 
 /-- 新端点只需在已经形成的真实前缀上有一个值。用同一组旧规则证书和新值装配其递归证书。 -/
-theorem rc_ord_append_l {n} (φ : S1_binary n) (ρ : Env M n)
+theoremₛ rc_ord_append_l {n} (φ : S1_binary n) (ρ : Env M n)
     (single : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
-    {α B G y : M.Domain} (ord : M.IsOrdinal α) (fn : Fn0_d α B G)
+    {α B G y} (ord : M.IsOrdinal α) (fn : Fn0_d α B G)
     (values : ∀ i z, Rd_entry_d i z G ↔ M.mem i α ∧ Rc_value_d φ ρ i z) (step : φ.schema.denote ρ G y) :
     Rc_value_d φ ρ α y := by
   obtain_dep ⟨s,os,sα⟩ := KP.ordinal_successor_l kp ord

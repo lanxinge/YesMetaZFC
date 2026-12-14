@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}} (z : M.Models ZF)
 
 /-- 像落在同一正锥且稠密时，约减由先取稠密像再用单调性给出。 -/
-theorem dmap_local_l {P U Q V g d : M.Domain} (OQ : Cond_order_d M Q V Q) (dQ : M.mem d Q)
+theoremₛ dmap_local_l {P U Q V g d} (OQ : Cond_order_d M Q V Q) (dQ : M.mem d Q)
     (total : ∀ p, M.mem p P → p ≠ P → ∃ x, Entry_d M p x g)
     (domain : ∀ p q, Entry_d M p q g → M.mem p P ∧ p ≠ P ∧ M.mem q Q ∧ q ≠ Q)
     (functional : ∀ p x y, Entry_d M p x g → Entry_d M p y g → x = y)
@@ -27,35 +27,29 @@ theorem dmap_local_l {P U Q V g d : M.Domain} (OQ : Cond_order_d M Q V Q) (dQ : 
 
 include z in
 /-- 把首块行的编码图与 Kripke 图实际合成，保持同一个目标正锥。 -/
-theorem Dmap_at_d.precompose_l {P U C S Q V f g a : M.Domain}
+theoremₛ Dmap_at_d.precompose_l {P U C S Q V f g a}
     (first : Dmap_d P U P C S C f) (last : Dmap_at_d C S C Q V Q g a)
     (O : Cond_order_d M Q V Q) (ha : M.mem a Q) :
     ∃ h, Dmap_at_d P U P Q V Q h a ∧
       ∀ p q, Entry_d M p q h ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g := by
   let J := kp_pair_l (ZF.modelsKP z)
-  let ρ : Env M 2 := ⟨fun i => [f,g].get i,fun _ => f⟩
-  let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj
-    (entry_m (.bound 2) .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 4)))}
-  have sat p q : ψ.denote ρ p q ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M z.1]
-    rfl
   have nz {p P : M.Domain} (hp : M.mem p P) : p ≠ P := fun eq =>
     KP.mem_irrefl_d (ZF.modelsKP z) P (eq ▸ hp)
-  obtain_dep ⟨h,fn,raw⟩ := ZF.exists_setFunctionFromTo_of_denote z J ψ ρ (source := P) (target := Q)
-    (by
-      intro p hp
-      obtain_dep ⟨x,px⟩ := first.total p hp (nz hp)
-      obtain_dep ⟨q,xq⟩ := last.total x (first.domain p x px).2.1 (first.domain p x px).2.2
-      exact ⟨q,(sat p q).mpr ⟨x,px,xq⟩⟩)
-    (by
-      intro p _ x y px py
-      obtain_dep ⟨a,pa,ax⟩ := (sat p x).mp px
-      obtain_dep ⟨b,pb,by'⟩ := (sat p y).mp py
-      exact last.functional a x y ax ((first.functional p a b pa pb).symm ▸ by'))
-    (fun p y _ h => ((sat p y).mp h).elim fun x hx => (last.domain x y hx.2).2.2.1)
+  obtainₛ h, fn, raw := ⟪p ∈ P ↦ q ∈ Q | ∃ x, Entry_d(p, x, f) ∧ Entry_d(x, q, g)⟫ using J
+  case total =>
+    intro p hp
+    obtain_dep ⟨x,px⟩ := first.total p hp (nz hp)
+    obtain_dep ⟨q,xq⟩ := last.total x (first.domain p x px).2.1 (first.domain p x px).2.2
+    exact ⟨q,⟨x,px,xq⟩⟩
+  case unique =>
+    intro p _ x y px py
+    obtain_dep ⟨a,pa,ax⟩ := px
+    obtain_dep ⟨b,pb,by'⟩ := py
+    exact last.functional a x y ax ((first.functional p a b pa pb).symm ▸ by')
+  case bound => exact fun p y _ h => h.elim fun x hx => (last.domain x y hx.2).2.2.1
   have graph p q : Entry_d M p q h ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g :=
-    (raw p q).trans ⟨fun h => (sat p q).mp h.2,fun ⟨x,px,xq⟩ =>
-      ⟨(first.domain p x px).1.1,(sat p q).mpr ⟨x,px,xq⟩⟩⟩
+    (raw p q).trans ⟨fun h => h.2,fun ⟨x,px,xq⟩ =>
+      ⟨(first.domain p x px).1.1,⟨x,px,xq⟩⟩⟩
   refine ⟨h,dmap_local_l O ha (fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2)
     (fun p q pq => ⟨fn.input_mem_of_pairMember pq,nz (fn.input_mem_of_pairMember pq),
       fn.output_mem_of_pairMember pq,nz (fn.output_mem_of_pairMember pq)⟩) fn.1.2 ?_ ?_ ?_ ?_,graph⟩
@@ -87,14 +81,14 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对原乘积的真实单行前缀直接取得同一张首块吸收图，免去后续反复换行编码。 -/
-theorem first_prefix_absorb_l {ω κ η o one Q R b A S P T : M.Domain}
+theoremₛ first_prefix_absorb_l {ω κ η o one Q R b A S P T}
     (hw : M.IsOmega ω) (card : M.IsUncountableCardinal I ω κ) (small : M.CardinalLessOrEqual I Q κ)
     (ho : M.mem o ω) (empty : ∀ x, ¬ M.mem x o) (h₁ : M.mem one ω) (succ : M.SuccessorOf one o)
     (fa : M.IsSetFunction I η) (row : Entry_d M o κ η)
     (O : Cond_order_d M Q R Q) (top : ∀ q, M.mem q Q → Entry_d M q b R) (hb : M.mem b Q)
     (stage : Fp_prefix_d Z ω η one A S)
     (pair : Prod_d Z Q R A S P T) (OP : Cond_order_d M P T P)
-    {F : M.Domain → Prop} (gen : Generic_d M P T P F) :
+    {F} (gen : Generic_d M P T P F) :
     ∃ a f, F a ∧ Dmap_at_d A S A P T P f a := by
   let OE := stage.order_l Z
   let E := extension_l M Z P T P F

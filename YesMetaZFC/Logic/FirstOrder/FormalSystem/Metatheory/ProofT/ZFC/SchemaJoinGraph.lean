@@ -27,7 +27,7 @@ noncomputable def assemble (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree)
   let third ← rename kind n input 2
   pure (SchemaClosure.close n (SchemaTemplate.build kind (SchemaTemplate.three first second third)))
 
-theorem assemble_eq (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
+theoremₛ assemble_eq (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
     assemble kind n input = SchemaClosure.run kind n input := by
   cases kind
   · cases h : SchemaRename.run (SchemaRename.Site.separation.targetDepth n) (SchemaRename.Site.separation.table n) input <;>
@@ -46,7 +46,7 @@ theorem assemble_eq (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
 noncomputable def CorrectInputs (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bodies : Fin 3 → Tree) : Prop :=
   ∀ i, rename kind n input i = some (bodies i)
 
-theorem run_of_inputs (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bodies : Fin 3 → Tree)
+theoremₛ run_of_inputs (kind n input) (bodies : Fin 3 → Tree)
     (h : CorrectInputs kind n input bodies) :
     SchemaClosure.run kind n input = some (SchemaClosure.close n (SchemaTemplate.build kind bodies)) := by
   rw [← assemble_eq, assemble, h 0]
@@ -60,7 +60,7 @@ theorem run_of_inputs (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bod
     rcases hi with rfl | rfl | rfl <;> rfl
   simp only [hBodies, Pure.pure]
 
-theorem inputs_of_run (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
+theoremₛ inputs_of_run (kind n) (input output : Tree)
     (h : SchemaClosure.run kind n input = some output) :
     ∃ bodies, CorrectInputs kind n input bodies ∧ SchemaClosure.close n (SchemaTemplate.build kind bodies) = output := by
   rw [← assemble_eq] at h
@@ -76,7 +76,7 @@ theorem inputs_of_run (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tre
   · exact hSecond
   · exact hThird
 
-theorem table_bound (which : SchemaRename.Site) (n : Nat) :
+theoremₛ table_bound (which : SchemaRename.Site) (n) :
     listValue (which.table n) ≤ tableBoundValue n := by
   have h := list_bound (n + 8) (by omega) (which.table n) (by
     intro value hValue
@@ -89,13 +89,12 @@ theorem table_bound (which : SchemaRename.Site) (n : Nat) :
   rw [SchemaRename.Site.table_length]
   cases which <;> simp [SchemaRename.Site.sourceDepth]
 
-theorem core_le_close (count core : Nat) : core ≤ ObjectUnaryIteration.value 9 count core := by
+theoremₛ core_le_close (count core : Nat) : core ≤ ObjectUnaryIteration.value 9 count core := by
   induction count with
   | zero => exact Nat.le_refl _
   | succ count ih => balance [Nat.le_trans, node_field_le, List.mem_cons_self]
 
-theorem body_le_core (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bodies : Fin 3 → Tree)
-    (h : CorrectInputs kind n input bodies) (i : Fin 3) :
+theoremₛ body_le_core (kind n input bodies h) (i : Fin 3) :
     treeValue (bodies i) ≤ treeValue (SchemaTemplate.build kind bodies) := by
   rw [SchemaTemplate.build, ObjectTreeTemplate.Template.value_plug]
   have hSame : ∀ a b, site kind a = site kind b → bodies a = bodies b := by
@@ -140,7 +139,7 @@ noncomputable def bodySlot (i : Fin 3) : Fin 7 := ⟨i.val + 3, Nat.lt_trans (Na
 noncomputable def target {bound free : SetContext} (which : SchemaRename.Site) (n : SetTerm bound free) : SetTerm bound free :=
   shift (SchemaTable.entry which).start n
 
-@[simp] theorem target_numeral {bound free : SetContext} (which : SchemaRename.Site) (n : Nat) :
+@[simp] theoremₛ target_numeral {bound free} (which : SchemaRename.Site) (n : Nat) :
     target which (numₘ(n) : SetTerm bound free) = numₘ(which.targetDepth n) := by
   cases which <;> simp [target, SchemaTable.entry, SchemaRename.Site.targetDepth]
 
@@ -155,7 +154,7 @@ noncomputable def checks {bound free : SetContext} (kind : SchemaTemplate.Kind) 
 noncomputable def matrix {bound free : SetContext} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
     (n input output : SetTerm bound free) : SetFormula bound free := allOf (checks kind env n input output)
 
-theorem matrix_delta0 {bound free : SetContext} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
+theoremₛ matrix_delta0 {bound free} (kind : SchemaTemplate.Kind) (env : Fin 7 → SetTerm bound free)
     (n input output : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (matrix kind env n input output) := by
   apply allOf_delta0
   intro φ hφ
@@ -166,7 +165,7 @@ theorem matrix_delta0 {bound free : SetContext} (kind : SchemaTemplate.Kind) (en
   · balance [SchemaTemplate.condition_delta0]
   · balance [SchemaClosure.condition_delta0]
 
-@[simp] theorem matrix_substituteMapped {sb sf tb tf : SetContext} (kind : SchemaTemplate.Kind)
+@[simp] theoremₛ matrix_substituteMapped {sb sf tb tf : SetContext} (kind)
     (env : Fin 7 → SetTerm sb sf) (n input output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (matrix kind env n input output).substituteMapped bs fs =
@@ -189,13 +188,12 @@ noncomputable def arguments {bound free : SetContext} (limit n input output : Se
 noncomputable def bounded {bound free : SetContext} (kind : SchemaTemplate.Kind) (limit n input output : SetTerm bound free) :
     SetFormula bound free := (boundedTemplate kind).instantiate (arguments limit n input output)
 
-theorem bounded_delta0 {bound free : SetContext} (kind : SchemaTemplate.Kind) (limit n input output : SetTerm bound free) :
+theoremₛ bounded_delta0 {bound free} (kind) (limit n input output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (bounded kind limit n input output) := by
   balance [FormulaTemplate.instantiate_delta0, quantify_delta0, matrix_delta0]
 
-@[simp] theorem bounded_substituteMapped {sb sf tb tf : SetContext} (kind : SchemaTemplate.Kind)
-    (limit n input output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)
-    (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ bounded_substituteMapped .. (kind)
+    (limit n input output : SetTerm sb sf) (bs fs) :
     (bounded kind limit n input output).substituteMapped bs fs =
       bounded kind (limit.substituteMapped bs fs) (n.substituteMapped bs fs)
         (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
@@ -225,8 +223,8 @@ noncomputable def kinds : List SchemaTemplate.Kind := [.separation, .collection,
 noncomputable def condition {bound free : SetContext} (tag n input output : SetTerm bound free) : SetFormula bound free :=
   anyOf (kinds.map (fun kind => (tag ≐ₘ numₘ(kind.tag)) ∧ₘ branch kind n input output))
 
-@[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (tag n input output : SetTerm sb sf)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ condition_substituteMapped .. (tag n input output : SetTerm sb sf)
+    (bs fs) :
     (condition tag n input output).substituteMapped bs fs =
       condition (tag.substituteMapped bs fs) (n.substituteMapped bs fs)
         (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
@@ -237,19 +235,19 @@ noncomputable def template : FormulaTemplate.Quaternary where
   body := condition (.fvar .here) (.fvar (.there .here))
     (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
 
-@[simp] theorem template_apply {bound free : SetContext} (tag n input output : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (tag n input output : SetTerm bound free) :
     template tag n input output = condition tag n input output := by
   simp [template, FormulaTemplate.apply_four, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-theorem condition_delta0 {bound free : SetContext} (tag n input output : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (tag n input output) :
     Formula.IsDelta0 set_levy_bound (condition tag n input output) := by
   apply anyOf_delta0
   intro φ hφ
   obtain ⟨kind, _, rfl⟩ := List.mem_map.mp hφ
   exact .conj (.equal _ _) (bounded_delta0 _ _ _ _ _)
 
-theorem template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _ _ _
+theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _ _ _
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaJoin
 end _merged_1_SchemaJoinGraph

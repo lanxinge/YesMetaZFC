@@ -11,8 +11,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_lim_copy_d.append_l (k : M.Models KP)
-    {α β L Q₀ G₀ K₀ Q G K J L₀' Q₀' G₀' K₀' L' Q' G' K' P₀ P e₀ e a b c X A R d Y B S f : M.Domain}
+theoremₛ Dj_lim_copy_d.append_l (k : M.Models KP)
+    {α β L Q₀ G₀ K₀ Q G K J L₀' Q₀' G₀' K₀' L' Q' G' K' P₀ P e₀ e a b c X A R d Y B S f}
     (h : Dj_lim_copy_d k α Q₀ G₀ K₀ Q G K J)
     (s : Dj_lim_diagram_d (kp_pair_l k) α L Q₀ G₀ K₀) (t : Dj_lim_diagram_d (kp_pair_l k) α L Q G K)
     (s' : Dj_lim_diagram_d (kp_pair_l k) β L₀' Q₀' G₀' K₀') (t' : Dj_lim_diagram_d (kp_pair_l k) β L' Q' G' K')
@@ -80,18 +80,18 @@ theorem Dj_lim_copy_d.append_l (k : M.Models KP)
     exact ⟨fun ih => ⟨(h.domain i).mpr ⟨h₀,ih⟩,(js i h₀).mpr (.inl ih)⟩,
       fun ⟨hi,ih⟩ => (old js hi).mp ih⟩
 
-theorem dj_copy_order_l (k : M.Models KP) {α L₀ Q₀ G₀ K₀ L Q G K : M.Domain}
+theoremₛ dj_copy_order_l (k) {α L₀ Q₀ G₀ K₀ L Q G K}
     (s : Dj_lim_diagram_d (kp_pair_l k) α L₀ Q₀ G₀ K₀)
-    (t : Dj_lim_diagram_d (kp_pair_l k) α L Q G K) : L₀ = L :=
+    (t) : L₀ = L :=
   Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := kp_pair_l k) k.1 s.relation.order.relation
     t.relation.order.relation fun _ _ => (dj_diagram_order_l k s).trans (dj_diagram_order_l k t).symm
 
 /-- 在两条单点历史上，初始嵌入就是唯一的阶段复制。 -/
-theorem dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f : M.Domain}
+theoremₛ dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f}
     (zero : ∀ i, ¬ M.mem i z) (s : Dj_stage_d a X U) (t : Dj_stage_d b Y V)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (sy : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y V d B S)
-    (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S f sx.2.1 sy.2.1) (ab : Rd_entry_d a b f) :
+    (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S f sx.2.1 sy.2.1) (ab) :
     let k := ZF.modelsKP Z
     ∃ β L Q₀ G₀ K₀ U₀ Q G K U' J, M.SuccessorOf β z ∧
       Dj_history_d k a X U β L Q₀ G₀ K₀ U₀ ∧ Dj_history_d k b Y V β L Q G K U' ∧
@@ -138,8 +138,8 @@ theorem dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f : 
     exact (index p ia).symm ▸ (index t ib).symm ▸ ab
 
 /-- 后继的旧入腿先通过前驱阶段，再通过超幂；两个交换方块的复合给出新方块。 -/
-theorem dj_history_copy_successor_l (Z : M.Models ZF)
-    {a₀ X₀ W₀ b₀ Y₀ V₀ α L Q₀ G₀ K₀ U₀ Q G K U J ξ b Y V d S δ T N e : M.Domain}
+theoremₛ dj_history_copy_successor_l (Z)
+    {a₀ X₀ W₀ b₀ Y₀ V₀ α L Q₀ G₀ K₀ U₀ Q G K U J ξ b Y V d S δ T N e}
     (s : Dj_history_d (ZF.modelsKP Z) a₀ X₀ W₀ α L Q₀ G₀ K₀ U₀)
     (t : Dj_history_d (ZF.modelsKP Z) b₀ Y₀ V₀ α L Q G K U)
     (h : Dj_lim_copy_d (ZF.modelsKP Z) α Q₀ G₀ K₀ Q G K J)
@@ -197,11 +197,11 @@ theorem dj_history_copy_successor_l (Z : M.Models ZF)
   exact ⟨β,l,q₀,g₀,k₀,u₀,q,g',k',u,J',f,hβ,dj_copy_order_l k s' t' ▸ H₀,H,copy,restr,entry,h₀,hξ,step⟩
 
 /-- 把复制得出的极限与规范投影写回两条历史，并实际延长复制图的函数列。 -/
-theorem dj_history_copy_limit_l (Z : M.Models ZF)
-    {d₀ A₀ B₀ d A B α L Q₀ G₀ K₀ U₀ Q G K U J b Y V P : M.Domain}
+theoremₛ dj_history_copy_limit_l (Z)
+    {d₀ A₀ B₀ d A B α L Q₀ G₀ K₀ U₀ Q G K U J b Y V P}
     (s : Dj_history_d (ZF.modelsKP Z) d₀ A₀ B₀ α L Q₀ G₀ K₀ U₀)
     (t : Dj_history_d (ZF.modelsKP Z) d A B α L Q G K U)
-    (h : Dj_lim_copy_d (ZF.modelsKP Z) α Q₀ G₀ K₀ Q G K J)
+    (h)
     (lim : M.IsLimitOrdinal α) (next : Dj_limit_succ_d α L Q G K b Y V P) :
     let k := ZF.modelsKP Z
     ∃ β L' Q₀' G₀' K₀' U₀' Q' G' K' U' J' P₀ f, M.SuccessorOf β α ∧
@@ -238,11 +238,11 @@ theorem dj_history_copy_limit_l (Z : M.Models ZF)
     code,J,P₀,P,restr,legs sd gs₀ next₀,legs td gs next,code⟩
 
 /-- 复制覆盖整个前缀时，目标历史越过该点就排除了源历史在该点的停机。 -/
-theorem Dj_history_d.copy_no_stop_l (Z : M.Models ZF)
-    {d₀ X₀ V₀ d X V α L Q₀ G₀ K₀ U₀ Q G K U J β l q g Kt u : M.Domain}
+theoremₛ Dj_history_d.copy_no_stop_l (Z)
+    {d₀ X₀ V₀ d X V α L Q₀ G₀ K₀ U₀ Q G K U J β l q g Kt u}
     (s : Dj_history_d (ZF.modelsKP Z) d₀ X₀ V₀ α L Q₀ G₀ K₀ U₀)
     (t : Dj_history_d (ZF.modelsKP Z) d X V α L Q G K U)
-    (h : Dj_lim_copy_d (ZF.modelsKP Z) α Q₀ G₀ K₀ Q G K J)
+    (h)
     (hb : M.mem α β) (long : Dj_history_d (ZF.modelsKP Z) d X V β l q g Kt u) :
     ¬ Dj_history_stop_d α L Q₀ G₀ K₀ U₀ := by
   let k := ZF.modelsKP Z

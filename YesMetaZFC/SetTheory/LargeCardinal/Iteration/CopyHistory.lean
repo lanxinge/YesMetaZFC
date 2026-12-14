@@ -19,7 +19,7 @@ variable {M : Structure.{u}}
 set_predicate Ic_cell_d / ic_cell_m (r X A π z Z α) in M :=
   ⟪∃ s t, sb_triple(r, X, A, s) ∧ sb_triple(s, π, z, t) ∧ eb_pair(t, Z, α)⟫
 
-theorem Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
+theoremₛ Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
     (h : Ic_cell_d r X A π z Z α) (g : Ic_cell_d r Y B σ u U β) :
     X = Y ∧ A = B ∧ π = σ ∧ z = u ∧ Z = U ∧ α = β := by
   obtain_dep ⟨s, t, h₀, h₁, h₂⟩ := h
@@ -29,7 +29,7 @@ theorem Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M h₂ g₂
   exact_pack ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem ic_cell_exists_l (hKP : M.Models KP) (X A π z Z α : M.Domain) : ∃ r, Ic_cell_d r X A π z Z α := by
+theoremₛ ic_cell_exists_l (hKP : M.Models KP) (X A π z Z α : M.Domain) : ∃ r, Ic_cell_d r X A π z Z α := by
   let I := kp_pair_l hKP
   obtain_dep ⟨t, ht⟩ := I.total Z α
   obtain_dep ⟨p, hp⟩ := I.total z t
@@ -41,7 +41,7 @@ theorem ic_cell_exists_l (hKP : M.Models KP) (X A π z Z α : M.Domain) : ∃ r,
 set_predicate Ic_at_d / ic_at_m (H i X A π z Z α) in M :=
   ⟪∃ r, esp_entry(i, r, H) ∧ Ic_cell_d(r, X, A, π, z, Z, α)⟫
 
-theorem Ic_at_d.unique_l (hKP : M.Models KP) {H i X A π z Z α Y B σ u U β : M.Domain}
+theoremₛ Ic_at_d.unique_l (hKP) {H i X A π z Z α Y B σ u U β}
     (hf : M.IsSetFunction (kp_pair_l hKP) H) (h : Ic_at_d H i X A π z Z α) (g : Ic_at_d H i Y B σ u U β) :
     X = Y ∧ A = B ∧ π = σ ∧ z = u ∧ Z = U ∧ α = β := by
   obtain_dep ⟨r, hr, hc⟩ := h
@@ -111,7 +111,7 @@ set_predicate Ic_history_native_d / ic_history_m (ω T Q G E L n H S Q' G') in M
     (∀ r, esp_entry(i, r, H) ↔ esp_entry(j, r, H)) ∧
     (∀ f x y, It_map_d(G', i, j, f) → esp_entry(x, y, f) → esp_eq(x, y))) ∧ Ic_ordered_d(H, L, n)⟫
 
-theorem ic_history_sat_l {d} (η : Env M d) (ω T Q G E L n H S Q' G' : Term d) :
+theoremₛ ic_history_sat_l {d} (η : Env M d) (ω T Q G E L n H S Q' G' : Term d) :
     Formula.satisfies η (ic_history_m ω T Q G E L n H S Q' G') ↔ Ic_history_d hZF
       (ω.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) (n.eval η)
       (H.eval η) (S.eval η) (Q'.eval η) (G'.eval η) := by
@@ -119,7 +119,7 @@ theorem ic_history_sat_l {d} (η : Env M d) (ω T Q G E L n H S Q' G' : Term d) 
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i, j, k⟩ => ⟨a, b, c, d, e, f, g, h, i, j, k⟩,
     fun h => ⟨h.diagram, h.order, h.function, h.domain, h.rows, h.past, h.cuts, h.squares, h.steps, h.pads, h.increasing⟩⟩
 
-theorem Ic_history_d.row_l {ω T Q G E L n H S Q' G' i X A π z Z α : M.Domain}
+theoremₛ Ic_history_d.row_l {ω T Q G E L n H S Q' G' i X A π z Z α}
     (h : Ic_history_d hZF ω T Q G E L n H S Q' G') (hi : Ic_at_d H i X A π z Z α) :
     ∃ c, Rd_entry_d i c Q ∧ Rd_entry_d i z Q' ∧ Ic_row_d hZF ω c X A π z Z α := by
   obtain_dep ⟨r, hr, cell⟩ := hi
@@ -127,14 +127,14 @@ theorem Ic_history_d.row_l {ω T Q G E L n H S Q' G' i X A π z Z α : M.Domain}
   obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := cell'.unique_l cell
   exact ⟨c, hc, hz, row⟩
 
-theorem Ic_history_d.at_l {ω T Q G E L n H S Q' G' i : M.Domain}
-    (h : Ic_history_d hZF ω T Q G E L n H S Q' G') (hi : M.mem i n) :
+theoremₛ Ic_history_d.at_l {ω T Q G E L n H S Q' G' i}
+    (h) (hi : M.mem i n) :
     ∃ c X A π z Z α, Ic_at_d H i X A π z Z α ∧ Rd_entry_d i c Q ∧ Rd_entry_d i z Q' ∧ Ic_row_d hZF ω c X A π z Z α := by
   obtain_dep ⟨r, hr⟩ := (h.domain i).mp hi
   obtain_dep ⟨c, X, A, π, z, Z, α, cell, hc, hz, row⟩ := h.rows i r hr
   exact_pack ⟨c, X, A, π, z, Z, α, ⟨r, hr, cell⟩, hc, hz, row⟩
 
-theorem Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L : M.Domain}
+theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
     (row : Ic_row_d hZF ω c X A π z Z α) (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω θ T Q G)
     (ho : ∀ x, ¬ M.mem x o) (hc : Rd_entry_d o c Q) :
     ∃ m H S Q' G', M.SuccessorOf m o ∧ Ic_history_d hZF ω T Q G E L m H S Q' G' ∧ Ic_at_d H o X A π z Z α := by
@@ -145,8 +145,8 @@ theorem Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L : M.Domain}
   subst o₀
   have one i (hi : M.mem i m) : i = o := ((hm i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
   obtain_dep ⟨r, cell⟩ := ic_cell_exists_l (ZF.modelsKP hZF) X A π z Z α
-  obtain_dep ⟨C, cs⟩ := KP.exists_singleton (ZF.modelsKP hZF) r
-  obtain_dep ⟨H, hf, hs⟩ := ZF.exists_constantFunction hZF I (source := m) ((cs r).mpr rfl)
+  obtainₛ C, cs := ⟪{r}⟫
+  obtainₛ H, hf, hs := ⟪m ↦ r⟫ using I via ((cs r).mpr rfl)
   have top : Ic_at_d H o X A π z Z α := ⟨r, (hs o r).mpr ⟨hm.predecessor_mem, rfl⟩, cell⟩
   have index {i Y B σ u U β} (hi : Ic_at_d H i Y B σ u U β) : i = o := by
     obtain_dep ⟨t, ht, _⟩ := hi

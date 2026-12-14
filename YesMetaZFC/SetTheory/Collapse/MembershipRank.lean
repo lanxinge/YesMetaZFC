@@ -10,7 +10,7 @@ variable {M : Structure.{u}}
 private set_predicate Rk_in_closure_d / rk_in_closure_m (b a) in M :=
   ⟪∀ T, Formula.satisfies_isTransitive_iff(T) → a ∈ T → b ∈ T⟫
 
-private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
+private theoremₛ rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
     (wf : _root_.WellFounded M.mem) (a b : M.Domain) :
     Rk_in_closure_d b a ↔ b = a ∨ Relation.TransGen M.mem b a := by
   constructor
@@ -18,17 +18,9 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
     | h a ih =>
       intro hb
       obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
-      let φ : UnarySchema 1 := {
-        code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
-          (Formula.existsMem (.bound 1) (rk_in_closure_m (.bound 1) .newest)) }
-      let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-      have read x : φ.denote ρ x ↔ x = a ∨ ∃ y, M.mem y a ∧ Rk_in_closure_d x y := by
-        simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq K.1,
-          Formula.satisfies_existsMem_iff,rk_in_closure_sat_l]
-        rfl
-      obtain ⟨D,cut⟩ := sep φ ρ T
+      obtainₛ D, cut := ⟪x ∈ T | x = a ∨ ∃ y ∈ a, Rk_in_closure_d(x, y)⟫ via sep
       have spec x : M.mem x D ↔ x = a ∨ ∃ y, M.mem y a ∧ Rk_in_closure_d x y := by
-        refine ((cut x).trans (and_congr_right fun _ => read x)).trans ⟨And.right,fun hx => ⟨?_,hx⟩⟩
+        refine (cut x).trans ⟨And.right,fun hx => ⟨?_,hx⟩⟩
         rcases hx with rfl | ⟨y,ya,h⟩
         · exact aT
         · balance [h, tr]
@@ -48,35 +40,26 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
       | tail _ h ih => balance [ih, tr]
 
 /-- 给定集合上存在满射到序数的秩，严格降低所有成员路径的秩。 -/
-theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) (T : M.Domain) :
+theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
     ∃ θ F, M.IsOrdinal θ ∧ Fn0_d T θ F ∧ M.IsSetSurjectiveOnto (kp_pair_l K) F T θ ∧
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
-  obtain ⟨P,prod⟩ := KP.kprod_exists_l K T T
-  let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-    (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-      (.conj (.neg (Formula.extensionalEq (.bound 1) .newest)) (rk_in_closure_m (.bound 1) .newest))))}
-  let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  have read q : φ.denote ρ q ↔ ∃ x, M.mem x T ∧ ∃ y, M.mem y T ∧
-      KPair_d M q x y ∧ x ≠ y ∧ Rk_in_closure_d x y := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l K.1,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq K.1,rk_in_closure_sat_l]
-    rfl
-  obtain ⟨R,cut⟩ := sep φ ρ P
+  obtainₛ P, prod := ⟪T ×ₖ T⟫
+  obtainₛ R, cut := ⟪q ∈ P |
+    ∃ x ∈ T, ∃ y ∈ T, KPair_d(q, x, y) ∧ x ≠ y ∧ Rk_in_closure_d(x, y)⟫ via sep
   have acyclic x : ¬ Relation.TransGen M.mem x x := by
     induction x using wf.transGen.induction with
     | h x ih => exact fun e => ih x e e
   have rel x y : Rd_entry_d x y R ↔ M.mem x T ∧ M.mem y T ∧ Relation.TransGen M.mem x y := by
     constructor
     · rintro ⟨q,tag,hq⟩
-      obtain_dep ⟨x',xT,y',yT,p,ne,r⟩ := (read q).mp ((cut q).mp hq).2
+      obtain_dep ⟨x',xT,y',yT,p,ne,r⟩ := ((cut q).mp hq).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag p
       exact ⟨xT,yT,((rk_closure_path_l K sep wf y x).mp r).resolve_left ne⟩
     · rintro ⟨xT,yT,h⟩
       obtain ⟨q,tag⟩ := (kp_pair_l K).total x y
       have ne : x ≠ y := fun e => acyclic y (e ▸ h)
       exact ⟨q,tag,(cut q).mpr ⟨(prod q).mpr ⟨x,xT,y,yT,tag⟩,
-        (read q).mpr ⟨x,xT,y,yT,tag,ne,(rk_closure_path_l K sep wf y x).mpr (.inr h)⟩⟩⟩
+        ⟨x,xT,y,yT,tag,ne,(rk_closure_path_l K sep wf y x).mpr (.inr h)⟩⟩⟩
   have well : Wf_rel_d T R := by
     intro A sub
     rintro ⟨x,hx⟩
@@ -111,8 +94,7 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
       exact ⟨x,(fn.bound_l xβ).1,xβ⟩,fun _ _ _ _ => dec⟩
 
 /-- 沿任意有限条成员边严格下降的原序数赋值。 -/
-theorem kp_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) (a : M.Domain) :
+theoremₛ kp_membership_rank_l (K sep wf a) :
     ∃ T θ F, M.TransitiveSet T ∧ M.mem a T ∧ M.IsOrdinal θ ∧ Fn0_d T θ F ∧
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
   obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a

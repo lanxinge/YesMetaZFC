@@ -41,11 +41,11 @@ noncomputable def graph {symbol : FunctionSymbol} (primitive : Primitive symbol)
     Formula ℒ [] (setSort :: PureFunctionDefinitions.parameterSorts symbol) :=
   PureFunctionDefinitions.comprehension (body primitive)
 
-theorem dependencies_covered {symbol : FunctionSymbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
     formulaCovered PureCollectionStage.functionCovered PureNaturalRelations.relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
-theorem specification_correct (ℳ : Structure.{0,0,0,x} signature) {symbol : FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ specification_correct (ℳ : Structure.{0,0,0,x} signature) .. (primitive)
     (args : Values ℳ.Carrier (signature.funcDomain symbol)) (output : ℳ.Carrier s) :
     (specification primitive).satisfies (templateEnv (.cons output args)) ↔
       ∀ element, ℳ.relInterp .membership (.cons element (.cons output .nil)) ↔
@@ -65,8 +65,8 @@ theorem specification_correct (ℳ : Structure.{0,0,0,x} signature) {symbol : Fu
     simp only [specification, recursive_sequence_space_spec, Formula.satisfies_forallFreeTop, Formula.satisfies]
     rfl
 
-theorem graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+    {symbol : FunctionSymbol} (primitive)
     (args : Values (PureCollectionStage.expansion hℳ).model.Carrier (signature.funcDomain symbol)) (output : Carrier ℳ) :
     (graph primitive).satisfies (templateEnv (.cons output (mapValues PureCollectionStage.interpretation args))) ↔
       (specification primitive).satisfies
@@ -78,7 +78,7 @@ theorem graph_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ 
   exact iff_congr Iff.rfl (openFormula_correct (PureCollectionStage.expansion hℳ)
     (PureCollectionStage.realizes hℳ) (condition primitive) (.cons element args))
 
-theorem finite_member_in_space {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ finite_member_in_space .. (hℳ)
     (sequence source : Carrier ℳ)
     (h : (finite_sequence_member_condition (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons sequence (.cons source .nil)) : Env (PureCollectionStage.expansion hℳ).model [] [s,s])) :
@@ -87,9 +87,7 @@ theorem finite_member_in_space {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mo
   simp only [finite_sequence_space_spec, Formula.satisfies_forallFreeTop, Formula.satisfies] at hSpec
   exact (hSpec sequence).mpr h
 
-theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : FunctionSymbol} (primitive : Primitive symbol)
-    (args : Values (PureCollectionStage.expansion hℳ).model.Carrier (signature.funcDomain symbol)) :
+theoremₛ functional .. (hℳ) (primitive args) :
     ∃ output, (graph primitive).satisfies (templateEnv (.cons output (mapValues PureCollectionStage.interpretation args))) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other (mapValues PureCollectionStage.interpretation args))) → other = output := by
   cases primitive

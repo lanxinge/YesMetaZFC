@@ -13,7 +13,7 @@ namespace BinarySchema
 /-- 忽略固定参数、把每个输入映到自身的恒等类关系。 -/
 private noncomputable def ordinalIdentity : BinarySchema 1 where
   code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0)
-private theorem denote_ordinalIdentity_iff
+private theoremₛ denote_ordinalIdentity_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
     ordinalIdentity.denote env input output ↔ input = output := by
   simp only [schema_read, ordinalIdentity,
@@ -24,7 +24,7 @@ end Project
 end Definitional
 namespace ZF
 /-- 空序数作为左加数时，任意序数加法值等于右加数。 -/
-theorem ordinalAddition_empty_left
+theoremₛ ordinalAddition_empty_left
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {left : ℳ.Domain} (hLeftEmpty : ∀ value, ¬ ℳ.mem value left) :
@@ -109,10 +109,10 @@ theorem ordinalAddition_empty_left
   exact hAgreement right hRight sum right hSum ((Definitional.Project.BinarySchema.denote_ordinalIdentity_iff
       hZF.1 env right right).mpr rfl)
 /-- 乘以序数一保持原序数。 -/
-theorem ordinalMultiplication_one_right
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left one : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hOne : ℳ.IsOrdinalOne one) (hProduct :
+theoremₛ ordinalMultiplication_one_right
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left one} (hLeft : ℳ.IsOrdinal left) (hOne : ℳ.IsOrdinalOne one) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left one) :
     product = left := by
   rcases hOne with ⟨zero, hZero, hSuccessor⟩

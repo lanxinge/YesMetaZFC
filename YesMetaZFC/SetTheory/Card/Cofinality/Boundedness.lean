@@ -28,7 +28,7 @@ private noncomputable def leastFamilyBoundValue (𝒞 : OrderedPairConvention) :
 end BinarySchema
 namespace Formula
 /-- 序数上界公式与“每个成员不超过给定界”一致。 -/
-theorem satisfies_isOrdinalUpperBound_iff
+theoremₛ satisfies_isOrdinalUpperBound_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (set bound : Term depth) :
     satisfies env (isOrdinalUpperBound set bound) ↔
@@ -41,8 +41,8 @@ theorem satisfies_isOrdinalUpperBound_iff
     Definitional.Term.eval_newest,
     Definitional.Term.eval_weaken]
 /-- 上界候选分离模式的纸面语义。 -/
-private theorem satisfies_ordinalUpperBoundCandidate_iff
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (candidate : ℳ.Domain) :
+private theoremₛ satisfies_ordinalUpperBoundCandidate_iff
+    .. (hExt) (env : Env ℳ 1) (candidate : ℳ.Domain) :
     UnarySchema.ordinalUpperBoundCandidate.denote env candidate ↔
       ∀ value, ℳ.mem value (env.bound 0) →
         value = candidate ∨ ℳ.mem value candidate := by
@@ -52,8 +52,8 @@ private theorem satisfies_ordinalUpperBoundCandidate_iff
     Definitional.Term.eval_newest]
   rfl
 /-- 最小族成员上界选择模式的纸面语义。 -/
-private theorem denote_leastFamilyBoundValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+private theoremₛ denote_leastFamilyBoundValue_iff
+    .. {𝒞} (𝕀 : 𝒞.Interpretation ℳ) (hExt) (env : Env ℳ 2) (input output : ℳ.Domain) :
     (BinarySchema.leastFamilyBoundValue 𝒞).denote
         env input output ↔
       ℳ.mem output (env.bound 0) ∧ (∃ set,
@@ -89,24 +89,22 @@ noncomputable def IsBoundedSubsetOfOrdinal (ℳ : Structure.{u}) (set α : ℳ.D
           value = bound ∨ ℳ.mem value bound
 namespace IsBoundedSubsetOfOrdinal
 /-- 有界子集的目标是序数。 -/
-theorem isOrdinal {ℳ : Structure.{u}}
+theoremₛ isOrdinal {ℳ : Structure.{u}}
     {set α : ℳ.Domain} (hBounded : ℳ.IsBoundedSubsetOfOrdinal set α) :
     ℳ.IsOrdinal α :=
   hBounded.1
 /-- 有界子集确实包含于目标序数。 -/
-theorem subset {ℳ : Structure.{u}}
-    {set α : ℳ.Domain} (hBounded : ℳ.IsBoundedSubsetOfOrdinal set α) :
+theoremₛ subset .. (hBounded) :
     ℳ.MemberSubset set α :=
   hBounded.2.1
 /-- 读出有界子集的一个序数上界。 -/
-theorem exists_bound {ℳ : Structure.{u}}
-    {set α : ℳ.Domain} (hBounded : ℳ.IsBoundedSubsetOfOrdinal set α) :
+theoremₛ exists_bound .. (hBounded) :
     ∃ bound, ℳ.mem bound α ∧
       ∀ value, ℳ.mem value set →
         value = bound ∨ ℳ.mem value bound :=
   hBounded.2.2
 /-- 非零极限序数不可能作为自身的有界子集。 -/
-theorem not_self {ℳ : Structure.{u}}
+theoremₛ not_self {ℳ : Structure.{u}}
     {α : ℳ.Domain} (hα : ℳ.IsLimitOrdinal α) :
     ¬ ℳ.IsBoundedSubsetOfOrdinal α α := by
   intro hBounded
@@ -126,7 +124,7 @@ end IsBoundedSubsetOfOrdinal
 为模型内部集合族逐点选择目标序数中的最小上界。
 选择由序数良序和分离完成，因此输出仍是模型内部函数图，不使用宿主层选择函数。
 -/
-private theorem exists_leastFamilyBoundFunction
+private theoremₛ exists_leastFamilyBoundFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     (𝕀 : 𝒞.Interpretation ℳ)
@@ -161,22 +159,8 @@ private theorem exists_leastFamilyBoundFunction
       ⟨set, hInputSet⟩
     have hSetBounded :=
       hEachBounded input hInput set hInputSet
-    let candidateEnv : Env ℳ 1 := {
-      bound := fun _ => set
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases ZF.separation_exists_d hZF
-        Definitional.Project.UnarySchema.ordinalUpperBoundCandidate
-        candidateEnv κ with
-      ⟨candidates, hCandidatesRaw⟩
-    have hCandidates (candidate : ℳ.Domain) :
-        ℳ.mem candidate candidates ↔
-          ℳ.mem candidate κ ∧
-            ∀ value, ℳ.mem value set →
-              value = candidate ∨ ℳ.mem value candidate := by
-      rw [hCandidatesRaw candidate,
-        Definitional.Project.Formula.satisfies_ordinalUpperBoundCandidate_iff
-          hZF.1 candidateEnv candidate]
+    obtainₛ candidates, hCandidates := ⟪candidate ∈ κ |
+      ∀ value ∈ set, value = candidate ∨ value ∈ candidate⟫
     have hCandidatesSubset :
         ℳ.MemberSubset candidates κ := by
       intro candidate hCandidate
@@ -230,9 +214,9 @@ private theorem exists_leastFamilyBoundFunction
     exact ((Definitional.Project.Formula.denote_leastFamilyBoundValue_iff
           𝕀 hZF.1 env input output).mp hValue).1
 /-- 极限序数的任意子集或者有界，或者是共尾子集。 -/
-theorem bounded_or_cofinalSubset
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {set α : ℳ.Domain} (hα : ℳ.IsLimitOrdinal α) (hSubset : ℳ.MemberSubset set α) :
+theoremₛ bounded_or_cofinalSubset
+    .. (hZF)
+    {set α} (hα : ℳ.IsLimitOrdinal α) (hSubset : ℳ.MemberSubset set α) :
     ℳ.IsBoundedSubsetOfOrdinal set α ∨
       ℳ.IsCofinalSubset set α := by
   classical
@@ -264,10 +248,10 @@ namespace IsCofinality
 引理 3.9(i)：基数严格小于 `cf(κ)` 的 `κ` 子集必有界。
 这里不需要额外使用 `κ` 的基数性，因此结论对任意具有共尾度见证的极限序数成立。
 -/
-theorem bounded_of_cardinality_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ cf set μ : ℳ.Domain} (hCofinality : ℳ.IsCofinality 𝕀 cf κ) (hSubset : ℳ.MemberSubset set κ) (hCardinality : ℳ.IsCardinalOf 𝕀 μ set)
+theoremₛ bounded_of_cardinality_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {κ cf set μ} (hCofinality : ℳ.IsCofinality 𝕀 cf κ) (hSubset : ℳ.MemberSubset set κ) (hCardinality : ℳ.IsCardinalOf 𝕀 μ set)
     (hμcf : ℳ.mem μ cf) :
     ℳ.IsBoundedSubsetOfOrdinal set κ := by
   classical
@@ -312,10 +296,10 @@ theorem bounded_of_cardinality_mem
     balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
   · balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl, hCofinality.isCardinal.1.transitive]
 /-- 引理 3.9(ii)：定义域严格小于 `cf(κ)` 的函数，其值域在 `κ` 中有界。 -/
-theorem range_bounded_of_domain_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ cf function length range : ℳ.Domain} (hCofinality : ℳ.IsCofinality 𝕀 cf κ) (hLengthCf : ℳ.mem length cf) (hFunction :
+theoremₛ range_bounded_of_domain_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {κ cf function length range} (hCofinality) (hLengthCf : ℳ.mem length cf) (hFunction :
       ℳ.IsSetFunctionFromTo 𝕀 function length κ) (hRange : ℳ.IsRangeOf 𝕀 range function) :
     ℳ.IsBoundedSubsetOfOrdinal range κ := by
   classical
@@ -330,12 +314,8 @@ theorem range_bounded_of_domain_mem
   have hLengthSubsetcf :
       ℳ.MemberSubset length cf :=
     hCofinality.isCardinal.1.transitive length hLengthCf
-  rcases ZF.exists_inclusionInjection
-      hZF 𝕀 hLengthSubsetcf with
-    ⟨lengthToCf, hLengthToCf⟩
-  rcases ZF.exists_compositionInjection
-      hZF 𝕀 hCardinalToLength.1 hLengthToCf with
-    ⟨cardinalToCf, hCardinalToCf⟩
+  obtainₛ lengthToCf, hLengthToCf := ⟪length ↪ cf⟫ using 𝕀 via hLengthSubsetcf
+  obtainₛ cardinalToCf, hCardinalToCf := ⟪lengthToCf ∘ cardinalToLength⟫
   have hνcf :
       ℳ.mem ν cf := by
     rcases hν.1.eq_or_mem_of_cardinalLessOrEqual
@@ -367,9 +347,7 @@ theorem range_bounded_of_domain_mem
       hBounded | hCofinal
     · exact False.elim <| hNotBounded hBounded
     · exact hCofinal
-  rcases ZF.exists_compositionFunction
-      hZF 𝕀 hCardinalToLength.1.1 hFunction with
-    ⟨composition, hComposition, hCompositionValue⟩
+  obtainₛ composition, hComposition, hCompositionValue := ⟪function ∘ cardinalToLength⟫
   have hCompositionRange :
       ℳ.IsRangeOf 𝕀 range composition := by
     intro output
@@ -402,16 +380,12 @@ theorem range_bounded_of_domain_mem
 少于 `cf(κ)` 个有界子集的并仍有界。
 集合族、逐点最小上界函数、两个值域及最终并集都由模型内部集合编码。
 -/
-theorem familyUnion_bounded_of_length_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {κ cf family length familyRange union : ℳ.Domain} (hCofinality : ℳ.IsCofinality 𝕀 cf κ) (hLengthCf : ℳ.mem length cf) (hFamily :
-      ℳ.IsSequenceOfLength 𝕀 family length) (hFamilyRange :
+theoremₛ familyUnion_bounded_of_length_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {κ cf family length familyRange union} (hCofinality hLengthCf hFamily) (hFamilyRange :
       ℳ.IsRangeOf 𝕀 familyRange family) (hUnion :
-      ℳ.IsUnionOf union familyRange) (hEachBounded :
-      ∀ index, ℳ.mem index length →
-        ∀ set, ℳ.PairMember 𝕀 index set family →
-          ℳ.IsBoundedSubsetOfOrdinal set κ) :
+      ℳ.IsUnionOf union familyRange) (hEachBounded) :
     ℳ.IsBoundedSubsetOfOrdinal union κ := by
   have hκLimit :
       ℳ.IsLimitOrdinal κ := by
@@ -421,9 +395,7 @@ theorem familyUnion_bounded_of_length_mem
   rcases exists_leastFamilyBoundFunction
       hZF 𝕀 hκLimit.1 hFamily hEachBounded with
     ⟨bounds, hBounds, hBoundsValue⟩
-  rcases ZF.exists_range_of_setFunction
-      hZF 𝕀 hBounds.1 hBounds.2.1 with
-    ⟨boundRange, hBoundRange⟩
+  obtainₛ boundRange, hBoundRange := ⟪ranₛ(bounds)⟫
   have hBoundRangeBounded :=
     range_bounded_of_domain_mem
       hZF 𝕀 hCofinality hLengthCf hBounds hBoundRange
@@ -483,16 +455,10 @@ theorem familyUnion_bounded_of_length_mem
           selectedBound hSelectedCommon
           value hValueSelected
 /-- 引理 3.9(iii)：模型内部有限序列族的有界子集之并仍有界。 -/
-theorem finiteFamilyUnion_bounded
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω κ cf family length familyRange union : ℳ.Domain} (hω : ℳ.IsOmega ω) (hCofinality : ℳ.IsCofinality 𝕀 cf κ) (hLengthFinite : ℳ.mem length ω) (hFamily :
-      ℳ.IsSequenceOfLength 𝕀 family length) (hFamilyRange :
-      ℳ.IsRangeOf 𝕀 familyRange family) (hUnion :
-      ℳ.IsUnionOf union familyRange) (hEachBounded :
-      ∀ index, ℳ.mem index length →
-        ∀ set, ℳ.PairMember 𝕀 index set family →
-          ℳ.IsBoundedSubsetOfOrdinal set κ) :
+theoremₛ finiteFamilyUnion_bounded
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω κ cf family length familyRange union} (hω : ℳ.IsOmega ω) (hCofinality) (hLengthFinite : ℳ.mem length ω) (hFamily hFamilyRange hUnion hEachBounded) :
     ℳ.IsBoundedSubsetOfOrdinal union κ := by
   rcases hCofinality.hasCofinalSequence with
     ⟨sequence, hSequence⟩
@@ -501,9 +467,9 @@ theorem finiteFamilyUnion_bounded
 end IsCofinality
 namespace IsBoundedSubsetOfOrdinal
 /-- 两个有界子集的并仍有界；这是引理 3.9(iii) 的二元归纳步。 -/
-theorem unionOfTwo
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {union left right α : ℳ.Domain} (hUnion : ℳ.IsUnionOfTwo union left right) (hLeft : ℳ.IsBoundedSubsetOfOrdinal left α)
+theoremₛ unionOfTwo
+    .. (hZF)
+    {union left right α} (hUnion : ℳ.IsUnionOfTwo union left right) (hLeft : ℳ.IsBoundedSubsetOfOrdinal left α)
     (hRight : ℳ.IsBoundedSubsetOfOrdinal right α) :
     ℳ.IsBoundedSubsetOfOrdinal union α := by
   rcases hLeft.exists_bound with
@@ -558,7 +524,7 @@ namespace Project
 namespace Formula
 /-- 序数内有界子集公式与显式序数上界语义一致。 -/
 
-theorem satisfies_isBoundedSubsetOfOrdinal_iff
+theoremₛ satisfies_isBoundedSubsetOfOrdinal_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (set α : Term depth) :
     satisfies env (isBoundedSubsetOfOrdinal set α) ↔

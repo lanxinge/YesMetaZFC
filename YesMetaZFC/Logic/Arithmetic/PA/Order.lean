@@ -14,10 +14,10 @@ variable {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
-theorem zero_le_m (t : Term signature_m [] Δ .num) : Derives T Γ (le_m zero_m t) :=
+theoremₛ zero_le_m (t : Term signature_m [] Δ .num) : Derives T Γ (le_m zero_m t) :=
   le_intro_m t (zero_add_m hO t)
 
-theorem le_trans_m {s t u : Term signature_m [] Δ .num}
+theoremₛ le_trans_m {s t u}
     (h₁ : Derives T Γ (le_m s t)) (h₂ : Derives T Γ (le_m t u)) :
     Derives T Γ (le_m s u) := by
   apply le_elim_m h₁
@@ -38,8 +38,8 @@ theorem le_trans_m {s t u : Term signature_m [] Δ .num}
   apply Derives.eq_trans (Derives.eq_symm (add_assoc_m hO _ _ _))
   balance [Derives.eq_trans, add_left_congr_m, Derives.assumption, List.mem_cons_self]
 
-theorem le_antisymm_m {s t : Term signature_m [] Δ .num}
-    (h₁ : Derives T Γ (le_m s t)) (h₂ : Derives T Γ (le_m t s)) :
+theoremₛ le_antisymm_m ..
+    (h₁) (h₂ : Derives T Γ (le_m t s)) :
     Derives T Γ (.equal s t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   apply le_elim_m h₁

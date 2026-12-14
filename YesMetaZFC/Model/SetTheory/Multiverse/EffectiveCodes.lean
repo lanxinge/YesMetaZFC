@@ -14,7 +14,7 @@ open Arithmetic.PrimitiveRecursive Arithmetic.Recursive
 local_alias "bp" => FirstOrder.NatPairing.pair
 local_alias "sp" => Arithmetic.NatPairing.pair_l
 
-theorem pr_if_l {f g a b : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g)
+theoremₛ pr_if_l {f g a b} (hf : primitive_l f) (hg : primitive_l g)
     (ha : primitive_l a) (hb : primitive_l b) :
     primitive_l (fun x => if f x = g x then a x else b x) := by
   have e := primitive_l.eq_test_m hf hg
@@ -26,27 +26,27 @@ theorem pr_if_l {f g a b : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g
     by_cases h : f x = g x <;> simp [h]
   exact eq ▸ h
 
-theorem pr_pair_l {f g : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g) :
+theoremₛ pr_pair_l .. (hf hg) :
     primitive_l (fun x => bp (f x) (g x)) := by
   balance [primitive_l.mul_m, primitive_l.pow_two_m, primitive_l.next_m, primitive_l.const_m]
 
-theorem pair_grows_l (a b : Nat) : b < bp a b :=
+theoremₛ pair_grows_l (a b : Nat) : b < bp a b :=
   Nat.lt_of_lt_of_le (by omega : b < 2*b+1) (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos a))
 
-theorem pair_left_grows_l (a b : Nat) : a < bp a b := by
+theoremₛ pair_left_grows_l (a b) : a < bp a b := by
   have pow (a : Nat) : a < 2^a := by
     induction a with
     | zero => decide
     | succ a h => rw [Nat.pow_succ]; omega
   exact Nat.lt_of_lt_of_le (pow a) (Nat.le_mul_of_pos_right _ (by omega))
 
-theorem rec_pair_l {f g : Nat → Nat} (hf : Rec_d f) (hg : Rec_d g) :
+theoremₛ rec_pair_l {f g} (hf : Rec_d f) (hg : Rec_d g) :
     Rec_d (fun x => bp (f x) (g x)) := by
   simpa only [fst_pair_l, snd_pair_l] using
     (Rec_d.prim_m (pr_pair_l primitive_l.left primitive_l.right)).comp_m (hf.pair_m hg)
 
 /-- 公式族的码不小于索引时，递归生成器的值域可有界判定。 -/
-theorem rec_range_l {f : Nat → Nat} (pr : Rec_d f) (growth : ∀ i, i ≤ f i) :
+theoremₛ rec_range_l {f} (pr : Rec_d f) (growth : ∀ i, i ≤ f i) :
     RecSet_d (fun n => ∃ i, f i = n) := by
   let test (j : Nat) := if f (snd_l j) = fst_l j then 0 else 1
   let miss (n : Nat) := all_l test n (n+1)
@@ -72,7 +72,7 @@ private noncomputable def search_step (z : Nat) :=
 
 private noncomputable def unpack (n : Nat) := run_l (fun _ => 0) search_step n (n*n+n+n+1)
 
-private theorem unpack_pr : primitive_l unpack := by
+private theoremₛ unpack_pr : primitive_l unpack := by
   have i := primitive_l.fst_m (primitive_l.right)
   have step : primitive_l search_step := pr_if_l (pr_pair_l (primitive_l.fst_m i) (primitive_l.snd_m i))
     .left i (primitive_l.snd_m .right)
@@ -80,7 +80,7 @@ private theorem unpack_pr : primitive_l unpack := by
   exact primitive_l.fold_m .zero step id (primitive_l.next_m (primitive_l.add_m (primitive_l.add_m
     (primitive_l.mul_m id id) id) id))
 
-private theorem unpack_pair (a b : Nat) : unpack (bp a b) = sp a b := by
+private theoremₛ unpack_pair (a b) : unpack (bp a b) = sp a b := by
   let n := bp a b
   let d := sp a b
   have unique {i} (h : bp (fst_l i) (snd_l i) = n) : i = d := by
@@ -114,10 +114,10 @@ private theorem unpack_pair (a b : Nat) : unpack (bp a b) = sp a b := by
 
 noncomputable def tag (n : Nat) := fst_l (unpack n)
 noncomputable def rest (n : Nat) := snd_l (unpack n)
-@[simp] theorem tag_pair (a b : Nat) : tag (bp a b) = a := by simp only [tag, unpack_pair, fst_pair_l]
-@[simp] theorem rest_pair (a b : Nat) : rest (bp a b) = b := by simp only [rest, unpack_pair, snd_pair_l]
-theorem tag_pr : primitive_l tag := primitive_l.fst_m unpack_pr
-theorem rest_pr : primitive_l rest := primitive_l.snd_m unpack_pr
+@[simp] theoremₛ tag_pair (a b) : tag (bp a b) = a := by simp only [tag, unpack_pair, fst_pair_l]
+@[simp] theoremₛ rest_pair (a b) : rest (bp a b) = b := by simp only [rest, unpack_pair, snd_pair_l]
+theoremₛ tag_pr : primitive_l tag := primitive_l.fst_m unpack_pr
+theoremₛ rest_pr : primitive_l rest := primitive_l.snd_m unpack_pr
 
 attribute [local irreducible] tag rest
 
@@ -136,7 +136,7 @@ noncomputable def right (n : Nat) : Nat :=
   else if tag n = 3 then rest (rest t)
   else if tag n = 4 then t else rest t
 
-theorem left_pr : primitive_l left := by
+theoremₛ left_pr : primitive_l left := by
   let r := rest_pr
   let t := tag_pr
   exact pr_if_l t (.const_m 2) (.comp r (.comp t (primitive_l.pred_m (.comp r r))))
@@ -144,7 +144,7 @@ theorem left_pr : primitive_l left := by
     (pr_if_l t (.const_m 4) r (pr_if_l t (.const_m 9) (.comp r r)
     (pr_if_l t (.const_m 10) (.comp r r) (.comp t r)))))
 
-theorem right_pr : primitive_l right := by
+theoremₛ right_pr : primitive_l right := by
   let r := rest_pr
   let t := tag_pr
   exact pr_if_l t (.const_m 2) (.comp r (.comp t (primitive_l.pred_m (.comp r (primitive_l.pred_m (.comp r r))))))

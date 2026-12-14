@@ -10,8 +10,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 共同评价模型中的两个实际 club 给出同一个有限元组解释，故两份实际蓝图逐码相等。 -/
-theorem bp_common_club_eq_l (hZF : M.Models ZF)
-    {ω κ c X B u C Q S P T J A F H K D E : M.Domain}
+theoremₛ bp_common_club_eq_l (hZF : M.Models ZF)
+    {ω κ c X B u C Q S P T J A F H K D E}
     (hω : M.IsOmega ω) (above : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP hZF)) κ)
     (family : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (clubH : Oc_club_d κ H) (clubK : Oc_club_d κ K)
@@ -36,7 +36,7 @@ theorem bp_common_club_eq_l (hZF : M.Models ZF)
     ((collapse.2.1 x).mp hx).imp fun y xy => ⟨(range y).mpr ⟨x,xy⟩,xy⟩⟩
   have bij : M.IsSetBijectionFromTo I c₀ L θ := ⟨⟨cf,collapse.isSetInjective hZF I order⟩,
     fun y hy => ((range y).mp hy).imp fun x xy => ⟨cf.input_mem_of_pairMember xy,xy⟩⟩
-  obtain_dep ⟨e,eb,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ e, eb, inverse := ⟪invₛ(c₀)⟫ via bij
   have inc : M.IsIncreasingOrdinalSequence I e θ :=
     ⟨⟨⟨ordθ,eb.1.1.1,eb.1.1.2.1⟩,fun _ _ x hx => lim.1.mem (club.1.1 x (eb.1.1.output_mem_of_pairMember hx))⟩,
      fun i _ j _ ij x y ix jy => ((relation x y).mp
@@ -46,7 +46,7 @@ theorem bp_common_club_eq_l (hZF : M.Models ZF)
     (fun x hx => ((read x).mp (sub x hx)).1) (fun x hx => ((read x).mp (sub x hx)).2)
 
 /-- 同一极限序数内的真实连续递增枚举，其实际值域闭且无界。 -/
-theorem oc_enum_club_l (z : M.Models ZF) {κ C f : M.Domain} (lim : M.IsLimitOrdinal κ)
+theoremₛ oc_enum_club_l (z : M.Models ZF) {κ C f} (lim : M.IsLimitOrdinal κ)
     (sub : M.MemberSubset C κ)
     (enum : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) f κ C)
     (normal : M.IsNormalOrdinalSequence (kp_pair_l (ZF.modelsKP z)) f κ) :
@@ -115,9 +115,9 @@ theorem oc_enum_club_l (z : M.Models ZF) {κ C f : M.Domain} (lim : M.IsLimitOrd
   · exact (nyα gt).elim
 
 /-- 两份实际蓝图一经获得同高度的连续枚举，其 club 由这些枚举的值域推出。 -/
-theorem bp_normal_enum_eq_l (z : M.Models ZF)
-    {ω κ c X B u C Q S P T J A F H K D E f g : M.Domain}
-    (hw : M.IsOmega ω) (above : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) κ)
+theoremₛ bp_normal_enum_eq_l (z)
+    {ω κ c X B u C Q S P T J A F H K D E f g}
+    (hw above) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) κ)
     (family : Mc_family_d (ZF.modelsKP z) ω κ c X B u C Q S P T J A F)
     (subH : M.MemberSubset H κ) (subK : M.MemberSubset K κ)
     (enumH : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) f κ H)

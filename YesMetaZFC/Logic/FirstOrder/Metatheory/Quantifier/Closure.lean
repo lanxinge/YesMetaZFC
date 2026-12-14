@@ -40,9 +40,9 @@ noncomputable def forall_close : {Γ : SortContext σ} → OpenFormula σ Γ →
   | .nil, p => p
   | .cons _ _, p => block_close p
 
-@[simp] theorem forall_close_nil (p : Sentence σ) : forall_close p = p := rfl
+@[simp] theoremₛ forall_close_nil (p : Sentence σ) : forall_close p = p := rfl
 
-private theorem block_close_eq {Γ : SortContext σ} (p : OpenFormula σ Γ) :
+private theoremₛ block_close_eq {Γ} (p : OpenFormula σ Γ) :
     block_close p = forall_close p := by
   cases Γ with
   | nil =>
@@ -52,7 +52,7 @@ private theorem block_close_eq {Γ : SortContext σ} (p : OpenFormula σ Γ) :
       _ = p := FirstOrder.Formula.substituteMapped_id p
   | cons => rfl
 
-@[simp] theorem forall_close_cons {free : SortContext σ} (sort : σ.SortSymbol)
+@[simp] theoremₛ forall_close_cons {free : SortContext σ} (sort : σ.SortSymbol)
     (body : OpenFormula σ (sort :: free)) :
     forall_close body = forall_close (body.forallFreeTop sort) := by
   refine Eq.trans ?_ (block_close_eq (body.forallFreeTop sort))
@@ -70,7 +70,7 @@ end Formula
 namespace Derives
 
 /-- 空局部上下文中的开放证明可沿自由上下文逐层全称化为闭句。 -/
-theorem forall_close_of_derives {σ : Signature.{u, v, w}}
+theoremₛ forall_close_of_derives {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {body : OpenFormula σ free}
     (hBody : Derives T ([] : Context σ free) body) :
@@ -83,7 +83,7 @@ theorem forall_close_of_derives {σ : Signature.{u, v, w}}
         ih (FirstOrder.Derives.forall_intro hBody)
 
 /-- 纯逻辑中的开放定理闭包后，可嵌入任意理论、自由上下文与局部上下文。 -/
-theorem forall_close_theorem {σ : Signature.{u, v, w}}
+theoremₛ forall_close_theorem {σ : Signature.{u, v, w}}
     {T : Theory σ} {sourceFree targetFree : SortContext σ}
     {Γ : Context σ targetFree}
     {body : OpenFormula σ sourceFree}
@@ -113,7 +113,7 @@ theorem forall_close_theorem {σ : Signature.{u, v, w}}
 闭句形式的全称闭包可规范地重新打开为原开放公式。每一步都使用 free 上下文头部的
 规范新变量，因此不需要变量编号、覆盖性或新鲜性旁证。
 -/
-theorem forall_close_open {σ : Signature.{u, v, w}}
+theoremₛ forall_close_open {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     (body : OpenFormula σ free)
     (hClosed : Derives T ([] : Context σ [])
@@ -135,7 +135,7 @@ theorem forall_close_open {σ : Signature.{u, v, w}}
 全称闭包可一次性在任意目标 free 上下文中按类型化项替换实例化，并随后进入任意
 局部上下文。该接口是所有闭 schema 公理的公共实例化入口。
 -/
-theorem forall_close_elim {σ : Signature.{u, v, w}}
+theoremₛ forall_close_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {sourceFree targetFree : SortContext σ}
     {Γ : Context σ targetFree} (body : OpenFormula σ sourceFree)
     (substitution :
@@ -152,23 +152,23 @@ theorem forall_close_elim {σ : Signature.{u, v, w}}
     hInstance
 
 /-- 以异质参数列按槽位次序实例化全称闭包定理。 -/
-theorem forall_close_elim_args_m {σ : Signature.{u, v, w}}
+theoremₛ forall_close_elim_args_m {σ : Signature.{u, v, w}}
     {T : Theory σ} {slots free : SortContext σ} {Γ : Context σ free}
     (φ : OpenFormula σ slots) (args : Arguments σ [] free slots)
     (hClosed : Derives T ([] : Context σ []) (Formula.fromSentence (Formula.forall_close φ))) :
     Derives T Γ (φ.substituteFree args.substitution) := by balance [forall_close_elim]
 
 /-- 以异质参数列直接从理论中的全称闭包公理实例化。 -/
-theorem forall_close_ax_args_m {σ : Signature.{u, v, w}}
-    {T : Theory σ} {slots free : SortContext σ} {Γ : Context σ free}
-    (φ : OpenFormula σ slots) (args : Arguments σ [] free slots)
+theoremₛ forall_close_ax_args_m ..
+    {T} {slots free} {Γ}
+    (φ args)
     (hAx : T (Formula.forall_close φ)) :
     Derives T Γ (φ.substituteFree args.substitution) :=
   forall_close_elim_args_m φ args (FirstOrder.Derives.theory_axiom hAx)
 
 end Derives
 
-@[subst_free] theorem _root_.YesMetaZFC.Logic.FirstOrder.FreshVariable.newest_substFree_m
+@[subst_free] theoremₛ _root_.YesMetaZFC.Logic.FirstOrder.FreshVariable.newest_substFree_m
     {σ : Signature.{u, v, w}} {free targetFree : SortContext σ} {sort : σ.SortSymbol}
     (τ : VariableSubstitution σ (sort :: free) [] targetFree) :
     (FreshVariable.newest (σ := σ) (free := free) sort).substituteFree τ = τ .here :=

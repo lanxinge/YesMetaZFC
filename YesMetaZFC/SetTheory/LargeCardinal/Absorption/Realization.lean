@@ -41,7 +41,7 @@ noncomputable def Ab_extension_height_d {ω cY Y F C U d X V J σ A Q T : M.Doma
     (∀ a y, E.mem y (e a) ↔ ∃ b, L.mem b a ∧ e b = y) ∧
     ∀ ξ, E.IsOrdinal ξ → ∃ α, L.IsOrdinal α ∧ e α = ξ ∧ M.mem α.val Y ∧ M.mem α.val θ
 
-theorem Ab_limit_d.height_l {ω cY Y S θ F C U d X V J σ A Q T : M.Domain}
+theoremₛ Ab_limit_d.height_l {ω cY Y S θ F C U d X V J σ A Q T}
     (target : Smem_d I cY Y S) (yt : M.TransitiveSet Y) (bound : Oh_bound_d Y θ)
     (lim : Ab_limit_d hZF ω cY Y F C U d X V J σ A Q T) :
     ∀ α, M.mem α X → M.IsOrdinal α → M.mem α θ := by
@@ -51,9 +51,8 @@ theorem Ab_limit_d.height_l {ω cY Y S θ F C U d X V J σ A Q T : M.Domain}
   have sub := lim.returns.ordinal_le_l hZF lim.omega lim.transitive yt lim.model target image ordinal
   balance [ordinal_down_l, ZF.modelsKP, bound.bound, bound.ordinal]
 
-theorem Ab_limit_d.extension_height_l {ω cY Y S θ F C U d X V J σ A Q T H : M.Domain}
-    (target : Smem_d I cY Y S) (yt : M.TransitiveSet Y) (bound : Oh_bound_d Y θ)
-    (lim : Ab_limit_d hZF ω cY Y F C U d X V J σ A Q T)
+theoremₛ Ab_limit_d.extension_height_l {ω cY Y S θ F C U d X V J σ A Q T H}
+    (target yt bound lim)
     (generic : Gset_d Q T Q X H) : Ab_extension_height_d hZF lim H θ := by
   dsimp only [Ab_extension_height_d]
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
@@ -90,7 +89,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+theoremₛ Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F b r₀ l p D E : M.Domain} {v₀ : Fin 26 → M.Domain}
     (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F)
     (start : Rd_entry_d b r₀ F) (tuple₀ : Rt_tuple_d v₀ r₀)
@@ -148,10 +147,9 @@ theorem Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
   exact fun j r v jr vr bj => (read j).mp (all j) r (v 17) (v 3) jr ⟨v,vr,rfl⟩ ⟨v,vr,rfl⟩ bj
 
 /-- 背景中的任意出生稠密集都由完整枚举登记，公平调度命中其同一返回像。 -/
-theorem Ab_run_d.dense_hit_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
-    {F b r₀ D : M.Domain} {v₀ : Fin 26 → M.Domain}
-    (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F)
-    (start : Rd_entry_d b r₀ F) (tuple₀ : Rt_tuple_d v₀ r₀)
+theoremₛ Ab_run_d.dense_hit_l ..
+    {F b r₀ D} {v₀}
+    (hΩ run start tuple₀)
     (inside : M.mem D (v₀ 1)) (dense : Dense_set_d M (v₀ 5) (v₀ 6) (v₀ 5) D) :
     ∃ j r, ∃ v : Fin 26 → M.Domain, ∃ E,
       M.mem b j ∧ Rd_entry_d j r F ∧ Rt_tuple_d v r ∧
@@ -210,7 +208,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+theoremₛ Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F d X V J σ A Q T H₀ : M.Domain}
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) (ctx : Ab_return_order_d F C.val U.val)
     (lim : Ab_limit_d hZF ω.val cY.val Y.val F C.val U.val d X V J σ A Q T)
@@ -234,13 +232,7 @@ theorem Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
     have pc := run.returned_condition_l hZF lim.omega ctx ir vr ha az
     exact ⟨p,leg.1.1.output_mem_of_pairMember ap,
       (lim.returns.member_l I hZF lim.omega lim.model run.target pz lim.product_image).mpr pc,pz⟩
-  let ρ : Env M 2 := ⟨fun k => [σ,H₀].get k,fun _ => σ⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
-  have read p : φ.denote ρ p ↔ ∃ z, Rd_entry_d p z σ ∧ M.mem z H₀ := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,Formula.satisfies_mem_iff]
-    rfl
-  obtain_dep ⟨H,sep⟩ := ZF.separation_exists_d hZF φ ρ Q
-  have members p := (sep p).trans (and_congr_right fun _ => read p)
+  obtainₛ H, members := ⟪p ∈ Q | ∃ z, rd_entry0_sat_l(p, z, σ) ∧ z ∈ H₀⟫
   have sub : M.MemberSubset H Q := fun p hp => ((members p).mp hp).1
   have proper (p : L.Domain) (hp : M.mem p.val H) : L.mem p q ∧ p ≠ q := by
     refine ⟨lmem.mp (sub p.val hp),fun eq => ?_⟩
@@ -318,10 +310,10 @@ theorem Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
   exact ⟨H,(lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) q t q H).mpr ⟨sub,generic⟩,members⟩
 
 /-- 同一原运行生产全乘积泛型、壳内实数种子及实际扩张的严格高度界。 -/
-theorem Ab_run_d.generic_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
-    {F T₀ Q₀ G₀ U₀ : M.Domain}
+theoremₛ Ab_run_d.generic_l ..
+    {F T₀ Q₀ G₀ U₀}
     (hΩ : M.IsOmega ω.val)
-    (run : Ab_run_d I P ω.val cY.val Y.val S.val F)
+    (run)
     (system : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val ω.val T₀ Q₀ G₀ cY.val Y.val S.val U₀)
     (records : ∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r → Wi_keep_d (v 23) (v 24) (v 25) Q₀ G₀ U₀) :
     Ab_generic_d hZF P ω.val cY.val Y.val F := by
@@ -349,7 +341,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 极限接受原条件只依赖背景帧及同一返回生成滤子。 -/
-theorem Ab_limit_d.condition_l {P ω cY Y S C U F d X V J σ A Q T H H₀ i r j q q' : M.Domain}
+theoremₛ Ab_limit_d.condition_l {P ω cY Y S C U F d X V J σ A Q T H H₀ i r j q q' : M.Domain}
     {v : Fin 26 → M.Domain}
     (run : Ab_run_d I P ω cY Y S F) (ctx : Ab_return_order_d F C U)
     (filter : Ab_filter_d F C U H₀)
@@ -371,7 +363,7 @@ variable {c P R : M.Domain}
   (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c P R) (trans : M.TransitiveSet P)
 include trans
 
-theorem Ab_run_d.prefix_filter_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+theoremₛ Ab_run_d.prefix_filter_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F : M.Domain} {v : Fin 26 → (smdl_structure_l I (R := R) model.1.2.1).Domain}
     (hΩ : M.IsOmega ω.val)
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F)
@@ -434,7 +426,7 @@ noncomputable def Ab_prefix_reals_d {ω cY Y F C U d X V J σ A Q T : M.Domain}
     ∃ j : L.Domain → E.Domain, (∀ a, Gval_d L C S C G a (j a)) ∧
       ∀ y, Fn0_d (j w) (j w) y → ∃ x, M.mem x B ∧ Fn_read_d Subtype.val j y x
 
-theorem Ab_limit_d.prefix_generic_l {ω cY Y F C U d X V J σ A Q T H : M.Domain}
+theoremₛ Ab_limit_d.prefix_generic_l {ω cY Y F C U d X V J σ A Q T H : M.Domain}
     (lim : Ab_limit_d hZF ω cY Y F C U d X V J σ A Q T) (generic : Gset_d Q T Q X H)
     {n B S : (smdl_structure_l I (R := V) lim.model.1.2.1).Domain}
     (hn : (smdl_structure_l I (R := V) lim.model.1.2.1).mem n ⟨ω,lim.inside.1⟩)
@@ -443,8 +435,7 @@ theorem Ab_limit_d.prefix_generic_l {ω cY Y F C U d X V J σ A Q T H : M.Domain
     ∃ K, Fp_filter_project_d B.val T H K ∧ Gset_d B.val S.val B.val X K := by
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
   have hL := ZFC.models_zf_l (lim.theory.native_l I hZF lim.omega)
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction hL (kp_pair_l (ZF.modelsKP hL))
-    lim.alphabet.function lim.alphabet.domain
+  obtainₛ W, range := ⟪ranₛ((⟨A, lim.inside.2.1⟩ : L.Domain))⟫ via lim.alphabet.function, lim.alphabet.domain
   have fa : L.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hL)) ⟨A,lim.inside.2.1⟩ ⟨ω,lim.inside.1⟩ W :=
     ⟨lim.alphabet.function,lim.alphabet.domain,by
     intro i hi
@@ -453,8 +444,8 @@ theorem Ab_limit_d.prefix_generic_l {ω cY Y F C U d X V J σ A Q T H : M.Domain
   exact Model.Forcing.Internal.Smem_d.product_project_l hZF lim.model lim.transitive hL
     lim.clock hn fa lim.product stage generic
 
-theorem Ab_limit_d.prefix_values_l {ω cY Y F C U d X V J σ A Q T H B : M.Domain}
-    (lim : Ab_limit_d hZF ω cY Y F C U d X V J σ A Q T) (generic : Gset_d Q T Q X H)
+theoremₛ Ab_limit_d.prefix_values_l {ω cY Y F C U d X V J σ A Q T H B}
+    (lim generic)
     (inside : ∀ x, Ab_limit_real_d hZF lim H x → M.mem x B) : Ab_prefix_reals_d hZF lim H B := by
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
   have hL := ZFC.models_zf_l (lim.theory.native_l I hZF lim.omega)
@@ -467,11 +458,10 @@ theorem Ab_limit_d.prefix_values_l {ω cY Y F C U d X V J σ A Q T H B : M.Domai
   obtain_dep ⟨x,real,code,read⟩ := all y hy
   exact ⟨x,inside x ⟨real,n,C,S,⟨ω,lim.inside.1⟩,K,hn,stage,projection,code⟩,read⟩
 
-theorem Ab_limit_d.stage_real_l {P ω cY Y S C U F d X V J σ A Q T H H₀ x : M.Domain}
+theoremₛ Ab_limit_d.stage_real_l {P ω cY Y S C U F d X V J σ A Q T H H₀ x}
     (run : Ab_run_d I P ω cY Y S F) (ctx : Ab_return_order_d F C U)
     (filter : Ab_filter_d F C U H₀)
-    (lim : Ab_limit_d hZF ω cY Y F C U d X V J σ A Q T)
-    (generic : Gset_d Q T Q X H)
+    (lim generic)
     (members : ∀ p, M.mem p H ↔ M.mem p Q ∧ ∃ z, Rd_entry_d p z σ ∧ M.mem z H₀)
     (real : Ab_stage_real_d ω F x) : Ab_limit_real_d hZF lim H x := by
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
@@ -543,7 +533,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c P R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
-theorem Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+theoremₛ Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F d X V J σ A Q T H H₀ x : M.Domain}
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) (ctx : Ab_return_order_d F C.val U.val)
     (filter : Ab_filter_d F C.val U.val H₀)
@@ -649,14 +639,10 @@ theorem Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R) m
     (fn0_function_l (ZF.modelsKP hZF) fx).1.1
 
 /-- 同一全乘积泛型的有限前缀实数并集，恰为测试模型的全部实数。 -/
-theorem Ab_limit_d.reals_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
-    {F d X V J σ A Q T H H₀ B : M.Domain}
+theoremₛ Ab_limit_d.reals_l ..
+    {F d X V J σ A Q T H H₀ B}
     (space : Rb_reals_d P ω.val B)
-    (run : Ab_run_d I P ω.val cY.val Y.val S.val F) (ctx : Ab_return_order_d F C.val U.val)
-    (filter : Ab_filter_d F C.val U.val H₀)
-    (lim : Ab_limit_d hZF ω.val cY.val Y.val F C.val U.val d X V J σ A Q T)
-    (generic : Gset_d Q T Q X H)
-    (members : ∀ p, M.mem p H ↔ M.mem p Q ∧ ∃ z, Rd_entry_d p z σ ∧ M.mem z H₀) :
+    (run ctx filter lim generic members) :
     ∀ x, Ab_limit_real_d hZF lim H x ↔ M.mem x B := by
   intro x
   constructor
@@ -702,7 +688,7 @@ noncomputable def Ab_real_name_d {ω cY Y F C U d X V J σ A Q T : M.Domain}
         ∀ x, M.mem x B → ∃ y, (E.mem y Z ∧ Fn_read_d Subtype.val j y x) ∧
           ∀ z, (E.mem z Z ∧ Fn_read_d Subtype.val j z x) → z = y
 
-theorem Ab_limit_d.real_name_l {ω cY Y F C U d X V J σ A Q T H B : M.Domain}
+theoremₛ Ab_limit_d.real_name_l {ω cY Y F C U d X V J σ A Q T H B}
     (lim : Ab_limit_d hZF ω cY Y F C U d X V J σ A Q T)
     (generic : Gset_d Q T Q X H) (same : ∀ x, Ab_limit_real_d hZF lim H x ↔ M.mem x B) :
     Ab_real_name_d hZF lim H B := by
@@ -712,8 +698,7 @@ theorem Ab_limit_d.real_name_l {ω cY Y F C U d X V J σ A Q T H B : M.Domain}
   let a : L.Domain := ⟨A,lim.inside.2.1⟩
   let q : L.Domain := ⟨Q,lim.inside.2.2.1⟩
   let t : L.Domain := ⟨T,lim.inside.2.2.2⟩
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction hL (kp_pair_l (ZF.modelsKP hL))
-    lim.alphabet.function lim.alphabet.domain
+  obtainₛ W, range := ⟪ranₛ(a)⟫ via lim.alphabet.function, lim.alphabet.domain
   have fa : L.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hL)) a w W :=
     ⟨lim.alphabet.function,lim.alphabet.domain,fun i hi => by
       obtain_dep ⟨b,ib⟩ := (lim.alphabet.domain i).mp hi
@@ -770,9 +755,9 @@ noncomputable def Ab_jensen_d (ω B : (smdl_structure_l I (R := R) model.1.2.1).
         Relative.Ja_d S ξ W ∧ Relative.Ja_d S₀ α W₀ ∧ e W = W₀.val) ∧
       ∃ hE : E.Models KPi, Relative.La_transport_d I model native hE S Z B e
 
-theorem Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
-    {ω B : (smdl_structure_l I (R := R) model.1.2.1).Domain}
-    {cY Y F C U d X V J σ A Q T H θ : M.Domain}
+theoremₛ Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
+    {ω B}
+    {cY Y F C U d X V J σ A Q T H θ}
     (inside : M.MemberSubset Y K)
     (space : Baire_d (kp_pair_l (ZF.modelsKP native)) ω B)
     (lim : Ab_limit_d hZF ω.val cY Y F C U d X V J σ A Q T)
@@ -889,9 +874,9 @@ noncomputable def Ab_truth_d (ω B : (smdl_structure_l I (R := R) model.1.2.1).D
       ∃ y : Fin n → (Relative.lr_model_l native).Domain,
         (∀ k, (y k).val.val = x k) ∧ Sr_truth_d b φ y
 
-theorem Ab_limit_d.truth_l
-    {ω B : (smdl_structure_l I (R := R) model.1.2.1).Domain}
-    {P₀ cY Y S C U θ F d X V J σ A Q T H H₀ : M.Domain}
+theoremₛ Ab_limit_d.truth_l
+    {ω B}
+    {P₀ cY Y S C U θ F d X V J σ A Q T H H₀}
     (run : Ab_run_d I P₀ ω.val cY Y S F) (ctx : Ab_return_order_d F C U)
     (filter : Ab_filter_d F C U H₀)
     (lim : Ab_limit_d hZF ω.val cY Y F C U d X V J σ A Q T)
@@ -922,7 +907,7 @@ theorem Ab_limit_d.truth_l
   obtain_dep ⟨clock,alphabet,product,stage⟩ := (ab_kernel_read_l I data.model data.transitive hN w a p t m b s).mp data.kernel
   have hm : N.mem m w := (data.model.2 m.val w.val).mpr ⟨m.property,w.property,
     frame.index⟩
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction hN (kp_pair_l (ZF.modelsKP hN)) alphabet.function alphabet.domain
+  obtainₛ W, range := ⟪ranₛ(a)⟫ via alphabet.function, alphabet.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hN)) a w W :=
     ⟨alphabet.function,alphabet.domain,fun k hk => by
       obtain_dep ⟨z,kz⟩ := (alphabet.domain k).mp hk
@@ -994,7 +979,7 @@ noncomputable def Ab_common_d {cY Y S : M.Domain} (target : Smem_d I cY Y S) (P 
       Ab_jensen_d hZF target native Ω B θ lim H ∧
       Ab_truth_d hZF target native Ω B lim.omega F
 
-theorem Ab_run_d.common_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
+theoremₛ Ab_run_d.common_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
     {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F T₀ Q₀ G₀ U₀ : M.Domain}
     (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F)
     (system : Wi_state_d I ω.val ω.val T₀ Q₀ G₀ cY.val Y.val S.val U₀)
@@ -1064,7 +1049,7 @@ noncomputable def Ab_upload_d {c P R : M.Domain} (model : Smem_d I c P R)
         Formula.satisfies (⟨Fin.cases B y,fun _ => B⟩ : Env _ (n+1))
           (Relative.dr_m φ .newest (fun k => .bound k.succ))
 
-theorem Ab_common_d.upload_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
+theoremₛ Ab_common_d.upload_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
     {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
     (target : Smem_d I cY.val Y.val S.val) (yt : M.TransitiveSet Y.val) (hw : M.IsOmega ω.val)
     (common : Ab_common_d hZF target P ω.val F) : Ab_upload_d hZF model ω hw F := by
@@ -1115,7 +1100,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原运行、并历史、共同层及原公式出口共用同一个实际直接极限。 -/
-theorem Ab_run_d.finish_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
+theoremₛ Ab_run_d.finish_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
     {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F : M.Domain} (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F) :
     ∃ D H T Q G U, Wi_history_d hZF ω.val cY.val Y.val S.val ω.val D H ∧

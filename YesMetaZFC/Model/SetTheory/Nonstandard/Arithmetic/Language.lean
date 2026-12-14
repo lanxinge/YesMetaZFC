@@ -1,5 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Syntax
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 
 /-! # 算术公式在内部 ω 上的相对化 -/
 namespace YesMetaZFC.Model.SetTheory.OmegaArithmetic

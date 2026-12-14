@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable def reflectionTemplate_m (G : Delta0ProofGraph) (φ : SetSentence) : FormulaTemplate.Unary :=
   ⟨G.provability (.fvar .here) ⟶ₘ φ.weakenFree SetSort.set⟩
 
-theorem reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpenTerm []) :
+theoremₛ reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpenTerm []) :
     reflectionTemplate_m G φ s = (G.provability s ⟶ₘ φ) := by
   unfold reflectionTemplate_m FormulaTemplate.apply_one FormulaTemplate.instantiate
   simp only [Formula.substituteMapped]
@@ -38,8 +38,8 @@ theorem reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpe
 noncomputable def fixedPoint_m (D : Delta0CodeDomain) (G : Delta0ProofGraph) (φ : SetSentence) : SetSentence :=
   ObjectDiagonal.fixedPoint D (reflectionTemplate_m G φ)
 
-theorem fixed_point_m {T : SetTheory} (S : ObjectDiagonal.Support T)
-    (G : Delta0ProofGraph) (φ : SetSentence) :
+theoremₛ fixed_point_m {T} (S : ObjectDiagonal.Support T)
+    (G φ) :
     Derives T [] (fixedPoint_m S.core.code_domain G φ ↔ₘ
       (G.provability (IntrinsicQuotation.quote (fixedPoint_m S.core.code_domain G φ)) ⟶ₘ φ)) := by
   simpa only [fixedPoint_m, reflection_apply_m] using

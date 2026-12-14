@@ -47,7 +47,7 @@ set_predicate Ra_sp_exec_d / ra_sp_exec_m (A C L p n V R j y q) in M using k, k.
           ∃ x, rd_entry0_sat_l(l, x, s) ∧ rd_entry0_sat_l(z, x, V) ∧ Ra_sp_lower_d(R, z, j)) ∧
         Ra_sw_val_d(A, C, L, u, a, i, s, y)))⟫
 
-theorem Ra_sp_read_d.exec_l {k : M.Models KP} {ω A C L ρ p n V R j y q : M.Domain}
+theoremₛ Ra_sp_read_d.exec_l {k : M.Models KP} {ω A C L ρ p n V R j y q : M.Domain}
     (h : Ra_sp_read_d k ω A C L ρ p n V R j y q) : Ra_sp_exec_d k A C L p n V R j y q := by
   obtain_dep ⟨t, d, tag, h⟩ := h
   refine ⟨t, d, tag, ?_⟩
@@ -58,7 +58,7 @@ theorem Ra_sp_read_d.exec_l {k : M.Models KP} {ω A C L ρ p n V R j y q : M.Dom
     exact .inr (.inr ⟨ht, a, i, w, e, b, s, u, call, rest⟩)
 
 /-- 每个壳元素都有一个低层程序及其实际值表。运算只引用较小阶段的节点。 -/
-theorem Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x : M.Domain}
+theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (ord : Ra_order_value_d A α C L)
     (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B) (nt : M.MemberSubset ω ρ)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H)
@@ -74,7 +74,7 @@ theorem Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x : 
   obtain_dep ⟨D, G, _, Q, fn, read, _, qn, zero, step, union, _⟩ := h.chain_l Z hw oa ord
   obtain_dep ⟨E, f, fe, eH, xE, ff, rows⟩ := ZF.fc_chain_proof_l I Z hw qn zero step union x xH
   obtain_dep ⟨n, V, D', U, nw, bij, fu, keys⟩ := ZF.fc_rows_label_l I Z hw fe fn rows
-  obtain_dep ⟨J, inv, back⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ J, inv, back := ⟪invₛ(V)⟫ via bij
   obtain_dep ⟨R, fr, ranks⟩ := ZF.exists_compositionFunction Z I bij.1.1 ff
   have pR {i y l} (iy : Rd_entry_d i y V) (yl : Rd_entry_d y l f) : Rd_entry_d i l R :=
     (ranks i l).mpr ⟨bij.1.1.input_mem_of_pairMember iy, y, iy, yl⟩
@@ -113,7 +113,7 @@ theorem Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x : 
         exact ⟨p, tag, sv p mem⟩
       have fs' : M.IsSetFunctionFromTo I s b E := ⟨fs.1, fs.2.1,
         fun l lb => (fs.2.2 l lb).imp fun y h => ⟨fv.output_mem_of_pairMember (into h.2), h.2⟩⟩
-      obtain_dep ⟨w, fw, wread⟩ := ZF.exists_compositionFunction Z I fs' inv.1.1
+      obtainₛ w, fw, wread := ⟪J ∘ s⟫ via fs', inv.1.1
       obtain_dep ⟨d, dn, ud⟩ := inv.1.1.2.2 u (fv.output_mem_of_pairMember last)
       have dU := (back u d).mp ud
       have wB := rd_finite_seq_mem_l Z hw cl zB bw (fw.mono_target_l I (fun y hy =>
@@ -149,7 +149,7 @@ theorem Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x : 
       obtain_dep ⟨z, iz, ok⟩ := (sat i q).mp (prog i q iq)
       exact bij.1.1.1.2 i z y iz iy ▸ ok⟩
 
-private theorem Ra_sp_call_d.inj_l {q a i w d a' i' w' d' : M.Domain}
+private theoremₛ Ra_sp_call_d.inj_l {q a i w d a' i' w' d' : M.Domain}
     (h : Ra_sp_call_d q a i w d) (g : Ra_sp_call_d q a' i' w' d') :
     a = a' ∧ i = i' ∧ w = w' ∧ d = d' := by
   obtain_dep ⟨v, z, av, iz, hd⟩ := h
@@ -158,8 +158,8 @@ private theorem Ra_sp_call_d.inj_l {q a i w d a' i' w' d' : M.Domain}
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M iz iz'
   exact ⟨rfl, rfl, kpair_injective_l M hd hd'⟩
 
-private theorem Ra_sp_exec_d.unique_l (Z : M.Models ZF) {A α C L p n V W R j x y q : M.Domain}
-    (oa : M.IsOrdinal α) (ord : Ra_order_value_d A α C L)
+private theoremₛ Ra_sp_exec_d.unique_l (Z) {A α C L p n V W R j x y q}
+    (oa ord)
     (h : Ra_sp_exec_d (ZF.modelsKP Z) A C L p n V R j x q)
     (g : Ra_sp_exec_d (ZF.modelsKP Z) A C L p n W R j y q)
     (earlier : ∀ i a b, Ra_sp_lower_d R i j → Rd_entry_d i a V → Rd_entry_d i b W → a = b) : x = y := by
@@ -202,8 +202,8 @@ private set_predicate Ra_sp_agree_d / ra_sp_agree_m (n R V W i) in M :=
     rd_entry0_sat_l(j, y, V) → rd_entry0_sat_l(j, z, W) → Formula.satisfies_extensionalEq_iff_eq(y, z)⟫
 
 /-- 同一个低层程序只有一张值表。归纳只使用节点所存的内部阶段。 -/
-theorem ra_sp_program_unique_l (Z : M.Models ZF) {ω A α C L p n P B R V W : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (ord : Ra_order_value_d A α C L)
+theoremₛ ra_sp_program_unique_l (Z) {ω A α C L p n P B R V W}
+    (hw oa ord)
     (fp : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) P n B)
     (fr : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) R n ω)
     (fv : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) V n C)
@@ -212,14 +212,10 @@ theorem ra_sp_program_unique_l (Z : M.Models ZF) {ω A α C L p n P B R V W : M.
     (hw' : ∀ i x q, Rd_entry_d i x W → Rd_entry_d i q P → Ra_sp_exec_d (ZF.modelsKP Z) A C L p n W R i x q) :
     V = W := by
   let k := ZF.modelsKP Z
-  let ρ₀ : Env M 4 := ⟨fun j => [W, V, R, n].get j, fun _ => W⟩
-  let φ : UnarySchema 4 := {code := closedₛ .neg (ra_sp_agree_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat i : φ.denote ρ₀ i ↔ ¬ Ra_sp_agree_d n R V W i := by
-    simp only [φ, schema_read, Formula.satisfies_neg_iff, ra_sp_agree_sat_l k.1]; rfl
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ ρ₀ ω
+  obtainₛ D, hd := ⟪i ∈ ω | ¬ Ra_sp_agree_d(n, R, V, W, i)⟫
   have all : Ra_sp_agree_d n R V W ω := by
     apply (hw.isOrdinal k).induction (Ra_sp_agree_d n R V W)
-      ⟨D, fun i => (hd i).trans (and_congr_right fun _ => sat i)⟩
+      ⟨D, hd⟩
     intro m _ ih j jn r rm jr x y jx jy
     obtain_dep ⟨q, _, jq⟩ := fp.2.2 j jn
     apply (hv j x q jx jq).unique_l Z oa ord (hw' j y q jy jq)

@@ -31,7 +31,7 @@ noncomputable def mb_class_branch_m {n d} (T : UnarySchema n) (R H : BinarySchem
     (e : Fin n → Term d) (κ : Term d) : Formula 1 d :=
   .imp (mb_class_levels_m T R H e κ) (.existsE (mb_class_chain_m T R (fun i => (e i).weaken) .newest))
 
-theorem mb_class_branch_closed_l {n d} (T : UnarySchema n) (R H : BinarySchema n)
+theoremₛ mb_class_branch_closed_l {n d} (T : UnarySchema n) (R H : BinarySchema n)
     (e : Fin n → Term d) (κ : Term d) (he : ∀ i, (e i).freeSupport = []) (hk : κ.freeSupport = []) :
     (mb_class_branch_m T R H e κ).FreeClosed := by
   simp -implicitDefEqProofs [mb_class_branch_m,mb_class_levels_m,mb_class_chain_m,mb_class_comp_m,
@@ -50,8 +50,7 @@ noncomputable def Mb_class_chain_d {n} (T : UnarySchema n) (R : BinarySchema n) 
   (∀ x, M.mem x B → ∀ y, M.mem y B → Mb_class_comp_d R ρ x y) ∧
   ∀ x, T.denote ρ x → (∀ y, M.mem y B → Mb_class_comp_d R ρ x y) → M.mem x B
 
-theorem mb_class_branch_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (T : UnarySchema n) (R H : BinarySchema n)
-    (e : Fin n → Term d) (κ : Term d) :
+theoremₛ mb_class_branch_sat_l (ext : Extensional M) .. (ρ : Env M d) (T R H e κ) :
     Formula.satisfies ρ (mb_class_branch_m T R H e κ) ↔
       let η : Env M n := ⟨fun i => (e i).eval ρ,ρ.free⟩
       Mb_class_levels_d T R H η (κ.eval ρ) → ∃ B, Mb_class_chain_d T R η B := by

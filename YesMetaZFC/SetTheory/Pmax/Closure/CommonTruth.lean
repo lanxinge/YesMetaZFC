@@ -15,7 +15,7 @@ private noncomputable def cl_common_eval_m {d n m} (φ : Formula 1 (n+m)) (Y s :
   rt_bexists_m n Y <| .conj (rb_conj_m (fun i => rd_entry0_m (lift s) (v i) (lift (f i))))
     (lr_rel_m φ (lift Y) (Fin.addCases v (fun i => lift (a i))))
 
-private theorem cl_common_eval_delta_l {d n m} (φ : Formula 1 (n+m)) (Y s : Term d)
+private theoremₛ cl_common_eval_delta_l {d n m} (φ : Formula 1 (n+m)) (Y s : Term d)
     (f : Fin n → Term d) (a : Fin m → Term d) : (cl_common_eval_m φ Y s f a).IsDelta0 := by
   have conj {k : Nat} (g : Fin k → Formula 1 (d+n)) (hg : ∀ j, (g j).IsDelta0) : (rb_conj_m g).IsDelta0 := by
     induction k with
@@ -23,8 +23,7 @@ private theorem cl_common_eval_delta_l {d n m} (φ : Formula 1 (n+m)) (Y s : Ter
     | succ k ih => exact .conj (hg 0) (ih (fun i => g i.succ) (fun i => hg i.succ))
   exact rt_bexists_delta_l Y (.conj (conj _ (fun _ => rd_entry0_delta_l ..)) (lr_rel_delta_l ..))
 
-private theorem cl_common_eval_closed_l {d n m} (φ : Formula 1 (n+m)) (closed : φ.FreeClosed) (Y s : Term d)
-    (f : Fin n → Term d) (a : Fin m → Term d) (hy : Y.freeSupport = []) (hs : s.freeSupport = [])
+private theoremₛ cl_common_eval_closed_l .. (φ) (closed : φ.FreeClosed) (Y s f a) (hy : Y.freeSupport = []) (hs : s.freeSupport = [])
     (hf : ∀ i, (f i).freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) : (cl_common_eval_m φ Y s f a).FreeClosed := by
   apply rt_bexists_closed_l _ _ hy
   have lift (t : Term d) (ht : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by simpa [rt_lift_m] using ht
@@ -45,9 +44,9 @@ noncomputable def Cl_point_truth_d {Y R : M.Domain} (ne : ∃ y, M.mem y Y) {n m
   ∃ v : Fin n → L.Domain, (∀ i, Rd_entry_d s (v i).val (f i)) ∧
     ∀ g, Formula.satisfies (⟨Fin.addCases v a,g⟩ : Env L (n+m)) φ
 
-private theorem cl_common_eval_sat_l {d n m} {Y R c : M.Domain} (src : Smem_d I c Y R)
-    (tr : M.TransitiveSet Y) (φ : Formula 1 (n+m)) (closed : φ.FreeClosed) (ρ : Env M d)
-    (L s : Term d) (f : Fin n → Term d) (a : Fin m → Term d) (hl : L.eval ρ = Y)
+private theoremₛ cl_common_eval_sat_l .. {Y R c} (src : Smem_d I c Y R)
+    (tr : M.TransitiveSet Y) (φ closed) (ρ : Env M d)
+    (L s : Term d) (f a) (hl : L.eval ρ = Y)
     (u : Fin m → (smdl_structure_l I (R := R) src.1.2.1).Domain) (ua : ∀ i, (a i).eval ρ = (u i).val) :
     Formula.satisfies ρ (cl_common_eval_m φ L s f a) ↔
       Cl_point_truth_d Z src.1.2.1 φ (fun i => (f i).eval ρ) u (s.eval ρ) := by
@@ -82,9 +81,9 @@ private theorem cl_common_eval_sat_l {d n m} {Y R c : M.Domain} (src : Smem_d I 
     simpa only [rd_entry0_sat_l Z.1,rt_lift_eval_l,read] using hv i
 
 /-- 有限批代表与原载体同处一个工作行时，有界分离产生精确的逐点真值集。 -/
-theorem cl_common_truth_inside_l {ω δ Y R c W S d κ J Q : M.Domain}
-    (src : Smem_d I c Y R) (tr : M.TransitiveSet Y) (work : Co_row_d Z ω d W S κ J Q)
-    (yW : M.mem Y W) (dW : M.mem δ W) {n m} (φ : Formula 1 (n+m)) (closed : φ.FreeClosed)
+theoremₛ cl_common_truth_inside_l {ω δ Y R c W S d κ J Q}
+    (src tr) (work : Co_row_d Z ω d W S κ J Q)
+    (yW : M.mem Y W) (dW : M.mem δ W) {n m} (φ closed)
     (f : Fin n → M.Domain) (hf : ∀ i, M.mem (f i) W)
     (a : Fin m → (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     ∃ A, M.mem A W ∧ ∀ s, M.mem s A ↔ M.mem s δ ∧ Cl_point_truth_d Z src.1.2.1 φ f a s := by
@@ -112,10 +111,9 @@ theorem cl_common_truth_inside_l {ω δ Y R c W S d κ J Q : M.Domain}
   exact eq ▸ sat
 
 /-- 在较晚工作行选取旧行中的公式见证，所得整条函数仍以旧行为值域。 -/
-theorem cl_common_witness_inside_l {ω δ Y R c W S d κ J Q B : M.Domain} (hw : M.IsOmega ω)
-    (src : Smem_d I c Y R) (tr : M.TransitiveSet Y) (work : Co_row_d Z ω d W S κ J Q)
-    (yW : M.mem Y W) (dW : M.mem δ W) (bW : M.mem B W) {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (f : Fin n → M.Domain) (hf : ∀ i, M.mem (f i) W)
+theoremₛ cl_common_witness_inside_l {ω δ Y R c W S d κ J Q B} (hw : M.IsOmega ω)
+    (src tr work yW dW) (bW : M.mem B W) {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
+    (f hf)
     (total : ∀ s, M.mem s δ → M.mem s B →
       ∃ x : (smdl_structure_l I (R := R) src.1.2.1).Domain,
         Cl_point_truth_d Z src.1.2.1 φ f (fun _ => x) s) :
@@ -155,8 +153,8 @@ noncomputable def Cl_work_cover_d (ω δ X : M.Domain) : Prop :=
   ∀ v : List M.Domain, (∀ x, x ∈ v → M.mem x X) → ∃ W d S J Q,
     M.MemberSubset W X ∧ (∀ x, x ∈ v → M.mem x W) ∧ Co_row_d Z ω d W S δ J Q
 
-theorem cl_work_cover_chain_l (CM : M.Models ZFC) {ω Ω z δ a E F N J X : M.Domain}
-    (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) :
+theoremₛ cl_work_cover_chain_l (CM : M.Models ZFC) {ω Ω z δ a E F N J X}
+    (hw) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) :
     Cl_work_cover_d (ZFC.models_zf_l CM) ω δ X := by
   intro v hv
   let Z := ZFC.models_zf_l CM
@@ -168,10 +166,10 @@ theorem cl_work_cover_chain_l (CM : M.Models ZFC) {ω Ω z δ a E F N J X : M.Do
   exact_pack ⟨W,d,S,V,Q,fun x xW => (h.union x).mpr ⟨j,jw,W,jW,xW⟩,own,row⟩
 
 /-- 精确真值集属于原模型并。 -/
-theorem cl_common_truth_l {ω δ X Y R c : M.Domain} (cover : Cl_work_cover_d Z ω δ X)
-    (src : Smem_d I c Y R) (tr : M.TransitiveSet Y) (yX : M.mem Y X) (dX : M.mem δ X)
-    {n m} (φ : Formula 1 (n+m)) (closed : φ.FreeClosed) (f : Fin n → M.Domain) (hf : ∀ i, M.mem (f i) X)
-    (a : Fin m → (smdl_structure_l I (R := R) src.1.2.1).Domain) :
+theoremₛ cl_common_truth_l {ω δ X Y R c} (cover : Cl_work_cover_d Z ω δ X)
+    (src tr) (yX : M.mem Y X) (dX : M.mem δ X)
+    {n m} (φ closed f) (hf : ∀ i, M.mem (f i) X)
+    (a) :
     ∃ A, M.mem A X ∧ ∀ s, M.mem s A ↔ M.mem s δ ∧ Cl_point_truth_d Z src.1.2.1 φ f a s := by
   obtain_dep ⟨W,d,S,J,Q,sub,own,row⟩ := cover (Y::δ::List.ofFn f) (by
     intro x hx
@@ -185,12 +183,8 @@ theorem cl_common_truth_l {ω δ X Y R c : M.Domain} (cover : Cl_work_cover_d Z 
     (fun i => own (f i) (by simp)) a
   exact ⟨A,sub A aW,read⟩
 
-theorem cl_common_witness_l {ω δ X Y R c B : M.Domain} (hw : M.IsOmega ω) (cover : Cl_work_cover_d Z ω δ X)
-    (src : Smem_d I c Y R) (tr : M.TransitiveSet Y) (yX : M.mem Y X) (dX : M.mem δ X) (bX : M.mem B X)
-    {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) (f : Fin n → M.Domain) (hf : ∀ i, M.mem (f i) X)
-    (total : ∀ s, M.mem s δ → M.mem s B →
-      ∃ x : (smdl_structure_l I (R := R) src.1.2.1).Domain,
-        Cl_point_truth_d Z src.1.2.1 φ f (fun _ => x) s) :
+theoremₛ cl_common_witness_l {ω δ X Y R c B} (hw cover src tr yX dX) (bX : M.mem B X)
+    {n} (φ closed f hf total) :
     ∃ g, M.mem g X ∧ Fn0_d δ Y g ∧
       ∀ s (x : (smdl_structure_l I (R := R) src.1.2.1).Domain), M.mem s B → Rd_entry_d s x.val g →
         Cl_point_truth_d Z src.1.2.1 φ f (fun _ => x) s := by

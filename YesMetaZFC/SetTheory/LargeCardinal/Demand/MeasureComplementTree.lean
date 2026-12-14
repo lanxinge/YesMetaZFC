@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
-private theorem rq_stage_l {ω a b : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ rq_stage_l {ω a b} (hw : M.IsOmega ω)
     (aw : M.mem a ω) (bw : M.mem b ω) : ∃ k, M.mem k ω ∧ M.mem a k ∧ M.mem b k := by
   rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare a aw b bw with e | ab | ba
   · obtain_dep ⟨k,s,kw⟩ := hw.1.2 b bw
@@ -19,7 +19,7 @@ private theorem rq_stage_l {ω a b : M.Domain} (hw : M.IsOmega ω)
     exact ⟨k,kw,s.predecessor_mem,(s b).mpr (.inl ba)⟩
 
 include Z in
-private theorem rq_zip_left_l {k X Y t v b : M.Domain} (zip : Td_zip_d t v b)
+private theoremₛ rq_zip_left_l {k X Y t v b} (zip : Td_zip_d t v b)
     (ft : Fn0_d k X t) (fv : Fn0_d k Y v) : M.IsLeftFunctionProjection I t b k X := by
   refine ⟨by balance [fn0_function_l] ,fun i a => ⟨?_,?_⟩⟩
   · intro ia
@@ -32,8 +32,8 @@ private theorem rq_zip_left_l {k X Y t v b : M.Domain} (zip : Td_zip_d t v b)
 
 /-- 先从给定实际字母表分离有限检验树，再识别其全部实际分支。
     任意待比较的两个候选都在某个共同有限阶段完成检查。 -/
-theorem rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H : M.Domain}
-    (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Y ω Λ)
+theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
+    (hw) (pair : M.IsCartesianProduct I Y ω Λ)
     (space : Fseq_space_d I ω Y H) :
     ∃ R, Tree_d H R ∧
       (∀ b, M.mem b R ↔ M.mem b H ∧ Rq_complement_node_d ω P Q T U_t e θ J Λ b) ∧
@@ -41,12 +41,7 @@ theorem rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H : M.Domain}
         ∃ f, Fn0_d ω Λ f ∧ Rq_checks_d ω P Q T U_t e θ J ω x f) := by
   let kp := ZF.modelsKP Z
   have ow := hw.isOrdinal kp
-  let ρ : Env M 9 := ⟨fun i => [Λ,J,θ,e,U_t,T,Q,P,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 9 := {code := closedₛ (rq_complement_node_m (.bound 9) (.bound 8) (.bound 7)
-    (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  obtain_dep ⟨R,sep⟩ := ZF.separation_exists_d Z φ ρ H
-  have val b : M.mem b R ↔ M.mem b H ∧ Rq_complement_node_d ω P Q T U_t e θ J Λ b :=
-    (sep b).trans (and_congr_right fun _ => readₛ rq_complement_node_sat_l Z.1 (ρ.push b) ..)
+  obtainₛ R, val := ⟪b ∈ H | Rq_complement_node_d(ω, P, Q, T, U_t, e, θ, J, Λ, b)⟫
   have tree : Tree_d H R := by
     refine ⟨fun b hb => ((val b).mp hb).1,fun b hb a ah ab => ?_⟩
     obtain_dep ⟨bh,k,kw,x,f,fx,ff,zip,checks⟩ := (val b).mp hb
@@ -58,8 +53,8 @@ theorem rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H : M.Domain}
     have lk : M.MemberSubset l k := fun i il => by
       obtain_dep ⟨p,_,ip⟩ := af.2.2 i il
       exact bf.input_mem_of_pairMember ((cut.2 i p).mp ip).2
-    obtain_dep ⟨s,sc⟩ := ZF.exists_restriction Z I x l
-    obtain_dep ⟨g,gc⟩ := ZF.exists_restriction Z I f l
+    obtainₛ s, sc := ⟪x ↾ l⟫ using I
+    obtainₛ g, gc := ⟪f ↾ l⟫ using I
     have xf := fn0_function_l kp fx
     have sf := sc.isSetFunctionFromTo xf lk
     have gf := gc.isSetFunctionFromTo (fn0_function_l kp ff) lk
@@ -126,9 +121,9 @@ theorem rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H : M.Domain}
     refine ⟨b,bf,(tree_branch_l I Z hw space bf).mpr ?_,rq_zip_left_l Z zip fx ff⟩
     intro k kw
     have sub := ow.transitive.memberSubset kw
-    obtain_dep ⟨p,pc⟩ := ZF.exists_restriction Z I b k
-    obtain_dep ⟨s,sc⟩ := ZF.exists_restriction Z I x k
-    obtain_dep ⟨g,gc⟩ := ZF.exists_restriction Z I f k
+    obtainₛ p, pc := ⟪b ↾ k⟫ using I
+    obtainₛ s, sc := ⟪x ↾ k⟫ using I
+    obtainₛ g, gc := ⟪f ↾ k⟫ using I
     have xf := fn0_function_l kp fx
     have sf := sc.isSetFunctionFromTo xf sub
     have gf := gc.isSetFunctionFromTo (fn0_function_l kp ff) sub

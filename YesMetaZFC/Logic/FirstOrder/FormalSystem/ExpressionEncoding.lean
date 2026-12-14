@@ -811,7 +811,7 @@ noncomputable def free_variable_occurs_definition_instance {bound free : SetCont
 
 /-! ## 替换自然性快路径 -/
 
-private theorem free_weaken_m {b f g : SetContext}
+private theoremₛ free_weaken_m {b f g : SetContext}
     (τ : VariableSubstitution signature f b g) (x : SetTerm b f) :
     (x.weakenBound SetSort.set).substituteFree (VariableSubstitution.weakenBound SetSort.set τ) =
       (x.substituteFree τ).weakenBound SetSort.set := by
@@ -820,7 +820,7 @@ private theorem free_weaken_m {b f g : SetContext}
     (Term.substituteMapped_weakenBound SetSort.set
       (VariableSubstitution.boundId : VariableSubstitution signature b b g) τ x)
 
-@[simp] theorem syntax_transform_definition_instance_substituteFree
+@[simp] theoremₛ syntax_transform_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
     (τ : VariableSubstitution signature sourceFree bound targetFree)
     (kind operation depth variableIndex replacement source target :
@@ -846,9 +846,9 @@ private theorem free_weaken_m {b f g : SetContext}
     implication_formula_transform_condition, universal_formula_transform_condition,
     term_weaken_free_two, term_weaken_free_four, structural_list_code_term] <;> rfl
 
-@[simp] theorem free_variable_occurs_definition_instance_substituteFree
-    {bound sourceFree targetFree : SetContext}
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
+@[simp] theoremₛ free_variable_occurs_definition_instance_substituteFree
+    {bound sourceFree targetFree}
+    (τ)
     (kind variableIndex code : SetTerm bound sourceFree) :
     (free_variable_occurs_definition_instance
       kind variableIndex code).substituteFree τ =
@@ -889,7 +889,7 @@ noncomputable def formula_open_bound_condition {bound free : SetContext}
     numₘ(0), numₘ(0), replacement, source, target)
 
 /-- 打开 bound 层的公共图谓词与任意类型化替换交换。 -/
-@[simp] theorem formula_open_bound_condition_substituteMapped
+@[simp] theoremₛ formula_open_bound_condition_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (replacement source target : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -921,13 +921,10 @@ noncomputable def formula_swap_bound_condition {bound free : SetContext}
     syntax_transform_operation_term .swapBound,
     depth, cutoff, numₘ(0), source, target)
 
-@[simp] theorem formula_weaken_bound_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ formula_weaken_bound_condition_substituteMapped
+    ..
     (depth cutoff source target : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (formula_weaken_bound_condition depth cutoff source target) =
       formula_weaken_bound_condition
@@ -938,13 +935,10 @@ noncomputable def formula_swap_bound_condition {bound free : SetContext}
   simp [formula_weaken_bound_condition, Formula.substituteMapped,
     Arguments.substituteMapped]
 
-@[simp] theorem formula_swap_bound_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ formula_swap_bound_condition_substituteMapped
+    ..
     (depth cutoff source target : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (formula_swap_bound_condition depth cutoff source target) =
       formula_swap_bound_condition

@@ -47,9 +47,9 @@ noncomputable def binary_condition_list
       branch.condition formula certificate ∨ₘ
         binary_condition_list rest formula certificate
 
-theorem binary_condition_list_delta0
+theoremₛ binary_condition_list_delta0
     (branches : List BinaryBranch)
-    {bound free : SetContext}
+    {bound free}
     (formula certificate : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (binary_condition_list branches formula certificate) := by
@@ -62,7 +62,7 @@ theorem binary_condition_list_delta0
           (branch.delta0 formula certificate)
           ih
 
-theorem disj_neg
+theoremₛ disj_neg
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -72,7 +72,7 @@ theorem disj_neg
     Γ ⊢ₘ[T] ¬ₘ(left ∨ₘ right) := by
   derive_prop
 
-theorem binary_condition_list_neg
+theoremₛ binary_condition_list_neg
     {T : SetTheory}
     {free : SetContext}
     {branches : List BinaryBranch}
@@ -97,7 +97,7 @@ theorem binary_condition_list_neg
       simpa [binary_condition_list] using
         disj_neg hHeadNeg hRestNeg
 
-theorem binary_condition_of_mem
+theoremₛ binary_condition_of_mem
     {T : SetTheory}
     {branches : List BinaryBranch}
     {branch : BinaryBranch}
@@ -148,9 +148,9 @@ noncomputable def condition_list
       branch.condition formula certificate base ∨ₘ
         condition_list rest formula certificate base
 
-theorem condition_list_delta0
+theoremₛ condition_list_delta0
     (branches : List TernaryBranch)
-    {bound free : SetContext}
+    {bound free}
     (formula certificate base : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (condition_list branches formula certificate base) := by
@@ -163,7 +163,7 @@ theorem condition_list_delta0
           (branch.delta0 formula certificate base)
           ih
 
-theorem condition_list_neg
+theoremₛ condition_list_neg
     {T : SetTheory}
     {free : SetContext}
     {branches : List TernaryBranch}
@@ -188,7 +188,7 @@ theorem condition_list_neg
       simpa [condition_list] using
         disj_neg hHeadNeg hRestNeg
 
-theorem condition_of_mem
+theoremₛ condition_of_mem
     {T : SetTheory}
     {branches : List TernaryBranch}
     {branch : TernaryBranch}

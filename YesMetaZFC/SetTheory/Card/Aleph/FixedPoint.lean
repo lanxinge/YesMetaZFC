@@ -19,7 +19,7 @@ private set_predicate Af_fixed_d / af_fixed_m (ω κ a) in M using I :=
   ⟪Formula.satisfies_isAlephNumber_iff(ω, a, a) ∧ Formula.satisfies_isCofinality_iff(κ, a)⟫
 
 /-- 让每个新 Aleph 的指标超过此前所有值。长度为 κ 的并对 Aleph 封闭，且共尾度恰为 κ。 -/
-theorem ZFC.aleph_fixed_cf_l (Z : M.Models ZFC) {ω κ} (hw : M.IsOmega ω)
+theoremₛ ZFC.aleph_fixed_cf_l (Z : M.Models ZFC) {ω κ} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I κ) :
     ∃ Γ, M.IsOrdinal Γ ∧ M.IsAlephNumber I ω Γ Γ ∧ M.IsCofinality I κ Γ ∧
       ∀ a, M.mem a Γ → M.IsCofinality I κ a → ¬ M.IsAlephNumber I ω a a := by
@@ -39,15 +39,15 @@ theorem ZFC.aleph_fixed_cf_l (Z : M.Models ZFC) {ω κ} (hw : M.IsOmega ω)
     balance [ZF.aleph_isCardinal, KP.successor_isOrdinal]
   obtain ⟨F, seq⟩ := ZFC.transfinite_dependent_choice_l I Z hw ko φ ρ (by
     intro i H _ hist
-    obtain ⟨S, sr⟩ := ZF.exists_range_of_setFunction h I hist.1.2.1 hist.1.2.2
-    obtain ⟨U, uu⟩ := KP.exists_union K S
+    obtainₛ S, sr := ⟪ranₛ(H)⟫ via hist.1.2
+    obtainₛ U, uu := ⟪⋃S⟫
     have uo := Structure.IsOrdinal.of_union K uu (fun b bs => ((sr b).mp bs).elim (fun j jb => (card hist jb).1))
     obtain ⟨a, ao, au⟩ := KP.ordinal_successor_l K uo
     obtain ⟨x, ax, _⟩ := ZF.aleph_existsUnique h I ω ao
     exact ⟨x, (sat H x).mpr ⟨U, a, uo, au, fun y => (uu y).trans ⟨fun ⟨b, bs, yb⟩ =>
       ((sr b).mp bs).elim fun j jb => ⟨j, b, jb, yb⟩, fun ⟨j, b, jb, yb⟩ => ⟨b, (sr b).mpr ⟨j, jb⟩, yb⟩⟩, ax⟩⟩)
-  obtain ⟨S, sr⟩ := ZF.exists_range_of_setFunction h I seq.1.2.1 seq.1.2.2
-  obtain ⟨B, bb⟩ := KP.exists_union K S
+  obtainₛ S, sr := ⟪ranₛ(F)⟫ via seq.1.2
+  obtainₛ B, bb := ⟪⋃S⟫
   have bo := Structure.IsOrdinal.of_union K bb (fun b bs => ((sr b).mp bs).elim (fun j jb => (card seq jb).1))
   have higher {i j x y} (ij : M.mem i j) (ix : M.PairMember I i x F) (jy : M.PairMember I j y F) :
       ∃ a, M.IsOrdinal a ∧ M.mem x a ∧ M.IsAlephNumber I ω a y := by
@@ -79,8 +79,8 @@ theorem ZFC.aleph_fixed_cf_l (Z : M.Models ZFC) {ω κ} (hw : M.IsOmega ω)
   have cf := cf_regular_length_l I Z reg cofinal
   obtain ⟨C, ab, _⟩ := ZF.aleph_existsUnique h I ω bo
   have eq : B = C := (ZF.aleph_index_le_l I h wc bo ab).resolve_right (fun bc => by
-    obtain ⟨_, fs, even⟩ := ZF.aleph_limit_cofinal_l I h wc lim ab
-    obtain ⟨E, er⟩ := ZF.exists_range_of_setFunction h I fs.isSetFunctionFromTo.1 fs.isSetFunctionFromTo.2.1
+    obtain ⟨g₀, fs, even⟩ := ZF.aleph_limit_cofinal_l I h wc lim ab
+    obtainₛ E, er := ⟪ranₛ(g₀)⟫ via fs.isSetFunctionFromTo
     obtain ⟨a, ae, ba⟩ := ((fs.range_isCofinalSubset h.1 er).2.2 B).mp bc
     obtain ⟨d, da⟩ := (er a).mp ae
     obtain ⟨db, ade⟩ := (even d a).mp da

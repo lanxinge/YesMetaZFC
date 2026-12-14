@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 在较晚原始极限行中搬运较早行的真实档案。沿共同临界初段及 HC 坍塌恢复
     普通历史的严格前段，并在原始末行上恢复其全部初等末腿。 -/
-theorem cl_limit_archive_history_l
+theoremₛ cl_limit_archive_history_l
     {ω Ω z δ a p c W S J Q d X R f m B β e H V ε C y : M.Domain}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (root : Co_pmax_condition_d Z ω Ω z p) (work : Co_row_d Z ω c W S δ J Q)

@@ -79,7 +79,7 @@ noncomputable def Tg_raw_answer_result_d {M : Structure.{u}} (I : kpair_conventi
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
+theoremₛ Tg_context_d.answer_raw_l {N R w η C}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N) :
     let N₀ := smdl_structure_l I (R := R) nx
     let Cn : N₀.Domain := ⟨C,context.member⟩

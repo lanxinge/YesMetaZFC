@@ -46,7 +46,7 @@ noncomputable def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A wh
     balance [F.meet_mem]
 
 /-- 每个适当集合滤子都有超滤扩张；选择只在通用 Tarski 证明中使用。 -/
-theorem tarski_filter_extension_l {A : Type u} (F : Filter A) (hF : Proper F) :
+theoremₛ tarski_filter_extension_l {A : Type u} (F : Filter A) (hF : Proper F) :
     ∃ U : Filter A, IsUltrafilter U ∧ Extends F U := by
   have hp : (boolean_l F).Proper_l := by
     change ¬ F.sets emptySet

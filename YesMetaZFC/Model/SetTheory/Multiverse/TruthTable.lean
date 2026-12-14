@@ -73,13 +73,13 @@ structure Decode_d (I : 𝒞.Interpretation H) (g : Fin 4 → H.Domain) (v : Nat
   func : ∀ j, H.IsSetFunction I (g j)
   entry : ∀ j n, H.PairMember I (v n) (v (column_l j n)) (g j)
 
-theorem Decode_d.read_l {g v} (D : Decode_d I g v) (j : Fin 4) (n : Nat) (x : H.Domain) :
+theoremₛ Decode_d.read_l {g v} (D : Decode_d I g v) (j : Fin 4) (n : Nat) (x : H.Domain) :
     H.PairMember I (v n) x (g j) ↔ x = v (column_l j n) :=
   ⟨fun hx => (D.func j).2 _ _ _ hx (D.entry j n), fun h => h ▸ D.entry j n⟩
 
 variable {g : Fin 4 → H.Domain} {X R E z f : H.Domain}
 
-private theorem line_weaken_l {k Q Q' n S} (h : H.MemberSubset Q Q')
+private theoremₛ line_weaken_l {k Q Q' n S} (h : H.MemberSubset Q Q')
     (line : Line_d I k g X R E z f Q n S) : Line_d I k g X R E z f Q' n S := by
   obtain_dep ⟨o, a, b, A, B, ho, tag, ha, hb, sub, read⟩ := line
   refine_pack ⟨o, a, b, A, B, ho, tag, ha, hb, ?_, read⟩
@@ -89,7 +89,7 @@ private theorem line_weaken_l {k Q Q' n S} (h : H.MemberSubset Q Q')
     exact ⟨sub.1.imp fun p h' => ⟨h'.1, h p h'.2⟩, sub.2.imp fun p h' => ⟨h'.1, h p h'.2⟩⟩
 
 /-- 归并两个子表后添入父行。叶行可从空表开始。 -/
-private theorem row_insert_l (Z : H.Models ZF) {k l r S A B n : H.Domain} {i : Nat} (hi : i < 11) (hk : Num_d i k)
+private theoremₛ row_insert_l (Z : H.Models ZF) {k l r S A B n} {i} (hi : i < 11) (hk : Num_d i k)
     (ht : H.PairMember I n k (g 0)) (hl : H.PairMember I n l (g 1)) (hr : H.PairMember I n r (g 2))
     (children : i < 4 ∨ Row_d I g X R E z f l A ∧ Row_d I g X R E z f r B)
     (read : ∀ b, H.mem b E → (H.mem b S ↔ Test_d I i g X R E z f l r A B b)) :
@@ -98,9 +98,9 @@ private theorem row_insert_l (Z : H.Models ZF) {k l r S A B n : H.Domain} {i : N
   have base : ∃ Q, Table_d I g X R E z f Q ∧
       (i < 4 ∨ H.PairMember I l A Q ∧ H.PairMember I r B Q) := by
     rcases children with small | ⟨⟨L, Lt, Lr⟩, ⟨P, Pt, Pr⟩⟩
-    · obtain_dep ⟨Q, empty⟩ := KP.exists_empty K
+    · obtainₛ Q, empty := ⟪∅[H]⟫
       exact ⟨Q, fun _ _ ⟨p, _, hp⟩ => (empty p hp).elim, Or.inl small⟩
-    · obtain_dep ⟨Q, union⟩ := KP.exists_unionOfTwo K L P
+    · obtainₛ Q, union := ⟪L ∪ P⟫
       have LQ : H.MemberSubset L Q := fun p h => (union p).mpr (.inl h)
       have PQ : H.MemberSubset P Q := fun p h => (union p).mpr (.inr h)
       refine ⟨Q, ?_, Or.inr ⟨Lr.imp fun p h => ⟨h.1, LQ p h.2⟩, Pr.imp fun p h => ⟨h.1, PQ p h.2⟩⟩⟩
@@ -112,8 +112,8 @@ private theorem row_insert_l (Z : H.Models ZF) {k l r S A B n : H.Domain} {i : N
         exact ⟨j, hj, line_weaken_l PQ line⟩
   obtain_dep ⟨Q, Qt, children⟩ := base
   obtain_dep ⟨p, hp⟩ := I.total n S
-  obtain_dep ⟨D, sing⟩ := KP.exists_singleton K p
-  obtain_dep ⟨U, union⟩ := KP.exists_unionOfTwo K Q D
+  obtainₛ D, sing := ⟪{p}⟫
+  obtainₛ U, union := ⟪Q ∪ D⟫
   have QU : H.MemberSubset Q U := fun q h => (union q).mpr (.inl h)
   refine ⟨U, ?_, ⟨p, hp, (union p).mpr (.inr ((sing p).mpr rfl))⟩⟩
   rintro a b ⟨q, hq, mem⟩
@@ -130,7 +130,7 @@ private theorem row_insert_l (Z : H.Models ZF) {k l r S A B n : H.Domain} {i : N
       simp only [small, decide_false, Bool.false_eq_true, ite_false]
       exact ⟨a.imp fun q h => ⟨h.1, QU q h.2⟩, b.imp fun q h => ⟨h.1, QU q h.2⟩⟩
 
-theorem row_step_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} {S : H.Domain}
+theoremₛ row_step_l (Z) .. (D) {n k} {S}
     (tag : GhSyntax.tag n = k) (hk : k < 11) :
     Row_d I g X R E z f (v n) S ↔
     ∃ A B, (k < 4 ∨ Row_d I g X R E z f (v (GhSyntax.left n)) A ∧
@@ -160,7 +160,7 @@ theorem row_step_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} {S : H
     rw [tag] at ot
     balance [row_insert_l, D.numeral, D.entry]
 
-theorem test_separation_l (Z : H.Models ZF) (k : Nat) (l r A B : H.Domain) :
+theoremₛ test_separation_l (Z) (k : Nat) (l r A B : H.Domain) :
     ∃ S, ∀ b, H.mem b E → (H.mem b S ↔ Test_d I k g X R E z f l r A B b) := by
   let ρ : Env H 13 := ⟨fun j => [g 0, g 1, g 2, g 3, X, R, E, z, f, l, r, A, B].get j, fun _ => E⟩
   let a : Fin 4 → Term 14 := fun j => .bound ⟨j.val+1, by omega⟩
@@ -182,8 +182,8 @@ theorem test_separation_l (Z : H.Models ZF) (k : Nat) (l r A B : H.Domain) :
   exact (UnarySchema.read_open F hF ρ b).trans test
 
 /-- 自然数类型和子行见证已经给定时，分离实际生成该行的真值集。 -/
-theorem row_exists_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} (tag : GhSyntax.tag n = k) (hk : k < 11)
-    {A B : H.Domain} (child : k < 4 ∨ Row_d I g X R E z f (v (GhSyntax.left n)) A ∧
+theoremₛ row_exists_l (Z) {v} (D) {n k} (tag hk)
+    {A B} (child : k < 4 ∨ Row_d I g X R E z f (v (GhSyntax.left n)) A ∧
       Row_d I g X R E z f (v (GhSyntax.right n)) B) :
     ∃ S, Row_d I g X R E z f (v n) S := by
   obtain_dep ⟨S, read⟩ := test_separation_l (I := I) (g := g) (X := X) (R := R) (E := E) (z := z) (f := f) Z k

@@ -30,9 +30,9 @@ structure Ra_nq_pull_d (k : M.Models KP) (ω B₀ Q₀ ρ₀ N₀ E₀ q₀ X₀
   atoms : ∀ {U V U' V'}, Rd_entry_d U U' g₀ → Rd_entry_d V V' g₀ → (Rd_entry_d U V S₀ ↔ Rd_entry_d U' V' S)
 
 /-- 较小归约的实际名字商嵌入目标名字商。 -/
-theorem Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
-    {ω A₀ β B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j N E q X c S g H A : M.Domain}
-    {v : Pr_name_atom → Fin 7 → M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
+    {ω A₀ β B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j N E q X c S g H A}
+    {v} (hw : M.IsOmega ω)
     (h : Ra_nq_d (ZF.modelsKP Z) ω B Q ρ N E q X c S g H A v)
     (ob : M.IsOrdinal β) (h₀ : Ja_value_d A₀ β B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
     (ht : Ra_height_d ρ B) (tr : M.TransitiveSet B)
@@ -47,7 +47,7 @@ theorem Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
   have nat x (hx : M.mem x ω) := ((ht₀ x).mp (ra_limit_omega_l Z hw lim₀ x hx)).1
   obtain_dep ⟨N₀,names⟩ := ra_nq_domain_l Z ω ρ₀ B₀ Q₀ (v .eq)
   obtain_dep ⟨E₀,equality⟩ := ra_nq_equal_l Z B₀ Q₀ N₀ (v .eq)
-  obtain_dep ⟨j₀,restrict⟩ := ZF.exists_restriction Z I j N₀
+  obtainₛ j₀, restrict := ⟪j ↾ N₀⟫ using I
   have image P P' : Rd_entry_d P P' j₀ ↔ M.mem P N₀ ∧ Rd_entry_d P P' j := restrict.2 P P'
   have name_image {P P'} (pp : Rd_entry_d P P' j₀) : M.mem P' N := by
     obtain_dep ⟨pn,entry⟩ := (image P P').mp pp
@@ -92,7 +92,7 @@ theorem Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
       obtain_dep ⟨T',_,tt⟩ := rfn.2.2 T tn
       exact (eq pp tt).mpr (h.equivalence.trans P' O' T' ((eq pp oo).mp po) ((eq oo tt).mp ot))
   obtain_dep ⟨q₀,X₀,classes⟩ := qt_map_exists_l Z N₀ E₀
-  obtain_dep ⟨l,fl,proj⟩ := ZF.exists_compositionFunction Z I rfn (fn0_function_l k h.classes.function)
+  obtainₛ l, fl, proj := ⟪q ∘ j₀⟫ via rfn, (fn0_function_l k h.classes.function)
   have agree {P O Y V} (py : Rd_entry_d P Y l) (ov : Rd_entry_d O V l) : Y = V ↔ Rd_entry_d P O E₀ := by
     obtain_dep ⟨_,P',pp,py'⟩ := (proj P Y).mp py
     obtain_dep ⟨_,O',oo,ov'⟩ := (proj O V).mp ov
@@ -136,29 +136,22 @@ theorem Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
       (edge_at pu ov).mp edge⟩
 
 /-- 源商的非对角边是内部良基关系，由到原壳的实际单射证明。 -/
-theorem Ra_nq_pull_d.wf_l (Z : M.Models ZF)
-    {ω B₀ Q₀ ρ₀ N₀ E₀ q₀ X₀ S₀ j₀ g₀ B Q ρ N E q X c S j g H A : M.Domain}
-    {v : Pr_name_atom → Fin 7 → M.Domain}
-    (h : Ra_nq_d (ZF.modelsKP Z) ω B Q ρ N E q X c S g H A v)
+theoremₛ Ra_nq_pull_d.wf_l (Z)
+    {ω B₀ Q₀ ρ₀ N₀ E₀ q₀ X₀ S₀ j₀ g₀ B Q ρ N E q X c S j g H A}
+    {v}
+    (h)
     (pull : Ra_nq_pull_d (ZF.modelsKP Z) ω B₀ Q₀ ρ₀ N₀ E₀ q₀ X₀ S₀ j₀ g₀ N q X S j v) :
     ∃ L, Wf_rel_d X₀ L ∧ ∀ U V, Rd_entry_d U V L ↔ Rd_entry_d U V S₀ ∧ U ≠ V := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  let φ : BinarySchema 1 := {code := closedₛ (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
-    (.neg (Formula.extensionalEq (.bound 1) .newest)))}
-  let ρ₀ : Env M 1 := ⟨fun _ => S₀,fun _ => S₀⟩
-  have sat U V : φ.denote ρ₀ U V ↔ Rd_entry_d U V S₀ ∧ U ≠ V := by
-    simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l Z.1,
-      Formula.satisfies_extensionalEq_iff_eq Z.1]
-    rfl
-  obtain_dep ⟨L,_,spec⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ₀ X₀
+  obtainₛ L, _rel, spec := ⟪U, V ∈ X₀ | Rd_entry_d(U, V, S₀) ∧ U ≠ V⟫ using I
   have read U V : Rd_entry_d U V L ↔ Rd_entry_d U V S₀ ∧ U ≠ V := by
-    refine ((spec U V).trans (and_congr_right fun _ => and_congr_right fun _ => sat U V)).trans ⟨fun h => h.2.2,?_⟩
+    refine (spec U V).trans ⟨fun h => h.2.2,?_⟩
     intro uv
     have mem := pull.relation.2 U V uv.1
     exact ⟨mem.1,mem.2,uv⟩
   obtain_dep ⟨R,wf,mem⟩ := wf_membership_l Z H
-  obtain_dep ⟨p,fn,image⟩ := ZF.exists_compositionFunction Z I pull.classMap.1 h.values.1.1
+  obtainₛ p, fn, image := ⟪g ∘ g₀⟫ via pull.classMap.1, h.values.1.1
   refine ⟨L,wf_of_map_l Z wf (fn0_of_function_l k fn) ?_,read⟩
   intro U V x y uv ux vy
   obtain_dep ⟨_,U',uu,ux'⟩ := (image U x).mp ux

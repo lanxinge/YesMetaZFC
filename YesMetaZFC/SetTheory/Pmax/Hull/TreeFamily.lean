@@ -23,7 +23,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从给定正则 H(χ) 中取得实际可数初始壳，再对原树族的全部实数投影执行同一递归。 -/
-theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Domain}
+theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (wH : M.mem ω H) (pH : M.mem P H) (qH : M.mem Q H) (cH : M.mem C H)
     (seed : M.MemberSubset S H) (smallS : M.CardinalLessOrEqual I S ω)
@@ -44,7 +44,7 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
   let kp := ZF.modelsKP Z
   let tr := ZF.h_transitive_l I Z hH
   obtain_dep ⟨L,ls⟩ := ZF.fseq_space_exists_l I Z hw ω
-  obtain_dep ⟨i,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ i, ii := ⟪idₛ(ω)⟫ using I
   have lH : M.MemberSubset L H := by
     intro f fl
     obtain_dep ⟨n,nw,ff⟩ := (ls f).mp fl
@@ -54,10 +54,10 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
     intro x dx
     obtain ⟨i,rfl⟩ := (read x).mp dx
     exact Fin.cases wH (Fin.cases pH (Fin.cases qH (Fin.cases cH (fun i => Fin.elim0 i)))) i
-  obtain ⟨S₀,s₀⟩ := KP.exists_unionOfTwo kp S W
-  obtain ⟨S₁,s₁⟩ := KP.exists_unionOfTwo kp L U_t
-  obtain ⟨S₂,s₂⟩ := KP.exists_unionOfTwo kp S₀ S₁
-  obtain_dep ⟨E,es⟩ := KP.exists_unionOfTwo kp S₂ D
+  obtainₛ S₀, s₀ := ⟪S ∪ W⟫
+  obtainₛ S₁, s₁ := ⟪L ∪ U_t⟫
+  obtainₛ S₂, s₂ := ⟪S₀ ∪ S₁⟫
+  obtainₛ E, es := ⟪S₂ ∪ D⟫
   have small : M.CardinalLessOrEqual I E ω := ZF.countable_union_two_l I Z hw
     (ZF.countable_union_two_l I Z hw (ZF.countable_union_two_l I Z hw smallS smallW s₀)
       (ZF.countable_union_two_l I Z hw (ZF.countable_fseq_l I Z hw ⟨i,ii.1⟩ ls) smallU s₁) s₂)
@@ -76,14 +76,11 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
   obtain_dep ⟨g,gf⟩ := bc
   have base : Mh_hull_d Z ω μ c H R C B B :=
     ⟨fun _ h => h,d,R₀,bs,be,ZF.exists_compositionInjection Z I gf jf,fun _ _ => Iff.rfl⟩
-  obtain ⟨P₀,prod⟩ := ZF.exists_cartesianProduct Z I W A
-  let ρ : Env M 5 := ⟨fun i => [A,W,F,Q,ω].get i,fun _ => A⟩
-  let φ : UnarySchema 5 := {code := closedₛ mh_family_task_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat t : φ.denote ρ t ↔ Mh_family_task_d Z ω Q F W A t := readₛ mh_family_task_sat_l Z ..
-  obtain_dep ⟨J,sep⟩ := ZF.separation_exists_d Z φ ρ P₀
+  obtainₛ P₀, prod := ⟪W × A⟫ using I
+  obtainₛ J, sep := ⟪t ∈ P₀ | Mh_family_task_d(ω, Q, F, W, A, t)⟫
   obtain_dep ⟨a,af⟩ := smallW
   have pμ := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I af jf) smallA prod
-  obtain_dep ⟨f,ff⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((sep x).mp hx).1)
+  obtainₛ f, ff := ⟪J ↪ P₀⟫ using I via (fun x hx => ((sep x).mp hx).1)
   obtain_dep ⟨τ,G,card,bj⟩ := ZF.bounded_cardinal_l I Z inf.1.1 (by
     obtain_dep ⟨e,ee⟩ := pμ
     exact ZF.exists_compositionInjection Z I ff ee)
@@ -92,11 +89,11 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
     · exact fun x hx => (eq x).mp hx
     · exact inf.1.1.transitive.memberSubset lt
     · obtain_dep ⟨o,ofn⟩ := pμ
-      obtain_dep ⟨a,af⟩ := ZF.exists_compositionInjection Z I bj.1 ff
+      obtainₛ a, af := ⟪f ∘ G⟫ via bj.1, ff
       exact (ZF.cardinal_not_le_member_l I Z card gt (ZF.exists_compositionInjection Z I af ofn)).elim
   have task i p (ip : Rd_entry_d i p G) :
       ∃ T x, KPair_d M p T x ∧ Fn0_d ω ω x ∧ Td_measured_projection_d ω P Q T U_t x := by
-    obtain_dep ⟨T,tW,x,xA,px,h⟩ := (sat p).mp ((sep p).mp (bj.1.1.output_mem_of_pairMember ip)).2
+    obtain_dep ⟨T,tW,x,xA,px,h⟩ := ((sep p).mp (bj.1.1.output_mem_of_pairMember ip)).2
     exact ⟨T,x,px,fn0_of_function_l kp ((reals.2 x).mp xA),repr T tW x h⟩
   obtain_dep ⟨_,_,Y,_,_,_,good,capture⟩ := mh_task_hull_l CM hw reg wχ hH model base (dB 0) (dB 1) (dB 2) (dB 3)
     ls lB uB pair words pool inf μσ νσ smallC card.1 τμ bj.1.1 task
@@ -106,7 +103,7 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
   obtain_dep ⟨q,_,_,fx⟩ := hx'
   have xA := (reals.2 x).mpr fx.1
   obtain_dep ⟨p,px⟩ := (I).total T x
-  have pJ := (sep p).mpr ⟨(prod p).mpr ⟨T,tW,x,xA,px⟩,(sat p).mpr ⟨T,tW,x,xA,px,hx⟩⟩
+  have pJ := (sep p).mpr ⟨(prod p).mpr ⟨T,tW,x,xA,px⟩,⟨T,tW,x,xA,px,hx⟩⟩
   obtain_dep ⟨i,it,ip⟩ := bj.2 p pJ
   obtain_dep ⟨p',T',x',ip',px',b,v,fb,fv,zip,cap⟩ := capture i it
   have eq := bj.1.1.1.2 i p' p ip' ip

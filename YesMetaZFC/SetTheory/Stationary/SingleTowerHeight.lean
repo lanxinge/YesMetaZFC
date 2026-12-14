@@ -17,7 +17,7 @@ private set_predicate ct_hartogs_native_d / ct_hartogs_m (a w) in M using Z.1, (
     (∀ x, Formula.satisfies_isOrdinal_iff(x) → (x ∈ a ↔ Formula.satisfies_cardinalLessOrEqual_iff(x, w)))⟫
 end
 
-private theorem ct_hartogs_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (a w : Term n) :
+private theoremₛ ct_hartogs_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (a w : Term n) :
     Formula.satisfies ξ (ct_hartogs_m a w) ↔
       M.IsHartogsNumber (kp_pair_l (ZF.modelsKP Z)) (a.eval ξ) (w.eval ξ) := by
   simp only [ct_hartogs_m, Structure.IsHartogsNumber, Formula.satisfies_conj_iff,
@@ -33,10 +33,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 低于塔高的检查序数在同一目标中已有可数副本。反过来，塔高的可数枚举
     会被实际有界名字读取压到某个更低秩层。两边因此有相同的 Hartogs 序数。 -/
-theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
     (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
+    {G} (generic : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a)) :
@@ -105,7 +105,7 @@ theorem ct_height_l {ω δ V P R : M.Domain} (hw : M.IsOmega ω)
       rcases ord.trichotomy ZE.1 ox (KP.difference_exists_d (ZF.modelsKP ZE))
           (KP.intersection_exists_d (ZF.modelsKP ZE) (e δ) x) with same | lt | gt
       · exact (big (ZE.1.eq_of_same_members _ _ same ▸ ⟨f,fn⟩)).elim
-      · obtain_dep ⟨g,inc⟩ := ZF.exists_inclusionInjection ZE J (ox.transitive.memberSubset lt)
+      · obtainₛ g, inc := ⟪(e δ) ↪ x⟫ using J via (ox.transitive.memberSubset lt)
         exact (big (ZF.exists_compositionInjection ZE J inc fn)).elim
       · exact gt
   have hN : N.IsHartogsNumber K d u := by

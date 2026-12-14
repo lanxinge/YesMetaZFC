@@ -35,7 +35,7 @@ noncomputable def predicate_m (P : Candidate_m parameters) (φ : OpenFormula ℒ
 
 attribute [local irreducible] formula_m number_m code_m diagonalValue_m numeralCode_m zeroCode_m successorCode_m numeralStep_m
 
-theorem body_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
+theoremₛ body_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
     (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters) (n : Nat) :
     (body_m P).satisfies (env.pushBound (number_m hℳ n)) ↔
       P.satisfies (env.pushFree (number_m hℳ (diagonalValue_m n))) := by
@@ -58,22 +58,20 @@ theorem body_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models �
     exact ⟨number_m hℳ (diagonalValue_m n), (hg _).mpr rfl, (hp _).mpr hP⟩
 
 /-- 参数任意赋值下，最终纯公式的真值等于候选在该纯公式自身编码处的真值。 -/
-theorem satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
-    (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters) :
+theoremₛ satisfies_m .. (hℳ env P) :
     (formula_m P).satisfies env ↔
       P.satisfies (env.pushFree (number_m hℳ (code_m (bound := []) (free := parameters) (formula_m P)))) := by
   unfold formula_m
   rw [self_code_m]
   exact (specialize_satisfies_m hℳ env (body_m P) _).trans (body_satisfies_m hℳ env P _)
 
-theorem predicate_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
-    (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters)
+theoremₛ predicate_satisfies_m .. (hℳ env P)
     (φ : OpenFormula ℒ (pureContext_m parameters)) :
     (predicate_m P φ).satisfies env ↔
       P.satisfies (env.pushFree (number_m hℳ (code_m (bound := []) (free := parameters) φ))) :=
   instance_satisfies_m hℳ env P _
 
-theorem fixed_point_m (P : Candidate_m parameters) :
+theoremₛ fixed_point_m (P) :
     Derives PureModel.theory [] (.iff (formula_m P) (predicate_m P (formula_m P))) := by
   apply SemanticTransfer.derives_open_m PureRosserSchedule.target
   intro ℳ hℳ env

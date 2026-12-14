@@ -19,8 +19,8 @@ noncomputable def Nm_normal_step_d (ω Y K Y' d' k κ₀ U₀ a : M.Domain) : Pr
 
 /-- 任意序数后继的整模型是旧阶段自身的正规超幂坍塌。
 空支撑读取测度，末支撑读取求值种子，常值及原项过渡给出同一张图。 -/
-theorem nm_stage_iterate_l (hZFC : M.Models ZFC)
-    {ω κ θ X c R S G U α β D q j Y d K p l Y' d' K' : M.Domain}
+theoremₛ nm_stage_iterate_l (hZFC : M.Models ZFC)
+    {ω κ θ X c R S G U α β D q j Y d K p l Y' d' K'}
     (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (oa : M.IsOrdinal α) (succ : M.SuccessorOf β α)
     (reg : M.IsRegularCardinal I θ) (rank : V_d I θ X) (κX : M.mem κ X) (uX : M.mem U X)
     (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)

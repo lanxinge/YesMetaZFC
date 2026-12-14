@@ -9,26 +9,26 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem run_separation {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ run_separation {n} (schema : Project.UnarySchema n) :
     run .separation n (ProjectEncode.formula schema.code.erase) =
       some (SyntaxEncode.formula (project_sentence (Axioms.Schema.separation schema))) := by
   rw [run, SchemaClosure.run_separation, Option.bind_some]
   exact KernelQuotation.project_formula_code _ _
 
-theorem run_collection {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ run_collection {n} (schema : Project.BinarySchema n) :
     run .collection n (ProjectEncode.formula schema.code.erase) =
       some (SyntaxEncode.formula (project_sentence (Axioms.Schema.collection schema))) := by
   rw [run, SchemaClosure.run_collection, Option.bind_some]
   exact KernelQuotation.project_formula_code _ _
 
-theorem run_replacement {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ run_replacement .. (schema) :
     run .replacement n (ProjectEncode.formula schema.code.erase) =
       some (SyntaxEncode.formula (project_sentence (Axioms.Schema.replacement schema))) := by
   rw [run, SchemaClosure.run_replacement, Option.bind_some]
   exact KernelQuotation.project_formula_code _ _
 
 /-- 任意原始正文，包括全部解码失败分支，都与实际一元 schema 解码器相等。 -/
-theorem separation_decode (n : Nat) (input : Tree) :
+theoremₛ separation_decode (n : Nat) (input : Tree) :
     run .separation n input = (ProjectDecode.unarySchema n input).map
       (fun schema => SyntaxEncode.formula (project_sentence (Axioms.Schema.separation schema))) := by
   cases h : ProjectDecode.formula (n + 1) input with
@@ -47,7 +47,7 @@ theorem separation_decode (n : Nat) (input : Tree) :
     rw [hInput, ProjectEncode.unary_roundtrip, Option.map_some]
     balance [run_separation]
 
-theorem collection_decode (n : Nat) (input : Tree) :
+theoremₛ collection_decode (n input) :
     run .collection n input = (ProjectDecode.binarySchema n input).map
       (fun schema => SyntaxEncode.formula (project_sentence (Axioms.Schema.collection schema))) := by
   cases h : ProjectDecode.formula (n + 2) input with
@@ -66,7 +66,7 @@ theorem collection_decode (n : Nat) (input : Tree) :
     rw [hInput, ProjectEncode.binary_roundtrip, Option.map_some]
     balance [run_collection]
 
-theorem replacement_decode (n : Nat) (input : Tree) :
+theoremₛ replacement_decode (n input) :
     run .replacement n input = (ProjectDecode.binarySchema n input).map
       (fun schema => SyntaxEncode.formula (project_sentence (Axioms.Schema.replacement schema))) := by
   cases h : ProjectDecode.formula (n + 2) input with

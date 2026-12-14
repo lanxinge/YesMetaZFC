@@ -24,7 +24,7 @@ variable {ω δ V P R : M.Domain} {G : M.Domain → Prop}
 local_alias "N" => ft_structure_l Z order generic
 include hω hV carrier order generic
 
-theorem ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
+theoremₛ ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
     (hκ : M.IsCardinal I κ) (sub : M.MemberSubset κ Y)
     (traces : ∀ z, M.mem z A → ∃ X, Sp_inter_d κ z X ∧ M.Equinumerous I X κ)
     {q : (N).Domain} (image : Ft_image_d Z order generic κ q) :
@@ -42,7 +42,7 @@ theorem ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   exact (ft_image_eq_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) imageT image).mpr rfl ▸ copy
 
 /-- 实际大迹条件的固定点结论；稠密性证明不再承担任何额外语义假设。 -/
-theorem ft_fixed_ordinal_l {m β b : M.Domain} (hb : G b) (fixed : Ft_fixed_d I m β b) :
+theoremₛ ft_fixed_ordinal_l {m β b} (hb : G b) (fixed : Ft_fixed_d I m β b) :
     ∃ κ, M.mem β κ ∧ M.mem κ m ∧ ∀ q : (N).Domain,
       Ft_image_d Z order generic κ q → Ft_ordinal_d hZFC order generic κ q := by
   obtain_dep ⟨κ, W, above, below, card, rank, union, traces⟩ := fixed
@@ -76,7 +76,7 @@ local_alias "N" => ft_structure_l Z order generic
 include hω rank carrier order generic
 
 /-- 真实序数常值像在原始商中仍为序数，来自已证明的完整初等性。 -/
-theorem ft_image_ordinal_l {β : M.Domain} {q : (N).Domain}
+theoremₛ ft_image_ordinal_l {β : M.Domain} {q : (N).Domain}
     (hβ : M.IsOrdinal β) (image : Ft_image_d Z order generic β q) : (N).IsOrdinal q := by
   let φ : Formula 1 1 := Formula.isOrdinal .newest
   let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
@@ -86,8 +86,8 @@ theorem ft_image_ordinal_l {β : M.Domain} {q : (N).Domain}
       ρ η (fun _ => image)).mpr ((Formula.satisfies_isOrdinal_iff ρ .newest).mpr hβ))
 
 /-- 由泛型命中大迹加强，取得高于指定序数的实际固定点。 -/
-private theorem ft_fixed_unbounded_l (limit : M.IsLimitOrdinal m) (cofinal : Ft_jonsson_d I ω m)
-    {β : M.Domain} (hβ : M.mem β m) :
+private theoremₛ ft_fixed_unbounded_l (limit : M.IsLimitOrdinal m) (cofinal : Ft_jonsson_d I ω m)
+    {β} (hβ : M.mem β m) :
     ∃ κ q, M.mem β κ ∧ M.mem κ m ∧ Ft_image_d Z order generic κ q ∧ Ft_ordinal_d hZFC order generic κ q := by
   obtain_dep ⟨a, ha⟩ := generic.inhabited
   obtain_dep ⟨b, hb, _, fixed⟩ := ft_generic_fixed_l hZFC hω limit cofinal rank carrier order generic ha hβ
@@ -96,8 +96,8 @@ private theorem ft_fixed_unbounded_l (limit : M.IsLimitOrdinal m) (cofinal : Ft_
   exact_pack ⟨κ, q, above, below, image, fixes q image⟩
 
 /-- J(m) 的全部前驱恰为全部 β<m 的统一低序数副本。 -/
-theorem ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) {jm : (N).Domain}
+theoremₛ ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal) {jm : (N).Domain}
     (image : Ft_image_d Z order generic m jm) : (N).IsOrdinal jm ∧
     (∀ p, (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p) ∧
     (Acc M.mem m → Acc (N).mem jm) := by
@@ -131,8 +131,8 @@ theorem ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal I 
   balance [transfer, accessible.inv]
 
 /-- Woodin 高度的常值像恰以所有地面低序数的副本为前驱。 -/
-theorem ft_woodin_height_l (woodin : Woodin_d I m) {jm : (N).Domain}
-    (image : Ft_image_d Z order generic m jm) : (N).IsOrdinal jm ∧
+theoremₛ ft_woodin_height_l (woodin : Woodin_d I m) {jm}
+    (image) : (N).IsOrdinal jm ∧
     (∀ p, (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p) ∧
     (Acc M.mem m → Acc (N).mem jm) := by
   have cofinal := ft_jonsson_woodin_l hZFC hω woodin

@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- OUT§1 的实际低秩函数族、常值表及共同测度一集合。 -/
-theorem nm_rank_source_fibers_l (hZFC : M.Models ZFC) {ω κ U ρ V X μ j : M.Domain}
+theoremₛ nm_rank_source_fibers_l (hZFC : M.Models ZFC) {ω κ U ρ V X μ j}
     (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (nonprincipal : Ed_nonprincipal_d U)
     (complete : Ed_complete_d κ κ U) (hρ : M.mem ρ κ)

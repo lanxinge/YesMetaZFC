@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Proper.Hereditary.Atomic
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Inverse
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Density
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Decision
 /-! # 二步成员判定集的内部初等闭包
@@ -21,13 +21,13 @@ set_predicate Step_dec_d[M] / step_dec_m (B R z C S F D) in M :=
     ¬ step_hits_sat_l(B, R, z, F, y)))⟫
 
 
-theorem step_dec_exists_l (hZF : M.Models ZF) (B R z C S F : M.Domain) :
+theoremₛ step_dec_exists_l (hZF : M.Models ZF) (B R z C S F : M.Domain) :
     ∃ D, Step_dec_d M B R z C S F D := by
   obtain_dep ⟨n, φ, ρ, hφ⟩ := defined_decide_l M hZF.1 (step_hits_defined_l M hZF.1 B R z F) C S C
   obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ C
   exact ⟨D, fun x hx => ((hD x).mp hx).1, fun x hx => (hD x).trans ((and_iff_right hx).trans (hφ x))⟩
 
-theorem step_dec_dense_l {B R z C S F D} (L : Cond_order_d M C S C) (hC : ¬ M.mem C C)
+theoremₛ step_dec_dense_l {B R z C S F D} (L : Cond_order_d M C S C) (hC : ¬ M.mem C C)
     (hD : Step_dec_d M B R z C S F D) : Dense_set_d M C S C D := by
   classical
   refine ⟨fun x hx => ⟨hD.1 x hx, fun he => hC (he ▸ hD.1 x hx)⟩,
@@ -52,7 +52,7 @@ local_alias "L" => smdl_structure_l I (R := J) (And.left (And.right hM))
 local_alias "htr" => ZF.h_transitive_l I hZF hH
 include hω hχ hωχ hH hJ
 
-theorem smem_step_hits_l (B R z F x : (L).Domain) (hF : Name_d M B.val F.val)
+theoremₛ smem_step_hits_l (B R z F x : (L).Domain) (hF : Name_d M B.val F.val)
     (hn : ∀ p s, KPair_d M x.val p s → Name_d M B.val s) :
     Step_hits_d L B R z F x ↔ Step_hits_d M B.val R.val z.val F.val x.val := by
   constructor
@@ -66,7 +66,7 @@ theorem smem_step_hits_l (B R z F x : (L).Domain) (hF : Name_d M B.val F.val)
     exact ⟨p', s', (smem_kpair_l I hM hJ htr x p' s').mpr hx,
       by balance [Iff.mpr, smem_mem_force_l, hχ.isLimitOrdinal, hn]⟩
 
-theorem smem_step_dec_l (B R z C S F D : (L).Domain) (hF : Name_d M B.val F.val)
+theoremₛ smem_step_dec_l (B R z C S F D : (L).Domain) (hF)
     (hn : ∀ x, M.mem x C.val → ∀ p s, KPair_d M x p s → Name_d M B.val s) :
     Step_dec_d L B R z C S F D ↔ Step_dec_d M B.val R.val z.val C.val S.val F.val D.val := by
   have hits (x : (L).Domain) (hx : M.mem x.val C.val) :=
@@ -92,7 +92,7 @@ theorem smem_step_dec_l (B R z C S F D : (L).Domain) (hF : Name_d M B.val F.val)
     exact (smem_member_l I hM hJ x D).trans ((hd x.val hx').trans (or_congr (hits x hx') (neg x)).symm)
 
 omit hM in
-theorem selem_step_dec_l {d N K B R z b A T W C S F}
+theoremₛ selem_step_dec_l {d N K B R z b A T W C S F}
     (hSub : Ssub_d I c d H J N K) (he : Selem_d I ω c d)
     (hB : M.mem B N) (hR : M.mem R N) (hz : M.mem z N) (hC : M.mem C N) (hS : M.mem S N) (hF : M.mem F N)
     (h : Two_step_d M B R z b A T W C S) (hn : Name_d M B F) : ∃ D, M.mem D N ∧ Step_dec_d M B R z C S F D := by
@@ -134,7 +134,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
-theorem two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {N v D r p s} (hm : Mstr_d M C S C N v)
     (hDN : M.mem D N) (hD : Dense_set_d M C S C D) (hr : Below_d M C S C r v)
     (hrp : KPair_d M r p s) (hp : U p) :
@@ -161,8 +161,8 @@ theorem two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
   exact_pack ⟨x, j, a, u, hxD, hxN, hja, ha, hjr, hjx⟩
 
 /-- 后阶段稠密集在每个首坐标被接受的二步条件以下均能实际命中。 -/
-theorem two_step_hits_possible_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
-    {F x p s} (hx : M.mem x C) (hxp : KPair_d M x p s) (hp : U p)
+theoremₛ two_step_hits_possible_l (h L)
+    {F x p s} (hx : M.mem x C) (hxp : KPair_d M x p s) (hp)
     {Q V Y : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T V)
     (hF : Qval_d M B R z U F Y) (hY : Dense_set_d E Q V Q Y) :
     ∃ y, Below_d M C S C y x ∧ Step_hits_d M B R z F y := by

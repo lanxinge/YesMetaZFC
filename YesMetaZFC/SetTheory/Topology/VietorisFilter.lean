@@ -22,7 +22,7 @@ private set_predicate Vt_finite_hits_d / vt_finite_hits_m (p C G) in M using I :
   ⟪(∀ V ∈ G, ∃ D ∈ p, ∀ i ∈ D, Bl_trace_d(C, V, i)) →
     ∃ D ∈ p, ∀ i ∈ D, ∀ V ∈ G, Bl_trace_d(C, V, i)⟫
 
-private theorem vt_finite_hits_l (Z : M.Models ZF) {ω p C G} (hω : M.IsOmega ω)
+private theoremₛ vt_finite_hits_l (Z : M.Models ZF) {ω p C G} (hω : M.IsOmega ω)
     (hp : IsFilter_d ω p) (hg : Finite_d I ω G) : Vt_finite_hits_d I p C G := by
   let φ : UnarySchema 2 := {code := closedₛ (vt_finite_hits_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => p, fun _ => p⟩ : Env M 1).push C
@@ -40,10 +40,10 @@ private theorem vt_finite_hits_l (Z : M.Models ZF) {ω p C G} (hω : M.IsOmega �
       (fun e => e.symm ▸ hB i (hdb i hi))⟩
 
 /-- 一个滤子在 Vietoris 空间收敛，当且仅当它分别满足上、下条件。 -/
-theorem vt_filter_lim_iff_l (Z : M.Models ZF) {ω X τ H σ p C P F} (hω : M.IsOmega ω)
+theoremₛ vt_filter_lim_iff_l (Z) {ω X τ H σ p C P F} (hω)
     (hτ : Top_d X τ) (hH : Vt_space_d X τ H)
     (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U)
-    (hp : IsFilter_d ω p) (hC : M.IsSetFunctionFromTo I C ω P)
+    (hp) (hC : M.IsSetFunctionFromTo I C ω P)
     (hCH : ∀ i A, M.PairMember I i A C → M.mem A H) (hF : M.mem F H) :
     Tp_filter_lim_d I p σ C F ↔ Vt_filter_upper_d I p τ C F ∧ Vt_filter_lower_d I p τ C F := by
   let K := ZF.modelsKP Z
@@ -51,13 +51,13 @@ theorem vt_filter_lim_iff_l (Z : M.Models ZF) {ω X τ H σ p C P F} (hω : M.Is
   · intro h
     constructor
     · intro O ho hFO
-      obtain ⟨e, he⟩ := KP.exists_empty K
+      obtainₛ e, he := ⟪∅[M]⟫
       obtain ⟨U, hu, hU⟩ := vt_basic_l I Z (H := H) ho (ZF.finite_empty_l I Z hω he) (fun x hx => (he x hx).elim)
       obtain ⟨D, hd, h⟩ := h U ((hσ U).mpr hu) ((hU F).mpr ⟨hF, hFO, fun x hx => (he x hx).elim⟩)
       exact ⟨D, hd, fun i hi => (h i hi).imp (fun B h => ⟨h.2, ((hU B).mp h.1).2.1⟩)⟩
     · intro V hv hFV
-      obtain ⟨G, hG⟩ := KP.exists_singleton K V
-      obtain ⟨o, ho⟩ := KP.exists_empty K
+      obtainₛ G, hG := ⟪{V}⟫
+      obtainₛ o, ho := ⟪∅[M]⟫
       have hg := ZF.finite_insert_l I Z hω (ZF.finite_empty_l I Z hω ho) (fun x =>
         (hG x).trans ⟨Or.inr, fun h => h.elim (fun h => (ho x h).elim) id⟩)
       obtain ⟨U, hu, hU⟩ := vt_basic_l I Z (H := H) hτ.2.1 hg (fun x hx => ((hG x).mp hx).symm ▸ hv)

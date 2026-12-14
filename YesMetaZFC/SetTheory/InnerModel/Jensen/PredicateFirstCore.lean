@@ -22,7 +22,7 @@ structure Ra_c1_d (k : M.Models KP) (ω A α C ρ p H B D j b : M.Domain) : Prop
   range : M.IsSetBijectionFromTo (kp_pair_l k) j B H
   fixed : ∀ x, M.mem x ρ → M.PairMember (kp_pair_l k) x x j
 
-theorem ra_c1_exists_l (Z : M.Models ZF) {ω A α c C R ρ p : M.Domain}
+theoremₛ ra_c1_exists_l (Z : M.Models ZF) {ω A α c C R ρ p}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet ρ)
     (sub : M.MemberSubset ρ C) (pC : M.mem p C) :
@@ -39,9 +39,8 @@ theorem ra_c1_exists_l (Z : M.Models ZF) {ω A α c C R ρ p : M.Domain}
   have e := mc_fixed_transitive_l K tr sh hx canonical
   exact (inv x x).mpr (e.symm ▸ xy)
 
-theorem Ra_p1_d.core_l (Z : M.Models ZF) {ω A α c C R ρ p : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (sub : M.MemberSubset ρ C)
+theoremₛ Ra_p1_d.core_l (Z) {ω A α c C R ρ p}
+    (hw oa hC hs sub)
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) :
     ∃ H B D j b, Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b :=
   ra_c1_exists_l Z hw oa hC hs h.1.1.transitive sub (h.2.1.2.2.elim fun _ d => d.2.1)

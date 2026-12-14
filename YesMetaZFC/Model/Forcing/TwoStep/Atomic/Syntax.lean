@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Forcing
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 二步名称等号传输的内部归纳公式
 
@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 noncomputable def iter_eq_body_m : Formula 1 5 := eq_force_m (.bound 4) (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
-@[simp] theorem iter_eq_closed_l : iter_eq_body_m.FreeClosed := by balance [eq_force_m_freeClosed, Eq.refl]
+@[simp] theoremₛ iter_eq_closed_l : iter_eq_body_m.FreeClosed := by balance [eq_force_m_freeClosed, Eq.refl]
 
 noncomputable def iter_eq_env_l {M : SetTheory.Structure.{u}} (A T s u v : M.Domain) : Env M 5 :=
   ((((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push s).push u).push v
@@ -25,7 +25,7 @@ set_predicate Iter_eq_check_d / iter_eq_m (B R z A T p s u v) in M
     using (5 : Nat), iter_eq_body_m, iter_eq_closed_l satisfies iter_eq_read_l :=
   ⟪force_at_anchor_sat_l(rowₛ[v,u,s,T,A], B, R, z, p, A)⟫
 
-theorem iter_eq_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+theoremₛ iter_eq_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z A T p s u v : Term n) : Formula.satisfies ρ (iter_eq_m B R z A T p s u v) ↔
       Iter_eq_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) (T.eval ρ) (p.eval ρ) (s.eval ρ) (u.eval ρ) (v.eval ρ) := by
   simp only [iter_eq_read_l hE, Iter_eq_check_d, Iter_eq_d]

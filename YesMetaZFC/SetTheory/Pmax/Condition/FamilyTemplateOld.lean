@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 local_alias "J" => kp_pair_l (ZF.modelsKP ZE)
 
 /-- 同一份列图的字面像恰好枚举原参数的像。 -/
-private theorem kq_sequence_image_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
+private theoremₛ kq_sequence_image_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {n : Nat} {s : M.Domain} {v : Fin n → M.Domain} (ws : Wt_seq_d I v s) :
     Wt_seq_d J (e ∘ v) (e s) := by
@@ -33,9 +33,8 @@ private theorem kq_sequence_image_l (e : M.Domain → E.Domain) (ei : Function.I
 
 /-- 对任意原模板，旧参数的投影值已经等于地面公式真值。
     正枝取字面像，截面无枝由地面序数秩排除新分支。 -/
-theorem co_family_old_template_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
-    (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {ω Ω Λ A T : M.Domain} {n : Nat} {φ : Rt_form_m n}
+theoremₛ co_family_old_template_l (e ei ef)
+    {ω Ω Λ A T} {n} {φ}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (hw' : E.IsOmega (e ω))
     (tW : M.mem T d.W) (repr : Kq_template_d I ω A d.B d.Q d.F T φ)
     (v : Fin n → M.Domain) (vB : ∀ i, M.mem (v i) d.B) :

@@ -17,13 +17,13 @@ private noncomputable def nm_payoff_slot_l (i : Fin 12) : Fin 12 :=
 noncomputable def nm_payoff_safe_m (φ : Formula 1 4) : Formula 1 9 :=
   .forallE (.forallE (.forallE (.neg ((qs_source_m φ).rename nm_payoff_slot_l))))
 
-theorem nm_payoff_safe_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (nm_payoff_safe_m φ).FreeClosed := by
+theoremₛ nm_payoff_safe_closed_l {φ} (hc : φ.FreeClosed) : (nm_payoff_safe_m φ).FreeClosed := by
   simp -implicitDefEqProofs [nm_payoff_safe_m,Definitional.Formula.FreeClosed,qs_source_closed_l hc]
 
 noncomputable def nm_payoff_env_l (ρ : Env M 9) (q a b : M.Domain) : Env M 12 :=
   (((ρ.push q).push a).push b).reindex nm_payoff_slot_l
 
-theorem nm_payoff_safe_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M 9) :
+theoremₛ nm_payoff_safe_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 9) :
     Formula.satisfies ρ (nm_payoff_safe_m φ) ↔ ∀ q a b, ¬ Qs_source_d hZF φ (nm_payoff_env_l ρ q a b) := by
   simp only [nm_payoff_safe_m,Formula.satisfies_forall_iff,Formula.satisfies_neg_iff,Formula.satisfies_rename,nm_payoff_env_l,
     qs_source_sat_l hZF hc]
@@ -33,7 +33,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原真实秩层逐个排除顶条件见证，得到可以沿整个尾图搬运的单个公式。 -/
-theorem nm_payoff_safe_rank_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ α Vα : M.Domain}
+theoremₛ nm_payoff_safe_rank_l .. (hc) {c X R θ α Vα}
     (src : Smem_d I c X R) (rank : V_d I θ X)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 9)
     (hw : M.IsOmega (ρ.bound 0).val) (cert : Zc_model_d I (ρ.bound 0).val c X R)
@@ -63,7 +63,7 @@ universe u
 variable {N : Structure.{u}}
 
 /-- 已搬到尾模型的同一排除句直接约束其泛型扩张里的实际派生收益。 -/
-theorem nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed)
     (ρ : Env N 9) (safe : Formula.satisfies ρ (nm_payoff_safe_m φ))
     (clock : N.IsOmega (ρ.bound 0))
     (fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) (ρ.bound 1) (ρ.bound 0) (ρ.bound 4))
@@ -128,7 +128,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 末阶段保留的实数迹与越界高度识别原收益，实际赢策经规范编号回传。 -/
-theorem nm_payoff_close_l {Ω P γ ℓ c X R H₀ : M.Domain} {y : Fin 18 → M.Domain}
+theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
     (hw : M.IsOmega Ω) (tp : M.TransitiveSet P) (owned : ∀ j, M.mem (y j) P) (ey : y 0 = Ω)
     (height : Oh_bound_d P γ) (γℓ : M.mem γ ℓ) (high : M.MemberSubset ℓ X) (ol : M.IsOrdinal ℓ)
     (seed₀ : Tc_d (y 2) (y 1)) (finite : Fseq_space_d I Ω Ω (y 3))

@@ -23,7 +23,7 @@ noncomputable def actual (packet : Nat) : Option Tree := do
   let certificate ← zfc_base_axiom_decode input
   schemaConclusion certificate
 
-theorem run_eq_actual (packet : Nat) : run packet = actual packet := by
+theoremₛ run_eq_actual (packet : Nat) : run packet = actual packet := by
   cases hPacket : NatPacket.decode packet with
   | none => simp [run, runBranch, actual, hPacket]
   | some input =>
@@ -59,20 +59,20 @@ theorem run_eq_actual (packet : Nat) : run packet = actual packet := by
             simp [SchemaEnvelope.check, h9] at h
 
 /-- 真正实际解码器的成功，直接给出固定二元对象图的普通推导。 -/
-theorem actual_positive (packet : Nat) (output : Tree) (h : actual packet = some output) :
+theoremₛ actual_positive (packet) (output : Tree) (h : actual packet = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.tree output)) :=
   positive_at_tree packet output (by rw [run_eq_actual]; exact h)
 
-theorem actual_positive_number (packet output : Nat) (h : (actual packet).map treeValue = some output) :
+theoremₛ actual_positive_number (packet output : Nat) (h : (actual packet).map treeValue = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(output) : Code)) := by
   obtain ⟨result, hResult, rfl⟩ := Option.map_eq_some_iff.mp h
   exact positive packet result (by rw [run_eq_actual]; exact hResult)
 
-theorem actual_negative (packet output : Nat) (h : (actual packet).map treeValue ≠ some output) :
+theoremₛ actual_negative (packet output) (h : (actual packet).map treeValue ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (numₘ(output) : Code)) :=
   negative packet output (by rw [run_eq_actual]; exact h)
 
-theorem separation_positive {n : Nat} (schema : Definitional.Project.UnarySchema n) :
+theoremₛ separation_positive {n} (schema : Definitional.Project.UnarySchema n) :
     Derives intrinsic_zfc_theory [] (condition
       (numₘ(NatPacket.encode (zfc_base_axiom_encode (.separation schema))))
       (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.separation schema)))) := by
@@ -81,7 +81,7 @@ theorem separation_positive {n : Nat} (schema : Definitional.Project.UnarySchema
   apply (branch_spec 8 .separation _ _).mpr
   exact ⟨n, ProjectEncode.formula schema.code.erase, NatPacket.decode_encode _, SchemaKernelJoin.run_separation schema⟩
 
-theorem collection_positive {n : Nat} (schema : Definitional.Project.BinarySchema n) :
+theoremₛ collection_positive {n} (schema : Definitional.Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition
       (numₘ(NatPacket.encode (zfc_base_axiom_encode (.collection schema))))
       (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.collection schema)))) := by

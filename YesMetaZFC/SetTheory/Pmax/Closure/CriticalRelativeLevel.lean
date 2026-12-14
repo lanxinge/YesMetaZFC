@@ -17,19 +17,19 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同时切下原行表、原箭头表和真实滤子表。所有保留后继及极限的检验仍由原见证给出。 -/
-theorem co_history_height_prefix_l {ω z c κ J α T Q G H β : M.Domain}
+theoremₛ co_history_height_prefix_l {ω z c κ J α T Q G H β}
     (h : Co_trans_history_d Z ω z c κ J α T Q G H)
     (oβ : M.IsOrdinal β) (sub : M.MemberSubset β α) (zβ : M.mem z β) :
     ∃ T' Q' G' H', Co_trans_history_d Z ω z c κ J β T' Q' G' H' ∧
       ∀ i a, Rd_entry_d i a Q' ↔ M.mem i β ∧ Rd_entry_d i a Q := by
   obtain_dep ⟨T',ord,inc,read⟩ := il_order_prefix_l Z h.diagram.order oβ sub
   obtain_dep ⟨Q',G',diag,_,_,rows,arrows⟩ := il_diagram_prefix_l Z h.diagram sub ord inc read
-  obtain_dep ⟨H',hf,hread⟩ := ZF.exists_restriction Z I H β
+  obtainₛ H', hf := ⟪H ↾ β⟫ using I
   have step : Il_input_successors_d Z ω β Q' G' z κ J H' := by
-    refine ⟨⟨hf,fun i u v iu iv => h.steps.1.2 i u v ((hread i u).mp iu).2 ((hread i v).mp iv).2⟩,?_⟩
+    refine ⟨⟨hf.1,fun i u v iu iv => h.steps.1.2 i u v ((hf.2 i u).mp iu).2 ((hf.2 i v).mp iv).2⟩,?_⟩
     intro i k iβ s
     obtain_dep ⟨u,iu,check⟩ := h.steps.2 i k (sub i iβ) s
-    refine ⟨u,(hread i u).mpr ⟨iβ,iu⟩,?_⟩
+    refine ⟨u,(hf.2 i u).mpr ⟨iβ,iu⟩,?_⟩
     intro p a b d X R e Y S j zp ka jb kd src ie dst kj
     balance [check, ((arrows z k p).mp zp).2, ((rows k d).mp kd).2, ((rows i e).mp ie).2,
       ((arrows k i j).mp kj).2]
@@ -43,7 +43,7 @@ theorem co_history_height_prefix_l {ω z c κ J α T Q G H β : M.Domain}
     obtain_dep ⟨a,X,R,ia,tr,src⟩ := h.rows i (sub i iβ)
     exact_pack ⟨a,X,R,(rows i a).mpr ⟨iβ,ia⟩,tr,src⟩
   · intro i u iu
-    exact ⟨((hread i u).mp iu).1,(h.filter_index i u ((hread i u).mp iu).2).2⟩
+    exact ⟨((hf.2 i u).mp iu).1,(h.filter_index i u ((hf.2 i u).mp iu).2).2⟩
 
 end Prefix
 
@@ -53,7 +53,7 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 对全长原史任一指定行，先使用同一条真实初段，再应用固定长度的共同解析秩。 -/
-theorem cl_history_small_height_l {ω Ω z c X R κ J P α T Q G H i β D c₀ R₀ : M.Domain}
+theoremₛ cl_history_small_height_l {ω Ω z c X R κ J P α T Q G H i β D c₀ R₀}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (root : Co_row_d Z ω c X R κ J P) (iter : Co_iterable_d Z ω Ω z c κ J)
     (tr : M.TransitiveSet D) (src : Smem_d I c₀ D R₀)
@@ -76,14 +76,9 @@ theorem cl_history_small_height_l {ω Ω z c X R κ J P α T Q G H i β D c₀ R
     limit T' Q' G' H' a Y S pre ((read i a).mpr ⟨end'.predecessor_mem,ia⟩) model trY⟩
 
 /-- 指定较高地模型同时界定早期行的全部序数初段。 -/
-theorem cl_history_height_model_below_l {ω Ω z c X R κ J P α T Q G H γ i D c₀ R₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (root : Co_row_d Z ω c X R κ J P) (iter : Co_iterable_d Z ω Ω z c κ J)
-    (tr : M.TransitiveSet D) (src : Smem_d I c₀ D R₀)
-    (native : (smdl_structure_l I (R := R₀) src.1.2.1).Models ZFC) (small : M.CardinalLessOrEqual I D ω)
-    (cD : M.mem c D) (height : ∀ δ, M.IsOrdinal δ → (M.mem δ D ↔ M.mem δ γ))
-    (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
-    (iα : M.mem i α) (lim : M.IsLimitOrdinal γ) (iγ : M.mem i γ)
+theoremₛ cl_history_height_model_below_l {ω Ω z c X R κ J P α T Q G H γ i D c₀ R₀}
+    (wf hw zero root iter tr src native small cD) (height : ∀ δ, M.IsOrdinal δ → (M.mem δ D ↔ M.mem δ γ))
+    (hist iα) (lim : M.IsLimitOrdinal γ) (iγ : M.mem i γ)
     (γΩ : ∀ j, M.mem j γ → j = Ω ∨ M.mem j Ω) :
     ∃ δ, M.IsOrdinal δ ∧ M.mem δ γ ∧
       ∀ a Y S, Rd_entry_d i a Q → Smem_d I a Y S → M.TransitiveSet Y →
@@ -100,14 +95,9 @@ theorem cl_history_height_model_below_l {ω Ω z c X R κ J P α T Q G H γ i D 
   exact ⟨δ,oδ,(height δ oδ).mp δD,lt⟩
 
 /-- 可数传递 ZFC 地模型的序数高度为 γ 时，同一原史直到 γ 行的临界像恰为 γ。 -/
-theorem cl_history_height_model_fixed_l {ω Ω z c X R κ J P α T Q G H γ D c₀ R₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (root : Co_row_d Z ω c X R κ J P) (iter : Co_iterable_d Z ω Ω z c κ J)
-    (tr : M.TransitiveSet D) (src : Smem_d I c₀ D R₀)
-    (native : (smdl_structure_l I (R := R₀) src.1.2.1).Models ZFC) (small : M.CardinalLessOrEqual I D ω)
-    (cD : M.mem c D) (height : ∀ δ, M.IsOrdinal δ → (M.mem δ D ↔ M.mem δ γ))
-    (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
-    (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ) (γΩ : M.MemberSubset γ Ω) :
+theoremₛ cl_history_height_model_fixed_l ..
+    (wf hw zero root iter tr src native small cD height hist)
+    (γα : M.mem γ α) (lim) (γΩ : M.MemberSubset γ Ω) :
     ∃ f, It_map_d G z γ f ∧ Rd_entry_d κ γ f := by
   refine_balance [cl_history_height_fixed_l]
   intro i a Y S iγ ia dst b bY ob
@@ -131,10 +121,10 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 对实际可数传递原根选出一个二值实码，以其单点集的传递闭包作为相对构造种子。 -/
-theorem cl_root_real_seed_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
+theoremₛ cl_root_real_seed_l {ω c X R} (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
     (model : Smdl_d I c X R) (size : M.CardinalLessOrEqual I X ω) :
     ∃ x B S, Rc_read_d I ω x c ∧ (∀ y, M.mem y B ↔ y = x) ∧ Tc_d B S ∧ M.CardinalLessOrEqual I S ω := by
-  obtain_dep ⟨f,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,id.1⟩⟩
   obtain_dep ⟨A,tA,cA,xA,pA⟩ := ZF.h_pair_container_l Z hw inf tr size
   have rA : M.MemberSubset R A := by
@@ -142,8 +132,8 @@ theorem cl_root_real_seed_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (tr : M.Tr
     obtain_dep ⟨a,b,pair⟩ := model.2.2.1 p pr
     have ab := model.2.2.2 a b ⟨p,pair,pr⟩
     balance [pA, ab.1, ab.2]
-  obtain_dep ⟨D,add⟩ := KP.exists_insert K A X
-  obtain_dep ⟨E,add'⟩ := KP.exists_insert K D R
+  obtainₛ D, add := ⟪A ∪ {X}⟫
+  obtainₛ E, add' := ⟪D ∪ {R}⟫
   have tD : M.TransitiveSet D := fun a ad b ab => (add b).mpr (.inl
     (((add a).mp ad).elim (fun h => tA a h b ab) (fun e => xA b (e ▸ ab))))
   have tE : M.TransitiveSet E := fun a ae b ab => (add' b).mpr (.inl
@@ -152,8 +142,8 @@ theorem cl_root_real_seed_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (tr : M.Tr
   obtain_dep ⟨T,tT,cT,_,pT⟩ := ZF.h_pair_container_l Z hw inf tE cnt
   have cT' := pT c X R ((add' X).mpr (.inl ((add X).mpr (.inr rfl)))) ((add' R).mpr (.inr rfl)) model.1
   obtain_dep ⟨x,code⟩ := rc_read_exists_l Z hw tT cT' cT
-  obtain_dep ⟨B,single⟩ := KP.exists_singleton K x
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty K
+  obtainₛ B, single := ⟪{x}⟫
+  obtainₛ o, empty := ⟪∅[M]⟫
   have bω := ZF.countable_insert_l I Z hw (ZF.exists_inclusionInjection Z I (fun y hy => (empty y hy).elim))
     (fun y => (single y).trans (or_iff_right (empty y)).symm)
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
@@ -162,7 +152,7 @@ theorem cl_root_real_seed_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (tr : M.Tr
 
 /-- 实码随种子进入相对层以后，原成员模型的根码通过同一良基数字关系在层内恢复。
     层的可数性来自种子和层号；原生 ZFC 从真实成员结构运输到仓库使用的关系呈示。 -/
-theorem cl_relative_source_l {ω x c S α D : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cl_relative_source_l {ω x c S α D : M.Domain} (hw)
     (code : Rc_read_d I ω x c) (xS : M.mem x S) (trS : M.TransitiveSet S)
     (smallS : M.CardinalLessOrEqual I S ω) (oa : M.IsOrdinal α) (smallα : M.CardinalLessOrEqual I α ω)
     (lev : Ja_value_d S α D) {dn : Nonempty {y // M.mem y D}} (native : (rt_model_l D dn).Models ZFC) :
@@ -182,7 +172,7 @@ theorem cl_relative_source_l {ω x c S α D : M.Domain} (hw : M.IsOmega ω)
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := smem_full_l I src tr
-  obtain_dep ⟨w,ow⟩ := ZF.exists_omega W
+  obtainₛ w, ow := ⟪ωₛ[N]⟫
   have ww : M.IsOmega (e w) := image_omega_kp_l e ei ef W K ow
   have ew := ww.eq_l Z.1 hw
   let b : N.Domain := ⟨x,xD⟩
@@ -191,12 +181,11 @@ theorem cl_relative_source_l {ω x c S α D : M.Domain} (hw : M.IsOmega ω)
   exact_pack ⟨tr,by balance [ja_countable_l] ,ey ▸ y.property,d,R,src,nZ⟩
 
 /-- 用相对层的实码恢复原根，再对同一历史应用实际小坍缩及解析秩。 -/
-theorem cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D : M.Domain}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (root : Co_row_d Z ω c X R κ J P) (iter : Co_iterable_d Z ω Ω z c κ J)
-    (code : Rc_read_d I ω x c) (xS : M.mem x S) (trS : M.TransitiveSet S)
-    (smallS : M.CardinalLessOrEqual I S ω) (oη : M.IsOrdinal η) (smallη : M.CardinalLessOrEqual I η ω)
-    (lev : Ja_value_d S η D) {dn : Nonempty {y // M.mem y D}} (native : (rt_model_l D dn).Models ZFC)
+    (code xS trS smallS) (oη : M.IsOrdinal η) (smallη : M.CardinalLessOrEqual I η ω)
+    (lev : Ja_value_d S η D) {dn : Nonempty {y // M.mem y D}} (native)
     (height : ∀ δ, M.IsOrdinal δ → (M.mem δ D ↔ M.mem δ γ))
     (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
     (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ) (γΩ : M.MemberSubset γ Ω) :
@@ -205,25 +194,16 @@ theorem cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D : M.
   balance [cl_history_height_model_fixed_l]
 
 /-- 用较高的相对层界定指定行的整个真实序数截口。 -/
-theorem cl_relative_stage_below_l {ω Ω z c X R κ J P α T Q G H i γ x S η D a Y R₁ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (root : Co_row_d Z ω c X R κ J P) (iter : Co_iterable_d Z ω Ω z c κ J)
-    (code : Rc_read_d I ω x c) (xS : M.mem x S) (trS : M.TransitiveSet S)
-    (smallS : M.CardinalLessOrEqual I S ω) (oη : M.IsOrdinal η) (smallη : M.CardinalLessOrEqual I η ω)
-    (lev : Ja_value_d S η D) {dn : Nonempty {y // M.mem y D}} (native : (rt_model_l D dn).Models ZFC)
-    (height : ∀ δ, M.IsOrdinal δ → (M.mem δ D ↔ M.mem δ γ))
-    (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
-    (iα : M.mem i α) (lim : M.IsLimitOrdinal γ) (iγ : M.mem i γ) (γΩ : M.MemberSubset γ Ω)
+theoremₛ cl_relative_stage_below_l {ω Ω z c X R κ J P α T Q G H i γ x S η D a Y R₁ : M.Domain}
+    (wf hw zero root iter code xS trS smallS oη smallη)
+    (lev : Ja_value_d S η D) {dn : Nonempty {y // M.mem y D}} (native height hist)
+    (iα : M.mem i α) (lim) (iγ : M.mem i γ) (γΩ)
     (ia : Rd_entry_d i a Q) (dst : Smem_d I a Y R₁) (trY : M.TransitiveSet Y) :
     ∃ β, M.IsOrdinal β ∧ M.mem β γ ∧ ∀ y, M.mem y β ↔ M.mem y Y ∧ M.IsOrdinal y := by
   obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l CM hw code xS trS smallS oη smallη lev native
   obtain_dep ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src nZ small cD height hist iα lim iγ
     (fun j hj => .inr (γΩ j hj))
-  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Y⟩
-  obtain ⟨β,r⟩ := KP.separation_exists_d K φ ρ Y
-  have cut y : M.mem y β ↔ M.mem y Y ∧ M.IsOrdinal y := (r y).trans
-    (and_congr_right fun _ => readₛ KP.ord0_sat_l K _ .newest)
+  obtainₛ β, cut := ⟪y ∈ Y | Ord(y)⟫ via₀ K
   have oβ : M.IsOrdinal β := KP.ordinal_of_transitive_l K
     (fun x hx y hy => (cut y).mpr ⟨trY x ((cut x).mp hx).1 y hy,((cut x).mp hx).2.mem hy⟩)
     (fun y hy => ((cut y).mp hy).2)

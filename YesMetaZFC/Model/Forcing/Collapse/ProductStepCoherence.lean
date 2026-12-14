@@ -7,16 +7,12 @@ universe u
 variable {M : Structure.{u}}
 local_alias "ext" => Internal.extension_l
 
-private theorem curry_prefix_l (hZF : M.Models ZF) {B C D x t : M.Domain}
+private theoremₛ curry_prefix_l (hZF : M.Models ZF) {B C D x t}
     (n : Name_d M C x) (n' : Name_d M D x) (c : Curry_d M B C x t) : Curry_d M B D x t := by
   obtain_dep ⟨S,hx,supp⟩ := n
   obtain_dep ⟨H,hH,ht⟩ := c
-  let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
-  obtain_dep ⟨S',hs⟩ := ZF.separation_exists_d hZF φ ρ S
-  have keep a : M.mem a S' ↔ M.mem a S ∧ Name_d M D a :=
-    (hs a).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 ..)
-  obtain_dep ⟨J,cut⟩ := ZF.exists_restriction hZF (kp_pair_l (ZF.modelsKP hZF)) H S'
+  obtainₛ S', keep := ⟪a ∈ S | Name_d(D, a)⟫
+  obtainₛ J, cut := ⟪H ↾ S'⟫ using (kp_pair_l (ZF.modelsKP hZF))
   refine ⟨J,⟨cut.1,?_⟩,(cut.2 x t).mpr ⟨(keep x).mpr ⟨hx,n'⟩,ht⟩⟩
   intro a b ab
   obtain_dep ⟨ha,ab'⟩ := (cut.2 a b).mp ab
@@ -36,15 +32,15 @@ private theorem curry_prefix_l (hZF : M.Models ZF) {B C D x t : M.Domain}
 
 /-- 同一个二次扩张中，短联合积原名与全联合积原名先变成同一个第二步名称，
     再沿原有限前缀的正则包含取到相同的全层值。 -/
-theorem Prod_d.step_prefix_l (hZF : M.Models ZF) {ω η W Q T b P R J U : M.Domain}
+theoremₛ Prod_d.step_prefix_l (hZF) {ω η W Q T b P R J U}
     (hw : M.IsOmega ω) (heights : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) η ω W)
     (O : Cond_order_d M Q T Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
     (product : Fp_product_d hZF ω η P R) (joint : Prod_d hZF Q T P R J U) (OJ : Cond_order_d M J U J)
-    {g : M.Domain → Prop} (hg : Generic_d M Q T Q g) (hb : g b)
+    {g} (hg : Generic_d M Q T Q g) (hb : g b)
     (j : M.Domain → (ext M hZF Q T Q g).Domain)
     (ji : Function.Injective j) (jf : ∀ a y, (ext M hZF Q T Q g).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M Q T Q g t (j a))
-    {K : (ext M hZF Q T Q g).Domain → Prop}
+    {K}
     (k : Generic_d (ext M hZF Q T Q g) (j P) (j R) (j P) K) :
     let E := ext M hZF Q T Q g
     let ZE := preserves_zf_l O hZF hg

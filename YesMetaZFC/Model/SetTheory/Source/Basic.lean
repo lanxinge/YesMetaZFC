@@ -23,7 +23,7 @@ noncomputable def source_core_l : {a n : Nat} → Formula a n → Formula 0 n
   | _, _, .forallE φ => .forallE (source_core_l φ)
   | _, _, .existsE φ => .existsE (source_core_l φ)
 
-theorem source_core_closed_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed) :
+theoremₛ source_core_closed_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed) :
     (source_core_l φ).FreeClosed := by
   induction φ <;> simp only [source_core_l, Definitional.Formula.FreeClosed] at hφ ⊢
   case mem s t => exact hφ
@@ -35,7 +35,7 @@ theorem source_core_closed_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed) :
     exact ⟨ih hφ.1, jh hφ.2⟩
   case forallE φ ih | existsE φ ih => exact ih hφ
 
-theorem source_core_sat_l {M : Structure.{u}} {a n} (φ : Formula a n) (ρ : Env M n) :
+theoremₛ source_core_sat_l {M : Structure.{u}} {a n} (φ) (ρ : Env M n) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (source_core_l φ) ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
   induction φ <;> simp only [source_core_l, Definitional.Semantics.satisfies]

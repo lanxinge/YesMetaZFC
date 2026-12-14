@@ -21,18 +21,10 @@ variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 实际分离得到含对角线的关系，再用已有自然数关系编码同时读取全部位。 -/
-theorem rc_bits_exists_l {ω D R : M.Domain} (hw : M.IsOmega ω) (sub : M.MemberSubset D ω)
+theoremₛ rc_bits_exists_l {ω D R} (hw : M.IsOmega ω) (sub : M.MemberSubset D ω)
     (rel : M.IsSetRelationOn I R D) (irr : ∀ i, ¬ Rd_entry_d i i R) :
     ∃ b, Rc_bits_d I ω D R b ∧ Wo_read_d I ω b D R := by
-  let ρ : Env M 1 := ⟨fun _ => R,fun _ => R⟩
-  let φ : BinarySchema 1 := {
-    code := closedₛ .disj (Formula.extensionalEq (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  have sat i j : φ.denote ρ i j ↔ i = j ∨ Rd_entry_d i j R := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,
-      Formula.satisfies_extensionalEq_iff_eq z.1,rd_entry0_sat_l z.1]
-    rfl
-  obtain_dep ⟨U,ur,graph⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D
-  have edges i j := (graph i j).trans (and_congr_right fun _ => and_congr_right fun _ => sat i j)
+  obtainₛ U, ur, edges := ⟪i, j ∈ D | i = j ∨ Rd_entry_d(i, j, R)⟫ using I
   have un : M.IsSetRelationOn I U ω := ⟨ur.1,fun i j ij =>
     ⟨sub i (ur.2 i j ij).1,sub j (ur.2 i j ij).2⟩⟩
   obtain_dep ⟨b,bin,read,rows⟩ := bc_edges_encode_l z hw un
@@ -54,8 +46,8 @@ theorem rc_bits_exists_l {ω D R : M.Domain} (hw : M.IsOmega ω) (sub : M.Member
     exact ((edges i j).mp ij).2.2.elim (fun e => (ne e).elim) id
 
 /-- 控制输出前缀只需比较以该长度以下的点为源的边。 -/
-theorem Rc_bits_d.prefix_l {ω D R R' b b' d : M.Domain} (hw : M.IsOmega ω)
-    (dw : M.mem d ω) (sub : M.MemberSubset D ω) (h : Rc_bits_d I ω D R b)
+theoremₛ Rc_bits_d.prefix_l {ω D R R' b b' d} (hw)
+    (dw : M.mem d ω) (sub) (h : Rc_bits_d I ω D R b)
     (h' : Rc_bits_d I ω D R' b')
     (agree : ∀ i, M.mem i d → ∀ j, Rd_entry_d i j R ↔ Rd_entry_d i j R') :
     ∀ k, M.mem k d → ∀ v, Rd_entry_d k v b ↔ Rd_entry_d k v b' := by
@@ -90,7 +82,7 @@ variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 零号参数的单条 Kuratowski 边就是指定值的一元参数列。 -/
-theorem rc_singleton_seq_l {o b v p : M.Domain} (empty : Num_d 0 o)
+theoremₛ rc_singleton_seq_l {o b v p} (empty : Num_d 0 o)
     (vob : KPair_d M v o b) (ps : M.IsSingletonOf p v) : Wt_seq_d I (fun _ : Fin 1 => b) p := by
   refine ⟨fun x hx => ⟨o,b,((ps x).mp hx).symm ▸ vob⟩,fun i a => ⟨?_,?_⟩⟩
   · rintro ⟨x,pair,xp⟩
@@ -101,28 +93,20 @@ theorem rc_singleton_seq_l {o b v p : M.Domain} (empty : Num_d 0 o)
     have ei := num_unique_l z.1 empty (eq ▸ hi)
     exact ⟨v,ei ▸ vob,(ps v).mpr rfl⟩
 
-theorem rc_task_code_l {ω V o c d e n E D b : M.Domain} (hw : M.IsOmega ω) (r : V_d I ω V)
-    (ow : M.mem o ω) (empty : Num_d 0 o) (cV : M.mem c V) (hd : M.IsSingletonOf d o)
+theoremₛ rc_task_code_l {ω V o c d e n E D b} (hw : M.IsOmega ω) (r : V_d I ω V)
+    (ow : M.mem o ω) (empty) (cV : M.mem c V) (hd : M.IsSingletonOf d o)
     (he : M.IsSingletonOf e c) (ix : Rc_index_d I ω V n E D) (real : Fn0_d ω ω b) :
     ∃ p j y, Wt_seq_d I (fun _ : Fin 1 => b) p ∧ KPair_d M j c p ∧
       Rc_task_code_d I ω o c d e E D b y j := by
   obtain_dep ⟨s,p,T,sh,param,task,inj,out,tr,cover⟩ := rc_shell_exists_l z hw r ow cV hd he real
   obtain_dep ⟨S,F,ss,labels,bi⟩ := ix.graph_l z inj out cover
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ a b,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,a,⌜(.bound 2 : Term 3)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,b,⌜(.bound 2 : Term 3)⌝ₛ) ∧ a ∈ b⟫ }
-  have sat i j : φ.denote ρ i j ↔ ∃ a b, Rd_entry_d i a F ∧ Rd_entry_d j b F ∧ M.mem a b := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,rd_entry0_sat_l z.1]
-    rfl
-  obtain_dep ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D
+  obtainₛ R, rel, edge := ⟪i, j ∈ D | ∃ a b, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, b, F) ∧ a ∈ b⟫ using I
   have mem i j a b (ia : Rd_entry_d i a F) (jb : Rd_entry_d j b F) :
       Rd_entry_d i j R ↔ M.mem a b := by
     refine ⟨?_,fun ab => (edge i j).mpr ⟨bi.1.1.input_mem_of_pairMember ia,
-      bi.1.1.input_mem_of_pairMember jb,(sat i j).mpr ⟨a,b,ia,jb,ab⟩⟩⟩
+      bi.1.1.input_mem_of_pairMember jb,⟨a,b,ia,jb,ab⟩⟩⟩
     intro ij
-    obtain_dep ⟨a',b',ia',jb',ab⟩ := (sat i j).mp ((edge i j).mp ij).2.2
+    obtain_dep ⟨a',b',ia',jb',ab⟩ := ((edge i j).mp ij).2.2
     exact (bi.1.1.1.2 i _ _ ia' ia) ▸ (bi.1.1.1.2 j _ _ jb' jb) ▸ ab
   have irr i (ii : Rd_entry_d i i R) : False := by
     obtain_dep ⟨x,_,ix⟩ := bi.1.1.2.2 i (rel.2 i i ii).1
@@ -137,10 +121,10 @@ theorem rc_task_code_l {ω V o c d e n E D b : M.Domain} (hw : M.IsOmega ω) (r 
 
 /-- 改变输入时，仅指向实数节点的边可能变化。固定边按下标精确匹配。
     可能变化的边已经延迟到它所读取的输入坐标之后。 -/
-theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
-    (hw : M.IsOmega ω) (rh : V_d I ω V) (hh : M.mem h ω)
-    (oV : M.mem o V) (cV : M.mem c V) (dV : M.mem d V) (eV : M.mem e V)
-    (ix : Rc_index_d I ω V n E D) (fb : Fn0_d ω ω b) (fb' : Fn0_d ω ω b')
+theoremₛ Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h}
+    (hw) (rh : V_d I ω V) (hh : M.mem h ω)
+    (oV : M.mem o V) (cV) (dV : M.mem d V) (eV : M.mem e V)
+    (ix) (fb : Fn0_d ω ω b) (fb' : Fn0_d ω ω b')
     (xb : Rc_task_code_d I ω o c d e E D b y j) (xb' : Rc_task_code_d I ω o c d e E D b' y' j')
     (agree : ∀ i, M.mem i h → ∀ v, Rd_entry_d i v b ↔ Rd_entry_d i v b') :
     ∀ k, M.mem k h → ∀ v, Rd_entry_d k v y ↔ Rd_entry_d k v y' := by

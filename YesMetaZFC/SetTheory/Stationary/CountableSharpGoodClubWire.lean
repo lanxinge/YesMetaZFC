@@ -25,15 +25,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 所有实参数任务均有实际二值码。任一可解码实数按该唯一任务读取地面集合，
     未解码实数由正判定的存在量词归入补集。 -/
-theorem cr_real_sharp_exists_l {ω A α D : M.Domain} (ba : Baire_d I ω A)
+theoremₛ cr_real_sharp_exists_l {ω A α D} (ba : Baire_d I ω A)
     (reg : M.IsRegularCardinal I α) (sharp : Cr_sharp_club_d Z ω A α D) :
     ∃ J C, Cr_task_domain_d I ω A J ∧ M.MemberSubset C A ∧
       (∀ x, M.mem x J → ∃ b, M.mem b A ∧ Rc_read_d I ω b x) ∧
       ∀ b, M.mem b C ↔ Cr_real_query_d Z ω α b := by
   obtain_dep ⟨H,g,S,X,c,R,J,hw,above,tc,_,_,lev,src,task,club,_,_,bp,ind⟩ := sharp
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => α),fun _ => ω⟩
-  let φ : UnarySchema 2 := {code := closedₛ cr_real_query_m (.bound 1) (.bound 2) .newest}
-  obtain_dep ⟨C,sep⟩ := ZF.separation_exists_d Z φ ρ A
+  obtainₛ C, sep := ⟪b ∈ A | Cr_real_query_d(ω, α, b)⟫
   have actual b : Cr_real_query_d Z ω α b ↔ ∃ x, Rc_read_d I ω b x ∧ M.mem x D := by
     have read := cr_sharp_read_l Z hw above reg tc lev src club ind task bp
     exact ⟨fun ⟨B,x,ba',code,h⟩ => by
@@ -48,9 +46,7 @@ theorem cr_real_sharp_exists_l {ω A α D : M.Domain} (ba : Baire_d I ω A)
     obtain_dep ⟨b,read⟩ := rc_read_exists_l Z hw tc.1 tc.2.1 small
     exact ⟨b,bA b x read,read⟩
   · intro b
-    have read : φ.denote ρ b ↔ Cr_real_query_d Z ω α b := readₛ cr_real_query_sat_l Z (ρ.push b) ..
-    exact (sep b).trans ((and_congr_right fun _ => read).trans
-      ⟨And.right,fun h => ⟨((actual b).mp h).elim (fun x hx => bA b x hx.1),h⟩⟩)
+    exact (sep b).trans ⟨And.right,fun h => ⟨((actual b).mp h).elim (fun x hx => bA b x hx.1),h⟩⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableSharpWire
@@ -67,7 +63,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 在真实塌缩壳的名字商中比较任意有效查询，再把结论送到实码。
     若背景中的实码可解，则壳商已拥有同一个解及其任务资格。 -/
-theorem cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α : M.Domain}
+theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
     (hw : M.IsOmega ω) (ba : Baire_d I ω A) (sharp : Cr_sharp_club_d Z ω A α D)
     (good : ¬ Cr_bad_shell_d I ω χ α₀ X D Y)
     (elem : Bh_elem_d I ω X Y) (count : M.CardinalLessOrEqual I Y ω)
@@ -109,8 +105,8 @@ theorem cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α : M.Domai
   obtain ⟨A₀,b₀⟩ := baire_exists_l J ZL wL
   obtain_dep ⟨C,code⟩ := scode_exists_l J ZL wL
   obtain_dep ⟨Q,seq⟩ := ZF.fseq_space_exists_l J ZL wL A₀
-  obtain_dep ⟨T,labels⟩ := ZF.exists_cartesianProduct ZL J C (k w)
-  obtain ⟨J₀,prod⟩ := ZF.exists_cartesianProduct ZL J T Q
+  obtainₛ T, labels := ⟪C × (k w)⟫ using J
+  obtainₛ J₀, prod := ⟪T × Q⟫ using J
   have task : Cr_task_domain_d J (k w) A₀ J₀ := ⟨C,Q,T,code,seq,labels,prod⟩
   obtain_dep ⟨_,_,_,_,_,_,J₁,_,_,_,_,_,_,_,task',_,_,_,bp,_⟩ := sharp
   have dom {r : M.Domain} (h : M.mem r D) : M.mem r J₁ := ((bp r).mp h).1

@@ -23,7 +23,7 @@ set_predicate Mv_ultrafilter_at_d / mv_ultrafilter_at_m (X T D U) in H using I :
   ⟪Mv_rel_formula_d[⟨FilterZF.maximal_m (.bound 1) .newest,
       FilterZF.maximal_m_freeClosed _ _ rfl rfl⟩] (X,T,rowₛ[U,D])⟫
 
-theorem mv_rep_read_l (M : Mv_code_m I) (Z : M.native_l.Models ZF) (D f : M.native_l.Domain) :
+theoremₛ mv_rep_read_l (M : Mv_code_m I) (Z : M.native_l.Models ZF) (D f : M.native_l.Domain) :
     Mv_rep_formula_d I M.carrier M.rel D.val f.val ↔
       M.native_l.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) f ∧ M.native_l.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) D f := by
   let v : Fin 2 → M.native_l.Domain := sp_cons f (sp_cons D Fin.elim0)
@@ -34,7 +34,7 @@ theorem mv_rep_read_l (M : Mv_code_m I) (Z : M.native_l.Models ZF) (D f : M.nati
   rw [row] at h
   exact h.trans ((mv_rep_body_sat_l Z.1 ⟨v,fun _ => f⟩ (.bound 1) .newest).trans (gh_rep_bound_l Z D f))
 
-theorem mv_ultrafilter_at_read_l (M : Mv_code_m I) (D U : M.native_l.Domain) :
+theoremₛ mv_ultrafilter_at_read_l (M) (D U : M.native_l.Domain) :
     Mv_ultrafilter_at_d I M.carrier M.rel D.val U.val ↔ FilterZF.Maximal_d (ℳ := M.native_l) D U := by
   let v : Fin 2 → M.native_l.Domain := sp_cons U (sp_cons D Fin.elim0)
   have row : (fun i => (v i).val) = sp_cons U.val (sp_cons D.val Fin.elim0) :=
@@ -51,8 +51,8 @@ set_predicate Mv_nu_atom_formula_d[b] / mv_nu_atom_m[b] (X T U f g) in H using I
       Mv_entry_at_d(X,T,i,x,f) ∧ Mv_entry_at_d(X,T,i,y,g) ∧
       (if b then mv_pairmem(x,y,T) else Formula.satisfies_extensionalEq_iff_eq(x,y))⟫
 
-theorem mv_nu_atom_read_l (M : Mv_code_m I) (Z : M.native_l.Models ZF) {D : M.native_l.Domain}
-    (U : M.native_l.Domain) (f g : Nu_rep_m (kp_pair_l (ZF.modelsKP Z)) D) (b : Bool) :
+theoremₛ mv_nu_atom_read_l (M Z) {D}
+    (U) (f g : Nu_rep_m (kp_pair_l (ZF.modelsKP Z)) D) (b : Bool) :
     Mv_nu_atom_formula_d I b M.carrier M.rel U.val f.graph.val g.graph.val ↔
       if b then Nu_mem_d (kp_pair_l (ZF.modelsKP Z)) U f g else Nu_eq_d (kp_pair_l (ZF.modelsKP Z)) U f g := by
   let J := kp_pair_l (ZF.modelsKP Z)
@@ -93,7 +93,7 @@ set_predicate Mv_constant_formula_d / mv_constant_m (X T D a b q) in H using I :
   ⟪∃ s ∈ X, Mv_rep_formula_d(X,T,D,s) ∧
     (∀ i ∈ X, mv_pairmem(i,D,T) → Mv_entry_at_d(X,T,i,a,s)) ∧ mv_pairmem(s,b,q)⟫
 
-theorem mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d B.omega)
+theoremₛ mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d B.omega)
     (D U : M.native_l.Domain) (q : B.model.Domain) :
     Mv_ultrapower_formula_d B.pair_l M.carrier M.rel D.val U.val N.carrier N.rel q ↔ B.ultrapower_d M N z D U q := by
   let Z := ZFC.models_zf_l (B.models_l z)
@@ -132,8 +132,8 @@ theorem mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d B.
       exact ⟨Subtype.ext_iff.symm.trans (e.trans (mv_nu_atom_read_l B.pair_l M Z U S T false).symm),
         m.trans (mv_nu_atom_read_l B.pair_l M Z U S T true).symm⟩
 
-theorem mv_constant_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d B.omega)
-    (D a : M.native_l.Domain) (b : N.native_l.Domain) (q : B.model.Domain) :
+theoremₛ mv_constant_read_l (B M N z)
+    (D a : M.native_l.Domain) (b : N.native_l.Domain) (q) :
     Mv_constant_formula_d B.pair_l M.carrier M.rel D.val a.val b.val q ↔ B.constant_image_d z D a q b := by
   let Z := ZFC.models_zf_l (B.models_l z)
   have entry (i s : M.native_l.Domain) :
@@ -197,7 +197,7 @@ variable {I} {M : Mv_code_m I} {ω : H.Domain} (P : Mv_poset_m M ω)
 variable (hM : Extensional M.native_l)
 include hM
 
-theorem mv_support_read_l (A : M.native_l.Domain) :
+theoremₛ mv_support_read_l (A : M.native_l.Domain) :
     Mv_support_formula_d I M.carrier M.rel P.carrier A.val ↔ P.support_d A := by
   constructor
   · intro h t ht e he
@@ -207,12 +207,12 @@ theorem mv_support_read_l (A : M.native_l.Domain) :
     obtain_dep ⟨s,p,k,hs,hp⟩ := h ⟨t,ht⟩ hS ⟨e,he⟩ et
     exact_pack ⟨s.val,s.property,p.val,p.property,(mv_pair_at_read_l I M hM ⟨e,he⟩ s p).mpr k,hs,hp⟩
 
-theorem mv_name_read_l (t : M.native_l.Domain) :
+theoremₛ mv_name_read_l (t : M.native_l.Domain) :
     Mv_name_formula_d I M.carrier M.rel P.carrier t.val ↔ P.name_d t := by
   exact ⟨fun ⟨A,hA,ht,h⟩ => ⟨⟨A,hA⟩,ht,(mv_support_read_l P hM ⟨A,hA⟩).mp h⟩,
     fun ⟨A,ht,h⟩ => ⟨A.val,A.property,ht,(mv_support_read_l P hM A).mpr h⟩⟩
 
-theorem mv_val_read_l (N : Mv_code_m I) {G j v : H.Domain} :
+theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
     Mv_val_formula_d I M.carrier M.rel P.carrier G N.carrier N.rel j v ↔ P.valuation_d G N j v := by
   let B := N.native_l.Domain
   have ext : Rf_ext_d I N.carrier N.rel ↔ Extensional N.native_l :=
@@ -288,11 +288,11 @@ theorem mv_val_read_l (N : Mv_code_m I) {G j v : H.Domain} :
       · obtain_dep ⟨a,x,hp⟩ := b ⟨e,he⟩ hm
         exact ⟨a.val,a.property,x.val,x.property,(mv_pair_at_read_l I N h.ext ⟨e,he⟩ a x).mpr hp⟩
 
-theorem mv_ext_read_l (N : Mv_code_m I) {G} :
+theoremₛ mv_ext_read_l (N) {G} :
     Mv_ext_formula_d I M.carrier M.rel P.carrier G N.carrier N.rel ↔ P.extension_d G N :=
   exists_congr fun j => exists_congr fun v => mv_val_read_l P hM N (j := j) (v := v)
 
-theorem mv_pres_read_l :
+theoremₛ mv_pres_read_l :
     Mv_pres_formula_d I ω M.code M.carrier M.rel P.carrier P.order ↔ P.preserves_d := by
   simp only [Mv_pres_formula_d, Mv_poset_m.preserves_d, mv_generic_read_l]
   constructor
@@ -352,7 +352,7 @@ set_predicate Mv_observer_formula_d / mv_observer_m (ω p) in H using I, E :=
       Mv_obs_formula_d[false] (X, R, X, R) ∧
       Mv_obs_formula_d[true] (X, R, X, R))⟫
 
-theorem mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
+theoremₛ mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
     (h : Mv_observer_formula_d B.pair_l B.omega p) :
     Mv_axioms_d B (Mv_family_formula_d B.pair_l p) ∧
       ∀ M : B.world_m, Mv_family_formula_d B.pair_l p M.code →
@@ -414,7 +414,7 @@ theorem mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
     exact ⟨M,z,hM,(mv_obs_read_l B M M z true).mp k⟩
   · have z := (facts M hM).1
     have Z := B.models_l z
-    obtain_dep ⟨w,hw⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+    obtainₛ w, hw := ⟪ωₛ[M.native_l]⟫
     obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hw
     obtain_dep ⟨q,h,_⟩ := nu M z hM w U hU
     exact_pack ⟨M,z,w,U,q,hM,hw,h⟩

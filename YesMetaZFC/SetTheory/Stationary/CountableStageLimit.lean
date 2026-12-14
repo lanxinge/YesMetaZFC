@@ -14,40 +14,42 @@ open YesMetaZFC.Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
-theorem fe_stage_family_l (hE : E.Models ZF) {A C q J D F : E.Domain}
+theoremₛ fe_stage_family_l (hE : E.Models ZF) {A C q J D F}
     (quot : Fn0_d A C q) (fn : Fn0_d J D F) (V : E.Domain) :
     ∃ B T, E.IsPowerSetOf B C ∧ Fn0_d J B T ∧ ∀ i X, Rd_entry_d i X T ↔
       ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
   let I := kp_pair_l (ZF.modelsKP hE)
-  obtain_dep ⟨B,power⟩ := ZF.exists_powerSet hE C
+  obtainₛ B, power := ⟪𝒫(C)⟫
   let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
     (fe_stage_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1))) }
   let ρ : Env E 4 := ⟨fun i => [V,A,q,F].get i,fun _ => V⟩
   have read i X : φ.denote ρ i X ↔ ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hE.1,fe_stage_sat_l hE.1]; rfl
-  obtain_dep ⟨T,table,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hE I φ ρ (source := J) (target := B) (by
+  obtainₛ T, table, graph := ⟪i ∈ J ↦ X ∈ B | read(i, X)⟫ using I
+  case total =>
     intro i hi
     obtain_dep ⟨Q,_,edge⟩ := fn.2.1 i hi
     obtain_dep ⟨X,stage⟩ := fe_stage_exists_l hE quot V Q
-    exact ⟨X,(read i X).mpr ⟨Q,edge,stage⟩⟩) (by
-      intro i _ X Y hx hy
-      obtain_dep ⟨Q,edge,stage⟩ := (read i X).mp hx
-      obtain_dep ⟨Q',edge',stage'⟩ := (read i Y).mp hy
-      obtain rfl := (fn0_function_l (ZF.modelsKP hE) fn).1.2 i Q' Q edge' edge
-      exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)) (by
-        intro i X _ hx
-        obtain_dep ⟨_,_,stage⟩ := (read i X).mp hx
-        balance [Iff.mpr, power, stage.subset_l])
+    exact ⟨X,⟨Q,edge,stage⟩⟩
+  case unique =>
+    intro i _ X Y hx hy
+    obtain_dep ⟨Q,edge,stage⟩ := hx
+    obtain_dep ⟨Q',edge',stage'⟩ := hy
+    obtain rfl := (fn0_function_l (ZF.modelsKP hE) fn).1.2 i Q' Q edge' edge
+    exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)
+  case bound =>
+    intro i X _ hx
+    obtain_dep ⟨_,_,stage⟩ := hx
+    balance [Iff.mpr, power, stage.subset_l]
   refine ⟨B,T,power,by balance [fn0_of_function_l] ,fun i X => (graph i X).trans ?_⟩
-  rw [read]
   exact ⟨And.right,fun h => ⟨h.elim (fun _ h => (fn.bound_l h.1).1),h⟩⟩
 
 /-- 载体图与每个分量的成员方程均实际给出；最后一式精确识别极限像的并。 -/
-theorem ct_stage_limit_l (hZF : M.Models ZF) (hE : E.Models ZF)
+theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {G : M.Domain → Prop} {ω η L ρ K V : M.Domain} {A q C R U f : E.Domain}
+    {G} {ω η L ρ K V} {A q C R U f}
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) η ω L)
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) ρ K)
     (bound : ∀ i δ, Rd_entry_d i δ η → M.mem δ ρ)
@@ -76,8 +78,7 @@ theorem ct_stage_limit_l (hZF : M.Models ZF) (hE : E.Models ZF)
   obtain_dep ⟨B,F,power,table,read⟩ := ct_family_exists_l I hZF fn rank bound
   have mapped := (fe_fn_image_l hZF.1 hE.1 e inj full ω B F).mp (fn0_of_function_l (ZF.modelsKP hZF) table)
   obtain_dep ⟨D,T,powerC,tableT,readT⟩ := fe_stage_family_l hE quot.function mapped (e V)
-  obtain_dep ⟨J,range⟩ := ZF.exists_range_of_setFunction hE (kp_pair_l (ZF.modelsKP hE))
-    (fn0_function_l (ZF.modelsKP hE) tableT).1 (fn0_function_l (ZF.modelsKP hE) tableT).2.1
+  obtainₛ J, range := ⟪ranₛ(T)⟫ via fn0_function_l (ZF.modelsKP hE) tableT
   have decode Y (hY : E.mem Y J) : ∃ i Q δ W, Rd_entry_d i Q F ∧ Rd_entry_d i δ η ∧ V_d I δ W ∧
       Ct_carrier_d I ω W Q ∧ Fe_stage_d (e V) A q (e Q) Y := by
     obtain_dep ⟨j,edge⟩ := (range Y).mp hY

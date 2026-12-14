@@ -17,7 +17,7 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable def number_m (hℳ : Theory.Models ℳ PureModel.theory) (n : Nat) : PureModel.Carrier ℳ :=
   (numₘ(n) : SetTerm [] []).eval (Env.empty : Env (PureCompletedStage.expansion hℳ).model [] [])
 
-theorem numeral_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory)
+theoremₛ numeral_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory)
     {bound free : SetContext} (n : Nat)
     (env : Env ℳ (pureContext_m (SetSort.set :: bound)) (pureContext_m free)) :
     (numeral_m (bound := bound) (free := free) n).satisfies env ↔
@@ -41,9 +41,9 @@ theorem numeral_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory)
       rw [h]
       exact PureFinalBasic.successor_value hℳ (number_m hℳ n)
 
-theorem specialize_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory) {free : SetContext}
+theoremₛ specialize_satisfies_m (hℳ) {free}
     (env : Env ℳ [] (pureContext_m free))
-    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n : Nat) :
+    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n) :
     (specialize_m body n).satisfies env ↔ body.satisfies (env.pushBound (number_m hℳ n)) := by
   change (∃ a, (numeral_m (bound := []) (free := free) n).satisfies (env.pushBound a) ∧
     body.satisfies (env.pushBound a)) ↔ _
@@ -61,9 +61,9 @@ noncomputable def instance_m {free : SetContext}
     (P : OpenFormula ℒ (pureContext_m (SetSort.set :: free))) (n : Nat) :
     OpenFormula ℒ (pureContext_m free) := specialize_m P.abstractFreeTop n
 
-theorem instance_satisfies_m (hℳ : Theory.Models ℳ PureModel.theory) {free : SetContext}
-    (env : Env ℳ [] (pureContext_m free))
-    (P : OpenFormula ℒ (pureContext_m (SetSort.set :: free))) (n : Nat) :
+theoremₛ instance_satisfies_m (hℳ) {free}
+    (env)
+    (P : OpenFormula ℒ (pureContext_m (SetSort.set :: free))) (n) :
     (instance_m P n).satisfies env ↔ P.satisfies (env.pushFree (number_m hℳ n)) :=
   (specialize_satisfies_m hℳ env P.abstractFreeTop n).trans
     (Formula.satisfies_abstractFreeTop env (number_m hℳ n) P)

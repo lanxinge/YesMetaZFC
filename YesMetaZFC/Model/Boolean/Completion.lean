@@ -17,10 +17,10 @@ variable {B : Type u} (𝔹 : BA_alg B)
 noncomputable def cut_l (S : B → Prop) (a : B) : Prop :=
   ∀ b, (∀ c, S c → 𝔹.le c b) → 𝔹.le a b
 
-theorem subset_cut_l {S : B → Prop} {a : B} (h : S a) : 𝔹.cut_l S a :=
+theoremₛ subset_cut_l {S} {a} (h : S a) : 𝔹.cut_l S a :=
   fun _ k => k a h
 
-theorem cut_mono_l {S T : B → Prop} (h : ∀ a, S a → T a) :
+theoremₛ cut_mono_l {S T} (h : ∀ a, S a → T a) :
     ∀ a, 𝔹.cut_l S a → 𝔹.cut_l T a :=
   fun _ k b hb => k b (fun c hc => hb c (h c hc))
 
@@ -32,15 +32,15 @@ structure Cut_l where
 namespace Cut_l
 variable {𝔹} (I J K : 𝔹.Cut_l)
 
-theorem ext_l (h : ∀ a, I.mem a ↔ J.mem a) : I = J := by
+theoremₛ ext_l (h : ∀ a, I.mem a ↔ J.mem a) : I = J := by
   cases I; cases J
   congr
   exact funext (fun a => propext (h a))
 
-theorem lower_l {a b : B} (h : 𝔹.le a b) (k : I.mem b) : I.mem a :=
+theoremₛ lower_l {a b} (h : 𝔹.le a b) (k : I.mem b) : I.mem a :=
   I.closed a (fun _ hc => 𝔹.le_trans h (hc b k))
 
-theorem bot_mem_l : I.mem 𝔹.bot := I.closed _ (fun b _ => 𝔹.bot_le b)
+theoremₛ bot_mem_l : I.mem 𝔹.bot := I.closed _ (fun b _ => 𝔹.bot_le b)
 
 /-- 切割同时是理想；完备化并非把所有理想误称为布尔代数。 -/
 noncomputable def ideal_l : Ideal_l 𝔹 where
@@ -69,7 +69,7 @@ noncomputable def imp_l : 𝔹.Cut_l where
     (𝔹.le_imp_iff a b c).mp (h (𝔹.imp b c) (fun d hd =>
       (𝔹.le_imp_iff d b c).mpr (hc _ (hd b hb)))))
 
-theorem residuation_l :
+theoremₛ residuation_l :
     (∀ a, I.mem a → (imp_l J K).mem a) ↔
       ∀ a, (meet_l I J).mem a → K.mem a := by
   constructor
@@ -80,7 +80,7 @@ theorem residuation_l :
     exact h _ ⟨I.lower_l (𝔹.meet_le_left _ _) ha,
       J.lower_l (𝔹.meet_le_right _ _) hb⟩
 
-theorem double_neg_l :
+theoremₛ double_neg_l :
     imp_l (imp_l I (principal_l 𝔹.bot)) (principal_l 𝔹.bot) = I := by
   apply ext_l
   intro a
@@ -119,21 +119,21 @@ noncomputable def algebra_l : CB_alg 𝔹.Cut_l where
     · intro h a ha
       exact I.closed a (𝔹.cut_mono_l (fun b ⟨J, hJ, hb⟩ => h J hJ b hb) a ha)
 
-theorem principal_order_l (a b : B) :
+theoremₛ principal_order_l (a b : B) :
     (algebra_l (𝔹 := 𝔹)).le (principal_l a) (principal_l b) ↔ 𝔹.le a b :=
   ⟨fun h => h a (𝔹.le_refl a), fun h _ k => 𝔹.le_trans k h⟩
 
-theorem principal_injective_l {a b : B}
+theoremₛ principal_injective_l {a b}
     (h : principal_l (𝔹 := 𝔹) a = principal_l b) : a = b := by
   apply 𝔹.le_antisymm
   · exact (principal_order_l a b).mp (h ▸ (algebra_l (𝔹 := 𝔹)).le_refl _)
   · exact (principal_order_l b a).mp (h ▸ (algebra_l (𝔹 := 𝔹)).le_refl _)
 
-theorem principal_meet_l (a b : B) :
+theoremₛ principal_meet_l (a b) :
     principal_l (𝔹 := 𝔹) (𝔹.meet a b) = meet_l (principal_l a) (principal_l b) :=
   ext_l _ _ (fun c => 𝔹.le_meet_iff c a b)
 
-theorem principal_imp_l (a b : B) :
+theoremₛ principal_imp_l (a b) :
     principal_l (𝔹 := 𝔹) (𝔹.imp a b) = imp_l (principal_l a) (principal_l b) := by
   apply ext_l
   intro c
@@ -143,11 +143,11 @@ theorem principal_imp_l (a b : B) :
   · intro h
     exact (𝔹.le_imp_iff _ _ _).mpr (h a (𝔹.le_refl a))
 
-theorem principal_neg_l (a : B) :
+theoremₛ principal_neg_l (a) :
     principal_l (𝔹 := 𝔹) (𝔹.neg a) = (algebra_l (𝔹 := 𝔹)).neg (principal_l a) :=
   principal_imp_l a 𝔹.bot
 
-theorem principal_join_l (a b : B) :
+theoremₛ principal_join_l (a b) :
     principal_l (𝔹 := 𝔹) (𝔹.join a b) =
       (algebra_l (𝔹 := 𝔹)).join (principal_l a) (principal_l b) := by
   change principal_l (𝔹.neg (𝔹.meet (𝔹.neg a) (𝔹.neg b))) = _
@@ -155,7 +155,7 @@ theorem principal_join_l (a b : B) :
   rfl
 
 /-- 原代数中已经存在的上确界在完备化中保持。 -/
-theorem principal_sup_l (S : B → Prop) (a : B)
+theoremₛ principal_sup_l (S : B → Prop) (a)
     (h : ∀ b, 𝔹.le a b ↔ ∀ c, S c → 𝔹.le c b) :
     closure_l (𝔹 := 𝔹) S = principal_l a := by
   apply ext_l
@@ -164,7 +164,7 @@ theorem principal_sup_l (S : B → Prop) (a : B)
     fun k c hc => 𝔹.le_trans k ((h c).mpr hc)⟩
 
 /-- 每个切割都是其中主切割的上确界，给出完备化的稠密性。 -/
-theorem dense_sup_l :
+theoremₛ dense_sup_l :
     (algebra_l (𝔹 := 𝔹)).sup (fun J => ∃ a, I.mem a ∧ J = principal_l a) = I := by
   apply ext_l
   intro a

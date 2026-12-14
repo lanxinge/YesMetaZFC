@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Recursion.Rule
 import YesMetaZFC.Model.Forcing.Iteration.Limit.Basic
 
@@ -24,15 +24,15 @@ set_predicate Row_history_d / row_history_m (S F H) in M :=
   ⟪row_part_sat_l[false] (S, F) ∧ row_part_sat_l[true] (S, H)⟫
 
 
-theorem row_part_unique_l (hE : Extensional M) {k} {S F F' : M.Domain} (h : Row_part_d k S F) (h' : Row_part_d k S F') : F = F' :=
+theoremₛ row_part_unique_l (hE : Extensional M) {k} {S F F' : M.Domain} (h : Row_part_d k S F) (h' : Row_part_d k S F') : F = F' :=
   entry_ext_l M hE h.1 h'.1 (fun i x => (h.2 i x).trans (h'.2 i x).symm)
 
-theorem row_history_unique_l (hE : Extensional M) {S F H F' H' : M.Domain}
+theoremₛ row_history_unique_l (hE) {S F H F' H' : M.Domain}
     (h : Row_history_d S F H) (h' : Row_history_d S F' H') : F = F' ∧ H = H' :=
   ⟨row_part_unique_l hE h.1 h'.1, row_part_unique_l hE h.2 h'.2⟩
 
-theorem row_history_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ S F H}
-    (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h : Row_history_d S F H) (i B R) :
+theoremₛ row_history_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ S F H}
+    (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h : Row_history_d S F H) i B R :
     (Entry_d M i B F ∧ Entry_d M i R H) ↔ ∃ c, Entry_d M i c S ∧ KPair_d M c B R := by
   constructor
   · rintro ⟨hB, hR⟩
@@ -47,7 +47,7 @@ theorem row_history_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M 
     exact ⟨(h.1.2 i B).mpr ⟨c, B, R, hc, hab, rfl⟩, (h.2.2 i R).mpr ⟨c, B, R, hc, hab, rfl⟩⟩
 
 /-- 只对实际配对值作替换，未选择外部坐标函数。 -/
-theorem row_part_exists_l (hZF : M.Models ZF) {S}
+theoremₛ row_part_exists_l (hZF : M.Models ZF) {S}
     (hS : ∀ w, M.mem w S → ∃ i c, KPair_d M w i c)
     (hPair : ∀ i c, Entry_d M i c S → ∃ a b, KPair_d M c a b) (k : Bool) : ∃ F, Row_part_d k S F := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -62,38 +62,40 @@ theorem row_part_exists_l (hZF : M.Models ZF) {S}
   have hφ w v : φ.denote ρ w v ↔ P w v := by
     cases k <;> simp only [φ, P, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, kpair_sat_l M hZF.1, Bool.false_eq_true, ↓reduceIte] <;> rfl
-  obtain ⟨F, hF⟩ := ZF.exists_functionalImageOn hZF φ ρ S (fun w hw => by
+  obtainₛ F, hF := ⟪w ∈ S ↦ v | hφ(w, v)⟫
+  case total =>
+    intro w hw
     obtain_dep ⟨i, c, hwc⟩ := hS w hw
     obtain_dep ⟨a, b, hc⟩ := hPair i c ⟨w, hwc, hw⟩
     obtain_dep ⟨v, hv⟩ := I.total i (if k then b else a)
-    exact ⟨v, (hφ w v).mpr ⟨i, c, a, b, hwc, hc, hv⟩⟩) (by
-      intro w _ v v' hv hv'
-      obtain_dep ⟨i, c, a, b, hw, hc, hv⟩ := (hφ w v).mp hv
-      obtain_dep ⟨i', c', a', b', hw', hc', hv'⟩ := (hφ w v').mp hv'
-      obtain_dep ⟨hi, hh⟩ := kpair_injective_l M hw hw'
-      subst i'; subst c'
-      obtain_dep ⟨ha, hb⟩ := kpair_injective_l M hc hc'
-      subst a'; subst b'
-      balance [kpair_unique_l, hZF.1])
+    exact ⟨v, ⟨i, c, a, b, hwc, hc, hv⟩⟩
+  case unique =>
+    intro w _ v v' hv hv'
+    obtain_dep ⟨i, c, a, b, hw, hc, hv⟩ := hv
+    obtain_dep ⟨i', c', a', b', hw', hc', hv'⟩ := hv'
+    obtain_dep ⟨hi, hh⟩ := kpair_injective_l M hw hw'
+    subst i'; subst c'
+    obtain_dep ⟨ha, hb⟩ := kpair_injective_l M hc hc'
+    subst a'; subst b'
+    balance [kpair_unique_l, hZF.1]
   have graph v (hv : M.mem v F) : ∃ i x, KPair_d M v i x := by
     obtain_dep ⟨w, _, hw⟩ := (hF v).mp hv
-    obtain_dep ⟨i, _, a, b, _, _, hv⟩ := (hφ w v).mp hw
+    obtain_dep ⟨i, _, a, b, _, _, hv⟩ := hw
     exact ⟨i, if k then b else a, hv⟩
   refine ⟨F, graph, fun i x => ⟨?_, ?_⟩⟩
   · rintro ⟨v, hix, hv⟩
     obtain_dep ⟨w, hw, hmap⟩ := (hF v).mp hv
-    obtain_dep ⟨j, c, a, b, hwc, hc, hv⟩ := (hφ w v).mp hmap
+    obtain_dep ⟨j, c, a, b, hwc, hc, hv⟩ := hmap
     obtain_dep ⟨hi, hx⟩ := kpair_injective_l M hix hv
     subst j
     exact_pack ⟨c, a, b, ⟨w, hwc, hw⟩, hc, hx⟩
   · rintro ⟨c, a, b, ⟨w, hwc, hw⟩, hc, hx⟩
     obtain_dep ⟨v, hv⟩ := I.total i x
-    refine ⟨v, hv, (hF v).mpr ⟨w, hw, (hφ w v).mpr ⟨i, c, a, b, hwc, hc, ?_⟩⟩⟩
+    refine ⟨v, hv, (hF v).mpr ⟨w, hw, ⟨i, c, a, b, hwc, hc, ?_⟩⟩⟩
     exact hx ▸ hv
 
-theorem row_part_sequence_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ S F k}
-    (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h : Row_part_d k S F)
-    (hPair : ∀ i c, Entry_d M i c S → ∃ a b, KPair_d M c a b) : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) F δ := by
+theoremₛ row_part_sequence_l (hE hP) {δ S F k}
+    (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h hPair) : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) F δ := by
   refine ⟨hS.1, ⟨h.1, ?_⟩, fun i => ⟨?_, ?_⟩⟩
   · intro i x y hx hy
     obtain_dep ⟨c, a, b, hc, hab, hx⟩ := (h.2 i x).mp hx
@@ -111,9 +113,9 @@ theorem row_part_sequence_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M 
     obtain_dep ⟨c, _, _, hc, _⟩ := (h.2 i x).mp hx
     exact (hS.2.2 i).mpr ⟨c, hc⟩
 
-theorem row_history_exists_l (hZF : M.Models ZF) {δ S}
+theoremₛ row_history_exists_l (hZF) {δ S}
     (hS : M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) S δ)
-    (hPair : ∀ i c, Entry_d M i c S → ∃ a b, KPair_d M c a b) : ∃ F H, Row_history_d S F H ∧
+    (hPair) : ∃ F H, Row_history_d S F H ∧
       M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) F δ ∧
       M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) H δ := by
   obtain_dep ⟨F, hF⟩ := row_part_exists_l hZF hS.2.1.1 hPair false
@@ -121,8 +123,8 @@ theorem row_history_exists_l (hZF : M.Models ZF) {δ S}
   exact ⟨F, H, ⟨hF, hH⟩, by balance [row_part_sequence_l] ,
     by balance [row_part_sequence_l]⟩
 
-theorem row_part_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α S S' F F' k}
-    (hs : M.IsRestrictionOf (kpair_interpretation_l M hE hP) S' S α) (h : Row_part_d k S F) (h' : Row_part_d k S' F') :
+theoremₛ row_part_restrict_l (hE hP) {α S S' F F' k}
+    (hs : M.IsRestrictionOf (kpair_interpretation_l M hE hP) S' S α) (h) (h' : Row_part_d k S' F') :
     M.IsRestrictionOf (kpair_interpretation_l M hE hP) F' F α := by
   refine ⟨h'.1, fun i x => ?_⟩
   change Entry_d M i x F' ↔ M.mem i α ∧ Entry_d M i x F
@@ -187,8 +189,8 @@ noncomputable def row_op_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySche
 
 noncomputable def row_op_env_l {n} (ρ : Env M n) (ω e : M.Domain) : Env M (n+2) := (ρ.push ω).push e
 
-theorem row_op_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) (ω e S c) :
+theoremₛ row_op_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
+    (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) ω e S c :
     (row_op_s φ k).denote (row_op_env_l ρ ω e) S c ↔ Row_op_d I k ω e φ ρ S c := by
   simp only [row_op_s, schema_eval, Row_op_d, row_domain_m, Formula.satisfies_disj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,

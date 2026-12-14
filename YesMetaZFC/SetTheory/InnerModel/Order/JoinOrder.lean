@@ -10,14 +10,14 @@ namespace YesMetaZFC.SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Rw_end_d.relation_subset_l (hE : Extensional M) {A S U R : M.Domain}
+theoremₛ Rw_end_d.relation_subset_l (hE : Extensional M) {A S U R}
     (h : Rw_end_d A S U R) (hb : Rw_bound_d A S) : M.MemberSubset S R := by
   intro p hpS
   obtain_dep ⟨x, hx, y, hy, hp⟩ := hb p hpS
   obtain_dep ⟨q, hq, hqR⟩ := (h.2 x y hy).mpr ⟨hx, p, hp, hpS⟩
   exact kpair_unique_l M hE hq hp ▸ hqR
 
-theorem rw_join_top_l (hE : Extensional M) {X U R V S : M.Domain}
+theoremₛ rw_join_top_l (hE) {X U R V S : M.Domain}
     (hu : Rp_union_d false X U) (hr : Rp_union_d true X R)
     (hb : ∀ A T, Rd_entry_d A T X → Rw_bound_d A T) (hs : Rd_entry_d V S X)
     (ht : ∀ A T, Rd_entry_d A T X → Rw_end_d A T V S) : U = V ∧ R = S := by
@@ -30,10 +30,10 @@ theorem rw_join_top_l (hE : Extensional M) {X U R V S : M.Domain}
     exact ⟨fun ⟨A, T, ha, hp⟩ => (ht A T ha).relation_subset_l hE (hb A T ha) p hp,
       fun hp => ⟨V, S, hs, hp⟩⟩
 
-theorem rw_join_end_l {X U R : M.Domain} (hu : Rp_union_d false X U) (hr : Rp_union_d true X R)
+theoremₛ rw_join_end_l .. (hu hr)
     (hb : ∀ A S, Rd_entry_d A S X → ∀ x y, Rd_entry_d x y S → M.mem x A ∧ M.mem y A)
     (hc : ∀ A S B T, Rd_entry_d A S X → Rd_entry_d B T X → Rw_end_d A S B T ∨ Rw_end_d B T A S)
-    {A S : M.Domain} (ha : Rd_entry_d A S X) : Rw_end_d A S U R := by
+    {A S} (ha : Rd_entry_d A S X) : Rw_end_d A S U R := by
   refine ⟨fun x hx => (rp_union_entry_l hu x).mpr ⟨A, S, ha, hx⟩, fun x y hy => ?_⟩
   rw [rw_join_entry_l hr]
   constructor
@@ -44,11 +44,11 @@ theorem rw_join_end_l {X U R : M.Domain} (hu : Rp_union_d false X U) (hr : Rp_un
       exact ⟨h.1 x hxyB.1, (h.2 x y hxyB.2).mpr ⟨hxyB.1, hxy⟩⟩
   · exact fun h => ⟨A, S, ha, h.2⟩
 
-theorem rw_join_wellorder_l (hKP : M.Models KP) {X U R : M.Domain}
-    (hu : Rp_union_d false X U) (hr : Rp_union_d true X R)
+theoremₛ rw_join_wellorder_l (hKP : M.Models KP) ..
+    (hu hr)
     (ho : ∀ A S, Rd_entry_d A S X → M.IsSetCodedWellOrder (kp_pair_l hKP) S A)
     (hb : ∀ A S, Rd_entry_d A S X → ∀ x y, Rd_entry_d x y S → M.mem x A ∧ M.mem y A)
-    (hc : ∀ A S B T, Rd_entry_d A S X → Rd_entry_d B T X → Rw_end_d A S B T ∨ Rw_end_d B T A S) :
+    (hc) :
     M.IsSetCodedWellOrder (kp_pair_l hKP) R U ∧ (∀ x y, Rd_entry_d x y R → M.mem x U ∧ M.mem y U) := by
   have bound A S (ha : Rd_entry_d A S X) := rw_join_end_l hu hr hb hc ha
   have member x hx := (rp_union_entry_l hu x).mp hx
@@ -83,7 +83,7 @@ theorem rw_join_wellorder_l (hKP : M.Models KP) {X U R : M.Domain}
   · intro Y hy hn
     obtain ⟨y, hyY⟩ := hn
     obtain_dep ⟨A, S, ha, hyA⟩ := member y (hy y hyY)
-    obtain ⟨D, hd⟩ := KP.intersection_exists_d hKP Y A
+    obtainₛ D, hd := ⟪z ∈ Y | z ∈ A⟫
     obtain_dep ⟨m, hmD, hm⟩ := (ho A S ha).least D (fun x hx => ((hd x).mp hx).2) ⟨y, (hd y).mpr ⟨hyY, hyA⟩⟩
     obtain ⟨hmY, hmA⟩ := (hd m).mp hmD
     refine ⟨m, hmY, fun x hxY => ?_⟩

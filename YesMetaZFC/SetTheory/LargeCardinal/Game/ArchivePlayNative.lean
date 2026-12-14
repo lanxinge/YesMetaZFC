@@ -13,9 +13,9 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 真实请求直接识别旧短图的值与当前背景前缀的根像。 -/
-theorem Tg_request_state_d.play_value_l (hKP : M.Models KP)
-    {Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r L p f s i n x y : M.Domain}
-    {frame : Tg_archive_frame_d M.Domain} {v : Fin 46 → M.Domain}
+theoremₛ Tg_request_state_d.play_value_l (hKP : M.Models KP)
+    {Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r L p f s i n x y}
+    {frame} {v}
     (request : Tg_request_state_d I Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r frame v)
     (ext : Rf_ext_d I X R)
     (prior : Tg_prefix_d I k L X R C (v 4) (v 3) (v 20) z p f)
@@ -40,11 +40,11 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一实际档案视图自动供应短图事件；当前前缀的取值按真实根图识别。 -/
-theorem Tg_iteration_d.archive_value_l
-    {Ω c o C₀ S₀ γ Bγ A m r : M.Domain} {v : Fin 29 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_iteration_d.archive_value_l
+    {Ω c o C₀ S₀ γ Bγ A m r} {v} {a}
     (state : Tg_iteration_d hZF Ω c o C₀ S₀ γ Bγ A v a)
     (row : Tg_archive_row_d M.Domain) (entry : Rd_entry_d m r (v 13))
-    (tuple : Rt_tuple_d row.values_d r) {w : Fin 54 → M.Domain}
+    (tuple : Rt_tuple_d row.values_d r) {w}
     (code : Tg_saved_code_d row.X row.R row.w row.U row.q w) :
     ∃ l φ V Γ g s,
       Ic_agree_d Kp row.X row.R row.A row.π (v 0) (v 1) (v 18) (v 19) row.L l φ row.U V Γ g ∧

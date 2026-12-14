@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Smem_d.dense_enumeration_l {ω c X R : M.Domain}
+theoremₛ Smem_d.dense_enumeration_l {ω c X R}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (count : M.CardinalLessOrEqual I X ω)
@@ -31,9 +31,9 @@ theorem Smem_d.dense_enumeration_l {ω c X R : M.Domain}
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   have inhabited : M.mem P.val D.val := by balance [Iff.mpr, image_member_l, Subtype.val]
-  obtain_dep ⟨i,fi⟩ := ZF.exists_inclusionInjection hZF I (trans D.val D.property)
+  obtainₛ i, fi := ⟪D.val ↪ X⟫ using I via (trans D.val D.property)
   obtain_dep ⟨j,fj⟩ := count
-  obtain_dep ⟨k,fk⟩ := ZF.exists_compositionInjection hZF I fi fj
+  obtainₛ k, fk := ⟪j ∘ i⟫ via fi, fj
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fk (fun _ hx => hx) inhabited
   refine ⟨D,family,e,fe,fun E hE => ?_⟩
   obtain_dep ⟨n,hn,En⟩ := fk.1.2.2 E hE

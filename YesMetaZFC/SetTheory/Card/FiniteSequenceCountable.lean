@@ -14,14 +14,14 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- κ 小字母表的全部内部有限序列仍为 κ 小；包括非标准有限长度。 -/
-theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
+theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal I ω κ)
     (hX : M.CardinalLessOrEqual I X κ) (hS : Fseq_space_d I ω X S) : M.CardinalLessOrEqual I S κ := by
   have hωκ := hω.subset_limitOrdinal (ZF.modelsKP hZF)
     (infiniteCardinal_isLimitOrdinal hZF I hω (omega_cardinal_l I hZF hω) hκ)
   obtain ⟨Q, hQ⟩ := hX
-  obtain ⟨W, hW⟩ := exists_cartesianProduct hZF I κ κ
-  obtain ⟨T, hT⟩ := exists_identityBijection hZF I κ
+  obtainₛ W, hW := ⟪κ × κ⟫ using I
+  obtainₛ T, hT := ⟪idₛ(κ)⟫ using I
   obtain ⟨J, hJ⟩ := infinite_product_l I hZF hω hκ ⟨T, hT.1⟩ ⟨T, hT.1⟩ hW
   obtain ⟨H, hH⟩ := fseq_recursion_l I hZF hω κ X S Q J
   have levels := fseq_numbering_l I hZF hω hωκ hS hW hQ hJ hH
@@ -79,19 +79,18 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     balance [hk.2]
 
 /-- 可数性是无限基数界的 ω 实例；沿用同一个内部递归编号。 -/
-theorem countable_fseq_l (hZF : M.Models ZF) {ω X S} (hω : M.IsOmega ω)
-    (hX : M.CardinalLessOrEqual I X ω) (hS : Fseq_space_d I ω X S) : M.CardinalLessOrEqual I S ω := by
-  obtain ⟨T, hT⟩ := exists_identityBijection hZF I ω
+theoremₛ countable_fseq_l (hZF) .. (hω)
+    (hX : M.CardinalLessOrEqual I X ω) (hS) : M.CardinalLessOrEqual I S ω := by
+  obtainₛ T, hT := ⟪idₛ(ω)⟫ using I
   exact fseq_bound_l I hZF hω ⟨omega_cardinal_l I hZF hω, T, hT.1⟩ hX hS
 
 /-- 从一个内部可数字母表直接装配有限序列全集及其内部单射。 -/
-theorem fseq_countable_space_l (hZF : M.Models ZF) {ω X} (hω : M.IsOmega ω)
-    (hX : M.CardinalLessOrEqual I X ω) : ∃ S, Fseq_space_d I ω X S ∧ M.CardinalLessOrEqual I S ω := by
+theoremₛ fseq_countable_space_l (hZF) {ω X} (hω hX) : ∃ S, Fseq_space_d I ω X S ∧ M.CardinalLessOrEqual I S ω := by
   obtain ⟨S, hS⟩ := fseq_space_exists_l I hZF hω X
   exact ⟨S, hS, by balance [countable_fseq_l]⟩
 
 /-- 有限列保持给定的无限序数大小界，不必先把该序数假定为基数。 -/
-theorem fseq_ordinal_bound_l (hZF : M.Models ZF) {ω μ A K : M.Domain} (hω : M.IsOmega ω)
+theoremₛ fseq_ordinal_bound_l (hZF) {ω μ A K} (hω)
     (hμ : M.IsOrdinal μ) (hw : M.MemberSubset ω μ) (ha : M.CardinalLessOrEqual I A μ)
     (seq : Fseq_space_d I ω A K) : M.CardinalLessOrEqual I K μ := by
   obtain_dep ⟨δ, ho, hs⟩ := KP.ordinal_successor_l (modelsKP hZF) hμ
@@ -101,7 +100,7 @@ theorem fseq_ordinal_bound_l (hZF : M.Models ZF) {ω μ A K : M.Domain} (hω : M
   obtain ⟨e, he⟩ := ha
   obtain ⟨q, hq⟩ := fseq_bound_l I hZF hω inf (exists_compositionInjection hZF I he hg) seq
   have sub : M.MemberSubset ν μ := ((hs ν).mp hν).elim (hμ.transitive ν) (fun eq x hx => (eq x).mp hx)
-  obtain ⟨f, hf⟩ := exists_inclusionInjection hZF I sub
+  obtainₛ f, hf := ⟪ν ↪ μ⟫ using I via sub
   balance [exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZF

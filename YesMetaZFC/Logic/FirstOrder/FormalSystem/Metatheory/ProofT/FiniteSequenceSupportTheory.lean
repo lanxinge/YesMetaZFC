@@ -58,7 +58,7 @@ end finite_sequence_support_theory
 
 open finite_sequence_support_theory in
 /-- 最小有限序列支撑理论的规范支撑实例。 -/
-theorem finite_sequence_support_instance :
+theoremₛ finite_sequence_support_instance :
     FiniteSequenceSpaceSupport finite_sequence_support_theory where
   contains_membership_irreflexive := contains_membership_irreflexive
   contains_empty_set := contains_empty_set_symbol
@@ -73,7 +73,7 @@ theorem finite_sequence_support_instance :
   contains_nonempty_finite_sequence_space := contains_nonempty_finite_sequence_space
 
 /-- 任意包含最小支撑理论的对象理论直接获得有限序列空间支撑。 -/
-theorem finite_sequence_space_support_of_extends
+theoremₛ finite_sequence_space_support_of_extends
     {T : SetTheory}
     (hT : Theory.Extends T finite_sequence_support_theory) :
     FiniteSequenceSpaceSupport T :=

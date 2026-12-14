@@ -20,25 +20,25 @@ noncomputable def Ol_limit_code_d (ω a : M.Domain) : Prop :=
     Ol_line_d I 0 F r₀ i j ∧ Ol_line_d I 3 F r₁ j r₀ ∧ Ol_line_d I 2 F r₂ r₁ r₁ ∧
     Ol_line_d I 3 F r₃ i r₂ ∧ Ol_line_d I 2 F r₄ r₃ r₃
 
-private theorem ol_line_keep_l {ω n F m G k r i j : M.Domain} {tag : Nat}
+private theoremₛ ol_line_keep_l {ω n F m G k r i j} {tag}
     (h : Sbuild_d I ω n F m G k) (row : Ol_line_d I tag F r i j) : Ol_line_d I tag G r i j :=
   row.imp (fun c h₂ => ⟨((h.cut.2 r c).mp h₂.1).2, h₂.2⟩)
 
-private theorem ol_line_exists_l (hZF : M.Models ZF) {ω m F i r : M.Domain}
+private theoremₛ ol_line_exists_l (hZF : M.Models ZF) {ω m F i r}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω m F) (hi : M.mem i ω) (hr : M.mem r m) :
     ∃ n G, Sbuild_d I ω m F n G m ∧ Ol_line_d I 3 G m i r := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 3 i r
   obtain_dep ⟨n, G, h, hrow⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inr ⟨i, r, hc, hi, hr⟩)))
   exact_pack ⟨n, G, h, c, hrow, hc⟩
 
-private theorem ol_line_neg_l (hZF : M.Models ZF) {ω m F r : M.Domain}
-    (hω : M.IsOmega ω) (hF : Sfm_d I ω m F) (hr : M.mem r m) :
+private theoremₛ ol_line_neg_l (hZF) ..
+    (hω hF hr) :
     ∃ n G, Sbuild_d I ω m F n G m ∧ Ol_line_d I 2 G m r r := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 2 r r
   obtain_dep ⟨n, G, h, hrow⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inl ⟨r, r, hc, hr, hr⟩)))
   exact_pack ⟨n, G, h, c, hrow, hc⟩
 
-theorem ol_limit_code_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) :
+theoremₛ ol_limit_code_l (hZF) .. (hω) :
     ∃ a, Ol_limit_code_d I ω a := by
   obtain_dep ⟨i, empty, hi⟩ := hω.1.1
   obtain_dep ⟨j, step, hj⟩ := hω.1.2 i hi
@@ -57,10 +57,10 @@ theorem ol_limit_code_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
     by balance [ol_line_keep_l] ,
     by balance [ol_line_keep_l] , ol_line_keep_l I h₅ p₃, p₄⟩
 
-theorem ol_limit_code_image_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Models ZF)
+theoremₛ ol_limit_code_image_l {N : Structure.{v}} (hZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω a} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+    {ω a} (hω) (hw : N.IsOmega (e ω))
     (code : Ol_limit_code_d (kp_pair_l (ZF.modelsKP hZF)) ω a) :
     Ol_limit_code_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e a) := by
   obtain_dep ⟨m, F, r₀, r₁, r₂, r₃, r₄, i, j, ⟨code, prog, root⟩, hi, hj, ne, p₀, p₁, p₂, p₃, p₄⟩ := code
@@ -75,7 +75,7 @@ theorem ol_limit_code_image_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Mo
     mem.mpr hi, mem.mpr hj, fun eq => ne (inj eq), line _ _ _ _ p₀, line _ _ _ _ p₁,
     line _ _ _ _ p₂, line _ _ _ _ p₃, line _ _ _ _ p₄⟩
 
-private theorem ol_limit_code_read_l (hZF : M.Models ZF) {ω X c R E a : M.Domain}
+private theoremₛ ol_limit_code_read_l (hZF) {ω X c R E a}
     (hX : Smem_d I c X R) (hE : M.IsFunctionSpace I E ω X) (code : Ol_limit_code_d I ω a) :
     (∃ m F r, Sformula_d I ω a m F r) ∧ ∀ f, M.mem f E →
       (Satisfies_d I ω c a f ↔ ∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.mem x y) := by
@@ -112,14 +112,14 @@ private theorem ol_limit_code_read_l (hZF : M.Models ZF) {ω X c R E a : M.Domai
   · rintro h ⟨x, g, hx, up, no⟩
     exact (read hx up).mp no (h x hx)
 
-theorem ol_limit_sentence_l (hZF : M.Models ZF) {ω α : M.Domain} (hω : M.IsOmega ω)
-    {a : M.Domain} (code : Ol_limit_code_d I ω a) :
+theoremₛ ol_limit_sentence_l (hZF) {ω α} (hω)
+    {a} (code : Ol_limit_code_d I ω a) :
     Ol_sentence_d I ω α a ↔ M.IsLimitOrdinal α := by
   have at_rank {X c R E} (hX : Smem_d I c X R) (hV : V_d I α X) (hE : M.IsFunctionSpace I E ω X) :
       Ol_sentence_d I ω α a ↔ ∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.mem x y := by
     obtain_dep ⟨form, each⟩ := ol_limit_code_read_l I hZF hX hE code
     obtain_dep ⟨x, hx⟩ := hX.1.2.1
-    obtain_dep ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF I (source := ω) hx
+    obtainₛ f, hf, _ := ⟪ω ↦ x⟫ using I via hx
     exact (ol_sentence_codes_l I hZF hω hV hX hE).trans
       ⟨fun h => (each f ((hE f).mpr hf)).mp (h.2 f ((hE f).mpr hf)),
         fun h => ⟨form, fun g hg => (each g hg).mpr h⟩⟩

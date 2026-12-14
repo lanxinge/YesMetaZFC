@@ -21,7 +21,7 @@ private noncomputable def ja_order_access_s : S1_binary 2 where
     delta0 := deltaₛ .conj (KP.ord0_delta_l _) <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
       .conj (.mem ..) <| .conj (.mem ..) <| .conj (kpair0_delta_l ..) ((rc_value_s ja_order_op_s).matrix.delta0.bind_l _) }
 
-private theorem ja_order_access_sat_l (K : M.Models KP) {s C x a : M.Domain} :
+private theoremₛ ja_order_access_sat_l (K : M.Models KP) {s C x a : M.Domain} :
     ja_order_access_s.schema.denote ⟨Fin.cases C (fun _ => s),fun _ => s⟩ x a ↔ Ja_order_access_d s C x a := by
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => s),fun _ => s⟩
   have mat B : ja_order_access_s.matrix.toUnarySchema.denote ((ρ.push x).push a) B ↔
@@ -44,8 +44,8 @@ private theorem ja_order_access_sat_l (K : M.Models KP) {s C x a : M.Domain} :
 
 /-- 先以 Σ₁ 收集给每个成员保留一个出现层，再在共同序数界内截取全部可见层。
     可见载体自身也是集合成员，因此所取截口没有最后一层。 -/
-private theorem ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {s S O C : M.Domain} (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
+private theoremₛ ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
+    {s S O C} (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O S) (kind : Rw_bound_d S O)
     (trC : M.TransitiveSet C) (ne : ∃ x, M.mem x C)
     (cover : ∀ x, M.mem x C → ∃ a, Ja_order_access_d s C x a) :
@@ -54,20 +54,13 @@ private theorem ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep 
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => s),fun _ => s⟩
   obtain_dep ⟨B,chosen⟩ := KP.s1_collection_l kp ja_order_access_s ρ C (fun x hx =>
     (cover x hx).imp fun a h => (ja_order_access_sat_l kp).mpr h)
-  obtain_dep ⟨A,ha⟩ := KP.exists_pair kp B B
+  obtainₛ A, ha := ⟪{B, B}⟫
   obtain_dep ⟨θ,oθ,upper⟩ := KPi.ordinal_bound_l K A
   have bounds x (xc : M.mem x C) : ∃ a, M.mem a θ ∧ Ja_order_access_d s C x a := by
     obtain_dep ⟨a,aB,w,_,cert⟩ := chosen x xc
     have h : Ja_order_access_d s C x a := (ja_order_access_sat_l kp).mp ((S1_binary.sat_l ..).mpr ⟨w,cert⟩)
     exact ⟨a,upper B ((ha B).mpr (.inl rfl)) a aB h.1,h⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.existsE (ja_order_value_m (.bound 4) (.bound 2) (.bound 1) .newest)) }
-  obtain_dep ⟨D,hd⟩ := sep φ ρ θ
-  have cut a : M.mem a D ↔ M.mem a θ ∧ ∃ U R, M.mem U C ∧ Ja_order_value_d s a U R := by
-    have sat : φ.denote ρ a ↔ ∃ U R, M.mem U C ∧ Ja_order_value_d s a U R := by
-      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,ja_order_value_sat_l kp.1]
-      exact ⟨fun ⟨U,uC,R,h⟩ => ⟨U,R,uC,h⟩,fun ⟨U,R,uC,h⟩ => ⟨U,uC,R,h⟩⟩
-    exact (hd a).trans (and_congr_right fun _ => sat)
+  obtainₛ D, cut := ⟪a ∈ θ | ∃ U R, U ∈ C ∧ Ja_order_value_d(s, a, U, R)⟫ via sep
   have td : M.TransitiveSet D := by
     intro a ad b ba
     obtain_dep ⟨aθ,U,R,uC,ord⟩ := (cut a).mp ad
@@ -101,9 +94,8 @@ private theorem ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep 
   exact ⟨D,R,od,eq ▸ v⟩
 
 /-- 从一个已识别的微层取原 Jensen 宏后继。只在这个实际闭包上做分离。 -/
-private theorem ja_order_hull_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {s S O a U R C : M.Domain} (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O S) (kind : Rw_bound_d S O)
+private theoremₛ ja_order_hull_l (K : M.Models KPi) (wf sep)
+    {s S O a U R C} (seed tr wo kind)
     (oa : M.IsOrdinal a) (u : Ja_order_value_d s a U R) (step : Jh_step_d U C) :
     ∃ b T, M.IsOrdinal b ∧ Ja_order_value_d s b C T := by
   let kp := (KPi.models_iff_l.mp K).1
@@ -156,10 +148,8 @@ private theorem ja_order_hull_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep
     (fun x xC => ((test x).mp ((rd_closure_spec_l K hull).2.2 D closedD basis x xC)).2)
 
 /-- 原相对 Jensen 层本身就是有序微层的载体。其良序本地存在，可以在原层中取最小候选。 -/
-theorem ja_level_order_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {s S O a C : M.Domain} (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O S) (kind : Rw_bound_d S O)
-    (oa : M.IsOrdinal a) (level : Ja_value_d S a C) :
+theoremₛ ja_level_order_l (K : M.Models KPi) (wf sep)
+    {s S O a C} (seed tr wo kind oa) (level : Ja_value_d S a C) :
     (∃ b R, M.IsOrdinal b ∧ Ja_order_value_d s b C R) ∧ ((∃ x, M.mem x a) → Rd_closed_d C) := by
   revert level C oa
   induction a using wf.induction with

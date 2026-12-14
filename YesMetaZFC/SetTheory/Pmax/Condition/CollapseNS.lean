@@ -10,15 +10,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 set_predicate Co_ns_trace0_d / co_ns_trace0_m (J Y NS) in M :=
   ⟪(∀ x ∈ J, x ∈ Y ∧ x ∈ NS) ∧ ∀ x ∈ Y, x ∈ NS → x ∈ J⟫
 
-theorem co_ns_trace0_delta_l {n} (J Y NS : Term n) : (co_ns_trace0_m J Y NS).IsDelta0 :=
+theoremₛ co_ns_trace0_delta_l {n} (J Y NS : Term n) : (co_ns_trace0_m J Y NS).IsDelta0 :=
   .conj (.forallMem _ (.conj (.mem ..) (.mem ..))) (.forallMem _ (.imp (.mem ..) (.mem ..)))
 
-theorem co_ns_trace0_iff_l {J Y NS : M.Domain} :
+theoremₛ co_ns_trace0_iff_l {J Y NS} :
     Co_ns_trace0_d J Y NS ↔ ∀ x, M.mem x J ↔ M.mem x Y ∧ M.mem x NS :=
   ⟨fun h x => ⟨h.1 x, fun h' => h.2 x h'.1 h'.2⟩,fun h => ⟨fun x => (h x).mp,fun x xy xn => (h x).mpr ⟨xy,xn⟩⟩⟩
 
 /-- 同一条实际初等回嵌把目标的非平稳理想公式拉回坍塌。 -/
-theorem co_ns_pull_l {ω c d X R Y S f a A n N : M.Domain}
+theoremₛ co_ns_pull_l {ω c d X R Y S f a A n N}
     (hw : M.IsOmega ω) (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y f)
     (ha : Rd_entry_d a A f) (hn : Rd_entry_d n N f)
     (ns : Ns_ideal_d (M := rt_model_l Y ⟨⟨A,map.1.1.output_mem_of_pairMember ha⟩⟩)
@@ -38,10 +38,10 @@ theorem co_ns_pull_l {ω c d X R Y S f a A n N : M.Domain}
   exact (ns_ideal_sat_l ρ (.bound 0) (.bound 1)).mp ((smem_formula_l I src nx φ ρ).mpr pulled)
 
 /-- 在受保护片段内计算真正 NS，再经同一壳坍塌读取小模型的 NS 与末行的限制。 -/
-theorem co_hchi_ns_collapse_l {ω χ X K c R d S f P Ω NS Y J a n y j : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ) (layer : H_d I χ K) (Ωχ : M.mem Ω χ)
+theoremₛ co_hchi_ns_collapse_l {ω χ X K c R d S f P Ω NS Y J a n y j}
+    (hw) (lim : M.IsLimitOrdinal χ) (layer : H_d I χ K) (Ωχ : M.mem Ω χ)
     (power : M.IsPowerSetOf P Ω) (pK : M.mem P K) (ns : Ns_ideal_d Ω NS)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (dst : Smem_d I d K S) (map : Smap_d I ω c d X K f)
+    (tx : M.TransitiveSet X) (src) (dst : Smem_d I d K S) (map : Smap_d I ω c d X K f)
     (ha : Rd_entry_d a Ω f) (hn : Rd_entry_d n NS f) (hy : Rd_entry_d y Y f) (hj : Rd_entry_d j J f)
     (trace : ∀ B, M.mem B J ↔ M.mem B Y ∧ M.mem B NS) :
     Ns_ideal_d (M := rt_model_l X ⟨⟨a,map.1.1.input_mem_of_pairMember ha⟩⟩)

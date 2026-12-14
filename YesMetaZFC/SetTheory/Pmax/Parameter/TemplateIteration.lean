@@ -39,7 +39,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 扩壳给出的精确投影及两侧分支回收接到同一实际迭代图。 -/
-theorem kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S₀ C H : M.Domain}
+theoremₛ kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S₀ C H : M.Domain}
     {φ : Rt_form_m n} (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
@@ -78,15 +78,13 @@ theorem kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S₀ C
 
 /-- 原坍塌保留整族树和排斥秩。准备档案重新分离投影并回收新实数的分支，
     同一个大迭代图再给出目标的实际模板。 -/
-theorem kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l g J : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
-    (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+theoremₛ kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l g J}
+    (hw trX trY src dst map kpX)
     (incl : M.MemberSubset X₀ X) (dX : M.mem D X)
-    (wX : M.mem ω X) (pX : M.mem P₀ X₀) (pp : Rd_entry_d P P₀ g)
+    (wX) (pX : M.mem P₀ X₀) (pp : Rd_entry_d P P₀ g)
     (hX : M.mem H X₀) (pair : M.IsCartesianProduct I P₀ ω H)
     (inverse : ∀ x y, Rd_entry_d y x l ↔ Rd_entry_d x y g)
-    (fp : Fseq_space_d I ω P F) (fp₀ : Fseq_space_d I ω P₀ F₀)
+    (fp) (fp₀ : Fseq_space_d I ω P₀ F₀)
     (cut : M.IsRestrictionOf I J g V) (fn : M.IsSetFunctionFromTo I J V X₀)
     (templates : ∀ n (φ : Rt_form_m n), ∃ T U, M.mem T V ∧ M.mem U V ∧
       (∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω P F T x ↔ ¬ Tp_projection_d I ω ω P F U x)) ∧
@@ -127,13 +125,13 @@ theorem kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l g 
     (fun x => (positive x).2) (fun x => (negative x).2) localTrace
 
 /-- 源遗传片段验证见证句，初始坍塌反射它，迭代再将它送至真实目标。 -/
-theorem kq_stage_witness_l {n : Nat} {ω θ K d S X c R Y e U l j A B C C' L J : M.Domain} {φ : Rt_form_m (n+1)}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (ba : Baire_d I ω B)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y) (top : Smem_d I d K S)
-    (src : Smem_d I c X R) (dst : Smem_d I e Y U)
+theoremₛ kq_stage_witness_l {n} {ω θ K d S X c R Y e U l j A B C C' L J} {φ}
+    (hw) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (ba : Baire_d I ω B)
+    (trX trY) (top : Smem_d I d K S)
+    (src) (dst : Smem_d I e Y U)
     (inverse : Smap_d I ω c d X K l) (iterate : Smap_d I ω c e X Y j)
     (kx : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (wX : M.mem ω X) (lX : M.mem L X) (jX : M.mem J X)
+    (wX lX) (jX : M.mem J X)
     (cb : Rd_entry_d C B l) (cc : Rd_entry_d C C' j)
     (prod : M.IsCartesianProduct I L ω ω) (fn : M.IsSetFunctionFromTo I J L ω)
     (table : ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k)
@@ -175,8 +173,8 @@ theorem kq_stage_witness_l {n : Nat} {ω θ K d S X c R Y e U l j A B C C' L J :
     parent.repr child.repr parent.same child.same parent.capture child.words₁ hy v vY vB
 
 /-- 准备后原生理论沿实际迭代图传递。在目标只沿子模板的前缀拉回树寻找绑定值。 -/
-theorem kq_stage_witness_prepared_l
-    {ω X c R Y d S j l A B C C' L J : M.Domain} {n : Nat} {φ : Rt_form_m (n + 1)}
+theoremₛ kq_stage_witness_prepared_l
+    {ω X c R Y d S j l A B C C' L J} {n} {φ}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (ba : Baire_d I ω B)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (iterate : Smap_d I ω c d X Y j)

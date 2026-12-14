@@ -17,7 +17,7 @@ private noncomputable def follow_l (D : Nat → Bool) : Nat → Nat
   | 0 => 1
   | n+1 => let a := follow_l D n; child_l a (D a)
 
-private theorem follow_prim_m (D : Nat → Bool) : Prim D (follow_l D) := by
+private theoremₛ follow_prim_m (D : Nat → Bool) : Prim D (follow_l D) := by
   let s (z : Nat) := snd_l (snd_l z)
   let step (z : Nat) := s z+s z+bit_l D (s z)
   have hs : primitive_l s := primitive_l.snd_m .right
@@ -34,13 +34,13 @@ private theorem follow_prim_m (D : Nat → Bool) : Prim D (follow_l D) := by
     (.pure (.pair .zero primitive_l.id_m))
   simpa only [fst_pair_l, snd_pair_l, e] using run
 
-private theorem follow_word_m (D : Nat → Bool) (n : Nat) :
+private theoremₛ follow_word_m (D) (n : Nat) :
     follow_l D n = word_l (fun i => D (follow_l D i)) n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [word_l, ←ih]; rfl
 
-theorem follow_m {T D : Nat → Bool} (root : ∀ k, level_d T 1 k)
+theoremₛ follow_m {T D} (root : ∀ k, level_d T 1 k)
     (goR : ∀ a, prefer_d T true a → D a=true) (goL : ∀ a, prefer_d T false a → D a=false) :
     ∃ f, Rec_d D (bit_l f) ∧ ∀ n, T (word_l f n) = true := by
   have live (n : Nat) : 0 < follow_l D n ∧ ∀ k, level_d T (follow_l D n) k := by
@@ -71,14 +71,14 @@ theorem follow_m {T D : Nat → Bool} (root : ∀ k, level_d T 1 k)
   rw [←follow_word_m D n]
   simpa only [hz, Nat.pow_zero, Nat.mul_one, Nat.add_zero] using h
 
-theorem branch_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (sep : Separates_d F)
-    {T : Nat → Bool} (ht : F T) (tree : parent_d T) (root : ∀ k, level_d T 1 k) :
+theoremₛ branch_m {F} (hI : Ideal_d F) (sep : Separates_d F)
+    {T} (ht : F T) (tree : parent_d T) (root) :
     ∃ f, F f ∧ ∀ n, T (word_l f n) = true := by
   obtain_dep ⟨D, hd, goR, goL⟩ := sep T ht _ _ (prefer_ce_m T true) (prefer_ce_m T false) (prefer_disjoint_m tree)
   obtain_dep ⟨f, hf, path⟩ := follow_m root goR goL
   exact ⟨f, hI.down_m D f hd hf, path⟩
 
-theorem heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true → ∀ k, X (bits_code_l (l.take k))=true)
+theoremₛ heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true → ∀ k, X (bits_code_l (l.take k))=true)
     (inf : ∀ n, ∃ l : List Bool, l.length=n ∧ X (bits_code_l l)=true) :
     parent_d (fun a => X (ScottCoding.packed_l a)) ∧ ∀ n, level_d (fun a => X (ScottCoding.packed_l a)) 1 n := by
   let T (a : Nat) := X (ScottCoding.packed_l a)
@@ -105,7 +105,7 @@ theorem heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true →
     simpa only [T, ScottCoding.packed_word_m] using h
   exact ⟨tree, root⟩
 
-theorem scott_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (sep : Separates_d F) : Scott_d F := by
+theoremₛ scott_m .. (hI sep) : Scott_d F := by
   refine ⟨hI, ?_⟩
   intro X hx pref inf
   let T (a : Nat) := X (ScottCoding.packed_l a)
@@ -116,7 +116,7 @@ theorem scott_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (sep : Separates_
 
 end SeparationPath
 
-theorem omega_wkl_separation_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) :
+theoremₛ omega_wkl_separation_m {F} (hI : Ideal_d F) :
     Theory.Models (ideal_l hI) Logic.Arithmetic.WKL0.theory_m ↔ Separates_d F :=
   (scott_wkl_iff_m hI).symm.trans ⟨SeparatorTree.separates_m, SeparationPath.scott_m hI⟩
 

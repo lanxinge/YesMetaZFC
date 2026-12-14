@@ -9,8 +9,8 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 有限幂的组成赋值通过到整个阶段的初等图读取。 -/
-theorem nm_power_formula_l (hZFC : M.Models ZFC)
-    {ω D X W R c d G p C T Y y K j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_power_formula_l (hZFC : M.Models ZFC)
+    {ω D X W R c d G p C T Y y K j} (hw : M.IsOmega ω)
     (ultra : FilterZF.Maximal_d (ℳ := M) D W) (source : Smdl_d I c X R) (dst : Smdl_d I y Y K)
     (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X W R d G p C T)
     (target : Smap_d I ω d y C Y j) {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (f : Fin n → M.Domain)
@@ -32,11 +32,11 @@ private noncomputable def nm_measure_atom_m {n : Nat} (b : Bool) (U f g : Term n
     (.conj (rd_entry0_m (.bound 2) .newest g.weaken.weaken.weaken.weaken)
       (if b then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest))))))
 
-private theorem nm_measure_atom_closed_l (b : Bool) :
+private theoremₛ nm_measure_atom_closed_l (b : Bool) :
     (nm_measure_atom_m b (.bound (2 : Fin 3)) (.bound 1) .newest).FreeClosed := by
   cases b <;> simp -implicitDefEqProofs [nm_measure_atom_m,Definitional.Formula.FreeClosed]
 
-private theorem nm_measure_atom_read_l {X c R : M.Domain} (b : Bool) (tx : M.TransitiveSet X) (mx : Smem_d I c X R)
+private theoremₛ nm_measure_atom_read_l {X c R} (b) (tx : M.TransitiveSet X) (mx : Smem_d I c X R)
     (ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 3) :
     Formula.satisfies ρ (nm_measure_atom_m b (.bound 2) (.bound 1) .newest) ↔
       ∃ A, M.mem A (ρ.bound 2).val ∧ ∀ a, M.mem a A →
@@ -73,14 +73,14 @@ private theorem nm_measure_atom_read_l {X c R : M.Domain} (b : Bool) (tx : M.Tra
 
 /-- 同一末坐标的两层测度比较，可在旧有限幂的真实传递坍塌中读取。
 内层使用该旧幂的常值嵌入所得的测度像；两边的截面由原函数图给定。 -/
-theorem nm_curry_reflect_l (hZFC : M.Models ZFC) (b : Bool)
-    {ω κ U n m D E V W S X H R f g f' g' c d G p C T Y y K j u A B L U₁ F₁ G₁ : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
+theoremₛ nm_curry_reflect_l (hZFC b)
+    {ω κ U n m D E V W S X H R f g f' g' c d G p C T Y y K j u A B L U₁ F₁ G₁}
+    (hw) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
     (hn : M.mem n ω) (hm : M.SuccessorOf m n) (space : Fseq_space_d I ω κ S)
     (hd : ∀ s, M.mem s D ↔ Fn0_d n κ s) (he : ∀ s, M.mem s E ↔ Fn0_d m κ s)
     (v : Nm_power_d Z n D U V) (w : Nm_power_d Z m E U W)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
-    (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X V R d G p C T)
+    (tx) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
+    (functions) (old : Rp_model_d I D X V R d G p C T)
     (collapse : Smap_d I ω d y C Y j)
     (ff : M.IsSetFunctionFromTo I f' D H) (fg : M.IsSetFunctionFromTo I g' D H) (owned : M.MemberSubset H X)
     (cf : ∀ s h, Rd_entry_d s h f' ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s h)
@@ -130,7 +130,7 @@ theorem nm_curry_reflect_l (hZFC : M.Models ZFC) (b : Bool)
 private noncomputable def nm_domain_m : Formula 1 2 := .conj (Formula.isFunction kpair_convention_l .newest)
   (Formula.isDomain kpair_convention_l (.bound 1) .newest)
 
-private theorem nm_domain_read_l {X c R : M.Domain} (tx : M.TransitiveSet X) (mx : Smem_d I c X R)
+private theoremₛ nm_domain_read_l .. (tx mx)
     (ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 2) :
     Formula.satisfies ρ nm_domain_m ↔ Fn0_d (ρ.bound 1).val X (ρ.bound 0).val := by
   let kp := ZF.modelsKP Z
@@ -148,13 +148,12 @@ private theorem nm_domain_read_l {X c R : M.Domain} (tx : M.TransitiveSet X) (mx
 
 /-- 在实际旧商里，定义域恰为常值临界点的像，当且仅当代表在旧测度
 几乎处处是定义域为原临界点的函数。 -/
-theorem nm_power_domain_l (hZFC : M.Models ZFC)
-    {ω D X V R c d G p C T Y y K j κ u A f B κ₁ F₁ : M.Domain}
-    (hw : M.IsOmega ω) (ultra : FilterZF.Maximal_d (ℳ := M) D V)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
-    (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X V R d G p C T)
-    (collapse : Smap_d I ω d y C Y j) (κX : M.mem κ X) (const : Rs_const_d D κ u)
-    (up : Rd_entry_d u A p) (fp : Rd_entry_d f B p) (uj : Rd_entry_d A κ₁ j) (fj : Rd_entry_d B F₁ j) :
+theoremₛ nm_power_domain_l (hZFC)
+    {ω D X V R c d G p C T Y y K j κ u A f B κ₁ F₁}
+    (hw) (ultra : FilterZF.Maximal_d (ℳ := M) D V)
+    (tx src ty) (dst : Smem_d I y Y K)
+    (functions old collapse) (κX : M.mem κ X) (const : Rs_const_d D κ u)
+    (up) (fp : Rd_entry_d f B p) (uj : Rd_entry_d A κ₁ j) (fj) :
     Fn0_d κ₁ Y F₁ ↔ ∃ W, M.mem W V ∧ ∀ s, M.mem s W → ∃ F, Rd_entry_d s F f ∧ Fn0_d κ X F := by
   let kp := ZF.modelsKP Z
   have closed : nm_domain_m.FreeClosed := by
@@ -185,13 +184,10 @@ theorem nm_power_domain_l (hZFC : M.Models ZFC)
     exact ⟨ζ,Fin.cases sF (fun _ => su),(nm_domain_read_l Z tx src ζ).mpr hF⟩
 
 /-- 旧阶段中的子集参数在任意覆盖它的有限图上几乎处处取原临界点的子集。 -/
-theorem nm_power_subset_l (hZFC : M.Models ZFC)
-    {ω D X W R c d G p C T Y y K j κ u A f B κ₁ x₁ : M.Domain}
-    (hw : M.IsOmega ω) (ultra : FilterZF.Maximal_d (ℳ := M) D W)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
-    (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X W R d G p C T)
-    (target : Smap_d I ω d y C Y j) (const : Rs_const_d D κ u)
-    (up : Rd_entry_d u A p) (fp : Rd_entry_d f B p) (uj : Rd_entry_d A κ₁ j) (fj : Rd_entry_d B x₁ j)
+theoremₛ nm_power_subset_l (hZFC)
+    {ω D X W R c d G p C T Y y K j κ u A f B κ₁ x₁}
+    (hw ultra tx src ty) (dst : Smem_d I y Y K)
+    (functions old target const up fp uj) (fj : Rd_entry_d B x₁ j)
     (sub : M.MemberSubset x₁ κ₁) :
     ∃ H, M.mem H W ∧ ∀ s, M.mem s H → ∃ a, Rd_entry_d s a f ∧ M.MemberSubset a κ := by
   let kp := ZF.modelsKP Z
@@ -215,14 +211,11 @@ theorem nm_power_subset_l (hZFC : M.Models ZFC)
   exact ⟨_,rows 0,eq ▸ basis⟩
 
 /-- 旧测度几乎处处的常值截面，在真实旧坍塌中仍是同一个常值函数。 -/
-theorem nm_power_constant_l (hZFC : M.Models ZFC)
-    {ω D X V R c d G p C T Y y K j κ u A f B g L κ₁ x₁ h₁ : M.Domain}
-    (hw : M.IsOmega ω) (ultra : FilterZF.Maximal_d (ℳ := M) D V)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
-    (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X V R d G p C T)
-    (collapse : Smap_d I ω d y C Y j) (κX : M.mem κ X) (const : Rs_const_d D κ u)
-    (up : Rd_entry_d u A p) (fp : Rd_entry_d f B p) (gp : Rd_entry_d g L p)
-    (uj : Rd_entry_d A κ₁ j) (fj : Rd_entry_d B x₁ j) (gj : Rd_entry_d L h₁ j)
+theoremₛ nm_power_constant_l (hZFC)
+    {ω D X V R c d G p C T Y y K j κ u A f B g L κ₁ x₁ h₁}
+    (hw ultra tx src ty) (dst : Smem_d I y Y K)
+    (functions old collapse κX const up fp) (gp : Rd_entry_d g L p)
+    (uj fj) (gj : Rd_entry_d L h₁ j)
     (holds : ∃ W, M.mem W V ∧ ∀ s, M.mem s W → ∃ x h, Rd_entry_d s x f ∧ Rd_entry_d s h g ∧ Rs_const_d κ x h) :
     Rs_const_d κ₁ x₁ h₁ := by
   let φ : Formula 1 3 := rs_const_m (.bound 2) (.bound 1) .newest
@@ -255,11 +248,10 @@ theorem nm_power_constant_l (hZFC : M.Models ZFC)
     (smem_delta_image_l I src tx delta ζ).mpr ((rs_const_sat_l Z.1 ..).mpr c)⟩
 
 /-- 同一有限分量的逐点求值沿它到传递模型的初等图读取。 -/
-theorem nm_power_eval_l (hZFC : M.Models ZFC)
-    {ω D X W R c d G p C T Y k K j f g h a b v x y z : M.Domain}
-    (hw : M.IsOmega ω) (ultra : FilterZF.Maximal_d (ℳ := M) D W)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I k Y K)
-    (functions : M.IsFunctionSpace I G D X) (model : Rp_model_d I D X W R d G p C T)
+theoremₛ nm_power_eval_l (hZFC)
+    {ω D X W R c d G p C T Y k K j f g h a b v x y z}
+    (hw ultra tx src ty) (dst : Smem_d I k Y K)
+    (functions) (model : Rp_model_d I D X W R d G p C T)
     (target : Smap_d I ω d k C Y j)
     (fp : Rd_entry_d f a p) (gp : Rd_entry_d g b p) (hp : Rd_entry_d h v p)
     (ax : Rd_entry_d a x j) (by₀ : Rd_entry_d b y j) (vz : Rd_entry_d v z j)
@@ -291,15 +283,11 @@ theorem nm_power_eval_l (hZFC : M.Models ZFC)
 
 /-- 旧坍塌模型拥有的每个单坐标函数都来自后继元数上的真实代表。
 只在旧测度忽略的点补值，因而所选代表仍回到原商元素。 -/
-theorem nm_curry_represent_l (hZFC : M.Models ZFC)
-    {ω κ n m D E X H V R c d G p C T Y y K j u A κ₁ F₁ : M.Domain}
-    (hw : M.IsOmega ω) (hn : M.IsOrdinal n) (hm : M.SuccessorOf m n)
-    (hd : ∀ s, M.mem s D ↔ Fn0_d n κ s) (he : ∀ s, M.mem s E ↔ Fn0_d m κ s)
-    (ultra : FilterZF.Maximal_d (ℳ := M) D V) (hs : M.IsFunctionSpace I H κ X) (owned : M.MemberSubset H X)
-    (tx : M.TransitiveSet X) (src : Smem_d I c X R) (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
-    (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X V R d G p C T)
-    (collapse : Smap_d I ω d y C Y j) (bij : M.IsSetBijectionFromTo I j C Y)
-    (κX : M.mem κ X) (const : Rs_const_d D κ u) (up : Rd_entry_d u A p) (uj : Rd_entry_d A κ₁ j)
+theoremₛ nm_curry_represent_l (hZFC)
+    {ω κ n m D E X H V R c d G p C T Y y K j u A κ₁ F₁}
+    (hw) (hn : M.IsOrdinal n) (hm hd he ultra) (hs : M.IsFunctionSpace I H κ X) (owned tx src ty) (dst : Smem_d I y Y K)
+    (functions old collapse) (bij : M.IsSetBijectionFromTo I j C Y)
+    (κX const up uj)
     (FY : M.mem F₁ Y) (hf : Fn0_d κ₁ Y F₁) :
     ∃ f g B, Fn0_d E X f ∧ M.IsSetFunctionFromTo I g D H ∧ Rd_entry_d g B p ∧ Rd_entry_d B F₁ j ∧
       ∀ s h, Rd_entry_d s h g ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s h := by
@@ -308,38 +296,35 @@ theorem nm_curry_represent_l (hZFC : M.Models ZFC)
   obtain_dep ⟨q,qp⟩ := (old.map.range B).mp hB
   obtain_dep ⟨W,hW,good⟩ := (nm_power_domain_l Z hZFC hw ultra tx src ty dst functions old collapse κX const up qp uj BF).mp hf
   have fq := fn0_function_l kp (old.map.functions q (old.map.projection.input_mem_of_pairMember qp))
-  obtain_dep ⟨b,hb,_⟩ := ZF.exists_constantFunction Z I (source := κ) κX
+  obtainₛ b, hb, _ := ⟪κ ↦ κ⟫ using I via κX
   have bH := (hs b).mpr hb
-  let ρ : Env M 3 := ⟨fun i => [b,H,q].get i,fun _ => b⟩
   let ψ : Formula 1 5 := .disj (.conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))
     (.conj (Formula.extensionalEq .newest (.bound 2))
       (.neg (Formula.existsMem (.bound 3) (rd_entry0_m (.bound 2) .newest (.bound 5)))))
-  let φ : BinarySchema 3 := {code := closedₛ[by simp -implicitDefEqProofs [ψ,Definitional.Formula.FreeClosed]] ψ}
-  have read s h : φ.denote ρ s h ↔ (M.mem h H ∧ Rd_entry_d s h q) ∨
-      (h = b ∧ ¬ ∃ v, M.mem v H ∧ Rd_entry_d s v q) := by
-    simp only [φ,ψ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq Z.1,Formula.satisfies_neg_iff,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨g,fg,table⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := H) (by
+  obtainₛ g, fg, table := ⟪s ∈ D ↦ h ∈ H |
+    (h ∈ H ∧ Rd_entry_d(s, h, q)) ∨ (h = b ∧ ¬ ∃ v ∈ H, Rd_entry_d(s, v, q))⟫ using I
+  case total =>
     intro s _
     classical
     by_cases h : ∃ v, M.mem v H ∧ Rd_entry_d s v q
-    · exact h.imp (fun _ hv => (read s _).mpr (Or.inl hv))
-    · exact ⟨b,(read s b).mpr (Or.inr ⟨rfl,h⟩)⟩) (by
+    · exact h.imp (fun _ hv => (Or.inl hv))
+    · exact ⟨b,(Or.inr ⟨rfl,h⟩)⟩
+  case unique =>
     intro s _ h v a c
-    rcases (read s h).mp a with h' | h' <;> rcases (read s v).mp c with v' | v'
+    rcases a with h' | h' <;> rcases c with v' | v'
     · exact fq.1.2 s h v h'.2 v'.2
     · exact (v'.2 ⟨h,h'⟩).elim
     · exact (h'.2 ⟨v,v'⟩).elim
-    · exact h'.1.trans v'.1.symm) (by
+    · exact h'.1.trans v'.1.symm
+  case bound =>
     intro s h _ a
-    exact ((read s h).mp a).elim And.left (fun h => h.1.symm ▸ bH))
+    exact a.elim And.left (fun h => h.1.symm ▸ bH)
   have gG := (functions g).mpr (fg.mono_target_l I owned)
   obtain_dep ⟨B',_,gB⟩ := old.map.projection.2.2 g gG
   have same : B' = B := (rp_kernel_l I Z.1 ultra.1.base_l old.map gB qp).mpr ⟨W,hW,fun s sh => by
     obtain_dep ⟨h,qh,fh⟩ := good s sh
     have hH := (hs h).mpr (fn0_function_l kp fh)
-    exact ⟨h,owned h hH,(table s h).mpr ⟨ultra.1.1 W hW s sh,(read s h).mpr (Or.inl ⟨hH,qh⟩)⟩,qh⟩⟩
+    exact ⟨h,owned h hH,(table s h).mpr ⟨ultra.1.1 W hW s sh,(Or.inl ⟨hH,qh⟩)⟩,qh⟩⟩
   obtain_dep ⟨f,ff,split⟩ := nm_uncurry_l Z hn hm hd he fg hs
   exact_pack ⟨f,g,B,ff,fg,same ▸ gB,BF,split⟩
 

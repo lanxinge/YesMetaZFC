@@ -15,7 +15,7 @@ set_predicate Ft_predense_d / ft_predense_m (ω V D) in M using I :=
   ⟪∀ a, Ft_cond_d(ω, V, a) → ∃ b ∈ D, Ft_cond_d(ω, V, b) ∧ Ft_compatible_d(ω, V, a, b)⟫
 
 /-- 实际全塔载体是预稠密性的直接实例。 -/
-theorem ft_predense_carrier_l {ω V Q : M.Domain} (carrier : Ft_carrier_d I ω V Q) :
+theoremₛ ft_predense_carrier_l {ω V Q} (carrier : Ft_carrier_d I ω V Q) :
     Ft_predense_d I ω V Q := by
   intro a ha
   have ⟨_,_,_,u,_⟩ := ha
@@ -30,13 +30,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP native)
 include hZF trans native
 
-theorem ft_le_native_l (a b : (𝒩).Domain) : Ft_le_d (M := 𝒩) a b ↔ Ft_le_d (M := M) a.val b.val := by
+theoremₛ ft_le_native_l (a b : (𝒩).Domain) : Ft_le_d (M := 𝒩) a b ↔ Ft_le_d (M := M) a.val b.val := by
   have cap (U z t : (𝒩).Domain) : Sp_inter_d U z t ↔ Sp_inter_d U.val z.val t.val := by
     let ρ : Env 𝒩 3 := ⟨Fin.cases t (Fin.cases z (fun _ => U)),fun _ => U⟩
     exact (sp_inter_sat_l ρ (.bound 2) (.bound 1) .newest).symm.trans
       (fj_inter_absolute_l trans nn ρ (.bound 2) (.bound 1) .newest)
   have unionMem (a : (𝒩).Domain) {U : M.Domain} (hu : M.IsUnionOf U a.val) : M.mem U N := by
-    obtain_dep ⟨v,hv⟩ := KP.exists_union (ZF.modelsKP native) a
+    obtainₛ v, hv := ⟪⋃a⟫
     exact ((rt_union_l trans nn v a).mp hv).eq hZF.1 hu ▸ v.property
   constructor
   · rintro ⟨X,Y,ux,uy,sub,all⟩
@@ -56,7 +56,7 @@ variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ V) (cover : M.MemberSubset V N)
 include limit rank cover
 
-theorem ft_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
+theoremₛ ft_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
     (hw : M.mem w.val V) (ha : M.mem a.val V) :
     Ft_cond_d J w W a ↔ Ft_cond_d I w.val W.val a.val := by
   have stationary (U S : (𝒩).Domain) (union : M.IsUnionOf U.val a.val) :

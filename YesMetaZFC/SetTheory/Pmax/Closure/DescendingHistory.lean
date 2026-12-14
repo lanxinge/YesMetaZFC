@@ -12,7 +12,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-theorem cl_condition_parameter_subset_l (W : M.Models ZF) {ω Ω z q : M.Domain}
+theoremₛ cl_condition_parameter_subset_l (W : M.Models ZF) {ω Ω z q}
     (R : Co_pmax_condition_d W ω Ω z q) : M.MemberSubset R.a.val R.k.val := by
   let I₀ := kp_pair_l (ZF.modelsKP W)
   obtain_dep ⟨_,h⟩ := R.parameter
@@ -21,7 +21,7 @@ theorem cl_condition_parameter_subset_l (W : M.Models ZF) {ω Ω z q : M.Domain}
   exact (smem_member_l I₀ R.src.1 R.src.2 u R.k).mp (h.1 u ((smem_member_l I₀ R.src.1 R.src.2 u R.a).mpr xa))
 
 /-- 原严格加强在旧第一不可数序数以下保持参数的每个取值。 -/
-theorem cl_strength_parameter_trace_l {ω Ω z p q : M.Domain}
+theoremₛ cl_strength_parameter_trace_l {ω Ω z p q}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q) (pq : Co_pmax_lt_d Z P Q) :
     ∀ x, M.mem x P.k.val → (M.mem x P.a.val ↔ M.mem x Q.a.val) := by
@@ -42,9 +42,9 @@ theorem cl_strength_parameter_trace_l {ω Ω z p q : M.Domain}
 
 /-- 从原链的实际函数图取严格尾段。其临界高度之并给出普通泛型迭代的末索引，
     所有较早的实际加强档案均逐阶段保留。 -/
-theorem cl_descending_history_l {ω Ω z p E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (P : Co_pmax_condition_d Z ω Ω z p)
+theoremₛ cl_descending_history_l {ω Ω z p E}
+    (wf hw zero)
+    (hΩ : M.IsHartogsNumber I Ω ω) (P)
     (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (upper : ∀ i q, Rd_entry_d i q E → ∃ Q : Co_pmax_condition_d Z ω Ω z q, Co_pmax_lt_d Z P Q)
     (desc : ∀ {i j q r}, M.mem i j → Rd_entry_d i q E → Rd_entry_d j r E →
@@ -68,7 +68,7 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
   obtain_dep ⟨H₀,hf,hd,hr⟩ := cl_chain_archive_column_l CM wf hw zero P above 5 (.inr (.inr (.inl rfl)))
   obtain_dep ⟨F,ff,fd,fr⟩ := cl_chain_archive_column_l CM wf hw zero P above 10 (.inr (.inr (.inr rfl)))
   obtain_dep ⟨C,ran⟩ := rd_fun_exists_l K .range F F F
-  obtain ⟨δ,un⟩ := KP.exists_union K C
+  obtainₛ δ, un := ⟪⋃C⟫
   have height {i q} (iq : Rd_entry_d i q E) (R : Co_pmax_condition_d Z ω Ω z q) : Rd_entry_d q R.k.val F := by
     obtain_dep ⟨U,pu⟩ := upper i q iq
     obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P U pu
@@ -113,7 +113,7 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
       obtain_dep ⟨i,iq⟩ := (rng q).mp qa
       obtain_dep ⟨R,_⟩ := upper i q iq
       exact ⟨R.k.val,high iq R,height iq R⟩⟩
-    obtain_dep ⟨D,df,dr⟩ := ZF.exists_compositionFunction Z I ea fa
+    obtainₛ D, df, dr := ⟪F ∘ E⟫ via ea, fa
     have stages {i k} (ik : Rd_entry_d i k D) :
         ∃ q, Rd_entry_d i q E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z q, k = R.k.val := by
       obtain_dep ⟨_,q,iq,qk⟩ := (dr i k).mp ik
@@ -137,7 +137,7 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
     · have eq := Z.1.eq_of_same_members δ Ω e
       have cofinal : M.IsCofinalOrdinalSequence I D ω Ω := eq ▸
         (show M.IsCofinalOrdinalSequence I D ω δ from ⟨lim,inc,⟨oδ,ord,B,br,un'⟩,fun _ _ _ h => df.output_mem_of_pairMember h⟩)
-      obtain_dep ⟨id,hi⟩ := ZF.exists_identityBijection Z I ω
+      obtainₛ id, hi := ⟪idₛ(ω)⟫ using I
       have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,hi.1⟩
       have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,hi.1⟩ hΩ
       exact (reg.2.2 ω ⟨D,cofinal⟩).elim (fun h => (KP.mem_irrefl_d K ω (h ▸ wΩ)).elim)
@@ -242,8 +242,7 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
   exact ⟨(row iq R av).bounded,keep (row iq R av)⟩
 
 /-- 在背景内取原链的实际严格尾段。索引图保留严格次序，像在 ω 中共尾。 -/
-theorem cl_chain_tail_l {ω z E n : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (zero : ∀ x, ¬ M.mem x z) (nw : M.mem n ω) (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E) :
+theoremₛ cl_chain_tail_l {ω z E n} (wf hw zero) (nw : M.mem n ω) (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E) :
     ∃ H D, M.IsSetFunctionFromTo I H ω ω ∧ M.IsIncreasingOrdinalSequence I H ω ∧
       M.IsSetFunction I D ∧ M.IsDomainOf I ω D ∧
       (∀ i j, Rd_entry_d i j H → M.mem n j) ∧
@@ -297,17 +296,14 @@ theorem cl_chain_tail_l {ω z E n : M.Domain} (wf : WellFounded M.mem) (hw : M.I
   have et : M.IsSetFunctionFromTo I E ω A := ⟨ef,ed,fun i iw => by
     obtain_dep ⟨q,iq⟩ := (ed i).mp iw
     exact ⟨q,(rng q).mpr ⟨i,iq⟩,iq⟩⟩
-  obtain_dep ⟨D,df,dr⟩ := ZF.exists_compositionFunction Z I F et
+  obtainₛ D, df, dr := ⟪E ∘ H⟫ via F, et
   exact_pack ⟨H,D,F,inc,df.1,df.2.1,after,cofinal,fun i q => (dr i q).trans
     ⟨And.right,fun ⟨j,ij,jq⟩ => ⟨F.input_mem_of_pairMember ij,j,ij,jq⟩⟩⟩
 
 /-- 两个旧条件使用它们的共同严格尾段。末高度与末参数分别由同一个并确定，
     故较早条件的实际极限档案属于较晚条件的末行，原加强的理想迹也保留。 -/
-theorem cl_descending_archive_l {ω Ω z p q E i₀ i₁ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (P : Co_pmax_condition_d Z ω Ω z p)
-    (Q : Co_pmax_condition_d Z ω Ω z q)
-    (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
+theoremₛ cl_descending_archive_l {ω Ω z p q E i₀ i₁}
+    (wf hw zero hΩ P Q chain dom)
     (ip : Rd_entry_d i₀ p E) (jq : Rd_entry_d i₁ q E) (ij : M.mem i₀ i₁)
     (step : ∀ {i j r s}, M.SuccessorOf j i → Rd_entry_d i r E → Rd_entry_d j s E →
       ∃ (R : Co_pmax_condition_d Z ω Ω z r) (S : Co_pmax_condition_d Z ω Ω z s), Co_pmax_lt_d Z R S) :

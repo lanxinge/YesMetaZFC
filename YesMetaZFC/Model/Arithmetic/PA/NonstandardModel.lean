@@ -15,21 +15,21 @@ local_alias "N" => Logic.Arithmetic.sort_m.num
 
 private noncomputable def outside_m (n : Nat) : Types.Unary_m := .neg (.equal (.fvar .here) (numeral_m n))
 
-private theorem outside_sat_m (M : Structure.{0,0,0,u} σ) (n : Nat) (a : num_l M) :
+private theoremₛ outside_sat_m (M : Structure.{0,0,0,u} σ) (n : Nat) (a : num_l M) :
     (outside_m n).satisfies (Env.empty.pushFree a) ↔ a ≠ Numeral.value_l n := by
   simp only [outside_m, Formula.satisfies, Numeral.eval_m]
   rfl
 
 private noncomputable def outside_d (p : Types.Unary_m) : Prop := ∃ n, p = outside_m n
 
-private theorem finite_outside_m {M : Structure.{0,0,0,u} σ} (inj : Function.Injective (Numeral.value_l (ℳ := M))) :
+private theoremₛ finite_outside_m {M : Structure.{0,0,0,u} σ} (inj : Function.Injective (Numeral.value_l (ℳ := M))) :
     Types.Finite_d M outside_d := by
   refine_balance [Types.finite_instances_m]
   intro k
   exact ⟨Numeral.value_l k, fun i hi => (outside_sat_m M i _).mpr (fun e => Nat.ne_of_lt hi (inj e).symm)⟩
 
 /-- 任意具有互异标准数码的算术结构都有一个初等等价的可数非标准模型。 -/
-theorem countable_nonstandard_m {M : Structure.{0,0,0,u} σ} (inj : Function.Injective (Numeral.value_l (ℳ := M))) :
+theoremₛ countable_nonstandard_m .. (inj) :
     ∃ B : Structure.{0,0,0,0} σ, (∃ E : Nat → num_l B, Function.Surjective E) ∧
       (∀ φ : Sentence σ, φ.TrueIn B ↔ φ.TrueIn M) ∧ ∃ b : num_l B, ¬ Numeral.Std_d b := by
   obtain_dep ⟨B, enum, truth, b, hb⟩ := Types.realize_m M outside_d (finite_outside_m inj)
@@ -47,7 +47,7 @@ noncomputable def numeral_embed_l {B : Structure.{0,0,0,u} σ} (hQ : Theory.Mode
     | .mul, .cons n (.cons m .nil) => (Numeral.mul_m hQ n m).symm
 
 /-- 标准自然数初等嵌入一个可数 PA 模型，其中有一个元素超过所有标准数码。 -/
-theorem true_arithmetic_model_m :
+theoremₛ true_arithmetic_model_m :
     ∃ (B : Structure.{0,0,0,0} σ) (hB : Theory.Models B Logic.Arithmetic.PA.theory_m),
       (∃ E : Nat → num_l B, Function.Surjective E) ∧ (numeral_embed_l (q_models_m hB)).Elementary_m ∧
       ∃ b : num_l B, ∀ n, lt_l (Numeral.value_l n) b := by

@@ -12,7 +12,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotat
 open ObjectTermSyntax
 set_option autoImplicit false
 
-private theorem contexts_equal {left right : SetContext} (h : left.length = right.length) : left = right := by
+private theoremₛ contexts_equal {left right : SetContext} (h : left.length = right.length) : left = right := by
   induction left generalizing right with
   | nil => exact (List.length_eq_zero_iff.mp h.symm).symm
   | cons sort tail ih =>
@@ -31,7 +31,7 @@ inductive Meaning : Nat → Prop where
   | formula (bound free : SetContext) (input : SetFormula bound free) :
       Meaning (formulaRow bound.length free.length (SyntaxEncode.formula input))
 
-private theorem extract_term {row : Nat} (h : Meaning row) (bound free : SetContext) (input : Nat)
+private theoremₛ extract_term {row} (h : Meaning row) (bound free : SetContext) (input : Nat)
     (hRow : row = nodeValue 0 [bound.length, free.length, input]) :
     ∃ term : SetTerm bound free, treeValue (SyntaxEncode.term term) = input := by
   cases h with
@@ -48,7 +48,7 @@ private theorem extract_term {row : Nat} (h : Meaning row) (bound free : SetCont
     have h := (nodeValue_eq_iff _ _ _ _).mp hRow
     cases h.1
 
-private theorem extract_arguments {row : Nat} (h : Meaning row) (bound free sorts : SetContext) (input : Nat)
+private theoremₛ extract_arguments {row} (h) (bound free sorts : SetContext) (input)
     (hRow : row = nodeValue 1 [bound.length, free.length, sorts.length, input]) :
     ∃ args : Arguments signature bound free sorts,
       listValue ((SyntaxEncode.argumentsList args).map treeValue) = input := by
@@ -67,7 +67,7 @@ private theorem extract_arguments {row : Nat} (h : Meaning row) (bound free sort
     have h := (nodeValue_eq_iff _ _ _ _).mp hRow
     cases h.1
 
-private theorem extract_formula {row : Nat} (h : Meaning row) (bound free : SetContext) (input : Nat)
+private theoremₛ extract_formula {row} (h bound free input)
     (hRow : row = nodeValue 4 [bound.length, free.length, input]) :
     ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
   cases h with
@@ -86,7 +86,7 @@ private theorem extract_formula {row : Nat} (h : Meaning row) (bound free : SetC
 
 private noncomputable abbrev ctx (n : Nat) : SetContext := List.replicate n SetSort.set
 
-private theorem variable_sound (isFree : Bool) (values : Fin 3 → Nat)
+private theoremₛ variable_sound (isFree : Bool) (values : Fin 3 → Nat)
     (hGuard : values 2 < values (if isFree then 1 else 0)) :
     Meaning ((variableRule isFree).head.eval values) := by
   cases isFree with
@@ -101,7 +101,7 @@ private theorem variable_sound (isFree : Bool) (values : Fin 3 → Nat)
     simpa [termRow, variableRule, variableRule.rawNodeVar, ObjectTermSyntax.node, Expr.eval,
       SyntaxDecode.variable_index hEntry, ctx, leaf] using h
 
-private theorem application_sound (symbol : FunctionSymbol) (values : Fin 3 → Nat)
+private theoremₛ application_sound (symbol : FunctionSymbol) (values)
     (hArgs : Meaning (nodeValue 1 [values 0, values 1, (signature.funcDomain symbol).length, values 2])) :
     Meaning ((applicationRule symbol).head.eval values) := by
   obtain_dep ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
@@ -110,11 +110,11 @@ private theorem application_sound (symbol : FunctionSymbol) (values : Fin 3 → 
   simpa [termRow, applicationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval,
     leaf, treeValue_node, nodeValue, listValue, ctx, hArgs] using h
 
-private theorem nil_sound (values : Fin 2 → Nat) : Meaning (nilRule.head.eval values) := by
+private theoremₛ nil_sound (values : Fin 2 → Nat) : Meaning (nilRule.head.eval values) := by
   simpa [argumentRow, nilRule, ObjectTermSyntax.node, Expr.eval, ctx, SyntaxEncode.argumentsList]
     using Meaning.arguments (ctx (values 0)) (ctx (values 1)) [] .nil
 
-private theorem cons_sound (values : Fin 5 → Nat)
+private theoremₛ cons_sound (values : Fin 5 → Nat)
     (hHead : Meaning (nodeValue 0 [values 0, values 1, values 3]))
     (hTail : Meaning (nodeValue 1 [values 0, values 1, values 2, values 4])) :
     Meaning (consRule.head.eval values) := by
@@ -125,7 +125,7 @@ private theorem cons_sound (values : Fin 5 → Nat)
   simpa [argumentRow, consRule, ObjectTermSyntax.node, cons, Expr.eval,
     SyntaxEncode.argumentsList, ctx, listValue, hHead, hTail] using h
 
-private theorem constant_sound (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (values : Fin 2 → Nat) :
+private theoremₛ constant_sound (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (values) :
     Meaning ((constantRule tag).head.eval values) := by
   rcases hTag with rfl | rfl
   · simpa [formulaRow, SyntaxEncode.formula, leaf, constantRule, ObjectTermSyntax.node, Expr.eval, ctx]
@@ -133,7 +133,7 @@ private theorem constant_sound (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (values 
   · simpa [formulaRow, SyntaxEncode.formula, leaf, constantRule, ObjectTermSyntax.node, Expr.eval, ctx]
       using Meaning.formula (ctx (values 0)) (ctx (values 1)) .truth
 
-private theorem relation_sound (symbol : RelationSymbol) (values : Fin 3 → Nat)
+private theoremₛ relation_sound (symbol : RelationSymbol) (values)
     (hArgs : Meaning (nodeValue 1 [values 0, values 1, (signature.relDomain symbol).length, values 2])) :
     Meaning ((relationRule symbol).head.eval values) := by
   obtain_dep ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
@@ -142,7 +142,7 @@ private theorem relation_sound (symbol : RelationSymbol) (values : Fin 3 → Nat
   simpa [formulaRow, SyntaxEncode.formula, relationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval,
     leaf, treeValue_node, nodeValue, listValue, ctx, hArgs] using h
 
-private theorem equality_sound (values : Fin 4 → Nat)
+private theoremₛ equality_sound (values : Fin 4 → Nat)
     (hLeft : Meaning (nodeValue 0 [values 0, values 1, values 2]))
     (hRight : Meaning (nodeValue 0 [values 0, values 1, values 3])) :
     Meaning (equalityRule.head.eval values) := by
@@ -151,8 +151,8 @@ private theorem equality_sound (values : Fin 4 → Nat)
   have h := Meaning.formula _ _ (.equal left right)
   simpa [formulaRow, SyntaxEncode.formula, equalityRule, ObjectTermSyntax.node, Expr.eval, ctx, hLeft, hRight] using h
 
-private theorem binary_sound (tag : Nat) (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
-    (values : Fin 4 → Nat)
+private theoremₛ binary_sound (tag) (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
+    (values)
     (hLeft : Meaning (nodeValue 4 [values 0, values 1, values 2]))
     (hRight : Meaning (nodeValue 4 [values 0, values 1, values 3])) :
     Meaning ((binaryRule tag).head.eval values) := by
@@ -168,14 +168,14 @@ private theorem binary_sound (tag : Nat) (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7
   · simpa [formulaRow, SyntaxEncode.formula, binaryRule, ObjectTermSyntax.node, Expr.eval, ctx, hLeft, hRight]
       using Meaning.formula _ _ (.iff left right)
 
-private theorem negation_sound (values : Fin 3 → Nat)
+private theoremₛ negation_sound (values)
     (hBody : Meaning (nodeValue 4 [values 0, values 1, values 2])) :
     Meaning ((unaryRule 4 false).head.eval values) := by
   obtain ⟨body, hBody⟩ := extract_formula hBody (ctx (values 0)) (ctx (values 1)) (values 2) (by simp)
   simpa [formulaRow, SyntaxEncode.formula, unaryRule, ObjectTermSyntax.node, Expr.eval, ctx, hBody]
     using Meaning.formula _ _ (.neg body)
 
-private theorem quantifier_sound (tag : Nat) (hTag : tag = 9 ∨ tag = 10) (values : Fin 3 → Nat)
+private theoremₛ quantifier_sound (tag) (hTag : tag = 9 ∨ tag = 10) (values)
     (hBody : Meaning (nodeValue 4 [values 0 + 1, values 1, values 2])) :
     Meaning ((unaryRule tag true).head.eval values) := by
   obtain ⟨body, hBody⟩ := extract_formula hBody (.set :: ctx (values 0)) (ctx (values 1)) (values 2) (by simp)
@@ -185,7 +185,7 @@ private theorem quantifier_sound (tag : Nat) (hTag : tag = 9 ∨ tag = 10) (valu
   · simpa [formulaRow, SyntaxEncode.formula, unaryRule, ObjectTermSyntax.node, Expr.eval, ctx, hBody]
       using Meaning.formula _ _ (.existsE .set body)
 
-private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Meaning (premise.eval values)) :
     Meaning (rule.head.eval values) := by
@@ -218,7 +218,7 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · balance [quantifier_sound, (Or.inr rfl), hPremises, List.mem_cons_self]
 
 /-- 接受任意自然数即保证当前 AST 的良构性，包括排序和两个变量上下文。 -/
-theorem checked_sound (bound free : SetContext) (input : Nat)
+theoremₛ checked_sound (bound free input)
     (h : checked bound.length free.length input = true) :
     ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
   have hMeaning := check_sound rules rank descending Meaning
@@ -226,7 +226,7 @@ theorem checked_sound (bound free : SetContext) (input : Nat)
   balance [extract_formula, Eq.refl]
 
 /-- 检查器的全自然数精确规格；不存在宿主预先假定良构的前提。 -/
-theorem checked_iff (bound free : SetContext) (input : Nat) :
+theoremₛ checked_iff (bound free input) :
     checked bound.length free.length input = true ↔
       ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
   constructor
@@ -235,7 +235,7 @@ theorem checked_iff (bound free : SetContext) (input : Nat) :
     balance [checked_encode]
 
 /-- 固定识别图与实际自然数 quotation 解码、当前 AST 解码完全一致。 -/
-theorem checked_decode (bound free : SetContext) (input : Nat) :
+theoremₛ checked_decode (bound free input) :
     checked bound.length free.length input = true ↔
       ∃ formula : SetFormula bound free,
         ((IntrinsicQuotation.decodeTree input).bind (SyntaxDecode.formula bound free)) = some formula := by
@@ -251,7 +251,7 @@ theorem checked_decode (bound free : SetContext) (input : Nat) :
 
 
 /-- 同一个完整语法图的项入口也提供全自然数的类型重构。 -/
-theorem checked_term_iff (bound free : SetContext) (input : Nat) :
+theoremₛ checked_term_iff (bound free input) :
     check rules rank (nodeValue 0 [bound.length, free.length, input]) = true ↔
       ∃ term : SetTerm bound free, treeValue (SyntaxEncode.term term) = input := by
   constructor
@@ -263,7 +263,7 @@ theorem checked_term_iff (bound free : SetContext) (input : Nat) :
     exact acceptance_check rules rank descending _ (term_accept term)
 
 /-- 项列入口保留排序表及其长度，可直接识别自由代入表。 -/
-theorem checked_arguments_iff (bound free sorts : SetContext) (input : Nat) :
+theoremₛ checked_arguments_iff (bound free sorts input) :
     check rules rank (nodeValue 1 [bound.length, free.length, sorts.length, input]) = true ↔
       ∃ args : Arguments signature bound free sorts,
         listValue ((SyntaxEncode.argumentsList args).map treeValue) = input := by

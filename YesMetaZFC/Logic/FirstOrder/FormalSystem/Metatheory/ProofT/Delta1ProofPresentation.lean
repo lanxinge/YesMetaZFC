@@ -69,38 +69,38 @@ noncomputable def code
     (numₘ(proofCode))
     (IntrinsicQuotation.quote formula)
 
-theorem checked_true_of_derives
+theoremₛ checked_true_of_derives
     (P : Delta1ProofPresentation Traw Thilbert)
     {formula : SetSentence}
     (hDerives : Derives Thilbert [] formula) :
     ∃ proofCode, P.checked proofCode formula = true :=
   P.checked_complete hDerives
 
-theorem sound
-    (P : Delta1ProofPresentation Traw Thilbert)
-    {proofCode : Nat} {formula : SetSentence}
+theoremₛ sound
+    (P)
+    {proofCode} {formula}
     (hChecked : P.checked proofCode formula = true) :
     Derives Thilbert [] formula :=
   P.checked_sound hChecked
 
-theorem complete
-    (P : Delta1ProofPresentation Traw Thilbert)
-    {formula : SetSentence}
-    (hDerives : Derives Thilbert [] formula) :
+theoremₛ complete
+    (P)
+    ..
+    (hDerives) :
     ∃ proofCode, P.checked proofCode formula = true :=
   P.checked_complete hDerives
 
-theorem realize
-    (P : Delta1ProofPresentation Traw Thilbert)
-    {formula : SetSentence}
-    (hDerives : Derives Thilbert [] formula) :
+theoremₛ realize
+    (P)
+    ..
+    (hDerives) :
     ∃ proofCode, Derives Traw [] (P.code proofCode formula) := by
   rcases P.checked_complete hDerives with ⟨proofCode, hChecked⟩
   exact ⟨proofCode, P.condition_positive hChecked⟩
 
-theorem reject
-    (P : Delta1ProofPresentation Traw Thilbert)
-    {proofCode : Nat} {formula : SetSentence}
+theoremₛ reject
+    (P)
+    {proofCode} {formula}
     (hChecked : P.checked proofCode formula = false) :
     Derives Traw [] (¬ₘ P.code proofCode formula) :=
   P.condition_negative hChecked

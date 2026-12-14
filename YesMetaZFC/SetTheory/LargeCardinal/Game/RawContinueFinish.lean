@@ -18,12 +18,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 固定运输结果直接完成根几何、三查询、档案列及实际回答。 -/
-theorem Tg_raw_reply_transport_d.continue_finish_l
-    {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k H r q c₀ n m T Q G E Λ c o f
-      θ T₁ Q₁ G₁ E₁ Λ₁ parentIndex d P S wp ηp Cp zp q₁
-      L₁ l₁ U₁ V₁ Γ₁ g₁ kback γ Vγ tγ γp Vγp tγp
-      d₂ Z R₂ j₂ q₂ p₂ F₂ l Vc Γc gc D₃ t₃ r₂ : M.Domain}
-    {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_reply_transport_d.continue_finish_l
+    {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k H r q c₀ n m T Q G E Λ c o f θ T₁ Q₁ G₁ E₁ Λ₁ parentIndex d P S wp ηp Cp zp q₁ L₁ l₁ U₁ V₁ Γ₁ g₁ kback γ Vγ tγ γp Vγp tγp d₂ Z R₂ j₂ q₂ p₂ F₂ l Vc Γc gc D₃ t₃ r₂}
+    {v}
     (request : Tg_raw_request_d I ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k H r q ⟨o,n,Q,G,Λ⟩ v)
     (root : Zc_model_d I ω c₀ X₀ R₀)
     (cut : Tg_root_cut_d I c₀ X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)

@@ -14,7 +14,7 @@ open Definitional.Project Internal Ideal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem dj_lower_club_slice_of_l (Z : M.Models ZF) {κ F V : M.Domain}
+private theoremₛ dj_lower_club_slice_of_l (Z : M.Models ZF) {κ F V}
     (cover : ∀ x, M.mem x V → (Dj_lower_d (ZF.modelsKP Z) x ↔ ∃ a, Dj_club_wit_d (ZF.modelsKP Z) κ F x a))
     (root : ∃ a x, Dj_club_wit_d (ZF.modelsKP Z) κ F x a) :
     ∃ b B U, M.IsOrdinal b ∧ Ja_value_d F b B ∧ Ra_cut_d F B U ∧ Dj_stage_d κ B U ∧
@@ -23,11 +23,11 @@ private theorem dj_lower_club_slice_of_l (Z : M.Models ZF) {κ F V : M.Domain}
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨I, witness, covers⟩ := dj_lower_club_levels_l Z (fun x hx => (cover x hx).mp)
   obtain_dep ⟨a₀, x₀, h₀⟩ := root
-  obtain_dep ⟨J, hJ⟩ := KP.exists_insert k I a₀
+  obtainₛ J, hJ := ⟪I ∪ {a₀}⟫
   have aJ := (hJ a₀).mpr (.inr rfl)
   have rows a (ha : M.mem a J) : ∃ x, Dj_club_wit_d k κ F x a :=
     ((hJ a).mp ha).elim (witness a) (fun e => ⟨x₀, e.symm ▸ h₀⟩)
-  obtain_dep ⟨b, hb⟩ := KP.exists_union k J
+  obtainₛ b, hb := ⟪⋃J⟫
   have ob := Structure.IsOrdinal.of_union k hb (fun a ha => (rows a ha).elim fun _ q => q.1)
   obtain_dep ⟨B, hB⟩ := ja_value_exists_l K F b
   obtain_dep ⟨U, cut, st, pre, _⟩ := dj_stage_sup_l (D := κ) Z ⟨a₀, aJ⟩ hb hB (by
@@ -44,7 +44,7 @@ private theorem dj_lower_club_slice_of_l (Z : M.Models ZF) {κ F V : M.Domain}
     exact ja_value_mono_l K (fun c hc => (hb c).mpr ⟨a, (hJ a).mpr (.inl aI), hc⟩) hT hB x xT
 
 /-- 在任意指定的正则不可数 κ 上，一个可迭代层同时算对 H(κ) 中的全部低部成员。 -/
-theorem dj_lower_h_stage_l (Z : M.Models ZFC) {ω κ F H D X U : M.Domain}
+theoremₛ dj_lower_h_stage_l (Z : M.Models ZFC) {ω κ F H D X U}
     (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (club : Oc_club_filter_d κ F) (hh : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ H)
@@ -62,10 +62,8 @@ theorem dj_lower_h_stage_l (Z : M.Models ZFC) {ω κ F H D X U : M.Domain}
   exact ⟨b, B, W, ob, lev, cut, by balance [dj_club_iterable_l] , eq⟩
 
 /-- 对低于 κ 的所有序数，同时得到全部低部子集的精确成员判定。 -/
-theorem dj_lower_bounded_powers_l (Z : M.Models ZFC) {ω κ D X U : M.Domain}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ)
-    (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
-    (it : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U) :
+theoremₛ dj_lower_bounded_powers_l (Z) ..
+    (hw wk reg it) :
     let k := ZF.modelsKP (ZFC.models_zf_l Z)
     ∃ B W, Dj_iterable_d k κ B W ∧ ∀ γ, M.mem γ κ → ∀ x, M.MemberSubset x γ →
       (M.mem x B ↔ Dj_lower_d k x) := by
@@ -78,7 +76,7 @@ theorem dj_lower_bounded_powers_l (Z : M.Models ZFC) {ω κ D X U : M.Domain}
     (ZF.h_ordinal_l I z reg.isLimitOrdinal hh gk) x sub)⟩
 
 /-- 在给定序数之上选取正则临界点，使指定集合及其全部元素都遗传小。 -/
-theorem dj_club_above_l (Z : M.Models ZFC) {ω r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_club_above_l (Z) {ω r} (hw)
     (hr : M.IsOrdinal r) (V : M.Domain) :
     let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))
     ∃ κ H F, M.mem r κ ∧ M.mem ω κ ∧ M.IsRegularCardinal I κ ∧ H_d I κ H ∧
@@ -86,7 +84,7 @@ theorem dj_club_above_l (Z : M.Models ZFC) {ω r : M.Domain} (hw : M.IsOmega ω)
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨P, pair⟩ := KP.exists_pair k r V
+  obtainₛ P, pair := ⟪{r, V}⟫
   obtain_dep ⟨κ, H, reg, wk, hh, ph⟩ := ZFC.h_cover_l I Z hw P
   have tr := ZF.h_transitive_l I z hh
   have rh := tr P ph r ((pair r).mpr (.inl rfl))
@@ -94,7 +92,7 @@ theorem dj_club_above_l (Z : M.Models ZFC) {ω r : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨μ, mk, g, hg⟩ := ZF.hmem_size_l I z ((hh r).mp rh)
   have rk : M.mem r κ := by
     have small (sub : M.MemberSubset κ r) : False := by
-      obtain_dep ⟨_, hf⟩ := ZF.exists_inclusionInjection z I sub
+      obtainₛ _, hf := ⟪κ ↪ r⟫ using I via sub
       balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, reg.isCardinal]
     rcases KP.ordinal_trichotomy_l k hr reg.isCardinal.1 with rfl | lt | gt
     · exact (small fun _ h => h).elim
@@ -104,9 +102,9 @@ theorem dj_club_above_l (Z : M.Models ZFC) {ω r : M.Domain} (hw : M.IsOmega ω)
   exact ⟨κ, H, F, rk, wk, reg, hh, club, vh⟩
 
 /-- 低部的整个有界秩迹由同一个可迭代前鼠模型实现。 -/
-theorem dj_lower_club_stage_l (Z : M.Models ZFC) {ω r V D X U : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_lower_club_stage_l (Z) {ω r V D X U} (hw)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) r V)
-    (it : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U) :
+    (it) :
     ∃ κ F b B W, M.mem r κ ∧ M.mem ω κ ∧ M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ ∧
       Oc_club_filter_d κ F ∧ M.IsOrdinal b ∧ Ja_value_d F b B ∧
       Ra_cut_d F B W ∧ Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) κ B W ∧
@@ -120,12 +118,11 @@ theorem dj_lower_club_stage_l (Z : M.Models ZFC) {ω r V D X U : M.Domain} (hw :
   exact ⟨κ, F, b, B, W, rk, wk, reg, club, ob, lev, cut, ib, fun x hx => eq x (tr V vh x hx)⟩
 
 /-- 有可迭代前鼠模型时，每个有界秩迹都由一个实际 club 谓词 Jensen 层给出。 -/
-theorem dj_lower_club_slice_l (Z : M.Models ZFC) {r V D X U : M.Domain}
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) r V)
-    (it : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U) :
+theoremₛ dj_lower_club_slice_l (Z) ..
+    (rank it) :
     ∃ κ F b B, M.mem r κ ∧ Oc_club_filter_d κ F ∧ M.IsOrdinal b ∧ Ja_value_d F b B ∧
       ∀ x, M.mem x V → (M.mem x B ↔ Dj_lower_d (ZF.modelsKP (ZFC.models_zf_l Z)) x) := by
-  obtain_dep ⟨ω, hw⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+  obtainₛ ω, hw := ⟪ωₛ[M]⟫
   obtain_dep ⟨κ, F, b, B, _, rk, _, _, club, ob, lev, _, _, exactSlice⟩ := dj_lower_club_stage_l Z hw rank it
   exact ⟨κ, F, b, B, rk, club, ob, lev, exactSlice⟩
 

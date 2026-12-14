@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 private set_predicate ct_selected_native_d / ct_selected_m (E z i b) in M satisfies ct_selected_native_sat_l :=
   ⟪b ∈ z ∧ ∃ x4, rd_entry0_sat_l(i, x4, E) ∧ b ∈ x4 ∧ ∃ x5 ∈ b, Ch_hit_d(b, z, x5)⟫
 
-private theorem ct_selected_sat_l (hE : Extensional M) {n} (ρ : Env M n) (E z i b : Term n) : Formula.satisfies ρ (ct_selected_m E z i b) ↔
+private theoremₛ ct_selected_sat_l (hE : Extensional M) {n} (ρ : Env M n) (E z i b : Term n) : Formula.satisfies ρ (ct_selected_m E z i b) ↔
     M.mem (b.eval ρ) (z.eval ρ) ∧ ∃ e, Rd_entry_d (i.eval ρ) e (E.eval ρ) ∧ M.mem (b.eval ρ) e ∧
       ∃ t, M.mem t (b.eval ρ) ∧ Ch_hit_d (b.eval ρ) (z.eval ρ) t := by
   simp only [ct_selected_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,
@@ -27,10 +27,10 @@ private theorem ct_selected_sat_l (hE : Extensional M) {n} (ρ : Env M n) (E z i
 
 /-- ST11 的选择按整行收集成地面集合图。每个坐标在原泛型的某个加强上变成常值，
     该加强的点在这个常值条件的支撑上具有同一捕获迹。 -/
-theorem ct_capture_read_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
     (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ b c, Entry_d M b c R ↔ M.mem b P ∧ M.mem c P ∧ Ft_le_d b c)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G) (ga : G a)
+    {G} (generic : Generic_d M P R P G) (ga : G a)
     (fn : M.IsSetFunctionFromTo I F ω A)
     (predense : ∀ n D, Rd_entry_d n D F → Ct_predense_d I ω V D)
     (legal : ∀ n D b, Rd_entry_d n D F → M.mem b D → M.mem b P) :
@@ -42,7 +42,7 @@ theorem ct_capture_read_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)
         ∀ z, M.mem z d → ∃ q h, M.mem q c ∧ Sp_inter_d U z q ∧ Rd_entry_d q h H ∧ Rd_entry_d n b h := by
   obtain_dep ⟨κ,K,c,E,U,hκ,rankK,gc,ca,uc,cover,ef,capture⟩ :=
     ct_generic_capture_l zC hw woodin rank carrier order generic ga fn predense
-  obtain_dep ⟨T,space⟩ := ZF.exists_functionSpace Z I ω U
+  obtainₛ T, space := ⟪ω ⟶ U⟫ using I
   let ψ : BinarySchema 2 := {
     code := closedₛ .forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
       (ct_selected_m (.bound 4) (.bound 3) (.bound 1) .newest))) }
@@ -134,14 +134,14 @@ private set_predicate Ct_value_task_d / ct_value_task_m (P R a b τ X n d) in M 
     (∃ x ∈ X, old_value_sat_l(P, R, P, b, τ, d, n, x))))⟫
 
 /-- 在地面收集名字的所有旧值决定集，补入与接受条件不相容的条件。 -/
-private theorem ct_value_tasks_l {ω V P R a b τ X t w : M.Domain} (O : Cond_order_d M P R P)
+private theoremₛ ct_value_tasks_l {ω V P R a b τ X t w} (O : Cond_order_d M P R P)
     (carrier : Ct_carrier_d I ω V P)
     (order : ∀ d e, Entry_d M d e R ↔ M.mem d P ∧ M.mem e P ∧ Ft_le_d d e)
     (name : Fn_name_d M P R P a t w τ) (hb : M.mem b P) (ab : Below_d M P R P a b)
     (ct : Check_d M b ω t) (cw : Check_d M b X w) :
     ∃ A F, M.IsSetFunctionFromTo I F ω A ∧
       ∀ n D, Rd_entry_d n D F → Ct_predense_d I ω V D ∧ ∀ p, M.mem p D ↔ Ct_value_task_d P R a b τ X n p := by
-  obtain_dep ⟨A,power⟩ := ZF.exists_powerSet Z P
+  obtainₛ A, power := ⟪𝒫(P)⟫
   let ρ : Env M 6 := ⟨fun i => [P,R,a,b,τ,X].get i,fun _ => P⟩
   let φ : BinarySchema 6 := {
     code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
@@ -152,13 +152,9 @@ private theorem ct_value_tasks_l {ω V P R a b τ X t w : M.Domain} (O : Cond_or
     rfl
   obtain_dep ⟨F,hF,read⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := ω) (Y := A) (by
     intro n _
-    let η : Env M 7 := ρ.push n
-    let ψ : UnarySchema 7 := {
-      code := closedₛ ct_value_task_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-    obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ η P
+    obtainₛ D, sep := ⟪p ∈ P | Ct_value_task_d(P, R, a, b, τ, X, n, p)⟫
     have law p : M.mem p D ↔ Ct_value_task_d P R a b τ X n p :=
-      (sep p).trans ((and_congr_right fun _ => readₛ ct_value_task_sat_l Z.1 (η.push p) ..).trans
-        ⟨And.right,fun h => ⟨h.1,h⟩⟩)
+      (sep p).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
     exact ⟨D,(power D).mpr (fun p hp => ((law p).mp hp).1),(sat n D).mpr law⟩)
   have nz x (hx : M.mem x P) : x ≠ P := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ hx)
   refine ⟨A,F,hF,fun n D nD => ⟨?_,(sat n D).mp (read n D nD)⟩⟩
@@ -183,7 +179,7 @@ private set_predicate ct_row_value_native_d / ct_row_value_m (P R a b τ o h i x
     rd_entry0_sat_l(i, p, h) ∧ (old_value_sat_l(P, R, P, b, τ, p, i, x) ∨
     ((¬ cmp_sat_l(P, R, P, p, a)) ∧ Formula.satisfies_extensionalEq_iff_eq(x, o)))⟫
 
-private theorem ct_row_value_sat_l (he : Extensional M) {n} (ρ : Env M n) (P R a b τ o h i x : Term n) :
+private theoremₛ ct_row_value_sat_l (he : Extensional M) {n} (ρ : Env M n) (P R a b τ o h i x : Term n) :
     Formula.satisfies ρ (ct_row_value_m P R a b τ o h i x) ↔
       ∃ p, Rd_entry_d (i.eval ρ) p (h.eval ρ) ∧
         (Old_value_d M (P.eval ρ) (R.eval ρ) (P.eval ρ) (b.eval ρ) (τ.eval ρ) p (i.eval ρ) (x.eval ρ) ∨
@@ -195,14 +191,14 @@ private theorem ct_row_value_sat_l (he : Extensional M) {n} (ρ : Env M n) (P R 
 
 /-- ST12 的求值行。地面图在捕获点上逐项读出名字的旧值；对原泛型中已接受的
     任一实际坐标，某个同一泛型的加强使每一点都读出该坐标。 -/
-theorem ct_named_rows_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ct_named_rows_l {ω δ V P R X} (hw : M.IsOmega ω)
     (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ b c, Entry_d M b c R ↔ M.mem b P ∧ M.mem c P ∧ Ft_le_d b c)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
+    {G} (generic : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a))
-    {y : (extension_l M Z P R P G).Domain} (fy : Fn0_d (e ω) (e X) y) :
+    {y} (fy : Fn0_d (e ω) (e X) y) :
     ∃ (B : M.Domain) (r : Ft_rep_m I G), M.IsFunctionSpace I B ω X ∧ M.IsSetFunctionFromTo I r.graph r.condition B ∧
       ∀ n x, Rd_entry_d (e n) (e x) y → ∃ d, G d ∧ Ft_le_d d r.condition ∧
         ∀ q, M.mem q d → ∃ h, Ft_eval_d I r q h ∧ Rd_entry_d n x h := by
@@ -225,7 +221,7 @@ theorem ct_named_rows_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨i₀,_,iω⟩ := hw.1.1
   obtain_dep ⟨v,hv,_⟩ := fy.2.1 (e i₀) ((image_member_l e ei ef).mpr iω)
   obtain_dep ⟨o,oX,_⟩ := (ef X v).mp hv
-  obtain_dep ⟨B,bs⟩ := ZF.exists_functionSpace Z I ω X
+  obtainₛ B, bs := ⟪ω ⟶ X⟫ using I
   let φ : BinarySchema 7 := {
     code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 9))
       (.forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
@@ -280,14 +276,10 @@ theorem ct_named_rows_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
 
 /-- 原始单塔商中存在读出实际名字的函数。值域可以是任意固定地面集合；
     取 X＝ω 即覆盖实际扩张中的每个实数，并逐图识别其坐标。 -/
-theorem ct_named_function_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
-    (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
+theoremₛ ct_named_function_l .. (hw woodin rank carrier)
     (order : ∀ b c, Entry_d M b c R ↔ M.mem b P ∧ M.mem c P ∧ Ft_le_d b c)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
-    (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a))
-    {y : (extension_l M Z P R P G).Domain} (fy : Fn0_d (e ω) (e X) y) :
+    {G} (generic e ei ef ground)
+    {y} (fy) :
     let N := ft_structure_l Z order generic
     ∃ f : N.Domain, ∀ u v : N.Domain, Ft_image_d Z order generic ω u → Ft_image_d Z order generic X v →
       Fn0_d u v f ∧ ∀ n x p q, M.mem n ω → M.mem x X → Ft_image_d Z order generic n p →
@@ -332,7 +324,7 @@ theorem ct_named_function_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
   have one (n x : M.Domain) (p q : N.Domain) (ip : Ft_image_d Z order generic n p) (iq : Ft_image_d Z order generic x q)
       (edge : Rd_entry_d (e n) (e x) y) : Rd_entry_d (M := N) p q f := by
     obtain_dep ⟨a,ga,ar,hit⟩ := reads n x edge
-    obtain ⟨X₀,union⟩ := KP.exists_union (ZF.modelsKP Z) a
+    obtainₛ X₀, union := ⟪⋃a⟫
     obtain_dep ⟨r₀,c₀,s₀⟩ := ft_const_on_rep_l Z ga union n
     obtain_dep ⟨r₁,c₁,s₁⟩ := ft_const_on_rep_l Z ga union x
     have ep := (ft_image_eq_l Z order generic points ip (show Ft_image_d Z order generic n _ from ⟨r₀,s₀,rfl⟩)).mpr rfl
@@ -359,14 +351,10 @@ theorem ct_named_function_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
 
 /-- 实际塔扩张的任意可数旧值列，若其值域在 Vδ 中，则整列的值已有同一个地面秩界。
     界来自地面求值图的实际所有坐标，包含未被泛型选中的行。 -/
-theorem ct_named_bounded_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
-    (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
+theoremₛ ct_named_bounded_l .. (hw woodin rank carrier)
     (order : ∀ b c, Entry_d M b c R ↔ M.mem b P ∧ M.mem c P ∧ Ft_le_d b c)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
-    (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a)) (low : M.MemberSubset X V)
-    {y : (extension_l M Z P R P G).Domain} (fy : Fn0_d (e ω) (e X) y) :
+    {G} (generic e ei ef ground) (low : M.MemberSubset X V)
+    {y} (fy) :
     ∃ κ K, M.mem κ δ ∧ V_d I κ K ∧ ∀ n x, Rd_entry_d (e n) (e x) y → M.mem x K := by
   obtain_dep ⟨B,r,space,fg,reads⟩ := ct_named_rows_l zC hw woodin rank carrier order generic e ei ef ground fy
   obtain_dep ⟨w,V',hw',wδ,reg,strong,_,_⟩ := woodin
@@ -376,12 +364,12 @@ theorem ct_named_bounded_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨β,K,hβ,rK,sub⟩ := (ZF.v_unfold_l I Z rank r.condition).mp cV
   obtain_dep ⟨μ,hμ,size⟩ := ZFC.inaccessible_level_small_l I zC hw wδ reg strong hβ rK
   obtain_dep ⟨f,fi⟩ := size
-  obtain_dep ⟨g,gi⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ g, gi := ⟪r.condition ↪ K⟫ using I via sub
   obtain_dep ⟨ν,hν,inf,μν,wν⟩ := ZF.common_cardinal_l I Z reg.1.1 wδ hμ wδ
   obtain_dep ⟨k,ki⟩ := μν
-  obtain_dep ⟨l,li⟩ := ZF.exists_compositionInjection Z I fi ki
+  obtainₛ l, li := ⟪k ∘ f⟫ via fi, ki
   have sizeC := ZF.exists_compositionInjection Z I gi li
-  obtain_dep ⟨A,prod⟩ := ZF.exists_cartesianProduct Z I r.condition ω
+  obtainₛ A, prod := ⟪r.condition × ω⟫ using I
   have sizeA := ZF.infinite_product_l I Z hw inf sizeC wν prod
   let ρ : Env M 1 := ⟨fun _ => r.graph,fun _ => r.graph⟩
   let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ z n h,

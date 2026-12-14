@@ -17,8 +17,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-! 给定同一树上的分支、系统关系的双向识别、极限和实际良基证书，
 严格得到完整的 `It_wf_branch_d`。 -/
-theorem It_branch_d.wf_of_limit_l
-    {ω α T Q G B L A p H R r c N W : M.Domain}
+theoremₛ It_branch_d.wf_of_limit_l
+    {ω α T Q G B L A p H R r c N W}
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
     (hω : M.IsOmega ω)
     (branch : It_branch_d α T B)
@@ -37,25 +37,23 @@ theorem It_branch_d.wf_of_limit_l
 /-! 弱状态的规范分支是前一引理的直接实例。这里把 `ls` 作为显式的
 运输证书保留在接口中，避免把 `Wi_limit_d` 中没有记录的双向关系
 偷偷当作可推导字段。 -/
-theorem Wi_state_d.limit_wf_branch_of_order_l
-    {ω α T Q G a A S P L A0 p H R r c N W : M.Domain}
+theoremₛ Wi_state_d.limit_wf_branch_of_order_l
+    {ω α T Q G a A S P L A0 p H R r c N W}
     (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P)
-    (hω : M.IsOmega ω)
+    (hω)
     (system : It_system_d α L Q G A0 p H R)
     (ls : ∀ i j, Rd_entry_d i j L ↔
       M.mem i α ∧ M.mem j α ∧ Rd_entry_d i j T)
     (limit : Di_limit_d A0 p H R r N W)
-    (model : Smem_d I c N W)
-    (wf : Wf_rel_d N W) :
+    (model wf) :
     It_wf_branch_d hZF ω α T Q G α := by
   balance [It_branch_d.wf_of_limit_l, state.branch_l, state.diagram]
 
 /-! 增强极限证书已经把 `ls` 与良基性放回同一 witness 后，
 弱状态可直接产出非空的良基分支证书。 -/
-theorem Wi_state_d.limit_tree_wf_branch_l
-    {ω α T Q G a A S P c N W : M.Domain}
-    (state : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P)
-    (hω : M.IsOmega ω)
+theoremₛ Wi_state_d.limit_tree_wf_branch_l
+    {ω α T Q G a A S P c N W}
+    (state hω)
     (limit : Wi_limit_tree_d hZF ω α T Q G c N W P) :
     It_wf_branch_d hZF ω α T Q G α := by
   obtain_dep ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit

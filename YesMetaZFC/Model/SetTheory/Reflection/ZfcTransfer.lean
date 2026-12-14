@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.SmallSkolemSyntax
 import YesMetaZFC.Model.SetTheory.Relations.Separation
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Internal.TruthImage
 import YesMetaZFC.Model.SetTheory.Embedding.Reflect
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
@@ -14,7 +14,7 @@ import YesMetaZFC.Model.SetTheory.Source.BinaryRelation
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Internal.Extensionality
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 背景内部的完整 ZFC 模型证书
 
@@ -32,7 +32,7 @@ noncomputable def zc_base_m : Formula 1 0 :=
       (.conj Axioms.powerSet.formula (.conj Axioms.infinity.formula
         (.conj Axioms.foundation.formula Axioms.choice.formula))))))
 
-theorem zc_base_closed_l : zc_base_m.FreeClosed :=
+theoremₛ zc_base_closed_l : zc_base_m.FreeClosed :=
   ⟨Axioms.extensionality.freeClosed, Axioms.emptySet.freeClosed, Axioms.pairing.freeClosed,
     Axioms.union.freeClosed, Axioms.powerSet.freeClosed, Axioms.infinity.freeClosed,
     Axioms.foundation.freeClosed, Axioms.choice.freeClosed⟩
@@ -52,7 +52,7 @@ structure Zc_model_d (ω c X R : M.Domain) : Prop where
   base : ∀ ρ : Env (smdl_structure_l I (R := R) model.2.1) 0, Formula.satisfies ρ zc_base_m
   schemas : Zc_schemas_d I ω X R
 
-@[simp] private theorem zc_space_closed_l {d} (E ω X : Term d)
+@[simp] private theoremₛ zc_space_closed_l {d} (E ω X : Term d)
     (he : E.freeSupport = []) (hw : ω.freeSupport = []) (hx : X.freeSupport = []) :
     (Formula.isFunctionSpace kpair_convention_l E ω X).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isFunctionSpace, Definitional.Formula.FreeClosed, he, hw, hx]
@@ -76,12 +76,12 @@ set_predicate Zc_model_formula_d / zc_model_m (ω c X R) in M using I satisfies 
   ⟪smdl_sat_l(c, X, R) ∧ rf_ext_sat_l(X, R) ∧ rr_rel_anchor_sat_l[⟨zc_base_m, zc_base_closed_l⟩] (X, R, rowₛ[]) ∧
     Zc_separation_formula_d(ω, X, R) ∧ Zc_collection_formula_d(ω, X, R)⟫
 
-@[simp] theorem zc_model_closed_l {d} (ω c X R : Term d) (hω : ω.freeSupport = [])
+@[simp] theoremₛ zc_model_closed_l {d} (ω c X R : Term d) (hω : ω.freeSupport = [])
     (hc : c.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (zc_model_m ω c X R).FreeClosed := by balance [zc_model_m_freeClosed]
 
 /-- 解码保留内部非标准程序；没有额外的模型闭包前提。 -/
-theorem zc_model_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X R : Term d) :
+theoremₛ zc_model_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω c X R) :
     Formula.satisfies ρ (zc_model_m ω c X R) ↔
       Zc_model_d I (ω.eval ρ) (c.eval ρ) (X.eval ρ) (R.eval ρ) := by
   have sep : Formula.satisfies ρ (zc_separation_m ω X R) ↔
@@ -135,7 +135,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full hM hN
 
-theorem image_sc_separation_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ image_sc_separation_l {ω X R} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (ne : ∃ x, M.mem x X) (h : ∀ E F n r i f D, M.IsFunctionSpace I E ω X → Sfm_d I ω n F →
       M.mem r n → M.mem i ω → M.mem f E → M.mem D X →
         ∃ A, M.mem A X ∧ Sr_sep_d I X R E F n r i f D A) :
@@ -144,7 +144,7 @@ theorem image_sc_separation_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.I
         ∃ A, N.mem A (e X) ∧ Sr_sep_d J (e X) (e R) K F n r i g D A := by
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   intro K F n r i g D space' program' hr' hi' hg hD'
   obtain_dep ⟨n,F,program,rfl,rfl⟩ := image_sfm_pull_l e inj full hM hN hw hw' program'
   obtain ⟨r,hr,rfl⟩ := (full n r).mp hr'
@@ -164,8 +164,8 @@ theorem image_sc_separation_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.I
     (image_unary_truth_l e inj full hM hN hw hw' program hr space space' hf hi hx₀)))
 
 /-- 目标完整赋值仅在二元公式的有限支撑上回拉，收集与统一化共享同一个真值比较。 -/
-theorem image_sc_binary_assignment_l {ω X R E F n r i j : M.Domain} {K g : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (ne : ∃ x, M.mem x X)
+theoremₛ image_sc_binary_assignment_l {ω X R E F n r i j} {K g}
+    (hw hw' ne)
     (space : M.IsFunctionSpace I E ω X) (space' : N.IsFunctionSpace J K (e ω) (e X))
     (program : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hj : M.mem j ω)
     (hg : N.mem g K) : ∃ f, M.mem f E ∧ ∀ x y, M.mem x X → M.mem y X →
@@ -182,11 +182,10 @@ theorem image_sc_binary_assignment_l {ω X R E F n r i j : M.Domain} {K g : N.Do
     (sbin_agree_l J hN program' (image_sbound_l e inj full hM hN hw' program hb bound)
       (mem.mpr hr) (mem.mpr hi) (mem.mpr hj) space' hg hf' agree (mem.mpr hx) (mem.mpr hy)).symm
 
-theorem image_zc_schemas_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
-    (ne : ∃ x, M.mem x X) (h : Zc_schemas_d I ω X R) : Zc_schemas_d J (e ω) (e X) (e R) := by
+theoremₛ image_zc_schemas_l {ω X R} (hw hw' ne) (h : Zc_schemas_d I ω X R) : Zc_schemas_d J (e ω) (e X) (e R) := by
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   constructor
   · balance [image_sc_separation_l, h.separation]
   · intro K F n r i j g D space' program' hr' hi' hj' hij hg hD' total
@@ -210,7 +209,7 @@ theorem image_zc_schemas_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOm
     exact ⟨e y,mem.mpr hy,(entry y C R).mp hc,(truth x y hx₀ hy).mp ht⟩
 
 /-- 保持的是完整内部证书，而不只是外部标准句子的逐条满足。 -/
-theorem image_zc_model_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ image_zc_model_l {ω c X R} (hw hw')
     (h : Zc_model_d I ω c X R) : Zc_model_d J (e ω) (e c) (e X) (e R) := by
   have model := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) h.model
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
@@ -244,7 +243,7 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hZF : M.
   {ω c X R : M.Domain}
 include hZF
 
-theorem Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
+theoremₛ Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
     {p} (φ : UnarySchema p) (ρ : Env (smdl_structure_l I (R := R) h.model.2.1) p)
     (D : (smdl_structure_l I (R := R) h.model.2.1).Domain) :
     ∃ A : (smdl_structure_l I (R := R) h.model.2.1).Domain, ∀ x,
@@ -252,7 +251,7 @@ theorem Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
   obtain_dep ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j e => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (e.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨f, hf, params⟩ := senv_params_l I hZF hE h.model.2.1 v
     (fun i => ((ρ.push D).bound i).val) inj vn (fun i => ((ρ.push D).bound i).property)
   have read x g (hu : Senv_update_d I f (v 0) x.val g) :
@@ -269,9 +268,8 @@ theorem Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
   obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (vn 0) x.property
   exact ⟨g, hu, (read x g hu).mpr ht⟩
 
-theorem Zc_model_d.collect_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
-    {p} (φ : BinarySchema p) (ρ : Env (smdl_structure_l I (R := R) h.model.2.1) p)
-    (D : (smdl_structure_l I (R := R) h.model.2.1).Domain)
+theoremₛ Zc_model_d.collect_l (hω h)
+    .. (φ : BinarySchema p) (ρ D)
     (total : ∀ x, M.PairMember I x.val D.val R → ∃ y, φ.denote ρ x y) :
     ∃ C : (smdl_structure_l I (R := R) h.model.2.1).Domain, ∀ x,
       M.PairMember I x.val D.val R → ∃ y, M.PairMember I y.val C.val R ∧ φ.denote ρ x y := by
@@ -279,7 +277,7 @@ theorem Zc_model_d.collect_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
   have inj : Function.Injective v := fun i j e => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (e.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
   have ne : v 1 ≠ v 0 := fun e => by have q := congrArg Fin.val (inj e); simp at q
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨f, hf, params⟩ := senv_params_l I hZF hE h.model.2.1 v
     (fun i => (((ρ.push D).push D).bound i).val) inj vn (fun i => (((ρ.push D).push D).bound i).property)
   have read (x y : (smdl_structure_l I (R := R) h.model.2.1).Domain) :
@@ -304,7 +302,7 @@ theorem Zc_model_d.collect_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
   exact ⟨⟨y, hy⟩, hc, (read x ⟨y, hy⟩).mp hs⟩
 
 /-- 外部标准公理只是内部证书的解码后果，不能反过来代替内部模式。 -/
-theorem Zc_model_d.native_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) :
+theoremₛ Zc_model_d.native_l (hω h) :
     (smdl_structure_l I (R := R) h.model.2.1).Models ZFC := by
   refine ⟨h.ext.native_l I h.model.2.1, fun s hs => ?_⟩
   rw [Structure.satisfiesSentence_iff]
@@ -331,7 +329,7 @@ theorem Zc_model_d.native_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) :
       intro b
       balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, (h.collect_l I hZF hω φ ⟨b, f⟩)]
 
-theorem Zc_model_d.membership_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
+theoremₛ Zc_model_d.membership_l (hω h)
     (hm : Smem_d I c X R) (nx : Nonempty {x // M.mem x X}) : (rt_model_l X nx).Models ZFC := by
   have native := h.native_l I hZF hω
   refine ⟨?_, fun s hs => ?_⟩
@@ -356,7 +354,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem zc_v_base_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
+theoremₛ zc_v_base_l {ω δ X} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (above : M.mem ω δ) (rank : V_d I δ X) (nx : Nonempty {x // M.mem x X})
     (ρ : Env (rt_model_l X nx) 0) : Formula.satisfies ρ zc_base_m := by
   have tr := v_transitive_l I rank
@@ -384,7 +382,7 @@ theorem zc_v_base_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOr
       ⟨fun ⟨a, ha, hz⟩ => ⟨⟨a, tr A.val A.property a ha⟩, ha, hz⟩, fun ⟨a, ha, hz⟩ => ⟨a.val, ha, hz⟩⟩⟩
   · apply (Axioms.satisfies_powerSet_iff ρ.free).mpr
     intro A
-    obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF A.val
+    obtainₛ P, power := ⟪𝒫(A.val)⟫
     exact ⟨⟨P, v_power_mem_l I rank hδ A.property power⟩, fun z => (power z.val).trans
       ⟨fun sub y hy => sub y.val hy, fun sub y hy => sub ⟨y, tr z.val z.property y hy⟩ hy⟩⟩
   · apply (Axioms.satisfies_infinity_iff ρ.free).mpr
@@ -413,17 +411,15 @@ theorem zc_v_base_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOr
           (fun e => ne (congrArg Subtype.val e)) ⟨⟨x, tr a (tr A.val A.property a ha) x hx⟩, hx, hy⟩)
     -- 选择集先截到族的并集，故所得实际对象仍属于原秩段。
     obtain_dep ⟨U, hu, un⟩ := alg.union A.val A.property
-    let φ : UnarySchema 1 := { code := .mem 0 1 }
-    obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => C, fun _ => C⟩ U
-    have spec x : M.mem x B ↔ M.mem x U ∧ M.mem x C := hb x
+    obtainₛ B, spec := ⟪x ∈ U | x ∈ C⟫
     refine ⟨⟨B, v_subset_mem_l I rank hu (fun x hx => ((spec x).mp hx).1)⟩, fun a ha => ?_⟩
     obtain_dep ⟨x, hx, unique⟩ := select a.val ha
     exact ⟨⟨x, tr a.val a.property x hx.2⟩, ⟨(spec x).mpr ⟨(un x).mpr ⟨a.val, ha, hx.2⟩, hx.1⟩, hx.2⟩,
       fun y hy => Subtype.ext (unique y.val ⟨((spec y.val).mp hy.1).2, hy.2⟩)⟩
 
 /-- 载体、隶属图和全部公理实例同时产生，不从证书前提取出另一份证书。 -/
-theorem zc_inaccessible_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω δ)
-    (regular : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ) (rank : V_d I δ X) :
+theoremₛ zc_inaccessible_l .. (hω above)
+    (regular : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ) (rank) :
     ∃ c R, Smem_d I c X R ∧ Zc_model_d I ω c X R := by
   have tr := v_transitive_l I rank
   have hwX := ZF.v_ordinal_mem_l I hZF rank above
@@ -468,13 +464,13 @@ set_predicate Sc_bound_check_d / sc_bound_m (X) in M satisfies sc_bound_read_l :
     ∃ B ∈ X, ∀ x ∈ D, ∃ y ∈ B, rd_entry0_sat_l(x, y, R)⟫
 
 
-theorem sc_bound_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X : Term d) :
+theoremₛ sc_bound_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X : Term d) :
     Formula.satisfies ρ (sc_bound_m X) ↔ Sc_bound_d (X.eval ρ) := by
   simp (disch := assumption) only [sc_bound_read_l (M := M), Sc_bound_check_d, Sc_bound_d]
   exact ⟨fun h D R hd => h D hd R, fun h D hd R => h D R hd⟩
 
 /-- 界来自原不可达层的遗传大小闭包，选择函数在原背景中实际构造。 -/
-theorem sc_v_bound_l (hZFC : M.Models ZFC) {ω κ X : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_v_bound_l (hZFC : M.Models ZFC) {ω κ X} (hω : M.IsOmega ω)
     (above : M.mem ω κ) (regular : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ)
     (strong : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ X) : Sc_bound_d X := by
@@ -487,7 +483,7 @@ theorem sc_v_bound_l (hZFC : M.Models ZFC) {ω κ X : M.Domain} (hω : M.IsOmega
   have read x y : φ.denote ρ x y ↔ Rd_entry_d x y R := readₛ rd_entry0_sat_l hZF.1 ..
   obtain_dep ⟨q, fn, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X)
     (fun x hx => (total x hx).imp (fun y hy => ⟨hy.1, (read x y).mpr hy.2⟩))
-  obtain_dep ⟨B, range⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
+  obtainₛ B, range := ⟪ranₛ(q)⟫
   have fb : M.IsSetFunctionFromTo I q D B := ⟨fn.1, fn.2.1,
     fun x hx => (fn.2.2 x hx).imp (fun y hy => ⟨(range y).mpr ⟨x, hy.2⟩, hy.2⟩)⟩
   obtain_dep ⟨μ, hm, small⟩ := ZF.hmem_size_l I hZF ((hereditary D).mp hd)
@@ -498,7 +494,7 @@ theorem sc_v_bound_l (hZFC : M.Models ZFC) {ω κ X : M.Domain} (hω : M.IsOmega
   exact ⟨B, hb, fun x hx => (fb.2.2 x hx).imp (fun y hy => ⟨hy.1, (read x y).mp (select x y hy.2)⟩)⟩
 
 /-- 关系收集界先回收函数值域，再由同一极限秩历史回收整张图。 -/
-theorem Sc_bound_d.function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ Sc_bound_d.function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     {δ X D f : M.Domain} (bound : Sc_bound_d X) (rank : V_d I δ X)
     (limit : M.IsLimitOrdinal δ) (hD : M.mem D X) (fn : Fn0_d D X f) : Sfun_d X D f := by
   obtain_dep ⟨B, hB, cover⟩ := bound D f hD (fun x hx => fn.2.1 x hx)
@@ -512,10 +508,10 @@ theorem Sc_bound_d.function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpret
   exact ⟨x, du x hx, y, bu y hy, pair⟩
 
 /-- 有界二元公式在给定笛卡尔积中分离成原 Kuratowski 关系。 -/
-private theorem sc_bound_graph_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n)
+private theoremₛ sc_bound_graph_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n)
     (ρ : Env M n) (X Y : M.Domain) : ∃ R, ∀ x y,
       Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
-  obtain_dep ⟨P, product⟩ := KP.kprod_exists_l hKP X Y
+  obtainₛ P, product := ⟪X ×ₖ Y⟫
   let η := (ρ.push X).push Y
   let ψ : Delta0UnarySchema (n + 2) := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (.conj
@@ -527,19 +523,19 @@ private theorem sc_bound_graph_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchem
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hKP.1, binary_pred_sat_l]
     rfl
-  obtain_dep ⟨R, spec⟩ := KP.separation_exists_d hKP ψ η P
+  obtainₛ R, spec := ⟪p ∈ P | read(p)⟫ via₀ hKP
   refine ⟨R, fun x y => ⟨?_, ?_⟩⟩
   · rintro ⟨p, code, hp⟩
-    obtain_dep ⟨a, ha, b, hb, pair, valid⟩ := (read p).mp ((spec p).mp hp).2
+    obtain_dep ⟨a, ha, b, hb, pair, valid⟩ := ((spec p).mp hp).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
     exact ⟨ha, hb, valid⟩
   · rintro ⟨hx, hy, valid⟩
     obtain_dep ⟨p, code⟩ := (kp_pair_l hKP).total x y
     exact ⟨p, code, (spec p).mpr ⟨(product p).mpr ⟨x, hx, y, hy, code⟩,
-      (read p).mpr ⟨x, hx, y, hy, code, valid⟩⟩⟩
+      ⟨x, hx, y, hy, code, valid⟩⟩⟩
 
 /-- 原公式先在载体上有界化；关系收集界给出每个收集模式的实际见证集。 -/
-theorem Sc_bound_d.models_l (hKP : M.Models KP) {X : M.Domain} (bound : Sc_bound_d X)
+theoremₛ Sc_bound_d.models_l (hKP) .. (bound)
     (trans : M.TransitiveSet X)
     (closed : ∀ D, M.mem D X → ∀ A, M.MemberSubset A D → M.mem A X)
     (nx : Nonempty {x // M.mem x X})
@@ -619,7 +615,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem sc_algebra_models_l (h : M.Models ZFC) (ρ : Env M 0) : Formula.satisfies ρ sc_algebra_m := by
+theoremₛ sc_algebra_models_l (h : M.Models ZFC) (ρ : Env M 0) : Formula.satisfies ρ sc_algebra_m := by
   let hf := ZFC.models_zf_l h
   let hk := ZF.modelsKP hf
   simp only [sc_algebra_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
@@ -628,7 +624,7 @@ theorem sc_algebra_models_l (h : M.Models ZFC) (ρ : Env M 0) : Formula.satisfie
   refine ⟨⟨KP.exists_pair hk, KP.exists_union hk, ?_, fun _ _ _ ht => sc_choice_graph_l h ht⟩,
     rd_fibers_exists_l hk⟩
   intro A B
-  obtain_dep ⟨P, hp⟩ := ZF.exists_cartesianProduct hf (kp_pair_l hk) A B
+  obtainₛ P, hp := ⟪A × B⟫ using (kp_pair_l hk)
   exact ⟨P, fun t => (hp t).trans ⟨fun ⟨x, hx, y, hy, pair⟩ => ⟨x, y, hx, hy, pair⟩,
     fun ⟨x, y, hx, hy, pair⟩ => ⟨x, hx, y, hy, pair⟩⟩⟩
 
@@ -636,11 +632,11 @@ section Source
 variable (hZF : M.Models ZF) {ω c X R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Zc_model_d.theory_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) : Sc_theory_d I ω X R :=
+theoremₛ Zc_model_d.theory_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) : Sc_theory_d I ω X R :=
   ⟨h.schemas.separation, fun _ ρ => sc_algebra_models_l (h.native_l I hZF hω) ρ⟩
 
-theorem Zc_model_d.power_l (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
-    (hm : Smem_d I c X R) (h : Zc_model_d I ω c X R) : Sc_power_d X := by
+theoremₛ Zc_model_d.power_l (hω) (hX : M.TransitiveSet X)
+    (hm : Smem_d I c X R) (h) : Sc_power_d X := by
   obtain_dep ⟨x, hx⟩ := hm.1.2.1
   let nx : Nonempty {x // M.mem x X} := ⟨⟨x, hx⟩⟩
   apply (sc_power_sat_l hX nx ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩).mp
@@ -648,7 +644,7 @@ theorem Zc_model_d.power_l (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
     Formula.satisfies_isPowerSet_iff]
   balance [ZF.exists_powerSet, ZFC.models_zf_l, h.membership_l]
 
-theorem Zc_model_d.collection_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) :
+theoremₛ Zc_model_d.collection_l (hω h) :
     Sc_collection_d I ω X R := by
   let N := smdl_structure_l I (R := R) h.model.2.1
   have native := h.native_l I hZF hω
@@ -658,7 +654,7 @@ theorem Zc_model_d.collection_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
   let A₀ : N.Domain := ⟨A, hA⟩
   obtain_dep ⟨C, hC, bound⟩ := h.schemas.collection E F n r i j f A hE hF hr hi hj hij henv hA total
   let C₀ : N.Domain := ⟨C, hC⟩
-  obtain_dep ⟨P, product⟩ := ZF.exists_cartesianProduct hf J A₀ C₀
+  obtainₛ P, product := ⟪A₀ × C₀⟫ using J
   obtain_dep ⟨Q, _, graph⟩ := sc_binary_relation_l hZF hω h.model native.1 J h.schemas.separation
     hE hF hr hi hj hij henv A₀ C₀ P product
   obtain_dep ⟨B, fn, sub⟩ := sc_choice_graph_l native (A := A₀) (B := C₀) (R := Q) (fun x hx => by
@@ -682,7 +678,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 内部模式量化全部赋值；将全称闭包沿同一初等图双向传输。 -/
-theorem Smap_d.schemas_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Smap_d.schemas_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
     (source : Smdl_d I c X R) (model : Smdl_d I d Y S) (map : Smap_d I ω c d X Y q) :
     Zc_schemas_d I ω X R ↔ Zc_schemas_d I ω Y S := by
   have move {c d X R Y S : M.Domain} (source : Smdl_d I c X R) (model : Smdl_d I d Y S)
@@ -694,7 +690,7 @@ theorem Smap_d.schemas_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
     · intro K F n r i g D hK hF hr hi hg hD
       obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
       obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
-      obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+      obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
       have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
         obtain_dep ⟨A, hA, ha⟩ := ((hE f).mp hf).2.2 s hs
         balance [Iff.mpr, code, h.separation]
@@ -723,7 +719,7 @@ theorem Smap_d.schemas_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
         rw [implication Z U E f hf, antecedent Z U E a f md A hE hf ha,
           ← b₂.sat_l I hZF b₁.program b₁.root Z U E f, collect Z U E a f md A hE hf ha]
         exact imp_congr (forall_congr' fun x => imp_congr_right fun _ => exists_congr fun y => initial Z U E f x.val y.val) Iff.rfl
-      obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+      obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
       have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
         obtain_dep ⟨A, hA, ha⟩ := ((hE f).mp hf).2.2 s hs
         apply (read X R E c f source ⟨A, hA⟩ hE hf ha).mpr
@@ -747,8 +743,8 @@ theorem Smap_d.schemas_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
   exact ⟨move source model (fun _ _ _ _ _ hF hr hE hK => (map.valid_l I hZF hω source model hF hr hE hK).mp),
     move model source (fun _ _ _ _ _ hF hr hE hK => (map.valid_l I hZF hω source model hF hr hK hE).mpr)⟩
 
-theorem Zc_model_d.map_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
-    (h : Zc_model_d I ω c X R) (model : Smdl_d I d Y S) (map : Smap_d I ω c d X Y q) :
+theoremₛ Zc_model_d.map_l {ω c d X R Y S q} (hω)
+    (h : Zc_model_d I ω c X R) (model map) :
     Zc_model_d I ω d Y S := by
   refine ⟨model, map.extensional_l hZF hω h.model model h.ext, ?_,
     (map.schemas_iff_l hZF hω h.model model).mp h.schemas⟩
@@ -759,13 +755,13 @@ theorem Zc_model_d.map_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
     (fun i => Fin.elim0 i)).mp (h.base ρ)
 
 /-- 完整内部 ZFC 沿实际初等图回拉，源不必传递，嵌入不必满射。 -/
-theorem Zc_model_d.pull_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
-    (h : Zc_model_d I ω d Y S) (model : Smdl_d I c X R) (map : Smap_d I ω c d X Y q) :
+theoremₛ Zc_model_d.pull_l {ω c d X R Y S q} (hω)
+    (h : Zc_model_d I ω d Y S) (model : Smdl_d I c X R) (map) :
     Zc_model_d I ω c X R := by
   have ext : Rf_ext_d I X R := by
     obtain_dep ⟨n,F,k,hF,hk,read⟩ := sext_code_l hZF hω
     obtain_dep ⟨E,hE,f,hf⟩ := senv_space_l I hZF ω model.2.1
-    obtain_dep ⟨K,hK⟩ := ZF.exists_functionSpace hZF I ω Y
+    obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
     exact (read X R E f model.2.1 hE hf).mp
       ((map.valid_l I hZF hω model h.model hF hk hE hK).mpr
         (fun g hg => (read Y S K g h.model.2.1 hK hg).mpr h.ext) f hf)

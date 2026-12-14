@@ -12,7 +12,7 @@ private noncomputable def ja_order_param_s (φ : S1_binary 0) : S1_binary 1 wher
     code := closedₛ φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ φ.matrix.delta0.bind_l _ }
 
-private theorem ja_order_param_sat_l (φ : S1_binary 0) (ρ : Env M 1) (x y : M.Domain) :
+private theoremₛ ja_order_param_sat_l (φ : S1_binary 0) (ρ : Env M 1) (x y : M.Domain) :
     (ja_order_param_s φ).schema.denote ρ x y ↔ φ.schema.denote ⟨Fin.elim0,ρ.free⟩ x y := by
   simp only [schema_read, S1_binary.sat_l,ja_order_param_s,S1_binary.matrix_sat_l]
   apply exists_congr
@@ -27,7 +27,7 @@ private noncomputable def ja_order_insert0_s : Delta0BinarySchema 1 := {
 
 private noncomputable def ja_order_insert_s : S1_binary 1 := S1_binary.of_delta0 ja_order_insert0_s
 
-private theorem ja_order_insert_sat_l (E : Extensional M) (ρ : Env M 1) (X Y : M.Domain) :
+private theoremₛ ja_order_insert_sat_l (E : Extensional M) (ρ) (X Y : M.Domain) :
     ja_order_insert_s.schema.denote ρ X Y ↔ ∀ p, M.mem p Y ↔ M.mem p X ∨ p = ρ.bound 0 := by
   rw [ja_order_insert_s,S1_binary.of_delta0_sat_l]
   simp only [ja_order_insert0_s,schema_eval,Formula.satisfies_conj_iff,
@@ -41,7 +41,7 @@ noncomputable def ja_order_op_s : S1_binary 1 :=
   (ja_order_param_s (rd_unary_s .range)).comp
     ((ja_order_param_s rw_state_s).image.comp (ja_order_insert_s.comp (ja_order_param_s rw_join_s)))
 
-private theorem ja_order_op_sat_l (K : M.Models KP) (ρ : Env M 1) (F p : M.Domain) :
+private theoremₛ ja_order_op_sat_l (K : M.Models KP) (ρ) (F p : M.Domain) :
     ja_order_op_s.schema.denote ρ F p ↔ ∃ X Y B, Rd_fun_d .range F F F X ∧
       (∀ q, M.mem q Y ↔ ∃ r, M.mem r X ∧ Rw_state_d r q) ∧
       (∀ q, M.mem q B ↔ M.mem q Y ∨ q = ρ.bound 0) ∧ Rw_join_d B p := by
@@ -55,7 +55,7 @@ private theorem ja_order_op_sat_l (K : M.Models KP) (ρ : Env M 1) (F p : M.Doma
   exact ⟨fun ⟨X,hX,Y,hY,B,hB,hp⟩ => ⟨X,Y,B,hX,hY,hB,hp⟩,
     fun ⟨X,Y,B,hX,hY,hB,hp⟩ => ⟨X,hX,Y,hY,B,hB,hp⟩⟩
 
-private theorem ja_order_op_total_l (K : M.Models KP) (ρ : Env M 1) (F : M.Domain) :
+private theoremₛ ja_order_op_total_l (K ρ F) :
     ∃ p, ja_order_op_s.schema.denote ρ F p := by
   obtain_dep ⟨X,hX⟩ := rd_fun_exists_l K .range F F F
   have state x y : (ja_order_param_s rw_state_s).schema.denote ρ x y ↔ Rw_state_d x y :=
@@ -63,12 +63,12 @@ private theorem ja_order_op_total_l (K : M.Models KP) (ρ : Env M 1) (F : M.Doma
   obtain_dep ⟨Y,hY⟩ := KP.s1_image_l K (ja_order_param_s rw_state_s) ρ X
     (fun q _ => (rw_state_total_l K q).imp fun r hr => (state q r).mpr hr)
     (fun q _ r s hr hs => rw_state_unique_l K.1 ((state q r).mp hr) ((state q s).mp hs))
-  obtain_dep ⟨B,hB⟩ := KP.exists_insert K Y (ρ.bound 0)
+  obtainₛ B, hB := ⟪Y ∪ {ρ.bound 0}⟫
   obtain_dep ⟨p,hp⟩ := rw_join_exists_l K B
   exact ⟨p,(ja_order_op_sat_l K ρ F p).mpr ⟨X,Y,B,hX,fun q => (hY q).trans
     (exists_congr fun r => and_congr_right fun _ => state r q),hB,hp⟩⟩
 
-private theorem ja_order_op_unique_l (K : M.Models KP) (ρ : Env M 1) (F p q : M.Domain)
+private theoremₛ ja_order_op_unique_l (K ρ) (F p q : M.Domain)
     (hp : ja_order_op_s.schema.denote ρ F p) (hq : ja_order_op_s.schema.denote ρ F q) : p = q := by
   obtain_dep ⟨X,Y,B,hX,hY,hB,hp⟩ := (ja_order_op_sat_l K ρ F p).mp hp
   obtain_dep ⟨X',Y',B',hX',hY',hB',hq⟩ := (ja_order_op_sat_l K ρ F q).mp hq
@@ -83,19 +83,19 @@ set_predicate Ja_order_state_d / ja_order_state_m (s a p) in M :=
 set_predicate Ja_order_value_d / ja_order_value_m (s a U R) in M :=
   ⟪∃ p, Ja_order_state_d(s,a,p) ∧ kpair0_sat_l(p,U,R)⟫
 
-theorem ja_order_state_unique_l (K : M.Models KPi) {s a p q : M.Domain}
+theoremₛ ja_order_state_unique_l (K : M.Models KPi) {s a p q : M.Domain}
     (hp : Ja_order_state_d s a p) (hq : Ja_order_state_d s a q) : p = q := by
   let h := (KPi.models_iff_l.mp K).1
   exact rc_value_unique_l K ja_order_op_s (ja_env_l s) (ja_order_op_unique_l h _)
     ((rc_value_sat_l h.1 ..).mp hp) ((rc_value_sat_l h.1 ..).mp hq)
 
-theorem ja_order_value_unique_l (K : M.Models KPi) {s a U R V S : M.Domain}
+theoremₛ ja_order_value_unique_l (K : M.Models KPi) {s a U R V S : M.Domain}
     (hp : Ja_order_value_d s a U R) (hq : Ja_order_value_d s a V S) : U = V ∧ R = S := by
   obtain_dep ⟨p,hp,tp⟩ := hp
   obtain_dep ⟨q,hq,tq⟩ := hq
   exact kpair_injective_l M tp (ja_order_state_unique_l K hq hp ▸ tq)
 
-private theorem ja_order_state_equation_l (K : M.Models KPi) {s a p : M.Domain} (hp : Ja_order_state_d s a p) :
+private theoremₛ ja_order_state_equation_l (K : M.Models KPi) {s a p} (hp) :
     ∃ B, Rw_join_d B p ∧ ∀ q, M.mem q B ↔ q = s ∨ ∃ b, M.mem b a ∧ ∃ r, Ja_order_state_d s b r ∧ Rw_state_d r q := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨F,_,op,rows⟩ := rc_value_equation_l K ja_order_op_s (ja_env_l s) (ja_order_op_unique_l h _)
@@ -111,14 +111,14 @@ private theorem ja_order_state_equation_l (K : M.Models KPi) {s a p : M.Domain} 
   · rintro ⟨b,ba,r,rv,succ⟩
     exact (hY q).mpr ⟨r,(hX r).mpr ⟨b,(rows b r).mpr ⟨ba,(rc_value_sat_l h.1 ..).mp rv⟩⟩,succ⟩
 
-theorem ja_order_value_exists_l (K : M.Models KPi) (s a : M.Domain) : ∃ U R, Ja_order_value_d s a U R := by
+theoremₛ ja_order_value_exists_l (K : M.Models KPi) (s a : M.Domain) : ∃ U R, Ja_order_value_d s a U R := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨p,hp⟩ := rc_value_exists_l K ja_order_op_s (ja_env_l s) (ja_order_op_total_l h _) (ja_order_op_unique_l h _) a
   have state : Ja_order_state_d s a p := (rc_value_sat_l h.1 ..).mpr hp
   obtain_dep ⟨_,⟨U,R,_,_,tag⟩,_⟩ := ja_order_state_equation_l K state
   exact ⟨U,R,p,state,tag⟩
 
-theorem ja_order_value_equation_l (K : M.Models KPi) {s C O a U R : M.Domain} (seed : KPair_d M s C O)
+theoremₛ ja_order_value_equation_l (K : M.Models KPi) {s C O a U R} (seed : KPair_d M s C O)
     (v : Ja_order_value_d s a U R) : ∃ B, Rp_union_d false B U ∧ Rp_union_d true B R ∧
       ∀ A S, Rd_entry_d A S B ↔ (A = C ∧ S = O) ∨
         ∃ b, M.mem b a ∧ ∃ V T, Ja_order_value_d s b V T ∧ Rw_successor_d V T A S := by
@@ -138,10 +138,10 @@ theorem ja_order_value_equation_l (K : M.Models KPi) {s C O a U R : M.Domain} (s
       exact ⟨q,z,(bs q).mpr (.inr ⟨b,ba,r,rv,(rw_state_pair_l h.1 rt z).mpr step⟩)⟩
 
 /-- 种子与各前驱的微后继构成同一端延拓链。保留每个前驱微后继的实际初段关系。 -/
-theorem ja_order_coherence_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O : M.Domain}
-    (seed : KPair_d M s C O) (tr : M.TransitiveSet C)
+theoremₛ ja_order_coherence_l (K) (wf : WellFounded M.mem) ..
+    (seed) (tr : M.TransitiveSet C)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O C) (hb : Rw_bound_d C O)
-    (a : M.Domain) (oa : M.IsOrdinal a) {U R : M.Domain} (v : Ja_order_value_d s a U R) :
+    (a) (oa : M.IsOrdinal a) {U R} (v) :
     M.TransitiveSet U ∧ M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) R U ∧ Rw_bound_d U R ∧
       Rw_end_d C O U R ∧ ∀ b, M.mem b a → ∀ V T A S,
         Ja_order_value_d s b V T → Rw_successor_d V T A S → Rw_end_d A S U R := by
@@ -187,9 +187,8 @@ theorem ja_order_coherence_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O 
     · intro b ba V T A S t step
       exact rw_join_end_l hu hr coord chain ((read A S).mpr (.inr ⟨b,ba,V,T,t,step⟩))
 
-theorem ja_order_end_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U R V S : M.Domain}
-    (seed : KPair_d M s C O) (tr : M.TransitiveSet C)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O C) (hb : Rw_bound_d C O)
+theoremₛ ja_order_end_l (K : M.Models KPi) (wf) {s C O a b U R V S}
+    (seed tr wo hb)
     (ob : M.IsOrdinal b) (ab : M.mem a b) (u : Ja_order_value_d s a U R) (v : Ja_order_value_d s b V S) :
     Rw_end_d U R V S := by
   let h := (KPi.models_iff_l.mp K).1
@@ -198,10 +197,8 @@ theorem ja_order_end_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U 
   have new := ja_order_coherence_l K wf seed tr wo hb b ob v
   balance [rw_end_trans_l, (rw_successor_correct_l h old.2.1 step).2.2, new.2.2.2.2]
 
-theorem ja_order_mem_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U R V S : M.Domain}
-    (seed : KPair_d M s C O) (tr : M.TransitiveSet C)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O C) (hb : Rw_bound_d C O)
-    (ob : M.IsOrdinal b) (ab : M.mem a b) (u : Ja_order_value_d s a U R) (v : Ja_order_value_d s b V S) :
+theoremₛ ja_order_mem_l (K : M.Models KPi) (wf) {s C O a b U R V S}
+    (seed tr wo hb ob ab u) (v : Ja_order_value_d s b V S) :
     M.mem U V := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨A,T,step⟩ := rw_successor_exists_l h U R
@@ -210,8 +207,8 @@ theorem ja_order_mem_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U 
   obtain_dep ⟨D,hd,sub⟩ := (rw_successor_correct_l h old.2.1 step).1
   exact (new.2.2.2.2 a ab U R A T u step).1 U ((sub U).mpr (.inl hd.predecessor_mem))
 
-theorem ja_order_zero_l (K : M.Models KPi) {s C O a U R : M.Domain} (seed : KPair_d M s C O)
-    (zero : ∀ x, ¬ M.mem x a) (v : Ja_order_value_d s a U R) : U = C ∧ R = O := by
+theoremₛ ja_order_zero_l (K : M.Models KPi) {s C O a U R} (seed)
+    (zero : ∀ x, ¬ M.mem x a) (v) : U = C ∧ R = O := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨B,hu,hr,read⟩ := ja_order_value_equation_l K seed v
   have seedOnly A T (e : Rd_entry_d A T B) : A = C ∧ T = O :=
@@ -222,10 +219,8 @@ theorem ja_order_zero_l (K : M.Models KPi) {s C O a U R : M.Domain} (seed : KPai
   · exact ⟨fun ⟨A,T,e,hx⟩ => (seedOnly A T e).1 ▸ hx,fun hx => ⟨C,O,sec,hx⟩⟩
   · exact ⟨fun ⟨A,T,e,hx⟩ => (seedOnly A T e).2 ▸ hx,fun hx => ⟨C,O,sec,hx⟩⟩
 
-theorem ja_order_successor_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U R V S : M.Domain}
-    (seed : KPair_d M s C O) (tr : M.TransitiveSet C)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O C) (hb : Rw_bound_d C O)
-    (oa : M.IsOrdinal a) (ab : M.SuccessorOf b a) (u : Ja_order_value_d s a U R) (v : Ja_order_value_d s b V S) :
+theoremₛ ja_order_successor_l (K : M.Models KPi) (wf) {s C O a b U R V S}
+    (seed tr wo hb oa) (ab : M.SuccessorOf b a) (u) (v : Ja_order_value_d s b V S) :
     Rw_successor_d U R V S := by
   let h := (KPi.models_iff_l.mp K).1
   have old := ja_order_coherence_l K wf seed tr wo hb a oa u
@@ -250,10 +245,9 @@ theorem ja_order_successor_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O 
     ((read A T).mpr (.inr ⟨a,ab.predecessor_mem,U,R,u,step⟩)) top
   exact step
 
-theorem ja_order_limit_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a U R : M.Domain}
-    (seed : KPair_d M s C O) (tr : M.TransitiveSet C)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O C) (hb : Rw_bound_d C O)
-    (lim : M.IsLimitOrdinal a) (v : Ja_order_value_d s a U R) (x : M.Domain) :
+theoremₛ ja_order_limit_l (K : M.Models KPi) (wf) {s C O a U R}
+    (seed tr wo hb)
+    (lim : M.IsLimitOrdinal a) (v x) :
     M.mem x U ↔ ∃ b, M.mem b a ∧ ∃ V T, Ja_order_value_d s b V T ∧ M.mem x V := by
   obtain_dep ⟨B,hu,_,read⟩ := ja_order_value_equation_l K seed v
   refine ⟨fun hx => ?_,fun ⟨b,ba,V,T,w,hx⟩ => (ja_order_end_l K wf seed tr wo hb lim.1 ba w v).1 x hx⟩

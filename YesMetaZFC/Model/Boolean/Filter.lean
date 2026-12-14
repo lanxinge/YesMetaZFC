@@ -31,7 +31,7 @@ noncomputable def Extends_l (F G : Filter_l 𝔹) : Prop := ∀ a, F.mem a → G
 noncomputable def Maximal_l (F : Filter_l 𝔹) : Prop :=
   F.Proper_l ∧ ∀ G, F.Extends_l G → G.Proper_l → G.Extends_l F
 
-theorem ext_l {F G : Filter_l 𝔹} (h : ∀ a, F.mem a ↔ G.mem a) : F = G := by
+theoremₛ ext_l {F G : Filter_l 𝔹} (h : ∀ a, F.mem a ↔ G.mem a) : F = G := by
   cases F; cases G
   congr
   exact funext (fun a => propext (h a))
@@ -42,7 +42,7 @@ noncomputable def principal_l (a : B) : Filter_l 𝔹 where
   upward h k := 𝔹.le_trans h k
   meet_mem := 𝔹.le_meet
 
-theorem principal_proper_l (a : B) :
+theoremₛ principal_proper_l (a : B) :
     (principal_l (𝔹 := 𝔹) a).Proper_l ↔ a ≠ 𝔹.bot :=
   ⟨fun h k => h (k ▸ 𝔹.le_refl _), fun h k => h (𝔹.le_antisymm k (𝔹.bot_le _))⟩
 
@@ -53,10 +53,10 @@ noncomputable def generated_l (S : B → Prop) : Filter_l 𝔹 where
   upward h k F hF := F.upward (h F hF) k
   meet_mem h k F hF := F.meet_mem (h F hF) (k F hF)
 
-theorem mem_generated_l {S : B → Prop} {a : B} (h : S a) :
+theoremₛ mem_generated_l {S} {a} (h : S a) :
     (generated_l (𝔹 := 𝔹) S).mem a := fun _ k => k a h
 
-theorem generated_le_l {S : B → Prop} (F : Filter_l 𝔹)
+theoremₛ generated_le_l {S} (F : Filter_l 𝔹)
     (h : ∀ a, S a → F.mem a) : (generated_l S).Extends_l F := fun _ k => k F h
 
 /-- 添入一个元素后的显式滤子；用于不依赖选择的极大性论证。 -/
@@ -70,13 +70,13 @@ noncomputable def adjoin_l (F : Filter_l 𝔹) (a : B) : Filter_l 𝔹 where
       (𝔹.le_trans (𝔹.meet_mono (𝔹.meet_le_left _ _) (𝔹.le_refl _)) h)
       (𝔹.le_trans (𝔹.meet_mono (𝔹.meet_le_right _ _) (𝔹.le_refl _)) k)⟩
 
-theorem le_adjoin_l (F : Filter_l 𝔹) (a : B) : F.Extends_l (F.adjoin_l a) :=
+theoremₛ le_adjoin_l (F a) : F.Extends_l (F.adjoin_l a) :=
   fun b hb => ⟨b, hb, 𝔹.meet_le_left _ _⟩
 
-theorem mem_adjoin_l (F : Filter_l 𝔹) (a : B) : (F.adjoin_l a).mem a :=
+theoremₛ mem_adjoin_l (F a) : (F.adjoin_l a).mem a :=
   ⟨𝔹.top, F.top_mem, 𝔹.meet_le_right _ _⟩
 
-theorem adjoin_proper_l (F : Filter_l 𝔹) (a : B) :
+theoremₛ adjoin_proper_l (F a) :
     (F.adjoin_l a).Proper_l ↔ ¬ F.mem (𝔹.neg a) := by
   constructor
   · intro h k
@@ -84,14 +84,14 @@ theorem adjoin_proper_l (F : Filter_l 𝔹) (a : B) :
   · rintro h ⟨b, hb, k⟩
     exact h (F.upward hb ((𝔹.le_imp_iff _ _ _).mpr k))
 
-theorem not_neg_l (F : Filter_l 𝔹) (h : F.Proper_l) {a : B}
+theoremₛ not_neg_l (F) (h : F.Proper_l) {a}
     (k : F.mem a) : ¬ F.mem (𝔹.neg a) := by
   intro ha
   have hb := F.meet_mem k ha
   rw [𝔹.meet_neg] at hb
   exact h hb
 
-theorem maximal_iff_l (F : Filter_l 𝔹) :
+theoremₛ maximal_iff_l (F) :
     F.Maximal_l ↔ F.Proper_l ∧ ∀ a, F.mem a ∨ F.mem (𝔹.neg a) := by
   constructor
   · rintro ⟨h, k⟩
@@ -134,9 +134,9 @@ noncomputable def dual_l (I : Ideal_l 𝔹) : Filter_l 𝔹 where
     have ha := I.join_mem h k
     simpa only [BA_alg.join, 𝔹.neg_neg] using ha
 
-theorem dual_proper_l (I : Ideal_l 𝔹) : I.dual_l.Proper_l ↔ I.Proper_l := Iff.rfl
+theoremₛ dual_proper_l (I : Ideal_l 𝔹) : I.dual_l.Proper_l ↔ I.Proper_l := Iff.rfl
 
-theorem prime_iff_l (I : Ideal_l 𝔹) : I.Prime_l ↔ I.dual_l.Maximal_l := by
+theoremₛ prime_iff_l (I) : I.Prime_l ↔ I.dual_l.Maximal_l := by
   rw [Filter_l.maximal_iff_l]
   constructor
   · rintro ⟨h, k⟩

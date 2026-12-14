@@ -11,7 +11,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCofinality
 /-- 引理 3.8：任意极限序数的共尾度都是正则基数。 -/
-theorem isRegularCardinal
+theoremₛ isRegularCardinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {α κ : ℳ.Domain} (hκ : ℳ.IsCofinality 𝕀 κ α) :

@@ -33,7 +33,7 @@ noncomputable def body (coordinate : RelationCoordinate) : Formula ℒ [] [setSo
 noncomputable def coordinateGraph (coordinate : RelationCoordinate) : Formula ℒ [] [setSort, setSort] :=
   PureFunctionDefinitions.comprehension (body coordinate)
 
-theorem coordinate_correct (coordinate : RelationCoordinate) (output relation : Carrier ℳ) :
+theoremₛ coordinate_correct (coordinate : RelationCoordinate) (output relation : Carrier ℳ) :
     (coordinateGraph coordinate).satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
       ∀ element, membership ℳ element output ↔ Member ℳ coordinate relation element := by
   rw [coordinateGraph, PureFunctionDefinitions.comprehension_correct]
@@ -45,7 +45,7 @@ noncomputable def coordinateSchema (coordinate : RelationCoordinate) : Project.U
     cases coordinate <;> simp -implicitDefEqProofs [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed]] .existsE <| match coordinate with
     | .domain => Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound 2)
     | .range => Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 2)
-theorem schema_correct (hℳ : Theory.Models ℳ theory) (coordinate : RelationCoordinate)
+theoremₛ schema_correct (hℳ : Theory.Models ℳ theory) (coordinate)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
     (coordinateSchema coordinate).denote env element ↔
       Member ℳ coordinate (env.bound 0) element := by
@@ -56,7 +56,7 @@ theorem schema_correct (hℳ : Theory.Models ℳ theory) (coordinate : RelationC
       Project.Term.eval_bound_zero_push, Project.Term.eval_bound_one_push, Project.Term.eval_bound_two_push] <;> rfl
 
 /-- 每个合法有序对的两坐标均属于关系的双重并集。 -/
-theorem code_mem_double_union (relation union doubleUnion pair left right : Carrier ℳ)
+theoremₛ code_mem_double_union (relation union doubleUnion pair left right : Carrier ℳ)
     (hUnion : ∀ element, membership ℳ element union ↔
       ∃ member, membership ℳ member relation ∧ membership ℳ element member)
     (hDoubleUnion : ∀ element, membership ℳ element doubleUnion ↔
@@ -69,7 +69,7 @@ theorem code_mem_double_union (relation union doubleUnion pair left right : Carr
     exact (hDoubleUnion element).mpr ⟨member, (hUnion member).mpr ⟨pair, hPair, hMember⟩, hElement⟩
   exact ⟨hCoordinate left (Or.inl rfl), hCoordinate right (Or.inr rfl)⟩
 
-theorem member_mem_double_union (coordinate : RelationCoordinate) (relation union doubleUnion element : Carrier ℳ)
+theoremₛ member_mem_double_union (coordinate : RelationCoordinate) (relation union doubleUnion element : Carrier ℳ)
     (hUnion : ∀ value, membership ℳ value union ↔
       ∃ member, membership ℳ member relation ∧ membership ℳ value member)
     (hDoubleUnion : ∀ value, membership ℳ value doubleUnion ↔
@@ -84,7 +84,7 @@ theorem member_mem_double_union (coordinate : RelationCoordinate) (relation unio
     exact (code_mem_double_union relation union doubleUnion pair other element hUnion hDoubleUnion hPair hCode).2
 
 /-- 分离得到的坐标集不依赖所选双重并集见证。 -/
-theorem exists_coordinate (hℳ : Theory.Models ℳ theory) (coordinate : RelationCoordinate) (relation : Carrier ℳ) :
+theoremₛ exists_coordinate (hℳ coordinate relation) :
     ∃ output, (coordinateGraph coordinate).satisfies (templateEnv (.cons output (.cons relation .nil))) := by
   obtain ⟨union, hUnion⟩ := PureModel.union hℳ relation
   obtain ⟨doubleUnion, hDoubleUnion⟩ := PureModel.union hℳ union
@@ -110,19 +110,19 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
   | .domain => coordinateGraph .domain
   | .range => coordinateGraph .range
 
-theorem domain_correct (output relation : Carrier ℳ) :
+theoremₛ domain_correct (output relation) :
     (graph .domain).satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
       ∀ input, membership ℳ input output ↔ ∃ value, PureKuratowski.PairMember ℳ input value relation := by
   balance [coordinate_correct]
 
-theorem range_correct (output relation : Carrier ℳ) :
+theoremₛ range_correct (output relation) :
     (graph .range).satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
       ∀ value, membership ℳ value output ↔ ∃ input, PureKuratowski.PairMember ℳ input value relation := by
   balance [coordinate_correct]
 
 /-- 原签名的定义域和值域均有任意输入的唯一纯图输出。 -/
-theorem functional (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ functional (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by

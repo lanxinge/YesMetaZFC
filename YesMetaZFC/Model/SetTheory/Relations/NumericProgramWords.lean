@@ -8,13 +8,13 @@ variable {M : Structure.{u}}
 
 /-- 一个程序的全部节点共用同一批实际禁止词。通过检验时，载体及边由同一全长表分离，
     根行按这两个实际集合的原语义解释。 -/
-theorem nr_program_words_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ nr_program_words_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k L one dt rt : M.Domain} {X Y : Nat → M.Domain}
+    {ω A E S k L one dt rt} {X Y}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (hd : 1 ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (hd : 1 ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (dtw : M.mem dt ω) (rtw : M.mem rt ω)

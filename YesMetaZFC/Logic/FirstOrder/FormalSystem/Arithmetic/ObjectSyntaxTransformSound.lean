@@ -27,16 +27,16 @@ private noncomputable def Meaning (code : Nat) : Prop :=
   | 3 => formulaMeaning (field code 0) (field code 1) (field code 2) (field code 3) (field code 4)
   | _ => False
 
-private theorem bvar_sound (mode depth parameter index output : Nat)
+private theoremₛ bvar_sound (mode depth parameter index output : Nat)
     (h : SyntaxTransform.boundValue mode depth parameter index = some output) :
     termMeaning mode depth parameter (nodeValue 0 [nodeValue index []]) output :=
   ⟨.node 0 [.node index []] , by simp, h⟩
-private theorem fvar_sound (mode depth parameter index output : Nat)
+private theoremₛ fvar_sound (mode depth parameter index output)
     (h : SyntaxTransform.freeValue mode depth parameter index = some output) :
     termMeaning mode depth parameter (nodeValue 1 [nodeValue index []]) output :=
   ⟨.node 1 [.node index []] , by simp, h⟩
 
-private theorem application_sound (kind mode depth parameter symbol input output : Nat)
+private theoremₛ application_sound (kind mode depth parameter symbol input output : Nat)
     (hKind : kind = 1 ∨ kind = 3) (h : argumentsMeaning mode depth parameter input output) :
     Meaning (nodeValue kind [mode, depth, parameter,
       ProofCode.godel_pair_value 2 (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) input) + 1) + 1,
@@ -48,7 +48,7 @@ private theorem application_sound (kind mode depth parameter symbol input output
   · simp [SyntaxTransform.term, h]
   · exact read_m h rfl
 
-private theorem cons_sound (mode depth parameter first rest firstOut restOut : Nat)
+private theoremₛ cons_sound (mode depth parameter first rest firstOut restOut : Nat)
     (hFirst : termMeaning mode depth parameter first firstOut)
     (hRest : argumentsMeaning mode depth parameter rest restOut) :
     argumentsMeaning mode depth parameter
@@ -58,7 +58,7 @@ private theorem cons_sound (mode depth parameter first rest firstOut restOut : N
   obtain ⟨restTrees, rfl, hRest⟩ := hRest
   exact ⟨firstTree :: restTrees, by simp [listValue] , by simp [SyntaxTransform.arguments, hFirst, hRest]⟩
 
-private theorem binary_sound (tag mode depth parameter left right leftOut rightOut : Nat)
+private theoremₛ binary_sound (tag mode depth parameter left right leftOut rightOut : Nat)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
     (hLeft : formulaMeaning mode depth parameter left leftOut)
     (hRight : formulaMeaning mode depth parameter right rightOut) :
@@ -70,7 +70,7 @@ private theorem binary_sound (tag mode depth parameter left right leftOut rightO
   all_goals
     balance [read_m, Eq.refl]
 
-private theorem unary_sound (tag : Nat) (binder : Bool) (mode depth parameter input output : Nat)
+private theoremₛ unary_sound (tag) (binder : Bool) (mode depth parameter input output)
     (hTag : (tag = 4 ∧ binder = false) ∨ (tag = 9 ∧ binder = true) ∨ (tag = 10 ∧ binder = true))
     (h : formulaMeaning mode (if binder then depth + 1 else depth) parameter input output) :
     formulaMeaning mode depth parameter (nodeValue tag [input]) (nodeValue tag [output]) := by
@@ -80,7 +80,7 @@ private theorem unary_sound (tag : Nat) (binder : Bool) (mode depth parameter in
   all_goals exact read_m h rfl
 
 set_option maxHeartbeats 1000000 in
-private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (_hBound : ∀ i, values i ≤ rule.head.eval values)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Meaning (premise.eval values)) :
@@ -132,7 +132,7 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · exact unary_sound 10 true _ _ _ _ _ (Or.inr (Or.inr ⟨rfl, rfl⟩)) hPremises
 
 /-- 对任意自然数成立，而非仅限预先知道良构的输入。 -/
-theorem checked_sound (mode depth parameter input output : Nat)
+theoremₛ checked_sound (mode depth parameter input output)
     (h : checked mode depth parameter input output = true) :
     ∃ tree, treeValue tree = input ∧ SyntaxTransform.formula mode depth parameter tree = some output := by
   have h := check_sound rules rank descending Meaning rule_sound _ h

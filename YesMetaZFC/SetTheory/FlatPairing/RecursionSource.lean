@@ -13,7 +13,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
-theorem rt_fp_domain_l (A F : (N).Domain) :
+theoremₛ rt_fp_domain_l (A F : (N).Domain) :
     (N).IsDomainOf J A F ↔ M.IsDomainOf K A.val F.val := by
   have entry := rt_fp_entry_l I hZF hω hW hωY
   have trans := v_transitive_l I hW
@@ -34,7 +34,7 @@ theorem rt_fp_domain_l (A F : (N).Domain) :
     · rintro ⟨y, hxy⟩
       exact (h x.val).mpr ⟨y.val, (entry x y F).mp hxy⟩
 
-theorem rt_fp_restriction_l (P F A : (N).Domain) :
+theoremₛ rt_fp_restriction_l (P F A : (N).Domain) :
     (N).IsRestrictionOf J P F A ↔ M.IsRestrictionOf K P.val F.val A.val := by
   have entry := rt_fp_entry_l I hZF hω hW hωY
   constructor

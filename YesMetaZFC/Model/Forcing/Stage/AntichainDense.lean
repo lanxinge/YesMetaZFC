@@ -12,15 +12,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC) {B R z : M.Domain}
 local_alias "hZF" => ZFC.models_zf_l hZFC
 include hZFC
 
-theorem antichain_dense_l (O : Cond_order_d M B R z) {p D : M.Domain} (hp : M.mem p B)
+theoremₛ antichain_dense_l (O : Cond_order_d M B R z) {p D} (hp : M.mem p B)
     (dense : Dense_d M B R z (fun q => M.mem q D) p) : ∃ A,
       Antichain_d M B R z A ∧ (∀ a, M.mem a A → M.mem a D ∧ Below_d M B R z a p) ∧
       ∀ q, Below_d M B R z q p → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => p⟩
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ D
-  have member a : M.mem a E ↔ M.mem a D ∧ Below_d M B R z a p :=
-    (members a).trans (and_congr_right fun _ => readₛ below_sat_l M hZFC.1 ..)
+  obtainₛ E, member := ⟪a ∈ D | Below_d(B, R, z, a, p)⟫
   obtain_dep ⟨A,sub,antichain,maximal⟩ := antichain_subset_l hZFC O E
   refine ⟨A,antichain,fun a ha => (member a).mp (sub a ha),fun q hq => ?_⟩
   obtain_dep ⟨r,hr,rd⟩ := dense q hq

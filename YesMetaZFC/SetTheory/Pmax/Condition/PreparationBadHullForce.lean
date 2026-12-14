@@ -12,14 +12,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 noncomputable def co_bad_proj_m : Formula 1 5 :=
   co_bad_projection_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
 
-@[simp] theorem co_bad_proj_closed_l : co_bad_proj_m.FreeClosed := by
+@[simp] theoremₛ co_bad_proj_closed_l : co_bad_proj_m.FreeClosed := by
   balance [co_bad_projection_m_freeClosed, Eq.refl]
 
 noncomputable def co_bad_proj_env_l {N : Structure.{u}} (c H D f T : N.Domain) : Env N 5 :=
   ⟨Fin.cases c (Fin.cases H (Fin.cases D (Fin.cases f (fun _ => T)))),fun _ => c⟩
 
-private theorem co_force_below_l {B R p : M.Domain} (O : Cond_order_d M B R B)
-    {G : M.Domain → Prop} (g : Generic_d M B R B G) (pg : G p) {n}
+private theoremₛ co_force_below_l {B R p} (O : Cond_order_d M B R B)
+    {G} (g : Generic_d M B R B G) (pg : G p) {n}
     (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env M n)
     (ξ : Env (extension_l M Z B R B G) n)
     (val : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i))
@@ -33,8 +33,8 @@ private theorem co_force_below_l {B R p : M.Domain} (O : Cond_order_d M B R B)
     q r (g.proper q qg).1 ⟨hr.1,hr.2,rq⟩ qf⟩
 
 /-- 从中段的实际求值给出同一加强条件上的投影力迫和平稳性力迫。 -/
-private theorem co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G) (pg : G p)
+private theoremₛ co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
+    (O) {G : M.Domain → Prop} (g pg)
     {k H D f T : (extension_l M Z B R B G).Domain}
     (ck : Qval_d M B R B G c k) (vH : Qval_d M B R B G μ H) (vD : Qval_d M B R B G s D)
     (vf : Qval_d M B R B G ν f) (vT : Qval_d M B R B G σ T)
@@ -86,7 +86,7 @@ end
 noncomputable def co_bad_row_body_m : Formula 1 3 :=
   co_bad_row_m (.bound 0) (.bound 1) (.bound 2)
 
-@[simp] theorem co_bad_row_closed_l : co_bad_row_body_m.FreeClosed :=
+@[simp] theoremₛ co_bad_row_closed_l : co_bad_row_body_m.FreeClosed :=
   co_bad_row_m_freeClosed _ _ _ rfl rfl rfl
 
 noncomputable def co_bad_row_env_l {N : Structure.{u}} (w k X : N.Domain) : Env N 3 :=
@@ -122,9 +122,9 @@ set_predicate Co_bad_proj_ground_d / co_bad_proj_ground_m (κ V Vγ B R C S b w 
 end
 
 /-- 在接受 p 的真实中段泛型中，从首段的力迫反例制造地面名称和条件。 -/
-private theorem co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A p : M.Domain}
+private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A p}
     (data : Co_bad_proj_input_d I ω κ δ θ γ V Vγ B R C S b w k A p)
-    {G : M.Domain → Prop} (g : Generic_d M C S C G) (pg : G p) :
+    {G} (g : Generic_d M C S C G) (pg) :
     Co_bad_proj_ground_d κ V Vγ B R C S b w k A p := by
   obtain_dep ⟨hw,hκ,κδ,δθ,θγ,rθ,sθ,rγ,sγ,vθ,vγ,early,middle,empty,cw,ck,nA,pB,bad⟩ := data
   let O := (lcoll_on_order_l Z early).1
@@ -181,7 +181,7 @@ private theorem co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A
       ρs ρs' (fun _ => rfl) r).mp stat
 
 /-- 有限参数反射消去中段泛型前提，从原首段力迫反例直接恢复地面投影。 -/
-theorem co_lcoll_bad_proj_ground_l {ω κ δ θ γ V Vγ B R C S b w k A p : M.Domain}
+theoremₛ co_lcoll_bad_proj_ground_l {ω κ δ θ γ V Vγ B R C S b w k A p}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (κδ : M.mem κ δ)
     (δθ : M.mem δ θ) (θγ : M.mem θ γ)
     (rθ : M.IsRegularCardinal I θ) (sθ : M.IsStrongLimitCardinal I θ)

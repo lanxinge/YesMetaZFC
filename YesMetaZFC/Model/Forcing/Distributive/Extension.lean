@@ -15,7 +15,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem distributive_countable_reflect_l {ω b X} (hω : M.IsOmega ω)
+theoremₛ distributive_countable_reflect_l {ω b X} (hω : M.IsOmega ω)
     (hD : Distributive_d (M := M) B R z ω) (hb : U b)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
@@ -24,11 +24,7 @@ theorem distributive_countable_reflect_l {ω b X} (hω : M.IsOmega ω)
   obtain_dep ⟨A, _, hA, ha⟩ := no_new_countable_l O hZF hU hω hD hb e hv he (fun _ h => h) hc
   exact hi ha ▸ hA
 
-theorem distributive_omega_one_l {ω b κ} (hω : M.IsOmega ω)
-    (hD : Distributive_d (M := M) B R z ω) (hb : U b)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) (hκ : M.IsHartogsNumber I κ ω) :
+theoremₛ distributive_omega_one_l {ω b κ} (hω hD hb e hi he hv) (hκ : M.IsHartogsNumber I κ ω) :
     (E).IsHartogsNumber J (e κ) (e ω) := by
   have hE := preserves_zf_l O hZF hU
   refine_balance [ZF.hartogs_bound_l, image_ordinal_l, hZF.1, internal_foundation_l, hκ.1]
@@ -40,8 +36,7 @@ theorem distributive_omega_one_l {ω b κ} (hω : M.IsOmega ω)
       (distributive_countable_reflect_l O hZF hU hω hD hb e hi he hv hc)
 
 /-- ZF、原实数、旧值序列、可数子集及 ω₁ 保持的一次装配。 -/
-theorem distributive_extension_l {ω b} (hω : M.IsOmega ω)
-    (hD : Distributive_d (M := M) B R z ω) (hb : U b) :
+theoremₛ distributive_extension_l .. (hω hD hb) :
     (E).Models ZF ∧ ∃ e : M.Domain → (E).Domain,
       (∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧ Function.Injective e ∧ (E).IsOmega (e ω) ∧

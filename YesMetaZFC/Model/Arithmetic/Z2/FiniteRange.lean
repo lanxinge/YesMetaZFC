@@ -10,7 +10,7 @@ open Logic FirstOrder Logic.Arithmetic.Z2
 set_option autoImplicit false
 universe u
 
-theorem bound_m {ℳ : Structure.{0, 0, 0, u} signature_m} (hZ₂ : Theory.Models ℳ theory_m)
+theoremₛ bound_m {ℳ : Structure.{0, 0, 0, u} signature_m} (hZ₂ : Theory.Models ℳ theory_m)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: .num :: Δ))
     (η : Env ℳ [] Δ) (N : num_l ℳ)
     (hφ : ∀ i, lt_l i N → ∃ a, φ.satisfies ((η.pushFree i).pushFree a) ∧

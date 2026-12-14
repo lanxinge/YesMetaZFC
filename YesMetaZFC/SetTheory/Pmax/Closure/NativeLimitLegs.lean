@@ -7,10 +7,10 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 共同腿的每条边来自同一实际逐列腿表。成员满性反映有序对、列码和原箭头的见证。 -/
-theorem cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {α C D : W.Domain} (h : Cl_limit_legs_d k α C D) :
+    {α C D} (h : Cl_limit_legs_d k α C D) :
     Cl_limit_legs_d K (e α) (e C) (e D) := by
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
   have pull {F : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e F)) :=
@@ -40,10 +40,10 @@ theorem cl_limit_legs_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain 
     exact ⟨e x,e y,image_kpair_l e full tag⟩
 
 /-- 共同入腿的值域并由两次实际值域和一次并集形成。 -/
-theorem cl_limit_leg_range_l (k : W.Models KP) {D : W.Domain} :
+theoremₛ cl_limit_leg_range_l (k) {D} :
     ∃ V, ∀ y, W.mem y V ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j := by
   obtain ⟨B,hB⟩ := rd_fun_exists_l k .range D D D
-  obtain ⟨U,hU⟩ := KP.exists_union k B
+  obtainₛ U, hU := ⟪⋃B⟫
   obtain ⟨V,hV⟩ := rd_fun_exists_l k .range U U U
   refine ⟨V,fun y => ⟨?_,?_⟩⟩
   · intro yV

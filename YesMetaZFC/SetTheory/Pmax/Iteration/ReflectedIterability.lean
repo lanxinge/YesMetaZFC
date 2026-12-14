@@ -22,11 +22,11 @@ noncomputable def il_root_ideal_m {n} (N R ω κ J : Term n) : Formula 1 n :=
     (il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)) N R
     (Fin.cases ω (Fin.cases κ (fun _ => J)))
 
-private theorem il_native_ideal_closed_l :
+private theoremₛ il_native_ideal_closed_l :
     (il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)).FreeClosed :=
   il_native_ideal_m_freeClosed _ _ _ rfl rfl rfl
 
-@[simp] theorem il_root_ideal_m_freeClosed {n} (N R ω κ J : Term n)
+@[simp] theoremₛ il_root_ideal_m_freeClosed {n} (N R ω κ J : Term n)
     (hN : N.freeSupport = []) (hR : R.freeSupport = []) (hw : ω.freeSupport = [])
     (hk : κ.freeSupport = []) (hj : J.freeSupport = []) : (il_root_ideal_m N R ω κ J).FreeClosed :=
   rr_truth_closed_l _ il_native_ideal_closed_l N R _ hN hR (Fin.cases hw (Fin.cases hk (fun _ => hj)))
@@ -35,7 +35,7 @@ variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-theorem il_root_ideal_sat_l {n} (ρ : Env M n) (N R ω κ J : Term n) :
+theoremₛ il_root_ideal_sat_l .. (ρ : Env M n) (N R ω κ J) :
     Formula.satisfies ρ (il_root_ideal_m N R ω κ J) ↔
       Rr_truth_d I (N.eval ρ) (R.eval ρ) (il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2))
         (Fin.cases (ω.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => J.eval ρ))) := by
@@ -54,7 +54,7 @@ set_predicate Il_uniform_mem_d / il_uniform_mem_m (ω N R κ) in M using I, Z.1 
     ∃ B ∈ N, ∃ C ∈ N, fn0_sat_l(A,C,B) ∧ ∀ x y, rd_entry0_sat_l(x,y,B) →
       sbin_sat_l(N,R,E,F,n,r,i,j,f,x,y)⟫
 
-theorem il_uniform_mem_iff_l {ω N R c κ : M.Domain} (src : Smem_d I c N R) (tr : M.TransitiveSet N)
+theoremₛ il_uniform_mem_iff_l {ω N R c κ} (src : Smem_d I c N R) (tr : M.TransitiveSet N)
     (kN : M.mem κ N) : Il_uniform_mem_d Z ω N R κ ↔ Sc_uniform_d I ω N R κ := by
   rw [sc_uniform_mem_l I Z.1 tr src kN]
   constructor
@@ -79,8 +79,7 @@ set_predicate Il_iter_descent_d / il_iter_descent_m (ω κ J N c α T Q G H z i 
     rd_entry0_sat_l(z,c,Q) ∧ Il_input_successors_d(ω,α,Q,G,z,κ,J,H) ∧ Il_input_limits_d(α,Q,G) ∧
     i ∈ N ∧ rd_entry0_sat_l(i,b,Q) ∧ Smdl_d(b,B,S) ∧ Il_descent0_d(ω,B,S,a,f)⟫
 
-theorem il_ideal_native_read_l {ω N R c κ J : M.Domain} (src : Smem_d I c N R)
-    (tr : M.TransitiveSet N) (wN : M.mem ω N) (kN : M.mem κ N) (jN : M.mem J N) :
+theoremₛ il_ideal_native_read_l {ω N R c κ J} (src tr) (wN : M.mem ω N) (kN) (jN : M.mem J N) :
     Rr_truth_d I N R (il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2))
       (Fin.cases ω (Fin.cases κ (fun _ => J))) ↔
       Il_native_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨ω,wN⟩ ⟨κ,kN⟩ ⟨J,jN⟩ := by
@@ -108,9 +107,9 @@ local_alias "I" => kp_pair_l K
 
 /-- 外部失败产生背景中的实际下降函数。大根及其逐式局部理论与坏历史一起反射到
     可数初等子模型，继承母背景的良基性后由同一反证排除。 -/
-theorem il_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
+theoremₛ il_history_wf_l {ω N c R α T Q G H z i b B S}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (src : Smem_d I c N R) (trN : M.TransitiveSet N)
-    (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d) {wN : M.mem ω N}
+    (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d) {wN}
     (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
     (κ J : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (oκ : (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal κ)
@@ -199,21 +198,12 @@ theorem il_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
 
 /-- 原大根包含母背景的全部可数序数即足够。末行的下降列若存在，
     会在母背景中选出可数个代表阶段，并被拉回到其中一个较早行。 -/
-theorem il_history_omega1_wf_l {ω N c R α T Q G H z Ω b B S : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (src : Smem_d I c N R) (trN : M.TransitiveSet N)
-    (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d) {wN : M.mem ω N}
-    (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
-    (κ J : (smdl_structure_l I (R := R) src.1.2.1).Domain)
-    (oκ : (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal κ)
-    (ideal : Id_ideal_d κ J) (points : Id_nonprincipal_d κ J)
-    (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨ω,wN⟩ κ J)
-    (uN : Sc_uniform_d I ω N R κ.val) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ k j, M.mem j α → M.mem k j → Rd_entry_d k j T) (hz : ∀ x, ¬ M.mem x z)
-    (zc : Rd_entry_d z c Q) (steps : Il_input_successors_d Z ω α Q G z κ.val J.val H)
-    (limits : Il_input_limits_d Z α Q G) (hfΩ : M.IsHartogsNumber I Ω ω)
-    (inside : M.MemberSubset Ω N) (db : Rd_entry_d Ω b Q) (dst : Smdl_d I b B S) :
+theoremₛ il_history_omega1_wf_l {ω N c R α T Q G H z Ω b B S}
+    (wf hw src trN theory) {wN}
+    (wω κ J oκ ideal points prec uN diag linear hz zc steps limits) (hfΩ : M.IsHartogsNumber I Ω ω)
+    (inside : M.MemberSubset Ω N) (db : Rd_entry_d Ω b Q) (dst) :
     WellFounded (smdl_structure_l I (R := S) dst.2.1).mem := by
-  obtain_dep ⟨f,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hfΩ.2 ω (hw.isOrdinal K)).mpr ⟨f,id.1⟩
   have cof := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw, f, id.1⟩ hfΩ
   exact il_limit_diagram_wf_l CM wf hw cof wΩ diag linear limits db dst

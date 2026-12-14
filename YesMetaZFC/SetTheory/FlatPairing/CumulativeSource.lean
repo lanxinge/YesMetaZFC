@@ -20,7 +20,7 @@ local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
 /-- 相对历史由实际图拥有；比较不要求源内拥有重编码后的辅助图。 -/
-theorem rt_fp_v_up_l
+theoremₛ rt_fp_v_up_l
     (α A : (N).Domain) (h : V_d J α A) : V_d Q α.val A.val := by
   have trans := v_transitive_l I hW
   have entry := rt_fp_entry_l I hZF hω hW hωY
@@ -60,8 +60,8 @@ theorem rt_fp_v_up_l
   exact eq ▸ hv
 
 /-- 平坦历史以 max(ω, α) 为界，故属于任何包含 ω、α 的秩层。 -/
-theorem rt_fp_v_down_l
-    (α A : (N).Domain) (h : V_d Q α.val A.val) : V_d J α A := by
+theoremₛ rt_fp_v_down_l
+    (α A) (h : V_d Q α.val A.val) : V_d J α A := by
   have trans := v_transitive_l I hW
   have entry := rt_fp_entry_l I hZF hω hW hωY
   have ho := v_ordinal_l Q h
@@ -103,8 +103,8 @@ theorem rt_fp_v_down_l
   let P' : (N).Domain := ⟨P, v_subset_mem_l I hW hXY hPX⟩
   exact ⟨P', by balance [Iff.mpr, rt_fp_restriction_l] , step P' U hP⟩
 
-theorem rt_fp_v_l
-    (α A : (N).Domain) : V_d J α A ↔ V_d Q α.val A.val :=
+theoremₛ rt_fp_v_l
+    (α A) : V_d J α A ↔ V_d Q α.val A.val :=
   ⟨rt_fp_v_up_l I hZF hω hW hωY α A, rt_fp_v_down_l I hZF hω hW hωY α A⟩
 
 end YesMetaZFC.SetTheory.Internal

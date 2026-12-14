@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness
 
 /-! # 集合函数图的逐项坐标分解
 
@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem function_coords_l (hZF : M.Models ZF) {X C Y Z F}
+theoremₛ function_coords_l (hZF : M.Models ZF) {X C Y Z F}
     (hF : M.IsSetFunctionFromTo I F X C)
     (hC : ∀ c, M.mem c C → ∃ y z, M.mem y Y ∧ M.mem z Z ∧ I.Codes c y z) :
     ∃ G H, M.IsSetFunctionFromTo I G X Y ∧ M.IsSetFunctionFromTo I H X Z ∧
@@ -27,26 +27,28 @@ theorem function_coords_l (hZF : M.Models ZF) {X C Y Z F}
       cases k <;> simp only [ψ, schema_eval, Bool.false_eq_true, ↓reduceIte,
         Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
         I.realizes, Formula.satisfies_extensionalEq_iff_eq hZF.1] <;> rfl
-    obtain_dep ⟨G, hG, hg⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := X)
-      (target := if k then Z else Y) (by
-        intro i hi
-        obtain_dep ⟨c, hc, hic⟩ := hF.2.2 i hi
-        obtain_dep ⟨y, z, _, _, hcy⟩ := hC c hc
-        exact ⟨if k then z else y, (hψ i _).mpr ⟨c, y, z, hic, hcy, rfl⟩⟩) (by
-        intro i _ a b ha hb
-        obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := (hψ i a).mp ha
-        obtain_dep ⟨c', y', z', hic', hc', rfl⟩ := (hψ i b).mp hb
-        have he := hF.1.2 i c c' hic hic'
-        subst c'
-        obtain ⟨rfl, rfl⟩ := I.injective hc hc'
-        rfl) (by
-        intro i v _ hv
-        obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := (hψ i v).mp hv
-        obtain_dep ⟨y', z', hy, hz, hc'⟩ := hC c (hF.output_mem_of_pairMember hic)
-        obtain ⟨rfl, rfl⟩ := I.injective hc hc'
-        cases k <;> assumption)
+    obtainₛ G, hG, hg := ⟪i ∈ X ↦ v ∈ (if k then Z else Y) | hψ(i, v)⟫ using I
+    case total =>
+      intro i hi
+      obtain_dep ⟨c, hc, hic⟩ := hF.2.2 i hi
+      obtain_dep ⟨y, z, _, _, hcy⟩ := hC c hc
+      exact ⟨if k then z else y, ⟨c, y, z, hic, hcy, rfl⟩⟩
+    case unique =>
+      intro i _ a b ha hb
+      obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := ha
+      obtain_dep ⟨c', y', z', hic', hc', rfl⟩ := hb
+      have he := hF.1.2 i c c' hic hic'
+      subst c'
+      obtain ⟨rfl, rfl⟩ := I.injective hc hc'
+      rfl
+    case bound =>
+      intro i v _ hv
+      obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := hv
+      obtain_dep ⟨y', z', hy, hz, hc'⟩ := hC c (hF.output_mem_of_pairMember hic)
+      obtain ⟨rfl, rfl⟩ := I.injective hc hc'
+      cases k <;> assumption
     exact ⟨G, hG, fun i c y z hic hc => (hg i _).mpr
-      ⟨hF.input_mem_of_pairMember hic, (hψ i _).mpr ⟨c, y, z, hic, hc, rfl⟩⟩⟩
+      ⟨hF.input_mem_of_pairMember hic, ⟨c, y, z, hic, hc, rfl⟩⟩⟩
   obtain_dep ⟨G, hG, hg⟩ := project false
   obtain_dep ⟨H, hH, hh⟩ := project true
   exact ⟨G, H, hG, hH, fun i c y z hic hc => ⟨hg i c y z hic hc, hh i c y z hic hc⟩⟩

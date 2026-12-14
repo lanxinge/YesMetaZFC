@@ -18,7 +18,7 @@ open SetTheory SetTheory.Definitional.Project SmallGraph
 universe u v w
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
-theorem check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hU : Generic_d M B R z U) {b} (hb : U b) :
     ∃ e : M.Domain → (extension_l M hZF B R z U).Domain,
       (∀ a t, Check_d M b a t → Qval_d M B R z U t (e a)) ∧
@@ -57,22 +57,22 @@ variable {N : SetTheory.Structure.{w}} (e : M.Domain → N.Domain)
 include he
 
 include hi in
-theorem image_member_l {a b} : N.mem (e a) (e b) ↔ M.mem a b :=
+theoremₛ image_member_l {a b} : N.mem (e a) (e b) ↔ M.mem a b :=
   ⟨fun h => (he b (e a)).mp h |>.elim fun _ hc => hi hc.2 ▸ hc.1,
     fun h => (he b (e a)).mpr ⟨a, h, rfl⟩⟩
 
-theorem full_forall_mem_l {a : M.Domain} {P : N.Domain → Prop} :
+theoremₛ full_forall_mem_l {a : M.Domain} {P : N.Domain → Prop} :
     (∀ y, N.mem y (e a) → P y) ↔ ∀ x, M.mem x a → P (e x) :=
   ⟨fun h x hx => h (e x) ((he a (e x)).mpr ⟨x, hx, rfl⟩),
     fun h y hy => (he a y).mp hy |>.elim fun x hx => hx.2 ▸ h x hx.1⟩
 
-theorem full_exists_mem_l {a : M.Domain} {P : N.Domain → Prop} :
+theoremₛ full_exists_mem_l {a : M.Domain} {P : N.Domain → Prop} :
     (∃ y, N.mem y (e a) ∧ P y) ↔ ∃ x, M.mem x a ∧ P (e x) :=
   ⟨fun ⟨y, hy, hp⟩ => (he a y).mp hy |>.elim fun x hx => ⟨x, hx.1, hx.2 ▸ hp⟩,
     fun ⟨x, hx, hp⟩ => ⟨e x, (he a (e x)).mpr ⟨x, hx, rfl⟩, hp⟩⟩
 
 omit he in
-theorem image_full_comp_l {F : SetTheory.Structure.{v}}
+theoremₛ image_full_comp_l {F : SetTheory.Structure.{v}}
     (e : M.Domain → N.Domain) (j : N.Domain → F.Domain)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (jf : ∀ b z, F.mem z (j b) ↔ ∃ y, N.mem y b ∧ j y = z)
@@ -87,11 +87,11 @@ theorem image_full_comp_l {F : SetTheory.Structure.{v}}
     exact (jf (e a) (j (e x))).mpr ⟨e x, (ef a (e x)).mpr ⟨x, hx, rfl⟩, rfl⟩
 
 include hi in
-theorem image_subset_iff_l {a b : M.Domain} : N.MemberSubset (e a) (e b) ↔ M.MemberSubset a b :=
+theoremₛ image_subset_iff_l {a b} : N.MemberSubset (e a) (e b) ↔ M.MemberSubset a b :=
   ⟨fun h x hx => (image_member_l e hi he).mp (h (e x) ((image_member_l e hi he).mpr hx)),
     fun h y hy => (he a y).mp hy |>.elim fun x hx => hx.2 ▸ (image_member_l e hi he).mpr (h x hx.1)⟩
 
-theorem image_pair_l {p a b} (hp : Pair_d M p a b) : Pair_d N (e p) (e a) (e b) := by
+theoremₛ image_pair_l {p a b} (hp : Pair_d M p a b) : Pair_d N (e p) (e a) (e b) := by
   intro y
   rw [he p y]
   constructor
@@ -101,7 +101,7 @@ theorem image_pair_l {p a b} (hp : Pair_d M p a b) : Pair_d N (e p) (e a) (e b) 
     · exact ⟨a, (hp a).mpr (Or.inl rfl), rfl⟩
     · exact ⟨b, (hp b).mpr (Or.inr rfl), rfl⟩
 
-theorem image_kpair_l {p a b} (hp : KPair_d M p a b) : KPair_d N (e p) (e a) (e b) := by
+theoremₛ image_kpair_l {p a b} (hp : KPair_d M p a b) : KPair_d N (e p) (e a) (e b) := by
   obtain_dep ⟨s, t, hs, ht, hp⟩ := hp
   refine ⟨e s, e t, ?_, image_pair_l e he ht, image_pair_l e he hp⟩
   intro y
@@ -111,7 +111,7 @@ theorem image_kpair_l {p a b} (hp : KPair_d M p a b) : KPair_d N (e p) (e a) (e 
 
 include hi in
 /-- 任意旧集合中的关系条目双向绝对；无需该集合的所有成员都是有序对。 -/
-theorem image_entry_iff_l (hP : ∀ a b, ∃ p, Pair_d M p a b) (hN : Extensional N)
+theoremₛ image_entry_iff_l (hP : ∀ a b, ∃ p, Pair_d M p a b) (hN : Extensional N)
     (a b F : M.Domain) : Entry_d M a b F ↔ Entry_d N (e a) (e b) (e F) := by
   constructor
   · rintro ⟨p, hp, hpF⟩
@@ -125,7 +125,7 @@ theorem image_entry_iff_l (hP : ∀ a b, ∃ p, Pair_d M p a b) (hN : Extensiona
     have hqp := hi (kpair_unique_l N hN (image_kpair_l e he hq) hv)
     exact ⟨q, hq, hqp.symm ▸ hpF⟩
 
-theorem image_entries_l {f} (hf : ∀ p, M.mem p f → ∃ a b, KPair_d M p a b) (x y : N.Domain) :
+theoremₛ image_entries_l {f} (hf : ∀ p, M.mem p f → ∃ a b, KPair_d M p a b) (x y : N.Domain) :
     Entry_d N x y (e f) ↔ ∃ a b, Entry_d M a b f ∧ e a = x ∧ e b = y := by
   constructor
   · rintro ⟨q, hq, hqf⟩
@@ -140,7 +140,7 @@ variable {hEM : Extensional M} {hPM : ∀ a b, ∃ p, Pair_d M p a b}
   {hEN : Extensional N} {hPN : ∀ a b, ∃ p, Pair_d N p a b}
 
 include hi in
-theorem image_product_l {P X Y}
+theoremₛ image_product_l {P X Y}
     (hP : M.IsCartesianProduct (kpair_interpretation_l M hEM hPM) P X Y) :
     N.IsCartesianProduct (kpair_interpretation_l N hEN hPN) (e P) (e X) (e Y) := by
   intro p
@@ -157,7 +157,7 @@ theorem image_product_l {P X Y}
       kpair_unique_l N hEN (image_kpair_l e he hq) hp⟩
 
 include hi in
-theorem image_function_l {f X Y}
+theoremₛ image_function_l {f X Y}
     (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hEM hPM) f X Y) :
     N.IsSetFunctionFromTo (kpair_interpretation_l N hEN hPN) (e f) (e X) (e Y) := by
   have hf' : ∀ p, M.mem p f → ∃ a b, KPair_d M p a b := hf.1.1
@@ -188,7 +188,7 @@ theorem image_function_l {f X Y}
       (image_entries_l e he hf' (e a) (e b)).mpr ⟨a, b, hab, rfl, rfl⟩⟩
 
 include hi in
-theorem image_injection_l {f X Y}
+theoremₛ image_injection_l {f X Y}
     (hf : M.IsSetInjectionFromTo (kpair_interpretation_l M hEM hPM) f X Y) :
     N.IsSetInjectionFromTo (kpair_interpretation_l N hEN hPN) (e f) (e X) (e Y) := by
   refine ⟨image_function_l e hi he hf.1, fun x y z hx hy => ?_⟩
@@ -199,7 +199,7 @@ theorem image_injection_l {f X Y}
   exact congrArg e (hf.2 a c b hab hcd)
 
 include hi hEN in
-theorem image_successor_l (hEM : Extensional M) {s a} (hs : M.SuccessorOf s a) :
+theoremₛ image_successor_l (hEM : Extensional M) {s a} (hs : M.SuccessorOf s a) :
     N.SuccessorOf (e s) (e a) := by
   intro y
   rw [he s y]
@@ -216,7 +216,7 @@ theorem image_successor_l (hEM : Extensional M) {s a} (hs : M.SuccessorOf s a) :
       exact ⟨a, hs.predecessor_mem, hy.symm⟩
 
 include hi in
-theorem image_ordinal_l (hEM : Extensional M)
+theoremₛ image_ordinal_l (hEM : Extensional M)
     (hF : ∀ X, (∃ x, N.mem x X) → ∃ x, N.mem x X ∧ ∀ y, N.mem y X → ¬ N.mem y x)
     {α} (hα : M.IsOrdinal α) : N.IsOrdinal (e α) := by
   have hl : N.MembershipLinearOrder (e α) := by
@@ -253,8 +253,7 @@ theorem image_ordinal_l (hEM : Extensional M)
 
 include hi hEN in
 /-- 规范嵌入保留内部 ω；目标中的差集与基础公理排除新的归纳真子集。 -/
-theorem image_omega_l (hZF : M.Models ZF)
-    (hF : ∀ X, (∃ x, N.mem x X) → ∃ x, N.mem x X ∧ ∀ y, N.mem y X → ¬ N.mem y x)
+theoremₛ image_omega_l (hZF hF)
     {ω} (hω : M.IsOmega ω)
     (hD : ∀ T, ∃ D, ∀ y, N.mem y D ↔ N.mem y (e ω) ∧ ¬ N.mem y T) : N.IsOmega (e ω) := by
   have hz a (ha : ∀ x, ¬ M.mem x a) : ∀ y, ¬ N.mem y (e a) := by
@@ -293,16 +292,16 @@ theorem image_omega_l (hZF : M.Models ZF)
 
 include hi in
 /-- 当目标模型满足 `KP` 时，成员满单射直接保持内部 `ω`。 -/
-theorem image_omega_kp_l (hZF : M.Models ZF) (hKP : N.Models KP)
-    {ω : M.Domain} (hω : M.IsOmega ω) : N.IsOmega (e ω) :=
+theoremₛ image_omega_kp_l (hZF) (hKP : N.Models KP)
+    .. (hω) : N.IsOmega (e ω) :=
   image_omega_l (hEN := hKP.1) e hi he hZF
     (fun _ hn => KP.mem_minimal_exists_d hKP hn) hω
     (fun T => KP.difference_exists_d hKP T (e ω))
 
 include hi in
 /-- 两侧满足 `KP` 时，成员满单射双向保持序数性。 -/
-theorem image_ordinal_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
-    {α : M.Domain} : M.IsOrdinal α ↔ N.IsOrdinal (e α) := by
+theoremₛ image_ordinal_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
+    {α} : M.IsOrdinal α ↔ N.IsOrdinal (e α) := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
   exact (KP.ord0_sat_l hM ρ .newest).symm.trans
     ((delta0_image_l e hi he (KP.ord0_delta_l .newest) ρ).trans
@@ -310,8 +309,8 @@ theorem image_ordinal_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
 
 include hi in
 /-- 两侧满足 `KP` 时，成员满单射双向保持非零极限序数。 -/
-theorem image_limit_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
-    {α : M.Domain} : M.IsLimitOrdinal α ↔ N.IsLimitOrdinal (e α) := by
+theoremₛ image_limit_kp_iff_l (hM) (hN : N.Models KP)
+    {α} : M.IsLimitOrdinal α ↔ N.IsLimitOrdinal (e α) := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
   exact (KP.limit0_sat_l hM ρ .newest).symm.trans
     ((delta0_image_l e hi he (KP.limit0_delta_l .newest) ρ).trans
@@ -333,7 +332,7 @@ noncomputable def Gval_d (M : Structure.{u}) (B R z : M.Domain) (U : M.Domain �
     (x : M.Domain) (a : Name_quot_l M B R z U) : Prop :=
   ∃ b t, U b ∧ Check_d M b x t ∧ Qval_d M B R z U t a
 
-theorem Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (generic : Generic_d M B R z U) {x a d}
     (ha : Gval_d M B R z U x a) (hd : Gval_d M B R z U x d) : a = d := by
   obtain_dep ⟨b,s,hb,hs,sa⟩ := ha
@@ -343,7 +342,7 @@ theorem Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     by
       balance [check_force_bases_l, (generic.proper b hb).1, (generic.proper c hc).1, (generic.proper p hp).1]⟩
 
-theorem gval_exists_l (hZF : M.Models ZF) (generic : Generic_d M B R z U) (x : M.Domain) :
+theoremₛ gval_exists_l (hZF generic) (x : M.Domain) :
     ∃ a, Gval_d M B R z U x a := by
   obtain_dep ⟨b,hb⟩ := generic.inhabited
   obtain_dep ⟨t,ht,nt,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
@@ -351,20 +350,18 @@ theorem gval_exists_l (hZF : M.Models ZF) (generic : Generic_d M B R z U) (x : M
   exact_pack ⟨a,b,t,hb,ht,ta⟩
 
 /-- 固定基条件的规范嵌入与基条件无关的关系完全一致。 -/
-theorem gval_check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ gval_check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (generic : Generic_d M B R z U) {b} (hb : U b)
     (j : M.Domain → (extension_l M hZF B R z U).Domain)
-    (checks : ∀ x t, Check_d M b x t → Qval_d M B R z U t (j x)) (x a) :
+    (checks : ∀ x t, Check_d M b x t → Qval_d M B R z U t (j x)) x a :
     Gval_d M B R z U x a ↔ j x = a := by
   obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
   have value : Gval_d M B R z U x (j x) := ⟨b,t,hb,ht,checks x t ht⟩
   exact ⟨fun ha => value.unique_l O hZF generic ha,fun eq => eq ▸ value⟩
 
 /-- 被同一泛型接受的另一个基条件给出相同规范嵌入。 -/
-theorem check_map_change_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    (generic : Generic_d M B R z U) {b c} (hb : U b) (hc : U c)
-    (j : M.Domain → (extension_l M hZF B R z U).Domain)
-    (checks : ∀ x t, Check_d M b x t → Qval_d M B R z U t (j x)) :
+theoremₛ check_map_change_l (O hZF generic) {b c} (hb) (hc : U c)
+    (j checks) :
     ∀ x t, Check_d M c x t → Qval_d M B R z U t (j x) := by
   intro x t check
   have name := check_name_l M (check_range_l M hZF) (generic.proper c hc).1 check
@@ -380,10 +377,10 @@ open SetTheory
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_pfn_l {hM : Extensional M} {pairM : ∀ a b, ∃ p, Pair_d M p a b}
-    {hN : Extensional N} {pairN : ∀ a b, ∃ p, Pair_d N p a b} (j : M.Domain → N.Domain)
+theoremₛ image_pfn_l {hM} {pairM}
+    {hN} {pairN} (j : M.Domain → N.Domain)
     (inj : Function.Injective j) (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
-    {X Y p : M.Domain} (h : Pfn_d (kpair_interpretation_l M hM pairM) X Y p) :
+    {X Y p} (h : Pfn_d (kpair_interpretation_l M hM pairM) X Y p) :
     Pfn_d (kpair_interpretation_l N hN pairN) (j X) (j Y) (j p) := by
   have entries := image_entries_l j full h.1.1
   refine ⟨⟨?_,?_⟩,?_⟩
@@ -417,8 +414,8 @@ noncomputable def Fn_read_d (k : N.Domain → M.Domain) (j : N.Domain → E.Doma
   ∀ i y, Entry_d M i y x ↔ ∃ a b, k a = i ∧ k b = y ∧ Entry_d E (j a) (j b) F
 
 /-- 两个已识别的地坐标上，完整图方程直接化为同一条边的双向对应。 -/
-theorem Fn_read_d.entry_l {k : N.Domain → M.Domain} (ki : Function.Injective k)
-    {j : N.Domain → E.Domain} {F : E.Domain} {x : M.Domain} (read : Fn_read_d k j F x)
+theoremₛ Fn_read_d.entry_l {k} (ki : Function.Injective k)
+    {j} {F} {x} (read : Fn_read_d k j F x)
     (a b : N.Domain) : Entry_d M (k a) (k b) x ↔ Entry_d E (j a) (j b) F := by
   constructor
   · intro ab
@@ -426,13 +423,13 @@ theorem Fn_read_d.entry_l {k : N.Domain → M.Domain} (ki : Function.Injective k
     exact ki ec ▸ ki ed ▸ cd
   · exact fun ab => (read (k a) (k b)).mpr ⟨a,b,rfl,rfl,ab⟩
 
-theorem Fn_read_d.unique_l (hM : M.Models KP) {k : N.Domain → M.Domain} {j : N.Domain → E.Domain}
+theoremₛ Fn_read_d.unique_l (hM : M.Models KP) {k : N.Domain → M.Domain} {j : N.Domain → E.Domain}
     {F : E.Domain} {x y : M.Domain} (hx : Fn_read_d k j F x) (hy : Fn_read_d k j F y)
     (rx : M.IsSetRelation (kp_pair_l hM) x) (ry : M.IsSetRelation (kp_pair_l hM) y) : x = y :=
   rx.eq_of_pairMember_iff hM.1 ry (fun a b => (hx a b).trans (hy a b).symm)
 
 /-- 成员满嵌入保留完整图读取；两侧地参数随同一个嵌入搬运。 -/
-theorem Fn_read_d.image_l {D : Structure} (pair : ∀ a b, ∃ p, Pair_d E p a b) (hD : Extensional D)
+theoremₛ Fn_read_d.image_l {D : Structure} (pair : ∀ a b, ∃ p, Pair_d E p a b) (hD : Extensional D)
     (e : E.Domain → D.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, D.mem y (e a) ↔ ∃ b, E.mem b a ∧ e b = y)
     {k : N.Domain → M.Domain} {j : N.Domain → E.Domain} {F : E.Domain} {x : M.Domain}
@@ -443,10 +440,10 @@ theorem Fn_read_d.image_l {D : Structure} (pair : ∀ a b, ∃ p, Pair_d E p a b
       image_entry_iff_l e ei ef pair hD (j c) (j d) F)
 
 /-- 背景图沿成员满包含搬运，原值及其名字保持不变。 -/
-theorem Fn_read_d.background_image_l {D : Structure} (e : M.Domain → D.Domain)
+theoremₛ Fn_read_d.background_image_l {D : Structure} (e : M.Domain → D.Domain)
     (full : ∀ a y, D.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {k : N.Domain → M.Domain} {j : N.Domain → E.Domain} {F : E.Domain} {x : M.Domain}
-    (read : Fn_read_d k j F x) (rel : ∀ v, M.mem v x → ∃ a b, KPair_d M v a b) :
+    (read) (rel : ∀ v, M.mem v x → ∃ a b, KPair_d M v a b) :
     Fn_read_d (e ∘ k) j F (e x) := by
   intro a b
   constructor
@@ -458,12 +455,12 @@ theorem Fn_read_d.background_image_l {D : Structure} (e : M.Domain → D.Domain)
     exact (image_entries_l e full rel _ _).mpr ⟨k a₀,k b₀,(read _ _).mpr ⟨a₀,b₀,rfl,rfl,old⟩,rfl,rfl⟩
 
 /-- 地参数覆盖函数源和目标时，同一背景图也唯一决定扩张中的函数。 -/
-theorem Fn_read_d.value_unique_l (hE : Extensional E)
-    {k : N.Domain → M.Domain} (ki : Function.Injective k) {j : N.Domain → E.Domain}
+theoremₛ Fn_read_d.value_unique_l (hE : Extensional E)
+    .. (ki) {j}
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {D A : N.Domain} {F G : E.Domain} {x : M.Domain}
+    {D A} {F G} {x}
     (f : Fn0_d (j D) (j A) F) (g : Fn0_d (j D) (j A) G)
-    (hx : Fn_read_d k j F x) (hy : Fn_read_d k j G x) : F = G := by
+    (hx) (hy : Fn_read_d k j G x) : F = G := by
   have forward {F G} (f : Fn0_d (j D) (j A) F)
       (hx : Fn_read_d k j F x) (hy : Fn_read_d k j G x) {a b} (ab : Entry_d E a b F) : Entry_d E a b G := by
     obtain ⟨c,_,rfl⟩ := (jf D a).mp (f.bound_l ab).1
@@ -476,15 +473,15 @@ theorem Fn_read_d.value_unique_l (hE : Extensional E)
   exact entry_ext_l E hE (graph f) (graph g) (fun a b => ⟨forward f hx hy,forward g hy hx⟩)
 
 /-- 完整图解释把目标函数的值域收紧到背景实数的同一地值域。 -/
-theorem Fn_read_d.range_l (hM : M.Models KP) (hE : E.Models KP)
-    {k : N.Domain → M.Domain} (ki : Function.Injective k)
+theoremₛ Fn_read_d.range_l (hM) (hE : E.Models KP)
+    .. (ki)
     (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
-    {j : N.Domain → E.Domain} (ji : Function.Injective j)
-    (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {D A B : N.Domain} {F : E.Domain} {x : M.Domain}
+    {j} (ji : Function.Injective j)
+    (jf)
+    {D A B} {F} {x}
     (fn : E.IsSetFunctionFromTo (kp_pair_l hE) F (j D) (j A))
     (fx : M.IsSetFunctionFromTo (kp_pair_l hM) x (k D) (k B))
-    (read : Fn_read_d k j F x) : E.IsSetFunctionFromTo (kp_pair_l hE) F (j D) (j B) := by
+    (read) : E.IsSetFunctionFromTo (kp_pair_l hE) F (j D) (j B) := by
   refine ⟨fn.1,fn.2.1,fun i hi => ?_⟩
   obtain ⟨a,_,rfl⟩ := (jf D i).mp hi
   obtain_dep ⟨y,hy,ay⟩ := fn.2.2 (j a) hi
@@ -492,12 +489,10 @@ theorem Fn_read_d.range_l (hM : M.Models KP) (hE : E.Models KP)
   have edge := (read (k a) (k b)).mpr ⟨a,b,rfl,rfl,ay⟩
   exact ⟨j b,(image_member_l j ji jf).mpr ((image_member_l k ki kf).mp (fx.output_mem_of_pairMember edge)),ay⟩
 
-theorem function_read_l (hM : M.Models KP) (hE : E.Models KP)
-    (k : N.Domain → M.Domain) (ki : Function.Injective k)
-    (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
-    (j : N.Domain → E.Domain) (ji : Function.Injective j)
-    (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {D : N.Domain} {X x : M.Domain} {Y F : E.Domain}
+theoremₛ function_read_l (hM hE)
+    (k : N.Domain → M.Domain) (ki kf)
+    (j : N.Domain → E.Domain) (ji jf)
+    {D} {X x} {Y F}
     (fx : M.IsSetFunctionFromTo (kp_pair_l hM) x (k D) X)
     (fF : E.IsSetFunctionFromTo (kp_pair_l hE) F (j D) Y)
     (rows : ∀ a, N.mem a D → ∃ b, Entry_d M (k a) (k b) x ∧ Entry_d E (j a) (j b) F) :
@@ -546,7 +541,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Des
 universe u v w
 variable {N : Structure.{u}} {M : Structure.{v}} {E : Structure.{w}}
 
-private theorem bc_succ_image_l (hN : Extensional N) (hM : Extensional M)
+private theoremₛ bc_succ_image_l (hN : Extensional N) (hM : Extensional M)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y) (v k : N.Domain) :
     N.SuccessorOf v k ↔ M.SuccessorOf (e v) (e k) := by
@@ -555,9 +550,7 @@ private theorem bc_succ_image_l (hN : Extensional N) (hM : Extensional M)
     ((delta0_image_l e ei ef (KP.succ0_delta_l ..) ρ).trans (KP.succ0_sat_l hM _ _ _))
 
 /-- 自然数及规范编号属于地模型；新编码图只在其自然数坐标上读取。 -/
-private theorem bc_entry_ground_l (hN : Extensional N) (hM : Extensional M)
-    (e : N.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y)
+private theoremₛ bc_entry_ground_l (hN hM e ei ef)
     (ω X F n y : N.Domain) (b : M.Domain) :
     Bc_entry_d (e ω) (e X) (e F) b (e n) (e y) ↔ N.mem n ω ∧ N.mem y ω ∧
       ∃ p, N.mem p X ∧ KPair_d N p n y ∧ ∃ k, N.mem k ω ∧ Rd_entry_d p k F ∧
@@ -583,12 +576,12 @@ private theorem bc_entry_ground_l (hN : Extensional N) (hM : Extensional M)
       (edge p k).mp pk,e v,(image_member_l e ei ef).mpr hv,by balance [Iff.mp, bc_succ_image_l] ,kv⟩
 
 /-- 扩张中的二值编码由完整背景图读取后，仍是同一原查询点的二值编码。 -/
-theorem Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE : E.Models ZF)
+theoremₛ Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE : E.Models ZF)
     (k : N.Domain → M.Domain) (ki : Function.Injective k)
     (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {ω : N.Domain} (hw : N.IsOrdinal ω) {b x : M.Domain} {B X : E.Domain}
+    {ω} (hw : N.IsOrdinal ω) {b x} {B X}
     (fb : Fn0_d (k ω) (k ω) b) (fx : Fn0_d (k ω) (k ω) x)
     (code : Fn_read_d k j B b) (query : Fn_read_d k j X x)
     (binary : Bc_binary_d (j ω) B) (decoded : Bc_read_d (kp_pair_l (ZF.modelsKP hE)) (j ω) B X) :
@@ -603,7 +596,7 @@ theorem Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE : E.
       balance [empty, j, Iff.mpr, image_member_l]
     · exact Or.inr ((bc_succ_image_l hN.1 hM.1 k ki kf v a).mp
         ((bc_succ_image_l hN.1 hE.1 j ji jf v a).mpr succ))
-  obtain_dep ⟨Y,product⟩ := ZF.exists_cartesianProduct hN (kp_pair_l (ZF.modelsKP hN)) ω ω
+  obtainₛ Y, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP hN))
   obtain_dep ⟨η,F,square⟩ := oc_square_exists_l hN hw product
   have sqM := (oc_square_image_l k ki kf (ZF.modelsKP hN) (ZF.modelsKP hM)).mp square
   have sqE := (oc_square_image_l j ji jf (ZF.modelsKP hN) (ZF.modelsKP hE)).mp square
@@ -636,7 +629,7 @@ variable (e : M.Domain → N.Domain) (hi : Function.Injective e)
 include hi he hP hN
 
 omit hi hP hN in
-theorem image_wf_reflect_l {X R} (h : Wf_rel_d (e X) (e R)) : Wf_rel_d X R := by
+theoremₛ image_wf_reflect_l {X R} (h : Wf_rel_d (e X) (e R)) : Wf_rel_d X R := by
   intro Y hY hn
   obtain_dep ⟨a, ha⟩ := hn
   obtain_dep ⟨y, hy, hm⟩ := h (e Y) (fun x hx => by
@@ -646,7 +639,7 @@ theorem image_wf_reflect_l {X R} (h : Wf_rel_d (e X) (e R)) : Wf_rel_d X R := by
   exact ⟨b, hb, fun c hc ⟨p, hp, hpR⟩ => hm (e c) ((he Y (e c)).mpr ⟨c, hc, rfl⟩)
     ⟨e p, image_kpair_l e he hp, (he R (e p)).mpr ⟨p, hpR, rfl⟩⟩⟩
 
-theorem image_collapse_graph_l {X R F} (h : Wc_graph_d X R F) : Wc_graph_d (e X) (e R) (e F) := by
+theoremₛ image_collapse_graph_l {X R F} (h : Wc_graph_d X R F) : Wc_graph_d (e X) (e R) (e F) := by
   have entry a x := image_entry_iff_l e hi he hP hN a x F
   have rel a b := image_entry_iff_l e hi he hP hN a b R
   refine ⟨fun p hp => ?_, ?_⟩
@@ -675,9 +668,9 @@ theorem image_collapse_graph_l {X R F} (h : Wc_graph_d X R F) : Wc_graph_d (e X)
 
 omit hP hN in
 /-- 恢复的代码载体和关系均为 OD[A] 时，总坍塌图的全部值形成遗传 OD[A] 容器。 -/
-theorem collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R T F}
+theoremₛ collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R T F}
     (hC : Ob_d A C) (hR : Ob_d A R) (hc : ∀ a, M.mem a C → Ob_d A a)
-    (fn : Fn0_d (e C) T F) (hg : Wc_graph_d (e C) (e R) F) {x : N.Domain}
+    (fn : Fn0_d (e C) T F) (hg : Wc_graph_d (e C) (e R) F) {x}
     (hx : ∃ a, Rd_entry_d a x F) : ∃ y, Hb_d A y ∧ e y = x := by
   have hwN := wf_of_collapse_l hZN fn hg
   have hw := image_wf_reflect_l e he hwN

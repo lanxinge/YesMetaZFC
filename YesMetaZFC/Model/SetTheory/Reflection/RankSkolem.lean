@@ -17,15 +17,15 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 由非空内部载体及其结构码构造整张司寇伦选择图。 -/
-theorem ssk_exists_l (hZFC : M.Models ZFC) {ω X} (hω : M.IsOmega ω) (c : M.Domain)
+theoremₛ ssk_exists_l (hZFC : M.Models ZFC) {ω X} (hω : M.IsOmega ω) (c : M.Domain)
     (hX : ∃ x, M.mem x X) : ∃ u C S T D K, Ssk_d I ω c X u C S T D K := by
   classical
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨u, hu⟩ := hX
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I C ω
-  obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I T S
+  obtainₛ T, hT := ⟪C × ω⟫ using I
+  obtainₛ D, hD := ⟪T × S⟫ using I
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push X).push u
   let φ : BinarySchema 4 := { code := closedₛ ssk_choice_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ p x : φ.denote ρ p x ↔ Ssk_choice_d I ω c X u p x := readₛ ssk_choice_sat_l I hZF.1 _ _ _ _ _ _ _
@@ -39,7 +39,7 @@ theorem ssk_exists_l (hZFC : M.Models ZFC) {ω X} (hω : M.IsOmega ω) (c : M.Do
     · exact ⟨u, hu, (hφ p u).mpr ⟨a, i, t, s, hti, hps, Or.inr ⟨he, rfl⟩⟩⟩)
   exact_pack ⟨u, C, S, T, D, K, hu, hC, hS, hT, hD, hK, fun p x hx => (hφ p x).mp (hk p x hx)⟩
 
-theorem Ssk_d.value_l {ω c X u C S T D K a i t s p x} (h : Ssk_d I ω c X u C S T D K)
+theoremₛ Ssk_d.value_l {ω c X u C S T D K a i t s p x} (h : Ssk_d I ω c X u C S T D K)
     (ht : I.Codes t a i) (hp : I.Codes p t s) (hx : M.PairMember I p x K) :
     Ssk_wit_d I ω c X u a i s x ∨ ((¬ ∃ y, M.mem y X ∧ Ssk_wit_d I ω c X u a i s y) ∧ x = u) := by
   obtain_dep ⟨b, j, v, r, hv, hr, hs⟩ := h.select p x hx
@@ -48,7 +48,7 @@ theorem Ssk_d.value_l {ω c X u C S T D K a i t s p x} (h : Ssk_d I ω c X u C S
   exact hs
 
 /-- 对选择图闭合的子集实际承接全部内部有限参数下的存在见证。 -/
-theorem Ssk_d.closed_l {ω c X u C S T D K N} (h : Ssk_d I ω c X u C S T D K)
+theoremₛ Ssk_d.closed_l {ω c X u C S T D K N} (h)
     (hN : M.MemberSubset N X) (hc : Fc_closed_d I ω T K N) : Ssk_closed_d I ω c X u C N := by
   intro a i n s ha hi hn hs he
   obtain_dep ⟨t, ht⟩ := I.total a i
@@ -60,8 +60,8 @@ theorem Ssk_d.closed_l {ω c X u C S T D K N} (h : Ssk_d I ω c X u C S T D K)
   exact (h.value_l I ht hp hx).elim id (fun hx => (hx.1 he).elim)
 
 /-- 假公式提供返回基点的零元运算，所以任意闭集都非空，包括空种子的闭包。 -/
-theorem Ssk_d.point_mem_l (hZF : M.Models ZF) {ω c X R u C S T D K N}
-    (hω : M.IsOmega ω) (hM : Smdl_d I c X R) (h : Ssk_d I ω c X u C S T D K)
+theoremₛ Ssk_d.point_mem_l (hZF : M.Models ZF) {ω c X R u C S T D K N}
+    (hω) (hM : Smdl_d I c X R) (h)
     (hN : Fc_closed_d I ω T K N) : M.mem u N := by
   obtain_dep ⟨a, l, F, k, v, ha, _, hv⟩ := source_compile_l I hZF hω (.falsum : Formula 1 0)
     (by simp only [Definitional.Formula.FreeClosed])
@@ -76,7 +76,7 @@ theorem Ssk_d.point_mem_l (hZF : M.Models ZF) {ω c X R u C S T D K N}
     ⟨t, htT, e, (h.params e).mpr ⟨e, heω, empty_fun X⟩, hp⟩)
   have hxN := hN x ⟨e, e, t, p, heω, empty_fun N, htT, hp, hx⟩
   rcases h.value_l I ht hp hx with ⟨n, f, g, _, hs, hf, hg, hgSat⟩ | ⟨_, heq⟩
-  · obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  · obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
     have hgE := (hE g).mpr (hg.function_l I (hf.function_l I hs h.point) heω hxX)
     let ρ : Env (smdl_structure_l I (R := R) hM.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨u, h.point⟩⟩
     have hh := (hv X R hM.2.1 E hE g hgE ρ (fun j => Fin.elim0 j)).mp
@@ -85,37 +85,31 @@ theorem Ssk_d.point_mem_l (hZF : M.Models ZF) {ω c X R u C S T D K N}
   · exact heq ▸ hxN
 
 /-- 一次装配实际选择图与最小内部司寇伦闭包，允许任意 κ 小种子，包括空集。 -/
-theorem ssk_hull_bound_l (hZFC : M.Models ZFC) {ω κ c X R A} (hω : M.IsOmega ω)
+theoremₛ ssk_hull_bound_l (hZFC) {ω κ c X R A} (hω)
     (hκ : M.IsInfiniteCardinal I ω κ)
-    (hM : Smdl_d I c X R) (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A κ) :
+    (hM) (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A κ) :
     ∃ u C S T D K N, Ssk_d I ω c X u C S T D K ∧ Fc_hull_d I ω X T K A N ∧
       M.CardinalLessOrEqual I N κ ∧ M.mem u N ∧ Ssk_closed_d I ω c X u C N := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨u, C, S, T, D, K, hK⟩ := ssk_exists_l I hZFC hω c hM.2.1
-  obtain_dep ⟨J, hJ⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ J, hJ := ⟪idₛ(ω)⟫ using I
   have htω := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hK.codes) ⟨J, hJ.1⟩ hK.labels
   obtain_dep ⟨t, ht⟩ := htω
   obtain_dep ⟨j, hj⟩ := hκ.2
   have ht := ZF.exists_compositionInjection hZF I ht hj
   obtain_dep ⟨P, Q, N, hP, hQ, hz, hs, hu, hN⟩ := ZF.fc_hull_chain_l I hZF hω hK.graph hA
   -- 固定已构造的选择图后，各闭包阶段按实际原公式归纳保持大小不超过 κ。
-  let ρ : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push κ
-  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
-    (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 2))) }
-  have hφ i : φ.denote ρ i ↔ ∀ B, M.PairMember I i B Q → M.CardinalLessOrEqual I B κ := by
-    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
-    rfl
   have count : ∀ i, M.mem i ω → ∀ B, M.PairMember I i B Q → M.CardinalLessOrEqual I B κ := by
     apply hω.induction (fun i => ∀ B, M.PairMember I i B Q → M.CardinalLessOrEqual I B κ)
-    · obtain_dep ⟨U, hU⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨U, fun i => (hU i).trans (and_congr_right fun _ => hφ i)⟩
+    · obtainₛ U, hU := ⟪i ∈ ω |
+        ∀ B, ⟨i, B⟩[_] ∈ Q → Formula.satisfies_cardinalLessOrEqual_iff(B, κ)⟫ using I
+      exact ⟨U, hU⟩
     · exact fun e he B hB => hQ.1.2 e A B (hz e he) hB ▸ ha
     · intro i hi ih j hji E hj
       obtain_dep ⟨B, hB, hb⟩ := hQ.2.2 i hi
       exact ZF.fc_step_bound_l I hZF hω hκ hK.params hK.domain hK.graph ht
         ((hP B).mp hB) (ih B hb) (hs i j B E hji hb hj)
-  obtain_dep ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
+  obtainₛ Y, hY := ⟪ranₛ(Q)⟫
   have hQY : M.IsSetFunctionFromTo I Q ω Y := ⟨hQ.1, hQ.2.1, fun i hi => by
     obtain_dep ⟨B, _, hb⟩ := hQ.2.2 i hi
     exact ⟨B, (hY B).mpr ⟨i, hb⟩, hb⟩⟩
@@ -126,9 +120,8 @@ theorem ssk_hull_bound_l (hZFC : M.Models ZFC) {ω κ c X R A} (hω : M.IsOmega 
     hK.closed_l I hN.2.1 hN.2.2.1⟩
 
 /-- 大小参数只须是含 ω 的序数；种子的双射延长为最小壳上的实际双射。 -/
-theorem ssk_hull_enum_l (hZFC : M.Models ZFC) {ω κ c X R A f} (hω : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (hωκ : M.MemberSubset ω κ) (hM : Smdl_d I c X R)
-    (hA : M.MemberSubset A X) (hf : M.IsSetBijectionFromTo I f κ A) :
+theoremₛ ssk_hull_enum_l (hZFC) {ω κ c X R A f} (hω)
+    (hκ : M.IsOrdinal κ) (hωκ : M.MemberSubset ω κ) (hM hA) (hf : M.IsSetBijectionFromTo I f κ A) :
     ∃ u C S T D K N g, Ssk_d I ω c X u C S T D K ∧ Fc_hull_d I ω X T K A N ∧
       M.IsSetBijectionFromTo I g κ N := by
   let hZF := ZFC.models_zf_l hZFC
@@ -147,12 +140,11 @@ theorem ssk_hull_enum_l (hZFC : M.Models ZFC) {ω κ c X R A f} (hω : M.IsOmega
   exact_pack ⟨u, C, S, T, D, K, N, g, skolem, hull, hg⟩
 
 /-- 可数 Skolem 壳是一般 κ 小闭包的实例。 -/
-theorem ssk_hull_l (hZFC : M.Models ZFC) {ω c X R A} (hω : M.IsOmega ω)
-    (hM : Smdl_d I c X R) (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A ω) :
+theoremₛ ssk_hull_l (hZFC) .. (hω hM hA) (ha : M.CardinalLessOrEqual I A ω) :
     ∃ u C S T D K N, Ssk_d I ω c X u C S T D K ∧ Fc_hull_d I ω X T K A N ∧
       M.CardinalLessOrEqual I N ω ∧ M.mem u N ∧ Ssk_closed_d I ω c X u C N := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨F, hF⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ F, hF := ⟪idₛ(ω)⟫ using I
   exact ssk_hull_bound_l I hZFC hω ⟨ZF.omega_cardinal_l I hZF hω, F, hF.1⟩ hM hA ha
 
 end YesMetaZFC.SetTheory.Internal
@@ -167,13 +159,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem scode_rank_mem_l (hZF : M.Models ZF) {ω δ Z C : M.Domain} (hω : M.IsOmega ω)
+theoremₛ scode_rank_mem_l (hZF : M.Models ZF) {ω δ Z C} (hω : M.IsOmega ω)
     (hδ : M.IsLimitOrdinal δ) (hZ : V_d (kp_pair_l (ZF.modelsKP hZF)) δ Z)
     (hωZ : M.mem ω Z) (hC : Scode_d (kp_pair_l (ZF.modelsKP hZF)) ω C) : M.mem C Z := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ P, hP := ⟪ω × ω⟫ using I
   have hPZ := ZF.v_product_mem_l I hZF hZ hδ hωZ hωZ hP
-  obtain_dep ⟨O, hO⟩ := ZF.exists_cartesianProduct hZF I ω P
+  obtainₛ O, hO := ⟪ω × P⟫ using I
   have hOZ := ZF.v_product_mem_l I hZF hZ hδ hωZ hPZ hO
   obtain_dep ⟨J, hJ⟩ := ZF.fseq_space_exists_l I hZF hω O
   have hJZ := ZF.v_fseq_mem_l I hZF hZ hδ hω hωZ hOZ hJ
@@ -198,8 +190,7 @@ theorem scode_rank_mem_l (hZF : M.Models ZF) {ω δ Z C : M.Domain} (hω : M.IsO
   exact ⟨F, hJY F (program hF), r, hωY r (hω.transitive (ZF.modelsKP hZF) n hF.1 r hr), code⟩
 
 /-- 直接给论文所用秩初段构造实例；不把 Vδ 换成 Hχ，也不要求 Vδ 满足 ZF。 -/
-theorem sh_source_of_v_l (hZFC : M.Models ZFC) {ω δ Z : M.Domain} (hω : M.IsOmega ω)
-    (hδ : M.IsLimitOrdinal δ) (hωδ : M.mem ω δ)
+theoremₛ sh_source_of_v_l (hZFC : M.Models ZFC) {ω δ Z} (hω hδ) (hωδ : M.mem ω δ)
     (hZ : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ Z) :
     Sh_source_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) ω Z := by
   let hZF := ZFC.models_zf_l hZFC

@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
-import YesMetaZFC.SetTheory.Notation
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 已有完整有限列空间的有界识别
 
@@ -16,10 +16,10 @@ variable {M : Structure.{u}}
 set_predicate Fs_space0_formula_d / fs_space0_m (ω X A K) in M satisfies fs_space0_formula_l :=
   ⟪K ⊆ X ∧ (∀ f ∈ X, f ∈ K ↔ ∃ n ∈ ω, fn0_sat_l(n, A, f))⟫
 
-theorem fs_space0_delta_l {d} (ω X A K : Term d) : (fs_space0_m ω X A K).IsDelta0 :=
+theoremₛ fs_space0_delta_l {d} (ω X A K : Term d) : (fs_space0_m ω X A K).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.existsMem _ (fn0_delta_l ..))))
 
-theorem fs_space0_iff_l (hKP : M.Models KP) {d K₀} (ρ : Env M d) (ω X A K : Term d)
+theoremₛ fs_space0_iff_l (hKP : M.Models KP) {d K₀} (ρ : Env M d) (ω X A K)
     (space : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (A.eval ρ) K₀) (sub : M.MemberSubset K₀ (X.eval ρ)) :
     Formula.satisfies ρ (fs_space0_m ω X A K) ↔ K.eval ρ = K₀ := by
   have read f : M.mem f K₀ ↔ ∃ n, M.mem n (ω.eval ρ) ∧ Fn0_d n (A.eval ρ) f :=

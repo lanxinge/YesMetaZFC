@@ -13,10 +13,10 @@ private set_predicate Cl_arch_pick_d / cl_arch_pick_m (ω z δ a E N J V i s) in
     Cl_limit_record_d(ω,z,δ,a,p,v) ∧ rd_entry0_sat_l(i,v[12] ,N) ∧ rd_entry0_sat_l(i,v[15] ,J)⟫
 
 /-- 每个较晚行都包含相应早行的合法档案。用这些实际见证收集原档案列。 -/
-theorem cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
+theoremₛ cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a x, M.mem x (e a) ↔ ∃ b, W.mem b a ∧ e b = x)
-    {ω z δ a E N J V : W.Domain} {Ω F : M.Domain}
+    {ω z δ a E N J V} {Ω F}
     (uniform : Sc_uniform_schema_d W ω) (nFn : Fn0_d ω V N) (jFn : Fn0_d ω V J)
     (ef : M.IsSetFunction (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e E))
     (hw : M.IsOmega (e ω))

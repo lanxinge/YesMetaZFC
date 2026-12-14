@@ -13,7 +13,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 可数背景允许直接选择原塔滤子。地面好壳函数由坏壳非平稳性产生。 -/
-theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K : M.Domain}
+theoremₛ cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K}
     (u : Nat → M.Domain) (onto : Function.Surjective u)
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η)
     (height : M.IsSetFunctionFromTo I η ω L) (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
@@ -53,7 +53,7 @@ theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ 
   obtain_dep ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw X
   have wd := wdδ
   obtain_dep ⟨_,_,_,_,regδ,_,_,_⟩ := wd
-  obtain ⟨V₀,pow⟩ := ZF.exists_powerSet Z X
+  obtainₛ V₀, pow := ⟪𝒫(X)⟫
   have cV := v_subset_mem_l I rankδ (v_power_mem_l I rankδ regδ.isLimitOrdinal xV pow)
     (fun Y hy => (pow Y).mpr (((bad Y).mp hy).1.subset_l I))
   let O := ct_order_l Z carrier order
@@ -76,7 +76,7 @@ theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ 
     exact cr_shell_witness_false_l CM hw seq height empty row lim bound below meas acc rankm κa αm wa regα strα rU
       bU sU prod rK pK rK' χκ wχ regχ strχ rV sub tr src dst O ZN g gc i ii ifull ic π pi pf
       yx we ke ae ur ba₁ cert ZH ZF₀ e el fixed ⟨ω,params.1⟩ ⟨α₀,params.2.2⟩ rfl rfl ew ea bw
-  obtain_dep ⟨f₀,fn₀,_⟩ := ZF.exists_constantFunction Z I (source := T) params.1
+  obtainₛ f₀, fn₀, _ := ⟪T ↦ ω⟫ using I via params.1
   have avoiding : ∃ f, M.IsSetFunctionFromTo I f T X ∧ ∀ Y, M.mem Y C → ¬ Fs_closed_d I ω f Y := by
     apply Classical.byContradiction
     intro no

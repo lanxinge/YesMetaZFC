@@ -12,13 +12,13 @@ variable {A : Structure.{0,0,0,u} σ₀}
 /-- 这里的算术后果是纯 ZFC 对真正相对化公式的推导。 -/
 noncomputable def consequences_m : Theory σ₀ := fun φ => Derives PureModel.theory [] (pure_form_m φ)
 
-theorem pure_models_consequences_m {M : Structure.{0,0,0,u} ℒ}
+theoremₛ pure_models_consequences_m {M : Structure.{0,0,0,u} ℒ}
     (h : Theory.Models M PureModel.theory) :
     Theory.Models (reduct_m (PureZFCModels.models h)) consequences_m :=
   fun φ d => (pure_sentence_sat_m h φ).mp (d.semantically_entails M h)
 
 /-- 固定算术模型中为真的一句算术句子可以在某个纯 ZFC 模型的数域上实现。 -/
-theorem exists_true_m (hA : Theory.Models A consequences_m) {φ : Sentence σ₀}
+theoremₛ exists_true_m (hA : Theory.Models A consequences_m) {φ : Sentence σ₀}
     (hφ : φ.TrueIn A) : ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory),
     φ.TrueIn (reduct_m (PureZFCModels.models h)) := by
   apply Classical.byContradiction
@@ -32,7 +32,7 @@ theorem exists_true_m (hA : Theory.Models A consequences_m) {φ : Sentence σ₀
 private noncomputable def truth_image_m (A : Structure.{0,0,0,u} σ₀) : Theory ℒ :=
   fun ψ => ∃ φ : Sentence σ₀, φ.TrueIn A ∧ ψ = pure_form_m φ
 
-private theorem finite_image_m (Γ : List (Sentence ℒ))
+private theoremₛ finite_image_m (Γ : List (Sentence ℒ))
     (hΓ : ∀ ψ ∈ Γ, Theory.union PureModel.theory (truth_image_m A) ψ) :
     ∃ Δ : List (Sentence σ₀), (∀ φ ∈ Δ, φ.TrueIn A) ∧
       ∀ ψ ∈ Γ, PureModel.theory ψ ∨ ∃ φ ∈ Δ, ψ = pure_form_m φ := by
@@ -50,7 +50,7 @@ private theorem finite_image_m (Γ : List (Sentence ℒ))
       · exact (hs ρ hr).imp_right (fun ⟨χ, hm, e⟩ => ⟨χ, List.mem_cons_of_mem φ hm, e⟩)
 
 /-- 用完备性同时实现原模型的整个闭句理论。 -/
-theorem exists_elem_equiv_m (hA : Theory.Models A consequences_m) :
+theoremₛ exists_elem_equiv_m (hA) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory),
       ∀ φ : Sentence σ₀, φ.TrueIn A ↔ φ.TrueIn (reduct_m (PureZFCModels.models h)) := by
   let T := Theory.union PureModel.theory (truth_image_m A)
@@ -72,7 +72,7 @@ theorem exists_elem_equiv_m (hA : Theory.Models A consequences_m) :
   exact ⟨M, h, fun φ => ⟨transfer φ, fun t => Classical.byContradiction
     (fun hn => transfer (.neg φ) hn t)⟩⟩
 
-theorem models_consequences_iff_m :
+theoremₛ models_consequences_iff_m :
     Theory.Models A consequences_m ↔
       ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory),
         ∀ φ : Sentence σ₀, φ.TrueIn A ↔ φ.TrueIn (reduct_m (PureZFCModels.models h)) :=

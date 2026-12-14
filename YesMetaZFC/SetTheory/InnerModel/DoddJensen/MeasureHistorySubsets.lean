@@ -12,11 +12,11 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 忘掉测度谓词之后，实际过渡箭头保持并反射背景中的有界公式。 -/
-theorem Dj_history_d.delta_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f : M.Domain}
+theoremₛ Dj_history_d.delta_l (Z : M.Models ZF)
+    {D X U α L Q G K V i j a A N c R b B W d S f}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
-    {n} {p : Formula 1 n} (dp : p.IsDelta0) (cp : p.FreeClosed) (ρ η : Env M n)
+    {n} {p} (dp : p.IsDelta0) (cp : p.FreeClosed) (ρ η : Env M n)
     (image : ∀ t, Rd_entry_d (ρ.bound t) (η.bound t) f) :
     Formula.satisfies ρ p ↔ Formula.satisfies η p := by
   let k := ZF.modelsKP Z
@@ -30,10 +30,9 @@ theorem Dj_history_d.delta_l (Z : M.Models ZF)
   balance [spred_s1_delta_l, ja_value_trans_l, src.2, dst.2]
 
 /-- 过渡箭头逐点固定源层中有严格临界点以下界的序数子集。 -/
-theorem Dj_history_d.fixed_subset_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f r C : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
-    (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
+theoremₛ Dj_history_d.fixed_subset_l (Z)
+    {D X U α L Q G K V i j a A N c R b B W d S f r C}
+    (h ij si sj)
     (ra : M.mem r a) (hC : M.mem C A) (sub : M.MemberSubset C r) : Rd_entry_d C C f := by
   let k := ZF.modelsKP Z
   have st := (h.stages i a A N c R si).1
@@ -53,8 +52,8 @@ theorem Dj_history_d.fixed_subset_l (Z : M.Models ZF)
     ⟨fun hx => (same x (sub x hx)).mp hx, fun hx => (same x (sub' x hx)).mpr hx⟩
   exact eq.symm ▸ cc
 
-private theorem Dj_history_d.critical_subset_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a b : M.Domain} (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
+private theoremₛ Dj_history_d.critical_subset_l (Z)
+    {D X U α L Q G K V i j a b} (h)
     (le : i = j ∨ M.mem i j) (ia : Rd_entry_d i a K) (jb : Rd_entry_d j b K) : M.MemberSubset a b := by
   rcases le with rfl | ij
   · exact (h.index_function.2 i a b ia jb) ▸ fun _ h => h
@@ -67,10 +66,9 @@ private set_predicate Dj_subset_row_d / dj_subset_row_m (Q K V j) in M using e :
     Dj_at_d(Q, K, V, j, b, Y, W, d, S) → ∀ A, A ⊆ a → (A ∈ X ↔ A ∈ Y)⟫
 
 /-- 任意较长规范前缀与原阶段拥有完全相同的源临界点子集。 -/
-theorem Dj_history_d.subsets_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S C : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (le : i = j ∨ M.mem i j)
-    (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
+theoremₛ Dj_history_d.subsets_l (Z)
+    {D X U α L Q G K V i j a A N c R b B W d S C}
+    (h le si sj)
     (sub : M.MemberSubset C a) : M.mem C A ↔ M.mem C B := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

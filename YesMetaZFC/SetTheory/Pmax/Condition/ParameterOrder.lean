@@ -22,7 +22,7 @@ set_predicate Co_seed_order0_d / co_seed_order0_m (κ a x S R) in M using (Exten
   ⟪(∀ p ∈ R, ∃ u ∈ S, ∃ v ∈ S, kpair0_sat_l(p,u,v)) ∧
     ∀ u ∈ S, ∀ v ∈ S, (rd_entry0_sat_l(u,v,R) ↔ Co_seed_less0_d(κ,a,x,u,v))⟫
 
-theorem co_seed_order0_delta_l {n} (κ a x S R : Term n) : (co_seed_order0_m κ a x S R).IsDelta0 := by
+theoremₛ co_seed_order0_delta_l {n} (κ a x S R : Term n) : (co_seed_order0_m κ a x S R).IsDelta0 := by
   have one (t : Term (n+2)) (k : Term (n+2)) : (co_seed_one0_m k t).IsDelta0 := .disj (.mem ..) (.atom ..)
   have two (t b k : Term (n+2)) : (co_seed_two0_m k b t).IsDelta0 := .disj (one t k) (.atom ..)
   refine .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) <|
@@ -31,13 +31,13 @@ theorem co_seed_order0_delta_l {n} (κ a x S R : Term n) : (co_seed_order0_m κ 
   exact .disj (.conj (one ..) (.conj (.atom ..) (.neg (one ..))))
     (.conj (two ..) (.conj (.atom ..) (.neg (two ..))))
 
-private theorem co_seed_append_l (K : M.Models KP) {U R a : M.Domain}
+private theoremₛ co_seed_append_l (K : M.Models KP) {U R a}
     (wo : M.IsSetCodedWellOrder (kp_pair_l K) R U) :
     ∃ V T, (∀ x, M.mem x V ↔ M.mem x U ∨ x = a) ∧ M.IsSetCodedWellOrder (kp_pair_l K) T V ∧
       Rw_bound_d V T ∧ ∀ x y, Rd_entry_d x y T ↔
         (M.mem x U ∧ M.mem y U ∧ Rd_entry_d x y R) ∨ (M.mem x U ∧ y = a ∧ ¬ M.mem y U) := by
-  obtain_dep ⟨A,ha⟩ := KP.exists_pair K a a
-  obtain_dep ⟨E,empty⟩ := KP.exists_empty K
+  obtainₛ A, ha := ⟪{a, a}⟫
+  obtainₛ E, empty := ⟪∅[M]⟫
   obtain_dep ⟨V,T,un,rel⟩ := rw_append_exists_l K U R A E
   have read x : M.mem x V ↔ M.mem x U ∨ x = a :=
     (un x).trans (or_congr_right ⟨fun h => ((ha x).mp h).elim id id,fun h => (ha x).mpr (.inl h)⟩)
@@ -54,7 +54,7 @@ private theorem co_seed_append_l (K : M.Models KP) {U R a : M.Domain}
     · exact ⟨(read x).mpr (.inl xU),(read y).mpr (.inr rfl),.inl ⟨xU,.inl yn⟩⟩
 
 /-- 先排全部小于 κ 的序数，再按 κ、a、x 顺次追加，重合对象保留其首次位置。 -/
-theorem co_seed_order_l (K : M.Models KP) {κ a x S : M.Domain} (ord : M.IsOrdinal κ)
+theoremₛ co_seed_order_l (K) {κ a x S} (ord : M.IsOrdinal κ)
     (seed : Co_parameter_seed0_d κ a x S) :
     ∃ R, Co_seed_order0_d κ a x S R ∧ M.IsSetCodedWellOrder (kp_pair_l K) R S := by
   obtain_dep ⟨O,ho⟩ := rd_fun_exists_l K .mem κ κ κ
@@ -109,7 +109,7 @@ theorem co_seed_order_l (K : M.Models KP) {κ a x S : M.Domain} (ord : M.IsOrdin
     obtain_dep ⟨u,hu,v,hv,tag⟩ := bound p hp
     exact ⟨u,hu,v,hv,tag⟩,fun u _ v _ => readR u v⟩,woC⟩
 
-theorem co_seed_order_unique_l (E : Extensional M) {κ a x S R T : M.Domain}
+theoremₛ co_seed_order_unique_l (E : Extensional M) {κ a x S R T : M.Domain}
     (r : Co_seed_order0_d κ a x S R) (t : Co_seed_order0_d κ a x S T) : R = T := by
   have mono {R T} (r : Co_seed_order0_d κ a x S R) (t : Co_seed_order0_d κ a x S T) : M.MemberSubset R T := by
     intro p hp
@@ -118,7 +118,7 @@ theorem co_seed_order_unique_l (E : Extensional M) {κ a x S R T : M.Domain}
     exact kpair_unique_l M E tag' tag ▸ hq
   exact E.eq_of_same_members R T fun p => ⟨mono r t p,mono t r p⟩
 
-theorem co_parameter_seed_unique_l (E : Extensional M) {κ a x S T : M.Domain}
+theoremₛ co_parameter_seed_unique_l (E) {κ a x S T : M.Domain}
     (s : Co_parameter_seed0_d κ a x S) (t : Co_parameter_seed0_d κ a x T) : S = T := by
   have mono {S T} (s : Co_parameter_seed0_d κ a x S) (t : Co_parameter_seed0_d κ a x T) : M.MemberSubset S T := by
     intro y hy
@@ -129,8 +129,8 @@ theorem co_parameter_seed_unique_l (E : Extensional M) {κ a x S T : M.Domain}
     · exact t.2.2.1
   exact E.eq_of_same_members S T fun p => ⟨mono s t p,mono t s p⟩
 
-theorem co_parameter_seed_transitive_l {κ a x S : M.Domain} (o : M.IsOrdinal κ)
-    (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ) (s : Co_parameter_seed0_d κ a x S) : M.TransitiveSet S := by
+theoremₛ co_parameter_seed_transitive_l .. (o : M.IsOrdinal κ)
+    (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ) (s) : M.TransitiveSet S := by
   intro y yS z zy
   apply s.2.2.2.1
   rcases s.2.2.2.2 y yS with yκ | rfl | rfl | rfl
@@ -139,10 +139,10 @@ theorem co_parameter_seed_transitive_l {κ a x S : M.Domain} (o : M.IsOrdinal κ
   · balance [aκ]
   · balance [xκ]
 
-theorem co_seed_order_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ co_seed_order_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (ef : ∀ y v, N.mem v (e y) ↔ ∃ w, M.mem w y ∧ e w = v)
-    (E : Extensional M) (F : Extensional N) {κ a x S R : M.Domain}
-    (seed : Co_parameter_seed0_d κ a x S) (ord : Co_seed_order0_d κ a x S R) :
+    (E) (F : Extensional N) {κ a x S R : M.Domain}
+    (seed) (ord : Co_seed_order0_d κ a x S R) :
     Co_parameter_seed0_d (e κ) (e a) (e x) (e S) ∧ Co_seed_order0_d (e κ) (e a) (e x) (e S) (e R) := by
   let ρ : Env M 5 := ⟨fun i => [κ,a,x,S,R].get i,fun _ => S⟩
   let η := image_env_l e ρ
@@ -154,8 +154,7 @@ theorem co_seed_order_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
       ((co_seed_order0_sat_l E ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr ord))⟩
 
 /-- 有序种子在原相对构造类中，连同后续递归使用的实际配对码。 -/
-theorem co_seed_order_in_la_l (K : M.Models KPi) {κ a x S : M.Domain} (ord : M.IsOrdinal κ)
-    (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ) (seed : Co_parameter_seed0_d κ a x S) :
+theoremₛ co_seed_order_in_la_l (K : M.Models KPi) {κ a x S} (ord aκ xκ seed) :
     ∃ R s, La_d S R ∧ La_d S s ∧ Co_seed_order0_d κ a x S R ∧ KPair_d M s S R := by
   let E := la_model_l S K
   let kp := (KPi.models_iff_l.mp K).1

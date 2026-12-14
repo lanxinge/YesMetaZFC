@@ -5,20 +5,20 @@ import YesMetaZFC.Tactic.ObtainDep
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket
 set_option autoImplicit false
 
-theorem varint_small (n : Nat) (h : n < 128) : varint n = [n] := by rw [varint, dite_eq_left h]
+theoremₛ varint_small (n : Nat) (h : n < 128) : varint n = [n] := by rw [varint, dite_eq_left h]
 
-theorem varint_large (digit rest : Nat) (hDigit : digit < 128) (hRest : 0 < rest) :
+theoremₛ varint_large (digit rest : Nat) (hDigit : digit < 128) (hRest : 0 < rest) :
     varint (digit + 128 * rest) = (digit + 128) :: varint rest := by
   rw [varint, dite_eq_right (by omega)]
   have hDiv : (digit + 128 * rest) / 128 = rest := by omega
   have hMod : (digit + 128 * rest) % 128 = digit := by omega
   rw [hDiv, hMod]
 
-theorem varint_ne_nil (n : Nat) : varint n ≠ [] := by
+theoremₛ varint_ne_nil (n) : varint n ≠ [] := by
   rw [varint]
   split <;> simp
 
-theorem readBytes_inverse (code : Nat) (acc result : List Nat)
+theoremₛ readBytes_inverse (code : Nat) (acc result : List Nat)
     (h : readBytes code acc = some result) :
     ∃ bytes, result = acc.reverse ++ bytes ∧ code = packBytes bytes ∧ ∀ b ∈ bytes, b < 256 := by
   induction code using Nat.strongRecOn generalizing acc with
@@ -42,8 +42,8 @@ theorem readBytes_inverse (code : Nat) (acc result : List Nat)
         · balance [hBytes]
 
 /-- 成功的非空字节流必先消费一个规范 varint；累加器可处于任意合法正比例状态。 -/
-theorem readTokens_prefix (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256)
-    (hNonempty : bytes ≠ []) (value scale : Nat) (hScale : 0 < scale) (acc result : List Nat)
+theoremₛ readTokens_prefix (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256)
+    (hNonempty : bytes ≠ []) (value scale : Nat) (hScale : 0 < scale) (acc result)
     (h : readTokens bytes value scale acc = some result) :
     ∃ n rest, bytes = varint n ++ rest ∧ (scale ≠ 1 → n ≠ 0) ∧
       readTokens rest 0 1 ((value + n * scale) :: acc) = some result := by
@@ -78,8 +78,7 @@ theorem readTokens_prefix (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256)
           simp [Nat.mul_add, Nat.mul_comm, Nat.mul_left_comm, Nat.add_assoc]
         rwa [hValue] at hResult
 
-theorem readTokens_inverse (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256)
-    (acc result : List Nat) (h : readTokens bytes 0 1 acc = some result) :
+theoremₛ readTokens_inverse (bytes hBytes acc result) (h : readTokens bytes 0 1 acc = some result) :
     ∃ tokens, result = acc.reverse ++ tokens ∧ bytes = tokens.flatMap varint := by
   induction bytes using (measure List.length).wf.induction generalizing acc with
   | h bytes ih =>
@@ -104,7 +103,7 @@ theorem readTokens_inverse (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256
       · rw [hPrefix, List.flatMap_cons, hTokens]
 
 mutual
-theorem readTree_inverse (fuel : Nat) (tokens : List Nat) (tree : Tree) (rest : List Nat)
+theoremₛ readTree_inverse (fuel : Nat) (tokens : List Nat) (tree : Tree) (rest : List Nat)
     (h : readTree fuel tokens = some (tree, rest)) : tokens = treeTokens tree ++ rest := by
   cases fuel with
   | zero => cases h
@@ -121,7 +120,7 @@ theorem readTree_inverse (fuel : Nat) (tokens : List Nat) (tree : Tree) (rest : 
         rw [treeTokens, ← hCount, List.cons_append, List.cons_append, ← hTokens]
 termination_by fuel
 
-theorem readForest_inverse (fuel count : Nat) (tokens : List Nat) (trees : List Tree) (rest : List Nat)
+theoremₛ readForest_inverse (fuel count : Nat) (tokens) (trees : List Tree) (rest)
     (h : readForest fuel count tokens = some (trees, rest)) :
     tokens = trees.flatMap treeTokens ++ rest ∧ count = trees.length := by
   cases count with
@@ -142,7 +141,7 @@ termination_by fuel
 end
 
 /-- 不仅往返合法编码：所有实际解码成功的原始自然数均是该树的规范编码。 -/
-theorem encode_of_decode {code : Nat} {tree : Tree} (h : decode code = some tree) : encode tree = code := by
+theoremₛ encode_of_decode {code} {tree} (h : decode code = some tree) : encode tree = code := by
   unfold decode at h
   obtain_dep ⟨bytes, hBytes, hTokens⟩ := Option.bind_eq_some_iff.mp h
   obtain_dep ⟨tokens, hTokens, hTree⟩ := Option.bind_eq_some_iff.mp hTokens
@@ -175,7 +174,7 @@ theorem encode_of_decode {code : Nat} {tree : Tree} (h : decode code = some tree
           rfl
         · cases hResult
 
-theorem decode_eq_some_iff (code : Nat) (tree : Tree) : decode code = some tree ↔ encode tree = code :=
+theoremₛ decode_eq_some_iff (code tree) : decode code = some tree ↔ encode tree = code :=
   ⟨encode_of_decode, fun h => h ▸ decode_encode tree⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket

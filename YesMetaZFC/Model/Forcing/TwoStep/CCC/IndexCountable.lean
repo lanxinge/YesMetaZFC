@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Presentation
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Functions.Generic
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
 import YesMetaZFC.Model.Forcing.CCC.Basic
@@ -42,7 +42,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S D : M.Domain}
 
-theorem step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
+theoremₛ step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     (hd : M.MemberSubset D C) : ∃ t g, Name_d M B t ∧ Name_d M B g ∧ Step_index_d M B b D t g := by
   obtain_dep ⟨X, hX, hx⟩ := check_image_l hZF h.base D
   let ρ : Env M 2 := (⟨fun _ => b, fun _ => b⟩ : Env M 1).push D
@@ -56,28 +56,25 @@ theorem step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     exact ⟨(hX a).mpr ⟨x, hxd, hxa⟩, ((two_step_mem_l h hxp).mp (hd x hxd)).2.1.1,
       (hφ a p).mpr ⟨x, s, hxd, hxp, hxa⟩⟩
   let η : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push b
-  let ψ : BinarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.existsE (.conj (kpair_m (.bound 4) (.bound 2) (.bound 1))
-      (.conj (check_m (.bound 5) (.bound 4) .newest) (nkpair_m (.bound 6) .newest (.bound 1) (.bound 3)))))) }
-  have hψ x a : ψ.denote η x a ↔ ∃ p s c, KPair_d M x p s ∧ Check_d M b x c ∧ Nkpair_d M B c s a := by
-    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, check_sat_l M hZF.1, nkpair_sat_l M hZF.1]
-    rfl
-  obtain ⟨Y, hY⟩ := ZF.exists_functionalImageOn hZF ψ η D (fun x hxD => by
+  obtainₛ Y, hY := ⟪x ∈ D ↦ a | ∃ p s c, KPair_d(x, p, s) ∧ Check_d(b, x, c) ∧ Nkpair_d(B, c, s, a)⟫
+  case total =>
+    intro x hxD
     obtain_dep ⟨p, s, hxp, _⟩ := (h.conditions x).mp (hd x hxD)
     obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF h.base x
     obtain_dep ⟨a, ha⟩ := nkpair_l M hZF B c s
-    exact ⟨a, (hψ x a).mpr ⟨p, s, c, hxp, hc, ha⟩⟩) (fun x _ a a' ha ha' => by
-    obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := (hψ x a).mp ha
-    obtain_dep ⟨p', s', c', hxp', hc', ha'⟩ := (hψ x a').mp ha'
+    exact ⟨a, ⟨p, s, c, hxp, hc, ha⟩⟩
+  case unique =>
+    intro x _ a a' ha ha'
+    obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := ha
+    obtain_dep ⟨p', s', c', hxp', hc', ha'⟩ := ha'
     obtain_dep ⟨_, he⟩ := kpair_injective_l M hxp hxp'
     subst s'
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b x c c' hc hc'
     subst c'
-    balance [nkpair_unique_l, hZF.1])
+    balance [nkpair_unique_l, hZF.1]
   have hn a (ha : M.mem a Y) : Name_d M B a := by
     obtain_dep ⟨x, hxD, hxa⟩ := (hY a).mp ha
-    obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := (hψ x a).mp hxa
+    obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := hxa
     obtain_dep ⟨v, hv, hvN, _⟩ := zf_check_l M hZF h.base x
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b x v c hv hc
     exact nkpair_name_l M hZF (he ▸ hvN) ⟨W, ((two_step_mem_l h hxp).mp (hd x hxD)).1, h.closed⟩ ha
@@ -88,7 +85,7 @@ theorem step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
   obtain_dep ⟨g, hg, _, hgE⟩ := name_comp_l M hZF χ ν B Y hn
   refine_pack ⟨t, g, ht, hg, htE, fun a p => (hgE a p).trans ⟨fun hh => (hχ a p).mp hh.2.2, ?_⟩⟩
   rintro ⟨x, s, c, hxD, hxp, hc, ha⟩
-  exact ⟨(hY a).mpr ⟨x, hxD, (hψ x a).mpr ⟨p, s, c, hxp, hc, ha⟩⟩,
+  exact ⟨(hY a).mpr ⟨x, hxD, ⟨p, s, c, hxp, hc, ha⟩⟩,
     ((two_step_mem_l h hxp).mp (hd x hxD)).2.1.1, (hχ a p).mpr ⟨x, s, c, hxD, hxp, hc, ha⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -108,7 +105,7 @@ variable {M : SetTheory.Structure.{u}} {B R z b A T W C S D t g : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) {U} (hU : Generic_d M B R z U)
 local_alias "E" => extension_l M hZF B R z U
 
-theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hd : Antichain_d M C S C D) (htg : Step_index_d M B b D t g)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ x c, Check_d M b x c → Qval_d M B R z U c (e x))
@@ -188,7 +185,7 @@ theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       obtain_dep ⟨a, p, s, ha, hap, hp, rfl⟩ := (member x).mp hx
       obtain_dep ⟨v, hsv⟩ := name_value_l (R := R) (z := z) (U := U) (hsn ha hap)
       exact ⟨v, value ha hap hp hsv, (edge _ _).mpr ⟨a, p, s, ha, hap, hp, rfl, hsv⟩⟩
-  obtain_dep ⟨K, hK⟩ := ZF.exists_range_of_setFunction hE J hF.1 hF.2.1
+  obtainₛ K, hK := ⟪ranₛ(G)⟫
   have hInj : (E).IsSetInjectionFromTo J G I K := by
     refine ⟨⟨hF.1, hF.2.1, fun x hx => ?_⟩, fun x y v hx hy => ?_⟩
     · obtain_dep ⟨v, _, hxv⟩ := hF.2.2 x hx

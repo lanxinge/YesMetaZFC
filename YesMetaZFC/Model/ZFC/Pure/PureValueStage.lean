@@ -39,7 +39,7 @@ noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interp
   function := (E hℳ).function
   relation := valueRelations hℳ
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) where
+theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) where
   function symbol args output := by
     change (PureRelatedStage.interpretation.function symbol).satisfies (templateEnv (.cons output (mapValues interpretation args))) ↔ _
     exact (PureValueOperator.realizes hℳ).function symbol args output
@@ -76,7 +76,7 @@ noncomputable def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
   | symbol,args => 𝒩.relInterp symbol args
 
 /-- 原正文的每个递归调用确实保持四个外层参数。 -/
-theorem parameters_preserved (𝒩 : Structure.{0,0,0,x} S)
+theoremₛ parameters_preserved (𝒩 : Structure.{0,0,0,x} S)
     (family : 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s)
     (kind : Kind) (carrier interpretation symbols assignment length code result : 𝒩.Carrier s) :
     PredicateExpansion.evaluate (sourceFamilyRelations 𝒩 family)
@@ -85,7 +85,7 @@ theorem parameters_preserved (𝒩 : Structure.{0,0,0,x} S)
       (templateEnv (.cons length (.cons code (.cons result (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil))))))) : Env 𝒩 [] [s,s,s,s,s,s,s]) (condition kind) := by
   cases kind <;> rfl
 
-theorem family_relations_actual (hℳ : Theory.Models ℳ theory) (symbol : RelationSymbol)
+theoremₛ family_relations_actual (hℳ) (symbol : RelationSymbol)
     (args : Values (E hℳ).model.Carrier (S.relDomain symbol)) :
     sourceFamilyRelations (E hℳ).model (state hℳ) symbol args ↔ valueRelations hℳ symbol args := by
   revert symbol
@@ -99,7 +99,7 @@ theorem family_relations_actual (hℳ : Theory.Models ℳ theory) (symbol : Rela
       | .cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))) =>
         exact source_relations_actual hℳ (state hℳ carrier interpretation symbols assignment) .termListValue (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))))
 
-theorem condition_satisfaction (hℳ : Theory.Models ℳ theory) (kind : Kind)
+theoremₛ condition_satisfaction (hℳ kind)
     (carrier interpretation symbols assignment length code result : Carrier ℳ) :
     (condition kind).satisfies (templateEnv (.cons length (.cons code (.cons result (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) ↔
       Condition hℳ (state hℳ carrier interpretation symbols assignment) kind carrier interpretation symbols assignment length code result := by
@@ -114,7 +114,7 @@ theorem condition_satisfaction (hℳ : Theory.Models ℳ theory) (kind : Kind)
 
 noncomputable def termValueDefinition : Formula S [] [s,s,s,s,s,s] :=
   .iff (.rel .termValue (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil))))))) (term_value_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))))
-theorem termValue_definition (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment code result : Carrier ℳ) :
+theoremₛ termValue_definition (hℳ carrier interpretation symbols assignment code result) :
     termValueDefinition.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil)))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s]) := by
   change membership ℳ (tuple hℳ .term (zero hℳ) code result) (state hℳ carrier interpretation symbols assignment) ↔ _
   apply (equation hℳ .term carrier interpretation symbols assignment (zero hℳ) code result).trans
@@ -125,7 +125,7 @@ theorem termValue_definition (hℳ : Theory.Models ℳ theory) (carrier interpre
 
 noncomputable def termListValueDefinition : Formula S [] [s,s,s,s,s,s,s] :=
   .iff (.rel .termListValue (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))))) (term_list_value_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here))))))))
-theorem termListValue_definition (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
+theoremₛ termListValue_definition (hℳ carrier interpretation symbols assignment length code result) :
     termListValueDefinition.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) := by
   change membership ℳ (tuple hℳ .termList length code result) (state hℳ carrier interpretation symbols assignment) ↔ _
   apply (equation hℳ .termList carrier interpretation symbols assignment length code result).trans
@@ -135,5 +135,5 @@ theorem termListValue_definition (hℳ : Theory.Models ℳ theory) (carrier inte
 noncomputable def relationCovered : RelationSymbol → Bool
   | .termValue | .termListValue => true
   | symbol => PureRelatedStage.relationCovered symbol
-theorem dependencies_covered (kind : Kind) : formulaCovered PureRelatedStage.functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
+theoremₛ dependencies_covered (kind) : formulaCovered PureRelatedStage.functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureValueStage

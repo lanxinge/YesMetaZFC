@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
+theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
     (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
     (ι : Env (rt_model_l C nc) 46) (issued : Formula.satisfies ι tg_issued0_m)
     (hw : (ι.bound 0).val = ω) (ne : ι.bound 23 ≠ ι.bound 1)

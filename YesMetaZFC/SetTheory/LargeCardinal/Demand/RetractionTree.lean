@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_first_alphabet_l {ω A B C P Y F e one T U x₀ a₀ b₀ : M.Domain}
+theoremₛ td_first_alphabet_l {ω A B C P Y F e one T U x₀ a₀ b₀}
     (hw : M.IsOmega ω) (space : Fseq_space_d I ω Y F) (pair : M.IsCartesianProduct I P B C)
     (triple : M.IsCartesianProduct I Y A P) (empty : ∀ x, ¬ M.mem x e) (succ : M.SuccessorOf one e)
     (hx : M.mem x₀ A) (ha : M.mem a₀ B) (hb : M.mem b₀ C) (fill : Tr_first_d hZF F one T U) :
@@ -35,7 +35,7 @@ theorem td_first_alphabet_l {ω A B C P Y F e one T U x₀ a₀ b₀ : M.Domain}
     obtain_dep ⟨t,tab⟩ := (I).total a b
     obtain_dep ⟨p,px⟩ := (I).total x₀ t
     have hp := (triple p).mpr ⟨x₀,hx,t,(pair t).mpr ⟨a,ha,b,hb,tab⟩,px⟩
-    obtain_dep ⟨q,fq,constant⟩ := ZF.exists_constantFunction hZF I (source := one) hp
+    obtainₛ q, fq, constant := ⟪one ↦ p⟫ using I via hp
     have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
     obtain_dep ⟨one',succ',homega⟩ := hw.1.2 e heω
     have ho : M.mem one ω := succ'.eq hZF.1 succ ▸ homega
@@ -58,7 +58,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_pull_d.tree_l {ω A F₀ R π Y F S T : M.Domain}
+theoremₛ Td_pull_d.tree_l {ω A F₀ R π Y F S T}
     (pull : Td_pull_d hZF ω A F π S T) (retract : Tr_retract_d I ω A F₀ R π)
     (inputs : Fseq_space_d I ω A F₀) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S) : Tree_d F T := by
   refine ⟨fun q hq => ((pull q).mp hq).1,?_⟩
@@ -69,9 +69,9 @@ theorem Td_pull_d.tree_l {ω A F₀ R π Y F S T : M.Domain}
     intro i hi
     obtain_dep ⟨p,_,ip⟩ := fq'.2.2 i hi
     exact (join.1.2 i).mpr ⟨p,ip.elim fun z hz => ⟨z,hz.1,sub z hz.2⟩⟩
-  obtain_dep ⟨s',rs⟩ := ZF.exists_restriction hZF I s m
-  obtain_dep ⟨a',ra⟩ := ZF.exists_restriction hZF I a m
-  obtain_dep ⟨b',rb⟩ := ZF.exists_restriction hZF I b m
+  obtainₛ s', rs := ⟪s ↾ m⟫ using I
+  obtainₛ a', ra := ⟪a ↾ m⟫ using I
+  obtainₛ b', rb := ⟪b ↾ m⟫ using I
   have fs' := rs.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fs) mn
   obtain_dep ⟨t',_,st'⟩ := retract.function.2.1 s' ((inputs s').mpr ⟨m,hm,fs'⟩)
   have ft := fn0_function_l (ZF.modelsKP hZF) (retract.length n s t hn fs st)
@@ -102,7 +102,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_pull_d.projection_l {ω A π Y F S T U V P x y : M.Domain}
+theoremₛ Td_pull_d.projection_l {ω A π Y F S T U V P x y}
     (pull : Td_pull_d hZF ω A F π S T) (hw : M.IsOmega ω)
     (function : M.IsSetFunction I π)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S) (alphabet : Td_alphabet_d S U V)
@@ -149,7 +149,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_retraction_tree_l {ω A F₀ R π S U V e one a₀ : M.Domain}
+theoremₛ td_retraction_tree_l {ω A F₀ R π S U V e one a₀}
     (hw : M.IsOmega ω) (inputs : Fseq_space_d I ω A F₀) (retract : Tr_retract_d I ω A F₀ R π)
     (source : Td_tree_d I ω A S) (alphabet : Td_alphabet_d S U V) (chosen : M.mem a₀ U)
     (separated : Td_separated_d S) (empty : ∀ x, ¬ M.mem x e) (succ : M.SuccessorOf one e) :
@@ -173,22 +173,19 @@ theorem td_retraction_tree_l {ω A F₀ R π S U V e one a₀ : M.Domain}
     by balance [td_tree_of_l] ,letters,
     fun z hz hz' => separated.alphabet_l alphabet z ((letters.1 z).mpr hz) ((letters.2 z).mpr hz')⟩
 
-theorem Td_pull_d.filled_projection_l {ω A π S T W U V P Y F e one x y : M.Domain}
+theoremₛ Td_pull_d.filled_projection_l {ω A π S T W U V P Y F e one x y}
     (pull : Td_pull_d hZF ω A F π S T) (fill : Tr_first_d hZF F one T W)
-    (hw : M.IsOmega ω) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S) (treeT : Tree_d F T)
-    (alphabet : Td_alphabet_d S U V) (pair : M.IsCartesianProduct I P U V) (triple : M.IsCartesianProduct I Y A P)
-    (empty : ∀ x, ¬ M.mem x e) (succ : M.SuccessorOf one e) (function : M.IsSetFunction I π)
+    (hw) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S) (treeT : Tree_d F T)
+    (alphabet) (pair : M.IsCartesianProduct I P U V) (triple : M.IsCartesianProduct I Y A P)
+    (empty succ) (function : M.IsSetFunction I π)
     (fx : Fn0_d ω A x) (fy : Fn0_d ω A y) (path : Tr_path_d hZF ω π x y)
     (projection : Td_projection_d hZF ω U V Y F W x) : Td_projection_d hZF ω U V Y F S y := by
   obtain_dep ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
   exact pull.projection_l hZF hw function space tree alphabet pair triple fx fy path
     ⟨q,a,b,fa,onto,fb,fq,by balance [Iff.mp, fill.branch_l] ,join⟩
 
-theorem Td_pull_d.filled_counter_l {ω A π S T W U V P Y F one x y : M.Domain}
-    (pull : Td_pull_d hZF ω A F π S T) (fill : Tr_first_d hZF F one T W)
-    (hw : M.IsOmega ω) (space : Fseq_space_d I ω Y F) (alphabet : Td_alphabet_d S U V)
-    (pair : M.IsCartesianProduct I P U V) (triple : M.IsCartesianProduct I Y A P)
-    (fx : Fn0_d ω A x) (path : Tr_path_d hZF ω π x y)
+theoremₛ Td_pull_d.filled_counter_l ..
+    (pull fill hw space alphabet pair triple fx path)
     (win : Dg_first_win_d hZF ω U V W x) : Dg_first_win_d hZF ω U V S y := by
   apply win.mono_nodes_l hZF hw
   intro n t a b hn rt node

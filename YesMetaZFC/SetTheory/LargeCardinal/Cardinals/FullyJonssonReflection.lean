@@ -25,7 +25,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原判据在真实共同幂集层中，等价于完整的背景完全 Jónsson 性。 -/
-theorem fj_criterion_absolute_l {ω κ V P T : M.Domain} (hω : M.IsOmega ω)
+theoremₛ fj_criterion_absolute_l {ω κ V P T} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V) (power : M.IsPowerSetOf P V)
     (np : Nonempty {x // M.mem x P}) {d} (ρ : Env (rt_model_l P np) d) (wt kt vt tt : Term d)
     (hw : (wt.eval ρ).val = ω) (hk : (kt.eval ρ).val = κ)
@@ -98,7 +98,7 @@ local_alias "NZ" => ZFC.models_zf_l (nu_models_zfc_l hZFC hU)
 local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_models_zfc_l hZFC hU)))
 
 /-- 源的完全 Jónsson 性在同一普通超幂的恒等种子处成立。 -/
-theorem nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U)
+theoremₛ nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U)
     (normal : Nm_normal_d κ U) (full : FullyJonsson_d I ω κ)
     {s : Nu_rep_m I κ} (id : Nu_identity_d Z s) {w : (N).Domain} (image : Nu_image_d I hU.1 ω w) :
     FullyJonsson_d NI w (nu_class_l I hU.1 s) := by
@@ -147,8 +147,7 @@ theorem nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d 
 
 include hU in
 /-- 真正测度一且无界的完全 Jónsson 反射集合，仍属于给定的同一个 U。 -/
-theorem fully_jonsson_reflect_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U)
-    (normal : Nm_normal_d κ U) (full : FullyJonsson_d I ω κ) : ∃ C, M.mem C U ∧
+theoremₛ fully_jonsson_reflect_l (hn complete normal full) : ∃ C, M.mem C U ∧
       (∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α) ∧
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
   obtain_dep ⟨s, id⟩ := nu_identity_exists_l Z κ

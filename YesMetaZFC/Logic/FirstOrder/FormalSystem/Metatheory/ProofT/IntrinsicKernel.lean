@@ -30,13 +30,13 @@ derive_theory_subset intrinsic_arithmetic_evaluation_theory ⊆ intrinsic_proof_
 derive_theory_subset intrinsic_proof_row_theory ⊆ intrinsic_proof_theory
 
 /-- 统一理论上的有限算术求值支撑。 -/
-theorem intrinsic_proof_arithmetic_support :
+theoremₛ intrinsic_proof_arithmetic_support :
     ArithmeticEvaluationSupport intrinsic_proof_theory :=
   intrinsic_arithmetic_evaluation_support.theory_weaken
     intrinsic_arithmetic_evaluation_theory_subset_intrinsic_proof_theory
 
 /-- 统一理论上的证明行承载支撑。 -/
-theorem intrinsic_proof_row_support_unified :
+theoremₛ intrinsic_proof_row_support_unified :
     IntrinsicProofRowSupport intrinsic_proof_theory :=
   intrinsic_proof_row_support.theory_weaken
     intrinsic_proof_row_theory_subset_intrinsic_proof_theory
@@ -50,7 +50,7 @@ derive_theory_subset formal_language_encoding_theory ⊆ intrinsic_proof_theory
 derive_theory_subset natural_addition_bound_theory ⊆ intrinsic_proof_theory
 
 /-- 统一内在理论上的直接结构码支撑。 -/
-theorem intrinsic_proof_structural_sequence_support :
+theoremₛ intrinsic_proof_structural_sequence_support :
     StructuralSequenceCodeSupport intrinsic_proof_theory where
   toFiniteSequenceSpaceSupport :=
     intrinsic_proof_row_support_unified.toFiniteSequenceSpaceSupport
@@ -63,7 +63,7 @@ theorem intrinsic_proof_structural_sequence_support :
 derive_theory_subset godel_pairing_core_theory ⊆ intrinsic_proof_theory
 
 /-- 配数计算和有限 numeral 反演组成统一证书核心。 -/
-theorem intrinsic_certificate_core :
+theoremₛ intrinsic_certificate_core :
     CertificateCore intrinsic_proof_theory where
   toFiniteCore :=
     ArithmeticSupport.finite_core
@@ -73,7 +73,7 @@ theorem intrinsic_certificate_core :
       intrinsic_proof_arithmetic_support left right
 
 /-- 新内在证明链的完整统一支撑。 -/
-theorem intrinsic_proof_support :
+theoremₛ intrinsic_proof_support :
     IntrinsicProofSupport intrinsic_proof_theory :=
   IntrinsicProofSupport.ofCoreAndRows
     intrinsic_certificate_core intrinsic_proof_row_support_unified

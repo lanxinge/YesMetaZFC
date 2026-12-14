@@ -38,16 +38,16 @@ noncomputable def Output_d (P : D → D → Prop) (t y : D) : Prop :=
     ((¬ ∃ i : D, Hit_d (L := L) P t i) ∧ Pair P₁ t y)
 
 /-- 任一配对的两个坐标都在码的后继之下。 -/
-private theorem pair_lt_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) {a b z : D}
+private theoremₛ pair_lt_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) {a b z : D}
     (h : Pair a b z) : Z2.lt_l a (Z2.succ_l z) ∧ Z2.lt_l b (Z2.succ_l z) :=
   let e := PA.Pairing.coordinates_m hO h
   ⟨(PA.lt_succ_m hO).mpr e.1, (PA.lt_succ_m hO).mpr e.2⟩
 
-private theorem restrict_ex_m {b : D} {P : D → Prop} (h : ∀ x, P x → Z2.lt_l x b) :
+private theoremₛ restrict_ex_m {b : D} {P : D → Prop} (h : ∀ x, P x → Z2.lt_l x b) :
     (∃ x, Z2.lt_l x b ∧ P x) ↔ ∃ x, P x :=
   ⟨fun ⟨x, _, e⟩ => ⟨x, e⟩, fun ⟨x, e⟩ => ⟨x, h x e, e⟩⟩
 
-private theorem read_sat_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (η : Env L [] Δ) (ν : Env L Γ Θ)
+private theoremₛ read_sat_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (η : Env L [] Δ) (ν : Env L Γ Θ)
     (e : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (i x : Term τ Γ Θ N) :
     (read_m φ r i x).satisfies ν ↔ Read_d φ η (i.eval ν) (x.eval ν) := by
   unfold read_m Read_d
@@ -64,8 +64,7 @@ private theorem read_sat_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (η :
       | here => rfl
       | there v => exact e v
 
-private theorem first_sat_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (η : Env L [] Δ) (ν : Env L Γ Θ)
-    (e : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (i x : Term τ Γ Θ N) :
+private theoremₛ first_sat_m (φ r η ν e i x) :
     (first_m φ r i x).satisfies ν ↔ First_d (L := L) (Read_d φ η) (i.eval ν) (x.eval ν) := by
   unfold first_m First_d
   apply and_congr (read_sat_m φ r η ν e i x)
@@ -74,9 +73,7 @@ private theorem first_sat_m (φ : Matrix_m Δ) (r : VariableRenaming Δ Θ) (η 
   have h := read_sat_m φ r η (ν.pushBound w) (fun v => e v) (i.weakenBound N) (.bvar .here)
   rwa [Term.eval_weakenBound] at h
 
-private theorem hit_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (φ : Matrix_m Δ)
-    (r : VariableRenaming Δ Θ) (η : Env L [] Δ) (ν : Env L Γ Θ)
-    (e : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (t i : Term τ Γ Θ N) :
+private theoremₛ hit_sat_m (hO φ r η ν e) (t i : Term τ Γ Θ N) :
     (hit_m φ r t i).satisfies ν ↔ Hit_d (L := L) (Read_d φ η) (t.eval ν) (i.eval ν) := by
   have read (x : D) := first_sat_m φ r η (ν.pushBound x) (fun v => e v) (i.weakenBound N) (.bvar .here)
   unfold hit_m Hit_d
@@ -86,9 +83,7 @@ private theorem hit_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) 
     rfl
   · exact fun _ h => (pair_lt_m hO h.1).2
 
-private theorem output_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (φ : Matrix_m Δ)
-    (r : VariableRenaming Δ Θ) (η : Env L [] Δ) (ν : Env L Γ Θ)
-    (e : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (t y : Term τ Γ Θ N) :
+private theoremₛ output_sat_m (hO φ r η ν e) (t y : Term τ Γ Θ N) :
     (output_m φ r t y).satisfies ν ↔ Output_d (L := L) (Read_d φ η) (t.eval ν) (y.eval ν) := by
   have below {i : D} (h : Hit_d (L := L) (Read_d φ η) (t.eval ν) i) : Z2.lt_l i (Z2.succ_l (t.eval ν)) := by
     obtain_dep ⟨x, h, _⟩ := h
@@ -99,7 +94,7 @@ private theorem output_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_
     ((¬ ∃ i : D, Z2.lt_l i (Z2.succ_l (t.eval ν)) ∧ Hit_d (L := L) (Read_d φ η) (t.eval ν) i) ∧ Pair P₁ (t.eval ν) (y.eval ν))) ↔ _
   exact or_congr (restrict_ex_m (fun _ h => below h.1)) (and_congr (not_congr (restrict_ex_m (fun _ => below))) Iff.rfl)
 
-theorem graph_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (φ : Matrix_m Δ) (η : Env L [] Δ) (z : D) :
+theoremₛ graph_sat_m (hO φ η) (z : D) :
     (graph_m φ).satisfies (η.pushFree z) ↔ ∃ t y : D, Pair t y z ∧ Output_d (L := L) (Read_d φ η) t y := by
   have read (t y : D) := output_sat_m hO φ (fun v => .there v) η (((η.pushFree z).pushBound t).pushBound y)
     (fun _ => rfl) (.bvar (.there .here)) (.bvar .here)
@@ -113,24 +108,24 @@ theorem graph_sat_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (φ : 
 
 variable {P : Z2.num_l L → Z2.num_l L → Prop}
 
-private theorem hit_index_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t i j : D}
+private theoremₛ hit_index_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t i j}
     (a : Hit_d (L := L) P t i) (b : Hit_d (L := L) P t j) : i = j := by
   obtain_dep ⟨x, ha, _⟩ := a
   obtain_dep ⟨y, hb, _⟩ := b
   exact (PA.Pairing.injective_m hD i x j y ha hb).1
 
-private theorem hit_input_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t u i : D}
-    (a : Hit_d (L := L) P t i) (b : Hit_d (L := L) P u i) : t = u := by
+private theoremₛ hit_input_m (hD) {t u i}
+    (a) (b : Hit_d (L := L) P u i) : t = u := by
   obtain_dep ⟨x, ha, sa⟩ := a
   obtain_dep ⟨y, hb, sb⟩ := b
   have e := Internal.minimum_unique_m (L := L) hD sa.1 sb.1 sa.2 sb.2
   subst y
   balance [Pairing.unique_m]
 
-private theorem distinct_tags_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) : P₀ ≠ P₁ :=
+private theoremₛ distinct_tags_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) : P₀ ≠ P₁ :=
   (Q.nonzero_m hQ P₀).symm
 
-theorem output_total_m (t : D) : ∃ y : D, Output_d (L := L) P t y := by
+theoremₛ output_total_m (t : D) : ∃ y : D, Output_d (L := L) P t y := by
   by_cases h : ∃ i : D, Hit_d (L := L) P t i
   · obtain_dep ⟨i, hi⟩ := h
     obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₀ i
@@ -138,7 +133,7 @@ theorem output_total_m (t : D) : ∃ y : D, Output_d (L := L) P t y := by
   · obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₁ t
     exact ⟨y, .inr ⟨h, hy⟩⟩
 
-theorem output_functional_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t y z : D}
+theoremₛ output_functional_m (hD) {t y z}
     (a : Output_d (L := L) P t y) (b : Output_d (L := L) P t z) : y = z := by
   rcases a with ⟨i, hi, ha⟩ | ⟨ha, hy⟩
   · rcases b with ⟨j, hj, hb⟩ | ⟨hb, _⟩
@@ -150,8 +145,8 @@ theorem output_functional_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta
     · exact (ha ⟨j, hj⟩).elim
     · balance [Pairing.unique_m]
 
-theorem output_injective_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t u y : D}
-    (a : Output_d (L := L) P t y) (b : Output_d (L := L) P u y) : t = u := by
+theoremₛ output_injective_m (hD) {t u y}
+    (a) (b : Output_d (L := L) P u y) : t = u := by
   have distinct := distinct_tags_m (L := L) (Fragment.robinson_m (ISigma1.qf_m hD))
   rcases a with ⟨i, hi, ha⟩ | ⟨_, ha⟩ <;> rcases b with ⟨j, hj, hb⟩ | ⟨_, hb⟩
   · have e := (PA.Pairing.injective_m hD _ _ _ _ ha hb).2
@@ -162,7 +157,7 @@ theorem output_injective_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_
   · exact (PA.Pairing.injective_m hD _ _ _ _ ha hb).2
 
 /-- 首坐标为零的配对直接给出第二坐标的平方。 -/
-theorem zero_square_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (i : D) :
+theoremₛ zero_square_m (hO) (i : D) :
     Pair P₀ i (mul_l (ℳ := M) i i) := by
   have hQ := Fragment.robinson_m hO
   by_cases h : i = P₀
@@ -171,7 +166,7 @@ theorem zero_square_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (i :
   · exact .inl ⟨PA.zero_lt_m hO h, Q.add_zero_m hQ _⟩
 
 /-- 零标记出现在值域中，当且仅当对应索引有命中输入。 -/
-theorem zero_tag_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {i y : D} (p : Pair P₀ i y) :
+theoremₛ zero_tag_m (hD) {i y : D} (p : Pair P₀ i y) :
     (∃ t : D, Output_d (L := L) P t y) ↔ ∃ t : D, Hit_d (L := L) P t i := by
   refine ⟨?_, fun ⟨t, h⟩ => ⟨t, .inl ⟨i, h, p⟩⟩⟩
   rintro ⟨t, ⟨j, h, q⟩ | ⟨_, q⟩⟩

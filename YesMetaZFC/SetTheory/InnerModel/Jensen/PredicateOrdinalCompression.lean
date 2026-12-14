@@ -16,7 +16,7 @@ variable {M : Structure.{u}}
 private set_predicate Ra_tc_nat_d / ra_tc_nat_m (B E i n y) in M :=
   ⟪∃ p ∈ B, kpair0_sat_l(p,i,n) ∧ rd_entry0_sat_l(y,p,E)⟫
 
-private theorem ra_tc_nat_delta_l {d} (B E i n y : Term d) : (ra_tc_nat_m B E i n y).IsDelta0 :=
+private theoremₛ ra_tc_nat_delta_l {d} (B E i n y : Term d) : (ra_tc_nat_m B E i n y).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
 variable (k : M.Models KP) in
@@ -25,13 +25,13 @@ private set_predicate Ra_tc_rel_d / ra_tc_rel_m (B E ω θ z o x y) in M using k
     (x ∈ ω ∧ Ra_tc_nat_d(B,E,z,x,y)) ∨
     (∃ n ∈ ω, ∃ l ∈ ω, ∃ F ∈ B, Oc_tail_d(B,θ,n,l,F,x) ∧ Ra_tc_nat_d(B,E,o,n,y))⟫
 
-private theorem ra_tc_rel_delta_l {d} (B E ω θ z o x y : Term d) : (ra_tc_rel_m B E ω θ z o x y).IsDelta0 :=
+private theoremₛ ra_tc_rel_delta_l {d} (B E ω θ z o x y : Term d) : (ra_tc_rel_m B E ω θ z o x y).IsDelta0 :=
   .disj (.conj (.mem ..) (.conj (.neg (.mem ..)) (.atom ..))) <|
     .disj (.conj (.mem ..) (ra_tc_nat_delta_l ..))
       (.existsMem _ (.existsMem _ (.existsMem _ (.conj (oc_tail_delta_l ..) (ra_tc_nat_delta_l ..)))))
 
 /-- 当 θ 是非零极限序数，θ+ω 在包含它的 Jensen 层中可单射进 θ。 -/
-theorem ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y) (lt : M.IsLimitOrdinal θ) (rY : M.mem ρ Y)
     (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) ρ θ ω) :
     ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f ρ θ := by
@@ -172,8 +172,7 @@ private set_predicate Ra_sq_into_d / ra_sq_into_m (Y ρ) in M using k,k.1,(kp_pa
 
 /-- 典范枚举覆盖全方块时反转它。否则先压到较小限序数；
     最后一个 ω 段由两个自然数标签吸收。 -/
-theorem ja_square_into_l (Z : M.Models ZF) {ω A α Y ρ : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y) (lim : M.IsLimitOrdinal ρ) (rY : M.mem ρ Y) :
+theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ X F, M.mem X Y ∧ M.mem F Y ∧ M.IsCartesianProduct I X ρ ρ ∧ M.IsSetInjectionFromTo I F X ρ := by
   let k := ZF.modelsKP Z

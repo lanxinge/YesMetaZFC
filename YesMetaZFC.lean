@@ -1,7 +1,7 @@
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic
 import YesMetaZFC.Basic
 import YesMetaZFC.LargeCardinals
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreGCH
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSelfWindow
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CorePower
 import YesMetaZFC.Model
 import YesMetaZFC.Model.SmallGraph

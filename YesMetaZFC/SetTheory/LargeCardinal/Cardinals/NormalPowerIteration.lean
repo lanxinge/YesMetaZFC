@@ -15,8 +15,8 @@ set_predicate Nm_power_shift_d / nm_power_shift_m (n κ X D p j q r a b) in M us
     ∀ s h, esp_entry(s,h,g) ↔ s ∈ D ∧ Nm_curry_value_d(n,κ,X,f,s,h)⟫
 
 /-- 任意内部有限幂的实际约化幂良基且外延，原模型经常值图进入其传递坍塌。 -/
-theorem nm_power_collapse_l (hZFC : M.Models ZFC)
-    {ω κ U n D V X R c d G p C T : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
+theoremₛ nm_power_collapse_l (hZFC : M.Models ZFC)
+    {ω κ U n D V X R c d G p C T} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     (wκ : M.mem ω κ) (measure : Nm_measure_d κ U) (hn : M.mem n ω)
     (hd : ∀ s, M.mem s D ↔ Fn0_d n κ s) (vp : Nm_power_d Z n D U V)
     (tx : M.TransitiveSet X) (src : Smem_d I c X R) (space : M.IsFunctionSpace I G D X)
@@ -43,14 +43,13 @@ theorem nm_power_collapse_l (hZFC : M.Models ZFC)
 
 /-- 沿同一末坐标的函数截面，实际后继有限幂与旧坍塌模型拥有的
 正规超幂同构。旧模型的超幂只用其自身拥有的代表。 -/
-theorem nm_power_iterate_l (hZFC : M.Models ZFC)
+theoremₛ nm_power_iterate_l (hZFC)
     {ω κ U n m D E V W S θ X R c d G p C T Y y K j u a v b
       G' q C' T' d' : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
-    (hn : M.mem n ω) (hm : M.SuccessorOf m n) (space : Fseq_space_d I ω κ S)
-    (hd : ∀ s, M.mem s D ↔ Fn0_d n κ s) (he : ∀ s, M.mem s E ↔ Fn0_d m κ s)
-    (vp : Nm_power_d Z n D U V) (wp : Nm_power_d Z m E U W)
-    (regular : M.IsRegularCardinal I θ) (rank : V_d I θ X) (src : Smem_d I c X R) (κX : M.mem κ X) (uX : M.mem U X)
+    (hw hκ wκ measure hn) (hm : M.SuccessorOf m n) (space : Fseq_space_d I ω κ S)
+    (hd) (he : ∀ s, M.mem s E ↔ Fn0_d m κ s)
+    (vp) (wp : Nm_power_d Z m E U W)
+    (regular : M.IsRegularCardinal I θ) (rank : V_d I θ X) (src) (κX : M.mem κ X) (uX : M.mem U X)
     (functions : M.IsFunctionSpace I G D X) (old : Rp_model_d I D X V R d G p C T)
     (ty : M.TransitiveSet Y) (dst : Smem_d I y Y K)
     (collapse : Smap_d I ω d y C Y j) (bij : M.IsSetBijectionFromTo I j C Y)
@@ -97,8 +96,8 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
     exact (nm_measure_sat_l (smem_ext_l I dst.1 dst.2 ty Z.1) η _ _).mp
       ((smap_source_l I Z hw old.code dst.1 collapse φ cl ρ η (Fin.cases Uj (fun _ => κj))).mp truth)
   have inner := nm_base_trans_l Z ty dst internal
-  obtain_dep ⟨H,hs⟩ := ZF.exists_functionSpace Z I κ X
-  obtain_dep ⟨_,id⟩ := ZF.exists_identityBijection Z I κ
+  obtainₛ H, hs := ⟪κ ⟶ X⟫ using I
+  obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
   have κθ := ZF.v_ordinal_height_l Z rank hκ κX
   have own h (hH : M.mem h H) : M.mem h X :=
     (ZF.v_small_function_l Z regular κθ ⟨_,id.1⟩ κX rank ((hs h).mp hH)).choose_spec.2.2
@@ -107,8 +106,8 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
       (gB : Rd_entry_d g B p) (Bh : Rd_entry_d B h j) : Fn0_d k.val Y h := by
     apply (nm_power_domain_l Z hZFC hw oldU tx src ty dst functions old collapse κX κconst κp gB κj Bh).mpr
     exact ⟨D,oldU.1.2.1,fun s sh => (fg.2.2 s sh).imp fun x hx => ⟨hx.2,fn0_of_function_l kp ((hs x).mp hx.1)⟩⟩
-  obtain_dep ⟨h,fh,_⟩ := ZF.exists_constantFunction Z I (source := κ) κX
-  obtain_dep ⟨g,fg,_⟩ := ZF.exists_constantFunction Z I (source := D) ((hs h).mpr fh)
+  obtainₛ h, fh, _ := ⟪κ ↦ κ⟫ using I via κX
+  obtainₛ g, fg, _ := ⟪D ↦ h⟫ using I via ((hs h).mpr fh)
   obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
   obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
   obtain_dep ⟨e,r,N,Q,nested⟩ := rp_model_exists_l I Z inner (fun f hf => ((fam f).mp hf).2) ⟨h,(fam h).mpr ⟨hY,dom fg gB Bh⟩⟩ K
@@ -131,27 +130,25 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
     exact (rp_kernel_l I Z.1 newU.1.base_l next.map fa gb).trans
       ((rp_atom_eq_l I (R := R)).symm.trans ((compare true fA gB Au Bv cf cg).trans
       ((rp_atom_eq_l I (R := K)).trans (rp_kernel_l I Z.1 inner nested.map ux vy).symm)))
-  let ρ : Env M 8 := ⟨fun i => [n,κ,X,D,p,j,q,r].get i,fun _ => n⟩
-  let φ : BinarySchema 8 := {
-    code := closedₛ nm_power_shift_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest}
-  have sat a b : φ.denote ρ a b ↔ Nm_power_shift_d Z n κ X D p j q r a b := readₛ nm_power_shift_sat_l Z ..
-  obtain_dep ⟨i,fi,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := C') (target := N) (by
+  obtainₛ i, fi, graph := ⟪a ∈ C' ↦ b ∈ N | Nm_power_shift_d(n, κ, X, D, p, j, q, r, a, b)⟫ using I
+  case total =>
     intro a ha
     obtain_dep ⟨f,fa⟩ := (next.map.range a).mp ha
     obtain_dep ⟨g,fg,read⟩ := nm_curry_l Z on hm hd he (next.map.functions f (next.map.projection.input_mem_of_pairMember fa)) hs
     obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
     obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
     obtain_dep ⟨b,_,hb⟩ := nested.map.projection.2.2 h ((fam h).mpr ⟨hY,dom fg gB Bh⟩)
-    exact ⟨b,(sat a b).mpr ⟨f,g,B,h,fa,gB,Bh,hb,read⟩⟩) (by
+    exact ⟨b,⟨f,g,B,h,fa,gB,Bh,hb,read⟩⟩
+  case unique =>
     intro a _ b c ab ac
-    exact (equal ((sat a b).mp ab) ((sat a c).mp ac)).mp rfl) (by
+    exact (equal ab ac).mp rfl
+  case bound =>
     intro a b _ h
-    obtain_dep ⟨_,_,_,f,_,_,_,fb,_⟩ := (sat a b).mp h
-    exact nested.map.projection.output_mem_of_pairMember fb)
+    obtain_dep ⟨_,_,_,f,_,_,_,fb,_⟩ := h
+    exact nested.map.projection.output_mem_of_pairMember fb
   have table a b : Rd_entry_d a b i ↔ Nm_power_shift_d Z n κ X D p j q r a b :=
-    (graph a b).trans ⟨fun h => (sat a b).mp h.2,fun h =>
-      ⟨next.map.projection.output_mem_of_pairMember h.choose_spec.choose_spec.choose_spec.choose_spec.1,(sat a b).mpr h⟩⟩
+    (graph a b).trans ⟨fun h => h.2,fun h =>
+      ⟨next.map.projection.output_mem_of_pairMember h.choose_spec.choose_spec.choose_spec.choose_spec.1,h⟩⟩
   have ij : M.IsSetBijectionFromTo I i C' N := ⟨⟨fi,fun a b x ax bx =>
     (equal ((table a x).mp ax) ((table b x).mp bx)).mpr rfl⟩,fun x hx => by
       obtain_dep ⟨f,fx⟩ := (nested.map.range x).mp hx
@@ -168,10 +165,10 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
   have iso := smap_of_iso_l I Z hw next.code nested.code ij rel
   obtain_dep ⟨wf,_,Y₁,J₁,e₁,K₁,_,ty₁,dst₁,raw,bJ,_,_,_⟩ :=
     nm_power_collapse_l Z hZFC hw hκ wκ measure mω he wp tx src all next
-  obtain_dep ⟨inv,invb,invread⟩ := ZF.exists_inverseBijectionWithPairs Z I ij
+  obtainₛ inv, invb, invread := ⟪invₛ(i)⟫ via ij
   have good := wf_of_map_l Z wf (fn0_of_function_l kp invb.1.1) (fun a b x y ab ax by₀ =>
     (rel x y a b ((invread a x).mp ax) ((invread b y).mp by₀)).mpr ab)
-  obtain_dep ⟨j₁,fj,cj⟩ := ZF.exists_compositionFunction Z I invb.1.1 bJ.1.1
+  obtainₛ j₁, fj, cj := ⟪J₁ ∘ inv⟫ via invb.1.1, bJ.1.1
   have bj : M.IsSetBijectionFromTo I j₁ N Y₁ := ⟨⟨fj,fun a b x ax bx => by
     obtain_dep ⟨_,u,au,ux⟩ := (cj a x).mp ax
     obtain_dep ⟨_,v,bv,vx⟩ := (cj b x).mp bx
@@ -203,8 +200,8 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
   have inc : M.IsIncreasingOrdinalSequence I a₀ n := ⟨⟨⟨on,fn.1,fn.2.1⟩,
     fun i hi x ix => ((ids i x).mp ix).2 ▸ on.mem hi⟩,
     fun i _ j _ ij x y ix jy => ((ids j y).mp jy).2 ▸ ((ids i x).mp ix).2 ▸ ij⟩
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet Z D
-  obtain_dep ⟨J,hJ⟩ := ZF.exists_powerSet Z E
+  obtainₛ P, hP := ⟪𝒫(D)⟫
+  obtainₛ J, hJ := ⟪𝒫(E)⟫
   obtain_dep ⟨t,ft,values,push⟩ := nm_power_project_l Z hw hκ wκ measure hn mω fa' inc hd he hP hJ vp wp
   have drop s a z (sd : M.mem s D) (ze : M.mem z E) (app : Nm_append_d Z n s a z) : Rd_entry_d z s t := by
     refine (values z s).mpr ⟨ze,(hd s).mp sd,fun i hi => ?_⟩
@@ -248,7 +245,7 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
     obtain_dep ⟨z,app,zf⟩ := nm_append_full_l Z on hm ((hd s).mp sd) ak
     have zx := (c.value_l ft ((fs f).mp fG) (drop s a z sd ((he z).mpr zf) app)).mpr sx
     exact ((gc s h).mp sh).2.2 a x |>.mpr ⟨ak,z,app,zx⟩
-  obtain_dep ⟨j₀,jb,jr⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ j₀, jb, jr := ⟪invₛ(j)⟫ via bij
   have el := smap_of_iso_l I Z hw dst.1 old.code jb (fun a b x y ax by₀ =>
     (collapse.relation_l I Z hw old.code dst.1 ((jr a x).mp ax) ((jr b y).mp by₀)).symm)
   obtain_dep ⟨s,es,cs⟩ := smap_comp_l I Z el elm

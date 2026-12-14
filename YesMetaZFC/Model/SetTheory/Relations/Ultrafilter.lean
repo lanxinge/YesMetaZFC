@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Types.PointwiseWitness
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系源实际拥有的子集族
 
@@ -20,39 +20,27 @@ set_predicate Rt_trace_d / rt_trace_m (D t R B A) in M using I :=
 noncomputable def Rt_source_d (X R D t P : M.Domain) : Prop := ∀ A, M.mem A P ↔
   ∃ B, M.mem B X ∧ Rt_trace_d I D t R B A
 
-theorem rt_trace_exists_l (hZF : M.Models ZF) (D t R B : M.Domain) : ∃ A, Rt_trace_d I D t R B A := by
-  let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases R (fun _ => B)), fun _ => D⟩
-  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-    (Formula.orderedPairMem 𝒞 .newest (.bound 4) (.bound 3))) }
-  obtain_dep ⟨A, spec⟩ := ZF.separation_exists_d hZF φ ρ D
-  refine ⟨A, fun s => (spec s).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I]; rfl
+theoremₛ rt_trace_exists_l (hZF : M.Models ZF) (D t R B : M.Domain) : ∃ A, Rt_trace_d I D t R B A := by
+  obtainₛ A, spec := ⟪s ∈ D | ∃ y, ⟨s, y⟩[_] ∈ t ∧ ⟨y, B⟩[_] ∈ R⟫ using I
+  exact ⟨A, spec⟩
 
-theorem rt_source_exists_l (hZF : M.Models ZF) (X R D t : M.Domain) : ∃ P, Rt_source_d I X R D t P := by
-  let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases t (Fin.cases R (fun _ => X))), fun _ => X⟩
-  let φ : UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 4)
-      (rt_trace_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)) }
-  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF D
-  obtain_dep ⟨P, spec⟩ := ZF.separation_exists_d hZF φ ρ Q
-  have read A : φ.denote ρ A ↔ ∃ B, M.mem B X ∧ Rt_trace_d I D t R B A := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rt_trace_sat_l I]; rfl
+theoremₛ rt_source_exists_l (hZF) (X R D t : M.Domain) : ∃ P, Rt_source_d I X R D t P := by
+  obtainₛ Q, power := ⟪𝒫(D)⟫
+  obtainₛ P, spec := ⟪A ∈ Q | ∃ B ∈ X, Rt_trace_d(D, t, R, B, A)⟫ using I
   refine ⟨P, fun A => (spec A).trans ?_⟩
-  exact ⟨fun h => (read A).mp h.2, fun h => ⟨(power A).mpr (fun s hs => h.elim fun _ hb => ((hb.2 s).mp hs).1),
-    (read A).mpr h⟩⟩
+  exact ⟨fun h => h.2, fun h => ⟨(power A).mpr (fun s hs => h.elim fun _ hb => ((hb.2 s).mp hs).1),
+    h⟩⟩
 
-theorem Rt_trace_d.value_l {X R D t B A s x} (trace : Rt_trace_d I D t R B A)
+theoremₛ Rt_trace_d.value_l {X R D t B A s x} (trace : Rt_trace_d I D t R B A)
     (ft : M.IsSetFunctionFromTo I t D X) (hsx : M.PairMember I s x t) :
     M.mem s A ↔ M.PairMember I x B R := (trace s).trans
   ⟨fun ⟨_, y, hsy, hy⟩ => ft.1.2 s y x hsy hsx ▸ hy,
     fun hx => ⟨ft.input_mem_of_pairMember hsx, x, hsx, hx⟩⟩
 
-theorem Rt_source_d.pointwise_l {X R D t P d B A b E F n r a}
-    (h : Rt_source_d I X R D t P) (ft : M.IsSetFunctionFromTo I t D X)
+theoremₛ Rt_source_d.pointwise_l {X R D t P d B A b E F n r a}
+    (h : Rt_source_d I X R D t P) (ft)
     (domain : ∀ s x, M.PairMember I s x t → M.PairMember I x d R)
-    (hB : M.mem B X) (trace : Rt_trace_d I D t R B A)
+    (hB : M.mem B X) (trace)
     (truth : ∀ x, M.mem x X → (M.PairMember I x B R ↔
       M.PairMember I x d R ∧ Pe_sat_d I b d X R E F n r a x)) :
     M.mem A P ∧ ∀ s x, M.PairMember I s x t →
@@ -75,24 +63,16 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 内部滤子成员的全部实际坐标迹由一次背景分离构造。 -/
-theorem rt_measure_exists_l (hZF : M.Models ZF) (X R D t U : M.Domain) :
+theoremₛ rt_measure_exists_l (hZF : M.Models ZF) (X R D t U : M.Domain) :
     ∃ V, ∀ A, M.mem A V ↔ ∃ B, M.mem B X ∧ M.PairMember I B U R ∧ Rt_trace_d I D t R B A := by
-  let ρ : Env M 5 := ⟨Fin.cases U (Fin.cases t (Fin.cases R (Fin.cases D (fun _ => X)))), fun _ => X⟩
-  let φ : UnarySchema 5 := {
-    code := closedₛ Formula.existsMem (.bound 5)
-      (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 4))
-      (rt_trace_m (𝒞 := 𝒞) (.bound 5) (.bound 3) (.bound 4) .newest (.bound 1))) }
-  have read A : φ.denote ρ A ↔ ∃ B, M.mem B X ∧ M.PairMember I B U R ∧ Rt_trace_d I D t R B A := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_orderedPairMem_iff I, rt_trace_sat_l I]; rfl
-  obtain_dep ⟨Q, power⟩ := ZF.exists_powerSet hZF D
-  obtain_dep ⟨V, spec⟩ := ZF.separation_exists_d hZF φ ρ Q
+  obtainₛ Q, power := ⟪𝒫(D)⟫
+  obtainₛ V, spec := ⟪A ∈ Q | ∃ B ∈ X, ⟨B, U⟩[_] ∈ R ∧ Rt_trace_d(D, t, R, B, A)⟫ using I
   refine ⟨V, fun A => (spec A).trans ?_⟩
-  exact ⟨fun h => (read A).mp h.2, fun h => ⟨(power A).mpr
-    (fun s hs => h.elim fun _ h => ((h.2.2 s).mp hs).1), (read A).mpr h⟩⟩
+  exact ⟨fun h => h.2, fun h => ⟨(power A).mpr
+    (fun s hs => h.elim fun _ h => ((h.2.2 s).mp hs).1), h⟩⟩
 
 /-- 原滤基的全部坐标迹仍是滤基；所属结构无需满足任何集合论公理。 -/
-theorem rt_base_l (hZF : M.Models ZF) {X R D t V : M.Domain}
+theoremₛ rt_base_l (hZF) {X R D t V}
     (nx : ∃ x, M.mem x X) (d u : (smdl_structure_l I (R := R) nx).Domain)
     (ft : M.IsSetFunctionFromTo I t D X)
     (domain : ∀ s x, M.PairMember I s x t → M.PairMember I x d.val R)
@@ -120,11 +100,9 @@ theorem rt_base_l (hZF : M.Models ZF) {X R D t V : M.Domain}
   exact ⟨C, (spec C).mpr ⟨c.val, c.property, hcu, trC⟩, pull trA ca, pull trB cb⟩
 
 /-- 满坐标上的子集判定可外置到泛型滤子。原模型只须能截取子集、求差及求交。 -/
-theorem rt_predicate_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
-    (nx : ∃ x, M.mem x X) (hN : (smdl_structure_l I (R := R) nx).Models KP)
-    (d : (smdl_structure_l I (R := R) nx).Domain)
-    (ft : M.IsSetFunctionFromTo I t D X)
-    (domain : ∀ s x, M.PairMember I s x t → M.PairMember I x d.val R)
+theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
+    (nx) (hN : (smdl_structure_l I (R := R) nx).Models KP)
+    (d ft domain)
     (onto : ∀ x, M.mem x X → M.PairMember I x d.val R → ∃ s, M.mem s D ∧ M.PairMember I s x t)
     (source : Rt_source_d I X R D t P)
     (H : (smdl_structure_l I (R := R) nx).Domain → Prop)
@@ -149,7 +127,7 @@ theorem rt_predicate_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
   -- 任意坐标迹先在原模型内截到 d，随后才作子集比较。
   have normalize A (hA : M.mem A P) : ∃ a : N.Domain, N.MemberSubset a d ∧ Rt_trace_d I D t R a.val A := by
     obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA
-    obtain_dep ⟨a, cut⟩ := KP.intersection_exists_d hN d (⟨B, hB⟩ : N.Domain)
+    obtainₛ a, cut := ⟪z ∈ d | z ∈ ⌜(⟨B, hB⟩ : N.Domain)⌝ₛ⟫
     refine ⟨a, fun x hx => ((cut x).mp hx).1, fun s => ?_⟩
     by_cases hs : M.mem s D
     · obtain_dep ⟨x, hx, hsx⟩ := ft.2.2 s hs
@@ -167,7 +145,7 @@ theorem rt_predicate_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
     refine ⟨bounds, (source D).mpr ⟨d.val, d.property, top⟩, ?_, ?_⟩
     · intro A hA
       obtain_dep ⟨a, _, ha⟩ := normalize A hA
-      obtain_dep ⟨b, diff⟩ := KP.difference_exists_d hN a d
+      obtainₛ b, diff := ⟪z ∈ d | z ∉ a⟫
       obtain_dep ⟨B, hb⟩ := rt_trace_exists_l I hZF D t R b.val
       refine ⟨B, (source B).mpr ⟨b.val, b.property, hb⟩, fun s => ?_⟩
       by_cases hs : M.mem s D
@@ -179,7 +157,7 @@ theorem rt_predicate_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
     · intro A B hA hB
       obtain_dep ⟨a, _, ha⟩ := normalize A hA
       obtain_dep ⟨b, _, hb⟩ := normalize B hB
-      obtain_dep ⟨c, inter⟩ := KP.intersection_exists_d hN a b
+      obtainₛ c, inter := ⟪z ∈ a | z ∈ b⟫
       obtain_dep ⟨C, hc⟩ := rt_trace_exists_l I hZF D t R c.val
       refine ⟨C, (source C).mpr ⟨c.val, c.property, hc⟩, fun s => ?_⟩
       by_cases hs : M.mem s D
@@ -225,15 +203,11 @@ theorem rt_predicate_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
       (fun h => (spec B).mpr ⟨b, h, trB⟩)
 
 /-- 满坐标上的内部极大滤子给出精确子集代数上的真实超滤。 -/
-theorem rt_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
-    (nx : ∃ x, M.mem x X) (hN : (smdl_structure_l I (R := R) nx).Models KP)
-    (d u : (smdl_structure_l I (R := R) nx).Domain)
-    (ft : M.IsSetFunctionFromTo I t D X)
-    (domain : ∀ s x, M.PairMember I s x t → M.PairMember I x d.val R)
-    (onto : ∀ x, M.mem x X → M.PairMember I x d.val R → ∃ s, M.mem s D ∧ M.PairMember I s x t)
+theoremₛ rt_ultra_l (hZF) {X R D t P V}
+    (nx hN d u ft domain onto)
     (power : ∃ p, (smdl_structure_l I (R := R) nx).IsPowerSetOf p d)
-    (source : Rt_source_d I X R D t P) (measure : Maximal_d d u)
-    (spec : ∀ A, M.mem A V ↔ ∃ B, M.mem B X ∧ M.PairMember I B u.val R ∧ Rt_trace_d I D t R B A) :
+    (source) (measure : Maximal_d d u)
+    (spec) :
     Rel_ultra_d D P V := by
   obtain_dep ⟨_,power⟩ := power
   exact rt_predicate_ultra_l I hZF nx hN d ft domain onto source (fun a => (smdl_structure_l I (R := R) nx).mem a u)
@@ -242,11 +216,10 @@ theorem rt_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
     (fun A => (spec A).trans ⟨fun ⟨b,hb,h,t⟩ => ⟨⟨b,hb⟩,h,t⟩,fun ⟨b,h,t⟩ => ⟨b.val,b.property,h,t⟩⟩)
 
 /-- 满坐标精确读取任意内部子集的测度成员资格，不要求坐标子集本身是源对象码。 -/
-theorem rt_measure_read_l {X R D t V A : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rt_measure_read_l {X R D t V A} (nx)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (d u a : (smdl_structure_l I (R := R) nx).Domain)
-    (ft : M.IsSetFunctionFromTo I t D X)
-    (onto : ∀ x, M.mem x X → M.PairMember I x d.val R → ∃ s, M.mem s D ∧ M.PairMember I s x t)
+    (ft onto)
     (sub : (smdl_structure_l I (R := R) nx).MemberSubset a d)
     (trace : Rt_trace_d I D t R a.val A)
     (bounded : ∀ b : (smdl_structure_l I (R := R) nx).Domain,

@@ -35,7 +35,7 @@ private derive_theory_subset natural_exponentiation_theory ⊆ godel_pairing_cor
 namespace ArithmeticEvaluationSupport
 
 /-- 有限算术求值支撑沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (S : ArithmeticEvaluationSupport T)
     (hTU : Theory.Extends U T) :
@@ -48,9 +48,9 @@ theorem theory_weaken
     hTU (S.contains_godel_pairing_core hSentence)
 
 /-- 每个外部有限 numeral 在支撑理论中属于对象 `ω`。 -/
-theorem finite_numeral_mem_omega
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ finite_numeral_mem_omega
+    .. (S)
+    {free} {Γ}
     (number : Nat) :
     Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ := by
   exact FirstOrder.Derives.theory_weaken
@@ -58,9 +58,9 @@ theorem finite_numeral_mem_omega
     (infinity_finite_numeral_mem_omega number)
 
 /-- 加法定义合同可在当前求值支撑中直接使用。 -/
-theorem addition_definition_instance_derives
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ addition_definition_instance_derives
+    .. (S)
+    {free} {Γ}
     (left right result : SetOpenTerm free) :
     Γ ⊢ₘ[T] natural_addition_definition_instance left right result := by
   apply FirstOrder.Derives.theory_weaken
@@ -69,10 +69,10 @@ theorem addition_definition_instance_derives
   balance [natural_addition_definition_instance_derives]
 
 /-- 乘法定义合同可在当前求值支撑中直接使用。 -/
-theorem multiplication_definition_instance_derives
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (left right result : SetOpenTerm free) :
+theoremₛ multiplication_definition_instance_derives
+    .. (S)
+    {free} {Γ}
+    (left right result) :
     Γ ⊢ₘ[T] natural_multiplication_definition_instance left right result := by
   apply FirstOrder.Derives.theory_weaken
     (show Theory.Extends T natural_multiplication_theory from by
@@ -80,9 +80,9 @@ theorem multiplication_definition_instance_derives
   balance [natural_multiplication_definition_instance_derives]
 
 /-- 幂定义合同可在当前求值支撑中直接使用。 -/
-theorem exponentiation_definition_instance_derives
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ exponentiation_definition_instance_derives
+    .. (S)
+    {free} {Γ}
     (base exponent result : SetOpenTerm free) :
     Γ ⊢ₘ[T] natural_exponentiation_definition_instance base exponent result := by
   apply FirstOrder.Derives.theory_weaken
@@ -92,9 +92,9 @@ theorem exponentiation_definition_instance_derives
   balance [natural_exponentiation_definition_instance_derives]
 
 /-- 配数定义合同可在当前求值支撑中直接使用。 -/
-theorem pairing_definition_instance_derives
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ pairing_definition_instance_derives
+    .. (S)
+    {free} {Γ}
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[T] godel_pairing_definition_instance left right candidate := by
   apply FirstOrder.Derives.theory_weaken S.contains_godel_pairing_core
@@ -108,7 +108,7 @@ noncomputable def intrinsic_arithmetic_evaluation_theory : SetTheory :=
     finite_sequence_support_theory
 
 /-- 新联合理论的有限序列算术求值支撑实例。 -/
-theorem intrinsic_arithmetic_evaluation_support :
+theoremₛ intrinsic_arithmetic_evaluation_support :
     ArithmeticEvaluationSupport intrinsic_arithmetic_evaluation_theory where
   toFiniteSequenceEvaluationSupport :=
     finite_sequence_support_instance.toFiniteSequenceEvaluationSupport.theory_weaken (by theory_inclusion)

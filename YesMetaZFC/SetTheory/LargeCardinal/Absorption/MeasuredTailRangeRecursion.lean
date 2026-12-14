@@ -17,7 +17,7 @@ set_predicate Nm_return_range_d / nm_return_range_m (ω d Y H) in M using I₀ :
 
 /-- 把此前各条返回腿的像按包含合并。定向商的关系沿同一个终点回拉良基，
 其传递坍塌的返回像恰为此前各像之并。 -/
-theorem nm_return_union_l {ω d Y S J H : M.Domain}
+theoremₛ nm_return_union_l {ω d Y S J H}
     (hw : M.IsOmega ω) (target : Smem_d I d Y S) (ty : M.TransitiveSet Y) (union : M.IsUnionOf H J)
     (ne : ∃ A, M.mem A J)
     (directed : ∀ A B, M.mem A J → M.mem B J → ∃ C, M.mem C J ∧ M.MemberSubset A C ∧ M.MemberSubset B C)
@@ -54,24 +54,19 @@ theorem nm_return_union_l {ω d Y S J H : M.Domain}
     obtain_dep ⟨a,ha⟩ := stage.1.2.1
     have hi := idx ((stage.2.1 a).mp ha).2
     obtain_dep ⟨b,N,K,j,mN,tn,ej,rj⟩ := rows i hi
-    let ρ : Env M 2 := ⟨Fin.cases e (fun _ => j),fun _ => j⟩
-    let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
-      (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))}
-    have sat a y : φ.denote ρ a y ↔ ∃ x, Rd_entry_d a x e ∧ Rd_entry_d y x j := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨l,fl,ls⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := N) (by
+    obtainₛ l, fl, table := ⟪a ∈ X ↦ y ∈ N | ∃ x, Rd_entry_d(a, x, e) ∧ Rd_entry_d(y, x, j)⟫ using I
+    case total =>
       intro a ha
       obtain_dep ⟨h,ai⟩ := (stage.2.1 a).mp ha
       obtain_dep ⟨x,_,ax⟩ := fe.2.1 a h
       obtain_dep ⟨y,yx⟩ := (rj x).mp (value ai ax)
-      exact ⟨y,(sat a y).mpr ⟨x,ax,yx⟩⟩)
-      (fun a _ y z hy hz => by
-        obtain_dep ⟨x,ax,yx⟩ := (sat a y).mp hy
-        obtain_dep ⟨w,aw,zw⟩ := (sat a z).mp hz
-        exact ej.1.2 y z x yx (((fn0_function_l kp fe).1.2 a x w ax aw).symm ▸ zw))
-      (fun a y _ h => ej.1.1.input_mem_of_pairMember ((sat a y).mp h).choose_spec.2)
-    have table a y := (ls a y).trans (and_congr_right fun _ => sat a y)
+      exact ⟨y,⟨x,ax,yx⟩⟩
+    case unique =>
+      intro a _ y z hy hz
+      obtain_dep ⟨x,ax,yx⟩ := hy
+      obtain_dep ⟨w,aw,zw⟩ := hz
+      exact ej.1.2 y z x yx (((fn0_function_l kp fe).1.2 a x w ax aw).symm ▸ zw)
+    case bound => exact fun a y _ h => ej.1.1.input_mem_of_pairMember h.choose_spec.2
     have bl : M.IsSetBijectionFromTo I l X N := ⟨⟨fl,fun a b y ay by₀ => by
       obtain_dep ⟨ha,x,ax,yx⟩ := (table a y).mp ay
       obtain_dep ⟨hb,w,bw,yw⟩ := (table b y).mp by₀
@@ -96,19 +91,14 @@ theorem nm_return_union_l {ω d Y S J H : M.Domain}
       exact ⟨y,(table a y).mpr ⟨ha,x,ax,yx⟩,yx⟩
   have elm : Di_elementary_d I ω L A p F V := by
     intro i j c X R c' X' R' left right ij
-    let ρ : Env M 2 := ⟨Fin.cases F (fun _ => X'),fun _ => F⟩
-    let φ : BinarySchema 2 := {code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 2))}
-    have sat a b : φ.denote ρ a b ↔ M.mem b X' ∧ Rd_entry_d a b F := by
-      simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨k,fk,ks⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := X') (by
+    obtainₛ k, fk, table := ⟪a ∈ X ↦ b ∈ X' | b ∈ X' ∧ Rd_entry_d(a, b, F)⟫ using I
+    case total =>
       intro a ha
       obtain_dep ⟨b,bj,ab⟩ := sys.total a i j ((left.2.1 a).mp ha).2 ij
-      exact ⟨b,(sat a b).mpr ⟨(right.2.1 b).mpr ⟨(sys.index.bound_l bj).1,bj⟩,ab⟩⟩)
-      (fun a _ b c ab ac => sys.unique a b c j ((right.2.1 b).mp ((sat a b).mp ab).1).2
-        ((right.2.1 c).mp ((sat a c).mp ac).1).2 ((sat a b).mp ab).2 ((sat a c).mp ac).2)
-      (fun a b _ h => ((sat a b).mp h).1)
-    have table a b := (ks a b).trans (and_congr_right fun _ => sat a b)
+      exact ⟨b,⟨(right.2.1 b).mpr ⟨(sys.index.bound_l bj).1,bj⟩,ab⟩⟩
+    case unique =>
+      exact fun a _ b c ab ac => sys.unique a b c j ((right.2.1 b).mp ab.1).2
+        ((right.2.1 c).mp ac.1).2 ab.2 ac.2
     obtain_dep ⟨f,ef,fs⟩ := cone i c X R left
     obtain_dep ⟨g,eg,gs⟩ := cone j c' X' R' right
     refine ⟨k,smap_factor_l I Z ef eg fk (fun a b x ab bx => ?_),table⟩
@@ -141,7 +131,7 @@ theorem nm_return_union_l {ω d Y S J H : M.Domain}
       fun h => ((target.2 z x).mp ((same z (ty y hy z h)).mpr ((target.2 z y).mpr ⟨ty y hy z h,hy,h⟩))).2.2⟩
   obtain_dep ⟨n,P,r,hP,hr,extCode⟩ := sext_code_l Z hw
   obtain_dep ⟨D,hD,f,hf⟩ := senv_space_l I Z ω mc.2.1
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨f',hf',ff'⟩ := smap_assign_exists_l I Z er.1.1 ((hD f).mp hf)
   have ec := (extCode C T D f mc.2.1 hD hf).mp
     ((er.ssat_l I Z.1 mc target.1 hP hr hD hE hf ((hE f').mpr hf') ff').mpr
@@ -182,7 +172,7 @@ private set_predicate Nm_tail_op_d / nm_tail_op_m (A Y K H₀ s H) in M :=
     ((∃ i P, esp_entry(i,P,s)) ∧ ¬ Nm_tail_data_d(A,s) ∧
       ∀ y, y ∈ H ↔ ∃ i P, esp_entry(i,P,s) ∧ y ∈ P)⟫
 
-private theorem nm_tail_op_l {A Y K H₀ : M.Domain} (fa : M.IsSetFunction I A) :
+private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
     M.IsClassFunctionOnTransfiniteSequences I (Nm_tail_op_d A Y K H₀) := by
   intro s ⟨α,oa,fs,ds⟩
   have empty : (∀ i P, ¬ Rd_entry_d i P s) ∨ ∃ i P, Rd_entry_d i P s := by
@@ -196,16 +186,8 @@ private theorem nm_tail_op_l {A Y K H₀ : M.Domain} (fa : M.IsSetFunction I A) 
       · exact (none i P ip).elim⟩
   by_cases hd : Nm_tail_data_d A s
   · obtain_dep ⟨i,P,a,li,ip,ia⟩ := hd
-    let φ : UnarySchema 4 := {
-      code := closedₛ (Formula.existsMem (.bound 1) (.conj
-        (Formula.existsMem (.bound 5) (fn0_m (.bound 5) .newest (.bound 1)))
-        (rd_entry0_m (.bound 3) (.bound 1) .newest))) }
-    let ρ : Env M 4 := ⟨fun i => [P,a,K,Y].get i,fun _ => P⟩
-    have sat y : φ.denote ρ y ↔ ∃ f, M.mem f P ∧ (∃ C, M.mem C Y ∧ Fn0_d K C f) ∧ Rd_entry_d a y f := by
-      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨H,hH⟩ := ZF.separation_exists_d Z φ ρ Y
-    have ev : Nm_tail_eval_d Y K a P H := fun y => (hH y).trans (and_congr_right fun _ => sat y)
+    obtainₛ H, hH := ⟪y ∈ Y | ∃ f ∈ P, (∃ C ∈ Y, Fn0_d(K, C, f)) ∧ rd_entry0_sat_l(a, y, f)⟫
+    have ev : Nm_tail_eval_d Y K a P H := fun y => hH y
     have same : ∀ j Q b, Nm_tail_last_d s j → Rd_entry_d j Q s → Rd_entry_d j b A → j = i ∧ Q = P ∧ b = a := by
       intro j Q b lj jq jb
       have ji : j = i := by
@@ -222,8 +204,8 @@ private theorem nm_tail_op_l {A Y K H₀ : M.Domain} (fa : M.IsSetFunction I A) 
     · obtain ⟨rfl,rfl,rfl⟩ := same j Q b lj jq jb
       exact Z.1.eq_of_same_members H' H fun y => (e y).trans (ev y).symm
     · exact (no ⟨i,P,a,li,ip,ia⟩).elim
-  · obtain_dep ⟨D,ran⟩ := ZF.exists_range_of_setFunction Z I fs ds
-    obtain_dep ⟨H,hh⟩ := KP.exists_union (ZF.modelsKP Z) D
+  · obtainₛ D, ran := ⟪ranₛ(s)⟫
+    obtainₛ H, hh := ⟪⋃D⟫
     have ru y : M.mem y H ↔ ∃ i P, Rd_entry_d i P s ∧ M.mem y P := (hh y).trans
       ⟨fun ⟨P,hP,yP⟩ => ((ran P).mp hP).imp fun i ip => ⟨P,ip,yP⟩,
         fun ⟨i,P,ip,yP⟩ => ⟨P,(ran P).mpr ⟨i,ip⟩,yP⟩⟩
@@ -235,7 +217,7 @@ private theorem nm_tail_op_l {A Y K H₀ : M.Domain} (fa : M.IsSetFunction I A) 
     · exact Z.1.eq_of_same_members H' H fun y => (r y).trans (ru y).symm
 
 /-- 源侧返回像具有实际集合图，末指标也包含在图的定义域内。 -/
-theorem nm_tail_ranges_l {A Y K H₀ ℓ : M.Domain} (fa : M.IsSetFunctionFromTo I A ℓ Y)
+theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ Y)
     (ol : M.IsOrdinal ℓ) :
     ∃ β F, M.SuccessorOf β ℓ ∧ M.IsSequenceOfLength I F β ∧
       (∀ o H, (∀ x, ¬ M.mem x o) → Rd_entry_d o H F → H = H₀) ∧
@@ -244,7 +226,7 @@ theorem nm_tail_ranges_l {A Y K H₀ ℓ : M.Domain} (fa : M.IsSetFunctionFromTo
       ∀ α H, M.IsLimitOrdinal α → Rd_entry_d α H F →
         ∀ y, M.mem y H ↔ ∃ i P, M.mem i α ∧ Rd_entry_d i P F ∧ M.mem y P := by
   let kp := ZF.modelsKP Z
-  obtain ⟨β,succ⟩ := KP.exists_successor kp ℓ
+  obtainₛ β, succ := ⟪succₛ(ℓ)⟫
   let ρ : Env M 4 := ⟨fun i => [A,Y,K,H₀].get i,fun _ => H₀⟩
   let φ : BinarySchema 4 := {
     code := closedₛ (nm_tail_op_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)}

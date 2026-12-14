@@ -23,7 +23,7 @@ noncomputable def Cl_root_point_d (ω z c κ J S γ : M.Domain) : Prop :=
       ∃ β, M.IsOrdinal β ∧ M.mem β γ ∧ ∀ y, M.mem y β ↔ M.mem y Y ∧ M.IsOrdinal y
 
 /-- 原实码在此层解出同一根，统一比较任意真实历史。 -/
-theorem cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
+theoremₛ cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (iter : Co_iterable_d Z ω Ω z c κ J)
     (code : Rc_read_d I ω x c) (trS : M.TransitiveSet S) (xS : M.mem x S) (smallS : M.CardinalLessOrEqual I S ω)
@@ -40,7 +40,7 @@ theorem cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
   let nK := ZF.modelsKP nZ
   have lim : M.IsLimitOrdinal γ := by
     refine ⟨oγ,?_,?_⟩
-    · obtain_dep ⟨q,emp⟩ := KP.exists_empty nK
+    · obtainₛ q, emp := ⟪∅[N]⟫
       have oq : N.IsOrdinal q := Structure.IsOrdinal.of_no_members emp
       exact ⟨q.val,(cut q.val).mpr ⟨q.property,(rt_ordinal_iff_l tr ny kp q).mp oq⟩⟩
     · intro a ha
@@ -58,11 +58,10 @@ theorem cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
 
 /-- 同一个原根确定一份全长度蓝图及实际连续枚举。每个枚举点固定临界像，
     每个更高枚举点严格界定低行的整体序数高度。 -/
-theorem cl_root_critical_club_l {ω Ω z c X R κ J P m : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    (zero : ∀ x, ¬ M.mem x z) (meas : Measurable_d I m)
-    (root : Co_row_d Z ω c X R κ J P) (size : M.CardinalLessOrEqual I X ω)
-    (iter : Co_iterable_d Z ω Ω z c κ J) :
+theoremₛ cl_root_critical_club_l {ω Ω z c X R κ J P m}
+    (wf hw hΩ zero) (meas : Measurable_d I m)
+    (root) (size : M.CardinalLessOrEqual I X ω)
+    (iter) :
     ∃ x B S Δ C j, Rc_read_d I ω x c ∧ (∀ y, M.mem y B ↔ y = x) ∧ Tc_d B S ∧
       Cr_long_d CM ω B (fun a => M.mem a Δ) ∧
       Cr_sharp_at_d Z ω B Ω Δ C j ∧
@@ -70,7 +69,7 @@ theorem cl_root_critical_club_l {ω Ω z c X R κ J P m : M.Domain}
       ∀ γ, M.mem γ C → Cl_root_point_d CM ω z c κ J S γ := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨x,B,S,code,single,tc,smallS⟩ := cl_root_real_seed_l CM hw root.transitive root.model.1 size
-  obtain_dep ⟨f,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,id.1⟩⟩
   have reg := ZFC.hartogs_regular_l I CM hw inf hΩ
   have ωΩ := cl_omega_below_hartogs_l kp hw hΩ

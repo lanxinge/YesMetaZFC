@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部集合中名称的泛型像 N[G]
 
@@ -20,13 +20,11 @@ set_predicate Ng_name_d / ng_name_m (B N t) in M :=
   ⟪name_sat_l(B, t) ∧ (∀ s p, entry_sat_l(s, p, t) ↔ s ∈ N ∧ name_sat_l(B, s) ∧ p ∈ B)⟫
 
 
-theorem ng_source_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ S, Ng_source_d M B N S := by
-  let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let φ : UnarySchema 1 := { code := closedₛ name_m (.bound 1) .newest }
-  obtain ⟨S, hS⟩ := ZF.separation_exists_d hZF φ ρ N
-  exact ⟨S, fun s => (hS s).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 _ _ _)⟩
+theoremₛ ng_source_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ S, Ng_source_d M B N S := by
+  obtainₛ S, hS := ⟪s ∈ N | Name_d(B, s)⟫
+  exact ⟨S, hS⟩
 
-theorem ng_name_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ t, Ng_name_d M B N t := by
+theoremₛ ng_name_exists_l (hZF B N) : ∃ t, Ng_name_d M B N t := by
   obtain ⟨S, hS⟩ := ng_source_exists_l M hZF B N
   let φ : BinarySchema 0 := { code := .truth }
   obtain_dep ⟨t, ht, _, he⟩ := name_comp_l M hZF φ ⟨Fin.elim0, fun _ => B⟩ B S (fun s hs => ((hS s).mp hs).2)
@@ -34,7 +32,7 @@ theorem ng_name_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ t, Ng_name_d
   simp only [schema_eval, φ, Formula.satisfies_truth_iff, and_true, hS s]
   exact and_assoc
 
-theorem ng_name_unique_l (hE : Extensional M) {B N s t} (hs : Ng_name_d M B N s) (ht : Ng_name_d M B N t) : s = t := by
+theoremₛ ng_name_unique_l (hE : Extensional M) {B N s t} (hs : Ng_name_d M B N s) (ht : Ng_name_d M B N t) : s = t := by
   have rel {t} (ht : Name_d M B t) : ∀ p, M.mem p t → ∃ a b, KPair_d M p a b := by
     obtain_dep ⟨S, ht, hS⟩ := ht
     exact fun p hp => (hS t ht p hp).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
@@ -46,8 +44,8 @@ noncomputable def Ng_mem_d (B R z : M.Domain) (U : M.Domain → Prop) (N : M.Dom
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 
 /-- 规范名称的泛型值正是 N 中名称的全部值；没有遗漏或额外的商类。 -/
-theorem ng_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-    {N t} {Y : Name_quot_l M B R z U} (ht : Ng_name_d M B N t) (hY : Qval_d M B R z U t Y)
+theoremₛ ng_value_l (O : Cond_order_d M B R z) (hZF) (hU : Generic_d M B R z U)
+    .. {Y} (ht) (hY : Qval_d M B R z U t Y)
     (x : Name_quot_l M B R z U) : x ∈ Y ↔ Ng_mem_d M B R z U N x := by
   rw [qval_mem_l O hZF hU hY]
   constructor
@@ -58,15 +56,15 @@ theorem ng_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_
     exact ⟨s, p, (ht.2 s p).mpr ⟨hs, qval_name_l hx, (hU.proper p hp).1⟩, hp, hx⟩
 
 /-- 从任意内部集合 N 直接构造扩张中的实际集合 N[G] 及其逐成员刻画。 -/
-theorem ng_set_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U) (N : M.Domain) :
+theoremₛ ng_set_l (O hZF hU N) :
     ∃ Y : (extension_l M hZF B R z U).Domain, ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x := by
   obtain ⟨t, ht⟩ := ng_name_exists_l M hZF B N
   obtain ⟨Y, hY⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
   exact ⟨Y, by balance [ng_value_l]⟩
 
 /-- 传递地集合的全部名称值仍组成传递集合；直接沿名称条目的有限成员路径回拉。 -/
-theorem ng_transitive_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-    {X} {Y : (extension_l M hZF B R z U).Domain} (hX : M.TransitiveSet X)
+theoremₛ ng_transitive_l (O hZF hU)
+    {X} {Y} (hX : M.TransitiveSet X)
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) : (extension_l M hZF B R z U).TransitiveSet Y := by
   intro x hx y hy
   obtain_dep ⟨t, htX, htx⟩ := (hY x).mp hx

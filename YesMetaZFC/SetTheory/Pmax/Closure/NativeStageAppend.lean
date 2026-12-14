@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
 /-- 将实际行表和全部入腿接入任意原阶段运行，保存全部旧字段。 -/
-theorem cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V C D B₀ : M.Domain}
+theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V C D B₀}
     (hw : M.IsOmega ω) (codes : Scode_d I ω B₀) (uniform : Sc_uniform_schema_d M ω)
     (run : Cl_stage_run_native_d K ω Ω z E α T Qs Gs H As L P)
     (next : Cl_countable_rows_native_d K ω z β b E F' N' J' V)
@@ -27,7 +27,7 @@ theorem cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V C 
   obtain_dep ⟨G,og⟩ := (gd o).mp ow
   have ord := (diag o Q G oq og).order
   have no := KP.mem_irrefl_d K α
-  obtain ⟨η,hη⟩ := KP.exists_successor K α
+  obtainₛ η, hη := ⟪succₛ(α)⟫
   have oη := KP.successor_isOrdinal K ord.ordinal hη
   have index t : M.mem t η ↔ M.mem t α ∨ t = α :=
     (hη t).trans (or_congr Iff.rfl ⟨K.1.eq_of_same_members t α,fun e => e ▸ fun _ => Iff.rfl⟩)

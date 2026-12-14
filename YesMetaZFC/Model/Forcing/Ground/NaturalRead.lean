@@ -12,13 +12,13 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v w
 variable {N : Structure.{u}} {M : Structure.{v}} {E : Structure.{w}}
 
-theorem natural_basis_read_l (hN : N.Models KP) (hM : Extensional M) (hE : Extensional E)
+theoremₛ natural_basis_read_l (hN : N.Models KP) (hM : Extensional M) (hE : Extensional E)
     (k : N.Domain → M.Domain) (ki : Function.Injective k)
     (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {ω : N.Domain} (hw : N.IsOmega ω) (hΩ : M.IsOmega (k ω))
-    {z c s : E.Domain} {c₀ s₀ : M.Domain} (basis : Mc_nat_d (j ω) z c s)
+    {ω} (hw : N.IsOmega ω) (hΩ : M.IsOmega (k ω))
+    {z c s} {c₀ s₀} (basis : Mc_nat_d (j ω) z c s)
     (fc : Fn0_d (k ω) (k ω) c₀) (fs : Fn0_d (k ω) (k ω) s₀)
     (rc : Fn_read_d k j c c₀) (rs : Fn_read_d k j s s₀) : ∃ z₀, Mc_nat_d (k ω) z₀ c₀ s₀ := by
   obtain_dep ⟨z₁,empty,_⟩ := hw.1.1

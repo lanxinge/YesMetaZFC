@@ -23,7 +23,7 @@ variable (hw : M.IsOmega ω) (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
   (sq : M.IsCartesianProduct I Q κ κ) (agree : Dj_agree_d k ω κ Q A)
 include h hw agree
 
-private theorem Dj_lift_d.common_l {γ R S : M.Domain} (gk : M.mem γ κ)
+private theoremₛ Dj_lift_d.common_l {γ R S} (gk : M.mem γ κ)
     (rs : Rd_entry_d R S j) (sk : Dj_core_d k ω S) :
     ∃ x, M.mem x κ ∧ ∀ i, M.mem i γ → Rd_entry_d i κ S → Rd_entry_d i x R := by
   let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => S), fun _ => κ⟩
@@ -49,7 +49,7 @@ private theorem Dj_lift_d.common_l {γ R S : M.Domain} (gk : M.mem γ κ)
   exact ⟨x, xk, fun i ig ii => hit i ig ((read i).mpr ⟨h.limit.1.transitive γ gk i ig, ii⟩)⟩
 
 include sq in
-theorem Dj_lift_d.family_meet_l {T V F : M.Domain} (wide : Lr_wide_d ω κ)
+theoremₛ Dj_lift_d.family_meet_l {T V F} (wide : Lr_wide_d ω κ)
     (u : Ed_filter_d I j κ κ U) (tk : Dj_small_d k ω κ T) (vu : M.MemberSubset V U)
     (fn : Fn0_d ω V F) (cover : ∀ i x, Rd_entry_d i x F → M.mem x T) :
     ∃ y, M.mem y κ ∧ ∀ i x, Rd_entry_d i x F → M.mem y x := by
@@ -59,7 +59,7 @@ theorem Dj_lift_d.family_meet_l {T V F : M.Domain} (wide : Lr_wide_d ω κ)
   have m := h.toLr_map_d
   obtain_dep ⟨S, rs⟩ := m.value_l (h.subLevel R ra)
   have ft : Fn0_d ω T F := fn.retarget_l cover
-  obtain_dep ⟨g, gf, comp⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k ft) fi.1
+  obtainₛ g, gf, comp := ⟪f ∘ F⟫ via (fn0_function_l k ft), fi.1
   obtain_dep ⟨γ, gk, bound⟩ := wide g (fn0_of_function_l k gf)
   obtain_dep ⟨y, yk, hit⟩ := h.common_l Z hw agree gk rs (h.target R S ra rs)
   refine ⟨y, yk, ?_⟩

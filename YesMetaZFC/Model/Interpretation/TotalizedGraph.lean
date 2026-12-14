@@ -15,7 +15,7 @@ variable {σ : Signature.{0, 0, 0}} {bound free : SortContext σ} {sort : σ.Sor
 noncomputable def formula (body fallback : Formula σ bound (sort :: free)) : Formula σ bound (sort :: free) :=
   .disj body (.conj ((Formula.neg (body.existsFreeTop sort)).weakenFree sort) fallback)
 
-theorem satisfies {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
+theoremₛ satisfies {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
     (body fallback : Formula σ bound (sort :: free)) (output : ℳ.Carrier sort) :
     (formula body fallback).satisfies (env.pushFree output) ↔
       body.satisfies (env.pushFree output) ∨
@@ -23,25 +23,22 @@ theorem satisfies {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
   simp only [formula, Formula.satisfies, Formula.satisfies_weakenFree, Formula.satisfies_existsFreeTop]
 
 /-- 有原始输出的参数上，总化图与原图逐输出等价。 -/
-theorem agrees {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
-    (body fallback : Formula σ bound (sort :: free))
-    (hExists : ∃ value, body.satisfies (env.pushFree value)) (output : ℳ.Carrier sort) :
+theoremₛ agrees .. (env body fallback)
+    (hExists : ∃ value, body.satisfies (env.pushFree value)) (output) :
     (formula body fallback).satisfies (env.pushFree output) ↔ body.satisfies (env.pushFree output) := by
   rw [satisfies]
   exact ⟨fun h => h.elim id (fun h => False.elim (h.1 hExists)), Or.inl⟩
 
 /-- 原图无输出的参数上，总化图精确使用缺省图。 -/
-theorem fallback_of_absent {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
-    (body fallback : Formula σ bound (sort :: free))
-    (hAbsent : ¬ ∃ value, body.satisfies (env.pushFree value)) (output : ℳ.Carrier sort) :
+theoremₛ fallback_of_absent .. (env body fallback)
+    (hAbsent : ¬ ∃ value, body.satisfies (env.pushFree value)) (output) :
     (formula body fallback).satisfies (env.pushFree output) ↔ fallback.satisfies (env.pushFree output) := by
   rw [satisfies]
   exact ⟨fun h => h.elim (fun h => False.elim (hAbsent ⟨output, h⟩)) And.right,
     fun h => Or.inr ⟨hAbsent, h⟩⟩
 
 /-- 单值部分图加总且单值缺省图，得到任意参数下的唯一输出。 -/
-theorem functional {ℳ : Structure.{0, 0, 0, x} σ} (env : Env ℳ bound free)
-    (body fallback : Formula σ bound (sort :: free))
+theoremₛ functional .. (env body fallback)
     (hUnique : ∀ left right, body.satisfies (env.pushFree left) →
       body.satisfies (env.pushFree right) → left = right)
     (hFallback : ∃ output, fallback.satisfies (env.pushFree output) ∧

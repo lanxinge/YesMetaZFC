@@ -11,8 +11,8 @@ local_alias "I" => kp_pair_l K
 
 /-- 在两份已经传递的极限之间，原成员截面的比较图逐点为恒等。
     因而大行的极限腿将旧小载体送到实际小极限，并在旧小行上等于小极限腿。 -/
-theorem cl_transitive_pair_limit_l
-    {ω α T N G N' G' A F c X R P d Y S P' : M.Domain}
+theoremₛ cl_transitive_pair_limit_l
+    {ω α T N G N' G' A F c X R P d Y S P'}
     (hw : M.IsOmega ω) (ne : ∃ i, M.mem i α)
     (small : It_diagram_d I ω α T N G) (large : It_diagram_d I ω α T N' G')
     (branch : It_branch_d α T α) (pair : Il_pair_rows_d I α N G N' G' A F)
@@ -76,8 +76,8 @@ theorem cl_transitive_pair_limit_l
   exact (bij.1.2 y b b yb (fix b bd)).symm ▸ xb
 
 /-- 在传递的同时极限中，临界初段的序型就是临界集合本身。 -/
-theorem cl_transitive_limit_height_l {ω α T Q G H c X R P : M.Domain}
-    (hw : M.IsOmega ω) (ne : ∃ i, M.mem i α)
+theoremₛ cl_transitive_limit_height_l {ω α T Q G H c X R P}
+    (hw ne)
     (diag : It_diagram_d I ω α T Q G) (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (src : ∀ i c, Rd_entry_d i c Q → ∃ W S, M.TransitiveSet W ∧ Smem_d I c W S)
     (cone : It_cone_d I ω α Q G c X R P) (dom : M.IsDomainOf I α H)

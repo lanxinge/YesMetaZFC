@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 函数图及输入在初等壳中时，已有的唯一函数值也在壳中。 -/
-theorem mh_function_value_mem_l (hZF : M.Models ZF) {ω c d H R X S D E f s x : M.Domain}
+theoremₛ mh_function_value_mem_l (hZF : M.Models ZF) {ω c d H R X S D E f s x}
     (hω : M.IsOmega ω) (hH : M.TransitiveSet H)
     (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c H R)
     (sub : Ssub_d (kp_pair_l (ZF.modelsKP hZF)) c d H R X S)
@@ -38,8 +38,8 @@ theorem mh_function_value_mem_l (hZF : M.Models ZF) {ω c d H R X S D E f s x : 
   exact eq ▸ y.property
 
 /-- 任意实际内部有限元函数属于最终初等壳时，其载体迹是闭点。 -/
-theorem mh_trace_closed_l (hZFC : M.Models ZFC) {ω χ c d H R X S V Q F Z : M.Domain}
-    (hω : M.IsOmega ω)
+theoremₛ mh_trace_closed_l (hZFC : M.Models ZFC) {ω χ c d H R X S V Q F Z}
+    (hω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
     (hωχ : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
     (model : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c H R)

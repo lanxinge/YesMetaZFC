@@ -13,36 +13,35 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 variable {B R z : M.Domain}
 
-theorem Meet_d.unique_l {a b c d : M.Domain} (order : Order_d I B R)
+theoremₛ Meet_d.unique_l {a b c d} (order : Order_d I B R)
     (h : Meet_d I B R a b c) (k : Meet_d I B R a b d) : c = d :=
   order.antisymm c d h.1 k.1 ((k.2 c h.1).mpr (meet_bounds_d I order h))
     ((h.2 d k.1).mpr (meet_bounds_d I order k))
 
-theorem Imp_d.unique_l {a b c d : M.Domain} (order : Order_d I B R)
+theoremₛ Imp_d.unique_l {a b c d} (order)
     (h : Imp_d I B R a b c) (k : Imp_d I B R a b d) : c = d := by
   have hc := (h.2 c h.1).mp (order.refl c h.1)
   have hd := (k.2 d k.1).mp (order.refl d k.1)
   balance [order.antisymm, Iff.mpr, k.2, h.1, h.2, k.1]
 
-theorem meet_of_le_l {a b : M.Domain} (order : Order_d I B R)
+theoremₛ meet_of_le_l {a b} (order)
     (ha : M.mem a B) (hb : M.mem b B) (ab : M.PairMember I a b R) : Meet_d I B R a b a :=
   ⟨ha,fun d hd => ⟨fun da => ⟨da,order.trans d a b hd ha hb da ab⟩,And.left⟩⟩
 
-theorem Meet_d.mono_l {a b c a' b' c' : M.Domain} (order : Order_d I B R)
-    (ha : M.mem a B) (hb : M.mem b B) (ha' : M.mem a' B) (hb' : M.mem b' B)
+theoremₛ Meet_d.mono_l {a b c a' b' c'} (order ha hb) (ha' : M.mem a' B) (hb' : M.mem b' B)
     (h : Meet_d I B R a b c) (k : Meet_d I B R a' b' c')
     (aa : M.PairMember I a a' R) (bb : M.PairMember I b b' R) : M.PairMember I c c' R :=
   (k.2 c h.1).mpr ⟨order.trans c a a' h.1 ha ha' (meet_bounds_d I order h).1 aa,
     order.trans c b b' h.1 hb hb' (meet_bounds_d I order h).2 bb⟩
 
-theorem Imp_d.adjoint_l {a b c d m : M.Domain} (order : Order_d I B R)
+theoremₛ Imp_d.adjoint_l {a b c d m} (order)
     (hd : M.mem d B) (h : Imp_d I B R a b c) (meet : Meet_d I B R d a m) :
     M.PairMember I d c R ↔ M.PairMember I m b R := by
   apply (h.2 d hd).trans
   exact ⟨fun all => all m meet,fun bound n hn => meet.unique_l I order hn ▸ bound⟩
 
-theorem Boolean_d.neg_test_l (algebra : Boolean_d I B R z) {a b n m : M.Domain}
-    (ha : M.mem a B) (hb : M.mem b B) (neg : Imp_d I B R b z n) (meet : Meet_d I B R a n m) :
+theoremₛ Boolean_d.neg_test_l (algebra : Boolean_d I B R z) {a b n m}
+    (ha hb) (neg : Imp_d I B R b z n) (meet : Meet_d I B R a n m) :
     M.PairMember I a b R ↔ m = z := by
   obtain ⟨b',double⟩ := algebra.imp n z neg.1 algebra.bot_mem
   have double : Imp_d I B R n z b := by balance [algebra.double_neg] ▸ double
@@ -50,8 +49,8 @@ theorem Boolean_d.neg_test_l (algebra : Boolean_d I B R z) {a b n m : M.Domain}
     ⟨fun bound => algebra.order.antisymm m z meet.1 algebra.bot_mem bound (algebra.bot_le m meet.1),
       fun eq => eq ▸ algebra.order.refl z algebra.bot_mem⟩
 
-theorem Boolean_d.disjoint_l (algebra : Boolean_d I B R z) {a n d : M.Domain}
-    (ha : M.mem a B) (hd : M.mem d B) (neg : Imp_d I B R a z n)
+theoremₛ Boolean_d.disjoint_l (algebra) {a n d}
+    (ha hd) (neg : Imp_d I B R a z n)
     (da : M.PairMember I d a R) (dn : M.PairMember I d n R) : d = z := by
   balance [algebra.order.antisymm, algebra.bot_le, algebra.bot_mem, Iff.mp, neg.adjoint_l,
     algebra.order, meet_of_le_l]
@@ -90,7 +89,7 @@ structure Cbh_d (B R z C S w F : M.Domain) : Prop extends Bh_d I B R z C S w F w
     (∀ x y, M.mem x A → M.PairMember I x y F → M.PairMember I y a' S) ∧
     ∀ d, M.mem d C → (∀ x y, M.mem x A → M.PairMember I x y F → M.PairMember I y d S) → M.PairMember I a' d S
 
-theorem Bh_d.mono_l {B R z C S w F a b a' b' : M.Domain} (hom : Bh_d I B R z C S w F)
+theoremₛ Bh_d.mono_l {B R z C S w F a b a' b'} (hom : Bh_d I B R z C S w F)
     (source : Boolean_d I B R z) (target : Boolean_d I C S w)
     (aa : M.PairMember I a a' F) (bb : M.PairMember I b b' F) (ab : M.PairMember I a b R) :
     M.PairMember I a' b' S := by

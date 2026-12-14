@@ -11,15 +11,15 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.at_index_l {k : M.Models KP} {D X U α L Q G K V i a : M.Domain}
+theoremₛ Dj_history_d.at_index_l {k : M.Models KP} {D X U α L Q G K V i a : M.Domain}
     (h : Dj_history_d k D X U α L Q G K V) (ia : Rd_entry_d i a K) :
     ∃ Y W c R, Dj_at_d Q K V i a Y W c R := by
   obtain_dep ⟨b, Y, W, c, R, s⟩ := h.at_l ((h.index_domain i).mpr ⟨a, ia⟩)
   exact ⟨Y, W, c, R, h.index_function.2 i b a s.1 ia ▸ s⟩
 
 /-- 阶段图的原子关系同时编码了成员和谓词。这里读取真正的成员关系。 -/
-theorem Dj_history_d.mem_iff_l {k : M.Models KP} {D X U α L Q G K V i j f x y u v : M.Domain}
-    (h : Dj_history_d k D X U α L Q G K V) (ij : It_map_d G i j f)
+theoremₛ Dj_history_d.mem_iff_l {k} {D X U α L Q G K V i j f x y u v}
+    (h) (ij : It_map_d G i j f)
     (xu : Rd_entry_d x u f) (yv : Rd_entry_d y v f) : M.mem x y ↔ M.mem u v := by
   let I := kp_pair_l k
   have ⟨hi, hj⟩ := h.diagram.order.bound i j (h.diagram.map_bound_l ij)
@@ -42,7 +42,7 @@ private set_predicate Dj_legs_fixed_d / dj_legs_fixed_m (K P x) in M :=
 private set_predicate Dj_row_fixed_d / dj_row_fixed_m (G K j) in M :=
   ⟪∀ i a f, rd_entry0_sat_l(i, a, K) → It_map_d(G, i, j, f) → ∀ x ∈ a, rd_entry0_sat_l(x, x, f)⟫
 
-private theorem dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P : M.Domain}
+private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
     (access : Dj_lim_access_d (kp_pair_l (ZF.modelsKP Z)) Q G P Y W) (tr : M.TransitiveSet Y)
     (fixed : ∀ j, M.mem j α → Dj_row_fixed_d G K j) : ∀ x, Dj_legs_fixed_d K P x := by
@@ -89,9 +89,8 @@ private theorem dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P : M.D
     exact ((access.atoms s y x y w yy xw).1).mp hy
 
 /-- 所有过渡箭头逐点固定源临界点以下的序数。 -/
-theorem Dj_history_d.fixed_l (Z : M.Models ZF) {D X U α L Q G K V i j a f x : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
-    (ij : It_map_d G i j f) (ia : Rd_entry_d i a K) (hx : M.mem x a) : Rd_entry_d x x f := by
+theoremₛ Dj_history_d.fixed_l (Z) {D X U α L Q G K V i j a f x}
+    (h ij ia) (hx : M.mem x a) : Rd_entry_d x x f := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have oα := h.diagram.order.ordinal
@@ -138,7 +137,7 @@ theorem Dj_history_d.fixed_l (Z : M.Models ZF) {D X U α L Q G K V i j a f x : M
   exact (read j).mp (ZF.mem_ind_l M Z I φ ρ step j)
     (h.diagram.order.bound i j (h.diagram.map_bound_l ij)).2 i a f ia ij x hx
 
-theorem dj_successor_le_l (k : M.Models KP) {i l j : M.Domain}
+theoremₛ dj_successor_le_l (k : M.Models KP) {i l j}
     (oi : M.IsOrdinal i) (oj : M.IsOrdinal j) (sl : M.SuccessorOf l i) (ij : M.mem i j) :
     l = j ∨ M.mem l j := by
   rcases KP.ordinal_trichotomy_l k (KP.successor_isOrdinal k oi sl) oj with eq | lt | gt
@@ -149,9 +148,8 @@ theorem dj_successor_le_l (k : M.Models KP) {i l j : M.Domain}
     · exact (KP.mem_irrefl_d k i (k.1.eq_of_same_members j i eq ▸ ij)).elim
 
 /-- 临界点列严格递增。源临界点在第一步后落到新临界点之下，此后固定。 -/
-theorem Dj_history_d.index_lt_l (Z : M.Models ZF) {D X U α L Q G K V i j a b : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
-    (ij : M.mem i j) (ia : Rd_entry_d i a K) (jb : Rd_entry_d j b K) : M.mem a b := by
+theoremₛ Dj_history_d.index_lt_l (Z) {D X U α L Q G K V i j a b}
+    (h ij ia) (jb : Rd_entry_d j b K) : M.mem a b := by
   let k := ZF.modelsKP Z
   have hi := (h.index_domain i).mpr ⟨a, ia⟩
   have hj := (h.index_domain j).mpr ⟨b, jb⟩
@@ -168,9 +166,9 @@ theorem Dj_history_d.index_lt_l (Z : M.Models ZF) {D X U α L Q G K V i j a b : 
   balance [Iff.mp _ ha, h.mem_iff_l, h.fixed_l, sk.1, h.critical]
 
 /-- 极限临界点是此前所有临界点的并。 -/
-theorem Dj_history_d.index_limit_l (Z : M.Models ZF) {D X U α L Q G K V j b : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
-    (lim : M.IsLimitOrdinal j) (jb : Rd_entry_d j b K) :
+theoremₛ Dj_history_d.index_limit_l (Z) ..
+    (h)
+    (lim : M.IsLimitOrdinal j) (jb) :
     ∀ x, M.mem x b ↔ ∃ i a, M.mem i j ∧ Rd_entry_d i a K ∧ M.mem x a := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

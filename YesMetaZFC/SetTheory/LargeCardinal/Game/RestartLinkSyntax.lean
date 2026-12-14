@@ -18,7 +18,7 @@ set_predicate Tg_restart_link_check_d / tg_restart_link0_m (m n A B C D G H x) b
   ⟪KP.succ0_sat_l(m,n) ∧ B ⊆ A ∧ D ⊆ C ∧ esp_entry(n,x,G) ∧
     (∀ p, p ∈ G ↔ p ∈ H ∨ kpair0_sat_l(p,n,x))⟫
 
-theorem tg_restart_link0_closed_l : tg_restart_link0_m.FreeClosed := tg_restart_link0_m_freeClosed
+theoremₛ tg_restart_link0_closed_l : tg_restart_link0_m.FreeClosed := tg_restart_link0_m_freeClosed
 
 -- v 依次保存原边所送的树、长度、实数图、标签图和恢复图；w 是同一新存档的完整记录。
 noncomputable def Tg_restart_link_d (I : kpair_convention_l.Interpretation M) (X R : M.Domain)
@@ -26,8 +26,8 @@ noncomputable def Tg_restart_link_d (I : kpair_convention_l.Interpretation M) (X
   v 0 = w 19 ∧ ∃ x, Rr_truth_d I X R tg_restart_link0_m
     (fun i => [w 22,v 1,w 40,v 2,w 41,v 3,w 42,v 4,x].get i)
 
-theorem Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation M)
-    {X R : M.Domain} (nx : ∃ x, M.mem x X) (hE : Extensional (smdl_structure_l I (R := R) nx))
+theoremₛ Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation M)
+    {X R} (nx : ∃ x, M.mem x X) (hE : Extensional (smdl_structure_l I (R := R) nx))
     (v : Fin 5 → (smdl_structure_l I (R := R) nx).Domain)
     (w : Fin 54 → (smdl_structure_l I (R := R) nx).Domain)
     (x : (smdl_structure_l I (R := R) nx).Domain) (name : v 0 = w 19)
@@ -55,7 +55,7 @@ theorem Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation M)
     ((rr_truth_native_l I nx tg_restart_link0_m tg_restart_link0_closed_l ρ.bound).mpr truth)⟩
 
 /-- 恢复图的实际末点回收任意外层配对，因此精确追加方程可读到整个所属模型。 -/
-theorem tg_recovered_graph_l (hE : Extensional M) {C : M.Domain} (ct : M.TransitiveSet C)
+theoremₛ tg_recovered_graph_l (hE : Extensional M) {C} (ct : M.TransitiveSet C)
     (nc : Nonempty {x // M.mem x C}) (ε : Env (rt_model_l C nc) 29)
     (recovered : Formula.satisfies ε tc_recovered0_m) :
     Rd_entry_d (ε.bound 9).val (ε.bound 1).val (ε.bound 2).val ∧
@@ -93,7 +93,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem tg_restart_source_l (hE : Extensional M) {Y : M.Domain} (yt : M.TransitiveSet Y)
+private theoremₛ tg_restart_source_l (hE : Extensional M) {Y} (yt : M.TransitiveSet Y)
     (ny : Nonempty {x // M.mem x Y}) (ρ : Env (rt_model_l Y ny) 9)
     (valid : Formula.satisfies ρ tg_restart_link0_m) :
     M.SuccessorOf (ρ.bound 0).val (ρ.bound 1).val ∧
@@ -125,8 +125,8 @@ private theorem tg_restart_source_l (hE : Extensional M) {Y : M.Domain} (yt : M.
     · obtain_dep ⟨q,hq,mem⟩ := entry
       exact kpair_unique_l M hE hq hp ▸ mem
 
-private theorem tg_restart_mem_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d Y S : M.Domain} (target : Smem_d I d Y S) (yt : M.TransitiveSet Y) (v : Fin 9 → M.Domain)
+private theoremₛ tg_restart_mem_l (I : kpair_convention_l.Interpretation M) (hE)
+    {d Y S} (target : Smem_d I d Y S) (yt) (v : Fin 9 → M.Domain)
     (truth : Rr_truth_d I Y S tg_restart_link0_m v) :
     M.SuccessorOf (v 0) (v 1) ∧ M.MemberSubset (v 3) (v 2) ∧ M.MemberSubset (v 5) (v 4) ∧
     Rd_entry_d (v 1) (v 8) (v 6) ∧ ∀ p, M.mem p (v 6) ↔ M.mem p (v 7) ∨ KPair_d M p (v 1) (v 8) := by
@@ -142,9 +142,9 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只需两组实际五坐标像，目标中得到同一树及完整精确追加。 -/
-theorem Tg_restart_link_d.image_l {ω c X R d Y S j : M.Domain} {v : Fin 5 → M.Domain} {w : Fin 54 → M.Domain}
+theoremₛ Tg_restart_link_d.image_l {ω c X R d Y S j} {v} {w}
     (link : Tg_restart_link_d I X R v w) (hw : M.IsOmega ω)
-    (model : Smdl_d I c X R) (target : Smem_d I d Y S) (yt : M.TransitiveSet Y)
+    (model : Smdl_d I c X R) (target : Smem_d I d Y S) (yt)
     (map : Smap_d I ω c d X Y j) (a b : Fin 5 → M.Domain)
     (iv : ∀ i, Rd_entry_d (v i) (a i) j)
     (iw : ∀ i, Rd_entry_d (w ([22,19,40,41,42].get i)) (b i) j) :
@@ -182,14 +182,14 @@ set_predicate Tg_restart_link_native_d / tg_restart_link_m (X R v:5 w:54) in M
 
 end
 
-@[simp] theorem tg_restart_link_closed_l {d} (X R : Term d) (v : Fin 5 → Term d) (w : Fin 54 → Term d)
+@[simp] theoremₛ tg_restart_link_closed_l {d} (X R : Term d) (v : Fin 5 → Term d) (w : Fin 54 → Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
     (tg_restart_link_m X R v w).FreeClosed := by
   simp -implicitDefEqProofs [hX, hR, hv, hw]
 
-theorem tg_restart_link_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (X R : Term d) (v : Fin 5 → Term d) (w : Fin 54 → Term d) :
+theoremₛ tg_restart_link_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    .. (ρ : Env M d) (X R v w) :
     Formula.satisfies ρ (tg_restart_link_m X R v w) ↔
       Tg_restart_link_d I (X.eval ρ) (R.eval ρ) (fun i => (v i).eval ρ) (fun i => (w i).eval ρ) := by
   rw [tg_restart_link_read_l I hE]

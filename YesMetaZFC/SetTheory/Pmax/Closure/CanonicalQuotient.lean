@@ -17,7 +17,7 @@ noncomputable def Cl_kp_cover_d (X : M.Domain) : Prop :=
         (smdl_structure_l I (R := R) src.1.2.1).Models KP ∧ Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)
 
 /-- 从内部递增行表为任意有限多个并模型参数找到同一个原行。 -/
-theorem cl_chain_finite_row_l (K₀ : M.Models KP) {α T X : M.Domain} (oa : M.IsOrdinal α) (ne : ∃ i, M.mem i α)
+theoremₛ cl_chain_finite_row_l (K₀ : M.Models KP) {α T X} (oa : M.IsOrdinal α) (ne : ∃ i, M.mem i α)
     (fn : M.IsSetFunction (kp_pair_l K₀) T) (dom : M.IsDomainOf (kp_pair_l K₀) α T)
     (union : ∀ x, M.mem x X ↔ ∃ i, M.mem i α ∧ ∃ D, Rd_entry_d i D T ∧ M.mem x D)
     (nested : ∀ i j D E, M.mem i j → Rd_entry_d i D T → Rd_entry_d j E T → M.MemberSubset D E)
@@ -40,10 +40,9 @@ theorem cl_chain_finite_row_l (K₀ : M.Models KP) {α T X : M.Domain} (oa : M.I
     · exact ⟨i,D,hi,id,fun a ha => (List.mem_cons.mp ha).elim (fun hx => hx.symm ▸ nested j i E D ji je id x xe) (read a)⟩
 
 /-- 从内部递增行表与精确并集得到有限参数共同工作行。 -/
-theorem cl_kp_cover_chain_l {α T X : M.Domain} (oa : M.IsOrdinal α) (ne : ∃ i, M.mem i α)
+theoremₛ cl_kp_cover_chain_l .. (oa ne)
     (fn : M.IsSetFunction I T) (dom : M.IsDomainOf I α T)
-    (union : ∀ x, M.mem x X ↔ ∃ i, M.mem i α ∧ ∃ D, Rd_entry_d i D T ∧ M.mem x D)
-    (nested : ∀ i j D E, M.mem i j → Rd_entry_d i D T → Rd_entry_d j E T → M.MemberSubset D E)
+    (union nested)
     (model : ∀ i D, Rd_entry_d i D T → ∃ c R, M.TransitiveSet D ∧ ∃ src : Smem_d I c D R,
       (smdl_structure_l I (R := R) src.1.2.1).Models KP ∧ Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) :
     Cl_kp_cover_d Z X := by
@@ -62,7 +61,7 @@ set_predicate Cl_canonical_d / cl_canonical_m (β p f) in M using K', K'.1 :=
   ⟪∀ i θ, rd_entry0_sat_l(i,θ,f) → ∃ A R F, Cl_slice0_d(i,β,p,A,R,θ,F)⟫
 
 /-- 规范函数可在包含三个原参数的任意工作行中构造。 -/
-theorem cl_canonical_cover_l {X κ β p : M.Domain} (cover : Cl_kp_cover_d Z X)
+theoremₛ cl_canonical_cover_l {X κ β p} (cover : Cl_kp_cover_d Z X)
     (kX : M.mem κ X) (bX : M.mem β X) (pX : M.mem p X) (o : M.IsOrdinal β) :
     ∃ f, M.mem f X ∧ Fn0_d κ X f ∧ Cl_canonical_d β p f := by
   obtain_dep ⟨D,c,R,sub,own,tr,src,k,sep⟩ := cover [κ,β,p] (by simpa using ⟨kX,bX,pX⟩)
@@ -72,7 +71,7 @@ theorem cl_canonical_cover_l {X κ β p : M.Domain} (cover : Cl_kp_cover_d Z X)
 
 include Z in
 /-- 同一截面的两个规范函数在整个实际定义域上相等。 -/
-theorem cl_canonical_unique_l {X κ β p f g : M.Domain}
+theoremₛ cl_canonical_unique_l {X κ β p f g : M.Domain}
     (hf : Fn0_d κ X f) (hg : Fn0_d κ X g) (cf : Cl_canonical_d β p f) (cg : Cl_canonical_d β p g) : f = g := by
   apply hf.ext_l Z.1 hg
   intro i iκ
@@ -83,11 +82,11 @@ theorem cl_canonical_unique_l {X κ β p f g : M.Domain}
   exact ⟨x,ix,(cl_slice_unique_l K (ZF.separates_l Z) a b).symm ▸ iy⟩
 
 /-- 尾集上较小分界点进入同一实际截面，其序位严格小于大截面的序型。 -/
-theorem cl_canonical_less_l {X κ U R β γ p f g n : M.Domain}
+theoremₛ cl_canonical_less_l {X κ U R β γ p f g n}
     (base : Base_d κ U) (rel : Rd_fun_d .mem X X X R)
     (tail : ∀ n, M.mem n κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem n i)
     (o : M.IsOrdinal γ) (bγ : M.mem β γ) (nκ : M.mem n κ) (nb : Rd_entry_d n β p)
-    (hf : Fn0_d κ X f) (hg : Fn0_d κ X g) (cf : Cl_canonical_d β p f) (cg : Cl_canonical_d γ p g) :
+    (hf hg cf) (cg : Cl_canonical_d γ p g) :
     Rp_rel_d I X U R f g := by
   obtain_dep ⟨A,aU,read⟩ := tail n nκ
   refine ⟨A,aU,fun i ia => ?_⟩
@@ -102,12 +101,11 @@ theorem cl_canonical_less_l {X κ U R β γ p f g n : M.Domain}
   exact_pack ⟨x,xX,y,yX,ix,iy,(cl_mem_graph_l K rel).mpr ⟨xX,yX,e.symm ▸ vy⟩⟩
 
 /-- 每个低于大规范函数的原代表，都在正规滤基上等同于某个旧分界点的规范函数。 -/
-theorem cl_canonical_predecessor_l {X κ U R γ p h g : M.Domain}
-    (cover : Cl_kp_cover_d Z X) (base : Base_d κ U) (inSource : M.MemberSubset U X)
-    (normal : Cl_normal_d X κ U) (rel : Rd_fun_d .mem X X X R)
-    (ok : M.IsOrdinal κ) (o : M.IsOrdinal γ)
-    (kX : M.mem κ X) (gX : M.mem γ X) (pX : M.mem p X) (hX : M.mem h X)
-    (pf : Fn0_d κ γ p) (hf : Fn0_d κ X h) (cg : Cl_canonical_d γ p g) (lt : Rp_rel_d I X U R h g) :
+theoremₛ cl_canonical_predecessor_l {X κ U R γ p h g}
+    (cover base) (inSource : M.MemberSubset U X)
+    (normal : Cl_normal_d X κ U) (rel)
+    (ok : M.IsOrdinal κ) (o kX) (gX : M.mem γ X) (pX) (hX : M.mem h X)
+    (pf : Fn0_d κ γ p) (hf : Fn0_d κ X h) (cg) (lt : Rp_rel_d I X U R h g) :
     ∃ β f, M.mem β γ ∧ M.mem f X ∧ Fn0_d κ X f ∧ Cl_canonical_d β p f ∧ Rp_eq_d X U h f := by
   obtain_dep ⟨C,cU,below⟩ := lt
   have cX := inSource C cU

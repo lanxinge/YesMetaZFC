@@ -13,11 +13,11 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 /-- 一个真实扩张谓词给出地面的实际武丁输入。
     同一个超过偏序秩界的临界点适用于任意后续窗口。
     在每个窗口内，目标谓词的系数截面已能读出原扩张谓词。 -/
-theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
+theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
     (hw : M.IsOmega ω) (wd : Woodin_d I δ) (rank : V_d I δ X)
     (θδ : M.mem θ δ) (r₀ : V_d I θ V₀)
     (q₀ : M.mem Q V₀) (O : Cond_order_d M Q T z)
-    {G : M.Domain → Prop} (g : Generic_d M Q T z G) (gb : G b)
+    {G} (g : Generic_d M Q T z G) (gb : G b)
     (e : M.Domain → (extension_l M Z Q T z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z Q T z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M Q T z G t (e a))
@@ -43,19 +43,8 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   have eq := hw'.eq_l Z.1 hw
   subst w
   obtain_dep ⟨σ,_,σA⟩ := value_name_l A
-  let ρ : Env M 5 := ⟨fun i => [ω,Q,T,z,σ].get i,fun _ => ω⟩
-  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∃ u t p,
-    ⌜kpair0_m⌝ₚ(⌜(.bound 0 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ,u) ∧
-    ⌜kpair0_m⌝ₚ(u,t,p) ∧ p ∈ ⌜(.bound 2 : Term 6)⌝ₛ ∧
-    ⌜name_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,t) ∧
-    ⌜mem_force_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,p,t,⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
-  obtain_dep ⟨C,cs⟩ := ZF.separation_exists_d Z φ ρ X
-  have read a : M.mem a C ↔ M.mem a X ∧ ∃ u t p, KPair_d M a ω u ∧ KPair_d M u t p ∧
-      M.mem p Q ∧ Name_d M Q t ∧ Mem_force_d M Q T z p t σ := by
-    rw [cs a]
-    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-      kpair0_sat_l Z.1,name_sat_l M Z.1,mem_force_sat_l M Z.1]
-    rfl
+  obtainₛ C, read := ⟪a ∈ X |
+    ∃ u t p, KPair_d(a, ω, u) ∧ KPair_d(u, t, p) ∧ p ∈ Q ∧ Name_d(Q, t) ∧ Mem_force_d(Q, T, z, p, t, σ)⟫
   have code {t p : M.Domain} (tX : M.mem t X) (pX : M.mem p X) :
       Wd_budget_d C ω t p ↔ M.mem p Q ∧ Name_d M Q t ∧ Mem_force_d M Q T z p t σ := by
     constructor
@@ -71,7 +60,7 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
       have uX := wd_pair_mem_l Z rank rδ.isLimitOrdinal tX pX utp
       have aX := wd_pair_mem_l Z rank rδ.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank wδ) uX au
       exact ⟨a,u,(read a).mpr ⟨aX,u,t,p,au,utp,pQ,nt,mem⟩,au,utp⟩
-  obtain_dep ⟨f,fn,fc⟩ := ZF.exists_constantFunction Z I (source := δ) θδ
+  obtainₛ f, fn, fc := ⟪δ ↦ θ⟫ using I via θδ
   obtain_dep ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
   have eq := hw'.eq_l Z.1 hw
   subst w

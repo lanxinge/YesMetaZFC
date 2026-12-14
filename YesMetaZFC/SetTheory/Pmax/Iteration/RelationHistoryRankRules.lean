@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Relations.NumericProgramPack
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationRankCoordinates
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 同一实数表上的秩域及下降规则 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -40,8 +40,8 @@ noncomputable def il_rank_rules_m (ω A k E S dt rt t one : M.Domain) : List (Af
     il_rank_edge_tpl_m.rule_m A k (fun i => [ω,S,dt,rt,t,one].get i)]
 
 /-- 根检验的同一张实数表可以继续检验秩值和逐边下降。秩列只读指定的原序数副本。 -/
-theorem il_rank_rules_l (ext : Extensional M)
-    {ω A k E S dt rt t one D R F f : M.Domain} {X Y : Nat → M.Domain}
+theoremₛ il_rank_rules_l (ext : Extensional M)
+    {ω A k E S dt rt t one D R F f} {X Y}
     (ωA : M.MemberSubset ω A) (box : M.MemberSubset (X 1) A) (grid : Nr_grid_d ω X Y)
     (dw : M.MemberSubset D ω) (ff : Fn0_d ω ω f) (rank : Fn0_d ω ω F) (ow : M.mem one ω)
     (dom : Nr_bits_read_d A k f one ω dt D) (edge : Nr_bits_read_d A k f one (X 1) rt R)

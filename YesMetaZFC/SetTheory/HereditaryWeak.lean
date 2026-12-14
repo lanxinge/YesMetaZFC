@@ -18,7 +18,7 @@ variable (ext : Extensional M) in
 private set_predicate Hweak_eval_d / hweak_eval_m (p T W) in M using ext :=
   ⟪∃ D ∈ W, ∃ R ∈ W, ∃ F ∈ W, kpair0_sat_l(p,D,R) ∧ wc_iso_sat_l(D,R,T,F)⟫
 
-private theorem hweak_eval_delta_l {n} (p T W : Term n) : (hweak_eval_m p T W).IsDelta0 :=
+private theoremₛ hweak_eval_delta_l {n} (p T W : Term n) : (hweak_eval_m p T W).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (wc_iso_delta_l ..))))
 
 variable (kp : M.Models KP)
@@ -26,18 +26,15 @@ local_alias "I" => kp_pair_l kp
 
 /-- 以 `χ × χ` 上的良基外延关系作为统一的代码域。
     对有界坍塌证书作实际收集，再在其值域的并上检验原遗传大小公式。 -/
-theorem kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSetOf B A)
-    {χ : M.Domain} (trans : M.TransitiveSet χ) : ∃ H, H_d I χ H := by
-  obtain_dep ⟨Q,q⟩ := KP.kprod_exists_l kp χ χ
+theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSetOf B A)
+    {χ} (trans : M.TransitiveSet χ) : ∃ H, H_d I χ H := by
+  obtainₛ Q, q := ⟪χ ×ₖ χ⟫
   obtain_dep ⟨U,u⟩ := power χ
   obtain_dep ⟨V,v⟩ := power Q
-  obtain_dep ⟨P,p⟩ := KP.kprod_exists_l kp U V
-  let ρ : Env M 2 := ⟨Fin.cases U (fun _ => V),fun _ => P⟩
-  let φ : UnarySchema 2 := {code := closedₛ hweak_code_m (.bound 1) (.bound 2) .newest}
-  obtain_dep ⟨D,hD⟩ := sep φ ρ P
+  obtainₛ P, p := ⟪U ×ₖ V⟫
+  obtainₛ D, hD := ⟪b ∈ P | Hweak_code_d(U, V, b)⟫ via sep
   have code b : M.mem b D ↔ Hweak_code_d U V b := by
-    refine ((hD b).trans (and_congr_right fun _ => readₛ hweak_code_sat_l kp.1 (ρ.push b) ..)).trans ?_
-    exact ⟨And.right,fun h => ⟨(p b).mpr (by
+    exact (hD b).trans ⟨And.right,fun h => ⟨(p b).mpr (by
       obtain_dep ⟨X,xU,R,rV,pair,_,_⟩ := h
       exact ⟨X,xU,R,rV,pair⟩),h⟩⟩
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => D⟩
@@ -53,7 +50,7 @@ theorem kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSet
     obtain_dep ⟨W,w⟩ := kp_finite_cover_l kp [X,R,F]
     exact ⟨T,(ψ.sat_l σ b T).mpr ⟨W,(read b T W).mpr
       ⟨X,(w X (by simp)).2,R,(w R (by simp)).2,F,(w F (by simp)).2,pair,iso⟩⟩⟩)
-  obtain_dep ⟨A,hA⟩ := KP.exists_union kp B
+  obtainₛ A, hA := ⟪⋃B⟫
   have cover x (hx : Hmem_d I χ x) : M.mem x A := by
     obtain_dep ⟨T,μ,tc,μχ,count⟩ := hx
     obtain_dep ⟨X,R,F,sub,rel,iso⟩ := wc_numeric_exists_l kp tc.1 count
@@ -73,14 +70,12 @@ theorem kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSet
     obtain_dep ⟨y,yY,ay⟩ := same.function.2.1 a aX
     have eq := wc_value_unique_l kp.1 sep wf ⟨F,iso.graph_l,ax⟩ ⟨G,same.graph_l,ay⟩
     exact (hA x).mpr ⟨Y,yB,eq.symm ▸ yY⟩
-  let η : Env M 1 := ⟨fun _ => χ,fun _ => A⟩
-  let δ : UnarySchema 1 := {code := closedₛ hmem_m (𝒞 := kpair_convention_l) (.bound 1) .newest}
-  obtain_dep ⟨H,hH⟩ := sep δ η A
-  exact ⟨H,fun x => ((hH x).trans (and_congr_right fun _ => readₛ hmem_sat_l I kp.1 (η.push x) ..)).trans
+  obtainₛ H, hH := ⟪x ∈ A | Hmem_d(χ, x)⟫ via sep using I
+  exact ⟨H,fun x => (hH x).trans
     ⟨And.right,fun h => ⟨cover x h,h⟩⟩⟩
 
 /-- 任一传递小容器给出原遗传大小见证。取最小传递包后，只限制已有的注入图。 -/
-theorem kp_hmem_of_transitive_l (sep : Sep_schema_d M) {χ x T μ : M.Domain}
+theoremₛ kp_hmem_of_transitive_l (sep) {χ x T μ}
     (tr : M.TransitiveSet T) (xT : M.mem x T) (μχ : M.mem μ χ)
     (count : M.CardinalLessOrEqual I T μ) : Hmem_d I χ x := by
   obtain_dep ⟨U,tc⟩ := tc_within_l sep tr xT
@@ -101,23 +96,23 @@ theorem kp_hmem_of_transitive_l (sep : Sep_schema_d M) {χ x T μ : M.Domain}
     inj.2 a b c ((read a c).mp ((graph a c).mp ac).2) ((read b c).mp ((graph b c).mp bc).2)⟩
 
 /-- 弱地面计算的精确遗传片段已经传递。 -/
-theorem kp_h_transitive_l (sep : Sep_schema_d M) {χ H : M.Domain} (h : H_d I χ H) :
+theoremₛ kp_h_transitive_l (sep) {χ H} (h : H_d I χ H) :
     M.TransitiveSet H := by
   intro x hx y hy
   obtain_dep ⟨T,μ,tc,μχ,count⟩ := (h x).mp hx
   balance [Iff.mpr, h, kp_hmem_of_transitive_l, tc.1, tc.2.1]
 
 /-- 极限指标以下的每个序数都属于弱地面计算的相应片段。 -/
-theorem kp_h_ordinal_l (sep : Sep_schema_d M) {χ H a : M.Domain}
-    (lim : M.IsLimitOrdinal χ) (h : H_d I χ H) (ha : M.mem a χ) : M.mem a H := by
+theoremₛ kp_h_ordinal_l (sep) {χ H a}
+    (lim : M.IsLimitOrdinal χ) (h) (ha : M.mem a χ) : M.mem a H := by
   obtain_dep ⟨b,bχ,ab⟩ := lim.2.2 a ha
   obtain_dep ⟨f,fn,read⟩ := fn0_identity_l kp b
   apply (h a).mpr (kp_hmem_of_transitive_l kp sep (lim.1.mem bχ).transitive ab bχ ?_)
   exact ⟨f,fn0_function_l kp fn,fun x y z xz yz => ((read x z).mp xz).2.trans ((read y z).mp yz).2.symm⟩
 
 /-- 实际旧子集仍在原片段。传递容器至多多出该子集一项，其单射图沿用旧值。 -/
-theorem kp_h_subsets_l (sep : Sep_schema_d M) {χ H B D : M.Domain}
-    (lim : M.IsLimitOrdinal χ) (h : H_d I χ H) (bH : M.mem B H) (sub : M.MemberSubset D B) :
+theoremₛ kp_h_subsets_l (sep) {χ H B D}
+    (lim h) (bH : M.mem B H) (sub : M.MemberSubset D B) :
     M.mem D H := by
   classical
   obtain_dep ⟨T,μ,tc,μχ,count⟩ := (h B).mp bH
@@ -129,7 +124,7 @@ theorem kp_h_subsets_l (sep : Sep_schema_d M) {χ H B D : M.Domain}
     (fun h => (lim.1.mem γχ).transitive μ μγ c h)
     (fun e => (kp.1.eq_of_same_members c μ e).symm ▸ μγ)
   have νχ := ordinal_down_l kp oν lim.1 νγ γχ
-  obtain_dep ⟨U,hu⟩ := KP.exists_insert kp T D
+  obtainₛ U, hu := ⟪T ∪ {D}⟫
   have tr : M.TransitiveSet U := by
     intro a ha x hx
     apply (hu x).mpr
@@ -138,7 +133,7 @@ theorem kp_h_subsets_l (sep : Sep_schema_d M) {χ H B D : M.Domain}
     · exact .inl (tc.1 B tc.2.1 x (sub x hx))
   obtain_dep ⟨F,inj⟩ := count
   obtain_dep ⟨p,pair⟩ := (I).total D μ
-  obtain_dep ⟨G,hg⟩ := KP.exists_insert kp F p
+  obtainₛ G, hg := ⟪F ∪ {p}⟫
   have read x y := rd_entry_insert_l hg pair x y
   have up x (hx : M.mem x μ) := (s x).mpr (.inl hx)
   have old := fn0_of_function_l kp inj.1

@@ -35,23 +35,20 @@ private set_predicate Cl_frame_fiber_union_d / cl_frame_fiber_union_m (D j F) in
   ⟪∀ x, x ∈ F ↔ Cl_frame_fiber_d[k] (D,j,x)⟫
 
 /-- 取同一坐标上全部前段图的实际并。 -/
-theorem cl_frame_union_graph_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {D V : M.Domain} (tr : M.TransitiveSet V) (vd : M.mem D V) (k : Fin 7) :
+theoremₛ cl_frame_union_graph_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {D V} (tr : M.TransitiveSet V) (vd : M.mem D V) (k : Fin 7) :
     ∃ B, ∀ x, M.mem x B ↔ ∃ i r, ∃ v : Fin 7 → M.Domain,
       Rd_entry_d i r D ∧ Rt_tuple_d v r ∧ M.mem x (v k) := by
-  let ψ : UnarySchema 1 := {code := closedₛ cl_frame_object_m k (.bound 1) .newest}
-  let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  have sat x : ψ.denote ρ x ↔ Cl_frame_object_d k D x := readₛ cl_frame_object_sat_l k kp.1 ..
-  obtain_dep ⟨B,cut⟩ := sep ψ ρ V
+  obtainₛ B, cut := ⟪x ∈ V | Cl_frame_object_d[k] (D, x)⟫ via sep
   have owned x (hx : Cl_frame_object_d k D x) : M.mem x V := by
     obtain_dep ⟨i,r,v,ir,tag,hx⟩ := hx
     have rV := (rd_entry_transitive_l tr vd ir).2
     balance [tr, Rt_tuple_d.members_l]
-  exact ⟨B,fun x => (cut x).trans ⟨fun h => (sat x).mp h.2,fun h => ⟨owned x h,(sat x).mpr h⟩⟩⟩
+  exact ⟨B,fun x => (cut x).trans ⟨fun h => h.2,fun h => ⟨owned x h,h⟩⟩⟩
 
 /-- 对所有行号一次收集逐列的前段并。 -/
-theorem cl_frame_union_columns_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω D V : M.Domain}
-    (tr : M.TransitiveSet V) (vd : M.mem D V) (uniform : Sc_uniform_schema_d M ω) (k : Fin 7) :
+theoremₛ cl_frame_union_columns_l (kp sep) {ω D V}
+    (tr vd) (uniform : Sc_uniform_schema_d M ω) (k) :
     ∃ B, M.IsSetFunction (kp_pair_l kp) B ∧ M.IsDomainOf (kp_pair_l kp) ω B ∧
       ∀ j F, Rd_entry_d j F B →
         ∀ x, M.mem x F ↔ ∃ i r A, ∃ v : Fin 7 → M.Domain,
@@ -60,16 +57,13 @@ theorem cl_frame_union_columns_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω D
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
   have sat j F : φ.denote ρ j F ↔ Cl_frame_fiber_union_d k D j F := readₛ cl_frame_fiber_union_sat_l k kp.1 ..
   obtain_dep ⟨B,_,bf₀,cert⟩ := uniform φ ρ ω (fun _ h => h) (fun j _ => by
-    let ψ : UnarySchema 2 := {code := closedₛ cl_frame_fiber_m k (.bound 1) (.bound 2) .newest}
-    let η : Env M 2 := ⟨fun i => [D,j].get i,fun _ => j⟩
-    have sat' x : ψ.denote η x ↔ Cl_frame_fiber_d k D j x := readₛ cl_frame_fiber_sat_l k kp.1 ..
-    obtain_dep ⟨F,cut⟩ := sep ψ η V
-    refine ⟨F,(sat j F).mpr fun x => (cut x).trans ⟨fun h => (sat' x).mp h.2,?_⟩⟩
+    obtainₛ F, cut := ⟪x ∈ V | Cl_frame_fiber_d[k] (D, j, x)⟫ via sep
+    refine ⟨F,(sat j F).mpr fun x => (cut x).trans ⟨fun h => h.2,?_⟩⟩
     intro hx
     obtain_dep ⟨i,r,A,v,ir,tag,jA,xA⟩ := hx
     have rV := (rd_entry_transitive_l tr vd ir).2
     have av := (rd_entry_transitive_l tr (Rt_tuple_d.members_l tag tr rV k) jA).2
-    exact ⟨tr A av x xA,(sat' x).mpr ⟨i,r,A,v,ir,tag,jA,xA⟩⟩)
+    exact ⟨tr A av x xA,⟨i,r,A,v,ir,tag,jA,xA⟩⟩)
   have bf := fn0_function_l kp bf₀
   exact ⟨B,bf.1,bf.2.1,fun j F jF => (sat j F).mp (cert j F jF)⟩
 
@@ -140,9 +134,9 @@ variable (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
 /-- 在同一 KP 模型内沿共尾相容前段取实际并，逐行保留全部旧图。 -/
-theorem cl_frame_view_union_l
-    {Row : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
-    {ω Ω α ξ D V : M.Domain} (h : Cl_stage_frame_view_d K Row ω Ω α ξ D)
+theoremₛ cl_frame_view_union_l
+    {Row}
+    {ω Ω α ξ D V} (h : Cl_stage_frame_view_d K Row ω Ω α ξ D)
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (sep : Sep_schema_d M)
     (uniform : Sc_uniform_schema_d M ω) (trV : M.TransitiveSet V) (dV : M.mem D V) :
     ∃ T Qs Gs H As L, Cl_stage_view_d K Row ω Ω α T Qs Gs H As L ∧
@@ -451,7 +445,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 背景版本与条件内版本使用同一个实际前段并。 -/
-theorem Cl_stage_frame_chain_d.union_l {ω Ω z α E ξ D : M.Domain}
+theoremₛ Cl_stage_frame_chain_d.union_l {ω Ω z α E ξ D}
     (h : Cl_stage_frame_chain_d CM ω Ω z α E ξ D) (hw : M.IsOmega ω) (oa : M.IsOrdinal α) :
     ∃ T Qs Gs H As L, Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E ∧
       ∀ i r, Rd_entry_d i r D → ∀ v : Fin 7 → M.Domain, Rt_tuple_d v r →

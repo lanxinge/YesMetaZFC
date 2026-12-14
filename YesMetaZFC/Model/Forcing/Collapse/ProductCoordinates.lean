@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Collapse.NameCode
 import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
 import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.Model.Forcing.Order.GlobalDense
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 坍缩条件的逐位置值交换
 
@@ -34,26 +34,26 @@ set_predicate Fs_swap_d / fs_swap_m (p q s t) in M :=
     fs_val_sat_l(p, q, i, x, y))⟫
 
 
-theorem Swap_val_d.symm_l {α : Type u} {a b x y : α} (h : Swap_val_d a b x y) : Swap_val_d a b y x := by
+theoremₛ Swap_val_d.symm_l {α : Type u} {a b x y : α} (h : Swap_val_d a b x y) : Swap_val_d a b y x := by
   rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨ha,hb,rfl⟩
   · exact Or.inr (Or.inl ⟨rfl,rfl⟩)
   · exact Or.inl ⟨rfl,rfl⟩
   · exact Or.inr (Or.inr ⟨ha,hb,rfl⟩)
 
-theorem Swap_val_d.unique_l {α : Type u} {a b x y z : α}
-    (h : Swap_val_d a b x y) (k : Swap_val_d a b x z) : y = z := by
+theoremₛ Swap_val_d.unique_l .. {a b x y z}
+    (h) (k : Swap_val_d a b x z) : y = z := by
   rcases h with ⟨hx,hy⟩ | ⟨hx,hy⟩ | ⟨ha,hb,hy⟩ <;>
     rcases k with ⟨kx,kz⟩ | ⟨kx,kz⟩ | ⟨ka,kb,kz⟩ <;> simp_all
 
-theorem Fs_val_d.symm_l {p q i x y : M.Domain} (h : Fs_val_d p q i x y) : Fs_val_d p q i y x := by
+theoremₛ Fs_val_d.symm_l {p q i x y : M.Domain} (h : Fs_val_d p q i x y) : Fs_val_d p q i y x := by
   rcases h with ⟨a,b,ia,ib,h⟩ | ⟨h,rfl⟩
   · exact Or.inl ⟨a,b,ia,ib,h.symm_l⟩
   · exact Or.inr ⟨h,rfl⟩
 
-theorem Fs_val_d.unique_l {p q i x y z : M.Domain}
+theoremₛ Fs_val_d.unique_l {p q i x y z}
     (hp : ∀ i a b, Entry_d M i a p → Entry_d M i b p → a = b)
     (hq : ∀ i a b, Entry_d M i a q → Entry_d M i b q → a = b)
-    (h : Fs_val_d p q i x y) (k : Fs_val_d p q i x z) : y = z := by
+    (h) (k : Fs_val_d p q i x z) : y = z := by
   rcases h with ⟨a,b,ia,ib,h⟩ | ⟨h,hy⟩
   · rcases k with ⟨c,d,ic,id,k⟩ | ⟨k,_⟩
     · have ea := hp i a c ia ic
@@ -94,7 +94,7 @@ set_predicate Fp_le_d / fp_le_m (p q) in M using I :=
     s ⊆ t⟫
 
 
-theorem fp_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A n p : Term d) :
+theoremₛ fp_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A n p : Term d) :
     Formula.satisfies ρ (fp_at_m (𝒞 := 𝒞) ω A n p) ↔
       Fp_at_d I (ω.eval ρ) (A.eval ρ) (n.eval ρ) (p.eval ρ) := by
   simp only [fp_at_m,Formula.satisfies_conj_iff,Formula.satisfies_isFunction_iff I hE,
@@ -103,15 +103,15 @@ theorem fp_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A n p : Term d) 
     Formula.satisfies_isFunctionFromTo_iff I hE,Definitional.Term.eval_weaken]
   exact ⟨fun ⟨f,dom,c⟩ => ⟨f,dom,c⟩,fun h => ⟨h.function,h.domain,h.coordinates⟩⟩
 
-theorem Fp_le_d.refl_l (p : M.Domain) : Fp_le_d I p p := fun _ s h => ⟨s,h,fun _ hx => hx⟩
+theoremₛ Fp_le_d.refl_l (p : M.Domain) : Fp_le_d I p p := fun _ s h => ⟨s,h,fun _ hx => hx⟩
 
-theorem Fp_le_d.trans_l {p q r : M.Domain} (h : Fp_le_d I p q) (k : Fp_le_d I q r) : Fp_le_d I p r := by
+theoremₛ Fp_le_d.trans_l {p q r} (h : Fp_le_d I p q) (k : Fp_le_d I q r) : Fp_le_d I p r := by
   intro i s is
   obtain_dep ⟨t,it,st⟩ := k i s is
   obtain_dep ⟨u,iu,tu⟩ := h i t it
   exact ⟨u,iu,fun x hx => tu x (st x hx)⟩
 
-theorem Fp_le_d.domain_l {ω A n m p q : M.Domain} (h : Fp_le_d I p q)
+theoremₛ Fp_le_d.domain_l {ω A n m p q} (h)
     (hp : Fp_at_d I ω A n p) (hq : Fp_at_d I ω A m q) : M.MemberSubset m n := by
   intro i hi
   obtain_dep ⟨s,is⟩ := (hq.domain i).mp hi
@@ -140,22 +140,22 @@ structure Fp_prefix_d (ω A n C S : M.Domain) : Prop where
   conditions : ∀ p, M.mem p C ↔ Fp_at_d I ω A n p
   order : ∀ p q, Entry_d M p q S ↔ M.mem p C ∧ M.mem q C ∧ Fp_le_d I p q
 
-theorem Fp_prefix_d.order_l {ω A n C S : M.Domain} (h : Fp_prefix_d hZF ω A n C S) : Cond_order_d M C S C :=
+theoremₛ Fp_prefix_d.order_l {ω A n C S} (h : Fp_prefix_d hZF ω A n C S) : Cond_order_d M C S C :=
   ⟨fun p hp => (h.order p p).mpr ⟨hp,hp,Fp_le_d.refl_l I p⟩,
     fun p q r hp _ hr pq qr => (h.order p r).mpr
       ⟨hp,hr,((h.order p q).mp pq).2.2.trans_l I ((h.order q r).mp qr).2.2⟩,
     fun p _ pC => (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((h.order p C).mp pC).2.1).elim⟩
 
-theorem Fp_product_d.order_l {ω A P R : M.Domain} (h : Fp_product_d hZF ω A P R) : Cond_order_d M P R P :=
+theoremₛ Fp_product_d.order_l {ω A P R} (h : Fp_product_d hZF ω A P R) : Cond_order_d M P R P :=
   ⟨fun p hp => (h.order p p).mpr ⟨hp,hp,Fp_le_d.refl_l I p⟩,
     fun p q r hp _ hr pq qr => (h.order p r).mpr
       ⟨hp,hr,((h.order p q).mp pq).2.2.trans_l I ((h.order q r).mp qr).2.2⟩,
     fun p _ pP => (KP.mem_irrefl_d (ZF.modelsKP hZF) P ((h.order p P).mp pP).2.1).elim⟩
 
 /-- 任意实际字母表列都产生整个有限支撑乘积，而非仅给出条件规格。 -/
-theorem fp_product_l {ω A U : M.Domain} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω U) :
+theoremₛ fp_product_l {ω A U} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ P R, Fp_product_d hZF ω A P R := by
-  obtain_dep ⟨Z,union⟩ := KP.exists_union (ZF.modelsKP hZF) U
+  obtainₛ Z, union := ⟪⋃U⟫
   obtain_dep ⟨S,rows⟩ := ZF.fseq_space_exists_l I hZF hw Z
   obtain_dep ⟨W,blocks⟩ := ZF.fseq_space_exists_l I hZF hw S
   have bounded {n p} (h : Fp_at_d I ω A n p) : M.IsSetFunctionFromTo I p n S := by
@@ -167,26 +167,16 @@ theorem fp_product_l {ω A U : M.Domain} (hw : M.IsOmega ω) (fa : M.IsSetFuncti
       obtain_dep ⟨x,hx,jx⟩ := fs.2.2 j hj
       exact ⟨x,(union x).mpr ⟨κ,fa.output_mem_of_pairMember ia,hx⟩,jx⟩⟩
     exact ⟨s,(rows s).mpr ⟨m,hm,fs'⟩,is⟩
-  let ρ : Env M 2 := ⟨fun i => [ω,A].get i,fun _ => A⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
-    (fp_at_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) .newest (.bound 1))) }
-  have sat p : φ.denote ρ p ↔ ∃ n, M.mem n ω ∧ Fp_at_d I ω A n p := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,fp_at_sat_l I hZF.1]
-    rfl
-  obtain_dep ⟨P,members⟩ := ZF.separation_exists_d hZF φ ρ W
+  obtainₛ P, members := ⟪p ∈ W | ∃ n ∈ ω, fp_at_sat_l(ω, A, n, p)⟫ using I
   have space p : M.mem p P ↔ ∃ n, M.mem n ω ∧ Fp_at_d I ω A n p :=
-    (members p).trans ⟨fun h => (sat p).mp h.2,
-      fun ⟨n,hn,h⟩ => ⟨(blocks p).mpr ⟨n,hn,bounded h⟩,(sat p).mpr ⟨n,hn,h⟩⟩⟩
-  let η : Env M 0 := ⟨Fin.elim0,fun _ => A⟩
-  let ψ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨R,_,relation⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η P
-  exact ⟨P,R,space,fun p q => (relation p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
+    (members p).trans ⟨fun h => h.2,
+      fun ⟨n,hn,h⟩ => ⟨(blocks p).mpr ⟨n,hn,bounded h⟩,⟨n,hn,h⟩⟩⟩
+  obtainₛ R, _rel, relation := ⟪p, q ∈ P | Fp_le_d(p, q)⟫ using I
+  exact ⟨P,R,space,relation⟩
 
-theorem Fp_at_d.restrict_l {ω A n k p : M.Domain} (h : Fp_at_d I ω A n p)
+theoremₛ Fp_at_d.restrict_l {ω A n k p} (h : Fp_at_d I ω A n p)
     (sub : M.MemberSubset k n) : ∃ q, M.IsRestrictionOf I q p k ∧ Fp_at_d I ω A k q := by
-  obtain_dep ⟨q,cut⟩ := ZF.exists_restriction hZF I p k
+  obtainₛ q, cut := ⟪p ↾ k⟫ using I
   have fn : M.IsSetFunction I q := ⟨cut.1,fun i s t is it =>
     h.function.2 i s t ((cut.2 i s).mp is).2 ((cut.2 i t).mp it).2⟩
   refine ⟨q,cut,fn,fun i => ⟨?_,?_⟩,fun i s is => h.coordinates i s ((cut.2 i s).mp is).2⟩
@@ -197,19 +187,13 @@ theorem Fp_at_d.restrict_l {ω A n k p : M.Domain} (h : Fp_at_d I ω A n p)
     exact ((cut.2 i s).mp is).1
 
 /-- 固定前缀及其逐坐标关系都是原模型中的实际集合。 -/
-theorem Fp_product_d.prefix_l {ω A P R n : M.Domain} (h : Fp_product_d hZF ω A P R)
+theoremₛ Fp_product_d.prefix_l {ω A P R n} (h)
     (hn : M.mem n ω) : ∃ C S, Fp_prefix_d hZF ω A n C S := by
-  let ρ : Env M 3 := ⟨fun i => [ω,A,n].get i,fun _ => n⟩
-  let φ : UnarySchema 3 := { code := closedₛ fp_at_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
-  obtain_dep ⟨C,members⟩ := ZF.separation_exists_d hZF φ ρ P
-  have space q : M.mem q C ↔ Fp_at_d I ω A n q := by
-    have read : φ.denote ρ q ↔ Fp_at_d I ω A n q := readₛ fp_at_sat_l I hZF.1 ..
-    exact (members q).trans ⟨fun h => read.mp h.2, fun hq => ⟨(h.conditions q).mpr ⟨n,hn,hq⟩,read.mpr hq⟩⟩
-  let η : Env M 0 := ⟨Fin.elim0,fun _ => n⟩
-  let ψ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨S,_,relation⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η C
-  exact ⟨C,S,space,fun p q => (relation p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
+  obtainₛ C, members := ⟪q ∈ P | fp_at_sat_l(ω, A, n, q)⟫ using I
+  have space q : M.mem q C ↔ Fp_at_d I ω A n q :=
+    (members q).trans ⟨And.right, fun hq => ⟨(h.conditions q).mpr ⟨n,hn,hq⟩,hq⟩⟩
+  obtainₛ S, _rel, relation := ⟪p, q ∈ C | Fp_le_d(p, q)⟫ using I
+  exact ⟨C,S,space,relation⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -224,7 +208,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Fp_product_d.rank_mem_l {ω A P R δ V B : M.Domain}
+theoremₛ Fp_product_d.rank_mem_l {ω A P R δ V B}
     (product : Fp_product_d hZF ω A P R) (hw : M.IsOmega ω)
     (rank : V_d I δ V) (limit : M.IsLimitOrdinal δ) (hω : M.mem ω V) (hB : M.mem B V)
     (bound : ∀ i κ, Entry_d M i κ A → M.MemberSubset κ B) : M.mem P V := by
@@ -254,13 +238,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_at_d.snoc_l {ω A n m q κ s : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Fp_at_d.snoc_l {ω A n m q κ s} (hw : M.IsOmega ω)
     (hn : M.mem n ω) (succ : M.SuccessorOf m n) (fq : Fp_at_d I ω A n q)
     (alphabet : Entry_d M n κ A)
     (fs : ∃ k, M.mem k ω ∧ M.IsSetFunctionFromTo I s k κ) :
     ∃ t, Fp_at_d I ω A m t ∧ Fseq_end_d I ω t q s := by
-  obtain_dep ⟨V,range⟩ := ZF.exists_range_of_setFunction hZF I fq.function fq.domain
-  obtain_dep ⟨W,insert⟩ := KP.exists_insert (ZF.modelsKP hZF) V s
+  obtainₛ V, range := ⟪ranₛ(q)⟫ via fq.function, fq.domain
+  obtainₛ W, insert := ⟪V ∪ {s}⟫
   have fn : M.IsSetFunctionFromTo I q n W := ⟨fq.function,fq.domain,fun i hi => by
     obtain_dep ⟨p,ip⟩ := (fq.domain i).mp hi
     exact ⟨p,(insert p).mpr (Or.inl ((range p).mpr ⟨i,ip⟩)),ip⟩⟩
@@ -279,9 +263,8 @@ theorem Fp_at_d.snoc_l {ω A n m q κ s : M.Domain} (hw : M.IsOmega ω)
   · obtain_dep ⟨k,hk,fs⟩ := fs
     exact ⟨κ,k,alphabet,hk,fs⟩
 
-theorem Fp_at_d.split_l {ω A n m t κ B : M.Domain} (hw : M.IsOmega ω)
-    (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
-    (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A)
+theoremₛ Fp_at_d.split_l {ω A n m t κ B} (hw hn) (hm : M.mem m ω) (succ)
+    (fa : M.IsSetFunction I A) (alphabet)
     (space : Fseq_space_d I ω κ B) (ft : Fp_at_d I ω A m t) :
     ∃ q s, Fp_at_d I ω A n q ∧ M.mem s B ∧ Fseq_end_d I ω t q s := by
   obtain_dep ⟨q,cut,fq⟩ := ft.restrict_l hZF (fun i hi => (succ i).mpr (Or.inl hi))
@@ -295,7 +278,7 @@ theorem Fp_at_d.split_l {ω A n m t κ B : M.Domain} (hw : M.IsOmega ω)
     ⟨⟨hm,mo,ft.function,ft.domain⟩,hn,succ,⟨hn,no,fq.function,fq.domain⟩,cut,ns⟩⟩
 
 /-- 末项分解上的顺序恰为两个坐标的积顺序。 -/
-theorem fp_snoc_order_l {ω n t q s t' q' s' : M.Domain}
+theoremₛ fp_snoc_order_l {ω n t q s t' q' s'}
     (domain : M.IsDomainOf I n q) (domain' : M.IsDomainOf I n q')
     (end₀ : Fseq_end_d I ω t q s) (end₁ : Fseq_end_d I ω t' q' s') :
     Fp_le_d I t t' ↔ Fp_le_d I q q' ∧ M.MemberSubset s' s := by
@@ -322,12 +305,12 @@ theorem fp_snoc_order_l {ω n t q s t' q' s' : M.Domain}
       exact ⟨s,(entries n s).mpr (Or.inr ⟨rfl,rfl⟩),sub⟩
 
 /-- 任意有限前缀都有实际最大条件：每个已列出的坐标取空序列。 -/
-theorem Fp_prefix_d.top_l {ω A n C S U : M.Domain} (stage : Fp_prefix_d hZF ω A n C S)
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω U) :
+theoremₛ Fp_prefix_d.top_l {ω A n C S U} (stage : Fp_prefix_d hZF ω A n C S)
+    (hw hn) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ b, M.mem b C ∧ ∀ p, M.mem p C → Entry_d M p b S := by
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨O,pair⟩ := KP.exists_pair (ZF.modelsKP hZF) o o
-  obtain_dep ⟨b,fb,entries⟩ := ZF.exists_constantFunction hZF I (source := n) ((pair o).mpr (Or.inl rfl))
+  obtainₛ O, pair := ⟪{o, o}⟫
+  obtainₛ b, fb, entries := ⟪n ↦ o⟫ using I via ((pair o).mpr (Or.inl rfl))
   have typed : Fp_at_d I ω A n b := by
     refine ⟨fb.1,fb.2.1,?_⟩
     intro i s is
@@ -356,39 +339,28 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_at_d.splice_l {ω A n m p q : M.Domain} (fp : Fp_at_d I ω A m p)
+theoremₛ Fp_at_d.splice_l {ω A n m p q} (fp : Fp_at_d I ω A m p)
     (fq : Fp_at_d I ω A n q) (sub : M.MemberSubset n m) :
     ∃ r, Fp_at_d I ω A m r ∧ M.IsRestrictionOf I q r n ∧ Fp_le_d I r q ∧
       ∀ i s, Entry_d M i s r ↔ Entry_d M i s q ∨ (¬ M.mem i n ∧ Entry_d M i s p) := by
-  let ρ : Env M 3 := ⟨fun k => [n,p,q].get k,fun _ => p⟩
-  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪
-    (⌜(.bound 1 : Term 5)⌝ₛ ∈ ⌜(.bound 2 : Term 5)⌝ₛ ∧
-      ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 0 : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)) ∨
-    (⌜(.bound 1 : Term 5)⌝ₛ ∉ ⌜(.bound 2 : Term 5)⌝ₛ ∧
-      ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 0 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ))⟫ }
-  have read i s : φ.denote ρ i s ↔ (M.mem i n ∧ Entry_d M i s q) ∨ (¬ M.mem i n ∧ Entry_d M i s p) := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,entry_sat_l M hZF.1]
-    rfl
-  have total i (hi : M.mem i m) : ∃ s, φ.denote ρ i s := by
+  obtainₛ V, range, r, fn, graph := ⟪i ∈ m ↦ s | (i ∈ n ∧ Entry_d(i, s, q)) ∨ (i ∉ n ∧ Entry_d(i, s, p))⟫ using I
+  case total =>
+    intro i hi
     rcases Classical.em (M.mem i n) with hin | hin
     · obtain_dep ⟨s,is⟩ := (fq.domain i).mp hin
-      exact ⟨s,(read i s).mpr (Or.inl ⟨hin,is⟩)⟩
+      exact ⟨s,(Or.inl ⟨hin,is⟩)⟩
     · obtain_dep ⟨s,is⟩ := (fp.domain i).mp hi
-      exact ⟨s,(read i s).mpr (Or.inr ⟨hin,is⟩)⟩
-  have unique i s t (hs : φ.denote ρ i s) (ht : φ.denote ρ i t) : s = t := by
-    rcases (read i s).mp hs with ⟨hin,is⟩ | ⟨hin,is⟩ <;>
-      rcases (read i t).mp ht with ⟨hin',it⟩ | ⟨hin',it⟩
+      exact ⟨s,(Or.inr ⟨hin,is⟩)⟩
+  case unique =>
+    intro i _ s t hs ht
+    rcases hs with ⟨hin,is⟩ | ⟨hin,is⟩ <;>
+      rcases ht with ⟨hin',it⟩ | ⟨hin',it⟩
     · balance [fq.function.2]
     · exact (hin' hin).elim
     · exact (hin hin').elim
     · balance [fp.function.2]
-  obtain_dep ⟨V,range⟩ := ZF.exists_functionalImage hZF φ ρ m total unique
-  obtain_dep ⟨r,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total
-    (fun i _ => unique i) (fun i s hi hs => (range s).mpr ⟨i,hi,hs⟩)
   have entries i s : Entry_d M i s r ↔ Entry_d M i s q ∨ (¬ M.mem i n ∧ Entry_d M i s p) := by
     apply (graph i s).trans
-    rw [read]
     exact ⟨fun h => h.2.elim (fun h => Or.inl h.2) Or.inr,fun h => h.elim
       (fun h => ⟨sub i ((fq.domain i).mpr ⟨s,h⟩),Or.inl ⟨(fq.domain i).mpr ⟨s,h⟩,h⟩⟩)
       (fun h => ⟨(fp.domain i).mpr ⟨s,h.2⟩,Or.inr h⟩)⟩
@@ -399,7 +371,7 @@ theorem Fp_at_d.splice_l {ω A n m p q : M.Domain} (fp : Fp_at_d I ω A m p)
       fun ⟨hin,is⟩ => ((entries i s).mp is).elim id (fun h => (h.1 hin).elim)⟩
   · exact fun i s is => ⟨s,(entries i s).mpr (Or.inl is),fun _ h => h⟩
 
-theorem fp_splice_lower_l {n p s q r : M.Domain}
+theoremₛ fp_splice_lower_l {n p s q r}
     (cut : M.IsRestrictionOf I s p n) (le : Fp_le_d I q s)
     (entries : ∀ i a, Entry_d M i a r ↔ Entry_d M i a q ∨ (¬ M.mem i n ∧ Entry_d M i a p)) :
     Fp_le_d I r p := by
@@ -409,8 +381,8 @@ theorem fp_splice_lower_l {n p s q r : M.Domain}
     exact ⟨b,(entries i b).mpr (Or.inl ib),sub⟩
   · exact ⟨a,(entries i a).mpr (Or.inr ⟨hin,ia⟩),fun _ h => h⟩
 
-theorem Fp_at_d.pad_l {ω A n m q W : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω)
-    (fa : M.IsSetFunctionFromTo I A ω W) (fq : Fp_at_d I ω A n q) (sub : M.MemberSubset n m) :
+theoremₛ Fp_at_d.pad_l {ω A n m q W} (hw : M.IsOmega ω) (hm : M.mem m ω)
+    (fa : M.IsSetFunctionFromTo I A ω W) (fq sub) :
     ∃ r, Fp_at_d I ω A m r ∧ M.IsRestrictionOf I q r n ∧ Fp_le_d I r q := by
   obtain_dep ⟨P,U,product⟩ := fp_product_l hZF hw fa
   obtain_dep ⟨C,S,stage⟩ := product.prefix_l hZF hm
@@ -436,7 +408,7 @@ noncomputable def Fp_project_d (C : M.Domain) (G : M.Domain → Prop) (q : M.Dom
 variable (hZF : M.Models ZF)
 local_alias "J" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-private theorem fp_project_generic_l {ω A n C S D V : M.Domain} {G : M.Domain → Prop}
+private theoremₛ fp_project_generic_l {ω A n C S D V} {G}
     (small : Fp_prefix_d hZF ω A n C S)
     (typed : ∀ p, M.mem p D → ∃ m, Fp_at_d J ω A m p)
     (saturated : ∀ m p q, Fp_at_d J ω A m p → Fp_at_d J ω A m q → M.mem q D → M.mem p D)
@@ -450,13 +422,8 @@ private theorem fp_project_generic_l {ω A n C S D V : M.Domain} {G : M.Domain �
     obtain_dep ⟨b,ib,ab⟩ := le i a ia
     exact ⟨b,(cut.2 i b).mpr ⟨(fq.domain i).mpr ⟨a,ia⟩,ib⟩,ab⟩
   have liftD (B : M.Domain) : ∃ E, ∀ p, M.mem p E ↔ M.mem p D ∧ ∃ q, M.mem q B ∧ M.mem q C ∧ Fp_le_d J p q := by
-    let ρ : Env M 2 := ⟨fun k => [B,C].get k,fun _ => B⟩
-    let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
-      (.conj (.mem .newest (.bound 3)) (fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest))) }
-    obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d hZF φ ρ D
-    refine ⟨E,fun p => (sep p).trans (and_congr_right fun _ => ?_)⟩
-    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fp_le_sat_l J]
-    rfl
+    obtainₛ E, sep := ⟪p ∈ D | ∃ y ∈ B, y ∈ C ∧ Fp_le_d(p, y)⟫ using J
+    exact ⟨E,sep⟩
   refine ⟨fun q hq => ⟨hq.1,positive hq.1⟩,?_,?_,?_,?_⟩
   · obtain_dep ⟨p,hp⟩ := generic.inhabited
     obtain_dep ⟨E,members⟩ := liftD C
@@ -498,9 +465,9 @@ private theorem fp_project_generic_l {ω A n C S D V : M.Domain} {G : M.Domain �
     obtain_dep ⟨_,b,bB,bC,rb⟩ := (members r).mp rE
     exact ⟨b,⟨bC,r,hr,rb⟩,bB⟩
 
-theorem Fp_prefix_d.project_generic_l {ω A n m C S D V : M.Domain} {G : M.Domain → Prop}
-    (small : Fp_prefix_d hZF ω A n C S) (large : Fp_prefix_d hZF ω A m D V)
-    (sub : M.MemberSubset n m) (generic : Generic_d M D V D G) : Generic_d M C S C (Fp_project_d J C G) := by
+theoremₛ Fp_prefix_d.project_generic_l {ω A n m C S D V} {G}
+    (small) (large : Fp_prefix_d hZF ω A m D V)
+    (sub : M.MemberSubset n m) (generic) : Generic_d M C S C (Fp_project_d J C G) := by
   apply fp_project_generic_l hZF small (fun p hp => ⟨m,(large.conditions p).mp hp⟩) ?_ large.order ?_ generic
   · intro k p q fp fq hq
     have eq := fq.domain.eq hZF.1 ((large.conditions q).mp hq).domain
@@ -510,9 +477,9 @@ theorem Fp_prefix_d.project_generic_l {ω A n m C S D V : M.Domain} {G : M.Domai
     exact_pack ⟨p,q,hp,Fp_le_d.refl_l J p,(small.conditions q).mpr fq,fun i a ia =>
       ⟨a,((cut.2 i a).mp ia).2,fun _ h => h⟩⟩
 
-theorem Fp_product_d.project_generic_l {ω A n C S P V W : M.Domain} {G : M.Domain → Prop}
+theoremₛ Fp_product_d.project_generic_l {ω A n C S P V W} {G}
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo J A ω W)
-    (product : Fp_product_d hZF ω A P V) (small : Fp_prefix_d hZF ω A n C S)
+    (product : Fp_product_d hZF ω A P V) (small)
     (generic : Generic_d M P V P G) : Generic_d M C S C (Fp_project_d J C G) := by
   apply fp_project_generic_l hZF small (fun p hp => ((product.conditions p).mp hp).elim fun m h => ⟨m,h.2⟩) ?_ product.order ?_ generic
   · intro m p q fp fq hq
@@ -530,8 +497,8 @@ theorem Fp_product_d.project_generic_l {ω A n C S P V W : M.Domain} {G : M.Doma
       exact_pack ⟨r,r,(product.conditions r).mpr ⟨n,hn,fr⟩,rp,(small.conditions r).mpr fr,Fp_le_d.refl_l J r⟩
 
 /-- 固定长度前缀由全乘积及其定义域唯一决定，不另依赖字母表呈示。 -/
-theorem Fp_prefix_d.product_read_l {ω A n C S P V : M.Domain}
-    (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P V) (hn : M.mem n ω) :
+theoremₛ Fp_prefix_d.product_read_l {ω A n C S P V}
+    (stage : Fp_prefix_d hZF ω A n C S) (product hn) :
     (∀ p, M.mem p C ↔ M.mem p P ∧ M.IsDomainOf J n p) ∧
       ∀ p q, Entry_d M p q S ↔ M.mem p C ∧ M.mem q C ∧ Entry_d M p q V := by
   have read p : M.mem p C ↔ M.mem p P ∧ M.IsDomainOf J n p := by
@@ -548,9 +515,9 @@ theorem Fp_prefix_d.product_read_l {ω A n C S P V : M.Domain}
       fun pq => ((product.order p q).mp pq).2.2⟩)⟩
 
 /-- 两个字母表呈示同一全乘积时，固定长度的前缀也相同。 -/
-theorem Fp_prefix_d.rebase_l {ω A A' n C S P V : M.Domain}
-    (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P V)
-    (other : Fp_product_d hZF ω A' P V) (hn : M.mem n ω) : Fp_prefix_d hZF ω A' n C S := by
+theoremₛ Fp_prefix_d.rebase_l {ω A A' n C S P V}
+    (stage product)
+    (other : Fp_product_d hZF ω A' P V) (hn) : Fp_prefix_d hZF ω A' n C S := by
   refine ⟨fun p => ((stage.product_read_l hZF product hn).1 p).trans ?_,stage.order⟩
   constructor
   · rintro ⟨hp,dom⟩
@@ -575,7 +542,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 noncomputable def Fp_agree_d (n p q : M.Domain) : Prop := ∀ i, M.mem i n → ∀ a b,
   Entry_d M i a p → Entry_d M i b q → Agree_d I a b
 
-private theorem fs_comparable_l {ω X Y n m p q : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ fs_comparable_l {ω X Y n m p q} (hw : M.IsOmega ω)
     (hn : M.mem n ω) (hm : M.mem m ω) (fp : M.IsSetFunctionFromTo I p n X)
     (fq : M.IsSetFunctionFromTo I q m Y) (agree : Agree_d I p q) :
     M.MemberSubset p q ∨ M.MemberSubset q p := by
@@ -592,51 +559,41 @@ private theorem fs_comparable_l {ω X Y n m p q : M.Domain} (hw : M.IsOmega ω)
   · exact Or.inr (sub fq fp (fun i y x iy ix => (agree i x y ix iy).symm)
       ((hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive m gt))
 
-private theorem fp_join_l {ω A n m p q : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ fp_join_l {ω A n m p q} (hw)
     (fp : Fp_at_d I ω A n p) (fq : Fp_at_d I ω A m q) (nm : M.MemberSubset n m)
     (agree : ∀ i a b, Entry_d M i a p → Entry_d M i b q → Agree_d I a b) :
     ∃ r, Fp_at_d I ω A m r ∧ Fp_le_d I r p ∧ Fp_le_d I r q := by
-  let ρ : Env M 2 := ⟨fun k => [p,q].get k,fun _ => p⟩
-  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
-    (⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∨
-      ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ)) ∧
-    (∀ a, (⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,a,⌜(.bound 2 : Term 4)⌝ₛ) ∨
-      ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,a,⌜(.bound 3 : Term 4)⌝ₛ)) → a ⊆ ⌜(.bound 0 : Term 4)⌝ₛ)⟫ }
-  have sat i a : φ.denote ρ i a ↔ (Entry_d M i a p ∨ Entry_d M i a q) ∧
-      ∀ b, (Entry_d M i b p ∨ Entry_d M i b q) → M.MemberSubset b a := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_disj_iff,
-      Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  have total i (hi : M.mem i m) : ∃ a, φ.denote ρ i a := by
+  obtainₛ W, range, r, fn, entries := ⟪i ∈ m ↦ a |
+    (Entry_d(i, a, p) ∨ Entry_d(i, a, q)) ∧ ∀ b, (Entry_d(i, b, p) ∨ Entry_d(i, b, q)) → b ⊆ a⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨b,ib⟩ := (fq.domain i).mp hi
     rcases Classical.em (∃ a, Entry_d M i a p) with ⟨a,ia⟩ | no
     · obtain_dep ⟨X,k,iX,hk,fa⟩ := fp.coordinates i a ia
       obtain_dep ⟨Y,l,iY,hl,fb⟩ := fq.coordinates i b ib
       rcases fs_comparable_l hZF hw hk hl fa fb (agree i a b ia ib) with ab | ba
-      · exact ⟨b,(sat i b).mpr ⟨Or.inr ib,fun c hc => hc.elim
+      · exact ⟨b,⟨Or.inr ib,fun c hc => hc.elim
           (fun ic => fp.function.2 i c a ic ia ▸ ab) (fun ic => fq.function.2 i c b ic ib ▸ fun _ h => h)⟩⟩
-      · exact ⟨a,(sat i a).mpr ⟨Or.inl ia,fun c hc => hc.elim
+      · exact ⟨a,⟨Or.inl ia,fun c hc => hc.elim
           (fun ic => fp.function.2 i c a ic ia ▸ fun _ h => h) (fun ic => fq.function.2 i c b ic ib ▸ ba)⟩⟩
-    · exact ⟨b,(sat i b).mpr ⟨Or.inr ib,fun c hc => hc.elim
+    · exact ⟨b,⟨Or.inr ib,fun c hc => hc.elim
         (fun ic => (no ⟨c,ic⟩).elim) (fun ic => fq.function.2 i c b ic ib ▸ fun _ h => h)⟩⟩
-  have unique i a b (ha : φ.denote ρ i a) (hb : φ.denote ρ i b) : a = b := by
-    obtain_dep ⟨ia,boundA⟩ := (sat i a).mp ha
-    obtain_dep ⟨ib,boundB⟩ := (sat i b).mp hb
+  case unique =>
+    intro i _ a b ha hb
+    obtain_dep ⟨ia,boundA⟩ := ha
+    obtain_dep ⟨ib,boundB⟩ := hb
     exact hZF.1.eq_of_same_members a b (fun v => ⟨boundB a ia v,boundA b ib v⟩)
-  obtain_dep ⟨W,range⟩ := ZF.exists_functionalImage hZF φ ρ m total unique
-  obtain_dep ⟨r,fn,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total
-    (fun i _ => unique i) (fun i a hi ha => (range a).mpr ⟨i,hi,ha⟩)
   have below {s} (bounds : ∀ i a, Entry_d M i a s → M.mem i m)
       (old : ∀ i a, Entry_d M i a s → Entry_d M i a p ∨ Entry_d M i a q) : Fp_le_d I r s := by
     intro i a ia
     obtain_dep ⟨b,_,ib⟩ := fn.2.2 i (bounds i a ia)
-    exact ⟨b,ib,((sat i b).mp ((entries i b).mp ib).2).2 a (old i a ia)⟩
-  exact ⟨r,⟨fn.1,fn.2.1,fun i a ia => (((sat i a).mp ((entries i a).mp ia).2).1).elim
+    exact ⟨b,ib,(((entries i b).mp ib).2).2 a (old i a ia)⟩
+  exact ⟨r,⟨fn.1,fn.2.1,fun i a ia => ((((entries i a).mp ia).2).1).elim
     (fp.coordinates i a) (fq.coordinates i a)⟩,
     below (fun i a ia => nm i ((fp.domain i).mpr ⟨a,ia⟩)) (fun _ _ => Or.inl),
     below (fun i a ia => (fq.domain i).mpr ⟨a,ia⟩) (fun _ _ => Or.inr)⟩
 
-theorem Fp_product_d.compatible_l {ω A P R p q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Fp_product_d.compatible_l {ω A P R p q} (hw)
     (product : Fp_product_d hZF ω A P R) (hp : M.mem p P) (hq : M.mem q P)
     (agree : ∀ i a b, Entry_d M i a p → Entry_d M i b q → Agree_d I a b) : Cmp_d M P R P p q := by
   obtain_dep ⟨n,hn,fp⟩ := (product.conditions p).mp hp
@@ -674,21 +631,21 @@ set_predicate Ft_join_d / ft_join_m (n q t p) in M :=
     entry_sat_l(i, s, t)))⟫
 
 
-theorem Ft_join_d.unique_l (hE : Extensional M) {n q t p p' : M.Domain}
+theoremₛ Ft_join_d.unique_l (hE : Extensional M) {n q t p p' : M.Domain}
     (h : Ft_join_d n q t p) (k : Ft_join_d n q t p') : p = p' :=
   entry_ext_l M hE h.1 k.1 (fun i s => (h.2 i s).trans (k.2 i s).symm)
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Ft_join_d.prefix_l {n q t p : M.Domain} (h : Ft_join_d n q t p)
+theoremₛ Ft_join_d.prefix_l .. (h)
     (rel : M.IsSetRelation I q) (domain : M.IsDomainOf I n q) : M.IsRestrictionOf I q p n := by
   refine ⟨rel,fun i s => ⟨fun is => ⟨(domain i).mpr ⟨s,is⟩,(h.2 i s).mpr (Or.inl is)⟩,?_⟩⟩
   rintro ⟨hi,is⟩
   exact ((h.2 i s).mp is).elim id (fun h => (h.1 hi).elim)
 
 /-- 任意尾块和原前缀实际产生同一全乘积中的拼接块。 -/
-theorem Fp_at_d.join_l {ω A n m b q t : M.Domain} (tail : Fp_at_d I ω A m t)
+theoremₛ Fp_at_d.join_l {ω A n m b q t} (tail : Fp_at_d I ω A m t)
     (front : Fp_at_d I ω A n q) (base : M.IsDomainOf I n b) (cut : M.IsRestrictionOf I b t n) :
     ∃ p, Fp_at_d I ω A m p ∧ Ft_join_d n q t p := by
   have sub : M.MemberSubset n m := fun i hi => by
@@ -698,7 +655,7 @@ theorem Fp_at_d.join_l {ω A n m b q t : M.Domain} (tail : Fp_at_d I ω A m t)
   exact ⟨p,fp,fp.function.1,entries⟩
 
 /-- 全条件的长度覆盖前缀时，取原限制并把尾部的前缀重置为指定基块。 -/
-theorem Fp_at_d.tail_split_l {ω A n m b p : M.Domain} (fp : Fp_at_d I ω A m p)
+theoremₛ Fp_at_d.tail_split_l {ω A n m b p} (fp : Fp_at_d I ω A m p)
     (base : Fp_at_d I ω A n b) (sub : M.MemberSubset n m) :
     ∃ q t, Fp_at_d I ω A n q ∧ M.IsRestrictionOf I q p n ∧ Fp_at_d I ω A m t ∧
       M.IsRestrictionOf I b t n ∧ Ft_join_d n q t p := by
@@ -713,10 +670,10 @@ theorem Fp_at_d.tail_split_l {ω A n m b p : M.Domain} (fp : Fp_at_d I ω A m p)
     · exact ((cut.2 i s).mp is).2
     · exact ((entries i s).mp is).elim (fun ib => (hi ((base.domain i).mpr ⟨s,ib⟩)).elim) And.right
 
-theorem Ft_join_d.order_l {n b q q' t t' p p' : M.Domain}
-    (h : Ft_join_d n q t p) (h' : Ft_join_d n q' t' p')
-    (domain : M.IsDomainOf I n q) (domain' : M.IsDomainOf I n q')
-    (cut : M.IsRestrictionOf I b t n) (cut' : M.IsRestrictionOf I b t' n) :
+theoremₛ Ft_join_d.order_l {n b q q' t t' p p'}
+    (h) (h' : Ft_join_d n q' t' p')
+    (domain) (domain' : M.IsDomainOf I n q')
+    (cut) (cut' : M.IsRestrictionOf I b t' n) :
     Fp_le_d I p p' ↔ Fp_le_d I q q' ∧ Fp_le_d I t t' := by
   constructor
   · intro le
@@ -750,22 +707,14 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_product_d.task_l {ω A P R n C S D κ : M.Domain} (h : Fp_product_d hZF ω A P R)
+theoremₛ Fp_product_d.task_l {ω A P R n C S D κ} (h : Fp_product_d hZF ω A P R)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (alphabet : Entry_d M n κ A) (stage : Fp_prefix_d hZF ω A n C S)
-    {H : M.Domain → Prop} (generic : Generic_d M C S C H)
+    {H} (generic : Generic_d M C S C H)
     (dense : Dense_set_d M P R P D) :
     ∃ m d q, M.mem m ω ∧ M.mem n m ∧ M.mem d D ∧ Fp_at_d I ω A m d ∧
       M.IsRestrictionOf I q d n ∧ H q := by
-  let ρ : Env M 2 := ⟨fun i => [D,n].get i,fun _ => n⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
-    (.conj (Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 3))
-      (.existsE (entry_m (.bound 4) .newest (.bound 1))))) }
-  have sat q : φ.denote ρ q ↔ ∃ d, M.mem d D ∧ M.IsRestrictionOf I q d n ∧ ∃ s, Entry_d M n s d := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_isRestriction_iff I,entry_sat_l M hZF.1]
-    rfl
-  obtain_dep ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ C
-  have read q := (members q).trans (and_congr_right fun _ => sat q)
+  obtainₛ E, read := ⟪q ∈ C |
+    ∃ d ∈ D, Formula.satisfies_isRestriction_iff(q, d, n) ∧ ∃ s, entry_sat_l(n, s, d)⟫ using I
   have meet q (hq : M.mem q C) : ∃ s, M.mem s C ∧ Entry_d M s q S ∧ M.mem s E := by
     have fq := (stage.conditions q).mp hq
     obtain_dep ⟨o,empty,ho⟩ := hw.1.1
@@ -811,7 +760,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_product_d.generic_rows_l {ω A P R q : M.Domain} {G : M.Domain → Prop}
+theoremₛ Fp_product_d.generic_rows_l {ω A P R q} {G}
     (product : Fp_product_d hZF ω A P R) (hw : M.IsOmega ω)
     (generic : Generic_d M P R P G) (hq : M.mem q P) :
     G q ↔ ∀ i a, Entry_d M i a q →
@@ -834,9 +783,9 @@ theorem Fp_product_d.generic_rows_l {ω A P R q : M.Domain} {G : M.Domain → Pr
     exact ft.1.2 k x y ⟨v,pair,sa v hv⟩ ⟨w,pair',bt w hw⟩
 
 /-- 在原 G 内选择严格超过指定前缀的稠密任务，供原泛型的有限历史使用。 -/
-theorem Fp_product_d.task_in_generic_l {ω A P R n W D : M.Domain} {G : M.Domain → Prop}
-    (product : Fp_product_d hZF ω A P R) (hw : M.IsOmega ω) (hn : M.mem n ω)
-    (fa : M.IsSetFunctionFromTo I A ω W) (generic : Generic_d M P R P G)
+theoremₛ Fp_product_d.task_in_generic_l {ω A P R n W D} {G}
+    (product hw) (hn : M.mem n ω)
+    (fa : M.IsSetFunctionFromTo I A ω W) (generic)
     (dense : Dense_set_d M P R P D) :
     ∃ m d, M.mem m ω ∧ M.mem n m ∧ G d ∧ M.mem d D ∧ Fp_at_d I ω A m d := by
   obtain_dep ⟨s,succ,hs⟩ := hw.1.2 n hn

@@ -28,7 +28,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 短层实际见证确定唯一的逐码读法。另一份候选见证的集合先实际分离，
     再在同一相对层上用两个 club 比较。 -/
-theorem cr_sharp_read_l {ω A δ S X c R H J D : M.Domain}
+theoremₛ cr_sharp_read_l {ω A δ S X c R H J D}
     (hw : M.IsOmega ω) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
     (tc : Tc_d A S) (lev : Ja_value_d S δ X) (src : Smem_d I c X R)
     (club : Oc_club_d δ H) (ind : Mc_indiscernible_d I ω c X A A H)
@@ -48,7 +48,7 @@ theorem cr_sharp_read_l {ω A δ S X c R H J D : M.Domain}
     exact_pack ⟨S,X,c,R,H,J,tc,lev,src,club,ind,tasks,(bp t).mp ht⟩
 
 /-- 原地面在实际任务名池上按强迫真值分离。所形成的名字只使用池中的名字和原条件。 -/
-theorem cr_sharp_name_l {P R b W : M.Domain} (names : ∀ τ, M.mem τ W → Name_d M P τ)
+theoremₛ cr_sharp_name_l {P R b W} (names : ∀ τ, M.mem τ W → Name_d M P τ)
     (ω A δ : M.Domain) : ∃ τ, Name_d M P τ ∧
       (∀ v, M.mem v τ → ∃ s p, M.mem s W ∧ M.mem p P ∧ KPair_d M v s p) ∧
       ∀ {G : M.Domain → Prop} (O : Cond_order_d M P R b) (gen : Generic_d M P R b G),
@@ -104,13 +104,13 @@ noncomputable def Cr_sharp_at_d (ω A δ D H g : M.Domain) : Prop :=
 noncomputable def Cr_sharp_club_d (ω A δ D : M.Domain) : Prop := ∃ H g, Cr_sharp_at_d z ω A δ D H g
 
 /-- 完整短层证书在每个码上读取同一个实际蓝图，包含任务域外的码。 -/
-theorem Cr_sharp_club_d.read_l {ω A δ D : M.Domain} (h : Cr_sharp_club_d z ω A δ D)
-    (reg : M.IsRegularCardinal I δ) (r : M.Domain) : Cr_sharp_d z ω A δ r ↔ M.mem r D := by
+theoremₛ Cr_sharp_club_d.read_l {ω A δ D} (h : Cr_sharp_club_d z ω A δ D)
+    (reg) (r : M.Domain) : Cr_sharp_d z ω A δ r ↔ M.mem r D := by
   obtain_dep ⟨_,_,_,_,_,_,_,hw,above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := h
   balance [cr_sharp_read_l]
 
 /-- 两份实际项模型的短层证书在同一背景内给出逐字相同的蓝图。 -/
-theorem Cr_sharp_club_d.eq_l {ω A δ D₀ D₁ : M.Domain} (reg : M.IsRegularCardinal I δ)
+theoremₛ Cr_sharp_club_d.eq_l {ω A δ D₀ D₁} (reg)
     (h : Cr_sharp_club_d z ω A δ D₀) (k : Cr_sharp_club_d z ω A δ D₁) : D₀ = D₁ := by
   obtain_dep ⟨H,g,S,X,c,R,J,hw,above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := h
   obtain_dep ⟨H',g',S',X',c',R',J',_,_,tc',_,_,lev',src',tasks',club',_,_,bp',ind'⟩ := k
@@ -121,9 +121,9 @@ theorem Cr_sharp_club_d.eq_l {ω A δ D₀ D₁ : M.Domain} (reg : M.IsRegularCa
   balance [bp_relative_club_eq_l]
 
 /-- 满成员嵌入将实际的短层、相对基集、任意内部公式的蓝图与原 club 一并送入共同背景。 -/
-theorem Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
+theoremₛ Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω A δ D H g : M.Domain} (h : Cr_sharp_at_d z ω A δ D H g) :
+    {ω A δ D H g} (h : Cr_sharp_at_d z ω A δ D H g) :
     Cr_sharp_at_d zN (e ω) (e A) (e δ) (e D) (e H) (e g) := by
   let kp := ZF.modelsKP z
   let kN := ZF.modelsKP zN
@@ -161,18 +161,16 @@ theorem Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
     neA.elim (fun x hx => ⟨e x,em.mpr hx⟩),ja_value_image_l e ei ef lev,by balance [image_smem_l] ,tasksN,clubN,
     image_function_l e ei ef en,(bp_inc_image_l z zN e ei ef en od (fun x hx => od.mem (club.1.1 x hx))).mp inc,bpN,indN⟩
 
-theorem Cr_sharp_club_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
-    (ei : Function.Injective e) (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω A δ D : M.Domain} (h : Cr_sharp_club_d z ω A δ D) : Cr_sharp_club_d zN (e ω) (e A) (e δ) (e D) := by
+theoremₛ Cr_sharp_club_d.image_l (zN e ei ef)
+    {ω A δ D} (h) : Cr_sharp_club_d zN (e ω) (e A) (e δ) (e D) := by
   obtain_dep ⟨H,g,h⟩ := h
   exact ⟨e H,e g,by balance [Cr_sharp_at_d.image_l]⟩
 
 /-- 反向只需要短层的种子与 club 枚举属于原模型。层、任务域和蓝图都在原模型内重新构造，
     随后由原真值运输识别其像。 -/
-theorem cr_sharp_reflect_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
-    (ei : Function.Injective e) (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω A δ H g : M.Domain} {S' X' c' R' J' D' : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (above : M.mem ω δ) (ord : M.IsOrdinal δ)
+theoremₛ cr_sharp_reflect_l (zN e ei ef)
+    {ω A δ H g} {S' X' c' R' J' D'}
+    (hw) (hw' : N.IsOmega (e ω)) (above) (ord : M.IsOrdinal δ)
     (reals : ∀ x, M.mem x A → Fn0_d ω ω x) (ne : ∃ x, M.mem x A)
     (tc' : Tc_d (e A) S') (lev' : Ja_value_d S' (e δ) X')
     (src' : Smem_d (kp_pair_l (ZF.modelsKP zN)) c' X' R')
@@ -240,7 +238,7 @@ theorem cr_sharp_reflect_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
     copied.unique_l K zN.1 bp'⟩
 
 /-- 捕获实际 club 及枚举图后，整个短层证书在传递共同模型内重建。 -/
-theorem Cr_sharp_at_d.in_transitive_l {T ω A δ D H g : M.Domain}
+theoremₛ Cr_sharp_at_d.in_transitive_l {T ω A δ D H g : M.Domain}
     (h : Cr_sharp_at_d z ω A δ D H g) (tr : M.TransitiveSet T)
     {nt : Nonempty {x // M.mem x T}} (zt : (rt_model_l T nt).Models ZF)
     (wt : M.mem ω T) (at₀ : M.mem A T) (dt : M.mem δ T) (ht : M.mem H T) (gt : M.mem g T) :
@@ -266,12 +264,11 @@ theorem Cr_sharp_at_d.in_transitive_l {T ω A δ D H g : M.Domain}
   exact ⟨d,eq,cert⟩
 
 /-- 正则性只在共同传递模型中使用。外层只负责读取已经比较相等的两个实际集合。 -/
-theorem cr_sharp_compare_transitive_l {T ω A δ B D H g H' g' : M.Domain}
-    (tr : M.TransitiveSet T) {nt : Nonempty {x // M.mem x T}} (zt : (rt_model_l T nt).Models ZF)
-    (wt : M.mem ω T) (at₀ : M.mem A T) (dt : M.mem δ T)
+theoremₛ cr_sharp_compare_transitive_l {T ω A δ B D H g H' g' : M.Domain}
+    (tr) {nt : Nonempty {x // M.mem x T}} (zt wt at₀ dt)
     (reg : (rt_model_l T nt).IsRegularCardinal (kp_pair_l (ZF.modelsKP zt)) ⟨δ,dt⟩)
     (left : Cr_sharp_at_d z ω A δ B H g) (right : Cr_sharp_at_d z ω A δ D H' g')
-    (ht : M.mem H T) (gt : M.mem g T) (ht' : M.mem H' T) (gt' : M.mem g' T) :
+    (ht gt) (ht' : M.mem H' T) (gt' : M.mem g' T) :
     B = D := by
   obtain_dep ⟨b,bB,bcert⟩ := Cr_sharp_at_d.in_transitive_l z left tr zt wt at₀ dt ht gt
   obtain_dep ⟨d,dD,dcert⟩ := Cr_sharp_at_d.in_transitive_l z right tr zt wt at₀ dt ht' gt'
@@ -279,7 +276,7 @@ theorem cr_sharp_compare_transitive_l {T ω A δ B D H g H' g' : M.Domain}
   exact bB.symm.trans ((congrArg Subtype.val eq).trans dD)
 
 /-- 源模型可不同。只比较共同环境中实际相同的实数基集及高度，两个原蓝图的像即为同一个集合。 -/
-theorem cr_sharp_compare_images_l {P : Structure.{w}} (zN : N.Models ZF) (zP : P.Models ZF)
+theoremₛ cr_sharp_compare_images_l {P : Structure.{w}} (zN) (zP : P.Models ZF)
     (i : M.Domain → P.Domain) (ii : Function.Injective i)
     (fi : ∀ a y, P.mem y (i a) ↔ ∃ x, M.mem x a ∧ i x = y)
     (j : N.Domain → P.Domain) (ji : Function.Injective j)
@@ -294,7 +291,7 @@ theorem cr_sharp_compare_images_l {P : Structure.{w}} (zN : N.Models ZF) (zP : P
 
 /-- 已有低秩任务名池与两侧真实短层时，把地面分离名字在共同模型内求值，再比较两份蓝图。
     所用求值就是原 H 扩张的值，无需 H 对共同模型泛型。 -/
-theorem cr_sharp_transport_compare_l {F : Structure.{w}} (zN : N.Models ZF) (zF : F.Models ZF)
+theoremₛ cr_sharp_transport_compare_l {F : Structure.{w}} (zN : N.Models ZF) (zF : F.Models ZF)
     {P R b μ V W σw σA σδ : M.Domain} {G : M.Domain → Prop}
     (order : Cond_order_d M P R b) (gen : Generic_d M P R b G)
     (rank : V_d I μ V) (lim : M.IsLimitOrdinal μ) (pV : M.mem P V) (wV : M.mem W V) (acc : Acc M.mem V)
@@ -323,7 +320,7 @@ theorem cr_sharp_transport_compare_l {F : Structure.{w}} (zN : N.Models ZF) (zF 
   let E := extension_l M z P R b G
   let Z := preserves_zf_l order z gen
   obtain_dep ⟨τ,τN,marks,read⟩ := cr_sharp_name_l z names σw σA σδ
-  obtain_dep ⟨B,rect⟩ := ZF.exists_cartesianProduct z I W P
+  obtainₛ B, rect := ⟪W × P⟫ using I
   have τV := v_subset_mem_l I rank (ZF.v_product_mem_l I z rank lim wV pV rect) (fun a ha => by
     obtain_dep ⟨s,p,hs,hp,pair⟩ := marks a ha
     exact (rect a).mpr ⟨s,hs,p,hp,pair⟩)

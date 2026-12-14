@@ -30,7 +30,7 @@ structure Ja_path_d (ω T g B : M.Domain) : Prop where
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
     (h : It_order_d ω T) (space : Ja_space_d I ω T Q G E Y W z π A R)
     (fg : Fn0_d ω A g) (desc : Wf_desc_d R g) : ∃ B, Ja_path_d ω T g B := by
   have gf := fn0_function_l (ZF.modelsKP hZF) fg
@@ -42,26 +42,23 @@ theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
       (fun s t u hs ht hu st tu => (sat s u).mpr (ja_extend_trans_l hZF h
         ((space.nodes s).mp hs) ((space.nodes t).mp ht) ((space.nodes u).mp hu) ((sat s t).mp st) ((sat t u).mp tu)))
       (fun n m s t hm hs ht => (sat s t).mpr ((space.edges s t).mp (desc n m s t hm hs ht)).2.2) n m s t hnm hs ht)
-  let ψ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
-    (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair_m (.bound 1) (.bound 2) .newest))) }
-  let ρ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
-  have psat n k : ψ.denote ρ n k ↔ ∃ s P, Rd_entry_d n s g ∧ KPair_d M s k P := by
-    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1]; rfl
-  obtain_dep ⟨f, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := ω) (target := ω)
-    (fun n hn => by
-      obtain_dep ⟨s, hs, hns⟩ := fg.2.1 n hn
-      obtain_dep ⟨k, P, hp, _⟩ := (space.nodes s).mp hs
-      exact ⟨k, (psat n k).mpr ⟨s, P, hns, hp⟩⟩)
-    (fun n _ k l hk hl => by
-      obtain_dep ⟨s, P, hs, hp⟩ := (psat n k).mp hk
-      obtain_dep ⟨t, Q', ht, hq⟩ := (psat n l).mp hl
-      exact (kpair_injective_l M ((gf.1.2 n s t hs ht) ▸ hp) hq).1)
-    (fun n k _ hk => by
-      obtain_dep ⟨s, P, hs, hp⟩ := (psat n k).mp hk
-      obtain_dep ⟨l, Q', hq, node⟩ := (space.nodes s).mp (fg.bound_l hs).2
-      exact (kpair_injective_l M hq hp).1 ▸ node.length)
-  have point n k (hk : Rd_entry_d n k f) := (psat n k).mp ((fs n k).mp hk).2
+  obtainₛ f, ff, fs := ⟪n ∈ ω ↦ k ∈ ω | ∃ s P, Rd_entry_d(n, s, g) ∧ KPair_d(s, k, P)⟫ using I
+  case total =>
+    intro n hn
+    obtain_dep ⟨s, hs, hns⟩ := fg.2.1 n hn
+    obtain_dep ⟨k, P, hp, _⟩ := (space.nodes s).mp hs
+    exact ⟨k, ⟨s, P, hns, hp⟩⟩
+  case unique =>
+    intro n _ k l hk hl
+    obtain_dep ⟨s, P, hs, hp⟩ := hk
+    obtain_dep ⟨t, Q', ht, hq⟩ := hl
+    exact (kpair_injective_l M ((gf.1.2 n s t hs ht) ▸ hp) hq).1
+  case bound =>
+    intro n k _ hk
+    obtain_dep ⟨s, P, hs, hp⟩ := hk
+    obtain_dep ⟨l, Q', hq, node⟩ := (space.nodes s).mp (fg.bound_l hs).2
+    exact (kpair_injective_l M hq hp).1 ▸ node.length
+  have point n k (hk : Rd_entry_d n k f) := ((fs n k).mp hk).2
   have inc n m k l (hnm : M.mem n m) (hk : Rd_entry_d n k f) (hl : Rd_entry_d m l f) : M.mem k l := by
     obtain_dep ⟨s, P, hs, hp⟩ := point n k hk
     obtain_dep ⟨t, Q', ht, hq⟩ := point m l hl
@@ -83,12 +80,9 @@ theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
       · exact (no ⟨n, k, hk, hik⟩).elim
     exact ZF.omega_not_le_finite_l I hZF hω l hlω
       ⟨f, fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) ff).retarget_l bound), inject⟩
-  let χ : UnarySchema 2 := { code := closedₛ ja_seen_m (.bound 1) (.bound 2) .newest }
-  obtain_dep ⟨B, bs⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases T (fun _ => g), fun _ => g⟩ ω
-  have seen i : M.mem i B ↔ Ja_seen_d T g i := by
-    have read : M.mem i B ↔ M.mem i ω ∧ Ja_seen_d T g i := by
-      simpa only [χ, schema_eval, ja_seen_sat_l hZF.1] using! bs i
-    exact read.trans ⟨And.right, fun ⟨n, s, k, P, hs, hp, hik⟩ =>
+  obtainₛ B, bs := ⟪i ∈ ω | Ja_seen_d(T, g, i)⟫
+  have seen i : M.mem i B ↔ Ja_seen_d T g i :=
+    (bs i).trans ⟨And.right, fun ⟨n, s, k, P, hs, hp, hik⟩ =>
       ⟨(h.bound i k hik).1, n, s, k, P, hs, hp, hik⟩⟩
   have compare i j (hi : M.mem i B) (hj : M.mem j B) : Rd_entry_d i j T ∨ Rd_entry_d j i T := by
     obtain_dep ⟨n, s, k, P, hs, hp, hik⟩ := (seen i).mp hi
@@ -142,7 +136,7 @@ set_predicate Ja_leg_d / ja_leg_m (E g i f) in M :=
     (∀ x y, rd_entry_sat_l(x, y, f) ↔ ∃ e n, rd_entry_sat_l(i, e, E) ∧
       rd_entry_sat_l(n, x, e) ∧ Ja_observe_d(g, i, n, y))⟫
 
-theorem Ja_leg_d.unique_l (hKP : M.Models KP) {E g i f j : M.Domain}
+theoremₛ Ja_leg_d.unique_l (hKP : M.Models KP) {E g i f j : M.Domain}
     (hf : Ja_leg_d E g i f) (hj : Ja_leg_d E g i j) : f = j := by
   have rel : M.IsSetRelation (kp_pair_l hKP) f := hf.1
   exact rel.eq_of_pairMember_iff hKP.1 hj.1 (fun x y => (hf.2 x y).trans (hj.2 x y).symm)
@@ -150,7 +144,7 @@ theorem Ja_leg_d.unique_l (hKP : M.Models KP) {E g i f j : M.Domain}
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
+theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
     (hω : M.IsOmega ω) (en : Ja_enum_d I ω ω Q E) (my : Smdl_d I d Y W)
     (space : Ja_space_d I ω T Q G E Y W z π A R) (fg : Fn0_d ω A g) (path : Ja_path_d ω T g B)
     (hi : M.mem i B) (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X V) (he : Rd_entry_d i e E) :
@@ -181,20 +175,16 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
       (((path.chain n m s t hnm hs ht).read_l hp hq).2.2 i p q hr hr')]
     · exact (eq (row n s k P p hs hp hr) hav hau
         (((path.chain m n t s hmn ht hs).read_l hq hp).2.2 i q p hr' hr)).symm
-  let φ : BinarySchema 2 := { code := closedₛ ja_observe_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases g (fun _ => i), fun _ => i⟩
-  have sat a y : φ.denote ρ a y ↔ Ja_observe_d g i a y := readₛ ja_observe_sat_l hZF.1 ..
-  obtain_dep ⟨v, fv, vs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := Y)
-    (fun a ha => (total a ha).imp fun y hy => (sat a y).mpr hy)
-    (fun a _ u v hu hv => unique a u v ((sat a u).mp hu) ((sat a v).mp hv))
-    (fun a y _ hy => by
-      obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := (sat a y).mp hy
-      exact ((row n s k P p hs hp hr).bound_l hay).2)
+  obtainₛ v, fv, vs := ⟪a ∈ ω ↦ y ∈ Y | Ja_observe_d(g, i, a, y)⟫ using I
+  case bound =>
+    intro a y _ hy
+    obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := hy
+    exact ((row n s k P p hs hp hr).bound_l hay).2
   have read a y : Rd_entry_d a y v ↔ Ja_observe_d g i a y :=
-    (vs a y).trans ⟨fun h => (sat a y).mp h.2, fun h => by
+    (vs a y).trans ⟨fun h => h.2, fun h => by
       obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := h
       exact ⟨hω.transitive (ZF.modelsKP hZF) k (space.node_l hZF (fg.bound_l hs).2 hp).length a
-        ((row n s k P p hs hp hr).bound_l hay).1, (sat a y).mpr ⟨n, s, k, P, p, hs, hp, hr, hay⟩⟩⟩
+        ((row n s k P p hs hp hr).bound_l hay).1, ⟨n, s, k, P, p, hs, hp, hr, hay⟩⟩⟩
   let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   let η : Env M 1 := ⟨fun _ => e, fun _ => e⟩
   have psat x n : ψ.denote η x n ↔ Rd_entry_d n x e := readₛ rd_entry0_sat_l hZF.1 ..
@@ -202,7 +192,7 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
     (fun x hx => ((en.rows i e c X V he hc mx.1).2 x hx).elim fun n hn => ⟨n, (psat x n).mpr hn.2⟩)
     (fun x n _ hn => (enum.bound_l ((psat x n).mp hn)).1)
   obtain_dep ⟨f, ff⟩ := cp0_exists_l (ZF.modelsKP hZF) fι (fn0_of_function_l (ZF.modelsKP hZF) fv)
-  obtain_dep ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ o, ho := ⟪∅[M]⟫
   have branch n (hn : M.mem n ω) : ∃ p, At_node_d I ω X V Y W e o n p ∧ M.IsRestrictionOf I p v n := by
     obtain_dep ⟨m, s, k, P, hs, hp, hik, hnk⟩ := path.wide i n hi hn
     have node := space.node_l hZF (fg.bound_l hs).2 hp
@@ -210,7 +200,7 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
     obtain_dep ⟨fn, coherent, elementary⟩ := node.rows i q c X V e hq hc mx.1 he
     have atnode : At_node_d I ω X V Y W e o k q := ⟨node.length, fn, coherent,
       fun _ _ _ _ _ _ _ ⟨r, _, hr⟩ => (ho r hr).elim, elementary⟩
-    obtain_dep ⟨p, pr⟩ := ZF.exists_restriction hZF I q n
+    obtainₛ p, pr := ⟪q ↾ n⟫ using I
     have pf := pr.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fn)
       (((hω.isOrdinal (ZF.modelsKP hZF)).mem node.length).transitive.memberSubset hnk)
     have sub : M.MemberSubset p q := (Descriptive.ds_restrict_iff_l I pf (fn0_function_l (ZF.modelsKP hZF) fn).1).mp pr
@@ -244,7 +234,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem ja_common_l {ω T Q G E Y W z π A R g B i j a b u v : M.Domain}
+private theoremₛ ja_common_l {ω T Q G E Y W z π A R g B i j a b u v}
     (h : It_order_d ω T) (space : Ja_space_d I ω T Q G E Y W z π A R)
     (fg : Fn0_d ω A g) (path : Ja_path_d ω T g B)
     (hu : Ja_observe_d g i a u) (hv : Ja_observe_d g j b v) :
@@ -274,26 +264,18 @@ private theorem ja_common_l {ω T Q G E Y W z π A R g B i j a b u v : M.Domain}
     obtain_dep ⟨q', hjq', hbv'⟩ := move nq np ext.2.1 ext.2.2 hjq hbv
     exact_pack ⟨k, P, p, q', np, hip, hjq', hau, hbv'⟩
 
-theorem ja_decode_l {ω T Q G E Y W z π A R g B d : M.Domain}
+theoremₛ ja_decode_l {ω T Q G E Y W z π A R g B d}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I ω ω Q E)
-    (my : Smdl_d I d Y W) (space : Ja_space_d I ω T Q G E Y W z π A R)
-    (fg : Fn0_d ω A g) (path : Ja_path_d ω T g B) :
+    (my : Smdl_d I d Y W) (space fg path) :
     ∃ P, It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y W P ∧ ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f := by
-  let φ : BinarySchema 2 := { code := closedₛ ja_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨Fin.cases E (fun _ => g), fun _ => g⟩
-  have sat i f : φ.denote ρ i f ↔ Ja_leg_d E g i f := readₛ ja_leg_sat_l hZF.1 ..
-  have total i (hi : M.mem i B) : ∃ f, φ.denote ρ i f := by
+  obtainₛ D, hd, P, pf, read := ⟪i ∈ B ↦ f | Ja_leg_d(E, g, i, f)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨c, X, V, hc, mx⟩ := h.model_l hZF (path.branch.subset i hi)
     obtain_dep ⟨e, he⟩ := (en.domain i).mp (path.branch.subset i hi)
     obtain_dep ⟨f, _, hf⟩ := ja_row_l hZF hω en my space fg path hi hc mx he
-    exact ⟨f, (sat i f).mpr hf⟩
-  have unique i f j (hf : φ.denote ρ i f) (hj : φ.denote ρ i j) : f = j :=
-    ((sat i f).mp hf).unique_l (ZF.modelsKP hZF) ((sat i j).mp hj)
-  obtain_dep ⟨D, hd⟩ := ZF.exists_functionalImage hZF φ ρ B total unique
-  obtain_dep ⟨P, pf, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun i _ => unique i)
-    (fun i f hi hf => (hd f).mpr ⟨i, hi, hf⟩)
-  have read i f : Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f :=
-    (ps i f).trans (and_congr_right fun _ => sat i f)
+    exact ⟨f, hf⟩
+  case unique => exact fun i _ f j hf hj => hf.unique_l (ZF.modelsKP hZF) hj
   have typed i f c X V (hf : Rd_entry_d i f P) (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X V) :
       Smap_d I ω c d X Y f := by
     obtain_dep ⟨e, he⟩ := (en.domain i).mp (path.branch.subset i ((read i f).mp hf).1)
@@ -312,9 +294,8 @@ theorem ja_decode_l {ω T Q G E Y W z π A R g B d : M.Domain}
   exact node.commute i j p q e e' f n m x y b a hp hq he he' hf hnx hmy hxy hnp hmq ▸ hxb
 
 /-- 根行的原图由有限限制恢复；这里只需要原图是全定义函数。 -/
-theorem ja_root_l {ω T Q G E Y W z π A R g B P c X V : M.Domain}
-    (en : Ja_enum_d I ω ω Q E) (space : Ja_space_d I ω T Q G E Y W z π A R)
-    (fg : Fn0_d ω A g) (path : Ja_path_d ω T g B) (hz : M.mem z B)
+theoremₛ ja_root_l {ω T Q G E Y W z π A R g B P c X V}
+    (en space fg path) (hz : M.mem z B)
     (hc : Rd_entry_d z c Q) (mx : Smdl_d I c X V) (fπ : Fn0_d X Y π)
     (maps : ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f)
     (fn : ∀ f, Rd_entry_d z f P → Fn0_d X Y f) (domain : ∃ f, Rd_entry_d z f P) : Rd_entry_d z π P := by
@@ -343,7 +324,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_counterexample_rank_l {ω T Q G E Y W z π c₀ X₀ V₀ d : M.Domain}
+theoremₛ ja_counterexample_rank_l {ω T Q G E Y W z π c₀ X₀ V₀ d}
     (hω : M.IsOmega ω) (dc : Dc_d I ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
     (en : Ja_enum_d I ω ω Q E) (hz : ∀ x, ¬ M.mem x z)
     (hc : Rd_entry_d z c₀ Q) (mx : Smdl_d I c₀ X₀ V₀) (source : It_source_d hZF ω c₀)

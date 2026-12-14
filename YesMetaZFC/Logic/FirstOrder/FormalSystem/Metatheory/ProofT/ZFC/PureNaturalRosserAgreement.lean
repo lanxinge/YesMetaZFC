@@ -19,7 +19,7 @@ attribute [local implicit_reducible] Expansion.model
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem domain_semantics (𝒩 : Structure.{0,0,0,x} signature) (point : 𝒩.Carrier .set) :
+theoremₛ domain_semantics (𝒩 : Structure.{0,0,0,x} signature) (point : 𝒩.Carrier .set) :
     (successor_code_domain (.fvar .here : SetOpenTerm [.set])).satisfies
       (templateEnv (.cons point .nil) : Env 𝒩 [] [.set]) ↔
       (point = z 𝒩 ∨ mem 𝒩 (z 𝒩) point) ∧
@@ -27,8 +27,8 @@ theorem domain_semantics (𝒩 : Structure.{0,0,0,x} signature) (point : 𝒩.Ca
           suc 𝒩 element = point ∨ mem 𝒩 (suc 𝒩 element) point := Iff.rfl
 
 /-- 码域本身只依赖已确定的空集、后继及隶属，故在规范重扩张前后保持。 -/
-theorem domain_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (point : 𝒩.Carrier .set) :
+theoremₛ domain_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (point) :
     (successor_code_domain (.fvar .here : SetOpenTerm [.set])).satisfies
       (templateEnv (.cons point .nil) : Env 𝒩 [] [.set]) ↔
     (successor_code_domain (.fvar .here : SetOpenTerm [.set])).satisfies
@@ -45,28 +45,28 @@ theorem domain_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simp only [PureSourceNumerals.empty_agrees h𝒩, PureSourceNumerals.successor_agrees h𝒩]
   rfl
 
-theorem omega_in_domain (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ omega_in_domain (h𝒩) :
     (successor_code_domain (.fvar .here : SetOpenTerm [.set])).satisfies
       (templateEnv (.cons (w 𝒩) .nil) : Env 𝒩 [] [.set]) := by
   have h := omega_closed h𝒩
   exact (domain_semantics 𝒩 (w 𝒩)).mpr
     ⟨Or.inr h.1, fun element hMember => Or.inr (h.2 element hMember)⟩
 
-theorem omega_not_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ omega_not_natural (h𝒩) :
     ¬ mem 𝒩 (w 𝒩) (w 𝒩) :=
   _root_.YesMetaZFC.SetTheory.KP.mem_irrefl_d
     (_root_.YesMetaZFC.SetTheory.ZF.modelsKP
       (PureModel.project_modelsZF (PureZFCModels.reduct_models h𝒩))) (w 𝒩)
 
 /-- 这是任意原理论模型中的实际反例，不是标准模型上的样本检查。 -/
-theorem domain_not_subset_naturals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ domain_not_subset_naturals (h𝒩) :
     ¬ (∀ point : 𝒩.Carrier .set,
       (successor_code_domain (.fvar .here : SetOpenTerm [.set])).satisfies
         (templateEnv (.cons point .nil) : Env 𝒩 [] [.set]) → mem 𝒩 point (w 𝒩)) :=
   fun h => omega_not_natural h𝒩 (h (w 𝒩) (omega_in_domain h𝒩))
 
 /-- 内部自然数全部满足旧码域；因此新证明图上的该码域约束是冗余的。 -/
-theorem natural_in_domain (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ natural_in_domain (h𝒩)
     {number : 𝒩.Carrier .set} (hNumber : mem 𝒩 number (w 𝒩)) :
     (successor_code_domain (.fvar .here : SetOpenTerm [.set])).satisfies
       (templateEnv (.cons number .nil) : Env 𝒩 [] [.set]) := by
@@ -92,7 +92,7 @@ theorem natural_in_domain (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           (PureModel.project_modelsZF (PureZFCModels.reduct_models h𝒩))) number hSelf)
 
 /-- 非自然数首参数使原配数定义的 guard 为假，整个定义实例自动成立。 -/
-theorem pairing_instance_vacuous (𝒩 : Structure.{0,0,0,x} signature)
+theoremₛ pairing_instance_vacuous (𝒩 : Structure.{0,0,0,x} signature)
     (left right output : 𝒩.Carrier .set) (hLeft : ¬ mem 𝒩 left (w 𝒩)) :
     (godel_pairing_definition_instance
       (.fvar .here : SetOpenTerm [.set,.set,.set])
@@ -135,13 +135,13 @@ noncomputable def root (𝒩 : Structure.{0,0,0,x} signature) (code : 𝒩.Carri
     (templateEnv (.cons code (.cons ((IntrinsicQuotation.quote formula).eval
       (Env.empty : Env 𝒩 [] [])) .nil)))
 
-theorem root_value (code : 𝒩.Carrier .set) (formula : SetSentence) :
+theoremₛ root_value (code : 𝒩.Carrier .set) (formula : SetSentence) :
     root 𝒩 code formula = PureSourceCoding.node 𝒩 1
       [code, (IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])] :=
   PureSourceCoding.node_eval _ _ _
 
-theorem root_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {code : 𝒩.Carrier .set} (hCode : mem 𝒩 code (w 𝒩)) (formula : SetSentence) :
+theoremₛ root_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    {code : 𝒩.Carrier .set} (hCode : mem 𝒩 code (w 𝒩)) (formula) :
     mem 𝒩 (root 𝒩 code formula) (w 𝒩) := by
   rw [root_value]
   apply PureSourceCoding.node_natural h𝒩
@@ -152,8 +152,8 @@ theorem root_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · balance [PureSourceCoding.quotation_natural]
 
 /-- 实际根节点在全部内部自然数输入上保持，不再作为行归约的额外前提。 -/
-theorem root_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {code : 𝒩.Carrier .set} (hCode : mem 𝒩 code (w 𝒩)) (formula : SetSentence) :
+theoremₛ root_agrees (h𝒩)
+    .. (hCode formula) :
     root 𝒩 code formula = root (canonical h𝒩) code formula := by
   rw [root_value, root_value]
   have hFields : ∀ field, field ∈ ([code, (IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])]) →
@@ -173,7 +173,7 @@ noncomputable def Row (𝒩 : Structure.{0,0,0,x} signature) (row trace : 𝒩.C
     _root_.YesMetaZFC.Automation.ObjectProofTree.rules ReducedProofPresentation.rowTest.condition).body.satisfies
       (templateEnv (.cons row (.cons trace .nil)))
 
-theorem proof_trace (code : 𝒩.Carrier .set) (formula : SetSentence) :
+theoremₛ proof_trace (code formula) :
     Proof 𝒩 code formula ↔
       ∃ trace, mem 𝒩 trace (PureSourceBounds.powerset 𝒩 (w 𝒩)) ∧
         mem 𝒩 (root 𝒩 code formula) trace ∧
@@ -183,7 +183,7 @@ theorem proof_trace (code : 𝒩.Carrier .set) (formula : SetSentence) :
   balance [_root_.YesMetaZFC.Automation.ObjectTrace.condition_satisfies]
 
 /-- 比较式的证明码量词精确落在内部自然数及其初始段上。 -/
-theorem comparison_naturals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
+theoremₛ comparison_naturals (h𝒩 formula) :
     (ReducedRosser.presentation.predicate_of formula).TrueIn 𝒩 ↔
       ∃ code, mem 𝒩 code (w 𝒩) ∧ Proof 𝒩 code formula ∧
         ∀ smaller, mem 𝒩 smaller code → ¬ Proof 𝒩 smaller (¬ₘ formula) := by
@@ -204,7 +204,7 @@ noncomputable def ProofAgreement (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
   ∀ code, mem 𝒩 code (w 𝒩) → (Proof 𝒩 code formula ↔ Proof (canonical h𝒩) code formula)
 
 /-- 根编码已对应，原完整图现在只剩候选轨迹中的局部行对应。 -/
-theorem proof_agreement_of_rows (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence)
+theoremₛ proof_agreement_of_rows (h𝒩 formula)
     (hRow : ∀ trace, mem 𝒩 trace (PureSourceBounds.powerset 𝒩 (w 𝒩)) →
       ∀ row, mem 𝒩 row trace → mem 𝒩 row (w 𝒩) →
         (Row 𝒩 row trace ↔ Row (canonical h𝒩) row trace)) :
@@ -214,7 +214,7 @@ theorem proof_agreement_of_rows (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   rw [ReducedProofPresentation.graph_condition]
   balance [PureSourceBounds.trace_agrees, root_agrees]
 
-theorem comparison_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence)
+theoremₛ comparison_agrees (h𝒩 formula)
     (hPositive : ProofAgreement h𝒩 formula) (hNegative : ProofAgreement h𝒩 (¬ₘ formula)) :
     (ReducedRosser.presentation.predicate_of formula).TrueIn 𝒩 ↔
       (ReducedRosser.presentation.predicate_of formula).TrueIn (canonical h𝒩) := by
@@ -234,7 +234,7 @@ theorem comparison_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (for
       hSmaller smaller hLess ((hNegative smaller (member_natural h𝒩 hCode hLess)).mp hProof)⟩
 
 /-- 对当前句子及其否定补齐自然数证明图对应，即可填入实际纯 Rosser 合同。 -/
-theorem agreement_of_natural_proofs
+theoremₛ agreement_of_natural_proofs
     (hProof : ∀ (𝒩 : Structure.{0,0,0,0} signature) (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory),
       ProofAgreement h𝒩 ReducedRosser.sentence ∧ ProofAgreement h𝒩 (¬ₘ ReducedRosser.sentence)) :
     PureRosser.Agreement := by

@@ -24,7 +24,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {X : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 include hZF in
-theorem tg_context_relative_l {c R : M.Domain} (model : Smem_d I c X R)
+theoremₛ tg_context_relative_l {c R} (model : Smem_d I c X R)
     (hX : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X})
     (ground : (rt_model_l X nx).Models ZFC) (ω A : (rt_model_l X nx).Domain)
     (hω : M.IsOmega ω.val) (Φ : List Lr_formula) :
@@ -32,7 +32,7 @@ theorem tg_context_relative_l {c R : M.Domain} (model : Smem_d I c X R)
       Fs_read_d ω.val C.val ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val C := by
   let hN := ZFC.models_zf_l ground
   let J := kp_pair_l (ZF.modelsKP hN)
-  obtain_dep ⟨P, pair⟩ := KP.exists_pair (ZF.modelsKP hN) ω A
+  obtainₛ P, pair := ⟪{ω, A}⟫
   obtain_dep ⟨η, C, rank, limit, hP, reflect⟩ := ZF.lr_finite_l J hN (⟨0, tg_kernel_m, tg_kernel_closed_l⟩ :: Φ) P
   have trans := v_transitive_l J rank
   have hωC := trans P hP ω ((pair ω).mpr (Or.inl rfl))
@@ -76,7 +76,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.root_relative_l {ω c X R η C : M.Domain} (context : Tg_context_d I ω X R η C)
+theoremₛ Tg_context_d.root_relative_l {ω c X R η C} (context : Tg_context_d I ω X R η C)
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (small : Sc_small_d X C) (model : Smem_d I c X R) :
     ∃ π k, Smap_d I ω c c X X π ∧
       (∀ x, M.mem x X → Rd_entry_d x x π) ∧ Rr_layer_d I C X R C k ∧
@@ -106,8 +106,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.iteration_start_l
-    {ω c X R w η C z o m T Q G q C₀ S₀ γ Bγ A B σ u U β : M.Domain}
+theoremₛ Tg_context_d.iteration_start_l
+    {ω c X R w η C z o m T Q G q C₀ S₀ γ Bγ A B σ u U β}
     (context : Tg_context_d I w X R η C) (model : Smdl_d I c X R)
     (hN : (smdl_structure_l I (R := R) model.2.1).Models KP)
     (numbers : Rr_layer_d I ω X R w z)
@@ -201,9 +201,9 @@ local_alias "N" => rt_model_l X nx
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF hX
 
-theorem Tg_game_d.zero_relative_l {p : Tg_params_d (N).Domain} {c R : M.Domain}
+theoremₛ Tg_game_d.zero_relative_l {p} {c R}
     (hω : M.IsOmega p.ω.val) (model : Smem_d I c X R) (certificate : Zc_model_d I p.ω.val c X R)
-    {A F L G D B W O Z g σ : (N).Domain}
+    {A F L G D B W O Z g σ}
     (game : Tg_game_d (certificate.membership_l I hZF hω model nx) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.membership_l I hZF hω model nx)))) p.δ) (root : (N).mem p.e p.S)

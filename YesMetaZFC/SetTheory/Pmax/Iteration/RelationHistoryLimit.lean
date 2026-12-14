@@ -11,7 +11,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在全序数枝上保留给定的小极限，同时追加大极限。旧图逐项保留，比较图与全部新箭头交换。 -/
-theorem il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P : M.Domain}
+theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
     (hw : M.IsOmega ω) (hl : M.IsLimitOrdinal α)
     (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
     (linear : It_branch_d α T α) (h : Il_pair_rows_d I α Q G Q' G' A F)
@@ -133,7 +133,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 合并任意共尾相容前缀后追加给定的小极限。小行与输入史逐图相等，
     大行极限及它的比较图进入同一个实际历史记录。 -/
-theorem il_history_limit_l {ω α T Q G C c X R P : M.Domain}
+theoremₛ il_history_limit_l {ω α T Q G C c X R P}
     (hw : M.IsOmega ω) (hl : M.IsLimitOrdinal α) (small : It_diagram_d I ω α T Q G)
     (br : It_branch_d α T α) (h : Il_frames_d I ω α T C)
     (input : ∀ s (v : Fin 8 → M.Domain), M.mem s C → Rt_tuple_d v s →

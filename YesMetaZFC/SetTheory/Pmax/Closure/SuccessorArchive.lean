@@ -11,8 +11,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 沿常值图搬运实际档案及其前段计数。严格早期各行均可坍塌，末载体恰为较早商行。 -/
-theorem Cl_limit_row_table_d.successor_archive_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B i j Y W L V Y' W' : M.Domain}
+theoremₛ Cl_limit_row_table_d.successor_archive_l
+    {ω Ω z δ a E F N J X U R G c P C T D k b B i j Y W L V Y' W'}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R)

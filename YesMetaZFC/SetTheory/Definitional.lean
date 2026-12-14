@@ -1,10 +1,10 @@
 import YesMetaZFC.SetTheory.Definitional.Language
 import YesMetaZFC.Model.SetTheory.DefinitionalSemantics
 import YesMetaZFC.Model.SetTheory.DefinitionalTheory
-import YesMetaZFC.SetTheory.Definitional.DeepRfl
+import YesMetaZFC.Tactic.DeepRfl
 import YesMetaZFC.SetTheory.Definitional.Project
 import YesMetaZFC.SetTheory.Definitional.Project.Derivation
-import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
+import YesMetaZFC.Tactic.DSL.Schema
 import YesMetaZFC.SetTheory.Definitional.Project.Class
 import YesMetaZFC.SetTheory.Definitional.Project.Definitions
 import YesMetaZFC.SetTheory.Definitional.Project.FlatPairing

@@ -18,10 +18,10 @@ private noncomputable def pr_sp_desc_m : Formula 1 14 :=
     (pr_base_m (.conj (ra_si_name_m (.bound 10) (.bound 8) (.bound 9) (.bound 12) (.bound 7))
       (rt_tuple0_m (fun j : Fin 4 => .bound ⟨3+j.val, by omega⟩) (.bound 7))))
 
-private theorem pr_sp_desc_delta_l : Pr_delta_d pr_sp_desc_m :=
+private theoremₛ pr_sp_desc_delta_l : Pr_delta_d pr_sp_desc_m :=
   .conj (.cut ..) (.pure (.conj (ra_si_name_delta_l ..) (rt_tuple0_delta_l ..)))
 
-private theorem pr_sp_desc_closed_l : pr_sp_desc_m.FreeClosed :=
+private theoremₛ pr_sp_desc_closed_l : pr_sp_desc_m.FreeClosed :=
   ⟨pr_cut_closed_l _ _ rfl rfl, pr_base_closed_l _
     ⟨ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl, rt_tuple0_closed_l _ _ (fun _ => rfl) rfl⟩⟩
 
@@ -36,23 +36,23 @@ private noncomputable def pr_sp_name_run_m : Formula 1 14 :=
 noncomputable def pr_sp_name_m : Formula 1 3 :=
   rt_exists_m 8 (rt_exists_m 3 (.conj pr_sp_desc_m pr_sp_name_run_m))
 
-private theorem pr_sp_closed_conj_l {d} {φ ψ : Formula 1 d} (hφ : φ.FreeClosed) (hψ : ψ.FreeClosed) :
+private theoremₛ pr_sp_closed_conj_l {d} {φ ψ : Formula 1 d} (hφ : φ.FreeClosed) (hψ : ψ.FreeClosed) :
     (.conj φ ψ : Formula 1 d).FreeClosed := ⟨hφ, hψ⟩
 
-theorem pr_sp_name_closed_l : pr_sp_name_m.FreeClosed := by
+theoremₛ pr_sp_name_closed_l : pr_sp_name_m.FreeClosed := by
   unfold pr_sp_name_m
   refine (rt_exists_closed_l _).mpr ((rt_exists_closed_l _).mpr (pr_sp_closed_conj_l pr_sp_desc_closed_l ?_))
   unfold pr_sp_name_run_m
   balance [pr_sp_replay_body_closed_l, Eq.refl]
 
-theorem pr_sp_name_sigma1_l : Pr_sigma1_d pr_sp_name_m :=
+theoremₛ pr_sp_name_sigma1_l : Pr_sigma1_d pr_sp_name_m :=
   ((Pr_sigma1_d.bounded (.conj pr_sp_desc_delta_l (pr_sp_replay_body_delta_l ..))).rt_exists_l (n := 3)).rt_exists_l
     (n := 8)
 
 private def pr_sp_name_env_l {N : Structure.{u}} (ρ : Env N 3) (v : Fin 4 → N.Domain) : Env N 6 :=
   ⟨fun j => [ρ.bound 0, v 0, v 1, v 2, v 3, ρ.bound 2].get j, ρ.free⟩
 
-private theorem pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z : M.Domain}
+private theoremₛ pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B S) (same : ∀ u, M.mem u C → (M.mem u A ↔ M.mem u B))
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := S) hs.1.2.1) 3)
@@ -102,8 +102,8 @@ private theorem pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z : M.D
       (((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy)).symm), va.symm ▸ data⟩, hr⟩
 
 /-- 规范壳中的每个元素都有第一投影以下的有限序数名字。 -/
-theorem Ra_r1_d.hull_name_l (Z : M.Models ZF) {ω A B' α c C S ρ p β B Q d R T γ L H x : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.hull_name_l (Z) {ω A B' α c C S ρ p β B Q d R T γ L H x}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B'))
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
     (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
@@ -135,12 +135,10 @@ theorem Ra_r1_d.hull_name_l (Z : M.Models ZF) {ω A B' α c C S ρ p β B Q d R 
   exact hn.trans (rw'.trans ⟨fun iy => fv.1.2 i _ _ iy ix, fun he => he.symm ▸ ix⟩)
 
 /-- 实参列完全在投影以下的原生 Σ₁ Skolem 名字，其取值域恰为规范壳。 -/
-theorem Ra_r1_d.hull_native_l (Z : M.Models ZF) {ω A B' α c C S ρ p β B Q d R T H x γ L : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ L}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B'))
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
-    (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
-    (seed : ∀ y, M.mem y T ↔ M.mem y ρ ∨ y = p) (hull : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) :
+    (hρ h og hL seed hull) :
     let k := ZF.modelsKP Z
     let I := kp_pair_l k
     M.mem x H ↔ ∃ a n F r i e s, Ss1_formula_d I ω a n F r ∧ M.mem i ω ∧ M.mem e ω ∧ M.IsSetFunctionFromTo I s e ρ ∧
@@ -185,11 +183,11 @@ theorem Ra_r1_d.hull_native_l (Z : M.Models ZF) {ω A B' α c C S ρ p β B Q d 
   exact ⟨a, l, F, r, i, e, V, ha, iw, ew, fv, eq ▸ val⟩
 
 /-- 整个规范壳上的三种原子关系由实际第一主码的对角记录读回。 -/
-theorem Ra_r1_d.hull_atom_l (Z : M.Models ZF) {ω A B' α c C S ρ p β B Q d R H X D j b x y : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.hull_atom_l (Z) {ω A B' α c C S ρ p β B Q d R H X D j b x y}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ z, M.mem z C → (M.mem z A ↔ M.mem z B'))
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
-    (hH : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H X D j b) (xH : M.mem x H) (yH : M.mem y H)
+    (hρ h)
+    (hH : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H X D j b) (xH) (yH : M.mem y H)
     (o : Pr_name_atom) : ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ o.read_d B' x y) := by
   obtain_dep ⟨_, γ, L, seed, og, hL, hull⟩ := hH.hull
   have pc := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))

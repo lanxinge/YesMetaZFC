@@ -16,8 +16,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两种原后继共用同一个目标 issued、reply 和表域生产核。 -/
-theorem Tg_raw_reply_transport_d.input_l
-    {Ω c X R d Y S b Z T j g t L l U V Γ Dp wx ηx C wy ηy D : M.Domain}
+theoremₛ Tg_raw_reply_transport_d.input_l
+    {Ω c X R d Y S b Z T j g t L l U V Γ Dp wx ηx C wy ηy D}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (mt : Smdl_d I b Z T)
     (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP)
     (sourceZF : (smdl_structure_l I (R := S) my.2.1).Models ZF)

@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (k : M.Models KP) (l : N.Models
   (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include k l ei full
 
-theorem Dj_raw_d.image_l {D X U R c G p C T : M.Domain} (h : Dj_raw_d D X U R c G p C T) :
+theoremₛ Dj_raw_d.image_l {D X U R c G p C T} (h : Dj_raw_d D X U R c G p C T) :
     Dj_raw_d (e D) (e X) (e U) (e R) (e c) (e G) (e p) (e C) (e T) := by
   obtain_dep ⟨⟨r, model⟩, rel, pool, raw⟩ := h
   let ρ : Env M 9 := ⟨fun i => [D, X, U, R, c, G, p, C, T].get i, fun _ => X⟩
@@ -55,13 +55,13 @@ theorem Dj_raw_d.image_l {D X U R c G p C T : M.Domain} (h : Dj_raw_d D X U R c 
       ((delta0_image_l e ei full (rp_model0_delta_l (ts 0) (ts 1) (ts 2) (ts 3) (ts 4) (ts 5) (ts 6) (ts 7) (ts 8)) ρ).mp
         ((rp_model0_sat_l k.1 ρ (ts 0) (ts 1) (ts 2) (ts 3) (ts 4) (ts 5) (ts 6) (ts 7) (ts 8)).mpr raw))
 
-theorem Dj_succ_fail_d.image_l {D X U : M.Domain} (h : Dj_succ_fail_d D X U) :
+theoremₛ Dj_succ_fail_d.image_l {D X U} (h : Dj_succ_fail_d D X U) :
     Dj_succ_fail_d (e D) (e X) (e U) := by
   obtain_dep ⟨R, G, c, p, C, T, raw, bad⟩ := h
   exact ⟨e R, e G, e c, e p, e C, e T, raw.image_l k l e ei full,
     fun wf => bad (image_wf_reflect_l e full wf)⟩
 
-theorem Dj_succ_d.image_l {D X U b Y V j : M.Domain} (h : Dj_succ_d D X U b Y V j) :
+theoremₛ Dj_succ_d.image_l {D X U b Y V j} (h : Dj_succ_d D X U b Y V j) :
     Dj_succ_d (e D) (e X) (e U) (e b) (e Y) (e V) (e j) := by
   obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, pred, fn, db, arrow⟩ := h
   let ρ : Env M 4 := ⟨fun i => [C, T, Y, F].get i, fun _ => X⟩

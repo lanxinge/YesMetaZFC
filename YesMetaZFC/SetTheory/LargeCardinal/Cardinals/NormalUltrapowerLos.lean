@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 /-- 任意完整代表商满足同一 Łoś 归纳。旧测度商和真实泛型商共用地面的见证函数。 -/
-theorem nu_los_representatives_l {κ : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d κ U)
+theoremₛ nu_los_representatives_l {κ : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d κ U)
     {Q : Structure.{u}} (q : Nu_rep_m I κ → Q.Domain) (onto : Function.Surjective q)
     (mem : ∀ f g, Q.mem (q f) (q g) ↔ Nu_pred_atom_d I U M.mem f g)
     {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
@@ -70,15 +70,14 @@ variable {κ U : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
 local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
 include hU
 
-theorem nu_los_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
-    (r : Fin n → Nu_rep_m I κ) (ρ : Env (N) n)
-    (values : ∀ i, ρ.bound i = nu_class_l I hU.1 (r i)) (o : M.Domain) :
+theoremₛ nu_los_l .. (φ hφ r) (ρ : Env (N) n)
+    (values : ∀ i, ρ.bound i = nu_class_l I hU.1 (r i)) (o) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ Nu_holds_d hZF (fun A => M.mem A U) φ r o :=
   nu_los_representatives_l hZFC (nu_filter_l hZF hU) (nu_class_l I hU.1)
     (fun a => Quotient.exists_rep a) (fun _ _ => Iff.rfl) φ hφ r ρ values o
 
 /-- 原始商真正外延：纯语言的同前驱公式经 Łoś 回到地面实际相等。 -/
-theorem nu_extensional_l : Extensional (N) := by
+theoremₛ nu_extensional_l : Extensional (N) := by
   refine ⟨fun q p same => ?_⟩
   induction q using Quotient.inductionOn with
   | h s =>
@@ -99,7 +98,7 @@ theorem nu_extensional_l : Extensional (N) := by
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 普通超幂原始商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
-theorem nu_models_zfc_l : (N).Models ZFC := by
+theoremₛ nu_models_zfc_l : (N).Models ZFC := by
   refine ⟨nu_extensional_l hZFC hU, ?_⟩
   intro sentence hs free
   obtain ⟨o⟩ := M.nonempty
@@ -115,11 +114,11 @@ theorem nu_models_zfc_l : (N).Models ZFC := by
   exact (source_core_sat_l sentence.formula ρ).mp
     ((nu_los_l hZFC hU φ hφ r ρ (fun i => Fin.elim0 i) o).mpr holds)
 
-theorem nu_models_kpi_l : (N).Models KPi :=
+theoremₛ nu_models_kpi_l : (N).Models KPi :=
   ZF.models_kpi_l (ZFC.models_zf_l (nu_models_zfc_l hZFC hU))
 
 /-- 常值关系式 J 对全部有限参数原公式初等，不选择一个宿主 J 函数。 -/
-theorem nu_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ nu_elementary_l .. (φ hφ)
     (ρ : Env M n) (η : Env (N) n)
     (images : ∀ i, Nu_image_d I hU.1 (ρ.bound i) (η.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
@@ -141,9 +140,8 @@ theorem nu_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
       (pure_closed_env_l φ hφ (ρ := (⟨ρ.bound, fun _ => o⟩ : Env M n)) (η := ρ) rfl).mpr ht⟩⟩
 
 /-- 项目原公式先纯展开，再由同一真实 J 的初等性读取。 -/
-theorem nu_project_elementary_l {n : Nat} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env M n) (η : Env (N) n)
-    (images : ∀ i, Nu_image_d I hU.1 (ρ.bound i) (η.bound i)) :
+theoremₛ nu_project_elementary_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (ρ η images) :
     Formula.satisfies η φ ↔ Formula.satisfies ρ φ :=
   (source_core_sat_l φ η).symm.trans
     ((nu_elementary_l hZFC hU (source_core_l φ)

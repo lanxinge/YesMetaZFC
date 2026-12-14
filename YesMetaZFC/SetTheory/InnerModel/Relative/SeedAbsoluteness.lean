@@ -12,7 +12,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project
 universe u v
 
-theorem Jh_value_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ Jh_value_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
     (inj : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {a Y : M.Domain} (h : Jh_value_d a Y) : Jh_value_d (e a) (e Y) := by
   have env : image_env_l e (jh_env_l a) = jh_env_l (e a) := by
@@ -29,14 +29,14 @@ local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "Nₛ" => la_model_l S K₀
 include Z tr
 
-theorem la_tc_l {x T : M.Domain} (hx : La_d S x) (hT : Tc_d x T) : La_d S T := by
+theoremₛ la_tc_l {x T} (hx : La_d S x) (hT : Tc_d x T) : La_d S T := by
   have Zn := la_model_zf_l S Z tr
   obtain_dep ⟨U, hU⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP Zn)) Zn (⟨x, hx⟩ : Nₛ.Domain)
   have out := hU.image_l (ZF.models_kpi_l Zn) K₀ Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr)
   exact tc_unique_l Z.1 out hT ▸ U.property
 
 /-- 任何一个传递相对模型都包含由其内部集合重新生成的整个相对类。 -/
-theorem la_seed_mono_l {T x : M.Domain} (hT : La_d S T) (hx : La_d T x) : La_d S x := by
+theoremₛ la_seed_mono_l {T x} (hT : La_d S T) (hx : La_d T x) : La_d S x := by
   obtain_dep ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
   let a₀ : Nₛ.Domain := ⟨a, la_ordinal_l S K₀ tr oa⟩
   obtain_dep ⟨Y₀, hY₀⟩ := ja_value_exists_l (⟨T, hT⟩ : Nₛ.Domain) (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
@@ -44,7 +44,7 @@ theorem la_seed_mono_l {T x : M.Domain} (hT : La_d S T) (hx : La_d T x) : La_d S
   have he := ja_value_unique_l T K₀ out hy
   exact la_transitive_l S K₀ tr (he ▸ Y₀.property) xy
 
-theorem la_of_l_l {x : M.Domain} (hx : L_d x) : La_d S x := by
+theoremₛ la_of_l_l {x} (hx : L_d x) : La_d S x := by
   obtain_dep ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
   let a₀ : Nₛ.Domain := ⟨a, la_ordinal_l S K₀ tr oa⟩
   obtain_dep ⟨Y₀, hY₀⟩ := jh_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
@@ -54,14 +54,14 @@ theorem la_of_l_l {x : M.Domain} (hx : L_d x) : La_d S x := by
   rw [eq] at member
   balance [la_transitive_l, K₀]
 
-theorem la_predicate_value_l {A a Y : M.Domain} (hA : La_d S A) (ha : La_d S a)
+theoremₛ la_predicate_value_l {A a Y} (hA : La_d S A) (ha : La_d S a)
     (hy : InnerModel.Ja_value_d A a Y) : La_d S Y := by
   obtain_dep ⟨Y₀, hY₀⟩ := InnerModel.ja_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr))
     (⟨A, hA⟩ : Nₛ.Domain) ⟨a, ha⟩
   have out := hY₀.image_l Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr)
   exact InnerModel.ja_value_unique_l K₀ out hy ▸ Y₀.property
 
-theorem la_predicate_order_l {A a C R : M.Domain} (hA : La_d S A) (ha : La_d S a)
+theoremₛ la_predicate_order_l {A a C R} (hA ha)
     (h : Ra_order_value_d A a C R) : La_d S C ∧ La_d S R := by
   let A₀ : Nₛ.Domain := ⟨A, hA⟩
   let a₀ : Nₛ.Domain := ⟨a, ha⟩
@@ -72,7 +72,7 @@ theorem la_predicate_order_l {A a C R : M.Domain} (hA : La_d S A) (ha : La_d S a
   obtain ⟨hC, hR⟩ := ra_order_value_unique_l K₀ out h
   exact ⟨hC ▸ C₀.property, hR ▸ R₀.property⟩
 
-theorem la_cut_l {A C T : M.Domain} (hA : La_d S A) (hC : La_d S C) (cut : Ra_cut_d A C T) : La_d S T := by
+theoremₛ la_cut_l {A C T} (hA) (hC : La_d S C) (cut : Ra_cut_d A C T) : La_d S T := by
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : Delta0UnarySchema 1 := {
     code := closedₛ .mem .newest (.bound 1)
@@ -84,7 +84,7 @@ theorem la_cut_l {A C T : M.Domain} (hA : La_d S A) (hC : La_d S C) (cut : Ra_cu
   exact eq ▸ hB
 
 omit tr in
-theorem la_insert_l {a b T : M.Domain} (ha : La_d S a) (hb : La_d S b)
+theoremₛ la_insert_l {a b T} (ha) (hb : La_d S b)
     (hT : ∀ x, M.mem x T ↔ M.mem x a ∨ x = b) : La_d S T := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨B, hB⟩ := rd_fun_exists_l k .pair b b b

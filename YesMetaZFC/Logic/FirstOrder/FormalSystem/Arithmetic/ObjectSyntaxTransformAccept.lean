@@ -11,10 +11,10 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotat
 open ObjectHorn ObjectCodeProjection
 set_option autoImplicit false
 
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+theoremₛ head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
   variables_m h (by decide +kernel)
 
-theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+theoremₛ accept_rule (rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
@@ -28,7 +28,7 @@ noncomputable def argumentRow (mode depth parameter : Nat) (input : List Tree) (
 noncomputable def formulaRow (mode depth parameter : Nat) (input : Tree) (output : Nat) : Nat :=
   nodeValue 3 [mode, depth, parameter, treeValue input, output]
 
-theorem lookup_accept (table index output : Nat) (h : SyntaxTransform.lookup table index = some output) :
+theoremₛ lookup_accept (table index output : Nat) (h : SyntaxTransform.lookup table index = some output) :
     Acceptance rules (nodeValue 0 [table, index, output]) := by
   rw [SyntaxTransform.lookup.eq_def] at h
   split at h
@@ -56,7 +56,7 @@ theorem lookup_accept (table index output : Nat) (h : SyntaxTransform.lookup tab
   · cases h
 termination_by table
 
-private theorem bound_identity_accept (mode : Nat) (below : Bool) (hRule : boundIdentity mode below ∈ rules)
+private theoremₛ bound_identity_accept (mode : Nat) (below : Bool) (hRule : boundIdentity mode below ∈ rules)
     (depth parameter index : Nat) (hBelow : below = true → index < depth) :
     Acceptance rules (termRow mode depth parameter (SyntaxSubstitution.bvar index)
       (treeValue (SyntaxSubstitution.bvar index))) := by
@@ -70,7 +70,7 @@ private theorem bound_identity_accept (mode : Nat) (below : Bool) (hRule : bound
       exact hBelow rfl
   · intro premise h; cases h
 
-private theorem bound_abstract_accept (depth parameter index : Nat) (hLe : depth ≤ index) :
+private theoremₛ bound_abstract_accept (depth parameter index) (hLe : depth ≤ index) :
     Acceptance rules (termRow 1 depth parameter (SyntaxSubstitution.bvar index)
       (treeValue (SyntaxSubstitution.bvar (index + 1)))) := by
   apply accept_rule boundAbstract (by table_mem)
@@ -80,12 +80,12 @@ private theorem bound_abstract_accept (depth parameter index : Nat) (hLe : depth
     exact Nat.lt_succ_of_le hLe
   · intro premise h; cases h
 
-private theorem bound_point_accept (depth parameter : Nat) :
+private theoremₛ bound_point_accept (depth parameter) :
     Acceptance rules (termRow 2 depth parameter (SyntaxSubstitution.bvar depth) parameter) :=
   accept_rule boundPoint (by table_mem) (fun i : Fin 2 => [depth, parameter][i])
     (by intro guard h; cases h) (by intro premise h; cases h)
 
-private theorem bound_predecessor_accept (depth parameter index : Nat) (hLt : depth < index + 1) :
+private theoremₛ bound_predecessor_accept (depth parameter index) (hLt : depth < index + 1) :
     Acceptance rules (termRow 2 depth parameter (SyntaxSubstitution.bvar (index + 1))
       (treeValue (SyntaxSubstitution.bvar index))) := by
   apply accept_rule boundPredecessor (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i])
@@ -94,7 +94,7 @@ private theorem bound_predecessor_accept (depth parameter index : Nat) (hLt : de
     exact hLt
   · intro premise h; cases h
 
-theorem bound_accept (mode depth parameter index output : Nat)
+theoremₛ bound_accept (mode depth parameter index output)
     (h : SyntaxTransform.boundValue mode depth parameter index = some output) :
     Acceptance rules (termRow mode depth parameter (SyntaxSubstitution.bvar index) output) := by
   match mode with
@@ -126,7 +126,7 @@ theorem bound_accept (mode depth parameter index output : Nat)
     exact bound_identity_accept 3 false (by table_mem) _ _ _ (by intro h; cases h)
   | _ + 4 => cases h
 
-theorem free_accept (mode depth parameter index output : Nat)
+theoremₛ free_accept (mode depth parameter index output)
     (h : SyntaxTransform.freeValue mode depth parameter index = some output) :
     Acceptance rules (termRow mode depth parameter (SyntaxSubstitution.fvar index) output) := by
   match mode with
@@ -156,7 +156,7 @@ theorem free_accept (mode depth parameter index output : Nat)
       balance [lookup_accept]
   | _ + 4 => cases h
 
-private theorem application_accept (kind mode depth parameter symbol : Nat) (input : List Tree) (output : Nat)
+private theoremₛ application_accept (kind mode depth parameter symbol : Nat) (input : List Tree) (output)
     (hRule : application kind ∈ rules)
     (hArgs : Acceptance rules (argumentRow mode depth parameter input output)) :
     Acceptance rules (nodeValue kind [mode, depth, parameter, treeValue (.node 2 (.node symbol [] :: input)),
@@ -171,7 +171,7 @@ private theorem application_accept (kind mode depth parameter symbol : Nat) (inp
   simpa only [treeValue_node, List.map_cons, List.map_nil, nodeValue, listValue] using h
 
 mutual
-theorem term_accept (mode depth parameter : Nat) : (input : Tree) → (output : Nat) →
+theoremₛ term_accept (mode depth parameter) : (input : Tree) → (output : Nat) →
     SyntaxTransform.term mode depth parameter input = some output →
     Acceptance rules (termRow mode depth parameter input output)
   | .node k xs, output, h => by
@@ -190,7 +190,7 @@ theorem term_accept (mode depth parameter : Nat) : (input : Tree) → (output : 
     | _ + 3 => cases h
 termination_by structural input => input
 
-theorem arguments_accept (mode depth parameter : Nat) : (input : List Tree) → (output : Nat) →
+theoremₛ arguments_accept (mode depth parameter) : (input : List Tree) → (output : Nat) →
     SyntaxTransform.arguments mode depth parameter input = some output →
     Acceptance rules (argumentRow mode depth parameter input output)
   | [] , output, h => by
@@ -220,7 +220,7 @@ termination_by structural input => input
 end
 
 
-private theorem constant_accept (tag mode depth parameter : Nat) (hRule : constant tag ∈ rules)
+private theoremₛ constant_accept (tag mode depth parameter : Nat) (hRule : constant tag ∈ rules)
     (hMode : mode < 4) :
     Acceptance rules (formulaRow mode depth parameter (.node tag []) (nodeValue tag [])) := by
   apply accept_rule (constant tag) hRule (fun i : Fin 3 => [mode, depth, parameter][i])
@@ -229,7 +229,7 @@ private theorem constant_accept (tag mode depth parameter : Nat) (hRule : consta
     exact hMode
   · intro premise h; cases h
 
-private theorem binary_accept (tag kind mode depth parameter : Nat) (left right : Tree) (leftOut rightOut : Nat)
+private theoremₛ binary_accept (tag kind mode depth parameter) (left right : Tree) (leftOut rightOut : Nat)
     (hRule : binary tag kind ∈ rules)
     (hLeft : Acceptance rules (nodeValue kind [mode, depth, parameter, treeValue left, leftOut]))
     (hRight : Acceptance rules (nodeValue kind [mode, depth, parameter, treeValue right, rightOut])) :
@@ -246,7 +246,7 @@ private theorem binary_accept (tag kind mode depth parameter : Nat) (left right 
         exact hRight)
   exact h
 
-private theorem unary_accept (tag : Nat) (binder : Bool) (mode depth parameter : Nat) (input : Tree) (output : Nat)
+private theoremₛ unary_accept (tag) (binder : Bool) (mode depth parameter) (input : Tree) (output)
     (hRule : unary tag binder ∈ rules)
     (hBody : Acceptance rules (formulaRow mode (if binder then depth + 1 else depth) parameter input output)) :
     Acceptance rules (formulaRow mode depth parameter (.node tag [input]) (nodeValue tag [output])) := by
@@ -256,7 +256,7 @@ private theorem unary_accept (tag : Nat) (binder : Bool) (mode depth parameter :
     (by intro premise h; obtain rfl := List.mem_singleton.mp h; cases binder <;> exact hBody)
   exact h
 
-theorem formula_accept (mode depth parameter : Nat) : (input : Tree) → (output : Nat) →
+theoremₛ formula_accept (mode depth parameter) : (input : Tree) → (output : Nat) →
     SyntaxTransform.formula mode depth parameter input = some output →
     Acceptance rules (formulaRow mode depth parameter input output)
   | .node k xs, output, h => by
@@ -301,7 +301,7 @@ theorem formula_accept (mode depth parameter : Nat) : (input : Tree) → (output
 termination_by structural input => input
 
 /-- 成功的独立变换计算总能被固定有限图接受。 -/
-theorem checked_complete (mode depth parameter : Nat) (input : Tree) (output : Nat)
+theoremₛ checked_complete (mode depth parameter input output)
     (h : SyntaxTransform.formula mode depth parameter input = some output) :
     checked mode depth parameter (treeValue input) output = true :=
   acceptance_check rules rank descending _ (formula_accept mode depth parameter input output h)

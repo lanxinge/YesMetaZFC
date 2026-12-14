@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Normal
+import YesMetaZFC.Tactic.Witness
 /-!
 # 序数值闭包
 本文件把“可定义类函数的值保持为序数”整理为可复用的一元归纳模式。具体序数算术
@@ -43,7 +44,7 @@ end BinarySchema
 namespace Formula
 /-- 序数值闭包模式的语义正是“该输入处的全部函数值都是序数”。 -/
 
-theorem satisfies_ordinalValueClosure_iff
+theoremₛ satisfies_ordinalValueClosure_iff
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
     function.ordinalValueClosure.denote env α ↔
       ∀ value, function.denote env α value →
@@ -56,8 +57,8 @@ theorem satisfies_ordinalValueClosure_iff
     Definitional.Term.eval_newest]
 /-- 严格递增归纳模式的语义。 -/
 
-theorem satisfies_ordinalIncreasingAt_iff
-    {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
+theoremₛ satisfies_ordinalIncreasingAt_iff
+    .. (env function α) :
     function.ordinalIncreasingAt.denote env α ↔
       ∀ predecessor, ℳ.mem predecessor α →
         ∀ predecessorValue αValue,
@@ -74,8 +75,8 @@ theorem satisfies_ordinalIncreasingAt_iff
     Definitional.Term.eval_newest, and_imp]
 /-- 空值归纳模式的语义。 -/
 
-theorem satisfies_emptyValueAt_iff
-    {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
+theoremₛ satisfies_emptyValueAt_iff
+    .. (env function α) :
     function.emptyValueAt.denote env α ↔
       ∀ value, function.denote env α value →
         ∀ member, ¬ ℳ.mem member value := by
@@ -87,8 +88,8 @@ theorem satisfies_emptyValueAt_iff
     Definitional.Term.eval_newest]
 /-- 非空值归纳模式的语义。 -/
 
-theorem satisfies_nonemptyValueAt_iff
-    {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
+theoremₛ satisfies_nonemptyValueAt_iff
+    .. (env function α) :
     function.nonemptyValueAt.denote env α ↔
       ∀ value, function.denote env α value →
         ∃ member, ℳ.mem member value := by
@@ -101,9 +102,9 @@ theorem satisfies_nonemptyValueAt_iff
     Definitional.Term.eval_newest]
 /-- 输入不大于函数值模式的语义。 -/
 
-theorem satisfies_inputLeValueAt_iff
+theoremₛ satisfies_inputLeValueAt_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
+    {parameterCount : Nat} (env function α) :
     function.inputLeValueAt.denote env α ↔
       ∀ value, function.denote env α value →
         α = value ∨ ℳ.mem α value := by
@@ -117,9 +118,9 @@ theorem satisfies_inputLeValueAt_iff
     Definitional.Term.eval_newest]
 /-- 类关系逐点一致归纳模式的语义。 -/
 
-theorem satisfies_agreeAt_iff
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (first second : BinarySchema parameterCount) (α : ℳ.Domain) :
+theoremₛ satisfies_agreeAt_iff
+    .. (hExt)
+    {parameterCount} (env) (first second : BinarySchema parameterCount) (α) :
     (first.agreeAt second).denote env α ↔
       ∀ firstValue secondValue,
         first.denote env α firstValue →
@@ -141,7 +142,7 @@ namespace ZF
 若可定义类函数在序数上全定义且单值，并且其序数值性质是递进的，
 则它是序数值类函数。
 -/
-theorem ordinalClassFunction_of_progressive
+theoremₛ ordinalClassFunction_of_progressive
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount)
     (hClass : ℳ.IsClassFunctionOnOrdinals (function.denote env)) (hProgressive : ∀ α, ℳ.IsOrdinal α → (∀ predecessor, ℳ.mem predecessor α →
@@ -157,22 +158,18 @@ theorem ordinalClassFunction_of_progressive
       ℳ.IsOrdinal output
   have hProperty : property α := by
     apply hα.induction property
-    · rcases separation_exists_d hZF
-          function.ordinalValueClosure.neg env α with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp [property, Definitional.Project.UnarySchema.denote_neg,
-        Definitional.Project.Formula.satisfies_ordinalValueClosure_iff]
+    · have read x : function.ordinalValueClosure.neg.denote env x ↔ ¬ property x :=
+        not_congr (Definitional.Project.Formula.satisfies_ordinalValueClosure_iff env function x)
+      obtainₛ D, hD := ⟪x ∈ α | read(x)⟫
+      exact ⟨D, hD⟩
     · exact hProgressive
   balance [hProperty value]
 /--
 若“当前序数以下的函数值都严格小于当前函数值”是递进性质，
 则该可定义类关系在序数上严格递增。
 -/
-theorem increasingOnOrdinals_of_progressive
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hProgressive : ∀ α, ℳ.IsOrdinal α →
+theoremₛ increasingOnOrdinals_of_progressive
+    .. (hZF) (env function) (hProgressive : ∀ α, ℳ.IsOrdinal α →
       (∀ predecessor, ℳ.mem predecessor α →
         ∀ earlier, ℳ.mem earlier predecessor →
           ∀ earlierValue predecessorValue,
@@ -194,22 +191,18 @@ theorem increasingOnOrdinals_of_progressive
           ℳ.mem predecessorValue αValue
   have hProperty : property right := by
     apply hRight.induction property
-    · rcases separation_exists_d hZF
-          function.ordinalIncreasingAt.neg env right with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp [property, Definitional.Project.UnarySchema.denote_neg,
-        Definitional.Project.Formula.satisfies_ordinalIncreasingAt_iff]
+    · have read x : function.ordinalIncreasingAt.neg.denote env x ↔ ¬ property x :=
+        not_congr (Definitional.Project.Formula.satisfies_ordinalIncreasingAt_iff env function x)
+      obtainₛ D, hD := ⟪x ∈ right | read(x)⟫
+      exact ⟨D, hD⟩
     · exact hProgressive
   balance [hProperty left]
 /--
 若可定义类关系的“当前输入处全部值为空”性质是递进的，
 则它在所有序数输入处都只取空值。
 -/
-theorem emptyValuesOnOrdinals_of_progressive
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hProgressive : ∀ α, ℳ.IsOrdinal α →
+theoremₛ emptyValuesOnOrdinals_of_progressive
+    .. (hZF) (env function) (hProgressive : ∀ α, ℳ.IsOrdinal α →
       (∀ predecessor, ℳ.mem predecessor α →
         ∀ value, function.denote env predecessor value →
           ∀ member, ¬ ℳ.mem member value) →
@@ -223,21 +216,17 @@ theorem emptyValuesOnOrdinals_of_progressive
     ∀ value, function.denote env current value →
       ∀ member, ¬ ℳ.mem member value
   apply hα.induction property
-  · rcases separation_exists_d hZF
-        function.emptyValueAt.neg env α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.denote_neg,
-      Definitional.Project.Formula.satisfies_emptyValueAt_iff]
+  · have read x : function.emptyValueAt.neg.denote env x ↔ ¬ property x :=
+      not_congr (Definitional.Project.Formula.satisfies_emptyValueAt_iff env function x)
+    obtainₛ D, hD := ⟪x ∈ α | read(x)⟫
+    exact ⟨D, hD⟩
   · exact hProgressive
 /--
 若可定义类关系的“当前输入处全部值非空”性质是递进的，
 则它在所有序数输入处都只取非空值。
 -/
-theorem nonemptyValuesOnOrdinals_of_progressive
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hProgressive : ∀ α, ℳ.IsOrdinal α →
+theoremₛ nonemptyValuesOnOrdinals_of_progressive
+    .. (hZF) (env function) (hProgressive : ∀ α, ℳ.IsOrdinal α →
       (∀ predecessor, ℳ.mem predecessor α →
         ∀ value, function.denote env predecessor value →
           ∃ member, ℳ.mem member value) →
@@ -251,21 +240,17 @@ theorem nonemptyValuesOnOrdinals_of_progressive
     ∀ value, function.denote env current value →
       ∃ member, ℳ.mem member value
   apply hα.induction property
-  · rcases separation_exists_d hZF
-        function.nonemptyValueAt.neg env α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.denote_neg,
-      Definitional.Project.Formula.satisfies_nonemptyValueAt_iff]
+  · have read x : function.nonemptyValueAt.neg.denote env x ↔ ¬ property x :=
+      not_congr (Definitional.Project.Formula.satisfies_nonemptyValueAt_iff env function x)
+    obtainₛ D, hD := ⟪x ∈ α | read(x)⟫
+    exact ⟨D, hD⟩
   · exact hProgressive
 /--
 任意可定义正规序数函数都逐点不小于恒等函数。
 后继步使用严格递增，极限步使用连续性；可定义性只用于收集最小反例。
 -/
-theorem normalValuesDominateInputs
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (function : Definitional.Project.BinarySchema parameterCount) (hNormal :
+theoremₛ normalValuesDominateInputs
+    .. (hZF) (env function) (hNormal :
       ℳ.IsNormalOrdinalFunction (function.denote env)) :
     ∀ α, ℳ.IsOrdinal α →
       ∀ value, function.denote env α value →
@@ -275,13 +260,10 @@ theorem normalValuesDominateInputs
     ∀ value, function.denote env current value →
       current = value ∨ ℳ.mem current value
   apply hα.induction property
-  · rcases separation_exists_d hZF
-        function.inputLeValueAt.neg env α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.denote_neg,
-      Definitional.Project.Formula.satisfies_inputLeValueAt_iff hZF.1]
+  · have read x : function.inputLeValueAt.neg.denote env x ↔ ¬ property x :=
+      not_congr (Definitional.Project.Formula.satisfies_inputLeValueAt_iff hZF.1 env function x)
+    obtainₛ D, hD := ⟪x ∈ α | read(x)⟫
+    exact ⟨D, hD⟩
   · intro current hCurrent hPrevious currentValue hCurrentValue
     have hCurrentValueOrdinal : ℳ.IsOrdinal currentValue := by balance [hNormal.1.2]
     rcases hCurrent.classify hZF.1 with
@@ -366,9 +348,8 @@ theorem normalValuesDominateInputs
 若两个可定义类关系在当前序数处取相同值的性质是递进的，
 则它们在所有序数输入处逐点一致。
 -/
-theorem agreeOnOrdinals_of_progressive
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (first second : Definitional.Project.BinarySchema parameterCount) (hProgressive : ∀ α, ℳ.IsOrdinal α →
+theoremₛ agreeOnOrdinals_of_progressive
+    .. (hZF) (env) (first second : Definitional.Project.BinarySchema parameterCount) (hProgressive : ∀ α, ℳ.IsOrdinal α →
       (∀ predecessor, ℳ.mem predecessor α →
         ∀ firstValue secondValue,
           first.denote env predecessor firstValue →
@@ -390,12 +371,10 @@ theorem agreeOnOrdinals_of_progressive
       second.denote env current secondValue →
         firstValue = secondValue
   apply hα.induction property
-  · rcases separation_exists_d hZF (first.agreeAt second).neg env α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.denote_neg,
-      Definitional.Project.Formula.satisfies_agreeAt_iff hZF.1]
+  · have read x : (first.agreeAt second).neg.denote env x ↔ ¬ property x :=
+      not_congr (Definitional.Project.Formula.satisfies_agreeAt_iff hZF.1 env first second x)
+    obtainₛ D, hD := ⟪x ∈ α | read(x)⟫
+    exact ⟨D, hD⟩
   · exact hProgressive
 end ZF
 end SetTheory

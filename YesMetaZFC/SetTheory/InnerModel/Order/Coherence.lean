@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Operator
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Order.JoinOrder
 
 section _merged_0_Hierarchy
@@ -18,21 +18,21 @@ noncomputable def js_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a�
 set_predicate Js_state_d / js_state_m (a p) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s rw_op_s).schema] (rowₛ[], a, p, a)⟫
 
-theorem js_state_env_l (ρ : Env M 0) (a p : M.Domain) :
+theoremₛ js_state_env_l (ρ : Env M 0) (a p : M.Domain) :
     (rc_value_s rw_op_s).schema.denote ρ a p ↔ Js_state_d a p :=
   Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s rw_op_s).schema.code)
     (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
-theorem js_state_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ p, Js_state_d a p := by
+theoremₛ js_state_exists_l (hM : M.Models KPi) (a) : ∃ p, Js_state_d a p := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨p, hp⟩ := rc_value_exists_l hM rw_op_s (js_env_l a) (rw_op_total_l hKP _) (rw_op_unique_l hKP _) a
   exact ⟨p, (rc_value_sat_l hKP.1 ..).mpr hp⟩
 
-theorem js_state_unique_l (hM : M.Models KPi) {a p q : M.Domain} (hp : Js_state_d a p) (hq : Js_state_d a q) : p = q :=
+theoremₛ js_state_unique_l (hM) {a p q : M.Domain} (hp : Js_state_d a p) (hq : Js_state_d a q) : p = q :=
   rc_value_unique_l hM rw_op_s (js_env_l a) (rw_op_unique_l (KPi.models_iff_l.mp hM).1 _)
     ((rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mp hp)
     ((rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mp hq)
 
-theorem js_state_equation_l (hM : M.Models KPi) {a p : M.Domain} (hp : Js_state_d a p) :
+theoremₛ js_state_equation_l (hM) .. (hp) :
     ∃ Y, Rw_join_d Y p ∧ ∀ q, M.mem q Y ↔ ∃ b, M.mem b a ∧ ∃ r, Js_state_d b r ∧ Rw_state_d r q := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have state b r : Rc_value_d rw_op_s (js_env_l a) b r ↔ Js_state_d b r :=
@@ -50,22 +50,22 @@ theorem js_state_equation_l (hM : M.Models KPi) {a p : M.Domain} (hp : Js_state_
 
 noncomputable def Js_value_d (a U R : M.Domain) : Prop := ∃ p, Js_state_d a p ∧ KPair_d M p U R
 
-theorem js_state_pair_l (hM : M.Models KPi) {a p : M.Domain} (hp : Js_state_d a p) : ∃ U R, KPair_d M p U R := by
+theoremₛ js_state_pair_l (hM) .. (hp) : ∃ U R, KPair_d M p U R := by
   obtain_dep ⟨_, ⟨U, R, _, _, hp⟩, _⟩ := js_state_equation_l hM hp
   exact ⟨U, R, hp⟩
 
-theorem js_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ U R, Js_value_d a U R := by
+theoremₛ js_value_exists_l (hM a) : ∃ U R, Js_value_d a U R := by
   obtain_dep ⟨p, hp⟩ := js_state_exists_l hM a
   obtain_dep ⟨U, R, hpUR⟩ := js_state_pair_l hM hp
   exact ⟨U, R, p, hp, hpUR⟩
-theorem js_value_unique_l (hM : M.Models KPi) {a U R V S : M.Domain} (h : Js_value_d a U R) (g : Js_value_d a V S) :
+theoremₛ js_value_unique_l (hM) {a U R V S : M.Domain} (h : Js_value_d a U R) (g : Js_value_d a V S) :
     U = V ∧ R = S := by
   obtain_dep ⟨p, hp, h⟩ := h
   obtain_dep ⟨q, hq, g⟩ := g
   have he := js_state_unique_l hM hp hq; subst q
   balance [kpair_injective_l]
 
-theorem js_value_equation_l (hM : M.Models KPi) {a U R : M.Domain} (h : Js_value_d a U R) :
+theoremₛ js_value_equation_l (hM) .. (h) :
     ∃ Y, Rp_union_d false Y U ∧ Rp_union_d true Y R ∧ ∀ A S,
       Rd_entry_d A S Y ↔ ∃ b, M.mem b a ∧ ∃ V T, Js_value_d b V T ∧ Rw_successor_d V T A S := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -101,10 +101,10 @@ set_predicate existing Js_value_d / js_value_m (a U R) in M :=
 
 set_predicate Rw_successor_syntax_d / rw_successor_m (U R V S) in M satisfies rw_successor_anchor_read_l :=
   ⟪binary_pred_anchor_l[rw_successor_s.schema] (consₛ(R,constₛ(1,S)), U, V, U)⟫
-@[simp] theorem rw_successor_closed_l {n} (U R V S : Term n)
+@[simp] theoremₛ rw_successor_closed_l {n} (U R V S : Term n)
     (hU : U.freeSupport = []) (hR : R.freeSupport = []) (hV : V.freeSupport = []) (hS : S.freeSupport = []) :
     (rw_successor_m U R V S).FreeClosed := binary_pred_closed_l _ _ _ _ (Fin.cases hR (fun _ => hS)) hU hV
-theorem rw_successor_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (U R V S : Term n) :
+theoremₛ rw_successor_formula_l (hKP : M.Models KP) .. (ρ : Env M n) (U R V S) :
     Formula.satisfies ρ (rw_successor_m U R V S) ↔ Rw_successor_d (U.eval ρ) (R.eval ρ) (V.eval ρ) (S.eval ρ) := by
   rw [rw_successor_m, binary_pred_sat_l, rw_successor_sat_l hKP]
   rfl
@@ -122,7 +122,7 @@ noncomputable def js_coherence_s : UnarySchema 0 where
               (.imp (rw_successor_m (.bound 3) (.bound 2) (.bound 1) .newest)
                 (rw_end_m (.bound 1) .newest (.bound 6) (.bound 5))))))))))))))
 
-theorem js_coherence_sat_l (hKP : M.Models KP) (ρ : Env M 0) (a : M.Domain) :
+theoremₛ js_coherence_sat_l (hKP) (ρ : Env M 0) (a : M.Domain) :
     js_coherence_s.denote ρ a ↔ (M.IsOrdinal a → ∀ U R, Js_value_d a U R → M.TransitiveSet U ∧
       M.IsSetCodedWellOrder (kp_pair_l hKP) R U ∧ ∀ b, M.mem b a → ∀ A S V T,
         Js_value_d b A S → Rw_successor_d A S V T → Rw_end_d V T U R) := by
@@ -146,7 +146,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem js_coherence_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsOrdinal a) (h : Js_value_d a U R) :
+theoremₛ js_coherence_l (hM : M.Models KPi) {a U R} (ha : M.IsOrdinal a) (h : Js_value_d a U R) :
     M.TransitiveSet U ∧ M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R U ∧
       ∀ b, M.mem b a → ∀ A S V T, Js_value_d b A S → Rw_successor_d A S V T → Rw_end_d V T U R := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -184,7 +184,7 @@ theorem js_coherence_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsOrdinal 
   obtain_dep ⟨A, Q, hA, hxA⟩ := (rp_union_entry_l hu x).mp hx
   exact (rp_union_entry_l hu y).mpr ⟨A, Q, hA, (good A Q hA).1 x hxA y hyx⟩
 
-theorem js_value_bounded_l (hM : M.Models KPi) {a U R : M.Domain} (h : Js_value_d a U R) : Rw_bound_d U R := by
+theoremₛ js_value_bounded_l (hM) .. (h) : Rw_bound_d U R := by
   obtain_dep ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM h
   intro p hp
   obtain_dep ⟨A, S, hAS, hpS⟩ := (rp_union_entry_l hr p).mp hp
@@ -193,15 +193,14 @@ theorem js_value_bounded_l (hM : M.Models KPi) {a U R : M.Domain} (h : Js_value_
   exact ⟨x, (rp_union_entry_l hu x).mpr ⟨A, S, hAS, hx⟩,
     y, (rp_union_entry_l hu y).mpr ⟨A, S, hAS, hy⟩, hp⟩
 
-theorem js_end_l (hM : M.Models KPi) {a b U R V S : M.Domain} (ha : M.IsOrdinal a) (hb : M.mem b a)
+theoremₛ js_end_l (hM) {a b U R V S} (ha) (hb : M.mem b a)
     (hu : Js_value_d b U R) (hv : Js_value_d a V S) : Rw_end_d U R V S := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨A, Q, h⟩ := rw_successor_exists_l hKP U R
   exact rw_end_trans_l (rw_successor_correct_l hKP (js_coherence_l hM (ha.mem hb) hu).2.1 h).2.2
     ((js_coherence_l hM ha hv).2.2 b hb U R A Q hu h)
 
-theorem js_value_mem_l (hM : M.Models KPi) {a b U R V S : M.Domain} (ha : M.IsOrdinal a) (hb : M.mem b a)
-    (hu : Js_value_d b U R) (hv : Js_value_d a V S) : M.mem U V := by
+theoremₛ js_value_mem_l (hM) .. (ha hb hu hv) : M.mem U V := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨A, Q, h⟩ := rw_successor_exists_l hKP U R
   obtain_dep ⟨B, hbU, hbA⟩ := (rw_successor_correct_l hKP (js_coherence_l hM (ha.mem hb) hu).2.1 h).1

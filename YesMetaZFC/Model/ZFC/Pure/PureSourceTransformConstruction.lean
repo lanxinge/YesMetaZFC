@@ -21,7 +21,7 @@ noncomputable def Graph (kind : Nat) (mode depth parameter input output : 𝒩.C
 noncomputable def Lookup (table index output : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (node 𝒩 0 [table, index, output])
 
-theorem graph_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (kind : Nat)
+theoremₛ graph_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (kind : Nat)
     {mode depth parameter input output : 𝒩.Carrier .set}
     (hm : mem 𝒩 mode (w 𝒩)) (hd : mem 𝒩 depth (w 𝒩)) (hp : mem 𝒩 parameter (w 𝒩))
     (hi : mem 𝒩 input (w 𝒩)) (ho : mem 𝒩 output (w 𝒩)) :
@@ -31,7 +31,7 @@ theorem graph_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (kind : N
   rw [node_agrees h𝒩 kind (fields := [mode, depth, parameter, input, output]) (by simp [hm, hd, hp, hi, ho])]
   exact witness_agrees h𝒩 _ _ (fun row hRow trace => PureSourceHorn.step_agrees h𝒩 _ hRow trace)
 
-theorem satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (mode depth parameter input output : SetTerm bound free) :
     (ObjectSyntaxTransform.condition mode depth parameter input output).satisfies env ↔
       Graph 3 (mode.eval env) (depth.eval env) (parameter.eval env) (input.eval env) (output.eval env) := by
@@ -42,7 +42,7 @@ theorem satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
 noncomputable def variableCode (𝒩 : Structure.{0,0,0,x} signature) (free : Bool) (index : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 (if free then 1 else 0) [suc 𝒩 (pair 𝒩 index (fieldsCode 𝒩 []))]
 
-private theorem intro_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+private theoremₛ intro_rule (h𝒩)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ ObjectSyntaxTransform.rules)
     (values : Fin rule.arity → 𝒩.Carrier .set) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2))
@@ -51,7 +51,7 @@ private theorem intro_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     Witness (ObjectHorn.step ObjectSyntaxTransform.rules) (exprValue 𝒩 values rule.head) := by
   balance [rule_intro, ObjectSyntaxTransform.head_variables]
 
-theorem lookup_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ lookup_list (h𝒩)
     (fields : List (𝒩.Carrier .set)) (hFields : ∀ value ∈ fields, mem 𝒩 value (w 𝒩))
     (index : Nat) (hIndex : index < fields.length) :
     Lookup (fieldsCode 𝒩 fields) (numeral 𝒩 index) fields[index] := by
@@ -81,7 +81,7 @@ theorem lookup_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           simpa [ObjectSyntaxTransform.lookupTail, expr_node, exprValue, Lookup] using! ih hTail index hIndexTail)
       simpa [ObjectSyntaxTransform.lookupTail, expr_node, exprValue, Lookup, fieldsCode] using! h
 
-theorem bound_identity (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ bound_identity (h𝒩)
     (mode : Nat) (below : Bool) (hRule : ObjectSyntaxTransform.boundIdentity mode below ∈ ObjectSyntaxTransform.rules)
     {depth parameter index : 𝒩.Carrier .set}
     (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩)) (hIndex : mem 𝒩 index (w 𝒩))
@@ -97,8 +97,8 @@ theorem bound_identity (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by intro premise hp; cases hp)
   simpa [ObjectSyntaxTransform.boundIdentity, expr_node, exprValue, Graph, variableCode] using! h
 
-theorem bound_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {depth parameter : 𝒩.Carrier .set} (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩)) :
+theoremₛ bound_point (h𝒩)
+    .. (hDepth hParameter) :
     Graph 1 (numeral 𝒩 2) depth parameter (variableCode 𝒩 false depth) parameter := by
   have h := intro_rule h𝒩 ObjectSyntaxTransform.boundPoint (by table_mem)
     (fun i : Fin 2 => [depth, parameter][i])
@@ -106,10 +106,9 @@ theorem bound_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by intro guard hg; cases hg) (by intro premise hp; cases hp)
   simpa [ObjectSyntaxTransform.boundPoint, expr_node, exprValue, Graph, variableCode] using! h
 
-theorem free_replace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ free_replace (h𝒩)
     {depth parameter index output : 𝒩.Carrier .set}
-    (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
-    (hIndex : mem 𝒩 index (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩)) (hLookup : Lookup parameter index output) :
+    (hDepth hParameter hIndex) (hOutput : mem 𝒩 output (w 𝒩)) (hLookup : Lookup parameter index output) :
     Graph 1 (numeral 𝒩 3) depth parameter (variableCode 𝒩 true index) output := by
   have h := intro_rule h𝒩 ObjectSyntaxTransform.freeReplace (by table_mem)
     (fun i : Fin 4 => [depth, parameter, index, output][i])
@@ -120,9 +119,9 @@ theorem free_replace (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       simpa [ObjectSyntaxTransform.freeReplace, expr_node, exprValue, Lookup] using! hLookup)
   simpa [ObjectSyntaxTransform.freeReplace, expr_node, exprValue, Graph, variableCode] using! h
 
-theorem nil_arguments (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ nil_arguments (h𝒩)
     {mode depth parameter : 𝒩.Carrier .set}
-    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
+    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth hParameter)
     (hSmall : mem 𝒩 mode (numeral 𝒩 4)) :
     Graph 2 mode depth parameter (fieldsCode 𝒩 []) (fieldsCode 𝒩 []) := by
   have h := intro_rule h𝒩 ObjectSyntaxTransform.nilArguments (by table_mem)
@@ -132,9 +131,9 @@ theorem nil_arguments (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by intro premise hp; cases hp)
   simpa [ObjectSyntaxTransform.nilArguments, expr_node, expr_list, exprValue, Graph] using! h
 
-theorem cons_arguments (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ cons_arguments (h𝒩)
     {mode depth parameter first rest firstOut restOut : 𝒩.Carrier .set}
-    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
+    (hMode hDepth hParameter)
     (hFirst : mem 𝒩 first (w 𝒩)) (hRest : mem 𝒩 rest (w 𝒩))
     (hFirstOut : mem 𝒩 firstOut (w 𝒩)) (hRestOut : mem 𝒩 restOut (w 𝒩))
     (hHead : Graph 1 mode depth parameter first firstOut) (hTail : Graph 2 mode depth parameter rest restOut) :
@@ -153,10 +152,10 @@ theorem cons_arguments (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         simpa [ObjectSyntaxTransform.consArguments, expr_node, exprValue, Graph] using! hTail)
   simpa [ObjectSyntaxTransform.consArguments, expr_node, exprValue, Graph] using! h
 
-theorem application (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ application (h𝒩)
     (kind symbol : Nat) (hKind : kind = 1 ∨ kind = 3)
-    {mode depth parameter : 𝒩.Carrier .set}
-    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
+    ..
+    (hMode hDepth hParameter)
     (input output : List (𝒩.Carrier .set))
     (hInput : ∀ value ∈ input, mem 𝒩 value (w 𝒩)) (hOutput : ∀ value ∈ output, mem 𝒩 value (w 𝒩))
     (hArgs : Graph 2 mode depth parameter (fieldsCode 𝒩 input) (fieldsCode 𝒩 output)) :
@@ -172,11 +171,10 @@ theorem application (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       simpa [ObjectSyntaxTransform.application, expr_node, exprValue, Graph] using! hArgs)
   simpa [ObjectSyntaxTransform.application, expr_node, exprValue, Graph, node, fieldsCode] using! h
 
-theorem constant (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ constant (h𝒩)
     (tag : Nat) (hTag : tag = 0 ∨ tag = 1)
-    {mode depth parameter : 𝒩.Carrier .set}
-    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
-    (hSmall : mem 𝒩 mode (numeral 𝒩 4)) : Graph 3 mode depth parameter (node 𝒩 tag []) (node 𝒩 tag []) := by
+    ..
+    (hMode hDepth hParameter hSmall) : Graph 3 mode depth parameter (node 𝒩 tag []) (node 𝒩 tag []) := by
   have h := intro_rule h𝒩 (ObjectSyntaxTransform.constant tag)
     (by rcases hTag with rfl | rfl <;> table_mem)
     (fun i : Fin 3 => [mode, depth, parameter][i])
@@ -185,10 +183,10 @@ theorem constant (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by intro premise hp; cases hp)
   simpa [ObjectSyntaxTransform.constant, expr_node, exprValue, Graph] using! h
 
-theorem binary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ binary (h𝒩)
     (tag childKind : Nat) (hRule : ObjectSyntaxTransform.binary tag childKind ∈ ObjectSyntaxTransform.rules)
     {mode depth parameter left right leftOut rightOut : 𝒩.Carrier .set}
-    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
+    (hMode hDepth hParameter)
     (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩))
     (hLeftOut : mem 𝒩 leftOut (w 𝒩)) (hRightOut : mem 𝒩 rightOut (w 𝒩))
     (hFirst : Graph childKind mode depth parameter left leftOut) (hSecond : Graph childKind mode depth parameter right rightOut) :
@@ -205,11 +203,10 @@ theorem binary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         simpa [ObjectSyntaxTransform.binary, expr_node, exprValue, Graph] using! hSecond)
   simpa [ObjectSyntaxTransform.binary, expr_node, exprValue, Graph] using! h
 
-theorem unary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (tag : Nat) (binder : Bool) (hRule : ObjectSyntaxTransform.unary tag binder ∈ ObjectSyntaxTransform.rules)
+theoremₛ unary (h𝒩 tag) (binder : Bool) (hRule : ObjectSyntaxTransform.unary tag binder ∈ ObjectSyntaxTransform.rules)
     {mode depth parameter input output : 𝒩.Carrier .set}
-    (hMode : mem 𝒩 mode (w 𝒩)) (hDepth : mem 𝒩 depth (w 𝒩)) (hParameter : mem 𝒩 parameter (w 𝒩))
-    (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩))
+    (hMode hDepth hParameter)
+    (hInput : mem 𝒩 input (w 𝒩)) (hOutput)
     (hChild : Graph 3 mode (if binder then suc 𝒩 depth else depth) parameter input output) :
     Graph 3 mode depth parameter (node 𝒩 tag [input]) (node 𝒩 tag [output]) := by
   have h := intro_rule h𝒩 (ObjectSyntaxTransform.unary tag binder) hRule

@@ -23,7 +23,7 @@ open scoped Symbols
 set_option autoImplicit false
 
 /-- 任意标准自然数值列的第 `index` 个图值。 -/
-theorem standard_numeral_trace_value
+theoremₛ standard_numeral_trace_value
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     (values : Nat → Nat) (length index : Nat) (hIndex : index ≤ length) :
@@ -34,10 +34,10 @@ theorem standard_numeral_trace_value
   simp [Nat.lt_succ_iff.mpr hIndex]
 
 /-- 标准自然数值列统一给出精确定义域和内部 ω 值域。 -/
-theorem standard_numeral_trace_mapping
+theoremₛ standard_numeral_trace_mapping
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
-    (values : Nat → Nat) (length : Nat) :
+    (values length) :
     Γ ⊢ₘ[T] is_mapping_formula
       (standard_sequence_from 0
         ((List.range (length + 1)).map (fun i => numₘ(values i))))
@@ -51,10 +51,10 @@ theorem standard_numeral_trace_mapping
     balance [S.finite_numeral_mem_omega]
 
 /-- 递推验证只需当前值、下一值及算子的 numeral 方程；图求值和同余统一处理。 -/
-theorem standard_numeral_trace_step
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (values : Nat → Nat) (length index : Nat) (hIndex : index < length)
+theoremₛ standard_numeral_trace_step
+    {T} (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (values length index) (hIndex : index < length)
     (step : SetTerm [SetSort.set] free)
     (hStep : Γ ⊢ₘ[T] numₘ(values (index + 1)) ≐ₘ
       step.instantiateTop (numₘ(values index))) :
@@ -75,7 +75,7 @@ private noncomputable def standard_addition_trace_elements
     List (SetOpenTerm free) :=
   (List.range (left + 1)).map (fun index => numₘ(right + index))
 
-private theorem standard_addition_trace_step
+private theoremₛ standard_addition_trace_step
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
     (left right index : Nat) (hIndex : index < left) :
@@ -103,9 +103,9 @@ private noncomputable def standard_addition_trace_step_formula
       ((trace.weakenFree SetSort.set ·ₘ Sₘ(point)) ≐ₘ
         Sₘ(trace.weakenFree SetSort.set ·ₘ point))).forallFreeTop SetSort.set
 
-private theorem standard_addition_trace_step_forall
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (left right : Nat) :
+private theoremₛ standard_addition_trace_step_forall
+    {T} (S : ArithmeticEvaluationSupport T)
+    (left right) :
     ([] : Context signature []) ⊢ₘ[T]
       standard_addition_trace_step_formula left right := by
   let trace : SetOpenTerm [] := standard_sequence_from 0 (standard_addition_trace_elements left right)
@@ -128,9 +128,9 @@ private theorem standard_addition_trace_step_forall
     VariableSubstitution.abstractFreeTop, VariableSubstitution.abstractBound,
     set_levy_bound, Formula.LevyBound.membership] using! h
 
-theorem standard_sequence_finite_numeral_addition
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (left right : Nat) :
+theoremₛ standard_sequence_finite_numeral_addition
+    {T} (S : ArithmeticEvaluationSupport T)
+    (left right) :
     ([] : Context signature []) ⊢ₘ[T]
       numₘ(left + right) ≐ₘ
         (numₘ(left) +ₘ numₘ(right)) := by

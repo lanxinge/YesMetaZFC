@@ -16,7 +16,7 @@ set_predicate Sg_query_d / sg_query_m (D n m F V W j u k r q) in M using I :=
     Sb_at_d[1] (F, b, u, n) ∧ Sb_and_d(F, c, a, b) ∧ Sb_and_d(F, e, r, c) ∧ Sg_bind_d(k, m, F, W, e, q)⟫
 
 /-- 对同一个有界矩阵和任意内部有限长度，构造真实的 Σ₁ 查询及编译证书。 -/
-theorem sg_query_build_l (Z : M.Models ZF) {ω D n j u k N F T r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ sg_query_build_l (Z : M.Models ZF) {ω D n j u k N F T r} (hw : M.IsOmega ω)
     (nw : M.mem n ω) (kw : M.mem k ω) (kn : M.mem k n) (jk : M.mem j k) (uk : M.mem u k)
     (hF : Sfm_d I ω N F) (hT : Sb_roots_d I F N T) (rT : M.mem r T) :
     ∃ m G T' U q V W, Sbuild_d I ω N F m G q ∧ Ss1_roots_d I G m T' U ∧ M.mem q U ∧
@@ -44,8 +44,8 @@ theorem sg_query_build_l (Z : M.Models ZF) {ω D n j u k N F T r : M.Domain} (hw
     eq.extend_l I g₃,pair.extend_l I g₄,body.extend_l I h₅,bind⟩
 
 /-- 译式从原赋值的有效尾坐标读取集合，从域外坐标读取默认参数。 -/
-theorem Sg_query_d.read_l (Z : M.Models ZF) {ω D n m F V W j u k r q : M.Domain}
-    (hw : M.IsOmega ω) (nw : M.mem n ω) (kw : M.mem k ω) (kn : M.mem k n) (jk : M.mem j k) (uk : M.mem u k)
+theoremₛ Sg_query_d.read_l (Z) {ω D n m F V W j u k r q}
+    (hw nw kw kn jk uk)
     (Dk : M.SuccessorOf D k) (hF : Sfm_d I ω m F) (h : Sg_query_d I D n m F V W j u k r q)
     {c X A R E f p b P} (hs : Spred_d I c X A R) (tr : M.TransitiveSet X)
     (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) (np : M.PairMember I n p f) (kb : M.PairMember I k b f)

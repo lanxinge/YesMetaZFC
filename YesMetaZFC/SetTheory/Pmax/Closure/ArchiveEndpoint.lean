@@ -18,7 +18,7 @@ structure Cl_terminal_leg_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
     (x = u ↔ y = v) ∧ (M.mem x u ↔ Rd_entry_d y v R)
 
 /-- 解码严格早期域到实际末行的箭头。只在源侧应用坍塌，末行无须整体良基。 -/
-theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ x, M.mem x W}
+theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ x, M.mem x W}
     {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
     (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
@@ -64,24 +64,26 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
     · rintro ⟨hy,a,ax,fxy⟩
       exact ⟨hy,a.val,(scope.iso.function.bound_l ax).1,ax,(sat hy a).mpr fxy⟩
   have names := cl_collapse_members_l Z ne scope.initial scope.iso xa
-  obtain_dep ⟨g,gg,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := C)
-    (fun x hx => by
-      obtain_dep ⟨a,ax,ea⟩ := (names x).mp hx
-      obtain_dep ⟨b,hb,ab⟩ := fn.2.1 a ax
-      have bc := (carrier b.val).mpr ⟨b.property,hb⟩
-      exact ⟨b.val,(read x b.val).mpr ⟨bc,a,ea,ab⟩⟩)
-    (fun x _ y z hy hz => by
-      obtain_dep ⟨_,a,ax,ay⟩ := (read x y).mp hy
-      obtain_dep ⟨_,b,bx,bz⟩ := (read x z).mp hz
-      have same : a = b := Subtype.ext ((scope.iso.bijection_l K).1.2 a.val b.val x ax bx)
-      exact congrArg (fun t : N.Domain => t.val) (hfn.1.2 _ _ _ ay (same.symm ▸ bz)))
-    (fun x y _ h => ((read x y).mp h).1)
+  obtainₛ g, gg, tab := ⟪x ∈ A ↦ y ∈ C | read(x, y)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨a,ax,ea⟩ := (names x).mp hx
+    obtain_dep ⟨b,hb,ab⟩ := fn.2.1 a ax
+    have bc := (carrier b.val).mpr ⟨b.property,hb⟩
+    exact ⟨b.val,⟨bc,a,ea,ab⟩⟩
+  case unique =>
+    intro x _ y z hy hz
+    obtain_dep ⟨_,a,ax,ay⟩ := hy
+    obtain_dep ⟨_,b,bx,bz⟩ := hz
+    have same : a = b := Subtype.ext ((scope.iso.bijection_l K).1.2 a.val b.val x ax bx)
+    exact congrArg (fun t : N.Domain => t.val) (hfn.1.2 _ _ _ ay (same.symm ▸ bz))
+  case bound => exact fun _ _ _ h => h.1
   have row x y : Rd_entry_d x y g ↔ M.mem x A ∧ ∃ hy : M.mem y W,
       ∃ a : N.Domain, Rd_entry_d a.val x e ∧ Rd_entry_d a ⟨y,hy⟩ f := by
     apply (tab x y).trans
     apply and_congr_right
     intro _
-    refine (read x y).trans ⟨?_,?_⟩
+    refine ⟨?_,?_⟩
     · rintro ⟨hy,a,ax,ay⟩
       exact ⟨((carrier y).mp hy).1,a,ax,ay⟩
     · rintro ⟨hy,a,ax,ay⟩
@@ -111,12 +113,11 @@ noncomputable def Cl_terminal_cover_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
           Cl_terminal_leg_d Z ne e A C f g ∧ Rd_entry_d x y g
 
 /-- 原极限条目覆盖实际原始末行中的每个元素。每个代表都来自已解码的旧行。 -/
-theorem Cl_prefix_scope_d.terminal_cover_l {W R B D V e C : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
+theoremₛ Cl_prefix_scope_d.terminal_cover_l .. {ne}
+    {w}
+    (scope kp cert)
     (lim : (smdl_structure_l I (R := R) ne).IsLimitOrdinal (w 10))
-    (carrier : ∀ y, M.mem y C ↔ M.mem y W ∧ Rd_entry_d y (w 12).val R) : Cl_terminal_cover_d Z ne w e C := by
+    (carrier) : Cl_terminal_cover_d Z ne w e C := by
   let N := smdl_structure_l I (R := R) ne
   intro y hy
   let b : N.Domain := ⟨y,((carrier y).mp hy).1⟩
@@ -139,17 +140,16 @@ theorem Cl_prefix_scope_d.terminal_cover_l {W R B D V e C : M.Domain} {ne : ∃ 
     (gg.read x y).mpr ⟨(read x).mpr ⟨a,aX,ax⟩,b.property,a,ax,ab⟩⟩
 
 /-- 一条已解码的早期箭头与两条真实末腿保持原档案的交换律。 -/
-theorem Cl_prefix_scope_d.terminal_comp_l {W R B D V e A C Y g p q : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
-    {i j c X S d X' S' f f₀ f₁ : (smdl_structure_l I (R := R) ne).Domain}
-    (ic : Rd_entry_d i c (w 3)) (src : Co_member0_d c X S)
+theoremₛ Cl_prefix_scope_d.terminal_comp_l {W R B D V e A C Y g p q} {ne}
+    {w}
+    (scope kp cert)
+    {i j c X S d X' S' f f₀ f₁}
+    (ic src)
     (jd : Rd_entry_d j d (w 3)) (mid : Co_member0_d d X' S')
     (ij : It_map0_d (w 4) i j f) (it : It_map0_d (w 4) i (w 10) f₀) (jt : It_map0_d (w 4) j (w 10) f₁)
-    (xa : Rd_entry_d X.val A e) (fg : Rd_entry_d f.val g e)
+    (xa) (fg : Rd_entry_d f.val g e)
     (left : Cl_terminal_leg_d Z ne e A C f₀ p) (right : Cl_terminal_leg_d Z ne e Y C f₁ q)
-    {x y z : M.Domain} (xy : Rd_entry_d x y g) (yz : Rd_entry_d y z q) (xA : M.mem x A) :
+    {x y z} (xy : Rd_entry_d x y g) (yz : Rd_entry_d y z q) (xA : M.mem x A) :
     Rd_entry_d x z p := by
   obtain_dep ⟨a,_,ax⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso xa x).mp xA
   obtain_dep ⟨_,zw,b,by₀,bz⟩ := (right.read y z).mp yz
@@ -160,21 +160,18 @@ theorem Cl_prefix_scope_d.terminal_comp_l {W R B D V e A C Y g p q : M.Domain} {
   exact (left.read x z).mpr ⟨xA,zw,a,ax,az⟩
 
 /-- 任意两个旧代表能进入一个共同早期行。末行的相等与成员关系恰由该行中的两个像判定。 -/
-theorem Cl_prefix_scope_d.terminal_join_l {W R B D V e A C Y p q : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
+theoremₛ Cl_prefix_scope_d.terminal_join_l .. {ne}
+    {w}
+    (scope kp cert)
     (ord : (smdl_structure_l I (R := R) ne).IsOrdinal (w 10))
-    (carrier : ∀ y, M.mem y C ↔ M.mem y W ∧ Rd_entry_d y (w 12).val R)
-    {i j c X S d X' S' f₀ f₁ : (smdl_structure_l I (R := R) ne).Domain}
+    (carrier)
+    {i j c X S d X' S' f₀ f₁}
     (hi : (smdl_structure_l I (R := R) ne).mem i (w 10))
     (hj : (smdl_structure_l I (R := R) ne).mem j (w 10))
-    (ic : Rd_entry_d i c (w 3)) (src : Co_member0_d c X S)
-    (jd : Rd_entry_d j d (w 3)) (dst : Co_member0_d d X' S')
-    (it : It_map0_d (w 4) i (w 10) f₀) (jt : It_map0_d (w 4) j (w 10) f₁)
-    (xa : Rd_entry_d X.val A e) (yb : Rd_entry_d X'.val Y e)
-    (left : Cl_terminal_leg_d Z ne e A C f₀ p) (right : Cl_terminal_leg_d Z ne e Y C f₁ q)
-    {x y u v : M.Domain} (xu : Rd_entry_d x u p) (yv : Rd_entry_d y v q) :
+    (ic src jd) (dst : Co_member0_d d X' S')
+    (it jt xa) (yb : Rd_entry_d X'.val Y e)
+    (left right)
+    {x y u v} (xu : Rd_entry_d x u p) (yv : Rd_entry_d y v q) :
     ∃ k cₖ Xₖ Sₖ g₀ g₁ f : (smdl_structure_l I (R := R) ne).Domain,
       (smdl_structure_l I (R := R) ne).mem k (w 10) ∧
       Rd_entry_d k cₖ (w 3) ∧ Co_member0_d cₖ Xₖ Sₖ ∧ It_map0_d (w 4) i k g₀ ∧

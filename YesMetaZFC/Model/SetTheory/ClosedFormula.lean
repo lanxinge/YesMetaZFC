@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Definitional.ClosedFormula
+import YesMetaZFC.Tactic.DSL.Closed
 import YesMetaZFC.SetTheory.Definitional.Project
 
 /-! # 闭模式在有限赋值上的解释 -/

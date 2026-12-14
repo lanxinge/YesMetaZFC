@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在给定层的规范良序上，从实际种子集合取最小的 Skolem 闭壳。 -/
-theorem ra_sw_hull_order_l (Z : M.Models ZF) {ω A β C L T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_sw_hull_order_l (Z : M.Models ZF) {ω A β C L T} (hw : M.IsOmega ω)
     (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L) (sub : M.MemberSubset T C) :
     ∃ H, Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
   let k := ZF.modelsKP Z
@@ -23,31 +23,29 @@ theorem ra_sw_hull_order_l (Z : M.Models ZF) {ω A β C L T : M.Domain} (hw : M.
   refine ⟨H, hull.1, (ra_sw_table_closed_l Z hw read hull.2.1).mp hull.2.2.1, ?_⟩
   exact fun E inc cl => hull.2.2.2 E inc ((ra_sw_table_closed_l Z hw read cl.1).mpr cl)
 
-theorem ra_sw_hull_exists_l (Z : M.Models ZF) {ω A α C T : M.Domain} (oa : M.IsOrdinal α)
-    (hw : M.IsOmega ω) (hC : Ja_value_d A α C) (sub : M.MemberSubset T C) :
+theoremₛ ra_sw_hull_exists_l (Z) {ω A α C T} (oa : M.IsOrdinal α)
+    (hw) (hC : Ja_value_d A α C) (sub) :
     ∃ β L H, M.IsOrdinal β ∧ Ra_order_value_d A β C L ∧ Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
   obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa hC
   obtain_dep ⟨H, hH⟩ := ra_sw_hull_order_l Z hw ob hL sub
   exact ⟨β, L, H, ob, hL, hH⟩
 
-theorem Ra_sw_hull_d.unique_l (k : M.Models KP) {ω A C L T H J : M.Domain}
+theoremₛ Ra_sw_hull_d.unique_l (k : M.Models KP) {ω A C L T H J}
     (h : Ra_sw_hull_d k ω A C L T H) (j : Ra_sw_hull_d k ω A C L T J) : H = J :=
   k.1.eq_of_same_members H J fun x => ⟨h.2.2 J j.1 j.2.1 x, j.2.2 H h.1 h.2.1 x⟩
 
 /-- 用第一投影与第一标准参数作为同一规范壳的全部种子。 -/
-theorem ra_sw_projectum_hull_l (Z : M.Models ZF) {ω A α C ρ p : M.Domain} (oa : M.IsOrdinal α)
-    (hw : M.IsOmega ω) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C) (pC : M.mem p C) :
+theoremₛ ra_sw_projectum_hull_l (Z) {ω A α C ρ p} (oa hw hC) (sub : M.MemberSubset ρ C) (pC : M.mem p C) :
     ∃ T β L H, (∀ x, M.mem x T ↔ M.mem x ρ ∨ x = p) ∧
       M.IsOrdinal β ∧ Ra_order_value_d A β C L ∧ Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
-  obtain_dep ⟨T, hT⟩ := KP.exists_insert (ZF.modelsKP Z) ρ p
+  obtainₛ T, hT := ⟪ρ ∪ {p}⟫
   obtain_dep ⟨β, L, H, ob, hL, hull⟩ := ra_sw_hull_exists_l Z oa hw hC (fun x hx =>
     ((hT x).mp hx).elim (sub x) (fun eq => eq.symm ▸ pC))
   exact ⟨T, β, L, H, hT, ob, hL, hull⟩
 
 /-- 原层中为真的内部 Σ₁ 见证问题，在任何同图闭壳中已有返回值。 -/
-theorem Ra_sw_closed_d.witness_l (Z : M.Models ZF) {ω A B α β c C R L H u a i s b n F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β)
-    (hL : Ra_order_value_d A β C L) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
+theoremₛ Ra_sw_closed_d.witness_l (Z) {ω A B α β c C R L H u a i s b n F r}
+    (hw oa hC ob hL) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) (h : Ra_sw_closed_d (ZF.modelsKP Z) ω A C L H)
     (hu : M.mem u H) (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (hi : M.mem i ω)
     (hb : M.mem b ω) (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b H)

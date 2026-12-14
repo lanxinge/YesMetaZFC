@@ -15,7 +15,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_pr_thread_resolve_l (I : kpair_convention_l.Interpretation M) {F G b D N A i x α B R}
+theoremₛ row_pr_thread_resolve_l (I : kpair_convention_l.Interpretation M) {F G b D N A i x α B R}
     (ha : ∀ i α β, Entry_d M i α A → Entry_d M i β A → α = β)
     (hf : ∀ i B C, Entry_d M i B F → Entry_d M i C F → B = C)
     (hg : ∀ i R T, Entry_d M i R G → Entry_d M i T G → R = T)
@@ -29,7 +29,7 @@ theorem row_pr_thread_resolve_l (I : kpair_convention_l.Interpretation M) {F G b
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_order_l {ω δ F G b β D V N A Z E X Q C T}
+theoremₛ row_pr_order_l {ω δ F G b β D V N A Z E X Q C T}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hD : Entry_d M β D F) (hV : Entry_d M β V G)
     (hA : M.IsSetFunctionFromTo I A ω Z)
@@ -112,7 +112,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ R₀ p₀}
+theoremₛ row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ R₀ p₀}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hD : Entry_d M β D F) (hV : Entry_d M β V G)
     (hA : M.IsSetFunctionFromTo I A ω Z) (hm : Cc_increasing_d I A)
@@ -149,25 +149,6 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
     have hey := hQ.1.2 j x₀ y hx₀ hy
     have heq := (kpair_injective_l M (hey ▸ hxτ) hyq).1
     exact heT ▸ heq ▸ h₀
-  let ρ : Env M 13 := ⟨Fin.cases F (Fin.cases G (Fin.cases b (Fin.cases D (Fin.cases N (Fin.cases A
-    (Fin.cases Q (Fin.cases α (Fin.cases B (Fin.cases R (Fin.cases τ (Fin.cases p (fun _ => j)))))))))))), fun _ => b⟩
-  let φ : UnarySchema 13 := {
-    code := closedₛ .imp (.disj (.mem (.bound 13) .newest) (Formula.extensionalEq (.bound 13) .newest))
-      (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
-        (.imp (entry_m (.bound 6) (.bound 5) (.bound 13))
-          (.imp (entry_m (.bound 6) (.bound 4) (.bound 12))
-            (.imp (entry_m (.bound 4) (.bound 3) (.bound 7))
-              (.imp (entry_m (.bound 4) (.bound 2) (.bound 8))
-                (.imp (kpair_m (.bound 5) (.bound 1) .newest)
-                  (row_cut_lower_m (.bound 14) (.bound 15) (.bound 16) (.bound 9) (.bound 10) (.bound 11)
-                    (.bound 17) (.bound 18) (.bound 4) (.bound 2) (.bound 1))))))))))))) }
-  have hφ k : φ.denote ρ k ↔ (M.mem j k ∨ j = k) → ∀ y γ C T q σ,
-      Entry_d M k y Q → Entry_d M k γ A → Entry_d M γ C F → Entry_d M γ T G → KPair_d M y q σ →
-        Row_cut_lower_d I α B R b D N τ p γ T q := by
-    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_disj_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_forall_iff,
-      entry_sat_l M hZF.1, kpair_sat_l M hZF.1, row_cut_lower_sat_l I hZF.1]
-    rfl
   -- 归纳命题量化当前状态的全部解码；初始指标无需是外部标准自然数。
   have all : ∀ k, M.mem k ω → (M.mem j k ∨ j = k) → ∀ y γ C T q σ,
       Entry_d M k y Q → Entry_d M k γ A → Entry_d M γ C F → Entry_d M γ T G → KPair_d M y q σ →
@@ -175,8 +156,10 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
     apply hω.induction (fun k => (M.mem j k ∨ j = k) → ∀ y γ C T q σ,
       Entry_d M k y Q → Entry_d M k γ A → Entry_d M γ C F → Entry_d M γ T G → KPair_d M y q σ →
         Row_cut_lower_d I α B R b D N τ p γ T q)
-    · obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨C, fun k => (hC k).trans (and_congr_right fun _ => hφ k)⟩
+    · obtainₛ C, hC := ⟪k ∈ ω |
+        (j ∈ k ∨ j = k) → ∀ y γ C T q σ, entry_sat_l(k, y, Q) → entry_sat_l(k, γ, A) → entry_sat_l(γ, C, F) →
+          entry_sat_l(γ, T, G) → KPair_d(y, q, σ) → Row_cut_lower_d(α, B, R, b, D, N, τ, p, γ, T, q)⟫ using I
+      exact ⟨C, hC⟩
     · intro e he hje y γ C T q σ hy hγ hC hT hyq
       rcases hje with hje | hje
       · exact (he j hje).elim

@@ -24,11 +24,11 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 /-- 保持第一不可数序数与旧平稳性的扩张，在遗传片段中也正确计算两者。
     旧零集的原 club 有片段名称，
     原平稳集则在整个背景扩张中与每个片段 club 相交。 -/
-theorem co_slice_preservation_l {ω κ χ H c S B R z b P J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega ω)
     (hκ : M.IsHartogsNumber I κ ω) (lim : M.IsLimitOrdinal χ) (wχ : M.mem ω χ)
     (hH : H_d I χ H) (src : Smem_d I c H S) (wH : M.mem ω H) (kH : M.mem κ H) (bH : M.mem B H)
     (power : M.IsPowerSetOf P κ) (ns : Ns_ideal_d κ J)
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop}
+    (O : Cond_order_d M B R z) {G}
     (g : Generic_d M B R z G) (bg : G b)
     (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z B R z G).mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x)
@@ -37,7 +37,7 @@ theorem co_slice_preservation_l {ω κ χ H c S B R z b P J : M.Domain} (hw : M.
       E.IsOmega (e ω) ∧
       E.IsHartogsNumber (kpair_interpretation_l E (extension_ext_l O Z g) (internal_pair_l O Z g)) (e κ) (e ω) ∧
       ∀ A, Oc_stationary_d κ A → Oc_stationary_d (e κ) (e A))
-    {Y : (extension_l M Z B R z G).Domain}
+    {Y}
     (get : ∀ y, (extension_l M Z B R z G).mem y Y ↔ Ng_mem_d M B R z G H y)
     (ny : Nonempty {y // (extension_l M Z B R z G).mem y Y})
     (a w p j : (rt_model_l Y ny).Domain) (ha : a.val = e κ) (hw' : w.val = e ω)
@@ -81,7 +81,7 @@ theorem co_slice_preservation_l {ω κ χ H c S B R z b P J : M.Domain} (hw : M.
     refine ⟨fun xa => ?_,fun ⟨f,ff⟩ => (actual.2 x.val ox').mpr ⟨f.val,ff⟩⟩
     obtain_dep ⟨α,ακ,eq⟩ := (ef κ x.val).mp xa
     obtain_dep ⟨f,ff⟩ := (hκ.2 α (hκ.1.mem ακ)).mp ακ
-    obtain_dep ⟨T,prod⟩ := ZF.exists_cartesianProduct Z I α ω
+    obtainₛ T, prod := ⟪α × ω⟫ using I
     have tH := ZF.h_product_limit_l Z hw lim wχ hH (tr κ kH α ακ) wH prod
     have fH := ZF.h_subsets_l I Z lim hH tH f (fun u hu => (prod u).mpr ((fn0_of_function_l (ZF.modelsKP Z) ff.1).1 u hu))
     exact ⟨⟨e f,ground f fH⟩,eq ▸ image_injection_l e ei ef (hEN := hE.1) (hPN := internal_pair_l O Z g)
@@ -125,7 +125,7 @@ noncomputable def co_prepared_cut_m : Formula 1 4 :=
   .conj (Formula.isOmega (.bound 1)) (.conj (hartogs_m kpair_convention_l (.bound 0) (.bound 1))
     (co_old_ns_m (.bound 0) (.bound 2) (.bound 3)))
 
-theorem co_prepared_cut_closed_l : co_prepared_cut_m.FreeClosed :=
+theoremₛ co_prepared_cut_closed_l : co_prepared_cut_m.FreeClosed :=
   ⟨Formula.isOmega_freeClosed _ rfl,hartogs_m_freeClosed _ _ _ rfl rfl,co_old_ns_m_freeClosed _ _ _ rfl rfl rfl⟩
 
 section
@@ -156,9 +156,9 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两种准备呈示都在背景的实际求值扩张中保持同一组检查参数。 -/
-theorem co_cut_order_preserves_l {ω κ Q R z b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_cut_order_preserves_l {ω κ Q R z b} (hw : M.IsOmega ω)
     (hκ : M.IsHartogsNumber I κ ω) (O : Cond_order_d M Q R z) (prep : Co_cut_order_d I ω Q R z)
-    {G : M.Domain → Prop} (g : Generic_d M Q R z G) (bg : G b)
+    {G} (g : Generic_d M Q R z G) (bg : G b)
     (e : M.Domain → (extension_l M Z Q R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z Q R z G).mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x)
     (ev : ∀ a s, Check_d M b a s → Qval_d M Q R z G s (e a)) :
@@ -181,9 +181,9 @@ theorem co_cut_order_preserves_l {ω κ Q R z b : M.Domain} (hw : M.IsOmega ω)
 
 /-- 在原正则遗传片段内，任意非零条件力迫旧 NS 迹和第一不可数序数保持。
     使用原片段构造的四个检查名，避免在弱片段内调用背景 ZFC 的强迫保持定理。 -/
-theorem co_preparation_cut_force_l {χ H c S : M.Domain} (reg : M.IsRegularCardinal I χ)
+theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ)
     (hH : H_d I χ H) (src : Smem_d I c H S)
-    {Q R z b : (smdl_structure_l I (R := S) src.1.2.1).Domain}
+    {Q R z b}
     (v : Fin 4 → (smdl_structure_l I (R := S) src.1.2.1).Domain)
     (hw : M.IsOmega (v 1).val) (hκ : M.IsHartogsNumber I (v 0).val (v 1).val)
     (wχ : M.mem (v 1).val χ) (power : M.IsPowerSetOf (v 2).val (v 0).val)

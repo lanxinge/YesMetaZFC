@@ -34,7 +34,7 @@ end
 variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-theorem rt_assign_exists_l {ω B A X o n s : M.Domain} (hw : M.IsOmega ω)
+theoremₛ rt_assign_exists_l {ω B A X o n s} (hw : M.IsOmega ω)
     (aX : M.mem A X) (bX : M.mem B X) (sub : M.MemberSubset B X)
     (empty : Num_d 0 o) (nw : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n B) :
     ∃ f, Rt_assign_d I ω B A X o n s f := by
@@ -44,7 +44,7 @@ theorem rt_assign_exists_l {ω B A X o n s : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨f,fill,_⟩ := senv_fill_exists_l I z (ω := ω) fu bX
   exact_pack ⟨f,k,m,t,u,ss,sk,mw,bt,au,fn0_of_function_l kp fu,fill⟩
 
-private theorem rt_assign_unique_l {ω B A X o n s f g : M.Domain}
+private theoremₛ rt_assign_unique_l {ω B A X o n s f g}
     (h : Rt_assign_d I ω B A X o n s f) (h' : Rt_assign_d I ω B A X o n s g) : f = g := by
   obtain_dep ⟨k,m,t,u,ss,sk,_,bt,au,_,fill⟩ := h
   obtain_dep ⟨k',m',t',u',ss',sk',_,bt',au',_,fill'⟩ := h'
@@ -59,9 +59,8 @@ private theorem rt_assign_unique_l {ω B A X o n s f g : M.Domain}
   balance [senv_fill_unique_l, z.1]
 
 /-- 填充不改变任何已有实数槽，也不把绑定变量当作输入坐标。 -/
-theorem Rt_assign_d.read_l {ω B A X o n s f : M.Domain} {d : Nat} {v : Fin d → M.Domain}
-    (h : Rt_assign_d I ω B A X o n s f) (hw : M.IsOmega ω) (bX : M.mem B X)
-    (empty : Num_d 0 o) (s₀ : Wt_seq_d I v s) :
+theoremₛ Rt_assign_d.read_l .. {d} {v}
+    (h hw bX empty) (s₀ : Wt_seq_d I v s) :
     M.IsSetFunctionFromTo I f ω X ∧
       ∀ i : Fin (d+2), ∀ j, Num_d i.val j → Rd_entry_d j (rt_arguments_l A B v i) f := by
   let kp := ZF.modelsKP z
@@ -83,9 +82,9 @@ theorem Rt_assign_d.read_l {ω B A X o n s f : M.Domain} {d : Nat} {v : Fin d �
   exact (fill.2 j _).mpr ⟨hw.transitive kp m mw j jm,.inl ⟨jm,ju⟩⟩
 
 /-- 固定实际根、规范载荷与赋值后，所有存在见证给同一个真假答案。 -/
-theorem rt_query_exact_l {ω B A X c o r j a n p b s f : M.Domain}
+theoremₛ rt_query_exact_l {ω B A X c o r j a n p b s f}
     (ba : Baire_d I ω B) (read : Rc_read_d I ω r j)
-    (task : Mc_task_d I j a n p) (nw : M.mem n ω) (payload : Rt_payload_d o b p) (bB : M.mem b B)
+    (task : Mc_task_d I j a n p) (nw) (payload : Rt_payload_d o b p) (bB : M.mem b B)
     (fs : Fn0_d n B s) (pack : Rs_code_d I ω s b) (fill : Rt_assign_d I ω B A X o n s f) :
     Rt_query_d I ω B A X c o r ↔ Satisfies_d I ω c a f := by
   let kp := ZF.modelsKP z
@@ -133,7 +132,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 相对模型内一次分离得到统一真值集。每个有限模板的代码在其输入之前固定，
     参数变动只改变规范载荷；真实量词域通过满成员包含读取。 -/
-theorem rt_query_set_l {ω B K A : M.Domain} (ba : Baire_d I ω B) (tc : Tc_d B K)
+theoremₛ rt_query_set_l {ω B K A} (ba : Baire_d I ω B) (tc : Tc_d B K)
     (hA : La_d K A) : ∃ D, La_d K D ∧ M.MemberSubset D B ∧ Rt_codes_d I ω B A D := by
   let z := ZFC.models_zf_l CM
   let hK := ZF.models_kpi_l z
@@ -159,18 +158,14 @@ theorem rt_query_set_l {ω B K A : M.Domain} (ba : Baire_d I ω B) (tc : Tc_d B 
   obtain_dep ⟨c,R,model,mem⟩ := smdl_membership_l J zN ⟨BN,bX⟩
   have src : Smem_d J c XN R := ⟨model,mem⟩
   obtain_dep ⟨o,empty,ow⟩ := hwN.1.1
-  let ρ : Env N 6 := ⟨fun i => [ωN,BN,AN,XN,c,o].get i,fun _ => o⟩
-  let ψ : UnarySchema 6 := {code := closedₛ rt_query_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest}
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d zN ψ ρ BN
-  have accept (r : N.Domain) : N.mem r D ↔ N.mem r BN ∧ Rt_query_d J ωN BN AN XN c o r :=
-    (sep r).trans (and_congr_right fun _ => readₛ rt_query_sat_l J zN.1 ..)
+  obtainₛ D, accept := ⟪r ∈ BN | Rt_query_d(ωN, BN, AN, XN, c, o, r)⟫ using J
   let kp := ZF.modelsKP z
   have em {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have emptyM := image_num_l e ei ef zN.1 z.1 (show Num_d 0 o from empty)
   have owM : M.mem (e o) ω := em.mpr ow
   obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I z (ba.1.isOrdinal kp)
   obtain_dep ⟨_,G,L,index⟩ := rc_index_exists_l CM ba.1 rV owM
-  obtain ⟨o₁,so⟩ := KP.exists_singleton kp (e o)
+  obtainₛ o₁, so := ⟪{e o}⟫
   have lim : M.IsLimitOrdinal ω := ⟨ba.1.isOrdinal kp,⟨e o,owM⟩,fun n nw => by
     obtain_dep ⟨s,ns,sw⟩ := ba.1.1.2 n nw
     exact ⟨s,sw,ns.predecessor_mem⟩⟩
@@ -188,7 +183,7 @@ theorem rt_query_set_l {ω B K A : M.Domain} (ba : Baire_d I ω B) (tc : Tc_d B 
     have taM := image_kpair_l e ef ta
     have aV := sformula_finite_rank_l z ba.1 rV programM
     have tV := ZF.v_kpair_mem_l z lim rV aV (ZF.v_ordinal_mem_l I z rV (em.mpr nw)) taM
-    obtain ⟨t₁,st⟩ := KP.exists_singleton kp (e t)
+    obtainₛ t₁, st := ⟪{e t}⟫
     obtain_dep ⟨g,fn,read,lip⟩ := rc_task_map_l z ba rV owM emptyM tV so st index
     refine_pack ⟨e t,t₁,g,tV,st,fn,read,fun x x' y y' h xy xy' => lip x x' y y' xy xy' h,fun v vB => ?_⟩
     let vN (i : Fin d) : N.Domain := ⟨v i,la_transitive_l K hK tc.1 BN.property (vB i)⟩
@@ -215,7 +210,7 @@ theorem rt_query_set_l {ω B K A : M.Domain} (ba : Baire_d I ω B) (tc : Tc_d B 
         exact num_unique_l z.1 (num jl) il ▸ (en j (vN l) s).mp ((ss.entries j (vN l)).mpr ⟨l,jl,rfl⟩)
     refine_pack ⟨e s,e b,seqM,bB₀,packM,fun r br => ?_⟩
     obtain_dep ⟨h,pair⟩ := J.total o b
-    obtain_dep ⟨p,ps⟩ := KP.exists_singleton kpN h
+    obtainₛ p, ps := ⟪{h}⟫
     obtain_dep ⟨j,jt⟩ := J.total t p
     have pay : Rt_payload_d o b p := ⟨h,pair,ps⟩
     have singleton : M.IsSingletonOf (e p) (e h) := by

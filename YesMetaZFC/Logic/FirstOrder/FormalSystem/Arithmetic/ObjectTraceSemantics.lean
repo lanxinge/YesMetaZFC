@@ -13,7 +13,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem condition_satisfies (step : FormulaTemplate.Binary)
+theoremₛ condition_satisfies (step : FormulaTemplate.Binary)
     {bound free : SetContext} (env : Env 𝒩 bound free) (carrier root : SetTerm bound free) :
     (condition step carrier root).satisfies env ↔
       ∃ trace, mem 𝒩 trace (𝒩.funcInterp .powerSet (.cons (carrier.eval env) .nil)) ∧

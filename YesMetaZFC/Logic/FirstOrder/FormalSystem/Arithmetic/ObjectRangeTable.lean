@@ -13,7 +13,7 @@ noncomputable def range (start : Nat) : Nat → List Nat
   | 0 => []
   | n + 1 => start :: range (start + 1) n
 
-theorem range_ofFn (start n : Nat) : range start n = List.ofFn (fun i : Fin n => i.val + start) := by
+theoremₛ range_ofFn (start n : Nat) : range start n = List.ofFn (fun i : Fin n => i.val + start) := by
   induction n generalizing start with
   | zero => rfl
   | succ n ih => simp [range, List.ofFn_succ, ih, Nat.add_comm, Nat.add_left_comm]
@@ -25,15 +25,15 @@ noncomputable def prepend {n : Nat} (heads : List Nat) (tail : Expr n) : Expr n 
 noncomputable def prefixValue (heads : List Nat) (tail : Nat) : Nat :=
   heads.foldr (fun head rest => ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value head rest) + 1) tail
 
-@[simp] theorem prefix_eval {n : Nat} (heads : List Nat) (tail : Expr n) (env : Fin n → Nat) :
+@[simp] theoremₛ prefix_eval {n} (heads : List Nat) (tail : Expr n) (env : Fin n → Nat) :
     (prepend heads tail).eval env = prefixValue heads (tail.eval env) := by
   induction heads <;> simp_all [prepend, prefixValue, cons, Expr.eval]
 
-theorem prefix_listValue (heads tail : List Nat) :
+theoremₛ prefix_listValue (heads tail : List Nat) :
     prefixValue heads (listValue tail) = listValue (heads ++ tail) := by
   induction heads <;> simp_all [prefixValue, listValue]
 
-theorem prefix_injective (heads : List Nat) : Function.Injective (prefixValue heads) := by
+theoremₛ prefix_injective (heads) : Function.Injective (prefixValue heads) := by
   intro a b h
   induction heads with
   | nil => exact h
@@ -42,7 +42,7 @@ theorem prefix_injective (heads : List Nat) : Function.Injective (prefixValue he
     exact (ProofCode.godel_pair_value_eq_iff.mp
       (ProofCode.godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)).2).2
 
-@[simp] theorem prefix_variables {n : Nat} (heads : List Nat) (tail : Expr n) :
+@[simp] theoremₛ prefix_variables {n} (heads tail) :
     (prepend heads tail).variables = tail.variables := by
   induction heads <;> simp_all [prepend, cons, Expr.variables]
 
@@ -67,7 +67,7 @@ noncomputable def Entry.rule (entry : Entry) : Rule where
 
 noncomputable def rules (program : List Entry) : List Rule := base :: step :: program.map Entry.rule
 
-theorem heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules program) : rule.head.tag?.isSome := by
+theoremₛ heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules program) : rule.head.tag?.isSome := by
   rcases List.mem_cons.mp h with rfl | h
   · rfl
   rcases List.mem_cons.mp h with rfl | h
@@ -75,7 +75,7 @@ theorem heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules pr
   obtain ⟨entry, _, rfl⟩ := List.mem_map.mp h
   rfl
 
-@[simp] theorem rulesFor_range (program : List Entry) : rulesFor (rules program) 0 = [base, step] := by
+@[simp] theoremₛ rulesFor_range (program) : rulesFor (rules program) 0 = [base, step] := by
   change base :: step :: (program.map Entry.rule).filter
     (fun rule => rule.head.tag? == some 0) = [base, step]
   suffices h : (program.map Entry.rule).filter (fun rule => rule.head.tag? == some 0) = [] by
@@ -84,13 +84,13 @@ theorem heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules pr
   | nil => rfl
   | cons entry rest ih => exact ih
 
-@[simp] theorem rulesFor_table (program : List Entry) : rulesFor (rules program) 1 = program.map Entry.rule := by
+@[simp] theoremₛ rulesFor_table (program) : rulesFor (rules program) 1 = program.map Entry.rule := by
   change (program.map Entry.rule).filter (fun rule => rule.head.tag? == some 1) = program.map Entry.rule
   induction program with
   | nil => rfl
   | cons entry rest ih => exact congrArg (entry.rule :: ·) ih
 
-theorem range_accept (program : List Entry) (start n : Nat) :
+theoremₛ range_accept (program start n) :
     Acceptance (rules program) (nodeValue 0 [start, n, listValue (range start n)]) := by
   induction n generalizing start with
   | zero =>
@@ -107,7 +107,7 @@ theorem range_accept (program : List Entry) (start n : Nat) :
         subst p
         exact ih (start + 1))
 
-theorem range_reject (program : List Entry) (start n output : Nat)
+theoremₛ range_reject (program) (start n output : Nat)
     (hBad : listValue (range start n) ≠ output) :
     Rejection (rules program) (nodeValue 0 [start, n, output]) := by
   induction n using Nat.strongRecOn generalizing start output with
@@ -133,7 +133,7 @@ theorem range_reject (program : List Entry) (start n output : Nat)
       apply hBad
       rw [h.1, h.2.1, range, listValue, hGood, h.2.2]
 
-theorem table_accept (program : List Entry) (entry : Entry) (hEntry : entry ∈ program) (n : Nat) :
+theoremₛ table_accept (program) (entry : Entry) (hEntry : entry ∈ program) (n) :
     Acceptance (rules program) (nodeValue 1 [entry.tag, n, listValue (entry.heads ++ range entry.start n)]) := by
   have h := Acceptance.of_rule (rules := rules program) entry.rule
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)))
@@ -153,7 +153,7 @@ theorem table_accept (program : List Entry) (entry : Entry) (hEntry : entry ∈ 
   simpa [Entry.rule, Expr.eval, prefix_listValue] using h
 
 /-- 未知标签、错误表码和非列表数码均由同一接口排除。 -/
-theorem table_reject (program : List Entry) (tag n output : Nat)
+theoremₛ table_reject (program) (tag n output : Nat)
     (hBad : ∀ entry, entry ∈ program → entry.tag = tag →
       listValue (entry.heads ++ range entry.start n) ≠ output) :
     Rejection (rules program) (nodeValue 1 [tag, n, output]) := by
@@ -176,7 +176,7 @@ theorem table_reject (program : List Entry) (tag n output : Nat)
 noncomputable def condition (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules program) (IntrinsicQuotation.node 1 [tag, n, output])
 
-theorem condition_delta0 (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) :
+theoremₛ condition_delta0 (program) {bound free} (tag n output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition program tag n output) := ObjectHorn.condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectRangeTable

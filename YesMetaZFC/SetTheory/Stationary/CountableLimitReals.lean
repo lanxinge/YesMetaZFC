@@ -16,11 +16,11 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "J" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
 /-- 原始极限的整个 Baire 空间成为扩张中的实际集合。其成员恰是传递秩段中的真实自然数函数。 -/
-theorem cr_rank_reals_l (hE : E.Models ZF)
+theoremₛ cr_rank_reals_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ b y, E.mem y (e b) ↔ ∃ x, M.mem x b ∧ e x = y)
     (above : M.mem ω m) (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    {q j f D : E.Domain} {b : (N).Domain}
+    {q j f D} {b}
     (ib : Cr_image_d hZFC h W b)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (nd : Nonempty {x // E.mem x D}) (model : (rt_model_l D nd).Models ZFC) :
@@ -28,7 +28,7 @@ theorem cr_rank_reals_l (hE : E.Models ZF)
       Cr_rank_copy_d hZFC h e q j f w (e ω) ∧ Cr_rank_copy_d hZFC h e q j f r A ∧
       (∀ x, E.mem x A ↔ E.mem x D ∧ Fn0_d (e ω) (e ω) x) ∧
       ∀ x, E.mem x A ↔ ∃ p, (N).mem p r ∧ Cr_rank_copy_d hZFC h e q j f p x := by
-  obtain_dep ⟨B,space⟩ := ZF.exists_functionSpace Z I ω ω
+  obtainₛ B, space := ⟪ω ⟶ ω⟫ using I
   have hw := ZF.v_ordinal_mem_l I Z h.rank above
   have hB := ZF.v_function_space_mem_l I Z h.rank regular.isLimitOrdinal hw (fun _ hx => hx) space
   obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω

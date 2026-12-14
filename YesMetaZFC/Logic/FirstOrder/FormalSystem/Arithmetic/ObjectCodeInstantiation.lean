@@ -16,7 +16,7 @@ noncomputable def prepend (first : α) (rest : Nat → α) : Nat → α
   | 0 => first
   | index + 1 => rest index
 
-theorem prepend_eta (values : Nat → α) : prepend (values 0) (fun i => values (i + 1)) = values := by
+theoremₛ prepend_eta (values : Nat → α) : prepend (values 0) (fun i => values (i + 1)) = values := by
   funext i; cases i <;> rfl
 
 mutual
@@ -46,7 +46,7 @@ inductive FieldsRel {β : Type v} (R : α → β → Prop) : List α → List β
       FieldsRel R (left :: lefts) (right :: rights)
 
 /-- 变量的 AST 形状决定任意自由槽位赋值下的码值。 -/
-theorem variable_of_encode (node : Nat → List α → α) (values : Nat → α)
+theoremₛ variable_of_encode (node : Nat → List α → α) (values)
     {bound free : SetContext} {sort : SetSort} (isFree : Bool) (index : Nat) :
     (input : Term signature bound free sort) →
     SyntaxEncode.term input = .node (if isFree then 1 else 0) [leaf index] →
@@ -70,7 +70,7 @@ theorem variable_of_encode (node : Nat → List α → α) (values : Nat → α)
 
 mutual
 /-- 节点代数间的关系逐层传递到项和参数列。 -/
-theorem term_rel {β : Type v} (leftNode : Nat → List α → α) (rightNode : Nat → List β → β)
+theoremₛ term_rel {β : Type v} (leftNode : Nat → List α → α) (rightNode : Nat → List β → β)
     (leftValues : Nat → α) (rightValues : Nat → β) (R : α → β → Prop)
     (hNode : ∀ tag left right, FieldsRel R left right → R (leftNode tag left) (rightNode tag right))
     {bound free : SetContext} (hValues : ∀ i, i < free.length → R (leftValues i) (rightValues i)) {sort : SetSort} :
@@ -80,10 +80,8 @@ theorem term_rel {β : Type v} (leftNode : Nat → List α → α) (rightNode : 
   | .app symbol args => hNode 2 _ _ (.cons (hNode symbol.ctorIdx [] [] .nil)
       (arguments_rel leftNode rightNode leftValues rightValues R hNode hValues args))
 
-theorem arguments_rel {β : Type v} (leftNode : Nat → List α → α) (rightNode : Nat → List β → β)
-    (leftValues : Nat → α) (rightValues : Nat → β) (R : α → β → Prop)
-    (hNode : ∀ tag left right, FieldsRel R left right → R (leftNode tag left) (rightNode tag right))
-    {bound free sorts : SetContext} (hValues : ∀ i, i < free.length → R (leftValues i) (rightValues i)) :
+theoremₛ arguments_rel {β : Type v} (leftNode rightNode leftValues rightValues R hNode)
+    {bound free sorts : SetContext} (hValues) :
     (input : Arguments signature bound free sorts) →
       FieldsRel R (arguments leftNode leftValues input) (arguments rightNode rightValues input)
   | .nil => .nil
@@ -106,10 +104,8 @@ noncomputable def formula (node : Nat → List α → α) (values : Nat → α)
   | .existsE _ body => node 10 [formula node values body]
 
 /-- 完整公式也保持节点代数关系；可用于求值和受自然数界约束的模型传输。 -/
-theorem formula_rel {β : Type v} (leftNode : Nat → List α → α) (rightNode : Nat → List β → β)
-    (leftValues : Nat → α) (rightValues : Nat → β) (R : α → β → Prop)
-    (hNode : ∀ tag left right, FieldsRel R left right → R (leftNode tag left) (rightNode tag right))
-    {bound free : SetContext} (hValues : ∀ i, i < free.length → R (leftValues i) (rightValues i)) (input : SetFormula bound free) :
+theoremₛ formula_rel .. (leftNode rightNode leftValues rightValues R hNode)
+    {bound free} (hValues) (input : SetFormula bound free) :
     R (formula leftNode leftValues input) (formula rightNode rightValues input) := by
   induction input with
   | falsum =>
@@ -138,7 +134,7 @@ theorem formula_rel {β : Type v} (leftNode : Nat → List α → α) (rightNode
   | existsE sort body ih =>
     exact hNode 10 _ _ (.cons (ih hValues) .nil)
 
-theorem FieldsRel.left_property {β : Type v} {P : α → Prop} {left : List α} {right : List β}
+theoremₛ FieldsRel.left_property {β : Type v} {P : α → Prop} {left : List α} {right : List β}
     (h : FieldsRel (fun value _ => P value) left right) : ∀ value ∈ left, P value := by
   induction h with
   | nil => intro value hv; cases hv
@@ -148,56 +144,52 @@ theorem FieldsRel.left_property {β : Type v} {P : α → Prop} {left : List α}
     | head => exact h
     | tail _ hv => exact ih value hv
 
-theorem FieldsRel.eq {left right : List α} (h : FieldsRel Eq left right) : left = right := by
+theoremₛ FieldsRel.eq {left right : List α} (h : FieldsRel Eq left right) : left = right := by
   induction h with
   | nil => rfl
   | cons h _ ih => rw [h, ih]
 
 /-- 未使用的自由变量槽位不影响固定公式的码值。 -/
-theorem formula_values_congr (node : Nat → List α → α) (values other : Nat → α)
-    {bound free : SetContext} (input : SetFormula bound free)
+theoremₛ formula_values_congr (node) (values other : Nat → α)
+    .. (input)
     (h : ∀ i, i < free.length → values i = other i) :
     formula node values input = formula node other input :=
   formula_rel node node values other Eq (fun tag _ _ h => congrArg (node tag) h.eq) h input
 
 /-- 单模型性质是关系保持的特例，复用同一 AST 遍历。 -/
-theorem term_property (node : Nat → List α → α) (values : Nat → α) (P : α → Prop)
+theoremₛ term_property (node values) (P : α → Prop)
     (hNode : ∀ tag fields, (∀ value ∈ fields, P value) → P (node tag fields))
     (hValues : ∀ index, P (values index)) {bound free : SetContext} {sort : SetSort}
     (input : Term signature bound free sort) : P (term node values input) :=
   term_rel node node values values (fun value _ => P value)
     (fun tag _ _ h => hNode tag _ h.left_property) (fun i _ => hValues i) input
 
-theorem arguments_property (node : Nat → List α → α) (values : Nat → α) (P : α → Prop)
-    (hNode : ∀ tag fields, (∀ value ∈ fields, P value) → P (node tag fields))
-    (hValues : ∀ index, P (values index)) {bound free sorts : SetContext}
+theoremₛ arguments_property (node values P hNode hValues) {bound free sorts : SetContext}
     (input : Arguments signature bound free sorts) : ∀ value ∈ arguments node values input, P value :=
   (arguments_rel node node values values (fun value _ => P value)
     (fun tag _ _ h => hNode tag _ h.left_property) (fun i _ => hValues i) input).left_property
 
-theorem formula_property (node : Nat → List α → α) (values : Nat → α) (P : α → Prop)
-    (hNode : ∀ tag fields, (∀ value ∈ fields, P value) → P (node tag fields))
-    (hValues : ∀ index, P (values index)) {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ formula_property (node values P hNode hValues) {bound free} (input) :
     P (formula node values input) :=
   formula_rel node node values values (fun value _ => P value)
     (fun tag _ _ h => hNode tag _ h.left_property) (fun i _ => hValues i) input
 
 mutual
-theorem term_original (node : Nat → List α → α) {bound free : SetContext} {sort : SetSort}
+theoremₛ term_original (node) {bound free : SetContext} {sort : SetSort}
     : (input : Term signature bound free sort) →
     term node (fun index => node 1 [node index []]) input = tree node (SyntaxEncode.term input)
   | .bvar _ => rfl
   | .fvar _ => rfl
   | .app symbol args => congrArg (fun fields => node 2 (node symbol.ctorIdx [] :: fields)) (arguments_original node args)
-theorem arguments_original (node : Nat → List α → α) {bound free sorts : SetContext}
-    (input : Arguments signature bound free sorts) :
+theoremₛ arguments_original (node) {bound free sorts}
+    (input) :
     arguments node (fun index => node 1 [node index []]) input = forest node (SyntaxEncode.argumentsList input) := by
   cases input with
   | nil => rfl
   | cons head tail => simp only [arguments, SyntaxEncode.argumentsList, forest, term_original node head, arguments_original node tail]
 end
 
-theorem formula_original (node : Nat → List α → α) {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ formula_original (node) {bound free} (input) :
     formula node (fun index => node 1 [node index []]) input = tree node (SyntaxEncode.formula input) := by
   induction input with
   | falsum => rfl

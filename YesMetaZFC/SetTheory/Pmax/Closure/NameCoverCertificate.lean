@@ -26,7 +26,7 @@ set_predicate Cl_name_cover0_d / cl_name_cover0_m (ω z D c κ J a B V U X b) in
       ∃ Y e, rd_entry0_sat_l(X,Y,v[14] ) ∧ rd_entry0_sat_l(b,e,v[14] ) ∧
         Y ⊆ B ∧ Cl_name_marker_bits0_d(ω,v[10] ,v[12] ,Y,e,V,U))⟫
 
-theorem cl_name_cover0_iff_l {ω z D c κ J a B V U X b : M.Domain} :
+theoremₛ cl_name_cover0_iff_l {ω z D c κ J a B V U X b} :
     Cl_name_cover0_d ω z D c κ J a B V U X b ↔
       M.mem X D ∧ M.mem b D ∧ M.MemberSubset b κ ∧
       (∀ r, M.mem r X → M.mem r B ∧ Kh_counted_in_d D ω r ∧ Cl_saved_archive_d D ω z κ a J r) ∧
@@ -48,7 +48,7 @@ set_predicate Cl_name_pick0_d / cl_name_pick0_m (ω z B V U p) in M using K, K.1
   ⟪∃ D c S κ J a X b, rt_tuple_sat_l(consₛ(D,consₛ(J,constₛ(1,a))),p) ∧ Co_member0_d(c,D,S) ∧
     Cl_upper_height_d(D,ω,κ) ∧ Cl_name_cover0_d(ω,z,D,c,κ,J,a,B,V,U,X,b)⟫
 
-theorem cl_name_pick0_iff_l (Z : M.Models ZF) {ω Ω z B V U p : M.Domain}
+theoremₛ cl_name_pick0_iff_l (Z : M.Models ZF) {ω Ω z B V U p}
     (P : Co_pmax_condition_d Z ω Ω z p) :
     Cl_name_pick0_d ω z B V U p ↔
       ∃ X b, Cl_name_cover0_d ω z P.D P.c P.k.val P.J.val P.a.val B V U X b := by

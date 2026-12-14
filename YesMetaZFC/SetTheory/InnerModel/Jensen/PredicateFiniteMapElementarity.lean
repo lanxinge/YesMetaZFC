@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 传递界上的全部原公式可以用同一张图比较。 -/
-theorem Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V : M.Domain}
+theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
     (h : Ra_fin_map_d k X A Y B j) (cl : Rd_closed_d X) (tx : M.TransitiveSet X)
     (uv : Rd_entry_d U V j) (tu : M.TransitiveSet U)
     (a : {x // M.mem x U}) (b : {x // M.mem x V}) (ab : Rd_entry_d a.val b.val j)
@@ -61,7 +61,7 @@ theorem Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V : M.Domain}
     exact ⟨⟨s,(h.member st uv).mpr tV⟩,⟨t,tV⟩,st,ht⟩
 
 /-- 相对 Jensen 层上的有限检查等价于带谓词的有界初等性。 -/
-theorem Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j : M.Domain}
+theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j}
     (h : Ra_fin_map_d (ZF.modelsKP Z) X A Y B j) (lx : Ra_level_d A X) (ty : M.TransitiveSet Y)
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S) :
     Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1 := by

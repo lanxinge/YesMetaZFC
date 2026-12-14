@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sfm_total_l (hZF : M.Models ZF) {ω n F r i j s} (hω : M.IsOmega ω)
+theoremₛ sfm_total_l (hZF : M.Models ZF) {ω n F r i j s} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hj : M.mem j ω)
     (hs : M.mem s ω) (hsi : s ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
@@ -40,9 +40,7 @@ theorem sfm_total_l (hZF : M.Models ZF) {ω n F r i j s} (hω : M.IsOmega ω)
     exact (read x g hxX hu).mp (hh x g hxX hu) hx
   · exact fun hh x g hx hu => (read x g hx hu).mpr (hh x)
 
-theorem sfm_collect_l (hZF : M.Models ZF) {ω n F r i j s t b} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hj : M.mem j ω)
-    (hs : M.mem s ω) (ht : M.mem t ω) (hsi : s ≠ i) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t)
+theoremₛ sfm_collect_l (hZF) {ω n F r i j s t b} (hω hF hr hi hj hs) (ht : M.mem t ω) (hsi) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t)
     (hb : Sbound_d I F b) (htb : ¬ M.mem t b) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
       (Ssat_d I X R E G m k f ↔ ∃ C, M.mem C X ∧ Scollect_d I X R E F n r i j f D C) := by

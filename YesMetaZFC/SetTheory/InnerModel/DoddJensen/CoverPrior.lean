@@ -22,24 +22,24 @@ local_alias "D" => dj_core_model_l Z ω
 variable (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ) (h : Dj_failure_d k ω μ τ X)
 include h
 
-theorem large_l : ¬ M.CardinalLessOrEqual I τ μ :=
+theoremₛ large_l : ¬ M.CardinalLessOrEqual I τ μ :=
   fun small => h.bad ⟨τ, dj_core_ordinal_l Z τ h.ordinal, h.sub, small⟩
 
 include inf in
-theorem above_l : M.mem μ τ := by
+theoremₛ above_l : M.mem μ τ := by
   rcases KP.ordinal_trichotomy_l k inf.1.1 h.ordinal with eq | lt | gt
   · exact (h.large_l Z (ZF.exists_inclusionInjection Z I (by rw [eq]; exact fun _ p => p))).elim
   · exact lt
   · exact (h.large_l Z (ZF.exists_inclusionInjection Z I (inf.1.1.transitive τ gt))).elim
 
 include hw inf in
-theorem limit_l : M.IsLimitOrdinal τ := by
+theoremₛ limit_l : M.IsLimitOrdinal τ := by
   let W := dj_core_zf_l Z hw
   let l := ZF.modelsKP W
   let J := kp_pair_l l
   let t : D.Domain := ⟨τ, dj_core_ordinal_l Z τ h.ordinal⟩
   have inner := dj_core_inner_l Z ω
-  obtain_dep ⟨w, wo⟩ := ZF.exists_omega W
+  obtainₛ w, wo := ⟪ωₛ[D]⟫
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k Subtype.val inner.inj inner.full wo hw
   have mt := h.above_l Z inf
   have wt : M.mem ω τ :=
@@ -50,11 +50,11 @@ theorem limit_l : M.IsLimitOrdinal τ := by
     (show D.IsInfiniteCardinal J w t from ⟨h.cardinal_l Z hw inf.1.1, ZF.exists_inclusionInjection W J sub⟩)
   exact (KP.kp_limit_image_l l k Subtype.val inner.inj inner.full (a := t)).mp lim
 
-theorem unbounded_l : ∀ a, M.mem a τ → ¬ M.MemberSubset X a :=
+theoremₛ unbounded_l : ∀ a, M.mem a τ → ¬ M.MemberSubset X a :=
   fun a at' xa => h.bad (h.prior a at' X xa h.size)
 
 include hw inf in
-theorem cofinal_l : M.IsCofinalSubset X τ := by
+theoremₛ cofinal_l : M.IsCofinalSubset X τ := by
   have lim := h.limit_l Z hw inf
   rcases Structure.bounded_or_cofinalSubset Z lim h.sub with b | c
   · obtain_dep ⟨a, at', low⟩ := b.exists_bound
@@ -77,7 +77,7 @@ local_alias "J" => kp_pair_l l
 include hw h
 
 include inf in
-theorem successor_below_l (hd : M.IsHartogsNumber I δ μ) : M.mem δ τ := by
+theoremₛ successor_below_l (hd : M.IsHartogsNumber I δ μ) : M.mem δ τ := by
   rcases KP.ordinal_trichotomy_l k hd.1 h.ordinal with eq | lt | gt
   · have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
     have cf : M.IsCofinality I τ τ := eq ▸ (ZFC.hartogs_regular_l I C hw inf hd)
@@ -89,8 +89,8 @@ theorem successor_below_l (hd : M.IsHartogsNumber I δ μ) : M.mem δ τ := by
   · exact (h.large_l Z ((hd.2 τ h.ordinal).mp gt)).elim
 
 /-- 先在 K 内给覆盖集取基数代表，再把双射送到背景中作严格大小比较。 -/
-theorem bounded_l {γ : D.Domain} (gt : M.mem γ.val τ) (reg : D.IsRegularCardinal J γ)
-    (big : ¬ M.CardinalLessOrEqual I γ.val μ) {Y : M.Domain}
+theoremₛ bounded_l {γ} (gt : M.mem γ.val τ) (reg : D.IsRegularCardinal J γ)
+    (big : ¬ M.CardinalLessOrEqual I γ.val μ) {Y}
     (yg : M.MemberSubset Y γ.val) (small : M.CardinalLessOrEqual I Y μ) :
     M.IsBoundedSubsetOfOrdinal Y γ.val := by
   obtain_dep ⟨T, ht, yt, tg, f, fm⟩ := (h.prior γ.val gt Y yg small).shrink_l Z hw γ.property yg
@@ -104,7 +104,7 @@ theorem bounded_l {γ : D.Domain} (gt : M.mem γ.val τ) (reg : D.IsRegularCardi
     rcases KP.ordinal_trichotomy_l l ca.1 reg.isCardinal.1 with eq | lt | ge
     · exact (big (eq ▸ (show M.CardinalLessOrEqual I a.val μ from ⟨_, am⟩))).elim
     · exact lt
-    · obtain_dep ⟨_, gi⟩ := ZF.exists_inclusionInjection Z I
+    · obtainₛ _, gi := ⟪γ.val ↪ a.val⟫ using I via
         (KP.kp_sub_image_l (M := D) (N := M) Subtype.val inner.full (ca.1.transitive γ ge))
       exact (big (ZF.exists_compositionInjection Z I gi am)).elim
   have bound := reg.bounded_of_cardinality_mem W J sub ⟨ca, g, ga⟩ ag

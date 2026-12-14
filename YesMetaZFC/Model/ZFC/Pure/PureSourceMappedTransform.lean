@@ -17,7 +17,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
 mutual
-theorem term_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ term_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {sourceValues values : Nat → 𝒩.Carrier .set}
     (hSource : ∀ i, mem 𝒩 (sourceValues i) (w 𝒩)) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     {sb sf tb tf : SetContext} (mode depth : Nat) {parameter : 𝒩.Carrier .set}
@@ -38,16 +38,11 @@ theorem term_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (arguments_natural h𝒩 hSource (args.substituteMapped bs fs)) (arguments_natural h𝒩 hValues args)
       (arguments_mapped_transform h𝒩 hSource hValues mode depth hParameter hSmall bs fs hb hf args)
 
-theorem arguments_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ arguments_mapped_transform (h𝒩)
     {sourceValues values : Nat → 𝒩.Carrier .set}
-    (hSource : ∀ i, mem 𝒩 (sourceValues i) (w 𝒩)) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {sb sf tb tf : SetContext} (mode depth : Nat) {parameter : 𝒩.Carrier .set}
-    (hParameter : mem 𝒩 parameter (w 𝒩)) (hSmall : mem 𝒩 (numeral 𝒩 mode) (numeral 𝒩 4))
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), Graph 1 (numeral 𝒩 mode) (numeral 𝒩 depth) parameter
-      (term 𝒩 sourceValues (bs entry)) (node 𝒩 0 [node 𝒩 entry.index []]))
-    (hf : ∀ {sort} (entry : Variable sf sort), Graph 1 (numeral 𝒩 mode) (numeral 𝒩 depth) parameter
-      (term 𝒩 sourceValues (fs entry)) (values entry.index))
+    (hSource hValues)
+    {sb sf tb tf : SetContext} (mode depth) {parameter : 𝒩.Carrier .set}
+    (hParameter hSmall bs fs hb hf)
     {sorts : SetContext} : (input : Arguments signature sb sf sorts) →
       Graph 2 (numeral 𝒩 mode) (numeral 𝒩 depth) parameter
         (fieldsCode 𝒩 (arguments 𝒩 sourceValues (input.substituteMapped bs fs)))
@@ -62,17 +57,16 @@ theorem arguments_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_the
       (arguments_mapped_transform h𝒩 hSource hValues mode depth hParameter hSmall bs fs hb hf tail)
 end
 
-theorem formula_mapped_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {sourceValues values : Nat → 𝒩.Carrier .set}
-    (hSource : ∀ i, mem 𝒩 (sourceValues i) (w 𝒩)) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {sb sf tb tf : SetContext} (mode offset : Nat) {parameter : 𝒩.Carrier .set}
-    (hParameter : mem 𝒩 parameter (w 𝒩)) (hSmall : mem 𝒩 (numeral 𝒩 mode) (numeral 𝒩 4))
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
+theoremₛ formula_mapped_transform (h𝒩)
+    ..
+    (hSource hValues)
+    {sb sf tb tf} (mode offset : Nat) {parameter}
+    (hParameter hSmall bs fs)
     (hb : ∀ depth {sort} (entry : Variable (extend sb depth) sort), Graph 1 (numeral 𝒩 mode) (numeral 𝒩 (offset + depth)) parameter
       (term 𝒩 sourceValues (boundLift bs depth entry)) (node 𝒩 0 [node 𝒩 entry.index []]))
     (hf : ∀ depth {sort} (entry : Variable sf sort), Graph 1 (numeral 𝒩 mode) (numeral 𝒩 (offset + depth)) parameter
       (term 𝒩 sourceValues (freeLift fs depth entry)) (values entry.index))
-    (depth : Nat) (input : SetFormula (extend sb depth) sf) :
+    (depth) (input : SetFormula (extend sb depth) sf) :
     Graph 3 (numeral 𝒩 mode) (numeral 𝒩 (offset + depth)) parameter
       (formula 𝒩 sourceValues (input.substituteMapped (boundLift bs depth) (freeLift fs depth)))
       (formula 𝒩 values input) := by

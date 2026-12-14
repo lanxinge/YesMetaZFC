@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
 import YesMetaZFC.SetTheory.CountableClub
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # properness 的内部 club 主条件刻画
 

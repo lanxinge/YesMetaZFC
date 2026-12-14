@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 不同内部元数的全部任务由同一个实际测度一集合同时齐化。 -/
-theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain}
+theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (normal : Nm_normal_d κ U) (complete : Ed_complete_d κ κ U)
     (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω κ S) (hP : M.IsPowerSetOf P S)
@@ -23,47 +23,36 @@ theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain
       Mh_hom_d (kp_pair_l (ZF.modelsKP hZF)) n H R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
-  let φ : BinarySchema 3 := {
-    code := closedₛ .existsE (.existsE (.existsE
-      (.conj (rd_entry0_m (.bound 4) (.bound 2) (.bound 6))
-        (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 7))
-          (.conj (rd_entry0_m (.bound 4) .newest (.bound 5))
-            (rd_entry0_m .newest (.bound 3) (.bound 1))))))) }
-  let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases A (fun _ => Q)), fun _ => U⟩
-  have sat i H : φ.denote ρ i H ↔ ∃ n C R,
-      Rd_entry_d i n A ∧ Rd_entry_d n C Q ∧ Rd_entry_d i R F ∧ Rd_entry_d R H C := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
-    rfl
   have aSingle := (fn0_function_l (ZF.modelsKP hZF) arity).1.2
   have fSingle := (fn0_function_l (ZF.modelsKP hZF) colors).1.2
   have qSingle := (fn0_function_l (ZF.modelsKP hZF) hQ).1.2
-  obtain_dep ⟨L, hL, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := J) (target := U) (by
-      intro i hi
-      obtain_dep ⟨n, hn, hin⟩ := arity.2.1 i hi
-      obtain_dep ⟨C, _, hnC⟩ := hQ.2.1 n hn
-      obtain_dep ⟨R, hR, hiR⟩ := colors.2.1 i hi
-      obtain_dep ⟨H, _, hRH⟩ := (tables n C hnC).1.2.1 R hR
-      exact ⟨H, (sat i H).mpr ⟨n, C, R, hin, hnC, hiR, hRH⟩⟩)
-    (by
-      intro i _ H K hh hk
-      obtain_dep ⟨n, C, R, hin, hnC, hiR, hRH⟩ := (sat i H).mp hh
-      obtain_dep ⟨m, D, T, him, hmD, hiT, hTK⟩ := (sat i K).mp hk
-      have eq := aSingle i n m hin him
-      subst m
-      have eq := qSingle n C D hnC hmD
-      subst D
-      have eq := fSingle i R T hiR hiT
-      subst T
-      exact (fn0_function_l (ZF.modelsKP hZF) (tables n C hnC).1).1.2 R H K hRH hTK)
-    (by
-      intro i H _ hh
-      obtain_dep ⟨n, C, R, _, hnC, _, hRH⟩ := (sat i H).mp hh
-      exact ((tables n C hnC).1.bound_l hRH).2)
+  obtainₛ L, hL, read := ⟪i ∈ J ↦ H ∈ U |
+    ∃ n C R, Rd_entry_d(i, n, A) ∧ Rd_entry_d(n, C, Q) ∧ Rd_entry_d(i, R, F) ∧ Rd_entry_d(R, H, C)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨n, hn, hin⟩ := arity.2.1 i hi
+    obtain_dep ⟨C, _, hnC⟩ := hQ.2.1 n hn
+    obtain_dep ⟨R, hR, hiR⟩ := colors.2.1 i hi
+    obtain_dep ⟨H, _, hRH⟩ := (tables n C hnC).1.2.1 R hR
+    exact ⟨H, ⟨n, C, R, hin, hnC, hiR, hRH⟩⟩
+  case unique =>
+    intro i _ H K hh hk
+    obtain_dep ⟨n, C, R, hin, hnC, hiR, hRH⟩ := hh
+    obtain_dep ⟨m, D, T, him, hmD, hiT, hTK⟩ := hk
+    have eq := aSingle i n m hin him
+    subst m
+    have eq := qSingle n C D hnC hmD
+    subst D
+    have eq := fSingle i R T hiR hiT
+    subst T
+    exact (fn0_function_l (ZF.modelsKP hZF) (tables n C hnC).1).1.2 R H K hRH hTK
+  case bound =>
+    intro i H _ hh
+    obtain_dep ⟨n, C, R, _, hnC, _, hRH⟩ := hh
+    exact ((tables n C hnC).1.bound_l hRH).2
   have selected i n R H (hin : Rd_entry_d i n A) (hiR : Rd_entry_d i R F)
       (hiH : Rd_entry_d i H L) : Mh_hom_d I n H R := by
-    obtain_dep ⟨m, C, T, him, hmC, hiT, hTH⟩ := (sat i H).mp ((read i H).mp hiH).2
+    obtain_dep ⟨m, C, T, him, hmC, hiT, hTH⟩ := ((read i H).mp hiH).2
     have eq := aSingle i m n him hin
     subst m
     have eq := fSingle i T R hiT hiR

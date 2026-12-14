@@ -12,7 +12,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_hull_collapse_l (Z : M.Models ZFC) {ω κ U A T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_hull_collapse_l (Z : M.Models ZFC) {ω κ U A T} (hw : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω κ)
     (hu : M.TransitiveSet U) (hn : ∃ x, M.mem x U) (hc : Ra_closed_d A U)
     (ha : M.MemberSubset A U) (ht : M.MemberSubset T U)
@@ -31,11 +31,9 @@ theorem ra_hull_collapse_l (Z : M.Models ZFC) {ω κ U A T : M.Domain} (hw : M.I
   exact ⟨X, B, D, F, j, seed, sub.subset, ZF.exists_compositionInjection z I hj.1 hg,
     hb, by balance [spred_rud_closed_l] , hf, he, inv, pred⟩
 
-theorem jp_hull_collapse_l (Z : M.Models ZFC) {ω κ a U T : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω κ)
+theoremₛ jp_hull_collapse_l (Z) {ω κ a U T : M.Domain} (hw hκ)
     {n} {φ : UnarySchema n} {ρ : Env M n} (oa : M.IsOrdinal a) (hv : Jp_value_d φ ρ a U)
-    (hn : ∃ x, M.mem x U) (ht : M.MemberSubset T U)
-    (hs : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) T κ) :
+    (hn ht hs) :
     let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))
     ∃ A X B D F j, (∀ x, M.mem x A ↔ M.mem x U ∧ φ.denote ρ x) ∧
       M.MemberSubset T X ∧ M.MemberSubset X U ∧ M.CardinalLessOrEqual I B κ ∧

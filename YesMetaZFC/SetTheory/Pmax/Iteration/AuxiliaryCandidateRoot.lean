@@ -23,7 +23,7 @@ noncomputable def Il_section_theory_d (Z₀ : M.Models ZF) (ω : M.Domain) {d N 
       ∀ κ, M.mem κ D.val → M.IsOrdinal κ → Sc_uniform_d J ω D.val R κ
 
 /-- 用局部理论直接读取实际种子的原根。 -/
-theorem il_window_candidate_root_l {ω N d S : M.Domain}
+theoremₛ il_window_candidate_root_l {ω N d S : M.Domain}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (src : Smem_d I d N S) (trN : M.TransitiveSet N)
     (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP) (theory : Il_section_theory_d Z ω src kp)
@@ -47,8 +47,8 @@ theorem il_window_candidate_root_l {ω N d S : M.Domain}
   exact ⟨cut,kD,eq.symm ▸ th,eq.symm ▸ un _ ((image_member_l e ei full).mpr kX) ord⟩
 
 /-- 较早大行中尾史的规范种子，使用的根恰是原候选根沿大行箭头的实际像。 -/
-theorem il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (bt : M.TransitiveSet B) (nt : M.TransitiveSet N)
+theoremₛ il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
+    (wf hw) (bt : M.TransitiveSet B) (nt : M.TransitiveSet N)
     (src : Smem_d I b B R) (dst : Smem_d I d N S) (map : Smap_d I ω b d B N j)
     (old : Mh_hereditary_d Z src χ X) (trX : M.TransitiveSet X) (kX : M.mem κ X)
     (root : Smem_d I e X T) (kc : (smdl_structure_l I (R := T) root.1.2.1).Models KP)

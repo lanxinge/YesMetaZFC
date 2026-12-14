@@ -77,7 +77,7 @@ noncomputable def Formula.eliminatePersistentWitness
     (persistentImage (σ := σ) witnessSort) formula
 
 omit [DecidableEq σ.SortSymbol] in
-@[simp] theorem persistentFreeSubstitution_weakenBound
+@[simp] theoremₛ persistentFreeSubstitution_weakenBound
     {bound free : SortContext (HSignature σ)}
     (introduced witnessSort : σ.SortSymbol) :
     (VariableSubstitution.weakenBound (σ := HSignature σ) introduced
@@ -96,9 +96,9 @@ omit [DecidableEq σ.SortSymbol] in
     Term.renameMapped, VariableRenaming.id]
 
 omit [DecidableEq σ.SortSymbol] in
-@[simp] theorem persistentImage_weakenBound
-    {bound free : SortContext (HSignature σ)}
-    (introduced witnessSort : σ.SortSymbol) :
+@[simp] theoremₛ persistentImage_weakenBound
+    {bound free}
+    (introduced witnessSort) :
     Term.weakenBound (σ := HSignature σ) introduced
         (persistentImage (σ := σ) (bound := bound) (free := free)
           witnessSort) =
@@ -113,9 +113,9 @@ omit [DecidableEq σ.SortSymbol] in
   rfl
 
 /-- 规范见证消去与最外层 bound 实例化交换。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_instantiateTop
+@[simp] theoremₛ Formula.eliminatePersistentWitness_instantiateTop
     {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+    (witnessSort) (witnessIndex : Nat)
     {sort : σ.SortSymbol}
     (replacement : Term (HSignature σ) bound free sort)
     (body : Formula (HSignature σ) (sort :: bound) free) :
@@ -155,9 +155,9 @@ noncomputable def eliminateSubstitution
         (substitution entry))
 
 /-- 规范见证消去与任意类型化 free 替换交换。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_substituteFree
-    {sourceFree targetFree : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_substituteFree
+    {sourceFree targetFree}
+    (witnessSort witnessIndex)
     (substitution : VariableSubstitution (HSignature σ)
       sourceFree [] targetFree)
     (formula : OpenFormula (HSignature σ) sourceFree) :
@@ -211,10 +211,9 @@ noncomputable def eliminateSubstitution
       FreshVariable.persistent, Term.substituteMapped]
 
 /-- 规范见证消去与 free 上下文头部 weakening 交换。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_weakenFree
-    {free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (introduced : σ.SortSymbol)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_weakenFree
+    {free}
+    (witnessSort witnessIndex introduced)
     (formula : OpenFormula (HSignature σ) free) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (Formula.weakenFree (σ := HSignature σ) introduced formula) =
@@ -248,10 +247,9 @@ noncomputable def eliminateSubstitution
   congr
 
 /-- 规范见证消去与 free 顶部变量抽象为 binder 交换。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_abstractFreeTop
+@[simp] theoremₛ Formula.eliminatePersistentWitness_abstractFreeTop
     {free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (introduced : σ.SortSymbol)
+    (witnessSort witnessIndex introduced)
     (body : OpenFormula (HSignature σ) (introduced :: free)) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (Formula.abstractFreeTop (σ := HSignature σ) body) =
@@ -299,11 +297,9 @@ noncomputable def eliminateSubstitution
       rfl
 
 /-- 规范见证消去与 free 顶部全称封闭交换。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_forallFreeTop
-    {free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (introduced : σ.SortSymbol)
-    (body : OpenFormula (HSignature σ) (introduced :: free)) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_forallFreeTop
+    {free}
+    (witnessSort witnessIndex introduced body) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (Formula.forallFreeTop (σ := HSignature σ) introduced body) =
       Formula.forallFreeTop (σ := HSignature σ) introduced
@@ -316,11 +312,9 @@ noncomputable def eliminateSubstitution
   balance [Formula.eliminatePersistentWitness_abstractFreeTop]
 
 /-- 规范见证消去与 free 顶部存在封闭交换。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_existsFreeTop
-    {free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (introduced : σ.SortSymbol)
-    (body : OpenFormula (HSignature σ) (introduced :: free)) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_existsFreeTop
+    {free}
+    (witnessSort witnessIndex introduced body) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (Formula.existsFreeTop (σ := HSignature σ) introduced body) =
       Formula.existsFreeTop (σ := HSignature σ) introduced
@@ -334,23 +328,23 @@ noncomputable def eliminateSubstitution
 
 /-! ## 规范消去的构造子快路径 -/
 
-@[simp] theorem Formula.eliminatePersistentWitness_falsum
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_falsum
+    {bound free}
+    (witnessSort witnessIndex) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.falsum : Formula (HSignature σ) bound free) = .falsum :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_truth
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_truth
+    {bound free}
+    (witnessSort witnessIndex) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.truth : Formula (HSignature σ) bound free) = .truth :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_equal
+@[simp] theoremₛ Formula.eliminatePersistentWitness_equal
     {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+    (witnessSort witnessIndex)
     {sort : σ.SortSymbol}
     (left right : Term (HSignature σ) bound free sort) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
@@ -362,9 +356,9 @@ noncomputable def eliminateSubstitution
           witnessSort witnessIndex right) :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_neg
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_neg
+    {bound free}
+    (witnessSort witnessIndex)
     (body : Formula (HSignature σ) bound free) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.neg body) =
@@ -372,9 +366,9 @@ noncomputable def eliminateSubstitution
         witnessSort witnessIndex body) :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_conj
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_conj
+    {bound free}
+    (witnessSort witnessIndex)
     (left right : Formula (HSignature σ) bound free) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.conj left right) =
@@ -385,10 +379,9 @@ noncomputable def eliminateSubstitution
           witnessSort witnessIndex right) :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_disj
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (left right : Formula (HSignature σ) bound free) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_disj
+    {bound free}
+    (witnessSort witnessIndex left right) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.disj left right) =
       .disj
@@ -398,10 +391,9 @@ noncomputable def eliminateSubstitution
           witnessSort witnessIndex right) :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_imp
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (left right : Formula (HSignature σ) bound free) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_imp
+    {bound free}
+    (witnessSort witnessIndex left right) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.imp left right) =
       .imp
@@ -411,10 +403,9 @@ noncomputable def eliminateSubstitution
           witnessSort witnessIndex right) :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_iff
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (left right : Formula (HSignature σ) bound free) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_iff
+    {bound free}
+    (witnessSort witnessIndex left right) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.iff left right) =
       .iff
@@ -424,11 +415,11 @@ noncomputable def eliminateSubstitution
           witnessSort witnessIndex right) :=
   rfl
 
-@[simp] theorem Formula.eliminatePersistentWitness_forallE
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_forallE
+    ..
+    (witnessSort witnessIndex)
     (sort : σ.SortSymbol)
-    (body : Formula (HSignature σ) (sort :: bound) free) :
+    (body) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.forallE sort body) =
       .forallE sort
@@ -436,11 +427,9 @@ noncomputable def eliminateSubstitution
           witnessSort witnessIndex body) := by
   simp [Formula.eliminatePersistentWitness, Formula.eliminateWitness]
 
-@[simp] theorem Formula.eliminatePersistentWitness_existsE
-    {bound free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (sort : σ.SortSymbol)
-    (body : Formula (HSignature σ) (sort :: bound) free) :
+@[simp] theoremₛ Formula.eliminatePersistentWitness_existsE
+    ..
+    (witnessSort witnessIndex sort body) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (.existsE sort body) =
       .existsE sort
@@ -449,8 +438,8 @@ noncomputable def eliminateSubstitution
   simp [Formula.eliminatePersistentWitness, Formula.eliminateWitness]
 
 /-- 指定见证常量在持久消去下直接变成末位规范变量。 -/
-@[simp] theorem Term.eliminatePersistentWitness_witnessTerm
-    (sort : σ.SortSymbol) (index : Nat) :
+@[simp] theoremₛ Term.eliminatePersistentWitness_witnessTerm
+    (sort) (index : Nat) :
     Term.eliminatePersistentWitness (σ := σ) sort index
         (witnessTerm (σ := σ) sort index) =
       persistentImage (σ := σ) (bound := []) (free := []) sort := by
@@ -458,9 +447,9 @@ noncomputable def eliminateSubstitution
     Term.eliminateWitness]
 
 /-- 不含指定见证的空 free 公式只执行到持久上下文的规范嵌入。 -/
-theorem Formula.eliminatePersistentWitness_emptyFree_of_not_uses
-    {bound : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+theoremₛ Formula.eliminatePersistentWitness_emptyFree_of_not_uses
+    {bound}
+    (witnessSort witnessIndex)
     (formula : Formula (HSignature σ) bound [])
     (hNoWitness :
       ¬ Formula.usesWitness witnessSort witnessIndex formula) :
@@ -504,8 +493,8 @@ theorem Formula.eliminatePersistentWitness_emptyFree_of_not_uses
     (VariableRenaming.empty : VariableRenaming [] [witnessSort]) formula
 
 /-- 新见证实例消去后正好成为规范打开的量词体。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_witnessInstance
-    (sort : σ.SortSymbol) (index : Nat)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_witnessInstance
+    (sort index)
     (body : Formula (HSignature σ) [sort] [])
     (hBody : ¬ Formula.usesWitness sort index body) :
     Formula.eliminatePersistentWitness (σ := σ) sort index
@@ -555,8 +544,8 @@ theorem Formula.eliminatePersistentWitness_emptyFree_of_not_uses
       exact nomatch entry
 
 /-- 不含指定见证的闭句消去后只是进入单变量 fresh 上下文。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_sentence_of_not_uses
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+@[simp] theoremₛ Formula.eliminatePersistentWitness_sentence_of_not_uses
+    (witnessSort witnessIndex)
     (sentence : Sentence (HSignature σ))
     (hNoWitness :
       ¬ Formula.usesWitness witnessSort witnessIndex sentence) :
@@ -577,10 +566,9 @@ theorem Formula.eliminatePersistentWitness_emptyFree_of_not_uses
 /-! ## 闭句嵌入的不变性 -/
 
 omit [DecidableEq σ.SortSymbol] in
-@[simp] theorem Formula.usesWitness_fromSentence
+@[simp] theoremₛ Formula.usesWitness_fromSentence
     {free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (sentence : Sentence (HSignature σ)) :
+    (witnessSort witnessIndex sentence) :
     Formula.usesWitness witnessSort witnessIndex
         (Formula.fromSentence (free := free) sentence) ↔
       Formula.usesWitness witnessSort witnessIndex sentence := by
@@ -596,12 +584,9 @@ omit [DecidableEq σ.SortSymbol] in
       balance [Formula.usesWitness_renameMapped]
 
 /-- 不含指定见证的闭句在规范持久消去下保持原闭句嵌入。 -/
-@[simp] theorem Formula.eliminatePersistentWitness_fromSentence_of_not_uses
+@[simp] theoremₛ Formula.eliminatePersistentWitness_fromSentence_of_not_uses
     {free : SortContext (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (sentence : Sentence (HSignature σ))
-    (hNoWitness :
-      ¬ Formula.usesWitness witnessSort witnessIndex sentence) :
+    (witnessSort witnessIndex sentence hNoWitness) :
     Formula.eliminatePersistentWitness (σ := σ) witnessSort witnessIndex
         (Formula.fromSentence (free := free) sentence) =
       Formula.fromSentence
@@ -1009,7 +994,7 @@ end HilbertDerivation
 namespace Provable
 
 /-- 公共可证性沿持久变量解释搬运。 -/
-theorem eliminatePersistentWitness
+theoremₛ eliminatePersistentWitness
     {T : Theory (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (hTheoryAvoids :
@@ -1033,7 +1018,7 @@ namespace Context
 若闭句上下文不含指定见证，则逐式消去恰好等于把整个上下文嵌入规范 fresh
 变量上下文。
 -/
-theorem eliminatePersistentWitness_sentences
+theoremₛ eliminatePersistentWitness_sentences
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (Γ : Context (HSignature σ) [])
     (hContextAvoids :
@@ -1068,9 +1053,9 @@ theorem eliminatePersistentWitness_sentences
         (by simpa [FreshVariable.extendContext] using ih hRest)
 
 /-- 持久见证消去与局部上下文的规范蕴含编译交换。 -/
-@[simp] theorem eliminatePersistentWitness_discharge
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {free : SortContext (HSignature σ)}
+@[simp] theoremₛ eliminatePersistentWitness_discharge
+    (witnessSort witnessIndex)
+    {free}
     (Γ : Context (HSignature σ) free)
     (formula : OpenFormula (HSignature σ) free) :
     Formula.eliminatePersistentWitness (σ := σ)
@@ -1092,7 +1077,7 @@ end Context
 namespace Derives
 
 /-- 局部上下文与结论同步沿持久变量解释搬运。 -/
-theorem eliminatePersistentWitness
+theoremₛ eliminatePersistentWitness
     {T : Theory (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     (hTheoryAvoids :

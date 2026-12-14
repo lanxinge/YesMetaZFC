@@ -49,7 +49,7 @@ noncomputable def row_instance
     IntrinsicCheckedLine.line_instance
       verifier sequence certificates index
 
-theorem formula_condition_of_equality
+theoremₛ formula_condition_of_equality
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -82,9 +82,9 @@ theorem formula_condition_of_equality
   balance [FirstOrder.Derives.iff_elim_left]
 
 /-- 规范逐行公式以 numeral 实例化后直接恢复外部行实例。 -/
-@[simp] theorem row_body_instantiateTop
-    (verifier : CheckedVerifier)
-    {free : SetContext}
+@[simp] theoremₛ row_body_instantiateTop
+    (verifier)
+    {free}
     (sequence certificates : SetOpenTerm free)
     (index : Nat) :
     (row_body verifier sequence certificates).instantiateTop
@@ -126,13 +126,12 @@ theorem formula_condition_of_equality
 定义域等于外部 numeral 时，由全部有限行证书装配完整 checked 序列条件。
 序列空间、证书空间、共同定义域与非空性均保持为最弱的直接结构前提。
 -/
-theorem intro_of_numeral_domain
-    {T : SetTheory}
+theoremₛ intro_of_numeral_domain
+    {T}
     (C : FiniteCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (sequence certificates : SetOpenTerm free)
+    {free}
+    {Γ}
+    (verifier sequence certificates)
     (length : Nat)
     (hSequenceSpace :
       Γ ⊢ₘ[T]
@@ -184,37 +183,25 @@ theorem intro_of_numeral_domain
     FirstOrder.Derives.conj_intro hPrefix hAllDomain
 
 /-- 正长度定义域自动给出零下标成员，不再要求调用方单独证明非空性。 -/
-theorem intro_of_positive_numeral_domain
-    {T : SetTheory}
+theoremₛ intro_of_positive_numeral_domain
+    ..
     (A : ArithmeticSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (sequence certificates : SetOpenTerm free)
-    (length : Nat)
-    (hSequenceSpace :
-      Γ ⊢ₘ[T]
-        sequence ∈ₘ seq₊_spaceₘ(syntax_formula_code_set_term))
-    (hCertificatesSpace :
-      Γ ⊢ₘ[T] certificates ∈ₘ seq₊_spaceₘ(ωₘ))
-    (hDomains :
-      Γ ⊢ₘ[T] domₘ(sequence) ≐ₘ domₘ(certificates))
-    (hDomain :
-      Γ ⊢ₘ[T] domₘ(sequence) ≐ₘ numₘ(length))
+    {free}
+    {Γ}
+    (verifier sequence certificates length hSequenceSpace hCertificatesSpace)
+    (hDomains hDomain)
     (hPositive : 0 < length)
-    (hRows :
-      ∀ index, index < length →
-        Γ ⊢ₘ[T] row_instance verifier sequence certificates index) :
+    (hRows) :
     Γ ⊢ₘ[T] verifier.sequence_condition sequence certificates := by
   balance [intro_of_numeral_domain, ArithmeticSupport.finite_core, row_index_mem_of_domain]
 
 /-! ## 标准宿主序列装配 -/
 
-private theorem omega_nonempty_of_numeral_member
-    {T : SetTheory}
+private theoremₛ omega_nonempty_of_numeral_member
+    {T}
     (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (number : Nat)
     (hNumber : Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ) :
     Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ := by
@@ -230,12 +217,12 @@ private theorem omega_nonempty_of_numeral_member
   balance [FirstOrder.Derives.imp_elim]
 
 /-- 两列外部标准元素直接生产 checked verifier 的完整序列条件。 -/
-theorem intro_of_standard_sequences
-    {T : SetTheory}
+theoremₛ intro_of_standard_sequences
+    {T}
     (R : IntrinsicProofRowSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
+    {free}
+    {Γ}
+    (verifier)
     (elements certificates : List (SetOpenTerm free))
     (hLength : elements.length = certificates.length)
     (hLengthOmega :
@@ -305,10 +292,10 @@ theorem intro_of_standard_sequences
   balance [intro_of_positive_numeral_domain, S.toArithmeticSupport]
 
 /-- 同一行列表生成两列；取值对应、长度及成员装配只证明一次。 -/
-theorem intro_of_mapped_rows
-    {T : SetTheory} (R : IntrinsicProofRowSupport T)
-    {free : SetContext} {Γ : Context signature free} {Row : Type _}
-    (verifier : CheckedVerifier) (rows : List Row)
+theoremₛ intro_of_mapped_rows
+    .. (R)
+    {free} {Γ} {Row}
+    (verifier) (rows : List Row)
     (formulaCode certificateCode : Row → SetOpenTerm free)
     (hNonempty : rows ≠ [])
     (hLengthOmega : Γ ⊢ₘ[T] numₘ(rows.length) ∈ₘ ωₘ)

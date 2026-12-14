@@ -19,7 +19,7 @@ set_predicate Nm_range_order_d / nm_range_order_m (T H i A) in M :=
   ⟪∀ m D, esp_entry(m,i,T) → esp_entry(m,D,H) → D ⊆ A⟫
 
 /-- 沿满射的节点图读回每一点，所以共用原返回图的两个规范腿字面相等。 -/
-private theorem nm_leg_unique_l {X Y s f g h : M.Domain}
+private theoremₛ nm_leg_unique_l {X Y s f g h}
     (bij : M.IsSetBijectionFromTo I s X Y) (fg : M.IsSetRelation I f) (gg : M.IsSetRelation I g)
     (fb : ∀ x y, Rd_entry_d x y f → M.mem x Y) (gb : ∀ x y, Rd_entry_d x y g → M.mem x Y)
     (fcomp : It_comp_d s f h) (gcomp : It_comp_d s g h) : f = g := by
@@ -36,9 +36,8 @@ local_alias "J" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 在原树已经选出的返回枝上，内部自然数递归的每一个高层返回像均有
 实际传递实现。活动步直接施加同一扩展器，填充步保持原高层实现。 -/
-theorem nm_branch_ranges_l
-    {ω a X R o T Q G E B d N W P v V W₀ η j π
-      e U S₀ α l X₀ R₀ τ κ μ C : M.Domain}
+theoremₛ nm_branch_ranges_l
+    {ω a X R o T Q G E B d N W P v V W₀ η j π e U S₀ α l X₀ R₀ τ κ μ C}
     (tree : It_tree_d Z₀ ω a ω T Q G E) (root : Zc_model_d J ω a X R)
     (mx : Smem_d J a X R) (xt : M.TransitiveSet X) (ho : ∀ x, ¬ M.mem x o)
     (branch : It_branch_d ω T B) (cone : It_cone_d J ω B Q G d N W P)
@@ -86,7 +85,7 @@ theorem nm_branch_ranges_l
   have targetMeasure : Nm_measure_d K M₀ :=
     (nm_measure_map_l Z₀ hw pt ut mp mt top (k' := K) (u' := M₀) kκ uμ).mp measure
   obtain_dep ⟨F,ff,fd,fs,rows⟩ := cone.collapse_returns_l Z₀ hw tree.diagram branch.subset ret cf cd table
-  obtain ⟨H₀,h₀⟩ := ZF.exists_range_of_setFunction Z₀ J top.1.1.1 top.1.1.2.1
+  obtainₛ H₀, h₀ := ⟪ranₛ(τ)⟫ via top.1.1
   obtain_dep ⟨H,hH,steps⟩ := nm_range_table_l Z₀ (B := B) (T := T) (E := E) (C := C) (F := F) (U := U) (H₀ := H₀) hw
   have bo := (cone.domain o).mpr ⟨j,oj⟩
   have rootImage A (oa : Rd_entry_d o A H) : A = H₀ := by

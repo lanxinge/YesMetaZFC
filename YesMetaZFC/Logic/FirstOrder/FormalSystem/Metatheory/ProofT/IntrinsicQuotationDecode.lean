@@ -41,7 +41,7 @@ decreasing_by
 end
 
 mutual
-@[simp] theorem decode_treeValue (input : Tree) : decodeTree (treeValue input) = some input := by
+@[simp] theoremₛ decode_treeValue (input : Tree) : decodeTree (treeValue input) = some input := by
   cases input with
   | node tag children =>
     rw [treeValue_node]
@@ -51,7 +51,7 @@ mutual
     rfl
 termination_by sizeOf input
 
-@[simp] theorem decode_listValue (input : List Tree) :
+@[simp] theoremₛ decode_listValue (input : List Tree) :
     decodeForest (listValue (input.map treeValue)) = some input := by
   cases input with
   | nil =>
@@ -66,7 +66,7 @@ termination_by sizeOf input
 end
 
 mutual
-theorem treeValue_of_decode {number : Nat} {input : Tree} (h : decodeTree number = some input) :
+theoremₛ treeValue_of_decode {number} {input} (h : decodeTree number = some input) :
     treeValue input = number := by
   cases hNumber : number with
   | zero => rw [hNumber, decodeTree.eq_def] at h; cases h
@@ -80,7 +80,7 @@ decreasing_by
   rw [hNumber]
   exact Nat.lt_succ_of_le (godel_unpair_value_right_le _)
 
-theorem listValue_of_decode {number : Nat} {input : List Tree} (h : decodeForest number = some input) :
+theoremₛ listValue_of_decode {number} {input} (h : decodeForest number = some input) :
     listValue (input.map treeValue) = number := by
   cases hNumber : number with
   | zero => rw [hNumber, decodeForest.eq_def] at h; cases h
@@ -112,7 +112,7 @@ decreasing_by
   · balance [Nat.le_trans, godel_unpair_value_right_le]
 end
 
-theorem decodeTree_eq_some_iff (number : Nat) (input : Tree) :
+theoremₛ decodeTree_eq_some_iff (number : Nat) (input) :
     decodeTree number = some input ↔ treeValue input = number :=
   ⟨treeValue_of_decode, fun h => h ▸ decode_treeValue input⟩
 

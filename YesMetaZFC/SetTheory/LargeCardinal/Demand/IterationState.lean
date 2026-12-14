@@ -17,11 +17,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 非空辅助域上的真实初态；所有根几何和空档案条件由原游戏构造。 -/
-theorem Td_game_d.raw_start_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Td_game_d.raw_start_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G J B W O Z g σ U₁ U₂ a : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G J B W O Z g σ U₁ U₂ a}
     (game : Td_game_d (certificate.native_l I hZF hΩ) p A F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -140,10 +140,7 @@ theorem Td_game_d.raw_start_l
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
     obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x hx
     exact (tree.diagram.identity o q edge x y xy).symm ▸ xy
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨A₀,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
-  have carrier x : M.mem x A₀ ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
-    (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ A₀, carrier := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜p.A.val⌝ₛ, R)⟫
   obtain ⟨D₀,cut⟩ := tg_root_cut_l hZF certificate.model rawRank rawLimit omegaLow
     letters carrier
   obtain_dep ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property
@@ -190,7 +187,7 @@ variable {M : Structure.{u}}
 section
 variable (I : kpair_convention_l.Interpretation M)
 
-private theorem td_static_reset_closed_l :
+private theoremₛ td_static_reset_closed_l :
     (td_reset_control_m (tg_control_params_d (Term.bound : Fin 19 → Term 19))).FreeClosed :=
   td_reset_control_closed_l _ ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
@@ -205,10 +202,10 @@ end
 
 noncomputable def td_static0_m : Formula 1 19 := td_static_fields_m Term.bound
 
-theorem td_static0_closed_l : td_static0_m.FreeClosed :=
+theoremₛ td_static0_closed_l : td_static0_m.FreeClosed :=
   td_static_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem td_static0_sat_l (hKP : M.Models KP) (ρ : Env M 19) :
+theoremₛ td_static0_sat_l (hKP : M.Models KP) (ρ : Env M 19) :
     Formula.satisfies ρ td_static0_m ↔
       Formula.satisfies ρ (td_reset_control_m (tg_control_params_d Term.bound)) ∧
       Td_tree_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 6) (ρ.bound 7) ∧
@@ -285,10 +282,10 @@ set_predicate Td_digit0_native_d / td_digit0_m (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a1
 
 end
 
-theorem td_digit0_closed_l : td_digit0_m.FreeClosed := by
+theoremₛ td_digit0_closed_l : td_digit0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_digit0_m,Definitional.Formula.FreeClosed]
 
-theorem td_digit0_sat_l (hKP : M.Models KP) (ρ : Env M 11) :
+theoremₛ td_digit0_sat_l (hKP) (ρ : Env M 11) :
     Formula.satisfies ρ td_digit0_m ↔
       M.mem (ρ.bound 8) (ρ.bound 2) ∧
       (Gm_even_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 1) → ρ.bound 8 = ρ.bound 9) ∧
@@ -304,7 +301,7 @@ theorem td_digit0_sat_l (hKP : M.Models KP) (ρ : Env M 11) :
 noncomputable def td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z : α) : Fin 11 → α :=
   Fin.cases (u 0) (Fin.cases (u 19) (Fin.cases (u 6) (Fin.cases (u 17) (Fin.cases (h) (Fin.cases (t) (Fin.cases (b 20) (Fin.cases (b 21) (Fin.cases (y) (Fin.cases (z) (Fin.cases (u 20) (Fin.elim0)))))))))))
 
-theorem td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b : Fin 47 → α) (h t y z : α) :
+theoremₛ td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b : Fin 47 → α) (h t y z : α) :
     (fun i => f (td_digit_values_d u b h t y z i)) =
       td_digit_values_d (fun i => f (u i)) (fun i => f (b i)) (f h) (f t) (f y) (f z) :=
   funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
@@ -314,7 +311,7 @@ theorem td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b :
 noncomputable def td_copy_frame_d {α : Type u} (v : Fin 19 → α) : Fin 9 → α :=
   fun i => v ([5,6,7,8,9,10,0,1,13].get i)
 
-theorem td_copy_frame_values_l {α : Type u} (v : Fin 19 → α) :
+theoremₛ td_copy_frame_values_l {α : Type u} (v : Fin 19 → α) :
     td_copy_frame_d v = fun i => [v 5,v 6,v 7,v 8,v 9,v 10,v 0,v 1,v 13].get i :=
   funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))))

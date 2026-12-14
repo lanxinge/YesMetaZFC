@@ -32,7 +32,7 @@ noncomputable def interpretation : Interpretation S ℒ where
   function := functionGraph
   relation := PureDifferenceStage.interpretation.relation
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip
     [.naturalAddition, .naturalMultiplication, .naturalExponentiation]
     (PureDifferenceStage.functional hℳ) ?_ ?_
@@ -46,20 +46,20 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem function_preserved (hℳ : Theory.Models ℳ theory)
+theoremₛ function_preserved (hℳ)
     (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureDifferenceStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureDifferenceStage.expansion hℳ).function symbol args := by
   balance [function_regraph, PureDifferenceStage.realizes, realizes]
 
-theorem omega_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .omega .nil = omega hℳ := function_preserved hℳ _ rfl _
-theorem zero_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .emptySet .nil = zero hℳ := function_preserved hℳ _ rfl _
-theorem succ_eq (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ omega_eq (hℳ) : (expansion hℳ).function .omega .nil = omega hℳ := function_preserved hℳ _ rfl _
+theoremₛ zero_eq (hℳ) : (expansion hℳ).function .emptySet .nil = zero hℳ := function_preserved hℳ _ rfl _
+theoremₛ succ_eq (hℳ) (input : Carrier ℳ) :
     (expansion hℳ).function .successor (.cons input .nil) = succ hℳ input := function_preserved hℳ _ rfl _
-theorem value_eq (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
+theoremₛ value_eq (hℳ) (function input : Carrier ℳ) :
     (expansion hℳ).function .application (.cons function (.cons input .nil)) = value hℳ function input := function_preserved hℳ _ rfl _
 
 noncomputable def symbol : Operation → Nonlogical.BasicSetTheory.FunctionSymbol
@@ -73,7 +73,7 @@ noncomputable def arithmetic (hℳ : Theory.Models ℳ theory) (operation : Oper
   | .multiplication => (expansion hℳ).function .naturalMultiplication (.cons left (.cons right .nil))
   | .exponentiation => (expansion hℳ).function .naturalExponentiation (.cons left (.cons right .nil))
 
-theorem arithmetic_graph (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right output : Carrier ℳ) :
+theoremₛ arithmetic_graph (hℳ) (operation : Operation) (left right output : Carrier ℳ) :
     (PureOrdinalArithmetic.graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       output = arithmetic hℳ operation left right := by
   cases operation
@@ -81,13 +81,13 @@ theorem arithmetic_graph (hℳ : Theory.Models ℳ theory) (operation : Operatio
   · exact (realizes hℳ).function .naturalMultiplication (.cons left (.cons right .nil)) output
   · exact (realizes hℳ).function .naturalExponentiation (.cons left (.cons right .nil)) output
 
-theorem arithmetic_correct (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
+theoremₛ arithmetic_correct (hℳ operation)
+    {left right} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     PureOrdinalArithmetic.OrdinalValue hℳ operation (arithmetic hℳ operation left right) left right :=
   (PureOrdinalArithmetic.agrees hℳ operation hLeft hRight _).mp ((arithmetic_graph hℳ operation _ _ _).mpr rfl)
 
-theorem arithmetic_closed (hℳ : Theory.Models ℳ theory) (operation : Operation)
-    {left right : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
+theoremₛ arithmetic_closed (hℳ operation)
+    .. (hLeft hRight) :
     membership ℳ (arithmetic hℳ operation left right) (omega hℳ) := by
   balance [PureOrdinalArithmetic.closed, arithmetic_correct]
 
@@ -97,16 +97,16 @@ noncomputable def step (hℳ : Theory.Models ℳ theory) (operation : Operation)
   | .multiplication => arithmetic hℳ .addition current right
   | .exponentiation => arithmetic hℳ .multiplication current left
 
-theorem mapping_correct (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
+theoremₛ mapping_correct (hℳ) (function source target : Carrier ℳ) :
     (expansion hℳ).relation .isMapping (.cons function (.cons source (.cons target .nil))) ↔
       PureMappingDefinitions.IsMapping ℳ function source target :=
   ((realizes hℳ).relation .isMapping _).symm.trans (PureMappingDefinitions.isMapping_correct _ _ _)
 
-theorem membership_correct (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
+theoremₛ membership_correct (hℳ left right) :
     (expansion hℳ).relation .membership (.cons left (.cons right .nil)) ↔ membership ℳ left right := Iff.rfl
 
 /-- 当前三个算术符号均已替换；原有限迭代规格仍保持逐值语义。 -/
-theorem specification_semantics (hℳ : Theory.Models ℳ theory) (operation : Operation) (left right output : Carrier ℳ) :
+theoremₛ specification_semantics (hℳ operation left right output) :
     (PureArithmeticRecurrence.specification operation).satisfies
       (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (expansion hℳ).model [] [s,s,s]) ↔
       membership ℳ output (omega hℳ) ∧ ∃ sequence,

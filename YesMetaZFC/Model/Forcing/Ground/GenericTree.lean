@@ -21,20 +21,20 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models KP) (hN : Extens
 include hM hN inj full
 
 omit hM in
-private theorem cl_fn_image_l (hE : Extensional M) (a b f : M.Domain) :
+private theoremₛ cl_fn_image_l (hE : Extensional M) (a b f : M.Domain) :
     Fn0_d a b f ↔ Fn0_d (j a) (j b) (j f) := by
   let ρ : Env M 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
   exact (fn0_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((delta0_image_l j inj full (fn0_delta_l ..) ρ).trans (fn0_sat_l hN _ _ _ _))
 
 omit hM in
-private theorem cl_cp_image_l (hE : Extensional M) (m n X q e s : M.Domain) :
+private theoremₛ cl_cp_image_l (hE) (m n X q e s : M.Domain) :
     Cp0_d m n X q e s ↔ Cp0_d (j m) (j n) (j X) (j q) (j e) (j s) := by
   let ρ : Env M 6 := ⟨fun i => [m,n,X,q,e,s].get i,fun _ => m⟩
   exact (cp0_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
     ((delta0_image_l j inj full (cp0_delta_l ..) ρ).trans (cp0_sat_l hN _ _ _ _ _ _ _))
 
-theorem image_cl_at_l {ω X T J K n e u : M.Domain} (fe : Fn0_d n X e) :
+theoremₛ image_cl_at_l {ω X T J K n e u} (fe : Fn0_d n X e) :
     Cl_at_d ω X T J K n e u ↔ Cl_at_d (j ω) (j X) (j T) (j J) (j K) (j n) (j e) (j u) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   have mem {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
@@ -73,7 +73,7 @@ theorem image_cl_at_l {ω X T J K n e u : M.Domain} (fe : Fn0_d n X e) :
       ((comp m n X q e s).mp cs) (image_kpair_l j full pp) ((edge l x e).mp lx))
 
 /-- 原节点的完整检查在扩张中双向成立；不假设整个嵌入初等。 -/
-theorem image_cl_node_l {ω X T J K n e u : M.Domain} :
+theoremₛ image_cl_node_l {ω X T J K n e u} :
     Cl_node_d ω X T J K n e u ↔ Cl_node_d (j ω) (j X) (j T) (j J) (j K) (j n) (j e) (j u) := by
   have fe := cl_fn_image_l hN j inj full hM.1 n X e
   have fu := cl_fn_image_l hN j inj full hM.1 n ω u
@@ -103,7 +103,7 @@ include hM hN inj full
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 
-theorem image_cl_tree_l {ω X T C K Y d h F A : M.Domain}
+theoremₛ image_cl_tree_l {ω X T C K Y d h F A}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     (fd : M.IsSetFunctionFromTo I d Y X) (fh : M.IsSetFunctionFromTo I h Y ω)
     (tree : Tree_d F A) (nodes : ∀ p, M.mem p A ↔ Cl_word_d hM ω X T C K Y d h p) :
@@ -145,7 +145,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include hM hN inj full
 
-theorem image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A : M.Domain}
+theoremₛ image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     (tree : Sh_tree_d hM ω c X R u C L T E K Q D H Y d h F A) :
     Sh_tree_d hN (j ω) (j c) (j X) (j R) (j u) (j C) (j L) (j T) (j E) (j K)
@@ -179,7 +179,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models KP) (hN : Extens
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include hM hN inj full
 
-private theorem gn_dense_image_l (Q T D : M.Domain) :
+private theoremₛ gn_dense_image_l (Q T D : M.Domain) :
     Dense_set_d M Q T Q D ↔ Dense_set_d N (j Q) (j T) (j Q) (j D) := by
   have mem {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
@@ -205,7 +205,7 @@ private theorem gn_dense_image_l (Q T D : M.Domain) :
       obtain ⟨q₀,_,rfl⟩ := (full Q q).mp qp.1
       exact ⟨q₀,(below q₀ p).mpr qp,mem.mp qD⟩
 
-theorem image_gn_node_l {ω X Q T n e f u : M.Domain} :
+theoremₛ image_gn_node_l {ω X Q T n e f u} :
     Gn_node_d ω X Q T n e f u ↔ Gn_node_d (j ω) (j X) (j Q) (j T) (j n) (j e) (j f) (j u) := by
   have mem {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
@@ -245,8 +245,8 @@ theorem image_gn_node_l {ω X Q T n e f u : M.Domain} :
 
 omit hM hN in
 /-- 保持原树的全部节点定义，所以目标中的新枝仍可直接调用原调度解码。 -/
-theorem image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
-    {ω X Q T Z Y d h l r F A : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
+theoremₛ image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
+    {ω X Q T Z Y d h l r F A} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     (tree : Gn_tree_d hM ω X Q T Z Y d h l r F A) :
     Gn_tree_d hN (j ω) (j X) (j Q) (j T) (j Z) (j Y) (j d) (j h) (j l) (j r) (j F) (j A) := by
   let I₀ := kp_pair_l (ZF.modelsKP hM)

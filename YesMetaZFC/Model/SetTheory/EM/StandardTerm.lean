@@ -18,7 +18,7 @@ noncomputable def st_bind_m {a d : Nat} : (n : Nat) →
   | n+1, body => .existsE (st_bind_m n
       (fun b p w => body b (fun i => p i.succ) (Fin.cases (p 0) w)))
 
-theorem st_bind_closed_l {a d n : Nat}
+theoremₛ st_bind_closed_l {a d n}
     (body : ∀ b, (Fin d → Term b) → (Fin n → Term b) → Formula a b)
     (closed : ∀ b p w, (∀ i, (p i).freeSupport = []) → (∀ i, (w i).freeSupport = []) →
       (body b p w).FreeClosed) : (st_bind_m n body).FreeClosed := by
@@ -28,8 +28,8 @@ theorem st_bind_closed_l {a d n : Nat}
     exact ih _ (fun b p w hp hw => closed b _ _ (fun i => hp i.succ) (Fin.cases (hp 0) hw))
 
 /-- 绑定块的语义在 Prop 内收集有限个见证，不提取宿主选择函数。 -/
-theorem st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
-    (body : ∀ b, (Fin d → Term b) → (Fin n → Term b) → Formula a b)
+theoremₛ st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
+    (body)
     (P : (Fin n → N.Domain) → Prop)
     (read : ∀ b (η : Env N b) p w, (∀ i, (p i).eval η = ρ.bound i) → η.free = ρ.free →
       (Definitional.Semantics.satisfies Semantics.interpretation η (body b p w) ↔
@@ -68,13 +68,13 @@ noncomputable def st_conj_m {a d : Nat} : {n : Nat} → (Fin n → Formula a d) 
   | 0, _ => .truth
   | _+1, p => .conj (p 0) (st_conj_m (fun i => p i.succ))
 
-theorem st_conj_closed_l {a d n : Nat} (p : Fin n → Formula a d) (hp : ∀ i, (p i).FreeClosed) :
+theoremₛ st_conj_closed_l {a d n} (p : Fin n → Formula a d) (hp : ∀ i, (p i).FreeClosed) :
     (st_conj_m p).FreeClosed := by
   induction n with
   | zero => trivial
   | succ n ih => exact ⟨hp 0, ih _ (fun i => hp i.succ)⟩
 
-theorem st_conj_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d) (p : Fin n → Formula a d) :
+theoremₛ st_conj_sat_l .. (ρ p) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_conj_m p) ↔
       ∀ i, Definitional.Semantics.satisfies Semantics.interpretation ρ (p i) := by
   induction n with
@@ -95,8 +95,8 @@ structure St_label_m (ω T : M.Domain) where
   entry : {l // M.mem l T}
   code : ∃ a i, I.Codes entry.val a i ∧ St_code_d I ω formula a i
 
-theorem st_label_exists_l (hZF : M.Models ZF) {ω c X u C S T D K : M.Domain}
-    (hω : M.IsOmega ω) (h : Wsk_d I ω c X u C S T D K) {n : Nat}
+theoremₛ st_label_exists_l (hZF : M.Models ZF) {ω c X u C S T D K}
+    (hω : M.IsOmega ω) (h : Wsk_d I ω c X u C S T D K) {n}
     (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) :
     ∃ l : St_label_m I ω T, l.arity = n ∧ HEq l.formula φ := by
   obtain_dep ⟨a, i, code⟩ := st_code_exists_l I hZF hω φ hφ
@@ -112,7 +112,7 @@ noncomputable def St_realize_m {ω T : M.Domain} {G : Type v} :
   | .app l n t => .app l.entry n (fun i => St_realize_m (t i))
 
 /-- 重编号不改变标准标签编译，只重编号实际取值中的生成元。 -/
-theorem st_eval_rename_l {ω T K : M.Domain} (he : Extensional M) (hk : M.IsSetFunction I K)
+theoremₛ st_eval_rename_l {ω T K : M.Domain} (he : Extensional M) (hk : M.IsSetFunction I K)
     {G : Type v} {G' : Type w} (f : G → G') (ρ : G' → M.Domain) (t : Wt_term_m G (St_label_m I ω T)) (x : M.Domain) :
     Wt_eval_d I K ρ (St_realize_m I (t.subst fun i => .gen (f i))) x ↔
       Wt_eval_d I K (ρ ∘ f) (St_realize_m I t) x := by
@@ -133,7 +133,7 @@ noncomputable def st_term_m {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_
       .conj (st_conj_m (fun i => st_term_m (t i) (fun a => (v a).bind p) (u.bind p) (w i)))
         (st_value_m l.formula (St_pad_m (u.bind p) w) (u.bind p) (x.bind p)))
 
-theorem st_term_closed_l {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_label_m I ω T))
+theoremₛ st_term_closed_l {ω T : M.Domain} {G : Type v} (t)
     {d : Nat} (v : G → Term d) (u x : Term d) (hv : ∀ a, (v a).freeSupport = [])
     (hu : u.freeSupport = []) (hx : x.freeSupport = []) : (st_term_m I t v u x).FreeClosed := by
   induction t generalizing d with
@@ -149,7 +149,7 @@ theorem st_term_closed_l {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_lab
     unfold St_pad_m
     split <;> first | exact hw _ | exact hc u hu
 
-private theorem st_value_free_l {N : Structure.{u}} {n : Nat} (φ : Formula 0 (n+1))
+private theoremₛ st_value_free_l {N : Structure.{u}} {n : Nat} (φ)
     (hc : φ.FreeClosed) (e f : FreeVarId → N.Domain) (v : Fin n → N.Domain) (z x : N.Domain) :
     St_value_d φ e v z x ↔ St_value_d φ f v z x := by
   have pred y : St_pred_d φ e v y ↔ St_pred_d φ f v y := pure_closed_env_l φ hc rfl
@@ -166,9 +166,9 @@ noncomputable def St_term_native_d {N : Structure.{u}} {ω T : M.Domain} {G : Ty
       (∀ i, St_term_native_d v z (t i) (w i)) ∧
         St_value_d l.formula (fun _ => z) (St_pad_m z w) z x
 
-theorem st_term_native_sat_l {N : Structure.{u}} (ext : Extensional N)
-    {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_label_m I ω T))
-    {d : Nat} (ρ : Env N d) (v : G → Term d) (z x : Term d) :
+theoremₛ st_term_native_sat_l {N : Structure.{u}} (ext : Extensional N)
+    {ω T : M.Domain} {G : Type v} (t)
+    {d : Nat} (ρ v) (z x : Term d) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_term_m I t v z x) ↔
       St_term_native_d I (fun a => (v a).eval ρ) (z.eval ρ) t (x.eval ρ) := by
   induction t generalizing d with
@@ -211,17 +211,15 @@ set_predicate St_term_mem_d / st_term_mem_m (v:index[G] u) in N at_stage 0 using
 
 end
 
-theorem st_term_eq_closed_l {ω T : M.Domain} {G : Type v} (s t : Wt_term_m G (St_label_m I ω T))
-    {d : Nat} (v : G → Term d) (u : Term d) (hv : ∀ a, (v a).freeSupport = [])
-    (hu : u.freeSupport = []) : (st_term_eq_m I s t v u).FreeClosed :=
+theoremₛ st_term_eq_closed_l {ω T : M.Domain} {G : Type v} (s t : Wt_term_m G (St_label_m I ω T))
+    {d : Nat} (v u hv hu) : (st_term_eq_m I s t v u).FreeClosed :=
   ⟨st_term_closed_l I s _ _ _ (fun a => (Definitional.Term.freeSupport_weaken _).trans (hv a))
       ((Definitional.Term.freeSupport_weaken _).trans hu) rfl,
     st_term_closed_l I t _ _ _ (fun a => (Definitional.Term.freeSupport_weaken _).trans (hv a))
       ((Definitional.Term.freeSupport_weaken _).trans hu) rfl⟩
 
-theorem st_term_mem_closed_l {ω T : M.Domain} {G : Type v} (s t : Wt_term_m G (St_label_m I ω T))
-    {d : Nat} (v : G → Term d) (u : Term d) (hv : ∀ a, (v a).freeSupport = [])
-    (hu : u.freeSupport = []) : (st_term_mem_m I s t v u).FreeClosed := by
+theoremₛ st_term_mem_closed_l {ω T : M.Domain} {G : Type v} (s t)
+    {d : Nat} (v u hv hu) : (st_term_mem_m I s t v u).FreeClosed := by
   have vw a : (v a).weaken.weaken.freeSupport = [] := by simpa using hv a
   have uw : u.weaken.weaken.freeSupport = [] := by simpa using hu
   exact ⟨st_term_closed_l I s _ _ _ vw uw rfl, st_term_closed_l I t _ _ _ vw uw rfl, rfl, rfl⟩
@@ -233,7 +231,7 @@ variable (u : {x // M.mem x X}) {C S T D K : M.Domain} (hK : Wsk_d I ω c X u.va
 include hZF hω hM hK
 
 /-- 任意实参数个数的源图式，精确对应现有弱 Skolem 图的一个应用节点。 -/
-theorem St_label_m.apply_l (l : St_label_m I ω T) {n : Nat} (w : Fin n → (N).Domain)
+theoremₛ St_label_m.apply_l (l : St_label_m I ω T) {n} (w : Fin n → (N).Domain)
     (e : FreeVarId → (N).Domain) (x : (N).Domain) :
     St_value_d («N» := N) l.formula e (St_pad_m u w) u x ↔ ∃ s p,
       Wt_seq_d I (fun j => (w j).val) s ∧ I.Codes p l.entry.val s ∧ M.PairMember I p x.val K := by
@@ -251,9 +249,9 @@ theorem St_label_m.apply_l (l : St_label_m I ω T) {n : Nat} (w : Fin n → (N).
     balance [Iff.mp, code.value_l, (((hK.value_l I label hp).mp hx).2)]
 
 /-- 有限存在绑定直接编译整个嵌套项，语义始终是原来的 Wt_eval。 -/
-theorem st_term_sat_l (ext : Extensional (N)) {G : Type v}
-    (t : Wt_term_m G (St_label_m I ω T)) {d : Nat} (ρ : Env (N) d)
-    (v : G → Term d) (z x : Term d) (hz : z.eval ρ = u) :
+theoremₛ st_term_sat_l (ext : Extensional (N)) {G : Type v}
+    (t) {d : Nat} (ρ : Env (N) d)
+    (v) (z x : Term d) (hz : z.eval ρ = u) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_term_m I t v z x) ↔
       Wt_eval_d I K (fun a => ((v a).eval ρ).val) (St_realize_m I t) (x.eval ρ).val := by
   rw [st_term_native_sat_l I ext, hz]
@@ -279,9 +277,8 @@ theorem st_term_sat_l (ext : Extensional (N)) {G : Type v}
         (l.apply_l I hZF hω hM u hK w (fun _ => u) x).mpr ⟨s, p, hs, hp, hpx⟩⟩
 
 /-- 给定两项真实值，纯源等号模板精确识别其值相等。 -/
-theorem st_term_eq_sat_l (ext : Extensional (N)) {G : Type v}
-    (s t : Wt_term_m G (St_label_m I ω T)) {d : Nat} (ρ : Env (N) d)
-    (v : G → Term d) (z : Term d) (hz : z.eval ρ = u) {x y : M.Domain}
+theoremₛ st_term_eq_sat_l (ext) {G : Type v}
+    (s t) {d : Nat} (ρ v z hz) {x y : M.Domain}
     (hx : Wt_eval_d I K (fun a => ((v a).eval ρ).val) (St_realize_m I s) x)
     (hy : Wt_eval_d I K (fun a => ((v a).eval ρ).val) (St_realize_m I t) y) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_term_eq_m I s t v z) ↔ x = y := by
@@ -303,11 +300,9 @@ theorem st_term_eq_sat_l (ext : Extensional (N)) {G : Type v}
     exact ⟨w, (read s w).mpr hx, (read t w).mpr hy⟩
 
 /-- 给定两项真实值，纯源成员模板精确识别原关系的边。 -/
-theorem st_term_mem_sat_l (ext : Extensional (N)) {G : Type v}
-    (s t : Wt_term_m G (St_label_m I ω T)) {d : Nat} (ρ : Env (N) d)
-    (v : G → Term d) (z : Term d) (hz : z.eval ρ = u) {x y : M.Domain}
-    (hx : Wt_eval_d I K (fun a => ((v a).eval ρ).val) (St_realize_m I s) x)
-    (hy : Wt_eval_d I K (fun a => ((v a).eval ρ).val) (St_realize_m I t) y) :
+theoremₛ st_term_mem_sat_l (ext) {G : Type v}
+    (s t) {d : Nat} (ρ v z hz) {x y : M.Domain}
+    (hx hy) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_term_mem_m I s t v z) ↔ M.PairMember I x y R := by
   have read (r : Wt_term_m G (St_label_m I ω T)) (a b : (N).Domain) (q : Term (d+1+1)) :
       Definitional.Semantics.satisfies Semantics.interpretation ((ρ.push a).push b)

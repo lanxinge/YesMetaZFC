@@ -14,9 +14,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 set_predicate Ec_closed_d / ec_closed_m (τ X) in M using Z.1 :=
   ⟪∀ f, Fn0_d(τ,X,f) → f ∈ X⟫
 
-theorem ec_closed_rank_l {η τ W : M.Domain} (reg : M.IsRegularCardinal I η)
+theoremₛ ec_closed_rank_l {η τ W} (reg : M.IsRegularCardinal I η)
     (τbound : M.mem τ η) (rank : V_d I η W) : Ec_closed_d τ W := by
-  obtain_dep ⟨i,id⟩ := ZF.exists_identityBijection Z I τ
+  obtainₛ i, id := ⟪idₛ(τ)⟫ using I
   have τW := ZF.v_ordinal_mem_l I Z rank τbound
   intro f hf
   obtain_dep ⟨_,_,_,own⟩ := ZF.v_small_function_l Z reg τbound ⟨i,id.1⟩ τW rank
@@ -26,11 +26,11 @@ theorem ec_closed_rank_l {η τ W : M.Domain} (reg : M.IsRegularCardinal I η)
 private set_predicate Ec_tuple_bound_d / ec_tuple_bound_m (ω a β) in M :=
   ⟪∀ p ∈ a, ∃ i ∈ ω, ∃ s ∈ β, kpair0_sat_l(p,i,s)⟫
 
-private theorem ec_tuple_bound_delta_l {d} (ω a β : Term d) : (ec_tuple_bound_m ω a β).IsDelta0 :=
+private theoremₛ ec_tuple_bound_delta_l {d} (ω a β : Term d) : (ec_tuple_bound_m ω a β).IsDelta0 :=
   .forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))
 
 /-- 所属源中一个长度小于支撑的有限支撑族，整个图落在共同秩段。 -/
-theorem ec_indexed_support_l {ω τ κ K Y R L V J A : M.Domain}
+theoremₛ ec_indexed_support_l {ω τ κ K Y R L V J A}
     (owner : Ep_source_d I ω κ K Y R) (τL : M.mem τ L) (wL : M.mem ω L)
     (hL : M.IsLimitOrdinal L) (LY : M.mem L Y) (regular : Sc_regular_d Y L)
     (hV : M.mem V Y) (rank : Vr_d Y L V)
@@ -78,7 +78,7 @@ theorem ec_indexed_support_l {ω τ κ K Y R L V J A : M.Domain}
     exact ⟨i,hi,a,(ds a).mpr ⟨i,p,ip,hp⟩,ip⟩)
 
 /-- 在同一个后继目标内，先搬运代表函数列，再用已经进入共同秩段的支撑列逐点求值。 -/
-private theorem ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J : M.Domain}
+private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
     (hw : M.IsOmega ω) (hx : M.TransitiveSet X) (hn : M.TransitiveSet N)
     (mx : Smem_d I c X R) (mn : Smem_d I d N S) (map : Smap_d I ω c d X N j)
     (theory : Sc_theory_d I ω X R)
@@ -200,14 +200,14 @@ private theorem ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J : M.D
 
 /-- 实际跨源短扩展器超幂保持临界点以下的定长闭性。
     函数列只回收到原施加源，支撑列只回收到所属源；传递的是后者的共同低秩图。 -/
-theorem It_ultra_d.indexed_closed_l (CM : M.Models ZFC)
-    {ω τ κ K X R K' Y R' L F c d N S j : M.Domain}
+theoremₛ It_ultra_d.indexed_closed_l (CM)
+    {ω τ κ K X R K' Y R' L F c d N S j}
     (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y R')
     (agree : Ea_agree_d ω κ X Y) (τκ : M.mem τ κ)
-    (closed : Ec_closed_d τ X) (owner_closed : Ec_closed_d τ Y)
+    (closed) (owner_closed : Ec_closed_d τ Y)
     (branches : Sc_branch_d ω Y) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X)
     (op : Sc_power_d Y) (oc : Sc_cover_d Y)
-    (regular : Sc_regular_d Y L) (sizes : Sc_rank_size_d I Y L) (hL : M.IsLimitOrdinal L)
+    (regular) (sizes : Sc_rank_size_d I Y L) (hL)
     (loc : It_local_d I ω Y R' κ L F) (strength : Ex_strength_d I ω κ L Y F)
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d I ω κ L F c d j) :
     Ec_closed_d τ N := by
@@ -271,9 +271,9 @@ theorem It_ultra_d.indexed_closed_l (CM : M.Models ZFC)
         (fun a ha => (fin a ha).elim fun n h => ⟨n,h.1,h.2.1⟩) hAY fA)
 
 /-- 只需各点已经属于源。地面的小集合与它的编号都可以在源外选择。 -/
-theorem Ec_closed_d.small_set_l {ω τ c X R A : M.Domain}
-    (closed : Ec_closed_d τ X) (hw : M.IsOmega ω) (ωX : M.mem ω X)
-    (tr : M.TransitiveSet X) (m : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ Ec_closed_d.small_set_l {ω τ c X R A}
+    (closed hw) (ωX : M.mem ω X)
+    (tr : M.TransitiveSet X) (m : Smem_d I c X R) (theory)
     (size : M.CardinalLessOrEqual I A τ) (sub : M.MemberSubset A X) : M.mem A X := by
   classical
   by_cases nonempty : ∃ a, M.mem a A
@@ -296,11 +296,10 @@ theorem Ec_closed_d.small_set_l {ω τ c X R A : M.Domain}
     exact eq ▸ tr ω ωX o ow
 
 /-- 实际小函数图可通过原定义域的编号回收，即使原定义域还未作为源内集合给出。 -/
-theorem Ec_closed_d.small_graph_l (CM : M.Models ZFC) {ω τ c X R A B F : M.Domain}
-    (closed : Ec_closed_d τ X) (hw : M.IsOmega ω) (ωX : M.mem ω X)
-    (tr : M.TransitiveSet X) (m : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ Ec_closed_d.small_graph_l (CM) {ω τ c X R A B F}
+    (closed hw ωX tr m theory)
     (pair : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
-    (size : M.CardinalLessOrEqual I A τ) (f : Fn0_d A B F) (keys : M.MemberSubset A X)
+    (size) (f : Fn0_d A B F) (keys : M.MemberSubset A X)
     (values : ∀ a b, Rd_entry_d a b F → M.mem b X) : M.mem F X := by
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   let φ : BinarySchema 1 := { code := closedₛ Formula.existsMem (.bound 2) (kpair0_m (.bound 1) (.bound 2) .newest) }

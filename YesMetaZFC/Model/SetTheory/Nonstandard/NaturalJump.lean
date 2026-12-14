@@ -17,7 +17,7 @@ noncomputable def Ns_steps_d (a : M.Domain) : Nat → M.Domain → Prop
   | k + 1, b => ∃ c, Ns_steps_d a k c ∧ M.SuccessorOf b c
 
 /-- 从非标准数倒走任意标准步数，仍有唯一的起点，且这个起点也是非标准数。 -/
-theorem ns_back_l (K : M.Models KP) {ω b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ns_back_l (K : M.Models KP) {ω b} (hw : M.IsOmega ω)
     (hb : M.mem b ω) (hn : ¬ Std_d b) (k : Nat) :
     ∃ a, M.mem a ω ∧ ¬ Std_d a ∧ Ns_steps_d a k b ∧
       ∀ x, Ns_steps_d x k b → x = a := by
@@ -36,8 +36,8 @@ variable (Z : M.Models ZF) (I : 𝒞.Interpretation M)
 include Z
 
 /-- 任意序数起点处，外部走恰好 k 步当且仅当内部加法的右参数是数码 k。 -/
-theorem ns_steps_iff_l {a b d : M.Domain} (ha : M.IsOrdinal a)
-    (h : M.IsOrdinalAddition I b a d) (k : Nat) : Ns_steps_d a k b ↔ Num_d k d := by
+theoremₛ ns_steps_iff_l {a b d} (ha : M.IsOrdinal a)
+    (h : M.IsOrdinalAddition I b a d) (k) : Ns_steps_d a k b ↔ Num_d k d := by
   have ord {n : Nat} {e : M.Domain} (he : Num_d n e) : M.IsOrdinal e := by
     induction n generalizing e with
     | zero => exact Structure.IsOrdinal.of_no_members he
@@ -61,7 +61,7 @@ theorem ns_steps_iff_l {a b d : M.Domain} (ha : M.IsOrdinal a)
   · exact fun hd => (steps hd).mpr h
 
 /-- 到达自然数 b 的向上跳转恰好从 b 的闭初段出发，且步长唯一。 -/
-theorem ns_distance_l {ω a b : M.Domain} (hw : M.IsOmega ω) (hb : M.mem b ω) :
+theoremₛ ns_distance_l {ω a b} (hw hb) :
     (a = b ∨ M.mem a b) ↔
       ∃ d, M.mem d ω ∧ M.IsOrdinalAddition I b a d ∧
         ∀ e, M.IsOrdinalAddition I b a e → e = d := by

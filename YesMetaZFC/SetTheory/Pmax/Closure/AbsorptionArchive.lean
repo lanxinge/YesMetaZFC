@@ -20,7 +20,7 @@ variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem cl_saved_native_iff_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
+private theoremₛ cl_saved_native_iff_l {D c R} (sm : Smem_d I c D R) (tr : M.TransitiveSet D)
     (kp : (smdl_structure_l I (R := R) sm.1.2.1).Models KP)
     (ω z δ a J p : (smdl_structure_l I (R := R) sm.1.2.1).Domain) :
     Cl_saved_native_d ω z δ a J p ↔ Cl_saved_archive_d D ω.val z.val δ.val a.val J.val p.val := by
@@ -35,7 +35,7 @@ private theorem cl_saved_native_iff_l {D c R : M.Domain} (sm : Smem_d I c D R) (
     exact ⟨fun i => ⟨v i,own i⟩,move.mpr archive,Subtype.ext last⟩
 
 /-- 沿同一个实际初等图双向搬运旧根的内部末档案。 -/
-theorem cl_saved_archive_move_l {ω c X R d Y S f z δ a J p z' δ' a' J' p' : M.Domain}
+theoremₛ cl_saved_archive_move_l {ω c X R d Y S f z δ a J p z' δ' a' J' p'}
     (hw : M.IsOmega ω) (tX : M.TransitiveSet X) (tY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (map : Smap_d I ω c d X Y f)
@@ -62,12 +62,8 @@ theorem cl_saved_archive_move_l {ω c X R d Y S f z δ a J p z' δ' a' J' p' : M
   exact left.symm.trans ((smap_source_l I Z hw src.1 dst.1 map φ closed ρ η pairs).trans right)
 
 /-- 原行的整个成员集及每项保存档案一起运输，得到实际末行中的逐成员档案。 -/
-theorem cl_saved_family_move_l {ω c X R d Y S f z δ a J A z' δ' a' J' A' : M.Domain}
-    (hw : M.IsOmega ω) (tX : M.TransitiveSet X) (tY : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (map : Smap_d I ω c d X Y f)
-    (wX : M.mem ω X) (zz : Rd_entry_d z z' f) (dd : Rd_entry_d δ δ' f)
-    (aa : Rd_entry_d a a' f) (jj : Rd_entry_d J J' f) (pp : Rd_entry_d A A' f) :
+theoremₛ cl_saved_family_move_l {ω c X R d Y S f z δ a J A z' δ' a' J' A'}
+    (hw tX tY src dst kp map wX zz dd aa jj) (pp : Rd_entry_d A A' f) :
     (∀ p, M.mem p A → Kh_counted_in_d X ω p ∧ Cl_saved_archive_d X ω z δ a J p) ↔
     ∀ p, M.mem p A' → Kh_counted_in_d Y ω p ∧ Cl_saved_archive_d Y ω z' δ' a' J' p := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -107,8 +103,8 @@ theorem cl_saved_family_move_l {ω c X R d Y S f z δ a J A z' δ' a' J' A' : M.
   exact (read src tX kp ρ).symm.trans ((smap_source_l I Z hw src.1 dst.1 map φ closed ρ η pairs).trans
     (read dst tY (map.native_models_l Z hw src.1 dst.1 kp) η))
 
-private theorem cl_saved_strength_from_l {ω Ω z p s D J : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+private theoremₛ cl_saved_strength_from_l {ω Ω z p s D J}
+    (wf : WellFounded M.mem) (hw)
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z s)
     (inc : M.MemberSubset D Q.D)
     (ideals : ∀ X L, M.mem X D → Co_ns_trace0_d L X J → Co_ns_trace0_d L X Q.J.val)
@@ -125,17 +121,15 @@ private theorem cl_saved_strength_from_l {ω Ω z p s D J : M.Domain}
     hist.steps,hist.limits,tip,tr,sm,edge,inc _ (own 14),inc _ (own 12),param,jJ,ideals _ _ (own 12) low⟩
 
 /-- 保存档案使用工作条件的实际理想时，直接读回严格加强。 -/
-theorem cl_saved_exact_strength_l {ω Ω z p s : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z s)
+theoremₛ cl_saved_exact_strength_l ..
+    (wf hw P Q)
     (count : Kh_counted_in_d Q.D ω p) (saved : Cl_saved_archive_d Q.D ω z Q.k.val Q.a.val Q.J.val p) :
     Co_pmax_lt_d Z P Q :=
   cl_saved_strength_from_l Z wf hw P Q (fun _ h => h) (fun _ _ _ h => h) count saved
 
 /-- 上方原加强末行内的保存档案，借上方理想的实际迹，直接给出对档案根的严格加强。 -/
-theorem cl_saved_strength_l {ω Ω z p s D J : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z s)
+theoremₛ cl_saved_strength_l {ω Ω z p s D J}
+    (wf hw P Q)
     (dQ : M.mem D Q.D) (tD : M.TransitiveSet D) (trace : Co_ns_trace0_d J D Q.J.val)
     (count : Kh_counted_in_d D ω p) (saved : Cl_saved_archive_d D ω z Q.k.val Q.a.val J p) :
     Co_pmax_lt_d Z P Q :=

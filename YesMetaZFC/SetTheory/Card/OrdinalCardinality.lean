@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.SetTheory.Separation
+import YesMetaZFC.Tactic.Witness.Standard
 /-!
 # 序数的基数代表
 本层证明每个序数都与唯一的初始序数等势。该结论是一般基数论基础设施，不依赖
@@ -15,7 +16,7 @@ private noncomputable def ordinalCardinalCandidate (𝒞 : Definitional.Project.
     Definitional.Project.UnarySchema 1 where
   code := closedₛ .conj (Definitional.Project.Formula.isOrdinal (.bound 0)) (Definitional.Project.Formula.equinumerous 𝒞 (.bound 0) (.bound 1))
 /-- 序数基数候选模式的模型语义。 -/
-private theorem satisfies_ordinalCardinalCandidate_iff
+private theoremₛ satisfies_ordinalCardinalCandidate_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (candidate : ℳ.Domain) :
     (ordinalCardinalCandidate 𝒞).denote env candidate ↔
@@ -29,31 +30,19 @@ private theorem satisfies_ordinalCardinalCandidate_iff
     Definitional.Project.Term.eval_bound_one_push]
   rfl
 /-- 每个序数都有唯一的基数代表。 -/
-theorem ordinalCardinal_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α) :
+theoremₛ ordinalCardinal_existsUnique
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {α} (hα : ℳ.IsOrdinal α) :
     ∃ κ,
       ℳ.IsCardinalOf 𝕀 κ α ∧
         ∀ μ, ℳ.IsCardinalOf 𝕀 μ α → μ = κ := by
-  rcases KP.exists_successor (ZF.modelsKP hZF) α with
-    ⟨successor, hSuccessor⟩
+  obtainₛ successor, hSuccessor := ⟪succₛ(α)⟫
   have hSuccessorOrdinal :
       ℳ.IsOrdinal successor :=
     KP.successor_isOrdinal (ZF.modelsKP hZF) hα hSuccessor
-  let env : Env ℳ 1 := {
-    bound := fun _ => α
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (ordinalCardinalCandidate 𝒞) env successor with
-    ⟨candidates, hCandidatesRaw⟩
-  have hCandidates (candidate : ℳ.Domain) :
-      ℳ.mem candidate candidates ↔
-        ℳ.mem candidate successor ∧
-          ℳ.IsOrdinal candidate ∧
-            ℳ.Equinumerous 𝕀 candidate α := by
-    rw [hCandidatesRaw candidate,
-      satisfies_ordinalCardinalCandidate_iff 𝕀 hZF.1 env candidate]
+  obtainₛ candidates, hCandidates := ⟪candidate ∈ successor |
+    Ord(candidate) ∧ Definitional.Project.Formula.satisfies_equinumerous_iff(candidate, α)⟫ using 𝕀
   have hCandidatesSubset :
       ℳ.MemberSubset candidates successor := by
     intro candidate hCandidate

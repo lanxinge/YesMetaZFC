@@ -24,7 +24,7 @@ set_predicate bh_budget_window_native_d / bh_budget_window_m (ω β V D W) in M 
     Sp_inter_d(D, x5, x7) ∧ Bh_badset_d(ω, β, x5, x6, x7, x8) ∧ Fs_stationary_d(ω, x6, x9, x8) → ∃ x10 ∈ W, 
     ∃ x11 ∈ W, x10 ∈ D ∧ Ct_cond_d(ω, V, x10) ∧ Ct_cond_d(ω, V, x11) ∧ Ft_le_d(x11, x8) ∧ Ft_le_d(x11, x10)⟫
 
-theorem bh_budget_window_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω β V D W : Term n) :
+theoremₛ bh_budget_window_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω β V D W : Term n) :
     Formula.satisfies ρ (bh_budget_window_m (𝒞 := 𝒞) ω β V D W) ↔
       Bh_budget_window_d I (ω.eval ρ) (β.eval ρ) (V.eval ρ) (D.eval ρ) (W.eval ρ) := by
   simp only [bh_budget_window_m, Bh_budget_window_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -40,14 +40,14 @@ theorem bh_budget_window_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω β V 
     exact ⟨b, hb, c, hc, h⟩
 
 /-- 固定底层序数，由预稠密性给平稳坏壳的共同加强留出秩窗。 -/
-theorem bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β : M.Domain}
+theoremₛ bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β}
     (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ) (hV : V_d I δ V)
     (ha : M.mem a V) (predense : Ct_predense_d I ω V D) (hβ : M.mem β δ) :
     ∃ γ, M.mem γ δ ∧ M.mem β γ ∧
       ∃ W, V_d I γ W ∧ M.mem a W ∧ Bh_budget_window_d I ω β V D W := by
   let hKP := ZF.modelsKP hZF
   obtain_dep ⟨K, hK⟩ := ZF.v_exists_l I hZF (hδ.1.mem hβ)
-  obtain_dep ⟨U, hU⟩ := ZF.exists_powerSet hZF K
+  obtainₛ U, hU := ⟪𝒫(K)⟫
   obtain_dep ⟨E, hE⟩ := sp_inter_exists_l hKP D K
   obtain_dep ⟨A, hA⟩ := bh_badset_exists_l I hZF ω β K U E
   have hUV := v_power_mem_l I hV hδ (ZF.v_mem_l I hZF hK hV hβ) hU
@@ -95,9 +95,8 @@ theorem bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β : M.Domain}
     membership c (fun x hx => TG x (cT x hx)) hW hξγ, compatible S hS⟩
 
 /-- 对每个 β，真实坏壳的相容条件有共同预算。整个预算函数由 ZFC 集合选择产生。 -/
-theorem bh_budget_exists_l (hZFC : M.Models ZFC) {ω δ V D a : M.Domain}
-    (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ) (hV : V_d I δ V)
-    (ha : M.mem a V) (predense : Ct_predense_d I ω V D) :
+theoremₛ bh_budget_exists_l (hZFC : M.Models ZFC) ..
+    (hω hδ hV ha predense) :
     ∃ f, M.IsSetFunctionFromTo I f δ δ ∧ ∀ β γ, M.PairMember I β γ f →
       M.mem β γ ∧ ∃ W, V_d I γ W ∧ M.mem a W ∧ Bh_budget_window_d I ω β V D W := by
   let hZF := ZFC.models_zf_l hZFC
@@ -130,7 +129,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 先在模型内选出各任务的候选秩，再用正则性给整张候选图定界。 -/
-theorem bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a : M.Domain}
+theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
     (hω : M.IsOmega ω) (hωδ : M.mem ω δ) (hδ : M.IsRegularCardinal I δ)
     (hV : V_d I δ V) (ha : M.mem a V) (hF : M.IsSetFunctionFromTo I F ω A)
     (tasks : ∀ n D, M.PairMember I n D F → Ct_predense_d I ω V D) :
@@ -170,7 +169,7 @@ theorem bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a : M.Domain}
       obtain_dep ⟨D,_,edge⟩ := hF.2.2 n hn
       obtain_dep ⟨ξ,hξ,win⟩ := bh_budget_above_l I hZF hω lim hV ha (tasks n D edge) hβ
       exact ⟨ξ,hξ,(single β n ξ).mpr ⟨D,edge,win⟩⟩)
-    obtain_dep ⟨R,hR⟩ := ZF.exists_range_of_setFunction hZF I hg.1 hg.2.1
+    obtainₛ R, hR := ⟪ranₛ(g)⟫
     obtain_dep ⟨η,hη,bound⟩ :=
       (Structure.IsCofinality.range_bounded_of_domain_mem hZF I hδ hωδ hg hR).exists_bound
     obtain_dep ⟨γ,hγ,hηγ⟩ := lim.2.2 η hη

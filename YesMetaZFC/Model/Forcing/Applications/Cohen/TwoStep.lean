@@ -17,7 +17,7 @@ variable (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
 include O hZFC
 
 /-- 一次取得全局 Cohen 后继名称、任意正条件下的二步序及全部泛型解释的添加成果。 -/
-theorem cohen_step_l {κ : M.Domain} (hκ : Name_d M B κ) :
+theoremₛ cohen_step_l {κ} (hκ : Name_d M B κ) :
     ∃ A T t, Cohen_names_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R z κ A T t ∧
       (∀ b, M.mem b B → b ≠ z →

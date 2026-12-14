@@ -19,15 +19,15 @@ noncomputable def Sp_trace_d (X A B : M.Domain) : Prop := ∀ t, M.mem t B ↔
   ∃ z, M.mem z A ∧ Sp_inter_d X z t
 
 include I in
-theorem sp_trace_exists_l (hZF : M.Models ZF) (X A : M.Domain) : ∃ B, Sp_trace_d (M := M) X A B := by
-  obtain_dep ⟨Q,power⟩ := ZF.exists_powerSet hZF X
+theoremₛ sp_trace_exists_l (hZF : M.Models ZF) (X A : M.Domain) : ∃ B, Sp_trace_d (M := M) X A B := by
+  obtainₛ Q, power := ⟪𝒫(X)⟫
   obtain_dep ⟨f,proj⟩ := sp_projection_exists_l I hZF power A
-  obtain_dep ⟨B,range⟩ := ZF.exists_range_of_setFunction hZF I proj.function.1 proj.function.2.1
+  obtainₛ B, range := ⟪ranₛ(f)⟫ via proj.function
   exact ⟨B,fun t => (range t).trans ⟨fun ⟨z,h⟩ => ⟨z,(proj.graph z t).mp h⟩,
     fun ⟨z,h⟩ => ⟨z,(proj.graph z t).mpr h⟩⟩⟩
 
 /-- 全域补值只为测试闭点，实际在小支撑上的全部函数值保持原图。 -/
-theorem fs_function_extend_l (hZF : M.Models ZF) {ω X Y S T F : M.Domain}
+theoremₛ fs_function_extend_l (hZF) {ω X Y S T F}
     (hω : M.IsOmega ω) (space : Fseq_space_d I ω X S) (sub : M.MemberSubset X Y)
     (fn : M.IsSetFunctionFromTo I F S X) : ∃ H, M.IsSetFunctionFromTo I H T Y ∧
       ∀ s x, M.mem s T → M.PairMember I s x F → M.PairMember I s x H := by
@@ -37,33 +37,27 @@ theorem fs_function_extend_l (hZF : M.Models ZF) {ω X Y S T F : M.Domain}
     ⟨(Structure.IsSequenceOfLength.empty I empty).2.1,
       (Structure.IsSequenceOfLength.empty I empty).2.2,fun i hi => (empty i hi).elim⟩
   obtain_dep ⟨u,hu,_⟩ := fn.2.2 o ((space o).mpr ⟨o,ho,ff⟩)
-  let ρ : Env M 3 := ⟨Fin.cases S (Fin.cases F (fun _ => u)),fun _ => u⟩
-  let φ : BinarySchema 3 := {code := closedₛ (.disj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
-    (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 4))))}
-  have sat s x : φ.denote ρ s x ↔ M.PairMember I s x F ∨ (¬ M.mem s S ∧ x = u) := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_orderedPairMem_iff I,
-      Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  obtain_dep ⟨H,hH,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := Y)
-    (fun s _ => by
-      by_cases hs : M.mem s S
-      · obtain_dep ⟨x,_,sx⟩ := fn.2.2 s hs
-        exact ⟨x,(sat s x).mpr (Or.inl sx)⟩
-      · exact ⟨u,(sat s u).mpr (Or.inr ⟨hs,rfl⟩)⟩)
-    (fun s _ x y hx hy => by
-      rcases (sat s x).mp hx with sx | ⟨nx,ex⟩ <;> rcases (sat s y).mp hy with sy | ⟨ny,ey⟩
-      · balance [fn.1.2]
-      · exact (ny (fn.input_mem_of_pairMember sx)).elim
-      · exact (nx (fn.input_mem_of_pairMember sy)).elim
-      · exact ex.trans ey.symm)
-    (fun s x _ hx => ((sat s x).mp hx).elim
-      (fun edge => sub x (fn.output_mem_of_pairMember edge)) (fun h => h.2.symm ▸ sub u hu))
-  exact ⟨H,hH,fun s x hs hx => (read s x).mpr ⟨hs,(sat s x).mpr (Or.inl hx)⟩⟩
+  obtainₛ H, hH, read := ⟪s ∈ T ↦ x ∈ Y | ⟨s, x⟩[_] ∈ F ∨ (s ∉ S ∧ x = u)⟫ using I
+  case total =>
+    intro s _
+    by_cases hs : M.mem s S
+    · obtain_dep ⟨x,_,sx⟩ := fn.2.2 s hs
+      exact ⟨x,(Or.inl sx)⟩
+    · exact ⟨u,(Or.inr ⟨hs,rfl⟩)⟩
+  case unique =>
+    intro s _ x y hx hy
+    rcases hx with sx | ⟨nx,ex⟩ <;> rcases hy with sy | ⟨ny,ey⟩
+    · balance [fn.1.2]
+    · exact (ny (fn.input_mem_of_pairMember sx)).elim
+    · exact (nx (fn.input_mem_of_pairMember sy)).elim
+    · exact ex.trans ey.symm
+  case bound =>
+    exact fun s x _ hx => hx.elim
+      (fun edge => sub x (fn.output_mem_of_pairMember edge)) (fun h => h.2.symm ▸ sub u hu)
+  exact ⟨H,hH,fun s x hs hx => (read s x).mpr ⟨hs,(Or.inl hx)⟩⟩
 
-theorem fs_trace_stationary_l (hZF : M.Models ZF) {ω X Y S T A B : M.Domain}
-    (hω : M.IsOmega ω) (hA : Fs_stationary_d I ω Y T A) (sub : M.MemberSubset X Y)
-    (space : Fseq_space_d I ω X S) (trace : Sp_trace_d (M := M) X A B) :
+theoremₛ fs_trace_stationary_l (hZF) {ω X Y S T A B}
+    (hω) (hA : Fs_stationary_d I ω Y T A) (sub space) (trace : Sp_trace_d (M := M) X A B) :
     Fs_stationary_d I ω X S B := by
   obtain_dep ⟨z,hz⟩ := hA.2.2.1
   obtain_dep ⟨t,cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) X z
@@ -94,7 +88,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 条件的真实并支撑仍属于同一累积层。 -/
-theorem ft_support_rank_l (hZF : M.Models ZF) {δ V a X : M.Domain}
+theoremₛ ft_support_rank_l (hZF : M.Models ZF) {δ V a X}
     (rank : V_d I δ V) (ha : M.mem a V) (union : M.IsUnionOf X a) : M.mem X V := by
   obtain_dep ⟨α,W,hα,rankW,sub⟩ := (ZF.v_unfold_l I hZF rank a).mp ha
   apply v_subset_mem_l I rank (ZF.v_mem_l I hZF rankW rank hα)
@@ -106,22 +100,16 @@ noncomputable def Ct_meet_d (ω X Y Z a b c : M.Domain) : Prop := ∀ t, M.mem t
   M.MemberSubset t Z ∧ M.CardinalLessOrEqual I t ω ∧
     (∃ u, M.mem u a ∧ Sp_inter_d X t u) ∧ ∃ v, M.mem v b ∧ Sp_inter_d Y t v
 
-theorem ct_meet_exists_l (hZF : M.Models ZF) (ω X Y Z a b : M.Domain) :
+theoremₛ ct_meet_exists_l (hZF) (ω X Y Z a b : M.Domain) :
     ∃ c, Ct_meet_d I ω X Y Z a b c := by
-  obtain_dep ⟨Q,power⟩ := ZF.exists_powerSet hZF Z
-  let ρ : Env M 5 := ⟨Fin.cases ω (Fin.cases X (Fin.cases Y (Fin.cases a (fun _ => b)))),fun _ => Z⟩
-  let φ : UnarySchema 5 := {code := closedₛ (.conj (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1))
-    (.conj (.existsE (.conj (.mem .newest (.bound 5)) (sp_inter_m (.bound 3) (.bound 1) .newest)))
-      (.existsE (.conj (.mem .newest (.bound 6)) (sp_inter_m (.bound 4) (.bound 1) .newest)))))}
-  have sat t : φ.denote ρ t ↔ M.CardinalLessOrEqual I t ω ∧
-      (∃ u, M.mem u a ∧ Sp_inter_d X t u) ∧ ∃ v, M.mem v b ∧ Sp_inter_d Y t v := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
-      Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,sp_inter_sat_l]; rfl
-  obtain_dep ⟨c,read⟩ := ZF.separation_exists_d hZF φ ρ Q
-  exact ⟨c,fun t => (read t).trans (and_congr (power t) (sat t))⟩
+  obtainₛ Q, power := ⟪𝒫(Z)⟫
+  obtainₛ c, read := ⟪t ∈ Q |
+    Formula.satisfies_cardinalLessOrEqual_iff(t, ω) ∧ (∃ u ∈ a,
+      Sp_inter_d(X, t, u)) ∧ ∃ v ∈ b, Sp_inter_d(Y, t, v)⟫ using I
+  exact ⟨c,fun t => (read t).trans (and_congr (power t) Iff.rfl)⟩
 
 /-- 两个原条件的可数迹之并恰为共同支撑迹，故可数性可从低条件回收。 -/
-theorem ct_trace_countable_l (hZF : M.Models ZF) {ω X Y Z z t u v : M.Domain}
+theoremₛ ct_trace_countable_l (hZF) {ω X Y Z z t u v}
     (hω : M.IsOmega ω) (join : M.IsUnionOfTwo Z X Y)
     (ct : Sp_inter_d Z z t) (cu : Sp_inter_d X z u) (cv : Sp_inter_d Y z v)
     (hu : M.CardinalLessOrEqual I u ω) (hv : M.CardinalLessOrEqual I v ω) :
@@ -132,15 +120,15 @@ theorem ct_trace_countable_l (hZF : M.Models ZF) {ω X Y Z z t u v : M.Domain}
   exact and_or_left
 
 /-- 任意全塔共同加强都能上推为同低秩内的实际可数共同加强。 -/
-theorem ct_common_refine_l (hZF : M.Models ZF) {ω δ V W a b d : M.Domain}
-    (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
+theoremₛ ct_common_refine_l (hZF) {ω δ V W a b d}
+    (hω) (limit : M.IsLimitOrdinal δ) (rank)
     (ha : Ct_cond_d I ω V a) (hb : Ct_cond_d I ω V b)
     (hd : Ft_cond_d I ω W d) (da : Ft_le_d (M := M) d a) (db : Ft_le_d (M := M) d b) :
     ∃ c, Ct_cond_d I ω V c ∧ Ft_le_d (M := M) d c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
   obtain_dep ⟨_,X,S,ua,sa⟩ := ha.1
   obtain_dep ⟨_,Y,T,ub,sb⟩ := hb.1
   obtain_dep ⟨_,D,L,ud,sd⟩ := hd
-  obtain_dep ⟨Z,join⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) X Y
+  obtainₛ Z, join := ⟪X ∪ Y⟫
   have xz : M.MemberSubset X Z := fun x hx => (join x).mpr (Or.inl hx)
   have yz : M.MemberSubset Y Z := fun x hx => (join x).mpr (Or.inr hx)
   have readA := ft_le_read_l hZF.1 ud ua da
@@ -164,7 +152,7 @@ theorem ct_common_refine_l (hZF : M.Models ZF) {ω δ V W a b d : M.Domain}
   have hY := ft_support_rank_l I hZF rank hb.1.1 ub
   obtain_dep ⟨U,hU,xU,yU⟩ := v_joint_bound_l I rank hX hY
   have hZ := v_subset_mem_l I rank hU (fun x hx => ((join x).mp hx).elim (xU x) (yU x))
-  obtain_dep ⟨Q,power⟩ := ZF.exists_powerSet hZF Z
+  obtainₛ Q, power := ⟪𝒫(Z)⟫
   have hc := v_subset_mem_l I rank (v_power_mem_l I rank limit hZ power)
     (fun t ht => (power t).mpr ((meet t).mp ht).1)
   refine ⟨c,⟨⟨hc,Z,K,uc,stationary⟩,fun t ht => ((meet t).mp ht).2.1⟩,

@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-private theorem restriction_raw_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a r α : Term n) :
+private theoremₛ restriction_raw_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a r α : Term n) :
     Formula.satisfies ρ (Formula.isRestriction kpair_convention_l a r α) ↔
       (∀ v, M.mem v (a.eval ρ) → ∃ i s, KPair_d M v i s) ∧
         ∀ i s, Entry_d M i s (a.eval ρ) ↔ M.mem i (α.eval ρ) ∧ Entry_d M i s (r.eval ρ) := by
@@ -22,10 +22,10 @@ private theorem restriction_raw_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a
     kpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   rfl
 
-theorem smem_restriction_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
+theoremₛ smem_restriction_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
     (hM : Smdl_d I c H T) (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
-    (hH : M.TransitiveSet H) (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {n}
-    (ρ : Env (smdl_structure_l I (R := T) hM.2.1) n) (a r α : Term n) :
+    (hH : M.TransitiveSet H) (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b) {n}
+    (ρ : Env (smdl_structure_l I (R := T) hM.2.1) n) (a r α) :
     Formula.satisfies ρ (Formula.isRestriction kpair_convention_l a r α) ↔
       M.IsRestrictionOf (kpair_interpretation_l M hE hP) (a.eval ρ).val (r.eval ρ).val (α.eval ρ).val := by
   let L := smdl_structure_l I (R := T) hM.2.1
@@ -67,7 +67,7 @@ theorem smem_restriction_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
         (and_congr (smem_member_l I hM hT i S) (smem_entry_l I hM hT hH i s R)).symm)
 
 /-- N 中两个参数所确定的实际限制图仍属于 N；只需 ZF 和 χ 为极限序数。 -/
-theorem selem_restriction_l (hZF : M.Models ZF) {ω χ H c T d N S α p q}
+theoremₛ selem_restriction_l (hZF : M.Models ZF) {ω χ H c T d N S α p q}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hT : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y T ↔

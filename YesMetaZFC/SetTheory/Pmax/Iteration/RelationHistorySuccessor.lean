@@ -11,8 +11,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 把已构造的一对后继和精确比较图写入迭代史。到新行的任意旧箭头继承末边的交换方程。 -/
-theorem il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F
-    c X R d Y S c' X' R' d' Y' S' a b f f' u v : M.Domain}
+theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X' R' d' Y' S' a b f f' u v}
     (hw : M.IsOmega ω) (hα : M.SuccessorOf α ξ)
     (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
     (h : Il_pair_rows_d I α Q G Q' G' A F)
@@ -128,8 +127,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从给定末项及两条实际后继箭头生成下一份历史记录。换码比较逐箭头保持，旧历史逐列进入新记录。 -/
-theorem il_history_append_successor_l {ω α ξ T Q G H r Q' G' A F
-    c X R d Y S c' X' R' d' Y' S' a b f f' u v : M.Domain}
+theoremₛ il_history_append_successor_l {ω α ξ T Q G H r Q' G' A F c X R d Y S c' X' R' d' Y' S' a b f f' u v}
     (hw : M.IsOmega ω) (hs : M.SuccessorOf α ξ) (small : It_diagram_d I ω α T Q G)
     (seq : Il_history_sequence_d Z (ω := ω) (α := α) (T := T) (Q := Q) (G := G) H)
     (last : Rd_entry_d ξ r H) (code : Rt_tuple_d (fun i : Fin 8 => [α,T,Q,G,Q',G',A,F].get i) r)

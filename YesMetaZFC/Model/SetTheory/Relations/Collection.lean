@@ -13,7 +13,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 include hZF
 
 /-- 小性、任意子集及统一函数的全称闭包沿实际初等图双向传输。 -/
-theorem sc_collection_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_collection_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
     (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S)
     (ex : Extensional (smdl_structure_l I (R := R) hm.2.1))
     (ey : Extensional (smdl_structure_l I (R := S) hn.2.1)) (hq : Smap_d I ω c d X Y q) :
@@ -91,7 +91,7 @@ theorem sc_collection_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
         (Fin.cases hμ (Fin.cases hD (Fin.cases he (fun _ => hA)))),
         ← h₃.sat_l I hZF build.program build.root Z U E f, read Z U E b f model A en hE hf hA]
       rfl
-    obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+    obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
     have valid f (hf : M.mem f E) : Ssat_d I X R E F₄ n₄ r₄ f := by
       obtain_dep ⟨A, hA, hsA⟩ := ((hE f).mp hf).2.2 s hs
       obtain_dep ⟨D, hD, hνD⟩ := ((hE f).mp hf).2.2 ν hνω
@@ -134,7 +134,7 @@ theorem sc_collection_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
 
 omit hZF in
 /-- 固定定义域上的统一化证书直接产生该内部程序的实际函数。 -/
-theorem Sc_uniform_d.raw_l {ω Y S K F n r i j g : M.Domain} (nx : ∃ x, M.mem x Y)
+theoremₛ Sc_uniform_d.raw_l {ω Y S K F n r i j g} (nx : ∃ x, M.mem x Y)
     (D : (smdl_structure_l I (R := S) nx).Domain) (source : Sc_uniform_d I ω Y S D.val)
     (hK : M.IsFunctionSpace I K ω Y) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hj : M.mem j ω) (hij : i ≠ j) (hg : M.mem g K)
@@ -147,11 +147,9 @@ theorem Sc_uniform_d.raw_l {ω Y S K F n r i j g : M.Domain} (nx : ∃ x, M.mem 
     (fun x hx ha => (total ⟨x, hx⟩ ha).elim fun y hy => ⟨y.val, y.property, hy⟩)
 
 /-- 大集合上逐点存在已足够：追加成员守卫，在其余坐标仍产生源内的全定义代表。 -/
-theorem Sc_uniform_d.on_l {ω Y S K F n r i j g : M.Domain}
-    (hω : M.IsOmega ω) (nx : ∃ x, M.mem x Y)
-    (D A : (smdl_structure_l I (R := S) nx).Domain) (source : Sc_uniform_d I ω Y S D.val)
-    (hK : M.IsFunctionSpace I K ω Y) (hF : Sfm_d I ω n F) (hr : M.mem r n)
-    (hi : M.mem i ω) (hj : M.mem j ω) (hij : i ≠ j) (hg : M.mem g K)
+theoremₛ Sc_uniform_d.on_l ..
+    (hω nx)
+    (D A : (smdl_structure_l I (R := S) nx).Domain) (source hK hF hr hi hj hij hg)
     (total : ∀ x : (smdl_structure_l I (R := S) nx).Domain, M.PairMember I x.val D.val S → M.PairMember I x.val A.val S →
       ∃ y : (smdl_structure_l I (R := S) nx).Domain, Sbin_d I Y S K F n r i j g x.val y.val) :
     ∃ B C : (smdl_structure_l I (R := S) nx).Domain, Fn0_d D C B ∧

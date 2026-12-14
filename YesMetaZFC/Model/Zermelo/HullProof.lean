@@ -11,7 +11,7 @@ open Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-theorem sc_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
+theoremₛ sc_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
     (ξ : VariableRenaming b b') (η : VariableRenaming f f') (d : V.{u})
     (ρ : Env.{u} b' f') (τ : Env.{u} b f)
     (h : ∀ {s} (i : Variable b s), ρ.boundVal (ξ i) = τ.boundVal i)
@@ -45,27 +45,27 @@ theorem sc_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
     | exact nn_congr ⟨fun ⟨x, hx, p⟩ => ⟨x, hx, (e x).mp p⟩,
         fun ⟨x, hx, p⟩ => ⟨x, hx, (e x).mpr p⟩⟩
 
-theorem sc_weaken {b f s} (φ : FirstOrder.Formula ℒ b f) (d : V.{u}) (ρ : Env.{u} b f) (x : V.{u}) :
+theoremₛ sc_weaken {b f s} (φ d) (ρ : Env.{u} b f) (x : V.{u}) :
     sc_sat (φ.weakenFree s) d (ρ.pushFree x) ↔ sc_sat φ d ρ :=
   sc_rename φ _ _ d _ _ (fun _ => rfl) (fun _ => rfl)
 
-theorem sc_inst_value {b f s} (φ : FirstOrder.Formula ℒ (s :: b) f)
-    (t : FirstOrder.Term ℒ b f s) (d : V.{u}) (ρ : Env.{u} b f) :
+theoremₛ sc_inst_value {b f s} (φ : FirstOrder.Formula ℒ (s :: b) f)
+    (t : FirstOrder.Term ℒ b f s) (d ρ) :
     sc_sat (φ.instantiateTop t) d ρ ↔ sc_sat φ d (ρ.pushBound (t.eval ρ)) :=
   sc_subst φ _ _ d _ _ (fun i => match i with | .here => rfl | .there _ => rfl) (fun _ => rfl)
 
-theorem sc_abstract {b f s} (φ : FirstOrder.Formula ℒ b (s :: f))
-    (d : V.{u}) (ρ : Env.{u} b f) (x : V.{u}) :
+theoremₛ sc_abstract {b f s} (φ : FirstOrder.Formula ℒ b (s :: f))
+    (d ρ x) :
     sc_sat φ.abstractFreeTop d (ρ.pushBound x) ↔ sc_sat φ d (ρ.pushFree x) :=
   sc_subst φ _ _ d _ _ (fun _ => rfl) (fun i => match i with | .here => rfl | .there _ => rfl)
 
-theorem sc_forall {b f s} (φ : FirstOrder.Formula ℒ b (s :: f)) (d : V.{u}) (ρ : Env.{u} b f) :
+theoremₛ sc_forall {b f s} (φ d ρ) :
     sc_sat (φ.forallFreeTop s) d ρ ↔ ∀ x, x ∈ d → sc_sat φ d (ρ.pushFree x) := by
   cases s
   exact ⟨fun h x hx => (sc_abstract φ d ρ x).mp (h x hx),
     fun h x hx => (sc_abstract φ d ρ x).mpr (h x hx)⟩
 
-theorem sc_exists_free {b f s} (φ : FirstOrder.Formula ℒ b (s :: f)) (d : V.{u}) (ρ : Env.{u} b f) :
+theoremₛ sc_exists_free {b f s} (φ d ρ) :
     sc_sat (φ.existsFreeTop s) d ρ ↔ ¬¬∃ x, x ∈ d ∧ sc_sat φ d (ρ.pushFree x) := by
   cases s
   exact nn_congr ⟨fun ⟨x, hx, p⟩ => ⟨x, hx, (sc_abstract φ d ρ x).mp p⟩,
@@ -74,20 +74,20 @@ theorem sc_exists_free {b f s} (φ : FirstOrder.Formula ℒ b (s :: f)) (d : V.{
 noncomputable abbrev Sc_free {b f} (d : V.{u}) (ρ : Env.{u} b f) : Prop :=
   ∀ {s} (i : Variable f s), ρ.freeVal i ∈ d
 
-private theorem sc_tm_mem {f s} (t : OpenTerm ℒ f s) {d : V.{u}} {ρ : Env.{u} [] f}
+private theoremₛ sc_tm_mem {f s} (t : OpenTerm ℒ f s) {d : V.{u}} {ρ : Env.{u} [] f}
     (h : Sc_free d ρ) : t.eval ρ ∈ d := by
   cases t with
   | bvar i => nomatch i
   | fvar i => exact h i
   | app g _ => nomatch g
 
-private theorem sc_eq_value {b f s} (t t' : FirstOrder.Term ℒ b f s) (d : V.{u}) (ρ : Env.{u} b f) :
+private theoremₛ sc_eq_value {b f s} (t t' : FirstOrder.Term ℒ b f s) (d ρ) :
     sc_sat (.equal t t') d ρ ↔ V.eq (t.eval ρ) (t'.eval ρ) :=
   (sat_weaken (s := SetSort.set) (.equal t t') ρ d).trans (sat_eq t t' ρ)
 
 /-- 原全部逻辑公理在带成员证书的环境中有效。 -/
-theorem sc_axiom {f} {φ : OpenFormula ℒ f} (p : HilbertBaseAxiom ℒ φ)
-    (d : V.{u}) (ρ : Env.{u} [] f) (hρ : Sc_free d ρ) : sc_sat φ d ρ := by
+theoremₛ sc_axiom {f} {φ} (p : HilbertBaseAxiom ℒ φ)
+    (d) (ρ : Env.{u} [] f) (hρ : Sc_free d ρ) : sc_sat φ d ρ := by
   cases p with
   | implication_distribution _ _ _ => exact fun h k p => h p (k p)
   | self_implication _ | weakening _ _ => exact fun h _ => h
@@ -130,9 +130,9 @@ theorem sc_axiom {f} {φ : OpenFormula ℒ f} (p : HilbertBaseAxiom ℒ φ)
         fun _ => V.eq_refl _⟩).mp ((sc_inst_value φ t d ρ).mp k)
 
 /-- 重放原 Z 推导的全部六条规则；新参数可为任意已经进入闭包的对象。 -/
-theorem hl_replay {f} {φ : OpenFormula ℒ f}
+theoremₛ hl_replay {f} {φ}
     (p : HilbertDerivation (Project.fo_theory SetTheory.Z) f φ)
-    (d : V.{u}) (h : Sl_trans d) (ρ : Env.{u} [] f) (hρ : Sc_free (hl_range d) ρ) :
+    (d) (h : Sl_trans d) (ρ) (hρ : Sc_free (hl_range d) ρ) :
     sc_sat φ (hl_range d) ρ := by
   induction p with
   | logical_axiom p => balance [sc_axiom]
@@ -155,19 +155,19 @@ theorem hl_replay {f} {φ : OpenFormula ℒ f}
       (fun _ => rfl) (fun _ => rfl)).mpr (ih _ (fun i => sc_tm_mem (θ i) hρ))
 
 /-- 收集池的成员证书直接接到原 Z 证明的自由参数，不再要求它属于旧载体。 -/
-theorem hl_pool_replay {b f} {ψ : OpenFormula ℒ [.set]}
+theoremₛ hl_pool_replay {b f} {ψ}
     (p : HilbertDerivation (Project.fo_theory SetTheory.Z) [.set] ψ)
-    (φ : FirstOrder.Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f) (a : V.{u}) :
+    (φ : FirstOrder.Formula ℒ b (.set :: .set :: f)) (ρ) (a : V.{u}) :
     sc_sat ψ (hl_range gl_space) (FirstOrder.Env.empty.pushFree (gl_pool φ ρ a)) :=
   hl_replay p gl_space sl_space_trans _ (fun i => match i with
     | .here => hl_power gl_space _ (gl_pool_bound φ ρ a)
     | .there i => nomatch i)
 
 /-- 同一载体内的后续收集也直接产生原 Z 证明所需的参数证书。 -/
-theorem hl_collect_replay {n} {ψ : OpenFormula ℒ [.set]}
-    (p : HilbertDerivation (Project.fo_theory SetTheory.Z) [.set] ψ)
+theoremₛ hl_collect_replay {n} {ψ}
+    (p)
     (φ : Project.BinarySchema n) (r i w : V.{u}) (h : Sl_trans w)
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) :
+    (ρ : Env.{u} (Project.fo_bound_context n) []) (a) :
     sc_sat ψ (hl_range w) (FirstOrder.Env.empty.pushFree (sc_collect φ r i w ρ a)) :=
   hl_replay p w h _ (fun j => match j with
     | .here => hl_power w _ (sc_collect_bound φ r i w ρ a)

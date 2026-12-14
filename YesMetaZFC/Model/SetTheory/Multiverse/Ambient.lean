@@ -19,10 +19,10 @@ section
 variable {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
 local_alias "B" => gh_sg_m hw
 
-theorem gh_sg_rel_l (X Y : (B).model.Domain) (p : (B).model.Domain → (B).model.Domain → Prop) :
+theoremₛ gh_sg_rel_l (X Y : (B).model.Domain) (p : (B).model.Domain → (B).model.Domain → Prop) :
     ∃ R, (B).model.IsSetRelation (B).pair_l R ∧ ∀ x y,
       (B).model.PairMember (B).pair_l x y R ↔ (B).model.mem x X ∧ (B).model.mem y Y ∧ p x y := by
-  obtain_dep ⟨D, d⟩ := ZF.exists_cartesianProduct (B).zf (B).pair_l X Y
+  obtainₛ D, d := ⟪X × Y⟫ using (B).pair_l via (B).zf
   obtain_dep ⟨R, h⟩ := SG_set.separation D (fun a => ∃ x y, (B).pair_l.Codes a x y ∧ p x y)
   refine ⟨R, fun a ha => ((h a).mp ha).2.elim fun x hx => hx.elim fun y hy => ⟨x,y,hy.1⟩, ?_⟩
   intro x y
@@ -37,7 +37,7 @@ theorem gh_sg_rel_l (X Y : (B).model.Domain) (p : (B).model.Domain → (B).model
     obtain_dep ⟨a,ab⟩ := (B).pair_l.total x y
     exact ⟨a,ab,(h a).mpr ⟨(d a).mpr ⟨x,hx,y,hy,ab⟩,x,y,ab,hp⟩⟩
 
-theorem gh_sg_fun_l {X Y : (B).model.Domain}
+theoremₛ gh_sg_fun_l {X Y}
     (e : {x // (B).model.mem x X} → {y // (B).model.mem y Y}) :
     ∃ f, (B).model.IsSetFunctionFromTo (B).pair_l f X Y ∧ ∀ x y,
       (B).model.PairMember (B).pair_l x y f ↔ ∃ a : {x // (B).model.mem x X}, a.val = x ∧ (e a).val = y := by
@@ -55,8 +55,8 @@ theorem gh_sg_fun_l {X Y : (B).model.Domain}
     exact congrArg (fun t => (e t).val) (Subtype.ext (ha.trans hb.symm))
   · exact ⟨fun hx => ⟨_,edge ⟨x,hx⟩⟩,fun ⟨y,hy⟩ => ((hf x y).mp hy).1⟩
 
-theorem gh_sg_inj_l {X Y : (B).model.Domain}
-    (e : {x // (B).model.mem x X} → {y // (B).model.mem y Y})
+theoremₛ gh_sg_inj_l ..
+    (e)
     (inj : Function.Injective e) :
     ∃ f, (B).model.IsSetInjectionFromTo (B).pair_l f X Y ∧ ∀ x y,
       (B).model.PairMember (B).pair_l x y f ↔ ∃ a : {x // (B).model.mem x X}, a.val = x ∧ (e a).val = y := by
@@ -67,9 +67,8 @@ theorem gh_sg_inj_l {X Y : (B).model.Domain}
   obtain ⟨b,rfl,hb⟩ := (E y z).mp hy
   exact congrArg Subtype.val (inj (Subtype.ext (ha.trans hb.symm)))
 
-theorem gh_sg_bij_l {X Y : (B).model.Domain}
-    (e : {x // (B).model.mem x X} → {y // (B).model.mem y Y})
-    (inj : Function.Injective e) (onto : Function.Surjective e) :
+theoremₛ gh_sg_bij_l ..
+    (e inj) (onto : Function.Surjective e) :
     ∃ f, (B).model.IsSetBijectionFromTo (B).pair_l f X Y ∧ ∀ x y,
       (B).model.PairMember (B).pair_l x y f ↔ ∃ a : {x // (B).model.mem x X}, a.val = x ∧ (e a).val = y := by
   obtain_dep ⟨f,ff,E⟩ := gh_sg_inj_l hw e inj
@@ -78,7 +77,7 @@ theorem gh_sg_bij_l {X Y : (B).model.Domain}
   obtain_dep ⟨a,ha⟩ := onto ⟨y,hy⟩
   exact ⟨a.val,a.property,(E a.val y).mpr ⟨a,rfl,congrArg Subtype.val ha⟩⟩
 
-theorem gh_sg_encode_l (M : SetTheory.Structure.{v})
+theoremₛ gh_sg_encode_l (M : SetTheory.Structure.{v})
     (count : ∃ f : Nat → M.Domain, Function.Surjective f) :
     ∃ N : (B).world_m, ∃ e : M.Domain → N.native_l.Domain,
       Function.Injective e ∧ Function.Surjective e ∧

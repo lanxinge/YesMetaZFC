@@ -15,8 +15,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 实际出现过字母的树含非空节点，其真实标签对排除树为序数。 -/
-theorem Td_letter_d.not_ordinal_l (hirr : ∀ x, ¬ M.mem x x)
-    {side : Bool} {S z : M.Domain} (letter : Td_letter_d side S z) : ¬ M.IsOrdinal S := by
+theoremₛ Td_letter_d.not_ordinal_l (hirr : ∀ x, ¬ M.mem x x)
+    {side} {S z} (letter : Td_letter_d side S z) : ¬ M.IsOrdinal S := by
   obtain_dep ⟨q,i,p,x,a,b,t,hq,⟨u,pair,hu⟩,_⟩ := letter
   exact fun ordinal => pair.not_transitive_l M hirr ((ordinal.mem hq).mem hu).transitive
 
@@ -26,8 +26,8 @@ local_alias "I" => kpair_interpretation_l M hE hP
 include hirr
 
 /-- π 从新位置指向原位置；只约束两新增槽的集合，不预设其各自固定。 -/
-theorem td_reply_endpoints_l
-    {e k q l m r s a b S T p z β π : M.Domain}
+theoremₛ td_reply_endpoints_l
+    {e k q l m r s a b S T p z β π}
     (empty : ∀ x, ¬ M.mem x e) (heq : M.mem e q)
     (sl : M.SuccessorOf l q) (sm : M.SuccessorOf m l)
     (old : M.IsSetFunction I r) (oldRoot : Rd_entry_d e S r)
@@ -128,8 +128,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 恢复记录可有不同坐标次序；输出双射明确连接同一个原回答元组。 -/
-theorem td_reply_record_l
-    {ω e k d q l m X S a b r s p β π : M.Domain}
+theoremₛ td_reply_record_l
+    {ω e k d q l m X S a b r s p β π}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hm : M.mem m ω)
     (add : M.IsOrdinalAddition I d k k) (sq : M.SuccessorOf q d)
     (sl : M.SuccessorOf l q) (sm : M.SuccessorOf m l)
@@ -157,7 +157,7 @@ theorem td_reply_record_l
   subst l'
   have em := record.height_end.eq hZF.1 sm
   subst m'
-  obtain ⟨ρ,cut⟩ := ZF.exists_restriction hZF I π q
+  obtainₛ ρ, cut := ⟪π ↾ q⟫ using I
   have base := cut.isSetFunctionFromTo perm.1.1 qm
   have small : M.IsSetFunctionFromTo I ρ q q := ⟨base.1,base.2.1,fun i hi => by
     obtain_dep ⟨j,_,ij⟩ := base.2.2 i hi
@@ -201,8 +201,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原字母真实出现即可处理零轮，无需假定旧节点具有正长度。 -/
-theorem td_reply_restore_l
-    {ω A e k d q l m X S T a b r s p β π ζ : M.Domain}
+theoremₛ td_reply_restore_l
+    {ω A e k d q l m X S T a b r s p β π ζ}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hm : M.mem m ω)
     (add : M.IsOrdinalAddition I d k k) (sq : M.SuccessorOf q d)
     (sl : M.SuccessorOf l q) (sm : M.SuccessorOf m l)
@@ -228,23 +228,19 @@ theorem td_reply_restore_l
   exact ⟨eq,by balance [td_reply_record_l]⟩
 
 /-- 原 dcp、任意原回答和原三查询直接给出同一 w 的可继续记录。 -/
-theorem td_reply_descend_l
-    {ω A k e d₀ q l m κ τ U D V W B C v w b₀ a₀ z₀ η Y c R r δ α
-      q₁ q₂ q₃ S a b ζ : M.Domain} {σ : Fin 7 → M.Domain}
-    (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e)
+theoremₛ td_reply_descend_l
+    {ω A k e d₀ q l m κ τ U D V W B C v w b₀ a₀ z₀ η Y c R r δ α q₁ q₂ q₃ S a b ζ} {σ}
+    (hw empty)
     (prog : Ts_program_d hZF ω q b₀ σ a₀ z₀)
     (hY : V_d I η Y) (model : Smem_d I c Y R)
     (type : Tt_realized_d I ω c Y R q r δ U D v) (oldHeight : M.SuccessorOf η α)
-    (hκ : M.IsLimitOrdinal κ) (hτ : M.IsLimitOrdinal τ) (hm : M.mem m ω)
+    (hκ : M.IsLimitOrdinal κ) (hτ : M.IsLimitOrdinal τ) (hm)
     (hB : V_d I κ B) (oldConstants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ)
     (hC : V_d I τ C) (constants : ∀ x, M.mem x V ↔ M.mem x C ∨ x = τ)
     (pool : Tt_pool_d I ω m V W) (sub : M.MemberSubset w W)
     (subtype : Ts_subtype_d ω q κ τ m U w b₀ σ z₀ v)
     (add : M.IsOrdinalAddition I d₀ k k) (sq : M.SuccessorOf q d₀)
-    (sl : M.SuccessorOf l q) (sm : M.SuccessorOf m l)
-    (root : Rd_entry_d e S r) (groups : Td_groups_d I ω e q r a b)
-    (fa : Tg_graph_d I k a) (fb : Tg_graph_d I k b)
-    (rootS : M.mem e S) (letter : Td_letter_d false S ζ)
+    (sl sm root groups fa fb rootS letter)
     (pendingQuery : Td_pending_query_d I ω A e m q V W k q₁)
     (boundQuery : Tg_bound_query_d I ω e l m V W q₂)
     (heightQuery : Tg_height_query_d I ω l m V W q₃)

@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
-private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) (trS : M.TransitiveSet S) (oα : M.IsOrdinal α)
+private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M.TransitiveSet S) (oα : M.IsOrdinal α)
     (cs : M.CardinalLessOrEqual I S ω) (ca : M.CardinalLessOrEqual I α ω)
     (ψ : S1_binary 1) (lev : ψ.schema.denote (ja_env_l S) α D)
     (unique : ∀ y, ψ.schema.denote (ja_env_l S) α y → D = y) : M.CardinalLessOrEqual I D ω := by
@@ -21,9 +21,9 @@ private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) 
   have old : Formula.satisfies (⟨v,fun _ => ω⟩ : Env M 4) ψ.matrix.code.erase :=
     (Formula.closed_env_l _ ψ.matrix.code.closed slots).mp
       ((UnarySchema.denote_iff ψ.matrix.toUnarySchema _ t).mp cert)
-  obtain_dep ⟨U,union⟩ := KP.exists_unionOfTwo K S α
-  obtain_dep ⟨P,add⟩ := KP.exists_insert K U S
-  obtain_dep ⟨A,add'⟩ := KP.exists_insert K P α
+  obtainₛ U, union := ⟪S ∪ α⟫
+  obtainₛ P, add := ⟪U ∪ {S}⟫
+  obtainₛ A, add' := ⟪P ∪ {α}⟫
   have incl x (hx : M.mem x U) : M.mem x A := (add' x).mpr (.inl ((add x).mpr (.inl hx)))
   have trA : M.TransitiveSet A := by
     intro x hx y hy
@@ -37,7 +37,7 @@ private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) 
   have cnt := ZF.countable_insert_l I Z hw
     (ZF.countable_insert_l I Z hw (ZF.countable_union_two_l I Z hw cs ca union) add) add'
   obtain_dep ⟨F,_,fv⟩ := ZF.finite_params_l I Z hw v
-  obtain_dep ⟨p,pair⟩ := KP.exists_pair K A F
+  obtainₛ p, pair := ⟪{A, F}⟫
   obtain_dep ⟨ν,V,rank,pV⟩ := ZF.v_cover_l I Z p
   have tr := v_transitive_l I rank
   have aV := tr p pV A ((pair A).mpr (.inl rfl))
@@ -56,14 +56,13 @@ private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) 
       ((Formula.closed_env_l _ ψ.matrix.code.closed env).mp mat)⟩
   have eq := unique (w 1) stage
   have sub : M.MemberSubset D B := trB D (eq.symm ▸ inside 1)
-  obtain_dep ⟨f,ff⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ f, ff := ⟪D ↪ B⟫ using I via sub
   obtain_dep ⟨g,gg⟩ := small
   balance [ZF.exists_compositionInjection Z]
 
 /-- 传递种子和层号逐点固定。只搬运决定相对层的有界递归证书，输出的唯一性
     将坍塌壳中的层值识别为原层。因此层的可数性不要求层自身满足替换。 -/
-theorem ja_countable_l {ω S α D : M.Domain} (hw : M.IsOmega ω) (trS : M.TransitiveSet S) (oα : M.IsOrdinal α)
-    (cs : M.CardinalLessOrEqual I S ω) (ca : M.CardinalLessOrEqual I α ω)
+theoremₛ ja_countable_l {ω S α D} (hw trS oα cs ca)
     (lev : Ja_value_d S α D) : M.CardinalLessOrEqual I D ω :=
   ja_countable_value_l CM hw trS oα cs ca (rc_value_s ja_op_s) lev
     (fun _ h => ja_value_unique_l S (ZF.models_kpi_l Z) lev h)

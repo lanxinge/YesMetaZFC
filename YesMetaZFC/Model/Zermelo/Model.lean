@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional
 universe u
 
 /-- 原 Project Z 的七项固定公理和完整分离模式。 -/
-theorem project_z (s : Project.Sentence) (hs : SetTheory.Z s) (ρ : PEnv.{u} 0) :
+theoremₛ project_z (s : Project.Sentence) (hs : SetTheory.Z s) (ρ : PEnv.{u} 0) :
     value s.formula ρ := by
   cases hs with
   | extensionality => exact fun _ _ h => V.ext h
@@ -27,14 +27,14 @@ theorem project_z (s : Project.Sentence) (hs : SetTheory.Z s) (ρ : PEnv.{u} 0) 
   | separation φ => exact closure_valid _ ρ (fun b => separation_core φ ⟨b, ρ.free⟩)
 
 /-- 实际载体及已验证的经典规则满足原纯一阶 Z 理论。 -/
-theorem models_z : model.{u}.models (Project.fo_theory SetTheory.Z) := by
+theoremₛ models_z : model.{u}.models (Project.fo_theory SetTheory.Z) := by
   intro φ ⟨s, hs, e⟩ ρ
   cases e
   exact (formula_correct s.formula s.freeClosed ρ
     ⟨Fin.elim0, fun _ => V.empty⟩ (fun i => Fin.elim0 i)).mpr (project_z s hs _)
 
 /-- 原 Hilbert 推导的一致性，直接消费上述非平凡模型。 -/
-theorem z_consistent : Logic.FirstOrder.Derives.Consistent
+theoremₛ z_consistent : Logic.FirstOrder.Derives.Consistent
     (Project.fo_theory SetTheory.Z) ([] : Logic.FirstOrder.Context ℒ []) :=
   rules.{0}.consistent_of_models not_false models_z
 

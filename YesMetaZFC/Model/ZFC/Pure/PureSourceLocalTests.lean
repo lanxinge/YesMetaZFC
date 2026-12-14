@@ -19,7 +19,7 @@ variable (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
 variable (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
 variable (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
 
-theorem logical : UnaryAgreement h𝒩 (ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition := by
+theoremₛ logical : UnaryAgreement h𝒩 (ObjectLogicalAxiom.localTest C S hSuccessor hPower hInfinity).condition := by
   apply PureSourceHorn.localTest
   intro rule hr
   obtain ⟨shape, _, rfl⟩ := List.mem_map.mp hr
@@ -29,7 +29,7 @@ theorem logical : UnaryAgreement h𝒩 (ObjectLogicalAxiom.localTest C S hSucces
   | false => balance [horn_localTest, ObjectFormulaSyntax.descending]
   | true => balance [horn_localTest, ObjectSyntaxTransform.descending]
 
-theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition)
+theoremₛ query (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition)
     (kind : ObjectProofNode.Kind) :
     UnaryAgreement h𝒩 (ObjectProofNode.queryTest C S hSuccessor hPower hInfinity test kind).condition := by
   cases kind with
@@ -39,7 +39,7 @@ theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h�
   | logical => balance [logical]
   | «axiom» => exact hTest
 
-theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition) :
+theoremₛ node (test hTest) :
     UnaryAgreement h𝒩 (ObjectProofNode.localTest C S hSuccessor hPower hInfinity test).condition := by
   apply PureSourceHorn.localTest
   intro rule hr
@@ -48,7 +48,7 @@ theorem node (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h�
   obtain ⟨query, _, rfl⟩ := List.mem_map.mp hq
   balance [PureSourceLocalTests.query]
 
-theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition) :
+theoremₛ row (test hTest) :
     UnaryAgreement h𝒩 (ObjectProofRow.localTest C S hSuccessor hPower hInfinity test).condition := by
   apply PureSourceHorn.localTest
   intro rule hr
@@ -66,18 +66,18 @@ theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h�
   · intro query hq
     cases hq
 
-theorem currentNode : UnaryAgreement h𝒩 ReducedProofPresentation.nodeTest.condition :=
+theoremₛ currentNode : UnaryAgreement h𝒩 ReducedProofPresentation.nodeTest.condition :=
   node h𝒩 intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedAxiomNumber.localTest PureSourceSchemas.axiomTest
 
-theorem currentRow : UnaryAgreement h𝒩 ReducedProofPresentation.rowTest.condition :=
+theoremₛ currentRow : UnaryAgreement h𝒩 ReducedProofPresentation.rowTest.condition :=
   row h𝒩 intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     intrinsic_zfc_arithmetic_support.contains_successor intrinsic_zfc_contains_power
     intrinsic_zfc_arithmetic_support.contains_infinity ReducedProofPresentation.nodeTest (currentNode h𝒩)
 
 /-- 实际整树轨迹的行正文：Horn 连边及当前局部检查同时保持。 -/
-theorem row_agrees {value : 𝒩.Carrier .set} (hValue : mem 𝒩 value (w 𝒩)) (trace : 𝒩.Carrier .set) :
+theoremₛ row_agrees {value : 𝒩.Carrier .set} (hValue : mem 𝒩 value (w 𝒩)) (trace : 𝒩.Carrier .set) :
     PureNaturalRosserAgreement.Row 𝒩 value trace ↔ PureNaturalRosserAgreement.Row (canonical h𝒩) value trace := by
   unfold PureNaturalRosserAgreement.Row ObjectCheckedTrace.step
   change (_ ∧ _) ↔ (_ ∧ _)
@@ -86,7 +86,7 @@ theorem row_agrees {value : 𝒩.Carrier .set} (hValue : mem 𝒩 value (w 𝒩)
   exact currentRow h𝒩 value hValue
 
 /-- 结论码也可非标准；为内部证明构造的可分离性质提供最终阶段对应。 -/
-theorem codeProof_agreement {code conclusion : 𝒩.Carrier .set}
+theoremₛ codeProof_agreement {code conclusion : 𝒩.Carrier .set}
     (hCode : mem 𝒩 code (w 𝒩)) (hConclusion : mem 𝒩 conclusion (w 𝒩)) :
     ReducedProofCodeSemantics.CodeProof 𝒩 code conclusion ↔
       ReducedProofCodeSemantics.CodeProof (canonical h𝒩) code conclusion := by
@@ -99,8 +99,8 @@ theorem codeProof_agreement {code conclusion : 𝒩.Carrier .set}
   · intro trace _ row _ hRow
     balance [row_agrees]
 
-theorem provableCode_agreement {conclusion : 𝒩.Carrier .set}
-    (hConclusion : mem 𝒩 conclusion (w 𝒩)) :
+theoremₛ provableCode_agreement ..
+    (hConclusion) :
     ReducedProofCodeSemantics.ProvableCode 𝒩 conclusion ↔
       ReducedProofCodeSemantics.ProvableCode (canonical h𝒩) conclusion := by
   apply exists_congr
@@ -110,7 +110,7 @@ theorem provableCode_agreement {conclusion : 𝒩.Carrier .set}
   exact and_congr_right (fun hProof => codeProof_agreement h𝒩 hProof hConclusion)
 
 /-- 任意固定结论的完整证明关系，在全部内部自然数证明码上对应。 -/
-theorem proof_agreement (formula : SetSentence) : PureNaturalRosserAgreement.ProofAgreement h𝒩 formula := by
+theoremₛ proof_agreement (formula : SetSentence) : PureNaturalRosserAgreement.ProofAgreement h𝒩 formula := by
   apply PureNaturalRosserAgreement.proof_agreement_of_rows h𝒩 formula
   intro trace _ row _ hRow
   balance [row_agrees]

@@ -24,11 +24,11 @@ noncomputable abbrev join (hℳ : Theory.Models ℳ theory) := PureConcatenation
 noncomputable abbrev unionValue (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :=
   (C hℳ).function .union (.cons input .nil)
 
-theorem union_value (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) : PureSetIterations.Union input (unionValue hℳ input) := by
+theoremₛ union_value (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) : PureSetIterations.Union input (unionValue hℳ input) := by
   have hGraph := ((PureConcatenationStage.realizes hℳ).function .union (.cons input .nil) _).mpr rfl
   balance [Iff.mp, PureFunctionDefinitions.union_correct]
 
-theorem union_succ (hℳ : Theory.Models ℳ theory) {input : Carrier ℳ} (hInput : membership ℳ input (omega hℳ)) :
+theoremₛ union_succ (hℳ) {input} (hInput : membership ℳ input (omega hℳ)) :
     unionValue hℳ (succ hℳ input) = input :=
   extensionality hℳ _ _ (fun element => (union_value hℳ _ element).trans (PureNaturalDifference.union_successor hℳ hInput element).symm)
 
@@ -46,7 +46,7 @@ noncomputable def History (hℳ : Theory.Models ℳ theory) (family history outp
       (value hℳ family (unionValue hℳ (domain hℳ history))))
 noncomputable def historyPure := openFormula PureConcatenationStage.interpretation historyCondition
 
-theorem history_correct (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) :
+theoremₛ history_correct (hℳ) (family history output : Carrier ℳ) :
     historyPure.satisfies (templateEnv (.cons output (.cons history (.cons family .nil)))) ↔ History hℳ family history output := by
   apply (openFormula_correct (C hℳ) (PureConcatenationStage.realizes hℳ) historyCondition (.cons output (.cons history (.cons family .nil)))).trans
   change (((C hℳ).function .domain (.cons history .nil) = (C hℳ).function .emptySet .nil ∧ output = (C hℳ).function .emptySet .nil) ∨
@@ -59,11 +59,11 @@ theorem history_correct (hℳ : Theory.Models ℳ theory) (family history output
 noncomputable def operator := PureReplacement.schema historyPure
 noncomputable abbrev parameters (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) := PureSeparation.parameterEnv (.cons family .nil) (zero hℳ)
 
-theorem operator_correct (hℳ : Theory.Models ℳ theory) (family history output : Carrier ℳ) :
+theoremₛ operator_correct (hℳ family history output) :
     operator.denote (parameters hℳ family) history output ↔ History hℳ family history output :=
   (PureReplacement.schema_correct hℳ historyPure (.cons family .nil) history output (zero hℳ)).trans (history_correct hℳ family history output)
 
-theorem operator_functional (hℳ : Theory.Models ℳ theory) (family : Carrier ℳ) :
+theoremₛ operator_functional (hℳ family) :
     (Project.FirstOrderSemantics.reduct ℳ).IsClassFunctionOnTransfiniteSequences (PureKuratowskiProject.interpretation hℳ) (operator.denote (parameters hℳ family)) := by
   classical
   intro history _
@@ -80,7 +80,7 @@ theorem operator_functional (hℳ : Theory.Models ℳ theory) (family : Carrier 
     · exact False.elim (hZero hEqual)
     · exact hEqual
 
-theorem sequence_domain (hℳ : Theory.Models ℳ theory) {sequence length : Carrier ℳ}
+theoremₛ sequence_domain (hℳ) {sequence length : Carrier ℳ}
     (hSequence : (Project.FirstOrderSemantics.reduct ℳ).IsSequenceOfLength (PureKuratowskiProject.interpretation hℳ) sequence length) :
     domain hℳ sequence = length :=
   extensionality hℳ _ _ (fun input => (domain_correct hℳ sequence input).trans (hSequence.2.2 input).symm)
@@ -92,7 +92,7 @@ noncomputable def Accumulates (hℳ : Theory.Models ℳ theory) (family accumula
         value hℳ accumulator (succ hℳ index) = join hℳ (value hℳ accumulator index) (value hℳ family index)
 
 /-- 内部递归产生精确长度为族长度后继的累积序列。 -/
-theorem accumulator_exists (hℳ : Theory.Models ℳ theory) {family : Carrier ℳ} (hFamily : Finite hℳ family) :
+theoremₛ accumulator_exists (hℳ) {family} (hFamily : Finite hℳ family) :
     ∃ accumulator, Accumulates hℳ family accumulator := by
   obtain_dep ⟨accumulator,hAccumulator⟩ := _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (parameters hℳ family) operator (operator_functional hℳ family)
@@ -128,6 +128,6 @@ theorem accumulator_exists (hℳ : Theory.Models ℳ theory) {family : Carrier �
     · rw [hPrevious,← hValue.2] at hEqual
       exact hEqual
 
-theorem dependencies_covered : formulaCovered PureConcatenationStage.functionCovered PureConcatenationStage.relationCovered historyCondition = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureConcatenationStage.functionCovered PureConcatenationStage.relationCovered historyCondition = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFlattenRecursion

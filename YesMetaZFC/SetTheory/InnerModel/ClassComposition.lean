@@ -18,15 +18,15 @@ variable {M : Structure.{u}} {N : Structure.{v}} {P : Structure.{w}}
 def Im_class_d (Z : M.Models ZF) (e : N.Domain → M.Domain) : Prop :=
   (∀ a, M.IsOrdinal a → ∃ x, e x = a) ∧ ∃ A χ, Rc_def_d (N := N) Z e A χ
 
-theorem Im_class_d.inner_l (h : Im_class_d (N := N) Z e) : Im_d (M := M) (N := N) e := by
+theoremₛ Im_class_d.inner_l (h : Im_class_d (N := N) Z e) : Im_d (M := M) (N := N) e := by
   obtain_dep ⟨ord, _, _, defn⟩ := h
   exact ⟨defn.inj, defn.full, ord⟩
 
-theorem ja_class_l (Z : M.Models ZF) (F : M.Domain) :
+theoremₛ ja_class_l (Z : M.Models ZF) (F : M.Domain) :
     Im_class_d (N := ja_model_l Z F) Z Subtype.val :=
   ⟨fun a oa => ⟨⟨a, ja_member_ordinal_l Z F oa⟩, rfl⟩, F, ja_rank_class_l Z F⟩
 
-theorem Im_class_d.comp_l (h : Im_class_d (N := N) Z e) (g : Im_class_d (N := P) W f)
+theoremₛ Im_class_d.comp_l (h) (g : Im_class_d (N := P) W f)
     (V : P.Models ZF) : Im_class_d (N := P) Z (e ∘ f) := by
   let k := ZF.modelsKP Z
   let l := ZF.modelsKP W

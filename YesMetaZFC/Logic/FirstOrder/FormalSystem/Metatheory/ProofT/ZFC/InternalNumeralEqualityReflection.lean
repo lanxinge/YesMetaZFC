@@ -16,7 +16,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem unequalAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ unequalAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (left right : SetTerm bound free) :
     (ObjectNumeralComparison.unequalAt ReducedProofPresentation.presentation.graph left right).satisfies env ↔
       ∀ first second, mem 𝒩 first (w 𝒩) → mem 𝒩 second (w 𝒩) →
@@ -27,7 +27,7 @@ theorem unequalAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free
     Term.eval_weakenFree, and_imp]
   rfl
 
-theorem unequalAll_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (left : SetTerm bound free) :
+theoremₛ unequalAll_satisfies .. (env left) :
     (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph left).satisfies env ↔
       ∀ right, mem 𝒩 right (w 𝒩) → ∀ first second, mem 𝒩 first (w 𝒩) → mem 𝒩 second (w 𝒩) →
         PureSourceNumeralSyntax.Graph 𝒩 (left.eval env) first → PureSourceNumeralSyntax.Graph 𝒩 right second →
@@ -36,7 +36,7 @@ theorem unequalAll_satisfies {bound free : SetContext} (env : Env 𝒩 bound fre
     unequalAt_satisfies, Term.eval_weakenFree]
   rfl
 
-theorem unequalAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ unequalAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {left : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) :
     (ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
       (templateEnv (.cons left .nil) : Env 𝒩 [] [.set]) ↔
@@ -65,9 +65,9 @@ theorem unequalAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact PureSourceLocalTests.provableCode_agreement h𝒩 (node_natural h𝒩 4 (by simp [hEqNat]))
 
 /-- 不同的内部自然数，其数码之间的不等式具有当前证明图接受的证明。 -/
-theorem unequal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ unequal (h𝒩)
     {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
+    (hl) (hr : mem 𝒩 right (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
     (hUnequal : left ≠ right) : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [first, second]]) := by
@@ -98,7 +98,7 @@ theorem unequal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact (unequalAll_satisfies _ _).mp (hAll left hl) right hr first second hf hs hFirst hSecond hUnequal
 
 /-- 统一不等式反射的实际对象闭句推导。 -/
-theorem unequal_derives : Derives intrinsic_zfc_theory []
+theoremₛ unequal_derives : Derives intrinsic_zfc_theory []
     ((((.fvar .here : SetOpenTerm [.set]) ∈ₘ ωₘ) ⟶ₘ
       ObjectNumeralComparison.unequalAll ReducedProofPresentation.presentation.graph (.fvar .here)).forallFreeTop SetSort.set) := by
   apply Completeness.strong_completeness PureRosserSchedule.source

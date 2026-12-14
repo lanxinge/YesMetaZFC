@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.FiniteOrdinal
+import YesMetaZFC.Tactic.DSL.Numeral
 
 /-!
 # 映像、限制与序算子

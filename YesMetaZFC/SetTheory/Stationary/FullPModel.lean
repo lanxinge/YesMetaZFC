@@ -27,20 +27,20 @@ variable {e : M.Domain → E.Domain} {A q C L U f : E.Domain}
 include quot iso
 
 omit quot in
-theorem Fe_collapse_d.target_l {p x} (h : Fe_collapse_d hZF order generic e V q f p x) : E.mem x U := by
+theoremₛ Fe_collapse_d.target_l {p x} (h : Fe_collapse_d hZF order generic e V q f p x) : E.mem x U := by
   obtain_dep ⟨_,_,hx⟩ := h
   exact (iso.function.bound_l hx).2
 
 omit quot iso in
-theorem Fe_collapse_d.source_l {ω : M.Domain}
+theoremₛ Fe_collapse_d.source_l {ω}
     (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
     {jV p x} (image : Ft_image_d hZF order generic V jV)
-    (h : Fe_collapse_d hZF order generic e V q f p x) : (N).mem p jV := by
+    (h) : (N).mem p jV := by
   obtain_dep ⟨_,hp,_⟩ := h
   balance [hp.source_l]
 
-theorem Fe_collapse_d.equality_l {p r x y}
-    (h : Fe_collapse_d hZF order generic e V q f p x)
+theoremₛ Fe_collapse_d.equality_l {p r x y}
+    (h)
     (k : Fe_collapse_d hZF order generic e V q f r y) : p = r ↔ x = y := by
   obtain_dep ⟨B,pB,Bx⟩ := h
   obtain_dep ⟨D,rD,Dy⟩ := k
@@ -54,28 +54,26 @@ theorem Fe_collapse_d.equality_l {p r x y}
       (iso.injective B (iso.function.bound_l Bx).1 D (iso.function.bound_l Dy).1 y
         (iso.function.bound_l Dy).2 (eq ▸ Bx) Dy)
 
-theorem Fe_collapse_d.member_l {p r x y}
-    (h : Fe_collapse_d hZF order generic e V q f p x)
-    (k : Fe_collapse_d hZF order generic e V q f r y) : (N).mem p r ↔ E.mem x y := by
+theoremₛ Fe_collapse_d.member_l {p r x y}
+    (h k) : (N).mem p r ↔ E.mem x y := by
   obtain_dep ⟨B,pB,Bx⟩ := h
   obtain_dep ⟨D,rD,Dy⟩ := k
   exact (pB.member_l hZF order generic quot rD).trans
     (iso.member B (iso.function.bound_l Bx).1 D (iso.function.bound_l Dy).1
       x (iso.function.bound_l Bx).2 y (iso.function.bound_l Dy).2 Bx Dy)
 
-theorem fe_collapse_backward_l {ω : M.Domain}
-    (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
-    {jV} (image : Ft_image_d hZF order generic V jV) {x} (hx : E.mem x U) :
+theoremₛ fe_collapse_backward_l ..
+    (carrier)
+    {jV} (image) {x} (hx : E.mem x U) :
     ∃ p, (N).mem p jV ∧ Fe_collapse_d hZF order generic e V q f p x := by
   obtain_dep ⟨B,hB,Bx⟩ := iso.onto x hx
   obtain_dep ⟨p,hp,pB⟩ := fe_corresponds_backward_l hZF order generic quot carrier image hB
   exact ⟨p,hp,B,pB,Bx⟩
 
 /-- 坍塌后仍精确穷尽每个对象的全部前驱；这里只需要地面的 ZF。 -/
-theorem Fe_collapse_d.predecessors_l {ω : M.Domain}
-    (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
-    {jV p x} (image : Ft_image_d hZF order generic V jV)
-    (h : Fe_collapse_d hZF order generic e V q f p x) (y : E.Domain) :
+theoremₛ Fe_collapse_d.predecessors_l ..
+    (carrier)
+    {jV p x} (image h) (y : E.Domain) :
     E.mem y x ↔ ∃ r, (N).mem r p ∧ Fe_collapse_d hZF order generic e V q f r y := by
   constructor
   · intro yx
@@ -107,14 +105,14 @@ variable {e : M.Domain → E.Domain} {A q C L U f : E.Domain}
   (quot : Fe_quotient_d (ZFC.models_zf_l hZFC) (G := G) e V A q C L) (iso : Wc_iso_d C L U f)
 include hω above regular strong rank carrier order generic quot iso
 
-theorem fe_collapse_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
+theoremₛ fe_collapse_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
     (hp : (N).mem p jV) : ∃ x, E.mem x U ∧ Fe_collapse_d Z order generic e V q f p x := by
   obtain_dep ⟨B,hB,pB⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image hp
   obtain_dep ⟨x,hx,Bx⟩ := iso.function.2.1 B hB
   exact ⟨x,hx,B,pB,Bx⟩
 
 /-- 任意原公式在两个实际秩模型之间双向保持；量词没有省略任何元素。 -/
-theorem fe_collapse_truth_l {jV} (image : Ft_image_d Z order generic V jV)
+theoremₛ fe_collapse_truth_l .. (image)
     (nV : Nonempty {p // (N).mem p jV}) (nU : Nonempty {x // E.mem x U})
     {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env (rt_model_l (M := N) jV nV) n) (η : Env (rt_model_l (M := E) U nU) n)
@@ -133,8 +131,7 @@ theorem fe_collapse_truth_l {jV} (image : Ft_image_d Z order generic V jV)
     exact px.member_l Z order generic quot iso ry
 
 /-- 目标集合的实际诱导模型满足源秩模型的全部理论。 -/
-theorem fe_collapse_models_l {jV} (image : Ft_image_d Z order generic V jV)
-    (nV : Nonempty {p // (N).mem p jV}) {T : Theory} (model : (rt_model_l (M := N) jV nV).Models T) :
+theoremₛ fe_collapse_models_l .. (image nV) {T} (model : (rt_model_l (M := N) jV nV).Models T) :
     ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l (M := E) U nU).Models T := by
   obtain_dep ⟨p,hp⟩ := nV.elim (fun p => show ∃ p, (N).mem p jV from ⟨p.val,p.property⟩)
   obtain_dep ⟨x,hx,_⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hp
@@ -155,7 +152,7 @@ theorem fe_collapse_models_l {jV} (image : Ft_image_d Z order generic V jV)
 
 omit above regular strong quot iso in
 /-- 将原始商的秩片段实际坍塌到塔扩张中，得到传递 ZFC 模型。 -/
-theorem fe_extension_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+theoremₛ fe_extension_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) (O : Cond_order_d M P R P) :
     let E := extension_l M Z P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧

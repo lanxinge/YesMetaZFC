@@ -14,9 +14,9 @@ local_alias "J" => kp_pair_l KE
 
 /-- 两份独立构造的有界真值树沿同一编号解释。地面交叉排斥秩使原模板
     在外部的新实参数上保持同一个真值。 -/
-theorem co_family_template_delta_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
+theoremₛ co_family_template_delta_l (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {ω Ω Λ A T S : M.Domain} {C : E.Domain} {n : Nat} {ψ : Rt_form_m n}
+    {ω Ω Λ A T S} {C} {n} {ψ}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
     (tW : M.mem T d.W) (sW : M.mem S d.W) (repr : Kq_template_d I ω A d.B d.Q d.F T ψ)
     (p : ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω d.Q d.F T x ↔ ¬ Tp_projection_d I ω ω d.Q d.F S x))

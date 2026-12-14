@@ -10,27 +10,25 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
-theorem ropen_condition_refine_l {B R z p U X t : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ ropen_condition_refine_l {B R z p U X t} (O : Cond_order_d M B R z)
     (hp : M.mem p B) (hz : p ≠ z)
     (minimal : ∀ V, Ropen_d B R z V → M.mem p V → M.MemberSubset U V)
     (regular : Ropen_d B R z X) (sub : M.MemberSubset X U) (ht : M.mem t X) :
     ∃ s, Below_d M B R z s p ∧ M.mem s X := by
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain ⟨D,mem⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtainₛ D, mem := ⟪q ∈ B | Below_d(B, R, z, q, p)⟫
   have read q : M.mem q D ↔ Below_d M B R z q p :=
-    ((mem q).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+    (mem q).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   obtain_dep ⟨V,hV,values⟩ := ropen_closure_l hZF O D
   have pV := (values p).mpr ⟨hp,hz,fun q hq => ⟨q,below_refl_l O hq.1 hq.2.1,(read q).mpr hq⟩⟩
   have ht' := regular.1 t ht
   obtain_dep ⟨s,st,sD⟩ := ((values t).mp (minimal V hV pV t (sub t ht))).2.2 t (below_refl_l O ht'.1 ht'.2)
   exact ⟨s,(read s).mp sD,regular.2.1 t s ht'.1 st ht⟩
 
-theorem ropen_local_generic_l {B R z C K S e : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ ropen_local_generic_l {B R z C K S e} (O)
     (family : ∀ X, M.mem X K ↔ Ropen_d B R z X ∧ M.MemberSubset X C)
     (order : ∀ X Y, M.mem X K → M.mem Y K → (Entry_d M X Y S ↔ M.MemberSubset X Y))
     (empty : ∀ p, ¬ M.mem p e) (cone : Ropen_d B R z C)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hitC : ∃ p, G p ∧ M.mem p C) :
+    {G} (generic : Generic_d M B R z G) (hitC : ∃ p, G p ∧ M.mem p C) :
     Generic_d M K S e (fun X => M.mem X K ∧ ∃ p, G p ∧ M.mem p X) := by
   have hc := (family C).mpr ⟨cone,fun _ h => h⟩
   have nonempty {X} (nz : X ≠ e) : ∃ p, M.mem p X := by
@@ -52,8 +50,8 @@ theorem ropen_local_generic_l {B R z C K S e : M.Domain} (O : Cond_order_d M B R
       (order Z X hz hx).mpr (fun p hp => ((values p).mp hp).1),
       (order Z Y hz hy).mpr (fun p hp => ((values p).mp hp).2)⟩
   · rintro X ⟨hx,r,hr,rx⟩ D dense
-    obtain ⟨E,cut⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) D K
-    obtain ⟨U,union⟩ := KP.exists_union (ZF.modelsKP hZF) E
+    obtainₛ E, cut := ⟪z ∈ D | z ∈ K⟫
+    obtainₛ U, union := ⟪⋃E⟫
     have density : Dense_d M B R z (fun q => M.mem q U) r := by
       intro q hq
       have qx := ((family X).mp hx).1.2.1 r q (generic.proper r hr).1 hq rx

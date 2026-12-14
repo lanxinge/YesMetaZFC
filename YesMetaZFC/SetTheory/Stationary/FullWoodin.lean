@@ -18,7 +18,7 @@ variable {M : Structure.{u}} (ZC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l ZC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
+theoremₛ fe_woodin_p_l {ω δ V P R} {G}
     (hw : M.IsOmega ω) (woodin : Woodin_d I δ) (rank : V_d I δ V)
     (carrier : Ft_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)

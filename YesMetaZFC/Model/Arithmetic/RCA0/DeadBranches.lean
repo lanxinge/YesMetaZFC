@@ -24,7 +24,7 @@ private noncomputable def good_d (p q : Nat → Nat) (z : Nat) : Prop :=
     (p (pair_l i t) = 1 → entry_l (snd_l z) i = 1) ∧
     (q (pair_l i t) = 1 → entry_l (snd_l z) i = 0)
 
-private theorem good_test_m {X : Nat → Bool} {p q : Nat → Nat} (hp : Prim X p) (hq : Prim X q) :
+private theoremₛ good_test_m {X} {p q} (hp : Prim X p) (hq : Prim X q) :
     Test_d X (good_d p q) := by
   let a (z : Nat) := pair_l (snd_l (fst_l z)) (snd_l z)
   let bit (z : Nat) := entry_l (snd_l (fst_l (fst_l z))) (snd_l (fst_l z))
@@ -37,7 +37,7 @@ private theorem good_test_m {X : Nat → Bool} {p q : Nat → Nat} (hp : Prim X 
   intro z
   simp only [good_d, a, bit, fst_pair_l, snd_pair_l]
 
-private theorem good_path_m (p q : Nat → Nat) (f : Nat → Bool) (n : Nat) :
+private theoremₛ good_path_m (p q : Nat → Nat) (f : Nat → Bool) (n : Nat) :
     good_d p q (bits_code_l (path_l f n)) ↔ ∀ i < n, ∀ t < n,
       (p (pair_l i t) = 1 → f i = true) ∧ (q (pair_l i t) = 1 → f i = false) := by
   simp only [good_d, bits_code_l, fst_pair_l, snd_pair_l, path_length]
@@ -49,7 +49,7 @@ private theorem good_path_m (p q : Nat → Nat) (f : Nat → Bool) (n : Nat) :
   rw [entry_pack_l _ hi, List.getElem?_eq_getElem hl, Option.getD_some, path_bit]
   cases f i <;> simp
 
-theorem separates_m {F : (Nat → Bool) → Prop} (hS : Scott_d F) : Separates_d F := by
+theoremₛ separates_m {F} (hS : Scott_d F) : Separates_d F := by
   intro X hx P Q hP hQ disj
   obtain_dep ⟨p, hp, ep⟩ := hP
   obtain_dep ⟨q, hq, eq⟩ := hQ
@@ -100,7 +100,7 @@ noncomputable def child_l (a : Nat) (b : Bool) : Nat := a+a+b.toNat
 
 noncomputable def parent_d (T : Nat → Bool) : Prop := ∀ y, 1 < y → T y = true → T (y/2) = true
 
-theorem level_step_m (T : Nat → Bool) (a k : Nat) : level_d T a (k+1) ↔
+theoremₛ level_step_m (T : Nat → Bool) (a k : Nat) : level_d T a (k+1) ↔
     level_d T (child_l a false) k ∨ level_d T (child_l a true) k := by
   let b := 2^k
   let l := (a+a)*b
@@ -119,7 +119,7 @@ theorem level_step_m (T : Nat → Bool) (a k : Nat) : level_d T a (k+1) ↔
     · exact ⟨t, by omega, h⟩
     · exact ⟨b+t, by omega, by rwa [←Nat.add_assoc]⟩
 
-private theorem level_pred_m {T : Nat → Bool} (tree : parent_d T) {a k : Nat} (ha : 0 < a)
+private theoremₛ level_pred_m {T} (tree : parent_d T) {a k} (ha : 0 < a)
     (h : level_d T a (k+1)) : level_d T a k := by
   obtain_dep ⟨t, ht, hy⟩ := h
   let b := 2^k
@@ -133,13 +133,13 @@ private theorem level_pred_m {T : Nat → Bool} (tree : parent_d T) {a k : Nat} 
   change t < b*2 at ht
   omega
 
-theorem level_down_m {T : Nat → Bool} (tree : parent_d T) {a k n : Nat} (ha : 0<a) (le : k≤n) :
+theoremₛ level_down_m .. (tree) {a k n} (ha) (le : k≤n) :
     level_d T a n → level_d T a k := by
   induction le with
   | refl => exact id
   | step _ ih => exact fun h => ih (level_pred_m tree ha h)
 
-private theorem level_test_m (T : Nat → Bool) : Test_d T (fun z => level_d T (fst_l z) (snd_l z)) := by
+private theoremₛ level_test_m (T) : Test_d T (fun z => level_d T (fst_l z) (snd_l z)) := by
   let adr (w : Nat) := fst_l (fst_l w) * 2^(snd_l (fst_l w)) + snd_l w
   have hadr : primitive_l adr := ((primitive_l.fst_m .left).mul_m (primitive_l.pow_two_m (primitive_l.snd_m .left))).add_m .right
   have read : Test_d T (fun w => T (adr w) = true) :=
@@ -151,7 +151,7 @@ private theorem level_test_m (T : Nat → Bool) : Test_d T (fun z => level_d T (
 noncomputable def prefer_d (T : Nat → Bool) (b : Bool) (a : Nat) : Prop :=
   ∃ k, 0<a ∧ ¬level_d T (child_l a (!b)) k ∧ level_d T (child_l a b) k
 
-theorem prefer_ce_m (T : Nat → Bool) (b : Bool) : Ce_d T (prefer_d T b) := by
+theoremₛ prefer_ce_m (T) (b : Bool) : Ce_d T (prefer_d T b) := by
   have child (d : Bool) : Test_d T (fun z => level_d T (child_l (fst_l z) d) (snd_l z)) := by
     have f : primitive_l (fun z => child_l (fst_l z) d) :=
       (primitive_l.add_m .left .left).add_m (primitive_l.const_m d.toNat)
@@ -161,7 +161,7 @@ theorem prefer_ce_m (T : Nat → Bool) (b : Bool) : Ce_d T (prefer_d T b) := by
   apply (pos.and_m ((child (!b)).not_m.and_m (child b))).ce_m.ex_m.congr_m
   intro a; simp only [prefer_d, fst_pair_l, snd_pair_l]
 
-theorem prefer_disjoint_m {T : Nat → Bool} (tree : parent_d T) (a : Nat) :
+theoremₛ prefer_disjoint_m .. (tree a) :
     prefer_d T true a → ¬prefer_d T false a := by
   rintro ⟨m, ha, noL, yesR⟩ ⟨n, _, noR, yesL⟩
   have hl : 0 < child_l a false := by simp [child_l]; omega

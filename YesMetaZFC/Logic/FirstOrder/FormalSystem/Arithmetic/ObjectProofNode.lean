@@ -10,7 +10,7 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation ObjectHorn
 set_option autoImplicit false
 
-private theorem extract {root : Nat} (h : Meaning root) (free packet output : Nat)
+private theoremₛ extract {root} (h : Meaning root) (free packet output : Nat)
     (hRoot : root = nodeValue 0 [free, packet, output]) :
     ∃ formula : SetOpenFormula (ctx free), ∃ certificate : HilbertBaseAxiom signature formula,
       treeValue (LogicalAxiomEncode.encode certificate) = packet ∧ treeValue (SyntaxEncode.formula formula) = output := by
@@ -21,7 +21,7 @@ private theorem extract {root : Nat} (h : Meaning root) (free packet output : Na
     obtain rfl := h.2.1
     exact ⟨formula, certificate, h.2.2⟩
 
-theorem checked_number_iff (free packet output : Nat) :
+theoremₛ checked_number_iff (free packet output) :
     checked (nodeValue 0 [free, packet, output]) = true ↔
       ∃ formula : SetOpenFormula (ctx free), ∃ certificate : HilbertBaseAxiom signature formula,
         treeValue (LogicalAxiomEncode.encode certificate) = packet ∧ treeValue (SyntaxEncode.formula formula) = output := by
@@ -32,7 +32,7 @@ theorem checked_number_iff (free packet output : Nat) :
     simpa only [List.length_replicate] using checked_encode certificate
 
 /-- 使用与现有局部检查相同的实际 quotation 解码及 Hilbert 证书解码。 -/
-theorem checked_decode_iff (free packet output : Nat) :
+theoremₛ checked_decode_iff (free packet output) :
     checked (nodeValue 0 [free, packet, output]) = true ↔
       ∃ result : LogicalAxiomDecode.Result (ctx free),
         (decodeTree packet).bind (LogicalAxiomDecode.decode (ctx free)) = some result ∧
@@ -124,7 +124,7 @@ noncomputable def checked (axiomChecked : Nat → Bool) (root : Nat) : Bool :=
   shapes.any fun shape => (environments root shape.arity).any fun values =>
     (root == shape.head.eval values) && shape.queries.all (fun query => queryChecked axiomChecked query.1 (query.2.eval values))
 
-theorem checked_iff (axiomChecked : Nat → Bool) (root : Nat) : checked axiomChecked root = true ↔
+theoremₛ checked_iff (axiomChecked : Nat → Bool) (root : Nat) : checked axiomChecked root = true ↔
     ∃ shape, shape ∈ shapes ∧ ∃ values : Fin shape.arity → Nat,
       (∀ i, values i ≤ root) ∧ root = shape.head.eval values ∧
       ∀ query, query ∈ shape.queries → queryChecked axiomChecked query.1 (query.2.eval values) = true := by
@@ -149,7 +149,7 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteS
   ObjectLocalDecision.localTest C hSuccessor (shapes.map fun shape =>
     ⟨shape.arity, shape.head, shape.queries.map fun query => (queryTest C S hSuccessor hPower hInfinity axiomTest query.1, query.2)⟩)
 
-theorem localTest_checked {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ localTest_checked {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)

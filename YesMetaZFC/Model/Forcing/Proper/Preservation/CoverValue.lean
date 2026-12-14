@@ -16,9 +16,9 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
+theoremₛ proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
     (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    {Y : (E).Domain} (hc : (E).CardinalLessOrEqual J Y (e ω)) :
+    {Y} (hc : (E).CardinalLessOrEqual J Y (e ω)) :
     ∃ A, M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ ∀ x, x ∈ Y → x ∈ e X → x ∈ e A := by
   obtain_dep ⟨F, hF⟩ := hc
   obtain_dep ⟨t, htn, ht⟩ := value_name_l Y
@@ -51,9 +51,8 @@ theorem proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I
   exact ⟨A, hAX, ha, by balance [cover_value_l, hv]⟩
 
 /-- 扩张中的每个新可数子集，均包含于地模型自己的某个可数子集。 -/
-theorem proper_set_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)
-    (e : M.Domain → (E).Domain) (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    {Y : (E).Domain} (hY : (E).MemberSubset Y (e X)) (hc : (E).CardinalLessOrEqual J Y (e ω)) :
+theoremₛ proper_set_cover_l {ω b X} (hω hPr hb e hv)
+    {Y} (hY : (E).MemberSubset Y (e X)) (hc) :
     ∃ A, M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ (E).MemberSubset Y (e A) := by
   obtain_dep ⟨A, hAX, ha, h⟩ := proper_countable_cover_l O hZFC hU hω hPr hb e hv hc
   exact ⟨A, hAX, ha, fun x hx => h x hx (hY x hx)⟩

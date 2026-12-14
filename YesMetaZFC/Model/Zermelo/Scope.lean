@@ -26,20 +26,20 @@ noncomputable def sc_test {b f} : Formula ℒ b f → Bool × Bool
   | .forallE _ p => (false, (sc_test p).2)
   | .existsE _ p => ((sc_test p).1, false)
 
-theorem sc_fixed {b f} (φ : Formula ℒ b f) (a c : V.{u}) (ρ : Env.{u} b f) :
+theoremₛ sc_fixed {b f} (φ : Formula ℒ b f) (a c : V.{u}) (ρ : Env.{u} b f) :
     sat (φ.weakenFree SetSort.set) (ρ.pushFree a) ↔
       sat (φ.weakenFree SetSort.set) (ρ.pushFree c) :=
   (sat_weaken φ ρ a).trans (sat_weaken φ ρ c).symm
 
 -- 直接分解布尔合取，避免经命题等号引入外延性。
-private theorem sc_and : ∀ {a b : Bool}, (a && b) = true → a = true ∧ b = true
+private theoremₛ sc_and : ∀ {a b : Bool}, (a && b) = true → a = true ∧ b = true
   | false, _, h => nomatch h
   | true, false, h => nomatch h
   | true, true, _ => ⟨rfl, rfl⟩
 
 /-- 同时证明两个方向，蕴含前件直接调用相反方向的归纳假设。 -/
-theorem sc_sound {b f} (φ : Formula ℒ b f) (a c : V.{u}) (h : V.sub a c)
-    (ρ : Env.{u} b f) :
+theoremₛ sc_sound .. (φ a c) (h : V.sub a c)
+    (ρ) :
     ((sc_test φ).1 = true → sc_sat φ a ρ → sc_sat φ c ρ) ∧
     ((sc_test φ).2 = true → sc_sat φ c ρ → sc_sat φ a ρ) := by
   induction φ with
@@ -92,8 +92,8 @@ theorem sc_sound {b f} (φ : Formula ℒ b f) (a c : V.{u}) (h : V.sub a c)
       nn_in ⟨x, h x hx, (ih (ρ.pushBound x)).1 k hp⟩), (fun k => nomatch k)⟩
 
 /-- 已保留内部范围的任意公式，可吸收一个覆盖该范围的外层限制。 -/
-theorem sc_absorb {b f} (φ : Formula ℒ b f) (d a : V.{u}) (h : V.sub d a)
-    (ρ : Env.{u} b f) : sc_sat (gl_form φ) a (ρ.pushFree d) ↔ sc_sat φ d ρ := by
+theoremₛ sc_absorb .. (φ) (d a : V.{u}) (h : V.sub d a)
+    (ρ) : sc_sat (gl_form φ) a (ρ.pushFree d) ↔ sc_sat φ d ρ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
   | equal t s => balance [sat_weaken]
@@ -117,40 +117,38 @@ theorem sc_absorb {b f} (φ : Formula ℒ b f) (d a : V.{u}) (h : V.sub d a)
       fun ⟨x, hx, hp⟩ => ⟨x, h x hx, hx, (ih (ρ.pushBound x)).mpr hp⟩⟩
 
 /-- 内部范围相同即可跨两个外层范围组合；不限制割公式的量词复杂度。 -/
-theorem sc_mp_fixed {b f} (φ : Formula ℒ b f) (ψ : Formula ℒ b (.set :: f))
-    (d a c : V.{u}) (ρ : Env.{u} b f) (ha : V.sub d a) (hc : V.sub d c)
+theoremₛ sc_mp_fixed .. (φ) (ψ : Formula ℒ b (.set :: f))
+    (d a c ρ) (ha : V.sub d a) (hc : V.sub d c)
     (p : sc_sat (gl_form φ) a (ρ.pushFree d))
     (q : sc_sat (.imp (gl_form φ) ψ) c (ρ.pushFree d)) : sc_sat ψ c (ρ.pushFree d) :=
   q ((sc_absorb φ d c hc ρ).mpr ((sc_absorb φ d a ha ρ).mp p))
 
 /-- 在接收蕴含的范围内解释割公式，方向由布尔判据检查。 -/
-theorem sc_mp_up {b f} (φ ψ : Formula ℒ b f) (a c : V.{u}) (ρ : Env.{u} b f)
-    (h : V.sub a c) (k : (sc_test φ).1 = true)
+theoremₛ sc_mp_up .. (φ ψ : Formula ℒ b f) (a c ρ h) (k : (sc_test φ).1 = true)
     (p : sc_sat φ a ρ) (q : sc_sat (.imp φ ψ) c ρ) : sc_sat ψ c ρ :=
   q ((sc_sound φ a c h ρ).1 k p)
 
-theorem sc_mp_down {b f} (φ ψ : Formula ℒ b f) (a c : V.{u}) (ρ : Env.{u} b f)
-    (h : V.sub a c) (k : (sc_test φ).2 = true)
+theoremₛ sc_mp_down .. (φ ψ a c ρ h) (k : (sc_test φ).2 = true)
     (p : sc_sat φ c ρ) (q : sc_sat (.imp φ ψ) a ρ) : sc_sat ψ a ρ :=
   q ((sc_sound φ a c h ρ).2 k p)
 
 /-- 保留旧范围并容纳它的全部子集；不要求旧范围本身具有传递性。 -/
 noncomputable def sc_next (a : V.{u}) : V.{u} := V.union (V.pair a (V.power a))
 
-theorem sc_bounds (a : V.{u}) : V.sub a (sc_next a) ∧ V.sub (V.power a) (sc_next a) :=
+theoremₛ sc_bounds (a) : V.sub a (sc_next a) ∧ V.sub (V.power a) (sc_next a) :=
   ⟨fun _x hx => (V.union_mem _ _).mpr (nn_in ⟨a,
       (V.pair_mem _ _ _).mpr (nn_in (.inl (V.eq_refl _))), hx⟩),
     fun _x hx => (V.union_mem _ _).mpr (nn_in ⟨V.power a,
       (V.pair_mem _ _ _).mpr (nn_in (.inr (V.eq_refl _))), hx⟩)⟩
 
 /-- 实际后继范围容纳此前构造的任意收集池。 -/
-theorem sc_pool {b f} (φ : Formula ℒ b (.set :: .set :: f)) (ρ : Env.{u} b f) (a : V.{u}) :
+theoremₛ sc_pool .. (φ : Formula ℒ b (.set :: .set :: f)) (ρ a) :
     gl_pool φ ρ a ∈ sc_next gl_space :=
   (sc_bounds gl_space).2 _ (gl_pool_bound φ ρ a)
 
 /-- 原核的变量代入保持已标注的范围，不代入额外加入的范围变量。 -/
-theorem sc_subst {b f b' f'} (φ : Formula ℒ b f)
-    (θ : VariableSubstitution ℒ b b' f') (η : VariableSubstitution ℒ f b' f') (d : V.{u})
+theoremₛ sc_subst {b f b' f'} (φ)
+    (θ : VariableSubstitution ℒ b b' f') (η : VariableSubstitution ℒ f b' f') (d)
     (ρ : Env.{u} b' f') (τ : Env.{u} b f)
     (h : ∀ {s} (i : Variable b s), (θ i).eval ρ = τ.boundVal i)
     (k : ∀ {s} (i : Variable f s), (η i).eval ρ = τ.freeVal i) :
@@ -186,17 +184,16 @@ theorem sc_subst {b f b' f'} (φ : Formula ℒ b f)
         fun ⟨x, hx, p⟩ => ⟨x, hx, (e x).mpr p⟩⟩
 
 /-- 消去带界全称时，直接输出原实例化公式的带界像。 -/
-theorem sc_inst {b f} (φ : Formula ℒ (.set :: b) f) (t : Term ℒ b f SetSort.set)
-    (d : V.{u}) (ρ : Env.{u} b f) (h : sc_sat (.forallE .set φ) d ρ)
+theoremₛ sc_inst {b f} (φ : Formula ℒ (.set :: b) f) (t : Term ℒ b f SetSort.set)
+    (d ρ) (h : sc_sat (.forallE .set φ) d ρ)
     (k : t.eval ρ ∈ d) : sc_sat (φ.instantiateTop t) d ρ :=
   (sc_subst φ _ _ d ρ (ρ.pushBound (t.eval ρ))
     (fun i => match i with | .here => rfl | .there _ => rfl) (fun _ => rfl)).mpr
       (h (t.eval ρ) k)
 
 /-- 同一成员证书也供原核的存在引入使用。 -/
-theorem sc_exists {b f} (φ : Formula ℒ (.set :: b) f) (t : Term ℒ b f SetSort.set)
-    (d : V.{u}) (ρ : Env.{u} b f) (h : sc_sat (φ.instantiateTop t) d ρ)
-    (k : t.eval ρ ∈ d) : sc_sat (.existsE .set φ) d ρ :=
+theoremₛ sc_exists {b f} (φ t d ρ) (h : sc_sat (φ.instantiateTop t) d ρ)
+    (k) : sc_sat (.existsE .set φ) d ρ :=
   nn_in ⟨t.eval ρ, k, (sc_subst φ _ _ d ρ (ρ.pushBound (t.eval ρ))
     (fun i => match i with | .here => rfl | .there _ => rfl) (fun _ => rfl)).mp h⟩
 

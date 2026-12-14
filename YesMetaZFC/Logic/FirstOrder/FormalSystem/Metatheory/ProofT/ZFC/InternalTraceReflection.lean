@@ -15,7 +15,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
-theorem allOf_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ allOf_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (bodies : List (SetOpenFormula free))
     (hp : ∀ body ∈ bodies, ProvableCode 𝒩 (formula 𝒩 values body)) :
@@ -28,9 +28,9 @@ theorem allOf_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (reflection_rule h𝒩 values hv (source_complete (.imp body (.imp (ObjectHorn.allOf bodies) (.conj body (ObjectHorn.allOf bodies))))
         (fun _ _ _ h ht => ⟨h, ht⟩)) (hp body List.mem_cons_self))
 
-theorem natural_term_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input : SetOpenTerm free} (hi : TermEvaluates env values input) :
+theoremₛ natural_term_proof (h𝒩)
+    (env : Env 𝒩 [] free) (values hv)
+    {input} (hi : TermEvaluates env values input) :
     ProvableCode 𝒩 (formula 𝒩 values (input ∈ₘ ωₘ)) := by
   obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
   have he := numeralValues_prepend hv hi.1 hn hg
@@ -54,7 +54,7 @@ theorem natural_term_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     balance [ObjectCodeInstantiation.formula_weakenFree]
   rwa [hc] at h
 
-theorem finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm free)
+theoremₛ finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm free)
     (rows : List (SetOpenTerm free)) (hRoot : root ∈ rows) :
     Derives intrinsic_zfc_theory []
       (.imp (ObjectHorn.allOf (rows.map (fun row => row ∈ₘ ωₘ)))
@@ -69,10 +69,7 @@ theorem finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm
     exact ObjectHorn.allOf_elim (Derives.assumption List.mem_cons_self) (List.mem_map.mpr ⟨row, hr, rfl⟩)
 
 /-- 原轨迹正文的内部证明，局部条件保持给定检查器本身。 -/
-theorem finite_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (step : FormulaTemplate.Binary) (root : SetOpenTerm free)
-    (rows : List (SetOpenTerm free)) (hRoot : root ∈ rows)
+theoremₛ finite_trace_values (h𝒩 env values hv step root rows hRoot)
     (hRows : ∀ row ∈ rows, TermEvaluates env values row)
     (hSteps : ∀ row ∈ rows, ProvableCode 𝒩 (formula 𝒩 values (step row (ObjectFiniteSet.term rows)))) :
     ProvableCode 𝒩 (formula 𝒩 values (ObjectTrace.condition step ωₘ root)) := by
@@ -86,10 +83,7 @@ theorem finite_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     balance [hSteps])
   balance [values_modus_ponens, reflection_rule, finite_trace_derives]
 
-theorem checked_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (root : SetOpenTerm free) (rows : List (SetOpenTerm free)) (hRoot : root ∈ rows)
-    (hRows : ∀ row ∈ rows, TermEvaluates env values row)
+theoremₛ checked_trace_values (h𝒩 env values hv root rows hRoot hRows)
     (hSteps : ∀ row ∈ rows, ProvableCode 𝒩 (formula 𝒩 values
       (ObjectCheckedTrace.step ObjectProofTree.rules ReducedProofPresentation.rowTest.condition row (ObjectFiniteSet.term rows)))) :
     ProvableCode 𝒩 (formula 𝒩 values

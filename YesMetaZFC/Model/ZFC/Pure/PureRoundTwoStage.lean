@@ -31,7 +31,7 @@ noncomputable def interpretation : Interpretation S ℒ where
   function := functionGraph
   relation := PureConcatenationStage.interpretation.relation
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.finiteSequenceFlatten]
     (PureConcatenationStage.functional hℳ) ?_ ?_
   · rfl
@@ -41,27 +41,27 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     balance [PureSequenceFlatten.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureConcatenationStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureConcatenationStage.expansion hℳ).function symbol args := by
   balance [function_regraph, PureConcatenationStage.realizes, realizes]
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureConcatenationStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureConcatenationStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureConcatenationStage.realizes hℳ, realizes hℳ]
 
-theorem flatten_specification (hℳ : Theory.Models ℳ theory) {family : Carrier ℳ}
+theoremₛ flatten_specification (hℳ) {family}
     (hFamily : PureSequenceFlatten.Family hℳ family) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .finiteSequenceFlatten (PureSequenceFlatten.specification) (.cons family .nil) output :=
   ((realizes hℳ).function .finiteSequenceFlatten (.cons family .nil) output).symm.trans
     ((PureSequenceFlatten.agrees hℳ hFamily output).trans (transfer hℳ _ rfl _))
 
-theorem flatten_definition (hℳ : Theory.Models ℳ theory) (family output : Carrier ℳ) :
+theoremₛ flatten_definition (hℳ) (family output : Carrier ℳ) :
     (FormalSystem.finite_sequence_flatten_definition_instance (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons family .nil)) : Env (expansion hℳ).model [] [s,s]) := by
   intro hGuard

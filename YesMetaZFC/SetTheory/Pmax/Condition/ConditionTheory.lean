@@ -27,13 +27,13 @@ structure Co_zfc_circle_d (I : kpair_convention_l.Interpretation M) (κ : M.Doma
   branch : Mb_branch_schema_d M κ
 
 /-- 条件公理中的全分离可直接用于原关系递归。 -/
-theorem Co_zf_core_d.separates_l (h : M.Models Co_zf_core_d) : Sep_schema_d M := by
+theoremₛ Co_zf_core_d.separates_l (h : M.Models Co_zf_core_d) : Sep_schema_d M := by
   intro n φ ρ A
   have sentence := h.2 (Axioms.Schema.separation φ) (.separation φ) ρ.free
   exact (Axioms.Schema.separation_sat_iff_d ρ φ).mp
     ((Formula.satisfies_forallClosure_iff ρ.free (Axioms.Schema.separationCore φ)).mp sentence ρ.bound) A
 
-theorem co_cut_core_l (h : M.Models Il_cut_axiom_d) : M.Models Co_zf_core_d := by
+theoremₛ co_cut_core_l (h : M.Models Il_cut_axiom_d) : M.Models Co_zf_core_d := by
   refine ⟨h.1,fun s hs => ?_⟩
   cases hs with
   | extensionality => exact h.2 _ (.kp_axiom _ .extensionality)
@@ -52,7 +52,7 @@ private noncomputable def co_ordinal_choice_s : Sentence :=
   ⟨co_ordinal_choice_m,co_ordinal_choice_m_freeClosed⟩
 
 /-- 旧行的序数选择沿原初等图保持，所得双射属于目标行自身。 -/
-theorem co_ordinal_choice_image_l (Z : M.Models ZF) {ω c X R d Y S f : M.Domain}
+theoremₛ co_ordinal_choice_image_l (Z : M.Models ZF) {ω c X R d Y S f}
     (hw : M.IsOmega ω) (src : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c X R)
     (dst : Smdl_d (kp_pair_l (ZF.modelsKP Z)) d Y S)
     (map : Smap_d (kp_pair_l (ZF.modelsKP Z)) ω c d X Y f)
@@ -74,7 +74,7 @@ theorem co_ordinal_choice_image_l (Z : M.Models ZF) {ω c X R d Y S f : M.Domain
     (h.mp ((co_ordinal_choice_sat_l (kp_pair_l K) K.1 ρ).mpr choice))
 
 /-- 正则遗传片段中的选择使用真正的序数双射。 -/
-theorem co_regular_ordinal_choice_l : Il_regular_sentence_d.{u} co_ordinal_choice_s := by
+theoremₛ co_regular_ordinal_choice_l : Il_regular_sentence_d.{u} co_ordinal_choice_s := by
   intro F CF w χ D c R I hw reg wχ layer src
   let kp := mh_h_kp_l CF hw reg.isLimitOrdinal wχ layer src
   exact (Structure.satisfiesSentence_iff _ _).mpr fun g =>
@@ -84,7 +84,7 @@ theorem co_regular_ordinal_choice_l : Il_regular_sentence_d.{u} co_ordinal_choic
 private noncomputable def co_ordinal_branch_m {n} (T : UnarySchema n) (R H : BinarySchema n) : Formula 1 (n+1) :=
   .imp (Formula.isOrdinal .newest) (mb_class_branch_m T R H (fun i => .bound i.succ) .newest)
 
-private theorem co_ordinal_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
+private theoremₛ co_ordinal_branch_closed_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
     (co_ordinal_branch_m T R H).FreeClosed :=
   ⟨Formula.isOrdinal_freeClosed _ rfl,mb_class_branch_closed_l T R H _ _ (fun _ => rfl) rfl⟩
 
@@ -92,7 +92,7 @@ private noncomputable def co_ordinal_branch_s {n} (T : UnarySchema n) (R H : Bin
   Sentence.forallClosure (co_ordinal_branch_m T R H) (co_ordinal_branch_closed_l T R H)
 
 /-- 只要高度是实际正则片段中的一个序数，背景极大链就能返回该片段。 -/
-theorem co_regular_ordinal_branch_l {n} (T : UnarySchema n) (R H : BinarySchema n) :
+theoremₛ co_regular_ordinal_branch_l .. (T R H) :
     Il_regular_sentence_d.{u} (co_ordinal_branch_s T R H) := by
   intro F CF w χ D c S I hw reg wχ layer src
   let Z := ZFC.models_zf_l CF
@@ -114,7 +114,7 @@ theorem co_regular_ordinal_branch_l {n} (T : UnarySchema n) (R H : BinarySchema 
     (mb_h_branch_l CF hw reg wχ layer src κ hκχ hκχ T R H ⟨fun i => v i.succ,g⟩)
 
 /-- 从规范小壳已经验证的全部正则片段句子解出选择与类树分支。 -/
-theorem co_regular_circle_l (kp : M.Models KP) {κ : M.Domain} (ord : M.IsOrdinal κ)
+theoremₛ co_regular_circle_l (kp : M.Models KP) {κ} (ord : M.IsOrdinal κ)
     (cut : M.Models Il_cut_axiom_d) (pow : ∃ P Q, M.IsPowerSetOf P κ ∧ M.IsPowerSetOf Q P)
     (theory : ∀ s, Il_regular_sentence_d.{u} s → M.SatisfiesSentence s) : Co_zfc_circle_d (kp_pair_l kp) κ := by
   let f : Nat → M.Domain := fun _ => κ

@@ -6,7 +6,7 @@ import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Types.Minus
 import YesMetaZFC.Model.SetTheory.Internal.SmallSkolemSyntax
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 前驱定义域的实际内部公式
 
@@ -19,7 +19,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 原变量数来自内部 ω；前一层只是新绑定变量，未增添类型常量。 -/
-theorem sg_guard_build_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
+theoremₛ sg_guard_build_l (hZF : M.Models ZF) {ω n} (hω : M.IsOmega ω) (hn : M.mem n ω) :
     ∃ a m G u, Sformula_d I ω a m G u ∧
       ∀ c Y R (hm : Smem_d I c Y R) f, M.IsSetFunctionFromTo I f ω Y →
         (Satisfies_d I ω c a f ↔ ∃ X, ∃ hx : M.mem X Y,
@@ -37,7 +37,7 @@ theorem sg_guard_build_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega 
   obtain_dep ⟨a, ca⟩ := I.total H r
   have form : Sformula_d I ω a l H r := ⟨ca, ex.program, ex.root⟩
   refine_pack ⟨a, l, H, r, form, fun c Y R hm f fn => ?_⟩
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   have hf := (hE f).mpr fn
   have body X (hx : M.mem X Y) g (update : Senv_update_d I f n X g) :
       Ssat_d I Y R E G₂ m₂ w g ↔
@@ -65,7 +65,7 @@ theorem sg_guard_build_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega 
     exact ⟨X, g, hx, update, by balance [Iff.mpr, body]⟩
 
 /-- 在后继秩层上，该实际公式恰检查所有原变量是否属于前一层。 -/
-theorem sg_guard_rank_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
+theoremₛ sg_guard_rank_l (hZF) .. (hω hn) :
     ∃ a m G u, Sformula_d I ω a m G u ∧
       ∀ ν μ X Y c R f, V_d I ν X → V_d I μ Y → M.SuccessorOf μ ν → M.MemberSubset ω ν →
         Smem_d I c Y R → M.IsSetFunctionFromTo I f ω Y →
@@ -94,8 +94,8 @@ noncomputable def Tg_guard_program_d (ω l z : M.Domain) : Prop := M.mem l ω �
     Smem_d I c Y R → M.IsSetFunctionFromTo I f ω Y →
       (Sc_sat_d I ω c z f ↔ ∀ i y, M.mem i l → M.PairMember I i y f → M.mem y X)
 
-theorem tg_guard_program_l (hZF : M.Models ZF) {ω l : M.Domain}
-    (hω : M.IsOmega ω) (hl : M.mem l ω) : ∃ z, Tg_guard_program_d I ω l z := by
+theoremₛ tg_guard_program_l (hZF) {ω l}
+    (hω) (hl : M.mem l ω) : ∃ z, Tg_guard_program_d I ω l z := by
   obtain_dep ⟨a, m, G, u, form, guard⟩ := sg_guard_rank_l I hZF hω hl
   obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
   exact ⟨z, hl, sc_num_natural_l I hZF hω code, fun ν μ X Y c R f hX hY succ bound model fn =>
@@ -115,7 +115,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 读取指定的原程序和原名字列，不重新选择查询。 -/
-theorem Tg_guard_program_d.query_l {ω n κ U D l z p : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Tg_guard_program_d.query_l {ω n κ U D l z p} (hω : M.IsOmega ω)
     (program : Tg_guard_program_d I ω l z) (pool : Tt_pool_d I ω n U D)
     (code : Tg_guard_code_d n κ U l z p) : M.mem p D ∧
     ∀ ν μ X Y c R s δ t, V_d I ν X → V_d I μ Y → M.SuccessorOf μ ν → M.MemberSubset ω ν →
@@ -144,8 +144,8 @@ theorem Tg_guard_program_d.query_l {ω n κ U D l z p : M.Domain} (hω : M.IsOme
         (tg_column_values_l hZF hω hb hl program.1 hk column type.tuple assign fill ff))))
 
 /-- 程序元数和自然数码与原查询一起返回，供跨模型保持。 -/
-theorem tt_guard_query_l {ω n κ U D : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
-    (hκ : M.mem κ U) (pool : Tt_pool_d I ω n U D) :
+theoremₛ tt_guard_query_l {ω n κ U D} (hω) (hn : M.mem n ω)
+    (hκ : M.mem κ U) (pool) :
     ∃ p l z, Tg_guard_program_d I ω l z ∧ Tg_guard_code_d n κ U l z p ∧ M.mem p D ∧
       ∀ ν μ X Y c R s δ t, V_d I ν X → V_d I μ Y → M.SuccessorOf μ ν → M.MemberSubset ω ν →
         Smem_d I c Y R → Tt_realized_d I ω c Y R n s δ U D t →
@@ -161,7 +161,7 @@ theorem tt_guard_query_l {ω n κ U D : M.Domain} (hω : M.IsOmega ω) (hn : M.m
   exact_pack ⟨p, l, z, program, code, program.query_l hZF hω ⟨N, E, names, seq, prod⟩ code⟩
 
 /-- 实际定义域查询是前驱实现的充分必要条件；常量域的下降从 κ 的下降自动推出。 -/
-theorem tt_minus_guarded_l {ω ν μ κ B X Y c R n s δ U D t : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tt_minus_guarded_l {ω ν μ κ B X Y c R n s δ U D t} (hω)
     (hV : V_d I ν X) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
     (hB : V_d I κ B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ)
     (hm : Smem_d I c Y R) (type : Tt_realized_d I ω c Y R n s δ U D t) :
@@ -216,13 +216,13 @@ set_predicate Tg_guard_program_check_d / tg_guard_program0_m (ω l z) bound in M
     Formula.satisfies_isFunctionFromTo_iff(f, ω, Y) →
       (sc_sat_formula_l(ω, c, z, f) ↔ ∀ i y, i ∈ l → rd_entry0_sat_l(i, y, f) → y ∈ X)⟫
 
-theorem tg_guard_program0_closed_l : tg_guard_program0_m.FreeClosed := by
+theoremₛ tg_guard_program0_closed_l : tg_guard_program0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_guard_program0_m, Definitional.Formula.FreeClosed]
 
 noncomputable def tg_guard_program_m {d} (ω l z : Term d) : Formula 1 d :=
   tg_guard_program0_m.bind (Fin.cases ω (Fin.cases l (fun _ => z)))
 
-@[simp] theorem tg_guard_program_closed_l {d} (ω l z : Term d)
+@[simp] theoremₛ tg_guard_program_closed_l {d} (ω l z : Term d)
     (hw : ω.freeSupport = []) (hl : l.freeSupport = []) (hz : z.freeSupport = []) :
     (tg_guard_program_m ω l z).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hw (Fin.cases hl (fun _ => hz))) _).mpr tg_guard_program0_closed_l
@@ -231,7 +231,7 @@ variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 include hKP
 
-theorem tt_code0_sat_l {d} (ρ : Env M d) (n U z p : Term d) :
+theoremₛ tt_code0_sat_l {d} (ρ : Env M d) (n U z p : Term d) :
     Formula.satisfies ρ (tt_code0_m n U z p) ↔
       Tt_code_d (n.eval ρ) (U.eval ρ) (z.eval ρ) (p.eval ρ) (Fin.elim0 : Fin 0 → M.Domain) := by
   simp only [tt_code0_m, Tt_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -240,7 +240,7 @@ theorem tt_code0_sat_l {d} (ρ : Env M d) (n U z p : Term d) :
   exact ⟨fun ⟨N, C, b, names, hb, fn, pair⟩ => ⟨N, C, b, names, hb, fn, pair, fun i => Fin.elim0 i⟩,
     fun ⟨N, C, b, names, hb, fn, pair, _⟩ => ⟨N, C, b, names, hb, fn, pair⟩⟩
 
-theorem tt_code2_sat_l {d} (ρ : Env M d) (n U z p a b : Term d) :
+theoremₛ tt_code2_sat_l .. (ρ) (n U z p a b : Term d) :
     Formula.satisfies ρ (tt_code2_m n U z p a b) ↔
       Tt_code_d (n.eval ρ) (U.eval ρ) (z.eval ρ) (p.eval ρ)
         (Fin.cases (a.eval ρ) (fun _ => b.eval ρ) : Fin 2 → M.Domain) := by
@@ -255,7 +255,7 @@ theorem tt_code2_sat_l {d} (ρ : Env M d) (n U z p a b : Term d) :
     fun ⟨N, C, l, names, hl, fn, pair, params⟩ =>
       ⟨N, C, l, names, hl, fn, pair, fun x _ => params 0 x, fun x _ => params 1 x⟩⟩
 
-theorem tg_guard_code_sat_l {d} (ρ : Env M d) (n κ U l z p : Term d) :
+theoremₛ tg_guard_code_sat_l .. (ρ) (n κ U l z p : Term d) :
     Formula.satisfies ρ (tg_guard_code_m n κ U l z p) ↔
       Tg_guard_code_d (n.eval ρ) (κ.eval ρ) (U.eval ρ) (l.eval ρ) (z.eval ρ) (p.eval ρ) := by
   simp only [tg_guard_code_m, Tg_guard_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -263,7 +263,7 @@ theorem tg_guard_code_sat_l {d} (ρ : Env M d) (n κ U l z p : Term d) :
     Formula.satisfies_forallMem_iff, rd_entry0_sat_l hKP.1, Definitional.Term.eval_weaken]
   rfl
 
-theorem tg_guard_program_sat_l {d} (ρ : Env M d) (ω l z : Term d) :
+theoremₛ tg_guard_program_sat_l .. (ρ ω l z) :
     Formula.satisfies ρ (tg_guard_program_m ω l z) ↔ Tg_guard_program_d I (ω.eval ρ) (l.eval ρ) (z.eval ρ) := by
   simp only [tg_guard_program_m, Formula.satisfies_bind, tg_guard_program0_m, Tg_guard_program_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, v_sat_l I hKP.1, Formula.satisfies_isSuccessor_iff,
@@ -286,7 +286,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.Transiti
 local_alias "N" => rt_model_l X nx
 include hKP hX
 
-theorem tt_code0_source_l {d} (ρ : Env N d) (n U z p : Term d)
+theoremₛ tt_code0_source_l {d} (ρ : Env N d) (n U z p : Term d)
     (valid : Formula.satisfies ρ (tt_code0_m n U z p)) :
     Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val (Fin.elim0 : Fin 0 → M.Domain) := by
   simp only [tt_code0_m, Formula.satisfies_exists_iff] at valid
@@ -298,7 +298,7 @@ theorem tt_code0_source_l {d} (ρ : Env N d) (n U z p : Term d)
     exact ⟨A.val, C.val, b.val, by simpa only [@image_env_push_l N M Subtype.val] using up⟩
   simpa only [@eval_image_env_l N M Subtype.val] using (tt_code0_sat_l hKP _ _ _ _ _).mp full
 
-theorem tt_code2_source_l {d} (ρ : Env N d) (n U z p a b : Term d)
+theoremₛ tt_code2_source_l .. (ρ) (n U z p a b : Term d)
     (valid : Formula.satisfies ρ (tt_code2_m n U z p a b)) :
     Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val
       (Fin.cases (a.eval ρ).val (fun _ => (b.eval ρ).val) : Fin 2 → M.Domain) := by
@@ -313,7 +313,7 @@ theorem tt_code2_source_l {d} (ρ : Env N d) (n U z p a b : Term d)
     exact ⟨A.val, C.val, l.val, by simpa only [@image_env_push_l N M Subtype.val] using up⟩
   simpa only [@eval_image_env_l N M Subtype.val] using (tt_code2_sat_l hKP _ _ _ _ _ _ _).mp full
 
-theorem tg_guard_code_source_l {d} (ρ : Env N d) (n κ U l z p : Term d)
+theoremₛ tg_guard_code_source_l .. (ρ) (n κ U l z p : Term d)
     (valid : Formula.satisfies ρ (tg_guard_code_m n κ U l z p)) :
     Tg_guard_code_d (n.eval ρ).val (κ.eval ρ).val (U.eval ρ).val (l.eval ρ).val (z.eval ρ).val (p.eval ρ).val := by
   simp only [tg_guard_code_m, Formula.satisfies_exists_iff] at valid
@@ -341,8 +341,8 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.Transiti
 local_alias "N" => rt_model_l X nx
 include hKP hX
 
-theorem tt_code0_reflect_l {ω : M.Domain} (hω : M.IsOmega ω) (hw : M.mem ω X)
-    {d} (ρ : Env N d) (n U z p : Term d) {A : M.Domain} (hA : M.mem A X)
+theoremₛ tt_code0_reflect_l {ω} (hω : M.IsOmega ω) (hw : M.mem ω X)
+    {d} (ρ : Env N d) (n U z p : Term d) {A} (hA : M.mem A X)
     (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
     (code : Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val (Fin.elim0 : Fin 0 → M.Domain)) :
     Formula.satisfies ρ (tt_code0_m n U z p) := by
@@ -360,9 +360,7 @@ theorem tt_code0_reflect_l {ω : M.Domain} (hω : M.IsOmega ω) (hw : M.mem ω X
     kpair0_sat_l hKP.1, @eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨names, nb, fn, pair⟩
 
-theorem tt_code2_reflect_l {ω : M.Domain} (hω : M.IsOmega ω) (hw : M.mem ω X)
-    {d} (ρ : Env N d) (n U z p a b : Term d) {A : M.Domain} (hA : M.mem A X)
-    (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
+theoremₛ tt_code2_reflect_l .. (hω hw) (ρ) (n U z p a b : Term d) (hA names)
     (code : Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val
       (Fin.cases (a.eval ρ).val (fun _ => (b.eval ρ).val) : Fin 2 → M.Domain)) :
     Formula.satisfies ρ (tt_code2_m n U z p a b) := by
@@ -383,8 +381,7 @@ theorem tt_code2_reflect_l {ω : M.Domain} (hω : M.IsOmega ω) (hw : M.mem ω X
     @eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact_pack ⟨names, nl, fn, pair, fun i _ => slots 0 i, fun i _ => slots 1 i⟩
 
-theorem tg_guard_code_reflect_l {d} (ρ : Env N d) (n κ U l z p : Term d)
-    {A : M.Domain} (hA : M.mem A X) (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
+theoremₛ tg_guard_code_reflect_l .. (ρ) (n κ U l z p : Term d) (hA names)
     (code : Tg_guard_code_d (n.eval ρ).val (κ.eval ρ).val (U.eval ρ).val (l.eval ρ).val (z.eval ρ).val (p.eval ρ).val) :
     Formula.satisfies ρ (tg_guard_code_m n κ U l z p) := by
   obtain_dep ⟨b, k, C, A', hb, hl, names', fn, pair, cp, old, last⟩ := code

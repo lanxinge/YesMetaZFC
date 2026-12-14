@@ -15,7 +15,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem bound_trans (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ bound_trans (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {a b c : 𝒩.Carrier .set} (hc : mem 𝒩 c (w 𝒩))
     (hAB : mem 𝒩 a (suc 𝒩 b)) (hBC : mem 𝒩 b (suc 𝒩 c)) : mem 𝒩 a (suc 𝒩 c) := by
   rcases (successor_spec h𝒩 b a).mp hAB with hAB | rfl
@@ -25,7 +25,7 @@ theorem bound_trans (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · exact (successor_spec h𝒩 b a).mpr (Or.inl hAB)
   · exact hBC
 
-theorem pair_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ pair_bounds (h𝒩)
     {a b : 𝒩.Carrier .set} (ha : mem 𝒩 a (w 𝒩)) (hb : mem 𝒩 b (w 𝒩)) :
     mem 𝒩 a (suc 𝒩 (pair 𝒩 a b)) ∧ mem 𝒩 b (suc 𝒩 (pair 𝒩 a b)) := by
   have hProof := Derives.theory_weaken intrinsic_zfc_structural_sequence_support.contains_natural_addition_bound
@@ -34,9 +34,9 @@ theorem pair_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact (hProof.sound h𝒩 (templateEnv (.cons b (.cons a .nil)))
     (by intro formula h; cases h)) ⟨ha,hb⟩
 
-theorem expr_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
-    {values : Fin n → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    (expr : ObjectHorn.Expr n) {index : Fin n} (hIndex : index ∈ expr.variables) :
+theoremₛ expr_bound (h𝒩) {n}
+    {values} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
+    (expr : ObjectHorn.Expr n) {index} (hIndex : index ∈ expr.variables) :
     mem 𝒩 (values index) (suc 𝒩 (exprValue 𝒩 values expr)) := by
   induction expr with
   | literal number => cases hIndex
@@ -53,18 +53,18 @@ theorem expr_bound (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
     · balance [bound_trans, (ihLeft h), expr_natural, hPair.1]
     · balance [bound_trans, (ihRight h), expr_natural, hPair.2]
 
-theorem expr_list {n : Nat} (values : Fin n → 𝒩.Carrier .set) (fields : List (ObjectHorn.Expr n)) :
+theoremₛ expr_list {n} (values : Fin n → 𝒩.Carrier .set) (fields : List (ObjectHorn.Expr n)) :
     exprValue 𝒩 values (.list fields) = fieldsCode 𝒩 (fields.map (exprValue 𝒩 values)) := by
   induction fields with
   | nil => rfl
   | cons head tail ih => exact congrArg (fun rest => suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 (exprValue 𝒩 values head) rest))) ih
 
-theorem expr_node {n : Nat} (values : Fin n → 𝒩.Carrier .set) (tag : Nat) (fields : List (ObjectHorn.Expr n)) :
+theoremₛ expr_node .. (values) (tag : Nat) (fields) :
     exprValue 𝒩 values (.node (.literal tag) fields) = node 𝒩 tag (fields.map (exprValue 𝒩 values)) := by
   exact congrArg (fun rest => suc 𝒩 (pair 𝒩 (numeral 𝒩 tag) rest)) (expr_list values fields)
 
 /-- 固定标准字段的节点连接既有数码求值，不展开巨大编码。 -/
-theorem node_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat) (fields : List Nat) :
+theoremₛ node_numerals (h𝒩 tag) (fields : List Nat) :
     node 𝒩 tag (fields.map (numeral 𝒩)) = numeral 𝒩 (ObjectHorn.nodeValue tag fields) := by
   let expression : ObjectHorn.Expr 0 := .node (.literal tag) (fields.map .literal)
   have h := (expression.evaluate intrinsic_zfc_certificate_core Fin.elim0).semantically_entails 𝒩 h𝒩
@@ -74,7 +74,7 @@ theorem node_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : N
     ObjectHorn.Expr.eval, numeral] using! h
 
 /-- 每个规则的实例可接到已有的内部前提轨迹。 -/
-theorem rule_intro_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ rule_intro_bounds (h𝒩)
     (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
     (values : Fin rule.arity → 𝒩.Carrier .set)
     (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
@@ -96,13 +96,9 @@ theorem rule_intro_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact ⟨extended, hBound, hRoot, hExtended⟩
 
 /-- 每个规则的实例可接到已有的内部前提轨迹。 -/
-theorem rule_intro (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
-    (values : Fin rule.arity → 𝒩.Carrier .set)
-    (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
+theoremₛ rule_intro (h𝒩 rules rule hRule values hValues)
     (hVariables : ∀ i, i ∈ rule.head.variables)
-    (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2))
-    (hPremises : ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise)) :
+    (hGuards hPremises) :
     Witness (ObjectHorn.step rules) (exprValue 𝒩 values rule.head) :=
   rule_intro_bounds h𝒩 rules rule hRule values hValues
     (fun i => expr_bound h𝒩 hValues rule.head (hVariables i)) hGuards hPremises

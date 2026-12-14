@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 共同递增列提供任意内部有限长度的真实比较元组。 -/
-theorem bp_common_sequence_eq_l (hZF : M.Models ZF)
-    {ω κ c X B u C Q S P T J A F H K D E L e : M.Domain}
+theoremₛ bp_common_sequence_eq_l (hZF : M.Models ZF)
+    {ω κ c X B u C Q S P T J A F H K D E L e}
     (hω : M.IsOmega ω)
     (family : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (hD : Bp_set_d (kp_pair_l (ZF.modelsKP hZF)) ω c X B u H J D)
@@ -47,18 +47,14 @@ theorem bp_common_sequence_eq_l (hZF : M.Models ZF)
       fun he => (hj ((hE j).mp he).1).elim⟩
 
 /-- 同一测度的两次实际齐化产生相同蓝图；交集和比较列都由原测度构造。 -/
-theorem bp_same_measure_eq_l (hZF : M.Models ZF)
-    {ω κ U c X B u C Q S P T J A F H K D E : M.Domain}
-    (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hωκ : M.MemberSubset ω κ)
+theoremₛ bp_same_measure_eq_l (hZF)
+    {ω κ U c X B u C Q S P T J A F H K D E}
+    (hω) (hκ : M.IsOrdinal κ) (hωκ : M.MemberSubset ω κ)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (nonprincipal : Ed_nonprincipal_d U)
     (complete : Ed_complete_d κ κ U) (hHU : M.mem H U) (hKU : M.mem K U)
-    (family : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
-    (hD : Bp_set_d (kp_pair_l (ZF.modelsKP hZF)) ω c X B u H J D)
-    (hE : Bp_set_d (kp_pair_l (ZF.modelsKP hZF)) ω c X B u K J E)
-    (indH : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP hZF)) ω c X B u H)
-    (indK : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP hZF)) ω c X B u K) : D = E := by
+    (family hD hE indH indK) : D = E := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨L, hl⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) H K
+  obtainₛ L, hl := ⟪z ∈ H | z ∈ K⟫
   have hLU := FilterZF.inter_mem_d hU.1 hHU hKU hl
   obtain_dep ⟨e, he, increasing⟩ := nm_large_enumeration_l I hZF hκ hU nonprincipal complete hLU
   obtain_dep ⟨N, f, _, sub, _, hf, hfinc⟩ := bp_initial_exists_l I hZF

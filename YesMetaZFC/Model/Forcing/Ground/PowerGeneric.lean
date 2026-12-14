@@ -16,7 +16,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原幂集可数时，任一有内部单射到该幂集的非空旧集合都有实际满枚举。 -/
-theorem Pc_count_d.enumeration_l {Ω c X R : M.Domain}
+theoremₛ Pc_count_d.enumeration_l {Ω c X R}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (δ P A : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -35,7 +35,7 @@ theorem Pc_count_d.enumeration_l {Ω c X R : M.Domain}
     exact ⟨inside,(source.2 y A.val).mpr ⟨inside,A.property,hy⟩⟩
   obtain_dep ⟨i,fi⟩ := rr_cardinal_bound_l hZF source.1.2.1 (ZF.modelsKP native) A P members carrier small
   obtain_dep ⟨k,fk⟩ := size
-  obtain_dep ⟨a,fa⟩ := ZF.exists_compositionInjection hZF I fi fk
+  obtainₛ a, fa := ⟪k ∘ i⟫ via fi, fk
   obtain_dep ⟨v,hv⟩ := inh
   have hv' : M.mem v.val A.val := ((source.2 v.val A.val).mp hv).2.2
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fa (fun _ hx => hx) hv'
@@ -43,21 +43,20 @@ theorem Pc_count_d.enumeration_l {Ω c X R : M.Domain}
   obtain_dep ⟨n,hn,yn⟩ := fa.1.2.2 y hy
   exact ⟨n,hn,back y n yn⟩
 
-theorem Pc_count_d.generic_l {Ω c X R : M.Domain} (hw : M.IsOmega Ω) (dc : Dc_d I Ω)
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
+theoremₛ Pc_count_d.generic_l .. (hw : M.IsOmega Ω) (dc : Dc_d I Ω)
+    (source trans native)
     (δ Q T p : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) Q T Q)
     (small : (smdl_structure_l I (R := R) source.1.2.1).CardinalLessOrEqual (kp_pair_l (ZF.modelsKP native)) Q δ)
     (hp : (smdl_structure_l I (R := R) source.1.2.1).mem p Q)
-    (count : Pc_count_d I Ω X R δ.val) :
+    (count) :
     ∃ H, M.MemberSubset H Q.val ∧ M.mem p.val H ∧
       Generic_d (smdl_structure_l I (R := R) source.1.2.1) Q T Q (fun q => M.mem q.val H) := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let J := kp_pair_l (ZF.modelsKP native)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet native δ
+  obtainₛ P, power := ⟪𝒫(δ)⟫
   obtain_dep ⟨D,family⟩ := dense_family_l native Q T Q
   have coding : N.CardinalLessOrEqual J D P := dense_family_bound_l native (fun E => (family E).mp) power small
   have self : N.mem Q D := (family Q).mpr

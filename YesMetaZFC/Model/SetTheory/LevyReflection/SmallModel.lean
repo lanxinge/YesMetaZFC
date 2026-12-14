@@ -13,13 +13,12 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_model_full_l {B : M.Domain} (tr : M.TransitiveSet B)
+theoremₛ rt_model_full_l {B} (tr : M.TransitiveSet B)
     (ne : Nonempty {x // M.mem x B}) (a : (rt_model_l B ne).Domain) (x : M.Domain) :
     M.mem x a.val ↔ ∃ b, (rt_model_l B ne).mem b a ∧ b.val = x :=
   ⟨fun h => ⟨⟨x, tr a.val a.property x h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
 
-theorem rt_model_kpi_l (Z : M.Models ZF) {B : M.Domain} (tr : M.TransitiveSet B)
-    (ne : Nonempty {x // M.mem x B}) (kp : (rt_model_l B ne).Models KP) :
+theoremₛ rt_model_kpi_l (Z : M.Models ZF) .. (tr ne) (kp : (rt_model_l B ne).Models KP) :
     (rt_model_l B ne).Models KPi := by
   let I := kp_pair_l (ZF.modelsKP Z)
   let N := rt_model_l B ne
@@ -42,7 +41,7 @@ theorem rt_model_kpi_l (Z : M.Models ZF) {B : M.Domain} (tr : M.TransitiveSet B)
   obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d Z ψ η B
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨E, diff⟩ := KP.difference_exists_d (ZF.modelsKP Z) D B
+  obtainₛ E, diff := ⟪z ∈ B | z ∉ D⟫
   obtain_dep ⟨a, ha, min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP Z)
     (set := E) ⟨x.val, (diff x.val).mpr ⟨x.property, fun d => no ((sat x).mp ((sep x.val).mp d).2)⟩⟩
   obtain ⟨ab, nd⟩ := (diff a).mp ha
@@ -63,7 +62,7 @@ structure Lr_map_d (k : M.Models KP) (ω B j : M.Domain) (Φ : List Lr_formula) 
     Smem_d (kp_pair_l k) d V S ∧ Smap_d (kp_pair_l k) ω c d B V j ∧
     ∀ q ∈ Φ, Lr_reflect_d q.2.val V
 
-theorem ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) ω μ)
     (Φ : List Lr_formula) (size : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) A μ)
     (sub : M.MemberSubset ω A) (wa : M.mem ω A) :

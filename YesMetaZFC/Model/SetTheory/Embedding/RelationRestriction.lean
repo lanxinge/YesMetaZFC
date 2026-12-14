@@ -14,7 +14,7 @@ local notation "L[" z "," h "]" => smdl_structure_l (kp_pair_l (ZF.modelsKP z)) 
 local notation "K[" z "," h "]" => smdl_structure_l (kp_pair_l (ZF.modelsKP z)) (R := S) (And.left (And.right (Ssub_d.target h)))
 
 /-- 截面公式的原值等于母行中量词约束在标记内的公式值。 -/
-theorem smdl_cut_formula_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry_d x H R)
+theoremₛ smdl_cut_formula_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry_d x H R)
     (tr : (L[Z,sub]).TransitiveSet ⟨H,hm⟩) {n d} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env (K[Z,sub]) n) (η : Env (L[Z,sub]) d) (T : Term d) (a : Fin n → Term d)
     (ht : T.eval η = ⟨H,hm⟩) (hs : ∀ i, (a i).eval η = ⟨(ρ.bound i).val,sub.subset _ (ρ.bound i).property⟩) :
@@ -38,7 +38,7 @@ theorem smdl_cut_formula_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry
   exact (formula_image_l e onto rel φ ρ).trans
     (sc_relative_sat_l tr nc φ closed (image_env_l e ρ) η T a ht hs).symm
 
-private theorem smdl_cut_ext_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry_d x H R)
+private theoremₛ smdl_cut_ext_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry_d x H R)
     (tr : (L[Z,sub]).TransitiveSet ⟨H,hm⟩) (ext : Rf_ext_d I B R) : Rf_ext_d I X S := by
   intro x hx y hy eq
   apply ext x (sub.subset x hx) y (sub.subset y hy)
@@ -53,7 +53,7 @@ private theorem smdl_cut_ext_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_e
 end
 
 /-- 同一标记的两个完整诱导截面具有同一个实际结构码。 -/
-theorem Ssub_d.cut_unique_l {b B R H c X T d Y S : M.Domain}
+theoremₛ Ssub_d.cut_unique_l {b B R H c X T d Y S}
     (left : Ssub_d I b c B R X T) (right : Ssub_d I b d B R Y S)
     (cx : ∀ x, M.mem x X ↔ Rd_entry_d x H R) (cy : ∀ x, M.mem x Y ↔ Rd_entry_d x H R) : c = d := by
   have e := Z.1.eq_of_same_members X Y (fun x => (cx x).trans (cy x).symm)
@@ -64,29 +64,27 @@ theorem Ssub_d.cut_unique_l {b B R H c X T d Y S : M.Domain}
   exact (kp_pair_l (ZF.modelsKP Z)).unique left.target.1 right.target.1
 
 /-- 母行初等图的原边限制到标记截面。只用外层背景的良基性读取程序，母行无需良基。 -/
-theorem Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V : M.Domain}
+theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (left : Ssub_d I b c B R X T) (right : Ssub_d I u d U S Y V) (map : Smap_d I ω b u B U π)
-    (hj : Rd_entry_d H J π) (cx : ∀ x, M.mem x X ↔ Rd_entry_d x H R) (cy : ∀ y, M.mem y Y ↔ Rd_entry_d y J S)
+    (left) (right : Ssub_d I u d U S Y V) (map : Smap_d I ω b u B U π)
+    (hj : Rd_entry_d H J π) (cx) (cy : ∀ y, M.mem y Y ↔ Rd_entry_d y J S)
     (tx : (smdl_structure_l I (R := R) left.source.2.1).TransitiveSet ⟨H,map.1.1.input_mem_of_pairMember hj⟩)
     (ty : (smdl_structure_l I (R := S) right.source.2.1).TransitiveSet ⟨J,map.1.1.output_mem_of_pairMember hj⟩)
     (ex : Rf_ext_d I B R) (ey : Rf_ext_d I U S) :
     ∃ j, Smap_d I ω c d X Y j ∧ ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
-  let ρ : Env M 1 := ⟨fun _ => π,fun _ => π⟩
-  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
-  have read x y : ψ.denote ρ x y ↔ Rd_entry_d x y π := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨j,fn,jread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (source := X) (target := Y)
-    (fun x hx => by
-      obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
-      exact ⟨y,(read x y).mpr xy⟩)
-    (fun x _ y z hy hz => map.1.1.1.2 x y z ((read x y).mp hy) ((read x z).mp hz))
-    (fun x y hx hy => (cy y).mpr ((map.relation_l I Z hw left.source right.source ((read x y).mp hy) hj).mp ((cx x).mp hx)))
-  have graph x y := (jread x y).trans (and_congr Iff.rfl (read x y))
+  obtainₛ j, fn, graph := ⟪x ∈ X ↦ y ∈ Y | Rd_entry_d(x, y, π)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
+    exact ⟨y,xy⟩
+  case unique => exact fun x _ y z hy hz => map.1.1.1.2 x y z hy hz
+  case bound =>
+    exact fun x y hx hy => (cy y).mpr ((map.relation_l I Z hw left.source right.source hy hj).mp ((cx x).mp hx))
   have inj : M.IsSetInjectionFromTo I j X Y := ⟨fn,fun x y z xz yz =>
     map.1.2 x y z ((graph x z).mp xz).2 ((graph y z).mp yz).2⟩
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
-  obtain_dep ⟨D,space'⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, space' := ⟪ω ⟶ Y⟫ using I
   refine ⟨j,⟨inj,C,codes,fun a f g ha hf hg assign => ?_⟩,graph⟩
   obtain_dep ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
   have form : Sformula_d I ω a n F r := ⟨code,program,hr⟩

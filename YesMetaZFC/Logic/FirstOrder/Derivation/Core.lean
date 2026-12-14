@@ -143,7 +143,7 @@ def castFormula {σ : Signature.{u, v, w}}
   cases hFormula
   exact hAxiom
 
-@[simp] theorem castFormula_rfl {σ : Signature.{u, v, w}}
+@[simp] theoremₛ castFormula_rfl {σ : Signature.{u, v, w}}
     {free : SortContext σ} {formula : OpenFormula σ free}
     (hAxiom : HilbertBaseAxiom σ formula) :
     castFormula rfl hAxiom = hAxiom := rfl
@@ -202,7 +202,7 @@ def castFormula {σ : Signature.{u, v, w}}
   cases hFormula
   exact proof
 
-@[simp] theorem castFormula_rfl {σ : Signature.{u, v, w}}
+@[simp] theoremₛ castFormula_rfl {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free}
     (proof : HilbertDerivation T free formula) :
@@ -244,7 +244,7 @@ end HilbertDerivation
 namespace Provable
 
 /-- 逻辑公理进入公共可推导性。 -/
-theorem logical_axiom {σ : Signature.{u, v, w}}
+theoremₛ logical_axiom {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free}
     (hAxiom : HilbertBaseAxiom σ formula) :
@@ -252,14 +252,14 @@ theorem logical_axiom {σ : Signature.{u, v, w}}
   ⟨.logical_axiom hAxiom⟩
 
 /-- 闭理论公理进入任意 free 上下文。 -/
-theorem theory_axiom {σ : Signature.{u, v, w}}
+theoremₛ theory_axiom {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {sentence : Sentence σ} (hTheory : T sentence) :
     Provable T (Formula.fromSentence (free := free) sentence) :=
   ⟨.theory_axiom hTheory⟩
 
 /-- modus ponens。 -/
-theorem modus_ponens {σ : Signature.{u, v, w}}
+theoremₛ modus_ponens {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {antecedent consequent : OpenFormula σ free}
     (hAntecedent : Provable T antecedent)
@@ -270,7 +270,7 @@ theorem modus_ponens {σ : Signature.{u, v, w}}
   exact ⟨.modus_ponens antecedentProof implicationProof⟩
 
 /-- 对 free 上下文顶部变量作全称一般化。 -/
-theorem forall_generalization {σ : Signature.{u, v, w}}
+theoremₛ forall_generalization {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {formula : OpenFormula σ (sort :: free)}
     (hFormula : Provable T formula) :
@@ -279,7 +279,7 @@ theorem forall_generalization {σ : Signature.{u, v, w}}
   exact ⟨.forall_generalization proof⟩
 
 /-- 删除结论中未使用的 free 上下文顶部变量。 -/
-theorem free_strengthening {σ : Signature.{u, v, w}}
+theoremₛ free_strengthening {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {formula : OpenFormula σ free}
     (hFormula : Provable T (formula.weakenFree sort)) :
@@ -288,7 +288,7 @@ theorem free_strengthening {σ : Signature.{u, v, w}}
   exact ⟨.free_strengthening proof⟩
 
 /-- 对证明结论执行一次类型化的统一 free 替换。 -/
-theorem free_substitution {σ : Signature.{u, v, w}}
+theoremₛ free_substitution {σ : Signature.{u, v, w}}
     {T : Theory σ} {sourceFree targetFree : SortContext σ}
     (substitution :
       VariableSubstitution σ sourceFree [] targetFree)
@@ -299,7 +299,7 @@ theorem free_substitution {σ : Signature.{u, v, w}}
   exact ⟨.free_substitution substitution proof⟩
 
 /-- 沿理论包含关系搬运公共可推导性。 -/
-theorem theory_weakening {σ : Signature.{u, v, w}}
+theoremₛ theory_weakening {σ : Signature.{u, v, w}}
     {T U : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free}
     (hTU : Theory.Extends U T) (hDerives : Provable T formula) :

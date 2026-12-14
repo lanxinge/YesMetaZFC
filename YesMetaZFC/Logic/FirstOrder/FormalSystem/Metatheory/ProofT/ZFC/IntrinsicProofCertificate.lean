@@ -25,21 +25,21 @@ noncomputable def intrinsic_zfc_certificate_check
   certificate.check formula
 
 /-- 检查成功的结构证书可重放为目标理论的普通推导。 -/
-theorem intrinsic_zfc_certificate_check_sound
-    {certificate : IntrinsicClosedProofCertificate} {formula : SetSentence}
+theoremₛ intrinsic_zfc_certificate_check_sound
+    {certificate} {formula}
     (hChecked : intrinsic_zfc_certificate_check certificate formula = true) :
     Derives intrinsic_zfc_theory [] formula :=
   ClosedProofCertificate.check_sound hChecked
 
 /-- 目标理论的每个普通闭推导均有检查成功的结构证书。 -/
-theorem intrinsic_zfc_certificate_check_complete
+theoremₛ intrinsic_zfc_certificate_check_complete
     {formula : SetSentence} (hFormula : Derives intrinsic_zfc_theory [] formula) :
     ∃ certificate : IntrinsicClosedProofCertificate,
       intrinsic_zfc_certificate_check certificate formula = true :=
   ClosedProofCertificate.check_complete intrinsic_zfc_axiom_presentation hFormula
 
 /-- 更换公理行和推导证书格式不改变目标理论的可证闭句。 -/
-theorem intrinsic_zfc_derives_iff_certificate (formula : SetSentence) :
+theoremₛ intrinsic_zfc_derives_iff_certificate (formula : SetSentence) :
     Derives intrinsic_zfc_theory [] formula ↔
       ∃ certificate : IntrinsicClosedProofCertificate,
         intrinsic_zfc_certificate_check certificate formula = true := by

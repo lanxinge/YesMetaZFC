@@ -17,13 +17,13 @@ private set_predicate Fe_pick_d / fe_pick_m (C g D i T) in M using I :=
     Formula.satisfies_orderedPairMem_iff(i, k, g) ∧ ∀ x ∈ T, x ∈ A ∧ x ∉ i ∧ x ∉ k⟫
 
 /-- 函数在一个内部有限初段上的实际值域有限，允许只在部分指标上有定义。 -/
-theorem fe_prefix_range_l (Z : M.Models ZF) {ω n F U D} (hω : M.IsOmega ω)
+theoremₛ fe_prefix_range_l (Z : M.Models ZF) {ω n F U D} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hF : M.IsSetFunctionFromTo I F U D) :
     ∃ S, Finite_d I ω S ∧ ∀ x, M.mem x S ↔ ∃ i, M.mem i n ∧ M.PairMember I i x F := by
-  obtain ⟨T, hT⟩ := KP.intersection_exists_d (ZF.modelsKP Z) n U
-  obtain ⟨G, hG⟩ := ZF.exists_restriction Z I F T
+  obtainₛ T, hT := ⟪z ∈ n | z ∈ U⟫
+  obtainₛ G, hG := ⟪F ↾ T⟫ using I
   have g := hG.isSetFunctionFromTo hF (fun i hi => ((hT i).mp hi).2)
-  obtain ⟨S, hS⟩ := ZF.exists_range_of_setFunction Z I g.1 g.2.1
+  obtainₛ S, hS := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo I G T S :=
     ⟨g.1, g.2.1, fun i hi => (g.2.2 i hi).imp fun y hy => ⟨(hS y).mpr ⟨i, hy.2⟩, hy.2⟩⟩
   exact ⟨S, ZF.finite_image_l I Z hω ⟨n, hn, ZF.exists_inclusionInjection Z I (fun i hi => ((hT i).mp hi).1)⟩ gs
@@ -32,7 +32,7 @@ theorem fe_prefix_range_l (Z : M.Models ZF) {ω n F U D} (hω : M.IsOmega ω)
       fun ⟨in', ix⟩ => ⟨(hT i).mpr ⟨in', hF.input_mem_of_pairMember ix⟩, ix⟩⟩)⟩
 
 /-- 有限多个有限自然数集有共同的有限覆盖。 -/
-theorem fe_finite_cover_l (Z : M.Models ZF) {ω S} (hω : M.IsOmega ω)
+theoremₛ fe_finite_cover_l (Z) {ω S} (hω)
     (hS : Finite_d I ω S) (hs : ∀ T, M.mem T S → M.MemberSubset T ω ∧ Finite_d I ω T) :
     ∃ U, M.MemberSubset U ω ∧ Finite_d I ω U ∧
       ∀ T, M.mem T S → M.MemberSubset T U := by
@@ -43,7 +43,7 @@ theorem fe_finite_cover_l (Z : M.Models ZF) {ω S} (hω : M.IsOmega ω)
     fun T hT x hx => hu x ((hs T hT).1 x hx) ⟨T, hT, hx⟩⟩
 
 /-- 若每个旧成员只在有限多个行上可能例外，则逐行越过共同截断取完整有限包。 -/
-theorem fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω : M.IsOmega ω)
+theoremₛ fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω)
     (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (hC : M.IsSetFunctionFromTo I C ω P)
     (hb : Ev_b_d I ω N κ) (hκ : M.IsOrdinal κ) (ha : M.mem a κ) (hE : M.CardinalLessOrEqual I E a)
     (hD : ∀ T, M.mem T D → Finite_d I ω T ∧ ∃ x, M.mem x T)
@@ -76,8 +76,8 @@ theorem fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω : M.IsOmega
     exact ⟨T, (sat i T).mpr ⟨hT, A, k, hiA, hik, fun x hx =>
       ⟨hTA x hx, fun h => ht x hx (hij x h), fun h => ht x hx (hkj x h)⟩⟩⟩)
   have pick i T (hiT : M.PairMember I i T S) := (sat i T).mp (hs i T hiT)
-  obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction z I hS.1 hS.2.1
-  obtain ⟨Q, hQ⟩ := KP.exists_union K R
+  obtainₛ R, hR := ⟪ranₛ(S)⟫
+  obtainₛ Q, hQ := ⟪⋃R⟫
   have nat i T (hiT : M.PairMember I i T S) : M.MemberSubset T ω := by
     obtain ⟨_, A, _, hiA, _, h⟩ := pick i T hiT
     exact fun x hx => (hP A).mp (hC.output_mem_of_pairMember hiA) x (h x hx).1

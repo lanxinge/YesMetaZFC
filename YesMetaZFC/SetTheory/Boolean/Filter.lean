@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.Algebra
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 集合编码布尔代数中的滤子与理想
 
@@ -47,21 +47,11 @@ noncomputable def generated_ideal_m (𝒞 : OrderedPairConvention) : UnarySchema
   code := closedₛ .forallE (.imp (.conj (ideal_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
-theorem generated_filter_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
+theoremₛ generated_filter_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
     (B R t S : ℳ.Domain) (ht : ℳ.mem t B) (hS : Subset_d (ℳ := ℳ) S B) :
     ∃ G, Filter_d 𝕀 B R t G ∧ Subset_d (ℳ := ℳ) S G ∧
       ∀ F, Filter_d 𝕀 B R t F → Subset_d (ℳ := ℳ) S F → Subset_d (ℳ := ℳ) G F := by
-  let e : Env ℳ 4 := ⟨fun i => if i = 0 then S else if i = 1 then t else
-    if i = 2 then R else B, fun _ => B⟩
-  obtain_dep ⟨G, hG⟩ := ZF.separation_exists_d hZF (generated_filter_m 𝒞) e B
-  have k : ∀ a, ℳ.mem a G ↔ ℳ.mem a B ∧
-      ∀ F, Filter_d 𝕀 B R t F → Subset_d (ℳ := ℳ) S F → ℳ.mem a F := by
-    intro a
-    rw [hG]
-    simp only [schema_read, generated_filter_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_conj_iff, filter_sat_d 𝕀, Formula.satisfies_subset_iff,
-      Formula.satisfies_mem_iff, Term.eval_bound, Subset_d, and_imp]
-    rfl
+  obtainₛ G, k := ⟪a ∈ B | ∀ F, Filter_d(B, R, t, F) → S ⊆ F → a ∈ F⟫ using 𝕀
   refine ⟨G, ⟨fun a ha => ((k a).mp ha).1, (k t).mpr ⟨ht, fun _ h _ => h.2.1⟩,
     ?_, ?_⟩, fun a ha => (k a).mpr ⟨hS a ha, fun _ _ h => h a ha⟩,
     fun F hF hSF a ha => ((k a).mp ha).2 F hF hSF⟩
@@ -71,21 +61,11 @@ theorem generated_filter_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Mo
     exact (k c).mpr ⟨hc.1, fun F hF hSF => hF.2.2.2 a b c
       (((k a).mp ha).2 F hF hSF) (((k b).mp hb).2 F hF hSF) hc⟩
 
-theorem generated_ideal_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
-    (B R z S : ℳ.Domain) (hz : ℳ.mem z B) (hS : Subset_d (ℳ := ℳ) S B) :
+theoremₛ generated_ideal_exists_d (𝕀 hZF)
+    (B R z S : ℳ.Domain) (hz : ℳ.mem z B) (hS) :
     ∃ G, Ideal_d 𝕀 B R z G ∧ Subset_d (ℳ := ℳ) S G ∧
       ∀ I, Ideal_d 𝕀 B R z I → Subset_d (ℳ := ℳ) S I → Subset_d (ℳ := ℳ) G I := by
-  let e : Env ℳ 4 := ⟨fun i => if i = 0 then S else if i = 1 then z else
-    if i = 2 then R else B, fun _ => B⟩
-  obtain_dep ⟨G, hG⟩ := ZF.separation_exists_d hZF (generated_ideal_m 𝒞) e B
-  have k : ∀ a, ℳ.mem a G ↔ ℳ.mem a B ∧
-      ∀ I, Ideal_d 𝕀 B R z I → Subset_d (ℳ := ℳ) S I → ℳ.mem a I := by
-    intro a
-    rw [hG]
-    simp only [schema_read, generated_ideal_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_conj_iff, ideal_sat_d 𝕀, Formula.satisfies_subset_iff,
-      Formula.satisfies_mem_iff, Term.eval_bound, Subset_d, and_imp]
-    rfl
+  obtainₛ G, k := ⟪a ∈ B | ∀ I, Ideal_d(B, R, z, I) → S ⊆ I → a ∈ I⟫ using 𝕀
   refine ⟨G, ⟨fun a ha => ((k a).mp ha).1, (k z).mpr ⟨hz, fun _ h _ => h.2.1⟩,
     ?_, ?_⟩, fun a ha => (k a).mpr ⟨hS a ha, fun _ _ h => h a ha⟩,
     fun I hI hSI a ha => ((k a).mp ha).2 I hI hSI⟩

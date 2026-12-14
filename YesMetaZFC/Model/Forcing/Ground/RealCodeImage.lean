@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.Forcing.Embedding.Rank
@@ -21,11 +21,11 @@ set_predicate fn_check0_native_d / fn_check0_m (B R z b T w c t u f) bound in M 
   ⟪check_sat_l(b, T, t) ∧ check_sat_l(b, w, u) ∧ fn_name_sat_l(B, R, z, c, t, u, f)⟫
 
 end
-@[simp] theorem fn_check0_closed_l : fn_check0_m.FreeClosed := by
+@[simp] theoremₛ fn_check0_closed_l : fn_check0_m.FreeClosed := by
   simp -implicitDefEqProofs [fn_check0_m,Definitional.Formula.FreeClosed]
 
 noncomputable def nentry0_m : Formula 1 8 := nentry_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-@[simp] theorem nentry0_closed_l : nentry0_m.FreeClosed := by simp -implicitDefEqProofs [nentry0_m]
+@[simp] theoremₛ nentry0_closed_l : nentry0_m.FreeClosed := by simp -implicitDefEqProofs [nentry0_m]
 
 section
 variable {M : YesMetaZFC.SetTheory.Structure}
@@ -52,7 +52,7 @@ set_predicate fn_code0_native_d / fn_code0_m (W B R z f A D T) bound in M satisf
 
 end
 
-@[simp] theorem fn_code0_closed_l : fn_code0_m.FreeClosed := by
+@[simp] theoremₛ fn_code0_closed_l : fn_code0_m.FreeClosed := by
   simp -implicitDefEqProofs [fn_code0_m,Definitional.Formula.FreeClosed]
 
 noncomputable def Fn_bg_d {M : Structure.{u}} (X B R z D A H x : M.Domain) : Prop :=
@@ -61,7 +61,7 @@ noncomputable def Fn_bg_d {M : Structure.{u}} (X B R z D A H x : M.Domain) : Pro
 noncomputable def fn_bg_m {d} (X B R z D A H x : Term d) : Formula 1 d :=
   fn_code0_m.bind (fun i => [X,B,R,z,D,A,H,x].get i)
 
-@[simp] theorem fn_bg_closed_l {d} (X B R z D A H x : Term d)
+@[simp] theoremₛ fn_bg_closed_l {d} (X B R z D A H x : Term d)
     (hX : X.freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hD : D.freeSupport = []) (hA : A.freeSupport = []) (hH : H.freeSupport = []) (hx : x.freeSupport = []) :
     (fn_bg_m X B R z D A H x).FreeClosed := by
@@ -70,7 +70,7 @@ noncomputable def fn_bg_m {d} (X B R z D A H x : Term d) : Formula 1 d :=
   exact Fin.cases hX (Fin.cases hB (Fin.cases hR (Fin.cases hz
     (Fin.cases hD (Fin.cases hA (Fin.cases hH (Fin.cases hx (fun i => Fin.elim0 i)))))))) i
 
-theorem fn_bg_sat_l {M : Structure.{u}} {d} (ρ : Env M d) (X B R z D A H x : Term d) :
+theoremₛ fn_bg_sat_l {M : Structure.{u}} {d} (ρ : Env M d) (X B R z D A H x) :
     Formula.satisfies ρ (fn_bg_m X B R z D A H x) ↔
       Fn_bg_d (X.eval ρ) (B.eval ρ) (R.eval ρ) (z.eval ρ) (D.eval ρ) (A.eval ρ) (H.eval ρ) (x.eval ρ) := by
   rw [fn_bg_m,Formula.satisfies_bind]
@@ -84,7 +84,7 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hM : Ext
 local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 include hM trans
 
-theorem fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.Domain) :
+theoremₛ fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.Domain) :
     Fn_bg_d X B.val T.val z.val D.val A.val H x ↔
       Fn_code_d Subtype.val B T z D A (fun p => M.mem p.val H) x := by
   let ρ : Env M 8 := ⟨fun i => [X,B.val,T.val,z.val,D.val,A.val,H,x].get i,fun _ => x⟩
@@ -148,10 +148,10 @@ universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}} {L : Structure.{w}}
 
 /-- 保留解释名字本身，并把原背景实数的值域识别为同一个 ω。 -/
-theorem Fn_code_d.real_value_l (hM : M.Models KP) (hN : N.Models ZF)
+theoremₛ Fn_code_d.real_value_l (hM : M.Models KP) (hN : N.Models ZF)
     (k : N.Domain → M.Domain) (ki : Function.Injective k)
     (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
-    {ω B R z A : N.Domain} {U : N.Domain → Prop} {x : M.Domain}
+    {ω B R z A} {U} {x}
     (O : Cond_order_d N B R z) (g : Generic_d N B R z U) (real : Fn0_d (k ω) (k ω) x)
     (code : Fn_code_d k B R z ω A U x) :
     let E := extension_l N hN B R z U
@@ -169,17 +169,15 @@ theorem Fn_code_d.real_value_l (hM : M.Models KP) (hN : N.Models ZF)
   exact_pack ⟨τ,j,y,value,fun a => (gval_check_map_l O hN g hb j checks a (j a)).mpr rfl,
     by balance [fn0_of_function_l, ZF.modelsKP, result.range_l, fn0_function_l] ,result⟩
 
-theorem fn_code_real_lift_l (hM : M.Models KP) (hN : Extensional N) (hL : L.Models ZF)
+theoremₛ fn_code_real_lift_l (hM) (hN : Extensional N) (hL : L.Models ZF)
     (e : N.Domain → L.Domain) (elem : Pe_d e)
-    (k : N.Domain → M.Domain) (ki : Function.Injective k)
-    (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
+    (k ki kf)
     (l : L.Domain → M.Domain) (li : Function.Injective l)
     (lf : ∀ a y, M.mem y (l a) ↔ ∃ b, L.mem b a ∧ l b = y)
-    {ω B R z A : N.Domain} {U : N.Domain → Prop} {V : L.Domain → Prop} {x : M.Domain}
+    .. {U} {V} {x}
     (fixedω : l (e ω) = k ω) (fixed : ∀ a, N.mem a ω → l (e a) = k a)
     (O : Cond_order_d L (e B) (e R) (e z)) (generic : Generic_d L (e B) (e R) (e z) V)
-    (accepted : ∀ p, U p → V (e p)) (real : Fn0_d (k ω) (k ω) x)
-    (code : Fn_code_d k B R z ω A U x) : Fn_code_d l (e B) (e R) (e z) (e ω) (e A) V x := by
+    (accepted : ∀ p, U p → V (e p)) (real code) : Fn_code_d l (e B) (e R) (e z) (e ω) (e A) V x := by
   obtain_dep ⟨b,p,t,w,τ,hb,hp,ct,cw,fn,read⟩ := code
   let E := extension_l L hL (e B) (e R) (e z) V
   have hE := preserves_zf_l O hL generic
@@ -219,21 +217,17 @@ theorem fn_code_real_lift_l (hM : M.Models KP) (hN : Extensional N) (hL : L.Mode
     (fn0_of_function_l (ZF.modelsKP hE) fnY) result
 
 /-- 已回收到地模型的名字，其目标实数解释也由原泛型解释为同一个背景图。 -/
-theorem fn_value_real_pull_l (hM : M.Models KP) (hN : N.Models ZF) (hL : L.Models ZF)
-    (e : N.Domain → L.Domain) (elem : Pe_d e)
-    (k : N.Domain → M.Domain) (ki : Function.Injective k)
-    (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
-    (l : L.Domain → M.Domain) (li : Function.Injective l)
+theoremₛ fn_value_real_pull_l (hM) (hN : N.Models ZF) (hL e elem k ki kf l li)
     {ω B R z τ : N.Domain} {U : N.Domain → Prop} {V : L.Domain → Prop} {x : M.Domain}
-    (fixed : ∀ a, N.mem a ω → l (e a) = k a)
+    (fixed)
     (O : Cond_order_d N B R z) (gU : Generic_d N B R z U)
-    (gV : Generic_d L (e B) (e R) (e z) V) (accepted : ∀ p, U p → V (e p))
+    (gV : Generic_d L (e B) (e R) (e z) V) (accepted)
     (j : L.Domain → (extension_l L hL (e B) (e R) (e z) V).Domain)
     (ground : ∀ a, Gval_d L (e B) (e R) (e z) V a (j a))
     {y : (extension_l L hL (e B) (e R) (e z) V).Domain}
     (value : Qval_d L (e B) (e R) (e z) V (e τ) y)
     (fn : Fn0_d (j (e ω)) (j (e ω)) y) (read : Fn_read_d l j y x)
-    (real : Fn0_d (k ω) (k ω) x) : Fn_value_d hN k B R z ω τ U x := by
+    (real) : Fn_value_d hN k B R z ω τ U x := by
   let E := extension_l N hN B R z U
   let D := extension_l L hL (e B) (e R) (e z) V
   have hE := preserves_zf_l O hN gU
@@ -285,7 +279,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rg_closed_d.real_code_inside_l {P X B T z D A H x : M.Domain}
+theoremₛ Rg_closed_d.real_code_inside_l {P X B T z D A H x}
     (closed : Rg_closed_d I P) (trans : M.TransitiveSet P)
     (hX : M.mem X P) (hB : M.mem B P) (hT : M.mem T P) (hz : M.mem z P) (hH : M.mem H P)
     (code : Fn_bg_d X B T z D A H x) (rel : M.IsSetRelation I x) : M.mem x P := by
@@ -334,7 +328,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models KP) (hN : N.Mode
   (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 include inj full hM hN
 
-theorem fn_bg_image_l {X B R z D A H x : M.Domain}
+theoremₛ fn_bg_image_l {X B R z D A H x}
     (code : Fn_bg_d X B R z D A H x) (rel : M.IsSetRelation (kp_pair_l hM) x) :
     Fn_bg_d (e X) (e B) (e R) (e z) (e D) (e A) (e H) (e x) := by
   let ρ : Env M 8 := ⟨fun k => [X,B,R,z,D,A,H,x].get k,fun _ => x⟩

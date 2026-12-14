@@ -9,7 +9,7 @@ variable {M : Structure.{u}}
 
 noncomputable abbrev co_small_sentence_m (s : Sentence) : Formula 1 1 := lr_rel_m s.formula .newest Fin.elim0
 
-theorem co_small_sentence_closed_l (s : Sentence) : (co_small_sentence_m s).FreeClosed :=
+theoremₛ co_small_sentence_closed_l (s : Sentence) : (co_small_sentence_m s).FreeClosed :=
   lr_rel_closed_l _ s.freeClosed _ _ rfl (fun i => Fin.elim0 i)
 
 private noncomputable def co_small_force_data_m {d} (v : Fin 10 → Term d) : Formula 1 d :=
@@ -18,13 +18,13 @@ private noncomputable def co_small_force_data_m {d} (v : Fin 10 → Term d) : Fo
     (.conj (h_m (𝒞 := kpair_convention_l) (v 1) (v 3)) (.conj (.mem (v 4) (v 3))
     (.conj (ng_name_m (v 4) (v 2) (v 8)) (.conj (ng_name_m (v 4) (v 3) (v 9)) (.mem (v 9) (v 2)))))))))
 
-private theorem co_small_force_data_closed_l {d} (v : Fin 10 → Term d) (h : ∀ i, (v i).freeSupport = []) :
+private theoremₛ co_small_force_data_closed_l {d} (v : Fin 10 → Term d) (h : ∀ i, (v i).freeSupport = []) :
     (co_small_force_data_m v).FreeClosed := by
   exact_pack ⟨Formula.isOmega_freeClosed _ (h 0),⟨h 0,h 1⟩,Formula.isRegularCardinal_freeClosed _ _ (h 1),
     Formula.isTransitive_freeClosed _ (h 2),h_m_freeClosed _ _ (h 1) (h 3),⟨h 4,h 3⟩,
     by balance [ng_name_m_freeClosed, h] ,by balance [ng_name_m_freeClosed, h] ,h 9,h 2⟩
 
-private theorem co_small_force_data_sat_l (I₀ : kpair_convention_l.Interpretation M) (ext : Extensional M)
+private theoremₛ co_small_force_data_sat_l (I₀ : kpair_convention_l.Interpretation M) (ext : Extensional M)
     {d} (η : Env M d) (u : Fin 10 → Term d) :
     Formula.satisfies η (co_small_force_data_m u) ↔
       let v i := (u i).eval η
@@ -39,12 +39,12 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大壳的内部力迫中，规范小壳的值满足每一条正则遗传片段的句子。 -/
-theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hH : H_d I θ H) (src : Smem_d I c H S)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hC : H_d I χ C)
     {Q R z b t : (smdl_structure_l I (R := S) src.1.2.1).Domain}
     (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
-    (qC : M.mem Q.val C) (ct : Ng_name_d M Q.val C t.val) (s : Sentence) (valid : Il_regular_sentence_d.{u} s) :
+    (qC : M.mem Q.val C) (ct : Ng_name_d M Q.val C t.val) (s) (valid : Il_regular_sentence_d.{u} s) :
     Forces_d _ Q R z (co_small_sentence_m s) ⟨fun _ => t,fun _ => Q⟩ b := by
   obtain_dep ⟨a,ha⟩ := ng_name_exists_l M Z Q.val H
   let ρ : Env M 10 := ⟨fun i => [ω,χ,H,C,Q.val,R.val,z.val,b.val,a,t.val].get i,fun _ => a⟩
@@ -101,18 +101,16 @@ theorem co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOmega 
   exact co_slice_force_l CM hw lim wθ hH src O bQ bz ha ψ ψc ⟨fun _ => t,fun _ => Q⟩ (fun _ => ct.1) native
 
 /-- 通过原回嵌反射小壳句子，再用准备档案中同一个规范名称和原滤子读值。 -/
-theorem co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z' : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hH : H_d I θ H)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hC : H_d I χ C)
+theoremₛ co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z'} (hw lim wθ hH reg wχ hC)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H f)
-    {Q R z b t a : (smdl_structure_l I (R := T) src.1.2.1).Domain}
+    {Q R z b t a}
     (qf : Rd_entry_d Q.val Q' f) (rf : Rd_entry_d R.val R' f) (zf : Rd_entry_d z.val z' f)
     (af : Rd_entry_d a.val C f) (O' : Cond_order_d M Q' R' z') (qC : M.mem Q' C) (canon : Ng_name_d _ Q a t)
     (kp : (smdl_structure_l I (R := T) src.1.2.1).Models KP)
     (sep : Sep_schema_d (smdl_structure_l I (R := T) src.1.2.1))
     (wf : _root_.WellFounded (smdl_structure_l I (R := T) src.1.2.1).mem)
     (O : Cond_order_d (smdl_structure_l I (R := T) src.1.2.1) Q R z)
-    {G : (smdl_structure_l I (R := T) src.1.2.1).Domain → Prop}
+    {G}
     (g : Generic_d (smdl_structure_l I (R := T) src.1.2.1) Q R z G) (bg : G b) :
     let L := smdl_structure_l I (R := T) src.1.2.1
     let E := ext_structure_l (il_weak_names_l kp wf Q) G

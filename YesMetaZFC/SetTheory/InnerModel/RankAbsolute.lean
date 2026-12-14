@@ -14,7 +14,7 @@ open Definitional.Project Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem rk_table_exists_l (Z : M.Models ZF) {T : M.Domain} (tr : M.TransitiveSet T) :
+theoremₛ rk_table_exists_l (Z : M.Models ZF) {T} (tr : M.TransitiveSet T) :
     ∃ D f, Rk_table_d T D f := by
   classical
   let k := ZF.modelsKP Z
@@ -39,9 +39,9 @@ theorem rk_table_exists_l (Z : M.Models ZF) {T : M.Domain} (tr : M.TransitiveSet
   obtain_dep ⟨_, _, _, least⟩ := rank
   exact KP.mem_irrefl_d k a (least a V hv sub a ar)
 
-theorem rk_image_mem_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain → N.Domain)
+theoremₛ rk_image_mem_l (Z) (W : N.Models ZF) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {r X : M.Domain} {Y : N.Domain} (hx : V_d (kp_pair_l (ZF.modelsKP Z)) r X)
+    {r X} {Y} (hx : V_d (kp_pair_l (ZF.modelsKP Z)) r X)
     (hy : V_d (kp_pair_l (ZF.modelsKP W)) (e r) Y) (x : M.Domain) :
     M.mem x X ↔ N.mem (e x) Y := by
   let k := ZF.modelsKP Z
@@ -64,9 +64,9 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 传递内模型自己的累积层就是与背景秩层的交。 -/
-theorem rc_rank_cut_l {P : M.Domain → Prop} (ord : ∀ x, M.IsOrdinal x → P x)
+theoremₛ rc_rank_cut_l {P} (ord : ∀ x, M.IsOrdinal x → P x)
     (tr : ∀ {x y}, P x → M.mem y x → P y) (W : (rc_model_l Z P ord).Models ZF)
-    {r V : M.Domain} (rank : V_d I r V) :
+    {r V} (rank : V_d I r V) :
     ∃ D, P D ∧ ∀ x, M.mem x D ↔ M.mem x V ∧ P x := by
   let N := rc_model_l Z P ord
   let e : N.Domain → M.Domain := Subtype.val

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 在任意原程序后编译函数统一化断言，但不绑定函数槽 t。 -/
-theorem mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ : M.Domain}
+theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hr : M.mem r n) (hσ : M.mem σ ω)
     (hi : M.mem i σ) (hj : M.mem j σ) (hs : M.mem s σ) (ht : M.mem t σ) (hu : M.mem u σ)
     (hij : i ≠ j) (hsi : s ≠ i) (hti : t ≠ i) (htj : t ≠ j) (hus : u ≠ s) (hut : u ≠ t) :
@@ -71,7 +71,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意内部程序的逐点见证选择确实有一张属于旧壳的函数图。 -/
-theorem mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D : M.Domain}
+theoremₛ mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (space : M.IsFunctionSpace I E ω H) (program : Sfm_d I ω n F) (root : M.mem r n)
@@ -149,19 +149,19 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem mh_update_overwrite_l {f g h i x y : M.Domain}
+theoremₛ mh_update_overwrite_l {f g h i x y}
     (u : Senv_update_d I f i x g) (v : Senv_update_d I g i y h) : Senv_update_d I f i y h := by
   refine ⟨v.1, fun j z => ?_⟩
   rw [v.2 j z, u.2 j z]
   by_cases hj : j = i <;> simp [hj]
 
-theorem mh_update_replace_l {f g h i x y : M.Domain}
-    (u : Senv_update_d I f i x g) (v : Senv_update_d I f i y h) : Senv_update_d I g i y h := by
+theoremₛ mh_update_replace_l {f g h i x y}
+    (u) (v : Senv_update_d I f i y h) : Senv_update_d I g i y h := by
   refine ⟨v.1, fun j z => ?_⟩
   rw [v.2 j z, u.2 j z]
   by_cases hj : j = i <;> simp [hj]
 
-theorem mh_totalize_code_l (hZF : M.Models ZF) {ω n F r j : M.Domain}
+theoremₛ mh_totalize_code_l (hZF : M.Models ZF) {ω n F r j}
     (hω : M.IsOmega ω) (program : Sfm_d I ω n F) (root : M.mem r n) (hj : M.mem j ω) :
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ H R E f i x y,
       M.IsFunctionSpace I E ω H → M.mem f E → M.mem i ω → M.mem x H → M.mem y H →
@@ -197,7 +197,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 不预设逐点存在性：所得旧壳函数在每个有见证的点都选择真实见证。 -/
-theorem mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D : M.Domain}
+theoremₛ mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (space : M.IsFunctionSpace I E ω H) (program : Sfm_d I ω n F) (root : M.mem r n)

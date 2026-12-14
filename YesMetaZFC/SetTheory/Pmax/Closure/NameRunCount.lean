@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (K : M.Models KP)
 local notation "I" => kp_pair_l K
 
 /-- 可数满像延长一个值。利用原行中已存在的 ω+1 计数图，得到增广值域的计数图。 -/
-private theorem cl_counted_adjoin_l {ω κ U b F S : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ cl_counted_adjoin_l {ω κ U b F S} (hw : M.IsOmega ω)
     (ht : M.IsHartogsNumber I κ ω) (fn : Fn0_d ω U F) (onto : M.IsSetSurjectiveOnto I F ω U)
     (insert : ∀ x, M.mem x S ↔ M.mem x U ∨ x = b) :
     M.CardinalLessOrEqual I S ω := by
@@ -40,8 +40,8 @@ private set_predicate Cl_hc_cover_choice_d / cl_hc_cover_choice_m (ω E i T) in 
 
 /-- 同一弱源内，可数集若逐点遗传可数，则全体也遗传可数。
     统一化仅用在 ω 上，各传递覆盖及计数图都在原模型内取得。 -/
-theorem cl_native_hc_family_l {ω κ A D p : M.Domain}
-    (hw : M.IsOmega ω) (ht : M.IsHartogsNumber I κ ω)
+theoremₛ cl_native_hc_family_l {ω κ A D p}
+    (hw ht)
     (uniform : Sc_uniform_schema_d M ω)
     (choice : ∀ A, ∃ ν e, M.IsOrdinal ν ∧ M.IsSetBijectionFromTo I e ν A)
     (grid : M.IsCartesianProduct I D ω ω) (pack : M.IsSetInjectionFromTo I p D ω)
@@ -63,7 +63,7 @@ theorem cl_native_hc_family_l {ω κ A D p : M.Domain}
     have cert {i T} (iT : Rd_entry_d i T F) : ∃ x f, Rd_entry_d i x E ∧ Kc_cover_d ω T f x :=
       (read i T).mp (valid i T iT)
     obtain_dep ⟨Y,ran⟩ := rd_fun_exists_l K .range F F F
-    obtain_dep ⟨U,un⟩ := KP.exists_union K Y
+    obtainₛ U, un := ⟪⋃Y⟫
     have cover x : M.mem x U ↔ ∃ i T, Rd_entry_d i T F ∧ M.mem x T := (un x).trans
       ⟨fun ⟨T,tY,xt⟩ => by obtain_dep ⟨i,iT⟩ := (ran T).mp tY; exact ⟨i,T,iT,xt⟩,
         fun ⟨i,T,iT,xt⟩ => ⟨T,(ran T).mpr ⟨i,iT⟩,xt⟩⟩
@@ -82,7 +82,7 @@ theorem cl_native_hc_family_l {ω κ A D p : M.Domain}
       obtain_dep ⟨_,f,_,c⟩ := cert iT
       exact ⟨f,(co_inj0_iff_l K).mp c.2.2⟩
     obtain_dep ⟨G,gf,onto⟩ := cl_countable_family_surjection_l K choice fn rowCount cover grid pack (sub a aA)
-    obtain_dep ⟨S,ins⟩ := KP.exists_insert K U A
+    obtainₛ S, ins := ⟪U ∪ {A}⟫
     obtain_dep ⟨g,gi⟩ := cl_counted_adjoin_l K hw ht gf onto ins
     have tS : M.TransitiveSet S := fun a ha b ba => (ins b).mpr (.inl
       (((ins a).mp ha).elim (fun au => tr a au b ba) (fun aa => sub b (aa ▸ ba))))
@@ -98,8 +98,8 @@ private set_predicate Cl_native_graph_pair_d / cl_native_graph_pair_m (i r) in M
   ⟪∃ w ∈ r, ∃ x ∈ w, kpair0_sat_l(r,i,x)⟫
 
 /-- 短函数图的实际配对元逐个由其定义域编号。在 KP 中构造编号，无需替代公理。 -/
-theorem cl_native_graph_count_l {ω A C : M.Domain} (ow : M.IsOrdinal ω)
-    (count : M.CardinalLessOrEqual I A ω)
+theoremₛ cl_native_graph_count_l {ω A C} (ow : M.IsOrdinal ω)
+    (count)
     (fn : M.IsSetFunction I C) (dom : M.IsDomainOf I A C) : M.CardinalLessOrEqual I C ω := by
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ .conj (.mem .newest (.bound 2)) (cl_native_graph_pair_m (.bound 1) .newest)
@@ -140,14 +140,14 @@ variable {M : Structure.{u}}
 private noncomputable def cl_name_pair_body_l : Formula 1 3 :=
   kpair0_m .newest (.bound 1) (.bound 2)
 
-private theorem cl_name_pair_closed_l : cl_name_pair_body_l.FreeClosed :=
+private theoremₛ cl_name_pair_closed_l : cl_name_pair_body_l.FreeClosed :=
   kpair0_m_freeClosed _ _ _ rfl rfl rfl
 
 private noncomputable def cl_name_pair_form_l : Kh_form_m 2 :=
   .existsE (Kh_form_m.of_formula_l cl_name_pair_body_l cl_name_pair_closed_l)
 
-private theorem cl_name_pair_truth_l (ext : Extensional M) {P : M.Domain → Prop} (A : M.Domain)
-    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) {a b : M.Domain} (ah : P a) (bh : P b) :
+private theoremₛ cl_name_pair_truth_l (ext : Extensional M) {P} (A : M.Domain)
+    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) {a b} (ah : P a) (bh : P b) :
     Kh_truth_d A P cl_name_pair_form_l (Fin.cases a (fun _ => b)) ↔
       ∃ r, P r ∧ KPair_d M r a b := by
   change (∃ r, P r ∧ Kh_truth_d A P (Kh_form_m.of_formula_l cl_name_pair_body_l cl_name_pair_closed_l)
@@ -165,8 +165,8 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 原准备行收回两个内部 HC 坐标的实际有序对及其内部计数证书。 -/
-theorem Co_prepared_q_d.name_pair_counted_l {ω Ω A z X p₀ u x H a b r : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_pair_counted_l {ω Ω A z X p₀ u x H a b r}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
     (ah : Kh_counted_in_d Q.D ω a) (bh : Kh_counted_in_d Q.D ω b) (tag : KPair_d M r a b) :
     Kh_counted_in_d Q.D ω r := by
@@ -190,10 +190,9 @@ theorem Co_prepared_q_d.name_pair_counted_l {ω Ω A z X p₀ u x H a b r : M.Do
 
 /-- 短运行图的值逐项有内部可数证书时，整张图在同一准备行内遗传可数。
     适用于极限初段及任意已登记的条件、正集枚举等函数列。 -/
-theorem Co_prepared_q_d.name_run_seq_counted_l {ω Ω A z X p₀ u x H : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
-    {β C : W[Q.src,Q.R].Domain} (βκ : W[Q.src,Q.R].mem β Q.k)
+theoremₛ Co_prepared_q_d.name_run_seq_counted_l ..
+    {v₀} (Q hw zero hΩ hH)
+    {β C} (βκ : W[Q.src,Q.R].mem β Q.k)
     (seq : W[Q.src,Q.R].IsSequenceOfLength (kp_pair_l Q.kpD) C β)
     (values : ∀ i p : W[Q.src,Q.R].Domain, Rd_entry_d i p C → Kh_counted_in_d Q.D ω p.val) :
     Kh_counted_in_d Q.D ω C.val := by

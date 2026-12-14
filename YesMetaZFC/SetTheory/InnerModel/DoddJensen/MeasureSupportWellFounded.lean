@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 任一可数族的公共部分能容纳不可数递增列，就有任意序数长的规范历史。 -/
-theorem Dj_stage_d.iterable_l (Z : M.Models ZFC) {ω κ X U : M.Domain}
+theoremₛ Dj_stage_d.iterable_l (Z : M.Models ZFC) {ω κ X U}
     (hw : M.IsOmega ω) (st : Dj_stage_d κ X U)
     (sample : Nm_sample_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω κ U) :
     Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) κ X U := by

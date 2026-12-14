@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_failure_l {ω T Q G E Y W z π c₀ X₀ V₀ d η : M.Domain}
+theoremₛ ja_failure_l {ω T Q G E Y W z π c₀ X₀ V₀ d η}
     (tree : It_tree_d hZF ω c₀ ω T Q G E) (mx : Smdl_d I c₀ X₀ V₀) (cx : M.CardinalLessOrEqual I X₀ ω)
     (hz : ∀ x, ¬ M.mem x z) (my : Smem_d I d Y W) (pi : Fn0_d X₀ Y π)
     (ho : M.IsOrdinal η) (bad : ¬ It_return_d hZF ω z T Q G d Y π) :

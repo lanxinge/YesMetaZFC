@@ -19,7 +19,7 @@ noncomputable def ordinalCompose {n} (outer inner : BinarySchema n) : BinarySche
     (Formula.related inner (TermVector.boundParameters n 3) (.bound 2) .newest)
     (Formula.related outer (TermVector.boundParameters n 3) .newest (.bound 1)))
 
-theorem ordinalCompose_read_l {n} (f g : BinarySchema n) (ρ : Env M n) (x z : M.Domain) :
+theoremₛ ordinalCompose_read_l {n} (f g : BinarySchema n) (ρ : Env M n) (x z : M.Domain) :
     (f.ordinalCompose g).denote ρ x z ↔ ∃ y, g.denote ρ x y ∧ f.denote ρ y z := by
   simp only [schema_read, ordinalCompose, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_related_iff, TermVector.evalEnv_boundParameters_three, Term.eval_bound_one_push,
@@ -30,7 +30,7 @@ end Definitional.Project.BinarySchema
 namespace ZF
 
 /-- 两个可定义正规序数函数的复合仍正规。 -/
-theorem normal_comp_l (Z : M.Models ZF) {n} (ρ : Env M n) (f g : BinarySchema n)
+theoremₛ normal_comp_l (Z : M.Models ZF) {n} (ρ : Env M n) (f g : BinarySchema n)
     (hf : M.IsNormalOrdinalFunction (f.denote ρ)) (hg : M.IsNormalOrdinalFunction (g.denote ρ)) :
     M.IsNormalOrdinalFunction ((f.ordinalCompose g).denote ρ) := by
   have read x z := f.ordinalCompose_read_l g ρ x z
@@ -57,21 +57,20 @@ theorem normal_comp_l (Z : M.Models ZF) {n} (ρ : Env M n) (f g : BinarySchema n
       (fun i hi a b ha hb => by
         obtain_dep ⟨_, _, eq⟩ := total i (lim.1.mem hi)
         exact (eq a ha).trans (eq b hb).symm)
-    obtain_dep ⟨B, un⟩ := KP.exists_union (ZF.modelsKP Z) C
+    obtainₛ B, un := ⟪⋃C⟫
     have range a : M.mem a C ↔ ∃ i, M.mem i δ ∧ ∃ t, g.denote ρ i t ∧ f.denote ρ t a :=
       (hc a).trans (exists_congr fun i => and_congr_right fun _ => read i a)
     have eq := Structure.IsNormalOrdinalFunction.compose_limit_union_eq Z.1 hf hg lim gy fz range un
     exact ⟨C, hc, eq ▸ un⟩
 
 /-- 两个可定义正规序数函数在任意给定序数之上都有共同的非零极限不动点。 -/
-theorem normal_common_fixed_above_l (Z : M.Models ZF)
+theoremₛ normal_common_fixed_above_l (Z)
     {𝒞 : Definitional.Project.OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {n} (ρ : Env M n) (f g : BinarySchema n)
-    (hf : M.IsNormalOrdinalFunction (f.denote ρ)) (hg : M.IsNormalOrdinalFunction (g.denote ρ))
+    {n} (ρ f g hf hg)
     {a : M.Domain} (oa : M.IsOrdinal a) :
     ∃ δ, M.mem a δ ∧ M.IsLimitOrdinal δ ∧ f.denote ρ δ δ ∧ g.denote ρ δ δ := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨b, bs⟩ := KP.exists_successor k a
+  obtainₛ b, bs := ⟪succₛ(a)⟫
   have ob := KP.successor_isOrdinal k oa bs
   let η := ρ.push b
   let lift (p : BinarySchema n) : BinarySchema (n+1) :=
@@ -110,7 +109,7 @@ theorem normal_common_fixed_above_l (Z : M.Models ZF)
     exact sub oz (normalValuesDominateInputs Z η f' nf v ov z fv) a
       (sub ov (normalValuesDominateInputs Z η g' ng u ou v gv) a
         (ordinalAddition_left_member_mem_value Z I ob ox bs.predecessor_mem ((read_s x u).mp su)))
-  obtain_dep ⟨ω, hw⟩ := exists_omega Z
+  obtainₛ ω, hw := ⟪ωₛ[M]⟫
   have start x (zero : ∀ y, ¬ M.mem y x) z (xz : H.denote η x z) : M.mem x z := by
     have ox := Structure.IsOrdinal.of_no_members zero
     exact (nh.1.2 x z ox xz).empty_mem_of_nonempty k ⟨a, above x z ox xz⟩ zero
@@ -127,11 +126,10 @@ theorem normal_common_fixed_above_l (Z : M.Models ZF)
   exact ⟨δ, above δ δ lim.1 hh, lim, same f ▸ fv, same g ▸ gv⟩
 
 /-- 可在任意下界之上选取两个正规函数的不动点，且共同不动点在该点下共尾。 -/
-theorem normal_common_fixed_limit_l (Z : M.Models ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {n} (ρ : Env M n) (f g : BinarySchema n)
-    (hf : M.IsNormalOrdinalFunction (f.denote ρ)) (hg : M.IsNormalOrdinalFunction (g.denote ρ))
-    {a : M.Domain} (oa : M.IsOrdinal a) :
+theoremₛ normal_common_fixed_limit_l (Z)
+    .. (I)
+    {n} (ρ f g hf hg)
+    {a} (oa) :
     ∃ δ, M.mem a δ ∧ M.IsLimitOrdinal δ ∧ f.denote ρ δ δ ∧ g.denote ρ δ δ ∧
       ∀ x, M.mem x δ → ∃ y, M.mem y δ ∧ M.mem x y ∧ f.denote ρ y y ∧ g.denote ρ y y := by
   let k := ZF.modelsKP Z
@@ -164,14 +162,13 @@ theorem normal_common_fixed_limit_l (Z : M.Models ZF)
     refine ⟨?_, fun x y _ d => ((read x y).mp d).1.1⟩
     intro x ox
     obtain_dep ⟨y, oy, hy⟩ := exists_next x ox
-    obtain_dep ⟨b, bs⟩ := KP.exists_successor k y
+    obtainₛ b, bs := ⟪succₛ(y)⟫
     let φ : UnarySchema (n+2) := ⟨closedₛ Formula.related S
       (TermVector.boundParameters (n+1) 2) (.bound 1) .newest⟩
     have sat z : φ.denote (η.push x) z ↔ S.denote η x z := by
       simp only [φ, schema_read, Formula.satisfies_related_iff, TermVector.evalEnv_boundParameters_two,
         Term.eval_bound_one_push, Term.eval_bound_zero_push, Definitional.Term.eval_newest]
-    obtain_dep ⟨C, hc⟩ := separation_exists_d Z φ (η.push x) b
-    have mem z := (hc z).trans (and_congr_right fun _ => sat z)
+    obtainₛ C, mem := ⟪z ∈ b | sat(z)⟫
     obtain_dep ⟨z, hz, least⟩ := KP.mem_minimal_exists_d k ⟨y, (mem y).mpr ⟨bs.predecessor_mem, hy⟩⟩
     have ⟨zb, zs⟩ := (mem z).mp hz
     have ob := KP.successor_isOrdinal k oy bs
@@ -184,7 +181,7 @@ theorem normal_common_fixed_limit_l (Z : M.Models ZF)
     · exact eq
     · exact (min w lt ws).elim
     · exact (wm z gt zs).elim
-  obtain_dep ⟨ω, hw⟩ := exists_omega Z
+  obtainₛ ω, hw := ⟪ωₛ[M]⟫
   have lw := hw.isLimitOrdinal k
   obtain_dep ⟨δ, hd, _⟩ := ordinalIteration_existsUnique Z I η p hp.1 lw.1
   have od := ordinalIteration_isOrdinal Z I η p hp lw.1 hd

@@ -47,7 +47,7 @@ noncomputable def relationCovered : RelationSymbol → Bool
   | .isStructure => true
   | symbol => PureSyntaxStage.relationCovered symbol
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.relatedNonlogicalSymbolSet]
     (PureSyntaxStage.functional hℳ) ?_ ?_
   · rfl
@@ -57,22 +57,22 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem nonlogical_symbols (hℳ : Theory.Models ℳ theory) :
+theoremₛ nonlogical_symbols (hℳ) :
     (expansion hℳ).function .relatedNonlogicalSymbolSet .nil = (expansion hℳ).function .omega .nil := by
   have hGraph := ((realizes hℳ).function .relatedNonlogicalSymbolSet .nil _).mpr rfl
   exact ((realizes hℳ).function .omega .nil _).mp hGraph
 
-theorem nonlogical_definition (hℳ : Theory.Models ℳ theory) :
+theoremₛ nonlogical_definition (hℳ) :
     FormalSystem.related_nonlogical_symbol_set_definition_axiom.satisfies
       (templateEnv .nil : Env (expansion hℳ).model [] []) := nonlogical_symbols hℳ
 
-theorem structure_definition (hℳ : Theory.Models ℳ theory) (carrier assignment symbols : Carrier ℳ) :
+theoremₛ structure_definition (hℳ) (carrier assignment symbols : Carrier ℳ) :
     (expansion hℳ).relation .isStructure (.cons carrier (.cons assignment (.cons symbols .nil))) ↔
       structureBody.satisfies (templateEnv (.cons carrier (.cons assignment (.cons symbols .nil))) : Env (expansion hℳ).model [] [s,s,s]) :=
   realizes_definition (expansion hℳ) (realizes hℳ) .isStructure structureBody rfl _
 
-theorem structure_dependencies : formulaCovered functionCovered relationCovered structureBody = true := rfl
+theoremₛ structure_dependencies : formulaCovered functionCovered relationCovered structureBody = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureStructureStage

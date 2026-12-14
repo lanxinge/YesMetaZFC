@@ -16,14 +16,14 @@ noncomputable def Distributive_d (B R z ω : M.Domain) : Prop := ∀ H {p},
   M.mem p B → p ≠ z → ∃ q, Below_d M B R z q p ∧ ∀ i, M.mem i ω → Entry_d M i q H
 
 /-- 可定义族先成为模型中的关系集合，再使用可数分配性。 -/
-theorem distributive_intersection_l (hZF : M.Models ZF) {B R z ω} (hD : Distributive_d (M := M) B R z ω)
+theoremₛ distributive_intersection_l (hZF : M.Models ZF) {B R z ω} (hD : Distributive_d (M := M) B R z ω)
     {n} (φ : BinarySchema n) (ρ : Env M n) {p}
     (hd : ∀ i, M.mem i ω → Dense_d M B R z (φ.denote ρ i) p)
     (hl : ∀ i, M.mem i ω → Lower_d M B R z (φ.denote ρ i)) (hp : M.mem p B) (hn : p ≠ z) :
     ∃ q, Below_d M B R z q p ∧ ∀ i, M.mem i ω → φ.denote ρ i q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) ω B
-  obtain ⟨W, hW⟩ := KP.exists_union (ZF.modelsKP hZF) P
+  obtainₛ P, hP := ⟪{ω, B}⟫
+  obtainₛ W, hW := ⟪⋃P⟫
   have hw i (hi : M.mem i ω) : M.mem i W := (hW i).mpr ⟨ω, (hP ω).mpr (Or.inl rfl), hi⟩
   have hb q (hq : M.mem q B) : M.mem q W := (hW q).mpr ⟨B, (hP B).mpr (Or.inr rfl), hq⟩
   obtain_dep ⟨H, _, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W

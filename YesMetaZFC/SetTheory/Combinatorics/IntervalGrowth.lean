@@ -28,7 +28,7 @@ private set_predicate Ev_rise_d / ev_rise_m (q i x y) in M using I :=
     Formula.satisfies_orderedPairMem_iff(j, a, q) → a ∈ y⟫
 
 /-- 每个自然数函数在内部有一个严格递增的逐点上界。 -/
-theorem ev_major_l (Z : M.Models ZFC) {ω q} (hω : M.IsOmega ω)
+theoremₛ ev_major_l (Z : M.Models ZFC) {ω q} (hω : M.IsOmega ω)
     (hq : M.IsSetFunctionFromTo I q ω ω) : ∃ g, Ev_major_d I ω q g := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
@@ -77,7 +77,7 @@ theorem ev_major_l (Z : M.Models ZFC) {ω q} (hω : M.IsOmega ω)
     exact Or.inr ((hq.1.2 e b a hib hqa).trans (hg.1.2 e c a hic (zero e he)).symm)
 
 /-- 无界族可以选成同规模的严格递增函数族。 -/
-theorem ev_incr_unbounded_l (Z : M.Models ZFC) {ω N κ} (hω : M.IsOmega ω)
+theoremₛ ev_incr_unbounded_l (Z) {ω N κ} (hω)
     (hN : M.IsFunctionSpace I N ω ω) (hκ : M.IsOrdinal κ) (hb : Ev_b_d I ω N κ) :
     ∃ H, M.MemberSubset H N ∧ ¬ Ev_bound_d I ω N H ∧ M.CardinalLessOrEqual I H κ ∧
       ∀ q, M.mem q H → Ev_incr_d I q := by
@@ -89,7 +89,7 @@ theorem ev_incr_unbounded_l (Z : M.Models ZFC) {ω N κ} (hω : M.IsOmega ω)
   have sat q g : φ.denote ρ q g ↔ Ev_major_d I ω q g := readₛ ev_major_sat_l I z.1 ..
   obtain ⟨U, D, hD, hd⟩ := ZFC.collect_choice_l I Z φ ρ F (fun q hq =>
     (ev_major_l I Z hω ((hN q).mp (hF q hq))).imp fun g h => (sat q g).mpr h)
-  obtain ⟨H, hH⟩ := ZF.exists_range_of_setFunction z I hD.1 hD.2.1
+  obtainₛ H, hH := ⟪ranₛ(D)⟫
   have read q g (h : M.PairMember I q g D) := (sat q g).mp (hd q g h)
   have DH : M.IsSetFunctionFromTo I D F H := ⟨hD.1, hD.2.1, fun q hq =>
     (hD.2.2 q hq).imp fun g h => ⟨(hH g).mpr ⟨q, h.2⟩, h.2⟩⟩
@@ -131,8 +131,7 @@ private set_predicate Ev_bad_d / ev_bad_m (q s t i) in M using I :=
     Formula.satisfies_orderedPairMem_iff(i, b, s) ∧ b ∈ a⟫
 
 /-- 若 q 的相邻项最终总落在 f 给出的增长界下，n ↦ fⁿ(n) 最终支配 q。 -/
-theorem ev_iter_dom_l (Z : M.Models ZFC) {ω N f} (hω : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (hf : M.IsSetFunctionFromTo I f ω ω)
+theoremₛ ev_iter_dom_l (Z) {ω N f} (hω hN) (hf : M.IsSetFunctionFromTo I f ω ω)
     (mono : Ev_nondec_d I f) (up : ∀ i a, M.PairMember I i a f → M.mem i a) :
     ∃ g, M.mem g N ∧ ∀ q, M.mem q N →
       (∃ t, M.mem t ω ∧ ∀ i, M.mem i ω → ¬ M.mem i t → Ev_step_small_d I f q i) → Ev_le_d I ω q g := by

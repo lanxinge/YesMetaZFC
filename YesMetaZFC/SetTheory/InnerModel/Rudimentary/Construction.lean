@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Kuratowski
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.KP.Kuratowski
 
 section _merged_0_Syntax

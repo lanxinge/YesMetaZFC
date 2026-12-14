@@ -27,7 +27,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 可数分配性给出旧函数图和旧可数覆盖，由同一覆盖双向读取 HC。 -/
-private theorem co_distributive_hc_l {ω Ω B R : M.Domain} {G : M.Domain → Prop}
+private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
     (order : Cond_order_d M B R B) (generic : Generic_d M B R B G)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (dist : Distributive_d (M := M) B R B ω)
     (bound : ∀ A, M.MemberSubset A Ω → M.CardinalLessOrEqual I A ω →
@@ -41,7 +41,7 @@ private theorem co_distributive_hc_l {ω Ω B R : M.Domain} {G : M.Domain → Pr
   let J := kp_pair_l L
   have mem {a b : M.Domain} : E.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have ok : E.IsHartogsNumber J (j Ω) (j ω) := hartogs Ω hΩ
-  obtain_dep ⟨u,iu⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ u, iu := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨u,iu.1⟩
   have wΩ' : E.mem (j ω) (j Ω) := mem.mpr wΩ
   have card := ok.isCardinal ZE J
@@ -97,8 +97,8 @@ private theorem co_distributive_hc_l {ω Ω B R : M.Domain} {G : M.Domain → Pr
 
 omit Z in
 /-- 在同一个 L(ℝ) 的实际 Pmax 上，每个普通泛型扩张保持正则 ω₁、旧值序列和整个 HC。 -/
-theorem co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) Ω ω)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) c)
@@ -121,7 +121,7 @@ theorem co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z : M.D
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l V
-  obtain_dep ⟨f,id⟩ := ZF.exists_identityBijection V I₀ ω
+  obtainₛ f, id := ⟪idₛ(ω)⟫ using I₀
   have wΩ := (hΩ.2 ω (hw.isOrdinal (ZF.modelsKP V))).mpr ⟨f,id.1⟩
   have reg := ZFC.hartogs_regular_l I₀ CM hw ⟨ZF.omega_cardinal_l I₀ V hw,f,id.1⟩ hΩ
   have bound (A : N.Domain) (sub : N.MemberSubset A k) (size : N.CardinalLessOrEqual J A w) :

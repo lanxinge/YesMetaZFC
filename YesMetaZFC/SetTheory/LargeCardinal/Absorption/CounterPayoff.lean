@@ -17,7 +17,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
+theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
     ∃ Ω, M.IsOmega Ω ∧ ∃ T₀ α₀ V₀ d₀ W₀ P b₀ R₀ π₀, ∃ z : Fin 23 → M.Domain,
       Rf_hull_d hZF Ω T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α₀ V₀ d₀ W₀ P b₀ R₀ π₀ ∧
       M.mem Ω P ∧ ∃ y : Fin 18 → M.Domain, (∀ k, M.mem (y k) P) ∧

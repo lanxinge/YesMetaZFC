@@ -14,7 +14,7 @@ set_predicate Dj_index_value_d / dj_index_value_m (D X U i a) in M using k, k.1 
   ⟪∃ β L Q G K V, KP.succ0_sat_l(β, i) ∧ Dj_history0_d(D, X, U, β, L, Q, G, K, V) ∧ rd_entry0_sat_l(i, a, K)⟫
 
 /-- 临界点类函数的值可从任何包含该点的实际历史读取。 -/
-theorem Dj_history_d.index_value_iff_l (Z : M.Models ZF) {D X U α L Q G K V i a : M.Domain}
+theoremₛ Dj_history_d.index_value_iff_l (Z : M.Models ZF) {D X U α L Q G K V i a}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (hi : M.mem i α) :
     Dj_index_value_d (ZF.modelsKP Z) D X U i a ↔ Rd_entry_d i a K := by
   let k := ZF.modelsKP Z
@@ -29,7 +29,7 @@ theorem Dj_history_d.index_value_iff_l (Z : M.Models ZF) {D X U α L Q G K V i a
     exact ⟨β, l, q, g, b, u, hb, (dj_history0_iff_l k).mpr (h.prefix_l ob (sub hb) p),
       (p.2.2.2.2.1.2 i a).mpr ⟨hb.predecessor_mem, ia⟩⟩
 
-theorem Dj_iterable_d.at_l {k : M.Models KP} {D X U i : M.Domain}
+theoremₛ Dj_iterable_d.at_l {k} {D X U i}
     (h : Dj_iterable_d k D X U) (oi : M.IsOrdinal i) :
     ∃ α L Q G K V, M.SuccessorOf α i ∧ Dj_history_d k D X U α L Q G K V := by
   obtain_dep ⟨α, oα, ha⟩ := KP.ordinal_successor_l k oi
@@ -37,7 +37,7 @@ theorem Dj_iterable_d.at_l {k : M.Models KP} {D X U i : M.Domain}
   exact ⟨α, L, Q, G, K, V, ha, (dj_history0_iff_l k).mp p⟩
 
 /-- 临界点类函数在各序数处全定义、严格递增，且在非零极限处连续。 -/
-theorem dj_index_normal_l (Z : M.Models ZF) {D X U : M.Domain} (it : Dj_iterable_d (ZF.modelsKP Z) D X U) :
+theoremₛ dj_index_normal_l (Z) {D X U} (it : Dj_iterable_d (ZF.modelsKP Z) D X U) :
     M.IsNormalOrdinalFunction (Dj_index_value_d (ZF.modelsKP Z) D X U) := by
   let k := ZF.modelsKP Z
   have ord {α L Q G K V i a : M.Domain} (h : Dj_history_d k D X U α L Q G K V)
@@ -62,17 +62,14 @@ theorem dj_index_normal_l (Z : M.Models ZF) {D X U : M.Domain} (it : Dj_iterable
     have ⟨lim, vb⟩ := hb
     obtain_dep ⟨α, L, Q, G, K, V, ha, h⟩ := it.at_l lim.1
     have jb := (h.index_value_iff_l Z ha.predecessor_mem).mp vb
-    let φ : BinarySchema 3 := {code := closedₛ dj_index_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-    let ρ : Env M 3 := ⟨fun i => [D, X, U].get i, fun _ => j⟩
-    have sat i a : φ.denote ρ i a ↔ Dj_index_value_d k D X U i a := by
-      simp only [φ, schema_eval, dj_index_value_sat_l k]; rfl
-    have ht i (hi : M.mem i j) := (total i (lim.1.mem hi)).imp fun a h => (sat i a).mpr h.1
-    have hu i (hi : M.mem i j) a b (ia : φ.denote ρ i a) (ib : φ.denote ρ i b) : a = b := by
+    obtainₛ C, hc := ⟪i ∈ j ↦ a | Dj_index_value_d(D, X, U, i, a)⟫
+    case total => exact fun i hi => (total i (lim.1.mem hi)).imp fun a h => h.1
+    case unique =>
+      intro i hi a b ia ib
       obtain_dep ⟨_, _, eq⟩ := total i (lim.1.mem hi)
-      exact (eq a ((sat i a).mp ia)).trans (eq b ((sat i b).mp ib)).symm
-    obtain_dep ⟨C, hc⟩ := ZF.exists_functionalImageOn Z φ ρ j ht hu
+      exact (eq a ia).trans (eq b ib).symm
     have read a : M.mem a C ↔ ∃ i, M.mem i j ∧ Dj_index_value_d k D X U i a :=
-      (hc a).trans (exists_congr fun i => and_congr_right fun _ => sat i a)
+      hc a
     refine ⟨C, read, fun x => (h.index_limit_l Z lim jb x).trans ⟨?_, ?_⟩⟩
     · rintro ⟨i, a, hi, ia, hx⟩
       exact ⟨a, (read a).mpr ⟨i, hi, (h.index_value_iff_l Z ((ha i).mpr (.inl hi))).mpr ia⟩, hx⟩

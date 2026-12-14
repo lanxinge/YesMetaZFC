@@ -25,7 +25,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 在整个实际大壳中构造一个遗传根，同时为其与大壳的共同后继准备幂集和函数封闭。 -/
-theorem il_window_cover_large_l {ω θ K c R κ η J : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
+theoremₛ il_window_cover_large_l {ω θ K c R κ η J} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (strong : M.IsStrongLimitCardinal I θ) (hK : H_d I θ K) (src : Smem_d I c K R)
     (κK : M.mem κ K) (ηK : M.mem η K) (JK : M.mem J K) (oκ : M.IsOrdinal κ) (oη : M.IsOrdinal η)
     (kL : (smdl_structure_l I (R := R) src.1.2.1).Models KP) :
@@ -34,7 +34,7 @@ theorem il_window_cover_large_l {ω θ K c R κ η J : M.Domain} (hw : M.IsOmega
   let L := smdl_structure_l I (R := R) src.1.2.1
   have tr := ZF.h_transitive_l I Z hK
   have wK := ZF.h_ordinal_l I Z lim hK wθ
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z κ
+  obtainₛ P, pow := ⟪𝒫(κ)⟫
   have pK := mh_power_hmem_l Z lim strong hK κK pow
   let a : Fin 4 → M.Domain := Fin.cases κ (Fin.cases η (Fin.cases J (fun _ => P)))
   have aK : ∀ i, M.mem (a i) K := Fin.cases κK (Fin.cases ηK (Fin.cases JK (fun _ => pK)))

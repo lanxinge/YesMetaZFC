@@ -23,7 +23,7 @@ noncomputable def Smf_agree_d (ω X R Y S j : M.Domain) : Prop :=
     M.IsFunctionSpace I E b X → M.IsFunctionSpace I D b Y →
     ∀ r, M.mem r n → Smap_row_d I b X R E Y S D F n j r
 
-theorem smf_assignment_l {b X Y j f g : M.Domain}
+theoremₛ smf_assignment_l {b X Y j f g}
     (hf : Fn0_d b X f) (hj : Fn0_d X Y j) (hg : Fn0_d b Y g) :
     Smap_assign_d I b j f g ↔ Cp0_d b X Y f j g := by
   refine ⟨fun h => ⟨hg,fun i hi => ?_⟩,fun h i hi x y ix xy => ?_⟩
@@ -32,16 +32,16 @@ theorem smf_assignment_l {b X Y j f g : M.Domain}
     exact_pack ⟨x,hx,y,hy,ix,xy,h i hi x y ix xy⟩
   · exact (h.value_l hf hj ix).mpr xy
 
-private theorem smf_cut_agree_l {b s f : M.Domain} (cut : M.IsRestrictionOf I s f b) :
+private theoremₛ smf_cut_agree_l {b s f} (cut : M.IsRestrictionOf I s f b) :
     Senv_agree_d I b f s := fun i x hi => ⟨fun h => (cut.2 i x).mpr ⟨hi,h⟩,
       fun h => ((cut.2 i x).mp h).2⟩
 
 /-- 有限比较恢复全内部初等性，程序长度与赋值域均遍历原模型的整个 ω。 -/
-theorem smap_finite_iff_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ smap_finite_iff_l {ω c d X R Y S j} (hw : M.IsOmega ω)
     (src : Smdl_d I c X R) (dst : Smdl_d I d Y S) :
     Smap_d I ω c d X Y j ↔ M.IsSetInjectionFromTo I j X Y ∧ Smf_agree_d Z ω X R Y S j := by
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace Z I ω X
-  obtain_dep ⟨D,hD⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
   constructor
   · intro map
     refine ⟨map.1,?_⟩
@@ -70,8 +70,8 @@ theorem smap_finite_iff_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω)
     have bg := hw.transitive kp b bω
     obtain_dep ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw hf bω
     obtain_dep ⟨t,tf,cut',_⟩ := ds_prefix_l I Z hw hg bω
-    obtain_dep ⟨A,hA⟩ := ZF.exists_functionSpace Z I b X
-    obtain_dep ⟨B,hB⟩ := ZF.exists_functionSpace Z I b Y
+    obtainₛ A, hA := ⟪b ⟶ X⟫ using I
+    obtainₛ B, hB := ⟪b ⟶ Y⟫ using I
     have st : Smap_assign_d I b j s t := fun i hi x y ix xy =>
       (cut'.2 i y).mpr ⟨hi,by balance [assign, bg, ((cut.2 i x).mp ix).2]⟩
     have left := ssat_spaces_l I Z (R := R) code.2.1 bound hE hA bg (fun _ h => h) code.2.2
@@ -95,7 +95,7 @@ set_predicate Smf_test_d / smf_test_m (b n X Y j E D C H U V) in M :=
   ⟪∀ r ∈ n, ∀ s ∈ E, ∀ t ∈ D, smf_comp(b,X,Y,s,j,t) →
     (Fv_at_d(C,H,r,s) ↔ Fv_at_d(U,V,r,t))⟫
 
-theorem smf_test_delta_l {m} (b n X Y j E D C H U V : Term m) :
+theoremₛ smf_test_delta_l {m} (b n X Y j E D C H U V : Term m) :
     (smf_test_m b n X Y j E D C H U V).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (cp0_delta_l ..) (.iff (fv_at_delta_l ..) (fv_at_delta_l ..)))))
 
@@ -104,7 +104,7 @@ set_predicate Smf_cert_d / smf_cert_m (b n L F X R Y S j J K E D C H U V) in M u
   ⟪Fv_space_d(b,X,J,E) ∧ Fv_space_d(b,Y,K,D) ∧
     Fv_eval_d(b,X,R,E,n,L,F,C,H) ∧ Fv_eval_d(b,Y,S,D,n,L,F,U,V) ∧ Smf_test_d(b,n,X,Y,j,E,D,C,H,U,V)⟫
 
-theorem smf_cert_delta_l {m} (b n L F X R Y S j J K E D C H U V : Term m) :
+theoremₛ smf_cert_delta_l {m} (b n L F X R Y S j J K E D C H U V : Term m) :
     (smf_cert_m b n L F X R Y S j J K E D C H U V).IsDelta0 :=
   .conj (fv_space_delta_l ..) (.conj (fv_space_delta_l ..) (.conj (fv_eval_delta_l ..)
     (.conj (fv_eval_delta_l ..) (smf_test_delta_l ..))))
@@ -114,18 +114,18 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 有限表取真实求值的值域。每一行是有限赋值空间的子集。 -/
-private theorem smf_evaluation_l {ω b n L F : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ smf_evaluation_l {ω b n L F} (hw : M.IsOmega ω)
     (program : Fb_program_d kp ω b n L F) (X R : M.Domain) :
     ∃ E C H, M.IsFunctionSpace I E b X ∧ Fv_eval_d kp b X R E n L F C H := by
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I b X
+  obtainₛ E, space := ⟪b ⟶ X⟫ using I
   obtain_dep ⟨H,ev⟩ := seval_exists_l I Z X R E F (program.read_l Z hw).1.2.1.1
-  obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I ev.1.2.1 ev.1.2.2
+  obtainₛ C, range := ⟪ranₛ(H)⟫ via ev.1.2
   have fn : M.IsSetFunctionFromTo I H n C := ⟨ev.1.2.1,ev.1.2.2,fun a ha =>
     ((ev.1.2.2 a).mp ha).imp fun x hx => ⟨(range x).mpr ⟨a,hx⟩,hx⟩⟩
   exact ⟨E,C,H,space,by balance [fv_eval_of_l, fn0_of_function_l]⟩
 
 /-- 原初等箭头等价于每个合法程序都具有双边的实际有界真值证书。 -/
-theorem smap_finite_cert_iff_l {ω c d X R Y S j J K : M.Domain} (hw : M.IsOmega ω)
+theoremₛ smap_finite_cert_iff_l {ω c d X R Y S j J K} (hw)
     (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
     (hJ : Fseq_space_d I ω X J) (hK : Fseq_space_d I ω Y K) :
     Smap_d I ω c d X Y j ↔ M.IsSetInjectionFromTo I j X Y ∧
@@ -146,7 +146,7 @@ theorem smap_finite_cert_iff_l {ω c d X R Y S j J K : M.Domain} (hw : M.IsOmega
   · rintro ⟨hj,check⟩
     refine ⟨hj,?_⟩
     intro b n F E D bω prog bound hE hD r hr s t hs ht a
-    obtain_dep ⟨L,range⟩ := ZF.exists_range_of_setFunction Z I prog.2.1.2.1 prog.2.1.2.2
+    obtainₛ L, range := ⟪ranₛ(F)⟫ via prog.2.1.2
     have fn : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi =>
       ((prog.2.1.2.2 i).mp hi).imp fun x hx => ⟨(range x).mpr ⟨i,hx⟩,hx⟩⟩
     have p := fb_program_of_l kp prog bω bound (fn0_of_function_l kp fn)
@@ -178,7 +178,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 赋值本身唯一确定长度，公式码唯一确定程序及查询行。 -/
-theorem sft_query_l {ω X R a s b n F r E : M.Domain}
+theoremₛ sft_query_l {ω X R a s b n F r E}
     (h : Sformula_d I ω a n F r) (hb : M.mem b ω) (bound : Sbound_d I F b)
     (space : M.IsFunctionSpace I E b X) (hs : M.mem s E) :
     Sft_query_d I ω X R a s ↔ Ssat_d I X R E F n r s := by
@@ -190,37 +190,33 @@ theorem sft_query_l {ω X R a s b n F r E : M.Domain}
   exact (Z.1.eq_of_same_members D E (fun x => (sp x).trans (space x).symm)) ▸ hs
 
 /-- 有限真值表是公式码与有限赋值的一个关系子集。 -/
-theorem sft_table_l (ω X R C J : M.Domain) :
+theoremₛ sft_table_l (ω X R C J : M.Domain) :
     ∃ T, (∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ s, M.mem s J ∧ KPair_d M p a s) ∧
       ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s := by
-  let ρ : Env M 3 := ⟨fun i => [ω,X,R].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {code := closedₛ sft_query_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have sat a s : φ.denote ρ a s ↔ Sft_query_d I ω X R a s := readₛ sft_query_sat_l I Z.1 ((ρ.push a).push s) ..
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l kp C J
-  obtain_dep ⟨T,hT⟩ := ZF.separation_exists_d Z (UnarySchema.relationMember kpair_convention_l φ) ρ P
-  refine ⟨T,fun p hp => (prod p).mp ((hT p).mp hp).1,fun a s => ⟨?_,?_⟩⟩
-  · rintro ⟨p,c,hp⟩
-    obtain_dep ⟨b,hb,t,ht,d⟩ := (prod p).mp ((hT p).mp hp).1
-    obtain_dep ⟨b',t',d',f⟩ := (Formula.satisfies_relationMember_iff I φ ρ p).mp ((hT p).mp hp).2
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d'
-    exact ⟨hb,ht,(sat a s).mp f⟩
-  · rintro ⟨ha,hs,f⟩
-    obtain_dep ⟨p,c⟩ := (I).total a s
-    exact ⟨p,c,(hT p).mpr ⟨(prod p).mpr ⟨a,ha,s,hs,c⟩,
-      (Formula.satisfies_relationMember_iff I φ ρ p).mpr ⟨a,s,c,(sat a s).mpr f⟩⟩⟩
+  obtainₛ P, prod := ⟪C ×ₖ J⟫
+  obtainₛ T, hT := ⟪p ∈ P | ∃ a s, KPair_d(p, a, s) ∧ Sft_query_d(ω, X, R, a, s)⟫ using I
+  refine ⟨T, fun p hp => (prod p).mp ((hT p).mp hp).1, fun a s => ⟨?_, ?_⟩⟩
+  · rintro ⟨p, c, hp⟩
+    obtain_dep ⟨hp, b', t', d', f⟩ := (hT p).mp hp
+    obtain_dep ⟨b, hb, t, ht, d⟩ := (prod p).mp hp
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M c d
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M c d'
+    exact ⟨hb, ht, f⟩
+  · rintro ⟨ha, hs, f⟩
+    obtain_dep ⟨p, c⟩ := (I).total a s
+    exact ⟨p, c, (hT p).mpr ⟨(prod p).mpr ⟨a, ha, s, hs, c⟩, a, s, c, f⟩⟩
 
 /-- 对外可用的总表带自然数大小界，覆盖全部合法程序及全部内部有限赋值。 -/
-theorem sft_countable_table_l {ω X R C J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ sft_countable_table_l {ω X R C J} (hw : M.IsOmega ω)
     (codes : Scode_d I ω C) (small : M.CardinalLessOrEqual I X ω) (space : Fseq_space_d I ω X J) :
     ∃ T, M.CardinalLessOrEqual I T ω ∧
       (∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ s, M.mem s J ∧ KPair_d M p a s) ∧
       ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s := by
   obtain_dep ⟨T,sub,read⟩ := sft_table_l Z ω X R C J
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l kp C J
+  obtainₛ P, prod := ⟪C ×ₖ J⟫
   obtain_dep ⟨f,hf⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes)
     (ZF.countable_fseq_l I Z hw small space) prod
-  obtain_dep ⟨g,cut⟩ := ZF.exists_restriction Z I f T
+  obtainₛ g, cut := ⟪f ↾ T⟫ using I
   exact ⟨T,⟨g,cut.isSetFunctionFromTo hf.1 (fun p hp => (prod p).mpr (sub p hp)),fun a b x ax bx =>
     hf.2 a b x ((cut.2 a x).mp ax).2 ((cut.2 b x).mp bx).2⟩,sub,read⟩
 

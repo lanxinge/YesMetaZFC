@@ -36,13 +36,13 @@ private set_predicate Sp_packet_step_d / sp_packet_step_m (ω B Z F s T) in M us
     ∀ i U, Formula.satisfies_orderedPairMem_iff(i, U, s) → ∀ x ∈ U, ∀ y ∈ T, x ∈ y⟫
 
 /-- 模有限避让的同时保留本阶段要求的大小。 -/
-theorem sp_big_pick_l (Z : M.Models ZF) {ω W B J X n b} (hω : M.IsOmega ω)
+theoremₛ sp_big_pick_l (Z : M.Models ZF) {ω W B J X n b} (hω : M.IsOmega ω)
     (mode : Sp_cut_mode_d I ω W B J) (hJ : Id_base_d W J)
     (hf : ∀ R, M.MemberSubset R W → Finite_d I ω R → M.mem R J)
     (hn : M.mem n ω) (hb : M.mem b ω) (hX : M.MemberSubset X W) (pos : ¬ M.mem X J) :
     ∃ T, Finite_d I ω T ∧ Sp_big_d I B n T ∧ ∀ x, M.mem x T → M.mem x X ∧ ¬ M.mem x b := by
   let K := ZF.modelsKP Z
-  obtain ⟨R, hR⟩ := KP.intersection_exists_d K W b
+  obtainₛ R, hR := ⟪z ∈ W | z ∈ b⟫
   have rJ := hf R (fun x hx => ((hR x).mp hx).1)
     ⟨b, hb, ZF.exists_inclusionInjection Z I (fun x hx => ((hR x).mp hx).2)⟩
   rcases mode with ⟨empty, _⟩ | ⟨_, B, w⟩
@@ -50,12 +50,12 @@ theorem sp_big_pick_l (Z : M.Models ZF) {ω W B J X n b} (hω : M.IsOmega ω)
       pos (hJ.2.2.1 R X rJ (fun x hx => (hR x).mpr ⟨hX x hx,
         Classical.byContradiction (fun hxb => h ⟨x, hx, hxb⟩)⟩))
     obtain ⟨x, hx, hxb⟩ := ne
-    obtain ⟨T, hT⟩ := KP.exists_singleton K x
+    obtainₛ T, hT := ⟪{x}⟫
     obtain ⟨o, ho, _⟩ := hω.1.1
     exact ⟨T, ZF.finite_insert_l I Z hω (a := x) (ZF.finite_empty_l I Z hω ho)
       (fun y => (hT y).trans ⟨Or.inr, fun h => h.resolve_left (ho y)⟩),
       ⟨⟨x, (hT x).mpr rfl⟩, Or.inl empty⟩, fun y hy => ((hT y).mp hy).symm ▸ And.intro hx hxb⟩
-  · obtain ⟨O, hO⟩ := KP.exists_empty K
+  · obtainₛ O, hO := ⟪∅[M]⟫
     have hp : ¬ Id_fin_extend_d I ω W J O X := by
       rintro ⟨_, F, _, f, U, hU, cover⟩
       exact pos (hJ.2.2.1 U X hU (fun x hx =>
@@ -69,24 +69,24 @@ theorem sp_big_pick_l (Z : M.Models ZF) {ω W B J X n b} (hω : M.IsOmega ω)
       fun x hx => ⟨((ht x).mp hx).1, fun hxb => ((ht x).mp hx).2.2.1
         ((hR x).mpr ⟨hX x ((ht x).mp hx).1, hxb⟩)⟩⟩
     obtain ⟨U, hU, _, h⟩ := h V hV
-    obtain ⟨_, hsub⟩ := ZF.exists_inclusionInjection Z I (fun x hx => (hU x).mpr ⟨hx, sub x hx⟩)
+    obtainₛ _, hsub := ⟪T ↪ U⟫ using I via (fun x hx => (hU x).mpr ⟨hx, sub x hx⟩)
     balance [hnT, ZF.exists_compositionInjection]
 
-private theorem sp_big_mono_l (Z : M.Models ZF) {B n T U} (h : Sp_big_d I B n T)
+private theoremₛ sp_big_mono_l (Z) {B n T U} (h : Sp_big_d I B n T)
     (sub : M.MemberSubset T U) : Sp_big_d I B n U := by
   refine ⟨h.1.imp (fun x hx => sub x hx), h.2.imp_right (fun h hu => ?_)⟩
   apply h
   intro V hv
   obtain ⟨A, hA, _, ha⟩ := hu V hv
-  obtain ⟨D, hD⟩ := KP.intersection_exists_d (ZF.modelsKP Z) T V
-  obtain ⟨_, hsub⟩ := ZF.exists_inclusionInjection Z I (fun x hx =>
+  obtainₛ D, hD := ⟪z ∈ T | z ∈ V⟫
+  obtainₛ _, hsub := ⟪D ↪ A⟫ using I via (fun x hx =>
     (hA x).mpr (((hD x).mp hx).imp_left (sub x)))
   exact ⟨D, hD, ZF.exists_compositionInjection Z I hsub ha⟩
 
 /-- 阶段 n 同时实现前 n+1 项需求，取整个有限包放到此前所有点之后。 -/
-private theorem sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (mode : Sp_cut_mode_d I ω W B J)
-    (hW : M.MemberSubset W ω) (hJ : Id_base_d W J)
+private theoremₛ sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω)
+    (hP : M.IsPowerSetOf P ω) (mode)
+    (hW : M.MemberSubset W ω) (hJ)
     (hfin : ∀ U, M.MemberSubset U W → Finite_d I ω U → M.mem U J)
     (hV : M.MemberSubset V W) (vpos : ¬ M.mem V J) (hF : M.IsSetFunction I F)
     (need : ∀ i e, M.PairMember I i e F → Sp_hit_d V J e) :
@@ -132,8 +132,8 @@ private theorem sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω : M.IsO
             (sat i T).mpr ⟨hf, hT, fun x hx => ⟨(s x hx).1, fun h => (s x hx).2 (hbk x h),
               fun h => (s x hx).2 (hnk x h), fun u hiu => (e ⟨u, hiu⟩).elim⟩⟩⟩)
       have row i T (hi : M.PairMember I i T L) := (sat i T).mp (hh i T hi)
-      obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction z I h.1 h.2.1
-      obtain ⟨T, hT⟩ := KP.exists_union K R
+      obtainₛ R, hR := ⟪ranₛ(L)⟫
+      obtainₛ T, hT := ⟪⋃R⟫
       have lr : M.IsSetFunctionFromTo I L j R := ⟨h.1, h.2.1, fun i hi =>
         (h.2.2 i hi).imp fun T h => ⟨(hR T).mpr ⟨i, h.2⟩, h.2⟩⟩
       have rf := ZF.finite_image_l I z hω ⟨j, hjω, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ lr
@@ -167,7 +167,7 @@ private theorem sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω : M.IsO
   have sat s T : φ.denote ρ s T ↔ Sp_packet_step_d I ω B V F s T := readₛ sp_packet_step_sat_l I z.1 ..
   obtain ⟨D, d, hd⟩ := ZFC.transfinite_dependent_choice_l I Z hω o φ ρ (by
     intro n s hn ⟨hs, rec⟩
-    obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction z I hs.2.1 hs.2.2
+    obtainₛ R, hR := ⟪ranₛ(s)⟫ via hs.2
     have toR : M.IsSetFunctionFromTo I s n R := ⟨hs.2.1, hs.2.2, fun i hi =>
       ((hs.2.2 i).mp hi).imp fun T h => ⟨(hR T).mpr ⟨i, h⟩, h⟩⟩
     have rf := ZF.finite_image_l I z hω ⟨n, hn, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ toR
@@ -216,8 +216,7 @@ private theorem sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω : M.IsO
 
 
 /-- 共尾地包含足够大的包，会排除原理想的有限界或块宽界。 -/
-theorem sp_packets_positive_l (Z : M.Models ZF) {ω W B J X} (hω : M.IsOmega ω)
-    (mode : Sp_cut_mode_d I ω W B J) (hW : M.MemberSubset W ω) (hX : M.MemberSubset X W)
+theoremₛ sp_packets_positive_l (Z : M.Models ZF) .. (hω mode hW hX)
     (many : ∀ b, M.mem b ω → ∃ n T, M.mem n ω ∧ ¬ M.mem n b ∧
       M.MemberSubset T X ∧ Sp_big_d I B n T ∧ ∀ x, M.mem x T → ¬ M.mem x n) :
     ¬ M.mem X J := by
@@ -234,7 +233,7 @@ theorem sp_packets_positive_l (Z : M.Models ZF) {ω W B J X} (hω : M.IsOmega ω
   · obtain ⟨b, hb, bound⟩ := ((w X).mp hx).2
     obtain ⟨n, T, hn, hnb, hTX, big, _⟩ := many b hb
     have large := (sp_big_mono_l I Z big hTX).2.resolve_left (fun h => h A hA)
-    obtain ⟨_, hbn⟩ := ZF.exists_inclusionInjection Z I (ge hb hn hnb)
+    obtainₛ _, hbn := ⟪b ↪ n⟫ using I via (ge hb hn hnb)
     exact large (fun V hv => (bound V hv).elim fun R ⟨hR, _, h⟩ =>
       ⟨R, hR, ZF.exists_compositionInjection Z I h hbn⟩)
 
@@ -250,7 +249,7 @@ structure Sp_spread_d (ω W P J E D : M.Domain) : Prop where
     ¬ Id_fin_extend_d I ω W J E X
 
 /-- 按 Y 上正迹的旧成员只有有限多个或有无限多个这两种情形建包列。 -/
-theorem sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOmega ω)
+theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (mode : Sp_cut_mode_d I ω W B J)
     (hW : M.MemberSubset W ω) (hJ : Id_base_d W J)
     (hfin : ∀ X, M.MemberSubset X W → Finite_d I ω X → M.mem X J)
@@ -261,11 +260,7 @@ theorem sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOme
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   let o := hω.isOrdinal K
-  let φ : UnarySchema 2 := {code := closedₛ (sp_hit_m (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push J
-  obtain ⟨H, hH⟩ := ZF.separation_exists_d z φ ρ E
-  have hh e : M.mem e H ↔ M.mem e E ∧ Sp_hit_d Y J e :=
-    (hH e).trans (and_congr_right fun _ => by exact readₛ sp_hit_sat_l ..)
+  obtainₛ H, hh := ⟪e ∈ E | Sp_hit_d(Y, J, e)⟫
   have small_trace {X e} (h : Id_trace_small_d J X e) : ¬ Sp_hit_d X J e := by
     obtain ⟨U, hu, h⟩ := h
     rintro ⟨T, ht, hT⟩
@@ -286,21 +281,21 @@ theorem sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOme
       fun n T hn x hx => ((row n T hn).2.2.1 x hx).2, inc, p⟩,
       fun n T hn x hx => sub x ((row n T hn).2.2.1 x hx).1⟩
   by_cases fin : Finite_d I ω H
-  · obtain ⟨U, hU⟩ := KP.exists_union K H
-    obtain ⟨V, hV⟩ := KP.difference_exists_d K U Y
+  · obtainₛ U, hU := ⟪⋃H⟫
+    obtainₛ V, hV := ⟪z ∈ Y | z ∉ U⟫
     have sub x (hx : M.mem x V) : M.mem x Y := ((hV x).mp hx).1
     have hw x (hx : M.mem x V) := hY x (sub x hx)
     have vp (h : M.mem V J) : False := by
       apply pos ⟨hY, H, fin, fun e he => ((hh e).mp he).1, V, h, fun x hx => ?_⟩
       exact (Classical.em (M.mem x U)).elim (fun hu => Or.inr ((hU x).mp hu))
         (fun hu => Or.inl ((hV x).mpr ⟨hx, hu⟩))
-    obtain ⟨O, hO⟩ := KP.exists_empty K
+    obtainₛ O, hO := ⟪∅[M]⟫
     obtain ⟨D, hD, row, inc⟩ := sp_packet_run_l I Z hω hP mode hW hJ hfin hw vp
       ⟨fun y hy => (hO y hy).elim, fun i x y ⟨p, _, hp⟩ => (hO p hp).elim⟩
       (fun i e ⟨p, _, hp⟩ => (hO p hp).elim)
     refine_balance [finish]
     intro X hX many h
-    obtain ⟨T, hT⟩ := KP.intersection_exists_d K X V
+    obtainₛ T, hT := ⟪z ∈ X | z ∈ V⟫
     have hTW x (hx : M.mem x T) := hX x ((hT x).mp hx).1
     have no : ¬ M.mem T J := sp_packets_positive_l I z hω mode hW hTW (by
       intro b hb
@@ -316,7 +311,7 @@ theorem sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOme
       · obtain ⟨Z, _, hZ⟩ := hJ.2.1
         exact ⟨Z, hZ, fun x hx hxe =>
           (((hV x).mp ((hT x).mp hx).2).2 ((hU x).mpr ⟨e, heH, hxe⟩)).elim⟩
-      · obtain ⟨Z, hZ⟩ := KP.intersection_exists_d K Y e
+      · obtainₛ Z, hZ := ⟪z ∈ Y | z ∈ e⟫
         have hz : M.mem Z J := Classical.byContradiction (fun h => heH ((hh e).mpr ⟨he, Z, h, hZ⟩))
         exact ⟨Z, hz, fun x hx hxe => (hZ x).mpr ⟨sub x ((hT x).mp hx).2, hxe⟩⟩
     exact no (hJ.2.2.1 R T hr (fun x hx => (cover x hx).resolve_right (fun ⟨e, he, _⟩ =>
@@ -328,12 +323,12 @@ theorem sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOme
       · exact hκ.1.transitive ω h
       · obtain ⟨_, g⟩ := eq.symm z I
         exact (fin ⟨κ, h, _, g.1⟩).elim
-    obtain ⟨_, inj⟩ := ZF.exists_inclusionInjection z I sub
+    obtainₛ _, inj := ⟪ω ↪ κ⟫ using I via sub
     obtain ⟨_, g⟩ := eq
     obtain ⟨F, hf⟩ := ZF.exists_compositionInjection z I inj g.1
     have yp : ¬ M.mem Y J := by
       intro h
-      obtain ⟨O, hO⟩ := KP.exists_empty K
+      obtainₛ O, hO := ⟪∅[M]⟫
       exact pos ⟨hY, O, ZF.finite_empty_l I z hω hO, fun x hx => (hO x hx).elim,
         Y, h, fun _ hx => Or.inl hx⟩
     obtain ⟨D, hD, row, inc⟩ := sp_packet_run_l I Z hω hP mode hW hJ hfin hY yp hf.1.1
@@ -344,7 +339,7 @@ theorem sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.IsOme
     have hFS e (he : M.mem e H) (hfe : ∃ i, M.PairMember I i e F) : M.mem e S := by
       obtain ⟨i, hfi⟩ := hfe
       have hi := hf.1.input_mem_of_pairMember hfi
-      obtain ⟨T, hT⟩ := KP.intersection_exists_d K X e
+      obtainₛ T, hT := ⟪z ∈ X | z ∈ e⟫
       have hTW x (hx : M.mem x T) := hX x ((hT x).mp hx).1
       have no : ¬ M.mem T J := sp_packets_positive_l I z hω mode hW hTW (by
         intro b hb

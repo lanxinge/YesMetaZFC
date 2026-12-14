@@ -15,7 +15,7 @@ private set_predicate Cl_limit_ord_value_d / cl_limit_ord_value_m (P H x t) in M
   ⟪∃ i f k, rd_entry0_sat_l(i,f,P) ∧ rd_entry0_sat_l(i,k,H) ∧ t ∈ k ∧ rd_entry0_sat_l(t,x,f)⟫
 
 /-- 线性阶段图的整个指标集是实际分支。 -/
-theorem cl_linear_branch_l {α T : M.Domain} (ext : Extensional M) (order : It_order_d α T)
+theoremₛ cl_linear_branch_l {α T} (ext : Extensional M) (order : It_order_d α T)
     (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T) : It_branch_d α T α := by
   refine ⟨fun _ h => h,?_,fun i j ij _ => (order.bound i j ij).1,fun i hi => ⟨i,hi,.inl rfl⟩⟩
   intro i j hi hj
@@ -27,10 +27,10 @@ theorem cl_linear_branch_l {α T : M.Domain} (ext : Extensional M) (order : It_o
 
 /-- 在实际原始极限锥中，临界初段的每个点来自某行临界点以下固定的序数。
     共同后继上的函数性和初等性给出实际坍塌图，尚未使用整行的良基性。 -/
-theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
+theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     (hw : M.IsOmega ω) (ne : ∃ i, M.mem i α)
     (diag : It_diagram_d I ω α T Q G)
-    (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
+    (lin)
     (src : ∀ i c, Rd_entry_d i c Q → ∃ W S, M.TransitiveSet W ∧ Smem_d I c W S)
     (cone : It_cone_d I ω α Q G d X R P) (dom : M.IsDomainOf I α H)
     (height : ∀ i k c W S, Rd_entry_d i k H → Rd_entry_d i c Q → Smem_d I c W S →
@@ -89,10 +89,7 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
     obtain_dep ⟨m',_,hm'⟩ := emb.1.1.2.2 h (height l h c W S lh lc sm).2
     have eq := em₀.1.1.1.2 k₀ m' m (cone.commute i₀ l u f₀ g iu if₀ lg k₀ h m' kh hm') km
     exact cone.commute i l v f g iv if₁ lg k h m (move i l v k h iv ik lh) (eq ▸ hm')
-  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  obtain_dep ⟨B,cut⟩ := ZF.separation_exists_d Z ψ ⟨Fin.cases m (fun _ => R),fun _ => m⟩ X
-  have below x : M.mem x B ↔ M.mem x X ∧ Rd_entry_d x m R :=
-    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+  obtainₛ B, below := ⟪x ∈ X | rd_entry0_sat_l(x, m, R)⟫
   let L := smdl_structure_l I (R := S₀) sm₀.1.2.1
   let N := smdl_structure_l I (R := R) cone.model.2.1
   let a : L.Domain := ⟨k₀,kW₀⟩
@@ -109,7 +106,7 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
   have init : Cl_initial_d B X R := ⟨fun x xb => ((below x).mp xb).1,fun x xb y yx rel =>
     (below y).mpr ⟨yx,out ⟨x,((below x).mp xb).1⟩ ((below x).mp xb).2 ⟨y,yx⟩ rel⟩⟩
   obtain_dep ⟨W,range⟩ := rd_fun_exists_l K .range H H H
-  obtain ⟨Θ,union⟩ := KP.exists_union K W
+  obtainₛ Θ, union := ⟪⋃W⟫
   have bound t : M.mem t Θ ↔ ∃ i k, Rd_entry_d i k H ∧ M.mem t k := by
     refine (union t).trans ⟨?_,?_⟩
     · rintro ⟨k,kw,tk⟩
@@ -153,17 +150,14 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
     obtain_dep ⟨l,hl,il,jl⟩ := later i j ((dom i).mpr ⟨k,ik⟩) ((dom j).mpr ⟨h,jh⟩)
     obtain_dep ⟨b,lb⟩ := (cone.domain l).mp hl
     exact point lb (forward il if₀ lb ik sk sx) (forward jl jg lb jh th ty)
-  let φ : BinarySchema 2 := {code := closedₛ cl_limit_ord_value_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  let ρ : Env M 2 := ⟨Fin.cases P (fun _ => H),fun _ => P⟩
-  have sat x t : φ.denote ρ x t ↔ Cl_limit_ord_value_d P H x t := readₛ cl_limit_ord_value_sat_l Z.1 ..
-  obtain_dep ⟨e,ef,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := Θ)
-    (fun x xb => by obtain_dep ⟨t,xt⟩ := (names x).mp xb; exact ⟨t,(sat x t).mpr xt⟩)
-    (fun x _ s t xs xt => (compare ((sat x s).mp xs) ((sat x t).mp xt)).1.mp rfl)
-    (fun x t _ xt => by
-      obtain_dep ⟨i,f,k,_,ik,tk,_⟩ := (sat x t).mp xt
-      exact (bound t).mpr ⟨i,k,ik,tk⟩)
+  obtainₛ e, ef, read := ⟪x ∈ B ↦ t ∈ Θ | Cl_limit_ord_value_d(P, H, x, t)⟫ using I
+  case unique => exact fun x _ s t xs xt => (compare xs xt).1.mp rfl
+  case bound =>
+    intro x t _ xt
+    obtain_dep ⟨i,f,k,_,ik,tk,_⟩ := xt
+    exact (bound t).mpr ⟨i,k,ik,tk⟩
   have read' x t : Rd_entry_d x t e ↔ Cl_limit_ord_value_d P H x t :=
-    (read x t).trans ((and_congr_right fun _ => sat x t).trans
+    (read x t).trans (
       (and_iff_right_of_imp fun h => (names x).mpr ⟨t,h⟩))
   refine_pack ⟨m,B,Θ,e,mx,mark,below,init,bound,oΘ,⟨oΘ.transitive,fn0_of_function_l K ef,?_,?_,?_⟩,read'⟩
   · intro t ht
@@ -181,17 +175,9 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
 
 /-- 从整个实际阶段图构造原始直极限和其中的临界初段。
     结点图直接限制原商投影，由同一次商计算得到精确的 (5.2)。 -/
-theorem cl_simultaneous_limit_cut_l {ω α T Q G H : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α)
-    (diag : It_diagram_d I ω α T Q G)
-    (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (src : ∀ i c, Rd_entry_d i c Q → ∃ W S, M.TransitiveSet W ∧ Smem_d I c W S)
-    (dom : M.IsDomainOf I α H)
-    (height : ∀ i k c W S, Rd_entry_d i k H → Rd_entry_d i c Q → Smem_d I c W S →
-      M.IsOrdinal k ∧ M.mem k W)
-    (move : ∀ i l g k h, It_map_d G i l g → Rd_entry_d i k H → Rd_entry_d l h H → Rd_entry_d k h g)
-    (fix : ∀ i l g k, It_map_d G i l g → Rd_entry_d i k H →
-      ∀ x, M.mem x k → Rd_entry_d x x g) :
+theoremₛ cl_simultaneous_limit_cut_l ..
+    (hw) (lim : M.IsLimitOrdinal α)
+    (diag lin src dom height move fix) :
     ∃ L A p S U q c X R P m B Θ e,
       It_system_d α L Q G A p S U ∧ Di_limit_d A p S U q X R ∧
       It_cone_d I ω α Q G c X R P ∧
@@ -223,8 +209,8 @@ local_alias "K₀" => ZF.modelsKP Z₀
 local_alias "I₀" => kp_pair_l K₀
 
 /-- 可数阶段的临界并仍可数；在背景第一不可数序数处，实际严格递增的高度图迫使并等于背景高度。 -/
-theorem cl_limit_height_bounds_l {ω Ω α H Θ : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I₀ Ω ω) (lim : M.IsLimitOrdinal α)
+theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
+    (hw) (hΩ : M.IsHartogsNumber I₀ Ω ω) (lim)
     (fn : M.IsSetFunction I₀ H) (dom : M.IsDomainOf I₀ α H)
     (small : ∀ i k, Rd_entry_d i k H → M.mem k Ω)
     (strict : ∀ i l k h, M.mem i l → Rd_entry_d i k H → Rd_entry_d l h H → M.mem k h)

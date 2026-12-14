@@ -58,29 +58,29 @@ noncomputable def argumentRules : List Rule := [nilRule, consRule]
 noncomputable def parameterRules : List Rule := [parameterNilRule, parameterConsRule, envelopeRule]
 noncomputable def rules : List Rule := termRules ++ argumentRules ++ parameterRules
 
-theorem symbol_mem (symbol : FunctionSymbol) : symbol ∈ SyntaxDecode.functionSymbols.toList :=
+theoremₛ symbol_mem (symbol : FunctionSymbol) : symbol ∈ SyntaxDecode.functionSymbols.toList :=
   Array.mem_toList_iff.mpr (Array.mem_of_getElem? (SyntaxEncode.function_roundtrip symbol))
 
-theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
+theoremₛ heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
   tagged_m h rfl
 
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+theoremₛ head_variables (rule h) : ∀ i, i ∈ rule.head.variables :=
   variables_m h (by decide +kernel)
 
-theorem accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+theoremₛ accept_rule (rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
   Acceptance.of_rule rule hRule values
     (fun i => rule.head.variable_le values (head_variables rule hRule i)) hGuards hPremises
 
-theorem rulesFor_zero : rulesFor rules 0 = termRules := rfl
+theoremₛ rulesFor_zero : rulesFor rules 0 = termRules := rfl
 
-theorem rulesFor_one : rulesFor rules 1 = argumentRules := rfl
+theoremₛ rulesFor_one : rulesFor rules 1 = argumentRules := rfl
 
-theorem rulesFor_two : rulesFor rules 2 = [parameterNilRule, parameterConsRule] := rfl
+theoremₛ rulesFor_two : rulesFor rules 2 = [parameterNilRule, parameterConsRule] := rfl
 
-theorem rulesFor_three : rulesFor rules 3 = [envelopeRule] := rfl
+theoremₛ rulesFor_three : rulesFor rules 3 = [envelopeRule] := rfl
 
 noncomputable def termCondition {bound free : SetContext} (boundCount freeCount input : SetTerm bound free) :
     SetFormula bound free := ObjectHorn.condition rules (IntrinsicQuotation.node 0 [boundCount, freeCount, input])
@@ -88,10 +88,10 @@ noncomputable def termCondition {bound free : SetContext} (boundCount freeCount 
 noncomputable def parameterCondition {bound free : SetContext} (count input : SetTerm bound free) :
     SetFormula bound free := ObjectHorn.condition rules (IntrinsicQuotation.node 3 [count, input])
 
-theorem term_delta0 {bound free : SetContext} (boundCount freeCount input : SetTerm bound free) :
+theoremₛ term_delta0 {bound free} (boundCount freeCount input : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (termCondition boundCount freeCount input) := ObjectHorn.condition_delta0 _ _
 
-theorem parameter_delta0 {bound free : SetContext} (count input : SetTerm bound free) :
+theoremₛ parameter_delta0 {bound free} (count input : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (parameterCondition count input) := ObjectHorn.condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectTermSyntax

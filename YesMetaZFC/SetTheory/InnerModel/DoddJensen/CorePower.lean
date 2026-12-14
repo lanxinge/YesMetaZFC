@@ -24,7 +24,7 @@ local_alias "K₀" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 local_alias "N" => dj_model_l Z ω
 
-theorem Dj_mouse_code_d.ordinal_code_l {s : M.Domain} (m : Dj_mouse_code_d k ω s) :
+theoremₛ Dj_mouse_code_d.ordinal_code_l {s} (m : Dj_mouse_code_d k ω s) :
     ∃ a, Dj_oc_d k ω s a := by
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z s
   obtain_dep ⟨d, X, U, code, mouse⟩ := m
@@ -37,27 +37,22 @@ theorem Dj_mouse_code_d.ordinal_code_l {s : M.Domain} (m : Dj_mouse_code_d k ω 
     B, bc, Relative.la_transitive_l B K₀ bc.1 (recover B bc.1 db) tc.2.1⟩
 
 /-- 先收集各个编码所需的序数界，再取并。无需在并类内预设替代。 -/
-theorem dj_family_code_l {A : M.Domain} (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω s) :
+theoremₛ dj_family_code_l {A} (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω s) :
     ∃ a, M.IsOrdinal a ∧ ∀ s, M.mem s A → Dj_oc_d k ω s a := by
-  let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : BinarySchema 1 := ⟨closedₛ dj_oc_m (.bound 2) (.bound 1) .newest⟩
-  have sat s b : φ.denote η s b ↔ Dj_oc_d k ω s b := readₛ dj_oc_sat_l k ..
-  obtain_dep ⟨B, cover⟩ := ZF.collection_exists_d Z φ η A (fun s sa =>
-    ((fam s sa).ordinal_code_l Z).imp fun b hb => (sat s b).mpr hb)
-  let ψ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _}
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  obtain_dep ⟨J, sep⟩ := KP.separation_exists_d k ψ ρ B
-  have read b : M.mem b J ↔ M.mem b B ∧ M.IsOrdinal b :=
-    (sep b).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l k ..)
-  obtain_dep ⟨a, un⟩ := KP.exists_union k J
+  obtainₛ B, cover := ⟪∀ s ∈ A, ∃ b ∈ B, Dj_oc_d(ω, s, b)⟫
+  case total =>
+    exact fun s sa =>
+      ((fam s sa).ordinal_code_l Z)
+  obtainₛ J, read := ⟪b ∈ B | Ord(b)⟫ via₀ k
+  obtainₛ a, un := ⟪⋃J⟫
   have oa := Structure.IsOrdinal.of_union k un (fun b hb => ((read b).mp hb).2)
   refine ⟨a, oa, fun s sa => ?_⟩
   obtain_dep ⟨b, bb, hb⟩ := cover s sa
-  obtain_dep ⟨ob, D, db, hd, ds⟩ := (sat s b).mp hb
+  obtain_dep ⟨ob, D, db, hd, ds⟩ := hb
   exact ⟨oa, D, fun i hi => (un i).mpr ⟨b, (read b).mpr ⟨bb, ob⟩, db i hi⟩, hd, ds⟩
 
 /-- 严格共尾族的共同编码界及以上的每个序数都缺少内部幂集。 -/
-theorem Dj_cofinal_d.no_powers_l {V A R : M.Domain} (h : Dj_cofinal_d k ω V A R) :
+theoremₛ Dj_cofinal_d.no_powers_l {V A R} (h : Dj_cofinal_d k ω V A R) :
     ∃ a, M.IsOrdinal a ∧ ∀ b, ∀ ob : M.IsOrdinal b, M.MemberSubset a b →
       ¬ ∃ P : N.Domain, N.IsPowerSetOf P ⟨b, dj_constructible_ordinal_l Z ob⟩ := by
   obtain_dep ⟨a, oa, all⟩ := dj_family_code_l Z (A := A) (ω := ω) (fun s sa =>
@@ -74,7 +69,7 @@ theorem Dj_cofinal_d.no_powers_l {V A R : M.Domain} (h : Dj_cofinal_d k ω V A R
 end
 
 /-- 并类的 ZFC 等价于任意高的序数在并类中有幂集。 -/
-theorem dj_model_zfc_iff_powers_l (C : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ dj_model_zfc_iff_powers_l (C : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     let z := ZFC.models_zf_l C
     let N := dj_model_l z ω
     N.Models ZFC ↔ ∀ a, M.IsOrdinal a → ∃ b, ∃ ob : M.IsOrdinal b, M.MemberSubset a b ∧

@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w : M.Domain}
+theoremₛ nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : Extensional (smdl_structure_l I (R := R) source.1.2.1))
     (ω P V : (smdl_structure_l I (R := R) source.1.2.1).Domain) (hw : M.IsOmega ω.val)

@@ -22,7 +22,7 @@ private noncomputable def fr_step_s : BinarySchema 5 := {code := closedₛ set[7
         ⌜kpair0_m⌝ₚ(y,q,s) ∧ ⌜entry_m⌝ₚ(x,y,⌜(.bound 6 : Term 7)⌝ₛ) ∧
         ⌜kpair0_m⌝ₚ(⌜(.newest : Term 7)⌝ₛ,q,r) ∧
         ⌜ft_join_m⌝ₚ(⌜(.bound 4 : Term 7)⌝ₛ,s,⌜(.bound 1 : Term 7)⌝ₛ,r))⟫}
-private theorem fr_step_sat_l {o n C F d : M.Domain} (p v : M.Domain) :
+private theoremₛ fr_step_sat_l {o n C F d} (p v : M.Domain) :
     fr_step_s.denote ⟨fun i => [o,d,n,C,F].get i,fun _ => o⟩ p v ↔ Fr_step_d Z o n C F d p v := by
   simp only [fr_step_s,schema_eval,Fr_step_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_extensionalEq_iff_eq Z.1,Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
@@ -34,7 +34,7 @@ noncomputable def Fr_tail_d (n p q : M.Domain) : Prop :=
   ∀ i s, ¬ M.mem i n → Entry_d M i s q →
     ∃ t, Entry_d M i t p ∧ M.MemberSubset s t
 
-theorem fr_order_l {n p q x y : M.Domain}
+theoremₛ fr_order_l {n p q x y}
     (xp : M.IsRestrictionOf I x p n) (yq : M.IsRestrictionOf I y q n) :
     Fp_le_d I p q ↔ Fp_le_d I x y ∧ Fr_tail_d n p q := by
   constructor
@@ -49,15 +49,15 @@ theorem fr_order_l {n p q x y : M.Domain}
       exact ⟨t,((xp.2 i t).mp it).2,st⟩
     · balance [tail]
 
-theorem fr_join_tail_l {n p q x : M.Domain}
+theoremₛ fr_join_tail_l {n p q x}
     (hx : M.IsDomainOf I n x) (j : Ft_join_d n x p q) :
     ∀ i s, ¬ M.mem i n → (Entry_d M i s p ↔ Entry_d M i s q) := by
   intro i s hi
   exact ⟨fun is => (j.2 i s).mpr (Or.inr ⟨hi,is⟩),fun is =>
     ((j.2 i s).mp is).elim (fun h => (hi ((hx i).mpr ⟨s,h⟩)).elim) And.right⟩
 
-private theorem fr_tail_move_l {n p q r s x y : M.Domain}
-    (hx : M.IsDomainOf I n x) (hy : M.IsDomainOf I n y)
+private theoremₛ fr_tail_move_l {n p q r s x y}
+    (hx) (hy : M.IsDomainOf I n y)
     (j : Ft_join_d n x p r) (k : Ft_join_d n y q s) :
     Fr_tail_d n p q ↔ Fr_tail_d n r s := by
   have e := fr_join_tail_l Z hx j
@@ -71,7 +71,7 @@ private theorem fr_tail_move_l {n p q r s x y : M.Domain}
     exact ⟨b,(e i b hi).mpr hb,ab⟩
 
 /-- 同一首块图直接作用于全乘积或定长前缀。正长度条件的原尾行和长度逐字保持。 -/
-theorem fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s₀ : M.Domain}
+theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s₀}
     (hw : M.IsOmega ω) (ho : ∀ x, ¬ M.mem x o) (hn : M.mem n ω) (succ : M.SuccessorOf n o)
     (first : Fp_prefix_d Z ω η n C S)
     (presentation : Fp_product_d Z ω η P R ∨ ∃ l, M.mem l ω ∧ Fp_prefix_d Z ω η l P R)
@@ -157,11 +157,9 @@ theorem fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s₀ :
     exact (I).unique vr ((j.unique_l Z.1 j').symm ▸ wr')
   let ρ : Env M 5 := ⟨fun i => [o,d,n,C,F].get i,fun _ => o⟩
   have sat p v : fr_step_s.denote ρ p v ↔ Fr_step_d Z o n C F d p v := fr_step_sat_l Z p v
-  obtain_dep ⟨g,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I fr_step_s ρ (source := P) (target := U)
-    (fun p hp => (total p hp).elim fun v h => ⟨v,(sat p v).mpr h.2⟩)
-    (fun p _ v w vp wp => unique p v w ((sat p v).mp vp) ((sat p w).mp wp))
-    (fun p v hp hv => (total p hp).elim fun w h => unique p w v h.2 ((sat p v).mp hv) ▸ h.1)
-  have graph p v := (read p v).trans (and_congr_right fun _ => sat p v)
+  obtainₛ g, fn, read := ⟪p ∈ P ↦ v ∈ U | sat(p, v)⟫ using I
+  case bound => exact fun p v hp hv => (total p hp).elim fun w h => unique p w v h.2 hv ▸ h.1
+  have graph p v := read p v
   have proper {p v} (pv : Entry_d M p v g) : M.mem p P ∧ M.mem v U :=
     ⟨fn.input_mem_of_pairMember pv,fn.output_mem_of_pairMember pv⟩
   have moveOrder {a b x y q r s t p p' v w : M.Domain}

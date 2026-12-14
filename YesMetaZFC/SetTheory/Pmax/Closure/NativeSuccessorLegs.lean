@@ -22,7 +22,7 @@ structure Cl_native_incoming_d (ω α Qs Gs H As β b N C D : M.Domain) : Prop w
     Rd_entry_d δ β j ∧ Rd_entry_d a b j ∧ ∀ x, M.mem x δ → Rd_entry_d x x j
 
 /-- 在同一内部前段复合全部共同箭头与逐行箭头，并证明后者逐点等于前者的限制。 -/
-theorem cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N J X β b F' N' J' V S j : M.Domain}
+theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N J X β b F' N' J' V S j}
     (hw : M.IsOmega ω) (len : M.SuccessorOf α k) (uniform : Sc_uniform_schema_d M ω)
     (run : Cl_stage_run_native_d K ω Ω z E α T Qs Gs H As L P)
     (old : Cl_stage_package_d K ω z E Qs H As k (fun i : Fin 6 => [δ,a,F,N,J,X].get i))

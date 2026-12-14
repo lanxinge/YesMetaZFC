@@ -16,7 +16,7 @@ private noncomputable def family : (ss : SetContext) →
   | .nil, p => Theory.singleton (p .nil)
   | .set :: ss, p => fun φ => ∃ t : SetOpenTerm s, family ss (fun a => p (.cons t a)) φ
 
-private theorem family_iff (ss : SetContext) (p : Arguments signature [] s ss → SetSentence)
+private theoremₛ family_iff (ss : SetContext) (p : Arguments signature [] s ss → SetSentence)
     (φ : SetSentence) : family ss p φ ↔ ∃ a, p a = φ := by
   induction ss with
   | nil =>
@@ -45,7 +45,7 @@ private noncomputable def fields : (ss : SetContext) →
       (fun t => fields ss (fun a => p (.cons t a)))
 
 /-- 对全部输入比较解码结果，包括坏标签、不合法的项和多余的尾字段。 -/
-private theorem fields_read (ss : SetContext) (p : Arguments signature [] s ss → SetSentence)
+private theoremₛ fields_read (ss p)
     (t : Tree) : (fields ss p).read t = (SyntaxParameters.terms s ss t).map p := by
   induction ss generalizing t with
   | nil =>
@@ -68,7 +68,7 @@ noncomputable def separation (k : Kind) : SetTheory :=
   fun φ => ∃ s : SetContext, family (List.replicate k.arity SetSort.set)
     (fun a => sentence k ⟨s,a⟩) φ
 
-theorem separation_iff (k : Kind) (φ : SetSentence) : parameterTheory k φ ↔ separation k φ := by
+theoremₛ separation_iff (k : Kind) (φ) : parameterTheory k φ ↔ separation k φ := by
   unfold separation
   simp only [family_iff]
   exact ⟨fun ⟨⟨s,a⟩,e⟩ => ⟨s,a,e⟩, fun ⟨s,a,e⟩ => ⟨⟨s,a⟩,e⟩⟩
@@ -80,7 +80,7 @@ noncomputable def parameter (k : Kind) : Ax (separation k) where
     (fun s => fields _ (fun a => sentence k ⟨s,a⟩))
   basis := (parameterBasis k).congr (separation_iff k)
 
-theorem parameter_read (k : Kind) (t : Tree) :
+theoremₛ parameter_read (k t) :
     (parameter k).raw.read t = (SyntaxParameters.decode k.arity t).map (sentence k) := by
   match t with
   | .node 0 [x,y] =>

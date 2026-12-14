@@ -13,7 +13,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 local_alias "N" => rt_model_l X (Nonempty.intro (Subtype.mk ω hωX))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hV hωX
 
-theorem rt_fp_update_l (f i x g : (N).Domain) :
+theoremₛ rt_fp_update_l (f i x g : (N).Domain) :
     Senv_update_d J f i x g ↔ Senv_update_d K f.val i.val x.val g.val := by
   have entry := rt_fp_entry_l I hZF hω hV hωX
   have eq (a b : (N).Domain) : a.val = b.val ↔ a = b := ⟨Subtype.ext, congrArg Subtype.val⟩

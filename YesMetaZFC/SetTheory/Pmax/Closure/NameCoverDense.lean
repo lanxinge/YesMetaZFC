@@ -15,8 +15,8 @@ local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 local_alias "L" => ZF.modelsKP W
 
 /-- 在原偏序中分离带名称覆盖证书的条件。每个原条件以下，由同一全长运行给出一个成员。 -/
-theorem co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
-    {w k z₀ B R τ : (N).Domain}
+theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
+    {w k z₀ B R τ}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -85,12 +85,8 @@ theorem co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
         have height := (cl_chain_archive_read_l Z hw P' R' row atR').2.1
         rw [height,eX₁,eb₂]
         exact check
-  let ρ : Env N 5 := ⟨fun j => [w,z₀,B,V,U].get j,fun _ => B⟩
-  let φ : UnarySchema 5 := {
-    code := closedₛ[cl_name_pick0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] cl_name_pick0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d W φ ρ B
-  have cut q : (N).mem q D ↔ (N).mem q B ∧ Cl_name_pick0_d w z₀ B V U q :=
-    (read q).trans (and_congr_right fun _ => readₛ cl_name_pick0_sat_l L (ρ.push q) ..)
+  have modelZF : (N).Models ZF := W
+  obtainₛ D, cut := ⟪q ∈ B | Cl_name_pick0_d(w, z₀, B, V, U, q)⟫ via modelZF
   refine_pack ⟨V,U,D,tables,cut,fun p _ q qp => ?_⟩
   obtain_dep ⟨r,rq,cert⟩ := extend q qp.1
   exact ⟨r,rq,(cut r).mpr ⟨rq.1,cert⟩⟩

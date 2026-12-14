@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部解析码
 
@@ -14,7 +14,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Aden_d / aden_m (ω A B J c K) in M using I :=
   ⟪∃ R, bden_sat_l(ω, A, A, B, c, R) ∧ pr_sat_l(B, J, R, K)⟫
 
-theorem aden_mem_l {ω A B J c K} (h : Aden_d I ω A B J c K) (x : M.Domain) :
+theoremₛ aden_mem_l {ω A B J c K} (h : Aden_d I ω A B J c K) (x : M.Domain) :
     M.mem x K ↔ M.mem x B ∧ ∃ y z,
       M.mem y B ∧ M.mem z B ∧ Rp_d I J x y z ∧ Bsat_d I ω A A c z := by
   obtain_dep ⟨R, hR, hK⟩ := h
@@ -22,7 +22,7 @@ theorem aden_mem_l {ω A B J c K} (h : Aden_d I ω A B J c K) (x : M.Domain) :
   exact and_congr_right fun _ => and_congr_right fun hz => and_congr_right fun _ =>
     (hR z).trans ⟨And.right, fun h => ⟨hz, h⟩⟩
 
-theorem aden_exists_unique_l (hZF : M.Models ZF) (ω A B J c : M.Domain) :
+theoremₛ aden_exists_unique_l (hZF : M.Models ZF) (ω A B J c : M.Domain) :
     ∃ K, Aden_d I ω A B J c K ∧ ∀ L, Aden_d I ω A B J c L → L = K := by
   obtain_dep ⟨R, hR, hu⟩ := bden_exists_unique_l I hZF ω A A B c
   obtain_dep ⟨K, hK⟩ := pr_exists_l I hZF B J R
@@ -31,7 +31,7 @@ theorem aden_exists_unique_l (hZF : M.Models ZF) (ω A B J c : M.Domain) :
 set_predicate An_d / an_m (ω A B J K) in M using I :=
   ⟪∃ c, bcode_sat_l(ω, A, A, c) ∧ Aden_d(ω, A, B, J, c, K)⟫
 
-theorem an_proj_l {ω A B J K : M.Domain} : An_d I ω A B J K ↔
+theoremₛ an_proj_l {ω A B J K} : An_d I ω A B J K ↔
     ∃ R, Borel_d I ω A A B R ∧ Pr_d I B J R K :=
   ⟨fun ⟨c, hc, R, hR, hK⟩ => ⟨R, ⟨c, hc, hR⟩, hK⟩,
     fun ⟨R, ⟨c, hc, hR⟩, hK⟩ => ⟨c, hc, R, hR, hK⟩⟩
@@ -40,7 +40,7 @@ set_predicate Coan_d / coan_m (ω A B J K) in M using I :=
   ⟪∃ L, An_d(ω, A, B, J, L) ∧ cm_sat_l(B, L, K)⟫
 
 /-- 可数并直接合并 Borel 关系码，再交换指标与实数见证的存在量词。 -/
-theorem an_union_l (hZF : M.Models ZF) {ω A B J H} (hω : M.IsOmega ω)
+theoremₛ an_union_l (hZF) {ω A B J H} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A A H) : ∃ K, An_d I ω A B J K ∧
       ∀ x, M.mem x K ↔ ∃ i c L, M.PairMember I i c H ∧ Aden_d I ω A B J c L ∧ M.mem x L := by
   obtain_dep ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA hH
@@ -56,16 +56,14 @@ theorem an_union_l (hZF : M.Models ZF) {ω A B J H} (hω : M.IsOmega ω)
     exact (aden_mem_l I hK x).mpr ⟨hxB, y, z, hy, hz, hp, (hv z).mpr ⟨i, d, hid, hdz⟩⟩
 
 /-- 内部闭树体的投影自动给出解析集的实际实例。 -/
-theorem an_tree_l (hZF : M.Models ZF) {ω A B J} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (T : M.Domain) :
+theoremₛ an_tree_l (hZF) {ω A B J} (hω hA) (ha : M.CardinalLessOrEqual I A ω) (T : M.Domain) :
     ∃ R K, Body_d A B T R ∧ Pr_d I B J R K ∧ An_d I ω A B J K := by
   obtain_dep ⟨R, hR⟩ := tree_body_exists_l (ZF.modelsKP hZF) A B T
   obtain_dep ⟨K, hK⟩ := pr_exists_l I hZF B J R
   exact ⟨R, K, hR, hK, an_proj_l I |>.mpr ⟨R, by balance [tree_body_borel_l] , hK⟩⟩
 
 /-- 同一码族的余解析补集之交；由可数并的补得到，不选择实数见证。 -/
-theorem coan_inter_l (hZF : M.Models ZF) {ω A B J H} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A A H) : ∃ K, Coan_d I ω A B J K ∧
+theoremₛ coan_inter_l (hZF) {ω A B J H} (hω hA hH) : ∃ K, Coan_d I ω A B J K ∧
       ∀ x, M.mem x K ↔ M.mem x B ∧ ∀ i c L,
         M.PairMember I i c H → Aden_d I ω A B J c L → ¬ M.mem x L := by
   obtain_dep ⟨U, hu, hv⟩ := an_union_l I hZF (B := B) (J := J) hω hA hH

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 完整见证回拉在指定基点下给出全部内部有限参数的 Skolem 闭性。 -/
-theorem mh_skolem_closed_l (hZF : M.Models ZF) {ω c H u C N : M.Domain}
+theoremₛ mh_skolem_closed_l (hZF : M.Models ZF) {ω c H u C N}
     (hNH : M.MemberSubset N H) (hu : M.mem u N) (tv : Stv_d I ω c H C N) :
     Ssk_closed_d I ω c H u C N := by
   intro a i n s ha hi hn hs existsWitness
@@ -25,7 +25,7 @@ theorem mh_skolem_closed_l (hZF : M.Models ZF) {ω c H u C N : M.Domain}
   exact_pack ⟨y, hy, n, f, q, hn, hsH, fill, hyq, truth⟩
 
 /-- 实际有向初等子结构族的并仍是完整内部初等子结构。 -/
-theorem mh_elementary_union_l (hZF : M.Models ZF) {ω c H R D N : M.Domain}
+theoremₛ mh_elementary_union_l (hZF) {ω c H R D N}
     (hω : M.IsOmega ω) (model : Smdl_d I c H R) (hne : ∃ A, M.mem A D)
     (union : M.IsUnionOf N D)
     (directed : ∀ A B, M.mem A D → M.mem B D →

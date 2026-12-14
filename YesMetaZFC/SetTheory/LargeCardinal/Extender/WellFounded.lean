@@ -23,12 +23,12 @@ set_predicate Ee_constraint_native_d / ee_constraint_m (κ L X R a f b g c E) in
     Cp0_d(n, l, L, r, c, b) ∧ Ep_pull_d(κ, X, m, l, q, f, f') ∧ Ep_pull_d(κ, X, n, l, r, g, g') ∧
     ∀ s ∈ E, rp_atom_sat_l[false] (X, R, f', g', s)⟫
 
-theorem ee_constraint_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ L X R a f b g c E : Term d) :
+theoremₛ ee_constraint_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ L X R a f b g c E : Term d) :
     Formula.satisfies ρ (ee_constraint_m κ L X R a f b g c E) ↔
       Ee_constraint_d I (κ.eval ρ) (L.eval ρ) (X.eval ρ) (R.eval ρ) (a.eval ρ) (f.eval ρ)
         (b.eval ρ) (g.eval ρ) (c.eval ρ) (E.eval ρ) := by balance [ee_constraint_read_l]
 
-theorem ee_common_edge_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S u v a b B C f g c w z : M.Domain}
+theoremₛ ee_common_edge_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S u v a b B C f g c w z}
     (hF : Em_source_d ω κ L X F) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)
     (hu : KPair_d M u a B) (hv : KPair_d M v b C) (hf : M.mem f B) (hg : M.mem g C)
     (hwc : Rd_entry_d w c p) (hzc : Rd_entry_d z c p) (huw : Rd_entry_d u w T)
@@ -50,7 +50,7 @@ theorem ee_common_edge_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S u v a 
   obtain_dep ⟨H, hHU, point⟩ := (ep_relation_l I hZF.1 hF hcM hm hDY hEY hf' hg' hcU).mp rel
   exact_pack ⟨H, U, hcU, hHU, m, n, l, q, r, f', g', hq, hr, hlc, hqa, hrb, hff', hgg', point⟩
 
-theorem Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c E H K s : M.Domain}
+theoremₛ Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c E H K s}
     (hh : Fn0_d ω L H) (hk : Fn0_d ω κ K) (he : Ee_constraint_d I κ L X R a f b g c E)
     (hs : M.mem s E) (eval : Ec_eval_d ω κ L H K c s) : ∃ r t x y,
       Ec_eval_d ω κ L H K a r ∧ Ec_eval_d ω κ L H K b t ∧
@@ -82,7 +82,7 @@ set_predicate_rule ee_hit_constraint := ee_constraint_sat_l
 set_predicate Ee_hit_d / ee_hit_m (κ L X R a f b g c s) in M using I :=
   ⟪∃ E, s ∈ E ∧ ee_hit_constraint(κ, L, X, R, a, f, b, g, c, E)⟫
 
-theorem ee_hit_length_l (hE : Extensional M) {κ L X R a f b g c s n : M.Domain}
+theoremₛ ee_hit_length_l (hE : Extensional M) {κ L X R a f b g c s n}
     (hc : Fn0_d n L c) (hh : Ee_hit_d I κ L X R a f b g c s) : Fn0_d n κ s := by
   obtain_dep ⟨E, hs, m, k, l, q, r, f', g', _, _, hlc, _, _, hf, _, point⟩ := hh
   have en := hlc.domain_eq_l hE hc
@@ -97,7 +97,7 @@ set_predicate Ee_rep_d / ee_rep_m (H i a f) in M :=
 set_predicate Ee_row_d / ee_row_m (H G i a f) in M :=
   ⟪jf_entry(i, f, G) ∧ Ee_rep_d(H, i, a, f)⟫
 
-theorem ee_row_unique_l {ω A X H G i a b f g : M.Domain} (hH : Fn0_d ω A H) (hG : Fn0_d ω X G)
+theoremₛ ee_row_unique_l {ω A X H G i a b f g : M.Domain} (hH : Fn0_d ω A H) (hG : Fn0_d ω X G)
     (hf : Ee_row_d H G i a f) (hg : Ee_row_d H G i b g) : a = b ∧ f = g := by
   obtain_dep ⟨hif, u, B, hiu, hu, _⟩ := hf
   obtain_dep ⟨hig, v, C, hiv, hv, _⟩ := hg
@@ -123,7 +123,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M.Domain}
+theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     (hω : M.IsOmega ω) (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (hωL : M.MemberSubset ω L)
     (hF : Em_family_d ω κ L F) (coherent : Es_coherent_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
     (complete : ∀ H f, Ef_levels_d ω κ H → Es_fiber_d (kp_pair_l (ZF.modelsKP hZF)) ω L F H f → ∃ g, Ef_fiber_d ω κ H g)
@@ -155,26 +155,23 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     obtain_dep ⟨a, ha⟩ := (cs i f).mp (gs i f hif)
     exact ⟨a, f, hif, ha⟩
   -- N(i) 记录下一节点的支撑；它同时容纳本步下降的两个代表。
-  let next : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
-    (.conj (rd_entry_m (.bound 1) .newest (.bound 5)) (rd_entry_m .newest (.bound 2) (.bound 4))))) }
-  let ρ : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push p
-  have ns i a : next.denote ρ i a ↔ ∃ m u, M.SuccessorOf m i ∧ Rd_entry_d m u H ∧ Rd_entry_d u a p := by
-    simp only [next, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_isSuccessor_iff, rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨N, hn, nn⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I next ρ (source := ω) (target := J)
-    (fun i hi => by
-      obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
-      obtain_dep ⟨u, huA, hmu⟩ := hH.2.1 m hmω
-      obtain_dep ⟨a, _, hua⟩ := h.projection.2.1 u huA
-      exact ⟨a, (ns i a).mpr ⟨m, u, hmi, hmu, hua⟩⟩)
-    (fun i _ a b ha hb => by
-      obtain_dep ⟨m, u, hmi, hmu, hua⟩ := (ns i a).mp ha
-      obtain_dep ⟨m', v, hm'i, hmv, hvb⟩ := (ns i b).mp hb
-      have em := Structure.SuccessorOf.eq hZF.1 hm'i hmi
-      subst m'
-      have eu := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v u hmv hmu
-      exact (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 u a b hua (eu ▸ hvb))
-    (fun i a _ ha => ((ns i a).mp ha).elim fun _ hh => hh.elim fun _ ht => (h.projection.bound_l ht.2.2).2)
+  obtainₛ N, hn, nn := ⟪i ∈ ω ↦ a ∈ J |
+    ∃ m u, Formula.satisfies_isSuccessor_iff(m, i) ∧ Rd_entry_d(m, u, H) ∧ Rd_entry_d(u, a, p)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
+    obtain_dep ⟨u, huA, hmu⟩ := hH.2.1 m hmω
+    obtain_dep ⟨a, _, hua⟩ := h.projection.2.1 u huA
+    exact ⟨a, ⟨m, u, hmi, hmu, hua⟩⟩
+  case unique =>
+    intro i _ a b ha hb
+    obtain_dep ⟨m, u, hmi, hmu, hua⟩ := ha
+    obtain_dep ⟨m', v, hm'i, hmv, hvb⟩ := hb
+    have em := Structure.SuccessorOf.eq hZF.1 hm'i hmi
+    subst m'
+    have eu := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v u hmv hmu
+    exact (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 u a b hua (eu ▸ hvb)
+  case bound => exact fun i a _ ha => ha.elim fun _ hh => hh.elim fun _ ht => (h.projection.bound_l ht.2.2).2
   obtain ⟨L₀, hL₀⟩ := ZF.fseq_space_exists_l I hZF hω L
   obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
   have hN := fn0_of_function_l (ZF.modelsKP hZF) hn
@@ -190,7 +187,7 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     (((bs i E).mp hiE).2 s).trans (and_congr_right fun _ => tests i s)
   have large i c E U (hic : Rd_entry_d i c N) (hiE : Rd_entry_d i E B) (hcU : Rd_entry_d c U F) : M.mem E U := by
     obtain_dep ⟨hi, ht⟩ := (nn i c).mp hic
-    obtain_dep ⟨m, v, hmi, hmv, hvc⟩ := (ns i c).mp ht
+    obtain_dep ⟨m, v, hmi, hmv, hvc⟩ := ht
     obtain_dep ⟨a, f, hif, u, C₀, hiu, hu, hf⟩ := rows i hi
     obtain_dep ⟨b, g, hmg, v', C₁, hmv', hv, hg⟩ := rows m (hH.bound_l hmv).1
     have ev := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v' v hmv' hmv
@@ -221,38 +218,34 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
     obtain_dep ⟨v, _, hmv⟩ := hH.2.1 m hmω
     obtain_dep ⟨c, w, hvc, hwc, huw, _⟩ := step i m u v hmi hiu hmv
-    have hic := (nn i c).mpr ⟨hi, (ns i c).mpr ⟨m, v, hmi, hmv, hvc⟩⟩
+    have hic := (nn i c).mpr ⟨hi, ⟨m, v, hmi, hmv, hvc⟩⟩
     obtain_dep ⟨D, hw, _⟩ := h.label_l hwc
     obtain_dep ⟨l, n, r, _, _, _, _, hr, hnc, hra, _⟩ := ((h.arrow_l hu hw).mp huw).2.2
     obtain_dep ⟨k, _, hjk⟩ := hr.2.1 j (hra.1.bound_l hjx).1
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
-  let δ := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push L).push e).push t).push H).push G
-  let value : BinarySchema 7 := { code := closedₛ .existsE (.existsE (.existsE (.conj
-    (ee_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1)) (.conj
-      (ec_eval_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 2) .newest)
-      (rd_entry_m .newest (.bound 3) (.bound 1)))))) }
-  have vs i x : value.denote δ i x ↔ ∃ a f r, Ee_row_d H G i a f ∧ Ec_eval_d ω κ L e t a r ∧ Rd_entry_d r x f := by
-    simp only [value, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      ee_row_sat_l hZF.1, ec_eval_sat_l hZF.1, rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨Y, hy, ys⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I value δ (source := ω) (target := X)
-    (fun i hi => by
-      obtain_dep ⟨a, f, row⟩ := rows i hi
-      obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
-      obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
-      obtain_dep ⟨x, _, hrx⟩ := hf.2.1 r ((hD r).mpr (ec_eval_type_l hZF.1 ha er))
-      exact ⟨x, (vs i x).mpr ⟨a, f, r, row, er, hrx⟩⟩)
-    (fun i _ x y hx hy => by
-      obtain_dep ⟨a, f, r, row, er, hrx⟩ := (vs i x).mp hx
-      obtain_dep ⟨b, g, s, row', es, hsy⟩ := (vs i y).mp hy
-      obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
-      have e := ec_eval_unique_l hZF.1 he.2 ht es er
-      subst s
-      obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
-      exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy)
-    (fun i x _ hx => by
-      obtain_dep ⟨a, f, r, row, _, hrx⟩ := (vs i x).mp hx
-      obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
-      exact (hf.bound_l hrx).2)
+  obtainₛ Y, hy, ys := ⟪i ∈ ω ↦ x ∈ X |
+    ∃ a f r, Ee_row_d(H, G, i, a, f) ∧ Ec_eval_d(ω, κ, L, e, t, a, r) ∧ Rd_entry_d(r, x, f)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨a, f, row⟩ := rows i hi
+    obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
+    obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
+    obtain_dep ⟨x, _, hrx⟩ := hf.2.1 r ((hD r).mpr (ec_eval_type_l hZF.1 ha er))
+    exact ⟨x, ⟨a, f, r, row, er, hrx⟩⟩
+  case unique =>
+    intro i _ x y hx hy
+    obtain_dep ⟨a, f, r, row, er, hrx⟩ := hx
+    obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
+    obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
+    have e := ec_eval_unique_l hZF.1 he.2 ht es er
+    subst s
+    obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
+    exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy
+  case bound =>
+    intro i x _ hx
+    obtain_dep ⟨a, f, r, row, _, hrx⟩ := hx
+    obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
+    exact (hf.bound_l hrx).2
   apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) hy)
   -- 每个 B(i) 在共同纤维上成立，所以 Y 的每个后继值都严格下降，矛盾。
   intro i m x y hmi hix hmy
@@ -268,8 +261,8 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
   obtain_dep ⟨E', hs', constraint⟩ := hit
   obtain_dep ⟨r, u, y', x', eb, ea, hry, hux, hr⟩ := constraint.realize_l I (ZF.modelsKP hZF)
     (fn0_of_function_l (ZF.modelsKP hZF) he.1) ht hs' es
-  have ex := hy.1.2 i x' x ((ys i x').mpr ⟨hi, (vs i x').mpr ⟨a, f, u, ra, ea, hux⟩⟩) hix
-  have ey := hy.1.2 m y' y ((ys m y').mpr ⟨hy.input_mem_of_pairMember hmy, (vs m y').mpr ⟨b, g, r, rb, eb, hry⟩⟩) hmy
+  have ex := hy.1.2 i x' x ((ys i x').mpr ⟨hi, ⟨a, f, u, ra, ea, hux⟩⟩) hix
+  have ey := hy.1.2 m y' y ((ys m y').mpr ⟨hy.input_mem_of_pairMember hmy, ⟨b, g, r, rb, eb, hry⟩⟩) hmy
   exact ex ▸ ey ▸ hr
 
 end YesMetaZFC.SetTheory.LargeCardinal

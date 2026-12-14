@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.QuotientComparison
 import YesMetaZFC.Model.Forcing.Iteration.Names.QuotientTransfer
 import YesMetaZFC.Model.Forcing.Iteration.Names.DenseName
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # proper 迭代引理的内部命题与区间复合
 
@@ -22,7 +22,7 @@ set_predicate Row_pil_d / row_pil_m (α B R b D V N) in M using I :=
 
 
 /-- 恒等区间的真实迭代引理；没有延长条件或额外主性假设。 -/
-theorem row_pil_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α B R b N}
+theoremₛ row_pil_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α B R b N}
     (h : Row_stage_d M α B R b) : Row_pil_d (kpair_interpretation_l M hE hP) α B R b B R N := by
   have self p (hp : M.mem p B) : M.IsRestrictionOf (kpair_interpretation_l M hE hP) p p α :=
     ⟨(h.rows p hp).graph, fun i s => ⟨fun hi => ⟨(h.rows p hp).domain i s hi, hi⟩, And.right⟩⟩
@@ -35,8 +35,8 @@ theorem row_pil_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) 
   exact hca.2.2
 
 /-- 任一已经证明的区间自动给出泛型滤子和 check(N) 中的成员力迫。 -/
-theorem row_pil_value_l (hZF : M.Models ZF) {α B R b D V N τ p K}
-    (h : Row_stage_d M α B R b) (L : Cond_order_d M D V D)
+theoremₛ row_pil_value_l (hZF : M.Models ZF) {α B R b D V N τ p K}
+    (h) (L : Cond_order_d M D V D)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V)
     (hP : Row_pil_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D V N)
     (hK : Row_quot_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B b D N K)
@@ -54,7 +54,7 @@ theorem row_pil_value_l (hZF : M.Models ZF) {α B R b D V N τ p K}
     by balance [row_quot_accept_l, h.order] , hqτN⟩
 
 /-- 两个已证明区间的迭代引理复合；中间商名称与所有投影均自动构造。 -/
-theorem row_pil_comp_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E T D V}
+theoremₛ row_pil_comp_l (hZF) {ω χ H c J d N S α B R b β E T D V}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y J ↔
@@ -62,7 +62,7 @@ theorem row_pil_comp_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E T D 
     (hSub : Ssub_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) c d H J N S)
     (hElem : Selem_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω c d)
     (hβN : M.mem β N) (hαβ : M.MemberSubset α β)
-    (h : Row_stage_d M α B R b) (L : Cond_order_d M E T E)
+    (h) (L : Cond_order_d M E T E)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R E T)
     (k' : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β E T D V)
     (hP : Row_pil_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b E T N)

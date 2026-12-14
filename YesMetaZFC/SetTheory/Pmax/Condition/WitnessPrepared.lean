@@ -25,7 +25,7 @@ private noncomputable def co_witness_check_m {d} (ψ : Co_matrix_m 2) (κ j J A 
       (.conj (co_inj0_m (.bound 2) (lift κ) (.bound 3))
         (co_matrix_lower_m ψ (lift J) (lift A) (Fin.cases (.bound 0) fun _ => .bound 1)))))
 
-private theorem co_witness_check_closed_l {d} (ψ : Co_matrix_m 2) (κ j J A x : Term d)
+private theoremₛ co_witness_check_closed_l {d} (ψ : Co_matrix_m 2) (κ j J A x : Term d)
     (hk : κ.freeSupport = []) (hj : j.freeSupport = []) (hJ : J.freeSupport = [])
     (hA : A.freeSupport = []) (hx : x.freeSupport = []) :
     (co_witness_check_m ψ κ j J A x).FreeClosed := by
@@ -35,13 +35,13 @@ private theorem co_witness_check_closed_l {d} (ψ : Co_matrix_m 2) (κ j J A x :
     Formula.isTransitive_freeClosed _ rfl,⟨rfl,rfl⟩,co_inj0_m_freeClosed _ _ _ rfl (lift κ hk) rfl,
     co_matrix_closed_l ψ _ _ _ (lift J hJ) (lift A hA) (Fin.cases rfl fun _ => rfl)⟩
 
-private theorem co_witness_check_delta_l {d} (ψ : Co_matrix_m 2) (κ j J A x : Term d) :
+private theoremₛ co_witness_check_delta_l .. (ψ κ j J A x) :
     (co_witness_check_m ψ κ j J A x).IsDelta0 :=
   .conj (rd_entry0_delta_l ..) (.conj (Formula.isTransitive_delta0 _)
     (.conj (.mem ..) (.conj (co_inj0_delta_l ..) (co_matrix_delta_l ψ ..))))
 
-private theorem co_witness_check_sat_l (K : M.Models KP) {d} (ψ : Co_matrix_m 2)
-    (η : Env M (d+4)) (κ j J A x : Term d) :
+private theoremₛ co_witness_check_sat_l (K : M.Models KP) .. (ψ)
+    (η : Env M (d+4)) (κ j J A x) :
     Formula.satisfies η (co_witness_check_m ψ κ j J A x) ↔
       Rd_entry_d ((rt_lift_m 4 x).eval η) (η.bound 0) ((rt_lift_m 4 j).eval η) ∧
         M.TransitiveSet (η.bound 2) ∧ M.mem (η.bound 1) (η.bound 2) ∧
@@ -57,16 +57,15 @@ private theorem co_witness_check_sat_l (K : M.Models KP) {d} (ψ : Co_matrix_m 2
 noncomputable def co_witness_m {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d) : Formula 1 d :=
   rt_bexists_m 4 Y (co_witness_check_m ψ κ j J A x)
 
-theorem co_witness_m_freeClosed {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d)
-    (hY : Y.freeSupport = []) (hk : κ.freeSupport = []) (hj : j.freeSupport = [])
-    (hJ : J.freeSupport = []) (hA : A.freeSupport = []) (hx : x.freeSupport = []) :
+theoremₛ co_witness_m_freeClosed .. (ψ) (Y κ j J A x : Term d)
+    (hY : Y.freeSupport = []) (hk hj hJ hA hx) :
     (co_witness_m ψ Y κ j J A x).FreeClosed := by
   balance [rt_bexists_closed_l, co_witness_check_closed_l]
 
-theorem co_witness_delta_l {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d) :
+theoremₛ co_witness_delta_l .. (ψ Y κ j J A x) :
     (co_witness_m ψ Y κ j J A x).IsDelta0 := by balance [rt_bexists_delta_l, co_witness_check_delta_l]
 
-theorem co_witness_sat_l (K : M.Models KP) {d} (ψ : Co_matrix_m 2) (ρ : Env M d) (Y κ j J A x : Term d) :
+theoremₛ co_witness_sat_l (K) .. (ψ) (ρ : Env M d) (Y κ j J A x) :
     Formula.satisfies ρ (co_witness_m ψ Y κ j J A x) ↔
       Co_witness_in_d K ψ (Y.eval ρ) (κ.eval ρ) (j.eval ρ) (J.eval ρ) (A.eval ρ) (x.eval ρ) := by
   refine (rt_bexists_sat_l ρ ..).trans ?_
@@ -91,25 +90,25 @@ theorem co_witness_sat_l (K : M.Models KP) {d} (ψ : Co_matrix_m 2) (ρ : Env M 
 private noncomputable def co_witness_body_m (ψ : Co_matrix_m 2) : Formula 1 6 :=
   co_witness_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
 
-private theorem co_witness_body_closed_l (ψ : Co_matrix_m 2) : (co_witness_body_m ψ).FreeClosed := by
+private theoremₛ co_witness_body_closed_l (ψ) : (co_witness_body_m ψ).FreeClosed := by
   balance [co_witness_m_freeClosed, Eq.refl]
 
 noncomputable def co_witness_hc_m (ψ : Co_matrix_m 2) : Kh_form_m 6 :=
   Kh_form_m.of_formula_l (co_witness_body_m ψ) (co_witness_body_closed_l ψ)
 
-theorem co_witness_hc_truth_l (ψ : Co_matrix_m 2) {A : M.Domain} {S : M.Domain → Prop}
+theoremₛ co_witness_hc_truth_l (ψ) {A} {S}
     (tr : ∀ x, S x → ∀ t, M.mem t x → S t) (v : Fin 6 → M.Domain) (hv : ∀ i, S (v i)) :
     Kh_truth_d A S (co_witness_hc_m ψ) v ↔ Co_witness_in_d kp ψ (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) :=
   (kh_delta0_truth_l Z.1 A tr (co_witness_body_m ψ) (co_witness_body_closed_l ψ) (co_witness_delta_l ψ ..)
     v hv (hv 0)).trans (co_witness_sat_l kp ψ (⟨v,fun _ => v 0⟩ : Env M 6) ..)
 
 /-- 原取值、大小图和矩阵沿同一条初等腿同时运输。 -/
-theorem co_witness_move_l (Z₀ : M.Models ZF) {ω X c R Y d S f κ j J A x k g I' B y : M.Domain}
+theoremₛ co_witness_move_l (Z₀ : M.Models ZF) {ω X c R Y d S f κ j J A x k g I' B y}
     (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) c X R) (dst : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) d Y S) (map : Smap_d (kp_pair_l (ZF.modelsKP Z₀)) ω c d X Y f)
     (kk : Rd_entry_d κ k f) (jj : Rd_entry_d j g f) (ii : Rd_entry_d J I' f)
     (aa : Rd_entry_d A B f) (xx : Rd_entry_d x y f)
-    {ψ : Co_matrix_m 2} (proof : Co_witness_in_d (ZF.modelsKP Z₀) ψ X κ j J A x) :
+    {ψ} (proof : Co_witness_in_d (ZF.modelsKP Z₀) ψ X κ j J A x) :
     Co_witness_in_d (ZF.modelsKP Z₀) ψ Y k g I' B y := by
   obtain_dep ⟨u,v,D,h,hu,hv,hD,hh,wit⟩ := proof
   obtain_dep ⟨u',hu',uu⟩ := map.1.1.2.2 u hu
@@ -130,7 +129,7 @@ theorem co_witness_move_l (Z₀ : M.Models ZF) {ω X c R Y d S f κ j J A x k g 
 private noncomputable def co_witness_matrix_m (ψ : Co_matrix_m 2) : Formula 1 4 :=
   co_matrix_lower_m ψ (.bound 2) (.bound 3) (Fin.cases .newest (fun _ => .bound 1))
 
-private theorem co_witness_matrix_sat_l (ext : Extensional M) (ψ : Co_matrix_m 2) (u y NS A : M.Domain) :
+private theoremₛ co_witness_matrix_sat_l (ext : Extensional M) (ψ) (u y NS A : M.Domain) :
     Formula.satisfies (⟨fun i => [u,y,NS,A].get i,fun _ => A⟩ : Env M 4) (co_witness_matrix_m ψ) ↔
       Co_matrix_truth_d NS A ψ (Fin.cases u (fun _ => y)) := by
   let ρ : Env M 4 := ⟨fun i => [u,y,NS,A].get i,fun _ => A⟩
@@ -140,10 +139,10 @@ private theorem co_witness_matrix_sat_l (ext : Extensional M) (ψ : Co_matrix_m 
 
 /-- 从已经实现句子的背景，用同一组实际树和测度准备出严格加强。
     见证、其遗传大小和原历史的指定取值在准备后的同一个条件中成立。 -/
-theorem co_witness_prepared_l {ω Ω μ Λ A z p x : M.Domain} (budget : Co_family_budget_d CM ω Ω Λ A)
-    (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
+theoremₛ co_witness_prepared_l {ω Ω μ Λ A z p x} (budget : Co_family_budget_d CM ω Ω Λ A)
+    (hw) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
     (hμ : M.IsHartogsNumber I μ Ω) (zero : ∀ y, ¬ M.mem y z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D) (ψ : Co_matrix_m 2)
+    (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D) (ψ)
     (witness : ∀ NS, Ns_ideal_d Ω NS → ∀ u, Hmem_d I μ u →
       ∃ y, Hmem_d I μ y ∧ Co_matrix_truth_d NS A ψ (Fin.cases u (fun _ => y))) :
     ∃ (p₁ s b : M.Domain) (v : Fin 29 → M.Domain) (q : Co_prepared_q_d CM ω Ω A z P.D p s b v),
@@ -213,8 +212,8 @@ theorem co_witness_prepared_l {ω Ω μ Λ A z p x : M.Domain} (budget : Co_fami
   exact_pack ⟨p₁,s,b.val,v,q,code,hz,hk,hJ,hc,ha,small,strength,proof⟩
 
 /-- 原生小模型本身含有见证的最小传递闭包、内部大小证书和指定矩阵的真值。 -/
-theorem Co_prepared_q_d.witness_l {ω Ω A z X p s b x : M.Domain} {v : Fin 29 → M.Domain}
-    (q : Co_prepared_q_d CM ω Ω A z X p s b v) {ψ : Co_matrix_m 2}
+theoremₛ Co_prepared_q_d.witness_l {ω Ω A z X p s b x} {v}
+    (q : Co_prepared_q_d CM ω Ω A z X p s b v) {ψ}
     (h : Co_witness_in_d kp ψ q.D q.k.val (v 23) q.J.val q.A₀ x) :
     let N := smdl_structure_l I (R := q.R) q.src.1.2.1
     ∃ (u y : N.Domain), Rd_entry_d x u.val (v 23) ∧

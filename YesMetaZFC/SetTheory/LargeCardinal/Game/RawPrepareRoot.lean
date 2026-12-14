@@ -16,8 +16,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全模型真值只需目标切片满像和根方块；源参数由完整根嵌入生成。 -/
-theorem Tg_root_slice_d.model_back_l
-    {Ω b B R₀ c X R d Y S j k D₀ γ₀ C₀ C γ V s g : M.Domain}
+theoremₛ Tg_root_slice_d.model_back_l
+    {Ω b B R₀ c X R d Y S j k D₀ γ₀ C₀ C γ V s g}
     (target : Tg_root_slice_d I B R₀ γ₀ D₀ C₀ Y S C k γ V s)
     (square : Tg_root_square_d D₀ j k g)
     (hΩ : M.IsOmega Ω) (mb : Smdl_d I b B R₀) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
@@ -42,13 +42,11 @@ theorem Tg_root_slice_d.model_back_l
     (smap_source_l I hZF hΩ mb mx left φ closed α ρ (fun i => (hv i).2)).mp root⟩
 
 /-- 同一根方块把目标低参数的整句真值送回原反射层，保留全部共同图坐标。 -/
-theorem Tg_root_slice_d.back_l
-    {Ω b B R₀ c X R d Y S j k D₀ γ₀ C₀ C C' γ V s γ' V' s' g : M.Domain}
+theoremₛ Tg_root_slice_d.back_l
+    {Ω b B R₀ c X R d Y S j k D₀ γ₀ C₀ C C' γ V s γ' V' s' g}
     (source : Tg_root_slice_d I B R₀ γ₀ D₀ C₀ X R C j γ V s)
     (target : Tg_root_slice_d I B R₀ γ₀ D₀ C₀ Y S C' k γ' V' s')
-    (square : Tg_root_square_d D₀ j k g)
-    (hΩ : M.IsOmega Ω) (mb : Smdl_d I b B R₀) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (left : Smap_d I Ω b c B X j) (right : Smap_d I Ω b d B Y k)
+    (square hΩ mb mx my left right)
     (ct : (smdl_structure_l I (R := R) mx.2.1).TransitiveSet
       ⟨C,left.1.1.output_mem_of_pairMember source.context⟩)
     (dt : (smdl_structure_l I (R := S) my.2.1).TransitiveSet
@@ -57,7 +55,7 @@ theorem Tg_root_slice_d.back_l
       (smdl_structure_l I (R := R) mx.2.1).mem x ⟨C,left.1.1.output_mem_of_pairMember source.context⟩})
     (nd : Nonempty {x : (smdl_structure_l I (R := S) my.2.1).Domain //
       (smdl_structure_l I (R := S) my.2.1).mem x ⟨C',right.1.1.output_mem_of_pairMember target.context⟩})
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+    {n} (φ closed)
     (θ : Env (rt_model_l (M := smdl_structure_l I (R := S) my.2.1)
       ⟨C',right.1.1.output_mem_of_pairMember target.context⟩ nd) n)
     (low : ∀ i, Rd_entry_d (θ.bound i).val.val V' S) (valid : Formula.satisfies θ φ) :
@@ -83,19 +81,9 @@ theorem Tg_root_slice_d.back_l
     by balance [Iff.mpr _ valid, smap_slice_peer_l, source.context, target.context]⟩
 
 /-- 实际表中的三个查询经根方块回到原回答核验，再沿同一完整池图返回。 -/
-theorem Tg_root_slice_d.reply_members_l
-    {Ω b B R₀ c X R d Y S j k D₀ γ₀ C₀ C C' γ V s γ' V' s' g Γ Dp t : M.Domain}
-    (source : Tg_root_slice_d I B R₀ γ₀ D₀ C₀ X R C j γ V s)
-    (target : Tg_root_slice_d I B R₀ γ₀ D₀ C₀ Y S C' k γ' V' s')
-    (square : Tg_root_square_d D₀ j k g)
-    (hΩ : M.IsOmega Ω) (mb : Smdl_d I b B R₀) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (left : Smap_d I Ω b c B X j) (right : Smap_d I Ω b d B Y k)
-    (ct : (smdl_structure_l I (R := R) mx.2.1).TransitiveSet
-      ⟨C,left.1.1.output_mem_of_pairMember source.context⟩)
-    (nc : Nonempty {x : (smdl_structure_l I (R := R) mx.2.1).Domain //
-      (smdl_structure_l I (R := R) mx.2.1).mem x ⟨C,left.1.1.output_mem_of_pairMember source.context⟩})
-    (nd : Nonempty {x : (smdl_structure_l I (R := S) my.2.1).Domain //
-      (smdl_structure_l I (R := S) my.2.1).mem x ⟨C',right.1.1.output_mem_of_pairMember target.context⟩})
+theoremₛ Tg_root_slice_d.reply_members_l
+    {Ω b B R₀ c X R d Y S j k D₀ γ₀ C₀ C C' γ V s γ' V' s' g Γ Dp t}
+    (source target square hΩ mb mx my left right ct nc nd)
     (hY : (smdl_structure_l I (R := S) my.2.1).Models KP)
     (w u : (smdl_structure_l I (R := S) my.2.1).Domain)
     (omega : (smdl_structure_l I (R := S) my.2.1).IsOmega w)
@@ -132,15 +120,8 @@ theorem Tg_root_slice_d.reply_members_l
     nc nd tg_reply_base0_m tg_reply_base0_closed_l θ all valid
   have same (i : Fin 4) : ψ.bound (i.castAdd 3) = ρ.bound ([16,17,23,24].get i) :=
     Subtype.ext (Subtype.ext (pool.2 _ _ _ ((restrict.2 _ _).mp (images (i.castAdd 3))).2 (points i)))
-  have compare := kernel.reply_queries_l ρ round
-  simp only [tg_reply_compare0_m] at compare
-  have members := compare (ψ.bound 4) (ψ.bound 5) (ψ.bound 6) (by
-    unfold tg_reply_base_m
-    apply (Formula.satisfies_bind ..).mpr
-    apply (Formula.closed_env_l tg_reply_base0_m tg_reply_base0_closed_l (ρ := ψ) (η := _) ?_).mp truth
-    funext i
-    exact Fin.cases (same 0) (Fin.cases (same 1) (Fin.cases (same 2) (Fin.cases (same 3)
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun a => Fin.elim0 a))))))) i)
+  have members := tg_reply_compare_l (kernel.reply_queries_l ρ round) truth
+    (same 0) (same 1) (same 2) (same 3)
   have carry i (hi : (smdl_structure_l I (R := R) mx.2.1).mem (ψ.bound i).val (ρ.bound 11).val) :
       Yn.mem (θ.bound i).val u :=
     (pred _ _ type _).mpr ⟨_,hi,((restrict.2 _ _).mp (images i)).2⟩
@@ -160,16 +141,16 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 任意 Kuratowski 解释的编码关系由其实现合同与背景外延性确定。 -/
-private theorem tg_prepare_codes_l (hE : Extensional M) : I.Codes = KPair_d M := by
+private theoremₛ tg_prepare_codes_l (hE : Extensional M) : I.Codes = KPair_d M := by
   funext p x y
   let ρ : Env M 3 := ⟨fun i => [p,x,y].get i,fun _ => p⟩
   exact propext ((I.realizes ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     (kpair_sat_l M hE ρ (.bound 0) (.bound 1) (.bound 2)))
 
 /-- 同一原根方块及完整端点把源 γ、Vγ 的实际共同图像识别为当前保存对象。 -/
-theorem Tg_root_slice_d.common_objects_l
-    {X₀ R₀ γ₀ D₀ C₀ X R C p γ Vg s Y S C' q γ' Vg' s' L l U V Γ g d : M.Domain}
-    (hE : Extensional M) (source : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ Vg s)
+theoremₛ Tg_root_slice_d.common_objects_l
+    {X₀ R₀ γ₀ D₀ C₀ X R C p γ Vg s Y S C' q γ' Vg' s' L l U V Γ g d}
+    (hE) (source : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ Vg s)
     (target : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ Y S C' q γ' Vg' s')
     (common : Ic_common_d I X R Y S L l U V Γ g)
     (square : Tg_root_square_d D₀ p q g)
@@ -219,10 +200,10 @@ theorem Tg_root_slice_d.common_objects_l
   exact ⟨height ▸ ga,layer ▸ vB⟩
 
 /-- 真实逆图反转根交换方块；只使用同一共同图的单射性。 -/
-theorem Tg_root_slice_d.inverse_square_l
-    {X₀ R₀ γ₀ D₀ C₀ X R C p γ V s q Y Γ g k : M.Domain}
-    (hE : Extensional M) (source : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ V s)
-    (square : Tg_root_square_d D₀ p q g) (inj : M.IsSetInjectionFromTo I g Γ Y)
+theoremₛ Tg_root_slice_d.inverse_square_l
+    {X₀ R₀ γ₀ D₀ C₀ X R C p γ V s q Y Γ g k}
+    (hE) (source : Tg_root_slice_d I X₀ R₀ γ₀ D₀ C₀ X R C p γ V s)
+    (square) (inj : M.IsSetInjectionFromTo I g Γ Y)
     (inverse : ∀ x y, Rd_entry_d x y k ↔ Rd_entry_d y x g) : Tg_root_square_d D₀ q p k := by
   have eq := tg_prepare_codes_l I hE
   rcases I with ⟨codes,realizes,total,unique,injective⟩

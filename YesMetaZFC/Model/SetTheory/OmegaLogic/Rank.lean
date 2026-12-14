@@ -18,7 +18,7 @@ set_predicate Ol_sentence_d / ol_sentence_m[𝒞] (ω α a) in M using I :=
   ⟪∃ T, (∀ x, x ∈ T ↔ Formula.satisfies_extensionalEq_iff_eq(x, a)) ∧ Ol_rank_d(ω, α, T)⟫
 
 /-- 累积层和诱导隶属结构唯一，故可直接在已构造的秩层上读取。 -/
-theorem ol_rank_l (hZF : M.Models ZF) {ω α X c R T : M.Domain}
+theoremₛ ol_rank_l (hZF : M.Models ZF) {ω α X c R T}
     (hV : V_d I α X) (hX : Smem_d I c X R) :
     Ol_rank_d I ω α T ↔ Smodels_d I ω c T := by
   constructor
@@ -28,8 +28,8 @@ theorem ol_rank_l (hZF : M.Models ZF) {ω α X c R T : M.Domain}
     exact (smem_unique_l I hZF.1 hd hX).1 ▸ hT
   · exact fun hT => ⟨X, c, R, hV, hX, hT⟩
 
-theorem ol_rank_codes_l (hZF : M.Models ZF) {ω α X c R E T : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d I α X) (hX : Smem_d I c X R)
+theoremₛ ol_rank_codes_l (hZF) {ω α X c R E T}
+    (hω : M.IsOmega ω) (hV hX)
     (hE : M.IsFunctionSpace I E ω X) :
     Ol_rank_d I ω α T ↔ ∀ a, M.mem a T →
       (∃ n F k, Sformula_d I ω a n F k) ∧ ∀ f, M.mem f E → Satisfies_d I ω c a f := by
@@ -45,16 +45,15 @@ theorem ol_rank_codes_l (hZF : M.Models ZF) {ω α X c R E T : M.Domain}
     exact_pack ⟨X, R, E, C, hX.1, hE, hC, fun a ha => (hC a).mpr (hT a ha).1,
       fun a ha => (hT a ha).2⟩
 
-theorem ol_sentence_codes_l (hZF : M.Models ZF) {ω α X c R E a : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d I α X) (hX : Smem_d I c X R)
-    (hE : M.IsFunctionSpace I E ω X) :
+theoremₛ ol_sentence_codes_l (hZF) {ω α X c R E a}
+    (hω hV hX hE) :
     Ol_sentence_d I ω α a ↔ (∃ n F k, Sformula_d I ω a n F k) ∧
       ∀ f, M.mem f E → Satisfies_d I ω c a f := by
   constructor
   · rintro ⟨T, hT, h⟩
     exact (ol_rank_codes_l I hZF hω hV hX hE).mp h a ((hT a).mpr rfl)
   · intro h
-    obtain ⟨T, hT⟩ := KP.exists_singleton (ZF.modelsKP hZF) a
+    obtainₛ T, hT := ⟪{a}⟫
     exact ⟨T, hT, (ol_rank_codes_l I hZF hω hV hX hE).mpr (fun x hx => (hT x).mp hx ▸ h)⟩
 
 end YesMetaZFC.SetTheory.OmegaLogic

@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal Ideal Model.Forcing.Internal
 universe u v
 
-theorem Dj_mouse1_d.ordinal_size_l {M : Structure.{u}} (Z : M.Models ZF) {ω D X U : M.Domain}
+theoremₛ Dj_mouse1_d.ordinal_size_l {M : Structure.{u}} (Z : M.Models ZF) {ω D X U : M.Domain}
     (m : Dj_mouse1_d (ZF.modelsKP Z) ω D X U) :
     ∃ μ, M.IsOrdinal μ ∧ M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) X μ := by
   let K := ZF.models_kpi_l Z
@@ -23,7 +23,7 @@ theorem Dj_mouse1_d.ordinal_size_l {M : Structure.{u}} (Z : M.Models ZF) {ω D X
   obtain ⟨f, hf⟩ := type.equinumerous Z I order
   exact ⟨μ, type.isOrdinal Z I order, f, hf.1⟩
 
-private theorem dj_shared_level_l {M : Structure.{u}} {N : Structure.{v}} (K : N.Models KPi)
+private theoremₛ dj_shared_level_l {M : Structure.{u}} {N : Structure.{v}} (K : N.Models KPi)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {F β Y U : M.Domain} {P : N.Domain} (ob : N.IsOrdinal (e β))
@@ -41,7 +41,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "l" => ZF.modelsKP W
 include inner W Z
 
-private theorem dj_key_agrees_l {o κ F d x u : N.Domain} {P a ρ p : M.Domain}
+private theoremₛ dj_key_agrees_l {o κ F d x u} {P a ρ p}
     (ho : N.IsOmega o) (hw : M.IsOmega (e o))
     (stage : Dj_compare_stage_d k (e o) (e κ) P) (stage₀ : Dj_compare_stage_d l o κ F)
     (m : Dj_mouse1_d l o d x u) (h : Dj_key_d k (e o) (e κ) P (e d) (e x) (e u) a ρ p) :
@@ -80,8 +80,8 @@ private theorem dj_key_agrees_l {o κ F d x u : N.Domain} {P a ρ p : M.Domain}
   exact ⟨b, σ, q, h₀, eb, eσ, eq⟩
 
 /-- 同一对鼠模型的比较在包含它们的传递内模型中绝对。 -/
-theorem dj_lt_l (C : M.Models ZFC) {o s t : N.Domain}
-    (ho : N.IsOmega o) (hw : M.IsOmega (e o))
+theoremₛ dj_lt_l (C : M.Models ZFC) {o s t}
+    (ho hw)
     (hs : Dj_mouse_code_d l o s) (ht : Dj_mouse_code_d l o t) :
     Dj_mouse_lt_d l o s t ↔ Dj_mouse_lt_d k (e o) (e s) (e t) := by
   have ei := inner.inj
@@ -91,7 +91,7 @@ theorem dj_lt_l (C : M.Models ZFC) {o s t : N.Domain}
   obtain_dep ⟨d', x', u', tx, n⟩ := ht
   obtain_dep ⟨μ, oμ, size⟩ := m.ordinal_size_l W
   obtain_dep ⟨ν, oν, size'⟩ := n.ordinal_size_l W
-  obtain_dep ⟨A, hA⟩ := KP.exists_pair k (e s) (e t)
+  obtainₛ A, hA := ⟪{e s, e t}⟫
   have fam a (ha : M.mem a A) : Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l C)) (e o) a :=
     ((hA a).mp ha).elim
       (fun eq => eq.symm ▸ (inner.dj_mouse_l W Z ho hw).mp ⟨d, x, u, sx, m⟩)

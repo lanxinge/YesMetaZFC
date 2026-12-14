@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Recursion
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Construction
 import YesMetaZFC.Model.Forcing.TwoStep.Order
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Construction
 /-! # 原模型内两步名称转换的实际存在性
@@ -20,80 +20,63 @@ private set_predicate Curry_wit_d / curry_wit_m (B H v w) in M :=
     nkpair_sat_l(B, u, s, k) ∧ kpair_sat_l(w, k, p)⟫
 
 
-private theorem curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
+private theoremₛ curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
     (hd : ∀ a c, Entry_d M a c x → ∃ u, Entry_d M a u H)
     (hf : ∀ a u v, Entry_d M a u H → Entry_d M a v H → u = v) :
     ∃ t, ∀ v, M.mem v t ↔ ∃ a c u p s k, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧
       Entry_d M a u H ∧ Nkpair_d M B u s k ∧ KPair_d M v k p := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 1 := ⟨fun _ => C, fun _ => C⟩
-  let φ : UnarySchema 1 := {
-    code := closedₛ .existsE (.existsE (.existsE (.existsE
-      (.conj (kpair_m (.bound 4) (.bound 3) (.bound 2))
-        (.conj (.mem (.bound 2) (.bound 5)) (kpair_m (.bound 2) (.bound 1) .newest)))))) }
-  have hφ v : φ.denote ρ v ↔ ∃ a c p s, KPair_d M v a c ∧ M.mem c C ∧ KPair_d M c p s := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, kpair_sat_l M hZF.1]
-    rfl
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ x
-  let η : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push H
-  let ψ : BinarySchema 2 := { code := closedₛ curry_wit_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hψ v w : ψ.denote η v w ↔ Curry_wit_d M B H v w := readₛ curry_wit_sat_l M hZF.1 ((η.push v).push w) _ _ _ _
-  obtain ⟨t, ht⟩ := ZF.exists_functionalImageOn hZF ψ η D (fun v hv => by
+  obtainₛ D, hD := ⟪v ∈ x | ∃ a c p s, KPair_d(v, a, c) ∧ c ∈ C ∧ KPair_d(c, p, s)⟫
+  obtainₛ t, ht := ⟪v ∈ D ↦ w | Curry_wit_d(B, H, v, w)⟫
+  case total =>
+    intro v hv
     obtain_dep ⟨hvx, hvc⟩ := (hD v).mp hv
-    obtain_dep ⟨a, c, p, s, hac, _, hcp⟩ := (hφ v).mp hvc
+    obtain_dep ⟨a, c, p, s, hac, _, hcp⟩ := hvc
     obtain_dep ⟨u, hau⟩ := hd a c ⟨v, hac, hvx⟩
     obtain_dep ⟨k, hk⟩ := nkpair_l M hZF B u s
     obtain_dep ⟨w, hw⟩ := I.total k p
-    exact ⟨w, (hψ v w).mpr ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hw⟩⟩) (by
-      intro v _ w w' hw hw'
-      obtain_dep ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hw⟩ := (hψ v w).mp hw
-      obtain_dep ⟨a', c', u', p', s', k', hac', hcp', hau', hk', hw'⟩ := (hψ v w').mp hw'
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hac hac'
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hcp'
-      have he := hf _ _ _ hau hau'
-      subst u'
-      have he := nkpair_unique_l M hZF.1 hk hk'
-      subst k'
-      balance [kpair_unique_l, hZF.1])
+    exact ⟨w, ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hw⟩⟩
+  case unique =>
+    intro v _ w w' hw hw'
+    obtain_dep ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hw⟩ := hw
+    obtain_dep ⟨a', c', u', p', s', k', hac', hcp', hau', hk', hw'⟩ := hw'
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hac hac'
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hcp'
+    have he := hf _ _ _ hau hau'
+    subst u'
+    have he := nkpair_unique_l M hZF.1 hk hk'
+    subst k'
+    balance [kpair_unique_l, hZF.1]
   refine ⟨t, fun v => (ht v).trans ?_⟩
   constructor
   · rintro ⟨w, hwD, hv⟩
     obtain_dep ⟨hwx, hwc⟩ := (hD w).mp hwD
-    obtain_dep ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hv⟩ := (hψ w v).mp hv
-    obtain_dep ⟨a', c', _, _, hac', hc', _⟩ := (hφ w).mp hwc
+    obtain_dep ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hv⟩ := hv
+    obtain_dep ⟨a', c', _, _, hac', hc', _⟩ := hwc
     have hc : M.mem c C := (kpair_injective_l M hac hac').2.symm ▸ hc'
     exact_pack ⟨a, c, u, p, s, k, ⟨w, hac, hwx⟩, hc, hcp, hau, hk, hv⟩
   · rintro ⟨a, c, u, p, s, k, ⟨w, hac, hwx⟩, hc, hcp, hau, hk, hv⟩
-    exact ⟨w, (hD w).mpr ⟨hwx, (hφ w).mpr ⟨a, c, p, s, hac, hc, hcp⟩⟩,
-      (hψ w v).mpr ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hv⟩⟩
+    exact ⟨w, (hD w).mpr ⟨hwx, ⟨a, c, p, s, hac, hc, hcp⟩⟩,
+      ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hv⟩⟩
 
-private theorem curry_collect_l (hZF : M.Models ZF) (B C x : M.Domain)
+private theoremₛ curry_collect_l (hZF B C x)
     (h : ∀ a c, Entry_d M a c x → ∃ t, Curry_d M B C a t) :
     ∃ D, (∀ H, M.mem H D → Curry_graph_d M B C H) ∧
       ∀ a c, Entry_d M a c x → ∃ H t, M.mem H D ∧ Entry_d M a t H := by
   obtain_dep ⟨A, hA⟩ := entry_domain_l M hZF x
-  let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
-  let φ : BinarySchema 2 := {
-    code := closedₛ .conj (curry_graph_m (.bound 3) (.bound 2) .newest) (.existsE (entry_m (.bound 2) .newest (.bound 1))) }
-  have hφ a H : φ.denote ρ a H ↔ Curry_graph_d M B C H ∧ ∃ t, Entry_d M a t H := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-      curry_graph_sat_l M hZF.1, entry_sat_l M hZF.1]
-    rfl
-  obtain ⟨D₀, hd⟩ := ZF.collection_exists_d hZF φ ρ A (fun a ha => by
+  obtainₛ D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Curry_graph_d(B, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
+  case total =>
+    intro a ha
     obtain_dep ⟨c, hac⟩ := (hA a).mp ha
     obtain_dep ⟨t, H, hH, ht⟩ := h a c hac
-    exact ⟨H, (hφ a H).mpr ⟨hH, t, ht⟩⟩)
-  let ψ : UnarySchema 2 := { code := closedₛ curry_graph_m (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hD'⟩ := ZF.separation_exists_d hZF ψ ρ D₀
-  have hD H : M.mem H D ↔ M.mem H D₀ ∧ Curry_graph_d M B C H :=
-    (hD' H).trans (and_congr_right fun _ => readₛ curry_graph_sat_l M hZF.1 (ρ.push H) _ _ _)
+    exact ⟨H, ⟨hH, t, ht⟩⟩
+  obtainₛ D, hD := ⟪H ∈ D₀ | Curry_graph_d(B, C, H)⟫
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a c hac => ?_⟩
   obtain_dep ⟨H, hH, hφH⟩ := hd a ((hA a).mpr ⟨c, hac⟩)
-  obtain_dep ⟨hH', t, ht⟩ := (hφ a H).mp hφH
+  obtain_dep ⟨hH', t, ht⟩ := hφH
   exact ⟨H, t, (hD H).mpr ⟨hH, hH'⟩, ht⟩
 
-theorem curry_exists_l (hZF : M.Models ZF) (B C x : M.Domain) : ∃ t, Curry_d M B C x t := by
+theoremₛ curry_exists_l (hZF B C x) : ∃ t, Curry_d M B C x t := by
   let hI : Mem_ind_d M := check_ind_l M hZF
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
   let φ : UnarySchema 2 := { code := closedₛ .existsE (curry_m (.bound 3) (.bound 2) (.bound 1) .newest) }
@@ -105,7 +88,7 @@ theorem curry_exists_l (hZF : M.Models ZF) (B C x : M.Domain) : ∃ t, Curry_d M
   intro x ih
   apply (hφ x).mpr
   obtain_dep ⟨D, hD, hd⟩ := curry_collect_l M hZF B C x (fun a c hac => (hφ a).mp (ih a c hac))
-  obtain_dep ⟨H, hH⟩ := KP.exists_union (ZF.modelsKP hZF) D
+  obtainₛ H, hH := ⟪⋃D⟫
   have hg := curry_union_l M hZF.1 hI hD hH
   have ht a c (hac : Entry_d M a c x) : ∃ u, Entry_d M a u H := by
     obtain_dep ⟨J, u, hJ, hau⟩ := hd a c hac
@@ -115,7 +98,7 @@ theorem curry_exists_l (hZF : M.Models ZF) (B C x : M.Domain) : ∃ t, Curry_d M
   exact ⟨t, curry_adjoin_l M hZF.1 hI (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hg ⟨ht, hImage⟩⟩
 
-theorem curry_name_l (hZF : M.Models ZF) {B C : M.Domain}
+theoremₛ curry_name_l (hZF) {B C}
     (hC : ∀ c p s, M.mem c C → KPair_d M c p s → M.mem p B ∧ Name_d M B s)
     {x t} (h : Curry_d M B C x t) : Name_d M B t := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
@@ -135,8 +118,8 @@ theorem curry_name_l (hZF : M.Models ZF) {B C : M.Domain}
   exact (hφ x).mp (hall x) t h
 
 /-- 实际二步条件规格自动提供转换后的第一阶段名称及唯一性。 -/
-theorem two_step_curry_l (hZF : M.Models ZF) {B R z b A T W C S}
-    (h : Two_step_d M B R z b A T W C S) (x : M.Domain) :
+theoremₛ two_step_curry_l (hZF) {B R z b A T W C S}
+    (h : Two_step_d M B R z b A T W C S) (x) :
     ∃ t, Curry_d M B C x t ∧ Name_d M B t ∧ ∀ s, Curry_d M B C x s → s = t := by
   obtain_dep ⟨t, ht⟩ := curry_exists_l M hZF B C x
   refine ⟨t, ht, curry_name_l M hZF ?_ ht,
@@ -164,7 +147,7 @@ local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 /-- 第一阶段解释精确展开转换名称的成员，包括被接受的第一坐标及第二坐标解释。 -/
-theorem curry_val_mem_l (h : Two_step_d M B R z b A T W C S)
+theoremₛ curry_val_mem_l (h : Two_step_d M B R z b A T W C S)
     {x t} (ht : Curry_d M B C x t) {v r : (E).Domain} (hv : Qval_d M B R z U t v) :
     r ∈ v ↔ ∃ a c y p s u q, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧ U p ∧
       Curry_d M B C a y ∧ Qval_d M B R z U y u ∧ Qval_d M B R z U s q ∧ KPair_d E r u q := by
@@ -188,8 +171,8 @@ theorem curry_val_mem_l (h : Two_step_d M B R z b A T W C S)
       (curry_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht k p).mpr
         ⟨a, c, y, s, hac, hc, hcp, hay, hk⟩, hp, he ▸ hkr⟩
 
-theorem curry_val_entry_l (h : Two_step_d M B R z b A T W C S)
-    {x t} (ht : Curry_d M B C x t) {v u q : (E).Domain} (hv : Qval_d M B R z U t v) :
+theoremₛ curry_val_entry_l (h)
+    .. (ht) {v u q} (hv) :
     Entry_d E u q v ↔ ∃ a c y p s, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧ U p ∧
       Curry_d M B C a y ∧ Qval_d M B R z U y u ∧ Qval_d M B R z U s q := by
   constructor
@@ -203,24 +186,17 @@ theorem curry_val_entry_l (h : Two_step_d M B R z b A T W C S)
     exact ⟨r, hr, (curry_val_mem_l O hZF hU h ht hv).mpr ⟨a, c, y, p, s, u, q, hac, hc, hcp, hp, hay, hyu, hsq, hr⟩⟩
 
 /-- 任意二步名称转换后，在第一泛型扩张内实际成为第二阶段名称。 -/
-theorem curry_second_name_l (h : Two_step_d M B R z b A T W C S)
-    {x t} (hx : Name_d M C x) (ht : Curry_d M B C x t) {Q v : (E).Domain}
-    (hA : Qval_d M B R z U A Q) (hv : Qval_d M B R z U t v) : Name_d E Q v := by
+theoremₛ curry_second_name_l (h)
+    {x t} (hx : Name_d M C x) (ht) {Q v : (E).Domain}
+    (hA : Qval_d M B R z U A Q) (hv) : Name_d E Q v := by
   have coeff c p s (hc : M.mem c C) (hcp : KPair_d M c p s) : M.mem p B ∧ Name_d M B s := by
     obtain_dep ⟨hs, hp, _⟩ := (two_step_mem_l h hcp).mp hc
     exact ⟨hp.1, W, hs, h.closed⟩
   have name {y u} (hu : Curry_d M B C y u) : Name_d M B u := curry_name_l M hZF coeff hu
   obtain_dep ⟨W₀, hxW, hW⟩ := hx
-  let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
-  let φ : BinarySchema 2 := { code := closedₛ curry_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ y u : φ.denote ρ y u ↔ Curry_d M B C y u := readₛ curry_sat_l M hZF.1 ((ρ.push y).push u) _ _ _ _
-  obtain ⟨D, hD'⟩ := ZF.exists_functionalImageOn hZF φ ρ W₀ (fun y _ => by
-    obtain_dep ⟨u, hu⟩ := curry_exists_l M hZF B C y
-    exact ⟨u, (hφ y u).mpr hu⟩)
-    (fun y _ u a hu ha => curry_unique_l M hZF.1 (check_ind_l M hZF) B C y u a ((hφ y u).mp hu) ((hφ y a).mp ha))
-  have hD u : M.mem u D ↔ ∃ y, M.mem y W₀ ∧ Curry_d M B C y u := by
-    rw [hD' u]
-    exact exists_congr fun y => and_congr_right fun _ => hφ y u
+  obtainₛ D, hD := ⟪y ∈ W₀ ↦ u | curry_sat_l(B, C, y, u)⟫
+  case total => exact fun y _ => curry_exists_l M hZF B C y
+  case unique => exact fun y _ u a hu ha => curry_unique_l M hZF.1 (check_ind_l M hZF) B C y u a hu ha
   let δ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
   let ψ : BinarySchema 0 := { code := .truth }
   have hψ u p : ψ.denote δ u p := True.intro
@@ -245,7 +221,7 @@ theorem curry_second_name_l (h : Two_step_d M B R z b A T W C S)
 
 omit hU in
 /-- 一次取得唯一转换名称及其对全部首阶段泛型的第二阶段名称证书。 -/
-theorem two_step_name_l (h : Two_step_d M B R z b A T W C S) {x} (hx : Name_d M C x) :
+theoremₛ two_step_name_l (h) .. (hx) :
     ∃ t, Curry_d M B C x t ∧ Name_d M B t ∧ (∀ s, Curry_d M B C x s → s = t) ∧
       ∀ V, Generic_d M B R z V → ∀ Q v : (extension_l M hZF B R z V).Domain,
         Qval_d M B R z V A Q → Qval_d M B R z V t v → Name_d (extension_l M hZF B R z V) Q v := by

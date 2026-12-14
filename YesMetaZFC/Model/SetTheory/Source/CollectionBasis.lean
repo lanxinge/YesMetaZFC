@@ -5,7 +5,7 @@ import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 源内单射图的限制证书
 
@@ -30,23 +30,23 @@ set_predicate Sc_index_formula_d / sc_index_m (μ A f) in M using hKP, hKP.1 sat
     (∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ μ, rd_entry0_sat_l(x, z, f) → rd_entry0_sat_l(y, z, f) →
     Formula.satisfies_extensionalEq_iff_eq(x, y))⟫
 
-theorem sc_index_delta_l {n} (μ A f : Term n) : (sc_index_m μ A f).IsDelta0 :=
+theoremₛ sc_index_delta_l {n} (μ A f : Term n) : (sc_index_m μ A f).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (sc_total0_delta_l ..)
     (.conj (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..))))))
       (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..))))))))
 
-theorem sc_index_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (μ A f : Term n) :
+theoremₛ sc_index_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (μ A f) :
     Formula.satisfies ρ (sc_index_m μ A f) ↔ Sc_index_d (μ.eval ρ) (A.eval ρ) (f.eval ρ) := by
   simp only [sc_index_m, Formula.satisfies_conj_iff, KP.ord0_sat_l hKP, sc_total0_sat_l hKP.1,
     Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hKP.1,
     Formula.satisfies_extensionalEq_iff_eq hKP.1, Definitional.Term.eval_weaken]
   exact ⟨fun ⟨ho, ht, hf, hi⟩ => ⟨ho, ht, hf, hi⟩, fun h => ⟨h.ordinal, h.total, h.functional, h.injective⟩⟩
 
-theorem Sc_index_d.of_injection_l (hKP : M.Models KP) {μ A f : M.Domain} (hμ : M.IsOrdinal μ)
+theoremₛ Sc_index_d.of_injection_l (hKP) {μ A f} (hμ : M.IsOrdinal μ)
     (hf : M.IsSetInjectionFromTo (kp_pair_l hKP) f A μ) : Sc_index_d μ A f :=
   ⟨hμ, hf.1.2.2, fun a _ b _ c _ => hf.1.1.2 a b c, fun a _ b _ c _ => hf.2 a b c⟩
 
-theorem Sc_index_d.bound_l (hKP : M.Models KP) {μ A f : M.Domain} (h : Sc_index_d μ A f) :
+theoremₛ Sc_index_d.bound_l (hKP) {μ A f} (h : Sc_index_d μ A f) :
     M.CardinalLessOrEqual (kp_pair_l hKP) A μ := by
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ .conj (.mem .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))
@@ -63,7 +63,7 @@ theorem Sc_index_d.bound_l (hKP : M.Models KP) {μ A f : M.Domain} (h : Sc_index
   exact ⟨g, fn0_function_l hKP hg, fun a b c ha hb => h.injective a (hg.bound_l ha).1 b (hg.bound_l hb).1
     c (hg.bound_l ha).2 ((sat a c).mp ((spec a c).mp ha).2).2 ((sat b c).mp ((spec b c).mp hb).2).2⟩
 
-theorem Sc_index_d.mono_l {μ A B f : M.Domain} (h : Sc_index_d μ A f)
+theoremₛ Sc_index_d.mono_l {μ A B f} (h)
     (sub : M.MemberSubset B A) : Sc_index_d μ B f :=
   ⟨h.ordinal, fun b hb => h.total b (sub b hb), fun b hb => h.functional b (sub b hb),
     fun b hb c hc => h.injective b (sub b hb) c (sub c hc)⟩
@@ -74,12 +74,12 @@ variable (hKP : M.Models KP) in
 set_predicate Sc_small_check_d / sc_small_m (A) in M using hKP satisfies sc_small_read_l :=
   ⟪∃ μ f, sc_index_sat_l(μ, A, f)⟫
 
-theorem Sc_small_d.mono_l {X A B : M.Domain} (h : Sc_small_d X A) (hBA : M.MemberSubset B A) : Sc_small_d X B := by
+theoremₛ Sc_small_d.mono_l {X A B} (h : Sc_small_d X A) (hBA : M.MemberSubset B A) : Sc_small_d X B := by
   obtain_dep ⟨μ, f, hμ, hf, idx⟩ := h
   exact ⟨μ, f, hμ, hf, idx.mono_l hBA⟩
 
-theorem sc_small_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
-    (hx : Nonempty {x // M.mem x X}) {n} (ρ : Env (rt_model_l X hx) n) (A : Term n) :
+theoremₛ sc_small_sat_l (hKP) {X} (hX : M.TransitiveSet X)
+    (hx : Nonempty {x // M.mem x X}) {n} (ρ : Env (rt_model_l X hx) n) (A) :
     Formula.satisfies ρ (sc_small_m A) ↔ Sc_small_d X (A.eval ρ).val := by
   have matrix (η : Env (rt_model_l X hx) (n+2)) :
       Formula.satisfies η (sc_index_m Term.newest.weaken A.weaken.weaken .newest) ↔
@@ -91,7 +91,7 @@ theorem sc_small_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet 
   exact ⟨fun ⟨μ, f, h⟩ => ⟨μ.val, f.val, μ.property, f.property, h⟩,
     fun ⟨μ, f, hμ, hf, h⟩ => ⟨⟨μ, hμ⟩, ⟨f, hf⟩, h⟩⟩
 
-theorem sc_h_small_l (hZFC : M.Models ZFC) {ω χ X A : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_h_small_l (hZFC : M.Models ZFC) {ω χ X A} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hX : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ X) (hA : M.mem A X) : Sc_small_d X A := by
   let hZF := ZFC.models_zf_l hZFC
@@ -104,10 +104,9 @@ theorem sc_h_small_l (hZFC : M.Models ZFC) {ω χ X A : M.Domain} (hω : M.IsOme
     Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hχ.isCardinal.1.mem hμ) hf⟩
 
 /-- 源内满射的像仍由源内实际单射控制；不要求满射本身是单射。 -/
-theorem sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
-    (hA : M.mem A X) (hB : M.mem B X) (hq : M.mem q X)
+    (hA) (hB : M.mem B X) (hq : M.mem q X)
     (hμ : M.mem μ X) (he : M.mem e X) (idx : Sc_index_d μ A e)
     (fn : Fn0_d A B q) (onto : ∀ b, M.mem b B → ∃ a, M.mem a A ∧ Rd_entry_d a b q) : ∃ f, M.mem f X ∧ Sc_index_d μ B f := by
   let φ : BinarySchema 3 := {
@@ -132,20 +131,14 @@ theorem sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q : M.Domain} (h
   subst d
   exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 a b c hab hdc
 
-theorem sc_small_image_l (hZF : M.Models ZF) {ω c X R A B q : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
-    (hA : M.mem A X) (hB : M.mem B X) (hq : M.mem q X) (small : Sc_small_d X A)
-    (fn : Fn0_d A B q) (onto : ∀ b, M.mem b B → ∃ a, M.mem a A ∧ Rd_entry_d a b q) : Sc_small_d X B := by
+theoremₛ sc_small_image_l (hZF) .. (hω hX hm theory hA hB hq) (small : Sc_small_d X A)
+    (fn onto) : Sc_small_d X B := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
   obtain_dep ⟨f, hf, hi⟩ := sc_index_image_l hZF hω hX hm theory hA hB hq hμ he idx fn onto
   exact ⟨μ, f, hμ, hf, hi⟩
 
 /-- 小性的回拉只用源内单射，无须字母表本身是序数。 -/
-theorem sc_small_pull_l (hZF : M.Models ZF) {ω c X R A B p : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
-    (hA : M.mem A X) (hB : M.mem B X) (hp : M.mem p X) (small : Sc_small_d X B)
+theoremₛ sc_small_pull_l (hZF) {ω c X R A B p} (hω hX hm theory hA hB) (hp : M.mem p X) (small : Sc_small_d X B)
     (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) p A B) : Sc_small_d X A := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
   let φ : BinarySchema 3 := {
@@ -171,10 +164,7 @@ theorem sc_small_pull_l (hZF : M.Models ZF) {ω c X R A B p : M.Domain} (hω : M
   balance [inj.2 a c b]
 
 /-- 将已有的部分编号限制到指定定义域，实际图仍在源中。 -/
-theorem Sc_index_d.restrict_l (hZF : M.Models ZF) {ω c X R μ A e : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
-    (hA : M.mem A X) (hμ : M.mem μ X) (he : M.mem e X) (idx : Sc_index_d μ A e) :
+theoremₛ Sc_index_d.restrict_l (hZF) {ω c X R μ A e} (hω hX hm theory hA) (hμ : M.mem μ X) (he idx) :
     ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f A μ := by
   let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
@@ -188,10 +178,7 @@ theorem Sc_index_d.restrict_l (hZF : M.Models ZF) {ω c X R μ A e : M.Domain} (
       ((sat a y).mp (select a y ha)) ((sat b y).mp (select b y hb))⟩
 
 /-- 任意源内小集合可用一个包含 ω 的源内序数编号。 -/
-theorem sc_infinite_index_l (hZF : M.Models ZF) {ω c X R A : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R) (hωX : M.mem ω X) (hA : M.mem A X)
-    (small : Sc_small_d X A) : ∃ μ f, M.mem μ X ∧ M.mem f X ∧ M.MemberSubset ω μ ∧ Sc_index_d μ A f := by
+theoremₛ sc_infinite_index_l (hZF) {ω c X R A} (hω hX hm theory) (hωX : M.mem ω X) (hA small) : ∃ μ f, M.mem μ X ∧ M.mem f X ∧ M.MemberSubset ω μ ∧ Sc_index_d μ A f := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
   obtain_dep ⟨f, hf, inj⟩ := idx.restrict_l hZF hω hX hm theory hA hμ he
   rcases idx.ordinal.trichotomy hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) (KP.difference_exists_d (ZF.modelsKP hZF))
@@ -214,7 +201,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_graph_numbering_l {ω c Z R μ A B ι j : M.Domain}
+theoremₛ sc_graph_numbering_l {ω c Z R μ A B ι j}
     (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
     (theory : Sc_theory_d I ω Z R) (hμZ : M.mem μ Z) (hA : M.mem A Z) (hB : M.mem B Z)
     (hιZ : M.mem ι Z) (hjZ : M.mem j Z) (hι : M.IsSetInjectionFromTo I ι A μ) (hj : Fn0_d A B j) :
@@ -244,10 +231,9 @@ theorem sc_graph_numbering_l {ω c Z R μ A B ι j : M.Domain}
   subst v
   balance [kpair_unique_l, hZF.1]
 
-theorem sc_domain_numbering_l {ω c Z R μ A B η j : M.Domain}
-    (hω : M.IsOmega ω) (hZ : M.TransitiveSet Z) (hm : Smem_d I c Z R)
-    (theory : Sc_theory_d I ω Z R) (hμZ : M.mem μ Z)
-    (hηZ : M.mem η Z) (hjZ : M.mem j Z) (hη : M.IsSetInjectionFromTo I η j μ) (hj : Fn0_d A B j) :
+theoremₛ sc_domain_numbering_l {ω c Z R μ A B η j}
+    (hω hZ hm theory hμZ)
+    (hηZ : M.mem η Z) (hjZ) (hη : M.IsSetInjectionFromTo I η j μ) (hj) :
     M.mem A Z ∧ ∃ ι, M.mem ι Z ∧ M.IsSetInjectionFromTo I ι A μ := by
   have hA := sc_function_domain_mem_l hZF hω hZ hm theory hjZ hj
   obtain_dep ⟨C, hC, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hZ hm).envelope_l hjZ
@@ -288,17 +274,17 @@ noncomputable def Rf_small_d (Y S a : M.Domain) : Prop := ∃ ha : M.mem a Y,
   Formula.satisfies (⟨fun _ => ⟨a, ha⟩, fun _ => ⟨a, ha⟩⟩ :
     Env (smdl_structure_l I (R := S) ⟨a, ha⟩) 1) (sc_small_m .newest)
 
-theorem Rf_small_d.mem_l {J : 𝒞.Interpretation M} {X R A : M.Domain}
+theoremₛ Rf_small_d.mem_l {J : 𝒞.Interpretation M} {X R A : M.Domain}
     (h : Rf_small_d J X R A) : M.mem A X := h.elim fun ha _ => ha
 
-theorem rf_small_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rf_small_native_l {X R} (nx : ∃ x, M.mem x X)
     (A : (smdl_structure_l I (R := R) nx).Domain) : Rf_small_d I X R A.val ↔
       Formula.satisfies (⟨fun _ => A, fun _ => A⟩ : Env (smdl_structure_l I (R := R) nx) 1)
         (sc_small_m .newest) :=
   ⟨fun ⟨_, h⟩ => h, fun h => ⟨A.property, h⟩⟩
 
 /-- 同一编号限制到任意原关系子集；此步不使用外延性或模型公理。 -/
-theorem Rf_small_d.mono_l {X R A B : M.Domain} (h : Rf_small_d I X R A) (hB : M.mem B X)
+theoremₛ Rf_small_d.mono_l {X R A B} (h : Rf_small_d I X R A) (hB : M.mem B X)
     (sub : ∀ x, M.mem x X → M.PairMember I x B R → M.PairMember I x A R) : Rf_small_d I X R B := by
   obtain_dep ⟨hA, valid⟩ := h
   refine ⟨hB, ?_⟩
@@ -315,13 +301,13 @@ theorem Rf_small_d.mono_l {X R A B : M.Domain} (h : Rf_small_d I X R A) (hB : M.
     fun x hx => functional x (incl x hx), fun x hx y hy => injective x (incl x hx) y (incl y hy)⟩
 
 /-- 实际隶属码中的子集限制无需重新构造编号，也不需要背景公理。 -/
-theorem Rf_small_d.mono_mem_l {c X R A B : M.Domain} (h : Rf_small_d I X R A)
-    (model : Smem_d I c X R) (hB : M.mem B X) (sub : M.MemberSubset B A) : Rf_small_d I X R B :=
+theoremₛ Rf_small_d.mono_mem_l {c X R A B} (h)
+    (model : Smem_d I c X R) (hB) (sub : M.MemberSubset B A) : Rf_small_d I X R B :=
   h.mono_l I hB (fun x hx hb => (model.2 x A).mpr ⟨hx, h.mem_l, sub x ((model.2 x B).mp hb).2.2⟩)
 
 /-- 传递隶属实例中的原关系编号恰好是背景的小性证书。 -/
-theorem rf_small_mem_l (hKP : M.Models KP) {c X R A : M.Domain}
-    (trans : M.TransitiveSet X) (model : Smem_d I c X R) (hA : M.mem A X) :
+theoremₛ rf_small_mem_l (hKP : M.Models KP) {c X R A}
+    (trans : M.TransitiveSet X) (model) (hA : M.mem A X) :
     Rf_small_d I X R A ↔ Sc_small_d X A := by
   let ρ : Env (rt_model_l X ⟨⟨A, hA⟩⟩) 1 := ⟨fun _ => ⟨A, hA⟩, fun _ => ⟨A, hA⟩⟩
   exact (rf_small_native_l I model.1.2.1 ⟨A, hA⟩).trans
@@ -329,9 +315,9 @@ theorem rf_small_mem_l (hKP : M.Models KP) {c X R A : M.Domain}
       (sc_small_sat_l hKP trans ⟨⟨A, hA⟩⟩ ρ .newest))
 
 /-- 实际隶属源中的序数以同一恒等图给出原关系小性。 -/
-theorem sc_ordinal_small_l (hZF : M.Models ZF) {ω c X R A : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_ordinal_small_l (hZF : M.Models ZF) {ω c X R A} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R) (hA : M.mem A X)
+    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R) (hA)
     (ho : M.IsOrdinal A) : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) X R A := by
   apply (rf_small_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) hX hm hA).mpr
   obtain_dep ⟨f, hf, fn, graph⟩ := sc_identity_l hZF hω hX hm theory hA
@@ -339,7 +325,7 @@ theorem sc_ordinal_small_l (hZF : M.Models ZF) {ω c X R A : M.Domain} (hω : M.
     ⟨by balance [fn0_function_l] ,
       fun a b y ha hb => ((graph a y).mp ha).2.trans ((graph b y).mp hb).2.symm⟩⟩
 
-theorem Rf_small_d.index_l {Y S} (ny : ∃ y, M.mem y Y)
+theoremₛ Rf_small_d.index_l {Y S} (ny : ∃ y, M.mem y Y)
     (d : (smdl_structure_l I (R := S) ny).Domain) (h : Rf_small_d I Y S d.val) :
     ∃ μ e : (smdl_structure_l I (R := S) ny).Domain,
       Formula.satisfies (⟨Fin.cases μ (Fin.cases d (fun _ => e)), fun _ => d⟩ :
@@ -359,7 +345,7 @@ theorem Rf_small_d.index_l {Y S} (ny : ∃ y, M.mem y Y)
     Function.comp_def, Env.push, fin_cases, Fin.cases, Fin.induction, Fin.induction.go] using index
 
 /-- 已有编号图给出小性；只调换同一有限赋值的槽位。 -/
-theorem Rf_small_d.of_index_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Rf_small_d.of_index_l {X R} (nx)
     (A μ e : (smdl_structure_l I (R := R) nx).Domain)
     (index : Formula.satisfies (⟨Fin.cases μ (Fin.cases A (fun _ => e)), fun _ => A⟩ :
       Env (smdl_structure_l I (R := R) nx) 3) (sc_index_m .newest (.bound 1) (.bound 2))) :
@@ -376,8 +362,8 @@ theorem Rf_small_d.of_index_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     Function.comp_def, Env.push, fin_cases, Fin.cases, Fin.induction, Fin.induction.go] using index
 
 /-- 完整初等图直接保持小性，目标可以是未坍塌的关系模型。 -/
-theorem Smap_d.small_l (hZF : M.Models ZF) {ω c d X R Y S j A B : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
+theoremₛ Smap_d.small_l (hZF) {ω c d X R Y S j A B}
+    (hω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y j) (image : M.PairMember I A B j) :
     Rf_small_d I X R A ↔ Rf_small_d I Y S B := by
   let a : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨A, map.1.1.input_mem_of_pairMember image⟩
@@ -393,7 +379,7 @@ set_predicate Rf_small_check_d / rf_small_m (X R A) in M using I,
     satisfies rf_small_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[A])⟫
 
-theorem rf_small_sat_l {d} (ρ : Env M d) (X R A : Term d) :
+theoremₛ rf_small_sat_l {d} (ρ : Env M d) (X R A : Term d) :
     Formula.satisfies ρ (rf_small_m (𝒞 := 𝒞) X R A) ↔
       Rf_small_d I (X.eval ρ) (R.eval ρ) (A.eval ρ) := by
   simp only [rf_small_read_l I, Rf_small_check_d]
@@ -430,7 +416,7 @@ noncomputable def Sc_collection_d (ω X R : M.Domain) : Prop :=
       (sc_index_m .newest (.bound 1) (.bound 2)) → Sc_uniform_d I ω X R D.val
 
 /-- 已实现的小性证书直接启动全部内部程序的统一化。 -/
-theorem Sc_collection_d.uniform_l {ω X R D : M.Domain} (h : Sc_collection_d I ω X R)
+theoremₛ Sc_collection_d.uniform_l {ω X R D} (h : Sc_collection_d I ω X R)
     (small : Rf_small_d I X R D) : Sc_uniform_d I ω X R D := by
   let nx : ∃ x, M.mem x X := ⟨D, small.mem_l⟩
   let d : (smdl_structure_l I (R := R) nx).Domain := ⟨D, small.mem_l⟩
@@ -438,7 +424,7 @@ theorem Sc_collection_d.uniform_l {ω X R D : M.Domain} (h : Sc_collection_d I �
   balance [h]
 
 /-- 见证函数仍由原证书提供；这里只在实际隶属码中逐项读回。 -/
-theorem sc_uniform_mem_l (h : Extensional M) {ω c X R D : M.Domain}
+theoremₛ sc_uniform_mem_l (h : Extensional M) {ω c X R D}
     (ht : M.TransitiveSet X) (hm : Smem_d I c X R) (hD : M.mem D X) :
     Sc_uniform_d I ω X R D ↔ ∀ E F n r i j f A,
       M.IsFunctionSpace I E ω X → Sfm_d I ω n F → M.mem r n →
@@ -474,8 +460,8 @@ theorem sc_uniform_mem_l (h : Extensional M) {ω c X R D : M.Domain}
       fun x y hxy => select x.val y.val ((entry x y ⟨B, hB⟩).mp hxy)⟩
 
 /-- 原关系编号与字面小性在实际隶属实例中相同；不要求源模型满足 KP。 -/
-theorem sc_collection_mem_l (hKP : M.Models KP) {ω c X R : M.Domain}
-    (ht : M.TransitiveSet X) (hm : Smem_d I c X R) :
+theoremₛ sc_collection_mem_l (hKP : M.Models KP) {ω c X R}
+    (ht hm) :
     Sc_collection_d I ω X R ↔ ∀ D, M.mem D X → Sc_small_d X D → Sc_uniform_d I ω X R D := by
   constructor
   · intro h D hD ⟨μ, e, hμ, he, idx⟩

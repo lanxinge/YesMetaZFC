@@ -13,14 +13,14 @@ local_alias "I" => kp_pair_l k
 local_alias "J" => kp_pair_l K
 include K k ei full
 
-theorem cl_image_it_map_iff_l {G t s f : W.Domain} :
+theoremₛ cl_image_it_map_iff_l {G t s f} :
     It_map_d G t s f ↔ It_map_d (e G) (e t) (e s) (e f) := by
   let ρ : Env W 4 := ⟨fun j => [G,t,s,f].get j,fun _ => G⟩
   exact it_map0_iff_l.symm.trans ((it_map0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
     ((delta0_image_l e ei full (it_map0_delta_l ..) ρ).trans
       ((it_map0_sat_l K.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans it_map0_iff_l)))
 
-theorem cl_image_it_map_pull_l {G : W.Domain} {t s f : M.Domain} (tf : It_map_d (e G) t s f) :
+theoremₛ cl_image_it_map_pull_l {G} {t s f} (tf : It_map_d (e G) t s f) :
     ∃ a b g, It_map_d G a b g ∧ e a = t ∧ e b = s ∧ e g = f := by
   obtain_dep ⟨p,tag,pf⟩ := tf
   obtain_dep ⟨p₀,g,_,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full pf
@@ -28,7 +28,7 @@ theorem cl_image_it_map_pull_l {G : W.Domain} {t s f : M.Domain} (tf : It_map_d 
   exact_pack ⟨a,b,g,(cl_image_it_map_iff_l K k e ei full).mpr ⟨e p₀,tag,pf⟩,rfl,rfl,rfl⟩
 
 /-- 同一实际关系的函数性与定义域在成员满准备行中成立。 -/
-theorem cl_fn_domain_pull_l {A F : W.Domain} (fn : M.IsSetFunction J (e F))
+theoremₛ cl_fn_domain_pull_l {A F} (fn : M.IsSetFunction J (e F))
     (dom : M.IsDomainOf J (e A) (e F)) :
     W.IsSetFunction I F ∧ W.IsDomainOf I A F := by
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
@@ -49,7 +49,7 @@ theorem cl_fn_domain_pull_l {A F : W.Domain} (fn : M.IsSetFunction J (e F))
       exact ⟨e b,(rd a b F).mp ab⟩
 
 /-- 将实际图读回准备行。图的函数性和交换律逐边反映，完整初等性由原有赋值空间回收。 -/
-theorem cl_diagram_pull_l {ω α T Q G : W.Domain} (ord : It_order_d α T)
+theoremₛ cl_diagram_pull_l {ω α T Q G} (ord : It_order_d α T)
     (ambient : It_diagram_d J (e ω) (e α) (e T) (e Q) (e G))
     (lower : ∀ t s f c X R d Y S, It_map_d G t s f → Rd_entry_d t c Q → Rd_entry_d s d Q →
       Smdl_d I c X R → Smdl_d I d Y S →
@@ -79,7 +79,7 @@ theorem cl_diagram_pull_l {ω α T Q G : W.Domain} (ord : It_order_d α T)
       ((rd x y f).mp xy) ((rd y z g).mp yz))
 
 /-- 原运行的树序是全线序，像精确等于背景在同一序数上的线序。 -/
-theorem cl_linear_order_image_l {α T : W.Domain} (ord : It_order_d α T)
+theoremₛ cl_linear_order_image_l .. (ord)
     (lin : ∀ t s, W.mem s α → W.mem t s → Rd_entry_d t s T) : It_order_d (e α) (e T) := by
   have oa := (image_ordinal_kp_iff_l e ei full k K).mp ord.ordinal
   obtain_dep ⟨U,d,read,_⟩ := it_linear_order_l K oa
@@ -104,7 +104,7 @@ theorem cl_linear_order_image_l {α T : W.Domain} (ord : It_order_d α T)
   exact eq.symm ▸ d
 
 /-- 已有初等图的所有集合字段和交换律都沿原有序对图保持。初等性由同一原箭头的上推给出。 -/
-theorem cl_diagram_image_l {ω α T Q G : W.Domain} (d : It_diagram_d I ω α T Q G)
+theoremₛ cl_diagram_image_l {ω α T Q G} (d : It_diagram_d I ω α T Q G)
     (ord : It_order_d (e α) (e T))
     (lift : ∀ t s f c X R b Y S, It_map_d G t s f → Rd_entry_d t c Q → Rd_entry_d s b Q →
       Smdl_d I c X R → Smdl_d I b Y S → Smap_d J (e ω) (e c) (e b) (e X) (e Y) (e f)) :

@@ -42,15 +42,15 @@ noncomputable def finite_sequence_graph_domain_spec {bound free : SetContext}
   finite_sequence_condition graph ∧ₘ
     finite_sequence_graph_domain_condition start elements graph
 
-@[simp] theorem finite_sequence_graph_domain_term_nil
-    {bound free : SetContext} (start : Nat) :
+@[simp] theoremₛ finite_sequence_graph_domain_term_nil
+    {bound free} (start : Nat) :
     finite_sequence_graph_domain_term start
         ([] : List (SetTerm bound free)) = numₘ(start) := by
   simp [finite_sequence_graph_domain_term]
 
-@[simp] theorem finite_sequence_graph_domain_term_cons
-    {bound free : SetContext}
-    (start : Nat) (element : SetTerm bound free)
+@[simp] theoremₛ finite_sequence_graph_domain_term_cons
+    {bound free}
+    (start) (element : SetTerm bound free)
     (elements : List (SetTerm bound free)) :
     finite_sequence_graph_domain_term start (element :: elements) =
       finite_sequence_graph_domain_term (start + 1) elements := by
@@ -59,7 +59,7 @@ noncomputable def finite_sequence_graph_domain_spec {bound free : SetContext}
 
 namespace FiniteSequenceGraphSupport
 
-theorem weaken_relation_domain
+theoremₛ weaken_relation_domain
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {sentence : SetSentence}
     (hSentence : relation_domain_operator_theory sentence) :

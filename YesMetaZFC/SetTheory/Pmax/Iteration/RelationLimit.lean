@@ -30,7 +30,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从实际历史的一行恢复大模型中的小截面及全内部同构。 -/
-theorem Il_pair_rows_d.cut_l {ω B Q G Q' G' A F i m f c X R d Y S : M.Domain}
+theoremₛ Il_pair_rows_d.cut_l {ω B Q G Q' G' A F i m f c X R d Y S}
     (h : Il_pair_rows_d I B Q G Q' G' A F) (hw : M.IsOmega ω)
     (im : Rd_entry_d i m A) (if₀ : Rd_entry_d i f F) (ic : Rd_entry_d i c Q) (id : Rd_entry_d i d Q')
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) :
@@ -52,7 +52,7 @@ theorem Il_pair_rows_d.cut_l {ω B Q G Q' G' A F i m f c X R d Y S : M.Domain}
   exact_pack ⟨D,e,V,hm,cut,sub,fd',iso⟩
 
 /-- 同步坍塌给出的原始大小模型产生长度一的实际双行史。比较图是小截面的恒等图。 -/
-theorem il_pair_root_l {ω d D V c N R m : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_pair_root_l {ω d D V c N R m} (hw)
     (sub : Ssub_d I c d N R D V) (hm : M.mem m N) (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R) :
     ∃ z α T Q G Q' G' A F f, (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf α z ∧
       It_diagram_d I ω α T Q G ∧ It_diagram_d I ω α T Q' G' ∧ Il_pair_rows_d I α Q G Q' G' A F ∧
@@ -64,10 +64,10 @@ theorem il_pair_root_l {ω d D V c N R m : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨T,order,lin,_⟩ := it_linear_order_l (ZF.modelsKP Z) (hw.members_areOrdinals (ZF.modelsKP Z) α αω)
   obtain_dep ⟨Q,G,f,small,qs,gs,fs⟩ := it_constant_diagram_l Z hw order sub.target
   obtain_dep ⟨Q',G',g,large,qt,gt,gr⟩ := it_constant_diagram_l Z hw order sub.source
-  obtain_dep ⟨C,hC⟩ := KP.exists_singleton (ZF.modelsKP Z) m
-  obtain_dep ⟨E,hE⟩ := KP.exists_singleton (ZF.modelsKP Z) f
-  obtain_dep ⟨A,fa,as⟩ := ZF.exists_constantFunction Z I (source := α) ((hC m).mpr rfl)
-  obtain_dep ⟨F,ff,fr⟩ := ZF.exists_constantFunction Z I (source := α) ((hE f).mpr rfl)
+  obtainₛ C, hC := ⟪{m}⟫
+  obtainₛ E, hE := ⟪{f}⟫
+  obtainₛ A, fa, as := ⟪α ↦ m⟫ using I via ((hC m).mpr rfl)
+  obtainₛ F, ff, fr := ⟪α ↦ f⟫ using I via ((hE f).mpr rfl)
   have qz := (qs z d).mpr ⟨hα.predecessor_mem,rfl⟩
   have tz := (qt z c).mpr ⟨hα.predecessor_mem,rfl⟩
   have root := (gs z z f).mpr ⟨order.refl z hα.predecessor_mem,rfl⟩
@@ -106,9 +106,9 @@ theorem il_pair_root_l {ω d D V c N R m : M.Domain} (hw : M.IsOmega ω)
       ((fs x y).mp xy).2.symm.trans (((fs x p).mp xp).2.trans ((gr p q).mp pq).2)⟩
 
 /-- 两份有覆盖的初等锥确定同一双行极限比较。像精确为大极限中标记对象的成员。 -/
-theorem il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P' : M.Domain}
-    (hw : M.IsOmega ω) (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
-    (br : It_branch_d α T B) (h : Il_pair_rows_d I B Q G Q' G' A F)
+theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
+    (hw) (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
+    (br : It_branch_d α T B) (h)
     (cp : It_cone_d I ω B Q G c X R P) (cq : It_cone_d I ω B Q' G' d Y S P') :
     ∃ m D e V f, M.mem m Y ∧
       (∀ i a g, Rd_entry_d i a A → Rd_entry_d i g P' → Rd_entry_d a m g) ∧
@@ -247,19 +247,15 @@ theorem il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P' : M.Domain}
       exact (fw.relation_l I Z hw md c₂ by₀ (marks j n w jn jw)).mp ((onto b).mpr ⟨a,ab⟩)
   obtain_dep ⟨y,i₀,hy⟩ := paired x hx
   obtain_dep ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z c₂ ⟨y,(cover y).mpr ⟨x,i₀,hy⟩⟩
-  let ρ : Env M 3 := ⟨fun i => [P,P',F].get i,fun _ => P⟩
-  let φ : BinarySchema 3 := {code := closedₛ .existsE (il_limit_row_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2) (.bound 1))}
-  have spec x y : φ.denote ρ x y ↔ ∃ i, Il_limit_row_d P P' F i x y := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_limit_row_sat_l Z.1]; rfl
-  obtain_dep ⟨f,ff,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := D)
-    (fun x hx => by obtain_dep ⟨y,i,h⟩ := paired x hx; exact ⟨y,(spec x y).mpr ⟨i,h⟩⟩)
-    (fun x _ y z a b => by
-      obtain_dep ⟨i,ha⟩ := (spec x y).mp a
-      obtain_dep ⟨j,hb⟩ := (spec x z).mp b
-      exact (compare ha hb).1.mp rfl)
-    (fun x y _ h => (cut y).mpr ((cover y).mpr ⟨x,(spec x y).mp h⟩))
+  obtainₛ f, ff, graph := ⟪x ∈ X ↦ y ∈ D | ∃ i, Il_limit_row_d(P, P', F, i, x, y)⟫ using I
+  case unique =>
+    intro x _ y z a b
+    obtain_dep ⟨i,ha⟩ := a
+    obtain_dep ⟨j,hb⟩ := b
+    exact (compare ha hb).1.mp rfl
+  case bound => exact fun x y _ h => (cut y).mpr ((cover y).mpr ⟨x,h⟩)
   have vals x y : Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y :=
-    (graph x y).trans ((and_congr_right fun _ => spec x y).trans ⟨And.right,fun ⟨i,h⟩ => ⟨(read h).1,i,h⟩⟩)
+    (graph x y).trans (⟨And.right,fun ⟨i,h⟩ => ⟨(read h).1,i,h⟩⟩)
   have bij : M.IsSetBijectionFromTo I f X D := ⟨⟨ff,fun x z y a b => by
     obtain_dep ⟨i,ha⟩ := (vals x y).mp a
     obtain_dep ⟨j,hb⟩ := (vals z y).mp b
@@ -273,9 +269,9 @@ theorem il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P' : M.Domain}
       ((and_iff_right (ff.output_mem_of_pairMember a)).trans (and_iff_right (ff.output_mem_of_pairMember b)))).symm)
   exact_pack ⟨m,D,e,V,f,hm,marks,cut,sub,bij,iso,vals⟩
 
-private theorem il_branch_cone_l {ω α T B Q G : M.Domain}
-    (hw : M.IsOmega ω) (diagram : It_diagram_d I ω α T Q G)
-    (br : It_branch_d α T B) (ne : ∃ i, M.mem i B) : ∃ c X R P, It_cone_d I ω B Q G c X R P := by
+private theoremₛ il_branch_cone_l {ω α T B Q G}
+    (hw) (diagram : It_diagram_d I ω α T Q G)
+    (br) (ne : ∃ i, M.mem i B) : ∃ c X R P, It_cone_d I ω B Q G c X R P := by
   obtain_dep ⟨L,A,p,H,V,q,c,X,R,_,s,u,l,model⟩ := it_branch_data_l Z hw diagram br ne
   obtain_dep ⟨f,fe,fv⟩ := smap_identity_l I Z (c := c) (X := X) hw
   obtain_dep ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw diagram br.subset s u l model model fe
@@ -283,10 +279,8 @@ private theorem il_branch_cone_l {ω α T B Q G : M.Domain}
   exact ⟨c,X,R,P,cone⟩
 
 /-- 给定小迭代史原来的极限及全部初等腿，构造大极限和精确比较图。 -/
-theorem il_given_limit_l {ω α T B Q G Q' G' A F c X R P : M.Domain}
-    (hw : M.IsOmega ω) (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
-    (br : It_branch_d α T B) (h : Il_pair_rows_d I B Q G Q' G' A F)
-    (cp : It_cone_d I ω B Q G c X R P) :
+theoremₛ il_given_limit_l ..
+    (hw small large br h cp) :
     ∃ d Y S P' m D e V f, It_cone_d I ω B Q' G' d Y S P' ∧ M.mem m Y ∧
       (∀ i a g, Rd_entry_d i a A → Rd_entry_d i g P' → Rd_entry_d a m g) ∧
       (∀ y, M.mem y D ↔ Rd_entry_d y m S) ∧ Ssub_d I d e Y S D V ∧
@@ -299,9 +293,8 @@ theorem il_given_limit_l {ω α T B Q G Q' G' A F c X R P : M.Domain}
   exact_pack ⟨d,Y,S,P',m,D,e,V,f,cq,rest⟩
 
 /-- 同时构造不指定表示的两份实际原关系极限。 -/
-theorem il_pair_limit_l {ω α T B Q G Q' G' A F : M.Domain}
-    (hw : M.IsOmega ω) (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
-    (br : It_branch_d α T B) (ne : ∃ i, M.mem i B) (h : Il_pair_rows_d I B Q G Q' G' A F) :
+theoremₛ il_pair_limit_l ..
+    (hw small large br ne h) :
     ∃ c X R P d Y S P' m D e V f,
       It_cone_d I ω B Q G c X R P ∧ It_cone_d I ω B Q' G' d Y S P' ∧ M.mem m Y ∧
       (∀ i a g, Rd_entry_d i a A → Rd_entry_d i g P' → Rd_entry_d a m g) ∧

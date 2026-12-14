@@ -15,7 +15,7 @@ set_predicate Dj_local_tails_d / dj_local_tails_m (D P) in M :=
   ⟪∀ x ∈ D, ∃ A ∈ P, ∀ i ∈ A, x ∈ i⟫
 
 /-- 用同一个真值关系的纤维收集全部尾段，且整个族属于原层。 -/
-theorem dj_tail_pool_l (k : M.Models KP) {X D B : M.Domain} (cl : Rd_closed_d X)
+theoremₛ dj_tail_pool_l (k : M.Models KP) {X D B} (cl : Rd_closed_d X)
     (hB : M.mem B X) (tb : M.TransitiveSet B) (hDB : M.mem D B) :
     ∃ L, M.mem L X ∧ ∀ x, M.mem x D → ∃ A, M.mem A L ∧ ∀ i, M.mem i A ↔ M.mem i D ∧ M.mem x i := by
   let φ : Formula 1 3 := .conj (.mem (.bound 0) (.bound 2)) (.mem (.bound 1) (.bound 0))
@@ -37,7 +37,7 @@ theorem dj_tail_pool_l (k : M.Models KP) {X D B : M.Domain} (cl : Rd_closed_d X)
   exact ((rt.fiber_l k e ⟨D, hq, rfl⟩).mp ha i).trans
     ⟨fun ⟨_, hi⟩ => hi, fun hi => ⟨tb D hDB i hi.1, hi⟩⟩
 
-theorem dj_local_tails_l {X D U L P : M.Domain} (tx : M.TransitiveSet X) (hL : M.mem L X)
+theoremₛ dj_local_tails_l {X D U L P} (tx : M.TransitiveSet X) (hL : M.mem L X)
     (hU : Sf_ultra_d X D U) (hp : Ra_cut_d U L P)
     (tails : ∀ x, M.mem x D → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)
     (pool : ∀ x, M.mem x D → ∃ A, M.mem A L ∧ ∀ i, M.mem i A ↔ M.mem i D ∧ M.mem x i) :
@@ -49,13 +49,13 @@ theorem dj_local_tails_l {X D U L P : M.Domain} (tx : M.TransitiveSet X) (hL : M
     (fun i hi => (spec i).mpr ⟨hU.base.bounds A ha i hi, tail i hi⟩)
   exact ⟨V, hp.2 V hv big, fun i hi => ((spec i).mp hi).2⟩
 
-theorem dj_real_tails_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
+theoremₛ dj_real_tails_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
     (pred : Dj_collapse_pred_d U p F Y V) (hd : Dj_real_const_d D p F D d)
-    (tails : ∀ x, M.mem x D → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i) :
+    (tails) :
     ∀ x, M.mem x d → ∃ A, M.mem A V ∧ ∀ i, M.mem i A → M.mem x i := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z

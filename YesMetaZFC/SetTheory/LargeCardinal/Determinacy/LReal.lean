@@ -12,7 +12,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem wd_lr_ad_l {ω A κ : M.Domain} (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω A)
+theoremₛ wd_lr_ad_l {ω A κ} (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω A)
     (bound : M.IsSetFunctionFromTo I A ω κ) (meas : Measurable_d I κ) :
     M.SatisfiesSentence Axioms.lr_ad :=
   Classical.byContradiction (nm_counterexample_close_l hZFC hw seq bound meas)

@@ -12,10 +12,10 @@ local_alias "I" => kp_pair_l K
 
 /-- 任意实际小迭代由其原滤子逐段提升。各比较图反映成员关系，故大行的良基性
     保证同一阶段的小行良基，包括母背景的 ω₁ 末端。 -/
-theorem il_small_history_wf_l
-    {ω N c R α T Q G V z d D S m P Ω : M.Domain}
+theoremₛ il_small_history_wf_l
+    {ω N c R α T Q G V z d D S m P Ω}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (src : Smem_d I c N R) (trN : M.TransitiveSet N)
-    (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d) {wN : M.mem ω N}
+    (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d) {wN}
     (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
     (κ J : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (oκ : (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal κ)

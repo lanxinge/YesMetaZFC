@@ -36,24 +36,24 @@ inductive Chain : Stage σ ρ M → Stage σ ρ M → Prop
 
 namespace Chain
 
-theorem extension (p : Chain A B) : A.Ext B := by
+theoremₛ extension (p : Chain A B) : A.Ext B := by
   induction p with
   | done => exact ⟨fun _ h => ⟨h, rfl⟩, fun _ h => ⟨h, rfl⟩⟩
   | step h _ ih => exact CoveredExtension.trans h ih
 
-theorem transfer (p : Chain A B) {free : SortContext σ} (φ : Formula σ [] free)
+theoremₛ transfer (p) {free} (φ : Formula σ [] free)
     (h : formulaCovered A.fc A.rc φ = true) (a : Values A.model.model.Carrier free) :
     φ.satisfies (templateEnv a : Env A.model.model [] free) ↔
       φ.satisfies (templateEnv a : Env B.model.model [] free) :=
   p.extension.transfer _ A.valid _ B.valid φ h a
 
-theorem closed (p : Chain A B) (φ : Sentence σ) (h : formulaCovered A.fc A.rc φ = true) :
+theoremₛ closed (p) (φ : Sentence σ) (h : formulaCovered A.fc A.rc φ = true) :
     φ.satisfies (Env.empty : Env A.model.model [] []) ↔
       φ.satisfies (Env.empty : Env B.model.model [] []) := by
   simpa only [ModelClosure.templateEnv_nil (ℳ := A.model.model),
     ModelClosure.templateEnv_nil (ℳ := B.model.model)] using p.transfer φ h .nil
 
-theorem value (p : Chain A B) (f : σ.FuncSymbol) (h : A.fc f = true)
+theoremₛ value (p) (f : σ.FuncSymbol) (h : A.fc f = true)
     (a : Values A.model.model.Carrier (σ.funcDomain f)) : B.model.function f a = A.model.function f a :=
   function_regraph _ _ _ _ A.valid _ B.valid f (p.extension.function f h).2 a
 

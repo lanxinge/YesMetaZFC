@@ -3,7 +3,7 @@ import YesMetaZFC.Model.Forcing.Proper.Elementary.Membership
 import YesMetaZFC.Model.Forcing.Maximum.WitnessPool
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.LevyReflection
 
 section _merged_0_Witness
@@ -29,7 +29,7 @@ structure Ng_witness_d {n} (φ : UnarySchema n) (ρ : Env M n) (A D : M.Domain) 
     ((∃ s, Entry_d M s p A) ∨ Neg_d M B R z (fun q => ∃ s, Entry_d M s q A) p)
 
 /-- 对任意原存在公式及名称参数实际构造两件提升数据；构造时尚未指定泛型或 N。 -/
-theorem ng_witness_data_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n) :
+theoremₛ ng_witness_data_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n) :
     ∃ A D, Ng_witness_d (B := B) (R := R) (z := z) φ ρ A D := by
   obtain_dep ⟨A, hA, hs, hc⟩ := witness_pool_l hZF φ ρ
   let η : Env M 1 := ⟨fun _ => A, fun _ => A⟩
@@ -38,16 +38,11 @@ theorem ng_witness_data_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
     rfl
   obtain_dep ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨1, ψ, η, hψ⟩ B R z
-  let θ : UnarySchema (k+1) := {
-    code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 1)))
-      (pred_m χ (fun i => .bound ⟨i.val+2, by omega⟩) .newest) }
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF θ (δ.push z) B
-  refine_pack ⟨A, D, hA, hs, hc, fun p => (hD p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1, pred_sat_l M]
-  exact and_congr Iff.rfl (hχ p)
+  obtainₛ D, hD := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
+  exact_pack ⟨A, D, hA, hs, hc, fun p =>
+    (hD p).trans (and_congr_right fun _ => and_congr Iff.rfl (hχ p))⟩
 
-theorem Ng_witness_d.dense_l (O : Cond_order_d M B R z) {n φ ρ A D}
+theoremₛ Ng_witness_d.dense_l (O : Cond_order_d M B R z) {n φ ρ A D}
     (h : @Ng_witness_d M B R z n φ ρ A D) : Dense_set_d M B R z D := by
   classical
   refine ⟨fun p hp => ⟨((h.decide p).mp hp).1, ((h.decide p).mp hp).2.1⟩, fun p hp hz => ?_⟩
@@ -58,12 +53,12 @@ theorem Ng_witness_d.dense_l (O : Cond_order_d M B R z) {n φ ρ A D}
       ⟨hp, hz, Or.inr (fun q hq hs => he ⟨q, hq, hs⟩)⟩⟩
 
 /-- 泛型接受主条件时，实际见证名称来自 N；正文仍在整个泛型扩张中成立。 -/
-theorem Ng_witness_d.generic_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ Ng_witness_d.generic_l (O hZF)
     {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {ω c d X T N S A D q}
     (hω : M.IsOmega ω) (hS : Ssub_d I c d X T N S) (hN : Selem_d I ω c d)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
     (hX : M.TransitiveSet X) (hA : M.mem A N) (hD : M.mem D N) (hm : Mstr_d M B R z N q)
-    {n φ ρ} (h : @Ng_witness_d M B R z n φ ρ A D) {U : M.Domain → Prop}
+    {n φ ρ} (h) {U : M.Domain → Prop}
     (hU : Generic_d M B R z U) (hq : U q)
     (η : Env (extension_l M hZF B R z U) n) (hρ : Env_val_d hZF ρ η)
     (he : ∃ x, φ.denote η x) : ∃ y, Ng_mem_d M B R z U N y ∧ φ.denote η y := by
@@ -116,7 +111,7 @@ set_predicate ng_witness_native_d / ng_witness_m (e:assign[n] B R z A D) in M sa
 
 end
 
-@[simp] theorem ng_witness_closed_l {n d} (φ : UnarySchema n) (e : Fin n → Term d) (B R z A D : Term d)
+@[simp] theoremₛ ng_witness_closed_l {n d} (φ : UnarySchema n) (e : Fin n → Term d) (B R z A D : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (hA : A.freeSupport = []) (hD : D.freeSupport = []) :
     (ng_witness_m φ e B R z A D).FreeClosed := by
@@ -125,8 +120,8 @@ end
     Fin.cases ht (fun i => by simpa using he i)
   simp -implicitDefEqProofs [ng_witness_m, Definitional.Formula.FreeClosed, φ.code.closed, *]
 
-theorem ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
-    (φ : UnarySchema n) (ρ : Env M d) (e : Fin n → Term d) (B R z A D : Term d) :
+theoremₛ ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
+    (φ) (ρ : Env M d) (e B R z A D) :
     Formula.satisfies ρ (ng_witness_m φ e B R z A D) ↔
       Ng_witness_d (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) φ
         ⟨fun i => (e i).eval ρ, ρ.free⟩ (A.eval ρ) (D.eval ρ) := by
@@ -142,15 +137,15 @@ theorem ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d
 noncomputable def ng_data_m {n} (φ : UnarySchema n) : Formula 1 (n+5) :=
   ng_witness_m φ (fun i => .bound ⟨i.val+5, by omega⟩) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-@[simp] theorem ng_data_closed_l {n} (φ : UnarySchema n) : (ng_data_m φ).FreeClosed := by
+@[simp] theoremₛ ng_data_closed_l .. (φ) : (ng_data_m φ).FreeClosed := by
   balance [ng_witness_closed_l, Eq.refl]
 
 noncomputable def ng_exists_m {n} (φ : UnarySchema n) : Formula 1 (n+3) := .existsE (.existsE (ng_data_m φ))
 
-@[simp] theorem ng_exists_closed_l {n} (φ : UnarySchema n) : (ng_exists_m φ).FreeClosed := by
+@[simp] theoremₛ ng_exists_closed_l .. (φ) : (ng_exists_m φ).FreeClosed := by
   simp only [ng_exists_m, Definitional.Formula.FreeClosed, ng_data_closed_l]
 
-theorem ng_data_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (φ : UnarySchema n)
+theoremₛ ng_data_sat_l .. (hE) {n} (φ)
     (ρ : Env M n) (B R z A D : M.Domain) :
     Formula.satisfies (((((ρ.push B).push R).push z).push A).push D) (ng_data_m φ) ↔
       Ng_witness_d (B := B) (R := R) (z := z) φ ρ A D := by
@@ -173,7 +168,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem ng_witness_reflect_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ ng_witness_reflect_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     {ω c d X T N S} (hω : M.IsOmega ω) (hS : Ssub_d I c d X T N S) (hN : Selem_d I ω c d)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
     (hX : M.TransitiveSet X) (hB : M.mem B N) (hR : M.mem R N) (hz : M.mem z N)

@@ -24,13 +24,13 @@ noncomputable def Rec_d (X : Nat → Bool) (f : Nat → Nat) : Prop := Ce_d X (f
 namespace Prim
 variable {X : Nat → Bool} {f g F : Nat → Nat}
 
-theorem mul_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => f x * g x) := by
+theoremₛ mul_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => f x * g x) := by
   simpa only [fst_pair_l,snd_pair_l] using (Prim.pure (primitive_l.mul_m .left .right)).comp (hf.pair hg)
 
-theorem eq_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => if f x=g x then 1 else 0) := by
+theoremₛ eq_m (hf hg) : Prim X (fun x => if f x=g x then 1 else 0) := by
   simpa only [fst_pair_l,snd_pair_l] using (Prim.pure (primitive_l.eq_test_m .left .right)).comp (hf.pair hg)
 
-theorem all_m (h : Prim X F) (hf : Prim X f) (hg : Prim X g) :
+theoremₛ all_m (h : Prim X F) (hf hg) :
     Prim X (fun x => all_l F (f x) (g x)) := by
   let step (x : Nat) := snd_l (snd_l x) * F (pair_l (fst_l x) (fst_l (snd_l x)))
   have hs : Prim X step := (Prim.pure (primitive_l.snd_m .right)).mul_m
@@ -44,7 +44,7 @@ theorem all_m (h : Prim X F) (hf : Prim X f) (hg : Prim X g) :
 end Prim
 
 /-- 证书附带 oracle 应答表。先核对每个应答，再用普通递归函数读该表。 -/
-theorem bounded_m (X : Nat → Bool) {f b g : Nat → Nat} (hf : Recursive.Rec_d f) (hb : primitive_l b)
+theoremₛ bounded_m (X : Nat → Bool) {f b g} (hf : Recursive.Rec_d f) (hb : primitive_l b)
     (law : ∀ n a, (∀ i < b n, entry_l a i = bit_l X i) → f (pair_l n a) = g n) : Rec_d X g := by
   have graph := hf.graph_m (primitive_l.pair (primitive_l.fst_m .left) .right) (primitive_l.snd_m .left)
   obtain_dep ⟨v,hv,eq⟩ := graph
@@ -74,12 +74,12 @@ theorem bounded_m (X : Nat → Bool) {f b g : Nat → Nat} (hf : Recursive.Rec_d
     have out := (eq (pair_l z (fst_l c))).mpr ⟨snd_l c,ok⟩
     exact (law _ _ agree).symm.trans (by simpa only [fst_pair_l,snd_pair_l] using out)
 
-theorem pure_m (X : Nat → Bool) {f : Nat → Nat} (h : Recursive.Rec_d f) : Rec_d X f := by
+theoremₛ pure_m (X) {f} (h : Recursive.Rec_d f) : Rec_d X f := by
   obtain_dep ⟨v,hv,e⟩ := h
   exact ⟨v,.pure hv,e⟩
 
 /-- 先验证普通递归产生的地址，再在该地址查询 oracle。 -/
-theorem query_m (X : Nat → Bool) {f : Nat → Nat} (h : Recursive.Rec_d f) : Rec_d X (fun i => bit_l X (f i)) := by
+theoremₛ query_m (X) .. (h) : Rec_d X (fun i => bit_l X (f i)) := by
   obtain_dep ⟨v,hv,e⟩ := h
   let p (z : Nat) := pair_l (fst_l (fst_l z)) (fst_l (snd_l z))
   let q (z : Nat) := fst_l (snd_l z)

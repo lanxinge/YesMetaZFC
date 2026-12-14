@@ -30,42 +30,36 @@ structure Os_space_d (ω P S τ : M.Domain) : Prop where
   points : ∀ p, M.mem p S ↔ Os_free_d I ω p
   opens : ∀ U, M.mem U τ ↔ Os_open_d P S U
 
-theorem os_space_l (Z : M.Models ZF) {ω P} (power : M.IsPowerSetOf P ω) :
+theoremₛ os_space_l (Z : M.Models ZF) {ω P} (power : M.IsPowerSetOf P ω) :
     ∃ S τ, Os_space_d I ω P S τ ∧ Top_d S τ := by
   let kp := ZF.modelsKP Z
-  obtain ⟨D,pow⟩ := ZF.exists_powerSet Z P
-  let φ : UnarySchema 1 := {code := closedₛ (os_free_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  have sat p : φ.denote ρ p ↔ Os_free_d I ω p := readₛ os_free_sat_l I Z.1 ..
-  obtain ⟨S,s⟩ := ZF.separation_exists_d Z φ ρ D
+  obtainₛ D, pow := ⟪𝒫(P)⟫
+  obtainₛ S, s := ⟪p ∈ D | Os_free_d(ω, p)⟫ using I
   have pts p : M.mem p S ↔ Os_free_d I ω p := (s p).trans
-    ⟨fun h => (sat p).mp h.2,fun h => ⟨(pow p).mpr (fun A ha => (power A).mpr (h.1.1.1 A ha)),(sat p).mpr h⟩⟩
-  obtain ⟨G,pow⟩ := ZF.exists_powerSet Z S
-  let ψ : UnarySchema 2 := {code := closedₛ os_open_m (.bound 2) (.bound 1) .newest}
-  let η : Env M 2 := (⟨fun _ => P,fun _ => P⟩ : Env M 1).push S
-  have read U : ψ.denote η U ↔ Os_open_d P S U := readₛ os_open_sat_l ..
-  obtain ⟨τ,t⟩ := ZF.separation_exists_d Z ψ η G
+    ⟨fun h => h.2,fun h => ⟨(pow p).mpr (fun A ha => (power A).mpr (h.1.1.1 A ha)),h⟩⟩
+  obtainₛ G, pow := ⟪𝒫(S)⟫
+  obtainₛ τ, t := ⟪U ∈ G | Os_open_d(P, S, U)⟫
   have op U : M.mem U τ ↔ Os_open_d P S U := (t U).trans
-    ⟨fun h => (read U).mp h.2,fun h => ⟨(pow U).mpr h.1,(read U).mpr h⟩⟩
+    ⟨fun h => h.2,fun h => ⟨(pow U).mpr h.1,h⟩⟩
   refine ⟨S,τ,⟨power,pts,op⟩,fun U ut => ((op U).mp ut).1,?_,?_,?_,?_⟩
   · exact (op S).mpr ⟨fun _ => id,fun p hp => ⟨ω,(power ω).mpr (fun _ => id),((pts p).mp hp).1.1.2.1,fun _ h _ => h⟩⟩
-  · obtain ⟨e,he⟩ := KP.exists_empty kp
+  · obtainₛ e, he := ⟪∅[M]⟫
     exact ⟨e,he,(op e).mpr ⟨fun p hp => (he p hp).elim,fun p hp => (he p hp).elim⟩⟩
   · intro U V hu hv
-    obtain ⟨W,w⟩ := KP.intersection_exists_d kp U V
+    obtainₛ W, w := ⟪z ∈ U | z ∈ V⟫
     refine ⟨W,w,(op W).mpr ⟨fun p hp => ((op U).mp hu).1 p ((w p).mp hp).1,?_⟩⟩
     intro p hp
     have ps := ((op U).mp hu).1 p ((w p).mp hp).1
     obtain ⟨A,ap,au,ua⟩ := ((op U).mp hu).2 p ((w p).mp hp).1
     obtain ⟨B,bp,bv,vb⟩ := ((op V).mp hv).2 p ((w p).mp hp).2
-    obtain ⟨C,c⟩ := KP.intersection_exists_d kp A B
+    obtainₛ C, c := ⟪z ∈ A | z ∈ B⟫
     have cp := (power C).mpr (fun n hn => (power A).mp ap n ((c n).mp hn).1)
     refine ⟨C,cp,FilterZF.inter_mem_d ((pts p).mp ps).1.1 au bv c,fun q qs cq => ?_⟩
     have f := ((pts q).mp qs).1.1.2.2.1
     exact (w q).mpr ⟨ua q qs (f C A cq (fun n hn => ((c n).mp hn).1) ((power A).mp ap)),
       vb q qs (f C B cq (fun n hn => ((c n).mp hn).2) ((power B).mp bp))⟩
   · intro A ht
-    obtain ⟨V,v⟩ := KP.exists_union kp A
+    obtainₛ V, v := ⟪⋃A⟫
     refine ⟨V,v,(op V).mpr ⟨?_,?_⟩⟩
     · intro p pv
       obtain ⟨U,ua,pu⟩ := (v p).mp pv

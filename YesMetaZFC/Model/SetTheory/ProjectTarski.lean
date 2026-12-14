@@ -8,7 +8,7 @@ open Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-private theorem pc_subset_l (V : M.Domain → N.Domain → Prop)
+private theoremₛ pc_subset_l (V : M.Domain → N.Domain → Prop)
     (total : ∀ x, ∃ a, V x a)
     (mem : ∀ {x y a b}, V x a → V y b → (M.mem x y ↔ N.mem a b))
     (counter : ∀ {x y a b}, V x a → V y b → (∃ t, N.mem t a ∧ ¬ N.mem t b) →
@@ -25,21 +25,19 @@ private theorem pc_subset_l (V : M.Domain → N.Domain → Prop)
     obtain ⟨t, zt⟩ := total z
     exact (mem zt yb).mpr (h t ((mem zt xa).mp zx))
 
-private theorem pc_term_l (V : M.Domain → N.Domain → Prop) {n} (p : Term n) (pc : p.freeSupport = [])
+private theoremₛ pc_term_l (V) {n} (p : Term n) (pc : p.freeSupport = [])
     (ρ : Env M n) (τ : Env N n) (par : ∀ i, V (ρ.bound i) (τ.bound i)) : V (p.eval ρ) (p.eval τ) := by
   cases p with
   | bound i => exact par i
   | free i => cases pc
 
 /-- 只用实际见证回拉而不选择初等映射。子集及外延等同原子亦通过成员反例回拉。 -/
-theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
-    (total : ∀ x, ∃ a, V x a)
-    (mem : ∀ {x y a b}, V x a → V y b → (M.mem x y ↔ N.mem a b))
+theoremₛ pc_tarski_l (V total mem)
     (witness : ∀ {n} (ψ : UnarySchema n) (ρ : Env M n) (τ : Env N n),
       (∀ i, V (ρ.bound i) (τ.bound i)) → (∃ a, ψ.denote τ a) →
         ∃ x a, V x a ∧ ψ.denote τ a)
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (ρ : Env M n) (τ : Env N n) (par : ∀ i, V (ρ.bound i) (τ.bound i)) :
+    .. (φ : Formula 1 n) (closed : φ.FreeClosed)
+    (ρ τ par) :
     Formula.satisfies ρ φ ↔ Formula.satisfies τ φ := by
   have subset {x y a b} (xa : V x a) (yb : V y b) := pc_subset_l V total mem (by
     intro x y a b xa yb h
@@ -102,14 +100,12 @@ theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
       exact (ih closed (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr (h a)
 
 /-- 有界 Tarski–Vaught 判据只回拉有界式的见证，包括两个集合原子的成员反例。 -/
-theorem pc_tarski_delta_l (V : M.Domain → N.Domain → Prop)
-    (total : ∀ x, ∃ a, V x a)
-    (mem : ∀ {x y a b}, V x a → V y b → (M.mem x y ↔ N.mem a b))
+theoremₛ pc_tarski_delta_l (V total mem)
     (witness : ∀ {n} {ψ : Formula 1 (n+1)}, ψ.IsDelta0 → ψ.FreeClosed → ∀ (ρ : Env M n) (τ : Env N n),
       (∀ i, V (ρ.bound i) (τ.bound i)) → (∃ a, Formula.satisfies (τ.push a) ψ) →
         ∃ x a, V x a ∧ Formula.satisfies (τ.push a) ψ)
-    {n} {p : Formula 1 n} (hp : p.IsDelta0) (closed : p.FreeClosed)
-    (ρ : Env M n) (τ : Env N n) (par : ∀ i, V (ρ.bound i) (τ.bound i)) :
+    .. {p} (hp : p.IsDelta0) (closed : p.FreeClosed)
+    (ρ τ par) :
     Formula.satisfies ρ p ↔ Formula.satisfies τ p := by
   have subset {x y a b} (xa : V x a) (yb : V y b) := pc_subset_l V total mem (by
     intro x y a b xa yb h

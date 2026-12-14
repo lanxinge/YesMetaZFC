@@ -104,7 +104,7 @@ noncomputable def Co_prepared_q_d.condition_l {ω Ω A z X p₀ s x p : M.Domain
   parameter := q.parameter.elim fun m h => ⟨⟨x,m⟩,h⟩
   code := code
 
-theorem Co_prepared_q_d.archive_read_l {ω Ω A z X p₀ s x : M.Domain} {v : Fin 29 → M.Domain}
+theoremₛ Co_prepared_q_d.archive_read_l {ω Ω A z X p₀ s x} {v}
     (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v) : (∀ i, M.mem (v i) q.D) ∧ Co_c1_cert0_d kp v := by
   obtain_dep ⟨s,u,_,coords,_,cert⟩ := q.history
   let E := smdl_structure_l I (R := q.R) q.src.1.2.1
@@ -116,8 +116,8 @@ theorem Co_prepared_q_d.archive_read_l {ω Ω A z X p₀ s x : M.Domain} {v : Fi
   exact ⟨fun i => coords i ▸ (u i).property,(funext coords) ▸ ex⟩
 
 /-- 原档案携带末行及指定末箭头，原三元组在 T 中遗传可数。 -/
-theorem Co_prepared_q_d.lt_at_l {ω Ω A z X p₀ s x p : M.Domain} {v : Fin 29 → M.Domain}
-    (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v) (P : Co_pmax_condition_d Z ω Ω z p₀)
+theoremₛ Co_prepared_q_d.lt_at_l {ω Ω A z X p₀ s x p} {v}
+    (q) (P : Co_pmax_condition_d Z ω Ω z p₀)
     (code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p)
     (hz : v 8 = z) (hc : v 25 = P.c) (hk : v 9 = P.k.val) (hJ : v 10 = P.J.val) (ha : v 26 = P.a.val) :
     Kh_counted_in_d q.D ω p₀ ∧ Co_strength_at_d Z P (q.condition_l CM code) (v 23) := by
@@ -128,20 +128,18 @@ theorem Co_prepared_q_d.lt_at_l {ω Ω A z X p₀ s x p : M.Domain} {v : Fin 29 
     succ,q.diagram,q.linear,hz ▸ hc ▸ root,hk ▸ hJ ▸ q.successors,q.limits,last,tr,src,
     q.height_eq ▸ q.last,q.arrow,inside 21,ha ▸ q.parameter_image,hJ ▸ jJ,q.trace⟩
 
-theorem Co_prepared_q_d.lt_l {ω Ω A z X p₀ s x p : M.Domain} {v : Fin 29 → M.Domain}
-    (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v) (P : Co_pmax_condition_d Z ω Ω z p₀)
-    (code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p)
-    (hz : v 8 = z) (hc : v 25 = P.c) (hk : v 9 = P.k.val) (hJ : v 10 = P.J.val) (ha : v 26 = P.a.val) :
+theoremₛ Co_prepared_q_d.lt_l ..
+    (q P code hz hc hk hJ ha) :
     Co_pmax_lt_d Z P (q.condition_l CM code) :=
   let h := q.lt_at_l CM P code hz hc hk hJ ha
   ⟨h.1,(co_strength_at_iff_l Z P _).mpr ⟨v 23,h.2⟩⟩
 
 /-- 后一次真实加强运输准备得到的完整档案，给出对原条件的严格加强。 -/
-theorem Co_prepared_q_d.lt_trans_l {ω Ω A z X p₀ s x p₁ p₂ : M.Domain} {v : Fin 29 → M.Domain}
-    (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v) (P : Co_pmax_condition_d Z ω Ω z p₀)
+theoremₛ Co_prepared_q_d.lt_trans_l {ω Ω A z X p₀ s x p₁ p₂} {v}
+    (q P)
     (Q : Co_pmax_condition_d Z ω Ω z p₂) (hw : M.IsOmega ω)
     (code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁)
-    (hz : v 8 = z) (hc : v 25 = P.c) (hk : v 9 = P.k.val) (hJ : v 10 = P.J.val) (ha : v 26 = P.a.val)
+    (hz hc hk hJ ha)
     (upper : Co_pmax_lt_d Z (q.condition_l CM code) Q) : Co_pmax_lt_d Z P Q := by
   obtain_dep ⟨α,T,B,G,H,i,d,Y,S,j,J',_,diag,_,root,_,_,last,trY,dst,edge,_,yQ,jb,jJ,trace⟩ := upper.2
   have e := diag.elementary z i j q.c q.D q.R d Y S edge root last q.src.1 dst.1
@@ -159,9 +157,9 @@ theorem Co_prepared_q_d.lt_trans_l {ω Ω A z X p₀ s x p₁ p₂ : M.Domain} {
 set_option maxHeartbeats 80000 in
 /-- C2 与 C3 使用共同坍塌已经选出的准备滤子。
     小壳的强极限假设仅用于现有弱名称求值所需的全幂集模式。 -/
-theorem co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J r z P₀ R₀ U₀ A Tpos Tneg x σ : M.Domain}
+theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J r z P₀ R₀ U₀ A Tpos Tneg x σ}
     (h : Co_family_history_d CM ω Ω χ C a θ K b W P Q F B μ η X R c κ J r z)
-    (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω) (hη : Woodin_d I η)
+    (hw) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω) (hη : Woodin_d I η)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (strongχ : M.IsStrongLimitCardinal I χ)
     (hC : H_d I χ C) (dst₀ : Smem_d I a C R₀)
     (hK : H_d I θ K) (dst₁ : Smem_d I b K U₀) (strongθ : M.IsStrongLimitCardinal I θ)
@@ -180,7 +178,7 @@ theorem co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J r z
       (∀ y, M.mem y h.shells.D → (M.mem y q.J.val ↔ M.mem y (h.v 19))) := by
   let s := h.shells
   have dc := ZFC.dc_l I CM hw
-  obtain_dep ⟨id,idf⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, idf := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨id,idf.1⟩
   obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal

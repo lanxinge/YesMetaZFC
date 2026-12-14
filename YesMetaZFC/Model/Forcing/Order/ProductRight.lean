@@ -3,7 +3,7 @@ import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.Forcing.Stage.Extension
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Check
 import YesMetaZFC.Model.Forcing.Ground.Collapse
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 两个地模型条件序的内部积
 
@@ -21,14 +21,13 @@ structure Prod_d (Q T P U C R : M.Domain) : Prop where
   order : ∀ c d, Entry_d M c d R ↔ M.mem c C ∧ M.mem d C ∧
     ∃ q p r s, KPair_d M c q p ∧ KPair_d M d r s ∧ Entry_d M q r T ∧ Entry_d M p s U
 
-theorem Prod_d.components_l {Q T P U C R c q p : M.Domain} (h : Prod_d hZF Q T P U C R)
+theoremₛ Prod_d.components_l {Q T P U C R c q p} (h : Prod_d hZF Q T P U C R)
     (hc : M.mem c C) (pair : KPair_d M c q p) : M.mem q Q ∧ M.mem p P := by
   obtain_dep ⟨q',hq,p',hp,pair'⟩ := (h.pair c).mp hc
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
   exact ⟨hq,hp⟩
 
-theorem Prod_d.pair_order_l {Q T P U C R c d q p r s : M.Domain} (h : Prod_d hZF Q T P U C R)
-    (hc : M.mem c C) (hd : M.mem d C) (cp : KPair_d M c q p) (ds : KPair_d M d r s) :
+theoremₛ Prod_d.pair_order_l {Q T P U C R c d q p r s} (h hc) (hd : M.mem d C) (cp : KPair_d M c q p) (ds : KPair_d M d r s) :
     Entry_d M c d R ↔ Entry_d M q r T ∧ Entry_d M p s U := by
   constructor
   · intro cd
@@ -38,22 +37,12 @@ theorem Prod_d.pair_order_l {Q T P U C R c d q p r s : M.Domain} (h : Prod_d hZF
     exact ⟨qr,ps⟩
   · exact fun h' => (h.order c d).mpr ⟨hc,hd,q,p,r,s,cp,ds,h'⟩
 
-theorem product_order_l {Q T P U : M.Domain}
+theoremₛ product_order_l {Q T P U}
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) :
     ∃ C R, Prod_d hZF Q T P U C R ∧ Cond_order_d M C R C := by
-  obtain_dep ⟨C,pair⟩ := ZF.exists_cartesianProduct hZF I Q P
-  let ρ : Env M 2 := ⟨Fin.cases T (fun _ => U),fun _ => T⟩
-  let φ : BinarySchema 2 := {
-    code := closedₛ set[4] ⟪∃ q p r s,
-      ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,q,p) ∧ ⌜kpair_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,r,s) ∧
-      ⌜entry_m⌝ₚ(q,r,⌜(.bound 2 : Term 4)⌝ₛ) ∧ ⌜entry_m⌝ₚ(p,s,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
-  have sat c d : φ.denote ρ c d ↔
-      ∃ q p r s, KPair_d M c q p ∧ KPair_d M d r s ∧ Entry_d M q r T ∧ Entry_d M p s U := by
-    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨R,_,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
-  have order c d := (graph c d).trans (and_congr_right fun _ => and_congr_right fun _ => sat c d)
+  obtainₛ C, pair := ⟪Q × P⟫ using I
+  obtainₛ R, _rel, order := ⟪c, d ∈ C |
+    ∃ q p r s, KPair_d(c, q, p) ∧ KPair_d(d, r, s) ∧ Entry_d(q, r, T) ∧ Entry_d(p, s, U)⟫ using I
   have coeff {c q p} (hc : M.mem c C) (cp : KPair_d M c q p) : M.mem q Q ∧ M.mem p P := by
     obtain_dep ⟨q',hq,p',hp,cp'⟩ := (pair c).mp hc
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cp cp'
@@ -73,8 +62,8 @@ theorem product_order_l {Q T P U : M.Domain}
   · intro c _ cC
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((order c C).mp cC).2.1).elim
 
-theorem Prod_d.top_l {Q T P U C R b a c : M.Domain}
-    (h : Prod_d hZF Q T P U C R) (hb : M.mem b Q) (ha : M.mem a P)
+theoremₛ Prod_d.top_l {Q T P U C R b a c}
+    (h) (hb : M.mem b Q) (ha : M.mem a P)
     (qt : ∀ q, M.mem q Q → Entry_d M q b T) (pt : ∀ p, M.mem p P → Entry_d M p a U)
     (pair : KPair_d M c b a) : M.mem c C ∧ ∀ d, M.mem d C → Entry_d M d c R := by
   have hc := (h.pair c).mpr ⟨b,hb,a,ha,pair⟩
@@ -95,7 +84,7 @@ set_predicate Prod_formula_d / prod_m (Q T P U C R) in M using I, hZF.1 satisfie
   ⟪Formula.satisfies_isCartesianProduct_iff(C, Q, P) ∧ (∀ c d, entry_sat_l(c, d, R) ↔ c ∈ C ∧ d ∈ C ∧
     (∃ q p r s, kpair_sat_l(c, q, p) ∧ kpair_sat_l(d, r, s) ∧ entry_sat_l(q, r, T) ∧ entry_sat_l(p, s, U)))⟫
 
-theorem prod_sat_l {n} (ρ : Env M n) (Q T P U C R : Term n) :
+theoremₛ prod_sat_l {n} (ρ : Env M n) (Q T P U C R : Term n) :
     Formula.satisfies ρ (prod_m Q T P U C R) ↔
       Prod_d hZF (Q.eval ρ) (T.eval ρ) (P.eval ρ) (U.eval ρ) (C.eval ρ) (R.eval ρ) := by
   simp only [prod_m,Formula.satisfies_conj_iff,Formula.satisfies_isCartesianProduct_iff I,
@@ -116,19 +105,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Prod_d.right_map_l {Q T P U C R b : M.Domain} (product : Prod_d hZF Q T P U C R)
+theoremₛ Prod_d.right_map_l {Q T P U C R b} (product : Prod_d hZF Q T P U C R)
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (hb : M.mem b Q)
     (top : ∀ q, M.mem q Q → Entry_d M q b T) :
     ∃ F, M.IsSetFunctionFromTo I F P C ∧
       (∀ p c, Entry_d M p c F ↔ M.mem p P ∧ KPair_d M c b p) ∧ Reg_map_d M P U P C R C F := by
-  let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 2) (.bound 1) }
-  have sat p c : φ.denote ρ p c ↔ KPair_d M c b p := readₛ kpair_sat_l M hZF.1 ..
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := C)
-    (fun p _ => ((I).total b p).imp fun c pair => (sat p c).mpr pair)
-    (fun p _ c d hc hd => (I).unique ((sat p c).mp hc) ((sat p d).mp hd))
-    (fun p c hp hc => (product.pair c).mpr ⟨b,hb,p,hp,(sat p c).mp hc⟩)
-  have graph p c := (values p c).trans (and_congr_right fun _ => sat p c)
+  obtainₛ F, fn, graph := ⟪p ∈ P ↦ c ∈ C | KPair_d(c, b, p)⟫ using I
+  case total => exact fun p _ => (I).total b p
+  case unique => exact fun p _ c d hc hd => (I).unique hc hd
+  case bound => exact fun p c hp hc => (product.pair c).mpr ⟨b,hb,p,hp,hc⟩
   have nz {x A : M.Domain} (hx : M.mem x A) : x ≠ A := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) A (eq ▸ hx)
   refine ⟨F,fn,graph,⟨fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2,?_,?_,?_,?_⟩⟩
   · intro p c pc
@@ -152,10 +137,9 @@ theorem Prod_d.right_map_l {Q T P U C R b : M.Domain} (product : Prod_d hZF Q T 
       (product.pair_order_l hZF hv (fn.output_mem_of_pairMember rd) vr ((graph r d).mp rd).2).mpr ⟨top q hq,L.refl r hr⟩⟩
 
 /-- 任意积泛型实际包含右坐标像，故右因子扩张嵌入积扩张并固定地模型。 -/
-theorem Prod_d.right_extension_l {Q T P U C R b : M.Domain} (product : Prod_d hZF Q T P U C R)
-    (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (K : Cond_order_d M C R C)
-    (hb : M.mem b Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {G : M.Domain → Prop} (generic : Generic_d M C R C G) :
+theoremₛ Prod_d.right_extension_l .. (product O L) (K : Cond_order_d M C R C)
+    (hb top)
+    {G} (generic : Generic_d M C R C G) :
     ∃ H : M.Domain → Prop, Generic_d M P U P H ∧
       ∃ e : (extension_l M hZF P U P H).Domain → (extension_l M hZF C R C G).Domain,
         Function.Injective e ∧ (∀ a y, y ∈ e a ↔ ∃ x, x ∈ a ∧ e x = y) ∧

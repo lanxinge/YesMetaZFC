@@ -1,6 +1,6 @@
 import YesMetaZFC.Tactic.TheoryInclusion
 import YesMetaZFC.Logic.FirstOrder.Metatheory.Quantifier.Closure
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 
 /-!
 # 基本集合论的首组非逻辑公理

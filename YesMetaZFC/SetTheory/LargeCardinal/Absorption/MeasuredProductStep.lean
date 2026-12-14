@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原测度给出的传递后继实际抬高临界点。完整乘积和规范实数名都在
 共同低秩段，因而原滤子仍为泛型，且派生实数逐个相同。 -/
-theorem nm_product_step_l {Ω κ U V c X R H : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ nm_product_step_l {Ω κ U V c X R H : M.Domain} (hw : M.IsOmega Ω)
     (wκ : M.mem Ω κ) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
     (rank : V_d I κ V) (source : Smem_d I c X R) (trans : M.TransitiveSet X)

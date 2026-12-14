@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在传递载体内部相对化一个封闭句子，恰好读取外部实际成员层的同一句子。 -/
-private theorem er_layer_sentence_l {C W : M.Domain} (tr : M.TransitiveSet C) (tw : M.TransitiveSet W)
+private theoremₛ er_layer_sentence_l {C W : M.Domain} (tr : M.TransitiveSet C) (tw : M.TransitiveSet W)
     {nc : Nonempty {x // M.mem x C}} (nw : Nonempty {x // M.mem x W}) (wc : M.mem W C)
     (φ : Sentence) (f : FreeVarId → (rt_model_l C nc).Domain) :
     Formula.satisfies (⟨fun _ => ⟨W,wc⟩,f⟩ : Env (rt_model_l C nc) 1)
@@ -35,7 +35,7 @@ private theorem er_layer_sentence_l {C W : M.Domain} (tr : M.TransitiveSet C) (t
     (sat.trans (pc_sentence_l H left right (fun {_ _ _ _} => mem) φ))
 
 /-- 源点相对层的整套 ZFC 与精确序数截口，沿固定实数种子的实际初等图一起反映。 -/
-theorem er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
+theoremₛ er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
     (ts : M.TransitiveSet S) (trC : M.TransitiveSet C) (trX : M.TransitiveSet X)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     (zC : (rt_model_l C nc).Models ZF) (zX : (rt_model_l X nx).Models ZF)

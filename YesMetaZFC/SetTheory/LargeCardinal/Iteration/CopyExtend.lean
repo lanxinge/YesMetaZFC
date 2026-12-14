@@ -14,9 +14,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 消费现用复制步的实际输出，构造完整的新历史及其最后一行。 -/
-theorem Ic_history_d.active_push_l
-    {ω c θ T Q G E L n m H S Q' G' k a b d N Rn B σ u U β X Rx A π z Z α
-      P Rp C τ v Y γ j j₀ p κ ρ F κ' ρ' F' l₀ A₀ V₀ D₀ t₀ χ : M.Domain}
+theoremₛ Ic_history_d.active_push_l
+    {ω c θ T Q G E L n m H S Q' G' k a b d N Rn B σ u U β X Rx A π z Z α P Rp C τ v Y γ j j₀ p κ ρ F κ' ρ' F' l₀ A₀ V₀ D₀ t₀ χ}
     (tree : It_tree_d hZF ω c θ T Q G E)
     (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
     (hn : M.mem n ω) (hm : M.SuccessorOf m n) (pred : It_pred_d T k m)
@@ -250,10 +249,9 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 同一原后继、完整池和共同层先产生实际复制行，随后直接装配整份历史。 -/
-theorem Ic_history_d.copy_step_l
-    {c₀ θ T Q G E Λ n m JH ST QT GT k p χ : M.Domain}
-    {ω c X A π z Z α b Ns B σ u U β Rₕ Rₓ κ L F o P Rₚ j₀ zs Γ ks
-      Vₚ Ls Js Os Zs Ds ps Vs Ws qs D₀ η Dp Bp t₀ l U₁ V₂ Γ₁ k₁ : M.Domain}
+theoremₛ Ic_history_d.copy_step_l
+    {c₀ θ T Q G E Λ n m JH ST QT GT k p χ}
+    {ω c X A π z Z α b Ns B σ u U β Rₕ Rₓ κ L F o P Rₚ j₀ zs Γ ks Vₚ Ls Js Os Zs Ds ps Vs Ws qs D₀ η Dp Bp t₀ l U₁ V₂ Γ₁ k₁}
     (mx : Smdl_d J c X Rₓ) (mh : Smdl_d J b Ns Rₕ)
     (hN : (smdl_structure_l J (R := Rₕ) mh.2.1).Models KP)
     (w ξ ℓ e X₀ δ K₀ R₀ U₀ β₀ A₀ Q₀ B₀ e₀ : (smdl_structure_l J (R := Rₕ) mh.2.1).Domain)
@@ -297,8 +295,8 @@ theorem Ic_history_d.copy_step_l
     (endpoint : Rd_entry_d ℓ.val l t₀) (layer : Rd_entry_d U₁ V₂ t₀)
     (tree : It_tree_d hZ ω c₀ θ T Q G E)
     (hist : Ic_history_d hZ ω T Q G E Λ m JH ST QT GT)
-    (hn : M.mem n ω) (hm : M.SuccessorOf m n) (pred : It_pred_d T k m)
-    (hc : Rd_entry_d k c Q) (hb : Rd_entry_d n b Q) (ho : Rd_entry_d m o Q)
+    (hn hm pred)
+    (hc : Rd_entry_d k c Q) (hb) (ho : Rd_entry_d m o Q)
     (edge : It_map_d G k m j₀) (move : Rd_entry_d n p E)
     (payload : It_payload_d p ξ.val ℓ.val e.val) (active : Rd_entry_d n ℓ.val Λ) (lf : M.IsSetFunction J Λ)
     (ai : Ic_at_d JH k X A π z Z α) (an : Ic_at_d JH n Ns B σ u U β)

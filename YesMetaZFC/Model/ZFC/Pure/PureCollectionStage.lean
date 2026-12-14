@@ -32,7 +32,7 @@ noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.sign
   function := functionGraph
   relation := PureNaturalRelations.interpretation.relation
 
-theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip
     [.finiteSubsetCollection, .powerSetBijection, .indexOrder, .finiteSequenceSpace]
@@ -49,12 +49,12 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
-theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes .. (hℳ) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
 /-- 通过纯翻译相同来传输满足关系，避免展开模型取值的选择证明。 -/
-theorem specification_transfer {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {parameters : SortContext Nonlogical.BasicSetTheory.signature}
+theoremₛ specification_transfer .. (hℳ)
+    {parameters}
     (spec : Formula Nonlogical.BasicSetTheory.signature [] parameters)
     (hTranslate : openFormula interpretation spec = openFormula PureNaturalRelations.interpretation spec)
     (args : Values (expansion hℳ).model.Carrier parameters) :
@@ -62,20 +62,20 @@ theorem specification_transfer {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mo
       spec.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureStageTwoSemantics.realizes hℳ, realizes hℳ]
 
-theorem bounded_graph_equation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
+theoremₛ bounded_graph_equation {symbol}
     (primitive : PureBoundedDefinitions.Primitive symbol) :
     interpretation.function symbol = PureBoundedDefinitions.graph primitive := by
   cases primitive <;> rfl
 
-theorem bounded_translation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
-    (primitive : PureBoundedDefinitions.Primitive symbol) :
+theoremₛ bounded_translation ..
+    (primitive) :
     openFormula interpretation (PureBoundedDefinitions.specification primitive) =
       openFormula PureNaturalRelations.interpretation (PureBoundedDefinitions.specification primitive) := by
   cases primitive <;> rfl
 
 /-- 新函数的原成员规格在同一模型中成立，且无需强化原 guard。 -/
-theorem bounded_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : PureBoundedDefinitions.Primitive symbol)
+theoremₛ bounded_specification .. (hℳ)
+    {symbol} (primitive)
     (args : Values (expansion hℳ).model.Carrier (Nonlogical.BasicSetTheory.signature.funcDomain symbol)) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) symbol ((PureBoundedDefinitions.specification primitive)) args output := by
   apply ((realizes hℳ).function symbol args output).symm.trans
@@ -83,7 +83,7 @@ theorem bounded_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mod
   exact (PureBoundedDefinitions.graph_correct hℳ primitive args output).trans
     (specification_transfer hℳ _ (bounded_translation primitive) (.cons output args))
 
-theorem finite_sequence_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ finite_sequence_specification .. (hℳ)
     (source output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .finiteSequenceSpace
       ((Nonlogical.BasicSetTheory.finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here))) (.cons source .nil) output := by

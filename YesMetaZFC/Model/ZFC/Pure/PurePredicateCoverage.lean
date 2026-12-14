@@ -12,14 +12,14 @@ open _root_.YesMetaZFC.Automation.PredicateExpansion
 set_option autoImplicit false
 universe u
 
-private theorem selected_m {P : RelationSymbol → Prop} {s : RelationSymbol → Bool}
+private theoremₛ selected_m {P} {s}
     (new : Rows P (relationSymbols.toList.filter s)) (a : RelationSymbol) (ha : s a = true) :
     P a := by
   apply new.at_mem
   exact List.mem_filter.mpr ⟨Array.mem_toList_iff.mpr (Array.mem_of_getElem? (relation_roundtrip a)), ha⟩
 
 /-- 分别检查语法替换和关系解释的未选行，避免对每个符号展开整个模型的满足关系。 -/
-theorem atom_m {M : Structure.{0,0,0,u} signature} {b d : SortContext signature}
+theoremₛ atom_m {M : Structure.{0,0,0,u} signature} {b d : SortContext signature}
     (s : RelationSymbol → Bool) (env : Env M b d)
     (p : ∀ r, Arguments signature b d (signature.relDomain r) → Formula signature b d)
     (q : Relations M)
@@ -35,7 +35,7 @@ theorem atom_m {M : Structure.{0,0,0,u} signature} {b d : SortContext signature}
     exact fun _ => Iff.rfl
 
 /-- 比较两组关系赋值时，只需核验选中行的逐点等价。 -/
-theorem rel_iff_m {δ : RelationSymbol → Type u} (s : RelationSymbol → Bool)
+theoremₛ rel_iff_m {δ : RelationSymbol → Type u} (s)
     {f g : ∀ a, δ a → Prop}
     (same : outside relationSymbols s f = outside relationSymbols s g)
     (new : Rows (fun a => ∀ v, f a v ↔ g a v) (relationSymbols.toList.filter s)) :
@@ -46,7 +46,7 @@ theorem rel_iff_m {δ : RelationSymbol → Type u} (s : RelationSymbol → Bool)
   | true => balance [selected_m new]
 
 /-- 未选关系相同，选中关系单调，故正公式对整组关系单调。 -/
-theorem positive_m {M : Structure.{0,0,0,u} signature} (s : RelationSymbol → Bool)
+theoremₛ positive_m {M : Structure.{0,0,0,u} signature} (s)
     (f g : Relations M)
     (same : outside relationSymbols s f = outside relationSymbols s g)
     (new : Rows (fun a => ∀ v, f a v → g a v) (relationSymbols.toList.filter s))

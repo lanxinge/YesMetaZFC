@@ -15,7 +15,7 @@ universe u
 noncomputable def Gh_fixed_d (B : Mv_bg_m.{u}) (A : B.world_m) (c : B.model.Domain) : Prop :=
   Gh_family_d B c ∧ ∃ M : B.world_m, M.code = c ∧ ∀ P, Mv_ssy_d M.native_l P ↔ Mv_ssy_d A.native_l P
 
-theorem gh_fixed_code_l {B : Mv_bg_m.{u}} (A M : B.world_m) (h : Gh_fixed_d B A M.code) :
+theoremₛ gh_fixed_code_l {B : Mv_bg_m.{u}} (A M : B.world_m) (h : Gh_fixed_d B A M.code) :
     ∀ P, Mv_ssy_d M.native_l P ↔ Mv_ssy_d A.native_l P := by
   obtain_dep ⟨_,N,e,s⟩ := h
   cases M with
@@ -27,7 +27,7 @@ theorem gh_fixed_code_l {B : Mv_bg_m.{u}} (A M : B.world_m) (h : Gh_fixed_d B A 
       obtain ⟨rfl,rfl⟩ := smdl_unique_l B.pair_l k l
       exact s
 
-theorem gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (A : (gh_sg_m hw).world_m) (hA : Gh_family_d (gh_sg_m hw) A.code) :
     Mv_axioms_d (gh_sg_m hw) (Gh_fixed_d (gh_sg_m hw) A) := by
   let B := gh_sg_m hw
@@ -63,14 +63,14 @@ theorem gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     exact ⟨M,z,hM,gh_sg_mirage_l hw M z hM.1⟩
   · have z := (gh_family_code_l M hM.1).1
     have Z := B.models_l z
-    obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+    obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
     obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hω
     obtain_dep ⟨q,z,h,_⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM.1 ω U hU
     exact_pack ⟨M,z,ω,U,q,hM,hω,h⟩
   · obtain_dep ⟨q,z,h,i⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM.1 D U hU
     exact_pack ⟨M,z,D,U,q,hM,h,i⟩
 
-theorem mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
+theoremₛ mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
     ∃ e : M.native_l.Domain → N.native_l.Domain, Function.Injective e ∧ Function.Surjective e ∧
       ∀ x y, M.native_l.mem x y ↔ N.native_l.mem (e x) (e y) := by
   obtain_dep ⟨j,b,r⟩ := h
@@ -84,7 +84,7 @@ theorem mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
   obtain_dep ⟨x,hx,xy⟩ := b.2 y.val y.property
   exact ⟨⟨x,hx⟩,Subtype.ext (b.1.1.1.2 _ _ _ (he ⟨x,hx⟩) xy)⟩
 
-theorem gh_sg_iso_code_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_iso_code_l .. (hw)
     (M N : (gh_sg_m hw).world_m) (e : M.native_l.Domain → N.native_l.Domain)
     (i : Function.Injective e) (o : Function.Surjective e)
     (m : ∀ x y, M.native_l.mem x y ↔ N.native_l.mem (e x) (e y)) : M.iso_d N := by
@@ -94,17 +94,15 @@ theorem gh_sg_iso_code_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain ⟨y,rfl,rfl⟩ := (r y b).mp hb
   exact m x y
 
-theorem gh_sg_family_image_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    {M N : (gh_sg_m hw).world_m} (hM : Gh_family_d (gh_sg_m hw) M.code)
-    (e : M.native_l.Domain → N.native_l.Domain) (i : Function.Injective e) (o : Function.Surjective e)
-    (m : ∀ x y, M.native_l.mem x y ↔ N.native_l.mem (e x) (e y)) :
+theoremₛ gh_sg_family_image_l .. (hw)
+    {M N} (hM : Gh_family_d (gh_sg_m hw) M.code)
+    (e i o m) :
     Gh_family_d (gh_sg_m hw) N.code := by
   obtain_dep ⟨z,s,f,hf⟩ := gh_family_code_l M hM
   exact_pack ⟨N,rfl,gh_zfc_wf_l SG_set.mem_wf N (gh_mem_models_l e o m ((gh_sg_m hw).models_l z)),
     gh_mem_sat_l e i o m s,e ∘ f,o.comp hf⟩
 
-theorem gh_sg_fixed_member_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    (A M : (gh_sg_m hw).world_m) :
+theoremₛ gh_sg_fixed_member_l {w} (hw A M) :
     (gh_sg_m hw).member_d (Gh_fixed_d (gh_sg_m hw) A) M ↔ Gh_fixed_d (gh_sg_m hw) A M.code := by
   constructor
   · rintro ⟨N,hN,h⟩
@@ -115,14 +113,14 @@ theorem gh_sg_fixed_member_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   · intro h
     exact ⟨M,h,(gh_sg_m hw).iso_refl_l M⟩
 
-theorem gh_sg_family_parameter_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
+theoremₛ gh_sg_family_parameter_l .. (hw) :
     ∃ p, ∀ c, Mv_family_formula_d (gh_sg_m hw).pair_l p c ↔ Gh_family_d (gh_sg_m hw) c := by
   let B := gh_sg_m hw
   let I := B.pair_l
-  obtain ⟨W,hW⟩ := ZF.exists_cartesianProduct B.zf I w w
-  obtain ⟨X,hX⟩ := ZF.exists_powerSet B.zf w
-  obtain ⟨R,hR⟩ := ZF.exists_powerSet B.zf W
-  obtain ⟨L,hL⟩ := ZF.exists_cartesianProduct B.zf I X R
+  obtainₛ W, hW := ⟪(w : B.model.Domain) × w⟫ via B.zf
+  obtainₛ X, hX := ⟪𝒫(w)⟫ via B.zf
+  obtainₛ R, hR := ⟪𝒫(W)⟫ via B.zf
+  obtainₛ L, hL := ⟪X × R⟫ using I via B.zf
   obtain ⟨p,hp⟩ := SG_set.separation L (Gh_family_d B)
   refine ⟨p,fun c => ⟨?_,?_⟩⟩
   · rintro ⟨A,S,k,d,hd,Y,T,j,l,g⟩

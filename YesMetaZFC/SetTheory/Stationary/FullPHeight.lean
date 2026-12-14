@@ -34,7 +34,7 @@ noncomputable def Fe_ordinal_map_d (H : E.Domain) : Prop := Fn0_d (e m) C H ∧
 
 include hω limit rank carrier order generic hE inj full quot
 
-theorem fe_ordinal_map_exists_l : ∃ H,
+theoremₛ fe_ordinal_map_exists_l : ∃ H,
     Fe_ordinal_map_d hZFC order generic e (m := m) (V := V) (q := q) (C := C) H := by
   obtain_dep ⟨T,fn,read⟩ := fo_table_exists_l Z limit rank
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full m V T).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
@@ -56,7 +56,7 @@ include map
 
 omit hE in
 /-- 规范序数图在实际集合商中精确枚举全部前驱。 -/
-theorem fe_ordinal_map_pred_l {β B D : E.Domain} (βB : Rd_entry_d β B H) (hD : E.mem D C) :
+theoremₛ fe_ordinal_map_pred_l {β B D} (βB : Rd_entry_d β B H) (hD : E.mem D C) :
     Rd_entry_d D B L ↔ ∃ α, E.mem α β ∧ Rd_entry_d α D H := by
   obtain ⟨b,hb,rfl⟩ := (full m β).mp (map.1.bound_l βB).1
   obtain_dep ⟨r,hr,rB,copyb⟩ := map.2 b hb B βB
@@ -81,7 +81,7 @@ theorem fe_ordinal_map_pred_l {β B D : E.Domain} (βB : Rd_entry_d β B H) (hD 
     exact (quot.membership t r D B ht hr tD rB).mpr tr
 
 /-- 将实际序数图与实际坍塌图复合；其每个值满足原成员递归方程。 -/
-theorem fe_ordinal_collapse_identity_l {U f : E.Domain} (collapse : Fn0_d C U f)
+theoremₛ fe_ordinal_collapse_identity_l {U f} (collapse : Fn0_d C U f)
     (graph : Wc_graph_d C L f) :
     ∀ β B x, Rd_entry_d β B H → Rd_entry_d B x f → x = β := by
   obtain_dep ⟨K,comp⟩ := cp0_exists_l (ZF.modelsKP hE) map.1 collapse
@@ -108,11 +108,10 @@ theorem fe_ordinal_collapse_identity_l {U f : E.Domain} (collapse : Fn0_d C U f)
   balance [fe_recursion_identity_l, comp.1, ((comp.value_l map.1 collapse βB).mpr Bx)]
 
 /-- 每个 β<m 的规范副本在实际坍塌中恰为 check(β)。 -/
-theorem fe_ordinal_collapse_value_l {U f : E.Domain} (collapse : Fn0_d C U f)
-    (graph : Wc_graph_d C L f) {β : M.Domain} (hβ : M.mem β m)
-    {r : Ft_rep_m I G} (hr : Fe_bounded_d Z V r)
+theoremₛ fe_ordinal_collapse_value_l .. (collapse graph) {β} (hβ : M.mem β m)
+    {r} (hr : Fe_bounded_d Z V r)
     (copy : Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r))
-    {B x : E.Domain} (rB : Rd_entry_d (e r.graph) B q) (Bx : Rd_entry_d B x f) : x = e β := by
+    {B x} (rB : Rd_entry_d (e r.graph) B q) (Bx : Rd_entry_d B x f) : x = e β := by
   obtain_dep ⟨D,_,βD⟩ := map.1.2.1 (e β) ((image_member_l e inj full).mpr hβ)
   obtain_dep ⟨s,hs,sD,copys⟩ := map.2 β hβ D βD
   have eq := ft_ordinal_unique_l hZFC hω rank carrier order generic copy copys
@@ -122,7 +121,7 @@ theorem fe_ordinal_collapse_value_l {U f : E.Domain} (collapse : Fn0_d C U f)
 
 omit map in
 /-- 自动取得规范序数图，真实坍塌覆盖 check(m) 的每个成员。 -/
-theorem fe_collapse_ordinals_l {U f : E.Domain} (collapse : Fn0_d C U f) (graph : Wc_graph_d C L f) :
+theoremₛ fe_collapse_ordinals_l .. (collapse graph) :
     E.MemberSubset (e m) U ∧
     ∀ (β : M.Domain) (r : Ft_rep_m I G), M.mem β m → Fe_bounded_d Z V r →
       Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r) →
@@ -139,9 +138,9 @@ theorem fe_collapse_ordinals_l {U f : E.Domain} (collapse : Fn0_d C U f) (graph 
 
 omit map in
 /-- 实际坍塌对应把任意低序数副本识别为同一个规范旧序数。 -/
-theorem Fe_collapse_d.ordinal_value_l {U f : E.Domain} (iso : Wc_iso_d C L U f)
+theoremₛ Fe_collapse_d.ordinal_value_l {U f : E.Domain} (iso : Wc_iso_d C L U f)
     {β : M.Domain} {p : Ft_raw_m Z order generic} {x : E.Domain}
-    (hβ : M.mem β m) (copy : Ft_ordinal_d hZFC order generic β p)
+    (hβ) (copy : Ft_ordinal_d hZFC order generic β p)
     (value : Fe_collapse_d Z order generic e V q f p x) : x = e β := by
   obtain_dep ⟨B,⟨r,hr,rfl,rB⟩,Bx⟩ := value
   exact (fe_collapse_ordinals_l hZFC hω limit rank carrier order generic hE e inj full quot
@@ -177,7 +176,7 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 include hω rank carrier order generic hE inj full quot iso
 
-theorem fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+theoremₛ fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) :
     ∀ x, E.mem x U ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
   have limit := regular.isLimitOrdinal
@@ -201,7 +200,7 @@ theorem fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardina
   · intro hx
     exact ⟨ordinals x hx,hEm.mem hx⟩
 
-theorem fe_p_height_l (measurable : Measurable_d I m) :
+theoremₛ fe_p_height_l (measurable : Measurable_d I m) :
     ∀ x, E.mem x U ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
   have fj := measurable_fully_jonsson_l hZFC hω measurable
   balance [fe_p_height_cofinal_l, ft_jonsson_measurable_l, fj.2.1, fj.2.2.1, fj.2.2.2.1]

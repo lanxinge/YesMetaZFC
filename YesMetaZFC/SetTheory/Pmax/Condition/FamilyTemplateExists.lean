@@ -17,7 +17,7 @@ noncomputable def Kq_value_d (J : kpair_convention_l.Interpretation M) (ω Q F T
     {n : Nat} (v : Fin n → M.Domain) : Prop :=
   ∃ s b, Wt_seq_d J v s ∧ Rs_pack_d J ω s b ∧ Tp_projection_d J ω ω Q F T b
 
-theorem kq_value_iff_l (z : M.Models ZF) {n : Nat} {ω Q F T s b : M.Domain} {v : Fin n → M.Domain}
+theoremₛ kq_value_iff_l (z : M.Models ZF) {n : Nat} {ω Q F T s b : M.Domain} {v : Fin n → M.Domain}
     (ws : Wt_seq_d (kp_pair_l (ZF.modelsKP z)) v s) (pack : Rs_pack_d (kp_pair_l (ZF.modelsKP z)) ω s b) :
     Tp_projection_d (kp_pair_l (ZF.modelsKP z)) ω ω Q F T b ↔ Kq_value_d (kp_pair_l (ZF.modelsKP z)) ω Q F T v := by
   refine ⟨fun h => ⟨s,b,ws,pack,h⟩,?_⟩
@@ -26,7 +26,7 @@ theorem kq_value_iff_l (z : M.Models ZF) {n : Nat} {ω Q F T s b : M.Domain} {v 
   subst t
   exact (rs_pack_unique_l z pc pack) ▸ h
 
-theorem kq_normalized_tree_l {ω Ω Λ A T : M.Domain}
+theoremₛ kq_normalized_tree_l {ω Ω Λ A T}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ht : M.mem T d.W) (n : Nat) :
     ∃ S, Tree_d d.F S ∧
       (∀ r, Fn0_d ω ω r → (Tp_projection_d I ω ω d.Q d.F S r ↔ Td_measured_projection_d ω d.P d.Q S d.U r)) ∧
@@ -59,7 +59,7 @@ theorem kq_normalized_tree_l {ω Ω Λ A T : M.Domain}
       (image_product_l (hEN := ZE.1) (hPN := KP.exists_pair KE) e ei ef d.pair) raw.real_l.1 pack.1.1 ev
     balance [p.trans, kq_value_iff_l]
 
-theorem Kq_template_d.value_l {k : Nat} {ω A B Q F U : M.Domain} {ψ : Rt_form_m k}
+theoremₛ Kq_template_d.value_l {k} {ω A B Q F U} {ψ}
     (repr : Kq_template_d I ω A B Q F U ψ) (v : Fin k → M.Domain) (vB : ∀ i, M.mem (v i) B) :
     Kq_value_d I ω Q F U v ↔ Rt_truth_d A B ψ v := by
   obtain_dep ⟨s,b,ws,_,pack,h⟩ := repr v vB
@@ -67,8 +67,8 @@ theorem Kq_template_d.value_l {k : Nat} {ω A B Q F U : M.Domain} {ψ : Rt_form_
 
 /-- 地面的实数量词方程沿实际小强迫成立。绑定值在扩张的完整实数域中取值，
     父树与子树仍是准备族中的原树。 -/
-theorem co_family_template_exists_l {ω Ω Λ A T S W τ : M.Domain} {n : Nat} {φ : Rt_form_m (n+1)}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (oβ : M.IsOrdinal d.β)
+theoremₛ co_family_template_exists_l {ω Ω Λ A T S W τ : M.Domain} {n : Nat} {φ : Rt_form_m (n+1)}
+    (d hw) (oβ : M.IsOrdinal d.β)
     (tW : M.mem T d.W) (sW : M.mem S d.W)
     (parent : Kq_template_d I ω A d.B d.Q d.F T (.existsR φ)) (child : Kq_template_d I ω A d.B d.Q d.F S φ)
     (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)

@@ -30,19 +30,19 @@ noncomputable def Equivalent (result : Result background) {sort : σ.SortSymbol}
   result.candidate (.equal left right)
 
 omit [DecidableEq σ.SortSymbol] in
-theorem equivalent_refl (result : Result background)
+theoremₛ equivalent_refl (result : Result background)
     {sort : σ.SortSymbol} (term : OpenTerm (HSignature σ) [] sort) :
     Equivalent result term term :=
   result.equal_mem_refl term
 
 omit [DecidableEq σ.SortSymbol] in
-theorem equivalent_symm (result : Result background)
+theoremₛ equivalent_symm (result)
     {sort : σ.SortSymbol} {left right : OpenTerm (HSignature σ) [] sort}
     (h : Equivalent result left right) : Equivalent result right left :=
   result.equal_mem_symm h
 
 omit [DecidableEq σ.SortSymbol] in
-theorem equivalent_trans (result : Result background)
+theoremₛ equivalent_trans (result)
     {sort : σ.SortSymbol}
     {left middle right : OpenTerm (HSignature σ) [] sort}
     (h₁ : Equivalent result left middle)
@@ -75,15 +75,15 @@ noncomputable def representative (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 所选代表回到原商类。 -/
-theorem classOf_representative (result : Result background)
-    {sort : σ.SortSymbol} (value : Carrier result sort) :
+theoremₛ classOf_representative (result)
+    {sort} (value : Carrier result sort) :
     classOf result (representative result value) = value :=
   Classical.choose_spec (Quotient.exists_rep value)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 所选代表与任意给定代表候选等价。 -/
-theorem representative_equivalent (result : Result background)
-    {sort : σ.SortSymbol} (term : OpenTerm (HSignature σ) [] sort) :
+theoremₛ representative_equivalent (result)
+    .. (term) :
     Equivalent result (representative result (classOf result term)) term :=
   Quotient.exact (classOf_representative result (classOf result term))
 
@@ -123,7 +123,7 @@ noncomputable def weakenBound {τ : Signature.{u, v, w}}
   | .fixed frame head =>
       .fixed (frame.weakenBound introduced) (head.weakenBound introduced)
 
-@[simp] theorem instantiateTop_fill_weakenBound
+@[simp] theoremₛ instantiateTop_fill_weakenBound
     {τ : Signature.{u, v, w}}
     {bound free : SortContext τ} {whole rest : List τ.SortSymbol}
     {introduced : τ.SortSymbol}
@@ -157,7 +157,7 @@ inductive EquivalentArguments (result : Result background) :
 namespace EquivalentArguments
 
 omit [DecidableEq σ.SortSymbol] in
-theorem symm {result : Result background} {sorts : List σ.SortSymbol}
+theoremₛ symm {result : Result background} {sorts : List σ.SortSymbol}
     {left right : Arguments (HSignature σ) [] [] sorts}
     (h : EquivalentArguments result left right) :
     EquivalentArguments result right left := by
@@ -169,7 +169,7 @@ end EquivalentArguments
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 在函数应用的当前参数位置执行一次 Leibniz 替换。 -/
-private theorem app_replace_head (result : Result background)
+private theoremₛ app_replace_head (result)
     (function : (HSignature σ).FuncSymbol)
     {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
     (frame : Prefix (HSignature σ) [] []
@@ -198,8 +198,7 @@ private theorem app_replace_head (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 函数符号对候选等词逐参数合同，拉链记录已处理前缀。 -/
-private theorem app_mem_congr_prefix (result : Result background)
-    (function : (HSignature σ).FuncSymbol)
+private theoremₛ app_mem_congr_prefix (result function)
     {sorts : List σ.SortSymbol}
     (frame : Prefix (HSignature σ) [] []
       ((HSignature σ).funcDomain function) sorts)
@@ -220,10 +219,8 @@ private theorem app_mem_congr_prefix (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 函数符号对候选等词逐参数合同。 -/
-theorem app_mem_congr (result : Result background)
-    (function : (HSignature σ).FuncSymbol)
-    {left right : Arguments (HSignature σ) [] []
-      ((HSignature σ).funcDomain function)}
+theoremₛ app_mem_congr (result function)
+    {left right}
     (hArguments : EquivalentArguments result left right) :
     Equivalent result (.app function left) (.app function right) := by
   simpa [Prefix.fill] using
@@ -231,14 +228,13 @@ theorem app_mem_congr (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 在关系原子的当前参数位置执行一次 Leibniz 替换。 -/
-private theorem rel_replace_head (result : Result background)
+private theoremₛ rel_replace_head (result)
     (relation : (HSignature σ).RelSymbol)
     {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
     (frame : Prefix (HSignature σ) [] []
       ((HSignature σ).relDomain relation) (sort :: sorts))
     {left right : OpenTerm (HSignature σ) [] sort}
-    (suffix : Arguments (HSignature σ) [] [] sorts)
-    (hEquality : Equivalent result left right)
+    (suffix hEquality)
     (hSource : result.candidate
       (.rel relation (frame.fill (.cons left suffix)))) :
     result.candidate (.rel relation (frame.fill (.cons right suffix))) := by
@@ -256,13 +252,12 @@ private theorem rel_replace_head (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 关系原子在逐参数候选等词下保持成员关系。 -/
-private theorem rel_mem_congr_prefix (result : Result background)
-    (relation : (HSignature σ).RelSymbol)
+private theoremₛ rel_mem_congr_prefix (result relation)
     {sorts : List σ.SortSymbol}
     (frame : Prefix (HSignature σ) [] []
       ((HSignature σ).relDomain relation) sorts)
     {left right : Arguments (HSignature σ) [] [] sorts}
-    (hArguments : EquivalentArguments result left right)
+    (hArguments)
     (hSource : result.candidate (.rel relation (frame.fill left))) :
     result.candidate (.rel relation (frame.fill right)) := by
   induction hArguments with
@@ -276,10 +271,8 @@ private theorem rel_mem_congr_prefix (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 关系原子的候选成员关系只依赖参数等词类。 -/
-theorem rel_mem_congr_iff (result : Result background)
-    (relation : (HSignature σ).RelSymbol)
-    {left right : Arguments (HSignature σ) [] []
-      ((HSignature σ).relDomain relation)}
+theoremₛ rel_mem_congr_iff (result relation)
+    {left right}
     (hArguments : EquivalentArguments result left right) :
     result.candidate (.rel relation left) ↔
       result.candidate (.rel relation right) := by
@@ -337,8 +330,8 @@ mutual
 /--
 闭项求值等于自身商类；参数分支同时记录所选代表与原参数逐项候选等价。
 -/
-theorem eval_eq_classOf (result : Result background)
-    {sort : σ.SortSymbol} (term : OpenTerm (HSignature σ) [] sort) :
+theoremₛ eval_eq_classOf (result)
+    .. (term) :
     Term.eval (canonical_env (σ := σ) result) term =
       classOf (σ := σ) result term := by
 
@@ -352,7 +345,7 @@ theorem eval_eq_classOf (result : Result background)
         (eval_arguments_equivalent result arguments))
 
 /-- 闭项实参求值后，固定代表与原实参逐项候选等价。 -/
-theorem eval_arguments_equivalent (result : Result background)
+theoremₛ eval_arguments_equivalent (result)
     {sorts : List σ.SortSymbol}
     (arguments : Arguments (HSignature σ) [] [] sorts) :
     EquivalentArguments result

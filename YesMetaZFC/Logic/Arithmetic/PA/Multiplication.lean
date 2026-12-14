@@ -13,7 +13,7 @@ variable {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
-theorem zero_mul_m (t : Term signature_m [] Δ .num) :
+theoremₛ zero_mul_m (t : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (mul_m zero_m t) zero_m) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let φ : Formula signature_m [] (.num :: Δ) :=
@@ -26,13 +26,13 @@ theorem zero_mul_m (t : Term signature_m [] Δ .num) :
       (Derives.eq_trans (Q.add_zero_m hQ _)
         (Derives.assumption List.mem_cons_self))
 
-theorem mul_one_m (t : Term signature_m [] Δ .num) :
+theoremₛ mul_one_m (t) :
     Derives T Γ (.equal (mul_m t (succ_m zero_m)) t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   exact Derives.eq_trans (Q.mul_succ_m hQ t zero_m)
     (Derives.eq_trans (add_left_congr_m t (Q.mul_zero_m hQ t)) (zero_add_m hO t))
 
-theorem one_mul_m (t : Term signature_m [] Δ .num) :
+theoremₛ one_mul_m (t) :
     Derives T Γ (.equal (mul_m (succ_m zero_m) t) t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let φ : Formula signature_m [] (.num :: Δ) :=
@@ -44,7 +44,7 @@ theorem one_mul_m (t : Term signature_m [] Δ .num) :
     balance [Derives.eq_trans, Q.mul_succ_m, Q.add_succ_m, succ_congr_m, Q.add_zero_m,
       Derives.assumption, List.mem_cons_self]
 
-theorem succ_mul_m (s t : Term signature_m [] Δ .num) :
+theoremₛ succ_mul_m (s t : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (mul_m (succ_m s) t) (add_m (mul_m s t) t)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let u := s.weakenFree sort_m.num
@@ -78,7 +78,7 @@ theorem succ_mul_m (s t : Term signature_m [] Δ .num) :
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h
   exact h
 
-theorem mul_comm_m (s t : Term signature_m [] Δ .num) :
+theoremₛ mul_comm_m (s t) :
     Derives T Γ (.equal (mul_m s t) (mul_m t s)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let u := s.weakenFree sort_m.num
@@ -105,7 +105,7 @@ theorem mul_comm_m (s t : Term signature_m [] Δ .num) :
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h
   exact h
 
-theorem mul_add_m (s t u : Term signature_m [] Δ .num) :
+theoremₛ mul_add_m (s t u : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (mul_m s (add_m t u)) (add_m (mul_m s t) (mul_m s u))) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num
@@ -139,14 +139,14 @@ theorem mul_add_m (s t u : Term signature_m [] Δ .num) :
   exact h
 
 /-- 乘法对左侧和的分配由交换律与已证分配律组合，不重复归纳。 -/
-theorem add_mul_m (s t u : Term signature_m [] Δ .num) :
+theoremₛ add_mul_m (s t u) :
     Derives T Γ (.equal (mul_m (add_m s t) u) (add_m (mul_m s u) (mul_m t u))) := by
   apply Derives.eq_trans (mul_comm_m hO (add_m s t) u)
   apply Derives.eq_trans (mul_add_m hO u s t)
   apply Derives.eq_trans (add_left_congr_m (mul_m u t) (mul_comm_m hO u s))
   balance [add_right_congr_m, mul_comm_m]
 
-theorem mul_assoc_m (s t u : Term signature_m [] Δ .num) :
+theoremₛ mul_assoc_m (s t u) :
     Derives T Γ (.equal (mul_m (mul_m s t) u) (mul_m s (mul_m t u))) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let s₁ := s.weakenFree sort_m.num

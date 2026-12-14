@@ -9,15 +9,15 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem il_fn0_rank_l {ν V A B f : M.Domain} (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
+theoremₛ il_fn0_rank_l {ν V A B f} (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
     (aV : M.mem A V) (bV : M.mem B V) (fn : Fn0_d A B f) : M.mem f V := by
   obtain_dep ⟨X,xV,ax,bx⟩ := v_joint_bound_l I rank aV bV
   exact v_relation_mem_l I rank lim xV (fun p hp => by
     obtain_dep ⟨a,ha,b,hb,pair⟩ := fn.1 p hp
     exact ⟨a,ax a ha,b,bx b hb,pair⟩)
 
-theorem rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Domain}
-    (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V) (cols : ∀ i, M.mem (v i) V) (code : Rt_tuple_d v p) : M.mem p V := by
+theoremₛ rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Domain}
+    (lim rank) (cols : ∀ i, M.mem (v i) V) (code : Rt_tuple_d v p) : M.mem p V := by
   induction n generalizing p with
   | zero => exact code ▸ cols 0
   | succ n ih =>
@@ -26,15 +26,15 @@ theorem rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Domai
 
 /-- 规范坐标属于原行，代表是坐标到原行的函数，商点是代表族的实际子集。
     这些限界及两份真值表的载体限界一起控制整个后继记录的秩。 -/
-theorem Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S ν V : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
+theoremₛ Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S ν V}
+    (hw : M.IsOmega ω) (lim rank)
     (wV : M.mem ω V) (cV : M.mem C V) (xV : M.mem X V) (bV : M.mem B₀ V)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) : M.mem p V := by
   obtain_dep ⟨v,_,code,sub,_,_,gen,data,_,chart,rename,_,_⟩ := h
   have dV := v_subset_mem_l I rank xV sub
   obtain_dep ⟨ft,_,_,sets,ul,_,_,model,fj,_⟩ := data
   have m := (rp_model0_iff_l kp).mp model
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z (v 1)
+  obtainₛ P, pow := ⟪𝒫(v 1)⟫
   have pV := v_power_mem_l I rank lim dV pow
   have admissible : M.MemberSubset (v 3) P := by
     intro A hA
@@ -46,7 +46,7 @@ theorem Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S ν V
   have gV := v_relations_mem_l I rank lim DV (fun f hf q hq => by
     obtain_dep ⟨x,hx,y,hy,xy⟩ := (m.map.functions f hf).1 q hq
     exact ⟨x,dx x hx,y,xx y hy,xy⟩)
-  obtain_dep ⟨Q,qpow⟩ := ZF.exists_powerSet Z (v 6)
+  obtainₛ Q, qpow := ⟪𝒫(v 6)⟫
   have zV := v_subset_mem_l I rank (v_power_mem_l I rank lim gV qpow) (fun a ha =>
     (qpow a).mpr (fun f hf => m.map.member_family_l I ha hf))
   have rV := v_relation_mem_l I rank lim zV (fun p hp => by

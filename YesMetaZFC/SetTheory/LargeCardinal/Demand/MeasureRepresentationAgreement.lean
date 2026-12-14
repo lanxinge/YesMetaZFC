@@ -13,7 +13,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 include ei ef in
 /-- 两份地面正投影相同时，交叉正负树的地面秩把同一性保持到有覆盖的外模型。
     四棵树的支撑字母表可以各不相同。 -/
-theorem rq_projection_equal_image_l {ω A P Q U V X Y X' Y' F H F' H' T S T' S' : M.Domain}
+theoremₛ rq_projection_equal_image_l {ω A P Q U V X Y X' Y' F H F' H' T S T' S'}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (dc : Dc_d I ω)
     (px : M.IsCartesianProduct I X A P) (py : M.IsCartesianProduct I Y A Q)
     (px' : M.IsCartesianProduct I X' A U) (py' : M.IsCartesianProduct I Y' A V)

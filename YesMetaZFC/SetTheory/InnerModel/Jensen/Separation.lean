@@ -8,24 +8,24 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem l_finite_bound_l (hM : M.Models KPi) {n} (e : Fin n → M.Domain) (he : ∀ i, L_d (e i)) :
+theoremₛ l_finite_bound_l (hM : M.Models KPi) {n} (e : Fin n → M.Domain) (he : ∀ i, L_d (e i)) :
     ∃ a U, J_d a U ∧ ∀ i, M.mem (e i) U := by
   let hKP := (KPi.models_iff_l.mp hM).1
   induction n with
   | zero =>
-    obtain ⟨a, ha⟩ := KP.exists_empty hKP
+    obtainₛ a, ha := ⟪∅[M]⟫
     obtain ⟨U, hu⟩ := jh_value_exists_l hM a
     exact ⟨a, U, ⟨Structure.IsOrdinal.of_no_members ha, hu⟩, fun i => Fin.elim0 i⟩
   | succ n ih =>
     obtain_dep ⟨a, U, ha, hU⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
-    obtain ⟨S, hs⟩ := KP.exists_insert hKP U (e 0)
+    obtainₛ S, hs := ⟪U ∪ {e 0}⟫
     obtain_dep ⟨b, V, hb, hv⟩ := l_bound_l hM (X := S) (fun x hx => ((hs x).mp hx).elim
       (fun hx => ⟨a, U, ha, hx⟩) (fun hx => hx.symm ▸ he 0))
     exact ⟨b, V, hb, Fin.cases (hv _ ((hs _).mpr (Or.inr rfl)))
       (fun i => hv _ ((hs _).mpr (Or.inl (hU i))))⟩
 
-theorem l_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
-    (hρ : ∀ i, L_d (ρ.bound i)) {X : M.Domain} (hX : L_d X) :
+theoremₛ l_separation_l (hM) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
+    (hρ : ∀ i, L_d (ρ.bound i)) {X} (hX : L_d X) :
     ∃ Y, L_d Y ∧ ∀ x, M.mem x Y ↔ M.mem x X ∧ φ.toUnarySchema.denote ρ x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (ρ.push X).bound (Fin.cases hX hρ)
@@ -37,7 +37,7 @@ theorem l_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n) (ρ : 
   exact ⟨Y, ⟨s, C, ⟨ho, hc⟩, hy⟩, hY⟩
 
 /-- 先收集前序数的层界，再在该层中分离序数；不预设 J 含全部序数。 -/
-theorem l_ordinal_l (hM : M.Models KPi) {a : M.Domain} (ha : M.IsOrdinal a) : L_d a := by
+theoremₛ l_ordinal_l (hM) {a} (ha : M.IsOrdinal a) : L_d a := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let φ : UnarySchema 0 := { code := closedₛ .imp (KP.ord0_m .newest) (l_m .newest) }
   have hφ b : φ.denote (jh_env_l a) b ↔ (M.IsOrdinal b → L_d b) := by

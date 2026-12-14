@@ -8,10 +8,10 @@ universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 旧支撑整体可沿满成员嵌入读取，包含每个内部子名与它的系数。 -/
-theorem image_supp_l (ZM : M.Models KP) (ZN : Extensional N)
+theoremₛ image_supp_l (ZM : M.Models KP) (ZN : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {Q S : M.Domain} : Supp_d M Q S ↔ Supp_d N (e Q) (e S) := by
+    {Q S} : Supp_d M Q S ↔ Supp_d N (e Q) (e S) := by
   constructor
   · intro h t ht p hp
     obtain ⟨t,ts,rfl⟩ := (ef S t).mp ht
@@ -29,10 +29,9 @@ theorem image_supp_l (ZM : M.Models KP) (ZN : Extensional N)
 
 /-- 两个实际商若各自在共同背景中成员满，而且使用同一滤子，便在旧名字上逐点相等。
     递归用旧名字的可达性，每个决定成员的实际子名字都从共同系数读回。 -/
-theorem image_qval_agree_l {D : Structure.{w}} (hD : Extensional D)
+theoremₛ image_qval_agree_l {D : Structure.{w}} (hD : Extensional D)
     (ZM : M.Models ZF) (ZN : N.Models ZF)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
+    (e ei ef)
     {Q R z : M.Domain} (O : Cond_order_d M Q R z) (O' : Cond_order_d N (e Q) (e R) (e z))
     {G : M.Domain → Prop} {H : N.Domain → Prop} (g : Generic_d M Q R z G)
     (h : Generic_d N (e Q) (e R) (e z) H) (same : ∀ p, G p ↔ H (e p))

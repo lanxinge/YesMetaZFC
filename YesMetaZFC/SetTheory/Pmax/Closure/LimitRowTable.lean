@@ -28,7 +28,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 极限档案的根载体由三元组确定，所以档案中的根高度是原条件的实际高度。 -/
-theorem cl_limit_record_root_height_l {ω Ω z δ a p : M.Domain}
+theoremₛ cl_limit_record_root_height_l {ω Ω z δ a p : M.Domain}
     (P : Co_pmax_condition_d Z ω Ω z p) {v : Fin 19 → M.Domain}
     (h : Cl_limit_record_d ω z δ a p v) : v 7 = P.k.val := by
   obtain_dep ⟨_,_,_,_,_,D,S,code,_,height⟩ := h
@@ -37,9 +37,9 @@ theorem cl_limit_record_root_height_l {ω Ω z δ a p : M.Domain}
   exact cl_upper_height_unique_l Z (hd ▸ height) (cl_condition_height_l Z P)
 
 /-- 从原条件码和公共末坐标读回完整的实际迭代、根腿及理想像。 -/
-theorem cl_limit_record_read_l {ω Ω z δ a p P₀ : M.Domain} (hw : M.IsOmega ω)
-    (P : Co_pmax_condition_d Z ω Ω z p) (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
-    {v : Fin 19 → M.Domain} (h : Cl_limit_record_d ω z δ a p v) :
+theoremₛ cl_limit_record_read_l {ω Ω z δ a p P₀} (hw : M.IsOmega ω)
+    (P) (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
+    {v} (h) :
     Co_trans_history_d Z ω z P.c P.k.val P.J.val (v 1) (v 2) (v 3) (v 4) (v 5) ∧
       M.SuccessorOf (v 1) δ ∧ Rd_entry_d δ (v 11) (v 3) ∧ M.TransitiveSet (v 12) ∧
       Smem_d I (v 11) (v 12) (v 13) ∧ It_map_d (v 4) z δ (v 14) ∧
@@ -65,10 +65,10 @@ theorem cl_limit_record_read_l {ω Ω z δ a p P₀ : M.Domain} (hw : M.IsOmega 
     tr,terminal,hz ▸ hl ▸ it_map0_iff_l.mp arrow,hκ ▸ (show Rd_entry_d (v 7) δ (v 14) from kj),
     ha ▸ hb ▸ (show Rd_entry_d (v 16) (v 17) (v 14) from ab),hJ ▸ (show Rd_entry_d (v 8) (v 15) (v 14) from ij),history⟩
 
-private theorem cl_limit_record_identify_l {ω Ω z δ a p P₀ α T N G H d W U f J : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
-    {v : Fin 19 → M.Domain} (h : Cl_limit_record_d ω z δ a p v)
+private theoremₛ cl_limit_record_identify_l {ω Ω z δ a p P₀ α T N G H d W U f J}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
+    (P root)
+    {v} (h)
     (lw : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H) (sw : M.SuccessorOf α δ)
     (ew : Rd_entry_d δ d N) (tw : M.TransitiveSet W) (mw : Smem_d I d W U) (zw : It_map_d G z δ f)
     (kw : Rd_entry_d P.k.val δ f) (aw : Rd_entry_d P.a.val a f) (jw : Rd_entry_d P.J.val J f) :
@@ -81,10 +81,9 @@ private theorem cl_limit_record_identify_l {ω Ω z δ a p P₀ α T N G H d W U
   exact_pack ⟨h₁,h₂,h₃,h₄,h₅,h₁₁,h₁₂,h₁₃,h₁₄,m.1.1.1.2 _ _ _ jv (h₁₄.symm ▸ jw)⟩
 
 /-- 独立选取的校验记录只在辅助有界证书上可能不同，原图和末理想由历史唯一性确定。 -/
-theorem cl_limit_record_eq_l {ω Ω z δ a p P₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
-    {v w : Fin 19 → M.Domain} (h : Cl_limit_record_d ω z δ a p v) (h' : Cl_limit_record_d ω z δ a p w) :
+theoremₛ cl_limit_record_eq_l {ω Ω z δ a p P₀ : M.Domain}
+    (wf hw zero P root)
+    {v w : Fin 19 → M.Domain} (h) (h' : Cl_limit_record_d ω z δ a p w) :
     v 1 = w 1 ∧ v 2 = w 2 ∧ v 3 = w 3 ∧ v 4 = w 4 ∧ v 5 = w 5 ∧
       v 11 = w 11 ∧ v 12 = w 12 ∧ v 13 = w 13 ∧ v 14 = w 14 ∧ v 15 = w 15 := by
   obtain_dep ⟨lw,sw,ew,tw,mw,zw,kw,aw,jw,_⟩ := cl_limit_record_read_l Z hw P root h'
@@ -98,7 +97,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 从真实极限档案恢复末行公理及其原生第一不可数序数。 -/
-theorem cl_limit_record_theory_l {ω Ω z δ a p : M.Domain}
+theoremₛ cl_limit_record_theory_l {ω Ω z δ a p : M.Domain}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (P : Co_pmax_condition_d Z ω Ω z p)
     {v : Fin 19 → M.Domain} (record : Cl_limit_record_d ω z δ a p v) :
     ∃ c R B, ∃ src : Co_row_d Z ω c (v 12) R δ (v 15) B,
@@ -123,7 +122,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 收集所有根的实际极限档案，同时保留每一个所选档案属于哪一个晚行的见证。 -/
-theorem cl_descending_limit_records_l {ω Ω z E : M.Domain}
+theoremₛ cl_descending_limit_records_l {ω Ω z E}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
@@ -173,29 +172,28 @@ theorem cl_descending_limit_records_l {ω Ω z E : M.Domain}
   exact_pack ⟨δ,a,F,A,lim,bound,fn,readκ,reada,fun i r ir => (sat i r).mp (read i r ir)⟩
 
 /-- 对同一份实际记录表投影，得到仍以原自然数为定义域的精确列。 -/
-theorem cl_record_column_l {ω A F : M.Domain} (fn : M.IsSetFunctionFromTo I F ω A)
+theoremₛ cl_record_column_l {ω A F} (fn : M.IsSetFunctionFromTo I F ω A)
     (records : ∀ i r, Rd_entry_d i r F → ∃ v : Fin 19 → M.Domain, Rt_tuple_d v r) (k : Fin 19) :
     ∃ C, M.IsSetFunction I C ∧ M.IsDomainOf I ω C ∧ ∀ i y, Rd_entry_d i y C ↔ Cl_record_column_d k F i y := by
   obtain_dep ⟨B,tr,ab,_⟩ := ZF.tc_exists_l I Z A
-  let φ : BinarySchema 1 := {
-    code := closedₛ[cl_record_column_m_freeClosed k _ _ _ rfl rfl rfl] cl_record_column_m k (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  have sat i y : φ.denote ρ i y ↔ Cl_record_column_d k F i y := readₛ cl_record_column_sat_l k Z.1 ..
-  obtain_dep ⟨C,cf,cr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := B)
-    (fun i iw => by
-      obtain_dep ⟨r,_,ir⟩ := fn.2.2 i iw
-      obtain_dep ⟨v,vr⟩ := records i r ir
-      exact ⟨v k,(sat i (v k)).mpr ⟨r,v,ir,vr,rfl⟩⟩)
-    (fun i _ x y hx hy => by
-      obtain_dep ⟨r,v,ir,vr,vx⟩ := (sat i x).mp hx
-      obtain_dep ⟨s,w,is,ws,wy⟩ := (sat i y).mp hy
-      have eq := fn.1.2 i r s ir is
-      exact vx.symm.trans ((congrFun (rt_tuple_inj_l vr (eq.symm ▸ ws)) k).trans wy))
-    (fun i y _ iy => by
-      obtain_dep ⟨r,v,ir,vr,vy⟩ := (sat i y).mp iy
-      exact vy ▸ Rt_tuple_d.members_l (show Rt_tuple_d v r from vr) tr (tr A ab r (fn.output_mem_of_pairMember ir)) k)
-  exact ⟨C,cf.1,cf.2.1,fun i y => (cr i y).trans ⟨fun h => (sat i y).mp h.2,
-    fun ⟨r,v,ir,vr,vy⟩ => ⟨fn.input_mem_of_pairMember ir,(sat i y).mpr ⟨r,v,ir,vr,vy⟩⟩⟩⟩
+  obtainₛ C, cf, cr := ⟪i ∈ ω ↦ y ∈ B | Cl_record_column_d[k] (F, i, y)⟫ using I
+  case total =>
+    intro i iw
+    obtain_dep ⟨r,_,ir⟩ := fn.2.2 i iw
+    obtain_dep ⟨v,vr⟩ := records i r ir
+    exact ⟨v k,⟨r,v,ir,vr,rfl⟩⟩
+  case unique =>
+    intro i _ x y hx hy
+    obtain_dep ⟨r,v,ir,vr,vx⟩ := hx
+    obtain_dep ⟨s,w,is,ws,wy⟩ := hy
+    have eq := fn.1.2 i r s ir is
+    exact vx.symm.trans ((congrFun (rt_tuple_inj_l vr (eq.symm ▸ ws)) k).trans wy)
+  case bound =>
+    intro i y _ iy
+    obtain_dep ⟨r,v,ir,vr,vy⟩ := iy
+    exact vy ▸ Rt_tuple_d.members_l (show Rt_tuple_d v r from vr) tr (tr A ab r (fn.output_mem_of_pairMember ir)) k
+  exact ⟨C,cf.1,cf.2.1,fun i y => (cr i y).trans ⟨fun h => h.2,
+    fun ⟨r,v,ir,vr,vy⟩ => ⟨fn.input_mem_of_pairMember ir,⟨r,v,ir,vr,vy⟩⟩⟩⟩
 
 /-- 同一张原链上的档案、载体、理想三列及其实际并。 -/
 structure Cl_row_core_d (ω Ω z δ a E F N J X : M.Domain) : Prop where
@@ -226,11 +224,8 @@ structure Cl_limit_row_table_d (ω Ω z δ a E F N J X : M.Domain) : Prop
   count : M.CardinalLessOrEqual I X ω
 
 /-- 从原下降链的相邻加强直接得到同一张极限行表及真实可数并。 -/
-theorem cl_descending_limit_table_l {ω Ω z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
-    (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
-      ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
+theoremₛ cl_descending_limit_table_l ..
+    (wf hw zero hΩ chain dom step) :
     ∃ δ a F N J X, M.IsLimitOrdinal δ ∧ M.mem δ Ω ∧ Cl_limit_row_table_d CM ω Ω z δ a E F N J X ∧
       (∀ x, M.mem x δ ↔ ∃ i p, Rd_entry_d i p E ∧ ∃ P : Co_pmax_condition_d Z ω Ω z p, M.mem x P.k.val) ∧
       (∀ x, M.mem x a ↔ ∃ i p, Rd_entry_d i p E ∧ ∃ P : Co_pmax_condition_d Z ω Ω z p, M.mem x P.a.val) ∧
@@ -296,7 +291,7 @@ theorem cl_descending_limit_table_l {ω Ω z E : M.Domain}
     obtain_dep ⟨g,hg⟩ := (hΩ.2 δ lim.1).mp bound
     balance [ZF.exists_compositionInjection Z]
   obtain_dep ⟨B,ran⟩ := rd_fun_exists_l K .range N N N
-  obtain_dep ⟨X,un⟩ := KP.exists_union K B
+  obtainₛ X, un := ⟪⋃B⟫
   have u x : M.mem x X ↔ ∃ i Y, Rd_entry_d i Y N ∧ M.mem x Y := (un x).trans
     ⟨fun ⟨Y,yb,xy⟩ => by obtain_dep ⟨i,iy⟩ := (ran Y).mp yb; exact ⟨i,Y,iy,xy⟩,
       fun ⟨i,Y,iy,xy⟩ => ⟨Y,(ran Y).mpr ⟨i,iy⟩,xy⟩⟩
@@ -325,7 +320,7 @@ theorem cl_descending_limit_table_l {ω Ω z E : M.Domain}
     exact (u r).mpr ⟨j,Y,jY,(wy.symm.trans (e.trans vy)) ▸ rW⟩⟩
 
 /-- 由真实成员关系和后行传递性读出载体嵌套。 -/
-theorem Cl_limit_row_table_d.nested_l {ω Ω z δ a E F N J X i j Y W : M.Domain}
+theoremₛ Cl_limit_row_table_d.nested_l {ω Ω z δ a E F N J X i j Y W}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (ij : M.mem i j) (iy : Rd_entry_d i Y N) (jw : Rd_entry_d j W N) : M.MemberSubset Y W := by
   obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
@@ -333,18 +328,15 @@ theorem Cl_limit_row_table_d.nested_l {ω Ω z δ a E F N J X i j Y W : M.Domain
   obtain_dep ⟨_,_,_,src,_⟩ := h.theory j W U jw ju
   exact src.transitive Y (h.link ij iy il jw ju).1
 
-theorem Cl_limit_row_table_d.compatible_l {ω Ω z δ a E F N J X i j Y L U A : M.Domain}
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (ij : M.mem i j) (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) (ju : Rd_entry_d j U J)
+theoremₛ Cl_limit_row_table_d.compatible_l {ω Ω z δ a E F N J X i j Y L U A}
+    (h ij iy) (il : Rd_entry_d i L J) (ju : Rd_entry_d j U J)
     (ay : M.mem A Y) : M.mem A L ↔ M.mem A U := by
   obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp ((h.ideals.2 j).mpr ⟨U,ju⟩)
   have tr := (h.link ij iy il jw ju).2.1
   exact ⟨fun aL => (tr.1 A aL).2,fun aU => tr.2 A ay aU⟩
 
 /-- 真实极限行表上的任一行内正集都能作为共同正规超滤子的种子。 -/
-theorem Cl_limit_row_table_d.seed_l {ω Ω z δ a E F N J X i Y L p : M.Domain} (hw : M.IsOmega ω)
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) (py : M.mem p Y) (positive : Id_pos_d δ L p) :
+theoremₛ Cl_limit_row_table_d.seed_l {ω Ω z δ a E F N J X i Y L p} (hw h iy il) (py : M.mem p Y) (positive : Id_pos_d δ L p) :
     ∃ K₀ U, (∀ A, M.mem A K₀ ↔ ∃ j V, Rd_entry_d j V J ∧ M.mem A V) ∧
       M.mem p U ∧ M.MemberSubset U X ∧ Sf_ultra_d X δ U ∧ Cl_normal_d X δ U ∧
       ∀ j V A, Rd_entry_d j V J → M.mem A V → ¬ M.mem A U := by

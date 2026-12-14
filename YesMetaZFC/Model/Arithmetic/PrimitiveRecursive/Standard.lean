@@ -10,13 +10,13 @@ namespace YesMetaZFC.Model.Arithmetic.PrimitiveRecursive
 open Logic FirstOrder Logic.Arithmetic Logic.Arithmetic.PrimitiveRecursive
 set_option autoImplicit false
 
-theorem relation_standard_m (c : code_m) (x y : Nat) :
+theoremₛ relation_standard_m (c : code_m) (x y : Nat) :
     relation_l (ℳ := standard_m) c x y ↔ eval_l c x = y := by
   have h (n : Nat) : Numeral.value_l (ℳ := standard_m) n = n :=
     (Numeral.eval_m Env.empty n).symm.trans (Arithmetic.numeral_eval_m Env.empty n)
   simpa only [h] using numeral_iff_m pa_models_m c x y
 
-theorem standard_m (c : code_m) {Γ Δ : SortContext signature_m}
+theoremₛ standard_m (c) {Γ Δ}
     (η : Env Arithmetic.standard_m Γ Δ) (s t : Term signature_m Γ Δ .num) :
     (graph_m c s t).satisfies η ↔ eval_l c (s.eval η) = t.eval η :=
   (graph_sat_m c η s t).trans (relation_standard_m c _ _)

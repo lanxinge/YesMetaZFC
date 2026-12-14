@@ -15,7 +15,7 @@ variable (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
 /-- 由 Hartogs 判据和原统一化收集各初段的实际计数图。 -/
-theorem co_ulam_injections_l {ω Ω : M.Domain} (hΩ : M.IsHartogsNumber I Ω ω)
+theoremₛ co_ulam_injections_l {ω Ω} (hΩ : M.IsHartogsNumber I Ω ω)
     (uniform : Sc_uniform_schema_d M Ω) :
     ∃ B E, Fn0_d Ω B E ∧ ∀ β f, Rd_entry_d β f E → M.IsSetInjectionFromTo I f β ω := by
   let φ : BinarySchema 1 := {code := closedₛ co_inj0_m (.bound 1) (.bound 2) .newest}
@@ -31,7 +31,7 @@ theorem co_ulam_injections_l {ω Ω : M.Domain} (hΩ : M.IsHartogsNumber I Ω ω
 private set_predicate Co_cell_entry_d / co_cell_entry_m (B E α β n) in M :=
   ⟪∃ f ∈ B, rd_entry0_sat_l(β,f,E) ∧ rd_entry0_sat_l(α,n,f)⟫
 
-private theorem co_cell_entry_delta_l {n} (B E a b k : Term n) :
+private theoremₛ co_cell_entry_delta_l {n} (B E a b k : Term n) :
     (co_cell_entry_m B E a b k).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
@@ -39,7 +39,7 @@ private set_predicate Co_cell_d / co_cell_m (Ω J B E α n S) in M :=
   ⟪Id_pos_d(Ω,J,S) ∧ ∀ β ∈ S, α ∈ β ∧ Co_cell_entry_d(B,E,α,β,n)⟫
 
 include K in
-private theorem co_tail_pos_l {Ω J a : M.Domain} (lim : M.IsLimitOrdinal Ω)
+private theoremₛ co_tail_pos_l {Ω J a} (lim : M.IsLimitOrdinal Ω)
     (ideal : Id_ideal_d Ω J) (bounded : Id_bounded_d Ω J) (aΩ : M.mem a Ω) :
     ∃ T, Id_pos_d Ω J T ∧ ∀ β, M.mem β T ↔ M.mem β Ω ∧ M.mem a β := by
   obtain_dep ⟨T,club,read⟩ := oc_tail_club_l K lim aΩ
@@ -54,8 +54,8 @@ private theorem co_tail_pos_l {Ω J a : M.Domain} (lim : M.IsLimitOrdinal Ω)
   · exact .inl ((read b).mpr ⟨bΩ,ab⟩)
   · exact .inr ((lim.1.mem sΩ).transitive a as b ba)
 
-private theorem co_cell_exists_l {ω Ω J B E α : M.Domain} (wΩ : M.mem ω Ω)
-    (lim : M.IsLimitOrdinal Ω) (ideal : Id_ideal_d Ω J) (bounded : Id_bounded_d Ω J)
+private theoremₛ co_cell_exists_l {ω Ω J B E α} (wΩ : M.mem ω Ω)
+    (lim ideal bounded)
     (normal : Id_normal_d Ω J) (αΩ : M.mem α Ω)
     (ef : Fn0_d Ω B E) (rows : ∀ β f, Rd_entry_d β f E → M.IsSetInjectionFromTo I f β ω) :
     ∃ n S, M.mem n ω ∧ Co_cell_d Ω J B E α n S := by
@@ -99,14 +99,13 @@ private set_predicate Co_cell_pack_d / co_cell_pack_m (ω Ω J B E α p) in M :=
 private set_predicate Co_cell_num_d / co_cell_num_m (F D P α n) in M :=
   ⟪∃ p ∈ D, ∃ S ∈ P, rd_entry0_sat_l(α,p,F) ∧ kpair0_sat_l(p,n,S)⟫
 
-private theorem co_cell_num_delta_l {d} (F D P α n : Term d) : (co_cell_num_m F D P α n).IsDelta0 :=
+private theoremₛ co_cell_num_delta_l {d} (F D P α n : Term d) : (co_cell_num_m F D P α n).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))
 
 /-- 在一个正的行指标集上取同一列。此步只使用预条件自身的正规理想、幂集和统一化。 -/
-theorem co_ulam_rows_l {ω Ω J P : M.Domain}
-    (wΩ : M.mem ω Ω) (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal Ω)
-    (pow : M.IsPowerSetOf P Ω) (ideal : Id_ideal_d Ω J) (bounded : Id_bounded_d Ω J)
-    (normal : Id_normal_d Ω J) (uniform : Sc_uniform_schema_d M Ω) :
+theoremₛ co_ulam_rows_l {ω Ω J P}
+    (wΩ hΩ lim)
+    (pow : M.IsPowerSetOf P Ω) (ideal bounded normal uniform) :
     ∃ X G, Id_pos_d Ω J X ∧ Fn0_d X P G ∧
       (∀ α S, Rd_entry_d α S G → Id_pos_d Ω J S) ∧
       ∀ α β S T, Rd_entry_d α S G → Rd_entry_d β T G → α ≠ β →
@@ -168,22 +167,20 @@ theorem co_ulam_rows_l {ω Ω J P : M.Domain}
 
 include K in
 /-- 正集和任一 club 相遇，因为正规有界理想包含该 club 的补集。 -/
-theorem co_ulam_pos_stationary_l {Ω J A : M.Domain} (lim : M.IsLimitOrdinal Ω)
-    (ideal : Id_ideal_d Ω J) (bounded : Id_bounded_d Ω J) (normal : Id_normal_d Ω J)
+theoremₛ co_ulam_pos_stationary_l {Ω J A} (lim ideal bounded normal)
     (pos : Id_pos_d Ω J A) : Oc_stationary_d Ω A := by
   classical
   refine ⟨pos.1,fun C club => Classical.byContradiction fun none => ?_⟩
-  obtain_dep ⟨B,comp⟩ := KP.difference_exists_d K C Ω
+  obtainₛ B, comp := ⟪z ∈ Ω | z ∉ C⟫
   have bJ := cl_club_complement_ideal_l K lim ideal.1 bounded normal club comp
   exact pos.2 (ideal.1.2.2.1 B A bJ (fun a aA => (comp a).mpr ⟨pos.1 a aA,fun aC => none ⟨a,aA,aC⟩⟩))
 
 /-- 将不交的正集重编号到实际任务积。序数值有界性保证正的行指标集的序数枚举
     至少有 Ω 项，故可直接限制该枚举并复合，无需选取最小基数代表。 -/
-theorem co_ulam_schedule_core_l {ω Ω J L P : M.Domain}
-    (wΩ : M.mem ω Ω) (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal Ω)
+theoremₛ co_ulam_schedule_core_l {ω Ω J L P}
+    (wΩ hΩ lim)
     (size : M.CardinalLessOrEqual I L Ω)
-    (pow : M.IsPowerSetOf P Ω) (ideal : Id_ideal_d Ω J) (bounded : Id_bounded_d Ω J)
-    (normal : Id_normal_d Ω J) (uniform : Sc_uniform_schema_d M Ω)
+    (pow ideal bounded normal uniform)
     (choice : ∀ A, ∃ ν e, M.IsOrdinal ν ∧ M.IsSetBijectionFromTo I e ν A)
     (bound : ∀ {α f}, M.mem α Ω → Fn0_d α Ω f →
       ∃ β, M.mem β Ω ∧ ∀ x a, Rd_entry_d x a f → M.mem a β) :
@@ -229,7 +226,7 @@ theorem co_ulam_schedule_core_l {ω Ω J L P : M.Domain}
 end Rows
 
 /-- 传递工作模型的任务积和配对由原序数编号构造。其余步骤都在工作模型中完成。 -/
-theorem co_ulam_schedule_relative_l {N : Structure.{u}} (Z : N.Models ZF) (K : M.Models KP)
+theoremₛ co_ulam_schedule_relative_l {N : Structure.{u}} (Z : N.Models ZF) (K : M.Models KP)
     (sep : Sep_schema_d M) (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a b, N.mem b (e a) ↔ ∃ c, M.mem c a ∧ e c = b)
     {ω Ω J P : M.Domain} (hw : M.IsOmega ω) (nw : N.IsOmega (e ω))
@@ -248,7 +245,7 @@ theorem co_ulam_schedule_relative_l {N : Structure.{u}} (Z : N.Models ZF) (K : M
     ⟨fn0_function_l K id,fun x y z xz yz => ((read x z).mp xz).2.trans ((read y z).mp yz).2.symm⟩
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨i,inj⟩
   obtain_dep ⟨Q,q,grid,pack⟩ := co_ad_task_index_l Z K sep e ei full hw nw hΩ
-  obtain_dep ⟨L,prod⟩ := KP.kprod_exists_l K Ω ω
+  obtainₛ L, prod := ⟪Ω ×ₖ ω⟫
   have sub : M.MemberSubset L Q := by
     intro p pL
     obtain_dep ⟨α,αΩ,n,nw,tag⟩ := (prod p).mp pL
@@ -260,12 +257,8 @@ theorem co_ulam_schedule_relative_l {N : Structure.{u}} (Z : N.Models ZF) (K : M
 
 /-- 在实际 ZFC° 模型中构造完整 Ulam 调度。全分离、序数选择、幂集与分支
     都取自条件公理，调度目标是该模型自己的正规有界理想。 -/
-theorem co_ulam_schedule_circle_l {N : Structure.{u}} (Z : N.Models ZF) (K : M.Models KP)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (full : ∀ a b, N.mem b (e a) ↔ ∃ c, M.mem c a ∧ e c = b)
-    {ω Ω J : M.Domain} (hw : M.IsOmega ω) (nw : N.IsOmega (e ω))
-    (hΩ : M.IsHartogsNumber (kp_pair_l K) Ω ω) (circle : Co_zfc_circle_d (kp_pair_l K) Ω)
-    (ideal : Id_ideal_d Ω J) (bounded : Id_bounded_d Ω J) (normal : Id_normal_d Ω J) :
+theoremₛ co_ulam_schedule_circle_l .. (Z K e ei full) (hw nw hΩ) (circle : Co_zfc_circle_d (kp_pair_l K) Ω)
+    (ideal bounded normal) :
     ∃ L P F, M.IsCartesianProduct (kp_pair_l K) L Ω ω ∧ M.IsPowerSetOf P Ω ∧ Fn0_d L P F ∧
       (∀ p S, Rd_entry_d p S F → Id_pos_d Ω J S ∧ Oc_stationary_d Ω S) ∧
       ∀ p q S T, Rd_entry_d p S F → Rd_entry_d q T F → p ≠ q →
@@ -283,15 +276,15 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 在 ZFC 背景中将同一定理应用到背景非平稳理想。 -/
-theorem co_ulam_schedule_l {ω Ω J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_ulam_schedule_l {ω Ω J} (hw)
     (wΩ : M.mem ω Ω) (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω J) :
     ∃ L P F, M.IsCartesianProduct I L Ω ω ∧ M.IsPowerSetOf P Ω ∧ Fn0_d L P F ∧
       (∀ p S, Rd_entry_d p S F → Oc_stationary_d Ω S) ∧
       ∀ p q S T, Rd_entry_d p S F → Rd_entry_d q T F → p ≠ q →
         ∀ a, M.mem a S → ¬ M.mem a T := by
-  obtain_dep ⟨i,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ i, id := ⟪idₛ(ω)⟫ using I
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,i,id.1⟩ hΩ
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z Ω
+  obtainₛ P, pow := ⟪𝒫(Ω)⟫
   have uniform : Sc_uniform_schema_d M Ω := by
     intro n φ ρ A _ total
     obtain_dep ⟨Y,F,ff,read⟩ := ZFC.collect_choice_l I CM φ ρ A total

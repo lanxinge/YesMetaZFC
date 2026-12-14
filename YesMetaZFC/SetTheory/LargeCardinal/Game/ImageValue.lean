@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.value_preimage_l {ω c X R d N W j a b s t y : M.Domain}
+theoremₛ Smap_d.value_preimage_l {ω c X R d N W j a b s t y}
     (hw : M.IsOmega ω) (source : Smdl_d I c X R) (target : Smem_d I d N W)
     (nt : M.TransitiveSet N) (map : Smap_d I ω c d X N j) (ext : Rf_ext_d I X R)
     (ia : Rd_entry_d a b j) (is : Rd_entry_d s t j) (fn : M.IsSetFunction I t)

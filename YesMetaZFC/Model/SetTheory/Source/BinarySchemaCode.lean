@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 良基背景中的任意实际二元程序，由同一组有限参数给出原模式的两个实参。 -/
-theorem sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f : M.Domain}
+theoremₛ sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (ext : Rf_ext_d I X R)
     (space : M.IsFunctionSpace I E ω X) (program : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hj : M.mem j ω) (hf : M.mem f E) :
@@ -51,8 +51,7 @@ theorem sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f : M.Domai
       exact (w.2 _ _).mpr (Or.inr ⟨ej,(u.2 _ _).mpr (Or.inr ⟨ei,(values k).2⟩)⟩)
 
 /-- 编译一个原二元模式，保留参数赋值且指定两个实际可更新的位置。 -/
-theorem sbin_compile_l {ω c X R E : M.Domain} (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (space : M.IsFunctionSpace I E ω X)
+theoremₛ sbin_compile_l .. (hw src space)
     {m} (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.2.1) m) :
     ∃ F n r i j f, Sfm_d I ω n F ∧ M.mem r n ∧ M.mem i ω ∧ M.mem j ω ∧ M.mem f E ∧
       ∀ x y, Sbin_d I X R E F n r i j f x.val y.val ↔ ψ.denote ρ x y := by

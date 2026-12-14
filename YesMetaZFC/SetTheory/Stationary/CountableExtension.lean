@@ -13,7 +13,7 @@ variable {M : Structure.{u}} {E : Structure.{v}} (hZFC : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
-theorem fe_countable_generic_l {ω m V P R a B K η i δ W : M.Domain} {G : M.Domain → Prop}
+theoremₛ fe_countable_generic_l {ω m V P R a B K η i δ W} {G}
     (hω : M.IsOmega ω) (rank : V_d 𝕀 m V) (carrier : Ft_carrier_d 𝕀 ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
     (generic : Generic_d M P R P G) (measurable : Measurable_d 𝕀 m)
@@ -22,7 +22,7 @@ theorem fe_countable_generic_l {ω m V P R a B K η i δ W : M.Domain} {G : M.Do
     (limit : M.IsLimitOrdinal δ) (low : V_d 𝕀 δ W) (sub : M.MemberSubset W K)
     (hE : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {A q C L U f : E.Domain} (quot : Fe_quotient_d Z₀ (G := G) e V A q C L) (iso : Wc_iso_d C L U f) :
+    {A q C L U f} (quot : Fe_quotient_d Z₀ (G := G) e V A q C L) (iso : Wc_iso_d C L U f) :
     ∃ Q S, Ct_carrier_d 𝕀 ω W Q ∧
       (∀ p r, Entry_d M p r S ↔ M.mem p Q ∧ M.mem r Q ∧ Ft_le_d (M := M) p r) ∧
       Cond_order_d M Q S Q ∧ Generic_d M Q S Q (fun p => M.mem p Q ∧ G p) ∧

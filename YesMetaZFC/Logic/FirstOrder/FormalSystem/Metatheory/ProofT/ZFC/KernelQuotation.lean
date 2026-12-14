@@ -11,10 +11,10 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 open SyntaxEncode (read_m)
 set_option autoImplicit false
 
-@[simp] theorem bound_index {n : Nat} (i : Fin n) : (project_bound_variable i).index = i.val :=
+@[simp] theoremₛ bound_index {n} (i : Fin n) : (project_bound_variable i).index = i.val :=
   congrArg Fin.val (project_bound_index_variable i)
 
-@[simp] theorem project_term_code {n : Nat} (input : Project.Term n) (h : input.freeSupport = []) :
+@[simp] theoremₛ project_term_code {n} (input : Project.Term n) (h : input.freeSupport = []) :
     ProjectEncode.term input = SyntaxEncode.term (project_term input h) := by
   cases input with
   | bound i =>
@@ -23,7 +23,7 @@ set_option autoImplicit false
   | free _ => cases h
 
 /-- 对任意自由闭的 Project 公式逐构造子交换；无 Hilbert 化或旧 quote。 -/
-theorem project_formula_code {n : Nat} (input : Project.Formula 1 n) (h : input.FreeClosed) :
+theoremₛ project_formula_code {n} (input : Project.Formula 1 n) (h : input.FreeClosed) :
     ObjectProjectQuotation.run (ProjectEncode.formula input) =
       some (SyntaxEncode.formula (project_formula input h)) := by
   induction input with
@@ -44,7 +44,7 @@ theorem project_formula_code {n : Nat} (input : Project.Formula 1 n) (h : input.
     simp only [Formula.FreeClosed] at h
     exact read_m (hl h.1) (read_m (hr h.2) rfl)
 
-theorem positive (input output : Tree) (h : ObjectProjectQuotation.run input = some output) :
+theoremₛ positive (input output : Tree) (h : ObjectProjectQuotation.run input = some output) :
     Derives intrinsic_zfc_theory [] (ObjectProjectQuotation.condition
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) :=
   ObjectProjectQuotation.positive intrinsic_zfc_certificate_core
@@ -54,14 +54,14 @@ theorem positive (input output : Tree) (h : ObjectProjectQuotation.run input = s
         (power_set_operator_theory_subset_relation_plane_theory h)))
     intrinsic_zfc_arithmetic_support.contains_infinity input output h
 
-theorem negative (input : Tree) (output : Nat)
+theoremₛ negative (input) (output : Nat)
     (h : (ObjectProjectQuotation.run input).map treeValue ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ ObjectProjectQuotation.condition
       (numₘ(treeValue input)) (numₘ(output) : Code)) :=
   ObjectProjectQuotation.negative intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport input output h
 
-theorem sentence_positive (sentence : Project.Sentence) :
+theoremₛ sentence_positive (sentence : Project.Sentence) :
     Derives intrinsic_zfc_theory [] (ObjectProjectQuotation.condition
       (IntrinsicQuotation.tree (ProjectEncode.formula sentence.formula))
       (IntrinsicQuotation.quote (project_sentence sentence))) :=

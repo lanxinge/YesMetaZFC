@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.Transiti
 local_alias "N" => rt_model_l X nx
 include hKP hX
 
-theorem ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
+theoremₛ ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
     (h : Formula.satisfies ρ (ts_query_m ω n κ τ m U w b z q σ)) :
     Ts_query_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val (m.eval ρ).val
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (q.eval ρ).val := by
@@ -51,7 +51,7 @@ theorem ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (
   change Rd_entry_d i i C.val at own
   exact own
 
-theorem ts_subtype_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d)
+theoremₛ ts_subtype_source_l .. (ρ) (ω n κ τ m U w b z u : Term d) (σ)
     (h : Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ)) :
     Ts_subtype_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val (m.eval ρ).val
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (u.eval ρ).val := by
@@ -81,8 +81,8 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.Transiti
 local_alias "N" => rt_model_l X nx
 include hKP hX
 
-theorem ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
-    {A : M.Domain} (hA : M.mem A X) (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
+theoremₛ ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
+    {A} (hA : M.mem A X) (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
     (query : Ts_query_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val (m.eval ρ).val
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (q.eval ρ).val) :
     Formula.satisfies ρ (ts_query_m ω n κ τ m U w b z q σ) := by
@@ -131,8 +131,7 @@ theorem ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d) 
     apply (kpair0_sat_l hKP.1 ..).mpr
     simpa only [@eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using code
 
-theorem ts_subtype_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d)
-    {A : M.Domain} (hA : M.mem A X) (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
+theoremₛ ts_subtype_reflect_l .. (ρ) (ω n κ τ m U w b z u : Term d) (σ) (hA names)
     (subtype : Ts_subtype_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val (m.eval ρ).val
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (u.eval ρ).val) :
     Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ) := by

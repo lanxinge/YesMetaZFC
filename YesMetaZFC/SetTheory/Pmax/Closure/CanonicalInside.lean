@@ -18,7 +18,7 @@ variable (K : M.Models KP) in
 private set_predicate Cl_otp_box0_d / cl_otp_box0_m (i β p θ W) in M using K, K.1 :=
   ⟪∃ A ∈ W, ∃ R ∈ W, ∃ F ∈ W, Cl_slice0_d(i,β,p,A,R,θ,F)⟫
 
-private theorem cl_otp_box0_delta_l {d} (i β p θ W : Term d) : (cl_otp_box0_m i β p θ W).IsDelta0 :=
+private theoremₛ cl_otp_box0_delta_l {d} (i β p θ W : Term d) : (cl_otp_box0_m i β p θ W).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (cl_slice0_delta_l ..)))
 
 private noncomputable def cl_otp_s : S1_binary 2 where
@@ -26,7 +26,7 @@ private noncomputable def cl_otp_s : S1_binary 2 where
     code := closedₛ cl_otp_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
     delta0 := deltaₛ cl_otp_box0_delta_l ..}
 
-private theorem cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
+private theoremₛ cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
     cl_otp_s.schema.denote (⟨Fin.cases β (fun _ => p),fun _ => p⟩ : Env M 2) i θ ↔ Cl_otp_d i β p θ := by
   rw [S1_binary.sat_l]
   have read W : cl_otp_s.matrix.toUnarySchema.denote (((⟨Fin.cases β (fun _ => p),fun _ => p⟩ : Env M 2).push i).push θ) W ↔ Cl_otp_box0_d i β p θ W := by
@@ -41,7 +41,7 @@ private theorem cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
     exact ⟨W,(read W).mpr ⟨A,(box A (by simp)).2,R,(box R (by simp)).2,F,(box F (by simp)).2,h⟩⟩
 
 /-- KP 的 Σ₁ 收集把逐点序型收成真正的函数图，图中每一值有原截面证书。 -/
-theorem cl_canonical_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p : M.Domain}
+theoremₛ cl_canonical_exists_l (K) (sep : Sep_schema_d M) {κ β p}
     (o : M.IsOrdinal β) : ∃ f, M.IsSetFunction (kp_pair_l K) f ∧
       ∀ i θ, Rd_entry_d i θ f ↔ M.mem i κ ∧ Cl_otp_d i β p θ := by
   let ρ : Env M 2 := ⟨Fin.cases β (fun _ => p),fun _ => p⟩
@@ -77,7 +77,7 @@ private set_predicate Cl_first_box0_d / cl_first_box0_m (i β p h n W) in M usin
     rd_entry0_sat_l(i,t,h) ∧ Cl_slice0_d(i,β,p,A,R,θ,F) ∧ rd_entry0_sat_l(a,t,F) ∧
     n ∈ i ∧ rd_entry0_sat_l(n,a,p) ∧ ∀ j ∈ n, ¬ rd_entry0_sat_l(j,a,p)⟫
 
-private theorem cl_first_box0_delta_l {d} (i β p h n W : Term d) : (cl_first_box0_m i β p h n W).IsDelta0 := by
+private theoremₛ cl_first_box0_delta_l {d} (i β p h n W : Term d) : (cl_first_box0_m i β p h n W).IsDelta0 := by
   iterate 6 apply Formula.IsDelta0.existsMem
   exact .conj (rd_entry0_delta_l ..) (.conj (cl_slice0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (.conj (.mem ..) (.conj (rd_entry0_delta_l ..) (.forallMem _ (.neg (rd_entry0_delta_l ..)))))))
@@ -87,7 +87,7 @@ private noncomputable def cl_first_s : S1_binary 3 where
     code := closedₛ cl_first_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
     delta0 := deltaₛ cl_first_box0_delta_l ..}
 
-private theorem cl_first_sat_l (K : M.Models KP) (β p h i n : M.Domain) :
+private theoremₛ cl_first_sat_l (K) (β p h i n : M.Domain) :
     cl_first_s.schema.denote (⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3) i n ↔ Cl_first_d i β p h n := by
   rw [S1_binary.sat_l]
   have read W : cl_first_s.matrix.toUnarySchema.denote (((⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3).push i).push n) W ↔ Cl_first_box0_d i β p h n W := by
@@ -104,7 +104,7 @@ private theorem cl_first_sat_l (K : M.Models KP) (β p h i n : M.Domain) :
 
 /-- 在 h 小于规范函数的实际集上，取对应序位的最小旧编号。
     见证图属于同一弱源，且值严格小于输入。 -/
-theorem cl_regressive_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p h C : M.Domain}
+theoremₛ cl_regressive_exists_l (K sep) {κ β p h C}
     (ok : M.IsOrdinal κ) (ob : M.IsOrdinal β) (cκ : M.MemberSubset C κ)
     (pf : M.IsSetFunction (kp_pair_l K) p) (hf : M.IsSetFunction (kp_pair_l K) h)
     (lt : ∀ i, M.mem i C → ∃ t θ, Rd_entry_d i t h ∧ Cl_otp_d i β p θ ∧ M.mem t θ) :
@@ -121,11 +121,7 @@ theorem cl_regressive_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p
     obtain_dep ⟨t,θ,it,⟨A,R,F,s⟩,tθ⟩ := lt i iC
     obtain_dep ⟨a,aA,a_t⟩ := s.2.2.2.onto t tθ
     obtain_dep ⟨_,j,ji,ja⟩ := s.carrier_l.mp aA
-    let ψ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
-    let η : Env M 2 := ⟨Fin.cases a (fun _ => p),fun _ => p⟩
-    obtain_dep ⟨B,cut⟩ := KP.separation_exists_d K ψ η i
-    have pick v : M.mem v B ↔ M.mem v i ∧ Rd_entry_d v a p :=
-      (cut v).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ..)
+    obtainₛ B, pick := ⟪v ∈ i | rd_entry0_sat_l(v, a, p)⟫ via₀ K
     have oi := ok.mem (cκ i iC)
     obtain_dep ⟨n,nB,min⟩ := oi.wellOrder.least B (fun v hv => ((pick v).mp hv).1) ⟨j,(pick j).mpr ⟨ji,ja⟩⟩
     obtain_dep ⟨ni,na⟩ := (pick n).mp nB
@@ -165,7 +161,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "K₀" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K₀
 
-theorem cl_inside_ordinal_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ cl_inside_ordinal_l {c X R} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (a : (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal a ↔ M.IsOrdinal a.val := by
@@ -174,8 +170,7 @@ theorem cl_inside_ordinal_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.Tr
   exact (KP.ord0_sat_l K ρ .newest).symm.trans
     ((smem_delta_image_l I src tr (KP.ord0_delta_l _) ρ).trans (KP.ord0_sat_l K₀ (image_env_l Subtype.val ρ) .newest))
 
-theorem cl_slice_image_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+theoremₛ cl_slice_image_l {c X R : M.Domain} (src tr K)
     {i β p A S θ F : (smdl_structure_l I (R := R) src.1.2.1).Domain} :
     Cl_slice0_d i β p A S θ F ↔ Cl_slice0_d i.val β.val p.val A.val S.val θ.val F.val := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -185,9 +180,8 @@ theorem cl_slice_image_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.Trans
       (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)))
 
 /-- 同一传递工作行造出的规范函数，其各取值在背景中仍是原来截面的序型。 -/
-theorem cl_canonical_inside_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) {κ β p : M.Domain}
+theoremₛ cl_canonical_inside_l .. (src tr K)
+    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) {κ β p}
     (kX : M.mem κ X) (bX : M.mem β X) (pX : M.mem p X) (o : M.IsOrdinal β) :
     ∃ f, M.mem f X ∧ Fn0_d κ X f ∧ ∀ i θ, Rd_entry_d i θ f ↔ M.mem i κ ∧ Cl_otp_d i β p θ := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -228,10 +222,8 @@ theorem cl_canonical_inside_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.
     exact unique i y θ (direct i y iy).2 h ▸ iy
 
 /-- 在容纳 h 与正集 C 的工作行内构造正规性所需的回归图。 -/
-theorem cl_regressive_inside_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) {κ β p h C : M.Domain}
-    (kX : M.mem κ X) (bX : M.mem β X) (pX : M.mem p X) (hX : M.mem h X) (cX : M.mem C X)
+theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}
+    (kX bX pX) (hX : M.mem h X) (cX : M.mem C X)
     (ok : M.IsOrdinal κ) (ob : M.IsOrdinal β) (cκ : M.MemberSubset C κ)
     (pf : M.IsSetFunction I p) (hf : M.IsSetFunction I h)
     (lt : ∀ i, M.mem i C → ∃ t θ, Rd_entry_d i t h ∧ Cl_otp_d i β p θ ∧ M.mem t θ) :

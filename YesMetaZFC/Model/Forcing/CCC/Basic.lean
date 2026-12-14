@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.PartialFunctionCCC
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部可数链条件与有限部分函数实例
 
@@ -25,7 +25,7 @@ noncomputable def Ccc_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
   ∀ A, Antichain_d M B R z A → M.CardinalLessOrEqual I A ω
 
 /-- 每个满足有限函数逐成员规格与反向包含规格的实际偏序均满足 CCC。 -/
-theorem fn_ccc_l (hZFC : M.Models ZFC) {ω X Y B R} (hω : M.IsOmega ω)
+theoremₛ fn_ccc_l (hZFC : M.Models ZFC) {ω X Y B R} (hω : M.IsOmega ω)
     (hY : M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) Y ω)
     (hB : ∀ p, M.mem p B ↔ Fn_d (kpair_interpretation_l M hZFC.1
@@ -47,9 +47,7 @@ theorem fn_ccc_l (hZFC : M.Models ZFC) {ω X Y B R} (hω : M.IsOmega ω)
     (hR r q).mpr ⟨hrB, (hA.1 q hq).1, hrq⟩⟩
 
 /-- 参数化有限部分函数偏序及其可数链条件由原 ZFC 自动装配。 -/
-theorem fn_order_ccc_l (hZFC : M.Models ZFC) {ω Y} (hω : M.IsOmega ω)
-    (hY : M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) Y ω) (X : M.Domain) : ∃ B R,
+theoremₛ fn_order_ccc_l (hZFC) .. (hω hY) (X : M.Domain) : ∃ B R,
     (∀ p, M.mem p B ↔ Fn_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X Y p) ∧
     (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧

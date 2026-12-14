@@ -18,7 +18,7 @@ private set_predicate Ra_ns_arg_d / ra_ns_arg_m (U n l F P s j) in M using k,k.1
   ⟪KP.succ0_sat_l(l,n) ∧ Ra_is_d(U,l,F,P) ∧ Fn0_d(n,U,s) ∧ rd_entry0_sat_l(n,j,F) ∧
     ∀ i ∈ n, ∀ a ∈ U, rd_entry0_sat_l(i,a,s) → rd_entry0_sat_l(i,a,F)⟫
 
-private theorem ra_ns_arg_delta_l {d} (U n l F P s j : Term d) : (ra_ns_arg_m U n l F P s j).IsDelta0 :=
+private theoremₛ ra_ns_arg_delta_l {d} (U n l F P s j : Term d) : (ra_ns_arg_m U n l F P s j).IsDelta0 :=
   .conj (KP.succ0_delta_l ..) <| .conj (ra_is_delta_l ..) <| .conj (fn0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
     .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))
 
@@ -30,13 +30,13 @@ set_predicate Ra_ns_d / ra_ns_m (W P a i s) in M using k,k.1 :=
     Ra_ns_arg_d(U,n,l,F,P,s,j) ∧ Ra_ix_d(V,b,X,η,S,t,Y,θ,Q,H,a,m,D,r,G,c,z,i,j) ∧
     Ss1_roots0_d(W,D,m,T,E) ∧ r ∈ E⟫
 
-theorem ra_ns_delta_l {d} (W P a i s : Term d) : (ra_ns_m W P a i s).IsDelta0 := by
+theoremₛ ra_ns_delta_l {d} (W P a i s : Term d) : (ra_ns_m W P a i s).IsDelta0 := by
   refine .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (Formula.isTransitive_delta0 _) ?_)))
   repeat apply Formula.IsDelta0.existsMem
   exact .conj (ra_ns_arg_delta_l ..) (.conj (ra_ix_delta_l ..) (.conj (ss1_roots0_delta_l ..) (.mem ..)))
 
 /-- 名字的有界核验随低层嵌入搬运。 -/
-theorem Ra_ns_d.image_l (k : M.Models KP) {c R X A d S Y B j W P a i s W' P' a' i' s' : M.Domain}
+theoremₛ Ra_ns_d.image_l (k : M.Models KP) {c R X A d S Y B j W P a i s W' P' a' i' s'}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (ww : Rd_entry_d W W' j) (pp : Rd_entry_d P P' j) (aa : Rd_entry_d a a' j) (ii : Rd_entry_d i i' j) (ss : Rd_entry_d s s' j) :
@@ -49,7 +49,7 @@ theorem Ra_ns_d.image_l (k : M.Models KP) {c R X A d S Y B j W P a i s W' P' a' 
     Fin.cases ww (Fin.cases pp (Fin.cases aa (Fin.cases ii (Fin.cases ss (fun l => l.elim0)))))
   exact (read W P a i s).symm.trans ((f.base_l _ k sx sy tx ty (ra_ns_delta_l ..) pc _ _ image).trans (read W' P' a' i' s'))
 
-theorem Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s' : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s'} (hw : M.IsOmega ω)
     (h : Ra_ns_d (ZF.modelsKP Z) W P a i s) (g : Ra_ns_d (ZF.modelsKP Z) W' P a' i' s') :
     a = a' ∧ i = i' ∧ s = s' := by
   let k := ZF.modelsKP Z
@@ -78,8 +78,8 @@ theorem Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s' : M.Domain}
     (fun _ _ => ⟨sub hf hg,sub hg hf⟩)⟩
 
 /-- 从实际支持读回 Skolem 名字，并恢复序数实参界。 -/
-theorem Ra_ns_d.read_l (Z : M.Models ZF) {ω ρ W P a i s : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal ρ) (small : M.MemberSubset P ρ) (h : Ra_ns_d (ZF.modelsKP Z) W P a i s) :
+theoremₛ Ra_ns_d.read_l (Z) {ω ρ W P a i s} (hw)
+    (lim : M.IsLimitOrdinal ρ) (small : M.MemberSubset P ρ) (h) :
     ∃ n m D r, Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a m D r ∧ M.mem i ω ∧ M.mem n ω ∧
       M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s n ρ := by
   let k := ZF.modelsKP Z
@@ -95,8 +95,8 @@ theorem Ra_ns_d.read_l (Z : M.Models ZF) {ω ρ W P a i s : M.Domain} (hw : M.Is
   exact (cert.value_l Z hw).bound_l Z hw lim (small y yP)
 
 /-- 低层自行构造原生名字的支持及其有界解码证书。 -/
-theorem ja_ns_exists_l (Z : M.Models ZF) {ω A α B ρ a m D r i n s : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hB : Ja_value_d A α B) (lim : M.IsLimitOrdinal ρ)
+theoremₛ ja_ns_exists_l (Z) {ω A α B ρ a m D r i n s} (hw)
+    (oa : M.IsOrdinal α) (hB : Ja_value_d A α B) (lim)
     (ωρ : M.MemberSubset ω ρ) (low : M.MemberSubset ρ B) (iw : M.mem i ω) (nw : M.mem n ω)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a m D r)
     (fs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s n ρ) :

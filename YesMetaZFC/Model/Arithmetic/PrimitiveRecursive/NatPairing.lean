@@ -10,18 +10,18 @@ namespace YesMetaZFC.Model.Arithmetic.PrimitiveRecursive
 open Logic FirstOrder Logic.Arithmetic
 set_option autoImplicit false
 
-theorem le_standard_m (m n : Nat) : le_l (ℳ := standard_m) m n ↔ m ≤ n := by
+theoremₛ le_standard_m (m n : Nat) : le_l (ℳ := standard_m) m n ↔ m ≤ n := by
   change (∃ k, m + k = n) ↔ m ≤ n
   constructor
   · rintro ⟨k, rfl⟩; omega
   · intro h; exact ⟨n - m, Nat.add_sub_of_le h⟩
 
-theorem lt_standard_m (m n : Nat) : lt_l (ℳ := standard_m) m n ↔ m < n := by
+theoremₛ lt_standard_m (m n) : lt_l (ℳ := standard_m) m n ↔ m < n := by
   change le_l (ℳ := standard_m) (m + 1) n ↔ m < n
   rw [le_standard_m]
   omega
 
-theorem pair_standard_m (m n : Nat) : Pairing.graph_l (ℳ := standard_m) m n (NatPairing.pair_l m n) := by
+theoremₛ pair_standard_m (m n) : Pairing.graph_l (ℳ := standard_m) m n (NatPairing.pair_l m n) := by
   by_cases h : m < n
   · apply (Pairing.of_lt_m ((lt_standard_m m n).mpr h)).mpr
     simp only [NatPairing.pair_l, ite_eq_left h]
@@ -30,7 +30,7 @@ theorem pair_standard_m (m n : Nat) : Pairing.graph_l (ℳ := standard_m) m n (N
     simp only [NatPairing.pair_l, ite_eq_right h]
     rfl
 
-theorem unpair_pair_l (m n : Nat) : NatPairing.unpair_l (NatPairing.pair_l m n) = (m, n) := by
+theoremₛ unpair_pair_l (m n) : NatPairing.unpair_l (NatPairing.pair_l m n) = (m, n) := by
   have h := pair_standard_m (NatPairing.unpair_l (NatPairing.pair_l m n)).1
     (NatPairing.unpair_l (NatPairing.pair_l m n)).2
   rw [NatPairing.pair_unpair_l] at h

@@ -17,7 +17,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     {c X R d Y S₀ θ π β H₀ K : M.Domain} (source : Smem_d I c X R)
     (ω : (smdl_structure_l I (R := R) source.1.2.1).Domain) (hw : M.IsOmega ω.val)
     (certificate : Zc_model_d I ω.val c X R) (trans : M.TransitiveSet X)
@@ -138,7 +138,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
+theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
     ∃ Ω, ∃ hw : M.IsOmega Ω,
     ∃ T₀ α₀ V₀ d₀ W₀ P b₀ R₀ π₀, ∃ z : Fin 23 → M.Domain,
       Rf_hull_d hZF Ω T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α₀ V₀ d₀ W₀ P b₀ R₀ π₀ ∧

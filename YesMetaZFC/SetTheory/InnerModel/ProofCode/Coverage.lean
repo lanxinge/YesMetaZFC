@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Model
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 构造码恰好覆盖 J 内对象
 
@@ -17,7 +17,7 @@ variable (hKP : M.Models KP) in
 set_predicate Pc_coded_d / pc_coded_m (x) in M using hKP :=
   ⟪∃ c, pc_eval_formula_l(c, x)⟫
 
-theorem pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
+theoremₛ pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
     (ha : Pc_coded_d a) (hb : Pc_coded_d b) (hc : Pc_coded_d c) (hx : Rd_fun_d k a b c x) : Pc_coded_d x := by
   obtain ⟨p, hp⟩ := ha
   obtain ⟨q, hq⟩ := hb
@@ -25,7 +25,7 @@ theorem pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
   obtain_dep ⟨d, _, _, hd⟩ := pc_apply_exists_l hM k hp hq hr hx
   exact ⟨d, hd⟩
 
-theorem pc_rd_iter_l (hM : M.Models KPi) {U a Y : M.Domain}
+theoremₛ pc_rd_iter_l (hM) {U a Y}
     (hu : ∀ x, M.mem x U → Pc_coded_d x) (hy : Rd_iter_d U a Y) : ∀ x, M.mem x Y → Pc_coded_d x := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
@@ -43,7 +43,7 @@ theorem pc_rd_iter_l (hM : M.Models KPi) {U a Y : M.Domain}
     (fun ⟨d, hd, W, hw, ht⟩ => (hψ d).mp (ih d hd) W hw t ht)
   exact ((hs x).mp hx).elim (hc x) (fun ⟨k, a, b, c, ha, hb, hd, h⟩ => pc_closed_l hM k (hc a ha) (hc b hb) (hc c hd) h)
 
-theorem pc_jh_cover_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsOrdinal a) (hy : Jh_value_d a Y) :
+theoremₛ pc_jh_cover_l (hM) {a Y} (ha : M.IsOrdinal a) (hy : Jh_value_d a Y) :
     ∀ x, M.mem x Y → Pc_coded_d x := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 0 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE
@@ -66,7 +66,7 @@ theorem pc_jh_cover_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsOrdinal a) 
       exact (hKP.1.eq_of_same_members t A he).symm ▸ (show Pc_coded_d A from ⟨c, hc⟩)
   balance [pc_rd_iter_l]
 
-theorem pc_eval_in_l_l (hM : M.Models KPi) {c x : M.Domain} (hx : Pc_eval_d c x) : L_d x := by
+theoremₛ pc_eval_in_l_l (hM) {c x : M.Domain} (hx : Pc_eval_d c x) : L_d x := by
   obtain ⟨h, hx⟩ := hx
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.imp
@@ -86,7 +86,7 @@ theorem pc_eval_in_l_l (hM : M.Models KPi) {c x : M.Domain} (hx : Pc_eval_d c x)
   · exact l_layer_l hM ⟨ha, (pc_jh_value_l a x).mp ⟨W, hw⟩⟩
   · balance [l_closed_l, child]
 
-theorem pc_coded_iff_l (hM : M.Models KPi) (x : M.Domain) : Pc_coded_d x ↔ L_d x :=
+theoremₛ pc_coded_iff_l (hM) (x : M.Domain) : Pc_coded_d x ↔ L_d x :=
   ⟨fun ⟨_, h⟩ => pc_eval_in_l_l hM h, fun ⟨_, _, ha, hx⟩ => pc_jh_cover_l hM ha.1 ha.2 x hx⟩
 
 end YesMetaZFC.SetTheory.InnerModel

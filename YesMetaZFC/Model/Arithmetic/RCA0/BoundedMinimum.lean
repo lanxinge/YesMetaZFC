@@ -16,7 +16,7 @@ variable {L : Structure.{0,0,0,u} τ} {Δ : SortContext τ}
 local_alias "M" => Z2.reduct_m L
 local_alias "D" => Z2.num_l L
 
-theorem minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFormula τ (N :: Δ)) (hp : Bounded_m φ)
+theoremₛ minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFormula τ (N :: Δ)) (hp : Bounded_m φ)
     (η : Env L [] Δ) (hit : ∃ x : D, φ.satisfies (η.pushFree x)) :
     ∃ x : D, φ.satisfies (η.pushFree x) ∧ ∀ y : D, Z2.lt_l y x → ¬φ.satisfies (η.pushFree y) := by
   classical
@@ -40,7 +40,7 @@ theorem minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFormul
   exact all (Z2.succ_l x) x ((PA.lt_succ_m hO).mpr (PA.le_refl_m (Fragment.robinson_m hO) x)) hx
 
 /-- 同一谓词的两个最小见证相等，唯一性只用数域的内部线序。 -/
-theorem minimum_unique_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {P : D → Prop} {a b : D}
+theoremₛ minimum_unique_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {P : D → Prop} {a b : D}
     (ha : P a) (hb : P b) (la : ∀ x, Z2.lt_l x a → ¬P x) (lb : ∀ x, Z2.lt_l x b → ¬P x) : a = b := by
   have hO := ISigma1.qf_m hD
   rcases PA.le_total_m hD a b with h | h

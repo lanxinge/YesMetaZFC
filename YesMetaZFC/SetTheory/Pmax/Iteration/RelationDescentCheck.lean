@@ -16,7 +16,7 @@ set_predicate Il_descent0_d / il_descent0_m (ω X R b f) in M using hE :=
     ∀ i ∈ ω, ∀ j ∈ ω, KP.succ0_sat_l(j,i) → ∀ x ∈ X, ∀ y ∈ X,
       rd_entry0_sat_l(i,x,f) → rd_entry0_sat_l(j,y,f) → rd_entry0_sat_l(y,x,R)⟫
 
-theorem il_descent0_delta_l {n} (ω X R b f : Term n) : (il_descent0_m ω X R b f).IsDelta0 :=
+theoremₛ il_descent0_delta_l {n} (ω X R b f : Term n) : (il_descent0_m ω X R b f).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (.forallMem _ (.forallMem _
     (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..) (.forallMem _ (.forallMem _
@@ -29,7 +29,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 include Z in
 /-- 取原下降图的第零个值，并实际删除首项。若原窗口的边传递，余下的整张
     下降图都在第零个值以下。 -/
-theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
     (hz : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
     (d : Il_descent0_d ω X R b f)
     (trans : ∀ a c e, M.mem a X → M.mem c X → M.mem e X →
@@ -66,32 +66,27 @@ theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨c,cX,mc⟩ := d.1.2.1 m mw
       balance [trans, (d.2.1 l lw x hx lx), (d.2.1 m mw c cX mc), (d.2.2 m mw l lw lm c cX x hx mc lx),
         ((holds n).mp ih m mw mn c cX mc)]
-  let ξ : Env M 2 := ⟨Fin.cases ω (fun _ => f),fun _ => z⟩
-  let ψ : BinarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) <|
-      .conj (KP.succ0_m .newest (.bound 2)) (rd_entry0_m .newest (.bound 1) (.bound 4)) }
-  have spec n x : ψ.denote ξ n x ↔ ∃ s, M.mem s ω ∧ M.SuccessorOf s n ∧ Rd_entry_d s x f := by
-    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      KP.succ0_sat_l kp.1,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨g,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := ω) (target := X)
-    (fun n nw => by
-      obtain_dep ⟨s,ns,sw⟩ := hw.1.2 n nw
-      obtain_dep ⟨x,_,sx⟩ := d.1.2.1 s sw
-      exact ⟨x,(spec n x).mpr ⟨s,sw,ns,sx⟩⟩)
-    (fun n _ x c hx hc => by
-      obtain_dep ⟨s,sw,sn,sx⟩ := (spec n x).mp hx
-      obtain_dep ⟨t,tw,tn,tc⟩ := (spec n c).mp hc
-      exact d.1.2.2 s sw x (d.1.bound_l sx).2 c (d.1.bound_l tc).2 sx
-        ((Structure.SuccessorOf.eq Z.1 sn tn).symm ▸ tc))
-    (fun n x _ nx => ((spec n x).mp nx).elim fun _ h => (d.1.bound_l h.2.2).2)
+  obtainₛ g, fn, read := ⟪n ∈ ω ↦ x ∈ X |
+    ∃ s ∈ ω, Formula.satisfies_isSuccessor_iff(s, n) ∧ Rd_entry_d(s, x, f)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨s,ns,sw⟩ := hw.1.2 n nw
+    obtain_dep ⟨x,_,sx⟩ := d.1.2.1 s sw
+    exact ⟨x,⟨s,sw,ns,sx⟩⟩
+  case unique =>
+    intro n _ x c hx hc
+    obtain_dep ⟨s,sw,sn,sx⟩ := hx
+    obtain_dep ⟨t,tw,tn,tc⟩ := hc
+    exact d.1.2.2 s sw x (d.1.bound_l sx).2 c (d.1.bound_l tc).2 sx
+      ((Structure.SuccessorOf.eq Z.1 sn tn).symm ▸ tc)
+  case bound => exact fun n x _ nx => nx.elim fun _ h => (d.1.bound_l h.2.2).2
   refine_pack ⟨y,g,yX,zy,yb,fn0_of_function_l kp fn,?_,?_⟩
   · intro n nw x hx nx
-    obtain_dep ⟨m,mw,mn,mx⟩ := (spec n x).mp ((read n x).mp nx).2
+    obtain_dep ⟨m,mw,mn,mx⟩ := ((read n x).mp nx).2
     balance [below]
   · intro n _ m _ mn x hx c hc nx mc
-    obtain_dep ⟨s,sw,sn,sx⟩ := (spec n x).mp ((read n x).mp nx).2
-    obtain_dep ⟨t,tw,tm,tc⟩ := (spec m c).mp ((read m c).mp mc).2
+    obtain_dep ⟨s,sw,sn,sx⟩ := ((read n x).mp nx).2
+    obtain_dep ⟨t,tw,tm,tc⟩ := ((read m c).mp mc).2
     have eq := Structure.SuccessorOf.eq Z.1 mn sn
     exact d.2.2 s sw t tw (eq ▸ tm) x hx c hc sx tc
 
@@ -101,7 +96,7 @@ noncomputable def Il_descent_d (ω X R f : M.Domain) : Prop :=
     ∀ x, M.mem x X → ∀ y, M.mem y X → Rd_entry_d i x f → Rd_entry_d j y f → Rd_entry_d y x R
 
 /-- 从实际无极小元子集构造下降列，反向取同一列的实际值域。 -/
-theorem il_relation_descent_l {ω X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω) :
+theoremₛ il_relation_descent_l {ω X R} (hw) (dc : Dc_d I ω) :
     ¬ Wf_rel_d X R ↔ ∃ f, Il_descent_d ω X R f := by
   classical
   constructor
@@ -118,17 +113,13 @@ theorem il_relation_descent_l {ω X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d
         apply Classical.byContradiction
         intro hn
         exact no ⟨x,xs,fun y ys yx => hn ⟨y,ys,yx⟩⟩⟩
-    let η : Env M 1 := ⟨fun _ => R,fun _ => R⟩
-    let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-    obtain_dep ⟨T,_,edge⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η S
-    have spec x y : Rd_entry_d x y T ↔ M.mem x S ∧ M.mem y S ∧ Rd_entry_d y x R :=
-      (edge x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+    obtainₛ T, _rel, spec := ⟪x, y ∈ S | Rd_entry_d(y, x, R)⟫ using I
     obtain_dep ⟨f,fn,_,step⟩ := dc S T a as (fun x xs => (down x xs).imp fun y h => ⟨h.1,(spec x y).mpr ⟨xs,h⟩⟩)
     exact ⟨f,(fn0_of_function_l kp fn).mono_target_l SX,
       fun i _ j _ ij x _ y _ ix jy => ((spec x y).mp (step i j x y ij ix jy)).2.2⟩
   · rintro ⟨f,fn,step⟩ wf
     let ff := fn0_function_l kp fn
-    obtain_dep ⟨S,spec⟩ := ZF.exists_range_of_setFunction Z I ff.1 ff.2.1
+    obtainₛ S, spec := ⟪ranₛ(f)⟫
     have SX x (xs : M.mem x S) : M.mem x X := ((spec x).mp xs).elim fun _ ix => (fn.bound_l ix).2
     obtain_dep ⟨o,_,ow⟩ := hw.1.1
     obtain_dep ⟨x,_,ox⟩ := fn.2.1 o ow
@@ -140,14 +131,10 @@ theorem il_relation_descent_l {ω X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d
     exact min z ((spec z).mpr ⟨j,jz⟩) (step i h.1 j jw ij y h.2 z zX iy jz)
 
 /-- 限定一个实际窗口时，下降函数仍用原坐标，值域正好落在该窗口内。 -/
-theorem il_window_descent0_l {ω X R b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω) :
+theoremₛ il_window_descent0_l {ω X R b} (hw dc) :
     ∃ A, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x b R) ∧
       (¬ Wf_rel_d A R ↔ ∃ f, Il_descent0_d ω X R b f) := by
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => R),fun _ => b⟩
-  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d Z φ ρ X
-  have cut x : M.mem x A ↔ M.mem x X ∧ Rd_entry_d x b R :=
-    (read x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 (ρ.push x) ..)
+  obtainₛ A, cut := ⟪x ∈ X | rd_entry0_sat_l(x, b, R)⟫
   refine ⟨A,cut,(il_relation_descent_l Z hw dc).trans (exists_congr fun f => ⟨?_,?_⟩)⟩
   · rintro ⟨fn,step⟩
     exact ⟨fn.mono_target_l (fun x hx => ((cut x).mp hx).1),fun _ _ x _ ix => ((cut x).mp (fn.bound_l ix).2).2,
@@ -158,7 +145,7 @@ theorem il_window_descent0_l {ω X R b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_
 
 include Z in
 /-- 实际全域坍塌图把原关系的可达性还原为背景成员关系的可达性。 -/
-theorem il_relation_external_wf_l {X R : M.Domain} (wf : WellFounded M.mem) (well : Wf_rel_d X R) :
+theoremₛ il_relation_external_wf_l {X R} (wf : WellFounded M.mem) (well : Wf_rel_d X R) :
     WellFounded (fun x y : {x // M.mem x X} => Rd_entry_d x.val y.val R) := by
   obtain_dep ⟨T,F,fn,collapse,_,_⟩ := wc_collapse_l kp (ZF.separates_l Z) well
   let D := {x // M.mem x X}
@@ -177,14 +164,12 @@ theorem il_relation_external_wf_l {X R : M.Domain} (wf : WellFounded M.mem) (wel
   balance [move, wf.apply]
 
 /-- 整个关系行外部失败时，下降函数属于实际母背景。 -/
-theorem il_external_relation_descent_l {ω X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (wf : WellFounded M.mem) (bad : ¬ WellFounded (fun x y : {x // M.mem x X} => Rd_entry_d x.val y.val R)) :
+theoremₛ il_external_relation_descent_l {ω X R} (hw dc wf) (bad : ¬ WellFounded (fun x y : {x // M.mem x X} => Rd_entry_d x.val y.val R)) :
     ∃ f, Il_descent_d ω X R f :=
   (il_relation_descent_l Z hw dc).mp (fun well => bad (il_relation_external_wf_l Z wf well))
 
 /-- 外部坏窗口产生背景里的实际下降图，可作为坏历史档案的见证。 -/
-theorem il_external_window_descent_l {ω X R b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (wf : WellFounded M.mem)
+theoremₛ il_external_window_descent_l {ω X R b} (hw dc wf)
     (bad : ¬ WellFounded (fun x y : {x // M.mem x X ∧ Rd_entry_d x b R} => Rd_entry_d x.val y.val R)) :
     ∃ f, Il_descent0_d ω X R b f := by
   obtain_dep ⟨A,cut,check⟩ := il_window_descent0_l Z hw dc (X := X) (R := R) (b := b)
@@ -194,7 +179,7 @@ theorem il_external_window_descent_l {ω X R b : M.Domain} (hw : M.IsOmega ω) (
   balance [bad, InvImage.wf, il_relation_external_wf_l]
 
 /-- 一条实际下降函数已排除整个关系行的外部良基性。 -/
-theorem il_descent_not_wf_l {ω c X R f : M.Domain} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
+theoremₛ il_descent_not_wf_l {ω c X R f} (hw) (src : Smdl_d I c X R)
     (down : Il_descent_d ω X R f) : ¬ WellFounded (smdl_structure_l I (R := R) src.2.1).mem := by
   intro wf
   let L := smdl_structure_l I (R := R) src.2.1
@@ -210,7 +195,7 @@ theorem il_descent_not_wf_l {ω c X R f : M.Domain} (hw : M.IsOmega ω) (src : S
   obtain_dep ⟨x,xX,zx⟩ := down.1.2.1 z zw
   exact none ⟨x,xX⟩ (wf.apply ⟨x,xX⟩) ⟨z,zx⟩
 
-theorem il_descent0_not_wf_l {ω c X R b f : M.Domain} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
+theoremₛ il_descent0_not_wf_l {ω c X R b f} (hw src)
     (down : Il_descent0_d ω X R b f) : ¬ WellFounded (smdl_structure_l I (R := R) src.2.1).mem :=
   il_descent_not_wf_l Z hw src ⟨down.1,down.2.2⟩
 

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InitialSigma1
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Definitional.Project.GlobalOrder
 
 section _merged_0_Global
@@ -16,26 +16,26 @@ variable {M : Structure.{u}}
 
 set_predicate Js_less_syntax_d / js_less_m (x y) in M satisfies js_less_anchor_read_l :=
   ⟪binary_pred_anchor_l[js_less_s.schema] (rowₛ[], x, y, x)⟫
-theorem js_less_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (x y : Term n) :
+theoremₛ js_less_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (x y : Term n) :
     Formula.satisfies ρ (js_less_m x y) ↔ Js_lt_d (x.eval ρ) (y.eval ρ) := by
   rw [js_less_m, binary_pred_sat_l, js_less_sat_l hKP]
 
-theorem js_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Js_lt_d x y) : L_d x ∧ L_d y := by
+theoremₛ js_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Js_lt_d x y) : L_d x ∧ L_d y := by
   obtain_dep ⟨a, U, R, ha, hu, hx, hy, _⟩ := h
   have hU := (js_value_constructible_l hM ha hu).1
   exact ⟨l_transitive_l hM hU hx, l_transitive_l hM hU hy⟩
 
-theorem js_irrefl_l (hM : M.Models KPi) (x : M.Domain) : ¬ Js_lt_d x x := by
+theoremₛ js_irrefl_l (hM) (x : M.Domain) : ¬ Js_lt_d x x := by
   rintro ⟨a, U, R, ha, hu, hx, _, hxx⟩
   exact (js_coherence_l hM ha hu).2.1.linear.2.1.1 x hx hxx
 
-theorem js_trans_l (hM : M.Models KPi) {x y z : M.Domain} (hxy : Js_lt_d x y) (hyz : Js_lt_d y z) : Js_lt_d x z := by
+theoremₛ js_trans_l (hM) {x y z : M.Domain} (hxy : Js_lt_d x y) (hyz : Js_lt_d y z) : Js_lt_d x z := by
   obtain_dep ⟨a, U, R, ha, hu, hy, hz, hyz⟩ := hyz
   have hx := js_less_initial_l hM ha hu hy hxy
   exact (js_less_at_l hM ha hu hx hz).mpr ((js_coherence_l hM ha hu).2.1.linear.2.1.2 x hx y hy z hz
     ((js_less_at_l hM ha hu hx hy).mp hxy) hyz)
 
-theorem js_compare_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d y) :
+theoremₛ js_compare_l (hM) {x y : M.Domain} (hx : L_d x) (hy : L_d y) :
     x = y ∨ Js_lt_d x y ∨ Js_lt_d y x := by
   obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (n := 2) (Fin.cases x (fun _ => y)) (Fin.cases hx (fun _ => hy))
   obtain_dep ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
@@ -43,7 +43,7 @@ theorem js_compare_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d
     (fun he => Or.inl ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members x y he))
     (fun h => Or.inr (h.imp ((hr x y (hU 0) (hU 1)).mpr) ((hr y x (hU 1) (hU 0)).mpr)))
 
-theorem js_min_l (hM : M.Models KPi) {X : M.Domain} (hX : ∀ x, M.mem x X → L_d x)
+theoremₛ js_min_l (hM) {X} (hX : ∀ x, M.mem x X → L_d x)
     (hn : ∃ x, M.mem x X) : Po_min_d Js_lt_d X := by
   obtain_dep ⟨a, U, ha, hU⟩ := l_bound_l hM hX
   obtain_dep ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
@@ -57,7 +57,7 @@ noncomputable def js_not_less_s : S1_binary 0 where
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
     delta0 := deltaₛ .disj (.atom _ _ _) (js_less_s.matrix.delta0.bind_l _) }
 
-theorem js_not_less_sat_l (hE : Extensional M) (ρ : Env M 0) (x y : M.Domain) :
+theoremₛ js_not_less_sat_l (hE : Extensional M) (ρ : Env M 0) (x y : M.Domain) :
     js_not_less_s.schema.denote ρ x y ↔ x = y ∨ js_less_s.schema.denote ρ y x := by
   have matrix T : Formula.satisfies (((ρ.push x).push y).push T)
       (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest) ↔
@@ -73,7 +73,7 @@ theorem js_not_less_sat_l (hE : Extensional M) (ρ : Env M 0) (x y : M.Domain) :
   exact ⟨fun ⟨T, h⟩ => h.elim Or.inl (fun h => Or.inr ⟨T, h⟩),
     fun h => h.elim (fun he => ⟨x, Or.inl he⟩) (fun ⟨T, h⟩ => ⟨T, Or.inr h⟩)⟩
 
-theorem js_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d y) (ρ : Env M 0) :
+theoremₛ js_delta1_l (hM) {x y} (hx hy ρ) :
     js_less_s.schema.denote ρ x y ↔ ¬ js_not_less_s.schema.denote ρ x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [js_not_less_sat_l hKP.1, js_less_sat_l hKP, js_less_sat_l hKP]
@@ -86,7 +86,7 @@ theorem js_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d 
       (fun h => h.elim id (fun h => (hn (Or.inr h)).elim))
 
 /-- 正反同一对 Σ₁ 公式在每个 J 层内互补。 -/
-theorem jh_local_delta1_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
+theoremₛ jh_local_delta1_l (hM) {a C} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
     (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 0) (x y : (rt_model_l C hn).Domain) :
     js_less_s.schema.denote ρ x y ↔ ¬ js_not_less_s.schema.denote ρ x y := by
   rw [js_not_less_sat_l (rt_model_ext_l (KPi.models_iff_l.mp hM).1.1 (jh_value_transitive_l hM h) hn),
@@ -116,7 +116,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem js_l_absolute_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
+theoremₛ js_l_absolute_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
     Js_lt_d (M := l_model_l hM) x y ↔ Js_lt_d (M := M) x.val y.val := by
   have up (x y : (l_model_l hM).Domain) (h : Js_lt_d (M := l_model_l hM) x y) : Js_lt_d (M := M) x.val y.val :=
     (js_less_sat_l (KPi.models_iff_l.mp hM).1 _ x.val y.val).mp
@@ -127,7 +127,7 @@ theorem js_l_absolute_l (hM : M.Models KPi) (x y : (l_model_l hM).Domain) :
   · exact he
   · exact (js_irrefl_l hM x.val (js_trans_l hM h (up y x he))).elim
 
-theorem js_initial_l_absolute_l (hM : M.Models KPi) (x I : (l_model_l hM).Domain) :
+theoremₛ js_initial_l_absolute_l (hM) (x I : (l_model_l hM).Domain) :
     Js_initial_d (M := l_model_l hM) x I ↔ Js_initial_d (M := M) x.val I.val := by
   have up (I : (l_model_l hM).Domain) (h : Js_initial_d (M := l_model_l hM) x I) : Js_initial_d (M := M) x.val I.val :=
     (js_initial_sat_l hM _ x.val I.val).mp
@@ -140,17 +140,17 @@ theorem js_initial_l_absolute_l (hM : M.Models KPi) (x I : (l_model_l hM).Domain
 
 set_predicate Js_initial_syntax_d / js_initial_m (x I) in M satisfies js_initial_anchor_read_l :=
   ⟪binary_pred_anchor_l[js_initial_s.schema] (rowₛ[], x, I, x)⟫
-theorem js_initial_formula_l (hM : M.Models KPi) {n} (ρ : Env M n) (x I : Term n) :
+theoremₛ js_initial_formula_l (hM) {n} (ρ : Env M n) (x I : Term n) :
     Formula.satisfies ρ (js_initial_m x I) ↔ Js_initial_d (x.eval ρ) (I.eval ρ) := by
   rw [js_initial_m, binary_pred_sat_l, js_initial_sat_l hM]
 
-theorem js_rel_sat_l (hM : M.Models KPi) {n} (ρ : Env (l_model_l hM) n) (x y : Term n) :
+theoremₛ js_rel_sat_l (hM) {n} (ρ : Env (l_model_l hM) n) (x y : Term n) :
     Formula.satisfies (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) (l_rel_m (js_less_m x y)) ↔
       Js_lt_d (M := M) (x.eval ρ).val (y.eval ρ).val :=
   (l_rel_sat_l hM (js_less_m x y) ρ).symm.trans
     ((js_less_formula_l (l_model_kp_l hM) ρ x y).trans (js_l_absolute_l hM (x.eval ρ) (y.eval ρ)))
 
-theorem js_initial_rel_sat_l (hM : M.Models KPi) {n} (ρ : Env (l_model_l hM) n) (x I : Term n) :
+theoremₛ js_initial_rel_sat_l (hM) {n} (ρ x I) :
     Formula.satisfies (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) (l_rel_m (js_initial_m x I)) ↔
       Js_initial_d (M := M) (x.eval ρ).val (I.eval ρ).val :=
   (l_rel_sat_l hM (js_initial_m x I) ρ).symm.trans
@@ -173,7 +173,7 @@ variable {M : Structure.{u}}
 
 noncomputable def js_universe_s : Sentence := gw_sentence_s js_less_s.schema
 
-theorem js_universe_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) :
+theoremₛ js_universe_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) :
     M.SatisfiesSentence js_universe_s := by
   rw [Structure.satisfiesSentence_iff]
   intro f
@@ -185,11 +185,11 @@ theorem js_universe_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_a
     fun x y => js_compare_l hM (all x) (all y), fun X hn => js_min_l hM (fun x _ => all x) hn,
     fun x => (js_initial_exists_l hM (all x)).imp (fun _ h => h.2.2)⟩
 
-theorem js_l_model_l (hM : M.Models KPi) : (l_model_l hM).SatisfiesSentence js_universe_s :=
+theoremₛ js_l_model_l (hM) : (l_model_l hM).SatisfiesSentence js_universe_s :=
   js_universe_l (l_model_kpi_l hM) (l_model_vl_l hM)
 
 /-- 每个非空 J 层自身满足同一原语言的全局良序句子，包括初段集合性。 -/
-theorem jh_order_model_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
+theoremₛ jh_order_model_l (hM) {a C} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
     (hn : Nonempty {x : M.Domain // M.mem x C}) : (rt_model_l C hn).SatisfiesSentence js_universe_s := by
   rw [Structure.satisfiesSentence_iff]
   intro f

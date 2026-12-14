@@ -10,16 +10,16 @@ variable {M : Structure.{u}}
 
 /-- 根记录及其数字下降秩共同装入一个实数。两类失败在同一有限词空间中分离，
     通过全部检验的表回读出原根检验和实际秩图。 -/
-theorem il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, Pair_d M p x y)
-    {ω z A E S k L one dt rt ρ I J P Q : M.Domain} {X Y : Nat → M.Domain}
+    {ω z A E S k L one dt rt ρ I J P Q} {X Y}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
     (iw : M.MemberSubset I ω) (ρw : M.mem ρ ω)
     (prodA : ∀ p, M.mem p P ↔ ∃ a, M.mem a A ∧ ∃ x, M.mem x ω ∧ KPair_d M p a x)
     (prodω : ∀ p, M.mem p Q ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (t : M.Domain) (l : Nr_trace M il_bad_query_m)

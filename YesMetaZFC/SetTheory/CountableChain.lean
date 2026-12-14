@@ -13,13 +13,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Structure.IsSetFunctionFromTo.mono_target_l {F A B C}
+theoremₛ Structure.IsSetFunctionFromTo.mono_target_l {F A B C}
     (hF : M.IsSetFunctionFromTo I F A B) (h : M.MemberSubset B C) : M.IsSetFunctionFromTo I F A C :=
   ⟨hF.1, hF.2.1, fun i hi => (hF.2.2 i hi).elim fun x hx => ⟨x, h x hx.1, hx.2⟩⟩
 
 namespace ZF
 
-theorem cc_increasing_of_successor_l (hZF : M.Models ZF) {ω P Q} (hω : M.IsOmega ω)
+theoremₛ cc_increasing_of_successor_l (hZF : M.Models ZF) {ω P Q} (hω : M.IsOmega ω)
     (hQ : M.IsSetFunctionFromTo I Q ω P)
     (hs : ∀ i j A B, M.SuccessorOf j i → M.PairMember I i A Q → M.PairMember I j B Q → M.MemberSubset A B) :
     Cc_increasing_d I Q := by
@@ -32,21 +32,9 @@ theorem cc_increasing_of_successor_l (hZF : M.Models ZF) {ω P Q} (hω : M.IsOme
   exact fun i j x y hij hx hy => (hφ x y).mp (hm i j x y hij hx hy)
 
 /-- 内部有限参数列在递增链的并中，等价于它已落在某个阶段；此处给出所需方向。 -/
-theorem cc_fseq_bound_l (hZF : M.Models ZF) {ω P Q N} (hω : M.IsOmega ω)
-    (hQ : M.IsSetFunctionFromTo I Q ω P) (hm : Cc_increasing_d I Q) (hu : Cc_union_d I Q N)
+theoremₛ cc_fseq_bound_l (hZF) {ω P Q N} (hω hQ) (hm : Cc_increasing_d I Q) (hu : Cc_union_d I Q N)
     {n F} (hn : M.mem n ω) (hF : M.IsSetFunctionFromTo I F n N) :
     ∃ j B, M.PairMember I j B Q ∧ M.IsSetFunctionFromTo I F n B := by
-  let ρ : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push N
-  let φ : UnarySchema 2 := {
-    code := closedₛ .forallE (.imp (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 2))
-      (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 5))
-        (Formula.isFunctionFromTo 𝒞 (.bound 2) (.bound 3) .newest))))) }
-  have hφ n : φ.denote ρ n ↔ ∀ F, M.IsSetFunctionFromTo I F n N →
-      ∃ j B, M.PairMember I j B Q ∧ M.IsSetFunctionFromTo I F n B := by
-    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
-    rfl
   have merge {j k B C} (hB : M.PairMember I j B Q) (hC : M.PairMember I k C Q) :
       ∃ l D, M.PairMember I l D Q ∧ M.MemberSubset B D ∧ M.MemberSubset C D := by
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare j (hQ.input_mem_of_pairMember hB)
@@ -60,14 +48,15 @@ theorem cc_fseq_bound_l (hZF : M.Models ZF) {ω P Q N} (hω : M.IsOmega ω)
     · exact ⟨j, B, hB, fun _ h => h, hm k j C B hkj hC hB⟩
   apply hω.induction (fun n => ∀ F, M.IsSetFunctionFromTo I F n N →
     ∃ j B, M.PairMember I j B Q ∧ M.IsSetFunctionFromTo I F n B) ?_ ?_ ?_ n hn F hF
-  · obtain ⟨D, hD⟩ := separation_exists_d hZF φ ρ ω
-    exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => hφ n)⟩
+  · obtainₛ D, hD := ⟪n ∈ ω | ∀ f, f :[_] n ⟶ N →
+      ∃ j B, ⟨j, B⟩[_] ∈ Q ∧ f :[_] n ⟶ B⟫ using I
+    exact ⟨D, hD⟩
   · intro e he F hf
     obtain_dep ⟨i, _, hi⟩ := hω.1.1
     obtain_dep ⟨B, _, hB⟩ := hQ.2.2 i hi
     exact_pack ⟨i, B, hB, hf.1, hf.2.1, fun k hk => (he k hk).elim⟩
   · intro m _ ih n hn F hf
-    obtain ⟨G, hG⟩ := exists_restriction hZF I F m
+    obtainₛ G, hG := ⟪F ↾ m⟫ using I
     have hg := hG.isSetFunctionFromTo hf (fun i hi => (hn i).mpr (Or.inl hi))
     obtain_dep ⟨j, B, hB, hgB⟩ := ih G hg
     obtain_dep ⟨x, hx, hFx⟩ := hf.2.2 m hn.predecessor_mem

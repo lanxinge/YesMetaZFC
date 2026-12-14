@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 任一有限支撑极限条件已属于某个早期阶段。 -/
-theorem row_lim_bounded_l (hZF : M.Models ZF) {δ F H e ω σ p}
+theoremₛ row_lim_bounded_l (hZF : M.Models ZF) {δ F H e ω σ p}
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
     (hω : M.IsOmega ω) (hσ : M.IsUnionOf σ δ) (hne : ∃ α, M.mem α δ)
     (hp : Row_lim_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) false ω σ F p) :
@@ -28,9 +28,8 @@ theorem row_lim_bounded_l (hZF : M.Models ZF) {δ F H e ω σ p}
   exact ⟨α, B, hB, row_lim_prefix_l I hZF.1 hp hB hpp⟩
 
 /-- 非空阶段系统的有限支撑极限，条件与序逐一等于早期阶段的直接并。 -/
-theorem row_limit_union_l (hZF : M.Models ZF) {δ F H e ω σ D V}
-    (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
-    (hω : M.IsOmega ω) (hne : ∃ α, M.mem α δ)
+theoremₛ row_limit_union_l (hZF) {δ F H e ω σ D V}
+    (h hω hne)
     (hS : Row_system_supp_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) false ω F)
     (hl : Row_limit_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) false ω δ F H σ D V) :
     (∀ p, M.mem p D ↔ ∃ α B, Entry_d M α B F ∧ M.mem p B) ∧

@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_realize_product_l {Γ Y S k D A P : M.Domain}
+theoremₛ rr_realize_product_l {Γ Y S k D A P}
     (hΓ : M.TransitiveSet Γ) (ny : ∃ y, M.mem y Y) (ext : Rf_ext_d I Y S)
     (fk : M.IsSetInjectionFromTo I k Γ Y)
     (pred : ∀ x a, Rd_entry_d x a k → ∀ b, Rd_entry_d b a S ↔ ∃ y, M.mem y x ∧ Rd_entry_d y b k)
@@ -40,14 +40,14 @@ theorem rr_realize_product_l {Γ Y S k D A P : M.Domain}
   obtain_dep ⟨w, hw, code⟩ := moved.2 x hx y hy
   exact kpair_unique_l _ en code pair ▸ hw
 
-theorem rr_capture_function_l {Y S H Γ k D A P : M.Domain}
-    (ny : ∃ y, M.mem y Y) (ext : Rf_ext_d I Y S) (closed : Rr_closed_d I Y S H)
-    (hΓ : M.TransitiveSet Γ) (fk : M.IsSetInjectionFromTo I k Γ Y)
+theoremₛ rr_capture_function_l {Y S H Γ k D A P}
+    (ny ext) (closed : Rr_closed_d I Y S H)
+    (hΓ fk)
     (image : ∀ a, Rd_entry_d a H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x a k)
-    (pred : ∀ x a, Rd_entry_d x a k → ∀ b, Rd_entry_d b a S ↔ ∃ y, M.mem y x ∧ Rd_entry_d y b k)
+    (pred)
     (d a f : (smdl_structure_l I (R := S) ny).Domain)
-    (hD : Rd_entry_d D d.val k) (hA : Rd_entry_d A a.val k)
-    (hP : M.mem P Γ) (product : M.IsCartesianProduct I P D A) (fn : Fn0_d d a f) :
+    (hD hA)
+    (hP : M.mem P Γ) (product) (fn : Fn0_d d a f) :
     ∃ F, M.mem F Γ ∧ Rd_entry_d F f.val k ∧ Fn0_d D A F := by
   obtain_dep ⟨p, hp, hPp⟩ := fk.1.2.2 P hP
   have prod := rr_realize_product_l hZF hΓ ny ext fk pred d a ⟨p, hp⟩ hD hA hPp product
@@ -63,11 +63,11 @@ theorem rr_capture_function_l {Y S H Γ k D A P : M.Domain}
   exact ⟨F, hF, hFf, (fn0_sat_l hZF.1 ..).mp (transfer.mpr ((fn0_sat_l (ext.native_l I ny) ..).mpr fn))⟩
 
 /-- 乘积与完整前驱实现识别全部内部函数，包含新出现的函数码。 -/
-theorem Rr_layer_d.function_space_l {Γ Y S H k D A E P : M.Domain}
-    (layer : Rr_layer_d I Γ Y S H k) (ext : Rf_ext_d I Y S) (closed : Rr_closed_d I Y S H)
+theoremₛ Rr_layer_d.function_space_l {Γ Y S H k D A E P}
+    (layer : Rr_layer_d I Γ Y S H k) (ext closed)
     (d a e : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
     (hD : Rd_entry_d D d.val k) (hA : Rd_entry_d A a.val k) (hE : Rd_entry_d E e.val k)
-    (hP : M.mem P Γ) (product : M.IsCartesianProduct I P D A)
+    (hP product)
     (space : ∀ f, M.mem f E ↔ Fn0_d D A f) :
     ∀ f : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain,
       Rd_entry_d f.val e.val S ↔ Fn0_d d a f := by

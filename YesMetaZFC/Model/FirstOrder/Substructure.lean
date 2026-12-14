@@ -46,16 +46,15 @@ noncomputable def restrict_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f) (
   boundVal i := ⟨ρ.boundVal i, h.1 i⟩
   freeVal i := ⟨ρ.freeVal i, h.2 i⟩
 
-theorem map_restrict_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f)
+theoremₛ map_restrict_m (A : Substructure_m ℳ) {b f} (ρ : Env ℳ b f)
     (h : A.Params_m ρ) : (A.restrict_m ρ h).map A.incl_m.map = ρ := rfl
 
-theorem params_map_m (A : Substructure_m ℳ) {b f} (ρ : Env A.structure_m b f) :
+theoremₛ params_map_m (A) {b f} (ρ : Env A.structure_m b f) :
     A.Params_m (ρ.map A.incl_m.map) :=
   ⟨fun i => (ρ.boundVal i).property, fun i => (ρ.freeVal i).property⟩
 
 /-- 函数封闭自动延伸到任意项，供 hull 的项闭包消费者复用。 -/
-theorem term_mem_m (A : Substructure_m ℳ) {b f s} (ρ : Env ℳ b f)
-    (h : A.Params_m ρ) (t : Term σ b f s) : A.carrier s (t.eval ρ) := by
+theoremₛ term_mem_m (A) {b f s} (ρ h) (t : Term σ b f s) : A.carrier s (t.eval ρ) := by
   have k := A.incl_m.toFn_map.term_eval_eq (A.restrict_m ρ h) t
   rw [A.map_restrict_m] at k
   exact k ▸ (t.eval (A.restrict_m ρ h)).property
@@ -69,7 +68,7 @@ noncomputable def WitnessClosed_m (A : Substructure_m ℳ) : Prop :=
       ∃ a, A.carrier s a ∧ Formula.satisfies (ρ.pushBound a) φ
 
 /-- 初等子模型的 Tarski–Vaught 等价定义，右侧不预设任何子模型真值保持。 -/
-theorem tarski_vaught_m (A : Substructure_m ℳ) : A.Elementary_m ↔ A.WitnessClosed_m := by
+theoremₛ tarski_vaught_m (A) : A.Elementary_m ↔ A.WitnessClosed_m := by
   constructor
   · intro h b f s φ ρ hρ hφ
     have k : ∃ a, Formula.satisfies
@@ -83,7 +82,7 @@ theorem tarski_vaught_m (A : Substructure_m ℳ) : A.Elementary_m ↔ A.WitnessC
     obtain_dep ⟨a, ha, hφ⟩ := h φ (ρ.map A.incl_m.map) (A.params_map_m ρ) hφ
     exact ⟨⟨a, ha⟩, hφ⟩
 
-theorem models_iff_m (A : Substructure_m ℳ) (h : A.Elementary_m) (T : Theory σ) :
+theoremₛ models_iff_m (A) (h : A.Elementary_m) (T : Theory σ) :
     Theory.Models A.structure_m T ↔ Theory.Models ℳ T :=
   A.incl_m.elementary_models_iff_m h T
 
@@ -103,7 +102,7 @@ noncomputable def inclusion_m (A B : Substructure_m ℳ) (h : ∀ s a, A.carrier
     rfl
 
 /-- 同一模型的两个嵌套初等子模型之间的包含仍是初等嵌入。 -/
-theorem elementary_inclusion_m (A B : Substructure_m ℳ)
+theoremₛ elementary_inclusion_m (A B : Substructure_m ℳ)
     (h : ∀ s a, A.carrier s a → B.carrier s a)
     (hA : A.Elementary_m) (hB : B.Elementary_m) : (A.inclusion_m B h).Elementary_m :=
   fun φ ρ => (hA φ ρ).trans (hB φ (ρ.map (A.inclusion_m B h).map)).symm

@@ -16,7 +16,7 @@ private set_predicate Ra_eval_rows_d / ra_eval_rows_m (C H r) in M :=
   ⟪∀ Y, rd_entry0_sat_l(r, Y, H) → Y ∈ C⟫
 
 /-- 内部有限公式的全部真值行作为实际函数图属于原层。 -/
-theorem ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hy : M.mem Y C) (hR : M.mem R C) (hE : M.mem E C)
     (space : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E b Y)
     (hF : Sfm_d (kp_pair_l (ZF.modelsKP Z)) ω n F) (bound : Sbound_d (kp_pair_l (ZF.modelsKP Z)) F b)
@@ -90,8 +90,7 @@ theorem ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E : M.Domain} (h
   exact ⟨H, by balance [rd_finite_seq_mem_l, hF.1] , hH⟩
 
 /-- 有界核验的真值证书可在原层构造，赋值空间是背景中的完整有限函数空间。 -/
-theorem ja_fv_eval_l (Z : M.Models ZF) {ω A α C Y R b n L F : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hy : M.mem Y C) (hR : M.mem R C)
+theoremₛ ja_fv_eval_l (Z) {ω A α C Y R b n L F} (hw oa hC hy hR)
     (program : Fb_program_d (ZF.modelsKP Z) ω b n L F) :
     ∃ E D H, M.mem E C ∧ M.mem D C ∧ M.mem H C ∧
       M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E b Y ∧

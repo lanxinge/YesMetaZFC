@@ -29,16 +29,16 @@ noncomputable abbrev T_d (c : code_m) (Y : Nat → Bool) := stream_d (d := dom_l
 
 variable {c : code_m} {Y : Nat → Bool}
 
-theorem pa_mem_m {p : Sentence signature_m} (hp : Logic.Arithmetic.PA.theory_m p) : T_d c Y (base_l.fm p) := by
+theoremₛ pa_mem_m {p} (hp : Logic.Arithmetic.PA.theory_m p) : T_d c Y (base_l.fm p) := by
   obtain_dep ⟨i, hi⟩ := (pa_stream_m p).mpr hp
   exact ⟨pair_l 0 i, by simp [stream_l, hi]⟩
 
-theorem bit_mem_m (i : Nat) : T_d c Y (signed_l (bit_sent c (0 : Nat) i) (Y i)) :=
+theoremₛ bit_mem_m (i : Nat) : T_d c Y (signed_l (bit_sent c (0 : Nat) i) (Y i)) :=
   ⟨pair_l 1 i, by simp [stream_l]⟩
 
-theorem wit_mem_m (p : Body_m) : T_d c Y (wit_m p) := ⟨pair_l 2 (fm_code nat_sym p), by simp [stream_l]⟩
+theoremₛ wit_mem_m (p : Body_m) : T_d c Y (wit_m p) := ⟨pair_l 2 (fm_code nat_sym p), by simp [stream_l]⟩
 
-theorem cases_m {p : Sentence σ} (h : T_d c Y p) :
+theoremₛ cases_m {p : Sentence σ} (h : T_d c Y p) :
     (∃ q : Sentence signature_m, Logic.Arithmetic.PA.theory_m q ∧ base_l.fm q = p) ∨
       (∃ i, signed_l (bit_sent c (0 : Nat) i) (Y i)=p) ∨ ∃ q, wit_m q=p := by
   obtain_dep ⟨z, hz⟩ := h
@@ -53,7 +53,7 @@ theorem cases_m {p : Sentence σ} (h : T_d c Y p) :
       | none => simp [e] at hz
       | some q => exact .inr (.inr ⟨q, by simpa [e] using hz⟩)
 
-theorem symbols_m : SymbolRec nat_sym (dom_l (K := Nat)) := by
+theoremₛ symbols_m : SymbolRec nat_sym (dom_l (K := Nat)) := by
   let f (n : Nat) := opt_l (fun g => pair_l (arith_m.code g) (signature_m.funcDomain g).length) (arith_m.read n)
   have h : Rec_d f := arith_symbol_m
   let g (n : Nat) := if n<4 then f n else pair_l n 0 + 1
@@ -68,15 +68,15 @@ theorem symbols_m : SymbolRec nat_sym (dom_l (K := Nat)) := by
 private noncomputable def wit_code_l (c : Nat) : Nat :=
   node_l 6 (pair_l (node_l 9 c) (trans_at 3 (node_l 2 (pair_l (c+1+4) 0)) c))
 
-private theorem wit_code_m (p : Body_m) : fm_code nat_sym (wit_m p) = wit_code_l (fm_code nat_sym p) := by
+private theoremₛ wit_code_m (p) : fm_code nat_sym (wit_m p) = wit_code_l (fm_code nat_sym p) := by
   simp only [wit_m, fm_code, ← trans_inst_m]
   rfl
 
-private theorem wit_rec_m : Rec_d wit_code_l := by
+private theoremₛ wit_rec_m : Rec_d wit_code_l := by
   have name := Rec_d_node_m (.const_m 2) ((((Rec_d.id_m.add_m (.const_m 1)).add_m (.const_m 4)).pair_m (.const_m 0)))
   exact Rec_d_node_m (.const_m 6) ((Rec_d_node_m (.const_m 9) .id_m).pair_m (trans_rec (.const_m 3) name .id_m))
 
-private theorem raw_rec_m : Rec_d (fun n => opt_l (fm_code nat_sym) (fm_at (d := dom_l (K := Nat)) nat_sym [N] [] n)) := by
+private theoremₛ raw_rec_m : Rec_d (fun n => opt_l (fm_code nat_sym) (fm_at (d := dom_l (K := Nat)) nat_sym [N] [] n)) := by
   have hs : Rec_d (fun n => state_l 2 1 0 0 n) :=
     (Rec_d.const_m 2).pair_m ((Rec_d.const_m 1).pair_m ((Rec_d.const_m 0).pair_m ((Rec_d.const_m 0).pair_m .id_m)))
   have e : (fun n => decode_l symbols_m (n+1) (state_l 2 1 0 0 n)) =
@@ -84,7 +84,7 @@ private theorem raw_rec_m : Rec_d (fun n => opt_l (fm_code nat_sym) (fm_at (d :=
     funext n; exact (decode_eq_m symbols_m (n+1)).2.2 [N] [] n
   exact e ▸ decode_rec symbols_m (Rec_d.id_m.add_m (.const_m 1)) hs
 
-private theorem witness_rec_m : Rec_d (fun n => opt_l (fm_code nat_sym) ((fm_at nat_sym [N] [] n).map wit_m)) := by
+private theoremₛ witness_rec_m : Rec_d (fun n => opt_l (fm_code nat_sym) ((fm_at nat_sym [N] [] n).map wit_m)) := by
   let raw (n : Nat) := opt_l (fm_code nat_sym) (fm_at (d := dom_l (K := Nat)) nat_sym [N] [] n)
   have h : Rec_d raw := raw_rec_m
   have r := h.if_eq_m (.const_m 0) (.const_m 0) ((wit_rec_m.comp_m (h.sub_m (.const_m 1))).add_m (.const_m 1))
@@ -95,7 +95,7 @@ private theorem witness_rec_m : Rec_d (fun n => opt_l (fm_code nat_sym) ((fm_at 
   exact cast ▸ r
 
 /-- 每个地址只读指定实数的一位，语法解析和见证编号全由普通递归程序处理。 -/
-theorem stream_rec_m (c : code_m) : ∃ g : Nat → Nat, Rec_d g ∧ ∀ (Y : Nat → Bool) (i : Nat),
+theoremₛ stream_rec_m (c : code_m) : ∃ g : Nat → Nat, Rec_d g ∧ ∀ (Y : Nat → Bool) (i : Nat),
     g (pair_l (Oracle.bit_l Y (snd_l i)) i) = opt_l (fm_code nat_sym) (stream_l c Y i) := by
   let p (n : Nat) := opt_l (fun q : {q : Sentence signature_m // Logic.Arithmetic.PA.theory_m q} => fm_code arith_m q.val) (pa_ax_m n)
   have base (n : Nat) : opt_l (fm_code nat_sym) ((pa_stream_l n).map (base_l (K := Nat)).fm) = p n := by
@@ -135,7 +135,7 @@ local_alias "σ" => lang Nat
 local_alias "N" => sort_m.num
 universe u
 
-theorem witness_true_m (B : Structure.{0,0,0,u} σ) (p : Body_m) :
+theoremₛ witness_true_m (B : Structure.{0,0,0,u} σ) (p : Body_m) :
     (wit_m p).TrueIn B ↔ (p.existsE N).TrueIn B → p.satisfies
       (Env.empty.pushBound (const_val B (fm_code nat_sym p+1))) := by
   change ((Formula.existsE N p).TrueIn B → (p.instantiateTop _).TrueIn B) ↔ _
@@ -143,7 +143,7 @@ theorem witness_true_m (B : Structure.{0,0,0,u} σ) (p : Body_m) :
 
 variable {c : Logic.Arithmetic.PrimitiveRecursive.code_m} {Y : Nat → Bool}
 
-theorem signed_true_m (B : Structure.{0,0,0,0} σ) (hb : Theory.Models (base_l.red B) Logic.Arithmetic.PA.theory_m)
+theoremₛ signed_true_m (B : Structure.{0,0,0,0} σ) (hb : Theory.Models (base_l.red B) Logic.Arithmetic.PA.theory_m)
     (hc : ∀ i, Logic.Arithmetic.PrimitiveRecursive.eval_l c i = 2^i) (Y : Nat → Bool) (i : Nat) :
     (signed_l (bit_sent c (0 : Nat) i) (Y i)).TrueIn B ↔ (StdBit.bit_d (A := base_l.red B) (const_val B 0) i ↔ Y i=true) := by
   have bit := bit_sent_m B hb c hc 0 i
@@ -153,15 +153,15 @@ theorem signed_true_m (B : Structure.{0,0,0,0} σ) (hb : Theory.Models (base_l.r
     change (¬(bit_sent c (0 : Nat) i).TrueIn B) ↔ (_ ↔ false=true)
     simpa using not_congr bit
 
-theorem witnesses_m {B : Structure.{0,0,0,0} σ} (h : Theory.Models B (T_d c Y)) : witnesses_d B :=
+theoremₛ witnesses_m {B : Structure.{0,0,0,0} σ} (h : Theory.Models B (T_d c Y)) : witnesses_d B :=
   fun p hp => ⟨fm_code nat_sym p+1, (witness_true_m B p).mp (h _ (wit_mem_m p)) hp⟩
 
 private noncomputable abbrev std_l (v : Nat → Nat) := base_expand_l standard_m v
 private noncomputable abbrev holds_d (v : Nat → Nat) (p : Body_m) (x : Nat) := p.satisfies
   ((Env.empty (M := std_l v)).pushBound (show (std_l v).Carrier N from x))
 
-private theorem agree_m {k : Nat} {v w : Nat → Nat} (a : ∀ j < k, v j = w j)
-    (p : Body_m) (hp : fm_code nat_sym p < k) (x : Nat) : holds_d v p x ↔ holds_d w p x := by
+private theoremₛ agree_m {k} {v w} (a : ∀ j < k, v j = w j)
+    (p) (hp : fm_code nat_sym p < k) (x : Nat) : holds_d v p x ↔ holds_d w p x := by
   obtain ⟨q, rfl⟩ := formula_bound p hp
   let L (f : Nat → Nat) := (all_l k).red (std_l f)
   let ρ (f : Nat → Nat) : Env (L f) [N] [] := Env.empty.pushBound (show (L f).Carrier N from x)
@@ -187,7 +187,7 @@ private theorem agree_m {k : Nat} {v w : Nat → Nat} (a : ∀ j < k, v j = w j)
   exact (bound v).trans ((e.formula_iff (fun _ n => ⟨n, rfl⟩) q (ρ v)).trans
     ((Iff.of_eq (congrArg (fun ν => q.satisfies ν) env)).trans (bound w).symm))
 
-private theorem finite_witness_m (r k : Nat) : ∃ v : Nat → Nat, v 0 = r ∧
+private theoremₛ finite_witness_m (r k : Nat) : ∃ v : Nat → Nat, v 0 = r ∧
     ∀ p : Body_m, fm_code nat_sym p < k → (wit_m p).TrueIn (std_l v) := by
   induction k with
   | zero => exact ⟨fun _ => r, rfl, fun _ lt => (Nat.not_lt_zero _ lt).elim⟩
@@ -221,7 +221,7 @@ private noncomputable def At_d (Y : Nat → Bool) (k : Nat) (θ : Sentence σ) :
     (∀ i < k, (v 0).testBit i=true ↔ Y i=true) →
     (∀ p : Body_m, fm_code nat_sym p < k → (wit_m p).TrueIn (std_l v)) → θ.TrueIn (std_l v)
 
-private theorem eventually_m (hc : ∀ i, Logic.Arithmetic.PrimitiveRecursive.eval_l c i = 2^i)
+private theoremₛ eventually_m (hc)
     {θ : Sentence σ} (h : T_d c Y θ) : ∃ b, ∀ k ≥ b, At_d Y k θ := by
   rcases cases_m h with ⟨q, hq, rfl⟩ | ⟨i, rfl⟩ | ⟨p, rfl⟩
   · refine ⟨0, fun _ _ v _ _ => ?_⟩
@@ -238,7 +238,7 @@ private theorem eventually_m (hc : ∀ i, Logic.Arithmetic.PrimitiveRecursive.ev
     exact (StdBit.numeral_bit_m hb _ _).trans (digits i hk)
   · exact ⟨fm_code nat_sym p+1, fun k hk _ _ good => good p hk⟩
 
-theorem consistent_m (hc : ∀ i, Logic.Arithmetic.PrimitiveRecursive.eval_l c i = 2^i) (Y : Nat → Bool) :
+theoremₛ consistent_m (hc) (Y : Nat → Bool) :
     Derives.Consistent (T_d c Y) (free := []) [] := by
   intro bad
   obtain ⟨s⟩ := Derives.finiteTheorySupport bad

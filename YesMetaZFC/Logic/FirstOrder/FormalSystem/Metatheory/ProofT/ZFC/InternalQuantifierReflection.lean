@@ -15,7 +15,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
 /-- 已实例化的尾部参数保持不变，只引入顶部存在量词。 -/
-theorem exists_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ exists_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 input named)
@@ -32,7 +32,7 @@ theorem exists_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     ((syntax_satisfies _).mpr (numeral_wellFormed h𝒩 he body))
     (numeral_point h𝒩 body hv hn) hp hProof
 
-theorem exists_neg_forall_derives (body : SetOpenFormula (.set :: free)) :
+theoremₛ exists_neg_forall_derives (body) :
     Derives intrinsic_zfc_theory [] (.imp ((Formula.neg body).existsFreeTop SetSort.set) (.neg (body.forallFreeTop SetSort.set))) := by
   apply Derives.imp_intro
   apply Derives.neg_intro
@@ -50,17 +50,14 @@ theorem exists_neg_forall_derives (body : SetOpenFormula (.set :: free)) :
     (Derives.forall_elim_newest hUniversal).context_weaken_cons
     (Derives.assumption List.mem_cons_self)
 
-theorem forall_counterexample (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input named : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) (hn : mem 𝒩 named (w 𝒩))
-    (hg : PureSourceNumeralSyntax.Graph 𝒩 input named)
+theoremₛ forall_counterexample (h𝒩 body values hv)
+    .. (hi hn hg)
     (hp : ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend named values) (.neg body))) :
     ProvableCode 𝒩 (formula 𝒩 values (.neg (body.forallFreeTop SetSort.set))) :=
   reflection_rule h𝒩 values hv (exists_neg_forall_derives body) (exists_values h𝒩 (.neg body) values hv hi hn hg hp)
 
-theorem exists_witness_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (body : SetOpenFormula (.set :: free)) {input : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩))
+theoremₛ exists_witness_reflection (h𝒩)
+    (env : Env 𝒩 [] free) (values hv body) .. (hi)
     (hBody : ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 input named →
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
     (ht : body.satisfies (env.pushFree input)) : ProvableCode 𝒩 (formula 𝒩 values (body.existsFreeTop SetSort.set)) := by

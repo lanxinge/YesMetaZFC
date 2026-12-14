@@ -13,42 +13,31 @@ variable {M : Structure.{u}} (zC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem ck_bound_hereditary_l {ω κ H P b D τ : M.Domain}
+private theoremₛ ck_bound_hereditary_l {ω κ H P b D τ}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ) (above : M.mem ω κ) (hH : H_d I κ H)
     (pH : M.mem P H) (dH : M.mem D H)
     (ready : ∀ d s, M.mem d D → Check_d M b d s → M.mem s H)
     (name : Ck_bound_d P b D τ) : M.mem τ H := by
   have tr := ZF.h_transitive_l I Z hH
-  obtain_dep ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I D P
+  obtainₛ X, prod := ⟪D × P⟫ using I
   have xH := ZFC.h_product_l zC hw reg above hH dH pH prod
   obtain_dep ⟨μ,hμ,small⟩ := ZF.hmem_size_l I Z ((hH X).mp xH)
-  let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ s p d,
-    ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,s,p) ∧
-    ⌜kpair0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,d,p) ∧
-    ⌜check_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,d,s)⟫}
-  have sat v w : φ.denote ρ v w ↔ ∃ s p d,
-      KPair_d M v s p ∧ KPair_d M w d p ∧ Check_d M b d s := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,check_sat_l M Z.1,Definitional.Term.eval_weaken]
-    rfl
-  have complete v (hv : M.mem v τ) : ∃ w, M.mem w X ∧ φ.denote ρ v w := by
+  have complete v (hv : M.mem v τ) : ∃ w, M.mem w X ∧ (∃ s p d, KPair_d M v s p ∧ KPair_d M w d p ∧ Check_d M b d s) := by
     obtain_dep ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
     obtain_dep ⟨w,dp⟩ := (I).total d p
-    exact ⟨w,(prod w).mpr ⟨d,hd,p,hp,dp⟩,(sat v w).mpr ⟨s,p,d,sp,dp,check⟩⟩
-  have unique v w w' (h : φ.denote ρ v w) (h' : φ.denote ρ v w') : w = w' := by
-    obtain_dep ⟨s,p,d,sp,dp,ds⟩ := (sat v w).mp h
-    obtain_dep ⟨s',p',d',sp',dp',ds'⟩ := (sat v w').mp h'
+    exact ⟨w,(prod w).mpr ⟨d,hd,p,hp,dp⟩,⟨s,p,d,sp,dp,check⟩⟩
+  have unique v w w' (h : ∃ s p d, KPair_d M v s p ∧ KPair_d M w d p ∧ Check_d M b d s) (h' : ∃ s p d, KPair_d M v s p ∧ KPair_d M w' d p ∧ Check_d M b d s) : w = w' := by
+    obtain_dep ⟨s,p,d,sp,dp,ds⟩ := h
+    obtain_dep ⟨s',p',d',sp',dp',ds'⟩ := h'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp sp'
     have eq := check_injective_l M Z.1 (check_ind_l M Z) (KP.exists_pair (ZF.modelsKP Z)) b d d' s ds ds'
     exact (I).unique dp (eq.symm ▸ dp')
-  obtain_dep ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := τ) (target := X)
-    (fun v hv => (complete v hv).imp fun _ h => h.2) (fun v _ => unique v)
-    (fun v w hv h => (complete v hv).elim fun w' h' => unique v w' w h'.2 h ▸ h'.1)
+  obtainₛ F, fn, edges := ⟪v ∈ τ ↦ w ∈ X | ∃ s p d, KPair_d(v, s, p) ∧ KPair_d(w, d, p) ∧ Check_d(b, d, s)⟫ using I
+  case bound => exact fun v w hv h => (complete v hv).elim fun w' h' => unique v w' w h'.2 h ▸ h'.1
   have inj : M.IsSetInjectionFromTo I F τ X := ⟨fn,by
     intro v v' w vw vw'
-    obtain_dep ⟨s,p,d,sp,dp,ds⟩ := (sat v w).mp ((edges v w).mp vw).2
-    obtain_dep ⟨s',p',d',sp',dp',ds'⟩ := (sat v' w).mp ((edges v' w).mp vw').2
+    obtain_dep ⟨s,p,d,sp,dp,ds⟩ := ((edges v w).mp vw).2
+    obtain_dep ⟨s',p',d',sp',dp',ds'⟩ := ((edges v' w).mp vw').2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M dp dp'
     have eq := check_unique_l M Z.1 (check_ind_l M Z) b d s s' ds ds'
     exact (I).unique sp (eq.symm ▸ sp')⟩
@@ -59,10 +48,8 @@ private theorem ck_bound_hereditary_l {ω κ H P b D τ : M.Domain}
   balance [ZFC.h_kpair_l, (ready d s hd check), (tr P pH p hp)]
 
 /-- 规范检查名及原小力迫的规范子集名字都保留遗传小性，整个名字库的幂集大小无须受界。 -/
-theorem ck_bound_small_l {ω κ H P b D τ : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ) (above : M.mem ω κ) (hH : H_d I κ H)
-    (pH : M.mem P H) (hb : M.mem b P) (dH : M.mem D H)
-    (name : Ck_bound_d P b D τ) : M.mem τ H := by
+theoremₛ ck_bound_small_l ..
+    (hw reg above hH pH) (hb : M.mem b P) (dH name) : M.mem τ H := by
   let ρ : Env M 2 := ⟨fun i => [b,H].get i,fun _ => b⟩
   let φ : UnarySchema 2 := {
     code := closedₛ .imp (.mem .newest (.bound 2))
@@ -83,14 +70,14 @@ theorem ck_bound_small_l {ω κ H P b D τ : M.Domain}
     (fun d s hd ds => (sat d).mp (ready d) (tr D dH d hd) s ds) name
 
 /-- 只要实际传递源包含 Hκ，原小力迫的每个新实数在源中已有名字和精确求值。 -/
-theorem Smem_d.hereditary_real_names_l {ω κ H c X R : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ) (above : M.mem ω κ) (hered : H_d I κ H)
+theoremₛ Smem_d.hereditary_real_names_l {ω κ H c X R}
+    (hw reg above) (hered : H_d I κ H)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (contains : M.MemberSubset H X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
-    {P T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {P T}
     (pH : M.mem P.val H) (wX : M.mem ω X)
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P T P)
-    {G : M.Domain → Prop} (gen : Generic_d M P.val T.val P.val G)
+    {G} (gen : Generic_d M P.val T.val P.val G)
     (k : M.Domain → (Internal.extension_l M Z P.val T.val P.val G).Domain)
     (ground : ∀ a, Gval_d M P.val T.val P.val G a (k a)) :
     let N := smdl_structure_l I (R := R) source.1.2.1
@@ -112,7 +99,7 @@ theorem Smem_d.hereditary_real_names_l {ω κ H c X R : M.Domain}
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O' Z gen hb
   have eq : j = k := funext fun a => (gval_check_map_l O' Z gen hb j jc a (k a)).mp (ground a)
   subst j
-  obtain_dep ⟨D,square⟩ := ZF.exists_cartesianProduct native (kp_pair_l (ZF.modelsKP native)) w w
+  obtainₛ D, square := ⟪w × w⟫ using (kp_pair_l (ZF.modelsKP native))
   have sq := image_product_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) Subtype.val inj full square
   have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hered above
   have dH := ZFC.h_product_l zC hw reg above hered wH wH sq
@@ -144,16 +131,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在实际指定小扩张中，每个实数都给出原名字运行树的分支。
     所得支撑壳的真实坍塌保留给定接受条件，并重新求值为同一个实数。 -/
-theorem Nr_link_d.hereditary_cover_l
-    {κ H₀ c X R u S L T E K Ws D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C A₁ A₂ Y a b c' d' l r F A
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An : M.Domain}
+theoremₛ Nr_link_d.hereditary_cover_l
+    {κ H₀ c X R u S L T E K Ws D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C A₁ A₂ Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω P V p₀ b₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
     (reg : M.IsRegularCardinal I κ) (above : M.mem ω.val κ) (hered : H_d I κ H₀)
     (contains : M.MemberSubset H₀ X) (pH : M.mem P.val H₀)
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P V P)
-    {G : M.Domain → Prop} (gen : Generic_d M P.val V.val P.val G)
+    {G} (gen : Generic_d M P.val V.val P.val G)
     (g₀ : G p₀.val) (gb : G b₀.val)
     (j : M.Domain → (Internal.extension_l M Z P.val V.val P.val G).Domain) (ji : Function.Injective j)
     (jf : ∀ a y, y ∈ j a ↔ ∃ t, M.mem t a ∧ j t = y)
@@ -217,13 +203,10 @@ theorem Nr_link_d.hereditary_cover_l
     exact ⟨z,iz,(link'.tree.letters.read z v t (fq'.output_mem_of_pairMember iz) pair).1⟩
 
 /-- 实际建立同一个原名字树。给定的小力迫一旦产生实数，原树的规范像就有以该实数为首坐标的分支。 -/
-theorem cr_initial_tree_core_l {κ H c X R B : M.Domain}
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    (ω P V : (smdl_structure_l I (R := R) source.1.2.1).Domain)
-    (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
-    (reg : M.IsRegularCardinal I κ) (above : M.mem ω.val κ) (hered : H_d I κ H)
+theoremₛ cr_initial_tree_core_l {κ H c X R B}
+    (source trans ω P V hw certificate reg above) (hered : H_d I κ H)
     (contains : M.MemberSubset H X) (pH : M.mem P.val H)
-    (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P V P)
+    (O)
     (params : Fn0_d ω.val X B) :
     ∃ Y L A, Fseq_space_d I ω.val Y L ∧ Tree_d L A ∧
       ∀ {G : M.Domain → Prop} (_ : Generic_d M P.val V.val P.val G)
@@ -263,26 +246,19 @@ open SetTheory.Stationary SetTheory.LargeCardinal
 
 /-- 在指定的实际扩张中，源的名字池覆盖全部实数。
     对同一名字在原泛型上读出一个接受符号，构造对应地面树的实际像枝。 -/
-theorem cr_signed_extension_cover_l
-    {κ H₀ c X R u S L T E K Ws D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z₀ W Y a b c' d' l r F A
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An positive negative : M.Domain}
-    (source : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ cr_signed_extension_cover_l
+    {κ H₀ c X R u S L T E K Ws D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z₀ W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An positive negative}
+    (source trans)
     (ω P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
-    (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
-    (reg : M.IsRegularCardinal I κ) (above : M.mem ω.val κ) (hered : H_d I κ H₀)
-    (contains : M.MemberSubset H₀ X) (pH : M.mem P.val H₀)
-    (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P V P)
+    (hw certificate reg above hered contains pH O)
     (name : Name_d (smdl_structure_l I (R := R) source.1.2.1) P σ)
-    (sh : Sh_tree_d Z ω.val c X R u S L T E K Ws D J Ys ds hs Fs As)
-    (gn : Gn_tree_d Z ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
+    (sh gn)
     (joint : Jt_tree_d Z ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z₀ W Y a b c' d' l r F A)
     (link : Nr_link_d Z joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (params : Jt_params_d ω.val X P.val V.val C)
+    (params)
     (pos : Qs_tree_d Z (cr_tree_root_m true) link.tree σ.val a₀.val positive)
     (neg : Qs_tree_d Z (cr_tree_root_m false) link.tree σ.val a₀.val negative)
-    {G : M.Domain → Prop} (gen : Generic_d M P.val V.val P.val G)
-    (j : M.Domain → (extension_l M Z P.val V.val P.val G).Domain)
-    (ground : ∀ a, Gval_d M P.val V.val P.val G a (j a)) :
+    {G} (gen j ground) :
     let W := extension_l M Z P.val V.val P.val G
     let native := ZFC.models_zf_l (certificate.native_l I Z hw)
     let O' := image_cond_order_l (ZF.modelsKP native) Z.1 Subtype.val (fun _ _ eq => Subtype.ext eq)

@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 /-! # 任意指标族的多排序闭包
 
 一条规则由一族已给定的输入和一个输出组成；指标可以打包运算符、实参及定义域证书。
@@ -41,24 +41,23 @@ inductive Closure_l (A : ∀ s, C s → Prop) : ∀ s, C s → Prop where
   | rule (i : I) : (∀ j, Closure_l A (F.sort i j) (F.arg i j)) →
       Closure_l A (F.target i) (F.value i)
 
-theorem closed_l (A : ∀ s, C s → Prop) : F.Closed_l (F.Closure_l A) :=
+theoremₛ closed_l (A : ∀ s, C s → Prop) : F.Closed_l (F.Closure_l A) :=
   Closure_l.rule
 
-theorem least_l {A B : ∀ s, C s → Prop} (h : ∀ s a, A s a → B s a)
+theoremₛ least_l {A B} (h : ∀ s a, A s a → B s a)
     (hB : F.Closed_l B) {s a} (ha : F.Closure_l A s a) : B s a := by
   induction ha with
   | seed ha => balance [h]
   | rule i _ ih => balance [hB]
 
-theorem mono_l {A B : ∀ s, C s → Prop} (h : ∀ s a, A s a → B s a)
-    {s a} (ha : F.Closure_l A s a) : F.Closure_l B s a :=
+theoremₛ mono_l .. (h) (ha) : F.Closure_l B s a :=
   F.least_l (fun s a ha => .seed (h s a ha)) (F.closed_l B) ha
 
-theorem closure_iff_l {A : ∀ s, C s → Prop} (hA : F.Closed_l A) {s a} :
+theoremₛ closure_iff_l {A} (hA : F.Closed_l A) {s a} :
     F.Closure_l A s a ↔ A s a :=
   ⟨F.least_l (fun _ _ h => h) hA, Closure_l.seed⟩
 
-theorem idempotent_l (A : ∀ s, C s → Prop) {s a} :
+theoremₛ idempotent_l (A) {s a} :
     F.Closure_l (F.Closure_l A) s a ↔ F.Closure_l A s a :=
   F.closure_iff_l (F.closed_l A)
 
@@ -70,12 +69,12 @@ noncomputable def reindex_l {J : Type y} (g : J → I) : RuleFamily_l C J where
   target j := F.target (g j)
   value j := F.value (g j)
 
-theorem reindex_le_l {J : Type y} (g : J → I) {A : ∀ s, C s → Prop} {s a}
+theoremₛ reindex_le_l {J : Type y} (g : J → I) {A : ∀ s, C s → Prop} {s a}
     (h : (F.reindex_l g).Closure_l A s a) : F.Closure_l A s a :=
   (F.reindex_l g).least_l (B := F.Closure_l A) (fun _ _ => Closure_l.seed)
     (fun j h => Closure_l.rule (g j) h) h
 
-theorem reindex_iff_l {J : Type y} (g : J → I) (hg : Function.Surjective g)
+theoremₛ reindex_iff_l {J : Type y} (g) (hg : Function.Surjective g)
     {A : ∀ s, C s → Prop} {s a} :
     (F.reindex_l g).Closure_l A s a ↔ F.Closure_l A s a := by
   refine ⟨F.reindex_le_l g, F.least_l (fun _ _ => Closure_l.seed) ?_⟩
@@ -101,8 +100,8 @@ noncomputable def sum_l {J : Type y} (G : RuleFamily_l.{u, v, y, z} C J) : RuleF
     | .inl i => F.value i
     | .inr i => G.value i
 
-theorem sum_closed_iff_l {J : Type y} (G : RuleFamily_l.{u, v, y, z} C J)
-    (A : ∀ s, C s → Prop) :
+theoremₛ sum_closed_iff_l {J} (G : RuleFamily_l.{u, v, y, z} C J)
+    (A) :
     (F.sum_l G).Closed_l A ↔ F.Closed_l A ∧ G.Closed_l A := by
   constructor
   · intro h
@@ -122,13 +121,13 @@ noncomputable def union_l {K : Type y} {J : K → Type w}
   target i := (G i.1).target i.2
   value i := (G i.1).value i.2
 
-theorem union_closed_iff_l {K : Type y} {J : K → Type w}
-    (G : (k : K) → RuleFamily_l.{u, v, w, x} C (J k)) (A : ∀ s, C s → Prop) :
+theoremₛ union_closed_iff_l {K : Type y} {J : K → Type w}
+    (G : (k : K) → RuleFamily_l.{u, v, w, x} C (J k)) (A) :
     (union_l G).Closed_l A ↔ ∀ k, (G k).Closed_l A :=
   ⟨fun h k j => h ⟨k, j⟩, fun h i => h i.1 i.2⟩
 
 /-- 任意生成族先逐个闭包再合并，与合并后闭包相同；不是说闭集之并总是闭。 -/
-theorem closure_union_iff_l {K : Type y} (A : K → ∀ s, C s → Prop) {s a} :
+theoremₛ closure_union_iff_l {K : Type y} (A : K → ∀ s, C s → Prop) {s a} :
     F.Closure_l (fun s a => ∃ k, F.Closure_l (A k) s a) s a ↔
       F.Closure_l (fun s a => ∃ k, A k s a) s a := by
   constructor

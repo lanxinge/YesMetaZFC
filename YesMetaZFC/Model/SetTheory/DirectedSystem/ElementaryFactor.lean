@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem di_factor_elementary_l {ω J L A p T R q c C V d Y W f : M.Domain}
+theoremₛ di_factor_elementary_l {ω J L A p T R q c C V d Y W f}
     (hω : M.IsOmega ω) (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V)
     (elementary : Di_elementary_d I ω L A p T R) (model : Smdl_d I c C V) (target : Smdl_d I d Y W)
     (hf : Fn0_d A Y f)
@@ -37,8 +37,8 @@ theorem di_factor_elementary_l {ω J L A p T R q c C V d Y W f : M.Domain}
         Rd_entry_d x y R ↔ Rd_entry_d x y S).trans (hk.relation_l I hZF hω stage.1 target hxk hyk)⟩
   obtain_dep ⟨g, hg, law, _, unique⟩ := di_factor_embedding_l hZF h limit hf comm fiber
   obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω C
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
+  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   refine ⟨g, ⟨hg, Z, hZ, fun z u v hz hu hv huv => ?_⟩, law, unique⟩
   obtain_dep ⟨n, F, r, code⟩ := (hZ z).mp hz
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
@@ -65,7 +65,7 @@ theorem di_factor_elementary_l {ω J L A p T R q c C V d Y W f : M.Domain}
     have hBy := law x B y₀ (cover j x B hj hjx hjB) ((ts x y₀).mp hxy).2
     have eq := hv.1.2 j y₀ y (huv j (bω j hj) B y₀ hjB hBy) hjy
     exact eq ▸ avt j (bω j hj) x y₀ hjx hxy)
-  obtain_dep ⟨H, hH⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ H, hH := ⟪ω ⟶ X⟫ using I
   have old := hs.ssat_l I hZF.1 stage.1 model code.2.1 code.2.2 hH hE ((hH a).mpr haω) ((hE u₀).mpr hu₀) aus
   have next := ht.ssat_l I hZF.1 stage.1 target code.2.1 code.2.2 hH hK ((hH a).mpr haω) ((hK v₀).mpr hv₀) avt
   exact (satisfies_decode_l I hZF.1 model code hE).trans

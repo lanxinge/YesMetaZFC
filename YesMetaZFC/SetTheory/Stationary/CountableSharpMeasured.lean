@@ -26,7 +26,7 @@ noncomputable def Cr_long_d (ω B : M.Domain) (P : M.Domain → Prop) : Prop :=
       ∃ β, M.IsOrdinal β ∧ ∃ r : Bp_term_m I ω B α T → {x // M.mem x β},
         ∀ s t, Bp_atom_on_d I ω B α T P true s t → M.mem (r s).val (r t).val
 
-theorem Cr_long_d.congr_l {ω B : M.Domain} {P Q : M.Domain → Prop}
+theoremₛ Cr_long_d.congr_l {ω B} {P Q}
     (h : Cr_long_d zC ω B P) (eq : ∀ a, P a ↔ Q a) : Cr_long_d zC ω B Q := by
   obtain_dep ⟨C,T,codes,labels,h⟩ := h
   refine ⟨C,T,codes,labels,fun α oa => ?_⟩
@@ -51,7 +51,7 @@ noncomputable def Cr_real_terms_d (z : M.Models ZF) (ω B S κ D : M.Domain) : P
 
 /-- 在选定比较高度以前，由同一正规测度生成一份蓝图和完整项域。
     每个满足大小界的正则高度都从这份蓝图得到短层证书。 -/
-theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
+theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
     (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (tc : Tc_d B S) (real : ∀ x, La_d S x → (Fn0_d ω ω x ↔ M.mem x B))
     (meas : Measurable_d I κ) (hμ : M.mem μ κ) (small : M.CardinalLessOrEqual I B μ) :
@@ -72,7 +72,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
     (real x ⟨κ,X,⟨oκ,lev⟩,by balance [ja_seed_l, tc.1, tc.2.1]⟩).mpr hx
   have wV := ZF.v_ordinal_mem_l I Z rank wκ
   have trV := v_transitive_l I rank
-  obtain_dep ⟨A,space⟩ := ZF.exists_functionSpace Z I ω ω
+  obtainₛ A, space := ⟪ω ⟶ ω⟫ using I
   have AV := ZF.v_function_space_mem_l I Z rank regular.isLimitOrdinal wV (fun _ hx => hx) space
   have BV := v_subset_mem_l I rank AV (fun x hx => (space x).mpr (fn0_function_l kp (realB x hx)))
   obtain_dep ⟨β,U,hβ,rU,sub⟩ := (ZF.v_unfold_l I Z rank B).mp BV
@@ -113,11 +113,11 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
     · exact (hν.1.2 β gt (hν.2.symm Z I)).elim
   have νmem {d} (od : M.IsOrdinal d) (bd : M.mem β d) : M.mem ν d :=
     νle.elim (fun eq => eq.symm ▸ bd) (od.transitive β bd ν)
-  obtain ⟨iω,fiω⟩ := ZF.exists_inclusionInjection Z I wβ
+  obtainₛ iω, fiω := ⟪ω ↪ β⟫ using I via wβ
   have inf : M.IsInfiniteCardinal I ω ν := ⟨hν.1,ZF.exists_compositionInjection Z I fiω bf.1⟩
   obtain_dep ⟨i,bi⟩ := small
-  obtain_dep ⟨j,ij⟩ := ZF.exists_inclusionInjection Z I mβ
-  obtain_dep ⟨k,ki⟩ := ZF.exists_compositionInjection Z I bi ij
+  obtainₛ j, ij := ⟪μ ↪ β⟫ using I via mβ
+  obtainₛ k, ki := ⟪j ∘ i⟫ via bi, ij
   have bound := ZF.exists_compositionInjection Z I ki bf.1
   obtain_dep ⟨U,H,g,C,Q,S₀,P,T,J,A₀,F,D,measure,large,en,inc,ind,family,bp,ready⟩ :=
     bp_measurable_ready_l (ZFC.models_zfdc_l zC) I hw meas (νmem oκ hβ) (c := c) (X := X) (u := B) inf bound
@@ -134,8 +134,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
   obtain_dep ⟨L,_,_,_,_,_,_,_,_,_,_,_,C',_,j,g',init,_,_,_,lev',jf,_,onto,bj,normal,club,_,c',R',src',bp',ind',fix⟩ :=
     height.relative_collapse_l Z lev tc oκ hw realB src weak family bp ind en.1.1 (measure.ultra.1.1 H large)
       ((oκ.mem hδ).transitive ω above) (ord ω wκ) zX nspace.1 nspace.2 sX sS all std
-  obtain_dep ⟨r,hr⟩ := ZF.exists_identityBijection zX (kp_pair_l (ZF.modelsKP zX))
-    (⟨ω,ord ω wκ⟩ : (rt_model_l X nx).Domain)
+  obtainₛ r, hr := ⟪idₛ((⟨ω,ord ω wκ⟩ : (rt_model_l X nx).Domain))⟫ using (kp_pair_l (ZF.modelsKP zX))
   have ne : ∃ x, M.mem x B := ⟨r.val,(nspace.1.2 r).mpr hr.1.1⟩
   have tasks : Cr_task_domain_d I ω B J := ⟨C,Q,T,family.codes,family.params,family.labels,family.domain⟩
   refine ⟨⟨K,g',S,C',c',R',J,hw,above,tc,realB,ne,lev',src',tasks,club,bj.1.1,normal.1,bp',ind'⟩,?_⟩
@@ -158,31 +157,28 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
     exact_pack ⟨q,b,p,j,hq,pack,bB,hp,task,jJ,read.trans (rel x hx)⟩
 
 /-- 相对类的实数恰为 B 时，选定正则高度上的短层证书与全长度项秩共用一份蓝图。 -/
-theorem cr_measured_sharp_l {ω B S κ δ μ : M.Domain}
-    (hw : M.IsOmega ω) (std : Omega_std_d ω)
-    (tc : Tc_d B S) (real : ∀ x, La_d S x → (Fn0_d ω ω x ↔ M.mem x B))
-    (meas : Measurable_d I κ) (hδ : M.mem δ κ) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
-    (hμ : M.mem μ δ) (small : M.CardinalLessOrEqual I B μ) :
+theoremₛ cr_measured_sharp_l {ω B S κ δ μ}
+    (hw std tc real meas) (hδ : M.mem δ κ) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
+    (hμ : M.mem μ δ) (small) :
     ∃ D, Cr_sharp_club_d Z ω B δ D ∧ Cr_long_d zC ω B (fun a => M.mem a D) := by
   obtain_dep ⟨D,long,family⟩ := cr_measured_sharp_family_l zC hw std tc real meas (meas.1.1.transitive δ hδ μ hμ) small
   exact ⟨D,(family δ hδ above reg hμ).1,long⟩
 
 /-- 在同一个 ZFC 模型内，从可测基数实际构造全部实数的 sharp。
     全部实数及其大小界由该模型重新计算。 -/
-theorem cr_baire_sharp_l {ω κ : M.Domain} (hw : M.IsOmega ω)
-    (std : Omega_std_d ω) (meas : Measurable_d I κ) :
+theoremₛ cr_baire_sharp_l .. (hw std meas) :
     ∃ B μ D, Baire_d I ω B ∧ M.mem μ κ ∧ M.CardinalLessOrEqual I B μ ∧
       Cr_long_d zC ω B (fun a => M.mem a D) ∧
       ∀ δ, M.mem δ κ → M.mem ω δ → M.IsRegularCardinal I δ → M.mem μ δ → Cr_sharp_club_d Z ω B δ D := by
   obtain_dep ⟨B,space⟩ := baire_exists_l I Z hw
-  obtain_dep ⟨T,product⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ T, product := ⟪ω × ω⟫ using I
   have self : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have infinite : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,self⟩
   have size := ZF.infinite_product_l I Z hw infinite self self product
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
   have eq := hw₀.eq_l Z.1 hw
   have above : M.mem ω κ := eq ▸ wκ
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z T
+  obtainₛ P, power := ⟪𝒫(T)⟫
   obtain_dep ⟨μ,hμ,g,hg⟩ := ZF.strong_power_bound_l I Z (meas.strong_limit_l I zC) above size power
   have sub : M.MemberSubset B P := by
     intro x hx
@@ -192,7 +188,7 @@ theorem cr_baire_sharp_l {ω κ : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨i,v,code⟩ := fn.1.1 p hp
     have iv : M.PairMember I i v x := ⟨p,code,hp⟩
     exact (product p).mpr ⟨i,fn.input_mem_of_pairMember iv,v,fn.output_mem_of_pairMember iv,code⟩
-  obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ f, hf := ⟪B ↪ P⟫ using I via sub
   have bound := ZF.exists_compositionInjection Z I hf hg
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
   have real x (_ : La_d S x) : Fn0_d ω ω x ↔ M.mem x B :=
@@ -202,7 +198,7 @@ theorem cr_baire_sharp_l {ω κ : M.Domain} (hw : M.IsOmega ω)
   exact_pack ⟨B,μ,D,space,hμ,bound,long,fun δ hδ hω reg hμδ => (read δ hδ hω reg hμδ).1⟩
 
 /-- 条件是字母有界的二重有限列，因而原全乘积本身已满足小强迫的大小界。 -/
-private theorem cr_product_small_l {ω A P R ρ κ : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ cr_product_small_l {ω A P R ρ κ} (hw)
     (product : Fp_product_d Z ω A P R) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hρ : M.mem ρ κ)
     (bound : ∀ i a, Entry_d M i a A → M.MemberSubset a ρ) :
     ∃ μ, M.mem μ κ ∧ M.CardinalLessOrEqual I P μ := by
@@ -218,14 +214,14 @@ private theorem cr_product_small_l {ω A P R ρ κ : M.Domain} (hw : M.IsOmega �
     refine ⟨s,(rows s).mpr ⟨j,hj,row.1,row.2.1,fun k hk => ?_⟩,is⟩
     obtain_dep ⟨x,hx,kx⟩ := row.2.2 k hk
     exact ⟨x,bound i a ia x hx,kx⟩
-  obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ f, hf := ⟪P ↪ C⟫ using I via sub
   obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I Z hw inf (ZF.fseq_bound_l I Z hw inf small rows) blocks
   exact ⟨μ,hμ,ZF.exists_compositionInjection Z I hf hg⟩
 
 /-- 在实际小强迫扩张中保留可测基数，并返回旧正规测度的精确提升。 -/
-theorem cr_small_measure_l {ω P R d μ κ : M.Domain} (hw : M.IsOmega ω)
-    (O : Cond_order_d M P R d) (hμ : M.mem μ κ) (small : M.CardinalLessOrEqual I P μ)
-    (meas : Measurable_d I κ) {G : M.Domain → Prop} (gen : Generic_d M P R d G)
+theoremₛ cr_small_measure_l {ω P R d μ κ} (hw)
+    (O : Cond_order_d M P R d) (hμ) (small : M.CardinalLessOrEqual I P μ)
+    (meas) {G} (gen : Generic_d M P R d G)
     (e : M.Domain → (extension_l M Z P R d G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P R d G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R d G a (e a)) :
@@ -253,10 +249,10 @@ theorem cr_small_measure_l {ω P R d μ κ : M.Domain} (hw : M.IsOmega ω)
   exact_pack ⟨⟨cap,e ω,V,hwE,(image_member_l e ei ef).mpr wκ,nm'.ultra,nm'.nonprincipal,nm'.complete⟩,
     U,V,nm,nm',basis,trace⟩
 
-private theorem cr_standard_image_l {N : Structure.{u}} (ZM : Extensional M) (ZN : Extensional N)
+private theoremₛ cr_standard_image_l {N : Structure.{u}} (ZM : Extensional M) (ZN : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω : M.Domain} (std : Omega_std_d ω) :
+    {ω : M.Domain} (std) :
     Omega_std_d (M := N) (e ω) := by
   intro x hx
   obtain ⟨a,ha,rfl⟩ := (ef ω x).mp hx
@@ -264,10 +260,8 @@ private theorem cr_standard_image_l {N : Structure.{u}} (ZM : Extensional M) (ZN
   exact ⟨n,by balance [image_num_l]⟩
 
 /-- 小扩张中直接生产包含全部新增实数参数的测度 sharp，不先选择对称实数并。 -/
-theorem cr_small_baire_sharp_l {ω P R μ κ : M.Domain} (hw : M.IsOmega ω)
-    (std : Omega_std_d ω)
-    (O : Cond_order_d M P R P) (hμ : M.mem μ κ) (small : M.CardinalLessOrEqual I P μ)
-    (meas : Measurable_d I κ) {G : M.Domain → Prop} (gen : Generic_d M P R P G)
+theoremₛ cr_small_baire_sharp_l {ω P R μ κ} (hw std)
+    (O : Cond_order_d M P R P) (hμ small meas) {G} (gen : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a)) :
@@ -284,14 +278,11 @@ theorem cr_small_baire_sharp_l {ω P R μ κ : M.Domain} (hw : M.IsOmega ω)
   balance [cr_baire_sharp_l, cr_standard_image_l, Z.1, ZE.1]
 
 /-- 原对称实数并名字给出固定的完整蓝图，所有合格的比较高度使用这一份蓝图。 -/
-theorem cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
-    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω) (std : Omega_std_d ω)
-    (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d Z ω A P R)
-    {G : M.Domain → Prop} (gen : Generic_d M P R P G)
-    (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a))
-    (hρκ : M.mem ρ κ) (bound : ∀ i a, Entry_d M i a A → M.MemberSubset a ρ)
+theoremₛ cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
+    (name : Rp_name_d Z ω A P σ) (hw std)
+    (fa : M.IsSetFunctionFromTo I A ω W) (product)
+    {G : M.Domain → Prop} (gen e ei ef ground)
+    (hρκ : M.mem ρ κ) (bound)
     (groundMeasure : Measurable_d I κ)
     {B μ : (extension_l M Z P R P G).Domain} (value : Qval_d M P R P G σ B) :
     let E := extension_l M Z P R P G
@@ -320,16 +311,10 @@ theorem cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
   exact ⟨D,long,fun δ hδ hω reg hμδ => (read δ hδ hω reg hμδ).1⟩
 
 /-- 对称实数并在指定高度上的短层 sharp 及其外部全长度良基性证书。 -/
-theorem cr_symmetric_sharp_l {ω A P R W σ ρ κ : M.Domain}
-    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω) (std : Omega_std_d ω)
-    (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d Z ω A P R)
-    {G : M.Domain → Prop} (gen : Generic_d M P R P G)
-    (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a))
-    (hρκ : M.mem ρ κ) (bound : ∀ i a, Entry_d M i a A → M.MemberSubset a ρ)
-    (groundMeasure : Measurable_d I κ)
-    {B δ μ : (extension_l M Z P R P G).Domain} (value : Qval_d M P R P G σ B) :
+theoremₛ cr_symmetric_sharp_l {ω A P R W σ ρ κ}
+    (name hw std fa product)
+    {G} (gen e ei ef ground hρκ bound groundMeasure)
+    {B δ μ} (value) :
     let E := extension_l M Z P R P G
     let z := preserves_zf_l (product.order_l Z) Z gen
     let K := kp_pair_l (ZF.modelsKP z)
@@ -346,11 +331,10 @@ theorem cr_symmetric_sharp_l {ω A P R W σ ρ κ : M.Domain}
   exact ⟨D,family δ hδ above reg hμ,long⟩
 
 /-- 在原全乘积上，对检查任务码的 sharp 判定由空顶条件读出。 -/
-theorem cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
-    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω)
-    (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d Z ω A P R)
+theoremₛ cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
+    (name hw fa product)
     (empty : ∀ x, ¬ M.mem x o) (cw : Check_d M o ω σw) (cd : Check_d M o δ σδ) (cc : Check_d M o c σc)
-    {G : M.Domain → Prop} (gen : Generic_d M P R P G)
+    {G : M.Domain → Prop} (gen)
     (j : M.Domain → (extension_l M Z P R P G).Domain)
     (ground : ∀ a, Gval_d M P R P G a (j a))
     {B D H g : (extension_l M Z P R P G).Domain} (Bv : Qval_d M P R P G σ B)

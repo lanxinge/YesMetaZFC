@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Ord.NaturalPrime
 import YesMetaZFC.SetTheory.Descriptive.Coding.SequenceCons
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 自然数博弈、策略与获胜
 
@@ -21,7 +21,7 @@ variable (hE : Extensional M) (p : Bool) in
 set_predicate Gm_turn_d / gm_turn_m (ω n) in M using I, hE :=
   ⟪if p then Gm_even_d(ω, n) else ¬ Gm_even_d(ω, n)⟫
 
-@[simp] theorem gm_turn_closed_l (p : Bool) {d} (ω n : Term d)
+@[simp] theoremₛ gm_turn_closed_l (p : Bool) {d} (ω n : Term d)
     (hω : ω.freeSupport = []) (hn : n.freeSupport = []) : (gm_turn_m (𝒞 := 𝒞) p ω n).FreeClosed := by
   cases p <;> simp [gm_turn_m, Definitional.Formula.FreeClosed, gm_even_m_freeClosed ω n hω hn]
 
@@ -35,8 +35,8 @@ set_predicate Gm_win_d / gm_win_m (ω B T A σ) in M using I, hE :=
   ⟪Formula.satisfies_isFunctionFromTo_iff(σ, T, ω) ∧
     (∀ x ∈ B, Gm_follows_d[p] (ω, σ, x) → (if p then x ∈ A else x ∉ A))⟫
 
-@[simp] theorem gm_win_closed_l (p : Bool) {d} (ω B T A σ : Term d)
-    (hω : ω.freeSupport = []) (hB : B.freeSupport = []) (hT : T.freeSupport = [])
+@[simp] theoremₛ gm_win_closed_l (p) .. (ω B T A σ : Term d)
+    (hω) (hB : B.freeSupport = []) (hT : T.freeSupport = [])
     (hA : A.freeSupport = []) (hσ : σ.freeSupport = []) : (gm_win_m (𝒞 := 𝒞) p ω B T A σ).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [gm_win_m, Definitional.Formula.FreeClosed,
     Formula.isFunctionFromTo, hω, hB, hT, hA, hσ]
@@ -45,10 +45,10 @@ set_predicate Det_d / det_m (ω B T A) in M using I :=
   ⟪(∃ σ, gm_win_sat_l[true] (ω, B, T, A, σ)) ∨ (∃ σ, gm_win_sat_l[false] (ω, B, T, A, σ))⟫
 
 /-- 两个常值收益集合具有实际内部获胜策略；策略空间并非额外存在性前提。 -/
-theorem gm_trivial_l (hZF : M.Models ZF) {ω B T e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
+theoremₛ gm_trivial_l (hZF : M.Models ZF) {ω B T e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
     (∃ σ, Gm_win_d I true ω B T B σ) ∧ ∃ τ, Gm_win_d I false ω B T e τ := by
   obtain_dep ⟨z, _, hz⟩ := hω.1.1
-  obtain_dep ⟨σ, hσ, _⟩ := ZF.exists_constantFunction hZF I (source := T) hz
+  obtainₛ σ, hσ, _ := ⟪T ↦ z⟫ using I via hz
   exact ⟨⟨σ, hσ, fun _ hx _ => hx⟩, ⟨σ, hσ, fun x _ _ => he x⟩⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -67,10 +67,10 @@ set_predicate AD_d / ad_m[𝒞] () bound in M using I :=
   ⟪∃ ω B T, Baire_d(ω, B) ∧ fseq_space_sat_l(ω, ω, T) ∧
     (∀ A, A ⊆ B → det_sat_l(ω, B, T, A))⟫
 
-theorem ad_closed_l : (ad_m 𝒞).FreeClosed := ad_m_freeClosed 𝒞
+theoremₛ ad_closed_l : (ad_m 𝒞).FreeClosed := ad_m_freeClosed 𝒞
 
 /-- 固定任何实际空间后，AD 恰好断言每个收益集合有一方的内部获胜策略。 -/
-theorem ad_iff_l (hE : Extensional M) {ω B T} (hB : Baire_d I ω B) (hT : Fseq_space_d I ω ω T) :
+theoremₛ ad_iff_l (hE : Extensional M) {ω B T} (hB : Baire_d I ω B) (hT : Fseq_space_d I ω ω T) :
     AD_d I ↔ ∀ A, M.MemberSubset A B → Det_d I ω B T A := by
   refine ⟨?_, fun h => ⟨ω, B, T, hB, hT, h⟩⟩
   rintro ⟨v, C, U, hC, hU, h⟩
@@ -97,7 +97,7 @@ end ZFAD
 
 noncomputable abbrev ZFAD : Theory := ZFAD.Axiom
 
-theorem ad_axiom_sat_l {M : Structure.{u}} (hKP : M.Models KP) :
+theoremₛ ad_axiom_sat_l {M : Structure.{u}} (hKP : M.Models KP) :
     M.SatisfiesSentence Axioms.ad_axiom ↔ Descriptive.AD_d (InnerModel.kp_pair_l hKP) := by
   rw [Structure.satisfiesSentence_iff]
   constructor
@@ -119,12 +119,12 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem gm_even_zero_l {ω z : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) : Gm_even_d I ω z := by
+theoremₛ gm_even_zero_l {ω z} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) : Gm_even_d I ω z := by
   obtain_dep ⟨e, he, heω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members e z fun x => iff_of_false (he x) (hz x)
   exact ⟨z, eq ▸ heω, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩
 
-theorem gm_even_successor_l {ω n m : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ gm_even_successor_l {ω n m} (hw) (hn : M.mem n ω)
     (sm : M.SuccessorOf m n) : Gm_even_d I ω m ↔ ¬ Gm_even_d I ω n := by
   obtain_dep ⟨z, hz, hzω⟩ := hw.1.1
   obtain_dep ⟨o, so, ho⟩ := hw.1.2 z hzω
@@ -178,8 +178,7 @@ theorem gm_even_successor_l {ω n m : M.Domain} (hw : M.IsOmega ω) (hn : M.mem 
       (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩
     exact ⟨fun _ even => oz ((rem hn div).mp even), fun _ => (rem hm next).mpr rfl⟩
 
-theorem gm_turn_successor_l (b : Bool) {ω n m : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
-    (sm : M.SuccessorOf m n) : Gm_turn_d I b ω m ↔ Gm_turn_d I (!b) ω n := by
+theoremₛ gm_turn_successor_l (b : Bool) .. (hw hn sm) : Gm_turn_d I b ω m ↔ Gm_turn_d I (!b) ω n := by
   cases b
   · change (¬ Gm_even_d I ω m) ↔ Gm_even_d I ω n
     exact ⟨fun no => Classical.byContradiction (fun odd => no ((gm_even_successor_l I hZF hw hn sm).mpr odd)),
@@ -199,30 +198,29 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem gm_shift_l {ω A F z a σ : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
+theoremₛ gm_shift_l {ω A F z a σ} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) (strategy : M.IsSetFunctionFromTo I σ F A) :
     ∃ τ, M.IsSetFunctionFromTo I τ F A ∧ ∀ s v, M.PairMember I s v τ ↔
       M.mem s F ∧ ∃ t, Cons_d I z a s t ∧ M.PairMember I t v σ := by
-  let ρ : Env M 2 := ⟨fun i => [z, a].get i, fun _ => z⟩
-  let φ : BinarySchema 2 := { code := closedₛ cons_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat s t : φ.denote ρ s t ↔ Cons_d I z a s t := readₛ cons_sat_l I hZF.1 ..
-  obtain_dep ⟨C, fc, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := F) (by
+  obtainₛ C, fc, graph := ⟪s ∈ F ↦ t ∈ F | Cons_d(z, a, s, t)⟫ using I
+  case total =>
     intro s hs
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
     obtain_dep ⟨_, t, _, _, _, ct⟩ := cons_exists_l I hZF hw hz ha hn fs
-    exact ⟨t, (sat s t).mpr ct⟩)
-    (fun _ _ _ _ ht hu => cons_unique_l I hZF.1 ((sat ..).mp ht) ((sat ..).mp hu)) (by
-      intro s t hs ht
-      obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-      obtain_dep ⟨k, hk, _, ft⟩ := cons_type_l I hZF hw hz ha hn fs ((sat s t).mp ht)
-      exact (space t).mpr ⟨k, hk, ft⟩)
-  obtain_dep ⟨τ, fτ, values⟩ := ZF.exists_compositionFunction hZF I fc strategy
+    exact ⟨t, ct⟩
+  case unique => exact fun _ _ _ _ ht hu => cons_unique_l I hZF.1 ht hu
+  case bound =>
+    intro s t hs ht
+    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
+    obtain_dep ⟨k, hk, _, ft⟩ := cons_type_l I hZF hw hz ha hn fs ht
+    exact (space t).mpr ⟨k, hk, ft⟩
+  obtainₛ τ, fτ, values := ⟪σ ∘ C⟫ via fc, strategy
   refine ⟨τ, fτ, fun s v => (values s v).trans (and_congr_right fun hs => ?_)⟩
   exact exists_congr fun t => and_congr_left fun _ => ((graph s t).trans
-    ((and_congr_right fun _ => sat s t).trans ⟨And.right, fun h => ⟨hs, h⟩⟩))
+    (⟨And.right, fun h => ⟨hs, h⟩⟩))
 
-theorem gm_shift_follows_l {b : Bool} {ω A F z a σ τ f g : M.Domain}
-    (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (ha : M.mem a A)
+theoremₛ gm_shift_follows_l {b} {ω A F z a σ τ f g}
+    (hw hz ha)
     (values : ∀ s v, M.PairMember I s v τ ↔ M.mem s F ∧ ∃ t, Cons_d I z a s t ∧ M.PairMember I t v σ)
     (first : b = true → M.PairMember I z a σ) (ff : M.IsSetFunctionFromTo I f ω A)
     (fg : M.IsSetFunctionFromTo I g ω A) (cons : Cons_d I z a f g)

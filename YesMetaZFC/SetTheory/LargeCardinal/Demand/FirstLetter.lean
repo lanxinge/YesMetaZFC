@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_game_d.first_letter_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ : M.Domain}
+theoremₛ Td_game_d.first_letter_l {p} {X F L G J B W O Z g σ}
     (game : Td_game_d hZFC p X F L G J B W O Z g) (hd : Woodin_d I p.δ)
     (root : M.mem p.e p.S) (win : Cg_win_d I true p.ω X F J B W σ) : ∃ a, M.mem a p.A := by
   obtain_dep ⟨R,control⟩ := game.control_l hZFC win

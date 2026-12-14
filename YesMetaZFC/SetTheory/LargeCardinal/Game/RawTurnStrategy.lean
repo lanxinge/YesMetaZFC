@@ -27,7 +27,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 首步合法性只来自实际获胜策略和原检查规则，不使用带空根字段的控制记录。 -/
-private theorem tg_win_first_aux_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ : M.Domain}
+private theoremₛ tg_win_first_aux_l {p} {X F L G J B W O Z g σ}
     (game : Tg_game_d hZFC p X F L G J B W O Z g)
     (win : Cg_win_d I false p.ω X F J B W σ) : ∃ v, Tg_aux_d hZF p p.e p.e v := by
   have hw := game.setup.omega
@@ -61,9 +61,8 @@ private theorem tg_win_first_aux_l {p : Tg_params_d M.Domain} {X F L G J B W O Z
   exact ⟨v,step.elim And.right (fun h => h.elim (fun h => (ne₁ h.1).elim) (fun h => (ne₂ h.1).elim))⟩
 
 /-- 原完整重置类型中的节点查询把 II 获胜的首步还原为空根属于原树。 -/
-theorem Tg_game_d.win_root_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ : M.Domain}
-    (game : Tg_game_d hZFC p X F L G J B W O Z g)
-    (win : Cg_win_d I false p.ω X F J B W σ) : M.mem p.e p.S := by
+theoremₛ Tg_game_d.win_root_l ..
+    (game win) : M.mem p.e p.S := by
   obtain_dep ⟨v,aux⟩ := tg_win_first_aux_l hZFC game win
   obtain_dep ⟨ℓ,t,κ,u,k,l,n,x,s,C,U,D,r,m,b,q,f,V,Y,E,g₀,g₁,g₂,g₃,
     _,hk,ft,first,last,_,_,request,data,_,_,_,member,_,branch⟩ := aux
@@ -104,7 +103,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 在同一个原关系结构内反射完整更新核，并保存原生有限读写闭包。 -/
-private theorem tg_context_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+private theoremₛ tg_context_native_l {X R} (nx : ∃ x, M.mem x X)
     (ground : (smdl_structure_l I (R := R) nx).Models ZFC)
     (w A : (smdl_structure_l I (R := R) nx).Domain)
     (hw : (smdl_structure_l I (R := R) nx).IsOmega w) (Φ : List Lr_formula) :
@@ -114,7 +113,7 @@ private theorem tg_context_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   let N := smdl_structure_l I (R := R) nx
   let hN := ZFC.models_zf_l ground
   let J := kp_pair_l (ZF.modelsKP hN)
-  obtain_dep ⟨P,pair⟩ := KP.exists_pair (ZF.modelsKP hN) w A
+  obtainₛ P, pair := ⟪{w, A}⟫
   obtain_dep ⟨η,C,rank,limit,hP,reflect⟩ :=
     ZF.lr_finite_l J hN (⟨0,tg_kernel_m,tg_kernel_closed_l⟩ :: Φ) P
   have trans := v_transitive_l J rank
@@ -156,7 +155,7 @@ private theorem tg_context_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   exact ⟨η,C,context,hAC,fun q hq => reflect q (List.mem_cons_of_mem _ hq)⟩
 
 /-- 同一十九项控制记录直接产生零轮；规则中的 ω 与空对象由原公式读回。 -/
-theorem tg_control_zero_l
+theoremₛ tg_control_zero_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
@@ -276,7 +275,7 @@ theorem tg_control_zero_l
   obtain_dep ⟨A₀,J₀,D₀,t₀,carrier,space,domain,bijection,codes,_⟩ :=
     numbers.finite_codes_l hZF hN.1 (KP.exists_pair (ZF.modelsKP hN)) (KP.exists_union (ZF.modelsKP hN))
       hΩ p.A ⟨F₀,finite.mem_l⟩ finite
-  obtain ⟨k₀,rest⟩ := ZF.exists_restriction hZF I q A₀
+  obtainₛ k₀, rest := ⟪q ↾ A₀⟫ using I
   have fk := fn0_of_function_l (ZF.modelsKP hZF)
     (rest.isSetFunctionFromTo rootMap.1.1 (fun x hx => ((carrier x).mp hx).1))
   have letter x y (hxy : Rd_entry_d x y k₀) : x = y :=
@@ -318,11 +317,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定原生游戏实际产生原控制及首请求，并在同一原模型码上建立单根树。 -/
-theorem Tg_game_d.zero_native_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.zero_native_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G D B W O Z g σ}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -372,7 +371,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一控制记录自产首请求、根切片及原前缀，全部根对象保持原值。 -/
-theorem tg_control_raw_start_l
+theoremₛ tg_control_raw_start_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
@@ -472,11 +471,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原生游戏的同一次零轮直接给出有完整根切片的首请求与原前缀。 -/
-theorem Tg_game_d.raw_start_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.raw_start_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G D B W O Z g σ}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -518,7 +517,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_control_iteration_start_l
+theoremₛ tg_control_iteration_start_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
@@ -554,11 +553,11 @@ theorem tg_control_iteration_start_l
   exact_pack ⟨η,C,r,u,o,m,T,Q,J,q,A₀,F₀,J₀,D₀,t₀,k₀,f,Dₛ,hH,header,reset,empty,cut,state,
     finite,space,domain,bij,codes,letters,restriction,s,tuple,code⟩
 
-theorem Tg_game_d.raw_iteration_start_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
-    (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.raw_iteration_start_l
+    .. (hΩ certificate)
+    {p}
+    (numbers)
+    {A F L G D B W O Z g σ}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -600,11 +599,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_game_d.raw_recursion_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
-    {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.raw_recursion_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
+    {p}
     (numbers : Rr_layer_d I Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {A F L G D B W O Z g σ}
     (game : Tg_game_d (certificate.native_l I hZF hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l I hZF hΩ)))) p.δ)
@@ -649,7 +648,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_iteration_code_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r f : M.Domain}
+theoremₛ Tg_raw_iteration_code_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r f}
     (h : Tg_raw_iteration_code_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r)
     (play : Rt_coord_d (19 : Fin 66) r f) :
     ∃ n, Rt_coord_d (18 : Fin 66) r n ∧ Fn0_d n A f := by
@@ -657,7 +656,7 @@ theorem Tg_raw_iteration_code_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A�
   exact ⟨v 18,⟨v,code,rfl⟩,(play.read_l v code) ▸ state.play.1⟩
 
 /-- 完整原后继的同一次追加同时给出末值及偶数轮的输入规则。 -/
-theorem Tg_raw_iteration_edge_d.last_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A x s t n : M.Domain}
+theoremₛ Tg_raw_iteration_edge_d.last_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A x s t n}
     (edge : Tg_raw_iteration_edge_d hZF ω c A x s t)
     (old : Tg_raw_iteration_code_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s)
     (index : Rt_coord_d (18 : Fin 66) s n) :
@@ -695,7 +694,7 @@ set_predicate Tg_raw_iteration_response_d / tg_raw_iteration_response_m (ω X K 
     esp_entry(n, u, H) ∧ KPair_d(p, u, a) ∧ esp_entry(p, t, K) ∧
     rt_coord_sat_l[(65 : Nat), (19 : Fin 66)] (t, q) ∧ esp_entry(n, y, q)⟫
 
-theorem Tg_raw_iteration_choice_d.response_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s n : M.Domain}
+theoremₛ Tg_raw_iteration_choice_d.response_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s n}
     (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
     (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
     (ha : M.mem a A) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n A) :
@@ -709,9 +708,8 @@ theorem Tg_raw_iteration_choice_d.response_l {ω c o X₀ R₀ γ₀ D₀ C₀ S
   obtain_dep ⟨_,_,q,y,_,_,coord,_,_,last,_⟩ := edge.last_l hZF state.1 state.2
   exact_pack ⟨y,n,H,u,p,t,q,fs.2.1,run.recursion,nu,pair,pt,coord,last⟩
 
-theorem Tg_raw_iteration_choice_d.response_bound_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s y : M.Domain}
-    (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
-    (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
+theoremₛ Tg_raw_iteration_choice_d.response_bound_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s y}
+    (h zero empty)
     (answer : Tg_raw_iteration_response_d hZF ω X K r a s y) : M.mem y A := by
   obtain_dep ⟨n,H,u,p,t,q,_,run,nu,pair,pt,coord,last⟩ := answer
   have state := (h.validate_l hZF zero empty run).rows n u nu
@@ -719,9 +717,8 @@ theorem Tg_raw_iteration_choice_d.response_bound_l {ω c o X₀ R₀ γ₀ D₀ 
   obtain_dep ⟨_,_,fn⟩ := next.play_l hZF coord
   exact (fn.bound_l last).2
 
-theorem Tg_raw_iteration_choice_d.response_unique_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s x y : M.Domain}
-    (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
-    (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
+theoremₛ Tg_raw_iteration_choice_d.response_unique_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s x y}
+    (h zero empty)
     (fs : M.IsSetFunction I s) (hx : Tg_raw_iteration_response_d hZF ω X K r a s x)
     (hy : Tg_raw_iteration_response_d hZF ω X K r a s y) : x = y := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
@@ -739,27 +736,23 @@ theorem Tg_raw_iteration_choice_d.response_unique_l {ω c o X₀ R₀ γ₀ D₀
   obtain_dep ⟨_,_,fn⟩ := next.play_l hZF coord
   exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 n x y last (qq.symm ▸ last')
 
-theorem Tg_raw_iteration_choice_d.strategy_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a F : M.Domain}
-    (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
-    (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
-    (ha : M.mem a A) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
+theoremₛ Tg_raw_iteration_choice_d.strategy_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a F}
+    (h zero empty ha) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_raw_iteration_response_d hZF ω X K r a s y := by
-  let ρ : Env M 5 := ⟨fun i => [ω,X,K,r,a].get i,fun _ => ω⟩
-  let φ : BinarySchema 5 := { code := closedₛ (tg_raw_iteration_response_m (.bound 2) (.bound 3) (.bound 4)
-    (.bound 5) (.bound 6) (.bound 1) .newest) }
-  have sat s y : φ.denote ρ s y ↔ Tg_raw_iteration_response_d hZF ω X K r a s y :=
-    readₛ tg_raw_iteration_response_sat_l hZF ..
-  obtain_dep ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := A) (by
+  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_raw_iteration_response_d(ω, X, K, r, a, s, y)⟫ using I
+  case total =>
     intro s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
     obtain_dep ⟨y,hy⟩ := h.response_l hZF zero empty ha hn fs
-    exact ⟨y,(sat s y).mpr hy⟩) (by
+    exact ⟨y,hy⟩
+  case unique =>
     intro s hs x y hx hy
     obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
-    exact h.response_unique_l hZF zero empty fs.1 ((sat s x).mp hx) ((sat s y).mp hy)) (by
+    exact h.response_unique_l hZF zero empty fs.1 hx hy
+  case bound =>
     intro s y _ hy
-    balance [h.response_bound_l, Iff.mp, sat])
-  exact ⟨σ,by balance [fn0_of_function_l] ,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
+    balance [h.response_bound_l]
+  exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -775,7 +768,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_iteration_choice_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a F σ f H : M.Domain}
+theoremₛ Tg_raw_iteration_choice_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a F σ f H}
     (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
     (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) (sf : Fn0_d F A σ)
@@ -788,21 +781,13 @@ theorem Tg_raw_iteration_choice_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ 
   have read {n u q} (nu : Rd_entry_d n u H) (play : Rt_coord_d (19 : Fin 66) u q) : Fn0_d n A q := by
     obtain_dep ⟨k,num,fn⟩ := (run.rows n u nu).1.play_l hZF play
     exact num.unique_l (run.rows n u nu).2 ▸ fn
-  let ρ : Env M 2 := ⟨fun i => [H,f].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ u q,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,u,⌜(.bound 1 : Term 3)⌝ₛ) →
-    ⌜(rt_coord_m (19 : Fin 66))⌝ₚ(u,q) →
-    ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(q,⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ u q, Rd_entry_d n u H → Rt_coord_d (19 : Fin 66) u q →
-      M.IsRestrictionOf I q f n := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_isRestriction_iff I,
-      Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ u q, Rd_entry_d n u H → Rt_coord_d (19 : Fin 66) u q →
       M.IsRestrictionOf I q f n := by
     apply hw.induction
-    · obtain_dep ⟨B,bs⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨B,fun n => (bs n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ B, bs := ⟪n ∈ ω |
+        ∀ u q, rd_entry0_sat_l(n, u, H) → rt_coord_sat_l[65, 19] (u,
+          q) → Formula.satisfies_isRestriction_iff(q, f, n)⟫ using I
+      exact ⟨B,bs⟩
     · intro z hz u q nu play
       have fq := read nu play
       exact ⟨(fn0_function_l (ZF.modelsKP hZF) fq).1.1,fun i y =>
@@ -849,11 +834,9 @@ theorem Tg_raw_iteration_choice_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ 
   exact fun n u q nu play => all n (run.recursion.1.bound_l nu).1 u q nu play
 
 /-- 一张实际策略同时服务所有服从它的完整输入，同一次运行给出原并树。 -/
-theorem Tg_raw_iteration_choice_d.strategy_run_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a F : M.Domain}
-    (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
-    (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
-    (ha : M.mem a A) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
+theoremₛ Tg_raw_iteration_choice_d.strategy_run_l
+    ..
+    (h zero empty ha space) : ∃ σ, Fn0_d F A σ ∧
       (∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_raw_iteration_response_d hZF ω X K r a s y) ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → ∃ H U,
         Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H ∧
@@ -871,13 +854,13 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 真实原初态、根切片和有限列空间直接构造策略及全部同表运行。 -/
-theorem Tg_raw_iteration_d.strategy_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A a F : M.Domain}
-    {v : Fin 20 → M.Domain} {u : Fin 46 → M.Domain}
+theoremₛ Tg_raw_iteration_d.strategy_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A a F}
+    {v} {u}
     (root : Zc_model_d J ω c X₀ R₀)
     (cut : Tg_root_cut_d J c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (initial : Tg_raw_iteration_d hZ ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A v u)
-    (zero : v 18 = o) (empty : ∀ z, ¬ M.mem z o) (ha : M.mem a A)
+    (zero : v 18 = o) (empty ha)
     (space : Fseq_space_d J ω A F) : ∃ r X D K σ,
       Tg_raw_iteration_choice_d hZ ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K ∧
       Rt_tuple_d (Fin.addCases (m := 20) (n := 46) (motive := fun _ => M.Domain) v u) r ∧ Fn0_d F A σ ∧
@@ -906,8 +889,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_iteration_choice_d.turn_strategy_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K F : M.Domain}
+theoremₛ Tg_raw_iteration_choice_d.turn_strategy_l
+    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K F}
     (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)
     (zero : Rt_coord_d (18 : Fin 66) r o) (empty : ∀ z, ¬ M.mem z o)
     (space : Fseq_space_d I ω A F) : ∃ σ, Gm_strategy_d I false ω A F σ ∧
@@ -928,11 +911,11 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 原辅助胜策的同一次开局直接产生原 II 策略及每份服从对局的完整原迭代。 -/
-theorem Tg_game_d.raw_strategy_l
-    {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d J Ω c X R)
-    {p : Tg_params_d (smdl_structure_l J (R := R) certificate.model.2.1).Domain}
+theoremₛ Tg_game_d.raw_strategy_l
+    {Ω c X R z} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d J Ω c X R)
+    {p}
     (numbers : Rr_layer_d J Ω X R p.ω.val z)
-    {A F L G D B W O Z g σ : (smdl_structure_l J (R := R) certificate.model.2.1).Domain}
+    {A F L G D B W O Z g σ}
     (game : Tg_game_d (certificate.native_l J hZ hΩ) p A F L G D B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l
       (certificate.native_l J hZ hΩ)))) p.δ)

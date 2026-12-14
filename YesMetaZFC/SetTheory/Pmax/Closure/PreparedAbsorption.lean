@@ -15,8 +15,8 @@ local_alias "L" => ZF.modelsKP W
 
 /-- 对原 L(ℝ) 中准备条件的实际档案族，真实泛型历史的每个末像成员都来自同一个泛型。
     资格由与名称决定共同准备的原加强图读出。准备行和根条件共用载体及理想，参数可由下降链另行产生。 -/
-theorem Co_prepared_q_d.absorb_name_family_l
-    {w k z B R q T₀ : (N).Domain} {A H B₀ i f g X p a x : M.Domain} {v : Fin 29 → M.Domain}
+theoremₛ Co_prepared_q_d.absorb_name_family_l
+    {w k z B R q T₀} {A H B₀ i f g X p a x} {v}
     (Q : Co_prepared_q_d CM w.val k.val A z.val X p a x v)
     (P' : Co_pmax_condition_d Z w.val k.val z.val q.val)
     (sameD : P'.D = Q.D) (sameJ : P'.J.val = Q.J.val)
@@ -31,8 +31,8 @@ theorem Co_prepared_q_d.absorb_name_family_l
       Kh_counted_in_d P.D w r ∧ Cl_saved_archive_d P.D w z P.k.val P.a.val P.J.val r)
     (j : (N).Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, (N).mem b a ∧ j b = y)
-    (ow : E.IsOmega (j w)) {G : (N).Domain → Prop} (gen : Generic_d N B R B G)
-    {A_G T Q_G F H_G u Y T₁ : E.Domain}
+    (ow : E.IsOmega (j w)) {G} (gen : Generic_d N B R B G)
+    {A_G T Q_G F H_G u Y T₁}
     (root : Co_generic_root_d W ZE j G A_G P T Q_G F H_G u Y)
     (edge : Rd_entry_d (j T₀) T₁ u) :
     ∀ x, E.mem x T₁ → ∃ r, j r = x ∧ G r := by

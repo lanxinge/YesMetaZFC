@@ -3,7 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 全部内部公式及有限参数的实际二色族
 
@@ -23,7 +23,7 @@ set_predicate Mc_task_d / mc_task_m (j a n p) in M using I :=
     OrderedPairConvention.Interpretation.satisfies_code_iff(j, t, p)⟫
 
 
-theorem Mc_task_d.unique_l {j a n p b m q} (h : Mc_task_d I j a n p)
+theoremₛ Mc_task_d.unique_l {j a n p b m q} (h : Mc_task_d I j a n p)
     (g : Mc_task_d I j b m q) : a = b ∧ n = m ∧ p = q := by
   obtain_dep ⟨t, ht, hj⟩ := h
   obtain_dep ⟨v, hv, hg⟩ := g
@@ -53,22 +53,17 @@ set_predicate Mc_arity_d / mc_arity_m (j n) in M using I :=
 
 
 /-- 对每项直接分离正色子集，不选择真值或颜色。 -/
-theorem mc_color_exists_l (hZF : M.Models ZF) (ω κ c X B u S j : M.Domain) :
+theoremₛ mc_color_exists_l (hZF : M.Models ZF) (ω κ c X B u S j : M.Domain) :
     ∃ D, Mc_color_d I ω κ c X B u S j D := by
-  let ρ : Env M 7 := ⟨Fin.cases j (Fin.cases u (Fin.cases B (Fin.cases X
-    (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
-  let φ : UnarySchema 7 := {
-    code := closedₛ mc_at_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ S
-  exact ⟨D, fun s => (hD s).trans (and_congr_right fun _ => readₛ mc_at_sat_l I hZF.1 ..)⟩
+  obtainₛ D, hD := ⟪s ∈ S | Mc_at_d(ω, κ, c, X, B, u, j, s)⟫ using I
+  exact ⟨D, hD⟩
 
-theorem Mc_color_d.unique_l (hE : Extensional M) {ω κ c X B u S j D E}
+theoremₛ Mc_color_d.unique_l (hE : Extensional M) {ω κ c X B u S j D E}
     (h : Mc_color_d I ω κ c X B u S j D) (g : Mc_color_d I ω κ c X B u S j E) : D = E :=
   hE.eq_of_same_members D E (fun s => (h s).trans (g s).symm)
 
 /-- 首段、尾段与总长度唯一决定实际拼接图。 -/
-theorem mc_join_unique_l (hZF : M.Models ZF) {n m k X s p q r}
+theoremₛ mc_join_unique_l (hZF) {n m k X s p q r}
     (hm : M.IsOrdinal m) (hk : M.IsOrdinalAddition I k n m)
     (hq : M.IsSetFunctionFromTo I q k X) (hr : M.IsSetFunctionFromTo I r k X)
     (hsq : M.IsRestrictionOf I s q n) (hsr : M.IsRestrictionOf I s r n)
@@ -87,10 +82,10 @@ theorem mc_join_unique_l (hZF : M.Models ZF) {n m k X s p q r}
     (fun i x => ⟨by balance [sub] , by balance [sub]⟩)
 
 /-- 存在式真值不依赖中间拼接图：任何给定的实际拼接与补全都精确计算该真值。 -/
-theorem mc_truth_decode_l (hZF : M.Models ZF) {ω c X B u n a p s m k q f}
+theoremₛ mc_truth_decode_l (hZF) {ω c X B u n a p s m k q f}
     (hω : M.IsOmega ω) (hm : M.mem m ω) (hp : M.IsSetFunctionFromTo I p m B)
     (hk : M.mem k ω) (hadd : M.IsOrdinalAddition I k n m)
-    (hq : M.IsSetFunctionFromTo I q k X) (hs : M.IsRestrictionOf I s q n)
+    (hq) (hs : M.IsRestrictionOf I s q n)
     (ht : Fs_tail_d I n m q p) (hf : Senv_fill_d I ω u k q f) :
     Mc_truth_d I ω c X B u n a p s ↔ Satisfies_d I ω c a f := by
   constructor
@@ -108,10 +103,10 @@ theorem mc_truth_decode_l (hZF : M.Models ZF) {ω c X B u n a p s m k q f}
   · exact fun truth => ⟨m, k, q, f, hm, hp, hk, hadd, hq, hs, ht, hf, truth⟩
 
 /-- 合法输入与基集参数实际产生完整赋值，一次构造同时适用于全部内部公式码。 -/
-theorem mc_truth_env_l (hZF : M.Models ZF) {ω κ c X B u n m p s}
-    (hω : M.IsOmega ω) (hκ : M.MemberSubset κ X) (hB : M.MemberSubset B X) (hu : M.mem u X)
+theoremₛ mc_truth_env_l (hZF) {ω κ c X B u n m p s}
+    (hω) (hκ : M.MemberSubset κ X) (hB : M.MemberSubset B X) (hu : M.mem u X)
     (hn : M.mem n ω) (hm : M.mem m ω) (hs : M.IsSetFunctionFromTo I s n κ)
-    (hp : M.IsSetFunctionFromTo I p m B) : ∃ f, M.IsSetFunctionFromTo I f ω X ∧
+    (hp) : ∃ f, M.IsSetFunctionFromTo I f ω X ∧
       ∀ a, Mc_truth_d I ω c X B u n a p s ↔ Satisfies_d I ω c a f := by
   obtain_dep ⟨k, q, hk, hadd, hq, hsq, hpq⟩ :=
     ZF.fseq_join_l I hZF hω hn hm
@@ -143,51 +138,46 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全公式池与任意内部有限参数池直接生成族；只用 ZF 的唯一值收集。 -/
-theorem mc_family_exists_l {ω : M.Domain} (hω : M.IsOmega ω) (κ c X B u : M.Domain) :
+theoremₛ mc_family_exists_l {ω} (hω : M.IsOmega ω) (κ c X B u : M.Domain) :
     ∃ C Q S P T J A F, Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F := by
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨Q, hQ⟩ := ZF.fseq_space_exists_l I hZF hω B
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF S
-  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I C ω
-  obtain_dep ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I T Q
+  obtainₛ P, hP := ⟪𝒫(S)⟫
+  obtainₛ T, hT := ⟪C × ω⟫ using I
+  obtainₛ J, hJ := ⟪T × Q⟫ using I
   have task j (hj : M.mem j J) : ∃ a n p,
       M.mem a C ∧ M.mem n ω ∧ M.mem p Q ∧ Mc_task_d I j a n p := by
     obtain_dep ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
     obtain_dep ⟨a, ha, n, hn, ht⟩ := (hT t).mp ht
     exact_pack ⟨a, n, p, ha, hn, hp, t, ht, hj⟩
-  let φ : BinarySchema 0 := { code := closedₛ mc_arity_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  let ε : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-  have read j n : φ.denote ε j n ↔ Mc_arity_d I j n := readₛ mc_arity_sat_l I ..
-  obtain_dep ⟨A, hA, eA⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ε (source := J) (target := ω)
-    (fun j hj => by
-      obtain_dep ⟨a, n, p, _, _, _, ht⟩ := task j hj
-      exact ⟨n, (read j n).mpr ⟨a, p, ht⟩⟩)
-    (fun j _ n m hn hm => by
-      obtain_dep ⟨a, p, hp⟩ := (read j n).mp hn
-      obtain_dep ⟨b, q, hq⟩ := (read j m).mp hm
-      exact (hp.unique_l I hq).2.1)
-    (fun j n hj hn => by
-      obtain_dep ⟨a, p, hp⟩ := (read j n).mp hn
-      obtain_dep ⟨b, m, q, _, hm, _, hq⟩ := task j hj
-      exact (hp.unique_l I hq).2.1.symm ▸ hm)
-  let ρ : Env M 7 := ⟨Fin.cases S (Fin.cases u (Fin.cases B (Fin.cases X
-    (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
-  let ψ : BinarySchema 7 := {
-    code := closedₛ mc_color_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat j D : ψ.denote ρ j D ↔ Mc_color_d I ω κ c X B u S j D := readₛ mc_color_sat_l I hZF.1 ..
-  obtain_dep ⟨F, hF, eF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := J) (target := P)
-    (fun j _ => (mc_color_exists_l I hZF ω κ c X B u S j).imp fun D hD => (sat j D).mpr hD)
-    (fun j _ D E hd he => ((sat j D).mp hd).unique_l I hZF.1 ((sat j E).mp he))
-    (fun j D _ hD => (hP D).mpr (fun s hs => (((sat j D).mp hD s).mp hs).1))
+  let I₀ := I
+  obtainₛ A, hA, eA := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
+  case total =>
+    intro j hj
+    obtain_dep ⟨a, n, p, _, _, _, ht⟩ := task j hj
+    exact ⟨n, ⟨a, p, ht⟩⟩
+  case unique =>
+    intro j _ n m hn hm
+    obtain_dep ⟨a, p, hp⟩ := hn
+    obtain_dep ⟨b, q, hq⟩ := hm
+    exact (hp.unique_l I hq).2.1
+  case bound =>
+    intro j n hj hn
+    obtain_dep ⟨a, p, hp⟩ := hn
+    obtain_dep ⟨b, m, q, _, hm, _, hq⟩ := task j hj
+    exact (hp.unique_l I hq).2.1.symm ▸ hm
+  obtainₛ F, hF, eF := ⟪j ∈ J ↦ D ∈ P | Mc_color_d(ω, κ, c, X, B, u, S, j, D)⟫ using I₀
+  case total => exact fun j _ => mc_color_exists_l I hZF ω κ c X B u S j
+  case unique => exact fun j _ D E hd he => hd.unique_l I hZF.1 he
+  case bound => exact fun j D _ hD => (hP D).mpr (fun s hs => ((hD s).mp hs).1)
   exact_pack ⟨C, Q, S, P, T, J, A, F, hC, hQ, hS, hP, hT, hJ,
     by balance [fn0_of_function_l] , by balance [fn0_of_function_l] ,
-    fun j n => (eA j n).trans (and_congr_right fun _ => read j n),
-    fun j D => (eF j D).trans (and_congr_right fun _ => sat j D)⟩
+    eA,
+    eF⟩
 
 /-- 每个公式码、每个内部有限元数及每个参数列都实际出现在任务域中。 -/
-theorem Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
+theoremₛ Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
     (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
     (ha : M.mem a C) (hn : M.mem n ω) (hp : M.mem p Q) :
     ∃ j, M.mem j J ∧ Mc_task_d I j a n p ∧ Rd_entry_d j n A := by
@@ -197,8 +187,8 @@ theorem Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
   exact ⟨j, hd, ⟨t, ht, hj⟩, (h.arity_spec j n).mpr ⟨hd, a, p, t, ht, hj⟩⟩
 
 /-- 域内任务的三个输入均来自真实全池。 -/
-theorem Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
-    (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
+theoremₛ Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
+    (h)
     (hj : M.mem j J) (ht : Mc_task_d I j a n p) : M.mem a C ∧ M.mem n ω ∧ M.mem p Q := by
   obtain_dep ⟨t, htT, q, hq, hjq⟩ := (h.domain j).mp hj
   obtain_dep ⟨b, hb, m, hm, htm⟩ := (h.labels t).mp htT
@@ -206,9 +196,8 @@ theorem Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
   exact ⟨hb, hm, hq⟩
 
 /-- 给定实际解码与该元数输入，颜色成员关系恰好是拼接后的原公式真值。 -/
-theorem Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
-    (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
-    (ht : Mc_task_d I j a n p) (hjD : Rd_entry_d j D F) (hs : M.IsSetFunctionFromTo I s n κ) :
+theoremₛ Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
+    (h ht) (hjD : Rd_entry_d j D F) (hs : M.IsSetFunctionFromTo I s n κ) :
     M.mem s D ↔ Mc_truth_d I ω c X B u n a p s := by
   obtain_dep ⟨hj, color⟩ := (h.color_spec j D).mp hjD
   have hn := (h.task_l hZF hj ht).2.1
@@ -221,8 +210,8 @@ theorem Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
     exact_pack ⟨(h.tuples s).mpr ⟨n, hn, hs⟩, a, n, p, ht, hs, truth⟩
 
 /-- 全任务族的大小界由实际单射复合给出；不需要 κ 正则或强极限。 -/
-theorem Mc_family_d.bound_l {ω κ c X B u C Q S P T J A F μ}
-    (hω : M.IsOmega ω) (h : Mc_family_d (ZF.modelsKP hZF) ω κ c X B u C Q S P T J A F)
+theoremₛ Mc_family_d.bound_l {ω κ c X B u C Q S P T J A F μ}
+    (hω h)
     (hμ : M.IsInfiniteCardinal I ω μ) (hB : M.CardinalLessOrEqual I B μ) :
     M.CardinalLessOrEqual I J μ := by
   obtain_dep ⟨f, hf⟩ := scode_countable_l I hZF hω h.codes

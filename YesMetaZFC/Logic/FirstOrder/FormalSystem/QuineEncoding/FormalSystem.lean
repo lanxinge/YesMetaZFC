@@ -1,5 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 
 /-!
 # FormalSystem 签名的 Quine 编码实例
@@ -60,13 +60,13 @@ private noncomputable def allRelationSymbols : Array RelationSymbol := #[
   .isRelatedTermCodeAt, .isRelatedTermListCodeAt, .isRelatedFormulaCodeAt,
   .termListValue]
 
-private theorem fn_get_ctorIdx (s : FunctionSymbol) : allFunctionSymbols[s.ctorIdx]? = some s := by
+private theoremₛ fn_get_ctorIdx (s : FunctionSymbol) : allFunctionSymbols[s.ctorIdx]? = some s := by
   cases s <;> rfl
 
-private theorem rel_get_ctorIdx (s : RelationSymbol) : allRelationSymbols[s.ctorIdx]? = some s := by
+private theoremₛ rel_get_ctorIdx (s : RelationSymbol) : allRelationSymbols[s.ctorIdx]? = some s := by
   cases s <;> rfl
 
-private theorem eq_membership_of_kind {relation : RelationSymbol}
+private theoremₛ eq_membership_of_kind {relation}
     (hKind : fs_relation_kind relation = .membership) : relation = .membership := by
   cases relation <;> cases hKind <;> rfl
 
@@ -97,33 +97,33 @@ noncomputable instance fs_quotation_numbering : QuotationNumbering signature whe
     exact (eq_membership_of_kind hLeft).trans (eq_membership_of_kind hRight).symm
 
 @[simp]
-theorem fs_function_number_eq_ctorIdx (function : FunctionSymbol) :
+theoremₛ fs_function_number_eq_ctorIdx (function : FunctionSymbol) :
     fs_quotation_numbering.function_number function = function.ctorIdx :=
   rfl
 
 @[simp]
-theorem fs_relation_number_eq_ctorIdx (relation : RelationSymbol) :
+theoremₛ fs_relation_number_eq_ctorIdx (relation : RelationSymbol) :
     fs_quotation_numbering.relation_number relation = relation.ctorIdx :=
   rfl
 
 @[simp]
-theorem fs_membership_relation_kind :
+theoremₛ fs_membership_relation_kind :
     fs_quotation_numbering.relation_kind RelationSymbol.membership =
       QuotationRelationKind.membership :=
   rfl
 
-theorem fs_relation_kind_eq_predicate
+theoremₛ fs_relation_kind_eq_predicate
     {relation : RelationSymbol} (hRelation : relation ≠ .membership) :
     fs_quotation_numbering.relation_kind relation =
       QuotationRelationKind.predicate := by
   change fs_relation_kind relation = QuotationRelationKind.predicate
   cases relation <;> first | exact absurd rfl hRelation | rfl
 
-@[simp] theorem quote_negation (formula : SetSentence) :
+@[simp] theoremₛ quote_negation (formula : SetSentence) :
     quote (Formula.neg formula) = neg_codeₘ(quote formula) :=
   rfl
 
-@[simp] theorem quote_implication (left right : SetSentence) :
+@[simp] theoremₛ quote_implication (left right : SetSentence) :
     quote (Formula.imp left right) =
       imp_codeₘ(quote left, quote right) :=
   rfl

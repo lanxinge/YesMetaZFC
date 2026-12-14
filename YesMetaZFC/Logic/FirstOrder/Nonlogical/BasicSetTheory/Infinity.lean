@@ -154,20 +154,20 @@ noncomputable def infinity_theory : SetTheory :=
 
 /-! ## `ω` 的定义实例与有限 numeral -/
 
-private theorem infinity_inductive_set_axiom_derives :
+private theoremₛ infinity_inductive_set_axiom_derives :
     ([] : Context signature []) ⊢ₘ[infinity_theory]
       Formula.fromSentence is_inductive_set_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by
     exact Or.inr (Or.inr (Or.inr (Or.inl rfl))))
 
-private theorem infinity_omega_axiom_derives :
+private theoremₛ infinity_omega_axiom_derives :
     ([] : Context signature []) ⊢ₘ[infinity_theory]
       Formula.fromSentence omega_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
 /-- 归纳集定义可在任意开放上下文中直接实例化。 -/
-theorem infinity_inductive_set_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ infinity_inductive_set_definition_instance_derives
+    {free} {Γ}
     (set : SetOpenTerm free) :
     Γ ⊢ₘ[infinity_theory]
       is_inductive_set_definition_instance set := by
@@ -181,8 +181,8 @@ theorem infinity_inductive_set_definition_instance_derives
     is_inductive_set_condition, infinity_condition] using hInstance
 
 /-- `ω` 定义可在任意开放上下文中直接实例化。 -/
-theorem infinity_omega_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ infinity_omega_definition_instance_derives
+    {free} {Γ}
     (candidate : SetOpenTerm free) :
     Γ ⊢ₘ[infinity_theory]
       omega_definition_instance candidate := by
@@ -196,14 +196,14 @@ theorem infinity_omega_definition_instance_derives
     hInstance
 
 /-- `ω` 满足归纳集谓词。 -/
-theorem infinity_omega_inductive_derives
+theoremₛ infinity_omega_inductive_derives
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[infinity_theory] is_inductive_set_formula ωₘ := by
   balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left,
     infinity_omega_definition_instance_derives, Metatheory.Derives.equality_refl]
 
 /-- `ω` 的归纳闭包展开为零和后继两部分。 -/
-theorem infinity_omega_inductive_condition_derives
+theoremₛ infinity_omega_inductive_condition_derives
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[infinity_theory] infinity_condition ωₘ :=
   FirstOrder.Derives.iff_elim_left
@@ -211,15 +211,15 @@ theorem infinity_omega_inductive_condition_derives
     infinity_omega_inductive_derives
 
 /-- 零属于 `ω`。 -/
-theorem infinity_zero_mem_omega
-    {free : SetContext} {Γ : Context signature free} :
+theoremₛ infinity_zero_mem_omega
+    {free} {Γ} :
     Γ ⊢ₘ[infinity_theory] (∅ₘ : SetOpenTerm free) ∈ₘ ωₘ :=
   FirstOrder.Derives.conj_elim_left
     infinity_omega_inductive_condition_derives
 
 /-- `ω` 对后继封闭。 -/
-theorem infinity_successor_mem_omega
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ infinity_successor_mem_omega
+    {free} {Γ}
     (number : SetOpenTerm free)
     (hNumber : Γ ⊢ₘ[infinity_theory] number ∈ₘ ωₘ) :
     Γ ⊢ₘ[infinity_theory] Sₘ(number) ∈ₘ ωₘ := by
@@ -232,8 +232,8 @@ theorem infinity_successor_mem_omega
     FirstOrder.Derives.imp_elim hInstance hNumber
 
 /-- 每个外部有限 numeral 都属于 `ω`。 -/
-theorem infinity_finite_numeral_mem_omega
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ infinity_finite_numeral_mem_omega
+    {free} {Γ}
     (number : Nat) :
     Γ ⊢ₘ[infinity_theory]
       (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ := by

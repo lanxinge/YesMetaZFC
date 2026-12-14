@@ -23,13 +23,11 @@ set_predicate Ev_mod_dom_d / ev_mod_dom_m (ω N p H) in M using I :=
 set_predicate Ev_pi_base_d / ev_pi_base_m (ω p B) in M using I :=
   ⟪(∀ A ∈ B, A ⊆ ω ∧ ¬ finite_sat_l(ω, A)) ∧ ∀ T ∈ p, ∃ A ∈ B, Fe_subset_d(ω, A, T)⟫
 
-theorem ev_compare_set_l (h : M.Models ZF) (ω f g : M.Domain) : ∃ T, Ev_compare_set_d I ω f g T := by
-  let φ : UnarySchema 2 := {code := closedₛ (ev_compare_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push g
-  obtain ⟨T, hT⟩ := ZF.separation_exists_d h φ ρ ω
-  exact ⟨T, fun i => (hT i).trans (and_congr_right fun _ => by exact readₛ ev_compare_sat_l I h.1 ..)⟩
+theoremₛ ev_compare_set_l (h : M.Models ZF) (ω f g : M.Domain) : ∃ T, Ev_compare_set_d I ω f g T := by
+  obtainₛ T, hT := ⟪i ∈ ω | Ev_compare_d(f, g, i)⟫ using I
+  exact ⟨T, hT⟩
 
-theorem ev_mod_le_trans_l (h : M.Models ZF) {ω p f g u} (hw : M.IsOmega ω) (hp : IsFilter_d ω p)
+theoremₛ ev_mod_le_trans_l (h) {ω p f g u} (hw : M.IsOmega ω) (hp : IsFilter_d ω p)
     (gu : M.IsSetFunctionFromTo I u ω ω) (fg : Ev_mod_le_d I ω p f g) (gh : Ev_mod_le_d I ω p g u)
     (gf : M.IsSetFunction I g) : Ev_mod_le_d I ω p f u := by
   let o := hw.isOrdinal (ZF.modelsKP h)
@@ -50,13 +48,13 @@ theorem ev_mod_le_trans_l (h : M.Models ZF) {ω p f g u} (hw : M.IsOmega ω) (hp
   · exact Or.inr rfl
 
 /-- 自由超滤子上的支配延续最终支配。 -/
-theorem ev_mod_le_of_eventual_l (h : M.Models ZF) {ω P p f g} (hw : M.IsOmega ω)
+theoremₛ ev_mod_le_of_eventual_l (h) {ω P p f g} (hw)
     (hP : M.IsPowerSetOf P ω) (hp : Maximal_d ω p) (free : ∀ T, Finite_d I ω T → ¬ M.mem T p)
     (ff : M.IsSetFunctionFromTo I f ω ω) (gf : M.IsSetFunctionFromTo I g ω ω)
     (le : Ev_le_d I ω f g) : Ev_mod_le_d I ω p f g := by
   let K := ZF.modelsKP h
   obtain ⟨n, nw, le⟩ := le
-  obtain ⟨D, hD⟩ := KP.difference_exists_d K n ω
+  obtainₛ D, hD := ⟪z ∈ ω | z ∉ n⟫
   have nw' := hw.transitive K n nw
   have dp := (maximal_decides_d K hP hp nw' hD).resolve_left
     (free n ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ h => h)⟩)
@@ -68,7 +66,7 @@ theorem ev_mod_le_of_eventual_l (h : M.Models ZF) {ω P p f g} (hw : M.IsOmega �
   exact (hT i).mpr ⟨iw, a, b, ia, ib, by balance [le]⟩
 
 /-- 若 π 基和模滤子共尾族同被 μ < d 控制，则两个小族不能同时存在。 -/
-theorem ev_small_pi_obstruction_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOmega ω)
+theoremₛ ev_small_pi_obstruction_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw)
     (hN : M.IsFunctionSpace I N ω ω) (hd : Ev_d_d I ω N d)
     (μd : M.mem μ d) (μi : M.IsInfiniteCardinal I ω μ)
     (base : Ev_pi_base_d I ω p Bases) (bs : M.CardinalLessOrEqual I Bases μ)
@@ -79,7 +77,7 @@ theorem ev_small_pi_obstruction_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw :
   obtain ⟨g, gn, _, large⟩ := ev_canjar_step_l I Z hw hN hd μd μi bs hs base.1 dom.1
   obtain ⟨f, hf, T, tp, ht⟩ := dom.2 g gn
   obtain ⟨B, hb, F, ff, cover⟩ := base.2 T tp
-  obtain ⟨D, hD⟩ := KP.intersection_exists_d K F ω
+  obtainₛ D, hD := ⟪z ∈ F | z ∈ ω⟫
   have dw : M.MemberSubset D ω := fun x hx => ((hD x).mp hx).2
   obtain ⟨n, nw, dn⟩ := (fe_fin_iff_bound_l I h hw dw).mp (ZF.finite_subset_l I h ff (fun x hx => ((hD x).mp hx).1))
   obtain ⟨k, kb, nk, high⟩ := large B hb f hf n nw

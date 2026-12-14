@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.ZFC.Pure.PureProjectTemplate
 import YesMetaZFC.Model.ZFC.Pure.PureRelationFunctions
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.Tactic.Witness.Standard
 
 /-! # 最小归纳集与有序对反转的纯图
 
@@ -18,7 +19,7 @@ variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
 noncomputable def omegaBody : Project.Formula 1 1 := Project.Formula.isOmega (.bound 0)
 
-theorem omegaBody_closed : omegaBody.FreeClosed := by
+theoremₛ omegaBody_closed : omegaBody.FreeClosed := by
   simp [omegaBody, Project.Formula.isOmega, Project.Formula.isInductive, Project.Formula.isEmpty,
     Project.Formula.isSuccessor, Project.Formula.forallMem, Project.Formula.extensionalEq,
     Project.Formula.subset, _root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed,
@@ -26,14 +27,14 @@ theorem omegaBody_closed : omegaBody.FreeClosed := by
 
 noncomputable def omegaGraph : Formula ℒ [] [setSort] := PureProjectTemplate.toPure omegaBody omegaBody_closed
 
-theorem omega_correct (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
+theoremₛ omega_correct (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
     omegaGraph.satisfies (templateEnv (.cons output .nil)) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsOmega output :=
   (PureProjectTemplate.correct hℳ omegaBody omegaBody_closed (.cons output .nil) output).trans
     (Project.Formula.satisfies_isOmega_iff _ (.bound 0))
 
 /-- “属于每个归纳集”与最小归纳集图等价；原归纳核规格见 PureRoundOneSpecifications。 -/
-theorem omega_membership_spec (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
+theoremₛ omega_membership_spec (hℳ output) :
     omegaGraph.satisfies (templateEnv (.cons output .nil)) ↔
       ∀ element, membership ℳ element output ↔ ∀ inductiveSet,
         (Project.FirstOrderSemantics.reduct ℳ).IsInductive inductiveSet → membership ℳ element inductiveSet := by
@@ -43,7 +44,7 @@ theorem omega_membership_spec (hℳ : Theory.Models ℳ theory) (output : Carrie
     exact ⟨fun hMember inductiveSet hInductive => hOmega.2 inductiveSet hInductive element hMember,
       fun hMember => hMember output hOmega.1⟩
   · intro hSpec
-    obtain_dep ⟨omega, hOmega⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_omega (project_modelsZF hℳ)
+    obtainₛ omega, hOmega := ⟪ωₛ[Project.FirstOrderSemantics.reduct ℳ]⟫ via (project_modelsZF hℳ)
     have hEq : output = omega := extensionality hℳ output omega (fun element =>
       (hSpec element).trans ⟨fun h => h omega hOmega.1,
         fun h inductiveSet hInductive => hOmega.2 inductiveSet hInductive element h⟩)
@@ -54,7 +55,7 @@ noncomputable def reverseBody : Formula ℒ [] [setSort, setSort] :=
     .conj (code (.fvar (.there .here)) (.bvar (.there .here)) (.bvar .here))
       (code (.fvar .here) (.bvar .here) (.bvar (.there .here)))
 
-theorem reverseBody_correct (output input : Carrier ℳ) :
+theoremₛ reverseBody_correct (output input : Carrier ℳ) :
     reverseBody.satisfies (templateEnv (.cons output (.cons input .nil))) ↔
       ∃ left right, PureKuratowski.Code ℳ input left right ∧ PureKuratowski.Code ℳ output right left := by
   simp only [reverseBody, Formula.satisfies, code_satisfies]
@@ -69,7 +70,7 @@ noncomputable def reverseGraph : Formula ℒ [] [setSort, setSort] :=
       (.cons (.bvar .here) (.cons (.fvar (.there .here)) .nil)))
       (code (.fvar .here) (.bvar .here) (.bvar (.there .here)))
 
-theorem reverse_graph_correct (output input : Carrier ℳ) :
+theoremₛ reverse_graph_correct (output input) :
     reverseGraph.satisfies (templateEnv (.cons output (.cons input .nil))) ↔
       ∃ left right,
         (PureRelationFunctions.graph .leftProjection).satisfies (templateEnv (.cons left (.cons input .nil))) ∧
@@ -78,8 +79,8 @@ theorem reverse_graph_correct (output input : Carrier ℳ) :
   simp only [reverseGraph, Formula.satisfies, applyTemplate_satisfies, code_satisfies]
   rfl
 
-theorem reverse_correct (_hℳ : Theory.Models ℳ theory) {input left right : Carrier ℳ}
-    (hCode : PureKuratowski.Code ℳ input left right) (output : Carrier ℳ) :
+theoremₛ reverse_correct (_hℳ : Theory.Models ℳ theory) {input left right}
+    (hCode : PureKuratowski.Code ℳ input left right) (output) :
     reverseGraph.satisfies (templateEnv (.cons output (.cons input .nil))) ↔
       PureKuratowski.Code ℳ output right left := by
   rw [reverse_graph_correct]
@@ -103,15 +104,15 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
   | .omega => omegaGraph
   | .orderedPairReverse => reverseGraph
 
-theorem functional (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ functional (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
   cases primitive with
   | omega =>
     cases args
-    obtain_dep ⟨omega, hOmega⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_omega (project_modelsZF hℳ)
+    obtainₛ omega, hOmega := ⟪ωₛ[Project.FirstOrderSemantics.reduct ℳ]⟫ via (project_modelsZF hℳ)
     refine ⟨omega, (omega_correct hℳ omega).mpr hOmega, ?_⟩
     intro other hOther
     have hOtherOmega := (omega_correct hℳ other).mp hOther

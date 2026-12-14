@@ -45,13 +45,13 @@ class QuotationNumbering (σ : Signature.{u, v, w}) where
 
 namespace QuotationNumbering
 
-theorem sort_eq {σ : Signature.{u, v, w}}
+theoremₛ sort_eq {σ : Signature.{u, v, w}}
     [numbering : QuotationNumbering σ] (sort : σ.SortSymbol) :
     sort = numbering.objectSort :=
   numbering.sort_eq_object sort
 
-theorem object_eq_sort {σ : Signature.{u, v, w}}
-    [numbering : QuotationNumbering σ] (sort : σ.SortSymbol) :
+theoremₛ object_eq_sort {σ : Signature.{u, v, w}}
+    [numbering : QuotationNumbering σ] (sort) :
     numbering.objectSort = sort :=
   (numbering.sort_eq_object sort).symm
 
@@ -90,7 +90,7 @@ end
 mutual
 
 /-- bound-closed 项嵌入任意局部 binder 后，Quine 结构码不变。 -/
-@[simp] theorem quote_term_embedBoundClosed
+@[simp] theoremₛ quote_term_embedBoundClosed
     {σ : Signature.{u, v, w}} [QuotationNumbering σ]
     {free : SortContext σ} {sort : σ.SortSymbol}
     (targetBound : SortContext σ) (term : Term σ [] free sort) :
@@ -102,10 +102,10 @@ mutual
       simp [quote_term, quote_arguments_embedBoundClosed]
 
 /-- bound-closed 参数列嵌入任意局部 binder 后，Quine 结构码不变。 -/
-@[simp] theorem quote_arguments_embedBoundClosed
+@[simp] theoremₛ quote_arguments_embedBoundClosed
     {σ : Signature.{u, v, w}} [QuotationNumbering σ]
     {free : SortContext σ} {sorts : List σ.SortSymbol}
-    (targetBound : SortContext σ)
+    (targetBound)
     (arguments : Arguments σ [] free sorts) :
     quote_arguments (arguments.embedBoundClosed targetBound) =
       quote_arguments arguments := by
@@ -143,7 +143,7 @@ noncomputable def quote_relation {σ : Signature.{u, v, w}}
         numₘ(numbering.relation_number relation),
         quote_arguments arguments)
 
-theorem quote_relation_membership_eq
+theoremₛ quote_relation_membership_eq
     {σ : Signature.{u, v, w}} [numbering : QuotationNumbering σ]
     {bound free : SortContext σ} (relation : σ.RelSymbol)
     (arguments : Arguments σ bound free (σ.relDomain relation))
@@ -163,11 +163,9 @@ theorem quote_relation_membership_eq
       hKind.symm.trans h
     cases hFalse
 
-theorem quote_membership_arguments_cons_eq
+theoremₛ quote_membership_arguments_cons_eq
     {σ : Signature.{u, v, w}} [numbering : QuotationNumbering σ]
-    {bound free : SortContext σ} (relation : σ.RelSymbol)
-    (arguments : Arguments σ bound free (σ.relDomain relation))
-    (hKind : numbering.relation_kind relation = .membership)
+    {bound free : SortContext σ} (relation arguments hKind)
     (left right : Term σ bound free numbering.objectSort)
     (hArguments :
       numbering.membership_domain relation hKind ▸ arguments =
@@ -178,10 +176,9 @@ theorem quote_membership_arguments_cons_eq
   rw [hArguments]
   rfl
 
-theorem quote_relation_predicate_eq
+theoremₛ quote_relation_predicate_eq
     {σ : Signature.{u, v, w}} [numbering : QuotationNumbering σ]
-    {bound free : SortContext σ} (relation : σ.RelSymbol)
-    (arguments : Arguments σ bound free (σ.relDomain relation))
+    {bound free : SortContext σ} (relation arguments)
     (hKind : numbering.relation_kind relation = .predicate) :
     quote_relation relation arguments =
       pred_codeₘ(
@@ -228,8 +225,8 @@ noncomputable def quote_hilbert {σ : Signature.{u, v, w}} [QuotationNumbering �
       neg_codeₘ(all_codeₘ(neg_codeₘ(quote_hilbert body)))
 
 /-- 已按 Hilbert 联结词编码的 quotation 对再次编译保持不变。 -/
-@[simp] theorem quote_hilbert_hilbertize {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} (formula : Formula σ bound free) :
+@[simp] theoremₛ quote_hilbert_hilbertize {σ} [QuotationNumbering σ]
+    {bound free} (formula : Formula σ bound free) :
     quote_hilbert (Formula.hilbertize QuotationNumbering.objectSort formula) =
       quote_hilbert formula := by
   induction formula <;>

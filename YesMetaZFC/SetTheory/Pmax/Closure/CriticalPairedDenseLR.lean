@@ -13,7 +13,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 对任意给定的原条件锥，先搬运原集合，再把所得比较精确写回原根的加强档案。 -/
-theorem cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W : M.Domain}
+theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
@@ -89,9 +89,9 @@ universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
 /-- 见证进入传递背景时，整份有界比较逐点保留。 -/
-theorem cl_paired_in_image_l (K : M.Models KP) (k : E.Models KP)
+theoremₛ cl_paired_in_image_l (K : M.Models KP) (k : E.Models KP)
     (e : E.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, E.mem b a ∧ e b = x) {Y κ j A B : E.Domain} :
+    (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, E.mem b a ∧ e b = x) {Y κ j A B} :
     Cl_paired_in_d Y κ j A B ↔ Cl_paired_in_d (e Y) (e κ) (e j) (e A) (e B) := by
   let ρ : Env E 5 := ⟨fun i => [Y,κ,j,A,B].get i,fun _ => Y⟩
   exact (cl_paired_in_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
@@ -107,7 +107,18 @@ private noncomputable def cl_paired_pick_m {d} (ω z c κ J a q U V : Term d) : 
     .conj (cl_archive_shape_m D (lift ω) (lift z) (lift c) (lift κ) (lift J) (lift a) t)
       (cl_paired_in_m D (t 10) (t 14) (lift U) (lift V))
 
-private theorem cl_paired_pick_sat_l (K : M.Models KP) {d} (ρ : Env M d) (ω z c κ J a q U V : Term d) :
+/-- 在任意有限坐标行中，配对选择公式不引入自由名字。 -/
+private theoremₛ cl_paired_pick_closed_l {n} (w z c κ J a q U V : Fin n) :
+    (cl_paired_pick_m (.bound w) (.bound z) (.bound c) (.bound κ) (.bound J)
+      (.bound a) (.bound q) (.bound U) (.bound V)).FreeClosed := by
+  simp only [cl_paired_pick_m, Definitional.Formula.FreeClosed]
+  apply rt_bexists_closed_l _ _ rfl
+  refine ⟨rt_tuple0_closed_l _ _ ?_ rfl, co_strength_check0_m_freeClosed _ (fun _ => rfl),
+    cl_archive_shape_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl),
+    by balance [cl_paired_in_m_freeClosed, Eq.refl]⟩
+  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+
+private theoremₛ cl_paired_pick_sat_l (K) {d} (ρ : Env M d) (ω z c κ J a q U V : Term d) :
     Formula.satisfies ρ (cl_paired_pick_m ω z c κ J a q U V) ↔
       ∃ t, Cl_chain_archive_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (κ.eval ρ) (J.eval ρ) (a.eval ρ) (q.eval ρ) t ∧
         ∃ D, Rt_tuple_d (fun i : Fin 3 => [D,t 18,t 17].get i) (q.eval ρ) ∧
@@ -152,7 +163,7 @@ local_alias "L" => InnerModel.Relative.lr_model_zf_l Z
 local_alias "k" => ZF.modelsKP L
 
 /-- 原偏序中的实际稠密集只用旧根坐标及指定集合定义。 -/
-theorem cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain} {w h z₀ B R p U V W : (N).Domain}
+theoremₛ cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z} {w h z₀ B R p U V W}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (hΩ : M.IsHartogsNumber I Ω ω)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
@@ -182,18 +193,9 @@ theorem cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain} {w h z₀ B R
   have outer' : Co_pmax_poset_d Z (e w) (e h) (e z₀) (e B) (e R) := by simpa only [ew',eh',ez'] using outer
   obtain ⟨P'⟩ := (outer'.carrier (e p)).mp (mem.mpr ((inner.carrier p).mpr ⟨P⟩))
   obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM e ei ef P P'
-  let ρ : Env N 8 := ⟨fun i => [w,z₀,P.c,P.k.val,P.J.val,P.a.val,U,V].get i,fun _ => p⟩
-  let φ : UnarySchema 8 := {
-    code := closedₛ[by
-      simp only [cl_paired_pick_m,Definitional.Formula.FreeClosed]
-      apply rt_bexists_closed_l _ _ rfl
-      refine ⟨rt_tuple0_closed_l _ _ ?_ rfl,co_strength_check0_m_freeClosed _ (fun _ => rfl),
-        cl_archive_shape_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl),
-        by balance [cl_paired_in_m_freeClosed, Eq.refl]⟩
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))] cl_paired_pick_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 7) (.bound 8) }
-  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d L φ ρ B
-  have cut q := (read q).trans (and_congr_right fun _ => readₛ cl_paired_pick_sat_l k (ρ.push q)
-    (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 7) (.bound 8))
+  have modelZF : (N).Models ZF := L
+  obtainₛ D, cut := ⟪q ∈ B |
+    cl_paired_pick_sat_l(w, z₀, ⌜P.c⌝ₛ, ⌜P.k.val⌝ₛ, ⌜P.J.val⌝ₛ, ⌜P.a.val⌝ₛ, q, U, V)⟫ via modelZF
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨R'⟩ := (outer'.carrier (e r)).mp (mem.mpr rp.1)
   have pr := (outer'.edges (e p) (e r) P' R').mp ((rd r p R).mp rp.2.2)

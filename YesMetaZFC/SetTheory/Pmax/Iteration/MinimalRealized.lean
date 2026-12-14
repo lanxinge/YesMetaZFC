@@ -22,7 +22,7 @@ local_alias "I'" => kp_pair_l K'
 
 /-- 辅助外层中的大史若提前失败，窗口参数仍来自同一旧根。
     在旧大壳选出遗传截面，再于实际外层构造较短坏史并反驳旧根的最小性。 -/
-theorem il_min_earlier_bad_false_l
+theoremₛ il_min_earlier_bad_false_l
     {ω N c R z m D : M.Domain} {H i b B S : F.Domain} {v : Fin 8 → F.Domain}
     (wf : WellFounded M.mem) (wfF : WellFounded F.mem) (enumerate : Nat → F.Domain) (onto : Function.Surjective enumerate)
     (e : M.Domain → F.Domain) (ei : Function.Injective e)
@@ -175,7 +175,7 @@ local_alias "I'" => kp_pair_l K'
 
 /-- 最小候选在成员满外层实现后，于该外层完成整条提升和反证。
     早于候选长度的失败回送原根，末端失败在较早大行坍塌后缩尾。 -/
-theorem il_min_realized_false_l {ω N c R : M.Domain}
+theoremₛ il_min_realized_false_l {ω N c R}
     (wf : WellFounded M.mem) (wfF : WellFounded F.mem) (enumerate : Nat → F.Domain) (onto : Function.Surjective enumerate)
     (e : M.Domain → F.Domain) (ei : Function.Injective e)
     (ef : ∀ x y, F.mem y (e x) ↔ ∃ a, M.mem a x ∧ e a = y)
@@ -183,7 +183,7 @@ theorem il_min_realized_false_l {ω N c R : M.Domain}
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (weak : Mh_weak_ground_d kp) (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.1.2.1))
     (covers : Il_window_covers_d kp) (theory : Il_section_theory_d Z ω src kp)
-    (thN : Sc_theory_d I ω N R) {wN : M.mem ω N}
+    (thN : Sc_theory_d I ω N R) {wN}
     (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
     (κ : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (a : Fin 4 → (smdl_structure_l I (R := R) src.1.2.1).Domain)

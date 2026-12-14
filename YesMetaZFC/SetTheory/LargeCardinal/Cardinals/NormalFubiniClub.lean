@@ -22,23 +22,19 @@ private set_predicate Nm_club_column_d / nm_club_column_m (κ n R B γ C) in M u
     ∀ a ∈ C, ∃ t ∈ R, Nm_append_d(n,s,a,t)⟫
 
 /-- 同时满足所有值小于 δ 的 n 元前缀的截面要求。 -/
-private theorem nm_club_column_l {ω κ F n R B γ : M.Domain}
+private theoremₛ nm_club_column_l {ω κ F n R B γ}
     (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (club : Oc_club_filter_d κ F) (hn : M.mem n ω) (hγ : M.mem γ κ)
     (rows : ∀ s, M.mem s B → Nm_section_d z κ n R F s) :
     ∃ C, M.mem C F ∧ Nm_club_column_d z κ n R B γ C := by
   obtain_dep ⟨δ, dκ, gd⟩ := reg.isLimitOrdinal.2.2 γ hγ
-  let ρ : Env M 2 := ⟨Fin.cases n (fun _ => δ), fun _ => n⟩
-  let φ : UnarySchema 2 := ⟨closedₛ fn0_m (.bound 1) (.bound 2) .newest⟩
-  obtain_dep ⟨T, sep⟩ := ZF.separation_exists_d z φ ρ B
-  have row s : M.mem s T ↔ M.mem s B ∧ Fn0_d n δ s :=
-    (sep s).trans (and_congr_right fun _ => readₛ fn0_sat_l z.1 ..)
+  obtainₛ T, row := ⟪s ∈ B | Fn0_d(n, δ, s)⟫
   obtain_dep ⟨W, space⟩ := ZF.fseq_space_exists_l I z hw δ
   obtain_dep ⟨μ, μκ, inf, dμ, _⟩ := ZF.common_cardinal_l I z reg.isCardinal.1 wκ dκ dκ
   obtain_dep ⟨g, hg⟩ := ZF.fseq_bound_l I z hw inf dμ space
   have sub : M.MemberSubset T W := fun s hs =>
     (space s).mpr ⟨n, hn, fn0_function_l k ((row s).mp hs).2⟩
-  obtain_dep ⟨f, hf⟩ := ZF.exists_inclusionInjection z I sub
+  obtainₛ f, hf := ⟪T ↪ W⟫ using I via sub
   let η : Env M 3 := ⟨fun i => [κ,n,R].get i, fun _ => κ⟩
   let ψ : BinarySchema 3 := ⟨closedₛ nm_fiber_m (.bound 2) (.bound 3) (.bound 1) (.bound 4) .newest⟩
   have sat s D : ψ.denote η s D ↔ Nm_fiber_d z κ n s R D := readₛ nm_fiber_sat_l z ..
@@ -55,7 +51,7 @@ private theorem nm_club_column_l {ω κ F n R B γ : M.Domain}
   exact ⟨t, tr, app⟩
 
 /-- 非空前缀以末值为界，空前缀可任取界。 -/
-private theorem nm_prefix_bound_l (K : M.Models KP) {ω n H s o : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+private theoremₛ nm_prefix_bound_l (K : M.Models KP) {ω n H s o} (hw hn)
     (fs : Fn0_d n H s) (inc : M.IsIncreasingOrdinalSequence (kp_pair_l K) s n) :
     ∃ b, (b = o ∨ ∃ i, Rd_entry_d i b s) ∧ ∀ δ, M.IsOrdinal δ → M.mem b δ → Fn0_d n δ s := by
   rcases omega_cases_l K hw hn with empty | ⟨j, _, succ⟩
@@ -70,9 +66,7 @@ private theorem nm_prefix_bound_l (K : M.Models KP) {ω n H s o : M.Domain} (hw 
     exact ((fn0_function_l K fs).1.2 j x b ix jb).symm ▸ bd
 
 /-- 对任意内部有限元数，在 club 上齐次等价于末坐标的 club 截面在 club 上齐次。 -/
-theorem nm_club_fubini_l {ω κ F n m R B : M.Domain} (hw : M.IsOmega ω)
-    (wκ : M.mem ω κ) (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F)
-    (hn : M.mem n ω) (hm : M.SuccessorOf m n)
+theoremₛ nm_club_fubini_l {ω κ F n m R B} (hw wκ reg club hn) (hm : M.SuccessorOf m n)
     (sections : ∀ s, M.mem s B ↔ Fn0_d n κ s ∧ Nm_section_d z κ n R F s) :
     Nm_large_d z m R F ↔ Nm_large_d z n B F := by
   have on := hw.members_areOrdinals k n hn

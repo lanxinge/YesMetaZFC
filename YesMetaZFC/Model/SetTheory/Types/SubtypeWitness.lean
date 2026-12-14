@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.FlatPairing.RankObjects
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原类型元组的有限排列
 
@@ -22,10 +22,10 @@ set_predicate Tp_perm0_formula_d / tp_perm0_m (ω m A π g h) in M satisfies tp_
   ⟪∀ i ∈ m, ∀ x ∈ A, fp_entry0_read_l(ω, i, x, h) ↔ (∃ j ∈ m, rd_entry0_sat_l(i, j, π) ∧
     fp_entry0_read_l(ω, j, x, g))⟫
 
-theorem tp_perm0_delta_l {d} (ω m A π g h : Term d) : (tp_perm0_m ω m A π g h).IsDelta0 :=
+theoremₛ tp_perm0_delta_l {d} (ω m A π g h : Term d) : (tp_perm0_m ω m A π g h).IsDelta0 :=
   .forallMem _ (.forallMem _ (.iff (fp_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (fp_entry0_delta_l ..)))))
 
-theorem tp_perm0_sat_l (hKPi : M.Models KPi) {d} (ρ : Env M d) (ω m A π g h : Term d)
+theoremₛ tp_perm0_sat_l (hKPi : M.Models KPi) .. (ρ : Env M d) (ω m A π g h)
     (hω : M.IsOmega (ω.eval ρ)) : Formula.satisfies ρ (tp_perm0_m ω m A π g h) ↔
       Tp_perm_d (fp_interpretation_l hKPi) (m.eval ρ) (A.eval ρ) (π.eval ρ) (g.eval ρ) (h.eval ρ) := by
   have left i x := fp_entry0_sat_l hKPi ((ρ.push i).push x) ω.weaken.weaken
@@ -41,35 +41,28 @@ local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 给定的有限排列产生实际元组图；构造只用 ZF，不选择任何外部序列。 -/
-theorem tp_permute_l {ω m A π g : M.Domain} (hω : M.IsOmega ω) (hm : M.mem m ω)
+theoremₛ tp_permute_l {ω m A π g} (hω : M.IsOmega ω) (hm : M.mem m ω)
     (hp : M.IsSetBijectionFromTo Q π m m) (hg : M.IsSetFunctionFromTo K g ω A) :
     ∃ h, M.IsSetFunctionFromTo K h m A ∧ Tp_perm_d K m A π g h := by
-  let ρ : Env M 3 := ⟨Fin.cases π (Fin.cases g (fun _ => ω)), fun _ => g⟩
-  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-    (fp_entry0_m (.bound 5) .newest (.bound 1) (.bound 4))) }
-  have sat i x : φ.denote ρ i x ↔ ∃ j, Rd_entry_d i j π ∧ M.PairMember K j x g := by
-    have entry j := fp_entry0_sat_l (ZF.models_kpi_l hZF) (((ρ.push i).push x).push j)
-      (.bound 5) .newest (.bound 1) (.bound 4) hω
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1,
-      entry]
-    rfl
-  obtain_dep ⟨h, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF K φ ρ
-    (fun i hi => by
-      obtain_dep ⟨j, hj, hij⟩ := hp.1.1.2.2 i hi
-      obtain_dep ⟨x, _, hx⟩ := hg.2.2 j (hω.transitive (ZF.modelsKP hZF) m hm j hj)
-      exact ⟨x, (sat i x).mpr ⟨j, hij, hx⟩⟩)
-    (fun i _ x y hx hy => by
-      obtain_dep ⟨j, hij, hjx⟩ := (sat i x).mp hx
-      obtain_dep ⟨k, hik, hky⟩ := (sat i y).mp hy
-      exact hg.1.2 j x y hjx (hp.1.1.1.2 i k j hik hij ▸ hky))
-    (fun i x _ hx => by obtain_dep ⟨j, _, hjx⟩ := (sat i x).mp hx; exact hg.output_mem_of_pairMember hjx)
-  refine ⟨h, fn, fun i hi x _ => (graph i x).trans ((and_iff_right hi).trans ((sat i x).trans ?_))⟩
+  obtainₛ h, fn, graph := ⟪i ∈ m ↦ x ∈ A | ∃ j, Rd_entry_d(i, j, π) ∧ ⟨j, x⟩[_] ∈ g⟫ using K
+  case total =>
+    intro i hi
+    obtain_dep ⟨j, hj, hij⟩ := hp.1.1.2.2 i hi
+    obtain_dep ⟨x, _, hx⟩ := hg.2.2 j (hω.transitive (ZF.modelsKP hZF) m hm j hj)
+    exact ⟨x, ⟨j, hij, hx⟩⟩
+  case unique =>
+    intro i _ x y hx hy
+    obtain_dep ⟨j, hij, hjx⟩ := hx
+    obtain_dep ⟨k, hik, hky⟩ := hy
+    exact hg.1.2 j x y hjx (hp.1.1.1.2 i k j hik hij ▸ hky)
+  case bound => exact fun i x _ hx => by obtain_dep ⟨j, _, hjx⟩ := hx; exact hg.output_mem_of_pairMember hjx
+  refine ⟨h, fn, fun i hi x _ => (graph i x).trans ((and_iff_right hi).trans (?_))⟩
   exact ⟨fun ⟨j, hij, hjx⟩ => ⟨j, hp.1.1.output_mem_of_pairMember hij, hij, hjx⟩,
     fun ⟨j, _, hij, hjx⟩ => ⟨j, hij, hjx⟩⟩
 
 /-- 自然数域上的原排列图属于 Vω，因而属于每个包含 ω 的外层。 -/
-theorem tp_permutation_rank_l {ω η Y m π : M.Domain} (hω : M.IsOmega ω) (hY : V_d Q η Y)
-    (hw : M.mem ω Y) (hm : M.mem m ω) (hp : M.IsSetBijectionFromTo Q π m m) : M.mem π Y := by
+theoremₛ tp_permutation_rank_l {ω η Y m π} (hω) (hY : V_d Q η Y)
+    (hw : M.mem ω Y) (hm hp) : M.mem π Y := by
   obtain_dep ⟨W, hW⟩ := ZF.v_exists_l Q hZF (hω.isOrdinal (ZF.modelsKP hZF))
   have hπ := v_relation_mem_l Q hW (hω.isLimitOrdinal (ZF.modelsKP hZF)) (ZF.v_ordinal_mem_l Q hZF hW hm)
     (fn0_of_function_l (ZF.modelsKP hZF) hp.1.1).1
@@ -98,7 +91,7 @@ noncomputable def Ts_below_d (hZF : M.Models ZF) (ω δ m U D w n p η : M.Domai
 set_predicate Ts_guard_formula_d / ts_guard_m (ω κ τ m) in M :=
   ⟪Formula.satisfies_isLimitOrdinal_iff(κ) ∧ Formula.satisfies_isLimitOrdinal_iff(τ) ∧ τ ∈ κ ∧ m ∈ ω⟫
 
-theorem ts_guard_source_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ny : Nonempty {x // M.mem x Y})
+theoremₛ ts_guard_source_l {Y} (ht : M.TransitiveSet Y) (ny : Nonempty {x // M.mem x Y})
     (hKP : M.Models KP) {d} (ρ : Env (rt_model_l Y ny) d) (ω κ τ m : Term d) :
     Formula.satisfies ρ (ts_guard_m ω κ τ m) ↔ M.IsLimitOrdinal (κ.eval ρ).val ∧
       M.IsLimitOrdinal (τ.eval ρ).val ∧ M.mem (τ.eval ρ).val (κ.eval ρ).val ∧ M.mem (m.eval ρ).val (ω.eval ρ).val := by
@@ -126,7 +119,7 @@ noncomputable def ts_below_m {d} (ω κ τ n m δ w p : Term d) : Formula 1 d :=
   pred_m ts_below_s (Fin.cases w (Fin.cases δ (Fin.cases m (Fin.cases n (Fin.cases τ
     (Fin.cases κ (fun _ => ω))))))) p
 
-@[simp] theorem ts_below_closed_l {d} (ω κ τ n m δ w p : Term d)
+@[simp] theoremₛ ts_below_closed_l {d} (ω κ τ n m δ w p : Term d)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = []) (hn : n.freeSupport = [])
     (hm : m.freeSupport = []) (hd : δ.freeSupport = []) (hu : w.freeSupport = []) (hp : p.freeSupport = []) :
     (ts_below_m ω κ τ n m δ w p).FreeClosed :=
@@ -142,7 +135,7 @@ local_alias "N" => rt_model_l Y ny
 local_alias "J" => fp_rank_interpretation_l Q hZF hω hY hωY
 
 include hω hY in
-private theorem ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D : M.Domain}
+private theoremₛ ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D}
     (hκ : M.IsLimitOrdinal κ.val) (hτ : M.IsLimitOrdinal τ.val) (hτκ : M.mem τ.val κ.val) (hm : M.mem m.val ω)
     (hB : V_d Q τ.val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = τ.val) (pool : Tt_pool_d Q ω m.val U D) :
     Formula.satisfies (⟨Fin.cases p (Fin.cases w (Fin.cases δ (Fin.cases m (Fin.cases n (Fin.cases τ
@@ -212,8 +205,8 @@ private theorem ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D : M.Dom
       (types ν' A' C' g' h' π' ha hc hτA type.point model type.tuple agree).mpr type.truth⟩
 
 include hω hY in
-theorem ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (hv : v.eval ρ = ⟨ω, hωY⟩)
-    {B U D : M.Domain} (hκ : M.IsLimitOrdinal (κ.eval ρ).val) (hτ : M.IsLimitOrdinal (τ.eval ρ).val)
+theoremₛ ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (hv : v.eval ρ = ⟨ω, hωY⟩)
+    {B U D} (hκ : M.IsLimitOrdinal (κ.eval ρ).val) (hτ : M.IsLimitOrdinal (τ.eval ρ).val)
     (hτκ : M.mem (τ.eval ρ).val (κ.eval ρ).val) (hm : M.mem (m.eval ρ).val ω)
     (hB : V_d Q (τ.eval ρ).val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = (τ.eval ρ).val)
     (pool : Tt_pool_d Q ω (m.eval ρ).val U D) : Formula.satisfies ρ (ts_below_m v κ τ n m δ w p) ↔
@@ -230,8 +223,8 @@ theorem ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (hv :
   apply (Formula.closed_env_l ts_below_s.code.erase ts_below_s.code.closed env).trans
   balance [ts_below_values_l]
 
-theorem ts_below_guard_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ne : Nonempty {x // M.mem x Y})
-    (hKP : M.Models KP) {d} (ρ : Env (rt_model_l Y ne) d) (v κ τ n m δ w p : Term d)
+theoremₛ ts_below_guard_l {Y} (ht) (ne : Nonempty {x // M.mem x Y})
+    (hKP) {d} (ρ : Env (rt_model_l Y ne) d) (v κ τ n m δ w p)
     (h : Formula.satisfies ρ (ts_below_m v κ τ n m δ w p)) :
     M.IsLimitOrdinal (κ.eval ρ).val ∧ M.IsLimitOrdinal (τ.eval ρ).val ∧
       M.mem (τ.eval ρ).val (κ.eval ρ).val ∧ M.mem (m.eval ρ).val (v.eval ρ).val := by
@@ -239,7 +232,7 @@ theorem ts_below_guard_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ne : Nonempty 
   rw [ts_below_s, Definitional.ClosedFormula.erase_of_open, Formula.satisfies_conj_iff] at ht₀
   balance [Iff.mp _ ht₀.1, ts_guard_source_l]
 
-theorem Ts_below_d.mono_l {ω δ m U D w n p η θ : M.Domain} (h : Ts_below_d hZF ω δ m U D w n p η)
+theoremₛ Ts_below_d.mono_l {ω δ m U D w n p η θ} (h : Ts_below_d hZF ω δ m U D w n p η)
     (sub : M.MemberSubset η θ) : Ts_below_d hZF ω δ m U D w n p θ := by
   obtain_dep ⟨ν, A, c, R, s, g, f, π, hν, rest⟩ := h
   exact_pack ⟨ν, A, c, R, s, g, f, π, sub ν hν, rest⟩
@@ -272,7 +265,7 @@ variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-theorem ts_prefix_l {ω η Y δ n s m U D w g : M.Domain} (hω : M.IsOmega ω) (hY : V_d Q η Y)
+theoremₛ ts_prefix_l {ω η Y δ n s m U D w g} (hω : M.IsOmega ω) (hY : V_d Q η Y)
     (hn : M.mem n ω) (hwU : M.mem ω U) (fg : M.IsSetFunctionFromTo K g ω Y)
     (same : ∀ i x, M.mem i n → (Rd_entry_d i x s ↔ M.PairMember K i x g)) :
     (∃ p, M.mem p Y ∧ Fs_code_d K ω Y g n p ∧ Ts_below_d hZF ω δ m U D w n p η) ↔
@@ -299,7 +292,7 @@ theorem ts_prefix_l {ω η Y δ n s m U D w g : M.Domain} (hω : M.IsOmega ω) (
       ν, A, c, R, r, f, h, π, hν, hA, model, type, ff, fh, graph, cp, bij, perm⟩
 
 /-- 同一个完整类型有恒等排列实例，所有赋值图均由原集合论构造。 -/
-theorem ts_at_self_l {ω ν A c R n s δ U D w : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ts_at_self_l {ω ν A c R n s δ U D w} (hω)
     (hA : V_d Q ν A) (model : Smem_d Q c A R) (type : Tt_realized_d Q ω c A R n s δ U D w) :
     Ts_at_d hZF ω δ n s n U D w ν := by
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple) type.point
@@ -309,14 +302,8 @@ theorem ts_at_self_l {ω ν A c R n s δ U D w : M.Domain} (hω : M.IsOmega ω)
     (show Rd_entry_d i x s ↔ Rd_entry_d i x f from
       ⟨fun hx => (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) n type.finite i hi, Or.inl ⟨hi, hx⟩⟩,
         fun hx => ((fill.2 i x).mp hx).2.elim And.right (fun h => (h.1 hi).elim)⟩).trans (agree i x).symm
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i j : φ.denote ρ i j ↔ j = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨π, fn, entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := n) (target := n)
-    (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
-    (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
-    (fun i j hi hj => ((sat i j).mp hj).symm ▸ hi)
-  have id i j : Rd_entry_d i j π ↔ M.mem i n ∧ j = i := (entries i j).trans (and_congr_right fun _ => sat i j)
+  obtainₛ π, fn, entries := ⟪i ∈ n ↦ j ∈ n | j = i⟫ using Q
+  have id i j : Rd_entry_d i j π ↔ M.mem i n ∧ j = i := entries i j
   have bij : M.IsSetBijectionFromTo Q π n n :=
     ⟨⟨fn, fun i j x hx hy => ((id i x).mp hx).2.symm.trans ((id j x).mp hy).2⟩,
       fun x hx => ⟨x, hx, (id x x).mpr ⟨hx, rfl⟩⟩⟩

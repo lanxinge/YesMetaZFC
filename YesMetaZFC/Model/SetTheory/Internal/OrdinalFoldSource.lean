@@ -19,12 +19,12 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hZ nz hE pair
 
-theorem rt_ordinal_max_l (a b m : (N).Domain) :
+theoremₛ rt_ordinal_max_l (a b m : (N).Domain) :
     (N).IsOrdinalMaximum a b m ↔ M.IsOrdinalMaximum a.val b.val m.val := by
   have eq (x y : (N).Domain) : x = y ↔ x.val = y.val := ⟨congrArg Subtype.val, Subtype.ext⟩
   exact or_congr (and_congr (eq m a) (or_congr (eq b a) Iff.rfl)) (and_congr (eq m b) Iff.rfl)
 
-theorem rt_oc_less_l (p q : (N).Domain) :
+theoremₛ rt_oc_less_l (p q : (N).Domain) :
     (N).CanonicalOrdinalPairLess J p q ↔ M.CanonicalOrdinalPairLess I p.val q.val := by
   have code := rt_kpair_l hE hP hZ nz pair
   have mx := rt_ordinal_max_l nz
@@ -46,7 +46,7 @@ theorem rt_oc_less_l (p q : (N).Domain) :
     exact_pack ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, ⟨c, cd.1⟩, ⟨d, cd.2⟩, ⟨m, hmZ⟩, ⟨n, hnZ⟩,
       (code ..).mpr hp, (code ..).mpr hq, (mx ..).mpr hm, (mx ..).mpr hn, (cmp ..).mpr h⟩
 
-theorem rt_oc_order_l (R A a : (N).Domain) :
+theoremₛ rt_oc_order_l (R A a : (N).Domain) :
     (N).IsCanonicalOrdinalPairOrder J R A a ↔
       M.IsCanonicalOrdinalPairOrder I R.val A.val a.val := by
   have entry := rt_entry_l hZ nz hE
@@ -78,7 +78,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_oc_at_up_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ rt_oc_at_up_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (nz : Nonempty {x // M.mem x Z})
     (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
     (a p c : (rt_model_l Z nz).Domain)
@@ -99,7 +99,7 @@ local_alias "P" => sc_v_pair_l (ZF.modelsKP hZF) hδ hV
 local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
-theorem rt_oc_at_down_l (a p c : (N).Domain) (h : Oc_at_d I a.val p.val c.val) :
+theoremₛ rt_oc_at_down_l (a p c) (h : Oc_at_d I a.val p.val c.val) :
     Oc_at_d J a p c := by
   obtain_dep ⟨ha, X, R, hr, hp, D, F, pred, collapse, range⟩ := h
   have hx := ZF.v_product_mem_l I hZF hV hδ a.property a.property hr.1
@@ -125,7 +125,7 @@ theorem rt_oc_at_down_l (a p c : (N).Domain) (h : Oc_at_d I a.val p.val c.val) :
     by balance [Iff.mpr, rt_range_l, hZF.1, ZF.modelsKP]⟩
 
 /-- 输入与输出已在极限秩层中时，典范序数配对的内外计算完全相同。 -/
-theorem rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I a.val b.val c.val := by
+theoremₛ rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I a.val b.val c.val := by
   constructor
   · rintro ⟨t, p, code, hc⟩
     exact ⟨t.val, p.val, (rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P ..).mp code,
@@ -147,7 +147,7 @@ theorem rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I a.
         exact ⟨t, ht, ha, hb⟩
     obtain_dep ⟨t, ht, hat, hbt⟩ := bound
     obtain_dep ⟨s, p, code, hc⟩ := h
-    obtain_dep ⟨X, hx⟩ := ZF.exists_cartesianProduct hZF I t t
+    obtainₛ X, hx := ⟪t × t⟫ using I
     obtain_dep ⟨R, hr, _⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I (hδ.1.mem ht) hx
     have hp := (hx p).mpr ⟨a.val, hat, b.val, hbt, code⟩
     have htZ := ZF.v_ordinal_mem_l I hZF hV ht
@@ -176,7 +176,7 @@ local_alias "P" => sc_v_pair_l (ZF.modelsKP hZF) hδ hV
 local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
-theorem rt_oc_read_l (F H b a : (N).Domain) :
+theoremₛ rt_oc_read_l (F H b a : (N).Domain) :
     Oc_read_d J F H b a ↔ Oc_read_d I F.val H.val b.val a.val := by
   have ent := rt_entry_l T nz hZF.1
   have dom := rt_domain_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P
@@ -191,7 +191,7 @@ theorem rt_oc_read_l (F H b a : (N).Domain) :
     exact_pack ⟨n', i', (dom ..).mpr hn, (rt_successor_l T nz hZF.1 ..).mpr hs,
       (ord ..).mpr hi, (ent ..).mpr hb, (ent ..).mpr ha, (ord ..).mpr ob, (ord ..).mpr oa⟩
 
-theorem rt_oc_step_l (F H c : (N).Domain) :
+theoremₛ rt_oc_step_l (F H c : (N).Domain) :
     Oc_step_d J F H c ↔ Oc_step_d I F.val H.val c.val := by
   have read := rt_oc_read_l hZF hδ hV nz
   have own {b a} (h : Oc_read_d I F.val H.val b a) : M.mem b Z ∧ M.mem a Z := by
@@ -231,7 +231,7 @@ local_alias "P" => sc_v_pair_l (ZF.modelsKP hZF) hδ hV
 local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
-theorem rt_oc_recursion_l (F H n : (N).Domain) :
+theoremₛ rt_oc_recursion_l (F H n : (N).Domain) :
     (N).IsRecursiveSequence J (Oc_step_d J F) H n ↔
       M.IsRecursiveSequence I (Oc_step_d I F.val) H.val n.val := by
   have ent := rt_entry_l T nz hZF.1
@@ -247,13 +247,13 @@ theorem rt_oc_recursion_l (F H n : (N).Domain) :
     let K' : (N).Domain := ⟨K, ZF.v_restriction_mem_l I hZF hV H.property hk⟩
     exact ⟨K', (cut ..).mpr hk, by balance [Iff.mpr, rt_oc_step_l]⟩
 
-theorem rt_oc_fold_up_l (F n c : (N).Domain) (h : Oc_fold_d J F n c) :
+theoremₛ rt_oc_fold_up_l (F n c : (N).Domain) (h : Oc_fold_d J F n c) :
     Oc_fold_d I F.val n.val c.val := by
   obtain_dep ⟨H, hh, hc⟩ := h
   exact ⟨H.val, (rt_oc_recursion_l hZF hδ hV nz ..).mp hh,
     (rt_oc_step_l hZF hδ hV nz ..).mp hc⟩
 
-theorem rt_oc_fold_down_l (ω F n c : (N).Domain) (hω : M.IsOmega ω.val)
+theoremₛ rt_oc_fold_down_l (ω F n c : (N).Domain) (hω : M.IsOmega ω.val)
     (hn : M.mem n.val ω.val) (hf : Oc_prefix_d I n.val F.val)
     (hv : ∀ i, M.mem i n.val → ∀ a, M.PairMember I i a F.val → M.mem a ω.val)
     (h : Oc_fold_d I F.val n.val c.val) : Oc_fold_d J F n c := by
@@ -271,7 +271,7 @@ theorem rt_oc_fold_down_l (ω F n c : (N).Domain) (hω : M.IsOmega ω.val)
     (rt_oc_step_l hZF hδ hV nz F H' c).mpr hc⟩
 
 /-- 自然数值图的规范序列码可以在源中原样解码。 -/
-theorem rt_oc_seq_l (ω F c : (N).Domain) (hω : M.IsOmega ω.val)
+theoremₛ rt_oc_seq_l (ω F c hω)
     (hv : ∀ i a, M.PairMember I i a F.val → M.mem a ω.val) :
     Oc_seq_d J ω F c ↔ Oc_seq_d I ω.val F.val c.val := by
   constructor

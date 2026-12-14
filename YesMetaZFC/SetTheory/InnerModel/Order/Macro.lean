@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.HistoryLocal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Access
 /-! # 有序微层的局部覆盖与规范序数截口
@@ -18,7 +18,7 @@ noncomputable def Js_rep_d (C : M.Domain) : Prop := ∃ a R, M.IsOrdinal a ∧ J
 noncomputable def Js_access_d (C x : M.Domain) : Prop :=
   ∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem U C ∧ M.mem x U
 
-theorem js_comparable_l (hM : M.Models KPi) {a b U R V S : M.Domain}
+theoremₛ js_comparable_l (hM : M.Models KPi) {a b U R V S}
     (ha : M.IsOrdinal a) (hb : M.IsOrdinal b) (hu : Js_value_d a U R) (hv : Js_value_d b V S) :
     Rw_end_d U R V S ∨ Rw_end_d V S U R := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -29,7 +29,7 @@ theorem js_comparable_l (hM : M.Models KPi) {a b U R V S : M.Domain}
   · exact Or.inl (js_end_l hM hb hab hu hv)
   · exact Or.inr (js_end_l hM ha hba hv hu)
 
-theorem js_access_pair_l (hM : M.Models KPi) {C x y : M.Domain} (hx : Js_access_d C x) (hy : Js_access_d C y) :
+theoremₛ js_access_pair_l (hM) {C x y} (hx : Js_access_d C x) (hy : Js_access_d C y) :
     ∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem U C ∧ M.mem x U ∧ M.mem y U := by
   obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
   obtain_dep ⟨b, V, S, hb, hv, hVC, hy⟩ := hy
@@ -45,7 +45,7 @@ noncomputable def js_access_s : Delta0UnarySchema 1 where
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (js_seen_delta_l ..) (.conj (kpair0_delta_l ..) (.mem _ _))))))
 
-theorem js_access_sat_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
+theoremₛ js_access_sat_l (hM) {C} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (ρ : Env M 0) (x : M.Domain) :
     js_access_s.toUnarySchema.denote (ρ.push C) x ↔ Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -60,7 +60,7 @@ theorem js_access_sat_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     have h := js_seen_of_in_l hKP hc ha (js_state_in_l hM hC hc ρ ha hp hpUR hU)
     exact_pack ⟨a, h.2.1, p, h.2.2.1, U, hU, R, (po_pair_bound_l hc h.2.2.1 hpUR).2, h, hpUR, hx⟩
 
-theorem js_rep_access_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
+theoremₛ js_rep_access_l (hM) .. (hC)
     (h : Js_rep_d C) : ∀ x, M.mem x C → Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, R, ha, h⟩ := h
@@ -74,15 +74,14 @@ theorem js_rep_access_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     obtain_dep ⟨b, hb, U, S, hu, hx⟩ := (js_limit_l hM hl h x).mp hx
     exact_pack ⟨b, U, S, ha.mem hb, hu, js_value_mem_l hM ha hb hu h, hx⟩
 
-theorem js_cut_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
+theoremₛ js_cut_l (hM) .. (hC hc)
     (cover : ∀ x, M.mem x C → Js_access_d C x) : Js_rep_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := js_env_l C
-  obtain_dep ⟨I, hi⟩ := KP.separation_exists_d hKP js_indices_s (ρ.push C) C
+  have seen := js_indices_sat_l hKP ρ C
+  obtainₛ I, hi := ⟪a ∈ C | seen(a)⟫ via₀ hKP
   have ix a : M.mem a I ↔ M.IsOrdinal a ∧ ∃ U R, Js_value_d a U R ∧ M.mem U C := by
     rw [hi a]
-    change (M.mem a C ∧ js_indices_s.toUnarySchema.denote (ρ.push C) a) ↔ _
-    rw [js_indices_sat_l hKP ρ]
     apply Iff.trans ?_ (js_seen_carrier_l hM hC hc ρ a)
     exact ⟨fun ⟨_, p, _, h⟩ => ⟨p, h⟩, fun ⟨p, h⟩ => ⟨h.2.1, p, h.2.2.1, h⟩⟩
   have it : M.TransitiveSet I := by
@@ -135,7 +134,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem jh_value_closed_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ jh_value_closed_l (hM : M.Models KPi) {a C} (ha : M.IsOrdinal a)
     (h : Jh_value_d a C) : Rd_closed_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   intro k x y z hx hy hz v hv
@@ -164,8 +163,8 @@ theorem jh_value_closed_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal
   exact (jh_value_equation_l hM h v).mpr ⟨c, hc, V, hv', T, ht,
     (jh_step_spec_l hM ht).1 k x y z (hL x (by simp)) (hL y (by simp)) (hL z (by simp)) v hv⟩
 
-theorem js_next_in_l (hM : M.Models KPi) {C a U R : M.Domain} (hC : Rd_closed_d C)
-    (ha : M.IsOrdinal a) (hu : Js_value_d a U R) (hUC : M.mem U C) :
+theoremₛ js_next_in_l (hM) {C a U R} (hC : Rd_closed_d C)
+    (ha) (hu : Js_value_d a U R) (hUC : M.mem U C) :
     ∃ b V S, M.IsOrdinal b ∧ Js_value_d b V S ∧ M.mem V C ∧ Rw_successor_d U R V S := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
@@ -173,7 +172,7 @@ theorem js_next_in_l (hM : M.Models KPi) {C a U R : M.Domain} (hC : Rd_closed_d 
   have step := js_successor_l hM ha hs hu hv
   exact_pack ⟨b, V, S, hb, hv, by balance [rw_successor_carrier_closed_l, (js_coherence_l hM ha hu).1] , step⟩
 
-theorem js_access_rud_l (hM : M.Models KPi) {C x y z v : M.Domain} (hC : Rd_closed_d C) (k : Rd_sym)
+theoremₛ js_access_rud_l (hM) {C x y z v} (hC) (k : Rd_sym)
     (hx : Js_access_d C x) (hy : Js_access_d C y) (hz : Js_access_d C z) (hv : Rd_fun_d k x y z v) : Js_access_d C v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, U, R, ha, hu, hUC, hx, hy⟩ := js_access_pair_l hM hx hy
@@ -188,16 +187,15 @@ theorem js_access_rud_l (hM : M.Models KPi) {C x y z v : M.Domain} (hC : Rd_clos
     (fun h => generate b V S hb hw hVC (h.1 x hx) (h.1 y hy) hz)
     (fun h => generate a U R ha hu hUC hx hy (h.1 z hz))
 
-theorem js_hull_access_l (hM : M.Models KPi) {U C : M.Domain} (hu : Js_rep_d U) (h : Jh_step_d U C) :
+theoremₛ js_hull_access_l (hM) {U C} (hu : Js_rep_d U) (h : Jh_step_d U C) :
     ∀ x, M.mem x C → Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, R, ha, hu⟩ := hu
   have hC := (jh_step_spec_l hM h).1
   have hc := jh_step_transitive_l hM (js_coherence_l hM ha hu).1 h
   let ρ := js_env_l C
-  obtain_dep ⟨D, hd⟩ := KP.separation_exists_d hKP js_access_s (ρ.push C) C
-  have dm x : M.mem x D ↔ M.mem x C ∧ Js_access_d C x :=
-    (hd x).trans (and_congr_right fun _ => readₛ js_access_sat_l hM hC hc ρ x)
+  have access := js_access_sat_l hM hC hc ρ
+  obtainₛ D, dm := ⟪x ∈ C | access(x)⟫ via₀ hKP
   have dc : Rd_closed_d D := fun k x y z hx hy hz v hv => (dm v).mpr
     ⟨hC k x y z ((dm x).mp hx).1 ((dm y).mp hy).1 ((dm z).mp hz).1 v hv,
       js_access_rud_l hM hC k ((dm x).mp hx).2 ((dm y).mp hy).2 ((dm z).mp hz).2 hv⟩
@@ -215,8 +213,7 @@ set_predicate existing Js_rep_d / js_rep_m (C) in M using hKP, hKP.1 :=
   ⟪∃ a R, KP.ord0_sat_l(a) ∧ js_value_sat_l(a, C, R)⟫
 
 /-- 每个原 J 层都是上述同一有序微层级的实际一层。 -/
-theorem jh_order_rep_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a)
-    (h : Jh_value_d a C) : Js_rep_d C := by
+theoremₛ jh_order_rep_l (hM) {a C} (ha h) : Js_rep_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let φ : UnarySchema 0 := { code := closedₛ (.imp (KP.ord0_m .newest)
     (.forallE (.imp (jh_value_m (.bound 1) .newest) (js_rep_m .newest)))) }

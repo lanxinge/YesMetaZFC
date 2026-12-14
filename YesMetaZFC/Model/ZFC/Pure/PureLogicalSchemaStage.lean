@@ -53,11 +53,11 @@ noncomputable def functionCovered : FunctionSymbol → Bool
 noncomputable def relationCovered := PureRelatedStage.relationCovered
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
-theorem prior_extension : CoveredExtension PureRelatedStage.interpretation interpretation.function interpretation.relation
+theoremₛ prior_extension : CoveredExtension PureRelatedStage.interpretation interpretation.function interpretation.relation
     PureRelatedStage.functionCovered PureRelatedStage.relationCovered functionCovered relationCovered := by
   apply extend_m <;> rfl
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip
     [.implicationDistributionAxiomSet, .selfImplicationAxiomSet, .weakeningAxiomSet,
       .contradictionAxiomSet, .classicalAxiomSet, .explosionAxiomSet,
@@ -78,7 +78,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
   | .implicationDistribution => (expansion hℳ).function .implicationDistributionAxiomSet .nil
@@ -91,7 +91,7 @@ noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
   | .quantifierDistribution => (expansion hℳ).function .quantifierDistributionAxiomSet .nil
   | .equalityReflexivity => (expansion hℳ).function .equalityReflexivityAxiomSet .nil
 
-theorem value_graph (hℳ : Theory.Models ℳ theory) (kind : Kind) :
+theoremₛ value_graph (hℳ) (kind : Kind) :
     (graph kind).satisfies (templateEnv (.cons (value hℳ kind) .nil)) := by
   cases kind
   case implicationDistribution => exact ((realizes hℳ).function .implicationDistributionAxiomSet .nil _).mpr rfl
@@ -105,7 +105,7 @@ theorem value_graph (hℳ : Theory.Models ℳ theory) (kind : Kind) :
   case equalityReflexivity => exact ((realizes hℳ).function .equalityReflexivityAxiomSet .nil _).mpr rfl
 
 /-- 九个正文只读语法阶段已经验证的符号，按覆盖同余同时传输。 -/
-private theorem syntax_transfer (hℳ : Theory.Models ℳ theory) (k : Kind) (x : Carrier ℳ) :
+private theoremₛ syntax_transfer (hℳ) (k : Kind) (x : Carrier ℳ) :
     (condition k).satisfies (templateEnv (.cons x .nil) : Env (PureSyntaxStage.expansion hℳ).model [] [s]) ↔
       (condition k).satisfies (templateEnv (.cons x .nil) : Env (expansion hℳ).model [] [s]) :=
   transfer_covered PureSyntaxStage.interpretation interpretation.function interpretation.relation
@@ -116,14 +116,14 @@ private theorem syntax_transfer (hℳ : Theory.Models ℳ theory) (k : Kind) (x 
     _ (PureLogicalSchemaSets.dependencies_covered k) _
 
 /-- 九种模式的精确成员规格在同一个实际扩张中成立。 -/
-theorem membership_specification (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ) :
+theoremₛ membership_specification (hℳ kind) (code : Carrier ℳ) :
     membership ℳ code (value hℳ kind) ↔
       (condition kind).satisfies (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) :=
   ((graph_correct hℳ kind _).mp (value_graph hℳ kind) code).trans
     (syntax_transfer hℳ kind code)
 
 /-- 七项命题公理模式的整个源闭句在统一模型中成立。 -/
-theorem propositional_axioms (hℳ : Theory.Models ℳ theory) :
+theoremₛ propositional_axioms (hℳ) :
     FormalSystem.propositional_axiom_schema_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   -- 先去掉全称闭包，让七个规格共用同一开放环境。
   unfold FormalSystem.propositional_axiom_schema_definition_axiom

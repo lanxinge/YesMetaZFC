@@ -16,7 +16,7 @@ universe u v
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 外部有限值列的逐点对应，自动生成实际内部赋值图之间的对应。 -/
-theorem Wt_seq_d.map_l {n : Nat} {a b : Fin n → M.Domain} {s t N j}
+theoremₛ Wt_seq_d.map_l {n : Nat} {a b : Fin n → M.Domain} {s t N j}
     (hs : Wt_seq_d I a s) (ht : Wt_seq_d I b t) (hj : M.IsSetFunction I j)
     (hab : ∀ i, M.PairMember I (a i) (b i) j) : Smap_assign_d I N j s t := by
   intro k _ x y hx hy
@@ -24,7 +24,7 @@ theorem Wt_seq_d.map_l {n : Nat} {a b : Fin n → M.Domain} {s t N j}
   exact (ht.entries k y).mpr ⟨i, hi, by balance [hj.2, a, b, hab]⟩
 
 /-- 每个已有的源项值沿初等图映到同一嵌套项的目标值。 -/
-theorem wt_eval_map_exists_l (hZF : M.Models ZF)
+theoremₛ wt_eval_map_exists_l (hZF : M.Models ZF)
     {ω c d X R Y S u u' C A A' T D D' K K' j : M.Domain}
     (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j)
     (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S)
@@ -54,14 +54,9 @@ theorem wt_eval_map_exists_l (hZF : M.Models ZF)
     exact_pack ⟨y, hxy, b, s', q, fun i => (hb i).2, hs', hq, hy⟩
 
 /-- 图中对应的两个点满足同一项的求值关系，当且仅当彼此同时满足。 -/
-theorem wt_eval_map_l (hZF : M.Models ZF)
+theoremₛ wt_eval_map_l (hZF)
     {ω c d X R Y S u u' C A A' T D D' K K' j : M.Domain}
-    (hω : M.IsOmega ω) (h : Smap_d I ω c d X Y j)
-    (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S)
-    (hK : Wsk_d I ω c X u C A T D K) (hK' : Wsk_d I ω d Y u' C A' T D' K')
-    (hu : M.PairMember I u u' j) {G : Type v} (ρ σ : G → M.Domain)
-    (hρ : ∀ a, M.PairMember I (ρ a) (σ a) j)
-    (t : Wt_term_m G {l // M.mem l T}) {x y : M.Domain} (hxy : M.PairMember I x y j) :
+    (hω h hX hY hK hK' hu) {G : Type v} (ρ σ hρ t) {x y : M.Domain} (hxy : M.PairMember I x y j) :
     Wt_eval_d I K ρ t x ↔ Wt_eval_d I K' σ t y := by
   constructor
   · intro hx
@@ -98,7 +93,7 @@ variable (hρ : ∀ a, M.PairMember I (ρ a) (σ a) j)
 include hZF hω h hX hY hK hK' hu hρ
 
 /-- 相同有限语法在两端有完全相同的取值相等核。 -/
-theorem wt_kernel_map_l (s t : Wt_term_m G {l // M.mem l T}) :
+theoremₛ wt_kernel_map_l (s t : Wt_term_m G {l // M.mem l T}) :
     (wt_setoid_l I K ρ).r s t ↔ (wt_setoid_l I K' σ).r s t := by
   obtain_dep ⟨x, _, hx⟩ := wt_eval_total_l I (ZF.modelsKP hZF) hω hK ρ
     (fun a => h.1.1.input_mem_of_pairMember (hρ a)) s
@@ -123,14 +118,14 @@ noncomputable def wt_map_l : Wt_carrier_l I (T := T) K ρ → Wt_carrier_l I (T 
     (fun t => wt_class_l I K' σ t)
     (fun s t hs => Quotient.sound ((wt_kernel_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ s t).mp hs))
 
-theorem wt_map_value_l (q : Wt_carrier_l I (T := T) K ρ) {x y}
+theoremₛ wt_map_value_l (q : Wt_carrier_l I (T := T) K ρ) {x y}
     (hxy : M.PairMember I x y j) :
     Wt_value_d I K ρ q x ↔
       Wt_value_d I K' σ (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ q) y := by
   induction q using Quotient.inductionOn with
   | h t => balance [wt_eval_map_l]
 
-theorem wt_map_injective_l : Function.Injective (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ) := by
+theoremₛ wt_map_injective_l : Function.Injective (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ) := by
   intro q r he
   induction q using Quotient.inductionOn with
   | h s =>
@@ -140,13 +135,13 @@ theorem wt_map_injective_l : Function.Injective (wt_map_l I hZF hω h hX hY hK h
       apply (wt_kernel_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ s t).mpr
       exact Quotient.exact he
 
-theorem wt_map_surjective_l : Function.Surjective (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ) := by
+theoremₛ wt_map_surjective_l : Function.Surjective (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ) := by
   intro q
   induction q using Quotient.inductionOn with
   | h t => exact ⟨wt_class_l I K ρ t, rfl⟩
 
 /-- 项商双射双向保持成员关系；原初等图只在实际值上调用。 -/
-theorem wt_map_member_l (hne : Nonempty (Wt_term_m G {l // M.mem l T}))
+theoremₛ wt_map_member_l (hne : Nonempty (Wt_term_m G {l // M.mem l T}))
     (q r : Wt_carrier_l I (T := T) K ρ) :
     (wt_structure_l I K' S σ hne).mem
       (wt_map_l I hZF hω h hX hY hK hK' hu ρ σ hρ q)

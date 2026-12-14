@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.FlatPairing.CumulativeSource
 import YesMetaZFC.Model.SetTheory.Internal.LargestSet
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 最大序数对应的前一秩层
 
@@ -21,7 +21,7 @@ set_predicate Sv_last_formula_d / sv_last_m (X) in M using K satisfies sv_last_f
   ⟪∃ x, sv_max_sat_l(x) ∧ v_sat_l(x, X)⟫
 
 /-- 任意秩层中一旦存在最大序数，层高就是它的后继；不预设后继形状。 -/
-theorem sv_max_successor_l (hZF : M.Models ZF) {μ Y : M.Domain}
+theoremₛ sv_max_successor_l (hZF : M.Models ZF) {μ Y}
     (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) μ Y) (ny : Nonempty {x // M.mem x Y})
     (ν : (rt_model_l Y ny).Domain) (h : Sv_max_d ν) : M.SuccessorOf μ ν.val := by
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -48,7 +48,7 @@ local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 include hZF hV hW hs
 
-theorem sv_max_rank_l (a : (N).Domain) : Sv_max_d a ↔ a.val = ν := by
+theoremₛ sv_max_rank_l (a : (N).Domain) : Sv_max_d a ↔ a.val = ν := by
   have trans := v_transitive_l I hW
   have ho := v_ordinal_l I hV
   have hνY := ZF.v_ordinal_mem_l I hZF hW hs.predecessor_mem
@@ -71,7 +71,7 @@ theorem sv_max_rank_l (a : (N).Domain) : Sv_max_d a ↔ a.val = ν := by
 include hω
 
 /-- 源内公式唯一识别前一层，所有编码历史均自动回收。 -/
-theorem sv_last_rank_l {d} (ρ : Env N d) (A : Term d) :
+theoremₛ sv_last_rank_l {d} (ρ : Env N d) (A : Term d) :
     Formula.satisfies ρ (sv_last_m A) ↔ (A.eval ρ).val = X := by
   have trans := v_transitive_l I hW
   have hνY := ZF.v_ordinal_mem_l I hZF hW hs.predecessor_mem
@@ -89,7 +89,7 @@ theorem sv_last_rank_l {d} (ρ : Env N d) (A : Term d) :
       (rt_fp_v_l I hZF hω hW hωY v (A.eval ρ)).mpr (eq.symm ▸ (v_pairing_l I Q hZF).mp hV)⟩
 
 /-- 原七条最大集合指令与文献中的“最大序数 ν 所对应的 Vν”在秩层上完全一致。 -/
-theorem sv_last_top_l {d} (ρ : Env N d) (A : Term d) :
+theoremₛ sv_last_top_l .. (ρ A) :
     Formula.satisfies ρ (sv_last_m A) ↔ Sr_top_d Y (A.eval ρ).val := by
   have top := sr_top_power_l (ZF.v_successor_l I hZF hV hW hs)
   exact (sv_last_rank_l I hZF hω hV hW hs hωY ρ A).trans

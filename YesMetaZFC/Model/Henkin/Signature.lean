@@ -75,46 +75,46 @@ noncomputable def liftFormula {bound free : SortContext σ} :
 
 end
 
-@[simp] theorem liftTerm_bvar {bound free : SortContext σ}
+@[simp] theoremₛ liftTerm_bvar {bound free : SortContext σ}
     {sort : σ.SortSymbol} (entry : Variable bound sort) :
     liftTerm (.bvar entry : Term σ bound free sort) = .bvar entry :=
   by cases entry <;> rfl
 
-@[simp] theorem liftTerm_fvar {bound free : SortContext σ}
+@[simp] theoremₛ liftTerm_fvar {bound free : SortContext σ}
     {sort : σ.SortSymbol} (entry : Variable free sort) :
     liftTerm (.fvar entry : Term σ bound free sort) = .fvar entry :=
   by cases entry <;> rfl
 
-@[simp] theorem liftTerm_app {bound free : SortContext σ}
+@[simp] theoremₛ liftTerm_app {bound free}
     (function : σ.FuncSymbol)
     (arguments : Arguments σ bound free (σ.funcDomain function)) :
     liftTerm (.app function arguments) =
       Term.app (HenkinFunc.base function) (liftArguments arguments) :=
   rfl
 
-@[simp] theorem liftArguments_nil {bound free : SortContext σ} :
+@[simp] theoremₛ liftArguments_nil {bound free} :
     liftArguments (.nil : Arguments σ bound free []) = .nil :=
   rfl
 
-@[simp] theorem liftArguments_cons {bound free : SortContext σ}
-    {sort : σ.SortSymbol} {sorts : List σ.SortSymbol}
+@[simp] theoremₛ liftArguments_cons {bound free}
+    {sort} {sorts}
     (head : Term σ bound free sort)
     (tail : Arguments σ bound free sorts) :
     liftArguments (.cons head tail) =
       .cons (liftTerm head) (liftArguments tail) :=
   rfl
 
-@[simp] theorem liftFormula_falsum {bound free : SortContext σ} :
+@[simp] theoremₛ liftFormula_falsum {bound free} :
     liftFormula (.falsum : Formula σ bound free) =
       (.falsum : Formula (henkinSignature σ) bound free) :=
   by simp [liftFormula]
 
-@[simp] theorem liftFormula_truth {bound free : SortContext σ} :
+@[simp] theoremₛ liftFormula_truth {bound free} :
     liftFormula (.truth : Formula σ bound free) =
       (.truth : Formula (henkinSignature σ) bound free) :=
   by simp [liftFormula]
 
-@[simp] theorem liftFormula_rel {bound free : SortContext σ}
+@[simp] theoremₛ liftFormula_rel {bound free}
     (relation : σ.RelSymbol)
     (arguments : Arguments σ bound free (σ.relDomain relation)) :
     liftFormula (.rel relation arguments) =
@@ -122,50 +122,50 @@ end
         (liftArguments arguments) :=
   rfl
 
-@[simp] theorem liftFormula_equal {bound free : SortContext σ}
-    {sort : σ.SortSymbol} (left right : Term σ bound free sort) :
+@[simp] theoremₛ liftFormula_equal {bound free}
+    {sort} (left right : Term σ bound free sort) :
     liftFormula (.equal left right) =
       Formula.equal (σ := henkinSignature σ)
         (liftTerm left) (liftTerm right) :=
   rfl
 
-@[simp] theorem liftFormula_neg {bound free : SortContext σ}
+@[simp] theoremₛ liftFormula_neg {bound free}
     (body : Formula σ bound free) :
     liftFormula (.neg body) = .neg (liftFormula body) :=
   rfl
 
-@[simp] theorem liftFormula_conj {bound free : SortContext σ}
+@[simp] theoremₛ liftFormula_conj {bound free}
     (left right : Formula σ bound free) :
     liftFormula (.conj left right) =
       .conj (liftFormula left) (liftFormula right) :=
   rfl
 
-@[simp] theorem liftFormula_disj {bound free : SortContext σ}
-    (left right : Formula σ bound free) :
+@[simp] theoremₛ liftFormula_disj {bound free}
+    (left right) :
     liftFormula (.disj left right) =
       .disj (liftFormula left) (liftFormula right) :=
   rfl
 
-@[simp] theorem liftFormula_imp {bound free : SortContext σ}
-    (left right : Formula σ bound free) :
+@[simp] theoremₛ liftFormula_imp {bound free}
+    (left right) :
     liftFormula (.imp left right) =
       .imp (liftFormula left) (liftFormula right) :=
   rfl
 
-@[simp] theorem liftFormula_iff {bound free : SortContext σ}
-    (left right : Formula σ bound free) :
+@[simp] theoremₛ liftFormula_iff {bound free}
+    (left right) :
     liftFormula (.iff left right) =
       .iff (liftFormula left) (liftFormula right) :=
   rfl
 
-@[simp] theorem liftFormula_forallE {bound free : SortContext σ}
+@[simp] theoremₛ liftFormula_forallE {bound free : SortContext σ}
     (sort : σ.SortSymbol) (body : Formula σ (sort :: bound) free) :
     liftFormula (.forallE sort body) =
       .forallE sort (liftFormula body) :=
   rfl
 
-@[simp] theorem liftFormula_existsE {bound free : SortContext σ}
-    (sort : σ.SortSymbol) (body : Formula σ (sort :: bound) free) :
+@[simp] theoremₛ liftFormula_existsE ..
+    (sort body) :
     liftFormula (.existsE sort body) =
       .existsE sort (liftFormula body) :=
   rfl

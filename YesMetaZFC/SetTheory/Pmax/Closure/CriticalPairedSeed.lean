@@ -18,7 +18,7 @@ set_predicate Cl_paired_data0_d / cl_paired_data0_m (Ω γ π D U V W) in M usin
     ∀ i ∈ D, ∃ t ∈ W, ∃ S ∈ W, ∃ R ∈ W, ∃ F ∈ W,
       Cl_slice0_d(i,γ,π,S,R,t,F) ∧ (i ∈ U ↔ t ∈ V)⟫
 
-theorem cl_paired_data0_delta_l {n} (Ω γ π D U V W : Term n) :
+theoremₛ cl_paired_data0_delta_l {n} (Ω γ π D U V W : Term n) :
     (cl_paired_data0_m Ω γ π D U V W).IsDelta0 :=
   .conj (KP.ord0_delta_l _) <| .conj (fn0_delta_l ..) <|
     .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) <|
@@ -28,7 +28,7 @@ theorem cl_paired_data0_delta_l {n} (Ω γ π D U V W : Term n) :
     .forallMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (cl_slice0_delta_l ..) (.iff (.mem ..) (.mem ..)))))))
 
-theorem Cl_paired_data0_d.read_l (K : M.Models KP) {Ω γ π D U V W : M.Domain}
+theoremₛ Cl_paired_data0_d.read_l (K : M.Models KP) {Ω γ π D U V W}
     (h : Cl_paired_data0_d Ω γ π D U V W) :
     M.IsOrdinal γ ∧ M.IsSetBijectionFromTo (kp_pair_l K) π Ω γ ∧ Oc_club_d Ω D ∧
     Cl_canonical_match_d D γ π U V := by
@@ -46,7 +46,7 @@ variable (K : M.Models KP) in
 set_predicate Cl_paired_cert0_d / cl_paired_cert0_m (Ω j A B γ π D U V W) in M using K, K.1 :=
   ⟪rd_entry0_sat_l(A,U,j) ∧ rd_entry0_sat_l(B,V,j) ∧ Cl_paired_data0_d(Ω,γ,π,D,U,V,W)⟫
 
-theorem cl_paired_cert0_delta_l {n} (Ω j A B γ π D U V W : Term n) :
+theoremₛ cl_paired_cert0_delta_l {n} (Ω j A B γ π D U V W : Term n) :
     (cl_paired_cert0_m Ω j A B γ π D U V W).IsDelta0 :=
   .conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (cl_paired_data0_delta_l ..))
 
@@ -60,15 +60,15 @@ private set_predicate Cl_paired_row_d / cl_paired_row_m (i a γ π U V) in M usi
   ⟪∃ s : 4, rt_tuple_sat_l(s,a) ∧ Cl_slice0_d(i,γ,π,s[1] ,s[2] ,s[0] ,s[3] ) ∧ (i ∈ U ↔ s[0] ∈ V)⟫
 
 /-- 每个截面的实际序型、载体及两张关系图都受同一个 Ω 大小界控制。 -/
-private theorem cl_slice_hchi_l {ω Ω χ K i γ π p S R t F : M.Domain}
+private theoremₛ cl_slice_hchi_l {ω Ω χ K i γ π p S R t F}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (Ωχ : M.mem Ω χ)
     (layer : H_d I χ K) (oγ : M.IsOrdinal γ) (inv : M.IsSetBijectionFromTo I p γ Ω)
     (γK : M.mem γ K) (slice : Cl_slice0_d i γ π S R t F) :
     M.mem t K ∧ M.mem S K ∧ M.mem R K ∧ M.mem F K := by
   have sK := ZF.h_subsets_l I Z reg.isLimitOrdinal layer γK S slice.1
-  obtain_dep ⟨r,ri⟩ := ZF.exists_inverseBijection Z I (slice.2.2.2.bijection_l kp)
-  obtain_dep ⟨g,gi⟩ := ZF.exists_inclusionInjection Z I slice.1
-  obtain_dep ⟨f,fi⟩ := ZF.exists_compositionInjection Z I ri.1 gi
+  obtainₛ r, ri := ⟪invₛ(F)⟫ via (slice.2.2.2.bijection_l kp)
+  obtainₛ g, gi := ⟪S ↪ γ⟫ using I via slice.1
+  obtainₛ f, fi := ⟪g ∘ r⟫ via ri.1, gi
   have small := ZF.exists_compositionInjection Z I fi inv.1
   have tK := (layer t).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal
     (cl_slice_ordinal_l kp oγ slice).transitive (fun _ h => h) Ωχ small)
@@ -79,13 +79,12 @@ private theorem cl_slice_hchi_l {ω Ω χ K i γ π p S R t F : M.Domain}
   exact ⟨tK,sK,rK,fK⟩
 
 /-- 只收集俱乐部每一点的一份实际证书，得到可随壳一起坍塌的有界见证。 -/
-theorem cl_paired_cert_hchi_l {ω Ω χ K j A B γ π D U V : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (Ωχ : M.mem Ω χ)
-    (layer : H_d I χ K) (ord : M.IsOrdinal γ) (bij : M.IsSetBijectionFromTo I π Ω γ)
+theoremₛ cl_paired_cert_hchi_l {ω Ω χ K j A B γ π D U V}
+    (hw reg wχ Ωχ layer) (ord : M.IsOrdinal γ) (bij : M.IsSetBijectionFromTo I π Ω γ)
     (club : Oc_club_d Ω D) (aj : Rd_entry_d A U j) (bj : Rd_entry_d B V j)
     (compare : Cl_canonical_match_d D γ π U V) :
     ∃ W, M.mem γ K ∧ M.mem π K ∧ M.mem D K ∧ M.mem W K ∧ Cl_paired_cert0_d Ω j A B γ π D U V W := by
-  obtain_dep ⟨p,inv⟩ := ZF.exists_inverseBijection Z I bij
+  obtainₛ p, inv := ⟪invₛ(π)⟫ via bij
   have γK := (layer γ).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal ord.transitive (fun _ h => h) Ωχ ⟨p,inv.1⟩)
   have ΩK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer Ωχ
   have dK := ZF.h_subsets_l I Z reg.isLimitOrdinal layer ΩK D club.1.1
@@ -119,14 +118,14 @@ theorem cl_paired_cert_hchi_l {ω Ω χ K j A B γ π D U V : M.Domain}
   exact_pack ⟨s 0,slots 0,s 1,slots 1,s 2,slots 2,s 3,slots 3,slice,bit⟩
 
 /-- 配对历史与比较证书共用原 C1 记录中的实际末箭头。 -/
-theorem cl_paired_seed_l {ω Ω z c X R κ J P a m NS A B B₁ χ C Pow : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
+theoremₛ cl_paired_seed_l {ω Ω z c X R κ J P a m NS A B B₁ χ C Pow}
+    (wf : WellFounded M.mem) (hw) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ x, ¬ M.mem x z) (meas : Measurable_d I m) (ns : Ns_ideal_d Ω NS)
     (root : Co_row_d Z ω c X R κ J P) (size : M.CardinalLessOrEqual I X ω)
     (iter : Co_iterable_d Z ω Ω z c κ J) (aX : M.mem a X) (AX : M.mem A X)
     (sa : M.MemberSubset A κ) (BX : M.mem B X) (B₁X : M.mem B₁ X)
     (bp : Id_pos_d κ J B) (b₁p : Id_pos_d κ J B₁) (bdis : ∀ x, M.mem x B → ¬ M.mem x B₁)
-    (reg : M.IsRegularCardinal I χ) (Ωχ : M.mem Ω χ) (layer : H_d I χ C)
+    (reg Ωχ) (layer : H_d I χ C)
     (pow : M.IsPowerSetOf Pow Ω) (powC : M.mem Pow C) :
     ∃ (s : Co_c1_seed_d CM ω Ω z c X κ J a NS C) (p : M.Domain) (v : Fin 6 → M.Domain),
       M.mem p C ∧ Rt_tuple_d v p ∧ Cl_paired_cert0_d Ω (s.v 23) A B (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) := by
@@ -147,8 +146,8 @@ theorem cl_paired_seed_l {ω Ω z c X R κ J P a m NS A B B₁ χ C Pow : M.Doma
   exact_pack ⟨s,p,v,by balance [co_hchi_tuple_l] ,code,ej.symm ▸ cert⟩
 
 /-- 回嵌同时识别派生的末箭头及固定根参数，整份比较逐项反射。 -/
-theorem cl_paired_cert_pull_l {ω C X c R d S f p q Ω κ j k A B : M.Domain} {v : Fin 6 → M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trC : M.TransitiveSet C)
+theoremₛ cl_paired_cert_pull_l {ω C X c R d S f p q Ω κ j k A B : M.Domain} {v : Fin 6 → M.Domain}
+    (hw) (trX : M.TransitiveSet X) (trC : M.TransitiveSet C)
     (src : Smem_d I c X R) (dst : Smem_d I d C S) (map : Smap_d I ω c d X C f)
     (qp : Rd_entry_d q p f) (kΩ : Rd_entry_d κ Ω f) (kj : Rd_entry_d k j f)
     (aa : Rd_entry_d A A f) (bb : Rd_entry_d B B f) (code : Rt_tuple_d v p)

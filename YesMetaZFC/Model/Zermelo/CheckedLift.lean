@@ -84,17 +84,17 @@ noncomputable def cp_checked (s : Project.Sentence) (p : Nat) : Bool :=
 /-- 捕获全部实际通过检查的标准证明码，不增加任何理论公理。 -/
 noncomputable def cp_proofs (s : Project.Sentence) : V.{u} := cp_set (cp_checked s)
 
-theorem cp_proofs_sound (s : Project.Sentence) (p : Nat) (h : V.nat.{u} p ∈ cp_proofs s) :
+theoremₛ cp_proofs_sound (s : Project.Sentence) (p : Nat) (h : V.nat.{u} p ∈ cp_proofs s) :
     Derives cp_theory [] (project_sentence s) :=
   ProofTreeCode.checked_sound cp_decoder ((cp_set_mem (cp_checked s) p).mp h)
 
-theorem cp_proofs_complete (s : Project.Sentence) (h : Derives cp_theory [] (project_sentence s)) :
+theoremₛ cp_proofs_complete (s) (h : Derives cp_theory [] (project_sentence s)) :
     ∃ p, V.nat.{u} p ∈ cp_proofs s := by
   obtain_dep ⟨p, hp⟩ := ProofTreeCode.checked_complete cp_codec h
   exact ⟨p, (cp_set_mem (cp_checked s) p).mpr hp⟩
 
 /-- 高层重新运行同一检查定义，得到旧捕获集的升层像。 -/
-theorem cp_proofs_lift (s : Project.Sentence) :
+theoremₛ cp_proofs_lift (s) :
     V.eq (gl_lift (cp_proofs.{u} s)) (cp_proofs s) := by balance [cp_set_lift]
 
 /-- 原模式的一项实际参数由标准证明检查器给出。 -/
@@ -102,7 +102,7 @@ noncomputable def cp_params {n} (s : Project.Sentence) (ρ : Env.{u} (Project.fo
     Env.{u} (Project.fo_bound_context (n+1)) [] := ρ.pushBound (cp_proofs s)
 
 /-- 高层重新捕获证明集以后，原关系正文的真值仍与低层对应。 -/
-theorem cp_matrix_lift {n} (s : Project.Sentence) (φ : Project.BinarySchema (n+1)) (r : V.{u})
+theoremₛ cp_matrix_lift {n} (s) (φ : Project.BinarySchema (n+1)) (r : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (x y : V.{u}) :
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) (gl_lift r)
       (((cp_params s (gl_env ρ)).pushBound (gl_lift x)).pushBound (gl_lift y)) ↔
@@ -126,8 +126,8 @@ theorem cp_matrix_lift {n} (s : Project.Sentence) (φ : Project.BinarySchema (n+
     | there j => nomatch j
 
 /-- 检查集与收集容器都在高层重新构造，结果仍是旧容器的升层像。 -/
-theorem cp_collect_rebuild {n} (s : Project.Sentence) (φ : Project.BinarySchema (n+1))
-    (r i w : V.{u}) (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) :
+theoremₛ cp_collect_rebuild .. (s φ)
+    (r i w : V.{u}) (ρ) (a : V.{u}) :
     V.eq (gl_lift (sc_collect φ r i w (cp_params s ρ) a))
       (sc_collect φ (gl_lift r) (gl_lift i) (gl_lift w) (cp_params s (gl_env ρ)) (gl_lift a)) := by
   apply V.eq_trans (cp_collect_lift φ r i w (cp_params s ρ) a)

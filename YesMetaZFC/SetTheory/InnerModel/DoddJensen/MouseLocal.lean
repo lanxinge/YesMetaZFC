@@ -19,7 +19,7 @@ variable {D X U α L Q G K V i a Y W c R : M.Domain}
     (h : Dj_history_d k D X U α L Q G K V)
 include h
 
-theorem iterate_l (s : Dj_at_d Q K V i a Y W c R) : Dj_iterate_d k D X U i a Y W := by
+theoremₛ iterate_l (s : Dj_at_d Q K V i a Y W c R) : Dj_iterate_d k D X U i a Y W := by
   have hi := (h.index_domain i).mpr ⟨a, s.1⟩
   obtain_dep ⟨β, ob, step⟩ := KP.ordinal_successor_l k (h.diagram.order.ordinal.mem hi)
   have sub : M.MemberSubset β α := fun x hx => ((step x).mp hx).elim
@@ -28,7 +28,7 @@ theorem iterate_l (s : Dj_at_d Q K V i a Y W c R) : Dj_iterate_d k D X U i a Y W
   exact ⟨β, l, q, g, b, u, c, R, step, (dj_history0_iff_l k).mpr (h.prefix_l ob sub pre),
     (pre.at_iff_l step.predecessor_mem).mpr s⟩
 
-theorem index_bound_l (it : Dj_iterable_d k D X U) (ia : Rd_entry_d i a K) :
+theoremₛ index_bound_l (it : Dj_iterable_d k D X U) (ia : Rd_entry_d i a K) :
     M.MemberSubset i a := by
   let η : Env M 3 := ⟨Fin.cases D (Fin.cases X (fun _ => U)), fun _ => D⟩
   let φ : BinarySchema 3 := ⟨closedₛ dj_index_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
@@ -43,8 +43,8 @@ theorem index_bound_l (it : Dj_iterable_d k D X U) (ia : Rd_entry_d i a K) :
     (fun eq => eq ▸ fun _ h => h) ((n.1.2 i a oi v).transitive i)
 
 /-- 在给定的极限界前同时捕获比较初段和该初段的任意一个参数。 -/
-theorem capture_l {ω β δ B P q : M.Domain} (hw : M.IsOmega ω)
-    (it : Dj_iterable_d k D X U) (ux : M.MemberSubset U X)
+theoremₛ capture_l {ω β δ B P q} (hw : M.IsOmega ω)
+    (it) (ux : M.MemberSubset U X)
     (lim : M.IsLimitOrdinal δ) (bd : M.mem β δ) (bi : M.mem β i)
     (si : Dj_at_d Q K V i a Y W c R) (init : Dj_initial_d B P Y W) (ab : M.mem a B) (qb : M.mem q B) :
     ∃ j b T N A E f p, M.mem j δ ∧ Dj_iterate_d k D X U j b T N ∧ Dj_initial_d A E T N ∧
@@ -88,21 +88,33 @@ theorem capture_l {ω β δ B P q : M.Domain} (hw : M.IsOmega ω)
 
 end Dj_history_d
 
-/-- 较早的鼠模型可由较晚鼠模型的一次短迭代、一个初段和有限序数参数恢复。
-    δ 可为生成界 ρ 之上的任意极限，因而恢复过程可在小的传递结构里执行。 -/
-theorem Dj_mouse_lt_d.local_l {ω s t D X U γ ρ p δ : M.Domain} (hw : M.IsOmega ω)
-    (lt : Dj_mouse_lt_d k ω s t) (sc : Rd_triple_d s D X U) (gen : Dj_gen1_d k ω D X U ρ p)
+/-- 只比较共同迭代终点的 Jensen 高度，不比较生成界和有限参数。 -/
+def Dj_height_le_d (l : M.Models KP) (ω s t : M.Domain) : Prop :=
+  ∃ θ F x y a r p b u q, Dj_mouse_key_d l ω θ F s x ∧ Dj_mouse_key_d l ω θ F t y ∧
+    Rd_triple_d x a r p ∧ Rd_triple_d y b u q ∧ M.MemberSubset a b
+
+theoremₛ Dj_mouse_lt_d.height_l {l : M.Models KP} {ω s t : M.Domain}
+    (lt : Dj_mouse_lt_d l ω s t) : Dj_height_le_d l ω s t := by
+  obtain_dep ⟨θ, F, x, y, _, left, right, cmp⟩ := lt
+  obtain_dep ⟨a, ρ, p, u, _⟩ := left.tuple_l
+  obtain_dep ⟨b, σ, q, v, ob, _⟩ := right.tuple_l
+  exact ⟨θ, F, x, y, a, ρ, p, b, σ, q, left, right, u, v,
+    ((dj_tuple_lt_read_l u v).mp cmp).elim (ob.transitive a) (fun h => h.1 ▸ fun _ h => h)⟩
+
+/-- 同高度时也能用短迭代恢复，参数在字典序中的相对位置无关。 -/
+theoremₛ Dj_height_le_d.local_l {ω s t D X U γ ρ p δ} (hw : M.IsOmega ω)
+    (lt : Dj_height_le_d k ω s t) (sc : Rd_triple_d s D X U) (gen : Dj_gen1_d k ω D X U ρ p)
     (step : M.SuccessorOf ρ γ) (lim : M.IsLimitOrdinal δ) (rd : M.mem ρ δ) :
     ∃ E B W i a Y V C P q, Rd_triple_d t E B W ∧ M.mem i δ ∧
       Dj_iterate_d k E B W i a Y V ∧ Dj_initial_d C P Y V ∧ M.mem a C ∧ M.mem γ a ∧
       M.mem q C ∧ Finite_d I ω q ∧ (∀ x, M.mem x q → M.IsOrdinal x) ∧
       Dj_origin_d k ω a C P ρ q s := by
-  obtain_dep ⟨κ, F, _, _, _, left, right, rel⟩ := lt
+  obtain_dep ⟨κ, F, _, _, _, _, _, _, _, _, left, right, a, b, uv⟩ := lt
   obtain_dep ⟨_, _, _, code, m, _, u, _, _, su, ku⟩ := left
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l sc code
   obtain_dep ⟨E, B, W, tc, n, _, v, _, _, tv, kv⟩ := right
-  have uv : M.MemberSubset u v :=
-    ((dj_tuple_lt_read_l su tv).mp rel).elim (kv.1.transitive u) (fun h => h.1 ▸ fun _ h => h)
+  obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l su a
+  obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tv b
   obtain_dep ⟨ou, _, _, _, α, L, Q, G, K, V, o, f, A, R, c, S, _, suc, hist, zero,
     leg, sk, _, cut, la⟩ := ku
   obtain_dep ⟨ov, _, _, _, β, l, r, g, b, w, _, _, Y, T, d, J, _, _, hist', _, _,

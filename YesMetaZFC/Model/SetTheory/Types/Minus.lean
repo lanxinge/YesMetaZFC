@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.RelativizationCorrect
 import YesMetaZFC.Model.SetTheory.Internal.LargestSet
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 类型向前一秩层限制的纯语法代码
 
@@ -28,7 +28,7 @@ set_predicate Sr_minus_d / sr_minus_m (ω F n r G m u) in M using I :=
   ⟪∃ b T v w t, b ∈ ω ∧ stm_bound(F, b) ∧ stm_state(ω, b, F, n, m, G, T) ∧
     stm_entry(r, v, T) ∧ stm_top(b, G, w) ∧ stm_and(G, t, w, v) ∧ stm_at[3] (G, u, b, t)⟫
 
-theorem sr_minus_build_l (hZF : M.Models ZF) {ω F n r : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sr_minus_build_l (hZF : M.Models ZF) {ω F n r} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : ∃ m G u, Sr_minus_d I ω F n r G m u := by
   obtain_dep ⟨b, m, G, T, hb, bound, state⟩ := sr_compile_l I hZF hω hF
   obtain_dep ⟨v, hv, hrv⟩ := state.map.2.2 r hr
@@ -38,7 +38,7 @@ theorem sr_minus_build_l (hZF : M.Models ZF) {ω F n r : M.Domain} (hω : M.IsOm
   exact_pack ⟨l, H, m₂, b, T, v, w, t, hb, bound, state.extend_l I ((h₁.comp I h₂).comp I h₃),
     hrv, top.extend_l I (h₂.comp I h₃), conj.extend_l I h₃, ex⟩
 
-theorem Sr_minus_d.program_l {ω F n r G m u : M.Domain} (h : Sr_minus_d I ω F n r G m u) :
+theoremₛ Sr_minus_d.program_l {ω F n r G m u} (h : Sr_minus_d I ω F n r G m u) :
     Sfm_d I ω m G ∧ M.mem u m := by
   obtain_dep ⟨_, _, _, _, _, _, _, state, _, _, _, c, hc, _⟩ := h
   exact ⟨state.program, (state.program.2.1.2.2 u).mpr ⟨c, hc⟩⟩
@@ -55,7 +55,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Sr_minus_d.correct_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S E D f : M.Domain}
+theoremₛ Sr_minus_d.correct_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S E D f}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (h : Sr_minus_d I ω F n r G m u)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hY : M.TransitiveSet Y) (top : Sr_top_d Y X)
     (hE : M.IsFunctionSpace I E ω X) (hD : M.IsFunctionSpace I D ω Y) (hf : M.mem f E) :
@@ -89,19 +89,18 @@ theorem Sr_minus_d.correct_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S E D
       ((update.2 b X).mpr (Or.inl ⟨rfl, rfl⟩)) (update.agree_l I (KP.mem_irrefl_d (ZF.modelsKP hZF) b))).mpr truth'
 
 /-- 自动构造两边的赋值空间，把同一语法证书接回统一满足关系。 -/
-theorem Sr_minus_d.satisfies_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S a a' f : M.Domain}
-    (hω : M.IsOmega ω) (h : Sr_minus_d I ω F n r G m u)
+theoremₛ Sr_minus_d.satisfies_l (hZF) {ω F n r G m u c X R d Y S a a' f}
+    (hω h)
     (ha : Sformula_d I ω a n F r) (ha' : Sformula_d I ω a' m G u)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hY : M.TransitiveSet Y) (top : Sr_top_d Y X)
+    (hm hn hY top)
     (hf : M.IsSetFunctionFromTo I f ω X) : Satisfies_d I ω c a f ↔ Satisfies_d I ω d a' f := by
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
   exact (satisfies_decode_l I hZF.1 hm.1 ha hE).trans
     ((h.correct_l I hZF hω ha.2.1 hm hn hY top hE hD ((hE f).mpr hf)).trans
       (satisfies_decode_l I hZF.1 hn.1 ha' hD).symm)
 
-theorem sr_minus_formula_l (hZF : M.Models ZF) {ω a n F r : M.Domain} (hω : M.IsOmega ω)
-    (ha : Sformula_d I ω a n F r) : ∃ a' m G u, Sformula_d I ω a' m G u ∧ Sr_minus_d I ω F n r G m u := by
+theoremₛ sr_minus_formula_l (hZF) {ω a n F r} (hω ha) : ∃ a' m G u, Sformula_d I ω a' m G u ∧ Sr_minus_d I ω F n r G m u := by
   obtain_dep ⟨m, G, u, h⟩ := sr_minus_build_l I hZF hω ha.2.1 ha.2.2
   obtain_dep ⟨a', code⟩ := I.total G u
   have shape := h.program_l I
@@ -123,7 +122,7 @@ set_predicate Tm_code_d / tm_code_m (ω z z') in M using I :=
   ⟪∃ a a' n F r m G u, stm_num(ω, a, z) ∧ stm_num(ω, a', z') ∧
     stm_formula(ω, a, n, F, r) ∧ stm_formula(ω, a', m, G, u) ∧ Sr_minus_d(ω, F, n, r, G, m, u)⟫
 
-theorem Tm_code_d.natural_l (hZF : M.Models ZF) {ω z w : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Tm_code_d.natural_l (hZF : M.Models ZF) {ω z w} (hω : M.IsOmega ω)
     (h : Tm_code_d I ω z w) : M.mem z ω ∧ M.mem w ω := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, hz, hw, _⟩ := h
   exact ⟨sc_num_natural_l I hZF hω hz, sc_num_natural_l I hZF hω hw⟩
@@ -134,16 +133,11 @@ set_predicate Tm_query_d / tm_query_m (ω p q) in M using I :=
 set_predicate Tm_minus_d / tm_minus_m (ω D t u) in M using I :=
   ⟪∀ p, p ∈ u ↔ p ∈ D ∧ ∃ q, Tm_query_d(ω, p, q) ∧ q ∈ t⟫
 
-theorem tm_minus_exists_l (hZF : M.Models ZF) (ω D t : M.Domain) : ∃ u, Tm_minus_d I ω D t u := by
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
-    (tm_query_m (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 2))) }
-  let ρ : Env M 2 := ⟨Fin.cases t (fun _ => ω), fun _ => ω⟩
-  obtain_dep ⟨u, sep⟩ := ZF.separation_exists_d hZF φ ρ D
-  refine ⟨u, fun p => (sep p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, tm_query_sat_l I hZF.1,
-    Formula.satisfies_mem_iff]; rfl
+theoremₛ tm_minus_exists_l (hZF) (ω D t : M.Domain) : ∃ u, Tm_minus_d I ω D t u := by
+  obtainₛ u, sep := ⟪p ∈ D | ∃ y, Tm_query_d(ω, p, y) ∧ y ∈ t⟫ using I
+  exact ⟨u, sep⟩
 
-theorem Tm_minus_d.unique_l (hE : Extensional M) {ω D t u v : M.Domain}
+theoremₛ Tm_minus_d.unique_l (hE : Extensional M) {ω D t u v}
     (h : Tm_minus_d I ω D t u) (k : Tm_minus_d I ω D t v) : u = v :=
   hE.eq_of_same_members u v (fun p => (h p).trans (k p).symm)
 
@@ -166,11 +160,11 @@ set_predicate Tt_slots_check_d / tt_slots_m (ω D) in M satisfies tt_slots_read_
   ⟪∀ p ∈ D, ∀ z ∈ ω, ∀ a ∈ p, ∀ e ∈ a, ∀ w ∈ ω, kpair0_sat_l(p, z, e) → (∃ q ∈ D, kpair0_sat_l(q, w, e))⟫
 
 
-theorem tt_slots_delta_l {d} (ω D : Term d) : (tt_slots_m ω D).IsDelta0 :=
+theoremₛ tt_slots_delta_l {d} (ω D : Term d) : (tt_slots_m ω D).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
     (.imp (kpair0_delta_l ..) (.existsMem _ (kpair0_delta_l ..)))))))
 
-theorem tt_slots_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D : Term d) :
+theoremₛ tt_slots_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω D) :
     Formula.satisfies ρ (tt_slots_m ω D) ↔ Tt_slots_d (ω.eval ρ) (D.eval ρ) := by
   simp (disch := assumption) only [tt_slots_read_l (M := M), Tt_slots_check_d]
   constructor
@@ -183,7 +177,7 @@ theorem tt_slots_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D : Term d) :
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tt_pool_d.slots_l {ω n U D : M.Domain} (h : Tt_pool_d I ω n U D) : Tt_slots_d ω D := by
+theoremₛ Tt_pool_d.slots_l {ω n U D} (h : Tt_pool_d I ω n U D) : Tt_slots_d ω D := by
   obtain_dep ⟨N, E, _, _, prod⟩ := h
   intro p z e w hp _ hw code
   obtain_dep ⟨z', _, e', he, cp⟩ := (prod p).mp hp
@@ -192,7 +186,7 @@ theorem Tt_pool_d.slots_l {ω n U D : M.Domain} (h : Tt_pool_d I ω n U D) : Tt_
   obtain_dep ⟨q, cq⟩ := (I).total w e
   exact ⟨q, (prod q).mpr ⟨w, hw, e, he, cq⟩, cq⟩
 
-theorem Smap_d.type_slots_l {ω X R c Y S d j D D' : M.Domain}
+theoremₛ Smap_d.type_slots_l {ω X R c Y S d j D D'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hωX : M.mem ω X)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hD : Rd_entry_d D D' j) (h : Tt_slots_d ω D) : Tt_slots_d ω D' := by
@@ -216,7 +210,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tm_query_exists_l {ω p z e a : M.Domain} (hω : M.IsOmega ω) (hp : (I).Codes p z e)
+theoremₛ tm_query_exists_l {ω p z e a} (hω : M.IsOmega ω) (hp : (I).Codes p z e)
     (hz : Sc_num_d I ω a z) : ∃ q, Tm_query_d I ω p q := by
   have code := hz
   obtain_dep ⟨n, F, r, _, _, ha, _⟩ := code
@@ -225,7 +219,7 @@ theorem tm_query_exists_l {ω p z e a : M.Domain} (hω : M.IsOmega ω) (hp : (I)
   obtain_dep ⟨q, hq⟩ := (I).total z' e
   exact_pack ⟨q, z, e, z', hp, hq, a, a', n, F, r, m, G, u, hz, hz', ha, ha', lower⟩
 
-theorem Tm_query_d.pool_l {ω p q n U D : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Tm_query_d.pool_l {ω p q n U D} (hω)
     (h : Tm_query_d I ω p q) (pool : Tt_pool_d I ω n U D) (hp : M.mem p D) : M.mem q D := by
   obtain_dep ⟨z, e, z', cp, cq, _, a', _, _, _, _, _, _, _, hz', _⟩ := h
   obtain_dep ⟨N, E, _, _, prod⟩ := pool
@@ -234,8 +228,7 @@ theorem Tm_query_d.pool_l {ω p q n U D : M.Domain} (hω : M.IsOmega ω)
   subst v s
   exact (prod q).mpr ⟨z', sc_num_natural_l I hZF hω hz', e, he, cq⟩
 
-theorem Tm_query_d.slots_l {ω p q D : M.Domain} (hω : M.IsOmega ω)
-    (h : Tm_query_d I ω p q) (slots : Tt_slots_d ω D) : M.mem p D ↔ M.mem q D := by
+theoremₛ Tm_query_d.slots_l {ω p q D} (hω h) (slots : Tt_slots_d ω D) : M.mem p D ↔ M.mem q D := by
   obtain_dep ⟨z, e, w, cp, cq, code⟩ := h
   have zw := code.natural_l I hZF hω
   constructor
@@ -246,10 +239,10 @@ theorem Tm_query_d.slots_l {ω p q D : M.Domain} (hω : M.IsOmega ω)
     obtain_dep ⟨p', hp', cp'⟩ := slots q w e z hq zw.2 zw.1 cq
     exact kpair_unique_l M hZF.1 cp' cp ▸ hp'
 
-theorem Tm_query_d.sat_l {ω c X R d Y S n s δ p q z b e a f : M.Domain}
-    (hω : M.IsOmega ω) (h : Tm_query_d I ω p q)
+theoremₛ Tm_query_d.sat_l {ω c X R d Y S n s δ p q z b e a f}
+    (hω h)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hY : M.TransitiveSet Y) (top : Sr_top_d Y X)
-    (hp : (I).Codes p z e) (hz : M.mem z ω) (hb : M.mem b ω) (he : M.IsDomainOf I b e)
+    (hp) (hz : M.mem z ω) (hb : M.mem b ω) (he : M.IsDomainOf I b e)
     (ha : Tn_assign_d n s δ e a) (hf : Senv_fill_d I ω δ b a f) (ff : Fn0_d ω X f) :
     Tt_query_d I ω c n s δ p ↔ Tt_query_d I ω d n s δ q := by
   obtain_dep ⟨z₀, e₀, z', cp, cq, c₀, c₁, l, F, r, m, G, u, code₀, code₁, form₀, form₁, lower⟩ := h
@@ -261,9 +254,9 @@ theorem Tm_query_d.sat_l {ω c X R d Y S n s δ p q z b e a f : M.Domain}
         (tt_query_decode_l I (ZF.modelsKP hZF) cq (sc_num_natural_l I hZF hω code₁) hb he ha hf).symm)))
 
 /-- 最大元素给出的限制类型自动存在，且由原元组及同一常量域实现。 -/
-theorem Tt_realized_d.minus_l {ω d Y S n s δ U D t X : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Tt_realized_d.minus_l {ω d Y S n s δ U D t X} (hω)
     (h : Tt_realized_d I ω d Y S n s δ U D t) (model : Smem_d I d Y S)
-    (hY : M.TransitiveSet Y) (top : Sr_top_d Y X) (tuple : Fn0_d n X s)
+    (hY top) (tuple : Fn0_d n X s)
     (point : M.mem δ X) (constants : M.MemberSubset U X) : ∃ c R u,
       Smem_d I c X R ∧ Tm_minus_d I ω D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
   obtain_dep ⟨c, R, code⟩ := smdl_membership_l I hZF ⟨δ, point⟩
@@ -283,15 +276,14 @@ theorem Tt_realized_d.minus_l {ω d Y S n s δ U D t X : M.Domain} (hω : M.IsOm
     exact (hq.sat_l hZF hω code model hY top hp hz hb he ha hf ff).mpr ((h.truth q).mp hqt).2
 
 /-- Neeman 3.5 的类型保持结论：V(η+1) 中的类型经限制后，由同一元组在 Vη 中实现。 -/
-theorem tt_minus_rank_l {ω ν μ X Y d S n s δ U D t : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tt_minus_rank_l {ω ν μ X Y d S n s δ U D t} (hω)
     (hV : V_d I ν X) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν)
-    (h : Tt_realized_d I ω d Y S n s δ U D t) (model : Smem_d I d Y S)
-    (tuple : Fn0_d n X s) (point : M.mem δ X) (constants : M.MemberSubset U X) : ∃ c R u,
+    (h model tuple point constants) : ∃ c R u,
       Smem_d I c X R ∧ Tm_minus_d I ω D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
   balance [h.minus_l, v_transitive_l, sr_top_power_l, ZF.v_successor_l]
 
 /-- 缩小常量域与取前驱交换；实际构造限制后的前驱，而非另加投影存在前提。 -/
-theorem tm_minus_project_l {ω D E t t₀ u : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tm_minus_project_l {ω D E t t₀ u} (hω)
     (small : Tt_slots_d ω D) (large : Tt_slots_d ω E) (sub : M.MemberSubset t E)
     (cut : ∀ p, M.mem p t₀ ↔ M.mem p D ∧ M.mem p t) (h : Tm_minus_d I ω E t u) :
     ∃ u₀, Tm_minus_d I ω D t₀ u₀ ∧ ∀ p, M.mem p u₀ ↔ M.mem p D ∧ M.mem p u := by

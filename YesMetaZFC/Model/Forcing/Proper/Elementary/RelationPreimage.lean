@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.FirstPreimage
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 关系原像在内部初等模型中的闭包
 
@@ -16,17 +16,11 @@ set_predicate Rel_pull_d[M] / rel_pull_m (C F D E) in M :=
   ⟪E ⊆ C ∧ (∀ p ∈ C, p ∈ E ↔ (∃ q, entry_sat_l(p, q, F) ∧ q ∈ D))⟫
 
 
-theorem rel_pull_exists_l (hZF : M.Models ZF) (C F D : M.Domain) : ∃ E, Rel_pull_d M C F D E := by
-  let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push D
-  let φ : UnarySchema 2 := {
-    code := closedₛ .existsE (.conj (entry_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
-  obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ C
-  refine ⟨E, fun p hp => ((hE p).mp hp).1, fun p hp => ?_⟩
-  rw [hE p, and_iff_right hp]
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZF.1, Formula.satisfies_mem_iff]
-  rfl
+theoremₛ rel_pull_exists_l (hZF : M.Models ZF) (C F D : M.Domain) : ∃ E, Rel_pull_d M C F D E := by
+  obtainₛ E, hE := ⟪p ∈ C | ∃ y, entry_sat_l(p, y, F) ∧ y ∈ D⟫
+  exact ⟨E, fun p hp => ((hE p).mp hp).1, fun p hp => (hE p).trans (and_iff_right hp)⟩
 
-theorem smem_rel_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
+theoremₛ smem_rel_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
     (hM : Smdl_d I c H T) (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hH : M.TransitiveSet H) (C F D E : (smdl_structure_l I (R := T) hM.2.1).Domain) :
     Rel_pull_d (smdl_structure_l I (R := T) hM.2.1) C F D E ↔ Rel_pull_d M C.val F.val D.val E.val := by
@@ -49,7 +43,7 @@ theorem smem_rel_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     exact ⟨(smem_subset_l I hM hT hH E C).mpr hE, fun p hpc => (smem_member_l I hM hT p E).trans
       ((he p.val ((smem_member_l I hM hT p C).mp hpc)).trans (hp p).symm)⟩
 
-theorem selem_rel_pull_l (hZF : M.Models ZF) {ω χ H c T d N S C F D}
+theoremₛ selem_rel_pull_l (hZF) {ω χ H c T d N S C F D}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hT : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y T ↔

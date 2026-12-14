@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.FinitaryHull
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 带固定种子的最小闭包与交集见证
 
@@ -15,19 +15,19 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Fc_seed_d / fc_seed_m (ω H T K A Y N) in M using I :=
   ⟪A ⊆ N ∧ Y ⊆ N ∧ N ⊆ H ∧ Fc_closed_d(ω, T, K, N) ∧ ∀ B, A ⊆ B → Y ⊆ B → Fc_closed_d(ω, T, K, B) → N ⊆ B⟫
 
-theorem fc_seed_mono_l {ω H T K A Y Z N L} (hN : Fc_seed_d I ω H T K A Y N)
+theoremₛ fc_seed_mono_l {ω H T K A Y Z N L} (hN : Fc_seed_d I ω H T K A Y N)
     (hL : Fc_seed_d I ω H T K A Z L) (hYZ : M.MemberSubset Y Z) : M.MemberSubset N L :=
   hN.2.2.2.2 L hL.1 (fun x hx => hL.2.1 x (hYZ x hx)) hL.2.2.2.1
 
-theorem fc_seed_unique_l (hE : Extensional M) {ω H T K A Y N L}
-    (hN : Fc_seed_d I ω H T K A Y N) (hL : Fc_seed_d I ω H T K A Y L) : N = L :=
+theoremₛ fc_seed_unique_l (hE : Extensional M) {ω H T K A Y N L}
+    (hN) (hL : Fc_seed_d I ω H T K A Y L) : N = L :=
   hE.eq_of_same_members N L (fun x => ⟨fc_seed_mono_l I hN hL (fun _ h => h) x,
     fc_seed_mono_l I hL hN (fun _ h => h) x⟩)
 
-theorem ZF.fc_seed_exists_l (hZF : M.Models ZF) {ω H T D K A Y} (hω : M.IsOmega ω)
+theoremₛ ZF.fc_seed_exists_l (hZF : M.Models ZF) {ω H T D K A Y} (hω : M.IsOmega ω)
     (hK : M.IsSetFunctionFromTo I K D H) (hA : M.MemberSubset A H) (hY : M.MemberSubset Y H) :
     ∃ N, Fc_seed_d I ω H T K A Y N := by
-  obtain ⟨B, hB⟩ := KP.exists_unionOfTwo (modelsKP hZF) A Y
+  obtainₛ B, hB := ⟪A ∪ Y⟫
   obtain_dep ⟨_, _, N, _, _, _, _, _, hn⟩ := fc_hull_chain_l I hZF hω hK
     (fun x hx => ((hB x).mp hx).elim (hA x) (hY x))
   exact_pack ⟨N, (fun x hx => hn.1 x ((hB x).mpr (Or.inl hx))),

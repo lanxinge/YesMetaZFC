@@ -217,7 +217,7 @@ noncomputable def relation_composition_operator_theory : SetTheory :=
 /-! ## 结构自然性 -/
 
 /-- 关系逆图条件与 free 重命名自然交换。 -/
-@[simp] theorem relation_converse_graph_condition_renameMapped
+@[simp] theoremₛ relation_converse_graph_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (relation element : SetTerm bound sourceFree) :
@@ -234,9 +234,9 @@ noncomputable def relation_composition_operator_theory : SetTheory :=
   rfl
 
 /-- 关系复合图条件与 free 重命名自然交换。 -/
-@[simp] theorem relation_composition_graph_condition_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ relation_composition_graph_condition_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (first second element : SetTerm bound sourceFree) :
     (relation_composition_graph_condition first second element).renameMapped
         VariableRenaming.id ρ =
@@ -257,8 +257,8 @@ noncomputable def relation_composition_operator_theory : SetTheory :=
   rfl
 
 /-- 参数化关系逆谓词在规范 fresh 元素处恢复图条件。 -/
-@[simp] theorem relation_converse_predicate_atNewest
-    {free : SetContext} (relation : SetOpenTerm free) :
+@[simp] theoremₛ relation_converse_predicate_atNewest
+    {free} (relation : SetOpenTerm free) :
     (relation_converse_predicate relation).atNewest =
       relation_converse_graph_condition
         (relation.weakenFree SetSort.set)
@@ -268,8 +268,8 @@ noncomputable def relation_composition_operator_theory : SetTheory :=
     relation_converse_graph_condition, FreshVariable.newest]
 
 /-- 关系逆谓词参数扩张后仍命中规范 fresh 快路径。 -/
-@[simp] theorem relation_converse_predicate_weakenFree_atNewest
-    {free : SetContext} (relation : SetOpenTerm free) :
+@[simp] theoremₛ relation_converse_predicate_weakenFree_atNewest
+    {free} (relation) :
     ((relation_converse_predicate relation).weakenFree).atNewest =
       relation_converse_graph_condition
         ((relation.weakenFree SetSort.set).weakenFree SetSort.set)
@@ -297,8 +297,8 @@ noncomputable def relation_composition_operator_theory : SetTheory :=
   rfl
 
 /-- 参数化关系复合谓词在规范 fresh 元素处恢复图条件。 -/
-@[simp] theorem relation_composition_predicate_atNewest
-    {free : SetContext} (first second : SetOpenTerm free) :
+@[simp] theoremₛ relation_composition_predicate_atNewest
+    {free} (first second : SetOpenTerm free) :
     (relation_composition_predicate first second).atNewest =
       relation_composition_graph_condition
         (first.weakenFree SetSort.set)
@@ -309,8 +309,8 @@ noncomputable def relation_composition_operator_theory : SetTheory :=
     relation_composition_graph_condition, FreshVariable.newest]
 
 /-- 关系复合谓词参数扩张后仍命中规范 fresh 快路径。 -/
-@[simp] theorem relation_composition_predicate_weakenFree_atNewest
-    {free : SetContext} (first second : SetOpenTerm free) :
+@[simp] theoremₛ relation_composition_predicate_weakenFree_atNewest
+    {free} (first second) :
     ((relation_composition_predicate first second).weakenFree).atNewest =
       relation_composition_graph_condition
         ((first.weakenFree SetSort.set).weakenFree SetSort.set)

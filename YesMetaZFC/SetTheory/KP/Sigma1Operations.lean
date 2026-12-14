@@ -22,7 +22,7 @@ noncomputable def S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (φ.matrix.delta0.bind_l _) (.conj (ψ.matrix.delta0.bind_l _) (kpair0_delta_l ..)))))) }
 
-theorem S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ : Env M n) (x p : M.Domain) :
+theoremₛ S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ : Env M n) (x p : M.Domain) :
     (φ.pair ψ).schema.denote ρ x p ↔ ∃ a b, φ.schema.denote ρ x a ∧ ψ.schema.denote ρ x b ∧ KPair_d M p a b := by
   rw [S1_binary.sat_l]
   simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.pair, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -48,7 +48,7 @@ noncomputable def S1_binary.comp {n} (φ ψ : S1_binary n) : S1_binary n where
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _
       (.conj (φ.matrix.delta0.bind_l _) (ψ.matrix.delta0.bind_l _)))) }
 
-theorem S1_binary.comp_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ S1_binary.comp_sat_l (hKP) .. (φ ψ ρ) (x y : M.Domain) :
     (φ.comp ψ).schema.denote ρ x y ↔ ∃ z, φ.schema.denote ρ x z ∧ ψ.schema.denote ρ z y := by
   rw [S1_binary.sat_l]
   simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.comp, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, S1_binary.matrix_sat_l]
@@ -60,8 +60,8 @@ theorem S1_binary.comp_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ :
   · rintro ⟨z, hz, hy⟩
     obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x z).mp hz
     obtain_dep ⟨v, hv⟩ := (ψ.sat_l ρ z y).mp hy
-    obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP z w
-    obtain_dep ⟨T, ht⟩ := KP.exists_insert hKP P v
+    obtainₛ P, hp := ⟪{z, w}⟫
+    obtainₛ T, ht := ⟪P ∪ {v}⟫
     exact_pack ⟨T, z, (ht z).mpr (Or.inl ((hp z).mpr (Or.inl rfl))), w,
       (ht w).mpr (Or.inl ((hp w).mpr (Or.inr rfl))), v, (ht v).mpr (Or.inr rfl), hw, hv⟩
 
@@ -75,7 +75,7 @@ noncomputable def S1_binary.image {n} (φ : S1_binary n) : S1_binary n where
     delta0 := deltaₛ .conj (.forallMem _ (.existsMem _ (.existsMem _ (φ.matrix.delta0.bind_l _))))
       (.forallMem _ (.existsMem _ (.existsMem _ (φ.matrix.delta0.bind_l _)))) }
 
-theorem S1_binary.image_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X Y : M.Domain)
+theoremₛ S1_binary.image_sat_l (hKP) .. (φ ρ) (X Y : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     φ.image.schema.denote ρ X Y ↔ ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ φ.schema.denote ρ x y := by
@@ -118,7 +118,7 @@ noncomputable def S1_binary.separate {n} (φ ψ : Delta0BinarySchema n) : S1_bin
       (.conj (.mem _ _) (.existsMem _ (φ.delta0.bind_l _)))
       (.conj (.neg (.mem _ _)) (.existsMem _ (ψ.delta0.bind_l _))))) }
 
-theorem S1_binary.separate_sat_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n) (ρ : Env M n) (X Y : M.Domain)
+theoremₛ S1_binary.separate_sat_l (hKP) .. (φ ψ : Delta0BinarySchema n) (ρ X Y)
     (hc : ∀ x, M.mem x X → ((∃ w, φ.toBinarySchema.denote ρ x w) ↔ ¬ ∃ w, ψ.toBinarySchema.denote ρ x w)) :
     (S1_binary.separate φ ψ).schema.denote ρ X Y ↔
       ∀ x, M.mem x Y ↔ M.mem x X ∧ ∃ w, φ.toBinarySchema.denote ρ x w := by

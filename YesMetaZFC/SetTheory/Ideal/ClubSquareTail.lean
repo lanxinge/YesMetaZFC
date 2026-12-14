@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 在 b+ω 内严格高于 b 的点都是后继。 -/
-theorem oc_omega_tail_successor_l (Z : M.Models ZF) {ω b α x} (hw : M.IsOmega ω)
+theoremₛ oc_omega_tail_successor_l (Z : M.Models ZF) {ω b α x} (hw : M.IsOmega ω)
     (ao : M.IsOrdinal α) (sum : M.IsOrdinalAddition I α b ω) (xα : M.mem x α) (bx : M.mem b x) :
     ∃ a, M.SuccessorOf x a := by
   classical
@@ -24,19 +24,19 @@ theorem oc_omega_tail_successor_l (Z : M.Models ZF) {ω b α x} (hw : M.IsOmega 
   exact ⟨a,sa⟩
 
 /-- 末尾 ω 块不会引入严格高于起点的新累积点。 -/
-theorem oc_omega_tail_acc_l (Z : M.Models ZF) {ω α b C x}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α) (bα : M.mem b α)
-    (sum : M.IsOrdinalAddition I α b ω) (xα : M.mem x α) (acc : Oc_acc_d C x) :
+theoremₛ oc_omega_tail_acc_l (Z) {ω α b C x}
+    (hw) (lim : M.IsLimitOrdinal α) (bα : M.mem b α)
+    (sum xα) (acc : Oc_acc_d C x) :
     x = b ∨ M.mem x b := by
   refine (lim.1.compare_eq_l Z.1 xα bα).elim Or.inl (fun h => Or.inr (h.resolve_right fun bx => ?_))
   obtain ⟨y,ys⟩ := oc_omega_tail_successor_l I Z hw lim.1 sum xα bx
   balance [Oc_acc_d.not_successor_l, ZF.modelsKP, lim.1.mem]
 
 /-- 末尾 ω 块对应非例外情形，并保证原始候选集闭且无界。 -/
-theorem oc_shelah_omega_direct_l (Z : M.Models ZFC)
+theoremₛ oc_shelah_omega_direct_l (Z : M.Models ZFC)
     {ω κ ν α b T G R z i χ H C S D}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (ko : M.IsOrdinal κ) (no : M.IsOrdinal ν)
-    (αν : M.mem α ν) (bα : M.mem b α) (sum : M.IsOrdinalAddition I α b ω)
+    (hw) (wk : M.mem ω κ) (ko : M.IsOrdinal κ) (no : M.IsOrdinal ν)
+    (αν : M.mem α ν) (bα sum)
     (Tt : Oc_small_ordinals_d I κ ν T) (wχ : M.mem ω χ)
     (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F)
     (hc : Oc_shelah_candidate_d I ω χ ν T G i H) (ac : M.PairMember I α C H)
@@ -86,11 +86,9 @@ theorem oc_shelah_omega_direct_l (Z : M.Models ZFC)
       (fun xb => hit bα (Or.inl rfl) (Or.inr xb)))
 
 /-- 起点为零或本身已有小共尾度归纳证书时，末尾 ω 块的累积点由起点以下的证书决定。 -/
-theorem oc_shelah_omega_small_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (no : M.IsOrdinal ν) (αν : M.mem α ν) (bα : M.mem b α)
-    (sum : M.IsOrdinalAddition I α b ω) (Tt : Oc_small_ordinals_d I κ ν T)
-    (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F)
+theoremₛ oc_shelah_omega_small_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
+    (hw wk) (reg : M.IsRegularCardinal I κ)
+    (no αν bα sum Tt gf gd)
     (before : (∀ x, ¬ M.mem x b) ∨ (M.IsLimitOrdinal b ∧ ∃ E, Oc_shelah_ready_d I ω κ ν T G b E)) :
     ∃ E, Oc_shelah_ready_d I ω κ ν T G α E := by
   let h := ZFC.models_zf_l Z

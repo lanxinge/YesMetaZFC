@@ -19,7 +19,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem checked_step_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ checked_step_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
     (hAgreement : PureSourceHorn.UnaryAgreement h𝒩 localCondition)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) (trace : 𝒩.Carrier .set) :
@@ -37,7 +37,7 @@ noncomputable def CheckedRankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules 
       Witness (ObjectCheckedTrace.step rules localCondition) (node 𝒩 tag (List.ofFn values)) →
         CheckedProv 𝒩 rules localCondition (node 𝒩 tag (List.ofFn values))
 
-theorem checkedRankedAt_satisfies (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary) (plan : Plan) (phase : Nat)
+theoremₛ checkedRankedAt_satisfies (rules localCondition) (plan : Plan) (phase : Nat)
     (input : 𝒩.Carrier .set) :
     (ObjectCheckedReflection.atPhase ReducedProofPresentation.presentation.graph rules localCondition plan phase).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔ CheckedRankedAt 𝒩 rules localCondition plan phase input := by
@@ -48,10 +48,7 @@ theorem checkedRankedAt_satisfies (rules : List ObjectHorn.Rule) (localCondition
   simp only [Formula.satisfies, Term.eval, boundEnv_variable, boundEnv_free]
   rfl
 
-theorem checkedRankedAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
-    (hAgreement : PureSourceHorn.UnaryAgreement h𝒩 localCondition)
-    (plan : Plan) (phase : Nat) (input : 𝒩.Carrier .set) :
+theoremₛ checkedRankedAt_agrees (h𝒩 rules localCondition hAgreement plan phase input) :
     (ObjectCheckedReflection.atPhase ReducedProofPresentation.presentation.graph rules localCondition plan phase).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
     (ObjectCheckedReflection.atPhase ReducedProofPresentation.presentation.graph rules localCondition plan phase).satisfies
@@ -78,12 +75,11 @@ theorem checkedRankedAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hp.trans (iff_of_eq (congrArg (CheckedProv (canonical h𝒩) rules localCondition) he)))
 
 /-- 阶段归纳只遍历固定规则标签；每阶段的输入秩覆盖模型整个内部 ω。 -/
-theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ checked_valid_positive (h𝒩 rules localCondition)
     (hPositive : InternalPositiveFormula.Positive 𝒩 localCondition.body)
-    (hAgreement : PureSourceHorn.UnaryAgreement h𝒩 localCondition) (plan : Plan)
+    (hAgreement plan)
     (hValid : Valid plan rules)
-    {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
+    .. (hr)
     (hg : Witness (ObjectCheckedTrace.step rules localCondition) root) : CheckedProv 𝒩 rules localCondition root := by
   have hShapes : Shapes plan rules := fun rule hr =>
     ⟨(hValid rule hr).1, fun premise hp => ((hValid rule hr).2 premise hp).1⟩

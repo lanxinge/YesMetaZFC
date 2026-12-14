@@ -13,7 +13,7 @@ variable {M : Structure.{u}} {Q : M.Domain} (ht : M.TransitiveSet Q)
   (hn : Nonempty {x // M.mem x Q}) (hE : Extensional M)
 include ht hE
 
-theorem rt_nat_into_l (w z c s : (rt_model_l Q hn).Domain)
+theoremₛ rt_nat_into_l (w z c s : (rt_model_l Q hn).Domain)
     (h : Mc_nat_d w.val z.val c.val s.val) : Mc_nat_d w z c s := by
   refine_pack ⟨rt_omega_l ht hn hE w h.omega,fun x => h.empty x.val,
     (rt_fn_l ht hn hE w w c).mpr h.constant,?_,(rt_fn_l ht hn hE w w s).mpr h.successor,?_⟩
@@ -24,7 +24,7 @@ theorem rt_nat_into_l (w z c s : (rt_model_l Q hn).Domain)
     exact (rt_entry_l ht hn hE n y s).trans ((h.successor_entry n.val y.val).trans
       (and_congr_right fun _ => (rt_successor_l ht hn hE y n).symm))
 
-theorem rt_nat_out_l (w z c s : (rt_model_l Q hn).Domain) (hw : M.IsOmega w.val)
+theoremₛ rt_nat_out_l (w z c s) (hw : M.IsOmega w.val)
     (h : Mc_nat_d w z c s) : Mc_nat_d w.val z.val c.val s.val := by
   have fc := (rt_fn_l ht hn hE w w c).mp h.constant
   have fs := (rt_fn_l ht hn hE w w s).mp h.successor

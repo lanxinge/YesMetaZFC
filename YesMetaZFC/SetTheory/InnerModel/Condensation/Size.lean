@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- γ↦Jγ 是从原层索引到该层的实际集合编码单射。 -/
-theorem jh_index_injection_l (hM : M.Models KPi) {a B : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a B) :
+theoremₛ jh_index_injection_l (hM : M.Models KPi) {a B} (ha : M.IsOrdinal a) (h : Jh_value_d a B) :
     ∃ G, M.IsSetInjectionFromTo (kp_pair_l (KPi.models_iff_l.mp hM).1) G a B := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have sat x Y : (rc_value_s jh_op_s).schema.denote (jh_env_l a) x Y ↔ Jh_value_d x Y :=
@@ -26,13 +26,13 @@ theorem jh_index_injection_l (hM : M.Models KPi) {a B : M.Domain} (ha : M.IsOrdi
   · exact (KP.mem_irrefl_d hKP Z (jh_value_mem_l hM hxy ((sat x Z).mp hx) ((sat y Z).mp hy))).elim
   · exact (KP.mem_irrefl_d hKP Z (jh_value_mem_l hM hyx ((sat y Z).mp hy) ((sat x Z).mp hx))).elim
 
-theorem jc_size_l (hM : M.Models KPi) {b B X F : M.Domain} (hb : J_d b B) (hf : Mc_iso_d X B F) :
+theoremₛ jc_size_l (hM) {b B X F} (hb : J_d b B) (hf : Mc_iso_d X B F) :
     M.CardinalLessOrEqual (kp_pair_l (KPi.models_iff_l.mp hM).1) b X := by
   obtain ⟨G, hg⟩ := jh_index_injection_l hM hb.1 hb.2
   balance [hf.pull_injection_l]
 
 /-- 任意大小的 Σ₁ 子结构均凝聚，且返回实际高度单射和传递参数的子集固定。 -/
-theorem jc_bounded_condensation_l (hM : M.Models KPi) {a U X : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ jc_bounded_condensation_l (hM) {a U X} (ha)
     (hU : Jh_value_d a U) (s : S1_sub_d X U) : ∃ b B F, J_d b B ∧ Mc_iso_d X B F ∧
       M.CardinalLessOrEqual (kp_pair_l (KPi.models_iff_l.mp hM).1) b X ∧
       ∀ A, M.TransitiveSet A → M.MemberSubset A X → ∀ x, M.mem x X → M.MemberSubset x A → Rd_entry_d x x F := by

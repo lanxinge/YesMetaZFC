@@ -15,7 +15,7 @@ set_predicate Il_succ_row0_d / il_succ_row0_m (p ω L C X R κ J H a₀ B₀ T�
     Il_succ0_d(ω,L,C,X,R,κ,J,H,a₀,B₀,T₀,j₀,
       selectₛ(w,fun i : Fin 12 => i.castAdd 8), selectₛ(w,(Fin.natAdd 12 : Fin 8 → Fin 20)))⟫
 
-theorem il_succ_row0_delta_l {n} (p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) (w : Fin 20 → Term n) :
+theoremₛ il_succ_row0_delta_l {n} (p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) (w : Fin 20 → Term n) :
     (il_succ_row0_m p ω L C X R κ J H a₀ B₀ T₀ j₀ w).IsDelta0 :=
   .conj (rt_tuple0_delta_l ..) (.conj (.atom _ _ _) (.conj
     (.forallMem _ (.iff (.mem _ _) (rd_entry0_delta_l ..)))
@@ -28,11 +28,11 @@ noncomputable def il_succ_record0_m {n} (S p ω L C X R κ J H a₀ B₀ T₀ j�
     (rt_lift_m 20 H) (rt_lift_m 20 a₀) (rt_lift_m 20 B₀) (rt_lift_m 20 T₀) (rt_lift_m 20 j₀)
     (fun i => .bound ⟨i.val,by omega⟩))
 
-theorem il_succ_record0_delta_l {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) :
+theoremₛ il_succ_record0_delta_l {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) :
     (il_succ_record0_m S p ω L C X R κ J H a₀ B₀ T₀ j₀).IsDelta0 :=
   rt_bexists_delta_l S (il_succ_row0_delta_l ..)
 
-@[simp] theorem il_succ_record0_closed_l {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n)
+@[simp] theoremₛ il_succ_record0_closed_l .. (S p ω L C X R κ J H a₀ B₀ T₀ j₀)
     (hS : S.freeSupport = []) (hp : p.freeSupport = []) (hw : ω.freeSupport = [])
     (hL : L.freeSupport = []) (hC : C.freeSupport = []) (hX : X.freeSupport = [])
     (hR : R.freeSupport = []) (hk : κ.freeSupport = []) (hJ : J.freeSupport = [])
@@ -45,8 +45,8 @@ theorem il_succ_record0_delta_l {n} (S p ω L C X R κ J H a₀ B₀ T₀ j₀ :
 noncomputable def Il_succ_record0_d (kp : M.Models KP) (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : M.Domain) : Prop :=
   ∃ w : Fin 20 → M.Domain, (∀ i, M.mem (w i) S) ∧ Il_succ_row0_d kp p ω L C X R κ J H a₀ B₀ T₀ j₀ w
 
-theorem il_succ_record0_sat_l (kp : M.Models KP) {n} (ρ : Env M n)
-    (S p ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n) :
+theoremₛ il_succ_record0_sat_l (kp : M.Models KP) .. (ρ : Env M n)
+    (S p ω L C X R κ J H a₀ B₀ T₀ j₀) :
     Formula.satisfies ρ (il_succ_record0_m S p ω L C X R κ J H a₀ B₀ T₀ j₀) ↔
       Il_succ_record0_d kp (S.eval ρ) (p.eval ρ) (ω.eval ρ) (L.eval ρ) (C.eval ρ)
         (X.eval ρ) (R.eval ρ) (κ.eval ρ) (J.eval ρ) (H.eval ρ)
@@ -59,7 +59,7 @@ theorem il_succ_record0_sat_l (kp : M.Models KP) {n} (ρ : Env M n)
 
 set_predicate_rule Il_succ_record0_d := il_succ_record0_sat_l
 
-theorem Il_succ_record0_d.target_l {kp : M.Models KP} {S p ω L C X R κ J H a B T j : M.Domain}
+theoremₛ Il_succ_record0_d.target_l {kp : M.Models KP} {S p ω L C X R κ J H a B T j : M.Domain}
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a B T j) : Smdl0_d a B T := by
   obtain_dep ⟨_,_,_,_,_,_,_,_,target,_⟩ := h
   exact target
@@ -69,7 +69,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 规范档案可存为一个实际记录，进入任一包含它的实际传递集合后仍通过原检验。 -/
-theorem il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
+theoremₛ il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (κX : M.mem κ X)
     (kX : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (th : Sc_theory_d I ω X R) (unif : Sc_uniform_d I ω X R κ)
@@ -86,10 +86,10 @@ theorem il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.
   · exact check
 
 /-- 检验接受的单集合档案恢复原滤子和原指定后继。 -/
-theorem Il_succ_record0_d.read_l {S p ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c X R)
+theoremₛ Il_succ_record0_d.read_l {S p ω L C P c X R κ J H a₀ B₀ T₀ j₀}
+    (hw src)
     (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
+    (prod ops codes)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) :
     Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ := by
   obtain_dep ⟨w,_,_,_,_,_,check⟩ := h

@@ -17,7 +17,7 @@ variable (e : N.Domain → M.Domain) (inj : Function.Injective e)
   (full : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)
 include hN hM inj full
 
-theorem fp_ground_extend_l {ω A n m q t : N.Domain} {F F' : M.Domain}
+theoremₛ fp_ground_extend_l {ω A n m q t} {F F'}
     (hw : N.IsOmega ω) (hn : N.mem n ω) (hm : N.mem m ω) (succ : N.SuccessorOf m n)
     (fq : Fp_at_d I ω A n q) (ft : Fp_at_d I ω A m t)
     (ff : M.IsSetFunction J F') (keep : M.IsRestrictionOf J F F' (e n))

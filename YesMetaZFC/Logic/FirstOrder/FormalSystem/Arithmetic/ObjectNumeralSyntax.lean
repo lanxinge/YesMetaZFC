@@ -22,7 +22,7 @@ noncomputable def value : Nat → Nat
   | 0 => zeroCode
   | n + 1 => nodeValue 2 [successorSymbol, value n]
 
-theorem value_encode_m {bound free : SetContext} (number : Nat) :
+theoremₛ value_encode_m {bound free} (number : Nat) :
     value number = treeValue (SyntaxEncode.term (numₘ(number) : SetTerm bound free)) := by
   induction number with
   | zero => rfl
@@ -31,7 +31,7 @@ theorem value_encode_m {bound free : SetContext} (number : Nat) :
       nodeValue 2 [successorSymbol, treeValue (SyntaxEncode.term (numₘ(number) : SetTerm bound free))]
     rw [ih]
 
-theorem value_encode (number : Nat) : value number = treeValue (SyntaxEncode.term (numₘ(number) : Code)) :=
+theoremₛ value_encode (number) : value number = treeValue (SyntaxEncode.term (numₘ(number) : Code)) :=
   value_encode_m number
 
 noncomputable abbrev zeroRule : Rule where
@@ -44,7 +44,7 @@ noncomputable abbrev successorRule : Rule where
 noncomputable def rules : List Rule := [zeroRule, successorRule]
 noncomputable def rank (row : Nat) : Nat := field row 0
 
-theorem descending : Descending rules rank := by
+theoremₛ descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl
@@ -52,7 +52,7 @@ theorem descending : Descending rules rank := by
   · obtain rfl := List.mem_singleton.mp hPremise
     simp [rank, Expr.eval]
 
-private theorem accept (number : Nat) : Acceptance rules (nodeValue 0 [number, value number]) := by
+private theoremₛ accept (number) : Acceptance rules (nodeValue 0 [number, value number]) := by
   induction number with
   | zero =>
     exact Acceptance.of_rule zeroRule (by table_mem) Fin.elim0 (fun i => Fin.elim0 i)
@@ -64,7 +64,7 @@ private theorem accept (number : Nat) : Acceptance rules (nodeValue 0 [number, v
       (by intro g hg; cases hg) (by intro p hp; obtain rfl := List.mem_singleton.mp hp; exact ih)
 
 private noncomputable def Meaning (row : Nat) : Prop := value (field row 0) = field row 1
-private theorem sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+private theoremₛ sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hPremises : ∀ p, p ∈ rule.premises → Meaning (p.eval values)) : Meaning (rule.head.eval values) := by
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl
@@ -73,7 +73,7 @@ private theorem sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.
       (hPremises _ List.mem_cons_self)
 
 noncomputable def checked (number output : Nat) : Bool := check rules rank (nodeValue 0 [number, output])
-theorem checked_iff (number output : Nat) : checked number output = true ↔ value number = output := by
+theoremₛ checked_iff (number output : Nat) : checked number output = true ↔ value number = output := by
   constructor
   · intro h
     have h := check_sound rules rank descending Meaning (fun r hr values _ _ hp => sound r hr values hp) _ h
@@ -84,21 +84,21 @@ theorem checked_iff (number output : Nat) : checked number output = true ↔ val
 
 noncomputable def condition {bound free : SetContext} (number output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [number, output])
-@[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (number output : SetTerm sb sf)
+@[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (number output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition number output).substituteMapped bs fs = condition (number.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [condition]
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (number : Nat) :
+    (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (number) :
     Derives T [] (condition (numₘ(number)) (numₘ(value number) : Code)) := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := accept number
   exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, value number]))
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
 
-theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (number output : Nat) (h : value number ≠ output) :
+theoremₛ negative {T} (C) (A : ArithmeticSupport T)
+    (number output) (h : value number ≠ output) :
     Derives T [] (¬ₘ condition (numₘ(number)) (numₘ(output) : Code)) := by
   have hCheck : checked number output = false := Bool.eq_false_iff.mpr (fun hTrue => h ((checked_iff _ _).mp hTrue))
   exact ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, output]))

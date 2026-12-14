@@ -23,7 +23,7 @@ noncomputable def binaryUnionMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left rig
 
 noncomputable def binaryUnionSchema : Project.UnarySchema 2 where
   code := closedₛ .disj (.mem (.bound 0) (.bound 1)) (.mem (.bound 0) (.bound 2))
-theorem binaryUnionSchema_correct (_hℳ : Theory.Models ℳ theory)
+theoremₛ binaryUnionSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
     binaryUnionSchema.denote env element ↔
       binaryUnionMember ℳ (env.bound 0) (env.bound 1) element := by
@@ -35,7 +35,7 @@ theorem binaryUnionSchema_correct (_hℳ : Theory.Models ℳ theory)
 
 noncomputable def binaryUnionGraph : Formula ℒ [] (Project.fo_bound_context 3) := setGraph binaryUnionSchema
 
-theorem binaryUnion_correct (hℳ : Theory.Models ℳ theory) (output left right : Carrier ℳ) :
+theoremₛ binaryUnion_correct (hℳ : Theory.Models ℳ theory) (output left right : Carrier ℳ) :
     binaryUnionGraph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       ∀ element, membership ℳ element output ↔ binaryUnionMember ℳ left right element := by
   apply Iff.trans (setGraph_correct hℳ binaryUnionSchema (.cons left (.cons right .nil)) output left)
@@ -50,8 +50,8 @@ noncomputable def symmetricDifferenceMember (ℳ : Structure.{0, 0, 0, x} ℒ) (
 noncomputable def symmetricDifferenceSchema : Project.UnarySchema 2 where
   code := closedₛ .disj (.conj (.mem (.bound 0) (.bound 1)) (.neg (.mem (.bound 0) (.bound 2))))
     (.conj (.mem (.bound 0) (.bound 2)) (.neg (.mem (.bound 0) (.bound 1))))
-theorem symmetricDifferenceSchema_correct (_hℳ : Theory.Models ℳ theory)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
+theoremₛ symmetricDifferenceSchema_correct (_hℳ : Theory.Models ℳ theory)
+    (env element) :
     symmetricDifferenceSchema.denote env element ↔
       symmetricDifferenceMember ℳ (env.bound 0) (env.bound 1) element := by
   apply (Project.UnarySchema.denote_iff symmetricDifferenceSchema env element).trans
@@ -64,7 +64,7 @@ theorem symmetricDifferenceSchema_correct (_hℳ : Theory.Models ℳ theory)
 
 noncomputable def symmetricDifferenceGraph : Formula ℒ [] (Project.fo_bound_context 3) := setGraph symmetricDifferenceSchema
 
-theorem symmetricDifference_correct (hℳ : Theory.Models ℳ theory) (output left right : Carrier ℳ) :
+theoremₛ symmetricDifference_correct (hℳ output left right) :
     symmetricDifferenceGraph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       ∀ element, membership ℳ element output ↔ symmetricDifferenceMember ℳ left right element := by
   apply Iff.trans (setGraph_correct hℳ symmetricDifferenceSchema (.cons left (.cons right .nil)) output left)
@@ -79,8 +79,8 @@ noncomputable def relationConverseSchema : Project.UnarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj
     (PureKuratowskiProject.convention.code (.bound 2) (.bound 1) (.bound 0))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 3))
-theorem relationConverseSchema_correct (hℳ : Theory.Models ℳ theory)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
+theoremₛ relationConverseSchema_correct (hℳ)
+    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element) :
     relationConverseSchema.denote env element ↔
       relationConverseMember ℳ (env.bound 0) element := by
   apply (Project.UnarySchema.denote_iff relationConverseSchema env element).trans
@@ -97,7 +97,7 @@ theorem relationConverseSchema_correct (hℳ : Theory.Models ℳ theory)
 
 noncomputable def relationConverseGraph : Formula ℒ [] (Project.fo_bound_context 2) := setGraph relationConverseSchema
 
-theorem relationConverse_correct (hℳ : Theory.Models ℳ theory) (output relation : Carrier ℳ) :
+theoremₛ relationConverse_correct (hℳ) (output relation : Carrier ℳ) :
     relationConverseGraph.satisfies (templateEnv (.cons output (.cons relation .nil))) ↔
       ∀ element, membership ℳ element output ↔ relationConverseMember ℳ relation element := by
   apply Iff.trans (setGraph_correct hℳ relationConverseSchema (.cons relation .nil) output relation)
@@ -114,8 +114,7 @@ noncomputable def relationCompositionSchema : Project.UnarySchema 2 where
     (PureKuratowskiProject.convention.code (.bound 3) (.bound 2) (.bound 1)) <| .conj
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 2) (.bound 0) (.bound 4))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 5))
-theorem relationCompositionSchema_correct (hℳ : Theory.Models ℳ theory)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
+theoremₛ relationCompositionSchema_correct (hℳ env element) :
     relationCompositionSchema.denote env element ↔
       relationCompositionMember ℳ (env.bound 0) (env.bound 1) element := by
   apply (Project.UnarySchema.denote_iff relationCompositionSchema env element).trans
@@ -137,13 +136,13 @@ noncomputable def relationCompositionGraph : Formula ℒ [] (Project.fo_bound_co
   applyTemplate (setGraph relationCompositionSchema)
     (.cons (.fvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) .nil)))
 
-theorem relationComposition_order (output second first : Carrier ℳ) :
+theoremₛ relationComposition_order (output second first : Carrier ℳ) :
     relationCompositionGraph.satisfies (templateEnv (.cons output (.cons second (.cons first .nil)))) ↔
       (setGraph relationCompositionSchema).satisfies (templateEnv (.cons output (.cons first (.cons second .nil)))) := by
   rw [relationCompositionGraph, applyTemplate_satisfies]
   rfl
 
-theorem relationComposition_correct (hℳ : Theory.Models ℳ theory) (output first second : Carrier ℳ) :
+theoremₛ relationComposition_correct (hℳ output first second) :
     relationCompositionGraph.satisfies (templateEnv (.cons output (.cons second (.cons first .nil)))) ↔
       ∀ element, membership ℳ element output ↔ relationCompositionMember ℳ first second element := by
   rw [relationComposition_order]
@@ -160,8 +159,7 @@ noncomputable def membershipRelationSchema : Project.UnarySchema 1 where
   code := closedₛ .existsE <| .existsE <| .conj (.mem (.bound 1) (.bound 3)) <|
     .conj (.mem (.bound 0) (.bound 3)) <| .conj
     (PureKuratowskiProject.convention.code (.bound 2) (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))
-theorem membershipRelationSchema_correct (hℳ : Theory.Models ℳ theory)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
+theoremₛ membershipRelationSchema_correct (hℳ env element) :
     membershipRelationSchema.denote env element ↔
       membershipRelationMember ℳ (env.bound 0) element := by
   apply (Project.UnarySchema.denote_iff membershipRelationSchema env element).trans
@@ -178,7 +176,7 @@ theorem membershipRelationSchema_correct (hℳ : Theory.Models ℳ theory)
 
 noncomputable def membershipRelationGraph : Formula ℒ [] (Project.fo_bound_context 2) := setGraph membershipRelationSchema
 
-theorem membershipRelation_correct (hℳ : Theory.Models ℳ theory) (output source : Carrier ℳ) :
+theoremₛ membershipRelation_correct (hℳ) (output source : Carrier ℳ) :
     membershipRelationGraph.satisfies (templateEnv (.cons output (.cons source .nil))) ↔
       ∀ element, membership ℳ element output ↔ membershipRelationMember ℳ source element := by
   apply Iff.trans (setGraph_correct hℳ membershipRelationSchema (.cons source .nil) output source)
@@ -192,8 +190,7 @@ noncomputable def imageMember (ℳ : Structure.{0, 0, 0, x} ℒ) (function sourc
 noncomputable def imageSchema : Project.UnarySchema 2 where
   code := closedₛ .existsE <| .conj (.mem (.bound 0) (.bound 3))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 2))
-theorem imageSchema_correct (hℳ : Theory.Models ℳ theory)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
+theoremₛ imageSchema_correct (hℳ env element) :
     imageSchema.denote env element ↔
       imageMember ℳ (env.bound 0) (env.bound 1) element := by
   apply (Project.UnarySchema.denote_iff imageSchema env element).trans
@@ -210,7 +207,7 @@ theorem imageSchema_correct (hℳ : Theory.Models ℳ theory)
 
 noncomputable def imageGraph : Formula ℒ [] (Project.fo_bound_context 3) := setGraph imageSchema
 
-theorem image_correct (hℳ : Theory.Models ℳ theory) (output function source : Carrier ℳ) :
+theoremₛ image_correct (hℳ) (output function source : Carrier ℳ) :
     imageGraph.satisfies (templateEnv (.cons output (.cons function (.cons source .nil)))) ↔
       ∀ element, membership ℳ element output ↔ imageMember ℳ function source element := by
   apply Iff.trans (setGraph_correct hℳ imageSchema (.cons function (.cons source .nil)) output function)
@@ -225,8 +222,8 @@ noncomputable def inductiveCoreMember (ℳ : Structure.{0, 0, 0, x} ℒ) (source
 noncomputable def inductiveCoreSchema : Project.UnarySchema 1 where
   code := closedₛ .conj (.mem (.bound 0) (.bound 1)) <| .forallE <|
     .imp (Project.Formula.isInductive (.bound 0)) (.mem (.bound 1) (.bound 0))
-theorem inductiveCoreSchema_correct (_hℳ : Theory.Models ℳ theory)
-    (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
+theoremₛ inductiveCoreSchema_correct (_hℳ : Theory.Models ℳ theory)
+    (env element) :
     inductiveCoreSchema.denote env element ↔
       inductiveCoreMember ℳ (env.bound 0) element := by
   apply (Project.UnarySchema.denote_iff inductiveCoreSchema env element).trans
@@ -242,7 +239,7 @@ theorem inductiveCoreSchema_correct (_hℳ : Theory.Models ℳ theory)
 
 noncomputable def inductiveCoreGraph : Formula ℒ [] (Project.fo_bound_context 2) := setGraph inductiveCoreSchema
 
-theorem inductiveCore_correct (hℳ : Theory.Models ℳ theory) (output source : Carrier ℳ) :
+theoremₛ inductiveCore_correct (hℳ output source) :
     inductiveCoreGraph.satisfies (templateEnv (.cons output (.cons source .nil))) ↔
       ∀ element, membership ℳ element output ↔ inductiveCoreMember ℳ source element := by
   apply Iff.trans (setGraph_correct hℳ inductiveCoreSchema (.cons source .nil) output source)
@@ -271,8 +268,8 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (pri
   | .inductiveCore => inductiveCoreGraph
 
 /-- 七个函数在裸 ZFC 模型中对任意参数都有唯一输出。 -/
-theorem functional (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : Primitive symbol)
+theoremₛ functional (hℳ)
+    {symbol} (primitive : Primitive symbol)
     (args : Values ℳ.Carrier (PureFunctionDefinitions.parameterSorts symbol)) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by

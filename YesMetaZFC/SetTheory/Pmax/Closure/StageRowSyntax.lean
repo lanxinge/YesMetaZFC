@@ -39,7 +39,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 直接从原下降链的相邻加强取得每个实际条件码的根。 -/
-theorem cl_chain_condition_roots_l {ω Ω z E : M.Domain}
+theoremₛ cl_chain_condition_roots_l {ω Ω z E}
     (hw : M.IsOmega ω) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
@@ -50,7 +50,7 @@ theorem cl_chain_condition_roots_l {ω Ω z E : M.Domain}
   obtain_dep ⟨P,_,_⟩ := step s ip jq
   exact ⟨P⟩
 
-theorem Cl_row_core_d.native_table_l {ω Ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_row_core_d.native_table_l {ω Ω z δ a E F N J X}
     (h : Cl_row_core_d CM ω Ω z δ a E F N J X) : Cl_stage_rows_native_d K ω z δ a E F N J X := by
   refine_pack ⟨h.archives.1,h.archives.2,h.models.1,h.models.2,h.ideals.1,h.ideals.2,?_,?_,h.union⟩
   · intro i r ir
@@ -63,14 +63,14 @@ theorem Cl_row_core_d.native_table_l {ω Ω z δ a E F N J X : M.Domain}
     obtain_dep ⟨yW,trace,⟨f,fW,inj⟩,p,r,v,ip,⟨T,tW,g,gW,c⟩,rW,tag,check,vy,vL⟩ := h.link ij iy il jw ju
     exact_pack ⟨yW,trace,⟨f,fW,(co_inj0_iff_l K).mpr inj⟩,p,r,rW,T,tW,g,gW,v,ip,c,tag,check,vy,vL⟩
 
-theorem Cl_limit_row_table_d.native_table_l {ω Ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_limit_row_table_d.native_table_l {ω Ω z δ a E F N J X}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) : Cl_countable_rows_native_d K ω z δ a E F N J X := by
   obtain_dep ⟨f,hf⟩ := h.count
   exact ⟨h.toCl_row_core_d.native_table_l CM,f,(co_inj0_iff_l K).mpr hf⟩
 
 /-- 内部检查通过后，以原条件的根腿恢复真正的行理论、原生高度和晚行截面。 -/
-theorem cl_stage_rows_iff_l {ω Ω z δ a E F N J X : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ cl_stage_rows_iff_l {ω Ω z δ a E F N J X}
+    (wf : WellFounded M.mem) (hw)
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p)) :
     Cl_stage_rows_native_d K ω z δ a E F N J X ↔ Cl_row_core_d CM ω Ω z δ a E F N J X := by
   constructor
@@ -102,17 +102,16 @@ theorem cl_stage_rows_iff_l {ω Ω z δ a E F N J X : M.Domain}
       exact (union y).mpr ⟨i,iw,Y,iy,tr x xY y yx⟩
   · exact fun h => h.native_table_l CM
 
-theorem cl_countable_rows_iff_l {ω Ω z δ a E F N J X : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p)) :
+theoremₛ cl_countable_rows_iff_l {ω Ω z δ a E F N J X}
+    (wf hw roots) :
     Cl_countable_rows_native_d K ω z δ a E F N J X ↔ Cl_limit_row_table_d CM ω Ω z δ a E F N J X := by
   exact ⟨fun ⟨a,f,hf⟩ => ⟨(cl_stage_rows_iff_l CM wf hw roots).mp a,⟨f,(co_inj0_iff_l K).mp hf⟩⟩,
     fun h => h.native_table_l CM⟩
 
 /-- 同一原链及同一末坐标决定实际模型列、理想列及载体并。 -/
-theorem Cl_row_core_d.columns_unique_l {ω Ω z δ a E F N J X F' N' J' X' : M.Domain}
+theoremₛ Cl_row_core_d.columns_unique_l {ω Ω z δ a E F N J X F' N' J' X'}
     (h : Cl_row_core_d CM ω Ω z δ a E F N J X) (k : Cl_row_core_d CM ω Ω z δ a E F' N' J' X')
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (ef : M.IsSetFunction I E) :
+    (wf hw) (zero : ∀ x, ¬ M.mem x z) (ef : M.IsSetFunction I E) :
     N = N' ∧ J = J' ∧ X = X' := by
   have match_at {i Y V L U : M.Domain} (iy : Rd_entry_d i Y N) (iv : Rd_entry_d i V N')
       (il : Rd_entry_d i L J) (iu : Rd_entry_d i U J') : Y = V ∧ L = U := by

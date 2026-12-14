@@ -14,9 +14,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_tree_truth_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
-    {c X R θ u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq x : M.Domain}
+theoremₛ qs_tree_truth_l {φ} (hc : φ.FreeClosed) {sign}
+    {c X R θ u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq x}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω A₀ P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)

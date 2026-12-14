@@ -27,7 +27,7 @@ noncomputable def pushFree {σ : Signature.{u, v, w}}
   boundVal := env.boundVal
   freeVal := Assignment.push value env.freeVal
 
-@[simp] theorem pushFree_bound {σ : Signature.{u, v, w}}
+@[simp] theoremₛ pushFree_bound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier introduced)
@@ -35,18 +35,18 @@ noncomputable def pushFree {σ : Signature.{u, v, w}}
     (env.pushFree value).boundVal entry = env.boundVal entry :=
   rfl
 
-@[simp] theorem pushFree_here {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier sort) :
+@[simp] theoremₛ pushFree_here ..
+    {M}
+    {bound free} {sort}
+    (env) (value : M.Carrier sort) :
     (env.pushFree value).freeVal
       (.here : Variable (sort :: free) sort) = value :=
   rfl
 
-@[simp] theorem pushFree_there {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
+@[simp] theoremₛ pushFree_there ..
+    {M}
+    {bound free} {introduced sort}
+    (env value)
     (entry : Variable free sort) :
     (env.pushFree value).freeVal (.there entry) = env.freeVal entry :=
   rfl
@@ -80,7 +80,7 @@ end Env
 mutual
 
 /-- 项替换后的解释等于在拉回环境中解释原项。 -/
-theorem Term.eval_substitute {σ : Signature.{u, v, w}}
+theoremₛ Term.eval_substitute {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (env : Env M targetBound targetFree)
@@ -104,12 +104,10 @@ theorem Term.eval_substitute {σ : Signature.{u, v, w}}
               (.map boundSubstitution freeSubstitution) arguments)
 
 /-- 参数列替换后的解释等于在拉回环境中解释原参数列。 -/
-theorem Arguments.eval_substitute {σ : Signature.{u, v, w}}
+theoremₛ Arguments.eval_substitute {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (substitution :
-      Substitution σ sourceBound sourceFree targetBound targetFree)
+    (env substitution)
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ sourceBound sourceFree sorts) :
     (arguments.substitute substitution).eval env =
@@ -136,12 +134,12 @@ theorem Arguments.eval_substitute {σ : Signature.{u, v, w}}
 end
 
 /-- 项重命名后的解释等于在拉回环境中解释原项。 -/
-theorem Term.eval_rename {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
+theoremₛ Term.eval_rename ..
+    {M}
+    {sourceBound sourceFree targetBound targetFree}
+    (env)
     (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sort : σ.SortSymbol} (term : Term σ sourceBound sourceFree sort) :
+    {sort} (term) :
     (term.rename ρ).eval env =
       term.eval (env.pullbackRenaming ρ) := by
   cases ρ with
@@ -152,13 +150,12 @@ theorem Term.eval_rename {σ : Signature.{u, v, w}}
     exact Term.eval_substitute env (.map (fun x => .bvar (b x)) (fun x => .fvar (f x))) term
 
 /-- 参数列重命名后的解释等于在拉回环境中解释原参数列。 -/
-theorem Arguments.eval_rename {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ sourceBound sourceFree sorts) :
+theoremₛ Arguments.eval_rename ..
+    {M}
+    {sourceBound sourceFree targetBound targetFree}
+    (env ρ)
+    {sorts}
+    (arguments) :
     (arguments.rename ρ).eval env =
       arguments.eval (env.pullbackRenaming ρ) := by
   cases ρ with
@@ -169,7 +166,7 @@ theorem Arguments.eval_rename {σ : Signature.{u, v, w}}
     exact Arguments.eval_substitute env (.map (fun x => .bvar (b x)) (fun x => .fvar (f x))) arguments
 
 /-- 项穿过新 binder 后，在压入环境中的解释保持不变。 -/
-theorem Term.eval_weakenBound {σ : Signature.{u, v, w}}
+theoremₛ Term.eval_weakenBound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
     (env : Env M bound free) (value : M.Carrier introduced)
@@ -178,43 +175,40 @@ theorem Term.eval_weakenBound {σ : Signature.{u, v, w}}
       term.eval env := by balance [Term.eval_rename]
 
 /-- 异质参数列穿过新 binder 后的解释保持不变。 -/
-theorem Arguments.eval_weakenBound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    {sorts : List σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
+theoremₛ Arguments.eval_weakenBound {σ}
+    {M}
+    {bound free} {introduced}
+    {sorts}
+    (env value)
     (arguments : Arguments σ bound free sorts) :
     (arguments.weakenBound introduced).eval (env.pushBound value) =
       arguments.eval env := by balance [Arguments.eval_rename]
 
 /-- 项穿过新 free 变量后，在压入环境中的解释保持不变。 -/
-theorem Term.eval_weakenFree {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
-    (term : Term σ bound free sort) :
+theoremₛ Term.eval_weakenFree {σ}
+    {M}
+    {bound free} {introduced sort}
+    (env value term) :
     (term.weakenFree introduced).eval (env.pushFree value) =
       term.eval env := by balance [Term.eval_rename]
 
 /-- 异质参数列穿过新 free 变量后的解释保持不变。 -/
-theorem Arguments.eval_weakenFree {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    {sorts : List σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
-    (arguments : Arguments σ bound free sorts) :
+theoremₛ Arguments.eval_weakenFree {σ}
+    {M}
+    {bound free} {introduced}
+    {sorts}
+    (env value arguments) :
     (arguments.weakenFree introduced).eval (env.pushFree value) =
       arguments.eval env := by balance [Arguments.eval_rename]
 
 namespace Env
 
 /-- 重命名环境拉回与 binder 提升交换。 -/
-theorem pullbackRenaming_liftBound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    (introduced : σ.SortSymbol) (value : M.Carrier introduced) :
+theoremₛ pullbackRenaming_liftBound {σ}
+    {M}
+    {sourceBound sourceFree targetBound targetFree}
+    (env ρ)
+    (introduced : σ.SortSymbol) (value) :
     (env.pushBound value).pullbackRenaming
         (ρ.liftBound introduced) =
       (env.pullbackRenaming ρ).pushBound value := by
@@ -229,7 +223,7 @@ theorem pullbackRenaming_liftBound {σ : Signature.{u, v, w}}
       · rfl
 
 /-- 空 bound/free 上下文中的环境唯一。 -/
-theorem empty_unique {σ : Signature.{u, v, w}}
+theoremₛ empty_unique {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} (env : Env M [] []) :
     env = Env.empty := by
   rw [Env.mk.injEq]
@@ -240,7 +234,7 @@ theorem empty_unique {σ : Signature.{u, v, w}}
     exact nomatch entry
 
 /-- 闭句重命名到任意 free 上下文时，拉回环境仍是唯一空环境。 -/
-@[simp] theorem pullbackRenaming_emptyFree {σ : Signature.{u, v, w}}
+@[simp] theoremₛ pullbackRenaming_emptyFree {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (env : Env M [] free) :
     env.pullbackRenaming
@@ -248,13 +242,11 @@ theorem empty_unique {σ : Signature.{u, v, w}}
   empty_unique _
 
 /-- 环境拉回与 binder 提升交换。 -/
-theorem pullback_liftBound {σ : Signature.{u, v, w}}
+theoremₛ pullback_liftBound {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (env : Env M targetBound targetFree)
-    (substitution :
-      Substitution σ sourceBound sourceFree targetBound targetFree)
-    (introduced : σ.SortSymbol) (value : M.Carrier introduced) :
+    (substitution introduced value) :
     (env.pushBound value).pullback
         (substitution.liftBound introduced) =
       (env.pullback substitution).pushBound value := by
@@ -276,7 +268,7 @@ theorem pullback_liftBound {σ : Signature.{u, v, w}}
           (freeSubstitution entry)
 
 /-- 顶部 free 实例化的拉回环境就是压入见证值。 -/
-@[simp] theorem pullback_instantiateTop
+@[simp] theoremₛ pullback_instantiateTop
     {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
@@ -294,11 +286,11 @@ theorem pullback_liftBound {σ : Signature.{u, v, w}}
   · rfl
 
 /-- 顶部 free 实例化的拉回环境就是压入见证值。 -/
-@[simp] theorem pullback_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (replacement : Term σ bound free sort) :
+@[simp] theoremₛ pullback_instantiateFreeTop
+    {σ}
+    {M}
+    {bound free} {sort}
+    (env replacement) :
     env.pullback (Substitution.instantiateFreeTop replacement) =
       env.pushFree (replacement.eval env) := by
   rw [Env.mk.injEq]
@@ -312,11 +304,11 @@ theorem pullback_liftBound {σ : Signature.{u, v, w}}
         rfl
 
 /-- fresh 变量抽象为 binder 后的拉回环境恢复原 fresh 环境。 -/
-@[simp] theorem pullback_abstractFreeTop
-    {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier sort) :
+@[simp] theoremₛ pullback_abstractFreeTop
+    {σ}
+    {M}
+    {bound free} {sort}
+    (env) (value : M.Carrier sort) :
     (env.pushBound value).pullback
         (Substitution.abstractFreeTop :
           Substitution σ bound (sort :: free)
@@ -338,12 +330,10 @@ end Env
 namespace Formula
 
 /-- 公式替换后的满足关系等价于在拉回环境中满足原公式。 -/
-theorem satisfies_substitute {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (substitution :
-      Substitution σ sourceBound sourceFree targetBound targetFree)
+theoremₛ satisfies_substitute {σ}
+    {M}
+    {sourceBound sourceFree targetBound targetFree}
+    (env substitution)
     (formula : Formula σ sourceBound sourceFree) :
     satisfies env (formula.substitute substitution) ↔
       satisfies (env.pullback substitution) formula := by
@@ -369,12 +359,10 @@ theorem satisfies_substitute {σ : Signature.{u, v, w}}
       balance [ih]
 
 /-- 公式重命名后的满足关系等价于在拉回环境中满足原公式。 -/
-theorem satisfies_rename {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (env : Env M targetBound targetFree)
-    (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
-    (formula : Formula σ sourceBound sourceFree) :
+theoremₛ satisfies_rename {σ}
+    {M}
+    {sourceBound sourceFree targetBound targetFree}
+    (env ρ formula) :
     satisfies env (formula.rename ρ) ↔
       satisfies (env.pullbackRenaming ρ) formula := by
   cases ρ with
@@ -386,7 +374,7 @@ theorem satisfies_rename {σ : Signature.{u, v, w}}
     exact satisfies_substitute env (.map (fun x => .bvar (b x)) (fun x => .fvar (f x))) formula
 
 /-- 闭句嵌入任意 free 上下文后保持其闭语义。 -/
-theorem satisfies_fromSentence {σ : Signature.{u, v, w}}
+theoremₛ satisfies_fromSentence {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (env : Env M [] free) (sentence : Sentence σ) :
     satisfies env (Formula.fromSentence sentence) ↔
@@ -396,7 +384,7 @@ theorem satisfies_fromSentence {σ : Signature.{u, v, w}}
       (Renaming.emptyFree : Renaming σ [] [] [] free) sentence
 
 /-- free 替换语义是统一替换语义的直接特例。 -/
-theorem satisfies_substituteFree {σ : Signature.{u, v, w}}
+theoremₛ satisfies_substituteFree {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound sourceFree targetFree : SortContext σ}
     (env : Env M bound targetFree)
@@ -409,7 +397,7 @@ theorem satisfies_substituteFree {σ : Signature.{u, v, w}}
     satisfies_substitute env (Substitution.free_map substitution) formula
 
 /-- fresh 变量实例化的语义等于把见证值压入 free 环境。 -/
-theorem satisfies_instantiateFreeTop {σ : Signature.{u, v, w}}
+theoremₛ satisfies_instantiateFreeTop {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (env : Env M bound free) (replacement : Term σ bound free sort)
@@ -421,10 +409,10 @@ theorem satisfies_instantiateFreeTop {σ : Signature.{u, v, w}}
       (Substitution.instantiateFreeTop replacement) body
 
 /-- binder 顶部实例化的语义等于把见证值压入 bound 环境。 -/
-theorem satisfies_instantiateTop {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (replacement : Term σ bound free sort)
+theoremₛ satisfies_instantiateTop {σ}
+    {M}
+    {bound free} {sort}
+    (env replacement)
     (body : Formula σ (sort :: bound) free) :
     satisfies env (body.instantiateTop replacement) ↔
       satisfies (env.pushBound (replacement.eval env)) body := by
@@ -433,11 +421,11 @@ theorem satisfies_instantiateTop {σ : Signature.{u, v, w}}
       (Substitution.instantiateTop replacement) body
 
 /-- fresh 变量抽象为 binder 后保持满足关系。 -/
-theorem satisfies_abstractFreeTop {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier sort)
-    (body : Formula σ bound (sort :: free)) :
+theoremₛ satisfies_abstractFreeTop {σ}
+    {M}
+    {bound free} {sort}
+    (env) (value : M.Carrier sort)
+    (body) :
     satisfies (env.pushBound value) body.abstractFreeTop ↔
       satisfies (env.pushFree value) body := by
   simpa [Formula.abstractFreeTop] using
@@ -446,28 +434,28 @@ theorem satisfies_abstractFreeTop {σ : Signature.{u, v, w}}
         Substitution σ bound (sort :: free) (sort :: bound) free) body
 
 /-- 全称量化 fresh 顶部变量的直接语义。 -/
-theorem satisfies_forallFreeTop {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (body : Formula σ bound (sort :: free)) :
+theoremₛ satisfies_forallFreeTop {σ}
+    {M}
+    {bound free} {sort}
+    (env body) :
     satisfies env (body.forallFreeTop sort) ↔
       ∀ value, satisfies (env.pushFree value) body := by
   simp [Formula.forallFreeTop, satisfies, satisfies_abstractFreeTop]
 
 /-- 存在量化 fresh 顶部变量的直接语义。 -/
-theorem satisfies_existsFreeTop {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (env : Env M bound free) (body : Formula σ bound (sort :: free)) :
+theoremₛ satisfies_existsFreeTop {σ}
+    {M}
+    {bound free} {sort}
+    (env body) :
     satisfies env (body.existsFreeTop sort) ↔
       ∃ value, satisfies (env.pushFree value) body := by
   simp [Formula.existsFreeTop, satisfies, satisfies_abstractFreeTop]
 
 /-- 旧公式穿过 fresh free 变量后，满足关系不依赖新变量的值。 -/
-theorem satisfies_weakenFree {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    (env : Env M bound free) (value : M.Carrier introduced)
+theoremₛ satisfies_weakenFree {σ}
+    {M}
+    {bound free} {introduced}
+    (env) (value : M.Carrier introduced)
     (formula : Formula σ bound free) :
     satisfies (env.pushFree value) (formula.weakenFree introduced) ↔
       satisfies env formula := by

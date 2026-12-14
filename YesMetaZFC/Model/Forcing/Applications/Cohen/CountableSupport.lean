@@ -13,27 +13,27 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem cohen_iteration_pil_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
+theoremₛ cohen_iteration_pil_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
     ∃ ω b F G, M.IsOmega ω ∧ Row_iteration_d I true ω b cohen_rule_s (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) δ F G ∧
       ∀ A, M.CardinalLessOrEqual I A ω → ∃ χ H N,
         Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ M.mem δ N ∧
           ∀ β, M.mem β N → Row_pil_stage_d I F G b N β := by
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨b, F, G, h, hp⟩ := row_iteration_pr_exists_l hZFC hω hδ
     (cohen_rule_l hZF hω true ⟨fun _ => κ, fun _ => κ⟩) (cohen_rule_pr_l hZFC ⟨fun _ => κ, fun _ => κ⟩)
   exact_pack ⟨ω, b, F, G, hω, h, hp⟩
 
 /-- 添加量与内部长度均直接参数化，所有阶段自动满足完整 club 版 properness。 -/
-theorem cohen_iteration_proper_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
+theoremₛ cohen_iteration_proper_l (κ) .. (hδ) :
     ∃ ω b F G, M.IsOmega ω ∧ Row_iteration_d I true ω b cohen_rule_s (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) δ F G ∧
       ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨b, F, G, h, hp⟩ := row_iteration_proper_exists_l hZFC hω hδ
     (cohen_rule_l hZF hω true ⟨fun _ => κ, fun _ => κ⟩) (cohen_rule_pr_l hZFC ⟨fun _ => κ, fun _ => κ⟩)
   exact_pack ⟨ω, b, F, G, hω, h, hp⟩
 
 /-- 任意添加量与内部长度，一次取得 ZFC、ω₁、可数覆盖与可数共尾性保持。 -/
-theorem cohen_iteration_preserves_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
+theoremₛ cohen_iteration_preserves_l (κ) .. (hδ) :
     ∃ ω μ b F G, M.IsOmega ω ∧ M.IsHartogsNumber I μ ω ∧
       ∃ h : Row_iteration_d I true ω b cohen_rule_s (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) δ F G,
         ∀ β D V (hD : Entry_d M β D F) (hV : Entry_d M β V G) U (hU : Generic_d M D V D U),

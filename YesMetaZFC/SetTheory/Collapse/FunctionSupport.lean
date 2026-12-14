@@ -15,7 +15,7 @@ namespace Mc_map_d
 include h ht
 
 /-- 只要原第一坐标有像，合法有序对的第一坐标就不会漂移。 -/
-theorem kpair_first_l {p q a b x y u : M.Domain} (hp : KPair_d M p a b)
+theoremₛ kpair_first_l {p q a b x y u} (hp : KPair_d M p a b)
     (hq : KPair_d M q x y) (edge : Rd_entry_d p q F) (ea : Rd_entry_d a u F) : u = x := by
   obtain_dep ⟨s,t,single,pair,outer⟩ := hp
   obtain_dep ⟨v,_,single',_,outer'⟩ := hq
@@ -27,7 +27,7 @@ theorem kpair_first_l {p q a b x y u : M.Domain} (hp : KPair_d M p a b)
   balance [Iff.mp, single', h.member]
 
 /-- 固定定义域和图本身，便逐点固定图的全部 Kuratowski 成员。 -/
-theorem function_support_l (hE : Extensional M) {D V r : M.Domain} (fr : Fn0_d D V r)
+theoremₛ function_support_l (hE : Extensional M) {D V r} (fr : Fn0_d D V r)
     (er : Rd_entry_d r r F) (fixed : ∀ a, M.mem a D → Rd_entry_d a a F) :
     ∀ p, M.mem p r → Rd_entry_d p p F := by
   intro p hp
@@ -42,7 +42,7 @@ theorem function_support_l (hE : Extensional M) {D V r : M.Domain} (fr : Fn0_d D
   exact kpair_unique_l M hE pair' pair ▸ eq
 
 /-- 所有原成员逐点固定时，整个集合的实际像也固定。 -/
-theorem fixed_of_members_l (hE : Extensional M) {a b : M.Domain} (edge : Rd_entry_d a b F)
+theoremₛ fixed_of_members_l (hE) {a b} (edge : Rd_entry_d a b F)
     (fixed : ∀ x, M.mem x a → Rd_entry_d x x F) : a = b := by
   apply hE.eq_of_same_members
   intro x
@@ -57,7 +57,7 @@ theorem fixed_of_members_l (hE : Extensional M) {a b : M.Domain} (edge : Rd_entr
     exact eq.symm ▸ hy
 
 /-- 常零与后继的两套成员支撑覆盖全部二值图，不要求源对幂集或分离封闭。 -/
-theorem binary_fixed_l (hE : Extensional M) {ω z c s r v : M.Domain} (basis : Mc_nat_d ω z c s)
+theoremₛ binary_fixed_l (hE) {ω z c s r v} (basis : Mc_nat_d ω z c s)
     (ec : Rd_entry_d c c F) (es : Rd_entry_d s s F)
     (fixed : ∀ n, M.mem n ω → Rd_entry_d n n F)
     (fr : Fn0_d ω ω r) (bits : ∀ n y, Rd_entry_d n y r → y = z ∨ M.SuccessorOf y n)

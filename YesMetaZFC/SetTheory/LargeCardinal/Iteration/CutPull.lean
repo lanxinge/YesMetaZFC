@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D' : M.Domain}
+theoremₛ it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D'}
     (sb : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R) (su : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hC : M.mem C B) (ct : M.TransitiveSet C) (vt : M.TransitiveSet V) (hCV : Rd_entry_d C V π)
@@ -98,10 +98,10 @@ theorem it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D' : M.Do
     exact (hj.member_l I hZF hw mb mu hρ hXY).mpr h
 
 /-- 下降值属于给定边图所在的传递模型，故原存在见证也可回拉。 -/
-theorem it_drop_pull_l {ω B R b U S u π G G' A A' : M.Domain}
+theoremₛ it_drop_pull_l {ω B R b U S u π G G' A A'}
     (hw : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
-    (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
-    (hωB : M.mem ω B) (hGG : Rd_entry_d G G' π) (hAA : Rd_entry_d A A' π)
+    (mb mu hj)
+    (hωB : M.mem ω B) (hGG : Rd_entry_d G G' π) (hAA)
     (drop : ∀ k l g β γ, It_map_d G' k l g → M.mem k l → Rd_entry_d k β A' → Rd_entry_d l γ A' →
       ∃ ε, Rd_entry_d β ε g ∧ M.mem γ ε) :
     ∀ k l g β γ, It_map_d G k l g → M.mem k l → M.mem k ω → M.mem l ω →

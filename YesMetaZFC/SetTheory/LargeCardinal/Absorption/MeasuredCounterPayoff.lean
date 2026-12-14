@@ -11,7 +11,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原目标秩层排除最小坏代码，把同一收益参数和排除句一起送入越界的末模型。 -/
-theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
     (seq : Wd_sequence_d I Ω A) (bound : M.IsSetFunctionFromTo I A Ω κ)
     (meas : Measurable_d I κ) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) : False := by
   obtain_dep ⟨A',o,K,α,Vα,seq',bound',empty,first,hK,hα,rα,wα,αK⟩ := nm_woodin_tail_l Z hw seq bound

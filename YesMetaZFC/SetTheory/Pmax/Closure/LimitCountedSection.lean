@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 计数单射在原始极限中仍是单射。用共同临界初段读回自然数后，
     极限中该传递域的每个成员都来自原行，原嵌入的实际逆图就是其坍塌图。 -/
-theorem cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e : M.Domain}
+theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
     (hw : M.IsOmega ω) (src : Smem_d I c W S) (tr : M.TransitiveSet W)
     (dst : Smdl_d I d X R) (map : Smap_d I ω c d W X j)
     (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP)
@@ -87,26 +87,21 @@ theorem cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e : M.Domai
         ξ₀ ν₀ (Fin.cases xy (Fin.cases nn (fun _ => ff)))).mp ((rd_entry0_sat_l kp.1 ξ₀ ..).mpr xn))
     have eq := congrArg Subtype.val (inj₁.2 v va u ua n' nω' vn un)
     exact ⟨x.val,(smem_member_l I src.1 src.2 x a₀).mp xa,eq ▸ xy⟩
-  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  obtain_dep ⟨D,cut⟩ := ZF.separation_exists_d Z ψ ⟨Fin.cases A' (fun _ => R),fun _ => R⟩ X
-  have read x : M.mem x D ↔ M.mem x X ∧ Rd_entry_d x A' R :=
-    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+  obtainₛ D, read := ⟪x ∈ X | rd_entry0_sat_l(x, A', R)⟫
   have down : Cl_initial_d D X R := ⟨fun x hx => ((read x).mp hx).1,fun x hx y yX yx =>
     (read y).mpr ⟨yX,tr₁ ⟨x,((read x).mp hx).1⟩ ((read x).mp hx).2 ⟨y,yX⟩ yx⟩⟩
-  let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  let σ : Env M 1 := ⟨fun _ => j,fun _ => j⟩
-  have sat x y : φ.denote σ x y ↔ Rd_entry_d y x j := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨g,gf,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ σ (source := D) (target := A)
-    (fun x hx => by
-      obtain_dep ⟨y,_,yx⟩ := full ⟨x,down.1 x hx⟩ ((read x).mp hx).2
-      exact ⟨y,(sat x y).mpr yx⟩)
-    (fun x _ y t yx tx => map.1.2 y t x ((sat x y).mp yx) ((sat x t).mp tx))
-    (fun x y xd yy => (atomic ((sat x y).mp yy) a).mpr ((read x).mp xd).2)
+  obtainₛ g, gf, tab := ⟪x ∈ D ↦ y ∈ A | Rd_entry_d(y, x, j)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨y,_,yx⟩ := full ⟨x,down.1 x hx⟩ ((read x).mp hx).2
+    exact ⟨y,yx⟩
+  case unique => exact fun x _ y t yx tx => map.1.2 y t x yx tx
+  case bound => exact fun x y xd yy => (atomic yy a).mpr ((read x).mp xd).2
   have values x y : Rd_entry_d x y g ↔ M.mem y A ∧ Rd_entry_d y x j := by
     refine (tab x y).trans ⟨fun ⟨xd,h⟩ => ?_,fun ⟨ya,yx⟩ => ?_⟩
-    · have yx := (sat x y).mp h
+    · have yx := h
       exact ⟨(atomic yx a).mpr ((read x).mp xd).2,yx⟩
-    · exact ⟨(read x).mpr ⟨fn.output_mem_of_pairMember yx,(atomic yx a).mp ya⟩,(sat x y).mpr yx⟩
+    · exact ⟨(read x).mpr ⟨fn.output_mem_of_pairMember yx,(atomic yx a).mp ya⟩,yx⟩
   refine_pack ⟨D,g,down,read,⟨tA,fn0_of_function_l K gf,?_,?_,?_⟩,values⟩
   · intro y ya
     obtain_dep ⟨x,xx,yx⟩ := fn.2.2 y (tr A aW y ya)

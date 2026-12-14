@@ -22,20 +22,18 @@ set_predicate Td_pull_node_native_d / td_pull_node_m (ω A π S q) in M using hZ
     n ∈ ω ∧ Fn0_d(n, A, s) ∧ sc_entry(s, t, π) ∧
     Tg_node_d(n, S, t, a, b) ∧ Tg_join_d(n, s, a, b, q)⟫
 
-theorem td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
+theoremₛ td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
     Formula.satisfies ρ (td_pull_node_m ω A π S q) ↔
       ∃ n s t a b, M.mem n (ω.eval ρ) ∧ Fn0_d n (A.eval ρ) s ∧ Rd_entry_d s t (π.eval ρ) ∧
         Tg_node_d I n (S.eval ρ) t a b ∧ Tg_join_d I n s a b (q.eval ρ) := by
   balance [td_pull_node_read_l]
 
-theorem td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
-  let ρ : Env M 4 := ⟨fun i => [ω,A,π,S].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { code := closedₛ td_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  obtain_dep ⟨T,read⟩ := ZF.separation_exists_d hZF φ ρ F
-  exact ⟨T,fun q => (read q).trans (and_congr_right fun _ => readₛ td_pull_node_sat_l hZF ..)⟩
+theoremₛ td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
+  obtainₛ T, read := ⟪q ∈ F | td_pull_node_sat_l(ω, A, π, S, q)⟫
+  exact ⟨T,read⟩
 
-theorem Td_pull_d.node_l {ω A Y F π S T n s a b : M.Domain} (pull : Td_pull_d hZF ω A F π S T)
-    (space : Fseq_space_d I ω Y F) {U V P : M.Domain}
+theoremₛ Td_pull_d.node_l {ω A Y F π S T n s a b} (pull : Td_pull_d hZF ω A F π S T)
+    (space : Fseq_space_d I ω Y F) {U V P}
     (alphabet : Td_alphabet_d S U V) (pair : M.IsCartesianProduct I P U V) (triple : M.IsCartesianProduct I Y A P)
     (hn : M.mem n ω) : Tg_node_d I n T s a b ↔
       Fn0_d n A s ∧ ∃ t, Rd_entry_d s t π ∧ Tg_node_d I n S t a b := by
@@ -86,18 +84,18 @@ set_predicate Td_pull_bound_native_d / td_pull_bound_m (v:13) in M satisfies td_
 
 end
 
-@[simp] theorem td_pull_bound_closed_l {d} (v : Fin 13 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
+@[simp] theoremₛ td_pull_bound_closed_l {d} (v : Fin 13 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (td_pull_bound_m v).FreeClosed := by
   simp -implicitDefEqProofs [td_pull_bound_m,Definitional.Formula.FreeClosed,hv]
 
-theorem td_pull_bound_delta_l {d} (v : Fin 13 → Term d) : (td_pull_bound_m v).IsDelta0 := by
+theoremₛ td_pull_bound_delta_l .. (v) : (td_pull_bound_m v).IsDelta0 := by
   unfold td_pull_bound_m
   repeat first
     | exact tg_join_bound_delta_l .. | exact rd_entry0_delta_l ..
     | apply Formula.IsDelta0.conj | apply Formula.IsDelta0.forallMem | apply Formula.IsDelta0.existsMem
     | apply Formula.IsDelta0.iff | exact Formula.IsDelta0.mem .. | exact Formula.IsDelta0.atom _ (by trivial) _
 
-theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 → Term d)
+theoremₛ td_pull_bound_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (v)
     (realSpace : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) (v 0 |>.eval ρ) (v 1 |>.eval ρ) (v 6 |>.eval ρ))
     (leftSpace : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) (v 0 |>.eval ρ) (v 2 |>.eval ρ) (v 7 |>.eval ρ))
     (rightSpace : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) (v 0 |>.eval ρ) (v 3 |>.eval ρ) (v 8 |>.eval ρ))
@@ -174,7 +172,7 @@ variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include hi he
 
-theorem Td_pull_d.image_l {ω A U V P Y F₀ F S T π : M.Domain}
+theoremₛ Td_pull_d.image_l {ω A U V P Y F₀ F S T π}
     (pull : Td_pull_d hM ω A F π S T)
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (inputs : Fseq_space_d I ω A F₀) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
@@ -209,7 +207,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include hi he hN
 
 /-- 节点所在的积字母域可大于实际出现的最小字母域。 -/
-theorem Td_alphabet_d.ground_l {ω A U V U₀ V₀ P Y F S : M.Domain}
+theoremₛ Td_alphabet_d.ground_l {ω A U V U₀ V₀ P Y F S}
     (alphabet : Td_alphabet_d S U V) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (pair : M.IsCartesianProduct I P U₀ V₀) (triple : M.IsCartesianProduct I Y A P) :
     Td_alphabet_d (e S) (e U) (e V) := by

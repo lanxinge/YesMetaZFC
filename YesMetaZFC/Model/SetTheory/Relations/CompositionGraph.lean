@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Relations.OmegaCut
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 只以函数图为参数的复合关系
 
@@ -18,7 +18,7 @@ set_predicate Cg_d / cg_m (r s t) in M :=
 
 
 /-- 给定实际两个函数后，图复合就是通常的带定义域复合。 -/
-theorem cg_iff_l (ext : Extensional M) {a b c r s t : M.Domain}
+theoremₛ cg_iff_l (ext : Extensional M) {a b c r s t : M.Domain}
     (fr : Fn0_d a b r) (fs : Fn0_d b c s) : Cg_d r s t ↔ Cp0_d a b c r s t := by
   refine ⟨?_, fun h => ⟨a, b, c, fr, fs, h⟩⟩
   rintro ⟨a', b', c', fr', fs', comp⟩
@@ -33,7 +33,7 @@ variable (I : kpair_convention_l.Interpretation M)
 noncomputable abbrev Rf_comp_d (X R r s t : M.Domain) : Prop :=
   Rr_truth_d I (n := 2) X R (cg_m (.bound 2) (.bound 1) .newest) (Fin.cases t (Fin.cases s (fun _ => r)))
 
-theorem rf_comp_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rf_comp_native_l {X R} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (r s t : (smdl_structure_l I (R := R) nx).Domain) :
     Rf_comp_d I X R r.val s.val t.val ↔ Cg_d r s t :=
@@ -41,7 +41,7 @@ theorem rf_comp_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     fun h => ⟨Fin.cases t.property (Fin.cases s.property (fun _ => r.property)), (cg_sat_l ext ..).mpr h⟩⟩
 
 /-- 完整前驱图读取复合，只要求实际六个对象处于其定义域。 -/
-theorem rr_graph_comp_l {N R Γ X S k : M.Domain} (nx : ∃ x, M.mem x N) (ny : ∃ x, M.mem x X)
+theoremₛ rr_graph_comp_l {N R Γ X S k} (nx : ∃ x, M.mem x N) (ny : ∃ x, M.mem x X)
     (ex : Extensional (smdl_structure_l I (R := R) nx)) (ey : Extensional (smdl_structure_l I (R := S) ny))
     (inside : M.MemberSubset Γ N)
     (down : ∀ x y, M.mem x Γ → M.mem y N → M.PairMember I y x R → M.mem y Γ)

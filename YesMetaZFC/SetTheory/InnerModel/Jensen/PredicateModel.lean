@@ -14,11 +14,11 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "N" => ja_model_l Z F
 
-theorem ja_full_l (a : N.Domain) (y : M.Domain) :
+theoremₛ ja_full_l (a : N.Domain) (y : M.Domain) :
     M.mem y a.val ↔ ∃ b : N.Domain, N.mem b a ∧ b.val = y :=
   ⟨fun h => ⟨⟨y, a.property.transitive_l Z h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
 
-theorem ja_model_zf_l : N.Models ZF := by
+theoremₛ ja_model_zf_l : N.Models ZF := by
   obtain_dep ⟨_, rc⟩ := ja_rank_class_l Z F
   apply Rc_def_d.zf_l (P := Ja_member_d F) (ord := fun _ => ja_member_ordinal_l Z F) rc
   intro g a b c ha hb hc y val
@@ -28,7 +28,7 @@ theorem ja_model_zf_l : N.Models ZF := by
 
 include Z in
 /-- 选择集包含在原集合族的并中，因而也能用于只保留低秩对象的类。 -/
-theorem ja_choice_set_l {a T A : M.Domain} (oa : M.IsOrdinal a) (lev : Ja_value_d F a T)
+theoremₛ ja_choice_set_l {a T A} (oa : M.IsOrdinal a) (lev : Ja_value_d F a T)
     (at' : M.mem A T) (hn : ∀ b, M.mem b A → ∃ x, M.mem x b)
     (hd : ∀ b, M.mem b A → ∀ c, M.mem c A → b ≠ c → ¬ ∃ x, M.mem x b ∧ M.mem x c) :
     ∃ C, M.mem C T ∧ (∀ x, M.mem x C → ∃ b, M.mem b A ∧ M.mem x b) ∧
@@ -53,7 +53,7 @@ theorem ja_choice_set_l {a T A : M.Domain} (oa : M.IsOrdinal a) (lev : Ja_value_
       hd u (fn.bound_l uy).1 b hb ne ⟨y, read u y uy, hy.2⟩
     exact (fn0_function_l k fn).1.2 b y x (eq ▸ uy) bx
 
-theorem ja_model_zfc_l : N.Models ZFC := by
+theoremₛ ja_model_zfc_l : N.Models ZFC := by
   have base := ja_model_zf_l Z F
   refine ⟨base.1, fun s hs => ?_⟩
   cases hs with

@@ -16,10 +16,10 @@ local_alias "I" => kp_pair_l k
 local_alias "D" => dj_core_model_l Z ω
 
 variable (e : Extensional M) in
-private set_predicate Dj_unbound_d / dj_unbound_m (α κ f) in M using e :=
+set_predicate Dj_unbound_d / dj_unbound_m (α κ f) in M using e :=
   ⟪∀ x ∈ κ, ∃ i ∈ α, ∃ y ∈ κ, rd_entry0_sat_l(i,y,f) ∧ x ∈ y⟫
 
-private theorem dj_unbound_delta_l {n} (a d f : Term n) : (dj_unbound_m a d f).IsDelta0 :=
+private theoremₛ dj_unbound_delta_l {n} (a d f : Term n) : (dj_unbound_m a d f).IsDelta0 :=
   .forallMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))
 
 namespace Dj_lift_d
@@ -31,7 +31,7 @@ local_alias "J" => kp_pair_l l
 local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw h sq agree
 
-private theorem bounded_l {α f : M.Domain} (ak : M.mem α κ) (hf : Dj_core_d k ω f)
+private theoremₛ bounded_l {α f} (ak : M.mem α κ) (hf : Dj_core_d k ω f)
     (ff : M.IsSetFunctionFromTo I f α κ) : ¬ Dj_unbound_d α κ f := by
   have fq : M.MemberSubset f Q := by
     intro p pf
@@ -56,16 +56,17 @@ private theorem bounded_l {α f : M.Domain} (ak : M.mem α κ) (hf : Dj_core_d k
   have same := fn.2.2 i ia y yd x ((fn.bound_l ix').2) iy ix'
   exact KP.mem_irrefl_d k κ (h.limit.1.transitive x xk κ (same ▸ ky))
 
-theorem regular_l :
-    D.IsRegularCardinal J ⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩ := by
-  let d : D.Domain := ⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩
+omit h sq agree in
+theoremₛ core_regular_l {d} (lim' : M.IsLimitOrdinal d.val)
+    (bound : ∀ {a f}, M.mem a d.val → Dj_core_d k ω f → M.IsSetFunctionFromTo I f a d.val →
+      ¬ Dj_unbound_d a d.val f) : D.IsRegularCardinal J d := by
   have im := dj_core_inner_l Z ω
-  have lim : D.IsLimitOrdinal d := (KP.kp_limit_image_l l k e im.inj im.full).mpr h.limit
+  have lim : D.IsLimitOrdinal d := (KP.kp_limit_image_l l k e im.inj im.full).mpr lim'
   have impossible {a f : D.Domain} (ad : D.mem a d) (fn : D.IsSetFunctionFromTo J f a d)
       (cof : ∀ x, D.mem x d → ∃ i, D.mem i a ∧ ∃ y, D.mem y d ∧ Rd_entry_d i y f ∧ D.mem x y) :
       False := by
     have ff := KP.kp_function_from_to_image_l l k e im.inj im.full fn
-    apply h.bounded_l Z hw sq agree ad f.property ff
+    apply bound ad f.property ff
     intro x xk
     obtain_dep ⟨i, ia, y, yd, iy, xy⟩ := cof ⟨x, d.property.transitive_l Z xk⟩ xk
     exact ⟨i.val, ia, y.val, yd, KP.kp_edge_image_l l k e im.inj im.full iy, xy⟩
@@ -88,6 +89,9 @@ theorem regular_l :
       obtain_dep ⟨i, iy⟩ := (ran y).mp yr
       have fn := seq.isSetFunctionFromTo
       exact ⟨i, fn.input_mem_of_pairMember iy, y, fn.output_mem_of_pairMember iy, iy, xy⟩
+
+theoremₛ regular_l : D.IsRegularCardinal J ⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩ :=
+  core_regular_l Z hw h.limit (fun a b => h.bounded_l Z hw sq agree a b)
 
 end Dj_lift_d
 

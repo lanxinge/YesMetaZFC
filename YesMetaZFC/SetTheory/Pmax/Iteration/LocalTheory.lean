@@ -28,7 +28,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 把逐式反射后的闭性还原为坏窗口、关系迭代和辅助力迫所用的实际证书。 -/
-theorem il_source_theory_l (wf : WellFounded M.mem) {ω N c R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_source_theory_l (wf : WellFounded M.mem) {ω N c R} (hw : M.IsOmega ω)
     (src : Smem_d I c N R) (tr : M.TransitiveSet N)
     (theory : (smdl_structure_l I (R := R) src.1.2.1).Models Il_source_axiom_d) :
     let L := smdl_structure_l I (R := R) src.1.2.1

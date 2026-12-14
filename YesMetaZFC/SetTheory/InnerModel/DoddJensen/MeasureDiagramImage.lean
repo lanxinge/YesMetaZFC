@@ -12,7 +12,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (k : M.Models KP) (l : N.Models
   (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include k l ei full
 
-theorem kp_domain_image_l {D F : M.Domain} (h : M.IsDomainOf (kp_pair_l k) D F) :
+theoremₛ kp_domain_image_l {D F} (h : M.IsDomainOf (kp_pair_l k) D F) :
     N.IsDomainOf (kp_pair_l l) (e D) (e F) := by
   intro x
   constructor
@@ -24,7 +24,7 @@ theorem kp_domain_image_l {D F : M.Domain} (h : M.IsDomainOf (kp_pair_l k) D F) 
     obtain_dep ⟨a, b, ab, rfl, _⟩ := image_entry_pull_l k l.1 e ei full xy
     balance [Iff.mpr, image_member_l, ((h a).mpr ⟨b, ab⟩)]
 
-theorem dj_linear_order_image_l {α L : M.Domain} (h : It_order_d α L)
+theoremₛ dj_linear_order_image_l {α L} (h : It_order_d α L)
     (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L) :
     It_order_d (e α) (e L) ∧ ∀ i j, N.mem i (e α) → N.mem j (e α) → Rd_entry_d i j (e L) ∨ Rd_entry_d j i (e L) := by
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
@@ -54,8 +54,8 @@ theorem dj_linear_order_image_l {α L : M.Domain} (h : It_order_d α L)
   have eq : e L = R := rel.eq_of_pairMember_iff l.1 ord.relation fun i j => (compare i j).trans (hR i j).symm
   exact ⟨eq.symm ▸ ord, lin'⟩
 
-theorem it_rel_diagram_image_l {α L Q G : M.Domain} (h : It_rel_diagram_d (kp_pair_l k) α L Q G)
-    (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L) :
+theoremₛ it_rel_diagram_image_l {α L Q G} (h : It_rel_diagram_d (kp_pair_l k) α L Q G)
+    (linear) :
     It_rel_diagram_d (kp_pair_l l) (e α) (e L) (e Q) (e G) := by
   have read {a b P : M.Domain} : Rd_entry_d a b P ↔ Rd_entry_d (e a) (e b) (e P) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b P

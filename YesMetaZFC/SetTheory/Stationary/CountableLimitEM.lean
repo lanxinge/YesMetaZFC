@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal Descriptive Ideal
 universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
-theorem Cr_task_domain_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
+theoremₛ Cr_task_domain_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     (hE : Extensional M) {ω B J J' : M.Domain}
     (h : Cr_task_domain_d I ω B J) (h' : Cr_task_domain_d I ω B J') : J = J' := by
   obtain_dep ⟨C,Q,T,c,q,l,j⟩ := h
@@ -33,8 +33,8 @@ local notation "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
 /-- 用秩段的满成员对应拉回 ω 副本的可达性，再读取标准初段。 -/
-theorem Cr_rank_iso_d.omega_standard_l {e : M.Domain → E.Domain} {q j f D v : E.Domain}
-    {b w : (N).Domain} (rel : Cr_rank_iso_d hZFC h e q j f D b) (tb : (N).TransitiveSet b)
+theoremₛ Cr_rank_iso_d.omega_standard_l {e} {q j f D v}
+    {b w} (rel : Cr_rank_iso_d hZFC h e q j f D b) (tb : (N).TransitiveSet b)
     (hw : (N).IsOmega w) (wv : Cr_rank_copy_d hZFC h e q j f w v) (acc : Acc E.mem v) :
     Omega_std_d (M := N) w := by
   have wb := (rel.left w).mpr ⟨v,wv⟩
@@ -53,9 +53,9 @@ theorem Cr_rank_iso_d.omega_standard_l {e : M.Domain → E.Domain} {q j f D v : 
   balance [step, (acc.inv ((rel.compare p w x v px wv).2.mp pw))]
 
 /-- 用同一 B_N 的字面蓝图等号和成员构造外部项商；取值在实际相对层中保持全部原公式。 -/
-theorem cr_limit_em_image_l {e : M.Domain → E.Domain} {q j f D Y BN : E.Domain}
-    {b w r t S X c H J d R' : (N).Domain}
-    (rel : Cr_rank_iso_d hZFC h e q j f D b)
+theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
+    {b w r t S X c H J d R'}
+    (rel)
     (level : Relative.Ja_value_d S t X) (tc : Tc_d (M := N) r S) (ot : (N).IsOrdinal t)
     (source : Smem_d I c X R') (space : Baire_d I w r)
     (rtSource : ∃ hwX : (N).mem w X, ∃ hrX : (N).mem r X, ∃ nx : Nonempty {p // (N).mem p X},
@@ -66,7 +66,7 @@ theorem cr_limit_em_image_l {e : M.Domain → E.Domain} {q j f D Y BN : E.Domain
     (tasks : Cr_task_domain_d I w r J) (ind : Mc_indiscernible_d I w c X r r H)
     (hHκ : (N).MemberSubset H t)
     (bp : Bp_set_d I w c X r r H J d) (copy : Cr_rank_copy_d hZFC h e q j f d BN)
-    (tb : (N).TransitiveSet b) (rank : V_d I t b) (within : (N).MemberSubset X b)
+    (tb) (rank : V_d I t b) (within : (N).MemberSubset X b)
     (layer : ∀ x, E.mem x Y ↔ ∃ p, (N).mem p X ∧ Cr_rank_copy_d hZFC h e q j f p x) :
     let kp := ZF.models_kpi_l NZ
     let ext := smem_ext_l I source.1 source.2 (Relative.ja_transitive_l S kp tc.1 level) NZ.1
@@ -174,7 +174,7 @@ theorem cr_limit_em_image_l {e : M.Domain → E.Domain} {q j f D Y BN : E.Domain
       have mem {a b : X₀.Domain} {x y : Y₀.Domain} (ax : V a x) (by₀ : V b y) :
           X₀.mem a b ↔ Y₀.mem x y := (rel.compare _ _ _ _ ax by₀).2
       exact (elem.2 φ closed ρ σ (fun i => (hp i).1)).trans (pc_formula_l V lx ly mem φ closed σ τ (fun i => (hp i).2))
-    · obtain_dep ⟨V,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP NZ) r L
+    · obtainₛ V, union := ⟪r ∪ L⟫ via NZ
       have rv : (N).MemberSubset r V := fun x hx => (union x).mpr (Or.inl hx)
       have lv : (N).MemberSubset L V := fun x hx => (union x).mpr (Or.inr hx)
       have hV : (N).MemberSubset V X := fun x hx => ((union x).mp hx).elim (reals x)
@@ -222,7 +222,7 @@ theorem cr_limit_em_image_l {e : M.Domain → E.Domain} {q j f D Y BN : E.Domain
           exact ⟨a,eCX ▸ kf.1.input_mem_of_pairMember ap,ax⟩
 
 /-- 若外层的实际标准项值低于分隔点，则同一个值已由极限模型中较早的标准项解释。 -/
-theorem cr_limit_em_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Domain}
+theoremₛ cr_limit_em_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Domain}
     {b w r t S X c H g R' U C Q T J K β γ : (N).Domain}
     (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (level : Relative.Ja_value_d S t X) (tc : Tc_d (M := N) r S)
@@ -250,8 +250,8 @@ theorem cr_limit_em_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Domain}
 
 /-- 由低塔极限中同一枚举构造实际内部项商。任一商值在外层坍塌中低于分隔点时，
     该商类在原内部项域中已有支撑完全属于较早初段的代表。 -/
-theorem cr_limit_em_internal_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Domain}
-    {b w r t S X c H g R' U : (N).Domain}
+theoremₛ cr_limit_em_internal_sh30_l {e} {q j f D}
+    {b w r t S X c H g R' U}
     (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (level : Relative.Ja_value_d S t X) (tc : Tc_d (M := N) r S)
     (source : Smem_d I c X R')
@@ -280,7 +280,7 @@ theorem cr_limit_em_internal_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Dom
       measure.complete large α ha).imp fun y hy => ⟨subH y hy.1,hy.2⟩⟩
   have ord := Relative.ja_ordinal_subset_l kpi tc.1 ot level
   have reals : (N).MemberSubset r X := fun z hz => Relative.ja_seed_l S kpi level z (tc.1 r tc.2.1 z hz)
-  obtain_dep ⟨V,seeds⟩ := KP.exists_unionOfTwo kp r H
+  obtainₛ V, seeds := ⟪r ∪ H⟫
   have uX := Relative.ja_seed_l S kpi level r tc.2.1
   obtain_dep ⟨C,T,P,A,F,terms⟩ := et_flat_exists_l I NZ space.1 c uX
     (fun x hx => ((seeds x).mp hx).elim (reals x) (fun h => ord x (subH x h)))
@@ -310,8 +310,8 @@ theorem cr_limit_em_internal_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Dom
       seeds en inc cut init ((rel.compare x γ x₀ γ₀ xcopy γcopy).2.mpr below) ax
 
 /-- 低塔极限中实际蓝图的同一项域产生正则短长度的序数坍塌；其 club 也进入外层坍塌。 -/
-theorem cr_limit_em_internal_height_l {e : M.Domain → E.Domain} {q j f D : E.Domain}
-    {b w r t S X c H g R' U δ μ : (N).Domain}
+theoremₛ cr_limit_em_internal_height_l {e} {q j f D}
+    {b w r t S X c H g R' U δ μ}
     (z : E.Models ZF) (rel : Cr_rank_iso_d hZFC h e q j f D b) (trD : E.TransitiveSet D)
     (level : Relative.Ja_value_d S t X) (tc : Tc_d (M := N) r S)
     (source : Smem_d I c X R') (space : Baire_d I w r)
@@ -364,9 +364,9 @@ theorem cr_limit_em_internal_height_l {e : M.Domain → E.Domain} {q j f D : E.D
 
 /-- 把 SH31 已有实际项商的整层坍塌送入外层。每个外层成员都来自同一个原蓝图的一个标准项，
     且原 club 枚举逐点读取这张坍塌图。 -/
-theorem cr_limit_em_sh31_layer_l {e : M.Domain → E.Domain} {q j f D w₀ : E.Domain}
+theoremₛ cr_limit_em_sh31_layer_l {e : M.Domain → E.Domain} {q j f D w₀ : E.Domain}
     {b w r t S X c H g R' δ K₀ J d Cw Sw T Dw K Cf Q S₁ P₁ Tf A F : (N).Domain}
-    (rel : Cr_rank_iso_d hZFC h e q j f D b) (tb : (N).TransitiveSet b) (trD : E.TransitiveSet D)
+    (rel : Cr_rank_iso_d hZFC h e q j f D b) (tb : (N).TransitiveSet b) (trD)
     (within : (N).MemberSubset X b) (level : Relative.Ja_value_d S t X) (tc : Tc_d (M := N) r S)
     (ot : (N).IsOrdinal t) (hδ : (N).mem δ t) (above : (N).mem w δ)
     (source : Smem_d I c X R') (space : Baire_d I w r)

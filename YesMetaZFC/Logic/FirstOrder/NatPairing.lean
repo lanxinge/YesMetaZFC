@@ -1,5 +1,5 @@
 import Lean.Elab.Tactic.Omega
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 
 /-!
 # 自然数二进制配对
@@ -18,7 +18,7 @@ noncomputable def pair (left right : Nat) : Nat :=
   2 ^ left * (2 * right + 1)
 
 /-- 配对值始终为正。 -/
-theorem pair_pos (left right : Nat) :
+theoremₛ pair_pos (left right : Nat) :
     0 < pair left right := by
   exact Nat.mul_pos (Nat.two_pow_pos left) (by omega)
 
@@ -35,13 +35,13 @@ decreasing_by
   exact Nat.div_lt_self (Nat.pos_of_ne_zero hZero) (by decide)
 
 /-- 奇数分支没有二因子。 -/
-theorem first_odd (value : Nat) :
+theoremₛ first_odd (value : Nat) :
     first (2 * value + 1) = 0 := by
   rw [first]
   simp
 
 /-- 一个显式二因子把左投影增加一。 -/
-theorem first_two_mul (value : Nat) (hValue : value ≠ 0) :
+theoremₛ first_two_mul (value) (hValue : value ≠ 0) :
     first (2 * value) = first value + 1 := by
   have hTwice : 2 * value ≠ 0 :=
     Nat.mul_ne_zero (by decide) hValue
@@ -54,7 +54,7 @@ noncomputable def second (value : Nat) : Nat :=
 
 /-- 左投影恢复配对的第一个分量。 -/
 @[simp]
-theorem first_pair (left right : Nat) :
+theoremₛ first_pair (left right) :
     first (pair left right) = left := by
   induction left with
   | zero =>
@@ -67,7 +67,7 @@ theorem first_pair (left right : Nat) :
 
 /-- 右投影恢复配对的第二个分量。 -/
 @[simp]
-theorem second_pair (left right : Nat) :
+theoremₛ second_pair (left right) :
     second (pair left right) = right := by
   unfold second
   rw [first_pair]
@@ -76,7 +76,7 @@ theorem second_pair (left right : Nat) :
   omega
 
 /-- 二进制配对同时恢复两个分量。 -/
-theorem pair_eq_pair_iff {left right left' right' : Nat} :
+theoremₛ pair_eq_pair_iff {left right left' right'} :
     pair left right = pair left' right' ↔
       left = left' ∧ right = right' := by
   constructor
@@ -88,7 +88,7 @@ theorem pair_eq_pair_iff {left right left' right' : Nat} :
     rfl
 
 /-- 固定左分量后，增大重复编号足以越过任意给定起点。 -/
-theorem le_pair_right (left start : Nat) :
+theoremₛ le_pair_right (left start : Nat) :
     start ≤ pair left start := by
   have hLinear : start ≤ 2 * start + 1 := by
     omega

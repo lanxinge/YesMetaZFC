@@ -39,7 +39,7 @@ end
 
 noncomputable def qs_source_m (φ : Formula 1 4) : Formula 1 12 := qs_source_fields_m φ Term.bound
 
-theorem qs_source_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_source_m φ).FreeClosed := by
+theoremₛ qs_source_closed_l {φ} (hc : φ.FreeClosed) : (qs_source_m φ).FreeClosed := by
   simp -implicitDefEqProofs [qs_source_m, qs_source_fields_m, Definitional.Formula.FreeClosed, dm_min_closed_l hc]
 
 structure Qs_source_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 12) : Prop where
@@ -54,7 +54,7 @@ structure Qs_source_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 12) : P
   minimum : Forces_d M (ρ.bound 2) (ρ.bound 3) (ρ.bound 2) (dm_min_m φ)
     (⟨fun i => [ρ.bound 5,ρ.bound 10,ρ.bound 11].get i,ρ.free⟩ : Env M 3) (ρ.bound 7)
 
-theorem qs_source_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M 12) :
+theoremₛ qs_source_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 12) :
     Formula.satisfies ρ (qs_source_m φ) ↔ Qs_source_d hZF φ ρ := by
   simp only [qs_source_m, qs_source_fields_m, Formula.satisfies_conj_iff,
     Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1, fp_product_sat_l hZF,
@@ -78,10 +78,10 @@ private set_predicate Qs_inside_fields_d / qs_members_m (X v:12) in M :=
 
 noncomputable def qs_inside_m : Formula 1 80 := qs_members_m (.bound 2) qs_source_parameters_m
 
-theorem qs_inside_closed_l : qs_inside_m.FreeClosed :=
+theoremₛ qs_inside_closed_l : qs_inside_m.FreeClosed :=
   qs_members_m_freeClosed (.bound 2) qs_source_parameters_m rfl (fun _ => rfl)
 
-theorem qs_inside_sat_l (ρ : Env M 80) :
+theoremₛ qs_inside_sat_l (ρ : Env M 80) :
     Formula.satisfies ρ qs_inside_m ↔ ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2) := by
   exact qs_members_sat_l ρ (.bound 2) qs_source_parameters_m
 
@@ -92,7 +92,7 @@ noncomputable def qs_source_env_l (hZF : M.Models ZF) (ρ : Env M 80)
   ⟨fun i => ⟨(qs_source_parameters_m i).eval ρ,inside i⟩,
     fun _ => ⟨(qs_source_parameters_m 0).eval ρ,inside 0⟩⟩
 
-theorem qs_source_decode_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M 80)
+theoremₛ qs_source_decode_l (hZF) .. (hc ρ)
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3))
     (trans : M.TransitiveSet (ρ.bound 2)) (inside : ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2))
     (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := ρ.bound 3) source.1.2.1).Models ZF) :
@@ -127,13 +127,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 include hc in
 /-- 闭性用于解释相对真值，源公式只取决于收益公式本身。 -/
-private theorem qs_source_rel_l {d} (ρ : Env M d) (X : Term d) (v : Fin 12 → Term d) :
+private theoremₛ qs_source_rel_l {d} (ρ : Env M d) (X : Term d) (v : Fin 12 → Term d) :
     Formula.satisfies ρ (lr_rel_m (qs_source_m φ) X v) ↔
       Lr_env_d (X.eval ρ) (fun _ => X.eval ρ) (qs_source_m φ) (fun i => (v i).eval ρ) :=
   lr_rel_anchor_sat_l ⟨qs_source_m φ, qs_source_closed_l hc⟩ ρ X v
 
 include hc in
-private theorem qs_input_tree_l (s : Bool) {d} (ρ : Env M d)
+private theoremₛ qs_input_tree_l (s : Bool) .. (ρ)
     (X Q T σ ω a₀ Y de df a b c D l r dx dh F S S' : Term d) :
     Formula.satisfies ρ (qs_tree_m (dq_signed_m φ s) X Q T σ ω a₀ Y de df a b c D l r dx dh F S S') ↔
       qs_tree_native_d (dq_signed_m φ s) hZF (X.eval ρ) (Q.eval ρ) (T.eval ρ) (σ.eval ρ)
@@ -168,7 +168,7 @@ end
 
 noncomputable def qs_input_m (φ : Formula 1 4) : Formula 1 80 := qs_input_fields_m φ Term.bound
 
-theorem qs_input_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_input_m φ).FreeClosed := by
+theoremₛ qs_input_closed_l {φ} (hc : φ.FreeClosed) : (qs_input_m φ).FreeClosed := by
   apply qs_input_fields_m_freeClosed <;> first | exact hc | exact fun _ => rfl
 
 structure Qs_cover_data_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 80) : Prop where
@@ -194,7 +194,7 @@ structure Qs_cover_data_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 80)
   params : Jt_params_d (ρ.bound 0) (ρ.bound 2) (ρ.bound 6) (ρ.bound 7) (ρ.bound 42)
   checks : ∀ i, Check_d M (ρ.bound 19) ((qs_cover_parameters_m i).eval ρ) ((qs_cover_names_m i).eval ρ)
 
-theorem qs_input_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M 80) :
+theoremₛ qs_input_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 80) :
     Formula.satisfies ρ (qs_input_m φ) ↔ Qs_cover_data_d hZF φ ρ := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let a : Fin 80 → Term 80 := Term.bound
@@ -229,11 +229,11 @@ open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Mo
 universe u
 variable {M : Structure.{u}}
 
-theorem Qs_cover_data_d.countable_cover_l (hZFC : M.Models ZFC) {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ Qs_cover_data_d.countable_cover_l (hZFC : M.Models ZFC) {φ} (hc : φ.FreeClosed)
     (ρ : Env M 80) (data : Qs_cover_data_d (ZFC.models_zf_l hZFC) φ ρ)
     (s : Nat → M.Domain) (onto : Function.Surjective s)
     (O : Cond_order_d M (ρ.bound 17) (ρ.bound 18) (ρ.bound 17))
-    {H : M.Domain → Prop} (small : Generic_d M (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H) :
+    {H} (small : Generic_d M (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H) :
     ∃ k : M.Domain → (extension_l M (ZFC.models_zf_l hZFC) (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H).Domain,
       (∀ a, Gval_d M (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H a (k a)) ∧
       Td_cover_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O (ZFC.models_zf_l hZFC) small)))
@@ -254,9 +254,7 @@ theorem Qs_cover_data_d.countable_cover_l (hZFC : M.Models ZFC) {φ : Formula 1 
     seed.function seed.product seed.name seed.binary seed.empty seed.alphabet data.large seed.a_check seed.q_check minimum
     data.sh data.gn data.joint data.link data.pos data.neg data.params data.collapse data.bound O data.order s onto small
 
-theorem Qs_cover_data_d.countable_forces_l (hZFC : M.Models ZFC) {φ : Formula 1 4} (hc : φ.FreeClosed)
-    (ρ : Env M 80) (data : Qs_cover_data_d (ZFC.models_zf_l hZFC) φ ρ)
-    (s : Nat → M.Domain) (onto : Function.Surjective s) :
+theoremₛ Qs_cover_data_d.countable_forces_l (hZFC) .. (hc ρ data s onto) :
     Forces_d M (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) td_cover0_m
       ⟨fun i => (qs_cover_names_m i).eval ρ,ρ.free⟩ (ρ.bound 19) := by
   let hZF := ZFC.models_zf_l hZFC
@@ -282,12 +280,11 @@ theorem Qs_cover_data_d.countable_forces_l (hZFC : M.Models ZFC) {φ : Formula 1
 noncomputable def qs_cover_force_m : Formula 1 80 :=
   force_at_m td_cover0_m qs_cover_names_m (.bound 17) (.bound 18) (.bound 17) (.bound 19)
 
-theorem qs_cover_force_closed_l : qs_cover_force_m.FreeClosed := by
+theoremₛ qs_cover_force_closed_l : qs_cover_force_m.FreeClosed := by
   balance [force_at_closed_l, Eq.refl, td_cover0_closed_l]
 
 /-- 给定实际有限证书时，任意背景的原正条件都迫使两棵原树穷尽全部实数。 -/
-theorem Qs_cover_data_d.forces_l (hZFC : M.Models ZFC) {φ : Formula 1 4} (hc : φ.FreeClosed)
-    (ρ : Env M 80) (data : Qs_cover_data_d (ZFC.models_zf_l hZFC) φ ρ) :
+theoremₛ Qs_cover_data_d.forces_l (hZFC) .. (hc ρ data) :
     Forces_d M (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) td_cover0_m
       ⟨fun i => (qs_cover_names_m i).eval ρ,ρ.free⟩ (ρ.bound 19) := by
   have valid (N : Structure.{u}) (hN : N.Models ZFC) (s : Nat → N.Domain) (onto : Function.Surjective s)
@@ -318,7 +315,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 noncomputable def qs_cover_env_l (v : Fin 72 → M.Domain) (η : Fin 8 → M.Domain) : Env M 80 :=
   ⟨Fin.addCases (m := 72) (n := 8) (motive := fun _ => M.Domain) v η,fun _ => v 19⟩
 
-theorem qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
+theoremₛ qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
@@ -426,7 +423,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
+theoremₛ qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
@@ -491,7 +488,7 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 
-private theorem td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ : Env N 24)
+private theoremₛ td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ : Env N 24)
     (O : Cond_order_d N (ρ.bound 13) (ρ.bound 14) (ρ.bound 13))
     (input : Formula.satisfies ρ td_input_m) (U : N.Domain → Prop)
     (generic : Generic_d N (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) U) (hp : U (ρ.bound 15)) :
@@ -522,7 +519,7 @@ local_alias "hM" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 任一正坍缩条件迫使两树穷尽已足够；不把泛型存在性列为调用前提。 -/
-theorem td_ground_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
+theoremₛ td_ground_l {ω δ A X a Γ Y F T Λ Z G S C Q p}
     (hw : M.IsOmega ω) (hd : Woodin_d I δ) (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A)
     (pair : M.IsCartesianProduct I Y A Γ) (space : Fseq_space_d I ω Y F) (tree : Tree_d F T)
     (pair' : M.IsCartesianProduct I Z A Λ) (space' : Fseq_space_d I ω Z G) (tree' : Tree_d G S)
@@ -572,8 +569,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_cover_data_d.ground_l {φ : Formula 1 4} (hc : φ.FreeClosed)
-    (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ) {V : M.Domain}
+theoremₛ Qs_cover_data_d.ground_l {φ} (hc : φ.FreeClosed)
+    (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ) {V}
     (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V) (inside : M.mem (ρ.bound 0) V) :
     Td_cover_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70)
       (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) ∧
@@ -611,14 +608,12 @@ structure Td_winner_d (b : Bool) (ω A Y F T Z G S H J B W σ : M.Domain) : Prop
   certificate : Tp_certificate_d hZF b ω A (if b then Z else Y) (if b then G else F)
     (if b then S else T) H J σ
 
-theorem tp_payoff_l (ω A Y F T B : M.Domain) :
+theoremₛ tp_payoff_l (ω A Y F T B : M.Domain) :
     ∃ W, ∀ x, M.mem x W ↔ M.mem x B ∧ Tp_projection_d I ω A Y F T x := by
-  let ρ : Env M 5 := ⟨fun i => [ω, A, Y, F, T].get i, fun _ => ω⟩
-  let φ : UnarySchema 5 := { code := closedₛ tp_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  obtain_dep ⟨W, read⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨W, fun x => (read x).trans (and_congr_right fun _ => readₛ tp_projection_sat_l I hZF.1 ..)⟩
+  obtainₛ W, read := ⟪x ∈ B | Tp_projection_d(ω, A, Y, F, T, x)⟫ using I
+  exact ⟨W, read⟩
 
-theorem td_winner_l {ω A Γ Y F T Λ Z G S : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ td_winner_l {ω A Γ Y F T Λ Z G S} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (pair : M.IsCartesianProduct I Y A Γ) (space : Fseq_space_d I ω Y F) (tree : Tree_d F T)
     (pair' : M.IsCartesianProduct I Z A Λ) (space' : Fseq_space_d I ω Z G) (tree' : Tree_d G S)
     (disjoint : ∀ x, Tp_projection_d I ω A Y F T x → ¬ Tp_projection_d I ω A Z G S x)
@@ -651,7 +646,7 @@ local_alias "K" => kp_pair_l (ZF.modelsKP hM)
 这里把该工厂的四个输出保留为一个可调用接口，后续强迫覆盖生产器只需补上
 有限参数检查和 `td_cover0_m` 的强迫证书。
 -/
-theorem td_collapse_order_l {ω δ : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ td_collapse_order_l {ω δ} (hw) :
     ∃ C Q, Fseq_space_d K ω δ C ∧
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
       Cond_order_d M C Q C := by
@@ -659,7 +654,7 @@ theorem td_collapse_order_l {ω δ : M.Domain} (hw : M.IsOmega ω) :
   exact ⟨C, Q, space, base, order⟩
 
 /-! 给定一个正条件，有限的八个双树参数可以统一取其 check 名称。 -/
-theorem td_check_env_l {ω A Y F T Z G S C p : M.Domain} (hZFC : M.Models ZFC)
+theoremₛ td_check_env_l {ω A Y F T Z G S C p} (hZFC : M.Models ZFC)
     (hp : M.mem p C) :
     ∃ η : Env M 8,
       ∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i) := by
@@ -670,7 +665,7 @@ theorem td_check_env_l {ω A Y F T Z G S C p : M.Domain} (hZFC : M.Models ZFC)
   exact ⟨η, checks⟩
 
 /-! 由反向包含关系直接装配有限序列坍缩的条件序。 -/
-theorem td_cond_order_l (hZFC : M.Models ZFC) {C Q : M.Domain}
+theoremₛ td_cond_order_l (hZFC : M.Models ZFC) {C Q}
     (order : ∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) :
     Cond_order_d M C Q C := {
   refl := fun r hr => (order r r).mpr ⟨hr, hr, fun _ h => h⟩
@@ -680,8 +675,8 @@ theorem td_cond_order_l (hZFC : M.Models ZFC) {C Q : M.Domain}
     (KP.mem_irrefl_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) C ((order r C).mp rc).2.1).elim }
 /-! 把所有泛型扩张中的覆盖验证转成原模型中的强迫证书。
 这是现有反射判据的专门化，输入只保留覆盖语义本身。 -/
-theorem td_force_of_valid_l
-    (hZFC : M.Models ZFC) {ρ : Env M 24}
+theoremₛ td_force_of_valid_l
+    (hZFC : M.Models ZFC) {ρ}
     (O : Cond_order_d M (ρ.bound 13) (ρ.bound 14) (ρ.bound 13))
     (names : ∀ i, Name_d M (ρ.bound 13) ((td_names_m i).eval ρ))
     (hp : M.mem (ρ.bound 15) (ρ.bound 13))
@@ -706,8 +701,8 @@ theorem td_force_of_valid_l
 /-! 先把不依赖覆盖强迫证书的输入字段一次性实际生成。
 条件取有限序列空间中的空函数，因而自动落在 C 且严格小于 C；
 八个参数的规范名称则由同一个条件上的 check 递归构造。 -/
-theorem td_basic_input_l {ω δ A Y F T Z G S : M.Domain}
-    (hw : M.IsOmega ω) :
+theoremₛ td_basic_input_l {ω δ A Y F T Z G S}
+    (hw) :
     ∃ C Q p, ∃ η : Env M 8,
       Fseq_space_d K ω δ C ∧
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
@@ -725,14 +720,13 @@ theorem td_basic_input_l {ω δ A Y F T Z G S : M.Domain}
     (ω := ω) (A := A) (Y := Y) (F := F) (T := T) (Z := Z) (G := G) (S := S) (C := C) (p := e) hp
   exact_pack ⟨C, Q, e, η, collapse, order, hp, hn, checks⟩
 /-- 优化稿 2.3：一次原坍缩的强迫穷尽给出地面互补、实际赢家及反方树秩。 -/
-theorem td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
-    (hw : M.IsOmega ω) (hd : Woodin_d K δ) (rank : V_d K δ X) (hA : M.mem A X) (ha : M.mem a A)
-    (pair : M.IsCartesianProduct K Y A Γ) (space : Fseq_space_d K ω Y F) (tree : Tree_d F T)
-    (pair' : M.IsCartesianProduct K Z A Λ) (space' : Fseq_space_d K ω Z G) (tree' : Tree_d G S)
+theoremₛ td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p}
+    (hw) (hd : Woodin_d K δ) (rank : V_d K δ X) (hA : M.mem A X) (ha : M.mem a A)
+    (pair : M.IsCartesianProduct K Y A Γ) (space : Fseq_space_d K ω Y F) (tree)
+    (pair' : M.IsCartesianProduct K Z A Λ) (space' : Fseq_space_d K ω Z G) (tree')
     (disjoint : ∀ x, Tp_projection_d K ω A Y F T x → ¬ Tp_projection_d K ω A Z G S x)
     (collapse : Fseq_space_d K ω δ C)
-    (order : ∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r)
-    (hp : M.mem p C) (hn : p ≠ C) (η : Env M 8)
+    (order hp) (hn : p ≠ C) (η : Env M 8)
     (checks : ∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i))
     (force : Forces_d M C Q C td_cover0_m η p) :
     (∀ x, M.IsSetFunctionFromTo K x ω A →
@@ -759,7 +753,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_cover_data_d.determinacy_l {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ Qs_cover_data_d.determinacy_l {φ} (hc : φ.FreeClosed)
     (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ)
     (sequence : let ν := qs_source_env_l hZF ρ data.model data.inside
       Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (data.theory.native_l I hZF data.omega))))
@@ -767,7 +761,7 @@ theorem Qs_cover_data_d.determinacy_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (AC : ∃ i, Rd_entry_d i (ρ.bound 5) (ρ.bound 42))
     (σC : ∃ i, Rd_entry_d i (ρ.bound 9) (ρ.bound 42))
     (aC : ∃ i, Rd_entry_d i (ρ.bound 10) (ρ.bound 42))
-    {V : M.Domain} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
+    {V} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
     (inside : M.mem (ρ.bound 0) V) :
     Td_cover_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70)
       (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) ∧
@@ -819,7 +813,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_cover_data_d.no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed)
+theoremₛ Qs_cover_data_d.no_minimum_l {φ} (hc : φ.FreeClosed)
     (ρ : Env M 80) (data : Qs_cover_data_d hZF φ ρ)
     (sequence : let ν := qs_source_env_l hZF ρ data.model data.inside
       Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (data.theory.native_l I hZF data.omega))))
@@ -827,7 +821,7 @@ theorem Qs_cover_data_d.no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (AC : ∃ i, Rd_entry_d i (ρ.bound 5) (ρ.bound 42))
     (σC : ∃ i, Rd_entry_d i (ρ.bound 9) (ρ.bound 42))
     (aC : ∃ i, Rd_entry_d i (ρ.bound 10) (ρ.bound 42))
-    {V : M.Domain} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
+    {V} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
     (inside : M.mem (ρ.bound 0) V) : False := by
   obtain_dep ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence AC σC aC hd rank inside
   obtain_dep ⟨_,r,_,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) data.omega
@@ -893,7 +887,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
+theoremₛ qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (ω : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
@@ -916,7 +910,7 @@ theorem qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Do
     (B := e) (fun x hx => (he x hx).elim)
     (ZF.finite_countable_l I hZF hw (ZF.finite_empty_l I hZF hw he))
   obtain_dep ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l hZF hw X P.val V.val
-  obtain_dep ⟨base,fb,_⟩ := ZF.exists_constantFunction hZF I (source := ω.val) ω.property
+  obtainₛ base, fb, _ := ⟪ω.val ↦ ω.val⟫ using I via ω.property
   obtain_dep ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
       de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩ :=
     qs_context_l hZF (dq_signed_closed_l hc) hw sh gn P.property V.property A₀.property σ.property a₀.property
@@ -952,18 +946,18 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_no_derived_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Domain}
+theoremₛ qs_no_derived_minimum_l {φ} (hc : φ.FreeClosed) {c X R θ}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (rank : V_d I θ X)
     (native : N.Models ZF) (e : N.Domain → (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (elem : Pe_d e) (ω : N.Domain) (hwN : N.IsOmega ω)
     (hw : M.IsOmega (e ω).val) (certificate : Zc_model_d I (e ω).val c X R)
-    {A₀ P V W₀ σ a₀ o κ : N.Domain}
+    {A₀ P V W₀ σ a₀ o κ}
     (fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A₀ ω W₀)
     (product : Fp_product_d native ω A₀ P V) (name : Rp_name_d native ω A₀ P σ)
     (binary : Bc_binary_d ω a₀) (empty : ∀ x, ¬ N.mem x o)
     (alphabet : Entry_d N o κ A₀) (hκ : M.IsUncountableCardinal I (e ω).val (e κ).val)
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP native)) ω A₀)
-    {α Vα : M.Domain} (hα : Woodin_d I α) (rankα : V_d I α Vα)
+    {α Vα} (hα : Woodin_d I α) (rankα : V_d I α Vα)
     (inside : M.mem (e ω).val Vα) (bound : M.MemberSubset α (e κ).val) :
     let hN := native
     ∀ G, ∀ generic : Generic_d N P V P G,
@@ -1005,7 +999,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S₀ θ π K : M.Domain}
+theoremₛ qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S₀ θ π K : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
@@ -1094,7 +1088,7 @@ local_alias "K" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
 /-- 输出同一 e(σ) 的目标获胜性；目标只需 ZF，I 的分支才使用覆盖。 -/
-theorem Td_winner_d.outward_l {b : Bool} {ω A Y F T Z G S H J B W σ : M.Domain}
+theoremₛ Td_winner_d.outward_l {b} {ω A Y F T Z G S H J B W σ}
     (hw : M.IsOmega ω) (space : Fseq_space_d I ω Y F) (tree : Tree_d F T)
     (space' : Fseq_space_d I ω Z G) (tree' : Tree_d G S)
     (winner : Td_winner_d hM b ω A Y F T Z G S H J B W σ)
@@ -1120,7 +1114,7 @@ theorem Td_winner_d.outward_l {b : Bool} {ω A Y F T Z G S H J B W σ : M.Domain
       obtain ⟨k, hk, rfl⟩ := (he ω n).mp hn
       exact (image_member_l e hi he).mpr ((winner.turns k).mpr
         ⟨hk, (image_even_l hM hN e hi he hw).mpr even⟩)
-  obtain_dep ⟨B', runs⟩ := ZF.exists_functionSpace hN K (e ω) (e A)
+  obtainₛ B', runs := ⟪(e ω) ⟶ (e A)⟫ using K
   obtain_dep ⟨W', payoff⟩ := tp_payoff_l hN (e ω) (e A) (e Y) (e F) (e T) B'
   refine_pack ⟨B', W', hist, runs, turns, payoff, ⟨cert'.1, ?_⟩, cert'⟩
   intro x hx follows

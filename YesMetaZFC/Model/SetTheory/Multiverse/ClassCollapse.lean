@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.ClassDefinition
 import YesMetaZFC.Model.SetTheory.Multiverse.Forcing
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 把地集合压到 ω 上的可定义类力迫
 
@@ -30,19 +30,19 @@ section Native
 variable {M : Structure.{u}} (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
-theorem mv_collapse_bound_l {p w : M.Domain} (hw : M.IsOmega w) :
+theoremₛ mv_collapse_bound_l {p w} (hw : M.IsOmega w) :
     Mv_collapse_cond_d I p ↔ M.IsSetFunction I p ∧
       ∃ n, M.mem n w ∧ ∀ i x, M.PairMember I i x p → M.mem i n := by
   refine ⟨fun ⟨f,v,n,hv,hn,b⟩ => ?_,fun ⟨f,n,hn,b⟩ => ⟨f,w,n,hw,hn,b⟩⟩
   have eq := hv.eq_l K.1 hw
   exact ⟨f,n,eq ▸ hn,b⟩
 
-theorem mv_collapse_empty_l {b w : M.Domain} (hw : M.IsOmega w) (hb : ∀ t, ¬ M.mem t b) : Mv_collapse_cond_d I b := by
+theoremₛ mv_collapse_empty_l {b w} (hw) (hb : ∀ t, ¬ M.mem t b) : Mv_collapse_cond_d I b := by
   obtain_dep ⟨n,_,hn⟩ := hw.1.1
   exact (mv_collapse_bound_l K hw).mpr ⟨⟨fun t h => (hb t h).elim,
     fun _ _ _ ⟨t,_,h⟩ _ => (hb t h).elim⟩,n,hn,fun _ _ ⟨t,_,h⟩ => (hb t h).elim⟩
 
-theorem mv_collapse_cell_l {w i a t p : M.Domain} (hw : M.IsOmega w) (hi : M.mem i w)
+theoremₛ mv_collapse_cell_l {w i a t p} (hw) (hi : M.mem i w)
     (ht : (I).Codes t i a) (hp : M.IsSingletonOf p t) :
     Mv_collapse_cond_d I p ∧ ∀ j x, M.PairMember I j x p ↔ j = i ∧ x = a := by
   have row j x : M.PairMember I j x p ↔ j = i ∧ x = a := by
@@ -58,13 +58,13 @@ theorem mv_collapse_cell_l {w i a t p : M.Domain} (hw : M.IsOmega w) (hi : M.mem
   · exact fun j x y jx jy => ((row j x).mp jx).2.trans ((row j y).mp jy).2.symm
   · exact fun j x h => ((row j x).mp h).1.symm ▸ s.predecessor_mem
 
-private theorem mv_collapse_extend_l {p w : M.Domain} (hw : M.IsOmega w) (hp : Mv_collapse_cond_d I p) (a : M.Domain) :
+private theoremₛ mv_collapse_extend_l {p w} (hw) (hp : Mv_collapse_cond_d I p) (a : M.Domain) :
     ∃ q, Mv_collapse_cond_d I q ∧ M.MemberSubset p q ∧ ∃ i, M.PairMember I i a q := by
   obtain_dep ⟨h,n,hn,bound⟩ := (mv_collapse_bound_l K hw).mp hp
   obtain_dep ⟨t,ht⟩ := (I).total n a
-  obtain_dep ⟨c,hc⟩ := KP.exists_singleton K t
+  obtainₛ c, hc := ⟪{t}⟫
   obtain_dep ⟨f,cell⟩ := mv_collapse_cell_l K hw hn ht hc
-  obtain_dep ⟨q,hq⟩ := KP.exists_unionOfTwo K p c
+  obtainₛ q, hq := ⟪p ∪ c⟫
   obtain_dep ⟨s,ns,hs⟩ := hw.1.2 n hn
   have row i x : M.PairMember I i x q ↔ M.PairMember I i x p ∨ M.PairMember I i x c := by
     constructor
@@ -94,7 +94,7 @@ variable (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_l.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem mv_collapse_poset_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w) :
+theoremₛ mv_collapse_poset_l {w} (hw : M.native_l.IsOmega w) :
     ∃ P : Mv_poset_m M B.omega,
       (∀ p : M.native_l.Domain, B.model.mem p.val P.carrier ↔ Mv_collapse_cond_d I p) ∧
       (∀ p q : M.native_l.Domain, B.model.PairMember B.pair_l p.val q.val P.order ↔ Mv_collapse_le_d I p q) := by
@@ -115,7 +115,7 @@ theorem mv_collapse_poset_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w) 
     obtain_dep ⟨hp,hq,_⟩ := (hr p q).mp h
     have h' := (ord ⟨p,hp⟩ ⟨q,hq⟩).mp h
     exact ⟨(cond ⟨p,hp⟩).mpr h'.1,(cond ⟨q,hq⟩).mpr h'.2.1⟩
-  obtain_dep ⟨b,hb⟩ := KP.exists_empty K
+  obtainₛ b, hb := ⟪∅[M.native_l]⟫
   have bc := mv_collapse_empty_l K hw hb
   refine ⟨⟨A,R,hA,hR,⟨b.val,(cond b).mpr bc⟩,bounds,?_,?_⟩,cond,ord⟩
   · intro p hp
@@ -133,10 +133,10 @@ theorem mv_collapse_poset_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w) 
 variable {B M Z}
 
 /-- 泛型的单值性与命中性直接由实际类稠密性推出。 -/
-theorem mv_collapse_generic_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w)
+theoremₛ mv_collapse_generic_l .. (hw)
     (P : Mv_poset_m M B.omega) (cond : ∀ p : M.native_l.Domain, B.model.mem p.val P.carrier ↔ Mv_collapse_cond_d I p)
     (ord : ∀ p q : M.native_l.Domain, B.model.PairMember B.pair_l p.val q.val P.order ↔ Mv_collapse_le_d I p q)
-    {G : B.model.Domain} (g : P.generic_d G) :
+    {G} (g : P.generic_d G) :
     (∀ b : M.native_l.Domain, (∀ t, ¬ M.native_l.mem t b) → B.model.mem b.val G) ∧
     (∀ a : M.native_l.Domain, ∃ i t p : M.native_l.Domain, M.native_l.mem i w ∧
       (I).Codes t i a ∧ M.native_l.IsSingletonOf p t ∧ B.model.mem p.val G) ∧
@@ -173,7 +173,7 @@ theorem mv_collapse_generic_l {w : M.native_l.Domain} (hw : M.native_l.IsOmega w
     obtain_dep ⟨h,i,t,ht,tp⟩ := (read r).mp hpd
     obtain_dep ⟨n,nw,le⟩ := ((mv_collapse_bound_l K hw).mp h).2
     have iw := hw.transitive K n nw i (le i a ⟨t,ht,tp⟩)
-    obtain_dep ⟨c,hc⟩ := KP.exists_singleton K t
+    obtainₛ c, hc := ⟪{t}⟫
     have cc := (mv_collapse_cell_l K hw iw ht hc).1
     exact_pack ⟨i,t,c,iw,ht,hc,lift (p := r) hp cc (fun t ht => ((hc t).mp ht).symm ▸ tp)⟩
   · intro i a b p q hp hq ip iq

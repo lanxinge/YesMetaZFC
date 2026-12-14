@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S : M.Domain}
 
-theorem curry_forces_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ curry_forces_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (h : Two_step_d M B R z b A T W C S) {x t p} (hx : Name_d M C x) (ht : Curry_d M B C x t)
     (hp : M.mem p B) (hz : p ≠ z) :
     Forces_d M B R z (name_m (.bound 1) .newest) ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push t) p := by

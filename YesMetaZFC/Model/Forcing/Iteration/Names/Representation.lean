@@ -11,29 +11,26 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
+theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
     (h : Two_step_d M B R z b A T W C S) (hrow : ∀ p, M.mem p B → Row_d M α p)
     (k : Row_repr_d M α t C S D V) : ∃ F,
     M.IsSetBijectionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) F C D ∧
     (∀ c q, Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q) ∧
     ∀ c d p q, Entry_d M c p F → Entry_d M d q F → (Entry_d M p q V ↔ Entry_d M c d S) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 2 := (⟨fun _ => α, fun _ => α⟩ : Env M 1).push t
-  let φ : BinarySchema 2 := { code := closedₛ row_code_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ c q : φ.denote ρ c q ↔ Row_code_d M α t c q := readₛ row_code_sat_l hZF.1 _ _ _ _ _
-  have total c (hc : M.mem c C) : ∃ q, φ.denote ρ c q := by
+  obtainₛ F, hF, edge := ⟪c ∈ C ↦ q ∈ D | row_code_sat_l(α, t, c, q)⟫ using I
+  case total =>
+    intro c hc
     obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
     obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
-    exact ⟨q, (hφ c q).mpr ⟨p, s, hcp, hq⟩⟩
-  have unique c (_ : M.mem c C) q r (hq : φ.denote ρ c q) (hr : φ.denote ρ c r) : q = r := by
-    obtain_dep ⟨p, s, hp, hq⟩ := (hφ c q).mp hq
-    obtain_dep ⟨p', s', hp', hr⟩ := (hφ c r).mp hr
+    exact ⟨q, ⟨p, s, hcp, hq⟩⟩
+  case unique =>
+    intro c _ q r hq hr
+    obtain_dep ⟨p, s, hp, hq⟩ := hq
+    obtain_dep ⟨p', s', hp', hr⟩ := hr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     balance [row_append_unique_l, hZF.1]
-  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
-    (fun c q hc hq => (k.conditions q).mpr ⟨c, hc, (hφ c q).mp hq⟩)
-  have edge c q : Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q :=
-    (hf c q).trans (and_congr_right fun _ => hφ c q)
+  case bound => exact fun c q hc hq => (k.conditions q).mpr ⟨c, hc, hq⟩
   have inj c d q (hcq : Entry_d M c q F) (hdq : Entry_d M d q F) : c = d := by
     obtain_dep ⟨hc, p, s, hcp, hpq⟩ := (edge c q).mp hcq
     obtain_dep ⟨hd, p', s', hdp, hp'q⟩ := (edge d q).mp hdq
@@ -56,9 +53,8 @@ theorem row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
       exact (k.relation p q).mpr ⟨c, d, hc, hd, hcp, hdq, hcd⟩
 
 /-- 已有坐标阶段的预序自动反射到其实际二步表示。 -/
-theorem row_repr_order_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
-    (h : Two_step_d M B R z b A T W C S) (hrow : ∀ p, M.mem p B → Row_d M α p)
-    (k : Row_repr_d M α t C S D V) (L : Cond_order_d M D V D) : Cond_order_d M C S C := by
+theoremₛ row_repr_order_l (hZF) ..
+    (h hrow k) (L : Cond_order_d M D V D) : Cond_order_d M C S C := by
   obtain_dep ⟨F, hF, _, he⟩ := row_repr_map_l hZF h hrow k
   have fn := hF.1.1
   refine ⟨fun c hc => ?_, fun c d a hc hd ha hcd hda => ?_, fun c _ hc => ?_⟩

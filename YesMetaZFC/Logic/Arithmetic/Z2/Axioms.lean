@@ -38,7 +38,7 @@ inductive axiom_m : Sentence signature_m → Prop where
 
 noncomputable def theory_m : Theory signature_m := axiom_m
 
-theorem comprehension_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
+theoremₛ comprehension_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : Formula signature_m [] (.num :: Δ)) : Derives T Γ (comprehension_m φ) :=
   Derives.of_provable (Metatheory.Derives.forall_close_open _

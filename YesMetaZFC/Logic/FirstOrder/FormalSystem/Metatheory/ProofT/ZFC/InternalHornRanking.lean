@@ -20,7 +20,7 @@ attribute [local implicit_reducible] Expansion.model PureProjectEmbedding.reduct
 universe x u
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem allNatural_satisfies {free : SetContext} (env : Env 𝒩 [] free) (count : Nat)
+theoremₛ allNatural_satisfies {free : SetContext} (env : Env 𝒩 [] free) (count : Nat)
     (body : SetFormula (QuineEncoding.project_bound_context count) free) :
     (ObjectHornRanking.allNatural count body).satisfies env ↔
       ∀ values : Fin count → 𝒩.Carrier .set, (∀ i, mem 𝒩 (values i) (w 𝒩)) →
@@ -37,7 +37,7 @@ noncomputable def RankedAt (𝒩 : Structure.{0,0,0,x} signature) (rules : List 
       Witness (ObjectHorn.step rules) (node 𝒩 tag (List.ofFn values)) →
         HornProv 𝒩 rules (node 𝒩 tag (List.ofFn values))
 
-theorem rankedAt_satisfies (rules : List ObjectHorn.Rule) (plan : Plan) (phase : Nat)
+theoremₛ rankedAt_satisfies (rules : List ObjectHorn.Rule) (plan : Plan) (phase : Nat)
     (input : 𝒩.Carrier .set) :
     (ObjectHornRanking.atPhase ReducedProofPresentation.presentation.graph rules plan phase).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔ RankedAt 𝒩 rules plan phase input := by
@@ -48,8 +48,8 @@ theorem rankedAt_satisfies (rules : List ObjectHorn.Rule) (plan : Plan) (phase :
   simp only [Formula.satisfies, Term.eval, boundEnv_variable, boundEnv_free]
   rfl
 
-theorem rankedAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (plan : Plan) (phase : Nat) (input : 𝒩.Carrier .set) :
+theoremₛ rankedAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (rules plan phase input) :
     (ObjectHornRanking.atPhase ReducedProofPresentation.presentation.graph rules plan phase).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
     (ObjectHornRanking.atPhase ReducedProofPresentation.presentation.graph rules plan phase).satisfies
@@ -75,14 +75,13 @@ theorem rankedAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (ht.trans (iff_of_eq (congrArg (fun root => @Witness (canonical h𝒩) (ObjectHorn.step rules) root) he)))
     (hp.trans (iff_of_eq (congrArg (HornProv (canonical h𝒩) rules) he)))
 
-theorem list_values_of_length {α : Type u} {n : Nat} (fields : List α) (h : fields.length = n) :
+theoremₛ list_values_of_length {α : Type u} {n : Nat} (fields : List α) (h : fields.length = n) :
     ∃ values : Fin n → α, List.ofFn values = fields := by
   subst n
   exact ⟨(fun i => fields[i]), List.ofFn_getElem⟩
 
 /-- 将已核验的固定外壳解释为内部字段；不解码内部语法树。 -/
-theorem ranked_frame_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (plan : Plan) {n : Nat} (values : Fin n → 𝒩.Carrier .set)
+theoremₛ ranked_frame_values (h𝒩 plan) {n} (values : Fin n → 𝒩.Carrier .set)
     (hv : ∀ i, mem 𝒩 (values i) (w 𝒩)) (expr : ObjectHorn.Expr n) (hw : WellFormed plan expr) :
     ∃ fields : Fin (plan.width (frame expr).1) → 𝒩.Carrier .set,
       (∀ i, mem 𝒩 (fields i) (w 𝒩)) ∧
@@ -110,16 +109,14 @@ noncomputable def RankedDecrease (𝒩 : Structure.{0,0,0,x} signature) (rules :
       plan.phase (frame premise).1 = plan.phase (frame rule.head).1 ∧
         mem 𝒩 (exprValue 𝒩 values (rankExpr plan premise)) (exprValue 𝒩 values (rankExpr plan rule.head))
 
-theorem ranked_decrease (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (plan : Plan) (hValid : Valid plan rules) : RankedDecrease 𝒩 rules plan := by
+theoremₛ ranked_decrease (h𝒩 rules plan) (hValid : Valid plan rules) : RankedDecrease 𝒩 rules plan := by
   intro rule hr values hv _ _ _ premise hp
   rcases (hValid rule hr).2 premise hp |>.2 with h | ⟨he, hb⟩
   · exact Or.inl h
   · exact Or.inr ⟨he, by balance [PureSourceSyntaxRank.below_value, below_sound]⟩
 
 /-- 源模型中的实际下降性也可消费先前阶段证明出的图不变量。 -/
-theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (plan : Plan)
+theoremₛ horn_ranked_positive (h𝒩 rules plan)
     (hShapes : ∀ rule ∈ rules, WellFormed plan rule.head ∧ ∀ premise ∈ rule.premises, WellFormed plan premise)
     (hDecrease : RankedDecrease 𝒩 rules plan)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
@@ -170,9 +167,8 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [he.trans hValue] at hg ⊢
   balance [hPhases, plan.phase, hf, plan.slot, (hShapes rule hRule).1.1, Eq.refl]
 
-theorem horn_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (plan : Plan) (hValid : Valid plan rules)
-    {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) (hg : Witness (ObjectHorn.step rules) root) : HornProv 𝒩 rules root :=
+theoremₛ horn_valid_positive (h𝒩 rules plan hValid)
+    .. (hr hg) : HornProv 𝒩 rules root :=
   horn_ranked_positive h𝒩 rules plan
     (fun rule hr => ⟨(hValid rule hr).1, fun p hp => ((hValid rule hr).2 p hp).1⟩)
     (ranked_decrease h𝒩 rules plan hValid) hr hg

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
+theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
     (hω : M.IsOmega ω) (source : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (d : (smdl_structure_l I (R := S) source.2.1).Domain) (uniform : Sc_uniform_d I ω Y S d.val)
@@ -33,15 +33,11 @@ theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
   obtain_dep ⟨z, l, F, r, w, prog, hw, compile⟩ := source_compile_l I hZF hω φ hφ
   have hωw i := num_mem_l hZF.1 hω (hw i)
   have inj : Function.Injective w := fun i k h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hw i) (h.symm ▸ hw k))
-  let ε : Env M 3 := ⟨Fin.cases Y (Fin.cases S (fun _ => d.val)), fun _ => Y⟩
-  let ψ : UnarySchema 3 := { code := closedₛ rf_fun_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
-  obtain_dep ⟨H, sep⟩ := ZF.separation_exists_d hZF ψ ε Y
-  have codes a : M.mem a H ↔ M.mem a Y ∧ Rf_fun_d I Y S d.val a :=
-    (sep a).trans (and_congr Iff.rfl (readₛ rf_fun_sat_l I ..))
+  obtainₛ H, codes := ⟪a ∈ Y | rf_fun_sat_l(Y, S, ⌜d.val⌝ₛ, a)⟫ using I
   obtain ⟨B₀, hB₀⟩ := model.code.2.1
   obtain ⟨g₀, hg₀⟩ := (model.map.range B₀).mp hB₀
   obtain_dep ⟨_, f₀, ff₀, _⟩ := (family g₀).mp (model.map.projection.input_mem_of_pairMember hg₀)
-  obtain ⟨E₀, hE₀⟩ := ZF.exists_functionSpace hZF I ω H
+  obtainₛ E₀, hE₀ := ⟪ω ⟶ H⟫ using I
   obtain_dep ⟨a, ha₀, params⟩ := senv_params_l I hZF hE₀ ⟨f₀, (codes f₀).mpr ⟨ff₀.mem_l I, ff₀⟩⟩
     w f inj hωw (fun i => (codes (f i)).mpr ⟨(hf i).mem_l I, hf i⟩)
   have fa₀ := (hE₀ a).mp ha₀
@@ -50,7 +46,7 @@ theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
   have repr : Pe_repr_d I ω d.val Y S a := fun _ f _ h => ((codes f).mp (fa₀.output_mem_of_pairMember h)).2
   obtain_dep ⟨v, hv, eval⟩ := rc_eval_exists_l hZF source.2.1 en d ft domain family model.map.projection fa repr
   obtain_dep ⟨v', hv', transport⟩ := smap_assign_exists_l I hZF hj.1.1 hv
-  obtain_dep ⟨E', hE'⟩ := ZF.exists_functionSpace hZF I ω V
+  obtainₛ E', hE' := ⟪ω ⟶ V⟫ using I
   have out i : Rd_entry_d (w i) (ρ.bound i).val v' := by
     obtain_dep ⟨f', g', B, hif, _, gr, gp, hiB⟩ := eval (w i) (hωw i)
     have ef := fa.1.2 (w i) f' (f i) hif (params i)
@@ -64,7 +60,7 @@ theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
   obtain_dep ⟨Z, hZ, elementary⟩ := hj.2
   have hz := (hZ z).mpr ⟨l, F, r, prog⟩
   have mapped := elementary z v v' hz hv hv' transport
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   have ha := (hE a).mpr fa
   have los := rc_satisfies_l hZF hω source ext theory
     d uniform ft domain hP hU hG model hE hZ ha hv eval hz

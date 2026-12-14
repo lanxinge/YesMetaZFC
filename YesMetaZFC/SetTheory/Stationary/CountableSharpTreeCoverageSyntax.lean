@@ -40,19 +40,19 @@ set_predicate Cr_tree_total_d / cr_tree_total_fields_m (a:5) in M using Z, Z.1, 
 
 noncomputable def cr_tree_input_m : Formula 1 62 := cr_tree_input_fields_m Term.bound
 
-theorem cr_tree_input_m_freeClosed : cr_tree_input_m.FreeClosed :=
+theoremₛ cr_tree_input_m_freeClosed : cr_tree_input_m.FreeClosed :=
   cr_tree_input_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem cr_tree_input_sat_l (hc : (cr_tree_root_m true).FreeClosed) (ρ : Env M 62) :
+theoremₛ cr_tree_input_sat_l (hc : (cr_tree_root_m true).FreeClosed) (ρ : Env M 62) :
     Formula.satisfies ρ cr_tree_input_m ↔ Cr_tree_input_d Z ρ.bound := by
   balance [cr_tree_input_shape_l]
 
 noncomputable def cr_tree_total_m : Formula 1 5 := cr_tree_total_fields_m Term.bound
 
-theorem cr_tree_total_m_freeClosed : cr_tree_total_m.FreeClosed :=
+theoremₛ cr_tree_total_m_freeClosed : cr_tree_total_m.FreeClosed :=
   cr_tree_total_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem cr_tree_total_sat_l (ρ : Env M 5) : Formula.satisfies ρ cr_tree_total_m ↔ Cr_tree_total_d Z ρ.bound := by
+theoremₛ cr_tree_total_sat_l (ρ : Env M 5) : Formula.satisfies ρ cr_tree_total_m ↔ Cr_tree_total_d Z ρ.bound := by
   balance [cr_tree_total_shape_l]
 
 set_predicate Cr_tree_cover_d / cr_tree_cover_m (a:62) bound in M using Z :=
@@ -63,9 +63,9 @@ end
 noncomputable def cr_cover_args_l : Fin 5 → Fin 62 := fun i => [0,55,58,60,61].get i
 
 /-- 有限证书在任意实际泛型商中给出同一对树的规范像覆盖。 -/
-theorem cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
+theoremₛ cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
     (data : Formula.satisfies ρ cr_tree_input_m)
-    {G : M.Domain → Prop} (g : Generic_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) G) :
+    {G} (g : Generic_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) G) :
     let Z := ZFC.models_zf_l CM
     let W := extension_l M Z (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) G
     ∃ (O : Cond_order_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6))
@@ -116,8 +116,8 @@ theorem cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
     g j ground
   exact_pack ⟨O,j,ground,ji,jf,cover,hw,base.letters.product,base.sequences,pos.1,neg.1⟩
 
-private theorem cr_tree_cover_countable_l (CM : M.Models ZFC) (e : Nat → M.Domain) (onto : Function.Surjective e)
-    (ρ : Env M 62) (data : Formula.satisfies ρ cr_tree_input_m) :
+private theoremₛ cr_tree_cover_countable_l (CM) (e : Nat → M.Domain) (onto : Function.Surjective e)
+    (ρ data) :
     Formula.satisfies ρ cr_tree_cover_m := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
@@ -137,7 +137,7 @@ private theorem cr_tree_cover_countable_l (CM : M.Models ZFC) (e : Nat → M.Dom
   exact (cover (j x) (fn0_of_function_l (ZF.modelsKP ZW) lifted)).imp (lower pos) (lower neg)
 
 /-- 反射只用于找到实际泛型，返回的投影仍是原地面同一棵树的投影。 -/
-theorem cr_tree_cover_reflect_l (CM : M.Models ZFC) (ρ : Env M 62) (data : Formula.satisfies ρ cr_tree_input_m) :
+theoremₛ cr_tree_cover_reflect_l (CM ρ data) :
     Formula.satisfies ρ cr_tree_cover_m :=
   FirstOrderSemantics.countable_consequence_l cr_tree_input_m cr_tree_cover_m
     cr_tree_input_m_freeClosed cr_tree_cover_m_freeClosed (fun _ => cr_tree_cover_countable_l) CM ρ data
@@ -154,8 +154,8 @@ set_predicate Cr_cover_force_input_d / cr_cover_force_input_m (a:68) bound in M 
 private noncomputable def cr_cover_name_l (i : Fin 5) : Term 68 := .bound ⟨i.val + 63, by omega⟩
 
 /-- 原正条件迫使原树覆盖全部实数。反例若存在，可数初等反射后即由原构枝定理矛盾。 -/
-theorem cr_tree_cover_forces_l (CM : M.Models ZFC) (ρ : Env M 62) (data : Formula.satisfies ρ cr_tree_input_m)
-    {b : M.Domain} (hb : M.mem b (ρ.bound 6)) (ne : b ≠ ρ.bound 6)
+theoremₛ cr_tree_cover_forces_l (CM ρ data)
+    {b} (hb : M.mem b (ρ.bound 6)) (ne : b ≠ ρ.bound 6)
     (τ : Fin 5 → M.Domain) (names : ∀ i, Check_d M b (ρ.bound (cr_cover_args_l i)) (τ i)) :
     Forces_d M (ρ.bound 6) (ρ.bound 7) (ρ.bound 6) cr_tree_total_m ⟨τ,ρ.free⟩ b := by
   let Z := ZFC.models_zf_l CM
@@ -200,8 +200,7 @@ noncomputable def Cr_force_cover_d (P Q w Y F T S : M.Domain) : Prop :=
     (∀ i, Check_d M b ([w,Y,F,T,S].get i) (τ i)) ∧
     Forces_d M P Q P cr_tree_total_m ⟨τ,fun _ => b⟩ b
 
-theorem cr_tree_force_cover_l (CM : M.Models ZFC) (ρ : Env M 62)
-    (data : Formula.satisfies ρ cr_tree_input_m) :
+theoremₛ cr_tree_force_cover_l (CM ρ data) :
     Cr_force_cover_d (ρ.bound 6) (ρ.bound 7) (ρ.bound 0)
       (ρ.bound 55) (ρ.bound 58) (ρ.bound 60) (ρ.bound 61) := by
   intro b hb ne

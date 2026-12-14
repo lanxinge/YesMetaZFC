@@ -15,7 +15,7 @@ private set_predicate Co_name_index_d / co_name_index_m (ω f g L J) in M using 
     ∀ k ∈ ω, ∀ i ∈ ω, ∀ j ∈ ω, rd_entry0_sat_l(k,i,f) → rd_entry0_sat_l(k,j,g) →
       ∃ p ∈ L, kpair0_sat_l(p,i,j) ∧ rd_entry0_sat_l(p,k,J)⟫
 
-private theorem co_name_index_delta_l {n} (ω f g L J : Term n) :
+private theoremₛ co_name_index_delta_l {n} (ω f g L J : Term n) :
     (co_name_index_m ω f g L J).IsDelta0 := by
   refine .conj (omega0_delta_l _) (.conj (oc_square_delta_l ..)
     (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) ?_)))
@@ -26,7 +26,7 @@ private theorem co_name_index_delta_l {n} (ω f g L J : Term n) :
 private noncomputable def co_name_index_body_l : Formula 1 5 :=
   co_name_index_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-private theorem co_name_index_closed_l : co_name_index_body_l.FreeClosed := by
+private theoremₛ co_name_index_closed_l : co_name_index_body_l.FreeClosed := by
   balance [co_name_index_m_freeClosed, Eq.refl]
 
 private noncomputable def co_name_index_core_l : Kh_form_m 5 :=
@@ -35,12 +35,12 @@ private noncomputable def co_name_index_core_l : Kh_form_m 5 :=
 private noncomputable def co_name_index_form_l : Kh_form_m 0 :=
   .existsE (.existsE (.existsE (.existsE (.existsE co_name_index_core_l))))
 
-private theorem co_name_index_form_sat_l (A : M.Domain) (P : M.Domain → Prop) :
+private theoremₛ co_name_index_form_sat_l (A : M.Domain) (P : M.Domain → Prop) :
     Kh_truth_d A P co_name_index_form_l Fin.elim0 ↔ ∃ w, P w ∧ ∃ f, P f ∧ ∃ g, P g ∧ ∃ L, P L ∧ ∃ J, P J ∧
       Kh_truth_d A P co_name_index_core_l (Fin.cases J (Fin.cases L (Fin.cases g (Fin.cases f (Fin.cases w Fin.elim0))))) :=
   Iff.rfl
 
-private theorem kh_counted_trans_l {X ω : M.Domain} :
+private theoremₛ kh_counted_trans_l {X ω} :
     ∀ x, Kh_counted_in_d X ω x → ∀ y, M.mem y x → Kh_counted_in_d X ω y :=
   fun _ h _ hy => h.transitive_l hy
 
@@ -49,7 +49,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 由同一个 HC 初等性实例得到解码的三个规范参数。复用背景方块，避免另假设小模型能计数所有实数。 -/
-theorem co_name_stage_index_l {ω Ω X H A A' f g : M.Domain}
+theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hH : H_d I Ω H)
     (index : Kc_index_d I ω f g)
     (elem : ∀ n (φ : Kh_form_m n) (v : Fin n → M.Domain), (∀ i, Kh_counted_in_d X ω (v i)) →
@@ -110,7 +110,7 @@ private noncomputable def co_name_label_body_l : Formula 1 13 :=
     (.conj (kpair0_m (.bound 3) (.bound 10) (.bound 4))
       (kc_iso_m (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 5) (.bound 2) (.bound 1) .newest (.bound 3)))
 
-private theorem co_name_label_closed_l : co_name_label_body_l.FreeClosed :=
+private theoremₛ co_name_label_closed_l : co_name_label_body_l.FreeClosed :=
   ⟨kpair0_m_freeClosed _ _ _ rfl rfl rfl,kpair0_m_freeClosed _ _ _ rfl rfl rfl,
     kc_iso_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl⟩
 
@@ -118,7 +118,7 @@ noncomputable def co_name_stage_form_l : Kh_form_m 7 :=
   .existsE (.conj (.holds 0) (.existsE (.existsE (.existsE (.existsE (.existsE
     (Kh_form_m.of_formula_l co_name_label_body_l co_name_label_closed_l)))))))
 
-theorem co_name_stage_bit_truth_l (ext : Extensional M) {P : M.Domain → Prop}
+theoremₛ co_name_stage_bit_truth_l (ext : Extensional M) {P}
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (A ω z f g p α i : M.Domain)
     (own : ∀ a : Fin 7, P (([ω,z,f,g,p,α,i] : List M.Domain).get a)) :
     Kh_truth_d A P co_name_stage_form_l (fun j => [ω,z,f,g,p,α,i].get j) ↔
@@ -142,8 +142,8 @@ theorem co_name_stage_bit_truth_l (ext : Extensional M) {P : M.Domain → Prop}
       ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,by balance [Iff.mpr, read]⟩⟩
 
 /-- 母背景的 HC 正好包含解码证书，实码本身由自然数上的函数界控制。 -/
-theorem co_name_ground_label_l {ω Ω H A B z f g p α i : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hH : H_d I Ω H)
+theoremₛ co_name_ground_label_l {ω Ω H A B z f g p α i}
+    (hw lim wΩ hH)
     (baire : Baire_d I ω B) (sub : M.MemberSubset A B) :
     Co_name_stage_bit_d (Hmem_d I Ω) A ω z f g p α i ↔
       ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p α i := by
@@ -157,14 +157,11 @@ theorem co_name_ground_label_l {ω Ω H A B z f g p α i : M.Domain}
     exact_pack ⟨b,hb,bA,r,(hH r).mp hr,x,(hH x).mp hx,D,(hH D).mp hD,T,(hH T).mp hT,F,(hH F).mp hF,body⟩
 
 /-- 准备后的任一可数迭代行逐个读回带自然数标签的真实关系码。 -/
-theorem co_name_stage_label_l {ω Ω X H A A' B z f g : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
-    (baire : Baire_d I ω B) (sub : M.MemberSubset A B)
+theoremₛ co_name_stage_label_l {ω Ω X H A A' B z f g}
+    (hw lim wΩ)
+    (hΩ : M.IsHartogsNumber I Ω ω) (hH baire sub)
     (zw : M.mem z ω)
-    (index : Kc_index_d I ω f g)
-    (elem : ∀ n (φ : Kh_form_m n) (v : Fin n → M.Domain), (∀ i, Kh_counted_in_d X ω (v i)) →
-      (Kh_truth_d A' (Kh_counted_in_d X ω) φ v ↔ Kh_truth_d A (Hmem_d I Ω) φ v)) :
+    (index elem) :
     ∀ p α i, Kh_counted_in_d X ω p → Kh_counted_in_d X ω α → M.mem i ω →
       (Co_name_stage_bit_d (Kh_counted_in_d X ω) A' ω z f g p α i ↔
         ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p α i) := by
@@ -186,8 +183,8 @@ theorem co_name_stage_label_l {ω Ω X H A A' B z f g : M.Domain}
         (co_name_ground_label_l Z hw lim wΩ hH baire sub)))
 
 /-- 用一条原行内的全称公式运输整族自环；族本身可以超过该行的 HC。 -/
-theorem co_name_order_family_move_l {ω z f g i c X R d Y S j T T' A A' : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
+theoremₛ co_name_order_family_move_l {ω z f g i c X R d Y S j T T' A A'}
+    (hw) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (wH : Kh_counted_in_d X ω ω) (zH : Kh_counted_in_d X ω z)
     (fH : Kh_counted_in_d X ω f) (gH : Kh_counted_in_d X ω g) (iH : Kh_counted_in_d X ω i)
@@ -273,7 +270,7 @@ private noncomputable def co_name_chain_env_l {ω z f g o A C κ D c S : M.Domai
   ⟨fun i => [⟨C,cD⟩,⟨κ,kD⟩,⟨o,oD⟩,⟨g,gD⟩,⟨f,fD⟩,⟨z,zD⟩,⟨A,aD⟩,⟨ω,wD⟩].get i,
     fun _ => ⟨ω,wD⟩⟩
 
-private theorem co_name_chain_schema_read_l {ω z f g o A C κ D c S : M.Domain}
+private theoremₛ co_name_chain_schema_read_l {ω z f g o A C κ D c S}
     (sm : Smem_d I c D S) (tr : M.TransitiveSet D)
     (wH : Kh_counted_in_d D ω ω) (zH : Kh_counted_in_d D ω z) (fH : Kh_counted_in_d D ω f)
     (gH : Kh_counted_in_d D ω g) (oH : Kh_counted_in_d D ω o)
@@ -331,12 +328,10 @@ noncomputable def Co_name_chain_bits_d (D ω z f g o A C κ E : M.Domain) : Prop
         Co_name_stage_bit_d (Kh_counted_in_d D ω) A ω z f g p α o
 
 /-- 从同一实际模型中的运行图分离决定集。只使用该行自己的全分离。 -/
-theorem co_name_chain_bits_l {ω z f g o A C κ D c S : M.Domain}
-    (sm : Smem_d I c D S) (tr : M.TransitiveSet D)
+theoremₛ co_name_chain_bits_l {ω z f g o A C κ D c S}
+    (sm tr)
     (sep : Sep_schema_d (smdl_structure_l I (R := S) sm.1.2.1))
-    (wH : Kh_counted_in_d D ω ω) (zH : Kh_counted_in_d D ω z) (fH : Kh_counted_in_d D ω f)
-    (gH : Kh_counted_in_d D ω g) (oH : Kh_counted_in_d D ω o)
-    (aD : M.mem A D) (cD : M.mem C D) (kD : M.mem κ D) :
+    (wH zH fH gH oH aD cD kD) :
     ∃ E, M.mem E D ∧ Co_name_chain_bits_d D ω z f g o A C κ E := by
   let L := smdl_structure_l I (R := S) sm.1.2.1
   let ρ := co_name_chain_env_l Z sm (wH.mem_l tr) (zH.mem_l tr) (fH.mem_l tr)
@@ -360,15 +355,12 @@ private noncomputable def co_name_bits_formula_l : Formula 1 9 :=
   .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3))
     (pred_m co_name_chain_schema_l (fun i => .bound i.succ.succ) .newest)))
 
-private theorem co_name_bits_closed_l : co_name_bits_formula_l.FreeClosed := by
+private theoremₛ co_name_bits_closed_l : co_name_bits_formula_l.FreeClosed := by
   have h := pred_m_freeClosed co_name_chain_schema_l (fun i => Term.bound i.succ.succ) .newest (fun _ => rfl) rfl
   exact ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,h⟩
 
-private theorem co_name_bits_formula_read_l {ω z f g o A C κ E D c S : M.Domain}
-    (sm : Smem_d I c D S) (tr : M.TransitiveSet D)
-    (wH : Kh_counted_in_d D ω ω) (zH : Kh_counted_in_d D ω z) (fH : Kh_counted_in_d D ω f)
-    (gH : Kh_counted_in_d D ω g) (oH : Kh_counted_in_d D ω o)
-    (aD : M.mem A D) (cD : M.mem C D) (kD : M.mem κ D) (eD : M.mem E D) :
+private theoremₛ co_name_bits_formula_read_l {ω z f g o A C κ E D c S}
+    (sm tr wH zH fH gH oH aD cD kD) (eD : M.mem E D) :
     let ρ := co_name_chain_env_l Z sm (wH.mem_l tr) (zH.mem_l tr) (fH.mem_l tr)
       (gH.mem_l tr) (oH.mem_l tr) aD cD kD
     Formula.satisfies (ρ.push ⟨E,eD⟩) co_name_bits_formula_l ↔ Co_name_chain_bits_d D ω z f g o A C κ E := by
@@ -405,14 +397,13 @@ private theorem co_name_bits_formula_read_l {ω z f g o A C κ E D c S : M.Domai
     exact ((test i).mp (h i)).mpr aκ
 
 /-- 运行、参数谓词和决定集沿同一实际初等箭头搬运，保留完整逐位判据。 -/
-theorem co_name_chain_bits_move_l {ω z f g o D D' c S c' S' j A A' C C' κ κ' E E' : M.Domain}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet D) (tr' : M.TransitiveSet D')
-    (sm : Smem_d I c D S) (sm' : Smem_d I c' D' S') (map : Smap_d I ω c c' D D' j)
-    (wH : Kh_counted_in_d D ω ω) (zH : Kh_counted_in_d D ω z) (fH : Kh_counted_in_d D ω f)
-    (gH : Kh_counted_in_d D ω g) (oH : Kh_counted_in_d D ω o)
+theoremₛ co_name_chain_bits_move_l {ω z f g o D D' c S c' S' j A A' C C' κ κ' E E'}
+    (hw tr) (tr' : M.TransitiveSet D')
+    (sm) (sm' : Smem_d I c' D' S') (map : Smap_d I ω c c' D D' j)
+    (wH zH fH gH oH)
     (wH' : Kh_counted_in_d D' ω ω) (zH' : Kh_counted_in_d D' ω z) (fH' : Kh_counted_in_d D' ω f)
     (gH' : Kh_counted_in_d D' ω g) (oH' : Kh_counted_in_d D' ω o)
-    (aa : Rd_entry_d A A' j) (cc : Rd_entry_d C C' j) (kk : Rd_entry_d κ κ' j) (ee : Rd_entry_d E E' j) :
+    (aa) (cc : Rd_entry_d C C' j) (kk : Rd_entry_d κ κ' j) (ee : Rd_entry_d E E' j) :
     Co_name_chain_bits_d D ω z f g o A C κ E ↔ Co_name_chain_bits_d D' ω z f g o A' C' κ' E' := by
   have input {x y} (h : Rd_entry_d x y j) := map.1.1.input_mem_of_pairMember h
   have output {x y} (h : Rd_entry_d x y j) := map.1.1.output_mem_of_pairMember h

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 对每个实际正则遗传截面成立的句子，在整个大壳中可限制到其内部候选。 -/
-theorem co_section_valid_l (s : Sentence)
+theoremₛ co_section_valid_l (s : Sentence)
     (valid : Il_regular_sentence_d.{u} s) :
     Co_large_sentence_d.{u} (co_section_sentence_l s) := by
   intro F CF ω θ H hw wθ lim strong layer nH
@@ -48,16 +48,16 @@ theorem co_section_valid_l (s : Sentence)
       (image_env_l Subtype.val τ) .newest Fin.elim0 rfl (fun i => Fin.elim0 i)).mpr sat)
 
 /-- 实际大遗传片段中的正则候选具有完整 KP 理论，包括原模式的每个实例。 -/
-theorem co_regular_kp_l (s : Sentence) (hs : KP s) : Il_regular_sentence_d.{u} s :=
+theoremₛ co_regular_kp_l (s) (hs : KP s) : Il_regular_sentence_d.{u} s :=
   fun _ CF _ _ _ _ _ hw reg wχ hD src => (mh_h_kp_l CF hw reg.isLimitOrdinal wχ hD src).2 s hs
 
 /-- 正则候选上的有限关系代数也由同一限制句保持。 -/
-theorem co_regular_algebra_l : Il_regular_sentence_d.{u} ⟨sc_algebra_m,sc_algebra_closed_l⟩ :=
+theoremₛ co_regular_algebra_l : Il_regular_sentence_d.{u} ⟨sc_algebra_m,sc_algebra_closed_l⟩ :=
   fun _ CF _ _ _ _ _ hw reg wχ hD src =>
     (Structure.satisfiesSentence_iff _ _).mpr fun g =>
       (mh_h_coded_theory_l CF hw reg.isLimitOrdinal wχ hD src).algebra src.1.2.1 ⟨Fin.elim0,g⟩
 
-theorem co_large_algebra_valid_l : Co_large_sentence_d.{u} ⟨sc_algebra_m,sc_algebra_closed_l⟩ := by
+theoremₛ co_large_algebra_valid_l : Co_large_sentence_d.{u} ⟨sc_algebra_m,sc_algebra_closed_l⟩ := by
   intro F CF w θ H hw wθ lim _ layer nH
   let Z := ZFC.models_zf_l CF
   let I := kp_pair_l (ZF.modelsKP Z)
@@ -68,17 +68,17 @@ theorem co_large_algebra_valid_l : Co_large_sentence_d.{u} ⟨sc_algebra_m,sc_al
     ((mh_h_coded_theory_l CF hw lim wθ layer src).algebra src.1.2.1 ⟨ρ.bound,ρ.free⟩)
 
 /-- 任意标准分离实例在每个实际正则截面上成立，随后用良基背景解码全部实际公式码。 -/
-theorem co_regular_sep_l {n} (φ : UnarySchema n) : Il_regular_sentence_d.{u} (Axioms.Schema.separation φ) :=
+theoremₛ co_regular_sep_l {n} (φ : UnarySchema n) : Il_regular_sentence_d.{u} (Axioms.Schema.separation φ) :=
   fun _ CF _ _ _ _ _ _ reg _ hD src =>
     (Structure.satisfiesSentence_iff _ _).mpr fun g =>
       (Formula.satisfies_forallClosure_iff g (Axioms.Schema.separationCore φ)).mpr fun v =>
         (Axioms.Schema.separation_sat_iff_d ⟨v,g⟩ φ).mpr
           (mh_h_separation_l CF reg.isLimitOrdinal hD src φ ⟨v,g⟩)
 
-theorem co_regular_uniform_l {n} (φ : BinarySchema n) : Il_regular_sentence_d.{u} (co_ordinal_uniform_s φ) :=
+theoremₛ co_regular_uniform_l {n} (φ : BinarySchema n) : Il_regular_sentence_d.{u} (co_ordinal_uniform_s φ) :=
   fun _ CF _ _ _ _ _ hw reg wχ hD src => co_ordinal_uniform_h_l CF hw reg wχ hD src φ
 
-theorem co_regular_axiom_l (s : Sentence) (hs : Il_cut_axiom_d s) : Il_regular_sentence_d.{u} s := by
+theoremₛ co_regular_axiom_l (s) (hs : Il_cut_axiom_d s) : Il_regular_sentence_d.{u} s := by
   cases hs with
   | kp_axiom s h => exact co_regular_kp_l s h
   | sep φ => exact co_regular_sep_l φ

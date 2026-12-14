@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.KP.Kuratowski
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 在给定值域界内用分离构造实际函数图 -/
 namespace YesMetaZFC.SetTheory

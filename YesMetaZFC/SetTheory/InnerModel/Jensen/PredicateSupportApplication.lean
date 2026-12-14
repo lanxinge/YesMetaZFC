@@ -12,7 +12,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem pr_na_pack_unique_l (Z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) {n}
+private theoremₛ pr_na_pack_unique_l (Z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) {n}
     {P Q U V : Fin n → M.Domain} {S T : Fin (n+1) → M.Domain}
     (p : ∀ i, Ra_np_d (U i) (P i) (S i.succ) (S i.castSucc))
     (q : ∀ i, Ra_np_d (V i) (Q i) (T i.succ) (T i.castSucc)) (e : S 0 = T 0) : P = Q := by
@@ -44,10 +44,10 @@ private noncomputable def pr_na_guard_m (n : Nat) : Formula 1 (pr_na_arity_l n+3
       (pr_base_m (ra_np_m (pr_na_row_t i 14) (pr_na_row_t i 13) (pr_na_tail_t i.succ) (pr_na_tail_t i.castSucc)))
       (pr_nv_eval_m (fun j => pr_na_row_t i ⟨j.val,by omega⟩) (pr_na_row_t i 12) (pr_na_arg_t n 2) (pr_na_row_t i 13))))
 
-private theorem pr_na_guard_delta_l (n : Nat) : Pr_delta_d (pr_na_guard_m n) :=
+private theoremₛ pr_na_guard_delta_l (n : Nat) : Pr_delta_d (pr_na_guard_m n) :=
   .conj (.pure (.atom ..)) (.rb_conj_l (fun _ => .conj (.pure (ra_np_delta_l ..)) (pr_nv_eval_delta_l ..)))
 
-private theorem pr_na_guard_closed_l (n : Nat) : (pr_na_guard_m n).FreeClosed :=
+private theoremₛ pr_na_guard_closed_l (n) : (pr_na_guard_m n).FreeClosed :=
   ⟨pr_base_closed_l _ ((Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩),
     (rb_conj_closed_l _).mpr (fun _ => ⟨pr_base_closed_l _ (ra_np_m_freeClosed _ _ _ _ rfl rfl rfl rfl),
       pr_nv_eval_closed_l _ _ _ _ (fun _ => rfl) rfl rfl rfl⟩)⟩
@@ -58,37 +58,36 @@ private def pr_na_env_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_a
 private def pr_na_row_data_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D) :
     Fin (pr_na_arity_l n) → D := Fin.addCases (fun i : Fin (15*n) => a ⟨i.val/15,by omega⟩ ⟨i.val%15,by omega⟩) b
 
-private theorem pr_na_row_data_row_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D)
+private theoremₛ pr_na_row_data_row_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D)
     (i : Fin n) (j : Fin 15) : pr_na_row_data_l a b (pr_na_slot_l i j) = a i j := by
   have eq : pr_na_slot_l i j = (⟨15*i.val+j.val,by omega⟩ : Fin (15*n)).castAdd (n+1) := rfl
   rw [eq,pr_na_row_data_l,Fin.addCases_left]
   congr 1 <;> apply Fin.ext <;> dsimp <;> omega
 
-private theorem pr_na_row_data_tail_l {D : Type u} {n} (a : Fin n → Fin 15 → D) (b : Fin (n+1) → D)
+private theoremₛ pr_na_row_data_tail_l .. (a b)
     (i : Fin (n+1)) : pr_na_row_data_l a b (pr_na_tail_l i) = b i := by
   change Fin.addCases _ b (Fin.natAdd (15*n) i) = b i
   exact Fin.addCases_right ..
 
-private theorem pr_na_eval_row_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_arity_l n) → N.Domain)
-    (i : Fin n) (j : Fin 15) : (pr_na_row_t i j).eval (pr_na_env_l ρ a) = a (pr_na_slot_l i j) := by
+private theoremₛ pr_na_eval_row_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_arity_l n) → N.Domain)
+    (i j) : (pr_na_row_t i j).eval (pr_na_env_l ρ a) = a (pr_na_slot_l i j) := by
   change Fin.addCases (motive := fun _ => N.Domain) a ρ.bound ((pr_na_slot_l i j).castAdd 3) = _
   exact Fin.addCases_left ..
 
-private theorem pr_na_eval_tail_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_arity_l n) → N.Domain)
-    (i : Fin (n+1)) : (pr_na_tail_t i).eval (pr_na_env_l ρ a) = a (pr_na_tail_l i) := by
+private theoremₛ pr_na_eval_tail_l {N} {n} (ρ a i) : (pr_na_tail_t i).eval (pr_na_env_l ρ a) = a (pr_na_tail_l i) := by
   change Fin.addCases (motive := fun _ => N.Domain) a ρ.bound ((pr_na_tail_l i).castAdd 3) = _
   exact Fin.addCases_left ..
 
-private theorem pr_na_eval_arg_l {N : Structure.{u}} {n} (ρ : Env N 3) (a : Fin (pr_na_arity_l n) → N.Domain)
+private theoremₛ pr_na_eval_arg_l {N} {n} (ρ a)
     (i : Fin 3) : (pr_na_arg_t n i).eval (pr_na_env_l ρ a) = ρ.bound i := by
   change Fin.addCases (motive := fun _ => N.Domain) a ρ.bound (Fin.natAdd _ i) = _
   exact Fin.addCases_right ..
 
 set_option backward.isDefEq.respectTransparency false in
 /-- 将任意 Σ₁ 查询编译为三个参数的查询，实参由同一份序数支持恢复。 -/
-theorem pr_na_query_l (Z : M.Models ZF) {ω A α c C R γ L : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) {n} {φ : Formula 1 (n+1)}
+theoremₛ pr_na_query_l (Z) {ω A α c C R γ L}
+    (hw) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) {n} {φ}
     (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed) :
     let k := ZF.modelsKP Z
     let N := smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1
@@ -178,9 +177,9 @@ theorem pr_na_query_l (Z : M.Models ZF) {ω A α c C R γ L : M.Domain}
     · have e : (fun i => a (pr_na_slot_l i 12)) = x := funext fun i => s i 12
       exact e.symm ▸ h
 
-private theorem pr_na_pack_l (Z : M.Models ZF)
+private theoremₛ pr_na_pack_l (Z)
     {ω A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ B Q d S j : M.Domain}
-    (hw : M.IsOmega ω) (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
+    (hw) (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
     (low₀ : M.MemberSubset ρ₀ B₀) (tr : M.TransitiveSet B)
     (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀) (s : Spred_d (kp_pair_l (ZF.modelsKP Z)) d B Q S)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 s.1)
@@ -212,15 +211,13 @@ private theorem pr_na_pack_l (Z : M.Models ZF)
       Fin.cases ⟨jf,jr,jj⟩ (fun i => tails i)⟩
 
 /-- 所有实参都有源归约的名字时，为原查询的规范见证也构造一个源名字。 -/
-theorem Ra_r1_d.pullback_family_l (Z : M.Models ZF)
-    {ω A α c C R L γ ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
+theoremₛ Ra_r1_d.pullback_family_l (Z)
+    {ω A α c C R L γ ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j}
+    (hw oa hC hs og hL)
     (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pc : M.mem p C)
-    (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
+    (ob₀ h₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ s₀)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
-    {n} {φ : Formula 1 (n+1)} (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed)
+    {n} {φ} (hφ cφ)
     (η : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) n)
     (names : ∀ i, ∃ P P', Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P ∧ M.MemberSubset P ρ₀ ∧ Rd_entry_d P P' j ∧
       Ra_nv_val_d (ZF.modelsKP Z) A C L p P' (η.bound i).val)

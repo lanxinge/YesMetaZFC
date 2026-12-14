@@ -13,10 +13,10 @@ open Definitional.Project InnerModel Internal LargeCardinal Model.Forcing.Intern
 universe u
 
 /-- 超幂常值像的标准数迹与地面相同。带一个指定参数回拉同构。 -/
-theorem gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Omega_std_d V.omega)
+theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Omega_std_d V.omega)
     (count : ∃ e : Nat → V.model.Domain, Function.Surjective e)
-    (K Q : V.world_m) (KZ : K.native_l.Models ZFC) {d u : K.native_l.Domain}
-    (ultra : FilterZF.Maximal_d (ℳ := K.native_l) d u) {p : V.model.Domain}
+    (K Q : V.world_m) (KZ : K.native_l.Models ZFC) {d u}
+    (ultra : FilterZF.Maximal_d (ℳ := K.native_l) d u) {p}
     (hp : let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l KZ))
       Mv_quotient_d Q p (fun s : Nu_rep_m I d => s.graph.val) (Nu_eq_d I u) (Nu_mem_d I u))
     (a₀ : K.native_l.Domain) :
@@ -41,8 +41,8 @@ theorem gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Omega
       (formula_image_l i io im φ η)
   have mem (x y : K.native_l.Domain) : Q.native_l.mem (f x) (f y) ↔ K.native_l.mem x y :=
     (im (j x) (j y)).symm.trans (nu_image_member_l I ultra.1 ultra.2.1 (hj x) (hj y))
-  obtain_dep ⟨a,ha⟩ := ZF.exists_omega Z
-  obtain_dep ⟨b,hb⟩ := ZF.exists_omega (ZFC.models_zf_l QZ)
+  obtainₛ a, ha := ⟪ωₛ[K.native_l]⟫
+  obtainₛ b, hb := ⟪ωₛ[Q.native_l]⟫
   have ssy (P : Nat → Prop) : Mv_ssy_d K.native_l P ↔ Mv_ssy_d Q.native_l P := by
     refine ⟨fun ⟨x,hx⟩ => ⟨f x,fun n => ?_⟩,?_⟩
     · obtain_dep ⟨k,hk⟩ := num_exists_l (ZF.modelsKP Z) n
@@ -70,7 +70,7 @@ theorem gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Omega
   rw [js] at pair
   exact ⟨s,hs,pair⟩
 
-theorem gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (D U : M.native_l.Domain) (hU : FilterZF.Maximal_d (ℳ := M.native_l) D U) :
     ∃ (q : SG_set.{u}) (z : M.zfc_d w), (gh_sg_m hw).ultrapower_d M M z D U q ∧
@@ -78,7 +78,7 @@ theorem gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.Is
   let B := gh_sg_m hw
   obtain_dep ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω Ms
   obtain_dep ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
@@ -187,13 +187,12 @@ theorem gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.Is
   exact_pack ⟨q,cM,⟨hU,ext⟩,v s,su,eq ▸ push s (f u) read_u⟩
 
 /-- 取真正延拓 ω 尾滤子的内部超滤子，得到弱反向超幂公理。 -/
-theorem gh_sg_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code) :
+theoremₛ gh_sg_reverse_ultrapower_l .. (hw M hM) :
     ∃ (P : (gh_sg_m hw).world_m) (z : P.zfc_d w) (a U : P.native_l.Domain) (q : SG_set.{u}),
       Gh_family_d (gh_sg_m hw) P.code ∧ P.native_l.IsOmega a ∧ (gh_sg_m hw).ultrapower_d P M z a U q := by
   obtain_dep ⟨cM,_,_⟩ := gh_family_code_l M hM
   have Z := (gh_sg_m hw).models_l cM
-  obtain_dep ⟨a,ha⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+  obtainₛ a, ha := ⟪ωₛ[M.native_l]⟫
   obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z ha
   obtain_dep ⟨q,z,h,_⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM a U hU
   exact_pack ⟨M,z,a,U,q,hM,ha,h⟩

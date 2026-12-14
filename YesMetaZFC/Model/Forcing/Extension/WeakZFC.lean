@@ -10,9 +10,9 @@ variable {M : Structure.{u}}
 
 /-- 原名的实际求值与内部名商使用同一个力迫判据。
     对任意原句子据此转移真值，将名商的完整 ZFC 保持送到实际求值结构。 -/
-theorem val_extension_zfc_l {B R z : M.Domain} (O : Cond_order_d M B R z) (h : M.Models ZFC)
+theoremₛ val_extension_zfc_l {B R z} (O : Cond_order_d M B R z) (h : M.Models ZFC)
     (wf : _root_.WellFounded M.mem) (empty : ∃ t, Name_d M B t)
-    {U : M.Domain → Prop} (g : Generic_d M B R z U) :
+    {U} (g : Generic_d M B R z U) :
     (ext_structure_l (name_domain_l M wf (ground_setlike_l M) B empty) U).Models ZFC := by
   let Z := ZFC.models_zf_l h
   let W := name_domain_l M wf (ground_setlike_l M) B empty

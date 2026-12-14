@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Ground.SmallMeasureBase
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_SmallMeasure
 /-! # 同一小强迫扩张中的超滤基 -/
@@ -25,8 +25,8 @@ private set_predicate Sm_large_d / sm_large_m (b t U p) in M :=
 
 variable (hZFC) in
 /-- 小强迫扩张中的每个子集或其补集，都包含一个原测度一集。 -/
-theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : G b)
-    {e : M.Domain → (E).Domain} (ei : Function.Injective e)
+theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : G b)
+    {e} (ei : Function.Injective e)
     (ef : ∀ a x, (E).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
     {D μ k} (hμ : M.mem μ κ)
@@ -39,21 +39,14 @@ theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : 
   have ZE := preserves_zf_l O Z gen
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet ZE (e D)
-  let ψ : UnarySchema 1 := { code := closedₛ sm_basis_m (.bound 1) .newest }
-  let σ : Env E 1 := ⟨fun _ => e U,fun _ => e U⟩
-  obtain_dep ⟨V,sep⟩ := ZF.separation_exists_d ZE ψ σ P
+  obtainₛ V, sep := ⟪X ∈ 𝒫(e D) | ∃ A ∈ ⌜e U⌝ₛ, A ⊆ X⟫
   have basis X : (E).mem X V ↔ (E).MemberSubset X (e D) ∧
       ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X := by
-    have sat : ψ.denote σ X ↔ ∃ A, (E).mem A (e U) ∧ (E).MemberSubset A X := by
-      simp only [ψ,sm_basis_m,schema_eval,Formula.satisfies_existsMem_iff,
-        Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
-      rfl
-    exact (sep X).trans (and_congr (power X) (sat.trans
-      ⟨fun ⟨A,hA,s⟩ => by
-        obtain ⟨C,hC,rfl⟩ := (ef U A).mp hA
-        exact ⟨C,hC,s⟩,
-        fun ⟨A,hA,s⟩ => ⟨e A,(image_member_l e ei ef).mpr hA,s⟩⟩))
+    refine (sep X).trans (and_congr_right fun _ => ⟨?_, ?_⟩)
+    · rintro ⟨A, hA, s⟩
+      obtain ⟨C, hC, rfl⟩ := (ef U A).mp hA
+      exact ⟨C, hC, s⟩
+    · exact fun ⟨A, hA, s⟩ => ⟨e A, (image_member_l e ei ef).mpr hA, s⟩
   have filter : FilterZF.IsFilter_d (ℳ := E) (e D) V := by
     refine ⟨fun X hX => ((basis X).mp hX).1,
       (basis _).mpr ⟨fun _ h => h,D,ultra.1.2.1,fun _ h => h⟩,?_,?_⟩
@@ -91,15 +84,11 @@ theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : 
         simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
           Formula.satisfies_neg_iff, sm_large_sat_l Z.1,sm_hit_sat_l Z.1,L]
         rfl
-      obtain_dep ⟨Q,qpower⟩ := ZF.exists_powerSet Z D
+      obtainₛ Q, qpower := ⟪𝒫(D)⟫
       obtain_dep ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
         intro p _
-        let θ : UnarySchema 3 := { code := closedₛ sm_hit_m (.bound 1) (.bound 2) (.bound 3) .newest }
-        let τ : Env M 3 := ⟨fun i => [b,t,p].get i,fun _ => b⟩
-        obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d Z θ τ D
-        have spec a : M.mem a A ↔ M.mem a D ∧ Sm_hit_d b t p a :=
-          (hA a).trans (and_congr_right fun _ => readₛ sm_hit_sat_l Z.1 ..)
-        obtain_dep ⟨C,hC⟩ := KP.difference_exists_d K A D
+        obtainₛ A, spec := ⟪a ∈ D | Sm_hit_d(b, t, p, a)⟫
+        obtainₛ C, hC := ⟪z ∈ D | z ∉ A⟫
         rcases FilterZF.maximal_decides_d K qpower ultra (fun a ha => ((spec a).mp ha).1) hC
           with aU | cU
         · exact ⟨D,ultra.1.2.1,(read p D).mpr (Or.inl ⟨A,aU,fun a ha => ((spec a).mp ha).2⟩)⟩
@@ -147,7 +136,7 @@ private set_predicate sm_guard_native_d / sm_guard_m (i a) in M using diag satis
 
 end
 
-@[simp] private theorem sm_guard_closed_l (diag : Bool) {n} (i a : Term n)
+@[simp] private theoremₛ sm_guard_closed_l (diag : Bool) {n} (i a : Term n)
     (hi : i.freeSupport = []) (ha : a.freeSupport = []) : (sm_guard_m diag i a).FreeClosed := by
   cases diag <;> simp [sm_guard_m,Definitional.Formula.FreeClosed,hi,ha]
 
@@ -160,7 +149,7 @@ private set_predicate sm_bound_native_d / sm_bound_m (b t p l U C) in M using di
 
 end
 
-private theorem sm_bound_sat_l (h : Extensional M) (diag : Bool) {n} (ρ : Env M n)
+private theoremₛ sm_bound_sat_l (h : Extensional M) (diag) {n} (ρ : Env M n)
     (b t p l U C : Term n) : Formula.satisfies ρ (sm_bound_m diag b t p l U C) ↔
       (Sm_func_d (b.eval ρ) (t.eval ρ) (p.eval ρ) (l.eval ρ) (U.eval ρ) →
         ∀ a, M.mem a (C.eval ρ) → ∀ i, M.mem i (l.eval ρ) →
@@ -170,58 +159,49 @@ private theorem sm_bound_sat_l (h : Extensional M) (diag : Bool) {n} (ρ : Env M
     simp [sm_bound_m,sm_guard_m,Formula.satisfies_truth_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       sm_func_sat_l h,sm_row_sat_l h,Definitional.Term.eval_weaken]
 
-private theorem sm_row_graph_l (hZF : M.Models ZF) {t p l D : M.Domain}
+private theoremₛ sm_row_graph_l (hZF : M.Models ZF) {t p l D}
     (top : M.mem D U) (single : Sm_func_d b t p l U) :
     ∃ H, Fn0_d l U H ∧ ∀ i, M.mem i l → ∀ A, M.mem A U →
       Sm_row_d b t p i A → Rd_entry_d i A H := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let ρ : Env M 5 := ⟨fun i => [b,t,p,U,D].get i,fun _ => b⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ .disj
-      (.conj (.mem .newest (.bound 5)) (sm_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest))
-      (.conj (.neg (Formula.existsMem (.bound 5)
-        (sm_row_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)))
-        (Formula.extensionalEq .newest (.bound 6))) }
-  have read i A : φ.denote ρ i A ↔
-      M.mem A U ∧ Sm_row_d b t p i A ∨ (¬ ∃ C, M.mem C U ∧ Sm_row_d b t p i C) ∧ A = D := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      Formula.satisfies_existsMem_iff,sm_row_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨H,hH,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := l) (target := U) (by
+  obtainₛ H, hH, graph := ⟪i ∈ l ↦ A ∈ U |
+    A ∈ U ∧ Sm_row_d(b, t, p, i, A) ∨ (¬ ∃ C ∈ U, Sm_row_d(b, t, p, i, C)) ∧ A = D⟫ using I
+  case total =>
     intro i _
     by_cases h : ∃ A, M.mem A U ∧ Sm_row_d b t p i A
     · obtain_dep ⟨A,hA,row⟩ := h
-      exact ⟨A,(read i A).mpr (Or.inl ⟨hA,row⟩)⟩
-    · exact ⟨D,(read i D).mpr (Or.inr ⟨h,rfl⟩)⟩) (by
-      intro i hi A A' h h'
-      rcases (read i A).mp h with ⟨hA,row⟩ | ⟨no,rfl⟩ <;>
-        rcases (read i A').mp h' with ⟨hA',row'⟩ | ⟨no',rfl⟩
-      · balance [single]
-      · exact (no' ⟨A,hA,row⟩).elim
-      · exact (no ⟨A',hA',row'⟩).elim
-      · rfl) (by
-        intro i A _ h
-        rcases (read i A).mp h with ⟨hA,_⟩ | ⟨_,rfl⟩
-        · exact hA
-        · exact top)
+      exact ⟨A,(Or.inl ⟨hA,row⟩)⟩
+    · exact ⟨D,(Or.inr ⟨h,rfl⟩)⟩
+  case unique =>
+    intro i hi A A' h h'
+    rcases h with ⟨hA,row⟩ | ⟨no,rfl⟩ <;>
+      rcases h' with ⟨hA',row'⟩ | ⟨no',rfl⟩
+    · balance [single]
+    · exact (no' ⟨A,hA,row⟩).elim
+    · exact (no ⟨A',hA',row'⟩).elim
+    · rfl
+  case bound =>
+    intro i A _ h
+    rcases h with ⟨hA,_⟩ | ⟨_,rfl⟩
+    · exact hA
+    · exact top
   have entry i hi A hA row : Rd_entry_d i A H :=
-    (graph i A).mpr ⟨hi,(read i A).mpr (Or.inl ⟨hA,row⟩)⟩
+    (graph i A).mpr ⟨hi,(Or.inl ⟨hA,row⟩)⟩
   exact ⟨H,by balance [fn0_of_function_l] ,entry⟩
 
-private theorem sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : G b)
-    {e : M.Domain → (E).Domain} (ei : Function.Injective e)
+private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : G b)
+    {e} (ei : Function.Injective e)
     (ef : ∀ a x, (E).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
     {D μ k l} (hμ : M.mem μ κ)
     (size : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) k B μ)
-    (top : M.mem D U) (complete : Ed_complete_d κ D U)
-    {V F : (E).Domain}
+    (top) (complete : Ed_complete_d κ D U)
+    {V F}
     (basis : ∀ X, (E).mem X V ↔ (E).MemberSubset X (e D) ∧
       ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X)
     (fn : Fn0_d (e l) V F)
-    (diag : Bool)
+    (diag)
     (meet : ∀ H, Fn0_d l U H → ∃ C, M.mem C U ∧
       ∀ a, M.mem a C → ∀ i, M.mem i l → (diag = true → M.mem i a) →
         ∀ A, M.mem A U → Rd_entry_d i A H → M.mem a A) :
@@ -248,7 +228,7 @@ private theorem sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R 
     obtain_dep ⟨X,hX,ix⟩ := fF.2.2 i hi
     obtain_dep ⟨_,A,hA,ax⟩ := (basis X).mp hX
     exact ⟨e A,(image_member_l e ei ef).mpr hA,(read i (e A)).mpr ⟨X,hX,ix,ax⟩⟩)
-  obtain_dep ⟨S,prod⟩ := ZF.exists_cartesianProduct Z I l U
+  obtainₛ S, prod := ⟪l × U⟫ using I
   have prodE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) e ei ef prod
   obtain ⟨t,trace⟩ := sm_trace_l O gen hb ei ec (D := S) (X := L) (by
     intro q hq
@@ -294,13 +274,8 @@ private theorem sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R 
 
 variable (hZFC) in
 /-- 小强迫中任意载体上的 κ 完备超滤由原测度一集生成，且精确保留地面迹。 -/
-theorem sm_complete_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
-    (hb : G b) {e : M.Domain → (E).Domain} (ei : Function.Injective e)
-    (ef : ∀ a x, (E).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
-    {D μ k} (hμ : M.mem μ κ)
-    (size : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) k B μ)
-    (ultra : FilterZF.Maximal_d (ℳ := M) D U) (complete : Ed_complete_d κ D U) :
+theoremₛ sm_complete_l (O gen hb) .. (ei ef ec) (hμ size)
+    (ultra : FilterZF.Maximal_d (ℳ := M) D U) (complete) :
     ∃ V, FilterZF.Maximal_d (ℳ := E) (e D) V ∧ Ed_complete_d (e κ) (e D) V ∧
       (∀ X, (E).mem X V ↔ (E).MemberSubset X (e D) ∧ ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X) ∧
       (∀ A, (E).mem (e A) V ↔ M.mem A U) := by
@@ -313,11 +288,7 @@ theorem sm_complete_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
       ultra.1.2.1 complete basis fn false (fun H f => by
         obtain_dep ⟨C,hC,law⟩ := complete l hl H f
         exact ⟨C,hC,fun a ha i hi _ A hA ia => ((law a).mp ha).2 i hi A hA ia⟩)
-    let φ : UnarySchema 3 := { code := closedₛ ed_all_m (.bound 1) (.bound 2) (.bound 3) .newest }
-    let σ : Env E 3 := ⟨fun i => [e l,V,F].get i,fun _ => V⟩
-    obtain_dep ⟨D',hD⟩ := ZF.separation_exists_d ZE φ σ (e D)
-    have read x : (E).mem x D' ↔ (E).mem x (e D) ∧ Ed_all_d (e l) V F x :=
-      (hD x).trans (and_congr_right fun _ => readₛ ed_all_sat_l ZE.1 ..)
+    obtainₛ D', read := ⟪x ∈ (e D) | Ed_all_d(⌜e l⌝ₛ, V, F, x)⟫
     refine ⟨D',(basis D').mpr ⟨fun x hx => ((read x).mp hx).1,C,hC,?_⟩,read⟩
     intro x hx
     obtain ⟨a,ha,rfl⟩ := (ef C x).mp hx
@@ -335,12 +306,7 @@ theorem sm_complete_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
 
 variable (hZFC) in
 /-- 在给定的 V[G] 中，原测度生成正规测度，且其地面迹精确等于原测度。 -/
-theorem sm_measure_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
-    (hb : G b) {e : M.Domain → (E).Domain} (ei : Function.Injective e)
-    (ef : ∀ a x, (E).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
-    {μ k} (hμ : M.mem μ κ)
-    (size : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) k B μ)
+theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
     (o : M.IsOrdinal κ) (m : Nm_measure_d κ U) :
     ∃ V, Nm_measure_d (e κ) V ∧
       (∀ X, (E).mem X V ↔ (E).MemberSubset X (e κ) ∧ ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X) ∧
@@ -371,19 +337,13 @@ theorem sm_measure_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
       simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,
         Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l ZE.1]
       rfl
-    obtain_dep ⟨P,power⟩ := ZF.exists_powerSet ZE (e κ)
+    obtainₛ P, power := ⟪𝒫(e κ)⟫
     obtain_dep ⟨F,hF,rows⟩ := ZFC.uniformize_formula_l J CE φ σ (X := e κ) (Y := V) (by
       intro i hi
-      let ψ : UnarySchema 3 := { code := closedₛ .conj (.mem .newest (.bound 1)) (rd_entry0_m .newest (.bound 2) (.bound 3)) }
-      let τ : Env E 3 := ⟨fun j => [A,i,f].get j,fun _ => f⟩
-      obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d ZE ψ τ (e κ)
-      have fiber x : (E).mem x D ↔ (E).mem x A ∧ Rd_entry_d x i f := by
-        have sat : ψ.denote τ x ↔ (E).mem x A ∧ Rd_entry_d x i f := by
-          simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-            rd_entry0_sat_l ZE.1]
-          rfl
-        exact (hD x).trans ⟨fun h => sat.mp h.2,fun h => ⟨ultra.1.1 A hA x h.1,sat.mpr h⟩⟩
-      obtain_dep ⟨Y,hY⟩ := KP.difference_exists_d (ZF.modelsKP ZE) D (e κ)
+      obtainₛ D, hD := ⟪x ∈ (e κ) | x ∈ A ∧ rd_entry0_sat_l(x, i, f)⟫
+      have fiber x : (E).mem x D ↔ (E).mem x A ∧ Rd_entry_d x i f :=
+        (hD x).trans ⟨And.right,fun h => ⟨ultra.1.1 A hA x h.1,h⟩⟩
+      obtainₛ Y, hY := ⟪z ∈ (e κ) | z ∉ D⟫
       rcases FilterZF.maximal_decides_d (ZF.modelsKP ZE) power ultra
         (fun x hx => ultra.1.1 A hA x ((fiber x).mp hx).1) hY with dV | yV
       · exact (fail ⟨i,D,hi,dV,fiber⟩).elim

@@ -31,7 +31,7 @@ variable {ω X C η : M.Domain} (nc : Nonempty {x // M.mem x C})
 local_alias "N" => rt_model_l C nc
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
-theorem Tg_context_d.rigid_l {κ K R γ Z : M.Domain}
+theoremₛ Tg_context_d.rigid_l {κ K R γ Z}
     (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hZ : M.mem Z X) (rankZ : Vr_d X γ Z) (lower : M.MemberSubset γ (p 1))
     (low : M.mem (ψ.bound 4).val Z ∧ M.mem (ψ.bound 5).val Z ∧ M.mem (ψ.bound 6).val Z)
@@ -91,7 +91,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.issued_queries_l {ω X R μ K η C γ Z : M.Domain}
+theoremₛ Tg_context_d.issued_queries_l {ω X R μ K η C γ Z}
     (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
     (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_model_l C nc) 46)
     (valid : Formula.satisfies ρ tg_issued0_m) (hw : (ρ.bound 0).val = ω)
@@ -186,12 +186,12 @@ noncomputable def Tg_saved_play_d (Y R ω V q Z B T C c b h : M.Domain) : Prop :
 set_predicate existing Tg_saved_play_d / tg_saved_play0_m (Y R ω V q Z B T C c b h) bound in M using I :=
   ⟪∃ v : 54, tg_saved_code_sat_l(Y, R, ω, V, q, v) ∧ v[40] ∈ Z ∧ tg_play_sat_l(B, T, C, c, b, h, v[40])⟫
 
-theorem tg_saved_play0_closed_l : tg_saved_play0_m.FreeClosed := tg_saved_play0_m_freeClosed
+theoremₛ tg_saved_play0_closed_l : tg_saved_play0_m.FreeClosed := tg_saved_play0_m_freeClosed
 
 noncomputable def tg_saved_play_m {d} (Y R ω V q Z B T C c b h : Term d) : Formula 1 d :=
   tg_saved_play0_m.bind (fun i => [Y,R,ω,V,q,Z,B,T,C,c,b,h].get i)
 
-@[simp] theorem tg_saved_play_closed_l {d} (Y R ω V q Z B T C c b h : Term d)
+@[simp] theoremₛ tg_saved_play_closed_l {d} (Y R ω V q Z B T C c b h : Term d)
     (hY : Y.freeSupport = []) (hR : R.freeSupport = []) (hω : ω.freeSupport = []) (hV : V.freeSupport = [])
     (hq : q.freeSupport = []) (hZ : Z.freeSupport = []) (hB : B.freeSupport = []) (hT : T.freeSupport = [])
     (hC : C.freeSupport = []) (hc : c.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
@@ -199,7 +199,7 @@ noncomputable def tg_saved_play_m {d} (Y R ω V q Z B T C c b h : Term d) : Form
   (Definitional.Formula.freeClosed_bind_iff_of_closed _
     (Fin.cases hY (Fin.cases hR (Fin.cases hω (Fin.cases hV (Fin.cases hq (Fin.cases hZ (Fin.cases hB (Fin.cases hT (Fin.cases hC (Fin.cases hc (Fin.cases hb (Fin.cases hh (fun i => Fin.elim0 i))))))))))))) _).mpr tg_saved_play0_closed_l
 
-theorem tg_saved_play_sat_l {d} (ρ : Env M d) (Y R ω V q Z B T C c b h : Term d) :
+theoremₛ tg_saved_play_sat_l .. (ρ : Env M d) (Y R ω V q Z B T C c b h) :
     Formula.satisfies ρ (tg_saved_play_m Y R ω V q Z B T C c b h) ↔
       Tg_saved_play_d I (Y.eval ρ) (R.eval ρ) (ω.eval ρ) (V.eval ρ) (q.eval ρ) (Z.eval ρ)
         (B.eval ρ) (T.eval ρ) (C.eval ρ) (c.eval ρ) (b.eval ρ) (h.eval ρ) := by
@@ -211,10 +211,10 @@ set_predicate Tg_past_play_d / tg_past_play_m (ω H Z B T C c b h) in M using I 
     Tg_past_at_d(H, m, i, Y, R, μ, K, η, D, L, V, q) →
     tg_saved_play_sat_l(Y, R, ω, V, q, Z, B, T, C, c, b, h)⟫
 
-theorem tg_past_play_empty_l {ω H Z B T C c b h : M.Domain} (empty : ∀ x, ¬ M.mem x H) : Tg_past_play_d I ω H Z B T C c b h :=
+theoremₛ tg_past_play_empty_l {ω H Z B T C c b h} (empty : ∀ x, ¬ M.mem x H) : Tg_past_play_d I ω H Z B T C c b h :=
   fun _ _ _ _ _ _ _ _ _ _ _ ⟨_, ⟨p, _, hp⟩, _⟩ => (empty p hp).elim
 
-theorem Tg_past_play_d.mono_l (hE : Extensional M) {a ω H Z B T C : M.Domain} (model : Smem_d I a B T)
+theoremₛ Tg_past_play_d.mono_l (hE : Extensional M) {a ω H Z B T C} (model : Smem_d I a B T)
     (bt : M.TransitiveSet B) (hC : M.mem C B) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
     (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h h' : (rt_model_l C nc).Domain)
     (play : Tg_past_play_d I ω H Z B T C c.val b.val h.val) (sub : M.MemberSubset h.val h'.val) :
@@ -223,7 +223,7 @@ theorem Tg_past_play_d.mono_l (hE : Extensional M) {a ω H Z B T C : M.Domain} (
   obtain_dep ⟨v, code, low, play⟩ := play m i Y R μ K η D L V q row
   exact ⟨v, code, low, by balance [play.mono_l]⟩
 
-theorem Tg_past_play_d.map_l (hZF : M.Models ZF) {ω H Z X R d Y S e j C C' c c' b b' h h' : M.Domain}
+theoremₛ Tg_past_play_d.map_l (hZF : M.Models ZF) {ω H Z X R d Y S e j C C' c c' b b' h h'}
     (hw : M.IsOmega ω) (mx : Smdl_d I d X R) (my : Smdl_d I e Y S) (map : Smap_d I ω d e X Y j)
     (iC : M.PairMember I C C' j) (ic : M.PairMember I c c' j) (ib : M.PairMember I b b' j) (ih : M.PairMember I h h' j)
     (fixed : ∀ s, M.mem s Z → M.PairMember I s s j) (play : Tg_past_play_d I ω H Z X R C c b h) :
@@ -232,7 +232,7 @@ theorem Tg_past_play_d.map_l (hZF : M.Models ZF) {ω H Z X R d Y S e j C C' c c'
   obtain_dep ⟨v, code, low, play⟩ := play m i U T μ K η D L V q row
   exact ⟨v, code, low, by balance [play.map_l, fixed]⟩
 
-theorem Tg_past_play_d.push_l (hZF : M.Models ZF) {ω n H n' H' X T b Z C c d h i Y R μ K η D L V q : M.Domain}
+theoremₛ Tg_past_play_d.push_l (hZF) {ω n H n' H' X T b Z C c d h i Y R μ K η D L V q}
     (updated : Tg_past_d hZF ω n' H' X b) (succ : M.SuccessorOf n' n)
     (newest : Tg_past_at_d H' n i Y R μ K η D L V q)
     (entries : ∀ m r, M.mem m n → (Rd_entry_d m r H' ↔ Rd_entry_d m r H))
@@ -319,8 +319,7 @@ local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 local_alias "σ" => (Fin.cases (p 21) (Fin.cases (p 22) (Fin.cases (p 23) (Fin.cases (p 24)
   (Fin.cases (p 25) (Fin.cases (p 26) (fun _ => p 27)))))))
 
-theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V η₀ C₀ o π π₀ Cᵣ γ Z₀
-    H₀ μᵣ Kₕ Lᵣ Vᵣ qᵣ : M.Domain}
+theoremₛ Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V η₀ C₀ o π π₀ Cᵣ γ Z₀ H₀ μᵣ Kₕ Lᵣ Vᵣ qᵣ}
     (context : Tg_context_d I ω X R η C) (prior : Tg_context_d I ω Y S η₀ C₀)
     (nc₀ : Nonempty {x // M.mem x C₀}) (ρ₀ : Env (rt_model_l C₀ nc₀) 54)
     (old : Formula.satisfies ρ₀ tg_round0_m) (oldType : (ρ₀.bound 11).val = p 7)

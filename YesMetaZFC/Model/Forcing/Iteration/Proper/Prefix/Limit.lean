@@ -14,7 +14,7 @@ variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 共尾族的实际融合保留对原商名称的全部限制比较；此保持步骤只需 ZF。 -/
-theorem row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
+theoremₛ row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
     (h : Row_system_d I δ F H b) (hLim : Row_limit_d I k ω δ F H δ E T)
     (j : Row_link_d I δ E T D V) (l : Row_link_d I α B R E T) (hα : M.mem α δ)
     (hf : Row_fusion_d I δ F J Q) (hq : M.mem q E) (hpq : M.IsRestrictionOf I p q α)
@@ -46,7 +46,7 @@ theorem row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
   obtain_dep ⟨q', hq'⟩ := (hf.domain β).mp hβ
   obtain_dep ⟨C, hC, _⟩ := hf.conditions β q' hq'
   obtain_dep ⟨U, hU⟩ := (h.relations.2.2 β).mp (hf.subset β hβ)
-  obtain_dep ⟨w', hww⟩ := ZF.exists_restriction hZF I w β
+  obtainₛ w', hww := ⟪w ↾ β⟫ using I
   obtain_dep ⟨r', hr'C, hr't⟩ := ht'.2.2 β C hC
   have hw'C := row_lim_prefix_l I hZF.1 hw' hC hww
   have hcRow := l.rows c hcp.1
@@ -58,9 +58,8 @@ theorem row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
     (hww.trans hx hγβ) (hr't.trans hy hγβ) hcmp
 
 /-- 旧条件的支撑已受极限所界时，限制比较自动恢复完整实际尾部加强。 -/
-theorem row_cut_total_l {α B R b δ E T D V N τ p q}
-    (l : Row_link_d I α B R E T) (j : Row_link_d I δ E T D V)
-    (hq : M.mem q E) (hpq : M.IsRestrictionOf I p q α)
+theoremₛ row_cut_total_l {α B R b δ E T D V N τ p q}
+    (l j hq hpq)
     (hcut : Row_cut_lower_d I α B R b D N τ p δ T q)
     (hbound : ∀ r, M.mem r D → M.mem r N → Row_d M δ r) :
     Row_quot_lower_d I α B R b D V N τ p q := by

@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationRestriction
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationTrace
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系后继的实际常值初等图
 
@@ -19,28 +19,26 @@ set_predicate Rf_const_d / rf_const_m (Y S d x f) in M using hZF.1, I :=
   ⟪rf_fun_sat_l(Y, S, d, f) ∧ (∀ v ∈ Y, rd_entry0_sat_l(v, d, S) → rf_val_sat_l(Y, S, v, x, f))⟫
 
 
-theorem rc_code_constants_l {ω c Y S d E : M.Domain} (context : Pe_context_d I ω c Y S d E) :
+theoremₛ rc_code_constants_l {ω c Y S d E} (context : Pe_context_d I ω c Y S d E) :
     ∃ K, M.IsSetFunctionFromTo I K Y Y ∧
       ∀ x f, Rd_entry_d x f K ↔ M.mem x Y ∧ Rf_const_d hZF Y S d x f := by
   have en := context.1.native_l I context.2.1.2.1
   have hd := context.2.2.2.1
-  let ρ : Env M 3 := ⟨Fin.cases d (Fin.cases S (fun _ => Y)), fun _ => d⟩
-  let φ : BinarySchema 3 := { code := closedₛ rf_const_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read x f : φ.denote ρ x f ↔ Rf_const_d hZF Y S d x f := readₛ rf_const_sat_l hZF ..
-  obtain_dep ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Y)
-    (fun x hx => (context.2.2.2.2 x hx).imp fun f hf => (read x f).mpr hf)
-    (fun x hx f g hf hg => by
-      obtain_dep ⟨ff, fc⟩ := (read x f).mp hf
-      obtain_dep ⟨fg, gc⟩ := (read x g).mp hg
-      obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I context.2.1.2.1 en ⟨d, hd⟩ ⟨f, ff.mem_l I⟩).mp ff
-      obtain_dep ⟨C, gb⟩ := (rf_fun_native_l I context.2.1.2.1 en ⟨d, hd⟩ ⟨g, fg.mem_l I⟩).mp fg
-      exact congrArg Subtype.val (fb.ext_l en gb (fun v hv => ⟨⟨x, hx⟩,
-        (rf_val_native_l I context.2.1.2.1 en v ⟨x, hx⟩ ⟨f, ff.mem_l I⟩).mp (fc v.val v.property hv),
-        (rf_val_native_l I context.2.1.2.1 en v ⟨x, hx⟩ ⟨g, fg.mem_l I⟩).mp (gc v.val v.property hv)⟩)))
-    (fun x f _ hf => ((read x f).mp hf).1.mem_l I)
-  exact ⟨K, fn, fun x f => (spec x f).trans (and_congr_right fun _ => read x f)⟩
+  obtainₛ K, fn, spec := ⟪x ∈ Y ↦ f ∈ Y | Rf_const_d(Y, S, d, x, f)⟫ using I
+  case total => exact fun x hx => context.2.2.2.2 x hx
+  case unique =>
+    intro x hx f g hf hg
+    obtain_dep ⟨ff, fc⟩ := hf
+    obtain_dep ⟨fg, gc⟩ := hg
+    obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I context.2.1.2.1 en ⟨d, hd⟩ ⟨f, ff.mem_l I⟩).mp ff
+    obtain_dep ⟨C, gb⟩ := (rf_fun_native_l I context.2.1.2.1 en ⟨d, hd⟩ ⟨g, fg.mem_l I⟩).mp fg
+    exact congrArg Subtype.val (fb.ext_l en gb (fun v hv => ⟨⟨x, hx⟩,
+      (rf_val_native_l I context.2.1.2.1 en v ⟨x, hx⟩ ⟨f, ff.mem_l I⟩).mp (fc v.val v.property hv),
+      (rf_val_native_l I context.2.1.2.1 en v ⟨x, hx⟩ ⟨g, fg.mem_l I⟩).mp (gc v.val v.property hv)⟩))
+  case bound => exact fun x f _ hf => hf.1.mem_l I
+  exact ⟨K, fn, spec⟩
 
-theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
+theoremₛ rc_constant_embedding_l {ω c' Y S D t P U o G p C T}
     (hω : M.IsOmega ω) (source : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (d : (smdl_structure_l I (R := S) source.2.1).Domain) (uniform : Sc_uniform_d I ω Y S d.val)
@@ -53,28 +51,25 @@ theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
     (model : Rp_model_d I D Y U S o G p C T) :
     ∃ j, Smap_d I ω c' o Y C j ∧ ∀ x B, Rd_entry_d x B j ↔
       M.mem x Y ∧ ∃ f, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p := by
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   have context := sc_pe_context_l I source ext (theory.algebra source.2.1) d.property hE
   have en := ext.native_l I source.2.1
   obtain_dep ⟨K, hK, codes⟩ := rc_code_constants_l hZF context
-  let ρ : Env M 2 := ⟨Fin.cases G (fun _ => D), fun _ => D⟩
-  let φ : BinarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (rs_const_m (.bound 3) (.bound 1) .newest) }
-  have read x f : φ.denote ρ x f ↔ M.mem f G ∧ Rs_const_d D x f := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rs_const_sat_l hZF.1]; rfl
-  obtain_dep ⟨L, hL, constants⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := G)
-    (fun x hx => by
-      obtain_dep ⟨f, hf, hxf⟩ := hK.2.2 x hx
-      obtain_dep ⟨ff, fc⟩ := ((codes x f).mp hxf).2
-      obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I source.2.1 en d ⟨f, hf⟩).mp ff
-      obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF source.2.1 (smdl_extensional_l hZF source ext) d B ⟨f, hf⟩ fb ft domain
-      refine ⟨g, (read x g).mpr ⟨(hG g).mpr ⟨fg, B, ⟨f, hf⟩, fb, decode⟩, fun s hs => ?_⟩⟩
-      obtain_dep ⟨v, hv, hsv⟩ := ft.2.1 s hs
-      exact (decode s ⟨v, hv⟩ ⟨x, hx⟩ hsv).mpr
-        ((rf_val_native_l I source.2.1 en ⟨v, hv⟩ ⟨x, hx⟩ ⟨f, hf⟩).mp (fc v hv (domain s v hsv))))
-    (fun x _ f g hf hg => rs_const_unique_l hZF.1 (model.map.functions f ((read x f).mp hf).1)
-      (model.map.functions g ((read x g).mp hg).1) ((read x f).mp hf).2 ((read x g).mp hg).2)
-    (fun x f _ hf => ((read x f).mp hf).1)
-  have constant x f (h : Rd_entry_d x f L) := ((read x f).mp ((constants x f).mp h).2).2
+  obtainₛ L, hL, constants := ⟪x ∈ Y ↦ f ∈ G | f ∈ G ∧ Rs_const_d(D, x, f)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨f, hf, hxf⟩ := hK.2.2 x hx
+    obtain_dep ⟨ff, fc⟩ := ((codes x f).mp hxf).2
+    obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I source.2.1 en d ⟨f, hf⟩).mp ff
+    obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF source.2.1 (smdl_extensional_l hZF source ext) d B ⟨f, hf⟩ fb ft domain
+    refine ⟨g, ⟨(hG g).mpr ⟨fg, B, ⟨f, hf⟩, fb, decode⟩, fun s hs => ?_⟩⟩
+    obtain_dep ⟨v, hv, hsv⟩ := ft.2.1 s hs
+    exact (decode s ⟨v, hv⟩ ⟨x, hx⟩ hsv).mpr
+      ((rf_val_native_l I source.2.1 en ⟨v, hv⟩ ⟨x, hx⟩ ⟨f, hf⟩).mp (fc v hv (domain s v hsv)))
+  case unique =>
+    exact fun x _ f g hf hg => rs_const_unique_l hZF.1 (model.map.functions f hf.1)
+      (model.map.functions g hg.1) hf.2 hg.2
+  have constant x f (h : Rd_entry_d x f L) := (((constants x f).mp h).2).2
   have decode x F g (hf : Rf_const_d hZF Y S d.val x F) (hg : Rd_entry_d x g L) :
       Rc_graph_d I Y S t F g := by
     intro s v y hsv
@@ -85,7 +80,7 @@ theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
         s y x h (constant x g hg s hs)
       exact eq.symm ▸ vc
     · exact (hf.1.unique_l I ext h vc).symm ▸ constant x g hg s hs
-  obtain_dep ⟨j, hj, composition⟩ := ZF.exists_compositionFunction hZF I hL model.map.projection
+  obtainₛ j, hj, composition := ⟪p ∘ L⟫ via hL, model.map.projection
   have inj : M.IsSetInjectionFromTo I j Y C := ⟨hj, fun x y B hx hy => by
     obtain_dep ⟨_, f, hxf, hf⟩ := (composition x B).mp hx
     obtain_dep ⟨_, g, hyg, hg⟩ := (composition y B).mp hy
@@ -101,7 +96,7 @@ theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
   obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
   refine ⟨j, ⟨inj, Z, hZ, fun z f v hz hf hv hfv => ?_⟩, fun x B =>
     (composition x B).trans (and_congr_right fun hx => ?_)⟩
-  · obtain_dep ⟨a, ha, assign⟩ := ZF.exists_compositionFunction hZF I hf hK
+  · obtainₛ a, ha, assign := ⟪K ∘ f⟫ via hf, hK
     have eval : Rc_eval_d I ω d.val Y S t p a v := by
       intro i hi
       obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
@@ -131,7 +126,7 @@ theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
         fun h => (agree i x (hf.input_mem_of_pairMember h)).mpr h⟩)
     exact eq ▸ truth
   · exact ⟨fun ⟨f, hxf, hfp⟩ => ⟨f, hL.output_mem_of_pairMember hxf, constant x f hxf, hfp⟩,
-      fun ⟨f, hf, hc, hfp⟩ => ⟨f, (constants x f).mpr ⟨hx, (read x f).mpr ⟨hf, hc⟩⟩, hfp⟩⟩
+      fun ⟨f, hf, hc, hfp⟩ => ⟨f, (constants x f).mpr ⟨hx, ⟨hf, hc⟩⟩, hfp⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -147,7 +142,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rc_successor_l {ω c X R c' Y S q D t P U U' : M.Domain}
+theoremₛ rc_successor_l {ω c X R c' Y S q D t P U U'}
     (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (hm : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R)
     (source : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)

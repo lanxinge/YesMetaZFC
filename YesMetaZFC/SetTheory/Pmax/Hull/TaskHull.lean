@@ -37,7 +37,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对每个实际任务和每个候选壳统一选择后继。好壳的后继由原单实数扩壳直接产生。 -/
-theorem mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U : M.Domain}
+theoremₛ mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (base : Mh_hull_d Z ω μ c H R C X₀ X₀)
     (wX : M.mem ω X₀) (pX : M.mem P X₀) (qX : M.mem Q X₀) (cX : M.mem C X₀)
@@ -51,7 +51,7 @@ theorem mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U : M
     (power : M.IsPowerSetOf U H) :
     ∃ A D, M.IsCartesianProduct I A τ U ∧ M.IsSetFunctionFromTo I D A U ∧
       ∀ u Y, Rd_entry_d u Y D → Mh_next_d Z ω μ P Q c H R C X₀ G u Y := by
-  obtain_dep ⟨A,prod⟩ := ZF.exists_cartesianProduct Z I τ U
+  obtainₛ A, prod := ⟪τ × U⟫ using I
   let ρ : Env M 10 := ⟨fun i => [G,X₀,C,R,H,c,Q,P,μ,ω].get i,fun _ => X₀⟩
   let φ : BinarySchema 10 := {code := closedₛ (mh_next_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -101,18 +101,18 @@ private set_predicate Mh_drive_d / mh_drive_m (B D g Y) in M :=
   ⟪∃ i X u, (∀ j, j ∈ i ↔ ∃ V, rd_entry0_sat_l(j,V,g)) ∧
     Mh_past_d(B,g,X) ∧ kpair0_sat_l(u,i,X) ∧ rd_entry0_sat_l(u,Y,D)⟫
 
-theorem mh_past_exists_l {a B g U : M.Domain} (fn : M.IsSetFunctionFromTo I g a U) :
+theoremₛ mh_past_exists_l {a B g U} (fn : M.IsSetFunctionFromTo I g a U) :
     ∃ X, Mh_past_d B g X := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  obtain_dep ⟨V,un⟩ := KP.exists_union kp E
-  obtain_dep ⟨X,h⟩ := KP.exists_unionOfTwo kp B V
+  obtainₛ E, range := ⟪ranₛ(g)⟫
+  obtainₛ V, un := ⟪⋃E⟫
+  obtainₛ X, h := ⟪B ∪ V⟫
   exact ⟨X,fun x => (h x).trans (or_congr Iff.rfl ((un x).trans
     ⟨fun ⟨Y,hY,xy⟩ => ((range Y).mp hY).imp (fun i hi => ⟨Y,hi,xy⟩),
      fun ⟨i,Y,iy,xy⟩ => ⟨Y,(range Y).mpr ⟨i,iy⟩,xy⟩⟩))⟩
 
 /-- 每一步读取严格前驱的并，并用序数索引命中已经选定的实际后继图。 -/
-theorem mh_task_run_l {τ H U B A D : M.Domain} (oτ : M.IsOrdinal τ)
+theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
     (power : M.IsPowerSetOf U H) (bU : M.mem B U) (prod : M.IsCartesianProduct I A τ U)
     (choice : M.IsSetFunctionFromTo I D A U) :
     ∃ G, M.IsSetFunctionFromTo I G τ U ∧ ∀ i Y, Rd_entry_d i Y G →
@@ -173,7 +173,7 @@ private set_predicate Mh_stage_d / mh_stage_m (ω μ c H R C B P Q G L i) in M u
 end
 
 /-- 初始壳和递增的严格前驱壳取并时，低片段的迹及原大小界都保持。 -/
-private theorem mh_past_hull_l {ω μ c H R C B a g U Y : M.Domain}
+private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
     (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ) (model : Smdl_d I c H R)
     (base : Mh_hull_d Z ω μ c H R C B B) (oa : M.IsOrdinal a) (am : M.MemberSubset a μ)
     (fn : M.IsSetFunctionFromTo I g a U) (past : Mh_past_d B g Y)
@@ -181,8 +181,8 @@ private theorem mh_past_hull_l {ω μ c H R C B a g U Y : M.Domain}
     (mono : ∀ i j X Y, M.mem i j → Rd_entry_d i X g → Rd_entry_d j Y g → M.MemberSubset X Y) :
     Mh_hull_d Z ω μ c H R C B Y := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨V,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  obtain_dep ⟨E,ins⟩ := KP.exists_insert kp V B
+  obtainₛ V, range := ⟪ranₛ(g)⟫
+  obtainₛ E, ins := ⟪V ∪ {B}⟫
   have bE := (ins B).mpr (.inr rfl)
   have atlas X (xE : M.mem X E) : Mh_hull_d Z ω μ c H R C B X :=
     ((ins X).mp xE).elim (fun h => ((range X).mp h).elim fun i h => rows i X h) (fun eq => eq.symm ▸ base)
@@ -210,7 +210,7 @@ private theorem mh_past_hull_l {ω μ c H R C B a g U Y : M.Domain}
     (fn.2.2 i hi).imp fun X h => ⟨(range X).mpr ⟨i,h.2⟩,h.2⟩⟩
   obtain_dep ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fV (fun X h => ((range X).mp h).imp fun i ix =>
     ⟨fn.input_mem_of_pairMember ix,ix⟩)
-  obtain_dep ⟨j,ji⟩ := ZF.exists_inclusionInjection Z I am
+  obtainₛ j, ji := ⟪a ↪ μ⟫ using I via am
   have eμ := ZF.infinite_insert_l I Z hw inf (ZF.exists_compositionInjection Z I hi ji) ins
   have size := ZFC.infinite_union_l I CM hw inf eμ union (fun X hx => by
     obtain_dep ⟨_,_,_,_,_,size,_⟩ := atlas X hx
@@ -224,20 +224,20 @@ private theorem mh_past_hull_l {ω μ c H R C B a g U Y : M.Domain}
 
 /-- 给定不超过原大小界的实际任务表，在同一好壳中同时捕获每项任务的一条分支。
     递归长度、前驱并和选取图全是背景中的集合。 -/
-theorem mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (base : Mh_hull_d Z ω μ c H R C B B)
+theoremₛ mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G}
+    (hw) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
+    (model : Smem_d I c H R) (base)
     (wB : M.mem ω B) (pB : M.mem P B) (qB : M.mem Q B) (cB : M.mem C B)
     (realWords : Fseq_space_d I ω ω L) (oldWords : M.MemberSubset L B) (oldPool : M.MemberSubset U_t B)
     (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω Q F)
     (pool : Rq_complete_pool_d ω P σ U_t)
-    (inf : M.IsInfiniteCardinal I ω μ) (μσ : M.mem μ σ) (νσ : M.mem ν σ)
+    (inf) (μσ : M.mem μ σ) (νσ : M.mem ν σ)
     (smallC : M.IsSetInjectionFromTo I k C ν) (oτ : M.IsOrdinal τ) (τμ : M.MemberSubset τ μ)
     (fG : M.IsSetFunctionFromTo I G τ J)
     (tasks : ∀ i p, Rd_entry_d i p G → ∃ T x, KPair_d M p T x ∧ Fn0_d ω ω x ∧ Td_measured_projection_d ω P Q T U_t x) :
     ∃ U K Y, M.IsPowerSetOf U H ∧ M.IsSetFunctionFromTo I K τ U ∧ Mh_past_d B K Y ∧
       Mh_hull_d Z ω μ c H R C B Y ∧ ∀ i, M.mem i τ → Mh_task_capture_d ω P Q G i Y := by
-  obtain_dep ⟨U,power⟩ := ZF.exists_powerSet Z H
+  obtainₛ U, power := ⟪𝒫(H)⟫
   have bU : M.mem B U := by
     obtain_dep ⟨_,_,_,sub,_,_,_⟩ := base
     exact (power B).mpr sub.subset

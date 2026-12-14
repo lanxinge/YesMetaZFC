@@ -9,14 +9,14 @@ namespace YesMetaZFC.Logic.Arithmetic.Z2
 open FirstOrder
 set_option autoImplicit false
 
-private theorem inst {Δ : SortContext signature_m} {T : Theory signature_m}
+private theoremₛ inst {Δ : SortContext signature_m} {T : Theory signature_m}
     {Γ : Context signature_m Δ} {φ : Formula signature_m [] (.num :: Δ)}
     (t : Term signature_m [] Δ .num) (h : Derives T Γ (φ.forallFreeTop sort_m.num)) :
     Derives T Γ (φ.instantiateFreeTop t) := by
   simpa only [Formula.forallFreeTop, Formula.instantiateTop_abstractFreeTop] using
     Derives.forall_elim t h
 
-private theorem insert_zero {Δ : SortContext signature_m}
+private theoremₛ insert_zero {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) :
     (insert_m φ).instantiateFreeTop zero_m =
       (φ.instantiateFreeTop zero_m).weakenFree sort_m.set := by
@@ -28,8 +28,8 @@ private theorem insert_zero {Δ : SortContext signature_m}
   funext s v
   cases v <;> rfl
 
-private theorem insert_next {Δ : SortContext signature_m}
-    (φ : Formula signature_m [] (.num :: Δ)) :
+private theoremₛ insert_next ..
+    (φ) :
     (insert_m φ).substituteFree next_m = insert_m (φ.substituteFree next_m) := by
   change (φ.renameMapped _ _).substituteMapped _ _ =
     (φ.substituteMapped _ _).renameMapped _ _
@@ -39,22 +39,22 @@ private theorem insert_next {Δ : SortContext signature_m}
   funext s v
   cases v <;> rfl
 
-private theorem insert_forall {Δ : SortContext signature_m}
-    (φ : Formula signature_m [] (.num :: Δ)) :
+private theoremₛ insert_forall ..
+    (φ) :
     (insert_m φ).forallFreeTop sort_m.num =
       Formula.weakenFree (σ := signature_m) sort_m.set (φ.forallFreeTop sort_m.num) := by
   balance [Eq.symm, Formula.renameMapped_forallFreeTop, sort_m.set]
 
-private theorem insert_induction {Δ : SortContext signature_m}
-    (φ : Formula signature_m [] (.num :: Δ)) :
+private theoremₛ insert_induction ..
+    (φ) :
     induction_m (insert_m φ) = (induction_m φ).weakenFree sort_m.set := by
   simp only [induction_m, insert_zero, insert_forall, insert_next]
   change Formula.imp _ _ = Formula.imp _ _
   congr 2
   exact insert_forall (.imp φ (φ.substituteFree next_m))
 
-private theorem next_eq {Δ : SortContext signature_m}
-    (φ : Formula signature_m [] (.num :: Δ)) :
+private theoremₛ next_eq ..
+    (φ) :
     (φ.abstractFreeTop.weakenFree sort_m.num).instantiateTop (succ_m (.fvar .here)) =
       φ.substituteFree next_m := by
   change ((φ.substituteMapped _ _).renameMapped _ _).substituteMapped _ _ =
@@ -66,9 +66,8 @@ private theorem next_eq {Δ : SortContext signature_m}
     funext s v
     cases v <;> rfl
 
-private theorem inst_next {Δ : SortContext signature_m} {T : Theory signature_m}
-    {Γ : Context signature_m Δ} {φ : Formula signature_m [] (.num :: Δ)}
-    (h : Derives T Γ (φ.forallFreeTop sort_m.num)) :
+private theoremₛ inst_next ..
+    (h) :
     Derives T (FreshVariable.extendContext sort_m.num Γ) (φ.substituteFree next_m) := by
   have h₁ := Derives.free_renaming (VariableRenaming.weaken sort_m.num) h
   have h₂ := Derives.forall_elim (succ_m (.fvar .here)) h₁
@@ -77,7 +76,7 @@ private theorem inst_next {Δ : SortContext signature_m} {T : Theory signature_m
   rwa [next_eq] at h₂
 
 /-- 逐点可证等价保持归纳实例；这里不要求 T 含任何算术公理。 -/
-theorem induction_congr_m {Δ : SortContext signature_m} {T : Theory signature_m}
+theoremₛ induction_congr_m {Δ : SortContext signature_m} {T : Theory signature_m}
     {Γ : Context signature_m Δ} {φ ψ : Formula signature_m [] (.num :: Δ)}
     (h : Derives T Γ ((Formula.iff φ ψ).forallFreeTop sort_m.num))
     (hᵢ : Derives T Γ (induction_m φ)) : Derives T Γ (induction_m ψ) := by
@@ -105,7 +104,7 @@ theorem induction_congr_m {Δ : SortContext signature_m} {T : Theory signature_m
   have h₅ := Derives.imp_elim (Derives.context_weaken_cons hᵢ) (Derives.conj_intro h₃ h₄)
   balance [Derives.forall_intro, Derives.iff_elim_left, Derives.forall_elim_newest]
 
-private theorem mem_induction {Δ : SortContext signature_m} {T : Theory signature_m}
+private theoremₛ mem_induction {Δ : SortContext signature_m} {T : Theory signature_m}
     (hi : Provable T set_induction_m) {Γ : Context signature_m (.set :: Δ)} :
     Derives T Γ (induction_m (mem_m (.fvar .here) (.fvar (.there .here)))) := by
   have h : Derives T Γ (Formula.fromSentence set_induction_m) :=
@@ -113,7 +112,7 @@ private theorem mem_induction {Δ : SortContext signature_m} {T : Theory signatu
   exact Derives.forall_elim (.fvar .here) h
 
 /-- 对单个公式的归纳只消费它自身的理解实例和集合归纳。 -/
-theorem induction_of_comprehension_m {T : Theory signature_m}
+theoremₛ induction_of_comprehension_m {T : Theory signature_m}
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : OpenFormula signature_m (.num :: Δ)) (hc : Derives T Γ (comprehension_m φ))
     (hi : Provable T set_induction_m) : Derives T Γ (induction_m φ) := by
@@ -122,13 +121,13 @@ theorem induction_of_comprehension_m {T : Theory signature_m}
   exact induction_congr_m (Derives.assumption List.mem_cons_self) (mem_induction hi)
 
 /-- 完整公式归纳是实际对象推导，对任意扩张及局部上下文均成立。 -/
-theorem induction_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
+theoremₛ induction_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (φ : Formula signature_m [] (.num :: Δ)) : Derives T Γ (induction_m φ) :=
   induction_of_comprehension_m φ (comprehension_derives_m hZ₂ φ)
     (Provable.theory_axiom (hZ₂ axiom_m.set_induction))
 
-theorem induction_rule_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
+theoremₛ induction_rule_m {T : Theory signature_m} (hZ₂)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     {φ : Formula signature_m [] (.num :: Δ)}
     (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))

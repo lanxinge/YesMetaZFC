@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 在扩壳给出的传递坍塌中实际构造整列细化分割。幂集、分离和序数枚举都沿原坍塌取得。 -/
-theorem mh_collapse_part_seq_l {ω θ K c R N d S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_collapse_part_seq_l {ω θ K c R N d S j} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (strong : M.IsStrongLimitCardinal I θ)
     (hK : H_d I θ K) (dst : Smem_d I c K R) (src : Smem_d I d N S) (tr : M.TransitiveSet N)
     (map : Smap_d I ω d c N K j) :

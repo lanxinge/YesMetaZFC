@@ -8,7 +8,7 @@ variable {M : Structure.{u}}
 
 /-- 给定地面的外部枚举，按名称的唯一实际求值枚举解释扩张。
     不合法的名称取解释域的任一默认值，所有合法值都由原名字命中。 -/
-theorem val_enumerated_l (wf : WellFounded M.mem) (sl : Setlike_d.{u,v} M)
+theoremₛ val_enumerated_l (wf : WellFounded M.mem) (sl : Setlike_d.{u,v} M)
     (B : M.Domain) (empty : ∃ t, Name_d M B t) (U : M.Domain → Prop)
     (e : Nat → M.Domain) (onto : Function.Surjective e) :
     ∃ f : Nat → (ext_structure_l (name_domain_l M wf sl B empty) U).Domain, Function.Surjective f := by

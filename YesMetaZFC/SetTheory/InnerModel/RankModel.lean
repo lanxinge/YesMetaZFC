@@ -21,16 +21,16 @@ variable {A : M.Domain} {χ : UnarySchema 1} (rc : Rc_def_d (N := N) Z Subtype.v
     (cl : ∀ g a b c, P a → P b → P c → ∀ y, Rd_fun_d g a b c y → P y)
 include rc
 
-private theorem sub_trans_l {x y} (hx : P x) (hy : M.mem y x) : P y := by
+private theoremₛ sub_trans_l {x y} (hx : P x) (hy : M.mem y x) : P y := by
   obtain ⟨t, _, eq⟩ := (rc.full ⟨x, hx⟩ y).mp hy
   exact eq ▸ t.property
 
 include cl
 
-private theorem bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : N.Domain) :
+private theoremₛ bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : N.Domain) :
     ∃ Y : N.Domain, ∀ x, N.mem x Y ↔ N.mem x X ∧ φ.toUnarySchema.denote ρ x := by
   obtain_dep ⟨U, tr, inside, _⟩ := rc.reflection_l [] (ρ.push X).bound
-  obtain_dep ⟨ω, hw⟩ := ZF.exists_omega Z
+  obtainₛ ω, hw := ⟪ωₛ[M]⟫
   obtain_dep ⟨δ, V, hv, lim, uv, _⟩ := ZF.lr_closed_layer_l I Z hw [] U.val
   obtain_dep ⟨C, cut⟩ := rc.cut δ V hv
   have read x : M.mem x C.val ↔ M.mem x V ∧ P x := by
@@ -55,7 +55,7 @@ private theorem bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : N.D
   exact (UnarySchema.denote_iff φ.toUnarySchema η x.val).trans
     (test.symm.trans (UnarySchema.denote_iff φ.toUnarySchema ρ x).symm)
 
-private theorem separate_l {n} (φ : UnarySchema n) (ρ : Env N n) (X : N.Domain) :
+private theoremₛ separate_l .. (φ : UnarySchema n) (ρ X) :
     ∃ Y : N.Domain, ∀ x, N.mem x Y ↔ N.mem x X ∧ φ.denote ρ x := by
   obtain_dep ⟨U, tr, inside, close⟩ := rc.reflection_l (lr_queries_l φ.code.erase φ.code.closed) (ρ.push X).bound
   let w : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
@@ -71,8 +71,8 @@ private theorem separate_l {n} (φ : UnarySchema n) (ρ : Env N n) (X : N.Domain
   exact lr_reflect_core_l φ.code.erase φ.code.closed close (ρ.push x) ((ρ.push U).push x) (.bound 1) w
     rfl (Fin.cases rfl (fun _ => rfl)) (Fin.cases (tr X (inside 0) x hx) (fun i => inside i.succ))
 
-private theorem power_l (X : N.Domain) : ∃ B : N.Domain, N.IsPowerSetOf B X := by
-  obtain_dep ⟨S, power⟩ := ZF.exists_powerSet Z X.val
+private theoremₛ power_l (X) : ∃ B : N.Domain, N.IsPowerSetOf B X := by
+  obtainₛ S, power := ⟪𝒫(X.val)⟫
   obtain_dep ⟨r, V, rank, sv⟩ := ZF.v_cover_l I Z S
   obtain_dep ⟨D, cut⟩ := rc.cut r V rank
   let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom .. }
@@ -84,7 +84,7 @@ private theorem power_l (X : N.Domain) : ∃ B : N.Domain, N.IsPowerSetOf B X :=
   have bound : M.MemberSubset x.val X.val := fun y hy => sub ⟨y, rc.sub_trans_l x.property hy⟩ hy
   exact (cut x).mpr (v_transitive_l I rank S sv x.val ((power x.val).mpr bound))
 
-theorem zf_l : N.Models ZF := by
+theoremₛ zf_l : N.Models ZF := by
   have ext : Extensional N := by
     refine ⟨fun x y h => Subtype.ext (Z.1.eq_of_same_members x.val y.val fun t => ?_)⟩
     exact ⟨fun tx => (h ⟨t, rc.sub_trans_l x.property tx⟩).mp tx,
@@ -102,26 +102,26 @@ theorem zf_l : N.Models ZF := by
       Formula.satisfies_extensionalEq_iff_eq ext]
     exact ext.eq_of_same_members
   | emptySet =>
-    obtain_dep ⟨o, empty⟩ := KP.exists_empty k
+    obtainₛ o, empty := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨o, ord _ (Structure.IsOrdinal.of_no_members empty)⟩, fun x => empty x.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtain_dep ⟨p, pair⟩ := KP.exists_pair k x.val y.val
+    obtainₛ p, pair := ⟪{x.val, y.val}⟫
     exact ⟨⟨p, cl .pair x.val y.val x.val x.property y.property x.property p pair⟩,
       fun u => (pair u.val).trans (or_congr (same u x).symm (same u y).symm)⟩
   | union =>
     apply (Axioms.satisfies_union_iff f).mpr
     intro x
-    obtain_dep ⟨u, un⟩ := KP.exists_union k x.val
+    obtainₛ u, un := ⟪⋃x.val⟫
     refine ⟨⟨u, cl .union x.val x.val x.val x.property x.property x.property u un⟩, fun y => (un y.val).trans ?_⟩
     exact ⟨fun ⟨b, bx, yb⟩ => ⟨⟨b, rc.sub_trans_l x.property bx⟩, bx, yb⟩,
       fun ⟨b, bx, yb⟩ => ⟨b.val, bx, yb⟩⟩
   | powerSet => exact (Axioms.satisfies_powerSet_iff f).mpr (rc.power_l cl)
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
-    obtain_dep ⟨ω, hw⟩ := ZF.exists_omega Z
+    obtainₛ ω, hw := ⟪ωₛ[M]⟫
     have w := ord _ (hw.isOrdinal k)
     refine ⟨⟨ω, w⟩, ?_, fun x hx => ?_⟩
     · obtain_dep ⟨o, empty, ow⟩ := hw.1.1
@@ -146,7 +146,7 @@ theorem zf_l : N.Models ZF := by
 end Rc_def_d
 
 /-- 在背景中构造的选择集，只要属于该传递类，便满足类内的选择公理。 -/
-theorem rc_model_choice_l (tr : ∀ {a b}, P a → M.mem b a → P b)
+theoremₛ rc_model_choice_l (tr : ∀ {a b}, P a → M.mem b a → P b)
     (choose : ∀ A, P A → (∀ a, M.mem a A → ∃ x, M.mem x a) →
       (∀ a, M.mem a A → ∀ b, M.mem b A → a ≠ b → ¬ ∃ x, M.mem x a ∧ M.mem x b) →
       ∃ C, P C ∧ ∀ a, M.mem a A → ∃ x,

@@ -44,7 +44,7 @@ set_predicate Wd_crit_native_d / wd_crit_m (X j κ k) in M using I satisfies wd_
   ⟪Formula.satisfies_isOrdinal_iff(κ) ∧ κ ∈ X ∧ Formula.satisfies_isOrdinal_iff(k) ∧ Formula.satisfies_orderedPairMem_iff(κ, k, j) ∧
     ¬ Formula.satisfies_extensionalEq_iff_eq(κ, k) ∧ ∀ a ∈ κ, Formula.satisfies_orderedPairMem_iff(a, a, j)⟫
 
-theorem wd_crit_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X j κ k : Term d) :
+theoremₛ wd_crit_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X j κ k : Term d) :
     Formula.satisfies ρ (wd_crit_m (𝒞 := 𝒞) X j κ k) ↔
       Wd_crit_d I (X.eval ρ) (j.eval ρ) (κ.eval ρ) (k.eval ρ) := by
   rw [wd_crit_read_l I hE]
@@ -63,16 +63,16 @@ set_predicate Woodin_d / woodin0_m[𝒞] (δ) bound in M using I satisfies woodi
   ⟪∃ ω X, shd_omega(ω) ∧ ω ∈ δ ∧ shd_regular(δ) ∧ Formula.satisfies_isStrongLimitCardinal_iff(δ) ∧
     v_sat_l(δ, X) ∧ ∀ A, A ⊆ X → ∃ κ ∈ δ, Wd_strong_d(ω, δ, X, A, κ)⟫
 
-@[simp] theorem woodin0_closed_l : (woodin0_m 𝒞).FreeClosed := woodin0_m_freeClosed 𝒞
+@[simp] theoremₛ woodin0_closed_l : (woodin0_m 𝒞).FreeClosed := woodin0_m_freeClosed 𝒞
 
 noncomputable def woodin_m {d} (δ : Term d) : Formula 1 d :=
   (woodin0_m 𝒞).bind (fun _ => δ)
 
-@[simp] theorem woodin_closed_l {d} (δ : Term d) (hδ : δ.freeSupport = []) :
+@[simp] theoremₛ woodin_closed_l {d} (δ : Term d) (hδ : δ.freeSupport = []) :
     (woodin_m (𝒞 := 𝒞) δ).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => hδ) _).mpr woodin0_closed_l
 
-theorem woodin_sat_l (hE : Extensional M) {d} (ρ : Env M d) (δ : Term d) :
+theoremₛ woodin_sat_l (hE) .. (ρ δ) :
     Formula.satisfies ρ (woodin_m (𝒞 := 𝒞) δ) ↔ Woodin_d I (δ.eval ρ) := by
   rw [woodin_m, Formula.satisfies_bind]
   balance [woodin0_read_l]
@@ -81,7 +81,7 @@ theorem woodin_sat_l (hE : Extensional M) {d} (ρ : Env M d) (δ : Term d) :
 set_predicate Wd_proper_d / wd_proper_m[𝒞] () bound in M using I :=
   ⟪∀ α, Formula.satisfies_isOrdinal_iff(α) → ∃ δ, α ∈ δ ∧ woodin_sat_l(δ)⟫
 
-theorem wd_proper_closed_l : (wd_proper_m 𝒞).FreeClosed := by
+theoremₛ wd_proper_closed_l : (wd_proper_m 𝒞).FreeClosed := by
   simp -implicitDefEqProofs [wd_proper_m, Definitional.Formula.FreeClosed]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -93,7 +93,7 @@ universe u
 noncomputable def Axioms.woodin_proper : Sentence := Sentence.ofFormula
   (LargeCardinal.wd_proper_m kpair_convention_l) LargeCardinal.wd_proper_closed_l
 
-theorem wd_proper_axiom_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+theoremₛ wd_proper_axiom_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     (hE : Extensional M) : M.SatisfiesSentence Axioms.woodin_proper ↔ LargeCardinal.Wd_proper_d I := by
   rw [Structure.satisfiesSentence_iff]
   constructor
@@ -127,12 +127,12 @@ set_predicate Wd_sequence_native_d / wd_sequence_m (ω A) in M using I satisfies
     (∀ i j δ ε, i ∈ j → Formula.satisfies_orderedPairMem_iff(i, δ, A) →
     Formula.satisfies_orderedPairMem_iff(j, ε, A) → δ ∈ ε)⟫
 
-theorem wd_sequence_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A : Term d) :
+theoremₛ wd_sequence_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A : Term d) :
     Formula.satisfies ρ (wd_sequence_m ω A) ↔ Wd_sequence_d I (ω.eval ρ) (A.eval ρ) := by
   rw [wd_sequence_read_l I hE]
   exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.function,h.domain,h.woodin,h.increasing⟩⟩
 
-theorem wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α : M.Domain} (hw : M.IsOmega ω)
+theoremₛ wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α} (hw : M.IsOmega ω)
     (proper : Wd_proper_d I) (hα : M.IsOrdinal α) :
     ∃ A o κ, Wd_sequence_d I ω A ∧ (∀ x, ¬ M.mem x o) ∧ M.PairMember I o κ A ∧ M.mem α κ := by
   have hZF := ZFC.models_zf_l hZFC
@@ -150,7 +150,7 @@ theorem wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α : M.Domain} (hw : M.Is
       obtain_dep ⟨y,xy,wy⟩ := proper x strong.1.1
       exact ⟨y,(valid j y).mpr wy,xy⟩)
   have values i δ (edge : M.PairMember I i δ A) := (valid i δ).mp (all i δ edge)
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
+  obtainₛ W, range := ⟪ranₛ(A)⟫
   have bounded : M.IsSetFunctionFromTo I A ω W := ⟨fn.1,fn.2.1,fun i hi => by
     obtain_dep ⟨δ,_,edge⟩ := fn.2.2 i hi
     exact ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
@@ -164,7 +164,7 @@ theorem wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α : M.Domain} (hw : M.Is
     (fun i j x y succ ix jy => chain i j x y succ ix jy)
   exact_pack ⟨A,o,δ,⟨fn.1,fn.2.1,values,transitive⟩,empty,first,above⟩
 
-theorem Wd_sequence_d.image_l {N : Structure.{v}} (J : kpair_convention_l.Interpretation N)
+theoremₛ Wd_sequence_d.image_l {N : Structure.{v}} (J : kpair_convention_l.Interpretation N)
     (hM : Extensional M) (hN : Extensional N) (e : M.Domain → N.Domain) (elem : Pe_d e)
     {ω A : M.Domain} (h : Wd_sequence_d I ω A) : Wd_sequence_d J (e ω) (e A) := by
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => A),fun _ => A⟩
@@ -172,8 +172,7 @@ theorem Wd_sequence_d.image_l {N : Structure.{v}} (J : kpair_convention_l.Interp
   exact (wd_sequence_sat_l J hN (image_env_l e ρ) _ _).mp
     ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((wd_sequence_sat_l I hM ρ _ _).mpr h))
 
-theorem Wd_sequence_d.successor_l (hZF : M.Models ZF) {ω A i n : M.Domain} (h : Wd_sequence_d I ω A)
-    (hw : M.IsOmega ω) (hi : M.mem i ω) (succ : M.SuccessorOf n i) :
+theoremₛ Wd_sequence_d.successor_l (hZF : M.Models ZF) {ω A i n} (h hw) (hi : M.mem i ω) (succ : M.SuccessorOf n i) :
     ∃ κ δ Z, M.PairMember I i κ A ∧ M.PairMember I n δ A ∧ M.IsUncountableCardinal I ω κ ∧
       M.mem κ δ ∧ Woodin_d I δ ∧ V_d I δ Z ∧ M.mem ω Z ∧
       ∀ j α, M.mem j n → M.PairMember I j α A → M.MemberSubset α κ := by
@@ -211,7 +210,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem wd_product_l {ω : M.Domain} (hw : M.IsOmega ω) (proper : Wd_proper_d I) :
+theoremₛ wd_product_l {ω} (hw : M.IsOmega ω) (proper : Wd_proper_d I) :
     ∃ α Vα A o κ μ δ Z P R σ, Woodin_d I α ∧ V_d I α Vα ∧ M.mem ω Vα ∧
       (∀ x, ¬ M.mem x o) ∧ Entry_d M o κ A ∧ M.IsUncountableCardinal I ω κ ∧ M.mem α κ ∧
       Wd_sequence_d I ω A ∧ M.IsSetFunctionFromTo I A ω μ ∧ M.mem μ δ ∧
@@ -252,7 +251,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Woodin_d.rank_l {c U R θ : M.Domain} (source : Smem_d I c U R)
+theoremₛ Woodin_d.rank_l {c U R θ} (source : Smem_d I c U R)
     (upper : V_d I θ U) (limit : M.IsLimitOrdinal θ)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (δ : (smdl_structure_l I (R := R) source.1.2.1).Domain) (wd : Woodin_d I δ.val) :
@@ -337,7 +336,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从已经选定的返回壳回读序列并构造原乘积。测度路线由此使用双层坍塌
 给出的同一个低层壳和原返回图。 -/
-theorem wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega Ω)
     (binary : Bc_binary_d Ω a) (rank : V_d I θ Y) (limit : M.IsLimitOrdinal θ)
     (sequence : Wd_sequence_d I Ω A) (fa : M.IsSetFunctionFromTo I A Ω μ)
     (empty : ∀ x, ¬ M.mem x o) (first : Entry_d M o K A)
@@ -425,11 +424,9 @@ theorem wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π : M.Domain} (hw : M.I
   have coded := (source.generic_code_l I hZF.1 trans (ZF.modelsKP native) P V P H).mpr ⟨sub,generic⟩
   exact_pack ⟨w,A',μ',o',κ',b,P,V,σ,rfl,rfl,eqa ▸ fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,H,coded⟩
 
-theorem wd_initial_rank_l {Ω a A o K μ θ Y : M.Domain} (hw : M.IsOmega Ω)
-    (binary : Bc_binary_d Ω a) (rank : V_d I θ Y) (above : M.mem Ω θ)
+theoremₛ wd_initial_rank_l .. (hw binary rank) (above : M.mem Ω θ)
     (regular : M.IsRegularCardinal I θ) (strong : M.IsStrongLimitCardinal I θ)
-    (sequence : Wd_sequence_d I Ω A) (fa : M.IsSetFunctionFromTo I A Ω μ)
-    (empty : ∀ x, ¬ M.mem x o) (first : Entry_d M o K A)
+    (sequence fa empty first)
     (hA : M.mem A Y) (hμ : M.mem μ Y) (ha : M.mem a Y)
     {n} (t : Fin n → M.Domain) (ht : ∀ i, M.mem (t i) Y) :
     ∃ d S, Smem_d I d Y S ∧ Zc_model_d I Ω d Y S ∧
@@ -461,8 +458,8 @@ theorem wd_initial_rank_l {Ω a A o K μ θ Y : M.Domain} (hw : M.IsOmega Ω)
   have byY : M.MemberSubset B Y := fun x hx => ((params x).mp hx).elim (fun i e => e ▸ owned i)
   obtain_dep ⟨d,S,target,theory⟩ := zc_inaccessible_l hZFC hw above regular strong rank
   -- 壳含全部内部自然数及指定参数；可数性在背景内部证明。
-  obtain ⟨B₀,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) Ω B
-  obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection hZF I Ω
+  obtainₛ B₀, union := ⟪Ω ∪ B⟫
+  obtainₛ id, identity := ⟪idₛ(Ω)⟫ using I
   have countSeed := ZF.countable_union_two_l I hZF hw ⟨id,identity.1⟩
     (ZF.finite_countable_l I hZF hw finite) union
   have seed x (hx : M.mem x B₀) : M.mem x Y := ((union x).mp hx).elim
@@ -497,8 +494,8 @@ theorem wd_initial_rank_l {Ω a A o K μ θ Y : M.Domain} (hw : M.IsOmega Ω)
   exact_pack ⟨d,S,target,theory,c,X,R,π,source,certificate,trans,count,map,w,A',μ',o',κ',b,P,V,σ,
     ew,eb,fixed,hwN,binaryN,sequence',fa',mm,empty',first',kK,product,name,extra,H,coded⟩
 
-theorem wd_initial_l {Ω a : M.Domain} (hw : M.IsOmega Ω) (proper : Wd_proper_d I)
-    (binary : Bc_binary_d Ω a) :
+theoremₛ wd_initial_l .. (hw) (proper : Wd_proper_d I)
+    (binary) :
     ∃ θ Y d S, Smem_d I d Y S ∧ V_d I θ Y ∧ Zc_model_d I Ω d Y S ∧
       ∃ c X R π, ∃ source : Smem_d I c X R, ∃ certificate : Zc_model_d I Ω c X R,
       M.TransitiveSet X ∧ M.CardinalLessOrEqual I X Ω ∧ Smap_d I Ω c d X Y π ∧

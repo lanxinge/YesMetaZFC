@@ -26,7 +26,7 @@ noncomputable def Holds {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
   M.relInterp ℬ.relation
     (ℬ.domains.symm ▸ Values.cons element (Values.cons set .nil))
 
-private theorem eval_pair_cast
+private theoremₛ eval_pair_cast
     {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free)
     {sort : σ.SortSymbol} {domains : List σ.SortSymbol}
@@ -39,13 +39,13 @@ private theorem eval_pair_cast
   cases hDomains
   rfl
 
-private theorem map_pair_cast
+private theoremₛ map_pair_cast
     {σ : Signature.{u, v, w}}
     {source : Structure.{u, v, w, x} σ}
     {target : Structure.{u, v, w, y} σ}
     (f : ∀ sort, source.Carrier sort → target.Carrier sort)
     {sort : σ.SortSymbol} {domains : List σ.SortSymbol}
-    (hDomains : domains = [sort, sort])
+    (hDomains)
     (element set : source.Carrier sort) :
     Values.map f
         (hDomains.symm ▸ Values.cons element (Values.cons set .nil)) =
@@ -54,21 +54,20 @@ private theorem map_pair_cast
   cases hDomains
   rfl
 
-@[simp] theorem satisfies_membership
+@[simp] theoremₛ satisfies_membership
     {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free)
+    {bound free : SortContext σ} (env)
     (element set : Term σ bound free ℬ.sort) :
     Formula.satisfies env (ℬ.membership element set) ↔
       ℬ.Holds M (element.eval env) (set.eval env) := by
   simp only [membership, Formula.satisfies, Holds]
   rw [eval_pair_cast env ℬ.domains element set]
 
-@[simp] theorem satisfies_boundedForall
-    {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+@[simp] theoremₛ satisfies_boundedForall
+    {σ : Signature.{u, v, w}} (ℬ)
     {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free)
-    (set : Term σ bound free ℬ.sort)
+    {bound free : SortContext σ} (env set)
     (body : Formula σ (ℬ.sort :: bound) free) :
     Formula.satisfies env (ℬ.boundedForall set body) ↔
       ∀ value : M.Carrier ℬ.sort,
@@ -77,12 +76,10 @@ private theorem map_pair_cast
   simp [boundedForall, Formula.satisfies,
     Term.eval_weakenBound, Term.eval]
 
-@[simp] theorem satisfies_boundedExists
-    {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
+@[simp] theoremₛ satisfies_boundedExists
+    {σ : Signature.{u, v, w}} (ℬ)
     {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} (env : Env M bound free)
-    (set : Term σ bound free ℬ.sort)
-    (body : Formula σ (ℬ.sort :: bound) free) :
+    {bound free : SortContext σ} (env set body) :
     Formula.satisfies env (ℬ.boundedExists set body) ↔
       ∃ value : M.Carrier ℬ.sort,
         ℬ.Holds M value (set.eval env) ∧
@@ -112,7 +109,7 @@ noncomputable def refl {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
   bounded_preimage _ a _ := ⟨a, rfl⟩
 
 /-- 有界关系本身由关系保持合同双向保存。 -/
-theorem holds_iff
+theoremₛ holds_iff
     {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {source : Structure.{u, v, w, x} σ}
     {target : Structure.{u, v, w, y} σ}
@@ -131,7 +128,7 @@ end LevyEmbedding
 namespace MembershipGuard
 
 /-- 正位置成员 guard 从量词体真值中恢复显式集合界。 -/
-theorem holds_of_satisfies
+theoremₛ holds_of_satisfies
     {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
@@ -153,7 +150,7 @@ theorem holds_of_satisfies
 end MembershipGuard
 
 /-- 相对 `Delta0` 公式在 Lévy 嵌入两侧绝对。 -/
-theorem delta0_absolute
+theoremₛ delta0_absolute
     {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {source : Structure.{u, v, w, x} σ}
     {target : Structure.{u, v, w, y} σ}
@@ -279,11 +276,11 @@ theorem delta0_absolute
         balance [Iff.mpr, ih, env.pushBound]
 
 /-- 一级 Lévy 公式的绝对性方向由极性统一决定。 -/
-theorem level1_absolute
+theoremₛ level1_absolute
     {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {source : Structure.{u, v, w, x} σ}
     {target : Structure.{u, v, w, y} σ}
-    (embedding : LevyEmbedding ℬ source target)
+    (embedding)
     {polarity : LevyPolarity}
     {bound free : SortContext σ} {formula : Formula σ bound free}
     (hFormula : IsLevel1 ℬ polarity formula) :
@@ -401,25 +398,25 @@ theorem level1_absolute
         exact ih (env.pushBound sourceValue) hTargetBody
 
 /-- 相对 `Sigma1` 公式沿 Lévy 嵌入向上绝对。 -/
-theorem sigma1_upward_absolute
-    {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
-    {source : Structure.{u, v, w, x} σ}
-    {target : Structure.{u, v, w, y} σ}
-    (embedding : LevyEmbedding ℬ source target)
-    {bound free : SortContext σ} {formula : Formula σ bound free}
+theoremₛ sigma1_upward_absolute
+    .. {ℬ}
+    {source}
+    {target}
+    (embedding)
+    {bound free} {formula}
     (hFormula : IsSigma1 ℬ formula) (env : Env source bound free) :
     Formula.satisfies env formula →
       Formula.satisfies (env.map embedding.map) formula :=
   level1_absolute embedding hFormula env
 
 /-- 相对 `Pi1` 公式沿 Lévy 嵌入向下绝对。 -/
-theorem pi1_downward_absolute
-    {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
-    {source : Structure.{u, v, w, x} σ}
-    {target : Structure.{u, v, w, y} σ}
-    (embedding : LevyEmbedding ℬ source target)
-    {bound free : SortContext σ} {formula : Formula σ bound free}
-    (hFormula : IsPi1 ℬ formula) (env : Env source bound free) :
+theoremₛ pi1_downward_absolute
+    .. {ℬ}
+    {source}
+    {target}
+    (embedding)
+    {bound free} {formula}
+    (hFormula : IsPi1 ℬ formula) (env) :
     Formula.satisfies (env.map embedding.map) formula →
       Formula.satisfies env formula :=
   level1_absolute embedding hFormula env

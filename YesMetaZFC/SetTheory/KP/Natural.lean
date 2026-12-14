@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.KP.Transitive
 import YesMetaZFC.SetTheory.Ord.Natural
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # KPi 中的内部自然数
 
@@ -18,10 +18,10 @@ namespace KP
 set_predicate succ0_native_d / succ0_m (s x) in M satisfies succ0_native_sat_l :=
   ⟪x ∈ s ∧ x ⊆ s ∧ ∀ x2 ∈ s, x2 ∈ x ∨ Formula.satisfies_extensionalEq_iff_eq(x2, x)⟫
 
-theorem succ0_delta_l {n} (s x : Term n) : Formula.IsDelta0 (succ0_m s x) :=
+theoremₛ succ0_delta_l {n} (s x : Term n) : Formula.IsDelta0 (succ0_m s x) :=
   .conj (.mem _ _) (.conj (.atom _ _ _) (.forallMem _ (.disj (.mem _ _) (.atom _ _ _))))
 
-theorem succ0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (s x : Term n) :
+theoremₛ succ0_sat_l (hE : Extensional M) .. (ρ : Env M n) (s x) :
     Formula.satisfies ρ (succ0_m s x) ↔ M.SuccessorOf (s.eval ρ) (x.eval ρ) := by
   simp only [succ0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff,
@@ -37,24 +37,24 @@ theorem succ0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (s x : Term n) :
 set_predicate N0_base_d / n0_base_m (x) in M :=
   ⟪(∀ a ∈ x, ⊥) ∨ ∃ y ∈ x, succ0_sat_l(x, y)⟫
 
-theorem n0_base_delta_l {n} (x : Term n) : Formula.IsDelta0 (n0_base_m x) :=
+theoremₛ n0_base_delta_l .. (x) : Formula.IsDelta0 (n0_base_m x) :=
   .disj (.forallMem _ .falsum) (.existsMem _ (succ0_delta_l ..))
 
 set_predicate N0_d / n0_m (x) in M :=
   ⟪Formula.satisfies_isTransitive_iff(x) ∧ N0_base_d(x) ∧ ∀ a ∈ x, Formula.satisfies_isTransitive_iff(a) ∧
     N0_base_d(a)⟫
 
-theorem n0_delta_l {n} (x : Term n) : Formula.IsDelta0 (n0_m x) :=
+theoremₛ n0_delta_l .. (x) : Formula.IsDelta0 (n0_m x) :=
   .conj (Formula.isTransitive_delta0 _) (.conj (n0_base_delta_l _)
     (.forallMem _ (.conj (Formula.isTransitive_delta0 _) (n0_base_delta_l _))))
 
-theorem N0_d.mem_l {x y : M.Domain} (h : N0_d x) (hy : M.mem y x) : N0_d y :=
+theoremₛ N0_d.mem_l {x y} (h : N0_d x) (hy : M.mem y x) : N0_d y :=
   ⟨(h.2.2 y hy).1, (h.2.2 y hy).2, fun a ha => h.2.2 a (h.1 y hy a ha)⟩
 
-theorem n0_empty_l {x : M.Domain} (h : ∀ a, ¬ M.mem a x) : N0_d x :=
+theoremₛ n0_empty_l {x} (h : ∀ a, ¬ M.mem a x) : N0_d x :=
   ⟨fun a ha => (h a ha).elim, Or.inl h, fun a ha => (h a ha).elim⟩
 
-theorem n0_succ_l (hE : Extensional M) {x s : M.Domain} (h : N0_d x) (hs : M.SuccessorOf s x) : N0_d s := by
+theoremₛ n0_succ_l (hE) {x s} (h : N0_d x) (hs : M.SuccessorOf s x) : N0_d s := by
   have split a : M.mem a s ↔ M.mem a x ∨ a = x :=
     (hs a).trans (or_congr_right ⟨hE.eq_of_same_members _ _, fun he => he ▸ (fun _ => Iff.rfl)⟩)
   refine ⟨?_, Or.inr ⟨x, hs.predecessor_mem, hs⟩, fun a ha => ?_⟩
@@ -63,7 +63,7 @@ theorem n0_succ_l (hE : Extensional M) {x s : M.Domain} (h : N0_d x) (hs : M.Suc
   · exact ((split a).mp ha).elim (h.2.2 a) (fun he => he.symm ▸ ⟨h.1, h.2.1⟩)
 
 /-- 传递的序数集合是序数；最小元只使用集合正则。 -/
-theorem ordinal_of_transitive_l (hKP : M.Models KP) {A : M.Domain} (hA : M.TransitiveSet A)
+theoremₛ ordinal_of_transitive_l (hKP : M.Models KP) {A} (hA : M.TransitiveSet A)
     (ho : ∀ a, M.mem a A → M.IsOrdinal a) : M.IsOrdinal A := by
   have cmp a ha b hb := Structure.IsOrdinal.trichotomy hKP.1 (ho a ha) (ho b hb)
     (difference_exists_d hKP) (intersection_exists_d hKP a b)
@@ -77,7 +77,7 @@ theorem ordinal_of_transitive_l (hKP : M.Models KP) {A : M.Domain} (hA : M.Trans
 end KP
 namespace KPi
 
-theorem n0_in_inductive_l (hM : M.Models KPi) {I x : M.Domain} (hI : M.IsInductive I)
+theoremₛ n0_in_inductive_l (hM : M.Models KPi) {I x} (hI : M.IsInductive I)
     (hx : KP.N0_d x) : M.mem x I := by
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 1 := ⟨fun _ => I, fun _ => I⟩
@@ -95,15 +95,12 @@ theorem n0_in_inductive_l (hM : M.Models KPi) {I x : M.Domain} (hI : M.IsInducti
   · obtain_dep ⟨s, hs', hsI⟩ := hI.2 b ((hφ b).mp (ih b hb) (ha.mem_l hb))
     exact (Structure.SuccessorOf.eq hKP.1 hs' hs) ▸ hsI
 
-theorem exists_omega_l (hM : M.Models KPi) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.mem x ω ↔ KP.N0_d x := by
+theoremₛ exists_omega_l (hM) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.mem x ω ↔ KP.N0_d x := by
   let hKP := (models_iff_l.mp hM).1
   obtain ⟨I, hI⟩ := KP.exists_inductive hKP
-  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.n0_m .newest, delta0 := deltaₛ KP.n0_delta_l _ }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => I⟩
-  obtain ⟨ω, hω'⟩ := KP.separation_exists_d hKP φ ρ I
+  obtainₛ ω, hω' := ⟪x ∈ I | KP.N0_d(x)⟫ via₀ hKP
   have hω x : M.mem x ω ↔ KP.N0_d x := by
     rw [hω' x]
-    simp only [schema_read, φ, KP.n0_sat_l hKP.1]
     exact ⟨And.right, fun h => ⟨n0_in_inductive_l hM hI h, h⟩⟩
   refine ⟨ω, ⟨⟨?_, ?_⟩, fun J hJ x hx => n0_in_inductive_l hM hJ ((hω x).mp hx)⟩, hω⟩
   · obtain_dep ⟨e, he, _⟩ := hI.1
@@ -112,7 +109,7 @@ theorem exists_omega_l (hM : M.Models KPi) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.m
     obtain_dep ⟨s, hs, _⟩ := hI.2 x (n0_in_inductive_l hM hI ((hω x).mp hx))
     exact ⟨s, hs, (hω s).mpr (KP.n0_succ_l hKP.1 ((hω x).mp hx) hs)⟩
 
-theorem n0_ordinal_l (hM : M.Models KPi) {x : M.Domain} (hx : KP.N0_d x) : M.IsOrdinal x := by
+theoremₛ n0_ordinal_l (hM) .. (hx) : M.IsOrdinal x := by
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => x⟩
   let φ : UnarySchema 0 := { code := closedₛ .imp (KP.n0_m .newest) (Formula.isOrdinal .newest) }

@@ -22,7 +22,7 @@ local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 include hω hV carrier order generic
 
 /-- 覆盖全部外部有限参数纯公式；不限制复杂度，也不假设商良基。 -/
-theorem ft_los_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ ft_los_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (r : Fin n → Ft_rep_m I G) (ρ : Env (N) n)
     (values : ∀ i, ρ.bound i = ft_class_l hZF order generic (r i)) (o : M.Domain) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔ Ft_holds_d hZF φ r o := by
@@ -78,7 +78,7 @@ theorem ft_los_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
           (Fin.cases rfl (fun i => values i))).mpr (h s)
 
 /-- 原始商真正外延：纯语言的同前驱公式经 Łoś 回到地面实际相等。 -/
-theorem ft_extensional_l : Extensional (N) := by
+theoremₛ ft_extensional_l : Extensional (N) := by
   refine ⟨fun q p same => ?_⟩
   induction q using Quotient.inductionOn with
   | h s =>
@@ -99,7 +99,7 @@ theorem ft_extensional_l : Extensional (N) := by
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 原始全塔商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
-theorem ft_models_zfc_l : (N).Models ZFC := by
+theoremₛ ft_models_zfc_l : (N).Models ZFC := by
   refine ⟨by balance [ft_extensional_l] , ?_⟩
   intro sentence hs free
   obtain ⟨o⟩ := M.nonempty
@@ -116,11 +116,11 @@ theorem ft_models_zfc_l : (N).Models ZFC := by
   exact (source_core_sat_l sentence.formula ρ).mp
     ((ft_los_l hZFC hω hV carrier order generic φ hφ r ρ (fun i => Fin.elim0 i) o).mpr holds)
 
-theorem ft_models_kpi_l : (N).Models KPi := by
+theoremₛ ft_models_kpi_l : (N).Models KPi := by
   balance [ZF.models_kpi_l, ZFC.models_zf_l, ft_models_zfc_l]
 
 /-- 常值关系式 J 对全部有限参数原公式初等，不选择一个宿主 J 函数。 -/
-theorem ft_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ ft_elementary_l .. (φ hφ)
     (ρ : Env M n) (η : Env (N) n)
     (images : ∀ i, Ft_image_d hZF order generic (ρ.bound i) (η.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
@@ -144,9 +144,8 @@ theorem ft_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
       (pure_closed_env_l φ hφ (ρ := (⟨ρ.bound, fun _ => o⟩ : Env M n)) (η := ρ) rfl).mpr ht⟩⟩
 
 /-- 项目原公式先纯展开，再由同一真实 J 的初等性读取。 -/
-theorem ft_project_elementary_l {n : Nat} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env M n) (η : Env (N) n)
-    (images : ∀ i, Ft_image_d hZF order generic (ρ.bound i) (η.bound i)) :
+theoremₛ ft_project_elementary_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (ρ η images) :
     Formula.satisfies η φ ↔ Formula.satisfies ρ φ :=
   (source_core_sat_l φ η).symm.trans
     ((ft_elementary_l hZFC hω hV carrier order generic (source_core_l φ)

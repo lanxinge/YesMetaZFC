@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
+theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hA : M.mem A X) (hB : M.mem B X) (hfX : M.mem f X) (hgX : M.mem g X)
     (hf : M.IsSetInjectionFromTo I f A B) (hg : M.IsSetInjectionFromTo I g B A) :

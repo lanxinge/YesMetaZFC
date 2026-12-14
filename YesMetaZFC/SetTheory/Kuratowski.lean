@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.SetConstruction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 模型内部的 Kuratowski 有序对

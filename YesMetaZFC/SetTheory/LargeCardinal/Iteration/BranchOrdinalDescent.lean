@@ -20,14 +20,10 @@ structure It_ordinal_cut_d (O V W D : M.Domain) : Prop where
   up : ∀ a b, M.mem a D → M.mem b O → Rd_entry_d a b V → M.mem b D
   down : ∀ a, M.mem a D → ∃ b, M.mem b D ∧ Rd_entry_d b a V
 
-private theorem it_cut_min_l {O V A x : M.Domain} (lin : M.IsSetCodedLinearOrder I V O)
+private theoremₛ it_cut_min_l {O V A x} (lin : M.IsSetCodedLinearOrder I V O)
     (sub : M.MemberSubset A O) (hx : M.mem x A) (good : It_wp_d O V x) :
     ∃ y, M.mem y A ∧ ∀ a, M.mem a A → ¬ Rd_entry_d a y V := by
-  let ρ : Env M 2 := ⟨Fin.cases x (fun _ => V),fun _ => x⟩
-  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  obtain_dep ⟨B,spec⟩ := ZF.separation_exists_d Z φ ρ A
-  have read a : M.mem a B ↔ M.mem a A ∧ Rd_entry_d a x V :=
-    (spec a).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 (ρ.push a) ..)
+  obtainₛ B, read := ⟪a ∈ A | rd_entry0_sat_l(a, x, V)⟫
   by_cases nonempty : ∃ a, M.mem a B
   · obtain_dep ⟨y,hy,least⟩ := good B nonempty (fun a ha =>
       ⟨sub a ((read a).mp ha).1,((read a).mp ha).2⟩)
@@ -37,22 +33,20 @@ private theorem it_cut_min_l {O V A x : M.Domain} (lin : M.IsSetCodedLinearOrder
   · exact ⟨x,hx,fun a aA ax => nonempty ⟨a,(read a).mpr ⟨aA,ax⟩⟩⟩
 
 /-- 由真实坏迹分离出良基初段和无最小元的补段。 -/
-theorem It_ordinal_trace_d.cut_l {ω B Q G f q O V : M.Domain} (hw : M.IsOmega ω)
+theoremₛ It_ordinal_trace_d.cut_l {ω B Q G f q O V} (hw : M.IsOmega ω)
     (trace : It_ordinal_trace_d ω B Q G f) (lim : It_ordinal_limit_d Z B Q G q O V) :
     ∃ W D, It_ordinal_cut_d O V W D := by
   let ρ : Env M 2 := ⟨Fin.cases V (fun _ => O),fun _ => O⟩
   let φ : UnarySchema 2 := {code := closedₛ it_wp_m (.bound 2) (.bound 1) .newest}
   have sat x : φ.denote ρ x ↔ It_wp_d O V x := readₛ it_wp_sat_l Z (ρ.push x) ..
-  obtain_dep ⟨W,ws⟩ := ZF.separation_exists_d Z φ ρ O
-  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d Z φ.neg ρ O
-  have read x : M.mem x D ↔ M.mem x O ∧ ¬ It_wp_d O V x :=
-    (ds x).trans (and_congr_right fun _ => not_congr (sat x))
+  obtainₛ W, ws := ⟪x ∈ O | sat(x)⟫
+  obtainₛ D, read := ⟪x ∈ O | ¬ It_wp_d(O, V, x)⟫
   obtain_dep ⟨A,sub,⟨a,ha⟩,descending⟩ := trace.bad_range_l Z hw lim
   have no : ¬ It_wp_d O V a := fun p => by
     obtain_dep ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
     obtain_dep ⟨c,hc,cb⟩ := descending b hb
     balance [least]
-  refine_pack ⟨W,D,fun x => (ws x).trans (and_congr_right fun _ => sat x),read,
+  refine_pack ⟨W,D,ws,read,
     ⟨a,(read a).mpr ⟨sub a ha,no⟩⟩,?_,?_⟩
   · intro a b aD bO ab
     obtain_dep ⟨aO,notA⟩ := (read a).mp aD
@@ -80,34 +74,32 @@ set_predicate It_omin_d / it_omin_m (B Q q D i x) in M using Z.1 :=
   ⟪it_ob_sat_l(B,Q,q,D,i,x) ∧ ∀ y ∈ x, ¬ it_ob_sat_l(B,Q,q,D,i,y)⟫
 
 /-- 全部实际结点的最小坏序数构成同一个地面图。选择在各结点的序数内进行。 -/
-theorem It_ordinal_cut_d.minima_l {B Q G q O V W D : M.Domain}
-    (lim : It_ordinal_limit_d Z B Q G q O V) (cut : It_ordinal_cut_d O V W D) :
+theoremₛ It_ordinal_cut_d.minima_l {B Q G q O V W D}
+    (lim) (cut : It_ordinal_cut_d O V W D) :
     ∃ A F, M.IsSetFunctionFromTo I F B A ∧
       ∀ i x, Rd_entry_d i x F ↔ M.mem i B ∧ It_omin_d B Q q D i x := by
   let ρ : Env M 4 := ⟨fun i => [D,q,Q,B].get i,fun _ => B⟩
-  let φ : BinarySchema 4 := {code := closedₛ it_omin_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i x : φ.denote ρ i x ↔ It_omin_d B Q q D i x := readₛ it_omin_sat_l Z ((ρ.push i).push x) ..
   have ordinal {i x} (bad : It_ob_d B Q q D i x) : M.IsOrdinal x := bad.elim fun _ h => h.2.2.1
-  have total i (hi : M.mem i B) : ∃ x, φ.denote ρ i x := by
+  obtainₛ A, range, F, ff, fs := ⟪i ∈ B ↦ x | It_omin_d(B, Q, q, D, i, x)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨a,ha⟩ := cut.nonempty
     obtain_dep ⟨x,b,xb,ab⟩ := lim.cofinal i hi a ((cut.bad a).mp ha).1
     have hit : It_ob_d B Q q D i x := ⟨b,cut.up a b ha ((lim.carrier b).mpr ⟨i,x,xb⟩) ab,xb⟩
     let ψ : UnarySchema 5 := {code := closedₛ it_ob_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
     have read y : ψ.denote (ρ.push i) y ↔ It_ob_d B Q q D i y := readₛ it_ob_sat_l Z ((ρ.push i).push y) ..
     obtain_dep ⟨y,_,hy,my⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (ordinal hit) ((read x).mpr hit)
-    exact ⟨y,(sat i y).mpr ⟨(read y).mp hy,fun z hz zr => my z hz ((read z).mpr zr)⟩⟩
-  have unique i a b (ha : φ.denote ρ i a) (hb : φ.denote ρ i b) : a = b := by
-    obtain_dep ⟨aD,amin⟩ := (sat i a).mp ha
-    obtain_dep ⟨bD,bmin⟩ := (sat i b).mp hb
+    exact ⟨y,⟨(read y).mp hy,fun z hz zr => my z hz ((read z).mpr zr)⟩⟩
+  case unique =>
+    intro i _ a b ha hb
+    obtain_dep ⟨aD,amin⟩ := ha
+    obtain_dep ⟨bD,bmin⟩ := hb
     rcases (ordinal aD).trichotomy Z.1 (ordinal bD) (KP.difference_exists_d (ZF.modelsKP Z))
       (KP.intersection_exists_d (ZF.modelsKP Z) a b) with eq | lt | gt
     · exact Z.1.eq_of_same_members a b eq
     · exact (bmin a lt aD).elim
     · exact (amin b gt bD).elim
-  obtain_dep ⟨A,range⟩ := ZF.exists_functionalImage Z φ ρ B total unique
-  obtain_dep ⟨F,ff,fs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total (fun i _ => unique i)
-    (fun i x hi hx => (range x).mpr ⟨i,hi,hx⟩)
-  exact ⟨A,F,ff,fun i x => (fs i x).trans (and_congr_right fun _ => sat i x)⟩
+  exact ⟨A,F,ff,fs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_BranchOrdinalCut
@@ -141,7 +133,7 @@ structure It_bad_progress_d (B Q G q D F N : M.Domain) : Prop where
 
 /-- 每个结点真正读出下一次严格下降。证明使用同一个坏段中更小一项的代表，
     不对未来的局部下降作外部选择。 -/
-theorem It_ordinal_cut_d.progress_l {ω T Q G B q O V W D : M.Domain}
+theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     (hw : M.IsOmega ω) (d : It_diagram_d I ω ω T Q G) (br : It_branch_d ω T B)
     (models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R ∧ M.TransitiveSet X)
     (lim : It_ordinal_limit_d Z B Q G q O V) (cut : It_ordinal_cut_d O V W D) :
@@ -225,26 +217,24 @@ theorem It_ordinal_cut_d.progress_l {ω T Q G B q O V W D : M.Domain}
       exact (KP.mem_irrefl_d (ZF.modelsKP Z) x yt).elim
     · exact_pack ⟨j,lt,hj,x,y,g,t,ix,jy,hg,xt,yt⟩
   let ρ : Env M 3 := ⟨fun i => [F,G,B].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := {code := closedₛ it_od_next_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i j : φ.denote ρ i j ↔ It_od_next_d B G F i j := readₛ it_od_next_sat_l Z ((ρ.push i).push j) ..
-  have total i (hi : M.mem i B) : ∃ j, φ.denote ρ i j := by
+  obtainₛ N, nf, next := ⟪i ∈ B ↦ j ∈ B | It_od_next_d(B, G, F, i, j)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨j,hj⟩ := future i hi
     let ψ : UnarySchema 4 := {code := closedₛ it_od_drop_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
     have read j : ψ.denote (ρ.push i) j ↔ It_od_drop_d B G F i j := readₛ it_od_drop_sat_l Z ((ρ.push i).push j) ..
     obtain_dep ⟨k,_,hk,least⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (d.order.ordinal.mem (br.subset j hj.2.1)) ((read j).mpr hj)
-    exact ⟨k,(sat i k).mpr ⟨(read k).mp hk,fun l lk ld => least l lk ((read l).mpr ld)⟩⟩
-  have unique i j k (hj : φ.denote ρ i j) (hk : φ.denote ρ i k) : j = k := by
-    obtain_dep ⟨jd,least⟩ := (sat i j).mp hj
-    obtain_dep ⟨kd,least'⟩ := (sat i k).mp hk
+    exact ⟨k,⟨(read k).mp hk,fun l lk ld => least l lk ((read l).mpr ld)⟩⟩
+  case unique =>
+    intro i _ j k hj hk
+    obtain_dep ⟨jd,least⟩ := hj
+    obtain_dep ⟨kd,least'⟩ := hk
     rcases (d.order.ordinal.mem (br.subset j jd.2.1)).trichotomy Z.1 (d.order.ordinal.mem (br.subset k kd.2.1))
       (KP.difference_exists_d (ZF.modelsKP Z)) (KP.intersection_exists_d (ZF.modelsKP Z) j k) with eq | lt | gt
     · exact Z.1.eq_of_same_members j k eq
     · exact (least' j lt jd).elim
     · exact (least k gt kd).elim
-  obtain_dep ⟨N,nf,ns⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total (fun i _ => unique i)
-    (fun i j _ h => ((sat i j).mp h).1.2.1)
-  have next i j : Rd_entry_d i j N ↔ M.mem i B ∧ It_od_next_d B G F i j :=
-    (ns i j).trans (and_congr_right fun _ => sat i j)
+  case bound => exact fun i j _ h => h.1.2.1
   have drop {i j x y a b} (ix : Rd_entry_d i x F) (jy : Rd_entry_d j y F) (ij : M.mem i j)
       (xa : It_ov_d B Q q i x a) (yb : It_ov_d B Q q j y b) :
       It_od_drop_d B G F i j ↔ Rd_entry_d b a V := by

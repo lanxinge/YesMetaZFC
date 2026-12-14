@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Hereditary.Atomic
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_AtomicDecision
 /-! # 初等模型内的原子成员判定集
@@ -21,24 +21,14 @@ set_predicate At_dec_d[M] / at_dec_m (B R z s t D) in M :=
     ¬ wit_sat_l[false] (B, R, z, x, s, t))))⟫
 
 
-theorem at_dec_exists_l (hZF : M.Models ZF) (B R z s t : M.Domain) : ∃ D, At_dec_d M B R z s t D := by
-  let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
-  let φ : UnarySchema 5 := {
-    code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
-      (.disj (wit_m false (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2) (.bound 1))
-        (.forallE (.imp (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))
-          (.neg (wit_m false (.bound 6) (.bound 5) (.bound 4) .newest (.bound 3) (.bound 2)))))) }
-  have hφ p : φ.denote ρ p ↔ p ≠ z ∧
-      (Wit_d M false B R z p s t ∨ Neg_d M B R z (fun q => Wit_d M false B R z q s t) p) := by
-    simp only [schema_eval, φ, Neg_d, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_disj_iff, wit_sat_l M hZF.1,
-      Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, below_sat_l M hZF.1]
-    rfl
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ B
+theoremₛ at_dec_exists_l (hZF : M.Models ZF) (B R z s t : M.Domain) : ∃ D, At_dec_d M B R z s t D := by
+  obtainₛ D, hD := ⟪p ∈ B |
+    p ≠ z ∧ (Wit_d[false] (B, R, z, p, s, t) ∨ ∀ y, Below_d(B,
+      R, z, y, p) → ¬ Wit_d[false] (B, R, z, y, s, t))⟫
   refine ⟨D, (fun p hp => ((hD p).mp hp).1), fun p hp => ?_⟩
-  exact (hD p).trans ((and_iff_right hp).trans (hφ p))
+  exact (hD p).trans (and_iff_right hp)
 
-theorem at_dec_dense_l {B R z s t D} (O : Cond_order_d M B R z) (hD : At_dec_d M B R z s t D) :
+theoremₛ at_dec_dense_l {B R z s t D} (O : Cond_order_d M B R z) (hD : At_dec_d M B R z s t D) :
     Dense_set_d M B R z D := by
   classical
   refine ⟨fun p hp => ⟨hD.1 p hp, ((hD.2 p (hD.1 p hp)).mp hp).1⟩, fun p hp hz => ?_⟩
@@ -61,7 +51,7 @@ local_alias "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
 local_alias "htr" => ZF.h_transitive_l I hZF hH
 include hω hχ hωχ hH hT
 
-theorem smem_at_dec_l (B R z s t D : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
+theoremₛ smem_at_dec_l (B R z s t D : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
     At_dec_d L B R z s t D ↔ At_dec_d M B.val R.val z.val s.val t.val D.val := by
   have hw p : Wit_d L false B R z p s t ↔ Wit_d M false B.val R.val z.val p.val s.val t.val :=
     smem_wit_l hZFC hω hχ.isLimitOrdinal hωχ hH hM hT B R z p s t hs ht
@@ -87,7 +77,7 @@ theorem smem_at_dec_l (B R z s t D : (L).Domain) (hs : Name_d M B.val s.val) (ht
       ((h p.val ((smem_member_l I hM hT p B).mp hp)).trans (hc p).symm)⟩
 
 omit hM in
-theorem selem_at_dec_l {d N S B R z s t} (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d)
+theoremₛ selem_at_dec_l {d N S B R z s t} (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d)
     (hB : M.mem B N) (hR : M.mem R N) (hz : M.mem z N) (hsN : M.mem s N) (htN : M.mem t N)
     (hs : Name_d M B s) (ht : Name_d M B t) : ∃ D, M.mem D N ∧ At_dec_d M B R z s t D := by
   let A := smdl_structure_l I (R := T) hS.source.2.1
@@ -133,7 +123,7 @@ variable {ω χ H c T : M.Domain} (hω : M.IsOmega ω)
 local_alias "htr" => ZF.h_transitive_l I hZF hH
 include hω hχ hωχ hH hT
 
-theorem selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d)
+theoremₛ selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d)
     (hB : M.mem B N) (hR : M.mem R N) (hz : M.mem z N) (hp : M.mem p N)
     (hsN : M.mem s N) (htN : M.mem t N) (hs : Name_d M B s) (ht : Name_d M B t)
     (hw : Wit_d M false B R z p s t) : ∃ a b, M.mem a N ∧ M.mem b N ∧ Entry_d M a b t ∧
@@ -168,9 +158,8 @@ theorem selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he : S
   exact ⟨aN.val, bN.val, aN.property, bN.property, (hθ _ _).mp habN⟩
 
 /-- 泛型中的隶属可由 N 内的实际带权条目见证，且权重仍被泛型接受。 -/
-theorem ng_member_pick_l {d N S B R z q s t} (O : Cond_order_d M B R z) {U}
-    (hU : Generic_d M B R z U) (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d)
-    (hB : M.mem B N) (hR : M.mem R N) (hz : M.mem z N) (hsN : M.mem s N) (htN : M.mem t N)
+theoremₛ ng_member_pick_l {d N S B R z q s t} (O : Cond_order_d M B R z) {U}
+    (hU : Generic_d M B R z U) (hS he hB hR hz hsN htN)
     (hm : Mstr_d M B R z N q) (hq : U q)
     {x y : (extension_l M hZF B R z U).Domain} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y)
     (hxy : x ∈ y) : ∃ a b, M.mem a N ∧ M.mem b N ∧ Entry_d M a b t ∧ U b ∧ Qval_d M B R z U a x := by

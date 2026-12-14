@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Names
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Global
 /-! # 所有规范码名的模型内部良序 -/
@@ -9,7 +9,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem pn_irrefl_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : ¬ Pn_lt_d v v := by
+theoremₛ pn_irrefl_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : ¬ Pn_lt_d v v := by
   obtain_dep ⟨a, h, c, hv⟩ := hv
   intro he
   rcases (pn_lt_iff_l hv.1 hv.1).mp he with he | ⟨_, he | ⟨_, he⟩⟩
@@ -17,7 +17,7 @@ theorem pn_irrefl_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : ¬ 
   · exact KP.mem_irrefl_d (KPi.models_iff_l.mp hM).1 h he
   · balance [po_irrefl_l, hv.2.2.2.1.valid_l]
 
-theorem pn_compare_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (hw : Pn_valid_d w) :
+theoremₛ pn_compare_l (hM) {v w} (hv) (hw : Pn_valid_d w) :
     v = w ∨ Pn_lt_d v w ∨ Pn_lt_d w v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, h, c, hv⟩ := hv
@@ -37,7 +37,7 @@ theorem pn_compare_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (h
   · exact Or.inr (Or.inl ((pn_lt_iff_l hv.1 hw.1).mpr (Or.inl he)))
   · exact Or.inr (Or.inr ((pn_lt_iff_l hw.1 hv.1).mpr (Or.inl he)))
 
-theorem pn_trans_l (hM : M.Models KPi) {u v w : M.Domain} (hu : Pn_valid_d u) (hv : Pn_valid_d v) (hw : Pn_valid_d w)
+theoremₛ pn_trans_l (hM) {u v w} (hu : Pn_valid_d u) (hv hw)
     (h : Pn_lt_d u v) (g : Pn_lt_d v w) : Pn_lt_d u w := by
   obtain_dep ⟨a, i, c, hu⟩ := hu
   obtain_dep ⟨b, j, d, hv⟩ := hv
@@ -57,7 +57,7 @@ theorem pn_trans_l (hM : M.Models KPi) {u v w : M.Domain} (hu : Pn_valid_d u) (h
       po_trans_l hM hu.2.2.2.1.valid_l hv.2.2.2.1.valid_l hw.2.2.2.1.valid_l h'' g''⟩⟩
 
 /-- 任意模型内部的非空合法码名集合都有最小元。 -/
-theorem pn_min_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ v, M.mem v X → Pn_valid_d v)
+theoremₛ pn_min_l (hM) {X} (hv : ∀ v, M.mem v X → Pn_valid_d v)
     (hn : ∃ v, M.mem v X) : Po_min_d Pn_lt_d X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨T, ht, hXT⟩ := KPi.transitive_cover_l hM X
@@ -142,7 +142,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem po_matrix_env_l (φ : S1_binary 0) (ρ : Env M 0) {n} (η : Env M n) (x y w : Term n) :
+theoremₛ po_matrix_env_l (φ : S1_binary 0) (ρ : Env M 0) {n} (η : Env M n) (x y w : Term n) :
     Formula.satisfies η (φ.matrix_m Fin.elim0 x y w) ↔
       φ.matrix_binary.toBinarySchema.denote (ρ.push (x.eval η)) (y.eval η) (w.eval η) := by
   rw [S1_binary.matrix_sat_l]
@@ -163,7 +163,7 @@ noncomputable def pn_lt_s : S1_binary 0 where
       (.conj (rd_triple0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.disj (.mem _ _)
         (.conj (.atom _ _ _) (.disj (.mem _ _) (.conj (.atom _ _ _) (po_lt_s.matrix.delta0.bind_l _))))))))))))) }
 
-theorem pn_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
+theoremₛ pn_lt_sat_l (hKP : M.Models KP) (ρ) (v w : M.Domain) :
     pn_lt_s.schema.denote ρ v w ↔ Pn_lt_d v w := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pn_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_triple0_sat_l hKP.1,
@@ -193,7 +193,7 @@ theorem pn_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
 
 set_predicate Pn_lt_syntax_d / pn_lt_m (v w) in M satisfies pn_lt_anchor_read_l :=
   ⟪binary_pred_anchor_l[pn_lt_s.schema] (rowₛ[], v, w, v)⟫
-theorem pn_lt_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (v w : Term n) :
+theoremₛ pn_lt_formula_l (hKP) {n} (ρ : Env M n) (v w : Term n) :
     Formula.satisfies ρ (pn_lt_m v w) ↔ Pn_lt_d (v.eval ρ) (w.eval ρ) := by
   rw [pn_lt_m, binary_pred_sat_l, pn_lt_sat_l hKP]
 
@@ -202,7 +202,7 @@ noncomputable def pn_not_lt_s : S1_binary 0 where
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (pn_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
     delta0 := deltaₛ .disj (.atom _ _ _) (pn_lt_s.matrix.delta0.bind_l _) }
 
-theorem pn_not_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
+theoremₛ pn_not_lt_sat_l (hKP ρ v w) :
     pn_not_lt_s.schema.denote ρ v w ↔ v = w ∨ Pn_lt_d w v := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pn_not_lt_s, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1, po_matrix_env_l pn_lt_s ρ]
@@ -211,7 +211,7 @@ theorem pn_not_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
     fun h => h.elim (fun he => ⟨v, Or.inl he⟩) (fun h =>
       ((pn_lt_s.sat_l ρ w v).mp ((pn_lt_sat_l hKP ρ w v).mpr h)).imp (fun _ h => Or.inr h))⟩
 
-theorem pn_delta1_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (hw : Pn_valid_d w) (ρ : Env M 0) :
+theoremₛ pn_delta1_l (hM : M.Models KPi) {v w} (hv : Pn_valid_d v) (hw : Pn_valid_d w) (ρ) :
     pn_lt_s.schema.denote ρ v w ↔ ¬ pn_not_lt_s.schema.denote ρ v w := by
   rw [pn_lt_sat_l (KPi.models_iff_l.mp hM).1, pn_not_lt_sat_l (KPi.models_iff_l.mp hM).1]
   constructor

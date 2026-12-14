@@ -11,16 +11,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem finite_params_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {n} (v : Fin n → M.Domain) :
+theoremₛ finite_params_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {n} (v : Fin n → M.Domain) :
     ∃ A, Finite_d I ω A ∧ ∀ x, M.mem x A ↔ ∃ i, v i = x := by
   induction n with
   | zero =>
-    obtain ⟨A, hA⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ A, hA := ⟪∅[M]⟫
     exact ⟨A, finite_empty_l I hZF hω hA, fun x =>
       ⟨fun hx => (hA x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩⟩
   | succ n ih =>
     obtain_dep ⟨A, ha, hA⟩ := ih (fun i => v i.succ)
-    obtain ⟨B, hB⟩ := KP.exists_insert (ZF.modelsKP hZF) A (v 0)
+    obtainₛ B, hB := ⟪A ∪ {v 0}⟫
     refine ⟨B, by balance [finite_insert_l] , fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)
       · obtain ⟨i, hi⟩ := (hA x).mp hx

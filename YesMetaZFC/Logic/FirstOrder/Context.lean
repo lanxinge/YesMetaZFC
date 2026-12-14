@@ -22,7 +22,7 @@ noncomputable def Satisfied {σ : Signature.{u, v, w}}
     (env : Env M [] free) (context : Context σ free) : Prop :=
   ∀ formula, formula ∈ context → Formula.satisfies env formula
 
-theorem sat_mem_m {σ : Signature.{u, v, w}}
+theoremₛ sat_mem_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     {env : Env M [] free} {context : Context σ free}
     (hContext : Satisfied env context)
@@ -30,7 +30,7 @@ theorem sat_mem_m {σ : Signature.{u, v, w}}
     Formula.satisfies env formula :=
   hContext formula hMem
 
-theorem sat_cons_iff_m {σ : Signature.{u, v, w}}
+theoremₛ sat_cons_iff_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     {env : Env M [] free}
     {formula : OpenFormula σ free} {context : Context σ free} :
@@ -46,7 +46,7 @@ theorem sat_cons_iff_m {σ : Signature.{u, v, w}}
     · exact hFormula
     · balance [hContext]
 
-theorem sat_weaken_m {σ : Signature.{u, v, w}}
+theoremₛ sat_weaken_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     {env : Env M [] free} {small large : Context σ free}
     (hSubset : ∀ formula, formula ∈ small → formula ∈ large)

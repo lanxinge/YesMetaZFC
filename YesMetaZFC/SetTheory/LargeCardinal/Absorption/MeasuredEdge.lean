@@ -12,8 +12,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 高层从同一扩展器和低层返回图构造。原超幂唯一性识别低秩段，
 再用实际代表的求值等式识别返回图在整个低层上的限制。 -/
-theorem It_ultra_d.high_cut_return_l
-    {ω κ K L X R F c d j N S k P R₀ c₀ π η σ e Y W V W₀ v K₀ : M.Domain}
+theoremₛ It_ultra_d.high_cut_return_l
+    {ω κ K L X R F c d j N S k P R₀ c₀ π η σ e Y W V W₀ v K₀}
     (low : It_ultra_d I ω κ L F c d j) (source : Ep_source_d I ω κ K X R)
     (mx : Smem_d I c X R) (mn : Smem_d I d N S)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
@@ -83,20 +83,14 @@ theorem It_ultra_d.high_cut_return_l
 
 /-- 吸收所用的同一扩展器还搬运高层正规测度。低秩段及其返回图原样
 进入后继，作为下一条活动边的输入。 -/
-theorem It_ultra_d.measured_return_l
-    {ω κ K L X R F c d j N S P R₀ c₀ π η σ e Y W V W₀ v K₀ κ₀ m₀ : M.Domain}
-    (low : It_ultra_d I ω κ L F c d j) (source : Ep_source_d I ω κ K X R)
-    (mx : Smem_d I c X R) (mn : Smem_d I d N S)
-    (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
-    (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
-    (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
-    (high : Ep_source_d I ω κ K₀ P R₀) (mp : Smem_d I c₀ P R₀)
+theoremₛ It_ultra_d.measured_return_l
+    {ω κ K L X R F c d j N S P R₀ c₀ π η σ e Y W V W₀ v K₀ κ₀ m₀}
+    (low source mx mn family coherent atoms normal hκ hL high mp)
     (k u : (smdl_structure_l I (R := R₀) mp.1.2.1).Domain) (measure : Nm_measure_d k u)
-    (xP : M.mem X P) (rank : Vr_d P k.val X)
-    (my : Smem_d I e Y W) (yt : M.TransitiveSet Y) (map : Smap_d I ω c₀ e P Y σ)
+    (xP) (rank : Vr_d P k.val X)
+    (my yt map)
     (kk : Rd_entry_d k.val κ₀ σ) (uu : Rd_entry_d u.val m₀ σ) (reg : M.IsRegularCardinal I κ₀)
-    (mv : Smem_d I v V W₀) (vt : M.TransitiveSet V) (ret : Smap_d I ω d v N V η)
-    (comp : It_comp_d j η π) (cut : M.IsRestrictionOf I π σ X) :
+    (mv vt ret comp cut) :
     ∃ l U S₀ i τ, ∃ mu : Smem_d I l U S₀, M.TransitiveSet U ∧
       It_ultra_d I ω κ L F c₀ l i ∧ Smap_d I ω l e U Y τ ∧ It_comp_d i τ σ ∧
       M.mem N U ∧ M.IsRestrictionOf I j i X ∧ M.IsRestrictionOf I η τ N ∧

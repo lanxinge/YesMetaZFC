@@ -33,31 +33,31 @@ set_predicate Ra_macro_d / ra_macro_m (A X Y) in M using h, h.1 :=
 
 end
 
-private theorem ra_micro_in_delta_l {n} (A Y X Z : Term n) : (ra_micro_in_m A Y X Z).IsDelta0 :=
+private theoremₛ ra_micro_in_delta_l {n} (A Y X Z : Term n) : (ra_micro_in_m A Y X Z).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (KP.succ0_delta_l ..) (.conj (rd_step_delta_l ..) (ra_extend_delta_l ..))))
 
-theorem ra_prefix_delta_l {n} (A X Y i F : Term n) : (ra_prefix_m A X Y i F).IsDelta0 := by
+theoremₛ ra_prefix_delta_l {n} (A X Y i F : Term n) : (ra_prefix_m A X Y i F).IsDelta0 := by
   refine .conj (KP.n0_delta_l _) (.conj (fn0_delta_l ..)
     (.conj (.existsMem _ (.conj (.forallMem _ .falsum) (rd_entry0_delta_l ..))) ?_))
   refine .forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..) ?_))
   exact .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.imp (rd_entry0_delta_l ..) (ra_micro_in_delta_l ..))))
 
-theorem ra_macro_delta_l {n} (A X Y : Term n) : (ra_macro_m A X Y).IsDelta0 :=
+theoremₛ ra_macro_delta_l .. (A X Y) : (ra_macro_m A X Y).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (Formula.isTransitive_delta0 _)
     (.conj (.atom _ _ _) (.conj (.mem _ _) (.conj (rd_step_delta_l ..)
       (.conj (.forallMem _ (.existsMem _ (ra_cut_delta_l ..)))
         (.forallMem _ (.existsMem _ (.existsMem _ (.conj (ra_prefix_delta_l ..)
           (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _)))))))))))))
 
-private theorem ra_micro_inside_l (h : M.Models KP) {A Y U V : M.Domain}
+private theoremₛ ra_micro_inside_l (h : M.Models KP) {A Y U V}
     (hc : Ra_closed_d A Y) (hu : M.mem U Y) (ht : M.TransitiveSet U) (hv : Ra_micro_d A U V) :
     Ra_micro_in_d A Y U V := by
   obtain_dep ⟨S, W, hs, hw, hv⟩ := hv
   have hi := rd_succ_closed_l h hc.1 hu hs
   exact ⟨S, hi, W, rd_step_closed_l h hc.1 hi (ra_succ_trans_l h.1 ht hs) hw, hs, hw, hv⟩
 
-theorem ra_finite_agree_l (Z : M.Models ZF) {ω A X Y n F P G : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_finite_agree_l (Z : M.Models ZF) {ω A X Y n F P G} (hw : M.IsOmega ω)
     (hn : KP.N0_d n) (hf : Fn0_d n Y F)
     (first : ∃ e, (∀ t, ¬ M.mem t e) ∧ Rd_entry_d e X F)
     (next : ∀ i, M.mem i n → ∀ j, M.mem j n → M.SuccessorOf j i →
@@ -93,7 +93,7 @@ theorem ra_finite_agree_l (Z : M.Models ZF) {ω A X Y n F P G : M.Domain} (hw : 
     exact eq ▸ hW
 
 /-- 有界验证同时给出封闭性与最小性。 -/
-theorem ra_macro_iff_l (Z : M.Models ZF) {A X Y : M.Domain} :
+theoremₛ ra_macro_iff_l (Z) {A X Y} :
     Ra_macro_d A X Y ↔ M.TransitiveSet X ∧ Ja_step_d A X Y := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -139,7 +139,7 @@ theorem ra_macro_iff_l (Z : M.Models ZF) {A X Y : M.Domain} :
         i, hn.predecessor_mem, U, (inside i U hi).1, (hf.2 i U).mpr ⟨hn.predecessor_mem, hi⟩, htU⟩
 
 /-- 公式参数只需候选层上的谓词迹。 -/
-theorem ra_macro_trace_l (Z : M.Models ZF) {A D X Y : M.Domain} (hd : Ra_cut_d A Y D) :
+theoremₛ ra_macro_trace_l (Z) {A D X Y} (hd : Ra_cut_d A Y D) :
     Ra_macro_d D X Y ↔ M.TransitiveSet X ∧ Ja_step_d A X Y := by
   let K := ZF.models_kpi_l Z
   have read x (hx : M.mem x Y) : M.mem x D ↔ M.mem x A :=
@@ -150,9 +150,9 @@ theorem ra_macro_trace_l (Z : M.Models ZF) {A D X Y : M.Domain} (hd : Ra_cut_d A
   · exact fun x hx t ht' => (read t (ja_step_trans_l K ht h x hx t ht')).symm
 
 /-- 有界判定把宏后继的闭包条件和有限生成条件一起沿初等嵌入搬运。 -/
-theorem spred_macro_image_l (Z : M.Models ZF) {ω C A D B j X U Y V : M.Domain}
+theoremₛ spred_macro_image_l (Z) {ω C A D B j X U Y V : M.Domain}
     {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hw : M.IsOmega ω) (ed : Spred_emb_d I ω C A D B j) (hc : M.TransitiveSet C) (hd : M.TransitiveSet D)
+    (hw) (ed : Spred_emb_d I ω C A D B j) (hc : M.TransitiveSet C) (hd : M.TransitiveSet D)
     (closed : Ra_closed_d A C) (hx : M.PairMember I X U j) (hy : M.PairMember I Y V j) :
     (M.TransitiveSet X ∧ Ja_step_d A X Y) ↔ M.TransitiveSet U ∧ Ja_step_d B U V := by
   let h := ZF.modelsKP Z

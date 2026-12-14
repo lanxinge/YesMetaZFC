@@ -19,7 +19,7 @@ noncomputable def term {bound free : SetContext} : List (SetTerm bound free) →
   | [] => ∅ₘ
   | head :: tail => {head}ₘ ∪ₘ term tail
 
-@[simp] theorem term_substituteMapped {sb sf tb tf : SetContext}
+@[simp] theoremₛ term_substituteMapped {sb sf tb tf : SetContext}
     (elements : List (SetTerm sb sf))
     (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature sf tb tf) :
@@ -31,8 +31,8 @@ noncomputable def term {bound free : SetContext} : List (SetTerm bound free) →
       exact congrArg
         (fun rest => {head.substituteMapped bs fs}ₘ ∪ₘ rest) ih
 
-@[simp] theorem term_renameMapped {sb sf tb tf : SetContext}
-    (elements : List (SetTerm sb sf)) (bs : VariableRenaming sb tb) (fs : VariableRenaming sf tf) :
+@[simp] theoremₛ term_renameMapped {sb sf tb tf : SetContext}
+    (elements) (bs : VariableRenaming sb tb) (fs : VariableRenaming sf tf) :
     (term elements).renameMapped bs fs =
       term (elements.map (fun element => element.renameMapped bs fs)) := by
   induction elements with
@@ -41,18 +41,18 @@ noncomputable def term {bound free : SetContext} : List (SetTerm bound free) →
       exact congrArg
         (fun rest => {head.renameMapped bs fs}ₘ ∪ₘ rest) ih
 
-@[simp] theorem term_weakenFree {bound free : SetContext} (elements : List (SetTerm bound free)) :
+@[simp] theoremₛ term_weakenFree {bound free} (elements : List (SetTerm bound free)) :
     (term elements).weakenFree SetSort.set =
       term (elements.map (fun element => element.weakenFree SetSort.set)) := by
   balance [term_renameMapped]
 
-@[simp] theorem term_weakenBound {bound free : SetContext} (elements : List (SetTerm bound free)) :
+@[simp] theoremₛ term_weakenBound {bound free} (elements) :
     (term elements).weakenBound SetSort.set =
       term (elements.map (fun element => element.weakenBound SetSort.set)) := by
   balance [term_renameMapped]
 
-theorem cons_member_iff {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ cons_member_iff {T} (S : FiniteSequenceGraphSupport T)
+    {free} {Γ}
     (head point : SetOpenTerm free) (tail : List (SetOpenTerm free)) :
     Derives T Γ ((point ∈ₘ term (head :: tail)) ↔ₘ
       ((point ≐ₘ head) ∨ₘ (point ∈ₘ term tail))) := by
@@ -78,7 +78,7 @@ theorem cons_member_iff {T : SetTheory} (S : FiniteSequenceGraphSupport T)
         (FirstOrder.Derives.assumption List.mem_cons_self))
     · exact FirstOrder.Derives.disj_intro_right (FirstOrder.Derives.assumption List.mem_cons_self)
 
-theorem member_intro {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ member_intro {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
     {elements : List (SetOpenTerm free)} {element : SetOpenTerm free}
     (h : element ∈ elements) : Derives T Γ (element ∈ₘ term elements) := by
@@ -90,9 +90,9 @@ theorem member_intro {T : SetTheory} (S : FiniteSequenceGraphSupport T)
       · exact FirstOrder.Derives.disj_intro_left (Metatheory.Derives.equality_refl _)
       · exact FirstOrder.Derives.disj_intro_right (ih h)
 
-theorem member_elim {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free)) (point : SetOpenTerm free) (conclusion : SetOpenFormula free)
+theoremₛ member_elim .. (S)
+    {free} {Γ}
+    (elements : List (SetOpenTerm free)) (point) (conclusion : SetOpenFormula free)
     (hMember : Derives T Γ (point ∈ₘ term elements))
     (hCases : ∀ element, element ∈ elements → Derives T ((point ≐ₘ element) :: Γ) conclusion) :
     Derives T Γ conclusion := by
@@ -112,9 +112,9 @@ theorem member_elim {T : SetTheory} (S : FiniteSequenceGraphSupport T)
           (hCases element (List.mem_cons_of_mem head hElement))
 
 /-- 有限集合上的全称引入，将任意对象成员反演为给定列表的一个元素。 -/
-theorem forall_intro {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free)) (body : SetFormula [SetSort.set] free)
+theoremₛ forall_intro {T} (S)
+    {free} {Γ}
+    (elements) (body : SetFormula [SetSort.set] free)
     (hBody : ∀ element, element ∈ elements → Derives T Γ (body.instantiateTop element)) :
     Derives T Γ (Formula.LevyBound.boundedForall set_levy_bound (term elements) body) := by
   apply bounded_forall_intro
@@ -136,10 +136,10 @@ theorem forall_intro {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     simpa only [Δ, Formula.openBoundTop_eq_instantiateTop_weakenFree] using hTransport
   simpa only [Δ, lifted, point, term_weakenFree] using hResult
 
-theorem mem_powerSet {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ mem_powerSet {T} (S)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free)) (bound : SetOpenTerm free)
+    {free} {Γ}
+    (elements) (bound : SetOpenTerm free)
     (hMember : ∀ element, element ∈ elements → Derives T Γ (element ∈ₘ bound)) :
     Derives T Γ (term elements ∈ₘ 𝒫ₘ(bound)) := by
   apply FirstOrder.Derives.iff_elim_right (FirstOrder.Derives.theory_weaken hPower
@@ -191,14 +191,14 @@ noncomputable def condition (step : FormulaTemplate.Binary) {bound free : SetCon
   Formula.LevyBound.boundedExists set_levy_bound (𝒫ₘ(carrier))
     (witnessBody step (root.weakenBound SetSort.set) (.bvar .here))
 
-theorem condition_delta0 (step : FormulaTemplate.Binary)
+theoremₛ condition_delta0 (step : FormulaTemplate.Binary)
     (hStep : Formula.IsDelta0 set_levy_bound step.body)
-    {bound free : SetContext} (carrier root : SetTerm bound free) :
+    {bound free} (carrier root : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition step carrier root) := by
   balance [Formula.IsDelta0.bounded_exists, Formula.IsDelta0.conj, Formula.IsDelta0.rel,
     Formula.IsDelta0.bounded_forall, step.instantiate_delta0]
 
-@[simp] theorem closed_substituteMapped (step : FormulaTemplate.Binary)
+@[simp] theoremₛ closed_substituteMapped (step)
     {sb sf tb tf : SetContext} (trace : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (closed step trace).substituteMapped bs fs =
@@ -214,8 +214,8 @@ theorem condition_delta0 (step : FormulaTemplate.Binary)
       (VariableSubstitution.weakenBound SetSort.set fs)).trans
         (congrArg (fun t => step (.bvar .here) t) hTrace)
 
-@[simp] theorem witnessBody_instantiateTop (step : FormulaTemplate.Binary)
-    {free : SetContext} (root trace : SetOpenTerm free) :
+@[simp] theoremₛ witnessBody_instantiateTop (step)
+    {free} (root trace : SetOpenTerm free) :
     (witnessBody step (root.weakenBound SetSort.set) (.bvar .here)).instantiateTop trace =
       witnessBody step root trace := by
   exact congr (congrArg Formula.conj
@@ -224,17 +224,17 @@ theorem condition_delta0 (step : FormulaTemplate.Binary)
     (closed_substituteMapped step (.bvar .here)
       (VariableSubstitution.instantiateTop trace) VariableSubstitution.freeId)
 
-@[simp] theorem step_instantiateTop (step : FormulaTemplate.Binary)
-    {free : SetContext} (trace row : SetOpenTerm free) :
+@[simp] theoremₛ step_instantiateTop (step)
+    {free} (trace row : SetOpenTerm free) :
     (step (.bvar .here) (trace.weakenBound SetSort.set)).instantiateTop row = step row trace := by
   exact (FormulaTemplate.apply_two_substituteMapped step (.bvar .here)
     (trace.weakenBound SetSort.set) (VariableSubstitution.instantiateTop row)
     VariableSubstitution.freeId).trans
       (congrArg (fun t => step row t) (Term.instantiateTop_weakenBound row trace))
 
-theorem positive {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (step : FormulaTemplate.Binary) {free : SetContext} {Γ : Context signature free}
+    (step) {free} {Γ}
     (carrier root : SetOpenTerm free) (rows : List (SetOpenTerm free))
     (hRoot : root ∈ rows)
     (hBound : ∀ row, row ∈ rows → Derives T Γ (row ∈ₘ carrier))
@@ -249,25 +249,25 @@ theorem positive {T : SetTheory} (S : FiniteSequenceGraphSupport T)
   rw [step_instantiateTop]
   balance [hStep]
 
-theorem closed_elim {T : SetTheory} (step : FormulaTemplate.Binary)
-    {free : SetContext} {Γ : Context signature free} (trace row : SetOpenTerm free)
+theoremₛ closed_elim {T : SetTheory} (step)
+    {free : SetContext} {Γ : Context signature free} (trace row)
     (hClosed : Derives T Γ (closed step trace)) (hMember : Derives T Γ (row ∈ₘ trace)) :
     Derives T Γ (step row trace) := by
   have h := bounded_forall_elim trace
     (step (.bvar .here) (trace.weakenBound SetSort.set)) row hClosed hMember
   rwa [step_instantiateTop] at h
 
-@[simp] theorem witnessBody_substituteMapped (step : FormulaTemplate.Binary)
-    {sb sf tb tf : SetContext} (root trace : SetTerm sb sf)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ witnessBody_substituteMapped (step)
+    .. (root trace : SetTerm sb sf)
+    (bs fs) :
     (witnessBody step root trace).substituteMapped bs fs =
       witnessBody step (root.substituteMapped bs fs) (trace.substituteMapped bs fs) := by
   exact congrArg (Formula.conj ((root.substituteMapped bs fs) ∈ₘ (trace.substituteMapped bs fs)))
     (closed_substituteMapped step trace bs fs)
 
-@[simp] theorem condition_substituteMapped (step : FormulaTemplate.Binary)
-    {sb sf tb tf : SetContext} (carrier root : SetTerm sb sf)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ condition_substituteMapped (step)
+    .. (carrier root : SetTerm sb sf)
+    (bs fs) :
     (condition step carrier root).substituteMapped bs fs =
       condition step (carrier.substituteMapped bs fs) (root.substituteMapped bs fs) := by
   have hCarrier := Term.substituteMapped_weakenBound SetSort.set bs fs (𝒫ₘ(carrier))
@@ -282,8 +282,8 @@ theorem closed_elim {T : SetTheory} (step : FormulaTemplate.Binary)
       (VariableSubstitution.weakenBound SetSort.set fs)).trans
         (congrArg (fun t => witnessBody step t (.bvar .here)) hRoot)
 
-@[simp] theorem witnessBody_openBoundTop (step : FormulaTemplate.Binary)
-    {free : SetContext} (root : SetOpenTerm free) :
+@[simp] theoremₛ witnessBody_openBoundTop (step)
+    {free} (root) :
     Formula.openBoundTop (σ := signature) SetSort.set
       (witnessBody step (root.weakenBound SetSort.set) (.bvar .here)) =
       witnessBody step (root.weakenFree SetSort.set)
@@ -296,7 +296,7 @@ theorem closed_elim {T : SetTheory} (step : FormulaTemplate.Binary)
   rw [Term.openBoundTop_weakenBound]
 
 /-- 只要局部闭合排除根行，就排除所有对象轨迹；不要求见证标准或已经解析。 -/
-theorem negative {T : SetTheory} (step : FormulaTemplate.Binary) (carrier : SetTerm [] []) (root : Nat)
+theoremₛ negative {T : SetTheory} (step) (carrier : SetTerm [] []) (root : Nat)
     (hRefute : ∀ (Γ : Context signature [SetSort.set]) (trace : SetOpenTerm [SetSort.set]),
       Derives T Γ (closed step trace) → Derives T Γ (¬ₘ ((numₘ(root)) ∈ₘ trace))) :
     Derives T [] (¬ₘ condition step carrier (numₘ(root))) := by

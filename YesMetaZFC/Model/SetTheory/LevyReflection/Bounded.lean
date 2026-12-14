@@ -16,28 +16,28 @@ noncomputable def Lr_truth_d {M : Structure} (φ : UnarySchema 1) (X q y : M.Dom
 noncomputable def lr_truth_m {d} (φ : UnarySchema 1) (X q y : Term d) : Formula 1 d :=
   binary_pred_m (lr_truth_s φ) (fun _ => X) q y
 
-@[simp] theorem lr_truth_closed_l {d} (φ : UnarySchema 1) (X q y : Term d)
+@[simp] theoremₛ lr_truth_closed_l {d} (φ : UnarySchema 1) (X q y : Term d)
     (hX : X.freeSupport = []) (hq : q.freeSupport = []) (hy : y.freeSupport = []) :
     (lr_truth_m φ X q y).FreeClosed := by balance [binary_pred_closed_l]
 
-private theorem pred_delta_l {n d} (φ : BinarySchema n) (hφ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase)
-    (e : Fin n → Term d) (q y : Term d) : (binary_pred_m φ e q y).IsDelta0 := hφ.bind_l _
+private theoremₛ pred_delta_l {n d} (φ : BinarySchema n) (hφ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase)
+    (e : Fin n → Term d) (q y) : (binary_pred_m φ e q y).IsDelta0 := hφ.bind_l _
 
-theorem lr_truth_delta_l {d} (φ : UnarySchema 1) (X q y : Term d) :
+theoremₛ lr_truth_delta_l {d} (φ X q y) :
     (lr_truth_m φ X q y).IsDelta0 := by
   apply pred_delta_l (lr_truth_s φ) _ _ _ _
   simp only [schema_read, lr_truth_s]
   exact lr_rel_delta_l ..
 
-theorem lr_truth_sat_l {M : Structure} {d} (φ : UnarySchema 1) (ρ : Env M d) (X q y : Term d) :
+theoremₛ lr_truth_sat_l {M} {d} (φ) (ρ : Env M d) (X q y) :
     Formula.satisfies ρ (lr_truth_m φ X q y) ↔ Lr_truth_d φ (X.eval ρ) (q.eval ρ) (y.eval ρ) :=
   binary_pred_sat_l (lr_truth_s φ) ρ (fun _ => X) q y
 
 /-- 原公式反射到传递载体时，其有界真值就是背景原真值。 -/
-theorem lr_truth_reflect_l {M : Structure} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c X R}
+theoremₛ lr_truth_reflect_l {M : Structure} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c X R}
     (hM : Internal.Smdl_d I c X R)
     (hR : ∀ a b, M.PairMember I a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b)
-    (ht : M.TransitiveSet X) (φ : UnarySchema 1) (hr : Lr_reflect_d φ.code.erase X)
+    (ht : M.TransitiveSet X) (φ) (hr : Lr_reflect_d φ.code.erase X)
     {q y} (hq : M.mem q X) (hy : M.mem y X) :
     Lr_truth_d φ X q y ↔ φ.denote (⟨fun _ => q, fun _ => q⟩ : Env M 1) y := by
   let η : Env (Internal.smdl_structure_l I (R := R) hM.2.1) 1 :=

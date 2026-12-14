@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 对同一实际全长历史，正集命中平稳片与临界点 club 的交，零集避开 club 的尾段。
     末端理想逐项等于背景非平稳理想在该传递末模型上的迹。 -/
-theorem co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ H E S L NS : M.Domain}
+theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ H E S L NS}
     (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (reg : M.IsRegularCardinal I Ω) (Ωα : M.mem Ω α) (ns : Ns_ideal_d Ω NS)
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)

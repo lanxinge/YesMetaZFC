@@ -15,7 +15,7 @@ noncomputable def Rt_tuple_d : {n : Nat} → (Fin (n + 1) → M.Domain) → M.Do
   | 0, e, p => p = e 0
   | n + 1, e, p => ∃ q, KPair_d M p (e 0) q ∧ Rt_tuple_d (n := n) (fun i => e i.succ) q
 
-theorem rt_tuple_inj_l {n} {e f : Fin (n + 1) → M.Domain} {p : M.Domain}
+theoremₛ rt_tuple_inj_l {n} {e f : Fin (n + 1) → M.Domain} {p : M.Domain}
     (he : Rt_tuple_d e p) (hf : Rt_tuple_d f p) : e = f := by
   induction n generalizing p with
   | zero =>
@@ -29,7 +29,7 @@ theorem rt_tuple_inj_l {n} {e f : Fin (n + 1) → M.Domain} {p : M.Domain}
     obtain ⟨h0, hqr⟩ := kpair_injective_l M hq hr; subst r
     exact funext (Fin.cases h0 (congrFun (ih he hf)))
 
-theorem rt_tuple_unique_l (hE : Extensional M) {n} {e : Fin (n + 1) → M.Domain} {p q : M.Domain}
+theoremₛ rt_tuple_unique_l (hE : Extensional M) {n} {e : Fin (n + 1) → M.Domain} {p q : M.Domain}
     (hp : Rt_tuple_d e p) (hq : Rt_tuple_d e q) : p = q := by
   induction n generalizing p q with
   | zero => exact hp.trans hq.symm
@@ -39,7 +39,7 @@ theorem rt_tuple_unique_l (hE : Extensional M) {n} {e : Fin (n + 1) → M.Domain
     have he := ih hp hq; subst s
     balance [kpair_unique_l]
 
-theorem rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Domain) : ∃ p, Rt_tuple_d e p := by
+theoremₛ rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Domain) : ∃ p, Rt_tuple_d e p := by
   induction n with
   | zero => exact ⟨e 0, rfl⟩
   | succ n ih =>
@@ -48,7 +48,7 @@ theorem rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Domain)
     exact ⟨p, q, hp, hq⟩
 
 /-- 有限记录的各坐标在 rudimentary 闭集内时，记录本身也在。 -/
-theorem rd_tuple_mem_l (k : M.Models KP) {C : M.Domain} (cl : Rd_closed_d C)
+theoremₛ rd_tuple_mem_l (k : M.Models KP) {C : M.Domain} (cl : Rd_closed_d C)
     {n} {v : Fin (n+1) → M.Domain} {w : M.Domain} (h : Rt_tuple_d v w) (inside : ∀ j, M.mem (v j) C) :
     M.mem w C := by
   induction n generalizing w with
@@ -63,17 +63,17 @@ noncomputable abbrev Rt_env (U : M.Domain) (n : Nat) := Fin (n + 1) → {x : M.D
 noncomputable def Rt_table_d {n} (U : M.Domain) (P : Rt_env U n → Prop) (R : M.Domain) : Prop :=
   ∀ p, M.mem p R ↔ ∃ e, Rt_tuple_d (fun i => (e i).val) p ∧ P e
 
-theorem rt_env_inj_l {U : M.Domain} {n} {e f : Rt_env U n} {p : M.Domain}
+theoremₛ rt_env_inj_l {U : M.Domain} {n} {e f : Rt_env U n} {p : M.Domain}
     (he : Rt_tuple_d (fun i => (e i).val) p) (hf : Rt_tuple_d (fun i => (f i).val) p) : e = f :=
   funext fun i => Subtype.ext (congrFun (rt_tuple_inj_l he hf) i)
 
-theorem Rd_closed_d.exists_l {C : M.Domain} (hC : Rd_closed_d C) (hKP : M.Models KP)
-    (k : Rd_sym) {a b c : M.Domain} (ha : M.mem a C) (hb : M.mem b C) (hc : M.mem c C) :
+theoremₛ Rd_closed_d.exists_l {C} (hC : Rd_closed_d C) (hKP)
+    (k : Rd_sym) {a b c} (ha : M.mem a C) (hb : M.mem b C) (hc : M.mem c C) :
     ∃ t, M.mem t C ∧ Rd_fun_d k a b c t := by
   obtain ⟨t, ht⟩ := rd_fun_exists_l hKP k a b c
   exact ⟨t, by balance [hC] , ht⟩
 
-theorem rt_power_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C) (n : Nat) :
+theoremₛ rt_power_l (hKP) {C U} (hC) (hU : M.mem U C) (n : Nat) :
     ∃ R, M.mem R C ∧ Rt_table_d (n := n) U (fun _ => True) R := by
   induction n with
   | zero =>
@@ -91,8 +91,8 @@ theorem rt_power_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU
     · rintro ⟨e, ⟨q, hp, hq⟩, _⟩
       exact ⟨(e 0).val, q, (e 0).property, (hS q).mpr ⟨fun i => e i.succ, hq, trivial⟩, hp⟩
 
-theorem rt_neg_l (hKP : M.Models KP) {C U R : M.Domain} {n} {P : Rt_env U n → Prop}
-    (hC : Rd_closed_d C) (hU : M.mem U C) (hRC : M.mem R C) (hR : Rt_table_d U P R) :
+theoremₛ rt_neg_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U n → Prop}
+    (hC hU) (hRC : M.mem R C) (hR : Rt_table_d U P R) :
     ∃ S, M.mem S C ∧ Rt_table_d U (fun e => ¬ P e) S := by
   obtain_dep ⟨D, hDC, hD⟩ := rt_power_l hKP hC hU n
   obtain_dep ⟨S, hSC, hS⟩ := hC.exists_l hKP .diff hDC hRC hU
@@ -106,9 +106,9 @@ theorem rt_neg_l (hKP : M.Models KP) {C U R : M.Domain} {n} {P : Rt_env U n → 
     obtain_dep ⟨f, hf, hp⟩ := (hR p).mp hp
     exact hn (rt_env_inj_l hf he ▸ hp)
 
-theorem rt_and_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n → Prop}
-    (hC : Rd_closed_d C) (hRC : M.mem R C) (hSC : M.mem S C)
-    (hR : Rt_table_d U P R) (hS : Rt_table_d U Q S) :
+theoremₛ rt_and_l (hKP) {C U R S} {n} {P Q}
+    (hC hRC) (hSC : M.mem S C)
+    (hR) (hS : Rt_table_d U Q S) :
     ∃ T, M.mem T C ∧ Rt_table_d U (fun e => P e ∧ Q e) T := by
   obtain_dep ⟨D, hDC, hD⟩ := hC.exists_l hKP .diff hRC hSC hRC
   obtain_dep ⟨T, hTC, hT⟩ := hC.exists_l hKP .diff hRC hDC hRC
@@ -126,8 +126,8 @@ theorem rt_and_l (hKP : M.Models KP) {C U R S : M.Domain} {n} {P Q : Rt_env U n 
     exact ⟨e, he, hp, rt_env_inj_l hf he ▸ hq⟩
   · exact fun ⟨e, he, hp, hq⟩ => ⟨(hR p).mpr ⟨e, he, hp⟩, (hS p).mpr ⟨e, he, hq⟩⟩
 
-theorem rt_exists_l (hKP : M.Models KP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Prop}
-    (hC : Rd_closed_d C) (hRC : M.mem R C) (hR : Rt_table_d U P R) :
+theoremₛ rt_exists_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Prop}
+    (hC hRC) (hR : Rt_table_d U P R) :
     ∃ S, M.mem S C ∧ Rt_table_d U (fun e => ∃ x, P (Fin.cases x e)) S := by
   obtain_dep ⟨S, hSC, hS⟩ := hC.exists_l hKP .range hRC hRC hRC
   refine ⟨S, hSC, fun p => (hS p).trans ?_⟩

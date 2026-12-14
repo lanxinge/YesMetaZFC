@@ -28,7 +28,7 @@ noncomputable def DifferenceStep (ℳ : Structure.{0, 0, 0, x} signature) (graph
   (Apply ℳ graph index = Empty ℳ ∧ Apply ℳ graph (Succ ℳ index) = Empty ℳ) ∨
     ∃ previous, Apply ℳ graph index = Succ ℳ previous ∧ Apply ℳ graph (Succ ℳ index) = previous
 
-theorem difference_step_correct {ℳ : Structure.{0, 0, 0, x} signature} {bound free : SetContext}
+theoremₛ difference_step_correct {ℳ : Structure.{0, 0, 0, x} signature} {bound free : SetContext}
     (env : Env ℳ bound free) (graph index : SetTerm bound free) :
     (natural_difference_step_condition graph index).satisfies env ↔
       DifferenceStep ℳ (graph.eval env) (index.eval env) := by
@@ -47,8 +47,8 @@ noncomputable def RecursionStep (ℳ : Structure.{0, 0, 0, x} signature)
         Mem ℳ (Pair ℳ (Succ ℳ index) next) sequence ∧
         Mem ℳ (Pair ℳ (Pair ℳ current index) next) recursion
 
-theorem recursion_step_correct {ℳ : Structure.{0, 0, 0, x} signature} {bound free : SetContext}
-    (env : Env ℳ bound free) (source seed recursion sequence : SetTerm bound free) :
+theoremₛ recursion_step_correct ..
+    (env) (source seed recursion sequence : SetTerm bound free) :
     (recursive_sequence_step_condition source seed recursion sequence).satisfies env ↔
       RecursionStep ℳ (source.eval env) (seed.eval env) (recursion.eval env) (sequence.eval env) := by
   simp only [recursive_sequence_step_condition, Formula.satisfies_forallFreeTop,

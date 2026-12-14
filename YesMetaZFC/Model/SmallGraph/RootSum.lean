@@ -32,18 +32,18 @@ noncomputable def BS_rel (G : SG_graph.{u}) (H : SG_graph.{v}) (R : G.Domain →
 noncomputable def Bisim (G : SG_graph.{u}) (H : SG_graph.{v}) : Prop :=
   ∃ R, BS_rel G H R ∧ R G.root H.root
 
-theorem bs_refl (G : SG_graph.{u}) : G.Bisim G := by
+theoremₛ bs_refl (G : SG_graph.{u}) : G.Bisim G := by
   refine ⟨Eq, ?_, rfl⟩
   intro a b h
   subst b
   exact ⟨fun a' h => ⟨a', h, rfl⟩, fun a' h => ⟨a', h, rfl⟩⟩
 
-theorem bs_symm {G : SG_graph.{u}} {H : SG_graph.{v}} (h : G.Bisim H) : H.Bisim G := by
+theoremₛ bs_symm {G : SG_graph.{u}} {H : SG_graph.{v}} (h : G.Bisim H) : H.Bisim G := by
   obtain_dep ⟨R, hR, hr⟩ := h
   exact ⟨fun b a => R a b, fun b a h => ⟨(hR a b h).2, (hR a b h).1⟩, hr⟩
 
-theorem bs_trans {G : SG_graph.{u}} {H : SG_graph.{v}} {K : SG_graph.{w}}
-    (h : G.Bisim H) (k : H.Bisim K) : G.Bisim K := by
+theoremₛ bs_trans {G : SG_graph.{u}} {H : SG_graph.{v}} {K : SG_graph.{w}}
+    (h) (k : H.Bisim K) : G.Bisim K := by
   obtain_dep ⟨R, hR, hr⟩ := h
   obtain_dep ⟨S, hS, hs⟩ := k
   refine ⟨fun a c => ∃ b, R a b ∧ S b c, ?_, ⟨H.root, hr, hs⟩⟩
@@ -59,7 +59,7 @@ theorem bs_trans {G : SG_graph.{u}} {H : SG_graph.{v}} {K : SG_graph.{w}}
     exact ⟨a', ha, b', hr', hs'⟩
 
 /-- 根等价恰好表示两侧根的成员能逐个匹配到等价的有根图。 -/
-theorem bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔
+theoremₛ bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔
     (∀ a, G.mem a G.root → ∃ b, H.mem b H.root ∧ (G.at_node a).Bisim (H.at_node b)) ∧
     (∀ b, H.mem b H.root → ∃ a, G.mem a G.root ∧ (G.at_node a).Bisim (H.at_node b)) := by
   constructor
@@ -90,18 +90,18 @@ theorem bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔
 noncomputable def Raw_mem (G : SG_graph.{u}) (H : SG_graph.{v}) : Prop :=
   ∃ b, H.mem b H.root ∧ G.Bisim (H.at_node b)
 
-theorem mem_forward {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
+theoremₛ mem_forward {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
     (hG : G.Bisim G') (hH : H.Bisim H') (h : G.Raw_mem H) : G'.Raw_mem H' := by
   obtain_dep ⟨b, hb, hGb⟩ := h
   obtain_dep ⟨b', hb', hbb'⟩ := bs_children.mp hH |>.1 b hb
   exact ⟨b', hb', by balance [bs_trans, bs_symm]⟩
 
-theorem mem_congr {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
-    (hG : G.Bisim G') (hH : H.Bisim H') : G.Raw_mem H ↔ G'.Raw_mem H' :=
+theoremₛ mem_congr ..
+    (hG hH) : G.Raw_mem H ↔ G'.Raw_mem H' :=
   ⟨mem_forward hG hH, mem_forward (bs_symm hG) (bs_symm hH)⟩
 
 /-- 精确保留每个节点的成员的映射给出双模拟。 -/
-theorem bs_of_map {G : SG_graph.{u}} {H : SG_graph.{v}} (f : G.Domain → H.Domain)
+theoremₛ bs_of_map {G : SG_graph.{u}} {H : SG_graph.{v}} (f : G.Domain → H.Domain)
     (hr : f G.root = H.root)
     (hf : ∀ a b, G.mem a b → H.mem (f a) (f b))
     (hb : ∀ b c, H.mem c (f b) → ∃ a, G.mem a b ∧ f a = c) : G.Bisim H := by
@@ -117,7 +117,7 @@ noncomputable def empty : SG_graph.{u} where
   mem _ _ := False
   root := PUnit.unit
 
-theorem empty_wf : WellFounded (empty.{u}).mem :=
+theoremₛ empty_wf : WellFounded (empty.{u}).mem :=
   ⟨fun a => Acc.intro a (fun _ h => h.elim)⟩
 
 end SG_graph
@@ -149,14 +149,14 @@ noncomputable def root_sum : SG_graph.{u} where
   mem := Sum_edge F
   root := none
 
-theorem sum_step {i : ι} {b : (F i).Domain} {c}
+theoremₛ sum_step {i} {b} {c}
     (h : Sum_edge F c (some ⟨i, b⟩)) :
     ∃ a, (F i).mem a b ∧ c = some ⟨i, a⟩ := by
   cases h with
   | step i h => exact ⟨_, h, rfl⟩
 
 /-- 分量嵌入在任意观察根处精确保留双模拟类型。 -/
-theorem sum_at (i : ι) (a : (F i).Domain) :
+theoremₛ sum_at (i : ι) (a : (F i).Domain) :
     ((F i).at_node a).Bisim ((root_sum F).at_node (some ⟨i, a⟩)) := by
   apply bs_of_map (fun b => some ⟨i, b⟩) rfl
   · intro b c h; exact Sum_edge.step i h
@@ -165,7 +165,7 @@ theorem sum_at (i : ι) (a : (F i).Domain) :
     exact ⟨a, ha, hc.symm⟩
 
 /-- 有根并合所表示的成员恰好是给定图族的各个分量。 -/
-theorem sum_mem (G : SG_graph.{u}) : G.Raw_mem (root_sum F) ↔ ∃ i, G.Bisim (F i) := by
+theoremₛ sum_mem (G : SG_graph.{u}) : G.Raw_mem (root_sum F) ↔ ∃ i, G.Bisim (F i) := by
   constructor
   · rintro ⟨c, hc, hG⟩
     change Sum_edge F c none at hc
@@ -175,7 +175,7 @@ theorem sum_mem (G : SG_graph.{u}) : G.Raw_mem (root_sum F) ↔ ∃ i, G.Bisim (
     exact ⟨some ⟨i, (F i).root⟩, Sum_edge.root i, bs_trans h (sum_at F i _)⟩
 
 /-- 分量良基时，并合也良基；只对当前分量的实际边关系归纳。 -/
-theorem sum_wf (hF : ∀ i, WellFounded (F i).mem) : WellFounded (root_sum F).mem := by
+theoremₛ sum_wf (hF : ∀ i, WellFounded (F i).mem) : WellFounded (root_sum F).mem := by
   have h (i : ι) (a : (F i).Domain) : Acc (Sum_edge F) (some ⟨i, a⟩) := by
     apply (hF i).induction a
     intro a ih

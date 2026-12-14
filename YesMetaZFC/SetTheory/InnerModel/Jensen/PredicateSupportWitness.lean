@@ -17,20 +17,20 @@ private set_predicate Ra_pn_d / ra_pn_m (U n l P b s F) in M using k,k.1 :=
   ⟪Fn0_d(n,P,s) ∧ (∀ x ∈ P, ∃ i ∈ n, rd_entry0_sat_l(i,x,s)) ∧ P ⊆ b ∧
     Fn0_d(l,U,F) ∧ Ra_fs_append_d(n,s,F,b)⟫
 
-private theorem ra_pn_delta_l {d} (U n l P b s F : Term d) : (ra_pn_m U n l P b s F).IsDelta0 :=
+private theoremₛ ra_pn_delta_l {d} (U n l P b s F : Term d) : (ra_pn_m U n l P b s F).IsDelta0 :=
   .conj (fn0_delta_l ..) <| .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) <|
     .conj (.atom ..) (.conj (fn0_delta_l ..) (ra_fs_append_delta_l ..))
 
 /-- 先在源归约编译查询，再搬运有限赋值。程序的查询行可对任意返回值作检验。 -/
-theorem Ra_r1_d.pullback_program_l (Z : M.Models ZF)
-    {ω A α c C R ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j P P' : M.Domain}
+theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
+    {ω A α c C R ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j P P'}
     (hw : M.IsOmega ω) (hC : Ja_value_d A α C) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pc : M.mem p C)
     (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀) (low₀ : M.MemberSubset ρ₀ B₀)
     (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
     (pp : Rd_entry_d P P' j) (pf : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) (pr : M.MemberSubset P ρ₀)
-    {φ : Formula 1 3} (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed) :
+    {φ} (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed) :
     let I := kp_pair_l (ZF.modelsKP Z)
     let η (x : {y // M.mem y C}) : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
       ⟨fun u => [x,⟨P',h.initial P' (f.inject.1.output_mem_of_pairMember pp)⟩,⟨p,pc⟩].get u,fun _ => ⟨p,pc⟩⟩
@@ -92,16 +92,11 @@ theorem Ra_r1_d.pullback_program_l (Z : M.Models ZF)
       (fun _ _ => app'.entry_l Z.1) hs trC pc p'C x⟩
 
 /-- 只要目标原层存在见证，较小归约即可用自己的有限序数支持命名该规范见证。 -/
-theorem Ra_r1_d.pullback_witness_l (Z : M.Models ZF)
-    {ω A α c C R L γ ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j P P' : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
-    (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pc : M.mem p C)
-    (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
-    (pp : Rd_entry_d P P' j) (pf : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) (pr : M.MemberSubset P ρ₀)
-    {φ : Formula 1 3} (hφ : Pr_sigma1_d φ) (cφ : φ.FreeClosed) :
+theoremₛ Ra_r1_d.pullback_witness_l (Z)
+    {ω A α c C R L γ ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j P P'}
+    (hw) (oa : M.IsOrdinal α) (hC hs) (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
+    (h pc ob₀ h₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ s₀ f pp pf pr)
+    {φ} (hφ cφ) :
     let I := kp_pair_l (ZF.modelsKP Z)
     let η (x : {y // M.mem y C}) : Env (smdl_structure_l I (R := R) hs.1.2.1) 3 :=
       ⟨fun u => [x,⟨P',h.initial P' (f.inject.1.output_mem_of_pairMember pp)⟩,⟨p,pc⟩].get u,fun _ => ⟨p,pc⟩⟩

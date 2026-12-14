@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 内部可数共尾集给出从任意指定成员出发的实际严格 ω 共尾列。 -/
-theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmega ω)
+theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmega ω)
     (hA : M.IsCofinalSubset A α) (hc : M.CardinalLessOrEqual I A ω) (ha : M.mem a A) :
     ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α ∧
       ∀ o, (∀ x, ¬ M.mem x o) → M.PairMember I o a Q := by
@@ -36,12 +36,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
   have least x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, (M.mem y A ∧ M.mem x y ∧ M.mem z y) ∧
         ∀ w, M.mem w A ∧ M.mem x w ∧ M.mem z w → M.MemberSubset y w := by
-    let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push x).push z
-    let θ : UnarySchema 3 := {
-      code := closedₛ .conj (.mem .newest (.bound 3)) (.conj (.mem (.bound 2) .newest) (.mem (.bound 1) .newest)) }
-    obtain_dep ⟨C, hC⟩ := separation_exists_d hZF θ ρ A
-    have hc w : M.mem w C ↔ M.mem w A ∧ (M.mem w A ∧ M.mem x w ∧ M.mem z w) := by
-      simpa only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] using! hC w
+    obtainₛ C, hc := ⟪w ∈ A | (w ∈ A ∧ x ∈ w ∧ z ∈ w)⟫
     obtain_dep ⟨y, hy⟩ := upper x z hx hz
     obtain_dep ⟨v, hv, hm⟩ := hA.1.1.least_eq_l hZF.1 (fun w hw => hA.2.1 w ((hc w).mp hw).1) ⟨y, (hc y).mpr ⟨hy.1, hy⟩⟩
     refine ⟨v, ((hc v).mp hv).2, fun w hw => ?_⟩
@@ -49,7 +44,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
     · exact (he ▸ fun _ h => h)
     · exact (hA.1.1.mem (hA.2.1 w hw.1)).transitive.memberSubset hvw
   -- 最小上界唯一，故用替代取得实际转移函数，随后直接作 ZF 递归。
-  obtain_dep ⟨D, hD⟩ := exists_cartesianProduct hZF I ω A
+  obtainₛ D, hD := ⟪ω × A⟫ using I
   let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push g
   let ψ : BinarySchema 2 := {
     code := closedₛ .existsE (.existsE (.existsE (.conj (𝒞.code (.bound 4) (.bound 2) (.bound 1))
@@ -66,27 +61,30 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
       I.realizes, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff]
     rfl
-  obtain_dep ⟨F, hF, hf⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := D) (target := A) (by
+  obtainₛ F, hF, hf := ⟪p ∈ D ↦ y ∈ A | hψ(p, y)⟫ using I
+  case total =>
     intro p hp
     obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
     obtain_dep ⟨z, hz, hiz⟩ := hg.2.2 i hi
     obtain_dep ⟨y, hy, hm⟩ := least x z hx hz
-    exact ⟨y, (hψ p y).mpr ⟨i, x, z, hp, hiz, hy, hm⟩⟩) (by
+    exact ⟨y, ⟨i, x, z, hp, hiz, hy, hm⟩⟩
+  case unique =>
     intro p _ y v hy hv
-    obtain_dep ⟨i, x, z, hp, hiz, hy, hm⟩ := (hψ p y).mp hy
-    obtain_dep ⟨i', x', z', hp', hiz', hv, hm'⟩ := (hψ p v).mp hv
+    obtain_dep ⟨i, x, z, hp, hiz, hy, hm⟩ := hy
+    obtain_dep ⟨i', x', z', hp', hiz', hv, hm'⟩ := hv
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     have he := hg.1.2 i z z' hiz hiz'
     subst z'
-    exact hZF.1.eq_of_same_members y v (fun t => ⟨hm v hv t, hm' y hy t⟩)) (by
+    exact hZF.1.eq_of_same_members y v (fun t => ⟨hm v hv t, hm' y hy t⟩)
+  case bound =>
     intro p y _ hy
-    obtain_dep ⟨_, _, _, _, _, hy, _⟩ := (hψ p y).mp hy
-    exact hy.1)
+    obtain_dep ⟨_, _, _, _, _, hy, _⟩ := hy
+    exact hy.1
   obtain_dep ⟨Q, hQ, root, hs⟩ := indexed_iteration_l I hZF hω hD hF ha
   have step i j x y (hij : M.SuccessorOf j i) (hix : M.PairMember I i x Q) (hjy : M.PairMember I j y Q) :
       M.mem x y ∧ ∀ z, M.PairMember I i z g → M.mem z y := by
     obtain_dep ⟨p, hp, hpy⟩ := hs i j x y hij hix hjy
-    obtain_dep ⟨i', x', z, hp', hiz, hy, _⟩ := (hψ p y).mp ((hf p y).mp hpy).2
+    obtain_dep ⟨i', x', z, hp', hiz, hy, _⟩ := ((hf p y).mp hpy).2
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     exact ⟨hy.2.1, fun z' hz' => hg.1.2 i z z' hiz hz' ▸ hy.2.2⟩
   let θ : BinarySchema 0 := { code := .mem 1 0 }
@@ -98,7 +96,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
     (fun i j x y hij hix hjy => (hθ x y).mpr (step i j x y hij hix hjy).1)
   have ord : M.IsOrdinalValuedSequence I Q ω := ⟨⟨hω.isOrdinal (ZF.modelsKP hZF), hQ.1, hQ.2.1⟩,
     fun _ _ x hx => hA.1.1.mem (hA.2.1 x (hQ.output_mem_of_pairMember hx))⟩
-  obtain_dep ⟨T, hT⟩ := exists_range_of_setFunction hZF I hQ.1 hQ.2.1
+  obtainₛ T, hT := ⟪ranₛ(Q)⟫
   refine ⟨Q, hQ, ⟨hA.1, ⟨ord, fun i _ j _ hij x y hx hy => (hθ x y).mp (inc i j x y hij hx hy)⟩,
     ⟨hA.1.1, ord, T, hT, ?_⟩, fun _ _ x hx => hA.2.1 x (hQ.output_mem_of_pairMember hx)⟩, root⟩
   intro x
@@ -116,8 +114,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
     balance [hA.1.1.transitive, hA.2.1, hQ.output_mem_of_pairMember]
 
 /-- 内部可数共尾集给出实际严格 ω 共尾列，序列的所有值仍在原集合中。 -/
-theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
-    (hA : M.IsCofinalSubset A α) (hc : M.CardinalLessOrEqual I A ω) :
+theoremₛ cc_strict_cofinal_l (hZF) .. (hω hA hc) :
     ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α := by
   obtain_dep ⟨t, ht⟩ := hA.1.2.1
   obtain_dep ⟨a, ha, _⟩ := (hA.2.2 t).mp ht
@@ -125,7 +122,7 @@ theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
   exact ⟨Q, fn, cf⟩
 
 /-- ω 是非零极限序数中的最小者，所以严格 ω 共尾列已经给出精确共尾度。 -/
-theorem cf_omega_iff_l (hZF : M.Models ZF) {ω α} (hω : M.IsOmega ω) :
+theoremₛ cf_omega_iff_l (hZF) {ω α} (hω) :
     M.IsCofinality I ω α ↔ M.HasCofinalOrdinalSequence I ω α := by
   refine ⟨fun h => h.hasCofinalSequence, fun h => ⟨omega_cardinal_l I hZF hω, h, ?_⟩⟩
   rintro l ⟨F, hF⟩
@@ -137,13 +134,13 @@ theorem cf_omega_iff_l (hZF : M.Models ZF) {ω α} (hω : M.IsOmega ω) :
   · exact (hl.1.wellOrder.linear.irrefl l (hwl l hlw) (hwl l hlw)).elim
 
 /-- 精确共尾度为 ω，当且仅当存在模型内部可数的实际共尾子集。 -/
-theorem cf_omega_countable_l (hZF : M.Models ZF) {ω α} (hω : M.IsOmega ω) :
+theoremₛ cf_omega_countable_l (hZF) {ω α} (hω) :
     M.IsCofinality I ω α ↔ ∃ A, M.IsCofinalSubset A α ∧ M.CardinalLessOrEqual I A ω := by
   constructor
   · intro h
     obtain_dep ⟨F, hF⟩ := h.hasCofinalSequence
     have hf := hF.isSetInjectionFromTo hZF I
-    obtain_dep ⟨A, hA⟩ := exists_range_of_setFunction hZF I hf.1.1 hf.1.2.1
+    obtainₛ A, hA := ⟪ranₛ(F)⟫
     have hFA : M.IsSetBijectionFromTo I F ω A := by
       refine ⟨⟨⟨hf.1.1, hf.1.2.1, ?_⟩, hf.2⟩, ?_⟩
       · intro i hi

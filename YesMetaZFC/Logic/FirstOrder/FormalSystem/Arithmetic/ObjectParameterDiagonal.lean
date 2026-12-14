@@ -29,7 +29,7 @@ noncomputable def condition_m (D : Delta0CodeDomain) (P : ParameterFormula_m par
 noncomputable def fixedPoint_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) : SetOpenFormula parameters :=
   instantiate (templateBody_m D P) (code (templateBody_m D P))
 
-private theorem templateBody_at_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) (number : Nat) :
+private theoremₛ templateBody_at_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) (number : Nat) :
     instantiate (templateBody_m D P) number = condition_m D P (numₘ(number)) := by
   rw [instantiate_eq_m]
   simp only [templateBody_m, Formula.instantiateFreeTop_existsE, Formula.instantiateFreeTop_conj,
@@ -39,19 +39,18 @@ private theorem templateBody_at_m (D : Delta0CodeDomain) (P : ParameterFormula_m
     FormulaTemplate.apply_two_substituteMapped, Term.substituteMapped,
     VariableSubstitution.instantiateFreeTop, VariableSubstitution.boundId]
 
-theorem fixedPoint_shape_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters) :
+theoremₛ fixedPoint_shape_m (D P) :
     fixedPoint_m D P = condition_m D P (numₘ(code (templateBody_m D P))) :=
   templateBody_at_m D P _
 
-private theorem condition_at_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters)
+private theoremₛ condition_at_m (D P)
     (input point : SetOpenTerm parameters) :
     (relation D (parameters := parameters) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ
       P.abstractFreeTop).instantiateTop point =
       (relation D (parameters := parameters) input point ∧ₘ P.instantiateFreeTop point) := by
   rw [Formula.instantiateTop_conj, ObjectRelationBinder.second_at, Formula.instantiateTop_abstractFreeTop]
 
-private theorem condition_open_m (D : Delta0CodeDomain) (P : ParameterFormula_m parameters)
-    (input : SetOpenTerm parameters) :
+private theoremₛ condition_open_m (D P input) :
     Formula.openBoundTop (σ := signature) SetSort.set
       (relation D (parameters := parameters) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ P.abstractFreeTop) =
       (relation D (parameters := parameters) (input.weakenFree SetSort.set) (.fvar .here) ∧ₘ P) := by
@@ -64,7 +63,7 @@ private theorem condition_open_m (D : Delta0CodeDomain) (P : ParameterFormula_m 
   congr 1
   balance [Formula.instantiateTop_weakenFree_abstractFreeTop]
 
-private theorem fixedPoint_numeral_m {T : SetTheory} (S : Support T) (P : ParameterFormula_m parameters) :
+private theoremₛ fixedPoint_numeral_m {T} (S : Support T) (P) :
     Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
       P.instantiateFreeTop (numₘ(IntrinsicQuotation.value (fixedPoint_m S.core.code_domain P)))) := by
   let body := templateBody_m S.core.code_domain P
@@ -97,14 +96,14 @@ private theorem fixedPoint_numeral_m {T : SetTheory} (S : Support T) (P : Parame
     rw [condition_at_m]
     balance [Derives.conj_intro, positive, Derives.assumption, List.mem_cons_self]
 
-theorem quote_evaluate_m {T : SetTheory} (C : CertificateCore T) (φ : SetOpenFormula parameters) :
+theoremₛ quote_evaluate_m {T} (C : CertificateCore T) (φ : SetOpenFormula parameters) :
     Derives T ([] : Context signature parameters) (quote_m φ ≐ₘ numₘ(IntrinsicQuotation.value φ)) := by
   simpa only [quote_m, Formula.substituteFree, Formula.substitute, Substitution.free_map,
     Formula.substituteMapped, finite_numeral_term_substituteMapped] using
     ObjectLeastWitness.closed (free := parameters) (Γ := []) (IntrinsicQuotation.quote_evaluate C φ)
 
 /-- 参数统一保留的实际固定点等价，不要求参数可由闭项命名。 -/
-theorem fixed_point_m {T : SetTheory} (S : Support T) (P : ParameterFormula_m parameters) :
+theoremₛ fixed_point_m .. (S P) :
     Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
       P.instantiateFreeTop (quote_m (fixedPoint_m S.core.code_domain P))) := by
   have h := fixedPoint_numeral_m S P

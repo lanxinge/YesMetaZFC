@@ -14,7 +14,7 @@ universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
 /-- 共同最小化论证。对 P 的有界无见证归纳必须显式提供，不能仅由模型性推出。 -/
-theorem minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     (P : num_l ℳ → Prop)
     (hI : (∀ m, le_l m (zero_l ℳ) → ¬P m) →
       (∀ n, (∀ m, le_l m n → ¬P m) → ∀ m, le_l m (succ_l n) → ¬P m) →
@@ -45,7 +45,7 @@ theorem minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   balance [h₂, le_refl_m, PA.q_models_m]
 
 /-- 候选以下没有 P 点，则该候选不大于任意 P 点；不要求 P 可定义。 -/
-theorem minimum_le_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ minimum_le_m (hPA)
     {P : num_l ℳ → Prop} {n : num_l ℳ} (h : ∀ m, lt_l m n → ¬P m)
     (m : num_l ℳ) (hm : P m) : le_l n m := by
   rcases le_total_m (PA.delta_models_m hPA) n m with h₁ | h₁
@@ -55,12 +55,12 @@ theorem minimum_le_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
       balance [le_refl_m, PA.q_models_m]
     · exact False.elim (h m h₁ hm)
 
-theorem minimum_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-    {P : num_l ℳ → Prop} {m n : num_l ℳ} (hm : P m) (hn : P n)
+theoremₛ minimum_unique_m (hPA)
+    .. {m n} (hm) (hn : P n)
     (h₁ : ∀ k, lt_l k m → ¬P k) (h₂ : ∀ k, lt_l k n → ¬P k) : m = n := by
   balance [le_antisymm_m, PA.qf_models_m, minimum_le_m]
 
-theorem minimum_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ minimum_m (hPA)
     {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)
     (hφ : ∃ n : num_l ℳ, φ.satisfies (η.pushFree n)) :
     ∃ n : num_l ℳ, φ.satisfies (η.pushFree n) ∧

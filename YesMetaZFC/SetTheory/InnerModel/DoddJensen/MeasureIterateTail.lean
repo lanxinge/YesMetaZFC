@@ -11,15 +11,15 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 从实际迭代历史读取目标层的测度及 Jensen 层证书。 -/
-theorem Dj_iterate_d.stage_l {k : M.Models KP} {D X U i a Y W : M.Domain}
+theoremₛ Dj_iterate_d.stage_l {k : M.Models KP} {D X U i a Y W : M.Domain}
     (s : Dj_iterate_d k D X U i a Y W) : Dj_stage_d a Y W := by
   obtain_dep ⟨_, _, Q, _, K, V, c, R, _, h, si⟩ := s
   exact ((dj_history0_iff_l k).mp h).stages i a Y W c R si |>.1
 
-theorem Dj_iterable_d.stage_l (Z : M.Models ZF) {D X U : M.Domain}
+theoremₛ Dj_iterable_d.stage_l (Z : M.Models ZF) {D X U}
     (it : Dj_iterable_d (ZF.modelsKP Z) D X U) : Dj_stage_d D X U := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨z, zero⟩ := KP.exists_empty k
+  obtainₛ z, zero := ⟪∅[M]⟫
   obtain_dep ⟨α, oa, sa⟩ := KP.ordinal_successor_l k (Structure.IsOrdinal.of_no_members zero)
   obtain_dep ⟨L, Q, G, K, V, p⟩ := it α oa
   have h := (dj_history0_iff_l k).mp p
@@ -28,9 +28,9 @@ theorem Dj_iterable_d.stage_l (Z : M.Models ZF) {D X U : M.Domain}
   exact (h.stages z a A W c R sz).1
 
 /-- 在原历史中取足够长的尾段，再截成所需长度。 -/
-theorem Dj_iterate_d.iterable_l (Z : M.Models ZF) {D X U i a Y W : M.Domain}
+theoremₛ Dj_iterate_d.iterable_l (Z) {D X U i a Y W}
     (s : Dj_iterate_d (ZF.modelsKP Z) D X U i a Y W)
-    (it : Dj_iterable_d (ZF.modelsKP Z) D X U) : Dj_iterable_d (ZF.modelsKP Z) a Y W := by
+    (it) : Dj_iterable_d (ZF.modelsKP Z) a Y W := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨ν, L, Q, G, K, V, c, R, sn, h, si⟩ := s
@@ -40,7 +40,7 @@ theorem Dj_iterate_d.iterable_l (Z : M.Models ZF) {D X U i a Y W : M.Domain}
   obtain_dep ⟨γ, og, sg⟩ := KP.ordinal_successor_l k ob
   obtain_dep ⟨α, sum, _⟩ := ZF.ordinalAddition_existsUnique Z I i og
   have oa := ZF.ordinalAddition_isOrdinal Z I oi og sum
-  obtain_dep ⟨z, zero⟩ := KP.exists_empty k
+  obtainₛ z, zero := ⟪∅[M]⟫
   have hz := og.empty_mem_of_nonempty k ⟨β, sg.predecessor_mem⟩ zero
   have add : M.IsOrdinalAddition I i i z := (ZF.ordinalAddition_zero_iff Z I zero).mpr rfl
   have hi := (ZF.ordinalAddition_mem_iff Z I og sum).mpr (.inr ⟨z, hz, add⟩)

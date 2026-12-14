@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.OrderType
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness.Standard
 /-!
 # 序数对的典范次序
 本层形式化基数论中使用的典范序数对次序：先比较两个坐标的最大值，最大值相同时
@@ -66,7 +66,7 @@ noncomputable def hasOrderedPairFirst (𝒞 : OrderedPairConvention) : UnarySche
 end UnarySchema
 namespace Formula
 /-- 序数最大值公式的模型语义。 -/
-theorem satisfies_isOrdinalMaximum_iff
+theoremₛ satisfies_isOrdinalMaximum_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (left right maximum : Term depth) :
     satisfies env (isOrdinalMaximum left right maximum) ↔
@@ -75,8 +75,8 @@ theorem satisfies_isOrdinalMaximum_iff
     satisfies_disj_iff, satisfies_conj_iff,
     satisfies_extensionalEq_iff_eq hExt, satisfies_mem_iff]
 /-- 典范序数对 schema 精确解释为纸面关系。 -/
-theorem denote_canonicalOrdinalPairLess_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 0) (first second : ℳ.Domain) :
+theoremₛ denote_canonicalOrdinalPairLess_iff
+    .. {𝒞} (𝕀 : 𝒞.Interpretation ℳ) (hExt) (env : Env ℳ 0) (first second : ℳ.Domain) :
     (BinarySchema.canonicalOrdinalPairLess 𝒞).denote env first second ↔
       ℳ.CanonicalOrdinalPairLess 𝕀 first second := by
   simp only [BinarySchema.canonicalOrdinalPairLess,
@@ -91,8 +91,8 @@ theorem denote_canonicalOrdinalPairLess_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push,
     Definitional.Term.eval_weaken]
 /-- 第一坐标投影 schema 的模型语义。 -/
-theorem denote_orderedPairFirst_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 0) (pair first : ℳ.Domain) :
+theoremₛ denote_orderedPairFirst_iff
+    {ℳ} {𝒞} (𝕀 env) (pair first : ℳ.Domain) :
     (BinarySchema.orderedPairFirst 𝒞).denote env pair first ↔
       ∃ second, 𝕀.Codes pair first second := by
   simp only [BinarySchema.orderedPairFirst, schema_eval,
@@ -100,8 +100,8 @@ theorem denote_orderedPairFirst_iff
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
 /-- 第二坐标投影 schema 的模型语义。 -/
-theorem denote_orderedPairSecond_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 0) (pair second : ℳ.Domain) :
+theoremₛ denote_orderedPairSecond_iff
+    {ℳ} {𝒞} (𝕀 env pair second) :
     (BinarySchema.orderedPairSecond 𝒞).denote env pair second ↔
       ∃ first, 𝕀.Codes pair first second := by
   simp only [BinarySchema.orderedPairSecond, schema_eval,
@@ -109,8 +109,8 @@ theorem denote_orderedPairSecond_iff
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
 /-- 最大坐标投影 schema 的模型语义。 -/
-theorem denote_ordinalPairMaximum_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 0) (pair maximum : ℳ.Domain) :
+theoremₛ denote_ordinalPairMaximum_iff
+    {ℳ} {𝒞} (𝕀 hExt env) (pair maximum : ℳ.Domain) :
     (BinarySchema.ordinalPairMaximum 𝒞).denote env pair maximum ↔
       ∃ left right,
         𝕀.Codes pair left right ∧
@@ -121,8 +121,8 @@ theorem denote_ordinalPairMaximum_iff
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push, Term.eval_bound_three_push]
 /-- 最大坐标筛选 schema 的模型语义。 -/
-theorem satisfies_hasOrdinalPairMaximum_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (pair : ℳ.Domain) :
+theoremₛ satisfies_hasOrdinalPairMaximum_iff
+    .. (𝕀 hExt) (env : Env ℳ 1) (pair) :
     (UnarySchema.hasOrdinalPairMaximum 𝒞).denote env pair ↔
       ∃ left right,
         𝕀.Codes pair left right ∧
@@ -134,8 +134,8 @@ theorem satisfies_hasOrdinalPairMaximum_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push]
   rfl
 /-- 第一坐标筛选 schema 的模型语义。 -/
-theorem satisfies_hasOrderedPairFirst_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (pair : ℳ.Domain) :
+theoremₛ satisfies_hasOrderedPairFirst_iff
+    {ℳ} {𝒞} (𝕀 env pair) :
     (UnarySchema.hasOrderedPairFirst 𝒞).denote env pair ↔
       ∃ second, 𝕀.Codes pair (env.bound 0) second := by
   simp only [schema_read, UnarySchema.hasOrderedPairFirst,
@@ -148,7 +148,7 @@ end Project
 end Definitional
 namespace Structure.IsOrdinalMaximum
 /-- 两个序数成员总有规范最大值。 -/
-theorem exists_of_mem
+theoremₛ exists_of_mem
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {α left right : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hLeft : ℳ.mem left α) (hRight : ℳ.mem right α) :
     ∃ maximum, ℳ.IsOrdinalMaximum left right maximum := by
@@ -158,24 +158,24 @@ theorem exists_of_mem
   · exact ⟨right, Or.inr ⟨rfl, hLeftRight⟩⟩
   · exact ⟨left, Or.inl ⟨rfl, Or.inr hRightLeft⟩⟩
 /-- 最大值仍是同一序数载体的成员。 -/
-theorem mem
-    {ℳ : Structure.{u}} {α left right maximum : ℳ.Domain} (hMaximum : ℳ.IsOrdinalMaximum left right maximum) (hLeft : ℳ.mem left α) (hRight : ℳ.mem right α) :
+theoremₛ mem
+    .. {α left right maximum} (hMaximum : ℳ.IsOrdinalMaximum left right maximum) (hLeft hRight) :
     ℳ.mem maximum α := by
   rcases hMaximum with
     ⟨rfl, _⟩ | ⟨rfl, _⟩
   · exact hLeft
   · exact hRight
 /-- 第一坐标严格小于最大值，或就是最大值。 -/
-theorem left_mem_or_eq
-    {ℳ : Structure.{u}} {left right maximum : ℳ.Domain} (hMaximum : ℳ.IsOrdinalMaximum left right maximum) :
+theoremₛ left_mem_or_eq
+    .. (hMaximum) :
     ℳ.mem left maximum ∨ left = maximum := by
   rcases hMaximum with
     ⟨hMaximumEq, _⟩ | ⟨hMaximumEq, hLeftRight⟩
   · exact Or.inr hMaximumEq.symm
   · exact Or.inl <| by simpa [hMaximumEq] using hLeftRight
 /-- 第二坐标严格小于最大值，或就是最大值。 -/
-theorem right_mem_or_eq
-    {ℳ : Structure.{u}} {left right maximum : ℳ.Domain} (hMaximum : ℳ.IsOrdinalMaximum left right maximum) :
+theoremₛ right_mem_or_eq
+    .. (hMaximum) :
     ℳ.mem right maximum ∨ right = maximum := by
   rcases hMaximum with
     ⟨hMaximumEq, hRightLeft⟩ | ⟨hMaximumEq, _⟩
@@ -184,9 +184,9 @@ theorem right_mem_or_eq
     · exact Or.inl <| by simpa [hMaximumEq] using hRightLeft
   · exact Or.inr hMaximumEq.symm
 /-- 两个序数坐标的规范最大值唯一。 -/
-theorem eq
-    {ℳ : Structure.{u}}
-    {α left right first second : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hLeft : ℳ.mem left α) (hRight : ℳ.mem right α) (hFirst : ℳ.IsOrdinalMaximum left right first)
+theoremₛ eq
+    ..
+    {α left right first second} (hα hLeft hRight) (hFirst : ℳ.IsOrdinalMaximum left right first)
     (hSecond : ℳ.IsOrdinalMaximum left right second) :
     first = second := by
   rcases hFirst with hFirst | hFirst
@@ -211,7 +211,7 @@ theorem eq
 end Structure.IsOrdinalMaximum
 namespace ZF
 /-- 典范序数对关系可在任意集合载体上集合化。 -/
-theorem exists_canonicalOrdinalPairRelation
+theoremₛ exists_canonicalOrdinalPairRelation
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (carrier : ℳ.Domain) :
     ∃ relation,
@@ -221,17 +221,10 @@ theorem exists_canonicalOrdinalPairRelation
             ℳ.mem first carrier ∧
               ℳ.mem second carrier ∧
                 ℳ.CanonicalOrdinalPairLess 𝕀 first second := by
-  let env : Env ℳ 0 := {
-    bound := Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases exists_setRelationOn_of_denote hZF 𝕀 (Definitional.Project.BinarySchema.canonicalOrdinalPairLess 𝒞)
-      env carrier with
-    ⟨relation, hRelationOn, hRelation⟩
-  refine ⟨relation, hRelationOn, fun first second => ?_⟩
-  rw [hRelation first second,
-    Definitional.Project.Formula.denote_canonicalOrdinalPairLess_iff
-      𝕀 hZF.1 env first second]
+  let ρ : Env ℳ 0 := ⟨Fin.elim0, fun _ => carrier⟩
+  have read := Definitional.Project.Formula.denote_canonicalOrdinalPairLess_iff 𝕀 hZF.1 ρ
+  obtainₛ R, rel, edge := ⟪x, y ∈ carrier | read(x, y)⟫ using 𝕀
+  exact ⟨R, rel, edge⟩
 end ZF
 namespace Structure
 /-- 一个关系集合在给定序数方块上精确实现典范序数对次序。 -/
@@ -247,7 +240,7 @@ noncomputable def IsCanonicalOrdinalPairOrder {ℳ : Structure.{u}}
 end Structure
 namespace Structure.IsCanonicalOrdinalPairOrder
 /-- 固定两端编码后，典范关系只剩坐标最大值上的三重字典序比较。 -/
-private theorem pairMember_iff
+private theoremₛ pairMember_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -280,11 +273,11 @@ private theorem pairMember_iff
       hFirstCode, hSecondCode,
       hFirstMaximum, hSecondMaximum, hLess⟩
 /-- 典范序数对关系在序数方块上是严格线序。 -/
-theorem isSetCodedLinearOrder
+theoremₛ isSetCodedLinearOrder
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
-    {relation carrier α : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hOrder : ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α) :
+    {relation carrier α : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hOrder) :
     ℳ.IsSetCodedLinearOrder 𝕀 relation carrier := by
   have coordinate_data
       {pair : ℳ.Domain} (hPair : ℳ.mem pair carrier) :
@@ -408,11 +401,11 @@ theorem isSetCodedLinearOrder
 典范序数对关系在序数方块上是良序。
 最小元按“最小最大坐标、最小第一坐标、最小第二坐标”三层模型内部选择得到。
 -/
-theorem isSetCodedWellOrder
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {relation carrier α : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hOrder : ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α) :
+theoremₛ isSetCodedWellOrder
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞}
+    {𝕀}
+    {relation carrier α} (hα hOrder) :
     ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
   let emptyEnv : Env ℳ 0 := {
     bound := Fin.elim0
@@ -486,22 +479,9 @@ theorem isSetCodedWellOrder
   rcases hα.least_eq_l hZF.1
       hMaximumsSubset hMaximumsNonempty with
     ⟨leastMaximum, hLeastMaximumMember, hLeastMaximum⟩
-  let maximumEnv : Env ℳ 1 := {
-    bound := fun _ => leastMaximum
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases ZF.separation_exists_d hZF (Definitional.Project.UnarySchema.hasOrdinalPairMaximum 𝒞)
-      maximumEnv subset with
-    ⟨maximumPairs, hMaximumPairsRaw⟩
-  have hMaximumPairs (pair : ℳ.Domain) :
-      ℳ.mem pair maximumPairs ↔
-        ℳ.mem pair subset ∧
-          ∃ left right,
-            𝕀.Codes pair left right ∧
-              ℳ.IsOrdinalMaximum left right leastMaximum := by
-    rw [hMaximumPairsRaw pair,
-      Definitional.Project.Formula.satisfies_hasOrdinalPairMaximum_iff
-        𝕀 hZF.1 maximumEnv pair]
+  obtainₛ maximumPairs, hMaximumPairs := ⟪p ∈ subset |
+    ∃ x y, Definitional.Project.OrderedPairConvention.Interpretation.satisfies_code_iff(p, x, y) ∧
+      Definitional.Project.Formula.satisfies_isOrdinalMaximum_iff(x, y, leastMaximum)⟫ using 𝕀
   have hMaximumPairsNonempty :
       ∃ pair, ℳ.mem pair maximumPairs := by
     rcases (hMaximums leastMaximum).mp hLeastMaximumMember with
@@ -552,20 +532,8 @@ theorem isSetCodedWellOrder
     exact ⟨first, (hFirsts first).mpr ⟨pair, hPair, hFirst⟩⟩
   rcases hα.least_eq_l hZF.1 hFirstsSubset hFirstsNonempty with
     ⟨leastFirst, hLeastFirstMember, hLeastFirst⟩
-  let firstEnv : Env ℳ 1 := {
-    bound := fun _ => leastFirst
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases ZF.separation_exists_d hZF (Definitional.Project.UnarySchema.hasOrderedPairFirst 𝒞)
-      firstEnv maximumPairs with
-    ⟨firstPairs, hFirstPairsRaw⟩
-  have hFirstPairs (pair : ℳ.Domain) :
-      ℳ.mem pair firstPairs ↔
-        ℳ.mem pair maximumPairs ∧
-          ∃ second, 𝕀.Codes pair leastFirst second := by
-    rw [hFirstPairsRaw pair,
-      Definitional.Project.Formula.satisfies_hasOrderedPairFirst_iff
-        𝕀 firstEnv pair]
+  obtainₛ firstPairs, hFirstPairs := ⟪p ∈ maximumPairs |
+    ∃ y, Definitional.Project.OrderedPairConvention.Interpretation.satisfies_code_iff(p, leastFirst, y)⟫ using 𝕀
   have hFirstPairsNonempty : ∃ pair, ℳ.mem pair firstPairs := by
     rcases (hFirsts leastFirst).mp hLeastFirstMember with
       ⟨pair, hPair, hPairFirst⟩
@@ -695,11 +663,11 @@ theorem isSetCodedWellOrder
 /--
 典范次序中一点的整个前段都落在其最大坐标后继的方块中。
 -/
-theorem predecessorSet_boundedByMaximumSquare
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {relation carrier α current predecessors : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hOrder : ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α)
+theoremₛ predecessorSet_boundedByMaximumSquare
+    .. (hZF)
+    {𝒞}
+    {𝕀}
+    {relation carrier α current predecessors} (hα hOrder)
     (hCurrent : ℳ.mem current carrier) (hPredecessors :
       ℳ.IsPredecessorSet 𝕀 predecessors relation carrier current) :
     ∃ left right maximum successor square,
@@ -718,10 +686,8 @@ theorem predecessorSet_boundedByMaximumSquare
     hMaximum.mem hLeft hRight
   have hMaximumOrdinal : ℳ.IsOrdinal maximum :=
     hα.mem hMaximumMem
-  rcases KP.exists_successor (ZF.modelsKP hZF) maximum with
-    ⟨successor, hSuccessor⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀 successor successor with
-    ⟨square, hSquare⟩
+  obtainₛ successor, hSuccessor := ⟪succₛ(maximum)⟫
+  obtainₛ square, hSquare := ⟪successor × successor⟫ using 𝕀
   refine_pack ⟨left, right, maximum, successor, square,
     hCurrentCode, hLeft, hRight, hMaximum, hSuccessor, hSquare, ?_⟩
   intro predecessor hPredecessor
@@ -771,7 +737,7 @@ theorem predecessorSet_boundedByMaximumSquare
 end Structure.IsCanonicalOrdinalPairOrder
 namespace ZF
 /-- 任意序数方块都具有模型内部集合编码的典范严格线序。 -/
-theorem exists_canonicalOrdinalPairLinearOrder
+theoremₛ exists_canonicalOrdinalPairLinearOrder
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {α carrier : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hCarrier : ℳ.IsCartesianProduct 𝕀 carrier α α) :
@@ -786,10 +752,8 @@ theorem exists_canonicalOrdinalPairLinearOrder
   exact ⟨relation, hOrder,
     hOrder.isSetCodedLinearOrder hZF.1 hα⟩
 /-- 任意序数方块都具有模型内部集合编码的典范良序。 -/
-theorem exists_canonicalOrdinalPairWellOrder
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {α carrier : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hCarrier : ℳ.IsCartesianProduct 𝕀 carrier α α) :
+theoremₛ exists_canonicalOrdinalPairWellOrder
+    .. (hZF) (𝕀) (hα hCarrier) :
     ∃ relation,
       ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α ∧
         ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
@@ -812,7 +776,7 @@ noncomputable def IsCanonicalOrdinalPairOrderType {ℳ : Structure.{u}}
 end Structure
 namespace Structure.IsWellOrderCollapseValue
 /-- 某点的坍缩值与该点在原良序中的前驱集等势。 -/
-theorem predecessorSet_equinumerous
+theoremₛ predecessorSet_equinumerous
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {relation carrier current value : ℳ.Domain} (hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hValue :
@@ -863,7 +827,7 @@ theorem predecessorSet_equinumerous
 end Structure.IsWellOrderCollapseValue
 namespace ZF
 /-- 每个序数方块的典范良序都有唯一规范序型。 -/
-theorem canonicalOrdinalPairOrderType_existsUnique
+theoremₛ canonicalOrdinalPairOrderType_existsUnique
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {α : ℳ.Domain} (hα : ℳ.IsOrdinal α) :
@@ -872,8 +836,7 @@ theorem canonicalOrdinalPairOrderType_existsUnique
         ∀ other,
           ℳ.IsCanonicalOrdinalPairOrderType 𝕀 other α →
             other = ordinal := by
-  rcases exists_cartesianProduct hZF 𝕀 α α with
-    ⟨carrier, hCarrier⟩
+  obtainₛ carrier, hCarrier := ⟪α × α⟫ using 𝕀
   rcases exists_canonicalOrdinalPairWellOrder hZF 𝕀 hα hCarrier with
     ⟨relation, hOrder, hWellOrder⟩
   rcases wellOrderType_existsUnique hZF 𝕀 hWellOrder with
@@ -897,7 +860,7 @@ theorem canonicalOrdinalPairOrderType_existsUnique
 end ZF
 namespace Structure.IsCanonicalOrdinalPairOrderType
 /-- 典范方块序型是序数。 -/
-theorem isOrdinal
+theoremₛ isOrdinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ordinal α : ℳ.Domain} (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal α) :
@@ -906,10 +869,8 @@ theorem isOrdinal
     ⟨carrier, relation, _, hOrder, hWellOrderType⟩
   balance [hWellOrderType.isOrdinal]
 /-- 序数方块与其典范规范序型等势。 -/
-theorem equinumerous
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ordinal α : ℳ.Domain} (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal α) :
+theoremₛ equinumerous
+    .. (hZF) (𝕀) (hType) :
     ∃ carrier,
       ℳ.IsCartesianProduct 𝕀 carrier α α ∧
         ℳ.Equinumerous 𝕀 carrier ordinal := by
@@ -921,10 +882,10 @@ theorem equinumerous
 典范方块序型的每个成员都与某个前驱集等势，而此前驱集受当前点最大坐标的后继方块
 控制。
 -/
-theorem member_equinumerous_predecessorSet_boundedByMaximumSquare
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ordinal α member : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal α) (hMember : ℳ.mem member ordinal) :
+theoremₛ member_equinumerous_predecessorSet_boundedByMaximumSquare
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ordinal α member} (hα : ℳ.IsOrdinal α) (hType) (hMember : ℳ.mem member ordinal) :
     ∃ maximum successor square predecessors,
       ℳ.mem maximum α ∧
         ℳ.SuccessorOf successor maximum ∧

@@ -225,7 +225,7 @@ noncomputable def relation_range_operator_theory : SetTheory :=
 
 /-! ## 结构自然性 -/
 
-@[simp] theorem relation_coordinate_projection_term_renameMapped
+@[simp] theoremₛ relation_coordinate_projection_term_renameMapped
     {sourceBound targetBound sourceFree targetFree : SetContext}
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree)
@@ -239,10 +239,9 @@ noncomputable def relation_range_operator_theory : SetTheory :=
     simp [relation_coordinate_projection_term, left_projection_term,
       right_projection_term]
 
-@[simp] theorem double_union_term_renameMapped
-    {sourceBound targetBound sourceFree targetFree : SetContext}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ double_union_term_renameMapped
+    ..
+    (boundRenaming freeRenaming)
     (relation : SetTerm sourceBound sourceFree) :
     (double_union_term relation).renameMapped
         boundRenaming freeRenaming =
@@ -251,7 +250,7 @@ noncomputable def relation_range_operator_theory : SetTheory :=
   simp [double_union_term, union_term,
     Term.renameMapped, Arguments.renameMapped]
 
-@[simp] theorem is_relation_condition_renameMapped
+@[simp] theoremₛ is_relation_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (relation : SetTerm bound sourceFree) :
@@ -265,10 +264,9 @@ noncomputable def relation_range_operator_theory : SetTheory :=
   rw [Term.renameMapped_weakenFree_lift]
   rfl
 
-@[simp] theorem relation_coordinate_member_condition_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (coordinate : RelationCoordinate)
+@[simp] theoremₛ relation_coordinate_member_condition_renameMapped
+    {bound sourceFree targetFree}
+    (ρ coordinate)
     (relation element : SetTerm bound sourceFree) :
     (relation_coordinate_member_condition
         coordinate relation element).renameMapped
@@ -284,10 +282,9 @@ noncomputable def relation_range_operator_theory : SetTheory :=
     Term.renameMapped_weakenFree_lift]
   rfl
 
-@[simp] theorem relation_coordinate_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (coordinate : RelationCoordinate)
+@[simp] theoremₛ relation_coordinate_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ coordinate)
     (relation candidate : SetTerm bound sourceFree) :
     (relation_coordinate_spec coordinate relation candidate).renameMapped
         VariableRenaming.id ρ =
@@ -302,9 +299,9 @@ noncomputable def relation_range_operator_theory : SetTheory :=
   rw [Term.renameMapped_weakenFree_lift]
   rfl
 
-@[simp] theorem relation_coordinate_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
-    (coordinate : RelationCoordinate)
+@[simp] theoremₛ relation_coordinate_spec_weakenFree
+    {bound free} (introduced : SetSort)
+    (coordinate)
     (relation candidate : SetTerm bound free) :
     (relation_coordinate_spec coordinate relation candidate).weakenFree
         introduced =
@@ -314,11 +311,9 @@ noncomputable def relation_range_operator_theory : SetTheory :=
   rw [Formula.weakenFree_eq_renameMapped]
   balance [relation_coordinate_spec_renameMapped]
 
-@[simp] theorem relation_coordinate_exists_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (coordinate : RelationCoordinate)
-    (relation : SetTerm bound sourceFree) :
+@[simp] theoremₛ relation_coordinate_exists_renameMapped
+    {bound sourceFree targetFree}
+    (ρ coordinate relation) :
     (relation_coordinate_exists coordinate relation).renameMapped
         VariableRenaming.id ρ =
       relation_coordinate_exists coordinate
@@ -329,10 +324,9 @@ noncomputable def relation_range_operator_theory : SetTheory :=
   rw [Term.renameMapped_weakenFree_lift]
   rfl
 
-@[simp] theorem relation_coordinate_separation_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (coordinate : RelationCoordinate)
+@[simp] theoremₛ relation_coordinate_separation_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ coordinate)
     (relation source candidate : SetTerm bound sourceFree) :
     (relation_coordinate_separation_spec coordinate
         relation source candidate).renameMapped VariableRenaming.id ρ =
@@ -349,8 +343,8 @@ noncomputable def relation_range_operator_theory : SetTheory :=
   rfl
 
 /-- 参数化坐标谓词在规范 fresh 元素处恢复成员条件。 -/
-@[simp] theorem relation_coordinate_predicate_atNewest
-    {free : SetContext} (coordinate : RelationCoordinate)
+@[simp] theoremₛ relation_coordinate_predicate_atNewest
+    {free} (coordinate)
     (relation : SetOpenTerm free) :
     (relation_coordinate_predicate coordinate relation).atNewest =
       relation_coordinate_member_condition coordinate
@@ -361,9 +355,8 @@ noncomputable def relation_range_operator_theory : SetTheory :=
     relation_coordinate_member_condition, FreshVariable.newest]
 
 /-- 谓词参数扩张后在下一规范 fresh 元素处仍命中同一快路径。 -/
-@[simp] theorem relation_coordinate_predicate_weakenFree_atNewest
-    {free : SetContext} (coordinate : RelationCoordinate)
-    (relation : SetOpenTerm free) :
+@[simp] theoremₛ relation_coordinate_predicate_weakenFree_atNewest
+    {free} (coordinate relation) :
     ((relation_coordinate_predicate coordinate relation).weakenFree).atNewest =
       relation_coordinate_member_condition coordinate
         ((relation.weakenFree SetSort.set).weakenFree SetSort.set)

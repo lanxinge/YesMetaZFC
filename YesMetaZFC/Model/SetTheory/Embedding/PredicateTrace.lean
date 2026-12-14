@@ -5,7 +5,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.ProjectEmbedding
 import YesMetaZFC.SetTheory.InnerModel.Separation.Formula
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Closure
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 带集合谓词的内部初等嵌入
 
@@ -24,7 +24,7 @@ set_predicate Spred_d / spred_m (c X A R) in M using I :=
 
 
 /-- 每个实际集合谓词都生成结构码；不要求它可由载体内部公式定义。 -/
-theorem spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA : M.MemberSubset A X) :
+theoremₛ spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA : M.MemberSubset A X) :
     ∃ c R, Spred_d I c X A R := by
   let φ : BinarySchema 1 := {
     code := closedₛ .disj (.mem (.bound 1) .newest)
@@ -36,7 +36,7 @@ theorem spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA : M
   rfl
 
 /-- 编码的两个原子可精确还原，因此没有改变 (∈,A) 的数学内容。 -/
-theorem spred_read_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R) (x y : M.Domain) :
+theoremₛ spred_read_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R) (x y : M.Domain) :
     (M.PairMember I x x R ↔ M.mem x A) ∧
       (M.PairMember I x y R ∧ x ≠ y ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) := by
   constructor
@@ -52,10 +52,10 @@ set_predicate Smap_assign_d / smap_assign_m (ω j f g) in M using I :=
     Formula.satisfies_orderedPairMem_iff(x, y, j) → Formula.satisfies_orderedPairMem_iff(n, y, g)⟫
 
 
-theorem smap_assign_exists_l (hZF : M.Models ZF) {ω X Y j f}
+theoremₛ smap_assign_exists_l (hZF) {ω X Y j f}
     (hj : M.IsSetFunctionFromTo I j X Y) (hf : M.IsSetFunctionFromTo I f ω X) :
     ∃ g, M.IsSetFunctionFromTo I g ω Y ∧ Smap_assign_d I ω j f g := by
-  obtain_dep ⟨g, hg, he⟩ := ZF.exists_compositionFunction hZF I hf hj
+  obtainₛ g, hg, he := ⟪j ∘ f⟫ via hf, hj
   exact ⟨g, hg, fun n hn x y hx hy => (he n y).mpr ⟨hn, x, hx, hy⟩⟩
 
 noncomputable def Smap_d (ω c d X Y j : M.Domain) : Prop := M.IsSetInjectionFromTo I j X Y ∧
@@ -70,7 +70,7 @@ set_predicate Smap_check_d / smap_m (ω c d X Y j) in M using I satisfies smap_r
     (satisfies_sat_l(ω, c, a, f) ↔ satisfies_sat_l(ω, d, a, g))))⟫
 
 
-theorem smap_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω c d X Y j : Term n) :
+theoremₛ smap_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω c d X Y j : Term n) :
     Formula.satisfies ρ (smap_m (𝒞 := 𝒞) ω c d X Y j) ↔
       Smap_d I (ω.eval ρ) (c.eval ρ) (d.eval ρ) (X.eval ρ) (Y.eval ρ) (j.eval ρ) := by
   simp (disch := assumption) only [smap_read_l (M := M) (I := I), Smap_check_d, Smap_d]
@@ -78,7 +78,7 @@ theorem smap_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω c d X Y j : Term 
     ⟨fun h a f g ha => h a ha f g, fun h a ha f g => h a f g ha⟩)
 
 /-- 完整初等证书直接作用于任意合法内部程序行，无需调用者另打包公式码。 -/
-theorem Smap_d.ssat_l (hE : Extensional M) {ω c d X R Y S E K j n F r f g}
+theoremₛ Smap_d.ssat_l (hE) {ω c d X R Y S E K j n F r f g}
     (h : Smap_d I ω c d X Y j) (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hA : M.IsFunctionSpace I E ω X)
     (hB : M.IsFunctionSpace I K ω Y) (hf : M.mem f E) (hg : M.mem g K) (hfg : Smap_assign_d I ω j f g) :
@@ -95,7 +95,7 @@ set_predicate Spred_emb_d / spred_emb_m (ω X A Y B j) in M using I :=
 
 
 /-- 同一个完整公式码集合和恒等图给出全内部初等性。 -/
-theorem smap_identity_of_graph_l (ext : Extensional M) {ω X c C j}
+theoremₛ smap_identity_of_graph_l (ext : Extensional M) {ω X c C j}
     (hC : Scode_d I ω C) (hj : M.IsSetFunctionFromTo I j X X)
     (he : ∀ x y, M.PairMember I x y j ↔ M.mem x X ∧ x = y) : Smap_d I ω c c X X j := by
   have hi : M.IsSetInjectionFromTo I j X X := ⟨hj,
@@ -109,22 +109,16 @@ theorem smap_identity_of_graph_l (ext : Extensional M) {ω X c C j}
     exact hg.1.2 n y x hng hx ▸ hny
 
 /-- 实际恒等图及其全内部初等性，同时保留逐点图方程。 -/
-theorem smap_identity_l (hZF : M.Models ZF) {ω X c} (hω : M.IsOmega ω) :
+theoremₛ smap_identity_l (hZF) {ω X c} (hω : M.IsOmega ω) :
     ∃ j, Smap_d I ω c c X X j ∧ ∀ x y, M.PairMember I x y j ↔ M.mem x X ∧ x = y := by
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
-  have hd x y := Formula.denote_identityValue_iff hZF.1 ρ x y
-  obtain_dep ⟨j, hj, hj'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I BinarySchema.identityValue ρ
-    (source := X) (target := X) (fun x _ => ⟨x, (hd x x).mpr rfl⟩)
-    (fun x _ y z hy hz => ((hd x y).mp hy).symm.trans ((hd x z).mp hz))
-    (fun x y hx hy => (hd x y).mp hy ▸ hx)
+  obtainₛ j, hj, hj' := ⟪x ∈ X ↦ y ∈ X | x = y⟫ using I
   have he x y : M.PairMember I x y j ↔ M.mem x X ∧ x = y :=
-    (hj' x y).trans (and_congr_right fun _ => hd x y)
+    hj' x y
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   exact ⟨j,smap_identity_of_graph_l I hZF.1 hC hj he,he⟩
 
 /-- 恒等图给出每个实际带谓词集合结构的初等嵌入实例。 -/
-theorem spred_identity_l (hZF : M.Models ZF) {ω X A} (hω : M.IsOmega ω)
-    (hX : ∃ x, M.mem x X) (hA : M.MemberSubset A X) : ∃ j, Spred_emb_d I ω X A X A j := by
+theoremₛ spred_identity_l (hZF) {ω X A} (hω hX hA) : ∃ j, Spred_emb_d I ω X A X A j := by
   obtain_dep ⟨c, R, hc⟩ := spred_exists_l I hZF hX hA
   obtain_dep ⟨j, hj, _⟩ := smap_identity_l I hZF (X := X) (c := c) hω
   exact_pack ⟨j, c, R, c, R, hc, hc, hj⟩
@@ -141,7 +135,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega ω)
+theoremₛ smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega ω)
     (hX : Smdl_d I c X R) (hY : Smdl_d I d Y S) (hj : Smap_d I ω c d X Y j) {n}
     (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (ρ : Env (smdl_structure_l I (R := R) hX.2.1) n)
@@ -149,8 +143,8 @@ theorem smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega ω
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain_dep ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ Y⟫ using I
   have hi : Function.Injective v := fun i r h => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv r))
   obtain_dep ⟨f, hf, hρ⟩ := senv_params_l I hZF hE hX.2.1 v (fun i => (ρ.bound i).val)
@@ -162,8 +156,8 @@ theorem smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega ω
     ((ht a f g ((hC a).mpr ⟨l, F, k, ha⟩) ((hE f).mp hf) hg hfg).trans
       ((satisfies_decode_l I hZF.1 hY ha hD).trans (hc Y S hY.2.1 D hD g ((hD g).mpr hg) η hη)))
 
-theorem Smap_d.relation_l (hZF : M.Models ZF) {ω c d X R Y S j x y x' y' : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ Smap_d.relation_l (hZF) {ω c d X R Y S j x y x' y'}
+    (hω) (hm : Smdl_d I c X R) (hn : Smdl_d I d Y S) (hj)
     (hx : M.PairMember I x x' j) (hy : M.PairMember I y y' j) :
     M.PairMember I x y R ↔ M.PairMember I x' y' S := by
   exact smap_source_l I hZF hω hm hn hj (n := 2)
@@ -174,9 +168,8 @@ theorem Smap_d.relation_l (hZF : M.Models ZF) {ω c d X R Y S j x y x' y' : M.Do
       fun _ => ⟨x', hj.1.1.output_mem_of_pairMember hx⟩⟩ (Fin.cases hy (fun _ => hx))
 
 /-- 隶属结构之间的完整初等图反映实际隶属关系。 -/
-theorem Smap_d.member_l (hZF : M.Models ZF) {ω c d X R Y S j x y x' y' : M.Domain}
-    (hω : M.IsOmega ω) (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hx : M.PairMember I x x' j) (hy : M.PairMember I y y' j) : M.mem x y ↔ M.mem x' y' := by
+theoremₛ Smap_d.member_l (hZF) {ω c d X R Y S j x y x' y'}
+    (hω) (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj hx hy) : M.mem x y ↔ M.mem x' y' := by
   have tr := hj.relation_l I hZF hω hm.1 hn.1 hx hy
   exact ⟨fun h => ((hn.2 x' y').mp (tr.mp ((hm.2 x y).mpr
     ⟨hj.1.1.input_mem_of_pairMember hx, hj.1.1.input_mem_of_pairMember hy, h⟩))).2.2,
@@ -195,7 +188,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Smap_d.project_l (hZF : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Smap_d.project_l (hZF : M.Models ZF) {ω c d X Y R S j} (hw : M.IsOmega ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j) :
     ∃ f : (smdl_structure_l I (R := R) mx.2.1).Domain → (smdl_structure_l I (R := S) my.2.1).Domain,
       Pe_d f ∧ ∀ x, M.PairMember I x.val (f x).val j := by
@@ -219,12 +212,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem spred_mem_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
+theoremₛ spred_mem_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
     {x y} (hx : M.mem x X) (hy : M.mem y X) :
     M.PairMember I x y R ∧ ¬ M.PairMember I y x R ↔ M.mem x y := by
   have asymm {x y} (hxy : M.mem x y) : ¬ M.mem y x := by
     intro hyx
-    obtain_dep ⟨P, hp⟩ := KP.exists_pair hKP x y
+    obtainₛ P, hp := ⟪{x, y}⟫
     obtain_dep ⟨z, hz, hm⟩ := KP.mem_minimal_exists_d hKP ⟨x, (hp x).mpr (Or.inl rfl)⟩
     rcases (hp z).mp hz with rfl | rfl
     · exact hm y ((hp y).mpr (Or.inr rfl)) hyx
@@ -253,15 +246,15 @@ noncomputable def spred_core_l : {n : Nat} → Formula 0 n → Formula 1 n
   | _, .forallE φ => .forallE (spred_core_l φ)
   | _, .existsE φ => .existsE (spred_core_l φ)
 
-theorem spred_core_closed_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed) : (spred_core_l φ).FreeClosed := by
+theoremₛ spred_core_closed_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed) : (spred_core_l φ).FreeClosed := by
   induction φ <;> simp only [spred_core_l, Definitional.Formula.FreeClosed] at hφ ⊢
   case atom _ h _ => have h : (0 : Nat) < 0 := h; omega
   case mem s t => exact ⟨hφ, hφ.2, hφ.1⟩
   case neg φ ih | forallE φ ih | existsE φ ih => exact ih hφ
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh => exact ⟨ih hφ.1, jh hφ.2⟩
 
-theorem spred_core_sat_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
-    (hn : Nonempty {x : M.Domain // M.mem x X}) {n} (φ : Formula 0 n)
+theoremₛ spred_core_sat_l (hKP) .. (h)
+    (hn : Nonempty {x : M.Domain // M.mem x X}) {n} (φ)
     (ρ : Env (rt_model_l X hn) n) :
     Formula.satisfies (⟨ρ.bound, ρ.free⟩ : Env (smdl_structure_l I (R := R) h.1.2.1) n) (spred_core_l φ) ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
@@ -280,10 +273,10 @@ theorem spred_core_sat_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
   case existsE φ ih => exact exists_congr (fun x => ih (ρ.push x))
 
 /-- 带谓词初等嵌入对整个原隶属语言初等，不要求两个载体先满足 ZF。 -/
-theorem spred_source_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
-    (h : Spred_emb_d I ω X A Y B j) (hn : Nonempty {x : M.Domain // M.mem x X})
+theoremₛ spred_source_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
+    (h : Spred_emb_d I ω X A Y B j) (hn)
     (hm : Nonempty {x : M.Domain // M.mem x Y}) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env (rt_model_l X hn) n) (η : Env (rt_model_l Y hm) n)
+    (ρ) (η : Env (rt_model_l Y hm) n)
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
@@ -296,9 +289,8 @@ theorem spred_source_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
       (tr Y B S d hy hm η))
 
 /-- 传递载体之间，原 Δ₀ 公式的保持可直接在背景模型中调用。 -/
-theorem spred_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
-    (h : Spred_emb_d I ω X A Y B j) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    {n} (φ : Formula 1 n) (hf : φ.FreeClosed) (hd : φ.IsDelta0)
+theoremₛ spred_delta_l (hZF) {ω X A Y B j} (hω h) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
+    {n} (φ) (hf : φ.FreeClosed) (hd : φ.IsDelta0)
     (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
@@ -318,10 +310,8 @@ theorem spred_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
   exact hr.symm.trans (tr.trans hs)
 
 /-- 全称量词覆盖目标载体中的全部对象，包括不在 j 的像中的有限支撑。 -/
-theorem spred_forall_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
-    (h : Spred_emb_d I ω X A Y B j) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    {n} (φ : Formula 1 (n + 1)) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η : Env M n)
-    (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) :
+theoremₛ spred_forall_delta_l (hZF) {ω X A Y B j} (hω h hX hY)
+    {n} (φ : Formula 1 (n + 1)) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η hp) :
     (∀ x, M.mem x X → Formula.satisfies (ρ.push x) φ) ↔
       ∀ y, M.mem y Y → Formula.satisfies (η.push y) φ := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
@@ -343,8 +333,7 @@ theorem spred_forall_delta_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega
   exact ⟨fun h y hy => (hs ⟨y, hy⟩).mp (tr.mp (fun x => (hr x).mpr (h x.val x.property)) ⟨y, hy⟩),
     fun h x hx => (hr ⟨x, hx⟩).mp (tr.mpr (fun y => (hs y).mpr (h y.val y.property)) ⟨x, hx⟩)⟩
 
-theorem spred_predicate_l (hZF : M.Models ZF) {ω X A Y B j x y} (hω : M.IsOmega ω)
-    (h : Spred_emb_d I ω X A Y B j) (hp : M.PairMember I x y j) : M.mem x A ↔ M.mem y B := by
+theoremₛ spred_predicate_l (hZF) {ω X A Y B j x y} (hω h) (hp : M.PairMember I x y j) : M.mem x A ↔ M.mem y B := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   let x' : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨x, hj.1.1.input_mem_of_pairMember hp⟩
   let y' : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨y, hj.1.1.output_mem_of_pairMember hp⟩
@@ -355,8 +344,7 @@ theorem spred_predicate_l (hZF : M.Models ZF) {ω X A Y B j x y} (hω : M.IsOmeg
     (spred_read_l I (ZF.modelsKP hZF) hy y y).1)
 
 /-- 谓词自身的传递性由扩张语言的初等性保持，不能只用遗忘谓词后的嵌入代替。 -/
-theorem spred_transitive_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω)
-    (h : Spred_emb_d I ω X A Y B j) (hY : M.TransitiveSet Y) (hA : M.TransitiveSet A) : M.TransitiveSet B := by
+theoremₛ spred_transitive_l (hZF) {ω X A Y B j} (hω h hY) (hA : M.TransitiveSet A) : M.TransitiveSet B := by
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   obtain_dep ⟨x, hxX⟩ := hx.1.2.1
   obtain_dep ⟨y, hyY⟩ := hy.1.2.1
@@ -382,7 +370,7 @@ variable (hZF : M.Models ZF) {ω X A Y B j : M.Domain} (hω : M.IsOmega ω)
   (h : Spred_emb_d I ω X A Y B j) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
 include hZF hω h hX hY
 
-theorem spred_entry_l {a a' b b' F F'} (ha : M.PairMember I a a' j)
+theoremₛ spred_entry_l {a a' b b' F F'} (ha : M.PairMember I a a' j)
     (hb : M.PairMember I b b' j) (hF : M.PairMember I F F' j) : Rd_entry_d a b F ↔ Rd_entry_d a' b' F' := by
   have tr := spred_delta_l I hZF hω h hX hY (n := 3) (rd_entry0_m (.bound 2) (.bound 1) (.bound 0))
     (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (rd_entry0_delta_l ..)
@@ -392,8 +380,8 @@ theorem spred_entry_l {a a' b b' F F'} (ha : M.PairMember I a a' j)
   simp only [rd_entry0_sat_l hZF.1] at tr
   exact tr
 
-theorem spred_function_l {D D' U U' F F'} (hD : M.PairMember I D D' j)
-    (hU : M.PairMember I U U' j) (hF : M.PairMember I F F' j) : Fn0_d D U F ↔ Fn0_d D' U' F' := by
+theoremₛ spred_function_l {D D' U U' F F'} (hD : M.PairMember I D D' j)
+    (hU : M.PairMember I U U' j) (hF) : Fn0_d D U F ↔ Fn0_d D' U' F' := by
   have tr := spred_delta_l I hZF hω h hX hY (n := 3) (fn0_m (.bound 2) (.bound 1) (.bound 0))
     (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..)
     ⟨Fin.cases F (Fin.cases U (fun _ => D)), fun _ => D⟩
@@ -416,22 +404,21 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Smem_d.empty_pred_l {c X R z : M.Domain} (hm : Smem_d I c X R)
+theoremₛ Smem_d.empty_pred_l {c X R z} (hm : Smem_d I c X R)
     (hz : ∀ x, ¬ M.mem x z) : Spred_d I c X z R :=
   ⟨hm.1, fun x hx => (hz x hx).elim, fun x y => (hm.2 x y).trans (and_congr_right fun _ => and_congr_right fun _ =>
     ⟨Or.inl, fun h => h.elim id (fun h => (hz x h.2).elim)⟩)⟩
 
-theorem smap_delta_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
+theoremₛ smap_delta_l (hZF : M.Models ZF) {ω c d X R Y S q}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
+    (hm) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     {n} (φ : Formula 1 n) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) q) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   exact spred_delta_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hq⟩ hX hY φ hf hd ρ η hp
 
-theorem Smap_d.omega_l (hZF : M.Models ZF) {ω c d X R Y S q : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
+theoremₛ Smap_d.omega_l (hZF) {ω c d X R Y S q}
+    (hω hX hY hm hn hq)
     (hωX : M.mem ω X) : M.PairMember I ω ω q := by
   obtain_dep ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have eq := hω₀.eq_l hZF.1 hω
@@ -458,7 +445,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 若 t=A∩D，则 j(t)=B∩j(D)；右侧量化目标中的全部对象。 -/
-theorem spred_trace_l (hZF : M.Models ZF) {ω X A Y B j D D' t t' : M.Domain}
+theoremₛ spred_trace_l (hZF : M.Models ZF) {ω X A Y B j D D' t t'}
     (hω : M.IsOmega ω) (h : Spred_emb_d I ω X A Y B j)
     (hY : M.TransitiveSet Y)
     (hD : M.PairMember I D D' j) (ht : M.PairMember I t t' j)

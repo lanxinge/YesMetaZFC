@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.HistoryLimit
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全部内部序数的短历史局部性
 
@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem js_ordinal_cases_l (hE : Extensional M) {a : M.Domain} (ha : M.IsOrdinal a) :
+theoremₛ js_ordinal_cases_l (hE : Extensional M) {a} (ha : M.IsOrdinal a) :
     (∀ x, ¬ M.mem x a) ∨ (∃ b, M.mem b a ∧ M.SuccessorOf a b) ∨ M.IsLimitOrdinal a := by
   classical
   by_cases hn : ∃ x, M.mem x a
@@ -35,7 +35,7 @@ theorem js_ordinal_cases_l (hE : Extensional M) {a : M.Domain} (ha : M.IsOrdinal
       · exact hx.elim (fun hx => ha.transitive b hb x hx) (fun he => (hE.eq_of_same_members x b he).symm ▸ hb)
   · exact Or.inl (fun x hx => hn ⟨x, hx⟩)
 
-theorem js_empty_in_l (hKP : M.Models KP) {C E p : M.Domain} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
+theoremₛ js_empty_in_l (hKP : M.Models KP) {C E p} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
     (ρ : Env M 0) (hEC : M.mem E C) (he : ∀ x, ¬ M.mem x E) (hp : KPair_d M p E E) :
     Si_cert_d C (rc_value_s rw_op_s) ρ E p := by
   have et : M.TransitiveSet E := fun x hx => (he x hx).elim
@@ -53,7 +53,7 @@ theorem js_empty_in_l (hKP : M.Models KP) {C E p : M.Domain} (hC : Rd_closed_d C
 
 set_predicate Js_here_fields_d / js_here_m (C a p) in M satisfies js_here_read_l :=
   ⟪∃ T ∈ C, Formula.satisfies_isTransitive_iff(T) ∧ p ∈ T ∧ Js_wit_syntax_d(a, p, T)⟫
-theorem js_here_sat_l (ρ : Env M 0) {n} (η : Env M n) (C a p : Term n) :
+theoremₛ js_here_sat_l (ρ) {n} (η : Env M n) (C a p : Term n) :
     Formula.satisfies η (js_here_m C a p) ↔ Si_cert_d (C.eval η) (rc_value_s rw_op_s) ρ (a.eval η) (p.eval η) := by
   rw [js_here_read_l, Js_here_fields_d, Si_cert_d]
   simp only [js_wit_meaning_l ρ]
@@ -63,15 +63,14 @@ noncomputable def js_history_s : UnarySchema 0 where
     .imp (js_state_m (.bound 4) .newest) <| .imp (kpair0_m .newest (.bound 2) (.bound 1)) <|
       .imp (.mem (.bound 2) (.bound 3)) <| .imp (Formula.isTransitive (.bound 3)) <|
         .imp (rd_closed_m (.bound 3)) (js_here_m (.bound 3) (.bound 4) .newest)
-theorem js_history_sat_l (hKP : M.Models KP) (ρ : Env M 0) (a : M.Domain) :
+theoremₛ js_history_sat_l (hKP ρ) (a : M.Domain) :
     js_history_s.denote ρ a ↔ (M.IsOrdinal a → ∀ C U R p, Js_state_d a p → KPair_d M p U R → M.mem U C →
       M.TransitiveSet C → Rd_closed_d C → Si_cert_d C (rc_value_s rw_op_s) ρ a p) := by
   simp only [schema_eval, js_history_s, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
     Formula.satisfies_forall_iff, js_state_sat_l, kpair0_sat_l hKP.1, Formula.satisfies_mem_iff,
     Formula.satisfies_isTransitive_iff, rd_closed_sat_l hKP, js_here_sat_l ρ]; rfl
 
-theorem js_state_in_l (hM : M.Models KPi) {C a U R p : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (ρ : Env M 0) (ha : M.IsOrdinal a) (hp : Js_state_d a p)
+theoremₛ js_state_in_l (hM : M.Models KPi) {C a U R p} (hC hc ρ ha) (hp : Js_state_d a p)
     (hpUR : KPair_d M p U R) (hUC : M.mem U C) : Si_cert_d C (rc_value_s rw_op_s) ρ a p := by
   let hKP := (KPi.models_iff_l.mp hM).1
   apply (js_history_sat_l hKP ρ a).mp ((KPi.models_iff_l.mp hM).2 js_history_s ρ ?_ a) ha C U R p hp hpUR hUC hc hC
@@ -97,8 +96,7 @@ theorem js_state_in_l (hM : M.Models KPi) {C a U R p : M.Domain} (hC : Rd_closed
     exact ⟨q, (js_history_sat_l hKP ρ b).mp (ih b hb) (ha.mem hb) U V S q hq hqVS
       (js_value_mem_l hM ha hb ⟨q, hq, hqVS⟩ level) (js_coherence_l hM ha level).1 (js_limit_closed_l hM hl level)⟩
 
-theorem js_seen_carrier_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (ρ : Env M 0) (a : M.Domain) :
+theoremₛ js_seen_carrier_l (hM) {C} (hC hc ρ a) :
     (∃ p, Js_seen_d ρ C a p) ↔ M.IsOrdinal a ∧ ∃ U R, Js_value_d a U R ∧ M.mem U C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   constructor

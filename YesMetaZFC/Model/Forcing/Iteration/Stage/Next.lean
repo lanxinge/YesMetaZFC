@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Successor
 import YesMetaZFC.Model.Forcing.TwoStep.Presentation
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 名称后继的确定构造式
 
@@ -25,7 +25,7 @@ set_predicate Row_repr_check_d / row_repr_m (α t C S D V) in M satisfies row_re
     ∀ p q, entry_sat_l(p, q, V) ↔ ∃ c d, c ∈ C ∧ d ∈ C ∧
       row_code_sat_l(α, t, c, p) ∧ row_code_sat_l(α, t, d, q) ∧ entry_sat_l(c, d, S)⟫
 
-theorem row_repr_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t C S D V : Term n) :
+theoremₛ row_repr_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t C S D V : Term n) :
     Formula.satisfies ρ (row_repr_m α t C S D V) ↔
       Row_repr_d M (α.eval ρ) (t.eval ρ) (C.eval ρ) (S.eval ρ) (D.eval ρ) (V.eval ρ) :=
   (row_repr_read_l M hE ρ α t C S D V).trans
@@ -35,13 +35,13 @@ set_predicate Row_next_d / row_next_m (α B R e A T t D V) in M :=
   ⟪∃ W C S, name_pool_sat_l(B, A, t, W) ∧ two_step_sat_l(B, R, B, e, A, T, W, C, S) ∧
     row_repr_sat_l(α, t, C, S, D, V)⟫
 
-theorem row_repr_unique_l (hE : Extensional M) {α t C S D V D' V'}
+theoremₛ row_repr_unique_l (hE) {α t C S D V D' V'}
     (h : Row_repr_d M α t C S D V) (h' : Row_repr_d M α t C S D' V') : D = D' ∧ V = V' :=
   ⟨hE.eq_of_same_members D D' (fun p => (h.conditions p).trans (h'.conditions p).symm),
     entry_ext_l M hE h.graph h'.graph (fun p q => (h.relation p q).trans (h'.relation p q).symm)⟩
 
 /-- 给定具体迭代名称后，整个后继偏序是唯一的模型内对象。 -/
-theorem row_next_unique_l (hE : Extensional M) {α B R e A T t D V D' V'}
+theoremₛ row_next_unique_l (hE) {α B R e A T t D V D' V'}
     (h : Row_next_d M α B R e A T t D V) (h' : Row_next_d M α B R e A T t D' V') : D = D' ∧ V = V' := by
   obtain_dep ⟨W, C, S, hW, hS, h⟩ := h
   obtain_dep ⟨W', C', S', hW', hS', h'⟩ := h'

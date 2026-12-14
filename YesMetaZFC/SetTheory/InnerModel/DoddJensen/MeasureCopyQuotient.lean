@@ -15,7 +15,7 @@ variable {M : Structure.{u}}
 private noncomputable def dj_copy_eq_m : Formula 1 2 := Formula.extensionalEq (.bound 0) (.bound 1)
 private def dj_copy_mem_m : Formula 1 2 := .mem (.bound 0) (.bound 1)
 
-private theorem dj_rep_eq_holds_l (Z : M.Models ZF) {D X U F H : M.Domain}
+private theoremₛ dj_rep_eq_holds_l (Z : M.Models ZF) {D X U F H : M.Domain}
     (h : Base_d D U) (hf : Fn0_d D X F) :
     Rp_eq_d X U F H ↔ Dj_holds_d U (Fin.cases F (fun _ => H)) dj_copy_eq_m := by
   apply dj_large_congr_l h
@@ -30,10 +30,10 @@ private theorem dj_rep_eq_holds_l (Z : M.Models ZF) {D X U F H : M.Domain}
     have hx : Rd_entry_d i (v 1) H := rep 1
     exact ⟨v 0,(hf.bound_l fx).2,fx,eq.symm ▸ hx⟩
 
-private theorem dj_rep_mem_holds_l (Z : M.Models ZF) {D X U R c G p C T F H x y : M.Domain}
+private theoremₛ dj_rep_mem_holds_l (Z) {D X U R c G p C T F H x y}
     (m : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
     (raw : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y)
-    (h : Base_d D U) (fx : Rd_entry_d F x p) (hy : Rd_entry_d H y p) :
+    (h) (fx : Rd_entry_d F x p) (hy : Rd_entry_d H y p) :
     Rd_entry_d x y T ↔ Dj_holds_d U (Fin.cases F (fun _ => H)) dj_copy_mem_m := by
   let v : {z // M.mem z C} := ⟨x,m.map.projection.output_mem_of_pairMember fx⟩
   let w : {z // M.mem z C} := ⟨y,m.map.projection.output_mem_of_pairMember hy⟩
@@ -46,8 +46,8 @@ private set_predicate Dj_copy_edge_d / dj_copy_edge_m (p₀ j p x y) in M using 
   ⟪∃ F H, rd_entry0_sat_l(F,x,p₀) ∧ rd_entry0_sat_l(F,H,j) ∧ rd_entry0_sat_l(H,y,p)⟫
 
 /-- 原图在两个真实超幂商之间诱导单射，保持并反射商隶属。 -/
-theorem Dj_raw_d.copy_l (Z : M.Models ZF)
-    {d Y B r₀ c₀ G₀ p₀ C₀ T₀ D X U r c G p C T A P a e V e' S j : M.Domain}
+theoremₛ Dj_raw_d.copy_l (Z)
+    {d Y B r₀ c₀ G₀ p₀ C₀ T₀ D X U r c G p C T A P a e V e' S j}
     (raw₀ : Dj_raw_d d Y B r₀ c₀ G₀ p₀ C₀ T₀) (raw : Dj_raw_d D X U r c G p C T)
     (oa : M.IsOrdinal a) (hy : Ja_value_d B a Y) (tx : M.TransitiveSet X)
     (hB : Sf_ultra_d Y d B) (hU : Sf_ultra_d X D U)
@@ -75,25 +75,22 @@ theorem Dj_raw_d.copy_l (Z : M.Models ZF)
       _ ↔ Rp_eq_d X U F' H' :=
         (dj_rep_eq_holds_l Z hU.base (m.map.functions F' (m.map.projection.input_mem_of_pairMember fx'))).symm
       _ ↔ x' = y' := (rp_kernel_l I Z.1 hU.base m.map fx' hy'').symm
-  let ψ : BinarySchema 3 := {code := closedₛ dj_copy_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  let ρ : Env M 3 := ⟨fun i => [p₀,j,p].get i,fun _ => p₀⟩
-  have sat x y : ψ.denote ρ x y ↔ Dj_copy_edge_d p₀ j p x y := by
-    simp only [ψ,schema_read,dj_copy_edge_sat_l k.1]
-    rfl
-  have total x (hx : M.mem x C₀) : ∃ y, ψ.denote ρ x y := by
+  obtainₛ q, hq, edges := ⟪x ∈ C₀ ↦ y ∈ C | Dj_copy_edge_d(p₀, j, p, x, y)⟫ using I
+  case total =>
+    intro x hx
     obtain_dep ⟨F,fx⟩ := (m₀.map.range x).mp hx
     have fG := m₀.map.projection.input_mem_of_pairMember fx
     obtain_dep ⟨F',_,ff⟩ := g.inject.1.2.2 F ((raw₀.2.2.1 F).mp fG).1
     obtain_dep ⟨y,_,fy⟩ := m.map.projection.2.2 F' (raw₀.copy_rep_l Z raw hy tx sy.2 sx.2 g dd fG ff)
-    exact ⟨y,(sat x y).mpr ⟨F,F',fx,ff,fy⟩⟩
-  obtain_dep ⟨q,hq,edges⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (target := C) total
-    (fun x _ y z yy zz => by
-      obtain_dep ⟨F,F',fx,ff,fy⟩ := (sat x y).mp yy
-      obtain_dep ⟨H,H',hx,hh,hz⟩ := (sat x z).mp zz
-      balance [Iff.mp, compare, Eq.refl])
-    (fun x y _ hy => ((sat x y).mp hy).elim fun _ ⟨_,_,_,hy'⟩ => m.map.projection.output_mem_of_pairMember hy')
+    exact ⟨y,⟨F,F',fx,ff,fy⟩⟩
+  case unique =>
+    intro x _ y z yy zz
+    obtain_dep ⟨F,F',fx,ff,fy⟩ := yy
+    obtain_dep ⟨H,H',hx,hh,hz⟩ := zz
+    balance [Iff.mp, compare, Eq.refl]
+  case bound => exact fun x y _ hy => hy.elim fun _ ⟨_,_,_,hy'⟩ => m.map.projection.output_mem_of_pairMember hy'
   have edge x y : Rd_entry_d x y q ↔ Dj_copy_edge_d p₀ j p x y :=
-    ((edges x y).trans (and_congr_right fun _ => sat x y)).trans
+    (edges x y).trans
       ⟨And.right,fun h => ⟨h.elim fun _ ⟨_,fx,_,_⟩ => m₀.map.projection.output_mem_of_pairMember fx,h⟩⟩
   refine ⟨q,⟨hq,?_⟩,edge,?_⟩
   · intro x y z xz yz

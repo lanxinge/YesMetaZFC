@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Definitional.Project.FlatPairing
 import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.KP.OrdinalCore
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
+import YesMetaZFC.Tactic.Witness
 /-!
 # 最小归纳集与自然数归纳
 本文件为对象公式 `isInductive`、`isOmega` 补上纸面语义，并从 ZF 的无穷与分离公理
@@ -25,18 +26,18 @@ noncomputable def IsOmega (ℳ : Structure.{u}) (ω : ℳ.Domain) : Prop :=
     ∀ set, ℳ.IsInductive set → ℳ.MemberSubset ω set
 namespace IsOmega
 /-- 外延结构中的最小归纳集唯一。 -/
-theorem eq_l {ℳ : Structure.{u}} (h : Extensional ℳ)
+theoremₛ eq_l {ℳ : Structure.{u}} (h : Extensional ℳ)
     {ω₀ ω₁ : ℳ.Domain} (h₀ : ℳ.IsOmega ω₀) (h₁ : ℳ.IsOmega ω₁) : ω₀ = ω₁ :=
   h.eq_of_same_members ω₀ ω₁ fun x => ⟨h₀.2 ω₁ h₁.1 x, h₁.2 ω₀ h₀.1 x⟩
 
 /-- 任意空集都属于最小归纳集 `ω`。 -/
-theorem empty_mem_l {ℳ : Structure.{u}} (h : Extensional ℳ)
-    {ω z : ℳ.Domain} (hω : ℳ.IsOmega ω) (hz : ∀ x, ¬ ℳ.mem x z) : ℳ.mem z ω := by
+theoremₛ empty_mem_l .. (h)
+    {ω z} (hω : ℳ.IsOmega ω) (hz : ∀ x, ¬ ℳ.mem x z) : ℳ.mem z ω := by
   rcases hω.1.1 with ⟨e, he, heω⟩
   exact h.eq_of_empty_l he hz ▸ heω
 
 /-- 最小归纳集包含某个序数一。 -/
-theorem exists_ordinalOne_mem {ℳ : Structure.{u}} {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) :
+theoremₛ exists_ordinalOne_mem .. (hω) :
     ∃ one, ℳ.IsOrdinalOne one ∧ ℳ.mem one ω := by
   rcases hω.1.1 with ⟨zero, hZero, hZeroOmega⟩
   rcases hω.1.2 zero hZeroOmega with
@@ -46,7 +47,7 @@ theorem exists_ordinalOne_mem {ℳ : Structure.{u}} {ω : ℳ.Domain} (hω : ℳ
 最小归纳集上的自然数归纳核。
 性质只需在 `ω` 中可分离、对空集成立并且对后继封闭。
 -/
-theorem induction {ℳ : Structure.{u}} {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) (property : ℳ.Domain → Prop) (hPropertySet : ∃ propertySet, ∀ value,
+theoremₛ induction .. (hω) (property : ℳ.Domain → Prop) (hPropertySet : ∃ propertySet, ∀ value,
       ℳ.mem value propertySet ↔
         ℳ.mem value ω ∧ property value) (hEmpty : ∀ empty, (∀ value, ¬ ℳ.mem value empty) → property empty) (hSuccessor : ∀ predecessor, ℳ.mem predecessor ω →
       property predecessor →
@@ -75,7 +76,7 @@ namespace Project
 namespace Formula
 /-- 对象公式中的归纳集定义与纸面语义一致。 -/
 
-theorem satisfies_isInductive_iff {ℳ : Structure.{u}}
+theoremₛ satisfies_isInductive_iff {ℳ : Structure.{u}}
     {depth : Nat} (env : Env ℳ depth) (set : Term depth) :
     satisfies env (isInductive set) ↔
       ℳ.IsInductive (set.eval env) := by
@@ -88,8 +89,7 @@ theorem satisfies_isInductive_iff {ℳ : Structure.{u}}
     Term.eval_bound_one_push]
 /-- 对象公式中的最小归纳集定义与纸面语义一致。 -/
 
-theorem satisfies_isOmega_iff {ℳ : Structure.{u}}
-    {depth : Nat} (env : Env ℳ depth) (ω : Term depth) :
+theoremₛ satisfies_isOmega_iff .. (env) (ω : Term depth) :
     satisfies env (isOmega ω) ↔
       ℳ.IsOmega (ω.eval env) := by
   simp only [isOmega, satisfies_conj_iff,
@@ -102,7 +102,7 @@ end Project
 end Definitional
 namespace Axioms
 /-- 无穷公理的项目核语义正是存在归纳集。 -/
-theorem satisfies_infinity_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
+theoremₛ satisfies_infinity_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.Domain) :
     Definitional.Project.Formula.satisfies ({ bound := Fin.elim0, free := free } : Env ℳ 0)
         infinity.formula ↔
       ∃ set, ℳ.IsInductive set := by
@@ -118,7 +118,7 @@ theorem satisfies_infinity_iff {ℳ : Structure.{u}} (free : FreeVarId → ℳ.D
 end Axioms
 namespace KP
 /-- KP 的无穷公理给出一个归纳集。 -/
-theorem exists_inductive {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
+theoremₛ exists_inductive {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
     ∃ set, ℳ.IsInductive set := by
   let free : FreeVarId → ℳ.Domain := fun _ =>
     Classical.choice ℳ.nonempty
@@ -131,30 +131,12 @@ private noncomputable def omegaSchema : Definitional.Project.UnarySchema 0 where
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isInductive
       Definitional.Project.Term.newest) (.mem (.bound 1) Definitional.Project.Term.newest)
 /-- ZF 中存在最小归纳集。 -/
-theorem exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
+theoremₛ exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
     ∃ ω, ℳ.IsOmega ω := by
   rcases KP.exists_inductive (modelsKP hZF) with
     ⟨inductiveSet, hInductiveSet⟩
-  let env : Env ℳ 0 := {
-    bound := Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF omegaSchema env inductiveSet with
-    ⟨ω, hω⟩
-  have hOmegaSemantic :
-      ∀ value, ℳ.mem value ω ↔
-        ℳ.mem value inductiveSet ∧
-          ∀ set, ℳ.IsInductive set → ℳ.mem value set := by
-    intro value
-    rw [hω value]
-    simp only [schema_read, omegaSchema,
-      Definitional.Project.Formula.satisfies_forall_iff,
-      Definitional.Project.Formula.satisfies_imp_iff,
-      Definitional.Project.Formula.satisfies_isInductive_iff,
-      Definitional.Project.Formula.satisfies_mem_iff,
-      Definitional.Project.Term.eval_bound_one_push,
-      Definitional.Project.Term.eval_bound_zero_push,
-      Definitional.Term.eval_newest]
+  obtainₛ ω, hOmegaSemantic := ⟪value ∈ inductiveSet |
+    ∀ set, Definitional.Project.Formula.satisfies_isInductive_iff(set) → value ∈ set⟫
   have hOmegaInductive : ℳ.IsInductive ω := by
     constructor
     · rcases hInductiveSet.1 with
@@ -200,7 +182,7 @@ private noncomputable def ordinalExponentiationClosedInOmegaSchema (𝒞 : Defin
   code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalExponentiation 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
 /-- 自然数加法封闭模式的模型语义。 -/
-private theorem satisfies_ordinalAdditionClosedInOmegaSchema_iff
+private theoremₛ satisfies_ordinalAdditionClosedInOmegaSchema_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right : ℳ.Domain) :
     (ordinalAdditionClosedInOmegaSchema 𝒞).denote env right ↔
@@ -219,9 +201,8 @@ private theorem satisfies_ordinalAdditionClosedInOmegaSchema_iff
     Definitional.Term.eval_newest]
   rfl
 /-- 自然数乘法封闭模式的模型语义。 -/
-private theorem satisfies_ordinalMultiplicationClosedInOmegaSchema_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right : ℳ.Domain) :
+private theoremₛ satisfies_ordinalMultiplicationClosedInOmegaSchema_iff
+    .. (𝕀 hExt env right) :
     (ordinalMultiplicationClosedInOmegaSchema 𝒞).denote env right ↔
       ∀ product,
         ℳ.IsOrdinalMultiplication 𝕀 product (env.bound 0) right →
@@ -239,9 +220,8 @@ private theorem satisfies_ordinalMultiplicationClosedInOmegaSchema_iff
     Definitional.Term.eval_newest]
   rfl
 /-- 自然数幂封闭模式的模型语义。 -/
-private theorem satisfies_ordinalExponentiationClosedInOmegaSchema_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right : ℳ.Domain) :
+private theoremₛ satisfies_ordinalExponentiationClosedInOmegaSchema_iff
+    .. (𝕀 hExt env right) :
     (ordinalExponentiationClosedInOmegaSchema 𝒞).denote env right ↔
       ∀ power,
         ℳ.IsOrdinalExponentiation 𝕀
@@ -262,42 +242,31 @@ private theorem satisfies_ordinalExponentiationClosedInOmegaSchema_iff
 end ZF
 namespace Structure.IsOmega
 /-- 最小归纳集的每个成员都是序数；归纳性质采用等价的 Δ₀ 序数公式。 -/
-theorem members_areOrdinals {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
+theoremₛ members_areOrdinals {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) :
     ∀ x, ℳ.mem x ω → ℳ.IsOrdinal x := by
-  let ρ : Env ℳ 0 := ⟨Fin.elim0, fun _ => ω⟩
-  let φ : Definitional.Project.Delta0UnarySchema 0 := {
-    code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   apply hω.induction (fun x => ℳ.IsOrdinal x)
-  · obtain_dep ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
-    exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP ..)⟩
+  · obtainₛ S, spec := ⟪x ∈ ω | Ord(x)⟫ via₀ hKP
+    exact ⟨S, spec⟩
   · exact fun _ h => Structure.IsOrdinal.of_no_members h
   · exact fun _ _ h _ hs => KP.successor_isOrdinal hKP h hs
 
 /-- 对“包含于 ω”作 Δ₀ 归纳，得到最小归纳集的传递性。 -/
-theorem transitive {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) : ℳ.TransitiveSet ω := by
-  let ρ : Env ℳ 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : Definitional.Project.Delta0UnarySchema 1 := {
-    code := closedₛ Definitional.Project.Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom .. }
+theoremₛ transitive .. (hKP) (hω) : ℳ.TransitiveSet ω := by
   apply hω.induction (fun x => ℳ.MemberSubset x ω)
-  · obtain_dep ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
-    exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => readₛ Definitional.Project.Formula.satisfies_subset_iff ..)⟩
+  · obtainₛ S, spec := ⟪x ∈ ω | x ⊆ ω⟫ via₀ hKP
+    exact ⟨S, spec⟩
   · exact fun _ hz x hx => (hz x hx).elim
   · intro k hk sub s hs x hx
     exact ((hs x).mp hx).elim (sub x) (fun eq => hKP.1.eq_of_same_members x k eq ▸ hk)
 
 /-- `ω` 中每个非零成员都是某个仍属于 `ω` 的自然数的后继。 -/
-theorem exists_predecessor_of_mem_of_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {ω number : ℳ.Domain} (hω : ℳ.IsOmega ω) (hNumberOmega : ℳ.mem number ω) (hNumberNonempty : ∃ member, ℳ.mem member number) :
+theoremₛ exists_predecessor_of_mem_of_nonempty
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {ω number} (hω) (hNumberOmega : ℳ.mem number ω) (hNumberNonempty : ∃ member, ℳ.mem member number) :
     ∃ predecessor,
       ℳ.mem predecessor ω ∧
         ℳ.SuccessorOf number predecessor := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => ω
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     (∀ member, ¬ ℳ.mem member current) ∨
       ∃ predecessor,
@@ -306,21 +275,9 @@ theorem exists_predecessor_of_mem_of_nonempty
   have hProperty :
       ∀ current, ℳ.mem current ω → property current := by
     apply hω.induction property
-    · rcases ZF.separation_exists_d hZF
-          ZF.emptyOrSuccessorInOmegaSchema env ω with
-        ⟨classified, hClassified⟩
-      refine ⟨classified, fun current => ?_⟩
-      rw [hClassified current]
-      simp [ZF.emptyOrSuccessorInOmegaSchema,
-        Definitional.Project.Formula.satisfies_disj_iff,
-        Definitional.Project.Formula.satisfies_exists_iff,
-        Definitional.Project.Formula.satisfies_conj_iff,
-        Definitional.Project.Formula.satisfies_mem_iff,
-        Definitional.Project.Formula.satisfies_isEmpty_iff,
-        Definitional.Project.Formula.satisfies_isSuccessor_iff,
-        property, env]
-      intro _
-      rfl
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        (∀ y, y ∉ x) ∨ ∃ p ∈ ω, Definitional.Project.Formula.satisfies_isSuccessor_iff(x, p)⟫
+      exact ⟨D, hD⟩
     · intro empty hEmpty
       exact Or.inl hEmpty
     · intro predecessor hPredecessor _ successor hSuccessor
@@ -331,8 +288,7 @@ theorem exists_predecessor_of_mem_of_nonempty
     exact False.elim (hEmpty member hMember)
   · exact hSuccessor
 /-- 最小归纳集由隶属关系良序。 -/
-theorem membershipWellOrder {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) :
+theoremₛ membershipWellOrder .. (hKP) (hω) :
     ℳ.MembershipWellOrder ω := by
   have hMembersOrdinal := hω.members_areOrdinals hKP
   refine ⟨?_, ?_⟩
@@ -363,14 +319,12 @@ theorem membershipWellOrder {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     · exact Or.inr hMinimalValue
     · exact False.elim (hMinimal value hValueSubset hValueMinimal)
 /-- 最小归纳集是序数。 -/
-theorem isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) :
+theoremₛ isOrdinal .. (hKP) (hω) :
     ℳ.IsOrdinal ω :=
   ⟨hω.transitive hKP,
     hω.membershipWellOrder hKP⟩
 /-- 最小归纳集是非零极限序数。 -/
-theorem isLimitOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) :
+theoremₛ isLimitOrdinal .. (hKP) (hω) :
     ℳ.IsLimitOrdinal ω := by
   refine ⟨hω.isOrdinal hKP, ?_, ?_⟩
   · rcases hω.1.1 with ⟨empty, _, hEmptyOmega⟩
@@ -380,12 +334,12 @@ theorem isLimitOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
       ⟨successor, hSuccessor, hSuccessorOmega⟩
     exact ⟨successor, hSuccessorOmega, (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)⟩
 /-- 每个非零极限序数都包含最小归纳集中的全部自然数。 -/
-theorem subset_limitOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
-    {ω α : ℳ.Domain} (hω : ℳ.IsOmega ω) (hα : ℳ.IsLimitOrdinal α) :
+theoremₛ subset_limitOrdinal .. (hKP)
+    {ω α} (hω) (hα : ℳ.IsLimitOrdinal α) :
     ℳ.MemberSubset ω α := by
   apply hω.2 α
   constructor
-  · rcases KP.exists_empty hKP with ⟨empty, hEmpty⟩
+  · obtainₛ empty, hEmpty := ⟪∅[ℳ]⟫
     exact ⟨empty, hEmpty, Structure.IsOrdinal.empty_mem_of_nonempty hKP hα.1 hα.2.1 hEmpty⟩
   · intro predecessor hPredecessor
     rcases KP.exists_successor hKP predecessor with ⟨successor, hSuccessor⟩
@@ -405,15 +359,11 @@ theorem subset_limitOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
 end Structure.IsOmega
 namespace ZF
 /-- 两个自然数的序数加法值仍是自然数。 -/
-theorem ordinalAddition_mem_omega
+theoremₛ ordinalAddition_mem_omega
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ω left right sum : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
     ℳ.mem sum ω := by
-  let env : Env ℳ 2 := {
-    bound := fun index => Fin.cases left (fun _ => ω) index
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   have hClosed :
       ∀ current, ℳ.mem current ω →
         ∀ value,
@@ -423,21 +373,9 @@ theorem ordinalAddition_mem_omega
           ∀ value,
             ℳ.IsOrdinalAddition 𝕀 value left current →
               ℳ.mem value ω)
-    · rcases separation_exists_d hZF (ordinalAdditionClosedInOmegaSchema 𝒞) env ω with
-        ⟨closed, hClosed⟩
-      refine ⟨closed, fun current => ?_⟩
-      rw [hClosed current,
-        satisfies_ordinalAdditionClosedInOmegaSchema_iff
-          𝕀 hZF.1 env current]
-      change (ℳ.mem current ω ∧
-          ∀ value,
-            ℳ.IsOrdinalAddition 𝕀 value left current →
-              ℳ.mem value ω) ↔
-        ℳ.mem current ω ∧
-          ∀ value,
-            ℳ.IsOrdinalAddition 𝕀 value left current →
-              ℳ.mem value ω
-      rfl
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        ∀ y, Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(y, left, x) → y ∈ ω⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro empty hEmpty value hValue
       have hValueEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hValue
       simpa [hValueEq] using hLeft
@@ -458,16 +396,12 @@ theorem ordinalAddition_mem_omega
       simpa [hSelectedEq] using hSelectedOmega
   balance [hClosed]
 /-- 两个自然数的序数乘法值仍是自然数。 -/
-theorem ordinalMultiplication_mem_omega
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω left right product : ℳ.Domain} (hω : ℳ.IsOmega ω) (hLeft : ℳ.mem left ω) (hRight : ℳ.mem right ω)
+theoremₛ ordinalMultiplication_mem_omega
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω left right product} (hω hLeft hRight)
     (hProduct : ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     ℳ.mem product ω := by
-  let env : Env ℳ 2 := {
-    bound := fun index => Fin.cases left (fun _ => ω) index
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   have hClosed :
       ∀ current, ℳ.mem current ω →
         ∀ value,
@@ -477,21 +411,9 @@ theorem ordinalMultiplication_mem_omega
           ∀ value,
             ℳ.IsOrdinalMultiplication 𝕀 value left current →
               ℳ.mem value ω)
-    · rcases separation_exists_d hZF (ordinalMultiplicationClosedInOmegaSchema 𝒞) env ω with
-        ⟨closed, hClosed⟩
-      refine ⟨closed, fun current => ?_⟩
-      rw [hClosed current,
-        satisfies_ordinalMultiplicationClosedInOmegaSchema_iff
-          𝕀 hZF.1 env current]
-      change (ℳ.mem current ω ∧
-          ∀ value,
-            ℳ.IsOrdinalMultiplication 𝕀 value left current →
-              ℳ.mem value ω) ↔
-        ℳ.mem current ω ∧
-          ∀ value,
-            ℳ.IsOrdinalMultiplication 𝕀 value left current →
-              ℳ.mem value ω
-      rfl
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        ∀ y, Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff(y, left, x) → y ∈ ω⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro empty hEmpty value hValue
       balance [hω.empty_mem_l, hZF.1, Iff.mp, ordinalMultiplication_zero_iff, hω.members_areOrdinals,
         ZF.modelsKP]
@@ -507,16 +429,12 @@ theorem ordinalMultiplication_mem_omega
       balance [ordinalAddition_mem_omega, hPredecessorClosed]
   balance [hClosed]
 /-- 两个自然数的序数幂值仍是自然数。 -/
-theorem ordinalExponentiation_mem_omega
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω base exponent power : ℳ.Domain} (hω : ℳ.IsOmega ω) (hBase : ℳ.mem base ω) (hExponent : ℳ.mem exponent ω)
+theoremₛ ordinalExponentiation_mem_omega
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω base exponent power} (hω) (hBase : ℳ.mem base ω) (hExponent : ℳ.mem exponent ω)
     (hPower : ℳ.IsOrdinalExponentiation 𝕀 power base exponent) :
     ℳ.mem power ω := by
-  let env : Env ℳ 2 := {
-    bound := fun index => Fin.cases base (fun _ => ω) index
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   have hClosed :
       ∀ current, ℳ.mem current ω →
         ∀ value,
@@ -526,21 +444,9 @@ theorem ordinalExponentiation_mem_omega
           ∀ value,
             ℳ.IsOrdinalExponentiation 𝕀 value base current →
               ℳ.mem value ω)
-    · rcases separation_exists_d hZF (ordinalExponentiationClosedInOmegaSchema 𝒞) env ω with
-        ⟨closed, hClosed⟩
-      refine ⟨closed, fun current => ?_⟩
-      rw [hClosed current,
-        satisfies_ordinalExponentiationClosedInOmegaSchema_iff
-          𝕀 hZF.1 env current]
-      change (ℳ.mem current ω ∧
-          ∀ value,
-            ℳ.IsOrdinalExponentiation 𝕀 value base current →
-              ℳ.mem value ω) ↔
-        ℳ.mem current ω ∧
-          ∀ value,
-            ℳ.IsOrdinalExponentiation 𝕀 value base current →
-              ℳ.mem value ω
-      rfl
+    · obtainₛ D, hD := ⟪x ∈ ω |
+        ∀ y, Definitional.Project.Formula.satisfies_isOrdinalExponentiation_iff(y, base, x) → y ∈ ω⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro empty hEmpty value hValue
       have hValueOne := (ordinalExponentiation_zero_iff hZF 𝕀 (hω.members_areOrdinals (ZF.modelsKP hZF) base hBase)
           hEmpty).mp hValue

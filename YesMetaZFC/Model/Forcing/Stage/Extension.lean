@@ -20,7 +20,7 @@ local_alias "E" => extension_l M hZF P R z G
 local_alias "N" => extension_l M hZF Q S w V
 
 /-- 名称搬运的两侧商类等号精确对应，包括反射方向。 -/
-theorem stage_value_eq_l {x y s t} {a b : (E).Domain} {c d : (N).Domain}
+theoremₛ stage_value_eq_l {x y s t} {a b : (E).Domain} {c d : (N).Domain}
     (hx : Qval_d M P R z G x a) (hy : Qval_d M P R z G y b)
     (hs : Nmap_d M F x s) (ht : Nmap_d M F y t)
     (hc : Qval_d M Q S w V s c) (hd : Qval_d M Q S w V t d) : a = b ↔ c = d := by
@@ -44,7 +44,7 @@ theorem stage_value_eq_l {x y s t} {a b : (E).Domain} {c d : (N).Domain}
       (eq_force_lower_l L hZF (qval_name_l hc) (qval_name_l hd) q r he.1 ⟨hr'.1, hr'.2, hrq⟩ he)
 
 /-- 在回拉非空时装配成员满覆盖的阶段嵌入；选择仅位于 Prop 存在证明中。 -/
-theorem stage_extension_l :
+theoremₛ stage_extension_l :
     ∃ e : (E).Domain → (N).Domain,
       (∀ a s t, Qval_d M P R z G s a → Nmap_d M F s t → Qval_d M Q S w V t (e a)) ∧
       (∀ a y, y ∈ e a ↔ ∃ c, c ∈ a ∧ e c = y) ∧ Function.Injective e := by

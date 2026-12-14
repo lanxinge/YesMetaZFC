@@ -24,9 +24,9 @@ noncomputable def tg_round_reply_values_d {α : Type u} (v : Fin 54 → α) (ω 
   tg_reply_values_d ω (v 23) (v 24) κ (v 15) U D (v 12) u (v 11) (v 36) (v 38)
     (v 2) (v 1) (v 0) (fun i => v ([47,48,49,50,51,52,53].get i))
 
-theorem Tg_image_at_d.reply_pool_l
-    {ω κ δ l n U D u τ Q w b z L W X K R F c d Y S j κ' U' D' u' α β A T B e : M.Domain}
-    {σ : Fin 7 → M.Domain} {p : Tg_reply_queries_d M}
+theoremₛ Tg_image_at_d.reply_pool_l
+    {ω κ δ l n U D u τ Q w b z L W X K R F c d Y S j κ' U' D' u' α β A T B e}
+    {σ} {p}
     (image : Tg_image_at_d (ZF.modelsKP hZF) ω κ δ l n U D u τ Q w b σ z p
       L W X K R F c d Y S j κ' U' D' u')
     (height : M.IsLimitOrdinal δ) (rank : V_d I α β) (limit : M.IsLimitOrdinal α)

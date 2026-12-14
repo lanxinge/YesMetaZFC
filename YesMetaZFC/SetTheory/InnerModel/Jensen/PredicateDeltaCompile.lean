@@ -12,13 +12,13 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem pr_term_bound_l {d} (s : Term d) (hs : s.freeSupport = []) :
+private theoremₛ pr_term_bound_l {d} (s : Term d) (hs : s.freeSupport = []) :
     ∃ i, s = .bound i := by
   cases s with
   | bound i => exact ⟨i, rfl⟩
   | free i => simp only [Definitional.Term.freeSupport_free, List.cons_ne_nil] at hs
 
-theorem pr_base_closed_inv_l {d} (p : Formula 1 d) (h : (pr_base_m p).FreeClosed) : p.FreeClosed := by
+theoremₛ pr_base_closed_inv_l {d} (p : Formula 1 d) (h : (pr_base_m p).FreeClosed) : p.FreeClosed := by
   induction p <;> simp only [pr_base_m, source_core_l, spred_core_l, Definitional.Formula.FreeClosed] at h ⊢
   case mem s t => exact h.1
   case atom r hr ts =>
@@ -34,11 +34,11 @@ theorem pr_base_closed_inv_l {d} (p : Formula 1 d) (h : (pr_base_m p).FreeClosed
   case conj p q ih jh | disj p q ih jh | imp p q ih jh | iff p q ih jh =>
     exact ⟨ih h.1, jh h.2⟩
 
-private theorem pr_push_bound_l {S : Structure.{u}} {d} (ρ : Env S d) (x : S.Domain) (f : S.Domain → M.Domain) :
+private theoremₛ pr_push_bound_l {S : Structure.{u}} {d} (ρ : Env S d) (x : S.Domain) (f : S.Domain → M.Domain) :
     (fun i => f ((ρ.push x).bound i)) = Fin.cases (f x) (fun i => f (ρ.bound i)) :=
   funext (Fin.cases rfl (fun _ => rfl))
 
-private theorem pr_pure_src_l (K : M.Models KP) {d} {p : Formula 1 d}
+private theoremₛ pr_pure_src_l (K : M.Models KP) {d} {p}
     (hp : p.IsDelta0) (hc : p.FreeClosed) :
     ∃ q : Sb_src d, ∀ (A : M.Domain) (ρ : Env M d), q.read A ρ.bound ↔ Formula.satisfies ρ p := by
   induction hp with
@@ -102,7 +102,7 @@ private theorem pr_pure_src_l (K : M.Models KP) {d} {p : Formula 1 d}
     balance [hq]
 
 /-- 原有界谓词式在全部传递谓词结构上保留其真值。 -/
-theorem pr_delta_src_l (K : M.Models KP) {d} {p : Formula 1 d} (hp : Pr_delta_d p) (hc : p.FreeClosed) :
+theoremₛ pr_delta_src_l (K) .. (hp : Pr_delta_d p) (hc) :
     ∃ q : Sb_src d, ∀ {c X A R} (hs : Spred_d I c X A R), M.TransitiveSet X →
       ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) d,
         q.read A (fun i => (ρ.bound i).val) ↔ Formula.satisfies ρ p := by

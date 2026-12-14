@@ -23,7 +23,7 @@ noncomputable def ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d �
   | _, _, .forallE φ, A, e => .forallE (.imp (ha_m k A.weaken .newest)
       (ha_rel_m k φ A.weaken (Fin.cases .newest (fun i => (e i).weaken))))
 
-@[simp] theorem ha_rel_closed_l (k : Bool) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+@[simp] theoremₛ ha_rel_closed_l (k : Bool) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (A : Term d) (e : Fin n → Term d) (hA : A.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) :
     (ha_rel_m k φ A e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
@@ -46,16 +46,15 @@ noncomputable def ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d �
     exact ⟨ha_closed_l k A.weaken .newest (by simpa using hA) rfl,
       ih hφ A.weaken _ (by simpa using hA) (Fin.cases rfl (fun i => by simpa using he i))⟩
 
-private theorem ha_bind_sat_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n d}
-    (φ : Formula 1 n) (hφ : φ.FreeClosed) (hδ : φ.IsDelta0) (η : Env (ha_model_l hZF k A) n)
-    (ρ : Env M d) (e : Fin n → Term d) (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
+private theoremₛ ha_bind_sat_l (hZF : M.Models ZF) (k) (A : M.Domain) ..
+    (φ hφ) (hδ : φ.IsDelta0) (η : Env (ha_model_l hZF k A) n)
+    (ρ : Env M d) (e) (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
     Formula.satisfies ρ (φ.bind e) ↔ Formula.satisfies η φ := by
   rw [Formula.satisfies_bind]
   exact (lr_env_congr_l φ hφ _ (image_env_l Subtype.val η) he).trans (ha_model_delta_l hZF k A hδ η).symm
 
-theorem ha_rel_sat_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n d}
-    (φ : Formula 1 n) (hφ : φ.FreeClosed) (η : Env (ha_model_l hZF k A) n)
-    (ρ : Env M d) (T : Term d) (e : Fin n → Term d) (hT : T.eval ρ = A)
+theoremₛ ha_rel_sat_l (hZF k A) ..
+    (φ hφ η ρ) (T : Term d) (e) (hT : T.eval ρ = A)
     (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
     Formula.satisfies ρ (ha_rel_m k φ T e) ↔ Formula.satisfies η φ := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
@@ -93,9 +92,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ha_pair_l (hZF : M.Models ZF) {k A x y} (hx : Ha_d (M := M) k A x) (hy : Ha_d k A y) :
+theoremₛ ha_pair_l (hZF : M.Models ZF) {k A x y} (hx : Ha_d (M := M) k A x) (hy : Ha_d k A y) :
     ∃ p, Ha_d k A p ∧ ∀ z, M.mem z p ↔ z = x ∨ z = y := by
-  obtain_dep ⟨p, hp⟩ := KP.exists_pair (ZF.modelsKP hZF) x y
+  obtainₛ p, hp := ⟪{x, y}⟫
   let φ : UnarySchema 2 := { code := closedₛ Formula.isUnorderedPair .newest (.bound 1) (.bound 2) }
   let ρ : Env M 2 := ⟨Fin.cases x (fun _ => y), fun _ => x⟩
   have ho : Oa_d k A p := oa_unique_l hZF k A φ ρ (Fin.cases (ha_oa_l hx) (fun _ => ha_oa_l hy))
@@ -105,9 +104,9 @@ theorem ha_pair_l (hZF : M.Models ZF) {k A x y} (hx : Ha_d (M := M) k A x) (hy :
         ⟨fun hq => hZF.1.eq_of_same_members q p (fun z => (hq z).trans (hp z).symm), fun he => he.symm ▸ hp⟩)
   exact ⟨p, ha_of_members_l hZF ho (fun z hz => ((hp z).mp hz).elim (fun he => he.symm ▸ hx) (fun he => he.symm ▸ hy)), hp⟩
 
-theorem ha_union_l (hZF : M.Models ZF) {k A X} (hX : Ha_d (M := M) k A X) :
+theoremₛ ha_union_l (hZF) {k A X} (hX : Ha_d (M := M) k A X) :
     ∃ U, Ha_d k A U ∧ ∀ z, M.mem z U ↔ ∃ y, M.mem y X ∧ M.mem z y := by
-  obtain_dep ⟨U, hu⟩ := KP.exists_union (ZF.modelsKP hZF) X
+  obtainₛ U, hu := ⟪⋃X⟫
   let φ : UnarySchema 1 := { code := closedₛ Formula.isUnion .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
   have ho : Oa_d k A U := oa_unique_l hZF k A φ ρ (fun _ => ha_oa_l hX)
@@ -118,7 +117,7 @@ theorem ha_union_l (hZF : M.Models ZF) {k A X} (hX : Ha_d (M := M) k A X) :
   exact ⟨U, ha_of_members_l hZF ho (fun z hz => (hu z).mp hz |>.elim fun y hy =>
     ha_trans_l (ha_trans_l hX hy.1) hy.2), hu⟩
 
-theorem ha_kpair_l (hZF : M.Models ZF) {k : Bool} {A a b p : M.Domain}
+theoremₛ ha_kpair_l (hZF) {k} {A a b p}
     (ha : Ha_d k A a) (hb : Ha_d k A b) (pair : KPair_d M p a b) : Ha_d k A p := by
   obtain_dep ⟨s,hs,ss⟩ := ha_pair_l hZF ha ha
   obtain_dep ⟨t,ht,tt⟩ := ha_pair_l hZF ha hb
@@ -128,8 +127,8 @@ theorem ha_kpair_l (hZF : M.Models ZF) {k : Bool} {A a b p : M.Domain}
   exact same ▸ hq
 
 /-- 传递闭包由原参数唯一确定，其成员留在原遗传容器中。 -/
-theorem ha_tc_closed_l (hZF : M.Models ZF) {k : Bool} {A x S : M.Domain}
-    (hx : Ha_d k A x) (tc : Tc_d x S) : Ha_d k A S := by
+theoremₛ ha_tc_closed_l (hZF) .. {A x S}
+    (hx) (tc : Tc_d x S) : Ha_d k A S := by
   let φ : UnarySchema 1 := { code := closedₛ tc_m (.bound 1) .newest }
   have defined : Oa_d k A S := oa_unique_l hZF k A φ ⟨fun _ => x,fun _ => x⟩
     (fun _ => ha_oa_l hx) (fun T => by
@@ -140,9 +139,9 @@ theorem ha_tc_closed_l (hZF : M.Models ZF) {k : Bool} {A x S : M.Domain}
   obtain_dep ⟨T,trans,inside,all⟩ := hx
   exact fun y hy => ⟨T,trans,by balance [tc.2.2] ,all⟩
 
-theorem ha_power_l (hZF : M.Models ZF) {k A X} (hX : Ha_d (M := M) k A X) :
+theoremₛ ha_power_l (hZF) .. (hX) :
     ∃ S, Ha_d k A S ∧ ∀ z, M.mem z S ↔ M.MemberSubset z X ∧ Ha_d k A z := by
-  obtain_dep ⟨P, hp⟩ := ZF.exists_powerSet hZF X
+  obtainₛ P, hp := ⟪𝒫(X)⟫
   let φ : UnarySchema 1 := { code := closedₛ Formula.isPowerSet .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
   have ho : Oa_d k A P := oa_unique_l hZF k A φ ρ (fun _ => ha_oa_l hX)
@@ -170,7 +169,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ha_model_separation_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (φ : UnarySchema n)
+theoremₛ ha_model_separation_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (φ : UnarySchema n)
     (ρ : Env (ha_model_l hZF k A) n) (X : (ha_model_l hZF k A).Domain) :
     ∃ Y : (ha_model_l hZF k A).Domain, ∀ x,
       M.mem x.val Y.val ↔ M.mem x.val X.val ∧ φ.denote ρ x := by
@@ -186,8 +185,8 @@ theorem ha_model_separation_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} 
   exact (ha_rel_sat_l hZF k A φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e
     rfl (Fin.cases rfl (fun _ => rfl))).trans (UnarySchema.denote_iff φ ρ x).symm
 
-theorem ha_model_collection_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (φ : BinarySchema n)
-    (ρ : Env (ha_model_l hZF k A) n) (X : (ha_model_l hZF k A).Domain)
+theoremₛ ha_model_collection_l (hZF k A) .. (φ : BinarySchema n)
+    (ρ X)
     (ht : ∀ x, M.mem x.val X.val → ∃ y, φ.denote ρ x y) :
     ∃ Y : (ha_model_l hZF k A).Domain, ∀ x, M.mem x.val X.val → ∃ y,
       M.mem y.val Y.val ∧ φ.denote ρ x y := by

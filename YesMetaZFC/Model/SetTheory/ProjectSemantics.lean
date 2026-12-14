@@ -27,7 +27,7 @@ noncomputable def projectEnv {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
   bound entry := env.boundVal (fo_bound_variable entry)
   free := free
 
-theorem projectEnv_push {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
+theoremₛ projectEnv_push {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
     (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) [])
     (free : FreeVarId → Carrier ℳ) (value : Carrier ℳ) :
     projectEnv (env.pushBound value) free = (projectEnv env free).push value := by
@@ -37,17 +37,16 @@ theorem projectEnv_push {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {dep
     refine Fin.cases ?_ (fun previous => ?_) entry <;> rfl
   · rfl
 
-theorem term_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
-    (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) []) (free : FreeVarId → Carrier ℳ)
+theoremₛ term_correct ..
+    (env free)
     (term : Project.Term depth) (hClosed : term.freeSupport = []) :
     (fo_term term hClosed).eval env = Definitional.Term.eval (projectEnv env free) term := by
   cases term with
   | bound entry => rfl
   | free id => cases hClosed
 
-private theorem weakened_term_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ} {depth : Nat}
-    (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) []) (free : FreeVarId → Carrier ℳ)
-    (value : Carrier ℳ) (term : Project.Term depth) (hClosed : term.freeSupport = []) :
+private theoremₛ weakened_term_correct ..
+    (env free value term hClosed) :
     ((fo_term term hClosed).weakenBound SetSort.set).eval (env.pushBound value) =
       Definitional.Term.eval (projectEnv env free) term := by
   cases term with
@@ -55,10 +54,10 @@ private theorem weakened_term_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0
   | free id => cases hClosed
 
 /-- 任意自由闭合正文在两套语法中的满足关系等价。 -/
-theorem formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
+theoremₛ formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
     (hExt : Extensional (reduct ℳ)) {stage depth : Nat}
     (formula : Project.Formula stage depth) (hClosed : formula.FreeClosed)
-    (env : Logic.FirstOrder.Env ℳ (fo_bound_context depth) []) (free : FreeVarId → Carrier ℳ) :
+    (env free) :
     (fo_formula formula hClosed).satisfies env ↔
       Definitional.Semantics.satisfies Project.Semantics.interpretation (projectEnv env free) formula := by
   induction formula with
@@ -117,16 +116,16 @@ theorem formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
       exact exists_congr (fun value => by
         simpa only [projectEnv_push] using ih hClosed (env.pushBound value))
 
-theorem projectEnv_empty {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
-    (free : FreeVarId → Carrier ℳ) :
+theoremₛ projectEnv_empty ..
+    (free) :
     projectEnv (Logic.FirstOrder.Env.empty (M := ℳ)) free =
       ({ bound := Fin.elim0, free := free } : SetTheory.Env (reduct ℳ) 0) := by
   dsimp only [projectEnv]
   rw [SetTheory.Env.mk.injEq]
   exact ⟨funext (fun entry => Fin.elim0 entry), rfl⟩
 
-theorem sentence_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
-    (hExt : Extensional (reduct ℳ)) (sentence : Project.Sentence) :
+theoremₛ sentence_correct ..
+    (hExt) (sentence : Project.Sentence) :
     (fo_sentence sentence).TrueIn ℳ ↔ (reduct ℳ).SatisfiesSentence sentence := by
   constructor
   · intro h free
@@ -138,8 +137,8 @@ theorem sentence_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
       (by simpa only [projectEnv_empty, Project.kernel] using h (fun _ => value))
 
 /-- 模型桥适用于任意 Project 理论；外延性在合同中显式保留。 -/
-theorem models_iff {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
-    (hExt : Extensional (reduct ℳ)) (T : Project.Theory) :
+theoremₛ models_iff ..
+    (hExt) (T : Project.Theory) :
     Logic.FirstOrder.Theory.Models ℳ (fo_theory T) ↔ (reduct ℳ).Models T := by
   constructor
   · intro h

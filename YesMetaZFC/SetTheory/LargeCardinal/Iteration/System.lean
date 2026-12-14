@@ -21,13 +21,13 @@ structure It_tag_d (B Q A p R : M.Domain) : Prop where
   relations : ∀ u v, Rd_entry_d u v R ↔ M.mem u A ∧ M.mem v A ∧
     ∃ i x y, KPair_d M u i x ∧ KPair_d M v i y ∧ Ep_rel_d Q i x y
 
-theorem It_tag_d.at_l {B Q A p R u i x : M.Domain} (h : It_tag_d B Q A p R)
+theoremₛ It_tag_d.at_l {B Q A p R u i x} (h : It_tag_d B Q A p R)
     (hu : M.mem u A) (hp : KPair_d M u i x) : Ep_at_d Q i x := by
   obtain_dep ⟨j, y, _, hp', hy⟩ := (h.nodes u).mp hu
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
   exact hy
 
-theorem It_tag_d.label_l {B Q A p R u i : M.Domain} (h : It_tag_d B Q A p R)
+theoremₛ It_tag_d.label_l {B Q A p R u i} (h)
     (hui : Rd_entry_d u i p) : ∃ x, KPair_d M u i x ∧ Ep_at_d Q i x := by
   obtain_dep ⟨j, x, _, hp, hx⟩ := (h.nodes u).mp (h.projection.bound_l hui).1
   have huj := (h.index u j x hp).mpr (h.projection.bound_l hui).1
@@ -35,7 +35,7 @@ theorem It_tag_d.label_l {B Q A p R u i : M.Domain} (h : It_tag_d B Q A p R)
     i (h.projection.bound_l hui).2 huj hui
   exact ⟨x, eq ▸ hp, eq ▸ hx⟩
 
-theorem It_tag_d.relation_l {B Q A p R u v i x y : M.Domain} (h : It_tag_d B Q A p R)
+theoremₛ It_tag_d.relation_l {B Q A p R u v i x y} (h)
     (hu : KPair_d M u i x) (hv : KPair_d M v i y) :
     Rd_entry_d u v R ↔ M.mem u A ∧ M.mem v A ∧ Ep_rel_d Q i x y := by
   refine (h.relations u v).trans ⟨fun ⟨huA, hvA, j, a, b, hu', hv', hr⟩ => ?_,
@@ -44,23 +44,23 @@ theorem It_tag_d.relation_l {B Q A p R u v i x y : M.Domain} (h : It_tag_d B Q A
   have eq := (kpair_injective_l M hv hv').2
   exact ⟨huA, hvA, eq ▸ hr⟩
 
-theorem it_model_family_l (K : M.Models KP) {α Q : M.Domain}
+theoremₛ it_model_family_l (K : M.Models KP) {α Q}
     (hf : M.IsSetFunction (kp_pair_l K) Q) (dom : M.IsDomainOf (kp_pair_l K) α Q) : ∃ D, Fn0_d α D Q := by
   obtain_dep ⟨D, hd⟩ := rd_fun_exists_l K .range Q Q Q
   exact ⟨D, fn0_of_function_l K ⟨hf, dom, fun i hi => by
     obtain_dep ⟨c, hc⟩ := (dom i).mp hi
     exact ⟨c, (hd c).mpr ⟨i, hc⟩, hc⟩⟩⟩
 
-theorem It_diagram_d.family_kp_l (K : M.Models KP) {ω α T Q G : M.Domain}
+theoremₛ It_diagram_d.family_kp_l (K) {ω α T Q G}
     (h : It_diagram_d (kp_pair_l K) ω α T Q G) : ∃ D, Fn0_d α D Q :=
   it_model_family_l K h.model_function h.model_domain
 
-theorem It_diagram_d.family_l (Z : M.Models ZF) {ω α T Q G : M.Domain}
+theoremₛ It_diagram_d.family_l (Z : M.Models ZF) {ω α T Q G}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G) : ∃ D, Fn0_d α D Q := by
   balance [h.family_kp_l]
 
 /-- 给定模型列的实际传递界，带标号并只用 KP 和分离构造。 -/
-theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
+theoremₛ it_tags_kp_l (K) (sep : Sep_schema_d M) {B Q H}
     (ht : M.TransitiveSet H) (hQ : M.mem Q H) : ∃ A p R, It_tag_d B Q A p R := by
   let I := kp_pair_l K
   have bound i x (hx : Ep_at_d Q i x) : M.mem x H := by
@@ -68,16 +68,10 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
     have hCH := (rd_entry_transitive_l ht hQ hi).2
     obtain_dep ⟨a, hac, hXa⟩ := (kpair_union_l M hc X).mpr (Or.inl rfl)
     balance [ht]
-  obtain_dep ⟨D, hd⟩ := KP.kprod_exists_l K B H
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
-    (.conj (kpair_m (.bound 2) (.bound 1) .newest) (ep_at_m (.bound 4) (.bound 1) .newest)))) }
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => Q), fun _ => Q⟩
-  have sat u : φ.denote ρ u ↔ ∃ i x, M.mem i B ∧ KPair_d M u i x ∧ Ep_at_d Q i x := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, kpair_sat_l M K.1, ep_at_sat_l K.1]; rfl
-  obtain_dep ⟨A, ha⟩ := sep φ ρ D
+  obtainₛ D, hd := ⟪B ×ₖ H⟫
+  obtainₛ A, ha := ⟪u ∈ D | ∃ i x, i ∈ B ∧ KPair_d(u, i, x) ∧ Ep_at_d(Q, i, x)⟫ via sep
   have nodes u : M.mem u A ↔ ∃ i x, M.mem i B ∧ KPair_d M u i x ∧ Ep_at_d Q i x :=
-    (ha u).trans ((and_congr_right fun _ => sat u).trans ⟨And.right,
+    (ha u).trans (⟨And.right,
       fun ⟨i, x, hi, hp, hx⟩ => ⟨(hd u).mpr ⟨i, hi, x, bound i x hx, hp⟩, i, x, hi, hp, hx⟩⟩)
   let φ₀ : Delta0BinarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest)
@@ -111,7 +105,7 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
   simpa only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     kpair_sat_l M K.1, ep_rel_sat_l K.1] using! rs.entry_l K (x := u) (y := v)
 
-theorem it_tags_l (Z : M.Models ZF) (B Q : M.Domain) : ∃ A p R, It_tag_d B Q A p R := by
+theoremₛ it_tags_l (Z) (B Q : M.Domain) : ∃ A p R, It_tag_d B Q A p R := by
   obtain_dep ⟨_,ht,hQ⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) Q
   balance [it_tags_kp_l, ZF.modelsKP, ZF.separates_l]
 
@@ -123,7 +117,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V : M.Domain}
+theoremₛ it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V}
     (hω : M.IsOmega ω) (h : It_tag_d B Q A p R) (hq : Fn0_d D H Q)
     (stage : Di_stage_d (kp_pair_l (ZF.modelsKP hZF)) A p R i d Y V)
     (hc : Rd_entry_d i c Q) (model : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c X S) :
@@ -134,17 +128,13 @@ theorem it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V : M.Dom
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨a, ha⟩ := stage.1.2.1
   have hi := (h.projection.bound_l ((stage.2.1 a).mp ha).2).2
-  let φ : BinarySchema 1 := { code := closedₛ kpair_m (.bound 1) (.bound 2) .newest }
-  let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
-  have sat a x : φ.denote ρ a x ↔ KPair_d M a i x := readₛ kpair_sat_l M hZF.1 ..
-  obtain_dep ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := X)
-    (fun a ha => by
-      obtain_dep ⟨x, hp, _⟩ := h.label_l (((stage.2.1 a).mp ha).2)
-      exact ⟨x, (sat a x).mpr hp⟩)
-    (fun a _ x y hx hy => (kpair_injective_l M ((sat a x).mp hx) ((sat a y).mp hy)).2)
-    (fun a x ha hx => (ep_at_read_l hq hc model.1).mp (h.at_l (((stage.2.1 a).mp ha).1) ((sat a x).mp hx)))
-  have read a x : Rd_entry_d a x e ↔ M.mem a Y ∧ KPair_d M a i x :=
-    (es a x).trans (and_congr_right fun _ => sat a x)
+  obtainₛ e, he, read := ⟪a ∈ Y ↦ x ∈ X | KPair_d(a, i, x)⟫ using I
+  case total =>
+    intro a ha
+    obtain_dep ⟨x, hp, _⟩ := h.label_l (((stage.2.1 a).mp ha).2)
+    exact ⟨x, hp⟩
+  case unique => exact fun a _ x y hx hy => (kpair_injective_l M hx hy).2
+  case bound => exact fun a x ha hx => (ep_at_read_l hq hc model.1).mp (h.at_l (((stage.2.1 a).mp ha).1) hx)
   have bij : M.IsSetBijectionFromTo I e Y X := by
     refine ⟨⟨he, fun a b x ha hb => I.unique (((read a x).mp ha).2) (((read b x).mp hb).2)⟩, fun x hx => ?_⟩
     obtain_dep ⟨a, hp⟩ := I.total i x
@@ -159,7 +149,7 @@ theorem it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V : M.Dom
     have second : Rd_entry_d a b R ↔ Ep_rel_d Q i x y := (h.relation_l hp hq').trans
       ⟨And.right ∘ And.right, fun hr => ⟨((stage.2.1 a).mp haY).1, ((stage.2.1 b).mp hbY).1, hr⟩⟩
     exact first.trans (second.trans (ep_rel_read_l hq hc model.1))
-  obtain_dep ⟨u, hu, us⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ u, hu, us := ⟪invₛ(e)⟫ via bij
   exact_pack ⟨e, u, by balance [smap_of_iso_l, stage.1] ,
     smap_of_iso_l I hZF hω model stage.1 hu (fun x y a b ha hb =>
       (rel a b x y ((us x a).mp ha) ((us y b).mp hb)).symm), read,
@@ -202,7 +192,7 @@ structure It_rel_diagram_d (I : kpair_convention_l.Interpretation M) (α T Q G :
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h
 
 /-- 带标号的实际定向系统由原箭头逐点生成。 -/
-theorem it_rel_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {α T Q G B L V₀ : M.Domain}
+theoremₛ it_rel_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {α T Q G B L V₀}
     (tr : M.TransitiveSet V₀) (qV : M.mem Q V₀)
     (h : It_rel_diagram_d (kp_pair_l K) α T Q G)
     (order : Di_order_d B L) (inside : M.MemberSubset B α)
@@ -319,11 +309,10 @@ theorem it_rel_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {α T Q G B 
         (M.mem a A ∧ M.mem b A ∧ Ep_rel_d Q j z t) ↔ Ep_rel_d Q j z t) |>.trans (ep_rel_read_l hq hd my.1)
     exact old.trans ((rel x y z t hxz hyt).trans next.symm)
 
-theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L V₀ : M.Domain}
-    (tr : M.TransitiveSet V₀) (qV : M.mem Q V₀)
+theoremₛ it_system_kp_l (K sep) {ω α T Q G B L V₀}
+    (tr qV)
     (h : It_diagram_d (kp_pair_l K) ω α T Q G)
-    (order : Di_order_d B L) (inside : M.MemberSubset B α)
-    (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T)
+    (order inside ls)
     (atomic : ∀ i j f c X S d Y V x y z t, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
       Smdl_d (kp_pair_l K) c X S → Smdl_d (kp_pair_l K) d Y V → Smap_d (kp_pair_l K) ω c d X Y f →
       Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y S ↔ Rd_entry_d z t V)) :
@@ -334,10 +323,9 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
   have elem := h.elementary i j f c X S d Y V hf hc hd mx my
   exact ⟨elem.1, fun x y z t => atomic i j f c X S d Y V x y z t hf hc hd mx my elem⟩
 
-theorem it_system_l (Z : M.Models ZF) {ω α T Q G B L : M.Domain}
+theoremₛ it_system_l (Z : M.Models ZF) {ω α T Q G B L}
     (hw : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G)
-    (order : Di_order_d B L) (inside : M.MemberSubset B α)
-    (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
+    (order inside ls) :
     ∃ A p H R, It_system_d B L Q G A p H R := by
   obtain_dep ⟨_,tr,qV⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) Q
   exact it_system_kp_l (ZF.modelsKP Z) (ZF.separates_l Z) tr qV h order inside ls

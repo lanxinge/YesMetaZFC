@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.FirstPreimage
 import YesMetaZFC.Model.Forcing.Reflection.Transitive
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
 
 section _merged_0_DenseProjection
@@ -27,13 +27,10 @@ set_predicate Prj_case_d / prj_case_m (B R D V E r a) in M :=
 set_predicate Prj_set_d[M] / prj_set_m (B R D V E r Z) in M :=
   ⟪Z ⊆ B ∧ ∀ a ∈ B, a ∈ Z ↔ Prj_case_d(B, R, D, V, E, r, a)⟫
 
-theorem prj_set_exists_l (hZF : M.Models ZF) (B R D V E r : M.Domain) : ∃ Z, Prj_set_d M B R D V E r Z := by
-  let ρ₀ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push D
-  let ρ : Env M 6 := ((ρ₀.push V).push E).push r
-  let φ : UnarySchema 6 := { code := closedₛ prj_case_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨Z, hZ⟩ := ZF.separation_exists_d hZF φ ρ B
+theoremₛ prj_set_exists_l (hZF : M.Models ZF) (B R D V E r : M.Domain) : ∃ Z, Prj_set_d M B R D V E r Z := by
+  obtainₛ Z, hZ := ⟪a ∈ B | Prj_case_d(B, R, D, V, E, r, a)⟫
   exact ⟨Z, (fun a ha => ((hZ a).mp ha).1), fun a ha =>
-    (hZ a).trans ((and_iff_right ha).trans (readₛ prj_case_sat_l hZF.1 _ _ _ _ _ _ _ _))⟩
+    (hZ a).trans (and_iff_right ha)⟩
 
 section Absolute
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H J}
@@ -42,7 +39,7 @@ variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H J}
 local_alias "L" => smdl_structure_l I (R := J) (And.left (And.right hM))
 include hJ hH
 
-theorem smem_cmp_l (B R z p q : (L).Domain) : Cmp_d L B R z p q ↔ Cmp_d M B.val R.val z.val p.val q.val := by
+theoremₛ smem_cmp_l (B R z p q : (L).Domain) : Cmp_d L B R z p q ↔ Cmp_d M B.val R.val z.val p.val q.val := by
   constructor
   · rintro ⟨a, ha, haq⟩
     exact ⟨a.val, by balance [Iff.mp, smem_below_l] , by balance [Iff.mp, smem_entry_l]⟩
@@ -50,7 +47,7 @@ theorem smem_cmp_l (B R z p q : (L).Domain) : Cmp_d L B R z p q ↔ Cmp_d M B.va
     let a' : (L).Domain := ⟨a, hH B.val B.property a ha.1⟩
     exact ⟨a', by balance [Iff.mpr, smem_below_l] , by balance [Iff.mpr, smem_entry_l]⟩
 
-theorem smem_prj_wit_l (B R D V E r a s : (L).Domain) :
+theoremₛ smem_prj_wit_l (B R D V E r a s : (L).Domain) :
     Prj_wit_d L B R D V E r a s ↔ Prj_wit_d M B.val R.val D.val V.val E.val r.val a.val s.val := by
   unfold Prj_wit_d
   apply and_congr (smem_member_l I hM hJ s D)
@@ -65,7 +62,7 @@ theorem smem_prj_wit_l (B R D V E r a s : (L).Domain) :
     exact (smem_entry_l I hM hJ hH a b R).mpr (hh b.val ((smem_member_l I hM hJ b B).mp hb)
       ((smem_entry_l I hM hJ hH s b V).mp hsb))
 
-theorem smem_prj_case_l (B R D V E r a : (L).Domain) :
+theoremₛ smem_prj_case_l (B R D V E r a) :
     (a ≠ B ∧ (¬ Cmp_d L D V D a r ∨ ∃ s, Prj_wit_d L B R D V E r a s)) ↔
     (a.val ≠ B.val ∧ (¬ Cmp_d M D.val V.val D.val a.val r.val ∨
       ∃ s, Prj_wit_d M B.val R.val D.val V.val E.val r.val a.val s)) := by
@@ -78,7 +75,7 @@ theorem smem_prj_case_l (B R D V E r a : (L).Domain) :
     let s' : (L).Domain := ⟨s, hH D.val D.property s hs.1⟩
     exact ⟨s', by balance [Iff.mpr, smem_prj_wit_l]⟩
 
-theorem smem_prj_set_l (B R D V E r Z : (L).Domain) :
+theoremₛ smem_prj_set_l (B R D V E r Z : (L).Domain) :
     Prj_set_d L B R D V E r Z ↔ Prj_set_d M B.val R.val D.val V.val E.val r.val Z.val := by
   have hh (a : (L).Domain) := smem_prj_case_l I hM hJ hH B R D V E r a
   constructor
@@ -96,7 +93,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 投影稠密集和其中的旧条件见证均在同一个 N 内取得。 -/
-theorem selem_prj_set_l {ω χ H c J d N S B R D V E r}
+theoremₛ selem_prj_set_l {ω χ H c J d N S B R D V E r}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J N S) (hElem : Selem_d I ω c d)
@@ -149,7 +146,7 @@ variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 任意实际阶段链接把上层稠密集投影为前段的真实稠密集。 -/
-theorem row_prj_dense_l {α B R e D V E r Z} (h : Row_stage_d M α B R e)
+theoremₛ row_prj_dense_l {α B R e D V E r Z} (h : Row_stage_d M α B R e)
     (L : Cond_order_d M D V D) (k : Row_link_d I α B R D V)
     (hE : Dense_set_d M D V D E) (hr : M.mem r D) (hZ : Prj_set_d M B R D V E r Z) :
     Dense_set_d M B R B Z := by
@@ -171,14 +168,13 @@ theorem row_prj_dense_l {α B R e D V E r Z} (h : Row_stage_d M α B R e)
   · exact ⟨p, below_refl_l h.order hp hpz, (hZ.2 p hp).mpr ⟨hpz, Or.inl hc⟩⟩
 
 /-- 决定分支上的任意旧条件，都能在同一个 N 中加强进入指定稠密集。 -/
-theorem row_dense_prefix_l {ω χ H c J d N S α B R e D V E r a p q}
+theoremₛ row_dense_prefix_l {ω χ H c J d N S α B R e D V E r a p q}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J N S) (hElem : Selem_d I ω c d)
     (hB : M.mem B N) (hR : M.mem R N) (hD : M.mem D N) (hV : M.mem V N)
-    (hE : M.mem E N) (hrN : M.mem r N) (h : Row_stage_d M α B R e)
-    (L : Cond_order_d M D V D) (k : Row_link_d I α B R D V)
-    (hd : Dense_set_d M D V D E) (hr : M.mem r D) (ha : M.mem a B) (har : M.IsRestrictionOf I a r α)
+    (hE : M.mem E N) (hrN : M.mem r N) (h L k)
+    (hd : Dense_set_d M D V D E) (hr) (ha : M.mem a B) (har : M.IsRestrictionOf I a r α)
     (hm : Mstr_d M B R B N p) (hqp : Below_d M B R B q p) (hqa : Entry_d M q a R) :
     ∃ b s v, Below_d M B R B b q ∧ M.mem s N ∧ M.mem s D ∧ M.mem s E ∧ Entry_d M s r V ∧
       M.mem v B ∧ M.IsRestrictionOf I v s α ∧ Entry_d M b v R := by

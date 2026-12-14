@@ -19,7 +19,7 @@ variable (hRelations : ∀ symbol, rc symbol = true → relations symbol = I.rel
 noncomputable abbrev regraph : Interpretation σ τ := { I with function := functions, relation := relations }
 
 mutual
-theorem term_congr (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol) {sb sf : SortContext σ} {bound free : SortContext τ} {sort : σ.SortSymbol}
+theoremₛ term_congr (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol) {sb sf} {bound free} {sort}
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
     (input : Term σ sb sf sort) (output : Term τ bound free (I.sort sort))
     (hCovered : termCovered fc input = true) :
@@ -34,8 +34,8 @@ theorem term_congr (hFunctions : ∀ symbol, fc symbol = true → functions symb
     all_goals rfl
 
 
-theorem arguments_congr (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol) {sb sf : SortContext σ} {bound free : SortContext τ} {sorts : SortContext σ}
-    (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
+theoremₛ arguments_congr (hFunctions : ∀ symbol, fc symbol = true → functions symbol = I.function symbol) {sb sf : SortContext σ} {bound free : SortContext τ} {sorts : SortContext σ}
+    (bs fs)
     (input : Arguments σ sb sf sorts) (output : Arguments τ bound free (sorts.map I.sort))
     (hCovered : argumentsCovered fc input = true) :
     arguments (regraph I functions relations) bs fs input output = arguments I bs fs input output := by
@@ -52,8 +52,8 @@ theorem arguments_congr (hFunctions : ∀ symbol, fc symbol = true → functions
 end
 
 include hFunctions hRelations
-theorem formula_congr {sb sf : SortContext σ} {bound free : SortContext τ}
-    (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
+theoremₛ formula_congr ..
+    (bs fs)
     (input : Formula σ sb sf) (hCovered : formulaCovered fc rc input = true) :
     formula (regraph I functions relations) bs fs input = formula I bs fs input := by
   induction input generalizing bound with
@@ -87,14 +87,14 @@ theorem formula_congr {sb sf : SortContext σ} {bound free : SortContext τ}
   | existsE sort body ih => exact congrArg (Formula.existsE (I.sort sort)) (ih _ _ hCovered)
 
 omit hFunctions hRelations
-theorem mapVariable_regraph {sorts : SortContext σ} {sort : σ.SortSymbol} (entry : Variable sorts sort) :
+theoremₛ mapVariable_regraph {sorts : SortContext σ} {sort : σ.SortSymbol} (entry : Variable sorts sort) :
     mapVariable (regraph I functions relations) entry = mapVariable I entry := by
   induction entry with
   | here => rfl
   | there previous ih => exact congrArg Variable.there ih
 
 include hFunctions hRelations
-theorem openFormula_congr {free : SortContext σ} (input : Formula σ [] free)
+theoremₛ openFormula_congr {free} (input : Formula σ [] free)
     (hCovered : formulaCovered fc rc input = true) :
     openFormula (regraph I functions relations) input = openFormula I input := by
   unfold openFormula

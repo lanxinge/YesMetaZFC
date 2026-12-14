@@ -18,7 +18,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_hull_map_d.below_l {a X : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_hull_map_d.below_l {a X} (hw : M.IsOmega ω)
     (h : Dj_hull_map_d k ω μ δ κ B j Φ) (u : Ed_filter_d I j κ κ U)
     (oa : M.IsOrdinal a) (lx : Ja_value_d U a X) (low : ¬ M.mem κ X) :
     Jh_value_d a X ∧ M.mem X B := by
@@ -37,7 +37,7 @@ theorem Dj_hull_map_d.below_l {a X : M.Domain} (hw : M.IsOmega ω)
       exact ⟨x, hy x xh, gt x (ht x xh)⟩
     · rintro ⟨x, xy, ix⟩
       balance [h.limit.1.transitive, ultra.base.bounds]
-  obtain_dep ⟨z, empty⟩ := KP.exists_empty k
+  obtainₛ z, empty := ⟪∅[M]⟫
   have jx := ja_empty_l K empty (ja_value_congr_l K oa lx (fun y hy => iff_of_false (none y hy) (empty y)))
   have kb := h.toLr_map_d.src_l h.move
   have ab : M.mem a B := by
@@ -60,7 +60,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_hull_map_d.small_gap_l {T : M.Domain} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
+theoremₛ Dj_hull_map_d.small_gap_l {T} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     (h : Dj_hull_map_d k ω μ δ κ B j Φ) (u : Ed_filter_d I j κ κ U)
     (sq : M.IsCartesianProduct I Q κ κ) (no : ¬ Im_measurable_d Z)
     (sub : M.MemberSubset T B) (base : ∀ x, M.mem x B → L_d x →
@@ -83,7 +83,7 @@ theorem Dj_hull_map_d.small_gap_l {T : M.Domain} (hw : M.IsOmega ω) (inf : M.Is
   have ky : M.mem κ Y := Classical.byContradiction fun n =>
     let cold := h.below_l Z hw u ob lw n
     miss (base R (h.trans Y cold.2 R ry) ⟨b, Y, ⟨ob, cold.1⟩, ry⟩ rel)
-  obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection Z I (h.trans κ (h.toLr_map_d.src_l h.move))
+  obtainₛ _, inc := ⟪κ ↪ B⟫ using I via (h.trans κ (h.toLr_map_d.src_l h.move))
   obtain_dep ⟨_, inj⟩ := h.size
   have size := ZF.exists_compositionInjection Z I inc inj
   obtain_dep ⟨d, D, od, db, ld, _, rd, dm, s, ks, gen⟩ := ja_subset_hull_l C hw inf h.limit.1 size

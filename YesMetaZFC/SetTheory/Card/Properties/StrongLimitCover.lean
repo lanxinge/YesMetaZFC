@@ -15,21 +15,21 @@ private set_predicate Sl_step_d / sl_step_m[𝒞] (P f d) in M using I :=
 
 /-- 从任意序数之上开始，用各阶段幂集的 Hartogs 界作严格递增序列。
     这给出任意指定正则共尾度的强极限基数，不需要更高的不可达基数。 -/
-theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
+theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
     (ord : M.IsOrdinal a) (reg : M.IsRegularCardinal I σ) :
     ∃ θ, M.mem a θ ∧ M.IsStrongLimitCardinal I θ ∧ M.IsCofinality I σ θ := by
   let Z := models_zf_l CM
   let kp := ZF.modelsKP Z
   have irrefl {b : M.Domain} (ob : M.IsOrdinal b) (h : M.mem b b) : False :=
     ob.wellOrder.linear.irrefl b h h
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z a
+  obtainₛ P, pow := ⟪𝒫(a)⟫
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
   let φ : BinarySchema 1 := { code := closedₛ sl_step_m 𝒞 (.bound 2) (.bound 1) .newest }
   have sat f d : φ.denote ρ f d ↔ Sl_step_d I P f d := readₛ sl_step_sat_l I Z.1 ((ρ.push f).push d) ..
   have total : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro f ⟨i,ff⟩
     obtain_dep ⟨U,u⟩ := ZF.v_step_exists_l I Z ff.2.1 ff.2.2
-    obtain_dep ⟨D,hD⟩ := KP.exists_unionOfTwo kp P U
+    obtainₛ D, hD := ⟪P ∪ U⟫
     obtain_dep ⟨d,hd⟩ := ZF.exists_hartogsNumber Z I D
     refine ⟨d,(sat f d).mpr ⟨U,D,u,hD,hd⟩,?_⟩
     intro e he
@@ -53,19 +53,19 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
       ∀ ν, M.IsOrdinal ν → M.CardinalLessOrEqual I ν P₀ → M.mem ν d := by
     obtain_dep ⟨g,rest,step⟩ := at_stage ji jd
     obtain_dep ⟨U,D,u,hD,hd⟩ := (sat g d).mp step
-    obtain_dep ⟨l,ll⟩ := ZF.exists_inclusionInjection Z I (source := P₀) (target := D) fun x hx =>
-      (hD x).mpr (.inr ((u x).mpr ⟨i,b,(rest.2 i b).mpr ⟨ij,ib⟩,(p x).mp hx⟩))
+    obtainₛ l, ll := ⟪P₀ ↪ D⟫ using I via (fun x hx =>
+      (hD x).mpr (.inr ((u x).mpr ⟨i,b,(rest.2 i b).mpr ⟨ij,ib⟩,(p x).mp hx⟩)))
     intro ν oν hν
     obtain_dep ⟨k,kk⟩ := hν
     exact (hd.2 ν oν).mpr (ZF.exists_compositionInjection Z I kk ll)
   have inc : M.IsIncreasingOrdinalSequence I f σ := by
     refine ⟨vals,?_⟩
     intro i hi j hj ij b d ib jd
-    obtain ⟨P₀,p⟩ := ZF.exists_powerSet Z b
+    obtainₛ P₀, p := ⟪𝒫(b)⟫
     obtain_dep ⟨l,ll⟩ := ZF.exists_singletonInjectionToPowerSet Z I p
     exact growth hj ij ib jd p b (vals.2 i hi b ib) ⟨l,ll⟩
-  obtain_dep ⟨R,r⟩ := ZF.exists_range_of_setFunction Z I hf.1.2.1 hf.1.2.2
-  obtain ⟨θ,un⟩ := KP.exists_union kp R
+  obtainₛ R, r := ⟪ranₛ(f)⟫ via hf.1.2
+  obtainₛ θ, un := ⟪⋃R⟫
   have cθ := Structure.IsUnionOf.isCardinal_of_members Z I un fun d dr => by
     obtain_dep ⟨i,id⟩ := (r d).mp dr
     exact value_card ((hf.1.2.2 i).mpr ⟨d,id⟩) id
@@ -78,7 +78,7 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
   obtain_dep ⟨g,_,step⟩ := at_stage hi id
   obtain_dep ⟨U,D,_,hD,hd⟩ := (sat g d).mp step
   obtain_dep ⟨l,ll⟩ := ZF.exists_singletonInjectionToPowerSet Z I pow
-  obtain_dep ⟨k,kk⟩ := ZF.exists_inclusionInjection Z I (fun x hx => (hD x).mpr (.inl hx))
+  obtainₛ k, kk := ⟪P ↪ D⟫ using I via (fun x hx => (hD x).mpr (.inl hx))
   have ad := (hd.2 a ord).mpr (ZF.exists_compositionInjection Z I ll kk)
   have aθ := cθ.1.transitive d (within i hi d id) a ad
   have lim : M.IsLimitOrdinal θ := ⟨cθ.1,⟨a,aθ⟩,fun x hx => by
@@ -93,15 +93,15 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
     have hi := (hf.1.2.2 i).mpr ⟨b,ib⟩
     obtain_dep ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
     obtain_dep ⟨c,jc⟩ := (hf.1.2.2 j).mp hj
-    obtain ⟨P₀,p⟩ := ZF.exists_powerSet Z b
+    obtainₛ P₀, p := ⟪𝒫(b)⟫
     obtain ⟨ν,hν⟩ := cardinal_rep_l I CM P'
-    obtain_dep ⟨l,ll⟩ := ZF.exists_inclusionInjection Z I ((vals.2 i hi b ib).transitive a' ab)
+    obtainₛ l, ll := ⟪a' ↪ b⟫ using I via ((vals.2 i hi b ib).transitive a' ab)
     obtain_dep ⟨k,kk⟩ := ZF.power_injection_l I Z p' p ll
     obtain_dep ⟨e,ee⟩ := hν.2
     have νθ := cθ.1.transitive c (within j hj c jc) ν
       (growth hj ij ib jc p ν hν.1.1 (ZF.exists_compositionInjection Z I ee.1 kk))
-    obtain_dep ⟨e',ee'⟩ := ZF.exists_inverseBijection Z I ee
-    obtain_dep ⟨t,tt⟩ := ZF.exists_inclusionInjection Z I (cθ.1.transitive ν νθ)
+    obtainₛ e', ee' := ⟪invₛ(e)⟫ via ee
+    obtainₛ t, tt := ⟪ν ↪ θ⟫ using I via (cθ.1.transitive ν νθ)
     exact ⟨ZF.exists_compositionInjection Z I ee'.1 tt,fun eq => cθ.2 ν νθ (hν.2.trans Z I eq)⟩
   · rintro τ ⟨h,hh⟩
     have ol := hh.2.1.1.1.1
@@ -112,8 +112,8 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
       have mono : M.IsCofinalNondecreasingOrdinalSequence I f σ θ :=
         ⟨lim,⟨vals,fun i hi j hj ij b c ib jc => .inr (inc.2 i hi j hj ij b c ib jc)⟩,cofinal.2.2⟩
       obtain_dep ⟨k,kk,ind⟩ := mono.exists_firstIndexAboveFunction Z I
-      obtain_dep ⟨l,ll,comp⟩ := ZF.exists_compositionFunction Z I hh.isSetFunctionFromTo kk
-      obtain_dep ⟨S,s⟩ := ZF.exists_range_of_setFunction Z I ll.1 ll.2.1
+      obtainₛ l, ll, comp := ⟪k ∘ h⟫ via hh.isSetFunctionFromTo, kk
+      obtainₛ S, s := ⟪ranₛ(l)⟫
       obtain_dep ⟨b,hb,bounds⟩ := (Structure.IsCofinality.range_bounded_of_domain_mem Z I reg short ll s).exists_bound
       obtain_dep ⟨c,bc⟩ := (hf.1.2.2 b).mp hb
       obtain_dep ⟨T,t,unt⟩ := hh.isLimit.2.2

@@ -21,7 +21,7 @@ noncomputable def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (
   code := Project.FromFirstOrder.translate (b := []) (f := setSort :: setSort :: parameters)
     (d := parameters.length + 2) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
 
-theorem schema_correct (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ}
+theoremₛ schema_correct (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ}
     (body : Formula ℒ [] (setSort :: setSort :: parameters)) (args : Values ℳ.Carrier parameters)
     (input output default : Carrier ℳ) :
     (schema body).denote (parameterEnv args default) input output ↔ body.satisfies (templateEnv (.cons output (.cons input args))) := by
@@ -30,8 +30,8 @@ theorem schema_correct (hℳ : Theory.Models ℳ theory) {parameters : SortConte
   exact Project.FromFirstOrder.correct (project_models hℳ).1 body _ _ _ _
     (fun entry => nomatch entry) (parameter_lookup (.cons output (.cons input args)) default)
 
-theorem mapping_exists (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ}
-    (body : Formula ℒ [] (setSort :: setSort :: parameters)) (args : Values ℳ.Carrier parameters) (source target : Carrier ℳ)
+theoremₛ mapping_exists (hℳ) ..
+    (body args) (source target : Carrier ℳ)
     (hTotal : ∀ input, membership ℳ input source → ∃ output, body.satisfies (templateEnv (.cons output (.cons input args))))
     (hUnique : ∀ input, membership ℳ input source → ∀ first second,
       body.satisfies (templateEnv (.cons first (.cons input args))) → body.satisfies (templateEnv (.cons second (.cons input args))) → first = second)

@@ -17,8 +17,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一恢复记录实际生成下一保存轮所需的长度、短图、标签图及恢复图方程。 -/
-theorem Ic_common_d.raw_restart_link_l
-    {c N R d P S w η C wp ηp Cp L l U V Γ g k j : M.Domain}
+theoremₛ Ic_common_d.raw_restart_link_l
+    {c N R d P S w η C wp ηp Cp L l U V Γ g k j}
     (common : Ic_common_d I N R P S L l U V Γ g)
     (mn : Smdl_d I c N R) (mp : Smdl_d I d P S)
     (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)

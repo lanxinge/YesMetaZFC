@@ -17,7 +17,7 @@ noncomputable def Band (hℳ : Theory.Models ℳ theory) (shell output : Carrier
   Le (mul hℳ shell shell) output ∧
     membership ℳ output (mul hℳ (succ hℳ shell) (succ hℳ shell))
 
-theorem first_band (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
+theoremₛ first_band (hℳ : Theory.Models ℳ theory) {a b}
     (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
     (hLess : membership ℳ a b) : Band hℳ b (PureGodelPairing.firstBranch hℳ a b) := by
   change Band hℳ b (add hℳ (power hℳ b (PureGodelPairing.two hℳ)) a)
@@ -30,8 +30,8 @@ theorem first_band (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
   exact Or.inr (lt_le hℳ (arithmetic_closed hℳ .addition hsb hb)
     (add_lt hℳ hs ha hb hLess) (add_left hℳ hsb hb))
 
-theorem second_band (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
-    (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
+theoremₛ second_band (hℳ) ..
+    (ha hb)
     (hLess : Le b a) : Band hℳ a (PureGodelPairing.secondBranch hℳ a b) := by
   change Band hℳ a (add hℳ (add hℳ (power hℳ a (PureGodelPairing.two hℳ)) a) b)
   rw [square_value hℳ ha]
@@ -42,8 +42,8 @@ theorem second_band (hℳ : Theory.Models ℳ theory) {a b : Carrier ℳ}
   rw [square_succ hℳ ha]
   exact (le_iff_succ hℳ _ _).mp (add_le hℳ hsa hb ha hLess)
 
-theorem band_unique (hℳ : Theory.Models ℳ theory) {a b output : Carrier ℳ}
-    (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
+theoremₛ band_unique (hℳ) {a b output}
+    (ha hb)
     (hOutput : membership ℳ output (omega hℳ))
     (hFirst : Band hℳ a output) (hSecond : Band hℳ b output) : a = b := by
   have hImpossible {left right : Carrier ℳ}
@@ -57,8 +57,8 @@ theorem band_unique (hℳ : Theory.Models ℳ theory) {a b output : Carrier ℳ}
   · exact h.symm
   · exact False.elim (hImpossible hb ha h hSecond hFirst)
 
-theorem branches_ne (hℳ : Theory.Models ℳ theory) {a b c : Carrier ℳ}
-    (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
+theoremₛ branches_ne (hℳ) {a b c}
+    (ha hb)
     (hc : membership ℳ c (omega hℳ)) (hLess : membership ℳ a b) :
     PureGodelPairing.firstBranch hℳ a b ≠ PureGodelPairing.secondBranch hℳ b c := by
   intro h
@@ -71,9 +71,8 @@ theorem branches_ne (hℳ : Theory.Models ℳ theory) {a b c : Carrier ℳ}
   exact lt_irrefl hℳ hOut hStrict
 
 /-- 同一输出的两个自然数配对图见证具有相同坐标。 -/
-theorem coordinates_unique (hℳ : Theory.Models ℳ theory) {a b c d output : Carrier ℳ}
-    (ha : membership ℳ a (omega hℳ)) (hb : membership ℳ b (omega hℳ))
-    (hc : membership ℳ c (omega hℳ)) (hd : membership ℳ d (omega hℳ))
+theoremₛ coordinates_unique (hℳ) {a b c d output : Carrier ℳ}
+    (ha hb hc) (hd : membership ℳ d (omega hℳ))
     (hFirst : PureGodelPairing.graph.satisfies (templateEnv (.cons output (.cons a (.cons b .nil)))))
     (hSecond : PureGodelPairing.graph.satisfies (templateEnv (.cons output (.cons c (.cons d .nil))))) :
     a = c ∧ b = d := by

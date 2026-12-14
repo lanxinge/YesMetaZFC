@@ -20,7 +20,7 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
-private theorem formula_abstract_free_top_scope
+private theoremₛ formula_abstract_free_top_scope
     (depth source target : SetOpenTerm [])
     (hSourceAt : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       formula_code_atₘ(depth, source))
@@ -33,7 +33,7 @@ private theorem formula_abstract_free_top_scope
         depth (numₘ(0)) (numₘ(0)) source target := by
   derive_prop
 
-private theorem quote_hilbert_abstract_free_top_last_of_shape
+private theoremₛ quote_hilbert_abstract_free_top_last_of_shape
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (formula : Formula σ bound (introduced :: free))
@@ -71,7 +71,7 @@ private theorem quote_hilbert_abstract_free_top_last_of_shape
   · exact hShape
 
 
-private theorem quote_hilbert_neg_abstract_free_top_last
+private theoremₛ quote_hilbert_neg_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (body : Formula σ bound (introduced :: free))
@@ -104,7 +104,7 @@ private theorem quote_hilbert_neg_abstract_free_top_last
         (body.abstractFreeTopLast bound introduced) : SetOpenTerm [])
       hBody
 
-private theorem quote_hilbert_imp_abstract_free_top_last
+private theoremₛ quote_hilbert_imp_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (left right : Formula σ bound (introduced :: free))
@@ -148,7 +148,7 @@ private theorem quote_hilbert_imp_abstract_free_top_last
         (right.abstractFreeTopLast bound introduced) : SetOpenTerm [])
       hLeft hRight
 
-private theorem quote_hilbert_all_abstract_free_top_last
+private theoremₛ quote_hilbert_all_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {introduced quantified : σ.SortSymbol}
     (body : Formula σ (quantified :: bound) (introduced :: free))
@@ -184,7 +184,7 @@ private theorem quote_hilbert_all_abstract_free_top_last
         (body.abstractFreeTopLast (quantified :: bound) introduced) :
         SetOpenTerm []) hBody
 
-private theorem quote_hilbert_relation_abstract_free_top_last
+private theoremₛ quote_hilbert_relation_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (relation : σ.RelSymbol)
@@ -303,7 +303,7 @@ private theorem quote_hilbert_relation_abstract_free_top_last
           (QuotationNumbering.relation_number relation))
         (quote_arguments_abstract_free_top_last arguments)
 
-private theorem quote_hilbert_equality_abstract_free_top_last
+private theoremₛ quote_hilbert_equality_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {introduced sort : σ.SortSymbol}
     (left right : Term σ bound (introduced :: free) sort) :
@@ -335,10 +335,10 @@ private theorem quote_hilbert_equality_abstract_free_top_last
       (quote_term_abstract_free_top_last right)
 
 /-- Hilbert 公式 quotation 与尾槽自由变量抽象交换。 -/
-theorem quote_hilbert_abstract_free_top_last
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {introduced : σ.SortSymbol}
-    (formula : Formula σ bound (introduced :: free)) :
+theoremₛ quote_hilbert_abstract_free_top_last
+    .. [QuotationNumbering σ]
+    {bound free} {introduced}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,
@@ -389,7 +389,7 @@ theorem quote_hilbert_abstract_free_top_last
   simpa only [Formula.abstractFreeTopLast, ← Formula.hilbertize_substitute, quote_hilbert_hilbertize] using h
 
 /-- 公共公式 quotation 实现规范的顶部自由变量抽象。 -/
-theorem quote_formula_abstract_free_top
+theoremₛ quote_formula_abstract_free_top
     {σ : Signature} [QuotationNumbering σ]
     {free : SortContext σ} {sort : σ.SortSymbol}
     (formula : Formula σ [] (sort :: free)) :

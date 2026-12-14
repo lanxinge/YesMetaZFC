@@ -9,7 +9,7 @@ import YesMetaZFC.Model.SecondOrder
 import YesMetaZFC.Logic.Fragment
 import YesMetaZFC.Logic.Shallow
 import YesMetaZFC.Logic.FirstOrder
-import YesMetaZFC.Logic.Notation
+import YesMetaZFC.Tactic.DSL.FirstOrder
 /-!
 # YesMetaZFC 新语义核
 这一层是后 MF1 阶段的对象逻辑入口：
@@ -24,7 +24,7 @@ import YesMetaZFC.Logic.Notation
 * `Logic.SecondOrder`：Henkin / Full 二阶语义，Henkin 作为默认自动化档位；
 * `Logic.Fragment`：有限一阶、`L_{κ,κ}` 和二阶语义档位的长期接口。
 * `Logic.Shallow`：浅嵌入到深嵌入的机械 proof-carrying 桥接层。
-* `Logic.Notation`：原始 LN 记号与具名数学 DSL 的双层入口。
+* `Tactic.DSL.FirstOrder` 提供原始变量记号和具名数学公式两种写法。
 -/
 namespace YesMetaZFC
 namespace Logic

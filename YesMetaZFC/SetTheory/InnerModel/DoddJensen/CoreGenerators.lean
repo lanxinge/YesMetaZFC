@@ -25,16 +25,16 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K₀" => ZF.models_kpi_l Z
 include Z
 
-theorem dj_mouse_construct_self_l (s : M.Domain) : Dj_mouse_construct_d s s := by
+theoremₛ dj_mouse_construct_self_l (s : M.Domain) : Dj_mouse_construct_d s s := by
   obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l k) Z s
   exact ⟨T, hT, Relative.la_transitive_l T K₀ hT.1 (Relative.la_seed_l T K₀) hT.2.1⟩
 
-theorem Dj_mouse_construct_d.transitive_l {s x y : M.Domain} (hx : Dj_mouse_construct_d s x)
+theoremₛ Dj_mouse_construct_d.transitive_l {s x y} (hx : Dj_mouse_construct_d s x)
     (hy : M.mem y x) : Dj_mouse_construct_d s y := by
   obtain_dep ⟨T, hT, hx⟩ := hx
   exact ⟨T, hT, Relative.la_transitive_l T K₀ hT.1 hx hy⟩
 
-theorem Dj_mouse_construct_d.coordinates_l {s D X U : M.Domain} (code : Rd_triple_d s D X U) :
+theoremₛ Dj_mouse_construct_d.coordinates_l {s D X U : M.Domain} (code : Rd_triple_d s D X U) :
     Dj_mouse_construct_d s D ∧ Dj_mouse_construct_d s X ∧ Dj_mouse_construct_d s U := by
   obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l k) Z s
   obtain ⟨hD, hX, hU⟩ := rd_triple_mem_l code hT.1 hT.2.1
@@ -42,23 +42,23 @@ theorem Dj_mouse_construct_d.coordinates_l {s D X U : M.Domain} (code : Rd_tripl
     ⟨T, hT, Relative.la_transitive_l T K₀ hT.1 (Relative.la_seed_l T K₀) h⟩
   exact ⟨mem hD, mem hX, mem hU⟩
 
-theorem Dj_mouse_construct_d.mono_l {s t x : M.Domain} (hs : Dj_mouse_construct_d t s)
-    (hx : Dj_mouse_construct_d s x) : Dj_mouse_construct_d t x := by
+theoremₛ Dj_mouse_construct_d.mono_l {s t x} (hs : Dj_mouse_construct_d t s)
+    (hx) : Dj_mouse_construct_d t x := by
   obtain_dep ⟨S, hS, h₀⟩ := hs
   obtain_dep ⟨T, hT, h₁⟩ := hx
   exact ⟨S, hS, Relative.la_seed_mono_l Z hS.1 (Relative.la_tc_l Z hS.1 h₀ hT) h₁⟩
 
-theorem dj_mouse_construct_of_l_l {s x : M.Domain} (hx : L_d x) : Dj_mouse_construct_d s x := by
+theoremₛ dj_mouse_construct_of_l_l {s x : M.Domain} (hx : L_d x) : Dj_mouse_construct_d s x := by
   obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l k) Z s
   exact ⟨T, hT, Relative.la_of_l_l Z hT.1 hx⟩
 
-theorem Dj_constructible_d.transitive_l {ω x y : M.Domain} (hx : Dj_constructible_d k ω x)
-    (hy : M.mem y x) : Dj_constructible_d k ω y := by
+theoremₛ Dj_constructible_d.transitive_l {ω x y} (hx : Dj_constructible_d k ω x)
+    (hy) : Dj_constructible_d k ω y := by
   rcases hx with h | ⟨s, hs, h⟩
   · exact .inl (l_transitive_l K₀ h hy)
   · exact .inr ⟨s, hs, Dj_mouse_construct_d.transitive_l Z h hy⟩
 
-theorem dj_constructible_ordinal_l {ω a : M.Domain} (oa : M.IsOrdinal a) : Dj_constructible_d k ω a :=
+theoremₛ dj_constructible_ordinal_l {ω a} (oa : M.IsOrdinal a) : Dj_constructible_d k ω a :=
   .inl (l_ordinal_l K₀ oa)
 
 end YesMetaZFC.SetTheory.InnerModel

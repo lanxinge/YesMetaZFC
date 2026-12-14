@@ -13,7 +13,7 @@ noncomputable def transformPlan : Plan where
   slot := fun tag => if h : tag = 0 then ⟨0, by simp [h]⟩ else ⟨3, by simp [h]⟩
   phase := fun tag => if tag = 0 then 0 else 1
 
-theorem transform_valid : Valid transformPlan ObjectSyntaxTransform.rules :=
+theoremₛ transform_valid : Valid transformPlan ObjectSyntaxTransform.rules :=
   check_sound _ _ (by decide +kernel)
 
 noncomputable def iterationPlan : Plan where
@@ -22,7 +22,7 @@ noncomputable def iterationPlan : Plan where
   slot := fun _ => 1
   phase := fun _ => 0
 
-theorem iteration_valid : Valid iterationPlan ObjectUnaryIteration.rules :=
+theoremₛ iteration_valid : Valid iterationPlan ObjectUnaryIteration.rules :=
   check_sound _ _ (by decide +kernel)
 
 noncomputable def projectPlan : Plan where
@@ -31,7 +31,7 @@ noncomputable def projectPlan : Plan where
   slot := fun _ => 0
   phase := fun _ => 0
 
-theorem project_valid : Valid projectPlan ObjectProjectQuotation.rules :=
+theoremₛ project_valid : Valid projectPlan ObjectProjectQuotation.rules :=
   check_sound _ _ (by decide +kernel)
 
 end YesMetaZFC.Automation.ObjectHornRanking

@@ -13,7 +13,7 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 固定任意旧根，将所有较晚条件的实际普通档案坐标收集进同一准备行。
     收集的指标域是原全长下降链实际严格尾段的值域。 -/
-theorem Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : M.Domain}
+theoremₛ Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     {z' C i p : W[Q.src,Q.R].Domain} (ez : z'.val = z)
@@ -144,7 +144,7 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 固定任意原运行中的旧根，将较晚条件的普通档案取并。四张图均为同一准备行内的实际集合，
     并在每个已出现的旧阶段保留同一个模型、入腿和滤子。 -/
-theorem Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
+theoremₛ Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     {z' C i p : W[Q.src,Q.R].Domain} (ez : z'.val = z)

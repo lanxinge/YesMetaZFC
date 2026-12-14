@@ -24,7 +24,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 两份定义关系使用同一程序和同一参数图，逐对读取原成员图上的二元真值。 -/
-theorem co_mb_def_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_mb_def_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
     (src : Smem_d I c U Q) (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
     (w X R J L B : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
@@ -44,7 +44,7 @@ theorem co_mb_def_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
     have iw' : M.mem i.val ω := we ▸ (mem i w).mp iw
     have jw' : M.mem j.val ω := we ▸ (mem j w).mp jw
     have rn' := (mem r n).mp rn
-    obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X.val
+    obtainₛ E, space := ⟪ω ⟶ X.val⟫ using I
     have fE := (space f.val).mpr (fn0_function_l K f')
     refine_pack ⟨E,F.val,n.val,r.val,i.val,j.val,f.val,space,(pr'.read_l Z hw).1,rn',iw',jw',fE,fun x hx y hy => ?_⟩
     let x₁ : N.Domain := ⟨x,tr _ X.property _ hx⟩
@@ -78,12 +78,9 @@ theorem co_mb_def_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
 
 /-- 关系图限制到实际载体平方后，全部图本身均在遗传层。
     对有限检验使用原极大链谓词，所得分支仍在被检验的模型内。 -/
-theorem co_branch_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
-    (src : Smem_d I c U Q) (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
+theoremₛ co_branch_hc_iff_l .. (hw reg wχ layer src K₀)
     (w X R k J L E : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
-    (we : w.val = ω) (words : Fseq_space_d I ω X.val J.val)
-    (pair : M.IsCartesianProduct I P ω ω) (letters : M.IsCartesianProduct I L.val ω P)
+    (we words pair letters)
     (prod : M.IsCartesianProduct I E.val X.val X.val) (kX : M.MemberSubset k.val X.val) :
     Co_branch_hc_d K₀ w X R k J L E ↔ Mb_branch_code_d Z ω X.val R.val k.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1

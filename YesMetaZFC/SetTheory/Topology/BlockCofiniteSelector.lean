@@ -27,7 +27,7 @@ private set_predicate Bl_tail_index_d / bl_tail_index_m (t m) in M :=
   ⟪¬ m ∈ t⟫
 
 /-- Rodrigues–Ynone 引理 4.1。若块列最终碰到每个列举成员，则从整段尾部取共同正交选择器。 -/
-theorem bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsOmega ω)
+theoremₛ bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
     (bc : M.IsCardinal I b) (hb : Ev_b_d I ω N b) (ab : M.mem a b)
     (small : M.CardinalLessOrEqual I E a) (blocks : Bl_seq_d I ω P C)
@@ -53,7 +53,7 @@ theorem bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsO
     by_cases old : ∃ j, M.PairMember I j e f
     · obtain ⟨j, je⟩ := old
       obtain ⟨n, nj, nw⟩ := hw.1.2 j (ff.1.input_mem_of_pairMember je)
-      obtain ⟨O, emp⟩ := KP.exists_empty K
+      obtainₛ O, emp := ⟪∅[M]⟫
       refine ⟨n, nw, fun i U iu ni => ⟨O, ZF.finite_empty_l I h hw emp, fun x xu xe => ?_⟩⟩
       have ji : M.mem j i := ((wo.compare_eq_l h.1 (ff.1.input_mem_of_pairMember je) (df.input_mem_of_pairMember iu)).resolve_left
         (fun eq => ni (eq ▸ nj.predecessor_mem))).resolve_right (fun ij => ni ((nj i).mpr (Or.inl ij)))
@@ -74,7 +74,7 @@ theorem bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsO
     obtain ⟨U, _, iu⟩ := df.2.2 i iw
     obtain ⟨u, uw, gu⟩ := gf.2.2 i iw
     obtain ⟨V, vf, sub⟩ := (rows i A U ia iu).2
-    obtain ⟨F, fv⟩ := KP.exists_unionOfTwo K V u
+    obtainₛ F, fv := ⟪V ∪ u⟫
     have fin := ZF.finite_union_l I h hw vf ⟨u, uw, ZF.exists_inclusionInjection h I (fun _ => id)⟩ fv
     obtain ⟨s, sw, away⟩ := bl_finite_avoid_l I h hw blocks fin
     obtain ⟨t, tw, hits⟩ := hit i A ia
@@ -89,11 +89,7 @@ theorem bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsO
   have ready {i k} (ik : M.PairMember I i k q) := (sat i k).mp (qr i k ik)
   obtain ⟨z, empty, zw⟩ := hw.1.1
   obtain ⟨t, tw, zt⟩ := qf.2.2 z zw
-  let ψ : UnarySchema 1 := {code := closedₛ (bl_tail_index_m (.bound 1) .newest)}
-  let η : Env M 1 := ⟨fun _ => t, fun _ => t⟩
-  obtain ⟨J, jj⟩ := ZF.separation_exists_d h ψ η ω
-  have tail m : M.mem m J ↔ M.mem m ω ∧ ¬ M.mem m t :=
-    (jj m).trans (and_congr_right fun _ => by exact readₛ bl_tail_index_sat_l ..)
+  obtainₛ J, tail := ⟪m ∈ ω | m ∉ t⟫
   let χ : BinarySchema 4 := {code := closedₛ (bl_tail_select_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ξ := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push D |>.push g |>.push q
@@ -101,12 +97,9 @@ theorem bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsO
   obtain ⟨v, vf, vr⟩ := ZFC.uniformize_formula_l I Z χ ξ (X := J) (Y := ω) (fun m mj => by
     obtain ⟨mw, mt⟩ := (tail m).mp mj
     obtain ⟨p, pm, pw⟩ := hw.1.2 m mw
-    let θ : UnarySchema 2 := {code := closedₛ (bl_diag_fit_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-    let ζ := (⟨fun _ => q, fun _ => q⟩ : Env M 1).push m
-    have fit i : θ.denote ζ i ↔ Bl_diag_fit_d I q m i := readₛ bl_diag_fit_sat_l I ..
-    obtain ⟨S, ss⟩ := ZF.separation_exists_d h θ ζ p
+    obtainₛ S, ss := ⟪i ∈ p | Bl_diag_fit_d(q, m, i)⟫ using I
     have elig i : M.mem i S ↔ Bl_diag_fit_d I q m i := by
-      refine (ss i).trans ⟨fun h => (fit i).mp h.2, fun ⟨k, ik, mk⟩ => ⟨?_, (fit i).mpr ⟨k, ik, mk⟩⟩⟩
+      refine (ss i).trans ⟨fun h => h.2, fun ⟨k, ik, mk⟩ => ⟨?_, ⟨k, ik, mk⟩⟩⟩
       have iw := qf.input_mem_of_pairMember ik
       have kw := qf.output_mem_of_pairMember ik
       have nok := (ready ik).1
@@ -131,7 +124,7 @@ theorem bl_cofinite_selector_l (Z : M.Models ZFC) {ω P N b a C E f} (hw : M.IsO
   have sel : Bl_selector_d I ω C J v := ⟨vf, fun m x mx => by
     obtain ⟨_, _, _, _, _, _, _, _, _, point⟩ := (view m x).mp (vr m x mx)
     exact point⟩
-  obtain ⟨R, rr⟩ := ZF.exists_range_of_setFunction h I vf.1 vf.2.1
+  obtainₛ R, rr := ⟪ranₛ(v)⟫
   have ji : ¬ Finite_d I ω J := by
     intro fin
     obtain ⟨n, nw, sub⟩ := (fe_fin_iff_bound_l I h hw (fun m mj => ((tail m).mp mj).1)).mp fin

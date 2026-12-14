@@ -13,7 +13,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem rr_native_slice_l {N R Γ C W t : M.Domain}
+theoremₛ rr_native_slice_l {N R Γ C W t}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
     (U : (smdl_structure_l I (R := R) nx).Domain) (V : (smdl_structure_l I (R := W) ny).Domain)
     (nu : Nonempty {x // (smdl_structure_l I (R := R) nx).mem x U})
@@ -49,19 +49,11 @@ theorem rr_native_slice_l {N R Γ C W t : M.Domain}
     (Formula.closed_env_l φ closed (funext fun i =>
       Subtype.ext (Subtype.ext (ft.1.1.2 _ _ _ (hf (ρ.bound i)).2 (points i)))))
 
-theorem rr_native_relative_l {N R Γ C W t : M.Domain}
-    (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
-    (U : (smdl_structure_l I (R := R) nx).Domain) (V : (smdl_structure_l I (R := W) ny).Domain)
+theoremₛ rr_native_relative_l ..
+    (nx ny U V)
     (ut : (smdl_structure_l I (R := R) nx).TransitiveSet U)
     (vt : (smdl_structure_l I (R := W) ny).TransitiveSet V)
-    (nu : Nonempty {x // (smdl_structure_l I (R := R) nx).mem x U})
-    (nv : Nonempty {y // (smdl_structure_l I (R := W) ny).mem y V})
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ M.PairMember I x U.val R)
-    (ft : M.IsSetInjectionFromTo I t Γ C)
-    (image : ∀ E, M.PairMember I E V.val W ↔ ∃ x, M.mem x Γ ∧ M.PairMember I x E t)
-    (pred : ∀ x E, M.PairMember I x E t → ∀ P,
-      M.PairMember I P E W ↔ ∃ y, M.PairMember I y x R ∧ M.PairMember I y P t)
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (v w : Fin n → M.Domain)
+    (nu nv carrier ft image pred) (φ closed) (v w : Fin n → M.Domain)
     (points : ∀ i, M.PairMember I (v i) (w i) t) :
     Rr_truth_d I N R (lr_rel_m φ .newest (fun i => .bound i.succ)) (Fin.cases U.val v) ↔
       Rr_truth_d I C W (lr_rel_m φ .newest (fun i => .bound i.succ)) (Fin.cases V.val w) := by
@@ -102,12 +94,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rr_native_slice_smem_l
+theoremₛ rr_native_slice_smem_l
     (I : kpair_convention_l.Interpretation M)
-    {N R P S Γ t d : M.Domain}
+    {N R P S Γ t d}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
-    {U : (smdl_structure_l I (R := R) nx).Domain}
-    {V : (smdl_structure_l I (R := S) ny).Domain}
+    {U}
+    {V}
     (nu : Nonempty {x // (smdl_structure_l I (R := R) nx).mem x U})
     (nv : Nonempty {y // (smdl_structure_l I (R := S) ny).mem y V})
     (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ M.PairMember I x U.val R)
@@ -115,7 +107,7 @@ theorem rr_native_slice_smem_l
     (image : ∀ E, M.PairMember I E V.val S ↔ ∃ x, M.mem x Γ ∧ M.PairMember I x E t)
     (pred : ∀ x E, M.PairMember I x E t → ∀ Q,
       M.PairMember I Q E S ↔ ∃ y, M.PairMember I y x R ∧ M.PairMember I y Q t)
-    {n : Nat} (φ : Formula 1 n) (closed : φ.FreeClosed)
+    {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env (rt_model_l U nu) n)
     (σ : Env (rt_model_l V nv) n)
     (points : ∀ i, M.PairMember I (ρ.bound i).val.val (σ.bound i).val.val t)

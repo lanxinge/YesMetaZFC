@@ -17,8 +17,8 @@ local_alias "Ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 /-- 由塔扩张中实际的小滤子及其旧壳恢复地面泛型，再分别构造完整实数集和 sharp。
     两个 sharp 分别等于同一比较高度对实际对称实数名的顶条件判定，并保留各自的全内部长度项秩。
     塔侧决定集限制到小扩张的任务域像，恰为小扩张的决定集像。 -/
-theorem cr_shell_sharp_l {ω η B S L o κ P R Q T b : M.Domain}
-    {ρ m α U K χ V X : M.Domain} (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η)
+theoremₛ cr_shell_sharp_l {ω η B S L o κ P R Q T b}
+    {ρ m α U K χ V X} (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η)
     (height : M.IsSetFunctionFromTo I η ω L) (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
     (lim : M.IsLimitOrdinal ρ) (bound : ∀ i d, Rd_entry_d i d η → M.mem d ρ)
     (below : M.mem ρ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
@@ -30,11 +30,11 @@ theorem cr_shell_sharp_l {ω η B S L o κ P R Q T b : M.Domain}
     (χκ : M.mem χ κ) (rankχ : V_d I χ V) (sub : M.MemberSubset V X)
     (qV : M.mem Q V) (tV : M.mem T V)
     (O : Cond_order_d M P R P) (OQ : Cond_order_d M Q T Q)
-    {G : M.Domain → Prop} (g : Generic_d M P R P G) (gb : G b)
+    {G} (g : Generic_d M P R P G) (gb : G b)
     (i : M.Domain → (Ext M Z P R P G).Domain) (ii : Function.Injective i)
     (ifull : ∀ a x, (Ext M Z P R P G).mem x (i a) ↔ ∃ s, M.mem s a ∧ i s = x)
     (ic : ∀ a t, Check_d M b a t → Qval_d M P R P G t (i a))
-    {Y : (Ext M Z P R P G).Domain} (filter : Gset_d (i Q) (i T) (i Q) (i X) Y) :
+    {Y} (filter : Gset_d (i Q) (i T) (i Q) (i X) Y) :
     let F := Ext M Z P R P G
     let E := Ext M Z Q T Q (fun q => F.mem (i q) Y)
     let ZF₀ := preserves_zf_l O Z g
@@ -80,7 +80,7 @@ theorem cr_shell_sharp_l {ω η B S L o κ P R Q T b : M.Domain}
   have tK := lowK _ tV
   obtain_dep ⟨μ,hμ,qsize⟩ := ZFC.inaccessible_member_small_l CM hw wκ reg strong rankκ qK
   obtain_dep ⟨β,βκ,_,size⟩ := ZFC.inaccessible_member_small_l CM hw wκ reg strong rankκ pK
-  obtain_dep ⟨a,incl⟩ := ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive.memberSubset βκ)
+  obtainₛ a, incl := ⟪β ↪ κ⟫ using I via (reg.isCardinal.1.transitive.memberSubset βκ)
   have psize := ZF.exists_compositionInjection Z I size incl
   obtain_dep ⟨c,hc,k,ki,kf,kc,l,li,lf,base,n,s,hn,hs,top⟩ :=
     cr_shell_top_l CM hw height empty row ⟨reg.isCardinal,wκ⟩ p O OQ psize hμ qsize
@@ -138,7 +138,7 @@ local_alias "Ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 塔目标产生的坏见证用同一小滤子读回。正负根均在完整任务域上经 SH11
     与塔中的实际 sharp 集合比较，因此两种坏见证都不可能。 -/
-theorem cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : M.Domain}
+theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : M.Domain}
     {χ V X c RX α₀ ρ m W d RW α U K b : M.Domain}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η)
     (height : M.IsSetFunctionFromTo I η ω L) (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)

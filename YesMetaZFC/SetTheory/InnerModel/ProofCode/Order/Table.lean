@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Definability
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.OrderType
 
 section _merged_0_Decode
@@ -25,7 +25,7 @@ noncomputable def pn_decode_s : S1_binary 0 where
         (.conj (.disj (.mem _ _) (.atom _ _ _)) (.conj (ps_rank_s.matrix.delta0.bind_l _)
           (.conj (rd_closure_s.matrix.delta0.bind_l _) (.mem _ _)))))))))))) }
 
-theorem pn_decode_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v c : M.Domain) :
+theoremₛ pn_decode_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v c : M.Domain) :
     pn_decode_s.schema.denote ρ v c ↔ ∃ a h, Pn_name_d v a h c := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pn_decode_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_triple0_sat_l hKP.1,
@@ -46,7 +46,7 @@ theorem pn_decode_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v c : M.Domain) :
     exact_pack ⟨T, a, (ht a (by simp)).2, h, (ht h (by simp)).2, n, (ht n (by simp)).2,
       C, (ht C (by simp)).2, W, (ht W (by simp)).2, V, (ht V (by simp)).2, hv, ha, hh, hn, hs, hC, hc⟩
 
-private theorem pn_decode_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (v c : Term n) :
+private theoremₛ pn_decode_formula_l (hKP) {n} (ρ : Env M n) (v c : Term n) :
     Formula.satisfies ρ (binary_pred_m pn_decode_s.schema Fin.elim0 v c) ↔
       ∃ a h, Pn_name_d (v.eval ρ) a h (c.eval ρ) := by
   rw [binary_pred_sat_l, pn_decode_sat_l hKP]
@@ -54,24 +54,24 @@ private theorem pn_decode_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (v c 
 set_predicate Pn_valid_code_d / pn_valid_m (v) in M satisfies pn_valid_read_l :=
   ⟪∃ c, pn_decode_formula_l(v, c)⟫
 
-theorem pn_valid_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (v : Term n) :
+theoremₛ pn_valid_sat_l (hKP) {n} (ρ v) :
     Formula.satisfies ρ (pn_valid_m v) ↔ Pn_valid_d (v.eval ρ) := by
   rw [pn_valid_read_l hKP, Pn_valid_code_d, Pn_valid_d]
   exact ⟨fun ⟨c, a, h, hn⟩ => ⟨a, h, c, hn⟩, fun ⟨a, h, c, hn⟩ => ⟨c, a, h, hn⟩⟩
 
 noncomputable def pn_eval_s : S1_binary 0 := pn_decode_s.comp pc_eval_s
-theorem pn_eval_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v x : M.Domain) :
+theoremₛ pn_eval_sat_l (hKP ρ) (v x : M.Domain) :
     pn_eval_s.schema.denote ρ v x ↔ Pn_eval_d v x := by
   rw [pn_eval_s, S1_binary.comp_sat_l hKP]
   simp only [pn_decode_sat_l hKP, pc_eval_sat_l hKP, Pn_eval_d]
   exact ⟨fun ⟨c, ⟨a, h, hv⟩, hx⟩ => ⟨a, h, c, hv, hx⟩, fun ⟨a, h, c, hv, hx⟩ => ⟨c, ⟨a, h, hv⟩, hx⟩⟩
 
 /-- 给定一个合法名字，其所有合法前驱都有统一的模型内集合界。 -/
-theorem pn_initial_bound_l (hM : M.Models KPi) {w : M.Domain} (hw : Pn_valid_d w) :
+theoremₛ pn_initial_bound_l (hM : M.Models KPi) {w} (hw : Pn_valid_d w) :
     ∃ B, ∀ v, Pn_valid_d v → Pn_lt_d v w → M.mem v B := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, h, c, hw, ha, hh, hc, C, hC, hcC⟩ := hw
-  obtain_dep ⟨S, hs⟩ := KP.exists_successor hKP a
+  obtainₛ S, hs := ⟪succₛ(a)⟫
   obtain ⟨ω, hω⟩ := omega0_exists_l hM
   obtain_dep ⟨B, hB⟩ := rd_triples_exists_l hKP S ω C
   refine ⟨B, fun v ⟨b, n, d, hv, _, hn, _, D, hD, hdD⟩ hlt => ?_⟩
@@ -100,7 +100,7 @@ noncomputable def pn_pair_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
     .conj (kpair0_m (.bound 4) (.bound 2) (.bound 1)) (φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest)
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))))
 
-theorem pn_pair_sat_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) (p : M.Domain) :
+theoremₛ pn_pair_sat_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) (p : M.Domain) :
     (∃ T, (pn_pair_s φ).toBinarySchema.denote ρ p T) ↔
       ∃ v, M.mem v (ρ.bound 0) ∧ ∃ w, M.mem w (ρ.bound 0) ∧ KPair_d M p v w ∧ φ.schema.denote (jh_env_l p) v w := by
   simp only [schema_read, pn_pair_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -112,10 +112,10 @@ theorem pn_pair_sat_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) (p :
     exact_pack ⟨v, hv, w, hw, hp, (φ.sat_l (jh_env_l p) v w).mpr ⟨W, hφ⟩⟩
   · rintro ⟨v, hv, w, hw, hp, hφ⟩
     obtain ⟨W, hφ⟩ := (φ.sat_l (jh_env_l p) v w).mp hφ
-    obtain_dep ⟨T, ht⟩ := KP.exists_pair hKP W W
+    obtainₛ T, ht := ⟪{W, W}⟫
     exact_pack ⟨T, v, hv, w, hw, W, (ht W).mpr (Or.inl rfl), hp, hφ⟩
 
-theorem pn_pair_at_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) {p v w : M.Domain}
+theoremₛ pn_pair_at_l (hKP φ ρ) {p v w}
     (hv : M.mem v (ρ.bound 0)) (hw : M.mem w (ρ.bound 0)) (hp : KPair_d M p v w) :
     (∃ T, (pn_pair_s φ).toBinarySchema.denote ρ p T) ↔ φ.schema.denote (jh_env_l p) v w := by
   rw [pn_pair_sat_l hKP]
@@ -127,11 +127,11 @@ theorem pn_pair_at_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) {p v 
 noncomputable def Pn_table_d (X R : M.Domain) : Prop :=
   ∀ p, M.mem p R ↔ ∃ v, M.mem v X ∧ ∃ w, M.mem w X ∧ KPair_d M p v w ∧ Pn_lt_d v w
 
-theorem pn_table_exists_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ v, M.mem v X → Pn_valid_d v) :
+theoremₛ pn_table_exists_l (hM : M.Models KPi) {X} (hv : ∀ v, M.mem v X → Pn_valid_d v) :
     ∃ R, Pn_table_d X R := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := (jh_env_l X).push X
-  obtain_dep ⟨P, hp⟩ := KP.kprod_exists_l hKP X X
+  obtainₛ P, hp := ⟪X ×ₖ X⟫
   obtain ⟨R, hr⟩ := KP.d1_separation_l hKP (pn_pair_s pn_lt_s) (pn_pair_s pn_not_lt_s) ρ P (by
     intro p hpP
     obtain_dep ⟨v, hvX, w, hwX, hpair⟩ := (hp p).mp hpP
@@ -142,7 +142,7 @@ theorem pn_table_exists_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ v, M.mem 
   simp only [pn_lt_sat_l hKP]
   exact ⟨And.right, fun h => ⟨h.elim (fun v hv => hv.2.elim (fun w hw => (hp p).mpr ⟨v, hv.1, w, hw.1, hw.2.1⟩)), h⟩⟩
 
-theorem Pn_table_d.entry_l (hKP : M.Models KP) {X R v w : M.Domain} (hr : Pn_table_d X R) :
+theoremₛ Pn_table_d.entry_l (hKP) {X R v w} (hr : Pn_table_d X R) :
     Rd_entry_d v w R ↔ M.mem v X ∧ M.mem w X ∧ Pn_lt_d v w := by
   constructor
   · rintro ⟨p, hp, hpR⟩
@@ -153,11 +153,10 @@ theorem Pn_table_d.entry_l (hKP : M.Models KP) {X R v w : M.Domain} (hr : Pn_tab
     obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total v w
     exact ⟨p, hp, (hr p).mpr ⟨v, hv, w, hw, hp, h⟩⟩
 
-theorem pn_table_unique_l (hE : Extensional M) {X R S : M.Domain} (hr : Pn_table_d X R) (hs : Pn_table_d X S) : R = S :=
+theoremₛ pn_table_unique_l (hE : Extensional M) {X R S} (hr) (hs : Pn_table_d X S) : R = S :=
   hE.eq_of_same_members R S (fun p => (hr p).trans (hs p).symm)
 
-theorem Pn_table_d.wellorder_l (hM : M.Models KPi) {X R : M.Domain} (hv : ∀ v, M.mem v X → Pn_valid_d v)
-    (hr : Pn_table_d X R) : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
+theoremₛ Pn_table_d.wellorder_l (hM) .. (hv hr) : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have entry v w : M.PairMember (kp_pair_l hKP) v w R ↔ M.mem v X ∧ M.mem w X ∧ Pn_lt_d v w := hr.entry_l hKP
   refine ⟨⟨?_, ⟨?_, ?_⟩, ?_⟩, ?_⟩
@@ -180,17 +179,17 @@ theorem Pn_table_d.wellorder_l (hM : M.Models KPi) {X R : M.Domain} (hv : ∀ v,
       (fun he => Or.inr ((entry v w).mpr ⟨hy v hvY, hy w hwY, he⟩))⟩
 
 /-- 自动构造指定合法码族上的规范良序表，同时返回已有的集合良序实例。 -/
-theorem pn_order_table_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ v, M.mem v X → Pn_valid_d v) :
+theoremₛ pn_order_table_l (hM) .. (hv) :
     ∃ R, Pn_table_d X R ∧ M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
   obtain_dep ⟨R, hr⟩ := pn_table_exists_l hM hv
   exact ⟨R, hr, hr.wellorder_l hM hv⟩
 
 /-- 在指定的合法码族中，构造某个合法名字的精确前段。 -/
-theorem pn_initial_in_l (hM : M.Models KPi) {X w : M.Domain}
+theoremₛ pn_initial_in_l (hM) {X w}
     (hx : ∀ v, M.mem v X → Pn_valid_d v) (hw : Pn_valid_d w) :
     ∃ I, ∀ v, M.mem v I ↔ M.mem v X ∧ Pn_lt_d v w := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨U, hu⟩ := KP.exists_insert hKP X w
+  obtainₛ U, hu := ⟪X ∪ {w}⟫
   obtain_dep ⟨R, hr⟩ := pn_table_exists_l hM (X := U)
     (fun v hv => ((hu v).mp hv).elim (hx v) (fun he => he.symm ▸ hw))
   let ρ := ((jh_env_l R).push w).push R

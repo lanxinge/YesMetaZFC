@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.FullHeightBound
 import YesMetaZFC.SetTheory.Stationary.FullTowerLos
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原始秩片段代表的实际地面秩编译表
 
@@ -19,7 +19,7 @@ set_predicate_rule st_rank := rk_sat_l
 set_predicate Ft_rank_graph_d / ft_rank_graph_m (A f g) in M using I :=
   ⟪st_relation(g) ∧ ∀ z α, st_pair_mem(z, α, g) ↔ z ∈ A ∧ ∃ x, st_pair_mem(z, x, f) ∧ st_rank(x, α)⟫
 
-theorem Ft_rank_graph_d.unique_l (hE : Extensional M) {A f g h : M.Domain}
+theoremₛ Ft_rank_graph_d.unique_l (hE : Extensional M) {A f g h}
     (hg : Ft_rank_graph_d I A f g) (hh : Ft_rank_graph_d I A f h) : g = h :=
   hg.1.eq_of_pairMember_iff hE hh.1 (fun z α => (hg.2 z α).trans (hh.2 z α).symm)
 
@@ -37,35 +37,29 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原函数的每个值取得唯一真实秩，实际收集为同定义域的 m 值图。 -/
-theorem ft_rank_graph_exists_l {m V A f : M.Domain} (rank : V_d I m V) (fn : Fn0_d A V f) :
+theoremₛ ft_rank_graph_exists_l {m V A f} (rank : V_d I m V) (fn : Fn0_d A V f) :
     ∃ g, Fn0_d A m g ∧ Ft_rank_graph_d I A f g := by
-  let ρ : Env M 1 := ⟨fun _ => f, fun _ => V⟩
-  let φ : BinarySchema 1 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-      (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1))) }
-  have read z α : φ.denote ρ z α ↔ ∃ x, Rd_entry_d z x f ∧ Rk_d I x α := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, rk_sat_l I hZF.1]
-    rfl
-  obtain_dep ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (fun z hz => by
-      obtain_dep ⟨x, _, hzx⟩ := fn.2.1 z hz
-      obtain ⟨α, hα⟩ := ZF.rk_exists_l I hZF x
-      exact ⟨α, (read z α).mpr ⟨x, hzx, hα⟩⟩)
-    (fun z _ α β hα hβ => by
-      obtain_dep ⟨x, hzx, rankx⟩ := (read z α).mp hα
-      obtain_dep ⟨y, hzy, ranky⟩ := (read z β).mp hβ
-      have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 z y x hzy hzx
-      exact rk_unique_l I hZF.1 rankx (eq ▸ ranky))
-    (fun z α _ hα => by
-      obtain_dep ⟨x, hzx, rankx⟩ := (read z α).mp hα
-      balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2])
+  obtainₛ g, hg, graph := ⟪z ∈ A ↦ α ∈ m | ∃ x, Rd_entry_d(z, x, f) ∧ Rk_d(x, α)⟫ using I
+  case total =>
+    intro z hz
+    obtain_dep ⟨x, _, hzx⟩ := fn.2.1 z hz
+    obtain ⟨α, hα⟩ := ZF.rk_exists_l I hZF x
+    exact ⟨α, ⟨x, hzx, hα⟩⟩
+  case unique =>
+    intro z _ α β hα hβ
+    obtain_dep ⟨x, hzx, rankx⟩ := hα
+    obtain_dep ⟨y, hzy, ranky⟩ := hβ
+    have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 z y x hzy hzx
+    exact rk_unique_l I hZF.1 rankx (eq ▸ ranky)
+  case bound =>
+    intro z α _ hα
+    obtain_dep ⟨x, hzx, rankx⟩ := hα
+    balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2]
   exact ⟨g, by balance [fn0_of_function_l] , hg.1.1,
-    fun z α => (graph z α).trans (and_congr_right fun _ => read z α)⟩
+    graph⟩
 
 /-- 精确秩图规格本身恢复同定义域的实际 m 值函数性。 -/
-theorem Ft_rank_graph_d.function_l {m V A f g : M.Domain} (rank : V_d I m V)
-    (fn : Fn0_d A V f) (graph : Ft_rank_graph_d I A f g) : Fn0_d A m g := by
+theoremₛ Ft_rank_graph_d.function_l {m V A f g} (rank fn) (graph : Ft_rank_graph_d I A f g) : Fn0_d A m g := by
   obtain_dep ⟨h, hh, graphh⟩ := ft_rank_graph_exists_l hZF rank fn
   exact graphh.unique_l I hZF.1 graph ▸ hh
 
@@ -79,7 +73,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Ft_rank_next_d / ft_rank_next_m (V P f g) in M using I :=
   ⟪(∃ A, A ∈ P ∧ st_fn0(A, V, f) ∧ Ft_rank_graph_d(A, f, g)) ∨ (¬ Ft_rank_source_d(V, P, f) ∧ st_empty(g))⟫
 
-theorem Ft_rank_next_d.unique_l (hE : Extensional M) {V P f g h : M.Domain}
+theoremₛ Ft_rank_next_d.unique_l (hE : Extensional M) {V P f g h}
     (hg : Ft_rank_next_d I V P f g) (hh : Ft_rank_next_d I V P f h) : g = h := by
   rcases hg with ⟨A, hAP, fnA, graphg⟩ | ⟨badg, emptyg⟩ <;>
     rcases hh with ⟨B, hBP, fnB, graphh⟩ | ⟨badh, emptyh⟩
@@ -91,7 +85,7 @@ theorem Ft_rank_next_d.unique_l (hE : Extensional M) {V P f g h : M.Domain}
   · exact hE.eq_of_same_members g h (fun x => iff_of_false (emptyg x) (emptyh x))
 
 /-- 编译表在已知合法源图上的读值保留原定义域。 -/
-theorem Ft_rank_next_d.graph_l (hE : Extensional M) {V P A f g : M.Domain}
+theoremₛ Ft_rank_next_d.graph_l (hE) {V P A f g}
     (next : Ft_rank_next_d I V P f g) (hA : M.mem A P) (fn : Fn0_d A V f) : Ft_rank_graph_d I A f g := by
   rcases next with ⟨B, _, fnB, graph⟩ | ⟨bad, _⟩
   · exact fnB.domain_eq_l hE fn ▸ graph
@@ -106,7 +100,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
-theorem ft_rank_graph_mem_l {ω m V P A f : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω m)
+theoremₛ ft_rank_graph_mem_l {ω m V P A f} (hω : M.IsOmega ω) (above : M.mem ω m)
     (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
     (rank : V_d I m V) (carrier : Ft_carrier_d I ω V P)
     (hAP : M.mem A P) (fn : Fn0_d A V f) :
@@ -119,32 +113,26 @@ theorem ft_rank_graph_mem_l {ω m V P A f : M.Domain} (hω : M.IsOmega ω) (abov
   exact ⟨g, hgv, hg, graph⟩
 
 /-- 对所有输入同时实际构造唯一编译表，坏输入统一返回真正的空集。 -/
-theorem ft_rank_table_exists_l {ω m V P : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω m)
-    (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    (rank : V_d I m V) (carrier : Ft_carrier_d I ω V P) :
+theoremₛ ft_rank_table_exists_l .. (hω above regular strong rank carrier) :
     ∃ T, Fn0_d V V T ∧ ∀ f g, Rd_entry_d f g T ↔ M.mem f V ∧ Ft_rank_next_d I V P f g := by
   classical
   obtain_dep ⟨o, empty, ho⟩ := hω.1.1
   have hoV := (v_transitive_l I rank) ω (ZF.v_ordinal_mem_l I Z rank above) o ho
-  let ρ : Env M 2 := ⟨Fin.cases P (fun _ => V), fun _ => o⟩
-  let φ : BinarySchema 2 := {
-    code := closedₛ ft_rank_next_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read f g : φ.denote ρ f g ↔ Ft_rank_next_d I V P f g := readₛ ft_rank_next_sat_l I Z.1 ..
-  have total f : ∃ g, φ.denote ρ f g ∧ M.mem g V := by
+  have total f : ∃ g, Ft_rank_next_d I V P f g ∧ M.mem g V := by
     by_cases good : Ft_rank_source_d V P f
     · obtain_dep ⟨A, hA, fn⟩ := good
       obtain_dep ⟨g, hgv, _, graph⟩ := ft_rank_graph_mem_l hZFC hω above regular strong rank carrier hA fn
-      exact ⟨g, (read f g).mpr (.inl ⟨A, hA, fn, graph⟩), hgv⟩
-    · exact ⟨o, (read f o).mpr (.inr ⟨good, empty⟩), hoV⟩
-  have unique f g h (hg : φ.denote ρ f g) (hh : φ.denote ρ f h) : g = h :=
-    ((read f g).mp hg).unique_l I Z.1 ((read f h).mp hh)
-  obtain_dep ⟨T, table, graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ
-    (source := V) (target := V) (fun f _ => (total f).imp fun g hg => hg.1)
-    (fun f _ => unique f) (fun f g _ hg => by
-      obtain_dep ⟨h, hh, hhv⟩ := total f
-      exact unique f h g hh hg ▸ hhv)
+      exact ⟨g, (.inl ⟨A, hA, fn, graph⟩), hgv⟩
+    · exact ⟨o, (.inr ⟨good, empty⟩), hoV⟩
+  have unique f g h (hg : Ft_rank_next_d I V P f g) (hh : Ft_rank_next_d I V P f h) : g = h :=
+    hg.unique_l I Z.1 hh
+  obtainₛ T, table, graph := ⟪f ∈ V ↦ g ∈ V | Ft_rank_next_d(V, P, f, g)⟫ using I
+  case bound =>
+    intro f g _ hg
+    obtain_dep ⟨h, hh, hhv⟩ := total f
+    exact unique f h g hh hg ▸ hhv
   exact ⟨T, by balance [fn0_of_function_l] ,
-    fun f g => (graph f g).trans (and_congr_right fun _ => read f g)⟩
+    graph⟩
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -166,7 +154,7 @@ local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZF
 include hω rank carrier order generic
 
 /-- 地面逐点秩图经真正 Łoś 得到原始商中的内部秩，无秩正确性假设。 -/
-theorem ft_rank_graph_los_l {r s : Ft_rep_m I G} (same : s.condition = r.condition)
+theoremₛ ft_rank_graph_los_l {r s} (same : s.condition = r.condition)
     (graph : Ft_rank_graph_d I r.condition r.graph s.graph) :
     Rk_d NI (ft_class_l Z order generic r) (ft_class_l Z order generic s) := by
   let φ : Formula 1 2 := rk_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
@@ -196,7 +184,7 @@ theorem ft_rank_graph_los_l {r s : Ft_rep_m I G} (same : s.condition = r.conditi
   balance [Iff.mp, rk_sat_l, NZ.1, ((source_core_sat_l φ η).mp moved)]
 
 /-- 合法泛型代表直接读取实际地面表，产出同支撑的真实内部秩代表。 -/
-theorem ft_rank_table_rep_l {T : M.Domain} (table : Fn0_d V V T)
+theoremₛ ft_rank_table_rep_l {T} (table : Fn0_d V V T)
     (read : ∀ f g, Rd_entry_d f g T ↔ M.mem f V ∧ Ft_rank_next_d I V P f g)
     (r : Ft_rep_m I G) (hrV : M.mem r.graph V) (fn : Fn0_d r.condition V r.graph) :
     ∃ s : Ft_rep_m I G, s.condition = r.condition ∧ s.support = r.support ∧

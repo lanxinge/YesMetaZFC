@@ -10,8 +10,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 两次逐项保留合为一次前段保留，逐列读取同一个实际中间码。 -/
-theorem Cl_stage_prefix_d.trans_l
-    {ω Ω z α T Q G H A L β U P R K₀ B J V W S K₁ C F E : M.Domain}
+theoremₛ Cl_stage_prefix_d.trans_l
+    {ω Ω z α T Q G H A L β U P R K₀ B J V W S K₁ C F E}
     (f : Cl_stage_prefix_d α T Q G H A L U P R K₀ B J)
     (g : Cl_stage_prefix_d β U P R K₀ B J V W S K₁ C F)
     (into : M.MemberSubset α β) (qd : M.IsDomainOf I ω Q)
@@ -20,9 +20,9 @@ theorem Cl_stage_prefix_d.trans_l
   f.trans_kp_l K g into qd mid.models.2 mid.arrows.2
 
 /-- 将真实新阶段码追加为前段列的末项，保留全部旧码。 -/
-theorem Cl_stage_frame_chain_d.append_frame_l
-    {ω Ω z α E ξ D β T Q G H As L : M.Domain}
-    (h : Cl_stage_frame_chain_d CM ω Ω z α E ξ D) (into : M.MemberSubset α β)
+theoremₛ Cl_stage_frame_chain_d.append_frame_l
+    {ω Ω z α E ξ D β T Q G H As L}
+    (h : Cl_stage_frame_chain_d CM ω Ω z α E ξ D) (into)
     (new : Cl_stage_run_d CM ω Ω z β T Q G H As L E)
     (extends_old : ∀ i r, Rd_entry_d i r D → ∀ v : Fin 7 → M.Domain, Rt_tuple_d v r →
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L) :
@@ -31,7 +31,7 @@ theorem Cl_stage_frame_chain_d.append_frame_l
       ∀ i s, Rd_entry_d i s D' ↔ Rd_entry_d i s D ∨ i = ξ ∧ s = r := by
   let v : Fin 7 → M.Domain := fun i => [β,T,Q,G,H,As,L].get i
   obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
-  obtain ⟨ζ,hζ⟩ := KP.exists_successor K ξ
+  obtainₛ ζ, hζ := ⟪succₛ(ξ)⟫
   have ord := KP.successor_isOrdinal K h.index hζ
   obtain_dep ⟨D',fn,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I
     ⟨h.index,h.frames.1,h.frames.2⟩ ord hζ
@@ -56,7 +56,7 @@ theorem Cl_stage_frame_chain_d.append_frame_l
     exact_pack ⟨ξ,r,v,(read ξ r).mpr (.inr ⟨rfl,rfl⟩),tag,ht⟩
 
 /-- 在可数极限先并起所有旧前段，再把传递极限和新入腿追加为同一前段列的末项。 -/
-theorem Cl_stage_frame_chain_d.limit_step_l {ω Ω z α E D : M.Domain}
+theoremₛ Cl_stage_frame_chain_d.limit_step_l {ω Ω z α E D}
     (h : Cl_stage_frame_chain_d CM ω Ω z α E α D)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α) (αΩ : M.mem α Ω)

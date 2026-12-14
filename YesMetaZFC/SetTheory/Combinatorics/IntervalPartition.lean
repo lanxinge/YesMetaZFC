@@ -20,7 +20,7 @@ private set_predicate Ev_bound_step_d / ev_bound_step_m (g x y) in M using I :=
   ⟪x ∈ y ∧ ∀ b, Formula.satisfies_orderedPairMem_iff(x, b, g) → b ∈ y⟫
 
 /-- 边界列从零开始，后一边界严格超过前一边界之前的所有函数值。 -/
-theorem ev_boundaries_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω) (hh : M.IsSetFunctionFromTo I h ω ω) :
+theoremₛ ev_boundaries_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω) (hh : M.IsSetFunctionFromTo I h ω ω) :
     ∃ a, Ev_bounds_d I ω h a := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
@@ -66,17 +66,14 @@ theorem ev_boundaries_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω) (hh : M.Is
 private set_predicate Ev_index_lower_d / ev_index_lower_m (a i) in M using I :=
   ⟪∀ x, Formula.satisfies_orderedPairMem_iff(i, x, a) → Ev_ord_le_d(i, x)⟫
 
-theorem ev_boundaries_cofinal_l (h : M.Models ZF) {ω h₀ a} (hw : M.IsOmega ω) (ha : Ev_bounds_d I ω h₀ a) :
+theoremₛ ev_boundaries_cofinal_l (h : M.Models ZF) {ω h₀ a} (hw) (ha : Ev_bounds_d I ω h₀ a) :
     ∀ i x, M.PairMember I i x a → Ev_ord_le_d i x := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  let φ : UnarySchema 1 := {code := closedₛ (ev_index_lower_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  have sat i : φ.denote ρ i ↔ Ev_index_lower_d I a i := readₛ ev_index_lower_sat_l I h.1 ..
   have low : ∀ i, M.mem i ω → Ev_index_lower_d I a i := by
     refine_balance [hw.induction]
-    · obtain ⟨D, hD⟩ := ZF.separation_exists_d h φ ρ ω
-      exact ⟨D, fun i => (hD i).trans (and_congr_right fun _ => sat i)⟩
+    · obtainₛ D, hD := ⟪i ∈ ω | Ev_index_lower_d(a, i)⟫ using I
+      exact ⟨D, hD⟩
     · intro z hz x zx
       exact Or.inr (ha.1.1.2 z z x (ha.2.2.1 z hz) zx)
     · intro i iw ih j ij y jy
@@ -99,14 +96,12 @@ private set_predicate Ev_block_upper_d / ev_block_upper_m (a x j) in M using I :
   ⟪∃ v, Formula.satisfies_orderedPairMem_iff(j, v, a) ∧ x ∈ v⟫
 
 /-- 把每个自然数送到它所在区间的编号，纤维由下一边界有限界住。 -/
-theorem ev_block_index_l (h : M.Models ZF) {ω h₀ a} (hw : M.IsOmega ω) (ha : Ev_bounds_d I ω h₀ a) :
+theoremₛ ev_block_index_l (h) .. (hw ha) :
     ∃ p, M.IsSetFunctionFromTo I p ω ω ∧ Fi_finite_to_one_d I ω p ∧
       ∀ x n, M.PairMember I x n p ↔ M.mem x ω ∧ Ev_block_at_d I a x n := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  let φ : BinarySchema 1 := {code := closedₛ (ev_block_at_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  have sat x n : φ.denote ρ x n ↔ Ev_block_at_d I a x n := readₛ ev_block_at_sat_l I h.1 ..
   have before {n m x u v t} (nm : M.mem n m) (sn : M.SuccessorOf t n)
       (tv : M.PairMember I t v a) (mu : M.PairMember I m u a)
       (ux : Ev_ord_le_d u x) (xv : M.mem x v) : False := by
@@ -121,7 +116,8 @@ theorem ev_block_index_l (h : M.Models ZF) {ω h₀ a} (hw : M.IsOmega ω) (ha :
     have uw := ha.1.output_mem_of_pairMember mu
     have xu : M.mem x u := tu.elim (fun vu => (o.mem uw).transitive v vu x xv) (fun e => e ▸ xv)
     exact ux.elim (fun ux => KP.mem_irrefl_d K u ((o.mem uw).transitive x xu u ux)) (fun e => KP.mem_irrefl_d K u (e.symm ▸ xu))
-  obtain ⟨p, pf, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I φ ρ (source := ω) (target := ω) (by
+  obtainₛ p, pf, pred := ⟪x ∈ ω ↦ n ∈ ω | Ev_block_at_d(a, x, n)⟫ using I
+  case total =>
     intro x xw
     obtain ⟨s, xs, sw⟩ := hw.1.2 x xw
     obtain ⟨b, bw, sb⟩ := ha.1.2.2 s sw
@@ -139,15 +135,14 @@ theorem ev_block_index_l (h : M.Models ZF) {ω h₀ a} (hw : M.IsOmega ω) (ha :
     obtain ⟨u, uw, nu⟩ := ha.1.2.2 n nw
     have ux : Ev_ord_le_d u x := (o.compare_eq_l h.1 uw xw).elim Or.inr (fun e => e.elim Or.inl (fun xu =>
       (least n nj.predecessor_mem ((upper n).mpr ⟨u, nu, xu⟩)).elim))
-    exact ⟨n, (sat x n).mpr ⟨j, u, v, nj, nu, jv, ux, xv⟩⟩)
-    (fun x _ n m h₁ h₂ => by
-      obtain ⟨s, a₀, a₁, ns, na, sa, ax, xa⟩ := (sat x n).mp h₁
-      obtain ⟨t, b₀, b₁, mt, mb, tb, bx, xb⟩ := (sat x m).mp h₂
-      exact (o.compare_eq_l h.1 (ha.1.input_mem_of_pairMember na) (ha.1.input_mem_of_pairMember mb)).elim id
-        (fun e => (e.elim (fun nm => before nm ns sa mb bx xa) (fun mn => before mn mt tb na ax xb)).elim))
-    (fun x n _ hn => ((sat x n).mp hn).elim fun _ ⟨_, _, _, na, _⟩ => ha.1.input_mem_of_pairMember na)
-  have pred x n : M.PairMember I x n p ↔ M.mem x ω ∧ Ev_block_at_d I a x n :=
-    (read x n).trans (and_congr_right fun _ => sat x n)
+    exact ⟨n, ⟨j, u, v, nj, nu, jv, ux, xv⟩⟩
+  case unique =>
+    intro x _ n m h₁ h₂
+    obtain ⟨s, a₀, a₁, ns, na, sa, ax, xa⟩ := h₁
+    obtain ⟨t, b₀, b₁, mt, mb, tb, bx, xb⟩ := h₂
+    exact (o.compare_eq_l h.1 (ha.1.input_mem_of_pairMember na) (ha.1.input_mem_of_pairMember mb)).elim id
+      (fun e => (e.elim (fun nm => before nm ns sa mb bx xa) (fun mn => before mn mt tb na ax xb)).elim)
+  case bound => exact fun x n _ hn => hn.elim fun _ ⟨_, _, _, na, _⟩ => ha.1.input_mem_of_pairMember na
   refine ⟨p, pf, fun n B hB => ?_, pred⟩
   classical
   by_cases ne : ∃ x, M.mem x B

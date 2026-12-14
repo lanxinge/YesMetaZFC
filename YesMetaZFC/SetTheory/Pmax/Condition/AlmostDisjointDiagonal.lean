@@ -12,7 +12,7 @@ set_predicate Co_ad_next0_d / co_ad_next0_m (ω F r) in M :=
   ⟪r ⊆ ω ∧ (∀ n ∈ ω, ∃ m ∈ r, n ∈ m) ∧
     ∀ y ∈ F, ∃ n ∈ ω, ∀ m ∈ r, m ∈ y → m ∈ n⟫
 
-theorem co_ad_next0_delta_l {n} (ω F r : Term n) : (co_ad_next0_m ω F r).IsDelta0 :=
+theoremₛ co_ad_next0_delta_l {n} (ω F r : Term n) : (co_ad_next0_m ω F r).IsDelta0 :=
   .conj (.atom ..) (.conj (.forallMem _ (.existsMem _ (.mem ..)))
     (.forallMem _ (.existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..))))))
 
@@ -22,14 +22,14 @@ noncomputable def co_ad_next_s : Delta0UnarySchema 2 := {
 
 noncomputable def co_ad_env_l (ω F : M.Domain) : Env M 2 := ⟨Fin.cases F (fun _ => ω),fun _ => ω⟩
 
-theorem co_ad_next_sat_l (ω F r : M.Domain) :
+theoremₛ co_ad_next_sat_l (ω F r : M.Domain) :
     co_ad_next_s.toUnarySchema.denote (co_ad_env_l ω F) r ↔ Co_ad_next0_d ω F r := by
   simp only [co_ad_next_s, schema_read]
   exact co_ad_next0_sat_l ..
 
 /-- 取原相对构造类中与共同前缀几乎不交的最小实数。候选的性质是同一个有界公式。 -/
-theorem co_ad_pick_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {ω κ a x S F : M.Domain} (ord : M.IsOrdinal κ) (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ)
+theoremₛ co_ad_pick_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
+    {ω κ a x S F} (ord : M.IsOrdinal κ) (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ)
     (seed : Co_parameter_seed0_d κ a x S) (candidate : ∃ r, La_d S r ∧ Co_ad_next0_d ω F r) :
     ∃ R s r, Co_seed_order0_d κ a x S R ∧ KPair_d M s S R ∧
       Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l ω F) S s r := by
@@ -46,8 +46,8 @@ variable {N : Structure.{u}} (k : M.Models KP) (l : N.Models KP)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include ei ef k l
 
-theorem co_ad_pick_image_l {ω κ a x S F R s r : M.Domain}
-    (seed : Co_parameter_seed0_d κ a x S) (order : Co_seed_order0_d κ a x S R)
+theoremₛ co_ad_pick_image_l {ω κ a x S F R s r}
+    (seed) (order : Co_seed_order0_d κ a x S R)
     (pair : KPair_d M s S R) (least : Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l ω F) S s r) :
     Co_parameter_seed0_d (e κ) (e a) (e x) (e S) ∧ Co_seed_order0_d (e κ) (e a) (e x) (e S) (e R) ∧
       KPair_d N (e s) (e S) (e R) ∧
@@ -60,7 +60,7 @@ theorem co_ad_pick_image_l {ω κ a x S F R s r : M.Domain}
 end Image
 
 /-- 两份实际末行对共同参数和共同前缀值域作一步选择。其原实数在共同背景中相等。 -/
-theorem co_ad_pick_agree_l {L N : Structure.{u}} (K : M.Models KPi) (wf : WellFounded M.mem)
+theoremₛ co_ad_pick_agree_l {L N : Structure.{u}} (K wf)
     (k : L.Models KP) (l : N.Models KP) (e : L.Domain → M.Domain) (f : N.Domain → M.Domain)
     (ei : Function.Injective e) (fi : Function.Injective f)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, L.mem b a ∧ e b = y)
@@ -101,14 +101,14 @@ set_predicate Co_ad_avoid0_d / co_ad_avoid0_m (ω F c n m) in M using (Extension
   ⟪n ∈ m ∧ ∀ y ∈ F, ∀ i ∈ ω, rd_entry0_sat_l(y,i,c) →
     (i ∈ n ∨ Formula.satisfies_extensionalEq_iff_eq(i,n)) → m ∉ y⟫
 
-theorem co_ad_avoid0_delta_l {n} (ω F c a b : Term n) : (co_ad_avoid0_m ω F c a b).IsDelta0 :=
+theoremₛ co_ad_avoid0_delta_l {n} (ω F c a b : Term n) : (co_ad_avoid0_m ω F c a b).IsDelta0 :=
   .conj (.mem ..) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.imp (.disj (.mem ..) (.atom ..)) (.neg (.mem ..))))))
 
 set_predicate Co_ad_diagonal0_d / co_ad_diagonal0_m (ω F c m) in M using (Extensional M) :=
   ⟪∃ n ∈ ω, Co_ad_avoid0_d(ω,F,c,n,m) ∧ ∀ q ∈ m, ¬ Co_ad_avoid0_d(ω,F,c,n,q)⟫
 
-theorem co_ad_diagonal0_delta_l {n} (ω F c m : Term n) : (co_ad_diagonal0_m ω F c m).IsDelta0 :=
+theoremₛ co_ad_diagonal0_delta_l {n} (ω F c m : Term n) : (co_ad_diagonal0_m ω F c m).IsDelta0 :=
   .existsMem _ (.conj (co_ad_avoid0_delta_l ..) (.forallMem _ (.neg (co_ad_avoid0_delta_l ..))))
 
 set_predicate Co_ad_family0_d / co_ad_family0_m (ω F) in M using (Extensional M) :=
@@ -117,7 +117,7 @@ set_predicate Co_ad_family0_d / co_ad_family0_m (ω F) in M using (Extensional M
       ∃ b ∈ ω, ∀ m ∈ y, m ∈ v → m ∈ b⟫
 
 /-- 实际自然数列保证计数图的值域无界。证明在良基背景中逐个去掉有限目标的末点。 -/
-theorem co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c : M.Domain}
+theoremₛ co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c}
     (hw : M.IsOmega ω) (count : M.IsSetInjectionFromTo (kp_pair_l K) c F ω)
     (infinite : M.CardinalLessOrEqual (kp_pair_l K) ω F) :
     ∀ n, M.mem n ω → ∃ v j, M.mem v F ∧ Rd_entry_d v j c ∧ M.mem n j := by
@@ -197,8 +197,8 @@ theorem co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c
   · exact (fail ⟨y,f i,yF,yj,gt⟩).elim
 
 /-- 在计数图中取指标更高的一项。它与禁用前缀相交的各个有界段能沿有限初段合并。 -/
-theorem co_ad_available_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c : M.Domain}
-    (hw : M.IsOmega ω) (fam : Co_ad_family0_d ω F)
+theoremₛ co_ad_available_l (K wf) {ω F c}
+    (hw) (fam : Co_ad_family0_d ω F)
     (fn : M.IsSetInjectionFromTo (kp_pair_l K) c F ω)
     (cofinal : ∀ n, M.mem n ω → ∃ v j, M.mem v F ∧ Rd_entry_d v j c ∧ M.mem n j) :
     ∀ n, M.mem n ω → ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m := by
@@ -258,20 +258,14 @@ theorem co_ad_available_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c : M
   exact KP.mem_irrefl_d K m ((ow.mem mw).transitive b (extend b bk) m mb)
 
 /-- 对每个 n 取最小可用自然数。若 n<i，以 i 为界的最小选择已给出所有早期选择的共同上界。 -/
-theorem co_ad_diagonal_l (K : M.Models KP) {ω F c : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_ad_diagonal_l (K) {ω F c} (hw)
     (schedule : Fn0_d F ω c)
     (available : ∀ n, M.mem n ω → ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m) :
     ∃ r, Co_ad_next0_d ω F r := by
   have ow := hw.isOrdinal K
   have least n (nw : M.mem n ω) : ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m ∧
       ∀ q, M.mem q m → ¬ Co_ad_avoid0_d ω F c n q := by
-    let φ : Delta0UnarySchema 4 := {
-      code := closedₛ co_ad_avoid0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-      delta0 := deltaₛ co_ad_avoid0_delta_l .. }
-    let ρ : Env M 4 := ⟨fun i => [ω,F,c,n].get i,fun _ => ω⟩
-    obtain_dep ⟨A,a⟩ := KP.separation_exists_d K φ ρ ω
-    have spec t : M.mem t A ↔ M.mem t ω ∧ Co_ad_avoid0_d ω F c n t :=
-      (a t).trans (and_congr_right fun _ => readₛ co_ad_avoid0_sat_l K.1 ..)
+    obtainₛ A, spec := ⟪t ∈ ω | Co_ad_avoid0_d(ω, F, c, n, t)⟫ via₀ K
     obtain_dep ⟨m,mw,hm⟩ := available n nw
     obtain_dep ⟨b,ba,min⟩ := ow.wellOrder.least A (fun x hx => ((spec x).mp hx).1) ⟨m,(spec m).mpr ⟨mw,hm⟩⟩
     obtain_dep ⟨bw,hb⟩ := (spec b).mp ba
@@ -280,13 +274,7 @@ theorem co_ad_diagonal_l (K : M.Models KP) {ω F c : M.Domain} (hw : M.IsOmega �
     rcases min q ((spec q).mpr ⟨qw,hq⟩) with eq | bq
     · exact KP.mem_irrefl_d K b ((K.1.eq_of_same_members b q eq).symm ▸ qb)
     · balance [KP.mem_irrefl_d, ow.wellOrder.linear.trans]
-  let φ : Delta0UnarySchema 3 := {
-    code := closedₛ co_ad_diagonal0_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := deltaₛ co_ad_diagonal0_delta_l .. }
-  let ρ : Env M 3 := ⟨fun i => [ω,F,c].get i,fun _ => ω⟩
-  obtain_dep ⟨r,rs⟩ := KP.separation_exists_d K φ ρ ω
-  have read m : M.mem m r ↔ M.mem m ω ∧ Co_ad_diagonal0_d ω F c m :=
-    (rs m).trans (and_congr_right fun _ => readₛ co_ad_diagonal0_sat_l K.1 ..)
+  obtainₛ r, read := ⟪m ∈ ω | Co_ad_diagonal0_d(ω, F, c, m)⟫ via₀ K
   refine ⟨r,fun x hx => ((read x).mp hx).1,?_,?_⟩
   · intro n nw
     obtain_dep ⟨m,mw,avail,min⟩ := least n nw
@@ -311,10 +299,9 @@ theorem co_ad_diagonal_l (K : M.Models KP) {ω F c : M.Domain} (hw : M.IsOmega �
     · exact (hmin b bm nb).elim
 
 /-- 对角选择实际发生在相对构造类内。前缀值域和其计数图作为同一相对类中的对象使用。 -/
-theorem co_ad_diagonal_relative_l (K : M.Models KPi) (wf : WellFounded M.mem) {S ω F c : M.Domain}
-    (tr : M.TransitiveSet S) (hw : M.IsOmega ω) (hF : La_d S F) (hc : La_d S c)
-    (schedule : Fn0_d F ω c)
-    (available : ∀ n, M.mem n ω → ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m) :
+theoremₛ co_ad_diagonal_relative_l (K : M.Models KPi) (wf) {S ω F c}
+    (tr : M.TransitiveSet S) (hw) (hF : La_d S F) (hc : La_d S c)
+    (schedule available) :
     ∃ r, La_d S r ∧ Co_ad_next0_d ω F r := by
   let E := la_model_l S K
   let kp := (KPi.models_iff_l.mp K).1
@@ -349,8 +336,8 @@ theorem co_ad_diagonal_relative_l (K : M.Models KPi) (wf : WellFounded M.mem) {S
 
 /-- 原 Hartogs 参数条款给出前缀长度的构造计数图。把它沿前缀单射推到实际值域，
     在同一相对类中得到所需的计数，同时保留最初 ω 项给出的无限性。 -/
-theorem co_ad_count_prefix_l (K : M.Models KPi) {S ω κ α Z : M.Domain}
-    (tr : M.TransitiveSet S) (hw : M.IsOmega ω) (cut : Co_constructible_omega_d (KPi.models_iff_l.mp K).1 S ω κ)
+theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
+    (tr hw) (cut : Co_constructible_omega_d (KPi.models_iff_l.mp K).1 S ω κ)
     (hα : M.mem α κ) (wα : M.MemberSubset ω α) (hZ : La_d S Z)
     (seq : M.IsSequenceOfLength (kp_pair_l (KPi.models_iff_l.mp K).1) Z α)
     (dis : ∀ i j y, Rd_entry_d i y Z → Rd_entry_d j y Z → i = j) :
@@ -421,10 +408,10 @@ theorem co_ad_count_prefix_l (K : M.Models KPi) {S ω κ α Z : M.Domain}
     dis i j y ((restr.2 i y).mp iy).2 ((restr.2 j y).mp jy).2⟩
 
 /-- 把可数前缀的实际对角候选接到相对良序的最小选择，并在相对类内部重读同一证书。 -/
-theorem co_ad_pick_countable_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {ω κ a x S F c : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal κ)
+theoremₛ co_ad_pick_countable_l (K wf) (sep : Sep_schema_d M)
+    {ω κ a x S F c} (hw) (ord : M.IsOrdinal κ)
     (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ) (seed : Co_parameter_seed0_d κ a x S)
-    (hF : La_d S F) (hc : La_d S c) (fam : Co_ad_family0_d ω F)
+    (hF hc fam)
     (fn : M.IsSetInjectionFromTo (kp_pair_l (KPi.models_iff_l.mp K).1) c F ω)
     (infinite : M.CardinalLessOrEqual (kp_pair_l (KPi.models_iff_l.mp K).1) ω F) :
     let E := la_model_l S K
@@ -456,13 +443,8 @@ theorem co_ad_pick_countable_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep 
   exact_pack ⟨R,s,r,rel,pair,least,s₀,r₀,rfl,er,hr⟩
 
 /-- 给定已经落在相对构造类的原前缀，从参数条款直接完成下一项，无需另给前缀计数图。 -/
-theorem co_ad_pick_prefix_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {ω κ a x S α Z : M.Domain} (hw : M.IsOmega ω)
-    (aκ : M.MemberSubset a κ) (xκ : M.MemberSubset x κ) (seed : Co_parameter_seed0_d κ a x S)
-    (cut : Co_constructible_omega_d (KPi.models_iff_l.mp K).1 S ω κ)
-    (hα : M.mem α κ) (wα : M.MemberSubset ω α) (hZ : La_d S Z)
-    (seq : M.IsSequenceOfLength (kp_pair_l (KPi.models_iff_l.mp K).1) Z α)
-    (dis : ∀ i j y, Rd_entry_d i y Z → Rd_entry_d j y Z → i = j)
+theoremₛ co_ad_pick_prefix_l (K wf sep)
+    {ω κ a x S α Z} (hw aκ xκ seed cut hα wα hZ seq dis)
     (fam : ∀ F, M.IsRangeOf (kp_pair_l (KPi.models_iff_l.mp K).1) F Z → Co_ad_family0_d ω F) :
     ∃ F R s r, M.IsRangeOf (kp_pair_l (KPi.models_iff_l.mp K).1) F Z ∧
       Co_seed_order0_d κ a x S R ∧ KPair_d M s S R ∧ La_d S r ∧

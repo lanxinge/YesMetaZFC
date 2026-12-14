@@ -34,7 +34,7 @@ noncomputable def relationCovered : RelationSymbol → Bool
   | .isRelatedTermCodeAt | .isRelatedTermListCodeAt | .isRelatedFormulaCodeAt => true
   | symbol => PureStructureStage.relationCovered symbol
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   exact PureStructureStage.functional (ℳ := ℳ) hℳ
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ where
@@ -47,7 +47,7 @@ noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interp
     | .isRelatedFormulaCodeAt,.cons symbols (.cons depth (.cons code .nil)) => membership ℳ (tuple hℳ .formula depth (zero hℳ) code) (state hℳ symbols)
     | symbol,args => (PureStructureStage.expansion hℳ).relation symbol args
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) where
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) where
   function := by
     refine update_m SyntaxEncode.function_roundtrip [.relatedNonlogicalSymbolSet]
       (PureRoundTwoStage.realizes (ℳ := ℳ) hℳ).function ?_ ?_
@@ -61,61 +61,62 @@ theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) w
       (PureStructureStage.realizes (ℳ := ℳ) hℳ).relation ?_ ?_
     · rfl
     · refine ⟨?_, ?_, ?_⟩ <;> intro args
-      · cases args with | cons symbols tail =>
-        cases tail with | cons depth tail =>
-        cases tail with | cons code tail =>
-        cases tail
-        balance [graph2_correct]
-      · cases args with | cons symbols tail =>
-        cases tail with | cons depth tail =>
-        cases tail with | cons length tail =>
-        cases tail with | cons code tail =>
-        cases tail
-        balance [graph3_correct]
-      · cases args with | cons symbols tail =>
-        cases tail with | cons depth tail =>
-        cases tail with | cons code tail =>
-        cases tail
-        balance [graph2_correct]
+      · match args with
+        | .cons σ (.cons d (.cons c .nil)) => balance [graph2_correct]
+      · match args with
+        | .cons σ (.cons d (.cons n (.cons c .nil))) => balance [graph3_correct]
+      · match args with
+        | .cons σ (.cons d (.cons c .nil)) => balance [graph2_correct]
 
 /-- 原递归正文中所有递归调用均携带当前符号集，故逐参数不动点可装配为整个关系解释。 -/
-theorem condition_satisfaction (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols depth length code : Carrier ℳ) :
+theoremₛ condition_satisfaction (hℳ) (kind : Kind) (symbols depth length code : Carrier ℳ) :
     (condition kind).satisfies (templateEnv (.cons depth (.cons length (.cons code (.cons symbols .nil)))) : Env (expansion hℳ).model [] [s,s,s,s]) ↔
       Condition hℳ (state hℳ symbols) kind symbols depth length code := by
-  -- 直接检查定义相等，避免 rfl 先尝试异质等式时重复展开整篇正文。
+  -- 正文没有使用新增的符号集常量，可以保留当前关系并换回算子的函数解释。
+  let J := regraph interpretation PureRoundTwoStage.interpretation.function interpretation.relation
+  let N : Expansion J ℳ := ⟨(E hℳ).function, (expansion hℳ).relation⟩
+  have hN : Realizes N := ⟨(PureRoundTwoStage.realizes hℳ).function, (realizes hℳ).relation⟩
+  let args : Values (E hℳ).model.Carrier [s,s,s,s] :=
+    .cons depth (.cons length (.cons code (.cons symbols .nil)))
+  have h := transfer_covered interpretation J.function J.relation
+    (expansion hℳ) (realizes hℳ) N hN PureRoundTwoStage.functionCovered (fun _ => true)
+    (agree_m _ _ SyntaxEncode.function_roundtrip rfl) (fun _ _ => rfl)
+    (condition kind) (by cases kind <;> rfl) args
+  have e := PredicateExpansion.evaluate_correct (M := (E hℳ).model)
+    (expansion hℳ).relation (templateEnv args) (condition kind)
+  rw [← PredicateExpansion.with_templateEnv] at e
+  refine h.trans (e.trans ?_)
   cases kind <;> apply_rfl
 
-theorem term_definition (hℳ : Theory.Models ℳ theory) (symbols depth code : Carrier ℳ) :
+theoremₛ term_definition (hℳ symbols depth code) :
     (FormalSystem.related_term_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons symbols (.cons depth (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
-  change membership ℳ (tuple hℳ .term depth (zero hℳ) code) (state hℳ symbols) ↔ _
-  apply (equation (ℳ := ℳ) hℳ .term symbols depth (zero hℳ) code).trans
-  rw [← condition_satisfaction (ℳ := ℳ) hℳ]
-  change (zero hℳ = (E hℳ).function .emptySet .nil ∧ _) ↔ _
-  rw [zero_eq (ℳ := ℳ) hℳ]
-  exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
+  refine ((equation hℳ .term symbols depth (zero hℳ) code).trans
+    (condition_satisfaction hℳ .term symbols depth (zero hℳ) code).symm).trans ?_
+  exact and_iff_right (zero_eq hℳ).symm
 
-theorem term_list_definition (hℳ : Theory.Models ℳ theory) (symbols depth length code : Carrier ℳ) :
+theoremₛ term_list_definition (hℳ symbols depth length code) :
     (FormalSystem.related_term_list_code_at_definition_instance (.fvar .here) (.fvar (.there .here))
       (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))).satisfies
       (templateEnv (.cons symbols (.cons depth (.cons length (.cons code .nil)))) : Env (expansion hℳ).model [] [s,s,s,s]) := by
-  change membership ℳ (tuple hℳ .termList depth length code) (state hℳ symbols) ↔ _
-  exact (equation (ℳ := ℳ) hℳ .termList symbols depth length code).trans (condition_satisfaction (ℳ := ℳ) hℳ .termList symbols depth length code).symm
+  exact (equation hℳ .termList symbols depth length code).trans
+    (condition_satisfaction hℳ .termList symbols depth length code).symm
 
-theorem formula_definition (hℳ : Theory.Models ℳ theory) (symbols depth code : Carrier ℳ) :
+theoremₛ formula_definition (hℳ symbols depth code) :
     (FormalSystem.related_formula_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons symbols (.cons depth (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
-  change membership ℳ (tuple hℳ .formula depth (zero hℳ) code) (state hℳ symbols) ↔ _
-  apply (equation (ℳ := ℳ) hℳ .formula symbols depth (zero hℳ) code).trans
-  rw [← condition_satisfaction (ℳ := ℳ) hℳ]
-  change (zero hℳ = (E hℳ).function .emptySet .nil ∧ _) ↔ _
-  rw [zero_eq (ℳ := ℳ) hℳ]
-  exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
+  refine ((equation hℳ .formula symbols depth (zero hℳ) code).trans
+    (condition_satisfaction hℳ .formula symbols depth (zero hℳ) code).symm).trans ?_
+  refine (and_iff_right (zero_eq hℳ).symm).trans ?_
+  simp only [related_formula_code_at_condition, related_formula_binary_condition,
+    related_formula_predicate_condition, related_formula_negation_condition,
+    related_formula_implication_condition, related_formula_universal_condition,
+    Formula.satisfies, Formula.satisfies_existsFreeTop] <;> apply_rfl
 
-theorem dependencies_covered (kind : Kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
+theoremₛ dependencies_covered (kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
 
 /-- 旧正文的纯翻译相同就可在新阶段逐参数传输。 -/
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureStructureStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureStructureStage.expansion hℳ).model [] parameters) ↔

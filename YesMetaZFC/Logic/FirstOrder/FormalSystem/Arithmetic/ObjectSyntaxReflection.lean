@@ -32,13 +32,13 @@ noncomputable def Row.map {α : Type u} {β : Type v} (f : α → β) : Row α �
   | .arguments b c count input => .arguments (f b) (f c) (f count) (f input)
   | .formula b c input => .formula (f b) (f c) (f input)
 
-@[simp] theorem Row.map_tag {α : Type u} {β : Type v} (f : α → β) (row : Row α) :
+@[simp] theoremₛ Row.map_tag {α : Type u} {β : Type v} (f : α → β) (row : Row α) :
     (row.map f).tag = row.tag := by cases row <;> rfl
-@[simp] theorem Row.map_fields {α : Type u} {β : Type v} (f : α → β) (row : Row α) :
+@[simp] theoremₛ Row.map_fields .. (f row) :
     (row.map f).fields = row.fields.map f := by cases row <;> rfl
-@[simp] theorem Row.map_input {α : Type u} {β : Type v} (f : α → β) (row : Row α) :
+@[simp] theoremₛ Row.map_input .. (f row) :
     (row.map f).input = f row.input := by cases row <;> rfl
-theorem Row.input_mem {α : Type u} (row : Row α) : row.input ∈ row.fields := by
+theoremₛ Row.input_mem .. (row) : row.input ∈ row.fields := by
   cases row with
   | term => exact .tail _ (.tail _ (.head _))
   | arguments => exact .tail _ (.tail _ (.tail _ (.head _)))
@@ -55,7 +55,7 @@ noncomputable def Ranked (rule : Rule) : Prop :=
     ∀ premise ∈ rule.premises, ∃ child : Row (Expr rule.arity),
       child.expr = premise ∧ Below child.input head.input
 
-theorem ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Ranked rule := by
+theoremₛ ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Ranked rule := by
   simp only [ObjectFormulaSyntax.rules, termRules, argumentRules, formulaRules,
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with (((rfl | rfl) | hRule) | rfl | rfl) |

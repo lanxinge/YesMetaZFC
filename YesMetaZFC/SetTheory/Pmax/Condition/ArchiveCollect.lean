@@ -13,7 +13,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 不论箭头是否到达末行，两边的全部有限赋值和真值表都在同一个 Hχ。 -/
-theorem co_sft_hchi_l {ω χ K L C X R Y S j A B T U : M.Domain}
+theoremₛ co_sft_hchi_l {ω χ K L C X R Y S j A B T U}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
     (cK : M.mem C K) (xK : M.mem X K) (yK : M.mem Y K)
     (check : Sft_arrow_d kp ω L C X R Y S j A B T U) :
@@ -28,33 +28,28 @@ theorem co_sft_hchi_l {ω χ K L C X R Y S j A B T U : M.Domain}
   exact ⟨aK,bK,by balance [ZFC.h_relation_l] ,by balance [ZFC.h_relation_l]⟩
 
 /-- 容许子集族是原对象族的实际迹像，所用大小界来自原族本身。 -/
-private theorem co_traces_hchi_l {ω χ K X D t R A : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
-    (xK : M.mem X K) (dK : M.mem D K) (h : Rt_traces0_d X X D t R A) : M.mem A K := by
-  let ρ : Env M 4 := ⟨fun i => [X,D,t,R].get i,fun _ => X⟩
-  let φ : BinarySchema 4 := {code := closedₛ rt_trace0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have sat B C : φ.denote ρ B C ↔ Rt_trace0_d X D t R B C := readₛ rt_trace0_sat_l Z.1 ..
+private theoremₛ co_traces_hchi_l {ω χ K X D t R A}
+    (hw reg wχ layer xK) (dK : M.mem D K) (h : Rt_traces0_d X X D t R A) : M.mem A K := by
   have unique B C E (c : Rt_trace0_d X D t R B C) (e : Rt_trace0_d X D t R B E) : C = E := by
     exact Z.1.eq_of_same_members C E (fun x => ⟨fun xc => (e.2 x (c.1 x xc)).mpr ((c.2 x (c.1 x xc)).mp xc),
       fun xe => (c.2 x (e.1 x xe)).mpr ((e.2 x (e.1 x xe)).mp xe)⟩)
-  obtain_dep ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := A)
-    (fun B BX => (h.2 B BX).imp fun C h => (sat B C).mpr h.2)
-    (fun B _ C E c e => unique B C E ((sat B C).mp c) ((sat B E).mp e))
-    (fun B C BX p => by
-      obtain_dep ⟨C',C'A,hC'⟩ := h.2 B BX
-      exact unique B C' C hC' ((sat B C).mp p) ▸ C'A)
+  obtainₛ f, fn, read := ⟪B ∈ X ↦ C ∈ A | Rt_trace0_d(X, D, t, R, B, C)⟫ using I
+  case total => exact fun B BX => (h.2 B BX).imp fun C h => h.2
+  case bound =>
+    intro B C BX p
+    obtain_dep ⟨C',C'A,hC'⟩ := h.2 B BX
+    exact unique B C' C hC' p ▸ C'A
   obtain_dep ⟨μ,μχ,count⟩ := ZF.hmem_size_l I Z ((layer X).mp xK)
   have onto C (CA : M.mem C A) : ∃ B, M.mem B X ∧ Rd_entry_d B C f := by
     obtain_dep ⟨B,BX,trace⟩ := h.1 C CA
-    exact ⟨B,BX,(read B C).mpr ⟨BX,(sat B C).mpr trace⟩⟩
+    exact ⟨B,BX,(read B C).mpr ⟨BX,trace⟩⟩
   exact ZFC.h_small_closed_l I CM hw reg wχ layer
     (fun C CA => ZF.h_subsets_l I Z reg.isLimitOrdinal layer dK C ((h.1 C CA).elim fun _ v => v.2.1))
     μχ (ZF.ordinal_image_bound_l I Z (reg.isCardinal.1.mem μχ) count fn onto)
 
 /-- 规范后继记录只用源的坐标迹和实际代表族，二十列的遗传大小由原行控制。 -/
-theorem co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
-    (cK : M.mem C K) (xK : M.mem X K) (bK : M.mem B₀ K) (count : M.CardinalLessOrEqual I X ω)
+theoremₛ co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S}
+    (hw reg wχ layer cK xK) (bK : M.mem B₀ K) (count : M.CardinalLessOrEqual I X ω)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) : M.mem p K := by
   obtain_dep ⟨v,_,tuple,sub,_,_,gen,data,_,chart,rename,_,_⟩ := h
   let kl := reg.isLimitOrdinal
@@ -102,7 +97,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 原箭头的记录所见模型、图和内部真值表都位于受保护片段。 -/
-private theorem co_history_arrow_hchi_l {ω χ K S L C α Q G r p : M.Domain}
+private theoremₛ co_history_arrow_hchi_l {ω χ K S L C α Q G r p}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
     (cK : M.mem C K) (aK : M.mem α K) (qK : M.mem Q K) (gK : M.mem G K)
     (h : Il_history_arrow0_d kp S ω L C α Q G r p) : M.mem p K := by
@@ -120,9 +115,8 @@ private theorem co_history_arrow_hchi_l {ω χ K S L C α Q G r p : M.Domain}
   exact fun k : Fin 0 => Fin.elim0 k
 
 /-- 每张档案按自己的实际定义域收集。共同传递支撑及两份检查表都属于原 Hχ。 -/
-theorem co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
-    (aK : M.mem α K) (tK : M.mem T K) (qK : M.mem Q K) (gK : M.mem G K) (hK : M.mem H K) (cK : M.mem C K)
+theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
+    (hw reg wχ layer aK) (tK : M.mem T K) (qK gK) (hK : M.mem H K) (cK)
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c X R) (κX : M.mem κ X) (JX : M.mem J X)

@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.Model.Forcing.Collapse.KripkeGeneric
 import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 条件坐标的满射坍缩证书
 
@@ -38,7 +38,7 @@ set_predicate Csurj_formula_d / csurj_m (B R z i X Y) in M using I, hZF.1 satisf
     (∀ y ∈ Y, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → ∃ q, below_sat_l(B, R, z, q, p) ∧
     (∃ s x, entry_sat_l(i, s, q) ∧ entry_sat_l(x, y, s)))⟫
 
-theorem csurj_sat_l {n} (ρ : Env M n) (B R z i X Y : Term n) :
+theoremₛ csurj_sat_l {n} (ρ : Env M n) (B R z i X Y : Term n) :
     Formula.satisfies ρ (csurj_m B R z i X Y) ↔
       Csurj_d hZF (B.eval ρ) (R.eval ρ) (z.eval ρ) (i.eval ρ) (X.eval ρ) (Y.eval ρ) := by
   simp only [csurj_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
@@ -49,8 +49,8 @@ theorem csurj_sat_l {n} (ρ : Env M n) (B R z i X Y : Term n) :
   exact ⟨fun ⟨a,b,c,d,e,f⟩ => ⟨a,b,c,d,e,f⟩,
     fun h => ⟨h.blocks,h.rows,h.function,h.order,h.input,h.output⟩⟩
 
-theorem Csurj_d.value_l {B R z i X Y : M.Domain} (h : Csurj_d hZF B R z i X Y)
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop} (generic : Generic_d M B R z G) {b} (hb : G b)
+theoremₛ Csurj_d.value_l {B R z i X Y} (h : Csurj_d hZF B R z i X Y)
+    (O : Cond_order_d M B R z) {G} (generic : Generic_d M B R z G) {b} (hb : G b)
     (j : M.Domain → (extension_l M hZF B R z G).Domain) (inj : Function.Injective j)
     (full : ∀ a y, (extension_l M hZF B R z G).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a)) :
@@ -79,8 +79,7 @@ theorem Csurj_d.value_l {B R z i X Y : M.Domain} (h : Csurj_d hZF B R z i X Y)
   exact ⟨j x,(image_member_l j inj full).mpr ((h.function p (generic.proper p hp).1 s is).2 x a xa).1,
     (graph (j x) (j a)).mpr ⟨p,hp,s,x,a,is,xa,rfl,rfl⟩⟩
 
-theorem Csurj_d.collapse_l {B R z i X Y a : M.Domain} (h : Csurj_d hZF B R z i X Y)
-    (O : Cond_order_d M B R z) (ha : M.mem a B) (nz : a ≠ z) : Collapses_d B R z a X Y := by
+theoremₛ Csurj_d.collapse_l {B R z i X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z) : Collapses_d B R z a X Y := by
   obtain_dep ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
   obtain_dep ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
@@ -125,7 +124,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_prefix_d.bound_l {ω A n C S κ : M.Domain} (stage : Fp_prefix_d hZF ω A n C S)
+theoremₛ Fp_prefix_d.bound_l {ω A n C S κ} (stage : Fp_prefix_d hZF ω A n C S)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hκ : M.IsInfiniteCardinal I ω κ)
     (bound : ∀ i α, M.mem i n → Entry_d M i α A → M.MemberSubset α κ) :
     M.CardinalLessOrEqual I C κ := by
@@ -143,12 +142,12 @@ theorem Fp_prefix_d.bound_l {ω A n C S κ : M.Domain} (stage : Fp_prefix_d hZF 
     obtain_dep ⟨x,hx,jx⟩ := fs.2.2 j hj
     exact ⟨x,by balance [bound] ,jx⟩
   have id := ZF.exists_inclusionInjection hZF I (fun (x : M.Domain) (hx : M.mem x κ) => hx)
-  obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I sub
+  obtainₛ f, hf := ⟪C ↪ W⟫ using I via sub
   obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I hZF hw hκ (ZF.fseq_bound_l I hZF hw hκ id rows) blocks
   balance [ZF.exists_compositionInjection]
 
-theorem Fp_prefix_d.last_certificate_l {ω A n m C S κ : M.Domain} (stage : Fp_prefix_d hZF ω A m C S)
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
+theoremₛ Fp_prefix_d.last_certificate_l {ω A n m C S κ} (stage : Fp_prefix_d hZF ω A m C S)
+    (hw hn) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
     (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A) (inh : ∃ x, M.mem x κ) :
     Csurj_d hZF C S C n ω κ := by
   obtain_dep ⟨B,R,space,_,order⟩ := fseq_collapse_order_l hZF hw κ
@@ -191,9 +190,8 @@ theorem Fp_prefix_d.last_certificate_l {ω A n m C S κ : M.Domain} (stage : Fp_
     obtain_dep ⟨q,qp,nt⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
     exact_pack ⟨q,qp,t,a,nt,ax⟩
 
-theorem Fp_prefix_d.collapses_l {ω A n m C S κ a : M.Domain} (stage : Fp_prefix_d hZF ω A m C S)
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
-    (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A) (inh : ∃ x, M.mem x κ)
+theoremₛ Fp_prefix_d.collapses_l {ω A n m C S κ a} (stage : Fp_prefix_d hZF ω A m C S)
+    (hw hn hm succ fa alphabet inh)
     (ha : M.mem a C) : Collapses_d C S C a ω κ :=
   (stage.last_certificate_l hZF hw hn hm succ fa alphabet inh).collapse_l hZF (stage.order_l hZF) ha
     (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ ha))
@@ -212,7 +210,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_prefix_d.comparison_l {ω A n m C S κ Q T : M.Domain}
+theoremₛ Fp_prefix_d.comparison_l {ω A n m C S κ Q T}
     (stage : Fp_prefix_d hZF ω A m C S)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
     (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A)
@@ -220,7 +218,7 @@ theorem Fp_prefix_d.comparison_l {ω A n m C S κ Q T : M.Domain}
     (bound : ∀ i α, M.mem i m → Entry_d M i α A → M.MemberSubset α κ)
     (space : Fseq_space_d I ω κ Q) (L : Cond_order_d M Q T Q)
     (order : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
-    {H : M.Domain → Prop} (generic : Generic_d M C S C H) :
+    {H} (generic : Generic_d M C S C H) :
     ∃ a Γ, H a ∧ Dmap_at_d Q T Q C S C Γ a ∧
       Generic_d M Q T Q (Pull_generic_d M Γ H) ∧
       Miso_over_d (extension_l M hZF Q T Q (Pull_generic_d M Γ H)) (extension_l M hZF C S C H)
@@ -255,7 +253,7 @@ variable {ω A n m C S κ Q T : N.Domain} {F : M.Domain}
 local_alias "H" => (fun q : N.Domain => N.mem q C ∧ Fp_ready_d J (k m) F (k q))
 include ki kf
 
-theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
+theoremₛ fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
     (hw : N.IsOmega ω) (hn : N.mem n ω) (hm : N.mem m ω) (succ : N.SuccessorOf m n)
     (fa : N.IsSetFunction I A) (alphabet : Entry_d N n κ A) (hκ : N.IsUncountableCardinal I ω κ)
     (bound : ∀ i α, N.mem i m → Entry_d N i α A → N.MemberSubset α κ)
@@ -268,17 +266,10 @@ theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
       Miso_over_d (extension_l N hZF Q T Q (fun p => M.mem (k p) K)) (extension_l N hZF C S C H)
         (Gval_d N Q T Q (fun p => M.mem (k p) K)) (Gval_d N C S C H) := by
   obtain_dep ⟨a,Γ,ha,reg,small,iso⟩ := stage.comparison_l hN hw hn hm succ fa alphabet hκ bound space L order generic
-  let ρ : Env M 3 := ⟨fun i => [k Γ,k m,F].get i,fun _ => F⟩
-  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
-    (entry_m (.bound 1) .newest (.bound 2))
-    (fp_ready_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 4) .newest)) }
-  have sat p : φ.denote ρ p ↔ ∃ q, Entry_d M p q (k Γ) ∧ Fp_ready_d J (k m) F q := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      entry_sat_l M hM.1,fp_ready_sat_l J]
-    rfl
-  obtain_dep ⟨K,members⟩ := ZF.separation_exists_d hM φ ρ (k Q)
+  obtainₛ K, members := ⟪p ∈ (k Q) |
+    ∃ q, entry_sat_l(p, q, ⌜k Γ⌝ₛ) ∧ fp_ready_sat_l(⌜k m⌝ₛ, F, q)⟫ using J
   have read p : M.mem (k p) K ↔ Pull_generic_d N Γ H p := by
-    apply ((members (k p)).trans (and_congr_right fun _ => sat (k p))).trans
+    apply (members (k p)).trans
     constructor
     · rintro ⟨_,q,⟨v,pair,vg⟩,ready⟩
       obtain_dep ⟨w,wg,eq⟩ := (kf Γ v).mp vg

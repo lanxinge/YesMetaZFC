@@ -28,7 +28,7 @@ noncomputable def Cl_real_windows_d (ω B κ δ Δ j X : M.Domain) : Prop :=
 
 /-- 坍塌真实内部项商并固定根实码的种子。原正则长度也是相对层号和完整序数高度。
     同一实际图把短层的连续不可分辨元送到源中具有 ZFC 相对层的点。 -/
-theorem cl_real_collapse_l {ω x B S κ δ : M.Domain} (hw : M.IsOmega ω) (acc : Acc M.mem ω)
+theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.mem ω)
     (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x) (tc : Tc_d B S)
     (meas : Measurable_d I κ) (reg : M.IsRegularCardinal I δ) (above : M.mem ω δ) (δκ : M.MemberSubset δ κ) :
     ∃ Δ C K j X k,
@@ -106,7 +106,7 @@ theorem cl_real_collapse_l {ω x B S κ δ : M.Domain} (hw : M.IsOmega ω) (acc 
     kf,fixed.1,fixed.2,⟨t⟩,nx,zC,zX,@elem,?_⟩
   · intro β a bl wβ βa
     obtain_dep ⟨b,βb,ba⟩ := (js β a).mp βa
-    obtain_dep ⟨L',V',P',D',f',E',init',eb',seeds',flat',shortCut⟩ := short β b bl βb
+    obtain_dep ⟨L',V',P',D',f₁,E',init',eb',seeds',flat',shortCut⟩ := short β b bl βb
     have lH : M.MemberSubset L' H := fun x hx => ((init' x).mp hx).elim fun i hi => en.1.1.output_mem_of_pairMember hi.2
     obtain_dep ⟨A,q,Q,v,R',quo'⟩ := et_quotient_exists_l Z (fn0_of_function_l kp flat'.graph) R
     obtain_dep ⟨Y,f',k',iso',kf',_,range',km',ny,zY,elem'⟩ := bq_singleton_collapse_l Z hw ord src tr sub seed
@@ -116,8 +116,8 @@ theorem cl_real_collapse_l {ω x B S κ δ : M.Domain} (hw : M.IsOmega ω) (acc 
     have sEq' : (⟨S,kf'.1.output_mem_of_pairMember fixed'.1⟩ : (rt_model_l X nx).Domain) = s := Subtype.ext sS.symm
     obtain_dep ⟨η,oη,ycut,ylev⟩ := er_relative_cut_l Z iso'.transitive (ZFC.models_zf_l zY) z
       kf'.1 elem' fixed'.1 (sEq'.symm ▸ all)
-    obtain_dep ⟨P,ps⟩ := KP.intersection_exists_d kp O b
-    obtain_dep ⟨h,hs⟩ := ZF.exists_restriction Z I g P
+    obtainₛ P, ps := ⟪z ∈ O | z ∈ b⟫
+    obtainₛ h, hs := ⟪g ↾ P⟫ using I
     have hh := hs.isSetFunctionFromTo gb.1.1 (fun y hy => ((ps y).mp hy).1)
     have ha : M.IsSetFunctionFromTo I h P a := ⟨hh.1,hh.2.1,fun y hy => (hh.2.2 y hy).imp fun ξ hξ =>
       ⟨(gm y b ξ a ((hs.2 y ξ).mp hξ.2).2 ba).mp ((ps y).mp hy).2,hξ.2⟩⟩
@@ -133,21 +133,21 @@ theorem cl_real_collapse_l {ω x B S κ δ : M.Domain} (hw : M.IsOmega ω) (acc 
       ycut oR hb (fun x y ξ ζ hx hy => gm x y ξ ζ ((hs.2 x ξ).mp hx).2 ((hs.2 y ζ).mp hy).2)
     have sized' ν (inf : M.IsInfiniteCardinal I ω ν) (bν : M.CardinalLessOrEqual I β ν) :
         M.CardinalLessOrEqual I Y ν := by
-      obtain_dep ⟨p,ip,_⟩ := ZF.exists_inverseBijectionWithPairs Z I eb'
+      obtainₛ p, ip, _ := ⟪invₛ(E')⟫ via eb'
       obtain_dep ⟨r,ir⟩ := bν
       obtain ⟨s,is₀⟩ := small
       obtain_dep ⟨w,iw⟩ := inf.2
       have sv := ZF.infinite_union_two_l I Z hw inf (ZF.exists_compositionInjection Z I is₀ iw)
         (ZF.exists_compositionInjection Z I ip.1 ir) seeds'
-      obtain_dep ⟨W,wr⟩ := ZF.exists_range_of_setFunction Z I flat'.graph.1 flat'.graph.2.1
+      obtainₛ W, wr := ⟪ranₛ(f₁)⟫ via flat'.graph
       obtain_dep ⟨m,im⟩ := flat'.range_bound_l Z hw inf sv wr
       have fk : M.IsSetInjectionFromTo I k' Y W := ⟨⟨kf'.1.1,kf'.1.2.1,fun u hu =>
         (kf'.1.2.2 u hu).imp fun y hy => ⟨(wr y).mpr ((range' y).mp ⟨u,hy.2⟩),hy.2⟩⟩,kf'.2⟩
       balance [ZF.exists_compositionInjection Z]
     have βδ := jb.1.1.input_mem_of_pairMember βa
-    obtain_dep ⟨t,ts⟩ := ZF.exists_restriction Z I j β
+    obtainₛ t, ts := ⟪j ↾ β⟫ using I
     have tf := ts.isSetFunctionFromTo jb.1.1 (reg.isCardinal.1.transitive β βδ)
-    obtain ⟨L₀,lr⟩ := ZF.exists_range_of_setFunction Z I tf.1 tf.2.1
+    obtainₛ L₀, lr := ⟪ranₛ(t)⟫
     have tb : M.IsSetBijectionFromTo I t β L₀ := ⟨⟨⟨tf.1,tf.2.1,fun i hi => (tf.2.2 i hi).imp fun y hy =>
       ⟨(lr y).mpr ⟨i,hy.2⟩,hy.2⟩⟩,fun i j y hi hj => jb.1.2 i j y ((ts.2 i y).mp hi).2 ((ts.2 j y).mp hj).2⟩,
       fun y hy => ((lr y).mp hy).imp fun i iy => ⟨tf.input_mem_of_pairMember iy,iy⟩⟩

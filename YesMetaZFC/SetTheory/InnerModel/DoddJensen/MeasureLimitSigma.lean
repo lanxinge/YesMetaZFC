@@ -14,34 +14,31 @@ variable {Q G P Y V d W : M.Domain} {dst : Spred_d I d Y V W}
 
 namespace Dj_lim_read_d
 
-private theorem neg_l {n} {p : Formula 1 n} (a : Dj_lim_read_d (Q := Q) (P := P) dst p) :
+private theoremₛ neg_l {n} {p : Formula 1 n} (a : Dj_lim_read_d (Q := Q) (P := P) dst p) :
     Dj_lim_read_d (Q := Q) (P := P) dst (.neg p) := by
   intro s ρ η rep
   simpa only [Formula.satisfies_neg_iff] using not_congr (a s ρ η rep)
 
-private theorem conj_l {n} {p q : Formula 1 n} (a : Dj_lim_read_d (Q := Q) (P := P) dst p)
+private theoremₛ conj_l .. {p q} (a)
     (b : Dj_lim_read_d (Q := Q) (P := P) dst q) : Dj_lim_read_d (Q := Q) (P := P) dst (.conj p q) := by
   intro s ρ η rep
   simpa only [Formula.satisfies_conj_iff] using and_congr (a s ρ η rep) (b s ρ η rep)
 
-private theorem disj_l {n} {p q : Formula 1 n} (a : Dj_lim_read_d (Q := Q) (P := P) dst p)
-    (b : Dj_lim_read_d (Q := Q) (P := P) dst q) : Dj_lim_read_d (Q := Q) (P := P) dst (.disj p q) := by
+private theoremₛ disj_l .. (a b) : Dj_lim_read_d (Q := Q) (P := P) dst (.disj p q) := by
   intro s ρ η rep
   simpa only [Formula.satisfies_disj_iff] using or_congr (a s ρ η rep) (b s ρ η rep)
 
-private theorem imp_l {n} {p q : Formula 1 n} (a : Dj_lim_read_d (Q := Q) (P := P) dst p)
-    (b : Dj_lim_read_d (Q := Q) (P := P) dst q) : Dj_lim_read_d (Q := Q) (P := P) dst (.imp p q) := by
+private theoremₛ imp_l .. (a b) : Dj_lim_read_d (Q := Q) (P := P) dst (.imp p q) := by
   intro s ρ η rep
   simpa only [Formula.satisfies_imp_iff] using imp_congr (a s ρ η rep) (b s ρ η rep)
 
-private theorem iff_l {n} {p q : Formula 1 n} (a : Dj_lim_read_d (Q := Q) (P := P) dst p)
-    (b : Dj_lim_read_d (Q := Q) (P := P) dst q) : Dj_lim_read_d (Q := Q) (P := P) dst (.iff p q) := by
+private theoremₛ iff_l .. (a b) : Dj_lim_read_d (Q := Q) (P := P) dst (.iff p q) := by
   intro s ρ η rep
   simpa only [Formula.satisfies_iff_iff] using iff_congr (a s ρ η rep) (b s ρ η rep)
 
 end Dj_lim_read_d
 
-private theorem dj_lim_mem_l (k : M.Models KP) (h : Dj_lim_access_d I Q G P Y V)
+private theoremₛ dj_lim_mem_l (k : M.Models KP) (h : Dj_lim_access_d I Q G P Y V)
     {n} {x y : Term n} (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     Dj_lim_read_d (Q := Q) (P := P) dst (pr_mem_m x y) := by
   obtain ⟨i, rfl⟩ := rt_term_l x hx
@@ -50,8 +47,8 @@ private theorem dj_lim_mem_l (k : M.Models KP) (h : Dj_lim_access_d I Q G P Y V)
   rw [pr_mem_sat_l I k s.stage, pr_mem_sat_l I k dst]
   exact (h.atoms s _ _ _ _ (rep i) (rep j)).1
 
-private theorem dj_lim_mark_l (k : M.Models KP) (h : Dj_lim_access_d I Q G P Y V)
-    {n} {x : Term n} (hx : x.freeSupport = []) :
+private theoremₛ dj_lim_mark_l (k h)
+    .. (hx) :
     Dj_lim_read_d (Q := Q) (P := P) dst (.mem x x) := by
   obtain ⟨i, rfl⟩ := rt_term_l x hx
   intro s ρ η rep
@@ -59,7 +56,7 @@ private theorem dj_lim_mark_l (k : M.Models KP) (h : Dj_lim_access_d I Q G P Y V
   exact ((spred_read_l I k s.stage (ρ.bound i).val (ρ.bound i).val).1).trans
     ((h.atoms s _ _ _ _ (rep i) (rep i)).2.trans (spred_read_l I k dst (η.bound i).val (η.bound i).val).1.symm)
 
-private theorem dj_pr_base_eq_l {n} (hs : coreSignature.stage CoreAtom.extensionalEq < 1)
+private theoremₛ dj_pr_base_eq_l {n} (hs : coreSignature.stage CoreAtom.extensionalEq < 1)
     (a : Definitional.TermVector 2 n) :
     pr_base_m (.atom .extensionalEq hs a) =
       .forallE (.iff (pr_mem_m .newest (a 0).weaken) (pr_mem_m .newest (a 1).weaken)) := by
@@ -67,7 +64,7 @@ private theorem dj_pr_base_eq_l {n} (hs : coreSignature.stage CoreAtom.extension
     Definitional.Term.liftSubstitution, spred_core_l, pr_mem_m]
   rfl
 
-private theorem dj_pr_base_subset_l {n} (hs : coreSignature.stage CoreAtom.subset < 1)
+private theoremₛ dj_pr_base_subset_l {n} (hs : coreSignature.stage CoreAtom.subset < 1)
     (a : Definitional.TermVector 2 n) :
     pr_base_m (.atom .subset hs a) = pr_all_m (a 0) (pr_mem_m .newest (a 1).weaken) := by
   simp only [pr_base_m, source_core_l, definitions, Definitional.Formula.bind, Definitional.Term.bind,
@@ -88,19 +85,19 @@ structure Dj_lim_support_d (M : Structure.{u}) {n} (p : Formula 1 n)
 
 namespace Dj_lim_support_d
 
-private theorem atom_l {n} {p : Formula 1 n}
+private theoremₛ atom_l {n} {p : Formula 1 n}
     (a : ∀ {I : kpair_convention_l.Interpretation M} {Q G P Y V d W : M.Domain}
       (_k : M.Models KP) (_h : Dj_lim_access_d I Q G P Y V) (dst : Spred_d I d Y V W),
       Dj_lim_read_d (Q := Q) (P := P) dst p) : Dj_lim_support_d M p [] :=
   ⟨fun _ h => (List.not_mem_nil h).elim, (fun k h dst _ => a k h dst), fun _ h => (List.not_mem_nil h).elim⟩
 
-private theorem unary_l {n} {p q : Formula 1 n} {A : List (Σ n, Formula 1 n)} (pA : Dj_lim_support_d M p A)
+private theoremₛ unary_l {n} {p q : Formula 1 n} {A : List (Σ n, Formula 1 n)} (pA : Dj_lim_support_d M p A)
     (f : ∀ {J : kpair_convention_l.Interpretation M} {Q P Y V d W : M.Domain} {dst : Spred_d J d Y V W},
       Dj_lim_read_d (Q := Q) (P := P) dst p → Dj_lim_read_d (Q := Q) (P := P) dst q) : Dj_lim_support_d M q A :=
   ⟨pA.form, (fun k h dst tr => f (pA.read k h dst tr)), pA.stable⟩
 
-private theorem binary_l {n} {p q r : Formula 1 n} {A B : List (Σ n, Formula 1 n)}
-    (pA : Dj_lim_support_d M p A) (qB : Dj_lim_support_d M q B)
+private theoremₛ binary_l {n} {p q r : Formula 1 n} {A B : List (Σ n, Formula 1 n)}
+    (pA) (qB : Dj_lim_support_d M q B)
     (f : ∀ {J : kpair_convention_l.Interpretation M} {Q P Y V d W : M.Domain} {dst : Spred_d J d Y V W},
       Dj_lim_read_d (Q := Q) (P := P) dst p → Dj_lim_read_d (Q := Q) (P := P) dst q →
         Dj_lim_read_d (Q := Q) (P := P) dst r) : Dj_lim_support_d M r (A ++ B) := by
@@ -112,7 +109,7 @@ private theorem binary_l {n} {p q r : Formula 1 n} {A B : List (Σ n, Formula 1 
     · exact fun k h dst tr => pA.stable a ha k h dst fun b hb => tr b (List.mem_append_left B hb)
     · exact fun k h dst tr => qB.stable a ha k h dst fun b hb => tr b (List.mem_append_right A hb)
 
-private theorem quant_l {m n} {p : Formula 1 m} {q : Formula 1 n} {A : List (Σ n, Formula 1 n)}
+private theoremₛ quant_l {m n} {p : Formula 1 m} {q : Formula 1 n} {A : List (Σ n, Formula 1 n)}
     (pA : Dj_lim_support_d M p A) (cq : q.FreeClosed) (dq : Pr_sigma1_d q)
     (f : ∀ {J : kpair_convention_l.Interpretation M} {Q G P Y V d W : M.Domain}
       (_h : Dj_lim_access_d J Q G P Y V) (dst : Spred_d J d Y V W),
@@ -128,7 +125,7 @@ private theorem quant_l {m n} {p : Formula 1 m} {q : Formula 1 n} {A : List (Σ 
     · exact read
     · exact fun k h dst tr => pA.stable a ha k h dst fun b hb => tr b (List.mem_cons_of_mem _ hb)
 
-private theorem mem_l {n} {x y : Term n} (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
+private theoremₛ mem_l .. (hx hy) :
     Dj_lim_support_d M (pr_mem_m x y) [] :=
   atom_l fun k h _ => dj_lim_mem_l k h hx hy
 
@@ -136,7 +133,7 @@ end Dj_lim_support_d
 
 open Dj_lim_support_d in
 set_option backward.isDefEq.respectTransparency false in
-private theorem dj_lim_pure_support_l {n} {p : Formula 1 n} (dp : p.IsDelta0) :
+private theoremₛ dj_lim_pure_support_l {n} {p : Formula 1 n} (dp : p.IsDelta0) :
     (pr_base_m p).FreeClosed → ∃ A, Dj_lim_support_d M (pr_base_m p) A := by
   induction dp with
   | falsum =>
@@ -213,7 +210,7 @@ private theorem dj_lim_pure_support_l {n} {p : Formula 1 n} (dp : p.IsDelta0) :
       (.bounded (.some t (.pure dt))) (fun h dst dp' tr => dj_lim_exists_l dst h dp' tr)⟩
 
 open Dj_lim_support_d in
-private theorem dj_lim_delta_support_l {n} {p : Formula 1 n} (dp : Pr_delta_d p) :
+private theoremₛ dj_lim_delta_support_l {n} {p : Formula 1 n} (dp : Pr_delta_d p) :
     p.FreeClosed → ∃ A, Dj_lim_support_d M p A := by
   induction dp with
   | pure dp => exact dj_lim_pure_support_l dp
@@ -252,7 +249,7 @@ private theorem dj_lim_delta_support_l {n} {p : Formula 1 n} (dp : Pr_delta_d p)
       (fun h dst dp' tr => dj_lim_exists_l dst h dp' tr)⟩
 
 open Dj_lim_support_d in
-theorem dj_lim_sigma_support_l {n} {p : Formula 1 n} (dp : Pr_sigma1_d p) :
+theoremₛ dj_lim_sigma_support_l {n} {p : Formula 1 n} (dp : Pr_sigma1_d p) :
     p.FreeClosed → ∃ A, Dj_lim_support_d M p A := by
   induction dp with
   | bounded dp => exact dj_lim_delta_support_l dp
@@ -264,16 +261,16 @@ theorem dj_lim_sigma_support_l {n} {p : Formula 1 n} (dp : Pr_sigma1_d p) :
 variable (k : M.Models KP) (h : Dj_lim_access_d I Q G P Y V) (tr : Dj_lim_s1transport_d I Q G P)
 include k h tr
 
-theorem dj_lim_sigma_l {n} {p : Formula 1 n} (dp : Pr_sigma1_d p) (cp : p.FreeClosed) :
+theoremₛ dj_lim_sigma_l {n} {p : Formula 1 n} (dp : Pr_sigma1_d p) (cp : p.FreeClosed) :
     Dj_lim_read_d (Q := Q) (P := P) dst p := by
   obtain ⟨A, a⟩ := dj_lim_sigma_support_l (M := M) dp cp
   exact a.read k h dst fun q hq => tr q.2 (a.form q hq).1 (a.form q hq).2
 
-theorem dj_lim_s1map_l (s : Dj_lim_node_m I Q P) : Spred_s1map_d I s.code s.rel d W s.map s.stage.1 dst.1 :=
+theoremₛ dj_lim_s1map_l (s : Dj_lim_node_m I Q P) : Spred_s1map_d I s.code s.rel d W s.map s.stage.1 dst.1 :=
   ⟨h.inject s, fun _ hc ds ρ η rep => dj_lim_sigma_l (dst := dst) k h tr ds hc s ρ η rep⟩
 
-theorem dj_lim_plain_l {n} {p : Formula 1 n} (s : Dj_lim_node_m I Q P)
-    (tx : M.TransitiveSet s.carrier) (ty : M.TransitiveSet Y) (dp : p.IsDelta0) (cp : p.FreeClosed)
+theoremₛ dj_lim_plain_l .. (s)
+    (tx : M.TransitiveSet s.carrier) (ty : M.TransitiveSet Y) (dp : p.IsDelta0) (cp)
     (ρ : s.env_m n) (η : Env (smdl_structure_l I (R := W) dst.1.2.1) n)
     (rep : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val s.map) :
     Formula.satisfies (pr_env_l I (hs := s.stage) ρ) p ↔ Formula.satisfies (pr_env_l I (hs := dst) η) p :=
@@ -282,8 +279,8 @@ theorem dj_lim_plain_l {n} {p : Formula 1 n} (s : Dj_lim_node_m I Q P)
       (pr_base_sat_l I k dst ty η p dp))
 
 include dst in
-theorem dj_lim_cut_l (s : Dj_lim_node_m I Q P) (tx : M.TransitiveSet s.carrier) (ty : M.TransitiveSet Y)
-    {a b x y : M.Domain} (ax : M.PairMember I a x s.map) (by' : M.PairMember I b y s.map) :
+theoremₛ dj_lim_cut_l (s tx ty)
+    {a b x y} (ax : M.PairMember I a x s.map) (by' : M.PairMember I b y s.map) :
     Ra_cut_d s.pred a b ↔ Ra_cut_d V x y := by
   have fn := (h.inject s).1
   let ρ : s.env_m 2 := ⟨Fin.cases ⟨a, fn.input_mem_of_pairMember ax⟩ (fun _ => ⟨b, fn.input_mem_of_pairMember by'⟩),

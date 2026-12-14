@@ -5,7 +5,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Internal.NaturalBasis
 import YesMetaZFC.SetTheory.Collapse.FunctionSupport
 import YesMetaZFC.Model.SetTheory.Internal.BinaryDecode
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 集合结构的完整真值及原 Σ₁(ℝ) 见证
 
@@ -25,7 +25,7 @@ noncomputable def St_d {n} (Q : M.Domain) (φ : Formula 1 n) (x : Fin n → M.Do
 noncomputable def Sr_truth_d {n} (B : M.Domain) (φ : Formula 1 n) (x : Fin n → M.Domain) : Prop :=
   (∀ i, M.mem (x i) B) ∧ ∃ Q, M.MemberSubset B Q ∧ St_d Q φ x
 
-theorem st_image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
+theoremₛ st_image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {n} (Q : M.Domain) (φ : Formula 1 n) (hc : φ.FreeClosed) (x : Fin n → M.Domain) :
     St_d Q φ x ↔ St_d (e Q) φ (fun i => e (x i)) := by
@@ -59,9 +59,8 @@ theorem st_image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
     exact (Formula.closed_env_l φ hc (funext fun i => Subtype.ext (hx i).symm)).mpr truth
 
 /-- 见证及包含全部实数的条件一同向上运输；无需整个大模型初等。 -/
-theorem Sr_truth_d.image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {n B} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain}
+theoremₛ Sr_truth_d.image_l (e ei ef)
+    {n B} {φ} (hc) {x}
     (truth : Sr_truth_d B φ x) : Sr_truth_d (e B) φ (fun i => e (x i)) := by
   obtain_dep ⟨reals,Q,sub,sat⟩ := truth
   refine ⟨fun i => (ef B (e (x i))).mpr ⟨x i,reals i,rfl⟩,e Q,?_,
@@ -100,7 +99,7 @@ noncomputable def st_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
   | _, _, .forallE φ, Q, e => Formula.forallMem Q
       (st_rel_m φ Q.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
-@[simp] theorem st_rel_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
+@[simp] theoremₛ st_rel_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (Q : Term d) (e : Fin n → Term d) (hq : Q.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) :
     (st_rel_m φ Q e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hc
@@ -118,7 +117,7 @@ noncomputable def st_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
     exact ⟨⟨rfl,by simpa using hq⟩,ih hc Q.weaken _ (by simpa using hq)
       (Fin.cases rfl (fun i => by simpa using he i))⟩
 
-theorem st_rel_delta_l {n d} (φ : Formula 1 n) (Q : Term d) (e : Fin n → Term d) :
+theoremₛ st_rel_delta_l .. (φ Q e) :
     (st_rel_m φ Q e).IsDelta0 := by
   induction φ generalizing d with
   | falsum => exact .falsum
@@ -135,9 +134,9 @@ theorem st_rel_delta_l {n d} (φ : Formula 1 n) (Q : Term d) (e : Fin n → Term
   | existsE φ ih => exact .existsMem _ (ih _ _)
   | forallE φ ih => exact .forallMem _ (ih _ _)
 
-theorem st_rel_sat_l {Q : M.Domain} (hn : Nonempty {a // M.mem a Q}) {n d}
-    (φ : Formula 1 n) (hc : φ.FreeClosed) (η : Env (rt_model_l Q hn) n)
-    (ρ : Env M d) (T : Term d) (e : Fin n → Term d) (ht : T.eval ρ = Q)
+theoremₛ st_rel_sat_l {Q} (hn : Nonempty {a // M.mem a Q}) {n d}
+    (φ hc) (η : Env (rt_model_l Q hn) n)
+    (ρ : Env M d) (T : Term d) (e) (ht : T.eval ρ = Q)
     (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
     Formula.satisfies ρ (st_rel_m φ T e) ↔ Formula.satisfies η φ := by
   have term {n d} (η : Env (rt_model_l Q hn) n) (ρ : Env M d) (e : Fin n → Term d)
@@ -172,13 +171,13 @@ noncomputable def st_params_m : {n d : Nat} → Term d → (Fin n → Term d) �
   | 0, _, _, _ => .truth
   | _+1, _, Q, x => .conj (.mem (x 0) Q) (st_params_m Q (fun i => x i.succ))
 
-@[simp] theorem st_params_closed_l {n d} (Q : Term d) (x : Fin n → Term d)
-    (hq : Q.freeSupport = []) (hx : ∀ i, (x i).freeSupport = []) : (st_params_m Q x).FreeClosed := by
+@[simp] theoremₛ st_params_closed_l {n d} (Q) (x : Fin n → Term d)
+    (hq) (hx : ∀ i, (x i).freeSupport = []) : (st_params_m Q x).FreeClosed := by
   induction n with
   | zero => trivial
   | succ n ih => exact ⟨⟨hx 0,hq⟩,ih _ (fun i => hx i.succ)⟩
 
-theorem st_params_sat_l {n d} (ρ : Env M d) (Q : Term d) (x : Fin n → Term d) :
+theoremₛ st_params_sat_l .. (ρ Q x) :
     Formula.satisfies ρ (st_params_m Q x) ↔ ∀ i, M.mem ((x i).eval ρ) (Q.eval ρ) := by
   induction n with
   | zero => exact ⟨fun _ i => Fin.elim0 i,fun _ => trivial⟩
@@ -189,11 +188,10 @@ theorem st_params_sat_l {n d} (ρ : Env M d) (Q : Term d) (x : Fin n → Term d)
 noncomputable def st_m {n d} (φ : Formula 1 n) (Q : Term d) (x : Fin n → Term d) : Formula 1 d :=
   .conj (Formula.existsMem Q .truth) (.conj (st_params_m Q x) (st_rel_m φ Q x))
 
-@[simp] theorem st_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
-    (Q : Term d) (x : Fin n → Term d) (hq : Q.freeSupport = []) (hx : ∀ i, (x i).freeSupport = []) :
+@[simp] theoremₛ st_closed_l .. (φ hc Q x hq hx) :
     (st_m φ Q x).FreeClosed := ⟨⟨⟨rfl,by simpa using hq⟩,trivial⟩,st_params_closed_l Q x hq hx,st_rel_closed_l φ hc Q x hq hx⟩
 
-theorem st_sat_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env M d) (Q : Term d) (x : Fin n → Term d) :
+theoremₛ st_sat_l .. (φ hc ρ Q x) :
     Formula.satisfies ρ (st_m φ Q x) ↔ St_d (Q.eval ρ) φ (fun i => (x i).eval ρ) := by
   simp only [st_m,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,Formula.satisfies_truth_iff,st_params_sat_l]
   constructor
@@ -222,7 +220,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 传递见证自动满足有限同余条件，不必附加源模型理论。 -/
-theorem st_congr_l (hE : Extensional M) {Q : M.Domain} (ht : M.TransitiveSet Q)
+theoremₛ st_congr_l (hE : Extensional M) {Q : M.Domain} (ht : M.TransitiveSet Q)
     {n} {φ : Formula 1 n} {x : Fin n → M.Domain} :
     St_d Q (.conj mc_congr_m φ) x ↔ St_d Q φ x := by
   constructor
@@ -235,7 +233,7 @@ theorem st_congr_l (hE : Extensional M) {Q : M.Domain} (ht : M.TransitiveSet Q)
       (fun t ht => eq ⟨t,ht⟩) z.val z.property
 
 /-- 满成员映射直接运输实际有限参数和整条公式；不选择全域代表元函数。 -/
-theorem st_map_l {Q B F : M.Domain} (hf : Mc_map_d Q B F)
+theoremₛ st_map_l {Q B F : M.Domain} (hf : Mc_map_d Q B F)
     {n} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain} (hs : St_d Q φ x) :
     ∃ y, (∀ i, Rd_entry_d (x i) (y i) F) ∧ St_d B φ y := by
   obtain_dep ⟨hn,ρ,hx,sat⟩ := hs
@@ -256,8 +254,8 @@ theorem st_map_l {Q B F : M.Domain} (hf : Mc_map_d Q B F)
     hb,η,fun _ => rfl,by balance [Iff.mp, hf.formula_l]⟩
 
 /-- 实际构造传递见证、坍塌图及参数像，不假设见证满足任何集合论。 -/
-theorem st_collapse_l (hM : M.Models KPi) {Q : M.Domain} {n} {φ : Formula 1 n}
-    (hc : φ.FreeClosed) {x : Fin n → M.Domain} (hs : St_d Q (.conj mc_congr_m φ) x) :
+theoremₛ st_collapse_l (hM : M.Models KPi) {Q} {n} {φ}
+    (hc) {x} (hs : St_d Q (.conj mc_congr_m φ) x) :
     ∃ B F y, M.TransitiveSet B ∧ Mc_map_d Q B F ∧
       (∀ i, Rd_entry_d (x i) (y i) F) ∧ St_d B φ y ∧
       ∀ a b, Rd_entry_d a b F ↔ M.mem a Q ∧ Mc_value_d Q a b := by
@@ -284,7 +282,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 有界原公式在传递见证集合中绝对；不要求见证集合满足任何理论。 -/
-theorem st_delta_l {Q : M.Domain} (trans : M.TransitiveSet Q) (ne : ∃ x, M.mem x Q)
+theoremₛ st_delta_l {Q} (trans : M.TransitiveSet Q) (ne : ∃ x, M.mem x Q)
     {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hd : φ.IsDelta0) (ρ : Env M n)
     (inside : ∀ i, M.mem (ρ.bound i) Q) : St_d Q φ ρ.bound ↔ Formula.satisfies ρ φ := by
   constructor
@@ -298,10 +296,8 @@ theorem st_delta_l {Q : M.Domain} (trans : M.TransitiveSet Q) (ne : ∃ x, M.mem
         Formula.satisfies ρ φ := Formula.closed_env_l φ hc rfl
     exact ⟨hn,η,fun _ => rfl,by balance [Iff.mpr, rt_model_delta_l, keep.mpr]⟩
 
-theorem st_reflect_l (hZF : M.Models ZF) {Q : M.Domain} (trans : M.TransitiveSet Q)
-    (ne : ∃ x, M.mem x Q) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
-    (closed : Lr_step_d (lr_queries_l φ hc) Q Q) (ρ : Env M n)
-    (inside : ∀ i, M.mem (ρ.bound i) Q) :
+theoremₛ st_reflect_l (hZF : M.Models ZF) .. (trans ne) (φ hc)
+    (closed : Lr_step_d (lr_queries_l φ hc) Q Q) (ρ inside) :
     Formula.satisfies ρ φ ↔ St_d Q φ ρ.bound := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c,R,model,relation⟩ := smdl_membership_l I hZF ne
@@ -339,12 +335,12 @@ variable {M : Structure.{u}}
 noncomputable def st_nat_m {n} (i : Fin n) (φ : Formula 1 n) : Formula 1 n :=
   .conj mc_congr_m (.conj (Formula.isOrdinal (.bound i)) (.conj (Formula.isOmega (.bound i)) φ))
 
-theorem st_nat_closed_l {n} (i : Fin n) {φ : Formula 1 n} (hc : φ.FreeClosed) : (st_nat_m i φ).FreeClosed := by
+theoremₛ st_nat_closed_l {n} (i : Fin n) {φ} (hc : φ.FreeClosed) : (st_nat_m i φ).FreeClosed := by
   simp only [st_nat_m,Definitional.Formula.FreeClosed]
   exact ⟨mc_congr_closed_l,Formula.isOrdinal_freeClosed _ rfl,Formula.isOmega_freeClosed _ rfl,hc⟩
 
 /-- 已构造的传递见证无需扩充源理论，即可生产这三条有限结构条件。 -/
-theorem st_nat_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveSet Q)
+theoremₛ st_nat_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveSet Q)
     {n} {i : Fin n} {φ : Formula 1 n} {x : Fin n → M.Domain} (hω : M.IsOmega (x i)) :
     St_d Q (st_nat_m i φ) x ↔ St_d Q φ x := by
   rw [st_nat_m,st_congr_l hKP.1 ht]
@@ -360,8 +356,8 @@ theorem st_nat_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.Transitiv
           ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ht hn hKP.1 _ hw),hs⟩⟩⟩
 
 /-- 非传递见证规范化后，原矩阵得到保留且指定槽自动等于背景 ω。 -/
-theorem st_nat_collapse_l (hM : M.Models KPi) {ω Q : M.Domain} (hω : M.IsOmega ω)
-    {n} {i : Fin n} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain}
+theoremₛ st_nat_collapse_l (hM : M.Models KPi) {ω Q} (hω : M.IsOmega ω)
+    {n} {i} {φ} (hc) {x}
     (hs : St_d Q (st_nat_m i φ) x) :
     ∃ B F y, M.TransitiveSet B ∧ Mc_map_d Q B F ∧ y i = ω ∧
       (∀ i, Rd_entry_d (x i) (y i) F) ∧ St_d B φ y ∧
@@ -393,11 +389,11 @@ variable {M : Structure.{u}}
 noncomputable def st_basis_m {n} (w z c s : Fin n) (φ : Formula 1 n) : Formula 1 n :=
   st_nat_m w (.conj (mc_nat_m (.bound w) (.bound z) (.bound c) (.bound s)) φ)
 
-theorem st_basis_closed_l {n} (w z c s : Fin n) {φ : Formula 1 n} (hc : φ.FreeClosed) :
+theoremₛ st_basis_closed_l {n} (w z c s : Fin n) {φ} (hc : φ.FreeClosed) :
     (st_basis_m w z c s φ).FreeClosed :=
   st_nat_closed_l w ⟨mc_nat_m_freeClosed _ _ _ _ rfl rfl rfl rfl,hc⟩
 
-theorem st_basis_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveSet Q)
+theoremₛ st_basis_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveSet Q)
     {n} {w z c s : Fin n} {φ : Formula 1 n} {x : Fin n → M.Domain}
     (h : Mc_nat_d (x w) (x z) (x c) (x s)) :
     St_d Q (st_basis_m w z c s φ) x ↔ St_d Q φ x := by
@@ -413,8 +409,8 @@ theorem st_basis_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.Transit
 
 /-- 两张指定的真实实数图由背景构造给出；任意见证只需满足同一有限公式。
 源中全部自然数及其逐点固定性均为输出，不预先假设源传递或源模型理论。 -/
-theorem st_basis_collapse_l (hM : M.Models KPi) {ω z₀ Q : M.Domain} {n}
-    {w z c s : Fin n} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain}
+theoremₛ st_basis_collapse_l (hM : M.Models KPi) {ω z₀ Q} {n}
+    {w z c s} {φ} (hc) {x}
     (basis : Mc_nat_d ω z₀ (x c) (x s)) (hs : St_d Q (st_basis_m w z c s φ) x) :
     ∃ B F y, M.TransitiveSet B ∧ Mc_map_d Q B F ∧ y w = ω ∧ y z = z₀ ∧
       y c = x c ∧ y s = x s ∧ M.MemberSubset ω Q ∧
@@ -466,7 +462,7 @@ set_predicate Sr_space_d / sr_space_m (ω B) in M :=
 
 
 /-- 完整实数覆盖使源内函数空间断言精确恢复背景函数空间。 -/
-theorem rt_reals_iff_l {Q : M.Domain} (ht : M.TransitiveSet Q) (hn : Nonempty {x // M.mem x Q})
+theoremₛ rt_reals_iff_l {Q} (ht : M.TransitiveSet Q) (hn : Nonempty {x // M.mem x Q})
     (hE : Extensional M) (w B : (rt_model_l Q hn).Domain)
     (cover : ∀ r, Fn0_d w.val w.val r → M.mem r Q) :
     (∀ r, (rt_model_l Q hn).mem r B ↔ Fn0_d w w r) ↔
@@ -482,7 +478,7 @@ theorem rt_reals_iff_l {Q : M.Domain} (ht : M.TransitiveSet Q) (hn : Nonempty {x
       exact (h t).mpr ((rt_fn_l ht hn hE w w t).mpr fr)
   · exact fun h r => (h r.val).trans (rt_fn_l ht hn hE w w r).symm
 
-theorem bc_reals_covered_l (hZF : M.Models ZF) {Q U g η z c s : M.Domain}
+theoremₛ bc_reals_covered_l (hZF : M.Models ZF) {Q U g η z c s}
     (hg : Mc_map_d Q U g) (ht : M.TransitiveSet U) (hn : Nonempty {a // M.mem a U})
     (w X E : (rt_model_l U hn).Domain) (basis : Mc_nat_d w.val z c s)
     (ec : Rd_entry_d c c g) (es : Rd_entry_d s s g)
@@ -508,13 +504,13 @@ noncomputable def st_reals_m {n} (w z c s X a E : Fin n) (φ : Formula 1 n) : Fo
   st_basis_m w z c s (.conj (oc_square_m (.bound w) (.bound X) (.bound a) (.bound E))
     (.conj (bc_closed_m (.bound w) (.bound X) (.bound E)) φ))
 
-theorem st_reals_closed_l {n} (w z c s X a E : Fin n) {φ : Formula 1 n} (hc : φ.FreeClosed) :
+theoremₛ st_reals_closed_l {n} (w z c s X a E : Fin n) {φ} (hc : φ.FreeClosed) :
     (st_reals_m w z c s X a E φ).FreeClosed :=
   st_basis_closed_l w z c s ⟨oc_square_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
     bc_closed_m_freeClosed _ _ _ rfl rfl rfl,hc⟩
 
 /-- 已构造的传递见证可直接读出其中的实际自然数编号图。 -/
-theorem st_reals_square_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveSet Q)
+theoremₛ st_reals_square_l (hKP : M.Models KP) {Q : M.Domain} (ht)
     {n} {w z c s X a E : Fin n} {φ : Formula 1 n} {x : Fin n → M.Domain}
     (hs : St_d Q (st_reals_m w z c s X a E φ) x) : Oc_square_d (x w) (x X) (x a) (x E) := by
   obtain_dep ⟨hn,ρ,values,sat⟩ := hs
@@ -525,7 +521,7 @@ theorem st_reals_square_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveS
   simpa only [values] using square
 
 /-- 原传递见证由背景实数覆盖自动产生有限解码闭包。 -/
-theorem st_reals_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.TransitiveSet Q)
+theoremₛ st_reals_transitive_l (hKP) {Q : M.Domain} (ht)
     {n} {w z c s X a E : Fin n} {φ : Formula 1 n} {x : Fin n → M.Domain}
     (basis : Mc_nat_d (x w) (x z) (x c) (x s)) (square : Oc_square_d (x w) (x X) (x a) (x E))
     (cover : ∀ r, Fn0_d (x w) (x w) r → M.mem r Q) :
@@ -547,10 +543,10 @@ theorem st_reals_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.Transit
       ⟨by balance [Iff.mpr, bc_closed_sat_l, rt_model_ext_l, hKP.1] ,hs⟩⟩⟩
 
 /-- 原源的实数覆盖随有限见证规范化为目标的完整背景实数覆盖。 -/
-theorem st_reals_collapse_l (hZF : M.Models ZF) {ω z₀ Q : M.Domain} {n}
-    {w z c s X a E : Fin n} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain}
+theoremₛ st_reals_collapse_l (hZF) {ω z₀ Q} {n}
+    {w z c s X a E} {φ} (hc) {x}
     (basis : Mc_nat_d ω z₀ (x c) (x s)) (cover : ∀ r, Fn0_d ω ω r → M.mem r Q)
-    (hs : St_d Q (st_reals_m w z c s X a E φ) x) :
+    (hs) :
     ∃ U g y, M.TransitiveSet U ∧ Mc_map_d Q U g ∧ y w = ω ∧ y z = z₀ ∧
       y c = x c ∧ y s = x s ∧ Oc_square_d ω (y X) (y a) (y E) ∧
       (∀ r, Fn0_d ω ω r → M.mem r U) ∧

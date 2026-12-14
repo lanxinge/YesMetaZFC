@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem cohen_names_proper_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
+theoremₛ cohen_names_proper_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     (hκ : Name_d M B κ)
     (h : Cohen_names_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R z κ A T t)

@@ -37,25 +37,24 @@ noncomputable def environment_m {Γ Δ : SortContext σ₀} (η : Env ℳ (conte
   boundVal v := η.boundVal (variable_m v)
   freeVal v := η.freeVal (variable_m v)
 
-theorem environment_bound_m {Γ Δ : SortContext σ₀} (s : Logic.Arithmetic.sort_m)
+theoremₛ environment_bound_m {Γ Δ} (s : Logic.Arithmetic.sort_m)
     (η : Env ℳ (context_m Γ) (context_m Δ)) (n : num_l ℳ) :
     environment_m (Γ := s :: Γ) (η.pushBound n) = (environment_m η).pushBound n := by
   apply Env.ext
   · intro t v; cases v <;> rfl
   · intro t v; rfl
 
-theorem environment_free_m {Γ Δ : SortContext σ₀} (s : Logic.Arithmetic.sort_m)
-    (η : Env ℳ (context_m Γ) (context_m Δ)) (n : num_l ℳ) :
+theoremₛ environment_free_m .. (s η n) :
     environment_m (Γ := Γ) (Δ := s :: Δ) (η.pushFree n) = (environment_m η).pushFree n := by
   apply Env.ext
   · intro t v; rfl
   · intro t v; cases v <;> rfl
 
-theorem environment_empty_m : environment_m (ℳ := ℳ) (Γ := []) (Δ := []) Env.empty = Env.empty := by
+theoremₛ environment_empty_m : environment_m (ℳ := ℳ) (Γ := []) (Δ := []) Env.empty = Env.empty := by
   apply Env.ext <;> intro s v <;> cases v
 
 mutual
-theorem term_eval_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (context_m Δ))
+theoremₛ term_eval_m {Γ Δ : SortContext σ₀} (η)
     {s : Logic.Arithmetic.sort_m} (t : Term σ₀ Γ Δ s) :
     (term_m t).eval η = t.eval (environment_m η) := by
   match t with
@@ -64,7 +63,7 @@ theorem term_eval_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (co
     have h := arguments_eval_m η a
     cases f <;> exact congrArg _ h
 
-theorem arguments_eval_m {Γ Δ Θ : SortContext σ₀} (η : Env ℳ (context_m Γ) (context_m Δ))
+theoremₛ arguments_eval_m {Γ Δ Θ : SortContext σ₀} (η)
     (a : Arguments σ₀ Γ Δ Θ) :
     (arguments_m a).eval η = values_m (a.eval (environment_m η)) := by
   match a with
@@ -74,7 +73,7 @@ theorem arguments_eval_m {Γ Δ Θ : SortContext σ₀} (η : Env ℳ (context_m
       (term_eval_m η t)) (arguments_eval_m η a)
 end
 
-theorem formula_sat_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (context_m Δ))
+theoremₛ formula_sat_m .. (η)
     (φ : Formula σ₀ Γ Δ) :
     Formula.satisfies η (formula_m φ) ↔ Formula.satisfies (environment_m η) φ := by
   match φ with
@@ -99,13 +98,13 @@ theorem formula_sat_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (
       (Iff.of_eq (congrArg (fun υ => Formula.satisfies υ φ)
         (environment_bound_m (Γ := Γ) (Δ := Δ) s η n)))
 
-theorem sentence_sat_m (φ : Sentence σ₀) :
+theoremₛ sentence_sat_m (φ : Sentence σ₀) :
     (formula_m φ).TrueIn ℳ ↔ φ.TrueIn (reduct_m ℳ) := by
   exact (formula_sat_m (ℳ := ℳ) Env.empty φ).trans
     (Iff.of_eq (congrArg (fun η => φ.satisfies η) (environment_empty_m (ℳ := ℳ))))
 
 /-- Z₂ 的任意模型在原内部数域上满足 PA 的全部公理与归纳模式。 -/
-theorem reduct_models_m (hZ₂ : Theory.Models ℳ Logic.Arithmetic.Z2.theory_m) :
+theoremₛ reduct_models_m (hZ₂ : Theory.Models ℳ Logic.Arithmetic.Z2.theory_m) :
     Theory.Models (reduct_m ℳ) Logic.Arithmetic.PA.theory_m := by
   intro φ h
   have h₁ := (show Derives Logic.Arithmetic.Z2.theory_m [] (formula_m φ) from

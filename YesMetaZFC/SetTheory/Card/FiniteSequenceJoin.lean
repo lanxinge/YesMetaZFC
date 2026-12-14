@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部有限参数列的拼接与投影
 
@@ -15,11 +15,11 @@ set_predicate Fs_tail_d / fs_tail_m (n m F g) in M using I :=
   ⟪Formula.satisfies_isRelation_iff(g) ∧ ∀ j x, Formula.satisfies_orderedPairMem_iff(j, x, g) ↔ j ∈ m ∧
     ∃ i, Formula.satisfies_isOrdinalAddition_iff(i, n, j) ∧ Formula.satisfies_orderedPairMem_iff(i, x, F)⟫
 
-theorem fs_tail_unique_l (hE : Extensional M) {n m F g h} (hg : Fs_tail_d I n m F g)
+theoremₛ fs_tail_unique_l (hE : Extensional M) {n m F g h} (hg : Fs_tail_d I n m F g)
     (hh : Fs_tail_d I n m F h) : g = h :=
   hg.1.eq_of_pairMember_iff hE hh.1 (fun j x => (hg.2 j x).trans (hh.2 j x).symm)
 
-theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
+theoremₛ ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hm : M.mem m ω) (hf : M.IsSetFunctionFromTo I f n A)
     (hg : M.IsSetFunctionFromTo I g m A) : ∃ k F, M.mem k ω ∧ M.IsOrdinalAddition I k n m ∧ M.IsSetFunctionFromTo I F k A ∧
       M.IsRestrictionOf I f F n ∧ Fs_tail_d I n m F g := by
@@ -39,27 +39,30 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     rfl
   have disjoint i j (hi : M.mem i n) (hj : M.mem j m) (h : M.IsOrdinalAddition I i n j) : False :=
     KP.mem_irrefl_d (modelsKP hZF) i (ordinalAddition_left_member_mem_value hZF I no (mo.mem hj) hi h)
-  obtain_dep ⟨F, hF, he⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := k) (target := A) (by
+  obtainₛ F, hF, he := ⟪i ∈ k ↦ x ∈ A | sat(i, x)⟫ using I
+  case total =>
     intro i hi
     rcases (ordinalAddition_mem_iff hZF I mo hk).mp hi with hi | ⟨j, hj, ha⟩
     · obtain_dep ⟨x, _, hx⟩ := hf.2.2 i hi
-      exact ⟨x, (sat i x).mpr (Or.inl hx)⟩
+      exact ⟨x, (Or.inl hx)⟩
     · obtain_dep ⟨x, _, hx⟩ := hg.2.2 j hj
-      exact ⟨x, (sat i x).mpr (Or.inr ⟨j, hj, ha, hx⟩)⟩) (by
+      exact ⟨x, (Or.inr ⟨j, hj, ha, hx⟩)⟩
+  case unique =>
     intro i _ x y hx hy
-    rcases (sat i x).mp hx with hx | ⟨j, hj, ha, hx⟩ <;>
-      rcases (sat i y).mp hy with hy | ⟨l, hl, hb, hy⟩
+    rcases hx with hx | ⟨j, hj, ha, hx⟩ <;>
+      rcases hy with hy | ⟨l, hl, hb, hy⟩
     · balance [hf.1.2]
     · exact (disjoint i l (hf.input_mem_of_pairMember hx) hl hb).elim
     · exact (disjoint i j (hf.input_mem_of_pairMember hy) hj ha).elim
     · have eq := ordinalAddition_right_injective hZF I no (mo.mem hj) (mo.mem hl) ha hb; subst l
-      balance [hg.1.2]) (by
+      balance [hg.1.2]
+  case bound =>
     intro i x _ hx
-    exact ((sat i x).mp hx).elim hf.output_mem_of_pairMember
-      (fun ⟨_, _, _, hx⟩ => hg.output_mem_of_pairMember hx))
+    exact hx.elim hf.output_mem_of_pairMember
+      (fun ⟨_, _, _, hx⟩ => hg.output_mem_of_pairMember hx)
   have graph i x : M.PairMember I i x F ↔ M.PairMember I i x f ∨
       ∃ j, M.mem j m ∧ M.IsOrdinalAddition I i n j ∧ M.PairMember I j x g := by
-    rw [he i x, sat i x]
+    rw [he i x]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     exact (ordinalAddition_mem_iff hZF I mo hk).mpr (h.elim
       (fun h => Or.inl (hf.input_mem_of_pairMember h)) (fun ⟨j, hj, ha, _⟩ => Or.inr ⟨j, hj, ha⟩))

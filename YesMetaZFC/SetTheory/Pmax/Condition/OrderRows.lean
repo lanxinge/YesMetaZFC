@@ -12,7 +12,7 @@ private set_predicate Co_trace_row0_d / co_trace_row0_m (W A i C B Y V d h f) in
     rd_graph_sat_l[.mem] (C,C,C,B) ∧ wc_iso_sat_l(C,B,Y,h) ∧ Co_member0_d(d,Y,V) ∧
     fn0_sat_l(Y,C,f) ∧ ∀ y ∈ Y, ∀ x ∈ C, rd_entry0_sat_l(x,y,h) ↔ rd_entry0_sat_l(y,x,f)⟫
 
-private theorem co_trace_row0_delta_l {n} (W A i C B Y V d h f : Term n) :
+private theoremₛ co_trace_row0_delta_l {n} (W A i C B Y V d h f : Term n) :
     (co_trace_row0_m W A i C B Y V d h f).IsDelta0 := by
   refine .conj (.atom ..) (.conj (.forallMem _ (.iff (.mem ..) (rd_entry0_delta_l ..))) ?_)
   refine .conj (rd_graph_delta_l .mem ..) (.conj (wc_iso_delta_l ..) (.conj (co_member0_delta_l ..) ?_))
@@ -23,7 +23,7 @@ private set_predicate Co_trace_box0_d / co_trace_box0_m (W A i t p) in M using K
   ⟪p ∈ t ∧ ∃ C ∈ t, ∃ B ∈ t, ∃ Y ∈ t, ∃ V ∈ t, ∃ d ∈ t, ∃ h ∈ t, ∃ f ∈ t,
     kpair0_sat_l(p,d,f) ∧ Co_trace_row0_d(W,A,i,C,B,Y,V,d,h,f)⟫
 
-private theorem co_trace_box0_delta_l {n} (W A i t p : Term n) :
+private theoremₛ co_trace_box0_delta_l {n} (W A i t p : Term n) :
     (co_trace_box0_m W A i t p).IsDelta0 := by
   refine .conj (.mem ..) (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ ?_))))
   exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (co_trace_row0_delta_l ..))))
@@ -34,7 +34,7 @@ local_alias "I" => kp_pair_l kp
 
 include Z in
 /-- 一个索引的两个坍塌检查给出同一个实际模型码和同一个正向末腿。 -/
-private theorem co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h' f' : M.Domain}
+private theoremₛ co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h' f' : M.Domain}
     (row : Co_trace_row0_d W A i C B Y V d h f) (other : Co_trace_row0_d W A i C' B' Y' V' d' h' f') :
     d = d' ∧ f = f' := by
   obtain_dep ⟨cs,cut,rel,iso,model,fn,inv⟩ := row
@@ -55,34 +55,33 @@ private theorem co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h' f'
   exact ⟨x,yx,by balance [Iff.mp, inv', Iff.mpr, inv]⟩
 
 /-- 有限个已在源内的参数可在源内用一个集合共同收集。 -/
-private theorem co_row_box_inside_l {c E R : M.Domain} (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) {n : Nat}
+private theoremₛ co_row_box_inside_l {c E R} (src : Smem_d I c E R)
+    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) {n}
     (u : Fin n → M.Domain) (owned : ∀ i, M.mem (u i) E) :
     ∃ t, M.mem t E ∧ ∀ i, M.mem (u i) t := by
   let N := smdl_structure_l I (R := R) src.1.2.1
   let mem := smem_member_l I src.1 src.2
   induction n with
   | zero =>
-    obtain_dep ⟨t,_⟩ := KP.exists_empty k
+    obtainₛ t, _ht := ⟪∅[N]⟫
     exact ⟨t.val,t.property,fun i => Fin.elim0 i⟩
   | succ n ih =>
     obtain_dep ⟨s,sE,contains⟩ := ih (fun i => u i.succ) (fun i => owned i.succ)
     let s₀ : N.Domain := ⟨s,sE⟩
     let x₀ : N.Domain := ⟨u 0,owned 0⟩
-    obtain_dep ⟨t,ins⟩ := KP.exists_insert k s₀ x₀
+    obtainₛ t, ins := ⟪s₀ ∪ {x₀}⟫
     refine ⟨t.val,t.property,Fin.cases ((mem x₀ t).mp ((ins x₀).mpr (.inr rfl))) fun i => ?_⟩
     let y : N.Domain := ⟨u i.succ,owned i.succ⟩
     exact (mem y t).mp ((ins y).mpr (.inl ((mem y s₀).mpr (contains i))))
 
 /-- 逐行坍塌证书可以在同一加强模型里有界收集。
     结果以 `(i,(d,f))` 记录原模型码 d 与该行到末模型的原箭头 f。 -/
-theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
+theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T N G) (hα : M.SuccessorOf α l)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (stage : ∀ i, M.mem i α → ∃ d Y V, Rd_entry_d i d N ∧ M.TransitiveSet Y ∧ Smem_d I d Y V)
     (lb : Rd_entry_d l b N) (last : Smem_d I b W S)
-    (trE : M.TransitiveSet E) (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+    (trE : M.TransitiveSet E) (src k)
     (core : (smdl_structure_l I (R := R) src.1.2.1).Models Co_zf_core_d)
     (aE : M.mem α E) (wE : M.mem W E) (AE : M.mem A E)
     (read : ∀ i y, Rd_entry_d i y A ↔ M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f) :
@@ -163,7 +162,7 @@ theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
     (fun i iα => by
       obtain_dep ⟨t,p,_,_,tE,tst,_,_,_⟩ := make i iα
       exact ⟨t,tE,(spec i t).mpr ⟨p,tst.1,tst⟩⟩)
-  obtain_dep ⟨U,un⟩ := KP.exists_union kp D
+  obtainₛ U, un := ⟪⋃D⟫
   have uE := close .union D D D dE dE dE U un
   obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod α U U
   have pE := close .prod α U U aE uE uE P prod
@@ -227,10 +226,10 @@ theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
       (diag.map_unique_l Z fi' fi) ▸ pack⟩
 
 /-- 原过渡箭头由同一末模型内的两条末腿唯一确定。 -/
-theorem co_strength_edge_factor_l {ω α T N G i j l a X U d Y V b W S g f h : M.Domain}
-    (diag : It_diagram_d I ω α T N G)
+theoremₛ co_strength_edge_factor_l {ω α T N G i j l a X U d Y V b W S g f h}
+    (diag)
     (ig : It_map_d G i j g) (if₀ : It_map_d G i l f) (jh : It_map_d G j l h)
-    (ia : Rd_entry_d i a N) (jd : Rd_entry_d j d N) (lb : Rd_entry_d l b N)
+    (ia : Rd_entry_d i a N) (jd : Rd_entry_d j d N) (lb)
     (old : Smdl_d I a X U) (new : Smdl_d I d Y V) (last : Smdl_d I b W S) :
     ∀ x y, Rd_entry_d x y g ↔ ∃ z, M.mem z W ∧ Rd_entry_d x z f ∧ Rd_entry_d y z h := by
   have gm := diag.elementary i j g a X U d Y V ig ia jd old new
@@ -249,13 +248,9 @@ theorem co_strength_edge_factor_l {ω α T N G i j l a X U d Y V b W S g f h : M
 
 /-- 同一个末像中的相等关系精确确定任意一条原过渡图。
     只用已收集的末腿表，即可在加强模型中恢复该图。 -/
-theorem co_strength_edge_inside_l {ω α T N G l b W S J c E R : M.Domain}
-    (diag : It_diagram_d I ω α T N G) (hα : M.SuccessorOf α l)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (lb : Rd_entry_d l b N) (last : Smdl_d I b W S)
-    (trE : M.TransitiveSet E) (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (wE : M.mem W E) (jE : M.mem J E)
+theoremₛ co_strength_edge_inside_l {ω α T N G l b W S J c E R}
+    (diag hα linear lb) (last : Smdl_d I b W S)
+    (trE src k wE) (jE : M.mem J E)
     (read : ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
       M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f) :
     ∀ i j g, It_map_d G i j g → M.mem g E := by
@@ -307,20 +302,14 @@ theorem co_strength_edge_inside_l {ω α T N G l b W S J c E R : M.Domain}
   exact eq ▸ bE
 
 /-- 从联合表分离出实际模型表，所得集合精确等于原图中的模型表。 -/
-theorem co_strength_model_table_inside_l {ω α T N G l J c E R : M.Domain}
-    (diag : It_diagram_d I ω α T N G) (hα : M.SuccessorOf α l)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (trE : M.TransitiveSet E) (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (aE : M.mem α E) (jE : M.mem J E)
-    (read : ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
-      M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f) : M.mem N E := by
+theoremₛ co_strength_model_table_inside_l {ω α T N G l J c E R}
+    (diag hα linear trE src k aE jE read) : M.mem N E := by
   have close := il_kp_rudimentary_l Z src trE k
   obtain_dep ⟨U,ran⟩ := rd_fun_exists_l kp .range J J J
   have uE := close .range J J J jE jE jE U ran
-  obtain_dep ⟨V,us⟩ := KP.exists_union kp U
+  obtainₛ V, us := ⟪⋃U⟫
   have vE := close .union U U U uE uE uE V us
-  obtain_dep ⟨B,vs⟩ := KP.exists_union kp V
+  obtainₛ B, vs := ⟪⋃V⟫
   have bE := close .union V V V vE vE vE B vs
   have coord {p d f} (pu : M.mem p U) (pf : KPair_d M p d f) :
       M.mem d B ∧ M.mem f B := by
@@ -364,10 +353,8 @@ theorem co_strength_model_table_inside_l {ω α T N G l J c E R : M.Domain}
   exact eq ▸ dE
 
 /-- 全序分枝上的原边域由阶段序数唯一确定，并在加强模型内有界分离得到。 -/
-theorem co_strength_order_inside_l {α T c E R : M.Domain}
-    (order : It_order_d α T) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (trE : M.TransitiveSet E) (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (aE : M.mem α E) :
+theoremₛ co_strength_order_inside_l ..
+    (order : It_order_d α T) (linear trE src k aE) :
     M.mem T E := by
   obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod α α α
   have pE := il_kp_rudimentary_l Z src trE k .prod α α α aE aE aE P prod

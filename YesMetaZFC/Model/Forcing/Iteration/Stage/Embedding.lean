@@ -12,17 +12,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_link_embed_l (hZF : M.Models ZF) {α B R D V}
+theoremₛ row_link_embed_l (hZF : M.Models ZF) {α B R D V}
     (h : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R D V) : ∃ G,
       (∀ p q, Entry_d M p q G ↔ M.mem p B ∧ q = p) ∧ Reg_embed_d M B R B D V D G := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  have hφ p q : φ.denote ρ p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-  obtain_dep ⟨G, hGraph, hG'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
+  obtainₛ G, hGraph, hG' := ⟪p, q ∈ B | q = p⟫ using I
   have hG p q : Entry_d M p q G ↔ M.mem p B ∧ q = p := by
     refine (hG' p q).trans ?_
-    rw [hφ p q]
     exact ⟨fun hh => ⟨hh.1, hh.2.2⟩, fun ⟨hp, he⟩ => ⟨hp, he.symm ▸ hp, he⟩⟩
   have nz {X p} (hp : M.mem p X) : p ≠ X := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) X (he ▸ hp)
   have self p (hp : M.mem p B) : M.IsRestrictionOf I p p α :=

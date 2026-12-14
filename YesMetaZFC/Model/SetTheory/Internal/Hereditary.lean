@@ -5,7 +5,7 @@ import YesMetaZFC.Model.SetTheory.Sigma1Substructure
 import YesMetaZFC.Model.SetTheory.Embedding.ElementarySyntax
 import YesMetaZFC.SetTheory.Hereditary
 import YesMetaZFC.SetTheory.Card.Properties.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部隶属结构的解码与外延性
 
@@ -22,10 +22,10 @@ variable {c X R : M.Domain} (hM : Smdl_d I c X R)
 local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR
 
-theorem smem_member_l (a b : (L).Domain) : (L).mem a b ↔ M.mem a.val b.val :=
+theoremₛ smem_member_l (a b : (L).Domain) : (L).mem a b ↔ M.mem a.val b.val :=
   (hR a.val b.val).trans ⟨And.right ∘ And.right, fun h => ⟨a.property, b.property, h⟩⟩
 
-theorem smem_ext_l (hX : M.TransitiveSet X) (hE : Extensional M) : Extensional L := by
+theoremₛ smem_ext_l (hX : M.TransitiveSet X) (hE : Extensional M) : Extensional L := by
   refine ⟨fun a b h => Subtype.ext (hE.eq_of_same_members a.val b.val (fun x => ?_))⟩
   constructor
   · intro hx
@@ -61,7 +61,7 @@ set_predicate_rule shd_elem := selem_sat_l
 set_predicate Smem_d / smem_m (c X R) in M using I :=
   ⟪shd_mdl(c, X, R) ∧ ∀ x y, shd_entry(x, y, R) ↔ x ∈ X ∧ y ∈ X ∧ x ∈ y⟫
 
-theorem smem_unique_l (hE : Extensional M) {c X R d S} (h : Smem_d I c X R) (k : Smem_d I d X S) :
+theoremₛ smem_unique_l (hE : Extensional M) {c X R d S} (h : Smem_d I c X R) (k : Smem_d I d X S) :
     c = d ∧ R = S := by
   have he := h.1.2.2.1.eq_of_pairMember_iff hE k.1.2.2.1 (fun x y => (h.2 x y).trans (k.2 x y).symm)
   subst S
@@ -70,7 +70,7 @@ theorem smem_unique_l (hE : Extensional M) {c X R d S} (h : Smem_d I c X R) (k :
 set_predicate Ssk_mem_d / ssk_mem_m (ω X u a i s x) in M using I :=
   ⟪∃ c R, Smem_d(c, X, R) ∧ x ∈ X ∧ shd_wit(ω, c, X, u, a, i, s, x)⟫
 
-theorem ssk_mem_decode_l (hE : Extensional M) {ω X u a i s x c R} (h : Smem_d I c X R) :
+theoremₛ ssk_mem_decode_l (hE) {ω X u a i s x c R} (h) :
     Ssk_mem_d I ω X u a i s x ↔ M.mem x X ∧ Ssk_wit_d I ω c X u a i s x := by
   constructor
   · rintro ⟨d, S, hd, hx, ht⟩
@@ -95,7 +95,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 两种源解码具有同一载体和同一隶属关系，故全部原公式一致。 -/
-theorem smem_formula_l {c X R : M.Domain} (h : Smem_d I c X R)
+theoremₛ smem_formula_l {c X R} (h : Smem_d I c X R)
     (hn : Nonempty {x : M.Domain // M.mem x X}) {n} (φ : Formula 1 n)
     (ρ : Env (rt_model_l X hn) n) : Formula.satisfies ρ φ ↔
       Formula.satisfies (⟨ρ.bound, ρ.free⟩ : Env (smdl_structure_l I (R := R) h.1.2.1) n) φ := by
@@ -106,20 +106,20 @@ theorem smem_formula_l {c X R : M.Domain} (h : Smem_d I c X R)
   exact Iff.of_eq (congrArg (fun r : {a // M.mem a X} → {a // M.mem a X} → Prop =>
     Formula.satisfies (ℳ := ⟨{a // M.mem a X}, hn, r⟩) ⟨bound, free⟩ φ) eq).symm
 
-theorem smem_delta_image_l {c X R : M.Domain} (hm : Smem_d I c X R) (hX : M.TransitiveSet X)
-    {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) n) :
+theoremₛ smem_delta_image_l {c X R} (hm : Smem_d I c X R) (hX : M.TransitiveSet X)
+    {n} {φ} (hd : φ.IsDelta0) (ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l Subtype.val ρ) φ := by
   obtain_dep ⟨x, hx⟩ := hm.1.2.1
   let ne : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
   exact (smem_formula_l I hm ne φ ⟨ρ.bound, ρ.free⟩).symm.trans (rt_model_delta_l hX ne hd _)
 
-theorem smem_sub_l {c d U R X S : M.Domain} (h : Smem_d I c U R) (s : Ssub_d I c d U R X S) : Smem_d I d X S := by
+theoremₛ smem_sub_l {c d U R X S} (h : Smem_d I c U R) (s : Ssub_d I c d U R X S) : Smem_d I d X S := by
   refine ⟨s.target, fun x y => (s.relation x y).trans ?_⟩
   exact ⟨fun ⟨hx, hy, hxy⟩ => ⟨hx, hy, ((h.2 x y).mp hxy).2.2⟩,
     fun ⟨hx, hy, hxy⟩ => ⟨hx, hy, (h.2 x y).mpr ⟨s.subset x hx, s.subset y hy, hxy⟩⟩⟩
 
-theorem selem_sigma1_sub_l (hZF : M.Models ZF) {ω c d U R X S : M.Domain} (hω : M.IsOmega ω)
-    (h : Smem_d I c U R) (s : Ssub_d I c d U R X S) (he : Selem_d I ω c d) : S1_sub_d X U := by
+theoremₛ selem_sigma1_sub_l (hZF : M.Models ZF) {ω c d U R X S} (hω : M.IsOmega ω)
+    (h : Smem_d I c U R) (s) (he : Selem_d I ω c d) : S1_sub_d X U := by
   have small := smem_sub_l I h s
   refine ⟨s.subset, s.target.2.1.elim (fun x hx => ⟨⟨x, hx⟩⟩), ?_⟩
   intro hX hU n φ ρ η same

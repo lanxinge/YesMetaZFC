@@ -26,11 +26,11 @@ end
 
 /-- 每层从当前稠密族选取首个可细化的分割。所有输出均在同一个 P(Q) 中，
     内部 ω 递归和候选选择只用分离、幂集及给定的实际序数枚举原则。 -/
-theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν t, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) t ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) t ν A)
-    {ω D J S Q P H : M.Domain} (hw : M.IsOmega ω) (hP : M.IsPowerSetOf P Q)
+    {ω D J S Q P H} (hw : M.IsOmega ω) (hP : M.IsPowerSetOf P Q)
     (hQ : Id_pos_carrier_d D J Q) (hS : M.mem S Q)
     (hH : M.IsSetFunctionFromTo (kp_pair_l kp) H ω P)
     (dense : ∀ n E, M.mem n ω → Rd_entry_d n E H → ∀ B, M.mem B Q → M.MemberSubset B S →
@@ -78,13 +78,7 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
       by_cases h : ∃ i, M.mem i ω ∧ ∃ V,
           M.SuccessorOf n i ∧ Rd_entry_d i V G ∧ Id_part_d D J S V
       · obtain_dep ⟨i,hi,V,s,iv,p⟩ := h
-        let ψ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest) }
-        let η : Env M 1 := ⟨fun _ => V,fun _ => V⟩
-        obtain_dep ⟨C,hC⟩ := sep ψ η E
-        have cut a : M.mem a C ↔ M.mem a E ∧ ∃ b, M.mem b V ∧ M.MemberSubset a b := by
-          refine (hC a).trans (and_congr_right fun _ => ?_)
-          simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
-          rfl
+        obtainₛ C, cut := ⟪a ∈ E | ∃ b ∈ V, a ⊆ b⟫ via sep
         have dC B (bQ : M.mem B Q) (bS : M.MemberSubset B S) :
             ∃ a, M.mem a C ∧ M.MemberSubset a B := by
           obtain_dep ⟨b,U,bV,uP,ub,uB⟩ := p.2.2.2 B ((hQ B).mp bQ) bS
@@ -100,13 +94,8 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
       · obtain_dep ⟨W,wE,p⟩ := partition subE d
         obtain_dep ⟨wP,wH⟩ := base p wE
         exact ⟨W,wP,p,wH,fun i hi V hV => (h ⟨i,hi,V,hV⟩).elim⟩
-    let η : Env M 8 := ⟨fun i => [ω,D,J,S,H,t,G,n].get i,fun _ => ω⟩
-    let χ : UnarySchema 8 := {
-      code := closedₛ part_index_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-        (.bound 6) (.bound 7) (.bound 8) .newest }
-    obtain_dep ⟨C,hC⟩ := sep χ η ν
-    have index i : M.mem i C ↔ M.mem i ν ∧ ∃ W, Rd_entry_d i W t ∧ Part_next_d ω D J S H G n W :=
-      (hC i).trans (and_congr_right fun _ => readₛ part_index_sat_l kp.1 (η.push i) ..)
+    obtainₛ C, index := ⟪i ∈ ν |
+      ∃ W, Rd_entry_d(i, W, t) ∧ Part_next_d(ω, D, J, S, H, G, n, W)⟫ via sep
     obtain_dep ⟨W,wP,wG⟩ := candidates
     obtain_dep ⟨i,hi,iw⟩ := onto W wP
     obtain_dep ⟨j,hj,least⟩ := oν.wellOrder.least C (fun a ha => ((index a).mp ha).1)
@@ -131,7 +120,7 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · exact ft.1.2 i W V iw ((kp.1.eq_of_same_members _ _ eq).symm ▸ jv)
     · exact (mj i ij W iw ((next W).mp wG)).elim
     · exact (mi j ji V jv ((next V).mpr vK)).elim
-  obtain_dep ⟨Z,hZ⟩ := KP.kprod_exists_l kp ω P
+  obtainₛ Z, hZ := ⟪ω ×ₖ P⟫
   obtain_dep ⟨K,hK⟩ := power Z
   obtain_dep ⟨F,ff,step⟩ := wf_bounded_recursion_sep_l I total unique kp sep hZ hK wf
   have selected {n W} (e : Rd_entry_d n W F) : Part_next_d ω D J S H F n W := by

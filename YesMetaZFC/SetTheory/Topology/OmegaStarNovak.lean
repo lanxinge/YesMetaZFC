@@ -21,7 +21,7 @@ set_predicate Os_novak_cover_d / os_novak_cover_m (θ P S τ) in M using I :=
 private set_predicate Os_compl_of_d / os_compl_of_m (S A V) in M :=
   ⟪∀ p, p ∈ V ↔ p ∈ S ∧ p ∉ A⟫
 
-private theorem os_complement_family_l (Z : M.Models ZFC) {θ S D}
+private theoremₛ os_complement_family_l (Z : M.Models ZFC) {θ S D}
     (small : M.CardinalLessOrEqual I D θ) :
     ∃ E, M.CardinalLessOrEqual I E θ ∧
       ∀ V, M.mem V E ↔ ∃ A, M.mem A D ∧ Os_compl_of_d S A V := by
@@ -32,7 +32,7 @@ private theorem os_complement_family_l (Z : M.Models ZFC) {θ S D}
   obtain ⟨_,G,g,view⟩ := ZFC.collect_choice_l I Z φ ρ D (by
     intro A _
     exact (KP.difference_exists_d (ZF.modelsKP h) A S).imp fun V v => (sat A V).mpr v)
-  obtain ⟨E,r⟩ := ZF.exists_range_of_setFunction h I g.1 g.2.1
+  obtainₛ E, r := ⟪ranₛ(G)⟫
   have view' V : M.mem V E ↔ ∃ A, M.mem A D ∧ Os_compl_of_d S A V := by
     refine (r V).trans ⟨fun ⟨A,av⟩ => ⟨A,g.input_mem_of_pairMember av,(sat A V).mp (view A V av)⟩,?_⟩
     rintro ⟨A,ad,v⟩
@@ -47,7 +47,7 @@ private theorem os_complement_family_l (Z : M.Models ZFC) {θ S D}
   exact ⟨E,ZF.exists_compositionInjection h I hf hk,view'⟩
 
 /-- 在 ω* 的 Stone 基上，闭无处稠密覆盖与稠密开集交互为补集。 -/
-theorem os_novak_iff_cover_l (Z : M.Models ZFC) {ω θ P S τ} (space : Os_space_d I ω P S τ) :
+theoremₛ os_novak_iff_cover_l (Z) {ω θ P S τ} (space : Os_space_d I ω P S τ) :
     Os_novak_gt_d I θ P S τ ↔ Os_novak_cover_d I θ P S τ := by
   classical
   have cover {F U} (cl : Tp_closed_d S τ F) (u : Os_compl_of_d S F U) : M.mem U τ := by
@@ -62,7 +62,7 @@ theorem os_novak_iff_cover_l (Z : M.Models ZFC) {ω θ P S τ} (space : Os_space
       have ⟨cl,nd⟩ := closed F fd
       exact ⟨cover cl u,fun A ap h => (nd A ap h).imp fun q ⟨qs,aq,qF⟩ => ⟨(u q).mpr ⟨qs,qF⟩,aq⟩⟩)
     refine ⟨p,ps,fun F fd => ?_⟩
-    obtain ⟨U,u⟩ := KP.difference_exists_d (ZF.modelsKP (ZFC.models_zf_l Z)) F S
+    obtainₛ U, u := ⟪z ∈ S | z ∉ F⟫
     exact ((u p).mp (pE U ((read U).mpr ⟨F,fd,u⟩))).2
   · intro bound D small open'
     obtain ⟨E,le,read⟩ := os_complement_family_l I Z (S := S) small
@@ -79,7 +79,7 @@ theorem os_novak_iff_cover_l (Z : M.Models ZFC) {ω θ P S τ} (space : Os_space
         obtain ⟨q,qu,aq⟩ := dense A ap hit
         exact ⟨q,op.1 q qu,aq,fun qf => ((c q).mp qf).2 qu⟩)
     refine ⟨p,ps,fun U ud => ?_⟩
-    obtain ⟨F,c⟩ := KP.difference_exists_d (ZF.modelsKP (ZFC.models_zf_l Z)) U S
+    obtainₛ F, c := ⟪z ∈ S | z ∉ U⟫
     exact Classical.byContradiction fun no => pE F ((read F).mpr ⟨U,ud,c⟩) ((c p).mpr ⟨ps,no⟩)
 
 end YesMetaZFC.SetTheory.Topology

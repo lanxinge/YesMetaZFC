@@ -21,7 +21,7 @@ noncomputable def pure_raise_m : {n : Nat} → Formula 0 n → Formula 1 n
   | _, .forallE φ => .forallE (pure_raise_m φ)
   | _, .existsE φ => .existsE (pure_raise_m φ)
 
-theorem pure_raise_closed_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) : (pure_raise_m φ).FreeClosed := by
+theoremₛ pure_raise_closed_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed) : (pure_raise_m φ).FreeClosed := by
   induction φ <;> simp only [pure_raise_m, Definitional.Formula.FreeClosed] at hφ ⊢
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
   case neg φ ih => exact ih hφ
@@ -29,7 +29,7 @@ theorem pure_raise_closed_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) :
   case forallE φ ih | existsE φ ih => exact ih hφ
   all_goals assumption
 
-theorem pure_raise_sat_l {M : Structure.{u}} {n : Nat} (φ : Formula 0 n) (ρ : Env M n) :
+theoremₛ pure_raise_sat_l {M : Structure.{u}} {n : Nat} (φ) (ρ : Env M n) :
     Formula.satisfies ρ (pure_raise_m φ) ↔ Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
   induction φ <;> simp only [pure_raise_m, Formula.satisfies, Definitional.Semantics.satisfies]
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
@@ -42,7 +42,7 @@ theorem pure_raise_sat_l {M : Structure.{u}} {n : Nat} (φ : Formula 0 n) (ρ : 
   case existsE φ ih => exact exists_congr (fun x => ih (ρ.push x))
   all_goals rfl
 
-theorem pure_closed_env_l {M : Structure.{u}} {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
+theoremₛ pure_closed_env_l {M : Structure.{u}} {n : Nat} (φ hφ)
     {ρ η : Env M n} (he : ρ.bound = η.bound) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation η φ :=

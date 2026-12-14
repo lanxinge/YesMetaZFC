@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 先取出查询的四个实参，再核验原生真值。编译所得查询只使用有限低序数和默认值。 -/
-theorem Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n F r : M.Domain}
+theoremₛ Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n F r}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R)
     (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ Y) (uY : M.mem u Y)
@@ -106,11 +106,8 @@ theorem Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n F r
     (run fs.1.1 fs.2 cap (fT.mono_target_l I low) app hs tr uY pY ⟨x,xY⟩).trans (test ⟨x,xY⟩)⟩
 
 /-- 投影界内的任意 Σ₁ 子集都是同一张主码上的一列，截取只涉及一个序数界。 -/
-theorem Ra_mc_d.bounded_section_l (Z : M.Models ZF) {ω A α e Y R ρ u Q ξ D : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R)
-    (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ Y) (uY : M.mem u Y)
-    (gen : Ra_r1_gen_d (ZF.modelsKP Z) ω e Y ρ u) (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q)
+theoremₛ Ra_mc_d.bounded_section_l (Z) {ω A α e Y R ρ u Q ξ D}
+    (hw oa hY hs lim low uY gen) (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q)
     (sub : M.MemberSubset ξ ρ) (hD : Ra_s1_subset_d (kp_pair_l (ZF.modelsKP Z)) ω e Y ξ D) :
     ∃ j s t n, M.mem j ω ∧ M.mem n ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s n ρ ∧
       KPair_d M t j s ∧ ∀ x, M.mem x D ↔ M.mem x ξ ∧ Rd_entry_d x t Q := by
@@ -128,13 +125,10 @@ theorem Ra_mc_d.bounded_section_l (Z : M.Models ZF) {ω A α e Y R ρ u Q ξ D :
       ((code.section_l Z hw kt nw fS iw idx num hb).trans (and_iff_right (sub x hx))).symm)⟩
 
 /-- 在低层构造装下整段查询的实际乘积。主码在这个乘积上的迹经一次取纤维恢复原子集。 -/
-theorem Ra_mc_d.bounded_trace_l (Z : M.Models ZF) {ω A α e Y R ρ u Q B ξ D : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R)
-    (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ Y) (uY : M.mem u Y)
-    (gen : Ra_r1_gen_d (ZF.modelsKP Z) ω e Y ρ u) (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q)
+theoremₛ Ra_mc_d.bounded_trace_l (Z) {ω A α e Y R ρ u Q B ξ D}
+    (hw oa hY hs lim low uY gen code)
     (cl : Rd_closed_d B) (base : M.MemberSubset ρ B) (lt : M.mem ξ ρ)
-    (hD : Ra_s1_subset_d (kp_pair_l (ZF.modelsKP Z)) ω e Y ξ D) :
+    (hD) :
     ∃ W t T, M.mem W B ∧ M.mem t B ∧ Rd_fun_d .pair t t t T ∧ Rd_fun_d .prod ξ T ξ W ∧
       ∀ V, Ra_cut_d Q W V → Rd_fiber_d V t D := by
   let k := ZF.modelsKP Z

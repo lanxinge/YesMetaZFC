@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
+theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
     (sub : M.MemberSubset α β) : M.MemberSubset V W ∧ (M.mem α β → M.mem V W) := by
   obtain_dep ⟨B, F, left⟩ := vc_complete_l hKP h
   obtain_dep ⟨C, G, right⟩ := vc_complete_l hKP k
@@ -65,7 +65,7 @@ theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
     exact (right V).2.2.2.mpr ⟨α, ha, Q, hQ, eQ, fun t ht => eq ▸ ht⟩
 
 /-- 用层值自身容纳历史值域；原函数图由较高极限层的关系闭包回收。 -/
-theorem KP.v_history_inside_l {δ U α V : M.Domain} (upper : V_d I δ U) (limit : M.IsLimitOrdinal δ)
+theoremₛ KP.v_history_inside_l {δ U α V} (upper : V_d I δ U) (limit : M.IsLimitOrdinal δ)
     (hα : M.mem α U) (hV : M.mem V U) (lower : V_d I α V) :
     ∃ F, M.mem F U ∧ ∀ t, Vc_d α V V F t := by
   obtain_dep ⟨B, F, cert⟩ := vc_complete_l hKP lower

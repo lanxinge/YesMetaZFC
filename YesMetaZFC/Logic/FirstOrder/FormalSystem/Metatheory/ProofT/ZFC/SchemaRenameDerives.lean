@@ -7,7 +7,7 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem positive (target : Nat) (table : List Nat) (input output : Tree)
+theoremₛ positive (target : Nat) (table : List Nat) (input output : Tree)
     (h : SchemaRename.run target table input = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(target)) (numₘ(listValue table))
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
@@ -22,7 +22,7 @@ theorem positive (target : Nat) (table : List Nat) (input output : Tree)
     (node_evaluate intrinsic_zfc_certificate_core 5 [target, listValue table, treeValue input, treeValue output])) hGraph
 
 /-- 包括解析失败、整表越界，以及解析成功但给出另一个输出的所有情况。 -/
-theorem negative (target : Nat) (table : List Nat) (input output : Tree)
+theoremₛ negative (target table input output)
     (h : SchemaRename.run target table input ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(target)) (numₘ(listValue table))
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
@@ -32,7 +32,7 @@ theorem negative (target : Nat) (table : List Nat) (input output : Tree)
     (node_evaluate intrinsic_zfc_certificate_core 5 [target, listValue table, treeValue input, treeValue output])) hGraph
 
 /-- 六个实际模式位置均消费同一公式；不再留下重命名器的对象表示合同。 -/
-theorem site_positive (site : SchemaRename.Site) (parameterCount : Nat)
+theoremₛ site_positive (site : SchemaRename.Site) (parameterCount : Nat)
     (body : _root_.YesMetaZFC.SetTheory.Definitional.Project.Formula 1 (site.sourceDepth parameterCount))
     (hClosed : body.FreeClosed) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(site.targetDepth parameterCount))
@@ -40,13 +40,13 @@ theorem site_positive (site : SchemaRename.Site) (parameterCount : Nat)
       (numₘ(treeValue (ProjectEncode.formula (body.rename (site.mapping parameterCount)))) : Code)) := by
   balance [positive, site.run_encode]
 
-theorem site_negative (site : SchemaRename.Site) (parameterCount : Nat) (input output : Tree)
+theoremₛ site_negative (site parameterCount input output)
     (h : SchemaRename.run (site.targetDepth parameterCount) (site.table parameterCount) input ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(site.targetDepth parameterCount))
       (numₘ(listValue (site.table parameterCount))) (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) :=
   negative _ _ _ _ h
 
-private theorem tree_arguments (target : Nat) (table : List Nat) (input output : Tree) :
+private theoremₛ tree_arguments (target table input output) :
     Derives intrinsic_zfc_theory []
       (IntrinsicQuotation.node 5 [numₘ(target), numₘ(listValue table), numₘ(treeValue input), numₘ(treeValue output)] ≐ₘ
         IntrinsicQuotation.node 5 [numₘ(target), structural_list_code_term (table.map (fun n => (numₘ(n) : Code))),
@@ -56,14 +56,14 @@ private theorem tree_arguments (target : Nat) (table : List Nat) (input output :
       (.cons (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core input))
         (.cons (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core output)) .nil))))
 
-theorem positive_at_tree (target : Nat) (table : List Nat) (input output : Tree)
+theoremₛ positive_at_tree (target table input output)
     (h : SchemaRename.run target table input = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(target))
       (structural_list_code_term (table.map (fun n => numₘ(n))))
       (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) := by
   balance [ObjectHorn.transport, tree_arguments, positive]
 
-theorem negative_at_tree (target : Nat) (table : List Nat) (input output : Tree)
+theoremₛ negative_at_tree (target table input output)
     (h : SchemaRename.run target table input ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(target))
       (structural_list_code_term (table.map (fun n => numₘ(n))))

@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem cl_rp_asymm_l {X κ U R f g : M.Domain}
+private theoremₛ cl_rp_asymm_l {X κ U R f g}
     (base : Base_d κ U) (proper : ∀ A, M.mem A U → ∃ i, M.mem i A) (Rmem : Rd_fun_d .mem X X X R)
     (ff : Fn0_d κ X f) (gf : Fn0_d κ X g)
     (fg : Rp_rel_d I X U R f g) (gg : Rp_rel_d I X U R g f) : False := by
@@ -22,7 +22,7 @@ private theorem cl_rp_asymm_l {X κ U R f g : M.Domain}
   have ey := (fn0_function_l K gf).1.2 i v y iv iy
   have xl := ((cl_mem_graph_l K Rmem).mp xy).2.2
   have yl : M.mem y x := ex ▸ ey ▸ ((cl_mem_graph_l K Rmem).mp vw).2.2
-  obtain_dep ⟨D,hD⟩ := KP.exists_pair K x y
+  obtainₛ D, hD := ⟪{x, y}⟫
   obtain_dep ⟨s,sD,min⟩ := KP.mem_minimal_exists_d K ⟨x,(hD x).mpr (.inl rfl)⟩
   rcases (hD s).mp sD with rfl | rfl
   · exact min y ((hD y).mpr (.inr rfl)) yl
@@ -30,13 +30,13 @@ private theorem cl_rp_asymm_l {X κ U R f g : M.Domain}
 
 /-- 共同原始商中 g_π 以下的整个初段由实际集合图坍塌到 π 的原满射值域。
     后继滤基只需相对正规性和尾集，证明不使用整个商的良基性。 -/
-theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
-    (cover : Cl_kp_cover_d Z X) (base : Base_d κ U) (proper : ∀ A, M.mem A U → ∃ i, M.mem i A)
+theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
+    (cover : Cl_kp_cover_d Z X) (base proper)
     (inSource : M.MemberSubset U X) (normal : Cl_normal_d X κ U)
     (tail : ∀ n, M.mem n κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem n i)
     (ok : M.IsOrdinal κ) (o : M.IsOrdinal γ)
     (kX : M.mem κ X) (γX : M.mem γ X) (pX : M.mem p X) (pf : Fn0_d κ γ p)
-    (onto : M.IsSetSurjectiveOnto I p κ γ) (Rmem : Rd_fun_d .mem X X X R)
+    (onto : M.IsSetSurjectiveOnto I p κ γ) (Rmem)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f)
     (model : Rp_model_d I κ X U R c G P C T) (cg : Cl_canonical_d γ p g) (gb : Rd_entry_d g b P) :
     ∃ D J,
@@ -44,11 +44,7 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
       ∀ x β, Rd_entry_d x β J ↔ M.mem x D ∧ M.mem β γ ∧
         ∃ f, M.mem f G ∧ Cl_canonical_d β p f ∧ Rd_entry_d f x P := by
   have gf := model.map.functions g (model.map.projection.input_mem_of_pairMember gb)
-  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  let η : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
-  obtain_dep ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
-  have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+  obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have γsub : M.MemberSubset γ X := by
     obtain_dep ⟨B,_,_,sub,inside,tr,_,_,_⟩ := cover [γ] (by simpa using γX)
     exact fun a ha => sub a (tr γ (inside γ (by simp)) a ha)
@@ -89,29 +85,22 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
       exact (cl_rp_asymm_l Z base proper Rmem ff ff fh fh).elim
     · exact ad
     · exact (cl_rp_asymm_l Z base proper Rmem ff hf fh (forward da dγ aγ hf ff ch cf)).elim
-  let φ : BinarySchema 4 := {code := closedₛ .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
-    (.conj (cl_canonical_m (.bound 1) (.bound 5) .newest) (rd_entry0_m .newest (.bound 2) (.bound 6))))}
-  let ρ : Env M 4 := ⟨fun i => [γ,G,p,P].get i,fun _ => P⟩
-  have read x a : φ.denote ρ x a ↔ M.mem a γ ∧ ∃ f, M.mem f G ∧ Cl_canonical_d a p f ∧ Rd_entry_d f x P := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
-      Formula.satisfies_mem_iff,cl_canonical_sat_l K,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨J,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := γ)
-    (fun x hx => by
-      obtain_dep ⟨a,f,aγ,fG,cf,fx⟩ := name x hx
-      exact ⟨a,(read x a).mpr ⟨aγ,f,fG,cf,fx⟩⟩)
-    (fun x _ a d hx hy => by
-      obtain_dep ⟨aγ,f,fG,cf,fx⟩ := (read x a).mp hx
-      obtain_dep ⟨dγ,h,hG,ch,hx⟩ := (read x d).mp hy
-      have none : ¬ Rd_entry_d x x T := fun xt => by
-        have fh := (model.relation f f x x fx fx).mp xt
-        balance [cl_rp_asymm_l, ((pool f).mp fG).2]
-      rcases o.wellOrder.linear.compare a aγ d dγ with eq | ad | da
-      · exact Z.1.eq_of_same_members a d eq
-      · exact (none ((compare aγ dγ fG hG cf ch fx hx).mpr ad)).elim
-      · exact (none ((compare dγ aγ hG fG ch cf hx fx).mpr da)).elim)
-    (fun x a _ h => ((read x a).mp h).1)
-  have tab x a := (rows x a).trans (and_congr_right fun _ => read x a)
+  obtainₛ J, fn, tab := ⟪x ∈ D ↦ a ∈ γ | a ∈ γ ∧ ∃ f ∈ G, Cl_canonical_d(a, p, f) ∧ Rd_entry_d(f, x, P)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨a,f,aγ,fG,cf,fx⟩ := name x hx
+    exact ⟨a,⟨aγ,f,fG,cf,fx⟩⟩
+  case unique =>
+    intro x _ a d hx hy
+    obtain_dep ⟨aγ,f,fG,cf,fx⟩ := hx
+    obtain_dep ⟨dγ,h,hG,ch,hx⟩ := hy
+    have none : ¬ Rd_entry_d x x T := fun xt => by
+      have fh := (model.relation f f x x fx fx).mp xt
+      balance [cl_rp_asymm_l, ((pool f).mp fG).2]
+    rcases o.wellOrder.linear.compare a aγ d dγ with eq | ad | da
+    · exact Z.1.eq_of_same_members a d eq
+    · exact (none ((compare aγ dγ fG hG cf ch fx hx).mpr ad)).elim
+    · exact (none ((compare dγ aγ hG fG ch cf hx fx).mpr da)).elim
   refine ⟨D,J,below,⟨o.transitive,fn0_of_function_l K fn,?_,?_,?_⟩,tab⟩
   · intro a aγ
     obtain_dep ⟨f,x,fG,cf,fx,xD⟩ := choose a aγ
@@ -127,13 +116,8 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
     balance [compare]
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
-theorem cl_canonical_initial_l {X κ γ p U : M.Domain}
-    (cover : Cl_kp_cover_d Z X) (base : Base_d κ U) (proper : ∀ A, M.mem A U → ∃ i, M.mem i A)
-    (inSource : M.MemberSubset U X) (normal : Cl_normal_d X κ U)
-    (tail : ∀ n, M.mem n κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem n i)
-    (ok : M.IsOrdinal κ) (o : M.IsOrdinal γ)
-    (kX : M.mem κ X) (γX : M.mem γ X) (pX : M.mem p X) (pf : Fn0_d κ γ p)
-    (onto : M.IsSetSurjectiveOnto I p κ γ) :
+theoremₛ cl_canonical_initial_l ..
+    (cover base proper inSource normal tail ok o kX γX pX pf onto) :
     ∃ R G c P C T g b D J,
       Rd_fun_d .mem X X X R ∧ (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d κ X f) ∧
       Rp_model_d I κ X U R c G P C T ∧ Cl_canonical_d γ p g ∧ Rd_entry_d g b P ∧

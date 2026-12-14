@@ -36,7 +36,7 @@ private set_predicate Fc_raise_d / fc_raise_m (ω μ X A T K R Y) in M using I :
 
 section
 variable (Z : M.Models ZF)
-theorem Fc_high_d.of_bound_l {μ δ : M.Domain} (lim : M.IsLimitOrdinal δ)
+theoremₛ Fc_high_d.of_bound_l {μ δ} (lim : M.IsLimitOrdinal δ)
     (h : ∀ D, M.MemberSubset D δ → M.CardinalLessOrEqual I D μ → M.IsBoundedSubsetOfOrdinal D δ) :
     Fc_high_d I μ δ := by
   intro D sub small
@@ -46,7 +46,7 @@ theorem Fc_high_d.of_bound_l {μ δ : M.Domain} (lim : M.IsLimitOrdinal δ)
     ((lim.1.mem bd).transitive a ab x)⟩
 
 include Z in
-theorem ZF.range_size_l {A X μ f Y : M.Domain} (om : M.IsOrdinal μ)
+theoremₛ ZF.range_size_l {A X μ f Y} (om : M.IsOrdinal μ)
     (small : M.CardinalLessOrEqual I A μ) (fn : M.IsSetFunctionFromTo I f A X)
     (ran : M.IsRangeOf I Y f) : M.CardinalLessOrEqual I Y μ := by
   have onto : M.IsSetFunctionFromTo I f A Y := ⟨fn.1, fn.2.1, fun x hx =>
@@ -63,15 +63,15 @@ variable {ω μ X A T D K R i : M.Domain}
   (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
 
 include C hw inf in
-private theorem fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I R i)
+private theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I R i)
     (rows : ∀ j B, M.PairMember I j B R → M.MemberSubset B X ∧ M.CardinalLessOrEqual I B μ) :
     ∃ L U, M.IsRangeOf I L R ∧ M.IsUnionOf U L ∧ M.MemberSubset U X ∧
       M.CardinalLessOrEqual I U μ ∧ ∀ x, M.mem x U ↔ Fc_seen_d I R x := by
-  obtain_dep ⟨L, hl⟩ := ZF.exists_range_of_setFunction Z I seq.2.1 seq.2.2
+  obtainₛ L, hl := ⟪ranₛ(R)⟫ via seq.2
   have fn : M.IsSetFunctionFromTo I R i L := ⟨seq.2.1, seq.2.2, fun j hj =>
     ((seq.2.2 j).mp hj).imp fun B jb => ⟨(hl B).mpr ⟨j, jb⟩, jb⟩⟩
   have small := ZF.range_size_l I Z inf.1.1 (ZF.exists_inclusionInjection Z I im) fn hl
-  obtain_dep ⟨U, hu⟩ := KP.exists_union k L
+  obtainₛ U, hu := ⟪⋃L⟫
   have row B (bl : M.mem B L) := ((hl B).mp bl).elim fun j jb => rows j B jb
   refine ⟨L, U, hl, hu, ?_, ZFC.infinite_union_l I C hw inf small hu (fun B bl => (row B bl).2), ?_⟩
   · intro x hx
@@ -86,17 +86,14 @@ private theorem fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLeng
       exact ⟨B, (hl B).mpr ⟨j, jb⟩, xb⟩
 
 include C inf in
-private theorem fc_upper_l {U : M.Domain} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
+private theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
     (um : M.CardinalLessOrEqual I U μ) (seen : ∀ x, M.mem x U ↔ Fc_seen_d I R x) :
     ∃ S, M.MemberSubset S X ∧ M.CardinalLessOrEqual I S μ ∧
       ∀ a, Fc_seen_d I R a → Fc_high_d I μ a → ∃ b, M.mem b S ∧ Fc_above_d I R a b := by
-  let φ : UnarySchema 1 := {code := closedₛ fc_high_m (𝒞 := 𝒞) (.bound 1) .newest}
-  obtain_dep ⟨P, hp⟩ := ZF.separation_exists_d Z φ ⟨fun _ => μ, fun _ => μ⟩ U
-  have read a : M.mem a P ↔ M.mem a U ∧ Fc_high_d I μ a :=
-    (hp a).trans (and_congr_right fun _ => readₛ fc_high_sat_l I Z.1 ..)
+  obtainₛ P, read := ⟪a ∈ U | Fc_high_d(μ, a)⟫ using I
   have small {D} (sub : M.MemberSubset D U) : M.CardinalLessOrEqual I D μ := by
     obtain_dep ⟨g, gi⟩ := um
-    obtain_dep ⟨f, fi⟩ := ZF.exists_inclusionInjection Z I sub
+    obtainₛ f, fi := ⟪D ↪ U⟫ using I via sub
     balance [ZF.exists_compositionInjection Z]
   let ψ : BinarySchema 1 := {code := closedₛ fc_above_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
@@ -104,11 +101,11 @@ private theorem fc_upper_l {U : M.Domain} (tr : M.TransitiveSet X) (ux : M.Membe
   obtain_dep ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C ψ ρ (X := P) (Y := X) (by
     intro a ha
     obtain ⟨au, high⟩ := (read a).mp ha
-    obtain_dep ⟨D, hd⟩ := KP.intersection_exists_d k U a
+    obtainₛ D, hd := ⟪z ∈ U | z ∈ a⟫
     obtain_dep ⟨b, ba, db⟩ := high D (fun x hx => ((hd x).mp hx).2) (small (fun x hx => ((hd x).mp hx).1))
     exact ⟨b, tr a (ux a au) b ba, (sat a b).mpr ⟨ba, fun x xa xs =>
       db x ((hd x).mpr ⟨(seen x).mpr xs, xa⟩)⟩⟩)
-  obtain_dep ⟨S, hs⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ S, hs := ⟪ranₛ(f)⟫
   have pm := small (D := P) (fun a ha => ((read a).mp ha).1)
   refine ⟨S, fun b hb => ((hs b).mp hb).elim fun _ ab => fn.output_mem_of_pairMember ab,
     ZF.range_size_l I Z inf.1.1 pm fn hs, ?_⟩
@@ -117,16 +114,14 @@ private theorem fc_upper_l {U : M.Domain} (tr : M.TransitiveSet X) (ux : M.Membe
   exact ⟨b, (hs b).mpr ⟨a, ab⟩, (sat a b).mp (sel a b ab)⟩
 
 include C hw inf in
-private theorem fc_raise_l (tr : M.TransitiveSet X) (ax : M.MemberSubset A X)
+private theoremₛ fc_raise_l (tr) (ax : M.MemberSubset A X)
     (am : M.CardinalLessOrEqual I A μ) (fn : M.IsSetFunctionFromTo I K D X)
-    (tm : M.CardinalLessOrEqual I T μ) (im : M.MemberSubset i μ)
-    (seq : M.IsSequenceOfLength I R i)
-    (rows : ∀ j B, M.PairMember I j B R → M.MemberSubset B X ∧ M.CardinalLessOrEqual I B μ) :
+    (tm : M.CardinalLessOrEqual I T μ) (im seq rows) :
     ∃ Y, Fc_raise_d I ω μ X A T K R Y := by
   obtain_dep ⟨_, U, _, _, ux, um, seen⟩ := fc_prefix_l I C hw inf im seq rows
   obtain_dep ⟨S, sx, sm, upper⟩ := fc_upper_l I C inf tr ux um seen
-  obtain_dep ⟨B, hb⟩ := KP.exists_unionOfTwo k A U
-  obtain_dep ⟨E, he⟩ := KP.exists_unionOfTwo k B S
+  obtainₛ B, hb := ⟪A ∪ U⟫
+  obtainₛ E, he := ⟪B ∪ S⟫
   have em := ZF.infinite_union_two_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf am um hb) sm he
   have ex : M.MemberSubset E X := fun x hx =>
     ((he x).mp hx).elim (fun xb => ((hb x).mp xb).elim (ax x) (ux x)) (sx x)
@@ -142,7 +137,7 @@ private set_predicate Fc_enter_d / fc_enter_m (R x i) in M using I :=
   ⟪∃ B, Formula.satisfies_orderedPairMem_iff(i,B,R) ∧ x ∈ B⟫
 
 include C in
-private theorem fc_seen_bound_l {θ H L : M.Domain} (reg : M.IsRegularCardinal I θ)
+private theoremₛ fc_seen_bound_l {θ H L} (reg : M.IsRegularCardinal I θ)
     (wt : M.mem ω θ) (seq : M.IsSequenceOfLength I R θ) (seen : ∀ x, M.mem x H ↔ Fc_seen_d I R x)
     (lh : M.MemberSubset L H) (lw : M.CardinalLessOrEqual I L ω) :
     ∃ i, M.mem i θ ∧ ∀ x, M.mem x L → ∃ j, M.mem j i ∧ Fc_enter_d I R x j := by
@@ -158,9 +153,7 @@ private theorem fc_seen_bound_l {θ H L : M.Domain} (reg : M.IsRegularCardinal I
 
 include C hw inf in
 /-- 对所有已经进入壳的高共尾度序数，壳在该序数上的迹都没有可数共尾子集。 -/
-theorem ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr : M.TransitiveSet X)
-    (ax : M.MemberSubset A X) (am : M.CardinalLessOrEqual I A μ)
-    (fn : M.IsSetFunctionFromTo I K D X) (tm : M.CardinalLessOrEqual I T μ) :
+theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
     ∃ H, M.MemberSubset A H ∧ M.MemberSubset H X ∧ M.CardinalLessOrEqual I H μ ∧ Fc_closed_d I ω T K H ∧
       ∀ a, M.mem a H → Fc_high_d I μ a → Fc_countable_trace_d I ω a H := by
   obtain_dep ⟨θ, ht⟩ := ZF.exists_hartogsNumber Z I ω
@@ -210,7 +203,7 @@ theorem ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr : M.TransitiveSet X)
     obtain_dep ⟨_, _, raise⟩ := read rs ib
     exact raise.2.2.2.1
   · intro a ah high D dh da dw
-    obtain_dep ⟨E, he⟩ := KP.exists_insert k D a
+    obtainₛ E, he := ⟪D ∪ {a}⟫
     have eh : M.MemberSubset E H := fun x xe => ((he x).mp xe).elim (dh x) (fun eq => eq.symm ▸ ah)
     have ew := ZF.infinite_insert_l I Z hw
       ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ p => p)⟩ dw he

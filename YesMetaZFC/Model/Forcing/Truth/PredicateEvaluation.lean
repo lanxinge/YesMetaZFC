@@ -14,7 +14,7 @@ local_alias "N" => rt_model_l X (Exists.elim (And.left (And.right (And.left s)))
 noncomputable def pf_env_l {L : Structure.{u}} {n} (ρ : Env L n) (ω Q T z p : L.Domain) : Env L (n+5) :=
   fenv_l (ρ.push ω) Q T z p
 
-theorem pf_scope_env_l {L : Structure.{u}} {n} (ρ : Env L n) (ω Q T z p x : L.Domain) :
+theoremₛ pf_scope_env_l {L : Structure.{u}} {n} (ρ : Env L n) (ω Q T z p x : L.Domain) :
     ((pf_env_l ρ ω Q T z p).push x).reindex pf_scope_l = pf_env_l (ρ.push x) ω Q T z p := by
   rw [Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
@@ -25,7 +25,7 @@ noncomputable def Pf_read_d {n} (ω Q T z : (Sp).Domain) (φ : Formula 1 (n+5)) 
   let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
   Rr_truth_d I X R φ (η.push p).bound
 
-theorem pf_read_l {n} (ω Q T z p : (Sp).Domain) {φ : Formula 1 (n+5)} (fc : φ.FreeClosed) (ρ : Env Sp n) :
+theoremₛ pf_read_l {n} (ω Q T z p : (Sp).Domain) {φ} (fc : φ.FreeClosed) (ρ : Env Sp n) :
     Pf_read_d Z s ω Q T z φ ρ p.val ↔ Formula.satisfies (pf_env_l ρ ω Q T z p) φ := by
   let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
   have eq : (η.push p.val).bound = fun i => ((pf_env_l ρ ω Q T z p).bound i).val :=
@@ -36,7 +36,7 @@ theorem pf_read_l {n} (ω Q T z p : (Sp).Domain) {φ : Formula 1 (n+5)} (fc : φ
   exact (rr_truth_native_l I (And.left (And.right (And.left s))) φ fc (pf_env_l ρ ω Q T z p).bound).trans
     (Formula.closed_env_l φ fc rfl)
 
-theorem pf_read_defined_l {n} (ω Q T z : (Sp).Domain) {φ : Formula 1 (n+5)} (fc : φ.FreeClosed) (ρ : Env Sp n) :
+theoremₛ pf_read_defined_l {n} (ω Q T z) {φ} (fc ρ) :
     Defined_d M (Pf_read_d Z s ω Q T z φ ρ) := by
   let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
   let a : Fin (n+5) → Term (n+7) := Fin.cases .newest (fun i => .bound ⟨i.val+3,by omega⟩)
@@ -50,12 +50,12 @@ theorem pf_read_defined_l {n} (ω Q T z : (Sp).Domain) {φ : Formula 1 (n+5)} (f
   change Rr_truth_d I X R φ _ ↔ Rr_truth_d I X R φ _
   rw [eq]
 
-theorem pf_pure_sat_l {n} (φ : Formula 1 n) (ρ : Env Sp n) :
+theoremₛ pf_pure_sat_l {n} (φ : Formula 1 n) (ρ) :
     Formula.satisfies ρ (pf_pure_m φ) ↔ Formula.satisfies (⟨ρ.bound,ρ.free⟩ : Env N n) φ :=
   (spred_core_sat_l I (ZF.modelsKP Z) s _ _ ⟨ρ.bound,ρ.free⟩).trans (source_core_sat_l _ _)
 
-theorem pf_neg_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
-    (φ : Formula 1 (n+5)) (ρ : Env Sp n) :
+theoremₛ pf_neg_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p)
+    (φ : Formula 1 (n+5)) (ρ) :
     Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_neg_m φ) ↔
       ∀ q : (Sp).Domain, Below_d N Q T z q p → ¬ Formula.satisfies (pf_env_l ρ ω Q T z q) φ := by
   simp only [pf_neg_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,
@@ -63,24 +63,24 @@ theorem pf_neg_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
     pf_env_l,fenv_l,Env.reindex_push_unaryUnderOne]
   rfl
 
-theorem pf_all_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
-    (φ : Formula 1 (n+6)) (ρ : Env Sp n) :
+theoremₛ pf_all_sat_l (xt) {n} (ω Q T z p)
+    (φ : Formula 1 (n+6)) (ρ) :
     Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_all_m φ) ↔
       ∀ t : (Sp).Domain, Name_d N Q t → Formula.satisfies (pf_env_l (ρ.push t) ω Q T z p) φ := by
   simp only [pf_all_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,pf_pure_sat_l Z s,
     name_sat_l N (rt_model_ext_l Z.1 xt _),Formula.satisfies_rename,pf_scope_env_l]
   rfl
 
-theorem pf_some_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
-    (φ : Formula 1 (n+6)) (ρ : Env Sp n) :
+theoremₛ pf_some_sat_l (xt) {n} (ω Q T z p)
+    (φ : Formula 1 (n+6)) (ρ) :
     Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_some_m φ) ↔
       ∃ t : (Sp).Domain, Name_d N Q t ∧ Formula.satisfies (pf_env_l (ρ.push t) ω Q T z p) φ := by
   simp only [pf_some_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,pf_pure_sat_l Z s,
     name_sat_l N (rt_model_ext_l Z.1 xt _),Formula.satisfies_rename,pf_scope_env_l]
   rfl
 
-theorem pf_tag_sat_l (xt : M.TransitiveSet X) {n} (ω Q T z p : (Sp).Domain)
-    (t : Term n) (ρ : Env Sp n) :
+theoremₛ pf_tag_sat_l (xt) {n} (ω Q T z p)
+    (t : Term n) (ρ) :
     Formula.satisfies (pf_env_l ρ ω Q T z p) (pf_tag_m t) ↔ Wd_budget_d D ω.val (t.eval ρ).val p.val := by
   simp only [pf_tag_m,wd_budget_sat_l Z xt s,pf_env_l,Definitional.Term.eval_rename,fenv_param_l,
     Definitional.Term.eval_weaken]
@@ -96,7 +96,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} {Q T z : M.Domain} {G : M.Domain → Prop}
 
-theorem pf_eval_congr_l {P S : M.Domain → Prop} {a : Prop}
+theoremₛ pf_eval_congr_l {P S} {a}
     (g : Generic_d M Q T z G) (e : ∀ p, M.mem p Q → (P p ↔ S p)) (h : Eval_d M Q T z G P a) :
     Eval_d M Q T z G S a := by
   refine ⟨⟨fun p q hp hq hS => (e q hq.1).mp (h.1.1 p q hp hq ((e p hp).mpr hS)),?_⟩,?_⟩
@@ -106,14 +106,14 @@ theorem pf_eval_congr_l {P S : M.Domain → Prop} {a : Prop}
       exact ⟨r,hr,(e r hr.1).mpr rs⟩))
   · exact (exists_congr fun p => and_congr_right fun gp => (e p (g.proper p gp).1).symm).trans h.2
 
-theorem pf_defined_guard_l (Z : M.Models ZF) {P S : M.Domain → Prop} (h : Defined_d M P)
-    (e : ∀ p, M.mem p Q → (P p ↔ S p)) : Defined_d M (fun p => M.mem p Q ∧ S p) := by
+theoremₛ pf_defined_guard_l (Z : M.Models ZF) .. (h : Defined_d M P)
+    (e) : Defined_d M (fun p => M.mem p Q ∧ S p) := by
   obtain_dep ⟨D,ds⟩ := defined_set_l M Z h Q
   let φ : UnarySchema 1 := {code := .mem 0 1}
   exact ⟨1,φ,⟨fun _ => D,fun _ => D⟩,fun p => (ds p).trans (and_congr_right (e p))⟩
 
 /-- 量词可以遍历局部名字。决定集与反例集只需在实际偏序上有地面分离公式。 -/
-theorem pf_eval_all_l (O : Cond_order_d M Q T z) (Z : M.Models ZF) (g : Generic_d M Q T z G)
+theoremₛ pf_eval_all_l (O : Cond_order_d M Q T z) (Z g)
     {K : Type v} {P : K → M.Domain → Prop} {A : K → Prop}
     (defAll : Defined_d M (fun p => M.mem p Q ∧ ∀ x, P x p))
     (defCounter : Defined_d M (fun p => M.mem p Q ∧ ∃ x, Neg_d M Q T z (P x) p))
@@ -159,7 +159,7 @@ local_alias "Sp" => smdl_structure_l I (R := R) (And.left (And.right (And.left s
 local_alias "N" => rt_model_l X (Exists.elim (And.left (And.right (And.left s))) (fun a ha => Nonempty.intro (Subtype.mk a ha)))
 variable {Q T z : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) s.1.2.1).Domain} {G : M.Domain → Prop}
 
-theorem pf_local_below_l (xt : M.TransitiveSet X) (ZN : (N).Models KP) (p q : (Sp).Domain) :
+theoremₛ pf_local_below_l (xt : M.TransitiveSet X) (ZN : (N).Models KP) (p q : (Sp).Domain) :
     Below_d N Q T z q p ↔ Below_d M Q.val T.val z.val q.val p.val := by
   have ei : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have ef (a : (N).Domain) y : M.mem y a.val ↔ ∃ b : (N).Domain, (N).mem b a ∧ b.val = y := by
@@ -180,7 +180,7 @@ variable (ZN : (rt_model_l X (s.1.2.1.elim fun a ha => ⟨⟨a,ha⟩⟩)).Models
 local_alias "E" => extension_l N ZN Q T z (G ∘ Subtype.val)
 
 include xt ZN in
-private theorem pf_neg_read_l {n} (φ : Formula 1 (n+5)) (fc : φ.FreeClosed) (ρ : Env Sp n)
+private theoremₛ pf_neg_read_l {n} (φ : Formula 1 (n+5)) (fc : φ.FreeClosed) (ρ : Env Sp n)
     (p : M.Domain) (hp : M.mem p Q.val) : Pf_read_d Z s ω Q T z (pf_neg_m φ) ρ p ↔ Neg_d M Q.val T.val z.val (Pf_read_d Z s ω Q T z φ ρ) p := by
   let p₀ : (Sp).Domain := ⟨p,xt Q.val Q.property p hp⟩
   refine ((pf_read_l Z s ω Q T z p₀ (pf_neg_closed_l _ fc) ρ).trans
@@ -194,7 +194,7 @@ private theorem pf_neg_read_l {n} (φ : Formula 1 (n+5)) (fc : φ.FreeClosed) (�
       ((pf_read_l Z s ω Q T z q fc ρ).mpr hF)
 
 include xt ZN g in
-private theorem pf_publish_l {P : (N).Domain → Prop} {P' : M.Domain → Prop} {a : Prop}
+private theoremₛ pf_publish_l {P} {P'} {a}
     (same : ∀ (p : (Sp).Domain), M.mem p.val Q.val → (P p ↔ P' p.val))
     (val : Eval_d N Q T z (G ∘ Subtype.val) P a) : Eval_d M Q.val T.val z.val G P' a := by
   let native (p : M.Domain) (hp : M.mem p Q.val) : (Sp).Domain := ⟨p,xt Q.val Q.property p hp⟩
@@ -215,14 +215,14 @@ private theorem pf_publish_l {P : (N).Domain → Prop} {P' : M.Domain → Prop} 
       fun h => (val.2.mpr h).elim fun p hp => ⟨p.val,hp.1,(same p (g.proper p.val hp.1).1).mp hp.2⟩⟩
 
 include xt ZN O g in
-private theorem pf_eval_neg_l {n} {φ : Formula 1 (n+5)} (fc : φ.FreeClosed) (ρ : Env Sp n) {a : Prop}
+private theoremₛ pf_eval_neg_l .. {φ} (fc ρ) {a}
     (h : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ ρ) a) : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_neg_m φ) ρ) (¬a) :=
   pf_eval_congr_l g (fun p hp => (pf_neg_read_l Z s xt ZN φ fc ρ p hp).symm)
     (eval_neg_l O Z g (pf_read_defined_l Z s ω Q T z fc ρ) h)
 
 include xt g in
-private theorem pf_eval_and_l {n} {φ ψ : Formula 1 (n+5)} (fc : φ.FreeClosed) (fd : ψ.FreeClosed)
-    (ρ : Env Sp n) {a b : Prop} (h : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ ρ) a) (k : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z ψ ρ) b) :
+private theoremₛ pf_eval_and_l .. {φ ψ} (fc) (fd : ψ.FreeClosed)
+    (ρ) {a b} (h) (k : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z ψ ρ) b) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (.conj φ ψ) ρ) (a ∧ b) := by
   apply pf_eval_congr_l g _ (eval_conj_l g h k)
   intro p hp
@@ -231,8 +231,7 @@ private theorem pf_eval_and_l {n} {φ ψ : Formula 1 (n+5)} (fc : φ.FreeClosed)
     ((Formula.satisfies_conj_iff _ _ _).symm.trans (pf_read_l Z s ω Q T z p' (φ := .conj φ ψ) ⟨fc,fd⟩ ρ).symm)
 
 include xt ZN O g in
-private theorem pf_eval_or_l {n} {φ ψ : Formula 1 (n+5)} (fc : φ.FreeClosed) (fd : ψ.FreeClosed)
-    (ρ : Env Sp n) {a b : Prop} (h : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ ρ) a) (k : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z ψ ρ) b) :
+private theoremₛ pf_eval_or_l .. {φ ψ} (fc fd ρ) {a b} (h k) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_or_m φ ψ) ρ) (a ∨ b) := by
   have ha := pf_eval_neg_l Z s xt ZN O g fc ρ h
   have hb := pf_eval_neg_l Z s xt ZN O g fd ρ k
@@ -245,8 +244,7 @@ private theorem pf_eval_or_l {n} {φ ψ : Formula 1 (n+5)} (fc : φ.FreeClosed) 
     exact Classical.or_iff_not_imp_left.symm)
 
 include xt ZN O g in
-private theorem pf_eval_imp_l {n} {φ ψ : Formula 1 (n+5)} (fc : φ.FreeClosed) (fd : ψ.FreeClosed)
-    (ρ : Env Sp n) {a b : Prop} (h : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ ρ) a) (k : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z ψ ρ) b) :
+private theoremₛ pf_eval_imp_l .. {φ ψ} (fc fd ρ) {a b} (h k) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_imp_m φ ψ) ρ) (a → b) := by
   have d := pf_neg_closed_l _ fd
   exact eval_congr_l (pf_eval_neg_l Z s xt ZN O g (φ := .conj φ (pf_neg_m ψ)) ⟨fc,d⟩ ρ
@@ -255,7 +253,7 @@ private theorem pf_eval_imp_l {n} {φ ψ : Formula 1 (n+5)} (fc : φ.FreeClosed)
     exact ⟨fun h ha => Classical.byContradiction (fun no => h ⟨ha,no⟩),fun h ⟨ha,hb⟩ => hb (h ha)⟩)
 
 include xt ZN O g in
-private theorem pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.FreeClosed) (ρ : Env Sp n)
+private theoremₛ pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.FreeClosed) (ρ)
     (a : (E).Domain → Prop)
     (h : ∀ t x, Qval_d N Q T z (G ∘ Subtype.val) t x → Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ (ρ.push t)) (a x)) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_all_m φ) ρ) (∀ x, a x) := by
@@ -285,8 +283,8 @@ private theorem pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.FreeClo
   exact eval_congr_l vals ⟨fun h x => (value_name_l x).elim fun t ht => h ⟨t,ht.1⟩ x ht.2,fun h _ x _ => h x⟩
 
 include xt ZN ON g gN in
-private theorem pf_eval_mem0_l {n} (t v : Term n) (ct : t.freeSupport = []) (cv : v.freeSupport = [])
-    (ρ : Env Sp n) (η : Env E n) (hρ : Env_val_d ZN ⟨ρ.bound,ρ.free⟩ η) :
+private theoremₛ pf_eval_mem0_l .. (t v : Term n) (ct : t.freeSupport = []) (cv : v.freeSupport = [])
+    (ρ) (η : Env E n) (hρ : Env_val_d ZN ⟨ρ.bound,ρ.free⟩ η) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_pure_m (mem_code_m t.weaken v.weaken)) ρ) ((E).mem (t.eval η) (v.eval η)) := by
   have hc := pf_pure_closed_l _ (mem_code_m_freeClosed t.weaken v.weaken (by simpa using ct) (by simpa using cv))
   let ρ₀ : Env N n := ⟨ρ.bound,ρ.free⟩
@@ -299,8 +297,7 @@ private theorem pf_eval_mem0_l {n} (t v : Term n) (ct : t.freeSupport = []) (cv 
   cases t <;> cases v <;> exact Iff.rfl
 
 include xt ZN ON g gN in
-private theorem pf_eval_equal_l {n} (t v : Term n) (ct : t.freeSupport = []) (cv : v.freeSupport = [])
-    (ρ : Env Sp n) (η : Env E n) (hρ : Env_val_d ZN ⟨ρ.bound,ρ.free⟩ η) :
+private theoremₛ pf_eval_equal_l .. (t v ct cv ρ η hρ) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_pure_m (eq_code_m t.weaken v.weaken)) ρ) (t.eval η = v.eval η) := by
   have hc := pf_pure_closed_l _ (eq_code_m_freeClosed t.weaken v.weaken (by simpa using ct) (by simpa using cv))
   let ρ₀ : Env N n := ⟨ρ.bound,ρ.free⟩
@@ -313,10 +310,10 @@ private theorem pf_eval_equal_l {n} (t v : Term n) (ct : t.freeSupport = []) (cv
   cases t <;> cases v <;> exact Iff.rfl
 
 include xt ZN O g in
-private theorem pf_eval_tag_l (U : (E).Domain → Prop)
+private theoremₛ pf_eval_tag_l (U : (E).Domain → Prop)
     (down : ∀ t : (Sp).Domain, Name_d N Q t → Lower_d M Q.val T.val z.val (Wd_budget_d D ω.val t.val))
     (truth : ∀ t x, Qval_d N Q T z (G ∘ Subtype.val) t x → ((∃ p, G p ∧ Wd_budget_d D ω.val t.val p) ↔ U x))
-    {n} (t : Term n) (ct : t.freeSupport = []) (ρ : Env Sp n) (η : Env E n) (hρ : Env_val_d ZN ⟨ρ.bound,ρ.free⟩ η) :
+    .. (t ct ρ η hρ) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_neg_m (pf_neg_m (pf_tag_m t))) ρ) (U (t.eval η)) := by
   let C := pf_tag_m t
   have fc := pf_tag_closed_l t ct
@@ -333,10 +330,8 @@ private theorem pf_eval_tag_l (U : (E).Domain → Prop)
 
 include xt ZN O ON g gN in
 /-- 决定集及量词反例集均在原地面中分离，实际滤子不必是带谓词结构的额外泛型。 -/
-theorem pf_formula_eval_l (U : (E).Domain → Prop)
-    (down : ∀ t : (Sp).Domain, Name_d N Q t → Lower_d M Q.val T.val z.val (Wd_budget_d D ω.val t.val))
-    (truth : ∀ t x, Qval_d N Q T z (G ∘ Subtype.val) t x → ((∃ p, G p ∧ Wd_budget_d D ω.val t.val p) ↔ U x))
-    {n} (φ : Pf_formula n) (fc : φ.FreeClosed) (ρ : Env Sp n) (η : Env (pf_expand_l E U) n)
+theoremₛ pf_formula_eval_l (U down truth)
+    .. (φ : Pf_formula n) (fc : φ.FreeClosed) (ρ) (η : Env (pf_expand_l E U) n)
     (hρ : Env_val_d ZN ⟨ρ.bound,ρ.free⟩ (⟨η.bound,η.free⟩ : Env E n)) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_force_m φ) ρ) (Pf_sat_d η φ) := by
   induction φ <;> simp only [Definitional.Formula.FreeClosed] at fc

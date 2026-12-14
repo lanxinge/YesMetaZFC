@@ -13,7 +13,7 @@ open SyntaxEncode (read_m)
 set_option autoImplicit false
 
 mutual
-theorem term_substitute {sb sf tb tf : SetContext} (mode depth parameter : Nat) (hMode : mode < 4)
+theoremₛ term_substitute {sb sf tb tf : SetContext} (mode depth parameter : Nat) (hMode : mode < 4)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
     (hb : ∀ {sort} (entry : Variable sb sort), boundValue mode depth parameter entry.index = some (treeValue (SyntaxEncode.term (bs entry))))
     (hf : ∀ {sort} (entry : Variable sf sort), freeValue mode depth parameter entry.index = some (treeValue (SyntaxEncode.term (fs entry)))) :
@@ -26,10 +26,7 @@ theorem term_substitute {sb sf tb tf : SetContext} (mode depth parameter : Nat) 
     rw [arguments_substitute mode depth parameter hMode bs fs hb hf args]
     simp [nodeValue, listValue]
 
-theorem arguments_substitute {sb sf tb tf : SetContext} (mode depth parameter : Nat) (hMode : mode < 4)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), boundValue mode depth parameter entry.index = some (treeValue (SyntaxEncode.term (bs entry))))
-    (hf : ∀ {sort} (entry : Variable sf sort), freeValue mode depth parameter entry.index = some (treeValue (SyntaxEncode.term (fs entry)))) :
+theoremₛ arguments_substitute {sb sf tb tf : SetContext} (mode depth parameter hMode bs fs hb hf) :
     {sorts : SetContext} → (input : Arguments signature sb sf sorts) →
     arguments mode depth parameter (SyntaxEncode.argumentsList input) =
       some (listValue ((SyntaxEncode.argumentsList (input.substituteMapped bs fs)).map treeValue))
@@ -42,14 +39,14 @@ theorem arguments_substitute {sb sf tb tf : SetContext} (mode depth parameter : 
 end
 
 mutual
-private theorem shift_closed {free : SetContext} : {sort : SetSort} → (input : Term signature [] free sort) →
+private theoremₛ shift_closed {free : SetContext} : {sort : SetSort} → (input : Term signature [] free sort) →
     SyntaxSubstitution.shift (SyntaxEncode.term input) = SyntaxEncode.term input
   | _, .bvar entry => nomatch entry
   | _, .fvar _ => rfl
   | _, .app symbol args => by
     simp only [SyntaxEncode.term_app, SyntaxSubstitution.shift, SyntaxSubstitution.term]
     rw [shifts_closed args]
-private theorem shifts_closed {free : SetContext} : {sorts : SetContext} → (input : Arguments signature [] free sorts) →
+private theoremₛ shifts_closed {free : SetContext} : {sorts : SetContext} → (input : Arguments signature [] free sorts) →
     SyntaxSubstitution.terms (fun i => SyntaxSubstitution.bvar (i + 1)) SyntaxSubstitution.fvar
       (SyntaxEncode.argumentsList input) = SyntaxEncode.argumentsList input
   | _, .nil => rfl
@@ -59,7 +56,7 @@ private theorem shifts_closed {free : SetContext} : {sorts : SetContext} → (in
       (SyntaxEncode.term first) = SyntaxEncode.term first from shift_closed first, shifts_closed rest]
 end
 
-@[simp] theorem encode_embedBoundClosed {free : SetContext} {sort : SetSort}
+@[simp] theoremₛ encode_embedBoundClosed {free : SetContext} {sort : SetSort}
     (bound : SetContext) (input : Term signature [] free sort) :
     SyntaxEncode.term (input.embedBoundClosed bound) = SyntaxEncode.term input := by
   induction bound with
@@ -85,7 +82,7 @@ noncomputable def freeLift {sf tb tf : SetContext} (fs : VariableSubstitution si
   | depth + 1 => VariableSubstitution.weakenBound SetSort.set (freeLift fs depth)
 
 /-- 恒等变量像跨过任意多个量词仍保持恒等。 -/
-theorem boundLift_id {bound free : SetContext} (depth : Nat) {sort : SetSort}
+theoremₛ boundLift_id {bound free : SetContext} (depth) {sort : SetSort}
     (entry : Variable (extend bound depth) sort) :
     boundLift (VariableSubstitution.boundId : VariableSubstitution signature bound bound free) depth entry = .bvar entry := by
   induction depth with
@@ -99,7 +96,7 @@ theorem boundLift_id {bound free : SetContext} (depth : Nat) {sort : SetSort}
       rw [ih]
       rfl
 
-theorem freeLift_id {bound free : SetContext} (depth : Nat) {sort : SetSort}
+theoremₛ freeLift_id {bound free : SetContext} (depth) {sort : SetSort}
     (entry : Variable free sort) :
     freeLift (VariableSubstitution.freeId : VariableSubstitution signature free bound free) depth entry = .fvar entry := by
   induction depth with
@@ -111,13 +108,12 @@ theorem freeLift_id {bound free : SetContext} (depth : Nat) {sort : SetSort}
     rfl
 
 /-- 对全部深度给出变量编码交换后，公式交换由完整 AST 的递归直接导出。 -/
-theorem formula_substitute {sb sf tb tf : SetContext} (mode parameter : Nat) (hMode : mode < 4)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
+theoremₛ formula_substitute .. (mode parameter hMode bs fs)
     (hb : ∀ depth {sort} (entry : Variable (extend sb depth) sort),
       boundValue mode depth parameter entry.index = some (treeValue (SyntaxEncode.term (boundLift bs depth entry))))
     (hf : ∀ depth {sort} (entry : Variable sf sort),
       freeValue mode depth parameter entry.index = some (treeValue (SyntaxEncode.term (freeLift fs depth entry))))
-    (depth : Nat) (input : SetFormula (extend sb depth) sf) :
+    (depth) (input : SetFormula (extend sb depth) sf) :
     formula mode depth parameter (SyntaxEncode.formula input) =
       some (treeValue (SyntaxEncode.formula (input.substituteMapped (boundLift bs depth) (freeLift fs depth)))) := by
   cases hInput : input with

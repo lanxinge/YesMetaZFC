@@ -19,7 +19,7 @@ set_predicate Dj_limit_succ_d / dj_limit_succ_m (α L Q G K b Y V P) in M using 
     (∃ i ∈ α, ∃ a, rd_entry0_sat_l(i, a, K)) ∧
     (∀ i a f, rd_entry0_sat_l(i, a, K) → rd_entry0_sat_l(i, f, P) → rd_entry0_sat_l(a, b, f))⟫
 
-theorem Dj_limit_succ_d.unique_l (Z : M.Models ZF) {α L Q G K b Y V P b' Y' V' P' : M.Domain}
+theoremₛ Dj_limit_succ_d.unique_l (Z : M.Models ZF) {α L Q G K b Y V P b' Y' V' P' : M.Domain}
     (s : Dj_limit_succ_d α L Q G K b Y V P) (t : Dj_limit_succ_d α L Q G K b' Y' V' P') :
     b = b' ∧ Y = Y' ∧ V = V' ∧ P = P' := by
   let k := ZF.modelsKP Z
@@ -45,7 +45,7 @@ variable (hE : Extensional M) in
 set_predicate Dj_limit_fail_d / dj_limit_fail_m (α L Q G) in M using hE :=
   ⟪∃ A p H R q c C S E, Dj_limit_raw_d(α, L, Q, G, A, p, H, R, q, c, C, S, E) ∧ ¬ wf_rel_sat_l(C, E)⟫
 
-theorem dj_limit_disjoint_l (k : M.Models KP) {α L Q G K b Y V P : M.Domain}
+theoremₛ dj_limit_disjoint_l (k : M.Models KP) {α L Q G K b Y V P : M.Domain}
     (succ : Dj_limit_succ_d α L Q G K b Y V P) (fail : Dj_limit_fail_d α L Q G) : False := by
   obtain_dep ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, _, _, _, _⟩ := succ
   obtain_dep ⟨A', p', H', R', q', c', C', S', E', raw', n⟩ := fail
@@ -57,7 +57,7 @@ set_predicate Dj_limit_out_d / dj_limit_out_m (α L Q G K r) in M using hE :=
   ⟪(∃ b Y V P t, Rd_triple_d(t, b, Y, V) ∧ kpair_sat_l(r, t, P) ∧ Dj_limit_succ_d(α, L, Q, G, K, b, Y, V, P)) ∨
     (Formula.satisfies_isEmpty_iff(r) ∧ Dj_limit_fail_d(α, L, Q, G))⟫
 
-theorem Dj_limit_out_d.unique_l (Z : M.Models ZF) {α L Q G K r s : M.Domain}
+theoremₛ Dj_limit_out_d.unique_l (Z) {α L Q G K r s : M.Domain}
     (hr : Dj_limit_out_d α L Q G K r) (hs : Dj_limit_out_d α L Q G K s) : r = s := by
   let k := ZF.modelsKP Z
   rcases hr with ⟨b, Y, V, P, t, ht, rt, next⟩ | ⟨empty, fail⟩ <;>
@@ -69,7 +69,7 @@ theorem Dj_limit_out_d.unique_l (Z : M.Models ZF) {α L Q G K r s : M.Domain}
   · exact (dj_limit_disjoint_l k next' fail).elim
   · exact Z.1.eq_of_same_members _ _ fun x => iff_of_false (empty x) (empty' x)
 
-theorem dj_limit_out_total_l (Z : M.Models ZF) {α L Q G K : M.Domain}
+theoremₛ dj_limit_out_total_l (Z) {α L Q G K}
     (diagram : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K) (ne : ∃ i, M.mem i α) :
     ∃ r, Dj_limit_out_d α L Q G K r ∧ ∀ s, Dj_limit_out_d α L Q G K s → s = r := by
   let k := ZF.modelsKP Z
@@ -87,7 +87,7 @@ theorem dj_limit_out_total_l (Z : M.Models ZF) {α L Q G K : M.Domain}
     have nonempty : ∃ i, M.mem i α ∧ ∃ a, Rd_entry_d i a K :=
       ne.imp fun i hi => ⟨hi, (diagram.index_domain i).mp hi⟩
     exact ⟨r, Or.inl ⟨b, Y, V, P, t, ⟨u, hu, ht⟩, hr, A, p, H, R, q, c, C, S, E, F, raw, iso, pred, proj, nonempty, crit⟩⟩
-  · obtain ⟨e, he⟩ := KP.exists_empty k
+  · obtainₛ e, he := ⟪∅[M]⟫
     exact ⟨e, Or.inr ⟨he, A, p, H, R, q, c, C, S, E, raw, wf⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

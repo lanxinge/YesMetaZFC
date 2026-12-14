@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Perfect.Branches
 import YesMetaZFC.SetTheory.Descriptive.Analytic.Suslin
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 解析集与有码 Borel 集的完美集定理
 
@@ -17,7 +17,7 @@ set_predicate Perfect_d / perfect_m (A B P) in M :=
   ⟪Cl_d(A, B, P) ∧ (∀ x s, x ∈ P → s ∈ A → s ⊆ x → (∃ y ∈ P, s ⊆ y ∧ ¬
     Formula.satisfies_extensionalEq_iff_eq(y, x)))⟫
 
-theorem pw_noisolated_l (hZF : M.Models ZF) {ω A B J U L R a x s} (hB : Baire_d I ω B)
+theoremₛ pw_noisolated_l (hZF : M.Models ZF) {ω A B J U L R a x s} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (hs : Split_d I ω A J U L R) (ha : M.mem a U)
     (hx : M.mem x B) (path : Pw_d I ω J U L R a x) (hsa : M.mem s A) (hsx : M.MemberSubset s x) :
     ∃ y, M.mem y B ∧ Pw_d I ω J U L R a y ∧ M.MemberSubset s y ∧ y ≠ x := by
@@ -50,8 +50,7 @@ theorem pw_noisolated_l (hZF : M.Models ZF) {ω A B J U L R a x s} (hB : Baire_d
   exact ⟨y, hy, by balance [pw_ancestor_l] ,
     fun p hp => uy p (sub p hp), fun eqn => bad (eqn ▸ ey)⟩
 
-theorem splitting_perfect_l (hZF : M.Models ZF) {ω A B J U T} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (hc : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
+theoremₛ splitting_perfect_l (hZF) {ω A B J U T} (hB hA) (hc : M.CardinalLessOrEqual I A ω) (hJ)
     (hT : Tree_d A T) (sub : M.MemberSubset U T) (hne : ∃ a, M.mem a U)
     (split : ∀ a, M.mem a U → Sp_d I ω J U a) : ∃ P, Perfect_d A B P ∧ (∃ x, M.mem x P) ∧
       ∀ x, M.mem x P → ∃ y p, M.mem y B ∧ M.mem p B ∧ Rp_d I J x y p ∧ Branch_d A T p := by
@@ -65,8 +64,7 @@ theorem splitting_perfect_l (hZF : M.Models ZF) {ω A B J U T} (hB : Baire_d I �
   · balance [pw_realize_l, ((ep x).mp hx).1, ((ep x).mp hx).2]
 
 /-- 解析集的可数／含非空完美子集二择一，两个分支都返回实际模型对象。 -/
-theorem an_perfect_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (hc : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
+theoremₛ an_perfect_l (hZF) {ω A B J K} (hB hA hc hJ)
     (hk : An_d I ω A B J K) : M.CardinalLessOrEqual I K ω ∨
       ∃ P, Perfect_d A B P ∧ (∃ x, M.mem x P) ∧ M.MemberSubset P K := by
   classical
@@ -81,14 +79,13 @@ theorem an_perfect_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
     exact (proj x).mpr ⟨hp.1.1 x hx, y, p, hy, hpB, pair, (body p).mpr ⟨hpB, path⟩⟩
   · exact Or.inl (sd_empty_countable_l I hZF hB hA hc hJ hT hu (fun a ha => hn ⟨a, ha⟩))
 
-theorem borel_perfect_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (hc : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
+theoremₛ borel_perfect_l (hZF) {ω A B J K} (hB hA hc hJ)
     (hk : Borel_d I ω A A B K) : M.CardinalLessOrEqual I K ω ∨
       ∃ P, Perfect_d A B P ∧ (∃ x, M.mem x P) ∧ M.MemberSubset P K := by
   balance [an_perfect_l, borel_an_l]
 
 /-- 从 ZF 模型直接构造完美集定理所需的空间、可数基及配对。 -/
-theorem dst_perfect_l (hZF : M.Models ZF) : ∃ ω A B J,
+theoremₛ dst_perfect_l (hZF) : ∃ ω A B J,
     Baire_d I ω B ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧
     ∀ K, An_d I ω A B J K → M.CardinalLessOrEqual I K ω ∨
       ∃ P, Perfect_d A B P ∧ (∃ x, M.mem x P) ∧ M.MemberSubset P K := by
@@ -116,12 +113,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem an_collection_l (hZF : M.Models ZF) (ω A B J : M.Domain) : ∃ C, ∀ K, M.mem K C ↔ An_d I ω A B J K := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
-  let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B).push J
-  let φ : UnarySchema 4 := { code := closedₛ an_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
-  refine ⟨C, fun K => ((hC K).trans (and_congr_right fun _ => readₛ an_sat_l I hZF.1 _ _ _ _ _ _)).trans
+theoremₛ an_collection_l (hZF : M.Models ZF) (ω A B J : M.Domain) : ∃ C, ∀ K, M.mem K C ↔ An_d I ω A B J K := by
+  obtainₛ P, hP := ⟪𝒫(B)⟫
+  obtainₛ C, hC := ⟪K ∈ P | An_d(ω, A, B, J, K)⟫ using I
+  refine ⟨C, fun K => (hC K).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain_dep ⟨_, _, R, _, hk⟩ := h
   exact (hP K).mpr (fun x hx => ((hk x).mp hx).1)
@@ -129,14 +124,14 @@ theorem an_collection_l (hZF : M.Models ZF) (ω A B J : M.Domain) : ∃ C, ∀ K
 set_predicate Anrel_d / anrel_m (ω A B J X K) in M using I :=
   ⟪∃ L, An_d(ω, A, B, J, L) ∧ tr_sat_l(X, L, K)⟫
 
-theorem an_relative_l (hZF : M.Models ZF) (ω A B J X : M.Domain) :
+theoremₛ an_relative_l (hZF) (ω A B J X : M.Domain) :
     ∃ C, ∀ K, M.mem K C ↔ Anrel_d I ω A B J X K := by
   obtain_dep ⟨S, hs⟩ := an_collection_l I hZF ω A B J
   obtain_dep ⟨C, hc⟩ := rclass_collection_l hZF X S
   exact ⟨C, fun K => (hc K).trans (exists_congr fun L => and_congr_left fun _ => hs L)⟩
 
 /-- 子空间相对化只改变自由实数的范围；见证仍取内部 Baire 实数。 -/
-theorem anrel_prefix_iff_l (hZF : M.Models ZF) {ω A B J X K} (hB : Baire_d I ω B)
+theoremₛ anrel_prefix_iff_l (hZF) {ω A B J X K} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
     (hX : M.MemberSubset X B) : Anrel_d I ω A B J X K ↔ ∃ T, Tree_d A T ∧ ∀ x,
       M.mem x K ↔ M.mem x X ∧ ∃ y, M.mem y B ∧ Tpath_d I ω J T x y := by
@@ -154,7 +149,7 @@ theorem anrel_prefix_iff_l (hZF : M.Models ZF) {ω A B J X K} (hB : Baire_d I ω
       ⟨And.right, fun h => ⟨hX x hx, h⟩⟩).symm)
 
 /-- 从 ZF 模型直接构造正规形所用全部空间与配对，无需外加实例参数。 -/
-theorem dst_normal_l (hZF : M.Models ZF) : ∃ ω A B J,
+theoremₛ dst_normal_l (hZF) : ∃ ω A B J,
     Baire_d I ω B ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧
     ∀ K, An_d I ω A B J K ↔ ∃ T, Tree_d A T ∧ ∀ x,
       M.mem x K ↔ M.mem x B ∧ ∃ y, M.mem y B ∧ Tpath_d I ω J T x y := by

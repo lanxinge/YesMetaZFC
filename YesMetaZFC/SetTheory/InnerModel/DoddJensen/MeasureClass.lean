@@ -19,12 +19,12 @@ def Dj_total_d (κ F U : M.Domain) : Prop :=
   Ja_member_d F κ ∧ Ja_member_d F U ∧
     ∀ a Y, M.IsOrdinal a → Ja_value_d F a Y → M.mem κ Y → M.mem U Y → Dj_stage_d κ Y U
 
-private theorem Dj_total_d.ultra_l (h : Dj_total_d κ F U) :
+private theoremₛ Dj_total_d.ultra_l (h : Dj_total_d κ F U) :
     Maximal_d (ℳ := N) ⟨κ, h.1⟩ ⟨U, h.2.1⟩ := by
   let d : N.Domain := ⟨κ, h.1⟩
   let u : N.Domain := ⟨U, h.2.1⟩
   have base := ja_model_zf_l Z F
-  obtain_dep ⟨P, power⟩ := ZF.exists_powerSet base d
+  obtainₛ P, power := ⟪𝒫(d)⟫
   obtain_dep ⟨a, Y, oa, lev, inside⟩ := ja_member_finite_l Z (F := F) (n := 3)
     (Fin.cases κ (Fin.cases U (fun _ => P.val))) (Fin.cases h.1 (Fin.cases h.2.1 (fun _ => P.property)))
   have st := h.2.2 a Y oa lev (inside 0) (inside 1)
@@ -48,7 +48,7 @@ private theorem Dj_total_d.ultra_l (h : Dj_total_d κ F U) :
     · exact fun xb => (diff ⟨x, B.property.transitive_l Z xb⟩).mp xb
     · exact fun hx => (diff ⟨x, d.property.transitive_l Z hx.1⟩).mpr hx
 
-private theorem Dj_total_d.complete_l (h : Dj_total_d κ F U) :
+private theoremₛ Dj_total_d.complete_l (h) :
     Ed_complete_d (M := N) ⟨κ, h.1⟩ ⟨κ, h.1⟩ ⟨U, h.2.1⟩ := by
   let u : N.Domain := ⟨U, h.2.1⟩
   have l := ZF.modelsKP (ja_model_zf_l Z F)
@@ -59,7 +59,7 @@ private theorem Dj_total_d.complete_l (h : Dj_total_d κ F U) :
   obtain_dep ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 3)
     (Fin.cases κ (Fin.cases U (fun _ => f.val))) (Fin.cases h.1 (Fin.cases h.2.1 (fun _ => f.property)))
   have st := h.2.2 a X oa lx (hit 0) (hit 1)
-  obtain_dep ⟨B, bx, bu, read⟩ := st.complete_l Z (hit 1) mk (hit 2) ff
+  obtain_dep ⟨B, bx, bu, read⟩ := st.complete_l Z (hit 1) (fun _ v => v) mk (hit 2) ff
   refine ⟨⟨B, a, X, oa, lx, bx⟩, bu, fun x => (read x.val).trans (and_congr_right fun _ => ?_)⟩
   let η : Env N 4 := ⟨fun i => [μ,u,f,x].get i, fun _ => x⟩
   let ψ := ed_all_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
@@ -67,7 +67,7 @@ private theorem Dj_total_d.complete_l (h : Dj_total_d κ F U) :
   exact (ed_all_sat_l Z.1 (image_env_l (N := M) Subtype.val η) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
     (abs.symm.trans (ed_all_sat_l l.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
 
-theorem Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h : Dj_total_d κ F U) :
+theoremₛ Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h) :
     Measurable_d (kp_pair_l (ZF.modelsKP (ja_model_zf_l Z F))) ⟨κ, h.1⟩ := by
   let d : N.Domain := ⟨κ, h.1⟩
   let u : N.Domain := ⟨U, h.2.1⟩
@@ -75,7 +75,7 @@ theorem Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h : Dj_t
   let l := ZF.modelsKP base
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
-  obtain_dep ⟨w, wh⟩ := ZF.exists_omega base
+  obtainₛ w, wh := ⟪ωₛ[N]⟫
   have eq := KP.kp_omega_image_eq_l l k e ei (ja_full_l Z F) wh hw
   obtain_dep ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 2)
     (Fin.cases κ (fun _ => U)) (Fin.cases h.1 (fun _ => h.2.1))
@@ -95,7 +95,7 @@ theorem Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h : Dj_t
   exact ⟨by balance [ed_cardinal_l] , w, u, wh,
     show M.mem (e w) κ from eq.symm ▸ wk, max, non, cc⟩
 
-theorem Dj_total_d.inner_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h : Dj_total_d κ F U) :
+theoremₛ Dj_total_d.inner_l (hw wk h) :
     Im_measurable_d Z :=
   ⟨N, Subtype.val, ja_model_zfc_l Z F, ja_class_l Z F, ⟨κ, h.1⟩, h.measurable_l Z hw wk⟩
 

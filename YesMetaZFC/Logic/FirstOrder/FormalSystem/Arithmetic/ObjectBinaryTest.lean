@@ -22,14 +22,14 @@ structure Test (T : SetTheory) where
 noncomputable def checked {T : SetTheory} (test : Test T) (root : Nat) : Bool :=
   decide (root = nodeValue 0 [field root 0, field root 1]) && test.checked (field root 0) (field root 1)
 
-@[simp] theorem checked_pair {T : SetTheory} (test : Test T) (left right : Nat) :
+@[simp] theoremₛ checked_pair {T} (test : Test T) (left right : Nat) :
     checked test (nodeValue 0 [left, right]) = test.checked left right := by simp [checked]
 
 noncomputable def matrix {T : SetTheory} (test : Test T) {bound free : SetContext}
     (root left right : SetTerm bound free) : SetFormula bound free :=
   (root ≐ₘ IntrinsicQuotation.node 0 [left, right]) ∧ₘ test.condition left right
 
-@[simp] theorem matrix_substituteMapped {T : SetTheory} (test : Test T) {sb sf tb tf : SetContext}
+@[simp] theoremₛ matrix_substituteMapped {T : SetTheory} (test) {sb sf tb tf : SetContext}
     (root left right : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (matrix test root left right).substituteMapped bs fs = matrix test
       (root.substituteMapped bs fs) (left.substituteMapped bs fs) (right.substituteMapped bs fs) := by
@@ -39,9 +39,9 @@ noncomputable def template {T : SetTheory} (test : Test T) : FormulaTemplate.Una
   body := quantify 2 (Sₘ(.fvar .here))
     (matrix test (.fvar .here) (.bvar (project_bound_variable (0 : Fin 2))) (.bvar (project_bound_variable (1 : Fin 2))))
 
-private theorem positive {T : SetTheory} (C : CertificateCore T)
+private theoremₛ positive .. (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
-    (test : Test T) (root : Nat) (h : checked test root = true) :
+    (test) (root : Nat) (h : checked test root = true) :
     Derives T [] (template test (numₘ(root) : Code)) := by
   obtain_dep ⟨hShape, hTest⟩ := Bool.and_eq_true_iff.mp h
   have hShape := of_decide_eq_true hShape
@@ -66,7 +66,7 @@ private theorem positive {T : SetTheory} (C : CertificateCore T)
       using numeral_mem_of_lt hSuccessor (Nat.lt_succ_of_le (hBound i))
   · simpa [Term.substituteMapped, VariableSubstitution.cons, numeralSubstitution, project_bound_index, project_bound_variable, Variable.index, values] using hMatrix
 
-private theorem negative {T : SetTheory} (C : CertificateCore T) (test : Test T) (root : Nat)
+private theoremₛ negative {T} (C test root)
     (h : checked test root = false) : Derives T [] (¬ₘ template test (numₘ(root) : Code)) := by
   have hMatrix : ∀ values : Fin 2 → Nat, Derives T []
       (¬ₘ matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by

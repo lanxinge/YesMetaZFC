@@ -9,7 +9,7 @@ local_alias "τ" => Z2.signature_m
 local_alias "N" => Z2.sort_m.num
 variable {Γ Δ : SortContext τ}
 
-theorem pair_bound_m (x y z : Term τ Γ Δ N) : Bounded_m (pair_m x y z) := by
+theoremₛ pair_bound_m (x y z : Term τ Γ Δ N) : Bounded_m (pair_m x y z) := by
   let a : Term τ [] [N,N,N] N := .fvar .here
   let b : Term τ [] [N,N,N] N := .fvar (.there .here)
   have h : Bounded_m pair_body_m :=

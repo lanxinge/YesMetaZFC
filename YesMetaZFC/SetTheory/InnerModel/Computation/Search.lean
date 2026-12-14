@@ -21,14 +21,14 @@ noncomputable def cp_negative_s {n} (p : Cp_code (n + 1)) : S1_binary n where
         (.neg (Formula.extensionalEq .newest (.bound 2))))
     delta0 := deltaₛ .existsMem _ (.conj (cp_cert_delta_l ..) (.neg (.atom _ _ _))) }
 
-theorem cp_negative_matrix_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
+theoremₛ cp_negative_matrix_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
     (cp_negative_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       ∃ z, M.mem z T ∧ Cp_cert_d p (ρ.push x) z T ∧ z ≠ y := by
   simp only [schema_read, cp_negative_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     cp_cert_sat_l hKP, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1]
   rfl
 
-theorem cp_negative_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cp_negative_sat_l (hKP) .. (p ρ x y) :
     (cp_negative_s p).schema.denote ρ x y ↔ ¬ Cp_eval_d p (ρ.push x) y := by
   rw [S1_binary.sat_l]
   simp only [cp_negative_matrix_l hKP]
@@ -45,16 +45,16 @@ theorem cp_negative_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : En
 noncomputable def Cp_accept_d {n} (p : Cp_code n) (ρ : Env M n) : Prop :=
   ∃ y, Cp_eval_d p ρ y ∧ ∃ t, M.mem t y
 
-theorem cp_accept_bit_l (hKP : M.Models KP) {n} {p : Cp_code n} {ρ : Env M n} {P : Prop}
+theoremₛ cp_accept_bit_l (hKP) {n} {p : Cp_code n} {ρ : Env M n} {P : Prop}
     (h : Cp_decides_d p ρ P) : Cp_accept_d p ρ ↔ P := by
   refine ⟨fun ⟨y, hy, t, ht⟩ => ((h y hy t).mp ht).2, fun hp => ?_⟩
   obtain_dep ⟨y, hy⟩ := cp_eval_total_l hKP p ρ
-  obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
+  obtainₛ e, he := ⟪∅[M]⟫
   exact ⟨y, hy, e, (h y hy e).mpr ⟨he, hp⟩⟩
 
 noncomputable def cp_verifier_l {n} (φ : S1_binary n) : Cp_code (n + 3) := cp_delta_l φ.matrix
 
-theorem cp_verifier_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cp_verifier_sat_l (hKP) .. (φ : S1_binary n) (ρ x y) :
     φ.schema.denote ρ x y ↔ ∃ w, Cp_accept_d (cp_verifier_l φ) (((ρ.push x).push y).push w) := by
   rw [S1_binary.sat_l]
   apply exists_congr; intro w
@@ -68,14 +68,14 @@ noncomputable def cp_witness_s {n} (p : Cp_code (n + 3)) : S1_binary n where
         (Formula.existsMem .newest .truth)))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (cp_cert_delta_l ..) (.existsMem _ .truth))) }
 
-theorem cp_witness_matrix_l (hKP : M.Models KP) {n} (p : Cp_code (n + 3)) (ρ : Env M n) (x y T : M.Domain) :
+theoremₛ cp_witness_matrix_l (hKP) .. (p : Cp_code (n + 3)) (ρ x y T) :
     (cp_witness_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       ∃ w, M.mem w T ∧ ∃ v, M.mem v T ∧ Cp_cert_d p (((ρ.push x).push y).push w) v T ∧ ∃ t, M.mem t v := by
   simp only [schema_read, cp_witness_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_truth_iff, cp_cert_sat_l hKP, cp_env_cons_l, and_true]
   rfl
 
-theorem cp_witness_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 3)) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cp_witness_sat_l (hKP) .. (p ρ x y) :
     (cp_witness_s p).schema.denote ρ x y ↔ ∃ w, Cp_accept_d p (((ρ.push x).push y).push w) := by
   rw [S1_binary.sat_l]
   simp only [cp_witness_matrix_l hKP]
@@ -88,7 +88,7 @@ theorem cp_witness_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 3)) (ρ : Env
     exact_pack ⟨T, w, (ht w (by simp)).2, v, (ht v (by simp)).2,
       cp_cert_mono_l p _ (ht A (by simp)).1 ha, hn⟩
 
-theorem cp_verifier_roundtrip_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cp_verifier_roundtrip_l (hKP) .. (φ ρ x y) :
     (cp_witness_s (cp_verifier_l φ)).schema.denote ρ x y ↔ φ.schema.denote ρ x y :=
   (cp_witness_sat_l hKP _ ρ x y).trans (cp_verifier_sat_l hKP φ ρ x y).symm
 
@@ -117,7 +117,7 @@ noncomputable def cs_stage_s {n} (p : Cp_code (n + 1)) : S1_binary n where
         (cp_cert_m p (Fin.cases (.bound 1) (fun i => .bound ⟨i.val + 5, by omega⟩)) (.bound 3) (.bound 2))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj ((rc_value_s jh_op_s).matrix.delta0.bind_l _) (cp_cert_delta_l ..))) }
 
-theorem cs_stage_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (a y : M.Domain) :
+theoremₛ cs_stage_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (a y : M.Domain) :
     (cs_stage_s p).schema.denote ρ a y ↔ Cs_stage_d p ρ a y := by
   let φ := rc_value_s jh_op_s
   let η : Env M 0 := ⟨Fin.elim0, ρ.free⟩
@@ -141,13 +141,13 @@ theorem cs_stage_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M
     obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [A, W, B]
     exact_pack ⟨T, A, (ht A (by simp)).2, W, (ht W (by simp)).2, hw, cp_cert_mono_l p _ (ht B (by simp)).1 hb⟩
 
-theorem cs_stage_total_l (hM : M.Models KPi) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (a : M.Domain) :
+theoremₛ cs_stage_total_l (hM : M.Models KPi) .. (p ρ a) :
     ∃ y, Cs_stage_d p ρ a y := by
   obtain_dep ⟨A, ha⟩ := jh_value_exists_l hM a
   obtain_dep ⟨y, hy⟩ := cp_eval_total_l (KPi.models_iff_l.mp hM).1 p (ρ.push A)
   exact ⟨y, A, ha, hy⟩
 
-theorem cs_stage_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {a y z : M.Domain}
+theoremₛ cs_stage_unique_l (hM) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {a y z : M.Domain}
     (hy : Cs_stage_d p ρ a y) (hz : Cs_stage_d p ρ a z) : y = z := by
   obtain_dep ⟨A, ha, hy⟩ := hy
   obtain_dep ⟨B, hb, hz⟩ := hz
@@ -191,7 +191,7 @@ noncomputable def cs_scan_s {n} (p : Cp_code (n + 2)) : S1_binary n where
       (.conj (.forallMem _ .falsum) (.conj ((cs_stage_s p).matrix.delta0.bind_l _)
         (.conj (.existsMem _ .truth) (.forallMem _ (.existsMem _ ((cs_stage_s p).matrix.delta0.bind_l _))))))))) }
 
-theorem cs_scan_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 2)) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cs_scan_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 2)) (ρ : Env M n) (x y : M.Domain) :
     (cs_scan_s p).schema.denote ρ x y ↔ Cs_scan_d p (ρ.push x) y := by
   let φ := cs_stage_s p
   let η := ρ.push x
@@ -228,14 +228,14 @@ noncomputable def cs_graph_s {n} (p : Cs_code (n + 1)) : S1_binary n := (cs_scan
   code := closedₛ rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest
   delta0 := deltaₛ rd_graph_delta_l .. })
 
-theorem cs_graph_sat_l (hKP : M.Models KP) {n} (p : Cs_code (n + 1)) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cs_graph_sat_l (hKP) .. (p : Cs_code (n + 1)) (ρ x y) :
     (cs_graph_s p).schema.denote ρ x y ↔ Cs_eval_d p (ρ.push x) y := by
   rw [cs_graph_s, S1_binary.comp_sat_l hKP]
   simp only [cs_scan_sat_l hKP, S1_binary.of_delta0_sat_l]
   simp only [schema_eval, rd_graph_sat_l hKP]
   rfl
 
-theorem cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {y z : M.Domain}
+theoremₛ cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {y z : M.Domain}
     (hy : Cs_scan_d p ρ y) (hz : Cs_scan_d p ρ z) : y = z := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨a, e, ha, he, hy, ty, hb⟩ := hy
@@ -248,7 +248,7 @@ theorem cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env
   · have h := cs_stage_unique_l hM hz (hb b h)
     exact (tz.elim (fun t ht => he t (h ▸ ht))).elim
 
-theorem cs_eval_unique_l (hM : M.Models KPi) {n} {p : Cs_code n} {ρ : Env M n} {y z : M.Domain}
+theoremₛ cs_eval_unique_l (hM) {n} {p : Cs_code n} {ρ : Env M n} {y z : M.Domain}
     (hy : Cs_eval_d p ρ y) (hz : Cs_eval_d p ρ z) : y = z := by
   obtain_dep ⟨v, hv, hy⟩ := hy
   obtain_dep ⟨w, hw, hz⟩ := hz

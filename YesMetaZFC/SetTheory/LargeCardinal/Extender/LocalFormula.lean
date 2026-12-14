@@ -19,13 +19,13 @@ set_predicate Ex_local_fields_d / ex_local_m (ω κ L X F) in M satisfies ex_loc
     lr_rel_anchor_sat_l[⟨ex_short_m (.bound 3) (.bound 2) (.bound 1) (.newest : Term 4),
       ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩] (X,consₛ(F,consₛ(L,consₛ(κ,constₛ(1,ω)))))⟫
 
-@[simp] theorem ex_local_closed_l {d} (ω κ L X F : Term d)
+@[simp] theoremₛ ex_local_closed_l {d} (ω κ L X F : Term d)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hl : L.freeSupport = [])
     (hx : X.freeSupport = []) (hf : F.freeSupport = []) : (ex_local_m ω κ L X F).FreeClosed := by
   simp only [ex_local_m, Definitional.Formula.FreeClosed, hw, hk, hl, hx, hf, true_and]
   balance [lr_rel_closed_l, ex_short_m_freeClosed, Eq.refl, Fin.cases]
 
-theorem ex_local_delta_l {d} (ω κ L X F : Term d) : (ex_local_m ω κ L X F).IsDelta0 :=
+theoremₛ ex_local_delta_l .. (ω κ L X F) : (ex_local_m ω κ L X F).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (lr_rel_delta_l ..))))
 
 private noncomputable def it_local_body_m : Formula 1 4 :=
@@ -38,13 +38,13 @@ set_predicate It_local_fields_d / it_local_m (ω X R κ L F) in M
     using I, it_local_body_m_freeClosed satisfies it_local_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[F,L,κ,ω])⟫
 
-@[simp] theorem it_local_closed_l {d} (ω X R κ L F : Term d)
-    (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hr : R.freeSupport = [])
-    (hk : κ.freeSupport = []) (hl : L.freeSupport = []) (hf : F.freeSupport = []) :
+@[simp] theoremₛ it_local_closed_l .. (ω X R κ L F : Term d)
+    (hw hx) (hr : R.freeSupport = [])
+    (hk hl hf) :
     (it_local_m ω X R κ L F).FreeClosed := by balance [it_local_m_freeClosed]
 
-theorem it_local_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
-    (ω X R κ L F : Term d) : Formula.satisfies ρ (it_local_m ω X R κ L F) ↔
+theoremₛ it_local_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ : Env M d)
+    (ω X R κ L F) : Formula.satisfies ρ (it_local_m ω X R κ L F) ↔
       It_local_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   rw [it_local_read_l I, It_local_fields_d]
   constructor
@@ -61,17 +61,16 @@ set_predicate Ex_inaccessible_fields_d / ex_inaccessible_m (ω X L) in M satisfi
   ⟪ω ∈ X ∧ L ∈ X ∧ lr_rel_anchor_sat_l[⟨sc_inaccessible_m (.bound 1) (.newest : Term 2),
     sc_inaccessible_m_freeClosed _ _ rfl rfl⟩] (X,consₛ(L,constₛ(1,ω)))⟫
 
-@[simp] theorem ex_inaccessible_closed_l {d} (ω X L : Term d)
-    (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hl : L.freeSupport = []) :
+@[simp] theoremₛ ex_inaccessible_closed_l .. (ω X L hw hx hl) :
     (ex_inaccessible_m ω X L).FreeClosed := by
   simp only [ex_inaccessible_m, Definitional.Formula.FreeClosed, hw, hx, hl, true_and]
   exact lr_rel_closed_l _ (sc_inaccessible_m_freeClosed _ _ rfl rfl) X _ hx (Fin.cases hl (fun _ => hw))
 
-theorem ex_inaccessible_delta_l {d} (ω X L : Term d) : (ex_inaccessible_m ω X L).IsDelta0 :=
+theoremₛ ex_inaccessible_delta_l .. (ω X L) : (ex_inaccessible_m ω X L).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (lr_rel_delta_l ..))
 
-theorem ex_local_sat_l (I : kpair_convention_l.Interpretation M) {R : M.Domain} {d}
-    (ρ : Env M d) (ω κ L X F : Term d) (hX : M.TransitiveSet (X.eval ρ))
+theoremₛ ex_local_sat_l (I) {R} {d}
+    (ρ ω κ L X F) (hX : M.TransitiveSet (X.eval ρ))
     (code : ∃ c, Smem_d I c (X.eval ρ) R) :
     Formula.satisfies ρ (ex_local_m ω κ L X F) ↔ It_local_d I (ω.eval ρ) (X.eval ρ) R (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   rw [it_local_mem_l I code]
@@ -93,7 +92,7 @@ theorem ex_local_sat_l (I : kpair_convention_l.Interpretation M) {R : M.Domain} 
   exact ⟨fun ⟨hw, hk, hl, hf, h⟩ => ⟨hw, hk, hl, hf, (read hw hk hl hf).mp h⟩,
     fun ⟨hw, hk, hl, hf, h⟩ => ⟨hw, hk, hl, hf, (read hw hk hl hf).mpr h⟩⟩
 
-theorem ex_inaccessible_sat_l {d} (ρ : Env M d) (ω X L : Term d) (hX : M.TransitiveSet (X.eval ρ)) :
+theoremₛ ex_inaccessible_sat_l .. (ρ ω X L hX) :
     Formula.satisfies ρ (ex_inaccessible_m ω X L) ↔ Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (L.eval ρ) := by
   have read (hw : M.mem (ω.eval ρ) (X.eval ρ)) (hl : M.mem (L.eval ρ) (X.eval ρ)) :
       Formula.satisfies ρ (lr_rel_m (sc_inaccessible_m (.bound 1) (.newest : Term 2)) X (Fin.cases L (fun _ => ω))) ↔

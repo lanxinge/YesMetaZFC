@@ -21,7 +21,7 @@ noncomputable def presentation :
         (infinity_finite_numeral_mem_omega number))
 
 /-- 任意接受的对象证明码都属于模型内部 ω。 -/
-theorem natural_of_satisfied {𝒩 : Structure.{0,0,0,x} signature}
+theoremₛ natural_of_satisfied {𝒩 : Structure.{0,0,0,x} signature}
     {bound free : SetContext} (env : Env 𝒩 bound free)
     (code conclusion : SetTerm bound free)
     (h : (presentation.graph.condition code conclusion).satisfies env) :

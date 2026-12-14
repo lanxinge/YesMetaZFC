@@ -12,7 +12,7 @@ set_predicate Nm_cmp_d / nm_cmp_m (U L t u) in M using Z :=
   ⟪∃ H ∈ U, Nm_compare_d(H,t,u,L)⟫
 
 /-- 任一测度一集内均有正色赋值，等价于该比较在某个测度一集上处处成立。 -/
-theorem nm_cmp_of_samples_l {ω κ ℓ U S G X L t u : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_cmp_of_samples_l {ω κ ℓ U S G X L t u} (hw : M.IsOmega ω)
     (hκ : M.IsOrdinal κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (ht : Nm_term_d Z ω ℓ G t) (hu : Nm_term_d Z ω ℓ G u)
@@ -25,10 +25,7 @@ theorem nm_cmp_of_samples_l {ω κ ℓ U S G X L t u : M.Domain} (hw : M.IsOmega
     exact (neg p place (ct f s ts) (cu g v uv) x y ex ey xy).elim
 
 /-- 两个相邻原子比较可沿同一个递增赋值复合。 -/
-theorem nm_cmp_comp_l {ω κ ℓ U S G X L K B t u v : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (ht : Nm_term_d Z ω ℓ G t) (hu : Nm_term_d Z ω ℓ G u) (hv : Nm_term_d Z ω ℓ G v)
+theoremₛ nm_cmp_comp_l {ω κ ℓ U S G X L K B t u v} (hw hκ) (wκ : M.mem ω κ) (hℓ measure space funs ht hu) (hv : Nm_term_d Z ω ℓ G v)
     (left : Nm_cmp_d Z U L t u) (right : Nm_cmp_d Z U K u v)
     (comp : ∀ x y z, Rd_entry_d x y L → Rd_entry_d y z K → Rd_entry_d x z B) : Nm_cmp_d Z U B t v := by
   obtain_dep ⟨H,hH,pr⟩ := left
@@ -44,7 +41,7 @@ theorem nm_cmp_comp_l {ω κ ℓ U S G X L K B t u v : M.Domain} (hw : M.IsOmega
   have yz := qr.eval_l Z (Bl_place_d.mono_l Z pl (fun z hz => cj z (dc z hz))) (cov 1) (cov 2) (val 1).2 (val 2).2
   exact_pack ⟨p,x 0,x 2,Bl_place_d.mono_l Z pl da,cov 0,cov 2,(val 0).2,(val 2).2,comp _ _ _ xy yz⟩
 
-theorem nm_eval_mem_l {ω ℓ G S X p t x : M.Domain} (funs : M.IsFunctionSpace I G S X)
+theoremₛ nm_eval_mem_l {ω ℓ G S X p t x} (funs)
     (term : Nm_term_d Z ω ℓ G t) (eval : Nm_eval_d p t x) : M.mem x X := by
   obtain_dep ⟨f,s,_,ts,hf,_⟩ := term
   obtain_dep ⟨g,v,b,tv,bx,_⟩ := eval
@@ -60,9 +57,7 @@ structure Nm_quotient_d (A R E q C T : M.Domain) : Prop where
 
 /-- 取真实等价类的商，无需选代表。商上的成员关系沿原投影双向保持，
 所以有限支撑关系的良基性随同一投影下降到商。 -/
-theorem nm_quotient_l {ω κ ℓ U S G X A R : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
+theoremₛ nm_quotient_l {ω κ ℓ U S G X A R} (hw hκ wκ hℓ measure space funs)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t)
     (edge : ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u)
     (wf : Wf_rel_d A R) :
@@ -71,11 +66,7 @@ theorem nm_quotient_l {ω κ ℓ U S G X A R : M.Domain} (hw : M.IsOmega ω)
   let kp := ZF.modelsKP Z
   obtain_dep ⟨D,_,ids⟩ := fn0_identity_l kp X
   obtain_dep ⟨L,_,mem⟩ := wf_membership_l Z X
-  let ρ : Env M 2 := ⟨Fin.cases U (fun _ => D),fun _ => U⟩
-  let φ : BinarySchema 2 := {code := closedₛ nm_cmp_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  obtain_dep ⟨E,_,graph⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ A
-  have eqv s t : Rd_entry_d s t E ↔ M.mem s A ∧ M.mem t A ∧ Nm_cmp_d Z U D s t :=
-    (graph s t).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ nm_cmp_sat_l Z Z.1 ..)
+  obtainₛ E, _rel, eqv := ⟪s, t ∈ A | Nm_cmp_d(U, D, s, t)⟫ using I
   have comp {L K B t u v : M.Domain} (ht : M.mem t A) (hu : M.mem u A) (hv : M.mem v A) :=
     nm_cmp_comp_l Z hw hκ wκ hℓ measure space funs ((terms _).mp ht) ((terms _).mp hu) ((terms _).mp hv)
       (L := L) (K := K) (B := B)
@@ -113,18 +104,12 @@ theorem nm_quotient_l {ω κ ℓ U S G X A R : M.Domain} (hw : M.IsOmega ω)
       (fun x y z xy yz => ((ids x y).mp xy).2.symm ▸ yz)
     exact (rel u v).mpr ⟨hu,hv,comp hu ht hv ut tv (fun x y z xy yz => ((ids y z).mp yz).2 ▸ xy)⟩
   obtain_dep ⟨q,C,proj⟩ := qt_map_exists_l Z A E
-  let η : Env M 2 := ⟨Fin.cases q (fun _ => R),fun _ => q⟩
-  let ψ : BinarySchema 2 := {code := closedₛ (.existsE (.existsE (.conj
-    (rd_entry0_m (.bound 1) (.bound 3) (.bound 4)) (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
-      (rd_entry0_m (.bound 1) .newest (.bound 5))))))}
-  obtain_dep ⟨T,rr,edges⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η C
-  have sat a b : ψ.denote η a b ↔ ∃ s t, Rd_entry_d s a q ∧ Rd_entry_d t b q ∧ Rd_entry_d s t R := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
+  obtainₛ T, rr, edges := ⟪a, b ∈ C |
+    ∃ s t, Rd_entry_d(s, a, q) ∧ Rd_entry_d(t, b, q) ∧ Rd_entry_d(s, t, R)⟫ using I
   have atoms s t a b (sa : Rd_entry_d s a q) (tb : Rd_entry_d t b q) : Rd_entry_d a b T ↔ Rd_entry_d s t R := by
-    refine (edges a b).trans ⟨?_,fun st => ⟨(proj.function.bound_l sa).2,(proj.function.bound_l tb).2,(sat a b).mpr ⟨s,t,sa,tb,st⟩⟩⟩
+    refine (edges a b).trans ⟨?_,fun st => ⟨(proj.function.bound_l sa).2,(proj.function.bound_l tb).2,⟨s,t,sa,tb,st⟩⟩⟩
     rintro ⟨_,_,h⟩
-    obtain_dep ⟨u,v,ua,vb,uv⟩ := (sat a b).mp h
+    obtain_dep ⟨u,v,ua,vb,uv⟩ := h
     exact changeEdge ((proj.kernel_l Z.1 eq ua sa).mp rfl) ((proj.kernel_l Z.1 eq vb tb).mp rfl) uv
   exact_pack ⟨D,E,q,C,T,ids,eqv,eq,proj,rr,atoms,
     (wf_quotient_l Z proj.function (fun a ha => (proj.range a).mp ha) atoms).mpr wf⟩

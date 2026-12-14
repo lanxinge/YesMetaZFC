@@ -33,8 +33,8 @@ structure IntrinsicProofSupport (T : SetTheory) where
 自然数序列与二维证明序列的唯一性均由对应的内在反演定理给出，调用方不再
 重复手工传递两份相同的支撑参数。
 -/
-theorem IntrinsicProofSupport.ofCoreAndRows
-    {T : SetTheory}
+theoremₛ IntrinsicProofSupport.ofCoreAndRows
+    {T}
     (C : CertificateCore T)
     (R : IntrinsicProofRowSupport T) :
     IntrinsicProofSupport T where

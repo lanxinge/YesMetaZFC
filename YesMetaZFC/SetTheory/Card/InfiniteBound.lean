@@ -12,11 +12,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem infinite_product_l (hZF : M.Models ZF) {ω κ X Y W} (hω : M.IsOmega ω)
+theoremₛ infinite_product_l (hZF : M.Models ZF) {ω κ X Y W} (hω : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal I ω κ)
     (hX : M.CardinalLessOrEqual I X κ) (hY : M.CardinalLessOrEqual I Y κ)
     (hW : M.IsCartesianProduct I W X Y) : M.CardinalLessOrEqual I W κ := by
-  obtain ⟨S, hS⟩ := exists_cartesianProduct hZF I κ κ
+  obtainₛ S, hS := ⟪κ × κ⟫ using I
   obtain ⟨f, hf⟩ := hX
   obtain ⟨g, hg⟩ := hY
   obtain ⟨F, hF⟩ := exists_cartesianProductInjection hZF I hW hS hf hg
@@ -26,9 +26,7 @@ theorem infinite_product_l (hZF : M.Models ZF) {ω κ X Y W} (hω : M.IsOmega ω
   balance [exists_compositionInjection]
 
 /-- 两个 κ 小集的实际并仍为 κ 小集；重叠部分统一使用左侧编号。 -/
-theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega ω)
-    (hκ : M.IsInfiniteCardinal I ω κ)
-    (hX : M.CardinalLessOrEqual I X κ) (hY : M.CardinalLessOrEqual I Y κ)
+theoremₛ infinite_union_two_l (hZF) {ω κ X Y U} (hω hκ hX hY)
     (hU : M.IsUnionOfTwo U X Y) : M.CardinalLessOrEqual I U κ := by
   classical
   obtain ⟨F, hF⟩ := hX
@@ -38,7 +36,7 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
   obtain_dep ⟨l, hl, hlω⟩ := hω.1.2 e heω
   have hne : e ≠ l := by intro hh; subst l; exact he e hl.predecessor_mem
-  obtain ⟨W, hW⟩ := exists_cartesianProduct hZF I κ κ
+  obtainₛ W, hW := ⟪κ × κ⟫ using I
   let ρ : Env M 5 := ((((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push X).push e).push l
   let φ : BinarySchema 5 := {
     code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (.existsE
@@ -87,16 +85,15 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
     · obtain ⟨_, hnm⟩ := I.injective hp hp'
       subst m
       balance [hG.2])
-  obtain ⟨J, hJ⟩ := exists_identityBijection hZF I κ
+  obtainₛ J, hJ := ⟪idₛ(κ)⟫ using I
   obtain ⟨K, hK⟩ := infinite_product_l I hZF hω hκ ⟨J, hJ.1⟩ ⟨J, hJ.1⟩ hW
   balance [exists_compositionInjection]
 
 /-- κ 小集合添加一个指定参数仍为 κ 小。 -/
-theorem infinite_insert_l (hZF : M.Models ZF) {ω κ X S a} (hω : M.IsOmega ω)
-    (hκ : M.IsInfiniteCardinal I ω κ) (hX : M.CardinalLessOrEqual I X κ)
+theoremₛ infinite_insert_l (hZF) {ω κ X S a} (hω hκ hX)
     (hS : ∀ x, M.mem x S ↔ M.mem x X ∨ x = a) : M.CardinalLessOrEqual I S κ := by
-  obtain ⟨e, he⟩ := KP.exists_empty (modelsKP hZF)
-  obtain ⟨T, hT⟩ := KP.exists_singleton (modelsKP hZF) a
+  obtainₛ e, he := ⟪∅[M]⟫
+  obtainₛ T, hT := ⟪{a}⟫
   have hc := countable_insert_l I hZF hω (exists_inclusionInjection hZF I (fun x hx => (he x hx).elim))
     (fun x => (hT x).trans (or_iff_right (he x)).symm)
   obtain ⟨F, hF⟩ := hc

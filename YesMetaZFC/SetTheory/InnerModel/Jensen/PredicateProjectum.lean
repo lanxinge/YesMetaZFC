@@ -25,7 +25,7 @@ variable (k : M.Models KP) in
 set_predicate Ra_pr1_d / ra_pr1_m (ω c X ρ) in M using k, (kp_pair_l k) :=
   ⟪KP.ord0_sat_l(ρ) ∧ Ra_s1_missing_d(ω, c, X, ρ) ∧ ∀ β ∈ ρ, ¬ Ra_s1_missing_d(ω, c, X, β)⟫
 
-private theorem ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ} (hw : M.IsOmega ω)
     (h : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sub : M.MemberSubset δ X) :
     Ra_s1_subset_d (kp_pair_l (ZF.modelsKP Z)) ω c X δ δ := by
   let k := ZF.modelsKP Z
@@ -37,7 +37,7 @@ private theorem ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ : M.Domain} (h
   obtain_dep ⟨f, hf, ff⟩ := senv_fill_exists_l I Z fe hu
   obtain_dep ⟨a, n, F, r, b, eq⟩ := sb_eq_formula_l I Z hw heω heω
   have hF := b.1.2.1
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
   refine ⟨a, n, F, r, e, e, u, e, b.sigma1_l I, heω, fe, hu, heω, fun x => ⟨?_, And.left⟩⟩
   intro hx
@@ -47,8 +47,7 @@ private theorem ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ : M.Domain} (h
   exact ⟨hx, by balance [Iff.mpr, ssk_wit_decode_l, Z.1, satisfies_decode_l, h.1, b.1]⟩
 
 /-- 第一投影是原载体的序数截面内最小的 Σ₁ 分离失败点，允许等于截面的高度。 -/
-theorem ra_pr1_exists_l (Z : M.Models ZF) {ω c X A R : M.Domain} (hw : M.IsOmega ω)
-    (h : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (tr : M.TransitiveSet X) :
+theoremₛ ra_pr1_exists_l (Z) .. (hw h) (tr : M.TransitiveSet X) :
     ∃ ρ, Ra_pr1_d (ZF.modelsKP Z) ω c X ρ ∧ M.MemberSubset ρ X := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
@@ -56,12 +55,7 @@ theorem ra_pr1_exists_l (Z : M.Models ZF) {ω c X A R : M.Domain} (hw : M.IsOmeg
   have no : ¬ M.mem δ X := fun hx => KP.mem_irrefl_d k δ ((memδ δ).mpr ⟨hx, od⟩)
   have fails : Ra_s1_missing_d k ω c X δ := ⟨δ, no, ra_s1_full_cut_l Z hw h subδ⟩
   obtain_dep ⟨a, oa, sa⟩ := KP.ordinal_successor_l k od
-  let ψ : UnarySchema 3 := { code := closedₛ ra_s1_missing_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  let v : Env M 3 := ⟨fun i => [X, c, ω].get i, fun _ => X⟩
-  have sat x : ψ.denote v x ↔ Ra_s1_missing_d k ω c X x := by
-    simp only [ψ, schema_read, ra_s1_missing_sat_l k Z.1]; rfl
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d Z ψ v a
-  have memD x := (hD x).trans (and_congr_right fun _ => sat x)
+  obtainₛ D, memD := ⟪x ∈ a | Ra_s1_missing_d(ω, c, X, x)⟫
   obtain_dep ⟨ρ, hρ, min⟩ := KP.mem_minimal_exists_d k ⟨δ, (memD δ).mpr ⟨sa.predecessor_mem, fails⟩⟩
   have ⟨ρa, miss⟩ := (memD ρ).mp hρ
   refine ⟨ρ, ⟨oa.mem ρa, miss, fun β hβ bad =>
@@ -70,7 +64,7 @@ theorem ra_pr1_exists_l (Z : M.Models ZF) {ω c X A R : M.Domain} (hw : M.IsOmeg
   · exact fun x hx => subδ x (od.transitive ρ lt x hx)
   · exact fun x hx => subδ x ((eq x).mp hx)
 
-theorem Ra_pr1_d.unique_l (k : M.Models KP) {ω c X ρ σ : M.Domain}
+theoremₛ Ra_pr1_d.unique_l (k : M.Models KP) {ω c X ρ σ}
     (h : Ra_pr1_d k ω c X ρ) (g : Ra_pr1_d k ω c X σ) : ρ = σ := by
   rcases KP.ordinal_trichotomy_l k h.1 g.1 with e | lt | lt
   · exact e
@@ -78,21 +72,14 @@ theorem Ra_pr1_d.unique_l (k : M.Models KP) {ω c X ρ σ : M.Domain}
   · exact (h.2.2 σ lt g.2.1).elim
 
 /-- 投影以下的 Σ₁ 分离可返回原载体中的实际子集。 -/
-theorem Ra_pr1_d.separation_l (Z : M.Models ZF) {ω c X ρ β a n F r b s u i : M.Domain}
+theoremₛ Ra_pr1_d.separation_l (Z) {ω c X ρ β a n F r b s u i}
     (h : Ra_pr1_d (ZF.modelsKP Z) ω c X ρ) (lt : M.mem β ρ)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (hb : M.mem b ω)
     (hs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b X) (hu : M.mem u X) (hi : M.mem i ω) :
     ∃ C, M.mem C X ∧ ∀ x, M.mem x C ↔ M.mem x β ∧ Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c X u a i s x := by
   classical
   let I := kp_pair_l (ZF.modelsKP Z)
-  let φ : UnarySchema 7 := {
-    code := closedₛ ssk_wit_m (𝒞 := kpair_convention_l) (.bound 7) (.bound 6) (.bound 5)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let v : Env M 7 := ⟨fun j => [s, i, a, u, X, c, ω].get j, fun _ => X⟩
-  have sat x : φ.denote v x ↔ Ssk_wit_d I ω c X u a i s x := by
-    simp only [φ, schema_read, ssk_wit_sat_l I Z.1]; rfl
-  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d Z φ v β
-  have read x := (hC x).trans (and_congr_right fun _ => sat x)
+  obtainₛ C, read := ⟪x ∈ β | Ssk_wit_d(ω, c, X, u, a, i, s, x)⟫ using I
   exact ⟨C, Classical.byContradiction fun no => h.2.2 β lt ⟨C, no, a, n, F, r, b, s, u, i,
     ha, hb, hs, hu, hi, read⟩, read⟩
 

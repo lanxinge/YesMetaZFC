@@ -66,20 +66,20 @@ noncomputable def rules : List Rule :=
   [affineBase 0 128, affineStep 0 128, affineBase 1 256, affineStep 1 256,
     tokenSmall, tokenLarge, treeRule, forestNil, forestCons, packetRule]
 
-theorem heads_tagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome :=
+theoremₛ heads_tagged : ∀ rule, rule ∈ rules → rule.head.tag?.isSome :=
   fun _ h => tagged_m h rfl
 
-@[simp] theorem rulesFor_zero : rulesFor rules 0 = [affineBase 0 128, affineStep 0 128] := rfl
-@[simp] theorem rulesFor_one : rulesFor rules 1 = [affineBase 1 256, affineStep 1 256] := rfl
-@[simp] theorem rulesFor_two : rulesFor rules 2 = [tokenSmall, tokenLarge] := rfl
-@[simp] theorem rulesFor_three : rulesFor rules 3 = [treeRule] := rfl
-@[simp] theorem rulesFor_four : rulesFor rules 4 = [forestNil, forestCons] := rfl
-@[simp] theorem rulesFor_five : rulesFor rules 5 = [packetRule] := rfl
+@[simp] theoremₛ rulesFor_zero : rulesFor rules 0 = [affineBase 0 128, affineStep 0 128] := rfl
+@[simp] theoremₛ rulesFor_one : rulesFor rules 1 = [affineBase 1 256, affineStep 1 256] := rfl
+@[simp] theoremₛ rulesFor_two : rulesFor rules 2 = [tokenSmall, tokenLarge] := rfl
+@[simp] theoremₛ rulesFor_three : rulesFor rules 3 = [treeRule] := rfl
+@[simp] theoremₛ rulesFor_four : rulesFor rules 4 = [forestNil, forestCons] := rfl
+@[simp] theoremₛ rulesFor_five : rulesFor rules 5 = [packetRule] := rfl
 
 noncomputable def condition {bound free : SetContext} (packet treeCode : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 5 [packet, treeCode])
 
-theorem condition_delta0 {bound free : SetContext} (packet treeCode : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (packet treeCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition packet treeCode) := ObjectHorn.condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectPacket

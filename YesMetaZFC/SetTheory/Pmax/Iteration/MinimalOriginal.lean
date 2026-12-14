@@ -11,13 +11,13 @@ local_alias "I" => kp_pair_l K
 
 /-- 在具有外部枚举的良基母背景中，满足局部闭性的大根没有合格坏史候选。
     最小候选所指定的非零条件生成辅助泛型，整个提升和首次坏行分析在同一解释扩张中进行。 -/
-theorem il_no_original_bad_l {ω N c R : M.Domain}
+theoremₛ il_no_original_bad_l {ω N c R}
     (wf : WellFounded M.mem) (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
     (hw : M.IsOmega ω) (src : Smem_d I c N R) (trN : M.TransitiveSet N)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (weak : Mh_weak_ground_d kp) (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.1.2.1))
     (covers : Il_window_covers_d kp) (theory : Il_section_theory_d Z ω src kp)
-    (thN : Sc_theory_d I ω N R) {wN : M.mem ω N}
+    (thN : Sc_theory_d I ω N R) {wN}
     (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
     (κ J γ χ η : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (ideal : Id_ideal_d κ J) (points : Id_nonprincipal_d κ J)

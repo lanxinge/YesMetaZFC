@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include ei ef
 
-theorem Jp_d.image_l {φ : Formula 1 4} (hc : φ.FreeClosed) {S B a c A : M.Domain}
+theoremₛ Jp_d.image_l {φ} (hc : φ.FreeClosed) {S B a c A}
     (present : Jp_d I φ S B a c A) : Jp_d J φ (e S) (e B) (e a) (e c) (e A) := by
   obtain_dep ⟨γ,q,U,code,layer,hB,ha,hq,values⟩ := present
   have mem {x y : M.Domain} := @image_member_l M N e ei ef x y
@@ -37,7 +37,7 @@ theorem Jp_d.image_l {φ : Formula 1 4} (hc : φ.FreeClosed) {S B a c A : M.Doma
     exact mem.mpr ((values x).mpr ⟨hx,(st_image_l e ei ef U φ hc _).mpr ((params x).symm ▸ truth)⟩)
 
 /-- 层号和序数参数的实际原像足以在源中构造原收益，无须假定收益有原像。 -/
-theorem jp_pull_l {φ : Formula 1 4} (hc : φ.FreeClosed) {S B a γ q : M.Domain} {c A U : N.Domain}
+theoremₛ jp_pull_l .. (hc) {S B a γ q} {c A U}
     (oγ : M.IsOrdinal γ) (oq : M.IsOrdinal q)
     (code : Oc_pair_d J (e γ) (e q) c) (layer : Ja_d (e S) (e γ) U)
     (hB : N.mem (e B) U) (ha : N.mem (e a) U) (hq : N.mem (e q) U)

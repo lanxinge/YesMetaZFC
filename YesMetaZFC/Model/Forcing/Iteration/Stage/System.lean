@@ -24,7 +24,7 @@ noncomputable def Row_system_supp_d {𝒞 : OrderedPairConvention} (I : 𝒞.Int
   ∀ α B, Entry_d M α B F → ∀ p, M.mem p B → Row_supp_d I k ω p
 
 /-- 两张实际阶段图同步截取后仍是完整系统；允许截取到整个原定义域。 -/
-theorem row_system_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ F G b γ F' G'}
+theoremₛ row_system_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ F G b γ F' G'}
     (h : Row_system_d (kpair_interpretation_l M hE hP) δ F G b) (hγ : M.IsOrdinal γ)
     (hγδ : M.MemberSubset γ δ) (hF : M.IsRestrictionOf (kpair_interpretation_l M hE hP) F' F γ)
     (hG : M.IsRestrictionOf (kpair_interpretation_l M hE hP) G' G γ) :
@@ -37,17 +37,17 @@ theorem row_system_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d 
     ((hG.2 β V).mp hV).2]
 
 /-- 空的内部阶段序列，是统一极限装配在零长度处的实际输入。 -/
-theorem row_system_empty_l (M : SetTheory.Structure.{u}) (hKP : M.Models KP) : ∃ e,
+theoremₛ row_system_empty_l (M : SetTheory.Structure.{u}) (hKP : M.Models KP) : ∃ e,
     Row_system_d (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)) e e e e := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
-  obtain ⟨e, he⟩ := KP.exists_empty hKP
+  obtainₛ e, he := ⟪∅[M]⟫
   have hs := Structure.IsSequenceOfLength.empty I he
   have noE i s (hh : Entry_d M i s e) : False := hh.elim fun v hv => he v hv.2
   exact_pack ⟨e, hs, hs, he, fun α B _ hB _ => False.elim (noE α B hB),
     fun α _ B _ _ _ hB _ _ _ _ => False.elim (noE α B hB)⟩
 
 /-- 把带全部早期投影的实际阶段写入序列末端，供名称后继和支撑极限共同使用。 -/
-theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
+theoremₛ row_system_extend_l (hKP) {δ μ F H e D V}
     (h : Row_system_d (kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)) δ F H e)
     (hμ : M.SuccessorOf μ δ) (hD : Row_stage_d M δ D V e)
     (hNext : ∀ α B R, Entry_d M α B F → Entry_d M α R H →

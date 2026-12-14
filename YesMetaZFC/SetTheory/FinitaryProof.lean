@@ -24,7 +24,7 @@ set_predicate Fc_local_d / fc_local_m (ω T K E f i x q) in M using I :=
 set_predicate Fc_rows_d / fc_rows_m (ω T K A E f) in M using I :=
   ⟪∀ x ∈ E, x ∈ A ∨ ∃ i q, Formula.satisfies_orderedPairMem_iff(x, i, f) ∧ Fc_local_d(ω, T, K, E, f, i, x, q)⟫
 
-private theorem fc_local_mono_l {ω T K E U f i x q : M.Domain}
+private theoremₛ fc_local_mono_l {ω T K E U f i x q}
     (h : M.MemberSubset E U) (p : Fc_local_d I ω T K E f i x q) : Fc_local_d I ω T K U f i x q := by
   obtain_dep ⟨n, s, t, nw, fn, ht, tag, val, lower⟩ := p
   exact ⟨n, s, t, nw, fn.mono_target_l I h, ht, tag, val, lower⟩
@@ -35,7 +35,7 @@ private set_predicate Fc_seen_d / fc_seen_m (Q i x) in M using I :=
 private set_predicate Fc_first_d / fc_first_m (ω Q x i) in M using I :=
   ⟪i ∈ ω ∧ Fc_seen_d(Q, i, x) ∧ ∀ j ∈ i, ¬ Fc_seen_d(Q, j, x)⟫
 
-private theorem fc_first_exists_l (Z : M.Models ZF) {ω P Q H : M.Domain}
+private theoremₛ fc_first_exists_l (Z : M.Models ZF) {ω P Q H}
     (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I Q ω P) (hH : Cc_union_d I Q H) :
     ∃ f, M.IsSetFunctionFromTo I f H ω ∧
       ∀ x i, M.PairMember I x i f ↔ M.mem x H ∧ Fc_first_d I ω Q x i := by
@@ -64,31 +64,26 @@ private theorem fc_first_exists_l (Z : M.Models ZF) {ω P Q H : M.Domain}
   · exact fun x i _ h => ((sat x i).mp h).1
 
 /-- 每个 ω 步闭包元素都有实际的有限推导。每一条依赖边严格降低阶段。 -/
-theorem ZF.fc_chain_proof_l (Z : M.Models ZF) {ω P Q H T K A : M.Domain}
-    (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I Q ω P)
+theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
+    (hw fn)
     (zero : ∀ z, (∀ x, ¬ M.mem x z) → M.PairMember I z A Q)
     (step : ∀ i j B C, M.SuccessorOf j i → M.PairMember I i B Q → M.PairMember I j C Q → Fc_step_d I ω T K B C)
-    (hH : Cc_union_d I Q H) :
+    (hH) :
     ∀ x, M.mem x H → ∃ E f, Finite_d I ω E ∧ M.MemberSubset E H ∧ M.mem x E ∧
       M.IsSetFunctionFromTo I f E ω ∧ Fc_rows_d I ω T K A E f := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
   obtain_dep ⟨f, ff, rank⟩ := fc_first_exists_l I Z hw fn hH
-  obtain_dep ⟨P', hP⟩ := ZF.exists_powerSet Z H
-  let ρ : Env M 5 := ⟨fun j => [f, A, K, T, ω].get j, fun _ => H⟩
-  let φ : UnarySchema 5 := {code := closedₛ (.conj (finite_m 𝒞 (.bound 5) .newest)
-    (fc_rows_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)))}
-  have sat E : φ.denote ρ E ↔ Finite_d I ω E ∧ Fc_rows_d I ω T K A E f := by
-    simp only [φ, schema_read, Formula.satisfies_conj_iff, finite_sat_l I Z.1, fc_rows_sat_l I Z.1]; rfl
-  obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d Z φ ρ P'
+  obtainₛ P', hP := ⟪𝒫(H)⟫
+  obtainₛ F, hF := ⟪E ∈ P' | Finite_d(ω, E) ∧ Fc_rows_d(ω, T, K, A, E, f)⟫ using I
   have proof E : M.mem E F ↔ M.MemberSubset E H ∧ Finite_d I ω E ∧ Fc_rows_d I ω T K A E f :=
-    (hF E).trans (and_congr (hP E) (sat E))
+    (hF E).trans (and_congr (hP E) Iff.rfl)
   obtain_dep ⟨z, hz, zw⟩ := hw.1.1
   have zF := (proof z).mpr ⟨(fun x hx => (hz x hx).elim), ZF.finite_empty_l I Z hw hz, fun x hx => (hz x hx).elim⟩
-  obtain_dep ⟨V, hV⟩ := KP.exists_union k F
+  obtainₛ V, hV := ⟪⋃F⟫
   have directed B C (hB : M.mem B F) (hC : M.mem C F) :
       ∃ D, M.mem D F ∧ M.MemberSubset B D ∧ M.MemberSubset C D := by
-    obtain_dep ⟨D, union⟩ := KP.exists_unionOfTwo k B C
+    obtainₛ D, union := ⟪B ∪ C⟫
     have bD : M.MemberSubset B D := fun x hx => (union x).mpr (.inl hx)
     have cD : M.MemberSubset C D := fun x hx => (union x).mpr (.inr hx)
     obtain ⟨bH, fb, rb⟩ := (proof B).mp hB
@@ -107,20 +102,14 @@ theorem ZF.fc_chain_proof_l (Z : M.Models ZF) {ω P Q H T K A : M.Domain}
     · exact .inl eq
     · exact .inr lt
     · exact (((rank x r).mp xr).2.2.2 i lt ⟨B, iB, xB⟩).elim
-  let η : Env M 2 := ⟨Fin.cases V (fun _ => Q), fun _ => V⟩
-  let ψ : UnarySchema 2 := {code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
-    (Formula.subset .newest (.bound 2))) }
-  have sat' i : ψ.denote η i ↔ ∀ B, M.PairMember I i B Q → M.MemberSubset B V := by
-    simp only [ψ, schema_read, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]; rfl
   have all : ∀ i, M.mem i ω → ∀ B, M.PairMember I i B Q → M.MemberSubset B V := by
     apply hw.induction (fun i => ∀ B, M.PairMember I i B Q → M.MemberSubset B V)
-    · obtain_dep ⟨U, hU⟩ := ZF.separation_exists_d Z ψ η ω
-      exact ⟨U, fun i => (hU i).trans (and_congr_right fun _ => sat' i)⟩
+    · obtainₛ U, hU := ⟪i ∈ ω | ∀ B, ⟨i, B⟩[_] ∈ Q → B ⊆ V⟫ using I
+      exact ⟨U, hU⟩
     · intro e he B eB x xB
       have eA := zero e he
       have xA := fn.1.2 e B A eB eA ▸ xB
-      obtain_dep ⟨E, hx⟩ := KP.exists_singleton k x
+      obtainₛ E, hx := ⟪{x}⟫
       have ins y := (hx y).trans (or_iff_right (he y)).symm
       exact (hV x).mpr ⟨E, (proof E).mpr ⟨(fun y hy => ((hx y).mp hy).symm ▸ (hH x).mpr ⟨e, B, eB, xB⟩),
         by balance [ZF.finite_insert_l, ZF.finite_empty_l] ,
@@ -143,7 +132,7 @@ theorem ZF.fc_chain_proof_l (Z : M.Models ZF) {ω P Q H T K A : M.Domain}
         obtain_dep ⟨D, dF, ds⟩ := ZF.fc_directed_fseq_l I Z hw ⟨z, zF⟩ hV directed n nw s
           (fs.mono_target_l I (ih B iB))
         obtain ⟨dH, fd, rd⟩ := (proof D).mp dF
-        obtain_dep ⟨E, ins⟩ := KP.exists_insert k D x
+        obtainₛ E, ins := ⟪D ∪ {x}⟫
         have de : M.MemberSubset D E := fun y hy => (ins y).mpr (.inl hy)
         have row : Fc_local_d I ω T K E f j x q := ⟨n, s, t, nw, ds.mono_target_l I de, ht, tag, qx,
           fun l y ly => by
@@ -162,7 +151,7 @@ theorem ZF.fc_chain_proof_l (Z : M.Models ZF) {ω P Q H T K A : M.Domain}
   obtain_dep ⟨i, D, iD, xD⟩ := (hH x).mp xH
   obtain_dep ⟨E, eF, xE⟩ := (hV x).mp (all i (fn.input_mem_of_pairMember iD) D iD x xD)
   obtain ⟨eH, fe, re⟩ := (proof E).mp eF
-  obtain_dep ⟨g, hg⟩ := ZF.exists_restriction Z I f E
+  obtainₛ g, hg := ⟪f ↾ E⟫ using I
   refine ⟨E, g, fe, eH, xE, hg.isSetFunctionFromTo ff eH, fun y hy => (re y hy).imp_right ?_⟩
   rintro ⟨j, q, yj, row⟩
   obtain_dep ⟨n, s, t, nw, fs, ht, tag, qy, low⟩ := row
@@ -173,18 +162,13 @@ private set_predicate Fc_rows_below_d / fc_rows_below_m (E f B i) in M using I :
   ⟪∀ x ∈ E, ∀ j ∈ i, Formula.satisfies_orderedPairMem_iff(x, j, f) → x ∈ B⟫
 
 /-- 严格降阶段的推导只产生闭集中的值。 -/
-theorem ZF.fc_rows_sound_l (Z : M.Models ZF) {ω T K A E f B : M.Domain}
-    (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I f E ω) (rows : Fc_rows_d I ω T K A E f)
+theoremₛ ZF.fc_rows_sound_l (Z) {ω T K A E f B}
+    (hw) (fn : M.IsSetFunctionFromTo I f E ω) (rows : Fc_rows_d I ω T K A E f)
     (sub : M.MemberSubset A B) (closed : Fc_closed_d I ω T K B) : M.MemberSubset E B := by
-  let η : Env M 3 := ⟨Fin.cases B (Fin.cases f (fun _ => E)), fun _ => B⟩
-  let φ : UnarySchema 3 := {code := closedₛ .neg (fc_rows_below_m (𝒞 := 𝒞)
-    (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat i : φ.denote η i ↔ ¬ Fc_rows_below_d I E f B i := by
-    simp only [φ, schema_read, Formula.satisfies_neg_iff, fc_rows_below_sat_l I]; rfl
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ η ω
+  obtainₛ D, hd := ⟪i ∈ ω | ¬ Fc_rows_below_d(E, f, B, i)⟫ using I
   have all : Fc_rows_below_d I E f B ω := by
     apply (hw.isOrdinal (ZF.modelsKP Z)).induction (Fc_rows_below_d I E f B)
-      ⟨D, fun i => (hd i).trans (and_congr_right fun _ => sat i)⟩
+      ⟨D, hd⟩
     intro i _ ih x xE j ji xj
     rcases rows x xE with h | ⟨l, q, xl, r⟩
     · exact sub x h
@@ -200,8 +184,8 @@ theorem ZF.fc_rows_sound_l (Z : M.Models ZF) {ω T K A E f B : M.Domain}
   obtain_dep ⟨i, iw, xi⟩ := fn.2.2 x hx
   balance [all]
 
-theorem ZF.fc_hull_proof_iff_l (Z : M.Models ZF) {ω X T K A H D x : M.Domain}
-    (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I K D X) (h : Fc_hull_d I ω X T K A H) :
+theoremₛ ZF.fc_hull_proof_iff_l (Z) {ω X T K A H D x}
+    (hw) (fn : M.IsSetFunctionFromTo I K D X) (h : Fc_hull_d I ω X T K A H) :
     M.mem x H ↔ ∃ E f, Finite_d I ω E ∧ M.mem x E ∧ M.IsSetFunctionFromTo I f E ω ∧ Fc_rows_d I ω T K A E f := by
   constructor
   · intro hx
@@ -220,16 +204,16 @@ private set_predicate Fc_label_d / fc_label_m (ω T K A E f S e i q) in M using 
       (∃ j, Formula.satisfies_orderedPairMem_iff(x, j, f) ∧ Fc_local_d(ω, T, K, E, f, j, x, q)))⟫
 
 /-- 枚举有限推导的各节点，并实际选定每个非种子节点的运算标签和实参。 -/
-theorem ZF.fc_rows_label_l (Z : M.Models ZF) {ω T K A E f D X : M.Domain}
-    (hw : M.IsOmega ω) (hf : Finite_d I ω E) (hK : M.IsSetFunctionFromTo I K D X)
-    (rows : Fc_rows_d I ω T K A E f) :
+theoremₛ ZF.fc_rows_label_l (Z) {ω T K A E f D X}
+    (hw) (hf : Finite_d I ω E) (hK : M.IsSetFunctionFromTo I K D X)
+    (rows) :
     ∃ n S D' G, M.mem n ω ∧ M.IsSetBijectionFromTo I S n E ∧ M.IsSetFunctionFromTo I G n D' ∧
       ∀ i x q, M.PairMember I i x S → M.PairMember I i q G →
         M.mem x A ∨ ∃ j, M.PairMember I x j f ∧ Fc_local_d I ω T K E f j x q := by
   obtain_dep ⟨m, mw, le⟩ := hf
   obtain_dep ⟨n, S, nw, _, bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  obtain_dep ⟨e, _⟩ := KP.exists_empty (ZF.modelsKP Z)
-  obtain_dep ⟨D', dd⟩ := KP.exists_insert (ZF.modelsKP Z) D e
+  obtainₛ e, _he := ⟪∅[M]⟫
+  obtainₛ D', dd := ⟪D ∪ {e}⟫
   let ρ : Env M 8 := ⟨fun j => [e, S, f, E, A, K, T, ω].get j, fun _ => E⟩
   let φ : BinarySchema 8 := {code := closedₛ (fc_label_m (𝒞 := 𝒞) (.bound 9) (.bound 8)
     (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}

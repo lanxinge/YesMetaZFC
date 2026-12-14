@@ -17,7 +17,7 @@ noncomputable def rt_model_l (U : M.Domain) (hn : Nonempty {x : M.Domain // M.me
   nonempty := hn
   mem x y := M.mem x.val y.val
 
-theorem rt_model_ext_l (hE : Extensional M) {U : M.Domain} (hu : M.TransitiveSet U)
+theoremₛ rt_model_ext_l (hE : Extensional M) {U} (hu : M.TransitiveSet U)
     (hn : Nonempty {x : M.Domain // M.mem x U}) : Extensional (rt_model_l U hn) := by
   refine ⟨fun a b h => Subtype.ext (hE.eq_of_same_members a.val b.val (fun x => ?_))⟩
   exact ⟨fun hx => (h ⟨x, hu a.val a.property x hx⟩).mp hx,
@@ -27,7 +27,7 @@ noncomputable def rt_env_l {U : M.Domain} (hn : Nonempty {x : M.Domain // M.mem 
     (f : Fin m → Fin (n + 1)) (e : Rt_env U n) : Env (rt_model_l U hn) m :=
   ⟨fun i => e (f i), fun _ => e 0⟩
 
-theorem rt_env_push_l {U : M.Domain} (hn : Nonempty {x : M.Domain // M.mem x U}) {m n}
+theoremₛ rt_env_push_l .. (hn) {m n}
     (f : Fin m → Fin (n + 1)) (e : Rt_env U n) (x : (rt_model_l U hn).Domain)
     (φ : Formula 1 (m + 1)) (hφ : φ.FreeClosed) :
     Formula.satisfies (rt_env_l hn (Fin.cases 0 (fun i => (f i).succ)) (Fin.cases x e)) φ ↔
@@ -35,14 +35,14 @@ theorem rt_env_push_l {U : M.Domain} (hn : Nonempty {x : M.Domain // M.mem x U})
   apply Formula.closed_env_l _ hφ
   exact funext (Fin.cases rfl (fun _ => rfl))
 
-theorem rt_term_l {n} (t : Term n) (ht : t.freeSupport = []) : ∃ i, t = .bound i := by
+theoremₛ rt_term_l {n} (t : Term n) (ht : t.freeSupport = []) : ∃ i, t = .bound i := by
   cases t with
   | bound i => exact ⟨i, rfl⟩
   | free i => cases ht
 
-theorem rt_formula_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
-    (hu : M.TransitiveSet U) (hn : Nonempty {x : M.Domain // M.mem x U})
-    {m n} (φ : Formula 1 m) (hφ : φ.FreeClosed) (f : Fin m → Fin (n + 1)) :
+theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.mem U C)
+    (hu hn)
+    {m n} (φ : Formula 1 m) (hφ : φ.FreeClosed) (f) :
     ∃ R, M.mem R C ∧ Rt_table_d U (fun e => Formula.satisfies (rt_env_l hn f e) φ) R := by
   induction φ generalizing n <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case truth m =>
@@ -100,17 +100,15 @@ theorem rt_formula_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (
     rw [Formula.satisfies_exists_iff]
     exact exists_congr fun x => rt_env_push_l hn f e x φ hφ
 
-theorem rt_model_delta_l {U : M.Domain} (hu : M.TransitiveSet U)
-    (hn : Nonempty {x : M.Domain // M.mem x U}) {n} {φ : Formula 1 n}
+theoremₛ rt_model_delta_l .. (hu hn) {n} {φ}
     (hφ : φ.IsDelta0) (ρ : Env (rt_model_l U hn) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l Subtype.val ρ) φ :=
   delta0_image_l (M := rt_model_l U hn) (N := M) Subtype.val (fun _ _ h => Subtype.ext h)
     (fun a y => ⟨fun h => ⟨⟨y, hu a.val a.property y h⟩, h, rfl⟩,
       fun ⟨_, hx, he⟩ => he ▸ hx⟩) hφ ρ
 
-theorem rt_delta_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C)
-    (hu : M.TransitiveSet U) (hn : Nonempty {x : M.Domain // M.mem x U})
-    {m n} (φ : Formula 1 m) (hφ : φ.FreeClosed) (hd : φ.IsDelta0) (f : Fin m → Fin (n + 1)) :
+theoremₛ rt_delta_l (hKP) .. (hC hU hu hn)
+    {m n} (φ hφ) (hd : φ.IsDelta0) (f) :
     ∃ R, M.mem R C ∧ Rt_table_d U
       (fun e => Formula.satisfies (⟨fun i => (e (f i)).val, fun _ => (e 0).val⟩ : Env M m) φ) R := by
   obtain_dep ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ hφ f

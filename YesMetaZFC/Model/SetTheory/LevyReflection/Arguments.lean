@@ -9,7 +9,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed)
+theoremₛ lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env M d) (η : Env M k) (X : Term d) (Y : Term k)
     (e : Fin n → Term d) (f : Fin n → Term k)
     (sameX : X.eval ρ = Y.eval η) (same : ∀ i, (e i).eval ρ = (f i).eval η) :
@@ -43,8 +43,7 @@ theorem lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed)
       exact forall_congr' (fun x => imp_congr_right (fun _ => body x))
 
 /-- 自由闭合时，整条参数行可以在任意集合上读取，坐标无需属于该集合。 -/
-theorem lr_rel_anchor_sat_l {n d} (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
-    (X : Term d) (e : Fin n → Term d) :
+theoremₛ lr_rel_anchor_sat_l .. (φ : {body : Formula 1 n // body.FreeClosed}) (ρ X e) :
     Formula.satisfies ρ (lr_rel_m φ.val X e) ↔
       Lr_env_d (X.eval ρ) (fun _ => X.eval ρ) φ.val (fun i => (e i).eval ρ) := by
   let η : Env M (n+1) := ⟨Fin.cases (X.eval ρ) (fun i => (e i).eval ρ), fun _ => X.eval ρ⟩

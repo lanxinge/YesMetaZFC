@@ -12,10 +12,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rd_separation_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rd_separation_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     (ht : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U)
     {n} (φ : Delta0UnarySchema n) (ρ : Env M n) (hρ : ∀ i, M.mem (ρ.bound i) U)
-    {X : M.Domain} (hX : M.mem X U) :
+    {X} (hX : M.mem X U) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ M.mem x X ∧ φ.toUnarySchema.denote ρ x := by
   let hn : Nonempty {x : M.Domain // M.mem x U} := ⟨⟨X, hX⟩⟩
   let η : Env (rt_model_l U hn) n := ⟨fun i => ⟨ρ.bound i, hρ i⟩, fun _ => ⟨X, hX⟩⟩
@@ -37,9 +37,9 @@ theorem rd_separation_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C
   exact ⟨fun ⟨hx, hn⟩ => ⟨hx, (Classical.byContradiction (fun h => hn ⟨hx, h⟩)).2⟩,
     fun ⟨hx, hp⟩ => ⟨hx, fun h => h.2 ⟨hu X hX x hx, hp⟩⟩⟩
 
-theorem rd_bounded_filter_l (hKP : M.Models KP) {C B : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rd_bounded_filter_l (hKP) {C B} (hC)
     (hc : M.TransitiveSet C) (hBC : M.mem B C) (hb : M.TransitiveSet B) {n}
-    (φ : Delta0UnarySchema n) (ρ : Env M n) (hρ : ∀ i, M.mem (ρ.bound i) C ∧ M.MemberSubset (ρ.bound i) B) :
+    (φ ρ) (hρ : ∀ i, M.mem (ρ.bound i) C ∧ M.MemberSubset (ρ.bound i) B) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ M.mem x B ∧ φ.toUnarySchema.denote ρ x := by
   obtain_dep ⟨T, hTC, ht, _, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb (B :: List.ofFn ρ.bound) (by
     intro A ha; rcases List.mem_cons.mp ha with he | ha

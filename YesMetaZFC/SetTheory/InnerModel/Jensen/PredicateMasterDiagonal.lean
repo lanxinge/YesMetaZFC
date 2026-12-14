@@ -17,11 +17,11 @@ private set_predicate Ra_md_enum_d / ra_md_enum_m (n P f) in M using k,k.1 :=
   ⟪KP.n0_sat_l(n) ∧ Fn0_d(n,P,f) ∧ ∀ x ∈ P, ∃ i ∈ n, rd_entry0_sat_l(i,x,f) ∧
     ∀ j ∈ n, rd_entry0_sat_l(j,x,f) → Formula.satisfies_extensionalEq_iff_eq(j,i)⟫
 
-private theorem ra_md_enum_delta_l {d} (n P f : Term d) : (ra_md_enum_m n P f).IsDelta0 :=
+private theoremₛ ra_md_enum_delta_l {d} (n P f : Term d) : (ra_md_enum_m n P f).IsDelta0 :=
   .conj (KP.n0_delta_l _) (.conj (fn0_delta_l ..)
     (.forallMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)))))))
 
-private theorem Ra_md_enum_d.bij_l (k : M.Models KP) {n P f : M.Domain} (h : Ra_md_enum_d n P f) :
+private theoremₛ Ra_md_enum_d.bij_l (k : M.Models KP) {n P f} (h : Ra_md_enum_d n P f) :
     M.IsSetBijectionFromTo (kp_pair_l k) f n P := by
   have fn := fn0_function_l k h.2.1
   refine ⟨⟨fn,?_⟩,fun x hx => (h.2.2 x hx).imp fun i hi => ⟨hi.1,hi.2.1⟩⟩
@@ -29,7 +29,7 @@ private theorem Ra_md_enum_d.bij_l (k : M.Models KP) {n P f : M.Domain} (h : Ra_
   obtain_dep ⟨a,_,_,one⟩ := h.2.2 x (fn.output_mem_of_pairMember ix)
   balance [Eq.trans, one, fn.input_mem_of_pairMember, (one j (fn.input_mem_of_pairMember jx) jx).symm]
 
-private theorem ra_md_enum_of_l (Z : M.Models ZF) {ω n P f : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω)
+private theoremₛ ra_md_enum_of_l (Z : M.Models ZF) {ω n P f} (hw : M.IsOmega ω) (nw : M.mem n ω)
     (h : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) f n P) : Ra_md_enum_d n P f := by
   obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   refine ⟨(nat n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw),by balance [fn0_of_function_l, h.1.1] ,?_⟩
@@ -37,15 +37,14 @@ private theorem ra_md_enum_of_l (Z : M.Models ZF) {ω n P f : M.Domain} (hw : M.
   obtain_dep ⟨i,in',ix⟩ := h.2 x hx
   exact ⟨i,in',ix,fun j _ jx => h.1.2 j i x jx ix⟩
 
-private theorem ra_md_enum_length_l (Z : M.Models ZF) {ω n m P f g : M.Domain} (hw : M.IsOmega ω)
-    (nw : M.mem n ω) (mw : M.mem m ω)
+private theoremₛ ra_md_enum_length_l (Z) {ω n m P f g} (hw nw) (mw : M.mem m ω)
     (hf : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) f n P)
     (hg : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) g m P) : n = m := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
   have le {n m f g} (f' : M.IsSetBijectionFromTo I f n P) (g' : M.IsSetBijectionFromTo I g m P) : M.CardinalLessOrEqual I n m := by
-    obtain_dep ⟨G,inv,_⟩ := ZF.exists_inverseBijectionWithPairs Z I g'
+    obtainₛ G, inv, _ := ⟪invₛ(g)⟫ via g'
     exact ZF.exists_compositionInjection Z I f'.1 inv.1
   rcases KP.ordinal_trichotomy_l k (ow.mem nw) (ow.mem mw) with e | nm | mn
   · exact e
@@ -56,13 +55,13 @@ variable (k : M.Models KP) in
 private set_predicate Ra_md_pack_d / ra_md_pack_m (P n f b s) in M using k,k.1 :=
   ⟪Ra_md_enum_d(n,P,f) ∧ P ⊆ b ∧ (num0_sat_l[0] (b) ∨ ∃ a ∈ P, KP.succ0_sat_l(b,a)) ∧ Ra_fs_append_d(n,f,s,b)⟫
 
-private theorem ra_md_pack_delta_l {d} (P n f b s : Term d) : (ra_md_pack_m P n f b s).IsDelta0 :=
+private theoremₛ ra_md_pack_delta_l {d} (P n f b s : Term d) : (ra_md_pack_m P n f b s).IsDelta0 :=
   .conj (ra_md_enum_delta_l ..) (.conj (.atom ..)
     (.conj (.disj (num0_delta_l ..) (.existsMem _ (KP.succ0_delta_l ..))) (ra_fs_append_delta_l ..)))
 
-private theorem Ra_md_pack_d.assignment_l (Z : M.Models ZF) {ω P n f b s ρ m : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ρ) (small : M.MemberSubset P ρ)
-    (nw : M.mem n ω) (nm : M.SuccessorOf m n) (h : Ra_md_pack_d P n f b s) :
+private theoremₛ Ra_md_pack_d.assignment_l (Z) {ω P n f b s ρ m}
+    (hw) (lim : M.IsLimitOrdinal ρ) (small : M.MemberSubset P ρ)
+    (nw) (nm : M.SuccessorOf m n) (h : Ra_md_pack_d P n f b s) :
     M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s m ρ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -83,18 +82,18 @@ private noncomputable def pr_md_body_m : Formula 1 22 :=
 
 private noncomputable def pr_md_m : Formula 1 3 := rt_exists_m 7 (rt_exists_m 12 pr_md_body_m)
 
-private theorem pr_md_sigma1_l : Pr_sigma1_d pr_md_m := by
+private theoremₛ pr_md_sigma1_l : Pr_sigma1_d pr_md_m := by
   apply (Pr_sigma1_d.rt_exists_l (n := 7)) ∘ (Pr_sigma1_d.rt_exists_l (n := 12)) ∘ Pr_sigma1_d.bounded
   exact .conj (.pure (.conj (ra_md_pack_delta_l ..) (.conj (kpair0_delta_l ..)
     (.conj (kpair0_delta_l ..) (.neg (.mem ..)))))) (pr_nv_eval_delta_l ..)
 
-private theorem pr_md_closed_l : pr_md_m.FreeClosed :=
+private theoremₛ pr_md_closed_l : pr_md_m.FreeClosed :=
   (rt_exists_closed_l _).mpr ((rt_exists_closed_l _).mpr
     ⟨pr_base_closed_l _ ⟨ra_md_pack_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
       kpair0_m_freeClosed _ _ _ rfl rfl rfl,kpair0_m_freeClosed _ _ _ rfl rfl rfl,rfl,rfl⟩,
       pr_nv_eval_closed_l _ _ _ _ (fun _ => rfl) rfl rfl rfl⟩)
 
-private theorem pr_md_read_l (Z : M.Models ZF) {A α c C R L γ : M.Domain}
+private theoremₛ pr_md_read_l (Z) {A α c C R L γ}
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 3) :
@@ -128,10 +127,10 @@ private theorem pr_md_read_l (Z : M.Models ZF) {A α c C R L γ : M.Domain}
     exact ⟨a,w,(read a w).mpr ⟨⟨pack,kt,kq,no⟩,h⟩⟩
 
 /-- 第一主码不能属于由其低序数与参数生成的层。 -/
-theorem Ra_mc_d.not_mem_of_generated_l (Z : M.Models ZF) {ω A α e Y R ρ u Q : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
+theoremₛ Ra_mc_d.not_mem_of_generated_l (Z) {ω A α e Y R ρ u Q}
+    (hw oa) (hY : Ja_value_d A α Y)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R)
-    (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ Y) (uY : M.mem u Y)
+    (lim) (low : M.MemberSubset ρ Y) (uY : M.mem u Y)
     (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q)
     (gen : Ra_r1_gen_d (ZF.modelsKP Z) ω e Y ρ u) : ¬ M.mem Q Y := by
   classical
@@ -153,7 +152,7 @@ theorem Ra_mc_d.not_mem_of_generated_l (Z : M.Models ZF) {ω A α e Y R ρ u Q :
   have bound : ∃ b, M.mem b ρ ∧ M.MemberSubset P b ∧ (Num_d 0 b ∨ ∃ a, M.mem a P ∧ M.SuccessorOf b a) := by
     by_cases ne : ∃ x, M.mem x P
     · obtain_dep ⟨a,ap,mx⟩ := ZF.finite_max_l I Z hw lim.1 ⟨v,vw,len⟩ small ne
-      obtain_dep ⟨b,ab⟩ := KP.exists_successor k a
+      obtainₛ b, ab := ⟪succₛ(a)⟫
       refine ⟨b,by balance [oc_succ_in_lim_l, small] ,fun x xp => ?_,.inr ⟨a,ap,ab⟩⟩
       exact (ab x).mpr ((mx x xp).elim Or.inl (fun e => .inr (e ▸ fun _ => Iff.rfl)))
     · obtain_dep ⟨o,oe,ow⟩ := hw.1.1

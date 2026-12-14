@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Stage.Names
 import YesMetaZFC.Model.Forcing.Stage.Reduction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Syntax
 /-! # 阶段原子力迫传输的双模拟公式
@@ -39,7 +39,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {P R z Q S w F : M.Domain}
 
-theorem nmap_eq_push_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
+theoremₛ nmap_eq_push_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (hZF : M.Models ZF) (h : Reg_map_d M P R z Q S w F) {x y s t p q}
     (hx : Name_d M P x) (hy : Name_d M P y) (hs : Nmap_d M F x s) (ht : Nmap_d M F y t)
     (hpq : Entry_d M p q F) (he : Eq_force_d M P R z p x y) : Eq_force_d M Q S w q s t := by
@@ -106,7 +106,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {P R z Q S w F : M.Domain}
 
 /-- 目标等号力迫在它的每个源约减上反射；不要求目标条件属于阶段像。 -/
-theorem nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
+theoremₛ nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (hZF : M.Models ZF) (h : Reg_map_d M P R z Q S w F) {x y s t p q}
     (hx : Name_d M P x) (hy : Name_d M P y) (hs : Nmap_d M F x s) (ht : Nmap_d M F y t)
     (hp : M.mem p P) (hr : Red_d M R Q S w F q p) (he : Eq_force_d M Q S w q s t) :
@@ -155,9 +155,8 @@ theorem nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   exact_pack ⟨j, e, f, hj, hef, hjf, symm hce⟩
 
 /-- 名称搬运在阶段像上精确保留并反射原等号力迫。 -/
-theorem nmap_eq_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (hZF : M.Models ZF) (h : Reg_map_d M P R z Q S w F) {x y s t p q}
-    (hx : Name_d M P x) (hy : Name_d M P y) (hs : Nmap_d M F x s) (ht : Nmap_d M F y t)
+theoremₛ nmap_eq_l (O L hZF h) {x y s t p q}
+    (hx hy hs ht)
     (hpq : Entry_d M p q F) : Eq_force_d M P R z p x y ↔ Eq_force_d M Q S w q s t :=
   ⟨nmap_eq_push_l O L hZF h hx hy hs ht hpq,
     nmap_eq_pull_l O L hZF h hx hy hs ht (h.domain p q hpq).1 (red_image_l L h hpq)⟩

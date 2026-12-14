@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 小序数的实际部分函数像经塌缩仍小，两个计数图都由同一个弱模型给出。 -/
-theorem cl_slice_hartogs_l (K : M.Models KP) {ω κ i β p A R θ F : M.Domain}
+theoremₛ cl_slice_hartogs_l (K : M.Models KP) {ω κ i β p A R θ F}
     (ow : M.IsOrdinal ω) (ob : M.IsOrdinal β) (hk : M.IsHartogsNumber (kp_pair_l K) κ ω)
     (ik : M.mem i κ) (single : ∀ x y z, Rd_entry_d x y p → Rd_entry_d x z p → y = z)
     (s : Cl_slice0_d i β p A R θ F) : M.mem θ κ := by
@@ -25,13 +25,13 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原满射所在的传递工作行计算 κ 值的规范函数，并给共同商提供完整截面。 -/
-theorem cl_canonical_cut_row_l {c D R β p : M.Domain} (src : Smem_d I c D R) (tr : M.TransitiveSet D)
+theoremₛ cl_canonical_cut_row_l {c D R β p} (src : Smem_d I c D R) (tr : M.TransitiveSet D)
     (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    {w k : (smdl_structure_l I (R := R) src.1.2.1).Domain}
+    {w k}
     (ow : (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal w)
     (hk : (smdl_structure_l I (R := R) src.1.2.1).IsHartogsNumber (kp_pair_l K) k w)
-    (bD : M.mem β D) (pD : M.mem p D) (ob : M.IsOrdinal β) (fp : Fn0_d k.val β p)
+    (bD : M.mem β D) (pD : M.mem p D) (ob) (fp : Fn0_d k.val β p)
     (onto : M.IsSetSurjectiveOnto I p k.val β) : ∃ g, Cl_canonical_cut_d Z D k.val β p g := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let b : L.Domain := ⟨β,bD⟩
@@ -55,9 +55,9 @@ theorem cl_canonical_cut_row_l {c D R β p : M.Domain} (src : Smem_d I c D R) (t
   exact_pack ⟨g,ob,bD,pD,fp,onto,gD,gf.retarget_l bound,fun i θ h => ((read i θ).mp h).2⟩
 
 /-- 实际 Pmax 条件中的满射直接产生用于共同超幂的 κ 值规范函数。 -/
-theorem co_canonical_cut_l {ω Ω z q β p : M.Domain}
+theoremₛ co_canonical_cut_l {ω Ω z q β p}
     (Q : Co_pmax_condition_d Z ω Ω z q) (bD : M.mem β Q.D) (pD : M.mem p Q.D)
-    (ob : M.IsOrdinal β) (fp : Fn0_d Q.k.val β p) (onto : M.IsSetSurjectiveOnto I p Q.k.val β) :
+    (ob) (fp : Fn0_d Q.k.val β p) (onto : M.IsSetSurjectiveOnto I p Q.k.val β) :
     ∃ g, Cl_canonical_cut_d Z Q.D Q.k.val β p g := by
   balance [cl_canonical_cut_row_l, Co_zf_core_d.separates_l, Q.circle.core, Q.omega.isOrdinal, Q.kpD,
     Q.src, Q.transitive, Q.height]

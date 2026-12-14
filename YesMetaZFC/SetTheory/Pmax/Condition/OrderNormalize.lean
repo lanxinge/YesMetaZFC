@@ -11,7 +11,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 坍塌同一实际历史的所有行。两个端点已经传递，因此原根、原末行及根末箭头逐项保持。 -/
-theorem co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j : M.Domain}
+theoremₛ co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G) (hα : M.SuccessorOf α l)
     (linear : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T)
     (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c Q) (root : Co_row_d Z ω c X R κ J P)
@@ -79,8 +79,8 @@ theorem co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j : M.Doma
 
 /-- 对任意严格加强，在实际加强条件内取得完整传递图、泛型表和共同的有界检查。
     末箭头、末理想迹及末参数仍使用原见证。 -/
-theorem co_strength_normalized_inside_l {ω Ω z p q P₀ : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ co_strength_normalized_inside_l {ω Ω z p q P₀}
+    (hw zero)
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
     (row : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀) (pq : Co_pmax_lt_d Z P Q) :
     ∃ α T N K H i d Y S j J' A F B,

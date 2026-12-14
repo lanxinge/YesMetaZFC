@@ -20,9 +20,9 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem Tg_raw_request_d.select_l
-    {Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q : M.Domain}
-    {frame : Tg_raw_archive_frame_d M.Domain} {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.select_l
+    {Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q}
+    {frame} {v}
     (request : Tg_raw_request_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q frame v)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨w,request.context.omega_mem⟩))
     (ne : v 23 ≠ v 1) :
@@ -62,9 +62,9 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 实际非空请求自动选档案并完成原继续工厂；所有图和环境只选取一次。 -/
-theorem Tg_raw_request_d.prepare_l
-    {ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N S w η C χ z k H r q c₀ n m T Q G E Λ d o : M.Domain}
-    {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.prepare_l
+    {ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N S w η C χ z k H r q c₀ n m T Q G E Λ d o}
+    {v}
     (request : Tg_raw_request_d I ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N S w η C χ z k H r q ⟨o,n,Q,G,Λ⟩ v)
     (root : Zc_model_d I ω c₀ X₀ R₀)
     (tree : It_tree_d hZF ω c₀ m T Q G E)

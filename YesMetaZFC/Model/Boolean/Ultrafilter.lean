@@ -13,7 +13,7 @@ namespace YesMetaZFC.Model.Boolean.Filter_l
 
 universe u
 
-private theorem exists_strict_extension_of_not_maximal_l {B : Type u} {𝔹 : BA_alg B}
+private theoremₛ exists_strict_extension_of_not_maximal_l {B : Type u} {𝔹 : BA_alg B}
     (F : Filter_l 𝔹) (hF : Proper_l F) (hMax : ¬ Maximal_l F) :
     ∃ G : Filter_l 𝔹, Proper_l G ∧ Extends_l F G ∧ ¬ Extends_l G F :=
   Classical.byContradiction fun hNoStrict => hMax ⟨hF, fun G hFG hG s hs =>
@@ -21,8 +21,8 @@ private theorem exists_strict_extension_of_not_maximal_l {B : Type u} {𝔹 : BA
       hNoStrict ⟨G, hG, hFG, fun hGF => hNotMem (hGF s hs)⟩⟩
 
 /-- 每个真滤子都可扩张到极大真滤子；选择仅用于局部选取严格扩张。 -/
-theorem tarski_extension_l {B : Type u} {𝔹 : BA_alg B}
-    (F : Filter_l 𝔹) (hF : Proper_l F) :
+theoremₛ tarski_extension_l ..
+    (F hF) :
     ∃ U : Filter_l 𝔹, Maximal_l U ∧ Extends_l F U := by
   classical
   let P : Filter_l 𝔹 → Prop := fun G => Proper_l G ∧ Extends_l F G

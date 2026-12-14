@@ -8,7 +8,7 @@ universe u v
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left Z) (KP.exists_pair (ZF.modelsKP Z))
 
-theorem Fp_prefix_d.fixed_tail_l {ω A n l C R P T W : M.Domain}
+theoremₛ Fp_prefix_d.fixed_tail_l {ω A n l C R P T W}
     (short : Fp_prefix_d Z ω A n C R) (long : Fp_prefix_d Z ω A l P T)
     (hw : M.IsOmega ω) (hl : M.mem l ω) (fa : M.IsSetFunctionFromTo I A ω W)
     (nl : M.MemberSubset n l) :
@@ -36,30 +36,24 @@ theorem Fp_prefix_d.fixed_tail_l {ω A n l C R P T W : M.Domain}
     obtain_dep ⟨tP,cut⟩ := (tail.conditions t).mp ht
     obtain_dep ⟨p,fp,data⟩ := ((long.conditions t).mp tP).join_l Z ((short.conditions q).mp hq) fb.domain cut
     exact ⟨p,(long.conditions p).mpr fp,data⟩
-  let ρ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ q t,
-    ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,q,t) ∧
-    ⌜ft_join_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,q,t,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  have sat v p : φ.denote ρ v p ↔ ∃ q t, KPair_d M v q t ∧ Ft_join_d n q t p := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,ft_join_sat_l Z.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨F,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := J) (target := P) (by
+  obtainₛ F, fn, graph := ⟪v ∈ J ↦ p ∈ P | ∃ q t, KPair_d(v, q, t) ∧ Ft_join_d(n, q, t, p)⟫ using I
+  case total =>
     intro v hv
     obtain_dep ⟨q,hq,t,ht,pair⟩ := (prod.pair v).mp hv
     obtain_dep ⟨p,_,jp⟩ := join q hq t ht
-    exact ⟨p,(sat v p).mpr ⟨q,t,pair,jp⟩⟩) (by
-      intro v _ p p' hp hp'
-      obtain_dep ⟨q,t,qt,jp⟩ := (sat v p).mp hp
-      obtain_dep ⟨q',t',qt',jp'⟩ := (sat v p').mp hp'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt qt'
-      exact jp.unique_l Z.1 jp') (by
-        intro v p hv hp
-        obtain_dep ⟨q,t,qt,jp⟩ := (sat v p).mp hp
-        obtain_dep ⟨hq,ht⟩ := prod.components_l Z hv qt
-        obtain_dep ⟨p',hp',jp'⟩ := join q hq t ht
-        exact jp'.unique_l Z.1 jp ▸ hp')
-  have graph v p := (read v p).trans (and_congr_right fun _ => sat v p)
+    exact ⟨p,⟨q,t,pair,jp⟩⟩
+  case unique =>
+    intro v _ p p' hp hp'
+    obtain_dep ⟨q,t,qt,jp⟩ := hp
+    obtain_dep ⟨q',t',qt',jp'⟩ := hp'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt qt'
+    exact jp.unique_l Z.1 jp'
+  case bound =>
+    intro v p hv hp
+    obtain_dep ⟨q,t,qt,jp⟩ := hp
+    obtain_dep ⟨hq,ht⟩ := prod.components_l Z hv qt
+    obtain_dep ⟨p',hp',jp'⟩ := join q hq t ht
+    exact jp'.unique_l Z.1 jp ▸ hp'
   have ordered {v v' p p'} (vp : Entry_d M v p F) (vp' : Entry_d M v' p' F) :
       Entry_d M p p' T ↔ Entry_d M v v' V := by
     obtain_dep ⟨hv,q,t,qt,jp⟩ := (graph _ _).mp vp
@@ -93,11 +87,11 @@ theorem Fp_prefix_d.fixed_tail_l {ω A n l C R P T W : M.Domain}
   exact ⟨v,p,vp,(long.order_l Z).refl p hp⟩
 
 /-- 固定前 n 行仍允许在末行执行原满射的输入和输出加强。 -/
-theorem Ft_order_d.last_certificate_l {ω A n l k P T b D U κ : M.Domain}
-    (long : Fp_prefix_d Z ω A l P T) (tail : Ft_order_d Z n b P D U)
-    (hw : M.IsOmega ω) (hn : M.mem k ω) (hl : M.mem l ω) (succ : M.SuccessorOf l k)
+theoremₛ Ft_order_d.last_certificate_l {ω A n l k P T b D U κ}
+    (long) (tail : Ft_order_d Z n b P D U)
+    (hw) (hn : M.mem k ω) (hl) (succ : M.SuccessorOf l k)
     (fa : M.IsSetFunction I A) (letter : Entry_d M k κ A) (inh : ∃ x, M.mem x κ)
-    (kn : ¬ M.mem k n) (nl : M.MemberSubset n l)
+    (kn : ¬ M.mem k n) (nl)
     (fb : Fp_at_d I ω A n b) :
     Csurj_d Z D U D k ω κ := by
   have source := long.last_certificate_l Z hw hn hl succ fa letter inh
@@ -133,10 +127,10 @@ theorem Ft_order_d.last_certificate_l {ω A n l k P T b D U κ : M.Domain}
 variable {N : Structure.{v}}
 
 /-- 末坐标证书只量化旧条件、旧坐标和旧序关系，沿成员满包含保留。 -/
-theorem Csurj_d.image_l (zN : N.Models ZF)
+theoremₛ Csurj_d.image_l (zN : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {B R z i X Y : M.Domain} (c : Csurj_d Z B R z i X Y) :
+    {B R z i X Y} (c : Csurj_d Z B R z i X Y) :
     Csurj_d zN (e B) (e R) (e z) (e i) (e X) (e Y) := by
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) zN.1
   have member {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef

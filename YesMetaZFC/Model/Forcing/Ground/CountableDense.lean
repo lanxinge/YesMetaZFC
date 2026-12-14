@@ -11,10 +11,10 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
+theoremₛ gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω Q T z D p : M.Domain} (O : Cond_order_d M Q T z)
+    {ω Q T z D p} (O : Cond_order_d M Q T z)
     (family : ∀ E, M.mem E D ↔ Dense_set_d M Q T z E)
     (hw : N.IsOmega (e ω)) (dc : Dc_d (kp_pair_l (ZF.modelsKP ZN)) (e ω))
     (count : N.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP ZN)) (e D) (e ω))
@@ -24,8 +24,8 @@ theorem gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
   let Kₙ := ZF.modelsKP ZN
   let J := kp_pair_l (ZF.modelsKP ZN)
   have em {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
-  obtain ⟨s, hs⟩ := KP.exists_singleton K z
-  obtain ⟨A, hA⟩ := KP.difference_exists_d K s Q
+  obtainₛ s, hs := ⟪{z}⟫
+  obtainₛ A, hA := ⟪z ∈ Q | z ∉ s⟫
   have positive q : M.mem q A ↔ M.mem q Q ∧ q ≠ z :=
     (hA q).trans (and_congr_right fun _ => not_congr (hs q))
   have aD : M.mem A D := (family A).mpr

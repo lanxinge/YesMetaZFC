@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一次坍塌同时产生携带原测度的高层及用于吸收的完整 ZFC 秩段。
 低层返回图是高层初等图的实际限制，适用于模型内部的全部公式码。 -/
-theorem nm_root_l {ω κ U Y : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
+theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ)
     (measure : Nm_measure_d κ U) (rank : V_d I κ Y)
     {n} (v : Fin n → M.Domain) (inside : ∀ i, M.mem (v i) Y) :
@@ -35,9 +35,9 @@ theorem nm_root_l {ω κ U Y : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   obtain_dep ⟨b,W,low,cert⟩ := zc_inaccessible_l hZFC hw wκ reg strong rank
   let z : Fin 6 → M.Domain := fun i => [ω,κ,U,Y,b,W].get i
   let s : Fin (6+n) → M.Domain := Fin.addCases z v
-  obtain_dep ⟨id,hid⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨B,finite,params₀⟩ := ZF.finite_params_l I Z hw s
-  obtain_dep ⟨A,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) ω B
+  obtainₛ A, union := ⟪ω ∪ B⟫
   have count := ZF.countable_union_two_l I Z hw ⟨id,hid.1⟩
     (ZF.finite_countable_l I Z hw finite) union
   obtain_dep ⟨α,V,regular,_,rankV,hA⟩ := ZFC.v_regular_cover_l I hZFC hw A
@@ -73,8 +73,8 @@ theorem nm_root_l {ω κ U Y : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   have hX := hull.map.1.1.input_mem_of_pairMember xy
   have hXX := hull.transitive X hX
   obtain_dep ⟨f,hf⟩ := hull.count
-  obtain_dep ⟨g,hg⟩ := ZF.exists_inclusionInjection Z I hXX
-  obtain_dep ⟨e,he⟩ := ZF.exists_compositionInjection Z I hg hf
+  obtainₛ g, hg := ⟪X ↪ P⟫ using I via hXX
+  obtainₛ e, he := ⟪f ∘ g⟫ via hg, hf
   have lowcert := cert.pull_l Z hw source.1 ret
   have wX := (hull.map.member_l I Z hw hull.model hull.target ωω xy).mpr (ZF.v_ordinal_mem_l I Z rank wκ)
   have jω := (cut.2 ω ω).mpr ⟨wX,ωω⟩

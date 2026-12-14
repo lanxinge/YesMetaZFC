@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.Definability
 import YesMetaZFC.Model.Forcing.Names.Realization
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部原子力迫的见证与反例稠密集
 
@@ -23,7 +23,7 @@ set_predicate Bad_d / bad_m (B R z p s t) in M using k, hE :=
     ¬ wit_sat_l(B, R, z, x, a, t))⟫
 
 
-theorem wit_defined_l (hE : Extensional M) (k : Bool) (B R z s t : M.Domain) :
+theoremₛ wit_defined_l (hE : Extensional M) (k : Bool) (B R z s t : M.Domain) :
     Defined_d M (fun p => Wit_d M k B R z p s t) := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 :=
@@ -31,7 +31,7 @@ theorem wit_defined_l (hE : Extensional M) (k : Bool) (B R z s t : M.Domain) :
   exact ⟨5, φ, ρ, fun p => readₛ wit_sat_l M hE k (ρ.push p)
     (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1)⟩
 
-theorem bad_defined_l (hE : Extensional M) (B R z s t : M.Domain) :
+theoremₛ bad_defined_l (hE B R z s t) :
     Defined_d M (fun p => Bad_d M false B R z p s t ∨ Bad_d M true B R z p t s) := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 := {
@@ -42,7 +42,7 @@ theorem bad_defined_l (hE : Extensional M) (B R z s t : M.Domain) :
   simp only [schema_read, φ, Formula.satisfies_disj_iff, bad_sat_l M hE]
   rfl
 
-theorem neq_bad_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ neq_bad_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {B R z p s t}
     (hs : Name_d M B s) (ht : Name_d M B t)
     (h : Neg_d M B R z (fun q => Eq_force_d M B R z q s t) p) :
@@ -82,7 +82,7 @@ variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z) (kp : M.Models KP)
   {U : M.Domain → Prop} (hU : Generic_d M B R z U)
 include O kp sep hU
 
-private theorem wit_truth_l (k : Bool) {s t} (hs : Name_d M B s)
+private theoremₛ wit_truth_l (k : Bool) {s t} (hs : Name_d M B s)
     (G H : BV_graph.{v, u} M.Domain) (hH : Rep_d M B t H)
     (ih : ∀ a : H.Child H.root, ∀ d, Rep_d M B d (H.at_node a) →
       ((∃ p, U p ∧ (if k then Eq_force_d M B R z p d s else Eq_force_d M B R z p s d)) ↔
@@ -107,7 +107,7 @@ private theorem wit_truth_l (k : Bool) {s t} (hs : Name_d M B s)
     · exact eq_force_lower_weak_l O kp sep hr.1 hs p q (hU.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ he
 
 /-- 原子等号真值定理，泛型条件与内部公式均已由模型集合实现。 -/
-theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
+theoremₛ eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
     (hG : Rep_d M B s G) (hH : Rep_d M B t H) :
     (∃ p, U p ∧ Eq_force_d M B R z p s t) ↔ Forcing.val_l U G = Forcing.val_l U H := by
   have he (a : G.Domain) : ∀ (H : BV_graph.{v, u} M.Domain) s t,
@@ -187,7 +187,7 @@ theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
           exact no_wit true hbad ((right ⟨e, he⟩ d hdH).mpr hm) hdH.1 hs.1
   balance [he]
 
-theorem mem_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
+theoremₛ mem_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
     (hG : Rep_d M B s G) (hH : Rep_d M B t H) :
     (∃ p, U p ∧ Mem_force_d M B R z p s t) ↔ Forcing.val_l U G ∈ Forcing.val_l U H := by
   have hw := wit_truth_l O kp sep hU false hG.1 G H hH
@@ -205,22 +205,22 @@ theorem mem_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
       eq_force_lower_weak_l O kp sep hG.1 (name_entry_l M hH.1 ha).1 p q (hU.proper p hp).1 hq he⟩
 
 /-- 直接对内部名称解释关系调用原子真值，不必暴露图呈现。 -/
-theorem val_mem_forcing_l {s t} {x y : SG_set.{v}}
+theoremₛ val_mem_forcing_l {s t} {x y : SG_set.{v}}
     (hs : Val_d M B U s x) (ht : Val_d M B U t y) :
     (∃ p, U p ∧ Mem_force_d M B R z p s t) ↔ x ∈ y := by
   obtain ⟨G, hG, rfl⟩ := hs
   obtain ⟨H, hH, rfl⟩ := ht
   balance [mem_force_truth_l]
 
-theorem val_eq_forcing_l {s t} {x y : SG_set.{v}}
-    (hs : Val_d M B U s x) (ht : Val_d M B U t y) :
+theoremₛ val_eq_forcing_l {s t} {x y : SG_set.{v}}
+    (hs : Val_d M B U s x) (ht) :
     (∃ p, U p ∧ Eq_force_d M B R z p s t) ↔ x = y := by
   obtain ⟨G, hG, rfl⟩ := hs
   obtain ⟨H, hH, rfl⟩ := ht
   balance [eq_force_truth_l]
 
 omit O kp sep hU in
-theorem val_unique_l {t : M.Domain} {x y : SG_set.{v}}
+theoremₛ val_unique_l {t : M.Domain} {x y : SG_set.{v}}
     (h : Val_d M B U t x) (k : Val_d M B U t y) : x = y := by
   obtain ⟨G, hG, rfl⟩ := h
   obtain ⟨H, hH, rfl⟩ := k

@@ -24,7 +24,7 @@ set_predicate ct_real_dec_native_d / ct_real_dec_m (a U f i j c) in M using z, z
 
 end
 
-theorem ct_real_dec_sat_l (z : M.Models ZF) {G : M.Domain → Prop} {d} (σ : Env M d)
+theoremₛ ct_real_dec_sat_l (z : M.Models ZF) {G} {d} (σ : Env M d)
     (a U f i j c : Term d) (r : Ft_rep_m (kp_pair_l (ZF.modelsKP z)) G)
     (ha : a.eval σ = r.condition) (hU : U.eval σ = r.support) (hf : f.eval σ = r.graph) :
     Formula.satisfies σ (ct_real_dec_m a U f i j c) ↔ Ct_real_dec_d (kp_pair_l (ZF.modelsKP z)) r (i.eval σ) (j.eval σ) (c.eval σ) := by
@@ -44,15 +44,15 @@ local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 
 /-- 坍塌中一条实数边成立，当且仅当某个低塔泛型加强逐点见证该边。 -/
-theorem cr_rank_coordinate_l (hE : E.Models ZF)
+theoremₛ cr_rank_coordinate_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ x y, E.mem y (e x) ↔ ∃ a, M.mem a x ∧ e a = y)
     (lim : M.IsLimitOrdinal m) (above : M.mem ω m)
-    {A q C S j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b : (N).Domain} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
+    {A q C S j D F} (quot : Fe_quotient_d Z (G := G) e W A q C S)
+    {b} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b)
     (s : Cr_stage_m Z ω η) (r : Ft_rep_m I (fun a => M.mem a s.conditions ∧ G a))
-    {x : E.Domain} (rx : Cr_rank_copy_d hZFC h e q j F
+    {x} (rx : Cr_rank_copy_d hZFC h e q j F
       (cr_stage_map_l hZFC h s (ft_class_l Z s.order (h.low_generic_l hZFC s) r)) x) :
     ∀ i j, M.mem i ω → M.mem j ω → (Rd_entry_d (e i) (e j) x ↔
       ∃ a, (M.mem a s.conditions ∧ G a) ∧ Ct_real_dec_d I r i j a) := by
@@ -123,16 +123,16 @@ universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
 /-- 把逐坐标决定条件实际收成一个检查子集名字。 -/
-theorem ct_real_name_l (z : M.Models ZF) {Q D : M.Domain} {G : M.Domain → Prop}
+theoremₛ ct_real_name_l (z : M.Models ZF) {Q D} {G}
     (r : Ft_rep_m (kp_pair_l (ZF.modelsKP z)) G) (br : M.mem r.condition Q)
-    {ω : M.Domain} (product : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) D ω ω) :
+    {ω} (product : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) D ω ω) :
     ∃ τ, Ck_bound_d Q r.condition D τ ∧ ∀ v, M.mem v τ ↔ ∃ i j d t c,
       M.mem i ω ∧ M.mem j ω ∧ KPair_d M d i j ∧ Check_d M r.condition d t ∧
       M.mem c Q ∧ KPair_d M v t c ∧ Ct_real_dec_d (kp_pair_l (ZF.modelsKP z)) r i j c := by
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M z br D
   obtain_dep ⟨S,hS⟩ := entry_domain_l M z a
-  obtain_dep ⟨U,hU⟩ := ZF.exists_cartesianProduct z I S Q
+  obtainₛ U, hU := ⟪S × Q⟫ using I
   let σ : Env M 5 := ⟨fun i => [r.condition,r.support,r.graph,ω,Q].get i,fun _ => r.condition⟩
   let a₀ : Term 6 := .bound 1
   let X₀ : Term 6 := .bound 2
@@ -154,8 +154,7 @@ theorem ct_real_name_l (z : M.Models ZF) {Q D : M.Domain} {G : M.Domain → Prop
       and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => ?_
     exact ct_real_dec_sat_l z (σ.push v |>.push i |>.push j |>.push d |>.push t |>.push c)
       (.bound 6) (.bound 7) (.bound 8) (.bound 4) (.bound 3) .newest r rfl rfl rfl
-  obtain ⟨τ,sep⟩ := ZF.separation_exists_d z φ σ U
-  have read v := (sep v).trans (and_congr_right fun _ => sat v)
+  obtainₛ τ, read := ⟪v ∈ U | sat(v)⟫
   have reads v : M.mem v τ ↔ ∃ i j d t c,
       M.mem i ω ∧ M.mem j ω ∧ KPair_d M d i j ∧ Check_d M r.condition d t ∧
       M.mem c Q ∧ KPair_d M v t c ∧ Ct_real_dec_d I r i j c := by
@@ -177,14 +176,14 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 local_alias "N" => cr_structure_l hZFC h
 
 /-- 每个坍塌实数是某个真实低塔强迫扩张的实数，且完整函数图逐坐标一致。 -/
-theorem cr_rank_real_forward_l (hE : E.Models ZF)
+theoremₛ cr_rank_real_forward_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (lim : M.IsLimitOrdinal m) (above : M.mem ω m)
-    {A q C S j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b p : (N).Domain} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
+    {A q C S j D F} (quot : Fe_quotient_d Z (G := G) e W A q C S)
+    {b p} (ib : Cr_image_d hZFC h W b) (tb : (N).TransitiveSet b)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b)
-    {x : E.Domain} (px : Cr_rank_copy_d hZFC h e q j F p x) (fn : Fn0_d (e ω) (e ω) x) :
+    {x} (px : Cr_rank_copy_d hZFC h e q j F p x) (fn : Fn0_d (e ω) (e ω) x) :
     ∃ s : Cr_stage_m Z ω η, ∃ τ, Fn_value_d Z e s.conditions s.relation s.conditions ω τ
       (fun a => M.mem a s.conditions ∧ G a) x := by
   obtain_dep ⟨s,u,eq⟩ := cr_stage_cover_l hZFC h p
@@ -196,7 +195,7 @@ theorem cr_rank_real_forward_l (hE : E.Models ZF)
     let O := ct_order_l Z s.carrier s.order
     let V := extension_l M Z s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a)
     let hV := preserves_zf_l O Z g
-    obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+    obtainₛ B, prod := ⟪ω × ω⟫ using I
     obtain_dep ⟨τ,bound,read⟩ := ct_real_name_l Z r r.generic.1 prod
     obtain_dep ⟨k,hk,fullk,ik⟩ := check_map_l O Z g r.generic
     obtain_dep ⟨y,vy⟩ := name_value_l (R := s.relation) (z := s.conditions)

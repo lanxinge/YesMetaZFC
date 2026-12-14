@@ -11,14 +11,14 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 全部原公式码与规范自然数码之间的图，作为到 ω 的实际单射返回。 -/
-theorem scode_numbering_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
+theoremₛ scode_numbering_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
     ∃ C N, Scode_d I ω C ∧ M.IsSetInjectionFromTo I N C ω := by
   obtain_dep ⟨C, D, E, _, hC, hd, he, _⟩ := sc_num_tables_l I hZF hω
   refine ⟨C, E, hC, ⟨he.1.1.1, he.1.1.2.1, fun a ha => ?_⟩, he.1.2⟩
   obtain_dep ⟨z, hz, haz⟩ := he.1.1.2.2 a ha
   exact ⟨z, hd z hz, haz⟩
 
-theorem scode_countable_l (hZF : M.Models ZF) {ω C} (hω : M.IsOmega ω) (hC : Scode_d I ω C) :
+theoremₛ scode_countable_l (hZF) {ω C} (hω) (hC : Scode_d I ω C) :
     M.CardinalLessOrEqual I C ω := by
   obtain_dep ⟨D, N, hD, hn⟩ := scode_numbering_l I hZF hω
   exact scode_unique_l I hZF.1 hD hC ▸ ⟨N, hn⟩

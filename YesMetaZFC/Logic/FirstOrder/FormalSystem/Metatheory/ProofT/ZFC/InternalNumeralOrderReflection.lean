@@ -16,7 +16,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem orderAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ orderAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (left right : SetTerm bound free) :
     (ObjectNumeralOrder.atPair ReducedProofPresentation.presentation.graph left right).satisfies env ↔
       ∀ first, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (left.eval env) first →
@@ -27,7 +27,7 @@ theorem orderAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     formula_eval, Term.eval_weakenFree, ObjectNumeralReflection.map_prepend, orderCode]
   rfl
 
-theorem orderAll_satisfies {bound free : SetContext} (env : Env 𝒩 bound free) (right : SetTerm bound free) :
+theoremₛ orderAll_satisfies .. (env right) :
     (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph right).satisfies env ↔
       ∀ left, mem 𝒩 left (w 𝒩) →
       ∀ first, mem 𝒩 first (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 left first →
@@ -37,7 +37,7 @@ theorem orderAll_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
   simp only [ObjectNumeralOrder.atRight, forallNatural_satisfies, orderAt_satisfies, Term.eval_weakenFree]
   rfl
 
-theorem orderAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ orderAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {right : 𝒩.Carrier .set} (hr : mem 𝒩 right (w 𝒩)) :
     (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
       (templateEnv (.cons right .nil) : Env 𝒩 [] [.set]) ↔
@@ -69,9 +69,9 @@ theorem orderAll_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact and_congr (imp_congr Iff.rfl hPos) (imp_congr Iff.rfl hNeg)
 
 /-- 严格序及其否定均有原证明谓词接受的数码实例证明。 -/
-theorem order (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ order (h𝒩)
     {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
+    (hl : mem 𝒩 left (w 𝒩)) (hr)
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second) :
     (mem 𝒩 left right → ProvableCode 𝒩 (orderCode 𝒩 first second)) ∧
@@ -101,11 +101,9 @@ theorem order (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact (orderAll_satisfies _ _).mp (hAll right hr) left hl first hf hFirst second hs hSecond
 
 /-- 自然数的非严格序按既定表示 x∈S(y) 反射，包含其否定。 -/
-theorem weak_order (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
-    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second) :
+theoremₛ weak_order (h𝒩)
+    ..
+    (hl hr hf hs hFirst hSecond) :
     (mem 𝒩 left (suc 𝒩 right) → ProvableCode 𝒩
       (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) successorOrderBody)) ∧
     (¬ mem 𝒩 left (suc 𝒩 right) → ProvableCode 𝒩
@@ -120,7 +118,7 @@ theorem weak_order (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [hShape]
   exact h
 
-theorem order_derives : Derives intrinsic_zfc_theory []
+theoremₛ order_derives : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.forallNatural
       (ObjectNumeralOrder.atRight ReducedProofPresentation.presentation.graph (.fvar .here)) : SetSentence) := by
   apply Completeness.strong_completeness PureRosserSchedule.source

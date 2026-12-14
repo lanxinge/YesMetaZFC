@@ -21,13 +21,13 @@ noncomputable def ofList {σ : Signature.{u, v, w}} (sentences : List (Sentence 
   fun sentence => sentence ∈ sentences
 
 @[simp]
-theorem mem_ofList {σ : Signature.{u, v, w}}
+theoremₛ mem_ofList {σ : Signature.{u, v, w}}
     {sentences : List (Sentence σ)} {sentence : Sentence σ} :
     ofList sentences sentence ↔ sentence ∈ sentences :=
   Iff.rfl
 
 /-- 列表头插入与理论插入严格给出同一个有限闭句理论。 -/
-@[simp] theorem ofList_cons {σ : Signature.{u, v, w}}
+@[simp] theoremₛ ofList_cons {σ : Signature.{u, v, w}}
     (sentence : Sentence σ) (sentences : List (Sentence σ)) :
     ofList (sentence :: sentences) =
       Theory.insert sentence (ofList sentences) := by
@@ -118,7 +118,7 @@ structure FiniteTheorySupport {σ : Signature.{u, v, w}}
 
 namespace FiniteTheorySupport
 
-theorem toDerives {σ : Signature.{u, v, w}}
+theoremₛ toDerives {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (support : FiniteTheorySupport T Γ formula) :
@@ -129,7 +129,7 @@ theorem toDerives {σ : Signature.{u, v, w}}
 end FiniteTheorySupport
 
 /-- 每个有限 Hilbert 推导只使用原理论中的有限多个闭句公理。 -/
-theorem finiteTheorySupport {σ : Signature.{u, v, w}}
+theoremₛ finiteTheorySupport {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hDerives : Derives T Γ formula) :
@@ -153,7 +153,7 @@ noncomputable def FinitelyConsistent {σ : Signature.{u, v, w}}
 namespace FinitelyConsistent
 
 /-- 有限一致性沿候选理论子集向下保持。 -/
-theorem mono {σ : Signature.{u, v, w}}
+theoremₛ mono {σ : Signature.{u, v, w}}
     {T Δ U : Theory σ}
     (hConsistent : FinitelyConsistent T Δ)
     (hSubset : ∀ sentence, U sentence → Δ sentence) :
@@ -163,7 +163,7 @@ theorem mono {σ : Signature.{u, v, w}}
     hSubset sentence (hΓ sentence hSentence))
 
 /-- 有限闭句列表理论有限一致，当且仅当该列表作为闭句上下文一致。 -/
-theorem ofList_iff {σ : Signature.{u, v, w}}
+theoremₛ ofList_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {sentences : List (Sentence σ)} :
     FinitelyConsistent T (Theory.ofList sentences) ↔
       Consistent T sentences := by
@@ -176,7 +176,7 @@ theorem ofList_iff {σ : Signature.{u, v, w}}
     exact Consistent.mono hConsistent hSubset
 
 /-- 候选理论不有限一致，当且仅当存在一个有限闭句反证上下文。 -/
-theorem not_iff_exists_inconsistent_context
+theoremₛ not_iff_exists_inconsistent_context
     {σ : Signature.{u, v, w}}
     {T Δ : Theory σ} :
     ¬ FinitelyConsistent T Δ ↔
@@ -194,7 +194,7 @@ theorem not_iff_exists_inconsistent_context
     exact hConsistent Γ hΓ hFalse
 
 /-- 插入一个闭句后的有限反证可还原为原候选理论上的反证。 -/
-theorem exists_inconsistent_cons_of_insert
+theoremₛ exists_inconsistent_cons_of_insert
     {σ : Signature.{u, v, w}}
     {T Δ : Theory σ} {sentence : Sentence σ} {Γ : Context σ []}
     (hΓ : ∀ candidate, candidate ∈ Γ → Theory.insert sentence Δ candidate)
@@ -221,9 +221,8 @@ theorem exists_inconsistent_cons_of_insert
         balance [List.mem_cons_of_mem sentence]) hInconsistent
 
 /-- Lindenbaum 二分：闭句或其否定至少一侧保持有限一致。 -/
-theorem extend_or_neg {σ : Signature.{u, v, w}}
-    {T Δ : Theory σ}
-    (hConsistent : FinitelyConsistent T Δ)
+theoremₛ extend_or_neg ..
+    (hConsistent)
     (sentence : Sentence σ) :
     FinitelyConsistent T (Theory.insert sentence Δ) ∨
       FinitelyConsistent T (Theory.insert (.neg sentence) Δ) := by
@@ -274,7 +273,7 @@ structure WF_Candidate {σ : Signature.{u, v, w}}
 
 namespace WF_Candidate
 
-theorem wf_extend_or_neg {σ : Signature.{u, v, w}}
+theoremₛ wf_extend_or_neg {σ : Signature.{u, v, w}}
     {T Δ : Theory σ} (hCandidate : WF_Candidate T Δ)
     (sentence : Sentence σ) :
     WF_Candidate T (Theory.insert sentence Δ) ∨

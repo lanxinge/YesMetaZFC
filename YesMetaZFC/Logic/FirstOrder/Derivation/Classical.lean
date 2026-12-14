@@ -14,7 +14,7 @@ namespace Derives
 universe u v w
 
 /-- 若在额外假设 ¬φ 下可推出 φ，则卸载该假设。 -/
-theorem neg_assumption_elim {σ : Signature.{u, v, w}}
+theoremₛ neg_assumption_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hFormula : Derives T (.neg formula :: Γ) formula) :
@@ -24,7 +24,7 @@ theorem neg_assumption_elim {σ : Signature.{u, v, w}}
     (imp_intro hFormula)
 
 /-- 反证法。 -/
-theorem by_contradiction {σ : Signature.{u, v, w}}
+theoremₛ by_contradiction {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hRefute : Derives T (.neg formula :: Γ) .falsum) :
@@ -32,7 +32,7 @@ theorem by_contradiction {σ : Signature.{u, v, w}}
   neg_assumption_elim (falsum_elim hRefute)
 
 /-- 双重否定引入。 -/
-theorem neg_neg_intro {σ : Signature.{u, v, w}}
+theoremₛ neg_neg_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hFormula : Derives T Γ formula) :
@@ -42,7 +42,7 @@ theorem neg_neg_intro {σ : Signature.{u, v, w}}
     (assumption List.mem_cons_self)
 
 /-- 双重否定消去。 -/
-theorem neg_neg_elim {σ : Signature.{u, v, w}}
+theoremₛ neg_neg_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hDoubleNegation : Derives T Γ (.neg (.neg formula))) :
@@ -53,7 +53,7 @@ theorem neg_neg_elim {σ : Signature.{u, v, w}}
     hDoubleNegation.context_weaken_cons
 
 /-- 排中律。 -/
-theorem excluded_middle {σ : Signature.{u, v, w}}
+theoremₛ excluded_middle {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} (formula : OpenFormula σ free) :
     Derives T Γ (.disj formula (.neg formula)) := by

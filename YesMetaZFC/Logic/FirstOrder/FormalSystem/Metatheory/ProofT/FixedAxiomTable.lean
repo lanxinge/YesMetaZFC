@@ -48,11 +48,11 @@ noncomputable def formula_sequence (A : FixedAxiomTable) : closed_term :=
 noncomputable def certificate_sequence (A : FixedAxiomTable) : closed_term :=
   standard_sequence A.certificate_elements
 
-@[simp] theorem formula_elements_length (A : FixedAxiomTable) :
+@[simp] theoremₛ formula_elements_length (A : FixedAxiomTable) :
     A.formula_elements.length = A.rows.length := by
   simp [formula_elements]
 
-@[simp] theorem certificate_elements_length (A : FixedAxiomTable) :
+@[simp] theoremₛ certificate_elements_length (A) :
     A.certificate_elements.length = A.rows.length := by
   simp [certificate_elements]
 
@@ -61,7 +61,7 @@ noncomputable def row_term {bound free : SetContext} (term : closed_term) :
     SetTerm bound free :=
   Term.embedClosed bound free term
 
-@[simp] theorem row_term_empty (term : closed_term) :
+@[simp] theoremₛ row_term_empty (term : closed_term) :
     row_term (bound := []) (free := []) term = term := by
   exact Term.rec
     (motive_1 := fun sort term =>
@@ -110,18 +110,18 @@ noncomputable def singleton (certificate : Nat) (formula : closed_term) : FixedA
 noncomputable def append (A B : FixedAxiomTable) : FixedAxiomTable where
   rows := A.rows ++ B.rows
 
-@[simp] theorem condition_rows_nil
-    {bound free : SetContext}
+@[simp] theoremₛ condition_rows_nil
+    {bound free}
     (formula certificate : SetTerm bound free) :
     condition_rows [] formula certificate = Formula.falsum :=
   by
     simp [condition_rows, IntrinsicSchema.binary_condition_list]
 
-@[simp] theorem condition_rows_cons
-    {bound free : SetContext}
+@[simp] theoremₛ condition_rows_cons
+    ..
     (row : Nat × closed_term)
     (rows : List (Nat × closed_term))
-    (formula certificate : SetTerm bound free) :
+    (formula certificate) :
     condition_rows (row :: rows) formula certificate =
       (((certificate ≐ₘ numₘ(row.1)) ∧ₘ
           (formula ≐ₘ row_term row.2)) ∨ₘ
@@ -129,24 +129,23 @@ noncomputable def append (A B : FixedAxiomTable) : FixedAxiomTable where
   by
     simp [condition_rows, IntrinsicSchema.binary_condition_list, row_branch]
 
-theorem condition_rows_delta0
-    {bound free : SetContext}
-    (rows : List (Nat × closed_term))
-    (formula certificate : SetTerm bound free) :
+theoremₛ condition_rows_delta0
+    ..
+    (rows formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (condition_rows rows formula certificate) := by
   simpa [condition_rows] using
     IntrinsicSchema.binary_condition_list_delta0
       (rows.map row_branch) formula certificate
 
-theorem condition_delta0
-    (A : FixedAxiomTable)
-    {bound free : SetContext}
-    (formula certificate : SetTerm bound free) :
+theoremₛ condition_delta0
+    (A)
+    ..
+    (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (A.condition formula certificate) := by balance [condition_rows_delta0]
 
-theorem condition_rows_neg
+theoremₛ condition_rows_neg
     {T : SetTheory}
     {free : SetContext}
     {rows : List (Nat × closed_term)}
@@ -167,9 +166,9 @@ theorem condition_rows_neg
         rcases List.mem_map.mp hBranch with ⟨row, hRow, rfl⟩
         simpa [row_branch] using hReject row hRow)
 
-theorem condition_neg
+theoremₛ condition_neg
     {T : SetTheory}
-    (A : FixedAxiomTable)
+    (A)
     {free : SetContext}
     {Γ : Context signature free}
     {formula certificate : SetOpenTerm free}
@@ -198,18 +197,18 @@ noncomputable def proof_graph (A : FixedAxiomTable) : Delta0ProofGraph where
     intro bound free formula certificate
     balance [Formula.IsDelta0.substituteMapped, A.condition_delta0]
 
-theorem condition_sigma1
-    (A : FixedAxiomTable)
-    {bound free : SetContext}
-    (formula certificate : SetTerm bound free) :
+theoremₛ condition_sigma1
+    (A)
+    ..
+    (formula certificate) :
     Formula.IsSigma1 set_levy_bound
       (A.condition formula certificate) :=
   (A.condition_delta0 formula certificate).to_sigma1
 
-theorem condition_pi1
-    (A : FixedAxiomTable)
-    {bound free : SetContext}
-    (formula certificate : SetTerm bound free) :
+theoremₛ condition_pi1
+    (A)
+    ..
+    (formula certificate) :
     Formula.IsPi1 set_levy_bound
       (A.condition formula certificate) :=
   (A.condition_delta0 formula certificate).to_pi1

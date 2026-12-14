@@ -23,7 +23,7 @@ set_predicate existing Ct_fetch_d / ct_fetch_m (s f x) in M using z, z.1, (kp_pa
 end
 
 /-- 固定种子和函数图后，交迹求值唯一。 -/
-theorem Ct_fetch_d.unique_l (z : M.Models ZF) {s f x y : M.Domain}
+theoremₛ Ct_fetch_d.unique_l (z : M.Models ZF) {s f x y}
     (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP z)) f) (hx : Ct_fetch_d s f x) (hy : Ct_fetch_d s f y) : x = y := by
   obtain_dep ⟨a,u,t,dom,union,cap,tx⟩ := hx
   obtain_dep ⟨b,v,w,dom',union',cap',wy⟩ := hy
@@ -39,10 +39,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 原始商内，用同一个 (J``K) 和函数图的常值像读取该代表的实际商值。
     只要求代表的定义域条件低于 K，值域可以远高于塔高。 -/
-theorem ct_seed_fetch_l {ω δ V P R κ K : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
     (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G) (s : Ft_rep_m I G) (seed : Ft_seed_d I K s)
+    {G} (generic : Generic_d M P R P G) (s : Ft_rep_m I G) (seed : Ft_seed_d I K s)
     (rankK : V_d I κ K) (r : Ft_rep_m I G) (low : M.mem r.condition K) :
     let N := ft_structure_l Z order generic
     let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic)
@@ -125,14 +125,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 假定有实际下降列，先在原扩张中选择代表图。全部定义域条件有同一地面秩界，
     故一个低秩像种子足以在原始商里逐项重建整条下降列，违反原始商的 Foundation。 -/
-theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G)
+    {G} (generic : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a))
-    {A q C L : (extension_l M Z P R P G).Domain}
+    {A q C L}
     (quot : Fe_quotient_d Z (G := G) e W A q C L) : Wf_rel_d C L := by
   let E := extension_l M Z P R P G
   let O := ct_order_l Z carrier order
@@ -233,28 +233,28 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
     simp only [χ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZN.1,
       ct_fetch_sat_l ZN,Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨g₀,fg₀,code⟩ := ZF.exists_setFunctionFromTo_of_denote ZN Iₙ χ σ (source := u) (target := Y)
-    (by
-      intro i hi
-      obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-      obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
-      exact ⟨_,(law i _).mpr ⟨h,ih,fetch⟩⟩)
-    (by
-      intro i hi x y hx hy
-      obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-      obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
-      obtain_dep ⟨h₁,e₁,v₁⟩ := (law i x).mp hx
-      obtain_dep ⟨h₂,e₂,v₂⟩ := (law i y).mp hy
-      have ex := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₁ h e₁ ih
-      have ey := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₂ h e₂ ih
-      exact Ct_fetch_d.unique_l ZN func (ex ▸ v₁) (ey ▸ v₂))
-    (by
-      intro i x hi hx
-      obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-      obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
-      obtain_dep ⟨h₁,e₁,v₁⟩ := (law i x).mp hx
-      have eq := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₁ h e₁ ih
-      exact (Ct_fetch_d.unique_l ZN func fetch (eq ▸ v₁)) ▸ mem)
+  obtainₛ g₀, fg₀, code := ⟪i ∈ u ↦ x ∈ Y | law(i, x)⟫ using Iₙ
+  case total =>
+    intro i hi
+    obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
+    obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
+    exact ⟨_,⟨h,ih,fetch⟩⟩
+  case unique =>
+    intro i hi x y hx hy
+    obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
+    obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
+    obtain_dep ⟨h₁,e₁,v₁⟩ := hx
+    obtain_dep ⟨h₂,e₂,v₂⟩ := hy
+    have ex := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₁ h e₁ ih
+    have ey := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₂ h e₂ ih
+    exact Ct_fetch_d.unique_l ZN func (ex ▸ v₁) (ey ▸ v₂)
+  case bound =>
+    intro i x hi hx
+    obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
+    obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
+    obtain_dep ⟨h₁,e₁,v₁⟩ := hx
+    have eq := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₁ h e₁ ih
+    exact (Ct_fetch_d.unique_l ZN func fetch (eq ▸ v₁)) ▸ mem
   obtain_dep ⟨B,wf,mem⟩ := wf_membership_l ZN Y
   apply wf_no_desc_l ZN ωN wf (fn0_of_function_l (ZF.modelsKP ZN) fg₀)
   intro i j x y succ ix jy
@@ -271,8 +271,8 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨s,b',h',hs,mb',kb',jh,func',fetch',sb'⟩ := row m j hm jm
   have ix' := (code i x).mp ix
   have jy' := (code j y).mp jy
-  obtain_dep ⟨k,ik,kx⟩ := (law i x).mp ix'.2
-  obtain_dep ⟨k',jk',k'y⟩ := (law j y).mp jy'.2
+  obtain_dep ⟨k,ik,kx⟩ := ix'.2
+  obtain_dep ⟨k',jk',k'y⟩ := jy'.2
   have uh := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i k h ik ih
   have vh := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 j k' h' jk' jh
   have ex := Ct_fetch_d.unique_l ZN func fetch (uh ▸ kx)

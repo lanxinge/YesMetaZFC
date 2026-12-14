@@ -27,7 +27,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_iteration_cl_next_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b α β B R D V}
+theoremₛ row_iteration_cl_next_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b α β B R D V}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hCl : Row_cl_rule_d I ω φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) (hβ : M.SuccessorOf β α)
     (hB : Entry_d M α B F) (hR : Entry_d M α R G) (hD : Entry_d M β D F) (hV : Entry_d M β V G) :

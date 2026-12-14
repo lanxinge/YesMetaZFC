@@ -9,8 +9,8 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project InnerModel Internal
 universe u
 
-private theorem mv_assign_l (B : Mv_bg_m.{u}) (M : B.world_m)
-    (a : M.native_l.Domain) {n : Nat} (v : Fin n → B.model.Domain)
+private theoremₛ mv_assign_l (B : Mv_bg_m.{u}) (M : B.world_m)
+    (a : M.native_l.Domain) {n} (v : Fin n → B.model.Domain)
     (x : Fin n → M.native_l.Domain) (vi : Function.Injective v)
     (vw : ∀ i, B.model.mem (v i) B.omega) :
     ∃ f, B.model.IsSetFunctionFromTo B.pair_l f B.omega M.carrier ∧
@@ -18,7 +18,7 @@ private theorem mv_assign_l (B : Mv_bg_m.{u}) (M : B.world_m)
       ∀ t, B.model.mem t B.omega → (∀ i, v i ≠ t) → B.model.PairMember B.pair_l t a.val f := by
   induction n with
   | zero =>
-    obtain_dep ⟨f,hf,read⟩ := ZF.exists_constantFunction B.zf B.pair_l (source := B.omega) a.property
+    obtainₛ f, hf, read := ⟪B.omega ↦ a.val⟫ using B.pair_l via B.zf, a.property
     exact ⟨f,hf,fun i => Fin.elim0 i,fun t ht _ => (read t a.val).mpr ⟨ht,rfl⟩⟩
   | succ n ih =>
     obtain_dep ⟨f,hf,hv,ha⟩ := ih (fun i => v i.succ) (fun i => x i.succ)
@@ -32,7 +32,7 @@ private theorem mv_assign_l (B : Mv_bg_m.{u}) (M : B.world_m)
       exact (hg.2 _ _).mpr (.inr ⟨(hn 0).symm,ha t ht (fun i => hn i.succ)⟩)
 
 /-- 编译实际公式，并在写入指定槽位后用同一参数填满赋值。背景的 ω 可非标准。 -/
-theorem mv_source_code_l (B : Mv_bg_m.{u}) (M : B.world_m) {n : Nat}
+theoremₛ mv_source_code_l (B M) {n}
     (φ : Formula 1 n) (hφ : φ.FreeClosed) :
     ∃ q, Mv_code_m.formula_d (I := B.pair_l) B.omega q ∧
       ∀ (a : M.native_l.Domain) (x : Fin n → M.native_l.Domain),
@@ -40,7 +40,7 @@ theorem mv_source_code_l (B : Mv_bg_m.{u}) (M : B.world_m) {n : Nat}
           Formula.satisfies ⟨x,fun _ => a⟩ φ := by
   let K := ZF.modelsKP B.zf
   obtain_dep ⟨q,m,F,r,v,hq,hv,sem⟩ := source_compile_l B.pair_l B.zf B.natural φ hφ
-  obtain ⟨E,hE⟩ := ZF.exists_functionSpace B.zf B.pair_l B.omega M.carrier
+  obtainₛ E, hE := ⟪B.omega ⟶ M.carrier⟫ using B.pair_l via B.zf
   have vi : Function.Injective v := fun i j e => Fin.ext (num_injective_l K (hv i) (e.symm ▸ hv j))
   have vw i := num_mem_l B.zf.1 B.natural (hv i)
   refine ⟨q,⟨m,F,r,hq⟩,fun a x => ?_⟩
@@ -67,7 +67,7 @@ theorem mv_source_code_l (B : Mv_bg_m.{u}) (M : B.world_m) {n : Nat}
       exact deflt t ht (fun i e => hn (cast i) (e ▸ hv i))
 
 /-- 分离一个原公式定义的类，同时返回该公式的背景码语义。 -/
-theorem mv_define_l (B : Mv_bg_m.{u}) (M : B.world_m) (a : M.native_l.Domain)
+theoremₛ mv_define_l (B M a)
     (φ : Formula 1 2) (hφ : φ.FreeClosed) :
     ∃ A, M.defines_d B.omega A ∧ ∀ x : M.native_l.Domain,
       B.model.mem x.val A ↔ Formula.satisfies ⟨Fin.cases x (fun _ => a),fun _ => a⟩ φ := by
@@ -89,7 +89,7 @@ theorem mv_define_l (B : Mv_bg_m.{u}) (M : B.world_m) (a : M.native_l.Domain)
   exact (read ⟨x,hx⟩).trans (hs a (Fin.cases ⟨x,hx⟩ (fun _ => a))).symm
 
 /-- 二元原公式的定义在背景中给出实际的有序对关系。 -/
-theorem mv_define_rel_l (B : Mv_bg_m.{u}) (M : B.world_m) (a : M.native_l.Domain)
+theoremₛ mv_define_rel_l (B M a)
     (φ : Formula 1 3) (hφ : φ.FreeClosed) :
     ∃ R, M.defines_rel_d B.omega R ∧ ∀ x y : M.native_l.Domain,
       B.model.PairMember B.pair_l x.val y.val R ↔

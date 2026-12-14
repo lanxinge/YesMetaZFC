@@ -24,7 +24,7 @@ noncomputable def Defines_d (φ : OpenFormula τ [N,S]) (X : Nat → Bool) (P : 
         (show Z2.num_l (Z2.set_structure_l standard_m C hC) from n)) ↔ P n
 
 /-- 每个相对可枚举的谓词有一个统一使用单个集参数的正存在定义。 -/
-theorem ce_formula_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
+theoremₛ ce_formula_m {X} {P} (h : Ce_d X P) :
     ∃ φ : (OpenFormula τ [N, S]), Positive_m φ ∧ Defines_d φ X P := by
   obtain_dep ⟨v, hv, ev⟩ := h
   obtain_dep ⟨g, hg, eg⟩ := represent_m hv
@@ -41,14 +41,14 @@ theorem ce_formula_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
     obtain_dep ⟨t, ht⟩ := (ev n).mp e
     exact ⟨t, pair_l n t, rfl, (eg A hA _ _).mpr ht⟩
 
-theorem ce_sigma_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
+theoremₛ ce_sigma_m .. (h) :
     ∃ p : (OpenFormula τ [N,S]), Sigma1_m p ∧ Defines_d p X P := by
   obtain_dep ⟨φ, hφ, eφ⟩ := ce_formula_m h
   obtain_dep ⟨p, _, hp, _, ep⟩ := normal_forms_m hφ
   exact ⟨p, hp, fun {C hC} A hA n => (ep C hC _).1.trans (eφ A hA n)⟩
 
 /-- 在具体参数赋值下，等价的 Σ⁰₁、Π⁰₁ 定义把同一谓词放入集域。 -/
-theorem delta_set_m (hR : Theory.Models 𝒩 theory_m) (η : Env 𝒩 [] Δ) {P : Nat → Prop}
+theoremₛ delta_set_m (hR : Theory.Models 𝒩 theory_m) (η : Env 𝒩 [] Δ) {P : Nat → Prop}
     {φ ψ : OpenFormula τ (N :: Δ)} (hp : Sigma1_m φ) (hq : Pi1_m ψ)
     (ep : ∀ n : Nat, φ.satisfies (η.pushFree (show Z2.num_l 𝒩 from n)) ↔ P n)
     (eq : ∀ n : Nat, ψ.satisfies (η.pushFree (show Z2.num_l 𝒩 from n)) ↔ P n) : C P := by
@@ -59,8 +59,8 @@ theorem delta_set_m (hR : Theory.Models 𝒩 theory_m) (η : Env 𝒩 [] Δ) {P 
   have e : A.val = P := funext (fun n => propext ((hA n).trans (ep n)))
   exact e ▸ A.property
 
-theorem computable_set_m (hR : Theory.Models 𝒩 theory_m) {X : Nat → Bool} (A : Z2.set_l 𝒩)
-    (hA : ∀ i, A.val i ↔ X i = true) {P : Nat → Prop} (pos : Ce_d X P) (neg : Ce_d X (fun n => ¬P n)) :
+theoremₛ computable_set_m (hR) {X} (A : Z2.set_l 𝒩)
+    (hA : ∀ i, A.val i ↔ X i = true) {P} (pos : Ce_d X P) (neg : Ce_d X (fun n => ¬P n)) :
     C P := by
   obtain_dep ⟨φ, hφ, eφ⟩ := ce_formula_m pos
   obtain_dep ⟨ψ, hψ, eψ⟩ := ce_formula_m neg
@@ -72,8 +72,7 @@ theorem computable_set_m (hR : Theory.Models 𝒩 theory_m) {X : Nat → Bool} (
   · intro n
     exact (eq C hC _).2.trans ((not_congr (eψ A hA n)).trans (by simp))
 
-theorem reduction_set_m (hR : Theory.Models 𝒩 theory_m) {X Y : Nat → Bool} (A : Z2.set_l 𝒩)
-    (hA : ∀ i, A.val i ↔ X i = true) (h : Rec_d X (bit_l Y)) : C (fun i => Y i = true) := by
+theoremₛ reduction_set_m (hR) {X Y} (A hA) (h : Rec_d X (bit_l Y)) : C (fun i => Y i = true) := by
   apply computable_set_m hR A hA
   · exact (h.fiber_m 1).congr_m (fun i => by cases e : Y i <;> simp [bit_l, e])
   · exact (h.fiber_m 0).congr_m (fun i => by cases e : Y i <;> simp [bit_l, e])

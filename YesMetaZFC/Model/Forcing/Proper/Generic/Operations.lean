@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Names.SequenceForcing
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
 import YesMetaZFC.SetTheory.FinitaryClub
 
@@ -24,7 +24,7 @@ set_predicate Ng_rule_d / ng_rule_m (ρ:assign[n] B R z b l f p t) in M using hE
     check_sat_l(b, i, d) ∧ nseq_sat_l(B, b, f, s) ∧
     force_at_sat_l[φ.code.erase] (consₛ(t, consₛ(s, consₛ(d, consₛ(c, ρ)))), B, R, z, p)⟫
 
-theorem ng_rule_decode_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
+theoremₛ ng_rule_decode_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     {B R z b l f p t a i c d s} (hl : KPair_d M l a i)
     (hc : Check_d M b a c) (hd : Check_d M b i d) (hs : Nseq_d M B b f s) :
     Ng_rule_d φ ρ B R z b l f p t ↔ Name_d M B t ∧
@@ -55,8 +55,7 @@ set_predicate Ng_rule_decide_d / ng_rule_decide_m (ρ:assign[n] B R z b X l f D)
       ∀ q, below_sat_l(B, R, z, q, p) → ¬ Ng_rule_has_d(ρ, B, R, z, b, X, l, f, q))⟫
 
 /-- 每个内部标签和每条参数图都有实际判定集，无需先假定小模型的闭包。 -/
-theorem ng_rule_decide_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3))
-    (ρ : Env M n) (B R z b X l f : M.Domain) : ∃ D, Ng_rule_decide_d φ ρ B R z b X l f D := by
+theoremₛ ng_rule_decide_exists_l (hZF) .. (φ ρ) (B R z b X l f : M.Domain) : ∃ D, Ng_rule_decide_d φ ρ B R z b X l f D := by
   let η := (((((((ρ.push B).push R).push z).push b).push X).push l).push f)
   let ψ : UnarySchema (n+7) := {
     code := closedₛ ng_rule_has_m φ (fun i => .bound ⟨i.val+8, by omega⟩)
@@ -66,16 +65,11 @@ theorem ng_rule_decide_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3))
     exact ng_rule_has_sat_l hZF.1 φ (η.push p) (fun i => .bound ⟨i.val+8, by omega⟩)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   obtain_dep ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨n+7, ψ, η, hψ⟩ B R z
-  let θ : UnarySchema (k+1) := {
-    code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 1)))
-      (pred_m χ (fun i => .bound ⟨i.val+2, by omega⟩) .newest) }
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF θ (δ.push z) B
-  refine ⟨D, fun p => (hD p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1, pred_sat_l M]
-  exact and_congr Iff.rfl (hχ p)
+  obtainₛ D, hD := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
+  exact ⟨D, fun p =>
+    (hD p).trans (and_congr_right fun _ => and_congr Iff.rfl (hχ p))⟩
 
-theorem Ng_rule_decide_d.dense_l {n φ ρ B R z b X l f D}
+theoremₛ Ng_rule_decide_d.dense_l {n φ ρ B R z b X l f D}
     (O : Cond_order_d M B R z) (h : @Ng_rule_decide_d M n φ ρ B R z b X l f D) :
     Dense_set_d M B R z D := by
   classical
@@ -123,7 +117,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 两张运算图均实际存在；唯一额外集合界是所有 B 的子集属于 X。 -/
-theorem ng_operations_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b ω : M.Domain)
+theoremₛ ng_operations_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b ω : M.Domain)
     {X u T S D} (hu : M.mem u X) (hX : ∀ A, M.MemberSubset A B → M.mem A X)
     (hD : M.IsCartesianProduct I D T S) : ∃ K L,
       M.IsSetFunctionFromTo I K D X ∧ M.IsSetFunctionFromTo I L D X ∧
@@ -155,8 +149,8 @@ theorem ng_operations_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b ω 
 
 omit hZFC in
 /-- 规则正文自由闭合，故有限赋值相同便决定同一个名称选择关系。 -/
-theorem ng_rule_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
-    (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) (B R z b l f p t) :
+theoremₛ ng_rule_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
+    (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) B R z b l f p t :
     Ng_rule_d φ ρ B R z b l f p t ↔ Ng_rule_d φ σ B R z b l f p t := by
   unfold Ng_rule_d
   apply and_congr_right
@@ -166,15 +160,15 @@ theorem ng_rule_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
   balance [forces_env_l, Fin.cases, Eq.refl, φ.code.closed]
 
 omit hZFC in
-theorem ng_dense_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
-    (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) (B R z b X k D) :
+theoremₛ ng_dense_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
+    (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) B R z b X k D :
     Ng_dense_op_d φ ρ B R z b X k D ↔ Ng_dense_op_d φ σ B R z b X k D := by
   simp only [Ng_dense_op_d, Ng_rule_decide_d, Ng_rule_has_d,
     ng_rule_env_l hE φ ρ σ he]
 
 omit hZFC in
-theorem ng_select_env_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M) {n} (φ : UnarySchema (n+3))
-    (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) (B R z b ω X u k t) :
+theoremₛ ng_select_env_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M) {n} (φ : UnarySchema (n+3))
+    (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) B R z b ω X u k t :
     Ng_select_op_d J φ ρ B R z b ω X u k t ↔ Ng_select_op_d J φ σ B R z b ω X u k t := by
   simp only [Ng_select_op_d, Ng_select_at_d, ng_rule_env_l hE φ ρ σ he]
 

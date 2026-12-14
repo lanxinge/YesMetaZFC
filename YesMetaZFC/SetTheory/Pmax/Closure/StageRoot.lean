@@ -18,7 +18,7 @@ private set_predicate Cl_root_column_d / cl_root_column_m (ω α T N i p) in M u
     (∀ x y, rd_entry0_sat_l(x,y,e) ↔ x ∈ Y ∧ Formula.satisfies_extensionalEq_iff_eq(x,y))⟫
 
 /-- 末行的高度与参数属于实际箭头的值域，从原档案的有界函数检查读出。 -/
-theorem Cl_countable_rows_native_d.root_fields_l {ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_countable_rows_native_d.root_fields_l {ω z δ a E F N J X}
     (h : Cl_countable_rows_native_d K ω z δ a E F N J X) {i Y} (iy : Rd_entry_d i Y N) :
     ∃ c R, M.TransitiveSet Y ∧ Smem_d I c Y R ∧ M.mem δ Y ∧ M.mem a Y := by
   obtain_dep ⟨_,fd,nf,nd,_,_,valid,_,_⟩ := h.1
@@ -41,8 +41,8 @@ theorem Cl_countable_rows_native_d.root_fields_l {ω z δ a E F N J X : M.Domain
   exact_pack ⟨v 11,v 13,tr,sm,(fn.bound_l edge).2,ha ▸ (fn.bound_l pa).2⟩
 
 /-- 原下降链的内部行表经同时统一化给出零阶段，全列共用同一个恒等图。 -/
-theorem cl_root_run_native_l {ω Ω z δ a E F N J X B : M.Domain}
-    (h : Cl_countable_rows_native_d K ω z δ a E F N J X) (codes : Scode_d I ω B)
+theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
+    (h) (codes : Scode_d I ω B)
     (choose : ∀ (φ : BinarySchema 4) (ρ : Env M 4),
       (∀ i, M.mem i ω → ∃ p, φ.denote ρ i p) →
       ∃ C U, Fn0_d ω U C ∧ ∀ i p, Rd_entry_d i p C → φ.denote ρ i p)
@@ -55,17 +55,17 @@ theorem cl_root_run_native_l {ω Ω z δ a E F N J X B : M.Domain}
   obtain_dep ⟨o,eo,ow⟩ := hw.1.1
   have eq := K.1.eq_of_same_members o z (fun x => iff_of_false (eo x) (zero x))
   have oz := (hw.isOrdinal K).mem (eq ▸ ow)
-  obtain ⟨α,hα⟩ := KP.exists_successor K z
+  obtainₛ α, hα := ⟪succₛ(z)⟫
   have ord := KP.successor_isOrdinal K oz hα
   have one {t} (ht : M.mem t α) : t = z :=
     ((hα t).mp ht).elim (fun e => (zero t e).elim) (K.1.eq_of_same_members t z)
   obtain_dep ⟨T,order,tr,_⟩ := it_linear_order_l K ord
-  obtain_dep ⟨P,hP⟩ := KP.exists_singleton K δ
+  obtainₛ P, hP := ⟪{δ}⟫
   obtain_dep ⟨H,hH,hr⟩ := fn0_constant_l K (A := α) ((hP δ).mpr rfl)
-  obtain_dep ⟨B,hB⟩ := KP.exists_singleton K a
+  obtainₛ B, hB := ⟪{a}⟫
   obtain_dep ⟨As,asf,ar⟩ := fn0_constant_l K (A := α) ((hB a).mpr rfl)
   obtain_dep ⟨e,_,es⟩ := fn0_identity_l K X
-  obtain_dep ⟨V,hV⟩ := KP.exists_singleton K e
+  obtainₛ V, hV := ⟪{e}⟫
   obtain_dep ⟨L,lf,lv⟩ := fn0_constant_l K (A := T) ((hV e).mpr rfl)
   have common t s f : It_map_d L t s f ↔ Rd_entry_d t s T ∧ f = e := by
     exact ⟨fun ⟨r,tag,rf⟩ => ⟨⟨r,tag,((lv r f).mp rf).1⟩,((lv r f).mp rf).2⟩,
@@ -125,7 +125,7 @@ theorem cl_root_run_native_l {ω Ω z δ a E F N J X B : M.Domain}
       fun x xδ => eq.symm ▸ (fs x x).mpr ⟨tr δ δY x xδ,rfl⟩,eq.symm ▸ (fs a a).mpr ⟨aY,rfl⟩⟩
   let w : Fin 6 → M.Domain := fun i => [δ,a,F,N,J,X].get i
   obtain_dep ⟨p,wp⟩ := rt_tuple_exists_l K w
-  obtain_dep ⟨P,hP⟩ := KP.exists_singleton K p
+  obtainₛ P, hP := ⟪{p}⟫
   obtain_dep ⟨S,sfn,sread⟩ := fn0_constant_l K (A := α) ((hP p).mpr rfl)
   have sf := fn0_function_l K sfn
   have packages : Cl_stage_packages_d K ω z E α Qs H As S := by
@@ -189,7 +189,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 背景的零阶段调用同一原生构造，再恢复原先的外部运行语义。 -/
-theorem Cl_limit_row_table_d.root_run_l {ω Ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_limit_row_table_d.root_run_l {ω Ω z δ a E F N J X}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (δΩ : M.mem δ Ω) :
     ∃ α T Qs Gs H As L e, M.SuccessorOf α z ∧ Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E ∧

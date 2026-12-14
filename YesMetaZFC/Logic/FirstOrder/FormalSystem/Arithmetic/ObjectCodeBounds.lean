@@ -6,7 +6,7 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofCode
 open ObjectHorn
 set_option autoImplicit false
 
-theorem pair_succ_bound (base left right : Nat) (hBase : 2 ≤ base) (hLeft : left ≤ base) (hRight : right ≤ base) :
+theoremₛ pair_succ_bound (base left right : Nat) (hBase : 2 ≤ base) (hLeft : left ≤ base) (hRight : right ≤ base) :
     godel_pair_value left right + 1 ≤ base ^ 4 := by
   have hSquare : base + 1 ≤ base ^ 2 := by
     have h := Nat.mul_le_mul_left base hBase
@@ -19,7 +19,7 @@ theorem pair_succ_bound (base left right : Nat) (hBase : 2 ≤ base) (hLeft : le
     _ ≤ (base ^ 2) ^ 2 := Nat.pow_le_pow_left hSquare 2
     _ = base ^ 4 := (Nat.pow_mul base 2 2).symm
 
-theorem list_bound (base : Nat) (hBase : 2 ≤ base) (values : List Nat)
+theoremₛ list_bound (base hBase) (values : List Nat)
     (hValues : ∀ value, value ∈ values → value ≤ base) :
     listValue values ≤ base ^ (16 ^ values.length) := by
   induction values with
@@ -44,7 +44,7 @@ theorem list_bound (base : Nat) (hBase : 2 ≤ base) (values : List Nat)
         change (base ^ (16 ^ tail.length)) ^ 16 = base ^ (16 ^ (tail.length + 1))
         rw [← Nat.pow_mul, Nat.pow_succ]
 
-theorem list_field_le (values : List Nat) (value : Nat) (h : value ∈ values) : value ≤ listValue values := by
+theoremₛ list_field_le (values) (value : Nat) (h : value ∈ values) : value ≤ listValue values := by
   induction values with
   | nil => cases h
   | cons head tail ih =>
@@ -56,7 +56,7 @@ theorem list_field_le (values : List Nat) (value : Nat) (h : value ∈ values) :
       exact Nat.le_trans (ih h) (Nat.le_trans (right_le_godel_pair_value _ _)
         (Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _)))
 
-theorem node_field_le (tag : Nat) (values : List Nat) (value : Nat) (h : value ∈ values) :
+theoremₛ node_field_le (tag : Nat) (values value h) :
     value ≤ nodeValue tag values := by
   balance [Nat.le_trans, (list_field_le values value h), right_le_godel_pair_value, Nat.le_succ]
 

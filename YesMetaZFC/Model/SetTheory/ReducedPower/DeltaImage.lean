@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
+theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I a X R)
     (theory : Sc_theory_d I ω X R) (uniform : Sc_uniform_d I ω X R D) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f) (model : Rp_model_d I D X U R c G p C T)
@@ -95,7 +95,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rs_delta_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
+theoremₛ rs_delta_image_l {ω a X R D U c G p C T d Y S j}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I a X R)
     (theory : Sc_theory_d I ω X R) (uniform : Sc_uniform_d I ω X R D) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f) (model : Rp_model_d I D X U R c G p C T)

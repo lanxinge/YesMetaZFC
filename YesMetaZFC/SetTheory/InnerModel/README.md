@@ -35,7 +35,7 @@
 | 研究方向 | 核心可调用入口 | 所需背景理论与结论范围 |
 | --- | --- | --- |
 | **$J$ 闭包、层级与可构造公理** | [Jensen/Constructibility](Jensen/Constructibility.lean)：`l_model_kpl_l`、`l_model_kpi_l` | 在 $\mathrm{KPi}$（$\mathrm{KP}$ + 完整公式成员归纳）下构造 $J_\alpha$ 并类模型 $L$，证明其满足 $\mathrm{KP} + V=L$ 及完整公式成员归纳 |
-| **基本集合计算与 `setfn!` DSL** | [Totality](Computation/Totality.lean)、[Delta0](Computation/Delta0.lean)、[Sigma1](Computation/Sigma1.lean)、[DSL](Computation/DSL.lean) | 在 $\mathrm{KP}$ 下实现 rudimentary 基础运算、$\Delta_0$ 公式判定与 $\Sigma_1$ 见证验证的双向编译，并提供 C 风格 `setfn!` 宏前端 |
+| **基本集合计算与 `setfn!` DSL** | [Totality](Computation/Totality.lean)、[Delta0](Computation/Delta0.lean)、[Sigma1](Computation/Sigma1.lean)、[DSL](../../Tactic/DSL/SetFn.lean) | 在 $\mathrm{KP}$ 下实现 rudimentary 基础运算、$\Delta_0$ 公式判定与 $\Sigma_1$ 见证验证的双向编译，并提供 C 风格 `setfn!` 宏前端 |
 | **$\Delta_1$ 可定义性与可计算性等价** | [Readback](Computation/Readback.lean)：`cd_equiv_l` | 在 $\mathrm{KPi} + V=L$ 下证明：由互补 $\Sigma_1$ 正规形定义的 $\Delta_1$ 关系与总 $J$-搜索布尔程序双向等价 |
 | **全局及逐层局部 Jensen 良序** | [Order/Statement](Order/Statement.lean)：`jh_order_model_l`；[Uniform](Order/Uniform.lean)：`jh_local_sigma1_l` | 在 $\mathrm{KPi}$ 下构造单一无参数 $\Sigma_1$ 公式，在每个非空 $J_\alpha$ 层内定义 $\Delta_1$ 良序（无需假设单层可容许），且每个元素的完整前驱初段均留在同层 |
 | **Mostowski 坍塌与 $\Sigma_1$ 凝聚** | [Condensation](Condensation.lean)：`jc_bounded_condensation_l` | 在 $\mathrm{KPi}$ 下证明：任意内部基数大小的 $\Sigma_1$ 初等子结构 $X \prec_{\Sigma_1} J_\alpha$ 坍缩为唯一的 $J_\beta$ 层，并给出高度单射 $\beta \to X$ |
@@ -67,7 +67,7 @@
 | [Jensen/ZF/*](Jensen/ZF/Model.lean) | 在背景 $\mathrm{ZF}$ 下，结合 Lévy 反射将对构造查询封闭的传递集之 $L$-截口识别为极限层 $J_\alpha$（`jl_cut_l`），依次证明 $L$ 的全分离（`l_model_full_separation_l`）、全收集（`l_model_full_collection_l`）与幂集公理（`l_model_power_l`），得到 `l_model_zfl_l`（$L \models \mathrm{ZF} + V=L$）。 |
 | [Computation/Program & Totality](Computation/Totality.lean) | 集合计算程序码 `Cp_code`、关系求值 `Cp_eval_d` 与有界计算证书；在基础 $\mathrm{KP}$ 中证明求值唯一性与总性（`cp_eval_total_l`）。 |
 | [Computation/Formula & Delta0 & Sigma1](Computation/Sigma1.lean) | 生成计算图及其补集的互补 $\Sigma_1$ 公式（即 $\Delta_1$ 图）；实现无自由变量 $\Delta_0$ 公式与判定程序的双向编译（`cp_delta_l`），以及 $\Sigma_1$ 矩阵与见证验证程序的双向编译（`cp_verifier_l`）。 |
-| [Computation/DSL & Library](Computation/DSL.lean) | C 风格集合宏 `setfn!`（支持局部变量、集合布尔表达式与 `union_for` 循环）及交集、笛卡尔积等标准程序实例。 |
+| [DSL](../../Tactic/DSL/SetFn.lean) · [Library](Computation/Library.lean) | C 风格集合宏 `setfn!`（支持局部变量、集合布尔表达式与 `union_for` 循环）及交集、笛卡尔积等标准程序实例。 |
 | [Computation/Stage & SearchTotal](Computation/SearchTotal.lean) | 沿内部 $J_\alpha$ 层级扫描的搜索程序 `Cs_code`；在 $\mathrm{KP}$ 中将执行关系内部化为 $\Sigma_1$ 公式，在 $\mathrm{KPi}$ 中由内部隶属归纳证明一旦命中即存在最早停机层（`cs_scan_exists_l`）。 |
 | [Computation/Delta1 & Readback](Computation/Readback.lean) | 在 $\mathrm{KPi} + V=L$ 下实现互补 $\Sigma_1$ 正规形与总 $J$-搜索布尔程序的双向编译，`cd_equiv_l` 证明 **$\Delta_1$ 可定义性等价于 $J$-搜索可计算性**（`D1_defined_d R ↔ Cs_computable_d R`）。 |
 | [ProofCode/*](ProofCode/Coverage.lean) | 模型内部编码的 $J$-构造推导树（叶码引用 $J_\alpha$ 层，运算码引用 13 项基础运算）；证明语法证书与求值证书的往返、求值唯一性，以及 **`Pc_coded_d x ↔ L_d x`**（$L$ 中元素恰为有推导码的对象，`pc_coded_iff_l`）。 |

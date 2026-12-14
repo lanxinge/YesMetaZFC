@@ -26,7 +26,7 @@ variable {ω κ X U α L Q G K V o : M.Domain}
   (hw : M.IsOmega ω) (sample : Nm_sample_d I ω κ U) (zero : ∀ x, ¬ M.mem x o)
 include h hw sample zero
 
-private theorem seed_row_next_l {n m : M.Domain} (hn : M.mem n ω) (hm : M.SuccessorOf m n)
+private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m n)
     (ih : Dj_seed_row_d z o G K U n) : Dj_seed_row_d z o G K U m := by
   intro j b f E E' t jb oj ee seeds
   have ord := h.diagram.order.ordinal
@@ -89,7 +89,7 @@ private theorem seed_row_next_l {n m : M.Domain} (hn : M.mem n ω) (hm : M.Succe
     (tab.measure_l Z hw st sample hn hm space bx (fp.input_mem_of_pairMember ep) (tr H hx) cut).symm))
 
 /-- 历史任一阶段的递增临界点列落入原集合的像，当且仅当该集合在某个测度一集上齐次。 -/
-theorem measure_seed_l {n j b f E E' t : M.Domain} (hn : M.mem n ω)
+theoremₛ measure_seed_l {n j b f E E' t} (hn)
     (jb : Rd_entry_d j b K) (oj : It_map_d G o j f) (ee : Rd_entry_d E E' f)
     (seeds : Dj_seeds_d z K j b n t) : M.mem t E' ↔ Nm_large_d z n E U := by
   let ρ : Env M 4 := ⟨fun l => [o,G,K,U].get l, fun _ => o⟩

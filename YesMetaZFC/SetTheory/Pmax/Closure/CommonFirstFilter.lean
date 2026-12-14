@@ -13,8 +13,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同时超幂真正延长原普通历史。第一个尾段滤子在原行上的值正好是共同超滤子的迹。 -/
-theorem Cl_limit_row_table_d.successor_first_filter_l
-    {ω Ω z δ a E F N J X U R G c P C T V e D k b B β i l Y W L J₀ Y' : M.Domain}
+theoremₛ Cl_limit_row_table_d.successor_first_filter_l
+    {ω Ω z δ a E F N J X U R G c P C T V e D k b B β i l Y W L J₀ Y'}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
@@ -104,11 +104,9 @@ theorem Cl_limit_row_table_d.successor_first_filter_l
   exact ⟨vy ▸ ay,ad,(agree A (hQ A ha)).mp ha⟩
 
 /-- 给定原极限行内任意一个正集，直接得到经过指定种子的共同超幂和原普通历史。 -/
-theorem Cl_limit_row_table_d.seeded_successor_history_l {ω Ω z δ a E F N J X i Y L A : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E)
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J)
+theoremₛ Cl_limit_row_table_d.seeded_successor_history_l {ω Ω z δ a E F N J X i Y L A}
+    (wf hw zero)
+    (hΩ : M.IsHartogsNumber I Ω ω) (ef h iy) (il : Rd_entry_d i L J)
     (ay : M.mem A Y) (pos : Ideal.Id_pos_d δ L A) :
     ∃ U R G c P C T V e β D k b B Y', M.mem A U ∧ Sf_ultra_d X δ U ∧ Cl_normal_d X δ U ∧
       Rd_fun_d .mem X X X R ∧ (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f) ∧

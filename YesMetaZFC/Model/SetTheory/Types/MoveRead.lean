@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.Model.SetTheory.Internal.FiniteTailSource
 import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # V(ν+ω) 中指定序数的完整类型
 
@@ -26,7 +26,7 @@ variable (hZF : M.Models ZF)
 
 include hZF in
 /-- 任意超过参数秩的序数都有实际类型；没有使用外部真值或外部序数递归。 -/
-theorem li_type_exists_l {ω e γ U D ν : M.Domain} (hω : M.IsOmega ω)
+theoremₛ li_type_exists_l {ω e γ U D ν} (hω : M.IsOmega ω)
     (hU : V_d I γ U) (hν : M.IsOrdinal ν) (hγν : M.mem γ ν) :
     ∃ t, Li_type_d I ω e U D ν t := by
   obtain_dep ⟨η, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
@@ -43,7 +43,7 @@ theorem li_type_exists_l {ω e γ U D ν : M.Domain} (hω : M.IsOmega ω)
 
 include hZF in
 /-- 每个固定高度的完整类型唯一，包含全部内部公式码。 -/
-theorem Li_type_d.unique_l {ω e U D ν t u : M.Domain} (hω : M.IsOmega ω)
+theoremₛ Li_type_d.unique_l {ω e U D ν t u} (hω)
     (h : Li_type_d I ω e U D ν t) (k : Li_type_d I ω e U D ν u) : t = u := by
   obtain_dep ⟨η, X, c, R, sum, hX, model, _, _, truth⟩ := h
   obtain_dep ⟨θ, Y, d, S, sum', hY, model', _, _, truth'⟩ := k
@@ -57,8 +57,8 @@ theorem Li_type_d.unique_l {ω e U D ν t u : M.Domain} (hω : M.IsOmega ω)
   exact hZF.1.eq_of_same_members t u (fun p => (truth p).trans (truth' p).symm)
 
 /-- 零变量与空元组的真实实现；参数域和指定序数来自原类型公式的守卫。 -/
-theorem Li_type_d.realized_l {ω e U D ν t : M.Domain} (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
-    (pool : Tt_pool_d I ω e U D) (h : Li_type_d I ω e U D ν t) :
+theoremₛ Li_type_d.realized_l .. (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
+    (pool : Tt_pool_d I ω e U D) (h) :
     ∃ η X c R, M.IsOrdinalAddition I η ν ω ∧ V_d I η X ∧ Smem_d I c X R ∧
       Tt_realized_d I ω c X R e e ν U D t := by
   obtain_dep ⟨η, X, c, R, sum, hX, model, point, constants, truth⟩ := h
@@ -88,9 +88,9 @@ variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 包括重复参数和任意参数顺序；两边可位于不同秩层、具有不同指定点。 -/
-theorem Tt_realized_d.point_congr_l {ω n U D t c X R s δ d Y S r ε : M.Domain}
+theoremₛ Tt_realized_d.point_congr_l {ω n U D t c X R s δ d Y S r ε}
     (hω : M.IsOmega ω) (h : Tt_realized_d Q ω c X R n s δ U D t)
-    (g : Tt_realized_d Q ω d Y S n r ε U D t) {k : Nat}
+    (g : Tt_realized_d Q ω d Y S n r ε U D t) {k}
     (φ : Formula 1 (k+1)) (hφ : φ.FreeClosed) (a : Fin k → M.Domain) (ha : ∀ i, M.mem (a i) U) :
     Formula.satisfies (h.point_env_l Q a ha) φ ↔ Formula.satisfies (g.point_env_l Q a ha) φ := by
   obtain_dep ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => (Q).total (a i) (a i))
@@ -127,7 +127,7 @@ set_predicate Tm_type_formula_d / tm_type_m (ω C κ k n Z E δ e ν t) in M :=
 noncomputable def tm_type_f : Formula 1 11 := tm_type_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest (.bound 10)
 
-theorem tm_type_closed_l : tm_type_f.FreeClosed := by
+theoremₛ tm_type_closed_l : tm_type_f.FreeClosed := by
   apply tm_type_m_freeClosed <;> rfl
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
@@ -141,7 +141,7 @@ local_alias "J" => rt_pair_l T ny (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) 
 local_alias "L" => fp_rank_interpretation_l Q hZF hω hY hωY
 
 include hω hη hY in
-theorem tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D c R s : M.Domain}
+theoremₛ tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D c R s}
     (hν : M.IsOrdinal ν.val) (hk : M.mem k.val ω)
     (sum : M.IsOrdinalAddition Q β ν.val k.val) (hβ : M.mem β η)
     (hA : V_d Q β A) (hων : M.MemberSubset ω β) (hκA : M.mem κ.val A)
@@ -210,7 +210,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全部低参数只出现一次；指定高度 ν 是唯一随实现移动的坐标。 -/
-theorem Tt_realized_d.move_read_l {ω e ν W F u c X R η C κ k n Z E δ t ξ β A B U D d S s : M.Domain}
+theoremₛ Tt_realized_d.move_read_l {ω e ν W F u c X R η C κ k n Z E δ t ξ β A B U D d S s}
     (l : Tt_realized_d Q ω c X R e e ν W F u) (model : Smem_d Q c X R)
     (hω : M.IsOmega ω) (hη : M.IsLimitOrdinal η) (hX : V_d Q η X)
     (hν : M.IsOrdinal ν) (hk : M.mem k ω) (sum : M.IsOrdinalAddition Q β ν k) (hβ : M.mem β η)

@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 相对构造见证与有界公式值一道进入 Σ₁ 收集，再用同一个原 Jensen 层作结果。 -/
-theorem la_collection_l (K : M.Models KPi) {S X : M.Domain} {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
+theoremₛ la_collection_l (K : M.Models KPi) {S X} {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
     (total : ∀ x, M.mem x X → ∃ y, La_d S y ∧ φ.toBinarySchema.denote ρ x y) :
     ∃ Y, La_d S Y ∧ ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
   let kp := (KPi.models_iff_l.mp K).1
@@ -39,7 +39,7 @@ variable (S : M.Domain) (K : M.Models KPi) (tr : M.TransitiveSet S)
 local_alias "E" => la_model_l S K
 include tr
 
-theorem la_model_collection_l {n} (φ : Delta0BinarySchema n) (ρ : Env E n) (X : (E).Domain)
+theoremₛ la_model_collection_l .. (φ) (ρ : Env E n) (X : (E).Domain)
     (total : ∀ x, (E).mem x X → ∃ y, φ.toBinarySchema.denote ρ x y) :
     ∃ Y : (E).Domain, ∀ x, (E).mem x X → ∃ y, (E).mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
   let e : (E).Domain → M.Domain := Subtype.val
@@ -59,7 +59,7 @@ theorem la_model_collection_l {n} (φ : Delta0BinarySchema n) (ρ : Env E n) (X 
   exact ⟨y₀,yY,(sat x y₀).mpr hy⟩
 
 /-- 有界分离、收集和有限集合运算保持在原相对层内。 -/
-theorem la_model_kp_l : (E).Models KP := by
+theoremₛ la_model_kp_l : (E).Models KP := by
   let kp := (KPi.models_iff_l.mp K).1
   have ext := la_model_ext_l S K tr
   have same (x y : (E).Domain) : (∀ z, (E).mem z x ↔ (E).mem z y) ↔ x.val = y.val := by
@@ -75,19 +75,19 @@ theorem la_model_kp_l : (E).Models KP := by
       Formula.satisfies_extensionalEq_iff_eq ext]
     exact ext.eq_of_same_members
   | emptySet =>
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kp
+    obtainₛ z, hz := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨z,la_ordinal_l S K tr (Structure.IsOrdinal.of_no_members hz)⟩,fun x => hz x.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtain_dep ⟨p,hp⟩ := KP.exists_pair kp x.val y.val
+    obtainₛ p, hp := ⟪{x.val, y.val}⟫
     exact ⟨⟨p,la_closed_l S K .pair x.property y.property y.property hp⟩,
       fun z => (hp z.val).trans (or_congr (same z x).symm (same z y).symm)⟩
   | union =>
     apply (Axioms.satisfies_union_iff f).mpr
     intro x
-    obtain_dep ⟨p,hp⟩ := KP.exists_union kp x.val
+    obtainₛ p, hp := ⟪⋃x.val⟫
     refine ⟨⟨p,la_closed_l S K .union x.property x.property x.property hp⟩,fun z => (hp z.val).trans ?_⟩
     exact ⟨fun ⟨a,ha,hz⟩ => ⟨⟨a,la_transitive_l S K tr x.property ha⟩,ha,hz⟩,
       fun ⟨a,ha,hz⟩ => ⟨a.val,ha,hz⟩⟩
@@ -116,7 +116,7 @@ theorem la_model_kp_l : (E).Models KP := by
     intro p
     balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, la_model_collection_l]
 
-theorem la_model_kpi_wf_l (wf : WellFounded M.mem) : (E).Models KPi := by
+theoremₛ la_model_kpi_wf_l (wf : WellFounded M.mem) : (E).Models KPi := by
   have wf' : WellFounded (E).mem := InvImage.wf Subtype.val wf
   exact KPi.models_iff_l.mpr ⟨la_model_kp_l S K tr,fun _ _ step x => wf'.induction x step⟩
 

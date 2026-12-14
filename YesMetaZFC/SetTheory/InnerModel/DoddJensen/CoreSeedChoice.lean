@@ -16,7 +16,7 @@ open Definitional.Project Model.Forcing.Internal Relative
 universe u
 variable {M : Structure.{u}}
 
-private theorem dj_finite_cover_l (Z : M.Models ZF) {X μ : M.Domain} (oμ : M.IsOrdinal μ)
+private theoremₛ dj_finite_cover_l (Z : M.Models ZF) {X μ} (oμ : M.IsOrdinal μ)
     (size : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) X μ) (xs : List M.Domain) :
     ∃ Y ν, M.IsOrdinal ν ∧ M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) Y ν ∧
       ∀ x, M.mem x Y ↔ M.mem x X ∨ x ∈ xs := by
@@ -25,14 +25,14 @@ private theorem dj_finite_cover_l (Z : M.Models ZF) {X μ : M.Domain} (oμ : M.I
   | nil => exact ⟨X, μ, oμ, size, fun _ => (or_iff_left List.not_mem_nil).symm⟩
   | cons a xs ih =>
     obtain_dep ⟨Y, ν, oν, small, read⟩ := ih
-    obtain_dep ⟨T, ins⟩ := KP.exists_insert k Y a
+    obtainₛ T, ins := ⟪Y ∪ {a}⟫
     obtain_dep ⟨β, ob, suc⟩ := KP.ordinal_successor_l k oν
     refine ⟨T, β, ob, by balance [ZF.insert_bound_l] , fun x => ?_⟩
     rw [ins, read, List.mem_cons]
     exact ⟨fun h => h.elim (Or.imp_right Or.inr) (fun eq => .inr (.inl eq)),
       fun h => h.elim (fun h => .inl (.inl h)) (fun h => h.elim Or.inr (fun h => .inl (.inr h)))⟩
 
-private theorem dj_stage_seed_bound_l (Z : M.Models ZF) {s T D X U : M.Domain}
+private theoremₛ dj_stage_seed_bound_l (Z) {s T D X U}
     (stage : Dj_stage_d D X U) (uX : M.MemberSubset U X)
     (code : Rd_triple_d s D X U) (tc : Tc_d s T) :
     ∃ μ f, M.IsOrdinal μ ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f T μ := by
@@ -64,14 +64,14 @@ private theorem dj_stage_seed_bound_l (Z : M.Models ZF) {s T D X U : M.Domain}
       · exact ((hc z).mp hz).symm ▸ take stage.index
       · exact ((hd z).mp hz).elim (fun eq => eq.symm ▸ take stage.index) (fun eq => eq.symm ▸ extra (by simp))
       · exact ((hs z).mp hz).elim (fun eq => eq.symm ▸ extra (by simp)) (fun eq => eq.symm ▸ extra (by simp))
-  obtain_dep ⟨i, inj⟩ := ZF.exists_inclusionInjection Z I (tc.2.2 Y trY (extra (by simp)))
+  obtainₛ i, inj := ⟪T ↪ Y⟫ using I via (tc.2.2 Y trY (extra (by simp)))
   obtain_dep ⟨f, fn⟩ := bound
-  obtain_dep ⟨g, hg⟩ := ZF.exists_compositionInjection Z I inj fn
+  obtainₛ g, hg := ⟪f ∘ i⟫ via inj, fn
   exact ⟨μ, g, oμ, hg⟩
 
 /-- 只用测度是载体上的实际迹，不要求可迭代性或生成条件。 -/
-theorem Dj_stage_d.la_zfc_l (Z : M.Models ZF) {s T D X U : M.Domain}
-    (stage : Dj_stage_d D X U) (sub : M.MemberSubset U X) (code : Rd_triple_d s D X U) (tc : Tc_d s T) :
+theoremₛ Dj_stage_d.la_zfc_l (Z) ..
+    (stage) (sub : M.MemberSubset U X) (code tc) :
     (la_model_l T (ZF.models_kpi_l Z)).Models ZFC := by
   let K := ZF.models_kpi_l Z
   let N := la_model_l T K
@@ -96,7 +96,7 @@ theorem Dj_stage_d.la_zfc_l (Z : M.Models ZF) {s T D X U : M.Domain}
   exact ⟨W.1, fun _ ax => by cases ax with | zf h => exact W.2 _ h | choice => exact ac⟩
 
 /-- 选择集可在包含原集合族的一个相对模型中直接构造。 -/
-theorem dj_choice_set_l (Z : M.Models ZF) {ω A : M.Domain}
+theoremₛ dj_choice_set_l (Z) {ω A}
     (hA : Dj_constructible_d (ZF.modelsKP Z) ω A)
     (hn : ∀ a, M.mem a A → ∃ x, M.mem x a)
     (hd : ∀ a, M.mem a A → ∀ b, M.mem b A → a ≠ b → ¬ ∃ x, M.mem x a ∧ M.mem x b) :
@@ -136,7 +136,7 @@ def dj_model_l (Z : M.Models ZF) (ω : M.Domain) : Structure.{u} :=
   rc_model_l Z (Dj_constructible_d (ZF.modelsKP Z) ω) (fun _ => dj_constructible_ordinal_l Z)
 
 /-- 候选并类的实际隶属结构满足原选择公理。 -/
-theorem dj_model_choice_l (Z : M.Models ZF) (ω : M.Domain) :
+theoremₛ dj_model_choice_l (Z) (ω : M.Domain) :
     (dj_model_l Z ω).SatisfiesSentence Axioms.choice :=
   rc_model_choice_l (Z := Z) (P := Dj_constructible_d (ZF.modelsKP Z) ω)
     (ord := fun _ => dj_constructible_ordinal_l Z)

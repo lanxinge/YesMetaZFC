@@ -17,7 +17,7 @@ set_predicate Kc_iso_d / kc_iso_m (ω z f g b D Y F x) in M :=
     ∀ i ∈ D, ∀ j ∈ D, ∀ a ∈ Y, ∀ c ∈ Y, rd_entry0_sat_l(i,a,F) → rd_entry0_sat_l(j,c,F) →
       (Kc_edge_d(f,g,b,i,j) ↔ a ∈ c)⟫
 
-theorem kc_iso_delta_l {n} (ω z f g b D Y F x : Term n) : (kc_iso_m ω z f g b D Y F x).IsDelta0 := by
+theoremₛ kc_iso_delta_l {n} (ω z f g b D Y F x : Term n) : (kc_iso_m ω z f g b D Y F x).IsDelta0 := by
   refine .conj (.atom _ _ _) (.conj (.forallMem _ (.iff (.mem _ _) (kc_bit_delta_l ..)))
     (.conj (.mem _ _) (.conj (.forallMem _ (.forallMem _ (.mem _ _))) (.conj (fn0_delta_l ..)
       (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) (.conj ?_ (.conj (rd_entry0_delta_l ..) ?_)))))))
@@ -40,7 +40,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- Hθ 的全部实数满足同一句检查命题；只用 ω＜θ 和 θ 的极限性界住输出。 -/
-theorem kc_check_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ kc_check_hmem_l {ω θ X z f g} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hX : H_d I θ X)
     (hz : ∀ x, ¬ M.mem x z) (zw : M.mem z ω) (index : Kc_index_d I ω f g) :
     Kc_check_d X ω z f g := by
@@ -50,8 +50,8 @@ theorem kc_check_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω) (dc : Dc_
     ⟨D,R,Y,F,x,sub,read,root,trans,bij,zx,edges⟩
   · exact .inl ⟨c,by balance [kq_function_hmem_l, fn0_function_l] ,cf,d⟩
   · have dX := ZF.h_subsets_l I Z lim hX wX D sub
-    obtain_dep ⟨e,inv,_⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
-    obtain_dep ⟨i,inc⟩ := ZF.exists_inclusionInjection Z I sub
+    obtainₛ e, inv, _ := ⟪invₛ(F)⟫ via bij
+    obtainₛ i, inc := ⟪D ↪ ω⟫ using I via sub
     have yX := (hX Y).mpr (ZF.hmem_of_subset_l I Z lim trans (fun _ h => h) wθ
       (ZF.exists_compositionInjection Z I inv.1 inc))
     have fX := kq_function_hmem_l Z hw lim wθ hX dX yX bij.1.1
@@ -74,7 +74,7 @@ private noncomputable def kc_check_m : Formula 1 4 :=
       (.existsE (.existsE (.existsE (.existsE
         (kc_iso_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))))))
 
-private theorem kc_check_closed_l : kc_check_m.FreeClosed := by
+private theoremₛ kc_check_closed_l : kc_check_m.FreeClosed := by
   have sh : kc_check_shape_m.FreeClosed :=
     (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun i => Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) i) _).mpr (kc_shape_closed_l _ _ _ rfl rfl rfl)
@@ -84,7 +84,7 @@ private theorem kc_check_closed_l : kc_check_m.FreeClosed := by
         (kc_desc_closed_l _ _ _ _ rfl rfl rfl rfl)
   simp -implicitDefEqProofs [kc_check_m,Definitional.Formula.FreeClosed,sh,ds,kc_iso_m]
 
-private theorem kc_check_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr : M.TransitiveSet X)
+private theoremₛ kc_check_model_l {X a R} (src : Smem_d I a X R) (tr : M.TransitiveSet X)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 4) :
     Formula.satisfies ρ kc_check_m ↔ Kc_check_d X (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val := by
   let N := smdl_structure_l I (R := R) src.1.2.1
@@ -133,9 +133,9 @@ private theorem kc_check_model_l {X a R : M.Domain} (src : Smem_d I a X R) (tr :
     · exact .inr ⟨⟨D,dX⟩,⟨Y,yX⟩,⟨F,fX⟩,⟨x,xX⟩,cert⟩
 
 /-- 坍塌检查是完整初等图所保持的一条原隶属句。 -/
-theorem kc_check_move_l {ω X a R Y d S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kc_check_move_l {ω X a R Y d S j : M.Domain} (hw)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (src : Smem_d I a X R) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
+    (src) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
     {v w : Fin 4 → M.Domain} (points : ∀ i, Rd_entry_d (v i) (w i) j) :
     Kc_check_d X (v 0) (v 1) (v 2) (v 3) ↔ Kc_check_d Y (w 0) (w 1) (w 2) (w 3) := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -150,7 +150,7 @@ theorem kc_check_move_l {ω X a R Y d S j : M.Domain} (hw : M.IsOmega ω)
       (kc_check_model_l Z dst trY σ))
 
 /-- 只要目标满足从壳运输来的检查句，背景合法码的坍塌便真实属于目标。 -/
-theorem kc_check_recover_l {ω z f g b X A B : M.Domain} (check : Kc_check_d X ω z f g)
+theoremₛ kc_check_recover_l {ω z f g b X A B} (check : Kc_check_d X ω z f g)
     (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r) (bX : M.mem b X) (bf : Fn0_d ω ω b)
     (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ D, M.mem D X ∧ ∃ Y, M.mem Y X ∧ ∃ F, M.mem F X ∧ ∃ x, M.mem x X ∧ Kc_iso_d ω z f g b D Y F x := by
@@ -168,14 +168,12 @@ theorem kc_check_recover_l {ω z f g b X A B : M.Domain} (check : Kc_check_d X �
   · exact cert
 
 /-- 同一个源壳和迭代图搬运检查句。两个配对坐标实数和根由图逐点固定。 -/
-theorem kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
-    (top : Smem_d I d K S) (src : Smem_d I a X R) (dst : Smem_d I e Y U)
+theoremₛ kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b}
+    (hw dc lim wθ) (hK : H_d I θ K)
+    (trX trY)
+    (top : Smem_d I d K S) (src) (dst : Smem_d I e Y U)
     (inverse : Smap_d I ω a d X K l) (iterate : Smap_d I ω a e X Y j)
-    (wX : M.mem ω X) (fX : M.mem f X) (gX : M.mem g X) (index : Kc_index_d I ω f g)
-    (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r) (bY : M.mem b Y) (bf : Fn0_d ω ω b)
-    (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
+    (wX : M.mem ω X) (fX : M.mem f X) (gX : M.mem g X) (index Breal) (bY : M.mem b Y) (bf valid) :
     ∃ z, (∀ x, ¬ M.mem x z) ∧ ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
       ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1

@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 
-theorem Td_setup_d.reset_round_l
-    {p : Tg_params_d M.Domain} {X n h a ℓ κ u U₁ U₂ z χ : M.Domain}
+theoremₛ Td_setup_d.reset_round_l
+    {p} {X n h a ℓ κ u U₁ U₂ z χ}
     (setup : Td_setup_d hZFC p X)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP hZF)) p.δ)
     (aux : Td_aux_d hZF p n h a) (data : Td_move_d a ℓ p.e κ u)
@@ -48,14 +48,12 @@ theorem Td_setup_d.reset_round_l
 
 /-- 从同一 II 胜策的首个实际请求产生回答见证，保留控制历史与固定表项。
 这只是施加扩展器之前的首轮输入；双后继及后续历史仍须实际构造。 -/
-theorem Td_game_d.reset_round_l
-    {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ U₁ U₂ z χ : M.Domain}
+theoremₛ Td_game_d.reset_round_l
+    .. {X F L G J B W O Z g σ U₁ U₂ z χ}
     (game : Td_game_d hZFC p X F L G J B W O Z g)
-    (woodin : Woodin_d (kp_pair_l (ZF.modelsKP hZF)) p.δ)
+    (woodin)
     (win : Cg_win_d (kp_pair_l (ZF.modelsKP hZF)) false p.ω X F J B W σ)
-    (tree : Td_tree_d (kp_pair_l (ZF.modelsKP hZF)) p.ω p.A p.S)
-    (alphabet : Td_alphabet_d p.S U₁ U₂) (chosen : M.mem z U₁) (hχ : M.mem χ p.δ)
-    (separated : Td_separated_d p.S) :
+    (tree alphabet chosen hχ separated) :
     ∃ R a h j ℓ κ u, ∃ η : Env M 62,
       Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false p.ω p.e X F L G J σ R ∧
       M.mem a X ∧ Rd_entry_d p.e a σ ∧

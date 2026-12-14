@@ -25,7 +25,7 @@ local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal
 include O hZF hU
 
 /-- N[G] 中任意内部有限参数列，都有取值于 N 的实际内部有限名称列。 -/
-theorem ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega ω)
+theoremₛ ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega ω)
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
@@ -58,12 +58,7 @@ theorem ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega ω)
   exact hi has ▸ hax
 
 /-- 回拉后整列装配为一个名称，其泛型值就是原内部有限参数图。 -/
-theorem ng_fseq_name_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega ω)
-    (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
-    (hv : ∀ a t, Check_d M b a t → Qval_d M B R z U t (e a))
-    (hn : n ∈ e ω) (hf : (E).IsSetFunctionFromTo J f n Y) :
+theoremₛ ng_fseq_name_l .. (hb hω hY e hi he hv hn hf) :
     ∃ m s t, M.mem m ω ∧ e m = n ∧ M.IsSetFunctionFromTo I s m N ∧
       Nseq_d M B b s t ∧ Qval_d M B R z U t f := by
   obtain_dep ⟨m, s, hm, hmn, hs, hc⟩ := ng_fseq_l O hZF hU hb hω hY e hi he hv hn hf
@@ -105,7 +100,7 @@ local_alias "E" => extension_l M hZF B R z U
 include O hU
 
 /-- 已实际装配的两张运算图在同一个 N 上闭合，便统一提升全部标签及内部有限参数列。 -/
-theorem ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
+theoremₛ ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     {b ω X u T S D K L N q m f l a i c d s}
     (hω : M.IsOmega ω) (hS : Fseq_space_d I ω X S) (hD : M.IsCartesianProduct I D T S)
     (hK : M.IsSetFunctionFromTo I K D X) (hL : M.IsSetFunctionFromTo I L D X)
@@ -183,7 +178,7 @@ noncomputable def ng_elementary_env_l (w μ u : M.Domain) : Env M 3 :=
   ((⟨fun _ => w, fun _ => u⟩ : Env M 1).push μ).push u
 
 /-- 由已构造的有限元运算图推出全内部初等性；本提升步骤只使用 ZF。 -/
-theorem ng_elementary_l {b ω X u w μ C T S D K L N q}
+theoremₛ ng_elementary_l {b ω X u w μ C T S D K L N q}
     (hb : U b) (hω : M.IsOmega ω) (hu : Name_d M B u) (huN : M.mem u N)
     (hw : Check_d M b ω w) (hμ : Ng_name_d M B X μ)
     (hC : Scode_d I ω C) (hT : M.IsCartesianProduct I T C ω)

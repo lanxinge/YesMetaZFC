@@ -23,7 +23,7 @@ noncomputable abbrev Mem (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
 noncomputable abbrev F (hℳ : Theory.Models ℳ theory) := (E hℳ).function
 
 /-! 任意源结构中的规格语义。 -/
-theorem empty_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ empty_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
     (empty_set_spec (.fvar .here)).satisfies (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, ¬ Mem 𝒩 element a := by
   simp only [empty_set_spec, membership_specification, empty_condition,
@@ -31,7 +31,7 @@ theorem empty_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
   change (∀ element, Mem 𝒩 element a ↔ False) ↔ _
   simp only [iff_false]
 
-theorem pair_semantics (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
+theoremₛ pair_semantics (𝒩) (a b c : 𝒩.Carrier s) :
     (pair_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element c ↔ element = a ∨ element = b := by
@@ -39,7 +39,7 @@ theorem pair_semantics (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem union_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
+theoremₛ union_semantics (𝒩 a b) :
     (union_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element b ↔ ∃ member, Mem 𝒩 member a ∧ Mem 𝒩 element member := by
@@ -47,14 +47,14 @@ theorem union_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem subset_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
+theoremₛ subset_semantics (𝒩 a b) :
     (subset_condition (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element a → Mem 𝒩 element b := by
   simp only [subset_condition, Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem extensionality_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
+theoremₛ extensionality_semantics (𝒩 a b) :
     (extensionality_instance (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ((∀ element, Mem 𝒩 element a ↔ Mem 𝒩 element b) → a = b) := by
@@ -63,72 +63,72 @@ theorem extensionality_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carr
   rfl
 
 /-! 实际图与集合值的成员规格。 -/
-theorem empty_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ empty_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
     a = F hℳ .emptySet .nil ↔ ∀ element, ¬ membership ℳ element a :=
   ((PureCompletedStage.realizes hℳ).function .emptySet .nil a).symm.trans
     (PureFunctionDefinitions.empty_correct a)
 
-theorem pair_value (hℳ : Theory.Models ℳ theory) (a b c : Carrier ℳ) :
+theoremₛ pair_value (hℳ) (a b c : Carrier ℳ) :
     c = F hℳ .unorderedPair (.cons a (.cons b .nil)) ↔
       ∀ element, membership ℳ element c ↔ element = a ∨ element = b :=
   ((PureCompletedStage.realizes hℳ).function .unorderedPair (.cons a (.cons b .nil)) c).symm.trans
     (PureFunctionDefinitions.pair_correct c a b)
 
-theorem singleton_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ singleton_value (hℳ a) :
     ∀ element, membership ℳ element (F hℳ .singleton (.cons a .nil)) ↔ element = a :=
   (PureFunctionDefinitions.singleton_correct _ a).mp
     (((PureCompletedStage.realizes hℳ).function .singleton (.cons a .nil) _).mpr rfl)
 
-theorem union_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ union_value (hℳ a) :
     ∀ element, membership ℳ element (F hℳ .union (.cons a .nil)) ↔
       ∃ member, membership ℳ member a ∧ membership ℳ element member :=
   (PureFunctionDefinitions.union_correct _ a).mp
     (((PureCompletedStage.realizes hℳ).function .union (.cons a .nil) _).mpr rfl)
 
-theorem successor_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ successor_value (hℳ a) :
     ∀ element, membership ℳ element (F hℳ .successor (.cons a .nil)) ↔
       membership ℳ element a ∨ element = a :=
   (PureFunctionDefinitions.successor_correct _ a).mp
     (((PureCompletedStage.realizes hℳ).function .successor (.cons a .nil) _).mpr rfl)
 
-theorem binary_union_value (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+theoremₛ binary_union_value (hℳ a b) :
     ∀ element, membership ℳ element (F hℳ .binaryUnion (.cons a (.cons b .nil))) ↔
       membership ℳ element a ∨ membership ℳ element b :=
   (PureRelationSetOperations.binaryUnion_correct hℳ _ a b).mp
     (((PureCompletedStage.realizes hℳ).function .binaryUnion (.cons a (.cons b .nil)) _).mpr rfl)
 
-theorem subset_value (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+theoremₛ subset_value (hℳ a b) :
     (E hℳ).relation .subset (.cons a (.cons b .nil)) ↔
       ∀ element, membership ℳ element a → membership ℳ element b :=
   ((PureCompletedStage.realizes hℳ).relation .subset (.cons a (.cons b .nil))).symm.trans
     (PureRelationDefinitions.subset_correct a b)
 
 /-! 原基础闭句。 -/
-theorem extensionality_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ extensionality_axiom (hℳ) :
     Nonlogical.BasicSetTheory.extensionality_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
   exact (extensionality_semantics (E hℳ).model a b).mpr (PureModel.extensionality hℳ a b)
 
-theorem empty_set (hℳ : Theory.Models ℳ theory) :
+theoremₛ empty_set (hℳ) :
     empty_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := empty_set_definition_instance (.fvar .here : SetOpenTerm [SetSort.set]))
   intro a
   exact (empty_value hℳ a).trans (empty_semantics (E hℳ).model a).symm
 
-theorem pairing (hℳ : Theory.Models ℳ theory) :
+theoremₛ pairing (hℳ) :
     pair_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro c b a
   exact (pair_value hℳ a b c).trans (pair_semantics (E hℳ).model a b c).symm
 
-theorem subset (hℳ : Theory.Models ℳ theory) :
+theoremₛ subset (hℳ) :
     subset_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
   exact (subset_value hℳ a b).trans (subset_semantics (E hℳ).model a b).symm
 
-theorem singleton (hℳ : Theory.Models ℳ theory) :
+theoremₛ singleton (hℳ) :
     singleton_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
@@ -136,7 +136,7 @@ theorem singleton (hℳ : Theory.Models ℳ theory) :
   intro element
   exact (singleton_value hℳ a element).trans ⟨Or.inl, fun h => h.elim id id⟩
 
-theorem binary_union (hℳ : Theory.Models ℳ theory) :
+theoremₛ binary_union (hℳ) :
     binary_union_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
@@ -156,7 +156,7 @@ theorem binary_union (hℳ : Theory.Models ℳ theory) :
     · exact Or.inl hElement
     · exact Or.inr hElement
 
-theorem successor (hℳ : Theory.Models ℳ theory) :
+theoremₛ successor (hℳ) :
     successor_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
@@ -170,7 +170,7 @@ theorem successor (hℳ : Theory.Models ℳ theory) :
   exact or_congr Iff.rfl ⟨Or.inl, fun h => h.elim id id⟩
 
 
-theorem power_graph_correct (output input : Carrier ℳ) :
+theoremₛ power_graph_correct (output input : Carrier ℳ) :
     (PureFunctionDefinitions.graph .powerSet).satisfies
       (templateEnv (.cons output (.cons input .nil)) : Env ℳ [] [setSort,setSort]) ↔
       ∀ element, membership ℳ element output ↔
@@ -178,13 +178,13 @@ theorem power_graph_correct (output input : Carrier ℳ) :
   rw [PureFunctionDefinitions.graph, PureFunctionDefinitions.comprehension_correct]
   rfl
 
-theorem power_value (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ power_value (hℳ a) :
     ∀ element, membership ℳ element (F hℳ .powerSet (.cons a .nil)) ↔
       ∀ member, membership ℳ member element → membership ℳ member a :=
   (power_graph_correct _ a).mp
     (((PureCompletedStage.realizes hℳ).function .powerSet (.cons a .nil) _).mpr rfl)
 
-theorem pair_exists_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) :
+theoremₛ pair_exists_semantics (𝒩 a b) :
     (pair_exists (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons b (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔ element = a ∨ element = b := by
@@ -192,7 +192,7 @@ theorem pair_exists_semantics (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem union_exists_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ union_exists_semantics (𝒩 a) :
     (union_exists (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔ ∃ member, Mem 𝒩 member a ∧ Mem 𝒩 element member := by
@@ -200,7 +200,7 @@ theorem union_exists_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier 
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem union_definition_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ union_definition_semantics (𝒩 a) :
     (union_definition_instance (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, Mem 𝒩 element (𝒩.funcInterp .union (.cons a .nil)) ↔
@@ -209,7 +209,7 @@ theorem union_definition_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carr
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem power_exists_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ power_exists_semantics (𝒩 a) :
     (power_set_exists (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∃ output, ∀ element, Mem 𝒩 element output ↔
@@ -218,7 +218,7 @@ theorem power_exists_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier 
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem power_definition_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ power_definition_semantics (𝒩 a) :
     (power_set_definition_instance (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, Mem 𝒩 element (𝒩.funcInterp .powerSet (.cons a .nil)) ↔
@@ -227,25 +227,25 @@ theorem power_definition_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carr
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem pairing_exists (hℳ : Theory.Models ℳ theory) :
+theoremₛ pairing_exists (hℳ) :
     pairing_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
   balance [Iff.mpr, pair_exists_semantics, PureModel.pair]
 
-theorem union_exists_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ union_exists_axiom (hℳ) :
     union_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
   exact (union_exists_semantics (E hℳ).model a).mpr (PureModel.union hℳ a)
 
-theorem union_definition (hℳ : Theory.Models ℳ theory) :
+theoremₛ union_definition (hℳ) :
     union_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
   exact (union_definition_semantics (E hℳ).model a).mpr (union_value hℳ a)
 
-theorem power_exists_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ power_exists_axiom (hℳ) :
     power_set_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
@@ -253,14 +253,14 @@ theorem power_exists_axiom (hℳ : Theory.Models ℳ theory) :
   exact ⟨F hℳ .powerSet (.cons a .nil), fun element =>
     (power_value hℳ a element).trans (subset_value hℳ element a).symm⟩
 
-theorem power_definition (hℳ : Theory.Models ℳ theory) :
+theoremₛ power_definition (hℳ) :
     power_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
   exact (power_definition_semantics (E hℳ).model a).mpr (fun element =>
     (power_value hℳ a element).trans (subset_value hℳ element a).symm)
 
-theorem irreflexivity (hℳ : Theory.Models ℳ theory) :
+theoremₛ irreflexivity (hℳ) :
     membership_irreflexive_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a

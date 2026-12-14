@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
 import YesMetaZFC.SetTheory.Descriptive.Analytic.NumericWitness
 import YesMetaZFC.SetTheory.Descriptive.Analytic.FiniteQueries
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_NumericPacking
 /-! # 按共同传递参数副本打包及恢复全长数字表 -/
@@ -16,23 +16,18 @@ private set_predicate Nr_pack_pair_d / nr_pack_pair_m (ω E C k V p) in M :=
 
 /-- 利用实际参数回译图，把键上的数字列打包成一个实数。
     副本外的数字坐标取统一缺省值。 -/
-theorem nr_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ nr_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z E S A k C V P : M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
+    {ω z E S A k C V P} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (table : Fn0_d C ω V)
     (product : ∀ p, M.mem p P ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x) :
     ∃ f, Fn0_d ω ω f ∧ ∀ i c x, M.mem c C → Rd_entry_d i c k →
       (Rd_entry_d c x V ↔ Rd_entry_d i x f) := by
-  let ρ : Env M 5 := ⟨fun i => [ω,E,C,k,V].get i,fun _ => V⟩
-  let φ : Delta0UnarySchema 5 := {
-    code := closedₛ nr_pack_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
-  obtain_dep ⟨T,hT⟩ := sep φ ρ P
+  obtainₛ T, hT := ⟪p ∈ P |
+    ∃ i ∈ E, ∃ x ∈ ω, kpair0_sat_l(p, i, x) ∧
+      ∃ c ∈ C, rd_entry0_sat_l(i, c, k) ∧ rd_entry0_sat_l(c, x, V)⟫ via₀ sep
   have row p : M.mem p T ↔ Nr_pack_pair_d ω E C k V p := by
-    refine (hT p).trans ((and_congr_right fun _ =>
-      nr_pack_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest).trans ?_)
-    exact ⟨And.right,fun h => ⟨(product p).mpr
+    exact (hT p).trans ⟨And.right,fun h => ⟨(product p).mpr
       (h.elim fun i ⟨iE,x,xw,k,_⟩ => ⟨i,ew i iE,x,xw,k⟩),h⟩⟩
   obtain_dep ⟨f,fn,select⟩ := an_witness_l ext sep pair ord zw product (R := T)
   have value i c x (cC : M.mem c C) (ic : Rd_entry_d i c k) (ix : Rd_entry_d i x f) :
@@ -57,23 +52,16 @@ private set_predicate Nr_unpack_pair_d / nr_unpack_pair_m (ω E C k f p) in M :=
     rd_entry0_sat_l(i,c,k) ∧ rd_entry0_sat_l(i,x,f)⟫
 
 /-- 在另一侧用同一副本和旧矩形逐键回收实际函数图。 -/
-theorem nr_unpack_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω E S A k C f P : M.Domain} (ew : M.MemberSubset E ω)
-    (ref : Wc_iso_d E S A k) (sub : M.MemberSubset C A) (fn : Fn0_d ω ω f)
+theoremₛ nr_unpack_l (ext sep pair)
+    {ω E S A k C f P} (ew ref) (sub : M.MemberSubset C A) (fn : Fn0_d ω ω f)
     (product : ∀ p, M.mem p P ↔ ∃ c, M.mem c C ∧ ∃ x, M.mem x ω ∧ KPair_d M p c x) :
     ∃ V, Fn0_d C ω V ∧ ∀ i c x, M.mem c C → Rd_entry_d i c k →
       (Rd_entry_d c x V ↔ Rd_entry_d i x f) := by
-  let ρ : Env M 5 := ⟨fun i => [ω,E,C,k,f].get i,fun _ => f⟩
-  let φ : Delta0UnarySchema 5 := {
-    code := closedₛ nr_unpack_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
-  obtain_dep ⟨V,hV⟩ := sep φ ρ P
+  obtainₛ V, hV := ⟪p ∈ P |
+    ∃ c ∈ C, ∃ x ∈ ω, kpair0_sat_l(p, c, x) ∧
+      ∃ i ∈ E, rd_entry0_sat_l(i, c, k) ∧ rd_entry0_sat_l(i, x, f)⟫ via₀ sep
   have row p : M.mem p V ↔ Nr_unpack_pair_d ω E C k f p := by
-    refine (hV p).trans ((and_congr_right fun _ =>
-      nr_unpack_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest).trans ?_)
-    exact ⟨And.right,fun h => ⟨(product p).mpr
+    exact (hV p).trans ⟨And.right,fun h => ⟨(product p).mpr
       (h.elim fun c ⟨cC,x,xw,k,_⟩ => ⟨c,cC,x,xw,k⟩),h⟩⟩
   have value c x : Rd_entry_d c x V ↔
       M.mem c C ∧ ∃ i, M.mem i E ∧ Rd_entry_d i c k ∧ Rd_entry_d i x f := by
@@ -114,13 +102,13 @@ variable {M : Structure.{u}}
 set_predicate Nr_tag_coord_d / nr_tag_coord_m (A k t p i) in M :=
   ⟪∃ r ∈ A, kpair0_sat_l(r,t,p) ∧ rd_entry0_sat_l(i,r,k)⟫
 
-theorem nr_tag_coord_delta_l {d} (A k t p i : Term d) : (nr_tag_coord_m A k t p i).IsDelta0 :=
+theoremₛ nr_tag_coord_delta_l {d} (A k t p i : Term d) : (nr_tag_coord_m A k t p i).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
 noncomputable def Nr_tag_value_d (A k f t p v : M.Domain) : Prop :=
   ∃ i, Nr_tag_coord_d A k t p i ∧ Rd_entry_d i v f
 
-theorem nr_tag_value_unique_l (ext : Extensional M)
+theoremₛ nr_tag_value_unique_l (ext : Extensional M)
     {ω E S A k f t p v w : M.Domain} (ref : Wc_iso_d E S A k) (fn : Fn0_d ω ω f)
     (hv : Nr_tag_value_d A k f t p v) (hw : Nr_tag_value_d A k f t p w) : v = w := by
   obtain_dep ⟨i,⟨r,rA,c,ir⟩,iv⟩ := hv
@@ -132,8 +120,8 @@ theorem nr_tag_value_unique_l (ext : Extensional M)
   have iv' := fn.bound_l iv
   exact fn.2.2 i iv'.1 v iv'.2 w (fn.bound_l jw).2 iv jw
 
-theorem nr_tag_value_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω E S A k f t p : M.Domain} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (fn : Fn0_d ω ω f)
+theoremₛ nr_tag_value_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω E S A k f t p} (ew : M.MemberSubset E ω) (ref fn)
     (bound : ∀ r, KPair_d M r t p → M.mem r A) : ∃ v, Nr_tag_value_d A k f t p v := by
   obtain_dep ⟨r,c⟩ := pair t p
   have rA := bound r c
@@ -154,7 +142,7 @@ private set_predicate Nr_ex_bad_d / nr_ex_bad_m (ω A X Y k t w s one v:9) in M 
       (Formula.satisfies_extensionalEq_iff_eq(v[6],one) ∧ Formula.satisfies_extensionalEq_iff_eq(v[7],v[1]) ∧
         ¬ Formula.satisfies_extensionalEq_iff_eq(v[8],one)))⟫
 
-private theorem nr_ex_bad_delta_l {d} (ω A X Y k t w s one : Term d) (v : Fin 9 → Term d) :
+private theoremₛ nr_ex_bad_delta_l {d} (ω A X Y k t w s one : Term d) (v : Fin 9 → Term d) :
     (nr_ex_bad_m ω A X Y k t w s one v).IsDelta0 := by
   refine .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (kpair0_delta_l ..) ?_)))
   refine .conj (nr_tag_coord_delta_l ..) (.conj (nr_tag_coord_delta_l ..) (.conj (nr_tag_coord_delta_l ..) ?_))
@@ -174,13 +162,13 @@ noncomputable def nr_exists_rule_m (ω A X Y k t w s one : M.Domain) : Af_rule M
     bounded := nr_ex_bad_delta_l ..
     queries := [(3,6),(4,7),(5,8)] }
 
-theorem nr_exists_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k X Y t w s one f : M.Domain}
-    (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
+theoremₛ nr_exists_rule_l (ext pair)
+    {ω A E S k X Y t w s one f}
+    (ew ref)
     (ωA : M.MemberSubset ω A) (XA : M.MemberSubset X A) (YA : M.MemberSubset Y A)
     (key_t : ∀ p r, M.mem p X → KPair_d M r t p → M.mem r A)
     (key_w : ∀ p r, M.mem p X → KPair_d M r w p → M.mem r A)
-    (key_s : ∀ q r, M.mem q Y → KPair_d M r s q → M.mem r A) (fn : Fn0_d ω ω f) :
+    (key_s : ∀ q r, M.mem q Y → KPair_d M r s q → M.mem r A) (fn) :
     ¬ (nr_exists_rule_m ω A X Y k t w s one).reject_d f ↔ Nr_exists_pass_d ω A X Y k t w s one f := by
   let a : Fin 9 → M.Domain := fun i => [ω,A,X,Y,k,t,w,s,one].get i
   let b : Fin 9 → Term 18 := fun i => .bound (i.castAdd 9)
@@ -252,15 +240,11 @@ theorem nr_exists_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M
     · exact ne (nr_tag_value_unique_l ext ref fn sq (ok.2 (eq ▸ tp) (eq' ▸ wp)))
 
 /-- 在同一公共词空间上分离真实存在节点的禁止词。 -/
-theorem nr_exists_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k L X Y t w s one : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
+theoremₛ nr_exists_forbidden_l (ext) (sep : Sep0_schema_d M)
+    (pair)
+    {ω A E S k L X Y t w s one} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
-    (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
-    (ωA : M.MemberSubset ω A) (XA : M.MemberSubset X A) (YA : M.MemberSubset Y A)
-    (key_t : ∀ p r, M.mem p X → KPair_d M r t p → M.mem r A)
-    (key_w : ∀ p r, M.mem p X → KPair_d M r w p → M.mem r A)
-    (key_s : ∀ q r, M.mem q Y → KPair_d M r s q → M.mem r A) :
+    (ew ref ωA XA YA key_t key_w key_s) :
     ∃ B, M.MemberSubset B L ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ Nr_exists_pass_d ω A X Y k t w s one f) := by
   let r := nr_exists_rule_m ω A X Y k t w s one

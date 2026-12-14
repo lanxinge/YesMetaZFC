@@ -15,10 +15,10 @@ variable {M : Structure.{u}}
 set_predicate Ra_order_wit_d / ra_order_wit_m (A a p T) in M :=
   ⟪S1_binary.matrix_anchor_l[(rc_value_s ra_order_op_s)] (constₛ(1,A), a, p, T, A)⟫
 
-theorem ra_order_wit_delta_l {n} (A a p T : Term n) : (ra_order_wit_m A a p T).IsDelta0 :=
+theoremₛ ra_order_wit_delta_l {n} (A a p T : Term n) : (ra_order_wit_m A a p T).IsDelta0 :=
   (rc_value_s ra_order_op_s).matrix.delta0.bind_l _
 
-theorem ra_order_wit_read_l (ρ : Env M 1) (a p T : M.Domain) :
+theoremₛ ra_order_wit_read_l (ρ : Env M 1) (a p T : M.Domain) :
     Ra_order_wit_d (ρ.bound 0) a p T ↔
       (rc_value_s ra_order_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T := by
   exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s ra_order_op_s).matrix.code)
@@ -28,10 +28,10 @@ variable (k : M.Models KP) in
 private set_predicate Ra_order_seen_d / ra_order_seen_m (A B a p) in M using k, k.1 :=
   ⟪KP.ord0_sat_l(a) ∧ a ∈ B ∧ p ∈ B ∧ ∃ T ∈ B, Ra_order_wit_d(A, a, p, T)⟫
 
-private theorem ra_order_seen_delta_l {n} (A B a p : Term n) : (ra_order_seen_m A B a p).IsDelta0 :=
+private theoremₛ ra_order_seen_delta_l {n} (A B a p : Term n) : (ra_order_seen_m A B a p).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.mem ..) (.conj (.mem ..) (.existsMem _ (ra_order_wit_delta_l ..))))
 
-private theorem ra_order_seen_congr_l (k : M.Models KP) (ρ η : Env M 1) {B a p : M.Domain}
+private theoremₛ ra_order_seen_congr_l (k : M.Models KP) (ρ η : Env M 1) {B a p}
     (tb : M.TransitiveSet B) (same : ∀ x, M.mem x B → (M.mem x (ρ.bound 0) ↔ M.mem x (η.bound 0))) :
     Ra_order_seen_d (ρ.bound 0) B a p ↔ Ra_order_seen_d (η.bound 0) B a p := by
   unfold Ra_order_seen_d
@@ -40,22 +40,22 @@ private theorem ra_order_seen_congr_l (k : M.Models KP) (ρ η : Env M 1) {B a p
   exact (ra_order_wit_read_l ρ a p T).trans
     ((ra_order_history_trace_l k ρ η (fun x hx => same x (tb T hT x hx))).trans (ra_order_wit_read_l η a p T).symm)
 
-private theorem ra_order_seen_of_in_l (k : M.Models KP) (ρ : Env M 1) {B a p : M.Domain}
-    (tb : M.TransitiveSet B) (oa : M.IsOrdinal a) (h : Si_cert_d B (rc_value_s ra_order_op_s) ρ a p) :
+private theoremₛ ra_order_seen_of_in_l (k ρ) {B a p}
+    (tb) (oa : M.IsOrdinal a) (h : Si_cert_d B (rc_value_s ra_order_op_s) ρ a p) :
     Ra_order_seen_d (ρ.bound 0) B a p := by
   obtain_dep ⟨T, hT, tt, hpT, hm⟩ := h
   obtain_dep ⟨D, _, c, ha, _⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ a p T).mp hm
   exact ⟨oa, tb T hT a (tt D c.domain a ha), tb T hT p hpT, T, hT, (ra_order_wit_read_l ρ a p T).mpr hm⟩
 
-private theorem ra_order_seen_state_l (k : M.Models KP) (ρ : Env M 1) {B a p : M.Domain}
+private theoremₛ ra_order_seen_state_l (k ρ) {B a p}
     (h : Ra_order_seen_d (ρ.bound 0) B a p) : Ra_order_rec_d (ρ.bound 0) a p := by
   obtain_dep ⟨T, _, hm⟩ := h.2.2.2
   obtain_dep ⟨D, F, c, ha, hp⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ a p T).mp
     ((ra_order_wit_read_l ρ a p T).mp hm)
   exact (ra_order_rec_read_l k ρ a p).mp ⟨T, D, F, c, ha, hp⟩
 
-private theorem ra_order_seen_lt_l (K : M.Models KPi) (ρ : Env M 1) {a B R b p : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ra_order_value_d (ρ.bound 0) a B R)
+private theoremₛ ra_order_seen_lt_l (K : M.Models KPi) (ρ) {a B R b p}
+    (oa) (h : Ra_order_value_d (ρ.bound 0) a B R)
     (seen : Ra_order_seen_d (ρ.bound 0) B b p) : M.mem b a := by
   let k := (KPi.models_iff_l.mp K).1
   have state := ra_order_seen_state_l k ρ seen
@@ -80,7 +80,7 @@ private noncomputable def ra_order_rows_s : Delta0UnarySchema 2 where
       (ra_order_seen_m (.bound 4) (.bound 3) (.bound 1) .newest)))
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (ra_order_seen_delta_l ..)))
 
-theorem ra_order_limit_in_l (K : M.Models KPi) (ρ : Env M 1) {C a B R p : M.Domain}
+theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
     (cl : Ra_closed_d (ρ.bound 0) C) (tc : M.TransitiveSet C) (hB : M.mem B C)
     (oa : M.IsLimitOrdinal a) (hp : Ra_order_rec_d (ρ.bound 0) a p) (tag : KPair_d M p B R)
     (prev : ∀ b, M.mem b a → ∃ q, Si_cert_d B (rc_value_s ra_order_op_s) ρ b q) :
@@ -179,8 +179,8 @@ private set_predicate Ra_order_local_d / ra_order_local_m (A a) in M using k, k.
      ∃ T ∈ C, Formula.satisfies_isTransitive_iff(T) ∧ p ∈ T ∧ Ra_order_wit_d(A, a, p, T)⟫
 
 /-- 只要传递闭包含有该微层，规范良序连同完整递归历史都在闭包内。 -/
-theorem ra_order_history_in_l (K : M.Models KPi) {A C a U R p : M.Domain}
-    (cl : Ra_closed_d A C) (tc : M.TransitiveSet C) (hU : M.mem U C) (oa : M.IsOrdinal a)
+theoremₛ ra_order_history_in_l (K) {A C a U R p}
+    (cl : Ra_closed_d A C) (tc) (hU : M.mem U C) (oa : M.IsOrdinal a)
     (hp : Ra_order_rec_d A a p) (tag : KPair_d M p U R) :
     Si_cert_d C (rc_value_s ra_order_op_s) (ra_order_env_l A) a p := by
   let k := (KPi.models_iff_l.mp K).1

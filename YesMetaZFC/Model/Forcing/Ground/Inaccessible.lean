@@ -14,12 +14,12 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 任意扩张子集由检查名的直接子名和原条件组成的幂集库覆盖。
     检查名的递归支撑只用于取值。幂集库大小只计直接子名。 -/
-theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
-    {G : M.Domain → Prop} (g : Generic_d M B R z G) (gb : G b)
+theoremₛ small_check_power_l {B R z b β} (O : Cond_order_d M B R z)
+    {G} (g : Generic_d M B R z G) (gb : G b)
     (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
-    {Y : (extension_l M Z B R z G).Domain} (power : (extension_l M Z B R z G).IsPowerSetOf Y (e β)) :
+    {Y} (power : (extension_l M Z B R z G).IsPowerSetOf Y (e β)) :
     let E := extension_l M Z B R z G
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
     ∃ C T K, M.CardinalLessOrEqual I C β ∧ M.IsCartesianProduct I T C B ∧
@@ -30,19 +30,14 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
   let J := kp_pair_l (ZF.modelsKP ZE)
   have bp := (g.proper b gb).1
   obtain_dep ⟨t,ct,⟨S,ts,supp⟩,_⟩ := zf_check_l M Z bp β
-  let σ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := {code := closedₛ check_m (.bound 2) (.bound 1) .newest}
-  have sat x a : φ.denote σ x a ↔ Check_d M b x a := readₛ check_sat_l M Z.1 ..
-  have total x (_ : M.mem x β) : ∃ a, φ.denote σ x a := by
+  obtainₛ C, cs, f, fn, ff := ⟪x ∈ β ↦ a | Check_d(b, x, a)⟫ using I
+  case total =>
+    intro x _
     obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M Z bp x
-    exact ⟨a,(sat x a).mpr ca⟩
-  have uniq x (_ : M.mem x β) a c (ha : φ.denote σ x a) (hc : φ.denote σ x c) : a = c :=
-    check_unique_l M Z.1 (check_ind_l M Z) b x a c ((sat x a).mp ha) ((sat x c).mp hc)
-  obtain_dep ⟨C,cs⟩ := ZF.exists_functionalImageOn Z φ σ β total uniq
+    exact ⟨a,ca⟩
+  case unique => exact fun x _ a c ha hc => check_unique_l M Z.1 (check_ind_l M Z) b x a c ha hc
   have read a : M.mem a C ↔ ∃ x, M.mem x β ∧ Check_d M b x a :=
-    (cs a).trans (exists_congr fun x => and_congr_right fun _ => sat x a)
-  obtain_dep ⟨f,fn,ff⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ σ (source := β) (target := C)
-    total uniq (fun x a hx ha => (cs a).mpr ⟨x,hx,ha⟩)
+    cs a
   have size := ZFC.surjection_bound_l I zC fn
     (fun a ha => (cs a).mp ha |>.imp fun x hx => ⟨hx.1,(ff x a).mpr hx⟩)
   have child {a c} (at₀ : Entry_d M a c t) : M.mem a C := by
@@ -56,9 +51,9 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
     obtain_dep ⟨p,ap⟩ := (I).total a b
     have pt := (check_mem_l M Z.1 (check_ind_l M Z) ct p).mpr ⟨x,a,hx,ca,ap⟩
     exact (supp_entry_l M supp ts ⟨p,ap,pt⟩).1
-  obtain_dep ⟨T,prod⟩ := ZF.exists_cartesianProduct Z I C B
-  obtain_dep ⟨K,kp⟩ := ZF.exists_powerSet Z T
-  obtain_dep ⟨L,ls⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) K S
+  obtainₛ T, prod := ⟪C × B⟫ using I
+  obtainₛ K, kp := ⟪𝒫(T)⟫
+  obtainₛ L, ls := ⟪K ∪ S⟫
   have ll : Supp_d M B L := by
     intro a ha p hp
     rcases (ls a).mp ha with hk | hs
@@ -86,25 +81,25 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
       obtain_dep ⟨c,xct,_⟩ := sub x d ⟨p,code,hp⟩
       exact (prod p).mpr ⟨x,child xct,d,hd,code⟩)
     exact ⟨q,qK,qx⟩
-  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
-  let ν : Env E 1 := ⟨fun _ => F,fun _ => F⟩
-  have edge a x : ψ.denote ν a x ↔ Entry_d E a x F := readₛ rd_entry0_sat_l ZE.1 ..
   have reads {a : M.Domain} (ha : M.mem a K) {x : E.Domain} :
-      ψ.denote ν (e a) x ↔ Qval_d M B R z G a x := by
-    refine (edge _ _).trans ((values _ _).trans ⟨?_,fun h => ⟨a,inL a ha,rfl,h⟩⟩)
+      Entry_d E (e a) x F ↔ Qval_d M B R z G a x := by
+    refine ((values _ _).trans ⟨?_,fun h => ⟨a,inL a ha,rfl,h⟩⟩)
     rintro ⟨c,_,eq,cx⟩
     exact ei eq ▸ cx
-  obtain_dep ⟨f,fn,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J ψ ν (source := e K) (target := Y)
-    (fun a ha => by
-      obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-      obtain_dep ⟨x,qx⟩ := name_value_l (R := R) (z := z) (U := G) (byName q hq)
-      exact ⟨x,(reads hq).mpr qx⟩)
-    (fun a ha x y xv yv => by
-      obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-      balance [qval_unique_l, Iff.mp, reads])
-    (fun a x ha ax => by
-      obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-      balance [cover, Iff.mp, reads])
+  obtainₛ f, fn, law := ⟪a ∈ (e K) ↦ x ∈ Y | Entry_d(a, x, F)⟫ using J
+  case total =>
+    intro a ha
+    obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
+    obtain_dep ⟨x,qx⟩ := name_value_l (R := R) (z := z) (U := G) (byName q hq)
+    exact ⟨x,(reads hq).mpr qx⟩
+  case unique =>
+    intro a ha x y xv yv
+    obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
+    balance [qval_unique_l, Iff.mp, reads]
+  case bound =>
+    intro a x ha ax
+    obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
+    balance [cover, Iff.mp, reads]
   refine_pack ⟨C,T,K,size,prod,kp,ZFC.surjection_bound_l J CE fn ?_⟩
   intro x hx
   obtain_dep ⟨q,hq,qx⟩ := surj hx
@@ -112,13 +107,10 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
   exact ⟨e q,ha,(law _ _).mpr ⟨ha,(reads hq).mpr qx⟩⟩
 
 /-- 小偏序保持不可达性，大小界直接施加于偏序，无须指定顶元或移植到坍塌序。 -/
-theorem small_inaccessible_l {ω δ μ B R z b : M.Domain} (hw : M.IsOmega ω) (above : M.mem ω δ)
+theoremₛ small_inaccessible_l {ω δ μ B R z b} (hw : M.IsOmega ω) (above : M.mem ω δ)
     (small : M.CardinalLessOrEqual I B μ) (μδ : M.mem μ δ)
     (reg : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ)
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop} (g : Generic_d M B R z G) (gb : G b)
-    (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (extension_l M Z B R z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a)) :
+    (O) {G} (g gb e ei ef ec) :
     let E := extension_l M Z B R z G
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
     E.IsRegularCardinal J (e δ) ∧ E.IsStrongLimitCardinal J (e δ) := by
@@ -140,7 +132,7 @@ theorem small_inaccessible_l {ω δ μ B R z b : M.Domain} (hw : M.IsOmega ω) (
   obtain_dep ⟨t,ht⟩ := ys
   obtain_dep ⟨v,hv⟩ := ZF.exists_compositionInjection ZE J ht (image_injection_l e ei ef ki)
   have ξe := (image_member_l e ei ef).mpr ξδ
-  obtain_dep ⟨w,hw⟩ := ZF.exists_inclusionInjection ZE J (regE.isCardinal.1.transitive.memberSubset ξe)
+  obtainₛ w, hw := ⟪(e ξ) ↪ (e δ)⟫ using J via (regE.isCardinal.1.transitive.memberSubset ξe)
   refine ⟨ZF.exists_compositionInjection ZE J hv hw,fun eq => ?_⟩
   obtain_dep ⟨a,ha⟩ := eq.symm ZE J
   balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, ha.1, regE.isCardinal]

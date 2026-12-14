@@ -14,8 +14,8 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
-    {p : Formula 1 d} (hp : Pr_sigma1_d p) (cp : p.FreeClosed) {σ n F T q}
+private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
+    {p} (hp : Pr_sigma1_d p) (cp : p.FreeClosed) {σ n F T q}
     (v : Fin d → M.Domain) (hσ : M.mem σ ω) (hv : ∀ i, M.mem (v i) σ)
     (hF : Sfm_d I ω n F) (hT : Sb_roots_d I F n T) (hq : M.mem q T) (bd : Sbound_d I F σ) :
     ∃ m G r U V, Sbuild_d I ω n F m G r ∧ Ss1_roots_d I G m U V ∧ M.mem r V ∧
@@ -64,9 +64,9 @@ private theorem pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {
       exact ⟨x, g, hx, hg, (val hx hg).mpr ⟨hq, hp⟩⟩
 
 /-- 新公式用有限赋值列恢复集合参数。见证槽取共同界，原参数取默认值。 -/
-theorem pr_s1_finite_param_l (Z : M.Models ZF) {ω P b n s} (hw : M.IsOmega ω) (nw : M.mem n ω)
+theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
     (fn : M.IsSetFunctionFromTo I s n P) (onto : M.IsSetSurjectiveOnto I s n P) (sub : M.MemberSubset P b)
-    {φ : Formula 1 2} (hp : Pr_sigma1_d φ) (cp : φ.FreeClosed) :
+    {φ} (hp : Pr_sigma1_d φ) (cp : φ.FreeClosed) :
     ∃ a l H r, Ss1_formula_d I ω a l H r ∧
       ∀ {c C A R u} (hs : Spred_d I c C A R) (_tr : M.TransitiveSet C)
         (hu : M.mem u C) (hP : M.mem P C) (_hb : M.mem b C),
@@ -92,7 +92,7 @@ theorem pr_s1_finite_param_l (Z : M.Models ZF) {ω P b n s} (hw : M.IsOmega ω) 
   have fC := fn.mono_target_l I (tr P hP)
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fC hu (ω := ω)
   obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff nw hb
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω C
+  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z C R E H d.program.2.1.1
   obtain_dep ⟨o, ho, op⟩ := edge
   rw [ssk_wit_decode_l I Z.1 nw fC fill upd, satisfies_decode_l I Z.1 hs.1 form hE,
@@ -142,8 +142,8 @@ theorem pr_s1_finite_param_l (Z : M.Models ZF) {ω P b n s} (hw : M.IsOmega ω) 
     exact ⟨P, h, hP, upd', (val hP upd').mpr ⟨rfl, proof⟩⟩
 
 /-- 程序只依赖枚举长度。同一程序从任意该长度的实参列恢复参数集，并核验返回值。 -/
-theorem pr_s1_finite_value_l (Z : M.Models ZF) {ω n} (hw : M.IsOmega ω) (nw : M.mem n ω)
-    {φ : Formula 1 3} (hp : Pr_sigma1_d φ) (cp : φ.FreeClosed) :
+theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
+    {φ} (hp : Pr_sigma1_d φ) (cp : φ.FreeClosed) :
     ∃ a l H r i j, Ss1_formula_d I ω a l H r ∧ M.mem i ω ∧ M.mem j ω ∧ M.SuccessorOf j n ∧
       ∀ {P b s S c C A R u} (_fn : M.IsSetFunctionFromTo I s n P) (_onto : M.IsSetSurjectiveOnto I s n P)
         (_sub : M.MemberSubset P b) (_fs : M.IsSetFunctionFromTo I S j C)
@@ -178,7 +178,7 @@ theorem pr_s1_finite_value_l (Z : M.Models ZF) {ω n} (hw : M.IsOmega ω) (nw : 
   intro P b s S c C A R u fn onto sub fs app hs tr hu hP x
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fs hu (ω := ω)
   obtain_dep ⟨h, out, hh⟩ := senv_update_exists_l I Z ff tw x.property
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω C
+  obtainₛ E, hE := ⟪ω ⟶ C⟫ using I
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z C R E H g.program.2.1.1
   obtain_dep ⟨o, ho, op⟩ := edge
   rw [ssk_wit_decode_l I Z.1 jw fs fill out, satisfies_decode_l I Z.1 hs.1 form hE,

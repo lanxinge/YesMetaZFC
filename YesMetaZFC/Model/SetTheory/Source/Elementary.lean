@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 全内部初等性蕴含原生产公式的逐参数保持；两边使用同一组实际模型对象。 -/
-theorem selem_source_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
+theoremₛ selem_source_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
     (hS : Ssub_d I c d X R N S) (h : Selem_d I ω c d) {n}
     (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (ρ : Env (smdl_structure_l I (R := R) hS.source.2.1) n)
@@ -21,8 +21,8 @@ theorem selem_source_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
     (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
   obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF I ω N
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ D, hD := ⟪ω ⟶ N⟫ using I
   have hi : Function.Injective v := fun i j hij => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (hij.symm ▸ hv j))
   obtain_dep ⟨f, hf, hp⟩ := senv_params_l I hZF hD hS.target.2.1 v (fun i => (η.bound i).val)
@@ -37,11 +37,8 @@ theorem selem_source_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
     ((hC a).mpr ⟨l, F, k, ha⟩) hfN).trans hN)
 
 /-- 原存在公式的实际见证回到 N，同时保持其在大结构中的原公式真值。 -/
-theorem selem_witness_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
-    (hS : Ssub_d I c d X R N S) (h : Selem_d I ω c d) {n} (φ : UnarySchema n)
-    (ρ : Env (smdl_structure_l I (R := R) hS.source.2.1) n)
-    (η : Env (smdl_structure_l I (R := S) hS.target.2.1) n)
-    (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val)
+theoremₛ selem_witness_l (hZF) .. (hω hS h) (φ : UnarySchema n)
+    (ρ η hρη)
     (he : ∃ x, φ.denote ρ x) : ∃ x : {x // M.mem x N},
       φ.denote ρ ⟨x.val, hS.subset x.val x.property⟩ := by
   let p : Definitional.ClosedFormula coreSignature 1 n := .existsE φ.code
@@ -54,11 +51,8 @@ theorem selem_witness_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω
     (ρ.push y) (η.push x) (Fin.cases rfl hρη)).mpr ((UnarySchema.denote_iff φ η x).mp hx)
 
 /-- 两个存在见证依次回拉，保持其在大结构中的同一二元原公式。 -/
-theorem selem_binary_witness_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
-    (hS : Ssub_d I c d X R N S) (h : Selem_d I ω c d) {n} (φ : BinarySchema n)
-    (ρ : Env (smdl_structure_l I (R := R) hS.source.2.1) n)
-    (η : Env (smdl_structure_l I (R := S) hS.target.2.1) n)
-    (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val) (he : ∃ x y, φ.denote ρ x y) :
+theoremₛ selem_binary_witness_l (hZF) .. (hω hS h) (φ : BinarySchema n)
+    (ρ η hρη) (he : ∃ x y, φ.denote ρ x y) :
     ∃ x y : {x // M.mem x N}, φ.denote ρ ⟨x.val, hS.subset x.val x.property⟩ ⟨y.val, hS.subset y.val y.property⟩ := by
   let ψ : UnarySchema n := {
     code := .existsE φ.code }

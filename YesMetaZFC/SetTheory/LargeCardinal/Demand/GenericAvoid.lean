@@ -42,9 +42,9 @@ local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include he
 
 /-- 地表项与扩张中的同一控制历史直接组成 tracked 见证。 -/
-theorem Td_level_table_d.track_l
-    {p : Tg_params_d M.Domain} {X Z U₁ U₂ R n h v k a b α : M.Domain}
-    {H K enum Vc Rc i d t : N.Domain} (table : Td_level_table_d hM p X Z U₁ U₂ R)
+theoremₛ Td_level_table_d.track_l
+    {p} {X Z U₁ U₂ R n h v k a b α}
+    {H K enum Vc Rc i d t} (table : Td_level_table_d hM p X Z U₁ U₂ R)
     (hn : M.mem n p.ω) (nh : Rd_entry_d (e n) (e h) H)
     (ki : Rd_entry_d (e h) i K) (iv : Rd_entry_d i (e v) enum)
     (key : Td_level_key_d hM p X Z U₁ U₂ v k a b α)
@@ -58,9 +58,9 @@ theorem Td_level_table_d.track_l
     (image_entries_l e he table.1 (e q) (e α)).mpr ⟨q,α,entry,rfl,rfl⟩,add,ft,control,weave⟩
 
 /-- 仅地表项和辅助运行历史被回读；counter 历史 t 原样留在扩张中。 -/
-theorem Td_level_table_d.read_tracked_l
-    {p : Tg_params_d M.Domain} {X Z U₁ U₂ R F : M.Domain}
-    {H K enum Vc Rc α : N.Domain} (table : Td_level_table_d hM p X Z U₁ U₂ R)
+theoremₛ Td_level_table_d.read_tracked_l
+    .. {X Z U₁ U₂ R F}
+    {H K enum Vc Rc α} (table)
     (hf : Fn0_d (M := N) (e p.ω) (e F) H)
     (tracked : Td_tracked_d hN (e p.ω) H K enum (e R) Vc Rc α) :
     ∃ n h v k a b β, ∃ i d t : N.Domain,
@@ -82,7 +82,7 @@ theorem Td_level_table_d.read_tracked_l
 end Ground
 
 /-- 对真实 tracked 高度在模型内部取最小元，不构造或假设无限下降列。 -/
-theorem td_tracked_min_l {ω H K enum R Vc Rc α : M.Domain} (hα : M.IsOrdinal α)
+theoremₛ td_tracked_min_l {ω H K enum R Vc Rc α} (hα : M.IsOrdinal α)
     (initial : Td_tracked_d hM ω H K enum R Vc Rc α) :
     ∃ β, M.IsOrdinal β ∧ Td_tracked_d hM ω H K enum R Vc Rc β ∧
       ∀ γ, M.mem γ β → ¬ Td_tracked_d hM ω H K enum R Vc Rc γ := by
@@ -107,9 +107,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
-    {X ℓ a₀ ℓ₀ κ₀ u₀ b₀ j k d₀ q₀ l N τ B U D w η Y c R r norm ψ
-      a b pending β s a' b' p' χ Z : M.Domain}
+theoremₛ Td_setup_d.generic_continue_l {p}
+    {X ℓ a₀ ℓ₀ κ₀ u₀ b₀ j k d₀ q₀ l N τ B U D w η Y c R r norm ψ a b pending β s a' b' p' χ Z}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (hℓ : M.mem ℓ p.ω)
     (oldMove : Td_move_d a₀ ℓ₀ j κ₀ u₀) (oldAnswer : KPair_d M b₀ τ w)
     (hk : M.SuccessorOf k j) (hτ : M.IsLimitOrdinal τ) (hB : V_d I τ B)
@@ -216,9 +215,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_setup_d.generic_dense_l {p : Tg_params_d M.Domain}
-    {X ℓ a₀ ℓ₀ κ₀ u₀ b₀ j k d₀ q₀ l N τ B U D w η Y c R r norm ψ
-      a b pending β s a' b' p' F f E : M.Domain}
+theoremₛ Td_setup_d.generic_dense_l {p}
+    {X ℓ a₀ ℓ₀ κ₀ u₀ b₀ j k d₀ q₀ l N τ B U D w η Y c R r norm ψ a b pending β s a' b' p' F f E}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (hℓ : M.mem ℓ p.ω)
     (oldMove : Td_move_d a₀ ℓ₀ j κ₀ u₀) (oldAnswer : KPair_d M b₀ τ w)
     (hk : M.SuccessorOf k j) (hτ : M.IsLimitOrdinal τ) (hB : V_d I τ B)
@@ -261,7 +259,7 @@ theorem Td_setup_d.generic_dense_l {p : Tg_params_d M.Domain}
   have trans := v_transitive_l I setup.rank
   have heω := num_mem_l hZF.1 setup.omega (show Num_d 0 p.e from setup.empty)
   obtain_dep ⟨g,fill,fg⟩ := senv_fill_exists_l I hZF fn (trans p.ω hwX p.e heω)
-  obtain ⟨f₀,cut⟩ := ZF.exists_restriction hZF I g i
+  obtainₛ f₀, cut := ⟪g ↾ i⟫ using I
   have ff₀ := cut.isSetFunctionFromTo fg (setup.omega.transitive (ZF.modelsKP hZF) i hi)
   have kept x y (xy : Rd_entry_d x y f) : Rd_entry_d x y f₀ := by
     have hx := fn.input_mem_of_pairMember xy
@@ -309,7 +307,7 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem td_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
+theoremₛ td_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
     (ℓ s k N β a b v₀ w₀ E : M.Domain) :
     Defined_d M (Td_dense_hit_d hZF p ℓ s k N β a b v₀ w₀ E) := by
   let ρ : Env M 22 := ⟨fun i => [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,
@@ -330,9 +328,8 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_setup_d.generic_meet_l {p : Tg_params_d M.Domain}
-    {X ℓ a₀ ℓ₀ κ₀ u₀ b₀ j k d₀ q₀ l N τ B U D w η Y c R r norm ψ
-      a b pending β s a' b' p' F Q E : M.Domain} {G : M.Domain → Prop}
+theoremₛ Td_setup_d.generic_meet_l {p}
+    {X ℓ a₀ ℓ₀ κ₀ u₀ b₀ j k d₀ q₀ l N τ B U D w η Y c R r norm ψ a b pending β s a' b' p' F Q E} {G}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (hℓ : M.mem ℓ p.ω)
     (oldMove : Td_move_d a₀ ℓ₀ j κ₀ u₀) (oldAnswer : KPair_d M b₀ τ w)
     (hk : M.SuccessorOf k j) (hτ : M.IsLimitOrdinal τ) (hB : V_d I τ B)
@@ -375,7 +372,7 @@ universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem Td_move_d.domain_bound_l {a ℓ k τ u κ C : M.Domain}
+theoremₛ Td_move_d.domain_bound_l {a ℓ k τ u κ C}
     (data : Td_move_d a ℓ k τ u) (hC : V_d I κ C) (hτ : M.IsOrdinal τ) (ha : M.mem a C) : M.mem τ κ :=
   ZF.v_ordinal_height_l hM hC hτ ((show Rd_quad_d a ℓ k τ u from data).mem_l (v_transitive_l I hC) ha).2.2.1
 
@@ -384,9 +381,9 @@ variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Td_generic_target_d.capture_l {p : Tg_params_d M.Domain}
-    {X F L ℓ s k m β a b v₀ w₀ κ C v u q d i n z h r j v' ℓ' k' τ u' : M.Domain}
-    {f index prior : N.Domain}
+theoremₛ Td_generic_target_d.capture_l {p}
+    {X F L ℓ s k m β a b v₀ w₀ κ C v u q d i n z h r j v' ℓ' k' τ u'}
+    {f index prior}
     (target : Td_generic_target_d hM p ℓ s k m β a b v₀ w₀ κ C v u)
     (hw : M.IsOmega p.ω) (hw' : N.IsOmega (e p.ω)) (histories : Td_histories_d hM p X F L)
     (fq : Fn0_d d X q) (dw : M.mem d p.ω) (iv : Rd_entry_d i v q) (iw : M.mem i p.ω)
@@ -431,9 +428,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
+theoremₛ td_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
     ∃ D, M.IsSetRelation I D ∧ ∀ n h, Rd_entry_d n h D ↔ M.mem h R ∧ Td_ready_d hZF p X n h := by
-  obtain_dep ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p.ω R
+  obtainₛ C, union := ⟪p.ω ∪ R⟫
   let ρ : Env M 8 := ⟨fun i => [p.ω, p.e, p.c, p.b, p.δ, p.A, X, R].get i, fun _ => p.ω⟩
   let φ : BinarySchema 8 := {
     code := closedₛ .conj (.mem .newest (.bound 9))
@@ -444,10 +441,10 @@ theorem td_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
         .bound 3, .bound 3, .bound 3, .bound 3, .bound 3⟩ : Tg_params_d (Term 10)) (.bound 8) (.bound 1) .newest
     apply (BinarySchema.read_open _ _ ρ n h).trans
     exact (Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_mem_iff ..) ready)
-  obtain_dep ⟨D, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
+  obtainₛ D, rel, read := ⟪n, h ∈ C | sat(n, h)⟫ using I
   refine ⟨D, rel.1, fun n h => (read n h).trans ?_⟩
-  exact ⟨fun h => (sat n _).mp h.2.2, fun h =>
-    ⟨(union n).mpr (Or.inl h.2.1), (union _).mpr (Or.inr h.1), (sat n _).mpr h⟩⟩
+  exact ⟨fun h => h.2.2, fun h =>
+    ⟨(union n).mpr (Or.inl h.2.1), (union _).mpr (Or.inr h.1), h⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -468,13 +465,13 @@ local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
 omit hi in
-theorem Td_move_d.image_l {a ℓ k κ u : M.Domain} (data : Td_move_d a ℓ k κ u) :
+theoremₛ Td_move_d.image_l {a ℓ k κ u} (data : Td_move_d a ℓ k κ u) :
     Td_move_d (e a) (e ℓ) (e k) (e κ) (e u) := by
   obtain_dep ⟨v, pair₀, w, pair₁, pair₂⟩ := data
   exact ⟨e v, image_kpair_l e he pair₀, e w, image_kpair_l e he pair₁, image_kpair_l e he pair₂⟩
 
-theorem Td_ready_d.generic_step_l {p : Tg_params_d M.Domain} {X F L G O σ R n m h : M.Domain}
-    {g K D T x q t : N.Domain}
+theoremₛ Td_ready_d.generic_step_l {p} {X F L G O σ R n m h}
+    {g K D T x q t}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Td_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R)
@@ -560,8 +557,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Td_setup_d.generic_states_l {p : Tg_params_d M.Domain} {X F L G O σ R a : M.Domain}
-    {g K D T f H : N.Domain}
+theoremₛ Td_setup_d.generic_states_l {p} {X F L G O σ R a}
+    {g K D T f H}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Td_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -570,18 +567,11 @@ theorem Td_setup_d.generic_states_l {p : Tg_params_d M.Domain} {X F L G O σ R a
     (run : Gi_d hN false (e p.ω) (e F) T (e p.e) (e a) f H) :
     ∀ n h, Rd_entry_d n h H → ∃ n₀ h₀, e n₀ = n ∧ e h₀ = h ∧ M.mem h₀ R ∧ Td_ready_d hM p X n₀ h₀ := by
   obtain_dep ⟨B, rel, read⟩ := td_round_set_l hM p X R
-  let ρ : Env N 2 := ⟨fun i => [H, e B].get i, fun _ => H⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ h,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ, h, ⌜(.bound 1 : Term 3)⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ, h, ⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ h, Rd_entry_d n h H → Rd_entry_d n h (e B) := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hN.1, Definitional.Term.eval_weaken]; rfl
   have empty : ∀ x, ¬ N.mem x (e p.e) := fun x hx => (he p.e x).mp hx |>.elim fun y hy => setup.empty y hy.1
   have all : ∀ n, N.mem n (e p.ω) → ∀ h, Rd_entry_d n h H → Rd_entry_d n h (e B) := by
     apply hw.induction
-    · obtain_dep ⟨C, sep⟩ := ZF.separation_exists_d hN φ ρ (e p.ω)
-      exact ⟨C, fun n => (sep n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ C, sep := ⟪n ∈ (e p.ω) | ∀ h, rd_entry0_sat_l(n, h, H) → rd_entry0_sat_l(n, h, ⌜e B⌝ₛ)⟫
+      exact ⟨C, sep⟩
     · intro z hz h zh
       have eq := hN.1.eq_of_same_members z (e p.e) (fun x => iff_of_false (hz x) (empty x)); subst z
       have eq := (fn0_function_l (ZF.modelsKP hN) run.1).1.2 (e p.e) h (e p.e) zh (run.2.1 (e p.e) empty); subst h
@@ -604,14 +594,9 @@ theorem Td_setup_d.generic_states_l {p : Tg_params_d M.Domain} {X F L G O σ R a
   obtain_dep ⟨n₀, h₀, nh₀, en, eh⟩ := (image_entries_l e he rel n h).mp (all n (run.1.bound_l nh).1 h nh)
   exact ⟨n₀, h₀, en, eh, (read n₀ h₀).mp nh₀⟩
 
-theorem Td_setup_d.generic_round_l {p : Tg_params_d M.Domain} {X F L G O σ R a : M.Domain}
-    {g K D T f H n : N.Domain}
-    (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
-    (histories : Td_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
-    (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
-    (hw : N.IsOmega (e p.ω)) (c : Cg_scanner_d hN (e p.ω) (e p.A) (e X) (e F) (e L) (e O) (e σ) g K D T)
-    (surj : N.IsSetSurjectiveOnto J g (e p.ω) (e X)) (ff : Fn0_d (e p.ω) (e p.A) f)
-    (run : Gi_d hN false (e p.ω) (e F) T (e p.e) (e a) f H) (hn : N.mem n (e p.ω)) :
+theoremₛ Td_setup_d.generic_round_l .. {X F L G O σ R a}
+    {g K D T f H n}
+    (setup hd root histories owner control ha hw c surj ff run) (hn : N.mem n (e p.ω)) :
     ∃ n₀ m₀ h₀ t₀ a₀ i, e n₀ = n ∧ M.SuccessorOf m₀ n₀ ∧ M.mem n₀ p.ω ∧
       Rd_entry_d n (e h₀) H ∧ Rd_entry_d (e m₀) (e t₀) H ∧ M.IsSetFunction I h₀ ∧
       Td_aux_d hM p n₀ h₀ a₀ ∧ Tg_event_d I p.c n₀ p.e t₀ a₀ ∧
@@ -631,11 +616,11 @@ theorem Td_setup_d.generic_round_l {p : Tg_params_d M.Domain} {X F L G O σ R a 
   exact_pack ⟨n₀, m₀, h₀, t₀, a₀, i, rfl, succ, ready.1, nh, et.symm ▸ mt, fh.1, aux, event, ki, ga, scan, reply⟩
 
 /-- 从原 I 获胜策略与实际枚举直接构造原有限历史策略；全部输入递归都保持地状态。 -/
-theorem Td_game_d.generic_strategy_l {p : Tg_params_d M.Domain} {X F L G O B W C Z v σ a : M.Domain}
-    {g S : N.Domain} (game : Td_game_d hZFC p X F L G O B W C Z v)
-    (hd : Woodin_d I p.δ) (root : M.mem p.e p.S) (win : Cg_win_d I true p.ω X F O B W σ)
-    (ha : M.mem a p.A) (hw : N.IsOmega (e p.ω)) (fg : Fn0_d (e p.ω) (e X) g)
-    (surj : N.IsSetSurjectiveOnto J g (e p.ω) (e X)) (space : Fseq_space_d J (e p.ω) (e p.A) S) :
+theoremₛ Td_game_d.generic_strategy_l .. {X F L G O B W C Z v σ a}
+    {g S} (game : Td_game_d hZFC p X F L G O B W C Z v)
+    (hd root) (win : Cg_win_d I true p.ω X F O B W σ)
+    (ha hw) (fg : Fn0_d (e p.ω) (e X) g)
+    (surj) (space : Fseq_space_d J (e p.ω) (e p.A) S) :
     ∃ R K D T τ, Cg_control_d I true p.ω p.e X F L G O σ R ∧
       Cg_scanner_d hN (e p.ω) (e p.A) (e X) (e F) (e L) (e O) (e σ) g K D T ∧ Fn0_d S (e p.A) τ ∧
       (∀ s y, Rd_entry_d s y τ ↔ N.mem s S ∧ Cg_scan_answer_d hN (e p.ω) (e p.A) (e F) T (e p.e) (e a) s y) ∧
@@ -678,8 +663,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R a : M.Domain}
-    {g K D T f H : N.Domain}
+theoremₛ Td_setup_d.generic_indices_l {p} {X F L G O σ R a}
+    {g K D T f H}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Td_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -692,7 +677,7 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
         ∀ m w, N.mem m n → Rd_entry_d m w E → N.mem w i := by
   have hf := fn0_function_l (ZF.modelsKP hN) run.1
   have gf := fn0_function_l (ZF.modelsKP hN) c.enumeration
-  obtain_dep ⟨E, ef, er⟩ := ZF.exists_compositionFunction hN J hf (fn0_function_l (ZF.modelsKP hN) c.indices)
+  obtainₛ E, ef, er := ⟪K ∘ H⟫ via hf, (fn0_function_l (ZF.modelsKP hN) c.indices)
   have stage (n : N.Domain) (hn : N.mem n (e p.ω)) :
       ∃ n₀ m₀ h₀ t₀ a₀ i ℓ k κ u B, e n₀ = n ∧ M.SuccessorOf m₀ n₀ ∧ M.mem n₀ p.ω ∧
         Rd_entry_d n (e h₀) H ∧ Rd_entry_d (e m₀) (e t₀) H ∧ M.IsSetFunction I h₀ ∧
@@ -704,29 +689,26 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
       data, _, hκ, _, _, _, _, _, _, _, _, _, growth, _⟩ := aux
     exact_pack ⟨n₀, m₀, h₀, t₀, a₀, i, ℓ, k, κ, u, B, en, succ, hn₀, nh, mt, fh₀, data, hκ, growth,
       event, (er n i).mpr ⟨hn, e h₀, nh, ki⟩, ga⟩
-  let ρ : Env N 2 := ⟨fun i => [E, g].get i, fun _ => g⟩
-  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ i a ℓ k u,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ, i, ⌜(.bound 2 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(i, a, ⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜td_move_m⌝ₚ(a, ℓ, k, ⌜(.newest : Term 4)⌝ₛ, u)⟫ }
-  have sat n κ : φ.denote ρ n κ ↔ ∃ i a ℓ k u, Rd_entry_d n i E ∧ Rd_entry_d i a g ∧ Td_move_d a ℓ k κ u := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hN.1, td_move_sat_l hN.1, Definitional.Term.eval_weaken]; rfl
   have align {n κ κ' i b ℓ k u : N.Domain} (ni : Rd_entry_d n i E) (ib : Rd_entry_d i b g)
-      (data : Td_move_d b ℓ k κ' u) (value : φ.denote ρ n κ) : κ = κ' := by
-    obtain_dep ⟨j, b', ℓ', k', u', nj, jb, other⟩ := (sat n κ).mp value
+      (data : Td_move_d b ℓ k κ' u) (value : ∃ i a ℓ k u, Rd_entry_d n i E ∧ Rd_entry_d i a g ∧ Td_move_d a ℓ k κ u) : κ = κ' := by
+    obtain_dep ⟨j, b', ℓ', k', u', nj, jb, other⟩ := value
     have eq := ef.1.2 n j i nj ni; subst j
     have eq := gf.1.2 i b' b jb ib; subst b'
     exact (other.unique_l data).2.2.1
-  obtain_dep ⟨P, pf, pr⟩ := ZF.exists_setFunctionFromTo_of_denote hN J φ ρ (source := e p.ω) (target := e p.δ) (by
+  obtainₛ P, pf, pr := ⟪n ∈ (e p.ω) ↦ κ ∈ (e p.δ) |
+    ∃ i a ℓ k u, Rd_entry_d(n, i, E) ∧ Rd_entry_d(i, a, g) ∧ Td_move_d(a, ℓ, k, κ, u)⟫ using J
+  case total =>
     intro n hn
     obtain_dep ⟨_, _, _, _, b, i, ℓ, k, κ, u, _, _, _, _, _, _, _, data, _, _, _, ni, ib⟩ := stage n hn
-    exact ⟨e κ, (sat n (e κ)).mpr ⟨i, e b, e ℓ, e k, e u, ni, ib, data.image_l e he⟩⟩) (by
+    exact ⟨e κ, ⟨i, e b, e ℓ, e k, e u, ni, ib, data.image_l e he⟩⟩
+  case unique =>
     intro n _ κ ν hκ hν
-    obtain_dep ⟨i, b, ℓ, k, u, ni, ib, data⟩ := (sat n ν).mp hν
-    balance [align]) (by
+    obtain_dep ⟨i, b, ℓ, k, u, ni, ib, data⟩ := hν
+    balance [align]
+  case bound =>
     intro n κ hn val
     obtain_dep ⟨_, _, _, _, b, i, ℓ, k, κ₀, u, _, _, _, _, _, _, _, data, hκ₀, _, _, ni, ib⟩ := stage n hn
-    exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀)
+    exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀
   have next {n m κ ν : N.Domain} (succ : N.SuccessorOf m n) (nk : Rd_entry_d n κ P) (ml : Rd_entry_d m ν P) : N.mem κ ν := by
     obtain_dep ⟨n₀, m₀, h₀, t₀, b₀, i₀, ℓ₀, k₀, κ₀, u₀, B₀, en, sm, hn₀, nh, mt, _, data₀, _, _, ev₀, ni₀, ib₀⟩ :=
       stage n (pf.input_mem_of_pairMember nk)
@@ -754,7 +736,7 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
     refine ⟨ef, fun n m i ni mi => ?_⟩
     obtain_dep ⟨κ, _, nk⟩ := pf.2.2 n (ef.input_mem_of_pairMember ni)
     obtain_dep ⟨ν, _, ml⟩ := pf.2.2 m (ef.input_mem_of_pairMember mi)
-    obtain_dep ⟨j, b, ℓ, k, u, nj, jb, data⟩ := (sat n κ).mp ((pr n κ).mp nk).2
+    obtain_dep ⟨j, b, ℓ, k, u, nj, jb, data⟩ := ((pr n κ).mp nk).2
     have eq := ef.1.2 n j i nj ni; subst j
     have eq : ν = κ := align mi jb data ((pr m ν).mp ml).2; subst ν
     rcases (hw.isOrdinal (ZF.modelsKP hN)).wellOrder.linear.compare n (ef.input_mem_of_pairMember ni) m (ef.input_mem_of_pairMember mi) with eq | lt | gt
@@ -784,8 +766,8 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
-theorem Td_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a : M.Domain}
-    {g B D T f H τ : N.Domain}
+theoremₛ Td_setup_d.generic_play_l {p} {X F L G O σ R a}
+    {g B D T f H τ}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
     (histories : Td_histories_d hZ p X F L) (owner : Tg_owner_d hZ p.ω p.c p.a p.b O)
     (control : Cg_control_d K true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -800,20 +782,13 @@ theorem Td_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a :
   obtain_dep ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three heω
   have oc := (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hZ) (ZF.modelsKP hN)).mp
     (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
-  let ρ : Env N 5 := ⟨fun i => [e p.c, e p.b, e p.A, H, f].get i, fun _ => f⟩
-  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∀ h z,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ, h, ⌜(.bound 4 : Term 6)⌝ₛ) →
-    ⌜tg_digits_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 2 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, h, z) →
-    ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(z, ⌜(.bound 5 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ h z, Rd_entry_d n h H →
-      Tg_digits_d hN (e p.c) (e p.b) n (e p.A) h z → N.IsRestrictionOf J z f n := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hN.1, tg_digits_sat_l hN, Formula.satisfies_isRestriction_iff J, Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, N.mem n (e p.ω) → ∀ h z, Rd_entry_d n h H →
       Tg_digits_d hN (e p.c) (e p.b) n (e p.A) h z → N.IsRestrictionOf J z f n := by
     apply hw.induction
-    · obtain_dep ⟨C, sep⟩ := ZF.separation_exists_d hN φ ρ (e p.ω)
-      exact ⟨C, fun n => (sep n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ C, sep := ⟪n ∈ (e p.ω) |
+        ∀ h z, rd_entry0_sat_l(n, h, H) → Tg_digits_d(⌜e p.c⌝ₛ, ⌜e p.b⌝ₛ, n,
+          ⌜e p.A⌝ₛ, h, z) → Formula.satisfies_isRestriction_iff(z, f, n)⟫ using J
+      exact ⟨C, sep⟩
     · intro n hn h z _ digits
       exact ⟨(fn0_function_l (ZF.modelsKP hN) digits.1).1.1, fun i y =>
         ⟨fun iy => (hn i (digits.1.bound_l iy).1).elim, fun iy => (hn i iy.1).elim⟩⟩
@@ -869,8 +844,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Td_setup_d.capture_threshold_l {p : Tg_params_d M.Domain}
-    {X F L G O σ R a ℓ m h₀ a₀ b₀ s k r β left right : M.Domain} {g K D T f H τ : N.Domain}
+theoremₛ Td_setup_d.capture_threshold_l {p}
+    {X F L G O σ R a ℓ m h₀ a₀ b₀ s k r β left right} {g K D T f H τ}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Td_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -980,9 +955,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Td_setup_d.generic_no_counter_l {p : Tg_params_d M.Domain}
-    {X F L G O σ R a U₁ U₂ ζ Q : M.Domain} {filter : M.Domain → Prop}
-    {g K D T f H τ Vc Fc Lc Gc Jc Bc Wc Oc σc Rc : N.Domain}
+theoremₛ Td_setup_d.generic_no_counter_l {p}
+    {X F L G O σ R a U₁ U₂ ζ Q} {filter}
+    {g K D T f H τ Vc Fc Lc Gc Jc Bc Wc Oc σc Rc}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ)
     (histories : Td_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)

@@ -8,8 +8,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 /-- 沿标准根行下方的实际指令反编译。程序长度和变量编号均可非标准；
     存在量词只更新其指定的坐标。 -/
-theorem ssat_standard_l (z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I ω n F)
-    {k d : Nat} (hr : M.mem r n) (nr : Num_d k r) (v : M.Domain → Term d)
+theoremₛ ssat_standard_l (z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
+    {k d} (hr : M.mem r n) (nr : Num_d k r) (v : M.Domain → Term d)
     (closed : ∀ i, (v i).freeSupport = []) :
     ∃ φ : Formula 0 d, φ.FreeClosed ∧
       ∀ {c X R E H : M.Domain} (source : Smdl_d I c X R)

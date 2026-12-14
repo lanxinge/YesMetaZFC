@@ -18,7 +18,7 @@ private set_predicate Ra_hrow_d / ra_hrow_m (ω A C L T E f y) in M using k, k.1
   ⟪y ∈ T ∨ ∃ i ∈ ω, rd_entry0_sat_l(y,i,f) ∧ ∃ D ∈ C, D ⊆ E ∧
     (∀ z ∈ D, ∃ j ∈ i, rd_entry0_sat_l(z,j,f)) ∧ Ra_hquery_d(ω,A,C,L,D,y)⟫
 
-private theorem ra_hrow_delta_l {n} (ω A C L T E f y : Term n) : (ra_hrow_m ω A C L T E f y).IsDelta0 :=
+private theoremₛ ra_hrow_delta_l {n} (ω A C L T E f y : Term n) : (ra_hrow_m ω A C L T E f y).IsDelta0 :=
   .disj (.mem ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (.conj (.atom ..)
     (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) (ra_hquery_delta_l ..))))))
 
@@ -26,7 +26,7 @@ variable (k : M.Models KP) in
 set_predicate Ra_hproof_d / ra_hproof_m (ω A C L T x) in M using k, k.1 :=
   ⟪∃ E ∈ C, ∃ f ∈ C, E ⊆ C ∧ x ∈ E ∧ Fn0_d(E,ω,f) ∧ ∀ y ∈ E, Ra_hrow_d(ω,A,C,L,T,E,f,y)⟫
 
-theorem ra_hproof_delta_l {n} (ω A C L T x : Term n) : (ra_hproof_m ω A C L T x).IsDelta0 :=
+theoremₛ ra_hproof_delta_l {n} (ω A C L T x : Term n) : (ra_hproof_m ω A C L T x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (.atom ..) (.conj (.mem ..)
     (.conj (fn0_delta_l ..) (.forallMem _ (ra_hrow_delta_l ..))))))
 
@@ -36,15 +36,15 @@ local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
 include Z hw in
-theorem rd_finite_graph_l {W : M.Domain} (cl : Rd_closed_d C) (ne : ∃ i, M.mem i C)
+theoremₛ rd_finite_graph_l {W} (cl : Rd_closed_d C) (ne : ∃ i, M.mem i C)
     (ec : M.MemberSubset E C) (wc : M.MemberSubset W C) (fe : Finite_d I ω E)
     (fn : M.IsSetFunctionFromTo I f E W) : M.mem f C := by
-  obtain_dep ⟨R, ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ R, ran := ⟪ranₛ(f)⟫
   have fr : M.IsSetFunctionFromTo I f E R := ⟨fn.1, fn.2.1, fun a ha =>
     ((fn.2.1 a).mp ha).imp fun v h => ⟨(ran v).mpr ⟨a, h⟩, h⟩⟩
   have fin := ZF.finite_image_l I Z hw fe fr
     (fun v hv => ((ran v).mp hv).imp fun a av => ⟨fn.input_mem_of_pairMember av, av⟩)
-  obtain_dep ⟨P, prod⟩ := KP.kprod_exists_l k E R
+  obtainₛ P, prod := ⟪E ×ₖ R⟫
   have fp : M.MemberSubset f P := by
     intro p pf
     obtain_dep ⟨a, v, tag⟩ := fn.1.1 p pf
@@ -63,7 +63,7 @@ variable (tr : M.TransitiveSet C) (cl : Rd_closed_d C) (nt : M.MemberSubset ω C
 include Z hw tr cl nt
 
 include read in
-private theorem ra_hrows_l (ec : M.MemberSubset E C)
+private theoremₛ ra_hrows_l (ec)
     (rows : ∀ y, M.mem y E → Ra_hrow_d k ω A C L T E f y) :
     Fc_rows_d I ω ω G T E f := by
   intro y ye
@@ -76,7 +76,7 @@ private theorem ra_hrows_l (ec : M.MemberSubset E C)
     fun _ z iz => lo z (fs.output_mem_of_pairMember iz)⟩
 
 include read in
-private theorem ra_hproof_build_l (fe : Finite_d I ω E) (ec : M.MemberSubset E C) (xe : M.mem x E)
+private theoremₛ ra_hproof_build_l (fe ec) (xe : M.mem x E)
     (fn : M.IsSetFunctionFromTo I f E ω) (rows : Fc_rows_d I ω ω G T E f) :
     Ra_hproof_d k ω A C L T x := by
   have xc := ec x xe
@@ -85,7 +85,7 @@ private theorem ra_hproof_build_l (fe : Finite_d I ω E) (ec : M.MemberSubset E 
   intro y ye
   rcases rows y ye with yt | ⟨i, q, yi, n, s, t, nw, fs, tw, tag, qy, lo⟩
   · exact .inl yt
-  obtain_dep ⟨D, ran⟩ := ZF.exists_range_of_setFunction Z I fs.1 fs.2.1
+  obtainₛ D, ran := ⟪ranₛ(s)⟫
   have de : M.MemberSubset D E := fun z zd => ((ran z).mp zd).elim fun _ iz => fs.output_mem_of_pairMember iz
   have dc : M.MemberSubset D C := fun z zd => ec z (de z zd)
   have fd : M.IsSetFunctionFromTo I s n D := ⟨fs.1, fs.2.1, fun a ha =>
@@ -96,7 +96,7 @@ private theorem ra_hproof_build_l (fe : Finite_d I ω E) (ec : M.MemberSubset E 
     by balance [rd_finite_mem_l, ZF.finite_subset_l] , de,
     fun z zd => ((ran z).mp zd).elim fun j jz => lo j z jz, by balance [Iff.mpr, ra_hquery_l]⟩
 
-theorem Ra_sw_hull_d.proof_l {a : M.Domain} (oa : M.IsOrdinal a) (order : Ra_order_value_d A a C L)
+theoremₛ Ra_sw_hull_d.proof_l {a} (oa : M.IsOrdinal a) (order : Ra_order_value_d A a C L)
     (h : Ra_sw_hull_d k ω A C L T H) (x : M.Domain) :
     M.mem x H ↔ Ra_hproof_d k ω A C L T x := by
   obtain_dep ⟨D, G, _, _, _, table, _, fn, zero, step, un, hull⟩ := h.chain_l Z hw oa order
@@ -109,8 +109,8 @@ theorem Ra_sw_hull_d.proof_l {a : M.Domain} (oa : M.IsOrdinal a) (order : Ra_ord
       h.1 hull.2.2.1 x xe
 
 omit tr cl nt in
-theorem Ra_sw_hull_d.inside_l {a F b B : M.Domain}
-    (oa : M.IsOrdinal a) (order : Ra_order_value_d A a C L) (h : Ra_sw_hull_d k ω A C L T H)
+theoremₛ Ra_sw_hull_d.inside_l {a F b B}
+    (oa order h)
     (ob : M.IsOrdinal b) (lb : Ja_value_d F b B) (wb : M.mem ω B) (ab : M.mem A B)
     (cb : M.mem C B) (lb' : M.mem L B) (tb : M.mem T B)
     (tc : M.TransitiveSet C) (cc : Rd_closed_d C) (wc : M.MemberSubset ω C) : M.mem H B := by

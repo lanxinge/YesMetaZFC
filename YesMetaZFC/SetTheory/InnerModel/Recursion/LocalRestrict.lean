@@ -8,7 +8,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) {n} {φ : S1_binary n} {ρ : Env M n} (h : Rc_cert_d φ ρ A F T)
     (hTC : M.mem T C) (hd : M.TransitiveSet D) (hDA : M.MemberSubset D A)
     (hD : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem D B) :

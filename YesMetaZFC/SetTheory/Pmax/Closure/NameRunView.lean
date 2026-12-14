@@ -21,7 +21,7 @@ structure Cl_name_rows_d (ω Ω z D β C E : M.Domain) : Prop where
     ∀ b, (∃ n, M.mem n ω ∧ Rd_entry_d n b f) ↔ M.mem b P.D ∧ Id_pos_d P.k.val P.J.val b
 
 /-- 在任意两个有界指标之后都有旧条件，其高度也严格超过这两个指标。 -/
-theorem Cl_name_rows_d.later_l {ω Ω z D κ C E i x : M.Domain} (h : Cl_name_rows_d Z ω Ω z D κ C E)
+theoremₛ Cl_name_rows_d.later_l {ω Ω z D κ C E i x} (h : Cl_name_rows_d Z ω Ω z D κ C E)
     (lim : M.IsLimitOrdinal κ) (ik : M.mem i κ) (xk : M.mem x κ) :
     ∃ j q, M.mem i j ∧ M.mem x j ∧ Rd_entry_d j q C ∧
       ∃ R : Co_pmax_condition_d Z ω Ω z q, M.mem x R.k.val := by
@@ -46,8 +46,8 @@ local notation "I₀" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I₀ (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 旧条件有内部 HC 证书，故其实际高度严格低于准备行的 Hartogs 高度。 -/
-theorem Co_prepared_q_d.name_counted_height_l {ω Ω A z X p₀ u x p : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_counted_height_l {ω Ω A z X p₀ u x p}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (P : Co_pmax_condition_d Z₀ ω Ω z p) (ph : Kh_counted_in_d Q.D ω p) :
     M.mem P.k.val Q.k.val := by
   obtain_dep ⟨q,code⟩ := Q.code
@@ -58,8 +58,8 @@ theorem Co_prepared_q_d.name_counted_height_l {ω Ω A z X p₀ u x p : M.Domain
     ⟨T,tD,g,gD,cover.1,cover.1 P.D dT P.k.val P.k.property,cover.2.2⟩
 
 /-- 原运行记录的自环和有序边在原 L(ℝ) 偏序中解码，正集枚举的值域由实际条件确定。 -/
-theorem Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
+    {v₀ : Fin 29 → M.Domain} (Q)
     {ρ : Env W[Q.src,Q.R] 10} (ew : ρ.bound 0 = Q.w)
     {F β C E : W[Q.src,Q.R].Domain}
     (run : W[Q.src,Q.R].IsRecursiveSequence (kp_pair_l Q.kpD) (cl_name_run_schema_l.denote ρ) F β)

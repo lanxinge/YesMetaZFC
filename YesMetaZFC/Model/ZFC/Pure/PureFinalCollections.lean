@@ -18,12 +18,12 @@ noncomputable abbrev power (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
 noncomputable abbrev binUnion (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .binaryUnion (.cons a (.cons b .nil))
 noncomputable abbrev opair (𝒩 : Structure.{0,0,0,x} S) (a b : 𝒩.Carrier s) := 𝒩.funcInterp .orderedPair (.cons a (.cons b .nil))
 
-theorem cartesian_graph (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
+theoremₛ cartesian_graph (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
     (PureMappingDefinitions.graph .cartesianProduct).satisfies
       (templateEnv (.cons (prod (E hℳ).model a b) (.cons a (.cons b .nil))) : Env ℳ [] [setSort,setSort,setSort]) :=
   ((PureCompletedStage.realizes hℳ).function .cartesianProduct (.cons a (.cons b .nil)) _).mpr rfl
 
-theorem cartesian_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
+theoremₛ cartesian_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
     (cartesian_product_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (power 𝒩 (power 𝒩 (binUnion 𝒩 a b))) ∧
@@ -32,7 +32,7 @@ theorem cartesian_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Ca
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem mapping_collection_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
+theoremₛ mapping_collection_semantics (𝒩 a b output) :
     (mapping_collection_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (power 𝒩 (prod 𝒩 a b)) ∧
@@ -41,7 +41,7 @@ theorem mapping_collection_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output 
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem identity_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carrier s) :
+theoremₛ identity_semantics (𝒩 a output) :
     (identity_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element (prod 𝒩 a a) ∧
@@ -50,7 +50,7 @@ theorem identity_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carri
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem restriction_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
+theoremₛ restriction_semantics (𝒩 a b output) :
     (restriction_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔ Mem 𝒩 element a ∧
@@ -59,7 +59,7 @@ theorem restriction_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.
     Formula.satisfies_forallFreeTop, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem cartesian_product (hℳ : Theory.Models ℳ theory) :
+theoremₛ cartesian_product (hℳ) :
     cartesian_product_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output b a
@@ -78,7 +78,7 @@ theorem cartesian_product (hℳ : Theory.Models ℳ theory) :
   · rintro ⟨left, right, hLeft, hRight, hEqual⟩
     exact ⟨left, hLeft, right, hRight, by balance [Iff.mp, ordered_value]⟩
 
-theorem mapping_collection (hℳ : Theory.Models ℳ theory) :
+theoremₛ mapping_collection (hℳ) :
     mapping_collection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output b a
@@ -89,7 +89,7 @@ theorem mapping_collection (hℳ : Theory.Models ℳ theory) :
   exact forall_congr' (fun element => iff_congr Iff.rfl
     (and_congr Iff.rfl (mapping_predicate hℳ element a b).symm))
 
-theorem identity (hℳ : Theory.Models ℳ theory) :
+theoremₛ identity (hℳ) :
     identity_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output a
@@ -99,7 +99,7 @@ theorem identity (hℳ : Theory.Models ℳ theory) :
   exact forall_congr' (fun element => iff_congr Iff.rfl (and_congr Iff.rfl
     (exists_congr (fun input => and_congr Iff.rfl (ordered_value hℳ input input element).symm))))
 
-theorem restriction (hℳ : Theory.Models ℳ theory) :
+theoremₛ restriction (hℳ) :
     restriction_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output subset target source function

@@ -15,8 +15,8 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 任意原名称及任意起始条件都得到真实准备加强。
     同一个行内运行给出原条件列、正决定位集合，以及附全部末档案的真实严格下界。 -/
-theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
-    {w k z₀ B R τ : (N).Domain}
+theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
+    {w k z₀ B R τ}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -180,7 +180,7 @@ theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       subst s
       exact disjoint yes ((bits r α rh ah).2.1.mp no)
     · rintro ⟨aκ,an⟩
-      obtain ⟨β,sb⟩ := KP.exists_successor K α
+      obtainₛ β, sb := ⟪succₛ(α)⟫
       have limκ₀ := co_hartogs_omega_limit_l k₀ Q.omega Q.height
       have limκ : M.IsLimitOrdinal Q.k.val := (image_limit_kp_iff_l e ei full k₀ K).mp limκ₀
       obtain_dep ⟨γ,gκ,ag⟩ := limκ.2.2 α aκ

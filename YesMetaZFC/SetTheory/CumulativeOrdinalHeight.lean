@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem KP.v_ordinal_height_l {δ U κ : M.Domain}
+theoremₛ KP.v_ordinal_height_l {δ U κ}
     (rank : V_d I δ U) (ordinal : M.IsOrdinal κ) (member : M.mem κ U) : M.mem κ δ := by
   obtain_dep ⟨B,F,cert⟩ := vc_complete_l hKP rank
   have height := v_ordinal_l I rank

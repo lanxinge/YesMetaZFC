@@ -29,7 +29,7 @@ noncomputable def subsetValues : Formula S [] [s,s,s] :=
     (.fvar (.there (.there .here)))
 
 /-- 并集迭代的所有项都包含于任意给定的传递上界。 -/
-theorem iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source lower : Carrier ℳ}
+theoremₛ iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source lower}
     (hIteration : PureOmegaIteration.Iterates hℳ PureSetIterations.Union sequence source)
     (hSource : Subset source lower) (hLower : Transitive lower) :
     ∀ input, membership ℳ input (omega hℳ) → Subset (value hℳ sequence input) lower := by
@@ -42,7 +42,7 @@ theorem iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source lo
     exact hLower member (hPrevious member hMember) element hElementMember
 
 /-- 任意集合都存在包含它的最小传递集。 -/
-theorem exists_closure (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) : ∃ output, Closure source output := by
+theoremₛ exists_closure (hℳ) (source : Carrier ℳ) : ∃ output, Closure source output := by
   obtain_dep ⟨sequence,hSequence,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) source
   have hIteration := PureOmegaIteration.iterates_of_graph hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) hSequence
   obtain_dep ⟨range,hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range sequence
@@ -74,7 +74,7 @@ theorem exists_closure (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) 
     obtain_dep ⟨input,hInput,hElementValue⟩ := (hMember element).mp hElement
     balance [iterations_bounded, hLower.1, hLower.2]
 
-theorem unique (hℳ : Theory.Models ℳ theory) {source first second : Carrier ℳ}
+theoremₛ unique (hℳ) {source first second : Carrier ℳ}
     (hFirst : Closure source first) (hSecond : Closure source second) : first = second :=
   extensionality hℳ first second (fun element => ⟨hFirst.2 second hSecond.1 element,hSecond.2 first hFirst.1 element⟩)
 
@@ -82,7 +82,7 @@ noncomputable def specification : Formula S [] [s,s] :=
   Nonlogical.BasicSetTheory.transitive_closure_spec (.fvar (.there .here)) (.fvar .here)
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := openFormula PureArithmeticStage.interpretation specification
 
-theorem transitive_correct (hℳ : Theory.Models ℳ theory) (set : Carrier ℳ) :
+theoremₛ transitive_correct (hℳ) (set : Carrier ℳ) :
     (PureArithmeticStage.expansion hℳ).relation .isTransitiveSet (.cons set .nil) ↔ Transitive set := by
   have hDef := realizes_definition (PureArithmeticStage.expansion hℳ) (PureArithmeticStage.realizes hℳ)
     .isTransitiveSet (PureRoundOneRelations.condition .isTransitiveSet) rfl (.cons set .nil)
@@ -91,7 +91,7 @@ theorem transitive_correct (hℳ : Theory.Models ℳ theory) (set : Carrier ℳ)
     Formula.satisfies_forallFreeTop,Formula.satisfies]
   rfl
 
-theorem specification_correct (hℳ : Theory.Models ℳ theory) (source output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ) (source output : Carrier ℳ) :
     specification.satisfies (templateEnv (.cons output (.cons source .nil)) : Env (PureArithmeticStage.expansion hℳ).model [] [s,s]) ↔
       Closure source output := by
   simp only [specification,Nonlogical.BasicSetTheory.transitive_closure_spec,
@@ -101,19 +101,19 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) (source output :
   simp only [transitive_correct hℳ]
   rfl
 
-theorem graph_correct (hℳ : Theory.Models ℳ theory) (source output : Carrier ℳ) :
+theoremₛ graph_correct (hℳ source output) :
     graph.satisfies (templateEnv (.cons output (.cons source .nil))) ↔ Closure source output :=
   (openFormula_correct (PureArithmeticStage.expansion hℳ) (PureArithmeticStage.realizes hℳ)
     specification (.cons output (.cons source .nil))).trans (specification_correct hℳ source output)
 
-theorem functional (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
+theoremₛ functional (hℳ source) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
   obtain_dep ⟨output,hOutput⟩ := exists_closure hℳ source
   exact ⟨output,by balance [Iff.mpr, graph_correct] ,
     fun other hOther => unique hℳ ((graph_correct hℳ source other).mp hOther) hOutput⟩
 
-theorem dependencies_covered : formulaCovered PureArithmeticStage.functionCovered
+theoremₛ dependencies_covered : formulaCovered PureArithmeticStage.functionCovered
     PureNaturalRelations.relationCovered specification = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureTransitiveClosure

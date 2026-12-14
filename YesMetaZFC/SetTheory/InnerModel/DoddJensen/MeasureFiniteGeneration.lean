@@ -17,7 +17,7 @@ local_alias "I" => kp_pair_l k
 
 include Z in
 /-- 坍塌像的每个成员均可写成 j(g)(a)，其中 g 是源层中的实际代表函数。 -/
-theorem Dj_succ_d.seed_rep_l {a Y N b T W f y : M.Domain}
+theoremₛ Dj_succ_d.seed_rep_l {a Y N b T W f y}
     (next : Dj_succ_d a Y N b T W f) (st : Dj_stage_d a Y N) (yt : M.mem y T) :
     ∃ g g', M.mem g Y ∧ Fn0_d a Y g ∧ Rd_entry_d g g' f ∧ Rd_entry_d a y g' := by
   obtain_dep ⟨β, ob, lev⟩ := st.level
@@ -62,14 +62,14 @@ variable {ω κ X U α L Q G K V o c₀ R₀ i j a Y N c R b T W d S f p q : M.D
 include h
 
 include si sj fq in
-theorem trans_image_l {A B : M.Domain} (ab : Rd_entry_d A B f) (ta : M.TransitiveSet A) :
+theoremₛ trans_image_l {A B} (ab : Rd_entry_d A B f) (ta : M.TransitiveSet A) :
     M.TransitiveSet B := by
   let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   exact (h.delta_l Z fq si sj (Formula.isTransitive_delta0 (.newest : Term 1))
     (Formula.isTransitive_freeClosed _ rfl) (ρ A) (ρ B) (fun _ => ab)).mp ta
 
 include so sj oq in
-theorem app_image_l {n P D H F J P' D' H' F' J' : M.Domain}
+theoremₛ app_image_l {n P D H F J P' D' H' F' J'}
     (nk : M.mem n κ) (pp : Rd_entry_d P P' q) (dd : Rd_entry_d D D' q)
     (hh : Rd_entry_d H H' q) (ff : Rd_entry_d F F' q) (jj : Rd_entry_d J J' q)
     (tab : Ra_app_table_d κ n P D H F J) : Ra_app_table_d b n P' D' H' F' J' := by
@@ -86,7 +86,7 @@ theorem app_image_l {n P D H F J P' D' H' F' J' : M.Domain}
   balance [Iff.mp, read, (test.mp ((read κ P D H F J).mpr tab))]
 
 include hw so si sj op fq oq in
-theorem label_image_l {x y t : M.Domain} (rep : Dj_label_d Z ω κ X K i a p x t) (xy : Rd_entry_d x y f) :
+theoremₛ label_image_l {x y t} (rep : Dj_label_d Z ω κ X K i a p x t) (xy : Rd_entry_d x y f) :
     Dj_label_d Z ω κ X K j b q y t := by
   obtain_dep ⟨n, hn, P, px, F, fx, s, F', tag, space, ff, seeds, ff', sx⟩ := rep
   have ss := h.fixed_tuple_l Z fq si sj hw hn seeds.1
@@ -104,8 +104,8 @@ theorem label_image_l {x y t : M.Domain} (rep : Dj_label_d Z ω κ X K i a p x t
     h.diagram.comp o i j p f q op fq oq F F' F'' ff' ff'', (h.entry_image_l Z fq si sj ss xy ff'').mp sx⟩
 
 include hw so si sj op fq oq in
-private theorem support_succ_l {y : M.Domain} (ij : M.SuccessorOf j i)
-    (next : Dj_succ_d a Y N b T W f) (yt : M.mem y T)
+private theoremₛ support_succ_l .. (ij : M.SuccessorOf j i)
+    (next yt)
     (old : ∀ x, M.mem x Y → ∃ t, Dj_label_d Z ω κ X K i a p x t) :
     ∃ t, Dj_label_d Z ω κ X K j b q y t := by
   have st := (h.stages o κ X U c₀ R₀ so).1
@@ -155,8 +155,8 @@ private theorem support_succ_l {y : M.Domain} (ij : M.SuccessorOf j i)
 
 include hw in
 /-- 原层的实际有限元函数在递增临界点列上的值，穷尽任一规范阶段。 -/
-theorem supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W d S)
-    (oq : It_map_d G o j q) {y : M.Domain} (yt : M.mem y T) :
+theoremₛ supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W d S)
+    (oq : It_map_d G o j q) .. (yt) :
     ∃ t, Dj_label_d Z ω κ X K j b q y t := by
   have ord := h.diagram.order.ordinal
   have ho := (h.diagram.order.bound o j (h.diagram.map_bound_l oq)).1

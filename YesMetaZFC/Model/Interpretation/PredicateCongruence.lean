@@ -9,9 +9,9 @@ open Logic Logic.FirstOrder
 set_option autoImplicit false
 universe x
 variable {σ : Signature.{0,0,0}} {𝒩 : Structure.{0,0,0,x} σ}
-theorem evaluate_congr (first second : Relations 𝒩)
+theoremₛ evaluate_congr (first second : Relations 𝒩)
     (hSame : ∀ symbol args, first symbol args ↔ second symbol args)
-    {bound free : SortContext σ} (env : Env 𝒩 bound free) (body : Formula σ bound free) :
+    {bound free} (env : Env 𝒩 bound free) (body : Formula σ bound free) :
     evaluate first env body ↔ evaluate second env body := by
   induction body with
   | falsum => rfl

@@ -23,7 +23,7 @@ end
 
 /-- 同枝方块的两条复合腿在原树参数上相同。原极限树像的外部枝因此给出
     地面原树的同符号外部枝。这里允许实数及整条枝都不属于小极限。 -/
-theorem cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
+theoremₛ cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
     (hw : M.IsOmega ω) (src : Smem_d I d X E) (tx : M.TransitiveSet X) (cert : Zc_model_d I ω d X E)
     (dst : Smem_d I c W R) (rank : V_d I α W) (lim : M.IsLimitOrdinal α)
     (map : Smap_d I ω d c X W π) (limit : Ic_branch_limit_d Z ω U Q G H Q' G' o W π α b)
@@ -80,19 +80,18 @@ noncomputable def Cr_sync_thread_d (Z₀ : M.Models ZF) (ω o Y F D x A₀ F₀ 
     Td_sync_columns_d Z₀ ω μ.Y w x h k ∧ Td_thread_complete_d Z₀ ω o μ.Y A₀ F₀ h M₀ U₀
 
 /-- 直接由同步枝和同一测度池恢复背景良基复制，再读取原地面投影。 -/
-theorem cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν H₀ Y₀ F₀ D x A₀ F₁ M₀ U₀ : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
-    (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x o)
-    (src : Smem_d I d X E) (tr : M.TransitiveSet X) (cert : Zc_model_d I ω d X E)
-    (dst : Smem_d I c W R) (map : Smap_d I ω d c X W π) (rank : V_d I α W) (lim : M.IsLimitOrdinal α)
-    {w h y s t : (smdl_structure_l I (R := E) src.1.2.1).Domain}
-    (chart : Tp_chart_d (ZFC.models_zf_l (cert.native_l I Z hw)) w h y s t) (wval : w.val = ω)
-    {Y F U : M.Domain} (iy : Rd_entry_d y.val Y π) (is : Rd_entry_d s.val F π) (it : Rd_entry_d t.val U π)
+theoremₛ cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν H₀ Y₀ F₀ D x A₀ F₁ M₀ U₀}
+    {μ} {p}
+    (hw) (empty : ∀ x, ¬ M.mem x o)
+    (src) (tr : M.TransitiveSet X) (cert dst map rank lim)
+    {w h y s t}
+    (chart wval)
+    {Y F U} (iy is) (it : Rd_entry_d t.val U π)
     (pool : Td_mark_pool_d Z ω o d X C V μ) (objects : M.IsSetInjectionFromTo I ν V ω)
     (tables : Td_sync_tables_d Z ω o y.val t.val C ν p) (sync : Td_sync_tree_d Z ω μ p H₀ Y₀ F₀ D)
     (work : Td_work_pool_d Z μ o X W π z W' α q L') (bad : Td_bad_marks_d Z ω L' B₀ μ)
     (classify : ∀ h, Td_thread_complete_d Z ω o μ.Y A₀ F₁ h M₀ U₀ → ¬ M.mem h B₀)
-    (fx : Fn0_d ω ω x) (path : Cr_sync_thread_d Z ω o Y₀ F₀ D x A₀ F₁ M₀ U₀ μ) :
+    (fx) (path : Cr_sync_thread_d Z ω o Y₀ F₀ D x A₀ F₁ M₀ U₀ μ) :
     Tp_projection_d I ω ω Y F U x := by
   obtain_dep ⟨w₀,h₀,k,fw,path,cols,threads⟩ := path
   have mark := cols.mark_branch_l Z (pool.time ▸ pool.tree) hw ((sync.branch_iff_l Z hw fw).mp path)
@@ -123,7 +122,7 @@ theorem cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν H�
 
 /-- 用同一条吸收枝产生的实际坍缩商，读取被吸收实数的正或负投影。
     投影经传递呈示成为背景中的实际分支，沿用原根树和原迭代映射。 -/
-theorem ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω)
     (src : Smem_d I c X R) (cert : Zc_model_d I Ω c X R)
     {ω κ δ A J Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain}
     {p : Ag_forcing_d (ZFC.models_zf_l (cert.native_l I Z hw)) ω κ δ A}
@@ -189,7 +188,7 @@ theorem ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω
     have hs : Tp_projection_d (kp_pair_l (ZF.modelsKP ZE)) (k (r.w 0)) (k (r.w 0)) (k (j Y)) (k (j F)) (k (j S)) u := branch
     simpa only [w,same,r.omega,ux] using (Tp_projection_d.image_l ZE Z e ei ef pairE hs)
 
-private theorem cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U U' w Y F T S : N.Domain}
+private theoremₛ cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U U' w Y F T S : N.Domain}
     (h : ∀ p q, N.mem p B → N.mem q B → (Entry_d N p q U ↔ Entry_d N p q U'))
     (c : Cr_force_cover_d B U w Y F T S) : Cr_force_cover_d B U' w Y F T S := by
   intro b hb ne
@@ -263,8 +262,8 @@ structure Cr_absorb_measured_d (Ω Y F T S P τ χ κ H₂ Y₂ F₂ T₂ S₂ U
     查询同步树和下降纤维表在选取实数前同时固定，重括号后的两棵实际树
     在同一字母表上分别给出原正负投影，并共用实际可数标签测度池。
     背景良基枝上的正负投影分别与地面精确等价。对每个实数构造这样的实际共尾枝。 -/
-theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
-    (hw : M.IsOmega Ω) (ready : Cr_generic_source_d CM hw c W P U H Y F T S κ δ) :
+theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
+    (hw) (ready : Cr_generic_source_d CM hw c W P U H Y F T S κ δ) :
     ∃ P' τ χ H₂ Y₂ F₂ T₂ S₂ U_t,
       Cr_absorb_measured_d CM Ω Y F T S P' τ χ κ H₂ Y₂ F₂ T₂ S₂ U_t ∧
     ∃ α R, V_d I α W ∧ M.IsLimitOrdinal α ∧ Smem_d I c W R ∧
@@ -318,14 +317,14 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
   have subκ := strong.1.1.transitive.memberSubset κδ
   have inf : N.IsInfiniteCardinal J (a 0) (a 9) :=
     ⟨strong.1,ZF.exists_inclusionInjection native J (strong.1.1.transitive.memberSubset wδ)⟩
-  obtain ⟨P₀,power⟩ := ZF.exists_powerSet native (a 9)
+  obtainₛ P₀, power := ⟪𝒫(a 9)⟫
   have members x : M.mem x P₀.val ↔ M.mem x X ∧ Rd_entry_d x P₀.val E := by
     refine ⟨fun hx => ?_,fun hx => ((src.2 x P₀.val).mp hx.2).2.2⟩
     have h := tr P₀.val P₀.property x hx
     exact ⟨h,(src.2 x P₀.val).mpr ⟨h,P₀.property,hx⟩⟩
   have pc : Pc_count_d I Ω X E (a 9).val := by
     obtain_dep ⟨k,ki⟩ := count
-    obtain_dep ⟨l,li⟩ := ZF.exists_inclusionInjection Z I (tr P₀.val P₀.property)
+    obtainₛ l, li := ⟪P₀.val ↪ X⟫ using I via (tr P₀.val P₀.property)
     exact pc_count_l Z src.1.2.1 (a 9) P₀ power members (ZF.exists_compositionInjection Z I li ki)
   obtain_dep ⟨p,s,_,_,_,_,_,_,_,_,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,_,plays⟩ :=
     ag_strategy_l CM hw cert src tr hwN woodin rank letters ⟨o,ow⟩ κδ pc
@@ -376,19 +375,19 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
     balance [seeds.thread_complete_l Z CM, fh.1]
   have mark₀ : Td_mark_tree_d Z Ω μ.F μ.L μ.Y μ.B μ.T := pool.time ▸ pool.tree
   obtain_dep ⟨C_f,G_f,fiber⟩ := seeds.fiber_table_l Z letters mark₀ hw empty measures CM
-  obtain_dep ⟨P_f,pair_f⟩ := ZF.exists_cartesianProduct Z I Y₀ U₁
+  obtainₛ P_f, pair_f := ⟪Y₀ × U₁⟫ using I
   obtain_dep ⟨F_f,words_f⟩ := ZF.fseq_space_exists_l I Z hw P_f
   obtain ⟨T_f,product₀⟩ := sync₀.fiber_product_l Z fiber seeds letters mark₀ hw numberBad pair_f words_f classify
   obtain ⟨S_f,product₁⟩ := sync₁.fiber_product_l Z fiber seeds letters mark₀ hw numberBad pair_f words_f classify
-  obtain ⟨H₂,pH⟩ := ZF.exists_cartesianProduct Z I H₀ U₁
-  obtain ⟨iω,idω⟩ := ZF.exists_identityBijection Z I Ω
+  obtainₛ H₂, pH := ⟪H₀ × U₁⟫ using I
+  obtainₛ iω, idω := ⟪idₛ(Ω)⟫ using I
   have countH : M.CardinalLessOrEqual I H₀ Ω :=
     ZF.countable_product_l I Z hw ⟨ξ,marks⟩ ⟨iω,idω.1⟩ sync₀.aux
   obtain ⟨j₀,jf⟩ := ZF.countable_fseq_l I Z hw ⟨ξ,marks⟩ mark₀.words
-  obtain_dep ⟨e,ef⟩ := ZF.exists_inclusionInjection Z I mark₀.tree.1
+  obtainₛ e, ef := ⟪μ.T ↪ μ.B⟫ using I via mark₀.tree.1
   obtain_dep ⟨K_t,G_t,U_t,tags⟩ := td_tag_measure_pool_l Z CM hw
     (ZF.exists_compositionInjection Z I ef jf) countH pH fiber measures
-  obtain ⟨Y₂,pY⟩ := ZF.exists_cartesianProduct Z I Ω H₂
+  obtainₛ Y₂, pY := ⟪Ω × H₂⟫ using I
   obtain ⟨F₂,w₂⟩ := ZF.fseq_space_exists_l I Z hw Y₂
   obtain_dep ⟨j,bj,graph⟩ := ZF.exists_associatedCartesianProduct_l Z I sync₀.alphabet pair_f pH pY
   obtain_dep ⟨T₂,pt,pull₀⟩ := td_fiber_tree_image_l Z words_f w₂ product₀.tree bj

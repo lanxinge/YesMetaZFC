@@ -12,7 +12,7 @@ variable (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
 /-- 在保留旧图的新前段中，旧枚举项仍读取同一个阶段载体和原模型码。 -/
-theorem cl_tape_stage_native_l {ω Ω z E S F α T Q G H As L P i r s : M.Domain}
+theoremₛ cl_tape_stage_native_l {ω Ω z E S F α T Q G H As L P i r s : M.Domain}
     {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
     (h : Cl_stage_run_native_d K ω Ω z E α T Q G H As L P)
     (run : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α)
@@ -36,7 +36,7 @@ theorem cl_tape_stage_native_l {ω Ω z E S F α T Q G H As L P i r s : M.Domain
   exact_pack ⟨c,Y,R,lY,((pre.columns l q₀ g₀ q g lq₀ lg₀ lq lg).1 i c len.predecessor_mem).mpr ic,sm⟩
 
 /-- 比较后继的旧目标处，新增箭头不改变该处的任务集合。 -/
-theorem cl_tape_request_prefix_l {S F L L' k κ X J A : M.Domain}
+theoremₛ cl_tape_request_prefix_l {S F L L' k κ X J A : M.Domain}
     (arrows : ∀ i f, It_map_d L i k f ↔ It_map_d L' i k f) :
     Cl_tape_request_d S F L k κ X J A ↔ Cl_tape_request_d S F L' k κ X J A := by
   refine ⟨?_,?_⟩
@@ -46,9 +46,9 @@ theorem cl_tape_request_prefix_l {S F L L' k κ X J A : M.Domain}
     exact_pack ⟨ax,sub,pos,i,n,p,C,r,s,B,f,tag,ps,kc,ir,v,u,w,slots,nB,(arrows i f).mpr ik,bA⟩
 
 /-- 任务的唯一性来自原枚举和共同箭头的逐行限制。无到期正集时使用该行的整个临界点。 -/
-theorem cl_tape_seed_select_native_l {ω Ω z E S F α T Q G H As L P k κ a F₀ N J X : M.Domain}
-    (h : Cl_stage_run_native_d K ω Ω z E α T Q G H As L P) (hw : M.IsOmega ω)
-    (run : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α)
+theoremₛ cl_tape_seed_select_native_l {ω Ω z E S F α T Q G H As L P k κ a F₀ N J X}
+    (h) (hw : M.IsOmega ω)
+    (run)
     (pre : ∀ i r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain),
       Rd_entry_d i r F → Cl_tape_slots_d r s v u w →
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L)
@@ -114,11 +114,11 @@ theorem cl_tape_seed_select_native_l {ω Ω z E S F α T Q G H As L P k κ a F�
     exact_pack ⟨i,Y,U,κ,iy,iu,eqδ ▸ δ.property,⟨fun _ ht => ht,pos⟩,(fun B b => (req ⟨B,b⟩).elim),.inr ⟨rfl,req⟩⟩
 
 /-- 末值的限制证书给出整个前段的保留式，末坐标本身用实际列的函数性。 -/
-theorem cl_tape_prefix_last_l {ω Ω z E S F k r s : M.Domain}
-    {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
+theoremₛ cl_tape_prefix_last_l {ω Ω z E S F k r s}
+    {v} {u} {w}
     (len : M.SuccessorOf (v 0) k)
     (tape : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F (v 0))
-    (kr : Rd_entry_d k r F) (slots : Cl_tape_slots_d r s v u w) :
+    (kr : Rd_entry_d k r F) (slots) :
     ∀ i t p, Rd_entry_d i t F → ∀ (f : Fin 7 → M.Domain) (g : Fin 4 → M.Domain) (h : Fin 6 → M.Domain),
       Cl_tape_slots_d t p f g h → Cl_stage_prefix_native_d f v := by
   obtain_dep ⟨F₀,_,cut,v',u',w',slot',state,_,_,old⟩ := cl_tape_next_read_l K tape kr
@@ -143,13 +143,13 @@ theorem cl_tape_prefix_last_l {ω Ω z E S F k r s : M.Domain}
     exact ⟨fun _ _ _ => Iff.rfl,fun _ _ _ _ => Iff.rfl⟩
 
 /-- 后继时直接读取实际末值及其限制。得到一个共同正规超滤子，包含全部到期任务并避开所有行理想。 -/
-theorem cl_tape_last_seed_l (sep : Sep_schema_d M) {ω Ω z E S F α k r s : M.Domain}
-    {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
-    (hw : M.IsOmega ω) (len : M.SuccessorOf α k)
+theoremₛ cl_tape_last_seed_l (sep : Sep_schema_d M) {ω Ω z E S F α k r s}
+    {v} {u} {w}
+    (hw) (len : M.SuccessorOf α k)
     (tape : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α)
-    (kr : Rd_entry_d k r F) (slots : Cl_tape_slots_d r s v u w)
+    (kr slots)
     (theory : ∀ i Y U, Rd_entry_d i Y (w 3) → Rd_entry_d i U (w 4) → Cl_ideal_row_d K (w 0) Y U)
-    (disjoint : ∀ p q C D, Rd_entry_d p C S → Rd_entry_d q D S → p ≠ q → ∀ x, M.mem x C → ¬ M.mem x D) :
+    (disjoint) :
     ∃ A U, M.mem A U ∧ M.MemberSubset U (w 5) ∧ FilterZF.Sf_ultra_d (w 5) (w 0) U ∧
       Cl_normal_d (w 5) (w 0) U ∧
       (∀ i J B, Rd_entry_d i J (w 4) → M.mem B J → ¬ M.mem B U) ∧
@@ -169,10 +169,10 @@ theorem cl_tape_last_seed_l (sep : Sep_schema_d M) {ω Ω z E S F α k r s : M.D
   exact_pack ⟨A,U,au,sub,ultra,normal,avoid,fun B req => (unique B req).symm ▸ au,choice⟩
 
 /-- 把实际零值装入原递归图。其自身在零处的限制就是原空集。 -/
-theorem cl_tape_root_install_l {ω Ω z E S r s : M.Domain}
-    {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (next : Cl_tape_next_d K ω Ω z E S z r) (slots : Cl_tape_slots_d r s v u w) :
+theoremₛ cl_tape_root_install_l {ω Ω z E S r s}
+    {v} {u} {w}
+    (hw) (zero : ∀ x, ¬ M.mem x z)
+    (next : Cl_tape_next_d K ω Ω z E S z r) (slots) :
     ∃ G, M.SuccessorOf (v 0) z ∧ M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) G (v 0) ∧ Rd_entry_d z r G := by
   have original := next
   obtain_dep ⟨i,s',dom,v',u',w',slots',state,_,_,_⟩ := next
@@ -190,7 +190,7 @@ theorem cl_tape_root_install_l {ω Ω z E S r s : M.Domain}
   obtain_dep ⟨o,eo,ow⟩ := hw.1.1
   have oz : M.IsOrdinal z := K.1.eq_of_same_members o z (fun x => iff_of_false (eo x) (zero x)) ▸
     (hw.isOrdinal K).mem ow
-  obtain_dep ⟨B,b⟩ := KP.exists_singleton K r
+  obtainₛ B, b := ⟪{r}⟫
   obtain_dep ⟨G,fn,read⟩ := fn0_constant_l K (A := v 0) ((b r).mpr rfl)
   have gf := fn0_function_l K fn
   have cut : M.IsRestrictionOf I z G z := ⟨fun p pz => (zero p pz).elim,fun x y =>
@@ -209,7 +209,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-theorem Cl_stage_run_d.tape_stage_l {ω Ω z E S F α T Q G H As L i r s : M.Domain}
+theoremₛ Cl_stage_run_d.tape_stage_l {ω Ω z E S F α T Q G H As L i r s : M.Domain}
     {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
     (h : Cl_stage_run_d CM ω Ω z α T Q G H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
@@ -227,11 +227,8 @@ theorem Cl_stage_run_d.tape_stage_l {ω Ω z E S F α T Q G H As L i r s : M.Dom
     (fun x => ⟨fun hx => (onto x hx).imp fun _ hn => hn.2,fun ⟨_,entry⟩ => (en.bound_l entry).2⟩),charts⟩
 
 /-- 背景运行与传递条件使用同一个到期任务判据。 -/
-theorem Cl_stage_run_d.tape_seed_select_l {ω Ω z E S F α T Q G H As L k κ a F₀ N J X : M.Domain}
-    (h : Cl_stage_run_d CM ω Ω z α T Q G H As L E)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p))
-    (run : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F α)
+theoremₛ Cl_stage_run_d.tape_seed_select_l {ω Ω z E S F α T Q G H As L k κ a F₀ N J X}
+    (h wf hw roots run)
     (pre : ∀ i r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain),
       Rd_entry_d i r F → Cl_tape_slots_d r s v u w →
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L)

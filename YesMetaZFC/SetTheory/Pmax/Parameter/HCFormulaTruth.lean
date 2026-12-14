@@ -14,7 +14,7 @@ variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-theorem kc_valid_name_l {ω z A B f g b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+theoremₛ kc_valid_name_l {ω z A B f g b} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
     (index : Kc_index_d I ω f g) (bB : M.mem b B) (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ x, Kh_counted_d ω x ∧ Kh_name_d ω z f g b x := by
@@ -25,7 +25,7 @@ theorem kc_valid_name_l {ω z A B f g b : M.Domain} (hw : M.IsOmega ω) (dc : Dc
       fun i _ j _ v _ => bij.1.2 i j v,root,fun i _ j _ a _ c _ => edges i j a c⟩
   exact_pack ⟨x,⟨T,iso.cover_kp_l kp⟩,D,T,F,iso⟩
 
-theorem kc_guard_truth_l {m : Nat} {A B : M.Domain} (v : Fin m → M.Domain) (p q : Fin m) (b : M.Domain) :
+theoremₛ kc_guard_truth_l {m} {A B} (v : Fin m → M.Domain) (p q : Fin m) (b : M.Domain) :
     Rt_truth_d A B (kc_rt_rename_m kc_valid_t (fun k => [p.succ,q.succ,0].get k)) (Fin.cases b v) ↔
       Rt_truth_d A B kc_valid_t (fun i => [v p,v q,b].get i) := by
   refine (kc_rt_rename_truth_l kc_valid_t _ A B _).trans ?_
@@ -34,10 +34,9 @@ theorem kc_guard_truth_l {m : Nat} {A B : M.Domain} (v : Fin m → M.Domain) (p 
   exact Iff.of_eq (congrArg (Rt_truth_d A B kc_valid_t) eq)
 
 /-- 量词双向消费真实编码、真实坍塌和合法性守卫。 -/
-theorem kc_hc_compile_truth_l {ω z A B : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
-    (sub : M.MemberSubset A B) {n m : Nat} (φ : Kh_form_m n) (p q : Fin m) (t : Fin n → Fin m)
-    (v : Fin m → M.Domain) (w : Fin n → M.Domain) (index : Kc_index_d I ω (v p) (v q))
+theoremₛ kc_hc_compile_truth_l {ω z A B} (hw dc hz zw Breal)
+    (sub : M.MemberSubset A B) {n m} (φ : Kh_form_m n) (p q) (t : Fin n → Fin m)
+    (v) (w : Fin n → M.Domain) (index : Kc_index_d I ω (v p) (v q))
     (names : ∀ i, Kh_name_d ω z (v p) (v q) (v (t i)) (w i)) :
     Rt_truth_d A B (kc_hc_compile_m φ p q t) v ↔ Kh_truth_d A (Kh_counted_d ω) φ w := by
   induction φ generalizing m with

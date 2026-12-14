@@ -9,13 +9,13 @@ universe u v w
 variable {N : Structure.{u}} {M : Structure.{v}} {E : Structure.{w}}
 
 /-- 固定同一地参数的成员满映射，把完整函数图读取变为实际对象相等。 -/
-theorem Fn_read_d.image_eq_l (hM : M.Models KP) (hE : E.Models KP)
+theoremₛ Fn_read_d.image_eq_l (hM : M.Models KP) (hE : E.Models KP)
     (e : E.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, E.mem b a ∧ e b = y)
-    {k : N.Domain → M.Domain} {j : N.Domain → E.Domain}
+    {k} {j}
     (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
     (commute : ∀ a, e (j a) = k a)
-    {D A : N.Domain} {F : E.Domain} {x : M.Domain}
+    {D A} {F} {x}
     (f : Fn0_d (j D) (j A) F) (fx : M.IsSetRelation (kp_pair_l hM) x)
     (read : Fn_read_d k j F x) : e F = x := by
   have ff := fn0_function_l hE f
@@ -37,12 +37,12 @@ theorem Fn_read_d.image_eq_l (hM : M.Models KP) (hE : E.Models KP)
     obtain_dep ⟨c,d,rfl,rfl,cd⟩ := (read a b).mp edge
     exact (image_entries_l e ef ff.1.1 _ _).mpr ⟨j c,j d,cd,commute c,commute d⟩
 
-theorem function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : Extensional E)
+theoremₛ function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : Extensional E)
     (k : N.Domain → M.Domain) (ki : Function.Injective k)
-    (kf : ∀ a y, M.mem y (k a) ↔ ∃ b, N.mem b a ∧ k b = y)
+    (kf)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {f : N.Domain} (rel : N.IsSetRelation (SetTheory.InnerModel.kp_pair_l hN) f) : Fn_read_d k j (j f) (k f) := by
+    {f} (rel : N.IsSetRelation (SetTheory.InnerModel.kp_pair_l hN) f) : Fn_read_d k j (j f) (k f) := by
   have left := image_entry_iff_l k ki kf (KP.exists_pair hN) hM
   have right := image_entry_iff_l j ji jf (KP.exists_pair hN) hE
   intro a b
@@ -68,7 +68,7 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hM : Ext
   (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
 include hM trans native
 
-theorem fn_bg_ground_l (B T z D A f : (smdl_structure_l I (R := R) source.1.2.1).Domain) (H : M.Domain)
+theoremₛ fn_bg_ground_l (B T z D A f : (smdl_structure_l I (R := R) source.1.2.1).Domain) (H : M.Domain)
     (order : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) B T z)
     (generic : Generic_d (smdl_structure_l I (R := R) source.1.2.1) B T z (fun p => M.mem p.val H))
     (fn : Fn0_d D A f) : Fn_bg_d X B.val T.val z.val D.val A.val H f.val := by

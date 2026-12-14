@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (kp : M.Models KP)
 local_alias "I" => kp_pair_l kp
 
 /-- 对有实际传递同构的关系图，可直接在原编号上解释闭的 Δ₀ 公式。 -/
-theorem wc_delta_denote_l {D R B F : M.Domain} {n : Nat} (u : M.Domain)
+theoremₛ wc_delta_denote_l {D R B F} {n} (u : M.Domain)
     (ne : ∃ x, M.mem x D) (iso : Wc_iso_d D R B F)
     (v w : Fin n → M.Domain) (edge : ∀ i, Rd_entry_d (v i) (w i) F)
     (φ : Formula 1 n) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :

@@ -25,7 +25,7 @@ noncomputable def val_l (U : B → Prop) (G : BV_graph.{u, v} B) : SG_set.{u} :=
   SG_set.mk (val_graph_l U G)
 
 /-- 纸面递归式：τᴳ = {σᴳ | (σ,b) ∈ τ 且 b ∈ G}。 -/
-theorem val_mem_l (U : B → Prop) (G : BV_graph.{u, v} B) (x : SG_set.{u}) :
+theoremₛ val_mem_l (U : B → Prop) (G : BV_graph.{u, v} B) (x : SG_set.{u}) :
     x ∈ val_l U G ↔ ∃ a : G.Child G.root,
       U (G.val a G.root) ∧ x = val_l U (G.at_node a) := by
   rw [val_l, SG_set.mem_mk]
@@ -37,21 +37,20 @@ noncomputable def check_graph_l (𝔹 : BA_alg B) (G : WF_graph.{u}) : BV_graph.
   toWF_graph := G
   val _ _ := 𝔹.top
 
-theorem val_check_l (𝔹 : BA_alg B) (U : B → Prop) (h : U 𝔹.top)
+theoremₛ val_check_l (𝔹 : BA_alg B) (U) (h : U 𝔹.top)
     (G : WF_graph.{u}) : val_l U (check_graph_l 𝔹 G) = SG_set.mk G := by
   apply SG_set.mk_eq.mpr
   exact SG_graph.bs_of_map id rfl (fun _ _ k => k.1)
     (fun _ a k => ⟨a, ⟨k, h⟩, rfl⟩)
 
 /-- 商集合的规范名称存在；存在证明不向外导出代表元选择函数。 -/
-theorem check_exists_l (𝔹 : BA_alg B) (x : SG_set.{u}) :
+theoremₛ check_exists_l (𝔹 x) :
     ∃ G : BV_graph.{u, v} B, ∀ U, U 𝔹.top → val_l U G = x := by
   induction x using Quotient.inductionOn with
   | _ G => exact ⟨check_graph_l 𝔹 G, fun U h => val_check_l 𝔹 U h G⟩
 
 /-- 全宿主名称域的求值像就是全宿主集合域，不能据此声称得到了真扩张。 -/
-theorem val_surjective_l (𝔹 : BA_alg B) (U : B → Prop) (h : U 𝔹.top)
-    (x : SG_set.{u}) : ∃ G : BV_graph.{u, v} B, val_l U G = x := by
+theoremₛ val_surjective_l (𝔹 U h x) : ∃ G : BV_graph.{u, v} B, val_l U G = x := by
   obtain ⟨G, hG⟩ := check_exists_l 𝔹 x
   exact ⟨G, hG U h⟩
 

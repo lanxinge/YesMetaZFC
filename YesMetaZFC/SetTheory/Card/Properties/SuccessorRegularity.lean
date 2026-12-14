@@ -15,14 +15,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega ω)
+theoremₛ hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega ω)
     (hμ : M.IsInfiniteCardinal I ω μ) (hκ : M.IsHartogsNumber I κ μ) : M.IsRegularCardinal I κ := by
   have hZF := models_zf_l hZFC
   have hw := ZF.omega_cardinal_l I hZF hω
   have hk := hκ.isCardinal hZF I
-  obtain ⟨J, hJ⟩ := ZF.exists_identityBijection hZF I μ
+  obtainₛ J, hJ := ⟪idₛ(μ)⟫ using I
   have hμκ := (hκ.2 μ hμ.1.1).mpr ⟨J, hJ.1⟩
-  obtain ⟨K, hK⟩ := ZF.exists_inclusionInjection hZF I (hk.1.transitive.memberSubset hμκ)
+  obtainₛ K, hK := ⟪μ ↪ κ⟫ using I via (hk.1.transitive.memberSubset hμκ)
   obtain ⟨W, hW⟩ := hμ.2
   have hlim := ZF.infiniteCardinal_isLimitOrdinal hZF I hω hw
     ⟨hk, ZF.exists_compositionInjection hZF I hW hK⟩
@@ -40,7 +40,7 @@ theorem hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega ω)
       exact ⟨α, (hA α).mpr ⟨i, hiα⟩, hiα⟩⟩
     have hAμ := ZF.ordinal_image_bound_l I hZF hμ.1.1 ((hκ.2 δ hδ).mp hδκ) hfA
       (fun α hα => (hA α).mp hα |>.elim fun i hi => ⟨i, hf.input_mem_of_pairMember hi, hi⟩)
-    obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I μ μ
+    obtainₛ P, hP := ⟪μ × μ⟫ using I
     obtain ⟨G, hG⟩ := union_bound_l I hZFC hAμ hU (fun α hα => by
       obtain ⟨i, hi⟩ := (hA α).mp hα
       balance [Iff.mp, hκ.2, hk.1.mem, hf.output_mem_of_pairMember]) hP
@@ -49,7 +49,7 @@ theorem hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega ω)
     balance [ZF.exists_compositionInjection]
 
 /-- 无限基数的基数后继正则。 -/
-theorem cardinal_succ_regular_l (Z : M.Models ZFC) {ω μ κ} (hw : M.IsOmega ω)
+theoremₛ cardinal_succ_regular_l (Z : M.Models ZFC) {ω μ κ} (hw)
     (mi : M.IsInfiniteCardinal I ω μ) (sc : M.IsCardinalSuccessor I κ μ) : M.IsRegularCardinal I κ := by
   let h := ZFC.models_zf_l Z
   exact hartogs_regular_l I Z hw mi ⟨sc.1.1, fun a ao =>

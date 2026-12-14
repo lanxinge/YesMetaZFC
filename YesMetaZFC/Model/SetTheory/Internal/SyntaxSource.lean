@@ -16,7 +16,7 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hZ nz hE pair
 
-theorem rt_sop_l (k : Nat) (c i j : (N).Domain) :
+theoremₛ rt_sop_l (k : Nat) (c i j : (N).Domain) :
     Sop_d J k c i j ↔ Sop_d I k c.val i.val j.val := by
   have code := rt_kpair_l hE hP hZ nz pair
   constructor
@@ -26,7 +26,7 @@ theorem rt_sop_l (k : Nat) (c i j : (N).Domain) :
     have oa := hc.mem_l M hZ c.property
     exact ⟨⟨a, oa.2⟩, ⟨o, oa.1⟩, (rt_num_l hZ nz hE k _).mpr ho, (code ..).mpr ha, (code ..).mpr hc⟩
 
-theorem rt_sfm_node_l (ω r c : (N).Domain) :
+theoremₛ rt_sfm_node_l (ω r c : (N).Domain) :
     Sfm_node_d J ω r c ↔ Sfm_node_d I ω.val r.val c.val := by
   have step (k : Nat) (A B : (N).Domain) :
       (∃ i j, Sop_d J k c i j ∧ (N).mem i A ∧ (N).mem j B) ↔
@@ -46,7 +46,7 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kp_pair_l hKP
 local_alias "J" => rt_pair_l hZ nz (And.left hKP) pair
 
-theorem rt_sfm_l (ω n F : (N).Domain) : Sfm_d J ω n F ↔ Sfm_d I ω.val n.val F.val := by
+theoremₛ rt_sfm_l (ω n F : (N).Domain) : Sfm_d J ω n F ↔ Sfm_d I ω.val n.val F.val := by
   refine and_congr Iff.rfl (and_congr (rt_sequence_l hKP hZ nz pair F n) ?_)
   constructor
   · intro h r c hrc
@@ -55,7 +55,7 @@ theorem rt_sfm_l (ω n F : (N).Domain) : Sfm_d J ω n F ↔ Sfm_d I ω.val n.val
   · intro h r c hrc
     balance [Iff.mpr, rt_sfm_node_l, hKP.1, (h r.val c.val ((rt_entry_l hZ nz hKP.1 ..).mp hrc))]
 
-theorem rt_sformula_l (ω a n F k : (N).Domain) :
+theoremₛ rt_sformula_l (ω a n F k : (N).Domain) :
     Sformula_d J ω a n F k ↔ Sformula_d I ω.val a.val n.val F.val k.val :=
   and_congr (rt_kpair_l hKP.1 (KP.exists_pair hKP) hZ nz pair a F k)
     (and_congr (rt_sfm_l hKP hZ nz pair ω n F) Iff.rfl)

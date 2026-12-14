@@ -15,18 +15,18 @@ variable {M : Structure.{u}} {N : Structure.{v}}
 noncomputable def image_env_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) : Env N n :=
   ⟨fun i => e (ρ.bound i), fun i => e (ρ.free i)⟩
 
-theorem image_env_push_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) (x : M.Domain) :
+theoremₛ image_env_push_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) (x : M.Domain) :
     image_env_l e (ρ.push x) = (image_env_l e ρ).push (e x) := by
   rw [Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
 
-theorem eval_image_env_l (e : M.Domain → N.Domain) {n} (ρ : Env M n) (t : Term n) :
+theoremₛ eval_image_env_l (e) .. (ρ) (t : Term n) :
     t.eval (image_env_l e ρ) = e (t.eval ρ) := by cases t <;> rfl
 
 /-- 任意成员满单射保持并反射原 Δ₀ 公式，包含自由参数和非标准地模型。 -/
-theorem delta0_image_l (e : M.Domain → N.Domain) (hi : Function.Injective e)
+theoremₛ delta0_image_l (e) (hi : Function.Injective e)
     (he : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {n} {φ : Formula 1 n} (hφ : φ.IsDelta0) (ρ : Env M n) :
+    .. {φ} (hφ : φ.IsDelta0) (ρ) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ := by
   have mem x a : M.mem x a ↔ N.mem (e x) (e a) :=
     ⟨fun h => (he a (e x)).mpr ⟨x, h, rfl⟩, fun h =>
@@ -75,9 +75,9 @@ theorem delta0_image_l (e : M.Domain → N.Domain) (hi : Function.Injective e)
       exact ⟨x, hx, (ih (ρ.push x)).mpr (by simpa only [image_env_push_l] using h)⟩
 
 /-- 保持并反映成员关系的满射保持全部原公式；定义等同不要求代表元唯一。 -/
-theorem formula_image_l (e : M.Domain → N.Domain)
+theoremₛ formula_image_l (e)
     (onto : Function.Surjective e) (mem : ∀ x y, M.mem x y ↔ N.mem (e x) (e y))
-    {n} (φ : Formula 1 n) (ρ : Env M n) :
+    .. (φ : Formula 1 n) (ρ) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ := by
   have equal a b : (∀ x, M.mem x a ↔ M.mem x b) ↔
       ∀ y, N.mem y (e a) ↔ N.mem y (e b) := by

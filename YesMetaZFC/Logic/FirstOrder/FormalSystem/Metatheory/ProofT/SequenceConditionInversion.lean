@@ -39,7 +39,7 @@ structure NatSequenceConditionParts
       (.bvar .here)).existsE SetSort.set
 
 /-- 从内在自然数序列编码条件中直接抽取五个组成部分。 -/
-theorem nat_sequence_code_condition_parts
+theoremₛ nat_sequence_code_condition_parts
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -81,11 +81,11 @@ structure ProofSequenceConditionParts
     Γ ⊢ₘ[T] proof_sequence_code_trace_condition sequence code
 
 /-- 从内在证明序列编码条件中直接抽取四个组成部分。 -/
-theorem proof_sequence_code_condition_parts
+theoremₛ proof_sequence_code_condition_parts
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     (hCondition : Γ ⊢ₘ[T]
       proof_sequence_code_condition sequence code) :
     ProofSequenceConditionParts (T := T) Γ sequence code where
@@ -119,8 +119,8 @@ noncomputable def nat_sequence_trace_term
   FreshVariable.newest (σ := signature) (free := free) SetSort.set
 
 /-- 打开最外层 bound 后，旧开放项直接变为扩展 free 上下文中的项。 -/
-theorem term_weakenBound_substitute_newest
-    {free : SetContext}
+theoremₛ term_weakenBound_substitute_newest
+    {free}
     (term : SetOpenTerm free) :
     (term.weakenBound SetSort.set).substituteMapped
         (VariableSubstitution.instantiateTop
@@ -131,9 +131,9 @@ theorem term_weakenBound_substitute_newest
       term.weakenFree SetSort.set := by balance [Term.openBoundTop_weakenBound]
 
 /-- 有界量词体中的第二层 bound weakening 也可直接打开为 free weakening。 -/
-theorem term_two_weakenBound_substitute_newest
-    {free : SetContext}
-    (term : SetOpenTerm free) :
+theoremₛ term_two_weakenBound_substitute_newest
+    ..
+    (term) :
     ((term.weakenBound SetSort.set).weakenBound SetSort.set).substituteMapped
         (VariableSubstitution.liftBound SetSort.set
           (VariableSubstitution.instantiateTop
@@ -195,11 +195,11 @@ structure NatSequenceTraceParts
           domₘ(sequence.weakenFree SetSort.set))
 
 /-- 从自然数序列条件的存在轨迹中直接取出规范见证的分量。 -/
-theorem nat_sequence_code_trace_parts_of_assumption
+theoremₛ nat_sequence_code_trace_parts_of_assumption
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     (hBody : nat_sequence_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
         (nat_sequence_code_trace_condition
@@ -366,11 +366,11 @@ theorem nat_sequence_code_trace_parts_of_assumption
   }
 
 /-- 以存在消去把轨迹分量交给后续递归证明，不暴露对象层见证选择。 -/
-theorem nat_sequence_code_trace_elim
+theoremₛ nat_sequence_code_trace_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     (hTrace : Γ ⊢ₘ[T]
       (nat_sequence_code_trace_condition
         (sequence.weakenBound SetSort.set)
@@ -399,7 +399,7 @@ theorem nat_sequence_code_trace_elim
       sequence code hBody)
 
 /-- 自然数序列值界在任意定义域点的直接实例化。 -/
-theorem nat_sequence_value_code_bound_at
+theoremₛ nat_sequence_value_code_bound_at
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -417,7 +417,7 @@ theorem nat_sequence_value_code_bound_at
     Formula.LevyBound.boundedForall] using! hValue
 
 /-- 轨迹值界在任意轨迹定义域点的直接实例化。 -/
-theorem sequence_trace_code_bound_at
+theoremₛ sequence_trace_code_bound_at
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -435,11 +435,11 @@ theorem sequence_trace_code_bound_at
     Formula.LevyBound.boundedForall] using! hValue
 
 /-- 递推界在任意对象定义域点直接给出一步等式。 -/
-theorem nat_sequence_code_step_condition_at
+theoremₛ nat_sequence_code_step_condition_at
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence trace index : SetOpenTerm free)
+    (sequence trace index)
     (hStep : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall ProofT.set_levy_bound
         (domₘ(sequence))
@@ -459,11 +459,11 @@ theorem nat_sequence_code_step_condition_at
   simpa [nat_sequence_code_step_condition] using! hValue
 
 /-- 二维编码的逐行条件在任意定义域点直接给出行码存在式。 -/
-theorem proof_sequence_code_row_condition_at
+theoremₛ proof_sequence_code_row_condition_at
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence trace code index : SetOpenTerm free)
+    (sequence trace code index)
     (hPointwise : Γ ⊢ₘ[T]
       proof_sequence_code_pointwise_condition sequence trace code)
     (hIndex : Γ ⊢ₘ[T] index ∈ₘ domₘ(sequence)) :
@@ -517,11 +517,11 @@ structure ProofSequenceRowParts
         proof_sequence_row_code_term
 
 /-- 从逐行存在式的规范假设直接抽取成员 guard 与行条件。 -/
-theorem proof_sequence_code_row_parts_of_assumption
+theoremₛ proof_sequence_code_row_parts_of_assumption
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence trace code index : SetOpenTerm free)
+    (sequence trace code index)
     (hBody : proof_sequence_row_context Γ sequence trace code index ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body code
@@ -541,11 +541,11 @@ theorem proof_sequence_code_row_parts_of_assumption
   }
 
 /-- 打开逐行存在码见证，并只暴露规范化后的数学分量。 -/
-theorem proof_sequence_code_row_elim
+theoremₛ proof_sequence_code_row_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence trace code index : SetOpenTerm free)
+    (sequence trace code index)
     {conclusion : SetOpenFormula free}
     (hRow : Γ ⊢ₘ[T]
       proof_sequence_code_row_condition sequence trace code index)
@@ -622,11 +622,11 @@ structure ProofSequenceTraceParts
           domₘ(sequence.weakenFree SetSort.set))
 
 /-- 从二维轨迹的规范假设直接抽取全部数学分量。 -/
-theorem proof_sequence_code_trace_parts_of_assumption
+theoremₛ proof_sequence_code_trace_parts_of_assumption
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     (hOpened : proof_sequence_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body (seq_spaceₘ(ωₘ))
@@ -662,11 +662,11 @@ theorem proof_sequence_code_trace_parts_of_assumption
   }
 
 /-- 打开二维编码的轨迹见证，并只暴露规范化后的数学分量。 -/
-theorem proof_sequence_code_trace_elim
+theoremₛ proof_sequence_code_trace_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
+    (sequence code)
     {conclusion : SetOpenFormula free}
     (hTrace : Γ ⊢ₘ[T]
       proof_sequence_code_trace_condition sequence code)
@@ -690,10 +690,10 @@ theorem proof_sequence_code_trace_elim
       sequence code hOpened)
 
 /-- 统一运输递归轨迹的内部界与末值，不依赖具体行编码。 -/
-theorem sequence_trace_numeral_data
-    {T : SetTheory} (A : ArithmeticSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (sequence trace code : SetOpenTerm free) (length bound : Nat)
+theoremₛ sequence_trace_numeral_data
+    {T} (A : ArithmeticSupport T)
+    {free} {Γ}
+    (sequence trace code) (length bound : Nat)
     (hDomain : Γ ⊢ₘ[T] domₘ(sequence) ≐ₘ numₘ(length))
     (hCode : Γ ⊢ₘ[T] code ≐ₘ numₘ(bound))
     (hTraceDomain : Γ ⊢ₘ[T] domₘ(trace) ≐ₘ Sₘ(domₘ(sequence)))

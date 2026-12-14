@@ -47,17 +47,17 @@ noncomputable def graph_m (φ : Matrix_m Δ) : OpenFormula τ (N :: Δ) :=
   ex_lt_m (Z2.succ_m z) (ex_lt_m (Z2.succ_m (z.weakenBound N))
     (.conj (pair_m t y (.fvar .here)) (output_m φ (fun i => .there i) t y)))
 
-theorem first_bound_m {φ : Matrix_m Δ} (hp : Bounded_m φ) (r : VariableRenaming Δ Θ) (i x : Num) : Bounded_m (first_m φ r i x) :=
+theoremₛ first_bound_m {φ : Matrix_m Δ} (hp : Bounded_m φ) (r : VariableRenaming Δ Θ) (i x : Num) : Bounded_m (first_m φ r i x) :=
   .conj (hp.subst_m _ _) (.all _ (.neg (hp.subst_m _ _)))
 
-theorem hit_bound_m {φ : Matrix_m Δ} (hp : Bounded_m φ) (r : VariableRenaming Δ Θ) (t i : Num) : Bounded_m (hit_m φ r t i) :=
+theoremₛ hit_bound_m .. (hp r) (t i : Num) : Bounded_m (hit_m φ r t i) :=
   .ex _ (.conj (pair_bound_m _ _ _) (first_bound_m hp _ _ _))
 
-theorem output_bound_m {φ : Matrix_m Δ} (hp : Bounded_m φ) (r : VariableRenaming Δ Θ) (t y : Num) : Bounded_m (output_m φ r t y) :=
+theoremₛ output_bound_m .. (hp r) (t y : Num) : Bounded_m (output_m φ r t y) :=
   .disj (.ex _ (.conj (hit_bound_m hp _ _ _) (pair_bound_m _ _ _)))
     (.conj (.neg (.ex _ (hit_bound_m hp _ _ _))) (pair_bound_m _ _ _))
 
-theorem graph_bound_m {φ : Matrix_m Δ} (hp : Bounded_m φ) : Bounded_m (graph_m φ) :=
+theoremₛ graph_bound_m .. (hp) : Bounded_m (graph_m φ) :=
   .ex _ (.ex _ (.conj (pair_bound_m _ _ _) (output_bound_m hp _ _ _)))
 
 end YesMetaZFC.Logic.Arithmetic.ACA0.Range.Graph

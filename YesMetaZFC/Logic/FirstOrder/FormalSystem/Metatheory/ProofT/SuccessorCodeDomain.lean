@@ -29,13 +29,13 @@ set_option autoImplicit false
 
 /-! ## 有限 numeral 的后继步 -/
 
-theorem numeral_successor_step
-    {T : SetTheory}
+theoremₛ numeral_successor_step
+    {T}
     (C : FiniteCore T)
     (hSuccessor :
       ∀ {formula},
         successor_operator_theory formula → T formula)
-    {free : SetContext}
+    {free}
     (n : Nat)
     (point : SetOpenTerm free) :
     Derives T ([] : Context signature free) (
@@ -94,13 +94,9 @@ theorem numeral_successor_step
 
 /-! ## 标准 numeral 的码域实例 -/
 
-theorem successor_code_domain_numeral
-    {T : SetTheory}
-    (C : FiniteCore T)
-    (hSuccessor :
-      ∀ {formula},
-        successor_operator_theory formula → T formula)
-    (n : Nat) :
+theoremₛ successor_code_domain_numeral
+    ..
+    (C hSuccessor n) :
     Derives T ([] : Context signature []) (
       successor_code_domain (numₘ(n))) := by
   have hBase :
@@ -160,14 +156,12 @@ theorem successor_code_domain_numeral
 
 /-! ## 任意有限边界的码域切分 -/
 
-theorem successor_code_cut
-    {T : SetTheory}
-    (hSuccessor :
-      ∀ {formula},
-        successor_operator_theory formula → T formula)
+theoremₛ successor_code_cut
+    ..
+    (hSuccessor)
     (q : Nat)
-    {free : SetContext}
-    (point : SetOpenTerm free) :
+    {free}
+    (point) :
     Derives T ([] : Context signature free) (
       successor_code_domain point ⟶ₘ
         ((point ∈ₘ Sₘ(numₘ(q))) ∨ₘ

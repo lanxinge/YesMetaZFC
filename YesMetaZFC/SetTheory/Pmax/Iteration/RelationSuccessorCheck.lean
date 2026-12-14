@@ -20,7 +20,7 @@ set_predicate Il_rel_data0_d / il_rel_data0_m (X R κ H E t A U a F p B T j) in 
     ∀ x ∈ X, ∀ y ∈ B, rd_entry0_sat_l(x,y,j) ↔
       ∃ f ∈ F, Rs_const_d(E,x,f) ∧ rd_entry0_sat_l(f,y,p)⟫
 
-theorem il_rel_data0_delta_l {n} (X R κ H E t A U a F p B T j : Term n) :
+theoremₛ il_rel_data0_delta_l {n} (X R κ H E t A U a F p B T j : Term n) :
     (il_rel_data0_m X R κ H E t A U a F p B T j).IsDelta0 := by
   refine .conj (fn0_delta_l ..) (.conj (.forallMem _ (.forallMem _
     (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))) ?_)
@@ -35,7 +35,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 有界商数据与原初等箭头一起精确恢复原档案。 -/
-theorem il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j : M.Domain}
+theoremₛ il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j}
     (src : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) src.2.1)) :
     Il_rel_data0_d kp X R κ H E t A U a F p B T j ∧ Smap_d I ω c a X B j ↔
       Il_rel_ultra_d I ω c X R κ H E t A U a F p B T j := by
@@ -58,7 +58,7 @@ theorem il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j : M.Domain}
       fn0_of_function_l kp elem.1.1,fun x hx y _ => (rows x y).trans (and_iff_right hx)⟩,elem⟩
 
 /-- 原后继的商载体是可数代表族的实际满射像。 -/
-theorem Il_rel_data0_d.countable_l {ω X R κ H E t A U a F p B T j : M.Domain}
+theoremₛ Il_rel_data0_d.countable_l {ω X R κ H E t A U a F p B T j}
     (hw : M.IsOmega ω) (sizeX : M.CardinalLessOrEqual I X ω)
     (data : Il_rel_data0_d kp X R κ H E t A U a F p B T j) : M.CardinalLessOrEqual I B ω := by
   obtain_dep ⟨ft,_,_,_,_,_,family,model,_,_⟩ := data
@@ -80,14 +80,14 @@ set_predicate Il_succ0_d / il_succ0_m (ω L C X R κ J H a₀ B₀ T₀ j₀ u:1
     (∀ y ∈ B₀, ∃ x ∈ u[8] , rd_entry0_sat_l(x,y,u[11])) ∧
     Cp0_d(X,u[8] ,B₀,u[10] ,u[11] ,j₀)⟫
 
-theorem il_succ0_delta_l {n} (ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n)
+theoremₛ il_succ0_delta_l {n} (ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n)
     (u : Fin 12 → Term n) (v : Fin 8 → Term n) :
     (il_succ0_m ω L C X R κ J H a₀ B₀ T₀ j₀ u v).IsDelta0 :=
   .conj (il_pos_generic_delta_l ..) (.conj (il_rel_data0_delta_l ..)
     (.conj (smdl0_delta_l ..) (.conj (sft_arrow_delta_l ..) (.conj (sft_arrow_delta_l ..)
       (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) (cp0_delta_l ..))))))
 
-private theorem il_comp0_read_l {X B Y j i k : M.Domain} (j₀ : Fn0_d X B j) (i₀ : Fn0_d B Y i)
+private theoremₛ il_comp0_read_l {X B Y j i k : M.Domain} (j₀ : Fn0_d X B j) (i₀ : Fn0_d B Y i)
     (h : Cp0_d X B Y j i k) : It_comp_d j i k := by
   refine ⟨fun p hp => ?_,fun x z => ⟨?_,?_⟩⟩
   · obtain_dep ⟨a,_,b,_,pair⟩ := h.1.1 p hp
@@ -102,17 +102,16 @@ end
 
 omit Z in
 /-- 两张全函数图的复合可在给定的定义域和目标上作有界检验。 -/
-theorem il_comp0_iff_l (k : M.Models KP) {X B Y j i s : M.Domain} (hj : Fn0_d X B j) (hi : Fn0_d B Y i) :
+theoremₛ il_comp0_iff_l (k : M.Models KP) {X B Y j i s : M.Domain} (hj : Fn0_d X B j) (hi : Fn0_d B Y i) :
     Cp0_d X B Y j i s ↔ It_comp_d j i s := by
   refine ⟨il_comp0_read_l hj hi,fun h => ?_⟩
   obtain_dep ⟨t,ct⟩ := cp0_exists_l k hj hi
   exact (It_comp_d.unique_l k.1 (il_comp0_read_l hj hi ct) h) ▸ ct
 
 /-- 给已经选定的实际后继档案添加全公式检验，两份箭头的表均实际构造。 -/
-theorem il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain} (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
+theoremₛ il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain} (hw src ext)
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
-    (codes : Scode_d I ω C) (sizeX : M.CardinalLessOrEqual I X ω)
+    (codes : Scode_d I ω C) (sizeX)
     {u : Fin 12 → M.Domain}
     (gen : Il_pos_generic_d X R κ J (u 0) H)
     (power : Il_rel_ultra_d I ω c X R κ H (u 1) (u 2) (u 3) (u 4) (u 5) (u 6)
@@ -136,10 +135,8 @@ theorem il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain
   exact Fin.cases j₁ (Fin.cases k₁ (Fin.cases t₁ (Fin.cases u₁
     (Fin.cases j₂ (Fin.cases k₂ (Fin.cases t₂ (Fin.cases u₂ (fun i => Fin.elim0 i)))))))) i
 
-theorem Il_succ0_d.read_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
-    {u : Fin 12 → M.Domain} {v : Fin 8 → M.Domain} (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
+theoremₛ Il_succ0_d.read_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
+    {u : Fin 12 → M.Domain} {v : Fin 8 → M.Domain} (hw src ext prod ops codes)
     (h : Il_succ0_d kp ω L C X R κ J H a₀ B₀ T₀ j₀ u v) : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ := by
   obtain_dep ⟨gen,data,h₀,chart,copy,onto,comp⟩ := h
   have md : Smdl_d I (u 5) (u 8) (u 9) := by
@@ -153,10 +150,7 @@ theorem Il_succ0_d.read_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     (il_comp0_iff_l kp (fn0_of_function_l kp map.1.1) (fn0_of_function_l kp next.1.1)).mp comp⟩
 
 /-- 有界检验精确给出原后继，包括实际换码及指定复合图。 -/
-theorem il_succ0_iff_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain} (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
-    (codes : Scode_d I ω C) (sizeX : M.CardinalLessOrEqual I X ω) :
+theoremₛ il_succ0_iff_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀} (hw src ext prod ops codes sizeX) :
     Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ ↔
       ∃ (u : Fin 12 → M.Domain) (v : Fin 8 → M.Domain),
         (∀ i, M.CardinalLessOrEqual I (v i) ω) ∧

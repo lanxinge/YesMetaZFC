@@ -26,9 +26,9 @@ noncomputable def Fm_generic_l (U : Filter_l 𝔹.toBA_alg) : {b f : SortContext
       BF_meets_l U (sup_dense_l 𝔹 (fun a => BV_str.value 𝔹 (domain_str_l 𝔹 N) φ (ρ.pushBound a))) ∧
       ∀ a, Fm_generic_l U φ (ρ.pushBound a)
 
-theorem val_formula_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
+theoremₛ val_formula_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
     (hN : ∀ G H, N.mem G → N.mem H → Name_generic_l 𝔹 U G H)
-    {b f : SortContext ℒ} (φ : Formula ℒ b f)
+    {b f} (φ : Formula ℒ b f)
     (ρ : (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f) (h : Fm_generic_l 𝔹 N U φ ρ) :
     U.mem (BV_str.value 𝔹 (domain_str_l 𝔹 N) φ ρ) ↔
       φ.satisfies (ρ.map (val_map_l 𝔹 N U.mem).map) := by
@@ -109,7 +109,7 @@ noncomputable def fm_dense_l : {b f : SortContext ℒ} → Formula ℒ b f →
       sup_dense_l 𝔹 (fun a => BV_str.value 𝔹 (domain_str_l 𝔹 N) φ (ρ.pushBound a)) p ∧
       fm_dense_l φ (ρ.pushBound (e (NatPairing.first n))) (NatPairing.second n) p
 
-theorem fm_dense_lower_l {b f} (φ : Formula ℒ b f)
+theoremₛ fm_dense_lower_l {b f} (φ : Formula ℒ b f)
     (ρ : (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f) (n : Nat) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Lower_l (fm_dense_l 𝔹 N e φ ρ n) := by
   induction φ generalizing n with
@@ -120,8 +120,7 @@ theorem fm_dense_lower_l {b f} (φ : Formula ℒ b f)
   | forallE s φ ih | existsE s φ ih =>
     exact fun h k => ⟨sup_dense_lower_l 𝔹 _ h k.1, ih _ _ h k.2⟩
 
-theorem fm_dense_dense_l {b f} (φ : Formula ℒ b f)
-    (ρ : (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f) (n : Nat) :
+theoremₛ fm_dense_dense_l .. (φ ρ n) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Dense_l (fm_dense_l 𝔹 N e φ ρ n) := by
   let R := (positive_order_l 𝔹.toBA_alg).toPO_pre
   induction φ generalizing n with
@@ -133,8 +132,8 @@ theorem fm_dense_dense_l {b f} (φ : Formula ℒ b f)
     balance [R.dense_inter_l, sup_dense_dense_l, ih, sup_dense_lower_l]
 
 /-- 逐项遇到计算得到的族，自动满足完整公式真值所需的全部量词要求。 -/
-theorem fm_generic_of_meets_l (he : Function.Surjective e) (U : Filter_l 𝔹.toBA_alg)
-    {b f} (φ : Formula ℒ b f) (ρ : (domain_str_l 𝔹 N).Env 𝔹.toBA_alg b f)
+theoremₛ fm_generic_of_meets_l (he : Function.Surjective e) (U : Filter_l 𝔹.toBA_alg)
+    .. (φ ρ)
     (h : ∀ n, BF_meets_l U (fm_dense_l 𝔹 N e φ ρ n)) : Fm_generic_l 𝔹 N U φ ρ := by
   induction φ with
   | falsum | truth | equal | rel => trivial
@@ -176,7 +175,7 @@ noncomputable def span_enum_l (F : Nat → BV_graph.{u, v} B) (e : ∀ i, Nat �
       Or.inr ⟨F (NatPairing.first n), ⟨NatPairing.first n, rfl⟩,
         e (NatPairing.first n) (NatPairing.second n), rfl⟩⟩
 
-theorem span_enum_surjective_l (F : Nat → BV_graph.{u, v} B)
+theoremₛ span_enum_surjective_l (F : Nat → BV_graph.{u, v} B)
     (e : ∀ i, Nat → (F i).Domain) (he : ∀ i a, ∃ n, e i n = a) :
     Function.Surjective (span_enum_l 𝔹 F e) := by
   rintro ⟨G, hG⟩

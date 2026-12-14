@@ -32,7 +32,7 @@ structure FiniteSequenceSpaceSupport (T : SetTheory)
 namespace FiniteSequenceSpaceSupport
 
 /-- 有限序列空间支撑沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (S : FiniteSequenceSpaceSupport T)
     (hTU : Theory.Extends U T) :
@@ -44,15 +44,15 @@ theorem theory_weaken
   contains_nonempty_finite_sequence_space := fun hSentence =>
     hTU (S.contains_nonempty_finite_sequence_space hSentence)
 
-theorem weaken_finite_sequence_space
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
+theoremₛ weaken_finite_sequence_space
+    {T : SetTheory} (S)
     {sentence : SetSentence}
     (hSentence : finite_sequence_space_theory sentence) :
     T sentence :=
   S.contains_finite_sequence_space hSentence
 
-theorem weaken_nonempty_finite_sequence_space
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
+theoremₛ weaken_nonempty_finite_sequence_space
+    {T : SetTheory} (S)
     {sentence : SetSentence}
     (hSentence : nonempty_finite_sequence_space_theory sentence) :
     T sentence :=
@@ -61,8 +61,8 @@ theorem weaken_nonempty_finite_sequence_space
 end FiniteSequenceSpaceSupport
 
 /-- 普通有限序列空间定义公理在任意内在开放项上直接实例化。 -/
-theorem intrinsic_finite_sequence_space_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ intrinsic_finite_sequence_space_definition_instance_derives
+    {free} {Γ}
     (source candidate : SetOpenTerm free) :
     Γ ⊢ₘ[finite_sequence_space_theory]
       finite_sequence_space_definition_instance source candidate := by
@@ -84,9 +84,9 @@ theorem intrinsic_finite_sequence_space_definition_instance_derives
     set_variable, set_bound_variable, finite_numeral_term] using hInstance
 
 /-- 非空有限序列空间定义公理在任意内在开放项上直接实例化。 -/
-theorem intrinsic_nonempty_finite_sequence_space_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source candidate : SetOpenTerm free) :
+theoremₛ intrinsic_nonempty_finite_sequence_space_definition_instance_derives
+    .. {Γ}
+    (source candidate) :
     Γ ⊢ₘ[nonempty_finite_sequence_space_theory]
       nonempty_finite_sequence_space_definition_instance source candidate := by
   let body : SetOpenFormula [SetSort.set, SetSort.set] :=
@@ -109,9 +109,9 @@ theorem intrinsic_nonempty_finite_sequence_space_definition_instance_derives
     set_variable, set_bound_variable, finite_numeral_term] using hInstance
 
 /-- 普通有限序列空间成员与有限映射成员条件之间的规范等价。 -/
-theorem sequence_space_member_iff_member_condition
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ sequence_space_member_iff_member_condition
+    {T} (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
     (source sequence : SetOpenTerm free)
     (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ) :
     Γ ⊢ₘ[T]
@@ -140,19 +140,17 @@ theorem sequence_space_member_iff_member_condition
     set_variable, set_bound_variable, finite_numeral_term] using hAtRaw
 
 /-- 普通有限序列空间成员反演为有限映射成员条件。 -/
-theorem sequence_space_member_implies_member_condition
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (source sequence : SetOpenTerm free)
-    (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ)
+theoremₛ sequence_space_member_implies_member_condition
+    .. (S)
+    (source sequence hNonempty)
     (hMembership : Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source)) :
     Γ ⊢ₘ[T] finite_sequence_member_condition source sequence := by
   balance [FirstOrder.Derives.iff_elim_left, sequence_space_member_iff_member_condition]
 
 /-- 标准有限图由长度的 `ω` 证书和值域逐项证书直接满足有限序列成员条件。 -/
-theorem standard_sequence_member_condition_intro
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ standard_sequence_member_condition_intro
+    {T} (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
     (elements : List (SetOpenTerm free))
     (target : SetOpenTerm free)
     (hLengthOmega : Γ ⊢ₘ[T] numₘ(elements.length) ∈ₘ ωₘ)
@@ -191,15 +189,12 @@ theorem standard_sequence_member_condition_intro
   balance [FirstOrder.Derives.conj_intro]
 
 /-- 标准有限图直接进入普通有限序列空间。 -/
-theorem standard_sequence_mem_sequence_space
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (target : SetOpenTerm free)
-    (hLengthOmega : Γ ⊢ₘ[T] numₘ(elements.length) ∈ₘ ωₘ)
+theoremₛ standard_sequence_mem_sequence_space
+    .. (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
+    (elements target hLengthOmega)
     (hTargetNonempty : Γ ⊢ₘ[T] target ≠ₘ ∅ₘ)
-    (hTargetMember : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ target) :
+    (hTargetMember) :
     Γ ⊢ₘ[T]
       standard_sequence elements ∈ₘ seq_spaceₘ(target) :=
   FirstOrder.Derives.iff_elim_right
@@ -210,10 +205,10 @@ theorem standard_sequence_mem_sequence_space
       hLengthOmega hTargetMember)
 
 /-- 有限映射成员条件反演为有限序列条件。 -/
-theorem finite_sequence_member_condition_implies_finite_sequence
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (source sequence : SetOpenTerm free)
+theoremₛ finite_sequence_member_condition_implies_finite_sequence
+    {T} (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
+    (source sequence)
     (hCondition : Γ ⊢ₘ[T]
       finite_sequence_member_condition source sequence) :
     Γ ⊢ₘ[T] finite_sequence_condition sequence := by
@@ -275,11 +270,10 @@ theorem finite_sequence_member_condition_implies_finite_sequence
   balance [FirstOrder.Derives.imp_elim, Metatheory.Derives.exists_imp_of_imp]
 
 /-- 非空有限序列空间成员与普通空间成员及零点定义域条件的规范等价。 -/
-theorem nonempty_sequence_space_member_iff_condition
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (source sequence : SetOpenTerm free)
-    (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ) :
+theoremₛ nonempty_sequence_space_member_iff_condition
+    .. (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
+    (source sequence hNonempty) :
     Γ ⊢ₘ[T]
       (sequence ∈ₘ seq₊_spaceₘ(source)) ↔ₘ
         ((sequence ∈ₘ seq_spaceₘ(source)) ∧ₘ
@@ -316,26 +310,20 @@ theorem nonempty_sequence_space_member_iff_condition
     Arguments.substituteMapped_weakenFree_instantiateFreeTop] using hAtRaw
 
 /-- 非空有限序列空间成员反演为普通有限序列空间成员。 -/
-theorem nonempty_sequence_space_member_implies_sequence_space
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (source sequence : SetOpenTerm free)
-    (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ)
+theoremₛ nonempty_sequence_space_member_implies_sequence_space
+    .. (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
+    (source sequence hNonempty)
     (hMembership : Γ ⊢ₘ[T] sequence ∈ₘ seq₊_spaceₘ(source)) :
     Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source) := by
   balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left,
     nonempty_sequence_space_member_iff_condition]
 
 /-- 非空外部列表生成的标准有限图直接进入非空有限序列空间。 -/
-theorem standard_sequence_mem_nonempty_sequence_space
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (target : SetOpenTerm free)
-    (hLengthOmega : Γ ⊢ₘ[T] numₘ(elements.length) ∈ₘ ωₘ)
-    (hTargetNonempty : Γ ⊢ₘ[T] target ≠ₘ ∅ₘ)
-    (hTargetMember : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ target)
+theoremₛ standard_sequence_mem_nonempty_sequence_space
+    .. (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
+    (elements target hLengthOmega hTargetNonempty hTargetMember)
     (hElementsNonempty : elements ≠ []) :
     Γ ⊢ₘ[T]
       standard_sequence elements ∈ₘ seq₊_spaceₘ(target) := by
@@ -358,11 +346,11 @@ theorem standard_sequence_mem_nonempty_sequence_space
     FirstOrder.Derives.conj_intro]
 
 /-- 普通有限序列空间在定义域内的函数值落入源集合。 -/
-theorem sequence_space_member_application_mem
-    {T : SetTheory} (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ sequence_space_member_application_mem
+    .. (S : FiniteSequenceSpaceSupport T)
+    {free} {Γ}
     (source sequence index : SetOpenTerm free)
-    (hNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ)
+    (hNonempty)
     (hMembership : Γ ⊢ₘ[T] sequence ∈ₘ seq_spaceₘ(source))
     (hIndex : Γ ⊢ₘ[T] index ∈ₘ domₘ(sequence)) :
     Γ ⊢ₘ[T] (sequence ·ₘ index) ∈ₘ source := by

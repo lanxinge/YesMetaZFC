@@ -10,7 +10,7 @@ variable {M : Structure.{u}}
 noncomputable def rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
   t.rename (fun i => ⟨n+i.val,by omega⟩)
 
-@[simp] theorem rt_lift_eval_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) (t : Term d) :
+@[simp] theoremₛ rt_lift_eval_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) (t : Term d) :
     (rt_lift_m n t).eval (rt_push_d ρ n v) = t.eval ρ := by
   cases t with
   | bound i => balance [rt_push_old_l]
@@ -21,19 +21,19 @@ noncomputable def rt_bexists_m {d} : (n : Nat) → Term d → Formula 1 (d+n) �
   | 0, _, φ => φ
   | n+1, U, φ => rt_bexists_m n U (Formula.existsMem (rt_lift_m n U) φ)
 
-theorem rt_bexists_delta_l {d n} (U : Term d) {φ : Formula 1 (d+n)}
+theoremₛ rt_bexists_delta_l {d n} (U : Term d) {φ}
     (hφ : φ.IsDelta0) : (rt_bexists_m n U φ).IsDelta0 := by
   induction n with
   | zero => exact hφ
   | succ n ih => exact ih (.existsMem _ hφ)
 
-@[simp] theorem rt_bexists_closed_l {d n} (U : Term d) (φ : Formula 1 (d+n))
+@[simp] theoremₛ rt_bexists_closed_l {d n} (U) (φ : Formula 1 (d+n))
     (hU : U.freeSupport = []) (hφ : φ.FreeClosed) : (rt_bexists_m n U φ).FreeClosed := by
   induction n with
   | zero => exact hφ
   | succ n ih => exact ih _ ⟨⟨rfl,by simpa [rt_lift_m] using hU⟩,hφ⟩
 
-theorem rt_bexists_sat_l {d n} (ρ : Env M d) (U : Term d) (φ : Formula 1 (d+n)) :
+theoremₛ rt_bexists_sat_l .. (ρ U φ) :
     Formula.satisfies ρ (rt_bexists_m n U φ) ↔ ∃ v : Fin n → M.Domain,
       (∀ i, M.mem (v i) (U.eval ρ)) ∧ Formula.satisfies (rt_push_d ρ n v) φ := by
   induction n with
@@ -56,13 +56,13 @@ noncomputable def rt_tuple0_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Ter
       (.conj (kpair0_m p.weaken.weaken (v 0).weaken.weaken .newest)
         (rt_tuple0_m (n := n) (fun i => (v i.succ).weaken.weaken) .newest)))
 
-theorem rt_tuple0_delta_l {d n} (v : Fin (n+1) → Term d) (p : Term d) :
+theoremₛ rt_tuple0_delta_l {d n} (v : Fin (n+1) → Term d) (p : Term d) :
     (rt_tuple0_m v p).IsDelta0 := by
   induction n generalizing d with
   | zero => exact .atom _ _ _
   | succ n ih => exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (ih ..)))
 
-@[simp] theorem rt_tuple0_closed_l {d n} (v : Fin (n+1) → Term d) (p : Term d)
+@[simp] theoremₛ rt_tuple0_closed_l {d n} (v p)
     (hv : ∀ i, (v i).freeSupport = []) (hp : p.freeSupport = []) : (rt_tuple0_m v p).FreeClosed := by
   induction n generalizing d with
   | zero => exact (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨hp,hv 0⟩
@@ -71,7 +71,7 @@ theorem rt_tuple0_delta_l {d n} (v : Fin (n+1) → Term d) (p : Term d) :
       kpair0_m_freeClosed _ _ _ (by simpa using hp) (by simpa using hv 0) rfl,
       ih _ _ (fun i => by simpa using hv i.succ) rfl⟩
 
-theorem rt_tuple0_sat_l (hE : Extensional M) {d n} (ρ : Env M d) (v : Fin (n+1) → Term d) (p : Term d) :
+theoremₛ rt_tuple0_sat_l (hE : Extensional M) {d n} (ρ v p) :
     Formula.satisfies ρ (rt_tuple0_m v p) ↔ Rt_tuple_d (fun i => (v i).eval ρ) (p.eval ρ) := by
   induction n generalizing d with
   | zero => balance [Formula.satisfies_extensionalEq_iff_eq]

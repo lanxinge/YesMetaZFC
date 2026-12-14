@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Project.FlatPairing
-import YesMetaZFC.SetTheory.Notation.Surface
+import YesMetaZFC.Tactic.DSL.SetTheory.Surface
 /-!
 # 项目原子核的集合论公理公式
 固定公理和模式实例全部构造为项目 `Sentence`。定义原子保持在语法叶节点，只有需要

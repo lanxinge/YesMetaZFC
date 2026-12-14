@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 正规函数在极限指标下的整个限制是其极限值中的严格递增共尾列。 -/
-theorem ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
+theoremₛ ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     (normal : M.IsNormalOrdinalFunction (φ.denote ρ)) {α β}
     (lim : M.IsLimitOrdinal α) (value : φ.denote ρ α β) :
     ∃ f, M.IsCofinalOrdinalSequence I f α β ∧
@@ -36,8 +36,8 @@ theorem ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ : En
   exact (un b).mpr ⟨c, cr, by balance [normal.2.1, lim.1.mem, And.right, Iff.mp, fr]⟩
 
 /-- 在每个极限指标处，整张 Aleph 表共尾。 -/
-theorem ZF.aleph_limit_cofinal_l (Z : M.Models ZF) {ω α β} (wc : M.IsCardinal I ω)
-    (lim : M.IsLimitOrdinal α) (aleph : M.IsAlephNumber I ω α β) :
+theoremₛ ZF.aleph_limit_cofinal_l (Z) {ω α β} (wc : M.IsCardinal I ω)
+    (lim) (aleph : M.IsAlephNumber I ω α β) :
     ∃ f, M.IsCofinalOrdinalSequence I f α β ∧
       ∀ i b, M.PairMember I i b f ↔ M.mem i α ∧ M.IsAlephNumber I ω i b := by
   let φ := BinarySchema.aleph 𝒞
@@ -51,7 +51,7 @@ theorem ZF.aleph_limit_cofinal_l (Z : M.Models ZF) {ω α β} (wc : M.IsCardinal
     (show φ.denote ρ α β from rel.symm ▸ aleph)
 
 /-- 对任意固定左项，极限和的右项提供共尾序列。 -/
-theorem ZF.ordinal_add_limit_cofinal_l (Z : M.Models ZF) {a b c} (ao : M.IsOrdinal a)
+theoremₛ ZF.ordinal_add_limit_cofinal_l (Z) {a b c} (ao : M.IsOrdinal a)
     (lim : M.IsLimitOrdinal b) (add : M.IsOrdinalAddition I c a b) :
     M.HasCofinalOrdinalSequence I b c := by
   let φ := BinarySchema.ordinalAddition 𝒞

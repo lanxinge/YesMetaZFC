@@ -25,7 +25,7 @@ set_predicate Tg_anchor_d / tg_anchor_m (γ B X R π) in M using I :=
 end
 
 /-- 真实传递隶属表示中，完整解释还原为原层及其逐点固定性。 -/
-theorem Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π : M.Domain}
+theoremₛ Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π}
     (h : Tg_anchor_d (kp_pair_l hKP) γ B X R π) (trans : M.TransitiveSet X)
     (model : Smem_d (kp_pair_l hKP) c X R) :
     M.mem γ X ∧ M.mem B X ∧ Vr_d X γ B ∧ ∀ x, M.mem x B → Rd_entry_d x x π := by
@@ -42,7 +42,7 @@ variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 /-- 同一原低层在两侧的完整解释沿实际复合根图交换。 -/
-theorem Tg_anchor_d.extend_l {γ B Y S C W q q' j h a V r s t : M.Domain}
+theoremₛ Tg_anchor_d.extend_l {γ B Y S C W q q' j h a V r s t}
     (prior : Tg_anchor_d I γ B Y S q) (ext : Rf_ext_d I Y S)
     (left : Rr_layer_d I B Y S h r) (height : Rr_layer_d I γ C W a s)
     (right : Rr_layer_d I B C W V t) (rank : Rr_rank_d I C W a V)
@@ -61,8 +61,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已有真实隶属实例给出完整锚点，不向一般原关系模型添加传递性。 -/
-theorem Tg_anchor_d.of_mem_l {γ B c X R π : M.Domain} (model : Smem_d I c X R)
-    (trans : M.TransitiveSet X) (hγ : M.mem γ X) (hB : M.mem B X) (rank : Vr_d X γ B)
+theoremₛ Tg_anchor_d.of_mem_l {γ B c X R π} (model : Smem_d I c X R)
+    (trans) (hγ : M.mem γ X) (hB : M.mem B X) (rank : Vr_d X γ B)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x π) : Tg_anchor_d I γ B X R π := by
   obtain_dep ⟨s, height, _⟩ := rr_layer_mem_l I hZF model trans hγ (rank.ordinal_l hB).transitive
   obtain_dep ⟨t, layer, graph⟩ := rr_layer_mem_l I hZF model trans hB (rank.transitive_l trans hB)
@@ -73,9 +73,9 @@ theorem Tg_anchor_d.of_mem_l {γ B c X R π : M.Domain} (model : Smem_d I c X R)
   balance [fixed]
 
 /-- 实际树的恒等根图同时解释原序数层及原字母表所在秩层。 -/
-theorem It_diagram_d.anchor_root_l {ω α T J G i c X R β B : M.Domain}
-    (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T J G) (hc : Rd_entry_d i c J) (model : Smem_d I c X R)
-    (ht : M.TransitiveSet X) (hβ : M.mem β X) (hB : M.mem B X) (rank : Vr_d X β B) :
+theoremₛ It_diagram_d.anchor_root_l {ω α T J G i c X R β B}
+    (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T J G) (hc : Rd_entry_d i c J) (model)
+    (ht : M.TransitiveSet X) (hβ : M.mem β X) (hB) (rank : Vr_d X β B) :
     ∃ π, It_map_d G i i π ∧ (∀ x, M.mem x X → Rd_entry_d x x π) ∧ Tg_anchor_d I β B X R π := by
   obtain ⟨π, edge⟩ := tree.map_l hZF (tree.order.refl i ((tree.model_domain i).mpr ⟨c, hc⟩))
   have j := tree.elementary i i π c X R c X R edge hc hc model.1 model.1
@@ -85,7 +85,7 @@ theorem It_diagram_d.anchor_root_l {ω α T J G i c X R β B : M.Domain}
   exact ⟨π, edge, fixed, Tg_anchor_d.of_mem_l hZF model ht hβ hB rank (fun x hx => fixed x (ht B hB x hx))⟩
 
 /-- 完整初等图的真实临界点严格高于 ω。 -/
-theorem Wd_crit_d.omega_lt_l {ω κ κ' X Y c R d S j : M.Domain}
+theoremₛ Wd_crit_d.omega_lt_l {ω κ κ' X Y c R d S j}
     (critical : Wd_crit_d I X j κ κ') (hω : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (embed : Smap_d I ω c d X Y j) (hw : M.mem ω X) : M.mem ω κ := by
   have omega := embed.omega_l I hZF hω xt yt mx my hw
@@ -98,9 +98,9 @@ theorem Wd_crit_d.omega_lt_l {ω κ κ' X Y c R d S j : M.Domain}
   · exact (critical.moved (embed.1.1.1.2 κ κ κ' (natural κ gt) critical.image)).elim
 
 /-- 固定秩层中的整份有限原公式，沿同一根的两条实际图往返。 -/
-theorem Tg_anchor_d.peer_l {ω β B r Z Q x X R y Y S π σ C₀ C D : M.Domain}
+theoremₛ Tg_anchor_d.peer_l {ω β B r Z Q x X R y Y S π σ C₀ C D}
     (anchor : Tg_anchor_d I β B X R π) (target : Tg_anchor_d I β B Y S σ)
-    (hω : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
+    (hω xt yt)
     (mz : Smdl_d I r Z Q) (mx : Smem_d I x X R) (my : Smem_d I y Y S)
     (j : Smap_d I ω r x Z X π) (k : Smap_d I ω r y Z Y σ)
     (iC : Rd_entry_d C₀ C π) (iD : Rd_entry_d C₀ D σ) (ct : M.TransitiveSet C) (dt : M.TransitiveSet D)
@@ -141,7 +141,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_anchor_d.alphabet_l {γ Bγ X R p A a : M.Domain}
+theoremₛ Tg_anchor_d.alphabet_l {γ Bγ X R p A a}
     (anchor : Tg_anchor_d I γ Bγ X R p) (function : M.IsSetFunction I p)
     (hA : M.mem A Bγ) (image : Rd_entry_d A a p) :
     ∃ L t, (∀ y, M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R) ∧
@@ -156,11 +156,8 @@ theorem Tg_anchor_d.alphabet_l {γ Bγ X R p A a : M.Domain}
       obtain_dep ⟨z,_,hxz⟩ := layer.injection.1.2.2 x (layer.transitive A hA x hx)
       exact function.2 x z y (fixed x z hxz) hxy ▸ hxz
     · exact fixed x y
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨L,spec⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases a (fun _ => R),fun _ => X⟩ X
-  have carrier y : M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R :=
-    (spec y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  obtain_dep ⟨t,rest⟩ := ZF.exists_restriction hZF I p A
+  obtainₛ L, carrier := ⟪y ∈ X | rd_entry0_sat_l(y, a, R)⟫
+  obtainₛ t, rest := ⟪p ↾ A⟫ using I
   have cut : M.IsRestrictionOf I t s A :=
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩
   have ft : M.IsSetFunctionFromTo I t A X :=
@@ -191,7 +188,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_anchor_d.native_peer_l {ω γ B r Z Q x X R y Y S π σ C₀ H f : M.Domain}
+theoremₛ Tg_anchor_d.native_peer_l {ω γ B r Z Q x X R y Y S π σ C₀ H f}
     (anchor : Tg_anchor_d I γ B X R π) (target : Tg_anchor_d I γ B Y S σ)
     (hω : M.IsOmega ω) (mz : Smdl_d I r Z Q) (mx : Smdl_d I x X R) (my : Smdl_d I y Y S)
     (j : Smap_d I ω r x Z X π) (k : Smap_d I ω r y Z Y σ)
@@ -246,7 +243,7 @@ noncomputable def Tg_basis_d (γ B C₀ w X R C p : M.Domain) : Prop :=
     Rr_truth_d I X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => a) ∧
     Rd_entry_d w V R ∧ ∀ x y, Rd_entry_d x y t → Rd_entry_d x y p
 
-theorem Tg_basis_d.anchor_l {γ B C₀ w X R C p : M.Domain}
+theoremₛ Tg_basis_d.anchor_l {γ B C₀ w X R C p}
     (h : Tg_basis_d I γ B C₀ w X R C p) : Tg_anchor_d I γ B X R p := by
   obtain_dep ⟨_,a,V,z,t,height,layer,rank,_,_,fixed⟩ := h
   exact_pack ⟨a,V,z,t,height,layer,rank,fixed⟩
@@ -255,7 +252,7 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 现有传递隶属初值直接产生原生基底；一般原模型随后使用同一关系证书。 -/
-theorem Tg_basis_d.of_mem_l {γ B C₀ w c X R C p : M.Domain}
+theoremₛ Tg_basis_d.of_mem_l {γ B C₀ w c X R C p}
     (model : Smem_d J c X R) (trans : M.TransitiveSet X)
     (hγ : M.mem γ X) (hB : M.mem B X) (limit : M.IsLimitOrdinal γ) (rank : Vr_d X γ B)
     (omega : M.mem w B) (image : Rd_entry_d C₀ C p)

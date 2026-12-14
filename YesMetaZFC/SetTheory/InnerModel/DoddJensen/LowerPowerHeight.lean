@@ -42,7 +42,7 @@ private set_predicate Dj_low_all_d / dj_low_all_m (F P b) in M :=
   ⟪∃ X, Ja_value_d(F,b,X) ∧ P ⊆ X⟫
 
 include hw inf kl reg club in
-theorem dj_club_low_small_l {D X U x : M.Domain} (it : Dj_iterable_d k D X U)
+theoremₛ dj_club_low_small_l {D X U x} (it : Dj_iterable_d k D X U)
     (xk : M.MemberSubset x κ) (low : Dj_lower_d k x) :
     ∃ a T A, M.IsOrdinal a ∧ Ja_value_d F a T ∧ M.mem θ T ∧ M.mem x T ∧ M.CardinalLessOrEqual I A κ ∧
       ∀ y, M.MemberSubset y κ → M.mem y T → M.mem y A := by
@@ -62,7 +62,7 @@ theorem dj_club_low_small_l {D X U x : M.Domain} (it : Dj_iterable_d k D X U)
   exact ⟨a, T, A, oa, lt, move.stage_l.index, (test xk).mp xa, size, fun _ yk => (test yk).mpr⟩
 
 include hw inf power big in
-private theorem dj_low_high_l {b B : M.Domain} (lim : M.IsLimitOrdinal b) (lb : Ja_value_d F b B)
+private theoremₛ dj_low_high_l {b B} (lim : M.IsLimitOrdinal b) (lb : Ja_value_d F b B)
     (pb : M.MemberSubset P B) (small : ∀ c, M.mem c b → ∀ T, Ja_value_d F c T →
       ∃ A, M.CardinalLessOrEqual I A κ ∧ ∀ x, M.MemberSubset x κ → M.mem x T → M.mem x A) :
     Fc_high_d I κ b := by
@@ -83,21 +83,21 @@ private theorem dj_low_high_l {b B : M.Domain} (lim : M.IsLimitOrdinal b) (lb : 
       obtain ⟨xp, test⟩ := (h x).mp xl
       obtain_dep ⟨Y, ly, xy⟩ := (sat c x).mp test
       exact into x ((power x).mp xp).1 (ja_value_unique_l K ly lt ▸ xy)
-    obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection Z I la
+    obtainₛ _, f := ⟪L ↪ A⟫ using I via la
     balance [ZF.exists_compositionInjection Z]
   have cover x (xp : M.mem x P) : ∃ c, M.mem c S ∧ φ.denote ρ c x := by
     obtain_dep ⟨d, db, T, lt, xt⟩ := (ja_limit_l K lim lb x).mp (pb x xp)
     obtain_dep ⟨c, cs, dc⟩ := (cof.2.2 d).mp db
     obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K F c
     exact ⟨c, cs, (sat c x).mpr ⟨Y, ly, ja_value_mono_l K ((lim.1.mem (sb c cs)).transitive d dc) lt ly x xt⟩⟩
-  obtain_dep ⟨Q, sq⟩ := KP.kprod_exists_l k κ κ
+  obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
   obtain_dep ⟨_, pq⟩ := ZFC.cover_bound_l I C φ ρ sk sq fibers cover
   have self : M.CardinalLessOrEqual I κ κ := ZF.exists_inclusionInjection Z I (fun _ h => h)
   obtain_dep ⟨_, qk⟩ := ZF.infinite_product_l I Z hw inf self self sq
   exact big (ZF.exists_compositionInjection Z I pq qk)
 
 include hw inf kl reg club power big in
-theorem dj_low_level_l {D X U : M.Domain} (it : Dj_iterable_d k D X U) :
+theoremₛ dj_low_level_l .. (it) :
     ∃ b B V, Dj_low_level_d k κ θ F P b B V := by
   have wl := ((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim
     (fun eq => eq.symm ▸ kl) (reg.isCardinal.1.transitive κ kl ω)
@@ -126,7 +126,7 @@ theorem dj_low_level_l {D X U : M.Domain} (it : Dj_iterable_d k D X U) :
     have bad (bd : M.MemberSubset b d) : False := by
       have pa : M.MemberSubset P A := fun y yp => sub y ((power y).mp yp).1
         (ja_value_mono_l K bd lb ly y (pb y yp))
-      obtain_dep ⟨_, p⟩ := ZF.exists_inclusionInjection Z I pa
+      obtainₛ _, p := ⟪P ↪ A⟫ using I via pa
       obtain_dep ⟨_, q⟩ := size
       exact big (ZF.exists_compositionInjection Z I p q)
     rcases KP.ordinal_trichotomy_l k od ob with eq | lt | gt

@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.level_reset_l {p : Tg_params_d M.Domain} {X n h a ℓ κ u : M.Domain}
+theoremₛ Tg_setup_d.level_reset_l {p} {X n h a ℓ κ u}
     (setup : Tg_setup_d hZFC p X) (aux : Tg_aux_d hZF p n h a) (data : Tg_aux_data_d a ℓ p.e κ u) :
     Tg_level_d hZF p.ω p.e p.δ p.S p.a κ u p.ν p.e := by
   obtain_dep ⟨ℓ₀, t, κ₀, u₀, k, l, N, x, s, B, U, D, r₀, m, b₀, q, f, C, V, W, g₀, g₁, g₂, g₃,
@@ -33,9 +33,9 @@ theorem Tg_setup_d.level_reset_l {p : Tg_params_d M.Domain} {X n h a ℓ κ u : 
   rintro ⟨i, hi, ne, _⟩
   exact ((setup.one i).mp hi).elim (setup.empty i) (fun eq => ne (hZF.1.eq_of_same_members i p.e eq))
 
-theorem Tg_setup_d.level_reply_l {p : Tg_params_d M.Domain} {X n h h₁ a b ℓ t κ u k l α g : M.Domain}
-    (setup : Tg_setup_d hZFC p X) (hn : M.mem n p.ω) (fh₁ : M.IsSetFunction I h₁)
-    (event : Tg_event_d I p.c n p.e h₁ a) (aux : Tg_aux_d hZF p n h a) (answer : Tg_answer_d hZF p n h₁ b)
+theoremₛ Tg_setup_d.level_reply_l .. {X n h h₁ a b ℓ t κ u k l α g}
+    (setup) (hn : M.mem n p.ω) (fh₁ : M.IsSetFunction I h₁)
+    (event : Tg_event_d I p.c n p.e h₁ a) (aux) (answer : Tg_answer_d hZF p n h₁ b)
     (data : Tg_aux_data_d a ℓ t κ u) (ft : Fn0_d k p.ω t) (hl : M.SuccessorOf l k)
     (level : Tg_level_d hZF p.ω p.e p.δ p.S l κ u α g) (root : M.mem p.e p.S)
     (notOrd : ¬ M.IsOrdinal p.S) (labels : M.IsSetRelation I g) :

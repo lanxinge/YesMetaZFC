@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
+theoremₛ mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
     (hf : Mc_iso_d X B F) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) :
     ∃ d S j, Smem_d (kp_pair_l (ZF.modelsKP hZF)) d B S ∧
       Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X B F ∧
@@ -31,13 +31,13 @@ theorem mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
       ⟨fun h => ⟨ha'.2, hb'.2, (hf.member a b x y ha hb).mp h.2.2⟩,
         fun h => ⟨ha'.1, hb'.1, (hf.member a b x y ha hb).mpr h.2.2⟩⟩ (hs x y).symm)
   have bij := hf.bijection_l (ZF.modelsKP hZF)
-  obtain_dep ⟨j, hj, he⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ j, hj, he := ⟪invₛ(F)⟫ via bij
   exact_pack ⟨d, S, j, ⟨hd, hs⟩, by balance [smap_of_iso_l, hm.1] , hj, fun x y => he y x,
     smap_of_iso_l I hZF hω hd hm.1 hj (fun x y a b ha hb =>
       (rel a b x y ((he x a).mp ha) ((he y b).mp hb)).symm)⟩
 
 /-- 任意传递隶属结构的内部初等子模型，自动坍塌为带完整初等嵌入的传递模型。 -/
-theorem selem_collapse_l (hZF : M.Models ZF) {ω c d U R X S} (hω : M.IsOmega ω)
+theoremₛ selem_collapse_l (hZF) {ω c d U R X S} (hω)
     (hU : M.TransitiveSet U) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c U R)
     (hs : Ssub_d (kp_pair_l (ZF.modelsKP hZF)) c d U R X S)
     (he : Selem_d (kp_pair_l (ZF.modelsKP hZF)) ω c d) :

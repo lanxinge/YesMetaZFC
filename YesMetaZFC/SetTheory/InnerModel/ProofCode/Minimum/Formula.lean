@@ -13,20 +13,20 @@ universe u
 variable {M : Structure.{u}}
 
 noncomputable def Pm_min_d (v x : M.Domain) : Prop := Pn_eval_d v x ∧ ∀ u, Pn_eval_d u x → ¬ Pn_lt_d u v
-theorem Pm_min_d.valid_l {v x : M.Domain} (hx : Pm_min_d v x) : Pn_valid_d v := pn_eval_domain_l hx.1
+theoremₛ Pm_min_d.valid_l {v x : M.Domain} (hx : Pm_min_d v x) : Pn_valid_d v := pn_eval_domain_l hx.1
 
-theorem pm_min_unique_l (hM : M.Models KPi) {v w x : M.Domain} (hv : Pm_min_d v x) (hw : Pm_min_d w x) : v = w := by
+theoremₛ pm_min_unique_l (hM : M.Models KPi) {v w x : M.Domain} (hv : Pm_min_d v x) (hw : Pm_min_d w x) : v = w := by
   rcases pn_compare_l hM hv.valid_l hw.valid_l with he | he | he
   · exact he
   · exact (hw.2 v hv.1 he).elim
   · exact (hv.2 w hw.1 he).elim
 
-theorem pm_min_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ v, Pm_min_d v x := by
+theoremₛ pm_min_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ v, Pm_min_d v x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨w, hw⟩ := (pn_cover_l hM x).mp hx
   have hwv := pn_eval_domain_l hw
   obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hwv
-  obtain_dep ⟨S, hs⟩ := KP.exists_insert hKP I w
+  obtainₛ S, hs := ⟪I ∪ {w}⟫
   have valid v (hv : M.mem v S) : Pn_valid_d v :=
     ((hs v).mp hv).elim (fun hv => ((hi.2 v).mp hv).1) (fun he => he.symm ▸ hwv)
   let ρ := jh_env_l x
@@ -52,7 +52,7 @@ theorem pm_min_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ v,
   · subst u; exact pn_irrefl_l hM hvv huv
   · balance [pn_irrefl_l, pn_trans_l]
 
-theorem pm_min_iff_l (hM : M.Models KPi) (x : M.Domain) : L_d x ↔ ∃ v, Pm_min_d v x :=
+theoremₛ pm_min_iff_l (hM) (x : M.Domain) : L_d x ↔ ∃ v, Pm_min_d v x :=
   ⟨pm_min_exists_l hM, fun ⟨v, hv⟩ => (pn_cover_l hM x).mpr ⟨v, hv.1⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -86,7 +86,7 @@ noncomputable def pm_min_s : S1_binary 0 where
       (.conj (pi_initial_s.matrix.delta0.bind_l _) (.conj ((sg_table_s pn_eval_s).matrix.delta0.bind_l _)
         (.conj (pn_eval_s.matrix.delta0.bind_l _) (.forallMem _ (.neg (rd_entry0_delta_l ..)))))))))) }
 
-theorem pm_min_build_l (hKP : M.Models KP) (ρ : Env M 0) (x v : M.Domain) :
+theoremₛ pm_min_build_l (hKP : M.Models KP) (ρ : Env M 0) (x v : M.Domain) :
     pm_min_s.schema.denote ρ x v ↔ Pm_build_d ρ v x := by
   rw [S1_binary.sat_l]
   simp only [schema_read, pm_min_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -108,7 +108,7 @@ theorem pm_min_build_l (hKP : M.Models KP) (ρ : Env M 0) (x v : M.Domain) :
     exact_pack ⟨T, I, (ht I (by simp)).2, F, (ht F (by simp)).2, Wi, (ht Wi (by simp)).2,
       Wf, (ht Wf (by simp)).2, Wv, (ht Wv (by simp)).2, hi, hf, hv, hn⟩
 
-theorem pm_min_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x v : M.Domain) :
+theoremₛ pm_min_sat_l (hM : M.Models KPi) (ρ x v) :
     pm_min_s.schema.denote ρ x v ↔ Pm_min_d v x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [pm_min_build_l hKP]

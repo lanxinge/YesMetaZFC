@@ -27,7 +27,7 @@ noncomputable def IsPrimePowerSequenceOfLength
           ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index exponent
 namespace IsPrimePowerAt
 /-- 固定序列位置和素数底数时，解析出的指数唯一。 -/
-theorem exponent_unique
+theoremₛ exponent_unique
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -40,7 +40,7 @@ theorem exponent_unique
 end IsPrimePowerAt
 namespace IsPrimePowerSequenceOfLength
 /-- 素数幂序列每个有效位置的指数存在且唯一。 -/
-theorem exponent_existsUnique
+theoremₛ exponent_existsUnique
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -56,11 +56,11 @@ theorem exponent_existsUnique
   intro other hOther
   balance [Eq.symm, hExponent.exponent_unique, hSequence.1]
 /-- 相同逐位置指数视图唯一决定整条素数幂序列。 -/
-theorem sequence_unique_of_exponents
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ sequence_unique_of_exponents
+    {ℳ : Structure.{u}} (hZF)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
-    {ω one prime first second length : ℳ.Domain} (hω : ℳ.IsOmega ω) (hFirst :
+    {ω one prime first second length : ℳ.Domain} (hω) (hFirst :
       ℳ.IsPrimePowerSequenceOfLength 𝕀 ω one prime first length) (hSecond :
       ℳ.IsPrimePowerSequenceOfLength 𝕀 ω one prime second length) (hExponents : ∀ index exponent,
       ℳ.IsPrimePowerAt 𝕀 ω one prime first index exponent ↔

@@ -8,14 +8,10 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在 KP 中，任一集合的全部序数成员存在一个实际的严格序数界。 -/
-private theorem il_ord_bound_l (kp : M.Models KP) (B : M.Domain) :
+private theoremₛ il_ord_bound_l (kp : M.Models KP) (B : M.Domain) :
     ∃ η, M.IsOrdinal η ∧ ∀ x, M.mem x B → M.IsOrdinal x → M.mem x η := by
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => B⟩
-  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
-  obtain_dep ⟨A,sep⟩ := KP.separation_exists_d kp φ ρ B
-  have elements x : M.mem x A ↔ M.mem x B ∧ M.IsOrdinal x :=
-    (sep x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l kp (ρ.push x) .newest)
-  obtain ⟨β,un⟩ := KP.exists_union kp A
+  obtainₛ A, elements := ⟪x ∈ B | Ord(x)⟫ via₀ kp
+  obtainₛ β, un := ⟪⋃A⟫
   have ob := Structure.IsOrdinal.of_union kp un (fun x hx => ((elements x).mp hx).2)
   obtain_dep ⟨η,oη,s⟩ := KP.ordinal_successor_l kp ob
   exact ⟨η,oη,fun x xB ox => ordinal_down_l kp ox oη
@@ -31,7 +27,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 每个实际商元素都属于一个源集合的常值像。沿同一代表读取其源内值域界，点态关系在全部坐标成立。 -/
-theorem Il_rel_ultra_d.constant_container_l {ω H E t A₀ U c X R κ a F p B T j y : M.Domain}
+theoremₛ Il_rel_ultra_d.constant_container_l {ω H E t A₀ U c X R κ a F p B T j y}
     (src : Smdl_d I c X R) (k : M.mem κ X)
     (h : Il_rel_ultra_d I ω c X R κ H E t A₀ U a F p B T j)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
@@ -52,10 +48,10 @@ theorem Il_rel_ultra_d.constant_container_l {ω H E t A₀ U c X R κ a F p B T 
   exact_pack ⟨v,vX,A.val,A.property,sv,hr s hs,(ff.bound_l fv).2⟩
 
 /-- 原后继的实际换码保留每个商元素的常值容器。 -/
-theorem Il_succ_d.constant_container_l {ω c X R κ J H a B T j y : M.Domain}
+theoremₛ Il_succ_d.constant_container_l {ω c X R κ J H a B T j y}
     (h : Il_succ_d I ω c X R κ J H a B T j) (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (dst : Smdl_d I a B T) (k : M.mem κ X)
-    (kp : (smdl_structure_l I (R := R) src.2.1).Models KP) (hy : M.mem y B) :
+    (src) (dst : Smdl_d I a B T) (k)
+    (kp : (smdl_structure_l I (R := R) src.2.1).Models KP) (hy) :
     ∃ A A', Rd_entry_d A A' j ∧ Rd_entry_d y A' T := by
   obtain_dep ⟨q,E,t,A,U,b,F,p,C,S,g,ν,_,power,_,bij,rec,comp⟩ := h
   have md := power.2.2.2.2.2.2.2.1.code
@@ -66,11 +62,9 @@ theorem Il_succ_d.constant_container_l {ω c X R κ J H a B T j y : M.Domain}
   exact ⟨D,Y,(comp.2 _ _).mpr ⟨D',dd,mv⟩,by balance [Iff.mp _ xd, rec.relation_l]⟩
 
 /-- 常值序数在真实后继的全部内部序数中严格共尾，包括尚未判定良基的后继。 -/
-theorem Il_rel_ultra_d.ordinal_cofinal_l {ω H E t A₀ U c X R κ a F p B T j y : M.Domain}
-    (src : Smdl_d I c X R) (dst : Smdl_d I a B T) (k : M.mem κ X)
-    (h : Il_rel_ultra_d I ω c X R κ H E t A₀ U a F p B T j)
-    (hw : M.IsOmega ω) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (hy : M.mem y B) (oy : (smdl_structure_l I (R := T) dst.2.1).IsOrdinal ⟨y,hy⟩) :
+theoremₛ Il_rel_ultra_d.ordinal_cofinal_l {ω H E t A₀ U c X R κ a F p B T j y}
+    (src dst k h hw) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
+    (hy) (oy : (smdl_structure_l I (R := T) dst.2.1).IsOrdinal ⟨y,hy⟩) :
     ∃ η : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ η',
       (smdl_structure_l I (R := R) src.2.1).IsOrdinal η ∧ Rd_entry_d η.val η' j ∧ Rd_entry_d y η' T := by
   let A := smdl_structure_l I (R := R) src.2.1
@@ -93,8 +87,7 @@ theorem Il_rel_ultra_d.ordinal_cofinal_l {ω H E t A₀ U c X R κ a F p B T j y
   exact ⟨η,η',oη,edge,new.2 ⟨y,hy⟩ yd oy⟩
 
 /-- 同一个原生序数谓词沿初等箭头双向运输。 -/
-theorem il_ord_arrow_l {ω c X R a Y T j x y : M.Domain} (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (dst : Smdl_d I a Y T) (map : Smap_d I ω c a X Y j)
+theoremₛ il_ord_arrow_l {ω c X R a Y T j x y} (hw src) (dst : Smdl_d I a Y T) (map : Smap_d I ω c a X Y j)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (xy : Rd_entry_d x y j) :
     (smdl_structure_l I (R := R) src.2.1).IsOrdinal ⟨x,map.1.1.input_mem_of_pairMember xy⟩ ↔
@@ -111,11 +104,10 @@ theorem il_ord_arrow_l {ω c X R a Y T j x y : M.Domain} (hw : M.IsOmega ω)
     (KP.ord0_sat_l (map.native_models_l Z hw src dst kp) σ .newest))
 
 /-- 指定换码后的实际箭头仍在目标的所有内部序数上严格共尾。 -/
-theorem Il_succ_d.ordinal_cofinal_l {ω c X R κ J H a B T j y : M.Domain}
-    (h : Il_succ_d I ω c X R κ J H a B T j) (hw : M.IsOmega ω)
-    (src : Smdl_d I c X R) (dst : Smdl_d I a B T) (k : M.mem κ X)
+theoremₛ Il_succ_d.ordinal_cofinal_l {ω c X R κ J H a B T j y}
+    (h hw src dst k)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (hy : M.mem y B) (oy : (smdl_structure_l I (R := T) dst.2.1).IsOrdinal ⟨y,hy⟩) :
+    (hy oy) :
     ∃ η : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ η',
       (smdl_structure_l I (R := R) src.2.1).IsOrdinal η ∧ Rd_entry_d η.val η' j ∧ Rd_entry_d y η' T := by
   obtain_dep ⟨q,E,t,A,U,b,F,p,C,S,g,ν,_,power,_,bij,rec,comp⟩ := h

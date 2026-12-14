@@ -17,19 +17,19 @@ private noncomputable def bool_coding_l : NatCoding Bool where
 
 noncomputable def binary_code_l : List Bool → Nat := NatCoding.list_encode bool_coding_l
 
-theorem binary_code_injective_l : Function.Injective binary_code_l := by
+theoremₛ binary_code_injective_l : Function.Injective binary_code_l := by
   balance [NatCoding.list_encode_injective]
 
 noncomputable def cohen_code_graph_l (C : Cohen_l) : WF_graph.{0} :=
   real_graph_l (fun n => ∃ p : List Bool, binary_code_l p = n ∧ C.mem p)
 
-theorem cohen_code_mem_l (C : Cohen_l) (p : List Bool) :
+theoremₛ cohen_code_mem_l (C : Cohen_l) (p : List Bool) :
     nat_set_l (binary_code_l p) ∈ SG_set.mk (cohen_code_graph_l C) ↔ C.mem p := by
   change nat_set_l (binary_code_l p) ∈ real_set_l _ ↔ _
   rw [nat_mem_real_l]
   exact ⟨fun ⟨q, hq, h⟩ => binary_code_injective_l hq ▸ h, fun h => ⟨p, rfl, h⟩⟩
 
-theorem cohen_code_injective_l : Function.Injective (fun C => SG_set.mk (cohen_code_graph_l C)) := by
+theoremₛ cohen_code_injective_l : Function.Injective (fun C => SG_set.mk (cohen_code_graph_l C)) := by
   intro C D h
   dsimp only at h
   refine_balance [PO_pre.RO_l.ext_l]
@@ -40,7 +40,7 @@ noncomputable def cohen_condition_set_l : SG_set.{0} := condition_set_l cohen_co
 
 noncomputable def cohen_order_set_l : SG_set.{0} := order_set_l cohen_algebra_l.le cohen_code_graph_l
 
-theorem cohen_boolean_l : SetTheory.BooleanZF.Boolean_d sg_kpair_l cohen_condition_set_l
+theoremₛ cohen_boolean_l : SetTheory.BooleanZF.Boolean_d sg_kpair_l cohen_condition_set_l
     cohen_order_set_l (SG_set.mk (cohen_code_graph_l cohen_algebra_l.bot)) :=
   boolean_model_l cohen_algebra_l.toBA_alg cohen_code_graph_l cohen_code_injective_l
 
@@ -48,11 +48,11 @@ theorem cohen_boolean_l : SetTheory.BooleanZF.Boolean_d sg_kpair_l cohen_conditi
 noncomputable def cohen_internal_name_l : SG_set.{0} :=
   encode_set_l cohen_code_graph_l cohen_real_name_l cohen_real_name_l.root
 
-theorem cohen_internal_name_spec_l :
+theoremₛ cohen_internal_name_spec_l :
     Name_d sg_structure cohen_condition_set_l cohen_internal_name_l := by balance [encode_name_l]
 
 /-- 原 Cohen 条件谓词直接解释内部名称，自动得到与原求值的往返。 -/
-theorem cohen_internal_val_l (U : Cohen_l → Prop) :
+theoremₛ cohen_internal_val_l (U : Cohen_l → Prop) :
     Val_d sg_structure cohen_condition_set_l (code_pred_l cohen_code_graph_l U) cohen_internal_name_l
       (Forcing.val_l U cohen_real_name_l) := by
   balance [encode_pred_val_l cohen_code_graph_l cohen_code_injective_l]

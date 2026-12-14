@@ -22,15 +22,15 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable def state (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=
   Classical.choose (PureLeastFixedPoint.functional hℳ body .nil (ambient hℳ) (body_bounded hℳ))
 
-theorem state_graph (hℳ : Theory.Models ℳ theory) :
+theoremₛ state_graph (hℳ : Theory.Models ℳ theory) :
     (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons (state hℳ) .nil)) :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body .nil (ambient hℳ) (body_bounded hℳ))).1
 
-theorem state_unique (hℳ : Theory.Models ℳ theory) {other : Carrier ℳ}
+theoremₛ state_unique (hℳ) {other : Carrier ℳ}
     (hOther : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons other .nil))) : other = state hℳ :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body .nil (ambient hℳ) (body_bounded hℳ))).2 other hOther
 
-theorem tag_injective (hℳ : Theory.Models ℳ theory) {first second : Kind} (hEqual : tag hℳ first = tag hℳ second) : first = second := by
+theoremₛ tag_injective (hℳ) {first second} (hEqual : tag hℳ first = tag hℳ second) : first = second := by
   have hZeroSucc (input : Carrier ℳ) : zero hℳ ≠ succ hℳ input := by
     intro h
     exact zero_spec hℳ input
@@ -62,14 +62,14 @@ theorem tag_injective (hℳ : Theory.Models ℳ theory) {first second : Kind} (h
   · exact False.elim (hOneTwo hEqual.symm)
   · rfl
 
-theorem tuple_injective (hℳ : Theory.Models ℳ theory) {first second : Kind} {d l c d' l' c' : Carrier ℳ}
+theoremₛ tuple_injective (hℳ) {first second} {d l c d' l' c'}
     (hEqual : tuple hℳ first d l c = tuple hℳ second d' l' c') : first = second ∧ d = d' ∧ l = l' ∧ c = c' := by
   have hOuter := pair_injective hℳ hEqual
   have hDepth := pair_injective hℳ hOuter.2
   have hTail := pair_injective hℳ hDepth.2
   exact ⟨by balance [tag_injective, hOuter.1] , hDepth.1, hTail⟩
 
-theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (depth length code : Carrier ℳ) :
+theoremₛ equation (hℳ) (kind : Kind) (depth length code : Carrier ℳ) :
     membership ℳ (tuple hℳ kind depth length code) (state hℳ) ↔ Condition hℳ (state hℳ) kind depth length code := by
   apply ((PureLeastFixedPoint.fixed hℳ body .nil (ambient hℳ) (body_bounded hℳ) (body_mono hℳ) (state_graph hℳ)).1 _).trans
   apply (body_correct hℳ _ _).trans
@@ -102,7 +102,7 @@ noncomputable def graph3 : Formula ℒ [] [setSort,setSort,setSort] :=
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) .nil))
     (applyTemplate query3 (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) .nil)))))
 
-theorem query2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (candidate depth code : Carrier ℳ) :
+theoremₛ query2_correct (hℳ kind) (candidate depth code : Carrier ℳ) :
     (query2 kind).satisfies (templateEnv (.cons candidate (.cons depth (.cons code .nil)))) ↔
       membership ℳ (tuple hℳ kind depth (zero hℳ) code) candidate := by
   apply (openFormula_correct (E hℳ) (PureRoundTwoStage.realizes hℳ) (query2Source kind) (.cons candidate (.cons depth (.cons code .nil)))).trans
@@ -112,7 +112,7 @@ theorem query2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (candidat
   change membership ℳ (tuple hℳ kind depth ((E hℳ).function .emptySet .nil) code) candidate ↔ _
   rw [zero_eq hℳ]
 
-theorem query3_correct (hℳ : Theory.Models ℳ theory) (candidate depth length code : Carrier ℳ) :
+theoremₛ query3_correct (hℳ candidate depth length code) :
     query3.satisfies (templateEnv (.cons candidate (.cons depth (.cons length (.cons code .nil))))) ↔
       membership ℳ (tuple hℳ .termList depth length code) candidate := by
   apply (openFormula_correct (E hℳ) (PureRoundTwoStage.realizes hℳ) query3Source (.cons candidate (.cons depth (.cons length (.cons code .nil))))).trans
@@ -121,7 +121,7 @@ theorem query3_correct (hℳ : Theory.Models ℳ theory) (candidate depth length
   rw [tuple_eval hℳ]
   rfl
 
-theorem graph2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (depth code : Carrier ℳ) :
+theoremₛ graph2_correct (hℳ kind depth code) :
     (graph2 kind).satisfies (templateEnv (.cons depth (.cons code .nil))) ↔
       membership ℳ (tuple hℳ kind depth (zero hℳ) code) (state hℳ) := by
   simp only [graph2,Formula.satisfies,applyTemplate_satisfies]
@@ -134,7 +134,7 @@ theorem graph2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (depth co
   · intro hMember
     exact ⟨state hℳ,state_graph hℳ,by balance [Iff.mpr, query2_correct]⟩
 
-theorem graph3_correct (hℳ : Theory.Models ℳ theory) (depth length code : Carrier ℳ) :
+theoremₛ graph3_correct (hℳ depth length code) :
     graph3.satisfies (templateEnv (.cons depth (.cons length (.cons code .nil)))) ↔
       membership ℳ (tuple hℳ .termList depth length code) (state hℳ) := by
   simp only [graph3,Formula.satisfies,applyTemplate_satisfies]

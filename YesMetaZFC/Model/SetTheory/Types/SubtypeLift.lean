@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Types.Minus
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
 import YesMetaZFC.Model.SetTheory.Types.Embedding
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 前驱算子的自然数矩阵
 
@@ -17,24 +17,21 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 noncomputable def Tm_table_d (ω B : M.Domain) : Prop := M.IsSetRelationOn I B ω ∧
   ∀ z w, M.PairMember I z w B ↔ Tm_code_d I ω z w
 
-theorem tm_table_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) : ∃ B, Tm_table_d I ω B := by
-  let φ : BinarySchema 1 := { code := closedₛ tm_code_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain_dep ⟨B, hB, val⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
-  have read z w : φ.denote ρ z w ↔ Tm_code_d I ω z w := readₛ tm_code_sat_l I hZF.1 ..
-  refine ⟨B, hB, fun z w => (val z w).trans ⟨fun h => (read z w).mp h.2.2, ?_⟩⟩
+theoremₛ tm_table_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ B, Tm_table_d I ω B := by
+  obtainₛ B, hB, val := ⟪z, w ∈ ω | Tm_code_d(ω, z, w)⟫ using I
+  refine ⟨B, hB, fun z w => (val z w).trans ⟨fun h => h.2.2, ?_⟩⟩
   intro h
   have zw := h.natural_l I hZF hω
-  exact ⟨zw.1, zw.2, (read z w).mpr h⟩
+  exact ⟨zw.1, zw.2, h⟩
 
 set_predicate Tm_link0_formula_d / tm_link0_m (ω B p q) in M satisfies tm_link0_formula_l :=
   ⟪∃ z ∈ ω, ∃ w ∈ ω, ∃ a ∈ p, ∃ e ∈ a, kpair0_sat_l(p, z, e) ∧ kpair0_sat_l(q, w, e) ∧ rd_entry0_sat_l(z, w, B)⟫
 
-theorem tm_link0_delta_l {d} (ω B p q : Term d) : (tm_link0_m ω B p q).IsDelta0 :=
+theoremₛ tm_link0_delta_l {d} (ω B p q : Term d) : (tm_link0_m ω B p q).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))))
 
-theorem tm_link0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω B p q : Term d)
+theoremₛ tm_link0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω B p q)
     (hB : Tm_table_d (kp_pair_l hKP) (ω.eval ρ) (B.eval ρ)) :
     Formula.satisfies ρ (tm_link0_m ω B p q) ↔ Tm_query_d (kp_pair_l hKP) (ω.eval ρ) (p.eval ρ) (q.eval ρ) := by
   simp only [tm_link0_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l hKP.1,
@@ -52,11 +49,10 @@ variable (hKP : M.Models KP) in
 set_predicate Tm_cut0_formula_d / tm_cut0_m (ω B D t u) in M using hKP satisfies tm_cut0_formula_l :=
   ⟪u ⊆ D ∧ (∀ p ∈ D, p ∈ u ↔ (∃ q ∈ t, Tm_link0_formula_d(ω, B, p, q)))⟫
 
-theorem tm_cut0_delta_l {d} (ω B D t u : Term d) : (tm_cut0_m ω B D t u).IsDelta0 :=
+theoremₛ tm_cut0_delta_l {d} (ω B D t u : Term d) : (tm_cut0_m ω B D t u).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (.existsMem _ (tm_link0_delta_l ..))))
 
-theorem tm_cut0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω B D t u : Term d)
-    (hB : Tm_table_d (kp_pair_l hKP) (ω.eval ρ) (B.eval ρ)) :
+theoremₛ tm_cut0_sat_l (hKP) .. (ρ ω B D t u hB) :
     Formula.satisfies ρ (tm_cut0_m ω B D t u) ↔
       Tm_minus_d (kp_pair_l hKP) (ω.eval ρ) (D.eval ρ) (t.eval ρ) (u.eval ρ) := by
   have link p q := tm_link0_sat_l hKP ((ρ.push p).push q) ω.weaken.weaken B.weaken.weaken
@@ -85,7 +81,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 整张限制代码矩阵属于源，并被逐点固定；类型逆像和子类型闭包共同使用它。 -/
-theorem Smap_d.type_table_l {ω θ X R c Y S d j B : M.Domain}
+theoremₛ Smap_d.type_table_l {ω θ X R c Y S d j B}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
     (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (table : Tm_table_d I ω B) : Rd_entry_d B B j := by
@@ -98,10 +94,8 @@ theorem Smap_d.type_table_l {ω θ X R c Y S d j B : M.Domain}
     (hj.natural_l hZF hω trans hY hm hn hωX) hBX table.1
 
 /-- 只要求源为包含 ω 的极限秩层；不增加不可达性、选择或目标模型性前提。 -/
-theorem Smap_d.type_minus_l {ω θ X R c Y S d j D t u D' t' u' : M.Domain}
-    (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
-    (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
-    (hj : Smap_d I ω c d X Y j) (hD : Rd_entry_d D D' j) (ht : Rd_entry_d t t' j) (hu : Rd_entry_d u u' j) :
+theoremₛ Smap_d.type_minus_l {ω θ X R c Y S d j D t u D' t' u'}
+    (hω hX hθ hωX hY hm hn hj) (hD : Rd_entry_d D D' j) (ht : Rd_entry_d t t' j) (hu : Rd_entry_d u u' j) :
     Tm_minus_d I ω D t u ↔ Tm_minus_d I ω D' t' u' := by
   obtain_dep ⟨B, table⟩ := tm_table_exists_l I hZF hω
   have trans := v_transitive_l I hX
@@ -138,11 +132,11 @@ set_predicate Ts_up0_formula_d / ts_up0_m (ω b v z B N E D u) in M using hKP, h
   ⟪∀ C ∈ E, fn0_sat_l(b, N, C) → (∃ e ∈ N, kpair0_sat_l(e, ω, ω) ∧ rd_entry0_sat_l(v, e, C)) →
     ∀ p ∈ D, ∀ r ∈ D, kpair0_sat_l(p, z, C) → Tm_link0_formula_d(ω, B, p, r) → r ∈ u → p ∈ u⟫
 
-theorem ts_up0_delta_l {d} (ω b v z B N E D u : Term d) : (ts_up0_m ω b v z B N E D u).IsDelta0 :=
+theoremₛ ts_up0_delta_l {d} (ω b v z B N E D u : Term d) : (ts_up0_m ω b v z B N E D u).IsDelta0 :=
   .forallMem _ (.imp (fn0_delta_l ..) (.imp (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))
     (.forallMem _ (.forallMem _ (.imp (kpair0_delta_l ..) (.imp (tm_link0_delta_l ..) (.imp (.mem ..) (.mem ..))))))))
 
-theorem ts_up0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω b v z B N E D u : Term d)
+theoremₛ ts_up0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω b v z B N E D u)
     (table : Tm_table_d (kp_pair_l hKP) (ω.eval ρ) (B.eval ρ)) :
     Formula.satisfies ρ (ts_up0_m ω b v z B N E D u) ↔
       Ts_up_d (kp_pair_l hKP) (ω.eval ρ) (b.eval ρ) (v.eval ρ) (z.eval ρ)
@@ -157,8 +151,8 @@ theorem ts_up0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω b v z B N E D u 
 variable (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ts_program_d.closure_l {ω n b a z ν μ X Y c R d S s δ U N E D u : M.Domain}
-    (hω : M.IsOmega ω) {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
+theoremₛ Ts_program_d.closure_l {ω n b a z ν μ X Y c R d S s δ U N E D u}
+    (hω : M.IsOmega ω) {σ} (prog : Ts_program_d hZF ω n b σ a z)
     (hX : V_d Q ν X) (hY : V_d Q μ Y) (hs : M.SuccessorOf μ ν)
     (lower : Smem_d Q c X R) (upper : Smem_d Q d Y S)
     (type : Tt_realized_d Q ω d Y S n s δ U D u)
@@ -197,7 +191,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.subtype_up_l {ω θ X R c Y S d j b v z N E D u N' E' D' u' : M.Domain}
+theoremₛ Smap_d.subtype_up_l {ω θ X R c Y S d j b v z N E D u N' E' D' u'}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
     (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (hb : M.mem b ω) (hv : M.mem v ω) (hz : M.mem z ω)
@@ -236,16 +230,16 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w' : M.Domain}
+theoremₛ Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w'}
     (hω : M.IsOmega ω) (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ) (hωX : M.mem ω X)
     (hZ : M.TransitiveSet Z) (hm : Smem_d I c X R) (hn : Smem_d I d Z S)
-    (hj : Smap_d I ω c d X Z j) {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
+    (hj : Smap_d I ω c d X Z j) {σ} (prog : Ts_program_d hZF ω n b σ a z)
     (hUX : M.mem U X) (hD : Rd_entry_d D D' j) (hu : Rd_entry_d u u' j) (hw : Rd_entry_d w w' j)
     (minus : Tm_minus_d I ω D u w)
-    {ν μ A Y c₀ R₀ d₀ S₀ s δ : M.Domain} (hA : V_d I ν A) (hY : V_d I μ Y) (hs : M.SuccessorOf μ ν)
+    {ν μ A Y c₀ R₀ d₀ S₀ s δ} (hA : V_d I ν A) (hY : V_d I μ Y) (hs : M.SuccessorOf μ ν)
     (lower : Smem_d I c₀ A R₀) (upper : Smem_d I d₀ Y S₀) (type : Tt_realized_d I ω d₀ Y S₀ n s δ U D u)
     (tuple : Fn0_d n A s) (point : M.mem δ A) (constants : M.MemberSubset U A)
-    {q C H : M.Domain} (pair : (I).Codes q z C) (column : Fn0_d b H C)
+    {q C H} (pair : (I).Codes q z C) (column : Fn0_d b H C)
     (omega : ∃ e, KPair_d M e ω ω ∧ Rd_entry_d (σ 6) e C) : M.mem q w' → M.mem q u' := by
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hZ hm hn hωX

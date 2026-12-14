@@ -15,7 +15,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ev_le_trans_l (K : M.Models KP) {ω f g h} (hω : M.IsOmega ω)
+theoremₛ ev_le_trans_l (K : M.Models KP) {ω f g h} (hω : M.IsOmega ω)
     (hg : M.IsSetFunctionFromTo I g ω ω) (hh : M.IsSetFunctionFromTo I h ω ω)
     (hf : Ev_le_d I ω f g) (hg' : Ev_le_d I ω g h) : Ev_le_d I ω f h := by
   obtain ⟨n, hn, hn'⟩ := hf
@@ -44,7 +44,7 @@ private set_predicate Ev_diag_min_d / ev_diag_min_m (C n k) in M using I :=
   ⟪Ev_diag_d(C, n, k) ∧ ∀ j ∈ k, ¬ Ev_diag_d(C, n, j)⟫
 
 /-- 在第 n 个坐标，取前 n+1 行的值的严格上界。 -/
-theorem ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω : M.IsOmega ω)
+theoremₛ ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω)
     (hN : M.IsFunctionSpace I N ω ω) (hC : M.IsSetFunctionFromTo I C ω N) :
     ∃ g, M.mem g N ∧ ∀ i f, M.PairMember I i f C → Ev_le_d I ω f g := by
   let K := ZF.modelsKP Z
@@ -54,18 +54,13 @@ theorem ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω : M.IsOmega ω)
     obtain ⟨m, hm, hmω⟩ := hω.1.2 n hn
     let η := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push n
     let φ : BinarySchema 2 := {code := closedₛ (ev_value_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-    let ψ : UnarySchema 3 := {code := closedₛ (Formula.existsMem (.bound 1)
-      (ev_value_m (𝒞 := 𝒞) (.bound 4) (.bound 3) .newest (.bound 1)))}
     have read i x : φ.denote η i x ↔ Ev_value_d I C n i x := readₛ ev_value_sat_l I _ _ _ _ _
-    have sat x : ψ.denote (η.push m) x ↔ ∃ i, M.mem i m ∧ Ev_value_d I C n i x := by
-      simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, ev_value_sat_l I]
-      rfl
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d Z ψ (η.push m) ω
+    obtainₛ D, hD := ⟪x ∈ ω | ∃ i ∈ m, Ev_value_d(C, n, i, x)⟫ using I
     have hD' x : M.mem x D ↔ ∃ i, M.mem i m ∧ φ.denote η i x := by
-      refine (hD x).trans ⟨fun h => ((sat x).mp h.2).imp (fun i h => ⟨h.1, (read i x).mpr h.2⟩), ?_⟩
+      refine (hD x).trans ⟨fun h => (h.2).imp (fun i h => ⟨h.1, (read i x).mpr h.2⟩), ?_⟩
       rintro ⟨i, hi, h⟩
       obtain ⟨f, hif, hnx⟩ := (read i x).mp h
-      exact ⟨(fn hif).output_mem_of_pairMember hnx, (sat x).mpr ⟨i, hi, f, hif, hnx⟩⟩
+      exact ⟨(fn hif).output_mem_of_pairMember hnx, ⟨i, hi, f, hif, hnx⟩⟩
     have hfin := ZF.finite_defined_image_l I Z hω
       (⟨m, hmω, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ : Finite_d I ω m) φ η (by
         intro i hi
@@ -82,14 +77,9 @@ theorem ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω : M.IsOmega ω)
     exact ⟨k, hk, fun i x hi hx => hb x ((hD' x).mpr ⟨i, (hm i).mpr
       (hi.elim Or.inl (fun e => Or.inr (fun a => e ▸ Iff.rfl))), (read i x).mpr hx⟩)⟩
   let η : Env M 1 := ⟨fun _ => C, fun _ => C⟩
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push C
   let θ : UnarySchema 2 := {code := closedₛ (ev_diag_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let φ : BinarySchema 2 := {code := closedₛ (.conj (.mem .newest (.bound 3))
-    (ev_diag_min_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest))}
-  have read n k : φ.denote ρ n k ↔ M.mem k ω ∧ Ev_diag_min_d I C n k := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, ev_diag_min_sat_l I Z.1]
-    rfl
-  obtain ⟨g, hg, h⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω) (by
+  obtainₛ g, hg, h := ⟪n ∈ ω ↦ k ∈ ω | k ∈ ω ∧ Ev_diag_min_d(C, n, k)⟫ using I
+  case total =>
     intro n hn
     have sat k : θ.denote (η.push n) k ↔ Ev_diag_d I C n k := readₛ ev_diag_sat_l I Z.1 _ _ _ _
     obtain ⟨k, hk, hc⟩ := cut n hn
@@ -99,21 +89,20 @@ theorem ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω : M.IsOmega ω)
       · exact e.symm ▸ hk
       · balance [o.transitive]
       · exact (hmin k h ((sat k).mpr hc)).elim
-    exact ⟨l, (read n l).mpr ⟨hlω, (sat l).mp hl, fun j hj h => hmin j hj ((sat j).mpr h)⟩⟩) (by
+    exact ⟨l, ⟨hlω, (sat l).mp hl, fun j hj h => hmin j hj ((sat j).mpr h)⟩⟩
+  case unique =>
     intro n _ k l hk hl
-    obtain ⟨hkω, hk, hkm⟩ := (read n k).mp hk
-    obtain ⟨hlω, hl, hlm⟩ := (read n l).mp hl
+    obtain ⟨hkω, hk, hkm⟩ := hk
+    obtain ⟨hlω, hl, hlm⟩ := hl
     exact (o.compare_eq_l Z.1 hkω hlω).elim id
-      (fun h => (h.elim (fun h => hlm k h hk) (fun h => hkm l h hl)).elim))
-    (fun n k _ h => ((read n k).mp h).1)
+      (fun h => (h.elim (fun h => hlm k h hk) (fun h => hkm l h hl)).elim)
   refine ⟨g, (hN g).mpr hg, fun i f hif => ⟨i, hC.input_mem_of_pairMember hif, fun n hn hni a b hna hnb => ?_⟩⟩
   have hi := hC.input_mem_of_pairMember hif
   have hle : M.mem i n ∨ i = n := (o.compare_eq_l Z.1 hi hn).elim Or.inr (fun h => Or.inl (h.resolve_right hni))
-  exact Or.inl (((read n b).mp ((h n b).mp hnb).2).2.1 i a hle ⟨f, hif, hna⟩)
+  exact Or.inl ((((h n b).mp hnb).2).2.1 i a hle ⟨f, hif, hna⟩)
 
 /-- 任一内部可数函数族最终有界。 -/
-theorem ev_countable_bound_l (Z : M.Models ZF) {ω N F} (hω : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (hF : M.MemberSubset F N) (hc : M.CardinalLessOrEqual I F ω) :
+theoremₛ ev_countable_bound_l (Z) {ω N F} (hω hN) (hF : M.MemberSubset F N) (hc : M.CardinalLessOrEqual I F ω) :
     Ev_bound_d I ω N F := by
   classical
   by_cases h : ∃ f, M.mem f F
@@ -124,25 +113,23 @@ theorem ev_countable_bound_l (Z : M.Models ZF) {ω N F} (hω : M.IsOmega ω)
       (hC.2.2 i hi).imp fun f h => ⟨hF f h.1, h.2⟩⟩
     obtain ⟨r, hr, h⟩ := ev_countable_seq_bound_l I Z hω hN g
     exact ⟨r, hr, fun f hf => by obtain ⟨i, _, hfi⟩ := he.1.2.2 f hf; exact h i f (ht f i hfi)⟩
-  · obtain ⟨g, hg⟩ := ZF.exists_identityBijection Z I ω
+  · obtainₛ g, hg := ⟪idₛ(ω)⟫ using I
     exact ⟨g, (hN g).mpr hg.1.1, fun f hf => (h ⟨f, hf⟩).elim⟩
 
-theorem ev_b_gt_omega_l (Z : M.Models ZF) {ω N κ} (hω : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (hκ : M.IsOrdinal κ) (hb : Ev_b_d I ω N κ) : M.mem ω κ := by
+theoremₛ ev_b_gt_omega_l (Z) {ω N κ} (hω hN) (hκ : M.IsOrdinal κ) (hb : Ev_b_d I ω N κ) : M.mem ω κ := by
   let K := ZF.modelsKP Z
   obtain ⟨F, hF, h, f, hf⟩ := hb.1
   rcases KP.ordinal_trichotomy_l K (hω.isOrdinal K) hκ with he | he | he
   · exact (h (ev_countable_bound_l I Z hω hN hF ⟨f, he.symm ▸ hf⟩)).elim
   · exact he
-  · obtain ⟨g, hg⟩ := ZF.exists_inclusionInjection Z I (hω.transitive K κ he)
+  · obtainₛ g, hg := ⟪κ ↪ ω⟫ using I via (hω.transitive K κ he)
     exact (h (ev_countable_bound_l I Z hω hN hF (ZF.exists_compositionInjection Z I hf hg))).elim
 
 private set_predicate Ev_cut_bound_d / ev_cut_bound_m (ω C i g) in M using I :=
   ⟪∀ B, Formula.satisfies_orderedPairMem_iff(i, B, C) → ∀ f ∈ B, Ev_le_d(ω, f, g)⟫
 
 /-- 无界数正则。较短共尾列的每个截断族有界，其上界族仍有界。 -/
-theorem ev_b_regular_l (Z : M.Models ZFC) {ω N κ} (hω : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (hκ : M.IsCardinal I κ) (hb : Ev_b_d I ω N κ) :
+theoremₛ ev_b_regular_l (Z : M.Models ZFC) .. (hω hN) (hκ : M.IsCardinal I κ) (hb) :
     M.IsRegularCardinal I κ := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
@@ -171,7 +158,7 @@ theorem ev_b_regular_l (Z : M.Models ZFC) {ω N κ} (hω : M.IsOmega ω)
     obtain ⟨hBF, b, hbκ, hbB⟩ := small i B hB
     obtain ⟨g, hg, hgb⟩ := ev_small_bound_l I hb hbκ (fun f hf => hF f (hBF f hf)) hbB
     exact ⟨g, hg, (read i g).mpr (fun B' hB' => hC.1.2 i B B' hB hB' ▸ hgb)⟩)
-  obtain ⟨U, hU⟩ := ZF.exists_range_of_setFunction z I hG.1 hG.2.1
+  obtainₛ U, hU := ⟪ranₛ(G)⟫
   have hGU : M.IsSetFunctionFromTo I G a U := ⟨hG.1, hG.2.1, fun i hi =>
     (hG.2.2 i hi).imp fun g hg => ⟨(hU g).mpr ⟨i, hg.2⟩, hg.2⟩⟩
   have onto : M.IsSetSurjectiveOnto I G a U := fun g hg =>

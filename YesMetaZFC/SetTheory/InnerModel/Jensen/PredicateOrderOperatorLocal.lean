@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_order_op_trace_l (k : M.Models KP) (ρ η : Env M 1) {C F p B : M.Domain}
+theoremₛ ra_order_op_trace_l (k : M.Models KP) (ρ η : Env M 1) {C F p B}
     (tc : M.TransitiveSet C) (hB : M.mem B C)
     (same : ∀ x, M.mem x C → (M.mem x (ρ.bound 0) ↔ M.mem x (η.bound 0))) :
     ra_order_op_s.matrix.toUnarySchema.denote ((ρ.push F).push p) B ↔
@@ -34,7 +34,7 @@ theorem ra_order_op_trace_l (k : M.Models KP) (ρ η : Env M 1) {C F p B : M.Dom
   · exact forall_congr' fun y => imp_congr_right fun _ => exists_congr fun x => and_congr_right fun _ =>
       exists_congr fun H => and_congr_right fun hH => ra_order_state_trace_l k ρ η tc (tc N hNC H hH) same
 
-theorem ra_order_history_trace_l (k : M.Models KP) (ρ η : Env M 1) {a p B : M.Domain}
+theoremₛ ra_order_history_trace_l (k ρ η) {a p B}
     (same : ∀ x, M.mem x B → (M.mem x (ρ.bound 0) ↔ M.mem x (η.bound 0))) :
     (rc_value_s ra_order_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) B ↔
       (rc_value_s ra_order_op_s).matrix.toUnarySchema.denote ((η.push a).push p) B := by
@@ -50,8 +50,8 @@ theorem ra_order_history_trace_l (k : M.Models KP) (ρ η : Env M 1) {a p B : M.
     and_congr_left' ⟨transfer ρ η same, transfer η ρ (fun x hx => (same x hx).symm)⟩
 
 /-- 从前缀算子的原证书读出全部微后继见证；这些见证已界在给定的传递集合内。 -/
-theorem ra_order_op_images_l (k : M.Models KP) (ρ : Env M 1) {C F p B : M.Domain}
-    (tc : M.TransitiveSet C) (hB : M.mem B C)
+theoremₛ ra_order_op_images_l (k ρ) {C F p B}
+    (tc hB)
     (h : ra_order_op_s.matrix.toUnarySchema.denote ((ρ.push F).push p) B) :
     ∃ X, Rd_fun_d .range F F F X ∧ ∀ x, M.mem x X → ∃ q w, M.mem q C ∧ M.mem w C ∧
       ra_order_state_s.matrix.toUnarySchema.denote ((ρ.push x).push q) w := by
@@ -65,9 +65,9 @@ theorem ra_order_op_images_l (k : M.Models KP) (ρ : Env M 1) {C F p B : M.Domai
     have hDC := tc B hB D hD
     exact ⟨q, w, by balance [tc] , by balance [tc] , h⟩⟩
 
-private theorem ra_order_join_in_l (k : M.Models KP) {C B Y p : M.Domain}
-    (cl : Rd_closed_d C) (tc : M.TransitiveSet C) (hB : M.mem B C) (tb : M.TransitiveSet B)
-    (hY : M.mem Y C) (sub : M.MemberSubset Y B) (ρ : Env M 1) (join : Rw_join_d Y p)
+private theoremₛ ra_order_join_in_l (k) {C B Y p}
+    (cl : Rd_closed_d C) (tc hB) (tb : M.TransitiveSet B)
+    (hY : M.mem Y C) (sub : M.MemberSubset Y B) (ρ) (join : Rw_join_d Y p)
     (pairs : ∀ q, M.mem q Y → ∃ V S, KPair_d M q V S) : Si_cert_d C (ra_order_lift_s rw_join_s) ρ Y p := by
   let ξ : Env M 0 := ⟨Fin.elim0, ρ.free⟩
   obtain_dep ⟨U, R, hU, hR, hp⟩ := join
@@ -102,8 +102,8 @@ private theorem ra_order_join_in_l (k : M.Models KP) {C B Y p : M.Domain}
   exact ⟨D, hD, td, hpD, by balance [Iff.mpr, ra_order_lift_matrix_l]⟩
 
 /-- 用已有传递界内的全部微后继见证装配算子证书。 -/
-theorem ra_order_op_in_l (k : M.Models KP) (ρ : Env M 1) {C B F p : M.Domain}
-    (cl : Ra_closed_d (ρ.bound 0) C) (tc : M.TransitiveSet C) (hB : M.mem B C) (tb : M.TransitiveSet B)
+theoremₛ ra_order_op_in_l (k ρ) {C B F p}
+    (cl : Ra_closed_d (ρ.bound 0) C) (tc hB tb)
     (hF : M.mem F C) (hop : ra_order_op_s.schema.denote ρ F p)
     (steps : ∀ x, (∃ i, Rd_entry_d i x F) → ∃ q w, M.mem q B ∧ M.mem w B ∧
       ra_order_state_s.matrix.toUnarySchema.denote ((ρ.push x).push q) w)

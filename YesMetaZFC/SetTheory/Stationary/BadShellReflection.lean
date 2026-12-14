@@ -16,7 +16,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 -- 所有任务沿同一个强目标和同一个临界点作坏壳反证。
-theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ bh_woodin_common_reflect_l {ω δ V A J a} (hω : M.IsOmega ω)
     (hd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
     (fn : M.IsSetFunctionFromTo I A ω J)
     (tasks : ∀ n D, M.PairMember I n D A → Ct_predense_d I ω V D) :
@@ -35,7 +35,7 @@ theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega �
   have limitL := regular.isLimitOrdinal
   have measurable := strong.measurable_l Z₀ hω rank limit hκL
   obtain_dep ⟨K,rankK⟩ := ZF.v_exists_l I Z₀ strong.critical.ordinal
-  obtain_dep ⟨U,power⟩ := ZF.exists_powerSet Z₀ K
+  obtainₛ U, power := ⟪𝒫(K)⟫
   refine_pack ⟨κ,K,U,hκ,measurable,rankK,ak K rankK,power,?_⟩
   intro n D hD
   obtain_dep ⟨E,inter⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) D K
@@ -63,7 +63,7 @@ theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega �
     exact bh_stationary_incompatible_l hZFC hω rank limit strong rankW limitL hκL rankK power iu
       subE ie bad stationary hbE bV ⟨c,cV,ca,cb⟩
   -- 非平稳性给实际函数图；先造一个常值图，使空坏壳族也使用同一判据。
-  obtain_dep ⟨F₀,fn₀,_⟩ := ZF.exists_constantFunction Z₀ I (source := T) ((power K).mpr (fun _ h => h))
+  obtainₛ F₀, fn₀, _ := ⟪T ↦ K⟫ using I via ((power K).mpr (fun _ h => h))
   have avoiding : ∃ F, M.IsSetFunctionFromTo I F T U ∧ ∀ Z, M.mem Z C → ¬ Fs_closed_d I ω F Z := by
     apply Classical.byContradiction
     intro no
@@ -81,8 +81,7 @@ theorem bh_woodin_common_reflect_l {ω δ V A J a : M.Domain} (hω : M.IsOmega �
   exact avoid Z ((bad Z).mpr ⟨elem,small,hk,he,no⟩) closed
 
 /-- 单个预稠密任务的完整坏壳反证，同时生产实际避免 club 和捕获端延伸。 -/
-theorem bh_woodin_reflect_l {ω δ V D a : M.Domain} (hω : M.IsOmega ω)
-    (hd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
+theoremₛ bh_woodin_reflect_l {ω δ V D a} (hω hd rank ha)
     (predense : Ct_predense_d I ω V D) :
     ∃ κ K U E C T F, M.mem κ δ ∧ Measurable_d I κ ∧ V_d I κ K ∧ M.mem a K ∧
       M.IsPowerSetOf U K ∧ Sp_inter_d D K E ∧ Bh_badset_d I ω κ K U E C ∧
@@ -90,8 +89,8 @@ theorem bh_woodin_reflect_l {ω δ V D a : M.Domain} (hω : M.IsOmega ω)
       (∀ Z, M.mem Z C → ¬ Fs_closed_d I ω F Z) ∧
       ∀ Z, Bh_elem_d I ω U Z → M.CardinalLessOrEqual I Z ω → M.mem κ Z → M.mem E Z →
         Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
-  obtain_dep ⟨J,hJ⟩ := KP.exists_singleton (ZF.modelsKP Z₀) D
-  obtain_dep ⟨A,fn,read⟩ := ZF.exists_constantFunction Z₀ I (source := ω) ((hJ D).mpr rfl)
+  obtainₛ J, hJ := ⟪{D}⟫
+  obtainₛ A, fn, read := ⟪ω ↦ D⟫ using I via ((hJ D).mpr rfl)
   obtain_dep ⟨κ,K,U,hκ,measurable,rankK,ak,power,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn (fun n E edge => by
       have eq := ((read n E).mp edge).2

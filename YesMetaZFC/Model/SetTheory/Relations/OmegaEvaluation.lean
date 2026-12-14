@@ -3,7 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Source.OmegaClosed
 import YesMetaZFC.SetTheory.CountableChoice
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 原关系中固定定义域上的公式统一化
 
@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem Sc_uniform_d.formula_l {ω X R : M.Domain} (hω : M.IsOmega ω) (nx : ∃ x, M.mem x X)
+theoremₛ Sc_uniform_d.formula_l {ω X R} (hω : M.IsOmega ω) (nx : ∃ x, M.mem x X)
     (D : (smdl_structure_l I (R := R) nx).Domain) (uniform : Sc_uniform_d I ω X R D.val)
     {p} (φ : BinarySchema p) (ρ : Env (smdl_structure_l I (R := R) nx) p)
     (total : ∀ x, (smdl_structure_l I (R := R) nx).mem x D → ∃ y, φ.denote ρ x y) :
@@ -25,7 +25,7 @@ theorem Sc_uniform_d.formula_l {ω X R : M.Domain} (hω : M.IsOmega ω) (nx : �
   obtain_dep ⟨z, n, G, r, v, program, hv, compile⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have hi k := num_mem_l hZF.1 hω (hv k)
   have inj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨a, ha, params⟩ := senv_params_l I hZF hE nx v
     (fun k => (((ρ.push D).push D).bound k).val) inj hi (fun k => (((ρ.push D).push D).bound k).property)
   have ne : v (Fin.succ 0) ≠ v 0 := fun h => Fin.succ_ne_zero 0 (inj h)
@@ -65,7 +65,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z₁ : M.Domain}
+theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z₁}
     (hω : M.IsOmega ω) (hDC : Dc_d I ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j)
     (ext : Rf_ext_d I X R) (old : Rr_layer_d I ω X R w₀ z₀) (next : Rr_layer_d I ω Y S w₁ z₁)
@@ -116,7 +116,7 @@ theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z�
     obtain_dep ⟨f, _, hnf⟩ := fG.2.1 n hn
     obtain_dep ⟨E, d, b, a, F, hnE, hb, ff, hba, hfF, val⟩ := (read n f).mp (select n f hnf)
     exact ⟨b, hb, (row n b).mpr ⟨E, f, d, a, F, hnE, hnf, ff, hba, hfF, val⟩⟩)
-  obtain_dep ⟨a, fa, comp⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) fb) fu
+  obtainₛ a, fa, comp := ⟪u ∘ b⟫ via (fn0_function_l (ZF.modelsKP hZF) fb), fu
   obtain_dep ⟨A, fA, gA⟩ := capture a (fn0_of_function_l (ZF.modelsKP hZF) fa) (fun n x hnx => by
     obtain_dep ⟨_, b, _, hbx⟩ := (comp n x).mp hnx
     exact inside b x hbx)

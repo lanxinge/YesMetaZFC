@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem cl_name_range_move_l {ω c d X R Y S C C' T T' j : M.Domain}
+private theoremₛ cl_name_range_move_l {ω c d X R Y S C C' T T' j}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (sx : Smem_d I c X R) (sy : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (tt : Rd_entry_d T T' j) (cc : Rd_entry_d C C' j) (range : M.IsRangeOf I T C) :
@@ -57,9 +57,8 @@ private theorem cl_name_range_move_l {ω c d X R Y S C C' T T' j : M.Domain}
     ⟨Fin.cases ⟨T',β⟩ (fun _ => ⟨C',g⟩),fun _ => ⟨C',g⟩⟩
     (Fin.cases tt (fun _ => cc))).mp ((read sx tx α f).mpr range))
 
-private theorem cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (sx : Smem_d I c X R) (sy : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
+private theoremₛ cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j}
+    (hw tx ty sx sy map)
     (kk : Rd_entry_d κ κ' j) (ee : Rd_entry_d E E' j) (ff : Rd_entry_d F F' j)
     (compl : ∀ α, M.mem α F ↔ M.mem α κ ∧ ¬ M.mem α E) :
     ∀ α, M.mem α F' ↔ M.mem α κ' ∧ ¬ M.mem α E' := by
@@ -79,16 +78,16 @@ private theorem cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j : M
 
 /-- 对每个实际加强档案，像条件族的所有自环都在原加强图中。
     这是固定关系上的逐元素检验，可在地面模型表述。 -/
-theorem Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g i R T T' : M.Domain}
-    {v : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p a x v)
+theoremₛ Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g i R T T'}
+    {v} (Q : Co_prepared_q_d CM ω Ω A z X p a x v)
     (P : Co_pmax_condition_d Z ω Ω z q) (S : Co_pmax_condition_d Z ω Ω z s)
     (sameD : P.D = Q.D) (sameJ : P.J.val = Q.J.val)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
+    (wf : WellFounded M.mem) (hw) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω) (iw : M.mem i ω)
     (hH : H_d I Ω H) (baire : Baire_d I ω B) (sub : M.MemberSubset A B) (index : Kc_index_d I ω f g)
     (codes : ∀ p r, Rd_entry_d p r R ↔ ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p r i)
     (source : ∀ r, M.mem r T → Kh_counted_in_d Q.D ω r ∧ Rd_entry_d r r R)
-    {t : Fin 19 → M.Domain} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val s t)
+    {t} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val s t)
     (tt : Rd_entry_d T T' (t 14)) :
     ∀ r, M.mem r T' → Rd_entry_d r r R := by
   let lim := co_hartogs_omega_limit_l K hw hΩ
@@ -111,21 +110,17 @@ theorem Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g i 
 
 /-- 一个实际加强的保存档案把运行、值域以及两侧决定集送到同一个传递标记行。
     对该行高度以下的每一位，从像族中读出有内部计数证书的实际决定条件。 -/
-theorem Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o C T E F V U : M.Domain}
-    {v : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p a x v)
-    (P : Co_pmax_condition_d Z ω Ω z q) (S : Co_pmax_condition_d Z ω Ω z s)
-    (sameD : P.D = Q.D) (sameJ : P.J.val = Q.J.val)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω) (ow : M.mem o ω)
-    (hH : H_d I Ω H) (baire : Baire_d I ω B) (sub : M.MemberSubset A B) (index : Kc_index_d I ω f g)
+theoremₛ Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o C T E F V U}
+    {v} (Q P S sameD sameJ wf hw hΩ zero zw) (ow : M.mem o ω)
+    (hH baire sub index)
     (yes : ∀ p α, Rd_entry_d p α V ↔ ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p α o)
     (no : ∀ p α, Rd_entry_d p α U ↔ ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p α z)
     (cD : M.mem C Q.D) (tD : M.mem T Q.D) (eD : M.mem E Q.D) (fD : M.mem F Q.D)
-    (range : M.IsRangeOf I T C)
+    (range)
     (pos : Co_name_chain_bits_d Q.D ω z f g o Q.A₀ C Q.k.val E)
     (neg : Co_name_chain_bits_d Q.D ω z f g z Q.A₀ C Q.k.val F)
     (compl : ∀ α, M.mem α F ↔ M.mem α Q.k.val ∧ ¬ M.mem α E)
-    {t : Fin 19 → M.Domain} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val s t) :
+    {t} (archive) :
     M.TransitiveSet (t 12) ∧ Smem_d I (t 11) (t 12) (t 13) ∧
     ∃ T' E', Rd_entry_d T T' (t 14) ∧ Rd_entry_d E E' (t 14) ∧
       Cl_name_marker_bits0_d ω S.k.val (t 12) T' E' V U := by

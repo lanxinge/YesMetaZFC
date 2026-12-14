@@ -10,14 +10,14 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem pr_base_model_l (k : M.Models KP) {c H D S : M.Domain}
+private theoremₛ pr_base_model_l (k : M.Models KP) {c H D S}
     (hs : Spred_d (kp_pair_l k) c H D S) (ne : Nonempty {x // M.mem x H}) {n}
     (ρ : Env (smdl_structure_l (kp_pair_l k) (R := S) hs.1.2.1) n) (p : Formula 1 n) :
     Formula.satisfies ρ (pr_base_m p) ↔ Formula.satisfies (⟨ρ.bound, ρ.free⟩ : Env (rt_model_l H ne) n) p := by
   exact (spred_core_sat_l _ k hs ne (source_core_l p) ⟨ρ.bound, ρ.free⟩).trans (source_core_sat_l p _)
 
 /-- 子结构对原层中的 Σ₁ 见证闭合，则实际包含保持全部带谓词 Σ₁ 公式。 -/
-theorem spred_s1sub_of_witness_l (k : M.Models KP) {c C A R d H S : M.Domain}
+theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
     (hs : Spred_d (kp_pair_l k) c C A R) (sub : Ssub_d (kp_pair_l k) c d C R H S)
     (witness : ∀ {n} {p : Formula 1 (n+1)}, Pr_sigma1_d p → p.FreeClosed →
       ∀ η : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) n,
@@ -128,7 +128,7 @@ theorem spred_s1sub_of_witness_l (k : M.Models KP) {c C A R d H S : M.Domain}
   exact ⟨fun p cp hp η ρ eq => (elementary hp cp ρ η (fun j => (eq j).symm)).symm⟩
 
 /-- 实际嵌入的像若对 Σ₁ 见证闭合，则同一张图是 Σ₁ 初等图。 -/
-theorem spred_s1map_of_witness_l (Z : M.Models ZF) {ω c X A R d Y B S j : M.Domain}
+theoremₛ spred_s1map_of_witness_l (Z : M.Models ZF) {ω c X A R d Y B S j}
     (hw : M.IsOmega ω) (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R)
     (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
     (f : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X Y)
@@ -140,7 +140,7 @@ theorem spred_s1map_of_witness_l (Z : M.Models ZF) {ω c X A R d Y B S j : M.Dom
     Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1 := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D,range⟩ := ZF.exists_range_of_setFunction Z I f.1.1 f.1.2.1
+  obtainₛ D, range := ⟪ranₛ(j)⟫
   have subD x (hx : M.mem x D) := ((range x).mp hx).elim fun _ => f.1.output_mem_of_pairMember
   have neD : ∃ x, M.mem x D := by
     obtain ⟨a,aX⟩ := sx.1.2.1

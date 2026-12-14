@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Boolean.DensePush
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.SetTheory.Reflection.ReflectedSeed
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全乘积任务的实际滤子列及逐坐标进度
 
@@ -22,14 +22,14 @@ set_predicate Fp_ready_check_d / fp_ready_m (n H d) in M using I satisfies fp_re
     ∃ K, Formula.satisfies_orderedPairMem_iff(i, K, H) ∧ p ∈ K⟫
 
 
-theorem fp_ready_sat_l {k} (ρ : Env M k) (n H d : Term k) :
+theoremₛ fp_ready_sat_l {k} (ρ : Env M k) (n H d : Term k) :
     Formula.satisfies ρ (fp_ready_m (𝒞 := 𝒞) n H d) ↔
       Fp_ready_d I (n.eval ρ) (H.eval ρ) (d.eval ρ) := by
   simp (disch := assumption) only [fp_ready_read_l (M := M) (I := I), Fp_ready_check_d, Fp_ready_d]
   exact ⟨fun h i p hi => h i hi p,fun h i hi p => h i p hi⟩
 
 /-- 实际追加的滤子列接受新坐标块，当且仅当旧块已接受且末条件属于新滤子。 -/
-theorem fp_ready_snoc_l (hE : Extensional M) {n m F F' q t p K : M.Domain}
+theoremₛ fp_ready_snoc_l (hE : Extensional M) {n m F F' q t p K}
     (succ : M.SuccessorOf m n) (ft : M.IsSetFunction I t) (cut : M.IsRestrictionOf I q t n)
     (last : M.PairMember I n p t) (ff : M.IsSetFunction I F')
     (keep : M.IsRestrictionOf I F F' n) (new : M.PairMember I n K F') :
@@ -51,13 +51,13 @@ theorem fp_ready_snoc_l (hE : Extensional M) {n m F F' q t p K : M.Domain}
       exact ⟨K,new,ft.2 n p s last is ▸ pK⟩
 
 /-- 任务的下一坐标由实际滤子完成，整个新前缀序列也在背景中构造。 -/
-theorem fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K : M.Domain} (hw : M.IsOmega ω)
+theoremₛ fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K} (hw : M.IsOmega ω)
     (hn : M.mem n ω) (seq : M.IsSequenceOfLength I H n) (fd : M.IsSetFunction I d)
     (ready : Fp_ready_d I n H d) (next : M.PairMember I n p d) (accepted : M.mem p K) :
     ∃ m H', M.SuccessorOf m n ∧ M.mem m ω ∧ M.IsSequenceOfLength I H' m ∧
       M.IsRestrictionOf I H H' n ∧ M.PairMember I n K H' ∧ Fp_ready_d I m H' d := by
-  obtain_dep ⟨V,range⟩ := ZF.exists_range_of_setFunction hZF I seq.2.1 seq.2.2
-  obtain_dep ⟨W,insert⟩ := KP.exists_insert (ZF.modelsKP hZF) V K
+  obtainₛ V, range := ⟪ranₛ(H)⟫ via seq.2
+  obtainₛ W, insert := ⟪V ∪ {K}⟫
   have fn : M.IsSetFunctionFromTo I H n W := ⟨seq.2.1,seq.2.2,fun i hi => by
     obtain_dep ⟨v,iv⟩ := (seq.2.2 i).mp hi
     exact ⟨v,(insert v).mpr (Or.inl ((range v).mpr ⟨i,iv⟩)),iv⟩⟩
@@ -76,12 +76,10 @@ theorem fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K : M.Domain} (hw : M.
     exact ⟨K,last.last_value,fd.2 n p q next iq ▸ accepted⟩
 
 /-- 已兑现整块时，所选全乘积稠密条件进入该同一实际滤子。 -/
-theorem fp_ready_filter_l (hZF : M.Models ZF) (n H P : M.Domain) :
+theoremₛ fp_ready_filter_l (hZF) (n H P : M.Domain) :
     ∃ K, ∀ d, M.mem d K ↔ M.mem d P ∧ Fp_ready_d I n H d := by
-  let ρ : Env M 2 := ⟨fun i => [n,H].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { code := closedₛ fp_ready_m (𝒞 := 𝒞) (.bound 1) (.bound 2) .newest }
-  obtain_dep ⟨K,members⟩ := ZF.separation_exists_d hZF φ ρ P
-  exact ⟨K,fun d => (members d).trans (and_congr_right fun _ => readₛ fp_ready_sat_l I ..)⟩
+  obtainₛ K, members := ⟪d ∈ P | fp_ready_sat_l(n, H, d)⟫ using I
+  exact ⟨K,members⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -96,7 +94,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem fp_start_l {ω A U : M.Domain} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω U) :
+theoremₛ fp_start_l {ω A U} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ P R o C S, Fp_product_d hZF ω A P R ∧ (∀ x, ¬ M.mem x o) ∧ M.mem o ω ∧
       M.IsSequenceOfLength I o o ∧ Fp_prefix_d hZF ω A o C S ∧
       Generic_d M C S C (fun q => M.mem q C ∧ Fp_ready_d I o o q) := by
@@ -139,10 +137,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_prefix_d.zero_comparison_l {ω A o C S Q T : M.Domain} (stage : Fp_prefix_d hZF ω A o C S)
+theoremₛ Fp_prefix_d.zero_comparison_l {ω A o C S Q T} (stage : Fp_prefix_d hZF ω A o C S)
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x o)
     (space : Fseq_space_d I ω o Q) (L : Cond_order_d M Q T Q)
-    {H : M.Domain → Prop} (generic : Generic_d M C S C H) :
+    {H} (generic : Generic_d M C S C H) :
     ∃ Γ, H o ∧ Dmap_at_d Q T Q C S C Γ o ∧
       (∀ p, Pull_generic_d M Γ H p ↔ M.mem p Q) ∧
       Generic_d M Q T Q (fun p => M.mem p Q) ∧
@@ -172,7 +170,7 @@ theorem Fp_prefix_d.zero_comparison_l {ω A o C S Q T : M.Domain} (stage : Fp_pr
   have nzC : o ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hoC)
   have O := stage.order_l hZF
   obtain_dep ⟨v,pair⟩ := (I).total o o
-  obtain ⟨Γ,single⟩ := KP.exists_singleton (ZF.modelsKP hZF) v
+  obtainₛ Γ, single := ⟪{v}⟫
   have entries p q : Entry_d M p q Γ ↔ p = o ∧ q = o := by
     constructor
     · rintro ⟨w,pq,hw⟩
@@ -226,7 +224,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem fp_ready_fixed_l {ω c d X R Y S π n F G q : M.Domain}
+theoremₛ fp_ready_fixed_l {ω c d X R Y S π n F G q}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y π)
     (fg : Rd_entry_d F G π) (fn : M.IsSetFunction I G)
@@ -254,7 +252,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意壳内三参数的投影集合仍在壳内；其像是秩层中条件域的实际子集。 -/
-theorem Rf_hull_d.filter_project_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.filter_project_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (C U H : M.Domain) (hC : M.mem C P) (hU : M.mem U P) (hH : M.mem H P) :
     ∃ K, M.mem K P ∧ Fp_filter_project_d C U H K := by

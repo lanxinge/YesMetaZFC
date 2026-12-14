@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Reflection.SkolemSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 完整内部赋值上的 Tarski–Vaught 条件
 
@@ -24,7 +24,7 @@ set_predicate Stv_check_d / stv_m (ω c X C N) in M using I satisfies stv_read_l
   ⟪∀ a ∈ C, ∀ i ∈ ω, ∀ f, Formula.satisfies_isFunctionFromTo_iff(f, ω, N) →
     tv_wit_sat_l(ω, c, X, a, i, f) → tv_wit_sat_l(ω, c, N, a, i, f)⟫
 
-theorem stv_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X C N : Term d) :
+theoremₛ stv_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X C N : Term d) :
     Formula.satisfies ρ (stv_m (𝒞 := 𝒞) ω c X C N) ↔
       Stv_d I (ω.eval ρ) (c.eval ρ) (X.eval ρ) (C.eval ρ) (N.eval ρ) := by
   simp only [stv_read_l I hE, Stv_check_d, Stv_d, Tv_wit_d]

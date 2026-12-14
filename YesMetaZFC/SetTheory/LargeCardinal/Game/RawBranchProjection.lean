@@ -21,9 +21,9 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 同一原请求的两份短图通过实际历史事件识别字母。 -/
-theorem Tg_raw_request_d.play_value_l (hKP : M.Models KP)
-    {Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ z k D r q A f s i n x y : M.Domain}
-    {frame : Tg_raw_archive_frame_d M.Domain} {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.play_value_l (hKP : M.Models KP)
+    {Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ z k D r q A f s i n x y}
+    {frame} {v}
     (request : Tg_raw_request_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ X R w η C χ z k D r q frame v)
     (ext : Rf_ext_d I X R)
     (prior : Tg_prefix_d I k A X R C (v 4) (v 3) (v 20) z q f)
@@ -59,12 +59,12 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原档案视图和根方块从同一完整条目读取，不重新选择共同图。 -/
-theorem Tg_raw_iteration_d.archive_value_l
-    {Ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A m r : M.Domain}
-    {v : Fin 20 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_raw_iteration_d.archive_value_l
+    {Ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A m r}
+    {v} {a}
     (state : Tg_raw_iteration_d hZF Ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A v a)
     (row : Tg_raw_archive_row_d M.Domain) (entry : Rd_entry_d m r (v 13))
-    (tuple : Rt_tuple_d row.values_d r) {w : Fin 54 → M.Domain}
+    (tuple : Rt_tuple_d row.values_d r) {w}
     (code : Tg_saved_code_d row.X row.R row.w row.U row.q w) :
     ∃ l V Γ g s,
       Ic_common_d Kp row.X row.R (v 0) (v 1) row.L l row.U V Γ g ∧
@@ -83,10 +83,10 @@ theorem Tg_raw_iteration_d.archive_value_l
       source.ext state.play play point value actual⟩
 
 /-- 指标的后继阶段与档案阶段实际合并，保证所选短图可比较该原字母。 -/
-theorem Tg_raw_iteration_run_d.archive_play_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.archive_play_l
+    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
     (played : ∀ n t q, Rd_entry_d n t H → Rt_coord_d (19 : Fin 66) t q → M.IsRestrictionOf Kp q f n) :
     Tg_raw_archive_play_d Kp ω D₀ (U 5) H f := by
   intro m r row entry tuple w code i hi
@@ -124,9 +124,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定所选共同图上的实际原生求值，在当前请求中保留同一背景数字。 -/
-theorem Tg_raw_iteration_d.archive_transport_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A m r l V Γ g q s z i n x : M.Domain}
-    {v : Fin 20 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_raw_iteration_d.archive_transport_l
+    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A m r l V Γ g q s z i n x}
+    {v} {a}
     (state : Tg_raw_iteration_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A v a)
     (root : Zc_model_d I ω c X₀ R₀) (row : Tg_raw_archive_row_d M.Domain)
     (entry : Rd_entry_d m r (v 13)) (tuple : Rt_tuple_d row.values_d r)
@@ -190,16 +190,16 @@ theorem Tg_raw_iteration_d.archive_transport_l
     by balance [Iff.mpr, rf_val_native_l, state.model.2.1]⟩
 
 /-- 任一真实有限档案像的取值，都来自原对局同指标字母在同一根腿下的像。 -/
-theorem Tg_raw_iteration_run_d.archive_real_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b d N W P j₀ m k : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.archive_real_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b d N W P j₀ m k}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
-    (root : Zc_model_d I ω c X₀ R₀) (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    (root) (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (input : Fn0_d ω A f)
     (played : ∀ n t q, Rd_entry_d n t H → Rt_coord_d (19 : Fin 66) t q → M.IsRestrictionOf I q f n)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N) (rootLeg : Rd_entry_d o j₀ P)
-    {v : Fin 5 → M.Domain} (trace : Tg_raw_archive_image_d (U 5) P m k v)
+    {v} (trace : Tg_raw_archive_image_d (U 5) P m k v)
     (finite : M.mem (v 0) ω) (graph : Tg_graph_d I (v 0) (v 2)) :
     ∀ i y, Rd_entry_d i y (v 2) → ∃ x, Rd_entry_d i x f ∧ Rd_entry_d x y j₀ := by
   obtain_dep ⟨r,row,entry,tuple,index,w,code,j,leg,images⟩ := trace
@@ -243,10 +243,10 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H : M.Domain}
 
-theorem Tg_raw_iteration_run_d.archive_tree_l
+theoremₛ Tg_raw_iteration_run_d.archive_tree_l
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
-    {b d N W P j₀ m i : M.Domain} {v : Fin 5 → M.Domain}
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {b d N W P j₀ m i} {v}
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (root : Rd_entry_d o j₀ P) (trace : Tg_raw_archive_image_d (U 5) P m i v) :
     Rd_entry_d S₀ (v 1) j₀ := by
@@ -256,11 +256,11 @@ theorem Tg_raw_iteration_run_d.archive_tree_l
   exact cone.commute o row.i row.p j₀ j edge root leg S₀ (w 19) (v 1) (name w code) (images 1)
 
 /-- 由真实列的一行取得根腿，继而识别同锥全部档案的树名。 -/
-theorem Tg_raw_iteration_run_d.archive_sequence_tree_l
-    (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
-    {b d N W P L J F : M.Domain} (branch : It_branch_d ω (U 0) b)
-    (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
+theoremₛ Tg_raw_iteration_run_d.archive_sequence_tree_l
+    (h)
+    .. (u)
+    {b d N W P L J F} (branch : It_branch_d ω (U 0) b)
+    (cone)
     (seq : Tg_raw_archive_sequence_d I ω N (U 5) P b L J F) :
     ∃ j₀ S, Rd_entry_d o j₀ P ∧ M.mem S N ∧ Rd_entry_d S₀ S j₀ ∧
       ∀ m i (v : Fin 5 → M.Domain), Tg_raw_archive_image_d (U 5) P m i v → v 1 = S := by
@@ -304,10 +304,10 @@ noncomputable def Tg_raw_archive_union_d (ω o S₀ D T Q G b : M.Domain) : Prop
     ∃ Y q, Tg_cofinal_branch_d hZF ω Y S q ∧ Tg_join_d I ω (g 0) (g 1) (g 2) q
 
 /-- 不预设奇数尾段；任意原良基枝直接生产同一个根树像中的三图合成。 -/
-theorem Tg_raw_iteration_run_d.branch_union_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H b : M.Domain}
+theoremₛ Tg_raw_iteration_run_d.branch_union_l
+    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H b}
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
     (wf : It_wf_branch_d hZF ω ω (U 0) (U 1) (U 2) b) :
     Tg_raw_archive_union_d hZF ω o S₀ (U 5) (U 0) (U 1) (U 2) b := by
   obtain_dep ⟨B,_,_,tail⟩ := h.wf_tail_l hZF u wf
@@ -355,8 +355,8 @@ noncomputable def Tg_raw_archive_full_tree_d (ω o S₀ D T Q G b Y₀ F₀ : M.
       Rd_entry_d Y₀ Y' j ∧ Rd_entry_d F₀ F' j ∧ Fseq_space_d I ω Y' F' ∧ Tree_d F' S ∧
       Fn0_d ω Y' q ∧ Branch_d F' S q
 
-theorem Tg_raw_archive_union_d.tree_l
-    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H b w z Y₀ F₀ : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_raw_archive_union_d.tree_l
+    {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H b w z Y₀ F₀} {U}
     (bundle : Tg_raw_archive_union_d hZF ω o S₀ (U 5) (U 0) (U 1) (U 2) b)
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
     (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U) (model : Smdl_d I c X₀ R₀)
@@ -405,9 +405,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_archive_full_tree_d.projection_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b Y₀ F₀ : M.Domain}
-    {U : Fin 6 → M.Domain}
+theoremₛ Tg_raw_archive_full_tree_d.projection_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b Y₀ F₀}
+    {U}
     (full : Tg_raw_archive_full_tree_d hZF ω o S₀ (U 5) (U 0) (U 1) (U 2) b Y₀ F₀)
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
     (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
@@ -451,16 +451,13 @@ theorem Tg_raw_archive_full_tree_d.projection_l
     q,g 1,g 2,fq,bq,graph 1,graph 2,join⟩
 
 /-- 指定任意良基枝后才构造该枝自己的目标；输入对局已由同表策略逐轮实现。 -/
-theorem Tg_raw_iteration_run_d.wf_projection_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b z Y₀ F₀ : M.Domain}
-    (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
-    (root : Zc_model_d I ω c X₀ R₀)
-    (cut : Tg_root_cut_d I c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
+theoremₛ Tg_raw_iteration_run_d.wf_projection_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A X K r a f H b z Y₀ F₀}
+    (h)
+    {U} (u root cut)
     (numbers : Rr_layer_d I ω X₀ R₀ w₀ z) (space : Sc_fseq_d I w₀ Y₀ F₀ X₀ R₀)
     (closed : Rr_truth_d I X₀ R₀ (tree_m (.bound 1) .newest) (Fin.cases S₀ (fun _ : Fin 1 => F₀)))
-    (input : Fn0_d ω A f)
-    (played : ∀ n s q, Rd_entry_d n s H → Rt_coord_d (19 : Fin 66) s q → M.IsRestrictionOf I q f n)
+    (input played)
     (wf : It_wf_branch_d hZF ω ω (U 0) (U 1) (U 2) b) :
     ∃ d N W P j Y' F' S' f', Smem_d I d N W ∧ M.TransitiveSet N ∧ It_source_d hZF ω d ∧
       It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P ∧ Rd_entry_d o j P ∧

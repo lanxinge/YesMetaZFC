@@ -19,7 +19,7 @@ noncomputable abbrev standard_m : Structure.{0, 0, 0, 0} signature_m where
     | .mul, .cons m (.cons n .nil) => m * n
   relInterp | .mem, .cons n (.cons X .nil) => X n
 
-theorem number_sat_m (k : Logic.Arithmetic.Robinson.base_m) : (number_m k).TrueIn standard_m := by
+theoremₛ number_sat_m (k : Logic.Arithmetic.Robinson.base_m) : (number_m k).TrueIn standard_m := by
   apply (Automation.ModelClosure.forall_close_iff _).mpr
   intro η
   cases k <;> simp only [Logic.Arithmetic.Robinson.template_m, Formula.satisfies,
@@ -36,7 +36,7 @@ theorem number_sat_m (k : Logic.Arithmetic.Robinson.base_m) : (number_m k).TrueI
   · exact Nat.mul_zero _
   · exact Nat.mul_succ _ _
 
-theorem models_m : Theory.Models standard_m theory_m := by
+theoremₛ models_m : Theory.Models standard_m theory_m := by
   intro φ h
   cases h with
   | number k => exact number_sat_m k
@@ -56,7 +56,7 @@ theorem models_m : Theory.Models standard_m theory_m := by
     apply (comprehension_sat_m φ η).mpr
     exact ⟨fun n => Formula.satisfies (η.pushFree n) φ, fun _ => Iff.rfl⟩
 
-theorem consistent_m : ¬Derives theory_m [] (.falsum : Sentence signature_m) := by
+theoremₛ consistent_m : ¬Derives theory_m [] (.falsum : Sentence signature_m) := by
   intro h
   exact h.sound models_m Env.empty (by intro φ hφ; cases hφ)
 

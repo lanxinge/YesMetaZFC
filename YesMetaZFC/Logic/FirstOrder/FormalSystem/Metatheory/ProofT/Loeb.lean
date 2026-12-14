@@ -19,11 +19,11 @@ structure DerivabilityConditions_m {σ : Signature.{u, v, w}} (T : Theory σ)
 namespace DerivabilityConditions_m
 variable {σ : Signature.{u, v, w}} {T : Theory σ} {F : Sentence σ → Sentence σ}
 
-theorem imp_m (D : DerivabilityConditions_m T F) {φ ψ : Sentence σ}
+theoremₛ imp_m (D : DerivabilityConditions_m T F) {φ ψ : Sentence σ}
     (h : Derives T [] (.imp φ ψ)) : Derives T [] (.imp (F φ) (F ψ)) :=
   Derives.imp_elim (D.distribution_m φ ψ) (D.necessitation_m h)
 
-theorem iff_m (D : DerivabilityConditions_m T F) {φ ψ : Sentence σ}
+theoremₛ iff_m (D) {φ ψ : Sentence σ}
     (h : Derives T [] (.iff φ ψ)) : Derives T [] (.iff (F φ) (F ψ)) :=
   Derives.imp_elim
     (Derives.imp_elim (Derives.logical_axiom (.biconditional_intro (F φ) (F ψ)))
@@ -31,7 +31,7 @@ theorem iff_m (D : DerivabilityConditions_m T F) {φ ψ : Sentence σ}
     (D.imp_m (Derives.imp_elim (Derives.logical_axiom (.biconditional_elim_right φ ψ)) h))
 
 /-- 固定点 ψ ↔ (□ψ → φ) 给出内部 Löb 公式。 -/
-theorem loeb_axiom_m (D : DerivabilityConditions_m T F)
+theoremₛ loeb_axiom_m (D)
     (φ ψ : Sentence σ) (hψ : Derives T [] (.iff ψ (.imp (F ψ) φ))) :
     Derives T [] (.imp (F (.imp (F φ) φ)) (F φ)) := by
   have h₁ : Derives T [] (.imp ψ (.imp (F ψ) φ)) :=
@@ -52,8 +52,7 @@ theorem loeb_axiom_m (D : DerivabilityConditions_m T F)
   balance [Derives.imp_trans, D.imp_m]
 
 /-- Löb 规则：理论若证明 □φ → φ，便已经证明 φ。 -/
-theorem loeb_m (D : DerivabilityConditions_m T F)
-    (φ ψ : Sentence σ) (hψ : Derives T [] (.iff ψ (.imp (F ψ) φ)))
+theoremₛ loeb_m (D φ ψ hψ)
     (hφ : Derives T [] (.imp (F φ) φ)) : Derives T [] φ := by
   balance [Derives.imp_elim, D.loeb_axiom_m, D.necessitation_m]
 

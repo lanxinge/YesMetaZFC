@@ -60,11 +60,6 @@ end BinarySchema
 attribute [schema_read] UnarySchema.read_open BinarySchema.read_open ClosedFormula.erase_of_open
 attribute [schema_eval] UnarySchema.read_open BinarySchema.read_open UnarySchema.denote_iff BinarySchema.denote_iff ClosedFormula.erase_of_open ClosedFormula.erase_reindex ClosedFormula.erase
 
-/-- 用具名公式的现成满足关系定理读取对应的闭模式。 -/
-macro "readₛ " h:term : term => `(by
-  simp +zetaDelta only [schema_read]
-  exact $h)
-
 end Project
 end Definitional
 end SetTheory

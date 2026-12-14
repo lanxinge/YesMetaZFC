@@ -15,8 +15,8 @@ variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_raw_continue_l
-    {Ω c₀ X₀ R₀ wr zr o n m T Q G E cN N R qN z Da a D₀ γ₀ C₀ CN γN VN tN : M.Domain}
+theoremₛ td_raw_continue_l
+    {Ω c₀ X₀ R₀ wr zr o n m T Q G E cN N R qN z Da a D₀ γ₀ C₀ CN γN VN tN}
     (root : Zc_model_d I Ω c₀ X₀ R₀) (rootNumbers : Rr_layer_d I Ω X₀ R₀ wr zr)
     (tree : It_tree_d hZF Ω c₀ m T Q G E) (owned : It_owned_d I Ω Q E) (hm : M.SuccessorOf m n)
     (qr : Rd_entry_d o c₀ Q) (current : Rd_entry_d n cN Q) (origin : It_map_d G o n qN)

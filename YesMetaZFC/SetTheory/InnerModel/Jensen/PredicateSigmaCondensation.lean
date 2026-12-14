@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 set_option backward.isDefEq.respectTransparency false in
-theorem pr_exists_base_l (h : M.Models KP) {c X A R : M.Domain}
+theoremₛ pr_exists_base_l (h : M.Models KP) {c X A R}
     (hs : Spred_d I c X A R) (hx : M.TransitiveSet X) {n}
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (φ : Delta0UnarySchema n) :
     Formula.satisfies ρ (.existsE (pr_base_m φ.code.erase)) ↔
@@ -29,8 +29,8 @@ theorem pr_exists_base_l (h : M.Models KP) {c X A R : M.Domain}
     fun ⟨y, hy, he⟩ => ⟨⟨y, hy⟩, (read ⟨y, hy⟩).mpr he⟩⟩
 
 set_option backward.isDefEq.respectTransparency false in
-theorem pr_exists_cut_l (h : M.Models KP) {c X A R : M.Domain}
-    (hs : Spred_d I c X A R) (hx : M.TransitiveSet X)
+theoremₛ pr_exists_cut_l (h) ..
+    (hs hx)
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1) :
     Formula.satisfies ρ (.existsE (pr_cut_m (.bound 1) .newest)) ↔
       ∃ y, M.mem y X ∧ Ra_cut_d A (ρ.bound 0).val y := by
@@ -38,8 +38,8 @@ theorem pr_exists_cut_l (h : M.Models KP) {c X A R : M.Domain}
   change (∃ y : {z // M.mem z X}, Ra_cut_d A (ρ.bound 0).val y.val) ↔ _
   exact ⟨fun ⟨y, hy⟩ => ⟨y.val, y.property, hy⟩, fun ⟨y, hy, he⟩ => ⟨⟨y, hy⟩, he⟩⟩
 
-theorem spred_s1_rud_closed_l (h : M.Models KP) {X A Y B j : M.Domain}
-    (ed : Spred_s1_emb_d I X A Y B j) (hx : M.TransitiveSet X) (hy : M.TransitiveSet Y)
+theoremₛ spred_s1_rud_closed_l (h) {X A Y B j}
+    (ed : Spred_s1_emb_d I X A Y B j) (hx) (hy : M.TransitiveSet Y)
     (hB : Ra_closed_d B Y) : Ra_closed_d A X := by
   obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
   let fn := hj.inject.1
@@ -74,7 +74,7 @@ theorem spred_s1_rud_closed_l (h : M.Models KP) {X A Y B j : M.Domain}
     exact ra_cut_unique_l h.1 hcut hv ▸ hz
 
 /-- 可见宏层的后继覆盖载体时，载体恰为可见索引序数对应的层。 -/
-theorem ra_covered_level_l (Z : M.Models ZF) {A C : M.Domain} (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
+theoremₛ ra_covered_level_l (Z : M.Models ZF) {A C} (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
     (cover : ∀ t, M.mem t C → Ra_covered_d A C t) : Ra_level_d A C := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -95,8 +95,8 @@ theorem ra_covered_level_l (Z : M.Models ZF) {A C : M.Domain} (hc : M.Transitive
   exact ⟨a, oa, e.symm ▸ hy⟩
 
 /-- Jensen 弱凝聚，初等性只用于带谓词语言的 Σ₁ 公式。 -/
-theorem spred_sigma1_condensation_l (Z : M.Models ZF) {ω A B C D a j : M.Domain}
-    (hw : M.IsOmega ω) (hc : M.TransitiveSet C) (oa : M.IsOrdinal a)
+theoremₛ spred_sigma1_condensation_l (Z) {ω A B C D a j}
+    (hw : M.IsOmega ω) (hc) (oa : M.IsOrdinal a)
     (hd : Ja_value_d B a D) (ed : Spred_s1_emb_d I C A D B j) : Ra_level_d A C := by
   let K := ZF.models_kpi_l Z
   have td := ja_value_trans_l K hd
@@ -112,8 +112,8 @@ theorem spred_sigma1_condensation_l (Z : M.Models ZF) {ω A B C D a j : M.Domain
   balance [pr_generation_sound_l, eq.mpr, pr_generation_total_l]
 
 /-- 共尾像中的每个常值界都由一份有界生成证书覆盖。 -/
-theorem spred_cofinal_level_l (Z : M.Models ZF) {ω A B X Y a j : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (hx : Ja_value_d A a X)
+theoremₛ spred_cofinal_level_l (Z) {ω A B X Y a j}
+    (hw oa) (hx : Ja_value_d A a X)
     (ty : M.TransitiveSet Y) (cy : Ra_closed_d B Y) (emb : Spred_s1_emb_d I X A Y B j)
     (cof : ∀ y, M.mem y Y → ∃ U V, M.PairMember I U V j ∧ M.mem y V) : Ra_level_d B Y := by
   obtain_dep ⟨c, R, d, S, sx, sy, hj⟩ := emb
@@ -132,14 +132,14 @@ theorem spred_cofinal_level_l (Z : M.Models ZF) {ω A B X Y a j : M.Domain}
     ((hj.source pr_generation_pool_m pr_generation_pool_closed_l (.bounded pr_generation_pool_delta_l) ρ η graph).mp cert)
     (eq.symm ▸ hyV)
 
-theorem pr_level_at_sigma1_l {n} (a U : Term n) : Pr_sigma1_d (pr_level_at_m a U) :=
+theoremₛ pr_level_at_sigma1_l {n} (a U : Term n) : Pr_sigma1_d (pr_level_at_m a U) :=
   .existsE (.existsE (.bounded (.conj (.cut _ _) (.pure (ra_history_delta_l ..)))))
 
 /-- 层索引在图的定义域中时，有界初等性已足以搬运真实的宏层历史。 -/
-theorem Spred_s0map_d.level_l (Z : M.Models ZF) {c d X Y A B R S j a b U V : M.Domain}
+theoremₛ Spred_s0map_d.level_l (Z) {c d X Y A B R S j a b U V}
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Ra_closed_d A X)
-    (ab : M.PairMember I a b j) (uv : M.PairMember I U V j) (oa : M.IsOrdinal a)
+    (tx : M.TransitiveSet X) (ty) (cl : Ra_closed_d A X)
+    (ab : M.PairMember I a b j) (uv : M.PairMember I U V j) (oa)
     (hU : Ja_value_d A a U) : M.IsOrdinal b ∧ Ja_value_d B b V := by
   let i : {x // M.mem x X} := ⟨a,f.inject.1.input_mem_of_pairMember ab⟩
   let i' : {x // M.mem x Y} := ⟨b,f.inject.1.output_mem_of_pairMember ab⟩
@@ -153,9 +153,8 @@ theorem Spred_s0map_d.level_l (Z : M.Models ZF) {c d X Y A B R S j a b U V : M.D
       (Fin.cases uv (fun _ => ab)) sat)
 
 /-- 原层和坍塌层的宏观索引可比较，逆坍塌把每个可见层的索引送到原层索引以下。 -/
-theorem spred_sigma1_height_l (Z : M.Models ZF) {A B C D b a j : M.Domain}
-    (ob : M.IsOrdinal b) (oa : M.IsOrdinal a) (hc : Ja_value_d A b C) (hd : Ja_value_d B a D)
-    (ed : Spred_s1_emb_d I C A D B j) : M.MemberSubset b a := by
+theoremₛ spred_sigma1_height_l (Z) {A B C D b a j}
+    (ob : M.IsOrdinal b) (oa) (hc : Ja_value_d A b C) (hd ed) : M.MemberSubset b a := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have tc := ja_value_trans_l K hc
@@ -212,8 +211,8 @@ theorem spred_sigma1_height_l (Z : M.Models ZF) {A B C D b a j : M.Domain}
   · exact (KP.mem_irrefl_d h k ((sat i).mp (all i) hi k ik k hkI)).elim
 
 /-- 直接从集合编码的 Σ₁ 初等子结构构造其 Jensen 层坍塌。 -/
-theorem ra_sigma1_hull_collapse_l (Z : M.Models ZF) {ω c d U A R X S a : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (hu : Ja_value_d A a U)
+theoremₛ ra_sigma1_hull_collapse_l (Z) {ω c d U A R X S a}
+    (hw oa) (hu : Ja_value_d A a U)
     (hm : Spred_d (kp_pair_l (ZF.modelsKP Z)) c U A R)
     (hs : Ssub_d (kp_pair_l (ZF.modelsKP Z)) c d U R X S)
     (he : Spred_s1sub_d (kp_pair_l (ZF.modelsKP Z)) hs) :

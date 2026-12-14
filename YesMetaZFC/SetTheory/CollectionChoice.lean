@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem collect_choice_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env M n) (X : M.Domain)
+theoremₛ collect_choice_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.denote ρ x y) :
     ∃ Y F, M.IsSetFunctionFromTo I F X Y ∧ ∀ x y, M.PairMember I x y F → φ.denote ρ x y := by
   obtain ⟨Y, hY⟩ := ZF.collection_exists_d (models_zf_l hZFC) φ ρ X ht

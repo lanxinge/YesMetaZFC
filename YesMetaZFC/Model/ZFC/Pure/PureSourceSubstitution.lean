@@ -14,7 +14,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem term_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ term_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     {bound free : SetContext} {table : 𝒩.Carrier .set} (hTable : mem 𝒩 table (w 𝒩))
     (hLookup : ∀ index, index < free.length → Lookup table (numeral 𝒩 index) (values index))
@@ -32,11 +32,10 @@ theorem term_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       balance [free_replace, numeral_natural, hValues, hLookup, SyntaxDecode.variable_lt]) input
   simpa only [Term.substituteMapped_id] using! h
 
-theorem arguments_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {bound free sorts : SetContext} {table : 𝒩.Carrier .set} (hTable : mem 𝒩 table (w 𝒩))
-    (hLookup : ∀ index, index < free.length → Lookup table (numeral 𝒩 index) (values index))
-    (input : Arguments signature bound free sorts) (depth : Nat) :
+theoremₛ arguments_substitution (h𝒩)
+    {values : Nat → 𝒩.Carrier .set} (hValues)
+    {bound free sorts : SetContext} {table : 𝒩.Carrier .set} (hTable hLookup)
+    (input : Arguments signature bound free sorts) (depth) :
       Graph 2 (numeral 𝒩 3) (numeral 𝒩 depth) table
         (fieldsCode 𝒩 (arguments 𝒩 (originalValues 𝒩) input)) (fieldsCode 𝒩 (arguments 𝒩 values input)) := by
   have h := arguments_mapped_transform h𝒩 (original_natural h𝒩) hValues 3 depth hTable (numeral_lt h𝒩 (by decide))
@@ -50,11 +49,10 @@ theorem arguments_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       balance [free_replace, numeral_natural, hValues, hLookup, SyntaxDecode.variable_lt]) input
   simpa only [Arguments.substituteMapped_id] using! h
 
-theorem formula_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {values : Nat → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
-    {bound free : SetContext} {table : 𝒩.Carrier .set} (hTable : mem 𝒩 table (w 𝒩))
-    (hLookup : ∀ index, index < free.length → Lookup table (numeral 𝒩 index) (values index))
-    (input : SetFormula bound free) (depth : Nat) :
+theoremₛ formula_substitution (h𝒩)
+    .. (hValues)
+    {bound free} {table} (hTable hLookup)
+    (input : SetFormula bound free) (depth) :
     Graph 3 (numeral 𝒩 3) (numeral 𝒩 depth) table
       (formula 𝒩 (originalValues 𝒩) input) (formula 𝒩 values input) := by
   have h := formula_mapped_transform h𝒩 (original_natural h𝒩) hValues 3 depth hTable (numeral_lt h𝒩 (by decide))
@@ -69,7 +67,7 @@ theorem formula_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa only [SyntaxTransform.boundLift, SyntaxTransform.freeLift, Formula.substituteMapped_id, Nat.add_zero] using! h
 
 /-- 单槽数码代入直接连接当前 quotation 与实际变换图。 -/
-theorem unary_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ unary_substitution (h𝒩)
     (input : SetOpenFormula [.set]) {value : 𝒩.Carrier .set} (hValue : mem 𝒩 value (w 𝒩)) :
     Graph 3 (numeral 𝒩 3) (z 𝒩) (fieldsCode 𝒩 [value])
       ((IntrinsicQuotation.quote input).eval (Env.empty : Env 𝒩 [] [])) (formula 𝒩 (fun _ => value) input) := by

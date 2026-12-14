@@ -19,16 +19,12 @@ variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 原树与拉回树使用同一个标签字母表。实际分离后，按前缀图的单调性证明树封闭。 -/
-theorem tp_prefix_pull_l {ω P Q F K g T : M.Domain}
+theoremₛ tp_prefix_pull_l {ω P Q F K g T}
     (r : Pf_map_d I ω K g) (real : Fseq_space_d I ω ω K)
     (space : Fseq_space_d I ω Q F) (tree : Tree_d F T) :
     ∃ R, Tree_d F R ∧ Tp_prefix_pull_d ω P Q F g T R := by
   let kp := ZF.modelsKP z
-  let ρ : Env M 5 := ⟨fun i => [ω,P,Q,g,T].get i,fun _ => T⟩
-  let φ : UnarySchema 5 := {code := closedₛ tp_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest}
-  obtain_dep ⟨R,sep⟩ := ZF.separation_exists_d z φ ρ F
-  have out : Tp_prefix_pull_d ω P Q F g T R := fun b => (sep b).trans
-    (and_congr_right fun _ => readₛ tp_pull_node_sat_l z.1 (ρ.push b) ..)
+  obtainₛ R, out := ⟪b ∈ F | Tp_pull_node_d(ω, P, Q, g, T, b)⟫
   refine ⟨R,⟨fun b h => ((out b).mp h).1,?_⟩,out⟩
   intro b hb a ha ab
   obtain_dep ⟨bF,n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩ := (out b).mp hb
@@ -40,9 +36,9 @@ theorem tp_prefix_pull_l {ω P Q F K g T : M.Domain}
   have kn : M.MemberSubset k n := fun i ik => by
     obtain_dep ⟨p,_,ip⟩ := af.2.2 i ik
     exact bf.input_mem_of_pairMember ((ac.2 i p).mp ip).2
-  obtain ⟨s₀,sc⟩ := ZF.exists_restriction z I s k
-  obtain ⟨v₀,vc⟩ := ZF.exists_restriction z I v k
-  obtain ⟨w₀,wc⟩ := ZF.exists_restriction z I w k
+  obtainₛ s₀, sc := ⟪s ↾ k⟫ using I
+  obtainₛ v₀, vc := ⟪v ↾ k⟫ using I
+  obtainₛ w₀, wc := ⟪w ↾ k⟫ using I
   have sf := fn0_function_l kp fs
   have tf := fn0_function_l kp ft
   have wf := fn0_function_l kp fw
@@ -58,9 +54,9 @@ theorem tp_prefix_pull_l {ω P Q F K g T : M.Domain}
     fn0_of_function_l kp w₁,st₀,wt,zip.restrict_l z sc vc ac,zip'.restrict_l z tc vc wc⟩
 
 /-- 每层截面按原标签词逐点相同，允许任意长度，包括内部非标准有限长度。 -/
-theorem Tp_prefix_pull_d.fiber_l {ω P Q F g T R n s t v : M.Domain}
+theoremₛ Tp_prefix_pull_d.fiber_l {ω P Q F g T R n s t v}
     (r : Tp_prefix_pull_d ω P Q F g T R) (map : M.IsSetFunction I g)
-    (space : Fseq_space_d I ω Q F) (pair : M.IsCartesianProduct I Q ω P)
+    (space) (pair : M.IsCartesianProduct I Q ω P)
     (nw : M.mem n ω) (fs : Fn0_d n ω s) (ft : Fn0_d n ω t) (fv : Fn0_d n P v)
     (st : Rd_entry_d s t g) :
     (∃ b, M.mem b R ∧ Fn0_d n Q b ∧ Td_zip_d s v b) ↔
@@ -93,7 +89,7 @@ universe u
 variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-theorem tp_zip_branch_l {ω A P Q F T x : M.Domain}
+theoremₛ tp_zip_branch_l {ω A P Q F T x}
     (pair : M.IsCartesianProduct I Q A P) (fx : Fn0_d ω A x) :
     Tp_projection_d I ω A Q F T x ↔
     ∃ v b, Fn0_d ω P v ∧ Fn0_d ω Q b ∧ Td_zip_d x v b ∧ Branch_d F T b := by
@@ -121,7 +117,7 @@ theorem tp_zip_branch_l {ω A P Q F T x : M.Domain}
       obtain_dep ⟨a',c',ia,_,ac'⟩ := (zip i p).mp ip
       exact (kpair_injective_l M ac' ac).1 ▸ ia
 
-private theorem tp_zip_cut_l {ω n P Q x v b s a T : M.Domain}
+private theoremₛ tp_zip_cut_l {ω n P Q x v b s a T}
     (fx : Fn0_d ω ω x) (fv : Fn0_d ω P v) (fb : Fn0_d ω Q b) (zip : Td_zip_d x v b)
     (sub : M.MemberSubset n ω) (fs : Fn0_d n ω s) (fa : Fn0_d n P a)
     (sx : M.MemberSubset s x) (av : M.MemberSubset a v) :
@@ -139,10 +135,10 @@ private theorem tp_zip_cut_l {ω n P Q x v b s a T : M.Domain}
       ((h.subset_l z fs fa fq zip).mpr ⟨sx,av⟩)⟩
 
 /-- 两边的分支使用同一个无限标签列，所以树投影是原投影的精确逆像。 -/
-theorem Tp_prefix_pull_d.projection_l {ω P Q F K g T R x y : M.Domain}
+theoremₛ Tp_prefix_pull_d.projection_l {ω P Q F K g T R x y}
     (pull : Tp_prefix_pull_d ω P Q F g T R) (r : Pf_map_d I ω K g) (hw : M.IsOmega ω)
     (real : Fseq_space_d I ω ω K) (space : Fseq_space_d I ω Q F)
-    (pair : M.IsCartesianProduct I Q ω P) (fx : Fn0_d ω ω x) (fy : Fn0_d ω ω y)
+    (pair : M.IsCartesianProduct I Q ω P) (fx) (fy : Fn0_d ω ω y)
     (ev : Pf_eval_d g x y) : Tp_projection_d I ω ω Q F R x ↔ Tp_projection_d I ω ω Q F T y := by
   let kp := ZF.modelsKP z
   have branch {v b w : M.Domain} (fv : Fn0_d ω P v) (fb : Fn0_d ω Q b) (fw : Fn0_d ω Q w)

@@ -9,7 +9,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 从档案、根条件的行内计数和工作行的 Hartogs 高度同时构造实际计数图及原生断言。 -/
-theorem cl_archive_early_count_l {ω Ω z δ a p d W S κ J Q : M.Domain}
+theoremₛ cl_archive_early_count_l {ω Ω z δ a p d W S κ J Q : M.Domain}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) {v : Fin 19 → M.Domain}
     (cert : Cl_limit_record_d ω z δ a p v) (work : Co_row_d Z ω d W S κ J Q)

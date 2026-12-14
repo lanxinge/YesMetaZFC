@@ -16,7 +16,7 @@ noncomputable def Co_normal_d (D κ U : M.Domain) : Prop :=
     ∃ b B, M.mem b κ ∧ M.mem B U ∧ M.MemberSubset B A ∧ ∀ a, M.mem a B → Rd_entry_d a b r
 
 /-- 传递模型中，原偏序的载体、顺序和排除元逐项保持。 -/
-theorem co_cond_order_native_l {D c R Q T z : M.Domain}
+theoremₛ co_cond_order_native_l {D c R Q T z}
     (tr : M.TransitiveSet D) (src : Smem_d I c D R)
     (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (qD : M.mem Q D) (tD : M.mem T D) (zD : M.mem z D) (O : Cond_order_d M Q T z) :
@@ -37,10 +37,9 @@ theorem co_cond_order_native_l {D c R Q T z : M.Domain}
 
 /-- 枚举模型本身，逐项命中其中的全局稠密集，得到包含实际种子的滤子。
     模型只需 KP 即可把其局部稠密集转成全局要求。 -/
-theorem co_seed_generic_l {ω D c R Q T p : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (count : M.CardinalLessOrEqual I D ω) (qD : M.mem Q D) (tD : M.mem T D)
+theoremₛ co_seed_generic_l {ω D c R Q T p} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+    (tr src kD)
+    (count : M.CardinalLessOrEqual I D ω) (qD tD)
     (order : Cond_order_d M Q T Q) (pq : M.mem p Q) :
     ∃ U, M.mem p U ∧ Gset_d Q T Q D U ∧
       Generic_d (smdl_structure_l I (R := R) src.1.2.1) ⟨Q,qD⟩ ⟨T,tD⟩ ⟨Q,qD⟩ (fun x => M.mem x.val U) := by
@@ -69,7 +68,7 @@ theorem co_seed_generic_l {ω D c R Q T p : M.Domain} (hw : M.IsOmega ω) (dc : 
   obtain_dep ⟨s,su,sB⟩ := native.meets v au B ((image_dense_set_kp_l Z.1 j inj full kD).mp dense)
   exact ⟨s.val,su,(mem s B).mp sB⟩
 
-private theorem co_native_subset_l {D c R : M.Domain} (tr : M.TransitiveSet D) (src : Smem_d I c D R)
+private theoremₛ co_native_subset_l .. (tr src)
     (a b : (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     (smdl_structure_l I (R := R) src.1.2.1).MemberSubset a b ↔ M.MemberSubset a.val b.val := by
   have mem := smem_member_l I src.1 src.2
@@ -77,9 +76,7 @@ private theorem co_native_subset_l {D c R : M.Domain} (tr : M.TransitiveSet D) (
     (h _ ((mem ⟨x,tr a.val a.property x xa⟩ a).mpr xa)),
     fun h x xa => (mem x b).mpr (h x.val ((mem x a).mp xa))⟩
 
-private theorem co_pos_order_l {D c R Q T : M.Domain} (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (qD : M.mem Q D) (tD : M.mem T D)
+private theoremₛ co_pos_order_l .. (tr src kD qD tD)
     (ord : ∀ a b, Entry_d M a b T ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b) :
     let L := smdl_structure_l I (R := R) src.1.2.1
     ∀ a b : L.Domain, Entry_d L a b ⟨T,tD⟩ ↔ L.mem a ⟨Q,qD⟩ ∧ L.mem b ⟨Q,qD⟩ ∧ L.MemberSubset a b := by
@@ -91,9 +88,8 @@ private theorem co_pos_order_l {D c R Q T : M.Domain} (tr : M.TransitiveSet D) (
     (and_congr (mem b ⟨Q,qD⟩).symm (co_native_subset_l Z tr src a b).symm)))
 
 /-- 任意实际后继的正集泛型在源幂集上是超滤，且对源内的回归函数正规。 -/
-theorem co_pos_generic_props_l {κ D c R P J q H : M.Domain}
-    (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+theoremₛ co_pos_generic_props_l {κ D c R P J q H}
+    (tr src kD)
     (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D)
     (power : FilterZF.Source_d D κ P)
     (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
@@ -158,13 +154,7 @@ theorem co_pos_generic_props_l {κ D c R P J q H : M.Domain}
       (br ⟨x,tr B.val B.property x xB⟩ ((mem ⟨x,tr B.val B.property x xB⟩ B).mpr xB))⟩
 
 /-- 从种子构造实际泛型，随后使用与给定历史相同的超滤及正规性定理。 -/
-theorem co_seed_ideal_l {ω κ D c R P J p : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (tr : M.TransitiveSet D) (src : Smem_d I c D R)
-    (kD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (count : M.CardinalLessOrEqual I D ω) (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D)
-    (power : FilterZF.Source_d D κ P)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
-    (normal : Id_normal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,κD⟩ ⟨J,jD⟩)
+theoremₛ co_seed_ideal_l {ω κ D c R P J p} (hw dc tr src kD count κD pD jD power ideal normal)
     (pp : M.mem p P) (pj : ¬ M.mem p J) :
     ∃ Q U, M.mem p U ∧ Il_pos_generic_d D R κ J Q U ∧ FilterZF.Rel_ultra_d (ℳ := M) κ P U ∧
       Co_normal_d D κ U ∧ ∀ A, M.mem A U → ¬ M.mem A J := by

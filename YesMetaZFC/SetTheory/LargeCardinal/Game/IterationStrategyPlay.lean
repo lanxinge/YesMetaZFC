@@ -28,10 +28,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
 /-- 同一树节点的两个原档案像必相同，即使其展示索引尚未识别。 -/
-theorem Tg_iteration_run_d.archive_image_unique_l
+theoremₛ Tg_iteration_run_d.archive_image_unique_l
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {b d N W P m n i : M.Domain} {v w : Fin 5 → M.Domain}
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {b d N W P m n i} {v w}
     (branch : It_branch_d ω (U 0) b) (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (hv : Tg_archive_image_d (U 5) P m i v) (hw : Tg_archive_image_d (U 5) P n i w) : v = w := by
   have hv₀ := hv
@@ -48,11 +48,11 @@ theorem Tg_iteration_run_d.archive_image_unique_l
   exact (Tg_archive_image_d.unique_l I hZF.1 u.archive.2.1.2 cone.function.2 legs hv₀ hw₀).2
 
 /-- 实际两端档案及同一原继续边自动给出目标中的完整增长方程。 -/
-theorem Tg_iteration_run_d.archive_growth_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {b d N W P m n p q j : M.Domain} {v w : Fin 5 → M.Domain}
-    (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
+theoremₛ Tg_iteration_run_d.archive_growth_l
+    (h)
+    .. (u)
+    {b d N W P m n p q j} {v w}
+    (cone)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (old row : Tg_archive_row_d M.Domain)
     (old_entry : Rd_entry_d m p (U 5)) (new_entry : Rd_entry_d n q (U 5))
@@ -88,25 +88,25 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
-theorem Tg_iteration_run_d.even_branch_l
+theoremₛ Tg_iteration_run_d.even_branch_l
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U) :
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U) :
     ∃ B, It_branch_d ω (U 0) B ∧ ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x :=
   (h.frames_l hZF).even_branch_l hZF u.tree u.columns
     (fun _ _ v hs code => (h.read_l hZF v hs code).successor)
 
-theorem Tg_iteration_run_d.node_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
+theoremₛ Tg_iteration_run_d.node_l
+    (h)
+    .. (u)
     {i s} (v : Fin 75 → M.Domain) (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) :
     Rd_entry_d (v 7) (v 15) (U 1) := by
   obtain_dep ⟨p,pair,hp⟩ := (h.read_l hZF v hs code).node
   exact ⟨p,pair,(u.columns 1 p).mpr ⟨v,i,s,hs,code,hp⟩⟩
 
-theorem Tg_iteration_run_d.limit_values_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {B d N W P : M.Domain} (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x)
+theoremₛ Tg_iteration_run_d.limit_values_l
+    (h)
+    .. (u)
+    {B d N W P} (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B (U 1) (U 2) d N W P) (b : Fin 46) :
     ∃ F, Fn0_d ω N F ∧ ∀ i x, Rd_entry_d i x F ↔ Tg_limit_value_d (7 : Fin 75) (Fin.natAdd 29 b) H P i x := by
   refine_balance [cone.record_values_l, h.recursion.1]
@@ -119,11 +119,10 @@ theorem Tg_iteration_run_d.limit_values_l
       state.request.values.elim (fun bounds _ => bounds b.succ),
       (branch _).mpr ⟨v,i,s,hs,code,u.tree.diagram.order.refl _ state.finite⟩⟩
 
-theorem Tg_iteration_run_d.control_const_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {B d N W P : M.Domain} (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x)
-    (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B (U 1) (U 2) d N W P) (b : Fin 19) :
+theoremₛ Tg_iteration_run_d.control_const_l
+    (h)
+    .. (u)
+    {B d N W P} (branch cone) (b : Fin 19) :
     ∃ z, M.mem z N ∧ ∀ i x, Tg_limit_value_d (7 : Fin 75) (Fin.natAdd 29 (b.castAdd 27)) H P i x → x = z := by
   obtain_dep ⟨F,ff,fs⟩ := h.limit_values_l hZF u branch cone (b.castAdd 27)
   have step i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) : x = y := by
@@ -171,9 +170,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
-theorem Tg_iteration_run_d.even_illfounded_l
+theoremₛ Tg_iteration_run_d.even_illfounded_l
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U) {B : M.Domain}
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U) {B}
     (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x) :
     ¬ It_wf_branch_d hZF ω ω (U 0) (U 1) (U 2) B := by
   intro wf
@@ -280,8 +279,7 @@ theorem Tg_iteration_run_d.even_illfounded_l
       exact (Formula.satisfies_subset_iff (⟨Fin.cases y (fun _ => x),fun _ => x⟩ : Env M 2) (.bound 1) .newest).mp
         ((rr_truth_mem_l I nt target ψ (.atom ..) (Fin.cases y (fun _ => x))).mp moved).2
     exact ⟨subset,fun eq => ne (leg.1.2 z (w 49) y (eq ▸ image) hy)⟩
-  obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
-    (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
+  obtainₛ D, df, ds := ⟪J ∘ F⟫ via (fn0_function_l (ZF.modelsKP hZF) fn), (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
@@ -292,9 +290,9 @@ theorem Tg_iteration_run_d.even_illfounded_l
     rank.proper x y a b xa yb step.1 step.2⟩
 
 /-- 原偶数枝及其实际直接极限同时构造；该极限的商关系不良基。 -/
-theorem Tg_iteration_run_d.even_limit_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U) : ∃ B,
+theoremₛ Tg_iteration_run_d.even_limit_l
+    (h)
+    .. (u) : ∃ B,
     It_ill_branch_d hZF ω ω (U 0) (U 1) (U 2) B ∧
       ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x := by
   obtain_dep ⟨B,branch,values⟩ := h.even_branch_l hZF u
@@ -319,10 +317,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_iteration_run_d.branch_fixed_l
-    {ω c o C₀ S₀ γ Bγ A X K r a f H b d N W P : M.Domain}
+theoremₛ Tg_iteration_run_d.branch_fixed_l
+    {ω c o C₀ S₀ γ Bγ A X K r a f H b d N W P}
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
     (branch : It_branch_d ω (U 0) b) (odd : Tg_odd_cofinal_d ω b (U 5))
     (mn : Smem_d I d N W) (nt : M.TransitiveSet N)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P) :
@@ -403,7 +401,7 @@ noncomputable def Tg_archive_tail_d (J : kpair_convention_l.Interpretation M) (D
 
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
-theorem Tg_iteration_run_d.late_odd_l
+theoremₛ Tg_iteration_run_d.late_odd_l
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
     {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
     {B e s₀ y : M.Domain} {v₀ : Fin 75 → M.Domain}
@@ -467,11 +465,11 @@ theorem Tg_iteration_run_d.late_odd_l
       eq.symm ▸ u.tree.diagram.order.refl _ (h.read_l hZF v hs code).finite⟩)).elim
 
 /-- 与偶数枝分离后，实际树前驱仍在同一尾段；重置被排除，留下完整继续边。 -/
-theorem Tg_iteration_run_d.odd_tail_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U) {B b : M.Domain}
+theoremₛ Tg_iteration_run_d.odd_tail_l
+    (h)
+    .. (u) {B b}
     (even_branch : It_branch_d ω (U 0) B)
-    (even : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x)
+    (even)
     (branch : It_branch_d ω (U 0) b) (ne : b ≠ B) :
     Tg_odd_cofinal_d ω b (U 5) ∧ Tg_archive_tail_d I (U 5) (U 0) (U 2) B b := by
   have hw := u.tree.omega
@@ -514,8 +512,8 @@ theorem Tg_iteration_run_d.odd_tail_l
         eq.symm ▸ pred,eq.symm ▸ kb,eq.symm ▸ kn,eq.symm ▸ ze,eq.symm ▸ edge,step⟩
 
 /-- 枝上的完整档案尾段自动共尾；有限初段由尾段起点本身覆盖。 -/
-theorem Tg_archive_tail_d.cofinal_l (hE : Extensional M)
-    {J : kpair_convention_l.Interpretation M} {ω D T G B b : M.Domain}
+theoremₛ Tg_archive_tail_d.cofinal_l (hE : Extensional M)
+    {J} {ω D T G B b}
     (tail : Tg_archive_tail_d J D T G B b) (ordinal : M.IsOrdinal ω)
     (branch : It_branch_d ω T b) : Tg_odd_cofinal_d ω b D := by
   obtain_dep ⟨z,hz,_,node,later⟩ := tail
@@ -558,10 +556,10 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
-theorem Tg_iteration_run_d.archive_sequence_l
+theoremₛ Tg_iteration_run_d.archive_sequence_l
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {B b d N W P : M.Domain} (branch : It_branch_d ω (U 0) b)
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {B b d N W P} (branch : It_branch_d ω (U 0) b)
     (tail : Tg_archive_tail_d I (U 5) (U 0) (U 2) B b)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N) :
@@ -585,14 +583,10 @@ theorem Tg_iteration_run_d.archive_sequence_l
     exact (unique trace image).symm ▸ ⟨finite,members,node⟩
   obtain_dep ⟨z,hz,_,hzOdd,late⟩ := tail
   obtain_dep ⟨J,jf,_,adjacent,above⟩ := branch.successor_sequence_l hZF hw u.tree.diagram.order hz
-  let ρ : Env M 3 := ⟨fun i => [U 5,P,J].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ k,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,k,⌜(.bound 4 : Term 5)⌝ₛ) ∧
-    ⌜tg_archive_row_image_m⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,k,⌜(.newest : Term 5)⌝ₛ)⟫ }
-  have sat i r : φ.denote ρ i r ↔ ∃ k, Rd_entry_d i k J ∧ Tg_archive_row_image_d (U 5) P k r := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1,tg_archive_row_image_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
-  have total i (hi : M.mem i ω) : ∃ r, φ.denote ρ i r := by
+  obtainₛ L, ls, F, ff, fs := ⟪i ∈ ω ↦ r |
+    ∃ k, Rd_entry_d(i, k, J) ∧ Tg_archive_row_image_d(⌜U 5⌝ₛ, P, k, r)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨k,hk,hik⟩ := jf.2.1 i hi
     have odd : Tg_odd_node_d (U 5) k := by
       rcases above i k hik with eq | zk
@@ -608,22 +602,20 @@ theorem Tg_iteration_run_d.archive_sequence_l
       exact (kpair_injective_l M pair' pair).1
     obtain_dep ⟨v,_,_,_,trace⟩ := h.archive_images_l hZF u cone target nt row entry tuple (index.symm ▸ hk)
     obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
-    exact ⟨r,(sat i r).mpr ⟨k,hik,m,v,index ▸ trace,code⟩⟩
-  have one i r s (hr : φ.denote ρ i r) (hs : φ.denote ρ i s) : r = s := by
-    obtain_dep ⟨k,hk,m,v,trace,code⟩ := (sat i r).mp hr
-    obtain_dep ⟨l,hl,n,w,trace',code'⟩ := (sat i s).mp hs
+    exact ⟨r,⟨k,hik,m,v,index ▸ trace,code⟩⟩
+  case unique =>
+    intro i _ r s hr hs
+    obtain_dep ⟨k,hk,m,v,trace,code⟩ := hr
+    obtain_dep ⟨l,hl,n,w,trace',code'⟩ := hs
     have eq := (fn0_function_l (ZF.modelsKP hZF) jf).1.2 i l k hl hk
     subst l
     exact rt_tuple_unique_l hZF.1 code ((unique trace trace').symm ▸ code')
-  obtain_dep ⟨L,ls⟩ := ZF.exists_functionalImage hZF φ ρ ω total one
-  obtain_dep ⟨F,ff,fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun i _ => one i)
-    (fun i r hi hr => (ls r).mpr ⟨i,hi,hr⟩)
   have read i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) :
       ∃ k m, Rd_entry_d i k J ∧ Tg_archive_image_d (U 5) P m k v := by
-    obtain_dep ⟨k,hk,m,w,trace,pack⟩ := (sat i r).mp ((fs i r).mp hr).2
+    obtain_dep ⟨k,hk,m,w,trace,pack⟩ := ((fs i r).mp hr).2
     exact ⟨k,m,hk,rt_tuple_inj_l pack code ▸ trace⟩
   have coded i r (hr : Rd_entry_d i r F) : ∃ v : Fin 5 → M.Domain, Rt_tuple_d v r := by
-    obtain_dep ⟨_,_,_,v,_,code⟩ := (sat i r).mp ((fs i r).mp hr).2
+    obtain_dep ⟨_,_,_,v,_,code⟩ := ((fs i r).mp hr).2
     exact ⟨v,code⟩
   have growth i j r s (v w : Fin 5 → M.Domain) (succ : M.SuccessorOf j i)
       (hr : Rd_entry_d i r F) (hs : Rd_entry_d j s F) (code : Rt_tuple_d v r) (pack : Rt_tuple_d w s) :
@@ -679,10 +671,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 
 /-- 同一全局档案行保留实际请求中的根图及原根树名。 -/
-theorem Tg_iteration_run_d.archive_names_l
+theoremₛ Tg_iteration_run_d.archive_names_l
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {m r : M.Domain} (row : Tg_archive_row_d M.Domain)
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {m r} (row : Tg_archive_row_d M.Domain)
     (entry : Rd_entry_d m r (U 5)) (tuple : Rt_tuple_d row.values_d r) :
     It_map_d (U 2) o row.i row.p ∧ Tg_saved_name_d I S₀ row.X row.R row.w row.U row.q row.p := by
   obtain_dep ⟨p,pair,hp⟩ := entry
@@ -695,10 +687,10 @@ theorem Tg_iteration_run_d.archive_names_l
     by balance [state.request.names m]⟩
 
 /-- 每个实际五坐标像的树坐标都沿同一根腿解释原根树对象。 -/
-theorem Tg_iteration_run_d.archive_tree_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {b d N W P j₀ m i : M.Domain} {v : Fin 5 → M.Domain}
+theoremₛ Tg_iteration_run_d.archive_tree_l
+    (h)
+    .. (u)
+    {b d N W P j₀ m i} {v}
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (root : Rd_entry_d o j₀ P) (trace : Tg_archive_image_d (U 5) P m i v) :
     Rd_entry_d S₀ (v 1) j₀ := by
@@ -708,11 +700,11 @@ theorem Tg_iteration_run_d.archive_tree_l
   exact cone.commute o row.i row.p j₀ j map root leg S₀ (w 19) (v 1) (name w code) (images 1)
 
 /-- 实际节点列自动提供根腿；同一树对象识别该锥中的全部原档案像。 -/
-theorem Tg_iteration_run_d.archive_sequence_tree_l
-    (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
-    {b d N W P L J F : M.Domain} (branch : It_branch_d ω (U 0) b)
-    (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
+theoremₛ Tg_iteration_run_d.archive_sequence_tree_l
+    (h)
+    .. (u)
+    {b d N W P L J F} (branch : It_branch_d ω (U 0) b)
+    (cone)
     (seq : Tg_archive_sequence_d I ω N (U 5) P b L J F) :
     ∃ j₀ S, Rd_entry_d o j₀ P ∧ M.mem S N ∧ Rd_entry_d S₀ S j₀ ∧
       ∀ m i (v : Fin 5 → M.Domain), Tg_archive_image_d (U 5) P m i v → v 1 = S := by
@@ -746,16 +738,16 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_iteration_run_d.archive_real_l
-    {ω c o C₀ S₀ γ Bγ A X K r a f H X₀ R₀ b d N W P j₀ m k : M.Domain}
+theoremₛ Tg_iteration_run_d.archive_real_l
+    {ω c o C₀ S₀ γ Bγ A X K r a f H X₀ R₀ b d N W P j₀ m k}
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
     (root : Zc_model_d I ω c X₀ R₀) (letters : M.mem A Bγ) (input : Fn0_d ω A f)
     (played : Tg_archive_play_native_d I ω (U 5) H f)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (rootLeg : Rd_entry_d o j₀ P) (fixed : ∀ x, M.mem x Bγ → Rd_entry_d x x j₀)
-    {v : Fin 5 → M.Domain} (trace : Tg_archive_image_d (U 5) P m k v)
+    {v} (trace : Tg_archive_image_d (U 5) P m k v)
     (finite : M.mem (v 0) ω) (graph : Tg_graph_d I (v 0) (v 2)) : M.MemberSubset (v 2) f := by
   obtain_dep ⟨r,row,entry,tuple,index,w,code,j,leg,images⟩ := trace
   have leg : Rd_entry_d row.i j P := index.symm ▸ leg
@@ -811,9 +803,9 @@ noncomputable def Tg_archive_union_d (ω o S₀ Bγ D T Q G b : M.Domain) : Prop
     ∃ Y q, Tg_cofinal_branch_d hZF ω Y S q ∧ Tg_join_d I ω (g 0) (g 1) (g 2) q
 
 /-- 同一次指定良基极限保留真实根树名、低层固定性与完整合成分支。 -/
-theorem Tg_iteration_run_d.branch_union_l {ω c o C₀ S₀ γ Bγ A X K r a f H B b : M.Domain}
+theoremₛ Tg_iteration_run_d.branch_union_l {ω c o C₀ S₀ γ Bγ A X K r a f H B b}
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
     (tail : Tg_archive_tail_d I (U 5) (U 0) (U 2) B b)
     (wf : It_wf_branch_d hZF ω ω (U 0) (U 1) (U 2) b) :
     Tg_archive_union_d hZF ω o S₀ Bγ (U 5) (U 0) (U 1) (U 2) b := by
@@ -863,8 +855,8 @@ noncomputable def Tg_archive_full_tree_d (ω o S₀ Bγ D T Q G b Y₀ F₀ : M.
       Rd_entry_d Y₀ Y' j ∧ Rd_entry_d F₀ F' j ∧ Fseq_space_d I ω Y' F' ∧ Tree_d F' S ∧
       Fn0_d ω Y' q ∧ Branch_d F' S q
 
-theorem Tg_archive_union_d.tree_l
-    {ω c o C₀ S₀ γ Bγ A X K r a f H b X₀ R₀ w z Y₀ F₀ : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_archive_union_d.tree_l
+    {ω c o C₀ S₀ γ Bγ A X K r a f H b X₀ R₀ w z Y₀ F₀} {U}
     (bundle : Tg_archive_union_d hZF ω o S₀ Bγ (U 5) (U 0) (U 1) (U 2) b)
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
     (u : Tg_iteration_union_d hZF ω c γ H U) (model : Smdl_d I c X₀ R₀)
@@ -912,8 +904,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_archive_full_tree_d.projection_l
-    {ω c o C₀ S₀ γ Bγ A X K r a f H X₀ R₀ b Y₀ F₀ : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_archive_full_tree_d.projection_l
+    {ω c o C₀ S₀ γ Bγ A X K r a f H X₀ R₀ b Y₀ F₀} {U}
     (full : Tg_archive_full_tree_d hZF ω o S₀ Bγ (U 5) (U 0) (U 1) (U 2) b Y₀ F₀)
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
     (u : Tg_iteration_union_d hZF ω c γ H U)
@@ -960,7 +952,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_iteration_choice_d.play_l {ω c o C₀ S₀ γ Bγ A r X D K a F σ f H : M.Domain}
+theoremₛ Tg_iteration_choice_d.play_l {ω c o C₀ S₀ γ Bγ A r X D K a F σ f H}
     (h : Tg_iteration_choice_d hZF ω c o C₀ S₀ γ Bγ A r X D K)
     (zero : Rt_coord_d (27 : Fin 75) r o) (empty : ∀ z, ¬ M.mem z o)
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) (sf : Fn0_d F A σ)
@@ -973,21 +965,13 @@ theorem Tg_iteration_choice_d.play_l {ω c o C₀ S₀ γ Bγ A r X D K a F σ f
   have read {n u q} (nu : Rd_entry_d n u H) (play : Rt_coord_d (28 : Fin 75) u q) : Fn0_d n A q := by
     obtain_dep ⟨k,num,fn⟩ := (run.rows n u nu).1.play_l hZF play
     exact num.unique_l (run.rows n u nu).2 ▸ fn
-  let ρ : Env M 2 := ⟨fun i => [H,f].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ u q,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,u,⌜(.bound 1 : Term 3)⌝ₛ) →
-    ⌜(rt_coord_m (28 : Fin 75))⌝ₚ(u,q) →
-    ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(q,⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ u q, Rd_entry_d n u H → Rt_coord_d (28 : Fin 75) u q →
-      M.IsRestrictionOf I q f n := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_isRestriction_iff I,
-      Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ u q, Rd_entry_d n u H → Rt_coord_d (28 : Fin 75) u q →
       M.IsRestrictionOf I q f n := by
     apply hw.induction
-    · obtain_dep ⟨B,bs⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨B,fun n => (bs n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ B, bs := ⟪n ∈ ω |
+        ∀ u q, rd_entry0_sat_l(n, u, H) → rt_coord_sat_l[74, 28] (u,
+          q) → Formula.satisfies_isRestriction_iff(q, f, n)⟫ using I
+      exact ⟨B,bs⟩
     · intro z hz u q nu play
       have fq := read nu play
       exact ⟨(fn0_function_l (ZF.modelsKP hZF) fq).1.1,fun i y =>
@@ -1033,10 +1017,8 @@ theorem Tg_iteration_choice_d.play_l {ω c o C₀ S₀ γ Bγ A r X D K a F σ f
       exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
   exact fun n u q nu play => all n (run.recursion.1.bound_l nu).1 u q nu play
 
-theorem Tg_iteration_choice_d.strategy_run_l {ω c o C₀ S₀ γ Bγ A r X D K a F : M.Domain}
-    (h : Tg_iteration_choice_d hZF ω c o C₀ S₀ γ Bγ A r X D K)
-    (zero : Rt_coord_d (27 : Fin 75) r o) (empty : ∀ z, ¬ M.mem z o)
-    (ha : M.mem a A) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
+theoremₛ Tg_iteration_choice_d.strategy_run_l ..
+    (h zero empty ha space) : ∃ σ, Fn0_d F A σ ∧
       (∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_iteration_response_d hZF ω X K r a s y) ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → ∃ H U W B,
         Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H ∧
@@ -1067,11 +1049,11 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 原策略在每条指定良基枝自己的极限中给出同一原对局的实际根树像投影。 -/
-theorem Tg_iteration_d.strategy_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ Bγ A a F : M.Domain}
-    {v : Fin 29 → M.Domain} {u : Fin 46 → M.Domain}
+theoremₛ Tg_iteration_d.strategy_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ Bγ A a F}
+    {v} {u}
     (root : Zc_model_d J ω c X₀ R₀) (numbers : Rr_layer_d J ω X₀ R₀ w₀ z₀)
     (initial : Tg_iteration_d hZ ω c o C₀ S₀ γ Bγ A v u) (zero : v 27 = o)
-    (empty : ∀ z, ¬ M.mem z o) (letters : M.mem A Bγ) (ha : M.mem a A)
+    (empty) (letters : M.mem A Bγ) (ha)
     (space : Fseq_space_d J ω A F) : ∃ r X D K σ,
       Tg_iteration_choice_d hZ ω c o C₀ S₀ γ Bγ A r X D K ∧
       Rt_tuple_d (Fin.addCases (m := 29) (n := 46) (motive := fun _ => M.Domain) v u) r ∧ Fn0_d F A σ ∧

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' A A' : M.Domain}
+theoremₛ Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' A A'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hσ : Smap_d I ω c d X Y σ)
     (hωX : M.mem ω X) (hκ : Rd_entry_d κ κ' σ) (hL : Rd_entry_d L L' σ) (hK : Rd_entry_d K K' σ)
@@ -65,12 +65,9 @@ theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' 
     exact kpair_unique_l M hZF.1 pair' pair ▸ hv
 
 /-- 全部节点、原测度关系与递归求值方程一同传输，保留给定求值图的实际像。 -/
-theorem Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q Q' Z Z' e e' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hσ : Smap_d I ω c d X Y σ)
-    (theory : Sc_theory_d I ω Y S) (hωX : M.mem ω X)
-    (hκ : Rd_entry_d κ κ' σ) (hL : Rd_entry_d L L' σ) (hK : Rd_entry_d K K' σ)
-    (hB : Rd_entry_d B B' σ) (hF : Rd_entry_d F F' σ) (hA : Rd_entry_d A A' σ)
+theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q Q' Z Z' e e'}
+    (hω hX hY hm hn hσ)
+    (theory : Sc_theory_d I ω Y S) (hωX hκ hL hK hB) (hF : Rd_entry_d F F' σ) (hA)
     (hQ : Rd_entry_d Q Q' σ) (hZ : Rd_entry_d Z Z' σ) (he : Rd_entry_d e e' σ)
     (collapse : Eb_collapse_d ω κ L K X B F A Q Z e) : Eb_collapse_d ω κ' L' K' Y B' F' A' Q' Z' e' := by
   obtain_dep ⟨J, P, G, U, V, pool, indices, hU, hV, _, _, range, membership, shape, edges, wc, member⟩ := collapse

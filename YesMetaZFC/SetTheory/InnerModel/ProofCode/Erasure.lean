@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Coverage
 
 section _merged_0_WellFormed
@@ -17,7 +17,7 @@ variable {M : Structure.{u}}
 set_predicate Ps_read_d / ps_read_m (F h c) in M :=
   ⟪∃ n ∈ h, rd_entry0_sat_l(n, c, F)⟫
 
-theorem ps_read_delta_l {n} (F h c : Term n) : (ps_read_m F h c).IsDelta0 := .existsMem _ (rd_entry0_delta_l ..)
+theoremₛ ps_read_delta_l {n} (F h c : Term n) : (ps_read_m F h c).IsDelta0 := .existsMem _ (rd_entry0_delta_l ..)
 
 noncomputable def Ps_step_d (T F h c : M.Domain) : Prop :=
   (∃ a, M.mem a T ∧ Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
@@ -30,12 +30,12 @@ set_predicate Ps_step_menu_d / ps_step_m (T F h c) in M using hKP, hKP.1 satisfi
     (⋁ˡ k ∈ rd_menu_l, ∃ a ∈ T, ∃ b ∈ T, ∃ d ∈ T, pc_node_sat_l[k] (T, c, a, b, d) ∧
       Ps_read_d(F, h, a) ∧ Ps_read_d(F, h, b) ∧ Ps_read_d(F, h, d))⟫
 
-theorem ps_step_delta_l {n} (T F h c : Term n) : (ps_step_m T F h c).IsDelta0 :=
+theoremₛ ps_step_delta_l {n} (T F h c : Term n) : (ps_step_m T F h c).IsDelta0 :=
   .disj (.existsMem _ (.conj (pc_leaf_delta_l ..) (KP.ord0_delta_l _)))
     (rd_any_delta_l _ _ (fun _ => .existsMem _ (.existsMem _ (.existsMem _ (.conj (pc_node_delta_l ..)
       (.conj (ps_read_delta_l ..) (.conj (ps_read_delta_l ..) (ps_read_delta_l ..))))))))
 
-theorem ps_step_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T F h c : Term n) :
+theoremₛ ps_step_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (T F h c) :
     Formula.satisfies ρ (ps_step_m T F h c) ↔ Ps_step_d (T.eval ρ) (F.eval ρ) (h.eval ρ) (c.eval ρ) := by
   rw [ps_step_read_l hKP, Ps_step_menu_d, Ps_step_d]
   exact or_congr Iff.rfl ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩
@@ -50,18 +50,18 @@ set_predicate Ps_cert_fields_d / ps_cert_m (F T) in M satisfies ps_cert_read_l :
   ⟪Formula.satisfies_isTransitive_iff(T) ∧ F ∈ T ∧ (∀ p ∈ F,
     ∃ h ∈ T, ∃ c ∈ T, kpair0_sat_l(p, h, c) ∧ KP.n0_sat_l(h) ∧ ps_step_sat_l(T, F, h, c))⟫
 
-theorem ps_cert_delta_l {n} (F T : Term n) : (ps_cert_m F T).IsDelta0 :=
+theoremₛ ps_cert_delta_l .. (F T) : (ps_cert_m F T).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.forallMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (KP.n0_delta_l _) (ps_step_delta_l ..)))))))
 
-theorem ps_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (F T : Term n) :
+theoremₛ ps_cert_sat_l (hKP) .. (ρ F T) :
     Formula.satisfies ρ (ps_cert_m F T) ↔ Ps_cert_d (F.eval ρ) (T.eval ρ) := by
   simp only [ps_cert_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
     kpair0_sat_l hKP.1, KP.n0_sat_l hKP.1, ps_step_sat_l hKP, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.trans, h.graph, h.row⟩⟩
 
-theorem Ps_cert_d.at_l {F T h c : M.Domain} (hf : Ps_cert_d F T) (hc : Rd_entry_d h c F) :
+theoremₛ Ps_cert_d.at_l {F T h c} (hf : Ps_cert_d F T) (hc : Rd_entry_d h c F) :
     M.mem h T ∧ M.mem c T ∧ KP.N0_d h ∧ Ps_step_d T F h c := by
   obtain_dep ⟨r, hr, hrf⟩ := hc
   obtain_dep ⟨n, hn, d, hd, hp, ho, hs⟩ := hf.row r hrf
@@ -76,7 +76,7 @@ noncomputable def ps_rank_s : S1_binary 0 where
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (.conj (ps_cert_m .newest (.bound 1)) (rd_entry0_m (.bound 3) (.bound 2) .newest))
     delta0 := deltaₛ .existsMem _ (.conj (ps_cert_delta_l ..) (rd_entry0_delta_l ..)) }
 
-theorem ps_rank_sat_l (hKP : M.Models KP) (ρ : Env M 0) (h c : M.Domain) :
+theoremₛ ps_rank_sat_l (hKP) (ρ : Env M 0) (h c : M.Domain) :
     ps_rank_s.schema.denote ρ h c ↔ Ps_rank_d h c := by
   rw [S1_binary.sat_l]
   simp only [schema_read, ps_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, ps_cert_sat_l hKP, rd_entry0_sat_l hKP.1]
@@ -85,11 +85,11 @@ theorem ps_rank_sat_l (hKP : M.Models KP) (ρ : Env M 0) (h c : M.Domain) :
 
 set_predicate Ps_rank_syntax_d / ps_rank_m (h c) in M satisfies ps_rank_anchor_read_l :=
   ⟪binary_pred_anchor_l[ps_rank_s.schema] (rowₛ[], h, c, h)⟫
-theorem ps_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c : Term n) :
+theoremₛ ps_rank_formula_l (hKP) {n} (ρ h c) :
     Formula.satisfies ρ (ps_rank_m h c) ↔ Ps_rank_d (h.eval ρ) (c.eval ρ) := by
   rw [ps_rank_m, binary_pred_sat_l, ps_rank_sat_l hKP]
 
-theorem ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ x, Pc_eval_d c x := by
+theoremₛ ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ x, Pc_eval_d c x := by
   obtain_dep ⟨h, hc⟩ := hc
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 0 := {
@@ -126,13 +126,13 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 给已有传递集合加入一张坐标落在其中的对表，只需有限次并集。 -/
-private theorem pc_table_cover_l (hKP : M.Models KP) {U D : M.Domain} (hu : M.TransitiveSet U)
+private theoremₛ pc_table_cover_l (hKP : M.Models KP) {U D} (hu : M.TransitiveSet U)
     (hd : ∀ r, M.mem r D → ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ KPair_d M r a b) :
     ∃ T, M.TransitiveSet T ∧ M.MemberSubset U T ∧ M.mem D T := by
-  obtain_dep ⟨V, hv⟩ := KP.exists_union hKP D
-  obtain_dep ⟨W, hw⟩ := KP.exists_unionOfTwo hKP U D
-  obtain_dep ⟨X, hx⟩ := KP.exists_unionOfTwo hKP W V
-  obtain_dep ⟨T, ht⟩ := KP.exists_insert hKP X D
+  obtainₛ V, hv := ⟪⋃D⟫
+  obtainₛ W, hw := ⟪U ∪ D⟫
+  obtainₛ X, hx := ⟪W ∪ V⟫
+  obtainₛ T, ht := ⟪X ∪ {D}⟫
   have hi z : M.mem z T ↔ ((M.mem z U ∨ M.mem z D) ∨ M.mem z V) ∨ z = D := by rw [ht z, hx z, hw z]
   refine ⟨T, fun z hz t htz => ?_, fun z hz => (hi z).mpr (Or.inl (Or.inl (Or.inl hz))), (ht D).mpr (Or.inr rfl)⟩
   apply (hi t).mpr
@@ -145,7 +145,7 @@ private theorem pc_table_cover_l (hKP : M.Models KP) {U D : M.Domain} (hu : M.Tr
       (fun he => he.symm ▸ ha) (fun he => he.symm ▸ hb))))
   · exact Or.inl (Or.inl (Or.inr htz))
 
-theorem pc_eval_valid_l (hKP : M.Models KP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_valid_d c := by
+theoremₛ pc_eval_valid_l (hKP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_valid_d c := by
   obtain_dep ⟨h, U, F, hf, hc⟩ := hx
   let ρ : Env M 1 := rd_seed_env_l U
   let φ : Delta0BinarySchema 1 := {
@@ -197,10 +197,10 @@ theorem pc_eval_valid_l (hKP : M.Models KP) {c x : M.Domain} (hx : Pc_eval_d c x
         ⟨tag, ui tag htag, q, ui q hq, ho, hargs, hcode⟩, read h1, read h2, read h3⟩
   exact ⟨h, T, D, cert, (entry h c).mpr ⟨x, hc⟩⟩
 
-theorem ps_valid_iff_l (hM : M.Models KPi) (c : M.Domain) : Ps_valid_d c ↔ ∃ x, Pc_eval_d c x :=
+theoremₛ ps_valid_iff_l (hM : M.Models KPi) (c : M.Domain) : Ps_valid_d c ↔ ∃ x, Pc_eval_d c x :=
   ⟨ps_eval_total_l hM, fun ⟨_, h⟩ => pc_eval_valid_l (KPi.models_iff_l.mp hM).1 h⟩
 
-theorem pc_valid_cover_l (hM : M.Models KPi) (x : M.Domain) :
+theoremₛ pc_valid_cover_l (hM) (x : M.Domain) :
     L_d x ↔ ∃ c, Ps_valid_d c ∧ Pc_eval_d c x := by
   refine ⟨fun hx => ?_, fun ⟨_, _, hx⟩ => pc_eval_in_l_l hM hx⟩
   obtain_dep ⟨c, hc⟩ := (pc_coded_iff_l hM x).mpr hx

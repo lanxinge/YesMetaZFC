@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从递归图本身取末行，并沿根图运输所有闭性与理想。随后读取给定小滤子和原箭头，
     构造大后继并写回实际递归图。新大箭头携带同一规格的泛型超幂证书。 -/
-theorem il_history_lift_successor_l
+theoremₛ il_history_lift_successor_l
     {ω γ α ξ T₀ Q₀ G₀ V₀ H z s c₀ X₀ R₀ n₀ N₀ W₀ m₀ f₀ κ₀ ζ₀ P₀ J₀ J₀' : M.Domain} {u : Fin 8 → M.Domain}
     (hw : M.IsOmega ω) (hs : M.SuccessorOf α ξ) (ha : M.mem α γ)
     (fixed : It_diagram_d I ω γ T₀ Q₀ G₀)

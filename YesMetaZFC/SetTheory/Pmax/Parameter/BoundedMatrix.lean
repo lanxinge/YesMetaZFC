@@ -39,7 +39,7 @@ noncomputable def co_matrix_lower_m : {n d : Nat} → Co_matrix_m n → Term d �
   | _, _, .existsMem i φ, J, A, v => Formula.existsMem (v i)
     (co_matrix_lower_m φ J.weaken A.weaken (Fin.cases .newest (fun k => (v k).weaken)))
 
-theorem co_matrix_delta_l {n d} (φ : Co_matrix_m n) (J A : Term d) (v : Fin n → Term d) :
+theoremₛ co_matrix_delta_l {n d} (φ : Co_matrix_m n) (J A : Term d) (v : Fin n → Term d) :
     (co_matrix_lower_m φ J A v).IsDelta0 := by
   induction φ generalizing d with
   | falsum => exact .falsum
@@ -49,7 +49,7 @@ theorem co_matrix_delta_l {n d} (φ : Co_matrix_m n) (J A : Term d) (v : Fin n �
   | conj _ _ ih kh => exact .conj (ih ..) (kh ..)
   | existsMem _ _ ih => exact .existsMem _ (ih ..)
 
-theorem co_matrix_closed_l {n d} (φ : Co_matrix_m n) (J A : Term d) (v : Fin n → Term d)
+theoremₛ co_matrix_closed_l .. (φ J A v)
     (j : J.freeSupport = []) (a : A.freeSupport = []) (h : ∀ i, (v i).freeSupport = []) :
     (co_matrix_lower_m φ J A v).FreeClosed := by
   induction φ generalizing d with
@@ -64,8 +64,8 @@ theorem co_matrix_closed_l {n d} (φ : Co_matrix_m n) (J A : Term d) (v : Fin n 
     exact ⟨⟨rfl,by simpa using h i⟩,ih _ _ _ (by simpa using j) (by simpa using a)
       (Fin.cases rfl (fun k => by simpa using h k))⟩
 
-theorem co_matrix_sat_l (ext : Extensional M) {n d} (φ : Co_matrix_m n) (ρ : Env M d)
-    (J A : Term d) (v : Fin n → Term d) :
+theoremₛ co_matrix_sat_l (ext : Extensional M) .. (φ) (ρ : Env M d)
+    (J A v) :
     Formula.satisfies ρ (co_matrix_lower_m φ J A v) ↔
       Co_matrix_truth_d (J.eval ρ) (A.eval ρ) φ (fun i => (v i).eval ρ) := by
   induction φ generalizing d with
@@ -82,10 +82,10 @@ theorem co_matrix_sat_l (ext : Extensional M) {n d} (φ : Co_matrix_m n) (ρ : E
     simpa only [eq,Definitional.Term.eval_weaken] using ih (ρ.push x) J.weaken A.weaken w
 
 /-- 在传递载体上固定两个谓词的精确迹，便固定任意有界矩阵的两侧真值。 -/
-theorem co_matrix_trace_l {D J A J' A' : M.Domain} (tr : M.TransitiveSet D)
+theoremₛ co_matrix_trace_l {D J A J' A'} (tr : M.TransitiveSet D)
     (ns : ∀ x, M.mem x D → (M.mem x J ↔ M.mem x J'))
     (real : ∀ x, M.mem x D → (M.mem x A ↔ M.mem x A'))
-    {n} (φ : Co_matrix_m n) (v : Fin n → M.Domain) (vD : ∀ i, M.mem (v i) D) :
+    {n} (φ) (v : Fin n → M.Domain) (vD : ∀ i, M.mem (v i) D) :
     Co_matrix_truth_d J A φ v ↔ Co_matrix_truth_d J' A' φ v := by
   induction φ with
   | falsum | equal | member => rfl
@@ -98,10 +98,10 @@ theorem co_matrix_trace_l {D J A J' A' : M.Domain} (tr : M.TransitiveSet D)
       ih (Fin.cases x v) (Fin.cases (tr _ (vD i) _ hx) vD)
 
 /-- 满成员嵌入也逐公式保持带两个实际谓词参数的有界真值。 -/
-theorem co_matrix_image_l {N : Structure} (ext : Extensional M) (ext' : Extensional N)
+theoremₛ co_matrix_image_l {N} (ext) (ext' : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {J A : M.Domain} {n : Nat} (φ : Co_matrix_m n) (v : Fin n → M.Domain) :
+    {J A} {n} (φ v) :
     Co_matrix_truth_d J A φ v ↔ Co_matrix_truth_d (e J) (e A) φ (e ∘ v) := by
   let ρ : Env M (n+2) := ⟨Fin.cases J (Fin.cases A v),fun _ => A⟩
   let τ (i : Fin n) : Term (n+2) := .bound i.succ.succ

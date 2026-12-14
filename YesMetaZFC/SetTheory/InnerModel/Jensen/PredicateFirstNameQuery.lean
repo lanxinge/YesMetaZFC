@@ -14,8 +14,8 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem Ra_r1_d.native_query_l (Z : M.Models ZF)
-    {ω A α c C ρ p β B Q d R a n F r i b s e : M.Domain}
+private theoremₛ Ra_r1_d.native_query_l (Z : M.Models ZF)
+    {ω A α c C ρ p β B Q d R a n F r i b s e}
     (hw : M.IsOmega ω) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (iw : M.mem i ω) (bw : M.mem b ω)
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ) (er : M.mem e ρ) :
@@ -30,11 +30,11 @@ private theorem Ra_r1_d.native_query_l (Z : M.Models ZF)
   exact ⟨q, h.query_l Z hw er key tag bw fn iw hj hz ha⟩
 
 /-- 固定标准参数作为默认槽后，低序数实参上的相对 Σ₁ 式可由主码读回。 -/
-theorem Ra_r1_d.default_query_l (Z : M.Models ZF)
+theoremₛ Ra_r1_d.default_query_l (Z)
     {ω A A' α c C ρ p β B Q d R S e : M.Domain}
-    (hw : M.IsOmega ω) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
+    (hw h)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A' S) (tr : M.TransitiveSet C)
-    (pC : M.mem p C) (er : M.mem e ρ) {m} {φ : Formula 1 (m+2)} (sp : Pr_sigma1_d φ) (cp : φ.FreeClosed)
+    (pC : M.mem p C) (er) {m} {φ : Formula 1 (m+2)} (sp : Pr_sigma1_d φ) (cp : φ.FreeClosed)
     (η : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := S) hs.1.2.1) (m+1))
     (low : ∀ j : Fin m, M.mem (η.bound j.castSucc).val ρ) (last : (η.bound (Fin.last m)).val = p) :
     ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ Formula.satisfies
@@ -46,13 +46,11 @@ theorem Ra_r1_d.default_query_l (Z : M.Models ZF)
   exact ⟨q, qB, qr.trans (read ⟨e, sub e er⟩)⟩
 
 /-- 有限低序数集同样可作实参，实际主码行只保存它的序数枚举。 -/
-theorem Ra_r1_d.finite_query_l (Z : M.Models ZF)
-    {ω A A' α c C ρ p β B Q d R S P : M.Domain}
-    (hw : M.IsOmega ω) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A' S) (tr : M.TransitiveSet C)
-    (pC : M.mem p C) (pB : M.mem P B) (lim : M.IsLimitOrdinal ρ)
+theoremₛ Ra_r1_d.finite_query_l (Z)
+    {ω A A' α c C ρ p β B Q d R S P}
+    (hw h hs tr pC) (pB : M.mem P B) (lim : M.IsLimitOrdinal ρ)
     (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P) (sub : M.MemberSubset P ρ)
-    {φ : Formula 1 2} (sp : Pr_sigma1_d φ) (cp : φ.FreeClosed) :
+    {φ} (sp : Pr_sigma1_d φ) (cp : φ.FreeClosed) :
     ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ Formula.satisfies
       (⟨Fin.cases ⟨P, h.initial P pB⟩ (fun _ => ⟨p, pC⟩), fun _ => ⟨p, pC⟩⟩ :
         Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := S) hs.1.2.1) 2) φ) := by
@@ -66,15 +64,13 @@ theorem Ra_r1_d.finite_query_l (Z : M.Models ZF)
   exact ⟨q, qB, by balance [qr.trans, read, h.initial, ((h.height b).mp br).1]⟩
 
 /-- 对任意内部有限名字，主码的一条对角边判定规范 Skolem 偏函数是否有值。 -/
-theorem Ra_r1_d.name_dom_l (Z : M.Models ZF)
-    {ω A A' α c C ρ p β B Q d R S γ L a n F r i b s e : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A' S)
+theoremₛ Ra_r1_d.name_dom_l (Z)
+    {ω A A' α c C ρ p β B Q d R S γ L a n F r i b s e}
+    (hw) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+    (hs)
     (same : ∀ x, M.mem x C → (M.mem x A ↔ M.mem x A'))
-    (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
-    (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L) (pC : M.mem p C) (er : M.mem e ρ)
-    (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (iw : M.mem i ω) (bw : M.mem b ω)
-    (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ) :
+    (h)
+    (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L) (pC er ha iw bw fn) :
     ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ ∃ x, M.mem x C ∧ Ra_sw_val_d (ZF.modelsKP Z) A C L p a i s x) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

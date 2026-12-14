@@ -81,14 +81,14 @@ noncomputable def check {T : SetTheory} {axioms : AxiomPresentation T} (decodeAx
   | some certificate => certificate.check formula
 
 /-- 成功解码的闭证书可重放为原理论中的普通推导。 -/
-theorem decode_sound {T : SetTheory} {axioms : AxiomPresentation T}
+theoremₛ decode_sound {T : SetTheory} {axioms : AxiomPresentation T}
     (decodeAxiom : AxiomDecoder axioms) {code : Nat} {certificate : ClosedProofCertificate axioms}
     (_hDecoded : decode decodeAxiom code = some certificate) :
     Derives T [] certificate.conclusion := ⟨certificate.proof.replay⟩
 
 /-- 检查器的接受结果可靠，拒绝分支不需要任何对象理论假设。 -/
-theorem check_sound {T : SetTheory} {axioms : AxiomPresentation T}
-    (decodeAxiom : AxiomDecoder axioms) {code : Nat} {formula : SetSentence}
+theoremₛ check_sound .. {axioms}
+    (decodeAxiom) {code} {formula}
     (hChecked : check decodeAxiom code formula = true) : Derives T [] formula := by
   unfold check at hChecked
   split at hChecked
@@ -96,8 +96,8 @@ theorem check_sound {T : SetTheory} {axioms : AxiomPresentation T}
   · balance [ClosedProofCertificate.check_sound]
 
 /-- 公开接受结果的精确含义，避免把 `none` 误读成不可证性。 -/
-theorem check_eq_true_iff {T : SetTheory} {axioms : AxiomPresentation T}
-    (decodeAxiom : AxiomDecoder axioms) (code : Nat) (formula : SetSentence) :
+theoremₛ check_eq_true_iff ..
+    (decodeAxiom) (code : Nat) (formula : SetSentence) :
     check decodeAxiom code formula = true ↔
       ∃ certificate, decode decodeAxiom code = some certificate ∧ certificate.conclusion = formula := by
   unfold check

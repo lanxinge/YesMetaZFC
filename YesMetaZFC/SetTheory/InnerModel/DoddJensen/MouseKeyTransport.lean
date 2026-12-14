@@ -18,7 +18,7 @@ set_predicate Dj_key_lt_d / dj_key_lt_m (a ρ p b σ q) in M using e :=
   ⟪a ∈ b ∨ esp_eq(a,b) ∧ (ρ ∈ σ ∨ esp_eq(ρ,σ) ∧ Op_lt_d(p,q))⟫
 
 /-- 早期比较数据可从任意包含该阶段的实际历史精确读回。 -/
-theorem Dj_key_d.read_in_l (Z : M.Models ZF) {ω ℓ F D X U a ρ r α L Q G K V : M.Domain}
+theoremₛ Dj_key_d.read_in_l (Z : M.Models ZF) {ω ℓ F D X U a ρ r α L Q G K V}
     (x : Dj_key_d (ZF.modelsKP Z) ω ℓ F D X U a ρ r)
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (hℓ : M.mem ℓ α) :
     ∃ p z f Y W c R, Dj_std1_d (ZF.modelsKP Z) ω D X U ρ p ∧
@@ -32,7 +32,7 @@ theorem Dj_key_d.read_in_l (Z : M.Models ZF) {ω ℓ F D X U a ρ r α L Q G K V
   exact ⟨p,z,f,Y,W,c,R,std,zero,((pre.map_l k h.diagram.map_domain).mp j).2.2,
     (pre.at_iff_l s.predecessor_mem).mp st,pr,cut,level⟩
 
-private theorem Dj_history_d.follow_l {k : M.Models KP}
+private theoremₛ Dj_history_d.follow_l {k : M.Models KP}
     {D X U α L Q G K V i j t f g p x y z : M.Domain} (h : Dj_history_d k D X U α L Q G K V)
     (ij : It_map_d G i j f) (jt : It_map_d G j t g) (it : It_map_d G i t p)
     (xy : Rd_entry_d x y f) (xz : Rd_entry_d x z p) : Rd_entry_d y z g := by
@@ -44,8 +44,8 @@ private theorem Dj_history_d.follow_l {k : M.Models KP}
   obtain_dep ⟨z',_,yz⟩ := (h.arrow_function_l jt sj st).2.2 y ((h.arrow_function_l ij si sj).output_mem_of_pairMember xy)
   exact (h.arrow_function_l it si st).1.2 x z' z (h.diagram.comp i j t f g p ij jt it x y z' xy yz) xz ▸ yz
 
-private theorem dj_initial_of_height_l (Z : M.Models ZF)
-    {F a b X U Y V : M.Domain} (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (ab : M.mem a b)
+private theoremₛ dj_initial_of_height_l (Z)
+    {F a b X U Y V} (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (ab : M.mem a b)
     (hx : Ja_value_d F a X) (hy : Ja_value_d F b Y) (ux : Ra_cut_d F X U) (vy : Ra_cut_d F Y V) :
     Dj_initial_d X U Y V ∧ X ≠ Y := by
   let k := ZF.modelsKP Z
@@ -54,8 +54,8 @@ private theorem dj_initial_of_height_l (Z : M.Models ZF)
   exact ⟨dj_initial_of_cut_l Z oa ob (ob.transitive a ab) hx hy ux vy,
     fun eq => KP.mem_irrefl_d k Y (eq ▸ xy)⟩
 
-private theorem dj_height_of_missing_l (Z : M.Models ZF) {F a b X Y : M.Domain}
-    (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (hx : Ja_value_d F a X) (hy : Ja_value_d F b Y)
+private theoremₛ dj_height_of_missing_l (Z) ..
+    (oa ob hx hy)
     (miss : ∃ x, M.mem x Y ∧ ¬ M.mem x X) : M.mem a b := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -65,8 +65,8 @@ private theorem dj_height_of_missing_l (Z : M.Models ZF) {F a b X Y : M.Domain}
   · exact lt
   · exact (no (ja_value_mono_l K (oa.transitive b gt) hy hx x xy)).elim
 
-theorem dj_key_lt_stable_l (Z : M.Models ZF)
-    {ω ℓ κ F P D X U E Y V a b a' b' ρ σ ρ' σ' p q p' q' : M.Domain}
+theoremₛ dj_key_lt_stable_l (Z)
+    {ω ℓ κ F P D X U E Y V a b a' b' ρ σ ρ' σ' p q p' q'}
     (ℓκ : M.mem ℓ κ)
     (x₀ : Dj_key_d (ZF.modelsKP Z) ω ℓ F D X U a ρ p)
     (y₀ : Dj_key_d (ZF.modelsKP Z) ω ℓ F E Y V b σ q)
@@ -118,7 +118,7 @@ theorem dj_key_lt_stable_l (Z : M.Models ZF)
       · exact (KP.mem_irrefl_d k A₁ (ja_value_mem_l Kp ab hA₁ hB₁)).elim
       · exact (KP.mem_irrefl_d k A₁ (ja_value_mem_l Kp ba hB₁ hA₁)).elim
     subst b'
-    obtain_dep ⟨o,zero⟩ := KP.exists_empty k
+    obtainₛ o, zero := ⟪∅[M]⟫
     have hi := r.inject.1.input_mem_of_pairMember iκ
     have ho := r.ordinal.empty_mem_of_nonempty k ⟨i,hi⟩ zero
     obtain_dep ⟨ℓ',_,oℓ'⟩ := r.inject.1.2.2 o ho

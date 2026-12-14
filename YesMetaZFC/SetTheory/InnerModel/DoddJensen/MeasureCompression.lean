@@ -25,16 +25,16 @@ variable {ω D X U α L Q G K V β δ γ j b Y W d S : M.Domain}
   (h : Dj_history_d k D X U α L Q G K V)
 include h
 
-theorem index_mono_l {i a : M.Domain} (ij : i = j ∨ M.mem i j)
+theoremₛ index_mono_l {i a} (ij : i = j ∨ M.mem i j)
     (ia : Rd_entry_d i a K) (jb : Rd_entry_d j b K) : M.MemberSubset a b := by
   rcases ij with rfl | ij
   · exact h.index_function.2 _ _ _ ia jb ▸ fun _ h => h
   · obtain_dep ⟨B, P, c, R, t⟩ := h.at_index_l jb
     exact (h.stages j b B P c R t).1.ordinal.transitive a (h.index_lt_l Z ij ia jb)
 
-theorem compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsLimitOrdinal δ)
+theoremₛ compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsLimitOrdinal δ)
     (bd : M.mem β δ) (bg : Rd_entry_d β γ K) (bj : β = j ∨ M.mem β j)
-    (sj : Dj_at_d Q K V j b Y W d S) {y : M.Domain} (hy : M.mem y Y) :
+    (sj : Dj_at_d Q K V j b Y W d S) {y} (hy : M.mem y Y) :
     ∃ i, M.mem i δ ∧ (β = i ∨ M.mem β i) ∧ ∃ a A N c R f x,
       Dj_at_d Q K V i a A N c R ∧ Dj_shift_d Z γ a A N b Y W f ∧ Rd_entry_d x y f := by
   let θ : UnarySchema 6 := ⟨closedₛ dj_short_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)

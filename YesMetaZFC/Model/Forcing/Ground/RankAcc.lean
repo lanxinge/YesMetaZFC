@@ -8,8 +8,8 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 满成员像精确保留旧对象的外部可达性。 -/
-theorem image_acc_iff_l (e : M.Domain → N.Domain)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) {a : M.Domain} :
+theoremₛ image_acc_iff_l (e : M.Domain → N.Domain)
+    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) {a} :
     Acc N.mem (e a) ↔ Acc M.mem a := by
   constructor
   · intro h
@@ -27,10 +27,9 @@ theorem image_acc_iff_l (e : M.Domain → N.Domain)
       balance [ih]
 
 /-- 序数的完整成员像保留外部可达性。扩张中的新集合用其实际秩归纳。 -/
-theorem image_rank_acc_l (z : N.Models ZF) (e : M.Domain → N.Domain)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {α : M.Domain} (ord : Acc M.mem α)
-    {X : N.Domain} (rank : V_d (kp_pair_l (ZF.modelsKP z)) (e α) X) : Acc N.mem X := by
+theoremₛ image_rank_acc_l (z : N.Models ZF) (e ef)
+    {α} (ord : Acc M.mem α)
+    {X} (rank : V_d (kp_pair_l (ZF.modelsKP z)) (e α) X) : Acc N.mem X := by
   let I := kp_pair_l (ZF.modelsKP z)
   have rows {β : N.Domain} (hβ : Acc N.mem β) : ∀ x, Rk_d I x β → Acc N.mem x := by
     induction hβ with
@@ -44,11 +43,11 @@ theorem image_rank_acc_l (z : N.Models ZF) (e : M.Domain → N.Domain)
   exact rows (((image_acc_iff_l e ef).mpr ord).inv ((ZF.rk_mem_l I z rβ rank).mp hx)) x rβ
 
 /-- 地面低秩对象的检查值仍在扩张的同一序数秩界下。 -/
-theorem image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e : M.Domain → N.Domain)
+theoremₛ image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e)
     (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {α V : M.Domain} (acc : Acc M.mem α) (rV : V_d (kp_pair_l (ZF.modelsKP z)) α V)
-    {W : N.Domain} (rank : V_d (kp_pair_l (ZF.modelsKP Z)) (e α) W) :
+    (ef)
+    {α V} (acc : Acc M.mem α) (rV : V_d (kp_pair_l (ZF.modelsKP z)) α V)
+    {W} (rank : V_d (kp_pair_l (ZF.modelsKP Z)) (e α) W) :
     ∀ a, M.mem a V → N.mem (e a) W := by
   let I := kp_pair_l (ZF.modelsKP z)
   let J := kp_pair_l (ZF.modelsKP Z)
@@ -68,11 +67,9 @@ theorem image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e : M.Domain �
 
 /-- 对旧对象而言小强迫或传递包含也反映秩界。反向归纳只读取实际旧成员，
     不把整个扩张秩层视为旧层的像。 -/
-theorem image_rank_mem_iff_l (z : M.Models ZF) (Z : N.Models ZF) (e : M.Domain → N.Domain)
-    (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {α V : M.Domain} (acc : Acc M.mem α) (rV : V_d (kp_pair_l (ZF.modelsKP z)) α V)
-    {W : N.Domain} (rank : V_d (kp_pair_l (ZF.modelsKP Z)) (e α) W) (a : M.Domain) :
+theoremₛ image_rank_mem_iff_l (z : M.Models ZF) (Z e ei ef)
+    {α V} (acc rV)
+    {W} (rank) (a : M.Domain) :
     N.mem (e a) W ↔ M.mem a V := by
   let I := kp_pair_l (ZF.modelsKP z)
   let J := kp_pair_l (ZF.modelsKP Z)

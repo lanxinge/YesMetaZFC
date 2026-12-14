@@ -63,7 +63,7 @@ local_alias "K₀" => ZF.modelsKP Z₀
 local_alias "I₀" => kp_pair_l K₀
 
 /-- 一次收集所有已出现阶段的实际档案、模型、理想和载体并。 -/
-theorem Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E : M.Domain}
+theoremₛ Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E}
     (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p)) :
@@ -81,9 +81,8 @@ theorem Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E : M.Domain}
   exact ⟨S,fn.1,fn.2.1,fun t r tr => (sat t r).mp (read t r tr)⟩
 
 /-- 内部前段检验精确恢复原运行不变量，实际表中的每项仍可直接读回。 -/
-theorem cl_stage_run_native_read_l {ω Ω z E α T Qs Gs H As L S : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p))
+theoremₛ cl_stage_run_native_read_l {ω Ω z E α T Qs Gs H As L S}
+    (wf hw roots)
     (native : Cl_stage_run_native_d K₀ ω Ω z E α T Qs Gs H As L S) :
     Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E := by
   obtain_dep ⟨qf,qd,gf,gd,af,ad,diag,⟨_,sd,packages⟩,common,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := native
@@ -93,20 +92,19 @@ theorem cl_stage_run_native_read_l {ω Ω z E α T Qs Gs H As L S : M.Domain}
   obtain_dep ⟨v,_,tk,ta,table,charts⟩ := packages t r tr
   exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,by balance [Iff.mp, cl_countable_rows_iff_l] ,tk,ta,charts⟩
 
-theorem Cl_stage_run_d.native_l {ω Ω z E α T Qs Gs H As L : M.Domain}
+theoremₛ Cl_stage_run_d.native_l {ω Ω z E α T Qs Gs H As L}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p)) :
+    (wf hw roots) :
     ∃ S, Cl_stage_run_native_d K₀ ω Ω z E α T Qs Gs H As L S := by
   obtain_dep ⟨S,cert⟩ := h.toCl_stage_columns_d.packages_l CM wf hw roots
   exact_pack ⟨S,h.models.1,h.models.2,h.arrows.1,h.arrows.2,h.parameters.1,h.parameters.2,h.diagram,cert,h.common,h.carrier,
     h.move,h.fix,h.parameter,h.linear,h.heights.1,h.heights.2,h.common_keys.1,h.common_keys.2,h.diagonal,h.small,h.strict⟩
 
 /-- 已得到的末阶段行表与内部阶段码指向同一组载体和模型码。 -/
-theorem Cl_stage_run_d.package_l {ω Ω z E α T Qs Gs H As L t δ a F N J X : M.Domain}
+theoremₛ Cl_stage_run_d.package_l {ω Ω z E α T Qs Gs H As L t δ a F N J X}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (ef : M.IsSetFunction I₀ E)
-    (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p))
+    (wf hw) (zero : ∀ x, ¬ M.mem x z) (ef : M.IsSetFunction I₀ E)
+    (roots)
     (tk : Rd_entry_d t δ H) (ta : Rd_entry_d t a As) (p : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) :
     Cl_stage_package_d K₀ ω z E Qs H As t (fun j : Fin 6 => [δ,a,F,N,J,X].get j) := by
   obtain_dep ⟨k,b,F',N',J',X',old,hk,hb,chart⟩ := h.stage t ((h.heights.2 t).mpr ⟨δ,tk⟩)

@@ -35,7 +35,7 @@ local_alias "I" => kp_pair_l kp
     实际准备给出小壳的 MA 及两侧末理想的 precipitous 性。
     共用准备给出可数传递覆盖闭性和两侧截面预算。大壳保留高度，
     因而同一精确末理想上的每条小史都有一份实际良基提升。 -/
-theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T p q P J Q' T' U : M.Domain}
+theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T p q P J Q' T' U : M.Domain}
     {v : Fin 29 → M.Domain} (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ)
     (hC : H_d I χ C) (cut : Smem_d I c₀ C R₀)
     (outer : Smem_d I a H D) (trH : M.TransitiveSet H)
@@ -269,7 +269,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     obtain_dep ⟨P,hP⟩ := powers a
     exact ⟨P,hP,by balance [co_common_power_l, cover]⟩
   have empty : ∃ t, Name_d L ⟨Q,qK⟩ t := by
-    obtain_dep ⟨t,ht⟩ := KP.exists_empty kK
+    obtainₛ t, ht := ⟪∅[L]⟫
     exact ⟨t,name_empty_l L (KP.exists_pair kK) ⟨Q,qK⟩ t ht⟩
   have union (a : E.Domain) : ∃ b, E.IsUnionOf b a := val_union_l kK sepK wL (ground_setlike_l L) empty gK a
   have graphs (a b : E.Domain) (G : F.Domain) (fn : Fn0_d (k a) (k b) G) : ∃ f, k f = G :=
@@ -353,7 +353,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     obtain_dep ⟨p'',pf⟩ := (map.1.1.2.1 p).mp (sub p pk₀)
     have pQ'' := (map.member_l I Z hw big outer pf qf).mp pq
     have ne : p'' ≠ Q' := fun h => KP.mem_irrefl_d kp Q' (h ▸ pQ'')
-    obtain_dep ⟨id,idf⟩ := ZF.exists_identityBijection Z I ω
+    obtainₛ id, idf := ⟪idₛ(ω)⟫ using I
     have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨id,idf.1⟩
     have wσ := cf.isCardinal.1.transitive Ω kσ ω wΩ
     let qB : B.Domain := ⟨Q,sub Q qK⟩

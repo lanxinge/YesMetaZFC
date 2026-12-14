@@ -27,10 +27,10 @@ noncomputable def Co_raw_terminal_d (ω Ω z c κ J T Q G H : M.Domain) : Prop :
     (∀ f, ¬ Il_descent_d ω Y S f) ∧
     (∀ b, M.mem b O ↔ M.mem b Y ∧ ∃ i x, Co_terminal_ord_rep_d P i x b) ∧ Wf_rel_d O S
 
-private theorem co_transitive_no_descent_l {ω c X R f : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ co_transitive_no_descent_l {ω c X R f} (hw : M.IsOmega ω)
     (m : Smem_d I c X R) (h : Il_descent_d ω X R f) : False := by
   let fn := fn0_function_l K h.1
-  obtain_dep ⟨B,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ B, ran := ⟪ranₛ(f)⟫
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain_dep ⟨a,_,oa⟩ := fn.2.2 o ow
   obtain_dep ⟨x,xB,min⟩ := KP.mem_minimal_exists_d K ⟨a,(ran a).mpr ⟨o,oa⟩⟩
@@ -42,14 +42,14 @@ private theorem co_transitive_no_descent_l {ω c X R f : M.Domain} (hw : M.IsOme
     ((m.2 y x).mp (h.2 i iw j jw s x (fn.output_mem_of_pairMember ix) y yX ix jy)).2.2
 
 /-- 所有实际 ω 下降图在同一个真实的早期行中反拉。 -/
-theorem co_generic_terminal_no_descent_l {ω Ω z c κ J T Q G H d Y S P : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_generic_terminal_no_descent_l {ω Ω z c κ J T Q G H d Y S P} (hw)
     (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω)
     (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H) (cone : It_cone_d I ω Ω Q G d Y S P) :
     ∀ f, ¬ Il_descent_d ω Y S f := by
   obtain_dep ⟨β,T',Q',G',hβ,diag,lin,steps,limits,models,legs,tip,bd⟩ :=
     co_history_add_limit_l Z hw reg.isLimitOrdinal hist.diagram hist.linear hist.steps hist.limits cone
   intro f desc
-  obtain_dep ⟨w,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ w, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨w,id.1⟩
   obtain_dep ⟨i,b,B,U,_,g,iΩ,ib,m,_,down,_⟩ :=
     il_limit_descent_pull_l Z hw reg wΩ diag lin limits bd cone.model desc
@@ -61,9 +61,7 @@ theorem co_generic_terminal_no_descent_l {ω Ω z c κ J T Q G H d Y S P : M.Dom
 
 /-- 同一原成员商追加到 Ω 处，全部原腿及逐阶段的历史保留。
     任何实际下降列沿一个共同早期入腿回到传递行，由该行中的 Foundation 排除。 -/
-theorem co_generic_raw_terminal_l {ω Ω z c κ J T Q G H : M.Domain} (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω)
-    (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H) :
+theoremₛ co_generic_raw_terminal_l .. (hw hΩ reg hist) :
     Co_raw_terminal_d Z ω Ω z c κ J T Q G H := by
   have lim := reg.isLimitOrdinal
   have branch := co_linear_full_l Z.1 hist.diagram.order hist.linear
@@ -114,14 +112,14 @@ set_predicate Co_local_ranks_d / co_local_ranks_m () bound in M using hE :=
   ⟪∀ a, Co_local_rank_d(a)⟫
 
 /-- 良基原生 KP 加全分离中，每个对象有实际传递覆盖及序数秩。 -/
-theorem co_local_ranks_l (K : M.Models KP) (sep : Sep_schema_d M) (wf : WellFounded M.mem) :
+theoremₛ co_local_ranks_l (K : M.Models KP) (sep : Sep_schema_d M) (wf : WellFounded M.mem) :
     Co_local_ranks_d (M := M) := by
   intro a
   obtain_dep ⟨T,θ,F,tr,aT,ord,f,dec⟩ := kp_membership_rank_l K sep wf a
   exact_pack ⟨T,θ,F,tr,aT,ord,f,fun x _ y _ xy u _ v _ xu yv => dec x y u v xu yv (.single xy)⟩
 
 /-- 同一个原成员结构的两种呈示保留上述原生秩公理。 -/
-theorem co_local_ranks_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ co_local_ranks_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
     (onto : Function.Surjective e) (rel : ∀ a b, M.mem a b ↔ N.mem (e a) (e b))
     (em : Extensional M) (en : Extensional N) (h : Co_local_ranks_d (M := M)) :
     Co_local_ranks_d (M := N) := by
@@ -133,7 +131,7 @@ theorem co_local_ranks_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
 private noncomputable def co_terminal_pair_m : Formula 1 3 :=
   rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
 
-@[local simp] private theorem co_terminal_pair_closed_l : co_terminal_pair_m.FreeClosed :=
+@[local simp] private theoremₛ co_terminal_pair_closed_l : co_terminal_pair_m.FreeClosed :=
   rd_entry0_m_freeClosed _ _ _ rfl rfl rfl
 
 variable (Z : M.Models ZF)
@@ -146,7 +144,7 @@ private set_predicate Co_terminal_bad_rank_d / co_terminal_bad_rank_m (Y S A T F
   ⟪∃ x ∈ A, rd_entry0_sat_l(x,T,S) ∧ rr_truth_sat_l[co_terminal_pair_m] (Y,S,rowₛ[x,b,F])⟫
 
 /-- 商中的原生序数可以沿一个实际入腿选取真实序数代表。 -/
-private theorem co_terminal_ordinal_read_l {ω Ω z c κ J T Q G H d X R Y S P : M.Domain}
+private theoremₛ co_terminal_ordinal_read_l {ω Ω z c κ J T Q G H d X R Y S P}
     (hw : M.IsOmega ω) (zero : ∀ a, ¬ M.mem a z)
     (src : Smem_d I c X R) (kx : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H)
@@ -172,11 +170,10 @@ private theorem co_terminal_ordinal_read_l {ω Ω z c κ J T Q G H d X R Y S P :
 
 /-- 局部秩由原根沿末腿送入同一个商。坏子集在一个原生传递覆盖内的秩像
     有极小序数，任何实际较小成员都给出更小的秩，因而整个商内部良基。 -/
-theorem co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ a, ¬ M.mem a z)
-    (src : Smem_d I c X R) (kx : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+theoremₛ co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O}
+    (hw zero src kx)
     (ranks : Co_local_ranks_d (M := smdl_structure_l I (R := R) src.1.2.1))
-    (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H) (cone : It_cone_d I ω Ω Q G d Y S P)
+    (hist cone)
     (ord : ∀ b, M.mem b O ↔ M.mem b Y ∧ ∃ i x, Co_terminal_ord_rep_d P i x b)
     (well : Wf_rel_d O S) : Wf_rel_d Y S := by
   let A₀ := smdl_structure_l I (R := R) src.1.2.1
@@ -199,13 +196,7 @@ theorem co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O : M.Domain}
   obtain_dep ⟨a,ha⟩ := ne
   let a₀ : B.Domain := ⟨a,ay a ha⟩
   obtain_dep ⟨U,θ,F,tr,ua,oθ,fn,dec⟩ := nativeRanks a₀
-  let ρ : Env M 5 := ⟨fun i => [Y,S,A,U.val,F.val].get i,fun _ => a⟩
-  let φ : UnarySchema 5 := {
-    code := closedₛ[co_terminal_bad_rank_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] co_terminal_bad_rank_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  have sat b : φ.denote ρ b ↔ Co_terminal_bad_rank_d K Y S A U.val F.val b :=
-    readₛ co_terminal_bad_rank_sat_l K co_terminal_pair_closed_l (ρ.push b) ..
-  obtain_dep ⟨C,rc⟩ := ZF.separation_exists_d Z φ ρ O
-  have read b := (rc b).trans (and_congr_right fun _ => sat b)
+  obtainₛ C, read := ⟪b ∈ O | Co_terminal_bad_rank_d(Y, S, A, ⌜U.val⌝ₛ, ⌜F.val⌝ₛ, b)⟫
   have readPair (x b : B.Domain) :
       Rr_truth_d I Y S co_terminal_pair_m
           (Surface.sp_cons x.val (Surface.sp_cons b.val (Surface.sp_cons F.val Fin.elim0))) ↔
@@ -243,13 +234,11 @@ noncomputable def Co_generic_terminal_d (ω Ω z c κ J Q G H j Y : M.Domain) : 
       Rd_entry_d i f P → Rd_entry_d x x f
 
 /-- 在真实背景中坍塌同一原末商，并沿坍塌重建全部实际极限入腿。 -/
-theorem co_generic_terminal_l {ω Ω z c κ J T Q G H X R : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω)
-    (zero : ∀ a, ¬ M.mem a z) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ co_generic_terminal_l ..
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω)
+    (zero src) (tr : M.TransitiveSet X)
     (κX : M.mem κ X) (oκ : M.IsOrdinal κ)
-    (kx : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (ranks : Co_local_ranks_d (M := smdl_structure_l I (R := R) src.1.2.1))
-    (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H)
+    (kx ranks hist)
     (fixed : ∀ i, M.mem i Ω → ∃ k, M.mem k Ω ∧ M.mem i k ∧
       ∃ f, It_map_d G z k f ∧ Rd_entry_d κ k f)
     (fix : ∀ i k f u a x, It_map_d G i k f → It_map_d G z i u → Rd_entry_d κ a u →

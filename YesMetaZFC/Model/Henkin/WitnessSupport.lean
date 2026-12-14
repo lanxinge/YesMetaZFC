@@ -67,7 +67,7 @@ noncomputable def Formula.witnessSupport
 mutual
 
 /-- 项支持成员关系与见证出现谓词完全一致。 -/
-theorem Term.mem_witnessSupport_iff
+theoremₛ Term.mem_witnessSupport_iff
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     {bound free : SortContext (HSignature σ)} {sort : σ.SortSymbol}
     (term : Term (HSignature σ) bound free sort) :
@@ -83,8 +83,8 @@ theorem Term.mem_witnessSupport_iff
         Prod.mk.injEq, eq_comm, and_comm]
 
 /-- 参数列支持成员关系与见证出现谓词完全一致。 -/
-theorem Arguments.mem_witnessSupport_iff
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
+theoremₛ Arguments.mem_witnessSupport_iff
+    (witnessSort witnessIndex)
     {bound free : SortContext (HSignature σ)}
     {sorts : List σ.SortSymbol}
     (arguments : Arguments (HSignature σ) bound free sorts) :
@@ -100,9 +100,9 @@ end
 
 
 /-- 公式支持成员关系与见证出现谓词完全一致。 -/
-theorem Formula.mem_witnessSupport_iff
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext (HSignature σ)}
+theoremₛ Formula.mem_witnessSupport_iff
+    (witnessSort witnessIndex)
+    {bound free}
     (formula : Formula (HSignature σ) bound free) :
     (witnessSort, witnessIndex) ∈ Formula.witnessSupport formula ↔
       Formula.usesWitness witnessSort witnessIndex formula := by
@@ -116,14 +116,14 @@ noncomputable def withoutWitness [DecidableEq σ.SortSymbol]
     List (WitnessRef σ) :=
   support.filter (· ≠ witness)
 
-@[simp] theorem withoutWitness_append [DecidableEq σ.SortSymbol]
+@[simp] theoremₛ withoutWitness_append [DecidableEq σ.SortSymbol]
     (witness : WitnessRef σ) (left right : List (WitnessRef σ)) :
     withoutWitness witness (left ++ right) =
       withoutWitness witness left ++ withoutWitness witness right := by
   simp [withoutWitness, List.filter_append]
 
 /-- 若指定见证不在支持中，过滤保持原列表。 -/
-theorem withoutWitness_eq_self_of_not_mem [DecidableEq σ.SortSymbol]
+theoremₛ withoutWitness_eq_self_of_not_mem [DecidableEq σ.SortSymbol]
     {witness : WitnessRef σ} {support : List (WitnessRef σ)}
     (hNotMem : witness ∉ support) :
     withoutWitness witness support = support := by
@@ -138,7 +138,7 @@ noncomputable def withoutWitnesses [DecidableEq σ.SortSymbol] :
       withoutWitnesses witnesses (withoutWitness witness support)
 
 /-- 连续过滤后的成员，恰为原支持中不属于删除列表的成员。 -/
-theorem mem_withoutWitnesses_iff [DecidableEq σ.SortSymbol]
+theoremₛ mem_withoutWitnesses_iff [DecidableEq σ.SortSymbol]
     (candidate : WitnessRef σ)
     (witnesses support : List (WitnessRef σ)) :
     candidate ∈ withoutWitnesses witnesses support ↔
@@ -163,8 +163,8 @@ theorem mem_withoutWitnesses_iff [DecidableEq σ.SortSymbol]
         exact ⟨⟨hSupport, hParts.1⟩, hParts.2⟩
 
 /-- 用一个支持列表删除其自身全部成员，结果为空。 -/
-@[simp] theorem withoutWitnesses_self [DecidableEq σ.SortSymbol]
-    (support : List (WitnessRef σ)) :
+@[simp] theoremₛ withoutWitnesses_self [DecidableEq σ.SortSymbol]
+    (support) :
     withoutWitnesses support support = [] := by
   apply List.eq_nil_iff_forall_not_mem.mpr
   intro candidate hCandidate
@@ -175,11 +175,11 @@ theorem mem_withoutWitnesses_iff [DecidableEq σ.SortSymbol]
 mutual
 
 /-- 持久消去在项支持上精确删除指定见证。 -/
-theorem Term.witnessSupport_eliminatePersistentWitness
+theoremₛ Term.witnessSupport_eliminatePersistentWitness
     [DecidableEq σ.SortSymbol]
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext (HSignature σ)} {sort : σ.SortSymbol}
-    (term : Term (HSignature σ) bound free sort) :
+    (witnessSort witnessIndex)
+    ..
+    (term) :
     Term.witnessSupport
         (Term.eliminatePersistentWitness (σ := σ)
           witnessSort witnessIndex term) =
@@ -203,12 +203,11 @@ theorem Term.witnessSupport_eliminatePersistentWitness
           Arguments.witnessSupport, withoutWitness, h, Prod.mk.injEq]
 
 /-- 持久消去在参数支持上精确删除指定见证。 -/
-theorem Arguments.witnessSupport_eliminatePersistentWitness
+theoremₛ Arguments.witnessSupport_eliminatePersistentWitness
     [DecidableEq σ.SortSymbol]
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext (HSignature σ)}
-    {sorts : List σ.SortSymbol}
-    (arguments : Arguments (HSignature σ) bound free sorts) :
+    (witnessSort witnessIndex)
+    ..
+    (arguments) :
     Arguments.witnessSupport
         (Arguments.eliminatePersistentWitness (σ := σ)
           witnessSort witnessIndex arguments) =
@@ -227,11 +226,11 @@ theorem Arguments.witnessSupport_eliminatePersistentWitness
 end
 
 /-- 持久消去在公式支持上精确删除指定见证。 -/
-theorem Formula.witnessSupport_eliminatePersistentWitness
+theoremₛ Formula.witnessSupport_eliminatePersistentWitness
     [DecidableEq σ.SortSymbol]
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {bound free : SortContext (HSignature σ)}
-    (formula : Formula (HSignature σ) bound free) :
+    (witnessSort witnessIndex)
+    ..
+    (formula) :
     Formula.witnessSupport
         (Formula.eliminatePersistentWitness (σ := σ)
           witnessSort witnessIndex formula) =
@@ -253,7 +252,7 @@ theorem Formula.witnessSupport_eliminatePersistentWitness
 mutual
 
 /-- 变量重命名不改变项中的见证常量支持。 -/
-theorem Term.witnessSupport_renameMapped
+theoremₛ Term.witnessSupport_renameMapped
     {sourceBound sourceFree targetBound targetFree :
       SortContext (HSignature σ)}
     (boundRenaming : VariableRenaming sourceBound targetBound)
@@ -271,11 +270,10 @@ theorem Term.witnessSupport_renameMapped
         Arguments.witnessSupport_renameMapped boundRenaming freeRenaming arguments
 
 /-- 变量重命名不改变参数列中的见证常量支持。 -/
-theorem Arguments.witnessSupport_renameMapped
+theoremₛ Arguments.witnessSupport_renameMapped
     {sourceBound sourceFree targetBound targetFree :
       SortContext (HSignature σ)}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+    (boundRenaming freeRenaming)
     {sorts : List σ.SortSymbol}
     (arguments : Arguments (HSignature σ) sourceBound sourceFree sorts) :
     Arguments.witnessSupport
@@ -290,11 +288,9 @@ theorem Arguments.witnessSupport_renameMapped
 end
 
 /-- 变量重命名不改变公式中的见证常量支持。 -/
-theorem Formula.witnessSupport_renameMapped
-    {sourceBound sourceFree targetBound targetFree :
-      SortContext (HSignature σ)}
-    (boundRenaming : VariableRenaming sourceBound targetBound)
-    (freeRenaming : VariableRenaming sourceFree targetFree)
+theoremₛ Formula.witnessSupport_renameMapped
+    ..
+    (boundRenaming freeRenaming)
     (formula : Formula (HSignature σ) sourceBound sourceFree) :
     Formula.witnessSupport
         (formula.renameMapped boundRenaming freeRenaming) =
@@ -304,7 +300,7 @@ theorem Formula.witnessSupport_renameMapped
       Term.witnessSupport_renameMapped, Arguments.witnessSupport_renameMapped]
 
 /-- 闭句嵌入任意 free 上下文时不改变见证支持。 -/
-theorem Formula.witnessSupport_fromSentence
+theoremₛ Formula.witnessSupport_fromSentence
     {free : SortContext (HSignature σ)}
     (sentence : Sentence (HSignature σ)) :
     Formula.witnessSupport (Formula.fromSentence (free := free) sentence) =
@@ -331,10 +327,10 @@ noncomputable def VariableSubstitution.witnessSupport
           (source := source) (fun entry => substitution (.there entry))
 
 /-- 持久消去在有限统一替换支持上精确删除指定见证。 -/
-theorem VariableSubstitution.witnessSupport_eliminateSubstitution
+theoremₛ VariableSubstitution.witnessSupport_eliminateSubstitution
     [DecidableEq σ.SortSymbol]
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    {source targetFree : SortContext (HSignature σ)}
+    (witnessSort witnessIndex)
+    {source targetFree}
     (substitution : VariableSubstitution (HSignature σ)
       source [] targetFree) :
     VariableSubstitution.witnessSupport
@@ -421,7 +417,7 @@ noncomputable def witnessSupport
   | .equality_reflexivity term => Term.witnessSupport term
 
 /-- 显式运输基础公理的结论索引不改变其载荷支持。 -/
-@[simp] theorem witnessSupport_castFormula
+@[simp] theoremₛ witnessSupport_castFormula
     {free : SortContext (HSignature σ)}
     {formula₁ formula₂ : OpenFormula (HSignature σ) free}
     (hFormula : formula₁ = formula₂)
@@ -431,7 +427,7 @@ noncomputable def witnessSupport
   rfl
 
 /-- 公理载荷支持在持久见证消去下精确过滤。 -/
-theorem witnessSupport_eliminatePersistentWitness
+theoremₛ witnessSupport_eliminatePersistentWitness
     [DecidableEq σ.SortSymbol]
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
     {free : SortContext (HSignature σ)}
@@ -475,7 +471,7 @@ noncomputable def witnessSupport
           witnessSupport hFormula
 
 /-- 显式运输结论公式索引，不改变证明树的有限见证支持。 -/
-@[simp] theorem witnessSupport_castFormula
+@[simp] theoremₛ witnessSupport_castFormula
     {T : Theory (HSignature σ)}
     {free : SortContext (HSignature σ)}
     {formula₁ formula₂ : OpenFormula (HSignature σ) free}
@@ -486,7 +482,7 @@ noncomputable def witnessSupport
   rfl
 
 /-- 持久消去在整棵 Hilbert 证明的有限支持上精确删除指定见证。 -/
-theorem witnessSupport_eliminatePersistentWitness
+theoremₛ witnessSupport_eliminatePersistentWitness
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
@@ -533,13 +529,10 @@ theorem witnessSupport_eliminatePersistentWitness
         ih]
 
 /-- 闭句见证消去同样在证明支持上精确删除指定见证。 -/
-theorem witnessSupport_eliminateSentenceWitness
+theoremₛ witnessSupport_eliminateSentenceWitness
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
-    (witnessSort : σ.SortSymbol) (witnessIndex : Nat)
-    (hTheoryAvoids :
-      ∀ {sentence : Sentence (HSignature σ)}, T sentence →
-        ¬ Formula.usesWitness witnessSort witnessIndex sentence)
+    (witnessSort witnessIndex hTheoryAvoids)
     {sentence : Sentence (HSignature σ)}
     (hSentenceAvoids :
       ¬ Formula.usesWitness witnessSort witnessIndex sentence)
@@ -576,7 +569,7 @@ noncomputable def eliminateSentenceWitnesses
           (hTheoryAvoids witness) (hSentenceAvoids witness) proof)
 
 /-- 有限清洗器在证明支持上等于同序的连续过滤。 -/
-theorem witnessSupport_eliminateSentenceWitnesses
+theoremₛ witnessSupport_eliminateSentenceWitnesses
     [DecidableEq σ.SortSymbol]
     {T : Theory (HSignature σ)}
     (hTheoryAvoids :
@@ -588,7 +581,7 @@ theorem witnessSupport_eliminateSentenceWitnesses
       ∀ witness : WitnessRef σ,
         ¬ Formula.usesWitness witness.1 witness.2 sentence)
     (witnesses : List (WitnessRef σ))
-    (proof : HilbertDerivation T [] sentence) :
+    (proof) :
     witnessSupport
         (eliminateSentenceWitnesses hTheoryAvoids hSentenceAvoids
           witnesses proof) =
@@ -618,18 +611,12 @@ noncomputable def eliminateOwnWitnessSupport
     (witnessSupport proof) proof
 
 /-- 按自身支持完成有限清洗后，证明树中不再含任何 Henkin 见证常量。 -/
-@[simp] theorem witnessSupport_eliminateOwnWitnessSupport
+@[simp] theoremₛ witnessSupport_eliminateOwnWitnessSupport
     [DecidableEq σ.SortSymbol]
-    {T : Theory (HSignature σ)}
-    (hTheoryAvoids :
-      ∀ witness : WitnessRef σ,
-        ∀ {theorySentence : Sentence (HSignature σ)}, T theorySentence →
-          ¬ Formula.usesWitness witness.1 witness.2 theorySentence)
-    {sentence : Sentence (HSignature σ)}
-    (hSentenceAvoids :
-      ∀ witness : WitnessRef σ,
-        ¬ Formula.usesWitness witness.1 witness.2 sentence)
-    (proof : HilbertDerivation T [] sentence) :
+    {T}
+    (hTheoryAvoids)
+    {sentence}
+    (hSentenceAvoids proof) :
     witnessSupport
         (eliminateOwnWitnessSupport hTheoryAvoids hSentenceAvoids proof) = [] := by
   rw [eliminateOwnWitnessSupport,

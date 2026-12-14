@@ -32,7 +32,7 @@ noncomputable abbrev otherTagRule (T : SetTheory) : ObjectLocalDecision.Rule T w
 noncomputable def rules {T : SetTheory} (projection test : ObjectCheckedTrace.LocalTest T) : List (ObjectLocalDecision.Rule T) :=
   [zeroRule test, zeroTagRule projection test, otherTagRule T]
 
-theorem checked_iff {T : SetTheory} (projection test : ObjectCheckedTrace.LocalTest T)
+theoremₛ checked_iff {T} (projection test : ObjectCheckedTrace.LocalTest T)
     (hProjection : ∀ input output, projection.checked (nodeValue 2 [input, 0, output]) = true ↔ field input 0 = output)
     (root : Nat) : ObjectLocalDecision.checked (rules projection test) root = true ↔
       ObjectProofTree.rowCheck test.checked root = true := by
@@ -91,11 +91,11 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteS
     (test : ObjectCheckedTrace.LocalTest T) : ObjectCheckedTrace.LocalTest T :=
   ObjectLocalDecision.localTest C hSuccessor (rules (ObjectProjection.localTest C S hPower hInfinity) test)
 
-theorem localTest_checked {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ localTest_checked .. (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (test : ObjectCheckedTrace.LocalTest T) :
+    (test) :
     (localTest C S hSuccessor hPower hInfinity test).checked = ObjectProofTree.rowCheck test.checked := by
   funext root
   have h := checked_iff (ObjectProjection.localTest C S hPower hInfinity) test (fun input output => ObjectProjection.checked_field_iff input 0 output) root
@@ -118,7 +118,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation QuineE
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-private theorem node_mono (first second : Nat → Bool) (hLocal : ∀ code, first code = true → second code = true)
+private theoremₛ node_mono (first second : Nat → Bool) (hLocal : ∀ code, first code = true → second code = true)
     (code : Nat) (h : ObjectProofTree.nodeChecked first code = true) : ObjectProofTree.nodeChecked second code = true := by
   obtain_dep ⟨hCheck, shape, hShape, values, hCode, hChildren⟩ := (ObjectProofTree.node_iff first code).mp h
   apply (ObjectProofTree.node_iff second code).mpr

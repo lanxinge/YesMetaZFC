@@ -20,7 +20,7 @@ variable {o : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
   (mice : ∀ s, Dj_mouse_code_d k (e o) s → ∃ t, e t = s)
 include h ho hw mice
 
-theorem dj_slice_eq_l {r a : N.Domain} {A : M.Domain} (p : Dj_slice_d l o r a)
+theoremₛ dj_slice_eq_l {r a} {A} (p : Dj_slice_d l o r a)
     (q : Dj_slice_d k (e o) (e r) A) : e a = A := by
   obtain_dep ⟨U, hu, read⟩ := p
   obtain_dep ⟨V, hv, read'⟩ := q
@@ -37,7 +37,7 @@ theorem dj_slice_eq_l {r a : N.Domain} {A : M.Domain} (p : Dj_slice_d l o r a)
     obtain_dep ⟨t, rfl⟩ := mice s ((read' s).mp sa).2
     exact h.mem_l.mpr ((test t).mpr sa)
 
-theorem dj_core_l (x : M.Domain) :
+theoremₛ dj_core_l (x : M.Domain) :
     Dj_core_d k (e o) x ↔ ∃ y, Dj_core_d l o y ∧ e y = x := by
   constructor
   · rintro ⟨b, A, slice, hx⟩
@@ -58,10 +58,10 @@ end Im_d
 variable {ω : M.Domain}
 local_alias "D" => dj_core_model_l Z ω
 
-theorem dj_core_inner_l (ω : M.Domain) : Im_d (M := M) (N := dj_core_model_l Z ω) Subtype.val :=
+theoremₛ dj_core_inner_l (ω : M.Domain) : Im_d (M := M) (N := dj_core_model_l Z ω) Subtype.val :=
   ⟨fun _ _ eq => Subtype.ext eq, dj_core_full_l Z, fun a oa => ⟨⟨a, dj_core_ordinal_l Z a oa⟩, rfl⟩⟩
 
-theorem dj_core_internal_l (hw : M.IsOmega ω) {o : D.Domain} (ho : D.IsOmega o)
+theoremₛ dj_core_internal_l (hw : M.IsOmega ω) {o} (ho : D.IsOmega o)
     (x : D.Domain) : Dj_core_d (ZF.modelsKP (dj_core_zf_l Z hw)) o x := by
   let W := dj_core_zf_l Z hw
   have h := dj_core_inner_l Z ω

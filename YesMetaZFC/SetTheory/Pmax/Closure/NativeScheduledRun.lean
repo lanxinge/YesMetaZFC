@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 若临界点有界，严格递增图会把整个 κ 注入可数序数。 -/
-theorem cl_native_run_critical_l (k : M.Models KP) {ω κ z E S F T Qs Gs H As L U : M.Domain}
+theoremₛ cl_native_run_critical_l (k : M.Models KP) {ω κ z E S F T Qs Gs H As L U}
     (hw : M.IsOmega ω) (ht : M.IsHartogsNumber (kp_pair_l k) κ ω)
     (tape : M.IsRecursiveSequence (kp_pair_l k) (Cl_tape_next_d k ω κ z E S) F κ)
     (run : Cl_stage_run_native_d k ω κ z E κ T Qs Gs H As L U)
@@ -51,10 +51,10 @@ theorem cl_native_run_critical_l (k : M.Models KP) {ω κ z E S F T Qs Gs H As L
     (fun i r s v u w ir slots => keep i r s ir v u w slots)⟩
 
 /-- 全长递归逐图取并，并在同一条件中形成实际临界点俱乐部。 -/
-theorem cl_native_tape_critical_l (k : M.Models KP) {ω κ z E S F : M.Domain}
-    (hw : M.IsOmega ω) (ht : M.IsHartogsNumber (kp_pair_l k) κ ω)
+theoremₛ cl_native_tape_critical_l (k) ..
+    (hw ht)
     (sep : Sep_schema_d M) (branch : Mb_branch_schema_d M κ)
-    (tape : M.IsRecursiveSequence (kp_pair_l k) (Cl_tape_next_d k ω κ z E S) F κ) :
+    (tape) :
     ∃ T Qs Gs H As L U C, Cl_stage_run_native_d k ω κ z E κ T Qs Gs H As L U ∧
       (∀ i r s, Rd_entry_d i r F → ∀ (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain),
         Cl_tape_slots_d r s v u w →
@@ -74,8 +74,8 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原链的同一个实码放入实际条件后，生成其内部 Ulam 调度、全长运行和临界点俱乐部。 -/
-theorem cl_descending_native_run_l {ω Ω z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_descending_native_run_l {ω Ω z E}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :

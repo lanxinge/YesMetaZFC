@@ -10,7 +10,7 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotation ObjectHorn ProofCode
 set_option autoImplicit false
 
-theorem forest_cons_shape (input : List Tree) (head tail : Nat)
+theoremₛ forest_cons_shape (input : List Tree) (head tail : Nat)
     (h : listValue (input.map treeValue) = godel_pair_value 1 (godel_pair_value head tail) + 1) :
     ∃ first rest, input = first :: rest ∧ treeValue first = head ∧ listValue (rest.map treeValue) = tail := by
   cases input with
@@ -22,7 +22,7 @@ theorem forest_cons_shape (input : List Tree) (head tail : Nat)
       (godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)).2
     exact ⟨first, rest, rfl, hFields⟩
 
-theorem application_shape (input : Tree) (symbol fields : Nat)
+theoremₛ application_shape (input : Tree) (symbol fields : Nat)
     (h : treeValue input = godel_pair_value 2
       (godel_pair_value 1 (godel_pair_value (treeValue (leaf symbol)) fields) + 1) + 1) :
     ∃ children, input = .node 2 (leaf symbol :: children) ∧ listValue (children.map treeValue) = fields := by
@@ -37,12 +37,12 @@ theorem application_shape (input : Tree) (symbol fields : Nat)
     exact ⟨rest, rfl, hRest⟩
 
 /-- 若当前字段已读出，失败必然出在余下字段。 -/
-private theorem read_none {α β : Type} {o : Option α} {a : α} {k : α → Option β}
+private theoremₛ read_none {α β : Type} {o : Option α} {a : α} {k : α → Option β}
     (h : o = some a) (bad : o.bind k = none) : k a = none := by
   cases h
   exact bad
 
-private theorem variable_matched (isFree : Bool) (bound free : SetContext) (input : Tree)
+private theoremₛ variable_matched (isFree : Bool) (bound free : SetContext) (input)
     (values : Fin 3 → Nat) (hHead : termRow bound.length free.length input = (variableRule isFree).head.eval values)
     (hGuard : values 2 < values (if isFree then 1 else 0))
     (hBad : SyntaxDecode.term bound free input = none) : False := by
@@ -61,7 +61,7 @@ private theorem variable_matched (isFree : Bool) (bound free : SetContext) (inpu
     cases read_none hEntry hBad
 
 mutual
-theorem term_reject (bound free : SetContext) (input : Tree) (hBad : SyntaxDecode.term bound free input = none) :
+theoremₛ term_reject (bound free input hBad) :
     Rejection rules (termRow bound.length free.length input) := by
   refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead hGuards
@@ -87,7 +87,7 @@ theorem term_reject (bound free : SetContext) (input : Tree) (hBad : SyntaxDecod
     | some args => cases read_none hArgs hRest
 termination_by sizeOf input
 
-theorem arguments_reject (bound free sorts : SetContext) (input : List Tree)
+theoremₛ arguments_reject (bound free sorts : SetContext) (input)
     (hBad : SyntaxDecode.argumentsList bound free sorts input = none) :
     Rejection rules (argumentRow bound.length free.length sorts.length input) := by
   refine_balance [Rejection.of_tagged heads_tagged]

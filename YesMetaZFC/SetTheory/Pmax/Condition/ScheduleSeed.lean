@@ -19,7 +19,7 @@ set_predicate Co_seed_selected_d / co_seed_selected_m (S E G ξ κ J A) in M usi
   ⟪Co_seed_request_d(S,E,G,ξ,κ,J,A) ∨ (A = κ ∧ ¬ ∃ B, Co_seed_request_d(S,E,G,ξ,κ,J,B))⟫
 
 /-- 可数行的实际全模型枚举。填充项取该行已有的元素。 -/
-theorem co_stage_enum_kp_l (K : M.Models KP) {ω D a : M.Domain}
+theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
     (count : M.CardinalLessOrEqual (kp_pair_l K) D ω) (aD : M.mem a D) :
     ∃ e, Fn0_d ω D e ∧ ∀ x, M.mem x D → ∃ n, M.mem n ω ∧ Rd_entry_d n x e := by
   classical
@@ -52,14 +52,14 @@ theorem co_stage_enum_kp_l (K : M.Models KP) {ω D a : M.Domain}
   obtain_dep ⟨n,nω,xn⟩ := inj.1.2.2 x xD
   exact ⟨n,nω,(edge n x).mpr ⟨nω,(read n x).mpr (.inl xn)⟩⟩
 
-theorem co_stage_enum_l {ω D a : M.Domain} (count : M.CardinalLessOrEqual I D ω) (aD : M.mem a D) :
+theoremₛ co_stage_enum_l {ω D a} (count : M.CardinalLessOrEqual I D ω) (aD) :
     ∃ e, M.IsSetFunctionFromTo I e ω D ∧ M.IsRangeOf I D e := by
   obtain_dep ⟨e,fn,onto⟩ := co_stage_enum_kp_l (ZF.modelsKP Z) count aD
   exact ⟨e,by balance [fn0_function_l] ,fun x =>
     ⟨fun xD => (onto x xD).imp fun _ h => h.2,fun ⟨_,nx⟩ => (fn.bound_l nx).2⟩⟩
 
 /-- 同一临界点只命中一项调度；其索引、枚举值、运输箭头和值逐一唯一。 -/
-theorem co_seed_request_unique_l {ω α T Q G S E ξ κ J A B : M.Domain}
+theoremₛ co_seed_request_unique_l {ω α T Q G S E ξ κ J A B}
     (diag : It_diagram_d I ω α T Q G) (ef : M.IsSetFunction I E)
     (enums : ∀ i e, Rd_entry_d i e E → M.IsSetFunction I e)
     (disjoint : ∀ p q C D, Rd_entry_d p C S → Rd_entry_d q D S → p ≠ q →
@@ -83,7 +83,7 @@ theorem co_seed_request_unique_l {ω α T Q G S E ξ κ J A B : M.Domain}
   exact (diag.elementary i ξ f c V R d W L if' ic ξd src dst).1.1.1.2 X A B xA yB
 
 /-- 真正候选一定属于当前行的相对幂集。默认种子由原理想的真性保证为正。 -/
-theorem co_seed_selection_l {ω α T Q G S E ξ κ J c D R P : M.Domain}
+theoremₛ co_seed_selection_l {ω α T Q G S E ξ κ J c D R P}
     (diag : It_diagram_d I ω α T Q G) (ξc : Rd_entry_d ξ c Q) (src : Smdl_d I c D R)
     (power : FilterZF.Source_d D κ P) (κD : M.mem κ D) (κJ : ¬ M.mem κ J)
     (ef : M.IsSetFunction I E) (enums : ∀ i e, Rd_entry_d i e E → M.IsSetFunction I e)

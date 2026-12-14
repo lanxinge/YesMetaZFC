@@ -18,7 +18,7 @@ set_predicate Dj_real_rep_d / dj_real_rep_m (p F f y) in M :=
 set_predicate Dj_real_const_d / dj_real_const_m (D p F x y) in M :=
   ⟪∃ B, Dj_const_class_d(D, p, x, B) ∧ rd_entry0_sat_l(B, y, F)⟫
 
-theorem dj_real_const_exists_l (Z : M.Models ZF) {D X U G p C T Y F x : M.Domain}
+theoremₛ dj_real_const_exists_l (Z : M.Models ZF) {D X U G p C T Y F x}
     (cl : Rd_closed_d X) (hD : M.mem D X)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
@@ -28,16 +28,15 @@ theorem dj_real_const_exists_l (Z : M.Models ZF) {D X U G p C T Y F x : M.Domain
   obtain_dep ⟨v, hv, h⟩ := hF.function.2.1 B hB
   exact ⟨v, hv, B, mark, h⟩
 
-theorem dj_real_const_graph_l (Z : M.Models ZF) {D X U G p C T Y F : M.Domain}
-    (cl : Rd_closed_d X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
-    (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) (hF : Wc_iso_d C T Y F) :
+theoremₛ dj_real_const_graph_l (Z) ..
+    (cl hD) (hU : Sf_ultra_d X D U)
+    (hG h hF) :
     ∃ j, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X Y ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Dj_real_const_d D p F x y := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨j, hj, spec⟩ := dj_const_graph_l Z cl hD hU hG h
   let bij := hF.bijection_l k
-  obtain_dep ⟨g, hg, read⟩ := ZF.exists_compositionFunction Z (kp_pair_l k) hj.1 bij.1.1
+  obtainₛ g, hg, read := ⟪F ∘ j⟫ via hj.1, bij.1.1
   refine ⟨g, ⟨hg, ?_⟩, ?_⟩
   · intro x y z hx hy
     obtain_dep ⟨_, B, hx, hb⟩ := (read x z).mp hx
@@ -49,9 +48,9 @@ theorem dj_real_const_graph_l (Z : M.Models ZF) {D X U G p C T Y F : M.Domain}
     exact and_congr ((spec x B).trans (and_iff_right hx)) Iff.rfl
 
 /-- 同一坍塌图把商内的原公式真值变为传递像内的真值。 -/
-theorem dj_collapse_delta_l (Z : M.Models ZF) {D X U R c G p C T Y F : M.Domain}
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T) (hF : Wc_iso_d C T Y F)
-    {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+theoremₛ dj_collapse_delta_l (Z) {D X U R c G p C T Y F}
+    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T) (hF)
+    {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (ρ : Env (Dj_quotient_l Z h) n) (η : Env M n)
     (link : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i) F) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
@@ -72,13 +71,12 @@ theorem dj_collapse_delta_l (Z : M.Models ZF) {D X U R c G p C T Y F : M.Domain}
   exact (smap_source_l I Z hw h.code hdY iso φ hc ρ η' link).trans
     ((smem_delta_image_l I ny hF.transitive hd η').trans (Formula.closed_env_l φ hc rfl))
 
-theorem dj_realized_los_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_realized_los_l (Z) {U a X D R c G p C T Y F}
+    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
-    (f : Fin n → M.Domain) (η : Env M n) (rep : ∀ i, Dj_real_rep_d p F (f i) (η.bound i)) :
+    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF)
+    {n} {φ} (hd hc)
+    (f : Fin n → M.Domain) (η) (rep : ∀ i, Dj_real_rep_d p F (f i) (η.bound i)) :
     Formula.satisfies η φ ↔ Dj_holds_d U f φ := by
   obtain_dep ⟨q, hq⟩ := h.code.2.1
   let ρ : Env (Dj_quotient_l Z h) n :=
@@ -87,12 +85,11 @@ theorem dj_realized_los_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Domain}
   exact (dj_collapse_delta_l Z h hF hd hc ρ η (fun i => (Classical.choose_spec (rep i)).2)).symm.trans
     (dj_los_delta_l Z oa hX hD hU hG h hr hd hc f ρ (fun i => (Classical.choose_spec (rep i)).1))
 
-theorem dj_real_const_delta_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_const_delta_l (Z) {U a X D R c G p C T Y F}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
+    (hr hF)
+    {n} {φ} (hd hc)
     (ρ η : Env M n) (hx : ∀ i, M.mem (ρ.bound i) X)
     (rep : ∀ i, Dj_real_const_d D p F (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
@@ -112,12 +109,10 @@ theorem dj_real_const_delta_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Dom
     ((dj_const_delta_l Z oa hX hD hU hG h hr graph hd hc ξ τ link).trans
       (dj_collapse_delta_l Z h hF hd hc τ η (fun i => (Classical.choose_spec (rep i)).2))))
 
-theorem dj_real_ordinal_l (Z : M.Models ZF) {U a X D R c G p C T Y F x y : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_ordinal_l (Z) {U a X D R c G p C T Y F x y}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
-    (hx : M.mem x X) (rep : Dj_real_const_d D p F x y) : M.IsOrdinal x ↔ M.IsOrdinal y := by
+    (hr hF hx) (rep : Dj_real_const_d D p F x y) : M.IsOrdinal x ↔ M.IsOrdinal y := by
   let k := ZF.modelsKP Z
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   let η : Env M 1 := ⟨fun _ => y, fun _ => y⟩
@@ -125,18 +120,16 @@ theorem dj_real_ordinal_l (Z : M.Models ZF) {U a X D R c G p C T Y F x y : M.Dom
     (KP.ord0_m_freeClosed _ rfl) ρ η (fun _ => hx) (fun _ => rep)
   exact (KP.ord0_sat_l k ρ (.bound 0)).symm.trans (tr.trans (KP.ord0_sat_l k η (.bound 0)))
 
-theorem dj_real_rep_exists_l (Z : M.Models ZF) {D X U G p C T Y F y : M.Domain}
-    (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
-    (hF : Wc_iso_d C T Y F) (hy : M.mem y Y) : ∃ f, M.mem f G ∧ Dj_real_rep_d p F f y := by
+theoremₛ dj_real_rep_exists_l (Z) {D X U G p C T Y F y}
+    (h hF) (hy : M.mem y Y) : ∃ f, M.mem f G ∧ Dj_real_rep_d p F f y := by
   obtain_dep ⟨B, hB, hb⟩ := hF.onto y hy
   obtain_dep ⟨f, hf⟩ := (h.range B).mp hB
   exact ⟨f, h.projection.input_mem_of_pairMember hf, B, hf, hb⟩
 
-theorem dj_real_mem_const_l (Z : M.Models ZF) {U a X D R c G p C T Y F y B W f : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_mem_const_l (Z) {U a X D R c G p C T Y F y B W f}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
+    (hr hF)
     (rep : Dj_real_rep_d p F f y) (hw : Dj_real_const_d D p F B W) :
     M.mem y W ↔ Dj_large_d U (fun i => ∃ v, M.mem v B ∧ Rd_entry_d i v f) := by
   obtain_dep ⟨r, hrF, hrY⟩ := rep
@@ -159,11 +152,10 @@ theorem dj_real_mem_const_l (Z : M.Models ZF) {U a X D R c G p C T Y F y B W f :
   · exact (Formula.satisfies_mem_iff ..).mpr hv
 
 /-- 任意有限组传递像参数都有一个共同的传递常值界。 -/
-theorem dj_real_cofinal_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Domain}
-    (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hU : Sf_ultra_d X D U)
-    (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
+theoremₛ dj_real_cofinal_l (Z) {U a X D R c G p C T Y F}
+    (oa hX hD hU hG)
     (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T)
-    (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
+    (hr hF)
     {n} (y : Fin n → M.Domain) (hy : ∀ i, M.mem (y i) Y) :
     ∃ B W, M.mem B X ∧ M.TransitiveSet B ∧ M.mem D B ∧ M.mem W Y ∧ M.TransitiveSet W ∧
       Dj_real_const_d D p F B W ∧ ∀ i, M.mem (y i) W := by

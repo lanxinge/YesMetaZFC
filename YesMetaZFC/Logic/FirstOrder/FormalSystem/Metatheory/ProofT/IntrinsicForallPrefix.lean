@@ -29,8 +29,8 @@ noncomputable def forall_prefix_formula_code_condition {bound free : SetContext}
       (formulaCode ∈ₘ syntax_formula_code_set_term)) ∧ₘ
     formula_code_atₘ(depth, formulaCode)
 
-theorem forall_prefix_formula_code_condition_delta0
-    {bound free : SetContext}
+theoremₛ forall_prefix_formula_code_condition_delta0
+    {bound free}
     (depth formulaCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (forall_prefix_formula_code_condition depth formulaCode) := by
@@ -40,7 +40,7 @@ noncomputable def forall_prefix_step_condition {bound free : SetContext}
     (trace index : SetTerm bound free) : SetFormula bound free :=
   (trace ·ₘ index) ≐ₘ all_codeₘ(trace ·ₘ Sₘ(index))
 
-@[simp] theorem forall_prefix_formula_code_condition_substituteMapped
+@[simp] theoremₛ forall_prefix_formula_code_condition_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (depth formulaCode : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -55,13 +55,10 @@ noncomputable def forall_prefix_step_condition {bound free : SetContext}
   simp [forall_prefix_formula_code_condition, Formula.substituteMapped,
     Term.substituteMapped, Arguments.substituteMapped]
 
-@[simp] theorem forall_prefix_step_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ forall_prefix_step_condition_substituteMapped
+    ..
     (trace index : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (forall_prefix_step_condition trace index) =
       forall_prefix_step_condition
@@ -70,8 +67,8 @@ noncomputable def forall_prefix_step_condition {bound free : SetContext}
   simp [forall_prefix_step_condition, Formula.substituteMapped,
     Term.substituteMapped, Arguments.substituteMapped]
 
-theorem forall_prefix_step_condition_delta0
-    {bound free : SetContext}
+theoremₛ forall_prefix_step_condition_delta0
+    {bound free}
     (trace index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (forall_prefix_step_condition trace index) := by balance [Formula.IsDelta0.equal]
@@ -105,7 +102,7 @@ noncomputable def forall_prefix_trace_body {bound free : SetContext}
         (trace ·ₘ binderCount ≐ₘ core)) ∧ₘ
       (valueCondition ∧ₘ stepCondition))
 
-theorem forall_prefix_trace_body_delta0
+theoremₛ forall_prefix_trace_body_delta0
     {bound free : SetContext}
     (binderCount core code trace : SetTerm (SetSort.set :: bound) free) :
     Formula.IsDelta0 set_levy_bound
@@ -165,7 +162,7 @@ noncomputable def forall_prefix_code_condition {bound free : SetContext}
   Formula.LevyBound.boundedExists set_levy_bound
     (seq_spaceₘ(ωₘ)) body
 
-@[simp] theorem forall_prefix_trace_body_substituteMapped
+@[simp] theoremₛ forall_prefix_trace_body_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (binderCount core code trace :
       SetTerm (SetSort.set :: sourceBound) sourceFree)
@@ -189,13 +186,10 @@ noncomputable def forall_prefix_code_condition {bound free : SetContext}
     VariableSubstitution.liftBound,
     Term.substituteMapped_weakenBound]
 
-@[simp] theorem forall_prefix_code_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ forall_prefix_code_condition_substituteMapped
+    ..
     (binderCount core code : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (forall_prefix_code_condition binderCount core code) =
       forall_prefix_code_condition
@@ -210,8 +204,8 @@ noncomputable def forall_prefix_code_condition {bound free : SetContext}
     VariableSubstitution.liftBound,
     Term.substituteMapped_weakenBound]
 
-theorem forall_prefix_code_condition_delta0
-    {bound free : SetContext}
+theoremₛ forall_prefix_code_condition_delta0
+    {bound free}
     (binderCount core code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (forall_prefix_code_condition binderCount core code) := by

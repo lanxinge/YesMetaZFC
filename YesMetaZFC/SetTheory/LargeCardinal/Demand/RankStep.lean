@@ -26,15 +26,15 @@ set_predicate Td_issue_payload_d / td_issue_payload_m (ω δ E P a v:24) in M us
 
 end
 
-@[simp] theorem td_issue_payload_closed_l {d} (ω δ E P a : Term d) (v : Fin 24 → Term d)
+@[simp] theoremₛ td_issue_payload_closed_l {d} (ω δ E P a : Term d) (v : Fin 24 → Term d)
     (hw : ω.freeSupport = []) (hd : δ.freeSupport = []) (hE : E.freeSupport = [])
     (hP : P.freeSupport = []) (ha : a.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (td_issue_payload_m ω δ E P a v).FreeClosed := by
   simp -implicitDefEqProofs [hw, hd, hE, hP, ha, hv]
 
 /-- 同一原辅助走法给出弹性行，实际有限 q 在原程序表中取出全部七槽。 -/
-theorem Td_setup_d.issue_payload_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain}
-    {X n h a : M.Domain} (setup : Td_setup_d hZFC p X)
+theoremₛ Td_setup_d.issue_payload_l (hZFC : M.Models ZFC) {p}
+    {X n h a} (setup : Td_setup_d hZFC p X)
     (aux : Td_aux_d (ZFC.models_zf_l hZFC) p n h a) :
     ∃ v : Fin 24 → M.Domain, Td_issue_payload_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       p.ω p.δ p.E p.P a v := by
@@ -76,12 +76,12 @@ end
 noncomputable def td_issue_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   td_issue_control_fields_m p.values_l
 
-@[simp] theorem td_issue_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
+@[simp] theoremₛ td_issue_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (td_issue_control_m p).FreeClosed := by
   balance [td_issue_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem Td_setup_d.issue_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
-    (p : Tg_params_d (Term d)) {X : M.Domain}
+theoremₛ Td_setup_d.issue_control_l (hZFC) .. (ρ : Env M d)
+    (p) {X}
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X) :
     Formula.satisfies ρ (td_issue_control_m p) := by
   let hZF := ZFC.models_zf_l hZFC
@@ -113,7 +113,7 @@ set_predicate Td_issued_aux_d / td_issued_aux_m (v:47) in M
 
 noncomputable def td_issued_aux0_m : Formula 1 47 := td_issued_aux_m Term.bound
 
-theorem td_issued_aux0_closed_l : td_issued_aux0_m.FreeClosed :=
+theoremₛ td_issued_aux0_closed_l : td_issued_aux0_m.FreeClosed :=
   td_issued_aux_m_freeClosed _ (fun _ => rfl)
 
 structure Td_issued_d (I : kpair_convention_l.Interpretation M) (v : Fin 47 → M.Domain) : Prop where
@@ -141,10 +141,10 @@ set_predicate Td_issued_fields_d / td_issued_fields_m (v:47) in M
 
 noncomputable def td_issued0_m : Formula 1 47 := td_issued_fields_m Term.bound
 
-@[simp] theorem td_issued0_closed_l : td_issued0_m.FreeClosed :=
+@[simp] theoremₛ td_issued0_closed_l : td_issued0_m.FreeClosed :=
   td_issued_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem td_issued_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 47) :
+theoremₛ td_issued_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 47) :
     Formula.satisfies ρ td_issued0_m ↔ Td_issued_d I ρ.bound := by
   rw [td_issued0_m, td_issued_fields_sat_l I hE]
   unfold Td_issued_fields_d
@@ -159,13 +159,12 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 47 槽 issued 句的语义读取接口。读者只消费实际外延性与给定解释。 -/
-theorem td_issued_read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ td_issued_read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     (ρ : Env M 47) (h : Formula.satisfies ρ td_issued0_m) : Td_issued_d I ρ.bound :=
   (td_issued_sat_l I hE ρ).mp h
 
 /-- 47 槽 issued 句的语义生产接口；不构造额外见证，直接回写已有记录。 -/
-theorem td_issued_produce_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (ρ : Env M 47) (h : Td_issued_d I ρ.bound) : Formula.satisfies ρ td_issued0_m :=
+theoremₛ td_issued_produce_l (I hE ρ) (h : Td_issued_d I ρ.bound) : Formula.satisfies ρ td_issued0_m :=
   (td_issued_sat_l I hE ρ).mpr h
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -182,7 +181,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_rules_d.answer_at_l {p : Tg_params_d M.Domain} {X F L G J h i n v : M.Domain}
+theoremₛ Td_rules_d.answer_at_l {p} {X F L G J h i n v}
     (rules : Td_rules_d hZF p X F L J) (space : Fseq_space_d I p.ω X F)
     (legal : Cg_legal_d (M := M) F L G) (hh : M.mem h G)
     (hi : M.mem i p.ω) (fn : Fn0_d i X h) (hn : M.mem n p.ω)
@@ -192,7 +191,7 @@ theorem Td_rules_d.answer_at_l {p : Tg_params_d M.Domain} {X F L G J h i n v : M
   have hKP := ZF.modelsKP hZF
   have fj := (fn.bound_l value).1
   have hj := rules.omega.transitive hKP i hi j fj
-  obtain_dep ⟨s,cut⟩ := ZF.exists_restriction hZF I h j
+  obtainₛ s, cut := ⟪h ↾ j⟫ using I
   have fs := cut.isSetFunctionFromTo (fn0_function_l hKP fn)
     ((rules.omega.members_areOrdinals hKP i hi).transitive j fj)
   have sub := (ds_restrict_iff_l I fs (fn0_function_l hKP fn).1).mp cut
@@ -210,8 +209,8 @@ theorem Td_rules_d.answer_at_l {p : Tg_params_d M.Domain} {X F L G J h i n v : M
     (fun h => h.elim And.right (fun h => (ab h.1).elim))⟩
 
 /-- 旧回答事件及原表行共同给出高度码；输入只需原 issued 和被读取事件。 -/
-theorem td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
-    {a b ℓ j κ u τ w d q n m B U D : M.Domain}
+theoremₛ td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
+    {a b ℓ j κ u τ w d q n m B U D}
     (request : Tg_event_d I (ι.bound 4) (ι.bound 22) (ι.bound 1) (ι.bound 20) a)
     (move : Td_move_d a ℓ j κ u)
     (answer : Tg_event_d I (ι.bound 4) (ι.bound 22) (ι.bound 2) (ι.bound 20) b)
@@ -281,8 +280,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td_control0_m)
-    {n h a j t : M.Domain}
+theoremₛ td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td_control0_m)
+    {n h a j t}
     (hn : M.mem n (ρ.bound 0)) (hj : M.mem j (ρ.bound 0))
     (fn : Fn0_d j (ρ.bound 12) h) (position : M.mem h (ρ.bound 18))
     (clock : M.IsOrdinalDivision I j (ρ.bound 4) n (ρ.bound 2))
@@ -326,7 +325,7 @@ theorem td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td_co
     exact ⟨t,ending,aux⟩
 
 /-- 同一控制的首个实际策略值给出零轮完整请求。 -/
-theorem td_issued_start_l (ρ : Env M 19) (control : Formula.satisfies ρ td_control0_m) :
+theoremₛ td_issued_start_l (ρ control) :
     ∃ ψ : Env M 47,
       (∀ i : Fin 19, ψ.bound (i.castAdd 28) = ρ.bound i) ∧
       Formula.satisfies ψ td_issued0_m ∧ ψ.bound 19 = ρ.bound 1 ∧
@@ -362,7 +361,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原控制把实际合法回答追加到历史；此步不涉及辅助字母的枚举。 -/
-theorem td_issued_answer_history_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
+theoremₛ td_issued_answer_history_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
     (b : M.Domain)
     (answer : Formula.satisfies
       (⟨fun k => [ι.bound 0,ι.bound 1,ι.bound 2,ι.bound 3,ι.bound 4,ι.bound 5,
@@ -390,8 +389,8 @@ theorem td_issued_answer_history_l (ι : Env M 47) (issued : Formula.satisfies �
           (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
             (Fin.cases rfl (fun k => Fin.elim0 k))))))))))))))) k)).mp answer)
 
-theorem td_issued_next_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
-    {b h j x : M.Domain}
+theoremₛ td_issued_next_l (ι issued)
+    {b h j x}
     (answer : Fseq_end_d I (ι.bound 0) h (ι.bound 20) b)
     (hj : M.mem j (ι.bound 0)) (fn : Fn0_d j (ι.bound 12) h) (position : M.mem h (ι.bound 18))
     (clock : M.IsOrdinalDivision I j (ι.bound 4) (ι.bound 19) (ι.bound 3))
@@ -484,7 +483,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 完整请求中的原控制直接提供尝试树的实际秩。 -/
-theorem td_issued_rank_l (hKP : M.Models KP) (ι : Env M 47)
+theoremₛ td_issued_rank_l (hKP : M.Models KP) (ι : Env M 47)
     (issued : Formula.satisfies ι td_issued0_m) :
     ∃ α F, Cg_rank_d (ι.bound 0) (ι.bound 12) (ι.bound 18) α F := by
   have data := (td_issued_sat_l (kp_pair_l hKP) hKP.1 ι).mp issued |>.control
@@ -495,8 +494,8 @@ theorem td_issued_rank_l (hKP : M.Models KP) (ι : Env M 47)
   exact ⟨α,F,(cg_rank0_sat_l hKP ..).mp rank⟩
 
 /-- 只消费本回合已经构造的原边、回答历史及下一请求。 -/
-theorem Smap_d.demand_rank_step_l
-    {Ω c X R d Y S j : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Smap_d.demand_rank_step_l
+    {Ω c X R d Y S j} (hΩ : M.IsOmega Ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I Ω c d X Y j)
     (hN : (smdl_structure_l I (R := R) mx.2.1).Models KP)
     (hP : (smdl_structure_l I (R := S) my.2.1).Models KP)
@@ -506,7 +505,7 @@ theorem Smap_d.demand_rank_step_l
     (points : ∀ i, Rd_entry_d (ι.bound i).val (ι'.bound i).val j)
     (head : ∀ i : Fin 19, ψ.bound (i.castAdd 28) = ι'.bound (i.castAdd 28))
     (next : Formula.satisfies ψ td_issued0_m)
-    {h b : (smdl_structure_l I (R := S) my.2.1).Domain}
+    {h b}
     (ending : Fseq_end_d (kp_pair_l hP) (ι'.bound 0) h (ι'.bound 20) b)
     (history : (smdl_structure_l I (R := S) my.2.1).MemberSubset h (ψ.bound 20)) :
     Td_rank_step_d (N := smdl_structure_l I (R := R) mx.2.1)

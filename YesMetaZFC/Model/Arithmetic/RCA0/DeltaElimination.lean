@@ -30,7 +30,7 @@ noncomputable def Code_m.defines_m {B : Structure.{0,0,0,u} τ} {P : SortContext
 noncomputable def Def_d (B : Structure.{0,0,0,u} τ) (X : Z2.num_l B → Prop) : Prop :=
   ∃ (P : SortContext τ) (c : Code_m P) (ν : Env B [] P), c.defines_m ν X
 
-theorem inhabited_m (B : Structure.{0,0,0,u} τ) : Nonempty {X // Def_d B X} :=
+theoremₛ inhabited_m (B : Structure.{0,0,0,u} τ) : Nonempty {X // Def_d B X} :=
   ⟨⟨fun _ => False, List.nil, ⟨.falsum, .truth, .bounded .falsum, .bounded .truth⟩, Env.empty,
     fun _ => ⟨Iff.rfl, iff_of_true trivial (fun h => h)⟩⟩⟩
 
@@ -71,7 +71,7 @@ noncomputable def Holds_d (ν : Env B [] P) : {s : Logic.Arithmetic.Z2.sort_m} �
   | .num, t, x => t.eval ν = x
   | .set, c, X => c.defines_m ν X.val
 
-theorem rename_holds_m (r : VariableRenaming P Q) (η : Env B [] P) (ν : Env B [] Q)
+theoremₛ rename_holds_m (r : VariableRenaming P Q) (η : Env B [] P) (ν : Env B [] Q)
     (same : ∀ {s} (i : Variable P s), ν.freeVal (r i) = η.freeVal i)
     {s} (e : Expr_m P s) (x : (A).Carrier s) (he : Holds_d η e x) : Holds_d ν (rename_m r e) x := by
   cases s with
@@ -85,7 +85,7 @@ noncomputable def Env_d (η : Env A Γ Δ) (ν : Env B [] P) (b : Params_m Γ P)
   (∀ {s} (i : Variable Γ s), Holds_d ν (b i) (η.boundVal i)) ∧
   (∀ {s} (i : Variable Δ s), Holds_d ν (f i) (η.freeVal i))
 
-theorem term_holds_m {η : Env A Γ Δ} {ν : Env B [] P} {b : Params_m Γ P} {f : Params_m Δ P} (h : Env_d η ν b f) :
+theoremₛ term_holds_m {η : Env A Γ Δ} {ν : Env B [] P} {b : Params_m Γ P} {f : Params_m Δ P} (h : Env_d η ν b f) :
     ∀ {s} (t : Term τ Γ Δ s), Holds_d ν (term_m b f t) (t.eval η)
   | _, .bvar v => h.1 v
   | _, .fvar v => h.2 v
@@ -96,17 +96,17 @@ theorem term_holds_m {η : Env A Γ Δ} {ν : Env B [] P} {b : Params_m Γ P} {f
   | _, .app Logic.Arithmetic.func_m.mul (.cons t (.cons a .nil)) =>
     congr (congrArg (mul_l (ℳ := M)) (term_holds_m h t)) (term_holds_m h a)
 
-theorem wk_holds_m {ν : Env B [] P} {b : Params_m Γ P} {s} (i : Variable Γ s) {x : (A).Carrier s}
+theoremₛ wk_holds_m {ν : Env B [] P} {b : Params_m Γ P} {s} (i : Variable Γ s) {x : (A).Carrier s}
     (h : Holds_d ν (b i) x) (n : num_l M) : Holds_d (ν.pushFree (show (B).Carrier N from n)) (wk_m b i) x :=
   rename_holds_m (VariableRenaming.weaken N) ν _ (fun _ => rfl) _ x h
 
-theorem bound_m {η : Env A Γ Δ} {ν : Env B [] P} {b : Params_m Γ P} {f : Params_m Δ P}
-    (h : Env_d η ν b f) (n : num_l M) : Env_d (η.pushBound (show (A).Carrier N from n)) (ν.pushFree (show (B).Carrier N from n)) (lift_m b) (wk_m f) := by
+theoremₛ bound_m ..
+    (h n) : Env_d (η.pushBound (show (A).Carrier N from n)) (ν.pushFree (show (B).Carrier N from n)) (lift_m b) (wk_m f) := by
   refine ⟨?_, fun i => wk_holds_m i (h.2 i) n⟩
   intro s i; cases i with | here => rfl | there i => exact wk_holds_m i (h.1 i) n
 
 /-- 每个实际集参数由旧结构中的定义给出时，整个赋值可在共同的有限上下文中表示。 -/
-theorem names_m {Δ : SortContext τ} (v : Assignment A Δ) (ok : ∀ i : Variable Δ S, Def_d B (v i).val) :
+theoremₛ names_m {Δ} (v : Assignment A Δ) (ok : ∀ i : Variable Δ S, Def_d B (v i).val) :
     ∃ (P : SortContext τ) (ν : Env B [] P) (f : Params_m Δ P), ∀ {s} (i : Variable Δ s), Holds_d ν (f i) (v i) := by
   induction Δ with
   | nil => exact ⟨List.nil, Env.empty, (fun i => nomatch i), fun i => nomatch i⟩
@@ -154,31 +154,31 @@ private noncomputable abbrev Both (R : Env A Γ Δ → Prop) (b : Params_m Γ P)
 
 variable {R T : Env (Z2.set_structure_l M F hF) Γ Δ → Prop}
 
-private theorem congr_m (a : Pos (hC := hC) (hF := hF) R b f) (e : ∀ η, R η ↔ T η) : Pos (hC := hC) (hF := hF) T b f := by
+private theoremₛ congr_m (a : Pos (hC := hC) (hF := hF) R b f) (e : ∀ η, R η ↔ T η) : Pos (hC := hC) (hF := hF) T b f := by
   obtain_dep ⟨p, hp, ep⟩ := a
   exact ⟨p, hp, fun η ν h => (ep η ν h).trans (e η)⟩
 
-private theorem and_m (a : Pos (hC := hC) (hF := hF) R b f) (c : Pos (hC := hC) (hF := hF) T b f) :
+private theoremₛ and_m (a) (c : Pos (hC := hC) (hF := hF) T b f) :
     Pos (hC := hC) (hF := hF) (fun η => R η ∧ T η) b f := by
   obtain_dep ⟨p, hp, ep⟩ := a; obtain_dep ⟨q, hq, eq⟩ := c
   exact ⟨.conj p q, .conj hp hq, fun η ν h => and_congr (ep η ν h) (eq η ν h)⟩
 
-private theorem or_m (a : Pos (hC := hC) (hF := hF) R b f) (c : Pos (hC := hC) (hF := hF) T b f) :
+private theoremₛ or_m (a c) :
     Pos (hC := hC) (hF := hF) (fun η => R η ∨ T η) b f := by
   obtain_dep ⟨p, hp, ep⟩ := a; obtain_dep ⟨q, hq, eq⟩ := c
   exact ⟨.disj p q, .disj hp hq, fun η ν h => or_congr (ep η ν h) (eq η ν h)⟩
 
-private theorem atom_m (p : OpenFormula τ P) (hp : Bounded_m p)
+private theoremₛ atom_m (p : OpenFormula τ P) (hp : Bounded_m p)
     (e : ∀ (η : Env A Γ Δ) (ν : Env B [] P), Env_d η ν b f → (p.satisfies ν ↔ R η)) : Both (hC := hC) (hF := hF) R b f :=
   ⟨⟨p, .bounded hp, e⟩, ⟨.neg p, .bounded (.neg hp), fun η ν h => not_congr (e η ν h)⟩⟩
 
-private theorem ex_m {U : Env A (N :: Γ) Δ → Prop} (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
+private theoremₛ ex_m {U} (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
     Pos (hC := hC) (hF := hF) (fun η => ∃ n : num_l M, U (η.pushBound (show (A).Carrier N from n))) b f := by
   obtain_dep ⟨p, hp, ep⟩ := a
   exact ⟨p.existsFreeTop N, hp.exists_free_m, fun η ν h =>
     (Formula.satisfies_existsFreeTop ν p).trans (exists_congr (fun n => ep _ _ (bound_m h n)))⟩
 
-private theorem all_bound_m (t : Term τ Γ Δ N) {U : Env A (N :: Γ) Δ → Prop}
+private theoremₛ all_bound_m (t : Term τ Γ Δ N) {U}
     (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
     Pos (hC := hC) (hF := hF) (fun η => ∀ n : num_l M, Z2.lt_l (ℳ := A) n (t.eval η) → U (η.pushBound (show (A).Carrier N from n))) b f := by
   obtain_dep ⟨p, hp, ep⟩ := a
@@ -186,7 +186,7 @@ private theorem all_bound_m (t : Term τ Γ Δ N) {U : Env A (N :: Γ) Δ → Pr
   rw [Internal.all_m, show (term_m b f t).eval ν = t.eval η from term_holds_m h t]
   exact forall_congr' (fun n => imp_congr Iff.rfl ((Formula.satisfies_abstractFreeTop ν n p).trans (ep _ _ (bound_m h n))))
 
-private theorem ex_bound_m (t : Term τ Γ Δ N) {U : Env A (N :: Γ) Δ → Prop}
+private theoremₛ ex_bound_m (t) {U}
     (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
     Pos (hC := hC) (hF := hF) (fun η => ∃ n : num_l M, Z2.lt_l (ℳ := A) n (t.eval η) ∧ U (η.pushBound (show (A).Carrier N from n))) b f := by
   obtain_dep ⟨p, hp, ep⟩ := a
@@ -194,7 +194,7 @@ private theorem ex_bound_m (t : Term τ Γ Δ N) {U : Env A (N :: Γ) Δ → Pro
   rw [Internal.ex_m, show (term_m b f t).eval ν = t.eval η from term_holds_m h t]
   exact exists_congr (fun n => and_congr Iff.rfl ((Formula.satisfies_abstractFreeTop ν n p).trans (ep _ _ (bound_m h n))))
 
-private theorem bounded_m {φ : Formula τ Γ Δ} (hφ : Bounded_m φ) (b : Params_m Γ P) (f : Params_m Δ P) :
+private theoremₛ bounded_m {φ} (hφ : Bounded_m φ) (b : Params_m Γ P) (f : Params_m Δ P) :
     Both (hC := hC) (hF := hF) (fun η : Env A Γ Δ => φ.satisfies η) b f := by
   classical
   induction hφ generalizing P with
@@ -255,7 +255,7 @@ private theorem bounded_m {φ : Formula τ Γ Δ} (hφ : Bounded_m φ) (b : Para
     simp only [not_exists, not_and] <;> rfl
 
 /-- Σ⁰₁ 取真定义，Π⁰₁ 取假定义，两者都能用旧集域中的一个正存在公式表示。 -/
-theorem prefix_m {q : Bool} {φ : Formula τ Γ Δ} (hφ : Prefix_m q φ) (b : Params_m Γ P) (f : Params_m Δ P) :
+theoremₛ prefix_m {q} {φ} (hφ : Prefix_m q φ) (b : Params_m Γ P) (f : Params_m Δ P) :
     ∃ p : OpenFormula τ P, Positive_m p ∧ ∀ (η : Env A Γ Δ) (ν : Env B [] P),
       Env_d η ν b f → (p.satisfies ν ↔ if q then φ.satisfies η else ¬φ.satisfies η) := by
   change Pos (hC := hC) (hF := hF) _ b f

@@ -17,7 +17,7 @@ universe u v w x
 namespace HilbertBaseAxiom
 
 /-- 每个基础 Hilbert 模式在任意类型化环境中成立。 -/
-theorem sound {σ : Signature.{u, v, w}}
+theoremₛ sound {σ : Signature.{u, v, w}}
     {free : SortContext σ} {formula : OpenFormula σ free}
     (hAxiom : HilbertBaseAxiom σ formula)
     {M : Structure.{u, v, w, x} σ} (env : Env M [] free) :
@@ -126,7 +126,7 @@ end HilbertBaseAxiom
 namespace HilbertDerivation
 
 /-- 可信 Hilbert 推导树保持所有模型中的满足关系。 -/
-theorem sound {σ : Signature.{u, v, w}}
+theoremₛ sound {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free}
     (proof : HilbertDerivation T free formula)
@@ -157,7 +157,7 @@ end HilbertDerivation
 namespace Provable
 
 /-- 核心可证性蕴含任意模型、任意类型化环境中的成立。 -/
-theorem sound {σ : Signature.{u, v, w}}
+theoremₛ sound {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free}
     (hFormula : Provable T formula)
@@ -172,7 +172,7 @@ end Provable
 namespace Context
 
 /-- 满足局部上下文时，可依次应用其规范蕴含闭包。 -/
-theorem satisfies_of_discharge {σ : Signature.{u, v, w}}
+theoremₛ satisfies_of_discharge {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (env : Env M [] free) (Γ : Context σ free)
     (formula : OpenFormula σ free)
@@ -197,7 +197,7 @@ end Context
 namespace Derives
 
 /-- 局部上下文推导的公共语义可靠性接口。 -/
-theorem sound {σ : Signature.{u, v, w}}
+theoremₛ sound {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hFormula : Derives T Γ formula)
@@ -207,7 +207,7 @@ theorem sound {σ : Signature.{u, v, w}}
     Formula.satisfies env formula := by balance [Context.satisfies_of_discharge, Provable.sound]
 
 /-- 闭句定理给出标准模型论语义后承。 -/
-theorem semantically_entails {σ : Signature.{u, v, w}}
+theoremₛ semantically_entails {σ : Signature.{u, v, w}}
     {T : Theory σ} {sentence : Sentence σ}
     (hSentence : Derives T [] sentence) :
     Theory.SemanticallyEntails.{u, v, w, x} T sentence := by

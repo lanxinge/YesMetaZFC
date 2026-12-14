@@ -72,22 +72,22 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
   | _, _, .existsE sort body =>
       .neg (.forallE sort (.neg (hilbertize anchorSort body)))
 
-@[simp] theorem hilbertize_truth {σ : Signature.{u, v, w}}
+@[simp] theoremₛ hilbertize_truth {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (anchorSort : σ.SortSymbol) :
     hilbertize anchorSort (.truth : Formula σ bound free) =
       hilbert_truth anchorSort :=
   rfl
 
-@[simp] theorem hilbertize_falsum {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (anchorSort : σ.SortSymbol) :
+@[simp] theoremₛ hilbertize_falsum ..
+    {bound free} (anchorSort) :
     hilbertize anchorSort (.falsum : Formula σ bound free) =
       hilbert_falsum anchorSort :=
   rfl
 
 /-- Hilbert 编译是变量替换的结构同态。 -/
-@[simp] theorem hilbertize_substituteMapped {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (anchorSort : σ.SortSymbol)
+@[simp] theoremₛ hilbertize_substituteMapped ..
+    {sourceBound sourceFree targetBound targetFree}
+    (anchorSort)
     (boundSubstitution :
       VariableSubstitution σ sourceBound targetBound targetFree)
     (freeSubstitution :
@@ -103,12 +103,12 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
       Term.substituteMapped, VariableSubstitution.liftBound]
 
 /-- Hilbert 编译与任意变量替换交换。 -/
-@[simp] theorem hilbertize_substitute {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (anchorSort : σ.SortSymbol)
+@[simp] theoremₛ hilbertize_substitute ..
+    {sourceBound sourceFree targetBound targetFree}
+    (anchorSort)
     (substitution :
       Substitution σ sourceBound sourceFree targetBound targetFree)
-    (formula : Formula σ sourceBound sourceFree) :
+    (formula) :
     hilbertize anchorSort (formula.substitute substitution) =
       (hilbertize anchorSort formula).substitute substitution := by
   cases substitution with
@@ -117,9 +117,9 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
       balance [hilbertize_substituteMapped]
 
 /-- Hilbert 编译与顶部 bound 槽实例化交换。 -/
-@[simp] theorem hilbertize_instantiateTop {σ : Signature.{u, v, w}}
-    {free : SortContext σ} {sort : σ.SortSymbol}
-    (anchorSort : σ.SortSymbol)
+@[simp] theoremₛ hilbertize_instantiateTop ..
+    {free} {sort}
+    (anchorSort)
     (replacement : Term σ [] free sort)
     (formula : Formula σ [sort] free) :
     hilbertize anchorSort (formula.instantiateTop replacement) =
@@ -127,17 +127,17 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
   simp [Formula.instantiateTop]
 
 /-- Hilbert 编译与顶部自由变量抽象交换。 -/
-@[simp] theorem hilbertize_abstractFreeTop {σ : Signature.{u, v, w}}
+@[simp] theoremₛ hilbertize_abstractFreeTop {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (anchorSort : σ.SortSymbol)
+    (anchorSort)
     (formula : Formula σ bound (sort :: free)) :
     hilbertize anchorSort formula.abstractFreeTop =
       (hilbertize anchorSort formula).abstractFreeTop := by
   simp [Formula.abstractFreeTop]
 
 /-- Hilbert 编译在其像上幂等。 -/
-@[simp] theorem hilbertize_idempotent {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (anchorSort : σ.SortSymbol)
+@[simp] theoremₛ hilbertize_idempotent ..
+    {bound free} (anchorSort)
     (formula : Formula σ bound free) :
     hilbertize anchorSort (hilbertize anchorSort formula) =
       hilbertize anchorSort formula := by
@@ -147,12 +147,12 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
 
 
 /-- Hilbert 编译与类型化重命名交换。 -/
-@[simp] theorem hilbertize_renameMapped {σ : Signature.{u, v, w}}
+@[simp] theoremₛ hilbertize_renameMapped {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (anchorSort : σ.SortSymbol)
+    (anchorSort)
     (boundRenaming : VariableRenaming sourceBound targetBound)
     (freeRenaming : VariableRenaming sourceFree targetFree)
-    (formula : Formula σ sourceBound sourceFree) :
+    (formula) :
     hilbertize anchorSort (formula.renameMapped boundRenaming freeRenaming) =
       (hilbertize anchorSort formula).renameMapped boundRenaming freeRenaming := by
   induction formula generalizing targetBound targetFree <;>
@@ -160,8 +160,8 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
       Formula.renameMapped, Term.renameMapped, VariableRenaming.lift]
 
 /-- 编译像上的归纳只需五种原始构造；真、假与派生联结词统一在这里展开。 -/
-@[elab_as_elim] theorem hilbertize_induction {σ : Signature.{u, v, w}}
-    (anchorSort : σ.SortSymbol)
+@[elab_as_elim] theoremₛ hilbertize_induction {σ : Signature.{u, v, w}}
+    (anchorSort)
     {motive : {bound free : SortContext σ} → Formula σ bound free → Prop}
     (relation : ∀ {bound free} (r : σ.RelSymbol)
       (args : Arguments σ bound free (σ.relDomain r)), motive (.rel r args))
@@ -173,7 +173,7 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
       motive left → motive right → motive (.imp left right))
     (universal : ∀ {bound free} (sort : σ.SortSymbol)
       (body : Formula σ (sort :: bound) free), motive body → motive (.forallE sort body))
-    {bound free} (formula : Formula σ bound free) : motive (hilbertize anchorSort formula) := by
+    {bound free} (formula) : motive (hilbertize anchorSort formula) := by
   have truth {bound free} : motive (hilbert_truth (bound := bound) (free := free) anchorSort) :=
     universal anchorSort _ (equality (.bvar .here) (.bvar .here))
   induction formula with
@@ -205,7 +205,7 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
       encoded = Formula.hilbertize anchorSort source
 
 /-- 原理论成员进入其 Hilbert 编译像。 -/
-theorem hilbertize_mem {σ : Signature.{u, v, w}}
+theoremₛ hilbertize_mem {σ : Signature.{u, v, w}}
     {anchorSort : σ.SortSymbol} {theory : Theory σ}
     {formula : Sentence σ} (hTheory : theory formula) :
     Theory.hilbertize anchorSort theory
@@ -213,7 +213,7 @@ theorem hilbertize_mem {σ : Signature.{u, v, w}}
   ⟨formula, hTheory, rfl⟩
 
 /-- 二次 Hilbert 编译理论包含于一次编译像。 -/
-theorem hilbertize_idempotent_subset {σ : Signature.{u, v, w}}
+theoremₛ hilbertize_idempotent_subset {σ : Signature.{u, v, w}}
     {anchorSort : σ.SortSymbol} {theory : Theory σ} :
     Theory.Extends
       (Theory.hilbertize anchorSort theory)
@@ -225,7 +225,7 @@ theorem hilbertize_idempotent_subset {σ : Signature.{u, v, w}}
     by balance [Formula.hilbertize_idempotent]⟩
 
 /-- 一次 Hilbert 编译像包含于二次编译理论。 -/
-theorem hilbertize_subset_idempotent {σ : Signature.{u, v, w}}
+theoremₛ hilbertize_subset_idempotent {σ : Signature.{u, v, w}}
     {anchorSort : σ.SortSymbol} {theory : Theory σ} :
     Theory.Extends
       (Theory.hilbertize anchorSort

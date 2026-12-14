@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Definitional.DeepRfl
+import YesMetaZFC.Tactic.DeepRfl
 import YesMetaZFC.SetTheory.Definitional.Project.Syntax
 /-!
 # YesMetaZFC 项目级定义原子签名

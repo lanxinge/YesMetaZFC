@@ -28,7 +28,7 @@ structure It_ordinal_limit_d (B Q G q O V : M.Domain) : Prop where
   cofinal : ∀ i, M.mem i B → ∀ a, M.mem a O → ∃ x b, It_ov_d B Q q i x b ∧ Rd_entry_d a b V
 
 /-- 在原成员商中分离所有序数像。比较双方时转到同一后继，序数共尾性同样在该结点读取。 -/
-theorem it_ordinal_limit_l {ω T Q G B : M.Domain} (hw : M.IsOmega ω)
+theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
     (d : It_diagram_d I ω ω T Q G) (br : It_branch_d ω T B)
     (models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R ∧ M.TransitiveSet X)
     (cofinal : ∀ i j f, It_map_d G i j f → It_ord_cofinal_d Q i j f) :
@@ -37,16 +37,13 @@ theorem it_ordinal_limit_l {ω T Q G B : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨i,hi,_⟩ := br.cofinal n hn
   obtain_dep ⟨L,A,p,H,R,q,_,C,V,ls,s,_,limit,_⟩ := it_branch_data_l Z hw d br ⟨i,hi⟩
   let fn := fn0_function_l (ZF.modelsKP Z) limit.projection
-  let ρ : Env M 3 := ⟨fun j => [q,Q,B].get j,fun _ => q⟩
-  let φ : UnarySchema 3 := {code := closedₛ it_oc_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  obtain_dep ⟨O,spec⟩ := ZF.separation_exists_d Z φ ρ C
+  obtainₛ O, spec := ⟪a ∈ C | ∃ i x, It_ov_d(B, Q, q, i, x, a)⟫
   have read a : M.mem a O ↔ ∃ i x, It_ov_d B Q q i x a := by
-    have sat : φ.denote ρ a ↔ ∃ i x, It_ov_d B Q q i x a := readₛ it_oc_sat_l Z (ρ.push a) ..
-    exact (spec a).trans ⟨fun h => sat.mp h.2,fun h => by
+    exact (spec a).trans ⟨And.right,fun h => by
       have aC : M.mem a C := by
         obtain_dep ⟨i,x,_,_,_,u,_,v⟩ := h
         exact fn.output_mem_of_pairMember v
-      exact ⟨aC,sat.mpr h⟩⟩
+      exact ⟨aC,h⟩⟩
   have tag {i x} (hi : M.mem i B) (hx : Ep_at_d Q i x) : ∃ u, KPair_d M u i x ∧ M.mem u A := by
     obtain_dep ⟨u,hu⟩ := (I).total i x
     exact ⟨u,hu,(s.tags.nodes u).mpr ⟨i,x,hi,hu,hx⟩⟩
@@ -151,17 +148,13 @@ private set_predicate It_ot_value_d / it_ot_value_m (f q v) in M :=
   ⟪∃ n u, rd_entry0_sat_l(n,u,f) ∧ rd_entry0_sat_l(u,v,q)⟫
 
 /-- 实际共尾下降迹的投影值组成一个非空集合，每一项都有同集合中的严格前驱。 -/
-theorem It_ordinal_trace_d.bad_range_l {ω B Q G f q O V : M.Domain} (hw : M.IsOmega ω)
+theoremₛ It_ordinal_trace_d.bad_range_l {ω B Q G f q O V} (hw)
     (trace : It_ordinal_trace_d ω B Q G f) (lim : It_ordinal_limit_d Z B Q G q O V) :
     ∃ A, M.MemberSubset A O ∧ (∃ a, M.mem a A) ∧
       ∀ a, M.mem a A → ∃ b, M.mem b A ∧ Rd_entry_d b a V := by
   obtain_dep ⟨_,ff⟩ := trace.1
   let F := fn0_function_l (ZF.modelsKP Z) ff
-  let ρ : Env M 2 := ⟨Fin.cases q (fun _ => f),fun _ => f⟩
-  let φ : UnarySchema 2 := {code := closedₛ it_ot_value_m (.bound 2) (.bound 1) .newest}
-  obtain_dep ⟨A,spec⟩ := ZF.separation_exists_d Z φ ρ O
-  have read a : M.mem a A ↔ M.mem a O ∧ It_ot_value_d f q a :=
-    (spec a).trans (and_congr_right fun _ => readₛ it_ot_value_sat_l Z.1 (ρ.push a) ..)
+  obtainₛ A, read := ⟪a ∈ O | It_ot_value_d(f, q, a)⟫
   have project {n u} (nu : Rd_entry_d n u f) : ∃ i x a, It_ov_d B Q q i x a ∧ KPair_d M u i x ∧ Rd_entry_d u a q := by
     obtain_dep ⟨i,x,c,X,R,hi,p,ord,hc,cp,hx⟩ := trace.2.1 n u nu
     obtain_dep ⟨a,ha⟩ := lim.value i x hi ord ⟨c,X,R,hc,cp,hx⟩

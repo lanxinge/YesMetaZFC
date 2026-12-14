@@ -16,7 +16,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pil_ground_l {b B R D V N} (hb : ∀ x, ¬ M.mem x b) (hbN : M.mem b N)
+theoremₛ row_pil_ground_l {b B R D V N} (hb : ∀ x, ¬ M.mem x b) (hbN : M.mem b N)
     (h : Row_stage_d M b B R b) (hD : ∀ q, M.mem q D → M.IsSetRelation I q)
     (hP : Row_pil_d I b B R b D V N) {p} (hp : M.mem p D) (hpN : M.mem p N) :
     ∃ q, Below_d M D V D q p ∧ Mstr_d M D V D N q := by
@@ -63,7 +63,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
+theoremₛ row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hPr : Row_pr_rule_d I φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) :
     ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
@@ -92,11 +92,11 @@ theorem row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω 
   exact ⟨q, hqp, mstr_trace_l hDX he hqm⟩
 
 /-- 指定内部长度及实际 proper 原公式规则后，一次构造整个 proper 迭代。 -/
-theorem row_iteration_proper_exists_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ}
-    (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) (hRule : Row_rule_d I true ω φ ρ) (hPr : Row_pr_rule_d I φ ρ) :
+theoremₛ row_iteration_proper_exists_l .. {φ} {ρ} {ω δ}
+    (hω) (hδ : M.IsOrdinal δ) (hRule hPr) :
     ∃ b F G, Row_iteration_d I true ω b φ ρ δ F G ∧
       ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
-  obtain_dep ⟨b, hb⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ b, hb := ⟪∅[M]⟫
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
   exact ⟨b, F, G, h, by balance [row_iteration_proper_l]⟩
 

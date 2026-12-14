@@ -18,7 +18,7 @@ open Model SetTheory
 universe s t r u
 variable {σ : Signature.{s,t,r}} (M : Structure.{s,t,r,u} σ)
 
-theorem tail_ultrafilter_l : ∃ U : Filter Nat, U.IsUltrafilter ∧ ∀ k, U.sets (fun i => k ≤ i) := by
+theoremₛ tail_ultrafilter_l : ∃ U : Filter Nat, U.IsUltrafilter ∧ ∀ k, U.sets (fun i => k ≤ i) := by
   let F : Filter Nat := {
     sets := fun P => ∃ n, ∀ i, n ≤ i → P i
     univ_mem := ⟨0, fun _ _ => trivial⟩
@@ -29,10 +29,10 @@ theorem tail_ultrafilter_l : ∃ U : Filter Nat, U.IsUltrafilter ∧ ∀ k, U.se
   obtain_dep ⟨U, u, ext⟩ := Filter.tarski_filter_extension_l F proper
   exact ⟨U, u, fun k => ext _ ⟨k, fun _ => id⟩⟩
 
-theorem choice_witness_l (U : Filter Nat) : Witness_m M U :=
+theoremₛ choice_witness_l (U : Filter Nat) : Witness_m M U :=
   ReducedProduct.witness_of_choice_m _ _ (fun _ _ h => Classical.axiomOfChoice h) _
 
-private theorem prefix_large_l (U : Filter Nat) (P : Nat → Nat → Prop) (k : Nat)
+private theoremₛ prefix_large_l (U) (P : Nat → Nat → Prop) (k : Nat)
     (h : ∀ j < k, U.sets (P j)) : U.sets (fun i => ∀ j < k, P j i) := by
   induction k with
   | zero => exact U.upward U.univ_mem (fun _ _ j hj => False.elim (Nat.not_lt_zero j hj))
@@ -43,7 +43,7 @@ private theorem prefix_large_l (U : Filter Nat) (P : Nat → Nat → Prop) (k : 
     · balance [hi.1]
     · exact hi.2
 
-theorem sequence_realize_l {U : Filter Nat} (u : U.IsUltrafilter) (tail : ∀ k, U.sets (fun i => k ≤ i))
+theoremₛ sequence_realize_l {U : Filter Nat} (u : U.IsUltrafilter) (tail : ∀ k, U.sets (fun i => k ≤ i))
     {Δ : SortContext σ} {s : σ.SortSymbol} (η : Env (structure_m M U) [] Δ)
     (φ : Nat → OpenFormula σ (s :: Δ))
     (finite : ∀ k, ∃ x, ∀ j < k, (φ j).satisfies (η.pushFree x)) :
@@ -99,7 +99,7 @@ universe u
 noncomputable def Gh_accept_d (e n : Nat) : Prop := ∃ t k,
   Arithmetic.Recursive.Universal.sim_l k e (Arithmetic.NatPairing.pair_l n t) = 2
 
-theorem gh_accept_index_l {P : Nat → Prop} (h : Arithmetic.Recursive.Ce_d P) :
+theoremₛ gh_accept_index_l {P} (h : Arithmetic.Recursive.Ce_d P) :
     ∃ e, ∀ n, P n ↔ Gh_accept_d e n := by
   obtain_dep ⟨f, hf, check⟩ := h
   obtain ⟨c, rfl⟩ := Arithmetic.PrimitiveRecursive.complete_m hf
@@ -113,7 +113,7 @@ theorem gh_accept_index_l {P : Nat → Prop} (h : Arithmetic.Recursive.Ce_d P) :
     exact ⟨t, by omega⟩
 
 /-- 自然数尾集超滤给出的超幂已经实现任意可数的一元型。 -/
-theorem gh_power_saturated_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) {U : Filter Nat}
+theoremₛ gh_power_saturated_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) {U : Filter Nat}
     (ultra : U.IsUltrafilter) (tail : ∀ k, U.sets (fun i => k ≤ i)) :
     Mv_saturated_d (Ultrapower.structure_m M U) := by
   intro Δ η p _ finite
@@ -135,7 +135,7 @@ theorem gh_power_saturated_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) {U : Filte
     exact ⟨x, fun φ h => (ne ⟨φ, h⟩).elim⟩
 
 /-- 给定任意可数个指定元素，在饱和模型内取得包含它们的可数可计算饱和初等子模型。 -/
-theorem gh_countable_hull_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (sat : Mv_saturated_d M) (f : Nat → M.Carrier .set) :
+theoremₛ gh_countable_hull_l (M) (sat : Mv_saturated_d M) (f : Nat → M.Carrier .set) :
     ∃ A : Substructure_m M, A.Elementary_m ∧ (∀ n, A.carrier .set (f n)) ∧
       Mv_saturated_d A.structure_m ∧ ∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e := by
   let R : Hull_requests_d M := fun i d η a => ∀ φ : OpenFormula ℒ (.set :: d),
@@ -159,7 +159,7 @@ theorem gh_countable_hull_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (sat : Mv_s
   exact ⟨a, fun φ hp => (read φ a).mpr (ha φ ((accept φ).mp hp))⟩
 
 /-- 每个一致的纯隶属理论都有可数可计算饱和模型。取 T 为纯 ZFC 即得复宇宙的非空性所需模型。 -/
-theorem gh_ccsm_exists_l (T : Theory ℒ) (hc : Derives.Consistent T (free := []) []) :
+theoremₛ gh_ccsm_exists_l (T : Theory ℒ) (hc : Derives.Consistent T (free := []) []) :
     ∃ M : FirstOrder.Structure.{0,0,0,0} ℒ, Mv_ccsm_d T M := by
   obtain_dep ⟨M, model, _⟩ := Completeness.enumerated_model_m (schedule pure_symbols_l) hc
   obtain_dep ⟨U, u, tail⟩ := Ultrapower.tail_ultrafilter_l

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.CountableChain
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部有限元运算族的闭包公式
 
@@ -26,12 +26,12 @@ set_predicate Fc_step_d / fc_step_m (ω T K A B) in M using I :=
 set_predicate Fc_hull_d / fc_hull_m (ω X T K A N) in M using I :=
   ⟪A ⊆ N ∧ N ⊆ X ∧ Fc_closed_d(ω, T, K, N) ∧ ∀ B, A ⊆ B → Fc_closed_d(ω, T, K, B) → N ⊆ B⟫
 
-theorem fc_value_mono_l {ω T K A B x} (h : M.MemberSubset A B) (hx : Fc_value_d I ω T K A x) :
+theoremₛ fc_value_mono_l {ω T K A B x} (h : M.MemberSubset A B) (hx : Fc_value_d I ω T K A x) :
     Fc_value_d I ω T K B x := by
   obtain_dep ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
   exact_pack ⟨n, s, t, p, hn, hs.mono_target_l I h, ht, hp, hx⟩
 
-theorem fc_hull_unique_l (hE : Extensional M) {ω X T K A N L}
+theoremₛ fc_hull_unique_l (hE : Extensional M) {ω X T K A N L}
     (hN : Fc_hull_d I ω X T K A N) (hL : Fc_hull_d I ω X T K A L) : N = L :=
   hE.eq_of_same_members N L (fun x => ⟨hN.2.2.2 L hL.1 hL.2.2.1 x, hL.2.2.2 N hN.1 hN.2.2.1 x⟩)
 

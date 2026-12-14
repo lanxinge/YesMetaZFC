@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Reflection.RankLargest
 import YesMetaZFC.Model.SetTheory.Reflection.RankSatisfaction
 import YesMetaZFC.SetTheory.FlatPairing.StructureSource
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 最大序数以下的完整满足关系
 
@@ -26,7 +26,7 @@ local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 include hV hs hων in
-theorem ft_prev_source_l (F n r f : (N).Domain) {c R a : M.Domain}
+theoremₛ ft_prev_source_l (F n r f : (N).Domain) {c R a}
     (hm : Smem_d K c X R) (ha : Sformula_d K ω a n.val F.val r.val)
     (hf : M.IsSetFunctionFromTo K f.val ω X) :
     Ft_prev_d J ⟨ω, hωY⟩ F n r f ↔ Satisfies_d K ω c a f.val := by
@@ -57,7 +57,7 @@ noncomputable def ft_prev_local_m {d} (Y ω F n r f : Term d) : Formula 1 d :=
   lr_rel_m (ft_prev_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) Y
     (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (fun _ => ω)))))
 
-@[simp] theorem ft_prev_local_closed_l {d} (Y ω F n r f : Term d)
+@[simp] theoremₛ ft_prev_local_closed_l {d} (Y ω F n r f : Term d)
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hF : F.freeSupport = [])
     (hn : n.freeSupport = []) (hr : r.freeSupport = []) (hf : f.freeSupport = []) :
     (ft_prev_local_m Y ω F n r f).FreeClosed :=
@@ -65,10 +65,10 @@ noncomputable def ft_prev_local_m {d} (Y ω F n r f : Term d) : Formula 1 d :=
     (Fin.cases hf (Fin.cases hr (Fin.cases hn (Fin.cases hF (fun _ => hω)))))
 
 /-- 只交付原程序与实际赋值，统一公式自动完成前一秩层的完整满足判断。 -/
-theorem ft_predecessor_rank_l {d} (ρ : Env M d) (Y ω F n r f : Term d)
-    {ν μ X c R a : M.Domain} (hω : M.IsOmega (ω.eval ρ)) (hV : V_d I ν X)
+theoremₛ ft_predecessor_rank_l {d} (ρ : Env M d) (Y ω F n r f : Term d)
+    {ν μ X c R a} (hω : M.IsOmega (ω.eval ρ)) (hV : V_d I ν X)
     (hW : V_d I μ (Y.eval ρ)) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset (ω.eval ρ) ν)
-    (hm : Smem_d K c X R) (ha : Sformula_d K (ω.eval ρ) a (n.eval ρ) (F.eval ρ) (r.eval ρ))
+    (hm) (ha : Sformula_d K (ω.eval ρ) a (n.eval ρ) (F.eval ρ) (r.eval ρ))
     (hf : M.IsSetFunctionFromTo K (f.eval ρ) (ω.eval ρ) X) :
     Formula.satisfies ρ (ft_prev_local_m Y ω F n r f) ↔ Satisfies_d K (ω.eval ρ) c a (f.eval ρ) := by
   have pow := ZF.v_successor_l I hZF hV hW hs

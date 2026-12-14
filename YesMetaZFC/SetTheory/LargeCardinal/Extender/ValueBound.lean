@@ -11,9 +11,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_value_agree_l (hZFC : M.Models ZFC)
-    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e
-      J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' n D a U : M.Domain}
+theoremₛ ep_value_agree_l (hZFC : M.Models ZFC)
+    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' n D a U}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y R')
     (agree : Ea_agree_d ω κ X Y) (family : Em_source_d ω κ L X F)
@@ -56,15 +55,15 @@ variable {M : Structure.{u}}
 set_predicate Ep_subspace_native_d / ep_subspace_m (m μ A) in M satisfies ep_subspace_read_l :=
   ⟪∀ t ∈ A, Fn0_d(m, μ, t)⟫
 
-theorem ep_subspace_delta_l {d} (m μ A : Term d) : (ep_subspace_m m μ A).IsDelta0 :=
+theoremₛ ep_subspace_delta_l {d} (m μ A : Term d) : (ep_subspace_m m μ A).IsDelta0 :=
   .forallMem _ (fn0_delta_l ..)
 
-theorem ep_subspace_sat_l (hE : Extensional M) {d} (ρ : Env M d) (m μ A : Term d) :
+theoremₛ ep_subspace_sat_l (hE : Extensional M) .. (ρ : Env M d) (m μ A) :
     Formula.satisfies ρ (ep_subspace_m m μ A) ↔
       ∀ t, M.mem t (A.eval ρ) → Fn0_d (m.eval ρ) (μ.eval ρ) t := by
   simp (disch := assumption) only [ep_subspace_read_l, Ep_subspace_native_d]
 
-theorem ep_value_bound_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n m D E a f u μ B : M.Domain}
+theoremₛ ep_value_bound_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n m D E a f u μ B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
     (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)

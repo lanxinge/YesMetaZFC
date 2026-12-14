@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem smdl_function_family_l {c X R D t : M.Domain} (model : Smdl_d I c X R) (ext : Wc_ext_d X R)
+theoremₛ smdl_function_family_l {c X R D t} (model : Smdl_d I c X R) (ext : Wc_ext_d X R)
     (d : (smdl_structure_l I (R := R) model.2.1).Domain) (ft : Fn0_d D X t)
     (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val R) :
     ∃ G, (∀ g, M.mem g G ↔ Fn0_d D X g ∧
@@ -62,7 +62,7 @@ theorem smdl_function_family_l {c X R D t : M.Domain} (model : Smdl_d I c X R) (
     · rintro ⟨B, f, hfn, h⟩
       exact_pack ⟨B.val, B.property, f.val, f.property, (fn B f).mpr hfn,
         fun s _ x hx y hy hsx => (h s ⟨x, hx⟩ ⟨y, hy⟩ hsx).trans (value B f s ⟨x, hx⟩ ⟨y, hy⟩).symm⟩
-  obtain_dep ⟨A, space⟩ := ZF.exists_functionSpace hZF I D X
+  obtainₛ A, space := ⟪D ⟶ X⟫ using I
   obtain_dep ⟨G, gs⟩ := ZF.separation_exists_d hZF ψ ρ A
   have spec g := (gs g).trans (and_congr ((space g).trans
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) (sat g))

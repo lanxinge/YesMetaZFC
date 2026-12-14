@@ -17,19 +17,19 @@ local_alias "D" => num_l ℳ
 noncomputable abbrev walk_l (E : D → D → D → Prop) (x n y : D) : Prop :=
   History.graph_l (fun s a => a = s) (fun _ => E) x n y
 
-theorem prefix_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ prefix_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {E : D → D → D → Prop} {x n y k : D} (h : walk_l E x n y) (hk : le_l k n) :
     ∃ z, walk_l E x k z := by
   obtain_dep ⟨b, c, h₀, _, hs⟩ := h
   obtain_dep ⟨z, hz⟩ := Beta.total_m hPA b c k
   exact_pack ⟨z, b, c, h₀, hz, fun i hi => hs i (lt_le_trans_m (PA.qf_models_m hPA) hi hk)⟩
 
-theorem zero_end_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-    {E : D → D → D → Prop} {x y : D} (h : walk_l E x (zero_l ℳ) y) : y = x := by
+theoremₛ zero_end_m (hPA)
+    {E} {x y} (h : walk_l E x (zero_l ℳ) y) : y = x := by
   obtain_dep ⟨b, c, ⟨_, rfl, h₀⟩, hy, _⟩ := h
   balance [Beta.unique_m]
 
-theorem last_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ last_m (hPA)
     {E : D → D → D → Prop} {x n y : D} (h : walk_l E x (succ_l n) y) :
     ∃ a, walk_l E x n a ∧ E n a y := by
   obtain_dep ⟨b, c, h₀, hy, hs⟩ := h
@@ -38,7 +38,7 @@ theorem last_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   exact ⟨a, ⟨b, c, h₀, ha, fun j hj => hs j (lt_trans_m (PA.qf_models_m hPA) hj hn)⟩,
     Beta.unique_m hPA hd hy ▸ he⟩
 
-private theorem tail_code_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) (b c n : D) :
+private theoremₛ tail_code_m (hPA) (b c n : D) :
     ∃ d e, ∀ i, lt_l i n → ∀ a, Beta.graph_l d e i a ↔ Beta.graph_l b c (succ_l i) a := by
   let φ : OpenFormula σ [N, N, N, N] :=
     Logic.Arithmetic.Beta.graph_m (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))
@@ -53,7 +53,7 @@ private theorem tail_code_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_
   exact ⟨d, e, fun i hi a => (hd i hi a).trans (hφ i a)⟩
 
 /-- 对与时刻无关的边，非空步行可拆为第一条边和其后的整段步行。 -/
-theorem tail_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ tail_m (hPA)
     {E : D → D → Prop} {x n y : D} (h : walk_l (fun _ => E) x (succ_l n) y) :
     ∃ z, E x z ∧ walk_l (fun _ => E) z n y := by
   obtain_dep ⟨b, c, ⟨_, rfl, h₀⟩, hn, hs⟩ := h

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Atomic.Match
 import YesMetaZFC.Model.Forcing.TwoStep.Atomic.Syntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Push
 /-! # 二步等号力迫向嵌套等号力迫传输
@@ -17,7 +17,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 variable (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (hT : Name_d M B T)
 include O hZF h L hT
 
-private theorem curry_eq_global_step_l {x}
+private theoremₛ curry_eq_global_step_l {x}
     (ih : ∀ a c, Entry_d M a c x → Curry_eq_d M B R z A T C S a) : Curry_eq_d M B R z A T C S x := by
   intro hx y c p s u v hh
   obtain_dep ⟨hy, hcp, he, hu, hv⟩ := hh
@@ -64,7 +64,7 @@ private theorem curry_eq_global_step_l {x}
     exact_pack ⟨h, L, hx, hy, he, hcp, hu, hv, ih⟩
 
 /-- 二步条件 (p,s) 迫使原名称相等，则 p 迫使 s 在第二阶段迫使转换名称相等。 -/
-theorem curry_forces_eq_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y)
+theoremₛ curry_forces_eq_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y)
     (he : Eq_force_d M C S C c x y) (hcp : KPair_d M c p s)
     (hu : Curry_d M B C x u) (hv : Curry_d M B C y v) : Iter_eq_d M B R z A T p s u v := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push A).push T).push C).push S
@@ -77,11 +77,10 @@ theorem curry_forces_eq_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y
 
 omit hT in
 /-- 首坐标进入泛型后，二步等号成为第一扩张内第二阶段的实际等号力迫。 -/
-theorem curry_eq_push_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
+theoremₛ curry_eq_push_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
     {Q D q a d : (extension_l M hZF B R z U).Domain} {x y c p s u v}
     (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
-    (hx : Name_d M C x) (hy : Name_d M C y) (he : Eq_force_d M C S C c x y)
-    (hcp : KPair_d M c p s) (hp : U p) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v)
+    (hx hy he hcp) (hp : U p) (hu hv)
     (hsq : Qval_d M B R z U s q) (hua : Qval_d M B R z U u a) (hvd : Qval_d M B R z U v d) :
     Eq_force_d (extension_l M hZF B R z U) Q D Q q a d :=
   (iter_eq_truth_l O hZF hU hA hT hsq hua hvd).mp
@@ -107,7 +106,7 @@ set_predicate Curry_pull_d[M] / curry_pull_m (B R z A T C c x y) in M :=
     (iter_eq_sat_l(B, R, z, A, T, p, s, u, v) ∨ iter_eq_sat_l(B, R, z, A, T, p, s, v, u))⟫
 
 
-theorem curry_pull_symm_l {M : SetTheory.Structure.{u}} {B R z A T C c x y}
+theoremₛ curry_pull_symm_l {M : SetTheory.Structure.{u}} {B R z A T C c x y}
     (h : Curry_pull_d M B R z A T C c x y) : Curry_pull_d M B R z A T C c y x := by
   obtain_dep ⟨p, s, u, v, hc, hu, hv, he⟩ := h
   exact_pack ⟨p, s, v, u, hc, hv, hu, he.symm⟩
@@ -136,7 +135,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
-theorem curry_pull_generic_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ curry_pull_generic_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {x y c a d q p s} (hx : Name_d M C x) (hy : Name_d M C y)
     (hc : M.mem c C) (he : Curry_pull_d M B R z A T C c x y)
     (had : Entry_d M a d x) (hq : Below_d M C S C q c) (hqd : Entry_d M q d S)
@@ -215,7 +214,7 @@ variable (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (hT : N
 include O hZF h L hT
 
 /-- 泛型中取得的匹配反射回原模型；调用者无需提供任何外部枚举或泛型。 -/
-theorem curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C y)
+theoremₛ curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C y)
     (hc : M.mem c C) (he : Curry_pull_d M B R z A T C c x y)
     (had : Entry_d M a d x) (hq : Below_d M C S C q c) (hqd : Entry_d M q d S) :
     Curry_pull_wit_d M B R z A T C S q a y := by
@@ -258,8 +257,7 @@ theorem curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C y)
     exact_pack ⟨h, L, hT, hx, hy, hc, he, had, hq, hqd, hqp⟩
 
 /-- 条件 (p,s) 的嵌套等号证书在原模型内构成实际二步双模拟。 -/
-theorem curry_forces_eq_pull_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y)
-    (hc : M.mem c C) (hcp : KPair_d M c p s) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v)
+theoremₛ curry_forces_eq_pull_l {x y c p s u v} (hx hy hc) (hcp : KPair_d M c p s) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v)
     (he : Iter_eq_d M B R z A T p s u v) : Eq_force_d M C S C c x y := by
   obtain_dep ⟨Z, hxZ, hyZ, hZ⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hx hy
@@ -286,19 +284,17 @@ theorem curry_forces_eq_pull_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d 
   exact_pack ⟨j, v, w, hj, hvw, hjw, symm hev⟩
 
 /-- 原二步等号与嵌套等号在每个真实二步条件上精确等价。 -/
-theorem curry_forces_eq_iff_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y)
-    (hc : M.mem c C) (hcp : KPair_d M c p s) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v) :
+theoremₛ curry_forces_eq_iff_l .. (hx hy hc hcp hu hv) :
     Eq_force_d M C S C c x y ↔ Iter_eq_d M B R z A T p s u v :=
   ⟨fun he => curry_forces_eq_l O hZF h L hT hx hy he hcp hu hv,
     curry_forces_eq_pull_l O hZF h L hT hx hy hc hcp hu hv⟩
 
 omit hT in
 /-- 第一扩张中的等号力迫可反射到首坐标仍被泛型接受的二步加强。 -/
-theorem curry_eq_pull_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
+theoremₛ curry_eq_pull_l {U : M.Domain → Prop} (hU : Generic_d M B R z U)
     {Q D q a d : (extension_l M hZF B R z U).Domain} {x y c p s u v}
     (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
-    (hx : Name_d M C x) (hy : Name_d M C y) (hc : M.mem c C)
-    (hcp : KPair_d M c p s) (hp : U p) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v)
+    (hx hy hc hcp) (hp : U p) (hu hv)
     (hsq : Qval_d M B R z U s q) (hua : Qval_d M B R z U u a) (hvd : Qval_d M B R z U v d)
     (he : Eq_force_d (extension_l M hZF B R z U) Q D Q q a d) :
     ∃ w r, Below_d M C S C w c ∧ KPair_d M w r s ∧ U r ∧ Eq_force_d M C S C w x y := by

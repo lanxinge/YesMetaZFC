@@ -55,28 +55,28 @@ noncomputable def toSigma1 (G : Delta0ProofGraph) : Sigma1ProofGraph where
     (G.delta0 proofCode conclusion).to_sigma1
 
 /-- `Delta0` proof graph 的正公式自动提升为 `Sigma1`。 -/
-theorem condition_sigma1
+theoremₛ condition_sigma1
     (G : Delta0ProofGraph)
-    {bound free : SetContext}
+    {bound free}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
       (G.condition proofCode conclusion) :=
   (G.delta0 proofCode conclusion).to_sigma1
 
 /-- `Delta0` proof graph 的同一公式自动提升为 `Pi1`。 -/
-theorem condition_pi1
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
-    (proofCode conclusion : SetTerm bound free) :
+theoremₛ condition_pi1
+    (G)
+    ..
+    (proofCode conclusion) :
     Formula.IsPi1 set_levy_bound
       (G.condition proofCode conclusion) :=
   (G.delta0 proofCode conclusion).to_pi1
 
 /-- proof graph 的补关系由一个 `Pi1` 公式给出。 -/
-theorem neg_condition_pi1
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
-    (proofCode conclusion : SetTerm bound free) :
+theoremₛ neg_condition_pi1
+    (G)
+    ..
+    (proofCode conclusion) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ G.condition proofCode conclusion) :=
   Formula.IsLevel1.neg (G.condition_sigma1 proofCode conclusion)
@@ -92,10 +92,10 @@ noncomputable def provability
       (conclusion.weakenBound SetSort.set))
 
 /-- `∃ p, Proof(p,c)` 的正式 `Sigma1` 分类。 -/
-theorem provability_sigma1
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
-    (conclusion : SetTerm bound free) :
+theoremₛ provability_sigma1
+    (G)
+    ..
+    (conclusion) :
     Formula.IsSigma1 set_levy_bound
       (G.provability conclusion) := by
   simpa [provability] using
@@ -105,10 +105,10 @@ theorem provability_sigma1
         (conclusion.weakenBound SetSort.set))
 
 /-- 普通不可证性谓词 `¬∃ p, Proof(p,c)` 的正式 `Pi1` 分类。 -/
-theorem neg_provability_pi1
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
-    (conclusion : SetTerm bound free) :
+theoremₛ neg_provability_pi1
+    (G)
+    ..
+    (conclusion) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ G.provability conclusion) :=
   Formula.IsLevel1.neg
@@ -126,9 +126,9 @@ noncomputable def no_smaller
       (conclusion.weakenBound SetSort.set))
 
 /-- `no_smaller` 沿 free 上下文弱化逐项作用。 -/
-@[simp] theorem no_smaller_weakenFree
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
+@[simp] theoremₛ no_smaller_weakenFree
+    (G)
+    {bound free}
     (introduced : SetSort)
     (proofBound conclusion : SetTerm bound free) :
     (G.no_smaller proofBound conclusion).weakenFree introduced =
@@ -138,9 +138,9 @@ noncomputable def no_smaller
     Term.weakenFree_weakenBound]
 
 /-- 顶部证明码变量实例化后直接恢复普通 `no_smaller`。 -/
-@[simp] theorem no_smaller_instantiateTop_bvar
-    (G : Delta0ProofGraph)
-    {free : SetContext}
+@[simp] theoremₛ no_smaller_instantiateTop_bvar
+    (G)
+    {free}
     (conclusion replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
         (G.no_smaller (.bvar .here)
@@ -164,10 +164,10 @@ noncomputable def no_smaller
     hConclusionNested]
 
 /-- 有限初始段上的否定搜索仍然是 `Delta0`。 -/
-theorem no_smaller_delta0
-    (G : Delta0ProofGraph)
-    {bound free : SetContext}
-    (proofBound conclusion : SetTerm bound free) :
+theoremₛ no_smaller_delta0
+    (G)
+    {bound free}
+    (proofBound conclusion) :
     Formula.IsDelta0 set_levy_bound
       (G.no_smaller proofBound conclusion) := by
   simpa [no_smaller] using
@@ -193,10 +193,10 @@ noncomputable def comparison
           (right.weakenBound SetSort.set)))
 
 /-- Rosser 有限比较的正式 `Sigma1` 分类。 -/
-theorem comparison_sigma1
-    (G : Delta0ProofGraph)
+theoremₛ comparison_sigma1
+    (G)
     (D : Delta0CodeDomain)
-    {bound free : SetContext}
+    {bound free}
     (left right : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
       (G.comparison D left right) := by
@@ -222,11 +222,10 @@ theorem comparison_sigma1
     Formula.IsLevel1.existsE (ℬ := set_levy_bound) SetSort.set hBody.to_sigma1
 
 /-- Rosser 有限比较之否定的正式 `Pi1` 分类。 -/
-theorem neg_comparison_pi1
-    (G : Delta0ProofGraph)
-    (D : Delta0CodeDomain)
-    {bound free : SetContext}
-    (left right : SetTerm bound free) :
+theoremₛ neg_comparison_pi1
+    (G D)
+    ..
+    (left right) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ G.comparison D left right) :=
   Formula.IsLevel1.neg
@@ -241,10 +240,9 @@ noncomputable def rosser_provability
   G.comparison D code (neg_codeₘ(code))
 
 /-- Rosser 可证性谓词的正式 `Sigma1` 分类。 -/
-theorem rosser_provability_sigma1
-    (G : Delta0ProofGraph)
-    (D : Delta0CodeDomain)
-    {bound free : SetContext}
+theoremₛ rosser_provability_sigma1
+    (G D)
+    {bound free}
     (code : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
       (G.rosser_provability D code) := by
@@ -252,11 +250,10 @@ theorem rosser_provability_sigma1
     G.comparison_sigma1 D code (neg_codeₘ(code))
 
 /-- Rosser 不可证性谓词的正式 `Pi1` 分类。 -/
-theorem neg_rosser_provability_pi1
-    (G : Delta0ProofGraph)
-    (D : Delta0CodeDomain)
-    {bound free : SetContext}
-    (code : SetTerm bound free) :
+theoremₛ neg_rosser_provability_pi1
+    (G D)
+    ..
+    (code) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ G.rosser_provability D code) :=
   Formula.IsLevel1.neg
@@ -267,9 +264,9 @@ end Delta0ProofGraph
 namespace Sigma1ProofGraph
 
 /-- `Sigma1` proof graph 的正向条件分类。 -/
-theorem condition_sigma1
+theoremₛ condition_sigma1
     (G : Sigma1ProofGraph)
-    {bound free : SetContext}
+    {bound free}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
       (G.condition proofCode conclusion) := by balance [G.sigma1]
@@ -285,10 +282,10 @@ noncomputable def provability
       (conclusion.weakenBound SetSort.set))
 
 /-- `∃ p, Proof(p,c)` 的正式 `Sigma1` 分类。 -/
-theorem provability_sigma1
-    (G : Sigma1ProofGraph)
-    {bound free : SetContext}
-    (conclusion : SetTerm bound free) :
+theoremₛ provability_sigma1
+    (G)
+    ..
+    (conclusion) :
     Formula.IsSigma1 set_levy_bound
       (G.provability conclusion) := by
   simpa [provability] using
@@ -298,10 +295,10 @@ theorem provability_sigma1
         (conclusion.weakenBound SetSort.set))
 
 /-- 普通不可证性谓词的正式 `Pi1` 分类。 -/
-theorem neg_provability_pi1
-    (G : Sigma1ProofGraph)
-    {bound free : SetContext}
-    (conclusion : SetTerm bound free) :
+theoremₛ neg_provability_pi1
+    (G)
+    ..
+    (conclusion) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ G.provability conclusion) :=
   Formula.IsLevel1.neg

@@ -24,7 +24,7 @@ universe u
 variable {M : Structure.{0,0,0,u} ℒ}
 
 /-- 对任意证明表示，模型给不可推导句子提供的自然数见证异于每个标准数码。 -/
-theorem nonstandard_code_m {T U : Nonlogical.BasicSetTheory.SetTheory}
+theoremₛ nonstandard_code_m {T U : Nonlogical.BasicSetTheory.SetTheory}
     (P : Delta1ProofPresentation T U) {N : Structure.{0,0,0,u} signature}
     (hN : Theory.Models N T) {ψ : SetSentence} (hd : ¬ Derives U [] ψ)
     (hb : ((NaturalProofPresentation.graph P.graph).provability (IntrinsicQuotation.quote ψ)).TrueIn N) :
@@ -46,7 +46,7 @@ theorem nonstandard_code_m {T U : Nonlogical.BasicSetTheory.SetTheory}
   | false => exact (P.reject h).semantically_entails N hN hn
 
 /-- 纯 ZFC 模型若相信一个外部不可推导的句子有证明，则有非标准码通过原检查器。 -/
-theorem nonstandard_proof_m (hM : Theory.Models M theory) {φ : Sentence ℒ}
+theoremₛ nonstandard_proof_m (hM : Theory.Models M theory) {φ : Sentence ℒ}
     (hd : ¬ Derives theory [] φ) (hb : (provable_m φ).TrueIn M) :
     ∃ p, mem (E hM).model p (w (E hM).model) ∧
       CodeProof (E hM).model p ((IntrinsicQuotation.quote (embed_m φ)).eval
@@ -57,7 +57,7 @@ theorem nonstandard_proof_m (hM : Theory.Models M theory) {φ : Sentence ℒ}
   balance [nonstandard_code_m, PureZFCModels.models]
 
 /-- 良基小图商本身满足 ZFC 加对象句子 Con(ZFC)。 -/
-theorem sg_models_con_m :
+theoremₛ sg_models_con_m :
     Theory.Models sg_model.{u} (Theory.insert consistency_m theory) := by
   refine Theory.models_insert.mpr ⟨?_, sg_models_zfc⟩
   intro hb
@@ -68,7 +68,7 @@ theorem sg_models_con_m :
 
 open HenkinSignature in
 /-- 以 ¬Con(ZFC) 为种子完成 Henkin 理论，再把典范模型约化到纯隶属语言。 -/
-theorem exists_model_not_con_m :
+theoremₛ exists_model_not_con_m :
     ∃ M : Structure.{0,0,0,0} ℒ, Theory.Models M (Theory.insert (.neg consistency_m) theory) := by
   have B : Completeness.Henkin.Background (liftTheory theory) :=
     ⟨fun hf => zfc_consistent (Derives.lowerHenkin (sentence := .falsum) hf),

@@ -25,7 +25,7 @@ variable (k : M.Models KP) in
 set_predicate Dj_block_mem_d / dj_block_mem_m (ω μ U i x) in M using k :=
   ⟪∃ Y, Dj_block_d(ω,μ,U,i,Y) ∧ x ∈ Y⟫
 
-theorem Dj_block_d.unique_l (Z : M.Models ZF) {X Y : M.Domain}
+theoremₛ Dj_block_d.unique_l (Z : M.Models ZF) {X Y}
     (a : Dj_block_d (ZF.modelsKP Z) ω μ U i X) (b : Dj_block_d (ZF.modelsKP Z) ω μ U i Y) :
     X = Y := by
   obtain_dep ⟨r, α, t, A, T, c, front, tc, lx, _⟩ := a
@@ -41,17 +41,12 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_front_d.index_l (hw : M.IsOmega ω) (front : Dj_front_d k ω r A)
+theoremₛ Dj_front_d.index_l (hw : M.IsOmega ω) (front : Dj_front_d k ω r A)
     (sub : M.MemberSubset A U) (fam : ∀ s, M.mem s U → Dj_mouse_code_d k ω s) :
     ∃ t, (M.mem t U ∨ t = U) ∧ Dj_cut_d k ω U r t A := by
   classical
-  let η : Env M 2 := ⟨Fin.cases r (fun _ => ω), fun _ => ω⟩
-  let φ : UnarySchema 2 := ⟨closedₛ dj_short_m (.bound 2) (.bound 1) .newest⟩
-  have sat s : φ.denote η s ↔ Dj_short_d k ω r s := readₛ dj_short_sat_l k ..
-  obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d Z φ η U
-  have read s : M.mem s D ↔ M.mem s U ∧ Dj_short_d k ω r s :=
-    (sep s).trans (and_congr Iff.rfl (sat s))
-  obtain_dep ⟨E, diff⟩ := KP.difference_exists_d k A D
+  obtainₛ D, read := ⟪s ∈ U | Dj_short_d(ω, r, s)⟫
+  obtainₛ E, diff := ⟪z ∈ D | z ∉ A⟫
   by_cases ne : ∃ s, M.mem s E
   · obtain_dep ⟨R, wo, rel⟩ := dj_mouse_wellorder_l C hw fam
     obtain_dep ⟨t, te, min⟩ := wo.least E (fun s se => ((read s).mp ((diff s).mp se).1).1) ne
@@ -71,7 +66,7 @@ theorem Dj_front_d.index_l (hw : M.IsOmega ω) (front : Dj_front_d k ω r A)
     rintro ⟨su, hs, _⟩
     exact Classical.byContradiction fun ns => ne ⟨s, (diff s).mpr ⟨(read s).mpr ⟨su, hs⟩, ns⟩⟩
 
-theorem dj_block_bound_l {κ D : M.Domain} (mk : M.mem μ κ) (ok : M.IsOrdinal κ)
+theoremₛ dj_block_bound_l {κ D} (mk : M.mem μ κ) (ok : M.IsOrdinal κ)
     (all : ∀ x, M.mem x D → Dj_block_mem_d k ω μ U i x) : M.CardinalLessOrEqual I D κ := by
   classical
   by_cases ne : ∃ x, M.mem x D
@@ -82,8 +77,8 @@ theorem dj_block_bound_l {κ D : M.Domain} (mk : M.mem μ κ) (ok : M.IsOrdinal 
       obtain_dep ⟨W, b, yw⟩ := all y yd
       exact b.unique_l Z block ▸ yw
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, f, fi⟩ := block
-    obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection Z I sub
-    obtain_dep ⟨_, g⟩ := ZF.exists_inclusionInjection Z I (ok.transitive μ mk)
+    obtainₛ _, inc := ⟪D ↪ Y⟫ using I via sub
+    obtainₛ _, g := ⟪μ ↪ κ⟫ using I via (ok.transitive μ mk)
     obtain_dep ⟨_, fg⟩ := ZF.exists_compositionInjection Z I fi g
     balance [ZF.exists_compositionInjection Z]
   · exact ZF.exists_inclusionInjection Z I (fun x hx => (ne ⟨x, hx⟩).elim)

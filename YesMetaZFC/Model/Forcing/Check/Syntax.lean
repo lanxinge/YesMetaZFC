@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Names.Realization
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 规范名称的内部递归图
 
@@ -23,7 +23,7 @@ set_predicate Check_step_check_d / check_step_m (b F x t) in M satisfies check_s
   ⟪(∀ y ∈ x, ∃ s, entry_sat_l(y, s, F)) ∧
     ∀ p, p ∈ t ↔ ∃ y ∈ x, ∃ s, entry_sat_l(y, s, F) ∧ kpair_sat_l(p, s, b)⟫
 
-theorem check_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F x t : Term n) :
+theoremₛ check_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F x t : Term n) :
     Formula.satisfies ρ (check_step_m b F x t) ↔
       Check_step_d M (b.eval ρ) (F.eval ρ) (x.eval ρ) (t.eval ρ) := by
   rw [check_step_read_l M hE]
@@ -39,7 +39,7 @@ set_predicate Check_d / check_m (b x t) in M :=
   ⟪∃ F, Check_graph_d(b, F) ∧ entry_sat_l(x, t, F)⟫
 
 /-- 不先假定递归值唯一，就已能取得子对象的递归图证书。 -/
-theorem check_child_l {b x t} (h : Check_d M b x t) {y} (hy : M.mem y x) :
+theoremₛ check_child_l {b x t} (h : Check_d M b x t) {y} (hy : M.mem y x) :
     ∃ s, Check_d M b y s := by
   obtain_dep ⟨F, hF, ht⟩ := h
   obtain ⟨s, hs⟩ := (hF.2 x t ht).1 y hy

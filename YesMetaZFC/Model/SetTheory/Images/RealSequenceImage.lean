@@ -9,10 +9,10 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 目标中的正位所见的行、实数值和后继条目都回拉到原背景。 -/
-theorem Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
+theoremₛ Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω B n s b : M.Domain} (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B)
+    {ω B n s b} (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B)
     (seq : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) s n B)
     (pack : Rs_pack_d (kp_pair_l (ZF.modelsKP z)) ω s b) :
     Rs_pack_d (kp_pair_l (ZF.modelsKP z')) (e ω) (e s) (e b) := by

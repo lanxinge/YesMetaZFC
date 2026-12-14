@@ -19,7 +19,7 @@ local_alias "N" => rt_model_l B ne
 variable (l : N.Models KP)
 include l tr
 
-theorem rt_rd_closed_l (k : M.Models KP) : Rd_closed_d B := by
+theoremₛ rt_rd_closed_l (k : M.Models KP) : Rd_closed_d B := by
   intro f a b c ha hb hc d val
   obtain_dep ⟨v, hv⟩ := rd_fun_exists_l l f ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩
   let ρ : Env N 4 := ⟨fun i => [v, ⟨c, hc⟩, ⟨b, hb⟩, ⟨a, ha⟩].get i, fun _ => v⟩
@@ -34,10 +34,10 @@ local_alias "I" => kp_pair_l k
 local_alias "J" => kp_pair_l l
 include Z hw
 
-theorem rt_finite_set_l {a : N.Domain} (fin : Finite_d I w.val a.val) : Finite_d J w a := by
+theoremₛ rt_finite_set_l {a} (fin : Finite_d I w.val a.val) : Finite_d J w a := by
   obtain_dep ⟨n, nw, f, hf⟩ := fin
   let m : N.Domain := ⟨n, tr w.val w.property n nw⟩
-  obtain_dep ⟨P, prod⟩ := KP.kprod_exists_l k a.val n
+  obtainₛ P, prod := ⟪a.val ×ₖ n⟫
   have nf : Finite_d I w.val n := ⟨n, nw, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
   have fp : M.MemberSubset f P := by
     intro z zf
@@ -56,7 +56,7 @@ theorem rt_finite_set_l {a : N.Domain} (fin : Finite_d I w.val a.val) : Finite_d
     ((rt_entry_l tr ne Z.1 x z g).mp xz) ((rt_entry_l tr ne Z.1 y z g).mp yz))
 
 /-- 每份背景内部的 Σ₁ 程序都能在传递载体中逐字读出。 -/
-theorem rt_ss1_l {a n F r : M.Domain} (pg : Ss1_formula_d I w.val a n F r) :
+theoremₛ rt_ss1_l {a n F r} (pg : Ss1_formula_d I w.val a n F r) :
     ∃ v m G t : N.Domain, Ss1_formula_d J w v m G t ∧ v.val = a ∧ m.val = n ∧ G.val = F ∧ t.val = r := by
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -66,8 +66,8 @@ theorem rt_ss1_l {a n F r : M.Domain} (pg : Ss1_formula_d I w.val a n F r) :
   obtain_dep ⟨⟨code, sf, rn⟩, T, U, lab, ru⟩ := pg
   let m : N.Domain := ⟨n, tr w.val w.property n sf.1⟩
   let t : N.Domain := ⟨r, tr n m.property r rn⟩
-  obtain_dep ⟨P, prod⟩ := KP.kprod_exists_l l w w
-  obtain_dep ⟨Q, letters⟩ := KP.kprod_exists_l l w P
+  obtainₛ P, prod := ⟪w ×ₖ w⟫
+  obtainₛ Q, letters := ⟪w ×ₖ P⟫
   have prod' := image_product_l (hEM := l.1) (hPM := KP.exists_pair l)
     (hEN := Z.1) (hPN := KP.exists_pair k) e ei full prod
   have letters' := image_product_l (hEM := l.1) (hPM := KP.exists_pair l)
@@ -86,7 +86,7 @@ theorem rt_ss1_l {a n F r : M.Domain} (pg : Ss1_formula_d I w.val a n F r) :
   exact ⟨v, m, G, t, ⟨⟨pair, g, rn⟩, X, Y, by balance [Iff.mpr, ss1_roots_image_l] , ru⟩,
     kpair_unique_l M Z.1 (image_kpair_l e full pair) code, rfl, rfl, rfl⟩
 
-theorem rt_sw_closed_l {A C L H : N.Domain} (h : Ra_sw_closed_d l w A C L H) :
+theoremₛ rt_sw_closed_l {A C L H} (h : Ra_sw_closed_d l w A C L H) :
     Ra_sw_closed_d k w.val A.val C.val L.val H.val := by
   have sub := KP.kp_sub_image_l Subtype.val (rt_model_full_l tr ne) h.1
   refine ⟨sub, ?_⟩

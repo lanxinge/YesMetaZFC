@@ -18,14 +18,14 @@ local_alias "B" => Z2.set_structure_l M C hC
 local_alias "A" => Z2.set_structure_l M F hF
 
 /-- 数域相同、旧谓词逐个保留时，同一对定义仍描述同一外延。 -/
-theorem map_def_m (inc : ∀ X, C X → F X) {X : num_l M → Prop} (d : Def_d B X) : Def_d A X := by
+theoremₛ map_def_m (inc : ∀ X, C X → F X) {X : num_l M → Prop} (d : Def_d B X) : Def_d A X := by
   obtain_dep ⟨P, c, η, hc⟩ := d
   let e := Z2.set_inclusion_l M (hC := hC) (hD := hF) inc
   refine ⟨P, c, η.map e.map, fun n => ?_⟩
   exact ⟨(ACA0.section_map_m e (fun x => ⟨x, rfl⟩) c.pos c.pos_m.arith η n).symm.trans (hc n).1,
     (ACA0.section_map_m e (fun x => ⟨x, rfl⟩) c.neg c.neg_m.arith η n).symm.trans (hc n).2⟩
 
-theorem closed_m (h : Theory.Models B theory_m) {X : num_l M → Prop} (d : Def_d B X) : C X := by
+theoremₛ closed_m (h : Theory.Models B theory_m) .. (d) : C X := by
   have hI : Theory.Models B ParamInd.theory_m := fun θ ht => h θ (ParamInd.rca_extends_m ht)
   obtain_dep ⟨P, c, η, hc⟩ := d
   obtain_dep ⟨p, _, hp, _, ep⟩ := internal_normal_forms_m.{u} c.pos_m
@@ -41,10 +41,10 @@ theorem closed_m (h : Theory.Models B theory_m) {X : num_l M → Prop} (d : Def_
   exact e ▸ Y.property
 
 /-- 任一包含 C 的同数域 RCA₀ 模型，都包含 C 的全部 Δ₁ 定义。 -/
-theorem least_m (h : Theory.Models A theory_m) (inc : ∀ X, C X → F X) {X : num_l M → Prop} (d : Def_d B X) : F X :=
+theoremₛ least_m (h : Theory.Models A theory_m) (inc) .. (d) : F X :=
   closed_m h (map_def_m inc d)
 
-theorem restrict_m (h : Theory.Models A ParamInd.theory_m) (inc : ∀ X, C X → F X) :
+theoremₛ restrict_m (h : Theory.Models A ParamInd.theory_m) (inc) :
     Theory.Models B ParamInd.theory_m := by
   intro θ ht
   cases ht with
@@ -61,14 +61,14 @@ theorem restrict_m (h : Theory.Models A ParamInd.theory_m) (inc : ∀ X, C X →
     exact Internal.induct_m h φ hφ (η.map e.map) _ (fun n =>
       (ACA0.section_map_m e (fun x => ⟨x, rfl⟩) φ hφ.arith η n).symm) hi.1 hi.2
 
-theorem host_iff_m : (∃ (F : (num_l M → Prop) → Prop) (hF : Nonempty {X // F X}),
+theoremₛ host_iff_m : (∃ (F : (num_l M → Prop) → Prop) (hF : Nonempty {X // F X}),
     (∀ X, C X → F X) ∧ Theory.Models (Z2.set_structure_l M F hF) theory_m) ↔ Theory.Models B ParamInd.theory_m := by
   refine ⟨?_, fun h => ⟨_, _, (fun _ hx => includes_m (hC := hC) hx), models_m h⟩⟩
   rintro ⟨F, hF, inc, h⟩
   exact restrict_m (hF := hF) (fun θ ht => h θ (ParamInd.rca_extends_m ht)) inc
 
 /-- 精确判据：原集域已经满足 RCA₀，当且仅当它满足带参数归纳且对 Δ₁ 定义封闭。 -/
-theorem models_iff_m : Theory.Models B theory_m ↔ Theory.Models B ParamInd.theory_m ∧ ∀ X, Def_d B X → C X := by
+theoremₛ models_iff_m : Theory.Models B theory_m ↔ Theory.Models B ParamInd.theory_m ∧ ∀ X, Def_d B X → C X := by
   refine ⟨fun h => ⟨(fun θ ht => h θ (ParamInd.rca_extends_m ht)), fun _ => closed_m h⟩, ?_⟩
   rintro ⟨h, closed⟩
   have same : Def_d B = C := funext (fun X => propext ⟨closed X, includes_m (hC := hC)⟩)

@@ -14,7 +14,7 @@ universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m} {Δ : SortContext signature_m}
 
-theorem next_sat_m (φ : Formula signature_m [] (.num :: Δ))
+theoremₛ next_sat_m (φ : Formula signature_m [] (.num :: Δ))
     (η : Env ℳ [] Δ) (n : num_l ℳ) :
     Formula.satisfies (η.pushFree n) (φ.substituteFree PA.next_m) ↔
       Formula.satisfies (η.pushFree (succ_l n)) φ := by
@@ -26,7 +26,7 @@ theorem next_sat_m (φ : Formula signature_m [] (.num :: Δ))
   · intro s v; cases v <;> rfl
 
 /-- 归纳公式恰好表达基例、全数域后继闭包与全数域结论。 -/
-theorem induction_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) :
+theoremₛ induction_sat_m (φ η) :
     Formula.satisfies η (PA.induction_m φ) ↔
       ((Formula.satisfies (η.pushFree (zero_l ℳ)) φ ∧
         ∀ n, Formula.satisfies (η.pushFree n) φ →
@@ -36,8 +36,8 @@ theorem induction_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ
     Formula.satisfies_forallFreeTop, next_sat_m]
   rfl
 
-theorem induction_m (hPA : Theory.Models ℳ PA.theory_m)
-    (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)
+theoremₛ induction_m (hPA : Theory.Models ℳ PA.theory_m)
+    (φ η)
     (h₀ : Formula.satisfies (η.pushFree (zero_l ℳ)) φ)
     (h₁ : ∀ n, Formula.satisfies (η.pushFree n) φ →
       Formula.satisfies (η.pushFree (succ_l n)) φ) :
@@ -47,8 +47,7 @@ theorem induction_m (hPA : Theory.Models ℳ PA.theory_m)
   exact (induction_sat_m φ η).mp h ⟨h₀, h₁⟩
 
 /-- 参数 P 是语义缩写，不是任意外部谓词归纳公理。 -/
-theorem induct_m (hPA : Theory.Models ℳ PA.theory_m)
-    (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) (P : num_l ℳ → Prop)
+theoremₛ induct_m (hPA φ η) (P : num_l ℳ → Prop)
     (hP : ∀ n, Formula.satisfies (η.pushFree n) φ ↔ P n)
     (h₀ : P (zero_l ℳ)) (h₁ : ∀ n, P n → P (succ_l n)) : ∀ n, P n := by
   have h := induction_m hPA φ η ((hP _).mpr h₀)

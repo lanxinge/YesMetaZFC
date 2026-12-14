@@ -9,19 +9,19 @@ open _root_.YesMetaZFC.SetTheory.Definitional
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-private theorem input_instance (tag n output input : Code) :
+private theoremₛ input_instance (tag n output input : Code) :
     (condition (tag.weakenBound SetSort.set) (n.weakenBound SetSort.set) (.bvar .here)
       (output.weakenBound SetSort.set)).instantiateTop input = condition tag n input output := by
   simp [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop]
 
-private theorem output_instance (tag n input output : Code) :
+private theoremₛ output_instance (tag n input output) :
     (condition (tag.weakenBound SetSort.set) (n.weakenBound SetSort.set) (input.weakenBound SetSort.set)
       (.bvar .here)).instantiateTop output = condition tag n input output := by
   simp [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
     Term.substituteMapped, VariableSubstitution.instantiateTop]
 
-theorem positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
+theoremₛ positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
     (h : SchemaClosure.run kind n input = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
   have hNum := positive kind n input (treeValue output) (by rw [h]; rfl)
@@ -39,7 +39,7 @@ theorem positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : 
     (by rw [output_instance]; exact hInput)
   rwa [output_instance] at hOutput
 
-theorem negative_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : Tree)
+theoremₛ negative_at_tree (kind n input output)
     (h : SchemaClosure.run kind n input ≠ some output) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
   have hNum := negative kind n input (treeValue output) (by
@@ -60,17 +60,17 @@ theorem negative_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : 
     (by rw [Formula.instantiateTop_neg, output_instance]; exact hInput)
   rwa [Formula.instantiateTop_neg, output_instance] at hOutput
 
-theorem separation_positive {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ separation_positive {n} (schema : Project.UnarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(0)) (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.separation schema).formula))) := by
   balance [positive_at_tree, SchemaClosure.run_separation]
 
-theorem collection_positive {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ collection_positive {n} (schema : Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(1)) (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.collection schema).formula))) := by
   balance [positive_at_tree, SchemaClosure.run_collection]
 
-theorem replacement_positive {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ replacement_positive .. (schema) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(2)) (numₘ(n))
       (tree (ProjectEncode.formula schema.code.erase)) (tree (ProjectEncode.formula (Axioms.Schema.replacement schema).formula))) := by
   balance [positive_at_tree, SchemaClosure.run_replacement]

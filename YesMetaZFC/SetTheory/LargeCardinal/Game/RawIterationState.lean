@@ -34,8 +34,8 @@ noncomputable def Tg_raw_iteration_code_d (ω c₀ o X₀ R₀ γ₀ D₀ C₀ S
     Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A
       (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 20 i))
 
-theorem Tg_raw_iteration_d.pack_l
-    {ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A : M.Domain} {v : Fin 20 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_raw_iteration_d.pack_l
+    {ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A} {v} {a}
     (h : Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A v a) :
     ∃ s, Rt_tuple_d (Fin.addCases (m := 20) (n := 46) (motive := fun _ => M.Domain) v a) s ∧
       Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s := by
@@ -44,7 +44,7 @@ theorem Tg_raw_iteration_d.pack_l
   exact ⟨s,code,q,code,by simpa only [q,Fin.addCases_left,Fin.addCases_right] using h⟩
 
 /-- 同一状态码的任何完整解码都恢复这份实际状态。 -/
-theorem Tg_raw_iteration_code_d.read_l
+theoremₛ Tg_raw_iteration_code_d.read_l
     {ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s : M.Domain} {v : Fin 66 → M.Domain}
     (h : Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s) (code : Rt_tuple_d v s) :
     Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A

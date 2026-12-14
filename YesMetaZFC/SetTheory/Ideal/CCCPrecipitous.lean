@@ -25,7 +25,7 @@ private set_predicate antichain_native_d / antichain_m (B R z A) in M satisfies 
   ⟪(∀ x4 ∈ A, x4 ∈ B ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(x4, z)) ∧ ∀ x5 ∈ A, 
     ∀ x6 ∈ A, cmp_sat_l(B, R, z, x5, x6) → Formula.satisfies_extensionalEq_iff_eq(x5, x6)⟫
 
-private theorem antichain_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ antichain_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
     (B R z A : Term d) :
     Formula.satisfies ρ (antichain_m B R z A) ↔
       Antichain_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) := by
@@ -43,7 +43,7 @@ private set_predicate ccc_native_d / ccc_m (ω B R z) in M using hKP, hKP.1, (kp
 
 end
 
-private theorem ccc_sat_l {M : Structure.{u}} (hKP : M.Models KP) {d} (ρ : Env M d)
+private theoremₛ ccc_sat_l {M} (hKP : M.Models KP) {d} (ρ)
     (ω B R z : Term d) :
     Formula.satisfies ρ (ccc_m ω B R z) ↔
       Ccc_d M (kp_pair_l hKP) (ω.eval ρ) (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
@@ -54,7 +54,7 @@ private theorem ccc_sat_l {M : Structure.{u}} (hKP : M.Models KP) {d} (ρ : Env 
 private set_predicate id_gen_set_native_d / id_gen_set_m (eD eJ J_G) in M satisfies id_gen_set_native_sat_l :=
   ⟪∀ x3, x3 ∈ J_G ↔ x3 ⊆ eD ∧ ∃ x4 ∈ eJ, x3 ⊆ x4⟫
 
-private theorem id_gen_set_sat_l {M : Structure.{u}} {d} (ρ : Env M d) (eD eJ J_G : Term d) :
+private theoremₛ id_gen_set_sat_l {M} {d} (ρ) (eD eJ J_G : Term d) :
     Formula.satisfies ρ (id_gen_set_m eD eJ J_G) ↔
       ∀ X, M.mem X (J_G.eval ρ) ↔
         M.MemberSubset X (eD.eval ρ) ∧ ∃ Y, M.mem Y (eJ.eval ρ) ∧ M.MemberSubset X Y := by
@@ -67,7 +67,7 @@ private theorem id_gen_set_sat_l {M : Structure.{u}} {d} (ρ : Env M d) (eD eJ J
 private set_predicate gen_not_prec_native_d / gen_not_prec_m (c_ω c_D c_J τ_JG) in M satisfies gen_not_prec_native_sat_l :=
   ⟪id_gen_set_sat_l(c_D, c_J, τ_JG) ∧ ¬ Id_precipitous_d(c_ω, c_D, τ_JG)⟫
 
-private theorem gen_not_prec_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ gen_not_prec_sat_l {M} (hE) {d} (ρ)
     (c_ω c_D c_J τ_JG : Term d) :
     Formula.satisfies ρ (gen_not_prec_m c_ω c_D c_J τ_JG) ↔
       (∀ X, M.mem X (τ_JG.eval ρ) ↔ M.MemberSubset X (c_D.eval ρ) ∧
@@ -79,7 +79,7 @@ private theorem gen_not_prec_sat_l {M : Structure.{u}} (hE : Extensional M) {d} 
 private set_predicate trk_spec_native_d / trk_spec_m (Q R_Q D τ_rk w) in M satisfies trk_spec_native_sat_l :=
   ⟪∃ x5 x6 x7 x8, KPair_d(x8, x5, x6) ∧ KPair_d(w, x8, x7) ∧ value_sat_l(Q, R_Q, Q, D, τ_rk, x7, x5, x6)⟫
 
-private theorem trk_spec_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ trk_spec_sat_l {M} (hE) {d} (ρ)
     (Q R_Q D τ_rk w : Term d) :
     Formula.satisfies ρ (trk_spec_m Q R_Q D τ_rk w) ↔
       ∃ g β q u, KPair_d M u g β ∧ KPair_d M (w.eval ρ) u q ∧
@@ -91,7 +91,7 @@ private theorem trk_spec_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ 
 private set_predicate fn_agrees_native_d / fn_agrees_m (f_L g_L Y_L) in M satisfies fn_agrees_native_sat_l :=
   ⟪∀ x3 ∈ Y_L,  ∀ x4, rd_entry0_sat_l(x3, x4, f_L) → rd_entry0_sat_l(x3, x4, g_L)⟫
 
-private theorem fn_agrees_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ fn_agrees_sat_l {M} (hE) {d} (ρ)
     (f_L g_L Y_L : Term d) :
     Formula.satisfies ρ (fn_agrees_m f_L g_L Y_L) ↔
       ∀ y, M.mem y (Y_L.eval ρ) → ∀ v, Rd_entry_d y v (f_L.eval ρ) → Rd_entry_d y v (g_L.eval ρ) := by
@@ -102,7 +102,7 @@ private theorem fn_agrees_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ
 private set_predicate trk_triple_native_d / trk_triple_m (H₀ T_rk g_L β_L) in M satisfies trk_triple_native_sat_l :=
   ⟪∃ x4 ∈ H₀,  ∃ x5 x6, KPair_d(x5, g_L, β_L) ∧ KPair_d(x6, x5, x4) ∧ x6 ∈ T_rk⟫
 
-private theorem trk_triple_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ trk_triple_sat_l {M} (hE) {d} (ρ)
     (H₀ T_rk g_L β_L : Term d) :
     Formula.satisfies ρ (trk_triple_m H₀ T_rk g_L β_L) ↔
       ∃ q, M.mem q (H₀.eval ρ) ∧ ∃ u w, KPair_d M u (g_L.eval ρ) (β_L.eval ρ) ∧
@@ -116,7 +116,7 @@ private set_predicate wit_rank_native_d / wit_rank_m (F_L H_QE G_L F₀ H₀ T_r
     rd_entry0_sat_l(x10, x11, G_L) ∧ ∃ x12 ∈ F₀,  ∃ x13 ∈ H_QE, fn_agrees_sat_l(x11, x12, x13) ∧
     trk_triple_sat_l(H₀, T_rk, x12, β_L)⟫
 
-private theorem wit_rank_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ wit_rank_sat_l {M} (hE) {d} (ρ)
     (F_L H_QE G_L F₀ H₀ T_rk n_L β_L : Term d) :
     Formula.satisfies ρ (wit_rank_m F_L H_QE G_L F₀ H₀ T_rk n_L β_L) ↔
       ∃ W_L A_L, M.mem A_L W_L ∧ ∃ p_L f_L,
@@ -131,7 +131,7 @@ private theorem wit_rank_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ 
     fn_agrees_sat_l hE, trk_triple_sat_l hE, Definitional.Term.eval_weaken,
     Definitional.Term.eval_newest]
 
-private theorem ext_surjective_enum_l {M : Structure.{u}} (hZF : M.Models ZF) {B R z : M.Domain}
+private theoremₛ ext_surjective_enum_l {M : Structure.{u}} (hZF : M.Models ZF) {B R z : M.Domain}
     {U : M.Domain → Prop} (enumM : Nat → M.Domain) (henumM : Function.Surjective enumM)
     (y₀ : (extension_l M hZF B R z U).Domain) :
     ∃ enumE : Nat → (extension_l M hZF B R z U).Domain, Function.Surjective enumE := by
@@ -150,7 +150,7 @@ private theorem ext_surjective_enum_l {M : Structure.{u}} (hZF : M.Models ZF) {B
   exact ⟨n, qval_unique_l (henumE n ⟨x, htx⟩) htx⟩
 
 /-- 在 ω-c.c. 扩张中将内部 `Id_gen_d` 理想对地模型 precipitous 性加以保持（核心主定理）。 -/
-theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
+theoremₛ ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U_B : M.Domain → Prop}
     (hUB : Generic_d M B R z U_B) {ω κ b D J : M.Domain}
     (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
@@ -353,15 +353,10 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
     id_no_branch_rank_l (ZFC.models_zfdc_l hE₀ZFC) hωE₀ hSeqE hNoE
   obtain_dep ⟨θ₀, hθ₀, hθeq⟩ := no_new_ordinals_l hO₀ hM₀ZF hUB0 hb₀B e₀ hv₀ he₀ hi₀ hθE
   subst θ_E
-  obtain_dep ⟨P_D0, hPD0⟩ := ZF.exists_powerSet hM₀ZF D₀
-  let φQ₀ : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
-  let ρQ₀ : Env M₀ 1 := (⟨Fin.elim0, fun _ => J₀⟩ : Env M₀ 0).push J₀
-  obtain ⟨Q₀, hQ₀sep⟩ := ZF.separation_exists_d hM₀ZF φQ₀ ρQ₀ P_D0
-  have hQ₀ : Id_pos_carrier_d D₀ J₀ Q₀ := fun X => (hQ₀sep X).trans (and_congr (hPD0 X) (by
-    simp only [schema_read, φQ₀, ρQ₀, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-      Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push]))
+  obtainₛ Q₀, hQ₀ := ⟪X ∈ 𝒫(D₀) | X ∉ J₀⟫
+  change Id_pos_carrier_d D₀ J₀ Q₀ at hQ₀
   obtain_dep ⟨R_Q0, hRQ0, O_Q0, _⟩ := id_quotient_order_l (ZF.modelsKP hM₀ZF) Q₀
-  obtain ⟨F_D0θ0, hFD0θ0_fn⟩ := ZF.exists_functionSpace hM₀ZF I_M₀ D₀ θ₀
+  obtainₛ F_D0θ0, hFD0θ0_fn := ⟪D₀ ⟶ θ₀⟫ using I_M₀
   have hFD0θ0 : ∀ g, M₀.mem g F_D0θ0 ↔ Fn0_d D₀ θ₀ g := fun g =>
     (hFD0θ0_fn g).trans ⟨fun h => fn0_of_function_l hM₀KP h, fun h => fn0_function_l hM₀KP h⟩
   let φRθ₀ : BinarySchema 1 := {
@@ -376,13 +371,8 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
       Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
       Term.eval_bound_one_push, Term.eval_bound_two_push] at hs
     exact hs.2.2
-  obtain_dep ⟨P_DE, hPDE⟩ := ZF.exists_powerSet hE₀ZF (e₀ D₀)
-  let φQE : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
-  let ρQE : Env E₀ 1 := (⟨Fin.elim0, fun _ => J_G0⟩ : Env E₀ 0).push J_G0
-  obtain_dep ⟨Q_E, hQEsep⟩ := ZF.separation_exists_d hE₀ZF φQE ρQE P_DE
-  have hQE : Id_pos_carrier_d (e₀ D₀) J_G0 Q_E := fun X => (hQEsep X).trans (and_congr (hPDE X) (by
-    simp only [schema_read, φQE, ρQE, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-      Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push]))
+  obtainₛ Q_E, hQE := ⟪X ∈ 𝒫(e₀ D₀) | X ∉ J_G0⟫
+  change Id_pos_carrier_d (e₀ D₀) J_G0 Q_E at hQE
   obtain_dep ⟨R_QE, hRQE, O_QE, _⟩ := id_quotient_order_l (ZF.modelsKP hE₀ZF) Q_E
   have hSEQE : E₀.mem S_E Q_E := (hQE S_E).mpr hSeqE.1
   have hSEneQE : S_E ≠ Q_E := fun he => KP.mem_irrefl_d hE₀KP Q_E (he ▸ hSEQE)
@@ -405,51 +395,30 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   obtain_dep ⟨H_K, hHK, _⟩ := hUQ0.value_set_l hM₀ZF O_Q0 e_K fun a => by
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M₀ hM₀ZF hD₀Q₀ a
     exact ⟨D₀, t, hUQ0_D0, ht, hv_K a t ht⟩
-  let ρPK : Env K₀ 3 :=
-    (((⟨Fin.elim0, fun _ => e_K θ₀⟩ : Env K₀ 0).push (e_K θ₀)).push H_K).push (e_K R_θ0)
-  let φPK : BinarySchema 3 := {
-    code := closedₛ YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨P_K, _, readPK⟩ := ZF.exists_setRelationOn_of_denote hK₀ZF I_K φPK ρPK (e_K F_D0θ0)
-  have hPKRel : ∀ f g, Rd_entry_d f g P_K ↔
-      K₀.mem f (e_K F_D0θ0) ∧ K₀.mem g (e_K F_D0θ0) ∧
-        Rp_rel_d I_K (e_K θ₀) H_K (e_K R_θ0) f g := fun f g => by
-    refine (readPK f g).trans ⟨fun ⟨hf, hg, hsat⟩ => ⟨hf, hg, ?_⟩, fun ⟨hf, hg, hrel⟩ => ⟨hf, hg, ?_⟩⟩
-    · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_K hK₀ZF.1] at hsat
-      simpa only [ρPK, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
-        Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-        Term.eval_bound_four_push] using hsat
-    · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_K hK₀ZF.1]
-      simpa only [ρPK, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
-        Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-        Term.eval_bound_four_push] using hrel
+  obtainₛ P_K, _rel, hPKRel := ⟪f, g ∈ (e_K F_D0θ0) | Rp_rel_d(⌜e_K θ₀⌝ₛ, H_K, ⌜e_K R_θ0⌝ₛ, f, g)⟫ using I_K
   have hPKwf := id_precipitous_rel_wf_l hM₀ZFC hω₀ hId₀ hPrec₀ O_Q0 hQ₀ hRQ0 hUQ0 hUQ0_D0
     e_K hi_K he_K hv_K hw₀ hFD0θ0 hHK hPKRel
   obtain_dep ⟨α_K, rk_K, hαK, hrk_fn, _, hrk_wr⟩ := wr_exists_l I_K hK₀ZF hPKwf
   obtain_dep ⟨α₀, hα₀, hαeq⟩ := no_new_ordinals_l O_Q0 hM₀ZF hUQ0 hD₀Q₀ e_K hv_K he_K hi_K hαK
   subst α_K
   obtain_dep ⟨τ_rk, hτrk_name, hτrk_val⟩ := value_name_l (R := R_Q0) (z := Q₀) (U := U_Q0) rk_K
-  obtain ⟨Prod₁, hProd₁⟩ := ZF.exists_cartesianProduct hM₀ZF I_M₀ F_D0θ0 α₀
-  obtain ⟨Prod₂, hProd₂⟩ := ZF.exists_cartesianProduct hM₀ZF I_M₀ Prod₁ Q₀
-  let φTrk : UnarySchema 4 := {
-    code := closedₛ trk_spec_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρTrk : Env M₀ 4 := (((⟨Fin.elim0, fun _ => Q₀⟩ : Env M₀ 0).push Q₀).push R_Q0).push D₀ |>.push τ_rk
-  obtain_dep ⟨T_rk, hT_rk⟩ := ZF.separation_exists_d hM₀ZF φTrk ρTrk Prod₂
+  obtainₛ Prod₁, hProd₁ := ⟪F_D0θ0 × α₀⟫ using I_M₀
+  obtainₛ Prod₂, hProd₂ := ⟪Prod₁ × Q₀⟫ using I_M₀
+  obtainₛ T_rk, hT_rk := ⟪w ∈ Prod₂ |
+    ∃ g β q u, KPair_d(u, g, β) ∧ KPair_d(w, u, q) ∧ Value_d(Q₀, R_Q0, Q₀, D₀, τ_rk, q, g, β)⟫
   have specTrk w : M₀.mem w T_rk ↔ ∃ g β q u,
       M₀.mem g F_D0θ0 ∧ M₀.mem β α₀ ∧ M₀.mem q Q₀ ∧
       KPair_d M₀ u g β ∧ KPair_d M₀ w u q ∧
       Value_d M₀ Q₀ R_Q0 Q₀ D₀ τ_rk q g β := by
-    have read : φTrk.denote ρTrk w ↔ ∃ g β q u, KPair_d M₀ u g β ∧ KPair_d M₀ w u q ∧
-        Value_d M₀ Q₀ R_Q0 Q₀ D₀ τ_rk q g β := readₛ trk_spec_sat_l hM₀ZF.1 (ρTrk.push w) ..
     refine (hT_rk w).trans ⟨fun ⟨hwP, hsat⟩ => ?_, fun ⟨g, β, q, u, hg, hβ, hq, hku, hkw, hval⟩ => ?_⟩
-    · obtain_dep ⟨g, β, q, u, hku, hkw, hval⟩ := read.mp hsat
+    · obtain_dep ⟨g, β, q, u, hku, hkw, hval⟩ := hsat
       obtain_dep ⟨u', hu', q', hq', hkw'⟩ := (hProd₂ w).mp hwP
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M₀ hkw hkw'
       obtain_dep ⟨g', hg', β', hβ', hku'⟩ := (hProd₁ u).mp hu'
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M₀ hku hku'
       exact_pack ⟨g, β, q, u, hg', hβ', hq', hku, hkw, hval⟩
     · refine ⟨(hProd₂ w).mpr ⟨u, (hProd₁ u).mpr ⟨g, hg, β, hβ, hku⟩, q, hq, hkw⟩, ?_⟩
-      exact read.mpr ⟨g, β, q, u, hku, hkw, hval⟩
+      exact ⟨g, β, q, u, hku, hkw, hval⟩
   have hTrk_tot : ∀ g, M₀.mem g F_D0θ0 → ∃ β q u w,
       M₀.mem β α₀ ∧ U_Q0 q ∧ KPair_d M₀ u g β ∧ KPair_d M₀ w u q ∧ M₀.mem w T_rk := fun g hg => by
     obtain_dep ⟨β_K, hβK, hrkg⟩ := (fn0_of_function_l hK₀KP hrk_fn).2.1 (e_K g) (hmemK.mp hg)
@@ -590,16 +559,7 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
       exact (image_entry_iff_l j hi_j he_j (KP.exists_pair hE₀KP) hLZF.1 y₀ v₀ (e₀ g₀)).mp
         (hAg y₀ v₀ hy₀ ⟨pr₀, hkp₀, hpr₀f⟩))
   have hdL0 : Fn0_d (k ω₀) (k α₀) d_L := fn0_of_function_l hLKP hd_L
-  let φImg : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
-  let ρImg : Env L 2 := ((⟨Fin.elim0, fun _ => k ω₀⟩ : Env L 0).push (k ω₀)).push d_L
-  obtain_dep ⟨Img, hImg⟩ := ZF.separation_exists_d hLZF φImg ρImg (k α₀)
-  have specImg u : L.mem u Img ↔ L.mem u (k α₀) ∧ ∃ n, L.mem n (k ω₀) ∧ Rd_entry_d n u d_L := by
-    refine (hImg u).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φImg, ρImg, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hLZF.1,
-      Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
-      Term.eval_bound_two_push]
-    rfl
+  obtainₛ Img, specImg := ⟪u ∈ (k α₀) | ∃ n ∈ ⌜k ω₀⌝ₛ, rd_entry0_sat_l(n, u, d_L)⟫
   obtain_dep ⟨o₀, _, ho₀ω⟩ := hω₀.1.1
   obtain_dep ⟨u₀, hu₀α, ho₀u⟩ := hdL0.2.1 (k o₀) (hmemLk.mp ho₀ω)
   obtain_dep ⟨u₁, hu₁Img, hmin⟩ := KP.mem_minimal_exists_d hLKP ⟨u₀, (specImg u₀).mpr ⟨hu₀α, k o₀, hmemLk.mp ho₀ω, ho₀u⟩⟩
@@ -670,18 +630,8 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   have hZEY₁ : E₀.MemberSubset Z_E Y₁ := fun x hx =>
     ((hRQE Z₁ Y₁).mp hZ₁Y₁).2.2 x (((hRQE Z_E Z₁).mp hZEZ₁).2.2 x hx)
   have hZEY₂' : E₀.MemberSubset Z_E Y₂ := ((hRQE Z_E Y₂).mp hZEY₂).2.2
-  let φB₀ : UnarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (.mem .newest (.bound 1))))) }
-  let ρB₀ : Env M₀ 2 := ((⟨Fin.elim0, fun _ => g₀₁⟩ : Env M₀ 0).push g₀₁).push g₀₂
-  obtain ⟨B₀, hB₀⟩ := ZF.separation_exists_d hM₀ZF φB₀ ρB₀ D₀
-  have specB₀ x : M₀.mem x B₀ ↔ M₀.mem x D₀ ∧
-      ∃ y₁ y₂, Rd_entry_d x y₁ g₀₁ ∧ Rd_entry_d x y₂ g₀₂ ∧ M₀.mem y₂ y₁ := by
-    refine (hB₀ x).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φB₀, ρB₀, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hM₀ZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
-      Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push, Term.eval_bound_four_push]
+  obtainₛ B₀, specB₀ := ⟪x ∈ D₀ |
+    ∃ y₁ y₂, rd_entry0_sat_l(x, y₁, g₀₁) ∧ rd_entry0_sat_l(x, y₂, g₀₂) ∧ y₂ ∈ y₁⟫
   have hZEB₀ : E₀.MemberSubset Z_E (e₀ B₀) := fun z hz => by
     have hzD : E₀.mem z (e₀ D₀) := ((hQE Z_E).mp hZEQ).1 z hz
     obtain ⟨x, hxD, rfl⟩ := (he₀ D₀ z).mp hzD
@@ -725,12 +675,10 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   balance [hmin, k, hmemLk.mp]
 
 /-- ω-c.c. 强迫保持非平稳理想 `NS_κ` 的 precipitous 性。 -/
-theorem ccc_ns_precipitous_l {M : Structure.{u}} {B R z : M.Domain}
-    (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
-    (hU : Generic_d M B R z U) {ω κ b NS_M : M.Domain}
-    (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
-    (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
+theoremₛ ccc_ns_precipitous_l {M} {B R z}
+    (O hZFC) {U}
+    (hU : Generic_d M B R z U) {ω κ b NS_M}
+    (hω hωκ hc)
     (hb : U b)
     (e : M.Domain → (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain)
     (hi : Function.Injective e)
@@ -739,7 +687,7 @@ theorem ccc_ns_precipitous_l {M : Structure.{u}} {B R z : M.Domain}
     (hκ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ)
     (hNSM : Ns_ideal_d κ NS_M) (hPrec : Id_precipitous_d ω κ NS_M)
-    {NS_E : (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain}
+    {NS_E}
     (hNSE : Ns_ideal_d (e κ) NS_E) :
     Id_precipitous_d (e ω) (e κ) NS_E := by
   have hZF := ZFC.models_zf_l hZFC
@@ -750,8 +698,8 @@ theorem ccc_ns_precipitous_l {M : Structure.{u}} {B R z : M.Domain}
   balance [ccc_preserves_precipitous_l]
 
 /-- 由可测基数 κ 出发，经 ω-c.c. Cohen 实数强迫得到任意大连续统且同时保持 `κ`-完备非主 precipitous 理想的模型。 -/
-theorem cohen_measurable_precipitous_l {M : Structure.{u}} (hZFC : M.Models ZFC)
-    {κ μ : M.Domain}
+theoremₛ cohen_measurable_precipitous_l {M} (hZFC)
+    {κ μ}
     (hm : Measurable_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ) :
     ∃ ω B R J, M.IsOmega ω ∧ M.mem ω κ ∧

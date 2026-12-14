@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 原过渡表的边在两个索引及图取代入值后保持。 -/
-theorem co_map_move_l {ω c d X Y R S j G G' i i' k k' f f' : M.Domain}
+theoremₛ co_map_move_l {ω c d X Y R S j G G' i i' k k' f f'}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (gg : Rd_entry_d G G' j) (ii : Rd_entry_d i i' j) (kk : Rd_entry_d k k' j) (ff : Rd_entry_d f f' j) :
@@ -26,9 +26,8 @@ theorem co_map_move_l {ω c d X Y R S j G G' i i' k k' f f' : M.Domain}
   exact it_map0_iff_l.symm.trans ((read ρ).symm.trans (h.trans ((read η).trans it_map0_iff_l)))
 
 /-- 对上方模型内部可数的旧行，档案运输保留原模型码、所有入边与原滤子。 -/
-theorem co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l N' G' H' : M.Domain}
-    (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y e)
+theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l N' G' H'}
+    (hw xt yt mx my) (map : Smap_d I ω c d X Y e)
     (wX : M.mem ω X) (lα : M.mem l α)
     (a : It_diagram_d I ω α T N G) (lin : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T)
     (cert : Co_history_eval0_d B α T N G H z κ J)
@@ -126,7 +125,7 @@ set_predicate Co_strength_check0_d / co_strength_check0_m (v:19) in M using K, K
     rd_entry0_sat_l(v[8] ,v[15] ,v[14] ) ∧ rd_entry0_sat_l(v[16] ,v[17] ,v[14] ) ∧
     Co_ns_trace0_d(v[15] ,v[12] ,v[18] )⟫
 
-theorem co_strength_check0_delta_l {n} (v : Fin 19 → Term n) :
+theoremₛ co_strength_check0_delta_l {n} (v : Fin 19 → Term n) :
     (co_strength_check0_m v).IsDelta0 := by
   refine .conj (co_history_eval0_delta_l ..) (.conj (KP.succ0_delta_l ..)
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (co_member0_delta_l ..) ?_))))
@@ -139,7 +138,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 由原加强的实际 HC 证书固定根参数及根模型码，同时把证书搬进新行。 -/
-theorem co_strength_root_fixed_l {ω Ω z p d Y S b W V e : M.Domain}
+theoremₛ co_strength_root_fixed_l {ω Ω z p d Y S b W V e}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (ty : M.TransitiveSet Y) (sy : Smem_d I d Y S)
     (wY : M.mem ω Y) (count : Kh_counted_in_d Y ω p) (c₀Y : M.mem P.c Y)
@@ -178,9 +177,8 @@ theorem co_strength_root_fixed_l {ω Ω z p d Y S b W V e : M.Domain}
 
 /-- 任意两次严格加强之间运输第一份完整有界检查。
     根模型及其参数按原可数传递覆盖固定，运输后的末理想与上方实际理想迹串接。 -/
-theorem co_strength_check_move_l {ω Ω z p q r P₀ : M.Domain}
-    (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q) (R : Co_pmax_condition_d Z ω Ω z r)
+theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
+    (hw empty P) (Q : Co_pmax_condition_d Z ω Ω z q) (R : Co_pmax_condition_d Z ω Ω z r)
     (row : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
     (pq : Co_pmax_lt_d Z P Q) (qr : Co_pmax_lt_d Z Q R) :
     ∃ w : Fin 19 → M.Domain, (∀ i, M.mem (w i) R.D) ∧ Kh_counted_in_d R.D ω p ∧

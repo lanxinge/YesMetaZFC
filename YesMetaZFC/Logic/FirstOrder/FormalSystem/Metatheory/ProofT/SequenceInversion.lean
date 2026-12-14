@@ -38,7 +38,7 @@ noncomputable def proof_sequence_graph_term {bound free : SetContext}
     rows.map fun row => nat_sequence_graph_term row
 
 /-- 规范自然数序列图的定义域等于其外部长度 numeral。 -/
-theorem nat_sequence_graph_domain_eq
+theoremₛ nat_sequence_graph_domain_eq
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {free : SetContext} {Γ : Context signature free}
     (tokens : List Nat) :
@@ -50,8 +50,8 @@ theorem nat_sequence_graph_domain_eq
       (elements := tokens.map fun token => numₘ(token)))
 
 /-- 规范证明行序列图的定义域等于其外部行数 numeral。 -/
-theorem proof_sequence_graph_domain_eq
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+theoremₛ proof_sequence_graph_domain_eq
+    {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
     (rows : List (List Nat)) :
     Γ ⊢ₘ[T]
@@ -61,15 +61,15 @@ theorem proof_sequence_graph_domain_eq
       (Γ := Γ) S
       (elements := rows.map fun row => nat_sequence_graph_term row))
 
-@[simp] theorem nat_sequence_graph_term_nil
-    {bound free : SetContext} :
+@[simp] theoremₛ nat_sequence_graph_term_nil
+    {bound free} :
     nat_sequence_graph_term
         (bound := bound) (free := free) [] = ∅ₘ :=
   rfl
 
-@[simp] theorem nat_sequence_graph_term_cons
-    {bound free : SetContext}
-    (token : Nat) (tokens : List Nat) :
+@[simp] theoremₛ nat_sequence_graph_term_cons
+    {bound free}
+    (token : Nat) (tokens) :
       nat_sequence_graph_term
         (bound := bound) (free := free) (token :: tokens) =
       {⟨numₘ(0), numₘ(token)⟩ₘ}ₘ ∪ₘ
@@ -77,15 +77,15 @@ theorem proof_sequence_graph_domain_eq
           (tokens.map fun item => numₘ(item)) :=
   rfl
 
-@[simp] theorem proof_sequence_graph_term_nil
-    {bound free : SetContext} :
+@[simp] theoremₛ proof_sequence_graph_term_nil
+    {bound free} :
     proof_sequence_graph_term
         (bound := bound) (free := free) [] = ∅ₘ :=
   rfl
 
-@[simp] theorem proof_sequence_graph_term_cons
-    {bound free : SetContext}
-    (row : List Nat) (rows : List (List Nat)) :
+@[simp] theoremₛ proof_sequence_graph_term_cons
+    {bound free}
+    (row : List Nat) (rows) :
       proof_sequence_graph_term
         (bound := bound) (free := free) (row :: rows) =
       {⟨numₘ(0), nat_sequence_graph_term row⟩ₘ}ₘ ∪ₘ

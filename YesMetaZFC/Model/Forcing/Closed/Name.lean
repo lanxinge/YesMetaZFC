@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Closed.Syntax
 import YesMetaZFC.Model.Forcing.Names.SequenceForcing
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Ground.Collapse
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Sequence
 /-! # 固定条件下名称下降链的逐项装配
@@ -29,7 +29,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
+theoremₛ nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
     (hf : Nchain_d I B R z p ω A T f) (ht : Nseq_d M B b f t) (hw : Check_d M b ω w)
     {W Q V F : (E).Domain} (hW : Qval_d M B R z U w W) (hQ : Qval_d M B R z U A Q)
     (hV : Qval_d M B R z U T V) (hF : Qval_d M B R z U t F) : Chain_d J Q V Q W F := by
@@ -72,8 +72,8 @@ theorem nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
 omit hU in
 include O in
 /-- 有限参数反射将实际逐项证书合成为同一条件下的完整下降链力迫。 -/
-theorem nchain_force_l {b p ω A T f t w} (hb : M.mem b B) (hp : Below_d M B R z p b)
-    (hf : Nchain_d I B R z p ω A T f) (ht : Nseq_d M B b f t) (hw : Check_d M b ω w)
+theoremₛ nchain_force_l .. (hb : M.mem b B) (hp : Below_d M B R z p b)
+    (hf ht hw)
     (hA : Name_d M B A) (hT : Name_d M B T) :
     Forces_d M B R z (chain_m (.bound 2) (.bound 1) (.bound 2) (.bound 3) .newest)
       ((((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T).push t) p := by
@@ -126,7 +126,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
+theoremₛ nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     {b p ω A T f t w} (hb : M.mem b B) (hp : Below_d M B R z p b)
     (hf : Nchain_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
       B R z p ω A T f) (ht : Nseq_d M B b f t) (hw : Check_d M b ω w)

@@ -11,7 +11,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem check_omega_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b ω w p}
+theoremₛ check_omega_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b ω w p}
     (hω : M.IsOmega ω) (hb : M.mem b B) (hw : Check_d M b ω w) (hp : Below_d M B R z p b) :
     Forces_d M B R z (Formula.isOmega .newest) (⟨fun _ => w, fun _ => w⟩ : Env M 1) p := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push ω).push w).push p

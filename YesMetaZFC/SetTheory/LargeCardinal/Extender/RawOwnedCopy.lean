@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.BoundedGraph
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.UltraCertificate
 import YesMetaZFC.SetTheory.Collapse.RelationMap
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.RelativeRankSegment
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Step
@@ -20,7 +20,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_pool_d.evaluation_l {ω κ K X R L F J O Z A p T S q C W B R' P G D U Q N g D₀ a₀ f₀ H B' : M.Domain}
+theoremₛ Eb_pool_d.evaluation_l {ω κ K X R L F J O Z A p T S q C W B R' P G D U Q N g D₀ a₀ f₀ H B'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (pool : Eb_pool_d ω κ L X B J K P G D) (hB : M.mem B X) (range : M.IsRangeOf I U F)
@@ -33,7 +33,7 @@ theorem Eb_pool_d.evaluation_l {ω κ K X R L F J O Z A p T S q C W B R' P G D U
       ∀ u v x y, Rd_entry_d u x t → Rd_entry_d v y t → (Rd_entry_d u v Q ↔ M.mem x y) := by
   obtain_dep ⟨v, vf, values, reads, covers⟩ := pool.projection_l hZF source family system limit
     (source.transitive B hB) range relation edges
-  obtain_dep ⟨t, tf, ts⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) vf) bij.1.1
+  obtainₛ t, tf, ts := ⟪g ∘ v⟫ via (fn0_function_l (ZF.modelsKP hZF) vf), bij.1.1
   obtain_dep ⟨_, n, hn, ha, D₁, hd, ff'⟩ := fv.source_l hZF family system limit
   have eq := ff'.domain_eq_l hZF.1 ff
   subst D₁
@@ -82,7 +82,7 @@ set_predicate Eb_const_d / eb_const_m (X B A e x y) in M :=
     eb_pair(u, a, f) ∧ esp_fn(D, B, f) ∧
     eb_const_constant(D, x, f) ∧ esp_entry(u, y, e)⟫
 
-theorem eb_const_delta_l {d} (X B A e x y : Term d) : Formula.IsDelta0 (eb_const_m X B A e x y) :=
+theoremₛ eb_const_delta_l {d} (X B A e x y : Term d) : Formula.IsDelta0 (eb_const_m X B A e x y) :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
     (.conj (fn0_delta_l ..) (.conj (.forallMem _ (rd_entry0_delta_l ..)) (rd_entry0_delta_l ..)))))))
 
@@ -113,7 +113,7 @@ noncomputable def Eb_collapse_d (ω κ L K X B F A Q Y e : M.Domain) : Prop := �
 
 include hZF in
 /-- 同一有界代表池的节点、关系及完整塌缩唯一，反复读取证书不会改变求值图。 -/
-theorem Eb_collapse_d.unique_l {ω κ L K X B F A Q Y e A' Q' Y' e' : M.Domain}
+theoremₛ Eb_collapse_d.unique_l {ω κ L K X B F A Q Y e A' Q' Y' e' : M.Domain}
     (h : Eb_collapse_d ω κ L K X B F A Q Y e)
     (g : Eb_collapse_d ω κ L K X B F A' Q' Y' e') :
     A = A' ∧ Q = Q' ∧ Y = Y' ∧ e = e' := by
@@ -135,7 +135,7 @@ theorem Eb_collapse_d.unique_l {ω κ L K X B F A Q Y e A' Q' Y' e' : M.Domain}
   subst Q'
   exact ⟨rfl, rfl, collapse.unique_l hZF collapse', by balance [collapse.graph_unique_l]⟩
 
-theorem Eb_pool_d.rank_small_l {ω κ K X R L B J P G A V : M.Domain}
+theoremₛ Eb_pool_d.rank_small_l {ω κ K X R L B J P G A V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (pool : Eb_pool_d ω κ L X B J K P G A)
     (hL : M.mem L X) (limit : M.IsLimitOrdinal L) (level : Er_level_d X L V)
     (hκ : M.mem κ V) (hB : M.mem B V) : Sc_small_d X A := by
@@ -164,11 +164,10 @@ theorem Eb_pool_d.rank_small_l {ω κ K X R L B J P G A V : M.Domain}
   exact small.mono_l sub
 
 /-- 源拥有扩展器及支撑秩段枚举时，低秩传递集合的超幂像仍属于该源。 -/
-theorem it_ultra_owned_image_l {ω κ K L X R F c d j N S V B B' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (power : Sc_power_d X) (family : Em_source_d ω κ L X F)
+theoremₛ it_ultra_owned_image_l {ω κ K L X R F c d j N S V B B'}
+    (source) (power : Sc_power_d X) (family : Em_source_d ω κ L X F)
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
-    (hL : M.mem L X) (hF : M.mem F X) (hl : M.IsLimitOrdinal L) (level : Er_level_d X L V)
-    (hκ : M.mem κ V) (hB : M.mem B V) (transitive : M.TransitiveSet B) (hBB : Rd_entry_d B B' j) :
+    (hL) (hF : M.mem F X) (hl : M.IsLimitOrdinal L) (level hκ hB) (transitive : M.TransitiveSet B) (hBB : Rd_entry_d B B' j) :
     M.mem B' X ∧ ∃ A Q e, Eb_collapse_d ω κ L K X B F A Q B' e := by
   have hN := ultra.transitive_l hZF hn.1
   obtain_dep ⟨X₀, R₀, N₀, S₀, J, O, Z, A, p, T, U, q, b, C, W, i, e,
@@ -214,9 +213,8 @@ theorem it_ultra_owned_image_l {ω κ K L X R F c d j N S V B B' : M.Domain}
     qs, map, member⟩
 
 /-- 同一有界塌缩既恢复容器的像，也逐点恢复容器中每个集合的常值像。 -/
-theorem Eb_collapse_d.image_l {ω κ K L X R F c d j N S B A Q Y e : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
+theoremₛ Eb_collapse_d.image_l {ω κ K L X R F c d j N S B A Q Y e}
+    (source family hm hn ultra)
     (hB : M.mem B X) (trans : M.TransitiveSet B) (collapse : Eb_collapse_d ω κ L K X B F A Q Y e) :
     Rd_entry_d B Y j ∧ ∀ x y, M.mem x B → (Eb_const_d X B A e x y ↔ Rd_entry_d x y j) := by
   have hN := ultra.transitive_l hZF hn.1
@@ -296,7 +294,7 @@ set_predicate Eb_pool_native_d / eb_pool_m (ω κ L X B J K P G A) in M using hK
 
 end
 
-theorem eb_pool_delta_l {d} (ω κ L X B J K P G A : Term d) : (eb_pool_m ω κ L X B J K P G A).IsDelta0 := by
+theoremₛ eb_pool_delta_l {d} (ω κ L X B J K P G A : Term d) : (eb_pool_m ω κ L X B J K P G A).IsDelta0 := by
   unfold eb_pool_m
   repeat first
     | exact FilterZF.source_delta_l .. | exact eb_node_delta_l .. | exact eb_space_delta_l ..
@@ -305,7 +303,7 @@ theorem eb_pool_delta_l {d} (ω κ L X B J K P G A : Term d) : (eb_pool_m ω κ 
     | apply Formula.IsDelta0.existsMem | apply Formula.IsDelta0.iff
     | apply Formula.IsDelta0.imp
 
-theorem eb_pool_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X B J K P G A : Term d) :
+theoremₛ eb_pool_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω κ L X B J K P G A) :
     Formula.satisfies ρ (eb_pool_m ω κ L X B J K P G A) ↔
       Eb_pool_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (B.eval ρ) (J.eval ρ) (K.eval ρ) (P.eval ρ) (G.eval ρ) (A.eval ρ) := by
   simp (disch := first | assumption | exact hKP.1) only [eb_pool_read_l, Eb_pool_native_d]
@@ -326,10 +324,10 @@ theorem eb_pool_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X B J K P 
 set_predicate Ep_indices_bounds_d / ep_indices0_m (ω L H J) in M satisfies ep_indices0_read_l :=
   ⟪J ⊆ H ∧ (∀ a ∈ H, a ∈ J ↔ ei_sat_l(ω, L, a))⟫
 
-theorem ep_indices0_delta_l {d} (ω L H J : Term d) : (ep_indices0_m ω L H J).IsDelta0 :=
+theoremₛ ep_indices0_delta_l {d} (ω L H J : Term d) : (ep_indices0_m ω L H J).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (ei_delta_l ..)))
 
-theorem ep_indices0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω L H J : Term d)
+theoremₛ ep_indices0_sat_l (hKP) .. (ρ ω L H J)
     (seq : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (L.eval ρ) (H.eval ρ)) :
     Formula.satisfies ρ (ep_indices0_m ω L H J) ↔ ∀ a, M.mem a (J.eval ρ) ↔ Ei_d (ω.eval ρ) (L.eval ρ) a := by
   have mem a (h : Ei_d (ω.eval ρ) (L.eval ρ) a) : M.mem a (H.eval ρ) := by
@@ -355,7 +353,7 @@ set_predicate Eb_collapse_fields_d / eb_collapse_m (ω κ L K X B F A Q Y e H) i
 
 end
 
-theorem eb_collapse_delta_l {d} (ω κ L K X B F A Q Y e H : Term d) :
+theoremₛ eb_collapse_delta_l {d} (ω κ L K X B F A Q Y e H : Term d) :
     (eb_collapse_m ω κ L K X B F A Q Y e H).IsDelta0 := by
   unfold eb_collapse_m
   repeat first
@@ -366,8 +364,7 @@ theorem eb_collapse_delta_l {d} (ω κ L K X B F A Q Y e H : Term d) :
     | apply Formula.IsDelta0.existsMem | apply Formula.IsDelta0.iff
     | apply Formula.IsDelta0.imp
 
-theorem eb_collapse_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L K X B F A Q Y e H : Term d)
-    (seq : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (L.eval ρ) (H.eval ρ)) :
+theoremₛ eb_collapse_sat_l (hKP) .. (ρ ω κ L K X B F A Q Y e H seq) :
     Formula.satisfies ρ (eb_collapse_m ω κ L K X B F A Q Y e H) ↔
       Eb_collapse_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (K.eval ρ) (X.eval ρ) (B.eval ρ) (F.eval ρ)
         (A.eval ρ) (Q.eval ρ) (Y.eval ρ) (e.eval ρ) := by
@@ -409,7 +406,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem Eb_pool_d.rank_l {ω κ K X α V L B J P G A : M.Domain}
+theoremₛ Eb_pool_d.rank_l {ω κ K X α V L B J P G A}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hV : M.mem V X) (rank : Vr_d X α V)
     (hα : M.IsLimitOrdinal α) (hw : M.mem ω V) (hK : M.mem K V) (hL : M.mem L V) (hB : M.mem B V)
     (indices : ∀ a, M.mem a J ↔ Ei_d ω L a) (pool : Eb_pool_d ω κ L X B J K P G A) :
@@ -433,9 +430,8 @@ theorem Eb_pool_d.rank_l {ω κ K X α V L B J P G A : M.Domain}
       fun ⟨hf, bound⟩ => (pool.graphs f).mpr ⟨hX V hV f hf, bound⟩⟩, pool.nodes⟩
 
 /-- 截断保留全部原节点、原关系、同一个传递像及原求值图。 -/
-theorem Eb_collapse_d.rank_l {ω κ K X α V R L B A Q Y e F W : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R) (hX : M.TransitiveSet X) (hV : M.mem V X)
-    (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hL : M.mem L V) (hF : M.mem F V)
+theoremₛ Eb_collapse_d.rank_l {ω κ K X α V R L B A Q Y e F W}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R) (hX hV rank hα hL) (hF : M.mem F V)
     (limit : M.IsLimitOrdinal L) (level : Er_level_d V L W) (hκ : M.mem κ W) (hB : M.mem B W)
     (collapse : Eb_collapse_d ω κ L K X B F A Q Y e) :
     M.mem Y V ∧ Eb_collapse_d ω κ L K V B F A Q Y e := by
@@ -462,9 +458,8 @@ theorem Eb_collapse_d.rank_l {ω κ K X α V R L B A Q Y e F W : M.Domain}
 
 omit hZF in
 /-- 原坐标界属于截断时，大源没有额外的有界代表或有限幂子集。 -/
-theorem Eb_pool_d.of_rank_l {ω κ K X α V L B J P G A : M.Domain}
-    (hX : M.TransitiveSet X) (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α)
-    (hK : M.mem K V) (hB : M.mem B V) (pool : Eb_pool_d ω κ L V B J K P G A) :
+theoremₛ Eb_pool_d.of_rank_l {ω κ K X α V L B J P G A}
+    (hX hV rank hα hK hB) (pool : Eb_pool_d ω κ L V B J K P G A) :
     Eb_pool_d ω κ L X B J K P G A := by
   have inside := hX V hV
   refine_pack ⟨inside J pool.indices, inside P pool.powers, inside G pool.functions, inside A pool.carrier,
@@ -476,9 +471,8 @@ theorem Eb_pool_d.of_rank_l {ω κ K X α V L B J P G A : M.Domain}
 
 omit hZF in
 /-- 同一个有界呈示及塌缩在大源中保持；无需再次构造商或选择新的求值图。 -/
-theorem Eb_collapse_d.of_rank_l {ω κ K X α V L B A Q Y e F : M.Domain}
-    (hX : M.TransitiveSet X) (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α)
-    (hK : M.mem K V) (hB : M.mem B V) (collapse : Eb_collapse_d ω κ L K V B F A Q Y e) :
+theoremₛ Eb_collapse_d.of_rank_l {ω κ K X α V L B A Q Y e F}
+    (hX hV rank hα hK hB) (collapse : Eb_collapse_d ω κ L K V B F A Q Y e) :
     Eb_collapse_d ω κ L K X B F A Q Y e := by
   obtain_dep ⟨J, P, G, U, R, pool, indices, hU, hR, hQ, he, rest⟩ := collapse
   exact_pack ⟨J, P, G, U, R, by balance [pool.of_rank_l] , indices,
@@ -498,7 +492,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原源内部的池、关系、坍塌图随所属图共同搬运，不更换坍塌或其定义域。 -/
-theorem Eb_collapse_d.owner_image_l {Ω c N T c' N' T' σ : M.Domain}
+theoremₛ Eb_collapse_d.owner_image_l {Ω c N T c' N' T' σ}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
     (map : Smap_d I Ω c c' N N' σ)
     (hN : (smdl_structure_l I (R := T) mx.2.1).Models KP)
@@ -583,7 +577,7 @@ theorem Eb_collapse_d.owner_image_l {Ω c N T c' N' T' σ : M.Domain}
     exact (sr u₀ x₀).trans ((entry u₀ x₀ u₁ x₁ huu hxx).trans (sr' u₁ x₁).symm)
 
 /-- 工作侧的真实隶属表示将同一个原生池与坍塌读回；有限支撑范围由完整源提供。 -/
-theorem Eb_collapse_d.read_mem_l {ω μ K₀ c N T z : M.Domain}
+theoremₛ Eb_collapse_d.read_mem_l {ω μ K₀ c N T z}
     (work : Ep_source_d I ω μ K₀ N T) (model : Smem_d I c N T)
     (hN : (smdl_structure_l I (R := T) model.1.2.1).Models KP)
     (w κ ℓ K X B F A Q Y e H : (smdl_structure_l I (R := T) model.1.2.1).Domain)
@@ -612,15 +606,15 @@ theorem Eb_collapse_d.read_mem_l {ω μ K₀ c N T z : M.Domain}
   exact hw ▸ result
 
 /-- 原生小秩源中的同一池读回完整工作源，有限列空间由已有源唯一确定。 -/
-theorem Eb_collapse_d.read_rank_l {ω K₀ c N T z : M.Domain}
-    (model : Smem_d I c N T) (hN : (smdl_structure_l I (R := T) model.1.2.1).Models KP)
+theoremₛ Eb_collapse_d.read_rank_l {ω K₀ c N T z}
+    (model hN)
     (w κ ℓ K X B F A Q Y e H δ : (smdl_structure_l I (R := T) model.1.2.1).Domain)
-    (work : Ep_source_d I ω κ.val K₀ N T) (numbers : Rr_layer_d I ω N T w.val z)
+    (work : Ep_source_d I ω κ.val K₀ N T) (numbers)
     (finite : Fseq_space_d (kp_pair_l hN) w κ K) (support : Fseq_space_d (kp_pair_l hN) w ℓ H)
     (rank : V_d (kp_pair_l hN) δ X) (height : (smdl_structure_l I (R := T) model.1.2.1).IsLimitOrdinal δ)
     (hK : (smdl_structure_l I (R := T) model.1.2.1).mem K X)
     (hB : (smdl_structure_l I (R := T) model.1.2.1).mem B X)
-    (owned : Eb_collapse_d w κ ℓ K X B F A Q Y e) :
+    (owned) :
     Eb_collapse_d ω κ.val ℓ.val K₀ N B.val F.val A.val Q.val Y.val e.val := by
   have read := owned.read_mem_l hZF work model hN w κ ℓ K X B F A Q Y e H numbers support
   have relative := (rr_rank_mem_l I (ZF.modelsKP hZF) model work.transitive δ.property X.property).mp

@@ -51,7 +51,7 @@ noncomputable def Cl_condition_successor_d {W : Structure.{v}} (kP : W.Models KP
             u' 3 = U ∧ It_map_d (v' 6) k (v 0) j
 
 /-- 直接从实际前段读取末行表，选种子并构造同一条件中的首个或任意后继值。 -/
-theorem Co_pmax_condition_d.tape_successor_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ Co_pmax_condition_d.tape_successor_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
     {ω₀ z₀ E S G k r s : W[P.src,P.R].Domain}
     {v : Fin 7 → W[P.src,P.R].Domain} {u : Fin 4 → W[P.src,P.R].Domain} {w : Fin 6 → W[P.src,P.R].Domain}
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)

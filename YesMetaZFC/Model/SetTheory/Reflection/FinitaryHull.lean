@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem rt_fc_hull_l {N : M.Domain} (tr : M.TransitiveSet N)
+theoremₛ rt_fc_hull_l {N} (tr : M.TransitiveSet N)
     (nn : Nonempty {x // M.mem x N}) (ZN : (rt_model_l N nn).Models ZF)
     (w X T D F A : (rt_model_l N nn).Domain) (hw : M.IsOmega w.val)
     (fn : (rt_model_l N nn).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZN)) F D X)
@@ -36,17 +36,10 @@ theorem rt_fc_hull_l {N : M.Domain} (tr : M.TransitiveSet N)
       ht,pair,(rt_entry_l tr nn Z.1 p x F).mp hx⟩
   refine ⟨Y,hull,?_⟩
   intro L sub closed
-  let ρ : Env M 2 := ⟨Fin.cases L (fun _ => Q.val),fun _ => L⟩
-  let φ : UnarySchema 2 := {code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
-    (Formula.subset .newest (.bound 2)))}
-  have sat n : φ.denote ρ n ↔ ∀ B, Rd_entry_d n B Q.val → M.MemberSubset B L := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      rd_entry0_sat_l Z.1,Formula.satisfies_subset_iff]
-    rfl
   have bound : ∀ n, M.mem n w.val → ∀ B, Rd_entry_d n B Q.val → M.MemberSubset B L := by
     apply hw.induction (fun n => ∀ B, Rd_entry_d n B Q.val → M.MemberSubset B L)
-    · obtain_dep ⟨S,hs⟩ := ZF.separation_exists_d Z φ ρ w.val
-      exact ⟨S,fun n => (hs n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ S, hs := ⟪n ∈ w.val | ∀ B, rd_entry0_sat_l(n, B, ⌜Q.val⌝ₛ) → B ⊆ L⟫
+      exact ⟨S,hs⟩
     · intro o ho B hB
       have mem := rd_entry_transitive_l tr Q.property hB
       let o' : U.Domain := ⟨o,mem.1⟩

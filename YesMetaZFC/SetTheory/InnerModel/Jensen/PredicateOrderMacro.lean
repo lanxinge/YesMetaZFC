@@ -28,7 +28,7 @@ variable (k : M.Models KP) in
 private set_predicate Ra_order_induct_d / ra_order_induct_m (A b) in M using k, k.1 :=
   ⟪KP.ord0_sat_l(b) → ∀ C, ja_value_sat_l(A, b, C) → ra_order_rep_sat_l(A, C)⟫
 
-private theorem ra_order_next_l (K : M.Models KPi) {A C b U R : M.Domain}
+private theoremₛ ra_order_next_l (K : M.Models KPi) {A C b U R}
     (c : Ra_closed_d A C) (ob : M.IsOrdinal b) (h : Ra_order_value_d A b U R) (hU : M.mem U C) :
     ∃ d V S, M.IsOrdinal d ∧ M.mem b d ∧ Ra_order_value_d A d V S ∧ M.mem V C ∧ Ra_micro_d A U V := by
   let k := (KPi.models_iff_l.mp K).1
@@ -38,41 +38,32 @@ private theorem ra_order_next_l (K : M.Models KPi) {A C b U R : M.Domain}
   have step := (ra_order_step_correct_l k p.2.1 (ra_order_successor_l K ob hs h hV)).1
   exact ⟨d, V, S, od, hs.predecessor_mem, hV, ra_micro_closed_l k c hU p.1 step, step⟩
 
-private theorem ra_order_cut_l (Z : M.Models ZF) {A C : M.Domain}
-    (c : Ra_closed_d A C) (tc : M.TransitiveSet C)
+private theoremₛ ra_order_cut_l (Z : M.Models ZF) ..
+    (c) (tc : M.TransitiveSet C)
     (cover : ∀ x, M.mem x C → Ra_order_access_d A C x) : Ra_order_rep_d A C := by
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
-  let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let ψ : UnarySchema 1 := { code := closedₛ ra_order_rep_m (.bound 1) .newest }
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z ψ ρ C
-  have ψsat U : ψ.denote ρ U ↔ Ra_order_rep_d A U := by
-    simp only [schema_eval, ψ, ra_order_rep_sat_l k]
-    rfl
+  obtainₛ D, hd := ⟪U ∈ C | Ra_order_rep_d(A, U)⟫
   have hD U : M.mem U D ↔ M.mem U C ∧ Ra_order_rep_d A U :=
-    (hd U).trans (and_congr_right fun _ => ψsat U)
-  let φ : BinarySchema 1 := { code := closedₛ ra_order_index_m (.bound 2) (.bound 1) .newest }
-  have sat U b : φ.denote ρ U b ↔ M.IsOrdinal b ∧ ∃ R, Ra_order_value_d A b U R := by
-    simp only [schema_eval, φ, ra_order_index_sat_l k]
-    rfl
-  have unique U b d (hb : φ.denote ρ U b) (hd : φ.denote ρ U d) : b = d := by
-    obtain_dep ⟨ob, R, h⟩ := (sat U b).mp hb
-    obtain_dep ⟨od, S, g⟩ := (sat U d).mp hd
+    hd U
+  obtainₛ L, hl := ⟪U ∈ D ↦ b | Ord(b) ∧ ∃ R, Ra_order_value_d(A, b, U, R)⟫
+  case total => exact fun U h => by obtain_dep ⟨b, R, ob, hr⟩ := ((hD U).mp h).2; exact ⟨b, ⟨ob, R, hr⟩⟩
+  case unique =>
+    intro U _ b d hb hd
+    obtain_dep ⟨ob, R, h⟩ := hb
+    obtain_dep ⟨od, S, g⟩ := hd
     rcases KP.ordinal_trichotomy_l k ob od with e | hbd | hdb
     · exact e
     · exact (KP.mem_irrefl_d k U (ra_order_mem_l K od hbd h g)).elim
     · exact (KP.mem_irrefl_d k U (ra_order_mem_l K ob hdb g h)).elim
-  obtain_dep ⟨L, hl⟩ := ZF.exists_functionalImageOn Z φ ρ D
-    (fun U h => by obtain_dep ⟨b, R, ob, hr⟩ := ((hD U).mp h).2; exact ⟨b, (sat U b).mpr ⟨ob, R, hr⟩⟩)
-    (fun U _ b d => unique U b d)
   have ix b : M.mem b L ↔ M.IsOrdinal b ∧ ∃ U R, M.mem U C ∧ Ra_order_value_d A b U R := by
     rw [hl b]
     constructor
     · rintro ⟨U, hU, hb⟩
-      obtain_dep ⟨ob, R, h⟩ := (sat U b).mp hb
+      obtain_dep ⟨ob, R, h⟩ := hb
       exact ⟨ob, U, R, ((hD U).mp hU).1, h⟩
     · rintro ⟨ob, U, R, hU, h⟩
-      exact ⟨U, (hD U).mpr ⟨hU, b, R, ob, h⟩, (sat U b).mpr ⟨ob, R, h⟩⟩
+      exact ⟨U, (hD U).mpr ⟨hU, b, R, ob, h⟩, ⟨ob, R, h⟩⟩
   have tL : M.TransitiveSet L := by
     intro b hb a hab
     obtain_dep ⟨ob, V, S, hV, hv⟩ := (ix b).mp hb
@@ -102,21 +93,14 @@ private theorem ra_order_cut_l (Z : M.Models ZF) {A C : M.Domain}
       exact ne ⟨b, (ix b).mpr ⟨ob, U, R, hU, h⟩⟩
   exact ⟨L, T, oL, e.symm ▸ hW⟩
 
-private theorem ra_order_macro_step_l (Z : M.Models ZF) {A U C : M.Domain}
+private theoremₛ ra_order_macro_step_l (Z) {A U C : M.Domain}
     (seed : Ra_order_rep_d A U) (h : Ja_step_d A U C) : Ra_order_rep_d A C := by
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
   obtain_dep ⟨b, R, ob, hU⟩ := seed
   obtain_dep ⟨c, _, hUC⟩ := ja_step_spec_l K h
   have tc := ja_step_trans_l K (ra_order_coherence_l K ob hU).1 h
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => A), fun _ => A⟩
-  let φ : UnarySchema 2 := { code := closedₛ ra_order_access_m (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ ρ C
-  have sat x : φ.denote ρ x ↔ Ra_order_access_d A C x := by
-    simp only [schema_eval, φ, ra_order_access_sat_l k]
-    rfl
-  have dm x : M.mem x D ↔ M.mem x C ∧ Ra_order_access_d A C x :=
-    (hd x).trans (and_congr_right fun _ => sat x)
+  obtainₛ D, dm := ⟪x ∈ C | Ra_order_access_d(A, C, x)⟫
   have stages (L : List M.Domain) (hL : ∀ x ∈ L, Ra_order_access_d A C x) :
       ∃ d V S, M.IsOrdinal d ∧ Ra_order_value_d A d V S ∧ M.mem V C ∧ ∀ x ∈ L, M.mem x V := by
     induction L with
@@ -169,7 +153,7 @@ private theorem ra_order_macro_step_l (Z : M.Models ZF) {A U C : M.Domain}
     ((dm x).mp ((ra_closure_spec_l K close).2.2 D dc subD x hx)).2
 
 /-- 任意相对 Jensen 宏层恰是同一规范有序微层级的一层。 -/
-theorem ja_order_rep_l (Z : M.Models ZF) {A a C : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ ja_order_rep_l (Z) {A a C} (oa : M.IsOrdinal a)
     (h : Ja_value_d A a C) : Ra_order_rep_d A C := by
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
@@ -196,7 +180,7 @@ theorem ja_order_rep_l (Z : M.Models ZF) {A a C : M.Domain} (oa : M.IsOrdinal a)
     exact ⟨d, U, ja_value_mem_l K hc hU hV, T, od, h, hxU⟩
 
 /-- 每个层内元素都已出现在属于原层的有序微层中。 -/
-theorem ja_order_cover_l (Z : M.Models ZF) {A a C x : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ ja_order_cover_l (Z) {A a C x} (oa)
     (hC : Ja_value_d A a C) (hx : M.mem x C) : Ra_order_access_d A C x := by
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
@@ -214,8 +198,8 @@ theorem ja_order_cover_l (Z : M.Models ZF) {A a C x : M.Domain} (oa : M.IsOrdina
   exact ⟨d, U, ra_order_mem_l K ob db hu h, S, ob.mem db, hu, xu⟩
 
 /-- 属于原层的微层及其良序是原层规范良序的初段。 -/
-theorem ra_order_inside_l (K : M.Models KPi) {A a b U S C R : M.Domain}
-    (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (hu : Ra_order_value_d A a U S)
+theoremₛ ra_order_inside_l (K) {A a b U S C R}
+    (oa ob) (hu : Ra_order_value_d A a U S)
     (hc : Ra_order_value_d A b C R) (uC : M.mem U C) : Rw_end_d U S C R := by
   let k := (KPi.models_iff_l.mp K).1
   rcases KP.ordinal_trichotomy_l k oa ob with e | lt | lt

@@ -134,7 +134,7 @@ noncomputable def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (te
 end Term
 mutual
   /-- 项 checker 成功时生成对应的归纳类型证据。 -/
-  theorem Term.inferSortWith_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+  theoremₛ Term.inferSortWith_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
       {context : Context σ} {term : Term σ} {sort : SimpleType σ.BaseSort} (hCheck : term.inferSortWith context = some sort) :
       TermWellSorted context term sort := by
     cases term with
@@ -192,7 +192,7 @@ mutual
               exact .lam (Term.inferSortWith_sound hBody)
             · simp [Term.inferSortWith, hBody, hCodomain] at hCheck
   /-- 参数列表 checker 成功时生成逐项类型证据。 -/
-  theorem Term.inferSortListWith_sound {σ : Signature.{u, v, w}}
+  theoremₛ Term.inferSortListWith_sound {σ : Signature.{u, v, w}}
       [DecidableEq σ.BaseSort] {context : Context σ} {terms : List (Term σ)}
       {sorts : List (SimpleType σ.BaseSort)} (hCheck : Term.inferSortListWith context terms = some sorts) :
       ArgsWellSorted context terms sorts := by
@@ -230,7 +230,7 @@ noncomputable def checkWith {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
 noncomputable def check {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] (formula : Formula σ) : Bool :=
   formula.checkWith []
 /-- 公式 checker 的正确性。 -/
-theorem checkWith_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+theoremₛ checkWith_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     {context : Context σ} {formula : Formula σ} (hCheck : formula.checkWith context = true) :
     FormulaWellFormed context formula := by
   induction formula generalizing context with
@@ -342,7 +342,7 @@ noncomputable def Admissible {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort
     lookup substitution sort id = some replacement →
       replacement.inferSort? = some sort
 /-- substitution checker 成功时，每个可查得 replacement 都具有 key 声明的类型。 -/
-theorem check_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
+theoremₛ check_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
     ∀ {substitution : TermSubstitution σ},
       check substitution = true → Admissible substitution
   | [], _hCheck => by

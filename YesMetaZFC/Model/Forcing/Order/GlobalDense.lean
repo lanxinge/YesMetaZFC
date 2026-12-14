@@ -15,23 +15,18 @@ private set_predicate Gd_refine_d / gd_refine_m (B R z p D q) in M :=
     (¬ (∃ r ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(r,z) ∧ rd_entry0_sat_l(r,q,R) ∧ rd_entry0_sat_l(r,p,R)) ∨
       (rd_entry0_sat_l(q,p,R) ∧ q ∈ D))⟫
 
-theorem dense_globalize_kp_l (kp : M.Models KP) {B R z p D : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ dense_globalize_kp_l (kp : M.Models KP) {B R z p D} (O : Cond_order_d M B R z)
     (hp : M.mem p B) (dense : Dense_d M B R z (fun q => M.mem q D) p) :
     ∃ E, Dense_set_d M B R z E ∧ ∀ q, M.mem q E ↔ M.mem q B ∧ q ≠ z ∧
       (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
-  let ρ : Env M 5 := ⟨fun i => [B,R,z,p,D].get i,fun _ => B⟩
-  let φ : Delta0UnarySchema 5 := {
-    code := closedₛ gd_refine_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := deltaₛ .conj (.neg (.atom _ _ _)) (.disj (.neg (.existsMem _ (.conj (.neg (.atom _ _ _))
-      (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) (.conj (rd_entry0_delta_l ..) (.mem _ _))) }
-  have sat q : φ.toUnarySchema.denote ρ q ↔ q ≠ z ∧ (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
+  obtainₛ E, sep := ⟪q ∈ B | q ≠ z ∧
+    (¬ (∃ r ∈ B, r ≠ z ∧ rd_entry0_sat_l(r, q, R) ∧ rd_entry0_sat_l(r, p, R)) ∨
+      rd_entry0_sat_l(q, p, R) ∧ q ∈ D)⟫ via₀ kp
+  have members q : M.mem q E ↔ M.mem q B ∧ q ≠ z ∧
+      (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
     have same : (∃ r, M.mem r B ∧ r ≠ z ∧ Entry_d M r q R ∧ Entry_d M r p R) ↔ Cmp_d M B R z q p :=
-      ⟨fun ⟨r,hr,nz,rq,rp⟩ => ⟨r,⟨hr,nz,rq⟩,rp⟩,fun ⟨r,rq,rp⟩ => ⟨r,rq.1,rq.2.1,rq.2.2,rp⟩⟩
-    have read : φ.toUnarySchema.denote ρ q ↔ Gd_refine_d B R z p D q :=
-      readₛ gd_refine_sat_l kp.1 (ρ.push q) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    exact read.trans (and_congr Iff.rfl (or_congr (not_congr same) Iff.rfl))
-  obtain ⟨E,sep⟩ := KP.separation_exists_d kp φ ρ B
-  have members q := (sep q).trans (and_congr_right fun _ => sat q)
+      ⟨fun ⟨r,hr,nz,rq,rp⟩ => ⟨r,⟨hr,nz,rq⟩,rp⟩, fun ⟨r,rq,rp⟩ => ⟨r,rq.1,rq.2.1,rq.2.2,rp⟩⟩
+    exact (sep q).trans (and_congr_right fun _ => and_congr Iff.rfl (or_congr (not_congr same) Iff.rfl))
   refine ⟨E,⟨fun q hq => ⟨((members q).mp hq).1,((members q).mp hq).2.1⟩,?_⟩,members⟩
   intro q hq nz
   rcases Classical.em (Cmp_d M B R z q p) with ⟨r,rq,rp⟩ | no
@@ -42,16 +37,15 @@ theorem dense_globalize_kp_l (kp : M.Models KP) {B R z p D : M.Domain} (O : Cond
 
 include hZF
 
-theorem dense_globalize_l {B R z p D : M.Domain} (O : Cond_order_d M B R z)
-    (hp : M.mem p B) (dense : Dense_d M B R z (fun q => M.mem q D) p) :
+theoremₛ dense_globalize_l .. (O hp dense) :
     ∃ E, Dense_set_d M B R z E ∧ ∀ q, M.mem q E ↔ M.mem q B ∧ q ≠ z ∧
       (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
   balance [dense_globalize_kp_l, ZF.modelsKP]
 
 /-- 命中局部稠密集时同时留在指定泛型条件以下；不要求稠密集向下闭合。 -/
-theorem Generic_d.meets_below_l {B R z p D : M.Domain} {G : M.Domain → Prop}
-    (O : Cond_order_d M B R z) (generic : Generic_d M B R z G) (hp : G p)
-    (dense : Dense_d M B R z (fun q => M.mem q D) p) :
+theoremₛ Generic_d.meets_below_l .. {G}
+    (O) (generic : Generic_d M B R z G) (hp : G p)
+    (dense) :
     ∃ q, G q ∧ M.mem q D ∧ Entry_d M q p R := by
   obtain_dep ⟨E,global,read⟩ := dense_globalize_l hZF O (generic.proper p hp).1 dense
   obtain_dep ⟨q,hq,qE⟩ := generic.meets p hp E
@@ -62,8 +56,8 @@ theorem Generic_d.meets_below_l {B R z p D : M.Domain} {G : M.Domain → Prop}
   · exact ⟨q,hq,hit.2,hit.1⟩
 
 /-- 地条件属于原泛型，当且仅当它与原泛型的每个条件相容。 -/
-theorem Generic_d.mem_iff_compatible_l {B R z p : M.Domain} {G : M.Domain → Prop}
-    (O : Cond_order_d M B R z) (generic : Generic_d M B R z G) (hp : M.mem p B) :
+theoremₛ Generic_d.mem_iff_compatible_l {B R z p} {G}
+    (O generic) (hp : M.mem p B) :
     G p ↔ ∀ q, G q → Cmp_d M B R z q p := by
   constructor
   · intro gp q gq

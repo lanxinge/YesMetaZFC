@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 迫后任意参数的二元公式都可统一化，定义域按保留的共尾度有界。 -/
-theorem co_large_uniform_valid_l {n} (φ : BinarySchema n) : Co_large_formula_d.{u} (co_large_uniform_m φ) := by
+theoremₛ co_large_uniform_valid_l {n} (φ : BinarySchema n) : Co_large_formula_d.{u} (co_large_uniform_m φ) := by
   intro F CF ω σ θ H hw wθ lim cf _ layer nH ρ small
   let Z := ZFC.models_zf_l CF
   let I := kp_pair_l (ZF.modelsKP Z)
@@ -34,10 +34,10 @@ theorem co_large_uniform_valid_l {n} (φ : BinarySchema n) : Co_large_formula_d.
     (un φ ⟨fun i => η.bound i.castSucc,η.free⟩)
 
 /-- 每个正则遗传截面在自身的全部序数上满足原语言统一化模式。 -/
-theorem co_ordinal_uniform_h_l (CM : M.Models ZFC) {ω χ H c S : M.Domain}
+theoremₛ co_ordinal_uniform_h_l (CM : M.Models ZFC) {ω χ H c S}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) χ)
     (wχ : M.mem ω χ) (hered : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) χ H)
-    (src : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) c H S) {n} (φ : BinarySchema n) :
+    (src : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) c H S) {n} (φ) :
     (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (R := S) src.1.2.1).SatisfiesSentence
       (co_ordinal_uniform_s φ) := by
   let Z := ZFC.models_zf_l CM
@@ -70,8 +70,8 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 把同一临界长度的全模式沿原大壳回嵌和实际准备滤子求值。 -/
-theorem co_large_uniform_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
-    (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
+theoremₛ co_large_uniform_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
+    (hw) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
     (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ) (layer : H_d I θ H)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H j)
     {Q R z b κ : (smdl_structure_l I (R := T) src.1.2.1).Domain}

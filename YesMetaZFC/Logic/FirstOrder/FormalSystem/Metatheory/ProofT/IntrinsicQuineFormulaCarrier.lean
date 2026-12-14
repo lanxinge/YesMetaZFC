@@ -21,7 +21,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private theorem ifc_formal_to_carrier
+private theoremₛ ifc_formal_to_carrier
     {free : SetContext} {Γ : Context signature free}
     {φ : SetOpenFormula free}
     (hφ : Γ ⊢ₘ[formal_language_encoding_theory] φ) :
@@ -29,8 +29,8 @@ private theorem ifc_formal_to_carrier
   FirstOrder.Derives.theory_weaken
     formal_language_encoding_theory_subset_intrinsic_syntax_carrier_theory hφ
 
-private theorem ifc_omega_mem
-    {free : SetContext} {Γ : Context signature free}
+private theoremₛ ifc_omega_mem
+    {free} {Γ}
     (number : Nat) :
     Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
       (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ :=
@@ -38,7 +38,7 @@ private theorem ifc_omega_mem
     (finite_numeral_mem_formal_language_encoding_theory
       (Γ := Γ) number)
 
-private theorem ifc_nonlogical_symbol_mem_of_omega
+private theoremₛ ifc_nonlogical_symbol_mem_of_omega
     (code : SetOpenTerm [])
     (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       code ∈ₘ ωₘ) :
@@ -52,7 +52,7 @@ private theorem ifc_nonlogical_symbol_mem_of_omega
       (by simpa using! related_symbol_definition_axiom_derives)
   balance [FirstOrder.Derives.iff_elim_right, membership_right_iff_of_equality, ifc_formal_to_carrier]
 
-private theorem ifc_related_formula_of_condition
+private theoremₛ ifc_related_formula_of_condition
     (symbols depth code : SetOpenTerm [])
     (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       depth ∈ₘ ωₘ)
@@ -74,7 +74,7 @@ private theorem ifc_related_formula_of_condition
         (Γ := ([] : Context signature [])) symbols depth code))
   balance [FirstOrder.Derives.conj_intro]
 
-private theorem ifc_related_formula_predicate_condition_intro
+private theoremₛ ifc_related_formula_predicate_condition_intro
     (symbols depth code arity symbol arguments : SetOpenTerm [])
     (hArity : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       arity ∈ₘ ωₘ)
@@ -104,7 +104,7 @@ private theorem ifc_related_formula_predicate_condition_intro
       (FirstOrder.Derives.conj_intro hArity hKey)
       (FirstOrder.Derives.conj_intro hArguments hCode)
 
-private theorem ifc_related_formula_universal_condition_intro
+private theoremₛ ifc_related_formula_universal_condition_intro
     (symbols depth code body : SetOpenTerm [])
     (hBody : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(symbols, Sₘ(depth), body))
@@ -123,7 +123,7 @@ private theorem ifc_related_formula_universal_condition_intro
   simpa only [subst_free, hNode, List.map] using
     FirstOrder.Derives.conj_intro hBody hCode
 
-private theorem ifc_structural_node_code_mem
+private theoremₛ ifc_structural_node_code_mem
     (tag : StructuralCodeTag) (fields : List (SetOpenTerm []))
     (hFields : ∀ field ∈ fields,
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -132,26 +132,25 @@ private theorem ifc_structural_node_code_mem
       structural_node_code_term tag fields ∈ₘ ωₘ := by
   balance [ifc_formal_to_carrier, structural_node_code_mem_formal_language_encoding_theory]
 
-private theorem ifc_quote_term_code_mem
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
+private theoremₛ ifc_quote_term_code_mem
+    {σ} [QuotationNumbering σ]
+    {bound free} {sort}
     (term : Term σ bound free sort) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       (quote_term term : SetOpenTerm []) ∈ₘ ωₘ := by
   balance [term_code_at_code_mem_of_derives, quote_term_code_at]
 
-private theorem ifc_quote_formula_code_mem
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
+private theoremₛ ifc_quote_formula_code_mem
+    {σ} [QuotationNumbering σ]
+    {bound free}
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       (quote_hilbert formula : SetOpenTerm []) ∈ₘ ωₘ := by
   balance [formula_code_at_code_mem_of_derives, quote_hilbert_formula_code_at]
 
-private theorem ifc_related_formula_equality
+private theoremₛ ifc_related_formula_equality
     (depth left right : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
+    (hDepth)
     (hLeft : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_term_code_atₘ(NonlogicalSymₘ, depth, left))
     (hRight : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
@@ -182,27 +181,15 @@ private theorem ifc_related_formula_equality
       (structural_node_code_term .equality [left, right] : SetOpenTerm []))
   balance [ifc_related_formula_of_condition, FirstOrder.Derives.disj_intro_left]
 
-theorem related_formula_equality_code_at_intro
-    (depth left right : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
-    (hLeft : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      related_term_code_atₘ(NonlogicalSymₘ, depth, left))
-    (hRight : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      related_term_code_atₘ(NonlogicalSymₘ, depth, right))
-    (hLeftCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      left ∈ₘ ωₘ)
-    (hRightCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      right ∈ₘ ωₘ) :
+theoremₛ related_formula_equality_code_at_intro
+    (depth left right hDepth hLeft hRight hLeftCode hRightCode) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ, depth,
         structural_node_code_term .equality [left, right]) := by balance [ifc_related_formula_equality]
 
-private theorem ifc_related_formula_negation
-    (depth body : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
+private theoremₛ ifc_related_formula_negation
+    (depth body hDepth)
     (hBody : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, body))
     (hBodyCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -230,18 +217,13 @@ private theorem ifc_related_formula_negation
         (FirstOrder.Derives.disj_intro_right
           (FirstOrder.Derives.disj_intro_left hBranch))))
 
-private theorem ifc_related_formula_implication
-    (depth left right : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
+private theoremₛ ifc_related_formula_implication
+    (depth left right hDepth)
     (hLeft : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, left))
     (hRight : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, right))
-    (hLeftCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      left ∈ₘ ωₘ)
-    (hRightCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      right ∈ₘ ωₘ) :
+    (hLeftCode hRightCode) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ, depth, imp_codeₘ(left, right)) := by
@@ -270,14 +252,11 @@ private theorem ifc_related_formula_implication
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_left hBranch)))))
 
-private theorem ifc_related_formula_universal
-    (depth body : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
+private theoremₛ ifc_related_formula_universal
+    (depth body hDepth)
     (hBody : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, Sₘ(depth), body))
-    (hBodyCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      body ∈ₘ ωₘ) :
+    (hBodyCode) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ, depth, all_codeₘ(body)) := by
@@ -302,37 +281,29 @@ private theorem ifc_related_formula_universal
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_right hBranch)))))
 
-theorem related_formula_implication_code_at_intro
-    (depth left right : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
+theoremₛ related_formula_implication_code_at_intro
+    (depth left right hDepth)
     (hLeft : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, left))
     (hRight : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, right))
-    (hLeftCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      left ∈ₘ ωₘ)
-    (hRightCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      right ∈ₘ ωₘ) :
+    (hLeftCode hRightCode) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, imp_codeₘ(left, right)) := by
   balance [ifc_related_formula_implication]
 
-theorem related_formula_universal_code_at_intro
-    (depth body : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
-      depth ∈ₘ ωₘ)
+theoremₛ related_formula_universal_code_at_intro
+    (depth body hDepth)
     (hBody : ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, Sₘ(depth), body))
-    (hBodyCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      body ∈ₘ ωₘ) :
+    (hBodyCode) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(NonlogicalSymₘ, depth, all_codeₘ(body)) := by
   balance [ifc_related_formula_universal]
 
-theorem related_quote_relation_formula_code_at_of_depth
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
+theoremₛ related_quote_relation_formula_code_at_of_depth
+    {σ} [QuotationNumbering σ]
+    {bound free}
     (relation : σ.RelSymbol)
     (arguments : Arguments σ bound free (σ.relDomain relation))
     (depth : Nat) (hBound : bound.length ≤ depth) :
@@ -497,10 +468,10 @@ theorem related_quote_relation_formula_code_at_of_depth
             (FirstOrder.Derives.disj_intro_left hBranch)))
       rw [quote_relation_predicate_eq relation arguments hKind]
       exact hResult
-theorem related_quote_hilbert_formula_code_at_of_depth
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) (depth : Nat) (hBound : bound.length ≤ depth) :
+theoremₛ related_quote_hilbert_formula_code_at_of_depth
+    .. [QuotationNumbering σ]
+    {bound free}
+    (formula depth hBound) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ,
@@ -551,10 +522,10 @@ theorem related_quote_hilbert_formula_code_at_of_depth
   }
   exact (closure.quote_hilbert formula depth hBound).2
 
-theorem related_quote_hilbert_formula_code_at
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) :
+theoremₛ related_quote_hilbert_formula_code_at
+    .. [QuotationNumbering σ]
+    {bound free}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ,
@@ -562,10 +533,10 @@ theorem related_quote_hilbert_formula_code_at
         (quote_hilbert formula : SetOpenTerm [])) := by
   balance [related_quote_hilbert_formula_code_at_of_depth, Nat.le_refl]
 
-theorem related_quote_formula_code_at_of_depth
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) (depth : Nat) (hBound : bound.length ≤ depth) :
+theoremₛ related_quote_formula_code_at_of_depth
+    .. [QuotationNumbering σ]
+    {bound free}
+    (formula depth hBound) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ,
@@ -576,10 +547,10 @@ theorem related_quote_formula_code_at_of_depth
       (σ := σ) (bound := bound) (free := free)
       (Formula.hilbertize QuotationNumbering.objectSort formula) depth hBound)
 
-theorem related_quote_formula_code_at
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) :
+theoremₛ related_quote_formula_code_at
+    .. [QuotationNumbering σ]
+    {bound free}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       related_formula_code_atₘ(
         NonlogicalSymₘ,
@@ -587,8 +558,8 @@ theorem related_quote_formula_code_at
         (quote formula : SetOpenTerm [])) := by
   balance [related_quote_formula_code_at_of_depth, Nat.le_refl]
 
-theorem intrinsic_syntax_carrier_formula_mem_of_related
-    (depth code : SetOpenTerm [])
+theoremₛ intrinsic_syntax_carrier_formula_mem_of_related
+    (depth code)
     (hFormulaAt :
       ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
         related_formula_code_atₘ(NonlogicalSymₘ, depth, code)) :
@@ -644,10 +615,10 @@ theorem intrinsic_syntax_carrier_formula_mem_of_related
       related_formula_set_spec, related_formula_code_condition] using hAt
   balance [FirstOrder.Derives.iff_elim_right hAt']
 
-theorem intrinsic_syntax_carrier_quote_formula_mem
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    (formula : Formula σ bound free) :
+theoremₛ intrinsic_syntax_carrier_quote_formula_mem
+    .. [QuotationNumbering σ]
+    {bound free}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       (quote formula : SetOpenTerm []) ∈ₘ syntax_formula_code_set_term := by
   balance [intrinsic_syntax_carrier_formula_mem_of_related, related_quote_formula_code_at]

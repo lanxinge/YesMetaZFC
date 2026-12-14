@@ -14,7 +14,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
-theorem rt_fp_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d K c.val A.val R.val := by
+theoremₛ rt_fp_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d K c.val A.val R.val := by
   have trans := v_transitive_l I hW
   have entry := rt_fp_entry_l I hZF hω hW hωY
   refine and_congr (fp_fixed_l hZF.1 hω).symm (and_congr ?_ ?_)
@@ -27,7 +27,7 @@ theorem rt_fp_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d K c.val A.
     · intro h x y he
       exact h x.val y.val ((entry x y R).mp he)
 
-theorem rt_fp_smem_l (c A R : (N).Domain) : Smem_d J c A R ↔ Smem_d K c.val A.val R.val := by
+theoremₛ rt_fp_smem_l (c A R) : Smem_d J c A R ↔ Smem_d K c.val A.val R.val := by
   have trans := v_transitive_l I hW
   have entry := rt_fp_entry_l I hZF hω hW hωY
   refine and_congr (rt_fp_smdl_l I hZF hω hW hωY c A R) ?_

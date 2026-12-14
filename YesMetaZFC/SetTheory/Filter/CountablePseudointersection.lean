@@ -17,32 +17,31 @@ set_predicate Fi_prefix_meet_d / fi_prefix_meet_m (ω f n T) in M using I :=
   ⟪∀ x, x ∈ T ↔ x ∈ ω ∧ Fi_prefix_points_d(f, n, x)⟫
 
 /-- 任一内部 ω 列的有限前缀交形成实际函数图。 -/
-theorem fi_prefix_meets_l (h : M.Models ZF) {ω P f}
+theoremₛ fi_prefix_meets_l (h : M.Models ZF) {ω P f}
     (pow : M.IsPowerSetOf P ω) :
     ∃ C, M.IsSetFunctionFromTo I C ω P ∧ ∀ n T, M.PairMember I n T C ↔ M.mem n ω ∧ Fi_prefix_meet_d I ω f n T := by
-  let φ : BinarySchema 2 := {code := closedₛ (fi_prefix_meet_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push f
-  have sat n T : φ.denote ρ n T ↔ Fi_prefix_meet_d I ω f n T := readₛ fi_prefix_meet_sat_l I ..
-  obtain ⟨C, cc, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I φ ρ (source := ω) (target := P)
-    (fun n nw => by
-      let ψ : UnarySchema 2 := {code := closedₛ (fi_prefix_points_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-      let η := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push n
-      have view x : ψ.denote η x ↔ Fi_prefix_points_d I f n x := readₛ fi_prefix_points_sat_l I ..
-      obtain ⟨T, tt⟩ := ZF.separation_exists_d h ψ η ω
-      exact ⟨T, (sat n T).mpr (fun x => (tt x).trans (and_congr_right fun _ => view x))⟩)
-    (fun n _ T U ht hu => h.1.eq_of_same_members T U (fun x =>
-      (((sat n T).mp ht) x).trans (((sat n U).mp hu) x).symm))
-    (fun n T _ ht => (pow T).mpr fun x hx => ((((sat n T).mp ht) x).mp hx).1)
-  exact ⟨C, cc, fun n T => (read n T).trans (and_congr_right fun _ => sat n T)⟩
+  obtainₛ C, cc, read := ⟪n ∈ ω ↦ T ∈ P | Fi_prefix_meet_d(ω, f, n, T)⟫ using I
+  case total =>
+    intro n nw
+    let ψ : UnarySchema 2 := {code := closedₛ (fi_prefix_points_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
+    let η := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push n
+    have view x : ψ.denote η x ↔ Fi_prefix_points_d I f n x := readₛ fi_prefix_points_sat_l I ..
+    obtain ⟨T, tt⟩ := ZF.separation_exists_d h ψ η ω
+    exact ⟨T, (fun x => (tt x).trans (and_congr_right fun _ => view x))⟩
+  case unique =>
+    exact fun n _ T U ht hu => h.1.eq_of_same_members T U (fun x =>
+      (ht x).trans (hu x).symm)
+  case bound => exact fun n T _ ht => (pow T).mpr fun x hx => ((ht x).mp hx).1
+  exact ⟨C, cc, read⟩
 
 /-- 每个前缀交是原取值域的一个实际有限交。 -/
-theorem fi_prefix_base_l (h : M.Models ZF) {ω S f n T} (hw : M.IsOmega ω)
+theoremₛ fi_prefix_base_l (h) {ω S f n T} (hw : M.IsOmega ω)
     (ff : M.IsSetFunctionFromTo I f ω S) (nw : M.mem n ω) (tt : Fi_prefix_meet_d I ω f n T) :
     Fi_finite_base_d I ω ω S T := by
   let wo := hw.isOrdinal (ZF.modelsKP h)
-  obtain ⟨g, gg⟩ := ZF.exists_restriction h I f n
+  obtainₛ g, gg := ⟪f ↾ n⟫ using I
   have gs := gg.isSetFunctionFromTo ff (wo.transitive n nw)
-  obtain ⟨R, rr⟩ := ZF.exists_range_of_setFunction h I gs.1 gs.2.1
+  obtainₛ R, rr := ⟪ranₛ(g)⟫
   have gr : M.IsSetFunctionFromTo I g n R := ⟨gs.1, gs.2.1, fun i hi =>
     (gs.2.2 i hi).imp fun A ha => ⟨(rr A).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have fin := ZF.finite_image_l I h hw ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ => id)⟩ gr
@@ -54,14 +53,13 @@ theorem fi_prefix_base_l (h : M.Models ZF) {ω S f n T} (hw : M.IsOmega ω)
     fun hx i hi A ia => hx A ((rr A).mpr ⟨i, (gg.2 i A).mpr ⟨hi, ia⟩⟩)⟩)
 
 /-- 较晚的前缀交包含于较早的前缀交。 -/
-theorem fi_prefix_desc_l {ω f i n A B} (o : M.IsOrdinal n) (in' : M.mem i n)
+theoremₛ fi_prefix_desc_l {ω f i n A B} (o : M.IsOrdinal n) (in' : M.mem i n)
     (aa : Fi_prefix_meet_d I ω f i A) (bb : Fi_prefix_meet_d I ω f n B) :
     M.MemberSubset B A := fun x hx =>
   (aa x).mpr ⟨((bb x).mp hx).1, fun j ji T jt => ((bb x).mp hx).2 j (o.transitive i in' j ji) T jt⟩
 
 /-- 先取枚举的实际递减有限交列，再用逐行对角选点取得模有限下界。 -/
-theorem fi_countable_pseudointersection_l (h : M.Models ZF) {ω P p S} (hw : M.IsOmega ω)
-    (pow : M.IsPowerSetOf P ω) (filter' : IsFilter_d ω p) (free : ∀ A, M.mem A p → ¬ Finite_d I ω A)
+theoremₛ fi_countable_pseudointersection_l (h) {ω P p S} (hw pow) (filter' : IsFilter_d ω p) (free : ∀ A, M.mem A p → ¬ Finite_d I ω A)
     (sp : M.MemberSubset S p) (size : M.CardinalLessOrEqual I S ω) :
     ∃ X, M.MemberSubset X ω ∧ ¬ Finite_d I ω X ∧ ∀ A, M.mem A S → Fe_subset_d I ω X A := by
   let wo := hw.isOrdinal (ZF.modelsKP h)

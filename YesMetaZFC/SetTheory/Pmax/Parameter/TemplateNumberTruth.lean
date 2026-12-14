@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 数字编号可重复表示同一对象。等号由全部前驱的精确比较解释，
     所以满射保持公式真值只需边图精确。 -/
-private theorem kq_relation_cover_l {D R U : M.Domain}
+private theoremₛ kq_relation_cover_l {D R U}
     (hn : Nonempty {x : M.Domain // M.mem x U}) (f : {x : M.Domain // M.mem x D} → (rt_model_l U hn).Domain)
     (onto : Function.Surjective f) (edge : ∀ a b, Rd_entry_d a.val b.val R ↔ M.mem (f a).val (f b).val)
     {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (w : Fin n → {x : M.Domain // M.mem x D})
@@ -75,7 +75,7 @@ private theorem kq_relation_cover_l {D R U : M.Domain}
       fun h a ha => (read ⟨a,ha⟩).mpr (h (f ⟨a,ha⟩))⟩
 
 /-- 同一个旧数字载体、任意新实数列及实际边图，计算原有界公式。 -/
-theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
+theoremₛ Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
@@ -84,7 +84,7 @@ theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
     (read : ∀ a b, E.mem a (e c.D) → E.mem b (e c.D) →
       (Rd_entry_d a b R ↔ Kq_old_link_d (e c.V) (e c.H) a b ∨
         ∃ i, b = e (c.tag i) ∧ Kq_slot_link_d (e c.V) (e c.H) (r i) a))
-    (φ : Formula 1 n) (hc : φ.FreeClosed) (hδ : φ.IsDelta0) (free : E.Domain) :
+    (φ) (hc : φ.FreeClosed) (hδ : φ.IsDelta0) (free : E.Domain) :
     Rr_denote_d (kp_pair_l (ZF.modelsKP ZE)) (e c.D) R φ (e ∘ c.tag) ↔
       Formula.satisfies ⟨r,fun _ => free⟩ φ := by
   let KE := ZF.modelsKP ZE
@@ -122,7 +122,7 @@ theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
     obtain_dep ⟨x,hx,eq⟩ := (ef c.V (r i)).mp h
     exact (rc_real_rank_l Z hw c.rank ((rq_fn_image_l Z ZE e ei ef ω ω x).mpr (eq.symm ▸ fr i))).2 hx
   obtain_dep ⟨F,_,ls⟩ := ZF.finite_params_l J ZE hw' r
-  obtain_dep ⟨U,hu⟩ := KP.exists_unionOfTwo KE (e c.V) F
+  obtainₛ U, hu := ⟪(e c.V) ∪ F⟫
   have vals x : E.mem x U ↔ E.mem x (e c.V) ∨ ∃ i, r i = x := (hu x).trans (or_congr_right (ls x))
   have inV {y x : E.Domain} (hy : E.mem y U) (h : E.mem x y) : E.mem x (e c.V) :=
     ((vals y).mp hy).elim (fun h' => cv y h' x h) (fun ⟨i,eq⟩ => entry (i := i) (eq.symm ▸ h))

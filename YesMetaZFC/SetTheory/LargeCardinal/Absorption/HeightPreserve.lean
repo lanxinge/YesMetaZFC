@@ -22,7 +22,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -46,7 +46,7 @@ theorem Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOme
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I r.target r.transitive
   -- 积滤子取条件域与 H×K 的实际交集。
-  obtain_dep ⟨D,product⟩ := ZF.exists_cartesianProduct hZF I H K
+  obtainₛ D, product := ⟪H × K⟫ using I
   obtain_dep ⟨F,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) (r.w 5).val D
   have accepted (q : N.Domain) : M.mem q.val F ↔ Ag_prod_d hZF r H K q := by
     rw [inter q.val]
@@ -100,7 +100,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -111,7 +111,7 @@ theorem Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : M.I
     real.background_l hZF hw source native s (fn0_function_l (ZF.modelsKP hZF) code.1.1).1.1
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
-  obtain_dep ⟨w,hwE⟩ := ZF.exists_omega hE
+  obtainₛ w, hwE := ⟪ωₛ[E]⟫
   have moved : M.IsOmega (e w) := by balance [image_omega_kp_l, ZF.modelsKP]
   have ew : e w = Ω := moved.eq_l hZF.1 hw
   have code' : Wo_code_d I (e w) (e y) β := by simpa only [ew,ey] using code
@@ -133,11 +133,11 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ag_height_l {Ω c X R d Y S θ π β : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ag_height_l {Ω c X R d Y S θ π β} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I d Y S) (embed : Smap_d I Ω c d X Y π)
-    {ω κ δ Z : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {ω κ δ Z}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ Z)
@@ -196,7 +196,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ag_height_preserve_l {Ω c X R d Y S θ π β H₀ : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ag_height_preserve_l {Ω c X R d Y S θ π β H₀ : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I d Y S) (embed : Smap_d I Ω c d X Y π)

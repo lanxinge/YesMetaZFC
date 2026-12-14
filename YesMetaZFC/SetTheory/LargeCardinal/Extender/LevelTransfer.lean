@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.fiber_branch_l {ω κ K X R L F H f : M.Domain}
+theoremₛ Ep_source_d.fiber_branch_l {ω κ K X R L F H f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (branches : Sc_branch_d ω X)
     (hL : M.mem L X) (hF : M.mem F X) (hH : M.mem H X) (fiber : Es_fiber_d I ω L F H f) :
     ∃ g, M.mem g X ∧ Es_fiber_d I ω L F H g := by
@@ -75,34 +75,31 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem fr_fn_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
+private theoremₛ fr_fn_l (hE : Extensional M) {X} (hX : M.TransitiveSet X)
     (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (A B f : Term d) :
     Formula.satisfies ρ (fn0_m A B f) ↔ Fn0_d (A.eval ρ).val (B.eval ρ).val (f.eval ρ).val := by
   simpa only [eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
     (rt_model_delta_l hX hn (fn0_delta_l A B f) ρ).trans (fn0_sat_l hE ..)
 
-private theorem fr_entry_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
-    (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (a b f : Term d) :
+private theoremₛ fr_entry_l (hE) .. (hX hn) (ρ) (a b f : Term d) :
     Formula.satisfies ρ (rd_entry0_m a b f) ↔ Rd_entry_d (a.eval ρ).val (b.eval ρ).val (f.eval ρ).val := by
   simpa only [eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
     (rt_model_delta_l hX hn (rd_entry0_delta_l a b f) ρ).trans (rd_entry0_sat_l hE ..)
 
-private theorem fr_sub_l {X : M.Domain} (hX : M.TransitiveSet X)
-    (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (a b : Term d) :
+private theoremₛ fr_sub_l .. (hX hn) (ρ a b) :
     Formula.satisfies ρ (Formula.subset a b) ↔ M.MemberSubset (a.eval ρ).val (b.eval ρ).val := by
   simpa only [Formula.subset, Structure.MemberSubset, eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
     (rt_model_delta_l hX hn (.atom ..) ρ).trans (Formula.satisfies_subset_iff _ a b)
 
-private theorem fr_pair_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
-    (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (a b f : Term d) :
+private theoremₛ fr_pair_l (hE) .. (hX hn) (ρ a b f) :
     Formula.satisfies ρ (Formula.orderedPairMem kpair_convention_l a b f) ↔
       Rd_entry_d (a.eval ρ).val (b.eval ρ).val (f.eval ρ).val :=
   (rd_entry_sat_l (rt_model_ext_l hE hX hn) ρ a b f).trans
     ((rd_entry0_sat_l (rt_model_ext_l hE hX hn) ρ a b f).symm.trans (fr_entry_l hE hX hn ρ a b f))
 
-theorem ef_levels_relative_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
-    (algebra : Sc_algebra_d X) (hn : Nonempty {x // M.mem x X}) {d}
-    (ρ : Env (rt_model_l X hn) d) (ω κ H : Term d) :
+theoremₛ ef_levels_relative_l (hE) .. (hX)
+    (algebra : Sc_algebra_d X) (hn)
+    (ρ) (ω κ H : Term d) :
     Formula.satisfies ρ (ef_levels_m ω κ H) ↔ Ef_levels_d (ω.eval ρ).val (κ.eval ρ).val (H.eval ρ).val := by
   simp only [ef_levels_m, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_forallMem_iff,
@@ -117,8 +114,7 @@ theorem ef_levels_relative_l (hE : Extensional M) {X : M.Domain} (hX : M.Transit
     exact ⟨⟨⟨B, hB⟩, fn.retarget_l (fun n A h => (bound n A h).2)⟩,
       fun n A h s hs => all n.val A.val h s.val hs⟩
 
-theorem es_fiber_relative_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
-    (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (ω L F H f : Term d) :
+theoremₛ es_fiber_relative_l (hKP : M.Models KP) .. (hX hn) (ρ) (ω L F H f : Term d) :
     Formula.satisfies ρ (es_fiber_m (𝒞 := kpair_convention_l) ω L F H f) ↔
       Es_fiber_d (kp_pair_l hKP) (ω.eval ρ).val (L.eval ρ).val (F.eval ρ).val (H.eval ρ).val (f.eval ρ).val := by
   simp only [es_fiber_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
@@ -135,8 +131,7 @@ theorem es_fiber_relative_l (hKP : M.Models KP) {X : M.Domain} (hX : M.Transitiv
     have hm := rd_entry_transitive_l hX (F.eval ρ).property hu
     exact_pack ⟨⟨A, (rd_entry_transitive_l hX (H.eval ρ).property hA).2⟩, ⟨a, hm.1⟩, ⟨U, hm.2⟩, hA, ha, sub, hu, hAU⟩
 
-theorem ef_fiber_relative_l (hE : Extensional M) {X : M.Domain} (hX : M.TransitiveSet X)
-    (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (ω κ H f : Term d) :
+theoremₛ ef_fiber_relative_l (hE) .. (hX hn) (ρ ω κ H f) :
     Formula.satisfies ρ (ef_fiber_m ω κ H f) ↔ Ef_fiber_d (ω.eval ρ).val (κ.eval ρ).val (H.eval ρ).val (f.eval ρ).val := by
   simp only [ef_fiber_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_exists_iff, fr_fn_l hE hX hn, fr_entry_l hE hX hn,
@@ -153,8 +148,8 @@ theorem ef_fiber_relative_l (hE : Extensional M) {X : M.Domain} (hX : M.Transiti
     exact_pack ⟨⟨A, hA⟩, ⟨s, hX A hA s hs⟩, ha, hs, fn, sub⟩
 
 /-- 已有源内层族与像纤维时，原公式直接给出源内共同纤维。 -/
-theorem ex_owned_fiber_l (hZF : M.Models ZF) {ω X κ L F H f : M.Domain}
-    (ht : M.TransitiveSet X) (algebra : Sc_algebra_d X) (hw : M.mem ω X)
+theoremₛ ex_owned_fiber_l (hZF : M.Models ZF) {ω X κ L F H f}
+    (ht : M.TransitiveSet X) (algebra) (hw : M.mem ω X)
     (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X)
     (countable : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, hw⟩))), fun _ => ⟨ω, hw⟩⟩ :
@@ -174,28 +169,28 @@ theorem ex_owned_fiber_l (hZF : M.Models ZF) {ω X κ L F H f : M.Domain}
     (((ρ.push ⟨H, hH⟩).push ⟨f, hf⟩).push g) (.bound 6) (.bound 5) (.bound 2) .newest).mp hg⟩
 
 /-- 外部像纤维先经实际尝试树回收，然后调用同一个源内存在步骤。 -/
-theorem Ep_source_d.internal_fiber_l (hZF : M.Models ZF) {ω μ K X R κ L F H f : M.Domain}
+theoremₛ Ep_source_d.internal_fiber_l (hZF) {ω μ K X R κ L F H f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (branches : Sc_branch_d ω X)
-    (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X)
+    (hκ hL hF)
     (countable : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, source.omega_mem⟩))), fun _ => ⟨ω, source.omega_mem⟩⟩ :
         Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) 4) (ex_countable_m (.bound 3) (.bound 2) (.bound 1) .newest))
-    (hH : M.mem H X) (levels : Ef_levels_d ω κ H) (fiber : Es_fiber_d (kp_pair_l (ZF.modelsKP hZF)) ω L F H f) :
+    (hH levels fiber) :
     ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
   obtain_dep ⟨v, hv, vf⟩ := source.fiber_branch_l hZF branches hL hF hH fiber
   balance [ex_owned_fiber_l, source.transitive, source.algebra_l, ZF.modelsKP]
 
-theorem It_local_d.fiber_l (hZF : M.Models ZF) {ω μ K X R κ L F H f : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R) (branches : Sc_branch_d ω X) (loc : It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F)
-    (hH : M.mem H X) (levels : Ef_levels_d ω κ H) (fiber : Es_fiber_d (kp_pair_l (ZF.modelsKP hZF)) ω L F H f) :
+theoremₛ It_local_d.fiber_l (hZF) ..
+    (source branches) (loc : It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F)
+    (hH levels fiber) :
     ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
   obtain_dep ⟨_, hκ, hL, hF, sat⟩ := (it_local_mem_l (kp_pair_l (ZF.modelsKP hZF)) source.code).mp loc
   have countable := ((Formula.satisfies_conj_iff _ _ _).mp sat).2
   balance [source.internal_fiber_l]
 
 /-- 节点内部的序数仍是背景序数；不把内部基数性提升到背景。 -/
-theorem It_local_d.ordinals_l (hKP : M.Models KP) {ω X R κ L F : M.Domain}
-    (hX : M.TransitiveSet X) (code : ∃ c, Smem_d (kp_pair_l hKP) c X R) (loc : It_local_d (kp_pair_l hKP) ω X R κ L F) : M.IsOrdinal κ ∧ M.IsOrdinal L := by
+theoremₛ It_local_d.ordinals_l (hKP) {ω X R κ L F}
+    (hX) (code : ∃ c, Smem_d (kp_pair_l hKP) c X R) (loc : It_local_d (kp_pair_l hKP) ω X R κ L F) : M.IsOrdinal κ ∧ M.IsOrdinal L := by
   obtain_dep ⟨hω, hκ, hL, hF, sat⟩ := (it_local_mem_l (kp_pair_l hKP) code).mp loc
   let hn : Nonempty {x // M.mem x X} := ⟨⟨ω, hω⟩⟩
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp sat).1
@@ -218,7 +213,7 @@ universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-private theorem ex_maximal_up_l {δ X : M.Domain} (rank : V_d I δ X) (limit : M.IsLimitOrdinal δ)
+private theoremₛ ex_maximal_up_l {δ X} (rank : V_d I δ X) (limit : M.IsLimitOrdinal δ)
     (nx : Nonempty {x // M.mem x X}) (D U : (rt_model_l X nx).Domain)
     (h : Maximal_d D U) : Maximal_d D.val U.val := by
   let N := rt_model_l X nx
@@ -253,8 +248,8 @@ private theorem ex_maximal_up_l {δ X : M.Domain} (rank : V_d I δ X) (limit : M
     exact (sub g U).mp (h.2.2 g fg pg ((sub U g).mpr ug))
 
 /-- 源中同一张扩展器图满足所属模型的完整短扩展器公式，包含全部可数层族。 -/
-theorem It_local_d.rank_absolute_l {ω κ X R δ L F : M.Domain}
-    (hω : M.IsOmega ω) (rank : V_d I δ X) (limit : M.IsLimitOrdinal δ)
+theoremₛ It_local_d.rank_absolute_l {ω κ X R δ L F}
+    (hω : M.IsOmega ω) (rank limit)
     (code : ∃ c, Smem_d I c X R)
     (loc : It_local_d I ω X R κ L F) : Ex_short_d I ω κ L F := by
   obtain_dep ⟨hw, hk, hl, hf, valid⟩ := (it_local_mem_l I code).mp loc
@@ -445,7 +440,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-private theorem ei_maximal_l {δ X : M.Domain} (hX : V_d I δ X)
+private theoremₛ ei_maximal_l {δ X} (hX : V_d I δ X)
     (nx : Nonempty {x // M.mem x X}) (D U : (rt_model_l X nx).Domain)
     (maximal : Maximal_d D.val U.val) : Maximal_d (ℳ := rt_model_l X nx) D U := by
   let N := rt_model_l X nx
@@ -479,8 +474,8 @@ private theorem ei_maximal_l {δ X : M.Domain} (hX : V_d I δ X)
     exact (sub G U).mp (maximal.2.2 G.val full proper' ((sub U G).mpr ug))
 
 /-- 源内实际参数的原短扩展器具有所属模型内部的全部短扩展器性质。 -/
-theorem Ex_short_d.local_l {ω κ L F δ X R : M.Domain} (h : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
-    (hX : V_d I δ X) (hδ : M.IsLimitOrdinal δ) (hL : M.mem L X) (hF : M.mem F X) (code : ∃ c, Smem_d I c X R) : It_local_d I ω X R κ L F := by
+theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
+    (hX) (hδ : M.IsLimitOrdinal δ) (hL : M.mem L X) (hF : M.mem F X) (code : ∃ c, Smem_d I c X R) : It_local_d I ω X R κ L F := by
   apply (it_local_mem_l I code).mpr
   have ht := v_transitive_l I hX
   have hκ := ht L hL κ h.above
@@ -613,7 +608,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一实际编号属于两源时，其定义域的任意源内子集均可搬运。 -/
-theorem Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T : M.Domain}
+theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
     (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hAY : M.mem A Y) (heX : M.mem e X) (heY : M.mem e Y)
     (inj : M.IsSetInjectionFromTo I e A κ) (hT : M.mem T X) (sub : M.MemberSubset T A) : M.mem T Y := by
@@ -663,9 +658,8 @@ theorem Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T : M.Domain}
   exact eq ▸ hB
 
 /-- 层族由其全部有限列之并及列长度唯一确定，无须预先共享整张 ω 列。 -/
-theorem Ea_subset_d.levels_l {ω κ K X R K' Y S H : M.Domain}
-    (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (inside : M.MemberSubset Y X) (hκ : M.IsOrdinal κ)
+theoremₛ Ea_subset_d.levels_l {ω κ K X R K' Y S H}
+    (subsets source target) (inside : M.MemberSubset Y X) (hκ : M.IsOrdinal κ)
     (hH : M.mem H X) (levels : Ef_levels_d ω κ H) : M.mem H Y := by
   obtain_dep ⟨c, hc⟩ := source.code
   obtain_dep ⟨d, hd⟩ := target.code
@@ -715,11 +709,11 @@ theorem Ea_subset_d.levels_l {ω κ K X R K' Y S H : M.Domain}
   exact eq.symm ▸ hG
 
 /-- 较小所属模型的局部短扩展器，决定较大施加源中已有层族的共同纤维。 -/
-theorem It_local_d.source_fiber_l {ω κ K X R K' Y S L F H f : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
-    (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
+theoremₛ It_local_d.source_fiber_l {ω κ K X R K' Y S L F H f}
+    (source) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+    (inside) (agree : Ea_agree_d ω κ X Y)
     (branches : Sc_branch_d ω Y) (loc : It_local_d I ω Y S κ L F)
-    (hH : M.mem H X) (levels : Ef_levels_d ω κ H) (fiber : Es_fiber_d I ω L F H f) :
+    (hH levels) (fiber : Es_fiber_d I ω L F H f) :
     ∃ g, M.mem g Y ∧ Ef_fiber_d ω κ H g := by
   balance [loc.fiber_l, agree.subset_l.levels_l,
     (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).1]

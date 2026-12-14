@@ -15,7 +15,7 @@ set_predicate Nm_target_value_d / nm_target_value_m (ω κ L U H η y) in M :=
     f ∈ H ∧ esp_fn(D,U,f) ∧ esp_entry(a,a',η) ∧ esp_entry(a',y,f)⟫
 
 /-- 内部函数性可沿同一初等图反向读取，值域界由源模型自己见证。 -/
-private theorem nm_fun_pull_l {ω c d X R Y S σ D D' f f' : M.Domain}
+private theoremₛ nm_fun_pull_l {ω c d X R Y S σ D D' f f'}
     (hw : M.IsOmega ω) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) (map : Smap_d I ω c d X Y σ)
     (dd : Rd_entry_d D D' σ) (ff : Rd_entry_d f f' σ) :
@@ -37,7 +37,7 @@ private theorem nm_fun_pull_l {ω c d X R Y S σ D D' f f' : M.Domain}
 
 /-- 旧高层返回像已知后，下一像的运算完全在固定目标里进行。
 临界点的目标值和种子图来自低层，源高层图只用于证明两种取值相同。 -/
-theorem nm_seed_image_target_l {ω κ κ' μ L K K' P U c d R S σ η H : M.Domain}
+theoremₛ nm_seed_image_target_l {ω κ κ' μ L K K' P U c d R S σ η H}
     (source : Ep_source_d I ω κ K P R) (target : Ep_source_d I ω μ K' U S)
     (mx : Smem_d I c P R) (my : Smem_d I d U S) (map : Smap_d I ω c d P U σ)
     (kk : Rd_entry_d κ κ' σ) (range : M.IsRangeOf I H σ) :
@@ -86,7 +86,7 @@ set_predicate Nm_range_op_d / nm_range_op_m (ω B T E C F U H₀ P A) in M using
 
 /-- 在原指标序数上递归形成一张内部的返回像表。每一行读取同一原树、
 坍塌表及返回腿，而历史中只保存固定目标的子集。 -/
-theorem nm_range_table_l {ω B T E C F U H₀ : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ nm_range_table_l {ω B T E C F U H₀} (hw) :
     ∃ H, M.IsSequenceOfLength I H ω ∧
       ∀ i A, Rd_entry_d i A H → ∃ P, M.IsRestrictionOf I P H i ∧
         ∀ y, M.mem y A ↔ M.mem y U ∧ Nm_branch_value_d ω B T E C F U H₀ i P y := by
@@ -96,17 +96,10 @@ theorem nm_range_table_l {ω B T E C F U H₀ : M.Domain} (hw : M.IsOmega ω) :
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
   have sat P A : φ.denote ρ P A ↔ Nm_range_op_d Z ω B T E C F U H₀ P A :=
     readₛ nm_range_op_sat_l Z Z.1 ..
-  let ψ : UnarySchema 10 := {
-    code := closedₛ nm_branch_value_m (.bound 1) (.bound 2) (.bound 3)
-      (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest }
   have op : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro P hP
     obtain_dep ⟨i,_,_,dom⟩ := hP
-    let η : Env M 10 := ⟨fun j => [ω,B,T,E,C,F,U,H₀,i,P].get j,fun _ => ω⟩
-    have read y : ψ.denote η y ↔ Nm_branch_value_d ω B T E C F U H₀ i P y :=
-      readₛ nm_branch_value_sat_l Z.1 ..
-    obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z ψ η U
-    have chart y := (sep y).trans (and_congr_right fun _ => read y)
+    obtainₛ A, chart := ⟪y ∈ U | Nm_branch_value_d(ω, B, T, E, C, F, U, H₀, i, P, y)⟫
     refine ⟨A,(sat P A).mpr ⟨i,dom,chart⟩,?_⟩
     intro D hd
     obtain_dep ⟨j,dj,ds⟩ := (sat P D).mp hd
@@ -125,7 +118,7 @@ theorem nm_range_table_l {ω B T E C F U H₀ : M.Domain} (hw : M.IsOmega ω) :
   exact ⟨P,rest,(dj.eq Z.1 dom) ▸ read⟩
 
 /-- 回到指定树前驱，排除同一条活动边在递推式中的重复表示。 -/
-theorem nm_branch_value_step_l {ω B T E C F U H₀ i ξ k p A P y : M.Domain}
+theoremₛ nm_branch_value_step_l {ω B T E C F U H₀ i ξ k p A P y}
     (order : It_order_d ω T) (hi : M.mem i ω) (bi : M.mem i B)
     (succ : M.SuccessorOf i ξ) (pred : It_pred_d T k i)
     (ef : M.IsSetFunction I E) (pf : M.IsSetFunction I P)
@@ -166,7 +159,7 @@ theorem nm_branch_value_step_l {ω B T E C F U H₀ i ξ k p A P y : M.Domain}
     exact Or.inl ⟨bi,ξ,k,p,A,succ,pred,ep,pa,step⟩
 
 /-- 活动步中的扩展器载荷、所属坍塌与两个返回腿均由它们原来的列确定。 -/
-theorem nm_active_value_read_l {ω C F U ξ k i p A y κ ℓ f σ κ₁ L r K η : M.Domain}
+theoremₛ nm_active_value_read_l {ω C F U ξ k i p A y κ ℓ f σ κ₁ L r K η}
     (cf : M.IsSetFunction I C) (sf : M.IsSetFunction I σ) (ff : M.IsSetFunction I F)
     (rf : M.IsSetFunction I r) (payload : It_payload_d p κ ℓ f)
     (cs : Rd_entry_d ξ σ C) (kk : Rd_entry_d κ κ₁ σ) (ll : Rd_entry_d ℓ L σ)

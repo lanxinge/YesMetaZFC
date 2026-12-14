@@ -12,13 +12,13 @@ open Definitional.Project Combinatorics FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem os_basic_nonempty_l (Z : M.Models ZFC) {ω P S τ A} (hw : M.IsOmega ω)
+theoremₛ os_basic_nonempty_l (Z : M.Models ZFC) {ω P S τ A} (hw : M.IsOmega ω)
     (space : Os_space_d I ω P S τ) (aw : M.MemberSubset A ω) (ai : ¬ Finite_d I ω A) :
     ∃ p, M.mem p S ∧ M.mem A p := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtain ⟨R, rr⟩ := KP.exists_singleton K A
-  obtain ⟨O, emp⟩ := KP.exists_empty K
+  obtainₛ R, rr := ⟪{A}⟫
+  obtainₛ O, emp := ⟪∅[M]⟫
   obtain ⟨p, hp, free, inc⟩ := fi_almost_chain_ultrafilter_l I Z hw
     (fun B br => ((rr B).mp br).symm ▸ And.intro aw ai)
     (fun B br C cr => Or.inl ⟨O, ZF.finite_empty_l I h hw emp, fun x hx =>
@@ -26,8 +26,7 @@ theorem os_basic_nonempty_l (Z : M.Models ZFC) {ω P S τ A} (hw : M.IsOmega ω)
   exact ⟨p, (space.points p).mpr ⟨hp, free⟩, inc A ((rr A).mpr rfl)⟩
 
 /-- 在一个非空基本闭开集内，取落在指定稠密开集中的基本闭开细化。 -/
-private theorem os_dense_refine_l (Z : M.Models ZFC) {ω P S τ A U} (hw : M.IsOmega ω)
-    (space : Os_space_d I ω P S τ) (aw : M.MemberSubset A ω) (ai : ¬ Finite_d I ω A)
+private theoremₛ os_dense_refine_l (Z) {ω P S τ A U} (hw space aw ai)
     (uo : M.mem U τ) (dense : Os_dense_d P S U) :
     ∃ B, M.MemberSubset B A ∧ ¬ Finite_d I ω B ∧ ∀ p, M.mem p S → M.mem B p → M.mem p U := by
   let h := ZFC.models_zf_l Z
@@ -35,7 +34,7 @@ private theorem os_dense_refine_l (Z : M.Models ZFC) {ω P S τ A U} (hw : M.IsO
   obtain ⟨p, pu, ap⟩ := dense A ((space.power A).mpr aw) (os_basic_nonempty_l I Z hw space aw ai)
   have ps := open'.1 p pu
   obtain ⟨C, cp, cq, inside⟩ := open'.2 p pu
-  obtain ⟨B, bb⟩ := KP.intersection_exists_d (ZF.modelsKP h) A C
+  obtainₛ B, bb := ⟪z ∈ A | z ∈ C⟫
   have fp := (space.points p).mp ps
   have bp := inter_mem_d fp.1.1 ap cq bb
   refine ⟨B, fun x hx => ((bb x).mp hx).1, fp.2 B bp, fun q qs bq => ?_⟩
@@ -49,8 +48,8 @@ private set_predicate Os_novak_step_d / os_novak_step_m (ω S e F A) in M using 
       ∀ p ∈ S, A ∈ p → p ∈ U⟫
 
 /-- 沿 ω₁ 递归选择递减的基本闭开集，真初段用可数伪交，最后用自由超滤延拓。 -/
-theorem os_novak_omega1_l (Z : M.Models ZFC) {ω κ P S τ} (hw : M.IsOmega ω)
-    (sc : M.IsCardinalSuccessor I κ ω) (space : Os_space_d I ω P S τ) :
+theoremₛ os_novak_omega1_l (Z) {ω κ P S τ} (hw)
+    (sc : M.IsCardinalSuccessor I κ ω) (space) :
     Os_novak_gt_d I κ P S τ := by
   classical
   let h := ZFC.models_zf_l Z
@@ -82,13 +81,13 @@ theorem os_novak_omega1_l (Z : M.Models ZFC) {ω κ P S τ} (hw : M.IsOmega ω)
         rcases seq.1.1.compare_eq_l h.1 ((seq.1.2.2 j).mpr ⟨A, ja⟩) ((seq.1.2.2 k).mpr ⟨B, kb⟩) with eq | jk | kj
         · subst k
           have eq := seq.1.2.1.2 j A B ja kb
-          obtain ⟨O, emp⟩ := KP.exists_empty K
+          obtainₛ O, emp := ⟪∅[M]⟫
           exact Or.inl ⟨O, ZF.finite_empty_l I h hw emp, fun x hx => Or.inl (eq ▸ hx)⟩
         · exact Or.inr (bd.2.2.1 j A ((jr.2 j A).mpr ⟨jk, ja⟩))
         · exact Or.inl (ad.2.2.1 k B ((hr.2 k B).mpr ⟨kj, kb⟩))
     obtain ⟨F, seq⟩ := ZFC.transfinite_dependent_choice_l I Z hw ko φ ρ (by
       intro i H ik hs
-      obtain ⟨R, rr⟩ := ZF.exists_range_of_setFunction h I hs.1.2.1 hs.1.2.2
+      obtainₛ R, rr := ⟪ranₛ(H)⟫ via hs.1.2
       obtain ⟨rs, chain⟩ := history hs rr
       have fn : M.IsSetFunctionFromTo I H i R :=
         ⟨hs.1.2.1, hs.1.2.2, fun j hi => ((hs.1.2.2 j).mp hi).imp fun A ja => ⟨(rr A).mpr ⟨j, ja⟩, ja⟩⟩
@@ -100,13 +99,13 @@ theorem os_novak_omega1_l (Z : M.Models ZFC) {ω κ P S τ} (hw : M.IsOmega ω)
       obtain ⟨B, ba, bi, inside⟩ := os_dense_refine_l I Z hw space aw ai (opens U ud).1 (opens U ud).2
       refine ⟨B, (sat H B).mpr ⟨fun x hx => aw x (ba x hx), bi, ?_, ?_⟩⟩
       · intro j T jt
-        obtain ⟨O, emp⟩ := KP.exists_empty K
+        obtainₛ O, emp := ⟪∅[M]⟫
         exact fe_subset_trans_l I h hw ⟨O, ZF.finite_empty_l I h hw emp, fun x hx => Or.inl (ba x hx)⟩
           (lower T ((rr T).mpr ⟨j, jt⟩))
       · intro j V jd jv
         have eq := jd.eq h.1 hs.1.2.2
         exact (ee.1.2 i U V iu (eq ▸ jv)) ▸ inside)
-    obtain ⟨R, rr⟩ := ZF.exists_range_of_setFunction h I seq.1.2.1 seq.1.2.2
+    obtainₛ R, rr := ⟪ranₛ(F)⟫ via seq.1.2
     obtain ⟨rs, chain⟩ := history seq rr
     obtain ⟨p, hp, free, inc⟩ := fi_almost_chain_ultrafilter_l I Z hw rs chain
     have ps := (space.points p).mpr ⟨hp, free⟩

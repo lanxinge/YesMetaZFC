@@ -47,7 +47,7 @@ set_predicate Ex_strength_fields_d / ex_strength_m (ω κ L X F) in M using hKP 
 
 end
 
-theorem ex_strength_delta_l {d} (ω κ L X F : Term d) : (ex_strength_m ω κ L X F).IsDelta0 :=
+theoremₛ ex_strength_delta_l {d} (ω κ L X F : Term d) : (ex_strength_m ω κ L X F).IsDelta0 :=
   .conj (.mem ..) (.existsMem _ (.existsMem _ (.conj (fs_space0_delta_l ..)
     (.conj (fs_space0_delta_l ..) (ex_strength0_delta_l ..)))))
 
@@ -55,13 +55,13 @@ variable (hKP : M.Models KP) in
 set_predicate Ex_quality_fields_d / ex_quality_m (ω κ L X F) in M using hKP satisfies ex_quality_read_l :=
   ⟪Ex_local_fields_d(ω,κ,L,X,F) ∧ Ex_inaccessible_fields_d(ω,X,L) ∧ Ex_strength_fields_d(ω,κ,L,X,F)⟫
 
-theorem ex_quality_delta_l {d} (ω κ L X F : Term d) : (ex_quality_m ω κ L X F).IsDelta0 :=
+theoremₛ ex_quality_delta_l .. (ω κ L X F) : (ex_quality_m ω κ L X F).IsDelta0 :=
   .conj (ex_local_delta_l ..) (.conj (ex_inaccessible_delta_l ..) (ex_strength_delta_l ..))
 
 variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem ex_strength_sat_l {d K₀ R} (ρ : Env M d) (ω κ L X F : Term d)
+theoremₛ ex_strength_sat_l {d K₀ R} (ρ : Env M d) (ω κ L X F)
     (source : Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) K₀ (X.eval ρ) R) :
     Formula.satisfies ρ (ex_strength_m ω κ L X F) ↔
       Ex_strength_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) := by
@@ -107,7 +107,7 @@ theorem ex_strength_sat_l {d K₀ R} (ρ : Env M d) (ω κ L X F : Term d)
     exact_pack ⟨hL, K₀, source.finite.mem_l, H, hH, (identify (source.finite_l hKP) source.finite.mem_l).mpr rfl,
       (identify seq hH).mpr rfl, (core H seq).mpr strength⟩
 
-theorem ex_quality_sat_l {d K R} (ρ : Env M d) (ω κ L X F : Term d)
+theoremₛ ex_quality_sat_l {d K R} (ρ ω κ L X F)
     (source : Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) R) :
     Formula.satisfies ρ (ex_quality_m ω κ L X F) ↔
       It_local_d I (ω.eval ρ) (X.eval ρ) R (κ.eval ρ) (L.eval ρ) (F.eval ρ) ∧
@@ -146,7 +146,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "Jp" => kp_pair_l (ZF.modelsKP hZ)
 
-theorem It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ : M.Domain}
+theoremₛ It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZ)) ω κ K X R) (rank : V_d Jp δ X) (height : M.IsLimitOrdinal δ)
     (family : Em_source_d ω κ L X F) (hm : Smem_d Jp c X R) (hn : Smem_d Jp d N S)
     (card : Sc_inaccessible_d ω X L) (strength : Ex_strength_d (kp_pair_l (ZF.modelsKP hZ)) ω κ L X F)
@@ -187,13 +187,10 @@ theorem It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ : M.Domain}
   exact_pack ⟨W, K₀, K₁, hw, sx, sy, level, hW', hw', sizes', same⟩
 
 /-- 原有界池的像中包含整个支撑秩段；秩历史与编号都属于同一容器。 -/
-theorem It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZ)) ω κ K X R) (rank : V_d Jp δ X) (height : M.IsLimitOrdinal δ)
-    (family : Em_source_d ω κ L X F) (hm : Smem_d Jp c X R) (hn : Smem_d Jp d N S)
-    (card : Sc_inaccessible_d ω X L) (strength : Ex_strength_d (kp_pair_l (ZF.modelsKP hZ)) ω κ L X F)
-    (ord : M.IsOrdinal κ) (hκθ : Rd_entry_d κ θ j) (bound : M.MemberSubset L θ)
+theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
+    (source rank height family hm hn card strength ord hκθ bound)
     (hαL : M.mem α L) (hα : M.IsLimitOrdinal α) (rankB : V_d Jp α B) (hκB : M.mem κ B)
-    (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZ)) ω κ L F c d j) :
+    (ultra) :
     ∃ W Y A Q e, V_d Jp L W ∧ Er_level_d X L W ∧ M.mem W N ∧ Vr_d N L W ∧
       Eb_collapse_d ω κ L K X B F A Q Y e ∧
       M.mem Y X ∧ M.mem L Y ∧ M.mem W Y ∧ Vr_d Y L W ∧ Sc_rank_size_d Jp Y L ∧ Sc_small_d Y W ∧
@@ -282,7 +279,7 @@ private set_predicate Eo_level_native_d / eo_level_m (X L W) in M using hKP, hKP
 
 end
 
-private theorem eo_level_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X L W : Term d) :
+private theoremₛ eo_level_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X L W : Term d) :
     Formula.satisfies ρ (eo_level_m X L W) ↔ Er_level_d (X.eval ρ) (L.eval ρ) (W.eval ρ) := by
   simp (disch := first | assumption | exact hKP.1) only [eo_level_read_l, Eo_level_native_d]
   exact ⟨fun ⟨m, r, T, hT, f, hf, i⟩ => ⟨m, r, T, f, hT, hf, i⟩,
@@ -299,7 +296,7 @@ private set_predicate Eo_sizes_native_d / eo_sizes_m (Y L) in M using hKP, hKP.1
 
 end
 
-private theorem eo_sizes_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (Y L : Term d) :
+private theoremₛ eo_sizes_sat_l (hKP) .. (ρ) (Y L : Term d) :
     Formula.satisfies ρ (eo_sizes_m Y L) ↔ Sc_rank_size_d (kp_pair_l hKP) (Y.eval ρ) (L.eval ρ) := by
   simp (disch := first | assumption | exact hKP.1) only [eo_sizes_read_l, Eo_sizes_native_d]
   exact ⟨fun ⟨⟨W, hW, f, hf, r, b⟩, l⟩ => ⟨⟨W, f, hW, r, hf, b⟩,
@@ -325,7 +322,7 @@ set_predicate Eo_image_native_d / eo_image_m (ω κ L X F j B W A e) in M using 
 
 end
 
-theorem eo_image_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X F j B W A e : Term d) :
+theoremₛ eo_image_sat_l (hKP) .. (ρ) (ω κ L X F j B W A e : Term d) :
     Formula.satisfies ρ (eo_image_m ω κ L X F j B W A e) ↔
       Eo_image_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ)
         (j.eval ρ) (B.eval ρ) (W.eval ρ) (A.eval ρ) (e.eval ρ) := by
@@ -349,7 +346,7 @@ private set_predicate Eo_owned_native_d / eo_owned_m (ω κ K L X F j N B H W Y 
 
 end
 
-private theorem eo_owned_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
+private theoremₛ eo_owned_sat_l (hKP) .. (ρ)
     (ω κ K L X F j N B H W Y A Q e : Term d)
     (seq : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (L.eval ρ) (H.eval ρ)) :
     Formula.satisfies ρ (eo_owned_m ω κ K L X F j N B H W Y A Q e) ↔
@@ -402,18 +399,18 @@ end
 
 noncomputable def eo_result0_m : Formula 1 16 := eo_result0_fields_m Term.bound
 
-theorem eo_seed0_closed_l : eo_seed0_m.FreeClosed :=
+theoremₛ eo_seed0_closed_l : eo_seed0_m.FreeClosed :=
   eo_seed0_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem eo_result0_closed_l : eo_result0_m.FreeClosed :=
+theoremₛ eo_result0_closed_l : eo_result0_m.FreeClosed :=
   eo_result0_fields_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def eo_kernel_m : Formula 1 0 := Formula.forallClosure 16 (.imp eo_seed0_m eo_result0_m)
 
-theorem eo_kernel_closed_l : eo_kernel_m.FreeClosed :=
+theoremₛ eo_kernel_closed_l : eo_kernel_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨eo_seed0_closed_l, eo_result0_closed_l⟩
 
-private theorem eo_result_sat_l (hKP : M.Models KP) (ρ : Env M 16) :
+private theoremₛ eo_result_sat_l (hKP) (ρ : Env M 16) :
     Formula.satisfies ρ eo_result0_m ↔
       ∃ H, Fseq_space_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 3) H ∧
       ∃ W Y A Q e, V_d (kp_pair_l hKP) (ρ.bound 3) W ∧ Er_level_d (ρ.bound 4) (ρ.bound 3) W ∧
@@ -434,7 +431,7 @@ private theorem eo_result_sat_l (hKP : M.Models KP) (ρ : Env M 16) :
     exists_congr fun Q => exists_congr fun e => ?_
   balance [eo_owned_sat_l]
 
-theorem eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
+theoremₛ eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) eo_kernel_m := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -460,9 +457,9 @@ theorem eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     ⟨H, seq, W, Y, A, Q, e, hw, level, wn, rn, pool, yx, ly, wy, ry, sizes, small, images, exactness, boundW, cW, R_W, model, certificate⟩
 
 /-- 反射规则直接构造原池内的共同秩段；读取只使用 KP 与实际反射语句。 -/
-theorem eo_owned_l (hKP : M.Models KP)
+theoremₛ eo_owned_l (hKP)
     (rule : ∀ ρ : Env M 0, Formula.satisfies ρ eo_kernel_m)
-    {ω κ K L X R F δ c d N S j θ α B : M.Domain}
+    {ω κ K L X R F δ c d N S j θ α B}
     (source : Ep_source_d (kp_pair_l hKP) ω κ K X R)
     (rank : V_d (kp_pair_l hKP) δ X) (height : M.IsLimitOrdinal δ)
     (family : Em_source_d ω κ L X F) (ord : M.IsOrdinal κ)
@@ -519,7 +516,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Domain}
+theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (mx : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (collection : Sc_collection_d I ω X R)
     (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
@@ -573,7 +570,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
       ∃ P, N₀.mem P U₀ ∧ N₀.IsCartesianProduct KpN P d f := by
     have hf := space_mem n f hnw fs
     obtain_dep ⟨Q, hQ, wide⟩ := products m d hmw ds
-    obtain_dep ⟨P, prod⟩ := KP.kprod_exists_l hN d f
+    obtainₛ P, prod := ⟪d ×ₖ f⟫
     have sub : N₀.MemberSubset P Q := by
       intro x hx
       obtain_dep ⟨a, ha, b, hb, pair⟩ := (prod x).mp hx
@@ -657,7 +654,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
     (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have inside x (hx : M.mem x D) : M.mem x Γ₁ :=
     (carrier x).mpr ⟨((dc x).mp hx).1, yt U hUY ⟨x, ((dc x).mp hx).1⟩ ((dc x).mp hx).2⟩
-  obtain_dep ⟨u, res⟩ := ZF.exists_restriction hZF I t D
+  obtainₛ u, res := ⟪t ↾ D⟫ using I
   have fi : M.IsSetInjectionFromTo I u D C :=
     ⟨res.isSetFunctionFromTo ft.1 inside, fun x y E hx hy => ft.2 x y E ((res.2 x E).mp hx).2 ((res.2 y E).mp hy).2⟩
   have belowD a ha haL := (dc a).mpr ⟨ha, KP.v_ordinal_subset_l hN hu ⟨a, ha⟩ haL⟩
@@ -1088,7 +1085,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.raw_rank_source_l {ω c₁ N S₀ : M.Domain}
+theoremₛ It_local_d.raw_rank_source_l {ω c₁ N S₀}
     (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
     let N₀ := smdl_structure_l I (R := S₀) nx
     ∀ ground : N₀.Models ZFC,
@@ -1120,7 +1117,7 @@ theorem It_local_d.raw_rank_source_l {ω c₁ N S₀ : M.Domain}
     refine ⟨trans₀, hw₀, algebra.pair, ?_, ?_⟩
     · exact fun m A f hm sub fn => sc_finite_function_l hN source.omega trans₀ algebra.pair algebra.union hw₀ sub hm fn
     · intro A m hA hm
-      obtain_dep ⟨D, space⟩ := ZF.exists_functionSpace (ZFC.models_zf_l ground) J m A
+      obtainₛ D, space := ⟪m ⟶ A⟫ using J
       obtain_dep ⟨B, hB, mB, aB⟩ := v_joint_bound_l J rank₀ (trans₀ w hw₀ m hm) hA
       have hD : N₀.mem D U₀ := v_relations_mem_l J rank₀ limit₀ hB (fun f hf p hp => by
         have fn := (space f).mp hf
@@ -1132,7 +1129,7 @@ theorem It_local_d.raw_rank_source_l {ω c₁ N S₀ : M.Domain}
       ∃ P : N₀.Domain, N₀.mem P U₀ ∧ N₀.IsCartesianProduct J P d β := by
     obtain_dep ⟨D, hD, ds⟩ := finite.spaces ξ m hκ₀ hm
     have eq := hN.1.eq_of_same_members D d (fun f => (ds f).trans (space f).symm)
-    obtain_dep ⟨P, prod⟩ := ZF.exists_cartesianProduct (ZFC.models_zf_l ground) J d β
+    obtainₛ P, prod := ⟪d × β⟫ using J
     exact ⟨P, ZF.v_product_mem_l J (ZFC.models_zf_l ground) rank₀ limit₀ (eq ▸ hD) hβ prod, prod⟩
   have oc : Rr_closed_d I N S₀ U₀.val := by
     intro a b ha hb haU sub
@@ -1143,8 +1140,8 @@ theorem It_local_d.raw_rank_source_l {ω c₁ N S₀ : M.Domain}
   balance [loc.raw_rank_cut_l, (root.theory_l hZF hω), (root.collection_l hZF hω), root.ext, root.model]
 
 /-- 扩展器施加到自身所属原模型时，实际秩切片的恒等图供应全部施加条件。 -/
-theorem It_local_d.raw_self_l {ω c₁ N S₀ : M.Domain}
-    (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
+theoremₛ It_local_d.raw_self_l {ω c₁ N S₀}
+    (hω nx) :
     let N₀ := smdl_structure_l I (R := S₀) nx
     ∀ ground : N₀.Models ZFC,
     let hN := ZF.modelsKP (ZFC.models_zf_l ground)
@@ -1167,20 +1164,11 @@ theorem It_local_d.raw_self_l {ω c₁ N S₀ : M.Domain}
   obtain ⟨β,rankB⟩ := ZF.v_exists_l J native ha.1
   have hβ := ZF.v_mem_l J native rankB rank (height.1.transitive L hLδ α hαL)
   have hκ := ZF.v_ordinal_mem_l J native rankB hξ
-  let ρ : Env M 2 := ⟨Fin.cases X'.val (fun _ => S₀),fun _ => N⟩
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain ⟨Γ,sep⟩ := ZF.separation_exists_d hZF φ ρ N
-  have carrier x : M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x X'.val S₀ :=
-    (sep x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
-  let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
-  let ε : Env M 0 := ⟨Fin.elim0,fun _ => N⟩
-  have same x y : ψ.denote ε x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨k,fk,ks⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ε
-    (source := Γ) (target := N) (fun x _ => ⟨x,(same x x).mpr rfl⟩)
-    (fun x _ y z hy hz => ((same x y).mp hy).symm.trans ((same x z).mp hz))
-    (fun x y hx hy => (same x y).mp hy ▸ ((carrier x).mp hx).1)
+  obtainₛ Γ, carrier := ⟪x ∈ N | rd_entry0_sat_l(x, ⌜X'.val⌝ₛ, S₀)⟫
+  obtainₛ k, fk, ks := ⟪x ∈ Γ ↦ y ∈ N | x = y⟫ using I
+  case bound => exact fun x y hx hy => hy ▸ ((carrier x).mp hx).1
   have graph x y : Rd_entry_d x y k ↔ M.mem x Γ ∧ x = y :=
-    (ks x y).trans (and_congr_right fun _ => same x y)
+    ks x y
   have inj : M.IsSetInjectionFromTo I k Γ N :=
     ⟨fk,fun x y v hx hy => ((graph x v).mp hx).2.trans ((graph y v).mp hy).2.symm⟩
   have image y : Rd_entry_d y X'.val S₀ ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k := by

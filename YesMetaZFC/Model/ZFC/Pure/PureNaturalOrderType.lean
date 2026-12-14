@@ -20,7 +20,7 @@ noncomputable def specification : Formula S [] [s,s,s] := Nonlogical.BasicSetThe
 noncomputable def body : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
-theorem specification_correct (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}
+theoremₛ specification_correct (hℳ : Theory.Models ℳ theory) {relation carrier}
     (hLinear : Linear relation carrier) (output : Carrier ℳ) :
     specification.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil))) : Env (E hℳ).model [] [s,s,s]) ↔
       membership ℳ output (omega hℳ) ∧ ∃ function, Iso hℳ relation carrier output function := by
@@ -33,20 +33,20 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) {relation carrie
   · rintro ⟨hOutput,hIso⟩
     exact ⟨hOutput,(isomorphic_correct hℳ hLinear ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) output hOutput)).mpr hIso⟩
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (relation carrier output : Carrier ℳ) :
+theoremₛ body_correct (hℳ) (relation carrier output : Carrier ℳ) :
     body.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) ↔
       (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil)) ∧
         specification.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil))) : Env (E hℳ).model [] [s,s,s]) :=
   openFormula_correct (E hℳ) (PureNaturalDifferenceStage.realizes hℳ) (.conj guard specification) (.cons output (.cons relation (.cons carrier .nil)))
 
-theorem exists_body (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}
+theoremₛ exists_body (hℳ) {relation carrier : Carrier ℳ}
     (hNatural : (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil))) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) := by
   have hOrder := (natural_order_correct hℳ relation carrier).mp hNatural
   obtain_dep ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
   exact ⟨output,(body_correct hℳ relation carrier output).mpr ⟨hNatural,(specification_correct hℳ hOrder.1 output).mpr ⟨hOutput,hIso⟩⟩⟩
 
-theorem functional (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) :
+theoremₛ functional (hℳ relation carrier) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons relation (.cons carrier .nil)))) → other = output := by
   refine_balance [PureRelationFunctions.totalized_functional]
@@ -58,13 +58,13 @@ theorem functional (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier
   obtain_dep ⟨hSecond,g,hGIso⟩ := (specification_correct hℳ hOrder.1 second).mp hS.2
   balance [natural_type_unique, hOrder.1, hOrder.2.2]
 
-theorem agrees (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}
-    (hNatural : (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil))) (output : Carrier ℳ) :
+theoremₛ agrees (hℳ) ..
+    (hNatural output) :
     graph.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) ↔
       specification.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil))) : Env (E hℳ).model [] [s,s,s]) :=
   (PureRelationFunctions.totalized_agrees body (.cons relation (.cons carrier .nil)) (exists_body hℳ hNatural) output).trans
     ((body_correct hℳ relation carrier output).trans ⟨And.right,fun h => ⟨hNatural,h⟩⟩)
 
-theorem dependencies_covered : formulaCovered PureNaturalDifferenceStage.functionCovered PureNaturalDifferenceStage.relationCovered (.conj guard specification) = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureNaturalDifferenceStage.functionCovered PureNaturalDifferenceStage.relationCovered (.conj guard specification) = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureNaturalOrderType

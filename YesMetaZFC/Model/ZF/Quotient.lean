@@ -25,7 +25,7 @@ noncomputable def rk_ground : SetTheory.Structure.{u+1} where
   mem := Quotient.lift₂ (fun a b : rk_structure.{u}.Domain => a.val ∈ b.val)
     (fun _ _ _ _ h k => propext (V.mem_congr h k))
 
-theorem rk_ground_ext : Extensional rk_ground.{u} := by
+theoremₛ rk_ground_ext : Extensional rk_ground.{u} := by
   constructor
   intro x y h
   obtain ⟨a, rfl⟩ := Quotient.exists_rep x
@@ -37,7 +37,7 @@ theorem rk_ground_ext : Extensional rk_ground.{u} := by
     fun hz => (h (rk_class ⟨z, rk_domain_mem Classical.em b.property hz⟩)).mpr hz⟩
 
 /-- 商映射满射且保持、反映隶属。闭句无自由参数，任意赋值都给出相同真值。 -/
-theorem rk_ground_zf : rk_ground.{u}.Models ZF := by
+theoremₛ rk_ground_zf : rk_ground.{u}.Models ZF := by
   refine ⟨rk_ground_ext, fun s hs f => ?_⟩
   let ρ : SetTheory.Env rk_structure.{u} 0 := ⟨Fin.elim0, fun _ => ⟨V.empty, rk_domain_empty⟩⟩
   let π : rk_structure.{u}.Domain → rk_ground.{u}.Domain := rk_class

@@ -33,24 +33,19 @@ structure Ft_order_d (n b P D U : M.Domain) : Prop where
   conditions : ∀ p, M.mem p D ↔ M.mem p P ∧ M.IsRestrictionOf I b p n
   order : ∀ p q, Entry_d M p q U ↔ M.mem p D ∧ M.mem q D ∧ Fp_le_d I p q
 
-theorem Ft_order_d.order_l {n b P D U : M.Domain} (tail : Ft_order_d hZF n b P D U) : Cond_order_d M D U D :=
+theoremₛ Ft_order_d.order_l {n b P D U} (tail : Ft_order_d hZF n b P D U) : Cond_order_d M D U D :=
   ⟨fun p hp => (tail.order p p).mpr ⟨hp,hp,Fp_le_d.refl_l I p⟩,
     fun p q r hp _ hr pq qr => (tail.order p r).mpr
       ⟨hp,hr,((tail.order p q).mp pq).2.2.trans_l I ((tail.order q r).mp qr).2.2⟩,
     fun p _ pD => (KP.mem_irrefl_d (ZF.modelsKP hZF) D ((tail.order p D).mp pD).2.1).elim⟩
 
-theorem ft_order_l (n b P : M.Domain) : ∃ D U, Ft_order_d hZF n b P D U := by
-  let ρ : Env M 2 := ⟨fun i => [b,n].get i,fun _ => n⟩
-  let φ : UnarySchema 2 := { code := closedₛ Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 2) }
-  have sat p : φ.denote ρ p ↔ M.IsRestrictionOf I b p n := readₛ Formula.satisfies_isRestriction_iff I ..
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ P
-  let η : Env M 0 := ⟨Fin.elim0,fun _ => n⟩
-  let ψ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨U,_,entries⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η D
-  exact ⟨D,U,fun p => (sep p).trans (and_congr_right fun _ => sat p),
-    fun p q => (entries p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
+theoremₛ ft_order_l (n b P : M.Domain) : ∃ D U, Ft_order_d hZF n b P D U := by
+  obtainₛ D, sep := ⟪p ∈ P | Formula.satisfies_isRestriction_iff(b, p, n)⟫ using I
+  obtainₛ U, _rel, entries := ⟪p, q ∈ D | Fp_le_d(p, q)⟫ using I
+  exact ⟨D,U,sep,
+    entries⟩
 
-theorem Fp_prefix_d.tail_factor_l {ω A n C S P R W : M.Domain}
+theoremₛ Fp_prefix_d.tail_factor_l {ω A n C S P R W}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω W) :
     ∃ b D U J V F, M.mem b C ∧ (∀ q, M.mem q C → Entry_d M q b S) ∧ Ft_order_d hZF n b P D U ∧
@@ -72,30 +67,24 @@ theorem Fp_prefix_d.tail_factor_l {ω A n C S P R W : M.Domain}
     obtain_dep ⟨m,hm,ft⟩ := (product.conditions t).mp tP
     obtain_dep ⟨p,fp,joined⟩ := ft.join_l hZF ((stage.conditions q).mp hq) fb.domain cut
     exact ⟨p,(product.conditions p).mpr ⟨m,hm,fp⟩,joined⟩
-  let ρ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ q t,
-    ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,q,t) ∧
-    ⌜ft_join_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,q,t,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  have sat v p : φ.denote ρ v p ↔ ∃ q t, KPair_d M v q t ∧ Ft_join_d n q t p := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1,ft_join_sat_l hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := J) (target := P)
-    (fun v hv => by
-      obtain_dep ⟨q,hq,t,ht,qt⟩ := (pair.pair v).mp hv
-      obtain_dep ⟨p,_,joined⟩ := combine q hq t ht
-      exact ⟨p,(sat v p).mpr ⟨q,t,qt,joined⟩⟩)
-    (fun v _ p p' hp hp' => by
-      obtain_dep ⟨q,t,qt,joined⟩ := (sat v p).mp hp
-      obtain_dep ⟨q',t',qt',joined'⟩ := (sat v p').mp hp'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt qt'
-      balance [joined.unique_l hZF.1])
-    (fun v p hv hp => by
-      obtain_dep ⟨q,t,qt,joined⟩ := (sat v p).mp hp
-      obtain_dep ⟨hq,ht⟩ := pair.components_l hZF hv qt
-      obtain_dep ⟨p',hp',joined'⟩ := combine q hq t ht
-      exact (joined'.unique_l hZF.1 joined) ▸ hp')
-  have graph v p := (values v p).trans (and_congr_right fun _ => sat v p)
+  obtainₛ F, fn, graph := ⟪v ∈ J ↦ p ∈ P | ∃ q t, KPair_d(v, q, t) ∧ Ft_join_d(n, q, t, p)⟫ using I
+  case total =>
+    intro v hv
+    obtain_dep ⟨q,hq,t,ht,qt⟩ := (pair.pair v).mp hv
+    obtain_dep ⟨p,_,joined⟩ := combine q hq t ht
+    exact ⟨p,⟨q,t,qt,joined⟩⟩
+  case unique =>
+    intro v _ p p' hp hp'
+    obtain_dep ⟨q,t,qt,joined⟩ := hp
+    obtain_dep ⟨q',t',qt',joined'⟩ := hp'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt qt'
+    balance [joined.unique_l hZF.1]
+  case bound =>
+    intro v p hv hp
+    obtain_dep ⟨q,t,qt,joined⟩ := hp
+    obtain_dep ⟨hq,ht⟩ := pair.components_l hZF hv qt
+    obtain_dep ⟨p',hp',joined'⟩ := combine q hq t ht
+    exact (joined'.unique_l hZF.1 joined) ▸ hp'
   have mapped v v' p p' (vp : Entry_d M v p F) (vp' : Entry_d M v' p' F) :
       Entry_d M p p' R ↔ Entry_d M v v' V := by
     obtain_dep ⟨hv,q,t,qt,joined⟩ := (graph v p).mp vp
@@ -148,11 +137,11 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
   (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 include hM hN inj full
 
-theorem fp_block_pull_l {ω A W : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ fp_block_pull_l {ω A W} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W)
-    {n p : N.Domain} (hn : N.mem n (e ω)) (block : Fp_at_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e A) n p) :
+    {n p} (hn : N.mem n (e ω)) (block : Fp_at_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e A) n p) :
     ∃ k q, M.mem k ω ∧ Fp_at_d (kp_pair_l (ZF.modelsKP hM)) ω A k q ∧ e k = n ∧ e q = p := by
-  obtain_dep ⟨Z,union⟩ := KP.exists_union (ZF.modelsKP hM) W
+  obtainₛ Z, union := ⟪⋃W⟫
   obtain_dep ⟨S,rows⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hM)) hM hw Z
   have rows' := image_fseq_l hM hN e inj full hw hw' rows
   have fa' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fa
@@ -170,7 +159,7 @@ theorem fp_block_pull_l {ω A W : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega
   obtain_dep ⟨k,q,hk,_,ek,eq⟩ := image_finite_function_pull_l hM hN e inj full hw hw' hn bounded
   exact_pack ⟨k,q,hk,(image_fp_at_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full).mpr (ek.symm ▸ eq.symm ▸ block),ek,eq⟩
 
-private theorem fp_order_image_l {C S : M.Domain}
+private theoremₛ fp_order_image_l {C S}
     (order : ∀ p q, Entry_d M p q S ↔ M.mem p C ∧ M.mem q C ∧ Fp_le_d (kp_pair_l (ZF.modelsKP hM)) p q) :
     ∀ p q, Entry_d N p q (e S) ↔ N.mem p (e C) ∧ N.mem q (e C) ∧ Fp_le_d (kp_pair_l (ZF.modelsKP hN)) p q := by
   intro p q
@@ -186,9 +175,8 @@ private theorem fp_order_image_l {C S : M.Domain}
     exact (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1 p₀ q₀ S).mp
       ((order p₀ q₀).mpr ⟨hp₀,hq₀,by balance [Iff.mpr, image_fp_le_l, ZF.modelsKP]⟩)
 
-theorem Fp_prefix_d.ground_image_l {ω A W n C S : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
-    (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W) (hn : M.mem n ω)
+theoremₛ Fp_prefix_d.ground_image_l {ω A W n C S}
+    (hw hw' fa) (hn : M.mem n ω)
     (stage : Fp_prefix_d hM ω A n C S) : Fp_prefix_d hN (e ω) (e A) (e n) (e C) (e S) := by
   refine ⟨fun p => ⟨?_,?_⟩,by balance [fp_order_image_l, stage.order]⟩
   · intro hp
@@ -200,9 +188,8 @@ theorem Fp_prefix_d.ground_image_l {ω A W n C S : M.Domain}
     subst k
     exact (full C p).mpr ⟨q,(stage.conditions q).mpr fq,eq⟩
 
-theorem Fp_product_d.ground_image_l {ω A W P R : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
-    (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W)
+theoremₛ Fp_product_d.ground_image_l {ω A W P R}
+    (hw hw' fa)
     (product : Fp_product_d hM ω A P R) : Fp_product_d hN (e ω) (e A) (e P) (e R) := by
   refine ⟨fun p => ⟨?_,?_⟩,by balance [fp_order_image_l, product.order]⟩
   · intro hp
@@ -213,9 +200,8 @@ theorem Fp_product_d.ground_image_l {ω A W P R : M.Domain}
     obtain_dep ⟨k,q,hk,fq,_,eq⟩ := fp_block_pull_l hM hN e inj full hw hw' fa hn block
     exact (full P p).mpr ⟨q,(product.conditions q).mpr ⟨k,hk,fq⟩,eq⟩
 
-theorem Fp_stage_d.ground_image_l {ω A W n C S b : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
-    (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W) (hn : M.mem n ω)
+theoremₛ Fp_stage_d.ground_image_l {ω A W n C S b}
+    (hw hw' fa hn)
     (stage : Fp_stage_d hM ω A n C S b) : Fp_stage_d hN (e ω) (e A) (e n) (e C) (e S) (e b) := by
   refine ⟨by balance [stage.stage.ground_image_l] ,?_,(image_member_l e inj full).mpr stage.member,?_⟩
   · intro p hp
@@ -239,10 +225,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Prod_d.right_surjection_l {Q T P U C R b X Y : M.Domain} (product : Prod_d hZF Q T P U C R)
+theoremₛ Prod_d.right_surjection_l {Q T P U C R b X Y} (product : Prod_d hZF Q T P U C R)
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (K : Cond_order_d M C R C)
     (hb : M.mem b Q) (top : ∀ q, M.mem q Q → Entry_d M q b T) (collapse : Psurj_d hZF P U P X Y)
-    {G : M.Domain → Prop} (generic : Generic_d M C R C G)
+    {G} (generic : Generic_d M C R C G)
     (j : M.Domain → (Internal.extension_l M hZF C R C G).Domain) (ground : ∀ x, Gval_d M C R C G x (j x)) :
     let E := Internal.extension_l M hZF C R C G
     let J := kpair_interpretation_l E (extension_ext_l K hZF generic) (internal_pair_l K hZF generic)
@@ -266,10 +252,7 @@ theorem Prod_d.right_surjection_l {Q T P U C R b X Y : M.Domain} (product : Prod
     exact ⟨e u,commute X ▸ (image_member_l e inj full).mpr hu,
       (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hD)) hE.1 u v f).mp uv⟩
 
-theorem Prod_d.right_collapses_l {Q T P U C R b X Y a : M.Domain} (product : Prod_d hZF Q T P U C R)
-    (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) (K : Cond_order_d M C R C)
-    (hb : M.mem b Q) (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    (collapse : Psurj_d hZF P U P X Y) (ha : M.mem a C) : Collapses_d C R C a X Y := by
+theoremₛ Prod_d.right_collapses_l {Q T P U C R b X Y a} (product O L K hb top collapse) (ha : M.mem a C) : Collapses_d C R C a X Y := by
   obtain_dep ⟨t,ct,nt,_⟩ := zf_check_l M hZF ha X
   obtain_dep ⟨w,cw,nw,_⟩ := zf_check_l M hZF ha Y
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
@@ -330,20 +313,20 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem fseq_pair_absorption_l {Q T P U b ω κ : M.Domain}
+theoremₛ fseq_pair_absorption_l {Q T P U b ω κ}
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P)
     (hw : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I Q κ)
     (space : Fseq_space_d I ω κ P)
     (order : ∀ p q, Entry_d M p q U ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
     (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {H : M.Domain → Prop} (small : Generic_d M Q T Q H) (hb : H b)
+    {H} (small : Generic_d M Q T Q H) (hb : H b)
     (j : M.Domain → (Internal.extension_l M hZF Q T Q H).Domain)
     (checks : ∀ x t, Check_d M b x t → Qval_d M Q T Q H t (j x))
-    {J : (Internal.extension_l M hZF Q T Q H).Domain}
+    {J}
     (same : ∀ x y, (Internal.extension_l M hZF Q T Q H).mem x (j P) → (Internal.extension_l M hZF Q T Q H).mem y (j P) →
       (Entry_d (Internal.extension_l M hZF Q T Q H) x y (j U) ↔ Entry_d (Internal.extension_l M hZF Q T Q H) x y J))
     (K : Cond_order_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P))
-    {G : (Internal.extension_l M hZF Q T Q H).Domain → Prop}
+    {G}
     (generic : Generic_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G) :
     ∃ F : M.Domain → Prop, Generic_d M P U P F ∧
       Miso_over_d (Internal.extension_l M hZF P U P F)
@@ -376,10 +359,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_prefix_d.tail_extension_l {ω A n C S P R W : M.Domain}
+theoremₛ Fp_prefix_d.tail_extension_l {ω A n C S P R W}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω W)
-    {H : M.Domain → Prop} (small : Generic_d M C S C H) :
+    {H} (small : Generic_d M C S C H) :
     let E := Internal.extension_l M hZF C S C H
     let hE := preserves_zf_l (stage.order_l hZF) hZF small
     ∃ b D U, H b ∧ Ft_order_d hZF n b P D U ∧ M.mem b D ∧
@@ -450,21 +433,21 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC) {V : Structure.{v}}
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem fseq_pair_real_l {Q T P U b ω α κ : M.Domain}
+theoremₛ fseq_pair_real_l {Q T P U b ω α κ}
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P)
     (hw : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ)
     (smallSpace : Fseq_space_d I ω α Q) (bound : M.MemberSubset α κ)
     (space : Fseq_space_d I ω κ P)
     (order : ∀ p q, Entry_d M p q U ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
     (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {H : M.Domain → Prop} (small : Generic_d M Q T Q H) (hb : H b)
+    {H} (small : Generic_d M Q T Q H) (hb : H b)
     (j : M.Domain → (Internal.extension_l M hZF Q T Q H).Domain)
     (checks : ∀ x t, Check_d M b x t → Qval_d M Q T Q H t (j x))
-    {J : (Internal.extension_l M hZF Q T Q H).Domain}
+    {J}
     (same : ∀ x y, (Internal.extension_l M hZF Q T Q H).mem x (j P) → (Internal.extension_l M hZF Q T Q H).mem y (j P) →
       (Entry_d (Internal.extension_l M hZF Q T Q H) x y (j U) ↔ Entry_d (Internal.extension_l M hZF Q T Q H) x y J))
     (K : Cond_order_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P))
-    {G : (Internal.extension_l M hZF Q T Q H).Domain → Prop}
+    {G}
     (generic : Generic_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G) :
     ∃ F : M.Domain → Prop, Generic_d M P U P F ∧
       Miso_over_d (Internal.extension_l M hZF P U P F)
@@ -506,7 +489,7 @@ universe u v
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Fp_prefix_d.first_map_l {ω A o one C S κ P U : M.Domain}
+theoremₛ Fp_prefix_d.first_map_l {ω A o one C S κ P U}
     (stage : Fp_prefix_d hZF ω A one C S) (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x o)
     (succ : M.SuccessorOf one o) (fa : M.IsSetFunction I A) (alphabet : Entry_d M o κ A)
     (space : Fseq_space_d I ω κ P) (L : Cond_order_d M P U P)
@@ -521,16 +504,12 @@ theorem Fp_prefix_d.first_map_l {ω A o one C S κ P U : M.Domain}
     obtain_dep ⟨α,n,oα,hn,fp⟩ := fc.coordinates o p op
     have eq := fa.2 o α κ oα alphabet
     exact ⟨p,(space p).mpr ⟨n,hn,eq ▸ fp⟩,op⟩
-  let ρ : Env M 1 := ⟨fun _ => o,fun _ => o⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 2) .newest (.bound 1) }
-  have sat c p : φ.denote ρ c p ↔ Entry_d M o p c := readₛ entry_sat_l M hZF.1 ..
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := P)
-    (fun c hc => (row c hc).elim fun p hp => ⟨p,(sat c p).mpr hp.2⟩)
-    (fun c hc p q hp hq => ((stage.conditions c).mp hc).function.2 o p q ((sat c p).mp hp) ((sat c q).mp hq))
-    (fun c p hc hp => by
-      obtain_dep ⟨q,hq,oq⟩ := row c hc
-      exact ((stage.conditions c).mp hc).function.2 o q p oq ((sat c p).mp hp) ▸ hq)
-  have graph c p := (values c p).trans (and_congr_right fun _ => sat c p)
+  obtainₛ F, fn, graph := ⟪c ∈ C ↦ p ∈ P | Entry_d(o, p, c)⟫ using I
+  case unique => exact fun c hc p q hp hq => ((stage.conditions c).mp hc).function.2 o p q hp hq
+  case bound =>
+    intro c p hc hp
+    obtain_dep ⟨q,hq,oq⟩ := row c hc
+    exact ((stage.conditions c).mp hc).function.2 o q p oq hp ▸ hq
   have onto p (hp : M.mem p P) : ∃ c, Entry_d M c p F := by
     obtain_dep ⟨o₀,empty₀,ho⟩ := hw.1.1
     have eq := hZF.1.eq_of_same_members o₀ o (fun z => iff_of_false (empty₀ z) (empty z))
@@ -559,11 +538,8 @@ theorem Fp_prefix_d.first_map_l {ω A o one C S κ P U : M.Domain}
     have eq := ((stage.conditions c).mp hc).function.2 o r p or op
     exact (order p q).mpr ⟨fn.output_mem_of_pairMember cp,fn.output_mem_of_pairMember dq,eq ▸ qr⟩
 
-theorem Fp_prefix_d.first_generic_l {V : Structure.{v}} {ω A o one C S κ P U : M.Domain}
-    (stage : Fp_prefix_d hZF ω A one C S) (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x o)
-    (succ : M.SuccessorOf one o) (fa : M.IsSetFunction I A) (alphabet : Entry_d M o κ A)
-    (space : Fseq_space_d I ω κ P) (L : Cond_order_d M P U P)
-    (order : ∀ p q, Entry_d M p q U ↔ M.mem p P ∧ M.mem q P ∧ M.MemberSubset q p)
+theoremₛ Fp_prefix_d.first_generic_l {V : Structure.{v}} {ω A o one C S κ P U : M.Domain}
+    (stage hw empty succ fa alphabet space L order)
     {G : M.Domain → Prop} (generic : Generic_d M P U P G) :
     ∃ H : M.Domain → Prop, Generic_d M C S C H ∧
       Miso_over_d (Internal.extension_l M hZF C S C H) (Internal.extension_l M hZF P U P G) (Gval_d M C S C H) (Gval_d M P U P G) ∧
@@ -601,11 +577,11 @@ universe u v
 variable {M : Structure.{u}} (hZF : M.Models ZF) {V : Structure.{v}}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Fp_prefix_d.named_real_l {ω A n C S P R W τ : M.Domain} {H G : M.Domain → Prop}
+theoremₛ Fp_prefix_d.named_real_l {ω A n C S P R W τ} {H G}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω W)
     (generic : Generic_d M P R P G) (same : ∀ p, H p ↔ M.mem p C ∧ G p)
-    (k : M.Domain → V.Domain) {x : V.Domain} (named : Fn_value_d hZF k C S C ω τ H x) :
+    (k : M.Domain → V.Domain) {x} (named : Fn_value_d hZF k C S C ω τ H x) :
     Fn_value_d hZF k P R P ω τ G x ∧
       ∀ y : (Internal.extension_l M hZF P R P G).Domain, Qval_d M P R P G τ y → Rp_value_d hZF ω A P R G y := by
   have eq : H = (fun p => M.mem p C ∧ G p) := funext fun p => propext (same p)
@@ -634,10 +610,10 @@ universe u v
 variable {M : Structure.{u}} (hZF : M.Models ZF) {V : Structure.{v}}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Fp_prefix_d.countable_extend_l {ω A n C S P R W : M.Domain}
+theoremₛ Fp_prefix_d.countable_extend_l {ω A n C S P R W}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω W)
-    (s : Nat → M.Domain) (onto : Function.Surjective s) {H : M.Domain → Prop}
+    (s : Nat → M.Domain) (onto : Function.Surjective s) {H}
     (small : Generic_d M C S C H) :
     ∃ G : M.Domain → Prop, Generic_d M P R P G ∧ (∀ p, H p ↔ M.mem p C ∧ G p) ∧
       ∀ k : M.Domain → V.Domain, ∀ τ x, Fn_value_d hZF k C S C ω τ H x →
@@ -667,13 +643,13 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC) {V : Structure.{v}}
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T : M.Domain}
+theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
     (product : Fp_product_d hZF ω A P R) (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω W)
     (empty : ∀ x, ¬ M.mem x o) (alphabet : Entry_d M o κ A) (hκ : M.IsUncountableCardinal I ω κ)
     (smallSpace : Fseq_space_d I ω α Q) (bound : M.MemberSubset α κ)
     (O : Cond_order_d M Q T Q)
     (smallOrder : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
-    (s : Nat → M.Domain) (onto : Function.Surjective s) {H : M.Domain → Prop} (small : Generic_d M Q T Q H) :
+    (s : Nat → M.Domain) (onto : Function.Surjective s) {H} (small : Generic_d M Q T Q H) :
     ∃ G : M.Domain → Prop, Generic_d M P R P G ∧
       ∃ ι : (Internal.extension_l M hZF Q T Q H).Domain → (Internal.extension_l M hZF P R P G).Domain,
         Function.Injective ι ∧ (∀ a y, y ∈ ι a ↔ ∃ z, z ∈ a ∧ ι z = y) ∧
@@ -762,15 +738,15 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
   (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 include inj full
 
-theorem Rp_value_d.ground_image_l {ω A W P R : M.Domain}
+theoremₛ Rp_value_d.ground_image_l {ω A W P R}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W) (product : Fp_product_d hM ω A P R)
-    {G : M.Domain → Prop} {H : N.Domain → Prop}
+    {G} {H}
     (g : Generic_d M P R P G) (h : Generic_d N (e P) (e R) (e P) H) (same : ∀ p, G p ↔ H (e p))
     (j : M.Domain → (Internal.extension_l M hM P R P G).Domain) (base : ∀ a, Gval_d M P R P G a (j a))
     (k : N.Domain → (Internal.extension_l N hN (e P) (e R) (e P) H).Domain)
     (ground : ∀ a, Gval_d N (e P) (e R) (e P) H a (k a))
-    {x : (Internal.extension_l M hM P R P G).Domain} (real : Rp_value_d hM ω A P R G x) :
+    {x} (real : Rp_value_d hM ω A P R G x) :
     ∃ y, Rp_value_d hN (e ω) (e A) (e P) (e R) H y ∧ Fn_read_d (k ∘ e) j x y := by
   have product' := product.ground_image_l hM hN e inj full hw hw' fa
   have fa' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fa
@@ -814,12 +790,12 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c X R θ : M.Domain}
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Models ZF)
 include trans rank
 
-theorem Smem_d.product_real_names_l
-    {ω A P T W : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Domain}
+theoremₛ Smem_d.product_real_names_l
+    {ω A P T W}
     (hw : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsOmega ω)
     (fa : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP native)) A ω W) (product : Fp_product_d native ω A P T)
-    {H : M.Domain → Prop} (generic : Generic_d M P.val T.val P.val H)
+    {H} (generic : Generic_d M P.val T.val P.val H)
     (j : M.Domain → (Internal.extension_l M hZF P.val T.val P.val H).Domain)
     (ground : ∀ a, Gval_d M P.val T.val P.val H a (j a)) :
     let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
@@ -871,14 +847,9 @@ theorem Smem_d.product_real_names_l
   exact ⟨σ,by balance [stage₀.stage.named_real_l]⟩
 
 /-- 原、背景两个 R* 通过完整实数图双向对应，且共用给定的全泛型。 -/
-theorem Smem_d.product_reals_l
-    {ω A P T W : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Domain}
-    (hw : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsOmega ω)
-    (fa : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsSetFunctionFromTo
-      (kp_pair_l (ZF.modelsKP native)) A ω W) (product : Fp_product_d native ω A P T)
-    {H : M.Domain → Prop} (generic : Generic_d M P.val T.val P.val H)
-    (j : M.Domain → (Internal.extension_l M hZF P.val T.val P.val H).Domain)
-    (ground : ∀ a, Gval_d M P.val T.val P.val H a (j a)) :
+theoremₛ Smem_d.product_reals_l
+    ..
+    (hw fa product) (generic j ground) :
     let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
     let G : N.Domain → Prop := H ∘ Subtype.val
     ∃ l : N.Domain → (Internal.extension_l N native P T P G).Domain,
@@ -928,21 +899,21 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 
-theorem Smem_d.countable_absorb_names_l {c X R θ : M.Domain}
+theoremₛ Smem_d.countable_absorb_names_l {c X R θ}
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (trans : M.TransitiveSet X)
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) θ X)
     (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Models ZF)
-    {ω A P T W o κ : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Domain}
+    {ω A P T W o κ}
     (hw : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsOmega ω)
     (fa : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP native)) A ω W) (product : Fp_product_d native ω A P T)
     (empty : ∀ x, ¬ (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).mem x o)
     (alphabet : Entry_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1) o κ A)
     (hκ : M.IsUncountableCardinal (kp_pair_l (ZF.modelsKP hZF)) ω.val κ.val)
-    {α Q S : M.Domain} (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω.val α Q)
+    {α Q S} (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω.val α Q)
     (bound : M.MemberSubset α κ.val) (O : Cond_order_d M Q S Q)
     (order : ∀ p q, Entry_d M p q S ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p)
-    (s : Nat → M.Domain) (onto : Function.Surjective s) {H : M.Domain → Prop}
+    (s : Nat → M.Domain) (onto : Function.Surjective s) {H}
     (small : Generic_d M Q S Q H) :
     ∃ G, Generic_d M P.val T.val P.val G ∧
       ∃ ι : (Internal.extension_l M hZF Q S Q H).Domain → (Internal.extension_l M hZF P.val T.val P.val G).Domain,

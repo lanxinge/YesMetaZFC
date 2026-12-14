@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem jh_definable_l (hM : M.Models KPi) {a s U C : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ jh_definable_l (hM : M.Models KPi) {a s U C} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf s a) (hU : Jh_value_d a U) (hC : Jh_value_d s C)
     (hn : Nonempty {x : M.Domain // M.mem x U}) {n} (φ : UnarySchema n) (ρ : Env (rt_model_l U hn) n) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ ∃ hx : M.mem x U, φ.denote ρ ⟨x, hx⟩ := by

@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.System
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 支撑极限的原公式
 
@@ -36,7 +36,7 @@ set_predicate Row_limit_formula_d / row_limit_m (ω δ F H σ D V) in M
     (∀ v ∈ V, ∃ p q, kpair_sat_l(v, p, q)) ∧
     ∀ p q, entry_sat_l(p, q, V) ↔ p ∈ D ∧ q ∈ D ∧ row_lim_le_sat_l(H, p, q)⟫
 
-theorem row_limit_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (ω δ F H σ D V : Term n) :
+theoremₛ row_limit_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (ω δ F H σ D V : Term n) :
     Formula.satisfies ρ (row_limit_m k ω δ F H σ D V) ↔
       Row_limit_d I k (ω.eval ρ) (δ.eval ρ) (F.eval ρ) (H.eval ρ) (σ.eval ρ) (D.eval ρ) (V.eval ρ) := by
   simp only [row_limit_m, Formula.satisfies_conj_iff,
@@ -47,7 +47,7 @@ theorem row_limit_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (ω �
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.sup, h.conditions, h.graph, h.relation⟩⟩
 
 /-- 极限的坐标域、条件集及完整关系图都由阶段序列唯一确定。 -/
-theorem row_limit_unique_l (hE : Extensional M) {k ω δ F H σ D V σ' D' V'}
+theoremₛ row_limit_unique_l (hE) {k ω δ F H σ D V σ' D' V'}
     (h : Row_limit_d I k ω δ F H σ D V) (h' : Row_limit_d I k ω δ F H σ' D' V') :
     σ = σ' ∧ D = D' ∧ V = V' := by
   have hσ := h.sup.eq hE h'.sup
@@ -57,7 +57,7 @@ theorem row_limit_unique_l (hE : Extensional M) {k ω δ F H σ D V σ' D' V'}
   exact ⟨rfl, rfl, entry_ext_l M hE h.graph h'.graph (fun p q => (h.relation p q).trans (h'.relation p q).symm)⟩
 
 /-- 极限条件在任一阶段的实际限制属于该阶段；与限制见证的选择无关。 -/
-theorem row_lim_prefix_l (hE : Extensional M) {k ω σ F p α B a} (hp : Row_lim_d I k ω σ F p)
+theoremₛ row_lim_prefix_l (hE) {k ω σ F p α B a} (hp : Row_lim_d I k ω σ F p)
     (hB : Entry_d M α B F) (ha : M.IsRestrictionOf I a p α) : M.mem a B := by
   obtain_dep ⟨b, hb, hbp⟩ := hp.2.2 α B hB
   exact (ha.eq hE hbp).symm ▸ hb

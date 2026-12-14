@@ -16,10 +16,10 @@ local_alias "I" => kp_pair_l K
 
 /-- 给定原树族的实际名字预算，地面 HC 到真实小泛型扩张 HC 保持
     包含参数谓词的每个有限公式。扩张谓词由同一棵原正树投影得到。 -/
-theorem co_family_hc_image_l {ω Ω Λ A W τ : M.Domain}
+theoremₛ co_family_hc_image_l {ω Ω Λ A W τ}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (oβ : M.IsOrdinal d.β)
     (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
-    {B R Y W' μ b : M.Domain} (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    {B R Y W' μ b} (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z B R B G).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
@@ -92,7 +92,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 给定实际准备 Woodin 与低秩偏序，计算所需的两份名字幂集界。 -/
-theorem Co_family_budget_d.forcing_names_l {ω Ω Λ A V B : M.Domain}
+theoremₛ Co_family_budget_d.forcing_names_l {ω Ω Λ A V B}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (hΛ : M.IsOrdinal Λ)
     (hV : V_d I d.η V) (bV : M.mem B V) :
     ∃ W τ Y W' μ, M.IsOrdinal d.β ∧ M.IsPowerSetOf W ω ∧ M.CardinalLessOrEqual I W τ ∧ M.mem τ d.β ∧
@@ -101,9 +101,9 @@ theorem Co_family_budget_d.forcing_names_l {ω Ω Λ A V B : M.Domain}
   have eq := hω.eq_l Z.1 hw
   subst w
   have wV := ZF.v_ordinal_mem_l I Z hV wη
-  obtain_dep ⟨Y,prod⟩ := ZF.exists_cartesianProduct Z I ω B
-  obtain_dep ⟨W,pow⟩ := ZF.exists_powerSet Z ω
-  obtain_dep ⟨W',pow'⟩ := ZF.exists_powerSet Z Y
+  obtainₛ Y, prod := ⟪ω × B⟫ using I
+  obtainₛ W, pow := ⟪𝒫(ω)⟫
+  obtainₛ W', pow' := ⟪𝒫(Y)⟫
   have lim := reg.isLimitOrdinal
   have YV := ZF.v_product_mem_l I Z hV lim wV bV prod
   obtain_dep ⟨τ,τη,size⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim wV pow)
@@ -114,8 +114,8 @@ theorem Co_family_budget_d.forcing_names_l {ω Ω Λ A V B : M.Domain}
 
 /-- 从强迫的实际秩界起选准备预算。两份地面幂集都由同一个准备 Woodin 界住，
     因此可直接供 K5 的整族提升和随后的小壳构造使用。 -/
-theorem co_family_forcing_budget_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (ξΛ : M.mem ξ Λ)
+theoremₛ co_family_forcing_budget_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R}
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) (hΛ) (ξΛ : M.mem ξ Λ)
     (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
     (ba : Baire_d I ω B₀) (tc : Tc_d B₀ K₀) (la : La_d K₀ A) (aB : M.MemberSubset A B₀)
@@ -134,11 +134,11 @@ theorem co_family_forcing_budget_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R : M.Domai
 
 /-- 实际外部准备片段只使用低于原准备 Woodin 的偏序。扩张自己的 ω₁、
     实数域和带参数壳都在原 χ 的字面像中重新构造。 -/
-theorem co_family_outer_hull_l {ω Ω Λ A V : M.Domain}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (acc : Acc M.mem d.η)
+theoremₛ co_family_outer_hull_l {ω Ω Λ A V}
+    (d hw) (acc : Acc M.mem d.η)
     (rank : V_d I d.η V)
-    {B R b : M.Domain} (bV : M.mem B V) (rV : M.mem R V)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    {B R b} (bV) (rV : M.mem R V)
+    (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z B R B G).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a)) :
@@ -176,28 +176,25 @@ theorem co_family_outer_hull_l {ω Ω Λ A V : M.Domain}
   have wC := ZF.v_ordinal_mem_l J ZE rc wχ
   obtain_dep ⟨c,R',src⟩ := il_smem_exists_l KE ⟨e ω,wC⟩
   obtain_dep ⟨f,enum⟩ := ZFC.inaccessible_enumeration_l J CE hω wχ reg' strong' rc
-  obtain_dep ⟨g,inv⟩ := ZF.exists_inverseBijection ZE J enum
-  obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet ZE (e d.η)
+  obtainₛ g, inv := ⟪invₛ(f)⟫ via enum
+  obtainₛ P, pow := ⟪𝒫(e d.η)⟫
   obtain_dep ⟨B',ba⟩ := baire_exists_l J ZE hω
   have bC := ZF.v_function_space_mem_l J ZE rc reg'.isLimitOrdinal wC (fun _ h => h) ba.2
   have includeB : E.MemberSubset B' C := ZF.h_transitive_l J ZE layer B' bC
-  obtain_dep ⟨j,jj⟩ := ZF.exists_inclusionInjection ZE J includeB
+  obtainₛ j, jj := ⟪B' ↪ C⟫ using J via includeB
   exact_pack ⟨Ω',C,c,R',P,B',isΩ,Ωχ,wd,reg',strong',layer,src,⟨g,inv.1⟩,pow,strong'.2 _ ηχ P pow,
     ba,ZF.exists_compositionInjection ZE J jj inv.1,fun A' h =>
       ZF.h_subsets_l J ZE reg'.isLimitOrdinal layer bC A' h⟩
 
 /-- 提升已经选定的实际树族。对同一个高度检验谓词应用 K5 的解析性句子，
     得到扩张自己的完整准备预算。 -/
-theorem co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b : M.Domain}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
-    (ad : Acc M.mem d.η) (rank : V_d I d.η V) (bV : M.mem B V) (rV : M.mem R V)
+theoremₛ co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b}
+    (d hw hΩ)
+    (ad : Acc M.mem d.η) (rank bV rV)
     (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
     (prod : M.IsCartesianProduct I Y ω B) (pow' : M.IsPowerSetOf W' Y)
     (size' : M.CardinalLessOrEqual I W' μ) (μβ : M.mem μ d.β)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
-    (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
-    (ef : ∀ a x, (extension_l M Z B R B G).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a)) :
+    (O) {G} (gen e gb ei ef ec) :
     let E := extension_l M Z B R B G
     let ZE := preserves_zf_l O Z gen
     let CE := preserves_zfc_l O CM gen
@@ -255,7 +252,7 @@ theorem co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b : M.Domain}
         (fun i : Fin 4 => [e ω,e d.Fω,e L,e d.Jω].get i) by
       funext i
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => Fin.elim0 j))) i) ▸ sat'.mpr h
-  obtain_dep ⟨w,wi⟩ := ZF.exists_inclusionInjection ZE J (reg.isCardinal.1.transitive.memberSubset (mem.mpr d.omega_lt))
+  obtainₛ w, wi := ⟪(e ω) ↪ (e d.χ)⟫ using J via (reg.isCardinal.1.transitive.memberSubset (mem.mpr d.omega_lt))
   obtain_dep ⟨u,ui⟩ := d.count_trees
   let d' : Co_family_budget_d CE (e ω) Ω' (e Λ) A' := {
     η := e d.η, χ := e d.χ, β := e d.β, C := C, c := c, R := R', power := P,
@@ -281,8 +278,8 @@ theorem co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b : M.Domain}
     test_templates := fun n φ => by
       obtain_dep ⟨T,S,t,s,_,t',c⟩ := eTemplates n φ
       exact ⟨e T,e S,mem.mpr t,mem.mpr s,c,t'⟩ }
-  obtain_dep ⟨g,ig⟩ := ZF.exists_identityBijection Z I ω
-  obtain_dep ⟨h,ih⟩ := ZF.exists_identityBijection ZE J (e ω)
+  obtainₛ g, ig := ⟪idₛ(ω)⟫ using I
+  obtainₛ h, ih := ⟪idₛ(e ω)⟫ using J
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨g,ig.1⟩
   have wΩ' := (isΩ.2 (e ω) (bb.1.isOrdinal (ZF.modelsKP ZE))).mpr ⟨h,ih.1⟩
   have small : Kh_counted_d ω = Hmem_d I Ω := funext fun x => propext (kc_cover_hmem_l Z (x := x) hΩ wΩ)
@@ -290,16 +287,8 @@ theorem co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b : M.Domain}
   exact_pack ⟨Ω',A',d',isΩ,rfl,rfl,fun x => (base x).1,old,small ▸ small' ▸ truth⟩
 
 /-- 原偏序的一个地面秩界同时确定原树族、名字预算及其在同一扩张中的解释。 -/
-theorem co_hc_small_forcing_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R b : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (ξΛ : M.mem ξ Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ b, M.mem b Λ ∧ M.mem a b ∧ Woodin_d I b)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
-    (ba : Baire_d I ω B₀) (tc : Tc_d B₀ K₀) (la : La_d K₀ A) (aB : M.MemberSubset A B₀)
-    (rank : V_d I ξ V₀) (bV : M.mem B V₀) (rV : M.mem R V₀)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
-    (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
-    (ef : ∀ a x, (extension_l M Z B R B G).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a)) :
+theoremₛ co_hc_small_forcing_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R b}
+    (hw hΩ hΛ ξΛ cof Λm meas acc ba tc la aB rank bV rV O) {G} (gen e gb ei ef ec) :
     let E := extension_l M Z B R B G
     let ZE := preserves_zf_l O Z gen
     let CE := preserves_zfc_l O CM gen

@@ -11,8 +11,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_iterable_d.pullback_l (Z : M.Models ZF)
-    {a X U c A R b Y V d B S j : M.Domain}
+theoremₛ Dj_iterable_d.pullback_l (Z : M.Models ZF)
+    {a X U c A R b Y V d B S j}
     (it : Dj_iterable_d (ZF.modelsKP Z) b Y V) (sx : Dj_stage_d a X U) (sy : Dj_stage_d b Y V)
     (mx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (my : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y V d B S)
@@ -33,8 +33,8 @@ theorem Dj_iterable_d.pullback_l (Z : M.Models ZF)
   balance [h₀.copy_no_stop_l, ((dj_copy_check_iff_l Z h₀ h).mp rec.1), hβ.predecessor_mem]
 
 /-- 第一归约的向下延拓保留原归约，同时给出实际可迭代的单测度源层。 -/
-theorem Dj_iterable_d.downward_extension_l (Z : M.Models ZF)
-    {ω D U A α c C R ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ e₀ S₀ j : M.Domain}
+theoremₛ Dj_iterable_d.downward_extension_l (Z)
+    {ω D U A α c C R ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ e₀ S₀ j}
     (it : Dj_iterable_d (ZF.modelsKP Z) D C U) (hw : M.IsOmega ω)
     (stage : Dj_stage_d D C U) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (sc : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) C U c A R)

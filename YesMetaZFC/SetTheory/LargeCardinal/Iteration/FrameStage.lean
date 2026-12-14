@@ -12,8 +12,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem It_frames_d.first_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
-    {ω c D f e s₀ y : M.Domain} (h : It_frames_d hZF idx ω c D f)
+theoremₛ It_frames_d.first_l (hZF : M.Models ZF) {n} {idx}
+    {ω c D f e s₀ y} (h : It_frames_d hZF idx ω c D f)
     (v₀ : Fin (n+1) → M.Domain) (empty : ∀ x, ¬ M.mem x e)
     (first : Rd_entry_d e s₀ f) (code₀ : Rt_tuple_d v₀ s₀) (hy : M.mem y ω)
     (outside : ¬ M.mem y (v₀ (idx 6))) :
@@ -22,16 +22,10 @@ theorem It_frames_d.first_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
       ¬ M.mem y (v (idx 6)) ∧ M.mem y (w (idx 6)) := by
   classical
   have hw := (h.read_l hZF v₀ first code₀).tree.omega
-  let ρ : Env M 2 := ⟨fun i => [f,y].get i,fun _ => y⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ s m,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,s,⌜(.bound 1 : Term 3)⌝ₛ) ∧
-    ⌜(rt_coord_m (idx 6))⌝ₚ(s,m) ∧ ⌜(.bound 2 : Term 3)⌝ₛ ∈ m⟫ }
-  have sat k : φ.denote ρ k ↔ ∃ s m, Rd_entry_d k s f ∧ Rt_coord_d (idx 6) s m ∧ M.mem y m := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]; rfl
-  obtain ⟨S,ss⟩ := ZF.separation_exists_d hZF φ ρ ω
+  obtainₛ S, ss := ⟪k ∈ ω |
+    ∃ s m, rd_entry0_sat_l(k, s, f) ∧ rt_coord_sat_l[n, (idx 6)] (s, m) ∧ y ∈ m⟫
   have stages k : M.mem k S ↔ ∃ s m, Rd_entry_d k s f ∧ Rt_coord_d (idx 6) s m ∧ M.mem y m :=
-    (ss k).trans ((and_congr_right fun _ => sat k).trans ⟨And.right,fun ⟨s,m,hs,rest⟩ =>
+    (ss k).trans (⟨And.right,fun ⟨s,m,hs,rest⟩ =>
       ⟨(h.function.bound_l hs).1,s,m,hs,rest⟩⟩)
   obtain_dep ⟨s₁,_,h₁⟩ := h.function.2.1 y hy
   obtain_dep ⟨v₁,p₁,frame⟩ := h.rows y s₁ h₁

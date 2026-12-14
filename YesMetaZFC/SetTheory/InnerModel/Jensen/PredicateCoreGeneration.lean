@@ -18,7 +18,7 @@ set_predicate Ra_generated_d / ra_generated_m (ω U X ρ p) in M using k, k.1 :=
   ⟪∃ A β L T, Ra_cut_d(U,X,A) ∧ KP.ord0_sat_l(β) ∧ Ra_order_value_d(A,β,X,L) ∧
     (∀ x, x ∈ T ↔ x ∈ ρ ∨ Formula.satisfies_extensionalEq_iff_eq(x,p)) ∧ Ra_sw_hull_d(ω,A,X,L,T,X)⟫
 
-theorem Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
+theoremₛ Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :

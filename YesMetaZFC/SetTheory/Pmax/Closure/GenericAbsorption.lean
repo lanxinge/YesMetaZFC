@@ -14,7 +14,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 若初等图的值在目标内部有可数传递覆盖，则源端已有这样的覆盖，而且图固定这个对象。 -/
-theorem co_hc_preimage_fixed_l {ω c X R d Y S f a b : M.Domain}
+theoremₛ co_hc_preimage_fixed_l {ω c X R d Y S f a b}
     (hw : M.IsOmega ω) (tX : M.TransitiveSet X) (tY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S)
     (map : Smap_d I ω c d X Y f) (wX : M.mem ω X) (ab : Rd_entry_d a b f)
@@ -35,9 +35,9 @@ theorem co_hc_preimage_fixed_l {ω c X R d Y S f a b : M.Domain}
   exact ⟨map.1.1.1.2 _ _ _ (back.fixed_l Z hw tX tY src dst map wX) ab,back⟩
 
 /-- 末参数集合内的 HC 对象在原普通早期行已有同一值，并在那里属于同一根参数的像。 -/
-theorem co_generic_hc_owner_l {ω Ω z c κ J T Q G H u Y X R P P' x B : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ a, ¬ M.mem a z)
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X) (wX : M.mem ω X)
+theoremₛ co_generic_hc_owner_l {ω Ω z c κ J T Q G H u Y X R P P' x B}
+    (hw) (zero : ∀ a, ¬ M.mem a z)
+    (src) (tr : M.TransitiveSet X) (wX)
     (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H)
     (terminal : Co_generic_terminal_d Z ω Ω z c κ J Q G H u Y)
     (sub : M.MemberSubset B Ω) (cof : ∀ i, M.mem i Ω → ∃ k, M.mem k B ∧ M.mem i k)
@@ -68,7 +68,7 @@ theorem co_generic_hc_owner_l {ω Ω z c κ J T Q G H u Y X R P P' x B : M.Domai
     cone.toIt_embedding_d.comp_l Z hist.diagram (fun _ h => h) zf zu ig⟩
 
 /-- 真泛型任一末参数集合中的内部 HC 对象，在某个实际加强的规范档案末行已有同值和计数图。 -/
-theorem Co_generic_root_d.capture_hc_l {N : Structure.{v}} (W : N.Models ZF)
+theoremₛ Co_generic_root_d.capture_hc_l {N : Structure.{v}} (W : N.Models ZF)
     (j : N.Domain → M.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, M.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
     {ω Ω z p X : N.Domain} (wf : WellFounded N.mem) (hw : N.IsOmega ω) (ow : M.IsOmega (j ω))
@@ -128,16 +128,16 @@ local_alias "I" => kp_pair_l K
 local_alias "L" => ZF.modelsKP W
 
 /-- 用实际泛型标记的档案及尾腿，把末行的保存档案还原为真实加强。 -/
-private theorem co_absorb_archive_l
+private theoremₛ co_absorb_archive_l
     (j : N.Domain → M.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, M.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {ω Ω z p r s B R : N.Domain} (wf : WellFounded N.mem) (hw : N.IsOmega ω) (ow : M.IsOmega (j ω))
+    {ω Ω z p r s B R} (wf : WellFounded N.mem) (hw : N.IsOmega ω) (ow : M.IsOmega (j ω))
     (zero : ∀ t, ¬ N.mem t z)
-    {G : N.Domain → Prop} (ord : Co_pmax_poset_d W ω Ω z B R) (gen : Generic_d N B R B G)
-    {A T Q F H u Y J' dY V g : M.Domain}
+    {G} (ord : Co_pmax_poset_d W ω Ω z B R) (gen : Generic_d N B R B G)
+    {A T Q F H u Y J' dY V g}
     (P : Co_pmax_condition_d W ω Ω z p) (R₀ : Co_pmax_condition_d W ω Ω z r)
     (root : Co_generic_root_d W Z j G A P T Q F H u Y)
-    (gs : G s) (U : Co_pmax_condition_d W ω Ω z s) {v : Fin 19 → N.Domain}
+    (gs : G s) (U : Co_pmax_condition_d W ω Ω z s) {v}
     (av : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val s v)
     (cnt : Kh_counted_in_d (v 12) ω r)
     (ty : M.TransitiveSet Y) (sy : Smem_d I dY Y V)
@@ -189,14 +189,12 @@ private theorem co_absorb_archive_l
   exact gen.upward s r gs ((ord.carrier r).mpr ⟨R₀⟩) ((ord.edges r s R₀ U).mpr (.inr rs))
 
 /-- 整族末档案随根腿运输。若真实标记行读回条件资格，同一标记也给出吸收。 -/
-theorem Co_generic_root_d.absorb_family_l
-    (j : N.Domain → M.Domain) (ji : Function.Injective j)
-    (jf : ∀ a y, M.mem y (j a) ↔ ∃ b, N.mem b a ∧ j b = y)
-    {ω Ω z p X B R : N.Domain} (wf : WellFounded N.mem) (hw : N.IsOmega ω) (ow : M.IsOmega (j ω))
-    (zero : ∀ t, ¬ N.mem t z)
-    {G : N.Domain → Prop} (ord : Co_pmax_poset_d W ω Ω z B R) (gen : Generic_d N B R B G)
-    {A T Q F H u Y X' : M.Domain}
-    (P : Co_pmax_condition_d W ω Ω z p) (root : Co_generic_root_d W Z j G A P T Q F H u Y)
+theoremₛ Co_generic_root_d.absorb_family_l
+    (j ji jf)
+    {ω Ω z p X B R} (wf hw ow zero)
+    {G} (ord gen)
+    {A T Q F H u Y X'}
+    (P root)
     (edge : Rd_entry_d (j X) X' u)
     (family : ∀ r, N.mem r X → Kh_counted_in_d P.D ω r ∧ Cl_saved_archive_d P.D ω z P.k.val P.a.val P.J.val r)
     (qualify : ∀ s (_U : Co_pmax_condition_d W ω Ω z s) (v : Fin 19 → N.Domain),

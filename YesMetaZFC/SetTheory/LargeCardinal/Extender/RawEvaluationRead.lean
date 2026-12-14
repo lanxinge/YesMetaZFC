@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_eval_d.read_mem_l {ω c N T L z Γ Y k q u E : M.Domain}
+theoremₛ Er_eval_d.read_mem_l {ω c N T L z Γ Y k q u E}
     (hω : M.IsOmega ω) (trans : M.TransitiveSet N) (model : Smem_d I c N T)
     (inside : M.MemberSubset Γ N)
     (numbers : ∀ n m, Rd_entry_d n m z ↔ M.mem n ω ∧ n = m)

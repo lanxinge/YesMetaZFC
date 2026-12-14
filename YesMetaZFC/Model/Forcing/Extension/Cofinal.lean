@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} {P R z : M.Domain} {U : M.Domain → Prop}
 
-theorem Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Generic_d M P R z U)
+theoremₛ Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Generic_d M P R z U)
     (a : Nat → M.Domain) (onto : ∀ p, M.mem p P → ∃ n, a n = p) :
     ∃ q : Nat → M.Domain, (∀ n, U (q n)) ∧
       (∀ n m, n ≤ m → Entry_d M (q m) (q n) R) ∧
@@ -51,7 +51,7 @@ variable (O : Cond_order_d M P R z) (hZF : M.Models ZF) (generic : Generic_d M P
 include O generic
 local_alias "E" => extension_l M hZF P R z U
 
-theorem generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n))
+theoremₛ generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n))
     (cofinal : ∀ p, U p → ∀ k, ∃ n, k ≤ n ∧ Entry_d M (q n) p R)
     {d} (φ : Formula 1 d) (hc : φ.FreeClosed) (ρ : Env M d) (η : Env E d)
     (values : Env_val_d hZF ρ η) (k : Nat) :
@@ -68,8 +68,7 @@ theorem generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n))
       (generic.proper p hp).1 ⟨(generic.proper _ (accepted n)).1, (generic.proper _ (accepted n)).2, below⟩ forced)
 
 /-- 给定可数条件域与实际泛型，一次生成适用于全部原公式、名称赋值和尾段的判据。 -/
-theorem Generic_d.nonrefute_sequence_l (a : Nat → M.Domain)
-    (onto : ∀ p, M.mem p P → ∃ n, a n = p) :
+theoremₛ Generic_d.nonrefute_sequence_l (a onto) :
     ∃ q : Nat → M.Domain, (∀ n, U (q n)) ∧ (∀ n m, n ≤ m → Entry_d M (q m) (q n) R) ∧
       ∀ {d} (φ : Formula 1 d), φ.FreeClosed → ∀ ρ : Env M d, ∀ η : Env E d,
         Env_val_d hZF ρ η → ∀ k, Formula.satisfies η φ ↔

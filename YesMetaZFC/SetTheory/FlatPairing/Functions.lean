@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_fp_tag_l {X : M.Domain} (hX : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X})
+theoremₛ rt_fp_tag_l {X} (hX : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X})
     (hE : Extensional M) (ω x y : (rt_model_l X nx).Domain) (hω : M.IsOmega ω.val) (b : Bool) :
     Fp_tag_d (M := rt_model_l X nx) b ω x y ↔ Fp_tag_d b ω.val x.val y.val := by
   let ρ : Env (rt_model_l X nx) 3 := ⟨Fin.cases y (Fin.cases x (fun _ => ω)), fun _ => ω⟩
@@ -21,9 +21,9 @@ theorem rt_fp_tag_l {X : M.Domain} (hX : M.TransitiveSet X) (nx : Nonempty {x //
     ((rt_model_delta_l hX nx (fp_tag0_delta_l b (.bound 2) (.bound 1) .newest) ρ).trans
       (fp_tag0_sat_l hE _ _ _ _ _ hω.1))
 
-theorem rt_fp_pair_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-    {ν X : M.Domain} (hV : V_d I ν X) (nx : Nonempty {x // M.mem x X})
-    (ω x y p : (rt_model_l X nx).Domain) (hω : M.IsOmega ω.val) :
+theoremₛ rt_fp_pair_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
+    {ν X : M.Domain} (hV : V_d I ν X) (nx)
+    (ω x y p : (rt_model_l X nx).Domain) (hω) :
     Fp_pair_d (M := rt_model_l X nx) ω x y p ↔ Fp_pair_d ω.val x.val y.val p.val := by
   let N := rt_model_l X nx
   have ht := v_transitive_l I hV
@@ -52,9 +52,9 @@ theorem rt_fp_pair_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
     exact (pair z.val).trans (or_congr (tags false x z).symm (tags true y z).symm)
 
 /-- 原公式量化的内部 ω 唯一等于背景 ω，然后由配对绝对性恢复原编码。 -/
-theorem fp_rank_code_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-    {ω ν X : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X) (hωX : M.mem ω X)
-    (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (p x y : Term d) :
+theoremₛ fp_rank_code_l .. (I hZF)
+    {ω ν X} (hω : M.IsOmega ω) (hV) (hωX : M.mem ω X)
+    (nx) {d} (ρ : Env (rt_model_l X nx) d) (p x y : Term d) :
     Formula.satisfies ρ (FlatPairing.code p x y) ↔ Fp_pair_d ω (x.eval ρ).val (y.eval ρ).val (p.eval ρ).val := by
   let N := rt_model_l X nx
   have ht := v_transitive_l I hV
@@ -103,13 +103,13 @@ local_alias "N" => rt_model_l X (Nonempty.intro (Subtype.mk ω hωX))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hV hωX
 include hω hV
 
-theorem rt_fp_coordinates_l {a b f : M.Domain} (hf : M.mem f X) (h : M.PairMember K a b f) :
+theoremₛ rt_fp_coordinates_l {a b f} (hf : M.mem f X) (h : M.PairMember K a b f) :
     M.mem a X ∧ M.mem b X := by
   obtain_dep ⟨p, code, hp⟩ := h
   exact ((fp_fixed_l hZF.1 hω).mp code).inverse_rank_l I hZF hω.1 hV
     (v_transitive_l I hV f hf p hp)
 
-theorem rt_fp_entry_l (a b f : (N).Domain) :
+theoremₛ rt_fp_entry_l (a b f : (N).Domain) :
     (N).PairMember J a b f ↔ M.PairMember K a.val b.val f.val := by
   constructor
   · rintro ⟨p, code, hp⟩
@@ -117,7 +117,7 @@ theorem rt_fp_entry_l (a b f : (N).Domain) :
   · rintro ⟨p, code, hp⟩
     exact ⟨⟨p, v_transitive_l I hV f.val f.property p hp⟩, (fp_fixed_l hZF.1 hω).mp code, hp⟩
 
-theorem rt_fp_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation K R.val := by
+theoremₛ rt_fp_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation K R.val := by
   constructor
   · intro h p hp
     obtain_dep ⟨a, b, code⟩ := h ⟨p, v_transitive_l I hV R.val R.property p hp⟩ hp
@@ -127,7 +127,7 @@ theorem rt_fp_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRel
     have ab := ((fp_fixed_l hZF.1 hω).mp code).inverse_rank_l I hZF hω.1 hV p.property
     exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, (fp_fixed_l hZF.1 hω).mp code⟩
 
-theorem rt_fp_function_l (f : (N).Domain) : (N).IsSetFunction J f ↔ M.IsSetFunction K f.val := by
+theoremₛ rt_fp_function_l (f) : (N).IsSetFunction J f ↔ M.IsSetFunction K f.val := by
   have entry := rt_fp_entry_l I hZF hω hV hωX
   constructor
   · rintro ⟨relation, functional⟩
@@ -140,7 +140,7 @@ theorem rt_fp_function_l (f : (N).Domain) : (N).IsSetFunction J f ↔ M.IsSetFun
     exact ⟨by balance [Iff.mpr, rt_fp_relation_l] , fun a b c hab hac =>
       Subtype.ext (functional a.val b.val c.val ((entry a b f).mp hab) ((entry a c f).mp hac))⟩
 
-theorem rt_fp_function_from_l (f A B : (N).Domain) :
+theoremₛ rt_fp_function_from_l (f A B : (N).Domain) :
     (N).IsSetFunctionFromTo J f A B ↔ M.IsSetFunctionFromTo K f.val A.val B.val := by
   have entry := rt_fp_entry_l I hZF hω hV hωX
   have trans := v_transitive_l I hV

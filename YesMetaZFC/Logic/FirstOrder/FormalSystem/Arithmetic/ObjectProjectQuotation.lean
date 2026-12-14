@@ -63,7 +63,7 @@ noncomputable def atomExpr {n : Nat} (tag : Nat) (fields : Expr n) : Expr n :=
   else if tag = 11 then rawNode 2 (.succ (.pair (.literal 1) (.pair (node RelationSymbol.subset.ctorIdx []) fields)))
   else rawNode tag fields
 
-@[simp] theorem atom_value (tag : Nat) (children : List Tree) :
+@[simp] theoremₛ atom_value (tag : Nat) (children : List Tree) :
     treeValue (atom tag children) = (atomExpr tag (.var (0 : Fin 1))).eval
       (fun _ => listValue (children.map treeValue)) := by
   by_cases h2 : tag = 2
@@ -92,15 +92,15 @@ noncomputable def rules : List Rule := [constantRule 0, constantRule 1, atomRule
   unaryRule 4, binaryRule 5, binaryRule 6, binaryRule 7, binaryRule 8,
   unaryRule 9, unaryRule 10, atomRule 11]
 
-theorem heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
+theoremₛ heads_tagged (rule : Rule) (h : rule ∈ rules) : rule.head.tag?.isSome :=
   tagged_m h rfl
 
-theorem rulesFor_zero : rulesFor rules 0 = rules := rfl
+theoremₛ rulesFor_zero : rulesFor rules 0 = rules := rfl
 
-theorem head_variables (rule : Rule) (h : rule ∈ rules) : ∀ i, i ∈ rule.head.variables :=
+theoremₛ head_variables (rule h) : ∀ i, i ∈ rule.head.variables :=
   variables_m h (by decide +kernel)
 
-theorem accept_rule (rule : Rule) (h : rule ∈ rules) (values : Fin rule.arity → Nat)
+theoremₛ accept_rule (rule h) (values : Fin rule.arity → Nat)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
   Acceptance.of_rule rule h values (fun i => rule.head.variable_le values (head_variables rule h i))
@@ -115,7 +115,7 @@ theorem accept_rule (rule : Rule) (h : rule ∈ rules) (values : Fin rule.arity 
 noncomputable def condition {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [input, output])
 
-@[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
+@[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition input output).substituteMapped bs fs =
       condition (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
@@ -125,14 +125,14 @@ noncomputable def condition {bound free : SetContext} (input output : SetTerm bo
 noncomputable def template : FormulaTemplate.Binary where
   body := condition (.fvar .here) (.fvar (.there .here))
 
-@[simp] theorem template_apply {bound free : SetContext} (input output : SetTerm bound free) :
+@[simp] theoremₛ template_apply {bound free} (input output : SetTerm bound free) :
     template input output = condition input output := by
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-theorem condition_delta0 {bound free : SetContext} (input output : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (input output) :
     Formula.IsDelta0 set_levy_bound (condition input output) := ObjectHorn.condition_delta0 _ _
 
-theorem template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _
+theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _
 
 end YesMetaZFC.Automation.ObjectProjectQuotation

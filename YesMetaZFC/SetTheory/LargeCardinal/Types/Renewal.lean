@@ -16,8 +16,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Li_pair_d.raise_prefix_l
-    {ω e γ W F δ ν μ κ q n α A c R r B U D P u v : M.Domain}
+theoremₛ Li_pair_d.raise_prefix_l
+    {ω e γ W F δ ν μ κ q n α A c R r B U D P u v}
     (pair : Li_pair_d I ω e W F ν μ)
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
     (hδ : M.IsLimitOrdinal δ) (hwδ : M.mem ω δ) (hγ : M.IsLimitOrdinal γ)
@@ -72,8 +72,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z χ : M.Domain}
-    {σ : Fin 7 → M.Domain} {q : Ee_queries_d M}
+theoremₛ tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z χ}
+    {σ} {q}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω)
     (hd : Woodin_d I δ) (hγ : M.IsLimitOrdinal γ) (hW : V_d I γ W) (hwW : M.mem ω W)
     (hδW : M.mem δ W) (pool : Tt_pool_d I ω e W F) (pair : Li_pair_d I ω e W F ν μ)

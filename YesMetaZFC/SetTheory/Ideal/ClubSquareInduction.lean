@@ -12,7 +12,7 @@ private set_predicate Oc_shelah_ind_d / oc_shelah_ind_m (ω κ ν T G α) in M u
   ⟪α ∈ T → Formula.satisfies_isLimitOrdinal_iff(α) → ∃ E, Oc_shelah_ready_d(ω,κ,ν,T,G,α,E)⟫
 
 /-- Shelah 的闭集候选在一个 club 的层上给出小共尾度极限点所需的相容性。 -/
-theorem oc_shelah_ready_l (Z : M.Models ZFC) {ω κ ν T G R z}
+theoremₛ oc_shelah_ready_l (Z : M.Models ZFC) {ω κ ν T G R z}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (sc : M.IsHartogsNumber I ν κ) (Tt : Oc_small_ordinals_d I κ ν T)
     (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F) :
@@ -22,12 +22,7 @@ theorem oc_shelah_ready_l (Z : M.Models ZFC) {ω κ ν T G R z}
   let kp := ZF.modelsKP h
   let ko := reg.isCardinal.1
   let no := sc.1
-  let φ : UnarySchema 5 := {code := closedₛ (oc_shelah_ind_m (𝒞 := 𝒞)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push κ |>.push ν |>.push T |>.push G
-  have sat α : φ.denote ρ α ↔ Oc_shelah_ind_d I ω κ ν T G α := readₛ oc_shelah_ind_sat_l I h.1 ..
-  obtain ⟨D,dd⟩ := ZF.separation_exists_d h φ.neg ρ ν
-  have bad α := (dd α).trans (and_congr_right fun _ => not_congr (sat α))
+  obtainₛ D, bad := ⟪α ∈ ν | ¬ Oc_shelah_ind_d(ω, κ, ν, T, G, α)⟫ using I
   have none : ¬ ∃ α, M.mem α D := by
     intro ex
     obtain ⟨α,ad,least⟩ := no.least_eq_l h.1 (fun α ad => ((bad α).mp ad).1) ex

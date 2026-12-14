@@ -15,7 +15,7 @@ variable (kp : M.Models KP)
 local_alias "I" => kp_pair_l kp
 
 /-- 用内部首达指标从实际连续共尾列取得闭无界集。 -/
-theorem co_critical_club_kp_l {Ω F : M.Domain}
+theoremₛ co_critical_club_kp_l {Ω F}
     (seq : M.IsCofinalOrdinalSequence I F Ω Ω) (cont : M.IsContinuousOrdinalSequence I F Ω) :
     ∃ C, M.IsRangeOf I C F ∧ Oc_club_d Ω C := by
   classical
@@ -25,18 +25,9 @@ theorem co_critical_club_kp_l {Ω F : M.Domain}
   have cof := seq.range_isCofinalSubset kp.1 range
   refine ⟨C,range,⟨cof.2.1,?_⟩,fun a => (cof.2.2 a).mp⟩
   intro a aΩ acc
-  let ρ : Env M 3 := ⟨fun i => [Ω,F,a].get i,fun _ => Ω⟩
-  let φ : Delta0UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
-      (.neg (.mem .newest (.bound 4))))
-    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.neg (.mem ..))) }
-  have sat i : φ.toUnarySchema.denote ρ i ↔ ∃ v, M.mem v Ω ∧ Rd_entry_d i v F ∧ ¬ M.mem v a := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_existsMem_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l kp.1]
-    rfl
-  obtain ⟨A,cut⟩ := KP.separation_exists_d kp φ ρ Ω
+  obtainₛ A, cut := ⟪i ∈ Ω | ∃ v ∈ Ω, rd_entry0_sat_l(i, v, F) ∧ v ∉ a⟫ via₀ kp
   have read i : M.mem i A ↔ M.mem i Ω ∧ ∃ v, M.mem v Ω ∧ Rd_entry_d i v F ∧ ¬ M.mem v a :=
-    (cut i).trans (and_congr_right fun _ => sat i)
+    cut i
   obtain_dep ⟨v,vC,av⟩ := (cof.2.2 a).mp aΩ
   obtain ⟨i,iv⟩ := (range v).mp vC
   have iΩ := (fs.2.2 i).mpr ⟨v,iv⟩
@@ -81,7 +72,7 @@ theorem co_critical_club_kp_l {Ω F : M.Domain}
 
 end KP
 
-theorem co_critical_club_l (Z : M.Models ZF) {Ω F : M.Domain}
+theoremₛ co_critical_club_l (Z : M.Models ZF) {Ω F}
     (seq : M.IsCofinalOrdinalSequence (kp_pair_l (ZF.modelsKP Z)) F Ω Ω)
     (cont : M.IsContinuousOrdinalSequence (kp_pair_l (ZF.modelsKP Z)) F Ω) :
     ∃ C, M.IsRangeOf (kp_pair_l (ZF.modelsKP Z)) C F ∧ Oc_club_d Ω C := by

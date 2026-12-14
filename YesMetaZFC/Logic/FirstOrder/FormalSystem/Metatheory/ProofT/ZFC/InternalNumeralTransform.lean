@@ -14,7 +14,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem zero_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ zero_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {mode depth parameter : 𝒩.Carrier .set} (hm : mem 𝒩 mode (w 𝒩))
     (hd : mem 𝒩 depth (w 𝒩)) (hp : mem 𝒩 parameter (w 𝒩)) (hSmall : mem 𝒩 mode (numeral 𝒩 4)) :
     PureSourceTransformConstruction.Graph 1 mode depth parameter
@@ -29,10 +29,9 @@ theorem zero_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     numeral 𝒩 ObjectNumeralSyntax.zeroCode at hCode
   rwa [hCode] at h
 
-theorem successor_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {mode depth parameter output : 𝒩.Carrier .set} (hm : mem 𝒩 mode (w 𝒩))
-    (hd : mem 𝒩 depth (w 𝒩)) (hp : mem 𝒩 parameter (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
-    (hSmall : mem 𝒩 mode (numeral 𝒩 4))
+theoremₛ successor_transform (h𝒩)
+    {mode depth parameter output : 𝒩.Carrier .set} (hm hd hp) (ho : mem 𝒩 output (w 𝒩))
+    (hSmall)
     (hTransform : PureSourceTransformConstruction.Graph 1 mode depth parameter output output) :
     PureSourceTransformConstruction.Graph 1 mode depth parameter (next 𝒩 output) (next 𝒩 output) := by
   have hNil := fields_natural h𝒩 (fields := []) (by simp)
@@ -44,7 +43,7 @@ theorem successor_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     node_numerals h𝒩 _ []
   rwa [hSymbol] at h
 
-theorem invariantAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ invariantAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (input mode depth parameter : SetTerm bound free) :
     (ObjectNumeralSyntax.invariantAtCondition input mode depth parameter).satisfies env ↔
       ∀ output, mem 𝒩 output (w 𝒩) → Graph 𝒩 (input.eval env) output →
@@ -55,10 +54,9 @@ theorem invariantAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound fr
   rfl
 
 /-- 此归纳对任意内部深度及替换参数成立，供连续多参数特化使用。 -/
-theorem graph_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ graph_transform (h𝒩)
     {mode depth parameter input output : 𝒩.Carrier .set}
-    (hm : mem 𝒩 mode (w 𝒩)) (hd : mem 𝒩 depth (w 𝒩)) (hp : mem 𝒩 parameter (w 𝒩))
-    (hSmall : mem 𝒩 mode (numeral 𝒩 4)) (hi : mem 𝒩 input (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
+    (hm hd hp hSmall) (hi : mem 𝒩 input (w 𝒩)) (ho)
     (hGraph : Graph 𝒩 input output) : PureSourceTransformConstruction.Graph 1 mode depth parameter output output := by
   have hAll := PureSourceInduction.induction h𝒩
     (ObjectNumeralSyntax.invariantAtCondition (.fvar .here) (.fvar (.there .here))

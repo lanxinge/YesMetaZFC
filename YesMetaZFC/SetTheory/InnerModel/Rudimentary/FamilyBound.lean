@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Separation.Family
 
 section _merged_0_Member
@@ -17,14 +17,14 @@ variable (hE : Extensional M) (k : Ri_sym) in
 set_predicate Ri_member_bounds_d / ri_member_m (a b t) in M using hE satisfies ri_member_read_l :=
   ⟪∃ x ∈ (if (ri_left_l k true false) then a else b),
     ∃ y ∈ (if (ri_right_l k true false) then a else b), ri_value_sat_l[k] (a, x, y, t)⟫
-@[simp] theorem ri_member_closed_l {n} (k : Ri_sym) (a b t : Term n)
+@[simp] theoremₛ ri_member_closed_l {n} (k : Ri_sym) (a b t : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (ht : t.freeSupport = []) :
     (ri_member_m k a b t).FreeClosed := by balance [ri_member_m_freeClosed]
 
-theorem ri_member_delta_l {n} (k : Ri_sym) (a b t : Term n) : (ri_member_m k a b t).IsDelta0 :=
+theoremₛ ri_member_delta_l .. (k a b t) : (ri_member_m k a b t).IsDelta0 :=
   .existsMem _ (.existsMem _ (ri_value_delta_l ..))
 
-theorem ri_member_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Ri_sym) (a b t : Term n) :
+theoremₛ ri_member_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (k a b t) :
     Formula.satisfies ρ (ri_member_m k a b t) ↔ Rd_mem_d (ri_symbol_l k) (a.eval ρ) (b.eval ρ) (a.eval ρ) (t.eval ρ) := by
   have hl : (if ri_left_l k true false then a.eval ρ else b.eval ρ) =
       ri_left_l k (a.eval ρ) (b.eval ρ) := by cases k <;> rfl
@@ -58,12 +58,12 @@ noncomputable def rd_member_m {n} : Rd_sym → Term n → Term n → Term n → 
   | .adj, a, b, c, t => rd_adj_member_m a b c t
   | .fiber, a, b, _, t => rd_entry0_m t b a
 
-@[simp] theorem rd_member_closed_l {n} (k : Rd_sym) (a b c t : Term n)
-    (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = []) (ht : t.freeSupport = []) :
+@[simp] theoremₛ rd_member_closed_l .. (k : Rd_sym) (a b c t : Term n)
+    (ha hb) (hc : c.freeSupport = []) (ht) :
     (rd_member_m k a b c t).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [rd_member_m, Definitional.Formula.FreeClosed, ha, hb, hc, ht]
 
-theorem rd_member_delta_l {n} (k : Rd_sym) (a b c t : Term n) : (rd_member_m k a b c t).IsDelta0 := by
+theoremₛ rd_member_delta_l .. (k a b c t) : (rd_member_m k a b c t).IsDelta0 := by
   cases k <;> first
     | exact ri_member_delta_l ..
     | exact .disj (.atom _ _ _) (.atom _ _ _)
@@ -74,7 +74,7 @@ theorem rd_member_delta_l {n} (k : Rd_sym) (a b c t : Term n) : (rd_member_m k a
     | exact .disj (.atom _ _ _) (kpair0_delta_l ..)
     | exact rd_entry0_delta_l ..
 
-theorem rd_member_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (a b c t : Term n) :
+theoremₛ rd_member_sat_l (hKP) .. (ρ k a b c t) :
     Formula.satisfies ρ (rd_member_m k a b c t) ↔ Rd_mem_d k (a.eval ρ) (b.eval ρ) (c.eval ρ) (t.eval ρ) := by
   have singleton (p x : M.Domain) : Pair_d M p x x ↔ M.IsSingletonOf p x := by
     apply forall_congr'; intro z
@@ -103,7 +103,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_pair_to_opair_l {U V W : M.Domain}
+theoremₛ rt_pair_to_opair_l {U V W}
     (h : ∀ a b p, M.mem a U → M.mem b U → Pair_d M p a b → M.mem p V)
     (g : ∀ a b p, M.mem a V → M.mem b V → Pair_d M p a b → M.mem p W)
     {a b p} (ha : M.mem a U) (hb : M.mem b U) (hp : KPair_d M p a b) : M.mem p W := by
@@ -111,8 +111,61 @@ theorem rt_pair_to_opair_l {U V W : M.Domain}
   exact g s t p (h a a s ha ha (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩))
     (h a b t ha hb ht) hp
 
-theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) :
+def Rd_pair_step_d (U V : M.Domain) : Prop :=
+  M.MemberSubset U V ∧ ∀ a b p, M.mem a U → M.mem b U → Pair_d M p a b → M.mem p V
+
+/-- 只用四次无序对扩张和原关系的纤维即可容纳所有输出的成员。
+这项界估计也适用于尚未对整个有限基封闭的传递集。 -/
+theoremₛ rd_output_bound_l {U V₁ V₂ V₃ V₄ T} (hu : M.TransitiveSet U)
+    (h₁ : Rd_pair_step_d U V₁) (h₂ : Rd_pair_step_d V₁ V₂)
+    (h₃ : Rd_pair_step_d V₂ V₃) (h₄ : Rd_pair_step_d V₃ V₄) (incl : M.MemberSubset V₄ T)
+    (fiber : ∀ a b t, M.mem a U → M.mem b U → Rd_fiber_d a b t → M.mem t T) :
+    ∀ k a b c t, M.mem a U → M.mem b U → M.mem c U → Rd_mem_d k a b c t → M.mem t T := by
+  obtain ⟨u₁, p₁⟩ := h₁
+  obtain ⟨u₂, p₂⟩ := h₂
+  obtain ⟨u₃, p₃⟩ := h₃
+  obtain ⟨u₄, p₄⟩ := h₄
+  have old x hx := incl x (u₄ x (u₃ x (u₂ x (u₁ x hx))))
+  have pair {a b p} (ha : M.mem a U) (hb : M.mem b U) (hp : KPair_d M p a b) :=
+    rt_pair_to_opair_l p₁ p₂ ha hb hp
+  have triple {a b c t} (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U) (ht : Rd_triple_d t a b c) : M.mem t T := by
+    obtain_dep ⟨q, hq, ht⟩ := ht
+    balance [incl, rt_pair_to_opair_l, u₂, u₁, pair]
+  have entry {a x y} (ha : M.mem a U) (h : Rd_entry_d x y a) := rd_entry_transitive_l hu ha h
+  intro k a b c t ha hb hc ht
+  cases k with
+  | pair => exact ht.elim (fun h => h ▸ old a ha) (fun h => h ▸ old b hb)
+  | diff => balance [old, hu, ht.1]
+  | prod =>
+    obtain_dep ⟨x, y, hx, hy, hp⟩ := ht
+    balance [incl, u₄, u₃, pair, hu]
+  | mid =>
+    obtain_dep ⟨x, y, z, hy, he, hp⟩ := ht
+    balance [triple, (entry hb he).1, hu, (entry hb he).2]
+  | last =>
+    obtain_dep ⟨x, y, z, hz, he, hp⟩ := ht
+    balance [triple, (entry hb he).1, (entry hb he).2, hu]
+  | union => obtain_dep ⟨x, hx, ht⟩ := ht; exact old t (hu x (hu a ha x hx) t ht)
+  | range => obtain_dep ⟨x, he⟩ := ht; exact old t (entry ha he).2
+  | mem =>
+    obtain_dep ⟨x, y, hx, hy, _, hp⟩ := ht
+    balance [incl, u₄, u₃, pair, hu]
+  | fibers =>
+    obtain_dep ⟨y, hy, hf⟩ := ht
+    exact fiber a y t ha (hu b hb y hy) hf
+  | opair =>
+    have bound (hp : Pair_d M t a b) := incl t (u₄ t (u₃ t (u₂ t (p₁ a b t ha hb hp))))
+    exact ht.elim (fun hs => incl t (u₄ t (u₃ t (u₂ t (p₁ a a t ha ha
+      (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩)))))) bound
+  | triple =>
+    rcases ht with hs | ⟨q, hq, ht⟩
+    · exact incl t (u₄ t (u₃ t (u₂ t (p₁ a a t ha ha (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩)))))
+    · balance [incl, u₄, p₃, u₂, u₁, pair]
+  | adj => exact ht.elim (fun h => h ▸ old a ha) (fun hp => incl t (u₄ t (u₃ t (pair hb hc hp))))
+  | fiber => exact old t (entry ha ht).1
+
+theoremₛ rd_family_bound_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
+    (hU : M.mem U C) (hu) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.MemberSubset U T ∧
       ∀ k a b c t, M.mem a U → M.mem b U → M.mem c U → Rd_mem_d k a b c t → M.mem t T := by
   obtain_dep ⟨V₁, h₁C, h₁, u₁, p₁⟩ := rt_pair_hull_l hKP hC hU hu
@@ -123,49 +176,14 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
   obtain_dep ⟨T, hTC, hT⟩ := hC.union_l hKP h₄C hFC
   have incl x hx := (hT x).mpr (Or.inl hx)
   have old x hx := incl x (u₄ x (u₃ x (u₂ x (u₁ x hx))))
-  have pair {a b p} (ha : M.mem a U) (hb : M.mem b U) (hp : KPair_d M p a b) :=
-    rt_pair_to_opair_l p₁ p₂ ha hb hp
-  have triple {a b c t} (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U) (ht : Rd_triple_d t a b c) : M.mem t T := by
-    obtain_dep ⟨q, hq, ht⟩ := ht
-    balance [incl, rt_pair_to_opair_l, u₂, u₁, pair]
-  have entry {a x y} (ha : M.mem a U) (h : Rd_entry_d x y a) := rd_entry_transitive_l hu ha h
-  refine ⟨T, hTC, ?_, old, ?_⟩
+  refine ⟨T, hTC, ?_, old, rd_output_bound_l hu ⟨u₁, p₁⟩ ⟨u₂, p₂⟩ ⟨u₃, p₃⟩ ⟨u₄, p₄⟩ incl ?_⟩
   · intro t ht x hx
     rcases (hT t).mp ht with ht | ht
     · balance [incl, h₄]
     · obtain_dep ⟨a, b, ha, _, hf⟩ := (hF t).mp ht
-      exact old x (entry ha ((hf x).mp hx)).1
-  · intro k a b c t ha hb hc ht
-    cases k with
-    | pair => exact ht.elim (fun h => h ▸ old a ha) (fun h => h ▸ old b hb)
-    | diff => balance [old, hu, ht.1]
-    | prod =>
-      obtain_dep ⟨x, y, hx, hy, hp⟩ := ht
-      balance [incl, u₄, u₃, pair, hu]
-    | mid =>
-      obtain_dep ⟨x, y, z, hy, he, hp⟩ := ht
-      balance [triple, (entry hb he).1, hu, (entry hb he).2]
-    | last =>
-      obtain_dep ⟨x, y, z, hz, he, hp⟩ := ht
-      balance [triple, (entry hb he).1, (entry hb he).2, hu]
-    | union => obtain_dep ⟨x, hx, ht⟩ := ht; exact old t (hu x (hu a ha x hx) t ht)
-    | range => obtain_dep ⟨x, he⟩ := ht; exact old t (entry ha he).2
-    | mem =>
-      obtain_dep ⟨x, y, hx, hy, _, hp⟩ := ht
-      balance [incl, u₄, u₃, pair, hu]
-    | fibers =>
-      obtain_dep ⟨y, hy, hf⟩ := ht
-      exact (hT t).mpr (Or.inr ((hF t).mpr ⟨a, y, ha, hu b hb y hy, hf⟩))
-    | opair =>
-      have bound (hp : Pair_d M t a b) := incl t (u₄ t (u₃ t (u₂ t (p₁ a b t ha hb hp))))
-      exact ht.elim (fun hs => incl t (u₄ t (u₃ t (u₂ t (p₁ a a t ha ha
-        (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩)))))) bound
-    | triple =>
-      rcases ht with hs | ⟨q, hq, ht⟩
-      · exact incl t (u₄ t (u₃ t (u₂ t (p₁ a a t ha ha (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩)))))
-      · balance [incl, u₄, p₃, u₂, u₁, pair]
-    | adj => exact ht.elim (fun h => h ▸ old a ha) (fun hp => incl t (u₄ t (u₃ t (pair hb hc hp))))
-    | fiber => exact old t (entry ha ht).1
+      exact old x (rd_entry_transitive_l hu ha ((hf x).mp hx)).1
+  · intro a b t ha hb hf
+    exact (hT t).mpr (Or.inr ((hF t).mpr ⟨a, b, ha, hb, hf⟩))
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_FamilyBound

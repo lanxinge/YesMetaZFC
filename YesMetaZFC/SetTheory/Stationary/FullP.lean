@@ -34,7 +34,7 @@ variable (above : M.mem ω m) (regular : M.IsRegularCardinal (kp_pair_l (ZF.mode
 include hω rank carrier order generic above regular strong hE inj full quot iso
 
 omit above regular strong in
-private theorem fe_ground_collapse_map_l {T : M.Domain} (limit : M.IsLimitOrdinal m)
+private theoremₛ fe_ground_collapse_map_l {T} (limit : M.IsLimitOrdinal m)
     (hT : M.mem T V) (transT : M.TransitiveSet T) : ∃ J, Fn0_d (e T) U J ∧
       ∀ a, M.mem a T → ∀ x, Rd_entry_d (e a) x J ↔
         ∃ p, Ft_image_d Z order generic a p ∧ Fe_collapse_d Z order generic e V q f p x := by
@@ -52,7 +52,7 @@ private theorem fe_ground_collapse_map_l {T : M.Domain} (limit : M.IsLimitOrdina
     exact (comp.value_l fn iso.function aD).mpr (yx ▸ Dy)
 
 omit hω rank above regular strong inj in
-private theorem fe_collapse_identity_l {X K : E.Domain} {S : M.Domain} (transS : M.TransitiveSet S)
+private theoremₛ fe_collapse_identity_l {X K : E.Domain} {S : M.Domain} (transS : M.TransitiveSet S)
     {W : (N).Domain} (hW : Ft_image_d Z order generic V W) (fn : Fn0_d (e S) X K)
     {F : M.Domain → (N).Domain → Prop}
     (read : ∀ a, M.mem a S → ∀ x, Rd_entry_d (e a) x K ↔
@@ -81,8 +81,7 @@ private theorem fe_collapse_identity_l {X K : E.Domain} {S : M.Domain} (transS :
 
 omit above regular strong in
 /-- 常值像若逐层穷尽传递小集的成员，实际坍塌就固定这些地面对象。 -/
-theorem fe_ground_fixed_l {T : M.Domain} (limit : M.IsLimitOrdinal m) (hT : M.mem T V)
-    (transT : M.TransitiveSet T) {W : (N).Domain} (hW : Ft_image_d Z order generic V W)
+theoremₛ fe_ground_fixed_l .. (limit hT transT) {W} (hW)
     (pred : ∀ a, M.mem a T → ∀ p, Ft_image_d Z order generic a p → ∀ r,
       (N).mem r p ↔ ∃ b, M.mem b a ∧ Ft_image_d Z order generic b r) :
     ∀ a p x, M.mem a T → Ft_image_d Z order generic a p →
@@ -91,9 +90,8 @@ theorem fe_ground_fixed_l {T : M.Domain} (limit : M.IsLimitOrdinal m) (hT : M.me
   balance [fe_collapse_identity_l]
 
 /-- 传递地面小集上的实际复合图满足完整成员递归，因而逐点恒等。 -/
-theorem fe_ground_copy_identity_l {T : M.Domain} (hT : M.mem T V)
-    (transT : M.TransitiveSet T) {W : (N).Domain} (hW : Ft_image_d Z order generic V W)
-    {s : Ft_rep_m I G} {B F : (N).Domain} (seed : Ft_seed_d I T s)
+theoremₛ fe_ground_copy_identity_l .. (hT transT) {W} (hW)
+    {s} {B F} (seed : Ft_seed_d I T s)
     (hsW : (N).mem (ft_class_l Z order generic s) W) (hBW : (N).mem B W) (hFW : (N).mem F W)
     (transB : (N).TransitiveSet B) (mc : Mc_iso_d (ft_class_l Z order generic s) B F) :
     ∀ a p x, M.mem a T → Ft_copy_d hZFC order generic F a p →
@@ -133,8 +131,7 @@ theorem fe_ground_copy_identity_l {T : M.Domain} (hT : M.mem T V)
   exact fe_collapse_identity_l hZFC carrier order generic hE e full quot iso transT hW compK.1 readK (fun a _ => pred a)
 
 /-- 真实种子坍塌图的全部像在最终坍塌中逐点成为地面对象。 -/
-theorem fe_ground_transitive_cover_l {T : M.Domain} (hT : M.mem T V)
-    (transT : M.TransitiveSet T) : E.MemberSubset (e T) U := by
+theoremₛ fe_ground_transitive_cover_l .. (hT transT) : E.MemberSubset (e T) U := by
   obtain_dep ⟨k,W,hk,hW,_,transW,_,_⟩ := ft_rank_model_exists_l hZFC hω rank carrier order generic above regular strong
   obtain_dep ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ :=
     ft_ground_transitive_collapse_l hZFC hω rank carrier order generic above regular strong hk hW hT transT
@@ -147,7 +144,7 @@ theorem fe_ground_transitive_cover_l {T : M.Domain} (hT : M.mem T V)
     hT transT hW seed hsW hBW hFW transB mc a p y ha copy value ▸ hy
 
 /-- 每个地面 V_m 元素的真实 check 像属于同一个已经构造的 P。 -/
-theorem fe_ground_cover_l {x : M.Domain} (hx : M.mem x V) : E.mem (e x) U := by
+theoremₛ fe_ground_cover_l {x} (hx : M.mem x V) : E.mem (e x) U := by
   have limit := regular.isLimitOrdinal
   obtain_dep ⟨α,B,hα,rankB,sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
   obtain_dep ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
@@ -182,7 +179,7 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 include hω rank carrier order generic
 
 /-- O10 的实际构造入口；无需另供良基性、固定高度或地面覆盖证明。 -/
-theorem fe_extension_p_l (measurable : Measurable_d I m) :
+theoremₛ fe_extension_p_l (measurable : Measurable_d I m) :
     let E := extension_l M Z P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧

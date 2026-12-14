@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 /-! ## 外部列表辅助 -/
 
-theorem list_snoc_induction
+theoremₛ list_snoc_induction
     {α : Type}
     (motive : List α → Prop)
     (hNil : motive [])
@@ -51,8 +51,8 @@ theorem list_snoc_induction
 /-! ## 地面递归步 -/
 
 /-- 规范自然数递归步在对象层直接计算为一个 numeral。 -/
-theorem nat_sequence_code_step_numeral_eq
-    {T : SetTheory}
+theoremₛ nat_sequence_code_step_numeral_eq
+    {T}
     (C : CertificateCore T)
     (accumulator item : Nat) :
     ([] : Context signature []) ⊢ₘ[T]
@@ -64,7 +64,7 @@ theorem nat_sequence_code_step_numeral_eq
     (numₘ(godel_pair_value accumulator item)) hPair
   simpa [nat_sequence_code_step, finite_numeral_term, successor_term] using hStep
 
-private theorem lift_closed
+private theoremₛ lift_closed
     {T : SetTheory} {free : SetContext}
     {formula : SetSentence}
     (hFormula :
@@ -79,12 +79,12 @@ private theorem lift_closed
       (ρ := (VariableRenaming.empty : VariableRenaming [] free))
       hFormula
 
-theorem nat_sequence_code_step_numeral_at
+theoremₛ nat_sequence_code_step_numeral_at
     {T : SetTheory}
-    (C : CertificateCore T)
+    (C)
     {free : SetContext}
     {Γ : Context signature free}
-    (accumulator item : Nat) :
+    (accumulator item) :
     Γ ⊢ₘ[T]
       Sₘ(godel_pairₘ(numₘ(accumulator), numₘ(item))) ≐ₘ
         numₘ(nat_sequence_code_step accumulator item) := by
@@ -98,8 +98,8 @@ theorem nat_sequence_code_step_numeral_at
     finite_numeral_term_renameMapped] using hContext
 
 /-- 任意已求值的对象项共用同一个配数递推计算。 -/
-theorem nat_sequence_code_step_of_values
-    {T : SetTheory} (C : CertificateCore T)
+theoremₛ nat_sequence_code_step_of_values
+    {T : SetTheory} (C)
     {free : SetContext} {Γ : Context signature free}
     {left right : SetOpenTerm free} {accumulator item : Nat}
     (hLeft : Γ ⊢ₘ[T] left ≐ₘ numₘ(accumulator))
@@ -111,9 +111,9 @@ theorem nat_sequence_code_step_of_values
       (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ hLeft hRight))
     (nat_sequence_code_step_numeral_at C accumulator item)
 
-theorem numeral_ne_context
+theoremₛ numeral_ne_context
     {T : SetTheory}
-    (C : CertificateCore T)
+    (C)
     {free : SetContext}
     {Γ : Context signature free}
     {left right : Nat}
@@ -131,22 +131,22 @@ theorem numeral_ne_context
     Formula.renameMapped, Term.renameMapped, Arguments.renameMapped,
     finite_numeral_term_renameMapped] using hContext
 
-theorem falsum_of_numeral_equality
+theoremₛ falsum_of_numeral_equality
     {T : SetTheory}
-    (C : CertificateCore T)
+    (C)
     {free : SetContext}
     {Γ : Context signature free}
     {left right : Nat}
-    (hNe : left ≠ right)
+    (hNe)
     (hEquality : Γ ⊢ₘ[T] numₘ(left) ≐ₘ numₘ(right)) :
     Γ ⊢ₘ[T] Formula.falsum := by balance [FirstOrder.Derives.neg_elim, numeral_ne_context]
 
 /-! ## 有限前缀反演 -/
 
 /-- 有限码域中的一步编码只需枚举一次；不匹配的 numeral 分支统一排除。 -/
-theorem nat_sequence_step_value_elim
-    {T : SetTheory} (C : CertificateCore T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ nat_sequence_step_value_elim
+    .. (C)
+    {free} {Γ}
     (previous value : SetOpenTerm free) (candidate bound : Nat)
     (conclusion : SetOpenFormula free)
     (hPrevious : Γ ⊢ₘ[T] previous ∈ₘ numₘ(bound + 1))
@@ -175,11 +175,11 @@ theorem nat_sequence_step_value_elim
   · balance [FirstOrder.Derives.falsum_elim, falsum_of_numeral_equality]
 
 /-- 递归轨迹和末码共同决定自然数序列的有限前缀。 -/
-theorem nat_sequence_code_prefix_unique
-    {T : SetTheory}
-    (C : CertificateCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ nat_sequence_code_prefix_unique
+    ..
+    (C)
+    {free}
+    {Γ}
     (sequence trace : SetOpenTerm free)
     (tokens : List Nat)
     (length bound : Nat)
@@ -272,33 +272,17 @@ theorem nat_sequence_code_prefix_unique
 /-! ## 完整自然数序列回放 -/
 
 /-- 将递归轨迹数据直接回放为规范自然数有限图。 -/
-theorem nat_sequence_code_replay_of_data
-    {T : SetTheory}
-    (C : CertificateCore T)
+theoremₛ nat_sequence_code_replay_of_data
+    ..
+    (C)
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence trace : SetOpenTerm free)
-    (tokens : List Nat)
-    (length bound : Nat)
+    {free}
+    {Γ}
+    (sequence trace tokens length bound)
     (hFunction : Γ ⊢ₘ[T] is_function_formula sequence)
     (hDomain : Γ ⊢ₘ[T]
       domₘ(sequence) ≐ₘ numₘ(length))
-    (hZero : Γ ⊢ₘ[T]
-      (trace ·ₘ numₘ(0)) ≐ₘ numₘ(0))
-    (hStep : ∀ index, index < length →
-      Γ ⊢ₘ[T]
-        nat_sequence_code_step_condition
-          sequence trace (numₘ(index)))
-    (hValueBound : ∀ index, index < length →
-      Γ ⊢ₘ[T]
-        (sequence ·ₘ numₘ(index)) ∈ₘ numₘ(bound))
-    (hTraceBound : ∀ index, index ≤ length →
-      Γ ⊢ₘ[T]
-        (trace ·ₘ numₘ(index)) ∈ₘ numₘ(bound + 1))
-    (hFinal : Γ ⊢ₘ[T]
-      numₘ(nat_sequence_code_value tokens) ≐ₘ
-        (trace ·ₘ numₘ(length))) :
+    (hZero hStep hValueBound hTraceBound hFinal) :
     Γ ⊢ₘ[T] sequence ≐ₘ nat_sequence_graph_term tokens := by
   have hUnique := nat_sequence_code_prefix_unique C sequence trace tokens
     length bound hZero hStep hValueBound hTraceBound hFinal
@@ -312,14 +296,14 @@ theorem nat_sequence_code_replay_of_data
 /-! ## 自然数序列条件的直接唯一性 -/
 
 /-- 内在自然数序列条件与规范 numeral 码直接决定规范有限图。 -/
-theorem nat_sequence_code_condition_unique_of_code_equality
-    {T : SetTheory}
-    (C : CertificateCore T)
+theoremₛ nat_sequence_code_condition_unique_of_code_equality
+    ..
+    (C)
     (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (sequence code : SetOpenTerm free)
-    (tokens : List Nat)
+    (tokens)
     (hCondition : Γ ⊢ₘ[T]
       nat_sequence_code_condition sequence code)
     (hCodeEquality : Γ ⊢ₘ[T]

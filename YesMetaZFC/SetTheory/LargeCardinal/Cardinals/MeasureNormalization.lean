@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalMeasure
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinExtender
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasurePush
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意可测见证的正规化
 
@@ -24,7 +24,7 @@ set_predicate Nm_less_d / nm_less_m (κ U f g) in M :=
   ⟪∃ A ∈ U, ∀ i ∈ A, ∃ x ∈ κ, ∃ y ∈ κ, nm_entry(i, x, f) ∧ nm_entry(i, y, g) ∧ x ∈ y⟫
 
 /-- 完整函数空间中的最小非恒值代表；这里实际使用 DC 将可数完备性提升为内部良基性。 -/
-theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
+theoremₛ nm_min_l (hZF : M.Models ZF) {ω κ U} (hω : M.IsOmega ω)
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
     (hU : FilterZF.IsFilter_d (ℳ := M) κ U) (hn : Ed_nonprincipal_d U)
     (hc : FilterZF.Cc_d ω κ U) :
@@ -32,13 +32,13 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
       ∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨G, hG⟩ := ZF.exists_functionSpace hZF I κ κ
+  obtainₛ G, hG := ⟪κ ⟶ κ⟫ using I
   have space g : M.mem g G ↔ Fn0_d κ κ g := (hG g).trans
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
   obtain_dep ⟨id, hid, value⟩ := fn0_identity_l (ZF.modelsKP hZF) κ
   have nonconst : ¬ Nm_const_d κ U id := by
     rintro ⟨β, hβ, A, hAU, hA⟩
-    obtain_dep ⟨s, hs⟩ := KP.exists_singleton (ZF.modelsKP hZF) β
+    obtainₛ s, hs := ⟪{β}⟫
     exact hn β s hs (hU.2.2.1 A s hAU
       (fun x hx => (hs x).mpr ((value x β).mp (hA x hx)).2)
       (fun x hx => (hs x).mp hx ▸ hβ))
@@ -47,11 +47,7 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨c, q, C, S, model⟩ := rp_model_exists_l I hZF hU.base_l
     (fun g hg => (space g).mp hg) ⟨id, (space id).mpr hid⟩ R
   have quotient := rp_wf_l hZF hω hDC hU hc (fun _ hx => hx) hw model
-  let φ : BinarySchema 2 := { code := closedₛ nm_less_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨P, _, hP⟩ := ZF.exists_setRelationOn_of_denote hZF I φ
-    ⟨Fin.cases U (fun _ => κ), fun _ => κ⟩ G
-  have relation f g : Rd_entry_d f g P ↔ M.mem f G ∧ M.mem g G ∧ Nm_less_d κ U f g :=
-    (hP f g).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ nm_less_sat_l hZF.1 ..)
+  obtainₛ P, _rel, relation := ⟪f, g ∈ G | Nm_less_d(κ, U, f, g)⟫ using I
   have wellFounded : Wf_rel_d G P := wf_of_map_l hZF quotient
     (fn0_of_function_l (ZF.modelsKP hZF) model.map.projection) (by
       intro f g B D hfg hf hg
@@ -60,11 +56,7 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
       refine ⟨A, hAU, fun i hi => ?_⟩
       obtain_dep ⟨x, hx, y, hy, hix, hiy, hxy⟩ := ha i hi
       exact_pack ⟨x, hx, y, hy, hix, hiy, (hR x y).mpr ⟨hx, hy, hxy⟩⟩)
-  let ψ : UnarySchema 2 := { code := closedₛ .neg (nm_const_m (.bound 2) (.bound 1) .newest) }
-  obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ
-    ⟨Fin.cases U (fun _ => κ), fun _ => κ⟩ G
-  have candidate g : M.mem g B ↔ M.mem g G ∧ ¬ Nm_const_d κ U g := by
-    simpa only [schema_read, ψ, Formula.satisfies_neg_iff, nm_const_sat_l hZF.1] using! hB g
+  obtainₛ B, candidate := ⟪g ∈ G | ¬ Nm_const_d(κ, U, g)⟫
   -- 非恒值函数形成内部集合，且恒等图属于它；因此可合法使用内部最小元性质。
   obtain_dep ⟨f, hf, minimal⟩ := wellFounded B (fun g hg => ((candidate g).mp hg).1)
     ⟨id, (candidate id).mpr ⟨(space id).mpr hid, nonconst⟩⟩
@@ -76,8 +68,8 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
     ((relation g f).mpr ⟨(space g).mpr hg, hfG, hgf⟩)
 
 /-- 最小非恒值代表的推前正规；回归复合严格下降，故只能模原测度恒值。 -/
-theorem nm_min_normal_l (hZF : M.Models ZF) {κ U f V : M.Domain}
-    (hU : FilterZF.IsFilter_d (ℳ := M) κ U) (hf : Fn0_d κ κ f)
+theoremₛ nm_min_normal_l (hZF) {κ U f V}
+    (hU) (hf : Fn0_d κ κ f)
     (minimal : ∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g)
     (push : Ed_push_d κ κ U f V) : Nm_normal_d κ V := by
   intro A r hAV hr regressive
@@ -90,11 +82,7 @@ theorem nm_min_normal_l (hZF : M.Models ZF) {κ U f V : M.Domain}
     exact_pack ⟨y, hyκ, x, hAκ x hxA, (hg.value_l hf hr hix).mpr hxy, hix,
       regressive x y hxA hxy⟩
   obtain_dep ⟨β, hβ, B, hBU, constant⟩ := minimal g hg.1 lower
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ
-    ⟨Fin.cases β (fun _ => r), fun _ => κ⟩ A
-  have fiber x : M.mem x C ↔ M.mem x A ∧ Rd_entry_d x β r :=
-    (hC x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ C, fiber := ⟪x ∈ A | rd_entry0_sat_l(x, β, r)⟫
   obtain_dep ⟨D, hD⟩ := ed_pull_l hZF κ f C
   obtain_dep ⟨E, hEU, hEB, hEP⟩ := hU.2.2.2 B P hBU hPU
   refine ⟨β, C, hβ, (push.member_l hZF.1 (fun x hx => hAκ x ((fiber x).mp hx).1) hD).mpr
@@ -105,8 +93,8 @@ theorem nm_min_normal_l (hZF : M.Models ZF) {κ U f V : M.Domain}
     ⟨hxA, by balance [Iff.mp, hg.value_l, constant, hEB]⟩, hix⟩
 
 /-- 非恒值恰好排除推前的所有单点集；不额外假设原测度正规。 -/
-theorem nm_push_nonprincipal_l {κ U f V : M.Domain}
-    (hV : FilterZF.Maximal_d (ℳ := M) κ V) (push : Ed_push_d κ κ U f V)
+theoremₛ nm_push_nonprincipal_l ..
+    (hV : FilterZF.Maximal_d (ℳ := M) κ V) (push)
     (nonconst : ¬ Nm_const_d κ U f) : Ed_nonprincipal_d V := by
   intro β s hs hSV
   obtain_dep ⟨x, hx⟩ := hV.2.1 s hSV
@@ -118,9 +106,8 @@ theorem nm_push_nonprincipal_l {κ U f V : M.Domain}
   exact (hs y).mp hy ▸ hiy
 
 /-- 保留原测度、最小代表和完整推前方程的正规化定理。 -/
-theorem nm_normalize_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
-    (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (hωκ : M.mem ω κ)
-    (hU : FilterZF.Maximal_d (ℳ := M) κ U) (hn : Ed_nonprincipal_d U)
+theoremₛ nm_normalize_l (hZF) {ω κ U} (hω hDC) (hωκ : M.mem ω κ)
+    (hU : FilterZF.Maximal_d (ℳ := M) κ U) (hn)
     (hc : Ed_complete_d κ κ U) :
     ∃ f V, Fn0_d κ κ f ∧ ¬ Nm_const_d κ U f ∧
       (∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g) ∧
@@ -134,7 +121,7 @@ theorem nm_normalize_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega
     by balance [nm_min_normal_l, hU.1]⟩
 
 /-- 原有可测定义在 ZF＋DC 中给出同一 κ 上的实际正规测度，并公开正规化见证。 -/
-theorem measurable_normalize_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ measurable_normalize_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hM : M.Models ZFDC) {κ : M.Domain} (hm : Measurable_d I κ) :
     ∃ ω U f V, M.IsOmega ω ∧ M.mem ω κ ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U ∧ Fn0_d κ κ f ∧ ¬ Nm_const_d κ U f ∧
@@ -146,8 +133,7 @@ theorem measurable_normalize_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpre
   exact_pack ⟨ω, U, f, V, hω, hωκ, hU, hn, hc, proof⟩
 
 /-- 上方可测基数的直接消费接口；超滤、非主、完备、正规均属于同一个 U。 -/
-theorem measurable_normal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hM : M.Models ZFDC) {κ : M.Domain} (hm : Measurable_d I κ) :
+theoremₛ measurable_normal_l .. (I hM) (hm) :
     ∃ U, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
   obtain_dep ⟨ω, U, f, V, _, _, _, _, _, _, _, _, _, hV⟩ := measurable_normalize_l I hM hm

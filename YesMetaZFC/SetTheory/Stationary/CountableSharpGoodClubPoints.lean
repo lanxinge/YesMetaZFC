@@ -49,8 +49,8 @@ set_predicate Cr_good_club_d / cr_good_club_m (ω χ α₀ X α) in M
 end
 
 /-- 反射只用于取得真正塔滤子。俱乐部的函数图和 sharp 均回到原地面。 -/
-theorem Cr_good_budget_d.club_l (CM : M.Models ZFC)
-    {ω η B S L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K j : M.Domain}
+theoremₛ Cr_good_budget_d.club_l (CM : M.Models ZFC)
+    {ω η B S L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K j}
     (b : Cr_good_budget_d (ZFC.models_zf_l CM) ω η B S L o κ P R δ Vδ χ V X c RX α₀ ρ m W d RW α U K j)
     (acc : Acc M.mem m) : Cr_good_club_d (ZFC.models_zf_l CM) ω χ α₀ X α := by
   let Z := ZFC.models_zf_l CM
@@ -112,7 +112,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 对实际有限元函数闭合的可数初等壳组成一个实际俱乐部，
     每个点固定同一组参数并避开原 sharp 坏壳族。 -/
-theorem Cr_good_club_d.points_l {ω χ α₀ X α c R : M.Domain}
+theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
     (hw : M.IsOmega ω) (src : Smem_d I c X R)
     (params : M.mem ω X ∧ M.mem χ X ∧ M.mem α₀ X)
     (h : Cr_good_club_d Z ω χ α₀ X α) :
@@ -123,9 +123,9 @@ theorem Cr_good_club_d.points_l {ω χ α₀ X α c R : M.Domain}
         Fs_closed_d I ω f Y ∧ ¬ Cr_bad_shell_d I ω χ α₀ X D Y := by
   obtain_dep ⟨A,D,T,f,ba,sharp,space,fn,good⟩ := h
   obtain_dep ⟨o,empty,oω⟩ := hw.1.1
-  obtain ⟨B,ins₀⟩ := KP.exists_insert (ZF.modelsKP Z) o ω
-  obtain ⟨B',ins₁⟩ := KP.exists_insert (ZF.modelsKP Z) B χ
-  obtain ⟨K,ins₂⟩ := KP.exists_insert (ZF.modelsKP Z) B' α₀
+  obtainₛ B, ins₀ := ⟪o ∪ {ω}⟫
+  obtainₛ B', ins₁ := ⟪B ∪ {χ}⟫
+  obtainₛ K, ins₂ := ⟪B' ∪ {α₀}⟫
   have hK : M.MemberSubset K X := fun a ha =>
     ((ins₂ a).mp ha).elim (fun ha => ((ins₁ a).mp ha).elim
       (fun ha => ((ins₀ a).mp ha).elim (fun ha => (empty a ha).elim) (fun e => e.symm ▸ params.1))
@@ -133,33 +133,26 @@ theorem Cr_good_club_d.points_l {ω χ α₀ X α c R : M.Domain}
   have small := ZF.countable_insert_l I Z hw (ZF.countable_insert_l I Z hw
     (ZF.countable_insert_l I Z hw (ZF.exists_inclusionInjection Z I (fun a ha => (empty a ha).elim)) ins₀) ins₁) ins₂
   obtain_dep ⟨C,club,read⟩ := selem_trace_club_l I CM hw src.1 hK small (fun _ h => h)
-  obtain_dep ⟨O,sing⟩ := KP.exists_singleton (ZF.modelsKP Z) o
+  obtainₛ O, sing := ⟪{o}⟫
   have osmall : M.CardinalLessOrEqual I O ω := ZF.exists_inclusionInjection Z I (fun a ha =>
     ((sing a).mp ha).symm ▸ oω)
-  obtain_dep ⟨P,pair⟩ := ZF.exists_cartesianProduct Z I O T
-  let ρ : Env M 2 := ⟨Fin.cases o (fun _ => f),fun _ => f⟩
-  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
-    (kpair0_m (.bound 2) (.bound 3) .newest) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
-  have sat p x : φ.denote ρ p x ↔ ∃ s, KPair_d M p o s ∧ Rd_entry_d s x f := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
-    rfl
-  have row {p x : M.Domain} (hx : φ.denote ρ p x) : M.mem x X := by
-    obtain_dep ⟨s,_,sx⟩ := (sat p x).mp hx
+  obtainₛ P, pair := ⟪O × T⟫ using I
+  have row {p x : M.Domain} (hx : ∃ s, KPair_d M p o s ∧ Rd_entry_d s x f) : M.mem x X := by
+    obtain_dep ⟨s,_,sx⟩ := hx
     exact fn.output_mem_of_pairMember sx
-  obtain_dep ⟨F,ff,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ
-    (source := P) (target := X) (by
-      intro p hp
-      obtain_dep ⟨a,ao,s,st,pr⟩ := (pair p).mp hp
-      have pr₀ : KPair_d M p o s := (sing a).mp ao ▸ pr
-      obtain_dep ⟨x,_,sx⟩ := fn.2.2 s st
-      exact ⟨x,(sat p x).mpr ⟨s,pr₀,sx⟩⟩)
-    (fun p _ x y hx hy => by
-      obtain_dep ⟨s,ps,sx⟩ := (sat p x).mp hx
-      obtain_dep ⟨t,pt,ty⟩ := (sat p y).mp hy
-      have eq := (kpair_injective_l M ps pt).2
-      exact fn.1.2 s x y sx (eq.symm ▸ ty))
-    (fun _ _ _ h => row h)
+  obtainₛ F, ff, graph := ⟪p ∈ P ↦ x ∈ X | ∃ s, KPair_d(p, o, s) ∧ Rd_entry_d(s, x, f)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨a,ao,s,st,pr⟩ := (pair p).mp hp
+    have pr₀ : KPair_d M p o s := (sing a).mp ao ▸ pr
+    obtain_dep ⟨x,_,sx⟩ := fn.2.2 s st
+    exact ⟨x,⟨s,pr₀,sx⟩⟩
+  case unique =>
+    intro p _ x y hx hy
+    obtain_dep ⟨s,ps,sx⟩ := hx
+    obtain_dep ⟨t,pt,ty⟩ := hy
+    have eq := (kpair_injective_l M ps pt).2
+    exact fn.1.2 s x y sx (eq.symm ▸ ty)
   obtain_dep ⟨C',club',read'⟩ := ZFC.fc_club_refine_l I CM hw space pair ff osmall club
   refine_pack ⟨A,D,T,f,C',ba,sharp,space,fn,club',good,fun Y hY => ?_⟩
   obtain_dep ⟨inC,closed⟩ := (read' Y).mp hY
@@ -173,14 +166,14 @@ theorem Cr_good_club_d.points_l {ω χ α₀ X α c R : M.Domain}
     obtain_dep ⟨p,pr⟩ := (I).total o s
     have pP := (pair p).mpr ⟨o,(sing o).mpr rfl,s,st,pr⟩
     exact closed x ⟨n,s,o,p,hn,sy,(sing o).mpr rfl,pr,
-      (graph p x).mpr ⟨pP,(sat p x).mpr ⟨s,pr,sx⟩⟩⟩
+      (graph p x).mpr ⟨pP,⟨s,pr,sx⟩⟩⟩
   exact_pack ⟨⟨c,R,d,S,src,sub,elem⟩,
     base ω ((ins₂ ω).mpr (.inl ((ins₁ ω).mpr (.inl ((ins₀ ω).mpr (.inr rfl)))))),
     base χ ((ins₂ χ).mpr (.inl ((ins₁ χ).mpr (.inr rfl)))),base α₀ ((ins₂ α₀).mpr (.inr rfl)),fs,good Y fs⟩
 
 set_option maxHeartbeats 400000 in
 /-- 好壳上被实际滤子接受的正负根，分别给出同一地面蓝图的成员与非成员。 -/
-theorem cr_good_shell_sign_l {ω χ α₀ X D Y N F w κ α U q t b τ p H S x : M.Domain}
+theoremₛ cr_good_shell_sign_l {ω χ α₀ X D Y N F w κ α U q t b τ p H S x}
     (good : ¬ Cr_bad_shell_d I ω χ α₀ X D Y)
     (elem : Bh_elem_d I ω X Y) (count : M.CardinalLessOrEqual I Y ω)
     (wy : M.mem ω Y) (χy : M.mem χ Y) (ay : M.mem α₀ Y)

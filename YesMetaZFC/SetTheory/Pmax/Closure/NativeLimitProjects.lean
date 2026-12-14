@@ -12,10 +12,10 @@ variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 背景传递极限锥覆盖整个目标，故从原商得到的因子满射。
     实际条件对同一份商作 Mostowski 坍塌，保留全部代表的取值方程。 -/
-theorem cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
+theoremₛ cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep : Sep_schema_d W)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω α T Q G A p H R c q C S : W.Domain} {d Y V P : M.Domain}
+    {ω α T Q G A p H R c q C S} {d Y V P}
     (nw : M.IsOmega (e ω)) (diag : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) (e ω) (e α) (e T) (e Q) (e G))
     (system : It_system_d α T Q G A p H R) (limit : Di_limit_d A p H R q C S)
     (model : Smdl_d (kp_pair_l k) c C S) (tr : M.TransitiveSet Y) (sm : Smem_d (kp_pair_l (ZF.modelsKP Z)) d Y V)
@@ -60,9 +60,9 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 用带标号载体界定去标签公式。整张腿表由有界指标的统一化收集。 -/
-theorem cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y : W.Domain}
+theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y}
     (d : It_diagram_d (kp_pair_l k) ω α T Q G) (s : It_system_d α T Q G A p H R)
-    (rfn : Fn0_d A Y r) {κ : W.Domain} (sub : W.MemberSubset α κ) (uniform : Sc_uniform_schema_d W κ) :
+    (rfn : Fn0_d A Y r) {κ} (sub : W.MemberSubset α κ) (uniform : Sc_uniform_schema_d W κ) :
     ∃ F, W.IsSetFunction (kp_pair_l k) F ∧ W.IsDomainOf (kp_pair_l k) α F ∧
       ∀ i f, Rd_entry_d i f F ↔ W.mem i α ∧ It_project_d r i f := by
   let I := kp_pair_l k
@@ -108,12 +108,12 @@ theorem cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y : 
   exact (It_project_d.unique_l k.1 ((sat i g).mp (read i g ig)) hf') ▸ ig
 
 /-- 条件实际构造的投影腿表逐项等于用于验证良基性的那张背景腿表。 -/
-theorem cl_limit_projects_identify_l (Z : M.Models ZF) (k : W.Models KP)
+theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω α T Q G A C X r j b F : W.Domain} {d R P : M.Domain}
+    {ω α T Q G A C X r j b F} {d R P}
     (diag : It_diagram_d (kp_pair_l k) ω α T Q G)
-    {p S : W.Domain} (tags : It_tag_d α Q A p S)
+    {p S} (tags : It_tag_d α Q A p S)
     (q : Fn0_d A C r) (col : Fn0_d C X j) (comp : Cp0_d A C X r j b)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP Z)) (e ω) (e α) (e Q) (e G) d (e X) R P)
     (law : ∀ a i x f z y, KPair_d M a i x → Rd_entry_d i f P →

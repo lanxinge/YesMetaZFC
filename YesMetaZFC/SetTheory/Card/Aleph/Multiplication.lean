@@ -18,7 +18,7 @@ private noncomputable def infiniteCardinalSelfMultiplicationAt (𝒞 : Definitio
   code := closedₛ .imp (Definitional.Project.Formula.isInfiniteCardinal 𝒞 (.bound 1) (.bound 0)) (Definitional.Project.Formula.isCardinalMultiplication 𝒞
       (.bound 0) (.bound 0) (.bound 0))
 /-- 无限基数自乘封闭模式的模型语义。 -/
-private theorem satisfies_infiniteCardinalSelfMultiplicationAt_iff
+private theoremₛ satisfies_infiniteCardinalSelfMultiplicationAt_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (cardinal : ℳ.Domain) :
     (infiniteCardinalSelfMultiplicationAt 𝒞).denote env cardinal ↔
@@ -41,10 +41,10 @@ private theorem satisfies_infiniteCardinalSelfMultiplicationAt_iff
 若它是某个序数的后继，则 `ω` 已包含在该前驱中；后继吸收双射会使此前驱与该基数
 等势，违反初始序数的最小性。
 -/
-theorem infiniteCardinal_isLimitOrdinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω κ : ℳ.Domain} (hω : ℳ.IsOmega ω) (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hκ : ℳ.IsInfiniteCardinal 𝕀 ω κ) :
+theoremₛ infiniteCardinal_isLimitOrdinal
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {ω κ} (hω : ℳ.IsOmega ω) (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hκ : ℳ.IsInfiniteCardinal 𝕀 ω κ) :
     ℳ.IsLimitOrdinal κ := by
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
   have hκOrdinal := hκ.1.1
@@ -56,8 +56,7 @@ theorem infiniteCardinal_isLimitOrdinal
     intro predecessor hPredecessor
     have hPredecessorOrdinal :=
       hκOrdinal.mem hPredecessor
-    rcases KP.exists_successor (ZF.modelsKP hZF) predecessor with
-      ⟨successor, hSuccessor⟩
+    obtainₛ successor, hSuccessor := ⟪succₛ(predecessor)⟫
     have hSuccessorOrdinal :=
       KP.successor_isOrdinal (ZF.modelsKP hZF)
         hPredecessorOrdinal hSuccessor
@@ -113,10 +112,10 @@ theorem infiniteCardinal_isLimitOrdinal
 若无限基数方块的典范序型不严格高于该基数，则该基数与自身的笛卡尔积等势。
 下界由方块中的固定行给出，上界使用典范序型和 Cantor--Bernstein。
 -/
-theorem infiniteCardinal_selfMultiplication_of_orderType_not_above
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω κ ordinal : ℳ.Domain} (hω : ℳ.IsOmega ω) (hκ : ℳ.IsInfiniteCardinal 𝕀 ω κ) (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal κ)
+theoremₛ infiniteCardinal_selfMultiplication_of_orderType_not_above
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω κ ordinal} (hω hκ) (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal κ)
     (hNotAbove : ¬ ℳ.mem κ ordinal) :
     ℳ.IsCardinalMultiplication 𝕀 κ κ κ := by
   rcases hType.equinumerous hZF 𝕀 with
@@ -135,16 +134,11 @@ theorem infiniteCardinal_selfMultiplication_of_orderType_not_above
       ⟨tag, hTagκ, value, hValue, hCode⟩
   rcases ZF.equinumerous_cartesianRow hZF 𝕀 hRow with
     ⟨κToRow, hκToRow⟩
-  rcases ZF.exists_inclusionInjection hZF 𝕀 hRowSubset with
-    ⟨rowToCarrier, hRowToCarrier⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hκToRow.1 hRowToCarrier with
-    ⟨κToCarrier, hκToCarrier⟩
+  obtainₛ rowToCarrier, hRowToCarrier := ⟪row ↪ carrier⟫ using 𝕀 via hRowSubset
+  obtainₛ κToCarrier, hκToCarrier := ⟪rowToCarrier ∘ κToRow⟫ via hκToRow.1, hRowToCarrier
   rcases hCarrierOrdinal with
     ⟨carrierToOrdinal, hCarrierToOrdinal⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hκToCarrier hCarrierToOrdinal.1 with
-    ⟨κToOrdinal, hκToOrdinal⟩
+  obtainₛ κToOrdinal, hκToOrdinal := ⟪carrierToOrdinal ∘ κToCarrier⟫ via hκToCarrier, hCarrierToOrdinal.1
   have hOrdinal : ℳ.IsOrdinal ordinal :=
     hType.isOrdinal hZF 𝕀
   have hOrdinalEq : ordinal = κ := by
@@ -179,10 +173,8 @@ theorem infiniteCardinal_selfMultiplication_of_orderType_not_above
 若每个坐标最大值后继的方块都能单射到 `κ` 中某个更小序数，则典范方块序型不可能
 严格高于 `κ`。
 -/
-theorem infiniteCardinal_selfMultiplication_of_successorSquareBound
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω κ ordinal : ℳ.Domain} (hω : ℳ.IsOmega ω) (hκ : ℳ.IsInfiniteCardinal 𝕀 ω κ) (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal κ) (hBound :
+theoremₛ infiniteCardinal_selfMultiplication_of_successorSquareBound
+    .. (hZF) (𝕀) (hω hκ hType) (hBound :
       ∀ maximum, ℳ.mem maximum κ →
         ∀ successor, ℳ.SuccessorOf successor maximum →
           ∀ square,
@@ -203,9 +195,7 @@ theorem infiniteCardinal_selfMultiplication_of_successorSquareBound
     ⟨bound, hBoundκ, hSquareBound⟩
   rcases hPredecessorsκ.symm hZF 𝕀 with
     ⟨κToPredecessors, hκToPredecessors⟩
-  rcases exists_inclusionInjection hZF 𝕀
-      hPredecessorsSubset with
-    ⟨predecessorsToSquare, hPredecessorsToSquare⟩
+  obtainₛ predecessorsToSquare, hPredecessorsToSquare := ⟪predecessors ↪ square⟫ using 𝕀 via hPredecessorsSubset
   rcases exists_compositionInjection hZF 𝕀
       hκToPredecessors.1 hPredecessorsToSquare with
     ⟨κToSquare, hκToSquare⟩
@@ -229,10 +219,10 @@ theorem infiniteCardinal_selfMultiplication_of_successorSquareBound
 /--
 若某个集合由自乘封闭基数表示，则该集合的方块单射到该基数。
 -/
-theorem cartesianSquare_cardinalLessOrEqual_of_selfMultiplication
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {set square κ : ℳ.Domain} (hκSet : ℳ.IsCardinalOf 𝕀 κ set) (hSquare : ℳ.IsCartesianProduct 𝕀 square set set) (hκMultiplication :
+theoremₛ cartesianSquare_cardinalLessOrEqual_of_selfMultiplication
+    .. (hZF)
+    {𝒞} (𝕀)
+    {set square κ} (hκSet : ℳ.IsCardinalOf 𝕀 κ set) (hSquare : ℳ.IsCartesianProduct 𝕀 square set set) (hκMultiplication :
       ℳ.IsCardinalMultiplication 𝕀 κ κ κ) :
     ℳ.CardinalLessOrEqual 𝕀 square κ := by
   rcases hκMultiplication with
@@ -259,10 +249,10 @@ theorem cartesianSquare_cardinalLessOrEqual_of_selfMultiplication
     ⟨squareToκ, hSquareToκ⟩
   exact ⟨squareToκ, hSquareToκ.1⟩
 /-- 自然数方块可单射到某个仍属于 `ω` 的序数。 -/
-theorem cartesianSquare_bounded_in_omega
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω number square : ℳ.Domain} (hω : ℳ.IsOmega ω) (hNumber : ℳ.mem number ω) (hSquare :
+theoremₛ cartesianSquare_bounded_in_omega
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω number square} (hω) (hNumber : ℳ.mem number ω) (hSquare :
       ℳ.IsCartesianProduct 𝕀 square number number) :
     ∃ bound,
       ℳ.mem bound ω ∧
@@ -283,10 +273,8 @@ theorem cartesianSquare_bounded_in_omega
   exact ⟨product, hProductOmega,
     squareToProduct, hSquareToProduct.1⟩
 /-- Cantor 配对基例：`ω · ω = ω`。 -/
-theorem omega_selfMultiplication
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) (hωCardinal : ℳ.IsCardinal 𝕀 ω) :
+theoremₛ omega_selfMultiplication
+    .. (hZF) (𝕀) (hω hωCardinal) :
     ℳ.IsCardinalMultiplication 𝕀 ω ω ω := by
   have hωInfinite :
       ℳ.IsInfiniteCardinal 𝕀 ω ω := by
@@ -311,10 +299,8 @@ theorem omega_selfMultiplication
 若 `κ` 以下每个坐标最大值的后继都有一个严格小于 `κ`、且已对自乘闭合的基数代表，
 则 `κ` 的典范方块序型不可能严格高于 `κ`。
 -/
-theorem infiniteCardinal_selfMultiplication_of_successorCardinalClosure
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω κ ordinal : ℳ.Domain} (hω : ℳ.IsOmega ω) (hκ : ℳ.IsInfiniteCardinal 𝕀 ω κ) (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal κ) (hClosure :
+theoremₛ infiniteCardinal_selfMultiplication_of_successorCardinalClosure
+    .. (hZF) (𝕀) (hω hκ hType) (hClosure :
       ∀ maximum, ℳ.mem maximum κ →
         ∀ successor, ℳ.SuccessorOf successor maximum →
           ∃ μ,
@@ -329,33 +315,18 @@ theorem infiniteCardinal_selfMultiplication_of_successorCardinalClosure
   exact ⟨μ, hμκ,
     by balance [cartesianSquare_cardinalLessOrEqual_of_selfMultiplication]⟩
 /-- 定理 3.5：每个无限基数都满足 `κ · κ = κ`。 -/
-theorem infiniteCardinal_selfMultiplication
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω κ : ℳ.Domain} (hω : ℳ.IsOmega ω) (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hκ : ℳ.IsInfiniteCardinal 𝕀 ω κ) :
+theoremₛ infiniteCardinal_selfMultiplication
+    .. (hZF) (𝕀) (hω hωCardinal hκ) :
     ℳ.IsCardinalMultiplication 𝕀 κ κ κ := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => ω
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
   let property : ℳ.Domain → Prop := fun current =>
     ℳ.IsInfiniteCardinal 𝕀 ω current →
       ℳ.IsCardinalMultiplication 𝕀 current current current
   have hProperty : property κ := by
     apply hκ.1.1.induction property
-    · rcases separation_exists_d hZF (infiniteCardinalSelfMultiplicationAt 𝒞).neg env κ with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp only [Definitional.Project.UnarySchema.denote_neg,
-        satisfies_infiniteCardinalSelfMultiplicationAt_iff
-          𝕀 hZF.1 env current]
-      change (ℳ.mem current κ ∧
-          ¬ (ℳ.IsInfiniteCardinal 𝕀 ω current →
-            ℳ.IsCardinalMultiplication 𝕀
-              current current current)) ↔
-        ℳ.mem current κ ∧ ¬ property current
-      rfl
+    · obtainₛ D, hD := ⟪x ∈ κ |
+        ¬ (Definitional.Project.Formula.satisfies_isInfiniteCardinal_iff(ω, x) →
+          Definitional.Project.Formula.satisfies_isCardinalMultiplication_iff(x, x, x))⟫ using 𝕀
+      exact ⟨D, hD⟩
     · intro current hCurrent hPrevious hCurrentInfinite
       have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
       rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hωOrdinal hCurrent with
@@ -426,8 +397,7 @@ theorem infiniteCardinal_selfMultiplication
             cartesianSquare_cardinalLessOrEqual_of_selfMultiplication
               hZF 𝕀 hμSuccessor hSquare <|
                 hPrevious μ hμCurrent hμInfinite⟩
-        · rcases exists_cartesianProduct hZF 𝕀 μ μ with
-            ⟨μSquare, hμSquare⟩
+        · obtainₛ μSquare, hμSquare := ⟪μ × μ⟫ using 𝕀
           rcases hμSuccessor.2.symm hZF 𝕀 with
             ⟨successorToμ, hSuccessorToμ⟩
           have hSquareμSquare :=
@@ -477,10 +447,10 @@ theorem infiniteCardinal_selfMultiplication
             ω hCurrentω hCurrentω
   exact hProperty hκ
 /-- 每个 Aleph 数都满足定理 3.5 的自乘方程。 -/
-theorem aleph_selfMultiplication
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω index value : ℳ.Domain} (hω : ℳ.IsOmega ω) (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hIndex : ℳ.IsOrdinal index) (hValue : ℳ.IsAlephNumber 𝕀 ω index value) :
+theoremₛ aleph_selfMultiplication
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω index value} (hω hωCardinal) (hIndex : ℳ.IsOrdinal index) (hValue : ℳ.IsAlephNumber 𝕀 ω index value) :
     ℳ.IsCardinalMultiplication 𝕀 value value value :=
   infiniteCardinal_selfMultiplication
     hZF 𝕀 hω hωCardinal <|

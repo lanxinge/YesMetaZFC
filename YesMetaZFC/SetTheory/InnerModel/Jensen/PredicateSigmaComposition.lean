@@ -7,13 +7,13 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem spred_unique_l (hE : Extensional M) {c d X A R S : M.Domain}
+theoremₛ spred_unique_l (hE : Extensional M) {c d X A R S}
     (h : Spred_d I c X A R) (g : Spred_d I d X A S) : c = d ∧ R = S := by
   have e := h.1.2.2.1.eq_of_pairMember_iff hE g.1.2.2.1 fun x y => (h.2.2 x y).trans (g.2.2 x y).symm
   subst S
   exact ⟨I.unique h.1.1 g.1.1, rfl⟩
 
-theorem spred_s0_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v : M.Domain}
+theoremₛ spred_s0_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v}
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
     (xu : M.PairMember I x u j) (yv : M.PairMember I y v j) :
     M.PairMember I x y R ↔ M.PairMember I u v S := by
@@ -41,12 +41,12 @@ theorem spred_s0_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v : M.Domain
   rw [sx.2.2, sy.2.2, and_iff_right hx, and_iff_right hy, and_iff_right hu, and_iff_right hv]
   exact or_congr mem (and_congr eq diag)
 
-theorem spred_s1_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
-    (xu : M.PairMember I x u j) (yv : M.PairMember I y v j) :
+theoremₛ spred_s1_atoms_l (k) ..
+    (sx sy) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
+    (xu yv) :
     M.PairMember I x y R ↔ M.PairMember I u v S := by balance [spred_s0_atoms_l, f.s0_l]
 
-theorem spred_s1_identity_l (k : M.Models KP) {c X A R : M.Domain}
+theoremₛ spred_s1_identity_l (k) {c X A R}
     (s : Spred_d (kp_pair_l k) c X A R) :
     ∃ f, Spred_s1map_d (kp_pair_l k) c R c R f s.1 s.1 ∧
       ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ x = y := by
@@ -58,9 +58,9 @@ theorem spred_s1_identity_l (k : M.Models KP) {c X A R : M.Domain}
     exact Formula.closed_env_l p hp (funext fun i => Subtype.ext ((graph _ _).mp (rep i)).2)
 
 /-- 在传递载体上，背景模型直接读取图所保持的纯隶属有界式。 -/
-theorem Spred_s0map_d.base_l (k : M.Models KP) {c d X A R Y B S j : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) {n} {p : Formula 1 n}
+theoremₛ Spred_s0map_d.base_l (k) {c d X A R Y B S j}
+    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) {n} {p}
     (dp : p.IsDelta0) (cp : p.FreeClosed) (ρ η : Env M n)
     (image : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : Formula.satisfies ρ p ↔ Formula.satisfies η p := by
   obtain_dep ⟨x, hx⟩ := sx.1.2.1
@@ -75,18 +75,16 @@ theorem Spred_s0map_d.base_l (k : M.Models KP) {c d X A R Y B S j : M.Domain}
         ((pr_base_sat_l I k sy ty η' p dp).trans
           (Formula.closed_env_l p cp (ρ := pr_env_l I (hs := sy) η') (η := η) rfl))))
 
-theorem spred_s1_delta_l (k : M.Models KP) {c d X A R Y B S j : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) {n} {p : Formula 1 n}
-    (dp : p.IsDelta0) (cp : p.FreeClosed) (ρ η : Env M n)
-    (image : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : Formula.satisfies ρ p ↔ Formula.satisfies η p := by
+theoremₛ spred_s1_delta_l (k) ..
+    (sx sy) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
+    (tx ty)
+    (dp cp ρ η image) : Formula.satisfies ρ p ↔ Formula.satisfies η p := by
   balance [Spred_s0map_d.base_l, f.s0_l]
 
 /-- 有界初等图保持一对已在载体中的谓词截面。 -/
-theorem Spred_s0map_d.cut_l (k : M.Models KP) {c d X A R Y B S j x u y v : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (xu : M.PairMember I x u j) (yv : M.PairMember I y v j) : Ra_cut_d A x y ↔ Ra_cut_d B u v := by
+theoremₛ Spred_s0map_d.cut_l (k) {c d X A R Y B S j x u y v}
+    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx ty xu yv) : Ra_cut_d A x y ↔ Ra_cut_d B u v := by
   let a := (⟨x, f.inject.1.input_mem_of_pairMember xu⟩ : {x // M.mem x X})
   let b := (⟨u, f.inject.1.output_mem_of_pairMember xu⟩ : {x // M.mem x Y})
   let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
@@ -99,20 +97,19 @@ theorem Spred_s0map_d.cut_l (k : M.Models KP) {c d X A R Y B S j x u y v : M.Dom
     (h.trans (pr_cut_term_sat_l I k sy ty η (.bound 1) .newest))
 
 /-- 传递载体之间的有界初等图保持实际的包含关系。 -/
-theorem Spred_s0map_d.subset_l (k : M.Models KP) {c d X A R Y B S j x u y v : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (xu : M.PairMember I x u j) (yv : M.PairMember I y v j) : M.MemberSubset x y ↔ M.MemberSubset u v := by
+theoremₛ Spred_s0map_d.subset_l (k) {c d X A R Y B S j x u y v}
+    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx ty xu yv) : M.MemberSubset x y ↔ M.MemberSubset u v := by
   let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
   have h := f.base_l I k sx sy tx ty (p := Formula.subset .newest (.bound 1))
     (.atom ..) ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl,rfl⟩) (ρ x y) (ρ u v) (Fin.cases xu (fun _ => yv))
   exact (Formula.satisfies_subset_iff ..).symm.trans (h.trans (Formula.satisfies_subset_iff ..))
 
 /-- 图搬运 rudimentary 生成规则的实际取值。 -/
-theorem Spred_s0map_d.rud_l (k : M.Models KP)
-    {c d X A R Y B S j a a' b b' z z' x x' : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (r : Rd_sym)
+theoremₛ Spred_s0map_d.rud_l (k)
+    {c d X A R Y B S j a a' b b' z z' x x'}
+    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx ty) (r : Rd_sym)
     (aa : M.PairMember I a a' j) (bb : M.PairMember I b b' j)
     (zz : M.PairMember I z z' j) (xx : M.PairMember I x x' j) :
     Rd_fun_d r a b z x ↔ Rd_fun_d r a' b' z' x' := by
@@ -123,9 +120,9 @@ theorem Spred_s0map_d.rud_l (k : M.Models KP)
     (ρ a b z x) (ρ a' b' z' x') (Fin.cases aa (Fin.cases bb (Fin.cases zz (Fin.cases xx (fun i => i.elim0)))))
   exact (read a b z x).symm.trans (test.trans (read a' b' z' x'))
 
-theorem Spred_s0map_d.transitive_l (k : M.Models KP) {c d X A R Y B S j x y : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (xy : M.PairMember I x y j) :
+theoremₛ Spred_s0map_d.transitive_l (k) {c d X A R Y B S j x y}
+    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx ty) (xy : M.PairMember I x y j) :
     M.TransitiveSet x ↔ M.TransitiveSet y := by
   let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x,fun _ => x⟩
   let p := Formula.isTransitive (.newest : Term 1)
@@ -134,10 +131,10 @@ theorem Spred_s0map_d.transitive_l (k : M.Models KP) {c d X A R Y B S j x y : M.
   exact (Formula.satisfies_isTransitive_iff ..).symm.trans (test.trans (Formula.satisfies_isTransitive_iff ..))
 
 /-- 有界初等图保持实际分离集的成员方程。 -/
-theorem Spred_s0map_d.separates_l (k : M.Models KP) {c d X A R Y B S j U U' D D' : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) {n} (ψ : Delta0UnarySchema n)
-    (ρ η : Env M n) (rep : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j)
+theoremₛ Spred_s0map_d.separates_l (k) {c d X A R Y B S j U U' D D'}
+    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx ty) {n} (ψ : Delta0UnarySchema n)
+    (ρ η) (rep : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j)
     (uu : M.PairMember I U U' j) (dd : M.PairMember I D D' j) :
     (∀ x, M.mem x U ↔ M.mem x D ∧ ψ.toUnarySchema.denote ρ x) ↔
       ∀ x, M.mem x U' ↔ M.mem x D' ∧ ψ.toUnarySchema.denote η x := by
@@ -165,9 +162,9 @@ theorem Spred_s0map_d.separates_l (k : M.Models KP) {c d X A R Y B S j U U' D D'
     (Fin.cases uu (Fin.cases dd rep))).trans (read U' D' η))
 
 /-- 幂集方程的反例是有界矩阵的一个存在见证，因此 Σ₁ 图搬运内部幂集。 -/
-theorem spred_s1_power_l (k : M.Models KP) {c d X A R Y B S j P D Q E : M.Domain}
-    (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (pq : M.PairMember I P Q j) (de : M.PairMember I D E j) :
+theoremₛ spred_s1_power_l (k) {c d X A R Y B S j P D Q E}
+    (sx sy) (f : Spred_s1map_d I c R d S j sx.1 sy.1)
+    (tx ty) (pq : M.PairMember I P Q j) (de : M.PairMember I D E j) :
     (∀ z, M.mem z X → (M.mem z P ↔ M.MemberSubset z D)) ↔
       (∀ z, M.mem z Y → (M.mem z Q ↔ M.MemberSubset z E)) := by
   classical
@@ -200,12 +197,12 @@ theorem spred_s1_power_l (k : M.Models KP) {c d X A R Y B S j P D Q E : M.Domain
     (Fin.cases pq (fun _ => de)))).trans (sat sy ty η))
 
 /-- 复合的图按实际中间值读取，公式真值在同一组中间参数上比较。 -/
-theorem spred_s1_comp_l (Z : M.Models ZF) {c d e X Y N R S T f g : M.Domain}
+theoremₛ spred_s1_comp_l (Z : M.Models ZF) {c d e X Y N R S T f g : M.Domain}
     {sx : Smdl_d I c X R} {sy : Smdl_d I d Y S} {sn : Smdl_d I e N T}
     (a : Spred_s1map_d I c R d S f sx sy) (b : Spred_s1map_d I d S e T g sy sn) :
     ∃ j, Spred_s1map_d I c R e T j sx sn ∧
       ∀ x z, M.PairMember I x z j ↔ M.mem x X ∧ ∃ y, M.PairMember I x y f ∧ M.PairMember I y z g := by
-  obtain_dep ⟨j, fn, graph⟩ := ZF.exists_compositionFunction Z I a.inject.1 b.inject.1
+  obtainₛ j, fn, graph := ⟪g ∘ f⟫ via a.inject.1, b.inject.1
   refine ⟨j, ⟨⟨fn, ?_⟩, ?_⟩, graph⟩
   · intro x y z xz yz
     obtain_dep ⟨_, u, xu, uz⟩ := (graph x z).mp xz

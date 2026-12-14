@@ -14,9 +14,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω L N T ξ ℓ e z Y S k J O Z A p V W r C W' : M.Domain}
 
-theorem Er_graph_d.repr_atoms_l (h : Er_graph_d I ω L N T ξ ℓ e z Y S k J O Z A p V W)
+theoremₛ Er_graph_d.repr_atoms_l (h : Er_graph_d I ω L N T ξ ℓ e z Y S k J O Z A p V W)
     (diagram : Di_system_d J O A p V W) (limit : Di_limit_d A p V W r C W')
-    {a o D U G s C₀ W₀ f g E H : M.Domain} (hao : Rd_entry_d a o Z)
+    {a o D U G s C₀ W₀ f g E H} (hao : Rd_entry_d a o Z)
     (quotient : Rp_model_d I D Y U S o G s C₀ W₀) (base : Base_d D U)
     (fv : Ep_repr_d r a f E) (gv : Ep_repr_d r a g H) :
     (E = H ↔ Rp_eq_d Y U f g) ∧ (Rd_entry_d E H W' ↔ Rp_rel_d I Y U S f g) := by
@@ -41,9 +41,8 @@ theorem Er_graph_d.repr_atoms_l (h : Er_graph_d I ω L N T ξ ℓ e z Y S k J O 
         ep_rel_read_l table hao quotient.code.1).trans
           ((and_iff_right huA).trans ((and_iff_right hvA).trans (quotient.relation f g B D fp gp))))))
 
-theorem Er_graph_d.reindex_l (h : Er_graph_d I ω L N T ξ ℓ e z Y S k J O Z A p V W)
-    (diagram : Di_system_d J O A p V W) (limit : Di_limit_d A p V W r C W')
-    {a b q f E : M.Domain} (hb : M.mem b J) (edge : Ei_map_d ω L a b q) (value : Ep_repr_d r a f E) :
+theoremₛ Er_graph_d.reindex_l (h diagram limit)
+    {a b q f E} (hb : M.mem b J) (edge : Ei_map_d ω L a b q) (value : Ep_repr_d r a f E) :
     ∃ D Q t g, Er_coord_d I ω L N T ξ ℓ z a b D Q t ∧ Cp0_d Q D Y t f g ∧ Ep_repr_d r b g E := by
   obtain_dep ⟨u, B, pu, hf, huE⟩ := value
   have hua := (h.index u a B pu).mpr (limit.projection.bound_l huE).1
@@ -74,7 +73,7 @@ set_predicate Er_constants_d / er_constants_m (Y r j) in M :=
     esp_entry(x, E, j) → ∃ a D f,
     Fn0_d(D, Y, f) ∧ rs_const_sat_l(D, x, f) ∧ Ep_repr_d(r, a, f, E)⟫
 
-theorem Er_graph_d.constant_l {ω L N T z Y S k J O Z A p V W r C W' D E x a b f g H P : M.Domain}
+theoremₛ Er_graph_d.constant_l {ω L N T z Y S k J O Z A p V W r C W' D E x a b f g H P}
     (nx : ∃ x, M.mem x N) (K : kpair_convention_l.Interpretation (smdl_structure_l I (R := T) nx))
     (ext : Extensional (smdl_structure_l I (R := T) nx))
     (w ξ ℓ e : (smdl_structure_l I (R := T) nx).Domain)
@@ -120,15 +119,8 @@ theorem Er_graph_d.constant_l {ω L N T z Y S k J O Z A p V W r C W' D E x a b f
   exact (limit.kernel u v H P huH hvP).mpr ⟨s, hus, same.symm ▸ hvt⟩
 
 /-- 同一实际原极限上的全定义常值图唯一，因而可直接使用已给定的活动边。 -/
-theorem Er_graph_d.constants_unique_l {ω L N T z Y S k J O Z A p V W r C W' j j' : M.Domain}
-    (nx : ∃ x, M.mem x N) (K : kpair_convention_l.Interpretation (smdl_structure_l I (R := T) nx))
-    (ext : Extensional (smdl_structure_l I (R := T) nx))
-    (w ξ ℓ e : (smdl_structure_l I (R := T) nx).Domain)
-    (numbers : Rr_layer_d I ω N T w.val z)
-    (length : ∀ x, M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T)
-    (loc : It_local_d I w.val N T ξ.val ℓ.val e.val)
-    (h : Er_graph_d I ω L N T ξ.val ℓ.val e.val z Y S k J O Z A p V W)
-    (diagram : Di_system_d J O A p V W) (limit : Di_limit_d A p V W r C W')
+theoremₛ Er_graph_d.constants_unique_l {ω L N T z Y S k J O Z A p V W r C W' j j'}
+    (nx K ext w ξ ℓ e numbers length loc h diagram limit)
     (fj : Fn0_d Y C j) (fj' : Fn0_d Y C j') (cj : Er_constants_d Y r j) (cj' : Er_constants_d Y r j') : j = j' := by
   apply fj.ext_l hZF.1 fj'
   intro x hx

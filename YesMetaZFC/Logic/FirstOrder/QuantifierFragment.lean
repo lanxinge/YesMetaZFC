@@ -11,7 +11,7 @@ noncomputable def quantifier_sorts_m (allow : σ.SortSymbol → Bool) {Γ Δ : S
   | .conj φ ψ | .disj φ ψ | .imp φ ψ | .iff φ ψ => quantifier_sorts_m allow φ && quantifier_sorts_m allow ψ
   | .forallE s φ | .existsE s φ => allow s && quantifier_sorts_m allow φ
 
-theorem all_sorts_m {Γ Δ : SortContext σ} (φ : Formula σ Γ Δ) : quantifier_sorts_m (fun _ => true) φ := by
+theoremₛ all_sorts_m {Γ Δ} (φ : Formula σ Γ Δ) : quantifier_sorts_m (fun _ => true) φ := by
   induction φ <;> simp_all [quantifier_sorts_m]
 
 end YesMetaZFC.Logic.FirstOrder.Formula

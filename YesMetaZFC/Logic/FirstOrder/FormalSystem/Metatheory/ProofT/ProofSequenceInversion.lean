@@ -27,7 +27,7 @@ set_option autoImplicit false
 /--
 穷尽二维递推末步中的轨迹前值和行码；不匹配的标准码分支直接由 numeral 判异关闭。
 -/
-theorem proof_sequence_step_code_elim
+theoremₛ proof_sequence_step_code_elim
     {T : SetTheory}
     (C : CertificateCore T)
     {free : SetContext}
@@ -111,13 +111,13 @@ theorem proof_sequence_step_code_elim
 /-! ## 有限前缀反演 -/
 
 /-- 二维递归轨迹和末码共同决定证明行序列的有限前缀。 -/
-theorem proof_sequence_code_prefix_unique
-    {T : SetTheory}
-    (C : CertificateCore T)
+theoremₛ proof_sequence_code_prefix_unique
+    ..
+    (C)
     (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence trace code : SetOpenTerm free)
+    {free}
+    {Γ}
+    (sequence trace code)
     (rows : List (List Nat))
     (length bound : Nat)
     (hZero : Γ ⊢ₘ[T]
@@ -129,8 +129,7 @@ theorem proof_sequence_code_prefix_unique
     (hTraceBound : ∀ index, index ≤ length →
       Γ ⊢ₘ[T]
         (trace ·ₘ numₘ(index)) ∈ₘ numₘ(bound + 1))
-    (hCodeEquality : Γ ⊢ₘ[T]
-      code ≐ₘ numₘ(bound))
+    (hCodeEquality)
     (hFinal : Γ ⊢ₘ[T]
       numₘ(proof_sequence_code_value rows) ≐ₘ
         (trace ·ₘ numₘ(length))) :
@@ -275,32 +274,14 @@ theorem proof_sequence_code_prefix_unique
 /-! ## 回放数据到规范二维序列 -/
 
 /-- 将已经打开的二维编码数据收束为规范行序列。 -/
-theorem proof_sequence_code_replay_of_data
-    {T : SetTheory}
-    (C : CertificateCore T)
-    (S : FiniteSequenceSpaceSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence trace code : SetOpenTerm free)
-    (rows : List (List Nat))
-    (length bound : Nat)
+theoremₛ proof_sequence_code_replay_of_data
+    ..
+    (C S)
+    (sequence trace code rows length bound)
     (hFunction : Γ ⊢ₘ[T] is_function_formula sequence)
     (hDomain : Γ ⊢ₘ[T]
       domₘ(sequence) ≐ₘ numₘ(length))
-    (hZero : Γ ⊢ₘ[T]
-      (trace ·ₘ numₘ(0)) ≐ₘ numₘ(0))
-    (hStep : ∀ index, index < length →
-      Γ ⊢ₘ[T]
-        proof_sequence_code_row_condition
-          sequence trace code (numₘ(index)))
-    (hTraceBound : ∀ index, index ≤ length →
-      Γ ⊢ₘ[T]
-        (trace ·ₘ numₘ(index)) ∈ₘ numₘ(bound + 1))
-    (hCodeEquality : Γ ⊢ₘ[T]
-      code ≐ₘ numₘ(bound))
-    (hFinal : Γ ⊢ₘ[T]
-      numₘ(proof_sequence_code_value rows) ≐ₘ
-        (trace ·ₘ numₘ(length))) :
+    (hZero hStep hTraceBound hCodeEquality hFinal) :
     Γ ⊢ₘ[T] sequence ≐ₘ proof_sequence_graph_term rows := by
   have hUnique := proof_sequence_code_prefix_unique C S sequence trace code rows
     length bound hZero hStep hTraceBound hCodeEquality hFinal
@@ -312,14 +293,13 @@ theorem proof_sequence_code_replay_of_data
       (by simpa only [List.length_map] using hIndex)
 
 /-- 内在证明序列条件与规范 numeral 码直接决定规范二维有限图。 -/
-theorem proof_sequence_code_condition_unique_of_code_equality
-    {T : SetTheory}
-    (C : CertificateCore T)
+theoremₛ proof_sequence_code_condition_unique_of_code_equality
+    ..
+    (C)
     (S : IntrinsicProofRowSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence code : SetOpenTerm free)
-    (rows : List (List Nat))
+    {free}
+    {Γ}
+    (sequence code rows)
     (hCondition : Γ ⊢ₘ[T]
       proof_sequence_code_condition sequence code)
     (hCodeEquality : Γ ⊢ₘ[T]

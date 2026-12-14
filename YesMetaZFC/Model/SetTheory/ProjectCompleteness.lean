@@ -12,8 +12,8 @@ import YesMetaZFC.Model.SetTheory.ProjectSoundness
 namespace YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics
 
 /-- 在所有小模型中成立的原闭句可在同一理论中推导。 -/
-theorem complete_l {T : Project.Theory} (hExt : Project.Derives T Axioms.extensionality)
-    {s : Project.Sentence} (h : SetTheory.SemanticallyEntails.{0} T s) :
+theoremₛ complete_l {T} (hExt : Project.Derives T Axioms.extensionality)
+    {s} (h : SetTheory.SemanticallyEntails.{0} T s) :
     Project.Derives T s := by
   apply Logic.FirstOrder.Completeness.strong_completeness
     (Automation.SyntaxNatCoding.schedule pure_symbols_l)
@@ -22,13 +22,13 @@ theorem complete_l {T : Project.Theory} (hExt : Project.Derives T Axioms.extensi
   exact (sentence_correct ext s).mpr (h (reduct M) ((models_iff ext T).mp hM))
 
 /-- 外延性可推导时，小模型的语义蕴涵与原 Project 推导等价。 -/
-theorem entails_iff_derives_l {T : Project.Theory} (hExt : Project.Derives T Axioms.extensionality)
-    {s : Project.Sentence} : SetTheory.SemanticallyEntails.{0} T s ↔ Project.Derives T s :=
+theoremₛ entails_iff_derives_l .. (hExt)
+    {s} : SetTheory.SemanticallyEntails.{0} T s ↔ Project.Derives T s :=
   ⟨complete_l hExt, fun h _ hM => sound_l hM h⟩
 
 /-- 任意不可推导的原闭句都在同一理论的某个小模型中失效。 -/
-theorem not_derives_iff_countermodel_l {T : Project.Theory}
-    (hExt : Project.Derives T Axioms.extensionality) {s : Project.Sentence} :
+theoremₛ not_derives_iff_countermodel_l ..
+    (hExt) {s} :
     (¬ Project.Derives T s) ↔
       ∃ M : SetTheory.Structure.{0}, M.Models T ∧ ¬ M.SatisfiesSentence s := by
   constructor

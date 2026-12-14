@@ -39,14 +39,14 @@ noncomputable def SemanticallyEntails {σ : Signature.{u, v, w}}
 scoped infix:50 " ⊨ₛ " => SemanticallyEntails
 
 /-- 每个结构都满足空理论。 -/
-theorem models_empty {σ : Signature.{u, v, w}}
+theoremₛ models_empty {σ}
     (M : Structure.{u, v, w, x} σ) :
     Models M (empty : Theory σ) := by
   intro sentence hSentence
   cases hSentence
 
 /-- 满足插入理论等价于同时满足新闭句与原理论。 -/
-theorem models_insert {σ : Signature.{u, v, w}}
+theoremₛ models_insert {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {T : Theory σ} {sentence : Sentence σ} :
     Models M (insert sentence T) ↔
@@ -62,14 +62,14 @@ theorem models_insert {σ : Signature.{u, v, w}}
     · balance [hModels]
 
 /-- 理论成员总是其语义后承。 -/
-theorem entails_of_mem {σ : Signature.{u, v, w}}
+theoremₛ entails_of_mem {σ : Signature.{u, v, w}}
     {T : Theory σ} {sentence : Sentence σ} (hMem : T sentence) :
     SemanticallyEntails.{u, v, w, x} T sentence := by
   intro M hModels
   balance [hModels]
 
 /-- 语义后承沿理论加强保持。 -/
-theorem entails_weaken {σ : Signature.{u, v, w}}
+theoremₛ entails_weaken {σ : Signature.{u, v, w}}
     {T U : Theory σ} {sentence : Sentence σ}
     (hSub : ∀ candidate, U candidate → T candidate)
     (hEntails : SemanticallyEntails.{u, v, w, x} U sentence) :

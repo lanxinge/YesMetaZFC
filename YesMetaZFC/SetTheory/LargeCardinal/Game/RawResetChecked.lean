@@ -19,9 +19,9 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 空标签分支完成原回答、三个查询、根几何及全部旧档案的同步核验。 -/
-theorem Tg_raw_request_d.reset_checked_l
-    {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k D r q c₀ n m T Q G E Λ d o f : M.Domain}
-    {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.reset_checked_l
+    {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k D r q c₀ n m T Q G E Λ d o f}
+    {v}
     (request : Tg_raw_request_d I ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q ⟨o,n,Q,G,Λ⟩ v)
     (root : Zc_model_d I ω c₀ X₀ R₀)
     (cut : Tg_root_cut_d I c₀ X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)

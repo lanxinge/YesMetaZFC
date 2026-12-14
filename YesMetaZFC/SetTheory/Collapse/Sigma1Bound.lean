@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y : M.Domain}
+theoremₛ s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y}
     (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ)
     (hA : M.TransitiveSet A) (ha : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) A κ)
     (φ : S1_binary 0) (ρ : Env M 0) (hy : φ.schema.denote ρ A Y)
@@ -23,10 +23,10 @@ theorem s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y : M.Domain}
   let hM := ZF.models_kpi_l hZF
   let I := kp_pair_l hKP
   obtain ⟨T, hT⟩ := (φ.sat_l ρ A Y).mp hy
-  obtain ⟨S, hS⟩ := KP.exists_insert hKP A A
-  obtain ⟨Q, hQ⟩ := KP.exists_insert hKP S Y
+  obtainₛ S, hS := ⟪A ∪ {A}⟫
+  obtainₛ Q, hQ := ⟪S ∪ {Y}⟫
   have hq := ZF.infinite_insert_l I hZF hω hκ (ZF.infinite_insert_l I hZF hω hκ ha hS) hQ
-  obtain ⟨P, hP⟩ := KP.exists_insert hKP Q T
+  obtainₛ P, hP := ⟪Q ∪ {T}⟫
   obtain_dep ⟨α, U, hU, hpU⟩ := ZF.v_cover_l I hZF P
   have htU := v_transitive_l I hU
   have hQU : M.MemberSubset Q U := fun x hx => htU P hpU x ((hP x).mpr (Or.inl hx))
@@ -65,7 +65,7 @@ theorem s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y : M.Domain}
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))).mp hh
   have eq := hu Z hz
   subst Z
-  obtain ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (htB Y hZB)
+  obtainₛ G, hG := ⟪Y ↪ B⟫ using I via (htB Y hZB)
   obtain ⟨H, hH⟩ := hf.pull_injection_l hKP hG
   obtain ⟨K, hK⟩ := hXκ
   balance [ZF.exists_compositionInjection]

@@ -19,7 +19,7 @@ local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal
 include O hZF hU
 
 /-- 地集合的任意序数大小界都传到其名称值集合；只需 ZF 的最小原像选择。 -/
-theorem ng_cardinal_bound_l {b N κ} {Y : (E).Domain} (hb : U b) (hκ : M.IsOrdinal κ)
+theoremₛ ng_cardinal_bound_l {b N κ} {Y} (hb : U b) (hκ : M.IsOrdinal κ)
     (hN : M.CardinalLessOrEqual I N κ) (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
@@ -27,15 +27,15 @@ theorem ng_cardinal_bound_l {b N κ} {Y : (E).Domain} (hb : U b) (hκ : M.IsOrdi
     (E).CardinalLessOrEqual J Y (e κ) := by
   obtain_dep ⟨S, hS⟩ := ng_source_exists_l M hZF B N
   obtain_dep ⟨F, hF, hs⟩ := ng_surjection_l O hZF hU (hU.proper b hb).1 hS hY e hi he hv
-  obtain_dep ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset S N from fun s hs => ((hS s).mp hs).1)
+  obtainₛ G, hG := ⟪S ↪ N⟫ using I via (fun s hs => ((hS s).mp hs).1)
   obtain_dep ⟨K, hK⟩ := hN
-  obtain_dep ⟨L, hL⟩ := ZF.exists_compositionInjection hZF I hG hK
+  obtainₛ L, hL := ⟪K ∘ G⟫ via hG, hK
   exact ZF.ordinal_image_bound_l J (preserves_zf_l O hZF hU)
     (image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ)
     ⟨e L, image_injection_l (hEN := extension_ext_l O hZF hU) (hPN := internal_pair_l O hZF hU) e hi he hL⟩ hF hs
 
 /-- 给定内部可数 N，直接返回扩张内实际可数的 N[G]，并同时给出内部 ω 的规范像。 -/
-theorem ng_countable_l {N ω} (hω : M.IsOmega ω) (hN : M.CardinalLessOrEqual I N ω) :
+theoremₛ ng_countable_l {N ω} (hω : M.IsOmega ω) (hN : M.CardinalLessOrEqual I N ω) :
     ∃ Y w : (E).Domain, (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x) ∧
       (E).IsOmega w ∧ (E).CardinalLessOrEqual J Y w := by
   obtain_dep ⟨b, hb⟩ := hU.inhabited

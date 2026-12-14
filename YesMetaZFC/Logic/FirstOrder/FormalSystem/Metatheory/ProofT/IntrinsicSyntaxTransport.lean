@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 universe u v w
 
-@[simp] theorem Term.embedBoundClosed_substituteMapped
+@[simp] theoremₛ Term.embedBoundClosed_substituteMapped
     {σ : Signature.{u, v, w}}
     {sourceBound targetBound sourceFree targetFree : SortContext σ}
     {sort : σ.SortSymbol}
@@ -70,7 +70,7 @@ universe u v w
     term sourceBound targetBound targetFree boundSubstitution freeSubstitution
 
 /-- 空 bound 源在恒等 free 替换下直接形成目标 bound 闭嵌入。 -/
-@[simp] theorem Term.substituteMapped_empty_freeId
+@[simp] theoremₛ Term.substituteMapped_empty_freeId
     {σ : Signature.{u, v, w}}
     {targetBound free : SortContext σ}
     {sort : σ.SortSymbol}
@@ -94,11 +94,11 @@ universe u v w
       Term.substituteMapped_id (term.embedBoundClosed targetBound)
 
 /-- 空 bound 上下文到自身的替换直接命中恒等快路径。 -/
-@[simp] theorem Term.substituteMapped_empty_freeId_eq_self
-    {σ : Signature.{u, v, w}}
-    {free : SortContext σ}
-    {sort : σ.SortSymbol}
-    (term : Term σ [] free sort) :
+@[simp] theoremₛ Term.substituteMapped_empty_freeId_eq_self
+    {σ}
+    {free}
+    {sort}
+    (term) :
     term.substituteMapped
         (VariableSubstitution.empty :
           VariableSubstitution σ [] [] free)
@@ -106,7 +106,7 @@ universe u v w
   exact Term.substituteMapped_empty_freeId term
 
 /-- 无 bound 公式上的空替换同样直接保持原公式。 -/
-@[simp] theorem Formula.substituteMapped_empty_freeId_eq_self
+@[simp] theoremₛ Formula.substituteMapped_empty_freeId_eq_self
     {σ : Signature.{u, v, w}}
     {free : SortContext σ}
     (formula : Formula σ [] free) :
@@ -125,11 +125,11 @@ universe u v w
     _ = formula := Formula.substituteMapped_id formula
 
 /-- 恒等 free 替换保持闭 bound 嵌入，连续 witness 实例化因此不展开原 AST。 -/
-@[simp] theorem Term.embedBoundClosed_substituteMapped_freeId
-    {σ : Signature.{u, v, w}}
-    {sourceBound targetBound free : SortContext σ}
-    {sort : σ.SortSymbol}
-    (term : Term σ [] free sort)
+@[simp] theoremₛ Term.embedBoundClosed_substituteMapped_freeId
+    {σ}
+    {sourceBound targetBound free}
+    {sort}
+    (term)
     (boundSubstitution :
       VariableSubstitution σ sourceBound targetBound free) :
     (term.embedBoundClosed sourceBound).substituteMapped
@@ -139,14 +139,11 @@ universe u v w
   exact Term.substituteMapped_empty_freeId term
 
 /-- 提升替换后立即实例化顶部 binder，等价于一次扩展后的直接替换。 -/
-@[simp] theorem Formula.substituteMapped_liftBound_instantiateTop
-    {σ : Signature.{u, v, w}}
-    {sourceBound sourceFree targetBound targetFree : SortContext σ}
+@[simp] theoremₛ Formula.substituteMapped_liftBound_instantiateTop
+    {σ}
+    {sourceBound sourceFree targetBound targetFree}
     (introduced : σ.SortSymbol)
-    (boundSubstitution :
-      VariableSubstitution σ sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution σ sourceFree targetBound targetFree)
+    (boundSubstitution freeSubstitution)
     (witness : Term σ targetBound targetFree introduced)
     (body : Formula σ (introduced :: sourceBound) sourceFree) :
     (body.substituteMapped

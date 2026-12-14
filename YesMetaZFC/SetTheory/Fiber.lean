@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
-import YesMetaZFC.SetTheory.Notation.Predicate
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness
 
 /-! # 可定义纤维的集合函数
 
@@ -20,7 +19,7 @@ set_predicate Fiber_d / fiber_m[φ] (e:env[n] X i D) in M using φ :=
 namespace ZF
 
 /-- 每个参数的精确纤维自动组成一个模型内的集合函数。 -/
-theorem fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n) (A X : M.Domain) :
     ∃ P, M.IsPowerSetOf P X ∧ ∃ f, M.IsSetFunctionFromTo I f A P ∧
       ∀ i D, M.PairMember I i D f ↔ M.mem i A ∧
@@ -31,17 +30,19 @@ theorem fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
       ∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x := by
     simp only [schema_eval, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
     rfl
-  obtain ⟨P, hP⟩ := exists_powerSet hZF X
-  obtain_dep ⟨f, hf, he⟩ := exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push X)
-    (source := A) (target := P) (by
-      intro i _
-      obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X
-      exact ⟨D, (hψ i D).mpr hD⟩) (by
-      intro i _ D E hD hE
-      exact hZF.1.eq_of_same_members D E (fun x => ((hψ i D).mp hD x).trans ((hψ i E).mp hE x).symm)) (by
-      intro i D _ hD
-      exact (hP D).mpr (fun x hx => ((hψ i D).mp hD x).mp hx |>.1))
-  exact ⟨P, hP, f, hf, fun i D => (he i D).trans (and_congr_right fun _ => hψ i D)⟩
+  obtainₛ P, hP := ⟪𝒫(X)⟫
+  obtainₛ f, hf, he := ⟪i ∈ A ↦ D ∈ P | hψ(i, D)⟫ using I
+  case total =>
+    intro i _
+    obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X
+    exact ⟨D, hD⟩
+  case unique =>
+    intro i _ D E hD hE
+    exact hZF.1.eq_of_same_members D E (fun x => (hD x).trans (hE x).symm)
+  case bound =>
+    intro i D _ hD
+    exact (hP D).mpr (fun x hx => (hD x).mp hx |>.1)
+  exact ⟨P, hP, f, hf, he⟩
 
 end ZF
 end YesMetaZFC.SetTheory

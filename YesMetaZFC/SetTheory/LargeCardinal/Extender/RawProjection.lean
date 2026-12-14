@@ -16,7 +16,7 @@ section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ec_raw_push_l {ω c X R c' Y S j₀ κ L N F D E u v t P Q U V U' V' m n r a b : M.Domain}
+theoremₛ ec_raw_push_l {ω c X R c' Y S j₀ κ L N F D E u v t P Q U V U' V' m n r a b}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hj : Smap_d I ω c c' X Y j₀)
     (ext : Rf_ext_d I Y S) (d e p : (smdl_structure_l I (R := S) model.2.1).Domain)
@@ -52,8 +52,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q U V U' V'
-    m n r a b o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁ : M.Domain}
+theoremₛ ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q U V U' V' m n r a b o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (mx : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (collection : Sc_collection_d I ω X R)
     (model : Smdl_d I c' Y S) (hj : Smap_d I ω c c' X Y j₀)

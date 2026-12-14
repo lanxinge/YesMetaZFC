@@ -7,8 +7,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem mh_defined_colors_l (z : M.Models ZF) {J S P : M.Domain} (power : M.IsPowerSetOf P S)
-    {n : Nat} (φ : BinarySchema n) (σ : Env M n) :
+theoremₛ mh_defined_colors_l (z : M.Models ZF) {J S P} (power : M.IsPowerSetOf P S)
+    {n} (φ : BinarySchema n) (σ : Env M n) :
     ∃ F, Fn0_d J P F ∧ ∀ j C, Rd_entry_d j C F ↔ M.mem j J ∧
       ∀ s, M.mem s C ↔ M.mem s S ∧ φ.denote σ j s := by
   let I := kp_pair_l (ZF.modelsKP z)
@@ -26,14 +26,16 @@ theorem mh_defined_colors_l (z : M.Models ZF) {J S P : M.Domain} (power : M.IsPo
       (Formula.satisfies_bind (((σ.push S).push j).push C |>.push s) a φ.code.erase).trans
         (Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
     exact iff_congr Iff.rfl (and_congr Iff.rfl tr)
-  obtain_dep ⟨F,ff,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I ψ (σ.push S) (source := J) (target := P)
-    (fun j _ => by
-      let χ : UnarySchema (n+1) := ⟨φ.code⟩
-      obtain ⟨C,sep⟩ := ZF.separation_exists_d z χ (σ.push j) S
-      exact ⟨C,(read j C).mpr sep⟩)
-    (fun j _ C D hC hD => z.1.eq_of_same_members C D
-      (fun s => ((read j C).mp hC s).trans (((read j D).mp hD s).symm)))
-    (fun j C _ hc => (power C).mpr (fun s hs => (((read j C).mp hc s).mp hs).1))
-  exact ⟨F,by balance [fn0_of_function_l] ,fun j C => (spec j C).trans (and_congr_right fun _ => read j C)⟩
+  obtainₛ F, ff, spec := ⟪j ∈ J ↦ C ∈ P | read(j, C)⟫ using I
+  case total =>
+    intro j _
+    let χ : UnarySchema (n+1) := ⟨φ.code⟩
+    obtain ⟨C,sep⟩ := ZF.separation_exists_d z χ (σ.push j) S
+    exact ⟨C,sep⟩
+  case unique =>
+    exact fun j _ C D hC hD => z.1.eq_of_same_members C D
+      (fun s => (hC s).trans ((hD s).symm))
+  case bound => exact fun j C _ hc => (power C).mpr (fun s hs => ((hc s).mp hs).1)
+  exact ⟨F,by balance [fn0_of_function_l] ,spec⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

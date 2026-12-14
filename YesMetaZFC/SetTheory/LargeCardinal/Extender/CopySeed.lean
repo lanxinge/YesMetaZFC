@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同时给定支撑像和代表像时，复制节点方程直接给出两个原商元素之间的条目。 -/
-theorem ep_copy_repr_l {A C q q' π σ τ a a' f f' E E' : M.Domain}
+theoremₛ ep_copy_repr_l {A C q q' π σ τ a a' f f' E E'}
     (projection : Fn0_d A C q)
     (copy : ∀ B H, Rd_entry_d B H τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q' u H)
     (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π) (fv : Ep_repr_d q a f E) (fv' : Ep_repr_d q' a' f' E') :
@@ -23,7 +23,7 @@ theorem ep_copy_repr_l {A C q q' π σ τ a a' f f' E E' : M.Domain}
   exact (copy E E').mpr ⟨(projection.bound_l huE).2, u, huE,
     a, B, a', B', v, pair, haa, ⟨f, f', hf, hf', hff⟩, pair', hvE⟩
 
-theorem ep_coord_image_l {ω c d X R Y S π κ κ' D D' i i' f f' n : M.Domain}
+theoremₛ ep_coord_image_l {ω c d X R Y S π κ κ' D D' i i' f f' n}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
     (hκ : Rd_entry_d κ κ' π) (hD : Rd_entry_d D D' π) (hi : Rd_entry_d i i' π)
@@ -41,9 +41,8 @@ theorem ep_coord_image_l {ω c d X R Y S π κ κ' D D' i i' f f' n : M.Domain}
   exact ⟨fn, fun s x => ⟨fun h => ⟨(fn.bound_l h).1, (read s (fn.bound_l h).1 x (fn.bound_l h).2).mp h⟩,
     fun ⟨hs, hi⟩ => (read s hs x (((space s).mp hs).bound_l hi).2).mpr hi⟩⟩
 
-theorem ep_copy_seed_l
-    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F'
-      J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' τ α α' E E' : M.Domain}
+theoremₛ ep_copy_seed_l
+    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' τ α α' E E'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π) (hκ : Rd_entry_d κ κ' π)
     (owner : M.TransitiveSet N) (owner' : M.TransitiveSet N') (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁)

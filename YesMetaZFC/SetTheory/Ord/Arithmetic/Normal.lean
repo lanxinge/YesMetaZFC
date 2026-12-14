@@ -9,7 +9,7 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- 固定序数左参数的序数加法在右参数上严格递增。 -/
-theorem ordinalAddition_isIncreasingOnOrdinals
+theoremₛ ordinalAddition_isIncreasingOnOrdinals
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) :
@@ -81,20 +81,18 @@ theorem ordinalAddition_isIncreasingOnOrdinals
   rw [hRelation] at hIncreasing
   exact hIncreasing
 /-- 固定序数左参数的序数加法在非零极限右参数处连续。 -/
-theorem ordinalAddition_isContinuousOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left : ℳ.Domain} :
+theoremₛ ordinalAddition_isContinuousOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left} :
     ℳ.IsContinuousOnOrdinals (fun right sum =>
         ℳ.IsOrdinalAddition 𝕀 sum left right) := by
   intro α value hData
   exact (ordinalAddition_limit_iff
       hZF 𝕀 hData.1).mp hData.2
 /-- 固定序数左参数的序数加法是正规序数函数。 -/
-theorem ordinalAddition_isNormalOrdinalFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) :
+theoremₛ ordinalAddition_isNormalOrdinalFunction
+    .. (hZF) (𝕀) (hLeft) :
     ℳ.IsNormalOrdinalFunction (fun right sum =>
         ℳ.IsOrdinalAddition 𝕀 sum left right) :=
   ⟨ordinalAddition_isOrdinalClassFunction
@@ -104,10 +102,8 @@ theorem ordinalAddition_isNormalOrdinalFunction
     ordinalAddition_isContinuousOnOrdinals
       hZF 𝕀⟩
 /-- 固定非零序数左参数的序数乘法在右参数上严格递增。 -/
-theorem ordinalMultiplication_isIncreasingOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLeftNonempty : ∃ value, ℳ.mem value left) :
+theoremₛ ordinalMultiplication_isIncreasingOnOrdinals
+    .. (hZF) (𝕀) (hLeft) (hLeftNonempty : ∃ value, ℳ.mem value left) :
     ℳ.IsIncreasingOnOrdinals (fun right product =>
         ℳ.IsOrdinalMultiplication 𝕀 product left right) := by
   let env : Env ℳ 1 := {
@@ -141,8 +137,7 @@ theorem ordinalMultiplication_isIncreasingOnOrdinals
       have hImmediateMem : ℳ.mem immediate α := (hSuccessor immediate).mpr (Or.inr fun _ => Iff.rfl)
       have hImmediateValueOrdinal : ℳ.IsOrdinal immediateValue := by
         balance [ordinalMultiplication_isOrdinal]
-      rcases KP.exists_empty (ZF.modelsKP hZF) with
-        ⟨zero, hZero⟩
+      obtainₛ zero, hZero := ⟪∅[ℳ]⟫
       have hZeroOrdinal : ℳ.IsOrdinal zero :=
         Structure.IsOrdinal.of_no_members hZero
       have hZeroLeft : ℳ.mem zero left := by balance [hLeft.empty_mem_of_nonempty, ZF.modelsKP]
@@ -188,19 +183,15 @@ theorem ordinalMultiplication_isIncreasingOnOrdinals
   rw [hRelation] at hIncreasing
   exact hIncreasing
 /-- 固定序数左参数的序数乘法在非零极限右参数处连续。 -/
-theorem ordinalMultiplication_isContinuousOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) :
+theoremₛ ordinalMultiplication_isContinuousOnOrdinals
+    .. (hZF) (𝕀) (hLeft) :
     ℳ.IsContinuousOnOrdinals (fun right product =>
         ℳ.IsOrdinalMultiplication 𝕀 product left right) := by
   intro α value hData
   balance [Iff.mp, ordinalMultiplication_limit_iff, hData.1, hData.2]
 /-- 固定非零序数左参数的序数乘法是正规序数函数。 -/
-theorem ordinalMultiplication_isNormalOrdinalFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLeftNonempty : ∃ value, ℳ.mem value left) :
+theoremₛ ordinalMultiplication_isNormalOrdinalFunction
+    .. (hZF) (𝕀) (hLeft hLeftNonempty) :
     ℳ.IsNormalOrdinalFunction (fun right product =>
         ℳ.IsOrdinalMultiplication 𝕀 product left right) :=
   ⟨ordinalMultiplication_isOrdinalClassFunction
@@ -210,10 +201,10 @@ theorem ordinalMultiplication_isNormalOrdinalFunction
     ordinalMultiplication_isContinuousOnOrdinals
       hZF 𝕀 hLeft⟩
 /-- 固定非零序数底数的幂在所有序数指数处非空。 -/
-theorem ordinalExponentiation_isNonemptyOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hBaseNonempty : ∃ value, ℳ.mem value base) :
+theoremₛ ordinalExponentiation_isNonemptyOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base} (hBase : ℳ.IsOrdinal base) (hBaseNonempty : ∃ value, ℳ.mem value base) :
     ∀ exponent, ℳ.IsOrdinal exponent →
       ∀ power,
         ℳ.IsOrdinalExponentiation 𝕀 power base exponent →
@@ -252,8 +243,7 @@ theorem ordinalExponentiation_isNonemptyOnOrdinals
           have hPreviousNonempty :=
             hPrevious predecessor hPredecessorMem
               previous hPreviousPower
-          rcases KP.exists_empty (ZF.modelsKP hZF) with
-            ⟨zero, hZero⟩
+          obtainₛ zero, hZero := ⟪∅[ℳ]⟫
           have hZeroBase : ℳ.mem zero base := by balance [hBase.empty_mem_of_nonempty, ZF.modelsKP]
           have hPreviousOrdinal :=
             ordinalExponentiation_isOrdinal hZF
@@ -291,10 +281,10 @@ theorem ordinalExponentiation_isNonemptyOnOrdinals
   rw [hRelation] at hNonempty
   exact hNonempty
 /-- 固定大于一的序数底数后，序数幂在指数上严格递增。 -/
-theorem ordinalExponentiation_isIncreasingOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base one : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base) :
+theoremₛ ordinalExponentiation_isIncreasingOnOrdinals
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base one} (hBase) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base) :
     ℳ.IsIncreasingOnOrdinals (fun exponent power =>
         ℳ.IsOrdinalExponentiation 𝕀
           power base exponent) := by
@@ -392,10 +382,10 @@ theorem ordinalExponentiation_isIncreasingOnOrdinals
   rw [hRelation] at hIncreasing
   exact hIncreasing
 /-- 固定大于一的序数底数后，序数幂是正规序数函数。 -/
-theorem ordinalExponentiation_isNormalOrdinalFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base one : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base) :
+theoremₛ ordinalExponentiation_isNormalOrdinalFunction
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base one} (hBase hOne hOneBase) :
     ℳ.IsNormalOrdinalFunction (fun exponent power =>
         ℳ.IsOrdinalExponentiation 𝕀
           power base exponent) :=
@@ -407,10 +397,10 @@ theorem ordinalExponentiation_isNormalOrdinalFunction
       (ordinalExponentiation_limit_iff
         hZF 𝕀 hBase hData.1).mp hData.2⟩
 /-- 序数加法值不小于右参数。 -/
-theorem ordinalAddition_right_eq_or_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sum left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
+theoremₛ ordinalAddition_right_eq_or_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sum left right} (hLeft) (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
     right = sum ∨ ℳ.mem right sum := by
   let env : Env ℳ 1 := {
     bound := fun _ => left
@@ -434,10 +424,10 @@ theorem ordinalAddition_right_eq_or_mem
   rw [hRelation] at hDominates
   exact hDominates hSum
 /-- 非零左因子的序数乘法值不小于右参数。 -/
-theorem ordinalMultiplication_right_eq_or_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hLeftNonempty : ∃ value, ℳ.mem value left) (hRight : ℳ.IsOrdinal right) (hProduct :
+theoremₛ ordinalMultiplication_right_eq_or_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left right} (hLeft hLeftNonempty hRight) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     right = product ∨ ℳ.mem right product := by
   let env : Env ℳ 1 := {
@@ -462,10 +452,10 @@ theorem ordinalMultiplication_right_eq_or_mem
   rw [hRelation] at hDominates
   balance [hDominates]
 /-- 底数大于一时，序数幂值不小于指数。 -/
-theorem ordinalExponentiation_exponent_eq_or_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base exponent one : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hOne : ℳ.IsOrdinalOne one) (hOneBase : ℳ.mem one base) (hExponent : ℳ.IsOrdinal exponent)
+theoremₛ ordinalExponentiation_exponent_eq_or_mem
+    .. (hZF)
+    {𝒞} (𝕀)
+    {power base exponent one} (hBase hOne hOneBase) (hExponent : ℳ.IsOrdinal exponent)
     (hPower :
       ℳ.IsOrdinalExponentiation 𝕀 power base exponent) :
     exponent = power ∨ ℳ.mem exponent power := by

@@ -10,7 +10,7 @@ namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 open NatPairing PrimitiveRecursive
 set_option autoImplicit false
 
-theorem Rec_d.join_m {X Y Z : Nat → Bool} (hy : Rec_d X (bit_l Y)) (hz : Rec_d X (bit_l Z)) :
+theoremₛ Rec_d.join_m {X Y Z} (hy : Rec_d X (bit_l Y)) (hz : Rec_d X (bit_l Z)) :
     Rec_d X (bit_l (join_l Y Z)) := by
   obtain_dep ⟨p, hp, ep⟩ := hy
   obtain_dep ⟨q, hq, eq⟩ := hz
@@ -32,7 +32,7 @@ inductive Iter_d (X : Nat → Bool) : Nat → (Nat → Bool) → Prop where
 
 variable {X A B : Nat → Bool} {m n : Nat}
 
-theorem Iter_d.unique_m (h : Iter_d X n A) (k : Iter_d X n B) : A = B := by
+theoremₛ Iter_d.unique_m (h : Iter_d X n A) (k : Iter_d X n B) : A = B := by
   induction h generalizing B with
   | zero => cases k; rfl
   | succ _ e ih =>
@@ -41,7 +41,7 @@ theorem Iter_d.unique_m (h : Iter_d X n A) (k : Iter_d X n B) : A = B := by
       cases ih t
       exact funext (fun i => Bool.eq_iff_iff.mpr ((e i).symm.trans (d i)))
 
-theorem Iter_d.below_m (h : Iter_d X m A) (k : Iter_d X n B) (le : m≤n) : Rec_d B (bit_l A) := by
+theoremₛ Iter_d.below_m (h : Iter_d X m A) (k) (le : m≤n) : Rec_d B (bit_l A) := by
   induction k generalizing m A with
   | zero =>
     have hm : m=0 := Nat.eq_zero_of_le_zero le
@@ -52,7 +52,7 @@ theorem Iter_d.below_m (h : Iter_d X m A) (k : Iter_d X n B) (le : m≤n) : Rec_
     · cases h.unique_m (.succ k e); exact Prim.bit.rec_m
 
 /-- 严格较高的有限层不能由任何较低层计算。 -/
-theorem Iter_d.strict_m (h : Iter_d X m A) (k : Iter_d X n B) (lt : m<n) : ¬ Rec_d A (bit_l B) := by
+theoremₛ Iter_d.strict_m (h : Iter_d X m A) (k) (lt : m<n) : ¬ Rec_d A (bit_l B) := by
   cases k with
   | zero => omega
   | succ prev e =>
@@ -61,9 +61,9 @@ theorem Iter_d.strict_m (h : Iter_d X m A) (k : Iter_d X n B) (lt : m<n) : ¬ Re
 
 noncomputable def Hull_d (X A : Nat → Bool) : Prop := ∃ n J, Iter_d X n J ∧ Rec_d J (bit_l A)
 
-theorem base_m (X : Nat → Bool) : Hull_d X X := ⟨0, X, .zero, Prim.bit.rec_m⟩
+theoremₛ base_m (X : Nat → Bool) : Hull_d X X := ⟨0, X, .zero, Prim.bit.rec_m⟩
 
-theorem ideal_m (X : Nat → Bool) : Ideal_d (Hull_d X) where
+theoremₛ ideal_m (X : Nat → Bool) : Ideal_d (Hull_d X) where
   inhabited_m := ⟨X, base_m X⟩
   down_m _ _ h r := by
     obtain_dep ⟨n, J, hn, b⟩ := h
@@ -75,7 +75,7 @@ theorem ideal_m (X : Nat → Bool) : Ideal_d (Hull_d X) where
     · exact ⟨n, B, hb, (ra.trans_m (ha.below_m hb le)).join_m rb⟩
     · exact ⟨m, A, ha, ra.join_m (rb.trans_m (hb.below_m ha le))⟩
 
-theorem Iter_d.mem_m {F : (Nat → Bool) → Prop} (closed : JumpClosed_d F) (hx : F X) (h : Iter_d X n A) : F A := by
+theoremₛ Iter_d.mem_m {F} (closed : JumpClosed_d F) (hx : F X) (h : Iter_d X n A) : F A := by
   induction h with
   | zero => exact hx
   | succ _ e ih =>
@@ -83,12 +83,12 @@ theorem Iter_d.mem_m {F : (Nat → Bool) → Prop} (closed : JumpClosed_d F) (hx
     have same := funext (fun i => Bool.eq_iff_iff.mpr ((e i).symm.trans (eq i)))
     exact same ▸ hj
 
-theorem least_m {F : (Nat → Bool) → Prop} (down : Down_d F) (closed : JumpClosed_d F) (hx : F X)
+theoremₛ least_m .. (down : Down_d F) (closed hx)
     (h : Hull_d X A) : F A := by
   obtain_dep ⟨n, J, hn, r⟩ := h
   balance [down, hn.mem_m]
 
-theorem stages_m {F : (Nat → Bool) → Prop} (closed : JumpClosed_d F) (hx : F X) (n : Nat) :
+theoremₛ stages_m .. (closed hx) (n : Nat) :
     ∃ J, Iter_d X n J ∧ F J := by
   induction n with
   | zero => exact ⟨X, .zero, hx⟩
@@ -97,7 +97,7 @@ theorem stages_m {F : (Nat → Bool) → Prop} (closed : JumpClosed_d F) (hx : F
     obtain_dep ⟨J, hj, e⟩ := closed _ hA
     exact ⟨J, .succ ha e, hj⟩
 
-theorem hull_jump_iff_m (X : Nat → Bool) : JumpClosed_d (Hull_d X) ↔ ∀ n, ∃ J, Iter_d X n J := by
+theoremₛ hull_jump_iff_m (X : Nat → Bool) : JumpClosed_d (Hull_d X) ↔ ∀ n, ∃ J, Iter_d X n J := by
   constructor
   · intro closed n
     obtain_dep ⟨J, h, _⟩ := stages_m closed (base_m X) n
@@ -112,7 +112,7 @@ theorem hull_jump_iff_m (X : Nat → Bool) : JumpClosed_d (Hull_d X) ↔ ∀ n, 
       exact (Prim.bit.comp (.pure (.pair (primitive_l.const_m e) primitive_l.id_m))).rec_m
 
 /-- 任何单个生成实数都不能计算全部有限跳跃，甚至不要求归约指标统一。 -/
-theorem unbounded_m (stages : ∀ n, ∃ J, Iter_d X n J) (h : Hull_d X A) :
+theoremₛ unbounded_m (stages : ∀ n, ∃ J, Iter_d X n J) (h : Hull_d X A) :
     ∃ n J, Iter_d X n J ∧ ¬ Rec_d A (bit_l J) := by
   obtain_dep ⟨m, Y, hy, red⟩ := h
   obtain ⟨J, hj⟩ := stages (m+1)

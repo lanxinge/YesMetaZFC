@@ -17,10 +17,10 @@ variable {ω δ κ L X R A V N S B i κ' : M.Domain}
 include strong hω rank limit
 
 /-- 同一临界点上的真实测度；后续秩界直接消费其正则性。 -/
-theorem Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d I κ := by
+theoremₛ Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d I κ := by
   have ht := v_transitive_l I rank
   have hk := strong.above κ hκL
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ P, power := ⟪𝒫(κ)⟫
   obtain_dep ⟨U,measure,maximal,nonprincipal⟩ := ed_critical_measure_l I hZF hω strong.embedding ht
     strong.transitive strong.critical hk power (v_power_mem_l I rank limit strong.critical.source power)
   have complete := ed_complete_l I hZF hω strong.embedding strong.transitive rank limit
@@ -29,8 +29,8 @@ theorem Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d I �
     ω,U,hω,ed_critical_omega_l I hZF hω strong.embedding ht strong.transitive strong.critical,
     maximal,nonprincipal,complete⟩
 
-theorem Wd_closed_strength_d.low_fixed_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
-    (hκL : M.mem κ L) {W : M.Domain} (rankW : V_d I κ W) :
+theoremₛ Wd_closed_strength_d.low_fixed_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
+    (hκL) {W} (rankW : V_d I κ W) :
     ∀ x, M.mem x W → Rd_entry_d x x i := by
   obtain_dep ⟨c,d,mx,mn,map,_,_⟩ := strong.models
   have hκδ := ZF.v_ordinal_height_l hZF rank strong.critical.ordinal strong.critical.source
@@ -43,7 +43,7 @@ theorem Wd_closed_strength_d.low_fixed_l (rankV : V_d I L V) (limitL : M.IsLimit
     ⟨Q,G,strong.cover Q hQV,strong.cover G hGV,fun t _ => histN t⟩
 
 /-- 小于临界点的索引逐点固定，像单射实际属于同一目标。 -/
-theorem Wd_closed_strength_d.small_image_l {A B μ : M.Domain} (hμ : M.mem μ κ)
+theoremₛ Wd_closed_strength_d.small_image_l {A B μ} (hμ : M.mem μ κ)
     (hA : M.mem A X) (small : M.CardinalLessOrEqual I A μ) (image : Rd_entry_d A B i) :
     ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g B μ ∧
       ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
@@ -61,18 +61,17 @@ theorem Wd_closed_strength_d.small_image_l {A B μ : M.Domain} (hμ : M.mem μ �
     (strong.critical.ordinal.mem hμ) fi
   exact ⟨g,hg,gi,read⟩
 
-theorem Wd_closed_strength_d.countable_image_l {A B : M.Domain} (hA : M.mem A X)
-    (small : M.CardinalLessOrEqual I A ω) (image : Rd_entry_d A B i) :
+theoremₛ Wd_closed_strength_d.countable_image_l {A B} (hA)
+    (small : M.CardinalLessOrEqual I A ω) (image) :
     M.CardinalLessOrEqual I B ω ∧ ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
   obtain_dep ⟨g,_,gi,read⟩ := strong.small_image_l hZF hω rank limit hωκ hA small image
   exact ⟨⟨g,gi⟩,read⟩
 
 /-- 小集合的像在目标临界层中的迹，恰为原集合在原临界层中的迹。 -/
-theorem Wd_closed_strength_d.small_low_trace_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
-    (hκL : M.mem κ L) {K K' A B μ : M.Domain} (rankK : V_d I κ K)
-    (imageK : Rd_entry_d K K' i) (hμ : M.mem μ κ) (hA : M.mem A X) (small : M.CardinalLessOrEqual I A μ)
-    (image : Rd_entry_d A B i) :
+theoremₛ Wd_closed_strength_d.small_low_trace_l (rankV limitL hκL) {K K' A B μ} (rankK : V_d I κ K)
+    (imageK : Rd_entry_d K K' i) (hμ hA) (small : M.CardinalLessOrEqual I A μ)
+    (image) :
     ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g B μ ∧
       (∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i) ∧
       ∀ y, M.mem y B ∧ M.mem y K' ↔ M.mem y A ∧ M.mem y K := by
@@ -88,9 +87,7 @@ theorem Wd_closed_strength_d.small_low_trace_l (rankV : V_d I L V) (limitL : M.I
   · rintro ⟨hy,hk⟩
     exact ⟨(read y).mpr ⟨y,hy,fixed y hk⟩,(map.member_l I hZF hω mx mn (fixed y hk) imageK).mp hk⟩
 
-theorem Wd_closed_strength_d.low_trace_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
-    (hκL : M.mem κ L) {K K' Z T : M.Domain} (rankK : V_d I κ K)
-    (imageK : Rd_entry_d K K' i) (hZ : M.mem Z X) (count : M.CardinalLessOrEqual I Z ω)
+theoremₛ Wd_closed_strength_d.low_trace_l (rankV limitL hκL) {K K' Z T} (rankK imageK) (hZ : M.mem Z X) (count : M.CardinalLessOrEqual I Z ω)
     (imageZ : Rd_entry_d Z T i) : M.CardinalLessOrEqual I T ω ∧
       ∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K := by
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
@@ -98,19 +95,16 @@ theorem Wd_closed_strength_d.low_trace_l (rankV : V_d I L V) (limitL : M.IsLimit
   exact ⟨⟨g,gi⟩,read⟩
 
 /-- 可数像的旧低秩迹有实际保护层 Vβ；正则性来自同一嵌入的测度。 -/
-theorem Wd_closed_strength_d.bounded_low_trace_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
-    (hκL : M.mem κ L) {K K' Z T : M.Domain} (rankK : V_d I κ K)
-    (imageK : Rd_entry_d K K' i) (hZ : M.mem Z X) (count : M.CardinalLessOrEqual I Z ω)
-    (imageZ : Rd_entry_d Z T i) : ∃ β P, M.mem β κ ∧ V_d I β P ∧
+theoremₛ Wd_closed_strength_d.bounded_low_trace_l (rankV limitL hκL) .. (rankK imageK hZ count imageZ) : ∃ β P, M.mem β κ ∧ V_d I β P ∧
       M.CardinalLessOrEqual I T ω ∧
       (∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K) ∧
       (∀ y, M.mem y Z → M.mem y K → M.mem y P) := by
   obtain_dep ⟨small,trace⟩ := strong.low_trace_l hZF hω rank limit rankV limitL hκL rankK imageK hZ count imageZ
-  obtain_dep ⟨C,cap⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) Z K
-  obtain_dep ⟨f,fi⟩ := ZF.exists_inclusionInjection hZF I (fun y hy => ((cap y).mp hy).1)
+  obtainₛ C, cap := ⟪z ∈ Z | z ∈ K⟫
+  obtainₛ f, fi := ⟪C ↪ Z⟫ using I via (fun y hy => ((cap y).mp hy).1)
   obtain_dep ⟨g,gi⟩ := count
   have countC := ZF.exists_compositionInjection hZF I fi gi
-  obtain_dep ⟨j,ji⟩ := ZF.exists_identityBijection hZF I C
+  obtainₛ j, ji := ⟪idₛ(C)⟫ using I
   have fn := ji.1.1.mono_target_l I (fun y hy => ((cap y).mp hy).2)
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
   obtain_dep ⟨β,P,hβ,hP,jp⟩ := ZF.v_small_range_l hZF

@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 原档案的各个实际对象沿同一个嵌入搬运。根坐标一旦由该箭头固定，
     目标模型中便可从有界证书恢复整条普通泛型历史，包含原末腿和根临界点的精确像。 -/
-theorem cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ : M.Domain}
+theoremₛ cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ}
     (hw : M.IsOmega ω) (root : Co_row_d Z ω c X R κ J P)
     (trD : M.TransitiveSet D) (trY : M.TransitiveSet Y)
     (src : Smem_d I e D U) (dst : Smem_d I b Y V) (map : Smap_d I ω e b D Y σ)
@@ -58,9 +58,9 @@ theorem cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ : M.Doma
 
 /-- 原加强档案沿下一行的极限根腿搬运。共同的末参数与末临界像确定整份实际历史，
     同时把旧条件的内部 HC 证书和原理想迹送入极限行。 -/
-theorem cl_history_archive_end_l (CM : M.Models ZFC)
-    {ω Ω z p q δ a α β T N G H e Y V j T' N' G' H' b W U f : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_history_archive_end_l (CM : M.Models ZFC)
+    {ω Ω z p q δ a α β T N G H e Y V j T' N' G' H' b W U f}
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
     (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q)

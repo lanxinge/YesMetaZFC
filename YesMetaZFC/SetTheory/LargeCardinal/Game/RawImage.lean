@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.raw_image_l {ω c₁ N S₀ : M.Domain} (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
+theoremₛ Tg_context_d.raw_image_l {ω c₁ N S₀} (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N) :
     let N₀ := smdl_structure_l I (R := S₀) nx
     ∀ ground : N₀.Models ZFC,
     let hN := ZF.modelsKP (ZFC.models_zf_l ground)

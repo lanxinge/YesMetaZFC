@@ -15,7 +15,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 从固定秩窗的真实反射表逐轮读取任务，沿内部 ω 构造端延伸链。
     直到最终并壳，每轮已出现的低秩集合均保留原来的交迹。 -/
-theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.Domain}
+theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     (hw : M.IsOmega ω) (limit : M.IsLimitOrdinal κ) (rank : V_d I κ K) (pow : M.IsPowerSetOf U K)
     (low : Smem_d I c₀ U R₀) (skolem : Ssk_d I ω c₀ U u C Q L S G)
     (ed : M.IsSetFunctionFromTo I D ω U) (ff : M.IsSetFunctionFromTo I F ω E)
@@ -33,18 +33,11 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   have bX : M.MemberSubset B X := fun x hx => by
     obtain ⟨i,rfl⟩ := (memB x).mp hx
     exact inside i
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet Z H
-  let σ : Env M 3 := ⟨fun i => [ω,H,B].get i,fun _ => H⟩
-  let ψ : UnarySchema 3 := {
-    code := closedₛ .conj (bh_elem_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) .newest)
-      (.conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1)) (Formula.subset (.bound 3) .newest)) }
-  have sat y : ψ.denote σ y ↔ Bh_elem_d I ω H y ∧ M.CardinalLessOrEqual I y ω ∧ M.MemberSubset B y := by
-    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,bh_elem_sat_l I Z.1,
-      Formula.satisfies_cardinalLessOrEqual_iff I Z.1,Formula.satisfies_subset_iff]
-    rfl
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z ψ σ P
+  obtainₛ P, hP := ⟪𝒫(H)⟫
+  obtainₛ A, sep := ⟪y ∈ P |
+    Bh_elem_d(ω, H, y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(y, ω) ∧ B ⊆ y⟫ using I
   have state y : M.mem y A ↔ Bh_elem_d I ω H y ∧ M.CardinalLessOrEqual I y ω ∧ M.MemberSubset B y :=
-    (sep y).trans ((and_congr_right fun _ => sat y).trans ⟨And.right,fun h => ⟨(hP y).mpr (h.1.subset_l I),h⟩⟩)
+    (sep y).trans (⟨And.right,fun h => ⟨(hP y).mpr (h.1.subset_l I),h⟩⟩)
   have advance n x (hn : M.mem n ω) (hx : M.mem x A) : ∃ y e, M.mem y A ∧ Rd_entry_d n e D ∧
       Ch_keep_d K x y ∧ Ch_capture_d e y := by
     obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,small,params⟩ := (state x).mp hx
@@ -59,7 +52,7 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
     obtain_dep ⟨y,c',T',sy,ey,xy,small',capture,keep⟩ := cp_club_step_l zC hw regular above hH model sub elem
       limit rank pow low skolem f₀ subE good (inX 0) (inX 1) (inX 2) eX fX (inX 5) (inX 6) small
     exact_pack ⟨y,e,(state y).mpr ⟨⟨c,R,c',T',model,sy,ey⟩,small',fun a ha => xy a (params a ha)⟩,en,⟨xy,keep⟩,capture⟩
-  obtain_dep ⟨J,prod⟩ := ZF.exists_cartesianProduct Z I ω A
+  obtainₛ J, prod := ⟪ω × A⟫ using I
   let step : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ n j x y e,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,n,x) ∧ ⌜kpair0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,j,y) ∧
     ⌜KP.succ0_m⌝ₚ(j,n) ∧ ⌜ch_keep_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,x,y) ∧
@@ -81,18 +74,10 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨r₀,root⟩ := (I).total o X
   obtain_dep ⟨g,hg,zero,next⟩ := ZFC.iterate_l I Z hw hN ((prod r₀).mpr ⟨o,ho,X,(state X).mpr ⟨elementary,count,bX⟩,root⟩)
-  let test : UnarySchema 1 := { code := closedₛ set[2] ⟪∃ r x,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,r,⌜(.bound 1 : Term 2)⌝ₛ) ∧
-    ⌜kpair0_m⌝ₚ(r,⌜(.newest : Term 2)⌝ₛ,x)⟫ }
-  let ν : Env M 1 := ⟨fun _ => g,fun _ => g⟩
   have index : ∀ i, M.mem i ω → ∃ r x, Rd_entry_d i r g ∧ KPair_d M r i x := by
     apply hw.induction
-    · have eq j : test.denote ν j ↔ ∃ r x, Rd_entry_d j r g ∧ KPair_d M r j x := by
-        simp only [test,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-          rd_entry0_sat_l Z.1,kpair0_sat_l Z.1,Definitional.Term.eval_weaken]
-        rfl
-      obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z test ν ω
-      exact ⟨B,fun i => (sep i).trans (and_congr_right fun _ => eq i)⟩
+    · obtainₛ B, sep := ⟪j ∈ ω | ∃ r x, rd_entry0_sat_l(j, r, g) ∧ KPair_d(r, j, x)⟫
+      exact ⟨B,sep⟩
     · intro e empty'
       have eq := Z.1.eq_of_same_members o e fun y => ⟨fun h => (empty y h).elim,fun h => (empty' y h).elim⟩
       subst e

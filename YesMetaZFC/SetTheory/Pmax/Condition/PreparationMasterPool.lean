@@ -17,13 +17,13 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 实际可数相容族的并是坍缩条件，且低于族的每个成员。 -/
-theorem co_lcoll_compatible_union_l {ω κ J B R A : M.Domain}
+theoremₛ co_lcoll_compatible_union_l {ω κ J B R A}
     (hw : M.IsOmega ω) (col : Lcoll_d I ω κ J B R)
     (small : M.CardinalLessOrEqual I A ω) (sub : M.MemberSubset A B)
     (comp : ∀ p q, M.mem p A → M.mem q A →
       ∃ t, Below_d M B R B t p ∧ Below_d M B R B t q) :
     ∃ u, M.IsUnionOf u A ∧ M.mem u B ∧ ∀ p, M.mem p A → Below_d M B R B u p := by
-  obtain_dep ⟨u,hu⟩ := KP.exists_union K A
+  obtainₛ u, hu := ⟪⋃A⟫
   have fields {p} (pA : M.mem p A) := (col.1 p).mp (sub p pA)
   have count := ZFC.countable_union_l I CM hw small hu (fun p hp => (fields hp).2.2)
   have funu : M.IsSetFunction I u := by
@@ -45,12 +45,12 @@ theorem co_lcoll_compatible_union_l {ω κ J B R A : M.Domain}
   exact (col.2.2 u p).mpr ⟨uB,sub p pA,fun x xp => (hu x).mpr ⟨p,pA,xp⟩⟩
 
 /-- 在接受任意一个指定真实条件的同时，取到地面可数壳中原泛型全部条件的共同加强。 -/
-theorem co_lcoll_master_extend_l {ω κ J B R A s : M.Domain}
-    (hw : M.IsOmega ω) (col : Lcoll_d I ω κ J B R)
-    {G : M.Domain → Prop} (g : Generic_d M B R B G)
-    (small : M.CardinalLessOrEqual I A ω) (all : ∀ p, M.mem p A → G p) (sg : G s) :
+theoremₛ co_lcoll_master_extend_l {ω κ J B R A s}
+    (hw col)
+    {G} (g : Generic_d M B R B G)
+    (small) (all : ∀ p, M.mem p A → G p) (sg : G s) :
     ∃ r, Below_d M B R B r s ∧ ∀ p, M.mem p A → Below_d M B R B r p := by
-  obtain_dep ⟨T,hT⟩ := KP.exists_insert K A s
+  obtainₛ T, hT := ⟪A ∪ {s}⟫
   have tg p (hp : M.mem p T) : G p := ((hT p).mp hp).elim (all p) (fun eq => eq ▸ sg)
   obtain_dep ⟨r,_,_,lower⟩ := co_lcoll_compatible_union_l CM hw col
     (ZF.countable_insert_l I Z hw small hT) (fun p h => (g.proper p (tg p h)).1) (by
@@ -61,14 +61,14 @@ theorem co_lcoll_master_extend_l {ω κ J B R A s : M.Domain}
   exact ⟨r,lower s ((hT s).mpr (.inr rfl)),fun p hp => lower p ((hT p).mpr (.inl hp))⟩
 
 /-- 平稳迹上的实际可数壳可降到地面。主条件可同时吸收原泛型中另行选定的条件。 -/
-theorem co_lcoll_stationary_master_l {ω κ J B R b q H : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (col : Lcoll_d I ω κ J B R)
+theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
+    (hw) (hκ : M.IsHartogsNumber I κ ω) (col)
     (κH : M.MemberSubset κ H) (BH : M.MemberSubset B H)
-    {G : M.Domain → Prop} (g : Generic_d M B R B G) (bg : G b) (qg : G q)
+    {G} (g) (bg : G b) (qg : G q)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R B G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ev : ∀ a s, Check_d M b a s → Qval_d M B R B G s (e a))
-    {S C : (extension_l M Z B R B G).Domain} (stat : Oc_stationary_d (e κ) S)
+    {S C} (stat : Oc_stationary_d (e κ) S)
     (club : Cc_club_d (kp_pair_l (ZF.modelsKP
       (preserves_zf_l (lcoll_on_order_l Z col).1 Z g))) (e ω) (e H) C) :
     ∃ α X A, M.mem α κ ∧ (extension_l M Z B R B G).mem (e α) S ∧
@@ -86,7 +86,7 @@ theorem co_lcoll_stationary_master_l {ω κ J B R b q H : M.Domain}
   obtain_dep ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
     (lcoll_on_closed_l CM hw col).1 g bg e ei ef ev
   obtain_dep ⟨U,ug,_⟩ := g.value_set_l Z O e (fun a => (gval_check_map_l O Z g bg e ev a (e a)).mpr rfl)
-  obtain_dep ⟨v,hv⟩ := KP.exists_singleton (ZF.modelsKP ZE) (e q)
+  obtainₛ v, hv := ⟪{e q}⟫
   obtain_dep ⟨o,eo,_⟩ := wE.1.1
   have empty : E.CardinalLessOrEqual IE o (e ω) :=
     ZF.exists_inclusionInjection ZE IE (fun x hx => (eo x hx).elim)
@@ -113,10 +113,10 @@ theorem co_lcoll_stationary_master_l {ω κ J B R b q H : M.Domain}
   subst Y
   have trace β (hβ : M.mem β κ) : M.mem β X ↔ M.mem β α :=
     em.symm.trans ((tr (e α) (e X) ac ay (e β) (em.mpr hβ)).trans em)
-  obtain_dep ⟨Y,inter⟩ := KP.intersection_exists_d (ZF.modelsKP ZE) (e X) U
+  obtainₛ Y, inter := ⟪z ∈ (e X) | z ∈ U⟫
   have ysub : E.MemberSubset Y (e X) := fun x hx => ((inter x).mp hx).1
   have countY : E.CardinalLessOrEqual IE Y (e ω) := by
-    obtain_dep ⟨_,hf⟩ := ZF.exists_inclusionInjection ZE IE ysub
+    obtainₛ _, hf := ⟪Y ↪ (e X)⟫ using IE via ysub
     obtain_dep ⟨_,hi⟩ := small
     balance [ZF.exists_compositionInjection, (image_injection_l e ei ef hi)]
   obtain_dep ⟨A,_,smallA,aeq⟩ := no_new_countable_l O Z g hw (lcoll_on_closed_l CM hw col).2.1 bg e ev ef ysub countY
@@ -162,7 +162,7 @@ private set_predicate Co_pool_index_d / co_pool_index_m (κ F f s ξ) in M using
   ⟪ξ ∈ κ ∧ ∃ x, rd_entry0_sat_l(s,x,F) ∧ rd_entry0_sat_l(ξ,x,f)⟫
 
 /-- 同时对原名字的求值及反向选名闭合。由同一编号图读出的迹等于池在该壳上的值域。 -/
-theorem co_pool_trace_club_l (CM : M.Models ZFC) {ω κ K H F f C : M.Domain}
+theoremₛ co_pool_trace_club_l (CM : M.Models ZFC) {ω κ K H F f C}
     (hw : M.IsOmega ω)
     (club : Cc_club_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω K C)
     (bij : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) f κ H)
@@ -205,7 +205,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 公共顶条件被接受时，较长坍缩上的值恰由首段名称给出。 -/
-theorem co_lcoll_pool_val_l {B P Q V b μ : M.Domain}
+theoremₛ co_lcoll_pool_val_l {B P Q V b μ : M.Domain}
     (O : Cond_order_d M P Q P) {G : M.Domain → Prop} (g : Generic_d M P Q P G)
     (bB : M.mem b B) (bg : G b) (nμ : Ng_name_d M B V μ)
     {H : (extension_l M Z P Q P G).Domain} (vμ : Qval_d M P Q P G μ H)
@@ -221,12 +221,12 @@ theorem co_lcoll_pool_val_l {B P Q V b μ : M.Domain}
     exact ⟨t,b,(nμ.2 t b).mpr ⟨tV,nt,bB⟩,bg,value⟩
 
 /-- 扩张内的实际求值图仅使用固定首段名称，值域仍是原载体名的值。 -/
-theorem co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ : M.Domain}
+theoremₛ co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ}
     (sub : M.MemberSubset δ γ) (early : Lcoll_d I ω κ δ B R) (whole : Lcoll_d I ω κ γ P Q)
-    (bB : M.mem b B) {G : M.Domain → Prop} (g : Generic_d M P Q P G) (bg : G b)
+    (bB) {G} (g bg)
     (e : M.Domain → (extension_l M Z P Q P G).Domain)
     (ev : ∀ a t, Check_d M b a t → Qval_d M P Q P G t (e a))
-    (nμ : Ng_name_d M B V μ) {H : (extension_l M Z P Q P G).Domain} (vμ : Qval_d M P Q P G μ H) :
+    (nμ) {H} (vμ) :
     let E := extension_l M Z P Q P G
     ∃ F : E.Domain, (∀ p, E.mem p F → ∃ s x, KPair_d E p s x) ∧
       (∀ s x, Rd_entry_d s x F ↔ ∃ t, M.mem t V ∧ Name_d M B t ∧ e t = s ∧ Qval_d M P Q P G t x) ∧
@@ -248,16 +248,14 @@ theorem co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ : M.Domain}
     exact ⟨t,tV,nt,value⟩
 
 /-- 从实际平稳交得到地面壳、坏壳的完整原名字池及可吸收其他见证的主条件。 -/
-theorem co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
-    (sub : M.MemberSubset δ γ) (early : Lcoll_d I ω κ δ B R) (whole : Lcoll_d I ω κ γ P Q)
-    (bB : M.mem b B) (κK : M.MemberSubset κ K) (PK : M.MemberSubset P K) (VK : M.MemberSubset V K)
-    {G : M.Domain → Prop} (g : Generic_d M P Q P G) (bg : G b) (qg : G q)
-    (e : M.Domain → (extension_l M Z P Q P G).Domain) (ei : Function.Injective e)
+theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
+    (hw) (hκ : M.IsHartogsNumber I κ ω)
+    (sub early whole bB κK) (PK : M.MemberSubset P K) (VK : M.MemberSubset V K)
+    {G} (g bg) (qg : G q)
+    (e) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z P Q P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ev : ∀ a t, Check_d M b a t → Qval_d M P Q P G t (e a))
-    (nμ : Ng_name_d M B V μ)
-    {H D f T Y S C : (extension_l M Z P Q P G).Domain} (vμ : Qval_d M P Q P G μ H)
+    (ev nμ)
+    {H D f T Y S C} (vμ)
     (proj : Co_bad_projection_d (kp_pair_l (ZF.modelsKP (preserves_zf_l (lcoll_on_order_l Z whole).1 Z g)))
       (e κ) H D f T)
     (stat : Oc_stationary_d (e κ) S)
@@ -295,9 +293,9 @@ theorem co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K : M.Domain}
   obtain_dep ⟨α,X,A,ακ,αS,xK,cnt,Xc,qX,trace,readA,cntA,master⟩ :=
     co_lcoll_stationary_master_l CM hw hκ whole κK PK g bg qg e ei ef ev stat c₁
   obtain_dep ⟨_,Bad,bD,hit⟩ := (proj.2.2 (e α)).mp (inT (e α) αS)
-  obtain ⟨X₀,read₀⟩ := KP.intersection_exists_d (ZF.modelsKP Z) X V
+  obtainₛ X₀, read₀ := ⟪z ∈ X | z ∈ V⟫
   have cnt₀ : M.CardinalLessOrEqual I X₀ ω := by
-    obtain_dep ⟨_,a⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((read₀ x).mp hx).1)
+    obtainₛ _, a := ⟪X₀ ↪ X⟫ using I via (fun x hx => ((read₀ x).mp hx).1)
     obtain_dep ⟨_,b⟩ := cnt
     balance [ZF.exists_compositionInjection Z]
   have trace' ξ (hξ : E.mem ξ (e κ)) : E.mem ξ (e X) ↔ E.mem ξ (e α) := by

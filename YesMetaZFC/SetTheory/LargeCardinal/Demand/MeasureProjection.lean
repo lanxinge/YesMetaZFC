@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem td_zip_split_l {n A B P t : M.Domain} (pair : M.IsCartesianProduct I P A B)
+private theoremₛ td_zip_split_l {n A B P t} (pair : M.IsCartesianProduct I P A B)
     (ft : M.IsSetFunctionFromTo I t n P) :
     ∃ x y, Fn0_d n A x ∧ Fn0_d n B y ∧ Td_zip_d x y t := by
   obtain_dep ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l Z pair
@@ -17,7 +17,7 @@ private theorem td_zip_split_l {n A B P t : M.Domain} (pair : M.IsCartesianProdu
   obtain_dep ⟨y,fy,ty⟩ := ZF.fseq_compose_l I Z fe ft
   exact ⟨x,y,fn0_of_function_l K fx,fn0_of_function_l K fy,by balance [td_zip_of_recode_l]⟩
 
-private theorem td_zip_left_l {n A B x y t : M.Domain} (fx : Fn0_d n A x) (fy : Fn0_d n B y)
+private theoremₛ td_zip_left_l {n A B x y t} (fx : Fn0_d n A x) (fy : Fn0_d n B y)
     (zip : Td_zip_d x y t) : M.IsLeftFunctionProjection I x t n A := by
   refine ⟨fn0_function_l K fx,fun i a => ⟨?_,?_⟩⟩
   · intro ia
@@ -29,7 +29,7 @@ private theorem td_zip_left_l {n A B x y t : M.Domain} (fx : Fn0_d n A x) (fy : 
     exact (kpair_injective_l M ab' ab).1 ▸ ia
 
 /-- 第二实数是同一棵重排树的支撑坐标，读回的见证可以是外模型中新出现的实数。 -/
-theorem Rq_proj_letters_d.projection_l {ω P Q J C R V f F H T S x : M.Domain}
+theoremₛ Rq_proj_letters_d.projection_l {ω P Q J C R V f F H T S x}
     (h : Rq_proj_letters_d Z ω P Q J C R V f)
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω Q F) (words' : Fseq_space_d I ω V H)
     (pull : Tr_pull_d I f F S T) (fx : Fn0_d ω ω x) :
@@ -74,7 +74,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同一个实际投影树与全部见证前缀的推前池构成新的弱齐性表示。 -/
-theorem rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D G U' κ x : M.Domain}
+theoremₛ rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D G U' κ x}
     (h : Rq_proj_letters_d Z ω P Q J C R V f)
     (hw : M.IsOmega ω) (words : Fseq_space_d I ω Q F) (words' : Fseq_space_d I ω V H)
     (pull : Tr_pull_d I f F S T)
@@ -122,15 +122,7 @@ theorem rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D G U
   have eq := ((ds_restrict_iff_l I fa' (fn0_function_l K fr).1).mpr sa).eq Z.1
     ((ds_restrict_iff_l I (fn0_function_l K fa) (fn0_function_l K fr).1).mpr ar)
   subst a'
-  let ρ : Env M 4 := ⟨fun i => [b,S,n,V].get i,fun _ => b⟩
-  let φ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 2)
-    (.conj (fn0_m (.bound 4) (.bound 5) .newest) (td_zip_m (.bound 2) (.bound 1) .newest)))}
-  obtain_dep ⟨D',sep⟩ := ZF.separation_exists_d Z φ ρ Y
-  have section' : Td_tag_section_d n V Y S b D' := by
-    intro v
-    apply (sep v).trans
-    simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
-    rfl
+  obtainₛ D', section' := ⟪v ∈ Y | ∃ y ∈ S, Fn0_d(n, V, y) ∧ Td_zip_d(b, v, y)⟫
   obtain_dep ⟨B',preimage⟩ := ed_pull_l Z X g D'
   have sub : M.MemberSubset B B' := by
     intro c cB
@@ -147,18 +139,17 @@ theorem rq_proj_measured_l (CM : M.Models ZFC) {ω P Q J C R V f F H T S U D G U
   exact_pack ⟨D',E,Y,b,nE,dE,wY,fn0_of_function_l K fb,sb,section'⟩
 
 /-- 实数量词的地面新表示保持原池的完备预算。所用重排树也可按同一图送入外模型。 -/
-theorem rq_real_projection_l (CM : M.Models ZFC) {ω P Q J F T U κ : M.Domain}
-    (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P) (digits : Npair_d I ω J)
-    (words : Fseq_space_d I ω Q F) (tree : Tree_d F T) (small : M.CardinalLessOrEqual I U ω)
-    (pool : Rq_complete_pool_d ω P κ U)
-    (truth : ∀ r, Fn0_d ω ω r → (Tp_projection_d I ω ω Q F T r ↔ Td_measured_projection_d ω P Q T U r)) :
+theoremₛ rq_real_projection_l (CM) {ω P Q J F T U κ}
+    (hw) (pair : M.IsCartesianProduct I Q ω P) (digits : Npair_d I ω J)
+    (words) (tree : Tree_d F T) (small : M.CardinalLessOrEqual I U ω)
+    (pool truth) :
     ∃ C R V f H S U', Rq_proj_letters_d Z ω P Q J C R V f ∧ Fseq_space_d I ω V H ∧
       Tr_pull_d I f F S T ∧ Tree_d H S ∧ M.CardinalLessOrEqual I U' ω ∧ Rq_complete_pool_d ω R κ U' ∧
       ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω V H S x ↔ Td_measured_projection_d ω R V S U' x) := by
   obtain_dep ⟨C,R,V,f,h⟩ := rq_proj_letters_l Z pair digits
   obtain_dep ⟨H,ws⟩ := ZF.fseq_space_exists_l I Z hw V
   obtain_dep ⟨S,tr,pull⟩ := td_fiber_tree_image_l Z words ws tree h.bij
-  obtain_dep ⟨g,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ g, id := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨D,G,U',tags,sc⟩ := rq_proj_pool_l Z CM (A := ω) (P := P) (Q := R) (U := U) hw ⟨g,id.1⟩ small
   exact_pack ⟨C,R,V,f,H,S,U',h,ws,pull,tr,sc,tags.complete_l Z pool,fun x fx =>
     rq_proj_measured_l Z CM h hw words ws pull pool tags truth fx⟩

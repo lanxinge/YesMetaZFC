@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Noncommutative
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 模型内部的 Baire 与 Cantor 空间
 
@@ -22,31 +22,31 @@ set_predicate Cantor_d / cantor_m (ω C) in M using I :=
   ⟪Formula.satisfies_isOmega_iff(ω) ∧ (∃ x1, (∃ x2, Formula.satisfies_isOrdinalOne_iff(x2) ∧
     Formula.satisfies_isSuccessor_iff(x1, x2)) ∧ Formula.satisfies_isFunctionSpace_iff(C, ω, x1))⟫
 
-@[simp] theorem baire_free_l {d} (ω B : Term d)
+@[simp] theoremₛ baire_free_l {d} (ω B : Term d)
     (hω : ω.freeSupport = []) (hB : B.freeSupport = []) :
     (baire_m (𝒞 := 𝒞) ω B).FreeClosed := by
   simp -implicitDefEqProofs [baire_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hB]
 
-@[simp] theorem cantor_free_l {d} (ω C : Term d)
-    (hω : ω.freeSupport = []) (hC : C.freeSupport = []) :
+@[simp] theoremₛ cantor_free_l .. (ω C : Term d)
+    (hω) (hC : C.freeSupport = []) :
     (cantor_m (𝒞 := 𝒞) ω C).FreeClosed := by
   simp -implicitDefEqProofs [cantor_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hC]
 
 /-- 固定定义域和字母表的内部函数空间唯一。 -/
-theorem ds_space_unique_l (hE : Extensional M) {D X B C : M.Domain}
+theoremₛ ds_space_unique_l (hE : Extensional M) {D X B C}
     (hB : M.IsFunctionSpace I B D X) (hC : M.IsFunctionSpace I C D X) : B = C :=
   hE.eq_of_same_members B C (fun f => (hB f).trans (hC f).symm)
 
 /-- 扩大字母表保留原函数图，因而得到空间的字面包含。 -/
-theorem ds_space_mono_l {D X Y B C : M.Domain} (hXY : M.MemberSubset X Y)
-    (hB : M.IsFunctionSpace I B D X) (hC : M.IsFunctionSpace I C D Y) : M.MemberSubset B C := by
+theoremₛ ds_space_mono_l {D X Y B C} (hXY : M.MemberSubset X Y)
+    (hB) (hC : M.IsFunctionSpace I C D Y) : M.MemberSubset B C := by
   intro f hf
   have h := (hB f).mp hf
   exact (hC f).mpr ⟨h.1, h.2.1, fun i hi => (h.2.2 i hi).elim fun x hx =>
     ⟨x, hXY x hx.1, hx.2⟩⟩
 
 /-- 字母表包含保留全部内部有限列，包括非标准有限长度。 -/
-theorem ds_nodes_mono_l {ω X Y S T : M.Domain} (hXY : M.MemberSubset X Y)
+theoremₛ ds_nodes_mono_l {ω X Y S T} (hXY)
     (hS : Fseq_space_d I ω X S) (hT : Fseq_space_d I ω Y T) : M.MemberSubset S T := by
   intro s hs
   obtain_dep ⟨n, hn, hf⟩ := (hS s).mp hs
@@ -55,7 +55,7 @@ theorem ds_nodes_mono_l {ω X Y S T : M.Domain} (hXY : M.MemberSubset X Y)
 
 omit I in
 /-- 序数二的两个成员及其不等性只需要外延性。 -/
-theorem ds_two_l (hE : Extensional M) {D : M.Domain} (hD : M.IsOrdinalTwo D) :
+theoremₛ ds_two_l (hE) {D} (hD : M.IsOrdinalTwo D) :
     ∃ z o, z ≠ o ∧ (∀ x, M.mem x D ↔ x = z ∨ x = o) := by
   obtain_dep ⟨o, ⟨z, hz, ho⟩, hD⟩ := hD
   have one x : M.mem x o ↔ x = z := by
@@ -68,8 +68,8 @@ theorem ds_two_l (hE : Extensional M) {D : M.Domain} (hD : M.IsOrdinalTwo D) :
 
 omit I in
 /-- 任意最小归纳集都包含内部序数二。 -/
-theorem ds_two_mem_l (hE : Extensional M) {ω D : M.Domain}
-    (hω : M.IsOmega ω) (hD : M.IsOrdinalTwo D) : M.mem D ω := by
+theoremₛ ds_two_mem_l (hE) {ω D}
+    (hω : M.IsOmega ω) (hD) : M.mem D ω := by
   obtain_dep ⟨o, ho, hD⟩ := hD
   obtain_dep ⟨p, hp, hpω⟩ := hω.exists_ordinalOne_mem
   have e := Structure.IsOrdinalOne.eq hE ho hp
@@ -77,10 +77,10 @@ theorem ds_two_mem_l (hE : Extensional M) {ω D : M.Domain}
   obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 o hpω
   exact Structure.SuccessorOf.eq hE hs hD ▸ hsω
 
-theorem baire_unique_l (hE : Extensional M) {ω B C}
+theoremₛ baire_unique_l (hE) {ω B C}
     (hB : Baire_d I ω B) (hC : Baire_d I ω C) : B = C := ds_space_unique_l I hE hB.2 hC.2
 
-theorem cantor_unique_l (hE : Extensional M) {ω B C}
+theoremₛ cantor_unique_l (hE) {ω B C}
     (hB : Cantor_d I ω B) (hC : Cantor_d I ω C) : B = C := by
   obtain_dep ⟨_, D, ⟨o, ho, hD⟩, hB⟩ := hB
   obtain_dep ⟨_, E, ⟨p, hp, hE'⟩, hC⟩ := hC
@@ -91,33 +91,32 @@ theorem cantor_unique_l (hE : Extensional M) {ω B C}
   balance [ds_space_unique_l]
 
 /-- Cantor 空间是 Baire 空间中取值于序数二的那些原函数图。 -/
-theorem cantor_subset_baire_l (hZF : M.Models ZF) {ω B C}
+theoremₛ cantor_subset_baire_l (hZF : M.Models ZF) {ω B C}
     (hB : Baire_d I ω B) (hC : Cantor_d I ω C) : M.MemberSubset C B := by
   obtain_dep ⟨hω, D, hD, hC⟩ := hC
   exact ds_space_mono_l I (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD)) hC hB.2
 
-theorem baire_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ B, Baire_d I ω B := by
-  obtain ⟨B, hB⟩ := ZF.exists_functionSpace hZF I ω ω
+theoremₛ baire_exists_l (hZF) .. (hω) : ∃ B, Baire_d I ω B := by
+  obtainₛ B, hB := ⟪ω ⟶ ω⟫ using I
   exact ⟨B, hω, hB⟩
 
-theorem cantor_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C, Cantor_d I ω C := by
+theoremₛ cantor_exists_l (hZF) .. (hω) : ∃ C, Cantor_d I ω C := by
   obtain ⟨D, hD⟩ := KP.exists_ordinalTwo (ZF.modelsKP hZF)
-  obtain ⟨C, hC⟩ := ZF.exists_functionSpace hZF I ω D
+  obtainₛ C, hC := ⟪ω ⟶ D⟫ using I
   exact ⟨C, hω, D, hD, hC⟩
 
 /-- 同时构造两个空间及各自可数的全部内部有限列，调用者无需提供空间实例。 -/
-theorem ds_spaces_l (hZF : M.Models ZF) : ∃ ω D B C S T,
+theoremₛ ds_spaces_l (hZF) : ∃ ω D B C S T,
     Baire_d I ω B ∧ M.IsOrdinalTwo D ∧ M.IsFunctionSpace I C ω D ∧
     Fseq_space_d I ω ω S ∧ M.CardinalLessOrEqual I S ω ∧
     Fseq_space_d I ω D T ∧ M.CardinalLessOrEqual I T ω := by
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain ⟨D, hD⟩ := KP.exists_ordinalTwo (ZF.modelsKP hZF)
   obtain ⟨B, hB⟩ := baire_exists_l I hZF hω
-  obtain ⟨C, hC⟩ := ZF.exists_functionSpace hZF I ω D
-  obtain ⟨e, he⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ C, hC := ⟪ω ⟶ D⟫ using I
+  obtainₛ e, he := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨S, hS, hs⟩ := ZF.fseq_countable_space_l I hZF hω ⟨e, he.1⟩
-  obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I
-    (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD))
+  obtainₛ f, hf := ⟪D ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD))
   obtain_dep ⟨T, hT, ht⟩ := ZF.fseq_countable_space_l I hZF hω ⟨f, hf⟩
   exact_pack ⟨ω, D, B, C, S, T, hB, hD, hC, hS, hs, hT, ht⟩
 

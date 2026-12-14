@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.Collapse.RelationMap
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际接受集上的名字递归 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -17,7 +17,7 @@ private set_predicate nv_edges_native_d / nv_edges_m (H S R) in M using (Extensi
   ⟪(∀ p ∈ R, ∃ s t, kpair0_sat_l(p, s, t)) ∧
     ∀ s t, rd_entry0_sat_l(s, t, R) ↔ s ∈ S ∧ t ∈ S ∧ ∃ b ∈ H, entry_sat_l(s, b, t)⟫
 
-private theorem nv_edges_sat_l (hE : Extensional M) {n} (ρ : Env M n) (H S R : Term n) :
+private theoremₛ nv_edges_sat_l (hE : Extensional M) {n} (ρ : Env M n) (H S R : Term n) :
     Formula.satisfies ρ (nv_edges_m H S R) ↔ Nv_edges_d (H.eval ρ) (S.eval ρ) (R.eval ρ) := by
   rw [nv_edges_native_sat_l (M := M) hE]
   exact ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.pairs,h.read⟩⟩
@@ -26,7 +26,7 @@ private theorem nv_edges_sat_l (hE : Extensional M) {n} (ρ : Env M n) (H S R : 
 set_predicate Nv_value_d / nv_value_m (H S τ x) in M using (Extensional M) :=
   ⟪τ ∈ S ∧ ∃ R B F, nv_edges_sat_l(H, S, R) ∧ wc_map_sat_l(S, R, B, F) ∧ rd_entry0_sat_l(τ, x, F)⟫
 
-private theorem nv_wf_l (z : M.Models ZF) {H S R : M.Domain} (edges : Nv_edges_d (M := M) H S R) :
+private theoremₛ nv_wf_l (z : M.Models ZF) {H S R} (edges : Nv_edges_d (M := M) H S R) :
     Wf_rel_d S R := by
   let k := ZF.modelsKP z
   let I := kp_pair_l k
@@ -52,24 +52,19 @@ private theorem nv_wf_l (z : M.Models ZF) {H S R : M.Domain} (edges : Nv_edges_d
 
 /-- 实际 H 上的名字取值是接受边的规范递归。H 即使仅对原地面泛型，
     包含名字支撑和 H 的 ZF 模型也能构造整张图。 -/
-theorem nv_eval_exists_l (z : M.Models ZF) (H S : M.Domain) :
+theoremₛ nv_eval_exists_l (z) (H S : M.Domain) :
     ∃ R X F, Nv_edges_d (M := M) H S R ∧ Wc_map_d S R X F := by
   let I := kp_pair_l (ZF.modelsKP z)
-  let ρ : Env M 1 := ⟨fun _ => H,fun _ => S⟩
-  let φ : BinarySchema 1 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 1)) }
-  obtain_dep ⟨R,rel,hr⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ S
-  have edges : Nv_edges_d (M := M) H S R := ⟨rel.1,fun s t => (hr s t).trans (and_congr_right fun _ =>
-    and_congr_right fun _ => by
-      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l z.1]
-      rfl)⟩
+  obtainₛ R, rel, hr := ⟪s, t ∈ S | ∃ a ∈ H, Rd_entry_d(s, a, t)⟫ using I
+  have edges : Nv_edges_d (M := M) H S R := ⟨rel.1, hr⟩
   obtain_dep ⟨X,F,ev⟩ := wc_map_exists_l z (nv_wf_l z edges)
   exact ⟨R,X,F,edges,ev⟩
 
 /-- 对同一底层名字支撑，整张递归图沿满成员嵌入保持，故共同模型中的取值
     与外层对同一名字、同一接受集的取值相等。 -/
-theorem nv_eval_image_l (z : M.Models ZF) (zN : N.Models ZF) (e : M.Domain → N.Domain)
+theoremₛ nv_eval_image_l (z) (zN : N.Models ZF) (e : M.Domain → N.Domain)
     (inj : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {H S R X F : M.Domain} (edges : Nv_edges_d (M := M) H S R) (ev : Wc_map_d S R X F) :
+    {H S R X F} (edges) (ev : Wc_map_d S R X F) :
     Nv_edges_d (M := N) (e H) (e S) (e R) ∧ Wc_map_d (e S) (e R) (e X) (e F) := by
   have mem {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   have pair := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP z)) zN.1
@@ -96,9 +91,9 @@ theorem nv_eval_image_l (z : M.Models ZF) (zN : N.Models ZF) (e : M.Domain → N
 
 /-- 共同环境中的实际递归值与原 H 泛型扩张的名字商值相同。
     证明只在所求名字的成员前驱上使用外部可达性。 -/
-theorem nv_eval_generic_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain}
+theoremₛ nv_eval_generic_l (z zN) {B R b : M.Domain}
     (O : Cond_order_d M B R b) {G : M.Domain → Prop} (gen : Generic_d M B R b G)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
+    (e) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (j : (extension_l M z B R b G).Domain → N.Domain)
     (jf : ∀ a y, N.mem y (j a) ↔ ∃ x, (extension_l M z B R b G).mem x a ∧ j x = y)
@@ -138,15 +133,8 @@ theorem nv_eval_generic_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain
   balance [claim, acc.transGen]
 
 /-- 同一滤子在共同背景中的递归取值精确等于原扩张中名字的像。 -/
-theorem nv_value_image_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain}
-    (O : Cond_order_d M B R b) {G : M.Domain → Prop} (gen : Generic_d M B R b G)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (j : (extension_l M z B R b G).Domain → N.Domain)
-    (jf : ∀ a y, N.mem y (j a) ↔ ∃ x, (extension_l M z B R b G).mem x a ∧ j x = y)
-    {H : N.Domain} {S τ : M.Domain} (supp : Supp_d M B S) (ht : M.mem τ S)
-    (hits : ∀ p, G p ↔ N.mem (e p) H) (hH : N.MemberSubset H (e B))
-    (acc : Acc M.mem τ) {x : (extension_l M z B R b G).Domain} (tx : Qval_d M B R b G τ x) :
+theoremₛ nv_value_image_l (z zN) ..
+    (O) (gen e ei ef j jf) (supp ht hits hH acc) (tx) :
     ∀ y, Nv_value_d H (e S) (e τ) y ↔ y = j x := by
   have τS := (@image_member_l M N e ei ef τ S).mpr ht
   have read {A V F} (edges : Nv_edges_d H (e S) A) (ev : Wc_map_d (e S) A V F) :=
@@ -161,17 +149,12 @@ theorem nv_value_image_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain}
 
 open SetTheory.InnerModel in
 /-- 名字支撑与 H 一旦进入共同传递模型，原 H 扩张的指定名字值也进入该模型。 -/
-theorem nv_generic_in_transitive_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain}
-    (O : Cond_order_d M B R b) {G : M.Domain → Prop} (gen : Generic_d M B R b G)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (j : (extension_l M z B R b G).Domain → N.Domain)
-    (jf : ∀ a y, N.mem y (j a) ↔ ∃ x, (extension_l M z B R b G).mem x a ∧ j x = y)
-    {H T : N.Domain} {S τ : M.Domain} (supp : Supp_d M B S) (ht : M.mem τ S)
-    (hits : ∀ p, G p ↔ N.mem (e p) H) (hH : N.MemberSubset H (e B))
+theoremₛ nv_generic_in_transitive_l (z zN) {B R b : M.Domain}
+    (O) {G : M.Domain → Prop} (gen e ei ef j jf)
+    {H T : N.Domain} {S τ : M.Domain} (supp ht hits hH)
     (trans : N.TransitiveSet T) (HS : N.mem H T) (SS : N.mem (e S) T)
-    {nt : Nonempty {x // N.mem x T}} (native : (rt_model_l T nt).Models ZF) (acc : Acc M.mem τ)
-    {x : (extension_l M z B R b G).Domain} (tx : Qval_d M B R b G τ x) :
+    {nt : Nonempty {x // N.mem x T}} (native : (rt_model_l T nt).Models ZF) (acc)
+    {x : (extension_l M z B R b G).Domain} (tx) :
     ∃ E V F, N.mem F T ∧ Nv_edges_d (M := N) H (e S) E ∧ Wc_map_d (e S) E V F ∧
       Rd_entry_d (e τ) (j x) F ∧ N.mem (j x) T := by
   let U := rt_model_l T nt

@@ -34,7 +34,7 @@ structure Cl_native_terminal_d {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z
     Cl_archive_prefix_d ω₀.val z₀.val δ a P.k.val b.val E.val
 
 /-- 从同一条实际递归的指定值读取旧高度和参数，其普通档案的严格前段进入末档案。 -/
-theorem Cl_native_terminal_d.tape_archive_prefix_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
+theoremₛ Cl_native_terminal_d.tape_archive_prefix_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
     {ω₀ z₀ E S F T Qs Gs H As L U C D B b A N J V i r s : W[P.src,P.R].Domain}
     {v : Fin 7 → W[P.src,P.R].Domain} {u : Fin 4 → W[P.src,P.R].Domain} {w : Fin 6 → W[P.src,P.R].Domain}
     (h : Cl_native_terminal_d CM P ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V)
@@ -55,12 +55,11 @@ theorem Cl_native_terminal_d.tape_archive_prefix_l {ω Ω z q : M.Domain} {P : C
   balance [h.archive_prefix]
 
 /-- 对全长递归使用 κ 的实际编号，沿同一个共同图收回标准末端行表和普通历史。 -/
-theorem Co_pmax_condition_d.tape_terminal_l {ω Ω z q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z q)
-    {ω₀ z₀ E S F : W[P.src,P.R].Domain}
+theoremₛ Co_pmax_condition_d.tape_terminal_l .. (P : Co_pmax_condition_d Z ω Ω z q)
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E.val)
     (roots : ∀ i p, Rd_entry_d i p E.val → Nonempty (Co_pmax_condition_d Z ω Ω z p))
-    (tape : W[P.src,P.R].IsRecursiveSequence (kp_pair_l P.kpD) (Cl_tape_next_d P.kpD ω₀ P.k z₀ E S) F P.k) :
+    (tape) :
     ∃ T Qs Gs H As L U C D B b A N J V, Cl_native_terminal_d CM P ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V := by
   let W := W[P.src,P.R]
   let e : W.Domain → M.Domain := Subtype.val

@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Stage.Embedding
 import YesMetaZFC.Model.Forcing.CCC.Syntax
 import YesMetaZFC.SetTheory.Choice
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 模型内部的极大反链选择
 
@@ -27,7 +27,7 @@ set_predicate Ac_step_d / ac_step_m (B R z E F a) in M :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem ac_pick_unique_l {B R z E F a b : M.Domain} (fn : M.IsSetFunction I E)
+theoremₛ ac_pick_unique_l {B R z E F a b} (fn : M.IsSetFunction I E)
     (ha : Ac_pick_d B R z E F a) (hb : Ac_pick_d B R z E F b) : a = b := by
   obtain_dep ⟨i,hi,ia,_⟩ := ha
   obtain_dep ⟨j,hj,jb,_⟩ := hb
@@ -36,7 +36,7 @@ theorem ac_pick_unique_l {B R z E F a b : M.Domain} (fn : M.IsSetFunction I E)
   balance [fn.2]
 
 /-- 只给定实际内部枚举时，ZF 已足以完成贪心反链构造。 -/
-theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ antichain_enum_l {B R z D α E} (O : Cond_order_d M B R z)
     (hα : M.IsOrdinal α) (fn : M.IsSetFunctionFromTo I E α D) (onto : M.IsSetSurjectiveOnto I E α D) :
     ∃ A, M.MemberSubset A D ∧ Antichain_d M B R z A ∧
       ∀ q, M.mem q D → M.mem q B → q ≠ z → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
@@ -65,16 +65,7 @@ theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
   have bound i a (ia : Entry_d M i a F) (nz : a ≠ z) : M.mem a D ∧ M.mem a B := by
     obtain_dep ⟨_,_,_,_,ja,ha,_⟩ := chosen i a ia nz
     exact ⟨fn.output_mem_of_pairMember ja,ha⟩
-  let η : Env M 2 := ⟨Fin.cases F (fun _ => z),fun _ => z⟩
-  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ≠ ⌜(.bound 2 : Term 3)⌝ₛ ∧
-    (∃ i, ⌜entry_m⌝ₚ(i,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 1 : Term 3)⌝ₛ))⟫ }
-  obtain_dep ⟨A,members⟩ := ZF.separation_exists_d hZF ψ η D
-  have member a : M.mem a A ↔ M.mem a D ∧ a ≠ z ∧ ∃ i, Entry_d M i a F := by
-    apply (members a).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,entry_sat_l M hZF.1,
-      Definitional.Term.eval_weaken]
-    rfl
+  obtainₛ A, member := ⟪a ∈ D | a ≠ z ∧ ∃ i, entry_sat_l(i, a, F)⟫
   have positive a (ha : M.mem a A) : M.mem a B ∧ a ≠ z := by
     obtain_dep ⟨_,nz,i,ia⟩ := (member a).mp ha
     exact ⟨(bound i a ia nz).2,nz⟩
@@ -108,7 +99,7 @@ theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
   exact no ⟨q,(member q).mpr ⟨hq,qz,i,ia⟩,q,below_refl_l O hqB qz,O.refl q hqB⟩
 
 /-- 原选择公理只负责取得内部枚举，极大性来自上面的实际递归。 -/
-theorem antichain_subset_l (hZFC : M.Models ZFC) {B R z : M.Domain} (O : Cond_order_d M B R z) (D : M.Domain) :
+theoremₛ antichain_subset_l (hZFC : M.Models ZFC) .. (O) (D : M.Domain) :
     ∃ A, M.MemberSubset A D ∧ Antichain_d M B R z A ∧
       ∀ q, M.mem q D → M.mem q B → q ≠ z → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
   obtain_dep ⟨α,E,hα,fn,onto⟩ := ZFC.ordinal_enum_l hZFC (kpair_interpretation_l M hZFC.1

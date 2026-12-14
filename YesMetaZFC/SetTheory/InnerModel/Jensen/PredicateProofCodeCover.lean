@@ -22,7 +22,7 @@ private set_predicate Ra_pc_stage_d / ra_pc_stage_m (ω A a) in M using k :=
   ⟪KP.ord0_sat_l(a) → ∀ C, Ja_value_d(A, a, C) → ∀ x ∈ C, Ra_pc_coded_d(ω, A, C, x)⟫
 
 /-- 相对 Jensen 层的每个元素都有一份属于原层的实际构造推导。 -/
-theorem ra_pc_cover_l (Z : M.Models ZF) {ω A a C : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_pc_cover_l (Z : M.Models ZF) {ω A a C} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (x : M.Domain) (hx : M.mem x C) :
     ∃ c, Ra_pc_local_d (ZF.modelsKP Z) ω A C c x := by
   let k := ZF.modelsKP Z
@@ -39,12 +39,7 @@ theorem ra_pc_cover_l (Z : M.Models ZF) {ω A a C : M.Domain} (hw : M.IsOmega ω
   have vC := ja_value_mem_l K hb hV hC
   have tr := ja_value_trans_l K hC
   have cl := ja_value_closed_l K oa hC
-  let η : Env M 3 := ρ.push C
-  let ψ : UnarySchema 3 := { code := closedₛ ra_pc_coded_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read t : ψ.denote η t ↔ Ra_pc_coded_d k ω A C t := by
-    simp only [ψ, schema_read, ra_pc_coded_sat_l k]; rfl
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d Z ψ η C
-  have memD t := (hD t).trans (and_congr_right fun _ => read t)
+  obtainₛ D, memD := ⟪t ∈ C | Ra_pc_coded_d(ω, A, C, t)⟫
   have sub t (ht : M.mem t V) : M.mem t D := by
     obtain_dep ⟨c, h⟩ := (sat b).mp (ih b hb) (oa.mem hb) V hV t ht
     exact (memD t).mpr ⟨tr V vC t ht, c, h.mono_l (tr V vC)⟩
@@ -65,7 +60,7 @@ variable (k : M.Models KP) in
 private set_predicate Ra_pc_matrix_d / ra_pc_matrix_m (D T c x) in M using k :=
   ⟪∃ F ∈ T, ∃ n ∈ T, ra_pc_cert_sat_l(D, F, T) ∧ Pc_at_d(F, n, c, x)⟫
 
-private theorem ra_pc_matrix_delta_l {n} (D T c x : Term n) : (ra_pc_matrix_m D T c x).IsDelta0 :=
+private theoremₛ ra_pc_matrix_delta_l {n} (D T c x : Term n) : (ra_pc_matrix_m D T c x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (ra_pc_cert_delta_l ..) (pc_at_delta_l ..)))
 
 private noncomputable def pr_pc_body_m : Formula 1 4 :=
@@ -73,15 +68,15 @@ private noncomputable def pr_pc_body_m : Formula 1 4 :=
 
 noncomputable def pr_pc_m : Formula 1 2 := .existsE (.existsE pr_pc_body_m)
 
-theorem pr_pc_closed_l : pr_pc_m.FreeClosed := by
+theoremₛ pr_pc_closed_l : pr_pc_m.FreeClosed := by
   change pr_pc_body_m.FreeClosed
   exact ⟨pr_cut_closed_l _ _ rfl rfl, by balance [pr_base_closed_l, ra_pc_matrix_m_freeClosed, Eq.refl]⟩
 
-theorem pr_pc_sigma1_l : Pr_sigma1_d pr_pc_m :=
+theoremₛ pr_pc_sigma1_l : Pr_sigma1_d pr_pc_m :=
   .existsE (.existsE (.bounded (.conj (.cut ..) (.pure (ra_pc_matrix_delta_l ..)))))
 
 /-- 原语法的相对求值式只读见证界上的谓词迹。 -/
-theorem pr_pc_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z : M.Models ZF)
+theoremₛ pr_pc_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z)
     {s C A R : M.Domain} (hs : Spred_d I s C A R) (tr : M.TransitiveSet C) (cl : Ra_closed_d A C)
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2) :
     Formula.satisfies ρ pr_pc_m ↔ ∃ T, M.mem T C ∧ ∃ F n,

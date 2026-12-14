@@ -23,7 +23,7 @@ structure Dj_lim_diagram_d (I : kpair_convention_l.Interpretation M) (α L Q G K
   critical : ∀ i j f a b, It_map_d G i j f → Rd_entry_d i a K → Rd_entry_d j b K → Rd_entry_d a b f
 
 /-- 极限商的良基性足以进入下一次单测度超幂。 -/
-theorem dj_jensen_limit_l (Z : M.Models ZF) {α L Q G K : M.Domain}
+theoremₛ dj_jensen_limit_l (Z : M.Models ZF) {α L Q G K}
     (diagram : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K) (ne : ∃ i, M.mem i α) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ A p H R q c C S E, Dj_limit_raw_d α L Q G A p H R q c C S E ∧

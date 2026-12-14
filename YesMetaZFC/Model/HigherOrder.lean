@@ -83,7 +83,7 @@ structure Env {σ : Signature.{u, v, w}} (M : Structure.{u, v, w, x} σ) where
   freeVal : SimpleType σ.BaseSort → FreeVarId → M.Domain
 namespace Env
 /-- 环境逐点相等即为记录相等，所有解释函数共用这一外延性。 -/
-theorem ext {σ : Signature.{u, v, w}}
+theoremₛ ext {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} (env₁ env₂ : Env M)
     (hBound : ∀ index, env₁.boundVal index = env₂.boundVal index)
     (hFree : ∀ sort id, env₁.freeVal sort id = env₂.freeVal sort id) : env₁ = env₂ := by
@@ -119,28 +119,28 @@ noncomputable def insertAt {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x
       env.boundVal (index - 1)
   freeVal := env.freeVal
 @[simp]
-theorem push_bound_zero {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) : (env.push value).boundVal 0 = value :=
+theoremₛ push_bound_zero {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) : (env.push value).boundVal 0 = value :=
   rfl
 @[simp]
-theorem push_bound_succ {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) (index : Nat) :
+theoremₛ push_bound_succ .. (env value) (index : Nat) :
     (env.push value).boundVal (index + 1) = env.boundVal index :=
   rfl
 @[simp]
-theorem push_free {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (env : Env M) (value : M.Domain) (sort : SimpleType σ.BaseSort) (id : FreeVarId) :
+theoremₛ push_free .. (env value) (sort : SimpleType σ.BaseSort) (id : FreeVarId) :
     (env.push value).freeVal sort id = env.freeVal sort id :=
   rfl
 @[simp]
-theorem drop_bound {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount : Nat) (env : Env M) (index : Nat) :
+theoremₛ drop_bound .. (amount : Nat) (env index) :
     (env.drop amount).boundVal index = env.boundVal (index + amount) :=
   rfl
 @[simp]
-theorem drop_free {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount : Nat) (env : Env M) (sort : SimpleType σ.BaseSort) (id : FreeVarId) :
+theoremₛ drop_free .. (amount env sort id) :
     (env.drop amount).freeVal sort id = env.freeVal sort id :=
   rfl
-theorem skip_zero_bound {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount : Nat) (env : Env M) (index : Nat) :
+theoremₛ skip_zero_bound .. (amount env index) :
     (env.skip amount 0).boundVal index = (env.drop amount).boundVal index := by
   simp [skip, drop]
-theorem skip_push_bound {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount cutoff : Nat) (env : Env M) (value : M.Domain) (index : Nat) :
+theoremₛ skip_push_bound .. (amount cutoff : Nat) (env value index) :
     ((env.push value).skip amount (cutoff + 1)).boundVal index = ((env.skip amount cutoff).push value).boundVal index := by
   cases index with
   | zero =>
@@ -148,12 +148,11 @@ theorem skip_push_bound {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} �
   | succ previous =>
       simp only [push_bound_succ]
       simp [skip, Nat.succ_lt_succ_iff, Nat.succ_add]
-theorem drop_push_bound {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (amount : Nat) (env : Env M) (value : M.Domain) (index : Nat) :
+theoremₛ drop_push_bound .. (amount env value index) :
     ((env.push value).drop (amount + 1)).boundVal index = (env.drop amount).boundVal index := by
   have hIndex : index + (amount + 1) = (index + amount) + 1 := by omega
   simp only [drop_bound, hIndex, push_bound_succ]
-theorem insertAt_push_bound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} (depth : Nat) (env : Env M) (inserted value : M.Domain) (index : Nat) :
+theoremₛ insertAt_push_bound .. (depth : Nat) (env) (inserted value : M.Domain) (index) :
     ((env.push value).insertAt (depth + 1) inserted).boundVal index = ((env.insertAt depth inserted).push value).boundVal index := by
   cases index with
   | zero =>
@@ -175,7 +174,7 @@ noncomputable def WellSorted {σ : Signature.{u, v, w}} {M : Structure.{u, v, w,
   (∀ index sort, Context.lookup? context index = some sort →
     M.sortInterp sort (env.boundVal index)) ∧ (∀ sort id, M.sortInterp sort (env.freeVal sort id))
 /-- 压入一个对应 sort 的值后，环境仍尊重扩展后的上下文。 -/
-theorem wellSorted_push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
+theoremₛ wellSorted_push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
     {context : Context σ} {env : Env M} {sort : SimpleType σ.BaseSort} (hEnv : WellSorted context env) {value : M.Domain} (hValue : M.sortInterp sort value) :
     WellSorted (sort :: context) (env.push value) := by
   constructor
@@ -193,7 +192,7 @@ noncomputable def canonical {σ : Signature.{u, v, w}} (M : Structure.{u, v, w, 
   boundVal := fun _ => Classical.choice M.nonempty
   freeVal := fun sort _ => Classical.choose (M.sortNonempty sort)
 /-- 规范环境在空 bound 上下文下类型正确。 -/
-theorem canonical_wellSorted {σ : Signature.{u, v, w}} (M : Structure.{u, v, w, x} σ) : (canonical M).WellSorted [] := by
+theoremₛ canonical_wellSorted {σ} (M : Structure.{u, v, w, x} σ) : (canonical M).WellSorted [] := by
   constructor
   · intro index sort hLookup
     simp [Context.lookup?] at hLookup
@@ -228,7 +227,7 @@ noncomputable def Satisfies {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, 
       ∃ value, M.sortInterp sort value ∧ Satisfies (env.push value) body
 end Formula
 /-- 项解释只依赖环境的逐点取值。 -/
-theorem Term.eval_eq_of_env_eq {σ : Signature.{u, v, w}}
+theoremₛ Term.eval_eq_of_env_eq {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} (env₁ env₂ : Env M) (hBound : ∀ index, env₁.boundVal index = env₂.boundVal index)
     (hFree : ∀ sort id, env₁.freeVal sort id = env₂.freeVal sort id) (term : Term σ) : Term.eval env₁ term = Term.eval env₂ term := by
 
@@ -236,9 +235,7 @@ theorem Term.eval_eq_of_env_eq {σ : Signature.{u, v, w}}
   rfl
 
 /-- 项列表解释只依赖环境的逐点取值。 -/
-theorem Term.evalList_eq_of_env_eq {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} (env₁ env₂ : Env M) (hBound : ∀ index, env₁.boundVal index = env₂.boundVal index)
-    (hFree : ∀ sort id, env₁.freeVal sort id = env₂.freeVal sort id) (terms : List (Term σ)) :
+theoremₛ Term.evalList_eq_of_env_eq .. (env₁ env₂ hBound hFree) (terms : List (Term σ)) :
     terms.map (Term.eval env₁) = terms.map (Term.eval env₂) := by
 
   cases Env.ext env₁ env₂ hBound hFree
@@ -250,7 +247,7 @@ mutual
   这个版本允许空上下文闭项忽略环境中不可见的 bound 尾部，是 substitution 穿过
   `lam` 时排除变量捕获的基础。
   -/
-  theorem Term.eval_eq_of_wellSorted_env {σ : Signature.{u, v, w}}
+  theoremₛ Term.eval_eq_of_wellSorted_env {σ : Signature.{u, v, w}}
       {M : Structure.{u, v, w, x} σ} {context : Context σ}
       {env₁ env₂ : Env M} {term : Term σ} {sort : SimpleType σ.BaseSort} (hTerm : TermWellSorted context term sort) (hBound :
         ∀ index target,
@@ -284,13 +281,10 @@ mutual
         · intro target id
           balance [hFree]
   /-- 类型正确参数列表的解释逐项满足同一环境外延原则。 -/
-  theorem Term.evalList_eq_of_argsWellSorted_env {σ : Signature.{u, v, w}}
+  theoremₛ Term.evalList_eq_of_argsWellSorted_env {σ : Signature.{u, v, w}}
       {M : Structure.{u, v, w, x} σ} {context : Context σ}
       {env₁ env₂ : Env M} {terms : List (Term σ)}
-      {sorts : List (SimpleType σ.BaseSort)} (hTerms : ArgsWellSorted context terms sorts) (hBound :
-        ∀ index target,
-          Context.lookup? context index = some target →
-            env₁.boundVal index = env₂.boundVal index) (hFree : ∀ target id, env₁.freeVal target id = env₂.freeVal target id) :
+      {sorts : List (SimpleType σ.BaseSort)} (hTerms : ArgsWellSorted context terms sorts) (hBound hFree) :
       terms.map (Term.eval env₁) = terms.map (Term.eval env₂) := by
     cases hTerms with
     | nil =>
@@ -305,7 +299,7 @@ end
 空上下文公式因此可以忽略环境中不可见的 bound 尾部；这正是把预处理后的闭字句
 搬到任意 HO 自由变量环境时需要的环境外延原则。
 -/
-theorem Formula.satisfies_iff_of_wellFormed_env
+theoremₛ Formula.satisfies_iff_of_wellFormed_env
     {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
     {context : Context σ} {env₁ env₂ : Env M} {formula : Formula σ} (hFormula : FormulaWellFormed context formula) (hBound :
       ∀ index target,
@@ -361,7 +355,7 @@ noncomputable def semanticEnv {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSor
     | some replacement => Term.eval sourceEnv replacement
     | none => sourceEnv.freeVal sort id
 /-- `semanticEnv` 满足 substitution 的环境关系。 -/
-theorem semanticEnv_matches {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+theoremₛ semanticEnv_matches {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     {M : Structure.{u, v, w, x} σ} {substitution : TermSubstitution σ}
     {sourceEnv : Env M} :
     EnvMatches substitution sourceEnv (semanticEnv substitution sourceEnv) := by
@@ -372,7 +366,7 @@ theorem semanticEnv_matches {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     rfl
 namespace EnvMatches
 /-- substitution 环境关系在两侧压入同一个 bound 值后保持。 -/
-theorem push {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+theoremₛ push {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     {M : Structure.{u, v, w, x} σ} {substitution : TermSubstitution σ}
     {sourceEnv targetEnv : Env M} (hAdmissible : substitution.Admissible) (hEnv : EnvMatches substitution sourceEnv targetEnv) (value : M.Domain) :
     EnvMatches substitution (sourceEnv.push value) (targetEnv.push value) := by
@@ -413,7 +407,7 @@ noncomputable def semanticEnv {σ : Signature.{u, v, w}} {M : Structure.{u, v, w
   boundVal := sourceEnv.boundVal
   freeVal := fun sort id => sourceEnv.freeVal sort (id + offset)
 /-- 自由变量投影环境保持空上下文类型正确性。 -/
-theorem semanticEnv_wellSorted {σ : Signature.{u, v, w}}
+theoremₛ semanticEnv_wellSorted {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {offset : Nat} {sourceEnv : Env M} (hSource : sourceEnv.WellSorted []) : (semanticEnv offset sourceEnv).WellSorted [] := by
   constructor
   · intro index sort hLookup
@@ -421,7 +415,7 @@ theorem semanticEnv_wellSorted {σ : Signature.{u, v, w}}
   · intro sort id
     balance [hSource.2]
 /-- `semanticEnv` 满足自由变量平移的环境关系。 -/
-theorem semanticEnv_matches {σ : Signature.{u, v, w}}
+theoremₛ semanticEnv_matches {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {offset : Nat} {sourceEnv : Env M} :
     EnvMatches offset sourceEnv (semanticEnv offset sourceEnv) := by
   constructor
@@ -431,7 +425,7 @@ theorem semanticEnv_matches {σ : Signature.{u, v, w}}
     rfl
 namespace EnvMatches
 /-- 自由变量平移环境关系在两侧压入同一个 bound 值后保持。 -/
-theorem push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
+theoremₛ push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
     {offset : Nat} {sourceEnv targetEnv : Env M} (hEnv : EnvMatches offset sourceEnv targetEnv) (value : M.Domain) :
     EnvMatches offset (sourceEnv.push value) (targetEnv.push value) := by
   constructor
@@ -447,7 +441,7 @@ end EnvMatches
 end FreeVarRenaming
 mutual
   /-- typed substitution 的项语义。 -/
-  theorem Term.eval_applySubstitution_eq_of_envMatches
+  theoremₛ Term.eval_applySubstitution_eq_of_envMatches
       {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
       {M : Structure.{u, v, w, x} σ} {substitution : TermSubstitution σ}
       {sourceEnv targetEnv : Env M} (hAdmissible : substitution.Admissible) (hEnv : TermSubstitution.EnvMatches substitution sourceEnv targetEnv) :
@@ -476,7 +470,7 @@ mutual
         funext value
         balance [Term.eval_applySubstitution_eq_of_envMatches, TermSubstitution.EnvMatches.push]
   /-- typed substitution 的项列表语义。 -/
-  theorem Term.evalList_applySubstitution_eq_of_envMatches
+  theoremₛ Term.evalList_applySubstitution_eq_of_envMatches
       {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
       {M : Structure.{u, v, w, x} σ} {substitution : TermSubstitution σ}
       {sourceEnv targetEnv : Env M} (hAdmissible : substitution.Admissible) (hEnv : TermSubstitution.EnvMatches substitution sourceEnv targetEnv) :
@@ -491,7 +485,7 @@ mutual
 end
 mutual
   /-- 自由变量平移的项语义。 -/
-  theorem Term.eval_renameFreeVars_eq_of_envMatches
+  theoremₛ Term.eval_renameFreeVars_eq_of_envMatches
       {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
       {offset : Nat} {sourceEnv targetEnv : Env M} (hEnv : FreeVarRenaming.EnvMatches offset sourceEnv targetEnv) :
       ∀ term : Term σ,
@@ -514,9 +508,9 @@ mutual
         funext value
         balance [Term.eval_renameFreeVars_eq_of_envMatches, FreeVarRenaming.EnvMatches.push]
   /-- 自由变量平移的项列表语义。 -/
-  theorem Term.evalList_renameFreeVars_eq_of_envMatches
+  theoremₛ Term.evalList_renameFreeVars_eq_of_envMatches
       {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
-      {offset : Nat} {sourceEnv targetEnv : Env M} (hEnv : FreeVarRenaming.EnvMatches offset sourceEnv targetEnv) :
+      {offset : Nat} {sourceEnv targetEnv : Env M} (hEnv) :
       ∀ terms : List (Term σ), (Term.renameFreeVarsList offset terms).map (Term.eval sourceEnv) =
           terms.map (Term.eval targetEnv)
     | [] => by
@@ -528,8 +522,8 @@ mutual
 end
 mutual
   /-- `shiftAbove` 的语义是跳过环境中的对应区段。 -/
-  theorem Term.eval_shiftAbove {σ : Signature.{u, v, w}}
-      {M : Structure.{u, v, w, x} σ} (env : Env M) (amount cutoff : Nat) (term : Term σ) :
+  theoremₛ Term.eval_shiftAbove {σ : Signature.{u, v, w}}
+      {M : Structure.{u, v, w, x} σ} (env : Env M) (amount cutoff : Nat) (term) :
       Term.eval env (Term.shiftAbove amount cutoff term) =
         Term.eval (env.skip amount cutoff) term := by
     cases term with
@@ -557,8 +551,8 @@ mutual
         · intro sort id
           rfl
   /-- `shiftAbove` 对项列表的语义。 -/
-  theorem Term.evalList_shiftAbove {σ : Signature.{u, v, w}}
-      {M : Structure.{u, v, w, x} σ} (env : Env M) (amount cutoff : Nat) (terms : List (Term σ)) :
+  theoremₛ Term.evalList_shiftAbove {σ : Signature.{u, v, w}}
+      {M : Structure.{u, v, w, x} σ} (env amount cutoff terms) :
       (Term.shiftListAbove amount cutoff terms).map (Term.eval env) =
         terms.map (Term.eval (env.skip amount cutoff)) := by
     cases terms with
@@ -571,8 +565,7 @@ mutual
 end
 mutual
   /-- locally nameless 实例化的项语义。 -/
-  theorem Term.eval_instantiateAt {σ : Signature.{u, v, w}}
-      {M : Structure.{u, v, w, x} σ} (env : Env M) (depth : Nat) (replacement term : Term σ) :
+  theoremₛ Term.eval_instantiateAt .. (env) (depth : Nat) (replacement term : Term σ) :
       Term.eval env (Term.instantiateAt depth replacement term) =
         Term.eval (env.insertAt depth (Term.eval (env.drop depth) replacement)) term := by
     cases term with
@@ -618,8 +611,7 @@ mutual
         · intro target id
           rfl
   /-- locally nameless 实例化对项列表的语义。 -/
-  theorem Term.evalList_instantiateAt {σ : Signature.{u, v, w}}
-      {M : Structure.{u, v, w, x} σ} (env : Env M) (depth : Nat) (replacement : Term σ) (terms : List (Term σ)) :
+  theoremₛ Term.evalList_instantiateAt .. (env depth replacement terms) :
       (Term.instantiateListAt depth replacement terms).map (Term.eval env) =
         terms.map (Term.eval (env.insertAt depth (Term.eval (env.drop depth) replacement))) := by
     cases terms with
@@ -632,8 +624,7 @@ mutual
 end
 namespace Term
 /-- 最外层 lambda 实例化与向环境压入实参具有相同语义。 -/
-theorem eval_instantiate {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} (env : Env M) (replacement body : Term σ) :
+theoremₛ eval_instantiate .. (env) (replacement body : Term σ) :
     Term.eval env (Term.instantiate replacement body) =
       Term.eval (env.push (Term.eval env replacement)) body := by
   rw [Term.instantiate, Term.eval_instantiateAt]
@@ -649,9 +640,9 @@ theorem eval_instantiate {σ : Signature.{u, v, w}}
 end Term
 mutual
   /-- 类型正确项的解释落在声明的 simple sort 中。 -/
-  theorem Term.eval_sort_of_wellSorted {σ : Signature.{u, v, w}}
+  theoremₛ Term.eval_sort_of_wellSorted {σ : Signature.{u, v, w}}
       {M : Structure.{u, v, w, x} σ} {context : Context σ} {env : Env M}
-      {term : Term σ} {sort : SimpleType σ.BaseSort} (hEnv : Env.WellSorted context env) (hTerm : TermWellSorted context term sort) :
+      {term : Term σ} {sort : SimpleType σ.BaseSort} (hEnv : Env.WellSorted context env) (hTerm) :
       M.sortInterp sort (Term.eval env term) := by
     cases hTerm with
     | bvar hLookup =>
@@ -670,9 +661,9 @@ mutual
         intro value hValue
         balance [Term.eval_sort_of_wellSorted, Env.wellSorted_push]
   /-- 类型正确参数列表的解释逐项满足符号签名。 -/
-  theorem args_satisfy_of_wellSorted {σ : Signature.{u, v, w}}
+  theoremₛ args_satisfy_of_wellSorted {σ : Signature.{u, v, w}}
       {M : Structure.{u, v, w, x} σ} {context : Context σ} {env : Env M}
-      {terms : List (Term σ)} {sorts : List (SimpleType σ.BaseSort)} (hEnv : Env.WellSorted context env) (hTerms : ArgsWellSorted context terms sorts) :
+      {terms : List (Term σ)} {sorts : List (SimpleType σ.BaseSort)} (hEnv hTerms) :
       ArgsSatisfy M.sortInterp (terms.map (Term.eval env)) sorts := by
     cases hTerms with
     | nil =>
@@ -683,16 +674,16 @@ mutual
 end
 namespace Term
 /-- checker 成功的项在任意类型正确环境中都保持其推断 sort。 -/
-theorem eval_sort_of_inferSortWith {σ : Signature.{u, v, w}}
+theoremₛ eval_sort_of_inferSortWith {σ : Signature.{u, v, w}}
     [DecidableEq σ.BaseSort] {M : Structure.{u, v, w, x} σ}
     {context : Context σ} {env : Env M} {term : Term σ}
-    {sort : SimpleType σ.BaseSort} (hEnv : Env.WellSorted context env) (hCheck : term.inferSortWith context = some sort) :
+    {sort : SimpleType σ.BaseSort} (hEnv) (hCheck : term.inferSortWith context = some sort) :
     M.sortInterp sort (term.eval env) :=
   Term.eval_sort_of_wellSorted hEnv (Term.inferSortWith_sound hCheck)
 end Term
 namespace TermSubstitution
 /-- 可采纳 substitution 诱导的环境仍满足空上下文的 typed 合同。 -/
-theorem semanticEnv_wellSorted {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+theoremₛ semanticEnv_wellSorted {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     {M : Structure.{u, v, w, x} σ} {substitution : TermSubstitution σ}
     {sourceEnv : Env M} (hAdmissible : substitution.Admissible) (hSource : sourceEnv.WellSorted []) : (semanticEnv substitution sourceEnv).WellSorted [] := by
   constructor
@@ -709,7 +700,7 @@ theorem semanticEnv_wellSorted {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSo
 end TermSubstitution
 namespace ExtensionalContract
 /-- β 规则的对象层语义。 -/
-theorem eval_beta {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (contract : ExtensionalContract M) (env : Env M)
+theoremₛ eval_beta {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (contract : ExtensionalContract M) (env)
     (domain codomain : SimpleType σ.BaseSort) (body argument : Term σ) (hBody :
       ∀ value, M.sortInterp domain value →
         M.sortInterp codomain (Term.eval (env.push value) body)) (hArgument : M.sortInterp domain (Term.eval env argument)) :
@@ -718,8 +709,7 @@ theorem eval_beta {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (co
   simpa [Term.eval] using contract.beta domain codomain (fun value => Term.eval (env.push value) body) (Term.eval env argument)
     hBody hArgument
 /-- 规范 η 展开形在外延模型中与原函数项相等。 -/
-theorem eval_eta {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (contract : ExtensionalContract M) (env : Env M)
-    (domain codomain : SimpleType σ.BaseSort) (function : Term σ) (hFunction :
+theoremₛ eval_eta .. (contract env domain codomain) (function : Term σ) (hFunction :
       M.sortInterp (.arrow domain codomain) (Term.eval env function)) :
     Term.eval env (.lam domain codomain (.apply (Term.shiftAbove 1 0 function) (.var (.bvar domain 0)))) =
       Term.eval env function := by
@@ -735,8 +725,8 @@ theorem eval_eta {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ} (con
 end ExtensionalContract
 namespace ExtensionalWitnessContract
 /-- 显式 `diff left right` 项在函数不等时确实给出区分实参。 -/
-theorem eval_distinguishes {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
-    {M : Structure.{u, v, w, x} σ} (contract : ExtensionalWitnessContract M) (env : Env M) (hEnv : env.WellSorted [])
+theoremₛ eval_distinguishes {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
+    {M : Structure.{u, v, w, x} σ} (contract : ExtensionalWitnessContract M) (env) (hEnv : env.WellSorted [])
     (symbol : σ.FuncSymbol) (domain codomain : SimpleType σ.BaseSort) (left right : Term σ) (hWitness : σ.isFunctionExtensionalityWitness symbol = true)
     (hDomain :
       σ.funcDomain symbol = [.arrow domain codomain, .arrow domain codomain]) (hCodomain : σ.funcCodomain symbol = domain)

@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Natural
-import YesMetaZFC.SetTheory.Notation.Predicate
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Witness.Standard
 
 /-! # 模型内部的成员归纳
 
@@ -28,7 +27,7 @@ private set_predicate Hull_step_d / hull_step_m[C] (x F v) in M using I :=
 end
 
 /-- 传递包络由内部递归序列实际构造，允许模型内部有非标准自然数。 -/
-theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
+theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
     (I : C.Interpretation M) (x : M.Domain) :
     ∃ S, M.mem x S ∧ M.TransitiveSet S := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
@@ -37,10 +36,10 @@ theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
     readₛ hull_step_sat_l M I hZF.1 ((ρ.push F).push v) (.bound 2) (.bound 1) (.bound 0)
   have ho : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro F ⟨a, ha⟩
-    obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction hZF I ha.2.1 ha.2.2
-    obtain ⟨S, hS⟩ := KP.exists_union (ZF.modelsKP hZF) R
-    obtain ⟨T, hT⟩ := KP.exists_union (ZF.modelsKP hZF) S
-    obtain ⟨v, hv⟩ := KP.exists_insert (ZF.modelsKP hZF) T x
+    obtainₛ R, hR := ⟪ranₛ(F)⟫ via ha.2
+    obtainₛ S, hS := ⟪⋃R⟫
+    obtainₛ T, hT := ⟪⋃S⟫
+    obtainₛ v, hv := ⟪T ∪ {x}⟫
     have h : Hull_step_d M I x F v := by
       intro z
       rw [hv z]
@@ -56,10 +55,10 @@ theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
         · exact Or.inl ((hT z).mpr ⟨y, (hS y).mpr ⟨t, (hR t).mpr ⟨i, hi⟩, hy⟩, hz⟩)
     exact ⟨v, (hφ F v).mpr h, fun w hw =>
       hZF.1.eq_of_same_members w v (fun z => ((hφ F w).mp hw z).trans (h z).symm)⟩
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain ⟨F, hF⟩ := ZF.recursiveSequence_exists hZF I ρ φ ho (hω.isOrdinal (ZF.modelsKP hZF))
-  obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction hZF I hF.1.2.1 hF.1.2.2
-  obtain ⟨S, hS⟩ := KP.exists_union (ZF.modelsKP hZF) R
+  obtainₛ R, hR := ⟪ranₛ(F)⟫ via hF.1.2
+  obtainₛ S, hS := ⟪⋃R⟫
   have hs z : M.mem z S ↔ ∃ i t, M.PairMember I i t F ∧ M.mem z t := by
     constructor
     · intro hz
@@ -83,8 +82,8 @@ theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
       (Or.inr ⟨i, t, z, (hp.2 i t).mpr ⟨hj.predecessor_mem, hi⟩, hz, hy⟩)⟩
 
 /-- 原 ZF 模型自动满足实际公式的成员归纳模式。 -/
-theorem ZF.mem_ind_l (hZF : M.Models ZF) {C : OrderedPairConvention}
-    (I : C.Interpretation M) : Mem_ind_d M := by
+theoremₛ ZF.mem_ind_l (hZF) ..
+    (I) : Mem_ind_d M := by
   intro n φ ρ h x
   classical
   obtain_dep ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF I x

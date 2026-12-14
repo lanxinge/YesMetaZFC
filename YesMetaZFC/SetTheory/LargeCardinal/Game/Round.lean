@@ -16,7 +16,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_image_read_l {ω μ K Z R η C : M.Domain}
+theoremₛ tg_image_read_l {ω μ K Z R η C}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K Z R) (power : Sc_power_d Z) (context : Tg_context_d I ω Z R η C)
     (nc : Nonempty {x // M.mem x C}) {k} (ρ : Env (rt_model_l C nc) k)
     (o κ δ l n U D u τ Q w b z r q h : Term k) (σ : Fin 7 → Term k) (hw : (o.eval ρ).val = ω)
@@ -77,7 +77,7 @@ variable {ω X η C : M.Domain} (nc : Nonempty {x // M.mem x C}) {s}
   (o κ δ l n U D u τ Q w b z r q h : Term s) (σ : Fin 7 → Term s)
 local_alias "v" => (fun (t : Term s) => Subtype.val (Definitional.Term.eval ρ t))
 
-theorem Tg_context_d.tree_image_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V η₀ C₀ : M.Domain}
+theoremₛ Tg_context_d.tree_image_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V η₀ C₀}
     (context : Tg_context_d I ω X R η C) (prior : Tg_context_d I ω Y S η₀ C₀)
     (owner : Ic_model_d hZF ω (v κ) K X R) (source : Ic_model_d hZF ω (v κ) K' Y S)
     (tree : It_pnice_d hZF ω c₀ α T J G E H) (succ : M.SuccessorOf α ξ)
@@ -155,7 +155,7 @@ variable {ω X η C : M.Domain} (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_m
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 /-- 原武丁公式提供 δ 的正则性，原语言提供临界点的极限性。 -/
-theorem Tg_context_d.round_regular_l {μ K R : M.Domain}
+theoremₛ Tg_context_d.round_regular_l {μ K R}
     (context : Tg_context_d I ω X R η C) (owner : Ic_model_d hZF ω μ K X R)
     (hw : p 16 = ω) (valid : Formula.satisfies ρ tg_round0_m) :
     M.IsLimitOrdinal (p 18) ∧ Sc_regular_d X (p 18) ∧ M.IsLimitOrdinal (p 21) := by
@@ -194,10 +194,10 @@ theorem Tg_context_d.round_regular_l {μ K R : M.Domain}
   exact ⟨hδ, regδ, hκ⟩
 
 /-- 共同极限层自动回收原常量域、dcp 查询域和完整类型。 -/
-theorem Tg_context_d.round_members_l {μ K R L W : M.Domain}
-    (context : Tg_context_d I ω X R η C) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
+theoremₛ Tg_context_d.round_members_l {μ K R L W}
+    (context) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
     (hW : M.mem W X) (rank : Vr_d X L W) (hL : M.IsLimitOrdinal L) (hκW : M.mem (p 21) W)
-    (hw : p 16 = ω) (valid : Formula.satisfies ρ tg_round0_m) :
+    (hw valid) :
     M.mem (p 31) W ∧ M.mem (p 32) W ∧ M.mem (p 34) W := by
   have fs := (context.read_l hZF owner).1
   have seed := (tg_round0_sat_l _).mp valid |>.1
@@ -246,7 +246,7 @@ variable {ω X η C : M.Domain} (nc : Nonempty {x // M.mem x C}) (ρ : Env (rt_m
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 /-- 回答支撑在自身所属模型中给出首轮所需的共同层。 -/
-theorem Tg_context_d.round_scope_l {μ K R : M.Domain}
+theoremₛ Tg_context_d.round_scope_l {μ K R}
     (context : Tg_context_d I ω X R η C) (owner : Ic_model_d hZF ω μ K X R)
     (hw : p 16 = ω) (valid : Formula.satisfies ρ tg_round0_m) :
     ∃ L W, M.mem W X ∧ Vr_d X L W ∧ M.IsLimitOrdinal L ∧ M.mem W C ∧
@@ -288,7 +288,7 @@ noncomputable def tg_round_env_d (ρ : Env M 38) (v : Fin 16 → M.Domain) : Env
     |>.push (v 9) |>.push (v 8) |>.push (v 7) |>.push (v 6) |>.push (v 5) |>.push (v 4)
     |>.push (v 3) |>.push (v 2) |>.push (v 1) |>.push (v 0)
 
-theorem tg_successor_read_l (ρ : Env M 38) (seed : Formula.satisfies ρ tg_seed0_m)
+theoremₛ tg_successor_read_l (ρ : Env M 38) (seed : Formula.satisfies ρ tg_seed0_m)
     (valid : Formula.satisfies ρ tg_successor0_m) :
     ∃ v : Fin 16 → M.Domain, Formula.satisfies (tg_round_env_d ρ v) tg_round0_m := by
   simp only [tg_successor0_m, tg_successor_m, Formula.satisfies_exists_iff] at valid
@@ -305,7 +305,7 @@ local_alias "σ" => (Fin.cases (p 47) (Fin.cases (p 48) (Fin.cases (p 49) (Fin.c
   (Fin.cases (p 51) (Fin.cases (p 52) (fun _ => p 53)))))))
 
 /-- 原回答的扩展器施加到指定树前驱，原类型通过共同极限秩段识别。 -/
-theorem Tg_context_d.round_l {c₀ α ξ T J G E H k c d R Y S μ K μ' K' ζ V η₀ C₀ : M.Domain}
+theoremₛ Tg_context_d.round_l {c₀ α ξ T J G E H k c d R Y S μ K μ' K' ζ V η₀ C₀}
     (context : Tg_context_d I ω X R η C) (prior : Tg_context_d I ω Y S η₀ C₀)
     (owner : Ic_model_d hZF ω μ K X R) (source : Ic_model_d hZF ω μ' K' Y S)
     (tree : It_pnice_d hZF ω c₀ α T J G E H) (succ : M.SuccessorOf α ξ)

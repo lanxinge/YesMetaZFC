@@ -25,7 +25,7 @@ private set_predicate Ol_tail_build_d / ol_tail_build_m[𝒞] (ω n) in M using 
   ⟪∀ i ∈ ω, ∀ j ∈ ω, ¬ Formula.satisfies_extensionalEq_iff_eq(i, j) → ∃ m F r,
     Sfm_d(ω, m, F) ∧ r ∈ m ∧ Ol_tail_row_d(ω, n, i, j, m, F, r)⟫
 
-private theorem ol_tail_build_l (hZF : M.Models ZF) {ω n : M.Domain}
+private theoremₛ ol_tail_build_l (hZF : M.Models ZF) {ω n}
     (hω : M.IsOmega ω) (hn : M.mem n ω) : Ol_tail_build_d I ω n := by
   let K := ZF.modelsKP hZF
   let w := hω.isOrdinal K
@@ -97,7 +97,7 @@ noncomputable def Ol_last_d (X ℓ : M.Domain) : Prop := M.IsLimitOrdinal ℓ �
 private set_predicate Ol_last_native_d / ol_last_m (x) in M :=
   ⟪Formula.satisfies_isLimitOrdinal_iff(x) ∧ (∀ b, Formula.satisfies_isLimitOrdinal_iff(b) → b ⊆ x)⟫
 
-private theorem ol_last_read_l (hKP : M.Models KP) {X : M.Domain} (tr : M.TransitiveSet X)
+private theoremₛ ol_last_read_l (hKP : M.Models KP) {X} (tr : M.TransitiveSet X)
     (nx : Nonempty {x // M.mem x X}) (η : Env (rt_model_l X nx) 1) :
     Formula.satisfies η (ol_last_m .newest) ↔ Ol_last_d X (η.bound 0).val := by
   rw [ol_last_sat_l]
@@ -108,7 +108,7 @@ private theorem ol_last_read_l (hKP : M.Models KP) {X : M.Domain} (tr : M.Transi
     exact h b.val b.property ((rt_limit_l tr nx hKP b).mp lim) z.val hz
 
 /-- 每个内部自然数都有一条实际闭句，识别最大极限序数及其指定有限后继。 -/
-theorem ol_tail_sentence_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
+theoremₛ ol_tail_sentence_l (hZF) .. (hω hn) :
     ∃ a m F r, Sformula_d I ω a m F r ∧ ∀ X c R E f, Smem_d I c X R → M.TransitiveSet X →
       M.IsFunctionSpace I E ω X → M.mem f E →
       (Satisfies_d I ω c a f ↔ ∃ x y, M.mem x X ∧ Ol_last_d X x ∧ M.mem y X ∧ M.IsOrdinalAddition I y x n) := by
@@ -172,11 +172,11 @@ variable (K : M.Models KP) in
 set_predicate Ol_stage_d / ol_stage_m (ω b) in M using K :=
   ⟪KP.ord0_sat_l(b) ∧ ω ⊆ b ∧ (∀ d ∈ b, KP.limit0_sat_l(d) → d ⊆ ω) ∧ (KP.limit0_sat_l(b) → b ⊆ ω)⟫
 
-private theorem ol_stage_delta_l {n} (ω b : Term n) : (ol_stage_m ω b).IsDelta0 :=
+private theoremₛ ol_stage_delta_l {n} (ω b : Term n) : (ol_stage_m ω b).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.atom _ _ _)
     (.conj (.forallMem _ (.imp (KP.limit0_delta_l _) (.atom _ _ _))) (.imp (KP.limit0_delta_l _) (.atom _ _ _))))
 
-private theorem ol_stage_image_l {N : Structure.{v}} (K : M.Models KP) (L : N.Models KP)
+private theoremₛ ol_stage_image_l {N : Structure.{v}} (K : M.Models KP) (L : N.Models KP)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) (ω b : M.Domain) :
     Ol_stage_d ω b ↔ Ol_stage_d (e ω) (e b) := by
@@ -185,16 +185,16 @@ private theorem ol_stage_image_l {N : Structure.{v}} (K : M.Models KP) (L : N.Mo
     ((delta0_image_l e inj full (ol_stage_delta_l (.bound 1) .newest) ρ).trans
       (ol_stage_sat_l L (image_env_l e ρ) (.bound 1) .newest))
 
-private theorem ol_ord_cases_l (K : M.Models KP) {a b : M.Domain} (ha : M.IsOrdinal a) (hb : M.IsOrdinal b) :
+private theoremₛ ol_ord_cases_l (K) {a b} (ha : M.IsOrdinal a) (hb : M.IsOrdinal b) :
     a = b ∨ M.mem a b ∨ M.mem b a :=
   (ha.trichotomy K.1 hb (KP.difference_exists_d K) (KP.intersection_exists_d K a b)).imp
     (K.1.eq_of_same_members a b) id
 
-private theorem ol_stage_omega_l (K : M.Models KP) {ω : M.Domain} (hω : M.IsOmega ω) : Ol_stage_d ω ω :=
+private theoremₛ ol_stage_omega_l (K) {ω} (hω : M.IsOmega ω) : Ol_stage_d ω ω :=
   ⟨hω.isOrdinal K, fun _ h => h, fun d hd _ => (hω.isOrdinal K).transitive d hd, fun _ _ h => h⟩
 
-private theorem ol_stage_add_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-    {ω n b : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) (sum : M.IsOrdinalAddition I b ω n) :
+private theoremₛ ol_stage_add_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
+    {ω n b : M.Domain} (hω) (hn : M.mem n ω) (sum : M.IsOrdinalAddition I b ω n) :
     Ol_stage_d ω b := by
   let K := ZF.modelsKP hZF
   have on := hω.members_areOrdinals K n hn
@@ -211,8 +211,8 @@ private theorem ol_stage_add_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpre
         (fun e => KP.mem_irrefl_d K b (e ▸ bd))).elim
   exact ⟨ob, le, fun d hd => limit d (Or.inl hd), limit b (Or.inr rfl)⟩
 
-private theorem ol_stage_last_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
-    {ω b α X : M.Domain} (hω : M.IsOmega ω) (stage : Ol_stage_d ω b)
+private theoremₛ ol_stage_last_l .. (I hZF)
+    {ω b α X} (hω) (stage : Ol_stage_d ω b)
     (suc : M.SuccessorOf α b) (rank : V_d I α X) : M.mem ω X ∧ Ol_last_d X ω := by
   let K := ZF.modelsKP hZF
   have ob := stage.1
@@ -244,7 +244,7 @@ end
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem ol_omega_tail_l (hZF : M.Models ZF) {ω δ X : M.Domain} (hω : M.IsOmega ω)
+private theoremₛ ol_omega_tail_l (hZF) {ω δ X} (hω)
     (sum : M.IsOrdinalAddition I δ ω ω) (rank : V_d I δ X) :
     M.mem ω X ∧ Ol_last_d X ω ∧ ∀ b, Ol_stage_d ω b → M.mem b X := by
   let K := ZF.modelsKP hZF
@@ -269,19 +269,10 @@ private theorem ol_omega_tail_l (hZF : M.Models ZF) {ω δ X : M.Domain} (hω : 
       · exact (KP.mem_irrefl_d K ω (hb.2.2.1 δ gt lim ω wd)).elim
     balance [ZF.v_ordinal_mem_l]
 
-theorem ol_event_theory_l (hZF : M.Models ZF) {ω δ : M.Domain} (hω : M.IsOmega ω)
-    (sum : M.IsOrdinalAddition I δ ω ω) : ∃ C T, Scode_d I ω C ∧ Ol_rank_d I ω δ T ∧
+theoremₛ ol_event_theory_l (hZF) {ω δ} (hω sum) : ∃ C T, Scode_d I ω C ∧ Ol_rank_d I ω δ T ∧
       ∀ a, M.mem a T ↔ M.mem a C ∧ Ol_event_d I ω a ∧ Ol_sentence_d I ω δ a := by
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
-  let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => ω), fun _ => ω⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ .conj (ol_event_m 𝒞 (.bound 2) .newest) (ol_sentence_m 𝒞 (.bound 2) (.bound 1) .newest) }
-  obtain_dep ⟨T, hT⟩ := ZF.separation_exists_d hZF φ ρ C
-  have each a : M.mem a T ↔ M.mem a C ∧ Ol_event_d I ω a ∧ Ol_sentence_d I ω δ a := by
-    refine (hT a).trans (and_congr_right fun _ => ?_)
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff,
-      ol_event_sat_l I (ZF.modelsKP hZF) (hE := hZF.1), ol_sentence_sat_l I hZF.1]
-    rfl
+  obtainₛ T, each := ⟪a ∈ C | Ol_event_d(ω, a) ∧ Ol_sentence_d(ω, δ, a)⟫ using I
   have ow := hω.isOrdinal (ZF.modelsKP hZF)
   obtain_dep ⟨X, hV⟩ := ZF.v_exists_l I hZF (ZF.ordinalAddition_isOrdinal hZF I ow ow sum)
   have ne : ∃ x, M.mem x X := ⟨ω, (ol_omega_tail_l I hZF hω sum hV).1⟩
@@ -290,7 +281,7 @@ theorem ol_event_theory_l (hZF : M.Models ZF) {ω δ : M.Domain} (hω : M.IsOmeg
   exact ⟨C, T, hC, (ol_rank_codes_l I hZF hω hV ⟨hX, rel⟩ hE).mpr (fun a ha =>
     (ol_sentence_codes_l I hZF hω hV ⟨hX, rel⟩ hE).mp ((each a).mp ha).2.2), each⟩
 
-theorem ol_event_fragment_rank_l (hZF : M.Models ZF) {ω T S : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ol_event_fragment_rank_l (hZF) {ω T S} (hω)
     (hT : ∀ a, M.mem a T → (∃ m F r, Sformula_d I ω a m F r) ∧ Ol_event_d I ω a)
     (hS : Finite_d I ω S) (sub : M.MemberSubset S T) :
     ∃ b α, Ol_stage_d ω b ∧ M.IsOrdinal α ∧ M.SuccessorOf α b ∧ Ol_rank_d I ω α S := by
@@ -322,7 +313,7 @@ theorem ol_event_fragment_rank_l (hZF : M.Models ZF) {ω T S : M.Domain} (hω : 
   exact (ol_sentence_codes_l I hZF hω hV ⟨hX, hr⟩ hE).mp ((each a ha).2 b α hb (fun _ h => h) suc)
 
 /-- 每个拥有全部内部有限后继句子的非空秩层都有极限层高。 -/
-theorem ol_tail_limit_l (hZF : M.Models ZF) {ω α X : M.Domain} (hω : M.IsOmega ω) (hV : V_d I α X)
+theoremₛ ol_tail_limit_l (hZF) {ω α X} (hω) (hV : V_d I α X)
     (all : ∀ n, M.mem n ω → ∃ x y, M.mem x X ∧ Ol_last_d X x ∧ M.mem y X ∧ M.IsOrdinalAddition I y x n) :
     M.IsLimitOrdinal α := by
   let K := ZF.modelsKP hZF
@@ -361,11 +352,10 @@ theorem ol_tail_limit_l (hZF : M.Models ZF) {ω α X : M.Domain} (hω : M.IsOmeg
 /-! ## 力迫扩张读回有限后继句子 -/
 
 /-- 目标中的有限后继句子回拉到旧公式全集，并由旧后继层的最终真值进入同一理论。 -/
-theorem ol_event_tail_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Models ZF)
-    (e : M.Domain → N.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
+theoremₛ ol_event_tail_l {N : Structure.{v}} (hZF) (hN : N.Models ZF)
+    (e inj full)
     (ords : ∀ b, N.IsOrdinal b → ∃ d, M.IsOrdinal d ∧ e d = b)
-    {ω δ C T : M.Domain} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+    {ω δ C T : M.Domain} (hω) (hw : N.IsOmega (e ω))
     (limSum : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) δ ω ω)
     (hC : Scode_d (kp_pair_l (ZF.modelsKP hZF)) ω C)
     (hT : ∀ a, M.mem a T ↔ M.mem a C ∧ Ol_event_d (kp_pair_l (ZF.modelsKP hZF)) ω a ∧

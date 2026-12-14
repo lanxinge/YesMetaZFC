@@ -15,14 +15,14 @@ private set_predicate Co_shell_carrier_d / co_shell_carrier_m (B H) in M :=
   ⟪Formula.satisfies_isTransitive_iff(H) ∧ ∀ D, D ⊆ B → D ∈ H⟫
 
 /-- 像壳层在目标中传递并包含目标偏序的全部内部子集。外层强窗的每个原名称也在像壳层内。 -/
-theorem co_woodin_shell_carrier_l {ω κ δ η θ L A R B V N S F i δ' W H P Q : M.Domain}
+theoremₛ co_woodin_shell_carrier_l {ω κ δ η θ L A R B V N S F i δ' W H P Q}
     (CM : M.Models ZFC) (hw : M.IsOmega ω) (wκ : M.mem ω κ) (κδ : M.mem κ δ) (δθ : M.mem δ θ)
     (rθ : M.IsRegularCardinal I θ) (sθ : M.IsStrongLimitCardinal I θ)
     (rankθ : V_d I θ H) (rankδ : V_d I δ W) (rankL : V_d I L V) (rank : V_d I η A)
     (lim : M.IsLimitOrdinal η)
     (strong : Wd_closed_strength_d Z ω δ L A R B V N S F i δ')
     (early : Lcoll_d I ω κ δ P Q) (ny : Nonempty {a // M.mem a N})
-    {C T : (rt_model_l N ny).Domain} (eC : Rd_entry_d P C.val i) (eT : Rd_entry_d H T.val i) :
+    {C T} (eC : Rd_entry_d P C.val i) (eT : Rd_entry_d H T.val i) :
     let E := rt_model_l N ny
     E.TransitiveSet T ∧ (∀ D, E.MemberSubset D C → E.mem D T) ∧ M.MemberSubset V T.val := by
   intro E
@@ -51,8 +51,8 @@ theorem co_woodin_shell_carrier_l {ω κ δ η θ L A R B V N S F i δ' W H P Q 
     ⟨x,strong.cover x hx⟩ (strong.image_cover_l Z hw rank lim rankL rankδ eq x hx)⟩
 
 /-- 外层与目标共用同一偏序，因而对目标中的壳保留外层主条件。 -/
-private theorem co_rt_shell_master_l (hE : Extensional M) {N : M.Domain} (tr : M.TransitiveSet N)
-    (ny : Nonempty {a // M.mem a N}) {C U Y p : (rt_model_l N ny).Domain}
+private theoremₛ co_rt_shell_master_l (hE : Extensional M) .. (tr : M.TransitiveSet N)
+    (ny) {C U Y p}
     (m : Mstr_d M C.val U.val C.val Y.val p.val) :
     Mstr_d (rt_model_l N ny) C U C Y p := by
   let E := rt_model_l N ny
@@ -75,10 +75,9 @@ private theorem co_rt_shell_master_l (hE : Extensional M) {N : M.Domain} (tr : M
 
 /-- 目标内的壳俱乐部在外层仍闭无界。每个外层可数种子和每条实际递增序列
     都由同一个目标的可数闭性回收，序列并在两边逐成员相同。 -/
-theorem co_woodin_shell_club_l {ω δ L A R B V N S F i δ' : M.Domain}
-    (hw : M.IsOmega ω) (strong : Wd_closed_strength_d Z ω δ L A R B V N S F i δ')
-    (ny : Nonempty {a // M.mem a N}) (ZE : (rt_model_l N ny).Models ZF)
-    {w H C : (rt_model_l N ny).Domain} (ew : w.val = ω)
+theoremₛ co_woodin_shell_club_l ..
+    (hw strong ny) (ZE : (rt_model_l N ny).Models ZF)
+    {w H C} (ew : w.val = ω)
     (club : Cc_club_d (kp_pair_l (ZF.modelsKP ZE)) w H C) :
     Cc_club_d I ω H.val C.val := by
   let E := rt_model_l N ny
@@ -104,8 +103,8 @@ theorem co_woodin_shell_club_l {ω δ L A R B V N S F i δ' : M.Domain}
     let f₀ : E.Domain := ⟨f,fN⟩
     have fn : E.IsSetFunctionFromTo J f₀ w C :=
       (rt_function_from_l tr ny Z.1 (KP.exists_pair K) pair f₀ w C).mpr (ew.symm ▸ ff)
-    obtain_dep ⟨Q,hQ⟩ := ZF.exists_range_of_setFunction ZE J fn.1 fn.2.1
-    obtain ⟨Y₀,hY⟩ := KP.exists_union (ZF.modelsKP ZE) Q
+    obtainₛ Q, hQ := ⟪ranₛ(f₀)⟫
+    obtainₛ Y₀, hY := ⟪⋃Q⟫
     have inc₀ : Cc_increasing_d J f₀ := fun a b x y ab ax by' =>
       (sub x y).mpr (inc a.val b.val x.val y.val ab ((entry a x f₀).mp ax) ((entry b y f₀).mp by'))
     have union₀ : Cc_union_d J f₀ Y₀ := fun x =>
@@ -148,10 +147,9 @@ noncomputable def Co_shell_lift_d {N : M.Domain} (trans : M.TransitiveSet N)
 
 /-- 在选择平稳迹之前即有外层壳俱乐部。它的任意成员一旦沿外层主条件求值，
     便在目标泛型中给出覆盖全部内部公式的实际可数初等子壳。 -/
-theorem co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
-    (hw : M.IsOmega ω) (strong : Wd_closed_strength_d Z ω δ L A R B V N S F i δ')
-    (ny : Nonempty {a // M.mem a N}) (CE : (rt_model_l N ny).Models ZFC)
-    {w H C U t : (rt_model_l N ny).Domain} (ew : w.val = ω)
+theoremₛ co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
+    (hw strong ny) (CE : (rt_model_l N ny).Models ZFC)
+    {w H C U t : (rt_model_l N ny).Domain} (ew)
     (O : Cond_order_d M C.val U.val C.val) (tC : M.mem t.val C.val)
     (tr : (rt_model_l N ny).TransitiveSet H)
     (bounds : ∀ D, (rt_model_l N ny).MemberSubset D C → (rt_model_l N ny).mem D H) :

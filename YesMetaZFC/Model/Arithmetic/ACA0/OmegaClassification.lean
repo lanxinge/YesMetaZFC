@@ -19,7 +19,7 @@ variable {C : (Nat → Prop) → Prop} {hC : Nonempty {P // C P}} {Γ Δ : SortC
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 variable {F : (Nat → Bool) → Prop} {X : Nat → Bool}
 
-private theorem equality_test_m {s : Logic.Arithmetic.Z2.sort_m} (t u : Term τ Γ Δ s)
+private theoremₛ equality_test_m {s : Logic.Arithmetic.Z2.sort_m} (t u : Term τ Γ Δ s)
     (ν : Nat → Env 𝒩 Γ Δ) (hv : Env_d X ν) : Test_d X (fun i => t.eval (ν i) = u.eval (ν i)) := by
   cases s with
   | num => exact Test_d.eq_m (term_rec_m ν hv t) (term_rec_m ν hv u)
@@ -29,8 +29,8 @@ private theorem equality_test_m {s : Logic.Arithmetic.Z2.sort_m} (t u : Term τ 
       exact Subtype.ext (funext (fun n => propext ((ey i n).trans (ey 0 n).symm)))
     exact (Test_d.const_m (t.eval (ν 0) = u.eval (ν 0))).congr_m (fun i => by rw [fixed t i, fixed u i])
 
-private theorem arith_family_m (hI : Ideal_d F) (closed : EnumClosed_d F) (hx : F X) {Γ Δ : SortContext τ}
-    (φ : Formula τ Γ Δ) (h : arith_m φ) (ν : Nat → Env 𝒩 Γ Δ) (hv : Env_d X ν) :
+private theoremₛ arith_family_m (hI : Ideal_d F) (closed : EnumClosed_d F) (hx : F X) {Γ Δ}
+    (φ : Formula τ Γ Δ) (h : arith_m φ) (ν hv) :
     Family_d F (fun i => φ.satisfies (ν i)) := by
   match φ, h with
   | .falsum, _ => exact (Test_d.const_m False).real_m hI hx
@@ -59,7 +59,7 @@ private theorem arith_family_m (hI : Ideal_d F) (closed : EnumClosed_d F) (hx : 
     intro i; simp only [push_l, fst_pair_l, snd_pair_l, Formula.satisfies, not_exists, Classical.not_not]; rfl
   | .forallE .set _, h | .existsE .set _, h => exact nomatch h
 
-theorem omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m ↔
+theoremₛ omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m ↔
     (∀ X Y, F X → F Y → F (join_l X Y)) ∧ EnumClosed_d F := by
   constructor
   · intro hA
@@ -91,7 +91,7 @@ theorem omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theo
       exact ⟨⟨_, by balance [arith_family_m]⟩, fun _ => Iff.rfl⟩
 
 /-- 任意非空实数族上的模型分类，不要求可数性。 -/
-theorem omega_aca_iff_jump_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m ↔
+theoremₛ omega_aca_iff_jump_m (hF) : Theory.Models (omega_l hF) theory_m ↔
     Ideal_d F ∧ JumpClosed_d F := by
   rw [omega_aca_iff_enum_m]
   constructor

@@ -39,7 +39,7 @@ noncomputable def Nm_tail_step_d (ω c X d Y π k μ n N n₁ N₁ D₁ f κ U �
 
 /-- 真目标的全部临界点子集为超幂复制提供良基性。源模型所需的分离、
 收集和相对幂集均沿吸收高层的实际返回图回收。 -/
-theorem nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.IsOmega ω)
     (mx : Smem_d I c X R) (xt : M.TransitiveSet X) (my : Smem_d I d Y S)
     (mn : Smem_d I n N D) (wN : M.mem ω N)
     (rankY : V_d I α Y) (regY : M.IsRegularCardinal I α)
@@ -64,7 +64,7 @@ theorem nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ : M.Domain} (
     nm_copy_step_l hZFC hw wκ regκ.isCardinal.1 xt yt mx my ret kk uu theory collect power subsets measure
   have κY := ret.1.1.output_mem_of_pairMember kk
   have κα := ZF.v_ordinal_height_l Z rankY regκ.isCardinal.1 κY
-  obtain_dep ⟨_,id⟩ := ZF.exists_identityBijection Z I κ
+  obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
   have functions : M.IsFunctionSpace I H κ Y := fun f => (owned f).trans ⟨
     fun h => fn0_function_l kp h.2,fun ff => ⟨
       (ZF.v_small_function_l Z regY κα ⟨_,id.1⟩ κY rankY ff).choose_spec.2.2,fn0_of_function_l kp ff⟩⟩
@@ -137,7 +137,7 @@ theorem nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ : M.Domain} (
 
 /-- 尾嵌入固定旧低层的全部元素，因而保持原全乘积、同一泛型滤子和
 规范并实数名字的精确实数迹。 -/
-theorem ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁ f : M.Domain}
+theoremₛ ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁ f}
     (lim : Ab_limit_d Z ω C Y F R₁ R₂ d N R J σ A Q G) (generic : Gset_d Q G Q N H)
     (target : Smem_d I c₁ N₁ S₁) (trans : M.TransitiveSet N₁) (map : Smap_d I ω d c₁ N N₁ f)
     (fixed : ∀ x, M.mem x N → Rd_entry_d x x f) :
@@ -155,7 +155,7 @@ theorem ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁ f 
   let a : L.Domain := ⟨A,lim.inside.2.1⟩
   let q : L.Domain := ⟨Q,lim.inside.2.2.1⟩
   let g : L.Domain := ⟨G,lim.inside.2.2.2⟩
-  obtain_dep ⟨B,range⟩ := ZF.exists_range_of_setFunction native K lim.alphabet.function lim.alphabet.domain
+  obtainₛ B, range := ⟪ranₛ(a)⟫ via lim.alphabet.function, lim.alphabet.domain
   have fa : L.IsSetFunctionFromTo K a w B := ⟨lim.alphabet.function,lim.alphabet.domain,fun j hj =>
     ((lim.alphabet.domain j).mp hj).imp fun x jx => ⟨(range x).mpr ⟨j,jx⟩,jx⟩⟩
   obtain_dep ⟨s,name⟩ := rp_name_exists_l native lim.clock fa lim.product

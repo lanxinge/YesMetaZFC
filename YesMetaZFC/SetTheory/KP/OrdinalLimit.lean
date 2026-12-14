@@ -22,7 +22,7 @@ private set_predicate Kp_succ_value_d / kp_succ_value_m (a z n v) in M using kp,
 
 end Syntax
 
-private theorem kp_succ_run_delta_l {n} (a z d U F : Term n) :
+private theoremₛ kp_succ_run_delta_l {n} (a z d U F : Term n) :
     (kp_succ_run_m a z d U F).IsDelta0 :=
   .conj (KP.ord0_delta_l _) <| .conj (KP.ord0_delta_l _) <| .conj (fn0_delta_l ..) <|
     .conj (rd_entry0_delta_l ..) <| .forallMem _ <| .forallMem _ <| .imp (KP.succ0_delta_l ..) <|
@@ -31,8 +31,8 @@ private theorem kp_succ_run_delta_l {n} (a z d U F : Term n) :
 
 /-- 从给定序数起取内部有限个后继。所有有限计算都有实际函数图，
     以 Σ₁ 收集界住端值，再对精确端值取并，得到严格更大的极限序数。 -/
-theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {ω a : M.Domain} (hw : M.IsOmega ω) (oa : M.IsOrdinal a) :
+theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {ω a} (hw : M.IsOmega ω) (oa : M.IsOrdinal a) :
     ∃ b, M.IsLimitOrdinal b ∧ M.mem a b := by
   let I := kp_pair_l kp
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
@@ -155,15 +155,9 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨w,wB,W,_,hW⟩ := collect n hn
     obtain_dep ⟨d,_,U,_,F,_,r,nd,nw⟩ := (matrix n w W).mp hW
     exact (uniq n hn v w nv ⟨d,U,F,r,nd,nw⟩).symm ▸ wB
-  let η := ρ.push ω
-  let σ : UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) <| kp_succ_value_m (.bound 3) (.bound 4) .newest (.bound 1) }
-  obtain_dep ⟨D,hD⟩ := sep σ η B
+  obtainₛ D, hD := ⟪v ∈ B | ∃ n ∈ ω, Kp_succ_value_d(a, z, n, v)⟫ via sep
   have values v : M.mem v D ↔ ∃ n, M.mem n ω ∧ Kp_succ_value_d a z n v := by
-    have sat : σ.denote η v ↔ ∃ n, M.mem n ω ∧ Kp_succ_value_d a z n v := by
-      simp only [σ,schema_eval,Formula.satisfies_existsMem_iff,kp_succ_value_sat_l kp]
-      rfl
-    exact ((hD v).trans (and_congr_right fun _ => sat)).trans
+    exact (hD v).trans
       ⟨And.right,fun ⟨n,hn,nv⟩ => ⟨cap n hn v nv,n,hn,nv⟩⟩
   have next v (vD : M.mem v D) : ∃ w, M.mem w D ∧ M.SuccessorOf w v := by
     obtain_dep ⟨n,hn,nv⟩ := (values v).mp vD
@@ -174,7 +168,7 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have ex := uniq n hn x v ⟨d,U,F,r,nd,nx⟩ nv
     have sw := r.2.2.2.2 n nd m md mn x xU w (r.2.2.1.bound_l mw).2 nx mw
     exact ⟨w,(values w).mpr ⟨m,hm,d,U,F,r,md,mw⟩,ex ▸ sw⟩
-  obtain_dep ⟨b,hb⟩ := KP.exists_union kp D
+  obtainₛ b, hb := ⟪⋃D⟫
   have ordD v (hv : M.mem v D) : M.IsOrdinal v := by
     obtain_dep ⟨n,_,d,U,F,r,_,nv⟩ := (values v).mp hv
     exact r.2.1.mem (r.2.2.1.bound_l nv).2

@@ -9,7 +9,7 @@ universe u v
 variable {M : Structure.{u}}
 
 /-- 共尾序列的原图与值域沿满成员嵌入逐点保持。 -/
-theorem image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.Models ZF)
+theoremₛ image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.Models ZF)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)
     {κ ν f : N.Domain}
@@ -45,10 +45,8 @@ theorem image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.
   exact ⟨cofinal.1,inc,⟨cofinal.1.1,vals,e R,rE,cofinal.2.2⟩,fun _ _ _ hx => fE.output_mem_of_pairMember hx⟩
 
 /-- 较小模型中的基数或共尾性反例图原样进入大模型。 -/
-theorem image_regular_down_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.Models ZF)
-    (e : N.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)
-    {κ : N.Domain} (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP ZE)) (e κ)) :
+theoremₛ image_regular_down_l .. (ZN ZE e ei ef)
+    {κ} (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP ZE)) (e κ)) :
     N.IsRegularCardinal (kp_pair_l (ZF.modelsKP ZN)) κ := by
   let k := ZF.modelsKP ZN
   let t := ZF.modelsKP ZE

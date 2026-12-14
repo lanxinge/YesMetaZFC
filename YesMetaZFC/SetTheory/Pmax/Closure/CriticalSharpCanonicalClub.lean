@@ -40,7 +40,7 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 每个实际正规 NS 泛型都包含一块原函数逐点同值的正集。 -/
-theorem Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π J Q RQ : M.Domain} {U : M.Domain → Prop}
+theoremₛ Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π J Q RQ} {U}
     (in₀ : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π) (wf : WellFounded M.mem)
     (ns : Ns_ideal_d Ω J) (pos : Id_pos_carrier_d Ω J Q)
     (order : ∀ a b, Entry_d M a b RQ ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
@@ -68,17 +68,11 @@ theorem Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C �
   exact ⟨hU,A,hA,fun i hi => (agree i hi).imp fun a ha => ⟨((fr i a).mp ha.1).2,((gr i a).mp ha.2).2⟩⟩
 
 /-- 先在实际可数的反例背景中用正条件纳入差集，然后由原始商中的同值推出交点矛盾。 -/
-private theorem Cl_e1_input_d.countable_club_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π : M.Domain}
-    (in₀ : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π) (wf : WellFounded M.mem)
+private theoremₛ Cl_e1_input_d.countable_club_l ..
+    (in₀ wf)
     (u : Nat → M.Domain) (onto : Function.Surjective u) : Cl_e1_club_d Ω C γ π := by
   classical
-  let φ : UnarySchema 3 := {code := closedₛ .neg (cl_e1_agree_m .newest (.bound 1) (.bound 2) (.bound 3))}
-  let ρ : Env M 3 := ⟨Fin.cases C (Fin.cases γ fun _ => π),fun _ => Ω⟩
-  have sat i : φ.denote ρ i ↔ ¬ Cl_e1_agree_d i C γ π := by
-    apply (UnarySchema.read_open _ _ ρ i).trans
-    exact (Formula.satisfies_neg_iff (ρ.push i) _).trans (not_congr (cl_e1_agree_sat_l Z (ρ.push i) ..))
-  obtain_dep ⟨D,ds⟩ := ZF.separation_exists_d Z φ ρ Ω
-  have df i := (ds i).trans (and_congr_right fun _ => sat i)
+  obtainₛ D, df := ⟪i ∈ Ω | ¬ Cl_e1_agree_d(i, C, γ, π)⟫
   obtain_dep ⟨J,ns⟩ := ns_ideal_exists_l Z Ω
   by_cases dj : M.mem D J
   · obtain_dep ⟨_,E,ec,dis⟩ := (ns D).mp dj
@@ -93,8 +87,8 @@ private theorem Cl_e1_input_d.countable_club_l {ω Ω κ c X B e H R j K₀ ℓ 
     exact (((df i).mp (dD i hi)).2 (agree i (dA i hi))).elim
 
 /-- 可数反射只用于取得假定差集之上的泛型。回到原地面时保持原 π、原俱乐部和两个原函数。 -/
-theorem Cl_e1_input_d.club_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π : M.Domain}
-    (in₀ : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π) (wf : WellFounded M.mem) :
+theoremₛ Cl_e1_input_d.club_l ..
+    (in₀ wf) :
     Cl_e1_club_d Ω C γ π := by
   let a : Fin 16 → M.Domain := fun i => [ω,Ω,κ,c,X,B,e,H,R,j,K₀,ℓ,θ,γ,C,π].get i
   obtain_dep ⟨F,elem,all,ext,u,onto⟩ := countable_parameters_l M CM.1 a
@@ -115,7 +109,7 @@ theorem Cl_e1_input_d.club_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C π : M.Dom
     ((cl_e1_club_sat_l ZN ξ ..).mpr got))
 
 /-- (E1) 的单实数入口。规范双射沿原 sharp 枚举选择，实际 club 由同一组参数给出。 -/
-theorem cl_real_canonical_club_l {ω Ω x B S κ : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ cl_real_canonical_club_l {ω Ω x B S κ} (wf) (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x)
     (tc : Tc_d B S) (meas : Measurable_d I κ) :
     ∃ Δ K₀ j θ γ π C,

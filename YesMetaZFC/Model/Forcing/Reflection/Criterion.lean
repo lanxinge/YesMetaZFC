@@ -15,7 +15,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 /-- 同时反射原偏序、正条件、名称赋值和全部原公式的力迫关系。 -/
-theorem countable_forcing_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p}
+theoremₛ countable_forcing_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p}
     (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) (hp : M.mem p B) (hz : p ≠ z) :
     ∃ N : SetTheory.Structure.{u}, ∃ B' R' z' p' : N.Domain, ∃ η : Env N n,
       N.Models ZF ∧ (∀ T : SetTheory.Theory, M.Models T → N.Models T) ∧
@@ -50,7 +50,7 @@ theorem countable_forcing_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p}
     (cond_order_sat_l hN.1 δ (.bound 2) (.bound 1) .newest).mp
       ((tr _ (cond_order_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
         ((cond_order_sat_l hZF.1 (FirstOrderSemantics.submodel_env_l A δ) _ _ _).mpr O))
-  obtain_dep ⟨t, ht⟩ := KP.exists_empty (ZF.modelsKP hN)
+  obtainₛ t, ht := ⟪∅[N]⟫
   have htN := name_empty_l N (KP.exists_pair (ZF.modelsKP hN)) B' t ht
   let η : Env N n := ⟨fun i => a (param_shift_l i), fun _ => t⟩
   have hη i : (η.bound i).val = ρ.bound i := by
@@ -87,7 +87,7 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 variable (O : Cond_order_d M B R z)
 include O
 
-private theorem generic_counterexample_l (hZF : M.Models ZF) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+private theoremₛ generic_counterexample_l (hZF : M.Models ZF) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) {p} (hp : M.mem p B) (hz : p ≠ z)
     (hn : ¬ Forces_d M B R z φ ρ p) :
     ∃ N : SetTheory.Structure.{u}, ∃ C S w U, ∃ hN : N.Models ZF,
@@ -108,16 +108,14 @@ private theorem generic_counterexample_l (hZF : M.Models ZF) {n} (φ : Formula 1
       σ η hη).mp ⟨r, hrU, hneg'⟩)
 
 /-- 失败的力迫产生实际 ZF 反模型，只要求源模型满足原 ZF。 -/
-theorem forcing_zf_countermodel_l (hZF : M.Models ZF) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) {p} (hp : M.mem p B) (hz : p ≠ z)
-    (hn : ¬ Forces_d M B R z φ ρ p) :
+theoremₛ forcing_zf_countermodel_l (hZF) .. (φ hφ ρ hρ) (hp hz hn) :
     ∃ N : SetTheory.Structure.{u}, N.Models ZF ∧ ∃ η : Env N n, ¬ Formula.satisfies η φ := by
   obtain_dep ⟨N, C, S, w, U, hN, L, hU, _, η, hη⟩ := generic_counterexample_l O hZF φ hφ ρ hρ hp hz hn
   exact ⟨extension_l N hN C S w U, preserves_zf_l L hN hU, η, hη⟩
 
-theorem forces_zf_valid_l (hZF : M.Models ZF) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+theoremₛ forces_zf_valid_l (hZF) .. (φ hφ)
     (h : ∀ N : SetTheory.Structure.{u}, N.Models ZF → ∀ η : Env N n, Formula.satisfies η φ)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) {p} (hp : M.mem p B) (hz : p ≠ z) :
+    (ρ hρ) (hp hz) :
     Forces_d M B R z φ ρ p := by
   apply Classical.byContradiction
   intro hn
@@ -125,8 +123,8 @@ theorem forces_zf_valid_l (hZF : M.Models ZF) {n} (φ : Formula 1 n) (hφ : φ.F
   balance [hη, h]
 
 /-- 全部原 ZF 公理和模式在每个正条件上被迫使，不消费原选择公理。 -/
-theorem forces_zf_l (hZF : M.Models ZF) (s : Sentence) (hs : ZF s) (ρ : Env M 0)
-    {p} (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z s.formula ρ p := by
+theoremₛ forces_zf_l (hZF) (s : Sentence) (hs : ZF s) (ρ : Env M 0)
+    .. (hp hz) : Forces_d M B R z s.formula ρ p := by
   apply forces_zf_valid_l O hZF s.formula s.freeClosed ?_ ρ (fun i => Fin.elim0 i) hp hz
   intro N hN η
   have he : η = ⟨Fin.elim0, η.free⟩ := by
@@ -139,18 +137,17 @@ variable (hZFC : M.Models ZFC)
 include hZFC
 
 /-- 原 ZFC 的反模型额外消费已反射的选择公理及其实际保持定理。 -/
-theorem forcing_countermodel_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) {p} (hp : M.mem p B) (hz : p ≠ z)
-    (hn : ¬ Forces_d M B R z φ ρ p) :
+theoremₛ forcing_countermodel_l .. (φ hφ)
+    (ρ : Env M n) (hρ) (hp hz hn) :
     ∃ N : SetTheory.Structure.{u}, N.Models ZFC ∧ ∃ η : Env N n, ¬ Formula.satisfies η φ := by
   obtain_dep ⟨N, C, S, w, U, hN, L, hU, hTheory, η, hη⟩ :=
     generic_counterexample_l O (ZFC.models_zf_l hZFC) φ hφ ρ hρ hp hz hn
   exact ⟨extension_l N hN C S w U, by balance [preserves_zfc_l, hTheory] , η, hη⟩
 
 /-- 原 ZFC 的任何实际语义后果在任意地模型的每个正条件上被力迫。 -/
-theorem forces_valid_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+theoremₛ forces_valid_l {n} (φ hφ)
     (h : ∀ N : SetTheory.Structure.{u}, N.Models ZFC → ∀ η : Env N n, Formula.satisfies η φ)
-    (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) {p} (hp : M.mem p B) (hz : p ≠ z) :
+    (ρ hρ) {p} (hp hz) :
     Forces_d M B R z φ ρ p := by
   apply Classical.byContradiction
   intro hn
@@ -158,7 +155,7 @@ theorem forces_valid_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
   balance [hη, h]
 
 /-- 原 ZFC 的全部公理与模式具有统一的全局力迫证书。 -/
-theorem forces_zfc_l (s : Sentence) (hs : ZFC s) (ρ : Env M 0) {p} (hp : M.mem p B) (hz : p ≠ z) :
+theoremₛ forces_zfc_l (s) (hs : ZFC s) (ρ) .. (hp hz) :
     Forces_d M B R z s.formula ρ p := by
   apply forces_valid_l O hZFC s.formula s.freeClosed ?_ ρ (fun i => Fin.elim0 i) hp hz
   intro N hN η
@@ -181,7 +178,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 /-- 在实际可数地模型中，遍历通过原条件的泛型即可判定力迫；只使用原 ZF。 -/
-theorem forces_countable_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
+theoremₛ forces_countable_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (e : Nat → M.Domain) (he : Function.Surjective e)
     {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ : Env M n)
     (hρ : ∀ i, Name_d M B (ρ.bound i)) {p} (hp : M.mem p B) (hz : p ≠ z)
@@ -191,7 +188,7 @@ theorem forces_countable_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     Forces_d M B R z φ ρ p := by
   apply Classical.byContradiction
   intro hn
-  obtain_dep ⟨a, ha⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ a, ha := ⟪∅[M]⟫
   have haN := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B a ha
   let σ : Env M n := ⟨ρ.bound, fun _ => a⟩
   have hσ : ∀ t : Term n, Name_d M B (t.eval σ) := by
@@ -211,13 +208,13 @@ theorem forces_countable_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   exact hnot (valid U hU (hU.upward r p hrU hp hr.2.2) η (fun i => hv (.bound i)))
 
 /-- 同时反射原模型的指定理论及有限参数，泛型论证因而保留实际使用的公理强度。 -/
-theorem source_of_generics_theory_l {Γ : SetTheory.Theory} {n} (α β : Formula 1 n) (hα : α.FreeClosed) (hβ : β.FreeClosed)
+theoremₛ source_of_generics_theory_l {Γ} {n} (α β : Formula 1 n) (hα : α.FreeClosed) (hβ : β.FreeClosed)
     (B R z p : Term n) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (hp : p.freeSupport = [])
     (valid : ∀ N : SetTheory.Structure.{u}, N.Models ZF → N.Models Γ → ∀ η : Env N n,
       Cond_order_d N (B.eval η) (R.eval η) (z.eval η) → Formula.satisfies η α →
       ∀ U, Generic_d N (B.eval η) (R.eval η) (z.eval η) U → U (p.eval η) → Formula.satisfies η β)
-    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (hΓ : M.Models Γ) (ρ : Env M n)
+    {M} (hZF) (hΓ : M.Models Γ) (ρ)
     (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
     (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
     Formula.satisfies ρ β := by
@@ -237,21 +234,17 @@ theorem source_of_generics_theory_l {Γ : SetTheory.Theory} {n} (α β : Formula
   exact (tr β hβ).mpr (valid N hN ((hTheory Γ).mpr hΓ) η L ((tr α hα).mp hraw) U hU hpU)
 
 /-- 若每个被接受的正条件泛型都给出原模型中的见证，有限参数反射消去泛型存在前提。 -/
-theorem source_of_generics_l {n} (α β : Formula 1 n) (hα : α.FreeClosed) (hβ : β.FreeClosed)
-    (B R z p : Term n) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
-    (hz : z.freeSupport = []) (hp : p.freeSupport = [])
+theoremₛ source_of_generics_l {n} (α β hα hβ B R z p hB hR hz hp)
     (valid : ∀ N : SetTheory.Structure.{u}, N.Models ZF → ∀ η : Env N n,
       Cond_order_d N (B.eval η) (R.eval η) (z.eval η) → Formula.satisfies η α →
       ∀ U, Generic_d N (B.eval η) (R.eval η) (z.eval η) U → U (p.eval η) → Formula.satisfies η β)
-    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (ρ : Env M n)
-    (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
-    (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
+    {M} (hZF ρ O hpos hne hraw) :
     Formula.satisfies ρ β :=
   source_of_generics_theory_l (Γ := ZF) α β hα hβ B R z p hB hR hz hp
     (fun N hN _ => valid N hN) hZF hZF ρ O hpos hne hraw
 
 /-- 在可数反例模型中允许使用其实际枚举继续构造后续泛型；原背景只须满足指定理论。 -/
-theorem forces_of_countable_generics_l {Γ : SetTheory.Theory} {n k} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+theoremₛ forces_of_countable_generics_l .. {n k} (φ hφ)
     (α : Formula 1 k) (hα : α.FreeClosed) (e : Fin n → Term k) (B R z p : Term k)
     (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (hp : p.freeSupport = [])
@@ -262,7 +255,7 @@ theorem forces_of_countable_generics_l {Γ : SetTheory.Theory} {n k} (φ : Formu
       Formula.satisfies η α → ∀ U, Generic_d N (B.eval η) (R.eval η) (z.eval η) U → U (p.eval η) →
       ∀ ξ : Env (extension_l N hN (B.eval η) (R.eval η) (z.eval η) U) n,
         (∀ i, Qval_d N (B.eval η) (R.eval η) (z.eval η) U ((e i).eval η) (ξ.bound i)) → Formula.satisfies ξ φ)
-    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (hΓ : M.Models Γ) (ρ : Env M k)
+    {M} (hZF hΓ) (ρ : Env M k)
     (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
     (hn : ∀ i, Name_d M (B.eval ρ) ((e i).eval ρ))
     (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
@@ -291,7 +284,7 @@ theorem forces_of_countable_generics_l {Γ : SetTheory.Theory} {n k} (φ : Formu
     exact hfail ((force_at_sat_l φ ρ e B R z p).mp
       ((tr (force_at_m φ e B R z p) (force_at_closed_l _ _ _ _ _ _ hφ he hB hR hz hp)).mpr
         ((force_at_sat_l φ η e B R z p).mpr hh)))
-  obtain_dep ⟨a, ha⟩ := KP.exists_empty (ZF.modelsKP hN)
+  obtainₛ a, ha := ⟪∅[N]⟫
   have haN := name_empty_l N (KP.exists_pair (ZF.modelsKP hN)) (B.eval η) a ha
   let δ : Env N n := ⟨σ.bound, fun _ => a⟩
   have hδ : ∀ t : Term n, Name_d N (B.eval η) (t.eval δ) := by
@@ -314,20 +307,17 @@ theorem forces_of_countable_generics_l {Γ : SetTheory.Theory} {n k} (φ : Formu
     ((tr α hα).mp hraw) U hU hpU ξ (fun i => hv (.bound i)))
 
 /-- 原模型条件由实际公式 α 给出，名称参数由闭项代入指定；不要求原模型可数。 -/
-theorem forces_of_generics_l {n k} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (α : Formula 1 k) (hα : α.FreeClosed) (e : Fin n → Term k) (B R z p : Term k)
-    (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
-    (hz : z.freeSupport = []) (hp : p.freeSupport = [])
+theoremₛ forces_of_generics_l {n k} (φ hφ)
+    (α : Formula 1 k) (hα e) (B R z p : Term k)
+    (he hB hR hz hp)
     (valid : ∀ N : SetTheory.Structure.{u}, ∀ hN : N.Models ZF, ∀ η : Env N k,
       Cond_order_d N (B.eval η) (R.eval η) (z.eval η) →
       (∀ i, Name_d N (B.eval η) ((e i).eval η)) → N.mem (p.eval η) (B.eval η) → p.eval η ≠ z.eval η →
       Formula.satisfies η α → ∀ U, Generic_d N (B.eval η) (R.eval η) (z.eval η) U → U (p.eval η) →
       ∀ ξ : Env (extension_l N hN (B.eval η) (R.eval η) (z.eval η) U) n,
         (∀ i, Qval_d N (B.eval η) (R.eval η) (z.eval η) U ((e i).eval η) (ξ.bound i)) → Formula.satisfies ξ φ)
-    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (ρ : Env M k)
-    (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
-    (hn : ∀ i, Name_d M (B.eval ρ) ((e i).eval ρ))
-    (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
+    {M} (hZF) (ρ : Env M k)
+    (O hn hpos hne hraw) :
     Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (p.eval ρ) :=
   forces_of_countable_generics_l (Γ := ZF) φ hφ α hα e B R z p he hB hR hz hp
     (fun N hN _ _ => valid N hN) hZF hZF ρ O hn hpos hne hraw

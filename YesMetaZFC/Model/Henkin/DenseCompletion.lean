@@ -10,7 +10,7 @@ variable {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol]
 variable {T : Theory (HSignature σ)} {B : Background T}
 
 /-- 每项要求由一个参数指定句子。完成同时保留所选参数、公式决定与存在见证。 -/
-theorem exists_dense_result_m {D : Type x} (s : Schedule σ) (side : Nat → D → Sentence (HSignature σ))
+theoremₛ exists_dense_result_m {D : Type x} (s : Schedule σ) (side : Nat → D → Sentence (HSignature σ))
     (dense : ∀ n (Γ : Stage B), ∃ d, Derives.Consistent T (side n d :: Γ.sentences)) :
     ∃ (r : Result B) (d : Nat → D), ∀ n, r.candidate (side n (d n)) := by
   have step (n : Nat) (Γ : Stage B) :

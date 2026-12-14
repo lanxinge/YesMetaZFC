@@ -28,7 +28,7 @@ private noncomputable abbrev v₇ {Δ : SortContext signature_m} : T (s :: s :: 
 private noncomputable def hit_m {Δ : SortContext signature_m} (c a : T Δ) : F (s :: Δ) :=
   value_m (c.weakenFree s) (pair_m v₀ (a.weakenFree s)) (succ_m zero_m)
 
-private theorem hit_sat {Δ : SortContext signature_m} (c a : T Δ) (η : Env A [] Δ) (w : num_l A) :
+private theoremₛ hit_sat {Δ} (c a : T Δ) (η : Env A [] Δ) (w : num_l A) :
     (hit_m c a).satisfies (η.pushFree w) ↔ Eval_d (c.eval η) (pair w (a.eval η)) O := by
   simp only [hit_m,value_sat_m,pair_eval,Term.eval_weakenFree]
   rfl
@@ -48,7 +48,7 @@ private noncomputable def prefix_m (r : Bool) : F [s,s,s,s,s,s] :=
 private noncomputable def params (c B U V a : num_l A) : Env A [] [s,s,s,s,s] :=
   ((((Env.empty.pushFree a).pushFree V).pushFree U).pushFree B).pushFree c
 
-private theorem prefix_sat (r : Bool) (k c B U V a : num_l A) :
+private theoremₛ prefix_sat (r : Bool) (k c B U V a : num_l A) :
     (prefix_m r).satisfies ((params c B U V a).pushFree k) ↔
     ∃ x, lt_l x c ∧ ∀ i, lt_l i k →
       (∃ w, Eval_d i (pair w (pair (cond r x a) U)) O) →
@@ -56,7 +56,7 @@ private theorem prefix_sat (r : Bool) (k c B U V a : num_l A) :
   cases r <;> simp only [prefix_m,ex_lt,all_lt,hit_m,Formula.satisfies_existsFreeTop,
     Formula.satisfies_forallFreeTop,Formula.satisfies,lt_sat_m,value_sat_m] <;> rfl
 
-private theorem select_m (P : Nat → Prop) (k : Nat) : ∃ l : List Expr,
+private theoremₛ select_m (P : Nat → Prop) (k : Nat) : ∃ l : List Expr,
     (∀ p ∈ l, p.code < k ∧ P p.code) ∧ ∀ i < k, P i → (∃ p : Expr, p.code = i) → ∃ p ∈ l, p.code = i := by
   classical
   induction k with
@@ -84,7 +84,7 @@ private noncomputable def skip : Nat → Nat
   | 1 => 1
   | i+2 => i+3
 
-private theorem skip_sat (p : Expr) (u : List (num_l A)) (w x b : num_l A) :
+private theoremₛ skip_sat (p : Expr) (u : List (num_l A)) (w x b : num_l A) :
     (p.rename skip).Sat (read (w::x::b::u)) ↔ p.Sat (read (w::x::u)) := by
   change (p.rename skip).value (read (w::x::b::u)) O ↔ p.value (read (w::x::u)) O
   rw [Expr.rename_val]
@@ -93,7 +93,7 @@ private theorem skip_sat (p : Expr) (u : List (num_l A)) (w x b : num_l A) :
     | succ i => cases i <;> rfl
   rw [e]
 
-private theorem collect_eval_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (U n : num_l A) :
+private theoremₛ collect_eval_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (U n : num_l A) :
     ∃ b, ∀ i, lt_l i n → (∃ w, Eval_d i (pair w U) O) →
       ∃ w, lt_l w b ∧ Eval_d i (pair w U) O := by
   let φ : F [s,s,s] := hit_m v₀ v₁
@@ -103,20 +103,19 @@ private theorem collect_eval_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m
   obtain_dep ⟨a,ha,hφ⟩ := hb i hi ⟨w,(hit_sat v₀ v₁ η w).mpr hw⟩
   exact ⟨a,ha,(hit_sat v₀ v₁ η a).mp hφ⟩
 
-private theorem ex_idx (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (i : Nat) (p : Expr) (l : List (num_l A)) :
+private theoremₛ ex_idx (h)
+    (i : Nat) (p) (l : List (num_l A)) :
     (Expr.ex (.var i) p).Sat (read l) ↔ ∃ x, lt_l x (read l i) ∧ p.Sat (read (x::l)) := by
   simpa only [read_cons] using Expr.ex_sat h (.var i) p ((Expr.var_val i (read l) (read l i)).mpr rfl)
 
-private theorem all_idx (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (i : Nat) (p : Expr) (l : List (num_l A)) :
+private theoremₛ all_idx (h i p l) :
     ((Expr.var i).all p).Sat (read l) ↔ ∀ x, lt_l x (read l i) → p.Sat (read (x::l)) := by
   simpa only [read_cons] using Expr.all_sat h (.var i) p ((Expr.var_val i (read l) (read l i)).mpr rfl)
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
 include h non
 
-private theorem spill_m (r : Bool) (c B U V a : num_l A)
+private theoremₛ spill_m (r c B U V a)
     (finite : ∀ k, (prefix_m r).satisfies ((params c B U V a).pushFree (N k))) :
     ∃ x, lt_l x c ∧ ∀ i : Nat,
       (∃ w, Eval_d (N i) (pair w (pair (cond r x a) U)) O) →
@@ -125,14 +124,14 @@ private theorem spill_m (r : Bool) (c B U V a : num_l A)
   obtain_dep ⟨x,hx,ht⟩ := (prefix_sat r k c B U V a).mp hs
   exact ⟨x,hx,fun i => ht (N i) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => hk j e) i)⟩
 
-theorem start_m : ∃ B, Tr_d B ([] : List (num_l A)) [] := by
+theoremₛ start_m : ∃ B, Tr_d B ([] : List (num_l A)) [] := by
   obtain_dep ⟨k,hk⟩ := non
   obtain_dep ⟨B,hB⟩ := collect_eval_m h Z k
   refine ⟨B,fun p ⟨a,ha⟩ => ?_⟩
   obtain_dep ⟨w,hw,hp⟩ := hB (N p.code) (Numeral.lt_nonstd_m h hk p.code) ⟨a,(correct_m h p [a] O).mpr ha⟩
   exact ⟨w,hw,(correct_m h p [w] O).mp hp⟩
 
-theorem forth_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) (x : num_l A) :
+theoremₛ forth_m {B} {u v} (H : Tr_d B u v) (x) :
     ∃ y, lt_l y B ∧ Tr_d B (x::u) (y::v) := by
   have finite (k : Nat) : (prefix_m false).satisfies ((params B B (stack u) (stack v) x).pushFree (N k)) := by
     apply (prefix_sat false (N k) _ _ _ _ _).mpr
@@ -169,7 +168,7 @@ theorem forth_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) (x : num_l
   obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
   exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩
 
-theorem back_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v)
+theoremₛ back_m .. (H)
     (j : Nat) (y : num_l A) (hy : lt_l y (read v j)) : ∃ x, lt_l x (read u j) ∧ Tr_d B (x::u) (y::v) := by
   classical
   have finite (k : Nat) : (prefix_m true).satisfies ((params (read u j) B (stack u) (stack v) y).pushFree (N k)) := by

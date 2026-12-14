@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
-theorem Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q : M.Domain}
+theoremₛ Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q}
     (O : Cond_order_d M Q T w) (hc : M.mem c Q) (name : Qname_d Q c L d P τ)
     (relation : Check_d M c V ν) (hσ : Name_d M Q σ) (check : Check_d M c x t)
     (check₀ : Check_d M c x₀ t₀) (bound : Entry_d M x x₀ V)
@@ -92,7 +92,7 @@ noncomputable def Qhit_d (Q T w c A J L V σ b : M.Domain) : Prop := ∃ q a y x
 
 include hZF
 
-theorem qhit_defined_l (Q T w c A J L V σ : M.Domain) : Defined_d M (Qhit_d Q T w c A J L V σ) := by
+theoremₛ qhit_defined_l (Q T w c A J L V σ : M.Domain) : Defined_d M (Qhit_d Q T w c A J L V σ) := by
   let ρ : Env M 9 := ⟨fun i => [Q,T,w,c,A,J,L,V,σ].get i,fun _ => Q⟩
   let φ : UnarySchema 9 := { code := closedₛ set[10] ⟪ ∃ q, ∃ a, ∃ y, ∃ x, ∃ t,
     ⌜below_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,q,⌜(.bound 4 : Term 10)⌝ₛ) ∧
@@ -110,7 +110,7 @@ theorem qhit_defined_l (Q T w c A J L V σ : M.Domain) : Defined_d M (Qhit_d Q T
     check_sat_l M hZF.1,mem_force_sat_l M hZF.1,Definitional.Term.eval_weaken]
   rfl
 
-theorem quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t : M.Domain}
+theoremₛ quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t}
     (O : Cond_order_d M Q T w)
     (family : ∀ a, M.mem a K ↔ Ropen_d Q T w a)
     (order : ∀ a b, Entry_d M a b S ↔ M.mem a K ∧ M.mem b K ∧ M.MemberSubset a b)

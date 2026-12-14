@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.countable_factor_l {ω a c d D X R Y S j σ k ι T : M.Domain}
+theoremₛ Smap_d.countable_factor_l {ω a c d D X R Y S j σ k ι T}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hD : M.TransitiveSet D) (hσ : Smap_d I ω a d D Y σ) (hk : Rd_entry_d k σ j)

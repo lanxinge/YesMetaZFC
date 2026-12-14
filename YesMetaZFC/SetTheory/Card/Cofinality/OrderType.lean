@@ -10,7 +10,7 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- 序数子集上的成员关系可集合化为良序，并具有规范序型。 -/
-theorem exists_membershipWellOrderType_of_subsetOrdinal
+theoremₛ exists_membershipWellOrderType_of_subsetOrdinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {carrier α : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hCarrierSubset : ℳ.MemberSubset carrier α) :
@@ -22,23 +22,7 @@ theorem exists_membershipWellOrderType_of_subsetOrdinal
         ℳ.IsSetCodedWellOrder 𝕀 relation carrier ∧
           ℳ.IsWellOrderType 𝕀
             relation carrier orderType := by
-  let env : Env ℳ 0 := {
-    bound := Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases exists_setRelationOn_of_denote hZF 𝕀
-      Definitional.Project.RelationSchema.membership
-      env carrier with
-    ⟨relation, hRelationOn, hRelationPairs⟩
-  have hRelation (left right : ℳ.Domain) :
-      ℳ.PairMember 𝕀 left right relation ↔
-        ℳ.mem left carrier ∧
-          ℳ.mem right carrier ∧
-            ℳ.mem left right := by
-    simpa [Definitional.Project.RelationSchema.membership,
-      schema_eval,
-      Definitional.Project.Formula.satisfies_mem_iff]
-      using! hRelationPairs left right
+  obtainₛ relation, hRelationOn, hRelation := ⟪x, y ∈ carrier | x ∈ y⟫ using 𝕀
   have hOrder :
       ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
     refine ⟨⟨hRelationOn.1, ?_⟩, ?_⟩
@@ -83,7 +67,7 @@ namespace Structure.IsCofinalSubset
 /--
 共尾子集的成员关系规范序型给出其严格递增枚举，因此也是目标序数的共尾序列长度。
 -/
-theorem orderType_hasCofinalSequence
+theoremₛ orderType_hasCofinalSequence
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {set α relation orderType : ℳ.Domain} (hCofinal : ℳ.IsCofinalSubset set α) (hRelation : ∀ left right,
@@ -124,9 +108,7 @@ theorem orderType_hasCofinalSequence
     ⟨⟨hCollapseFunction,
       hCollapse.isSetInjective hZF 𝕀 hOrder⟩,
       hCollapseSurjective⟩
-  rcases ZF.exists_inverseBijectionWithPairs hZF 𝕀
-      hCollapseBijection with
-    ⟨sequence, hSequenceBijection, hSequencePairs⟩
+  obtainₛ sequence, hSequenceBijection, hSequencePairs := ⟪invₛ(collapse)⟫ via hCollapseBijection
   have hSequenceFunction :=
     hSequenceBijection.1.1
   have hSequenceOfLength :
@@ -177,16 +159,10 @@ theorem orderType_hasCofinalSequence
   exact hCofinal.2.1 value <|
     hSequenceFunction.output_mem_of_pairMember hValue
 /-- 引理 3.7(i)：共尾子集的成员关系序型至少为目标序数的共尾度。 -/
-theorem cofinality_le_orderType
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {set α relation orderType κ : ℳ.Domain} (hCofinal : ℳ.IsCofinalSubset set α) (hRelation : ∀ left right,
-      ℳ.PairMember 𝕀 left right relation ↔
-        ℳ.mem left set ∧
-          ℳ.mem right set ∧
-            ℳ.mem left right) (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation set) (hOrderType :
-      ℳ.IsWellOrderType 𝕀 relation set orderType) (hCofinality : ℳ.IsCofinality 𝕀 κ α) :
+theoremₛ cofinality_le_orderType
+    .. (hZF)
+    {𝒞} (𝕀)
+    {set α relation orderType κ} (hCofinal hRelation hOrder hOrderType) (hCofinality : ℳ.IsCofinality 𝕀 κ α) :
     κ = orderType ∨ ℳ.mem κ orderType :=
   hCofinality.minimal <|
     hCofinal.orderType_hasCofinalSequence

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.SubsetRank
 import YesMetaZFC.SetTheory.Card.Cofinality.LimitLength
+import YesMetaZFC.Tactic.Witness.Standard
 
 /-! # 极限序数的内部共尾度存在性 -/
 
@@ -21,23 +22,15 @@ private set_predicate Cf_rises_d / cf_rises_m (f a i) in M using I :=
   ⟪∃ y, Formula.satisfies_orderedPairMem_iff(i,y,f) ∧ a ∈ y⟫
 
 /-- 从任一共尾函数中保留首次严格升高的指标，得到严格递增共尾序列。 -/
-private theorem cf_record_seq_l (Z : M.Models ZF) {α κ f}
+private theoremₛ cf_record_seq_l (Z : M.Models ZF) {α κ f}
     (lim : M.IsLimitOrdinal α) (ko : M.IsOrdinal κ) (ff : M.IsSetFunctionFromTo I f κ α)
     (un : ∀ a, M.mem a α → ∃ i y, M.PairMember I i y f ∧ M.mem a y) :
     ∃ τ g, M.MemberSubset τ κ ∧ M.IsCofinalOrdinalSequence I g τ α := by
   let kp := ZF.modelsKP Z
   let ao := lim.1
-  let φ : UnarySchema 1 := {code := closedₛ (cf_record_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  have sat i : φ.denote ρ i ↔ Cf_record_d I f i := readₛ cf_record_sat_l I ..
-  obtain ⟨D,dd⟩ := ZF.separation_exists_d Z φ ρ κ
-  have record i := (dd i).trans (and_congr_right fun _ => sat i)
+  obtainₛ D, record := ⟪i ∈ κ | Cf_record_d(f, i)⟫ using I
   have cofinal a (aα : M.mem a α) : ∃ i y, M.mem i D ∧ M.PairMember I i y f ∧ M.mem a y := by
-    let ψ : UnarySchema 2 := {code := closedₛ (cf_rises_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-    let η := ρ.push a
-    have sat' i : ψ.denote η i ↔ Cf_rises_d I f a i := readₛ cf_rises_sat_l I ..
-    obtain ⟨K,kk⟩ := ZF.separation_exists_d Z ψ η κ
-    have rises i := (kk i).trans (and_congr_right fun _ => sat' i)
+    obtainₛ K, rises := ⟪i ∈ κ | Cf_rises_d(f, a, i)⟫ using I
     obtain ⟨j,y,jy,ay⟩ := un a aα
     obtain ⟨i,ik,least⟩ := ko.least_eq_l Z.1 (fun i hi => ((rises i).mp hi).1)
       ⟨j,(rises j).mpr ⟨ff.input_mem_of_pairMember jy,y,jy,ay⟩⟩
@@ -52,11 +45,11 @@ private theorem cf_record_seq_l (Z : M.Models ZF) {α κ f}
         (fun ib => KP.mem_irrefl_d kp i ((ko.mem iκ).transitive b bi i ib))).elim
   have sub : M.MemberSubset D κ := fun x hx => ((record x).mp hx).1
   obtain ⟨τ,r,rank⟩ := or_subset_rank_l I Z ko sub
-  obtain ⟨e,eb,swap⟩ := ZF.exists_inverseBijectionWithPairs Z I rank.2.1
-  obtain ⟨h,hh⟩ := ZF.exists_restriction Z I f D
+  obtainₛ e, eb, swap := ⟪invₛ(r)⟫ via rank.2.1
+  obtainₛ h, hh := ⟪f ↾ D⟫ using I
   have hf := hh.isSetFunctionFromTo ff sub
-  obtain ⟨g,gf,gr⟩ := ZF.exists_compositionFunction Z I eb.1.1 hf
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I gf.1 gf.2.1
+  obtainₛ g, gf, gr := ⟪h ∘ e⟫ via eb.1.1, hf
+  obtainₛ R, rr := ⟪ranₛ(g)⟫
   have τo := rank.1
   have ord : M.IsOrdinalValuedSequence I g τ :=
     ⟨⟨τo,gf.1,gf.2.1⟩,fun _ _ _ e => ao.mem (gf.output_mem_of_pairMember e)⟩
@@ -81,17 +74,13 @@ private theorem cf_record_seq_l (Z : M.Models ZF) {α κ f}
     exact ⟨y,(rr y).mpr ⟨j,(gr j y).mpr ⟨jt,i,ji,(hh.2 i y).mpr ⟨id,iy⟩⟩⟩,xy⟩
 
 /-- 每个极限序数的共尾度由模型内最短的共尾函数给出。 -/
-theorem cofinality_exists_l (Z : M.Models ZF) {α} (lim : M.IsLimitOrdinal α) :
+theoremₛ cofinality_exists_l (Z) .. (lim) :
     ∃ κ, M.IsCofinality I κ α := by
   let kp := ZF.modelsKP Z
   let ao := lim.1
-  obtain ⟨b,bs⟩ := KP.exists_successor kp α
+  obtainₛ b, bs := ⟪succₛ(α)⟫
   let bo := KP.successor_isOrdinal kp ao bs
-  let φ : UnarySchema 1 := {code := closedₛ (cf_cofinal_map_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => α,fun _ => α⟩
-  have sat κ : φ.denote ρ κ ↔ Cf_cofinal_map_d I α κ := readₛ cf_cofinal_map_sat_l I Z.1 ..
-  obtain ⟨D,dd⟩ := ZF.separation_exists_d Z φ ρ b
-  have good κ := (dd κ).trans (and_congr_right fun _ => sat κ)
+  obtainₛ D, good := ⟪κ ∈ b | Cf_cofinal_map_d(α, κ)⟫ using I
   have map τ f (cf : M.IsCofinalOrdinalSequence I f τ α) : Cf_cofinal_map_d I α τ := by
     obtain ⟨R,rr,ru⟩ := cf.isLimit.2.2
     exact ⟨f,cf.isSetFunctionFromTo,fun a ha => ((ru a).mp ha).elim fun y ⟨yr,ay⟩ =>
@@ -106,7 +95,7 @@ theorem cofinality_exists_l (Z : M.Models ZF) {α} (lim : M.IsLimitOrdinal α) :
       (fun e => KP.mem_irrefl_d kp κ (e ▸ mk))
       (fun km => KP.mem_irrefl_d kp κ (ko.transitive μ mk κ km))
   have kc : M.IsCardinal I κ := ⟨ko,fun μ mk ⟨e,eb⟩ => by
-    obtain ⟨g,gf,gr⟩ := ZF.exists_compositionFunction Z I eb.1.1 fi
+    obtainₛ g, gf, gr := ⟪f ∘ e⟫ via eb.1.1, fi
     apply smaller mk
     refine ⟨g,gf,fun a ha => ?_⟩
     obtain ⟨i,y,iy,ay⟩ := co a ha

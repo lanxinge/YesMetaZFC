@@ -18,10 +18,10 @@ noncomputable abbrev fragment_m (F : Class_m) : Theory τ := axiom_m F
 noncomputable abbrev theory_m : Theory τ := fragment_m (fun φ => Sigma1_m φ)
 noncomputable abbrev delta_theory_m : Theory τ := fragment_m (fun φ => Bounded_m φ)
 
-theorem extends_delta_m : Theory.Extends theory_m delta_theory_m := by
+theoremₛ extends_delta_m : Theory.Extends theory_m delta_theory_m := by
   intro θ h; cases h with | number k => exact .number k | induction φ hp => exact .induction φ (.bounded hp)
 
-theorem rca_extends_m : Theory.Extends RCA0.theory_m theory_m := by
+theoremₛ rca_extends_m : Theory.Extends RCA0.theory_m theory_m := by
   intro θ h; cases h with | number k => exact .number k | induction φ hp => exact .induction φ hp
 
 end YesMetaZFC.Logic.Arithmetic.RCA0.ParamInd

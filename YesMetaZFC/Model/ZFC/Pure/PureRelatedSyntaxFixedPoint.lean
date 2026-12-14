@@ -20,15 +20,15 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable def state (hℳ : Theory.Models ℳ theory) (symbols : Carrier ℳ) : Carrier ℳ :=
   Classical.choose (PureLeastFixedPoint.functional hℳ body (.cons symbols .nil) (ambient hℳ) (body_bounded hℳ symbols))
 
-theorem state_graph (hℳ : Theory.Models ℳ theory) (symbols : Carrier ℳ) :
+theoremₛ state_graph (hℳ : Theory.Models ℳ theory) (symbols : Carrier ℳ) :
     (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons (state hℳ symbols) (.cons symbols .nil))) :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body (.cons symbols .nil) (ambient hℳ) (body_bounded hℳ symbols))).1
 
-theorem state_unique (hℳ : Theory.Models ℳ theory) (symbols : Carrier ℳ) {other : Carrier ℳ}
+theoremₛ state_unique (hℳ symbols) {other : Carrier ℳ}
     (hOther : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons other (.cons symbols .nil)))) : other = state hℳ symbols :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body (.cons symbols .nil) (ambient hℳ) (body_bounded hℳ symbols))).2 other hOther
 
-theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols depth length code : Carrier ℳ) :
+theoremₛ equation (hℳ) (kind : Kind) (symbols depth length code : Carrier ℳ) :
     membership ℳ (tuple hℳ kind depth length code) (state hℳ symbols) ↔ Condition hℳ (state hℳ symbols) kind symbols depth length code := by
   apply ((PureLeastFixedPoint.fixed hℳ body (.cons symbols .nil) (ambient hℳ) (body_bounded hℳ symbols)
     (body_mono hℳ symbols) (state_graph hℳ symbols)).1 _).trans
@@ -50,7 +50,7 @@ noncomputable def graph3 : Formula ℒ [] [setSort,setSort,setSort,setSort] :=
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) .nil)))
     (applyTemplate query3 (.cons (.bvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil)))))
 
-theorem graph2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols depth code : Carrier ℳ) :
+theoremₛ graph2_correct (hℳ kind symbols depth code) :
     (graph2 kind).satisfies (templateEnv (.cons symbols (.cons depth (.cons code .nil)))) ↔
       membership ℳ (tuple hℳ kind depth (zero hℳ) code) (state hℳ symbols) := by
   simp only [graph2,Formula.satisfies,applyTemplate_satisfies]
@@ -63,7 +63,7 @@ theorem graph2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols 
   · intro hMember
     exact ⟨state hℳ symbols,state_graph hℳ symbols,by balance [Iff.mpr, query2_correct]⟩
 
-theorem graph3_correct (hℳ : Theory.Models ℳ theory) (symbols depth length code : Carrier ℳ) :
+theoremₛ graph3_correct (hℳ symbols depth length code) :
     graph3.satisfies (templateEnv (.cons symbols (.cons depth (.cons length (.cons code .nil))))) ↔
       membership ℳ (tuple hℳ .termList depth length code) (state hℳ symbols) := by
   simp only [graph3,Formula.satisfies,applyTemplate_satisfies]

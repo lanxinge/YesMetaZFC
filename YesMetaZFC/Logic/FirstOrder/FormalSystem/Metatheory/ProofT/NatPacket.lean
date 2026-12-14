@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 /-!
 # 自然数证书的有限数据包
 
@@ -81,7 +81,7 @@ decreasing_by
     (Nat.lt_of_lt_of_le (by decide : 0 < 128) (Nat.le_of_not_lt h)) (by decide)
 
 /-- 成员的大小严格小于整个列表；直接使用结构证据。 -/
-private theorem list_sizeOf_lt_of_mem {α : Type u} [SizeOf α] {a : α} {as : List α}
+private theoremₛ list_sizeOf_lt_of_mem {α : Type u} [SizeOf α] {a : α} {as : List α}
     (h : a ∈ as) : sizeOf a < sizeOf as := by
   induction h with
   | head =>

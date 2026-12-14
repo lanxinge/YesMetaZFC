@@ -16,7 +16,7 @@ noncomputable def Tp_certificate_d (b : Bool) (ω A Y F T H J σ : M.Domain) : P
     (∀ s, M.mem s K ↔ M.mem s H ∧ Cg_follows_d I b ω J σ s) ∧
     Tp_filter_d I d F T K C ∧ Cg_rank_d ω Y C α R
 
-theorem tp_certificate_l {b : Bool} {ω A Γ Y F T H J σ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ tp_certificate_l {b} {ω A Γ Y F T H J σ} (hw : M.IsOmega ω)
     (dc : Dc_d I ω) (pair : M.IsCartesianProduct I Y A Γ)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) (hist : Fseq_space_d I ω A H)
     (strategy : Fn0_d H A σ)
@@ -34,8 +34,7 @@ theorem tp_certificate_l {b : Bool} {ω A Γ Y F T H J σ : M.Domain} (hw : M.Is
     exact avoid x fx ((hg_strategy_branch_l hZF hw hist control fx).mp bk) ⟨q, fq, bt, proj⟩)
   exact_pack ⟨strategy, d, K, C, α, R, left, control, filter, rank⟩
 
-theorem Tp_certificate_d.avoid_l {b : Bool} {ω A Y F T H J σ x : M.Domain} (hw : M.IsOmega ω)
-    (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) (hist : Fseq_space_d I ω A H)
+theoremₛ Tp_certificate_d.avoid_l {b} {ω A Y F T H J σ x} (hw space tree hist)
     (cert : Tp_certificate_d hZF b ω A Y F T H J σ)
     (fx : M.IsSetFunctionFromTo I x ω A) (follows : Cg_follows_d I b ω J σ x) :
     ¬ Tp_projection_d I ω A Y F T x := by
@@ -49,9 +48,8 @@ variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
 include hi he
 
-theorem Tp_certificate_d.image_l {b : Bool} {ω A Y F T H J σ : M.Domain}
-    (space : Fseq_space_d I ω Y F) (hist : Fseq_space_d I ω A H)
-    (cert : Tp_certificate_d hZF b ω A Y F T H J σ) :
+theoremₛ Tp_certificate_d.image_l ..
+    (space hist cert) :
     Tp_certificate_d hN b (e ω) (e A) (e Y) (e F) (e T) (e H) (e J) (e σ) := by
   obtain_dep ⟨strategy, d, K, C, α, R, left, control, filter, rank⟩ := cert
   exact_pack ⟨fn0_of_function_l (ZF.modelsKP hN)

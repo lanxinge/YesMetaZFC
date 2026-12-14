@@ -19,7 +19,7 @@ local_alias "P" => sc_v_pair_l (ZF.modelsKP hZF) hη hY
 local_alias "N" => rt_model_l Y ny
 local_alias "J" => rt_pair_l T ny (And.left hZF) P
 
-theorem rt_oa_step_l (a f x : (N).Domain) :
+theoremₛ rt_oa_step_l (a f x : (N).Domain) :
     (N).IsOrdinalAdditionStep J a f x ↔ M.IsOrdinalAdditionStep Q a.val f.val x.val := by
   have seq := rt_sequence_l (ZF.modelsKP hZF) T ny P
   have ent := rt_entry_l T ny hZF.1
@@ -68,7 +68,7 @@ theorem rt_oa_step_l (a f x : (N).Domain) :
     let b' : (N).Domain := ⟨b, T x.val x.property b hx.predecessor_mem⟩
     exact ⟨b', (last b').mpr hb, (rt_successor_l T ny hZF.1 x b').mpr hx⟩
 
-theorem rt_oa_recursion_l (a f b : (N).Domain) :
+theoremₛ rt_oa_recursion_l (a f b : (N).Domain) :
     (N).IsRecursiveSequence J ((N).IsOrdinalAdditionStep J a) f b ↔
       M.IsRecursiveSequence Q (M.IsOrdinalAdditionStep Q a.val) f.val b.val := by
   have ent := rt_entry_l T ny hZF.1
@@ -85,7 +85,7 @@ theorem rt_oa_recursion_l (a f b : (N).Domain) :
     exact ⟨g', (cut ..).mpr hg, by balance [Iff.mpr, rt_oa_step_l]⟩
 
 /-- 右参数可为任意内部序数；有限后继层直接取 b∈ω。 -/
-theorem rt_oa_l (a b x : (N).Domain) (ha : M.IsOrdinal a.val) :
+theoremₛ rt_oa_l (a b x) (ha : M.IsOrdinal a.val) :
     (N).IsOrdinalAddition J x a b ↔ M.IsOrdinalAddition Q x.val a.val b.val := by
   constructor
   · rintro ⟨f, hf, hx⟩
@@ -122,7 +122,7 @@ local_alias "T" => v_transitive_l I hY
 local_alias "N" => rt_model_l Y ny
 local_alias "J" => rt_pair_l T ny (And.left hZF) (sc_v_pair_l (ZF.modelsKP hZF) hη hY)
 
-theorem rt_ot_tail_l (ω n ν : (N).Domain) :
+theoremₛ rt_ot_tail_l (ω n ν : (N).Domain) :
     Ot_tail_d J ω n ν ↔ Ot_tail_d I ω.val n.val ν.val := by
   have zero (a : (N).Domain) : (∀ x, ¬ (N).mem x a) ↔ ∀ x, ¬ M.mem x a.val :=
     ⟨fun h x hx => h ⟨x, T a.val a.property x hx⟩ hx, fun h x => h x.val⟩
@@ -140,7 +140,7 @@ theorem rt_ot_tail_l (ω n ν : (N).Domain) :
       by balance [Iff.mpr, rt_oa_l]⟩
 
 include hη hY in
-theorem ot_tail_source_l {d} (ρ : Env (N) d) (ω n ν : Term d) :
+theoremₛ ot_tail_source_l {d} (ρ : Env (N) d) (ω n ν : Term d) :
     Formula.satisfies ρ (ot_tail_m (𝒞 := kpair_convention_l) ω n ν) ↔
       Ot_tail_d I (ω.eval ρ).val (n.eval ρ).val (ν.eval ρ).val :=
   (ot_tail_sat_l J (rt_model_ext_l hZF.1 T ny) ρ ω n ν).trans (rt_ot_tail_l hZF hη hY ny ..)

@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Generic.Hull
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
 import YesMetaZFC.Model.Forcing.Ground.Collapse
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 名称集合上的实际泛型求值函数图
 
@@ -18,25 +18,24 @@ set_predicate Ng_pair_d / ng_pair_m (B b s q) in M :=
   ⟪∃ t, check_sat_l(b, s, t) ∧ nkpair_sat_l(B, t, s, q)⟫
 
 
-theorem ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
+theoremₛ ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
     (hS : ∀ s, M.mem s S → Name_d M B s) : ∃ T,
     (∀ q, M.mem q T ↔ ∃ s, M.mem s S ∧ Ng_pair_d M B b s q) ∧ ∀ q, M.mem q T → Name_d M B q := by
-  let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push b
-  let φ : BinarySchema 2 := { code := closedₛ ng_pair_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ s q : φ.denote ρ s q ↔ Ng_pair_d M B b s q := readₛ ng_pair_sat_l M hZF.1 _ _ _ _ _
-  obtain ⟨T, hT⟩ := ZF.exists_functionalImage hZF φ ρ S (by
+  obtainₛ T, hT := ⟪s ∈ S ↦ q | Ng_pair_d(B, b, s, q)⟫
+  case total =>
     intro s _
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF hb s
     obtain_dep ⟨q, hq⟩ := nkpair_l M hZF B t s
-    exact ⟨q, (hφ s q).mpr ⟨t, ht, hq⟩⟩) (by
-    intro s q r hq hr
-    obtain_dep ⟨t, ht, hq⟩ := (hφ s q).mp hq
-    obtain_dep ⟨v, hv, hr⟩ := (hφ s r).mp hr
+    exact ⟨q, ⟨t, ht, hq⟩⟩
+  case unique =>
+    intro s _ q r hq hr
+    obtain_dep ⟨t, ht, hq⟩ := hq
+    obtain_dep ⟨v, hv, hr⟩ := hr
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b s t v ht hv
     subst v
-    balance [nkpair_unique_l, hZF.1])
+    balance [nkpair_unique_l, hZF.1]
   have he q : M.mem q T ↔ ∃ s, M.mem s S ∧ Ng_pair_d M B b s q :=
-    (hT q).trans (exists_congr fun s => and_congr_right fun _ => hφ s q)
+    hT q
   refine ⟨T, he, fun q hq => ?_⟩
   obtain_dep ⟨s, hs, t, ht, hq⟩ := (he q).mp hq
   balance [nkpair_name_l, check_name_l, check_range_l, hS]
@@ -47,7 +46,7 @@ local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 /-- 实际求值关系的精确图方程；输入是规范嵌入的地名称，输出是其泛型商类。 -/
-theorem ng_graph_l {b S} (hb : M.mem b B) (hS : ∀ s, M.mem s S → Name_d M B s)
+theoremₛ ng_graph_l .. (hb hS)
     (e : M.Domain → (E).Domain) (hv : ∀ a t, Check_d M b a t → Qval_d M B R z U t (e a)) :
     ∃ F : (E).Domain, (∀ p, p ∈ F → ∃ x y, KPair_d E p x y) ∧ ∀ x y, Entry_d E x y F ↔
       ∃ s, M.mem s S ∧ e s = x ∧ Qval_d M B R z U s y := by
@@ -82,11 +81,11 @@ theorem ng_graph_l {b S} (hb : M.mem b B) (hS : ∀ s, M.mem s S → Name_d M B 
     exact ⟨p, hp, (members p).mpr ⟨s, hs, y, hy, hp⟩⟩
 
 /-- 名称集合的规范像到 N[G] 的满射存在于泛型扩张内部。 -/
-theorem ng_surjection_l {b N S} {Y : (E).Domain} (hb : M.mem b B) (hS : Ng_source_d M B N S)
+theoremₛ ng_surjection_l {b N S} {Y} (hb) (hS : Ng_source_d M B N S)
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
+    (e) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
-    (hv : ∀ a t, Check_d M b a t → Qval_d M B R z U t (e a)) :
+    (hv) :
     ∃ F : (E).Domain, (E).IsSetFunctionFromTo (kpair_interpretation_l E
       (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)) F (e S) Y ∧
       (E).IsSetSurjectiveOnto (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)) F (e S) Y := by

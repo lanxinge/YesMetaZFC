@@ -8,8 +8,8 @@ open Definitional.Project InnerModel Model.Forcing Model.Forcing.Internal Model.
 universe u
 variable {M : Structure.{u}}
 
-private theorem il_empty_name_l (kp : M.Models KP) (Q : M.Domain) : ∃ t, Name_d M Q t := by
-  obtain_dep ⟨e,he⟩ := KP.exists_empty kp
+private theoremₛ il_empty_name_l (kp : M.Models KP) (Q : M.Domain) : ∃ t, Name_d M Q t := by
+  obtainₛ e, he := ⟪∅[M]⟫
   exact ⟨e,name_empty_l M (KP.exists_pair kp) Q e he⟩
 
 /-- 弱地模型全部实际名称的原小图解释域。 -/
@@ -18,8 +18,8 @@ noncomputable def il_weak_names_l (kp : M.Models KP) (wf : _root_.WellFounded M.
   name_domain_l M wf (ground_setlike_l M) Q (il_empty_name_l kp Q)
 
 /-- 每个地面对象的检查名字在同一实际滤子下取规范坍塌值。 -/
-theorem il_weak_ground_image_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) {Q b : M.Domain} {U : M.Domain → Prop} (bQ : M.mem b Q) (hb : U b) :
+theoremₛ il_weak_ground_image_l (kp) (sep : Sep_schema_d M)
+    (wf : _root_.WellFounded M.mem) {Q b} {U} (bQ : M.mem b Q) (hb : U b) :
     let E := ext_structure_l (il_weak_names_l kp wf Q) U
     ∃ e : M.Domain → E.Domain, (∀ a, (e a).val = ground_map_l M wf a) ∧ Function.Injective e ∧
       ∀ a x, E.mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x := by
@@ -36,8 +36,8 @@ theorem il_weak_ground_image_l (kp : M.Models KP) (sep : Sep_schema_d M)
     ⟨fun h => Subtype.ext (show (e _).val = x.val from h),congrArg Subtype.val⟩)
 
 /-- 有界证书收集保持 KP，地面的归纳集用同一批检查名称搬运。 -/
-theorem il_weak_kp_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.WellFounded M.mem)
-    {Q R z : M.Domain} (O : Cond_order_d M Q R z) {U : M.Domain → Prop} (g : Generic_d M Q R z U) :
+theoremₛ il_weak_kp_l (kp sep wf)
+    {Q R z} (O : Cond_order_d M Q R z) {U} (g : Generic_d M Q R z U) :
     (ext_structure_l (il_weak_names_l kp wf Q) U).Models KP := by
   let W := il_weak_names_l kp wf Q
   let E := ext_structure_l W U
@@ -98,10 +98,10 @@ theorem il_weak_kp_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.Well
       (Axioms.Schema.collection_sat_iff_d ⟨a,f⟩ φ.toBinarySchema).mpr (val_collection_l kp sep wf K empty O g φ ⟨a,f⟩)
 
 /-- 原集合在弱解释扩张中有实际幂集，包含该扩张的全部命名子集。 -/
-theorem il_weak_ground_power_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf : _root_.WellFounded M.mem)
-    {Q R z b : M.Domain} (O : Cond_order_d M Q R z) {U : M.Domain → Prop}
-    (gen : Generic_d M Q R z U) (hb : U b) (A : M.Domain) :
+theoremₛ il_weak_ground_power_l (kp sep)
+    (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf)
+    .. (O) {U}
+    (gen : Generic_d M Q R z U) (hb) (A : M.Domain) :
     let E := ext_structure_l (il_weak_names_l kp wf Q) U
     ∃ a P : E.Domain, a.val = ground_map_l M wf A ∧ E.IsPowerSetOf P a := by
   let N := il_weak_names_l kp wf Q
@@ -131,9 +131,8 @@ private set_predicate Il_quot_code_d / il_quot_code_m (Q R T C w p) in M using h
 end
 
 /-- 用地面代表对的检查名字直接形成比较关系，所需集合仅为有界乘积。 -/
-theorem il_weak_comparison_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) {Q R b T C : M.Domain}
-    (O : Cond_order_d M Q R Q) {U : M.Domain → Prop} (gen : Generic_d M Q R Q U) (hb : U b) :
+theoremₛ il_weak_comparison_name_l (kp sep wf) {Q R b T C}
+    (O : Cond_order_d M Q R Q) {U} (gen : Generic_d M Q R Q U) (hb) :
     let E := ext_structure_l (il_weak_names_l kp wf Q) U
     ∃ (e : M.Domain → E.Domain) (S : E.Domain),
       (∀ a, (e a).val = ground_map_l M wf a) ∧
@@ -154,7 +153,7 @@ theorem il_weak_comparison_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact h⟩
   have ifull a y : V.mem y (i a) ↔ ∃ x, M.mem x a ∧ i x = y := ground_map_full_l M wf a y
   have ii := ground_map_injective_l M wf kp.1
-  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp C C
+  obtainₛ P, hP := ⟪C ×ₖ C⟫
   let ρ : Env M 4 := ⟨fun j => [Q,R,T,C].get j,fun _ => Q⟩
   let φ : BinarySchema 4 := {
     code := closedₛ il_quot_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
@@ -193,15 +192,15 @@ theorem il_weak_comparison_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
   exact ⟨g,f,hg,hf,ew ▸ image_kpair_l (N := E) e full c⟩
 
 /-- 同一实际解释扩张中构造有界代表关系，并验证其中每个非空子集都有关系极小元。 -/
-theorem id_weak_bounded_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ id_weak_bounded_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν t, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) t ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) t ν A)
-    (wf : _root_.WellFounded M.mem) {ω D J Q R b X T C : M.Domain}
+    (wf : _root_.WellFounded M.mem) {ω D J Q R b X T C}
     (hw : M.IsOmega ω) (ideal : Id_ideal_d D J) (prec : Id_precipitous_d ω D J)
     (O : Cond_order_d M Q R Q) (pos : Id_pos_carrier_d D J Q)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    {U : M.Domain → Prop} (gen : Generic_d M Q R Q U) (hb : U b)
+    {U} (gen : Generic_d M Q R Q U) (hb : U b)
     (well : Wf_rel_d X T) (pool : ∀ f, M.mem f C → Fn0_d D X f) :
     let E := ext_structure_l (il_weak_names_l kp wf Q) U
     ∃ (e : M.Domain → E.Domain) (S : E.Domain),

@@ -26,28 +26,28 @@ noncomputable def levyBound : Formula.LevyBound ℒ where
   relation := .membership
   domains := rfl
 
-theorem closed_decided (formula : Sentence ℒ) (hDelta : Formula.IsDelta0 levyBound formula) :
+theoremₛ closed_decided (formula : Sentence ℒ) (hDelta : Formula.IsDelta0 levyBound formula) :
     Derives theory [] formula ∨ Derives theory [] (.neg formula) :=
   FunctionFreeDelta0.closed_decided levyBound (fun symbol => nomatch symbol)
     (fun symbol => by cases symbol; intro h; cases h) theory formula hDelta
 
 /-- 当前纯固定点的最外层存在量词没有闭界项，故不能直接分类为 Δ₀。 -/
-theorem sentence_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.sentence := by
+theoremₛ sentence_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.sentence := by
   obtain_dep ⟨body, hBody⟩ := ReducedRosser.sentence_exists_body
   unfold PureRosser.sentence PureRosser.translate
   rw [hBody]
   exact FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
 
-theorem comparison_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.comparison := by
+theoremₛ comparison_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.comparison := by
   obtain_dep ⟨body, hBody⟩ := ReducedRosser.predicate_exists_body ReducedRosser.sentence
   unfold PureRosser.comparison PureRosser.translate
   rw [hBody]
   exact FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
 
 /-- 即使更换等价闭句，独立性成立时也不可能得到无参数纯 Δ₀ 代表。 -/
-theorem no_closed_delta0_equivalent
+theoremₛ no_closed_delta0_equivalent
     (hConsistent : Derives.Consistent theory ([] : Context ℒ []))
-    (formula : Sentence ℒ) (hDelta : Formula.IsDelta0 levyBound formula) :
+    (formula hDelta) :
     ¬ Derives theory [] (.iff PureRosser.sentence formula) := by
   intro hEquivalent
   have hIndependent := PureRosser.independent hConsistent
@@ -68,13 +68,13 @@ noncomputable def matrix {bound free : SortContext ℒ}
         (.neg (levyBound.membership (.bvar .here)
           ((negative.weakenBound setSort).weakenBound setSort))))))
 
-theorem matrix_delta0 {bound free : SortContext ℒ}
+theoremₛ matrix_delta0 {bound free}
     (omega positive negative : Term ℒ bound free setSort) :
     Formula.IsDelta0 levyBound (matrix omega positive negative) :=
   .neg (.bounded_exists _ (.conj (.rel _ _) (.bounded_forall _ (.neg (.rel _ _)))))
 
-theorem matrix_satisfies {bound free : SortContext ℒ} (env : Env ℳ bound free)
-    (omega positive negative : Term ℒ bound free setSort) :
+theoremₛ matrix_satisfies .. (env : Env ℳ bound free)
+    (omega positive negative) :
     (matrix omega positive negative).satisfies env ↔
       ¬ ∃ code, membership ℳ code (omega.eval env) ∧ membership ℳ code (positive.eval env) ∧
         ∀ smaller, membership ℳ smaller code → ¬ membership ℳ smaller (negative.eval env) := by
@@ -88,7 +88,7 @@ noncomputable def proofCondition (formula : SetSentence) : Formula ℒ [] [setSo
     (ReducedProofPresentation.presentation.graph.condition (.fvar .here : SetOpenTerm [.set])
       ((IntrinsicQuotation.quote formula).weakenFree Nonlogical.BasicSetTheory.SetSort.set))
 
-theorem proofCondition_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
+theoremₛ proofCondition_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
     (code : Carrier ℳ) :
     (proofCondition formula).satisfies (templateEnv (.cons code .nil)) ↔
       PureNaturalRosserAgreement.Proof (E hℳ).model code formula := by
@@ -110,7 +110,7 @@ noncomputable def proofSetGraph (formula : SetSentence) : Formula ℒ [] [setSor
     (.conj (levyBound.membership (.bvar .here) (.fvar (.there .here)))
       (applyTemplate (proofCondition formula) (.cons (.bvar .here) .nil))))
 
-theorem proofSetGraph_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
+theoremₛ proofSetGraph_correct (hℳ formula)
     (output ambient : Carrier ℳ) :
     (proofSetGraph formula).satisfies (templateEnv (.cons output (.cons ambient .nil))) ↔
       ∀ code, membership ℳ code output ↔ membership ℳ code ambient ∧
@@ -127,7 +127,7 @@ noncomputable def parameters (formula : SetSentence) : Formula ℒ [] [setSort,s
       (applyTemplate (proofSetGraph (.neg formula))
         (.cons (.fvar (.there (.there .here))) (.cons (.fvar .here) .nil))))
 
-theorem parameters_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
+theoremₛ parameters_correct (hℳ formula)
     (omega positive negative : Carrier ℳ) :
     (parameters formula).satisfies (templateEnv (.cons omega (.cons positive (.cons negative .nil)))) ↔
       omega = PureFinalArithmetic.w (E hℳ).model ∧
@@ -140,7 +140,7 @@ theorem parameters_correct (hℳ : Theory.Models ℳ theory) (formula : SetSente
   exact and_congr ((PureCompletedStage.realizes hℳ).function .omega .nil omega) Iff.rfl
 
 /-- 裸 ZFC 的实际纯分离给出两侧证明码集合，不添加集合存在性假设。 -/
-theorem parameters_exists (hℳ : Theory.Models ℳ theory) (formula : SetSentence) :
+theoremₛ parameters_exists (hℳ formula) :
     ∃ omega positive negative, (parameters formula).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))) :
         Env ℳ [] [setSort,setSort,setSort]) := by
@@ -154,7 +154,7 @@ theorem parameters_exists (hℳ : Theory.Models ℳ theory) (formula : SetSenten
     exact (hNegative code).trans (and_congr Iff.rfl (proofCondition_correct hℳ (.neg formula) code))
 
 /-- 参数由原模型的规范解释唯一确定，不能任意挑选以改变矩阵真值。 -/
-theorem parameters_unique (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
+theoremₛ parameters_unique (hℳ formula)
     {omega positive negative otherOmega otherPositive otherNegative : Carrier ℳ}
     (hFirst : (parameters formula).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil)))))
@@ -169,8 +169,7 @@ theorem parameters_unique (hℳ : Theory.Models ℳ theory) (formula : SetSenten
     extensionality hℳ _ _ (fun code => (hNegative code).trans (hOtherNegative code).symm)⟩
 
 /-- 指定实际集合参数后，纯 Δ₀ 矩阵精确表示规范扩张中的 Rosser 比较式否定。 -/
-theorem matrix_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
-    (omega positive negative : Carrier ℳ)
+theoremₛ matrix_correct (hℳ formula omega positive negative)
     (hParameters : (parameters formula).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))))) :
     (matrix (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
@@ -197,7 +196,7 @@ theorem matrix_correct (hℳ : Theory.Models ℳ theory) (formula : SetSentence)
     exact ⟨code, hCode, (hPositive code).mpr ⟨hCode, hProof⟩, fun smaller hLess hMember =>
       hSmaller smaller hLess (((hNegative smaller).mp hMember).2)⟩
 
-theorem sentence_iff_matrix (hℳ : Theory.Models ℳ theory) (omega positive negative : Carrier ℳ)
+theoremₛ sentence_iff_matrix (hℳ omega positive negative)
     (hParameters : (parameters ReducedRosser.sentence).satisfies
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))))) :
     PureRosser.sentence.TrueIn ℳ ↔
@@ -219,7 +218,7 @@ noncomputable def representation (formula : SetSentence) : Sentence ℒ :=
       (applyTemplate matrixBody
         (witnesses (τ := ℒ) (bound := []) (free := []) [setSort,setSort,setSort])))
 
-theorem representation_satisfies (formula : SetSentence) :
+theoremₛ representation_satisfies (formula) :
     (representation formula).TrueIn ℳ ↔ ∃ omega positive negative,
       (parameters formula).satisfies (templateEnv (.cons omega (.cons positive (.cons negative .nil))) :
         Env ℳ [] [setSort,setSort,setSort]) ∧
@@ -239,7 +238,7 @@ theorem representation_satisfies (formula : SetSentence) :
   · rintro ⟨omega, positive, negative, hParameters, hMatrix⟩
     exact ⟨.cons omega (.cons positive (.cons negative .nil)), hParameters, hMatrix⟩
 
-theorem representation_correct (hℳ : Theory.Models ℳ theory) :
+theoremₛ representation_correct (hℳ) :
     PureRosser.sentence.TrueIn ℳ ↔ (representation ReducedRosser.sentence).TrueIn ℳ := by
   rw [representation_satisfies]
   constructor
@@ -251,13 +250,13 @@ theorem representation_correct (hℳ : Theory.Models ℳ theory) :
     balance [Iff.mpr, sentence_iff_matrix]
 
 /-- 参数存在性及精确语义经已配置的纯公平调度给出裸 ZFC 普通推导等价。 -/
-theorem representation_derives : Derives theory []
+theoremₛ representation_derives : Derives theory []
     (.iff PureRosser.sentence (representation ReducedRosser.sentence)) := by
   apply Completeness.strong_completeness PureRosserSchedule.target
   intro ℳ hℳ
   exact representation_correct hℳ
 
-theorem representation_not_delta0 (formula : SetSentence) :
+theoremₛ representation_not_delta0 (formula) :
     ¬ Formula.IsDelta0 levyBound (representation formula) :=
   FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
 

@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 任一可数测度表示都有固定的地面互补树。沿实际规范地面像保持同一对树。 -/
-theorem rq_bounded_complement_l {ω P Q F T U W τ κ : M.Domain}
+theoremₛ rq_bounded_complement_l {ω P Q F T U W τ κ}
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P)
     (words : Fseq_space_d I ω Q F) (tree : Tree_d F T) (small : M.CardinalLessOrEqual I U ω)
     (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ)
@@ -48,20 +48,17 @@ theorem rq_bounded_complement_l {ω P Q F T U W τ κ : M.Domain}
 
 /-- 若一个地面测度表示的正投影等于实际实数量词，扩张中它仍等于该量词。
     两份地面秩和共同的名字预算允许见证实数在扩张中新出现。 -/
-theorem rq_forcing_exists_l {ω P Q F T U J P₀ Q₀ F₀ T₀ U₀ W τ κ : M.Domain}
-    (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P) (digits : Npair_d I ω J)
-    (words : Fseq_space_d I ω Q F) (tree : Tree_d F T) (small : M.CardinalLessOrEqual I U ω)
-    (pool : Rq_complete_pool_d ω P κ U)
-    (truth : ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω Q F T x ↔ Td_measured_projection_d ω P Q T U x))
+theoremₛ rq_forcing_exists_l {ω P Q F T U J P₀ Q₀ F₀ T₀ U₀ W τ κ}
+    (hw pair) (digits : Npair_d I ω J)
+    (words tree small pool truth)
     (pair₀ : M.IsCartesianProduct I Q₀ ω P₀) (words₀ : Fseq_space_d I ω Q₀ F₀) (tree₀ : Tree_d F₀ T₀)
     (small₀ : M.CardinalLessOrEqual I U₀ ω) (pool₀ : Rq_complete_pool_d ω P₀ κ U₀)
     (truth₀ : ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω Q₀ F₀ T₀ x ↔ Td_measured_projection_d ω P₀ Q₀ T₀ U₀ x))
     (same : ∀ x, Fn0_d ω ω x →
       (Tp_projection_d I ω ω Q₀ F₀ T₀ x ↔ ∃ y r, Fn0_d ω ω y ∧ Rp_d I J x y r ∧
         Tp_projection_d I ω ω Q F T r))
-    (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ)
-    (oκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (τκ : M.mem τ κ)
-    {B R V W' μ b : M.Domain} (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    (pow size oκ wκ τκ)
+    {B R V W' μ b} (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z B R B G).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))

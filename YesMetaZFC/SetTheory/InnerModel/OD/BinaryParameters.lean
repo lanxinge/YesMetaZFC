@@ -11,7 +11,7 @@ open Definitional.Project Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem bc_read_ob_l (hZF : M.Models ZF) {ω b r : M.Domain} (hω : M.IsOmega ω)
+theoremₛ bc_read_ob_l (hZF : M.Models ZF) {ω b r} (hω : M.IsOmega ω)
     (read : Bc_read_d (kp_pair_l (ZF.modelsKP hZF)) ω b r) : Ob_d b r := by
   let φ : BinarySchema 1 := { code := closedₛ bc_read_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩

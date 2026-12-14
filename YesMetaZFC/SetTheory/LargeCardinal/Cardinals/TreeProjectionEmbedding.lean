@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿实际初等图逐个搬运树内有限初段，所得外部枝保留原实数坐标。
     初段长度取背景内部的全部自然数。 -/
-theorem Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x : M.Domain}
+theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (wX : M.mem ω X) (aa : Rd_entry_d A A' j) (tt : Rd_entry_d T T' j)
@@ -19,7 +19,7 @@ theorem Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x : M.Domain}
     (p : Tp_projection_d I ω ω A F T x) : Tp_projection_d I ω ω A' F' T' x := by
   obtain_dep ⟨q,fq,branch,proj⟩ := p
   have nat := map.natural_l Z hw tx ty src dst wX
-  obtain_dep ⟨f,cut⟩ := ZF.exists_restriction Z I j A
+  obtainₛ f, cut := ⟪j ↾ A⟫ using I
   have typed := cut.isSetFunctionFromTo map.1.1 (tx A (map.1.1.input_mem_of_pairMember aa))
   have into {u v} (uv : Rd_entry_d u v f) : M.mem v A' := by
     obtain_dep ⟨ha,h⟩ := (cut.2 u v).mp uv
@@ -75,7 +75,7 @@ set_predicate Tp_chart_d / tp_chart_m (w H A F T) in M using Z.1, (kp_pair_l (ZF
 end
 
 /-- 原字母、全部有限列及树作为一组参数沿初等图一起搬运。 -/
-theorem Tp_chart_d.map_l {N : Structure.{v}} (ZN : N.Models ZF)
+theoremₛ Tp_chart_d.map_l {N : Structure.{v}} (ZN : N.Models ZF)
     {e : M.Domain → N.Domain} (el : Pe_d e) {w H A F T : M.Domain}
     (tree : Tp_chart_d Z w H A F T) : Tp_chart_d ZN (e w) (e H) (e A) (e F) (e T) := by
   let ρ : Env M 5 := ⟨fun i => [w,H,A,F,T].get i,fun _ => w⟩
@@ -86,9 +86,9 @@ theorem Tp_chart_d.map_l {N : Structure.{v}} (ZN : N.Models ZF)
 
 /-- 传递模型中的树对模型内旧实数的投影判断，在背景中精确成立。
     反向使用实数截面树的实际秩。 -/
-theorem Tp_chart_d.external_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ Tp_chart_d.external_l .. (src) (tr : M.TransitiveSet X)
     (C : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
-    {w H A F T : (smdl_structure_l I (R := R) src.1.2.1).Domain}
+    {w H A F T}
     (chart : Tp_chart_d (ZFC.models_zf_l C) w H A F T) (hw : M.IsOmega w.val) :
     Fseq_space_d I w.val A.val F.val ∧
     ∀ x : (smdl_structure_l I (R := R) src.1.2.1).Domain, Fn0_d w.val w.val x.val →
@@ -106,14 +106,12 @@ theorem Tp_chart_d.external_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.
     by balance [tp_projection_reflect_l, ZFC.dc_l]⟩
 
 /-- 原模型拥有的实数被初等图固定，且树在该实数处的外部投影双向保持。 -/
-theorem Tp_chart_d.real_image_l {ω c X R d Y S j : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (dst : Smem_d I d Y S)
-    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (C : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC) (map : Smap_d I ω c d X Y j)
+theoremₛ Tp_chart_d.real_image_l {ω c X R d Y S j : M.Domain}
+    (hw src dst tx ty C map)
     {e : (smdl_structure_l I (R := R) src.1.2.1).Domain → (smdl_structure_l I (R := S) dst.1.2.1).Domain}
     (el : Pe_d e) (read : ∀ t, Rd_entry_d t.val (e t).val j)
     {w H A F T x : (smdl_structure_l I (R := R) src.1.2.1).Domain}
-    (chart : Tp_chart_d (ZFC.models_zf_l C) w H A F T)
+    (chart)
     (weq : w.val = ω) (fx : Fn0_d ω ω x.val) :
     Fseq_space_d I ω (e A).val (e F).val ∧
     (Tp_projection_d I ω ω A.val F.val T.val x.val ↔

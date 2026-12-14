@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.EM.InternalParameters
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.DefinableColors
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Card.FiniteSequenceNumbering
 
 section _merged_0_InternalTailColors
@@ -36,14 +36,14 @@ set_predicate Ep_task_formula_d / ep_task_m (j b h n k l w) in M satisfies ep_ta
   ⟪∃ v a t e, kpair0_sat_l(j, b, v) ∧ kpair0_sat_l(v, h, a) ∧ kpair0_sat_l(a, n, t) ∧ kpair0_sat_l(t, k, e) ∧
     kpair0_sat_l(e, l, w)⟫
 
-theorem ep_task_sat_l (hE : Extensional M) {d} (σ : Env M d) (j b h n k l w : Term d) :
+theoremₛ ep_task_sat_l (hE : Extensional M) {d} (σ : Env M d) (j b h n k l w : Term d) :
     Formula.satisfies σ (ep_task_m j b h n k l w) ↔
       Ep_task_d (j.eval σ) (b.eval σ) (h.eval σ) (n.eval σ) (k.eval σ) (l.eval σ) (w.eval σ) := by
   simp only [ep_task_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     kpair0_sat_l hE,Definitional.Term.eval_weaken]
   exact ⟨fun h => ⟨h⟩,Ep_task_d.code⟩
 
-theorem Ep_task_d.unique_l {j d h n k l w d' h' n' k' l' w' : M.Domain}
+theoremₛ Ep_task_d.unique_l {j d h n k l w d' h' n' k' l' w' : M.Domain}
     (a : Ep_task_d j d h n k l w) (b : Ep_task_d j d' h' n' k' l' w') :
     d = d' ∧ h = h' ∧ n = n' ∧ k = k' ∧ l = l' ∧ w = w' := by
   obtain_dep ⟨q,r,s,t,jq,qr,rs,st,tv⟩ := a.code
@@ -85,7 +85,7 @@ structure Ep_homogeneous_d (I : kpair_convention_l.Interpretation M)
     ∀ s t, Ep_tuple_d I m H s → Ep_tuple_d I m H t →
       (Ep_eq_d I ω κ c X u o p l w h n k s ↔ Ep_eq_d I ω κ c X u o p l w h n k t)
 
-private theorem ep_task_pool_l (z : M.Models ZF) {ω T W μ : M.Domain}
+private theoremₛ ep_task_pool_l (z : M.Models ZF) {ω T W μ}
     (hw : M.IsOmega ω) (hm : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP z)) ω μ)
     (smallT : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) T μ)
     (smallW : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) W μ) :
@@ -95,11 +95,11 @@ private theorem ep_task_pool_l (z : M.Models ZF) {ω T W μ : M.Domain}
       ∀ d h n k l w, M.mem d ω → M.mem h ω → M.mem n ω → M.mem k ω → M.mem l T → M.mem w W →
         ∃ j, M.mem j J ∧ Ep_task_d j d h n k l w := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨V,hV⟩ := ZF.exists_cartesianProduct z I T W
-  obtain ⟨D₀,p₀⟩ := ZF.exists_cartesianProduct z I ω V
-  obtain ⟨D₁,p₁⟩ := ZF.exists_cartesianProduct z I ω D₀
-  obtain ⟨D₂,p₂⟩ := ZF.exists_cartesianProduct z I ω D₁
-  obtain ⟨J,p₃⟩ := ZF.exists_cartesianProduct z I ω D₂
+  obtainₛ V, hV := ⟪T × W⟫ using I
+  obtainₛ D₀, p₀ := ⟪ω × V⟫ using I
+  obtainₛ D₁, p₁ := ⟪ω × D₀⟫ using I
+  obtainₛ D₂, p₂ := ⟪ω × D₁⟫ using I
+  obtainₛ J, p₃ := ⟪ω × D₂⟫ using I
   have small {Y D : M.Domain} (prod : M.IsCartesianProduct I D ω Y) (h : M.CardinalLessOrEqual I Y μ) :=
     ZF.infinite_product_l I z hw hm hm.2 h prod
   refine ⟨J,by balance [small, ZF.infinite_product_l] ,?_,?_⟩
@@ -120,8 +120,8 @@ private theorem ep_task_pool_l (z : M.Models ZF) {ω T W μ : M.Domain}
       (p₀ c).mpr ⟨k,hk,e,(hV e).mpr ⟨l,hl,w,hw,ew⟩,ce⟩,bc⟩,ab⟩,ja⟩,⟨a,b,c,e,ja,ab,bc,ce,ew⟩⟩
 
 /-- 真实小模板池同时产生两类着色。可以在原不可分辨集内部选取齐化集。 -/
-theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (measure : Nm_measure_d κ U) (large : M.mem H₀ U)
+theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
+    (hw) (ord : M.IsOrdinal κ) (measure : Nm_measure_d κ U) (large : M.mem H₀ U)
     (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP z)) ω μ)
     (hB : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) B μ)
     (codes : Scode_d (kp_pair_l (ZF.modelsKP z)) ω C)
@@ -139,25 +139,28 @@ theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Doma
   have wsmall := ZF.fseq_bound_l I z hw hμ (alphabet.bound_l z hw ho hp hμ hB) words
   obtain_dep ⟨J,⟨e,ie⟩,decode,encode⟩ := ep_task_pool_l z hw hμ tsmall wsmall
   obtain_dep ⟨S,tuples⟩ := ZF.fseq_space_exists_l I z hw κ
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet z S
+  obtainₛ P, power := ⟪𝒫(S)⟫
   let θ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   let ψ : BinarySchema 0 := {
     code := closedₛ set[2] ⟪∃ b h n l w, ⌜ep_task_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,b,h,n,⌜(.newest : Term 2)⌝ₛ,l,w)⟫ }
   have ar j k : ψ.denote θ j k ↔ ∃ b h n l w, Ep_task_d j b h n k l w := by
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,ep_task_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨K,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote z I ψ θ (source := J) (target := ω) (by
+  obtainₛ K, fn, read := ⟪j ∈ J ↦ k ∈ ω | ar(j, k)⟫ using I
+  case total =>
     intro j hj
     obtain_dep ⟨b,h,n,k,l,w,_,_,_,_,_,_,task⟩ := decode j hj
-    exact ⟨k,(ar j k).mpr ⟨b,h,n,l,w,task⟩⟩) (by
+    exact ⟨k,⟨b,h,n,l,w,task⟩⟩
+  case unique =>
     intro j _ a b ha hb
-    obtain_dep ⟨d,h,n,l,w,ta⟩ := (ar j a).mp ha
-    obtain_dep ⟨d',h',n',l',w',tb⟩ := (ar j b).mp hb
-    exact (ta.unique_l tb).2.2.2.1) (by
+    obtain_dep ⟨d,h,n,l,w,ta⟩ := ha
+    obtain_dep ⟨d',h',n',l',w',tb⟩ := hb
+    exact (ta.unique_l tb).2.2.2.1
+  case bound =>
     intro j a hj ha
     obtain_dep ⟨d,h,n,k,l,w,_,_,_,hk,_,_,task⟩ := decode j hj
-    obtain_dep ⟨d',h',n',l',w',ta⟩ := (ar j a).mp ha
-    exact (task.unique_l ta).2.2.2.1 ▸ hk)
+    obtain_dep ⟨d',h',n',l',w',ta⟩ := ha
+    exact (task.unique_l ta).2.2.2.1 ▸ hk
   let σ : Env M 7 := ⟨fun i => [ω,κ,c,X,u,o,p].get i,fun _ => ω⟩
   let φ : BinarySchema 7 := {
     code := closedₛ ep_test_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
@@ -165,7 +168,7 @@ theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Doma
   obtain_dep ⟨F,col,readCol⟩ := mh_defined_colors_l z (J := J) power φ σ
   obtain_dep ⟨H₁,hH₁,all⟩ := mh_simultaneous_l z hw ord measure.ultra measure.normal measure.complete
     tuples power hμκ ie (fn0_of_function_l kp fn) col
-  obtain_dep ⟨H,inter⟩ := KP.intersection_exists_d kp H₁ H₀
+  obtainₛ H, inter := ⟪z ∈ H₁ | z ∈ H₀⟫
   have hHU := FilterZF.inter_mem_d measure.ultra.1 hH₁ large inter
   have mono : M.MemberSubset H H₁ := fun x hx => ((inter x).mp hx).1
   have test {j d h n k l w m s : M.Domain} (task : Ep_task_d j d h n k l w)
@@ -185,7 +188,7 @@ theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Doma
       (hs : Ep_tuple_d I k H s) (ht : Ep_tuple_d I k H t) :
       ∃ j, Ep_task_d j d h n k l w ∧ (φ.denote σ j s ↔ φ.denote σ j t) := by
     obtain_dep ⟨j,hj,task⟩ := encode d h n k l w hd hh hn hk hl hw₀
-    have arity := (read j k).mpr ⟨hj,(ar j k).mpr ⟨d,h,n,l,w,task⟩⟩
+    have arity := (read j k).mpr ⟨hj,⟨d,h,n,l,w,task⟩⟩
     obtain_dep ⟨D,_,color⟩ := col.2.1 j hj
     have together := (all j k D arity color).mono_l I mono
     have subH := measure.ultra.1.1 H hHU

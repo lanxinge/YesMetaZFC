@@ -23,16 +23,16 @@ noncomputable def verdict_l (e : Nat) : Nat → Nat
   | 0 => 0
   | n+1 => if verdict_l e n = 0 then event_l e n else verdict_l e n
 
-private theorem observe_rec_m {p e s : Nat → Nat} (hp : Rec_d p) (he : Rec_d e) (hs : Rec_d s) :
+private theoremₛ observe_rec_m {p e s} (hp : Rec_d p) (he : Rec_d e) (hs : Rec_d s) :
     Rec_d (fun x => observe_l (p x) (e x) (s x)) :=
   Universal.sim_rec_m hs.snd_m hp (he.pair_m hs.fst_m)
 
-private theorem event_rec_m {e s : Nat → Nat} (he : Rec_d e) (hs : Rec_d s) :
+private theoremₛ event_rec_m .. (he hs) :
     Rec_d (fun x => event_l (e x) (s x)) :=
   Rec_d.if_eq_m (observe_rec_m he.fst_m he hs) (.const_m 2) (.const_m 1)
     (Rec_d.if_eq_m (observe_rec_m he.snd_m he hs) (.const_m 2) (.const_m 2) (.const_m 0))
 
-theorem verdict_rec_m {e d : Nat → Nat} (he : Rec_d e) (hd : Rec_d d) :
+theoremₛ verdict_rec_m {e d} (he) (hd : Rec_d d) :
     Rec_d (fun x => verdict_l (e x) (d x)) := by
   let g (z : Nat) := if snd_l (snd_l z) = 0 then event_l (fst_l z) (fst_l (snd_l z)) else snd_l (snd_l z)
   have r : Rec_d (fun z => snd_l (snd_l z)) := .snd_m (.snd_m .id_m)
@@ -44,13 +44,13 @@ theorem verdict_rec_m {e d : Nat → Nat} (he : Rec_d e) (hd : Rec_d d) :
     | succ n ih => simp only [run_l, g, fst_pair_l, snd_pair_l, ih, verdict_l]
   simpa only [eq] using Rec_d.run_m (.const_m 0) hg he hd
 
-theorem persist_m {e i j : Nat} (hi : verdict_l e i ≠ 0) (h : i ≤ j) :
+theoremₛ persist_m {e i j} (hi : verdict_l e i ≠ 0) (h : i ≤ j) :
     verdict_l e j = verdict_l e i := by
   induction h with
   | refl => rfl
   | step _ ih => simp [verdict_l, ih, hi]
 
-private theorem accepts_m (c : code_m) (e : Nat) :
+private theoremₛ accepts_m (c : code_m) (e : Nat) :
     (∃ s, observe_l (Universal.index_l c) e s = 2) ↔ ∃ t, eval_l c (pair_l e t) = 1 := by
   constructor
   · rintro ⟨s, hs⟩
@@ -61,7 +61,7 @@ private theorem accepts_m (c : code_m) (e : Nat) :
     obtain_dep ⟨k, hk⟩ := Universal.complete_m c (pair_l e t)
     exact ⟨pair_l t k, by simp only [observe_l, fst_pair_l, snd_pair_l, hk k (Nat.le_refl _), ht]⟩
 
-private theorem forced_m {e s v : Nat} (h : event_l e s = v) (ok : ∀ i, event_l e i = 0 ∨ event_l e i = v) :
+private theoremₛ forced_m {e s v} (h : event_l e s = v) (ok : ∀ i, event_l e i = 0 ∨ event_l e i = v) :
     verdict_l e (s+1) = v := by
   have all (n : Nat) : verdict_l e n = 0 ∨ verdict_l e n = v := by
     induction n with
@@ -73,7 +73,7 @@ private theorem forced_m {e s v : Nat} (h : event_l e s = v) (ok : ∀ i, event_
   rcases all s with z | z <;> simp [verdict_l, z, h]
 
 /-- 每个递归集合都有一个坐标，树在这个坐标强制与该集合相反的方向。 -/
-theorem diagonal_m {P : Nat → Prop} (hp : RecSet_d P) :
+theoremₛ diagonal_m {P} (hp : RecSet_d P) :
     ∃ e d, (P e ∧ verdict_l e d = 1) ∨ (¬ P e ∧ verdict_l e d = 2) := by
   obtain_dep ⟨⟨p, h₀, ep⟩, q, h₁, eq⟩ := hp
   obtain ⟨u, rfl⟩ := PrimitiveRecursive.complete_m h₀
@@ -98,12 +98,12 @@ theorem diagonal_m {P : Nat → Prop} (hp : RecSet_d P) :
 /-- 两个可枚举的方向要求。true 表示要求右行。 -/
 noncomputable def side_d (b : Bool) (e : Nat) : Prop := ∃ d, verdict_l e d = if b then 2 else 1
 
-theorem side_ce_m (b : Bool) : Ce_d (side_d b) := by
+theoremₛ side_ce_m (b : Bool) : Ce_d (side_d b) := by
   have h := (verdict_rec_m (Rec_d.prim_m .left) (Rec_d.prim_m .right)).graph_m
     primitive_l.id_m (primitive_l.const_m (if b then 2 else 1))
   exact h.ex_m.congr_m (fun _ => by simp only [fst_pair_l, snd_pair_l, side_d])
 
-theorem sides_disjoint_m {e : Nat} (h : side_d true e) : ¬ side_d false e := by
+theoremₛ sides_disjoint_m {e} (h : side_d true e) : ¬ side_d false e := by
   rintro ⟨k, hk⟩
   obtain_dep ⟨j, hj⟩ := h
   change verdict_l e k = 1 at hk
@@ -112,7 +112,7 @@ theorem sides_disjoint_m {e : Nat} (h : side_d true e) : ¬ side_d false e := by
   · have eq := persist_m (show verdict_l e j ≠ 0 by omega) le; omega
   · have eq := persist_m (show verdict_l e k ≠ 0 by omega) le; omega
 
-theorem no_separator_m {P : Nat → Prop} (hp : RecSet_d P)
+theoremₛ no_separator_m {P} (hp)
     (yes : ∀ e, side_d true e → P e) (no : ∀ e, side_d false e → ¬ P e) : False := by
   obtain_dep ⟨e, k, ⟨p, h⟩ | ⟨p, h⟩⟩ := diagonal_m hp
   · exact no e ⟨k, h⟩ p
@@ -138,7 +138,7 @@ private noncomputable def gate_l (z : Nat) : Nat :=
   let b := (a.testBit (a.log2-(i+1))).toNat
   if v=1 then (if b=0 then 1 else 0) else if v=2 then (if b=1 then 1 else 0) else 1
 
-private theorem gate_rec_m : Rec_d gate_l := by
+private theoremₛ gate_rec_m : Rec_d gate_l := by
   have a : Rec_d fst_l := .prim_m .left
   have i : Rec_d snd_l := .prim_m .right
   have d := Rec_d.log2_m.comp_m a
@@ -151,17 +151,17 @@ private theorem gate_rec_m : Rec_d gate_l := by
 
 noncomputable def tree_d (a : Nat) : Prop := a ≠ 0 ∧ all_l gate_l a a.log2 = 1
 
-theorem tree_rec_m : RecSet_d tree_d :=
+theoremₛ tree_rec_m : RecSet_d tree_d :=
   (RecSet_d.eq_m primitive_l.id_m (primitive_l.const_m 0)).not_m.and_m
     (RecSet_d.of_rec_m (gate_rec_m.all_m Rec_d.id_m Rec_d.log2_m))
 
-private theorem gate_iff_m (a i : Nat) : gate_l (pair_l a i) = 1 ↔
+private theoremₛ gate_iff_m (a i : Nat) : gate_l (pair_l a i) = 1 ↔
     (verdict_l i a.log2 = 1 → a.testBit (a.log2-(i+1)) = false) ∧
     (verdict_l i a.log2 = 2 → a.testBit (a.log2-(i+1)) = true) := by
   by_cases h : verdict_l i a.log2 = 1 <;> by_cases k : verdict_l i a.log2 = 2 <;>
     cases b : a.testBit (a.log2-(i+1)) <;> simp_all [gate_l]
 
-theorem word_mem_m (f : Nat → Bool) (n : Nat) : tree_d (word_l f n) ↔
+theoremₛ word_mem_m (f : Nat → Bool) (n : Nat) : tree_d (word_l f n) ↔
     ∀ i < n, (verdict_l i n = 1 → f i = false) ∧ (verdict_l i n = 2 → f i = true) := by
   rw [tree_d, and_iff_right (word_ne_zero_m f n), word_height_m, all_iff_l]
   apply forall_congr'
@@ -170,7 +170,7 @@ theorem word_mem_m (f : Nat → Bool) (n : Nat) : tree_d (word_l f n) ↔
   intro hi
   rw [gate_iff_m, word_height_m, word_bit_m f hi]
 
-theorem prefix_m {f : Nat → Bool} {k n : Nat} (hk : k ≤ n) (h : tree_d (word_l f n)) :
+theoremₛ prefix_m {f} {k n} (hk : k ≤ n) (h : tree_d (word_l f n)) :
     tree_d (word_l f k) := by
   apply (word_mem_m f k).mpr
   intro i hi
@@ -178,14 +178,14 @@ theorem prefix_m {f : Nat → Bool} {k n : Nat} (hk : k ≤ n) (h : tree_d (word
   exact ⟨fun v => ok.1 ((persist_m (by omega) hk).trans v),
     fun v => ok.2 ((persist_m (by omega) hk).trans v)⟩
 
-theorem levels_m (n : Nat) : ∃ f : Nat → Bool, ∀ k ≤ n, tree_d (word_l f k) := by
+theoremₛ levels_m (n) : ∃ f : Nat → Bool, ∀ k ≤ n, tree_d (word_l f k) := by
   refine ⟨fun i => decide (verdict_l i n = 2), fun k hk => (word_mem_m _ k).mpr ?_⟩
   intro i _
   constructor <;> intro h
   all_goals simp [persist_m (i := k) (e := i) (by omega) hk, h]
 
 /-- 无限路径恰好分离两个可枚举方向集。 -/
-theorem path_iff_separator_m (f : Nat → Bool) :
+theoremₛ path_iff_separator_m (f) :
     (∀ n, tree_d (word_l f n)) ↔
     (∀ i, side_d true i → f i = true) ∧ (∀ i, side_d false i → f i = false) := by
   constructor
@@ -201,7 +201,7 @@ theorem path_iff_separator_m (f : Nat → Bool) :
   · rintro ⟨yes, no⟩ n
     exact (word_mem_m f n).mpr (fun i _ => ⟨fun h => no i ⟨n, h⟩, fun h => yes i ⟨n, h⟩⟩)
 
-theorem no_rec_path_m {P : Nat → Prop} (hp : RecSet_d P) {f : Nat → Bool}
+theoremₛ no_rec_path_m {P} (hp : RecSet_d P) {f}
     (hf : ∀ i, P i ↔ f i = true) (path : ∀ n, tree_d (word_l f n)) : False := by
   obtain_dep ⟨yes, no⟩ := (path_iff_separator_m f).mp path
   exact no_separator_m hp (fun i h => (hf i).mpr (yes i h)) (fun i h p => by

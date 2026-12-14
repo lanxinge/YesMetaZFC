@@ -17,11 +17,11 @@ noncomputable def successorOrderBody : SetOpenFormula [.set,.set] := (.fvar .her
 noncomputable def orderCode (𝒩 : Structure.{0,0,0,x} signature) (first second : 𝒩.Carrier .set) :=
   formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) orderBody
 
-theorem successor_symbol (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ successor_symbol (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     node 𝒩 FunctionSymbol.successor.ctorIdx [] = numeral 𝒩 ObjectNumeralSyntax.successorSymbol :=
   PureSourceHornConstruction.node_numerals h𝒩 _ []
 
-theorem order_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ order_zero (h𝒩)
     {left first second : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
@@ -38,24 +38,23 @@ theorem order_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [hZero] at h
   rwa [(PureSourceNumeralSyntax.zero_iff h𝒩 hs).mp hSecond]
 
-theorem order_successor_derives : Derives intrinsic_zfc_theory []
+theoremₛ order_successor_derives : Derives intrinsic_zfc_theory []
     (.imp (.disj orderBody equalityBody) successorOrderBody) := by
   apply source_complete
   intro 𝒩 h𝒩 env
   exact (successor_spec h𝒩 _ _).mpr
 
-theorem not_order_successor_derives : Derives intrinsic_zfc_theory []
+theoremₛ not_order_successor_derives : Derives intrinsic_zfc_theory []
     (.imp (.neg orderBody) (.imp (.neg equalityBody) (.neg successorOrderBody))) := by
   apply source_complete
   intro 𝒩 h𝒩 env hm he hs
   exact ((successor_spec h𝒩 _ _).mp hs).elim hm he
 
 /-- 正后继步允许已有的严格序证明或等式证明。 -/
-theorem order_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ order_successor (h𝒩)
     {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
-    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
+    (hl) (hr : mem 𝒩 right (w 𝒩))
+    (hf hs hFirst) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
     (hProof : ProvableCode 𝒩 (orderCode 𝒩 first second) ∨ ProvableCode 𝒩 (node 𝒩 3 [first, second])) :
     ProvableCode 𝒩 (orderCode 𝒩 first (PureSourceNumeralSyntax.next 𝒩 second)) := by
   let values := ObjectCodeInstantiation.prepend first (fun _ => second)
@@ -71,11 +70,9 @@ theorem order_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   change ProvableCode 𝒩 (orderCode 𝒩 first (node 𝒩 2 [(node 𝒩 FunctionSymbol.successor.ctorIdx []), second])) at h
   rwa [successor_symbol h𝒩] at h
 
-theorem not_order_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {left right first second : 𝒩.Carrier .set}
-    (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
-    (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
-    (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
+theoremₛ not_order_successor (h𝒩)
+    {left right first second}
+    (hl hr hf hs hFirst) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
     (hOrder : ProvableCode 𝒩 (node 𝒩 4 [orderCode 𝒩 first second]))
     (hEqual : ProvableCode 𝒩 (node 𝒩 4 [node 𝒩 3 [first, second]])) :
     ProvableCode 𝒩 (node 𝒩 4 [orderCode 𝒩 first (PureSourceNumeralSyntax.next 𝒩 second)]) := by

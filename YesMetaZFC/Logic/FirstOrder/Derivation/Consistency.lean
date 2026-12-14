@@ -28,7 +28,7 @@ def Inconsistent {σ : Signature.{u, v, w}}
 namespace Consistent
 
 /-- 一致性沿上下文子集向下保持。 -/
-theorem mono {σ : Signature.{u, v, w}}
+theoremₛ mono {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {small large : Context σ free}
     (hLarge : Consistent T large)
@@ -37,7 +37,7 @@ theorem mono {σ : Signature.{u, v, w}}
   fun hFalse => hLarge (hFalse.context_weaken hSubset)
 
 /-- 一致性沿理论包含关系向下保持。 -/
-theorem theory_mono {σ : Signature.{u, v, w}}
+theoremₛ theory_mono {σ : Signature.{u, v, w}}
     {T U : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     (hU : Consistent U Γ) (hSubset : Theory.Extends U T) :
@@ -47,7 +47,7 @@ theorem theory_mono {σ : Signature.{u, v, w}}
 end Consistent
 
 /-- 在上下文头部加入公式后不一致，等价于原上下文推出其否定。 -/
-theorem inconsistent_cons_iff {σ : Signature.{u, v, w}}
+theoremₛ inconsistent_cons_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free} :
     Inconsistent T (formula :: Γ) ↔
@@ -60,7 +60,7 @@ theorem inconsistent_cons_iff {σ : Signature.{u, v, w}}
     balance [imp_elim, (logical_axiom (.explosion formula .falsum))]
 
 /-- 在上下文头部加入公式后仍一致，等价于原上下文不能推出其否定。 -/
-theorem consistent_cons_iff {σ : Signature.{u, v, w}}
+theoremₛ consistent_cons_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free} :
     Consistent T (formula :: Γ) ↔

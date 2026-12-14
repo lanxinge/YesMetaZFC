@@ -9,7 +9,7 @@ universe u v w z
 variable {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
 variable {ℳ : Structure.{u, v, w, z} σ}
 
-theorem insert_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ)
+theoremₛ insert_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ)
     (n i a : ℳ.Carrier s) :
     (Logic.Arithmetic.FiniteRange.insert_m φ).satisfies (((η.pushFree n).pushFree i).pushFree a) ↔
       φ.satisfies ((η.pushFree i).pushFree a) := by
@@ -23,7 +23,7 @@ theorem insert_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ)
     | here => rfl
     | there v => cases v <;> rfl
 
-theorem bound_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ) (n : ℳ.Carrier s)
+theoremₛ bound_sat_m (φ η n)
     (L : ∀ {Θ : SortContext σ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (R : ℳ.Carrier s → ℳ.Carrier s → Prop)
     (hL : ∀ (η : Env ℳ [] (s :: s :: s :: s :: Δ)) (t u : Term σ [] (s :: s :: s :: s :: Δ) s),
@@ -34,7 +34,7 @@ theorem bound_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ) (n
     Formula.satisfies_forallFreeTop, Formula.satisfies, hL, insert_sat_m]
   rfl
 
-theorem function_sat_m (φ : OpenFormula σ (s :: Δ)) (η : Env ℳ [] Δ) :
+theoremₛ function_sat_m (φ : OpenFormula σ (s :: Δ)) (η) :
     (Logic.Arithmetic.FiniteRange.function_m φ).satisfies η ↔
       ∃ a, φ.satisfies (η.pushFree a) ∧ ∀ c, φ.satisfies (η.pushFree c) → c = a := by
   have h (a c : ℳ.Carrier s) :
@@ -51,9 +51,7 @@ theorem function_sat_m (φ : OpenFormula σ (s :: Δ)) (η : Env ℳ [] Δ) :
     Formula.satisfies, Formula.satisfies_forallFreeTop, h]
   rfl
 
-theorem segment_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ) (n : ℳ.Carrier s)
-    (L : ∀ {Θ : SortContext σ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
-    (R : ℳ.Carrier s → ℳ.Carrier s → Prop)
+theoremₛ segment_sat_m (φ η n L R)
     (hL : ∀ (η : Env ℳ [] (s :: s :: Δ)) (t u : Term σ [] (s :: s :: Δ) s),
       (L t u).satisfies η ↔ R (t.eval η) (u.eval η)) :
     (Logic.Arithmetic.FiniteRange.segment_m φ L).satisfies (η.pushFree n) ↔

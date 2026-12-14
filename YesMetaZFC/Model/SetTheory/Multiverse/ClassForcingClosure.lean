@@ -8,7 +8,7 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project InnerModel Internal Model.Forcing.Internal Model.SmallGraph
 universe u
 
-theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (P : Mv_poset_m M w) (pres : P.preserves_d) :
     ∃ (G : SG_set.{u}) (N : (gh_sg_m hw).world_m), Gh_family_d (gh_sg_m hw) N.code ∧
@@ -17,7 +17,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let I := B.pair_l
   obtain_dep ⟨cM,sat,count⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   let J := V.pair_l
   obtain_dep ⟨K,KZ,Kc,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ sat count

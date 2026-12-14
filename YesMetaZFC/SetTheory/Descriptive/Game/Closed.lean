@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 闭集的规范前缀树表示 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -11,7 +11,7 @@ set_predicate Cl_d / cl_m (A B K) in M :=
   ⟪K ⊆ B ∧ (∃ U, cm_sat_l(B, K, U) ∧ open_sat_l(A, B, U))⟫
 
 omit I in
-theorem closed_tree_l (hKP : M.Models KP) {A B K : M.Domain} :
+theoremₛ closed_tree_l (hKP : M.Models KP) {A B K : M.Domain} :
     Cl_d A B K ↔ ∃ T, Tree_d A T ∧ Body_d A B T K := by
   constructor
   · rintro ⟨hKB, U, hU, ho⟩
@@ -21,14 +21,14 @@ theorem closed_tree_l (hKP : M.Models KP) {A B K : M.Domain} :
     exact ⟨fun x hx => ((hb x).mp hx).1, tree_body_closed_l hKP hb⟩
 
 omit I in
-theorem closed_ktree_l (hKP : M.Models KP) {A B K : M.Domain} (h : Cl_d A B K) :
+theoremₛ closed_ktree_l (hKP) {A B K : M.Domain} (h : Cl_d A B K) :
     ∃ T, Ktree_d A K T ∧ Tree_d A T ∧ Body_d A B T K ∧ ∀ U, Ktree_d A K U → U = T := by
   obtain_dep ⟨hKB, U, hU, ho⟩ := h
   obtain_dep ⟨T, hk, ht, hb⟩ := tree_of_closed_l hKP hKB hU ho
   exact ⟨T, hk, ht, hb, fun U hu => ktree_unique_l hKP.1 hu hk⟩
 
 /-- 规范树中的每个节点都有下一层延拓，包括非标准长度的节点。 -/
-theorem ktree_pruned_l (hZF : M.Models ZF) {ω A B K T} (hB : Baire_d I ω B)
+theoremₛ ktree_pruned_l (hZF : M.Models ZF) {ω A B K T} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hK : M.MemberSubset K B) (hT : Ktree_d A K T) :
     ∀ s, M.mem s T → ∃ t, M.mem t T ∧ Step_d I ω s t := by
   intro s hs

@@ -16,7 +16,7 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一个临界点控制初始段的每一行，并允许事后提高覆盖窗口。 -/
-theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ft_woodin_rows_l {ω δ V F J a} (hw : M.IsOmega ω)
     (wd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
     (rows : M.IsSetFunctionFromTo I F δ J) :
     ∃ κ K A, M.mem κ δ ∧ Measurable_d I κ ∧ V_d I κ K ∧ M.mem a K ∧
@@ -33,7 +33,7 @@ theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
   have lim := reg.isLimitOrdinal
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
   obtain_dep ⟨β,U,hβ,rU,haU⟩ := (ZF.v_limit_mem_l I Z rank lim.2.2 a).mp ha
-  obtain_dep ⟨f,hf,constant⟩ := ZF.exists_constantFunction Z I (source := δ) hβ
+  obtainₛ f, hf, constant := ⟪δ ↦ β⟫ using I via hβ
   obtain_dep ⟨t,ht,tω⟩ := hw.exists_ordinalOne_mem
   have tV := (v_transitive_l I rank) ω wV t tω
   obtain_dep ⟨P,ps,tag⟩ := wd_rows_exists_l Z (F := F) rank lim tV
@@ -79,9 +79,7 @@ theorem ft_woodin_rows_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
     ((image b).trans (and_iff_right_of_imp (fun _ => cover b bW))).symm
 
 /-- 任意指定低秩参数以上，可以同时反射所有临界点以下的全塔预稠密任务。 -/
-theorem ft_woodin_predense_l {ω δ V F J a : M.Domain} (hw : M.IsOmega ω)
-    (wd : Woodin_d I δ) (rank : V_d I δ V) (ha : M.mem a V)
-    (rows : M.IsSetFunctionFromTo I F δ J)
+theoremₛ ft_woodin_predense_l .. (hw wd rank ha rows)
     (tasks : ∀ n D, Rd_entry_d n D F → Ft_predense_d I ω V D) :
     ∃ κ K, M.mem κ δ ∧ Measurable_d I κ ∧ V_d I κ K ∧ M.mem a K ∧
       ∀ n D, M.mem n κ → Rd_entry_d n D F → ∃ E, Sp_inter_d D K E ∧ Ft_predense_d I ω K E := by

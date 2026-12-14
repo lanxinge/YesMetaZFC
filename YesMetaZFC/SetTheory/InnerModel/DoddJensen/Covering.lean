@@ -33,7 +33,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "D" => dj_core_model_l Z ω
 
-theorem dj_first_failure_l {a : M.Domain} (oa : M.IsOrdinal a) (h : Dj_uncovered_d k ω μ a) :
+theoremₛ dj_first_failure_l {a} (oa : M.IsOrdinal a) (h : Dj_uncovered_d k ω μ a) :
     ∃ τ X, Dj_failure_d k ω μ τ X := by
   let η : Env M 2 := ⟨Fin.cases ω (fun _ => μ), fun _ => ω⟩
   let φ : UnarySchema 2 := ⟨closedₛ dj_uncovered_m (.bound 1) (.bound 2) .newest⟩
@@ -43,18 +43,18 @@ theorem dj_first_failure_l {a : M.Domain} (oa : M.IsOrdinal a) (h : Dj_uncovered
   exact ⟨b, Y, ob, sub, size, bad, fun α ab X xa hX => Classical.byContradiction fun no =>
     min α ab ((sat α).mpr ⟨X, xa, hX, no⟩)⟩
 
-theorem Dj_cover_d.shrink_l (hw : M.IsOmega ω) (cov : Dj_cover_d k ω μ X)
+theoremₛ Dj_cover_d.shrink_l (hw : M.IsOmega ω) (cov : Dj_cover_d k ω μ X)
     (ha : Dj_core_d k ω A) (xa : M.MemberSubset X A) :
     ∃ Y, Dj_core_d k ω Y ∧ M.MemberSubset X Y ∧ M.MemberSubset Y A ∧ M.CardinalLessOrEqual I Y μ := by
   obtain_dep ⟨T, ht, xt, f, tf⟩ := cov
   let t : D.Domain := ⟨T, ht⟩
   let a : D.Domain := ⟨A, ha⟩
-  obtain_dep ⟨Y, cut⟩ := KP.intersection_exists_d (ZF.modelsKP (dj_core_zf_l Z hw)) t a
+  obtainₛ Y, cut := ⟪z ∈ t | z ∈ a⟫ via₀ (dj_core_zf_l Z hw)
   have read x : M.mem x Y.val ↔ M.mem x T ∧ M.mem x A := by
     constructor
     · exact fun h => (cut ⟨x, Y.property.transitive_l Z h⟩).mp h
     · exact fun h => (cut ⟨x, ht.transitive_l Z h.1⟩).mpr h
-  obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((read x).mp hx).1)
+  obtainₛ _, inc := ⟪Y.val ↪ T⟫ using I via (fun x hx => ((read x).mp hx).1)
   exact ⟨Y.val, Y.property, fun x hx => (read x).mpr ⟨xt x hx, xa x hx⟩,
     fun x hx => ((read x).mp hx).2, ZF.exists_compositionInjection Z I inc tf⟩
 
@@ -65,11 +65,11 @@ include h
 include hw om in
 /-- 大小由 K 内部计算的最小性。先把 X 的像放到较小的序数上，取覆盖后
     在 K 中按原图取逆像。第二次的大小界仍在背景中计算。 -/
-theorem no_short_l {Y α f : M.Domain} (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
+theoremₛ no_short_l {Y α f} (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
     (at' : M.mem α τ) (hf : Dj_core_d k ω f) (inj : M.IsSetInjectionFromTo I f Y α) : False := by
-  obtain_dep ⟨g, res⟩ := ZF.exists_restriction Z I f X
+  obtainₛ g, res := ⟪f ↾ X⟫ using I
   have fg := res.isSetFunctionFromTo inj.1 xy
-  obtain_dep ⟨A, ran⟩ := ZF.exists_range_of_setFunction Z I fg.1 fg.2.1
+  obtainₛ A, ran := ⟪ranₛ(g)⟫
   have ga : M.IsSetFunctionFromTo I g X A :=
     ⟨fg.1, fg.2.1, fun x hx => ((fg.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
   have size := ZF.ordinal_image_bound_l I Z om h.size ga
@@ -81,12 +81,7 @@ theorem no_short_l {Y α f : M.Domain} (hy : Dj_core_d k ω Y) (xy : M.MemberSub
   let F : D.Domain := ⟨f, hf⟩
   let t : D.Domain := ⟨T, ht⟩
   let y : D.Domain := ⟨Y, hy⟩
-  let η : Env D 2 := ⟨Fin.cases F (fun _ => t), fun _ => t⟩
-  let φ : UnarySchema 2 := ⟨closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2))⟩
-  obtain_dep ⟨Q, sep⟩ := ZF.separation_exists_d W φ η y
-  have test (x : D.Domain) : D.mem x Q ↔ D.mem x y ∧ ∃ b, D.mem b t ∧ Rd_entry_d x b F := by
-    simp only [sep, φ, schema_read, Formula.satisfies_existsMem_iff, rd_entry0_sat_l W.1]
-    rfl
+  obtainₛ Q, test := ⟪x ∈ y | ∃ b ∈ t, rd_entry0_sat_l(x, b, F)⟫
   let e : D.Domain → M.Domain := Subtype.val
   have edge (a b : D.Domain) : Rd_entry_d a b F ↔ Rd_entry_d a.val b.val f :=
     image_entry_iff_l e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z)
@@ -98,7 +93,7 @@ theorem no_short_l {Y α f : M.Domain} (hy : Dj_core_d k ω Y) (xy : M.MemberSub
     let a : D.Domain := ⟨x, hy.transitive_l Z (xy x hx)⟩
     let v : D.Domain := ⟨b, ht.transitive_l Z (inc b ba)⟩
     exact (test a).mpr ⟨xy x hx, v, inc b ba, (edge a v).mpr ((res.2 x b).mp xb).2⟩
-  obtain_dep ⟨p, part⟩ := ZF.exists_restriction Z I f Q.val
+  obtainₛ p, part := ⟪f ↾ Q.val⟫ using I
   have fp := part.isSetFunctionFromTo inj.1 qy
   have qt : M.IsSetInjectionFromTo I p Q.val T := by
     refine ⟨⟨fp.1, fp.2.1, ?_⟩, fun x y z xz yz =>
@@ -110,7 +105,7 @@ theorem no_short_l {Y α f : M.Domain} (hy : Dj_core_d k ω Y) (xy : M.MemberSub
   exact h.bad ⟨Q.val, Q.property, xq, ZF.exists_compositionInjection Z I qt small⟩
 
 include hw om in
-theorem cardinal_l : D.IsCardinal (kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw)))
+theoremₛ cardinal_l : D.IsCardinal (kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw)))
     ⟨τ, dj_core_ordinal_l Z τ h.ordinal⟩ := by
   let W := dj_core_zf_l Z hw
   have inner := dj_core_inner_l Z ω

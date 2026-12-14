@@ -19,7 +19,7 @@ set_predicate Cr_entry_d[M] / cr_entry_m (b ω l i s p) in M :=
 set_predicate Cr_name_d[M] / cr_name_m (B b ω l i t) in M :=
   ⟪name_sat_l(B, t) ∧ ∀ s p, entry_sat_l(s, p, t) ↔ p ∈ B ∧ cr_entry_sat_l(b, ω, l, i, s, p)⟫
 
-private theorem cr_graph_l {B t : M.Domain} (h : Name_d M B t) :
+private theoremₛ cr_graph_l {B t} (h : Name_d M B t) :
     ∀ a, M.mem a t → ∃ x y, KPair_d M a x y := by
   obtain_dep ⟨S, ht, hS⟩ := h
   intro a ha
@@ -31,7 +31,7 @@ variable (hZF : M.Models ZF)
 variable {B b ω l κ i j x y s t A F : M.Domain}
 include hZF
 
-theorem cr_name_exists_l (hb : M.mem b B) (i : M.Domain) : ∃ t, Cr_name_d M B b ω l i t := by
+theoremₛ cr_name_exists_l (hb : M.mem b B) (i : M.Domain) : ∃ t, Cr_name_d M B b ω l i t := by
   let ρ : Env M 4 := (((⟨fun _ => b, fun _ => b⟩ : Env M 1).push ω).push l).push i
   let φ : BinarySchema 4 := { code := closedₛ cr_entry_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ s p : φ.denote ρ s p ↔ Cr_entry_d M b ω l i s p := readₛ cr_entry_sat_l hZF.1 _ _ _ _ _ _ _
@@ -43,21 +43,18 @@ theorem cr_name_exists_l (hb : M.mem b B) (i : M.Domain) : ∃ t, Cr_name_d M B 
     obtain_dep ⟨n, hn, nc, hp'⟩ := e
     exact ⟨(hS s).mpr ⟨n, hn, nc⟩, hp, (hφ s p).mpr ⟨n, hn, nc, hp'⟩⟩
 
-theorem cr_name_unique_l (h : Cr_name_d M B b ω l i s) (k : Cr_name_d M B b ω l i t) : s = t := by
+theoremₛ cr_name_unique_l (h : Cr_name_d M B b ω l i s) (k : Cr_name_d M B b ω l i t) : s = t := by
   exact entry_ext_l M hZF.1 (cr_graph_l h.1) (cr_graph_l k.1) (fun a p => (h.2 a p).trans (k.2 a p).symm)
 
 /-- 行族名的条目由实际行名及共同基条件给出。 -/
-theorem cr_family_name_l (hb : M.mem b B) (κ : M.Domain) :
+theoremₛ cr_family_name_l (hb) (κ : M.Domain) :
     ∃ A, Name_d M B A ∧ ∀ t p, Entry_d M t p A ↔ p = b ∧
       ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t := by
-  let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push b).push ω).push l
-  let φ : BinarySchema 4 := { code := closedₛ cr_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ i t : φ.denote ρ i t ↔ Cr_name_d M B b ω l i t := readₛ cr_name_sat_l hZF.1 _ _ _ _ _ _ _
-  obtain_dep ⟨S, hS⟩ := ZF.exists_functionalImageOn hZF φ ρ κ
-    (fun i _ => (cr_name_exists_l (ω := ω) (l := l) hZF hb i).elim fun t ht => ⟨t, (hφ i t).mpr ht⟩)
-    (fun i _ s t hs ht => cr_name_unique_l hZF ((hφ i s).mp hs) ((hφ i t).mp ht))
+  obtainₛ S, hS := ⟪i ∈ κ ↦ t | cr_name_sat_l(B, b, ω, l, i, t)⟫
+  case total => exact fun i _ => cr_name_exists_l (ω := ω) (l := l) hZF hb i
+  case unique => exact fun i _ s t hs ht => cr_name_unique_l hZF hs ht
   have hs t : M.mem t S ↔ ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t :=
-    (hS t).trans (exists_congr fun i => and_congr_right fun _ => hφ i t)
+    hS t
   let η : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   obtain_dep ⟨A, hA, _, ha⟩ := name_comp_l M hZF BinarySchema.constantValue η B S
     (fun t ht => ((hs t).mp ht).elim fun _ h => h.2.1)
@@ -67,7 +64,7 @@ theorem cr_family_name_l (hb : M.mem b B) (κ : M.Domain) :
 
 variable {R : M.Domain}
 
-private theorem cr_bit_swap_l
+private theoremₛ cr_bit_swap_l
     (hf : ∀ p q, Entry_d M p q F → Cs_move_d i j p q)
     (xy : Swap_val_d i j x y) {n p q} (pq : Entry_d M p q F) :
     Cr_bit_d M x n l p ↔ Cr_bit_d M y n l q := by
@@ -84,9 +81,9 @@ private theorem cr_bit_swap_l
   exact (hf p q pq).entry_l hZF.1 I.total ⟨x, y, n, ha, hc, xy⟩
 
 /-- 交换条件的两行时，同一规则构造的实数名也严格交换。 -/
-theorem cr_name_swap_l
-    (h : Aut_d M B R B F) (hf : ∀ p q, Entry_d M p q F → Cs_move_d i j p q)
-    (hb : Entry_d M b b F) (xy : Swap_val_d i j x y)
+theoremₛ cr_name_swap_l
+    (h : Aut_d M B R B F) (hf)
+    (hb : Entry_d M b b F) (xy)
     (hs : Cr_name_d M B b ω l x s) (ht : Cr_name_d M B b ω l y t) :
     Nmap_d M F s t := by
   obtain_dep ⟨v, hv⟩ := nmap_exists_l M hZF F s
@@ -106,8 +103,8 @@ theorem cr_name_swap_l
   exact cr_name_unique_l hZF (show Cr_name_d M B b ω l y v from ⟨nv, he⟩) ht ▸ hv
 
 /-- 整个行族名逐条保持，交换的两行仍在同一族中。 -/
-theorem cr_family_swap_l
-    (h : Aut_d M B R B F) (hf : ∀ p q, Entry_d M p q F → Cs_move_d i j p q)
+theoremₛ cr_family_swap_l
+    (h : Aut_d M B R B F) (hf)
     (hb : Entry_d M b b F) (hi : M.mem i κ) (hj : M.mem j κ) (hA : Name_d M B A)
     (ha : ∀ t p, Entry_d M t p A ↔ p = b ∧ ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t) :
     Nmap_d M F A A := by
@@ -143,7 +140,7 @@ local_alias "E" => extension_l M hZF B R B U
 
 include O hU in
 /-- 行名的每个元素来自被滤子赋为真的地模型自然数。 -/
-theorem cr_name_val_l {r z : (E).Domain} (hb : M.mem b B) (hn : Cr_name_d M B b ω l i t)
+theoremₛ cr_name_val_l {r z : (E).Domain} (hb : M.mem b B) (hn : Cr_name_d M B b ω l i t)
     (hr : Qval_d M B R B U t r) (e : M.Domain → (E).Domain)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R B U s (e a)) :
     (E).mem z r ↔ ∃ n, M.mem n ω ∧ e n = z ∧ ∃ p, U p ∧ Cr_bit_d M i n l p := by
@@ -159,7 +156,7 @@ theorem cr_name_val_l {r z : (E).Domain} (hb : M.mem b B) (hn : Cr_name_d M B b 
 
 omit hZF in
 /-- 每个实际泛型都把不同行名解释为互异实数。 -/
-theorem cr_name_ne_l (hZFC : M.Models ZFC)
+theoremₛ cr_name_ne_l (hZFC : M.Models ZFC)
     {ω κ X Y o l b B R : M.Domain} {U : M.Domain → Prop}
     (O : Cond_order_d M B R B) (hU : Generic_d M B R B U)
     (hω : M.IsOmega ω) (hb : U b)
@@ -169,7 +166,7 @@ theorem cr_name_ne_l (hZFC : M.Models ZFC)
     (hB : ∀ p, M.mem p B ↔ Fn_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X Y p)
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {i j s t : M.Domain} (hi : M.mem i κ) (hj : M.mem j κ) (ij : i ≠ j)
+    {i j s t : M.Domain} (hi hj) (ij : i ≠ j)
     (hs : Cr_name_d M B b ω l i s) (ht : Cr_name_d M B b ω l j t)
     {x y : (extension_l M (ZFC.models_zf_l hZFC) B R B U).Domain}
     (sx : Qval_d M B R B U s x) (ty : Qval_d M B R B U t y) : x ≠ y := by

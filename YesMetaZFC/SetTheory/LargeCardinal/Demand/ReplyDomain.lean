@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_arity_source_l {ω C : M.Domain} (hw : M.IsOmega ω)
+theoremₛ td_arity_source_l {ω C} (hw : M.IsOmega ω)
     (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
     (k d q n m : (rt_model_l C nc).Domain) (hk : M.mem k.val ω)
     (arity : Td_arity_d (rt_pair_l fs.transitive nc hZF.1 fs.pair) k d q n m) :
@@ -68,7 +68,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 读取同一合法键的原 Q 行，实际生成 q/n/m 的有限性及两个不同元数的池。 -/
-theorem td_control_query_read_l {ω η C : M.Domain} (hω : M.IsOmega ω)
+theoremₛ td_control_query_read_l {ω η C} (hω : M.IsOmega ω)
     (rank : V_d I η C) (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
     (control : Env (rt_model_l C nc) 19) (key : Env (rt_model_l C nc) 5)
     (valid : Formula.satisfies control td_control0_m)

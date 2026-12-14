@@ -10,7 +10,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-theorem ob_product_l (A : M.Domain) {X Y P} (hX : Ob_d A X) (hY : Ob_d A Y)
+theoremₛ ob_product_l (A : M.Domain) {X Y P} (hX : Ob_d A X) (hY : Ob_d A Y)
     (hP : M.IsCartesianProduct I P X Y) : Ob_d A P := by
   let ρ : Env M 2 := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push X
   let φ : UnarySchema 2 := {
@@ -22,11 +22,11 @@ theorem ob_product_l (A : M.Domain) {X Y P} (hX : Ob_d A X) (hY : Ob_d A Y)
         fun he => he.symm ▸ hP⟩)
 
 /-- 任意原二元公式在可定义载体上给出实际 OD[A] 关系集。 -/
-theorem ob_relation_l (A : M.Domain) {n} (φ : BinarySchema n) (ρ : Env M n)
+theoremₛ ob_relation_l (A) {n} (φ : BinarySchema n) (ρ : Env M n)
     (hρ : ∀ i, Ob_d A (ρ.bound i)) {C} (hC : Ob_d A C) :
     ∃ R, Ob_d A R ∧ M.IsSetRelationOn I R C ∧
       ∀ a b, Rd_entry_d a b R ↔ M.mem a C ∧ M.mem b C ∧ φ.denote ρ a b := by
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I C C
+  obtainₛ P, hP := ⟪C × C⟫ using I
   obtain_dep ⟨R, hRo, hr⟩ := oa_separation_l hZF false A (UnarySchema.relationMember kpair_convention_l φ) ρ
     (fun i => oa_bracket_l.mpr (hρ i)) (oa_bracket_l.mpr (ob_product_l hZF A hC hC hP))
   have mem p : M.mem p R ↔ ∃ a, M.mem a C ∧ ∃ b, M.mem b C ∧

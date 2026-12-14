@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 从同一份运行的实际高度图取值域，并由已存储的极限证书证明闭性。 -/
-theorem cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L : M.Domain}
+theoremₛ cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L}
     (lim : M.IsLimitOrdinal Ω) (run : M.IsRecursiveSequence (kp_pair_l kp) (Cl_tape_next_d kp ω Ω z E S) F Ω)
     (hh : Fn0_d Ω Ω H)
     (strict : ∀ i j a b, M.mem i j → Rd_entry_d i a H → Rd_entry_d j b H → M.mem a b)
@@ -83,7 +83,7 @@ structure Cl_scheduled_endpoint_d (ω Ω z E P S F T Q G H As L a F' N J X R D C
   cover : ∀ y, M.mem y X ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j
 /-- 从原下降链和给定的实际 Ulam 调度构造传递极限、共同末腿和临界点俱乐部。
     阶段枚举、模型及理想沿对应的末腿解释，整份末载体并由这些末腿的像覆盖。 -/
-theorem cl_scheduled_endpoint_l {ω Ω z E P S : M.Domain}
+theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω)
     (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E)

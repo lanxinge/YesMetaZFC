@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 层内集合的序数截面仍属于该层。 -/
-theorem ja_ordinal_part_l (Z : M.Models ZF) {A a X B : M.Domain}
+theoremₛ ja_ordinal_part_l (Z : M.Models ZF) {A a X B}
     (oa : M.IsOrdinal a) (hX : Ja_value_d A a X) (bX : M.mem B X) :
     ∃ δ, M.mem δ X ∧ ∀ x, M.mem x δ ↔ M.mem x B ∧ M.IsOrdinal x := by
   let k := ZF.modelsKP Z
@@ -25,7 +25,7 @@ theorem ja_ordinal_part_l (Z : M.Models ZF) {A a X B : M.Domain}
   obtain_dep ⟨δ, hδ, read⟩ := ja_separation_l Z oa hX bX φ ρ (fun i => i.elim0)
   exact ⟨δ, hδ, fun x => (read x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l k _ _)⟩
 
-private theorem rd_oa_finite_mem_l (Z : M.Models ZF) {ω X δ n x : M.Domain}
+private theoremₛ rd_oa_finite_mem_l (Z) {ω X δ n x}
     (hw : M.IsOmega ω) (cl : Rd_closed_d X) (hδ : M.mem δ X) (hn : M.mem n ω)
     (hx : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) x δ n) : M.mem x X := by
   let k := ZF.modelsKP Z
@@ -53,9 +53,9 @@ private set_predicate Ra_height_step_d / ra_height_step_m (ω A a) in M using k,
   ⟪KP.ord0_sat_l(a) → ∀ δ X V, Formula.satisfies_isOrdinalMultiplication_iff(δ, ω, a) →
     Ja_value_d(A, a, X) → V_d(δ, V) → X ⊆ V ∧ δ ⊆ X⟫
 
-theorem ja_rank_bound_l (Z : M.Models ZF) {ω A a δ X V : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (m : M.IsOrdinalMultiplication (kp_pair_l (ZF.modelsKP Z)) δ ω a)
-    (hX : Ja_value_d A a X) (hV : V_d (kp_pair_l (ZF.modelsKP Z)) δ V) :
+theoremₛ ja_rank_bound_l (Z) {ω A a δ X V}
+    (hw oa) (m : M.IsOrdinalMultiplication (kp_pair_l (ZF.modelsKP Z)) δ ω a)
+    (hX) (hV : V_d (kp_pair_l (ZF.modelsKP Z)) δ V) :
     M.MemberSubset X V ∧ M.MemberSubset δ X := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -121,9 +121,8 @@ set_predicate Ra_height_d / ra_height_m (δ X) in M using k :=
   ⟪∀ x, x ∈ δ ↔ x ∈ X ∧ KP.ord0_sat_l(x)⟫
 
 /-- 第 a 个宏层按序数高度写作 J_(ω·a)。 -/
-theorem ja_height_l (Z : M.Models ZF) {ω A a δ X : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (m : M.IsOrdinalMultiplication (kp_pair_l (ZF.modelsKP Z)) δ ω a)
-    (hX : Ja_value_d A a X) : Ra_height_d δ X := by
+theoremₛ ja_height_l (Z) {ω A a δ X}
+    (hw oa m hX) : Ra_height_d δ X := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have od := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) oa m
@@ -132,9 +131,9 @@ theorem ja_height_l (Z : M.Models ZF) {ω A a δ X : M.Domain}
   exact fun x => ⟨fun hx => ⟨h.2 x hx, od.mem hx⟩, fun ⟨hx, ox⟩ => KP.v_ordinal_height_l k hV ox (h.1 x hx)⟩
 
 /-- 序数截面的包含反映相对 Jensen 层的宏索引顺序。 -/
-theorem ja_index_le_of_ordinals_l (Z : M.Models ZF) {ω A a X B b Y : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (ob : M.IsOrdinal b)
-    (hX : Ja_value_d A a X) (hY : Ja_value_d B b Y)
+theoremₛ ja_index_le_of_ordinals_l (Z) {ω A a X B b Y}
+    (hw oa) (ob : M.IsOrdinal b)
+    (hX) (hY : Ja_value_d B b Y)
     (ord : ∀ x, M.mem x X → M.IsOrdinal x → M.mem x Y) : M.MemberSubset a b := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -149,7 +148,7 @@ theorem ja_index_le_of_ordinals_l (Z : M.Models ZF) {ω A a X B b Y : M.Domain}
     exact (KP.mem_irrefl_d k η ((ja_height_l Z hw ob my hY η).mpr ⟨ord η hx ox,ox⟩)).elim
 
 /-- 一个非零极限序数的 ω 除法没有余项，因此确实是某个宏层的高度。 -/
-theorem ja_height_exists_l (Z : M.Models ZF) {ω A δ : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal δ) :
+theoremₛ ja_height_exists_l (Z) {ω A δ} (hw) (lim : M.IsLimitOrdinal δ) :
     ∃ a X, M.IsOrdinal a ∧ M.IsOrdinalMultiplication (kp_pair_l (ZF.modelsKP Z)) δ ω a ∧
       Ja_value_d A a X ∧ Ra_height_d δ X := by
   let k := ZF.modelsKP Z

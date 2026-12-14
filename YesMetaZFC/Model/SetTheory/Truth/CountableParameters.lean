@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 在给定传递载体内部取可数初等壳，再坍塌。固定参数和全部闭的 Δ₀ 真值保持，
     返回原载体的实际成员嵌入可用来给副本赋秩。 -/
-theorem sc_countable_params_l {ω A U : M.Domain} {n : Nat} (hw : M.IsOmega ω)
+theoremₛ sc_countable_params_l {ω A U} {n} (hw : M.IsOmega ω)
     (trU : M.TransitiveSet U) (neU : ∃ x, M.mem x U) (trA : M.TransitiveSet A)
     (sizeA : M.CardinalLessOrEqual I A ω) (aU : M.MemberSubset A U)
     (v : Fin n → M.Domain) (vU : ∀ i, M.mem (v i) U) :
@@ -25,7 +25,7 @@ theorem sc_countable_params_l {ω A U : M.Domain} {n : Nat} (hw : M.IsOmega ω)
       ∀ φ : Formula 1 n, φ.FreeClosed → φ.IsDelta0 →
         (Formula.satisfies ⟨w,fun _ => ω⟩ φ ↔ Formula.satisfies ⟨v,fun _ => ω⟩ φ) := by
   obtain_dep ⟨F,hF,cols⟩ := ZF.finite_params_l I Z hw v
-  obtain_dep ⟨C,join⟩ := KP.exists_unionOfTwo kp A F
+  obtainₛ C, join := ⟪A ∪ F⟫
   have sizeC := ZF.countable_union_two_l I Z hw sizeA (ZF.finite_countable_l I Z hw hF) join
   have cU x (hx : M.mem x C) : M.mem x U := ((join x).mp hx).elim (aU x) (fun h => by
     obtain_dep ⟨i,hi⟩ := (cols x).mp h

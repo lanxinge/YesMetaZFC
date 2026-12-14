@@ -14,8 +14,8 @@ open Definitional.Project Internal FirstOrderSemantics Model.SmallGraph
 universe u
 variable {B : Mv_bg_m.{u}}
 
-private theorem gh_row_values_l (M : B.world_m) {n : Nat} (v : Fin n → B.model.Domain)
-    (hv : ∀ i, B.model.mem (v i) B.omega) {f : B.model.Domain}
+private theoremₛ gh_row_values_l (M : B.world_m) {n} (v : Fin n → B.model.Domain)
+    (hv : ∀ i, B.model.mem (v i) B.omega) {f}
     (hf : B.model.IsSetFunctionFromTo B.pair_l f B.omega M.carrier) :
     ∃ a : Fin n → M.native_l.Domain, ∀ i, B.model.PairMember B.pair_l (v i) (a i).val f := by
   have value i : ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l (v i) x.val f := by
@@ -23,12 +23,12 @@ private theorem gh_row_values_l (M : B.world_m) {n : Nat} (v : Fin n → B.model
     exact ⟨⟨x,hx⟩,h⟩
   balance [Classical.axiomOfChoice]
 
-theorem gh_rf_ext_l (M : B.world_m) (h : Extensional M.native_l) : Rf_ext_d B.pair_l M.carrier M.rel := by
+theoremₛ gh_rf_ext_l (M) (h : Extensional M.native_l) : Rf_ext_d B.pair_l M.carrier M.rel := by
   intro x hx y hy same
   exact congrArg Subtype.val (h.eq_of_same_members (⟨x,hx⟩ : M.native_l.Domain) ⟨y,hy⟩
     (fun z => same z.val z.property))
 
-theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native_l.Models ZFC) :
+theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models ZFC) :
     M.zfc_d B.omega := by
   classical
   let I := B.pair_l
@@ -130,7 +130,7 @@ noncomputable def Gh_family_d (B : Mv_bg_m.{u}) (c : B.model.Domain) : Prop :=
   ∃ M : B.world_m, M.code = c ∧ M.zfc_d B.omega ∧ Mv_saturated_d (model_l M.native_l) ∧
     ∃ e : Nat → M.native_l.Domain, Function.Surjective e
 
-theorem gh_family_code_l (M : B.world_m) (h : Gh_family_d B M.code) :
+theoremₛ gh_family_code_l (M) (h : Gh_family_d B M.code) :
     M.zfc_d B.omega ∧ Mv_saturated_d (model_l M.native_l) ∧
       ∃ e : Nat → M.native_l.Domain, Function.Surjective e := by
   obtain_dep ⟨⟨c,X,R,hm⟩,h,z,s,n⟩ := h
@@ -141,7 +141,7 @@ theorem gh_family_code_l (M : B.world_m) (h : Gh_family_d B M.code) :
     obtain ⟨rfl,rfl⟩ := smdl_unique_l B.pair_l hm hk
     exact ⟨z,s,n⟩
 
-theorem gh_family_inhabited_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_family_inhabited_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (h : Consistent ZFC) : ∃ c, Gh_family_d (gh_sg_m hw) c := by
   obtain_dep ⟨M,Z,S,N⟩ := gh_ccsm_exists_l (fo_theory ZFC) h
   obtain_dep ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N

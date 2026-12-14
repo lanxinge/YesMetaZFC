@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 坍塌参数具有真实的原像顺序界，并保留所有低序数参数的查询。 -/
-theorem Ra_c1_d.parameter_preimage_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
+theoremₛ Ra_c1_d.parameter_preimage_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ)
     (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω p)
@@ -29,10 +29,9 @@ theorem Ra_c1_d.parameter_preimage_l (Z : M.Models ZF) {ω A α c C R ρ p H B D
     ((inv p u).mp up) fin ord
   exact ⟨u, d, S, hS, up, fu, ou, le, read⟩
 
-theorem Ra_c1_d.empty_p1_fixed_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A)
-    (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
+theoremₛ Ra_c1_d.empty_p1_fixed_l (Z) ..
+    (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A)
+    (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h) :
     Rd_entry_d p p j := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

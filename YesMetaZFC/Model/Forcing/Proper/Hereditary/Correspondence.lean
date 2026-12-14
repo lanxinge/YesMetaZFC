@@ -19,7 +19,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
-theorem hmem_value_l {b κ t} {x : (E).Domain} (hb : U b) (hκ : M.IsOrdinal κ)
+theoremₛ hmem_value_l {b κ t} {x : (E).Domain} (hb : U b) (hκ : M.IsOrdinal κ)
     (ht : Hmem_d I κ t) (hx : Qval_d M B R z U t x)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
@@ -52,11 +52,11 @@ local_alias "E" => extension_l M hZF B R z U
 local_alias "J" => kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
 
 /-- 扩张中每个遗传小集合都有地 H(χ) 中的名称，不要求地模型外部良基。 -/
-theorem hmem_name_l {ω χ H b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
+theoremₛ hmem_name_l {ω χ H b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
     (hωχ : M.mem ω χ) (hH : H_d I χ H) (hB : M.mem B H) (hb : U b)
     (e : M.Domain → (E).Domain) (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    {x : (E).Domain} (hx : Hmem_d J (e χ) x) : Ng_mem_d M B R z U H x := by
+    {x} (hx : Hmem_d J (e χ) x) : Ng_mem_d M B R z U H x := by
   obtain_dep ⟨Y, α, hY, hα, F, hF⟩ := hx
   obtain ⟨μ, hμ, rfl⟩ := (he χ α).mp hα
   obtain_dep ⟨T, hTN, hTY⟩ := value_name_l Y
@@ -103,11 +103,8 @@ theorem hmem_name_l {ω χ H b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal 
   exact ⟨t', ht'H, (qval_eq_l O hZF hU hy htx).mp ⟨q, hq, heq⟩ ▸ hy⟩
 
 /-- 地 H(χ) 的泛型值域就是扩张中实际的 H(eχ)，且 eχ 仍为正则基数。 -/
-theorem h_generic_l {ω χ H b Y} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
-    (hωχ : M.mem ω χ) (hH : H_d I χ H) (hB : M.mem B H) (hb : U b)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
+theoremₛ h_generic_l {ω χ H b Y} (hω hχ hωχ hH hB hb e) (hi : Function.Injective e)
+    (he hv)
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U H x) : (E).IsRegularCardinal J (e χ) ∧ H_d J (e χ) Y := by
   obtain_dep ⟨μ, hμ, hBμ⟩ := ZF.hmem_size_l I hZF ((hH B).mp hB)
   refine ⟨by balance [small_regular_l] , fun x => (hY x).trans ⟨?_, ?_⟩⟩

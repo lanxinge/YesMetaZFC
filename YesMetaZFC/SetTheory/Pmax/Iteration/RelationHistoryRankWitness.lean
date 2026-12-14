@@ -10,9 +10,9 @@ variable {M : Structure.{u}}
 
 /-- 数字秩可补成全长表。在原载体上逐点检查值域，并核对每条原边上的秩下降。
     反向在原载体上分离限制，恢复实际有类型的数字秩图。 -/
-theorem il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z D R E S P : M.Domain} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
+    {ω z D R E S P} (ord : M.IsOrdinal ω) (zw : M.mem z ω)
     (dw : M.MemberSubset D ω) (ew : M.MemberSubset E ω)
     (square : ∀ p, M.mem p P ↔ ∃ x, M.mem x ω ∧ ∃ y, M.mem y ω ∧ KPair_d M p x y) :
     (∃ F, Il_rank_num_d D R E S F) ↔ ∃ G, Fn0_d ω ω G ∧

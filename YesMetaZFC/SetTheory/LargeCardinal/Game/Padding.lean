@@ -19,7 +19,7 @@ local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 local_alias "σ" => (Fin.cases (p 31) (Fin.cases (p 32) (Fin.cases (p 33) (Fin.cases (p 34)
   (Fin.cases (p 35) (Fin.cases (p 36) (fun _ => p 37)))))))
 
-theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z₀ : M.Domain}
+theoremₛ Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z₀}
     (context : Tg_context_d I ω X R η C) (owner : Ic_model_d hZF ω μ K X R)
     (tree : It_pnice_d hZF ω c₀ α T J G E H) (succ : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c J) (mx : Smem_d I c X R) (hw : p 0 = ω)

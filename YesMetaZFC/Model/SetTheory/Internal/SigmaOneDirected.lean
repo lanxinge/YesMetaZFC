@@ -16,7 +16,7 @@ private set_predicate Ss1_reflect_d / ss1_reflect_m (ω A Y R E D F n U r) in M 
     ∃ X ∈ D, W ⊆ X ∧ ∃ d B S P, Spred_d(d, X, B, S) ∧ (∀ x ∈ X, x ∈ B ↔ x ∈ A) ∧
       st_space(P, ω, X) ∧ Ssat_d(X, S, P, F, n, r, f)⟫
 
-theorem ss1_reflect_l (Z : M.Models ZF) {ω c A Y R E D n F T U r W f : M.Domain}
+theoremₛ ss1_reflect_l (Z : M.Models ZF) {ω c A Y R E D n F T U r W f}
     (hF : Sfm_d I ω n F) (h : Ss1_roots_d I F n T U) (hr : M.mem r U)
     (hY : Spred_d I c Y A R) (hE : M.IsFunctionSpace I E ω Y) (hy : M.IsUnionOf Y D)
     (tr : ∀ X, M.mem X D → M.TransitiveSet X)
@@ -41,9 +41,9 @@ theorem ss1_reflect_l (Z : M.Models ZF) {ω c A Y R E D n F T U r W f : M.Domain
   have eu := (hE u).mpr (fu.mono_target_l I (sub X hx))
   rcases h.2.2 s hs with ht | ⟨i, q, hq, e⟩
   · obtain_dep ⟨v, hv, _⟩ := fu.2.2 n hF.1
-    obtain_dep ⟨A', hA'⟩ := KP.intersection_exists_d K X A
+    obtainₛ A', hA' := ⟪z ∈ X | z ∈ A⟫
     obtain_dep ⟨d, S, hd⟩ := spred_exists_l I Z ⟨v, hv⟩ (fun z hz => ((hA' z).mp hz).1)
-    obtain_dep ⟨P, hP⟩ := ZF.exists_functionSpace Z I ω X
+    obtainₛ P, hP := ⟪ω ⟶ X⟫ using I
     have cut z hz := (hA' z).trans (and_iff_right hz)
     exact ⟨X, hx, fun _ h => h, d, A', S, P, hd, cut, hP,
       (sb_absolute_l I Z hF h.1 ht hd hY (tr X hx) (sub X hx) cut hP hE ((hP u).mpr fu)).mpr p⟩
@@ -60,15 +60,12 @@ theorem ss1_reflect_l (Z : M.Models ZF) {ω c A Y R E D n F T U r W f : M.Domain
       (ssat_exists_l I Z hF hJ ha op ((hP u).mpr (fu.mono_target_l I xc))).mpr ⟨x, g, bc x (vb x xv), hg, gq'⟩⟩
 
 /-- 以原公式码和原赋值图回读，不把并中的真值表当作阶段内对象。 -/
-theorem Ss1_formula_d.reflect_l (Z : M.Models ZF) {ω a n F r c Y A R D W f : M.Domain}
-    (h : Ss1_formula_d I ω a n F r) (hY : Spred_d I c Y A R) (hy : M.IsUnionOf Y D)
-    (tr : ∀ X, M.mem X D → M.TransitiveSet X)
-    (dir : ∀ X V, M.mem X D → M.mem V D → ∃ B, M.mem B D ∧ M.MemberSubset X B ∧ M.MemberSubset V B)
-    (hw : M.mem W D) (hf : M.IsSetFunctionFromTo I f ω W) (p : Satisfies_d I ω c a f) :
+theoremₛ Ss1_formula_d.reflect_l (Z) {ω a n F r c Y A R D W f}
+    (h : Ss1_formula_d I ω a n F r) (hY hy tr dir hw hf) (p : Satisfies_d I ω c a f) :
     ∃ X, M.mem X D ∧ M.MemberSubset W X ∧ ∃ d B S,
       Spred_d I d X B S ∧ (∀ x, M.mem x X → (M.mem x B ↔ M.mem x A)) ∧ Satisfies_d I ω d a f := by
   obtain_dep ⟨T, U, hTU, hr⟩ := h.2
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace Z I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨X, hx, wx, d, B, S, P, hd, cut, hP, q⟩ := ss1_reflect_l I Z h.1.2.1 hTU hr hY hE hy tr dir hw hf
     ((satisfies_decode_l I Z.1 hY.1 h.1 hE).mp p)
   exact ⟨X, hx, wx, d, B, S, hd, cut, (satisfies_decode_l I Z.1 hd.1 h.1 hP).mpr q⟩

@@ -22,19 +22,19 @@ noncomputable abbrev expansion_l (M : Structure.{0,0,0,u} σ) (C : (num_l M → 
 
 local_alias "A" => expansion_l M C hC
 
-theorem includes_m {X : num_l M → Prop} (hX : C X) : Def_d B X := by
+theoremₛ includes_m {X} (hX : C X) : Def_d B X := by
   let p : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m (.fvar .here) (.fvar (.there .here))
   let η : Env B [] [S] := Env.empty.pushFree (show (B).Carrier S from ⟨X, hX⟩)
   exact ⟨S :: List.nil, ⟨p, .neg p, .bounded (.mem _ _), .bounded (.neg (.mem _ _))⟩, η, fun _ => ⟨Iff.rfl, Iff.rfl⟩⟩
 
-private theorem section_m {Δ : SortContext τ} (η : Env A [] Δ) :
+private theoremₛ section_m {Δ} (η : Env A [] Δ) :
     ∃ (P : SortContext τ) (ν : Env B [] P) (b : Params_m [] (N::P)) (f : Params_m (N::Δ) (N::P)),
       ∀ n : num_l M, Env_d (η.pushFree (show (A).Carrier N from n)) (ν.pushFree (show (B).Carrier N from n)) b f := by
   obtain_dep ⟨P, ν, f, hf⟩ := names_m (hC := hC) η.freeVal (fun i => (η.freeVal i).property)
   refine ⟨P, ν, (fun i => nomatch i), lift_m f, fun n => ⟨(fun i => nomatch i), ?_⟩⟩
   intro s i; cases i with | here => rfl | there i => exact wk_holds_m i (hf i) n
 
-theorem models_m (h : Theory.Models B ParamInd.theory_m) : Theory.Models A theory_m := by
+theoremₛ models_m (h : Theory.Models B ParamInd.theory_m) : Theory.Models A theory_m := by
   intro θ ha
   cases ha with
   | number k =>
@@ -71,7 +71,7 @@ theorem models_m (h : Theory.Models B ParamInd.theory_m) : Theory.Models A theor
     rfl
 
 /-- 对任意一阶 IΣ₁ 模型，从唯一空集出发即得到同数域的 RCA₀ 模型。 -/
-theorem of_isigma_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
+theoremₛ of_isigma_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
     Theory.Models (Z2.set_structure_l M (Def_d (ISigma1.EmptySets.structure_l M)) (inhabited_m (ISigma1.EmptySets.structure_l M))) theory_m :=
   models_m (ISigma1.EmptySets.models_m h)
 

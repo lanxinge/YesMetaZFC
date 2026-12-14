@@ -21,31 +21,31 @@ variable {M : Structure.{u}} {X : M.Domain} (hX : M.TransitiveSet X)
   (hn : Nonempty {x // M.mem x X})
 include hX
 
-theorem rt_fn_l (hE : Extensional M) (A B f : (rt_model_l X hn).Domain) :
+theoremₛ rt_fn_l (hE : Extensional M) (A B f : (rt_model_l X hn).Domain) :
     Fn0_d A B f ↔ Fn0_d A.val B.val f.val := by
   let ρ : Env (rt_model_l X hn) 3 := ⟨Fin.cases f (Fin.cases B (fun _ => A)), fun _ => A⟩
   exact (fn0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((rt_model_delta_l hX hn (fn0_delta_l ..) ρ).trans (fn0_sat_l hE _ _ _ _))
 
-theorem rt_entry_l (hE : Extensional M) (a b f : (rt_model_l X hn).Domain) :
+theoremₛ rt_entry_l (hE) (a b f : (rt_model_l X hn).Domain) :
     Rd_entry_d a b f ↔ Rd_entry_d a.val b.val f.val := by
   let ρ : Env (rt_model_l X hn) 3 := ⟨Fin.cases f (Fin.cases b (fun _ => a)), fun _ => a⟩
   exact (rd_entry0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((rt_model_delta_l hX hn (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l hE _ _ _ _))
 
-theorem rt_cp_l (hE : Extensional M) (m n K q s t : (rt_model_l X hn).Domain) :
+theoremₛ rt_cp_l (hE) (m n K q s t : (rt_model_l X hn).Domain) :
     Cp0_d m n K q s t ↔ Cp0_d m.val n.val K.val q.val s.val t.val := by
   let ρ : Env (rt_model_l X hn) 6 := ⟨Fin.cases t (Fin.cases s (Fin.cases q (Fin.cases K (Fin.cases n (fun _ => m))))), fun _ => m⟩
   exact (cp0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
     ((rt_model_delta_l hX hn (cp0_delta_l ..) ρ).trans (cp0_sat_l hE _ _ _ _ _ _ _))
 
-theorem rt_successor_l (hE : Extensional M) (s a : (rt_model_l X hn).Domain) :
+theoremₛ rt_successor_l (hE s a) :
     (rt_model_l X hn).SuccessorOf s a ↔ M.SuccessorOf s.val a.val := by
   let ρ : Env (rt_model_l X hn) 2 := ⟨Fin.cases s (fun _ => a), fun _ => a⟩
   exact (KP.succ0_sat_l (rt_model_ext_l hE hX hn) ρ .newest (.bound 1)).symm.trans
     ((rt_model_delta_l hX hn (KP.succ0_delta_l ..) ρ).trans (KP.succ0_sat_l hE _ _ _))
 
-theorem rt_ordinal_l (a : (rt_model_l X hn).Domain) (h : M.IsOrdinal a.val) : (rt_model_l X hn).IsOrdinal a := by
+theoremₛ rt_ordinal_l (a) (h : M.IsOrdinal a.val) : (rt_model_l X hn).IsOrdinal a := by
   refine ⟨fun x hx y hy => h.transitive x.val hx y.val hy, ⟨?_, ?_⟩⟩
   · exact ⟨fun x hx => h.wellOrder.linear.irrefl x.val hx,
       fun x hx y hy z hz => h.wellOrder.linear.trans x.val hx y.val hy z.val hz,
@@ -56,7 +56,7 @@ theorem rt_ordinal_l (a : (rt_model_l X hn).Domain) (h : M.IsOrdinal a.val) : (r
     obtain_dep ⟨z, hz, least⟩ := h.wellOrder.least B.val (fun t ht => sub ⟨t, hX B.val B.property t ht⟩ ht) ⟨x.val, hx⟩
     exact ⟨⟨z, hX B.val B.property z hz⟩, hz, fun y hy => (least y.val hy).imp (fun eq t => eq t.val) id⟩
 
-theorem rt_ordinal_iff_l (hKP : M.Models KP) (a : (rt_model_l X hn).Domain) :
+theoremₛ rt_ordinal_iff_l (hKP : M.Models KP) (a) :
     (rt_model_l X hn).IsOrdinal a ↔ M.IsOrdinal a.val := by
   refine ⟨fun h => ?_, rt_ordinal_l hX hn a⟩
   have trans (b : (rt_model_l X hn).Domain) (hb : (rt_model_l X hn).TransitiveSet b) : M.TransitiveSet b.val :=
@@ -70,7 +70,7 @@ theorem rt_ordinal_iff_l (hKP : M.Models KP) (a : (rt_model_l X hn).Domain) :
     · exact Or.inr (Or.inr gt)
 
 /-- 传递载体中的归纳集与背景归纳集逐项一致。 -/
-theorem rt_inductive_l (hE : Extensional M) (A : (rt_model_l X hn).Domain) :
+theoremₛ rt_inductive_l (hE A) :
     (rt_model_l X hn).IsInductive A ↔ M.IsInductive A.val := by
   constructor
   · rintro ⟨⟨z, hz, hzA⟩, hs⟩
@@ -82,13 +82,13 @@ theorem rt_inductive_l (hE : Extensional M) (A : (rt_model_l X hn).Domain) :
       obtain_dep ⟨s, hs, hsA⟩ := hs a.val ha
       exact ⟨⟨s, hX A.val A.property s hsA⟩, (rt_successor_l hX hn hE ..).mpr hs, hsA⟩⟩
 
-theorem rt_omega_l (hE : Extensional M) (ω : (rt_model_l X hn).Domain) (hω : M.IsOmega ω.val) :
+theoremₛ rt_omega_l (hE) (ω : (rt_model_l X hn).Domain) (hω : M.IsOmega ω.val) :
     (rt_model_l X hn).IsOmega ω :=
   ⟨(rt_inductive_l hX hn hE ω).mpr hω.1,
     fun A hA x hx => hω.2 A.val ((rt_inductive_l hX hn hE A).mp hA) x.val hx⟩
 
 /-- 序数性加内部最小归纳性识别背景 ω；传递源无需满足 KP 或分离。 -/
-theorem rt_omega_eq_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsOmega ω)
+theoremₛ rt_omega_eq_l (hKP) {ω} (hω : M.IsOmega ω)
     (w : (rt_model_l X hn).Domain) (ho : (rt_model_l X hn).IsOrdinal w)
     (hw : (rt_model_l X hn).IsOmega w) : w.val = ω := by
   have sub := hω.2 w.val ((rt_inductive_l hX hn hKP.1 w).mp hw.1)
@@ -114,7 +114,7 @@ variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
 local_alias "J" => rt_pair_l hX hn hE hp
 local_alias "I" => kpair_interpretation_l M hE hP
 
-theorem rt_function_l (f : (rt_model_l X hn).Domain) :
+theoremₛ rt_function_l (f) :
     (rt_model_l X hn).IsSetFunction J f ↔ M.IsSetFunction I f.val := by
   have pair (p a b : (rt_model_l X hn).Domain) : KPair_d (rt_model_l X hn) p a b ↔ KPair_d M p.val a.val b.val := by
     let ρ : Env (rt_model_l X hn) 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => p⟩
@@ -137,7 +137,7 @@ theorem rt_function_l (f : (rt_model_l X hn).Domain) :
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, (pair p _ _).mpr hp'⟩
     · exact Subtype.ext (functional a.val b.val c.val ((entry a b f).mp hab) ((entry a c f).mp hac))
 
-theorem rt_function_from_l (f A B : (rt_model_l X hn).Domain) :
+theoremₛ rt_function_from_l (f A B) :
     (rt_model_l X hn).IsSetFunctionFromTo J f A B ↔ M.IsSetFunctionFromTo I f.val A.val B.val := by
   have entry := rt_entry_l hX hn hE
   constructor
@@ -161,7 +161,7 @@ theorem rt_function_from_l (f A B : (rt_model_l X hn).Domain) :
     · obtain_dep ⟨y, hy, hxy⟩ := total x.val hx
       exact ⟨⟨y, hX B.val B.property y hy⟩, hy, (entry _ _ f).mpr hxy⟩
 
-theorem rt_injection_l (f A B : (rt_model_l X hn).Domain) :
+theoremₛ rt_injection_l (f A B) :
     (rt_model_l X hn).IsSetInjectionFromTo J f A B ↔ M.IsSetInjectionFromTo I f.val A.val B.val := by
   have entry := rt_entry_l hX hn hE
   constructor
@@ -174,7 +174,7 @@ theorem rt_injection_l (f A B : (rt_model_l X hn).Domain) :
     exact ⟨by balance [Iff.mpr, rt_function_from_l] , fun a b x ha hb =>
       Subtype.ext (inj a.val b.val x.val ((entry _ _ f).mp ha) ((entry _ _ f).mp hb))⟩
 
-theorem rt_bijection_l (f A B : (rt_model_l X hn).Domain) :
+theoremₛ rt_bijection_l (f A B) :
     (rt_model_l X hn).IsSetBijectionFromTo J f A B ↔ M.IsSetBijectionFromTo I f.val A.val B.val := by
   have entry := rt_entry_l hX hn hE
   constructor
@@ -202,7 +202,7 @@ variable {M : Structure.{u}} {X : M.Domain} (hX : M.TransitiveSet X)
 include hX
 local_alias "N" => rt_model_l X nx
 
-theorem rt_limit_l (hKP : M.Models KP) (a : (N).Domain) : (N).IsLimitOrdinal a ↔ M.IsLimitOrdinal a.val := by
+theoremₛ rt_limit_l (hKP : M.Models KP) (a : (N).Domain) : (N).IsLimitOrdinal a ↔ M.IsLimitOrdinal a.val := by
   refine and_congr (rt_ordinal_iff_l hX nx hKP a) ?_
   constructor
   · rintro ⟨⟨x, hx⟩, next⟩
@@ -212,7 +212,7 @@ theorem rt_limit_l (hKP : M.Models KP) (a : (N).Domain) : (N).IsLimitOrdinal a �
     exact ⟨⟨⟨x, hX a.val a.property x hx⟩, hx⟩, fun x hx => (next x.val hx).elim
       fun y hy => ⟨⟨y, hX a.val a.property y hy.1⟩, hy⟩⟩
 
-theorem rt_union_l (a b : (N).Domain) : (N).IsUnionOf a b ↔ M.IsUnionOf a.val b.val := by
+theoremₛ rt_union_l (a b : (N).Domain) : (N).IsUnionOf a b ↔ M.IsUnionOf a.val b.val := by
   constructor
   · intro h x
     refine ⟨fun hx => ?_, fun ⟨y, hy, hxy⟩ => ?_⟩
@@ -228,13 +228,13 @@ variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hX nx hE hp
 
-theorem rt_cardinal_l (κ : (N).Domain) (h : M.IsCardinal I κ.val) : (N).IsCardinal J κ := by
+theoremₛ rt_cardinal_l (κ : (N).Domain) (h : M.IsCardinal I κ.val) : (N).IsCardinal J κ := by
   refine ⟨rt_ordinal_l hX nx κ h.1, ?_⟩
   rintro α hα ⟨f, hf⟩
   exact h.2 α.val hα ⟨f.val, by balance [Iff.mp, rt_bijection_l]⟩
 
 /-- 原模型的基数性限制到传递子源；两源只需各自实际的配对闭包。 -/
-theorem rt_cardinal_restrict_l (hKP : M.Models KP) {Y : M.Domain} (hY : M.TransitiveSet Y)
+theoremₛ rt_cardinal_restrict_l (hKP) {Y} (hY : M.TransitiveSet Y)
     (ny : Nonempty {x // M.mem x Y}) (pq : ∀ a b, M.mem a Y → M.mem b Y → ∃ p, M.mem p Y ∧ Pair_d M p a b)
     (sub : M.MemberSubset Y X) (κ : (rt_model_l Y ny).Domain)
     (h : (N).IsCardinal J ⟨κ.val, sub κ.val κ.property⟩) :
@@ -244,7 +244,7 @@ theorem rt_cardinal_restrict_l (hKP : M.Models KP) {Y : M.Domain} (hY : M.Transi
   exact h.2 ⟨a.val, sub a.val a.property⟩ ha ⟨⟨f.val, sub f.val f.property⟩,
     by balance [Iff.mpr, rt_bijection_l, KP.exists_pair, Iff.mp]⟩
 
-theorem rt_range_l (R f : (N).Domain) : (N).IsRangeOf J R f ↔ M.IsRangeOf I R.val f.val := by
+theoremₛ rt_range_l (R f : (N).Domain) : (N).IsRangeOf J R f ↔ M.IsRangeOf I R.val f.val := by
   have entry := rt_entry_l hX nx hE
   constructor
   · intro h y
@@ -258,7 +258,7 @@ theorem rt_range_l (R f : (N).Domain) : (N).IsRangeOf J R f ↔ M.IsRangeOf I R.
       fun ⟨x, hxy⟩ => ⟨x.val, (entry ..).mp hxy⟩⟩
 
 /-- 共尾性中的值域见证也是源中的实际集合，因而向上恢复全部共尾性。 -/
-theorem rt_cofinal_up_l (hKP : M.Models KP) (f μ κ : (N).Domain)
+theoremₛ rt_cofinal_up_l (hKP) (f μ κ : (N).Domain)
     (h : (N).IsCofinalOrdinalSequence J f μ κ) : M.IsCofinalOrdinalSequence I f.val μ.val κ.val := by
   have hk := (rt_limit_l hX nx hKP κ).mp h.1
   have ff := (rt_function_from_l hX nx hE hP hp f μ κ).mp h.isSetFunctionFromTo
@@ -275,7 +275,7 @@ theorem rt_cofinal_up_l (hKP : M.Models KP) (f μ κ : (N).Domain)
     exact ⟨R.val, by balance [Iff.mp, rt_range_l] , (rt_union_l hX nx κ R).mp union⟩
 
 /-- 给定实际值域的所有权后，同一图在传递源中保持共尾性。 -/
-theorem rt_cofinal_down_l (f μ κ R : (N).Domain) (range : M.IsRangeOf I R.val f.val)
+theoremₛ rt_cofinal_down_l (f μ κ R) (range : M.IsRangeOf I R.val f.val)
     (h : M.IsCofinalOrdinalSequence I f.val μ.val κ.val) : (N).IsCofinalOrdinalSequence J f μ κ := by
   have ff := (rt_function_from_l hX nx hE hP hp f μ κ).mpr h.isSetFunctionFromTo
   have hk : (N).IsLimitOrdinal κ := by
@@ -310,14 +310,14 @@ variable {M : Structure.{u}} {X : M.Domain} (hX : M.TransitiveSet X)
 include hX hE
 local_alias "N" => rt_model_l X nx
 
-theorem rt_kpair_formula_l {d} (ρ : Env N d) (p a b : Term d) :
+theoremₛ rt_kpair_formula_l {d} (ρ : Env N d) (p a b : Term d) :
     Formula.satisfies ρ (kpair_convention_l.code p a b) ↔ KPair_d M (p.eval ρ).val (a.eval ρ).val (b.eval ρ).val := by
   exact (kpair_sat_l N (rt_model_ext_l hE hX nx) ρ p a b).trans
     ((kpair0_sat_l (rt_model_ext_l hE hX nx) ρ p a b).symm.trans
       ((rt_model_delta_l hX nx (kpair0_delta_l ..) ρ).trans (by
         simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using kpair0_sat_l hE (image_env_l Subtype.val ρ) p a b)))
 
-theorem rt_entry_formula_l {d} (ρ : Env N d) (a b f : Term d) :
+theoremₛ rt_entry_formula_l .. (ρ) (a b f : Term d) :
     Formula.satisfies ρ (Formula.orderedPairMem kpair_convention_l a b f) ↔
       Rd_entry_d (a.eval ρ).val (b.eval ρ).val (f.eval ρ).val := by
   simp only [Formula.orderedPairMem, Formula.satisfies_exists_iff,
@@ -329,7 +329,7 @@ theorem rt_entry_formula_l {d} (ρ : Env N d) (a b f : Term d) :
 variable (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
 local_alias "I" => kpair_interpretation_l M hE hP
 
-theorem rt_function_formula_l {d} (ρ : Env N d) (f : Term d) :
+theoremₛ rt_function_formula_l .. (ρ f) :
     Formula.satisfies ρ (Formula.isFunction kpair_convention_l f) ↔ M.IsSetFunction I (f.eval ρ).val := by
   simp only [Formula.isFunction, Formula.isRelation,
     Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
@@ -351,7 +351,7 @@ theorem rt_function_formula_l {d} (ρ : Env N d) (f : Term d) :
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, pair⟩
     · exact Subtype.ext (func a.val b.val c.val h.1 h.2)
 
-theorem rt_domain_formula_l {d} (ρ : Env N d) (A f : Term d) :
+theoremₛ rt_domain_formula_l .. (ρ) (A f : Term d) :
     Formula.satisfies ρ (Formula.isDomain kpair_convention_l A f) ↔ M.IsDomainOf I (A.eval ρ).val (f.eval ρ).val := by
   simp only [Formula.isDomain, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rt_entry_formula_l hX nx hE,
@@ -367,7 +367,7 @@ theorem rt_domain_formula_l {d} (ρ : Env N d) (A f : Term d) :
     exact (h x.val).trans ⟨fun ⟨y, hxy⟩ => ⟨⟨y, (rd_entry_transitive_l hX (f.eval ρ).property hxy).2⟩, hxy⟩,
       fun ⟨y, hxy⟩ => ⟨y.val, hxy⟩⟩
 
-theorem rt_range_formula_l {d} (ρ : Env N d) (A f : Term d) :
+theoremₛ rt_range_formula_l .. (ρ A f) :
     Formula.satisfies ρ (Formula.isRange kpair_convention_l A f) ↔ M.IsRangeOf I (A.eval ρ).val (f.eval ρ).val := by
   simp only [Formula.isRange, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rt_entry_formula_l hX nx hE,
@@ -383,7 +383,7 @@ theorem rt_range_formula_l {d} (ρ : Env N d) (A f : Term d) :
     exact (h y.val).trans ⟨fun ⟨x, hxy⟩ => ⟨⟨x, (rd_entry_transitive_l hX (f.eval ρ).property hxy).1⟩, hxy⟩,
       fun ⟨x, hxy⟩ => ⟨x.val, hxy⟩⟩
 
-theorem rt_function_from_formula_l {d} (ρ : Env N d) (f A B : Term d) :
+theoremₛ rt_function_from_formula_l .. (ρ) (f A B : Term d) :
     Formula.satisfies ρ (Formula.isFunctionFromTo kpair_convention_l f A B) ↔
       M.IsSetFunctionFromTo I (f.eval ρ).val (A.eval ρ).val (B.eval ρ).val := by
   simp only [Formula.isFunctionFromTo, Formula.satisfies_conj_iff, rt_function_formula_l hX nx hE hP,
@@ -395,7 +395,7 @@ theorem rt_function_from_formula_l {d} (ρ : Env N d) (f A B : Term d) :
   · obtain_dep ⟨b, hb, hab⟩ := h a.val ha
     exact ⟨⟨b, hX _ (B.eval ρ).property b hb⟩, hb, hab⟩
 
-theorem rt_injection_formula_l {d} (ρ : Env N d) (f A B : Term d) :
+theoremₛ rt_injection_formula_l .. (ρ f A B) :
     Formula.satisfies ρ (Formula.isInjectionFromTo kpair_convention_l f A B) ↔
       M.IsSetInjectionFromTo I (f.eval ρ).val (A.eval ρ).val (B.eval ρ).val := by
   simp only [Formula.isInjectionFromTo, Formula.isInjective, Formula.satisfies_conj_iff,
@@ -408,7 +408,7 @@ theorem rt_injection_formula_l {d} (ρ : Env N d) (f A B : Term d) :
     exact congrArg Subtype.val (h ⟨a, ax.1⟩ ⟨b, bx.1⟩ ⟨x, ax.2⟩ ⟨ha, hb⟩)
   · exact Subtype.ext (h a.val b.val x.val hh.1 hh.2)
 
-theorem rt_bijection_formula_l {d} (ρ : Env N d) (f A B : Term d) :
+theoremₛ rt_bijection_formula_l .. (ρ f A B) :
     Formula.satisfies ρ (Formula.isBijectionFromTo kpair_convention_l f A B) ↔
       M.IsSetBijectionFromTo I (f.eval ρ).val (A.eval ρ).val (B.eval ρ).val := by
   simp only [Formula.isBijectionFromTo, Formula.isSurjectiveOnto, Formula.satisfies_conj_iff,
@@ -437,7 +437,7 @@ include hKP hX
 local_alias "N" => rt_model_l X nx
 local_alias "I" => kp_pair_l hKP
 
-theorem rt_ordinal_sequence_formula_l {d} (ρ : Env N d) (f n : Term d) :
+theoremₛ rt_ordinal_sequence_formula_l {d} (ρ : Env N d) (f n : Term d) :
     Formula.satisfies ρ (Formula.isOrdinalValuedSequence kpair_convention_l f n) ↔
       M.IsOrdinalValuedSequence I (f.eval ρ).val (n.eval ρ).val := by
   simp only [Formula.isOrdinalValuedSequence, Formula.isSequenceOfLength, Formula.satisfies_conj_iff,
@@ -451,7 +451,7 @@ theorem rt_ordinal_sequence_formula_l {d} (ρ : Env N d) (f n : Term d) :
     exact h ⟨a, ab.1⟩ ha ⟨b, ab.2⟩ hab
   · exact h a.val ha b.val hab
 
-theorem rt_increasing_formula_l {d} (ρ : Env N d) (f n : Term d) :
+theoremₛ rt_increasing_formula_l .. (ρ f n) :
     Formula.satisfies ρ (Formula.isIncreasingOrdinalSequence kpair_convention_l f n) ↔
       M.IsIncreasingOrdinalSequence I (f.eval ρ).val (n.eval ρ).val := by
   simp only [Formula.isIncreasingOrdinalSequence, Formula.satisfies_conj_iff,
@@ -465,7 +465,7 @@ theorem rt_increasing_formula_l {d} (ρ : Env N d) (f n : Term d) :
     exact h ⟨a, ax.1⟩ ha ⟨b, by'.1⟩ hb hab ⟨x, ax.2⟩ ⟨y, by'.2⟩ ⟨hx, hy⟩
   · exact h a.val ha b.val hb hab x.val y.val hh.1 hh.2
 
-theorem rt_cofinal_formula_l {d} (ρ : Env N d) (f n k : Term d) :
+theoremₛ rt_cofinal_formula_l .. (ρ) (f n k : Term d) :
     Formula.satisfies ρ (Formula.isCofinalOrdinalSequence kpair_convention_l f n k) ↔
       M.IsCofinalOrdinalSequence I (f.eval ρ).val (n.eval ρ).val (k.eval ρ).val ∧
         ∃ R, M.mem R X ∧ M.IsRangeOf I R (f.eval ρ).val := by
@@ -487,7 +487,7 @@ theorem rt_cofinal_formula_l {d} (ρ : Env N d) (f n k : Term d) :
       (h.range_isCofinalSubset hKP.1 range).2.2⟩, fun a ha b hab => h.2.2.2 a.val ha b.val hab⟩
 
 /-- 基数性向下成立；被子模型量化的任何反例图均可原样读回。 -/
-theorem rt_cardinal_formula_l {d} (ρ : Env N d) (k : Term d) (h : M.IsCardinal I (k.eval ρ).val) :
+theoremₛ rt_cardinal_formula_l .. (ρ k) (h : M.IsCardinal I (k.eval ρ).val) :
     Formula.satisfies ρ (Formula.isCardinal kpair_convention_l k) := by
   simp only [Formula.isCardinal, Formula.equinumerous, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinal_iff, rt_ordinal_iff_l hX nx hKP, Formula.satisfies_forallMem_iff,
@@ -515,12 +515,12 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hZ nz hE pair
 
-theorem rt_kpair_l (p a b : (N).Domain) : (J).Codes p a b ↔ (I).Codes p.val a.val b.val := by
+theoremₛ rt_kpair_l (p a b : (N).Domain) : (J).Codes p a b ↔ (I).Codes p.val a.val b.val := by
   let ρ : Env N 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => p⟩
   exact (kpair0_sat_l (rt_model_ext_l hE hZ nz) ρ .newest (.bound 1) (.bound 2)).symm.trans
     ((rt_model_delta_l hZ nz (kpair0_delta_l ..) ρ).trans (kpair0_sat_l hE ..))
 
-theorem rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation I R.val := by
+theoremₛ rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation I R.val := by
   constructor
   · intro h p hp
     obtain_dep ⟨a, b, code⟩ := h ⟨p, hZ R.val R.property p hp⟩ hp
@@ -530,7 +530,7 @@ theorem rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelati
     have mem := code.mem_l M hZ p.property
     exact ⟨⟨a, mem.1⟩, ⟨b, mem.2⟩, by balance [Iff.mpr, rt_kpair_l]⟩
 
-theorem rt_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d I c.val A.val R.val := by
+theoremₛ rt_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d I c.val A.val R.val := by
   refine and_congr (rt_kpair_l hE hP hZ nz pair c A R) (and_congr ?_ ?_)
   · exact ⟨fun ⟨x, hx⟩ => ⟨x.val, hx⟩, fun ⟨x, hx⟩ => ⟨⟨x, hZ A.val A.property x hx⟩, hx⟩⟩
   · refine and_congr (rt_relation_l hE hP hZ nz pair R) ?_
@@ -541,7 +541,7 @@ theorem rt_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d I c.val A.val
     · intro h x y hxy
       exact h x.val y.val ((rt_entry_l hZ nz hE ..).mp hxy)
 
-theorem rt_smem_l (c A R : (N).Domain) : Smem_d J c A R ↔ Smem_d I c.val A.val R.val := by
+theoremₛ rt_smem_l (c A R) : Smem_d J c A R ↔ Smem_d I c.val A.val R.val := by
   refine and_congr (rt_smdl_l hE hP hZ nz pair c A R) ?_
   constructor
   · intro h x y
@@ -566,7 +566,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_wc_graph_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ rt_wc_graph_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (nz : Nonempty {x // M.mem x Z})
     (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
     (X R F : (rt_model_l Z nz).Domain) (h : Wc_graph_d X R F) : Wc_graph_d X.val R.val F.val := by
@@ -602,11 +602,11 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hZ nz hE pair
 
-theorem rt_member_subset_l (A B : (N).Domain) :
+theoremₛ rt_member_subset_l (A B : (N).Domain) :
     (N).MemberSubset A B ↔ M.MemberSubset A.val B.val :=
   ⟨fun h x hx => h ⟨x, hZ A.val A.property x hx⟩ hx, fun h x hx => h x.val hx⟩
 
-theorem rt_domain_l (A F : (N).Domain) :
+theoremₛ rt_domain_l (A F : (N).Domain) :
     (N).IsDomainOf J A F ↔ M.IsDomainOf I A.val F.val := by
   have entry := rt_entry_l hZ nz hE
   constructor
@@ -623,7 +623,7 @@ theorem rt_domain_l (A F : (N).Domain) :
       ⟨⟨y, (rd_entry_transitive_l hZ F.property hxy).2⟩, (entry ..).mpr hxy⟩,
       fun ⟨y, hxy⟩ => ⟨y.val, (entry ..).mp hxy⟩⟩
 
-theorem rt_restriction_l (P F A : (N).Domain) :
+theoremₛ rt_restriction_l (P F A : (N).Domain) :
     (N).IsRestrictionOf J P F A ↔ M.IsRestrictionOf I P.val F.val A.val := by
   have entry := rt_entry_l hZ nz hE
   constructor
@@ -640,7 +640,7 @@ theorem rt_restriction_l (P F A : (N).Domain) :
     exact ⟨by balance [Iff.mpr, rt_relation_l] , fun x y =>
       (entry x y P).trans ((cut x.val y.val).trans (and_congr_right fun _ => (entry x y F).symm))⟩
 
-theorem rt_cartesian_l (P A B : (N).Domain) :
+theoremₛ rt_cartesian_l (P A B) :
     (N).IsCartesianProduct J P A B ↔ M.IsCartesianProduct I P.val A.val B.val := by
   have code := rt_kpair_l hE hP hZ nz pair
   constructor
@@ -663,7 +663,7 @@ theorem rt_cartesian_l (P A B : (N).Domain) :
     · rintro ⟨a, ha, b, hb, hp⟩
       exact (h p.val).mpr ⟨a.val, ha, b.val, hb, (code ..).mp hp⟩
 
-theorem rt_relation_on_l (R A : (N).Domain) :
+theoremₛ rt_relation_on_l (R A : (N).Domain) :
     (N).IsSetRelationOn J R A ↔ M.IsSetRelationOn I R.val A.val := by
   refine and_congr (rt_relation_l hE hP hZ nz pair R) ?_
   constructor
@@ -692,7 +692,7 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hZ nz hE pair
 
-theorem rt_predecessor_l (P R A p : (N).Domain) :
+theoremₛ rt_predecessor_l (P R A p : (N).Domain) :
     (N).IsPredecessorSet J P R A p ↔ M.IsPredecessorSet I P.val R.val A.val p.val := by
   have entry := rt_entry_l hZ nz hE
   constructor
@@ -706,7 +706,7 @@ theorem rt_predecessor_l (P R A p : (N).Domain) :
   · intro h x
     exact (h x.val).trans (and_congr_right fun _ => (entry x p R).symm)
 
-theorem rt_initial_segment_l (P R A : (N).Domain) :
+theoremₛ rt_initial_segment_l (P R A) :
     (N).IsRelationInitialSegment J P R A ↔ M.IsRelationInitialSegment I P.val R.val A.val := by
   refine and_congr (rt_member_subset_l hZ nz P A) ?_
   constructor
@@ -716,7 +716,7 @@ theorem rt_initial_segment_l (P R A : (N).Domain) :
   · intro h x hx y hy hyx
     exact h x.val hx y.val hy ((rt_entry_l hZ nz hE ..).mp hyx)
 
-theorem rt_order_collapse_l (F R A P : (N).Domain) :
+theoremₛ rt_order_collapse_l (F R A P : (N).Domain) :
     (N).IsWellOrderCollapseFunction J F R A P ↔
       M.IsWellOrderCollapseFunction I F.val R.val A.val P.val := by
   have entry := rt_entry_l hZ nz hE
@@ -756,13 +756,13 @@ local_alias "N" => rt_model_l Z nz
 local_alias "I" => kp_pair_l hKP
 local_alias "J" => rt_pair_l hZ nz (And.left hKP) pair
 
-theorem rt_sequence_l (F n : (N).Domain) :
+theoremₛ rt_sequence_l (F n : (N).Domain) :
     (N).IsSequenceOfLength J F n ↔ M.IsSequenceOfLength I F.val n.val :=
   and_congr (rt_ordinal_iff_l hZ nz hKP n)
     (and_congr (rt_function_l hZ nz hKP.1 (KP.exists_pair hKP) pair F)
       (rt_domain_l hKP.1 (KP.exists_pair hKP) hZ nz pair n F))
 
-theorem rt_ordinal_sequence_l (F n : (N).Domain) :
+theoremₛ rt_ordinal_sequence_l (F n) :
     (N).IsOrdinalValuedSequence J F n ↔ M.IsOrdinalValuedSequence I F.val n.val := by
   refine and_congr (rt_sequence_l hKP hZ nz pair F n) ?_
   constructor

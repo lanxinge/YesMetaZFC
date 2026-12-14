@@ -14,25 +14,25 @@ variable {M : Structure.{u}}
 set_predicate Ch_keep_d / ch_keep_m (K X Y) in M :=
   ⟪Formula.satisfies_subset_iff(X,Y) ∧ (∀ a ∈ K, a ∈ X → ∀ x ∈ a, x ∈ Y ↔ x ∈ X)⟫
 
-theorem Ch_keep_d.refl_l (K X : M.Domain) : Ch_keep_d K X X :=
+theoremₛ Ch_keep_d.refl_l (K X : M.Domain) : Ch_keep_d K X X :=
   ⟨fun _ h => h,fun _ _ _ _ _ => Iff.rfl⟩
 
-theorem Ch_keep_d.trans_l {K X Y W : M.Domain}
+theoremₛ Ch_keep_d.trans_l {K X Y W : M.Domain}
     (xy : Ch_keep_d K X Y) (yw : Ch_keep_d K Y W) : Ch_keep_d K X W :=
   ⟨fun x hx => yw.1 x (xy.1 x hx),fun a hK hX x hx =>
     (yw.2 a hK (xy.1 a hX) x hx).trans (xy.2 a hK hX x hx)⟩
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P : M.Domain} (hω : M.IsOmega ω)
+theoremₛ bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P} (hω : M.IsOmega ω)
     (fn : M.IsSetFunctionFromTo I E ω P)
     (rows : ∀ i X, M.PairMember I i X E → Bh_elem_d I ω H X ∧ M.CardinalLessOrEqual I X ω)
     (increasing : Cc_increasing_d I E) :
     ∃ A Y, (∀ X, M.mem X A ↔ ∃ i, M.PairMember I i X E) ∧ M.IsUnionOf Y A ∧
       Bh_elem_d I ω H Y ∧ M.CardinalLessOrEqual I Y ω := by
   have Z := ZFC.models_zf_l hZFC
-  obtain ⟨A,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  obtain ⟨Y,union⟩ := KP.exists_union (ZF.modelsKP Z) A
+  obtainₛ A, range := ⟪ranₛ(E)⟫
+  obtainₛ Y, union := ⟪⋃A⟫
   have fnA : M.IsSetFunctionFromTo I E ω A := ⟨fn.1,fn.2.1,fun i hi =>
     (fn.2.2 i hi).imp fun X h => ⟨(range X).mpr ⟨i,h.2⟩,h.2⟩⟩
   have cc : Cc_union_d I E Y := fun x => (union x).trans (by

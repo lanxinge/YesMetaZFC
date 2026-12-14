@@ -15,8 +15,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_branch_reflection_l (hZF : M.Models ZF)
-    {ω κ K L X R F J O Z A p T S q c C W b Y V d j : M.Domain}
+theoremₛ ep_branch_reflection_l (hZF : M.Models ZF)
+    {ω κ K L X R F J O Z A p T S q c C W b Y V d j}
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (branches : Sc_branch_d ω X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) b X R)
     (family : Em_family_d ω κ L F) (coherent : Es_coherent_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)
@@ -42,13 +42,12 @@ theorem ep_branch_reflection_l (hZF : M.Models ZF)
   balance [sb_bad_branch_l, source.omega]
 
 /-- 已有的实际后继证书直接取得枝反射；源数据、常值嵌入和共尾纤维均实际读取。 -/
-theorem Ep_successor_d.branch_l (hZFC : M.Models ZFC) {ω κ K L X R F N S : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (branches : Sc_branch_d ω X)
-    (family : Em_family_d ω κ L F)
+theoremₛ Ep_successor_d.branch_l (hZFC : M.Models ZFC) {ω κ K L X R F N S}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (branches family)
     (coherent : Es_coherent_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F)
     (complete : ∀ H f, Ef_levels_d ω κ H →
       Es_fiber_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω L F H f → ∃ g, Ef_fiber_d ω κ H g)
-    (hωL : M.MemberSubset ω L) (next : Ep_successor_d (ZFC.models_zf_l hZFC) ω κ L X R F N S) : Sc_branch_d ω N := by
+    (hωL) (next : Ep_successor_d (ZFC.models_zf_l hZFC) ω κ L X R F N S) : Sc_branch_d ω N := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e, h, limit, model, target, ht, _, bij, he⟩ := next
@@ -69,10 +68,9 @@ theorem Ep_successor_d.branch_l (hZFC : M.Models ZFC) {ω κ K L X R F N S : M.D
     (fun y hy => (bij.2 y hy).imp fun _ h => h.2)
 
 /-- 实际短扩展器自动生成带完整下一步不变量的同一个超幂节点。 -/
-theorem Ex_short_d.node_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
+theoremₛ Ex_short_d.node_l (hZFC) {ω κ K L X R F}
     (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F)
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
-    (branches : Sc_branch_d ω X) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (cover : Sc_cover_d X)
+    (source branches) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (cover : Sc_cover_d X)
     (small : Sh_source_d (ZF.modelsKP (ZFC.models_zf_l hZFC)) ω X) :
     let I := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
     ∃ N S b d j K', Ep_successor_d (ZFC.models_zf_l hZFC) ω κ L X R F N S ∧

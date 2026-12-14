@@ -41,7 +41,7 @@ noncomputable def intersection_exists {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 公共成员条件与 free 重命名自然交换。 -/
-@[simp] theorem intersection_member_condition_renameMapped
+@[simp] theoremₛ intersection_member_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (family element : SetTerm bound sourceFree) :
@@ -58,9 +58,9 @@ noncomputable def intersection_exists {bound free : SetContext}
   rfl
 
 /-- 交集规格与 free 重命名自然交换。 -/
-@[simp] theorem intersection_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ intersection_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (family candidate : SetTerm bound sourceFree) :
     (intersection_spec family candidate).renameMapped
         VariableRenaming.id ρ =
@@ -74,8 +74,8 @@ noncomputable def intersection_exists {bound free : SetContext}
   rfl
 
 /-- 交集规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem intersection_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ intersection_spec_weakenFree
+    {bound free} (introduced : SetSort)
     (family candidate : SetTerm bound free) :
     (intersection_spec family candidate).weakenFree introduced =
       intersection_spec (family.weakenFree introduced)
@@ -84,10 +84,9 @@ noncomputable def intersection_exists {bound free : SetContext}
   balance [intersection_spec_renameMapped]
 
 /-- 交集存在式与 free 重命名自然交换。 -/
-@[simp] theorem intersection_exists_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (family : SetTerm bound sourceFree) :
+@[simp] theoremₛ intersection_exists_renameMapped
+    {bound sourceFree targetFree}
+    (ρ family) :
     (intersection_exists family).renameMapped VariableRenaming.id ρ =
       intersection_exists
         (family.renameMapped VariableRenaming.id ρ) := by
@@ -217,7 +216,7 @@ derive_theory_subset pairing_operator_theory ⊆ binary_intersection_operator_th
 derive_theory_subset extensionality_theory ⊆ binary_intersection_operator_theory
 
 /-- 公共成员条件可在任意给定族成员处消去。 -/
-theorem intersection_member_condition_elim
+theoremₛ intersection_member_condition_elim
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (family member element : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -239,7 +238,7 @@ theorem intersection_member_condition_elim
   balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 交集规格在任意元素处的点态实例。 -/
-theorem intersection_spec_membership_iff
+theoremₛ intersection_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (family candidate element : SetOpenTerm free)
     (hSpec : Γ ⊢ₘ[T] intersection_spec family candidate) :
@@ -251,8 +250,8 @@ theorem intersection_spec_membership_iff
     intersection_spec, intersection_member_condition] using hAt
 
 /-- 参数化公共元素谓词在规范 fresh 元素处直接恢复公共成员条件。 -/
-@[simp] theorem intersection_predicate_atNewest
-    {free : SetContext} (family : SetOpenTerm free) :
+@[simp] theoremₛ intersection_predicate_atNewest
+    {free} (family) :
     (intersection_predicate family).atNewest =
       intersection_member_condition
         (family.weakenFree SetSort.set)
@@ -262,8 +261,8 @@ theorem intersection_spec_membership_iff
     intersection_member_condition, FreshVariable.newest]
 
 /-- 谓词参数扩张后在下一规范 fresh 元素处仍命中同一快路径。 -/
-@[simp] theorem intersection_predicate_weakenFree_atNewest
-    {free : SetContext} (family : SetOpenTerm free) :
+@[simp] theoremₛ intersection_predicate_weakenFree_atNewest
+    {free} (family) :
     ((intersection_predicate family).weakenFree).atNewest =
       intersection_member_condition
         ((family.weakenFree SetSort.set).weakenFree SetSort.set)
@@ -291,8 +290,8 @@ theorem intersection_spec_membership_iff
   rfl
 
 /-- 公共元素分离 schema 可直接消费任意族与承载集合。 -/
-theorem intersection_separation_exists_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ intersection_separation_exists_derives
+    {free} {Γ}
     (family source : SetOpenTerm free) :
     Γ ⊢ₘ[intersection_base_theory]
       intersection_separation_exists family source := by
@@ -314,9 +313,9 @@ theorem intersection_separation_exists_derives
     FreshVariable.newest] using! hLifted
 
 /-- 一元交定义公理可在任意族与候选项处实例化。 -/
-theorem intersection_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (family candidate : SetOpenTerm free) :
+theoremₛ intersection_definition_instance_derives
+    {free} {Γ}
+    (family candidate) :
     Γ ⊢ₘ[intersection_operator_theory]
       intersection_definition_instance family candidate := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -332,8 +331,8 @@ theorem intersection_definition_instance_derives
     intersection_member_condition, set_nonempty_condition] using hInstance
 
 /-- 二元交定义公理可在任意两个集合项处实例化。 -/
-theorem binary_intersection_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ binary_intersection_definition_instance_derives
+    {free} {Γ}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[binary_intersection_operator_theory]
       binary_intersection_definition_instance left right := by
@@ -350,9 +349,9 @@ theorem binary_intersection_definition_instance_derives
     hInstance
 
 /-- 从族中一个成员分离公共元素，与直接交集规格等价。 -/
-theorem intersection_separation_spec_iff_of_mem
+theoremₛ intersection_separation_spec_iff_of_mem
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (family source candidate : SetOpenTerm free) :
+    (family source candidate) :
     Γ ⊢ₘ[T]
       (source ∈ₘ family) ⟶ₘ
         (intersection_separation_spec family source candidate ↔ₘ
@@ -403,9 +402,9 @@ theorem intersection_separation_spec_iff_of_mem
     FreshVariable.newest] using! hCongruence
 
 /-- 同一族的两个交集候选必相等。 -/
-theorem intersection_unique
-    {free : SetContext} {Γ : Context signature free}
-    (family left right : SetOpenTerm free) :
+theoremₛ intersection_unique
+    {free} {Γ}
+    (family left right) :
     Γ ⊢ₘ[extensionality_theory]
       intersection_spec family left ⟶ₘ
         intersection_spec family right ⟶ₘ (left ≐ₘ right) := by
@@ -418,9 +417,9 @@ theorem intersection_unique
       (Γ := Γ) left right condition)
 
 /-- 一个直接交集候选立即见证交集存在。 -/
-theorem intersection_spec_implies_exists
+theoremₛ intersection_spec_implies_exists
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (family candidate : SetOpenTerm free) :
+    (family candidate) :
     Γ ⊢ₘ[T]
       intersection_spec family candidate ⟶ₘ
         intersection_exists family := by
@@ -434,18 +433,17 @@ theorem intersection_spec_implies_exists
         intersection_spec family candidate)
 
 /-- 交集存在式与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem intersection_exists_weakenFree
-    {free : SetContext} (introduced : SetSort)
-    (family : SetOpenTerm free) :
+@[simp] theoremₛ intersection_exists_weakenFree
+    {free} (introduced family) :
     (intersection_exists family).weakenFree introduced =
       intersection_exists (family.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
   balance [intersection_exists_renameMapped]
 
 /-- 已知族中一个成员时，分离构造给出交集存在。 -/
-theorem intersection_exists_of_member
-    {free : SetContext} {Γ : Context signature free}
-    (family source : SetOpenTerm free) :
+theoremₛ intersection_exists_of_member
+    {free} {Γ}
+    (family source) :
     Γ ⊢ₘ[intersection_base_theory]
       (source ∈ₘ family) ⟶ₘ intersection_exists family := by
   apply FirstOrder.Derives.imp_intro
@@ -492,9 +490,9 @@ theorem intersection_exists_of_member
     candidate, FreshVariable.newest] using! hExists
 
 /-- 非空族的交集存在。 -/
-theorem intersection_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (family : SetOpenTerm free) :
+theoremₛ intersection_exists_derives
+    {free} {Γ}
+    (family) :
     Γ ⊢ₘ[intersection_base_theory]
       set_nonempty_condition family ⟶ₘ intersection_exists family := by
   apply FirstOrder.Derives.imp_intro

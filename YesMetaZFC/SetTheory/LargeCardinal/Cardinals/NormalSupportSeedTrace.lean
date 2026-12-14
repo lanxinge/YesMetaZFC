@@ -26,8 +26,8 @@ structure Nm_stage_seed_d (ω κ α β S G q j Y d p l Y' d' k t κ₀ r a : M.D
 
 /-- 任意后继阶段由同一条实际过渡的函数像在新种子处求值生成。
 每个函数确实属于整个旧传递模型，定义域等于原临界点在该阶段的像。 -/
-theorem nm_stage_successor_generate_l (hZFC : M.Models ZFC)
-    {ω κ θ X c R S G U α β D q j Y d K p l Y' d' K' : M.Domain}
+theoremₛ nm_stage_successor_generate_l (hZFC : M.Models ZFC)
+    {ω κ θ X c R S G U α β D q j Y d K p l Y' d' K'}
     (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (oa : M.IsOrdinal α) (succ : M.SuccessorOf β α)
     (regular : M.IsRegularCardinal I θ) (rank : V_d I θ X) (κX : M.mem κ X)
     (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
@@ -119,8 +119,8 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在末坐标处读旧集合的成员关系，等价于在旧有限幂中读原测度的成员关系。 -/
-theorem nm_power_seed_pull_l
-    {ω κ U n m P Q V W S X R t f g h : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_power_seed_pull_l
+    {ω κ U n m P Q V W S X R t f g h} (hw : M.IsOmega ω)
     (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
     (hn : M.mem n ω) (hm : M.SuccessorOf m n) (space : Fseq_space_d I ω κ S)
     (fp : ∀ s, M.mem s P ↔ Fn0_d n κ s) (fq : ∀ z, M.mem z Q ↔ Fn0_d m κ z)
@@ -134,7 +134,7 @@ theorem nm_power_seed_pull_l
   let kp := ZF.modelsKP Z
   have on := hw.members_areOrdinals kp n hn
   have ultra := nm_power_ultra_l Z hw hκ wκ measure hn fp vp
-  obtain_dep ⟨H,hfam⟩ := ZF.exists_functionSpace Z I κ X
+  obtainₛ H, hfam := ⟪κ ⟶ X⟫ using I
   obtain_dep ⟨r,fr,cr⟩ := nm_curry_l Z on hm fp fq fg hfam
   obtain_dep ⟨u,fu,cu⟩ := nm_curry_l Z on hm fp fq fh.1 hfam
   have values {s a b N : M.Domain} (sa : Rd_entry_d s a r) (sb : Rd_entry_d s b u) (sN : Rd_entry_d s N f)
@@ -173,16 +173,16 @@ theorem nm_power_seed_pull_l
     exact_pack ⟨x,subX x xκ,N,(ff.bound_l sN).2,ax,bx,(memR x N).mpr ⟨subX x xκ,(ff.bound_l sN).2,hx⟩⟩
 
 /-- 在任意序数后继，种子读出的旧阶段子集恰是原测度的阶段像。 -/
-theorem nm_stage_seed_read_l (hZFC : M.Models ZFC)
-    {ω κ X c R S G U α β D q j Y d K p l Y' d' K' k t κ₀ r a w U₀ : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (oa : M.IsOrdinal α) (succ : M.SuccessorOf β α)
+theoremₛ nm_stage_seed_read_l (hZFC : M.Models ZFC)
+    {ω κ X c R S G U α β D q j Y d K p l Y' d' K' k t κ₀ r a w U₀}
+    (hw hκ wκ) (oa : M.IsOrdinal α) (succ : M.SuccessorOf β α)
     (xt : M.TransitiveSet X) (κX : M.mem κ X) (uX : M.mem U X)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
+    (measure space) (funs : M.IsFunctionSpace I G S X)
     (src : Smem_d I c X R) (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
     (old : Nm_stage_d Z ω α U G D q j Y d K) (new : Nm_stage_d Z ω β U G D p l Y' d' K')
     (seed : Nm_stage_seed_d Z ω κ α β S G q j Y d p l Y' d' k t κ₀ r a)
     (wt : Nm_term_d Z ω α G w) (wg : Nm_ground_term_d S U w) (wv : Nm_stage_value_d q j w U₀)
-    {x y : M.Domain} (xy : Rd_entry_d x y k) (sub : M.MemberSubset x κ₀) : M.mem x U₀ ↔ M.mem a y := by
+    {x y} (xy : Rd_entry_d x y k) (sub : M.MemberSubset x κ₀) : M.mem x U₀ ↔ M.mem a y := by
   let kp := ZF.modelsKP Z
   have oβ := KP.successor_isOrdinal kp oa succ
   have ab : M.MemberSubset α β := fun a ha => (succ a).mpr (Or.inl ha)
@@ -206,8 +206,8 @@ theorem nm_stage_seed_read_l (hZFC : M.Models ZFC)
   have mω : M.mem m ω := by
     obtain_dep ⟨m',hm',h⟩ := hw.1.2 n hn
     exact hm'.eq Z.1 hm ▸ h
-  obtain_dep ⟨P,hP⟩ := ZF.exists_functionSpace Z I n κ
-  obtain_dep ⟨Q,hQ⟩ := ZF.exists_functionSpace Z I m κ
+  obtainₛ P, hP := ⟪n ⟶ κ⟫ using I
+  obtainₛ Q, hQ := ⟪m ⟶ κ⟫ using I
   have fp z := (hP z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have fq z := (hQ z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨V,pow⟩ := nm_power_exists_l Z (n := n) (D := P) (U := U)
@@ -258,14 +258,10 @@ theorem nm_stage_seed_read_l (hZFC : M.Models ZFC)
     src.2 fd dl (fn0_of_function_l kp ff) (fn0_of_function_l kp fr') cp last sub₀).symm.trans newrel))
 
 /-- 老阶段里的测度是原正规测度的像，也是由同一后继映射和末种子派生的测度。 -/
-theorem nm_stage_seed_filter_l (hZFC : M.Models ZFC)
-    {ω κ θ X c R S G U α β D q j Y d K p l Y' d' K' k t κ₀ r a : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (oa : M.IsOrdinal α) (succ : M.SuccessorOf β α)
-    (reg : M.IsRegularCardinal I θ) (rank : V_d I θ X) (κX : M.mem κ X) (uX : M.mem U X)
-    (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (src : Smem_d I c X R) (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
-    (old : Nm_stage_d Z ω α U G D q j Y d K) (new : Nm_stage_d Z ω β U G D p l Y' d' K')
-    (seed : Nm_stage_seed_d Z ω κ α β S G q j Y d p l Y' d' k t κ₀ r a) :
+theoremₛ nm_stage_seed_filter_l (hZFC)
+    {ω κ θ X c R S G U α β D q j Y d K p l Y' d' K' k t κ₀ r a}
+    (hw hκ wκ oa succ)
+    (reg : M.IsRegularCardinal I θ) (rank : V_d I θ X) (κX uX measure space funs src diag old new seed) :
     ∃ (J : M.Domain) (m : Smem_d I d Y K)
       (κ₁ U₁ : (smdl_structure_l I (R := K) m.1.2.1).Domain) (κ' : M.Domain),
       Smap_d I ω c d X Y J ∧ Sc_theory_d I ω Y K ∧ κ₁.val = κ₀ ∧

@@ -17,7 +17,7 @@ private set_predicate Cl_sched_inter_d / cl_sched_inter_m (i A S D) in M using z
   ⟪∃ B, rd_entry0_sat_l(i,B,S) ∧ ∀ x, x ∈ A ↔ x ∈ B ∧ x ∈ D⟫
 
 /-- 一次实际函数收集把每片 Ulam 平稳集和同一个俱乐部相交，保留全任务域。 -/
-theorem cl_ulam_restrict_l {ω Ω J D : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cl_ulam_restrict_l {ω Ω J D} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω J) (club : Oc_club_d Ω D) :
     ∃ L P S, M.IsCartesianProduct I L Ω ω ∧ M.IsPowerSetOf P Ω ∧ Fn0_d L P S ∧
       (∀ i A, Rd_entry_d i A S → Oc_stationary_d Ω A ∧ M.MemberSubset A D) ∧
@@ -26,23 +26,23 @@ theorem cl_ulam_restrict_l {ω Ω J D : M.Domain} (hw : M.IsOmega ω)
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   obtain_dep ⟨L,P,F,prod,pow,fn,stat,dis⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
-  let φ : BinarySchema 2 := {code := closedₛ cl_sched_inter_m (.bound 1) .newest (.bound 2) (.bound 3)}
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => D),fun _ => D⟩
-  have sat i A : φ.denote ρ i A ↔ Cl_sched_inter_d i A F D := readₛ cl_sched_inter_sat_l Z ((ρ.push i).push A) ..
-  obtain_dep ⟨S,sf,sread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := L) (target := P)
-    (fun i hi => by
-      obtain_dep ⟨B,_,iB⟩ := fn.2.1 i hi
-      obtain_dep ⟨A,hA⟩ := KP.intersection_exists_d K B D
-      exact ⟨A,(sat i A).mpr ⟨B,iB,hA⟩⟩)
-    (fun i _ A B hA hB => by
-      obtain_dep ⟨X,ix,hx⟩ := (sat i A).mp hA
-      obtain_dep ⟨Y,iy,hy⟩ := (sat i B).mp hB
-      have eq := (fn0_function_l K fn).1.2 i X Y ix iy
-      exact Z.1.eq_of_same_members A B (fun x => (hx x).trans ((eq.symm ▸ hy) x).symm))
-    (fun i A _ hA => by
-      obtain_dep ⟨B,iB,hB⟩ := (sat i A).mp hA
-      exact (pow A).mpr (fun x hx => (stat i B iB).1 x ((hB x).mp hx).1))
-  have read i A (ia : Rd_entry_d i A S) := (sat i A).mp ((sread i A).mp ia).2
+  obtainₛ S, sf, sread := ⟪i ∈ L ↦ A ∈ P | Cl_sched_inter_d(i, A, F, D)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨B,_,iB⟩ := fn.2.1 i hi
+    obtain_dep ⟨A,hA⟩ := KP.intersection_exists_d K B D
+    exact ⟨A,⟨B,iB,hA⟩⟩
+  case unique =>
+    intro i _ A B hA hB
+    obtain_dep ⟨X,ix,hx⟩ := hA
+    obtain_dep ⟨Y,iy,hy⟩ := hB
+    have eq := (fn0_function_l K fn).1.2 i X Y ix iy
+    exact Z.1.eq_of_same_members A B (fun x => (hx x).trans ((eq.symm ▸ hy) x).symm)
+  case bound =>
+    intro i A _ hA
+    obtain_dep ⟨B,iB,hB⟩ := hA
+    exact (pow A).mpr (fun x hx => (stat i B iB).1 x ((hB x).mp hx).1)
+  have read i A (ia : Rd_entry_d i A S) := ((sread i A).mp ia).2
   refine_pack ⟨L,P,S,prod,pow,fn0_of_function_l K sf,?_,?_⟩
   · intro i A ia
     obtain_dep ⟨B,iB,hA⟩ := read i A ia
@@ -59,8 +59,8 @@ theorem cl_ulam_restrict_l {ω Ω J D : M.Domain} (hw : M.IsOmega ω)
 
 /-- 原根、(E1) 的规范双射和两个调度集来自同一个实际不可分辨元枚举。
     后继阶段的旧伙伴由实际逆函数唯一读出。 -/
-theorem cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
+theoremₛ cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS}
+    (wf : WellFounded M.mem) (hw hΩ)
     (zero : ∀ x, ¬ M.mem x z) (meas : Measurable_d I m) (ns : Ns_ideal_d Ω NS)
     (root : Co_row_d Z ω c X R κ J P) (size : M.CardinalLessOrEqual I X ω)
     (iter : Co_iterable_d Z ω Ω z c κ J) :
@@ -86,9 +86,9 @@ theorem cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS : M.Domain}
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   obtain_dep ⟨f,ff,fr⟩ := cl_ind_next_graph_l Z hΩ.1 club
   obtain_dep ⟨D,dc,dr,dC,apart⟩ := cl_ind_schedule_club_l Z hw wΩ reg club ff (fun i a h => ((fr i a).mp h).2)
-  obtain_dep ⟨F,fs⟩ := ZF.exists_restriction Z I f D
+  obtainₛ F, fs := ⟪f ↾ D⟫ using I
   have Ff := fs.isSetFunctionFromTo (fn0_function_l K ff) dc.1.1
-  obtain_dep ⟨E,er⟩ := ZF.exists_range_of_setFunction Z I Ff.1 Ff.2.1
+  obtainₛ E, er := ⟪ranₛ(F)⟫
   have pair a b : Rd_entry_d a b F ↔ M.mem a D ∧ Cl_ind_next_d C a b := by
     exact (fs.2 a b).trans (and_congr_right fun ha => (fr a b).trans (and_iff_right (dc.1.1 a ha)))
   have inj a d b (ab : Rd_entry_d a b F) (db : Rd_entry_d d b F) : a = d := by
@@ -101,7 +101,7 @@ theorem cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS : M.Domain}
   have fb : M.IsSetBijectionFromTo I F D E :=
     ⟨⟨⟨Ff.1,Ff.2.1,fun a ha => (Ff.2.2 a ha).imp fun b hb => ⟨(er b).mpr ⟨a,hb.2⟩,hb.2⟩⟩,inj⟩,
       fun b hb => ((er b).mp hb).imp fun a ab => ⟨Ff.input_mem_of_pairMember ab,ab⟩⟩
-  obtain_dep ⟨g,gb,gs⟩ := ZF.exists_inverseBijectionWithPairs Z I fb
+  obtainₛ g, gb, gs := ⟪invₛ(F)⟫ via fb
   obtain_dep ⟨L,W,A,prod,pow,af,stat,dis⟩ := cl_ulam_restrict_l CM hw hΩ ns dc
   have oγ := normal.1.1.2 θ (jb.1.1.input_mem_of_pairMember θγ) γ θγ
   refine_pack ⟨x,B,S,Δ,j,C,γ,π,D,E,F,g,L,W,A,code,long,normal,oγ,πb,club,dc,e1,dr,fb,gb,fun a b => (gs b a).symm,pair,?_,dC,?_,?_,
@@ -140,7 +140,7 @@ set_predicate Cl_pair_disjoint_d / cl_pair_disjoint_m (A B) in M :=
   ⟪∀ x ∈ A, ¬ x ∈ B⟫
 
 /-- 真正的原正集泛型不能同时接受一对不相交的集合。 -/
-private theorem cl_pair_filter_disjoint_l {ω c X R κ J P q U a b : M.Domain}
+private theoremₛ cl_pair_filter_disjoint_l {ω c X R κ J P q U a b}
     (row : Co_row_d Z ω c X R κ J P) (gen : Il_pos_generic_d X R κ J q U)
     (dis : Cl_pair_disjoint_d a b) (aU : M.mem a U) (bU : M.mem b U) : False := by
   obtain_dep ⟨d,dU,da,db⟩ := gen.2.2.2.2.2.2.1 a aU b bU
@@ -156,8 +156,8 @@ private theorem cl_pair_filter_disjoint_l {ω c X R κ J P q U a b : M.Domain}
 
 /-- 在配对的后一个阶段，由旧滤子决定在两个原正集的像中选择哪一个。
     其他阶段保留 Ulam 选择。两种情况都生成同一个原后继算子的真实延长。 -/
-theorem cl_paired_advance_l
-    {ω Ω z c₀ X₀ R₀ κ₀ J₀ P₀ A₀ B₀ B₁ S₀ D₀ E₀ g α T Q G H E : M.Domain}
+theoremₛ cl_paired_advance_l
+    {ω Ω z c₀ X₀ R₀ κ₀ J₀ P₀ A₀ B₀ B₁ S₀ D₀ E₀ g α T Q G H E}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (limΩ : M.IsLimitOrdinal Ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (αΩ : α = Ω ∨ M.mem α Ω) (zero : ∀ x, ¬ M.mem x z)
     (iter : Co_iterable_d Z ω Ω z c₀ κ₀ J₀) (root : Co_row_d Z ω c₀ X₀ R₀ κ₀ J₀ P₀)
@@ -167,7 +167,7 @@ theorem cl_paired_advance_l
     (apart : ∀ i, M.mem i E₀ → ¬ M.mem i D₀)
     (kept : ∀ t U, Rd_entry_d t U S₀ → M.MemberSubset U D₀)
     (dis : ∀ p q C D, Rd_entry_d p C S₀ → Rd_entry_d q D S₀ → p ≠ q → ∀ a, M.mem a C → ¬ M.mem a D)
-    {S : M.Domain} (points : ∀ a, M.mem a E₀ → Cl_root_point_d CM ω z c₀ κ₀ J₀ S a)
+    {S} (points : ∀ a, M.mem a E₀ → Cl_root_point_d CM ω z c₀ κ₀ J₀ S a)
     (hist : Co_history_d Z ω Ω z c₀ κ₀ J₀ S₀ α T Q G H E) :
     ∃ β T' Q' G' H' E', M.SuccessorOf β α ∧ Co_history_d Z ω Ω z c₀ κ₀ J₀ S₀ β T' Q' G' H' E' ∧
       Co_keeps_d α Q G H E Q' G' H' E' ∧

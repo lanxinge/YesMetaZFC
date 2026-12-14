@@ -35,21 +35,21 @@ set_predicate Mb_branch_code_d / mb_branch_code_m (ω X R κ) in M using Z, I, Z
   ⟪∀ T S H, Mb_def_rel_d(ω,X,R,T) → Mb_def_rel_d(ω,X,R,S) → Mb_def_rel_d(ω,X,R,H) →
     Mb_rel_levels_d(X,κ,T,S,H) → ∃ B ∈ X, Mb_rel_chain_d(X,T,S,B)⟫
 
-private theorem mb_rel_comp_delta_l {n} (S x y : Term n) : (mb_rel_comp_m S x y).IsDelta0 :=
+private theoremₛ mb_rel_comp_delta_l {n} (S x y : Term n) : (mb_rel_comp_m S x y).IsDelta0 :=
   .disj (.atom ..) (.disj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
-theorem mb_rel_levels_delta_l {n} (X k T S H : Term n) : (mb_rel_levels_m X k T S H).IsDelta0 :=
+theoremₛ mb_rel_levels_delta_l {n} (X k T S H : Term n) : (mb_rel_levels_m X k T S H).IsDelta0 :=
   .conj (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (rd_entry0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..)
       (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.imp (mb_rel_comp_delta_l ..) (.atom ..)))))))))
 
-theorem mb_rel_chain_delta_l {n} (X T S B : Term n) : (mb_rel_chain_m X T S B).IsDelta0 :=
+theoremₛ mb_rel_chain_delta_l {n} (X T S B : Term n) : (mb_rel_chain_m X T S B).IsDelta0 :=
   .conj (.forallMem _ (.conj (.mem ..) (rd_entry0_delta_l ..)))
     (.conj (.forallMem _ (.forallMem _ (mb_rel_comp_delta_l ..)))
       (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (.forallMem _ (mb_rel_comp_delta_l ..)) (.mem ..)))))
 
 /-- 对三张类树图，只需检查它们在载体平方上的实际限制。 -/
-theorem mb_branch_typed_iff_l {ω X R κ E : M.Domain}
+theoremₛ mb_branch_typed_iff_l {ω X R κ E}
     (prod : M.IsCartesianProduct I E X X) (kX : M.MemberSubset κ X) :
     Mb_branch_code_d Z ω X R κ ↔
       ∀ T S H, M.MemberSubset T E → M.MemberSubset S E → M.MemberSubset H E →
@@ -60,7 +60,7 @@ theorem mb_branch_typed_iff_l {ω X R κ E : M.Domain}
   have cut (U : M.Domain) (d : Mb_def_rel_d Z ω X R U) :
       ∃ V, M.MemberSubset V E ∧ Mb_def_rel_d Z ω X R V ∧
         ∀ x, M.mem x X → ∀ y, M.mem y X → (Rd_entry_d x y V ↔ Rd_entry_d x y U) := by
-    obtain_dep ⟨V,read⟩ := KP.intersection_exists_d K U E
+    obtainₛ V, read := ⟪z ∈ U | z ∈ E⟫
     have eq x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y V ↔ Rd_entry_d x y U :=
       ⟨fun ⟨p,hp,pv⟩ => ⟨p,hp,((read p).mp pv).1⟩,
         fun ⟨p,hp,pu⟩ => ⟨p,hp,(read p).mpr ⟨pu,(prod p).mpr ⟨x,hx,y,hy,hp⟩⟩⟩⟩
@@ -87,24 +87,20 @@ theorem mb_branch_typed_iff_l {ω X R κ E : M.Domain}
       (fun y yb => (comp x hx y (hB.1 y yb).1).mpr (all y yb))
 
 /-- 原二元公式在背景中分离出实际关系图，完整读取同一份公式参数。 -/
-theorem mb_def_rel_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
+theoremₛ mb_def_rel_l {ω c X R} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
     {m} (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.2.1) m) :
     ∃ U, Mb_def_rel_d Z ω X R U ∧ ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨F,n,r,i,j,f,p,hr,hi,hj,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
-  let η : Env M 9 := ⟨fun k => [X,R,E,F,n,r,i,j,f].get k,fun _ => X⟩
-  let φ : BinarySchema 9 := {
-    code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest }
-  have sat x y : φ.denote η x y ↔ Sbin_d I X R E F n r i j f x y := readₛ sbin_sat_l I Z.1 ..
-  obtain_dep ⟨U,_,u⟩ := ZF.exists_setRelationOn_of_denote Z I φ η X
+  let I₀ := I
+  obtainₛ U, _rel, u := ⟪x, y ∈ X | Sbin_d(X, R, E, F, n, r, i, j, f, x, y)⟫ using I₀
   have edge x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y U ↔ Sbin_d I X R E F n r i j f x y :=
-    (u x y).trans ⟨fun h => (sat x y).mp h.2.2,fun h => ⟨hx,hy,(sat x y).mpr h⟩⟩
+    (u x y).trans ⟨fun h => h.2.2,fun h => ⟨hx,hy,h⟩⟩
   exact ⟨U,⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,edge⟩,fun x y =>
     (edge x.val x.property y.val y.property).trans (read x y)⟩
 
-private theorem mb_def_rel_read_l (wf : WellFounded M.mem) {ω c X R U : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (u : Mb_def_rel_d Z ω X R U) :
+private theoremₛ mb_def_rel_read_l (wf : WellFounded M.mem) {ω c X R U}
+    (hw) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (u : Mb_def_rel_d Z ω X R U) :
     ∃ (m : Nat) (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) m),
       ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
   obtain_dep ⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,spec⟩ := u
@@ -112,8 +108,7 @@ private theorem mb_def_rel_read_l (wf : WellFounded M.mem) {ω c X R U : M.Domai
   exact ⟨m,ψ,ρ,fun x y => (spec x.val x.property y.val y.property).trans (read x y)⟩
 
 /-- 用同一成员码比较图的高度检查及极大链检查与原生模式。 -/
-private theorem mb_rel_read_l {c X R κ T S H : M.Domain} (src : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (kX : M.mem κ X) {m}
+private theoremₛ mb_rel_read_l {c X R κ T S H} (src tr) (kX : M.mem κ X) {m}
     (t : UnarySchema m) (s h : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) m)
     (node : ∀ x, Rd_entry_d x.val x.val T ↔ t.denote ρ x)
     (rel : ∀ x y, Rd_entry_d x.val y.val S ↔ s.denote ρ x y)
@@ -164,8 +159,8 @@ private theorem mb_rel_read_l {c X R κ T S H : M.Domain} (src : Smem_d I c X R)
         exact (mem x₀ B).mp (max x₀ ((node x₀).mp tx) fun y yb => (comp x₀ y).mp (hx y.val ((mem y B).mp yb)))
 
 /-- 良基背景中，此一阶检验与原来的全部可定义类树分支模式等价。 -/
-theorem mb_branch_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (kX : M.mem κ X) :
+theoremₛ mb_branch_code_iff_l (wf) ..
+    (hw src tr kX) :
     Mb_branch_code_d Z ω X R κ ↔ Mb_branch_schema_d (smdl_structure_l I (R := R) src.1.2.1) ⟨κ,kX⟩ := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   constructor

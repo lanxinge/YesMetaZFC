@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原后继中的序数有实际代表函数。该图的相对秩层界住全部函数值，
     其常值像遂给出一个严格较大的目标序数。 -/
-theorem It_active_d.ordinal_cofinal_l {ω c d b j p κ ℓ F X R Y S N T K K' : M.Domain}
+theoremₛ It_active_d.ordinal_cofinal_l {ω c d b j p κ ℓ F X R Y S N T K K'}
     (owner : Ic_model_d Z ω ω K X R) (parent : Ic_model_d Z ω ω K' Y S)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (mt : Smem_d I b N T) (tr : M.TransitiveSet N)
     (payload : It_payload_d p κ ℓ F) (active : It_active_d Z ω c d b j p)
@@ -50,7 +50,7 @@ private set_predicate It_ord_legs_d / it_ord_legs_m (ω Q G j) in M using Z.1 :=
 
 /-- 实际秩复制的每条树边在目标序数上共尾。沿树前驱作模型内归纳，
     因此内部自然数阶段即便外部非标准也包含在结论中。 -/
-theorem It_tree_d.ordinal_cofinal_l {ω z T Q G E : M.Domain} (tree : It_tree_d Z ω z ω T Q G E)
+theoremₛ It_tree_d.ordinal_cofinal_l {ω z T Q G E} (tree : It_tree_d Z ω z ω T Q G E)
     (present : ∀ i c, Rd_entry_d i c Q → ∃ X R K, Smem_d I c X R ∧ Ic_model_d Z ω ω K X R ∧
       ∀ x, M.mem x X → ∃ a, M.mem a X ∧ It_rank_at_d X x a) :
     ∀ i j f, It_map_d G i j f → It_ord_cofinal_d Q i j f := by

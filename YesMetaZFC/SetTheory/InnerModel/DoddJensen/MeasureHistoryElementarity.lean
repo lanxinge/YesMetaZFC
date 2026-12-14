@@ -12,7 +12,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.measured_l {k : M.Models KP} {D X U α L Q G K V i c Y R : M.Domain}
+theoremₛ Dj_history_d.measured_l {k : M.Models KP} {D X U α L Q G K V i c Y R : M.Domain}
     (h : Dj_history_d k D X U α L Q G K V) (ic : Rd_entry_d i c Q) (sm : Smdl_d (kp_pair_l k) c Y R) :
     ∃ a W B, Dj_at_d Q K V i a Y W c R ∧ Dj_stage_d a Y W ∧ Dj_stage_model_d (kp_pair_l k) Y W c B R := by
   have hi := (h.diagram.model_domain i).mpr ⟨c, ic⟩
@@ -22,16 +22,16 @@ theorem Dj_history_d.measured_l {k : M.Models KP} {D X U α L Q G K V i c Y R : 
   obtain_dep ⟨st, B, m⟩ := h.stages i a Y W c R s
   exact ⟨a, W, B, s, st, m⟩
 
-theorem Dj_history_d.arrow_function_l {k : M.Models KP}
-    {D X U α L Q G K V i j a A N c R b B W d S f : M.Domain}
-    (h : Dj_history_d k D X U α L Q G K V) (ij : It_map_d G i j f)
+theoremₛ Dj_history_d.arrow_function_l {k}
+    {D X U α L Q G K V i j a A N c R b B W d S f}
+    (h) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S) :
     M.IsSetFunctionFromTo (kp_pair_l k) f A B :=
   (h.diagram.relation i j f c A R d B S ij si.2.2.1 sj.2.2.1
     ((smdl0_iff_l k).mp si.2.2.2) ((smdl0_iff_l k).mp sj.2.2.2)).1.1
 
-theorem Dj_limit_succ_d.access_l (Z : M.Models ZF)
-    {D X U α L Q G K V b Y W P d B S : M.Domain}
+theoremₛ Dj_limit_succ_d.access_l (Z : M.Models ZF)
+    {D X U α L Q G K V b Y W P d B S}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
     (next : Dj_limit_succ_d α L Q G K b Y W P)
     (dst : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y W d B S) :
@@ -51,8 +51,8 @@ theorem Dj_limit_succ_d.access_l (Z : M.Models ZF)
       exact ⟨B, model.2⟩)⟩
 
 /-- 从历史中的极限条目读出原前缀、实际投影和共同阶段运输。 -/
-theorem Dj_history_d.limit_access_l (Z : M.Models ZF) {D X U α L Q G K V j b Y W d S : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (hj : M.mem j α)
+theoremₛ Dj_history_d.limit_access_l (Z) {D X U α L Q G K V j b Y W d S}
+    (h) (hj : M.mem j α)
     (lim : M.IsLimitOrdinal j) (sj : Dj_at_d Q K V j b Y W d S) :
     ∃ l q g a u P, Dj_prefix_d j L Q G K V l q g a u ∧
       Dj_lim_access_d (kp_pair_l (ZF.modelsKP Z)) q g P Y W ∧
@@ -64,7 +64,7 @@ theorem Dj_history_d.limit_access_l (Z : M.Models ZF) {D X U α L Q G K V j b Y 
   obtain ⟨rfl, access⟩ := next.access_l Z old dst
   exact ⟨l, q, g, a, u, P, pref, access, dst.2, legs⟩
 
-private theorem pr_map_comp_l (k : M.Models KP) {c X R d Y S e V T f g h : M.Domain}
+private theoremₛ pr_map_comp_l (k : M.Models KP) {c X R d Y S e V T f g h : M.Domain}
     {sx : Smdl_d (kp_pair_l k) c X R} {sy : Smdl_d (kp_pair_l k) d Y S} {sv : Smdl_d (kp_pair_l k) e V T}
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) f X Y) (comp : It_comp_d f g h)
     {n} {p : Formula 1 n} (hf : Pr_map_d (kp_pair_l k) sx sy f p) (hg : Pr_map_d (kp_pair_l k) sy sv g p) :
@@ -80,8 +80,8 @@ private theorem pr_map_comp_l (k : M.Models KP) {c X R d Y S e V T f g h : M.Dom
   exact (hf ρ σ fun i => (Classical.choose_spec (mid i)).2.1).trans
     (hg σ η fun i => (Classical.choose_spec (mid i)).2.2)
 
-private theorem Dj_history_d.fragment_l (Z : M.Models ZF) {D X U α L Q G K V : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (A : List (Σ n, Formula 1 n))
+private theoremₛ Dj_history_d.fragment_l (Z) ..
+    (h) (A : List (Σ n, Formula 1 n))
     (forms : ∀ a ∈ A, a.2.FreeClosed ∧ Pr_sigma1_d a.2)
     (read : ∀ a ∈ A, Dj_lim_support_read_d M a.2 A) :
     ∀ j, M.mem j α → ∀ a ∈ A, Dj_row_map_d (ZF.modelsKP Z) a.2 j Q G := by
@@ -138,9 +138,9 @@ private theorem Dj_history_d.fragment_l (Z : M.Models ZF) {D X U α L Q G K V : 
     first i ((bad i).mpr ⟨oα.transitive l hlα i hi, err⟩) hi)
 
 /-- 实际历史中的每条箭头，对于每个给定的闭 Σ₁ 公式都保持并反射真值。 -/
-theorem Dj_history_d.formula_l (Z : M.Models ZF) {D X U α L Q G K V : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) {n} (p : Formula 1 n)
-    (cp : p.FreeClosed) (dp : Pr_sigma1_d p) (j : M.Domain) (hj : M.mem j α) :
+theoremₛ Dj_history_d.formula_l (Z) ..
+    (h) {n} (p : Formula 1 n)
+    (cp : p.FreeClosed) (dp : Pr_sigma1_d p) (j : M.Domain) (hj) :
     Dj_row_map_d (ZF.modelsKP Z) p j Q G := by
   obtain_dep ⟨A, hA⟩ := dj_lim_sigma_support_l (M := M) dp cp
   let B := (⟨n, p⟩ : Σ n, Formula 1 n) :: A
@@ -155,8 +155,8 @@ theorem Dj_history_d.formula_l (Z : M.Models ZF) {D X U α L Q G K V : M.Domain}
   balance [h.fragment_l, List.mem_cons_self]
 
 /-- 历史里的正确阶段与公式保持性共同给出带谓词 Σ₁ 阶段图。 -/
-theorem Dj_history_d.elementary_l (Z : M.Models ZF) {D X U α L Q G K V : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) :
+theoremₛ Dj_history_d.elementary_l (Z) ..
+    (h) :
     Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K := by
   refine ⟨h.diagram, (fun i j hi hj => h.linear i hi j hj), h.index_function, h.index_domain, ?_, ?_, h.critical⟩
   · intro i c Y R ic sm

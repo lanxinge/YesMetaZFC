@@ -19,11 +19,11 @@ set_predicate Oc_sq_quad_d / oc_sq_quad_m (t X P a b c d z) in M :=
   ⟪∃ x ∈ t, ∃ y ∈ t, Oc_sq_entry_d(X, P, c, d, y) ∧
     Oc_sq_entry_d(X, P, b, y, x) ∧ Oc_sq_entry_d(X, P, a, x, z)⟫
 
-theorem oc_sq_quad_delta_l {n} (t X P a b c d z : Term n) : (oc_sq_quad_m t X P a b c d z).IsDelta0 :=
+theoremₛ oc_sq_quad_delta_l {n} (t X P a b c d z : Term n) : (oc_sq_quad_m t X P a b c d z).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (oc_sq_entry_delta_l ..)
     (.conj (oc_sq_entry_delta_l ..) (oc_sq_entry_delta_l ..))))
 
-theorem oc_quad_exists_l (Z : M.Models ZF) {ω a b c d : M.Domain} (hw : M.IsOmega ω)
+theoremₛ oc_quad_exists_l (Z : M.Models ZF) {ω a b c d} (hw : M.IsOmega ω)
     (ha : M.mem a ω) (hb : M.mem b ω) (hc : M.mem c ω) (hd : M.mem d ω) :
     ∃ z, M.mem z ω ∧ Oc_quad_d J a b c d z := by
   let o := hw.isOrdinal (ZF.modelsKP Z)
@@ -34,7 +34,7 @@ theorem oc_quad_exists_l (Z : M.Models ZF) {ω a b c d : M.Domain} (hw : M.IsOme
   obtain_dep ⟨z, hz⟩ := oc_pair_exists_l J Z (o.mem ha) (o.mem xw)
   exact ⟨z, by balance [oc_pair_natural_l] , x, y, hy, hx, hz⟩
 
-theorem Oc_quad_d.injective_l (Z : M.Models ZF) {a b c d a' b' c' d' z : M.Domain}
+theoremₛ Oc_quad_d.injective_l (Z) {a b c d a' b' c' d' z}
     (e : Oc_quad_d J a b c d z) (f : Oc_quad_d J a' b' c' d' z) :
     a = a' ∧ b = b' ∧ c = c' ∧ d = d' := by
   obtain_dep ⟨x, y, hy, hx, hz⟩ := e
@@ -45,14 +45,14 @@ theorem Oc_quad_d.injective_l (Z : M.Models ZF) {a b c d a' b' c' d' z : M.Domai
 
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem Oc_square_d.quad_l (Z : M.Models ZF) {t X η P a b c d z : M.Domain}
+theoremₛ Oc_square_d.quad_l (Z) {t X η P a b c d z}
     (sq : Oc_square_d t X η P) (ha : M.mem a t) (hb : M.mem b t) (hc : M.mem c t) (hd : M.mem d t)
     (h : Oc_sq_quad_d t X P a b c d z) : Oc_quad_d I a b c d z := by
   obtain_dep ⟨x, hx, y, hy, p, q, r⟩ := h
   exact ⟨x, y, (sq.entry_l Z hc hd).mp p, (sq.entry_l Z hb hy).mp q, (sq.entry_l Z ha hx).mp r⟩
 
-theorem Oc_quad_d.square_l (Z : M.Models ZF) {ω t X η P a b c d z : M.Domain}
-    (hw : M.IsOmega ω) (ht : M.mem t ω) (sq : Oc_square_d t X η P)
+theoremₛ Oc_quad_d.square_l (Z) {ω t X η P a b c d z}
+    (hw) (ht : M.mem t ω) (sq)
     (ha : M.mem a ω) (hb : M.mem b ω) (hc : M.mem c ω) (hd : M.mem d ω)
     (hz : M.mem z t) (h : Oc_quad_d I a b c d z) :
     M.mem a t ∧ M.mem b t ∧ M.mem c t ∧ M.mem d t ∧ Oc_sq_quad_d t X P a b c d z := by

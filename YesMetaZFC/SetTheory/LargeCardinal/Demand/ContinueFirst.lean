@@ -21,7 +21,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem td_node_code_image_l {N R P S Γ t : M.Domain}
+theoremₛ td_node_code_image_l {N R P S Γ t}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
     (hP : (smdl_structure_l I (R := S) ny).Models KP)
@@ -100,8 +100,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_option maxRecDepth 2048 in
-theorem Td_archive_d.demand_first_l
-    {Ω c₀ X₀ R₀ wr zr cN N R qN z Da m D₀ γ₀ C₀ CN γN VN tN o Q G E : M.Domain}
+theoremₛ Td_archive_d.demand_first_l
+    {Ω c₀ X₀ R₀ wr zr cN N R qN z Da m D₀ γ₀ C₀ CN γN VN tN o Q G E}
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (rootNumbers : Rr_layer_d I Ω X₀ R₀ wr zr)
     (mn : Smdl_d I cN N R) (fromN : Smap_d I Ω c₀ cN X₀ N qN)

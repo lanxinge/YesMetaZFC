@@ -14,8 +14,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 直接使用活动边保存的原商和常值箭头。已选返回图先给出良基性，
 再将原关系后继坍塌并搬运返回图，所用扩展器与原操作一致。 -/
-theorem It_active_d.return_collapse_l
-    {ω c d b j p κ L F X R Y S K K' N T w V W η π : M.Domain}
+theoremₛ It_active_d.return_collapse_l
+    {ω c d b j p κ L F X R Y S K K' N T w V W η π}
     (owner : Ep_source_d I ω ω K X R) (parent : Ep_source_d I ω ω K' Y S)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (power : Sc_power_d X)
     (payload : It_payload_d p κ L F) (active : It_active_d Z ω c d b j p)
@@ -63,14 +63,10 @@ theorem It_active_d.return_collapse_l
 
 /-- 原关系活动边在真实高层秩目标上完成测度复制。源侧正规测度随
 同一个后继进入新模型，原后继经坍塌后正是其低秩段。 -/
-theorem It_active_d.measured_raw_return_l
-    {ω c d b j p κ L F X R Y S K K' N T w V W η π
-      e U R₀ c₀ P S₀ σ α κ₀ m₀ : M.Domain}
-    (owner : Ep_source_d I ω ω K X R) (parent : Ep_source_d I ω ω K' Y S)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (power : Sc_power_d X)
-    (payload : It_payload_d p κ L F) (active : It_active_d Z ω c d b j p)
-    (mn : Smdl_d I b N T) (mv : Smem_d I w V W) (vt : M.TransitiveSet V)
-    (ret : Smap_d I ω b w N V η) (square : It_comp_d j η π)
+theoremₛ It_active_d.measured_raw_return_l
+    {ω c d b j p κ L F X R Y S K K' N T w V W η π e U R₀ c₀ P S₀ σ α κ₀ m₀}
+    (owner parent mx my power payload active mn mv) (vt : M.TransitiveSet V)
+    (ret square)
     (mp : Smem_d I c₀ P S₀) (pt : M.TransitiveSet P)
     (k u : (smdl_structure_l I (R := S₀) mp.1.2.1).Domain) (measure : Nm_measure_d k u)
     (yP : M.mem Y P) (rank : Vr_d P k.val Y)
@@ -107,7 +103,7 @@ theorem It_active_d.measured_raw_return_l
 
 /-- 同一次工作复制给出原树所有节点的良基性。每个原关系节点因此有
 实际传递塌缩和双向初等图，包含不在已选返回枝上的扩展器所属节点。 -/
-theorem It_copyable_d.node_collapse_l {ω c X R o α V a S π T Q G E : M.Domain}
+theoremₛ It_copyable_d.node_collapse_l {ω c X R o α V a S π T Q G E}
     (tree : It_tree_d Z ω c ω T Q G E) (copy : It_copyable_d Z ω c T Q G E)
     (mx : Smdl_d I c X R) (mv : Smem_d I a V S) (map : Smap_d I ω c a X V π)
     (rank : V_d I α V) (lim : M.IsLimitOrdinal α) (ho : ∀ x, ¬ M.mem x o) :
@@ -137,10 +133,9 @@ theorem It_copyable_d.node_collapse_l {ω c X R o α V a S π T Q G E : M.Domain
 
 
 /-- 坍塌图由原节点的关系唯一决定，替换得到一张定义域为内部 ω 的整表。 -/
-theorem It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E : M.Domain}
-    (tree : It_tree_d Z ω c ω T Q G E) (copy : It_copyable_d Z ω c T Q G E)
-    (mx : Smdl_d I c X R) (mv : Smem_d I a V S) (map : Smap_d I ω c a X V π)
-    (rank : V_d I α V) (lim : M.IsLimitOrdinal α) (ho : ∀ x, ¬ M.mem x o) :
+theoremₛ It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E}
+    (tree copy)
+    (mx : Smdl_d I c X R) (mv map rank lim ho) :
     ∃ C, M.IsSetFunction I C ∧ M.IsDomainOf I ω C ∧
       ∀ i f b A B, Rd_entry_d i f C → Rd_entry_d i b Q → Smdl_d I b A B →
         ∃ N d W, Wc_iso_d A B N f ∧ Smem_d I d N W ∧ Smap_d I ω b d A N f := by
@@ -158,36 +153,35 @@ theorem It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E : M.Domai
     have fn := fn0_of_function_l (ZF.modelsKP Z) bj.1.1
     exact_pack ⟨f,N,d,W,⟨nt,fn,bj.2,fun x _ y _ z _ => bj.1.2 x y z,
       fun x _ y _ z _ w _ => wc.member_l fn bj.1.2⟩,m,ef⟩
-  have total i (hi : M.mem i ω) : ∃ f, φ.denote ρ i f := by
-    obtain_dep ⟨b,A,B,ib,m⟩ := tree.diagram.model_l Z hi
-    obtain_dep ⟨f,N,_,_,iso,_,_⟩ := collapse i b A B ib m
-    exact ⟨f,(sat i f).mpr ⟨b,A,B,N,ib,m.1,iso⟩⟩
-  have unique i f g (hf : φ.denote ρ i f) (hg : φ.denote ρ i g) : f = g := by
-    obtain_dep ⟨b,A,B,N,ib,p,iso⟩ := (sat i f).mp hf
-    obtain_dep ⟨b',A',B',N',ib',p',iso'⟩ := (sat i g).mp hg
+  have unique i f g (hf : ∃ b A B N, Rd_entry_d i b Q ∧ KPair_d M b A B ∧ Wc_iso_d A B N f) (hg : ∃ b A B N, Rd_entry_d i b Q ∧ KPair_d M b A B ∧ Wc_iso_d A B N g) : f = g := by
+    obtain_dep ⟨b,A,B,N,ib,p,iso⟩ := hf
+    obtain_dep ⟨b',A',B',N',ib',p',iso'⟩ := hg
     have eq := tree.diagram.model_function.2 i b' b ib' ib
     subst b'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
     exact iso.graph_unique_l Z iso'
-  obtain_dep ⟨D,ds⟩ := ZF.exists_functionalImageOn Z φ ρ ω total (fun i _ => unique i)
-  obtain_dep ⟨C,fc,cs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
-    (fun i _ => unique i) (fun i f hi hf => (ds f).mpr ⟨i,hi,hf⟩)
+  obtainₛ D, ds, C, fc, cs := ⟪i ∈ ω ↦ f | sat(i, f)⟫ using I
+  case total =>
+    intro i hi
+    obtain_dep ⟨b,A,B,ib,m⟩ := tree.diagram.model_l Z hi
+    obtain_dep ⟨f,N,_,_,iso,_,_⟩ := collapse i b A B ib m
+    exact ⟨f,⟨b,A,B,N,ib,m.1,iso⟩⟩
   refine ⟨C,fc.1,fc.2.1,fun i f b A B iF ib mb => ?_⟩
   obtain_dep ⟨g,N,d,W,iso,m,el⟩ := collapse i b A B ib mb
-  have eq := unique i g f ((sat i g).mpr ⟨b,A,B,N,ib,mb.1,iso⟩) ((cs i f).mp iF).2
+  have eq := unique i g f (⟨b,A,B,N,ib,mb.1,iso⟩) ((cs i f).mp iF).2
   exact_pack ⟨N,d,W,eq ▸ iso,m,eq ▸ el⟩
 
 /-- 从同一张原树坍塌表读取活动边的三行。所属模型的幂集来自其根
 初等图传来的 ZFC，活动证书及常值方块保留原边和原扩展器。 -/
-theorem It_tree_d.collapse_activity_l
-    {ω a A B α T Q G E o C ξ k η c d b j p σ π ν : M.Domain}
+theoremₛ It_tree_d.collapse_activity_l
+    {ω a A B α T Q G E o C ξ k η c d b j p σ π ν}
     (tree : It_tree_d Z ω a α T Q G E) (root : Zc_model_d I ω a A B)
-    (ho : ∀ x, ¬ M.mem x o)
+    (ho)
     (table : ∀ i f b X R, Rd_entry_d i f C → Rd_entry_d i b Q → Smdl_d I b X R →
       ∃ Y e S, Wc_iso_d X R Y f ∧ Smem_d I e Y S ∧ Smap_d I ω b e X Y f)
     (oc : Rd_entry_d ξ c Q) (pc : Rd_entry_d k d Q) (nc : Rd_entry_d η b Q)
     (ox : Rd_entry_d ξ σ C) (px : Rd_entry_d k π C) (nx : Rd_entry_d η ν C)
-    (active : It_active_d Z ω c d b j p) :
+    (active) :
     ∃ X R Y S N U c' X' R' d' Y' S' b' N' U' κ L F κ' L' F' i p' K,
       Smdl_d I c X R ∧ Smdl_d I d Y S ∧ Smdl_d I b N U ∧
       Smem_d I c' X' R' ∧ Smem_d I d' Y' S' ∧ Smem_d I b' N' U' ∧

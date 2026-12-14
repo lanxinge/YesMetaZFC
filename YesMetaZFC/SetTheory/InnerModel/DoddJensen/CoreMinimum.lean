@@ -12,7 +12,7 @@ open Definitional.Project Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_generator_least_l (Z : M.Models ZFC) {ω x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
     (h : ∃ t, Dj_mouse_code_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω t ∧ Dj_mouse_construct_d t x) :
     let k := ZF.modelsKP (ZFC.models_zf_l Z)
     ∃ s, Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s x ∧
@@ -32,8 +32,8 @@ theorem dj_generator_least_l (Z : M.Models ZFC) {ω x : M.Domain} (hw : M.IsOmeg
   have earlier s b : ψ.denote (ρ.push b) s ↔ Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s x ∧ Dj_mouse_lt_d k ω s b := by
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, dj_mouse_code_sat_l k, dj_mouse_construct_sat_l k, dj_mouse_lt_sat_l k]
     rfl
-  obtain_dep ⟨B, hB⟩ := KP.exists_pair k ω x
-  obtain_dep ⟨A, hA⟩ := KP.exists_insert k B t
+  obtainₛ B, hB := ⟪{ω, x}⟫
+  obtainₛ A, hA := ⟪B ∪ {t}⟫
   obtain_dep ⟨δ, V, hV, _, aV, closed⟩ := ZF.lr_closed_layer_l I z hw [⟨3, ψ⟩] A
   have inside y (hy : M.mem y A) := v_transitive_l I hV A aV y hy
   have tV := inside t ((hA t).mpr (.inr rfl))
@@ -62,8 +62,8 @@ theorem dj_generator_least_l (Z : M.Models ZFC) {ω x : M.Domain} (hw : M.IsOmeg
 section
 universe v
 variable {N : Structure.{v}} {e : N.Domain → M.Domain}
-theorem Im_d.dj_construct_l (h : Im_d (M := M) (N := N) e) (W : N.Models ZF) (Z : M.Models ZF)
-    {s x : N.Domain} : Dj_mouse_construct_d s x ↔ Dj_mouse_construct_d (e s) (e x) := by
+theoremₛ Im_d.dj_construct_l (h : Im_d (M := M) (N := N) e) (W : N.Models ZF) (Z : M.Models ZF)
+    {s x} : Dj_mouse_construct_d s x ↔ Dj_mouse_construct_d (e s) (e x) := by
   let l := ZF.modelsKP W
   let k := ZF.modelsKP Z
   let L := ZF.models_kpi_l W
@@ -97,7 +97,7 @@ local_alias "e" => (Subtype.val : Nₛ.Domain → M.Domain)
 include tr
 
 /-- 若相对模型已有一个生成元，背景中的最小生成元也在该模型中，且内部排序读取同一个最小元。 -/
-theorem la_generator_least_l (C : M.Models ZFC) {o t x : Nₛ.Domain} (ho : Nₛ.IsOmega o) (hw : M.IsOmega (e o))
+theoremₛ la_generator_least_l (C : M.Models ZFC) {o t x} (ho : Nₛ.IsOmega o) (hw : M.IsOmega (e o))
     (ht : Dj_mouse_code_d l o t) (hx : Dj_mouse_construct_d t x) :
     ∃ s : Nₛ.Domain, Dj_mouse_code_d l o s ∧ Dj_mouse_construct_d s x ∧
       (∀ b, Dj_mouse_code_d l o b → Dj_mouse_construct_d b x → s = b ∨ Dj_mouse_lt_d l o s b) ∧

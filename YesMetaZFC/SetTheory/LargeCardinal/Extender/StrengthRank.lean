@@ -23,14 +23,14 @@ set_predicate Ex_strength0_fields_d / ex_strength0_m (ω κ L X F K H) in M
 
 end
 
-theorem ex_strength0_delta_l {d} (ω κ L X F K H : Term d) : (ex_strength0_m ω κ L X F K H).IsDelta0 := by
+theoremₛ ex_strength0_delta_l {d} (ω κ L X F K H : Term d) : (ex_strength0_m ω κ L X F K H).IsDelta0 := by
   unfold ex_strength0_m
   repeat first
     | exact KP.ord0_delta_l .. | exact FilterZF.source_delta_l .. | exact eb_collapse_delta_l ..
     | exact es_strength0_delta_l .. | exact .mem ..
     | apply Formula.IsDelta0.conj | apply Formula.IsDelta0.existsMem
 
-theorem ex_strength0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X F K H : Term d)
+theoremₛ ex_strength0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω κ L X F K H)
     (sk : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (K.eval ρ))
     (sl : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (L.eval ρ) (H.eval ρ)) :
     Formula.satisfies ρ (ex_strength0_m ω κ L X F K H) ↔
@@ -61,7 +61,7 @@ theorem ex_strength0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X F K
       exact ⟨pool.carrier, hQ, he⟩
     exact_pack ⟨hw, hk, hl, hf, ho, hK, P, hP, A, owned.1, Q, owned.2.1, Y, hY, e, owned.2.2, power, col, strength⟩
 
-theorem Ex_strength_d.pull_l (hZF : M.Models ZF) {ω B R b U S u π X P K Y κ κ' L L' F F' : M.Domain}
+theoremₛ Ex_strength_d.pull_l (hZF : M.Models ZF) {ω B R b U S u π X P K Y κ κ' L L' F F'}
     (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
     (mb : Smem_d (kp_pair_l (ZF.modelsKP hZF)) b B R) (mu : Smem_d (kp_pair_l (ZF.modelsKP hZF)) u U S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω b u B U π)
@@ -98,7 +98,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Ex_strength_d.rank_l (hZF : M.Models ZF) {ω κ K X α V R L F W : M.Domain}
+theoremₛ Ex_strength_d.rank_l (hZF : M.Models ZF) {ω κ K X α V R L F W}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R) (hX : M.TransitiveSet X) (hV : M.mem V X)
     (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hL : M.mem L V) (hF : M.mem F V)
     (limit : M.IsLimitOrdinal L) (hκ : M.mem κ L) (level : Er_level_d V L W)
@@ -120,8 +120,8 @@ theorem Ex_strength_d.rank_l (hZF : M.Models ZF) {ω κ K X α V R L F W : M.Dom
     exact ⟨x, by balance [rank.subset_mem_l] , sub, missing⟩
 
 /-- 大源已有的 L 以下子集及有界代表全部属于截断，所以最大强度反向保持。 -/
-theorem Ex_strength_d.of_rank_l (hZF : M.Models ZF) {ω κ X α V L F : M.Domain}
-    (hX : M.TransitiveSet X) (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α)
+theoremₛ Ex_strength_d.of_rank_l (hZF) {ω κ X α V L F}
+    (hX hV rank hα)
     (h : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L V F) : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F := by
   obtain_dep ⟨hw, hk, hl, hf, ho, K, P, A, Q, Y, e, hK, hP, hY, seq, power, collapse, strength⟩ := h
   have ht := rank.transitive_l hX hV

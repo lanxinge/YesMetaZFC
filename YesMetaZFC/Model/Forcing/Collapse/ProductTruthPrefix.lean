@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
 
-theorem Rp_name_d.rebase_l {ω A A' P R r : M.Domain}
+theoremₛ Rp_name_d.rebase_l {ω A A' P R r}
     (name : Rp_name_d hM ω A P r) (p : Fp_product_d hM ω A P R)
     (p' : Fp_product_d hM ω A' P R) : Rp_name_d hM ω A' P r := by
   have parts {n s} (hn : M.mem n ω) : Rp_part_d hM ω A n s ↔ Rp_part_d hM ω A' n s := by
@@ -28,18 +28,18 @@ theorem Rp_name_d.rebase_l {ω A A' P R r : M.Domain}
 variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain) (elem : Pe_d e)
 include elem
 
-theorem rp_name_image_l {ω A P r : M.Domain} (name : Rp_name_d hM ω A P r) :
+theoremₛ rp_name_image_l .. (name) :
     Rp_name_d hN (e ω) (e A) (e P) (e r) := by
   let ρ : Env M 4 := ⟨fun i => [ω,A,P,r].get i,fun _ => r⟩
   let φ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   exact (rp_name_sat_l hN (image_env_l e ρ) _ _ _ _).mp
     ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((rp_name_sat_l hM ρ _ _ _ _).mpr name))
 
-theorem Rp_name_d.prefix_transfer_l {ω A P R r n C S W : M.Domain}
-    (name : Rp_name_d hM ω A P r) (hw : M.IsOmega ω)
+theoremₛ Rp_name_d.prefix_transfer_l {ω A P R r n C S W}
+    (name) (hw : M.IsOmega ω)
     (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hM)) A ω W)
     (product : Fp_product_d hM ω A P R) (stage : Fp_prefix_d hM ω A n C S) (hn : M.mem n ω)
-    {G : M.Domain → Prop} {H : N.Domain → Prop}
+    {G} {H}
     (g : Generic_d M P R P G) (h : Generic_d N (e P) (e R) (e P) H)
     (accepted : ∀ a, M.mem a C → G a → H (e a))
     {k} (φ : Formula 1 k) (hc : φ.FreeClosed) (ρ : Env M k)
@@ -68,7 +68,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u v w
 variable {M : Structure.{u}} {N : Structure.{v}} {V : Structure.{w}}
 
-theorem Rp_name_d.real_transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.Models KP)
+theoremₛ Rp_name_d.real_transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.Models KP)
     (e : M.Domain → N.Domain) (elem : Pe_d e)
     (k : M.Domain → V.Domain) (ki : Function.Injective k)
     (kf : ∀ a y, V.mem y (k a) ↔ ∃ b, M.mem b a ∧ k b = y) (l : N.Domain → V.Domain)
@@ -172,7 +172,7 @@ noncomputable def Fp_truth_d (hM : M.Models ZF) (k : M.Domain → V.Domain) (ω 
       (∀ i, Name_d M C (τ i) ∧ Qval_d M P R P G (τ i) (y i) ∧ Fn_read_d k a (y i) (x i)) ∧
       Relative.Dr_truth_d Z φ y
 
-theorem Fp_truth_d.transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.Models KP)
+theoremₛ Fp_truth_d.transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.Models KP)
     (e : M.Domain → N.Domain) (elem : Pe_d e)
     (k : M.Domain → V.Domain) (ki : Function.Injective k)
     (kf : ∀ a y, V.mem y (k a) ↔ ∃ b, M.mem b a ∧ k b = y) (l : N.Domain → V.Domain)
@@ -241,7 +241,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
-private theorem rp_finite_bound_l {ω : M.Domain} (hw : M.IsOmega ω) {n}
+private theoremₛ rp_finite_bound_l {ω} (hw : M.IsOmega ω) {n}
     (a : Fin n → M.Domain) (ha : ∀ k, M.mem (a k) ω) :
     ∃ m, M.mem m ω ∧ ∀ k, M.MemberSubset (a k) m := by
   induction n with
@@ -256,9 +256,9 @@ private theorem rp_finite_bound_l {ω : M.Domain} (hw : M.IsOmega ω) {n}
     · exact ⟨a 0,ha 0,Fin.cases (fun _ h => h) (fun k z hz =>
         (hw.members_areOrdinals (ZF.modelsKP hZF) (a 0) (ha 0)).transitive m ma z (bound k z hz))⟩
 
-theorem Rp_name_d.truth_prefix_l {V : Structure.{v}} (k : M.Domain → V.Domain)
+theoremₛ Rp_name_d.truth_prefix_l {V : Structure.{v}} (k : M.Domain → V.Domain)
     {ω A P R W r : M.Domain} (name : Rp_name_d hZF ω A P r)
-    (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
+    (hw) (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
     {Z : (extension_l M hZF P R P G).Domain} (value : Qval_d M P R P G r Z)
     (j : M.Domain → (extension_l M hZF P R P G).Domain)

@@ -46,7 +46,7 @@ noncomputable def rt_lower_m : {n d : Nat} → Rt_form_m n → Term d → Term d
   | _, _, .forallR φ, A, B, v => Formula.forallMem B
       (rt_lower_m φ A.weaken B.weaken (Fin.cases .newest (fun i => (v i).weaken)))
 
-theorem rt_lower_delta_l {n d : Nat} (φ : Rt_form_m n) (a b : Term d) (v : Fin n → Term d) :
+theoremₛ rt_lower_delta_l {n d} (φ : Rt_form_m n) (a b : Term d) (v : Fin n → Term d) :
     (rt_lower_m φ a b v).IsDelta0 := by
   induction φ generalizing d with
   | falsum => exact .falsum
@@ -59,7 +59,7 @@ theorem rt_lower_delta_l {n d : Nat} (φ : Rt_form_m n) (a b : Term d) (v : Fin 
   | existsR φ ih => exact .existsMem _ (ih ..)
   | forallR φ ih => exact .forallMem _ (ih ..)
 
-theorem rt_lower_closed_l {n d : Nat} (φ : Rt_form_m n) (a b : Term d) (v : Fin n → Term d)
+theoremₛ rt_lower_closed_l .. (φ a b v)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (rt_lower_m φ a b v).FreeClosed := by
   induction φ generalizing d with
@@ -75,8 +75,8 @@ theorem rt_lower_closed_l {n d : Nat} (φ : Rt_form_m n) (a b : Term d) (v : Fin
   | forallR φ ih =>
     exact ⟨⟨rfl,by simpa using hb⟩,ih _ _ _ (by simpa using ha) (by simpa using hb) (Fin.cases rfl (fun i => by simpa using hv i))⟩
 
-theorem rt_lower_sat_l (hE : Extensional M) {n d : Nat} (φ : Rt_form_m n) (ρ : Env M d)
-    (a b : Term d) (v : Fin n → Term d) :
+theoremₛ rt_lower_sat_l (hE : Extensional M) .. (φ) (ρ : Env M d)
+    (a b v) :
     Formula.satisfies ρ (rt_lower_m φ a b v) ↔ Rt_truth_d (a.eval ρ) (b.eval ρ) φ (fun i => (v i).eval ρ) := by
   induction φ generalizing d with
   | falsum => exact Formula.satisfies_falsum_iff _
@@ -103,10 +103,10 @@ theorem rt_lower_sat_l (hE : Extensional M) {n d : Nat} (φ : Rt_form_m n) (ρ :
     simpa only [val,Definitional.Term.eval_weaken] using ih (ρ.push x) a.weaken b.weaken w
 
 /-- 只需固定实数量词的实际域，整个模板的真假便沿满成员嵌入保持。 -/
-theorem rt_truth_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
+theoremₛ rt_truth_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {n : Nat} (φ : Rt_form_m n) (A B : M.Domain) (v : Fin n → M.Domain) :
+    {n : Nat} (φ) (A B : M.Domain) (v : Fin n → M.Domain) :
     Rt_truth_d A B φ v ↔ Rt_truth_d (e A) (e B) φ (e ∘ v) := by
   let ρ : Env M (n+2) := ⟨Fin.cases A (Fin.cases B v),fun _ => A⟩
   let τ (i : Fin n) : Term (n+2) := .bound i.succ.succ
@@ -122,8 +122,8 @@ variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 一个模板只编译一次。编号、真假判定及新的量词赋值由原内部编译器产生。 -/
-theorem rt_form_code_l {ω X c R A B : M.Domain} (hw : M.IsOmega ω) (src : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (aX : M.mem A X) (bX : M.mem B X) {d : Nat} (φ : Rt_form_m d) :
+theoremₛ rt_form_code_l {ω X c R A B} (hw : M.IsOmega ω) (src : Smem_d I c X R)
+    (tr : M.TransitiveSet X) (aX : M.mem A X) (bX : M.mem B X) {d} (φ : Rt_form_m d) :
     ∃ a n F k, Sformula_d I ω a n F k ∧
       ∀ (v : Fin d → M.Domain) (f : M.Domain), (∀ i, M.mem (v i) X) →
         M.IsSetFunctionFromTo I f ω X →
@@ -133,7 +133,7 @@ theorem rt_form_code_l {ω X c R A B : M.Domain} (hw : M.IsOmega ω) (src : Smem
   let ψ := rt_lower_m φ (.bound (0 : Fin (d+2))) (.bound (1 : Fin (d+2))) τ
   have hc : ψ.FreeClosed := by balance [rt_lower_closed_l, Eq.refl]
   obtain_dep ⟨a,n,F,k,w,code,wn,read⟩ := source_compile_l I z hw ψ hc
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace z I ω X
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨a,n,F,k,code,fun v f vX fn args => ?_⟩
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ξ : Env N (d+2) := ⟨rt_arguments_l ⟨A,aX⟩ ⟨B,bX⟩ (fun i => ⟨v i,vX i⟩),fun _ => ⟨A,aX⟩⟩

@@ -9,7 +9,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 以原始末行本身为锥顶，原末腿的交换律和满覆盖使全部末腿初等。 -/
-theorem Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H C : M.Domain}
+theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H C : M.Domain}
     {ne : ∃ x, M.mem x W} {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
     (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
@@ -80,10 +80,10 @@ theorem Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H C 
   exact_pack ⟨d,S,F,cut,⟨⟨target,table.fn,table.domain,elem,comm⟩,cover⟩,table⟩
 
 /-- 把相同的原始末行添入解码历史。可迭代性直接给出原关系的外部良基性。 -/
-theorem cl_archive_terminal_wf_l {ω Ω z c κ J β T N G H d C S F R : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β) (oΩ : M.IsOrdinal Ω)
+theoremₛ cl_archive_terminal_wf_l {ω Ω z c κ J β T N G H d C S F R}
+    (hw lim) (oΩ : M.IsOrdinal Ω)
     (small : β = Ω ∨ M.mem β Ω) (iterable : Co_iterable_d Z ω Ω z c κ J)
-    (hist : Co_trans_history_d Z ω z c κ J β T N G H)
+    (hist)
     (cone : It_cone_d I ω β N G d C S F) (cut : Res0_d S R C C) :
     WellFounded (fun x y : {a // M.mem a C} => Rd_entry_d x.val y.val R) := by
   obtain_dep ⟨α,T',N',G',succ,diag,lin,steps,limits,models,_,_,last⟩ :=

@@ -17,7 +17,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem syntax_unary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ syntax_unary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (tag : Nat) (binder : Bool) (hRule : ObjectFormulaSyntax.unaryRule tag binder ∈ ObjectFormulaSyntax.rules)
     {bound free body : 𝒩.Carrier .set}
     (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) (hBody : mem 𝒩 body (w 𝒩))
@@ -28,7 +28,7 @@ theorem syntax_unary (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     hBound hFree hBody ((syntax_satisfies _).mp hSyntax))
 
 /-- 二十七类逻辑公理模式共享的内部实例入口。 -/
-theorem logical_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ logical_rule (h𝒩)
     (shape : ObjectLogicalAxiom.Shape) (hShape : shape ∈ ObjectLogicalAxiom.shapes)
     (values : Fin shape.arity → 𝒩.Carrier .set) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (hQueries : ∀ query ∈ shape.queries,
@@ -49,7 +49,7 @@ theorem logical_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 noncomputable def logicalCode (𝒩 : Structure.{0,0,0,x} signature) (conclusion packet : 𝒩.Carrier .set) : 𝒩.Carrier .set :=
   node 𝒩 0 [z 𝒩, conclusion, packet]
 
-theorem of_logical_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ of_logical_code (h𝒩)
     {conclusion packet : 𝒩.Carrier .set} (hc : mem 𝒩 conclusion (w 𝒩)) (hp : mem 𝒩 packet (w 𝒩))
     (hLogical : Holds (queryTest .logical).condition (node 𝒩 0 [z 𝒩, packet, conclusion])) :
     mem 𝒩 (logicalCode 𝒩 conclusion packet) (w 𝒩) ∧ CodeProof 𝒩 (logicalCode 𝒩 conclusion packet) conclusion := by
@@ -71,9 +71,9 @@ theorem of_logical_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by simpa [values, expr_node, exprValue, logicalCode] using! hLocal) (by intro index hi; cases hi)
   simpa [values, expr_node, exprValue, logicalCode] using! h
 
-theorem forall_axiom (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ forall_axiom (h𝒩)
     {body witness instanceCode : 𝒩.Carrier .set}
-    (hBody : mem 𝒩 body (w 𝒩)) (hWitness : mem 𝒩 witness (w 𝒩)) (hInstance : mem 𝒩 instanceCode (w 𝒩))
+    (hBody) (hWitness : mem 𝒩 witness (w 𝒩)) (hInstance : mem 𝒩 instanceCode (w 𝒩))
     (hBodySyntax : Holds (queryTest .syntax).condition (node 𝒩 4 [numeral 𝒩 1, z 𝒩, body]))
     (hTermSyntax : Holds (queryTest .syntax).condition (node 𝒩 0 [z 𝒩, z 𝒩, witness]))
     (hTransform : PureSourceTransformConstruction.Graph 3 (numeral 𝒩 2) (z 𝒩) witness body instanceCode) :
@@ -94,12 +94,9 @@ theorem forall_axiom (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       · simpa [values, expr_node, exprValue] using! (transform_satisfies _).mpr hTransform)
   simpa [values, expr_node, exprValue] using! h
 
-theorem exists_axiom (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {body witness instanceCode : 𝒩.Carrier .set}
-    (hBody : mem 𝒩 body (w 𝒩)) (hWitness : mem 𝒩 witness (w 𝒩)) (hInstance : mem 𝒩 instanceCode (w 𝒩))
-    (hBodySyntax : Holds (queryTest .syntax).condition (node 𝒩 4 [numeral 𝒩 1, z 𝒩, body]))
-    (hTermSyntax : Holds (queryTest .syntax).condition (node 𝒩 0 [z 𝒩, z 𝒩, witness]))
-    (hTransform : PureSourceTransformConstruction.Graph 3 (numeral 𝒩 2) (z 𝒩) witness body instanceCode) :
+theoremₛ exists_axiom (h𝒩)
+    ..
+    (hBody hWitness hInstance hBodySyntax hTermSyntax hTransform) :
     mem 𝒩 (logicalCode 𝒩 (node 𝒩 7 [instanceCode, node 𝒩 10 [body]]) (node 𝒩 23 [body, witness])) (w 𝒩) ∧
       CodeProof 𝒩 (logicalCode 𝒩 (node 𝒩 7 [instanceCode, node 𝒩 10 [body]]) (node 𝒩 23 [body, witness]))
         (node 𝒩 7 [instanceCode, node 𝒩 10 [body]]) := by
@@ -118,13 +115,11 @@ theorem exists_axiom (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa [values, expr_node, exprValue] using! h
 
 /-- 非标准实例的证明可经实际存在公理与 MP 转成存在句子的证明。 -/
-theorem exists_introduction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ exists_introduction (h𝒩)
     {body witness instanceCode proof : 𝒩.Carrier .set}
-    (hBody : mem 𝒩 body (w 𝒩)) (hWitness : mem 𝒩 witness (w 𝒩)) (hInstance : mem 𝒩 instanceCode (w 𝒩))
-    (hBodySyntax : Holds (queryTest .syntax).condition (node 𝒩 4 [numeral 𝒩 1, z 𝒩, body]))
-    (hTermSyntax : Holds (queryTest .syntax).condition (node 𝒩 0 [z 𝒩, z 𝒩, witness]))
+    (hBody hWitness hInstance hBodySyntax hTermSyntax)
     (hInstanceSyntax : Holds (queryTest .syntax).condition (node 𝒩 4 [z 𝒩, z 𝒩, instanceCode]))
-    (hTransform : PureSourceTransformConstruction.Graph 3 (numeral 𝒩 2) (z 𝒩) witness body instanceCode)
+    (hTransform)
     (hProof : mem 𝒩 proof (w 𝒩)) (hDerives : CodeProof 𝒩 proof instanceCode) :
     ∃ result, mem 𝒩 result (w 𝒩) ∧ CodeProof 𝒩 result (node 𝒩 10 [body]) := by
   have hAxiom := exists_axiom h𝒩 hBody hWitness hInstance hBodySyntax hTermSyntax hTransform

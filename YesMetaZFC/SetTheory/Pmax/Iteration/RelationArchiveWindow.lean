@@ -15,8 +15,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 给定固定根、阶段长和公式码所在的极限层，再取两个给定的更高极限层。
     任意具有该根和长度的坏历史都能生成一个秩在同一第三层指标以下的实数档案。 -/
-theorem il_bad_window_ranked_real_l
-    {ω L C P α T Q G z c X R κ J H i d Y S j a b f ν μ θ V U₀ V₁ A₀ E S₀ e D₁ R₁ k : M.Domain}
+theoremₛ il_bad_window_ranked_real_l
+    {ω L C P α T Q G z c X R κ J H i d Y S j a b f ν μ θ V U₀ V₁ A₀ E S₀ e D₁ R₁ k}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (zα : M.mem z α) (empty : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I c X R)
@@ -89,8 +89,8 @@ noncomputable def il_archive_window_slots_m {A : Type v} (ω L C α z κ J i a c
 
 /-- 固定秩预算下的实际坏窗口产生完整档案。固定原根、阶段长、被追踪的根值
     及其余输入的实际集合值进入同一个档案谓词。 -/
-theorem il_bad_window_param_archive_l
-    {ω L C P α T Q G z c X R κ J H i d Y S j a b f ν μ θ V U₀ V₁ A₀ E S₀ e D₁ R₁ k : M.Domain}
+theoremₛ il_bad_window_param_archive_l
+    {ω L C P α T Q G z c X R κ J H i d Y S j a b f ν μ θ V U₀ V₁ A₀ E S₀ e D₁ R₁ k}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (zα : M.mem z α) (empty : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I c X R)
@@ -131,8 +131,8 @@ noncomputable def Il_bad_window_d (zF : M.Models ZF) (ω α z κ J i a c : M.Dom
     Rd_entry_d a y j ∧ Il_descent0_d ω Y S y f
 
 /-- 有界坏历史的全部固定值可直接回读，无需先选它的数字编号。 -/
-theorem il_bad_cols_window_l (Z₀ : M.Models ZF) {ω L C P α z κ J i a c X R : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d (kp_pair_l (ZF.modelsKP Z₀)) c X R)
+theoremₛ il_bad_cols_window_l (Z₀ : M.Models ZF) {ω L C P α z κ J i a c X R}
+    (hw) (src : Smdl_d (kp_pair_l (ZF.modelsKP Z₀)) c X R)
     (kx : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z₀)) (R := R) src.2.1).Models KP)
     (prod : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP Z₀)) P ω ω)
     (ops : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP Z₀)) L ω P) (codes : Scode_d (kp_pair_l (ZF.modelsKP Z₀)) ω C)
@@ -164,16 +164,12 @@ theorem il_bad_cols_window_l (Z₀ : M.Models ZF) {ω L C P α z κ J i a c X R 
 
 /-- 原根和语法表固定后，档案存在精确等价于一条实际坏历史。
     根载体和长度的可数性来自同一传递锚的实际数字副本。 -/
-theorem il_bad_window_archive_iff_l
-    {ω L C P α z c X R κ J i a ν μ θ V U W A E S e D T k : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c X R) (κX : M.mem κ X) (JX : M.mem J X)
-    (kx : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (th : Sc_theory_d I ω X R) (un : Sc_uniform_d I ω X R κ)
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
-    (lim : M.IsLimitOrdinal ν) (rV : V_d I ν V) (aV : M.mem A V)
-    (νμ : M.mem ν μ) (lim' : M.IsLimitOrdinal μ) (rU : V_d I μ U)
-    (μθ : M.mem μ θ) (lim'' : M.IsLimitOrdinal θ) (rW : V_d I θ W)
-    (ew : M.MemberSubset E ω) (ord : Wc_iso_d E S θ e)
+theoremₛ il_bad_window_archive_iff_l
+    {ω L C P α z c X R κ J i a ν μ θ V U W A E S e D T k}
+    (hw src κX JX kx th un prod ops codes lim) (rV : V_d I ν V) (aV : M.mem A V)
+    (νμ) (lim' : M.IsLimitOrdinal μ) (rU : V_d I μ U)
+    (μθ) (lim'' : M.IsLimitOrdinal θ) (rW : V_d I θ W)
+    (ew) (ord : Wc_iso_d E S θ e)
     (dw : M.MemberSubset D ω) (ref : Wc_iso_d D T A k)
     (fixed : ∀ q ∈ il_archive_window_slots_m ω L C α z κ J i a c, M.mem q.2 A) :
     Il_param_archive_d I ω P θ A (il_archive_window_slots_m ω L C α z κ J i a c) ↔
@@ -193,11 +189,11 @@ theorem il_bad_window_archive_iff_l
     have AtoW := ZF.v_mono_l I Z rV rW
       (lim''.1.transitive.memberSubset (lim''.1.transitive μ μθ ν νμ))
     have xA := (src.1.mem_l M ref.transitive rA).1
-    obtain_dep ⟨g,fromA,_⟩ := ZF.exists_inverseBijectionWithPairs Z I (ref.bijection_l kp)
+    obtainₛ g, fromA, _ := ⟪invₛ(k)⟫ via (ref.bijection_l kp)
     have countA : M.IsSetInjectionFromTo I g A ω := ⟨fromA.1.1.mono_target_l I dw,fromA.1.2⟩
     have sizeA : M.CardinalLessOrEqual I A ω := ⟨g,countA⟩
     have size {B} (h : M.MemberSubset B A) : M.CardinalLessOrEqual I B ω := by
-      obtain_dep ⟨l,inc⟩ := ZF.exists_inclusionInjection Z I h
+      obtainₛ l, inc := ⟪B ↪ A⟫ using I via h
       balance [ZF.exists_compositionInjection Z]
     exact il_bad_window_param_archive_l ZC hw diag linear zα empty root src κX JX kx th un steps limits
       (size (ref.transitive α αA)) (size (ref.transitive X xA)) prod ops codes end' ij ib dst ay bad

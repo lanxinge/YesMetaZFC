@@ -18,7 +18,7 @@ noncomputable abbrev mem (𝒩 : Structure.{0,0,0,x} signature) (a b : 𝒩.Carr
   𝒩.relInterp .membership (.cons a (.cons b .nil))
 noncomputable abbrev omega (𝒩 : Structure.{0,0,0,x} signature) := 𝒩.funcInterp .omega .nil
 
-theorem unary_satisfies (template : FormulaTemplate.Unary)
+theoremₛ unary_satisfies (template : FormulaTemplate.Unary)
     {bound free : SetContext} (env : Env 𝒩 bound free) (term : SetTerm bound free) :
     (template term).satisfies env ↔ template.body.satisfies (templateEnv (.cons (term.eval env) .nil)) := by
   have hForm : template term = applyTemplate template.body (.cons term .nil) := by
@@ -34,8 +34,8 @@ theorem unary_satisfies (template : FormulaTemplate.Unary)
   rw [hForm]
   balance [applyTemplate_satisfies]
 
-theorem binary_satisfies (template : FormulaTemplate.Binary)
-    {bound free : SetContext} (env : Env 𝒩 bound free) (left right : SetTerm bound free) :
+theoremₛ binary_satisfies (template : FormulaTemplate.Binary)
+    .. (env) (left right : SetTerm bound free) :
     (template left right).satisfies env ↔
       template.body.satisfies (templateEnv (.cons (left.eval env) (.cons (right.eval env) .nil))) := by
   have hForm : template left right = applyTemplate template.body (.cons left (.cons right .nil)) := by
@@ -53,8 +53,8 @@ theorem binary_satisfies (template : FormulaTemplate.Binary)
   rw [hForm]
   balance [applyTemplate_satisfies]
 
-theorem comparison_satisfies (G : Delta0ProofGraph) (D : Delta0CodeDomain)
-    {bound free : SetContext} (env : Env 𝒩 bound free) (left right : SetTerm bound free) :
+theoremₛ comparison_satisfies (G : Delta0ProofGraph) (D : Delta0CodeDomain)
+    .. (env left right) :
     (G.comparison D left right).satisfies env ↔
       ∃ code, D.condition.body.satisfies (templateEnv (.cons code .nil) : Env 𝒩 [] [.set]) ∧
         G.condition.body.satisfies (templateEnv (.cons code (.cons (left.eval env) .nil))) ∧
@@ -65,7 +65,7 @@ theorem comparison_satisfies (G : Delta0ProofGraph) (D : Delta0CodeDomain)
     unary_satisfies, binary_satisfies, Term.eval_weakenBound]
   rfl
 
-theorem natural_graph_satisfies (G : Delta0ProofGraph) (code conclusion : 𝒩.Carrier .set) :
+theoremₛ natural_graph_satisfies (G) (code conclusion : 𝒩.Carrier .set) :
     (NaturalProofPresentation.graph G).condition.body.satisfies
       (templateEnv (.cons code (.cons conclusion .nil))) ↔
       mem 𝒩 code (omega 𝒩) ∧
@@ -75,12 +75,12 @@ theorem natural_graph_satisfies (G : Delta0ProofGraph) (code conclusion : 𝒩.C
   rfl
 
 /-- 外层见证和全部更小码只遍历内部自然数，旧码域不再增加约束。 -/
-theorem natural_comparison_satisfies (G : Delta0ProofGraph) (D : Delta0CodeDomain)
+theoremₛ natural_comparison_satisfies (G D)
     (hDomain : ∀ code, mem 𝒩 code (omega 𝒩) →
       D.condition.body.satisfies (templateEnv (.cons code .nil) : Env 𝒩 [] [.set]))
     (hTransitive : ∀ code smaller, mem 𝒩 code (omega 𝒩) → mem 𝒩 smaller code →
       mem 𝒩 smaller (omega 𝒩))
-    {bound free : SetContext} (env : Env 𝒩 bound free) (left right : SetTerm bound free) :
+    .. (env left right) :
     ((NaturalProofPresentation.graph G).comparison D left right).satisfies env ↔
       ∃ code, mem 𝒩 code (omega 𝒩) ∧
         G.condition.body.satisfies (templateEnv (.cons code (.cons (left.eval env) .nil))) ∧

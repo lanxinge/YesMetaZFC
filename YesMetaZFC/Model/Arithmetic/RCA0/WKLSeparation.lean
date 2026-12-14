@@ -15,7 +15,7 @@ open Logic.Arithmetic.Recursive ACA0.Tree
 set_option autoImplicit false
 universe u
 
-theorem rec_not_wkl_m : ¬ wkl_m.TrueIn rec_model_l := by
+theoremₛ rec_not_wkl_m : ¬ wkl_m.TrueIn rec_model_l := by
   let T : Z2.set_l rec_model_l := ⟨KleeneTree.tree_d, KleeneTree.tree_rec_m⟩
   have ht := (omega_inf_m (C := RecSet_d) (hC := RecSet_d.nonempty_m) T).mpr KleeneTree.levels_m
   intro h
@@ -24,11 +24,11 @@ theorem rec_not_wkl_m : ¬ wkl_m.TrueIn rec_model_l := by
   exact KleeneTree.no_rec_path_m B.property hf
     ((omega_path_m (C := RecSet_d) (hC := RecSet_d.nonempty_m) T B f hf).mp hb)
 
-theorem aca_models_wkl0_m {𝒩 : Structure.{0,0,0,u} Logic.Arithmetic.Z2.signature_m}
+theoremₛ aca_models_wkl0_m {𝒩 : Structure.{0,0,0,u} Logic.Arithmetic.Z2.signature_m}
     (h : Theory.Models 𝒩 Logic.Arithmetic.ACA0.theory_m) : Theory.Models 𝒩 Logic.Arithmetic.WKL0.theory_m :=
   Theory.models_insert.mpr ⟨wkl_models_m h, ACA0.models_rca_m h⟩
 
-theorem wkl_independent_m : (¬ Derives theory_m [] wkl_m) ∧ (¬ Derives theory_m [] (.neg wkl_m)) := by
+theoremₛ wkl_independent_m : (¬ Derives theory_m [] wkl_m) ∧ (¬ Derives theory_m [] (.neg wkl_m)) := by
   constructor
   · intro h
     exact rec_not_wkl_m (h.sound rec_models_m Env.empty (by intro φ hφ; cases hφ))

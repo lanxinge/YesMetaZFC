@@ -19,7 +19,7 @@ set_predicate Oc_shelah_series_d / oc_shelah_series_m (κ z α F) in M using I :
     ∀ i j A B, Formula.satisfies_isSuccessor_iff(j,i) → Formula.satisfies_orderedPairMem_iff(i,A,F) →
       Formula.satisfies_orderedPairMem_iff(j,B,F) → ∀ x ∈ α, Oc_acc_d(A,x) → x ∈ B⟫
 
-private theorem oc_series_seed_l (Z : M.Models ZF) {ω κ α z}
+private theoremₛ oc_series_seed_l (Z : M.Models ZF) {ω κ α z}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (kc : M.IsCardinal I κ) :
     ∃ A b, M.MemberSubset A α ∧ M.mem b κ ∧ M.CardinalLessOrEqual I A b ∧
       (M.mem z α → M.mem z A) ∧
@@ -31,12 +31,12 @@ private theorem oc_series_seed_l (Z : M.Models ZF) {ω κ α z}
     by_cases hit : ∃ W, Oc_short_cofinal_d I κ α W
     · obtain ⟨U,s,un,b,bk,le⟩ := hit
       exact ⟨U,b,s,bk,le,fun _ => un⟩
-    · obtain ⟨U,he⟩ := KP.exists_empty kp
+    · obtainₛ U, he := ⟪∅[M]⟫
       exact ⟨U,ω,fun x hx => (he x hx).elim,wk,
         ZF.exists_inclusionInjection Z I (fun x hx => (he x hx).elim),fun h => (hit h).elim⟩
   obtain ⟨U,b,ua,bk,le,un⟩ := seed
   by_cases za : M.mem z α
-  · obtain ⟨A,aa⟩ := KP.exists_insert kp U z
+  · obtainₛ A, aa := ⟪U ∪ {z}⟫
     obtain ⟨c,ck,ci,_,bc⟩ := ZF.common_cardinal_l I Z kc.1 wk wk bk
     obtain ⟨f,fi⟩ := le
     obtain ⟨g,gi⟩ := bc
@@ -47,8 +47,8 @@ private theorem oc_series_seed_l (Z : M.Models ZF) {ω κ α z}
   · exact ⟨U,b,ua,bk,le,fun h => (za h).elim,un⟩
 
 /-- 同时选定 λ⁺ 的全部初段的 λ 长连续小集列。 -/
-theorem oc_shelah_filtration_table_l (Z : M.Models ZFC) {ω κ ν z}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
+theoremₛ oc_shelah_filtration_table_l (Z : M.Models ZFC) {ω κ ν z}
+    (hw wk) (reg : M.IsRegularCardinal I κ)
     (sc : M.IsHartogsNumber I ν κ) :
     ∃ R G, M.IsSetFunctionFromTo I G ν R ∧ ∀ α F, M.PairMember I α F G →
       Oc_shelah_series_d I κ z α F := by

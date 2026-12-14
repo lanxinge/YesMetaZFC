@@ -42,7 +42,7 @@ noncomputable def translate {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : S
   | .forallE s p => .forallE (translate (lift bs s) (fun i => (fs i).succ) p)
   | .existsE s p => .existsE (translate (lift bs s) (fun i => (fs i).succ) p)
 
-private theorem slot_eval {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
+private theoremₛ slot_eval {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
     {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d)
     (ρ : Logic.FirstOrder.Env ℳ b f) (a : Fin d → ℳ.Carrier .set)
     (hb : ∀ i : Variable b SetSort.set, a (bs i) = ρ.boundVal i)
@@ -54,12 +54,9 @@ private theorem slot_eval {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
   | .app s _ => exact nomatch s
 
 /-- 只有把外延等同读作宿主等号时才使用模型外延性。 -/
-theorem correct {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
+theoremₛ correct {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
     (he : Extensional (Project.FirstOrderSemantics.reduct ℳ)) {b f : SortContext ℒ} {d}
-    (p : Logic.FirstOrder.Formula ℒ b f) (bs : Slots b d) (fs : Slots f d)
-    (ρ : Logic.FirstOrder.Env ℳ b f) (a : Fin d → ℳ.Carrier .set)
-    (hb : ∀ i : Variable b SetSort.set, a (bs i) = ρ.boundVal i)
-    (hf : ∀ i : Variable f SetSort.set, a (fs i) = ρ.freeVal i) :
+    (p : Logic.FirstOrder.Formula ℒ b f) (bs fs ρ a hb hf) :
     ClosedFormula.denote (M := Project.FirstOrderSemantics.reduct ℳ) (translate bs fs p) a ↔ p.satisfies ρ := by
   induction p generalizing d with
   | falsum | truth => rfl

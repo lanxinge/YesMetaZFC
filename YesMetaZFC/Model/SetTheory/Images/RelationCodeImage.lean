@@ -19,7 +19,7 @@ local_alias "I" => kp_pair_l hM
 local_alias "J" => kp_pair_l hN
 include full
 
-theorem relation_image_l {R : M.Domain} (rel : M.IsSetRelation I R) : N.IsSetRelation J (e R) := by
+theoremₛ relation_image_l {R} (rel : M.IsSetRelation I R) : N.IsSetRelation J (e R) := by
   intro p hp
   obtain ⟨q,hq,rfl⟩ := (full R p).mp hp
   obtain_dep ⟨a,b,pair⟩ := rel q hq
@@ -27,7 +27,7 @@ theorem relation_image_l {R : M.Domain} (rel : M.IsSetRelation I R) : N.IsSetRel
 
 include inj
 
-theorem wellorder_reflect_l {R D : M.Domain} (rel : M.IsSetRelation I R)
+theoremₛ wellorder_reflect_l {R D} (rel)
     (order : N.IsSetCodedWellOrder J (e R) (e D)) : M.IsSetCodedWellOrder I R D := by
   have mem {a b} := @image_member_l M N e inj full a b
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
@@ -53,7 +53,7 @@ theorem wellorder_reflect_l {R D : M.Domain} (rel : M.IsSetRelation I R)
       (fun eq => Or.inl (same eq)) (fun bx => Or.inr ((edge b₀ x R).mpr bx))⟩
 
 /-- 实际良序坍塌图及其整个序型随成员满嵌入保持。 -/
-theorem wellorder_type_image_l {R D α : M.Domain} (type : M.IsWellOrderType I R D α) :
+theoremₛ wellorder_type_image_l {R D α} (type : M.IsWellOrderType I R D α) :
     N.IsWellOrderType J (e R) (e D) (e α) := by
   obtain_dep ⟨F,collapse,range⟩ := type
   have mem {a b} := @image_member_l M N e inj full a b
@@ -105,9 +105,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full
 
-theorem bc_edges_image_l {ω b R : M.Domain} (hw : M.IsOrdinal ω)
+theoremₛ bc_edges_image_l {ω b R} (hw : M.IsOrdinal ω)
     (rel : M.IsSetRelation I R) (read : Bc_edges_d I ω b R) : Bc_edges_d J (e ω) (e b) (e R) := by
-  obtain_dep ⟨X,product⟩ := ZF.exists_cartesianProduct hM I ω ω
+  obtainₛ X, product := ⟪ω × ω⟫ using I
   obtain_dep ⟨η,F,square⟩ := oc_square_exists_l hM hw product
   have square' := (oc_square_image_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN)).mp square
   have entry a d : Bc_entry_d ω X F b a d ↔ Bc_entry_d (e ω) (e X) (e F) (e b) (e a) (e d) := by
@@ -125,7 +125,7 @@ theorem bc_edges_image_l {ω b R : M.Domain} (hw : M.IsOrdinal ω)
     have old := (read a₀ d₀).mpr ((bc_entry_pair_l hM square).mp ((entry a₀ d₀).mpr ((bc_entry_pair_l hN square').mpr code)))
     balance [Iff.mp _ old, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hN.1]
 
-theorem Descriptive.Wo_read_d.image_l {ω b D R : M.Domain} (hw : M.IsOrdinal ω)
+theoremₛ Descriptive.Wo_read_d.image_l {ω b D R} (hw)
     (read : Wo_read_d I ω b D R) : Wo_read_d J (e ω) (e b) (e D) (e R) := by
   obtain_dep ⟨U,rel,edges,diag,rr,graph⟩ := read
   have mem {a b} := @image_member_l M N e inj full a b
@@ -159,7 +159,7 @@ theorem Descriptive.Wo_read_d.image_l {ω b D R : M.Domain} (hw : M.IsOrdinal ω
         ⟨ha₀,hb₀,fun eq => ne (congrArg e eq),(edge a₀ b₀ U).mpr ab⟩)
 
 /-- 编码实数已经在源中时，背景给定的良序序型也有同一个源序数原像。 -/
-theorem Descriptive.Wo_code_d.pull_type_l {ω b : M.Domain} {β : N.Domain} (hw : M.IsOmega ω)
+theoremₛ Descriptive.Wo_code_d.pull_type_l {ω b} {β} (hw : M.IsOmega ω)
     (code : Wo_code_d J (e ω) (e b) β) : ∃ α, M.IsOrdinal α ∧ e α = β ∧ Wo_code_d I ω b α := by
   obtain_dep ⟨binary,D',R',read',order',type'⟩ := code
   obtain_dep ⟨D,R,read⟩ := wo_decode_l hM hw b

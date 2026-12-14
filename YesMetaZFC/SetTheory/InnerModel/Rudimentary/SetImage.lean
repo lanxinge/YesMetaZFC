@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rd_family_image_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rd_family_image_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     (hU : M.mem U C) (hu : M.TransitiveSet U) (k : Rd_sym) :
     ∃ Y, M.mem Y C ∧ ∀ z, M.mem z Y ↔
       ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c z := by
@@ -46,8 +46,7 @@ theorem rd_family_image_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
     exact ⟨Y, hYC, fun z => iff_of_false (fun hz => ((hY z).mp hz).2 ((hY z).mp hz).1)
       (fun ⟨a, _, _, ha, _⟩ => hn ⟨⟨a, ha⟩⟩)⟩
 
-theorem rd_step_closed_l (hKP : M.Models KP) {C U V : M.Domain} (hC : Rd_closed_d C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) (hv : Rd_step_d U V) : M.mem V C := by
+theoremₛ rd_step_closed_l (hKP) {C U V} (hC hU hu) (hv : Rd_step_d U V) : M.mem V C := by
   have collect (L : List Rd_sym) : ∃ Y, M.mem Y C ∧ ∀ z, M.mem z Y ↔
       M.mem z U ∨ ∃ k, k ∈ L ∧ ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c z := by
     induction L with
@@ -66,7 +65,7 @@ theorem rd_step_closed_l (hKP : M.Models KP) {C U V : M.Domain} (hC : Rd_closed_
     ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩)
   exact rd_step_unique_l hKP.1 hY hv ▸ hYC
 
-theorem rd_fun_enclosed_l (hKP : M.Models KP) {C a b c v : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rd_fun_enclosed_l (hKP) {C a b c v} (hC)
     (ha : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem a T)
     (hb : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem b T)
     (hc : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem c T) {k} (hv : Rd_fun_d k a b c v) :

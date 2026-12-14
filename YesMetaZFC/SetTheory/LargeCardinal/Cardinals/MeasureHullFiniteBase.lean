@@ -11,11 +11,11 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem mh_delta_witness_l (hZF : M.Models ZF) {ω c d H R X S : M.Domain}
+theoremₛ mh_delta_witness_l (hZF : M.Models ZF) {ω c d H R X S}
     (hω : M.IsOmega ω) (ht : M.TransitiveSet H) (model : Smem_d I c H R)
     (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d) {n}
     (φ : Delta0UnarySchema n) (ρ : Env M n) (hp : ∀ i, M.mem (ρ.bound i) X)
-    {a : M.Domain} (ha : M.mem a H) (truth : φ.toUnarySchema.denote ρ a) :
+    {a} (ha : M.mem a H) (truth : φ.toUnarySchema.denote ρ a) :
     ∃ b, M.mem b X ∧ φ.toUnarySchema.denote ρ b := by
   obtain_dep ⟨e, he⟩ := sub.target.2.1
   let L := smdl_structure_l I (R := R) model.1.2.1
@@ -41,7 +41,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem mh_pair_l {ω χ c d H R X S a b : M.Domain}
+theoremₛ mh_pair_l {ω χ c d H R X S a b}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (ha : M.mem a X) (hb : M.mem b X) : ∃ p, M.mem p X ∧ Pair_d M p a b := by
@@ -53,10 +53,8 @@ theorem mh_pair_l {ω χ c d H R X S a b : M.Domain}
     (Fin.cases hb (fun _ => ha)) hpH ((sat p).mpr hp)
   exact ⟨q, hqX, (sat q).mp hq⟩
 
-theorem mh_union_l {ω χ c d H R X S a : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
-    (ha : M.mem a X) : ∃ p, M.mem p X ∧ M.IsUnionOf p a := by
+theoremₛ mh_union_l ..
+    (hω hχ hωχ hH model sub elem ha) : ∃ p, M.mem p X ∧ M.IsUnionOf p a := by
   obtain_dep ⟨p, hpH, hp⟩ := (sc_h_algebra_l hZFC hω hχ hωχ hH).union a (sub.subset a ha)
   let φ : Delta0UnarySchema 1 := {
     code := closedₛ rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest
@@ -68,10 +66,9 @@ theorem mh_union_l {ω χ c d H R X S a : M.Domain}
     (fun _ => ha) hpH ((read p).mpr hp)
   exact ⟨q, hqX, (read q).mp hq⟩
 
-theorem mh_insert_l {ω χ c d H R X S A a : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
-    (hA : M.mem A X) (ha : M.mem a X) :
+theoremₛ mh_insert_l {ω χ c d H R X S A a}
+    (hω hχ hωχ hH model sub elem)
+    (hA : M.mem A X) (ha) :
     ∃ B, M.mem B X ∧ ∀ x, M.mem x B ↔ M.mem x A ∨ x = a := by
   obtain_dep ⟨T, hT, ht⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem ha ha
   obtain_dep ⟨P, hP, hp⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem hA hT
@@ -86,18 +83,15 @@ theorem mh_insert_l {ω χ c d H R X S A a : M.Domain}
     · exact ⟨A, (hp A).mpr (Or.inl rfl), hx⟩
     · exact ⟨T, (hp T).mpr (Or.inr rfl), (ht x).mpr (Or.inl rfl)⟩
 
-theorem mh_kpair_l {ω χ c d H R X S a b : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
-    (ha : M.mem a X) (hb : M.mem b X) : ∃ p, M.mem p X ∧ KPair_d M p a b := by
+theoremₛ mh_kpair_l ..
+    (hω hχ hωχ hH model sub elem ha hb) : ∃ p, M.mem p X ∧ KPair_d M p a b := by
   obtain_dep ⟨s, hsX, hs⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem ha ha
   obtain_dep ⟨t, htX, ht⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem ha hb
   obtain_dep ⟨p, hpX, hp⟩ := mh_pair_l hZFC hω hχ hωχ hH model sub elem hsX htX
   exact_pack ⟨p, hpX, s, t, (fun x => (hs x).trans ⟨fun hx => hx.elim id id, Or.inl⟩), ht, hp⟩
 
-theorem mh_empty_mem_l {ω χ c d H R X S e : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
+theoremₛ mh_empty_mem_l {ω χ c d H R X S e}
+    (hω) (hχ : M.IsLimitOrdinal χ) (hH model sub elem)
     (he : ∀ x, ¬ M.mem x e) : M.mem e X := by
   obtain_dep ⟨a, ha⟩ := sub.target.2.1
   have heH := ZF.h_subsets_l I hZF hχ hH (sub.subset a ha) e (fun x hx => (he x hx).elim)

@@ -11,7 +11,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Bg_next_d / bg_next_m (S i j) in M :=
   ⟪j ∈ S ∧ i ∈ j ∧ ∀ t ∈ S, i ∈ t → t ∉ j⟫
 
-theorem bg_next_l (Z : M.Models ZF) {ω S} (hω : M.IsOmega ω)
+theoremₛ bg_next_l (Z : M.Models ZF) {ω S} (hω : M.IsOmega ω)
     (hS : M.MemberSubset S ω) (inf : ¬ Finite_d I ω S) :
     ∀ i, M.mem i ω → ∃ j, Bg_next_d S i j := by
   let K := ZF.modelsKP Z
@@ -36,23 +36,21 @@ theorem bg_next_l (Z : M.Models ZF) {ω S} (hω : M.IsOmega ω)
   exact ⟨k, ((sat k).mp hk).1, ((sat k).mp hk).2, fun t ht hit htk => min t htk ((sat t).mpr ⟨ht, hit⟩)⟩
 
 /-- 每个自然数送到无限集中的下一个点。 -/
-theorem bg_next_function_l (h : M.Models ZF) {ω S} (hw : M.IsOmega ω)
+theoremₛ bg_next_function_l (h : M.Models ZF) {ω S} (hw)
     (sw : M.MemberSubset S ω) (si : ¬ Finite_d I ω S) :
     ∃ f, M.IsSetFunctionFromTo I f ω ω ∧ ∀ i j, M.PairMember I i j f ↔ Bg_next_d S i j := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  let φ : BinarySchema 1 := {code := closedₛ (bg_next_m (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-  have sat i j : φ.denote ρ i j ↔ Bg_next_d S i j := readₛ bg_next_sat_l ..
-  obtain ⟨f, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I φ ρ (source := ω) (target := ω)
-    (fun i hi => (bg_next_l I h hw sw si i hi).imp fun j hj => (sat i j).mpr hj)
-    (fun i _ j k hj hk => by
-      obtain ⟨hj, ij, jm⟩ := (sat i j).mp hj
-      obtain ⟨hk, ik, km⟩ := (sat i k).mp hk
-      exact (o.compare_eq_l h.1 (sw j hj) (sw k hk)).elim id
-        (fun e => (e.elim (fun jk => km j hj ij jk) (fun kj => jm k hk ik kj)).elim))
-    (fun i j _ hj => sw j ((sat i j).mp hj).1)
-  exact ⟨f, hf, fun i j => (read i j).trans ⟨fun h => (sat i j).mp h.2, fun h =>
-    ⟨o.transitive j (sw j h.1) i h.2.1, (sat i j).mpr h⟩⟩⟩
+  obtainₛ f, hf, read := ⟪i ∈ ω ↦ j ∈ ω | Bg_next_d(S, i, j)⟫ using I
+  case total => exact fun i hi => bg_next_l I h hw sw si i hi
+  case unique =>
+    intro i _ j k hj hk
+    obtain ⟨hj, ij, jm⟩ := hj
+    obtain ⟨hk, ik, km⟩ := hk
+    exact (o.compare_eq_l h.1 (sw j hj) (sw k hk)).elim id
+      (fun e => (e.elim (fun jk => km j hj ij jk) (fun kj => jm k hk ik kj)).elim)
+  case bound => exact fun i j _ hj => sw j hj.1
+  exact ⟨f, hf, fun i j => (read i j).trans ⟨fun h => h.2, fun h =>
+    ⟨o.transitive j (sw j h.1) i h.2.1, h⟩⟩⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

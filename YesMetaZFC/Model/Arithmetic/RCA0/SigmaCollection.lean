@@ -15,7 +15,7 @@ local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Δ : SortContext τ} {φ : Matrix_m Δ}
 local_alias "D" => Z2.num_l L
 
-theorem positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m φ) : (collect_m φ).TrueIn L := by
+theoremₛ positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m φ) : (collect_m φ).TrueIn L := by
   apply (collect_iff_m φ).mpr
   intro η K hit
   have hO := Internal.qf_m h
@@ -37,12 +37,12 @@ theorem positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m φ)
   exact ⟨y, PA.le_trans_m hO yq le, (e L h _).1 q hy⟩
 
 /-- 正存在片段的收集由带参数归纳直接推出。 -/
-theorem derives_m (hφ : Positive_m φ) : Derives ParamInd.theory_m [] (collect_m φ) :=
+theoremₛ derives_m (hφ) : Derives ParamInd.theory_m [] (collect_m φ) :=
   FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
     (fun _ h => positive_m h hφ)
 
 /-- RCA₀ 的 BΣ⁰₁ 模式，允许任意长的有限数存在前缀。 -/
-theorem rca_derives_m (hφ : Sigma1_m φ) : Derives Logic.Arithmetic.RCA0.theory_m [] (collect_m φ) :=
+theoremₛ rca_derives_m (hφ : Sigma1_m φ) : Derives Logic.Arithmetic.RCA0.theory_m [] (collect_m φ) :=
   (derives_m (sigma_positive_m hφ)).theory_weaken ParamInd.rca_extends_m
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Collection

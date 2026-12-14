@@ -24,7 +24,7 @@ noncomputable def traceKnown : SetOpenFormula [.set,.set,.set] := template trace
 noncomputable def traceRejected : SetOpenFormula [.set,.set,.set] := .neg (template traceInput traceCandidate)
 noncomputable def traceDifferent : SetOpenFormula [.set,.set,.set] := .neg (traceCandidate ≐ₘ traceOutput)
 
-theorem numeral_trace_reject_derives : Derives intrinsic_zfc_theory []
+theoremₛ numeral_trace_reject_derives : Derives intrinsic_zfc_theory []
     (.imp (traceInput ∈ₘ ωₘ) (.imp (traceCandidate ∈ₘ ωₘ) (.imp (traceOutput ∈ₘ ωₘ)
       (.imp traceKnown (.imp traceDifferent traceRejected))))) := by
   apply source_complete
@@ -38,7 +38,7 @@ theorem numeral_trace_reject_derives : Derives intrinsic_zfc_theory []
     ((ObjectNumeralTraceReflection.template_apply traceInput traceCandidate) ▸ hx)
   exact hn (PureSourceNumeralSyntax.functional h𝒩 hi hc ho hx hg)
 
-theorem numeral_trace_negative (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeral_trace_negative (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input output first second : 𝒩.Carrier .set}
     (hi : mem 𝒩 input (w 𝒩)) (ho : mem 𝒩 output (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
@@ -70,7 +70,7 @@ theorem numeral_trace_negative (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact hc ▸ h
 
 /-- 已求值的任意自然数项可直接进入原数码图，正负判断均生成内部证明。 -/
-theorem numeral_trace_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ numeral_trace_reflection (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input output : SetOpenTerm free} (hi : TermEvaluates env values input) (ho : TermEvaluates env values output) :
     FormulaReflects env values (ObjectNumeralSyntax.condition input output) := by

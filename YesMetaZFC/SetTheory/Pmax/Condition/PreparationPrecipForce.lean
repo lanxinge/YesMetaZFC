@@ -19,7 +19,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 直接使用 Jech–Prikry 分割列下传 precipitousness。分割的极大性只须检查载体的子集，
     背景给出的分支则由这条分割列自身的传递闭包界住。 -/
-theorem co_hchi_precipitous_l {χ H : M.Domain} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
+theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (nh : Nonempty {x // M.mem x H}) (w D J : (rt_model_l H nh).Domain)
     (hw : M.IsOmega w.val) (wχ : M.mem w.val χ) (prec : Id_precipitous_d w.val D.val J.val) :
     Id_precipitous_d w D J := by
@@ -87,7 +87,7 @@ theorem co_hchi_precipitous_l {χ H : M.Domain} (lim : M.IsLimitOrdinal χ) (hH 
     have h := rd_entry_transitive_l t.1 t.2.1 nW
     exact ⟨h.1,t.1 W h.2 A (branch.2.2.2.1 n W A hn nW nA)⟩
   have th := (hH T).mpr (ZF.hmem_of_subset_l I Z lim t.1 (fun _ h => h) μχ size)
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I T T
+  obtainₛ P, prod := ⟪T × T⟫ using I
   have pH := ZF.h_product_limit_l Z hw lim wχ hH th th prod
   have bH := ZF.h_subsets_l I Z lim hH pH B (fun p hp => by
     obtain_dep ⟨n,A,hn,h⟩ := branch.1 p hp
@@ -116,7 +116,7 @@ theorem co_hchi_precipitous_l {χ H : M.Domain} (lim : M.IsLimitOrdinal χ) (hH 
     exact ⟨⟨x,tr A aH x (hx n A hn nA)⟩,fun m C hm mC => hx m.val C.val hm ((entry ..).mp mC)⟩
 
 /-- 真实 NS 与 precipitousness 在同一个遗传片段中同时成立。幂集参数只用于收入 NS 本身。 -/
-theorem co_hchi_ns_precipitous_l {χ H ω κ J P : M.Domain} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
+theoremₛ co_hchi_ns_precipitous_l {χ H ω κ J P} (lim hH)
     (hw : M.IsOmega ω) (wχ : M.mem ω χ) (κH : M.mem κ H)
     (power : M.IsPowerSetOf P κ) (pH : M.mem P H) (ns : Ns_ideal_d κ J)
     (prec : Id_precipitous_d ω κ J) :
@@ -146,7 +146,7 @@ set_predicate Co_prepared_precip_d / co_prepared_precip_formula_m (ω κ) in M u
 
 noncomputable abbrev co_prepared_precip_m : Formula 1 2 := co_prepared_precip_formula_m (.bound 0) (.bound 1)
 
-theorem co_prepared_precip_closed_l : co_prepared_precip_m.FreeClosed :=
+theoremₛ co_prepared_precip_closed_l : co_prepared_precip_m.FreeClosed :=
   co_prepared_precip_formula_m_freeClosed _ _ rfl rfl
 
 variable (I₀ : kpair_convention_l.Interpretation M) in
@@ -160,13 +160,13 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 准备偏序至多 η 大小，所以只需一个低于 χ 的地面 (2^eta) 上界。 -/
-theorem co_precip_power_budget_l {ω κ η χ Q P μ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_precip_power_budget_l {ω κ η χ Q P μ} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω η) (kη : M.MemberSubset κ η)
     (size : M.CardinalLessOrEqual I Q η) (power : M.IsPowerSetOf P η) (μχ : M.mem μ χ)
     (pμ : M.CardinalLessOrEqual I P μ) :
     Co_precip_power_budget_d I κ χ Q := by
-  obtain_dep ⟨D,d⟩ := ZF.exists_cartesianProduct Z I κ Q
-  obtain ⟨P₀,p₀⟩ := ZF.exists_powerSet Z D
+  obtainₛ D, d := ⟪κ × Q⟫ using I
+  obtainₛ P₀, p₀ := ⟪𝒫(D)⟫
   obtain_dep ⟨f,ff⟩ := ZF.infinite_product_l I Z hw inf (ZF.exists_inclusionInjection Z I kη) size d
   obtain_dep ⟨g,gg⟩ := ZF.power_injection_l I Z p₀ power ff
   obtain_dep ⟨h,hh⟩ := pμ
@@ -174,7 +174,7 @@ theorem co_precip_power_budget_l {ω κ η χ Q P μ : M.Domain} (hw : M.IsOmega
 
 /-- 在给定正则遗传切片中选取 §8.2 共用的实际准备和地面理想。
     一个幂集大小界同时给出偏序的成员资格、地面幂集和迫后幂集预算。 -/
-theorem co_woodin_ma_hchi_data_l {ω κ η χ H Pη : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_woodin_ma_hchi_data_l {ω κ η χ H Pη} (hw)
     (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η) (reg : M.IsRegularCardinal I χ)
     (layer : H_d I χ H) (power : M.IsPowerSetOf Pη η) (small : M.CardinalLess I Pη χ) :
     M.mem ω χ ∧ M.mem κ χ ∧
@@ -197,8 +197,8 @@ theorem co_woodin_ma_hchi_data_l {ω κ η χ H Pη : M.Domain} (hw : M.IsOmega 
   have κχ := reg.isCardinal.1.transitive η ηχ κ κη
   obtain_dep ⟨Q,R,b,O,top,size,cut,data,hmem,_⟩ := co_woodin_ma_preparation_l CM hw hκ wd
   have ⟨qH,rH⟩ := hmem χ H reg ηχ layer
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet Z κ
-  obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I (oη.transitive κ κη)
+  obtainₛ P, hP := ⟪𝒫(κ)⟫
+  obtainₛ i, ii := ⟪κ ↪ η⟫ using I via (oη.transitive κ κη)
   obtain_dep ⟨j,jj⟩ := ZF.power_injection_l I Z hP power ii
   have pH := (layer P).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal
     (fun x hx y hy => (hP y).mpr (hκ.1.transitive y ((hP x).mp hx y hy))) (fun _ h => h)
@@ -212,8 +212,8 @@ theorem co_woodin_ma_hchi_data_l {ω κ η χ H Pη : M.Domain} (hw : M.IsOmega 
 
 /-- 实际扩张中，原 κ 的整个幂集属于同一个遗传片段。
     只使用地面预算与扩张中该片段的极限指标。 -/
-theorem co_precip_power_value_l {κ χ Q R b : M.Domain}
-    {G : M.Domain → Prop} (O : Cond_order_d M Q R Q) (g : Generic_d M Q R Q G) (bg : G b)
+theoremₛ co_precip_power_value_l {κ χ Q R b}
+    {G} (O : Cond_order_d M Q R Q) (g : Generic_d M Q R Q G) (bg : G b)
     (e : M.Domain → (extension_l M Z Q R Q G).Domain) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z Q R Q G).mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x)
     (ev : ∀ a s, Check_d M b a s → Qval_d M Q R Q G s (e a))
@@ -243,12 +243,12 @@ end
 
 /-- 在原 (H_chi) 中，具体 Woodin 准备的每个正条件都给出真实 NS 的
     precipitous 力迫证书。句子只使用在片段内实际构造的检查名称。 -/
-theorem co_preparation_precip_force_l {η χ H c S : M.Domain}
-    (reg : M.IsRegularCardinal I χ) (hH : H_d I χ H) (src : Smem_d I c H S)
-    {Q R b : (smdl_structure_l I (R := S) src.1.2.1).Domain}
+theoremₛ co_preparation_precip_force_l {η χ H c S}
+    (reg) (hH : H_d I χ H) (src : Smem_d I c H S)
+    {Q R b}
     (v : Fin 2 → (smdl_structure_l I (R := S) src.1.2.1).Domain)
     (hw : M.IsOmega (v 0).val) (hκ : M.IsOrdinal (v 1).val)
-    (wχ : M.mem (v 0).val χ) (wd : Woodin_d I η)
+    (wχ : M.mem (v 0).val χ) (wd)
     (O : Cond_order_d M Q.val R.val Q.val)
     (data : Co_levy_ma_order_d I (v 0).val (v 1).val η Q.val R.val)
     (budget : Co_precip_power_budget_d I (v 1).val χ Q.val)
@@ -308,7 +308,7 @@ theorem co_preparation_precip_force_l {η χ H c S : M.Domain}
     have wEq : w₁ = w := w₁v.unique_l ord ZN g gw
     have kEq : k₁ = k := k₁v.unique_l ord ZN g gk
     have hartogs : E.IsHartogsNumber IE k w := wEq ▸ kEq ▸ prepared.2.1
-    obtain_dep ⟨i,ii⟩ := ZF.exists_identityBijection ZE IE w
+    obtainₛ i, ii := ⟪idₛ(w)⟫ using IE via ZE
     have wk := (hartogs.2 w (wo.isOrdinal (ZF.modelsKP ZE))).mpr ⟨i,ii.1⟩
     have regular := ZFC.hartogs_regular_l IE CE wo ⟨ZF.omega_cardinal_l IE ZE wo,i,ii.1⟩ hartogs
     let L := rt_model_l (M := E) Y ny

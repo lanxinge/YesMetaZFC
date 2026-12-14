@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_tuple_closed_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
+theoremₛ rt_tuple_closed_l (hKP : M.Models KP) {C} (hC : Rd_closed_d C) {n}
     (e : Fin (n + 1) → M.Domain) (he : ∀ i, M.mem (e i) C) : ∃ p, M.mem p C ∧ Rt_tuple_d e p := by
   induction n with
   | zero => exact ⟨e 0, he 0, rfl⟩
@@ -20,8 +20,8 @@ theorem rt_tuple_closed_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total (e 0) q
     exact ⟨p, by balance [hC, e, he, rd_opair_value_l, hKP.1] , q, hp, hq⟩
 
-theorem Rt_table_d.fiber_l (hKP : M.Models KP) {U R q Z : M.Domain} {n}
-    {P : Rt_env U (n + 1) → Prop} (hR : Rt_table_d U P R) (e : Rt_env U n)
+theoremₛ Rt_table_d.fiber_l (hKP) {U R q Z} {n}
+    {P} (hR : Rt_table_d U P R) (e : Rt_env U n)
     (hq : Rt_tuple_d (fun i => (e i).val) q) :
     Rd_fiber_d R q Z ↔ ∀ x, M.mem x Z ↔ ∃ hx : M.mem x U, P (Fin.cases ⟨x, hx⟩ e) := by
   have entry x : Rd_entry_d x q R ↔ ∃ hx : M.mem x U, P (Fin.cases ⟨x, hx⟩ e) := by
@@ -39,7 +39,7 @@ theorem Rt_table_d.fiber_l (hKP : M.Models KP) {U R q Z : M.Domain} {n}
       exact ⟨p, hp, (hR p).mpr ⟨f, ⟨q, hp, hq⟩, hP⟩⟩
   exact forall_congr' fun x => iff_congr Iff.rfl (entry x)
 
-theorem Rd_closed_d.union_l {C A B : M.Domain} (hC : Rd_closed_d C) (hKP : M.Models KP)
+theoremₛ Rd_closed_d.union_l {C A B} (hC hKP)
     (hA : M.mem A C) (hB : M.mem B C) : ∃ V, M.mem V C ∧ M.IsUnionOfTwo V A B := by
   obtain_dep ⟨P, hP, hp⟩ := hC.exists_l hKP .pair hA hB hA
   obtain_dep ⟨V, hV, hv⟩ := hC.exists_l hKP .union hP hP hP
@@ -49,7 +49,7 @@ theorem Rd_closed_d.union_l {C A B : M.Domain} (hC : Rd_closed_d C) (hKP : M.Mod
       (fun hx => ⟨B, (hp B).mpr (Or.inr rfl), hx⟩)⟩
 
 /-- 无序对族由等式真值表的纤维构造，不调用幂集或层内收集。 -/
-theorem rt_pairs_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rt_pairs_l (hKP) {C U} (hC)
     (hU : M.mem U C) (hu : M.TransitiveSet U) :
     ∃ Y, M.mem Y C ∧ ∀ z, M.mem z Y ↔ ∃ a b, M.mem a U ∧ M.mem b U ∧ Pair_d M z a b := by
   classical
@@ -83,8 +83,7 @@ theorem rt_pairs_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
     exact ⟨Y, hYC, fun z => iff_of_false (fun hz => ((hY z).mp hz).2 ((hY z).mp hz).1)
       (fun ⟨a, _, ha, _⟩ => hn ⟨⟨a, ha⟩⟩)⟩
 
-theorem rt_pair_hull_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) :
+theoremₛ rt_pair_hull_l (hKP) .. (hC hU hu) :
     ∃ V, M.mem V C ∧ M.TransitiveSet V ∧ M.MemberSubset U V ∧
       ∀ a b p, M.mem a U → M.mem b U → Pair_d M p a b → M.mem p V := by
   obtain_dep ⟨P, hPC, hP⟩ := rt_pairs_l hKP hC hU hu
@@ -97,8 +96,7 @@ theorem rt_pair_hull_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
   · obtain_dep ⟨a, b, ha, hb, hp⟩ := (hP p).mp hp
     exact old x (((hp x).mp hx).elim (fun h => h ▸ ha) (fun h => h ▸ hb))
 
-theorem rt_fibers_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) :
+theoremₛ rt_fibers_l (hKP) .. (hC hU hu) :
     ∃ Y, M.mem Y C ∧ ∀ z, M.mem z Y ↔ ∃ a b, M.mem a U ∧ M.mem b U ∧ Rd_fiber_d a b z := by
   classical
   by_cases hn : Nonempty {x : M.Domain // M.mem x U}

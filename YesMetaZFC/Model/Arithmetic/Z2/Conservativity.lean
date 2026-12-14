@@ -23,7 +23,7 @@ variable {U : Theory σ} {V : Theory τ}
 
 include ax expand
 
-theorem relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
+theoremₛ relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
     Derives (extend_m V T) (Γ.map image_m) (image_m φ) ↔ Derives (Theory.union U T) Γ φ := by
   constructor
   · intro h
@@ -50,7 +50,7 @@ theorem relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ} {�
     · exact (ax hθ).theory_union_left
     · exact Provable.theory_axiom (Or.inr ⟨θ, hθ, rfl⟩)
 
-theorem conservative_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
+theoremₛ conservative_m {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenFormula σ Δ} :
     Derives V (Γ.map image_m) (image_m φ) ↔ Derives U Γ φ := by
   refine ⟨fun h => ?_, Logic.Arithmetic.PA.Translation.derives_of_axioms_m ax⟩
   have hp := (relative_m ax expand Theory.empty).mp (Derives.theory_union_left h)

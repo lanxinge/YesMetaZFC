@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Ord.Normal
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.DiagonalMeasure
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_IncreasingTuple
 /-! # 内部有限递增列的首尾分解
@@ -16,7 +16,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 后继长度的递增列实际拆为首元和指定长度的递增尾列。 -/
-theorem increasing_cons_tail_l {ω z n m H t : M.Domain} (hω : M.IsOmega ω)
+theoremₛ increasing_cons_tail_l {ω z n m H t} (hω : M.IsOmega ω)
     (hz : ∀ x, ¬ M.mem x z) (hn : M.mem n ω) (hm : M.SuccessorOf m n)
     (ht : Fn0_d m H t) (hi : M.IsIncreasingOrdinalSequence I t m) :
     ∃ α s, M.mem α H ∧ Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n ∧
@@ -68,8 +68,7 @@ theorem increasing_cons_tail_l {ω z n m H t : M.Domain} (hω : M.IsOmega ω)
   exact hi.2 z hzm j hj hzj α x ((hc.2 z α).mpr (Or.inl ⟨rfl, rfl⟩)) (lift i j x hji hx)
 
 /-- 在递增尾列前插入严格较小的序数，实际得到后继长度的递增列。 -/
-theorem increasing_cons_exists_l {ω z n H α s : M.Domain} (hω : M.IsOmega ω)
-    (hz : ∀ x, ¬ M.mem x z) (hn : M.mem n ω) (hα : M.mem α H) (hαo : M.IsOrdinal α)
+theoremₛ increasing_cons_exists_l {ω z n H α s} (hω hz hn) (hα : M.mem α H) (hαo : M.IsOrdinal α)
     (hs : Fn0_d n H s) (hi : M.IsIncreasingOrdinalSequence I s n)
     (above : ∀ i x, Rd_entry_d i x s → M.mem α x) :
     ∃ m t, M.mem m ω ∧ M.SuccessorOf m n ∧ Fn0_d m H t ∧
@@ -130,18 +129,12 @@ set_predicate Mh_table_d / mh_table_m (n P U F) in M using I :=
 set_predicate Mh_slice_d / mh_slice_m (S z a R B) in M using I :=
   ⟪∀ s, s ∈ B ↔ s ∈ S ∧ ∃ t, mh_cons(z, a, s, t) ∧ t ∈ R⟫
 
-theorem mh_slice_exists_l (hZF : M.Models ZF) (S z a R : M.Domain) :
+theoremₛ mh_slice_exists_l (hZF : M.Models ZF) (S z a R : M.Domain) :
     ∃ B, Mh_slice_d I S z a R B := by
-  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
-    (cons_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 2))) }
-  obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φ
-    ⟨Fin.cases R (Fin.cases a (fun _ => z)), fun _ => S⟩ S
-  refine ⟨B, fun s => (hB s).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    cons_sat_l I hZF.1, Formula.satisfies_mem_iff]
-  rfl
+  obtainₛ B, hB := ⟪s ∈ S | ∃ y, Cons_d(z, a, s, y) ∧ y ∈ R⟫ using I
+  exact ⟨B, hB⟩
 
-theorem Mh_slice_d.unique_l (hE : Extensional M) {S z a R B C : M.Domain}
+theoremₛ Mh_slice_d.unique_l (hE : Extensional M) {S z a R B C}
     (h : Mh_slice_d I S z a R B) (k : Mh_slice_d I S z a R C) : B = C :=
   hE.eq_of_same_members B C (fun s => (h s).trans (k s).symm)
 
@@ -149,34 +142,28 @@ set_predicate Mh_rows_d / mh_rows_m (κ U S z F R L) in M using I :=
   ⟪mh_fn(κ, U, L) ∧ ∀ a H, mh_entry(a, H, L) → ∃ B, Mh_slice_d(S, z, a, R, B) ∧ mh_entry(B, H, F)⟫
 
 /-- 对每个截面直接读取旧表，得到唯一的 κ 列大集；不作任何选择。 -/
-theorem mh_rows_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
-    (hP : M.IsPowerSetOf P S) (hF : Fn0_d P U F) (z R : M.Domain) :
+theoremₛ mh_rows_exists_l (hZF) {κ U S P F}
+    (hP : M.IsPowerSetOf P S) (hF : Fn0_d P U F) (z R) :
     ∃ L, Mh_rows_d I κ U S z F R L := by
   let K := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj
-    (mh_slice_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 2) (.bound 4) .newest)
-    (rd_entry0_m .newest (.bound 1) (.bound 3))) }
-  let ρ : Env M 4 := ⟨Fin.cases F (Fin.cases R (Fin.cases z (fun _ => S))), fun _ => κ⟩
-  have sat a H : φ.denote ρ a H ↔ ∃ B, Mh_slice_d I S z a R B ∧ Rd_entry_d B H F := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      mh_slice_sat_l I hZF.1, rd_entry0_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨L, hL, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF K φ ρ (source := κ) (target := U)
-    (fun a _ => by
-      obtain_dep ⟨B, hB⟩ := mh_slice_exists_l I hZF S z a R
-      obtain_dep ⟨H, _, hBH⟩ := hF.2.1 B ((hP B).mpr (fun s hs => ((hB s).mp hs).1))
-      exact ⟨H, (sat a H).mpr ⟨B, hB, hBH⟩⟩)
-    (fun a _ H J hH hJ => by
-      obtain_dep ⟨B, hB, hBH⟩ := (sat a H).mp hH
-      obtain_dep ⟨C, hC, hCJ⟩ := (sat a J).mp hJ
-      have eq := hC.unique_l I hZF.1 hB
-      exact hF.2.2 B (hF.bound_l hBH).1 H (hF.bound_l hBH).2 J (hF.bound_l hCJ).2 hBH (eq ▸ hCJ))
-    (fun a H _ hH => ((sat a H).mp hH).elim fun _ hh => (hF.bound_l hh.2).2)
+  obtainₛ L, hL, read := ⟪a ∈ κ ↦ H ∈ U | ∃ B, Mh_slice_d[I] (S, z, a, R, B) ∧ Rd_entry_d(B, H, F)⟫ using K
+  case total =>
+    intro a _
+    obtain_dep ⟨B, hB⟩ := mh_slice_exists_l I hZF S z a R
+    obtain_dep ⟨H, _, hBH⟩ := hF.2.1 B ((hP B).mpr (fun s hs => ((hB s).mp hs).1))
+    exact ⟨H, ⟨B, hB, hBH⟩⟩
+  case unique =>
+    intro a _ H J hH hJ
+    obtain_dep ⟨B, hB, hBH⟩ := hH
+    obtain_dep ⟨C, hC, hCJ⟩ := hJ
+    have eq := hC.unique_l I hZF.1 hB
+    exact hF.2.2 B (hF.bound_l hBH).1 H (hF.bound_l hBH).2 J (hF.bound_l hCJ).2 hBH (eq ▸ hCJ)
+  case bound => exact fun a H _ hH => hH.elim fun _ hh => (hF.bound_l hh.2).2
   exact ⟨L, by balance [fn0_of_function_l] ,
-    fun a H h => (sat a H).mp ((read a H).mp h).2⟩
+    fun a H h => ((read a H).mp h).2⟩
 
-theorem Mh_rows_d.unique_l (hE : Extensional M) {κ U S P z F R L K : M.Domain}
-    (hF : Fn0_d P U F) (h : Mh_rows_d I κ U S z F R L)
+theoremₛ Mh_rows_d.unique_l (hE) {κ U S P z F R L K}
+    (hF) (h : Mh_rows_d I κ U S z F R L)
     (k : Mh_rows_d I κ U S z F R K) : L = K := by
   apply h.1.ext_l hE k.1
   intro a ha
@@ -206,8 +193,8 @@ set_predicate Mh_next_d / mh_next_m (κ U S P z n F G) in M using I :=
   ⟪mh_fn(P, U, G) ∧ ∀ R H, mh_entry(R, H, G) → Mh_fuse_d(κ, U, S, z, n, F, R, H)⟫
 
 /-- 全部中间对象的逐点方程强制融合结果唯一。 -/
-theorem Mh_fuse_d.unique_l (hE : Extensional M) {κ U S P z n F R H J : M.Domain}
-    (hF : Fn0_d P U F) (h : Mh_fuse_d I κ U S z n F R H)
+theoremₛ Mh_fuse_d.unique_l (hE) {κ U S P z n F R H J}
+    (hF) (h : Mh_fuse_d I κ U S z n F R H)
     (k : Mh_fuse_d I κ U S z n F R J) : H = J := by
   obtain_dep ⟨L, D, Z, hl, hd, hz, hh⟩ := h
   obtain_dep ⟨L', D', Z', kl, kd, kz, kh⟩ := k
@@ -219,8 +206,8 @@ theorem Mh_fuse_d.unique_l (hE : Extensional M) {κ U S P z n F R H J : M.Domain
   subst Z'
   exact hE.eq_of_same_members H J (fun x => (hh x).trans (kh x).symm)
 
-theorem mh_next_unique_l (hE : Extensional M) {κ U S P z n F G K : M.Domain}
-    (hF : Fn0_d P U F) (h : Mh_next_d I κ U S P z n F G)
+theoremₛ mh_next_unique_l (hE) {κ U S P z n F G K}
+    (hF) (h : Mh_next_d I κ U S P z n F G)
     (k : Mh_next_d I κ U S P z n F K) : G = K := by
   apply h.1.ext_l hE k.1
   intro R hR
@@ -229,44 +216,24 @@ theorem mh_next_unique_l (hE : Extensional M) {κ U S P z n F G K : M.Domain}
   exact ⟨H, hRH, ((k.2 R J hRJ).unique_l I hE hF (h.2 R H hRH)) ▸ hRJ⟩
 
 /-- 每个着色的规范融合实际存在且有测度一，旧表不必已满足齐性。 -/
-theorem mh_fuse_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
+theoremₛ mh_fuse_exists_l (hZF) {κ U S P F}
     (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U) (normal : Nm_normal_d κ U)
-    (hP : M.IsPowerSetOf P S) (hF : Fn0_d P U F) (z n R : M.Domain) :
+    (hP hF) (z n R : M.Domain) :
     ∃ H, M.mem H U ∧ Mh_fuse_d I κ U S z n F R H := by
   classical
   obtain_dep ⟨L, hl⟩ := mh_rows_exists_l I hZF (κ := κ) hP hF z R
   obtain_dep ⟨D, hDU, hd⟩ := nm_diagonal_l hZF hκ hU normal hl.1
-  let φ : UnarySchema 5 := { code := closedₛ .existsE (.existsE (.conj
-    (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.conj
-      (mh_slice_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 2) (.bound 4) .newest)
-      (mh_positive_m (𝒞 := 𝒞) (.bound 5) (.bound 1) .newest)))) }
-  obtain_dep ⟨Z, hZ⟩ := ZF.separation_exists_d hZF φ
-    ⟨Fin.cases L (Fin.cases R (Fin.cases n (Fin.cases z (fun _ => S)))), fun _ => κ⟩ κ
-  have hz : Mh_colors_d I κ S z n R L Z := by
-    intro a
-    refine (hZ a).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, mh_slice_sat_l I hZF.1, mh_positive_sat_l I hZF.1]
-    rfl
-  let ψ : UnarySchema 2 := {
-    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (.mem .newest (.bound 1)))
-      (.conj (.neg (.mem (.bound 1) (.bound 2))) (.neg (.mem .newest (.bound 1)))) }
-  obtain_dep ⟨H, hH⟩ := ZF.separation_exists_d hZF ψ
-    ⟨Fin.cases Z (fun _ => U), fun _ => κ⟩ D
-  have hh : Mh_pick_d U D Z H := by
-    intro x
-    refine (hH x).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_neg_iff]
-    rfl
+  obtainₛ Z, hz := ⟪a ∈ κ |
+    ∃ y x, rd_entry0_sat_l(a, y, L) ∧ Mh_slice_d(S, z, a, R, x) ∧ Mh_positive_d(n, y, x)⟫ using I
+  obtainₛ H, hh := ⟪x ∈ D | Z ∈ U ∧ x ∈ Z ∨ Z ∉ U ∧ x ∉ Z⟫
   refine_pack ⟨H, ?_, L, D, Z, hl, hd, hz, hh⟩
   by_cases hZU : M.mem Z U
   · apply FilterZF.inter_mem_d hU.1 hDU hZU
     intro x
     exact (hh x).trans (and_congr_right fun _ =>
       ⟨fun h => h.elim And.right (fun h => (h.1 hZU).elim), fun hx => .inl ⟨hZU, hx⟩⟩)
-  · obtain_dep ⟨Q, hQ⟩ := ZF.exists_powerSet hZF κ
-    obtain_dep ⟨C, hc⟩ := KP.difference_exists_d (ZF.modelsKP hZF) Z κ
+  · obtainₛ Q, hQ := ⟪𝒫(κ)⟫
+    obtainₛ C, hc := ⟪z ∈ κ | z ∉ Z⟫
     have hCU := (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hQ hU
       (fun a ha => ((hz a).mp ha).1) hc).elim (fun h => (hZU h).elim) id
     apply FilterZF.inter_mem_d hU.1 hDU hCU
@@ -279,29 +246,25 @@ theorem mh_fuse_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
       exact ⟨hx, .inr ⟨hZU, ((hc x).mp hc').2⟩⟩
 
 /-- 对全部着色同时构造后继表；任意旧函数表均可输入，故内部迭代无需补定义。 -/
-theorem mh_next_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
-    (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U) (normal : Nm_normal_d κ U)
-    (hP : M.IsPowerSetOf P S) (hF : Fn0_d P U F) (z n : M.Domain) :
+theoremₛ mh_next_exists_l (hZF) ..
+    (hκ hU normal hP hF z n) :
     ∃ G, Mh_next_d I κ U S P z n F G := by
   let K := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 6 := {
-    code := closedₛ mh_fuse_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 6 := ⟨Fin.cases F (Fin.cases n (Fin.cases z
-    (Fin.cases S (Fin.cases U (fun _ => κ))))), fun _ => κ⟩
-  have sat R H : φ.denote ρ R H ↔ Mh_fuse_d I κ U S z n F R H := readₛ mh_fuse_sat_l I hZF.1 ..
-  obtain_dep ⟨G, hg, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF K φ ρ (source := P) (target := U)
-    (fun R _ => by
-      obtain_dep ⟨H, _, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
-      exact ⟨H, (sat R H).mpr hh⟩)
-    (fun R _ H J hh hj => ((sat R H).mp hh).unique_l I hZF.1 hF ((sat R J).mp hj))
-    (fun R H _ hh => by
-      obtain_dep ⟨J, hJU, hj⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
-      exact hj.unique_l I hZF.1 hF ((sat R H).mp hh) ▸ hJU)
-  exact ⟨G, by balance [fn0_of_function_l] , fun R H h => (sat R H).mp ((read R H).mp h).2⟩
+  obtainₛ G, hg, read := ⟪R ∈ P ↦ H ∈ U | Mh_fuse_d[I] (κ, U, S, z, n, F, R, H)⟫ using K
+  case total =>
+    intro R _
+    obtain_dep ⟨H, _, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
+    exact ⟨H, hh⟩
+  case unique => exact fun R _ H J hh hj => hh.unique_l I hZF.1 hF hj
+  case bound =>
+    intro R H _ hh
+    obtain_dep ⟨J, hJU, hj⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
+    exact hj.unique_l I hZF.1 hF hh ▸ hJU
+  exact ⟨G, by balance [fn0_of_function_l] , fun R H h => ((read R H).mp h).2⟩
 
 /-- 空定义域只有空图，故任一实际表都已齐化零元着色。 -/
-theorem mh_table_zero_l (hE : Extensional M) {z P U F : M.Domain}
-    (hz : ∀ x, ¬ M.mem x z) (hF : Fn0_d P U F) : Mh_table_d I z P U F := by
+theoremₛ mh_table_zero_l (hE) {z P U F}
+    (hz : ∀ x, ¬ M.mem x z) (hF) : Mh_table_d I z P U F := by
   classical
   have empty {H s} (hs : Fn0_d z H s) : s = z := by
     apply hE.eq_of_same_members
@@ -315,14 +278,14 @@ theorem mh_table_zero_l (hE : Extensional M) {z P U F : M.Domain}
   · exact .inr (fun s hs _ h => hr (empty hs ▸ h))
 
 /-- 缩小大集保留同一颜色，供所有内部公式的同时交使用。 -/
-theorem Mh_hom_d.mono_l {n H J R : M.Domain} (h : Mh_hom_d I n J R)
+theoremₛ Mh_hom_d.mono_l {n H J R} (h : Mh_hom_d I n J R)
     (hHJ : M.MemberSubset H J) : Mh_hom_d I n H R :=
   h.imp (fun hp s hs hi => hp s (hs.mono_target_l hHJ) hi)
     (fun hn s hs hi => hn s (hs.mono_target_l hHJ) hi)
 
 /-- 规范后继将 n 元齐化表送到 n+1 元齐化表，长度均为模型内部对象。 -/
-theorem mh_next_hom_l (hZF : M.Models ZF) {ω κ U S P z n m F G : M.Domain}
-    (hω : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (hU : FilterZF.IsFilter_d (ℳ := M) κ U)
+theoremₛ mh_next_hom_l (hZF) {ω κ U S P z n m F G}
+    (hω : M.IsOmega ω) (hz) (hU : FilterZF.IsFilter_d (ℳ := M) κ U)
     (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω κ S)
     (hn : M.mem n ω) (hm : M.SuccessorOf m n)
     (hF : Mh_table_d (kp_pair_l (ZF.modelsKP hZF)) n P U F)

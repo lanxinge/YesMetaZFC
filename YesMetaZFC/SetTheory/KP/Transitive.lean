@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
+theoremₛ transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
     ∃ T, M.TransitiveSet T ∧ M.mem x T := by
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => x⟩
@@ -34,13 +34,8 @@ theorem transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
     rfl
   obtain ⟨C, hC⟩ := KP.collection_exists_d hKP ψ ρ y (fun z hz =>
     ((hφ z).mp (ih z hz)).imp (fun T hT => (hψ z T).mpr hT))
-  let χ : Delta0UnarySchema 0 := {
-    code := closedₛ Formula.isTransitive .newest
-    delta0 := deltaₛ .forallMem _ (.forallMem _ (.mem _ _)) }
-  obtain ⟨D, hD'⟩ := KP.separation_exists_d hKP χ ρ C
-  have hD T : M.mem T D ↔ M.mem T C ∧ M.TransitiveSet T := by
-    simpa only [schema_read, χ, Formula.satisfies_isTransitive_iff, Definitional.Term.eval_newest] using hD' T
-  obtain ⟨U, hU⟩ := KP.exists_union hKP D
+  obtainₛ D, hD := ⟪T ∈ C | Trans(T)⟫ via₀ hKP
+  obtainₛ U, hU := ⟪⋃D⟫
   have hu : M.TransitiveSet U := by
     rintro a ha b hb
     obtain_dep ⟨T, hT, ha⟩ := (hU a).mp ha
@@ -50,7 +45,7 @@ theorem transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
     obtain_dep ⟨T, hT, hzT⟩ := hC z hz
     obtain ⟨ht, hzT⟩ := (hψ z T).mp hzT
     exact (hU z).mpr ⟨T, (hD T).mpr ⟨hT, ht⟩, hzT⟩
-  obtain ⟨T, hT⟩ := KP.exists_insert hKP U y
+  obtainₛ T, hT := ⟪U ∪ {y}⟫
   refine ⟨T, ?_, (hT y).mpr (Or.inr rfl)⟩
   intro a ha b hb
   rcases (hT a).mp ha with ha | rfl

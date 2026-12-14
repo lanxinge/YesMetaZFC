@@ -11,7 +11,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Model.Forcing.Internal
 universe u v
 
-theorem Ra_cut_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ Ra_cut_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {U X A : M.Domain} (cut : Ra_cut_d U X A) : Ra_cut_d (e U) (e X) (e A) := by
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
@@ -23,10 +23,9 @@ theorem Ra_cut_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain �
     obtain_dep ⟨y, hy, rfl⟩ := (full X x).mp hx
     balance [mem.mpr, cut.2, mem.mp]
 
-theorem Dj_gen1_d.image_l {M : Structure.{u}} {N : Structure.{v}} (Z : M.Models ZF) (W : N.Models ZF)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {ω D X U ρ p : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ Dj_gen1_d.image_l .. {N} (Z : M.Models ZF) (W : N.Models ZF)
+    (e ei full)
+    {ω D X U ρ p} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (h : Dj_gen1_d (ZF.modelsKP Z) ω D X U ρ p) :
     Dj_gen1_d (ZF.modelsKP W) (e ω) (e D) (e X) (e U) (e ρ) (e p) := by
   let k := ZF.modelsKP Z
@@ -59,7 +58,7 @@ local_alias "l" => ZF.modelsKP W
 include inner W Z
 
 /-- 规范壳的生成性对含全体序数的传递 ZF 类向下绝对。 -/
-theorem generated_l {o x u r p : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
+theoremₛ generated_l {o x u r p} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
     (h : Ra_generated_d k (e o) (e u) (e x) (e r) (e p)) : Ra_generated_d l o u x r p := by
   have ei := inner.inj
   have full := inner.full
@@ -67,7 +66,7 @@ theorem generated_l {o x u r p : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e
   obtain_dep ⟨a, ca⟩ := ra_cut_exists_l l u x
   obtain rfl := ra_cut_unique_l Z.1 (ca.image_l e ei full) cut
   obtain_dep ⟨b, rfl⟩ := inner.ord β ob
-  obtain_dep ⟨t, add⟩ := KP.exists_insert l r p
+  obtainₛ t, add := ⟪r ∪ {p}⟫ via l
   have et := Z.1.eq_of_same_members (e t) T fun y => (inner.insert_l add y).trans (seed y).symm
   subst T
   have ob₀ := (KP.kp_ord_image_l l k e ei full).mpr ob
@@ -84,13 +83,13 @@ theorem generated_l {o x u r p : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e
   exact ⟨a, b, R₀, t, ca, ob₀, ord₀, add, eqH ▸ hH⟩
 
 /-- 低序数与有限参数一旦给出，生成壳可在任意含全体序数的传递 ZF 类中重作。 -/
-theorem dj_gen_l {o d x u r p : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
+theoremₛ dj_gen_l {o d x u r p} (ho hw)
     (h : Dj_gen1_d k (e o) (e d) (e x) (e u) (e r) (e p)) : Dj_gen1_d l o d x u r p := by
   exact ⟨inner.mem_l.mp h.1, (image_finite_set_iff_l W Z e inner.inj inner.full ho hw).mpr h.2.1,
     fun y hy => (KP.kp_ord_image_l l k e inner.inj inner.full).mpr (h.2.2.1 (e y) (inner.mem_l.mpr hy)),
     inner.generated_l W Z ho hw h.2.2.2⟩
 
-theorem dj_mouse1_l {o d x u : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o)) :
+theoremₛ dj_mouse1_l {o d x u} (ho hw) :
     Dj_mouse1_d l o d x u ↔ Dj_mouse1_d k (e o) (e d) (e x) (e u) := by
   have ei := inner.inj
   have full := inner.full
@@ -112,7 +111,7 @@ theorem dj_mouse1_l {o d x u : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o
     exact ⟨dj_stage0_iff_l.mpr base, by balance [Dj_iterable_d.reflect_l] ,
       fun y hy => inner.mem_l.mp (sub (e y) (inner.mem_l.mpr hy)), r₀, p₀, by balance [inner.dj_gen_l]⟩
 
-theorem dj_mouse_l {o s : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o)) :
+theoremₛ dj_mouse_l {o s} (ho hw) :
     Dj_mouse_code_d l o s ↔ Dj_mouse_code_d k (e o) (e s) := by
   have ei := inner.inj
   have full := inner.full
@@ -127,9 +126,8 @@ theorem dj_mouse_l {o s : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o)) :
 
 end Im_d
 
-theorem Op_lt_d.image_iff_l {M : Structure.{u}} {N : Structure.{v}}
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y) {p q : M.Domain} :
+theoremₛ Op_lt_d.image_iff_l .. {N}
+    (e ei full) {p q} :
     Op_lt_d (e p) (e q) ↔ Op_lt_d p q := by
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   constructor
@@ -151,7 +149,7 @@ local_alias "l" => ZF.modelsKP W
 include inner W Z
 
 /-- 外部的任何更小生成参数已经在原载体中。 -/
-theorem dj_std_l {o d x u r p : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
+theoremₛ dj_std_l {o d x u r p} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
     (h : Dj_std1_d l o d x u r p) : Dj_std1_d k (e o) (e d) (e x) (e u) (e r) (e p) := by
   refine ⟨h.1.image_l W Z e inner.inj inner.full ho hw, ?_, ?_⟩
   · intro s q g

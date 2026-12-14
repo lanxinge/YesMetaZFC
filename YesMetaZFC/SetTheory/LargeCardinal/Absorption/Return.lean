@@ -30,7 +30,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.small_order_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.small_order_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -43,7 +43,7 @@ theorem Ag_branch_d.small_order_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmeg
   exact ⟨r.map.1.1.1.2 _ _ _ (r.images 1) fixedQ,
     fun x y hx hy => r.map.entry_l hZF hw xt r.transitive source r.target (pointQ x hx) (pointQ y hy) (r.images 2)⟩
 
-theorem Ag_branch_d.demand_cofinal_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ag_branch_d.demand_cofinal_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -107,7 +107,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.product_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.product_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -212,7 +212,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.small_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.small_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -258,7 +258,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -292,12 +292,9 @@ theorem Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega
     check_sat_l N' r.native.1,name_pool_sat_l N' r.native.1,dn_family_sat_l r.native.1,Definitional.Term.eval_weaken] at transported
   exact transported
 
-theorem Ag_branch_d.dense_cover_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOmega Ω)
-    (source : Smem_d I c X R)
-    (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
-    {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
-    {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
-    (r : Ag_branch_d hZF Ω z c X Q G b (fun i => (s.aux_params_l native i).val) f)
+theoremₛ Ag_branch_d.dense_cover_l {Ω c X R z Q G b f H} (hw source native)
+    {ω κ δ A}
+    {p} (s r)
     (generic : Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1) (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H))
     (e : (smdl_structure_l I (R := r.W) r.target.1.2.1).Domain →
       (extension_l _ r.native (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H)).Domain)
@@ -327,7 +324,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.big_filter_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.big_filter_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -404,7 +401,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -465,7 +462,7 @@ noncomputable def Ag_prod_d {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Doma
   (smdl_structure_l I (R := r.W) r.target.1.2.1).mem p (r.w 5) ∧ ∃ q a,
     KPair_d (smdl_structure_l I (R := r.W) r.target.1.2.1) p q a ∧ M.mem q.val H ∧ M.mem a.val K
 
-theorem Ag_branch_d.product_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_branch_d.product_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -515,7 +512,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -684,7 +681,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.real_row_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ag_branch_d.real_row_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -739,7 +736,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -846,7 +843,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_branch_d.dense_truth_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Ag_branch_d.dense_truth_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -876,20 +873,11 @@ theorem Ag_branch_d.dense_truth_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M
   exact ⟨D,value,ag_value_of_cofinal_demand_l r.native O generic' hb e checks value
     (r.demand_cofinal_l hZF hΩ source xt native s hw eqω inh sub trace fq coords cofinal id la li)⟩
 
-theorem Ag_gp_d.realize_l {Ω c X R z f x H q C : M.Domain} {μ : Td_mark_context_m M} (hΩ : M.IsOmega Ω)
-    (source : Smem_d I c X R) (xt : M.TransitiveSet X)
-    (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
-    {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
-    {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
-    (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω) (eqω : ω.val = Ω)
-    (inh : ∃ y, (smdl_structure_l I (R := R) source.1.2.1).mem y A)
+theoremₛ Ag_gp_d.realize_l {Ω c X R z f x H q C} {μ} (hΩ source xt native)
+    {ω κ δ A}
+    {p} (s hw eqω inh)
     (good : Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f C μ)
-    (sub : M.MemberSubset H p.Q.val)
-    (generic : Generic_d (smdl_structure_l I (R := R) source.1.2.1) p.Q p.T p.Q (fun t => M.mem t.val H))
-    (trace : Ag_trace_d hZF Ω A.val s.A.val s.F₀.val s.R₀.val f x H) (fq : Fn0_d Ω p.Q.val q)
-    (coords : ∀ k n a y t, M.mem k Ω → M.IsOrdinalAddition I n k k → Entry_d M n a f →
-      KPair_d M a y t → Entry_d M k y x ∧ Entry_d M k t q)
-    (cofinal : ∀ t, M.mem t H → ∀ i, M.mem i Ω → ∃ k u, M.mem i k ∧ Entry_d M k u q ∧ Entry_d M u t p.T.val) :
+    (sub generic trace fq coords cofinal) :
     Ag_hgp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f H x C μ := by
   obtain_dep ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,hist,branches⟩ := good
   refine_pack ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,hist,?_⟩
@@ -922,9 +910,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ag_strategy_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ag_strategy_l {Ω c X R} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    {ω κ δ A Z : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+    {ω κ δ A Z}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ Z)
@@ -1047,7 +1035,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从已构造的全分支结论选择实际返回枝；使用同一原树和同一 H、x。 -/
-theorem Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x C : M.Domain} {μ : Td_mark_context_m M} {v : Fin 19 → M.Domain}
+theoremₛ Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x C} {μ} {v}
     (good : Ag_hgp_d hZF Ω z c X v f H x C μ)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (empty : ∀ a, ¬ M.mem a z)
@@ -1066,11 +1054,10 @@ theorem Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x C : M.Domain} {μ : Td_m
   exact_pack ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,copy,bound,returned,wf,r,σ,embed,square,count',small,real⟩
 
 /-- 给定可数原根及其秩层嵌入，专用博弈自动产生吸收指定实数的返回枝。 -/
-theorem ag_absorb_l {Ω c X R d Y S θ π : M.Domain} (hΩ : M.IsOmega Ω)
-    (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    (count : M.CardinalLessOrEqual I X Ω)
-    (targetRank : V_d I θ Y) (target : Smem_d I d Y S) (embed : Smap_d I Ω c d X Y π)
-    {ω κ δ A Z : (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
+theoremₛ ag_absorb_l {Ω c X R d Y S θ π} (hΩ : M.IsOmega Ω)
+    (certificate : Zc_model_d I Ω c X R) (source trans count)
+    (targetRank : V_d I θ Y) (target embed)
+    {ω κ δ A Z}
     (hw : (smdl_structure_l I (R := R) certificate.model.2.1).IsOmega ω)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hΩ)))) δ Z)
@@ -1087,13 +1074,13 @@ theorem ag_absorb_l {Ω c X R d Y S θ π : M.Domain} (hΩ : M.IsOmega Ω)
           Ag_return_d hZF Ω z c X d Y π
             (fun i => (s.aux_params_l (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) i).val) f H x := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet native δ
+  obtainₛ P, power := ⟪𝒫(δ)⟫
   have carrier x : M.mem x P.val ↔ M.mem x X ∧ Rd_entry_d x P.val R :=
     ⟨fun hx => ⟨trans P.val P.property x hx,
       (source.2 x P.val).mpr ⟨trans P.val P.property x hx,P.property,hx⟩⟩,
       fun hx => ((source.2 x P.val).mp hx.2).2.2⟩
   obtain_dep ⟨i,hi⟩ := count
-  obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection hZF I (trans P.val P.property)
+  obtainₛ j, hj := ⟪P.val ↪ X⟫ using I via (trans P.val P.property)
   have pc := pc_count_l hZF certificate.model.2.1 δ P power carrier
     (ZF.exists_compositionInjection hZF I hj hi)
   obtain_dep ⟨p,s,e,o,T,U,V,_,_,_,z,σ,_,_,_,empty,_,_,_,_,_,plays⟩ :=

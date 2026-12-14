@@ -87,7 +87,7 @@ derive_theory_subset binary_union_operator_theory ⊆ successor_operator_theory
 derive_theory_subset extensionality_theory ⊆ successor_operator_theory
 
 /-- 后继成员条件与 free 重命名自然交换。 -/
-@[simp] theorem successor_member_condition_renameMapped
+@[simp] theoremₛ successor_member_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (element source : SetTerm bound sourceFree) :
@@ -100,9 +100,9 @@ derive_theory_subset extensionality_theory ⊆ successor_operator_theory
     Arguments.renameMapped]
 
 /-- 后继规格与 free 重命名自然交换。 -/
-@[simp] theorem successor_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ successor_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (source candidate : SetTerm bound sourceFree) :
     (successor_spec source candidate).renameMapped VariableRenaming.id ρ =
       successor_spec
@@ -115,8 +115,8 @@ derive_theory_subset extensionality_theory ⊆ successor_operator_theory
   rfl
 
 /-- 后继规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem successor_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ successor_spec_weakenFree
+    {bound free} (introduced : SetSort)
     (source candidate : SetTerm bound free) :
     (successor_spec source candidate).weakenFree introduced =
       successor_spec (source.weakenFree introduced)
@@ -125,7 +125,7 @@ derive_theory_subset extensionality_theory ⊆ successor_operator_theory
   balance [successor_spec_renameMapped]
 
 /-- 文献后继成员条件与现代析取条件在对象经典逻辑中等价。 -/
-theorem successor_paper_condition_iff_member_condition
+theoremₛ successor_paper_condition_iff_member_condition
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (element source : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -137,7 +137,7 @@ theorem successor_paper_condition_iff_member_condition
       (φ := element ≐ₘ source) (ψ := element ∈ₘ source))
 
 /-- 文献后继规格与现代后继规格等价。 -/
-theorem successor_paper_spec_iff_spec
+theoremₛ successor_paper_spec_iff_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (source candidate : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -156,7 +156,7 @@ theorem successor_paper_spec_iff_spec
       (φ := element ∈ₘ candidate.weakenFree SetSort.set) hCondition)
 
 /-- 单点集规格把二元并成员条件化为后继成员条件。 -/
-theorem binary_union_singleton_condition_iff_successor_condition
+theoremₛ binary_union_singleton_condition_iff_successor_condition
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (source singleton element : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -203,9 +203,9 @@ theorem binary_union_singleton_condition_iff_successor_condition
         (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 单点集规格与二元并规格组合成后继规格。 -/
-theorem binary_union_singleton_spec_implies_successor_spec
+theoremₛ binary_union_singleton_spec_implies_successor_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (source singleton candidate : SetOpenTerm free) :
+    (source singleton candidate) :
     Γ ⊢ₘ[T]
       singleton_spec source singleton ⟶ₘ
         (binary_union_spec source singleton candidate ⟶ₘ
@@ -247,9 +247,9 @@ theorem binary_union_singleton_spec_implies_successor_spec
     (Metatheory.Derives.iff_trans hUnionAt hCondition)
 
 /-- 规范见证满足现代后继规格。 -/
-theorem successor_witness_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ successor_witness_spec_derives
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_base_theory]
       successor_spec source (successor_witness_term source) := by
   let singleton : SetOpenTerm free := {source, source}ₘ
@@ -271,8 +271,8 @@ theorem successor_witness_spec_derives
       (FirstOrder.Derives.imp_elim hBridge hSingleton) hUnion
 
 /-- 后继规格的规范候选参数经顶部 free 实例化后直接恢复开放规格。 -/
-@[simp] theorem successor_spec_instantiateFreeTop_context
-    {free : SetContext}
+@[simp] theoremₛ successor_spec_instantiateFreeTop_context
+    {free}
     (source replacement : SetOpenTerm free) :
     (successor_spec (source.weakenFree SetSort.set)
         (.fvar .here : SetOpenTerm (SetSort.set :: free))).instantiateFreeTop
@@ -283,9 +283,9 @@ theorem successor_witness_spec_derives
   simp only [subst_free, successor_member_condition]
 
 /-- 每个集合都有一个由既有配对与二元并构造出的后继。 -/
-theorem successor_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ successor_exists_derives
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_base_theory] successor_exists source := by
   unfold successor_exists
   apply FirstOrder.Derives.exists_intro (successor_witness_term source)
@@ -294,8 +294,8 @@ theorem successor_exists_derives
   balance [successor_witness_spec_derives]
 
 /-- 同一源集合的两个现代后继候选必相等。 -/
-theorem successor_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ successor_unique
+    {free} {Γ}
     (source left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       successor_spec source left ⟶ₘ
@@ -309,9 +309,9 @@ theorem successor_unique
       (Γ := Γ) left right condition)
 
 /-- 文献后继存在式与现代后继存在式等价。 -/
-theorem successor_paper_exists_iff_exists
+theoremₛ successor_paper_exists_iff_exists
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+    (source) :
     Γ ⊢ₘ[T]
       successor_paper_exists source ↔ₘ successor_exists source := by
   unfold successor_paper_exists successor_exists
@@ -325,16 +325,16 @@ theorem successor_paper_exists_iff_exists
       (source.weakenFree SetSort.set) candidate)
 
 /-- 文献写法的后继存在式同样由规范见证导出。 -/
-theorem successor_paper_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ successor_paper_exists_derives
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_base_theory] successor_paper_exists source := by
   balance [FirstOrder.Derives.iff_elim_right, successor_paper_exists_iff_exists, successor_exists_derives]
 
 /-- 同一源集合的两个文献后继候选必相等。 -/
-theorem successor_paper_unique
-    {free : SetContext} {Γ : Context signature free}
-    (source left right : SetOpenTerm free) :
+theoremₛ successor_paper_unique
+    {free} {Γ}
+    (source left right) :
     Γ ⊢ₘ[extensionality_theory]
       successor_paper_spec source left ⟶ₘ
         (successor_paper_spec source right ⟶ₘ (left ≐ₘ right)) := by
@@ -347,9 +347,9 @@ theorem successor_paper_unique
       (Γ := Γ) left right condition)
 
 /-- 后继函数符号定义公理可在任意集合项处实例化。 -/
-theorem successor_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ successor_definition_instance_derives
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_operator_theory]
       successor_definition_instance source := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -361,18 +361,18 @@ theorem successor_definition_instance_derives
   simpa only [subst_free, successor_definition_instance] using hInstance
 
 /-- 后继函数项按定义等于规范见证。 -/
-theorem successor_term_eq_witness_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ successor_term_eq_witness_derives
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_operator_theory]
       Sₘ(source) ≐ₘ successor_witness_term source := by
   simpa [successor_definition_instance] using
     (successor_definition_instance_derives (Γ := Γ) source)
 
 /-- 后继规格的候选单孔模板在顶部实例化后恢复开放规格。 -/
-@[simp] theorem successor_spec_instantiateTop_context
-    {free : SetContext}
-    (source replacement : SetOpenTerm free) :
+@[simp] theoremₛ successor_spec_instantiateTop_context
+    {free}
+    (source replacement) :
     (successor_spec
         (source.weakenBound SetSort.set)
         (.bvar .here : SetTerm [SetSort.set] free)).instantiateTop replacement =
@@ -390,9 +390,9 @@ theorem successor_term_eq_witness_derives
         (successor_member_condition (.fvar .here) current)) hSource
 
 /-- 规范后继函数项满足现代后继规格。 -/
-theorem successor_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ successor_term_spec_derives
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_operator_theory]
       successor_spec source Sₘ(source) := by
   have hWitness := FirstOrder.Derives.theory_weaken
@@ -411,9 +411,9 @@ theorem successor_term_spec_derives
   balance [FirstOrder.Derives.iff_elim_right]
 
 /-- 后继规格在任意元素处的点态实例。 -/
-theorem successor_spec_membership_iff
+theoremₛ successor_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (source candidate element : SetOpenTerm free)
+    (source candidate element)
     (hSpec : Γ ⊢ₘ[T] successor_spec source candidate) :
     Γ ⊢ₘ[T]
       (element ∈ₘ candidate) ↔ₘ
@@ -423,18 +423,18 @@ theorem successor_spec_membership_iff
     membership_specification] using! hAt
 
 /-- 规范后继函数项的点态成员刻画。 -/
-theorem successor_term_membership_iff
-    {free : SetContext} {Γ : Context signature free}
-    (source element : SetOpenTerm free) :
+theoremₛ successor_term_membership_iff
+    {free} {Γ}
+    (source element) :
     Γ ⊢ₘ[successor_operator_theory]
       (element ∈ₘ Sₘ(source)) ↔ₘ
         successor_member_condition element source := by
   balance [successor_spec_membership_iff, successor_term_spec_derives]
 
 /-- 每个集合属于自己的后继。 -/
-theorem mem_successor_self
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ mem_successor_self
+    {free} {Γ}
+    (source) :
     Γ ⊢ₘ[successor_operator_theory] source ∈ₘ Sₘ(source) :=
   FirstOrder.Derives.iff_elim_right
     (successor_term_membership_iff (Γ := Γ) source source)
@@ -443,9 +443,9 @@ theorem mem_successor_self
         (T := successor_operator_theory) (Γ := Γ) source))
 
 /-- `source` 的每个成员也属于其后继。 -/
-theorem mem_successor_of_mem
-    {free : SetContext} {Γ : Context signature free}
-    (source element : SetOpenTerm free) :
+theoremₛ mem_successor_of_mem
+    {free} {Γ}
+    (source element) :
     Γ ⊢ₘ[successor_operator_theory]
       (element ∈ₘ source) ⟶ₘ (element ∈ₘ Sₘ(source)) := by
   apply FirstOrder.Derives.imp_intro
@@ -457,9 +457,9 @@ theorem mem_successor_of_mem
       (FirstOrder.Derives.assumption List.mem_cons_self))
 
 /-- 候选项等于规范后继，当且仅当它满足现代后继规格。 -/
-theorem successor_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (source candidate : SetOpenTerm free) :
+theoremₛ successor_eq_iff_spec
+    {free} {Γ}
+    (source candidate) :
     Γ ⊢ₘ[successor_operator_theory]
       (candidate ≐ₘ Sₘ(source)) ↔ₘ successor_spec source candidate := by
   apply FirstOrder.Derives.iff_intro
@@ -494,9 +494,9 @@ theorem successor_eq_iff_spec
       (FirstOrder.Derives.imp_elim hUnique hCandidate) hTermSpec
 
 /-- 候选项等于规范后继，当且仅当它满足文献后继规格。 -/
-theorem successor_eq_iff_paper_spec
-    {free : SetContext} {Γ : Context signature free}
-    (source candidate : SetOpenTerm free) :
+theoremₛ successor_eq_iff_paper_spec
+    {free} {Γ}
+    (source candidate) :
     Γ ⊢ₘ[successor_operator_theory]
       (candidate ≐ₘ Sₘ(source)) ↔ₘ
         successor_paper_spec source candidate := by
@@ -504,9 +504,9 @@ theorem successor_eq_iff_paper_spec
   balance [Metatheory.Derives.iff_trans, Metatheory.Derives.iff_symm, successor_paper_spec_iff_spec]
 
 /-- 已证明的集合等式可直接提升为后继函数项等式。 -/
-theorem successor_term_congr_of_equality
+theoremₛ successor_term_congr_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+    (left right)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] Sₘ(left) ≐ₘ Sₘ(right) := by
   let context : SetTerm [SetSort.set] free :=
@@ -516,17 +516,17 @@ theorem successor_term_congr_of_equality
       (T := T) (Γ := Γ) context hEquality)
 
 /-- 后继函数项保持任意已证明的参数等式。 -/
-theorem successor_term_congr
+theoremₛ successor_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+    (left right) :
     Γ ⊢ₘ[T] (left ≐ₘ right) ⟶ₘ (Sₘ(left) ≐ₘ Sₘ(right)) := by
   apply FirstOrder.Derives.imp_intro
   balance [successor_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 源集合等式可运输同一个候选对象的后继等式。 -/
-theorem successor_eq_transport
+theoremₛ successor_eq_transport
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+    (left right candidate) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ
         ((candidate ≐ₘ Sₘ(left)) ⟶ₘ

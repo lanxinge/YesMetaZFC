@@ -21,7 +21,7 @@ variable {ω κ F b B W s T : M.Domain} (hw : M.IsOmega ω) (tail : Dj_club_tail
     (code : Rd_triple_d s κ B W) (tc : Tc_d s T)
 include tail code tc
 
-private theorem level_l {δ P : M.Domain} (kd : M.mem κ δ) (reg : M.IsRegularCardinal I δ)
+private theoremₛ level_l {δ P} (kd : M.mem κ δ) (reg : M.IsRegularCardinal I δ)
     (club : Oc_club_filter_d δ P) :
     ∃ a Y U, Dj_club_top_d k δ P a Y U ∧ Relative.La_d T Y ∧ Relative.La_d T U := by
   obtain_dep ⟨a, Y, U, move, top⟩ := tail.higher δ P kd reg club
@@ -34,13 +34,13 @@ private theorem level_l {δ P : M.Domain} (kd : M.mem κ δ) (reg : M.IsRegularC
 
 include hw
 
-theorem lower_l {x : M.Domain} (hx : Dj_lower_d k x) : Relative.La_d T x := by
+theoremₛ lower_l {x} (hx : Dj_lower_d k x) : Relative.La_d T x := by
   obtain_dep ⟨δ, H, P, kd, wd, reg, hh, club, xh⟩ := dj_club_above_l Z hw tail.regular.isCardinal.1 x
   obtain_dep ⟨_, Y, _, top, yt, _⟩ := tail.level_l Z code tc kd reg club
   exact Relative.la_transitive_l T K₀ tc.1 yt ((top.hereditary_l Z hw wd reg club ((hh x).mp xh)).mpr hx)
 
-theorem mouse_l {t : M.Domain} (m : Dj_mouse_code_d k ω t) : Relative.La_d T t := by
-  obtain_dep ⟨A, one⟩ := KP.exists_singleton k t
+theoremₛ mouse_l {t} (m : Dj_mouse_code_d k ω t) : Relative.La_d T t := by
+  obtainₛ A, one := ⟪{t}⟫
   obtain_dep ⟨δ, P, kd, ⟨_, reg, club⟩, keys⟩ := dj_family_comparison_l Z hw tail.regular.isCardinal.1
     (C := A) (fun u hu => ((one u).mp hu).symm ▸ m)
   obtain_dep ⟨_, D, X, V, tx, mouse, _, a, ρ, q, _, key⟩ := keys t ((one t).mpr rfl)
@@ -51,7 +51,7 @@ theorem mouse_l {t : M.Domain} (m : Dj_mouse_code_d k ω t) : Relative.La_d T t 
     exact max a ⟨oa, Y, U, move.iterable_l z mouse.2.1, cy, ly, move.stage_l.index⟩
   balance [key.recover_l z hw mouse.2.2.1, tc.1]
 
-theorem core_l {x : M.Domain} (hx : Dj_constructible_d k ω x) : Relative.La_d T x := by
+theoremₛ core_l {x} (hx : Dj_constructible_d k ω x) : Relative.La_d T x := by
   rcases hx with hl | ⟨t, m, U, hu, xu⟩
   · exact Relative.la_of_l_l z tc.1 hl
   · exact Relative.la_seed_mono_l z tc.1 (Relative.la_tc_l z tc.1 (tail.mouse_l Z hw code tc m) hu) xu
@@ -59,7 +59,7 @@ theorem core_l {x : M.Domain} (hx : Dj_constructible_d k ω x) : Relative.La_d T
 end Dj_club_tail_d
 
 /-- 两个分支的包含关系均由真实模型和实际迭代给出。 -/
-theorem dj_lower_core_alternative_l {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ dj_lower_core_alternative_l {ω} (hw : M.IsOmega ω) :
     ((dj_lower_model_l z).Models ZFC ∧ ∀ x, Dj_lower_d k x → Dj_constructible_d k ω x) ∨
     ∃ κ F b B W s T, Dj_club_tail_d k ω κ F b B W ∧ Rd_triple_d s κ B W ∧ Tc_d s T ∧
       (Relative.la_model_l T K₀).Models ZFC ∧

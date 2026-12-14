@@ -22,46 +22,46 @@ noncomputable abbrev epsilon (hℳ : Theory.Models ℳ theory) (carrier : Carrie
 noncomputable abbrev domain (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) := (E hℳ).function .domain (.cons function .nil)
 noncomputable abbrev range (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) := (E hℳ).function .range (.cons function .nil)
 
-theorem value_eq (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
+theoremₛ value_eq (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
     (E hℳ).function .application (.cons function (.cons input .nil)) = value hℳ function input :=
   PureNaturalDifferenceStage.function_from_difference hℳ .application rfl _
-theorem zero_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .emptySet .nil = zero hℳ :=
+theoremₛ zero_eq (hℳ) : (E hℳ).function .emptySet .nil = zero hℳ :=
   PureNaturalDifferenceStage.function_from_difference hℳ .emptySet rfl _
-theorem omega_eq (hℳ : Theory.Models ℳ theory) : (E hℳ).function .omega .nil = omega hℳ :=
+theoremₛ omega_eq (hℳ) : (E hℳ).function .omega .nil = omega hℳ :=
   PureNaturalDifferenceStage.function_from_difference hℳ .omega rfl _
 
-theorem edge_correct (hℳ : Theory.Models ℳ theory) (relation left right : Carrier ℳ) :
+theoremₛ edge_correct (hℳ) (relation left right : Carrier ℳ) :
     membership ℳ ((E hℳ).function .orderedPair (.cons left (.cons right .nil))) relation ↔
       PureKuratowski.PairMember ℳ left right relation := by
   have hCode := (PureRelationDefinitions.orderedPair_correct _ left right).mp
     (((PureNaturalDifferenceStage.realizes hℳ).function .orderedPair (.cons left (.cons right .nil)) _).mpr rfl)
   exact ⟨fun h => ⟨_,hCode,h⟩,fun ⟨pair,hPair,hMem⟩ => (PureKuratowski.code_unique hℳ hPair hCode) ▸ hMem⟩
 
-theorem function_correct (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) :
+theoremₛ function_correct (hℳ function) :
     (E hℳ).relation .isFunction (.cons function .nil) ↔ PureKuratowski.IsFunction ℳ function :=
   ((PureNaturalDifferenceStage.realizes hℳ).relation .isFunction _).symm.trans
     (PureRelationDefinitions.isFunction_satisfies (templateEnv (.cons function .nil)) (.fvar .here))
-theorem relation_correct (hℳ : Theory.Models ℳ theory) (relation : Carrier ℳ) :
+theoremₛ relation_correct (hℳ relation) :
     (E hℳ).relation .isRelation (.cons relation .nil) ↔ PureKuratowski.IsRelation ℳ relation :=
   ((PureNaturalDifferenceStage.realizes hℳ).relation .isRelation _).symm.trans
     (PureRelationDefinitions.isRelation_satisfies (templateEnv (.cons relation .nil)) (.fvar .here))
-theorem mapping_correct (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
+theoremₛ mapping_correct (hℳ) (function source target : Carrier ℳ) :
     (E hℳ).relation .isMapping (.cons function (.cons source (.cons target .nil))) ↔ PureMappingDefinitions.IsMapping ℳ function source target :=
   ((PureNaturalDifferenceStage.realizes hℳ).relation .isMapping _).symm.trans (PureMappingDefinitions.isMapping_correct function source target)
-theorem domain_correct (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
+theoremₛ domain_correct (hℳ function input) :
     membership ℳ input (domain hℳ function) ↔ ∃ output, PureKuratowski.PairMember ℳ input output function :=
   (PureRelationCoordinates.domain_correct _ function).mp (((PureNaturalDifferenceStage.realizes hℳ).function .domain (.cons function .nil) _).mpr rfl) input
-theorem range_correct (hℳ : Theory.Models ℳ theory) (function output : Carrier ℳ) :
+theoremₛ range_correct (hℳ) (function output : Carrier ℳ) :
     membership ℳ output (range hℳ function) ↔ ∃ input, PureKuratowski.PairMember ℳ input output function :=
   (PureRelationCoordinates.range_correct _ function).mp (((PureNaturalDifferenceStage.realizes hℳ).function .range (.cons function .nil) _).mpr rfl) output
 
-theorem value_mem (hℳ : Theory.Models ℳ theory) {function source target input : Carrier ℳ}
+theoremₛ value_mem (hℳ) {function source target input}
     (hMap : PureMappingDefinitions.IsMapping ℳ function source target) (hInput : membership ℳ input source) :
     membership ℳ (value hℳ function input) target := by
   obtain_dep ⟨output,hOutput,hPair⟩ := hMap.2.2 input hInput
   exact (hMap.1.2 input output _ hPair (application_member hℳ hMap hInput)) ▸ hOutput
 
-theorem bijection_correct (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
+theoremₛ bijection_correct (hℳ function source target) :
     (E hℳ).relation .isBijection (.cons function (.cons source (.cons target .nil))) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsSetBijectionFromTo (PureKuratowskiProject.interpretation hℳ) function source target := by
   rw [PureNaturalDifferenceStage.round_one_definition_correct hℳ .isBijection]
@@ -107,7 +107,7 @@ noncomputable def Linear (relation carrier : Carrier ℳ) : Prop :=
           ∀ left right, membership ℳ left carrier → membership ℳ right carrier → left = right ∨
             PureKuratowski.PairMember ℳ left right relation ∨ PureKuratowski.PairMember ℳ right left relation
 
-theorem linear_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) :
+theoremₛ linear_correct (hℳ) (relation carrier : Carrier ℳ) :
     (E hℳ).relation .isLinearOrder (.cons relation (.cons carrier .nil)) ↔ Linear relation carrier := by
   classical
   rw [PureNaturalDifferenceStage.round_one_definition_correct hℳ .isLinearOrder]
@@ -152,7 +152,7 @@ theorem linear_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Car
       · exact False.elim (hNo hEdge)
       · exact hEdge
 
-theorem linear_project (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ} (hLinear : Linear relation carrier) :
+theoremₛ linear_project (hℳ) {relation carrier} (hLinear : Linear relation carrier) :
     (Project.FirstOrderSemantics.reduct ℳ).IsSetCodedLinearOrder (PureKuratowskiProject.interpretation hℳ) relation carrier := by
   refine ⟨hLinear.1,⟨hLinear.2.2.1,fun a ha b hb c hc => hLinear.2.2.2.1 a b c ha hb hc⟩,?_⟩
   intro left hLeft right hRight
@@ -163,12 +163,12 @@ theorem linear_project (hℳ : Theory.Models ℳ theory) {relation carrier : Car
 
 
 /-- 所选成员关系的全部成员都使用给定载体。 -/
-theorem epsilon_members (hℳ : Theory.Models ℳ theory) (carrier pair : Carrier ℳ) :
+theoremₛ epsilon_members (hℳ) (carrier pair : Carrier ℳ) :
     membership ℳ pair (epsilon hℳ carrier) ↔ PureRelationSetOperations.membershipRelationMember ℳ carrier pair :=
   (PureRelationSetOperations.membershipRelation_correct hℳ _ carrier).mp
     (((PureNaturalDifferenceStage.realizes hℳ).function .membershipRelation (.cons carrier .nil) _).mpr rfl) pair
 
-theorem epsilon_correct (hℳ : Theory.Models ℳ theory) (carrier left right : Carrier ℳ) :
+theoremₛ epsilon_correct (hℳ carrier left right) :
     PureKuratowski.PairMember ℳ left right (epsilon hℳ carrier) ↔
       membership ℳ left carrier ∧ membership ℳ right carrier ∧ membership ℳ left right := by
   constructor
@@ -180,7 +180,7 @@ theorem epsilon_correct (hℳ : Theory.Models ℳ theory) (carrier left right : 
     obtain_dep ⟨pair,hCode⟩ := PureKuratowski.exists_code hℳ left right
     exact ⟨pair,hCode,(epsilon_members hℳ carrier pair).mpr ⟨left,right,hLeft,hRight,hCode,hEdge⟩⟩
 
-theorem epsilon_linear (hℳ : Theory.Models ℳ theory) {carrier ordinal : Carrier ℳ}
+theoremₛ epsilon_linear (hℳ) {carrier ordinal : Carrier ℳ}
     (hOrdinal : (Project.FirstOrderSemantics.reduct ℳ).IsOrdinal ordinal)
     (hSubset : ∀ input, membership ℳ input carrier → membership ℳ input ordinal) : Linear (epsilon hℳ carrier) carrier := by
   refine ⟨?_,fun left right h => ⟨((epsilon_correct hℳ carrier left right).mp h).1,((epsilon_correct hℳ carrier left right).mp h).2.1⟩,?_,?_,?_⟩
@@ -205,7 +205,7 @@ noncomputable def Extremes (relation carrier : Carrier ℳ) (greatest : Bool) : 
     ∃ candidate, membership ℳ candidate subset ∧ ∀ input, membership ℳ input subset → candidate ≠ input →
       if greatest then PureKuratowski.PairMember ℳ input candidate relation else PureKuratowski.PairMember ℳ candidate input relation
 
-theorem extremes_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) (greatest : Bool) :
+theoremₛ extremes_correct (hℳ relation carrier) (greatest : Bool) :
     ((if greatest then Nonlogical.BasicSetTheory.natural_order_greatest_element_condition else
       Nonlogical.BasicSetTheory.natural_order_least_element_condition) (.fvar .here) (.fvar (.there .here))).satisfies
       (templateEnv (.cons relation (.cons carrier .nil)) : Env (E hℳ).model [] [s,s]) ↔ Extremes relation carrier greatest := by
@@ -236,14 +236,14 @@ theorem extremes_correct (hℳ : Theory.Models ℳ theory) (relation carrier : C
       obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := h subset hData.1 hData.2
       exact ⟨candidate,hCandidate,fun input hInput hNe => (edge_correct hℳ _ _ _).mpr (hExtreme input hInput hNe)⟩
 
-theorem natural_order_correct (hℳ : Theory.Models ℳ theory) (relation carrier : Carrier ℳ) :
+theoremₛ natural_order_correct (hℳ relation carrier) :
     (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil)) ↔
       Linear relation carrier ∧ Extremes relation carrier true ∧ Extremes relation carrier false := by
   rw [PureNaturalDifferenceStage.round_one_definition_correct hℳ .isNaturalDiscreteLinearOrder]
   exact and_congr (linear_correct hℳ relation carrier) (and_congr (extremes_correct hℳ relation carrier true) (extremes_correct hℳ relation carrier false))
 
-theorem well_order (hℳ : Theory.Models ℳ theory) {relation carrier : Carrier ℳ}
-    (hLinear : Linear relation carrier) (hLeast : Extremes relation carrier false) :
+theoremₛ well_order (hℳ) ..
+    (hLinear) (hLeast : Extremes relation carrier false) :
     (Project.FirstOrderSemantics.reduct ℳ).IsSetCodedWellOrder (PureKuratowskiProject.interpretation hℳ) relation carrier := by
   classical
   refine ⟨linear_project hℳ hLinear,?_⟩

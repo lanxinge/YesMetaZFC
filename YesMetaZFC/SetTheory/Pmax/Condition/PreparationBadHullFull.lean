@@ -12,13 +12,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原全泛型中用同一行的预稠密性，取得真实加强和该行的原名字。
     结论使用第二类预算中同一个平稳交力迫句。 -/
-theorem co_lcoll_bad_projection_hit_l {ω κ η V b B R A n F p σ : M.Domain}
-    (ord : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G)
+theoremₛ co_lcoll_bad_projection_hit_l {ω κ η V b B R A n F p σ}
+    (ord : Cond_order_d M B R B) {G} (g : Generic_d M B R B G)
     (bg : G b) (pg : G p)
     (e : M.Domain → (extension_l M Z B R B G).Domain)
     (ev : ∀ a s, Check_d M b a s → Qval_d M B R B G s (e a))
     (array : Ns_nice_array_d I ω κ η V b B R A) (row : Rd_entry_d n F A)
-    {H D f T : (extension_l M Z B R B G).Domain}
+    {H D f T}
     (proj : Co_bad_projection_d (kp_pair_l (ZF.modelsKP (preserves_zf_l ord Z g))) (e κ) H D f T)
     (value : Qval_d M B R B G σ T) :
     ∃ c τ β q, Check_d M b κ c ∧ M.mem β η ∧ Rd_entry_d β τ F ∧ Lcoll_nice_sub_d M b κ B τ ∧
@@ -70,7 +70,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 坏壳集和载体仍由首段的原名称给出，投影名称来自预先固定的有界段。
     在全坍缩中，每个非半适当首段行的投影命中原阵列中对应的行。 -/
-theorem co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b A : M.Domain}
+theoremₛ co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b A}
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω)
     (κδ : M.mem κ δ) (δθ : M.mem δ θ) (θγ : M.mem θ γ) (γη : M.mem γ η)
     (rθ : M.IsRegularCardinal I θ) (sθ : M.IsStrongLimitCardinal I θ) (vθ : V_d I θ Vθ)
@@ -78,7 +78,7 @@ theorem co_lcoll_bad_hull_full_l {ω κ δ θ γ η Vθ Vγ Vη B R C S L Q b A 
     (ordη : M.IsOrdinal η) (early : Lcoll_d I ω κ δ B R)
     (middle : Lcoll_d I ω κ γ C S) (whole : Lcoll_d I ω κ η L Q)
     (empty : ∀ x, ¬ M.mem x b) (array : Ns_nice_array_d I ω κ η Vη b L Q A)
-    {G : M.Domain → Prop} (g : Generic_d M L Q L G) :
+    {G} (g : Generic_d M L Q L G) :
     let F := extension_l M Z L Q L G
     let IF := kp_pair_l (ZF.modelsKP (preserves_zf_l (lcoll_on_order_l Z whole).1 Z g))
     ∃ (U : M.Domain → Prop) (gu : Generic_d M B R B U),

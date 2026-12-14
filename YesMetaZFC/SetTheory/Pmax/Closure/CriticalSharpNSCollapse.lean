@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 在原始超幂中沿实际编号的像拉回旧值域，恰好分离出整个地面载体的常值像。 -/
-private theorem cl_ns_constant_slice_l {Ω X e : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U)
+private theoremₛ cl_ns_constant_slice_l {Ω X e} {U} (hU : Nu_filter_d Ω U)
     (en : M.IsSetInjectionFromTo I e X Ω)
     (subsets : let N := nu_pred_structure_l I hU Z
       ∀ A, M.MemberSubset A Ω → ∃ t : N.Domain,
@@ -20,7 +20,7 @@ private theorem cl_ns_constant_slice_l {Ω X e : M.Domain} {U : M.Domain → Pro
   let N := nu_pred_structure_l I hU Z
   let nZ := ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)
   let J := kp_pair_l (ZF.modelsKP nZ)
-  obtain_dep ⟨A,ran⟩ := ZF.exists_range_of_setFunction Z I en.1.1 en.1.2.1
+  obtainₛ A, ran := ⟪ranₛ(e)⟫
   obtain_dep ⟨Y,hY⟩ := subsets A (fun a ha => ((ran a).mp ha).elim fun _ h => en.1.output_mem_of_pairMember h)
   obtain_dep ⟨P,hP⟩ := nu_pred_image_total_l I hU Z X
   obtain_dep ⟨g,hg⟩ := nu_pred_image_total_l I hU Z e
@@ -28,16 +28,8 @@ private theorem cl_ns_constant_slice_l {Ω X e : M.Domain} {U : M.Domain → Pro
   have fn := nu_pred_injection_l hU CM hP ho hg en
   have entry {x a : M.Domain} {p q : N.Domain} (hx : Nu_pred_image_d I hU x p) (ha : Nu_pred_image_d I hU a q) :=
     nu_pred_entry_l hU CM hx ha hg
-  let ψ : UnarySchema 2 := {
-    code := closedₛ[⟨⟨rfl,rfl⟩,Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl⟩] Formula.existsMem (.bound 1) (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 3)) }
-  let σ : Env N 2 := ⟨Fin.cases Y (fun _ => g),fun _ => g⟩
-  have sat q : ψ.denote σ q ↔ ∃ a, N.mem a Y ∧ Rd_entry_d q a g := by
-    apply (UnarySchema.read_open _ _ σ q).trans
-    refine (Formula.satisfies_existsMem_iff (σ.push q) (.bound 1) _).trans ?_
-    exact exists_congr fun a => and_congr Iff.rfl
-      (Formula.satisfies_orderedPairMem_iff J ((σ.push q).push a) (.bound 1) .newest (.bound 3))
-  obtain_dep ⟨D,read⟩ := ZF.separation_exists_d nZ ψ σ P
-  refine ⟨D,fun q => ((read q).trans (and_congr_right fun _ => sat q)).trans ⟨?_,?_⟩⟩
+  obtainₛ D, read := ⟪q ∈ P | ∃ a ∈ Y, Rd_entry_d(q, a, g)⟫
+  refine ⟨D,fun q => (read q).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,a,aY,qa⟩
     obtain_dep ⟨t,tA,ta⟩ := (hY a).mp aY
     obtain_dep ⟨x,xt⟩ := (ran t).mp tA
@@ -52,10 +44,7 @@ private theorem cl_ns_constant_slice_l {Ω X e : M.Domain} {U : M.Domain → Pro
 
 /-- NS 原始商内部的 Mostowski 坍塌回收每个实际 Ω 可编号传递集。
     良基性沿常值成员对应从地面传入，因而只要求原截面的外部良基性。 -/
-theorem cl_ns_transitive_cover_l {Ω X : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U)
-    (subsets : let N := nu_pred_structure_l I hU Z
-      ∀ A, M.MemberSubset A Ω → ∃ t : N.Domain,
-        ∀ q, N.mem q t ↔ ∃ a, M.mem a A ∧ Nu_pred_image_d I hU a q)
+theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
     (tr : M.TransitiveSet X) (size : M.CardinalLessOrEqual I X Ω)
     (wf : WellFounded (fun x y : {a // M.mem a X} => M.mem x.val y.val)) :
     let N := nu_pred_structure_l I hU Z
@@ -133,15 +122,8 @@ theorem cl_ns_transitive_cover_l {Ω X : M.Domain} {U : M.Domain → Prop} (hU :
     exact (compare (a x) (a y)).trans (by rw [ha x,ha y])
   · intro A
     obtain_dep ⟨P,pA⟩ := nu_pred_image_total_l I hU Z A
-    let φ : UnarySchema 3 := {code := closedₛ Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3))
-      (rd_entry0_m .newest (.bound 1) (.bound 4)))}
-    let ρ : Env N 3 := ⟨Fin.cases D (Fin.cases P fun _ => F),fun _ => T⟩
-    have sat q : φ.denote ρ q ↔ ∃ v, N.mem v D ∧ N.mem v P ∧ Rd_entry_d v q F := by
-      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff,rd_entry0_sat_l nk.1]
-      rfl
-    obtain_dep ⟨B,hB⟩ := ZF.separation_exists_d nZ φ ρ T
-    refine ⟨B,fun q => (hB q).trans ((and_congr_right fun _ => sat q).trans ⟨?_,?_⟩)⟩
+    obtainₛ B, hB := ⟪q ∈ T | ∃ v ∈ D, v ∈ P ∧ rd_entry0_sat_l(v, q, F)⟫
+    refine ⟨B,fun q => (hB q).trans (⟨?_,?_⟩)⟩
     · rintro ⟨_,v,hD,hP,vq⟩
       let p : D₀ := ⟨v,hD⟩
       have u : M.mem (b p).val A := (nu_pred_image_member_l I hU (hb p) pA).mp hP

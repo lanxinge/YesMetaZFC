@@ -21,7 +21,7 @@ local_alias "I" => kp_pair_l kp
 
 include Z in
 /-- 在实际集合上作内部隶属归纳，双模拟匹配的两个节点坍塌为同一个集合。 -/
-theorem kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
+theoremₛ kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
     (left : Kc_iso_d ω z f g b D T F x) (right : Kc_iso_d ω z f g c E Y G y)
     (h : Kc_match_d ω f g b c s) {i j a v : M.Domain}
     (ia : Rd_entry_d i a F) (jv : Rd_entry_d j v G) (ij : Kc_bit_d f g s i j) : a = v := by
@@ -64,24 +64,17 @@ theorem kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
   exact (sat a).mp (wf_rel_ind_l Z wf φ ρ step a (left.fn_l.bound_l ia).2) i j v ia jv ij
 
 /-- 实际分离左右坍塌图中的相等值对，并以原二值编码把该关系放进实数。 -/
-theorem kc_match_complete_l {ω z f g b c D T F x E Y G y : M.Domain}
+theoremₛ kc_match_complete_l ..
     (hw : M.IsOmega ω) (index : Kc_index_d I ω f g)
-    (left : Kc_iso_d ω z f g b D T F x) (right : Kc_iso_d ω z f g c E Y G y) :
+    (left right) :
     ∃ s, Bc_binary_d ω s ∧ Kc_match_d ω f g b c s ∧
       ∀ i j, Kc_bit_d f g s i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
-  let ρ : Env M 2 := ⟨fun i => [F,G].get i, fun _ => F⟩
-  let φ : BinarySchema 2 := {
-    code := closedₛ .existsE
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))}
-  have sat i j : φ.denote ρ i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ ω
+  obtainₛ R, rel, read := ⟪i, j ∈ ω | ∃ a, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, a, G)⟫ using I
   obtain_dep ⟨s,bin,bits,_⟩ := bc_edges_encode_l Z hw rel
   have bit i j : Kc_bit_d f g s i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
-    refine (kc_bit_read_l index bin.1 bits i j).trans ((read i j).trans ⟨fun h => (sat i j).mp h.2.2,?_⟩)
+    refine (kc_bit_read_l index bin.1 bits i j).trans ((read i j).trans ⟨fun h => h.2.2,?_⟩)
     rintro ⟨a,ia,ja⟩
-    exact ⟨left.1 i (left.fn_l.bound_l ia).1,right.1 j (right.fn_l.bound_l ja).1,(sat i j).mpr ⟨a,ia,ja⟩⟩
+    exact ⟨left.1 i (left.fn_l.bound_l ia).1,right.1 j (right.fn_l.bound_l ja).1,⟨a,ia,ja⟩⟩
   refine ⟨s,bin,?_,bit⟩
   intro i _ j _ ij
   obtain_dep ⟨a,ia,ja⟩ := (bit i j).mp ij
@@ -120,12 +113,12 @@ private noncomputable def kc_match_m {n} (f g b c s : Term n) : Formula 1 n :=
   kc_all_m f (kc_all_m f.weaken (kc_match_row_m f.weaken.weaken g.weaken.weaken
     b.weaken.weaken c.weaken.weaken s.weaken.weaken (.bound 1) .newest))
 
-private theorem kc_match_delta_l {n} (f g b c s : Term n) : (kc_match_m f g b c s).IsDelta0 := by
+private theoremₛ kc_match_delta_l {n} (f g b c s : Term n) : (kc_match_m f g b c s).IsDelta0 := by
   refine kc_all_delta_l (kc_all_delta_l (.imp (kc_bit_delta_l ..) (.conj ?_ ?_)))
   all_goals exact kc_all_delta_l (.imp (kc_edge_delta_l ..)
     (kc_some_delta_l (.conj (kc_edge_delta_l ..) (kc_bit_delta_l ..))))
 
-private theorem kc_match_row_closed_l {n} (f g b c s i j : Term n) (hf : f.freeSupport = [])
+private theoremₛ kc_match_row_closed_l {n} (f g b c s i j : Term n) (hf : f.freeSupport = [])
     (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = [])
     (hs : s.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = []) :
     (kc_match_row_m f g b c s i j).FreeClosed := by
@@ -140,15 +133,13 @@ private theorem kc_match_row_closed_l {n} (f g b c s i j : Term n) (hf : f.freeS
       (by simpa using hg) (by simpa using hb) rfl (by simpa using hi),
       kc_bit_closed_l _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hs) rfl rfl⟩
 
-private theorem kc_match_closed_l {n} (f g b c s : Term n) (hf : f.freeSupport = [])
-    (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = [])
-    (hs : s.freeSupport = []) : (kc_match_m f g b c s).FreeClosed :=
+private theoremₛ kc_match_closed_l .. (f g b c s hf hg hb hc hs) : (kc_match_m f g b c s).FreeClosed :=
   kc_all_closed_l _ _ hf (kc_all_closed_l _ _ (by simpa using hf)
     (kc_match_row_closed_l _ _ _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb)
       (by simpa using hc) (by simpa using hs) rfl rfl))
 
-private theorem kc_match_row_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b c s i j : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+private theoremₛ kc_match_row_sat_l (E : Extensional M) .. (ρ : Env M n) (f g b c s i j)
+    {ω} (ff : Fn0_d ω ω (f.eval ρ)) :
     Formula.satisfies ρ (kc_match_row_m f g b c s i j) ↔
       (Kc_bit_d (f.eval ρ) (g.eval ρ) (s.eval ρ) (i.eval ρ) (j.eval ρ) →
         (∀ k, M.mem k ω → Kc_edge_d (f.eval ρ) (g.eval ρ) (b.eval ρ) k (i.eval ρ) →
@@ -163,8 +154,8 @@ private theorem kc_match_row_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b
     kc_some_sat_l _ _ _ (fw _),kc_bit_sat_l E,kc_edge_sat_l E,Definitional.Term.eval_newest,Definitional.Term.eval_weaken]
   rfl
 
-private theorem kc_match_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b c s : Term n)
-    {ω : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) :
+private theoremₛ kc_match_sat_l (E) .. (ρ f g b c s)
+    {ω} (ff) :
     Formula.satisfies ρ (kc_match_m f g b c s) ↔ Kc_match_d ω (f.eval ρ) (g.eval ρ) (b.eval ρ) (c.eval ρ) (s.eval ρ) := by
   have fw (x : M.Domain) : Fn0_d ω ω (f.weaken.eval (ρ.push x)) := by
     simpa only [Definitional.Term.eval_weaken] using ff
@@ -178,15 +169,15 @@ private theorem kc_match_sat_l (E : Extensional M) {n} (ρ : Env M n) (f g b c s
 noncomputable def kc_point_m {n} (f : Term n) (φ : Formula 1 (n+1)) : Formula 1 n :=
   kc_some_m f (.conj (Formula.forallMem .newest .falsum) φ)
 
-theorem kc_point_delta_l {n} (f : Term n) {φ : Formula 1 (n+1)} (h : φ.IsDelta0) :
+theoremₛ kc_point_delta_l .. (f) {φ} (h : φ.IsDelta0) :
     (kc_point_m f φ).IsDelta0 := kc_some_delta_l (.conj (.forallMem _ .falsum) h)
 
-theorem kc_point_closed_l {n} (f : Term n) {φ : Formula 1 (n+1)}
-    (hf : f.freeSupport = []) (h : φ.FreeClosed) : (kc_point_m f φ).FreeClosed :=
+theoremₛ kc_point_closed_l .. (f) {φ}
+    (hf) (h : φ.FreeClosed) : (kc_point_m f φ).FreeClosed :=
   kc_some_closed_l _ _ hf ⟨⟨⟨rfl,rfl⟩,trivial⟩,h⟩
 
-theorem kc_point_sat_l (E : Extensional M) {n} (ρ : Env M n) (f : Term n) (φ : Formula 1 (n+1))
-    {ω z : M.Domain} (ff : Fn0_d ω ω (f.eval ρ)) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) :
+theoremₛ kc_point_sat_l (E) .. (ρ f) (φ : Formula 1 (n+1))
+    {ω z} (ff) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) :
     Formula.satisfies ρ (kc_point_m f φ) ↔ Formula.satisfies (ρ.push z) φ := by
   simp only [kc_point_m,kc_some_sat_l ρ _ _ ff,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
     Formula.satisfies_falsum_iff,Definitional.Term.eval_newest]
@@ -217,7 +208,7 @@ noncomputable def kc_mem_t : Rt_form_m 4 :=
       ⟨kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl,kc_edge_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl⟩))
     (kc_point_delta_l _ (kc_some_delta_l (.conj (kc_bit_delta_l ..) (kc_edge_delta_l ..))))
 
-private theorem kc_atom_sat_l (E : Extensional M) {ω A B f g b c : M.Domain} (ff : Fn0_d ω ω f)
+private theoremₛ kc_atom_sat_l (E) {ω A B f g b c} (ff : Fn0_d ω ω f)
     (q : Formula 1 5) (qc : q.FreeClosed) (qd : q.IsDelta0) :
     Rt_truth_d A B (kc_atom_t q qc qd) (fun i => [f,g,b,c].get i) ↔
       ∃ s, M.mem s B ∧ Kc_match_d ω f g b c s ∧
@@ -230,15 +221,15 @@ private theorem kc_atom_sat_l (E : Extensional M) {ω A B f g b c : M.Domain} (f
     Formula.satisfies (ξ s) q) ↔ _
   exact exists_congr fun s => and_congr_right fun _ => and_congr_left fun _ => test s
 
-private theorem kc_eq_point_sat_l (E : Extensional M) {ω z A f g b c s : M.Domain}
-    (ff : Fn0_d ω ω f) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) :
+private theoremₛ kc_eq_point_sat_l (E) {ω z A f g b c s}
+    (ff hz zw) :
     Formula.satisfies (⟨Fin.cases s (fun i => [f,g,b,c].get i),fun _ => A⟩ : Env M 5) kc_eq_point_m ↔
       Kc_bit_d f g s z z := by
   let ξ : Env M 5 := ⟨Fin.cases s (fun i => [f,g,b,c].get i),fun _ => A⟩
   exact (kc_point_sat_l E ξ (.bound 1) _ ff hz zw).trans (kc_bit_sat_l E (ξ.push z) ..)
 
-private theorem kc_mem_point_sat_l (E : Extensional M) {ω z A f g b c s : M.Domain}
-    (ff : Fn0_d ω ω f) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) :
+private theoremₛ kc_mem_point_sat_l (E) {ω z A f g b c s}
+    (ff hz zw) :
     Formula.satisfies (⟨Fin.cases s (fun i => [f,g,b,c].get i),fun _ => A⟩ : Env M 5) kc_mem_point_m ↔
       ∃ j, M.mem j ω ∧ Kc_bit_d f g s z j ∧ Kc_edge_d f g c j z := by
   let ξ : Env M 5 := ⟨Fin.cases s (fun i => [f,g,b,c].get i),fun _ => A⟩
@@ -252,8 +243,8 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同型值即使由两张不同的码表示，仍由实数等号模板识别。 -/
-theorem kc_eq_truth_l {ω z A B f g b c D T F x E Y G y : M.Domain}
-    (hw : M.IsOmega ω) (index : Kc_index_d I ω f g) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω)
+theoremₛ kc_eq_truth_l {ω z A B f g b c D T F x E Y G y}
+    (hw : M.IsOmega ω) (index : Kc_index_d I ω f g) (hz zw)
     (Breal : ∀ r, Fn0_d ω ω r → M.mem r B)
     (left : Kc_iso_d ω z f g b D T F x) (right : Kc_iso_d ω z f g c E Y G y) :
     Rt_truth_d A B kc_eq_t (fun i => [f,g,b,c].get i) ↔ x = y := by
@@ -267,10 +258,8 @@ theorem kc_eq_truth_l {ω z A B f g b c D T F x E Y G y : M.Domain}
       ((bits z z).mpr ⟨x,left.root_l,eq.symm ▸ right.root_l⟩)⟩
 
 /-- 成员模板通过实际双模拟识别右根的一个直接前驱。 -/
-theorem kc_mem_truth_l {ω z A B f g b c D T F x E Y G y : M.Domain}
-    (hw : M.IsOmega ω) (index : Kc_index_d I ω f g) (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω)
-    (Breal : ∀ r, Fn0_d ω ω r → M.mem r B)
-    (left : Kc_iso_d ω z f g b D T F x) (right : Kc_iso_d ω z f g c E Y G y) :
+theoremₛ kc_mem_truth_l {ω z A B f g b c D T F x E Y G y}
+    (hw index hz zw Breal left right) :
     Rt_truth_d A B kc_mem_t (fun i => [f,g,b,c].get i) ↔ M.mem x y := by
   refine (kc_atom_sat_l Z.1 index.fst _ _ _).trans ?_
   constructor

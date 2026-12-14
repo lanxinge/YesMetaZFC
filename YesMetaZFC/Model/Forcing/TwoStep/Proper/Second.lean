@@ -22,7 +22,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 local_alias "E" => extension_l M hZF B R z U
 include O hU
 
-theorem two_step_master_second_value_l {ω χ H c J d N K v q t} (hω : M.IsOmega ω)
+theoremₛ two_step_master_second_value_l {ω χ H c J d N K v q t} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J N K) (hElem : Selem_d I ω c d)
@@ -90,7 +90,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 include O
 
-private theorem countable_second_l (e : Nat → M.Domain) (he : Function.Surjective e)
+private theoremₛ countable_second_l (e : Nat → M.Domain) (he : Function.Surjective e)
     {ω χ H c J d N K v q t μ} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
     (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
@@ -109,13 +109,7 @@ private theorem countable_second_l (e : Nat → M.Domain) (he : Function.Surject
     (two_step_master_second_value_l O hZFC hU hω hχ hωχ hH hJ hSub hElem hB hR hz hC hS h L hvq hm hq
       (hη 3) (hη 2) (hη 0) (ng_value_l O hZF hU hμ (hη 1)))
 
-theorem two_step_master_second_l {ω χ H c J d N K v q t μ} (hω : M.IsOmega ω)
-    (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
-    (hSub : Ssub_d I c d H J N K) (hElem : Selem_d I ω c d)
-    (hB : M.mem B N) (hR : M.mem R N) (hz : M.mem z N) (hC : M.mem C N) (hS : M.mem S N)
-    (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (hT : Name_d M B T)
-    (hvq : KPair_d M v q t) (hm : Mstr_d M C S C N v) (hμ : Ng_name_d M B N μ) :
+theoremₛ two_step_master_second_l .. (hω hχ hωχ hH hJ hSub hElem hB hR hz hC hS h L hT hvq hm hμ) :
     Forces_d M B R z mstr_body_m (mstr_env_l A T μ t) q := by
   let ρP : Env M 9 := ((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push W).push C).push S
   let ρM : Env M 17 := (((((((ρP.push ω).push χ).push H).push c).push J).push d).push N).push K

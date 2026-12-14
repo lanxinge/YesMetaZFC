@@ -16,9 +16,9 @@ noncomputable def ol_rank_body_m : Formula 1 3 := ol_rank_m kpair_convention_l (
 
 noncomputable def ol_sentence_body_m : Formula 1 3 := ol_sentence_m kpair_convention_l (.bound 2) (.bound 1) .newest
 
-theorem ol_rank_body_closed_l : ol_rank_body_m.FreeClosed := ol_rank_m_freeClosed _ _ _ _ rfl rfl rfl
+theoremₛ ol_rank_body_closed_l : ol_rank_body_m.FreeClosed := ol_rank_m_freeClosed _ _ _ _ rfl rfl rfl
 
-theorem ol_sentence_body_closed_l : ol_sentence_body_m.FreeClosed :=
+theoremₛ ol_sentence_body_closed_l : ol_sentence_body_m.FreeClosed :=
   ol_sentence_m_freeClosed _ _ _ _ rfl rfl rfl
 
 variable {M : Structure.{u}}
@@ -32,25 +32,23 @@ set_predicate Ol_force_d / ol_force_m (B R z p ω α a) in M using hc :=
 
 end
 
-theorem ol_force_rank_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α T : Term n) :
+theoremₛ ol_force_rank_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α T : Term n) :
     Formula.satisfies ρ (ol_force_m ol_rank_body_m B R z p ω α T) ↔
       Ol_force_d ol_rank_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (α.eval ρ) (T.eval ρ) := by
   balance [ol_force_sat_l, ol_rank_body_closed_l]
 
-theorem ol_force_sentence_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α a : Term n) :
+theoremₛ ol_force_sentence_sat_l (hE) .. (ρ) (B R z p ω α a : Term n) :
     Formula.satisfies ρ (ol_force_m ol_sentence_body_m B R z p ω α a) ↔
       Ol_force_d ol_sentence_body_m (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (α.eval ρ) (a.eval ρ) := by
   balance [ol_force_sat_l, ol_sentence_body_closed_l]
 
-@[simp] private theorem ol_rank_force_closed_l {n} (B R z p ω α T : Term n)
+@[simp] private theoremₛ ol_rank_force_closed_l .. (B R z p ω α T)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hp : p.freeSupport = []) (hω : ω.freeSupport = []) (hα : α.freeSupport = [])
     (hT : T.freeSupport = []) : (ol_force_m ol_rank_body_m B R z p ω α T).FreeClosed := by
   apply ol_force_m_freeClosed <;> first | exact ol_rank_body_closed_l | assumption
 
-@[simp] private theorem ol_sentence_force_closed_l {n} (B R z p ω α a : Term n)
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hp : p.freeSupport = []) (hω : ω.freeSupport = []) (hα : α.freeSupport = [])
+@[simp] private theoremₛ ol_sentence_force_closed_l .. (B R z p ω α a hB hR hz hp hω hα)
     (ha : a.freeSupport = []) : (ol_force_m ol_sentence_body_m B R z p ω α a).FreeClosed := by
   apply ol_force_m_freeClosed <;> first | exact ol_sentence_body_closed_l | assumption
 
@@ -61,7 +59,7 @@ set_predicate Ol_valid_d / ol_valid_m (ω T a) in M using I :=
     ol_force_rank_sat_l(B, R, z, p, ω, α, T) → ol_force_sentence_sat_l(B, R, z, p, ω, α, a)⟫
 
 /-- 指定规范名称的任意赋值都给出同一个条件力迫关系。 -/
-theorem ol_force_env_l (hZF : M.Models ZF) {B R z p ω α a : M.Domain}
+theoremₛ ol_force_env_l (hZF : M.Models ZF) {B R z p ω α a}
     (φ : Formula 1 3) (hc : φ.FreeClosed) (ρ : Env M 3)
     (hρ : ∀ i, Check_d M p ([a, α, ω].get i) (ρ.bound i)) :
     Ol_force_d φ B R z p ω α a ↔ Forces_d M B R z φ ρ p := by
@@ -76,11 +74,11 @@ theorem ol_force_env_l (hZF : M.Models ZF) {B R z p ω α a : M.Domain}
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))) p).mp h
 
 /-- 规范参数在泛型扩张中按地模型嵌入读取。 -/
-theorem ol_force_truth_l {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ ol_force_truth_l {B R z} (O : Cond_order_d M B R z) (hZF)
     {G} (hG : Generic_d M B R z G) {b} (hb : G b)
     (j : M.Domain → (extension_l M hZF B R z G).Domain)
     (hj : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a))
-    (φ : Formula 1 3) (hc : φ.FreeClosed) (ω α a : M.Domain) :
+    (φ hc) (ω α a : M.Domain) :
     (∃ p, G p ∧ Ol_force_d φ B R z p ω α a) ↔
       Formula.satisfies ⟨fun i => j ([a, α, ω].get i), fun _ => j a⟩ φ := by
   let η : Env (extension_l M hZF B R z G) 3 := ⟨fun i => j ([a, α, ω].get i), fun _ => j a⟩

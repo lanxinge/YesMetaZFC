@@ -3,7 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Relations.Constant
 import YesMetaZFC.Model.SetTheory.Source.ClosureSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 代表函数的逐点赋值
 
@@ -29,7 +29,7 @@ set_predicate Pe_assign_d / pe_assign_m (b D X R a f p) in M using I :=
   ⟪∀ i ∈ b, ∃ g x, spw_entry(i, g, a) ∧ spw_fun(X, R, D, g) ∧
     spw_value(X, R, p, x, g) ∧ spw_entry(i, x, f)⟫
 
-theorem Pe_assign_d.update_l {b D X R a f p i g x a' f'} (h : Pe_assign_d I b D X R a f p)
+theoremₛ Pe_assign_d.update_l {b D X R a f p i g x a' f'} (h : Pe_assign_d I b D X R a f p)
     (hg : Rf_fun_d I X R D g) (hx : Rf_val_d I X R p x g)
     (ha : Senv_update_d I a i g a') (hf : Senv_update_d I f i x f') : Pe_assign_d I b D X R a' f' p := by
   intro j hj
@@ -38,7 +38,7 @@ theorem Pe_assign_d.update_l {b D X R a f p i g x a' f'} (h : Pe_assign_d I b D 
   · obtain_dep ⟨v, y, hv, hy, hp, hjy⟩ := h j hj
     exact_pack ⟨v, y, (ha.2 j v).mpr (Or.inr ⟨he, hv⟩), hy, hp, (hf.2 j y).mpr (Or.inr ⟨he, hjy⟩)⟩
 
-theorem Pe_assign_d.congr_left_l {b D X R a a' f p} (h : Pe_assign_d I b D X R a f p)
+theoremₛ Pe_assign_d.congr_left_l {b D X R a a' f p} (h)
     (ha : Senv_agree_d I b a a') : Pe_assign_d I b D X R a' f p := by
   intro i hi
   obtain_dep ⟨g, x, hg, hf, hp, hx⟩ := h i hi
@@ -51,7 +51,7 @@ set_predicate Pe_repr_check_d / pe_repr_m (b D X R a) in M using I satisfies pe_
   ⟪∀ i ∈ b, ∀ g, Formula.satisfies_orderedPairMem_iff(i, g, a) → rf_fun_sat_l(X, R, D, g)⟫
 
 
-theorem pe_repr_sat_l {d} (ρ : Env M d) (b D X R a : Term d) :
+theoremₛ pe_repr_sat_l {d} (ρ : Env M d) (b D X R a : Term d) :
     Formula.satisfies ρ (pe_repr_m (𝒞 := 𝒞) b D X R a) ↔ Pe_repr_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (a.eval ρ) := by
   simp (disch := assumption) only [pe_repr_read_l (M := M) (I := I), Pe_repr_check_d, Pe_repr_d]
   exact ⟨fun h i g hi => h i hi g, fun h i hi g => h i g hi⟩
@@ -66,11 +66,11 @@ set_predicate Pe_atom_formula_d / pe_atom_m (p F G) in M satisfies pe_atom_read_
     (∃ c ∈ G, ∃ d ∈ c, ∃ y ∈ d, rd_entry0_sat_l(p, y, G) ∧
       (if e then Formula.satisfies_extensionalEq_iff_eq(x, y) else x ∈ y))⟫
 
-@[simp] theorem pe_atom_closed_l {d} (e : Bool) (p F G : Term d)
+@[simp] theoremₛ pe_atom_closed_l {d} (e : Bool) (p F G : Term d)
     (hp : p.freeSupport = []) (hF : F.freeSupport = []) (hG : G.freeSupport = []) :
     (pe_atom_m e p F G).FreeClosed := by balance [pe_atom_m_freeClosed]
 
-theorem pe_atom_sat_l (hE : Extensional M) {d} (ρ : Env M d) (e : Bool) (p F G : Term d) :
+theoremₛ pe_atom_sat_l (hE : Extensional M) .. (ρ e p F G) :
     Formula.satisfies ρ (pe_atom_m e p F G) ↔ ∃ x y,
       Rd_entry_d (p.eval ρ) x (F.eval ρ) ∧ Rd_entry_d (p.eval ρ) y (G.eval ρ) ∧
         if e then x = y else M.mem x y := by
@@ -103,7 +103,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem pe_value_exists_l (hZF : M.Models ZF) {ω b D X R E a p}
+theoremₛ pe_value_exists_l (hZF : M.Models ZF) {ω b D X R E a p}
     (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (ha : M.mem a E)
     (hb : M.MemberSubset b ω) (hp : M.mem p X) (hd : M.PairMember I p D R)
     (hh : ∀ i g, M.mem i b → M.PairMember I i g a → Rf_fun_d I X R D g) :
@@ -124,31 +124,34 @@ theorem pe_value_exists_l (hZF : M.Models ZF) {ω b D X R E a p}
       rf_val_sat_l I, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
   have hA := (hE a).mp ha
-  obtain_dep ⟨f, hf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X)
-    (fun i _ => by
-      by_cases hi : M.mem i b
-      · obtain_dep ⟨g, _, hg⟩ := hA.2.2 i (hb i hi)
-        obtain_dep ⟨x, hx⟩ := (hh i g hi hg).value_l I ext hp hd
-        exact ⟨x, (sat i x).mpr (Or.inl ⟨hi, g, hg, hx⟩)⟩
-      · exact ⟨z, (sat i z).mpr (Or.inr ⟨hi, rfl⟩)⟩)
-    (fun i _ x y hx hy => by
-      rcases (sat i x).mp hx with ⟨hi, g, hg, hx⟩ | ⟨hi, rfl⟩ <;>
-        rcases (sat i y).mp hy with ⟨hj, l, hl, hy⟩ | ⟨hj, rfl⟩
-      · have eq := hA.1.2 i g l hg hl
-        subst l
-        exact (hh i g hi hg).unique_l I ext hx hy
-      · exact (hj hi).elim
-      · exact (hi hj).elim
-      · rfl)
-    (fun i x _ hx => by
-      rcases (sat i x).mp hx with ⟨hi, g, hg, hx⟩ | ⟨_, rfl⟩
-      · exact (hx.bounds_l I).2.1
-      · exact hz)
+  obtainₛ f, hf, spec := ⟪i ∈ ω ↦ x ∈ X | sat(i, x)⟫ using I
+  case total =>
+    intro i _
+    by_cases hi : M.mem i b
+    · obtain_dep ⟨g, _, hg⟩ := hA.2.2 i (hb i hi)
+      obtain_dep ⟨x, hx⟩ := (hh i g hi hg).value_l I ext hp hd
+      exact ⟨x, (Or.inl ⟨hi, g, hg, hx⟩)⟩
+    · exact ⟨z, (Or.inr ⟨hi, rfl⟩)⟩
+  case unique =>
+    intro i _ x y hx hy
+    rcases hx with ⟨hi, g, hg, hx⟩ | ⟨hi, rfl⟩ <;>
+      rcases hy with ⟨hj, l, hl, hy⟩ | ⟨hj, rfl⟩
+    · have eq := hA.1.2 i g l hg hl
+      subst l
+      exact (hh i g hi hg).unique_l I ext hx hy
+    · exact (hj hi).elim
+    · exact (hi hj).elim
+    · rfl
+  case bound =>
+    intro i x _ hx
+    rcases hx with ⟨hi, g, hg, hx⟩ | ⟨_, rfl⟩
+    · exact (hx.bounds_l I).2.1
+    · exact hz
   refine ⟨f, (hE f).mpr hf, fun i hi => ?_⟩
   obtain_dep ⟨g, _, hg⟩ := hA.2.2 i (hb i hi)
   have hG := hh i g hi hg
   obtain_dep ⟨x, hx⟩ := hG.value_l I ext hp hd
-  exact_pack ⟨g, x, hg, hG, hx, (spec i x).mpr ⟨hb i hi, (sat i x).mpr (Or.inl ⟨hi, g, hg, hx⟩)⟩⟩
+  exact_pack ⟨g, x, hg, hG, hx, (spec i x).mpr ⟨hb i hi, (Or.inl ⟨hi, g, hg, hx⟩)⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -162,14 +165,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Pe_repr_d.update_l {b D X R a i g a'} (h : Pe_repr_d I b D X R a)
+theoremₛ Pe_repr_d.update_l {b D X R a i g a'} (h : Pe_repr_d I b D X R a)
     (hg : Rf_fun_d I X R D g) (ha : Senv_update_d I a i g a') : Pe_repr_d I b D X R a' := by
   intro j f hj hf
   rcases (ha.2 j f).mp hf with ⟨_, rfl⟩ | ⟨_, hf⟩
   · exact hg
   · balance [h]
 
-theorem Pe_assign_d.value_l {b D X R a f p i g x} (h : Pe_assign_d I b D X R a f p)
+theoremₛ Pe_assign_d.value_l {b D X R a f p i g x} (h : Pe_assign_d I b D X R a f p)
     (ext : Rf_ext_d I X R) (ha : M.IsSetFunction I a) (hf : M.IsSetFunction I f) (hi : M.mem i b) (hg : M.PairMember I i g a) :
     M.PairMember I i x f ↔ Rf_val_d I X R p x g := by
   obtain_dep ⟨g', y, hg', hG, hy, hiy⟩ := h i hi
@@ -178,33 +181,31 @@ theorem Pe_assign_d.value_l {b D X R a f p i g x} (h : Pe_assign_d I b D X R a f
   exact ⟨fun hx => (hf.2 i x y hx hiy).symm ▸ hy,
     fun hx => (hG.unique_l I ext hx hy).symm ▸ hiy⟩
 
-theorem Pe_assign_d.agree_right_l {b D X R a f g p} (h : Pe_assign_d I b D X R a f p)
-    (k : Pe_assign_d I b D X R a g p) (ext : Rf_ext_d I X R) (ha : M.IsSetFunction I a)
-    (hf : M.IsSetFunction I f) (hg : M.IsSetFunction I g) : Senv_agree_d I b f g := by
+theoremₛ Pe_assign_d.agree_right_l {b D X R a f g p} (h : Pe_assign_d I b D X R a f p)
+    (k : Pe_assign_d I b D X R a g p) (ext ha hf) (hg : M.IsSetFunction I g) : Senv_agree_d I b f g := by
   intro i x hi
   obtain_dep ⟨s, _, hs, _⟩ := h i hi
   exact (h.value_l I ext ha hf hi hs).trans (k.value_l I ext ha hg hi hs).symm
 
-theorem pe_sat_value_l (hZF : M.Models ZF) {ω b D X R E F n r a p f}
-    (ext : Rf_ext_d I X R) (hF : Sfm_d I ω n F) (hB : Sbound_d I F b) (hr : M.mem r n) (hE : M.IsFunctionSpace I E ω X)
+theoremₛ pe_sat_value_l (hZF : M.Models ZF) {ω b D X R E F n r a p f}
+    (ext) (hF : Sfm_d I ω n F) (hB : Sbound_d I F b) (hr : M.mem r n) (hE : M.IsFunctionSpace I E ω X)
     (ha : M.mem a E) (hf : M.mem f E) (he : Pe_assign_d I b D X R a f p) :
     Pe_sat_d I b D X R E F n r a p ↔ Ssat_d I X R E F n r f := by
   refine ⟨fun ⟨g, hg, hk, hs⟩ => ?_, fun hs => ⟨f, hf, he, hs⟩⟩
   balance [Iff.mp, ssat_agree_l, hk.agree_right_l, ((hE a).mp ha).1, ((hE g).mp hg).1, ((hE f).mp hf).1]
 
-theorem pe_sat_full_l (hZF : M.Models ZF) {ω b D X R E F n r a p}
-    (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F)
-    (hB : Sbound_d I F b) (hb : M.MemberSubset b ω) (hr : M.mem r n)
+theoremₛ pe_sat_full_l (hZF) {ω b D X R E F n r a p}
+    (ext hE hF hB) (hb : M.MemberSubset b ω) (hr)
     (ha : M.mem a E) (hh : Pe_repr_d I ω D X R a) (hp : M.mem p X) (hd : M.PairMember I p D R) :
     Pe_sat_d I b D X R E F n r a p ↔ Pe_sat_d I ω D X R E F n r a p := by
   obtain_dep ⟨f, hf, he⟩ := pe_value_exists_l I hZF ext hE ha (fun _ h => h) hp hd hh
   exact ⟨fun ht => ⟨f, hf, he, (pe_sat_value_l I hZF ext hF hB hr hE ha hf (fun i hi => he i (hb i hi))).mp ht⟩,
     fun ⟨g, hg, hk, ht⟩ => ⟨g, hg, fun i hi => hk i (hb i hi), ht⟩⟩
 
-theorem pe_sat_atom_l (hZF : M.Models ZF) {ω b D X R E F n H r z i j a p g l x y}
-    (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F)
-    (hH : Seval_d I X R E F n H) (hB : Sbound_d I F b) (hb : M.MemberSubset b ω)
-    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) (hp : M.mem p X) (hd : M.PairMember I p D R)
+theoremₛ pe_sat_atom_l (hZF) {ω b D X R E F n H r z i j a p g l x y}
+    (ext hE hF)
+    (hH : Seval_d I X R E F n H) (hB hb)
+    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) (hp hd)
     (hc : M.PairMember I r z F) (e : Bool) (hs : Sop_d I (if e then 1 else 0) z i j)
     (hig : M.PairMember I i g a) (hjl : M.PairMember I j l a) (hx : Rf_val_d I X R p x g) (hy : Rf_val_d I X R p y l) :
     Pe_sat_d I b D X R E F n r a p ↔ if e then x = y else M.PairMember I x y R := by
@@ -216,22 +217,18 @@ theorem pe_sat_atom_l (hZF : M.Models ZF) {ω b D X R E F n H r z i j a p g l x 
   · balance [ssat_rel_l]
   · balance [ssat_eq_l]
 
-theorem pe_sat_nor_l (hZF : M.Models ZF) {ω b D X R E F n H r z i j a p}
-    (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F)
-    (hH : Seval_d I X R E F n H) (hB : Sbound_d I F b) (hb : M.MemberSubset b ω)
-    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) (hp : M.mem p X) (hd : M.PairMember I p D R)
-    (hc : M.PairMember I r z F) (hs : Sop_d I 2 z i j) (hi : M.mem i n) (hj : M.mem j n) :
+theoremₛ pe_sat_nor_l (hZF) {ω b D X R E F n H r z i j a p}
+    (ext hE hF hH hB hb)
+    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) (hp hd hc) (hs : Sop_d I 2 z i j) (hi : M.mem i n) (hj : M.mem j n) :
     Pe_sat_d I b D X R E F n r a p ↔ ¬ (Pe_sat_d I b D X R E F n i a p ∨ Pe_sat_d I b D X R E F n j a p) := by
   obtain_dep ⟨f, hf, he⟩ := pe_value_exists_l I hZF ext hE ha hb hp hd hh
   exact (pe_sat_value_l I hZF ext hF hB ((hF.2.1.2.2 r).mpr ⟨z, hc⟩) hE ha hf he).trans
     ((ssat_nor_l I hZF hF hH hc hs hf).trans (not_congr (or_congr
       (pe_sat_value_l I hZF ext hF hB hi hE ha hf he).symm (pe_sat_value_l I hZF ext hF hB hj hE ha hf he).symm)))
 
-theorem pe_sat_ex_intro_l (hZF : M.Models ZF) {ω b D X R E F n H r z i j a a' g p}
-    (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F)
-    (hH : Seval_d I X R E F n H) (hB : Sbound_d I F b) (hb : M.MemberSubset b ω)
-    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) (hp : M.mem p X) (hd : M.PairMember I p D R)
-    (hc : M.PairMember I r z F) (hs : Sop_d I 3 z i j) (hi : M.mem i ω) (hj : M.mem j n)
+theoremₛ pe_sat_ex_intro_l (hZF) {ω b D X R E F n H r z i j a a' g p}
+    (ext hE hF hH hB hb)
+    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) (hp hd hc) (hs : Sop_d I 3 z i j) (hi : M.mem i ω) (hj)
     (hg : Rf_fun_d I X R D g) (hu : Senv_update_d I a i g a') (ht : Pe_sat_d I b D X R E F n j a' p) :
     Pe_sat_d I b D X R E F n r a p := by
   obtain_dep ⟨f, hf, he⟩ := pe_value_exists_l I hZF ext hE ha hb hp hd hh
@@ -255,7 +252,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_diagonal_l {ω c X R D A B C} (hω : M.IsOmega ω)
+theoremₛ sc_diagonal_l {ω c X R D A B C} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R)
     (hD : M.mem D X) (hA : M.mem A X) (hB : M.mem B X) (hC : M.mem C X)
@@ -317,7 +314,7 @@ set_predicate Pe_context_d / pe_context_m (ω c X R D E) in M using I :=
     ∀ x ∈ X, ∃ f, spw_fun(X, R, D, f) ∧ ∀ v ∈ X, spw_entry(v, D, R) → spw_value(X, R, v, x, f)⟫
 
 /-- 配对和乘积在当前原结构中直接构造常值图。 -/
-theorem sc_pe_context_l {ω c Y S D E : M.Domain} (model : Smdl_d I c Y S)
+theoremₛ sc_pe_context_l {ω c Y S D E} (model : Smdl_d I c Y S)
     (ext : Rf_ext_d I Y S)
     (algebra : ∀ ρ : Env (smdl_structure_l I (R := S) model.2.1) 0, Formula.satisfies ρ sc_algebra_m)
     (hD : M.mem D Y) (hE : M.IsFunctionSpace I E ω Y) : Pe_context_d I ω c Y S D E := by
@@ -351,7 +348,7 @@ set_predicate Pe_row_check_d / pe_row_m (b t D X R E F n m G r u) in M using I s
     (ssat_sat_l(X, R, E, F, n, r, f) ↔ ssat_sat_l(X, R, E, G, m, u, a)))⟫
 
 
-theorem pe_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b t D X R E F n m G r u : Term d) :
+theoremₛ pe_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b t D X R E F n m G r u : Term d) :
     Formula.satisfies ρ (pe_row_m (𝒞 := 𝒞) b t D X R E F n m G r u) ↔
       Pe_row_d I (b.eval ρ) (t.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ)
         (F.eval ρ) (n.eval ρ) (m.eval ρ) (G.eval ρ) (r.eval ρ) (u.eval ρ) := by
@@ -364,14 +361,14 @@ set_predicate Pe_state_d / pe_state_m (ω b t F n k m G T) in M using I :=
   ⟪spw_fm(ω, m, G) ∧ spw_fn(T, k, m) ∧ ∀ c X R D E,
     Pe_context_d(ω, c, X, R, D, E) → ∀ r u, spw_entry(r, u, T) → spw_row(b, t, D, X, R, E, F, n, m, G, r, u)⟫
 
-theorem Pe_row_d.extend_l (hZF : M.Models ZF) {ω b t D X R E F n m G r u v J z}
+theoremₛ Pe_row_d.extend_l (hZF : M.Models ZF) {ω b t D X R E F n m G r u v J z}
     (h : Pe_row_d I b t D X R E F n m G r u) (hG : Sfm_d I ω m G)
     (hg : Sbuild_d I ω m G v J z) (hu : M.mem u m) : Pe_row_d I b t D X R E F n v J r u :=
   fun p a f hp ha hf hD ht he => (h p a f hp ha hf hD ht he).trans (hg.sat_l I hZF hG hu X R E a)
 
-theorem pe_state_append_l (hZF : M.Models ZF) {ω b t F n k m G T l v J z}
+theoremₛ pe_state_append_l (hZF) {ω b t F n k m G T l v J z}
     (hω : M.IsOmega ω) (hk : M.mem k ω) (hl : M.SuccessorOf l k) (h : Pe_state_d I ω b t F n k m G T)
-    (hg : Sbuild_d I ω m G v J z) (hz : ∀ c X R D E, Pe_context_d I ω c X R D E → Pe_row_d I b t D X R E F n v J k z) :
+    (hg) (hz : ∀ c X R D E, Pe_context_d I ω c X R D E → Pe_row_d I b t D X R E F n v J k z) :
     ∃ U, Pe_state_d I ω b t F n l v J U := by
   have hko := hω.members_areOrdinals (ZF.modelsKP hZF) k hk
   have seq : M.IsSequenceOfLength I T k := ⟨hko, h.2.1.1, h.2.1.2.1⟩
@@ -398,7 +395,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem pe_atom_step_l (hZF : M.Models ZF) {ω b t F n m G r z i j σ}
+theoremₛ pe_atom_step_l (hZF : M.Models ZF) {ω b t F n m G r z i j σ}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hb : Sbound_d I F b)
     (hG : Sfm_d I ω m G) (hc : M.PairMember I r z F)
     (e : Bool) (hs : Sop_d I (if e then 1 else 0) z i j)
@@ -442,8 +439,8 @@ theorem pe_atom_step_l (hZF : M.Models ZF) {ω b t F n m G r z i j σ}
     · balance [ssat_eq_l]
   exact old.trans (new.trans value).symm
 
-theorem pe_nor_step_l (hZF : M.Models ZF) {ω b t F n m G r c i j u v}
-    (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hG : Sfm_d I ω m G)
+theoremₛ pe_nor_step_l (hZF) {ω b t F n m G r c i j u v}
+    (hω hF hG)
     (hc : M.PairMember I r c F) (hs : Sop_d I 2 c i j) (hu : M.mem u m) (hv : M.mem v m) :
     ∃ l J k, Sbuild_d I ω m G l J k ∧ ∀ c X R D E, Pe_context_d I ω c X R D E →
       Pe_row_d I b t D X R E F n m G i u → Pe_row_d I b t D X R E F n m G j v →
@@ -467,7 +464,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem pe_ex_step_l {ω F n b t m G r z i j v u σ}
+theoremₛ pe_ex_step_l {ω F n b t m G r z i j v u σ}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hG : Sfm_d I ω m G)
     (hc : M.PairMember I r z F) (hs : Sop_d I 3 z i j) (hv : M.mem v m) (hσ : M.mem σ ω)
     (hi : M.mem i σ) (hb : M.mem b σ) (hu : M.mem u σ)
@@ -525,7 +522,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem pe_compile_bound_l {ω F n b t}
+theoremₛ pe_compile_bound_l {ω F n b t}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hb : M.mem b ω)
     (hB : Sbound_d I F b) (ht : M.SuccessorOf t b) :
     ∃ m G T, Pe_state_d I ω b t F n n m G T := by
@@ -539,18 +536,10 @@ theorem pe_compile_bound_l {ω F n b t}
   have uσ : M.MemberSubset u σ := fun i hi => (hσ i).mpr (Or.inl hi)
   have bσ : M.MemberSubset b σ := fun i hi => uσ i (tu i (bt i hi))
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  let ρ : Env M 5 := ⟨Fin.cases t (Fin.cases n (Fin.cases F (Fin.cases b (fun _ => ω)))), fun _ => ω⟩
-  let φ : UnarySchema 5 := {
-    code := closedₛ .imp (Formula.subset .newest (.bound 2)) (.existsE (.existsE (.existsE
-      (pe_state_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 4)
-        (.bound 6) (.bound 5) (.bound 3) (.bound 2) (.bound 1) .newest)))) }
-  have hφ k : φ.denote ρ k ↔ (M.MemberSubset k n → ∃ m G T, Pe_state_d I ω b t F n k m G T) := by
-    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
-      Formula.satisfies_exists_iff, pe_state_sat_l I hZF.1]; rfl
   have build : ∀ k, M.mem k ω → M.MemberSubset k n → ∃ m G T, Pe_state_d I ω b t F n k m G T := by
     apply hω.induction (fun k => M.MemberSubset k n → ∃ m G T, Pe_state_d I ω b t F n k m G T)
-    · obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨A, fun k => (hA k).trans (and_congr_right fun _ => hφ k)⟩
+    · obtainₛ A, hA := ⟪k ∈ ω | (k ⊆ n → ∃ m G T, Pe_state_d(ω, b, t, F, n, k, m, G, T))⟫ using I
+      exact ⟨A, hA⟩
     · intro e he _
       have seq := Structure.IsSequenceOfLength.empty I he
       have empty : ∀ i j, ¬ M.PairMember I i j e := fun _ _ ⟨p, _, hp⟩ => he p hp
@@ -588,7 +577,7 @@ theorem pe_compile_bound_l {ω F n b t}
   exact build n hF.1 (fun _ h => h)
 
 /-- 同一翻译程序适用于所有实际源环境，覆盖每一条内部指令。 -/
-theorem pe_compile_l {ω F n} (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) :
+theoremₛ pe_compile_l .. (hω hF) :
     ∃ b t m G T, M.mem b ω ∧ Sbound_d I F b ∧ M.SuccessorOf t b ∧ M.mem t ω ∧
       Pe_state_d I ω b t F n n m G T := by
   obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
@@ -610,7 +599,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一翻译程序的分离方程在任意实际源中读作逐点真值集合。 -/
-theorem pe_separation_l {ω c X R D E F n r b t m G T k a aD A}
+theoremₛ pe_separation_l {ω c X R D E F n r b t m G T k a aD A}
     (hω : M.IsOmega ω) (context : Pe_context_d I ω c X R D E)
     (hb : M.mem b ω) (ht : M.SuccessorOf t b) (h : Pe_state_d I ω b t F n n m G T)
     (hrk : M.PairMember I r k T) (ha : M.mem a E) (hh : Pe_repr_d I b D X R a)
@@ -653,12 +642,10 @@ theorem pe_separation_l {ω c X R D E F n r b t m G T k a aD A}
     exact ⟨a', hu, by balance [Iff.mp, read]⟩
 
 /-- 传递隶属源的同一分离方程只在此处读作背景集合。 -/
-theorem pe_separation_mem_l {ω c X R D E F n r b t m G T k a aD A}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
-    (context : Pe_context_d I ω c X R D E) (hA : M.mem A X)
-    (hb : M.mem b ω) (ht : M.SuccessorOf t b) (h : Pe_state_d I ω b t F n n m G T)
-    (hrk : M.PairMember I r k T) (ha : M.mem a E) (hh : Pe_repr_d I b D X R a)
-    (hDa : Senv_update_d I a b D aD) : Ssep_d I X R E G m k t aD D A ↔
+theoremₛ pe_separation_mem_l {ω c X R D E F n r b t m G T k a aD A}
+    (hω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
+    (context) (hA : M.mem A X)
+    (hb ht h hrk ha hh hDa) : Ssep_d I X R E G m k t aD D A ↔
       ∀ p, M.mem p A ↔ M.mem p D ∧ Pe_sat_d I b D X R E F n r a p := by
   have hD := context.2.2.2.1
   apply (ssep_relation_l I hX hm hD hA).symm.trans
@@ -672,11 +659,11 @@ theorem pe_separation_mem_l {ω c X R D E F n r b t m G T k a aD A}
     · exact iff_of_false (fun h => hp (hX A hA p h)) (fun h => hp (hX D hD p h.1))
   · exact fun h p hp => (mem p A hp hA).trans ((h p).trans (and_congr (mem p D hp hD).symm Iff.rfl))
 
-theorem sc_pe_trace_l {ω c X R D E F n r b a}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
+theoremₛ sc_pe_trace_l {ω c X R D E F n r b a}
+    (hω hX hm)
     (theory : Sc_theory_d I ω X R) (hD : M.mem D X) (hE : M.IsFunctionSpace I E ω X)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hb : M.mem b ω) (hB : Sbound_d I F b)
-    (ha : M.mem a E) (hh : Pe_repr_d I b D X R a) :
+    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hb) (hB : Sbound_d I F b)
+    (ha hh) :
     ∃ A, M.mem A X ∧ ∀ p, M.mem p A ↔ M.mem p D ∧ Pe_sat_d I b D X R E F n r a p := by
   obtain_dep ⟨t, ht, htω⟩ := hω.1.2 b hb
   obtain_dep ⟨m, G, T, h⟩ := pe_compile_bound_l hZF hω hF hb hB ht
@@ -688,10 +675,9 @@ theorem sc_pe_trace_l {ω c X R D E F n r b a}
     hb ht h hrk ha hh hDa).mp hA⟩
 
 /-- 任意内部程序、任意原关系函数码赋值的真值集，实际属于同一原始模型。 -/
-theorem sc_pe_trace_raw_l {ω c Y S D E F n r b a}
-    (hω : M.IsOmega ω) (context : Pe_context_d I ω c Y S D E) (theory : Sc_theory_d I ω Y S)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hb : M.mem b ω) (hB : Sbound_d I F b)
-    (ha : M.mem a E) (hh : Pe_repr_d I b D Y S a) :
+theoremₛ sc_pe_trace_raw_l {ω c Y S D E F n r b a}
+    (hω) (context : Pe_context_d I ω c Y S D E) (theory : Sc_theory_d I ω Y S)
+    (hF hr hb hB ha) (hh : Pe_repr_d I b D Y S a) :
     ∃ A, M.mem A Y ∧ ∀ p, M.mem p Y →
       (M.PairMember I p A S ↔ M.PairMember I p D S ∧ Pe_sat_d I b D Y S E F n r a p) := by
   have hD := context.2.2.2.1
@@ -716,7 +702,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_pe_witness_l {ω c X R D E F n V r z i j b a A}
+theoremₛ sc_pe_witness_l {ω c X R D E F n V r z i j b a A}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (uniform : Sc_uniform_d I ω X R D) (hD : M.mem D X) (hE : M.IsFunctionSpace I E ω X)
     (hF : Sfm_d I ω n F) (hV : Seval_d I X R E F n V) (hc : M.PairMember I r z F)

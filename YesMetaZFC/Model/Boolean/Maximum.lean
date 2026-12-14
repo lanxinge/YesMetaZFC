@@ -16,7 +16,7 @@ namespace CB_alg
 variable {B : Type u} (𝔹 : CB_alg B)
 
 /-- 任意布尔族都有保持上确界的不交细化，指标仍是原布尔值域的子集。 -/
-theorem disjoint_refinement (p : B → Prop) :
+theoremₛ disjoint_refinement (p : B → Prop) :
     ∃ q : B → Prop,
       (∀ b, q b → b ≠ 𝔹.bot ∧ ∃ c, p c ∧ 𝔹.le b c) ∧
       (∀ b c, q b → q c → b ≠ c → 𝔹.meet b c = 𝔹.bot) ∧
@@ -112,16 +112,15 @@ noncomputable def root_sum (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w :
   toWF_graph := SmallGraph.WF_graph.root_sum (fun i => (F i).toWF_graph)
   val := sum_val R F w
 
-@[simp] theorem sum_val_root (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B) (i : ι) :
+@[simp] theoremₛ sum_val_root (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B) (i : ι) :
     (root_sum R F w).val (some ⟨i, (F i).root⟩) none = w i := R.iSup_proof rfl _
 
-@[simp] theorem sum_val_step (R : Sup_order B) (F : ι → BV_graph.{u, v} B) (w : ι → B)
-    (i : ι) (a b : (F i).Domain) :
+@[simp] theoremₛ sum_val_step (R F w i) (a b : (F i).Domain) :
     (root_sum R F w).val (some ⟨i, a⟩) (some ⟨i, b⟩) = (F i).val a b := R.iSup_proof rfl _
 
 variable (𝔹 : CB_alg B)
 
-theorem sum_at_eq (F : ι → BV_graph.{u, v} B) (w : ι → B) (i : ι) (a : (F i).Domain) :
+theoremₛ sum_at_eq (F w i a) :
     bv_eq 𝔹 ((F i).at_node a) ((root_sum 𝔹.toSup_order F w).at_node (some ⟨i, a⟩)) = 𝔹.top := by
   apply eq_of_map 𝔹 _ _ (fun b => some ⟨i, b⟩) rfl
   · intro b c h; exact SmallGraph.SG_graph.Sum_edge.step i h
@@ -131,7 +130,7 @@ theorem sum_at_eq (F : ι → BV_graph.{u, v} B) (w : ι → B) (i : ι) (a : (F
     exact ⟨a, ha, hc.symm⟩
 
 /-- 并合根的隶属值恰好是各分量名称的带权上确界。 -/
-theorem sum_mem (F : ι → BV_graph.{u, v} B) (w : ι → B) (G : BV_graph.{w, v} B) :
+theoremₛ sum_mem (F w) (G : BV_graph.{w, v} B) :
     bv_mem 𝔹 G (root_sum 𝔹.toSup_order F w) =
       𝔹.iSup (fun i => 𝔹.meet (w i) (bv_eq 𝔹 G (F i))) := by
   apply 𝔹.le_antisymm
@@ -171,7 +170,7 @@ noncomputable def mix (F : ι → BV_graph.{u, v} B) (w : ι → B) : BV_graph.{
     (fun a : Σ i, (F i).Child (F i).root => (F a.1).at_node a.2)
     (fun a => 𝔹.meet (w a.1) ((F a.1).val a.2 (F a.1).root))
 
-theorem mix_mem (F : ι → BV_graph.{u, v} B) (w : ι → B) (G : BV_graph.{x, v} B) :
+theoremₛ mix_mem (F : ι → BV_graph.{u, v} B) (w : ι → B) (G : BV_graph.{x, v} B) :
     bv_mem 𝔹 G (mix 𝔹 F w) = 𝔹.iSup (fun i => 𝔹.meet (w i) (bv_mem 𝔹 G (F i))) := by
   rw [mix, sum_mem]
   simp only [BA_alg.meet_assoc]
@@ -182,7 +181,7 @@ theorem mix_mem (F : ι → BV_graph.{u, v} B) (w : ι → B) (G : BV_graph.{x, 
   exact (𝔹.meet_iSup (w i) (fun a : (F i).Child (F i).root =>
     𝔹.meet ((F i).val a (F i).root) (bv_eq 𝔹 G ((F i).at_node a)))).symm
 
-theorem mix_eq (F : ι → BV_graph.{u, v} B) (w : ι → B)
+theoremₛ mix_eq (F w)
     (hd : ∀ i j, i ≠ j → 𝔹.meet (w i) (w j) = 𝔹.bot) (i : ι) :
     𝔹.le (w i) (bv_eq 𝔹 (mix 𝔹 F w) (F i)) := by
   classical
@@ -215,7 +214,7 @@ universe u
 variable {B : Type u} (𝔹 : CB_alg B)
 
 /-- 尊重布尔值等号的谓词，其存在量词值由一个实际名称取得。 -/
-theorem maximum (p : BV_graph.{u, u} B → B)
+theoremₛ maximum (p : BV_graph.{u, u} B → B)
     (h : ∀ G H, 𝔹.le (𝔹.meet (bv_eq 𝔹 G H) (p G)) (p H)) :
     ∃ G, p G = 𝔹.iSup p := by
   obtain_dep ⟨q, hq, hd, hs⟩ := 𝔹.disjoint_refinement (fun b => ∃ G, p G = b)

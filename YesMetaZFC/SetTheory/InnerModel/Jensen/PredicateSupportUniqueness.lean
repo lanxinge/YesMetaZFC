@@ -12,8 +12,8 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem ra_r1_gen_range_sub_l (Z : M.Models ZF)
-    {ω ρ B j A α C c R p A₁ b₁ Y₁ e₁ R₁ u₁ g₁ A₂ Y₂ e₂ R₂ u₂ g₂ x x' : M.Domain}
+private theoremₛ ra_r1_gen_range_sub_l (Z : M.Models ZF)
+    {ω ρ B j A α C c R p A₁ b₁ Y₁ e₁ R₁ u₁ g₁ A₂ Y₂ e₂ R₂ u₂ g₂ x x'}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ B) (cl : Rd_closed_d B)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hc : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
@@ -68,21 +68,13 @@ private theorem ra_r1_gen_range_sub_l (Z : M.Models ZF)
   exact ⟨y.val,eq ▸ yy⟩
 
 /-- 同一低层嵌入和同一目标参数唯一确定满足生成条件的 Σ₁ 延拓。 -/
-theorem ra_r1_extension_unique_l (Z : M.Models ZF)
-    {ω ρ B j A α C c R p A₁ b₁ Y₁ e₁ R₁ u₁ g₁ A₂ b₂ Y₂ e₂ R₂ u₂ g₂ : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ B) (cl : Rd_closed_d B)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hc : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) j B C)
-    (ob₁ : M.IsOrdinal b₁) (h₁ : Ja_value_d A₁ b₁ Y₁)
+theoremₛ ra_r1_extension_unique_l (Z)
+    {ω ρ B j A α C c R p A₁ b₁ Y₁ e₁ R₁ u₁ g₁ A₂ b₂ Y₂ e₂ R₂ u₂ g₂}
+    (hw lim low cl oa hC hc fn ob₁ h₁)
     (ob₂ : M.IsOrdinal b₂) (h₂ : Ja_value_d A₂ b₂ Y₂)
-    (s₁ : Spred_d (kp_pair_l (ZF.modelsKP Z)) e₁ Y₁ A₁ R₁)
-    (s₂ : Spred_d (kp_pair_l (ZF.modelsKP Z)) e₂ Y₂ A₂ R₂)
+    (s₁ s₂)
     (f₁ : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) e₁ R₁ c R g₁ s₁.1 hc.1)
-    (f₂ : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) e₂ R₂ c R g₂ s₂.1 hc.1)
-    (ext₁ : ∀ x y, Rd_entry_d x y j → Rd_entry_d x y g₁)
-    (ext₂ : ∀ x y, Rd_entry_d x y j → Rd_entry_d x y g₂)
-    (p₁ : Rd_entry_d u₁ p g₁) (p₂ : Rd_entry_d u₂ p g₂)
+    (f₂ ext₁ ext₂ p₁ p₂)
     (gen₁ : Ra_r1_gen_d (ZF.modelsKP Z) ω e₁ Y₁ ρ u₁)
     (gen₂ : Ra_r1_gen_d (ZF.modelsKP Z) ω e₂ Y₂ ρ u₂) :
     Y₁ = Y₂ ∧ A₁ = A₂ ∧ g₁ = g₂ ∧ u₁ = u₂ := by

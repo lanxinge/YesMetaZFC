@@ -52,29 +52,29 @@ noncomputable def mapping (site : Site) (parameterCount : Nat) :
   | .replacementSecond => Axioms.Schema.ReplacementEmbedding.secondOutput
   | .replacementImage => Axioms.Schema.ReplacementEmbedding.imageBody
 
-theorem table_eq_encodeMap (site : Site) (parameterCount : Nat) :
+theoremₛ table_eq_encodeMap (site : Site) (parameterCount : Nat) :
     site.table parameterCount = encodeMap (site.mapping parameterCount) := by
   cases site <;> simp [table, mapping, sourceDepth, encodeMap, List.ofFn_succ,
     BoundEmbedding.unaryUnderTwo, BoundEmbedding.binaryUnderOne, BoundEmbedding.binaryUnderTwo,
     Axioms.Schema.ReplacementEmbedding.firstOutput, Axioms.Schema.ReplacementEmbedding.secondOutput,
     Axioms.Schema.ReplacementEmbedding.imageBody]
 
-@[simp] theorem table_length (site : Site) (parameterCount : Nat) :
+@[simp] theoremₛ table_length (site parameterCount) :
     (site.table parameterCount).length = site.sourceDepth parameterCount := by
   rw [table_eq_encodeMap, encodeMap_length]
 
-@[simp] theorem table_valid (site : Site) (parameterCount : Nat) :
+@[simp] theoremₛ table_valid (site parameterCount) :
     valid (site.targetDepth parameterCount) (site.table parameterCount) = true := by
   rw [table_eq_encodeMap, valid_encodeMap]
 
 /-- 六个位置的原始输入识别都使用实际源作用域，没有额外的有限护栏。 -/
-theorem run_isSome (site : Site) (parameterCount : Nat) (input : Tree) :
+theoremₛ run_isSome (site parameterCount) (input : Tree) :
     (run (site.targetDepth parameterCount) (site.table parameterCount) input).isSome =
       SchemaBody.check (site.sourceDepth parameterCount) input := by
   rw [SchemaRename.run_isSome, table_valid, Bool.true_and]
   exact congrArg (fun depth => SchemaBody.check depth input) (table_length site parameterCount)
 
-theorem run_encode (site : Site) (parameterCount : Nat)
+theoremₛ run_encode (site parameterCount)
     (body : Project.Formula 1 (site.sourceDepth parameterCount)) (hClosed : body.FreeClosed) :
     run (site.targetDepth parameterCount) (site.table parameterCount) (ProjectEncode.formula body) =
       some (ProjectEncode.formula (body.rename (site.mapping parameterCount))) := by

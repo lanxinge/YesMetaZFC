@@ -20,10 +20,10 @@ set_predicate It_native_quality_d / it_native_quality_m (ω κ L F) in M using h
 
 noncomputable def it_native_quality0_m : Formula 1 4 :=
   it_native_quality_m (.bound 3) (.bound 2) (.bound 1) .newest
-theorem it_native_quality0_closed_l : it_native_quality0_m.FreeClosed := by
+theoremₛ it_native_quality0_closed_l : it_native_quality0_m.FreeClosed := by
   simp -implicitDefEqProofs [it_native_quality0_m]
 
-theorem it_native_quality_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L F : Term d) :
+theoremₛ it_native_quality_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (it_native_quality_m ω κ L F) ↔
       ∃ δ X K R, V_d (kp_pair_l hKP) δ X ∧ M.IsLimitOrdinal δ ∧
         Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) K X R ∧
@@ -59,13 +59,13 @@ set_predicate It_owner_native_d / it_owner_m (Ω c κ L F) in M
   ⟪∃ X R w z, Smdl_d(c, X, R) ∧ rr_layer_sat_l(Ω, X, R, w, z) ∧
     rr_truth_sat_l(X, R, consₛ(F,consₛ(L,consₛ(κ,constₛ(1,w)))))⟫
 
-@[simp] theorem it_owner_closed_l {d} (Ω c κ L F : Term d)
+@[simp] theoremₛ it_owner_closed_l {d} (Ω c κ L F : Term d)
     (hΩ : Ω.freeSupport = []) (hc : c.freeSupport = []) (hκ : κ.freeSupport = [])
     (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed := by
   balance [it_owner_m_freeClosed]
 
-theorem it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (Ω c κ L F : Term d) :
+theoremₛ it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    .. (ρ Ω c κ L F) :
     Formula.satisfies ρ (it_owner_m Ω c κ L F) ↔
       It_owner_d I (Ω.eval ρ) (c.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
   rw [it_owner_read_l I hE]
@@ -74,7 +74,7 @@ theorem it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extension
 
 variable (I : kpair_convention_l.Interpretation M)
 
-theorem it_owner_l {Ω c X R z : M.Domain} (model : Smdl_d I c X R)
+theoremₛ it_owner_l {Ω c X R z} (model : Smdl_d I c X R)
     (hN : (smdl_structure_l I (R := R) model.2.1).Models KP)
     (w κ L F δ V K S : (smdl_structure_l I (R := R) model.2.1).Domain)
     (numbers : Rr_layer_d I Ω X R w.val z)
@@ -99,7 +99,7 @@ set_predicate It_owned_d / it_owned_m (Ω Q E) in M using I :=
   ⟪∀ i p κ L F, esp_entry(i, p, E) → It_payload_d(p, κ, L, F) →
     ∃ c, esp_entry(i, c, Q) ∧ it_owner_sat_l(Ω, c, κ, L, F)⟫
 
-theorem It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E' : M.Domain}
+theoremₛ It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E'}
     (extension : It_extension_d α ξ k T Q G E β U Q' G' E')
     (old : It_owned_d I Ω Q E)
     (last : ∀ p κ L F, Rd_entry_d ξ p E' → It_payload_d p κ L F →
@@ -110,17 +110,15 @@ theorem It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E' : M.Domain}
   · obtain_dep ⟨c,hc,quality⟩ := old i p κ L F ((extension.2.2.2.2.2 i p eq).mp hp) payload
     exact ⟨c,extension.2.2.1 i c hc,quality⟩
 
-theorem It_extension_d.owned_pad_l {Ω α ξ k T Q G E β U Q' G' E' : M.Domain}
-    (extension : It_extension_d α ξ k T Q G E β U Q' G' E')
-    (old : It_owned_d I Ω Q E)
+theoremₛ It_extension_d.owned_pad_l ..
+    (extension old)
     (empty : ∀ p, Rd_entry_d ξ p E' → ∀ x, ¬ M.mem x p) : It_owned_d I Ω Q' E' :=
   extension.owned_l I old (by
     rintro p κ L F hp ⟨r,⟨a,b,_,_,pair⟩,_⟩
     exact (empty p hp a ((pair a).mpr (Or.inl rfl))).elim)
 
-theorem It_extension_d.owned_apply_l {Ω α ξ k T Q G E β U Q' G' E' c p κ L F : M.Domain}
-    (extension : It_extension_d α ξ k T Q G E β U Q' G' E')
-    (old : It_owned_d I Ω Q E)
+theoremₛ It_extension_d.owned_apply_l {Ω α ξ k T Q G E β U Q' G' E' c p κ L F}
+    (extension old)
     (unique : ∀ i x y, Rd_entry_d i x E' → Rd_entry_d i y E' → x = y)
     (move : Rd_entry_d ξ p E') (payload : It_payload_d p κ L F)
     (node : Rd_entry_d ξ c Q') (quality : It_owner_d I Ω c κ L F) : It_owned_d I Ω Q' E' :=

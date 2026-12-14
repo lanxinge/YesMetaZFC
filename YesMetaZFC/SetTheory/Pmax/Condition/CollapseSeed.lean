@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.Embedding.FiniteSupport
 import YesMetaZFC.SetTheory.Pmax.Condition.ArchiveCollect
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.SetTheory.Pmax.Condition.CollapseNS
@@ -12,28 +13,8 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-/-- 每个程序是自然数上实际有限赋值的一行，完整查询码表遗传可数。 -/
-theorem co_code_hchi_l {ω χ K P L C : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
-    (codes : Scode_d I ω C) : M.mem P K ∧ M.mem L K ∧ M.mem C K := by
-  have tr := ZF.h_transitive_l I Z layer
-  have wK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer wχ
-  have pK := ZFC.h_product_l CM hw reg wχ layer wK wK prod
-  have lK := ZFC.h_product_l CM hw reg wχ layer wK pK ops
-  obtain_dep ⟨J,jK,space⟩ := ZFC.h_fseq_l CM hw reg wχ layer lK
-  refine ⟨pK,lK,ZFC.h_small_closed_l I CM hw reg wχ layer ?_ wχ (scode_countable_l I Z hw codes)⟩
-  intro a aC
-  obtain_dep ⟨n,F,k,pair,program,kn⟩ := (codes a).mp aC
-  have nw := program.1
-  have kω := hw.transitive kp n nw k kn
-  have seq : M.IsSetFunctionFromTo I F n L := ⟨program.2.1.2.1,program.2.1.2.2,fun r rn => by
-    obtain_dep ⟨c,rc⟩ := (program.2.1.2.2 r).mp rn
-    exact ⟨c,sfm_node_mem_l I Z hw prod ops (hw.transitive kp n nw r rn) (program.2.2 r c rc),rc⟩⟩
-  balance [ZFC.h_kpair_l, (tr J jK F ((space F).mpr ⟨n,nw,seq⟩)), (tr ω wK k kω)]
-
 /-- 可数传递根与实际有限程序表共用一个可数传递容器。 -/
-theorem co_fixed_root_support_l {ω Ω P L C z c X R κ J a : M.Domain}
+theoremₛ co_fixed_root_support_l {ω Ω P L C z c X R κ J a}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (empty : ∀ x, ¬ M.mem x z)
     (model : Smem_d I c X R) (trX : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω)
     (κX : M.mem κ X) (JX : M.mem J X) (aX : M.mem a X)
@@ -41,12 +22,12 @@ theorem co_fixed_root_support_l {ω Ω P L C z c X R κ J a : M.Domain}
     ∃ B u, M.TransitiveSet B ∧ M.IsSetInjectionFromTo I u B ω ∧
       (∀ i : Fin 9, M.mem ([ω,P,L,C,z,c,κ,J,a].get i) B) ∧
       ∃ p, M.mem p B ∧ Rt_tuple_d (fun i : Fin 3 => [X,J,a].get i) p := by
-  obtain_dep ⟨id,ei⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ei := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨id,ei.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ei.1⟩ hΩ
   obtain_dep ⟨K,layer⟩ := ZF.h_exists_l I Z reg.isCardinal
   let tr := ZF.h_transitive_l I Z layer
-  obtain_dep ⟨pK,lK,codesK⟩ := co_code_hchi_l CM hw reg wΩ layer prod ops codes
+  obtain_dep ⟨pK,lK,codesK⟩ := scode_h_l CM hw reg wΩ layer prod ops codes
   have xK := (layer X).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal trX (fun _ h => h) wΩ count)
   have rK := ZFC.h_relation_l CM hw reg wΩ layer xK xK (R := R) (fun p hp => by
     obtain_dep ⟨x,y,pair⟩ := model.1.2.2.1 p hp
@@ -69,7 +50,7 @@ theorem co_fixed_root_support_l {ω Ω P L C z c X R κ J a : M.Domain}
   obtain_dep ⟨B,μ,tc,μΩ,small⟩ := (layer p).mp pK
   obtain_dep ⟨f,fi⟩ := small
   obtain_dep ⟨g,gi⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
-  obtain_dep ⟨u,ui⟩ := ZF.exists_compositionInjection Z I fi gi
+  obtainₛ u, ui := ⟪g ∘ f⟫ via fi, gi
   have all := Rt_tuple_d.members_l (k := 9) (v := v) pair tc.1 tc.2.1
   have slots : ∀ i : Fin 9, [ω,P,L,C,z,c,κ,J,a].get i = v i.castSucc := by
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
@@ -85,7 +66,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 目标内可数的传递容器有原像时，原像就是该容器，并逐点固定其成员。 -/
-theorem co_countable_transitive_preimage_l {ω c d X R Y S f A B u : M.Domain}
+theoremₛ co_countable_transitive_preimage_l {ω c d X R Y S f A B u}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y f)
     (wX : M.mem ω X) (ab : Rd_entry_d A B f) (bt : M.TransitiveSet B)
@@ -116,10 +97,10 @@ set_predicate Co_member0_d / co_member0_m (d Y R) in M using (Extensional M) :=
   ⟪Smdl0_d(d,Y,R) ∧ Formula.satisfies_isTransitive_iff(Y) ∧
     ∀ x ∈ Y, ∀ y ∈ Y, rd_entry0_sat_l(x,y,R) ↔ x ∈ y⟫
 
-theorem co_member0_delta_l {n} (d Y R : Term n) : (co_member0_m d Y R).IsDelta0 :=
+theoremₛ co_member0_delta_l {n} (d Y R : Term n) : (co_member0_m d Y R).IsDelta0 :=
   .conj (smdl0_delta_l ..) (.conj (Formula.isTransitive_delta0 ..) (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (.mem ..)))))
 
-theorem co_member0_iff_l (kp : M.Models KP) {d Y R : M.Domain} :
+theoremₛ co_member0_iff_l (kp : M.Models KP) {d Y R} :
     Co_member0_d d Y R ↔ M.TransitiveSet Y ∧ Smem_d (kp_pair_l kp) d Y R := by
   constructor
   · rintro ⟨model,tr,read⟩
@@ -136,7 +117,7 @@ set_predicate Co_c1_last0_d / co_c1_last0_m (v:29) in M using (Extensional M) :=
     rd_entry0_sat_l(v[9] ,v[18] ,v[23]) ∧ rd_entry0_sat_l(v[10] ,v[24] ,v[23]) ∧
     rd_entry0_sat_l(v[26] ,v[27] ,v[23]) ∧ Co_ns_trace0_d(v[24] ,v[21] ,v[19])⟫
 
-theorem co_c1_last0_delta_l {n} (v : Fin 29 → Term n) : (co_c1_last0_m v).IsDelta0 :=
+theoremₛ co_c1_last0_delta_l {n} (v : Fin 29 → Term n) : (co_c1_last0_m v).IsDelta0 :=
   .conj (KP.succ0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (.conj (co_member0_delta_l ..) (.conj (it_map0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (co_ns_trace0_delta_l ..))))))))
@@ -146,7 +127,7 @@ set_predicate Co_c1_cert0_d / co_c1_cert0_m (v:29) in M using kp, kp.1 :=
   ⟪Il_history0_d(v[0] ,v[1] ,v[2] ,v[3] ,v[4] ,v[5] ,v[6] ,v[7] ,v[8] ,v[9] ,v[10] ,v[11] ,
     v[12] ,v[13] ,v[14] ,v[15] ,v[16]) ∧ Co_c1_last0_d(v)⟫
 
-theorem co_c1_cert0_delta_l {n} (v : Fin 29 → Term n) : (co_c1_cert0_m v).IsDelta0 :=
+theoremₛ co_c1_cert0_delta_l .. (v) : (co_c1_cert0_m v).IsDelta0 :=
   .conj (il_history0_delta_l ..) (co_c1_last0_delta_l ..)
 
 noncomputable def co_fixed_slots_l (v : Fin 29 → M.Domain) : Fin 9 → M.Domain :=
@@ -181,7 +162,7 @@ structure Co_c1_seed_d (ω Ω z c X κ J a NS K : M.Domain) where
   count : ∃ u, M.mem u K ∧ M.IsSetInjectionFromTo I u (v 28) ω
 
 /-- 把给定的实际迭代打包为有界证书，末箭头、载体和理想保留给下游种子。 -/
-theorem co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ T Q G H E d Y R' j J' : M.Domain}
+theoremₛ co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ T Q G H E d Y R' j J'}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω NS)
     (empty : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
     (aX : M.mem a X) (hγ : M.SuccessorOf γ Ω) (hist : Co_history_d Z ω Ω z c κ J S γ T Q G H E)
@@ -191,15 +172,15 @@ theorem co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ T Q
     (reg : M.IsRegularCardinal I χ) (Ωχ : M.mem Ω χ) (layer : H_d I χ K)
     (pow : M.IsPowerSetOf Pow Ω) (powK : M.mem Pow K) :
     ∃ s : Co_c1_seed_d CM ω Ω z c X κ J a NS K, s.v 23 = j ∧ s.v 21 = Y ∧ s.v 24 = J' := by
-  obtain_dep ⟨id,ei⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ei := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨id,ei.1⟩
   have regΩ := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ei.1⟩ hΩ
   have inf : M.IsInfiniteCardinal I ω Ω := ⟨regΩ.isCardinal,ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω wΩ)⟩
   have wχ := reg.isCardinal.1.transitive Ω Ωχ ω wΩ
-  obtain ⟨P₁,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
-  obtain_dep ⟨L,ops⟩ := ZF.exists_cartesianProduct Z I ω P₁
+  obtainₛ P₁, prod := ⟪ω × ω⟫ using I
+  obtainₛ L, ops := ⟪ω × P₁⟫ using I
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
-  obtain_dep ⟨pK,lK,cK⟩ := co_code_hchi_l CM hw reg wχ layer prod ops codes
+  obtain_dep ⟨pK,lK,cK⟩ := scode_h_l CM hw reg wχ layer prod ops codes
   obtain_dep ⟨γK,tK,qK,gK,hK,_,yK⟩ := co_history_hchi_l CM hw wΩ regΩ.isLimitOrdinal inf hγ reg Ωχ layer hist
     empty root.model.1 root.kappa_mem root.ideal_mem Ωd trY dst
   obtain_dep ⟨diag,linear,zc,stages,_,_,_,steps,limits,_⟩ := hist
@@ -256,12 +237,9 @@ theorem co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ T Q
     prod,ops,codes,tr,inside,original,⟨u,iK,inj⟩⟩,rfl,rfl,rfl⟩
 
 /-- 原 Ulam 调度的实际历史选作无附加任务的默认扩壳种子。 -/
-theorem co_condition_collapse_seed_l {ω Ω z c X R κ J P a NS χ K Pow : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω NS)
-    (empty : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
-    (aX : M.mem a X) (iterable : Co_iterable_d Z ω Ω z c κ J)
-    (reg : M.IsRegularCardinal I χ) (Ωχ : M.mem Ω χ) (layer : H_d I χ K)
-    (pow : M.IsPowerSetOf Pow Ω) (powK : M.mem Pow K) : Nonempty (Co_c1_seed_d CM ω Ω z c X κ J a NS K) := by
+theoremₛ co_condition_collapse_seed_l ..
+    (hw hΩ ns empty root count aX) (iterable : Co_iterable_d Z ω Ω z c κ J)
+    (reg Ωχ layer pow powK) : Nonempty (Co_c1_seed_d CM ω Ω z c X κ J a NS K) := by
   obtain_dep ⟨S,γ,F,T,Q,G,H,E,d,Y,R',j,J',C,hγ,_,hist,_,_,Ωd,trY,dst,zj,kΩ,JJ,_,trace⟩ :=
     co_condition_align_ns_l CM hw hΩ ns empty root count iterable
   obtain_dep ⟨s,_,_,_⟩ := co_condition_history_seed_l CM hw hΩ ns empty root count aX hγ hist Ωd trY dst zj kΩ JJ trace

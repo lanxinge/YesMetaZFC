@@ -23,7 +23,7 @@ private set_predicate Tp_escape_d / tp_escape_m (f B n x) in M using I :=
     Formula.satisfies_orderedPairMem_iff(x, y, f) ∧ ¬ y ∈ S⟫
 
 /-- 稠密子集上的每个内部 ω 列若有聚点，连续像就包含于目标穷尽的某一项。 -/
-theorem tp_bounded_image_l (Z : M.Models ZFC) {ω X τ D Y σ P B f}
+theoremₛ tp_bounded_image_l (Z : M.Models ZFC) {ω X τ D Y σ P B f}
     (dense : ∀ U, M.mem U τ → (∃ x, M.mem x U) → ∃ x, M.mem x D ∧ M.mem x U)
     (compact : ∀ C, M.IsSetFunctionFromTo I C ω D → ∃ x, M.mem x X ∧ Tp_acc_d I ω τ C x)
     (hB : M.IsSetFunctionFromTo I B ω P) (exhaust : Tp_exhaust_d I Y σ B) (hf : Tp_cont_d I X Y τ σ f) :
@@ -59,18 +59,14 @@ set_predicate Vt_finite_nat_d / vt_finite_nat_m (ω F) in M using I :=
   ⟪F ⊆ ω ∧ finite_sat_l(ω, F) ∧ ∃ x ∈ F, x ∈ F⟫
 
 /-- 论文用到的充分方向中，块列聚点条件推出连续像的闭穷尽界。 -/
-theorem psi_vt_bounded_image_l (Z : M.Models ZFC) {ω A X τ H σ P Y υ Q B f} (hω : M.IsOmega ω)
+theoremₛ psi_vt_bounded_image_l (Z) {ω A X τ H σ P Y υ Q B f} (hω : M.IsOmega ω)
     (hA : Fe_ad_d I ω A) (hΨ : Psi_space_d I ω A X τ) (hτ : Top_d X τ)
     (hH : Vt_space_d X τ H) (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U) (hP : M.IsPowerSetOf P ω)
     (blocks : ∀ C, Bl_seq_d I ω P C → ∃ L, M.mem L H ∧ Tp_acc_d I ω σ C L)
     (hB : M.IsSetFunctionFromTo I B ω Q) (exhaust : Tp_exhaust_d I Y υ B) (hf : Tp_cont_d I H Y σ υ f) :
     ∃ n S, M.PairMember I n S B ∧ ∀ x y, M.PairMember I x y f → M.mem y S := by
   let z := ZFC.models_zf_l Z
-  let φ : UnarySchema 1 := {code := closedₛ (vt_finite_nat_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d z φ ρ H
-  have d F : M.mem F D ↔ M.mem F H ∧ Vt_finite_nat_d I ω F :=
-    (hD F).trans (and_congr_right fun _ => by exact readₛ vt_finite_nat_sat_l I Z.1 _ _ _)
+  obtainₛ D, d := ⟪F ∈ H | Vt_finite_nat_d(ω, F)⟫ using I
   exact tp_bounded_image_l I Z (fun U hu hn => by
     obtain ⟨F, hFU, hFn, hFf, hFne⟩ := psi_vt_dense_l I z hω hA hΨ hτ hH hσ hu hn
     obtain ⟨x, hx⟩ := hFne

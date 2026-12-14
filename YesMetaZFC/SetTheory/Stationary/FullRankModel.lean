@@ -21,7 +21,7 @@ set_predicate ft_rank_data_native_d / ft_rank_data_m (ω m V) in M using I satis
 
 end
 
-theorem ft_rank_data_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+theoremₛ ft_rank_data_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     (hE : Extensional M) {d} (ρ : Env M d) (ω m V : Term d) :
     Formula.satisfies ρ (ft_rank_data_m ω m V) ↔ M.IsOmega (ω.eval ρ) ∧ M.mem (ω.eval ρ) (m.eval ρ) ∧
       M.IsRegularCardinal I (m.eval ρ) ∧ M.IsStrongLimitCardinal I (m.eval ρ) ∧
@@ -45,7 +45,7 @@ local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d
 local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
 include hω rank carrier order generic
 
-theorem ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.IsRegularCardinal I ν)
+theoremₛ ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.IsRegularCardinal I ν)
     (strong : M.IsStrongLimitCardinal I ν) (low : V_d I ν X)
     {w k B : (N).Domain} (hw : Ft_image_d Z order generic ω w)
     (hk : Ft_image_d Z order generic ν k) (hB : Ft_image_d Z order generic X B) :
@@ -61,7 +61,7 @@ theorem ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.IsR
   balance [Iff.mp, ft_rank_data_sat_l, NZ.1]
 
 /-- J(Vm) 是原始商中真正的 V_{J(m)}，且其实际诱导模型满足 ZFC。 -/
-theorem ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+theoremₛ ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     (strong : M.IsStrongLimitCardinal I m)
     {k B : (N).Domain} (hk : Ft_image_d Z order generic m k)
     (hB : Ft_image_d Z order generic V B) :
@@ -75,9 +75,8 @@ theorem ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCardina
   obtain_dep ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
   exact ⟨targetRank, v_transitive_l NI targetRank, nb, theory.membership_l NI NZ targetOmega model nb⟩
 
-theorem ft_rank_model_l (measurable : Measurable_d I m)
-    {k B : (N).Domain} (hk : Ft_image_d Z order generic m k)
-    (hB : Ft_image_d Z order generic V B) :
+theoremₛ ft_rank_model_l (measurable : Measurable_d I m)
+    {k B} (hk hB) :
     V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   have regular := measurable.regular_l I Z
@@ -87,8 +86,7 @@ theorem ft_rank_model_l (measurable : Measurable_d I m)
   exact ft_inacc_rank_model_l hZFC hω rank carrier order generic (eq ▸ above) regular strong hk hB
 
 /-- 高度像与层值像同时实际取得，完整入口不要求调用者另造目标秩模型。 -/
-theorem ft_rank_model_exists_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m) :
+theoremₛ ft_rank_model_exists_l (above regular strong) :
     ∃ k B : (N).Domain, Ft_image_d Z order generic m k ∧ Ft_image_d Z order generic V B ∧
       V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by

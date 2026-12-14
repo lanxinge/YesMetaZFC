@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Continuum
 import YesMetaZFC.SetTheory.Card.Aleph.Basic
 import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原对象语言的广义连续统假设
 
@@ -25,11 +25,11 @@ noncomputable def gch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := �
 noncomputable def ZFC_GCH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = gch_sentence_l 𝒞
 
 /-- 幂集可嵌入源集的 Hartogs 数时，二者等势；无须选择公理。 -/
-theorem ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {X P θ} (hP : M.IsPowerSetOf P X) (hθ : M.IsHartogsNumber I θ X)
     (hb : M.CardinalLessOrEqual I P θ) : M.Equinumerous I P θ := by
   obtain ⟨F, hF⟩ := hb
-  obtain ⟨S, hS⟩ := ZF.exists_range_of_setFunction hZF I hF.1.1 hF.1.2.1
+  obtainₛ S, hS := ⟪ranₛ(F)⟫
   have hs : M.MemberSubset S θ := fun y hy => (hS y).mp hy |>.elim fun _ hx => hF.1.output_mem_of_pairMember hx
   have hf : M.IsSetBijectionFromTo I F P S := by
     refine ⟨⟨⟨hF.1.1, hF.1.2.1, fun x hx => ?_⟩, hF.2⟩, fun y hy => ?_⟩
@@ -48,16 +48,15 @@ theorem ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConvention}
     have hc := ZF.cardinalLess_powerSet hZF I hP
     exact (hc.2 (ZF.equinumerous_of_cardinalLessOrEqual hZF I hc.1
       (ZF.exists_compositionInjection hZF I hG.1 hH))).elim
-  · obtain ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (ha.transitive θ hla)
+  · obtainₛ G, hG := ⟪θ ↪ a⟫ using I via (ha.transitive θ hla)
     obtain ⟨H, hH⟩ := eq.symm hZF I
     exact ZF.equinumerous_of_cardinalLessOrEqual hZF I ⟨F, hF⟩
       (ZF.exists_compositionInjection hZF I hG hH.1)
 
 /-- 从 GCH 实例直接取得内部幂集、后继基数及二者间的双射图。 -/
-theorem ZF.gch_power_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hZF : M.Models ZF) (hg : GCH_d I) {ω κ} (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal I ω κ) :
+theoremₛ ZF.gch_power_l .. {𝒞} (I hZF) (hg : GCH_d I) {ω κ} (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal I ω κ) :
     ∃ P θ F, M.IsPowerSetOf P κ ∧ M.IsHartogsNumber I θ κ ∧ M.IsSetBijectionFromTo I F P θ := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ P, hP := ⟪𝒫(κ)⟫
   obtain ⟨θ, hθ⟩ := ZF.exists_hartogsNumber hZF I κ
   obtain ⟨F, hF⟩ := hg ω κ P θ hω hκ hP hθ
   exact_pack ⟨P, θ, F, hP, hθ, hF⟩

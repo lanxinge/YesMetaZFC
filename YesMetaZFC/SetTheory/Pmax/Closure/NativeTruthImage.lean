@@ -8,14 +8,14 @@ universe u v
 variable {W : Structure.{u}} {M : Structure.{v}}
 
 /-- 背景的每个有限程序回到源中的同一张指令图，故实际完整码集保持完整。 -/
-theorem cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    (wf : WellFounded W.mem) {ω C : W.Domain} (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
+    (wf : WellFounded W.mem) {ω C} (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
     (codes : Scode_d (kp_pair_l K) ω C) : Scode_d (kp_pair_l L) (e ω) (e C) := by
   have mem {a b : W.Domain} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have pg {n F : W.Domain} := image_sfm_kp_l e ei full K L (n := n) (F := F) hw nw
-  obtain ⟨P,prod⟩ := KP.kprod_exists_l K ω ω
-  obtain ⟨Q,letters⟩ := KP.kprod_exists_l K ω P
+  obtainₛ P, prod := ⟪ω ×ₖ ω⟫
+  obtainₛ Q, letters := ⟪ω ×ₖ P⟫
   have move {A B C : W.Domain} (h : W.IsCartesianProduct (kp_pair_l K) A B C) :=
     image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e ei full h
   intro a
@@ -35,11 +35,10 @@ theorem cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
 
 /-- 源的完整初等图在背景仍完整初等。背景赋值只在程序实际读取的有限初段回拉，
     再补成源的完整赋值，因而不要求整个背景赋值已在源中。 -/
-theorem cl_smap_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.Domain)
-    (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    (wf : WellFounded M.mem) (sep : Sep_schema_d W) {ω κ c d X R Y S j E D : W.Domain}
+theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
+    (wf : WellFounded M.mem) (sep : Sep_schema_d W) {ω κ c d X R Y S j E D}
     (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (sub : W.MemberSubset ω κ)
-    (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
+    (hw nw)
     (left : Smdl_d (kp_pair_l K) c X R) (right : Smdl_d (kp_pair_l K) d Y S)
     (space : W.IsFunctionSpace (kp_pair_l K) E ω X) (spaceD : W.IsFunctionSpace (kp_pair_l K) D ω Y)
     (map : Smap_d (kp_pair_l K) ω c d X Y j) :
@@ -53,8 +52,8 @@ theorem cl_smap_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
   have j' := image_injection_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full map.1
   obtain_dep ⟨C,codes,_⟩ := map.2
   have codes' := cl_scode_image_l K L e ei full wf' hw nw codes
-  obtain ⟨E',space'⟩ := ZF.exists_functionSpace Z J (e ω) (e X)
-  obtain ⟨D',spaceD'⟩ := ZF.exists_functionSpace Z J (e ω) (e Y)
+  obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J
+  obtainₛ D', spaceD' := ⟪(e ω) ⟶ (e Y)⟫ using J
   have left' := image_smdl_l e ei full K L left
   have right' := image_smdl_l e ei full K L right
   refine ⟨j',e C,codes',fun a f g ha hf hg assign => ?_⟩
@@ -66,7 +65,7 @@ theorem cl_smap_image_l (K : W.Models KP) (Z : M.Models ZF) (e : W.Domain → M.
   obtain ⟨b,bw,rfl⟩ := (full ω b').mp bw'
   have bω := hw.transitive K b bw
   have bω' := nw.transitive L (e b) bw'
-  obtain ⟨s',cut⟩ := ZF.exists_restriction Z J f (e b)
+  obtainₛ s', cut := ⟪f ↾ (e b)⟫ using J
   obtain_dep ⟨s,fs,eS⟩ := image_finite_function_weak_pull_l K L.1 wf' e ei full hw bw
     (fn0_of_function_l L (cut.isSetFunctionFromTo hf bω'))
   obtain ⟨x,xX⟩ := left.2.1

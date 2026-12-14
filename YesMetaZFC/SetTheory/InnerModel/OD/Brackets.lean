@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 固定整个集合参数的 OD[A]
 
@@ -18,7 +18,7 @@ noncomputable def ob_s : BinarySchema 0 := { code := closedₛ .existsE (.conj (
 set_predicate Ob_d / ob_m (A x) in M :=
   ⟪binary_pred_anchor_l[ob_s] (rowₛ[], A, x, A)⟫
 
-theorem ob_decode_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {A x} :
+theoremₛ ob_decode_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {A x} :
     Ob_d A x ↔ ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
   simp only [Ob_d, ob_s, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     od_sat_l, Formula.satisfies_isFunction_iff I hE, Formula.satisfies_orderedPairMem_iff I]
@@ -29,14 +29,14 @@ set_predicate Ob_eval_d / ob_eval_m (q A x) in M using I :=
   ⟪∃ F, od_eval_sat_l(q, F) ∧ Formula.satisfies_isFunction_iff(F) ∧ Formula.satisfies_orderedPairMem_iff(A,
     x, F)⟫
 
-theorem ob_eval_unique_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) {q A x y}
+theoremₛ ob_eval_unique_l (I) (hZF : M.Models ZF) {q A x y}
     (h : Ob_eval_d I q A x) (g : Ob_eval_d I q A y) : x = y := by
   obtain_dep ⟨F, hf, hF, hx⟩ := h
   obtain_dep ⟨G, hg, _, hy⟩ := g
   have eq := od_eval_unique_l I hZF hg hf; subst G
   balance [hF.2]
 
-theorem ob_code_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) {A x} :
+theoremₛ ob_code_l (I hZF) {A x} :
     Ob_d A x ↔ ∃ q, Ob_eval_d I q A x := by
   rw [ob_decode_l I hZF.1]
   exact ⟨fun ⟨F, hf, hF, hx⟩ => ((od_code_range_l I hZF).mp hf).elim fun q hq => ⟨q, F, hq, hF, hx⟩,
@@ -45,13 +45,13 @@ theorem ob_code_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) 
 noncomputable def Ob_ext_d (A x : M.Domain) : Prop := ∃ n, ∃ φ : BinarySchema n, ∃ ρ : Env M n,
   (∀ i, M.IsOrdinal (ρ.bound i)) ∧ ∀ y, φ.denote ρ A y ↔ y = x
 
-theorem ob_source_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
+theoremₛ ob_source_l (hZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     (hρ : ∀ i, M.IsOrdinal (ρ.bound i)) {A x} (h : ∀ y, φ.denote ρ A y ↔ y = x) : Ob_d A x := by
   balance [Iff.mpr, ob_decode_l, hZF.1, od_graph_exists_l, kpair_interpretation_l, KP.exists_pair,
     ZF.modelsKP]
 
 /-- 包括非标准模型在内，固定 A 的内部定义仍对应标准原公式。 -/
-theorem ob_iff_external_l (hZF : M.Models ZF) {A x : M.Domain} : Ob_d A x ↔ Ob_ext_d A x := by
+theoremₛ ob_iff_external_l (hZF) {A x : M.Domain} : Ob_d A x ↔ Ob_ext_d A x := by
   constructor
   · intro h
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
@@ -66,12 +66,12 @@ theorem ob_iff_external_l (hZF : M.Models ZF) {A x : M.Domain} : Ob_d A x ↔ Ob
       ⟨fun hy => ob_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩⟩
   · exact fun ⟨_, φ, ρ, hρ, h⟩ => ob_source_l hZF φ ρ hρ h
 
-theorem ob_parameter_l (hZF : M.Models ZF) (A : M.Domain) : Ob_d A A := by
+theoremₛ ob_parameter_l (hZF) (A : M.Domain) : Ob_d A A := by
   let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   exact ob_source_l hZF φ ⟨Fin.elim0, fun _ => A⟩ (fun i => Fin.elim0 i)
     (fun _ => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 
-theorem ob_ordinal_l (hZF : M.Models ZF) (A : M.Domain) {x} (hx : M.IsOrdinal x) : Ob_d A x := by
+theoremₛ ob_ordinal_l (hZF A) {x} (hx : M.IsOrdinal x) : Ob_d A x := by
   let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2) }
   exact ob_source_l hZF φ ⟨fun _ => x, fun _ => x⟩ (fun _ => hx)
     (fun _ => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)

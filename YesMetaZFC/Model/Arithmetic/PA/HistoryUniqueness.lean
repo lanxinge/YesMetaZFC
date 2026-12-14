@@ -14,7 +14,7 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-theorem extend_m (b c n v : num_l ℳ) :
+theoremₛ extend_m (b c n v : num_l ℳ) :
     ∃ d e, graph_l d e n v ∧
       ∀ i, lt_l i n → ∀ a, graph_l d e i a ↔ graph_l b c i a := by
   let φ : OpenFormula signature_m [.num, .num, .num, .num, .num, .num] :=
@@ -53,7 +53,7 @@ theorem extend_m (b c n v : num_l ℳ) :
     · exact False.elim (lt_irrefl_m (PA.qf_models_m hPA) n (ha.1 ▸ hi))
   · exact fun ha => Or.inl ⟨hi, ha⟩
 
-theorem singleton_m (a : num_l ℳ) : ∃ b c, graph_l b c (zero_l ℳ) a := by
+theoremₛ singleton_m (a : num_l ℳ) : ∃ b c, graph_l b c (zero_l ℳ) a := by
   obtain_dep ⟨b, c, h, _⟩ := extend_m hPA (zero_l ℳ) (zero_l ℳ) (zero_l ℳ) a
   exact ⟨b, c, h⟩
 
@@ -85,7 +85,7 @@ variable (hG : ∀ {Γ Δ} (η : Env ℳ Γ Δ) (x i a d : Term signature_m Γ �
   (G x i a d).satisfies η ↔ S (x.eval η) (i.eval η) (a.eval η) (d.eval η))
 
 include hF hG in
-theorem graph_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ graph_sat_m {Γ Δ} (η : Env ℳ Γ Δ)
     (x n y : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.History.graph_m F G x n y).satisfies η ↔
       graph_l R S (x.eval η) (n.eval η) (y.eval η) := by
@@ -98,13 +98,13 @@ theorem graph_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-theorem zero_m {x a : num_l ℳ} (ha : R x a) : graph_l R S x (zero_l ℳ) a := by
+theoremₛ zero_m {x a} (ha : R x a) : graph_l R S x (zero_l ℳ) a := by
   obtain_dep ⟨b, c, hb⟩ := Beta.singleton_m hPA a
   refine ⟨b, c, ⟨a, ha, hb⟩, hb, ?_⟩
   intro i hi
   exact False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
 
-theorem step_m {x n y z : num_l ℳ} (h : graph_l R S x n y) (hz : S x n y z) :
+theoremₛ step_m {x n y z} (h : graph_l R S x n y) (hz : S x n y z) :
     graph_l R S x (succ_l n) z := by
   obtain_dep ⟨b, c, ⟨a, hFa, h₀⟩, hn, hS⟩ := h
   obtain_dep ⟨d, e, hz', h⟩ := Beta.extend_m hPA b c (succ_l n) z
@@ -120,7 +120,7 @@ theorem step_m {x n y z : num_l ℳ} (h : graph_l R S x n y) (hz : S x n y z) :
       (h (succ_l i) ((lt_succ_m (PA.qf_models_m hPA)).mpr hin) v).mpr hv, hG⟩
 
 include hF hG in
-theorem total_m (hR : ∀ x, ∃ a, R x a) (hS : ∀ x i a, ∃ d, S x i a d) (x n : num_l ℳ) :
+theoremₛ total_m (hR : ∀ x, ∃ a, R x a) (hS : ∀ x i a, ∃ d, S x i a d) (x n : num_l ℳ) :
     ∃ y, graph_l R S x n y := by
   let φ : OpenFormula signature_m [.num, .num] := .existsE .num
     (Logic.Arithmetic.History.graph_m F G (.fvar (.there .here)) (.fvar .here) (.bvar .here))
@@ -151,7 +151,7 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-theorem unique_m {R : num_l ℳ → num_l ℳ → Prop}
+theoremₛ unique_m {R : num_l ℳ → num_l ℳ → Prop}
     {S : num_l ℳ → num_l ℳ → num_l ℳ → num_l ℳ → Prop}
     (hR : ∀ x a d, R x a → R x d → a = d)
     (hS : ∀ x i a d e, S x i a d → S x i a e → d = e)

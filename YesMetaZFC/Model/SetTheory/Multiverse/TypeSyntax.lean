@@ -20,7 +20,7 @@ private noncomputable def slot_m : (Δ : SortContext ℒ) → (n : Nat) → n < 
   | .set :: _, 0, _ => .here
   | .set :: Δ, n+1, h => .there (slot_m Δ n (Nat.lt_of_succ_lt_succ h))
 
-@[simp] private theorem slot_index_l (Δ : SortContext ℒ) (n : Nat) (h : n < Δ.length) :
+@[simp] private theoremₛ slot_index_l (Δ : SortContext ℒ) (n : Nat) (h : n < Δ.length) :
     (slot_m Δ n h).index = n := by
   induction Δ generalizing n with
   | nil => exact (Nat.not_lt_zero _ h).elim
@@ -30,7 +30,7 @@ private noncomputable def slot_m : (Δ : SortContext ℒ) → (n : Nat) → n < 
     | zero => rfl
     | succ n => exact congrArg Nat.succ (ih n _)
 
-@[simp] private theorem slot_of_l {Δ : SortContext ℒ} (i : Variable Δ s) :
+@[simp] private theoremₛ slot_of_l {Δ : SortContext ℒ} (i : Variable Δ s) :
     slot_m Δ i.index i.index_lt_length = i := by
   induction Δ with
   | nil => cases i
@@ -78,33 +78,33 @@ noncomputable def read_m (Γ Δ Θ : SortContext ℒ) (ρ : VariableRenaming Δ 
       (read_m (s :: Γ) Δ Θ ρ k (left n)) (tag n)
 termination_by structural k _ => k
 
-private theorem read_zero_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (n : Nat) :
+private theoremₛ read_zero_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (n) :
     read_m Γ Δ Θ ρ 0 n = .falsum := rfl
 
-private theorem read_next_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (k n : Nat) :
+private theoremₛ read_next_l {Γ Δ Θ} (ρ) (k n : Nat) :
     read_m Γ Δ Θ ρ (k+1) n = node_m (tm_m Γ Δ Θ ρ (left n)) (tm_m Γ Δ Θ ρ (right n))
       (read_m Γ Δ Θ ρ k (left n)) (read_m Γ Δ Θ ρ k (right n))
       (read_m (s :: Γ) Δ Θ ρ k (left n)) (tag n) := rfl
 
-private theorem bp_pos_l (i j : Nat) : 0 < bp i j :=
+private theoremₛ bp_pos_l (i j : Nat) : 0 < bp i j :=
   Nat.zero_lt_of_lt (pair_grows_l i j)
 
-private theorem base_false_l : bp 0 0 = 1 := rfl
-private theorem base_true_l : bp 1 0 = 2 := rfl
-private theorem sort_code_l (a : (ℒ).SortSymbol) : pure_symbols_l.sort.encode a = 0 := rfl
-private theorem rel_code_l (a : (ℒ).RelSymbol) : pure_symbols_l.relation.encode a = 0 := rfl
-private theorem tm_ne_l {Γ Δ : SortContext ℒ} (t : Tm Γ Δ) : term_encode pure_symbols_l t ≠ 0 := by
+private theoremₛ base_false_l : bp 0 0 = 1 := rfl
+private theoremₛ base_true_l : bp 1 0 = 2 := rfl
+private theoremₛ sort_code_l (a : (ℒ).SortSymbol) : pure_symbols_l.sort.encode a = 0 := rfl
+private theoremₛ rel_code_l (a : (ℒ).RelSymbol) : pure_symbols_l.relation.encode a = 0 := rfl
+private theoremₛ tm_ne_l {Γ Δ} (t : Tm Γ Δ) : term_encode pure_symbols_l t ≠ 0 := by
   match t with
   | .bvar _ | .fvar _ => balance [Nat.ne_of_gt, bp_pos_l]
 
 attribute [local irreducible] FirstOrder.NatPairing.pair tag rest left right read_m
 
-@[simp] private theorem lift_id_l {Γ : SortContext ℒ} :
+@[simp] private theoremₛ lift_id_l {Γ : SortContext ℒ} :
     @VariableRenaming.lift SetSort Γ Γ s VariableRenaming.id = @VariableRenaming.id SetSort (s :: Γ) := by
   funext t i
   cases i <;> rfl
 
-private theorem tm_at_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (t : Tm Γ Δ) :
+private theoremₛ tm_at_l .. (ρ t) :
     tm_m Γ Δ Θ ρ (rest (term_encode pure_symbols_l t)) = some (t.rename (Renaming.free ρ)) := by
   match t with
   | .bvar i => simp [tm_m, term_encode, pure_symbols_l, Term.rename, Term.renameMapped, Renaming.free,
@@ -112,11 +112,11 @@ private theorem tm_at_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ �
   | .fvar i => simp [tm_m, term_encode, pure_symbols_l, Term.rename, Term.renameMapped, Renaming.free,
       i.index_lt_length]
 
-private theorem read_base_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (k : Nat) :
+private theoremₛ read_base_l {Γ Δ Θ} (ρ k) :
     read_m Γ Δ Θ ρ (k+1) (bp 0 0) = .falsum ∧ read_m Γ Δ Θ ρ (k+1) (bp 1 0) = .truth := by
   constructor <;> (rewrite [read_next_l, tag_pair]; rfl)
 
-private theorem read_atom_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (k : Nat) (a b : Tm Γ Δ) :
+private theoremₛ read_atom_l {Γ Δ Θ} (ρ k) (a b : Tm Γ Δ) :
     read_m Γ Δ Θ ρ (k+1) (enc (.rel .membership (.cons a (.cons b .nil)))) =
       (.rel .membership (.cons a (.cons b .nil)) : Fm Γ Δ).renameFree ρ ∧
     read_m Γ Δ Θ ρ (k+1) (enc (.equal a b)) = (.equal a b : Fm Γ Δ).renameFree ρ := by
@@ -127,24 +127,24 @@ private theorem read_atom_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming 
     simp [left, right, tm_at_l, atom_m, Formula.renameFree, Formula.rename, Formula.renameMapped,
       Renaming.free, Term.rename, Arguments.renameMapped]
 
-private theorem read_neg_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (k a : Nat) :
+private theoremₛ read_neg_l {Γ Δ Θ} (ρ) (k a : Nat) :
     read_m Γ Δ Θ ρ (k+1) (bp 4 a) = .neg (read_m Γ Δ Θ ρ k a) := by
   rewrite [read_next_l, tag_pair]
   simp [node_m, left]
 
-private theorem read_bin_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (k t a b : Nat)
+private theoremₛ read_bin_l {Γ Δ Θ} (ρ) (k t a b : Nat)
     (h₁ : 5 ≤ t) (h₂ : t ≤ 8) :
     read_m Γ Δ Θ ρ (k+1) (bp t (bp a b)) =
       node_m none none (read_m Γ Δ Θ ρ k a) (read_m Γ Δ Θ ρ k b) .falsum t := by
   have h : t = 5 ∨ t = 6 ∨ t = 7 ∨ t = 8 := by omega
   rcases h with rfl | rfl | rfl | rfl <;> (rewrite [read_next_l, tag_pair]; simp [node_m, left, right])
 
-private theorem read_quant_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (k a : Nat) :
+private theoremₛ read_quant_l {Γ Δ Θ} (ρ k a) :
     read_m Γ Δ Θ ρ (k+1) (bp 9 (bp 0 a)) = .forallE s (read_m (s :: Γ) Δ Θ ρ k a) ∧
     read_m Γ Δ Θ ρ (k+1) (bp 10 (bp 0 a)) = .existsE s (read_m (s :: Γ) Δ Θ ρ k a) := by
   constructor <;> (rewrite [read_next_l, tag_pair]; simp [node_m, left])
 
-theorem read_encode_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (φ : Fm Γ Δ) {k : Nat}
+theoremₛ read_encode_l {Γ Δ Θ} (ρ) (φ : Fm Γ Δ) {k}
     (h : enc φ < k) : read_m Γ Δ Θ ρ k (enc φ) = φ.renameFree ρ := by
   induction k generalizing Γ with
   | zero => exact (Nat.not_lt_zero _ h).elim
@@ -190,8 +190,8 @@ private noncomputable def tm_num_l (ν : Nat → Nat) (b f j : Nat) : Nat :=
     if i < b then bp 0 (bp 0 i) else 0
   else if i < f then bp 0 (bp 1 (ν i)) else 0
 
-private theorem tm_num_eq_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) (ν : Nat → Nat)
-    (h : ∀ i : Variable Δ s, (ρ i).index = ν i.index) (j : Nat) :
+private theoremₛ tm_num_eq_l {Γ Δ Θ} (ρ) (ν : Nat → Nat)
+    (h : ∀ i : Variable Δ s, (ρ i).index = ν i.index) (j) :
     tm_num_l ν Γ.length Δ.length j = ((tm_m Γ Δ Θ ρ j).map (term_encode pure_symbols_l)).getD 0 := by
   by_cases t : tag j = 0
   · by_cases e : rest j < Γ.length <;> simp [tm_num_l, tm_m, t, e, term_encode, pure_symbols_l]
@@ -205,7 +205,7 @@ private theorem tm_num_eq_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming 
 private noncomputable def bp_p (a b : Prog) : Prog :=
   .bin (fun n => bp (fst_l n) (snd_l n)) (.prim_m (pr_pair_l .left .right)) a b
 
-@[simp] private theorem bp_val_l (q : Nat → Nat) (e : Nat) (a b : Prog) :
+@[simp] private theoremₛ bp_val_l (q : Nat → Nat) (e : Nat) (a b : Prog) :
     (bp_p a b).value q e = bp (a.value q e) (b.value q e) := by
   simp [bp_p, Prog.value]
 
@@ -215,7 +215,7 @@ private noncomputable def tm_p {ν : Nat → Nat} (hν : Rec_d ν) (b f j : Prog
     (.branch (i.lt b) (bp_p (lit 0) (bp_p (lit 0) i)) (lit 0))
     (.branch (i.lt f) (bp_p (lit 0) (bp_p (lit 1) (i.app ν hν))) (lit 0))
 
-@[simp] private theorem tm_val_l {ν : Nat → Nat} (hν : Rec_d ν) (q : Nat → Nat) (e : Nat) (b f j : Prog) :
+@[simp] private theoremₛ tm_val_l {ν} (hν : Rec_d ν) (q e) (b f j : Prog) :
     (tm_p hν b f j).value q e = tm_num_l ν (b.value q e) (f.value q e) (j.value q e) := by
   simp only [tm_p, tm_num_l, Prog.value, Prog.value_eq, Prog.value_lt, Prog.value_app, Prog.value_lit, bp_val_l]
   by_cases a : tag (j.value q e) = 0 <;>
@@ -244,8 +244,8 @@ private noncomputable def read_p {ν : Nat → Nat} (hν : Rec_d ν) : Prog := o
 
 attribute [local irreducible] read_p tm_p Prog.value Prog.compute Prog.switch
 
-private theorem read_num_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) {ν : Nat → Nat} (hν : Rec_d ν)
-    (hi : ∀ i : Variable Δ s, (ρ i).index = ν i.index) (k n : Nat) :
+private theoremₛ read_num_l {Γ Δ Θ} (ρ) {ν} (hν)
+    (hi : ∀ i : Variable Δ s, (ρ i).index = ν i.index) (k n) :
     (read_p hν).compute k (pair_l Γ.length (pair_l Δ.length n)) + 1 = enc (read_m Γ Δ Θ ρ k n) := by
   induction k generalizing Γ n with
   | zero =>
@@ -275,14 +275,13 @@ private theorem read_num_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming �
         run_eq, formula_encode, sort_code_l, Nat.sub_add_cancel (Nat.succ_le_of_lt (bp_pos_l _ _))]
     | _+11 => simp [node_m, formula_encode, base_false_l]
 
-theorem read_rec_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming Δ Θ) {ν : Nat → Nat} (hν : Rec_d ν)
-    (hi : ∀ i : Variable Δ s, (ρ i).index = ν i.index) :
+theoremₛ read_rec_l {Γ Δ Θ} (ρ) {ν} (hν hi) :
     Rec_d (fun n => enc (read_m Γ Δ Θ ρ (n+1) n)) := by
   have h := (read_p hν).compute_rec (Rec_d.id_m.add_m (.const_m 1))
     ((Rec_d.const_m Γ.length).pair_m ((Rec_d.const_m Δ.length).pair_m Rec_d.id_m))
   simpa only [id, read_num_l ρ hν hi] using h.add_m (.const_m 1)
 
-theorem rename_id_l {Γ Δ : SortContext ℒ} (φ : Fm Γ Δ) : φ.renameFree VariableRenaming.id = φ := by
+theoremₛ rename_id_l .. (φ) : φ.renameFree VariableRenaming.id = φ := by
   have term {Γ Δ : SortContext ℒ} (t : Tm Γ Δ) :
       t.renameMapped VariableRenaming.id VariableRenaming.id = t := by
     match t with

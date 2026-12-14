@@ -13,7 +13,7 @@ universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-theorem minimum_m (hZ₂ : Theory.Models ℳ theory_m)
+theoremₛ minimum_m (hZ₂ : Theory.Models ℳ theory_m)
     {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)
     (hφ : ∃ n : num_l ℳ, φ.satisfies (η.pushFree n)) :
     ∃ n : num_l ℳ, φ.satisfies (η.pushFree n) ∧
@@ -40,7 +40,7 @@ theorem minimum_m (hZ₂ : Theory.Models ℳ theory_m)
   exact induct_m hZ₂ ψ η (fun n => ∀ m, le_l m n → ¬φ.satisfies (η.pushFree m)) hψ h₀ h₁
 
 /-- 非空内部数集的最小元；不把集域等同于外部幂集。 -/
-theorem minimum_set_m (hZ₂ : Theory.Models ℳ theory_m) (X : set_l ℳ)
+theoremₛ minimum_set_m (hZ₂) (X : set_l ℳ)
     (hX : ∃ n, mem_l n X) : ∃ n, mem_l n X ∧ ∀ m, lt_l m n → ¬mem_l m X :=
   minimum_m hZ₂ (mem_m (.fvar .here) (.fvar (.there .here))) (Env.empty.pushFree X) hX
 

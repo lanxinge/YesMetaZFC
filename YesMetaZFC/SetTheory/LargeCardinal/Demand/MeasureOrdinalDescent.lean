@@ -25,7 +25,7 @@ structure Rq_label_descent_d (ω θ J S A : M.Domain) : Prop where
     Rq_label_step_d θ J n m a b
 
 include Z in
-theorem rq_label_value_l {ω C J n c X G δ q f a : M.Domain}
+theoremₛ rq_label_value_l {ω C J n c X G δ q f a : M.Domain}
     (table : Fn0_d ω C J) (nc : Rd_entry_d n c J) (code : Rd_quad_d c X G δ q) :
     Rq_label_value_d J n f a ↔ Rd_entry_d f a q := by
   refine ⟨?_,fun fa => ⟨c,X,G,δ,q,nc,code,fa⟩⟩
@@ -34,7 +34,7 @@ theorem rq_label_value_l {ω C J n c X G δ q f a : M.Domain}
   subst d
   exact (code'.unique_l code).2.2.2 ▸ fa
 
-private theorem rq_drop_point_l {n P θ X Y t f g f' v : M.Domain}
+private theoremₛ rq_drop_point_l {n P θ X Y t f g f' v}
     (xx : Rq_words_d n P X) (vy : M.mem v Y)
     (ft : Fn0_d Y X t) (law : ∀ v u, Rd_entry_d v u t ↔ M.mem v Y ∧ M.mem u X ∧ M.MemberSubset u v)
     (ff : Fn0_d X θ f) (comp : Cp0_d Y X θ t f f') :
@@ -49,10 +49,9 @@ private theorem rq_drop_point_l {n P θ X Y t f g f' v : M.Domain}
       (comp.value_l ft ff vu).mp va,vb,ba⟩
 
 include Z in
-theorem rq_label_step_at_l {θ U_t C L U V X Y A B δ γ q r c d t a b : M.Domain}
+theoremₛ rq_label_step_at_l {θ U_t C L U V X Y A B δ γ q r c d t a b}
     (fn : Fn0_d U_t C L) (uc : Rd_entry_d U c L) (vd : Rd_entry_d V d L)
-    (cc : Rd_quad_d c X A δ q) (dd : Rd_quad_d d Y B γ r) (ft : Fn0_d Y X t)
-    (law : ∀ v u, Rd_entry_d v u t ↔ M.mem v Y ∧ M.mem u X ∧ M.MemberSubset u v) :
+    (cc : Rd_quad_d c X A δ q) (dd : Rd_quad_d d Y B γ r) (ft law) :
     Rq_label_step_d θ L U V a b ↔ ∃ z, Rq_lift_value_d Y X θ t q r a z ∧ M.mem b z := by
   let kp := ZF.modelsKP Z
   refine ⟨?_,fun ⟨z,lift,lt⟩ => ⟨c,d,X,Y,A,B,δ,γ,q,r,t,z,uc,vd,cc,dd,ft,law,lift,lt⟩⟩
@@ -68,12 +67,12 @@ theorem rq_label_step_at_l {θ U_t C L U V X Y A B δ γ q r c d t a b : M.Domai
   exact ⟨z,lift,lt⟩
 
 /-- 规范商可以按任意索引读取。有限候选和整塔共用同一条逐点下降判据。 -/
-theorem rq_chart_step_l {P θ N D C J i j n m U V X Y G H δ γ q r c d f g a b : M.Domain}
+theoremₛ rq_chart_step_l {P θ N D C J i j n m U V X Y G H δ γ q r c d f g a b}
     (coh : Td_coherent_tower_d P N) (table : Fn0_d D C J)
     (ic : Rd_entry_d i c J) (jd : Rd_entry_d j d J)
-    (code : Rd_quad_d c X G δ q) (code' : Rd_quad_d d Y H γ r)
+    (code) (code' : Rd_quad_d d Y H γ r)
     (nU : Rd_entry_d n U N) (mV : Rd_entry_d m V N)
-    (xx : Rq_words_d n P X) (yy : Rq_words_d m P Y)
+    (xx) (yy : Rq_words_d m P Y)
     (uu : FilterZF.IsFilter_d (ℳ := M) X U) (vv : FilterZF.IsFilter_d (ℳ := M) Y V)
     (h : Rq_ordinal_quotient_d Z X θ U G δ q) (k : Rq_ordinal_quotient_d Z Y θ V H γ r)
     (fa : Rd_entry_d f a q) (gb : Rd_entry_d g b r) (nm : M.MemberSubset n m) :
@@ -95,19 +94,15 @@ theorem rq_chart_step_l {P θ N D C J i j n m U V X Y G H δ γ q r c d f g a b 
       (rq_drop_point_l xx (vv.1 B bV v vB) ft law ff cf).symm))
 
 /-- 原整塔按自然数维数编号时的相邻下降判据。 -/
-theorem rq_label_step_l {ω P θ U_t N C J n m U V X Y G H δ γ q r c d f g a b : M.Domain}
+theoremₛ rq_label_step_l {ω P θ U_t N C J n m U V X Y G H δ γ q r c d f g a b}
     (tower : Rq_measure_tower_d ω P U_t N) (table : Fn0_d ω C J)
-    (nc : Rd_entry_d n c J) (md : Rd_entry_d m d J)
-    (code : Rd_quad_d c X G δ q) (code' : Rd_quad_d d Y H γ r)
-    (nU : Rd_entry_d n U N) (mV : Rd_entry_d m V N)
-    (xx : Rq_words_d n P X) (yy : Rq_words_d m P Y)
-    (h : Rq_ordinal_quotient_d Z X θ U G δ q) (k : Rq_ordinal_quotient_d Z Y θ V H γ r)
-    (fa : Rd_entry_d f a q) (gb : Rd_entry_d g b r) (suc : M.SuccessorOf m n) :
+    (nc) (md : Rd_entry_d m d J)
+    (code code' nU mV xx yy h k fa gb) (suc : M.SuccessorOf m n) :
     Rq_label_step_d θ J n m a b ↔ ∃ B, M.mem B V ∧ ∀ v, M.mem v B → Rq_drop_at_d n P θ f g v :=
   rq_chart_step_l Z tower.coherent table nc md code code' nU mV xx yy
     (tower.filter_l Z nU xx).1 (tower.filter_l Z mV yy).1 h k fa gb (fun i hi => (suc i).mpr (.inl hi))
 
-theorem Rq_tower_quotients_d.at_l {ω P θ N C J n : M.Domain}
+theoremₛ Rq_tower_quotients_d.at_l {ω P θ N C J n}
     (table : Rq_tower_quotients_d ω P θ N C J) (nw : M.mem n ω) :
     ∃ c U X G δ q, Rd_entry_d n c J ∧ Rd_entry_d n U N ∧ Rd_quad_d c X G δ q ∧
       Rq_words_d n P X ∧ Rq_ordinal_quotient_d Z X θ U G δ q := by
@@ -124,8 +119,8 @@ private set_predicate Rq_label_rep_row_d / rq_label_rep_row_m (J A n f) in M :=
 include Z in
 /-- 下降代表列和下降序数列可在固定的真实商表中双向转换。
     两次转换都收集整个内部 ω 上的实际函数图。 -/
-theorem rq_desc_quotient_l (CM : M.Models ZFC)
-    {ω P θ U_t N C J : M.Domain} (tower : Rq_measure_tower_d ω P U_t N)
+theoremₛ rq_desc_quotient_l (CM : M.Models ZFC)
+    {ω P θ U_t N C J} (tower)
     (table : Rq_tower_quotients_d ω P θ N C J) :
     (∃ S F, Rq_desc_reps_d ω P θ N S F) ↔ ∃ S A, Rq_label_descent_d ω θ J S A := by
   let kp := ZF.modelsKP Z
@@ -191,9 +186,9 @@ theorem rq_desc_quotient_l (CM : M.Models ZFC)
 
 /-- 预先固定的序数界支持任意实际塔。整塔不完备当且仅当其真实规范序数商
     存在一张沿相邻投影严格下降的实际序数列。 -/
-theorem rq_bad_tower_ordinals_l (CM : M.Models ZFC) {ω P H θ U_t N : M.Domain}
+theoremₛ rq_bad_tower_ordinals_l (CM) {ω P H θ U_t N}
     (hw : M.IsOmega ω) (space : Fseq_space_d I ω P H) (oθ : M.IsOrdinal θ)
-    (size : ¬ M.CardinalLessOrEqual I θ H) (tower : Rq_measure_tower_d ω P U_t N) :
+    (size : ¬ M.CardinalLessOrEqual I θ H) (tower) :
     ∃ C J, Rq_tower_quotients_d ω P θ N C J ∧
       ((¬ Rq_thread_complete_d ω P N) ↔ ∃ S A, Rq_label_descent_d ω θ J S A) := by
   have ne : ∃ z, M.mem z θ := by

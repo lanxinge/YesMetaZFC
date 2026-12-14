@@ -17,17 +17,15 @@ private set_predicate Ev_color_at_d / ev_color_at_m (ω a x) in M using I :=
 private set_predicate Ev_split_color_d / ev_split_color_m (ω h A) in M using I :=
   ⟪∃ a, Ev_bounds_d(ω, h, a) ∧ ∀ x, x ∈ A ↔ x ∈ ω ∧ Ev_color_at_d(ω, a, x)⟫
 
-private theorem ev_split_color_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω) (hh : M.IsSetFunctionFromTo I h ω ω) :
+private theoremₛ ev_split_color_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω) (hh : M.IsSetFunctionFromTo I h ω ω) :
     ∃ A, Ev_split_color_d I ω h A := by
   let z := ZFC.models_zf_l Z
   obtain ⟨a, ha⟩ := ev_boundaries_l I Z hw hh
-  let φ : UnarySchema 2 := {code := closedₛ (ev_color_at_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a
-  obtain ⟨A, hA⟩ := ZF.separation_exists_d z φ ρ ω
-  exact ⟨A, a, ha, fun x => (hA x).trans (and_congr_right fun _ => by exact readₛ ev_color_at_sat_l I z.1 ..)⟩
+  obtainₛ A, hA := ⟪x ∈ ω | Ev_color_at_d(ω, a, x)⟫ using I
+  exact ⟨A, a, ha, hA⟩
 
 /-- 支配 next_X 的函数所定的每个充分靠右的区间都遇到 X。 -/
-private theorem ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw : M.IsOmega ω)
+private theoremₛ ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw)
     (color : Ev_split_color_d I ω h₀ A) (hf : M.IsSetFunctionFromTo I h₀ ω ω) (xw : M.MemberSubset X ω)
     (next : M.IsSetFunctionFromTo I t ω ω) (nt : ∀ i x, M.PairMember I i x t ↔ Bg_next_d X i x)
     (dom : Ev_le_d I ω t h₀) : Sp_split_d I ω X A := by
@@ -77,7 +75,7 @@ private theorem ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw : M.IsOm
     · exact ⟨⟨y, yy, ky, by balance [Iff.mpr, pick, gm_even_successor_l]⟩,
       x, xx, kx, fun hx => even ((pick xx bx).mp hx)⟩
   have avoidF {F} (hf : Finite_d I ω F) : ∃ k, M.mem k ω ∧ ∀ x, M.mem x ω → M.mem k x → ¬ M.mem x F := by
-    obtain ⟨D, hD⟩ := KP.intersection_exists_d K F ω
+    obtainₛ D, hD := ⟪z ∈ F | z ∈ ω⟫
     obtain ⟨k, kw, bound⟩ := (fe_fin_iff_bound_l I h hw (fun x hx => ((hD x).mp hx).2)).mp
       (ZF.finite_subset_l I h hf (fun x hx => ((hD x).mp hx).1))
     exact ⟨k, kw, fun x xw kx xf => KP.mem_irrefl_d K k ((o.mem kw).transitive x
@@ -91,7 +89,7 @@ private theorem ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw : M.IsOm
     exact avoid x (xw x xx) kx ((cover x xx).resolve_left xa)⟩
 
 /-- s ≤ d，使用支配族产生的交替区间分裂族。 -/
-theorem ev_s_le_d_l (Z : M.Models ZFC) {ω P N s d} (hw : M.IsOmega ω)
+theoremₛ ev_s_le_d_l (Z) {ω P N s d} (hw)
     (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
     (sc : M.IsCardinal I s) (dc : M.IsCardinal I d) (split : Sp_s_d I ω P s) (hd : Ev_d_d I ω N d) :
     M.CardinalLessOrEqual I s d := by
@@ -102,7 +100,7 @@ theorem ev_s_le_d_l (Z : M.Models ZFC) {ω P N s d} (hw : M.IsOmega ω)
   have sat f A : φ.denote ρ f A ↔ Ev_split_color_d I ω f A := readₛ ev_split_color_sat_l I h.1 ..
   obtain ⟨_, g, hg, read⟩ := ZFC.collect_choice_l I Z φ ρ D (fun f hf =>
     (ev_split_color_l I Z hw ((hN f).mp (dom.1 f hf))).imp fun A ha => (sat f A).mpr ha)
-  obtain ⟨S, hS⟩ := ZF.exists_range_of_setFunction h I hg.1 hg.2.1
+  obtainₛ S, hS := ⟪ranₛ(g)⟫
   have gs : M.IsSetFunctionFromTo I g D S := ⟨hg.1, hg.2.1, fun f hf =>
     (hg.2.2 f hf).imp fun A ha => ⟨(hS A).mpr ⟨f, ha.2⟩, ha.2⟩⟩
   have size := ZF.ordinal_image_bound_l I h dc.1 ds gs (fun A ha =>

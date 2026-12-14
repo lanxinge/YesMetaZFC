@@ -17,12 +17,12 @@ local_alias "I" => kp_pair_l k
 def dj_lower_model_l : Structure.{u} :=
   rc_model_l Z (Dj_lower_d k) (fun _ => dj_lower_ordinal_l Z)
 
-theorem dj_lower_choice_l : (dj_lower_model_l Z).SatisfiesSentence Axioms.choice := by
+theoremₛ dj_lower_choice_l : (dj_lower_model_l Z).SatisfiesSentence Axioms.choice := by
   apply rc_model_choice_l (Z := Z) (P := Dj_lower_d k) (ord := fun _ => dj_lower_ordinal_l Z)
     (fun hx => hx.transitive_l Z)
   intro A ha hn hd
   rcases ha with ⟨a, X, ⟨oa, lx⟩, ax⟩ | ⟨D, X, U, H, it, rank, ax, ah⟩
-  · obtain_dep ⟨E, empty⟩ := KP.exists_empty k
+  · obtainₛ E, empty := ⟪∅[M]⟫
     obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K E a
     obtain rfl := jh_value_unique_l K lx (ja_empty_l K empty ly)
     obtain_dep ⟨C, cx, _, pick⟩ := ja_choice_set_l Z E oa ly ax hn hd
@@ -43,7 +43,7 @@ local_alias "l" => ZF.modelsKP z
 local_alias "N" => dj_lower_model_l z
 
 /-- 在背景 ZFC 中，低部要么满足 ZFC，要么有一个同时控制所有高正则基数的源层。 -/
-theorem dj_lower_zfc_or_tail_l {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ dj_lower_zfc_or_tail_l {ω} (hw : M.IsOmega ω) :
     N.Models ZFC ∨ ∃ κ F b B W, Dj_club_tail_d l ω κ F b B W := by
   classical
   apply Classical.or_iff_not_imp_right.mpr

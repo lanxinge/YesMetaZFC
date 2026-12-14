@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 传递子模型中已有的实际成员同构，在背景中仍是同一张完整同构图。 -/
-theorem gc_iso_up_l (hE : Extensional M) {W : M.Domain} (trans : M.TransitiveSet W)
+theoremₛ gc_iso_up_l (hE : Extensional M) {W} (trans : M.TransitiveSet W)
     (nw : Nonempty {x // M.mem x W}) (A B F : (rt_model_l W nw).Domain)
     (iso : Mc_iso_d A B F) : Mc_iso_d A.val B.val F.val := by
   have fn := (rt_fn_l trans nw hE A B F).mp iso.function
@@ -49,7 +49,7 @@ local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZF
 include hω rank carrier order generic
 
 /-- 地面传递 T 的真实坍塌在 J(Vm) 内完成，保留原种子与完整同构图。 -/
-theorem ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+theoremₛ ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     (strong : M.IsStrongLimitCardinal I m)
     {k W : (N).Domain} (hk : Ft_image_d Z order generic m k) (hW : Ft_image_d Z order generic V W)
     {T : M.Domain} (hT : M.mem T V) (transT : M.TransitiveSet T) :
@@ -82,10 +82,8 @@ theorem ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegu
   exact_pack ⟨s,B.val,F.val,seed,hsW,B.property,F.property,transB',iso'⟩
 
 /-- 同一实际图给出全体地面副本，并穷尽每个副本的全部前驱。 -/
-theorem ft_ground_transitive_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m)
-    {k W : (N).Domain} (hk : Ft_image_d Z order generic m k) (hW : Ft_image_d Z order generic V W)
-    {T : M.Domain} (hT : M.mem T V) (transT : M.TransitiveSet T) : ∃ B F : (N).Domain,
+theoremₛ ft_ground_transitive_cover_l (above regular strong)
+    .. (hk hW) (hT transT) : ∃ B F : (N).Domain,
     (N).mem B W ∧ (N).mem F W ∧ (N).TransitiveSet B ∧
     (∀ x, M.mem x T → ∃ q, (N).mem q B ∧ Ft_copy_d hZFC order generic F x q) ∧
     (∀ q, (N).mem q B → ∃ x, M.mem x T ∧ Ft_copy_d hZFC order generic F x q) ∧
@@ -96,10 +94,9 @@ theorem ft_ground_transitive_cover_l (above : M.mem ω m) (regular : M.IsRegular
   exact_pack ⟨B, F, hB, hF, trans, by balance [ft_seed_iso_copy_l, Ft_carrier_d.refines_l]⟩
 
 /-- 每个地面 x∈Vm 都有目标秩模型内的真实副本及穷尽全部前驱的同一图。 -/
-theorem ft_ground_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m)
-    {k W : (N).Domain} (hk : Ft_image_d Z order generic m k) (hW : Ft_image_d Z order generic V W)
-    {x : M.Domain} (hx : M.mem x V) : ∃ F q : (N).Domain,
+theoremₛ ft_ground_cover_l (above regular strong)
+    .. (hk hW)
+    {x} (hx : M.mem x V) : ∃ F q : (N).Domain,
     (N).mem F W ∧ (N).mem q W ∧ Ft_copy_d hZFC order generic F x q ∧
     ∀ y r, Ft_copy_d hZFC order generic F y r → ∀ v,
       (N).mem v r ↔ ∃ z, M.mem z y ∧ Ft_copy_d hZFC order generic F z v := by

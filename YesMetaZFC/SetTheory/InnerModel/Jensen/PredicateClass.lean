@@ -13,11 +13,11 @@ private noncomputable def ra_rank_query_l (k : Rd_sym) : UnarySchema 3 :=
   { code := closedₛ rd_graph_m k (.bound 3) (.bound 2) (.bound 1) .newest }
 
 /-- 每个初始集有一个同时容纳所有谓词闭包的秩界。 -/
-private theorem ra_rank_cover_l (Z : M.Models ZF) (X : M.Domain) :
+private theoremₛ ra_rank_cover_l (Z : M.Models ZF) (X : M.Domain) :
     ∃ β C, V_d (kp_pair_l (ZF.modelsKP Z)) β C ∧ M.mem X C ∧ Rd_closed_d C := by
   let h := ZF.modelsKP Z
   let I := kp_pair_l h
-  obtain ⟨ω, hw⟩ := ZF.exists_omega Z
+  obtainₛ ω, hw := ⟪ωₛ[M]⟫
   let Φ : Lr_family := rd_menu_l.map (fun k => ⟨3, ra_rank_query_l k⟩)
   obtain_dep ⟨β, C, hc, _, hx, hr⟩ := ZF.lr_closed_layer_l I Z hw Φ X
   refine ⟨β, C, hc, hx, fun k a b c ha hb hc' v hv => ?_⟩
@@ -44,7 +44,7 @@ end
 
 variable {n : Nat} {φ : UnarySchema n} {ρ : Env M n}
 
-theorem jp_step_exists_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M n) (X : M.Domain) :
+theoremₛ jp_step_exists_l (Z) (φ : UnarySchema n) (ρ : Env M n) (X) :
     ∃ Y, Jp_step_d φ ρ X Y := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -58,16 +58,16 @@ theorem jp_step_exists_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M n) (
   intro x hx t ht
   exact (ha t).trans (and_iff_right (v_transitive_l (kp_pair_l h) hc x (sub x hx) t ht))
 
-theorem jp_step_unique_l (K : M.Models KPi) {X Y W : M.Domain}
+theoremₛ jp_step_unique_l (K : M.Models KPi) {X Y W}
     (hy : Jp_step_d φ ρ X Y) (hw : Jp_step_d φ ρ X W) : Y = W := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨A, hy, ha⟩ := hy
   obtain_dep ⟨B, hw, hb⟩ := hw
-  obtain ⟨U, hu⟩ := KP.exists_union h Y
-  obtain ⟨V, hv⟩ := KP.exists_union h W
-  obtain ⟨P, hp⟩ := KP.intersection_exists_d h A U
-  obtain ⟨Q, hq⟩ := KP.intersection_exists_d h B V
-  obtain ⟨C, hc⟩ := KP.exists_unionOfTwo h P Q
+  obtainₛ U, hu := ⟪⋃Y⟫
+  obtainₛ V, hv := ⟪⋃W⟫
+  obtainₛ P, hp := ⟪z ∈ A | z ∈ U⟫
+  obtainₛ Q, hq := ⟪z ∈ B | z ∈ V⟫
+  obtainₛ C, hc := ⟪P ∪ Q⟫
   have cutA t (ht : M.mem t U) : M.mem t A ↔ φ.denote ρ t := by
     obtain_dep ⟨x, hx, ht⟩ := (hu t).mp ht
     balance [ha]
@@ -87,7 +87,7 @@ theorem jp_step_unique_l (K : M.Models KPi) {X Y W : M.Domain}
 private noncomputable def jp_params_l (n d : Nat) : Fin n → Term (n + d) :=
   fun i => .bound ⟨i.val + d, by omega⟩
 
-private theorem jp_params_env_l (ρ : Env M n) (X Y : M.Domain) :
+private theoremₛ jp_params_env_l (ρ : Env M n) (X Y : M.Domain) :
     (⟨fun i => (jp_params_l n 2 i).eval ((ρ.push X).push Y), ((ρ.push X).push Y).free⟩ : Env M n) = ρ := by
   rw [Env.mk.injEq]
   exact ⟨funext (fun i => rfl), rfl⟩
@@ -96,7 +96,7 @@ private noncomputable def jp_step_s (φ : UnarySchema n) : BinarySchema n := {
   code := closedₛ[jp_step_m_freeClosed φ _ _ _ (fun _ => rfl) rfl rfl]
     jp_step_m φ (jp_params_l n 2) (.bound 1) .newest }
 
-private theorem jp_step_schema_l (h : M.Models KP) (φ : UnarySchema n) (ρ : Env M n) (X Y : M.Domain) :
+private theoremₛ jp_step_schema_l (h : M.Models KP) (φ : UnarySchema n) (ρ : Env M n) (X Y) :
     (jp_step_s φ).denote ρ X Y ↔ Jp_step_d φ ρ X Y := by
   simp only [schema_read, jp_step_s, jp_step_sat_l h, jp_params_env_l]
   rfl
@@ -114,12 +114,12 @@ private noncomputable def jp_op_s (φ : UnarySchema n) : BinarySchema n := {
   code := closedₛ[jp_op_m_freeClosed φ _ _ _ (fun _ => rfl) rfl rfl]
     jp_op_m φ (jp_params_l n 2) (.bound 1) .newest }
 
-private theorem jp_op_schema_l (h : M.Models KP) (φ : UnarySchema n) (ρ : Env M n) (F Y : M.Domain) :
+private theoremₛ jp_op_schema_l (h) (φ : UnarySchema n) (ρ : Env M n) (F Y : M.Domain) :
     (jp_op_s φ).denote ρ F Y ↔ Jp_op_d φ ρ F Y := by
   simp only [schema_read, jp_op_s, jp_op_sat_l h, jp_params_env_l]
   rfl
 
-private theorem jp_op_func_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M n) (F : M.Domain) :
+private theoremₛ jp_op_func_l (Z) (φ : UnarySchema n) (ρ : Env M n) (F) :
     ∃ Y, (jp_op_s φ).denote ρ F Y ∧ ∀ W, (jp_op_s φ).denote ρ F W → W = Y := by
   let h := ZF.modelsKP Z
   obtain ⟨R, hr⟩ := rd_fun_exists_l h .range F F F
@@ -136,7 +136,7 @@ private theorem jp_op_func_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M 
   have e := h.1.eq_of_same_members P' P (fun x => (hp' x).trans (image x).symm); subst P'
   balance [rd_fun_unique_l h.1]
 
-private theorem jp_op_equation_l (h : M.Models KP) {F Y : M.Domain} (hy : (jp_op_s φ).denote ρ F Y) (t : M.Domain) :
+private theoremₛ jp_op_equation_l (h) {F Y} (hy : (jp_op_s φ).denote ρ F Y) (t : M.Domain) :
     M.mem t Y ↔ ∃ b X W, Rd_entry_d b X F ∧ Jp_step_d φ ρ X W ∧ M.mem t W := by
   obtain_dep ⟨R, P, hr, hp, hy⟩ := (jp_op_schema_l h φ ρ F Y).mp hy
   rw [hy t]
@@ -150,7 +150,7 @@ private theorem jp_op_equation_l (h : M.Models KP) {F Y : M.Domain} (hy : (jp_op
     exact ⟨W, (hp W).mpr ⟨X, (hr X).mpr ⟨b, hb⟩, hs⟩, ht⟩
 
 /-- 先构造类算子的真实超限历史，再在第 a 层截取原谓词，核对两套历史的层值。 -/
-theorem jp_value_exists_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M n) {a : M.Domain}
+theoremₛ jp_value_exists_l (Z) (φ : UnarySchema n) (ρ : Env M n) {a}
     (oa : M.IsOrdinal a) : ∃ Y, Jp_value_d φ ρ a Y := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -211,14 +211,14 @@ theorem jp_value_exists_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M n) 
   exact ⟨Y, (sat a).mp (all a) Y hy⟩
 
 /-- 任意两个实际谓词切片给出同一类层值。 -/
-theorem jp_value_unique_l (K : M.Models KPi) {a Y W : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ jp_value_unique_l (K) {a Y W} (oa)
     (hy : Jp_value_d φ ρ a Y) (hw : Jp_value_d φ ρ a W) : Y = W := by
   obtain_dep ⟨A, hy, ha⟩ := hy
   obtain_dep ⟨B, hw, hb⟩ := hw
   let h := (KPi.models_iff_l.mp K).1
-  obtain ⟨P, hp⟩ := KP.intersection_exists_d h A Y
-  obtain ⟨Q, hq⟩ := KP.intersection_exists_d h B W
-  obtain ⟨C, hc⟩ := KP.exists_unionOfTwo h P Q
+  obtainₛ P, hp := ⟪z ∈ A | z ∈ Y⟫
+  obtainₛ Q, hq := ⟪z ∈ B | z ∈ W⟫
+  obtainₛ C, hc := ⟪P ∪ Q⟫
   have left t (ht : M.mem t Y) : M.mem t A ↔ M.mem t C := by
     rw [hc t, hp t, hq t]
     exact ⟨fun h => Or.inl ⟨h, ht⟩, fun h => h.elim And.left (fun h => (ha t ht).mpr ((hb t h.2).mp h.1))⟩
@@ -227,8 +227,7 @@ theorem jp_value_unique_l (K : M.Models KPi) {a Y W : M.Domain} (oa : M.IsOrdina
     exact ⟨fun h => Or.inr ⟨h, ht⟩, fun h => h.elim (fun h => (hb t ht).mpr ((ha t h.2).mp h.1)) And.left⟩
   balance [ja_value_unique_l, ja_value_congr_l]
 
-theorem jp_value_equation_l (K : M.Models KPi) {a Y : M.Domain} (oa : M.IsOrdinal a)
-    (hy : Jp_value_d φ ρ a Y) (t : M.Domain) : M.mem t Y ↔
+theoremₛ jp_value_equation_l (K) {a Y} (oa hy t) : M.mem t Y ↔
       ∃ b, M.mem b a ∧ ∃ X, Jp_value_d φ ρ b X ∧ ∃ W, Jp_step_d φ ρ X W ∧ M.mem t W := by
   obtain_dep ⟨A, hy, ha⟩ := hy
   have prior {b X : M.Domain} (hb : M.mem b a) (hx : Ja_value_d A b X) : Jp_value_d φ ρ b X :=
@@ -249,7 +248,7 @@ theorem jp_value_equation_l (K : M.Models KPi) {a Y : M.Domain} (oa : M.IsOrdina
     have e := jp_step_unique_l K hw (step hb hx' hw'); subst W'
     exact ⟨b, hb, X, hx', W, hw', ht⟩
 
-theorem jp_successor_l (K : M.Models KPi) {a s X Y : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ jp_successor_l (K) {a s X Y} (oa)
     (hs : M.SuccessorOf s a) (hx : Jp_value_d φ ρ a X) (hy : Jp_value_d φ ρ s Y) : Jp_step_d φ ρ X Y := by
   obtain_dep ⟨A, hy, ha⟩ := hy
   obtain ⟨V, hv⟩ := ja_value_exists_l K A a
@@ -259,8 +258,8 @@ theorem jp_successor_l (K : M.Models KPi) {a s X Y : M.Domain} (oa : M.IsOrdinal
   subst V
   exact ⟨A, step, fun x hx t ht => ha t (ja_value_trans_l K hy x hx t ht)⟩
 
-theorem jp_limit_l (K : M.Models KPi) {a Y : M.Domain} (oa : M.IsLimitOrdinal a)
-    (hy : Jp_value_d φ ρ a Y) (t : M.Domain) : M.mem t Y ↔
+theoremₛ jp_limit_l (K) {a Y} (oa : M.IsLimitOrdinal a)
+    (hy t) : M.mem t Y ↔
       ∃ b, M.mem b a ∧ ∃ X, Jp_value_d φ ρ b X ∧ M.mem t X := by
   obtain_dep ⟨A, hy, ha⟩ := hy
   have prior {b X : M.Domain} (hb : M.mem b a) (hx : Ja_value_d A b X) : Jp_value_d φ ρ b X :=
@@ -283,11 +282,11 @@ set_predicate Lp_d / lp_m (p:assign[n] x) in M using h, φ :=
 
 end
 
-theorem lp_transitive_l (K : M.Models KPi) {x y : M.Domain} (hx : Lp_d φ ρ x) (hy : M.mem y x) : Lp_d φ ρ y := by
+theoremₛ lp_transitive_l (K) {x y} (hx : Lp_d φ ρ x) (hy : M.mem y x) : Lp_d φ ρ y := by
   obtain_dep ⟨a, Y, oa, ⟨A, hY, hA⟩, hx⟩ := hx
   exact ⟨a, Y, oa, ⟨A, hY, hA⟩, by balance [ja_value_trans_l]⟩
 
-theorem lp_ordinal_l (Z : M.Models ZF) {a : M.Domain} (oa : M.IsOrdinal a) : Lp_d φ ρ a := by
+theoremₛ lp_ordinal_l (Z) {a} (oa : M.IsOrdinal a) : Lp_d φ ρ a := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨s, os, hs⟩ := KP.ordinal_successor_l h oa
@@ -295,7 +294,7 @@ theorem lp_ordinal_l (Z : M.Models ZF) {a : M.Domain} (oa : M.IsOrdinal a) : Lp_
   exact ⟨s, Y, os, ⟨A, hy, ha⟩, ja_value_ordinals_l K os hy a hs.predecessor_mem⟩
 
 /-- 类谓词在并类上是相容的，每个内部集合的谓词迹仍属于同一个层。 -/
-theorem lp_predicate_trace_l (K : M.Models KPi) {x : M.Domain} (hx : Lp_d φ ρ x) :
+theoremₛ lp_predicate_trace_l (K) {x} (hx) :
     ∃ y, Lp_d φ ρ y ∧ ∀ t, M.mem t y ↔ M.mem t x ∧ φ.denote ρ t := by
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨a, Y, oa, ⟨A, hy, ha⟩, hx⟩ := hx

@@ -20,7 +20,7 @@ local_alias "J" => kp_pair_l L
 local_alias "I₀" => kp_pair_l D₀
 
 /-- 对原条件及原加强逐点刻画的两个集合偏序具有同一载体和关系。 -/
-theorem co_generic_poset_eq_l {ω Ω z B R B' R' : N.Domain}
+theoremₛ co_generic_poset_eq_l {ω Ω z B R B' R'}
     (F : Co_pmax_poset_d W ω Ω z B R) (G : Co_pmax_poset_d W ω Ω z B' R') :
     B = B' ∧ R = R' := by
   have eq : B = B' := W.1.eq_of_same_members _ _ fun q => (F.carrier q).trans (G.carrier q).symm
@@ -42,7 +42,7 @@ theorem co_generic_poset_eq_l {ω Ω z B R B' R' : N.Domain}
     exact kpair_unique_l N W.1 tag' tag ▸ hy
 
 /-- 两次加强只有在同一条件码时高度相等，否则严格增加。 -/
-private theorem co_generic_height_le_l {ω Ω z p q B R : N.Domain}
+private theoremₛ co_generic_height_le_l {ω Ω z p q B R}
     (ord : Co_pmax_poset_d W ω Ω z B R)
     (P : Co_pmax_condition_d W ω Ω z p) (Q : Co_pmax_condition_d W ω Ω z q)
     (edge : Entry_d N q p R) : P.k.val = Q.k.val ∨ N.mem P.k.val Q.k.val := by
@@ -53,21 +53,21 @@ private theorem co_generic_height_le_l {ω Ω z p q B R : N.Domain}
   · exact .inr (co_strength_height_strict_l W P Q h)
 
 /-- 泛型下方的每一份规范档案实际入列，三张图的并形成共尾于原 ω₁ 的传递史。 -/
-theorem co_generic_history_union_l
+theoremₛ co_generic_history_union_l
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ x y, E.mem y (j x) ↔ ∃ a, N.mem a x ∧ j a = y)
-    {ω Ω z B R p : N.Domain} (wf : WellFounded M.mem)
+    {ω Ω z B R p} (wf : WellFounded M.mem)
     (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω)) (ow : E.IsOmega (j ω))
     (hΩ : N.IsHartogsNumber J Ω ω) (hΩ' : M.IsHartogsNumber I (e Ω) (e ω))
     (oΩ : E.IsOrdinal (j Ω)) (zero : ∀ a, ¬ N.mem a z)
     (cover : ∀ x, Hmem_d I (e Ω) x → ∃ a, e a = x)
-    (ord : Co_pmax_poset_d W ω Ω z B R) (P : Co_pmax_condition_d W ω Ω z p)
-    {G : N.Domain → Prop} (generic : Generic_d N B R B G) (gp : G p)
+    (ord P)
+    {G} (generic : Generic_d N B R B G) (gp : G p)
     (high : ∀ α, N.mem α Ω → ∀ q, G q → ∃ r, G r ∧ Entry_d N r q R ∧
       ∃ Q : Co_pmax_condition_d W ω Ω z r, N.mem α Q.k.val)
-    {X : E.Domain} (hX : ∀ x, E.mem x X ↔ ∃ q, G q ∧ j q = x) :
+    {X} (hX : ∀ x, E.mem x X ↔ ∃ q, G q ∧ j q = x) :
     ∃ T Q F H, Co_trans_history_d ZE (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j Ω) T Q F H ∧
       (∀ i, E.mem i (j Ω) → ∃ k, E.mem k (j Ω) ∧ E.mem i k ∧
         ∃ f, It_map_d F (j z) k f ∧ Rd_entry_d (j P.k.val) k f) ∧
@@ -134,17 +134,7 @@ theorem co_generic_history_union_l
     exact (cl_chain_archive_pull_l K L e ei ef
       (show Cl_chain_archive_d (e ω) (e z) (e P.c) (e P.k.val) (e P.J.val) (e P.a.val) (e q) v from
         by simpa only [pc,pk,pU,pa] using av)).imp fun _ h => h.1
-  let ρ : Env E 2 := ⟨fun i => [j p,j R].get i,fun _ => j p⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
-      (.neg (Formula.extensionalEq .newest (.bound 1))) }
-  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d ZE φ ρ X
-  have aRead n : E.mem n A ↔ E.mem n X ∧ Rd_entry_d n (j p) (j R) ∧ n ≠ j p :=
-    (read n).trans (and_congr_right fun _ => by
-      apply (UnarySchema.read_open _ _ ρ n).trans
-      apply (Formula.satisfies_conj_iff ..).trans
-      exact and_congr (rd_entry0_sat_l ZE.1 ..)
-        ((Formula.satisfies_neg_iff ..).trans (not_congr (Formula.satisfies_extensionalEq_iff_eq ZE.1 ..))))
+  obtainₛ A, aRead := ⟪n ∈ X | rd_entry0_sat_l(n, ⌜j p⌝ₛ, ⌜j R⌝ₛ) ∧ n ≠ ⌜j p⌝ₛ⟫
   have decode n (hn : E.mem n A) :
       ∃ q, j q = n ∧ G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, Co_pmax_lt_d W P Q := by
     obtain_dep ⟨hx,rp,ne⟩ := (aRead n).mp hn
@@ -178,7 +168,7 @@ theorem co_generic_history_union_l
   obtain_dep ⟨F₀,ff,fd,fr⟩ := cl_chain_archive_collect_l ZE 4 supply (unique 4 (.inr (.inl rfl)))
   obtain_dep ⟨H₀,hf,hd,hr⟩ := cl_chain_archive_collect_l ZE 5 supply (unique 5 (.inr (.inr (.inl rfl))))
   obtain_dep ⟨C₀,cf,cd,cr⟩ := cl_chain_archive_collect_l ZE 10 supply (unique 10 (.inr (.inr (.inr rfl))))
-  obtain_dep ⟨C,readC⟩ := ZF.exists_range_of_setFunction ZE I₀ cf cd
+  obtainₛ C, readC := ⟪ranₛ(C₀)⟫
   have marks k : E.mem k C ↔ ∃ q, G q ∧ ∃ U : Co_pmax_condition_d W ω Ω z q,
       Co_pmax_lt_d W P U ∧ j U.k.val = k := by
     constructor
@@ -293,7 +283,7 @@ theorem co_generic_history_union_l
   have zΩ : E.mem (j z) (j Ω) := by
     obtain_dep ⟨n,hn,nn⟩ := hw.1.1
     have ez := W.1.eq_of_same_members n z fun t => iff_of_false (hn t) (zero t)
-    obtain_dep ⟨g,id⟩ := ZF.exists_identityBijection W J ω
+    obtainₛ g, id := ⟪idₛ(ω)⟫ using J
     exact member.mpr (hΩ.1.transitive ω ((hΩ.2 ω (hw.isOrdinal L)).mpr ⟨g,id.1⟩) z (ez ▸ nn))
   obtain_dep ⟨T,Q,F,H,hist,keep,_⟩ := cl_history_prefix_union_l ZE oΩ zΩ qf ff hf qd fd hd rows
     (fun i hi => by
@@ -364,7 +354,7 @@ theorem co_generic_history_union_l
   · exact fun _ _ gq gr U V => common gq gr U V
 
 /-- 实际 L(ℝ) 的每个普通 Pmax 泛型中，每个根给出全长传递历史、公共参数及严格加强下交换的末腿。 -/
-theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)

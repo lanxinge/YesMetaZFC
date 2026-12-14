@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecode
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 字母映射下树的逆像
 
@@ -16,19 +16,14 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate Tr_pull_d / tr_pull_m (f F T S) in M using I :=
   ⟪∀ p, p ∈ S ↔ p ∈ F ∧ (∃ q ∈ T, fseq_recode_sat_l(f, p, q))⟫
 
-theorem tr_pull_exists_l (hZF : M.Models ZF) (f F T : M.Domain) : ∃ S, Tr_pull_d I f F T S := by
-  let ρ : Env M 2 := ⟨fun i => [f, T].get i, fun _ => f⟩
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
-    (fseq_recode_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)) }
-  obtain_dep ⟨S, hs⟩ := ZF.separation_exists_d hZF φ ρ F
-  refine ⟨S, fun p => (hs p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fseq_recode_sat_l I]; rfl
+theoremₛ tr_pull_exists_l (hZF : M.Models ZF) (f F T : M.Domain) : ∃ S, Tr_pull_d I f F T S := by
+  obtainₛ S, hs := ⟪p ∈ F | ∃ y ∈ T, Fseq_recode_d(f, p, y)⟫ using I
+  exact ⟨S, hs⟩
 
 variable (hZF : M.Models ZF)
 include hZF
 
-theorem Tr_pull_d.tree_l {ω X Y f F G T S : M.Domain}
+theoremₛ Tr_pull_d.tree_l {ω X Y f F G T S}
     (ff : M.IsSetFunctionFromTo I f X Y) (space : Fseq_space_d I ω X F)
     (target : Fseq_space_d I ω Y G) (tree : Tree_d G T) (pull : Tr_pull_d I f F T S) : Tree_d F S := by
   refine ⟨fun p hp => ((pull p).mp hp).1, fun p hp r hr sub => ?_⟩
@@ -37,9 +32,8 @@ theorem Tr_pull_d.tree_l {ω X Y f F G T S : M.Domain}
   obtain_dep ⟨s, fs, rs⟩ := ZF.fseq_compose_l I hZF ff fr
   exact (pull r).mpr ⟨hr, s, tree.2 q hq s ((target s).mpr ⟨n, hn, fs⟩) (rs.mono_l I pq sub), rs⟩
 
-theorem Tr_pull_d.branch_l {ω X Y f F G T S p q : M.Domain} (hw : M.IsOmega ω)
-    (ff : M.IsSetFunctionFromTo I f X Y) (space : Fseq_space_d I ω X F)
-    (target : Fseq_space_d I ω Y G) (pull : Tr_pull_d I f F T S)
+theoremₛ Tr_pull_d.branch_l {ω X Y f F G T S p q} (hw : M.IsOmega ω)
+    (ff space target pull)
     (fp : M.IsSetFunctionFromTo I p ω X) (pq : Fseq_recode_d I f p q) : Branch_d F S p ↔ Branch_d G T q := by
   have fq := pq.function_l I hZF ff fp
   constructor
@@ -69,7 +63,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Cg_follows_d.prefix_l {b : Bool} {ω X J σ n s f : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ Cg_follows_d.prefix_l {b} {ω X J σ n s f} (hw : M.IsOmega ω) (hn : M.mem n ω)
     (fs : M.IsSetFunctionFromTo I s n X) (ff : M.IsSetFunction I f)
     (sub : M.MemberSubset s f) (follows : Cg_follows_d I b ω J σ f) : Cg_follows_d I b ω J σ s := by
   have cut := (ds_restrict_iff_l I fs ff).mpr sub
@@ -80,14 +74,12 @@ theorem Cg_follows_d.prefix_l {b : Bool} {ω X J σ n s f : M.Domain} (hw : M.Is
       fun ⟨hk, hs⟩ => ⟨hk, (cut.2 k a).mpr ⟨(hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive i hin k hk, hs⟩⟩⟩⟩
   exact follows i hi turn h rs v (hv.elim fun p hp => ⟨p, hp.1, sub p hp.2⟩)
 
-theorem hg_strategy_exists_l (b : Bool) (ω F J σ : M.Domain) :
+theoremₛ hg_strategy_exists_l (b : Bool) (ω F J σ : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s F ∧ Cg_follows_d I b ω J σ s := by
-  let ρ : Env M 3 := ⟨fun i => [σ, J, ω].get i, fun _ => ω⟩
-  let φ : UnarySchema 3 := { code := closedₛ cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨S, sep⟩ := ZF.separation_exists_d hZF φ ρ F
-  exact ⟨S, fun s => (sep s).trans (and_congr_right fun _ => readₛ cg_follows_sat_l I hZF.1 ..)⟩
+  obtainₛ S, sep := ⟪s ∈ F | Cg_follows_d[b] (ω, J, σ, s)⟫ using I
+  exact ⟨S, sep⟩
 
-theorem hg_strategy_tree_l {b : Bool} {ω X F J σ S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ hg_strategy_tree_l {b} {ω X F J σ S} (hw)
     (space : Fseq_space_d I ω X F)
     (read : ∀ s, M.mem s S ↔ M.mem s F ∧ Cg_follows_d I b ω J σ s) : Tree_d F S := by
   refine ⟨fun s hs => ((read s).mp hs).1, fun s hs t ht sub => ?_⟩
@@ -95,9 +87,7 @@ theorem hg_strategy_tree_l {b : Bool} {ω X F J σ S : M.Domain} (hw : M.IsOmega
   obtain_dep ⟨_, _, fs⟩ := (space s).mp ((read s).mp hs).1
   exact (read t).mpr ⟨ht, ((read s).mp hs).2.prefix_l hZF hw hn ft fs.1 sub⟩
 
-theorem hg_strategy_branch_l {b : Bool} {ω X F J σ S f : M.Domain} (hw : M.IsOmega ω)
-    (space : Fseq_space_d I ω X F)
-    (read : ∀ s, M.mem s S ↔ M.mem s F ∧ Cg_follows_d I b ω J σ s)
+theoremₛ hg_strategy_branch_l .. {ω X F J σ S f} (hw space read)
     (ff : M.IsSetFunctionFromTo I f ω X) : Branch_d F S f ↔ Cg_follows_d I b ω J σ f := by
   constructor
   · intro branch i hi turn h rh v hv
@@ -114,21 +104,17 @@ theorem hg_strategy_branch_l {b : Bool} {ω X F J σ S f : M.Domain} (hw : M.IsO
     exact (read s).mpr ⟨hs, follows.prefix_l hZF hw hn fs ff.1 sub⟩
 
 include hZF in
-theorem hg_section_exists_l (F x : M.Domain) :
+theoremₛ hg_section_exists_l (F x : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s F ∧ M.MemberSubset s x := by
-  let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1) }
-  obtain_dep ⟨S, sep⟩ := ZF.separation_exists_d hZF φ ρ F
-  exact ⟨S, fun s => (sep s).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)⟩
+  obtainₛ S, sep := ⟪s ∈ F | s ⊆ x⟫
+  exact ⟨S, sep⟩
 
-theorem hg_section_tree_l {F x S : M.Domain}
+theoremₛ hg_section_tree_l {F x S}
     (read : ∀ s, M.mem s S ↔ M.mem s F ∧ M.MemberSubset s x) : Tree_d F S :=
   ⟨fun s hs => ((read s).mp hs).1, fun s hs t ht sub =>
     (read t).mpr ⟨ht, fun p hp => ((read s).mp hs).2 p (sub p hp)⟩⟩
 
-theorem hg_section_branch_l {ω X F x S f : M.Domain} (hw : M.IsOmega ω)
-    (space : Fseq_space_d I ω X F)
-    (read : ∀ s, M.mem s S ↔ M.mem s F ∧ M.MemberSubset s x)
+theoremₛ hg_section_branch_l {ω X F x S f} (hw space read)
     (fx : M.IsSetFunctionFromTo I x ω X) (ff : M.IsSetFunctionFromTo I f ω X) :
     Branch_d F S f ↔ f = x := by
   constructor
@@ -147,19 +133,19 @@ theorem hg_section_branch_l {ω X F x S f : M.Domain} (hw : M.IsOmega ω)
     exact (read s).mpr ⟨hs, sub⟩
 
 include hZF in
-theorem tree_inter_exists_l (T U : M.Domain) :
+theoremₛ tree_inter_exists_l (T U : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s T ∧ M.mem s U := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   let φ : UnarySchema 1 := { code := .mem 0 1 }
   balance [ZF.separation_exists_d]
 
-theorem tree_inter_l {F T U S : M.Domain} (t : Tree_d F T) (u : Tree_d F U)
+theoremₛ tree_inter_l {F T U S} (t : Tree_d F T) (u : Tree_d F U)
     (read : ∀ s, M.mem s S ↔ M.mem s T ∧ M.mem s U) : Tree_d F S :=
   ⟨fun s hs => t.1 s ((read s).mp hs).1, fun s hs r hr sub =>
     (read r).mpr ⟨t.2 s ((read s).mp hs).1 r hr sub, u.2 s ((read s).mp hs).2 r hr sub⟩⟩
 
-theorem tree_inter_branch_l {F T U S f : M.Domain}
-    (read : ∀ s, M.mem s S ↔ M.mem s T ∧ M.mem s U) :
+theoremₛ tree_inter_branch_l {F T U S f}
+    (read) :
     Branch_d F S f ↔ Branch_d F T f ∧ Branch_d F U f :=
   ⟨fun h => ⟨fun s hs sub => ((read s).mp (h s hs sub)).1,
     fun s hs sub => ((read s).mp (h s hs sub)).2⟩,

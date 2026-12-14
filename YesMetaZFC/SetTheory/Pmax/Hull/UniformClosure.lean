@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 小于片段共尾度的定义域允许实际选择一族见证。
     见证值域和选择图都落回同一个片段，参数可取任意片段元素。 -/
-theorem mh_h_uniform_schema_l {ω θ ν K c S κ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_h_uniform_schema_l {ω θ ν K c S κ} (hw : M.IsOmega ω)
     (cf : M.IsCofinality I ν θ) (wθ : M.mem ω θ) (kθ : M.mem κ θ) (kν : M.mem κ ν)
     (layer : H_d I θ K) (src : Smem_d I c K S) :
     Sc_uniform_schema_d (smdl_structure_l I (R := S) src.1.2.1)
@@ -41,7 +41,7 @@ theorem mh_h_uniform_schema_l {ω θ ν K c S κ : M.Domain} (hw : M.IsOmega ω)
     exact ⟨b.val,b.property,(read a b).mpr hb⟩)
   have aκ := ZF.exists_inclusionInjection Z I small
   have fK := mh_cofinal_function_l CM hw cf wθ kθ kν layer A.property aκ fn
-  obtain_dep ⟨B,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ B, ran := ⟪ranₛ(f)⟫
   have fb : M.IsSetFunctionFromTo I f A.val B := ⟨fn.1,fn.2.1,fun x hx => by
     obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
     exact ⟨y,(ran y).mpr ⟨x,xy⟩,xy⟩⟩

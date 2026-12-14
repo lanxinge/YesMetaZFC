@@ -27,12 +27,12 @@ set_predicate Fe_mad_d / fe_mad_m (ω E) in M using I :=
   ⟪¬ finite_sat_l(ω, E) ∧ Fe_ad_d(ω, E) ∧
     ∀ X, X ⊆ ω → ¬ finite_sat_l(ω, X) → ∃ A ∈ E, ¬ Fe_orth_d(ω, X, A)⟫
 
-theorem fe_orth_symm_l {ω X Y} (h : Fe_orth_d I ω X Y) : Fe_orth_d I ω Y X := by
+theoremₛ fe_orth_symm_l {ω X Y} (h : Fe_orth_d I ω X Y) : Fe_orth_d I ω Y X := by
   obtain ⟨F, hF, h⟩ := h
   exact ⟨F, hF, fun x hx hy => h x hy hx⟩
 
 /-- 无限 AD 族的极大性等价于每个无限自然数子集都遇到一个非正交成员。 -/
-theorem fe_mad_iff_max_l (Z : M.Models ZF) {ω E} : Fe_mad_d I ω E ↔
+theoremₛ fe_mad_iff_max_l (Z : M.Models ZF) {ω E} : Fe_mad_d I ω E ↔
     ¬ Finite_d I ω E ∧ Fe_ad_d I ω E ∧
       ∀ F, Fe_ad_d I ω F → M.MemberSubset E F → M.MemberSubset F E := by
   classical
@@ -48,8 +48,8 @@ theorem fe_mad_iff_max_l (Z : M.Models ZF) {ω E} : Fe_mad_d I ω E ↔
     intro hh
     have ho A (ha : M.mem A E) : Fe_orth_d I ω X A :=
       Classical.byContradiction (fun hn => hh ⟨A, ha, hn⟩)
-    obtain ⟨S, hs⟩ := KP.exists_singleton K X
-    obtain ⟨F, hf⟩ := KP.exists_unionOfTwo K E S
+    obtainₛ S, hs := ⟪{X}⟫
+    obtainₛ F, hf := ⟪E ∪ S⟫
     have add A : M.mem A F ↔ M.mem A E ∨ A = X := (hf A).trans (or_congr Iff.rfl (hs A))
     have hF : Fe_ad_d I ω F := by
       refine ⟨fun A ha => ((add A).mp ha).elim (hE.1 A) (fun e => e.symm ▸ And.intro hx hn), ?_⟩
@@ -64,7 +64,7 @@ theorem fe_mad_iff_max_l (Z : M.Models ZF) {ω E} : Fe_mad_d I ω E ↔
     exact hn (ZF.finite_subset_l I Z hU (fun x hx => hu x hx hx))
 
 /-- 有限自然数集有严格上界，反之每个有界子集有限。 -/
-theorem fe_fin_iff_bound_l (Z : M.Models ZF) {ω X} (hω : M.IsOmega ω)
+theoremₛ fe_fin_iff_bound_l (Z) {ω X} (hω : M.IsOmega ω)
     (hX : M.MemberSubset X ω) : Finite_d I ω X ↔ ∃ n, M.mem n ω ∧ M.MemberSubset X n := by
   constructor
   · intro hf
@@ -80,7 +80,7 @@ theorem fe_fin_iff_bound_l (Z : M.Models ZF) {ω X} (hω : M.IsOmega ω)
     exact ⟨n, hn, ZF.exists_inclusionInjection Z I h⟩
 
 /-- 以差集为见证读出模有限包含。 -/
-theorem fe_subset_iff_diff_l (Z : M.Models ZF) {ω X Y D}
+theoremₛ fe_subset_iff_diff_l (Z) {ω X Y D}
     (hD : ∀ x, M.mem x D ↔ M.mem x X ∧ ¬ M.mem x Y) :
     Fe_subset_d I ω X Y ↔ Finite_d I ω D := by
   classical
@@ -92,43 +92,37 @@ theorem fe_subset_iff_diff_l (Z : M.Models ZF) {ω X Y D}
       (fun hy => Or.inr ((hD x).mpr ⟨hx, hy⟩))⟩
 
 /-- 以交集为见证读出有限正交。 -/
-theorem fe_orth_iff_inter_l (Z : M.Models ZF) {ω X Y D}
+theoremₛ fe_orth_iff_inter_l (Z) {ω X Y D}
     (hD : ∀ x, M.mem x D ↔ M.mem x X ∧ M.mem x Y) :
     Fe_orth_d I ω X Y ↔ Finite_d I ω D :=
   ⟨fun ⟨_, hF, h⟩ => ZF.finite_subset_l I Z hF (fun x hx => h x ((hD x).mp hx).1 ((hD x).mp hx).2),
     fun hf => ⟨D, hf, fun x hx hy => (hD x).mpr ⟨hx, hy⟩⟩⟩
 
-theorem fe_subset_tail_l (Z : M.Models ZF) {ω X Y} (hω : M.IsOmega ω)
-    (hX : M.MemberSubset X ω) : Fe_subset_d I ω X Y ↔
+theoremₛ fe_subset_tail_l (Z) {ω X Y} (hω hX) : Fe_subset_d I ω X Y ↔
       ∃ n, M.mem n ω ∧ ∀ x, M.mem x X → ¬ M.mem x n → M.mem x Y := by
   classical
-  obtain ⟨D, hD⟩ := KP.difference_exists_d (ZF.modelsKP Z) Y X
+  obtainₛ D, hD := ⟪z ∈ X | z ∉ Y⟫
   rw [fe_subset_iff_diff_l I Z hD, fe_fin_iff_bound_l I Z hω (fun x hx => hX x ((hD x).mp hx).1)]
   exact ⟨fun ⟨n, hn, h⟩ => ⟨n, hn, fun x hx hxn => Classical.byContradiction
     (fun hy => hxn (h x ((hD x).mpr ⟨hx, hy⟩)))⟩,
     fun ⟨n, hn, h⟩ => ⟨n, hn, fun x hx => Classical.byContradiction
       (fun hxn => ((hD x).mp hx).2 (h x ((hD x).mp hx).1 hxn))⟩⟩
 
-theorem fe_subset_trans_l (Z : M.Models ZF) {ω X Y T} (hω : M.IsOmega ω)
+theoremₛ fe_subset_trans_l (Z) {ω X Y T} (hω)
     (h : Fe_subset_d I ω X Y) (k : Fe_subset_d I ω Y T) : Fe_subset_d I ω X T := by
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
-  obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) F G
+  obtainₛ U, hU := ⟪F ∪ G⟫
   exact ⟨U, by balance [ZF.finite_union_l] , fun x hx => (hf x hx).elim
     (fun hy => (hg x hy).imp_right (fun h => (hU x).mpr (Or.inr h)))
     (fun h => Or.inr ((hU x).mpr (Or.inl h)))⟩
 
-theorem fe_fin_ideal_l (Z : M.Models ZF) {ω} (hω : M.IsOmega ω) (D : M.Domain) :
+theoremₛ fe_fin_ideal_l (Z) .. (hω) (D : M.Domain) :
     ∃ J, Id_base_d D J ∧ ∀ X, M.mem X J ↔ M.MemberSubset X D ∧ Finite_d I ω X := by
   let K := ZF.modelsKP Z
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet Z D
-  let φ : UnarySchema 1 := {code := closedₛ finite_m 𝒞 (.bound 1) .newest}
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain ⟨J, hJ⟩ := ZF.separation_exists_d Z φ ρ P
-  have read X : M.mem X J ↔ M.MemberSubset X D ∧ Finite_d I ω X :=
-    (hJ X).trans (and_congr (hP X) (by exact readₛ finite_sat_l I Z.1 _ _ _))
+  obtainₛ J, read := ⟪X ∈ 𝒫(D) | Finite_d(ω, X)⟫ using I
   refine ⟨J, ⟨fun X hx => ((read X).mp hx).1, ?_, ?_, ?_⟩, read⟩
-  · obtain ⟨O, hO⟩ := KP.exists_empty K
+  · obtainₛ O, hO := ⟪∅[M]⟫
     exact ⟨O, hO, (read O).mpr ⟨fun x hx => (hO x hx).elim, ZF.finite_empty_l I Z hω hO⟩⟩
   · intro X Y hx hy
     obtain ⟨hxd, hf⟩ := (read X).mp hx
@@ -136,17 +130,17 @@ theorem fe_fin_ideal_l (Z : M.Models ZF) {ω} (hω : M.IsOmega ω) (D : M.Domain
   · intro A B ha hb
     obtain ⟨ha, hf⟩ := (read A).mp ha
     obtain ⟨hb, hg⟩ := (read B).mp hb
-    obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K A B
+    obtainₛ U, hU := ⟪A ∪ B⟫
     exact ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (ha x) (hb x),
       by balance [ZF.finite_union_l]⟩, hU⟩
 
 /-- 真正的有限正交在任意包含载体有限子集的理想中给出小迹。 -/
-theorem fe_orth_trace_l (Z : M.Models ZF) {ω D J X Y}
+theoremₛ fe_orth_trace_l (Z) {ω D J X Y}
     (hJ : ∀ U, M.MemberSubset U D → Finite_d I ω U → M.mem U J) (h : Fe_orth_d I ω X Y) :
     ∃ U, M.mem U J ∧ ∀ x, M.mem x D → M.mem x X → M.mem x Y → M.mem x U := by
   let K := ZF.modelsKP Z
-  obtain ⟨A, hA⟩ := KP.intersection_exists_d K X Y
-  obtain ⟨U, hU⟩ := KP.intersection_exists_d K D A
+  obtainₛ A, hA := ⟪z ∈ X | z ∈ Y⟫
+  obtainₛ U, hU := ⟪z ∈ D | z ∈ A⟫
   exact ⟨U, hJ U (fun x hx => ((hU x).mp hx).1)
     (ZF.finite_subset_l I Z ((fe_orth_iff_inter_l I Z hA).mp h) (fun x hx => ((hU x).mp hx).2)),
     fun x hd hx hy => (hU x).mpr ⟨hd, (hA x).mpr ⟨hx, hy⟩⟩⟩

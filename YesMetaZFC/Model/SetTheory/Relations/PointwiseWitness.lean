@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
+theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S)
     (D A : (smdl_structure_l I (R := S) model.2.1).Domain)
     (context : Pe_context_d I ω c' Y S D.val E)

@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 同时添入阶段、入腿和测度，保留原历史作为严格前缀。 -/
-theorem dj_history_append_l (Z : M.Models ZF)
-    {D X V α L Q G K U β l q g a b Y W d S P e : M.Domain}
+theoremₛ dj_history_append_l (Z : M.Models ZF)
+    {D X V α L Q G K U β l q g a b Y W d S P e}
     (h : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U) (hβ : M.SuccessorOf β α)
     (p : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) β l q g a)
     (stage : Dj_stage_d b Y W) (model : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y W d W S)
@@ -126,9 +126,9 @@ theorem dj_history_append_l (Z : M.Models ZF)
           · exact ip
 
 /-- 将成功的规范超幂及其全部入腿写入实际历史。 -/
-theorem dj_history_successor_l (Z : M.Models ZF)
-    {D X V α L Q G K U ξ a A B c R b Y W e : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U)
+theoremₛ dj_history_successor_l (Z)
+    {D X V α L Q G K U ξ a A B c R b Y W e}
+    (h)
     (hs : M.SuccessorOf α ξ) (s : Dj_at_d Q K U ξ a A B c R) (next : Dj_succ_d a A B b Y W e) :
     ∃ β l q g k u, M.SuccessorOf β α ∧ Dj_history_d (ZF.modelsKP Z) D X V β l q g k u ∧
       Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) β l q g k := by
@@ -140,9 +140,9 @@ theorem dj_history_successor_l (Z : M.Models ZF)
   exact ⟨β, l, q, g, k, u, hβ, out, chart⟩
 
 /-- 将成功的规范直极限及其全部投影写入实际历史。 -/
-theorem dj_history_limit_l (Z : M.Models ZF)
-    {D X V α L Q G K U b Y W P : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U)
+theoremₛ dj_history_limit_l (Z)
+    {D X V α L Q G K U b Y W P}
+    (h)
     (lim : M.IsLimitOrdinal α) (next : Dj_limit_succ_d α L Q G K b Y W P) :
     ∃ β l q g k u, M.SuccessorOf β α ∧ Dj_history_d (ZF.modelsKP Z) D X V β l q g k u ∧
       Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) β l q g k := by

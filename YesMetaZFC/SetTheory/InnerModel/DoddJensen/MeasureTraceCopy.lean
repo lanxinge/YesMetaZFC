@@ -13,14 +13,14 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 有界初等图在实际代表函数族上保持几乎处处的有界真值。 -/
-theorem dj_holds_copy_l (Z : M.Models ZF)
-    {d Y B a e P V D X U c A R j : M.Domain}
+theoremₛ dj_holds_copy_l (Z : M.Models ZF)
+    {d Y B a e P V D X U c A R j}
     (oa : M.IsOrdinal a) (hy : Ja_value_d B a Y) (tx : M.TransitiveSet X)
     (hB : Sf_ultra_d Y d B) (hU : Sf_ultra_d X D U)
     (sy : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y B e P V)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) e V c R j sy.2.1 sx.2.1)
-    (dd : Rd_entry_d d D j) {n} {F F' : Fin n → M.Domain} (ff : ∀ i, Rd_entry_d (F i) (F' i) j)
+    (dd : Rd_entry_d d D j) {n} {F F'} (ff : ∀ i, Rd_entry_d (F i) (F' i) j)
     (φ : Formula 1 n) (hφ : φ.IsDelta0) (cφ : φ.FreeClosed) :
     Dj_holds_d B F φ ↔ Dj_holds_d U F' φ := by
   let k := ZF.modelsKP Z

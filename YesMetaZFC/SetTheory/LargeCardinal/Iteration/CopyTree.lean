@@ -33,8 +33,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只读取已经产生的共同层和同一因子，不另选原后继或工作秩段。 -/
-theorem Ic_row_d.collapse_agree_l
-    {ω L L' K K' c Y S B σ u U β e P T d N R g a C Q q k W : M.Domain}
+theoremₛ Ic_row_d.collapse_agree_l
+    {ω L L' K K' c Y S B σ u U β e P T d N R g a C Q q k W}
     (row : Ic_row_d hZF ω c Y B σ u U β)
     (owner : Ep_source_d I ω L K Y S) (norm : Ep_source_d I ω L K' P T)
     (my : Smem_d I c Y S) (mp : Smem_d I e P T) (mn : Smdl_d I d N R)
@@ -80,7 +80,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 规范化只读取已有前驱方程，保留历史中给定的共同图。 -/
-private theorem ic_common_mem_graph_l {X R Y S L l U V D t c d : M.Domain}
+private theoremₛ ic_common_mem_graph_l {X R Y S L l U V D t c d}
     (h : Ic_common_d I X R Y S L l U V D t)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) :
@@ -104,11 +104,11 @@ private theorem ic_common_mem_graph_l {X R Y S L l U V D t c d : M.Domain}
   exact (layer.mem_l (ZF.modelsKP hZF) yt my).2
 
 /-- 全局缺失子集迫使临界点严格低于共同端点，随后共同点方程给出全部复制交换。 -/
-theorem Ic_agree_d.mem_read_l
-    {ω κ K K' X R A π Y S B σ L l φ U V D t c d a RA : M.Domain}
+theoremₛ Ic_agree_d.mem_read_l
+    {ω κ K K' X R A π Y S B σ L l φ U V D t c d a RA}
     (h : Ic_agree_d I X R A π Y S B σ L l φ U V D t)
     (source : Ep_source_d I ω κ K X R) (target : Ep_source_d I ω κ K' Y S)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (ma : Smem_d I a A RA)
+    (mx my) (ma : Smem_d I a A RA)
     (copy : Smap_d I ω c a X A π) (ordinal : M.IsOrdinal κ)
     (agree : Ea_agree_d ω κ X Y) : M.mem κ L ∧ Ea_maps_d ω κ X π σ := by
   have rank := (rr_rank_mem_l I (ZF.modelsKP hZF) mx source.transitive
@@ -148,8 +148,8 @@ theorem Ic_agree_d.mem_read_l
   exact h.points E E' E image ((fixed E E).mpr ⟨(low n D' E hn space subE).mpr hE,rfl⟩)
 
 /-- 指定原活动步自动读取其两源及历史交换，不另要求源理论或规范化假设。 -/
-theorem Ic_history_d.fixed_read_l
-    {ω c₀ T Q G E L m H ST QT GT i n X A π z Z α Y B σ u U β c d b j p κ ρ F : M.Domain}
+theoremₛ Ic_history_d.fixed_read_l
+    {ω c₀ T Q G E L m H ST QT GT i n X A π z Z α Y B σ u U β c d b j p κ ρ F}
     (nice : It_pnice_d hZF ω c₀ ω T Q G E L)
     (hist : Ic_history_d hZF ω T Q G E L m H ST QT GT)
     (old : Ic_at_d H i X A π z Z α) (top : Ic_at_d H n Y B σ u U β)
@@ -251,7 +251,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_row_d.source_closure_l {ω c X A π z Z α R : M.Domain}
+theoremₛ Ic_row_d.source_closure_l {ω c X A π z Z α R}
     (row : Ic_row_d hZF ω c X A π z Z α) (mx : Smem_d I c X R) (xt : M.TransitiveSet X) :
     ∃ K, Ep_source_d I ω ω K X R ∧ Sc_branch_d ω X ∧ Sc_hierarchy_d X ∧
       Sc_power_d X ∧ Sc_cover_d X ∧ Sc_inaccessible_closure_d I ω X := by
@@ -280,8 +280,8 @@ theorem Ic_row_d.source_closure_l {ω c X A π z Z α R : M.Domain}
       mx ma map source.omega_mem).mpr ia⟩
 
 /-- 当前活动已给出的不可达支撑，取得同一规范源中的整层枚举及关系码。 -/
-theorem Ic_row_d.level_l {ω c X A π z Z α R L : M.Domain}
-    (row : Ic_row_d hZF ω c X A π z Z α) (mx : Smem_d I c X R) (xt : M.TransitiveSet X)
+theoremₛ Ic_row_d.level_l {ω c X A π z Z α R L}
+    (row mx xt)
     (card : Sc_inaccessible_d ω X L) :
     M.IsLimitOrdinal L ∧ Sc_regular_d X L ∧ Sc_rank_size_d I X L ∧ ∃ W, Er_level_d X L W := by
   obtain_dep ⟨K,source,_,_,_,_,closure⟩ := row.source_closure_l hZF mx xt
@@ -292,10 +292,10 @@ theorem Ic_row_d.level_l {ω c X A π z Z α R L : M.Domain}
     regular,sizes,W,hW,rank,T,f,hT,hf,iso⟩
 
 /-- 两份真实规范行读取给定活动，并自动生产同一原系统所需的测度族及协调性。 -/
-theorem It_active_d.row_data_l
-    {ω c d b j p κ ℓ F X R Y S A π z Z α B σ u U β : M.Domain}
+theoremₛ It_active_d.row_data_l
+    {ω c d b j p κ ℓ F X R Y S A π z Z α B σ u U β}
     (ownerRow : Ic_row_d hZF ω c X A π z Z α) (parentRow : Ic_row_d hZF ω d Y B σ u U β)
-    (mx : Smem_d I c X R) (xt : M.TransitiveSet X) (my : Smem_d I d Y S) (yt : M.TransitiveSet Y)
+    (mx xt) (my : Smem_d I d Y S) (yt : M.TransitiveSet Y)
     (payload : It_payload_d p κ ℓ F) (active : It_active_d hZF ω c d b j p) :
     It_local_d I ω X R κ ℓ F ∧ Ea_agree_d ω κ X Y ∧
       ∃ Ko Kp J O Z₀ H q V W r N T, Ep_source_d I ω κ Ko X R ∧ Ep_source_d I ω κ Kp Y S ∧
@@ -334,8 +334,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.fixed_rank_l
-    {ω κ K X R Y S L F N T d B σ u U β b C τ z Z α : M.Domain}
+theoremₛ It_local_d.fixed_rank_l
+    {ω κ K X R Y S L F N T d B σ u U β b C τ z Z α}
     (source : Ep_source_d I ω κ K X R)
     (ownerRow : Ic_row_d hZF ω d Y B σ u U β)
     (normRow : Ic_row_d hZF ω b N C τ z Z α)
@@ -412,8 +412,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两份实际行和真实活动系统生成下一行，兼容性只用已经读取的有限幂交换。 -/
-theorem Ic_row_d.fixed_step_l
-    {ω c X A π z Z α d Y B σ u U β R S b j₀ p κ κ' L F : M.Domain}
+theoremₛ Ic_row_d.fixed_step_l
+    {ω c X A π z Z α d Y B σ u U β R S b j₀ p κ κ' L F}
     (row : Ic_row_d hZF ω c X A π z Z α) (own : Ic_row_d hZF ω d Y B σ u U β)
     (mx : Smem_d I c X R) (xt : M.TransitiveSet X) (my : Smem_d I d Y S) (yt : M.TransitiveSet Y)
     (payload : It_payload_d p κ L F) (active : It_active_d hZF ω d c b j₀ p)
@@ -534,8 +534,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_system_d.fixed_collapse_l
-    {ω κ K L X R F J O Z A p V W q b P Rp c j a C k : M.Domain}
+theoremₛ Ep_system_d.fixed_collapse_l
+    {ω κ K L X R F J O Z A p V W q b P Rp c j a C k}
     (source : Ep_source_d I ω κ K X R) (mx : Smem_d I c X R)
     (system : Ep_system_d I ω κ L X R F J O Z A p V W)
     (limit : Di_limit_d A p V W q P Rp) (model : Smdl_d I b P Rp)
@@ -592,8 +592,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_fixed_factor_d.support_l
-    {ω κ L F c b j₀ κ' L' F' z v j A C π σ k X R Y S d B u U β Z α P Rp N γ p : M.Domain}
+theoremₛ Ic_fixed_factor_d.support_l
+    {ω κ L F c b j₀ κ' L' F' z v j A C π σ k X R Y S d B u U β Z α P Rp N γ p}
     (packet : Ic_fixed_factor_d hZF ω κ L F c b j₀ κ' L' F' z v j A C π σ k)
     (row : Ic_row_d hZF ω c X A π z Z α) (own : Ic_row_d hZF ω d Y B σ u U β)
     (next : Ic_row_d hZF ω b P C k v N γ)
@@ -708,7 +708,7 @@ set_predicate Ic_extend_d / ic_extend_m (s t) in M :=
   ⟪∃ H S Q G H' S' Q' G', Rd_quad_d(s, H, S, Q, G) ∧ Rd_quad_d(t, H', S', Q', G') ∧
     H ⊆ H' ∧ Q ⊆ Q' ∧ G ⊆ G'⟫
 
-theorem Ic_extend_d.read_l {s t H S Q G H' S' Q' G' : M.Domain} (h : Ic_extend_d s t)
+theoremₛ Ic_extend_d.read_l {s t H S Q G H' S' Q' G'} (h : Ic_extend_d s t)
     (hs : Rd_quad_d s H S Q G) (ht : Rd_quad_d t H' S' Q' G') :
     M.MemberSubset H H' ∧ M.MemberSubset Q Q' ∧ M.MemberSubset G G' := by
   obtain_dep ⟨A, B, C, D, A', B', C', D', hp, hq, keep⟩ := h
@@ -716,7 +716,7 @@ theorem Ic_extend_d.read_l {s t H S Q G H' S' Q' G' : M.Domain} (h : Ic_extend_d
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := hq.unique_l ht
   exact keep
 
-theorem Ic_extend_d.trans_l {s t u : M.Domain} (h : Ic_extend_d s t) (g : Ic_extend_d t u) : Ic_extend_d s u := by
+theoremₛ Ic_extend_d.trans_l {s t u} (h) (g : Ic_extend_d t u) : Ic_extend_d s u := by
   obtain_dep ⟨H, S, Q, G, H', S', Q', G', hs, ht, hh, hq, hg⟩ := h
   have g₀ := g
   obtain_dep ⟨A, B, C, D, H'', S'', Q'', G'', hp, hu, _⟩ := g
@@ -735,7 +735,7 @@ private set_predicate Ic_union_d / ic_union_m (f x) in M using hE :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
     (original : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (fn : Fn0_d ω D f)
     (valid : ∀ i s, Rd_entry_d i s f → ∃ m H S Q' G', M.mem m ω ∧ M.mem i m ∧
       Rd_quad_d s H S Q' G' ∧ Ic_history_d hZF ω T Q G E L m H S Q' G')
@@ -787,12 +787,8 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
     obtain_dep ⟨hQ, hG⟩ := hp.mem_l M tu hpU
     exact Fin.cases hH (Fin.cases hQ (fun _ => hG)) a
   have collect (a : Fin 3) : ∃ B, ∀ x, M.mem x B ↔ Ic_union_d a f x := by
-    let ψ : UnarySchema 1 := { code := closedₛ ic_union_m a (.bound 1) .newest }
-    let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-    obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF ψ ρ U
+    obtainₛ B, hb := ⟪x ∈ U | Ic_union_d[a] (f, x)⟫
     refine ⟨B, fun x => (hb x).trans ?_⟩
-    change (M.mem x U ∧ ψ.denote ρ x) ↔ _
-    rw [show ψ.denote ρ x ↔ Ic_union_d a f x from readₛ ic_union_sat_l hZF.1 a ..]
     exact ⟨And.right, fun h => ⟨by obtain_dep ⟨i, s, H, S, Q', G', hs, hp, hx⟩ := h; exact tu _ (owned hs hp a) x hx, h⟩⟩
   have graphs (a : Fin 3) {B} (bs : ∀ x, M.mem x B ↔ Ic_union_d a f x) :
       M.IsSetFunction I B ∧ ∀ x y, Rd_entry_d x y B ↔ ∃ i s H S Q' G',
@@ -981,7 +977,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从指定首行收集复制历史，活动步始终使用给定原树的同一个商系统和后继。 -/
-theorem Ic_row_d.sequence_l {ω c X A π z Z α o T Q G E L : M.Domain}
+theoremₛ Ic_row_d.sequence_l {ω c X A π z Z α o T Q G E L}
     (nice : It_pnice_d hZF ω c ω T Q G E L) (row : Ic_row_d hZF ω c X A π z Z α) (ho : ∀ x, ¬ M.mem x o) :
     ∃ D f s₀ H₀ S₀ Q₀ G₀, Fn0_d ω D f ∧ Rd_entry_d o s₀ f ∧ Rd_quad_d s₀ H₀ S₀ Q₀ G₀ ∧
       Ic_at_d H₀ o X A π z Z α ∧ (∀ i s, Rd_entry_d i s f → Ic_state_d hZF ω T Q G E L i s) ∧
@@ -1095,7 +1091,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 给定首行自动复制整棵 nice 树，同时返回全部工作模型和原根嵌入。 -/
-theorem Ic_row_d.copy_l (hZFC : M.Models ZFC) {ω c X A π z Z α o T Q G E L : M.Domain}
+theoremₛ Ic_row_d.copy_l (hZFC : M.Models ZFC) {ω c X A π z Z α o T Q G E L}
     (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L)
     (row : Ic_row_d (ZFC.models_zf_l hZFC) ω c X A π z Z α) (ho : ∀ x, ¬ M.mem x o) :
     ∃ H Q' G' E' L', Ic_history_d (ZFC.models_zf_l hZFC) ω T Q G E L ω H T Q' G' ∧
@@ -1114,8 +1110,8 @@ theorem Ic_row_d.copy_l (hZFC : M.Models ZFC) {ω c X A π z Z α o T Q G E L : 
   exact_pack ⟨H, Q', G', E', L', hist, copied, first, moves⟩
 
 /-- nice 树的已实现复制构造给出一般原树复制性质。 -/
-theorem It_pnice_d.copyable_l (hZFC : M.Models ZFC) {ω c T Q G E L : M.Domain}
-    (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L) :
+theoremₛ It_pnice_d.copyable_l (hZFC) ..
+    (nice) :
     It_copyable_d (ZFC.models_zf_l hZFC) ω c T Q G E := by
   refine ⟨L,nice.function,nice.levels,?_⟩
   intro o X A π z Z α empty row

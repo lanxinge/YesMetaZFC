@@ -15,7 +15,7 @@ noncomputable def rk_structure : SetTheory.Structure.{u+1} where
   nonempty := ⟨⟨V.empty, rk_domain_empty⟩⟩
   mem x y := x.val ∈ y.val
 
-private theorem term_read {n} (t : Project.Term n) (hc : t.freeSupport = [])
+private theoremₛ term_read {n} (t : Project.Term n) (hc : t.freeSupport = [])
     (ρ : Zermelo.Env.{u} (Project.fo_bound_context n) []) (τ : SetTheory.Env rk_structure.{u} n)
     (h : ∀ i, ρ.boundVal (Project.fo_bound_variable i) = (τ.bound i).val) :
     (Project.fo_term t hc).eval ρ = (t.eval τ).val := by
@@ -24,9 +24,8 @@ private theorem term_read {n} (t : Project.Term n) (hc : t.freeSupport = [])
   | free _ => cases hc
 
 /-- 开放公式的逐点对应，含所有外部参数与任意量词交替。 -/
-theorem rk_project_read (em : EM) {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed)
-    (ρ : Zermelo.Env.{u} (Project.fo_bound_context n) []) (τ : SetTheory.Env rk_structure.{u} n)
-    (h : ∀ i, ρ.boundVal (Project.fo_bound_variable i) = (τ.bound i).val) :
+theoremₛ rk_project_read (em : EM) {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed)
+    (ρ τ h) :
     rk_sat rk_domain (Project.fo_formula φ hc) ρ ↔
       Definitional.Semantics.satisfies Project.Semantics.interpretation τ φ := by
   induction φ with
@@ -70,23 +69,23 @@ theorem rk_project_read (em : EM) {s n} (φ : Project.Formula s n) (hc : φ.Free
     | exact ⟨fun ⟨x,hx,p⟩ => ⟨⟨x,hx⟩,(e ⟨x,hx⟩).mp p⟩, fun ⟨x,p⟩ => ⟨x.val,x.property,(e x).mpr p⟩⟩
 
 /-- 原秩结构逐句满足 ZF，外延等同由模型成员刻画。 -/
-theorem rk_project_zf_of_em (em : EM) {s : Project.Sentence} (hs : SetTheory.ZF s) :
+theoremₛ rk_project_zf_of_em (em) {s : Project.Sentence} (hs : SetTheory.ZF s) :
     rk_structure.{u}.SatisfiesSentence s := by
   intro f
   exact (rk_project_read em s.formula s.freeClosed FirstOrder.Env.empty
     ⟨Fin.elim0, f⟩ (fun i => i.elim0)).mp
     (rk_models_zf_of_em em _ ⟨s, hs, rfl⟩ FirstOrder.Env.empty (fun i => nomatch i))
 
-theorem rk_project_zf {s : Project.Sentence} (hs : SetTheory.ZF s) :
+theoremₛ rk_project_zf .. (hs) :
     rk_structure.{u}.SatisfiesSentence s :=
   rk_project_zf_of_em Classical.em hs
 
 /-- 在仓库的标准句子满足关系中，对每个有限参数数目和每个二元正文成立。 -/
-theorem rk_project_collection_of_em (em : EM) {n} (φ : Project.BinarySchema n) :
+theoremₛ rk_project_collection_of_em (em) {n} (φ : Project.BinarySchema n) :
     rk_structure.{u}.SatisfiesSentence (Axioms.Schema.collection φ) :=
   rk_project_zf_of_em em (.collection φ)
 
-theorem rk_project_collection {n} (φ : Project.BinarySchema n) :
+theoremₛ rk_project_collection {n} (φ) :
     rk_structure.{u}.SatisfiesSentence (Axioms.Schema.collection φ) :=
   rk_project_collection_of_em Classical.em φ
 

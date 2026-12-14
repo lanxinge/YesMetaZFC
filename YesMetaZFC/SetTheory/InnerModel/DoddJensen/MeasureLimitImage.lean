@@ -14,7 +14,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (k : M.Models KP) (l : N.Models
   (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include k l ei full
 
-theorem Dj_limit_raw_d.image_l {α L Q G A p H R q c C S E : M.Domain}
+theoremₛ Dj_limit_raw_d.image_l {α L Q G A p H R q c C S E}
     (h : Dj_limit_raw_d α L Q G A p H R q c C S E) :
     Dj_limit_raw_d (e α) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) (e q) (e c) (e C) (e S) (e E) := by
   obtain_dep ⟨sys, lim, classes, model, mem, ext⟩ := h
@@ -25,7 +25,7 @@ theorem Dj_limit_raw_d.image_l {α L Q G A p H R q c C S E : M.Domain}
   exact ⟨sys.image_l k l e ei full, lim.image_l k l e ei full, classes.image_l k l e ei full lim,
     (smdl0_iff_l l).mpr (image_smdl_l e ei full k l ((smdl0_iff_l k).mp model)), mem.image_l k l e ei full, ext'⟩
 
-private theorem dj_lim_rep_image_l {q F : M.Domain} {i x y : N.Domain} :
+private theoremₛ dj_lim_rep_image_l {q F} {i x y} :
     Dj_lim_rep_d (e q) (e F) i x y ↔ ∃ a b c, Dj_lim_rep_d q F a b c ∧ e a = i ∧ e b = x ∧ e c = y := by
   have read (a b P : M.Domain) : Rd_entry_d a b P ↔ Rd_entry_d (e a) (e b) (e P) := by
     balance [image_entry_iff_l, KP.exists_pair, l.1]
@@ -38,7 +38,7 @@ private theorem dj_lim_rep_image_l {q F : M.Domain} {i x y : N.Domain} :
   · rintro ⟨a, b, c, ⟨u, B, t, uB, By⟩, rfl, rfl, rfl⟩
     exact ⟨e u, e B, image_kpair_l e full t, (read u B q).mp uB, (read B c F).mp By⟩
 
-theorem Dj_lim_proj_d.image_l {α q F P : M.Domain} (h : Dj_lim_proj_d α q F P) :
+theoremₛ Dj_lim_proj_d.image_l {α q F P} (h : Dj_lim_proj_d α q F P) :
     Dj_lim_proj_d (e α) (e q) (e F) (e P) := by
   have read (a b g : M.Domain) : Rd_entry_d a b g ↔ Rd_entry_d (e a) (e b) (e g) := by
     balance [image_entry_iff_l, KP.exists_pair, l.1]
@@ -69,7 +69,7 @@ theorem Dj_lim_proj_d.image_l {α q F P : M.Domain} (h : Dj_lim_proj_d α q F P)
       obtain_dep ⟨a', b, c, h, eq, rfl, rfl⟩ := (dj_lim_rep_image_l k l e ei full).mp xy
       exact (read b c g₀).mp ((law b c).mpr (ei eq ▸ h))
 
-theorem Dj_limit_succ_d.image_l {α L Q G K b Y V P : M.Domain} (h : Dj_limit_succ_d α L Q G K b Y V P) :
+theoremₛ Dj_limit_succ_d.image_l {α L Q G K b Y V P} (h : Dj_limit_succ_d α L Q G K b Y V P) :
     Dj_limit_succ_d (e α) (e L) (e Q) (e G) (e K) (e b) (e Y) (e V) (e P) := by
   obtain_dep ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, mark, proj, ne, crit⟩ := h
   let ρ : Env M 4 := ⟨fun i => [C, E, Y, F].get i, fun _ => C⟩
@@ -98,7 +98,7 @@ theorem Dj_limit_succ_d.image_l {α L Q G K b Y V P : M.Domain} (h : Dj_limit_su
     obtain_dep ⟨_, f₀, _, _, rfl⟩ := (image_entries_l e full proj.1 _ _).mp if'
     exact read.mp (crit j a₀ f₀ ja (read.mpr if'))
 
-theorem Dj_limit_fail_d.image_l {α L Q G : M.Domain} (h : Dj_limit_fail_d α L Q G) :
+theoremₛ Dj_limit_fail_d.image_l {α L Q G} (h : Dj_limit_fail_d α L Q G) :
     Dj_limit_fail_d (e α) (e L) (e Q) (e G) := by
   obtain_dep ⟨A, p, H, R, q, c, C, S, E, raw, bad⟩ := h
   exact ⟨e A, e p, e H, e R, e q, e c, e C, e S, e E, raw.image_l k l e ei full,

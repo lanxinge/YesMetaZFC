@@ -17,8 +17,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 实际回答与固定原超幂给出同图目标 issued、完整 reply 和原表项。 -/
-theorem Tg_image_at_d.raw_reset_reply_l
-    {ω c₀ X₀ R₀ d N R q w η C z Γ k Ls Js Os Zs Ds ps Vs Ws qs d₂ P R₂ j₂ q₂ p₂ : M.Domain}
+theoremₛ Tg_image_at_d.raw_reset_reply_l
+    {ω c₀ X₀ R₀ d N R q w η C z Γ k Ls Js Os Zs Ds ps Vs Ws qs d₂ P R₂ j₂ q₂ p₂}
     (hω : M.IsOmega ω) (root : Zc_model_d I ω c₀ X₀ R₀) (mn : Smdl_d I d N R)
     (native : (smdl_structure_l I (R := R) mn.2.1).Models ZF)
     (context : Tg_context_d I w N R η C)

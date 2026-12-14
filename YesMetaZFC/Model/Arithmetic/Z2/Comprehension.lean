@@ -44,14 +44,14 @@ universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m} {Δ : SortContext signature_m}
 
 /-- 集合等同由模型内部的全数域成员关系判定，不假定集域就是外部幂集。 -/
-theorem ext_m (hZ₂ : Theory.Models ℳ theory_m) (X Y : set_l ℳ) :
+theoremₛ ext_m (hZ₂ : Theory.Models ℳ theory_m) (X Y : set_l ℳ) :
     X = Y ↔ ∀ n : num_l ℳ, mem_l n X ↔ mem_l n Y := by
   constructor
   · intro h; subst Y; exact fun _ => Iff.rfl
   · exact (hZ₂ _ axiom_m.extensionality) X Y
 
-theorem insert_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)
-    (X : set_l ℳ) (n : num_l ℳ) :
+theoremₛ insert_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)
+    (X) (n : num_l ℳ) :
     Formula.satisfies ((η.pushFree X).pushFree n) (insert_m φ) ↔
       Formula.satisfies (η.pushFree n) φ := by
   unfold insert_m Formula.renameFree
@@ -62,21 +62,20 @@ theorem insert_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ []
   · intro s v; cases v
   · intro s v; cases v <;> rfl
 
-theorem comprehension_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) :
+theoremₛ comprehension_sat_m (φ η) :
     Formula.satisfies η (comprehension_m φ) ↔
       ∃ X : set_l ℳ, ∀ n : num_l ℳ, mem_l n X ↔ Formula.satisfies (η.pushFree n) φ := by
   simp only [comprehension_m, Formula.satisfies_existsFreeTop,
     Formula.satisfies_forallFreeTop, Formula.satisfies, insert_sat_m]
   rfl
 
-theorem comprehension_m (hZ₂ : Theory.Models ℳ theory_m)
-    (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) :
+theoremₛ comprehension_m (hZ₂ φ η) :
     ∃ X : set_l ℳ, ∀ n : num_l ℳ, mem_l n X ↔ Formula.satisfies (η.pushFree n) φ := by
   have h := (Automation.ModelClosure.forall_close_iff
     (Logic.Arithmetic.Z2.comprehension_m φ)).mp (hZ₂ _ (axiom_m.comprehension φ)) η
   exact (comprehension_sat_m φ η).mp h
 
-theorem next_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) (n : num_l ℳ) :
+theoremₛ next_sat_m (φ η n) :
     Formula.satisfies (η.pushFree n) (φ.substituteFree next_m) ↔
       Formula.satisfies (η.pushFree (succ_l n)) φ := by
   rw [Formula.satisfies_substituteFree]
@@ -86,7 +85,7 @@ theorem next_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] �
   · intro s v; cases v
   · intro s v; cases v <;> rfl
 
-theorem induction_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) :
+theoremₛ induction_sat_m (φ η) :
     Formula.satisfies η (induction_m φ) ↔
       ((Formula.satisfies (η.pushFree (zero_l ℳ)) φ ∧
         ∀ n, Formula.satisfies (η.pushFree n) φ →
@@ -96,8 +95,7 @@ theorem induction_sat_m (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ
     Formula.satisfies_forallFreeTop, next_sat_m]
   rfl
 
-theorem induction_m (hZ₂ : Theory.Models ℳ theory_m)
-    (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)
+theoremₛ induction_m (hZ₂ φ η)
     (h₀ : Formula.satisfies (η.pushFree (zero_l ℳ)) φ)
     (h₁ : ∀ n, Formula.satisfies (η.pushFree n) φ →
       Formula.satisfies (η.pushFree (succ_l n)) φ) :
@@ -107,8 +105,7 @@ theorem induction_m (hZ₂ : Theory.Models ℳ theory_m)
   exact (induction_sat_m φ η).mp h ⟨h₀, h₁⟩
 
 /-- 只有具有给定对象公式定义的宿主谓词才能使用此归纳接口。 -/
-theorem induct_m (hZ₂ : Theory.Models ℳ theory_m)
-    (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ) (P : num_l ℳ → Prop)
+theoremₛ induct_m (hZ₂ φ η) (P : num_l ℳ → Prop)
     (hP : ∀ n, Formula.satisfies (η.pushFree n) φ ↔ P n)
     (h₀ : P (zero_l ℳ)) (h₁ : ∀ n, P n → P (succ_l n)) : ∀ n, P n := by
   have h := induction_m hZ₂ φ η ((hP _).mpr h₀)

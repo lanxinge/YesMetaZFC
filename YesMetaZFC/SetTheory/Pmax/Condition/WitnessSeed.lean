@@ -11,7 +11,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 在实现句子的背景中，沿实际 NS 正确末腿搬运指定输入，并在同一 Hχ 收齐历史与见证。 -/
-theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
+theoremₛ co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hμ : M.IsHartogsNumber I μ Ω)
     (ns : Ns_ideal_d Ω NS) (zero : ∀ y, ¬ M.mem y z)
     (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω) (aX : M.mem a X)
@@ -29,19 +29,19 @@ theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
     co_condition_align_ns_l CM hw hΩ ns zero root count iterable
   obtain_dep ⟨s,sj,_,_⟩ := co_condition_history_seed_l CM hw hΩ ns zero root count aX hγ hist Ωd trY dst zj kΩ JJ
     trace reg Ωχ layer pow powK
-  obtain_dep ⟨i,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ i, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨i,id.1⟩
   have regΩ := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,i,id.1⟩ hΩ
   have inf : M.IsInfiniteCardinal I ω Ω := ⟨regΩ.isCardinal,ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω wΩ)⟩
   have size := co_terminal_size_l Z hw inf regΩ.isLimitOrdinal hγ.predecessor_mem hist Ωd dst.1
   have map := hist.1.elementary z Ω j c X R d Y R' zj hist.2.2.1 Ωd root.model.1 dst.1
   obtain_dep ⟨u,uY,xu⟩ := map.1.1.2.2 x xX
-  obtain ⟨iΩ,idΩ⟩ := ZF.exists_identityBijection Z I Ω
+  obtainₛ iΩ, idΩ := ⟪idₛ(Ω)⟫ using I
   have Ωμ := (hμ.2 Ω hΩ.1).mpr ⟨iΩ,idΩ.1⟩
   obtain_dep ⟨y,yμ,sat⟩ := witness u (ZF.hmem_of_transitive_l I Z trY uY Ωμ size)
   obtain_dep ⟨D,β,tc,bμ,g,ginj⟩ := yμ
   obtain_dep ⟨l,linj⟩ := (hμ.2 β (hμ.1.mem bμ)).mp bμ
-  obtain_dep ⟨f,finj⟩ := ZF.exists_compositionInjection Z I ginj linj
+  obtainₛ f, finj := ⟪l ∘ g⟫ via ginj, linj
   have wχ := reg.isCardinal.1.transitive Ω Ωχ ω wΩ
   have dK := (layer D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal tc.1 (fun _ h => h) Ωχ ⟨f,finj⟩)
   have yK := ZF.h_transitive_l I Z layer D dK y tc.2.1
@@ -57,14 +57,14 @@ theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
     code,sj.symm ▸ xu,tc.1,tc.2.1,finj,sat⟩
 
 /-- 同一实际壳回嵌同时反射原历史、见证、大小证书和指定有界矩阵。 -/
-theorem co_witness_seed_pull_l {ω Ω z c X κ J a NS K U b R d S j e₀ e x u y A D f : M.Domain}
-    (hw : M.IsOmega ω) (trU : M.TransitiveSet U) (trK : M.TransitiveSet K)
+theoremₛ co_witness_seed_pull_l {ω Ω z c X κ J a NS K U b R d S j e₀ e x u y A D f}
+    (hw) (trU : M.TransitiveSet U) (trK : M.TransitiveSet K)
     (src : Smem_d I b U R) (dst : Smem_d I d K S) (map : Smap_d I ω b d U K j)
     (h : Co_c1_seed_d CM ω Ω z c X κ J a NS K)
     (code : Rt_tuple_d (fun i : Fin 6 => [h.p,u,y,A,D,f].get i) e)
     (he : Rd_entry_d e₀ e j) (xx : Rd_entry_d x x j) (xu : Rd_entry_d x u (h.v 23))
     (trD : M.TransitiveSet D) (yD : M.mem y D) (finj : M.IsSetInjectionFromTo I f D Ω)
-    {ψ : Formula 1 4} (hc : ψ.FreeClosed) (δ : ψ.IsDelta0)
+    {ψ} (hc : ψ.FreeClosed) (δ : ψ.IsDelta0)
     (sat : Formula.satisfies (⟨fun i => [u,y,NS,A].get i,fun _ => A⟩ : Env M 4) ψ) :
     ∃ (v : Fin 6 → M.Domain) (w : Fin 29 → M.Domain),
       Rt_tuple_d v e₀ ∧ Rt_tuple_d w (v 0) ∧

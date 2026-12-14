@@ -18,7 +18,7 @@ noncomputable def upperCondition : Formula ℒ [] [setSort,setSort] := .forallE 
   .imp (PureRelationDefinitions.mem (.bvar .here) (.fvar (.there .here))) (PureRelationDefinitions.mem (.bvar .here) (.fvar .here))
 
 /-- 有内部自然数上界的任意非空子集有最大元。 -/
-theorem greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound : Carrier ℳ}
+theoremₛ greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound}
     (hBound : membership ℳ bound (omega hℳ))
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input bound)
     (hNonempty : ∃ input, membership ℳ input subset) :
@@ -63,7 +63,7 @@ theorem greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound : Ca
   have hInputSucc : membership ℳ input (succ hℳ previous) := hEqual ▸ hLeastData.2 input hInput
   exact ((succ_spec hℳ previous input).mp hInputSucc).resolve_right (Ne.symm hNe)
 
-theorem least_on_subset (hℳ : Theory.Models ℳ theory) {carrier : Carrier ℳ}
+theoremₛ least_on_subset (hℳ) {carrier}
     (hSubset : ∀ input, membership ℳ input carrier → membership ℳ input (omega hℳ)) : Extremes (epsilon hℳ carrier) carrier false := by
   intro subset hSubsetCarrier hNonempty
   obtain_dep ⟨least,hLeast,hMinimal⟩ := (omega_project hℳ).membershipWellOrder (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) |>.least
@@ -75,8 +75,8 @@ theorem least_on_subset (hℳ : Theory.Models ℳ theory) {carrier : Carrier ℳ
   · exact False.elim (hNe ((project_models hℳ).1.eq_of_same_members least input hSame))
   · exact hLess
 
-theorem natural_order (hℳ : Theory.Models ℳ theory) {carrier bound : Carrier ℳ}
-    (hBound : membership ℳ bound (omega hℳ))
+theoremₛ natural_order (hℳ) {carrier bound}
+    (hBound)
     (hSubset : ∀ input, membership ℳ input carrier → membership ℳ input bound) :
     Linear (epsilon hℳ carrier) carrier ∧ Extremes (epsilon hℳ carrier) carrier true ∧ Extremes (epsilon hℳ carrier) carrier false := by
   have hOmegaSubset := fun input hInput => (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) bound hBound input (hSubset input hInput)

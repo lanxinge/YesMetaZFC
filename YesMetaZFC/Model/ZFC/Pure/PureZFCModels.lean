@@ -19,19 +19,19 @@ universe x
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 最终扩张的约化仍是原隶属模型，故保留全部原 ZFC 公理模式。 -/
-theorem reduced_expansion_models (hℳ : Theory.Models ℳ theory) :
+theoremₛ reduced_expansion_models (hℳ : Theory.Models ℳ theory) :
     Theory.Models (PureProjectEmbedding.reduct (E hℳ).model) theory :=
   (Project.FirstOrderSemantics.models_iff
     (ℳ := PureProjectEmbedding.reduct (E hℳ).model) (project_models (M := ℳ) hℳ).1 _).mpr (project_models (M := ℳ) hℳ)
 
-theorem base_models (hℳ : Theory.Models ℳ theory) :
+theoremₛ base_models (hℳ) :
     Theory.Models (E hℳ).model intrinsic_zfc_axiom_theory := by
   rintro formula ⟨sentence, hSentence, rfl⟩
   apply (PureProjectEmbedding.sentence_correct (fun left right => PureFinalBasic.subset_value hℳ left right) sentence).mp
   exact reduced_expansion_models hℳ _ ⟨sentence, hSentence, rfl⟩
 
 /-- 整个原理论的统一验证入口，包括原 ZFC 公理像和全部支撑公理。 -/
-theorem models (hℳ : Theory.Models ℳ theory) :
+theoremₛ models (hℳ) :
     Theory.Models (E hℳ).model intrinsic_zfc_theory := by
   intro formula hFormula
   rcases hFormula with h | h
@@ -39,14 +39,14 @@ theorem models (hℳ : Theory.Models ℳ theory) :
   · balance [PureSupportModels.support_models]
 
 /-- 原理论全部公理的实际纯翻译，在任意裸 ZFC 模型中成立。 -/
-theorem translated_models (hℳ : Theory.Models ℳ theory) :
+theoremₛ translated_models (hℳ) :
     Theory.Models ℳ (_root_.YesMetaZFC.Automation.RelationalTranslation.theory
       PureCompletedStage.interpretation intrinsic_zfc_theory) := by
   balance [Iff.mpr, _root_.YesMetaZFC.Automation.RelationalTranslation.models_iff,
     PureCompletedStage.functional, models]
 
 /-- 任意原理论模型中的子集符号都满足其原定义。 -/
-theorem source_subset {𝒩 : Structure.{0,0,0,x} signature}
+theoremₛ source_subset {𝒩 : Structure.{0,0,0,x} signature}
     (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (left right : 𝒩.Carrier SetSort.set) :
     𝒩.relInterp .subset (.cons left (.cons right .nil)) ↔
       ∀ element, 𝒩.relInterp .membership (.cons element (.cons left .nil)) →
@@ -61,14 +61,14 @@ theorem source_subset {𝒩 : Structure.{0,0,0,x} signature}
   balance [hOpen.trans, PureFinalBasic.subset_semantics]
 
 /-- 原理论的任意模型约化后满足裸 ZFC，不要求它是规范扩张。 -/
-theorem reduct_models {𝒩 : Structure.{0,0,0,x} signature}
-    (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ reduct_models ..
+    (h𝒩) :
     Theory.Models (PureProjectEmbedding.reduct 𝒩) theory := by
   rintro formula ⟨sentence, hSentence, rfl⟩
   exact (PureProjectEmbedding.sentence_correct (source_subset h𝒩) sentence).mpr
     (h𝒩 _ (intrinsic_zfc_axiom_mem hSentence))
 
-theorem expands : _root_.YesMetaZFC.Automation.SemanticTransfer.Expands intrinsic_zfc_theory theory :=
+theoremₛ expands : _root_.YesMetaZFC.Automation.SemanticTransfer.Expands intrinsic_zfc_theory theory :=
   fun _ hℳ => ⟨(E hℳ).model, models hℳ⟩
 
 noncomputable def reduction : _root_.YesMetaZFC.Automation.SemanticTransfer.Reduction intrinsic_zfc_theory theory where

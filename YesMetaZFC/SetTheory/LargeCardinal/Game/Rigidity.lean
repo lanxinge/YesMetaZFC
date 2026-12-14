@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Domain}
+theoremₛ tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h}
     (hω : M.IsOmega ω) (hi : M.mem i m) (hn : M.SuccessorOf n l)
     (language : Ee_domain_d hZF ω τ l V D g h)
     (heightQuery : Tg_height_query_d I ω i m U P a) (maxQuery : Tg_max_query_d I ω l n V W b)
@@ -71,18 +71,18 @@ end
 
 noncomputable def tc_rigid_seed0_m : Formula 1 29 := tc_rigid_seed_fields_m Term.bound
 
-theorem tc_rigid_seed0_closed_l : tc_rigid_seed0_m.FreeClosed :=
+theoremₛ tc_rigid_seed0_closed_l : tc_rigid_seed0_m.FreeClosed :=
   tc_rigid_seed_fields_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def tc_rigid_m : Formula 1 0 := Formula.forallClosure 29
   (.imp tc_rigid_seed0_m (.mem (.bound 25) (.bound 20)))
 
-theorem tc_rigid_closed_l : tc_rigid_m.FreeClosed :=
+theoremₛ tc_rigid_closed_l : tc_rigid_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tc_rigid_seed0_closed_l, rfl, rfl⟩
 
 include hZF in
 /-- 高度刚性只反射 ZF 读取定理，伸展和不可达性不进入前件。 -/
-theorem tc_rigid_true_l (ε : FreeVarId → M.Domain) :
+theoremₛ tc_rigid_true_l (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) tc_rigid_m := by
   apply (Formula.satisfies_forallClosure_iff ε _).mpr
   intro p

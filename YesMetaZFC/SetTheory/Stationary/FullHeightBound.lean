@@ -21,7 +21,7 @@ variable {P R : M.Domain} {G : M.Domain → Prop}
 include order generic
 
 /-- 属于常值像 J(B) 的元素确有一个以 B 为值域界的地面代表图。 -/
-theorem ft_image_representative_l {B : M.Domain} {p q : Ft_raw_m hZF order generic}
+theoremₛ ft_image_representative_l {B} {p q}
     (image : Ft_image_d hZF order generic B q) (member : ft_member_d hZF order generic p q) :
     ∃ r : Ft_rep_m I G, ft_class_l hZF order generic r = p ∧ M.IsSetFunctionFromTo I r.graph r.condition B := by
   obtain ⟨c, constant, rfl⟩ := image
@@ -33,7 +33,7 @@ theorem ft_image_representative_l {B : M.Domain} {p q : Ft_raw_m hZF order gener
     exact ⟨r, ((ft_class_eq_l hZF order generic s r).mpr eq).symm, fn⟩
 
 /-- 已有真实值域界的代表，在商中属于该界的常值像。 -/
-theorem ft_representative_member_l {B : M.Domain} (r : Ft_rep_m I G)
+theoremₛ ft_representative_member_l {B} (r : Ft_rep_m I G)
     (fn : M.IsSetFunctionFromTo I r.graph r.condition B) : ∃ q,
     Ft_image_d hZF order generic B q ∧ ft_member_d hZF order generic (ft_class_l hZF order generic r) q := by
   obtain_dep ⟨c, constant⟩ := ft_const_rep_l hZF generic B
@@ -63,7 +63,7 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 include hω above regular strong rank carrier order generic
 
 /-- J(m) 的每个前驱已经落在某个严格较低的常值序数像以下。 -/
-theorem ft_height_bound_l {p jm : Ft_raw_m Z order generic}
+theoremₛ ft_height_bound_l {p jm}
     (image : Ft_image_d Z order generic m jm) (member : ft_member_d Z order generic p jm) :
     ∃ β q, M.mem β m ∧ Ft_image_d Z order generic β q ∧ ft_member_d Z order generic p q := by
   obtain_dep ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
@@ -74,7 +74,7 @@ theorem ft_height_bound_l {p jm : Ft_raw_m Z order generic}
   exact ⟨β, q, hβ, jq, eq ▸ below⟩
 
 /-- 目标秩片段 J(V_m) 的每个元素都有整张图属于 V_m 的实际代表。 -/
-theorem ft_rank_representative_l {p jV : Ft_raw_m Z order generic}
+theoremₛ ft_rank_representative_l {p jV}
     (image : Ft_image_d Z order generic V jV) (member : ft_member_d Z order generic p jV) :
     ∃ r : Ft_rep_m I G, ft_class_l Z order generic r = p ∧
       M.mem r.condition V ∧ M.mem r.graph V ∧ M.IsSetFunctionFromTo I r.graph r.condition V := by

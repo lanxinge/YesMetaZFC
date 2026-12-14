@@ -19,7 +19,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_state_d.archive_predecessors_l {v : Fin 66 → M.Domain} {m p wr B A : M.Domain}
+theoremₛ Td_state_d.archive_predecessors_l {v : Fin 66 → M.Domain} {m p wr B A : M.Domain}
     (state : Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i)))
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4))
     (cut : Tg_root_cut_d I (g 1) (g 3) (g 4) wr (g 5) B (g 8) (g 6) A)
@@ -55,10 +55,9 @@ theorem Td_state_d.archive_predecessors_l {v : Fin 66 → M.Domain} {m p wr B A 
     exact (saved.origin.relation_l I hZF state.tree.omega root.model saved.model az xy).mp
       ((source.2 a x).mpr ⟨trans x ((cut.carrier x).mp hx).1 a ax,((cut.carrier x).mp hx).1,ax⟩)
 
-theorem Td_run_d.root_fixed_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
-    (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4)) {wr B A b d N W P : M.Domain}
-    (cut : Tg_root_cut_d I (g 1) (g 3) (g 4) wr (g 5) B (g 8) (g 6) A)
-    (source : Smem_d I (g 1) (g 3) (g 4)) (trans : M.TransitiveSet (g 3))
+theoremₛ Td_run_d.root_fixed_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
+    (root) {wr B A b d N W P}
+    (cut source trans)
     (wf : It_wf_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) b)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (g 0) b (U 1) (U 2) d N W P) :
@@ -95,7 +94,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_run_d.critical_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Td_run_d.critical_l {g} {X K r a f H} {U}
     (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U) :
     Tg_raw_critical_d I (g 3) (g 4) (g 5) (g 6) (g 7) (g 2) (U 1) (U 2) (U 3) := by
   intro i p κ L F entry payload
@@ -148,7 +147,7 @@ noncomputable def Td_fixed_shifted_d (Ω o c X γ A S₀ f C : M.Domain) (μ : T
 noncomputable def Td_fixed_gp_d (Ω o c X A S f C : M.Domain) (μ : Td_mark_context_m M) : Prop :=
   ∃ ρ γ, Rk_d I A ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧ Td_fixed_shifted_d hZF Ω o c X γ A S f C μ
 
-theorem Td_fixed_gp_d.projection_l {Ω o c X A S f C : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_fixed_gp_d.projection_l {Ω o c X A S f C} {μ}
     (fixed : Td_fixed_gp_d hZF Ω o c X A S f C μ) : Td_gp_d hZF Ω o c A S f := by
   obtain_dep ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,_,branches⟩ := fixed
   refine_pack ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,?_⟩
@@ -156,11 +155,11 @@ theorem Td_fixed_gp_d.projection_l {Ω o c X A S f C : M.Domain} {μ : Td_mark_c
   obtain_dep ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection,_⟩ := branches b wf
   exact_pack ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection⟩
 
-theorem Td_run_d.fixed_shifted_l {g : Fin 10 → M.Domain} {X K r a f H C : M.Domain} {U : Fin 6 → M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_run_d.fixed_shifted_l {g} {X K r a f H C} {U} {μ}
     (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
     (copy : It_copyable_d hZF (g 0) (g 1) (U 0) (U 1) (U 2) (U 3))
     (hist : Td_mark_history_d hZF (g 0) C (U 0) (U 1) (U 2) (U 3) μ)
-    (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4)) {wr B A : M.Domain}
+    (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4)) {wr B A}
     (cut : Tg_root_cut_d I (g 1) (g 3) (g 4) wr (g 5) B (g 8) (g 6) A)
     (source : Smem_d I (g 1) (g 3) (g 4)) (trans : M.TransitiveSet (g 3))
     (played : Td_run_play_d I (g 0) A H f) :

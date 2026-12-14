@@ -63,7 +63,7 @@ noncomputable def formula_payload_condition
     SetFormula bound free :=
   formula_code_atₘ(numₘ(0), formulaCode)
 
-@[simp] theorem formula_payload_condition_substituteMapped
+@[simp] theoremₛ formula_payload_condition_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (formulaCode : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -78,8 +78,8 @@ noncomputable def formula_payload_condition
   simp [formula_payload_condition, Formula.substituteMapped,
     Arguments.substituteMapped]
 
-theorem formula_payload_condition_delta0
-    {bound free : SetContext}
+theoremₛ formula_payload_condition_delta0
+    {bound free}
     (formulaCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (formula_payload_condition formulaCode) := by balance [Formula.IsDelta0.rel]
@@ -92,13 +92,10 @@ noncomputable def term_payload_condition
     SetFormula bound free :=
   term_code_atₘ(numₘ(0), termCode)
 
-@[simp] theorem term_payload_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ term_payload_condition_substituteMapped
+    ..
     (termCode : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (term_payload_condition termCode) =
       term_payload_condition
@@ -106,8 +103,8 @@ noncomputable def term_payload_condition
   simp [term_payload_condition, Formula.substituteMapped,
     Arguments.substituteMapped]
 
-theorem term_payload_condition_delta0
-    {bound free : SetContext}
+theoremₛ term_payload_condition_delta0
+    {bound free}
     (termCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (term_payload_condition termCode) := by balance [Formula.IsDelta0.rel]
@@ -118,13 +115,10 @@ noncomputable def formula_code_condition
     SetFormula bound free :=
   formula_code_atₘ(depth, formulaCode)
 
-@[simp] theorem formula_code_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ formula_code_condition_substituteMapped
+    ..
     (depth formulaCode : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (formula_code_condition depth formulaCode) =
       formula_code_condition
@@ -134,8 +128,8 @@ noncomputable def formula_code_condition
   simp [formula_code_condition, Formula.substituteMapped,
     Arguments.substituteMapped]
 
-theorem formula_code_condition_delta0
-    {bound free : SetContext}
+theoremₛ formula_code_condition_delta0
+    {bound free}
     (depth formulaCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (formula_code_condition depth formulaCode) := by balance [Formula.IsDelta0.rel]
@@ -188,8 +182,8 @@ noncomputable def unary_condition
         (formula_payload_condition (unary_sequence ·ₘ numₘ(0)) ∧ₘ
           (formula ≐ₘ constructor (unary_sequence ·ₘ numₘ(0))))))
 
-theorem unary_condition_delta0
-    {free : SetContext}
+theoremₛ unary_condition_delta0
+    {free}
     (tag : Nat)
     (constructor : SetTerm unary_bound free →
       SetTerm unary_bound free)
@@ -237,8 +231,8 @@ noncomputable def binary_condition
           formula_payload_condition binary_right) ∧ₘ
           (formula ≐ₘ constructor binary_left binary_right))))
 
-theorem binary_condition_delta0
-    {free : SetContext}
+theoremₛ binary_condition_delta0
+    {free}
     (tag : Nat)
     (constructor : SetTerm binary_bound free →
       SetTerm binary_bound free →
@@ -293,9 +287,9 @@ noncomputable def ternary_condition
           (formula_payload_condition ternary_third ∧ₘ
             (formula ≐ₘ constructor ternary_first ternary_second ternary_third)))))
 
-theorem ternary_condition_delta0
-    {free : SetContext}
-    (tag : Nat)
+theoremₛ ternary_condition_delta0
+    {free}
+    (tag)
     (constructor : SetTerm ternary_bound free →
       SetTerm ternary_bound free →
       SetTerm ternary_bound free →
@@ -436,8 +430,8 @@ noncomputable def specialization_condition
           (formula ≐ₘ specialization_axiom_code_term
             specialization_body specialization_result))))
 
-theorem specialization_condition_delta0
-    {free : SetContext}
+theoremₛ specialization_condition_delta0
+    {free}
     (formula certificate : SetTerm specialization_bound free) :
     Formula.IsDelta0 set_levy_bound
       (specialization_condition formula certificate) := by
@@ -516,8 +510,8 @@ noncomputable def forall_distribution_condition
         (formula ≐ₘ quantifier_distribution_axiom_code_term
           forall_distribution_antecedent forall_distribution_consequent)))
 
-theorem forall_distribution_condition_delta0
-    {free : SetContext}
+theoremₛ forall_distribution_condition_delta0
+    {free}
     (formula certificate : SetTerm forall_distribution_bound free) :
     Formula.IsDelta0 set_levy_bound
       (forall_distribution_condition formula certificate) := by
@@ -575,8 +569,8 @@ noncomputable def vacuous_forall_condition
       (formula ≐ₘ intrinsic_vacuous_forall_axiom_code_term
         vacuous_forall_payload))
 
-theorem vacuous_forall_condition_delta0
-    {free : SetContext}
+theoremₛ vacuous_forall_condition_delta0
+    {free}
     (formula certificate : SetTerm vacuous_forall_bound free) :
     Formula.IsDelta0 set_levy_bound
       (vacuous_forall_condition formula certificate) := by
@@ -681,8 +675,8 @@ noncomputable def equality_substitution_condition
             equality_substitution_left_result
             equality_substitution_right_result)))
 
-theorem equality_substitution_condition_delta0
-    {free : SetContext}
+theoremₛ equality_substitution_condition_delta0
+    {free}
     (formula certificate : SetTerm equality_substitution_bound free) :
     Formula.IsDelta0 set_levy_bound
       (equality_substitution_condition formula certificate) := by
@@ -760,8 +754,8 @@ noncomputable def equality_reflexivity_condition
         (formula ≐ₘ equality_reflexivity_axiom_code_term
           equality_reflexivity_term)))
 
-theorem equality_reflexivity_condition_delta0
-    {free : SetContext}
+theoremₛ equality_reflexivity_condition_delta0
+    {free}
     (formula certificate : SetTerm equality_reflexivity_bound free) :
     Formula.IsDelta0 set_levy_bound
       (equality_reflexivity_condition formula certificate) := by
@@ -803,7 +797,7 @@ noncomputable def propositional_condition_template : FormulaTemplate.Quaternary 
       (formula_slot : SetOpenTerm logical_free)
       (certificate_slot : SetOpenTerm logical_free)
 
-theorem propositional_condition_template_delta0 :
+theoremₛ propositional_condition_template_delta0 :
     Formula.IsDelta0 set_levy_bound
       propositional_condition_template.body := by
   exact bounded_binary_condition_list_delta0 propositional_branches
@@ -817,8 +811,8 @@ noncomputable def logical_condition_template : FormulaTemplate.Quaternary where
       (certificate_slot : SetOpenTerm logical_free)
 
 /-- 四元模板应用后直接恢复当前上下文中的逻辑分支析取。 -/
-@[simp] theorem logical_condition_template_apply
-    {free : SetContext}
+@[simp] theoremₛ logical_condition_template_apply
+    {free}
     (sequence certificates index certificate : SetOpenTerm free) :
     logical_condition_template sequence certificates index certificate =
       bounded_binary_condition_list
@@ -855,7 +849,7 @@ noncomputable def logical_condition_template : FormulaTemplate.Quaternary where
     Arguments.substituteMapped, VariableSubstitution.cons, VariableSubstitution.liftBound,
     VariableSubstitution.weakenBound]
 
-theorem logical_condition_template_delta0 :
+theoremₛ logical_condition_template_delta0 :
     Formula.IsDelta0 set_levy_bound
       logical_condition_template.body := by
   exact bounded_binary_condition_list_delta0 logical_branches

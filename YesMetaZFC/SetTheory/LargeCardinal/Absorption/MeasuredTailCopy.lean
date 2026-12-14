@@ -10,7 +10,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿旧返回图把后继的内测度识别为同一种子在复合图上派生的滤子。 -/
-theorem nm_tail_trace_pull_l {ω c d X R Y S π j h D D' u U a : M.Domain}
+theoremₛ nm_tail_trace_pull_l {ω c d X R Y S π j h D D' u U a}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (ret : Smap_d I ω c d X Y π)
     (dd : Rd_entry_d D D' π) (uu : Rd_entry_d u U π) (trace : Ed_filter_d I j a D' U)
@@ -29,16 +29,13 @@ theorem nm_tail_trace_pull_l {ω c d X R Y S π j h D D' u U a : M.Domain}
       ⟨(ret.subset_l Z hw tx ty src dst BB' dd).mp sub,B'',BB'',aB⟩)
 
 /-- 种子滤子在旧模型实际拥有的子集代数上是相对超滤。 -/
-private theorem nm_tail_seed_relative_l {ω c d X R Y S j D D' a U : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
+private theoremₛ nm_tail_seed_relative_l {ω c d X R Y S j D D' a U}
+    (hw tx ty src dst) (map : Smap_d I ω c d X Y j)
     (theory : Sc_theory_d I ω X R) (dd : Rd_entry_d D D' j) (ha : M.mem a D')
     (trace : Ed_filter_d I j a D U) :
     ∃ P, FilterZF.Source_d X D P ∧ FilterZF.Rel_ultra_d D P U := by
   let φ : UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1)}
-  let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  obtain_dep ⟨P,sep⟩ := ZF.separation_exists_d Z φ ρ X
-  have spec : FilterZF.Source_d X D P := fun A => (sep A).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
+  obtainₛ P, spec := ⟪A ∈ X | A ⊆ D⟫
   have dx := map.1.1.input_mem_of_pairMember dd
   have field : FilterZF.Field_d D P := by
     refine ⟨fun A hA => ((spec A).mp hA).2,(spec D).mpr ⟨dx,fun _ h => h⟩,?_,?_⟩
@@ -52,7 +49,7 @@ private theorem nm_tail_seed_relative_l {ω c d X R Y S j D D' a U : M.Domain}
       obtain_dep ⟨E,hE,es⟩ := sc_separate_source_l I Z hw tx src theory φ (.mem ..)
         ⟨fun _ => C,fun _ => C⟩ (fun _ => ((spec C).mp hC).1) ((spec A).mp hA).1
       exact ⟨E,(spec E).mpr ⟨hE,fun x hx => ((spec A).mp hA).2 x ((es x).mp hx).1⟩,es⟩
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω X o Y o j := ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   obtain_dep ⟨W,wt,rel⟩ := ed_trace_ultrafilter_l I Z hw emb tx ty field (fun s hs => ((spec s).mp hs).1) dd ha
   have eq := Z.1.eq_of_same_members W U (fun A => (wt A).trans ((Iff.intro
@@ -62,12 +59,12 @@ private theorem nm_tail_seed_relative_l {ω c d X R Y S j D D' a U : M.Domain}
 
 /-- 目标后继已在原序数图上实现时，沿实际返回图复制它的正规超幂。
 源的超幂只用它拥有的代表，良基性沿同一复制图回拉。 -/
-theorem nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (ty' : M.TransitiveSet Y')
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (next : Smem_d I e Y' T)
-    (ret : Smap_d I ω c d X Y π) (step : Smap_d I ω d e Y Y' j)
-    (dd : Rd_entry_d D D' π) (uu : Rd_entry_d u U π) (ord : M.IsOrdinal D')
-    (theory : Sc_theory_d I ω X R) (collect : Sc_collection_d I ω X R)
+theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
+    (hw tx ty) (ty' : M.TransitiveSet Y')
+    (src dst) (next : Smem_d I e Y' T)
+    (ret) (step : Smap_d I ω d e Y Y' j)
+    (dd : Rd_entry_d D D' π) (uu) (ord : M.IsOrdinal D')
+    (theory) (collect : Sc_collection_d I ω X R)
     (target : Nm_normal_step_d Z ω Y S Y' e j D' U a) :
     ∃ b X' R' i π' G c₀ p C W s, Smem_d I b X' R' ∧ M.TransitiveSet X' ∧
       Smap_d I ω c b X X' i ∧ Smap_d I ω b e X' Y' π' ∧
@@ -158,7 +155,7 @@ theorem nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a : M.Domain}
       have hg := fn.output_mem_of_pairMember kg
       obtain_dep ⟨A',_,gA⟩ := model'.map.projection.2.2 g hg
       have eq := eu.1.1.1.2 B A' A (lift f g B A' kg fB gA) BA
-      obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
+      obtainₛ o, empty := ⟪∅[M]⟫
       have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
       have gs := sc_function_domain_l (thy.algebra_l I kp ty dst) ((owned' g).mp hg).1 ((owned' g).mp hg).2
       obtain_dep ⟨v,_,ev,_⟩ := ed_evaluation_l Z hw emb ty ty' D'D'' ha gs

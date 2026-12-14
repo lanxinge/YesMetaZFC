@@ -12,7 +12,7 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x : M.Domain}
+theoremₛ mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hv : M.mem v ω) (hx : M.mem x ω) (hvx : v ≠ x) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ H R E c f g D ξ a y,
@@ -103,7 +103,7 @@ set_predicate Mh_prefix_d / mh_prefix_m (H D ξ b i a f g) in M using I :=
 set_predicate Mh_build_native_d / mh_build_m (ω n F m G k) in M using I satisfies mh_build_read_l :=
   ⟪Sfm_d(ω, m, G) ∧ Formula.satisfies_isRestriction_iff(F, G, n) ∧ n ⊆ m ∧ k ∈ m⟫
 
-theorem mh_build_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n F m G k : Term d) :
+theoremₛ mh_build_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n F m G k : Term d) :
     Formula.satisfies ρ (mh_build_m (𝒞 := 𝒞) ω n F m G k) ↔
       Sbuild_d I (ω.eval ρ) (n.eval ρ) (F.eval ρ) (m.eval ρ) (G.eval ρ) (k.eval ρ) := by
   rw [mh_build_read_l I hE]
@@ -128,7 +128,7 @@ noncomputable def Mh_columns_d (b i D H ξ f g : M.Domain) : Prop := ∀ v t y,
     (v = i → y = t) ∧ (v ≠ i → Fn0_d D H t ∧ Rd_entry_d ξ y t)
 
 /-- 原模型中的一条 ω 归纳同时构造全部内部有限前缀，无宿主有限长度限制。 -/
-theorem mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x : M.Domain}
+theoremₛ mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hb : M.mem b ω) (bound : Sbound_d I F b) (hx : M.mem x ω) (hxb : ¬ M.mem x b) :
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ H R E c f g D ξ,
@@ -138,13 +138,8 @@ theorem mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x : M.Domain}
   classical
   have all : ∀ a, M.mem a ω → Mh_prefix_program_d I ω n F r b i x a := by
     apply hω.induction (fun a => Mh_prefix_program_d I ω n F r b i x a)
-    · let φ : UnarySchema 7 := {
-        code := closedₛ mh_prefix_program_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-          (.bound 3) (.bound 2) (.bound 1) .newest }
-      let ρ : Env M 7 := ⟨Fin.cases x (Fin.cases i (Fin.cases b (Fin.cases r
-        (Fin.cases F (Fin.cases n (fun _ => ω)))))), fun _ => ω⟩
-      obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨A, fun a => (ha a).trans (and_congr_right fun _ => readₛ mh_prefix_program_sat_l I hZF.1 ..)⟩
+    · obtainₛ A, ha := ⟪a ∈ ω | Mh_prefix_program_d(ω, n, F, r, b, i, x, a)⟫ using I
+      exact ⟨A, ha⟩
     · intro z hz
       have self : Sbuild_d I ω n F n F r := ⟨hF, ⟨hF.2.1.2.1.1,
         fun v t => ⟨fun h => ⟨(hF.2.1.2.2 v).mpr ⟨t, h⟩, h⟩, And.right⟩⟩, fun _ h => h, hr⟩

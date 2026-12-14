@@ -13,7 +13,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem mc_value_ordinal_bound_l (K : M.Models KPi) {X a v : M.Domain}
+theoremₛ mc_value_ordinal_bound_l (K : M.Models KPi) {X a v}
     (oa : M.IsOrdinal a) (h : Mc_value_d X a v) : M.IsOrdinal v ∧ M.MemberSubset v a := by
   let k := (KPi.models_iff_l.mp K).1
   let ρ := mc_env_l X
@@ -39,7 +39,7 @@ theorem mc_value_ordinal_bound_l (K : M.Models KPi) {X a v : M.Domain}
   exact (mc_value_equation_l K hy t).mpr ⟨d, ob.transitive c cb d dc, dx, dt⟩
 
 /-- 坍塌有限序数参数保留有限序数性，且降序字典序只会变小或保持原值。 -/
-theorem Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u : M.Domain}
+theoremₛ Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u}
     (hw : M.IsOmega ω) (h : Mc_iso_d X B F) (tr : M.TransitiveSet B) (pu : Rd_entry_d p u F)
     (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω p) (ord : ∀ a, M.mem a p → M.IsOrdinal a) :
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω u ∧ (∀ x, M.mem x u → M.IsOrdinal x) ∧ (u = p ∨ Op_lt_d u p) := by
@@ -59,8 +59,8 @@ theorem Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u : M.Domain}
     · exact .inl eq
     · exact .inr lt
     · exact (KP.mem_irrefl_d k a (xa a lt)).elim
-  obtain_dep ⟨g, gB, read⟩ := ZF.exists_inverseBijectionWithPairs Z I (h.bijection_l k)
-  obtain ⟨J, restrict⟩ := ZF.exists_restriction Z I g u
+  obtainₛ g, gB, read := ⟪invₛ(F)⟫ via (h.bijection_l k)
+  obtainₛ J, restrict := ⟪g ↾ u⟫ using I
   have fn := restrict.isSetFunctionFromTo gB.1.1 uB
   have jp : M.IsSetInjectionFromTo I J u p := by
     refine ⟨⟨fn.1, fn.2.1, fun x hx => ?_⟩, fun x y z xz yz => ?_⟩
@@ -73,15 +73,7 @@ theorem Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u : M.Domain}
   · obtain_dep ⟨a, ap, ax⟩ := (origin x).mp hx
     exact (bound ap ax).1
   · classical
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
-      (.neg (Formula.extensionalEq (.bound 1) .newest))) }
-    let η : Env M 1 := ⟨fun _ => F, fun _ => p⟩
-    have sat a : φ.denote η a ↔ ∃ x, Rd_entry_d a x F ∧ a ≠ x := by
-      simp only [φ, schema_read, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-        rd_entry0_sat_l k.1, Formula.satisfies_extensionalEq_iff_eq k.1]
-      rfl
-    obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ η p
-    have moved a := (hd a).trans (and_congr_right fun _ => sat a)
+    obtainₛ D, moved := ⟪a ∈ p | ∃ x, rd_entry0_sat_l(a, x, F) ∧ a ≠ x⟫
     by_cases ne : ∃ a, M.mem a D
     · have sub : M.MemberSubset D p := fun a ha => ((moved a).mp ha).1
       obtain_dep ⟨T, tt, pT⟩ := KPi.transitive_cover_l K p

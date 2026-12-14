@@ -27,7 +27,7 @@ private set_predicate Oc_window_index_d / oc_window_index_m (ω j y n) in M usin
     Formula.satisfies_isOrdinalAddition_iff(y,p,n)⟫
 
 /-- 补齐各点的 ω 窗口仍是小集，并保证后继点的前驱也在其中。 -/
-theorem oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega ω)
+theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega ω)
     (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (ao : M.IsOrdinal α) (sub : M.MemberSubset A α) (mk : M.mem μ κ) (size : M.CardinalLessOrEqual I A μ) :
     ∃ B, Oc_window_hull_d I ω α A B ∧ M.MemberSubset A B ∧
@@ -52,14 +52,11 @@ theorem oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega ω)
   obtain ⟨_,F,ff,fr⟩ := ZFC.collect_choice_l I Z φ ρ A (by
     intro x ax
     obtain ⟨j,n,⟨jo,nw,p,pj,xp⟩,_⟩ := ZF.ordinalDivision_existsUnique_pair h I (ao.mem (sub x ax)) wo ⟨z,zw⟩
-    let ψ : UnarySchema 2 := {code := closedₛ (oc_omega_window_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-    let η := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push j
-    have sat' y : ψ.denote η y ↔ Oc_omega_window_d I ω j y := readₛ oc_omega_window_sat_l I h.1 ..
-    obtain ⟨S,ss⟩ := ZF.separation_exists_d h ψ η α
-    exact ⟨S,(sat x S).mpr ⟨j,jo,⟨n,nw,p,pj,xp⟩,fun y => (ss y).trans (and_congr_right fun _ => sat' y)⟩⟩)
+    obtainₛ S, ss := ⟪y ∈ α | Oc_omega_window_d(ω, j, y)⟫ using I
+    exact ⟨S,(sat x S).mpr ⟨j,jo,⟨n,nw,p,pj,xp⟩,ss⟩⟩)
   have row x S (xs : M.PairMember I x S F) := (sat x S).mp (fr x S xs)
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction h I ff.1 ff.2.1
-  obtain ⟨B,bu⟩ := KP.exists_union kp R
+  obtainₛ R, rr := ⟪ranₛ(F)⟫
+  obtainₛ B, bu := ⟪⋃R⟫
   have view : Oc_window_hull_d I ω α A B := by
     intro y
     constructor
@@ -93,21 +90,17 @@ theorem oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega ω)
     refine ZFC.regular_small_union_l I Z hw wk reg mk rs bu (fun S sr => ⟨ω,wk,?_⟩)
     obtain ⟨x,xs⟩ := (rr S).mp sr
     obtain ⟨j,jo,xj,ss⟩ := row x S xs
-    let θ : BinarySchema 2 := {code := closedₛ (oc_window_index_m (𝒞 := 𝒞)
-      (.bound 3) (.bound 2) (.bound 1) .newest)}
-    let δ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push j
-    have sat' y n : θ.denote δ y n ↔ Oc_window_index_d I ω j y n :=
-      readₛ oc_window_index_sat_l I h.1 ..
-    obtain ⟨g,gf,gr⟩ := ZF.exists_setFunctionFromTo_of_denote h I θ δ (source := S) (target := ω)
-      (fun y ys => ((ss y).mp ys).2.imp fun n hn => (sat' y n).mpr hn)
-      (fun y ys n n' hn hn' => by
-        obtain ⟨nw,p,pj,yp⟩ := (sat' y n).mp hn
-        obtain ⟨nw',p',pj',yp'⟩ := (sat' y n').mp hn'
-        exact (ZF.ordinalMultiplication_block_coordinates_unique h I wo ⟨z,zw⟩ jo jo pj pj' nw nw' yp yp').2)
-      (fun y n _ hn => ((sat' y n).mp hn).1)
+    obtainₛ g, gf, gr := ⟪y ∈ S ↦ n ∈ ω | Oc_window_index_d(ω, j, y, n)⟫ using I
+    case total => exact fun y ys => ((ss y).mp ys).2
+    case unique =>
+      intro y ys n n' hn hn'
+      obtain ⟨nw,p,pj,yp⟩ := hn
+      obtain ⟨nw',p',pj',yp'⟩ := hn'
+      exact (ZF.ordinalMultiplication_block_coordinates_unique h I wo ⟨z,zw⟩ jo jo pj pj' nw nw' yp yp').2
+    case bound => exact fun y n _ hn => hn.1
     refine ⟨g,gf,fun y v n yn vn => ?_⟩
-    obtain ⟨nw,p,pj,yp⟩ := (sat' y n).mp ((gr y n).mp yn).2
-    obtain ⟨_,p',pj',vp⟩ := (sat' v n).mp ((gr v n).mp vn).2
+    obtain ⟨nw,p,pj,yp⟩ := ((gr y n).mp yn).2
+    obtain ⟨_,p',pj',vp⟩ := ((gr v n).mp vn).2
     obtain ⟨_,_,un⟩ := ZF.ordinalMultiplication_existsUnique h I ω jo
     have eq := (un p pj).trans (un p' pj').symm
     subst p'

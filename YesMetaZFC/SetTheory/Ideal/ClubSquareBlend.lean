@@ -13,7 +13,7 @@ set_predicate Oc_omega_floor_d / oc_omega_floor_m (ω α b) in M using I :=
     Formula.satisfies_isOrdinalMultiplication_iff(b,ω,j) ∧ Formula.satisfies_isOrdinalAddition_iff(α,b,n)⟫
 
 /-- 去掉有限尾的结果唯一。其非零时必为极限序数。 -/
-theorem oc_omega_floor_l (Z : M.Models ZF) {ω α} (hw : M.IsOmega ω) (ao : M.IsOrdinal α) :
+theoremₛ oc_omega_floor_l (Z : M.Models ZF) {ω α} (hw : M.IsOmega ω) (ao : M.IsOrdinal α) :
     ∃ b, Oc_omega_floor_d I ω α b ∧ (b = α ∨ M.mem b α) ∧
       ((∀ x, ¬ M.mem x b) ∨ M.IsLimitOrdinal b) ∧ ∀ c, Oc_omega_floor_d I ω α c → c = b := by
   classical
@@ -47,18 +47,14 @@ set_predicate Oc_shelah_blend_d / oc_shelah_blend_m (ω χ α b T F C) in M usin
   ⟪∀ x, x ∈ C ↔ x ∈ α ∧ Oc_shelah_blend_at_d(ω,χ,b,T,F,x)⟫
 
 /-- 例外情形取沿所有闭无界集的并之交，再补原序数的有限尾。 -/
-theorem oc_shelah_blend_l (Z : M.Models ZF) (ω χ α b T F : M.Domain) :
+theoremₛ oc_shelah_blend_l (Z) (ω χ α b T F : M.Domain) :
     ∃ C, Oc_shelah_blend_d I ω χ α b T F C := by
-  let φ : UnarySchema 5 := {code := closedₛ (oc_shelah_blend_at_m (𝒞 := 𝒞)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push χ |>.push b |>.push T |>.push F
-  have sat x : φ.denote ρ x ↔ Oc_shelah_blend_at_d I ω χ b T F x := readₛ oc_shelah_blend_at_sat_l I Z.1 ..
-  obtain ⟨C,cc⟩ := ZF.separation_exists_d Z φ ρ α
-  exact ⟨C,fun x => (cc x).trans (and_congr_right fun _ => sat x)⟩
+  obtainₛ C, cc := ⟪x ∈ α | Oc_shelah_blend_at_d(ω, χ, b, T, F, x)⟫ using I
+  exact ⟨C,cc⟩
 
 /-- 例外情形只读取有限尾起点以下的闭集，因此可从递归前缀换成全图。 -/
-theorem oc_shelah_blend_prefix_l {ω χ α b T F F' C}
-    (ao : M.IsOrdinal α) (bα : b = α ∨ M.mem b α) (sub : M.IsRestrictionOf I F' F α)
+theoremₛ oc_shelah_blend_prefix_l {ω χ α b T F F' C}
+    (ao) (bα : b = α ∨ M.mem b α) (sub : M.IsRestrictionOf I F' F α)
     (row : Oc_shelah_blend_d I ω χ α b T F' C) : Oc_shelah_blend_d I ω χ α b T F C := by
   intro x
   refine (row x).trans (and_congr_right fun _ => or_congr Iff.rfl ?_)
@@ -70,8 +66,8 @@ theorem oc_shelah_blend_prefix_l {ω χ α b T F F' C}
 
 
 /-- 极限序数就是自己的有限尾起点。 -/
-theorem oc_omega_floor_limit_eq_l (Z : M.Models ZF) {ω α b}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α) (bf : Oc_omega_floor_d I ω α b) : b = α := by
+theoremₛ oc_omega_floor_limit_eq_l (Z) {ω α b}
+    (hw) (lim : M.IsLimitOrdinal α) (bf : Oc_omega_floor_d I ω α b) : b = α := by
   classical
   let kp := ZF.modelsKP Z
   let wo := hw.isOrdinal kp
@@ -84,8 +80,8 @@ theorem oc_omega_floor_limit_eq_l (Z : M.Models ZF) {ω α b}
   · exact ((ZF.ordinalAddition_zero_iff Z I (fun x hx => ne ⟨x,hx⟩)).mp add).symm
 
 /-- 极限点的例外条件就是该点与层号共尾度相等。 -/
-theorem oc_shelah_exception_limit_l (Z : M.Models ZF) {ω χ α}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α) :
+theoremₛ oc_shelah_exception_limit_l (Z) {ω χ α}
+    (hw lim) :
     Oc_shelah_exception_d I ω χ α ↔ M.IsCofinality I χ α := by
   obtain ⟨b,bf,_,_,_⟩ := oc_omega_floor_l I Z hw lim.1
   exact ⟨fun ⟨c,fl,h⟩ => oc_omega_floor_limit_eq_l I Z hw lim fl ▸ h,

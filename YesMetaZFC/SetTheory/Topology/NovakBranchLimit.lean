@@ -24,7 +24,7 @@ private set_predicate Nv_branch_end_d / nv_branch_end_m (ω H X b C) in M using 
   ⟪¬ Fe_orth_d(ω, X, C) ∧ ∀ n i B, Nv_branch_at_d(H, b, n, i, B) → Fe_subset_d(ω, C, B)⟫
 
 /-- 每个无限种子在某层与连续统多个互异成员相容。 -/
-theorem nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
+theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I κ) (wk : M.mem ω κ) (hP : M.IsPowerSetOf P ω)
     (mat : Nv_refining_matrix_d I ω κ T) (xi : Sp_inf_d I ω X) :
     ∃ j L g, M.PairMember I j L T ∧ M.IsSetInjectionFromTo I g P L ∧
@@ -35,34 +35,32 @@ theorem nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
   obtain ⟨z, empty, zw⟩ := hw.1.1
   obtain ⟨o, oz, ow⟩ := hw.1.2 z zw
   have zo : z ≠ o := fun eq => empty z (eq.symm ▸ oz.predecessor_mem)
-  obtain ⟨D, dd⟩ := KP.exists_pair K z o
+  obtainₛ D, dd := ⟪{z, o}⟫
   obtain ⟨H, tree⟩ := nv_binary_l I Z hw reg wk mat xi zo dd
     (ZF.exists_inclusionInjection h I (fun x xd => ((dd x).mp xd).elim (fun eq => eq.symm ▸ zw) (fun eq => eq.symm ▸ ow)))
-  obtain ⟨G, gg⟩ := ZF.exists_functionSpace h I ω D
-  let φ : BinarySchema 1 := {code := closedₛ (nv_row_index_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
-  have sat n i : φ.denote ρ n i ↔ Nv_row_index_d I H n i := readₛ nv_row_index_sat_l I ..
+  obtainₛ G, gg := ⟪ω ⟶ D⟫ using I
   have index {n i} (ni : Nv_row_index_d I H n i) : M.mem i κ := by
     obtain ⟨p, f, np, pp⟩ := ni
     obtain ⟨i', _, A, _, pp', ia, _⟩ := tree.row n p np
     exact (I.injective pp pp').1.symm ▸ (mat.sequence.2.2 i').mpr ⟨A, ia⟩
-  obtain ⟨e, ef, ee⟩ := ZF.exists_setFunctionFromTo_of_denote h I φ ρ (source := ω) (target := κ)
-    (fun n nw => by
-      obtain ⟨p, np⟩ := (tree.sequence.2.2 n).mp nw
-      obtain ⟨i, f, _, _, pp, _⟩ := tree.row n p np
-      exact ⟨i, (sat n i).mpr ⟨p, f, np, pp⟩⟩)
-    (fun n _ i j ni nj => by
-      obtain ⟨p, f, np, pp⟩ := (sat n i).mp ni
-      obtain ⟨q, g, nq, qq⟩ := (sat n j).mp nj
-      have eq := tree.sequence.2.1.2 n p q np nq
-      subst q
-      exact (I.injective pp qq).1)
-    (fun n i _ ni => index ((sat n i).mp ni))
+  obtainₛ e, ef, ee := ⟪n ∈ ω ↦ i ∈ κ | Nv_row_index_d(H, n, i)⟫ using I
+  case total =>
+    intro n nw
+    obtain ⟨p, np⟩ := (tree.sequence.2.2 n).mp nw
+    obtain ⟨i, f, _, _, pp, _⟩ := tree.row n p np
+    exact ⟨i, ⟨p, f, np, pp⟩⟩
+  case unique =>
+    intro n _ i j ni nj
+    obtain ⟨p, f, np, pp⟩ := ni
+    obtain ⟨q, g, nq, qq⟩ := nj
+    have eq := tree.sequence.2.1.2 n p q np nq
+    subst q
+    exact (I.injective pp qq).1
   obtain ⟨j, jk, ej⟩ := ZF.ord_range_bound_l I h reg wk (ZF.exists_inclusionInjection h I (fun _ => id)) ef
   obtain ⟨L, jl⟩ := (mat.sequence.2.2 j).mp jk
   have above {n p i f} (np : M.PairMember I n p H) (code : I.Codes p i f) : M.mem i j :=
     ej.output_mem_of_pairMember ((ee n i).mpr ⟨(tree.sequence.2.2 n).mpr ⟨p, np⟩,
-      (sat n i).mpr ⟨p, f, np, code⟩⟩)
+      ⟨p, f, np, code⟩⟩)
   have branch {b n} (bg : M.mem b G) (nw : M.mem n ω) : ∃ i B, Nv_branch_at_d I H b n i B := by
     obtain ⟨p, np⟩ := (tree.sequence.2.2 n).mp nw
     obtain ⟨i, f, A, S, pp, ia, ss, ff, hit⟩ := tree.row n p np
@@ -96,26 +94,25 @@ theorem nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨_, rfl⟩ := I.injective qq' qq
     exact lower s B t C sf tg (tb.trans sb ((wo.mem ((tree.sequence.2.2 m).mpr ⟨q, mq⟩)).transitive n nm))
   have endpoint b (bg : M.mem b G) : ∃ C, M.mem C L ∧ Nv_branch_end_d I ω H X b C := by
-    let ψ : BinarySchema 3 := {code := closedₛ (nv_branch_trace_m (𝒞 := 𝒞)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-    let η := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push X |>.push b
-    have tsat n U : ψ.denote η n U ↔ Nv_branch_trace_d I H X b n U := readₛ nv_branch_trace_sat_l I ..
-    obtain ⟨f, ff, fr⟩ := ZF.exists_setFunctionFromTo_of_denote h I ψ η (source := ω) (target := P)
-      (fun n nw => by
-        obtain ⟨i, B, nb⟩ := branch bg nw
-        obtain ⟨U, uu⟩ := KP.intersection_exists_d K X B
-        exact ⟨U, (tsat n U).mpr ⟨i, B, nb, uu⟩⟩)
-      (fun n _ U V nu nv => by
-        obtain ⟨_, B, nb, uu⟩ := (tsat n U).mp nu
-        obtain ⟨_, C, nc, vv⟩ := (tsat n V).mp nv
-        have eq := unique nb nc
-        subst C
-        exact h.1.eq_of_same_members U V (fun x => (uu x).trans (vv x).symm))
-      (fun n U _ nu => by
-        obtain ⟨_, _, _, u⟩ := (tsat n U).mp nu
-        exact (hP U).mpr (fun x xu => xi.1 x ((u x).mp xu).1))
-    have read n U (nu : M.PairMember I n U f) := (tsat n U).mp ((fr n U).mp nu).2
-    obtain ⟨S, sr⟩ := ZF.exists_range_of_setFunction h I ff.1 ff.2.1
+    obtainₛ f, ff, fr := ⟪n ∈ ω ↦ U ∈ P | Nv_branch_trace_d(H, X, b, n, U)⟫ using I
+    case total =>
+      intro n nw
+      obtain ⟨i, B, nb⟩ := branch bg nw
+      obtain ⟨U, uu⟩ := KP.intersection_exists_d K X B
+      exact ⟨U, ⟨i, B, nb, uu⟩⟩
+    case unique =>
+      intro n _ U V nu nv
+      obtain ⟨_, B, nb, uu⟩ := nu
+      obtain ⟨_, C, nc, vv⟩ := nv
+      have eq := unique nb nc
+      subst C
+      exact h.1.eq_of_same_members U V (fun x => (uu x).trans (vv x).symm)
+    case bound =>
+      intro n U _ nu
+      obtain ⟨_, _, _, u⟩ := nu
+      exact (hP U).mpr (fun x xu => xi.1 x ((u x).mp xu).1)
+    have read n U (nu : M.PairMember I n U f) := ((fr n U).mp nu).2
+    obtainₛ S, sr := ⟪ranₛ(f)⟫
     have size := ZF.ordinal_image_bound_l I h wo (ZF.exists_inclusionInjection h I (fun _ => id))
       (⟨ff.1, ff.2.1, fun n nw => (ff.2.2 n nw).imp fun U nu => ⟨(sr U).mpr ⟨n, nu.2⟩, nu.2⟩⟩ :
         M.IsSetFunctionFromTo I f ω S) (fun U us => ((sr U).mp us).imp fun n nu => ⟨ff.input_mem_of_pairMember nu, nu⟩)
@@ -135,7 +132,7 @@ theorem nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
         exact ⟨F, fin, fun x xv => (sub x ((vv x).mp xv).2).imp_left (fun xb => (uu x).mpr ⟨((vv x).mp xv).1, xb⟩)⟩
       rcases wo.compare_eq_l h.1 (ff.input_mem_of_pairMember nu) (ff.input_mem_of_pairMember mv) with eq | nm | mn
       · subst m
-        obtain ⟨O, emp⟩ := KP.exists_empty K
+        obtainₛ O, emp := ⟪∅[M]⟫
         exact Or.inl ⟨O, ZF.finite_empty_l I h hw emp, fun x xu => Or.inl (ff.1.2 n U V nu mv ▸ xu)⟩
       · exact Or.inr (restrict nm nu mv)
       · exact Or.inl (restrict mn mv nu)
@@ -188,7 +185,7 @@ theorem nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     exact ne' (sf.1.2 n x y ((sb.2 n x).mpr ⟨mn.predecessor_mem, nx⟩)
       ((tc.2 n y).mpr ⟨mn.predecessor_mem, ny⟩))⟩
   obtain ⟨a, aa⟩ := ZF.equinumerous_powerSet_functionSpace h I hP dd zo gg
-  obtain ⟨k, kf, kr⟩ := ZF.exists_compositionFunction h I aa.1.1 gf
+  obtainₛ k, kf, kr := ⟪g ∘ a⟫ via aa.1.1, gf
   refine ⟨j, L, k, jl, ⟨kf, ?_⟩, fun b C bc => ?_⟩
   · intro b c C bc cc
     obtain ⟨_, u, bu, uC⟩ := (kr b C).mp bc

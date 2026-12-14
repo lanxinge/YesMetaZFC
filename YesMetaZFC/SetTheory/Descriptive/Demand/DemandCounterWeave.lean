@@ -4,7 +4,7 @@ import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Game.FirstViolationMonotone
 import YesMetaZFC.Model.SetTheory.Game.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 固定原对局的补树博弈规则
 
@@ -59,31 +59,22 @@ structure Dg_counter_d (ω U₁ U₂ x S V F L G J B W O : M.Domain) : Prop wher
   complement : ∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W
   opened : Open_d F B O
 
-theorem dg_counter_l {ω : M.Domain} (hw : M.IsOmega ω) (U₁ U₂ x S : M.Domain) :
+theoremₛ dg_counter_l {ω} (hw : M.IsOmega ω) (U₁ U₂ x S : M.Domain) :
     ∃ V F L G J B W O, Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O := by
-  obtain_dep ⟨V,alphabet⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) U₁ U₂
+  obtainₛ V, alphabet := ⟪U₁ ∪ U₂⟫
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw V
-  let ρ : Env M 6 := ⟨fun i => [ω,V,U₁,U₂,x,S].get i,fun _ => ω⟩
-  let φ : UnarySchema 6 := { code := closedₛ dg_check_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
-  obtain_dep ⟨L,ls⟩ := ZF.separation_exists_d hZF φ ρ F
-  have checks h : M.mem h L ↔ M.mem h F ∧ Dg_check_d I ω V U₁ U₂ x S h :=
-    (ls h).trans (and_congr_right fun _ => readₛ dg_check_sat_l I hZF.1 ..)
+  obtainₛ L, checks := ⟪h ∈ F | Dg_check_d(ω, V, U₁, U₂, x, S, h)⟫ using I
   obtain_dep ⟨G,legal,_⟩ := cg_legal_l (ZF.modelsKP hZF) F L
-  let ψ : UnarySchema 1 := { code := closedₛ .neg (gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest) }
-  obtain_dep ⟨J,js⟩ := ZF.separation_exists_d hZF ψ ⟨fun _ => ω,fun _ => ω⟩ ω
-  have turns n : M.mem n J ↔ M.mem n ω ∧ ¬ Gm_even_d I ω n := by
-    apply (js n).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, ψ,Formula.satisfies_neg_iff,gm_even_sat_l I hZF.1]
-    rfl
-  obtain_dep ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω V
+  obtainₛ J, turns := ⟪n ∈ ω | ¬ Gm_even_d(ω, n)⟫ using I
+  obtainₛ B, runs := ⟪ω ⟶ V⟫ using I
   obtain_dep ⟨W,O,payoff,complement,opened⟩ := cg_payoff_l hZF ω V F L J B
   exact_pack ⟨V,F,L,G,J,B,W,O,alphabet,space,checks,legal,turns,runs,payoff,complement,opened⟩
 
 variable {ω U₁ U₂ x S V F L G J B W O : M.Domain}
 
 /-- 检查空局面只用真实空图，原树可以尚无空节点。 -/
-theorem Dg_counter_d.root_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
-    (hw : M.IsOmega ω) {e : M.Domain} (empty : ∀ y, ¬ M.mem y e) : M.mem e G := by
+theoremₛ Dg_counter_d.root_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
+    (hw) {e} (empty : ∀ y, ¬ M.mem y e) : M.mem e G := by
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have fe : Fn0_d e V e := ⟨fun p hp => (empty p hp).elim,
     fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
@@ -94,17 +85,16 @@ theorem Dg_counter_d.root_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W
   exact (h.checks q).mpr ⟨hq,e,he,fq,Or.inl empty⟩
 
 /-- 对指定真实获胜策略分离其合法服从历史，不重新选择策略。 -/
-theorem Dg_counter_d.control_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
-    (hw : M.IsOmega ω) {τ : M.Domain} (win : Cg_win_d I true ω V F J B W τ) :
+theoremₛ Dg_counter_d.control_l (h hw) {τ} (win : Cg_win_d I true ω V F J B W τ) :
     ∃ e R, (∀ y, ¬ M.mem y e) ∧ Cg_control_d I true ω e V F L G J τ R := by
   obtain_dep ⟨e,empty,_⟩ := hw.1.1
   obtain_dep ⟨R,control⟩ := cg_control_l hZF hw empty h.space h.legal (h.root_l hZF hw empty) h.runs h.payoff win
   exact ⟨e,R,empty,control⟩
 
 /-- 只要已有一个实际可选字母，闭博弈定理就生产其中一方的真实胜策。 -/
-theorem Dg_counter_d.determined_l (hZFC : M.Models ZFC)
+theoremₛ Dg_counter_d.determined_l (hZFC : M.Models ZFC)
     (h : Dg_counter_d (ZFC.models_zf_l hZFC) ω U₁ U₂ x S V F L G J B W O)
-    (hw : M.IsOmega ω) {a : M.Domain} (ha : M.mem a V) :
+    (hw) {a} (ha : M.mem a V) :
     Cg_det_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V F J B W := by
   have subset : M.MemberSubset W B := fun f hf => h.payoff.elim fun _ h => h.elim fun _ h => ((h.2.2 f).mp hf).1
   balance [cg_closed_det_l, h.space, h.runs, h.complement, h.opened]
@@ -122,7 +112,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-@[simp] private theorem dg_space_closed_l {d} (B ω V : Term d)
+@[simp] private theoremₛ dg_space_closed_l {d} (B ω V : Term d)
     (hB : B.freeSupport = []) (hw : ω.freeSupport = []) (hV : V.freeSupport = []) :
     (Formula.isFunctionSpace kpair_convention_l B ω V).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isFunctionSpace,Definitional.Formula.FreeClosed,hB,hw,hV]
@@ -133,7 +123,7 @@ set_predicate Dg_counter_rules_d / dg_counter_m (ω U₁ U₂ x S V F L G J B W 
     (∀ n, n ∈ J ↔ n ∈ ω ∧ ¬ Gm_even_d(ω, n)) ∧ Formula.satisfies_isFunctionSpace_iff(B, ω, V) ∧
     Cg_payoff_d(ω, V, F, L, J, B, W) ∧ (∀ f, f ∈ O ↔ f ∈ B ∧ f ∉ W) ∧ Open_d(F, B, O)⟫
 
-theorem dg_counter_sat_l {d} (ρ : Env M d) (ω U₁ U₂ x S V F L G J B W O : Term d) :
+theoremₛ dg_counter_sat_l {d} (ρ : Env M d) (ω U₁ U₂ x S V F L G J B W O : Term d) :
     Formula.satisfies ρ (dg_counter_m ω U₁ U₂ x S V F L G J B W O) ↔
       Dg_counter_d hZF (ω.eval ρ) (U₁.eval ρ) (U₂.eval ρ) (x.eval ρ) (S.eval ρ)
         (V.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (B.eval ρ) (W.eval ρ) (O.eval ρ) := by
@@ -147,12 +137,10 @@ set_predicate Dg_first_win_d / dg_first_win_m (ω U₁ U₂ S x) in M using hZF,
     V, F, J, B, W, τ)⟫
 
 /-- 实际分离先手获胜参数集合；输入范围是给定模型自己的对局空间。 -/
-theorem dg_first_win_set_l (ω U₁ U₂ S B : M.Domain) :
+theoremₛ dg_first_win_set_l (ω U₁ U₂ S B : M.Domain) :
     ∃ A, ∀ x, M.mem x A ↔ M.mem x B ∧ Dg_first_win_d hZF ω U₁ U₂ S x := by
-  let ρ : Env M 4 := ⟨fun i => [ω,U₁,U₂,S].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { code := closedₛ dg_first_win_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨A,fun x => (read x).trans (and_congr_right fun _ => readₛ dg_first_win_sat_l hZF ..)⟩
+  obtainₛ A, read := ⟪x ∈ B | Dg_first_win_d(ω, U₁, U₂, S, x)⟫
+  exact ⟨A,read⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -167,7 +155,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_counter_d.first_round_l {ω U₁ U₂ x S V F L G J B W O e σ R n h : M.Domain}
+theoremₛ Dg_counter_d.first_round_l {ω U₁ U₂ x S V F L G J B W O e σ R n h}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw : M.IsOmega ω)
     (control : Cg_control_d I false ω e V F L G J σ R)
     (hn : M.mem n ω) (fh : Fn0_d n V h) (hh : M.mem h R) (even : Gm_even_d I ω n) :
@@ -208,7 +196,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_first_win_d.mono_nodes_l {ω U₁ U₂ S T x y : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dg_first_win_d.mono_nodes_l {ω U₁ U₂ S T x y} (hw : M.IsOmega ω)
     (nodes : ∀ n s a b, M.mem n ω → M.IsRestrictionOf I s y n → Tg_node_d I n S s a b →
       ∃ t, M.IsRestrictionOf I t x n ∧ Tg_node_d I n T t a b)
     (winning : Dg_first_win_d hZF ω U₁ U₂ T x) : Dg_first_win_d hZF ω U₁ U₂ S y := by
@@ -271,8 +259,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_counter_d.reply_round_l
-    {ω U₁ U₂ x S V F L G J B W O e τ R n h z : M.Domain}
+theoremₛ Dg_counter_d.reply_round_l
+    {ω U₁ U₂ x S V F L G J B W O e τ R n h z}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw : M.IsOmega ω)
     (control : Cg_control_d I true ω e V F L G J τ R)
     (hn : M.mem n ω) (fh : Fn0_d n V h) (hh : M.mem h R)
@@ -336,7 +324,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem dg_twice_inj_l {ω i j n : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dg_twice_inj_l {ω i j n} (hw : M.IsOmega ω)
     (hi : M.mem i ω) (hj : M.mem j ω)
     (left : M.IsOrdinalAddition I n i i) (right : M.IsOrdinalAddition I n j j) : i = j := by
   have ord := hw.members_areOrdinals (ZF.modelsKP hZF)
@@ -353,7 +341,7 @@ theorem dg_twice_inj_l {ω i j n : M.Domain} (hw : M.IsOmega ω)
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (strict hi hj ij left right)).elim
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (strict hj hi ji right left)).elim
 
-theorem dg_twice_next_l {ω k l n m r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dg_twice_next_l {ω k l n m r} (hw)
     (hk : M.mem k ω) (sk : M.SuccessorOf l k) (sn : M.SuccessorOf m n)
     (sm : M.SuccessorOf r m) (add : M.IsOrdinalAddition I n k k) : M.IsOrdinalAddition I r l l := by
   have ok := hw.members_areOrdinals (ZF.modelsKP hZF) k hk
@@ -363,8 +351,8 @@ theorem dg_twice_next_l {ω k l n m r : M.Domain} (hw : M.IsOmega ω)
   exact (ZF.ordinalAddition_successor_iff hZF I ok sk).mpr ⟨m,eq ▸ hp,sm⟩
 
 /-- 图包含只沿同一奇偶读取方程传递，不要求新旧图的坐标排序。 -/
-theorem Dg_weave_d.subset_l (J : kpair_convention_l.Interpretation M)
-    {ω k h h' a b a' b' : M.Domain} (old : Dg_weave_d J ω h a b) (next : Dg_weave_d J ω h' a' b')
+theoremₛ Dg_weave_d.subset_l (J : kpair_convention_l.Interpretation M)
+    {ω k h h' a b a' b'} (old : Dg_weave_d J ω h a b) (next : Dg_weave_d J ω h' a' b')
     (hk : M.MemberSubset k ω) (fa : Tg_graph_d J k a) (fb : Tg_graph_d J k b)
     (sub : M.MemberSubset h h') : M.MemberSubset a a' ∧ M.MemberSubset b b' := by
   have keep {i x} (point : M.PairMember J i x h) : M.PairMember J i x h' :=
@@ -383,18 +371,18 @@ theorem Dg_weave_d.subset_l (J : kpair_convention_l.Interpretation M)
     obtain_dep ⟨q,pair',hq⟩ := (next.2 i hi x).mpr ⟨j,l,add,succ,keep point⟩
     exact J.unique pair' pair ▸ hq
 
-private theorem dg_end_at_l {ω n V h t z : M.Domain} (fn : Fn0_d n V h)
+private theoremₛ dg_end_at_l {ω n V h t z} (fn : Fn0_d n V h)
     (end' : Fseq_end_d I ω t h z) : Rd_entry_d n z t := by
   obtain_dep ⟨_,m,data⟩ := end'
   have eq := data.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   exact eq ▸ data.last_value
 
 /-- 指定挑战与同一胜策的回复分别成为两张图唯一新增的末项。 -/
-theorem Dg_counter_d.reply_extend_l
-    {ω U₁ U₂ x S V F L G J B W O e τ R k n h z a b : M.Domain}
-    (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw : M.IsOmega ω)
+theoremₛ Dg_counter_d.reply_extend_l
+    {ω U₁ U₂ x S V F L G J B W O e τ R k n h z a b}
+    (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw)
     (control : Cg_control_d I true ω e V F L G J τ R)
-    (hk : M.mem k ω) (hn : M.mem n ω) (add : M.IsOrdinalAddition I n k k)
+    (hk : M.mem k ω) (hn : M.mem n ω) (add)
     (fh : Fn0_d n V h) (hh : M.mem h R) (fa : Fn0_d k U₁ a) (fb : Fn0_d k U₂ b)
     (weave : Dg_weave_d I ω h a b) (hz : M.mem z U₁) :
     ∃ k' n' h₁ h₂ z' s' a' b', M.SuccessorOf k' k ∧ M.mem k' ω ∧ M.mem n' ω ∧
@@ -441,7 +429,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_weave_d.append_l {ω k n m V A B h h₁ h₂ a b a' b' d r : M.Domain}
+theoremₛ Dg_weave_d.append_l {ω k n m V A B h h₁ h₂ a b a' b' d r}
     (weave : Dg_weave_d I ω h a b) (hw : M.IsOmega ω) (hk : M.mem k ω)
     (add : M.IsOrdinalAddition I n k k) (succ : M.SuccessorOf m n)
     (fh : Fn0_d n V h) (f₁ : Fn0_d m V h₁) (fa : Fn0_d k A a) (fb : Fn0_d k B b)
@@ -497,8 +485,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_counter_d.enumeration_strategy_l
-    {ω U₁ U₂ x S V F L G J B W O e : M.Domain}
+theoremₛ Dg_counter_d.enumeration_strategy_l
+    {ω U₁ U₂ x S V F L G J B W O e}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
     (hw : M.IsOmega ω) (ef : Fn0_d ω U₁ e) :
     ∃ σ, Fn0_d F U₁ σ ∧ ∀ n s k z, Fn0_d n V s → M.mem k ω →
@@ -522,16 +510,19 @@ theorem Dg_counter_d.enumeration_strategy_l
       rd_entry0_sat_l hZF.1,Formula.satisfies_neg_iff,gm_even_sat_l I hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl
-  have total s (hs : M.mem s F) : ∃ y, φ.denote ρ s y := by
+  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ U₁ | sat(s, y)⟫ using I
+  case total =>
+    intro s hs
     obtain_dep ⟨n,hn,fs⟩ := (game.space s).mp hs
     by_cases even : Gm_even_d I ω n
     · obtain_dep ⟨k,hk,add⟩ := even
       obtain_dep ⟨y,_,point⟩ := ef.2.1 k hk
-      exact ⟨y,(sat s y).mpr ⟨n,hn,by balance [fn0_of_function_l] ,Or.inl ⟨k,hk,add,point⟩⟩⟩
-    · exact ⟨a,(sat s a).mpr ⟨n,hn,by balance [fn0_of_function_l] ,Or.inr ⟨even,rfl⟩⟩⟩
-  have one s y z (hy : φ.denote ρ s y) (hz : φ.denote ρ s z) : y = z := by
-    obtain_dep ⟨n,_,fs,left⟩ := (sat s y).mp hy
-    obtain_dep ⟨m,_,ft,right⟩ := (sat s z).mp hz
+      exact ⟨y,⟨n,hn,by balance [fn0_of_function_l] ,Or.inl ⟨k,hk,add,point⟩⟩⟩
+    · exact ⟨a,⟨n,hn,by balance [fn0_of_function_l] ,Or.inr ⟨even,rfl⟩⟩⟩
+  case unique =>
+    intro s _ y z hy hz
+    obtain_dep ⟨n,_,fs,left⟩ := hy
+    obtain_dep ⟨m,_,ft,right⟩ := hz
     have eq := ft.domain_eq_l hZF.1 fs
     subst m
     rcases left with ⟨i,hi,add,iy⟩ | ⟨odd,eqy⟩ <;>
@@ -541,16 +532,15 @@ theorem Dg_counter_d.enumeration_strategy_l
     · exact (odd' ⟨i,hi,add⟩).elim
     · exact (odd ⟨j,hj,add'⟩).elim
     · exact eqy.trans eqz.symm
-  obtain_dep ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    total (fun s _ => one s) (by
-      intro s y _ hy
-      obtain_dep ⟨_,_,_,rule⟩ := (sat s y).mp hy
-      rcases rule with ⟨_,_,_,point⟩ | ⟨_,eq⟩
-      · exact (ef.bound_l point).2
-      · exact eq.symm ▸ ha)
+  case bound =>
+    intro s y _ hy
+    obtain_dep ⟨_,_,_,rule⟩ := hy
+    rcases rule with ⟨_,_,_,point⟩ | ⟨_,eq⟩
+    · exact (ef.bound_l point).2
+    · exact eq.symm ▸ ha
   refine ⟨σ,by balance [fn0_of_function_l] ,?_⟩
   intro n s k z fs hk add point
-  obtain_dep ⟨m,_,ft,rule⟩ := (sat s z).mp ((values s z).mp point).2
+  obtain_dep ⟨m,_,ft,rule⟩ := ((values s z).mp point).2
   have eq := ft.domain_eq_l hZF.1 fs
   subst m
   rcases rule with ⟨j,hj,add',jz⟩ | ⟨odd,_⟩
@@ -572,8 +562,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 指定枚举驱动的实际对弈：全部有限前缀合法，偶数坐标逐点等于该枚举。 -/
-theorem Dg_counter_d.enumerated_play_l
-    {ω U₁ U₂ x S V F L G J B W O e τ : M.Domain}
+theoremₛ Dg_counter_d.enumerated_play_l
+    {ω U₁ U₂ x S V F L G J B W O e τ}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
     (hw : M.IsOmega ω) (ef : Fn0_d ω U₁ e) (win : Cg_win_d I true ω V F J B W τ) :
     ∃ h, Fn0_d ω V h ∧ Cg_follows_d I true ω J τ h ∧
@@ -584,18 +574,10 @@ theorem Dg_counter_d.enumerated_play_l
   have strategyV := strategy.mono_target_l (fun z hz => (game.alphabet z).mpr (Or.inl hz))
   obtain_dep ⟨h,hf,follows,opponent⟩ := cg_battle_l hZF (J := J) hw game.space win.1 strategyV
   obtain_dep ⟨o,R,empty,control⟩ := game.control_l hZF hw win
-  let ρ : Env M 2 := ⟨Fin.cases h (fun _ => R),fun _ => ω⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ t,
-    ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(t,⌜(.bound 1 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ) →
-      t ∈ ⌜(.bound 2 : Term 3)⌝ₛ⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ t, M.IsRestrictionOf I t h n → M.mem t R := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_isRestriction_iff I,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
-    rfl
   have all : ∀ n, M.mem n ω → ∀ t, M.IsRestrictionOf I t h n → M.mem t R := by
     apply hw.induction
-    · obtain_dep ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨A,fun n => (read n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ A, read := ⟪n ∈ ω | ∀ t, Formula.satisfies_isRestriction_iff(t, h, n) → t ∈ R⟫ using I
+      exact ⟨A,read⟩
     · intro z hz t rest
       have no p (hp : M.mem p t) : False := by
         obtain_dep ⟨i,y,pair⟩ := rest.1 p hp
@@ -640,8 +622,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_counter_d.weave_run_l
-    {ω U₁ U₂ x S V F L G J B W O e h : M.Domain}
+theoremₛ Dg_counter_d.weave_run_l
+    {ω U₁ U₂ x S V F L G J B W O e h}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw : M.IsOmega ω)
     (ef : Fn0_d ω U₁ e) (hf : Fn0_d ω V h)
     (legal : ∀ n, M.mem n ω → ∀ t, M.IsRestrictionOf I t h n → M.mem t G)
@@ -666,7 +648,7 @@ theorem Dg_counter_d.weave_run_l
     obtain_dep ⟨m,sr,hm⟩ := hw.1.2 r hr
     obtain_dep ⟨n,sm,hn⟩ := hw.1.2 m hm
     have next := dg_twice_next_l hZF hw hk sk sr sm add
-    obtain_dep ⟨t,cut⟩ := ZF.exists_restriction hZF I h n
+    obtainₛ t, cut := ⟪h ↾ n⟫ using I
     have ft := fn0_of_function_l (ZF.modelsKP hZF)
       (cut.isSetFunctionFromTo fh (hw.transitive (ZF.modelsKP hZF) n hn))
     have check := ((game.checks t).mp (game.legal.current_l (legal n hn t cut))).2
@@ -711,12 +693,11 @@ theorem Dg_counter_d.weave_run_l
       Formula.satisfies_isOrdinalAddition_iff I hZF.1,Formula.satisfies_isSuccessor_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain_dep ⟨b,fb,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := U₂)
-    (fun i hi => (total i hi).imp fun y hy => (sat i y).mpr hy.2)
-    (fun i hi y z hy hz => unique i hi y z ((sat i y).mp hy) ((sat i z).mp hz)) (by
-      intro i y hi hy
-      obtain_dep ⟨z,hz,iz⟩ := total i hi
-      exact (unique i hi y z ((sat i y).mp hy) iz).symm ▸ hz)
+  obtainₛ b, fb, graph := ⟪i ∈ ω ↦ y ∈ U₂ | sat(i, y)⟫ using I
+  case bound =>
+    intro i y hi hy
+    obtain_dep ⟨z,hz,iz⟩ := total i hi
+    exact (unique i hi y z hy iz).symm ▸ hz
   have weave : Dg_weave_d I ω h e b := by
     constructor
     · intro i hi y
@@ -730,7 +711,7 @@ theorem Dg_counter_d.weave_run_l
       · rintro ⟨j,add,jy⟩
         balance [evenExact]
     · intro i hi y
-      exact (graph i y).trans ((and_congr_right fun _ => sat i y).trans
+      exact (graph i y).trans (
         ⟨And.right,fun hy => ⟨hi,hy⟩⟩)
   -- 同域全函数的逐点包含就是精确限制；无需另造节点或选择极限。
   have restriction {l U a f : M.Domain} (fa : Fn0_d l U a) (ff : M.IsSetFunction I f)

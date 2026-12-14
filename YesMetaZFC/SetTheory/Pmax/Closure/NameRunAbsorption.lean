@@ -9,8 +9,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原生证书随实际根腿运输。正负决定在同一个泛型标记行读取。 -/
-theorem Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
-    {ω Ω z B R p X b V U τ : M.Domain} {G : M.Domain → Prop}
+theoremₛ Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
+    {ω Ω z B R p X b V U τ} {G}
     (gen : Generic_d M B R B G) (ZE : (extension_l M W B R B G).Models ZF)
     (j : M.Domain → (extension_l M W B R B G).Domain) (ji : Function.Injective j)
     (jf : ∀ a y, (extension_l M W B R B G).mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
@@ -18,7 +18,7 @@ theorem Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (ow : (extension_l M W B R B G).IsOmega (j ω))
     (zero : ∀ t, ¬ M.mem t z) (ord : Co_pmax_poset_d W ω Ω z B R)
     (tables : Co_name_tables_d W B R B τ Ω V U) (P : Co_pmax_condition_d W ω Ω z p)
-    {A T Q F H u Y : (extension_l M W B R B G).Domain}
+    {A T Q F H u Y}
     (root : Co_generic_root_d W ZE j G A P T Q F H u Y)
     (cert : Cl_name_cover0_d ω z P.D P.c P.k.val P.J.val P.a.val B V U X b) :
     let E := extension_l M W B R B G
@@ -108,7 +108,7 @@ local_alias "N" => InnerModel.Relative.lr_model_l Z
 local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- 任意实际泛型命中原 L(ℝ) 的名称覆盖稠密集。同一套实际泛型历史覆盖扩张中的所有 Ω 子集。 -/
-theorem co_pmax_name_run_value_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_name_run_value_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)

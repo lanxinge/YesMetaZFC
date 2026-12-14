@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Closed.Successor
 import YesMetaZFC.Model.Forcing.Iteration.Names.ProjectionName
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 保留指定前缀的可数闭区间
 
@@ -34,10 +34,10 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 下降链沿原阶段限制投影，输出逐项限制方程和实际下降性。 -/
-theorem row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (hf : Chain_d I D V D ω f) :
+theoremₛ row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (hf : Chain_d I D V D ω f) :
     ∃ g, Chain_d I B R B ω g ∧ ∀ i a, Entry_d M i a g ↔ ∃ r, Entry_d M i r f ∧ M.IsRestrictionOf I a r α := by
   obtain_dep ⟨P, hP⟩ := row_proj_exists_l hZF k
-  obtain_dep ⟨g, hg, hGraph⟩ := ZF.exists_compositionFunction hZF I hf.1 hP.1
+  obtainₛ g, hg, hGraph := ⟪P ∘ f⟫ via hf.1, hP.1
   have edge i a : Entry_d M i a g ↔ ∃ r, Entry_d M i r f ∧ M.IsRestrictionOf I a r α := by
     change (M.PairMember I i a g ↔ _)
     rw [hGraph i a]
@@ -52,16 +52,16 @@ theorem row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (hf 
     hbs har (hf.2.2 i j r s hij hir hjs)
 
 omit hZF in
-theorem row_cl_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {ω α B R b}
+theoremₛ row_cl_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {ω α B R b}
     (h : Row_stage_d M α B R b) : Row_cl_d (kpair_interpretation_l M hE hP) ω α B R B R := by
   have self p (hp : M.mem p B) : M.IsRestrictionOf (kpair_interpretation_l M hE hP) p p α :=
     ⟨(h.rows p hp).graph, fun i s => ⟨fun his => ⟨(h.rows p hp).domain i s his, his⟩, And.right⟩⟩
   exact fun f p hf hp hpf => ⟨p, hp, self p hp, fun i r hir => hpf i r r hir (self r (hf.1.output_mem_of_pairMember hir))⟩
 
 /-- 在较短闭区间内构造下界，同时保存对原长链的全部前缀比较。 -/
-theorem row_cl_project_l {ω α β B R C S D V f p} (hαβ : M.MemberSubset α β)
+theoremₛ row_cl_project_l {ω α β B R C S D V f p} (hαβ : M.MemberSubset α β)
     (k : Row_link_d I β C S D V) (h₁ : Row_cl_d I ω α B R C S)
-    (hf : Chain_d I D V D ω f) (hp : M.mem p B) (hpf : Row_chain_lower_d I α R f p) :
+    (hf) (hp : M.mem p B) (hpf : Row_chain_lower_d I α R f p) :
     ∃ a, M.mem a C ∧ M.IsRestrictionOf I p a α ∧ Row_chain_lower_d I β S f a := by
   obtain_dep ⟨g, hg, he⟩ := row_chain_project_l hZF k hf
   obtain_dep ⟨a, ha, hpa, hag⟩ := h₁ g p hg hp (fun i r b hir hbr => by
@@ -70,8 +70,8 @@ theorem row_cl_project_l {ω α β B R C S D V f p} (hαβ : M.MemberSubset α �
   exact ⟨a, ha, hpa, fun i r b hir hbr => hag i b ((he i b).mpr ⟨r, hir, hbr⟩)⟩
 
 /-- 两段保留前缀的闭区间复合；中间链由实际投影图生成。 -/
-theorem row_cl_comp_l {ω α β B R C S D V} (hαβ : M.MemberSubset α β)
-    (k : Row_link_d I β C S D V) (h₁ : Row_cl_d I ω α B R C S) (h₂ : Row_cl_d I ω β C S D V) :
+theoremₛ row_cl_comp_l {ω α β B R C S D V} (hαβ)
+    (k : Row_link_d I β C S D V) (h₁) (h₂ : Row_cl_d I ω β C S D V) :
     Row_cl_d I ω α B R D V := by
   intro f p hf hp hpf
   obtain_dep ⟨a, ha, hpa, hpf'⟩ := row_cl_project_l hZF hαβ k h₁ hf hp hpf
@@ -80,8 +80,8 @@ theorem row_cl_comp_l {ω α β B R C S D V} (hαβ : M.MemberSubset α β)
 
 omit hZF in
 /-- 已构造的名称后继是完整的闭区间；不要求先给首阶段闭性。 -/
-theorem row_cl_next_l (hZFC : M.Models ZFC) {ω α B R b A T t D V w}
-    (h : Row_stage_d M α B R b) (hNext : Row_next_d M α B R b A T t D V)
+theoremₛ row_cl_next_l (hZFC : M.Models ZFC) {ω α B R b A T t D V w}
+    (h) (hNext : Row_next_d M α B R b A T t D V)
     (L : Cond_order_d M D V D) (hT : Name_d M B T) (hω : M.IsOmega ω) (hw : Check_d M b ω w)
     (hc : Forces_d M B R B (closed_m (.bound 1) .newest (.bound 1) (.bound 2))
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b) :

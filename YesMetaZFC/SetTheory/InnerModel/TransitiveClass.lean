@@ -21,10 +21,10 @@ namespace Im_d
 variable {e : N.Domain → M.Domain} (h : Im_d (M := M) (N := N) e)
 include h
 
-theorem mem_l {x a} : M.mem (e x) (e a) ↔ N.mem x a :=
+theoremₛ mem_l {x a} : M.mem (e x) (e a) ↔ N.mem x a :=
   KP.kp_mem_image_l e h.inj h.full
 
-theorem comp_l {f : P.Domain → N.Domain} (g : Im_d (M := N) (N := P) f)
+theoremₛ comp_l {f} (g : Im_d (M := N) (N := P) f)
     (l : N.Models KP) (k : M.Models KP) : Im_d (M := M) (N := P) (e ∘ f) := by
   refine ⟨h.inj.comp g.inj, ?_, ?_⟩
   · intro a y
@@ -40,10 +40,10 @@ theorem comp_l {f : P.Domain → N.Domain} (g : Im_d (M := N) (N := P) f)
     obtain_dep ⟨c, rfl⟩ := g.ord b ((KP.kp_ord_image_l l k e h.inj h.full).mpr oa)
     exact ⟨c, rfl⟩
 
-theorem under_l {a : N.Domain} {x : M.Domain} (xa : M.mem x (e a)) : ∃ u, e u = x :=
+theoremₛ under_l {a} {x} (xa : M.mem x (e a)) : ∃ u, e u = x :=
   ((h.full a x).mp xa).imp fun _ p => p.2
 
-theorem insert_l {a p t : N.Domain} (add : ∀ x, N.mem x t ↔ N.mem x a ∨ x = p) :
+theoremₛ insert_l {a p t} (add : ∀ x, N.mem x t ↔ N.mem x a ∨ x = p) :
     ∀ x, M.mem x (e t) ↔ M.mem x (e a) ∨ x = e p := by
   intro x
   constructor
@@ -57,7 +57,7 @@ theorem insert_l {a p t : N.Domain} (add : ∀ x, N.mem x t ↔ N.mem x a ∨ x 
 
 end Im_d
 
-theorem Relative.la_inner_l (Z : M.Models ZF) {S : M.Domain} (tr : M.TransitiveSet S) :
+theoremₛ Relative.la_inner_l (Z : M.Models ZF) {S : M.Domain} (tr : M.TransitiveSet S) :
     Im_d (M := M) (N := la_model_l S (ZF.models_kpi_l Z)) Subtype.val :=
   ⟨fun _ _ eq => Subtype.ext eq, la_full_l S (ZF.models_kpi_l Z) tr,
     fun a oa => ⟨⟨a, la_ordinal_l S (ZF.models_kpi_l Z) tr oa⟩, rfl⟩⟩

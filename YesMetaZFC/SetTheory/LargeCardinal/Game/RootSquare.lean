@@ -15,7 +15,7 @@ noncomputable def Tg_root_square_d (D p q g : M.Domain) : Prop :=
     Rd_entry_d x y g ↔ Rd_entry_d a y q
 
 /-- 两个实际复合方程逐点保持同一原根方块。 -/
-theorem Tg_root_square_d.comp_l {D p q q' g g' j : M.Domain}
+theoremₛ Tg_root_square_d.comp_l {D p q q' g g' j : M.Domain}
     (square : Tg_root_square_d D p q g)
     (common : It_comp_d g j g') (root : It_comp_d q j q') :
     Tg_root_square_d D p q' g' := by

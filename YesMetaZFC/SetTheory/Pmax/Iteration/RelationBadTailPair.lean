@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 尾段使用原后继滤子。原极限代表若出自尾段起点之前，先沿原箭头送到
     尾段起点，再用交换律读回同一个极限值。 -/
-theorem il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G' : M.Domain}
+theoremₛ il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G'}
     (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T) (hz : ∀ x, ¬ M.mem x z)
     (tail : Il_tail_index_d α k z β F)
@@ -75,11 +75,9 @@ theorem il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G' : M.Doma
 
 /-- 给定已经读取出的新根参数，从原史实际构造它们的全尾史，
     并保留末端的原模型码及新根到末端的原腿。 -/
-theorem il_history_tail_l {ω α γ T Q G z k κ₀ J₀ κ J H f : M.Domain}
-    (diag : It_diagram_d I ω α T Q G) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (hz : ∀ x, ¬ M.mem x z) (oγ : M.IsOrdinal γ) (endα : M.SuccessorOf α γ) (hk : M.mem k γ)
-    (root : It_map_d G z k f) (kκ : Rd_entry_d κ₀ κ f) (kJ : Rd_entry_d J₀ J f)
-    (steps : Il_input_successors_d Z ω α Q G z κ₀ J₀ H) (lim : Il_input_limits_d Z α Q G) :
+theoremₛ il_history_tail_l {ω α γ T Q G z k κ₀ J₀ κ J H f}
+    (diag linear hz) (oγ : M.IsOrdinal γ) (endα : M.SuccessorOf α γ) (hk : M.mem k γ)
+    (root kκ kJ steps lim) :
     ∃ β δ U Q' G' H', M.SuccessorOf β δ ∧ (δ = γ ∨ M.mem δ γ) ∧ δ ≠ z ∧ It_diagram_d I ω β U Q' G' ∧
       (∀ u v, M.mem v β → M.mem u v → Rd_entry_d u v U) ∧
       Il_input_successors_d Z ω β Q' G' z κ J H' ∧ Il_input_limits_d Z β Q' G' ∧
@@ -107,7 +105,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从小行的实际下降图删除首项。把首项沿极限满覆盖拉回较早行后，
     同一余图就是该行所起真实尾史的严格较小坏窗口。 -/
-theorem il_bad_tail_l {ω α γ T Q G z κ₀ J₀ H c X R b Y S f η η' d : M.Domain}
+theoremₛ il_bad_tail_l {ω α γ T Q G z κ₀ J₀ H c X R b Y S f η η' d}
     (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
     (hist : It_diagram_d I ω α T Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
@@ -172,7 +170,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿同一原比较方块把小尾史的根界送入大行。得到的值严格小于
     大根界的初等像，并实际落在该行的标记截面。 -/
-theorem il_bad_tail_pair_l {ω α T Q G Q' G' A F z i a C L c' X' R' f₀ p η η' u ζ : M.Domain}
+theoremₛ il_bad_tail_pair_l {ω α T Q G Q' G' A F z i a C L c' X' R' f₀ p η η' u ζ}
     (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
     (pair : Il_pair_rows_d I α Q G Q' G' A F)
     (ic : M.mem i α) (zp : It_map_d G z i p) (ia : Rd_entry_d i a Q) (mid : Smdl_d I a C L)
@@ -195,7 +193,7 @@ theorem il_bad_tail_pair_l {ω α T Q G Q' G' A F z i a C L c' X' R' f₀ p η �
 
 /-- 把外部良基的较早大行实际坍塌。短尾长属于坍塌模型，且至多等于
     原长度在该模型中的像。严格缩小的窗口界也在同一次坍塌中保持。 -/
-theorem il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v : M.Domain}
+theoremₛ il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v}
     (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (src : Smem_d I c X R) (dst : Smdl_d I b Y S)
     (kpY : (smdl_structure_l I (R := S) dst.2.1).Models KP)
     (wf : WellFounded (smdl_structure_l I (R := S) dst.2.1).mem)
@@ -248,17 +246,17 @@ theorem il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v : M.Domain}
 
 /-- 同一次大行坍塌把小行精确识别为标记集合的全部成员。
     小行的原比较图与大行坍塌图复合，直接给出尾史重定根需要的同构。 -/
-theorem Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f d N U p H e T : M.Domain}
-    (pair : Il_pair_rows_d I α Q G Q' G' A F) (hw : M.IsOmega ω)
+theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f d N U p H e T}
+    (pair hw)
     (im : Rd_entry_d i m A) (if₀ : Rd_entry_d i f F)
-    (ia : Rd_entry_d i a Q) (ib : Rd_entry_d i b Q') (src : Smdl_d I a C L) (large : Smdl_d I b Y S)
+    (ia) (ib : Rd_entry_d i b Q') (src : Smdl_d I a C L) (large : Smdl_d I b Y S)
     (dst : Smem_d I d N U) (trN : M.TransitiveSet N)
     (collapse : Smap_d I ω b d Y N p) (onto : M.IsSetBijectionFromTo I p Y N)
     (mh : Rd_entry_d m H p) (root : Smem_d I e H T) :
     ∃ g, M.IsSetBijectionFromTo I g C H ∧ Smap_d I ω a e C H g ∧
       ∀ x y, Rd_entry_d x y g ↔ ∃ z, Rd_entry_d x z f ∧ Rd_entry_d z y p := by
   obtain_dep ⟨_,fn,range,rel⟩ := pair.row i m f a C L b Y S im if₀ ia ib src large
-  obtain_dep ⟨g,gg,read⟩ := ZF.exists_compositionFunction Z I fn.1 collapse.1.1
+  obtainₛ g, gg, read := ⟪p ∘ f⟫ via fn.1, collapse.1.1
   have into x z y (xz : Rd_entry_d x z f) (zy : Rd_entry_d z y p) : M.mem y H :=
     ((dst.2 y H).mp ((collapse.relation_l I Z hw large dst.1 zy mh).mp ((range z).mpr ⟨x,xz⟩))).2.2
   have fg : M.IsSetFunctionFromTo I g C H := ⟨gg.1,gg.2.1,fun x hx => by
@@ -294,10 +292,10 @@ theorem Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f d 
 
 /-- 大根中的窗口若被原标记截面包含，原初等图保留这个包含。
     末行的实际下降图因此可以逐值沿原比较图拉回小行。 -/
-theorem il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀ R₀ p m f m₀ η₀ η v d : M.Domain}
-    (hw : M.IsOmega ω) (pair : Il_pair_rows_d I B Q G Q' G' A F)
-    (ic : Rd_entry_d i c Q) (ib : Rd_entry_d i b Q') (mx : Smdl_d I c X R) (my : Smdl_d I b Y S)
-    (im : Rd_entry_d i m A) (if₀ : Rd_entry_d i f F)
+theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀ R₀ p m f m₀ η₀ η v d}
+    (hw) (pair : Il_pair_rows_d I B Q G Q' G' A F)
+    (ic : Rd_entry_d i c Q) (ib) (mx : Smdl_d I c X R) (my : Smdl_d I b Y S)
+    (im if₀)
     (src : Smdl_d I c₀ X₀ R₀) (map : Smap_d I ω c₀ b X₀ Y p)
     (ηp : Rd_entry_d η₀ v p) (mp : Rd_entry_d m₀ m p)
     (inside : ∀ x, M.mem x X₀ → Rd_entry_d x η₀ R₀ → Rd_entry_d x m₀ R₀)
@@ -325,26 +323,21 @@ theorem il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀ R�
     exact inside x.val x.property hx
   have sub y (yY : M.mem y Y) (yv : Rd_entry_d y v S) : Rd_entry_d y m S :=
     (Formula.satisfies_forallMem_iff ..).mp (transport.mp old) ⟨y,yY⟩ yv
-  let σ : Env M 3 := ⟨fun k => [Y,d,f].get k,fun _ => d⟩
-  let ψ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 2) <|
-      .conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)) }
-  have spec n x : ψ.denote σ n x ↔ ∃ y, M.mem y Y ∧ Rd_entry_d n y d ∧ Rd_entry_d x y f := by
-    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨g,gg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ σ (source := ω) (target := X)
-    (fun n nw => by
-      obtain_dep ⟨y,hy,ny⟩ := bad.1.2.1 n nw
-      obtain_dep ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
-      exact ⟨x,(spec n x).mpr ⟨y,hy,ny,xy⟩⟩)
-    (fun n nw x x' hx hx' => by
-      obtain_dep ⟨y,hy,ny,xy⟩ := (spec n x).mp hx
-      obtain_dep ⟨y',hy',ny',xy'⟩ := (spec n x').mp hx'
-      have eq := bad.1.2.2 n nw y hy y' hy' ny ny'
-      exact fn.2 x x' y xy (eq.symm ▸ xy'))
-    (fun n x _ hx => ((spec n x).mp hx).elim fun _ h => fn.1.input_mem_of_pairMember h.2.2)
+  obtainₛ g, gg, read := ⟪n ∈ ω ↦ x ∈ X | ∃ y ∈ Y, Rd_entry_d(n, y, d) ∧ Rd_entry_d(x, y, f)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨y,hy,ny⟩ := bad.1.2.1 n nw
+    obtain_dep ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
+    exact ⟨x,⟨y,hy,ny,xy⟩⟩
+  case unique =>
+    intro n nw x x' hx hx'
+    obtain_dep ⟨y,hy,ny,xy⟩ := hx
+    obtain_dep ⟨y',hy',ny',xy'⟩ := hx'
+    have eq := bad.1.2.2 n nw y hy y' hy' ny ny'
+    exact fn.2 x x' y xy (eq.symm ▸ xy')
+  case bound => exact fun n x _ hx => hx.elim fun _ h => fn.1.input_mem_of_pairMember h.2.2
   have value n x : Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f :=
-    (read n x).trans (and_congr_right fun _ => (spec n x).trans ⟨
+    (read n x).trans (and_congr_right fun _ => ⟨
       fun ⟨y,_,ny,xy⟩ => ⟨y,ny,xy⟩,fun ⟨y,ny,xy⟩ => ⟨y,(bad.1.bound_l ny).2,ny,xy⟩⟩)
   refine ⟨g,⟨by balance [fn0_of_function_l] ,?_,?_⟩,value⟩
   · intro n nw x _ nx

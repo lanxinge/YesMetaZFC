@@ -14,21 +14,21 @@ variable {L : Structure.{v}} {K : Structure.{w}} (e : L.Domain → K.Domain) (ei
 variable (full : ∀ a y, K.mem y (e a) ↔ ∃ x, L.mem x a ∧ e x = y)
 include ei full
 
-private theorem il_fn_image_l (l : Extensional L) (k : Extensional K) (a b f : L.Domain) :
+private theoremₛ il_fn_image_l (l : Extensional L) (k : Extensional K) (a b f : L.Domain) :
     Fn0_d a b f ↔ Fn0_d (e a) (e b) (e f) := by
   let ρ : Env L 3 := ⟨fun i => [a,b,f].get i,fun _ => f⟩
   exact (fn0_sat_l l ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((delta0_image_l e ei full (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).trans
     (fn0_sat_l k _ (.bound 0) (.bound 1) (.bound 2)))
 
-private theorem il_entry_image_l (l : Extensional L) (k : Extensional K) (a b f : L.Domain) :
+private theoremₛ il_entry_image_l (l k a b f) :
     Rd_entry_d a b f ↔ Rd_entry_d (e a) (e b) (e f) := by
   let ρ : Env L 3 := ⟨fun i => [a,b,f].get i,fun _ => f⟩
   exact (rd_entry0_sat_l l ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((delta0_image_l e ei full (rd_entry0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).trans
     (rd_entry0_sat_l k _ (.bound 0) (.bound 1) (.bound 2)))
 
-private theorem il_union_image_l (l : L.Models KP) (k : K.Models KP) (a b : L.Domain) :
+private theoremₛ il_union_image_l (l : L.Models KP) (k : K.Models KP) (a b) :
     L.IsUnionOf b a ↔ K.IsUnionOf (e b) (e a) := by
   let ρ : Env L 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
   let p : Term 2 := .bound 0
@@ -56,7 +56,7 @@ variable (rows : ∀ x y, Rd_entry_d x y t ↔ M.mem x E ∧ x = y)
 
 include Z sub mN κD cut tr coords rows in
 /-- κ 的每个坐标都已经在小模型中。恒等坐标图也可以作为小模型的图。 -/
-theorem il_cut_coordinates_l (fn : Fn0_d E N t) : Fn0_d E D t ∧
+theoremₛ il_cut_coordinates_l (fn : Fn0_d E N t) : Fn0_d E D t ∧
     ∀ x, M.mem x E → Rd_entry_d x κ S := by
   have small x (xe : M.mem x E) : M.mem x D :=
     (cut x).mpr (tr ⟨κ,sub.subset κ κD⟩ ((cut κ).mp κD) ⟨x,(sub.source.2.2.2 x κ ((coords x).mp xe)).1⟩
@@ -66,7 +66,7 @@ theorem il_cut_coordinates_l (fn : Fn0_d E N t) : Fn0_d E D t ∧
 
 include Z sub cut kpN tr coords rows in
 /-- 把大模型的子集迹先截到 κ。原生子集闭性使这个集合属于同一个小截面。 -/
-theorem il_cut_trace_l {B : M.Domain}
+theoremₛ il_cut_trace_l {B}
     (pD : M.mem P D)
     (budget : Il_budget_d (M := smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1) ⟨κ,sub.subset κ κD⟩ ⟨m,mN⟩ ⟨P,sub.subset P pD⟩)
     (source : Rt_source_d (kp_pair_l (ZF.modelsKP Z)) N R E t B) : Rt_source_d (kp_pair_l (ZF.modelsKP Z)) D S E t B := by
@@ -76,7 +76,7 @@ theorem il_cut_trace_l {B : M.Domain}
     obtain_dep ⟨Q,qN,trace⟩ := (source A).mp h
     let a : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1).Domain := ⟨Q,qN⟩
     let k : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1).Domain := ⟨κ,sub.subset κ κD⟩
-    obtain_dep ⟨F,inter⟩ := KP.intersection_exists_d kpN a k
+    obtainₛ F, inter := ⟪z ∈ a | z ∈ k⟫
     have fk : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) sub.source.2.1).MemberSubset F k := fun x h => ((inter x).mp h).2
     have fD : M.mem F.val D := (cut F.val).mpr (budget.2.2.2.2.1 k ((cut κ).mp κD) F fk)
     refine ⟨F.val,fD,fun x => (trace x).trans (and_congr_right fun xe => ?_)⟩
@@ -103,7 +103,7 @@ theorem il_cut_trace_l {B : M.Domain}
 
 include Z sub mN κD cut kpD kpN tr coords rows in
 /-- 小商代表逐图进入大商。反向用由两次并集给出的内部值域界读回小模型中的有界函数。 -/
-theorem il_cut_representatives_l (big : Fn0_d E N t) :
+theoremₛ il_cut_representatives_l (big : Fn0_d E N t) :
     ∃ F G, Il_rel_family_d (E := E) (t := t) Z sub.target κD F ∧
       Il_rel_family_d (E := E) (t := t) Z sub.source (sub.subset κ κD) G ∧
       M.MemberSubset F G ∧
@@ -162,8 +162,8 @@ theorem il_cut_representatives_l (big : Fn0_d E N t) :
     have gn := ((specG g).mp gg).1
     let f₀ : L.Domain := ⟨f.val,hf⟩
     have ef : e f₀ = f := Subtype.ext rfl
-    obtain_dep ⟨B,ub⟩ := KP.exists_union kpD f₀
-    obtain_dep ⟨C,uc⟩ := KP.exists_union kpD B
+    obtainₛ B, ub := ⟪⋃f₀⟫
+    obtainₛ C, uc := ⟪⋃B⟫
     have eb := (il_union_image_l e ei full kpD kpN f₀ B).mp ub
     have ec := (il_union_image_l e ei full kpD kpN B C).mp uc
     have base : Fn0_d (e k) h (e f₀) := ef.symm ▸ ff

@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem er_program_l {ω κ K X R Y S c d j n F : M.Domain}
+private theoremₛ er_program_l {ω κ K X R Y S c d j n F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hF : Sfm_d I ω n F) : Rd_entry_d F F j := by
@@ -53,9 +53,9 @@ private theorem er_program_l {ω κ K X R Y S c d j n F : M.Domain}
   exact eq ▸ hFF
 
 /-- 源内集合的实际隶属关系随集合一起搬运。 -/
-theorem ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T}
+    (source) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
+    (hm hn hj)
     (ha : Smem_d I a A Q) (hb : Smem_d I b B T) (hAB : Rd_entry_d A B j) : Rd_entry_d Q T j := by
   have read {a A Q} (model : Smem_d I a A Q) p : M.mem p Q ↔
       ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧ KPair_d M p x y ∧ M.mem x y := by
@@ -82,11 +82,9 @@ theorem ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain}
   exact eq ▸ hQQ
 
 /-- 搬运整张有限真值表，目标表同时解释不在 j 像中的赋值。 -/
-theorem ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hAB : Rd_entry_d A B j) (hQT : Rd_entry_d Q T j)
-    (hF : Sfm_d I ω n F) (hbo : M.mem b ω) (bound : Sbound_d I F b) :
+theoremₛ ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F}
+    (source target hm hn hj hAB) (hQT : Rd_entry_d Q T j)
+    (hF) (hbo : M.mem b ω) (bound : Sbound_d I F b) :
     ∃ E D C H C' H', M.IsFunctionSpace I E b A ∧ M.IsFunctionSpace I D b B ∧
       Rd_entry_d E D j ∧ Rd_entry_d C C' j ∧ Rd_entry_d H H' j ∧
       (∀ r, M.mem r n → ∀ f, Fv_at_d C H r f ↔ Ssat_d I A Q E F n r f) ∧
@@ -127,11 +125,8 @@ theorem ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F : M.Domain}
     fun r hr f => table.truth_l hZF source.omega program space hr (f := f),
     fun r hr f => table'.truth_l hZF target.omega program' space' hr (f := f)⟩
 
-private theorem er_truth_l {ω κ K X R μ K' Y S c d j A Q B T b n F r f g : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
-    (hAB : Rd_entry_d A B j) (hQT : Rd_entry_d Q T j)
-    (hF : Sfm_d I ω n F) (hbo : M.mem b ω) (bound : Sbound_d I F b) (hr : M.mem r n)
+private theoremₛ er_truth_l {ω κ K X R μ K' Y S c d j A Q B T b n F r f g}
+    (source target hm hn hj hAB hQT hF hbo bound) (hr : M.mem r n)
     (hfg : Rd_entry_d f g j) : ∃ E D, M.IsFunctionSpace I E b A ∧ M.IsFunctionSpace I D b B ∧
       (Ssat_d I A Q E F n r f ↔ Ssat_d I B T D F n r g) := by
   obtain_dep ⟨E, D, C, H, C', H', space, space', _, hCC, hHH, left, right⟩ :=
@@ -146,14 +141,13 @@ private theorem er_truth_l {ω κ K X R μ K' Y S c d j A Q B T b n F r f g : M.
   exact ⟨E, D, space, space', (left r hr f).symm.trans (value.trans (right r hr g))⟩
 
 /-- 载体与原关系共同搬运时，实际限制 j↾A 保持全部内部程序的真值。 -/
-theorem ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
+theoremₛ ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T}
+    (source target hm hn hj)
     (ha : Smdl_d I a A Q) (hb : Smdl_d I b B T)
-    (hAB : Rd_entry_d A B j) (hQT : Rd_entry_d Q T j) :
+    (hAB hQT) :
     ∃ p, M.IsRestrictionOf I p j A ∧ Smap_d I ω a b A B p := by
   have hA := hj.1.1.input_mem_of_pairMember hAB
-  obtain_dep ⟨p, res⟩ := ZF.exists_restriction hZF I j A
+  obtainₛ p, res := ⟪j ↾ A⟫ using I
   have fn := fn0_of_function_l (ZF.modelsKP hZF) (res.isSetFunctionFromTo hj.1.1 (source.transitive A hA))
   have into x y (hxy : Rd_entry_d x y p) : M.mem y B :=
     ((hn.2 y B).mp ((hj.relation_l I hZF source.omega hm.1 hn.1 ((res.2 x y).mp hxy).2 hAB).mp
@@ -165,8 +159,8 @@ theorem ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain
   obtain_dep ⟨n, F, r, code⟩ := (codes v).mp hv
   obtain_dep ⟨l, hl, bound⟩ := sbound_exists_l I hZF source.omega code.2.1
   have sub := source.omega.transitive (ZF.modelsKP hZF) l hl
-  obtain_dep ⟨s, fs⟩ := ZF.exists_restriction hZF I f l
-  obtain_dep ⟨t, gt⟩ := ZF.exists_restriction hZF I g l
+  obtainₛ s, fs := ⟪f ↾ l⟫ using I
+  obtainₛ t, gt := ⟪g ↾ l⟫ using I
   have sf := fn0_of_function_l (ZF.modelsKP hZF) (fs.isSetFunctionFromTo hf sub)
   have tf := fn0_of_function_l (ZF.modelsKP hZF) (gt.isSetFunctionFromTo hg sub)
   have hs := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union source.omega_mem
@@ -182,8 +176,8 @@ theorem ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain
       (gt.2 i y).mpr ⟨hi, assign i (sub i hi) x y ((fs.2 i x).mp hix).2 hxy⟩⟩)
   have hst := eq ▸ hst
   obtain_dep ⟨E, D, hE, hD, truth⟩ := er_truth_l hZF source target hm hn hj hAB hQT code.2.1 hl bound code.2.2 hst
-  obtain ⟨E₀, hE₀⟩ := ZF.exists_functionSpace hZF I ω A
-  obtain ⟨D₀, hD₀⟩ := ZF.exists_functionSpace hZF I ω B
+  obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
+  obtainₛ D₀, hD₀ := ⟪ω ⟶ B⟫ using I
   have left := ssat_spaces_l I hZF (R := Q) code.2.1 bound hE₀ hE sub (fun _ h => h) code.2.2
     ((hE₀ f).mpr hf) ((hE s).mpr (fn0_function_l (ZF.modelsKP hZF) sf))
     (fun i x hi => ((fs.2 i x).trans (and_iff_right hi)).symm)
@@ -194,7 +188,7 @@ theorem ep_set_restriction_l {ω κ K X R μ K' Y S c d j a A Q b B T : M.Domain
     (left.trans (truth.trans (right.symm.trans (satisfies_decode_l I hZF.1 hb code hD₀).symm)))
 
 /-- 拥有的函数图可沿外层初等嵌入反射完整初等性；证明使用两端集合上的实际限制。 -/
-theorem ep_set_map_pull_l {ω κ K V R μ K' W S c d j a A P a' A' P' b B Q b' B' Q' f g : M.Domain}
+theoremₛ ep_set_map_pull_l {ω κ K V R μ K' W S c d j a A P a' A' P' b B Q b' B' Q' f g}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' W S)
     (mv : Smem_d I c V R) (mw : Smem_d I d W S) (hj : Smap_d I ω c d V W j)
     (ma : Smdl_d I a A P) (ma' : Smdl_d I a' A' P')
@@ -227,7 +221,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_set_model_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
+theoremₛ ep_set_model_image_l {ω c Z R d U S j a A P b B Q}
     (hω : M.IsOmega ω) (zt : M.TransitiveSet Z) (ut : M.TransitiveSet U)
     (mz : Smem_d I c Z R) (mu : Smem_d I d U S) (hj : Smap_d I ω c d Z U j)
     (ma : Smdl_d I a A P) (hab : Rd_entry_d a b j)
@@ -257,18 +251,15 @@ theorem ep_set_model_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
     exact ⟨hx, hy⟩
 
 /-- 同一拥有结构的完整像给出两个方向的实际全初等坐标图。 -/
-theorem ep_set_iso_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
-    (hω : M.IsOmega ω) (zt : M.TransitiveSet Z) (ut : M.TransitiveSet U)
-    (mz : Smem_d I c Z R) (mu : Smem_d I d U S) (hj : Smap_d I ω c d Z U j)
-    (ma : Smdl_d I a A P) (hab : Rd_entry_d a b j)
-    (hAB : Rd_entry_d A B j) (hPQ : Rd_entry_d P Q j)
+theoremₛ ep_set_iso_image_l ..
+    (hω zt ut mz mu hj ma hab hAB hPQ)
     (onto : ∀ y, M.mem y B → ∃ x, M.mem x A ∧ Rd_entry_d x y j) :
     ∃ f g, Smdl_d I b B Q ∧ M.IsSetBijectionFromTo I f A B ∧
       Smap_d I ω a b A B f ∧ Smap_d I ω b a B A g ∧
       (∀ x y, Rd_entry_d x y f ↔ M.mem x A ∧ Rd_entry_d x y j) ∧
       ∀ y x, Rd_entry_d y x g ↔ Rd_entry_d x y f := by
   have mb := ep_set_model_image_l hZF hω zt ut mz mu hj ma hab hAB hPQ
-  obtain_dep ⟨f, res⟩ := ZF.exists_restriction hZF I j A
+  obtainₛ f, res := ⟪j ↾ A⟫ using I
   have base := res.isSetFunctionFromTo hj.1.1 (zt A (hj.1.1.input_mem_of_pairMember hAB))
   have fn : M.IsSetFunctionFromTo I f A B := ⟨base.1, base.2.1, fun x hx => by
     obtain_dep ⟨y, _, hxy⟩ := base.2.2 x hx
@@ -279,7 +270,7 @@ theorem ep_set_iso_image_l {ω c Z R d U S j a A P b B Q : M.Domain}
   have atom x y v w (hx : Rd_entry_d x v f) (hy : Rd_entry_d y w f) : Rd_entry_d x y P ↔ Rd_entry_d v w Q :=
     hj.entry_l hZF hω zt ut mz mu ((res.2 x v).mp hx).2 ((res.2 y w).mp hy).2 hPQ
   have forward := smap_of_iso_l I hZF hω ma mb bij atom
-  obtain_dep ⟨g, back, gs⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ g, back, gs := ⟪invₛ(f)⟫ via bij
   have inverse := smap_of_iso_l I hZF hω mb ma back (fun v w x y hx hy =>
     (atom x y v w ((gs v x).mp hx) ((gs w y).mp hy)).symm)
   exact_pack ⟨f, g, mb, bij, forward, inverse, res.2, gs⟩

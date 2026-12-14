@@ -31,16 +31,15 @@ noncomputable def solve {P : Type u} {E : P → P → Prop}
     ∀ current, C current :=
   hE.fix step
 /-- 规范解满足对应的递归方程。 -/
-theorem solve_satisfiesEquation {P : Type u}
+theoremₛ solve_satisfiesEquation {P : Type u}
     {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
         C current) :
     SatisfiesEquation step (solve hE step) := by
   intro current
   balance [hE.fix_eq]
 /-- 同一良基递归方程的两个解相等。 -/
-theorem eq_of_satisfiesEquation {P : Type u}
-    {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
-        C current)
+theoremₛ eq_of_satisfiesEquation {P : Type u}
+    {E : P → P → Prop} {C : P → Sort v} (hE step)
     {left right : ∀ current, C current} (hLeft : SatisfiesEquation step left) (hRight : SatisfiesEquation step right) :
     left = right := by
   funext current
@@ -52,9 +51,8 @@ theorem eq_of_satisfiesEquation {P : Type u}
   funext hRelation
   balance [hPrevious]
 /-- 每个良基递归方程都存在唯一解。 -/
-theorem existsUnique {P : Type u} {E : P → P → Prop}
-    {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
-        C current) :
+theoremₛ existsUnique {P : Type u} {E : P → P → Prop}
+    {C : P → Sort v} (hE step) :
     ∃ solution,
       SatisfiesEquation step solution ∧
         ∀ other, SatisfiesEquation step other →
@@ -64,9 +62,8 @@ theorem existsUnique {P : Type u} {E : P → P → Prop}
   intro other hOther
   balance [eq_of_satisfiesEquation, solve_satisfiesEquation]
 /-- 纸面极小元定义下的良基递归方程同样存在唯一解。 -/
-theorem existsUnique_of_hasMinimalElements
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : HasMinimalElements E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
-        C current) :
+theoremₛ existsUnique_of_hasMinimalElements
+    .. (hE : HasMinimalElements E) (step) :
     ∃ solution,
       SatisfiesEquation step solution ∧
         ∀ other, SatisfiesEquation step other →
@@ -88,7 +85,7 @@ noncomputable def SatisfiesRestrictionEquation
     solution current =
       G current (restrict solution current)
 /-- 前驱限制方程等价于对应的一般良基递归方程。 -/
-theorem satisfiesRestrictionEquation_iff
+theoremₛ satisfiesRestrictionEquation_iff
     {P : Type u} {E : P → P → Prop} {C : P → Sort v}
     {G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
         C current}
@@ -103,31 +100,28 @@ noncomputable def solveRestriction
     ∀ current, C current :=
   solve hE (restrictionStep G)
 /-- 规范解满足前驱限制型递归方程。 -/
-theorem solveRestriction_satisfiesEquation
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
+theoremₛ solveRestriction_satisfiesEquation
+    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
         C current) :
     SatisfiesRestrictionEquation G (solveRestriction hE G) :=
   satisfiesRestrictionEquation_iff.mpr <|
     solve_satisfiesEquation hE (restrictionStep G)
 /-- 规范解逐点满足习题 2.15 的前驱限制方程。 -/
-theorem solveRestriction_apply
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) (current : P) :
+theoremₛ solveRestriction_apply
+    .. (hE : _root_.WellFounded E) (G) (current : P) :
     solveRestriction hE G current =
       G current (restrict (solveRestriction hE G) current) :=
   solveRestriction_satisfiesEquation hE G current
 /-- 任意满足前驱限制方程的函数都等于规范解。 -/
-theorem eq_solveRestriction
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current)
-    {solution : ∀ current, C current} (hSolution : SatisfiesRestrictionEquation G solution) :
+theoremₛ eq_solveRestriction
+    .. {E} {C} (hE : _root_.WellFounded E) (G)
+    {solution} (hSolution : SatisfiesRestrictionEquation G solution) :
     solution = solveRestriction hE G :=
   eq_of_satisfiesEquation hE (restrictionStep G) (satisfiesRestrictionEquation_iff.mp hSolution) (satisfiesRestrictionEquation_iff.mp <|
       solveRestriction_satisfiesEquation hE G)
 /-- 习题 2.15：前驱限制型良基递归方程存在唯一解。 -/
-theorem restriction_existsUnique
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) :
+theoremₛ restriction_existsUnique
+    .. (hE : _root_.WellFounded E) (G) :
     ∃ solution,
       SatisfiesRestrictionEquation G solution ∧
         ∀ other, SatisfiesRestrictionEquation G other →
@@ -138,9 +132,8 @@ theorem restriction_existsUnique
   intro other hOther
   balance [eq_solveRestriction]
 /-- 纸面极小元定义下的前驱限制型递归方程存在唯一解。 -/
-theorem restriction_existsUnique_of_hasMinimalElements
-    {P : Type u} {E : P → P → Prop} {C : P → Sort v} (hE : HasMinimalElements E) (G : ∀ current, (∀ predecessor : Predecessor E current, C predecessor.1) →
-        C current) :
+theoremₛ restriction_existsUnique_of_hasMinimalElements
+    .. (hE : HasMinimalElements E) (G) :
     ∃ solution,
       SatisfiesRestrictionEquation G solution ∧
         ∀ other, SatisfiesRestrictionEquation G other →

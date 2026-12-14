@@ -1,87 +1,23 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalArithmeticBound
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.NaturalNumeral
+import YesMetaZFC.Tactic.DSL.Encoding
 import YesMetaZFC.Logic.FirstOrder.Derivation.Substitution.Algebra
 import YesMetaZFC.Logic.FirstOrder.Derivation.Substitution.ClosedTransport
 
 /-!
-# 按深度索引的一阶结构语法编码
-
-语法码采用 Quine 风格带标签配对，不再经过符号串、括号、拼接或 flatten：
-
-* 每个节点是 `S(pair(tag, payload))`；
-* 参数列使用独立的 `nil/cons` 标签；
-* 项码、参数列码和公式码都显式索引 de Bruijn 深度；
-* bound 变量分支直接要求下标属于当前深度。
+# 结构语法码的替换与分解
 
 三个对象谓词由严格子码递归方程定义。所有见证都限制在 `ω`，配对坐标界保证递归
 调用落到严格更小的自然数，因此该语法核在任意模型内部都按模型自身的自然数绝对有界。
 -/
 
-namespace YesMetaZFC
-namespace Logic
-namespace FirstOrder
-namespace FormalSystem
+namespace YesMetaZFC.Logic.FirstOrder.FormalSystem
 
 open Nonlogical.BasicSetTheory
 open scoped Nonlogical.BasicSetTheory.Symbols
 
 set_option autoImplicit false
 
-/-! ## 结构码构造 -/
-
-/-- 全局互异的结构构造子标签。 -/
-inductive StructuralCodeTag where
-  | listNil
-  | listCons
-  | freeVariable
-  | boundVariable
-  | constant
-  | application
-  | equality
-  | membership
-  | predicate
-  | negation
-  | implication
-  | universal
-  deriving DecidableEq, Repr
-
-/-- 结构标签的标准自然数编号。 -/
-noncomputable def structural_code_tag : StructuralCodeTag → Nat
-  | .listNil => 0
-  | .listCons => 1
-  | .freeVariable => 2
-  | .boundVariable => 3
-  | .constant => 4
-  | .application => 5
-  | .equality => 6
-  | .membership => 7
-  | .predicate => 8
-  | .negation => 9
-  | .implication => 10
-  | .universal => 11
-
-/-- 一个带标签的原始结构节点。 -/
-noncomputable abbrev structural_raw_node_code_term {bound free : SetContext}
-    (tag : StructuralCodeTag) (payload : SetTerm bound free) :
-    SetTerm bound free :=
-  Sₘ(godel_pairₘ(numₘ(structural_code_tag tag), payload))
-
-/-- Quine 参数列编码。 -/
-noncomputable def structural_list_code_term {bound free : SetContext} :
-    List (SetTerm bound free) → SetTerm bound free
-  | [] => structural_raw_node_code_term .listNil ∅ₘ
-  | head :: tail =>
-      structural_raw_node_code_term .listCons
-        (godel_pairₘ(head, structural_list_code_term tail))
-
-/-- 语法节点的字段由同一 Quine 参数列编码承载。 -/
-noncomputable abbrev structural_node_code_term {bound free : SetContext}
-    (tag : StructuralCodeTag) (fields : List (SetTerm bound free)) :
-    SetTerm bound free :=
-  structural_raw_node_code_term tag (structural_list_code_term fields)
-
 /-- 原始结构节点与类型化替换交换。 -/
-@[simp] theorem structural_raw_node_code_term_substituteMapped
+@[simp] theoremₛ structural_raw_node_code_term_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (boundSubstitution :
       VariableSubstitution signature sourceBound targetBound targetFree)
@@ -100,12 +36,9 @@ noncomputable abbrev structural_node_code_term {bound free : SetContext}
       (structural_code_tag tag))
 
 /-- 结构字段列编码逐项保持类型化替换。 -/
-@[simp] theorem structural_list_code_term_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree)
+@[simp] theoremₛ structural_list_code_term_substituteMapped
+    ..
+    (boundSubstitution freeSubstitution)
     (fields : List (SetTerm sourceBound sourceFree)) :
     (structural_list_code_term fields).substituteMapped
         boundSubstitution freeSubstitution =
@@ -121,14 +54,9 @@ noncomputable abbrev structural_node_code_term {bound free : SetContext}
         ih
 
 /-- 完整结构节点在替换下只需变换字段。 -/
-@[simp] theorem structural_node_code_term_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree)
-    (tag : StructuralCodeTag)
-    (fields : List (SetTerm sourceBound sourceFree)) :
+@[simp] theoremₛ structural_node_code_term_substituteMapped
+    ..
+    (boundSubstitution freeSubstitution tag fields) :
     (structural_node_code_term tag fields).substituteMapped
         boundSubstitution freeSubstitution =
       structural_node_code_term tag
@@ -136,76 +64,6 @@ noncomputable abbrev structural_node_code_term {bound free : SetContext}
           field.substituteMapped boundSubstitution freeSubstitution) := by
   simp [structural_node_code_term]
 
-noncomputable abbrev free_variable_code_term {bound free : SetContext}
-    (index : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .freeVariable [index]
-
-noncomputable abbrev bound_variable_code_term {bound free : SetContext}
-    (index : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .boundVariable [index]
-
-noncomputable abbrev constant_code_term {bound free : SetContext}
-    (symbol : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .constant [symbol]
-
-noncomputable abbrev application_code_term {bound free : SetContext}
-    (arity symbol arguments : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .application [arity, symbol, arguments]
-
-noncomputable abbrev equality_formula_code_term {bound free : SetContext}
-    (left right : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .equality [left, right]
-
-noncomputable abbrev membership_formula_code_term {bound free : SetContext}
-    (left right : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .membership [left, right]
-
-noncomputable abbrev predicate_formula_code_term {bound free : SetContext}
-    (arity symbol arguments : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .predicate [arity, symbol, arguments]
-
-noncomputable abbrev negation_formula_code_term {bound free : SetContext}
-    (body : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .negation [body]
-
-noncomputable abbrev implication_formula_code_term {bound free : SetContext}
-    (left right : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .implication [left, right]
-
-noncomputable abbrev universal_formula_code_term {bound free : SetContext}
-    (body : SetTerm bound free) : SetTerm bound free :=
-  structural_node_code_term .universal [body]
-
-namespace Symbols
-
-scoped notation:max "code_nilₘ" => structural_list_code_term []
-scoped notation:max "code_consₘ(" head ", " tail ")" =>
-  structural_raw_node_code_term StructuralCodeTag.listCons
-    (godel_pairₘ(head, tail))
-scoped notation:max "free_var_codeₘ(" index ")" =>
-  free_variable_code_term index
-scoped notation:max "bound_var_codeₘ(" index ")" =>
-  bound_variable_code_term index
-scoped notation:max "const_codeₘ(" symbol ")" =>
-  constant_code_term symbol
-scoped notation:max
-  "app_codeₘ(" arity ", " symbol ", " arguments ")" =>
-  application_code_term arity symbol arguments
-scoped notation:max "eq_codeₘ(" left ", " right ")" =>
-  equality_formula_code_term left right
-scoped notation:max "mem_codeₘ(" left ", " right ")" =>
-  membership_formula_code_term left right
-scoped notation:max
-  "pred_codeₘ(" arity ", " symbol ", " arguments ")" =>
-  predicate_formula_code_term arity symbol arguments
-scoped notation:max "neg_codeₘ(" body ")" =>
-  negation_formula_code_term body
-scoped notation:max "imp_codeₘ(" left ", " right ")" =>
-  implication_formula_code_term left right
-scoped notation:max "all_codeₘ(" body ")" =>
-  universal_formula_code_term body
-
-end Symbols
 open scoped Symbols
 
 /-- 当前结构语法核的公式码承载集合。
@@ -426,7 +284,7 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
 
 /-! ## 替换自然性快路径 -/
 
-@[simp] theorem term_code_at_definition_instance_substituteFree
+@[simp] theoremₛ term_code_at_definition_instance_substituteFree
     {bound sourceFree targetFree : SetContext}
     (τ : VariableSubstitution signature sourceFree bound targetFree)
     (depth code : SetTerm bound sourceFree) :
@@ -438,9 +296,9 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
     term_code_constant_condition, term_code_application_condition, term_weaken_free_three,
     structural_list_code_term] <;> rfl
 
-@[simp] theorem term_list_code_at_definition_instance_substituteFree
-    {bound sourceFree targetFree : SetContext}
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
+@[simp] theoremₛ term_list_code_at_definition_instance_substituteFree
+    ..
+    (τ)
     (depth length code : SetTerm bound sourceFree) :
     (term_list_code_at_definition_instance depth length code).substituteFree τ =
       term_list_code_at_definition_instance
@@ -449,10 +307,9 @@ noncomputable def formula_code_at_definition_instance {bound free : SetContext}
   simp only [subst_free, term_list_code_at_definition_instance, term_list_code_at_condition,
     term_list_code_cons_condition, term_weaken_free_three, structural_list_code_term] <;> rfl
 
-@[simp] theorem formula_code_at_definition_instance_substituteFree
-    {bound sourceFree targetFree : SetContext}
-    (τ : VariableSubstitution signature sourceFree bound targetFree)
-    (depth code : SetTerm bound sourceFree) :
+@[simp] theoremₛ formula_code_at_definition_instance_substituteFree
+    ..
+    (τ depth code) :
     (formula_code_at_definition_instance depth code).substituteFree τ =
       formula_code_at_definition_instance
         (depth.substituteFree τ) (code.substituteFree τ) := by
@@ -495,7 +352,4 @@ derive_theory_subset godel_pairing_core_theory ⊆ formal_language_encoding_theo
 
 derive_theory_subset successor_operator_theory ⊆ formal_language_encoding_theory
 
-end FormalSystem
-end FirstOrder
-end Logic
-end YesMetaZFC
+end YesMetaZFC.Logic.FirstOrder.FormalSystem

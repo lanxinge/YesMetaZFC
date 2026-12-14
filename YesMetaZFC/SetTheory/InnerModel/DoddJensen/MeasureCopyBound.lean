@@ -11,8 +11,8 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_succ_copy_d.range_bounded_l (Z : M.Models ZF)
-    {d Y B e P S Y' D X U c A R Δ X' U' j q i T T' : M.Domain}
+theoremₛ Dj_succ_copy_d.range_bounded_l (Z : M.Models ZF)
+    {d Y B e P S Y' D X U c A R Δ X' U' j q i T T'}
     (h₀ : Dj_stage_d d Y B) (h : Dj_stage_d D X U)
     (sy : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y B e P S)
     (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)

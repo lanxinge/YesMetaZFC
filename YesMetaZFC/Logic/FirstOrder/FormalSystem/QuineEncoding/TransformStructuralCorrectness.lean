@@ -20,7 +20,7 @@ open scoped FormalSystem.Symbols
 set_option autoImplicit false
 
 /-- 由码域、scope 与构造形状组合统一语法变换关系。 -/
-theorem syntax_transform_intro
+theoremₛ syntax_transform_intro
     (kind : SyntaxCodeKind) (operation : SyntaxTransformOperation)
     (depth variableIndex : Nat)
     (replacement source target : SetOpenTerm [])
@@ -77,7 +77,7 @@ theorem syntax_transform_intro
 -/
 
 /-- 常量节点不读取变换参数；只要求符号码的成员证据。 -/
-theorem syntax_transform_constant_shape
+theoremₛ syntax_transform_constant_shape
     {T : SetTheory} {Γ : Context signature []}
     (operation depth variableIndex replacement : SetOpenTerm [])
     (symbol : SetOpenTerm []) (hSymbol : Γ ⊢ₘ[T] symbol ∈ₘ ωₘ) :
@@ -108,12 +108,12 @@ theorem syntax_transform_constant_shape
             (const_codeₘ(symbol) : SetOpenTerm [])))
 
 /-- 应用节点仅装配参数列的变换；元数、符号和操作均由调用方给定。 -/
-theorem syntax_transform_application_shape
+theoremₛ syntax_transform_application_shape
     {T : SetTheory} {Γ : Context signature []}
-    (operation depth variableIndex replacement : SetOpenTerm [])
+    (operation depth variableIndex replacement)
     (arity symbol sourceArguments targetArguments : SetOpenTerm [])
     (hArity : Γ ⊢ₘ[T] arity ∈ₘ ωₘ)
-    (hSymbol : Γ ⊢ₘ[T] symbol ∈ₘ ωₘ)
+    (hSymbol)
     (hTransform : Γ ⊢ₘ[T] syntax_transformₘ(
       syntax_code_kind_term .termList, operation, depth, variableIndex,
       replacement, sourceArguments, targetArguments)) :
@@ -154,18 +154,18 @@ theorem syntax_transform_application_shape
           hTransform)
 
 /-- 空参数列的构造形状与具体变换操作无关。 -/
-theorem syntax_transform_nil_shape
+theoremₛ syntax_transform_nil_shape
     {T : SetTheory} {Γ : Context signature []}
-    (operation depth variableIndex replacement : SetOpenTerm []) :
+    (operation depth variableIndex replacement) :
     Γ ⊢ₘ[T] syntax_transform_shape_condition
       (syntax_code_kind_term .termList) operation depth variableIndex replacement
       code_nilₘ code_nilₘ := by
   derive_prop
 
 /-- 参数列 cons 共用一次见证装配，头项与尾列只提供各自的变换。 -/
-theorem syntax_transform_cons_shape
+theoremₛ syntax_transform_cons_shape
     {T : SetTheory} {Γ : Context signature []}
-    (operation depth variableIndex replacement : SetOpenTerm [])
+    (operation depth variableIndex replacement)
     (sourceHead sourceTail targetHead targetTail : SetOpenTerm [])
     (hHead : Γ ⊢ₘ[T] syntax_transformₘ(
       syntax_code_kind_term .term, operation, depth, variableIndex,

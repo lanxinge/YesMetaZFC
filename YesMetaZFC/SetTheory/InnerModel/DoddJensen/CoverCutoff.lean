@@ -25,7 +25,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T} (hw : M.IsOmega ω)
     (ok : M.IsOrdinal κ) (sm : Dj_small_d (ZF.modelsKP Z) ω κ Y)
     (ct : Dj_core_d (ZF.modelsKP Z) ω T) (ty : M.MemberSubset T Y) :
     Dj_small_d (ZF.modelsKP Z) ω κ T := by
@@ -36,14 +36,14 @@ theorem Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T : M.Domain} (hw : M.IsOmeg
   let y : D.Domain := ⟨Y, sm.1⟩
   let t : D.Domain := ⟨T, ct⟩
   have sub : D.MemberSubset t y := fun x hx => ty x.val hx
-  obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection W J sub
+  obtainₛ _, f := ⟪t ↪ y⟫ using J via sub
   obtain_dep ⟨_, g⟩ := dj_small_core_l Z hw (a := y) (d := d) sm
   balance [dj_core_small_l (a := t) (d := d), ZF.exists_compositionInjection]
 
 private set_predicate Dj_has_trace_d / dj_has_trace_m (U V b) in M :=
   ⟪∃ Y, Ja_value_d(U,b,Y) ∧ V ⊆ Y⟫
 
-theorem Dj_break_d.cutoff_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
+theoremₛ Dj_break_d.cutoff_l (hw) (wk : M.mem ω κ)
     (sq : M.IsCartesianProduct I Q κ κ) (pred : ∀ x, M.mem x U → M.MemberSubset x κ)
     (amen : Dj_amen_d k ω κ U) (br : Dj_break_d k ω κ Q U a X V) (cc : Dj_cc_d ω κ V) :
     ∃ b Y, M.MemberSubset b a ∧ Dj_cutoff_d k ω κ U V b Y ∧

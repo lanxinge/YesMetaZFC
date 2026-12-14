@@ -31,7 +31,7 @@ variable {e : M.Domain → E.Domain} {A q C L U f : E.Domain}
 include hω above regular strong rank carrier order generic quot iso image transV
 
 /-- 两边背景中的 Δ₀ 真值精确对应，参数属于秩片段由实际对应自动恢复。 -/
-theorem fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
+theoremₛ fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
     (ρ : Env (N) n) (η : Env E n)
     (related : ∀ i, Fe_collapse_d Z order generic e V q f (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
@@ -52,7 +52,7 @@ theorem fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (del
   balance [source.symm.trans, move.trans]
 
 /-- 实际函数图的每个有序对条目在两边背景中双向保持。 -/
-theorem Fe_collapse_d.entry_l (hE : Extensional E) {a b F : (N).Domain} {a' b' F' : E.Domain}
+theoremₛ Fe_collapse_d.entry_l (hE : Extensional E) {a b F : (N).Domain} {a' b' F' : E.Domain}
     (ha : Fe_collapse_d Z order generic e V q f a a')
     (hb : Fe_collapse_d Z order generic e V q f b b')
     (hF : Fe_collapse_d Z order generic e V q f F F') :
@@ -65,10 +65,10 @@ theorem Fe_collapse_d.entry_l (hE : Extensional E) {a b F : (N).Domain} {a' b' F
       (rd_entry0_delta_l ..) ρ η (Fin.cases ha (Fin.cases hb (fun _ => hF)))).trans (rd_entry0_sat_l hE η ..))
 
 /-- 域、值域与函数图分别对应时，实际全域函数性在背景中双向保持。 -/
-theorem Fe_collapse_d.function_l (hE : Extensional E) {B D F : (N).Domain} {B' D' F' : E.Domain}
+theoremₛ Fe_collapse_d.function_l (hE) {B D F : (N).Domain} {B' D' F' : E.Domain}
     (hB : Fe_collapse_d Z order generic e V q f B B')
     (hD : Fe_collapse_d Z order generic e V q f D D')
-    (hF : Fe_collapse_d Z order generic e V q f F F') : Fn0_d B D F ↔ Fn0_d B' D' F' := by
+    (hF) : Fn0_d B D F ↔ Fn0_d B' D' F' := by
   let ρ : Env (N) 3 := ⟨Fin.cases B (Fin.cases D (fun _ => F)), fun _ => B⟩
   let η : Env E 3 := ⟨Fin.cases B' (Fin.cases D' (fun _ => F')), fun _ => B'⟩
   exact (fn0_sat_l NZ.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
@@ -77,7 +77,7 @@ theorem Fe_collapse_d.function_l (hE : Extensional E) {B D F : (N).Domain} {B' D
       (fn0_delta_l ..) ρ η (Fin.cases hB (Fin.cases hD (fun _ => hF)))).trans (fn0_sat_l hE η ..))
 
 /-- 对应对象的传递性是实际背景传递性。 -/
-theorem Fe_collapse_d.transitive_l {p : (N).Domain} {x : E.Domain}
+theoremₛ Fe_collapse_d.transitive_l {p : (N).Domain} {x : E.Domain}
     (h : Fe_collapse_d Z order generic e V q f p x) : (N).TransitiveSet p ↔ E.TransitiveSet x := by
   let ρ : Env (N) 1 := ⟨fun _ => p, fun _ => p⟩
   let η : Env E 1 := ⟨fun _ => x, fun _ => x⟩
@@ -87,8 +87,8 @@ theorem Fe_collapse_d.transitive_l {p : (N).Domain} {x : E.Domain}
       (Formula.isTransitive_delta0 _) ρ η (fun _ => h)).trans (Formula.satisfies_isTransitive_iff η .newest))
 
 /-- KP 的有界序数判别式把对应提升为两边背景的真实序数性。 -/
-theorem Fe_collapse_d.ordinal_l (hE : E.Models KP) {p : (N).Domain} {x : E.Domain}
-    (h : Fe_collapse_d Z order generic e V q f p x) : (N).IsOrdinal p ↔ E.IsOrdinal x := by
+theoremₛ Fe_collapse_d.ordinal_l (hE : E.Models KP) ..
+    (h) : (N).IsOrdinal p ↔ E.IsOrdinal x := by
   let ρ : Env (N) 1 := ⟨fun _ => p, fun _ => p⟩
   let η : Env E 1 := ⟨fun _ => x, fun _ => x⟩
   exact (KP.ord0_sat_l (ZF.modelsKP NZ) ρ .newest).symm.trans

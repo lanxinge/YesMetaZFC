@@ -15,23 +15,23 @@ inductive Meaning : Nat → Prop where
   | logical (free : Nat) (formula : SetOpenFormula (ctx free)) (certificate : HilbertBaseAxiom signature formula) :
       Meaning (nodeValue 0 [free, treeValue (LogicalAxiomEncode.encode certificate), treeValue (SyntaxEncode.formula formula)])
 
-private theorem formula_query (bound free input : Nat)
+private theoremₛ formula_query (bound free input : Nat)
     (h : queryChecked false (nodeValue 4 [bound, free, input]) = true) :
     ∃ formula : SetFormula (ctx bound) (ctx free), treeValue (SyntaxEncode.formula formula) = input := by
   exact (ObjectFormulaSyntax.checked_iff (ctx bound) (ctx free) input).mp (by simpa [ctx, queryChecked, ObjectFormulaSyntax.checked] using h)
 
-private theorem term_query (free input : Nat)
+private theoremₛ term_query (free input)
     (h : queryChecked false (nodeValue 0 [0, free, input]) = true) :
     ∃ term : SetOpenTerm (ctx free), treeValue (SyntaxEncode.term term) = input := by
   exact (ObjectFormulaSyntax.checked_term_iff [] (ctx free) input).mp (by simpa [ctx, queryChecked] using h)
 
-private theorem abstract_query {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) (output : Nat)
+private theoremₛ abstract_query {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) (output : Nat)
     (h : queryChecked true (nodeValue 3 [1, 0, 0, treeValue (SyntaxEncode.formula input), output]) = true) :
     treeValue (SyntaxEncode.formula input.abstractFreeTop) = output :=
   (ObjectSyntaxTransform.checked_abstractTop input output).mp h
 
-private theorem instantiate_query {free : SetContext} (input : SetFormula [SetSort.set] free)
-    (point : SetOpenTerm free) (output : Nat)
+private theoremₛ instantiate_query {free} (input : SetFormula [SetSort.set] free)
+    (point : SetOpenTerm free) (output)
     (h : queryChecked true (nodeValue 3 [2, 0, treeValue (SyntaxEncode.term point), treeValue (SyntaxEncode.formula input), output]) = true) :
     treeValue (SyntaxEncode.formula (input.instantiateTop point)) = output := by
   balance [Iff.mp, ObjectSyntaxTransform.checked_instantiateTop]
@@ -41,7 +41,7 @@ attribute [local simp] LogicalAxiomEncode.encode SyntaxEncode.formula Formula.fo
   List.finRange_succ leaf
 
 set_option maxHeartbeats 1000000 in
-private theorem rule_sound (shape : Shape) (hShape : shape ∈ shapes) (values : Fin shape.arity → Nat)
+private theoremₛ rule_sound (shape : Shape) (hShape : shape ∈ shapes) (values : Fin shape.arity → Nat)
     (hQueries : ∀ query, query ∈ shape.queries → queryChecked query.1 (query.2.eval values) = true) :
     Meaning (shape.head.eval values) := by
   simp only [shapes, List.mem_cons, List.not_mem_nil, or_false] at hShape
@@ -220,7 +220,7 @@ private theorem rule_sound (shape : Shape) (hShape : shape ∈ shapes) (values :
     simpa [Expr.eval, hpoint] using hMeaning
 
 /-- 全自然数的可靠性；结论确实有当前 Hilbert 核的逻辑公理证书。 -/
-theorem checked_sound (root : Nat) (h : checked root = true) : Meaning root := by
+theoremₛ checked_sound (root : Nat) (h : checked root = true) : Meaning root := by
   obtain_dep ⟨shape, hShape, values, _, rfl, hQueries⟩ := (checked_iff root).mp h
   balance [rule_sound]
 

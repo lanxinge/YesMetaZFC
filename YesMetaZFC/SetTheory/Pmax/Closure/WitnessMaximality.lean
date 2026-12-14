@@ -29,7 +29,7 @@ noncomputable def Co_pmax_max_d (ω Ω z B₀ : M.Domain) (A₀ : (N).Domain) (�
 
 /-- 同一个原 Pmax 偏序的每个 L(ℝ) 泛型名字商都满足 ZFC 与带实数参数的矩阵。
     小偏序力迫句经可数初等反射给出见证，理想是最终名字商自己的非平稳理想。 -/
-theorem co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z : M.Domain} {A₀ : (N).Domain}
+theoremₛ co_pmax_max_forced_l {ω Ω Λ m B₀ K₀ V W τ Y W' ρ B R b z} {A₀}
     (d : Co_family_budget_d CM ω Ω Λ A₀.val) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
     (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)

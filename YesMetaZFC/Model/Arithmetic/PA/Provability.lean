@@ -19,14 +19,14 @@ variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hPA
 
 omit hPA in
-theorem le_total_m (hD : Theory.Extends T Logic.Arithmetic.ISigma1.delta_theory_m) (s t : Term signature_m [] Δ .num) :
+theoremₛ le_total_m (hD : Theory.Extends T Logic.Arithmetic.ISigma1.delta_theory_m) (s t : Term signature_m [] Δ .num) :
     Derives T Γ (.disj (le_m s t) (le_m t s)) := by
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
   intro ℳ hℳ η
   simpa only [Formula.satisfies, le_sat_m] using PA.le_total_m hℳ (s.eval η) (t.eval η)
 
-theorem division_exists_m (n d : Term signature_m [] Δ .num) :
+theoremₛ division_exists_m (n d : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (.neg (.equal d zero_m)) (Logic.Arithmetic.Division.domain_m n d)) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
@@ -34,7 +34,7 @@ theorem division_exists_m (n d : Term signature_m [] Δ .num) :
   simp only [Formula.satisfies, Division.domain_sat_m]
   balance [Division.exists_m]
 
-theorem division_unique_m (n d q r a b : Term signature_m [] Δ .num) :
+theoremₛ division_unique_m (n d q r a b : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (Logic.Arithmetic.Division.graph_m n d q r)
       (.imp (Logic.Arithmetic.Division.graph_m n d a b) (.conj (.equal q a) (.equal r b)))) := by
   apply Derives.theory_weaken hPA
@@ -43,7 +43,7 @@ theorem division_unique_m (n d q r a b : Term signature_m [] Δ .num) :
   simp only [Formula.satisfies, Division.graph_sat_m]
   exact fun h₁ h₂ => Division.unique_m hℳ h₁ h₂
 
-theorem division_nonzero_m (n d q r : Term signature_m [] Δ .num) :
+theoremₛ division_nonzero_m (n d q r) :
     Derives T Γ (.imp (Logic.Arithmetic.Division.graph_m n d q r) (.neg (.equal d zero_m))) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
@@ -51,7 +51,7 @@ theorem division_nonzero_m (n d q r : Term signature_m [] Δ .num) :
   simp only [Formula.satisfies, Division.graph_sat_m]
   exact Division.divisor_ne_zero_m hℳ
 
-theorem minimum_m (φ : OpenFormula signature_m (.num :: Δ)) :
+theoremₛ minimum_m (φ : OpenFormula signature_m (.num :: Δ)) :
     Derives T Γ (.imp (φ.existsFreeTop sort_m.num)
       ((Logic.Arithmetic.Minimum.candidate_m φ
         (lt_m (.fvar .here) (.fvar (.there .here)))).existsFreeTop sort_m.num)) := by
@@ -62,7 +62,7 @@ theorem minimum_m (φ : OpenFormula signature_m (.num :: Δ)) :
     Minimum.candidate_sat_m, lt_sat_m]
   balance [PA.minimum_m]
 
-theorem bound_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
+theoremₛ bound_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n) :
     Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
       (Logic.Arithmetic.FiniteRange.bound_m φ lt_m)).instantiateFreeTop n) := by
   apply Derives.theory_weaken hPA
@@ -73,7 +73,7 @@ theorem bound_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term si
     FiniteRange.bound_sat_m _ _ _ lt_m lt_l lt_sat_m]
   balance [PA.bound_m]
 
-theorem common_multiple_m (n b : Term signature_m [] Δ .num) :
+theoremₛ common_multiple_m (n b) :
     Derives T Γ (Logic.Arithmetic.Divisibility.bounded_m n b) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m

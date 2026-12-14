@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include hE
 
-theorem td_answer_build_l (p : Tg_params_d M.Domain)
+theoremₛ td_answer_build_l (p : Tg_params_d M.Domain)
     {n h v a ℓ k κ u τ w d q N m B U E C V Du Dw pn pm pp pb ph b z : M.Domain}
     {ee : Ee_queries_d M} {σ : Fin 7 → M.Domain}
     (event : Tg_event_d I p.c n p.e h a) (move : Td_move_d a ℓ k κ u) (pair : KPair_d M v τ w)
@@ -70,8 +70,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从已发请求的同一 Q 表取行；回答池由完整池的唯一性识别。 -/
-theorem td_issued_reply_row_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
-    {τ B V D : M.Domain} (below : M.mem τ (ι.bound 5)) (limit : M.IsLimitOrdinal τ)
+theoremₛ td_issued_reply_row_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
+    {τ B V D} (below : M.mem τ (ι.bound 5)) (limit : M.IsLimitOrdinal τ)
     (rank : V_d I τ B) (constants : ∀ x, M.mem x V ↔ M.mem x B ∨ x = τ)
     (letters : M.mem (ι.bound 6) V) (pool : Tt_pool_d I (ι.bound 0) (ι.bound 29) V D) :
     Tg_query_request_d hZF (ι.bound 0) τ (ι.bound 23) (ι.bound 1) (ι.bound 6) ∧
@@ -109,10 +109,10 @@ theorem td_issued_reply_row_l (ι : Env M 47) (issued : Formula.satisfies ι td_
   exact_pack ⟨request,Du,pn,pm,pp,pb,ph,⟨x,row,t,v,key,entry,code,codes,tail⟩,base⟩
 
 /-- 固定行的成员证据替换原三条码，实际构造合法回答对象及完整回答公式。 -/
-theorem td_issued_answer_l (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
+theoremₛ td_issued_answer_l (ι issued)
     (η : Env M 23) (reply : Formula.satisfies η td_reply0_m)
     (links : Td_reply_link_d Eq ι.bound η.bound)
-    {B V Du pn pm pp pb ph : M.Domain}
+    {B V Du pn pm pp pb ph}
     (below : M.mem (η.bound 5) (ι.bound 5))
     (request : Tg_query_request_d hZF (ι.bound 0) (η.bound 5) (ι.bound 23) (ι.bound 1) (ι.bound 6))
     (row : Td_query_data_d (ι.bound 11) (η.bound 5) (ι.bound 23) (ι.bound 1) (ι.bound 6)
@@ -182,8 +182,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_reply_members_l
-    {Ω c₀ X₀ R₀ c X R d Y S j k Γ g γ₀ D₀ C₀ C γ K z D t : M.Domain}
+theoremₛ td_reply_members_l
+    {Ω c₀ X₀ R₀ c X R d Y S j k Γ g γ₀ D₀ C₀ C γ K z D t}
     (hΩ : M.IsOmega Ω) (root : Smdl_d I c₀ X₀ R₀) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (zx : (smdl_structure_l I (R := R) mx.2.1).Models ZF)
     (zy : (smdl_structure_l I (R := S) my.2.1).Models ZF)
@@ -283,8 +283,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.demand_answer_l
-    {Ω c₀ X₀ R₀ c X R d Y S j k L l U V Γ g D t wr zr zx zy γ₀ D₀ C₀ C γ K z : M.Domain}
+theoremₛ Ic_common_d.demand_answer_l
+    {Ω c₀ X₀ R₀ c X R d Y S j k L l U V Γ g D t wr zr zx zy γ₀ D₀ C₀ C γ K z}
     (common : Ic_common_d I X R Y S L l U V Γ g)
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)

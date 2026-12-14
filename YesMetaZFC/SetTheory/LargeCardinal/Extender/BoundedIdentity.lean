@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_collapse_d.identity_l {ω κ K L X R F c d j N S B A Q Y e u a f : M.Domain}
+theoremₛ Eb_collapse_d.identity_l {ω κ K L X R F c d j N S B A Q Y e u a f}
     (source : Ep_source_d I ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (atoms : Ea_atoms_d ω κ L F)
     (normal : En_source_d ω κ L X F) (hκ : M.TransitiveSet κ) (hL : M.TransitiveSet L)

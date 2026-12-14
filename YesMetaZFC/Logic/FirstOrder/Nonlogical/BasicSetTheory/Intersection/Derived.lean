@@ -16,8 +16,8 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- 一元交定义公理的直接候选图接口。 -/
-theorem intersection_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ intersection_eq_iff_spec
+    {free} {Γ}
     (family candidate : SetOpenTerm free) :
     Γ ⊢ₘ[intersection_operator_theory]
       set_nonempty_condition family ⟶ₘ
@@ -28,9 +28,9 @@ theorem intersection_eq_iff_spec
       (Γ := Γ) family candidate)
 
 /-- 非空族的一元交项满足直接成员规格。 -/
-theorem intersection_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (family : SetOpenTerm free) :
+theoremₛ intersection_term_spec_derives
+    .. {Γ}
+    (family) :
     Γ ⊢ₘ[intersection_operator_theory]
       set_nonempty_condition family ⟶ₘ
         intersection_spec family (⋂ₘ family) := by
@@ -43,7 +43,7 @@ theorem intersection_term_spec_derives
   balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-- 已证明的集合等式可直接提升为一元交函数项等式。 -/
-theorem intersection_term_congr_of_equality
+theoremₛ intersection_term_congr_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right : SetOpenTerm free)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
@@ -55,28 +55,28 @@ theorem intersection_term_congr_of_equality
       (T := T) (Γ := Γ) context hEquality)
 
 /-- 一元交函数项保持任意已证明的参数等式。 -/
-theorem intersection_term_congr
+theoremₛ intersection_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+    (left right) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ ((⋂ₘ left) ≐ₘ (⋂ₘ right)) := by
   apply FirstOrder.Derives.imp_intro
   balance [intersection_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 源集合等式可运输一元交中的成员事实。 -/
-theorem intersection_membership_transport_of_equality
-    {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ intersection_membership_transport_of_equality
+    ..
     (element left right : SetOpenTerm free)
-    (hEquality : Γ ⊢ₘ[T] left ≐ₘ right)
+    (hEquality)
     (hMembership : Γ ⊢ₘ[T] element ∈ₘ ⋂ₘ left) :
     Γ ⊢ₘ[T] element ∈ₘ ⋂ₘ right := by
   balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
     intersection_term_congr_of_equality]
 
 /-- 源集合等式运输一元交成员关系的蕴含形式。 -/
-theorem intersection_membership_transport
+theoremₛ intersection_membership_transport
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right element : SetOpenTerm free) :
+    (left right element) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ
         ((element ∈ₘ ⋂ₘ left) ⟶ₘ
@@ -88,9 +88,9 @@ theorem intersection_membership_transport
     (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 等价源集合可运输同一个候选对象的一元交等式。 -/
-theorem intersection_eq_transport
+theoremₛ intersection_eq_transport
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+    (left right candidate) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ
         ((candidate ≐ₘ ⋂ₘ left) ⟶ₘ
@@ -103,9 +103,9 @@ theorem intersection_eq_transport
       (FirstOrder.Derives.assumption (by simp)))
 
 /-- 规范无序对包含其左参数。 -/
-theorem unordered_pair_left_mem_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ unordered_pair_left_mem_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[pairing_operator_theory] left ∈ₘ {left, right}ₘ := by
   have hSpecification :=
     unordered_pair_term_spec_derives (Γ := Γ) left right
@@ -115,9 +115,9 @@ theorem unordered_pair_left_mem_derives
     Metatheory.Derives.equality_refl]
 
 /-- 规范无序对包含其右参数。 -/
-theorem unordered_pair_right_mem_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ unordered_pair_right_mem_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[pairing_operator_theory] right ∈ₘ {left, right}ₘ := by
   have hSpecification :=
     unordered_pair_term_spec_derives (Γ := Γ) left right
@@ -127,9 +127,9 @@ theorem unordered_pair_right_mem_derives
     Metatheory.Derives.equality_refl]
 
 /-- 规范无序对不等于空集。 -/
-theorem unordered_pair_term_nonempty
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ unordered_pair_term_nonempty
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[binary_intersection_base_theory]
       set_nonempty_condition {left, right}ₘ := by
   have hMember := FirstOrder.Derives.theory_weaken
@@ -151,9 +151,9 @@ theorem unordered_pair_term_nonempty
   balance [FirstOrder.Derives.imp_elim]
 
 /-- 二元交函数项按定义等于对应无序对的一元交。 -/
-theorem binary_intersection_term_eq_intersection_pair_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ binary_intersection_term_eq_intersection_pair_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[binary_intersection_operator_theory]
       (left ∩ₘ right) ≐ₘ (⋂ₘ {left, right}ₘ) := by
   simpa [binary_intersection_definition_instance] using
@@ -161,7 +161,7 @@ theorem binary_intersection_term_eq_intersection_pair_derives
       (Γ := Γ) left right)
 
 /-- 配对规格把“属于每个配对成员”化为同时属于两个端点。 -/
-theorem pair_common_member_condition_iff
+theoremₛ pair_common_member_condition_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right pair element : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -246,7 +246,7 @@ theorem pair_common_member_condition_iff
         FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.context_weaken_cons hConjunction]
 
 /-- 配对交集规格推出对应的二元交规格。 -/
-theorem pair_intersection_spec_implies_binary_intersection_spec
+theoremₛ pair_intersection_spec_implies_binary_intersection_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right pair intersection : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -289,8 +289,8 @@ theorem pair_intersection_spec_implies_binary_intersection_spec
     (Metatheory.Derives.iff_trans hAt hCommon)
 
 /-- 二元交规格的候选单孔模板在顶部实例化后直接恢复开放规格。 -/
-@[simp] theorem binary_intersection_spec_instantiateTop_context
-    {free : SetContext}
+@[simp] theoremₛ binary_intersection_spec_instantiateTop_context
+    {free}
     (left right replacement : SetOpenTerm free) :
     (binary_intersection_spec
         (left.weakenBound SetSort.set)
@@ -306,9 +306,9 @@ theorem pair_intersection_spec_implies_binary_intersection_spec
     Term.instantiateTop_weakenBound_weakenFree]
 
 /-- 规范二元交函数项满足直接二元成员规格。 -/
-theorem binary_intersection_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ binary_intersection_term_spec_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[binary_intersection_operator_theory]
       binary_intersection_spec left right (left ∩ₘ right) := by
   let pair : SetOpenTerm free := {left, right}ₘ
@@ -354,8 +354,8 @@ theorem binary_intersection_term_spec_derives
   balance [FirstOrder.Derives.iff_elim_right hTransport']
 
 /-- 同一二元交规格的两个候选必相等。 -/
-theorem binary_intersection_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ binary_intersection_unique
+    {free} {Γ}
     (left right first second : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       binary_intersection_spec left right first ⟶ₘ
@@ -370,9 +370,9 @@ theorem binary_intersection_unique
       (Γ := Γ) first second condition)
 
 /-- 候选项等于规范二元交，当且仅当它满足二元交规格。 -/
-theorem binary_intersection_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+theoremₛ binary_intersection_eq_iff_spec
+    .. {Γ}
+    (left right candidate) :
     Γ ⊢ₘ[binary_intersection_operator_theory]
       (candidate ≐ₘ (left ∩ₘ right)) ↔ₘ
         binary_intersection_spec left right candidate := by
@@ -418,7 +418,7 @@ theorem binary_intersection_eq_iff_spec
       (FirstOrder.Derives.imp_elim hUnique hCandidate) hTermSpec
 
 /-- 两组参数等式推出对应二元交函数项相等。 -/
-theorem binary_intersection_term_congr_of_equalities
+theoremₛ binary_intersection_term_congr_of_equalities
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free)
     (hFirst : Γ ⊢ₘ[T] leftFirst ≐ₘ rightFirst)
@@ -451,9 +451,9 @@ theorem binary_intersection_term_congr_of_equalities
   simpa [firstContext, secondContext] using! hResult
 
 /-- 二元交函数项保持两组参数等式。 -/
-theorem binary_intersection_term_congr
+theoremₛ binary_intersection_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free) :
+    (leftFirst rightFirst leftSecond rightSecond) :
     Γ ⊢ₘ[T]
       (leftFirst ≐ₘ rightFirst) ⟶ₘ
         ((leftSecond ≐ₘ rightSecond) ⟶ₘ

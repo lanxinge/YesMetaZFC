@@ -12,13 +12,13 @@ set_option autoImplicit false
 attribute [local irreducible] ReducedNaturalProofPresentation.presentation
 
 /-- 原理论证明：若自身一致，就不存在自身一致性的内部证明码。 -/
-theorem second_incompleteness_internal_m :
+theoremₛ second_incompleteness_internal_m :
     Derives intrinsic_zfc_theory [] (consistency ⟶ₘ ¬ₘ provable consistency) :=
   derivability_m.second_incompleteness_internal_m
     (loebSentence_m .falsum) (loeb_fixed_point_m .falsum)
 
 /-- 只假定原理论一致，原理论便不能证明已有的一致性句子。 -/
-theorem second_incompleteness_m
+theoremₛ second_incompleteness_m
     (hT : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
     ¬ Derives intrinsic_zfc_theory [] consistency := by
   balance [derivability_m.second_incompleteness_m, loeb_fixed_point_m]

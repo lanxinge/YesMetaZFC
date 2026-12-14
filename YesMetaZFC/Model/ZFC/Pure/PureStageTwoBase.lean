@@ -28,11 +28,11 @@ noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.sign
   function := functionGraph
   relation := PureRoundOneRelations.interpretation.relation
 
-theorem map_values {ℳ : Structure.{0, 0, 0, x} ℒ} {sorts : SortContext Nonlogical.BasicSetTheory.signature}
+theoremₛ map_values {ℳ : Structure.{0, 0, 0, x} ℒ} {sorts : SortContext Nonlogical.BasicSetTheory.signature}
     (args : Values (fun _ => Carrier ℳ) sorts) :
     mapValues interpretation args = mapValues PureRoundOneRelations.interpretation args := rfl
 
-theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.minimum, .maximum]
     (PureRoundOneRelations.functional hℳ) ?_ ?_

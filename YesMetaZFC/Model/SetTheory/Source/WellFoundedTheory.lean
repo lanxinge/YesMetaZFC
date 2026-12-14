@@ -10,10 +10,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 用真实程序的有限坐标选择原生赋值，再把被分离的变量送到同一程序的更新槽位。
     分离结论覆盖背景中的全部完整赋值图。 -/
-theorem sc_separation_of_schema_l (wf : WellFounded M.mem) {ω c X R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ sc_separation_of_schema_l (wf : WellFounded M.mem) {ω c X R} (hw : M.IsOmega ω)
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    {E F n r i f D : M.Domain} (space : M.IsFunctionSpace I E ω X) (program : Sfm_d I ω n F)
+    {E F n r i f D} (space : M.IsFunctionSpace I E ω X) (program : Sfm_d I ω n F)
     (hr : M.mem r n) (hi : M.mem i ω) (hf : M.mem f E) (hD : M.mem D X) :
     ∃ A, M.mem A X ∧ Sr_sep_d I X R E F n r i f D A := by
   classical
@@ -53,9 +53,7 @@ theorem sc_separation_of_schema_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
     let y : L.Domain := ⟨x,tr D hD x xd⟩
     exact (mem y A).mp ((spec y).mpr ⟨(mem y D₀).mpr xd,(test y u).mp truth⟩)
 
-theorem sc_theory_of_schema_l (wf : WellFounded M.mem) {ω c X R : M.Domain} (hw : M.IsOmega ω)
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) (alg : Sc_algebra_d X) : Sc_theory_d I ω X R :=
+theoremₛ sc_theory_of_schema_l (wf) .. (hw src tr sep) (alg : Sc_algebra_d X) : Sc_theory_d I ω X R :=
   ⟨fun _ _ _ _ _ _ _ => sc_separation_of_schema_l Z wf hw src tr sep,
     (sc_algebra_mem_l I (ZF.modelsKP Z) src tr).mpr alg⟩
 

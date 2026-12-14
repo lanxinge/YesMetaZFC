@@ -10,7 +10,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-theorem co_linear_full_l {α T : M.Domain} (E : Extensional M) (ord : It_order_d α T)
+theoremₛ co_linear_full_l {α T} (E : Extensional M) (ord : It_order_d α T)
     (linear : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T) : It_branch_d α T α := by
   refine ⟨fun _ h => h,?_,fun i j h _ => (ord.bound i j h).1,fun i hi => ⟨i,hi,.inl rfl⟩⟩
   intro i j iα jα
@@ -22,9 +22,9 @@ theorem co_linear_full_l {α T : M.Domain} (E : Extensional M) (ord : It_order_d
   · exact .inr (linear j i iα ji)
 
 /-- 极限腿的满覆盖直接写入输入历史的极限条款，之前的滤子表逐项保留。 -/
-theorem co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P : M.Domain}
+theoremₛ co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α)
-    (diag : It_diagram_d I ω α T Q G) (linear : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T)
+    (diag : It_diagram_d I ω α T Q G) (linear)
     (steps : Il_input_successors_d Z ω α Q G z κ₀ J₀ H) (limits : Il_input_limits_d Z α Q G)
     (cone : It_cone_d I ω α Q G d Y S P) :
     ∃ β T' Q' G', M.SuccessorOf β α ∧ It_diagram_d I ω β T' Q' G' ∧
@@ -85,7 +85,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对全序数枝形成原直极限，应用普通可迭代性，再从同一商重读传递极限的全部腿。
     可数阶段保持可数，Ω 末端也在同一构造范围内。 -/
-theorem co_history_limit_l {ω Ω α T Q G z c₀ D₀ R₀ κ₀ J₀ H : M.Domain}
+theoremₛ co_history_limit_l {ω Ω α T Q G z c₀ D₀ R₀ κ₀ J₀ H}
     (hw : M.IsOmega ω) (oΩ : M.IsOrdinal Ω) (αΩ : α = Ω ∨ M.mem α Ω)
     (iterable : Co_iterable_d Z ω Ω z c₀ κ₀ J₀)
     (lim : M.IsLimitOrdinal α) (diag : It_diagram_d I ω α T Q G)

@@ -16,14 +16,14 @@ noncomputable def pr_si_name_m : Formula 1 2 :=
   .existsE (.existsE (.existsE (.conj (pr_cut_m (.bound 2) .newest)
     (pr_base_m (ra_si_name_m .newest (.bound 2) (.bound 1) (.bound 4) (.bound 3))))))
 
-theorem pr_si_name_closed_l : pr_si_name_m.FreeClosed := by
+theoremₛ pr_si_name_closed_l : pr_si_name_m.FreeClosed := by
   exact ⟨pr_cut_closed_l _ _ rfl rfl,
     by balance [pr_base_closed_l, ra_si_name_m_freeClosed, Eq.refl]⟩
 
-theorem pr_si_name_sigma1_l : Pr_sigma1_d pr_si_name_m :=
+theoremₛ pr_si_name_sigma1_l : Pr_sigma1_d pr_si_name_m :=
   .existsE (.existsE (.existsE (.bounded (.conj (.cut ..) (.pure (ra_si_name_delta_l ..))))))
 
-theorem pr_si_name_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z : M.Models ZF)
+theoremₛ pr_si_name_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z : M.Models ZF)
     {e C A R : M.Domain} (hs : Spred_d I e C A R) (tr : M.TransitiveSet C) (cl : Ra_closed_d A C)
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2) :
     Formula.satisfies ρ pr_si_name_m ↔ ∃ T, M.mem T C ∧ ∃ W, M.mem W C ∧
@@ -50,8 +50,8 @@ theorem pr_si_name_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
       name.congr_l Z (fun u hu => (((ra_cut_iff_l.mp cut) u).trans (and_iff_right hu)).symm)⟩⟩
 
 /-- 两个局部核验界已经在图的定义域内时，序数名字的取值沿有界初等图搬运。 -/
-theorem Spred_s0map_d.si_name_l (Z : M.Models ZF)
-    {c d X A R Y B S j T T' W W' p p' x x' : M.Domain}
+theoremₛ Spred_s0map_d.si_name_l (Z)
+    {c d X A R Y B S j T T' W W' p p' x x'}
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R)
     (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1)
@@ -80,8 +80,8 @@ theorem Spred_s0map_d.si_name_l (Z : M.Models ZF)
     (test.trans ((read E T' W' p' x').trans (change_cut he).symm)))
 
 /-- 序数参数求值进入原内部 Σ₁ 语法，变量零是值，变量一是参数集。 -/
-theorem pr_si_name_internal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z : M.Models ZF)
-    {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ pr_si_name_internal_l .. (I Z)
+    {ω} (hw : M.IsOmega ω) :
     ∃ a n F r u v, Ss1_formula_d I ω a n F r ∧ Num_d 0 u ∧ Num_d 1 v ∧
       ∀ {e C A R f p x}, Spred_d I e C A R → M.TransitiveSet C → Ra_closed_d A C →
         M.IsSetFunctionFromTo I f ω C → M.PairMember I v p f → M.PairMember I u x f →
@@ -95,7 +95,7 @@ theorem pr_si_name_internal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpret
   exact (hc.sat_l I Z ha.1 hs tr hf ρ par).trans (pr_si_name_sat_l I Z hs tr cl ρ)
 
 /-- 在同一个相对 Jensen 层中，任意元素都由有限序数集唯一 Σ₁ 定义。 -/
-theorem ja_si_name_concrete_l (Z : M.Models ZF) {ω A B α C e R x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_si_name_concrete_l (Z) {ω A B α C e R x} (hw)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem x C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e C B R)
     (same : ∀ u, M.mem u C → (M.mem u A ↔ M.mem u B)) :

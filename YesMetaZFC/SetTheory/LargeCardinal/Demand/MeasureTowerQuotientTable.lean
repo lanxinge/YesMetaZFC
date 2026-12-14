@@ -19,7 +19,7 @@ private set_predicate Rq_thread_eval_d / rq_thread_eval_m (P w F n a) in M :=
 include Z in
 /-- 收集全部后继检验。第零维使用全载体，因而同一个实际测试序列
     可以直接交给整塔可数完备性。 -/
-theorem Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F : M.Domain}
+theoremₛ Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F}
     (desc : Rq_desc_reps_d ω P θ N S F) (hw : M.IsOmega ω) (tower : Rq_measure_tower_d ω P U_t N) :
     ¬ Rq_thread_complete_d ω P N := by
   classical
@@ -54,35 +54,35 @@ theorem Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F : M
       (sw : M.MemberSubset s w) (tw : M.MemberSubset t w) : s = t :=
     ((ds_restrict_iff_l I (fn0_function_l kp fs) wf.1).mpr sw).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp ft) wf.1).mpr tw)
-  let ξ : Env M 3 := ⟨fun i => [F,w,P].get i,fun _ => w⟩
-  let ψ : BinarySchema 3 := {code := closedₛ rq_thread_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have value n a : ψ.denote ξ n a ↔ Rq_thread_eval_d P w F n a := readₛ rq_thread_eval_sat_l Z.1 ..
-  obtain_dep ⟨G,fn',eval⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := ω) (target := θ)
-    (fun n nw => by
-      obtain_dep ⟨f,_,nf⟩ := desc.function.2.1 n nw
-      obtain_dep ⟨X,xx,hf⟩ := desc.words n f nf
-      obtain_dep ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw wf nw
-      have fs := fn0_of_function_l kp sf
-      obtain_dep ⟨a,_,sa⟩ := hf.2.1 s ((xx s).mpr fs)
-      exact ⟨a,(value n a).mpr ⟨f,s,nf,fs,(ds_restrict_iff_l I sf wf.1).mp cut,sa⟩⟩)
-    (fun n _ a b ha hb => by
-      obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := (value n a).mp ha
-      obtain_dep ⟨g,t,ng,ft,tw,tb⟩ := (value n b).mp hb
-      have eg := fn.1.2 n f g nf ng
-      subst g
-      have et := unique fs ft sw tw
-      subst t
-      obtain_dep ⟨X,_,hf⟩ := desc.words n f nf
-      exact (fn0_function_l kp hf).1.2 s a b sa tb)
-    (fun n a _ ha => by
-      obtain_dep ⟨f,s,nf,_,_,sa⟩ := (value n a).mp ha
-      obtain_dep ⟨X,_,hf⟩ := desc.words n f nf
-      exact (hf.bound_l sa).2)
+  obtainₛ G, fn', eval := ⟪n ∈ ω ↦ a ∈ θ | Rq_thread_eval_d(P, w, F, n, a)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨f,_,nf⟩ := desc.function.2.1 n nw
+    obtain_dep ⟨X,xx,hf⟩ := desc.words n f nf
+    obtain_dep ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw wf nw
+    have fs := fn0_of_function_l kp sf
+    obtain_dep ⟨a,_,sa⟩ := hf.2.1 s ((xx s).mpr fs)
+    exact ⟨a,⟨f,s,nf,fs,(ds_restrict_iff_l I sf wf.1).mp cut,sa⟩⟩
+  case unique =>
+    intro n _ a b ha hb
+    obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := ha
+    obtain_dep ⟨g,t,ng,ft,tw,tb⟩ := hb
+    have eg := fn.1.2 n f g nf ng
+    subst g
+    have et := unique fs ft sw tw
+    subst t
+    obtain_dep ⟨X,_,hf⟩ := desc.words n f nf
+    exact (fn0_function_l kp hf).1.2 s a b sa tb
+  case bound =>
+    intro n a _ ha
+    obtain_dep ⟨f,s,nf,_,_,sa⟩ := ha
+    obtain_dep ⟨X,_,hf⟩ := desc.words n f nf
+    exact (hf.bound_l sa).2
   obtain_dep ⟨R,well,edges⟩ := wf_membership_l Z θ
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m a b suc na mb
-  obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := (value n a).mp ((eval n a).mp na).2
-  obtain_dep ⟨g,t,mg,ft,tw,tb⟩ := (value m b).mp ((eval m b).mp mb).2
+  obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := ((eval n a).mp na).2
+  obtain_dep ⟨g,t,mg,ft,tw,tb⟩ := ((eval m b).mp mb).2
   obtain_dep ⟨B,_,mB⟩ := ff.2.2 m (fn'.input_mem_of_pairMember mb)
   obtain_dep ⟨v,vB,fv,vw⟩ := thread m B mB
   obtain_dep ⟨_,_,_,lower⟩ := test mB
@@ -97,9 +97,9 @@ theorem Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F : M
   exact (edges b a).mpr ⟨fn'.output_mem_of_pairMember mb,fn'.output_mem_of_pairMember na,ea ▸ eb ▸ dc⟩
 
 /-- 每个坏塔的见证树都使用同一词域上的预先固定序数界。 -/
-theorem rq_bad_tower_reps_l (CM : M.Models ZFC) {ω P H θ U_t N : M.Domain}
-    (hw : M.IsOmega ω) (space : Fseq_space_d I ω P H) (oθ : M.IsOrdinal θ)
-    (size : ¬ M.CardinalLessOrEqual I θ H) (tower : Rq_measure_tower_d ω P U_t N) :
+theoremₛ rq_bad_tower_reps_l (CM) {ω P H θ U_t N}
+    (hw) (space : Fseq_space_d I ω P H) (oθ : M.IsOrdinal θ)
+    (size : ¬ M.CardinalLessOrEqual I θ H) (tower) :
     (¬ Rq_thread_complete_d ω P N) ↔ ∃ S F, Rq_desc_reps_d ω P θ N S F := by
   classical
   refine ⟨?_,fun ⟨S,F,desc⟩ => desc.not_complete_l Z CM hw tower⟩
@@ -133,7 +133,7 @@ set_predicate Rq_ordinal_spec_d / rq_ordinal_spec_m (X θ U G δ q) in M using Z
       (Formula.satisfies_extensionalEq_iff_eq(a,b) ↔ rp_eq_sat_l(θ,U,f,g)) ∧
       (a ∈ b ↔ ∃ A ∈ U, ∀ x ∈ A, Rq_point_d(θ,f,g,x))⟫
 
-theorem rq_ordinal_spec_l {X θ U G δ q : M.Domain} :
+theoremₛ rq_ordinal_spec_l {X θ U G δ q} :
     Rq_ordinal_spec_d X θ U G δ q ↔ Rq_ordinal_quotient_d Z X θ U G δ q := by
   let kp := ZF.modelsKP Z
   exact ⟨fun ⟨space,o,ff,onto,read⟩ => ⟨(rq_words_l Z).mp space,o,fn0_function_l kp ff,onto,read⟩,
@@ -149,7 +149,7 @@ structure Rq_tower_quotients_d (ω P θ N C J : M.Domain) : Prop where
 
 include Z in
 /-- 按实际维数同时收集规范序数商。每行的原测度由同一塔图读出。 -/
-theorem rq_tower_quotients_l (CM : M.Models ZFC) {ω P θ U_t N : M.Domain}
+theoremₛ rq_tower_quotients_l (CM : M.Models ZFC) {ω P θ U_t N}
     (hw : M.IsOmega ω) (oθ : M.IsOrdinal θ) (ne : ∃ z, M.mem z θ)
     (tower : Rq_measure_tower_d ω P U_t N) :
     ∃ C J, Rq_tower_quotients_d ω P θ N C J := by
@@ -167,8 +167,8 @@ theorem rq_tower_quotients_l (CM : M.Models ZFC) {ω P θ U_t N : M.Domain}
 
 include Z in
 /-- 表中的词域由维数唯一决定，故可直接读取该商所用测度的实际滤子性质。 -/
-theorem Rq_measure_tower_d.filter_l {ω P U_t N n U X : M.Domain}
-    (tower : Rq_measure_tower_d ω P U_t N) (nU : Rd_entry_d n U N)
+theoremₛ Rq_measure_tower_d.filter_l {ω P U_t N n U X}
+    (tower) (nU : Rd_entry_d n U N)
     (xx : Rq_words_d n P X) : FilterZF.Maximal_d (ℳ := M) X U := by
   obtain_dep ⟨Y,yy,u,_⟩ := tower.measures n U nU
   exact Z.1.eq_of_same_members Y X (fun t => (yy t).trans (xx t).symm) ▸ u

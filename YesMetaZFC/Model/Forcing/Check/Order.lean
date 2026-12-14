@@ -3,7 +3,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 旧成员与关系的规范名称力迫
 
@@ -16,22 +16,22 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem check_mem_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y s t p}
+theoremₛ check_mem_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y s t p}
     (hb : M.mem b B) (hs : Check_d M b x s) (ht : Check_d M b y t)
     (hp : M.mem p B) (hpb : Entry_d M p b R) (hxy : M.mem x y) : Mem_force_d M B R z p s t :=
   mem_force_entry_l O hZF hp (check_name_l M (check_range_l M hZF) hb hs) hb
     ((check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht s b).mpr ⟨rfl, x, hxy, hs⟩) hpb
 
 /-- 规范名称的成员力迫在每个正条件下反射真实旧成员关系。 -/
-theorem check_mem_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y s t p}
-    (hb : M.mem b B) (hs : Check_d M b x s) (ht : Check_d M b y t)
+theoremₛ check_mem_reflect_l (O hZF) {b x y s t p}
+    (hb hs ht)
     (hp : Below_d M B R z p b) (hm : Mem_force_d M B R z p s t) : M.mem x y := by
   obtain_dep ⟨q, a, c, hq, ha, _, he⟩ := hm.2 p (below_refl_l O hp.1 hp.2.1)
   obtain_dep ⟨_, u, huy, hu⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht a c).mp ha
   exact (check_force_reflect_l O hZF hb hs hu (below_trans_l O hb hq hp) he).symm ▸ huy
 
-theorem check_rel_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F x y T s t p}
-    (hb : M.mem b B) (hF : Check_d M b F T) (hs : Check_d M b x s) (ht : Check_d M b y t)
+theoremₛ check_rel_force_l (O hZF) {b F x y T s t p}
+    (hb) (hF : Check_d M b F T) (hs ht)
     (hp : Below_d M B R z p b) (hxy : Entry_d M x y F) : Rel_force_d M B R z T p s t := by
   let ρ₀ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
   let ρ₁ : Env M 7 := ((ρ₀.push F).push x).push y
@@ -70,8 +70,8 @@ theorem check_rel_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F x 
     exact ⟨f v, image_kpair_l f he hvp, (he _ _).mpr ⟨v, hvF, rfl⟩⟩
 
 /-- 正条件迫使两个规范名称满足旧关系，当且仅当旧对象确实满足该关系；此处给出反射方向。 -/
-theorem check_rel_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F x y T s t p}
-    (hb : M.mem b B) (hF : Check_d M b F T) (hs : Check_d M b x s) (ht : Check_d M b y t)
+theoremₛ check_rel_reflect_l (O hZF) {b F x y T s t p}
+    (hb hF hs ht)
     (hp : Below_d M B R z p b) (hrel : Rel_force_d M B R z T p s t) : Entry_d M x y F := by
   let ρ₀ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
   let ρ₁ : Env M 7 := ((ρ₀.push F).push x).push y
@@ -118,7 +118,7 @@ set_predicate Check_app_d[M] / check_app_m (B R z b f τ σ) in M :=
     check_sat_l(b, y, t) → eq_force_sat_l(B, R, z, p, τ, s) → eq_force_sat_l(B, R, z, p, σ, t)⟫
 
 
-private theorem check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f X Y τ}
+private theoremₛ check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f X Y τ}
     (hb : M.mem b B)
     (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f X Y)
     (hτ : Name_d M B τ) : ∃ σ, Name_d M B σ ∧ Check_app_d M B R z b f τ σ := by
@@ -158,10 +158,8 @@ private theorem check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   exact hm p t hp.1 htW ((hφ t p).mpr ⟨x, y, s, hxy, hs, ht, hp, he⟩)
 
 /-- 实际地函数作用于名称：自动构造输出名称及全部正条件上的函数值力迫。 -/
-theorem check_apply_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f X Y τ}
-    (hb : M.mem b B)
-    (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f X Y)
-    (hτ : Name_d M B τ) : ∃ σ c d F, Name_d M B σ ∧ Check_d M b X c ∧ Check_d M b Y d ∧ Check_d M b f F ∧
+theoremₛ check_apply_l (O hZF) ..
+    (hb hf hτ) : ∃ σ c d F, Name_d M B σ ∧ Check_d M b X c ∧ Check_d M b Y d ∧ Check_d M b f F ∧
       (∀ p, Below_d M B R z p b → Mem_force_d M B R z p τ c →
         Mem_force_d M B R z p σ d ∧ Rel_force_d M B R z F p τ σ) ∧
       Check_app_d M B R z b f τ σ := by
@@ -208,7 +206,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} {B R z : M.Domain}
 
-theorem check_function_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ check_function_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     {b D X f t w s p} (hb : M.mem b B)
     (ht : Check_d M b D t) (hw : Check_d M b X w) (hs : Check_d M b f s)
     (fn : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f D X)
@@ -270,7 +268,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem check_preord_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b D V C T p}
+theoremₛ check_preord_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b D V C T p}
     (hb : M.mem b B) (hC : Check_d M b D C) (hT : Check_d M b V T)
     (hV : Preord_d M D V) (hp : Below_d M B R z p b) :
     Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M C T) p := by

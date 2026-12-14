@@ -22,11 +22,11 @@ open ProofCode
 
 set_option autoImplicit false
 
-private theorem standard_proof_sequence_space
-    {T : SetTheory}
+private theoremₛ standard_proof_sequence_space
+    {T}
     (R : IntrinsicProofRowSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (rows : List (List Nat))
     (hLengthOmega :
       Γ ⊢ₘ[T] (numₘ(rows.length) : SetOpenTerm free) ∈ₘ ωₘ)
@@ -53,12 +53,12 @@ private theorem standard_proof_sequence_space
         balance [hRowMember])
   simpa [elements, proof_sequence_graph_term, standard_sequence] using hSpace
 
-private theorem standard_proof_sequence_value
-    {T : SetTheory}
+private theoremₛ standard_proof_sequence_value
+    {T}
     (R : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat))
+    {free}
+    {Γ}
+    (rows)
     (index : Nat)
     (hIndex : index < rows.length) :
     Γ ⊢ₘ[T]
@@ -69,13 +69,12 @@ private theorem standard_proof_sequence_value
   exact Metatheory.Derives.equality_symm <|
     proof_row_value_of_graph R rows index hIndex
 
-private theorem standard_proof_trace_value
-    {T : SetTheory}
+private theoremₛ standard_proof_trace_value
+    {T}
     (R : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat))
-    (index : Nat)
+    {free}
+    {Γ}
+    (rows index)
     (hIndex : index ≤ rows.length) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free)
@@ -85,12 +84,12 @@ private theorem standard_proof_trace_value
     standard_sequence_map_value R (fun value => (numₘ(value) : SetOpenTerm free))
       (proof_sequence_code_trace_from_getElem? 0 rows index hIndex)
 
-private theorem standard_proof_trace_last_value
-    {T : SetTheory}
+private theoremₛ standard_proof_trace_last_value
+    {T}
     (R : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat)) :
+    {free}
+    {Γ}
+    (rows) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free)
           (proof_sequence_code_trace rows) ·ₘ numₘ(rows.length)) ≐ₘ
@@ -99,14 +98,13 @@ private theorem standard_proof_trace_last_value
     standard_sequence_map_value R (fun value => (numₘ(value) : SetOpenTerm free))
       (proof_sequence_code_trace_last rows)
 
-private theorem standard_proof_trace_step
-    {T : SetTheory}
+private theoremₛ standard_proof_trace_step
+    {T}
     (C : CertificateCore T)
     (R : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat))
-    (index : Nat)
+    {free}
+    {Γ}
+    (rows index)
     (hIndex : index < rows.length) :
     Γ ⊢ₘ[T]
       (nat_sequence_graph_term (bound := []) (free := free)
@@ -125,14 +123,13 @@ private theorem standard_proof_trace_step
     finite_numeral_term, successor_term] using
     (Metatheory.Derives.equality_trans hNext (FirstOrder.Derives.eq_symm hRight))
 
-private theorem proof_sequence_row_condition_intro
-    {T : SetTheory}
-    (C : CertificateCore T)
+private theoremₛ proof_sequence_row_condition_intro
+    ..
+    (C)
     (R : IntrinsicProofRowSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat))
-    (index : Nat)
+    {free}
+    {Γ}
+    (rows index)
     (hIndex : index < rows.length)
     (hNumeralOmega : ∀ number,
       Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ) :
@@ -224,19 +221,13 @@ private theorem proof_sequence_row_condition_intro
     Formula.LevyBound.boundedExists ProofT.set_levy_bound code body
   exact hExists
 
-theorem proof_sequence_code_condition_intro_standard
-    {T : SetTheory}
-    (C : CertificateCore T)
+theoremₛ proof_sequence_code_condition_intro_standard
+    ..
+    (C)
     (R : IntrinsicProofRowSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (rows : List (List Nat))
-    (hNumeralOmega : ∀ number,
-      Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ)
-    (hRowMember : ∀ row, row ∈ rows →
-      Γ ⊢ₘ[T]
-        nat_sequence_graph_term (bound := []) (free := free) row ∈ₘ
-          syntax_formula_code_set_term) :
+    {free}
+    {Γ}
+    (rows hNumeralOmega hRowMember) :
     Γ ⊢ₘ[T]
       proof_sequence_code_condition
         (proof_sequence_graph_term (bound := []) (free := free) rows)

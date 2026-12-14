@@ -14,8 +14,8 @@ private set_predicate Ic_fixed_step_d / ic_fixed_step_m (H G ξ ω i) in M using
 
 /-- 原根序数在所有原所属模型中的根腿像都低于其活动临界点。
     复制方块和内部自然数强归纳使这条不等式在工作侧成为同一个地面临界点下界。 -/
-theorem Ic_history_d.fixed_budget_l
-    {ω c T Q G E L H Q' G' o X₀ A₀ π₀ z₀ W₀ α₀ R₀ γ₀ D₀ C₀ a ξ : M.Domain}
+theoremₛ Ic_history_d.fixed_budget_l
+    {ω c T Q G E L H Q' G' o X₀ A₀ π₀ z₀ W₀ α₀ R₀ γ₀ D₀ C₀ a ξ}
     (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E L ω H T Q' G')
     (raw : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E)
     (empty : ∀ x, ¬ M.mem x o) (root : Ic_at_d H o X₀ A₀ π₀ z₀ W₀ α₀)

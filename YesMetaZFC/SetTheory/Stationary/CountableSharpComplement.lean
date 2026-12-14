@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 用原 R1b 的实际可数测度池，把实数 sharp 的正树接到 R2 的地面序数互补树。
     取指定界和地面连续统后继中的较大者，两种完备性来自同一张测度表。 -/
-theorem cr_sharp_complement_l {ω η o κ δ ζ m β : M.Domain}
+theoremₛ cr_sharp_complement_l {ω η o κ δ ζ m β}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
     (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
     (meas : Measurable_d I m) (acc : Acc M.mem m)
@@ -36,7 +36,7 @@ theorem cr_sharp_complement_l {ω η o κ δ ζ m β : M.Domain}
     cr_sharp_measured_trees_l CM hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ
   obtain_dep ⟨j,sing⟩ := ZF.exists_singletonInjectionToPowerSet Z I power
   obtain_dep ⟨i,bi⟩ := card.2
-  obtain_dep ⟨k,ki,_⟩ := ZF.exists_inverseBijectionWithPairs Z I bi
+  obtainₛ k, ki, _ := ⟪invₛ(i)⟫ via bi
   have pτ : M.CardinalLessOrEqual I P τ := ⟨k,ki.1⟩
   have τχ := (bound.2 τ card.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   have wχ := (bound.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr (ZF.exists_compositionInjection Z I sing ki.1)
@@ -64,12 +64,8 @@ theorem cr_sharp_complement_l {ω η o κ δ ζ m β : M.Domain}
 
 /-- R2 的实数 sharp 实例。先在地面同时固定两棵树，随后对每个满足名字预算的
     实际力迫扩张取得这两棵原树的投影互补和提升测度表示。 -/
-theorem cr_sharp_bounded_trees_l {ω η o κ δ ζ m β : M.Domain}
-    (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
-    (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
-    (meas : Measurable_d I m) (acc : Acc M.mem m)
-    (δκ : M.mem δ κ) (wd : Woodin_d I δ) (ζδ : M.mem ζ δ) (wdζ : Woodin_d I ζ)
-    (wβ : M.mem ω β) (βζ : M.mem β ζ) :
+theoremₛ cr_sharp_bounded_trees_l ..
+    (hw seq empty row under meas acc δκ wd ζδ wdζ wβ βζ) :
     ∃ A α D P τ χ H Y F T Λ Y' F' C,
       Baire_d I ω A ∧ Cr_sharp_club_d Z ω A α D ∧ Cr_lr_reduction_d I ω A D ∧
       M.IsPowerSetOf P ω ∧ M.IsCardinalOf I τ P ∧

@@ -15,13 +15,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 section
 variable (h : M.Models KP)
 
-private set_predicate Ra_generation_d / ra_generation_m (D t a X H n F T) in M using h :=
+set_predicate Ra_generation_d / ra_generation_m (D t a X H n F T) in M using h :=
   ⟪Formula.satisfies_isTransitive_iff(T) ∧ X ∈ T ∧ Ra_history_d(D, a, X, H) ∧
     Ra_prefix_d(D, X, T, n, F) ∧ ∃ i ∈ n, ∃ U ∈ T, rd_entry0_sat_l(i, U, F) ∧ t ∈ U⟫
 
 end
 
-private theorem ra_generation_delta_l {n} (D t a X H k F T : Term n) :
+theoremₛ ra_generation_delta_l {n} (D t a X H k F T : Term n) :
     (ra_generation_m D t a X H k F T).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.conj (ra_history_delta_l ..)
     (.conj (ra_prefix_delta_l ..) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _)))))))
@@ -29,13 +29,13 @@ private theorem ra_generation_delta_l {n} (D t a X H k F T : Term n) :
 private noncomputable def pr_generation_at_m {m} (D t a X H n F T : Term m) : Formula 1 m :=
   .conj (pr_cut_m T D) (pr_base_m (ra_generation_m D t a X H n F T))
 
-private theorem pr_generation_at_closed_l {m} (D t a X H n F T : Term m)
+private theoremₛ pr_generation_at_closed_l {m} (D t a X H n F T : Term m)
     (hD : D.freeSupport = []) (ht : t.freeSupport = []) (ha : a.freeSupport = []) (hX : X.freeSupport = [])
     (hH : H.freeSupport = []) (hn : n.freeSupport = []) (hF : F.freeSupport = []) (hT : T.freeSupport = []) :
     (pr_generation_at_m D t a X H n F T).FreeClosed :=
   ⟨pr_cut_closed_l T D hT hD, pr_base_closed_l _ (ra_generation_m_freeClosed D t a X H n F T hD ht ha hX hH hn hF hT)⟩
 
-private theorem pr_generation_at_delta_l {m} (D t a X H n F T : Term m) :
+private theoremₛ pr_generation_at_delta_l {m} (D t a X H n F T) :
     Pr_delta_d (pr_generation_at_m D t a X H n F T) := .conj (.cut _ _) (.pure (ra_generation_delta_l ..))
 
 private noncomputable def pr_generation_body_m : Formula 1 8 :=
@@ -44,11 +44,11 @@ private noncomputable def pr_generation_body_m : Formula 1 8 :=
 noncomputable def pr_generation_m : Formula 1 1 :=
   .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE pr_generation_body_m))))))
 
-theorem pr_generation_closed_l : pr_generation_m.FreeClosed := by
+theoremₛ pr_generation_closed_l : pr_generation_m.FreeClosed := by
   change pr_generation_body_m.FreeClosed
   balance [pr_generation_at_closed_l, Eq.refl]
 
-theorem pr_generation_sigma1_l : Pr_sigma1_d pr_generation_m :=
+theoremₛ pr_generation_sigma1_l : Pr_sigma1_d pr_generation_m :=
   .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .bounded (pr_generation_at_delta_l ..)
 
@@ -57,15 +57,15 @@ noncomputable def pr_generation_pool_m : Formula 1 8 :=
   pr_all_m (.bound 7) (pr_generation_at_m (.bound 1) .newest (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2))
 
-theorem pr_generation_pool_closed_l : pr_generation_pool_m.FreeClosed := by
+theoremₛ pr_generation_pool_closed_l : pr_generation_pool_m.FreeClosed := by
   balance [pr_all_closed_l, Eq.refl, pr_generation_at_closed_l]
 
-theorem pr_generation_pool_delta_l : Pr_delta_d pr_generation_pool_m := .all _ (pr_generation_at_delta_l ..)
+theoremₛ pr_generation_pool_delta_l : Pr_delta_d pr_generation_pool_m := .all _ (pr_generation_at_delta_l ..)
 
 def Ra_covered_d (A C t : M.Domain) : Prop := ∃ a X Y,
   M.IsOrdinal a ∧ M.mem X C ∧ Ja_value_d A a X ∧ Ja_step_d A X Y ∧ M.mem t Y
 
-private theorem ra_generation_sound_l (Z : M.Models ZF) {ω A D t a X H n F T C : M.Domain}
+theoremₛ ra_generation_sound_l (Z : M.Models ZF) {ω A D t a X H n F T C}
     (hw : M.IsOmega ω) (hXC : M.mem X C) (cut : Ra_cut_d A T D) (hr : Ra_generation_d D t a X H n F T) :
     Ra_covered_d A C t := by
   let h := ZF.modelsKP Z
@@ -86,9 +86,9 @@ private theorem ra_generation_sound_l (Z : M.Models ZF) {ω A D t a X H n F T C 
   exact ⟨S, W, hs', hw, hcut⟩
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_generation_at_sat_l (h : M.Models KP) {c C A R : M.Domain}
+private theoremₛ pr_generation_at_sat_l (h : M.Models KP) {c C A R}
     (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) {m}
-    (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) m) (D t a X H n F T : Term m) :
+    (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) m) (D t a X H n F T) :
     Formula.satisfies ρ (pr_generation_at_m D t a X H n F T) ↔
       Ra_cut_d A (T.eval ρ).val (D.eval ρ).val ∧
       Ra_generation_d (D.eval ρ).val (t.eval ρ).val (a.eval ρ).val (X.eval ρ).val
@@ -99,16 +99,16 @@ private theorem pr_generation_at_sat_l (h : M.Models KP) {c C A R : M.Domain}
     simpa only [pr_eval_l] using (ra_generation_sat_l h h.1 (pr_env_l I (hs := hs) ρ) D t a X H n F T))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_generation_read_l (h : M.Models KP) {c C A R : M.Domain}
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1) :
+private theoremₛ pr_generation_read_l (h) ..
+    (hs hc) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1) :
     Formula.satisfies ρ pr_generation_m ↔
       ∃ a X H n F T D : {x // M.mem x C}, Ra_cut_d A T.val D.val ∧
         Ra_generation_d D.val (ρ.bound 0).val a.val X.val H.val n.val F.val T.val := by
   simp only [pr_generation_m, pr_generation_body_m, Formula.satisfies_exists_iff, pr_generation_at_sat_l I h hs hc]
   rfl
 
-private theorem pr_generation_pool_read_l (h : M.Models KP) {c C A R : M.Domain}
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 8) :
+private theoremₛ pr_generation_pool_read_l (h) ..
+    (hs hc) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 8) :
     Formula.satisfies ρ pr_generation_pool_m ↔ ∀ t : {x // M.mem x C}, M.mem t.val (ρ.bound 7).val →
       Ra_cut_d A (ρ.bound 1).val (ρ.bound 0).val ∧
       Ra_generation_d (ρ.bound 0).val t.val (ρ.bound 6).val (ρ.bound 5).val (ρ.bound 4).val
@@ -116,13 +116,12 @@ private theorem pr_generation_pool_read_l (h : M.Models KP) {c C A R : M.Domain}
   simp only [pr_generation_pool_m, pr_all_sat_l I h hs, pr_generation_at_sat_l I h hs hc]
   rfl
 
-theorem pr_generation_sound_l (Z : M.Models ZF) {ω c C A R : M.Domain} (hw : M.IsOmega ω)
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1)
+theoremₛ pr_generation_sound_l (Z) .. (hw hs hc) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1)
     (ht : Formula.satisfies ρ pr_generation_m) : Ra_covered_d A C (ρ.bound 0).val := by
   obtain_dep ⟨a, X, H, n, F, T, D, cut, hr⟩ := (pr_generation_read_l I (ZF.modelsKP Z) hs hc ρ).mp ht
   balance [ra_generation_sound_l, X.property]
 
-private theorem ra_generation_uniform_l (Z : M.Models ZF) {ω C A a B : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_generation_uniform_l (Z) {ω C A a B} (hw)
     (oa : M.IsOrdinal a) (ha : Ja_value_d A a C) (hB : M.mem B C) :
     ∃ a X H n F T D : {x // M.mem x C}, Ra_cut_d A T.val D.val ∧
       ∀ t, t = B ∨ M.mem t B → Ra_generation_d D.val t a.val X.val H.val n.val F.val T.val := by
@@ -146,15 +145,12 @@ private theorem ra_generation_uniform_l (Z : M.Models ZF) {ω C A a B : M.Domain
     fun t tm => ⟨ht, hxT, ra_history_congr_l Z hH (fun v hv => same v (ht X hxT v hv)),
       (ra_prefix_congr_l h ht same).mp hF, i, hi, U, hU, ei, tm.elim (fun e => e.symm ▸ hBU) (tu B hBU t)⟩⟩
 
-theorem pr_generation_total_l (Z : M.Models ZF) {ω c C A R a : M.Domain} (hw : M.IsOmega ω)
-    (hs : Spred_d I c C A R) (oa : M.IsOrdinal a) (ha : Ja_value_d A a C)
-    (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1) : Formula.satisfies ρ pr_generation_m := by
+theoremₛ pr_generation_total_l (Z) .. (hw hs oa ha ρ) : Formula.satisfies ρ pr_generation_m := by
   obtain_dep ⟨a, X, H, n, F, T, D, cut, spec⟩ := ra_generation_uniform_l Z hw oa ha (ρ.bound 0).property
   exact (pr_generation_read_l I (ZF.modelsKP Z) hs (ja_value_trans_l (ZF.models_kpi_l Z) ha) ρ).mpr
     ⟨a, X, H, n, F, T, D, cut, spec (ρ.bound 0).val (Or.inl rfl)⟩
 
-theorem pr_generation_pool_total_l (Z : M.Models ZF) {ω c C A R a B : M.Domain} (hw : M.IsOmega ω)
-    (hs : Spred_d I c C A R) (oa : M.IsOrdinal a) (ha : Ja_value_d A a C) (hB : M.mem B C) :
+theoremₛ pr_generation_pool_total_l (Z) .. (hw hs oa ha hB) :
     ∃ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 8,
       (ρ.bound 7).val = B ∧ Formula.satisfies ρ pr_generation_pool_m := by
   obtain_dep ⟨b, X, H, n, F, T, D, cut, spec⟩ := ra_generation_uniform_l Z hw oa ha hB
@@ -163,9 +159,8 @@ theorem pr_generation_pool_total_l (Z : M.Models ZF) {ω c C A R a B : M.Domain}
   exact ⟨ρ, rfl, (pr_generation_pool_read_l I (ZF.modelsKP Z) hs (ja_value_trans_l (ZF.models_kpi_l Z) ha) ρ).mpr
     (fun t ht => ⟨cut, spec t.val (Or.inr ht)⟩)⟩
 
-theorem pr_generation_pool_sound_l (Z : M.Models ZF) {ω c C A R : M.Domain} (hw : M.IsOmega ω)
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 8)
-    (sat : Formula.satisfies ρ pr_generation_pool_m) {t : M.Domain} (ht : M.mem t (ρ.bound 7).val) :
+theoremₛ pr_generation_pool_sound_l (Z) .. (hw hs hc ρ)
+    (sat : Formula.satisfies ρ pr_generation_pool_m) {t} (ht : M.mem t (ρ.bound 7).val) :
     Ra_covered_d A C t := by
   have ⟨cut, spec⟩ := (pr_generation_pool_read_l I (ZF.modelsKP Z) hs hc ρ).mp sat
     ⟨t, hc _ (ρ.bound 7).property t ht⟩ ht

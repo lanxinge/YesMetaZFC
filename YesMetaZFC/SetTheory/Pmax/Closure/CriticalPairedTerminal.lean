@@ -20,8 +20,8 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 实际替换及超限依赖选择收全配对历史。末表同时保留每一原 Ulam 请求和旧位决定。 -/
-theorem cl_paired_history_l
-    {ω Ω z c X R κ J P A B B₁ U D E₀ g : M.Domain}
+theoremₛ cl_paired_history_l
+    {ω Ω z c X R κ J P A B B₁ U D E₀ g}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P)
     (size : M.CardinalLessOrEqual I X ω) (iter : Co_iterable_d Z ω Ω z c κ J)
@@ -31,7 +31,7 @@ theorem cl_paired_history_l
     (apart : ∀ i, M.mem i E₀ → ¬ M.mem i D)
     (kept : ∀ t W, Rd_entry_d t W U → M.MemberSubset W D)
     (dis : ∀ p q C D, Rd_entry_d p C U → Rd_entry_d q D U → p ≠ q → ∀ a, M.mem a C → ¬ M.mem a D)
-    {S : M.Domain} (points : ∀ a, M.mem a E₀ → Cl_root_point_d CM ω z c κ J S a) :
+    {S} (points : ∀ a, M.mem a E₀ → Cl_root_point_d CM ω z c κ J S a) :
     ∃ η F T Q G H E, M.SuccessorOf η Ω ∧
       M.IsRecursiveSequence I (Cl_pair_next_d Z ω Ω z c κ J U A B g) F η ∧
       Co_history_d Z ω Ω z c κ J U η T Q G H E ∧
@@ -102,7 +102,7 @@ set_predicate Cl_canonical_match_d / cl_canonical_match_m (D γ π A B) in M usi
   ⟪∀ i ∈ D, ∃ j, cl_otp_sat_l(i,γ,π,j) ∧ (i ∈ A ↔ j ∈ B)⟫
 
 /-- (E2) 和 (E3) 共享同一个原根箭头、传递末行和实际 NS 迹。 -/
-theorem cl_paired_terminal_l {ω Ω z c X R κ J P m NS A B B₁ : M.Domain}
+theoremₛ cl_paired_terminal_l {ω Ω z c X R κ J P m NS A B B₁}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ x, ¬ M.mem x z) (meas : Measurable_d I m) (ns : Ns_ideal_d Ω NS)
     (root : Co_row_d Z ω c X R κ J P) (size : M.CardinalLessOrEqual I X ω)

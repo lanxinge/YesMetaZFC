@@ -14,7 +14,7 @@ variable (Z : M.Models ZF)
 local_alias "K₀" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K₀
 
-private theorem co_condition_ordinal_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
+private theoremₛ co_condition_ordinal_l {ω Ω z p} (P : Co_pmax_condition_d Z ω Ω z p)
     (x : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain) :
     (smdl_structure_l I (R := P.R) P.src.1.2.1).IsOrdinal x ↔ M.IsOrdinal x.val := by
   let L := smdl_structure_l I (R := P.R) P.src.1.2.1
@@ -24,8 +24,8 @@ private theorem co_condition_ordinal_l {ω Ω z p : M.Domain} (P : Co_pmax_condi
       (KP.ord0_sat_l K₀ (image_env_l Subtype.val ρ) .newest))
 
 /-- 实际遗传可数证书给出上方传递行内的根载体计数图。 -/
-theorem co_hc_root_count_l {ω Ω z p d D R : M.Domain}
-    (P : Co_pmax_condition_d Z ω Ω z p) (src : Smem_d I d D R) (tr : M.TransitiveSet D)
+theoremₛ co_hc_root_count_l {ω Ω z p d D R}
+    (P) (src : Smem_d I d D R) (tr : M.TransitiveSet D)
     (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (wD : M.mem ω D)
     (count : Kh_counted_in_d D ω p) : ∃ f, M.mem f D ∧ M.IsSetInjectionFromTo I f P.D ω := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -43,8 +43,8 @@ theorem co_hc_root_count_l {ω Ω z p d D R : M.Domain}
   exact ⟨e.val,e.property,by balance [Iff.mp, co_injection_inside_l, e.property]⟩
 
 /-- 严格加强抬高条件的第一不可数序数。遗传可数证书在上方实际模型内把旧高度计数。 -/
-theorem co_strength_height_strict_l {ω Ω z p q : M.Domain}
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ co_strength_height_strict_l {ω Ω z p q}
+    (P) (Q : Co_pmax_condition_d Z ω Ω z q)
     (pq : Co_pmax_lt_d Z P Q) : M.mem P.k.val Q.k.val := by
   let L := smdl_structure_l I (R := Q.R) Q.src.1.2.1
   let K := Q.kpD
@@ -63,8 +63,8 @@ theorem co_strength_height_strict_l {ω Ω z p q : M.Domain}
   exact (mem k Q.k).mp ((Q.height.2 k ord).mpr (ww ▸ size))
 
 /-- 条件内部对自然数方块的实际编号。使用规范有限方块的图，保留原集合值。 -/
-private theorem co_strength_omega_square_l {ω Ω z q : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (Q : Co_pmax_condition_d Z ω Ω z q) :
+private theoremₛ co_strength_omega_square_l ..
+    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (Q) :
     ∃ U C, M.mem U Q.D ∧ M.mem C Q.D ∧ M.IsCartesianProduct I U ω ω ∧ M.IsSetInjectionFromTo I C U ω := by
   let L := smdl_structure_l I (R := Q.R) Q.src.1.2.1
   let e : L.Domain → M.Domain := Subtype.val
@@ -96,9 +96,9 @@ private theorem co_strength_omega_square_l {ω Ω z q : M.Domain}
     Eq.mp (congrArg (fun v => M.IsSetInjectionFromTo I C.val U.val v) Q.omega_eq) j⟩
 
 /-- 给定加强模型内的完整实际档案，精确识别末索引。并返回末索引以下各行的内部计数图。 -/
-theorem co_strength_end_index_l {ω Ω z p q P₀ α T N G H B l d Y S j : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ co_strength_end_index_l {ω Ω z p q P₀ α T N G H B l d Y S j}
+    (wf hw) (zero : ∀ x, ¬ M.mem x z)
+    (P Q)
     (row : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀) (counted : Kh_counted_in_d Q.D ω p)
     (diag : It_diagram_d I ω α T N G) (last : M.SuccessorOf α l)
     (lin : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T) (zc : Rd_entry_d z P.c N)
@@ -161,7 +161,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 每次实际加强都有一个在上方条件中完整可读的 κ 长迭代，κ 为上方条件的第一不可数序数。 -/
-theorem co_strength_full_length_l {ω Ω z p q : M.Domain}
+theoremₛ co_strength_full_length_l {ω Ω z p q}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q) (pq : Co_pmax_lt_d Z P Q) :
     ∃ α T N G H B d Y S j J', M.SuccessorOf α Q.k.val ∧ It_diagram_d I ω α T N G ∧

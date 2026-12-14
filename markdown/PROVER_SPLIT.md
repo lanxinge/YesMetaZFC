@@ -8,7 +8,7 @@
 
 | 目录或模块路径 | 职责说明 |
 | --- | --- |
-| [`YesMetaZFC/Tactic.lean`](../YesMetaZFC/Tactic.lean) 及 `YesMetaZFC/Tactic/` | 轻量证明策略实现与统一导出入口（策略声明位于 `Tactic` 命名空间） |
+| [`YesMetaZFC/Tactic.lean`](../YesMetaZFC/Tactic.lean) 及 `YesMetaZFC/Tactic/` | [数学 DSL 与证明策略](../YesMetaZFC/Tactic/README.md) 的统一入口，数学对象保留各领域的命名空间 |
 | `YesMetaZFC/Logic/FirstOrder/FormalSystem/Arithmetic/` | 对象理论算术化、内部证明轨迹、语法/证明正反射与对角化不动点构造 |
 | [`QuineEncoding/Induction.lean`](../YesMetaZFC/Logic/FirstOrder/FormalSystem/QuineEncoding/Induction.lean) | Quotation 语法构造封闭性归纳 |
 | [`Logic/FirstOrder/FunctionFreeDelta0.lean`](../YesMetaZFC/Logic/FirstOrder/FunctionFreeDelta0.lean) | 无函数符号的 $\Delta_0$ 公式片段 |

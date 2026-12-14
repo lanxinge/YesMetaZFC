@@ -22,18 +22,18 @@ set_predicate Tc_prefix_bound_d / tc_prefix_bound_m (α P s X) in M using I :=
 variable (Z : M.Models ZF)
 
 include Z in
-private theorem tc_prefix_bound_exists_l {α P s : M.Domain} (hs : M.IsTransfiniteSequence I s) :
+private theoremₛ tc_prefix_bound_exists_l {α P s} (hs : M.IsTransfiniteSequence I s) :
     ∃ X, Tc_prefix_bound_d I α P s X := by
   obtain_dep ⟨i,hi⟩ := hs
-  obtain_dep ⟨R,hR⟩ := ZF.exists_range_of_setFunction Z I hi.2.1 hi.2.2
-  obtain_dep ⟨B,hB⟩ := KP.exists_union (ZF.modelsKP Z) R
-  obtain_dep ⟨C,hC⟩ := ZF.exists_cartesianProduct Z I α B
-  obtain_dep ⟨E,hE⟩ := ZF.exists_powerSet Z C
-  obtain_dep ⟨X,hX⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) E P
+  obtainₛ R, hR := ⟪ranₛ(s)⟫ via hi.2
+  obtainₛ B, hB := ⟪⋃R⟫
+  obtainₛ C, hC := ⟪α × B⟫ using I
+  obtainₛ E, hE := ⟪𝒫(C)⟫
+  obtainₛ X, hX := ⟪E ∪ P⟫
   exact_pack ⟨X,R,B,C,E,hR,hB,hC,hE,hX⟩
 
 include Z in
-private theorem tc_prefix_bound_unique_l {α P s X Y : M.Domain}
+private theoremₛ tc_prefix_bound_unique_l {α P s X Y}
     (h : Tc_prefix_bound_d I α P s X) (g : Tc_prefix_bound_d I α P s Y) : X = Y := by
   obtain_dep ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := h
   obtain_dep ⟨R',B',C',E',gr,gb,gc,ge,gy⟩ := g
@@ -51,7 +51,7 @@ private noncomputable def tc_layer_s (Φ : Lr_family) : BinarySchema 2 := {
   code := closedₛ .existsE (.conj (tc_prefix_bound_m (𝒞 := 𝒞) (.bound 3) (.bound 4) (.bound 2) .newest)
     (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))) }
 
-private theorem tc_layer_denote_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 2) (s Y : M.Domain) :
+private theoremₛ tc_layer_denote_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 2) (s Y : M.Domain) :
     (tc_layer_s (𝒞 := 𝒞) Φ).denote ρ s Y ↔ ∃ X, Tc_prefix_bound_d I (ρ.bound 0) (ρ.bound 1) s X ∧ Lr_next_d I Φ X Y := by
   simp only [tc_layer_s,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     tc_prefix_bound_sat_l I,lr_next_sat_l I hE]
@@ -60,7 +60,7 @@ private theorem tc_layer_denote_l (hE : Extensional M) (Φ : Lr_family) (ρ : En
 include Z in
 /-- 在 ZF 中预先构造实际的逐阶段见证层。对任意此前从这些层取值的序列，
     在对应层内寻找后继只需验证原公式确有见证。 -/
-theorem ZF.transfinite_choice_layers_l {n} {ω α a : M.Domain} (hw : M.IsOmega ω) (ha : M.IsOrdinal α)
+theoremₛ ZF.transfinite_choice_layers_l {n} {ω α a} (hw : M.IsOmega ω) (ha : M.IsOrdinal α)
     (φ : BinarySchema n) (ρ : Env M n) :
     ∃ Q, M.IsSequenceOfLength I Q α ∧ ∀ i Y, M.PairMember I i Y Q → M.mem a Y ∧
       ∀ f, M.IsSequenceOfLength I f i →
@@ -125,16 +125,16 @@ end Selection
 
 /-- 允许一步关系依赖整个旧序列，并且有多个可行后继。选择在对象模型中的一个集合上完成。
     只要求对已经服从该关系的初段确有延拓。 -/
-theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Domain}
-    (hw : M.IsOmega ω) (ha : M.IsOrdinal α) (φ : BinarySchema n) (ρ : Env M n)
+theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
+    (hw ha φ ρ)
     (step : ∀ i s, M.mem i α → M.IsRecursiveSequence I (φ.denote ρ) s i → ∃ y, φ.denote ρ s y) :
     ∃ F, M.IsRecursiveSequence I (φ.denote ρ) F α := by
   classical
   let Z := ZFC.models_zf_l CM
-  obtain_dep ⟨a,_ha⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ a, _ha := ⟪∅[M]⟫
   obtain_dep ⟨Q,hQ,budget⟩ := ZF.transfinite_choice_layers_l I Z (a := a) hw ha φ ρ
-  obtain_dep ⟨R,hR⟩ := ZF.exists_range_of_setFunction Z I hQ.2.1 hQ.2.2
-  obtain_dep ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP Z) R
+  obtainₛ R, hR := ⟪ranₛ(Q)⟫ via hQ.2
+  obtainₛ U, hU := ⟪⋃R⟫
   obtain_dep ⟨K,select⟩ := ZFC.selector_l CM I U
   let η : Env M (n+4) := (((ρ.push a).push K).push Q).push α
   let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
@@ -194,14 +194,7 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
     exact ⟨Y,iY,pick.elim (fun h => ((hA y).mp h.1).1) (fun h => h.2.symm ▸ (budget i Y iY).1)⟩
   refine ⟨F,hF.1,?_⟩
   have good : ∀ i, M.mem i α → Tc_row_ok_d I φ ρ F i := by
-    let g : Fin n → Term (n+2) := fun j => .bound ⟨j.val+2,by omega⟩
-    let χ : UnarySchema (n+1) := {
-      code := closedₛ[tc_row_ok_m_freeClosed φ g _ _ (fun _ => rfl) rfl rfl] .neg (tc_row_ok_m (𝒞 := 𝒞) φ g (.bound 1) .newest) }
-    obtain_dep ⟨C,hC⟩ := ZF.separation_exists_d Z χ (ρ.push F) α
-    have sat i : χ.denote (ρ.push F) i ↔ ¬ Tc_row_ok_d I φ ρ F i := by
-      simp only [schema_read, χ, Formula.satisfies_neg_iff]
-      balance [not_congr, tc_row_ok_sat_l]
-    have bad i : M.mem i C ↔ M.mem i α ∧ ¬ Tc_row_ok_d I φ ρ F i := (hC i).trans (and_congr_right fun _ => sat i)
+    obtainₛ C, bad := ⟪i ∈ α | ¬ Tc_row_ok_d[φ] (ρ, F, i)⟫ using I
     intro j hj
     apply Classical.byContradiction
     intro bj

@@ -33,7 +33,7 @@ noncomputable def syntax_numeral_code : Nat → Code
         code_consₘ(syntax_numeral_code number, code_nilₘ))
 
 @[simp]
-theorem syntax_numeral_code_eq_quote_term (number : Nat) :
+theoremₛ syntax_numeral_code_eq_quote_term (number : Nat) :
     syntax_numeral_code number =
       (quote_term
         (finite_numeral_term (bound := []) (free := []) number) :
@@ -83,13 +83,13 @@ noncomputable def syntax_numeral_coding_theory : SetTheory :=
 
 derive_theory_subset formal_language_encoding_theory ⊆ syntax_numeral_coding_theory
 
-private theorem syntax_numeral_code_axiom_derives :
+private theoremₛ syntax_numeral_code_axiom_derives :
     ([] : Context signature []) ⊢ₘ[syntax_numeral_coding_theory]
       Formula.fromSentence syntax_numeral_code_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
-theorem syntax_numeral_code_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ syntax_numeral_code_definition_instance_derives
+    {free} {Γ}
     (number candidate : SetOpenTerm free) :
     Γ ⊢ₘ[syntax_numeral_coding_theory]
       syntax_numeral_code_definition_instance number candidate := by

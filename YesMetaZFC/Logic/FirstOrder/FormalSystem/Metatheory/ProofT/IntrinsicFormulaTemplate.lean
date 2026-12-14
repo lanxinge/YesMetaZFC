@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Language
+import YesMetaZFC.Tactic.DSL.BasicSetTheory
 import YesMetaZFC.Logic.FirstOrder.Derivation.Substitution.Algebra
 import YesMetaZFC.Logic.FirstOrder.FreshVariable
 import YesMetaZFC.Logic.FirstOrder.LevyHierarchy
@@ -39,7 +39,7 @@ noncomputable def instantiate
     VariableSubstitution.empty substitution
 
 /-- 模板 body 的 `Delta0` 分类沿类型化实例化直接保持。 -/
-theorem instantiate_delta0
+theoremₛ instantiate_delta0
     {templateFree bound free : SetContext}
     {ℬ : Formula.LevyBound signature}
     (template : FormulaTemplate templateFree)
@@ -50,9 +50,9 @@ theorem instantiate_delta0
       (template.instantiate substitution) := by balance [Formula.IsDelta0.substituteMapped]
 
 /-- 模板实例化再做任意替换时，直接复合槽位项而不重复遍历模板树。 -/
-@[simp] theorem instantiate_substituteMapped
+@[simp] theoremₛ instantiate_substituteMapped
     {templateFree sourceBound sourceFree targetBound targetFree : SetContext}
-    (template : FormulaTemplate templateFree)
+    (template)
     (substitution :
       VariableSubstitution signature templateFree sourceBound sourceFree)
     (boundSubstitution :
@@ -79,9 +79,9 @@ theorem instantiate_delta0
     rfl
 
 /-- 模板实例化与顶部 bound 替换交换，公式树只遍历一次。 -/
-@[simp] theorem instantiate_top
+@[simp] theoremₛ instantiate_top
     {templateFree bound free : SetContext}
-    (template : FormulaTemplate templateFree)
+    (template)
     (substitution :
       VariableSubstitution signature templateFree
         (SetSort.set :: bound) free)
@@ -96,9 +96,9 @@ theorem instantiate_delta0
 
 
 /-- 模板实例化与规范 bound 打开交换，公式树只遍历一次。 -/
-@[simp] theorem instantiate_openBoundTop
+@[simp] theoremₛ instantiate_openBoundTop
     {templateFree free : SetContext}
-    (template : FormulaTemplate templateFree)
+    (template)
     (substitution :
       VariableSubstitution signature templateFree [SetSort.set] free) :
     Formula.openBoundTop (σ := signature) SetSort.set
@@ -110,8 +110,8 @@ theorem instantiate_delta0
 
 
 /-- 顶部实例化的映射表示直接恢复穿过 binder 的项。 -/
-@[simp] theorem term_substituteMapped_instantiateTop_weakenBound
-    {bound free : SetContext}
+@[simp] theoremₛ term_substituteMapped_instantiateTop_weakenBound
+    {bound free}
     (term replacement : SetTerm bound free) :
     (term.weakenBound SetSort.set).substituteMapped
         (VariableSubstitution.instantiateTop replacement)
@@ -120,7 +120,7 @@ theorem instantiate_delta0
   balance [Term.instantiateTop_weakenBound]
 
 /-- 两层 binder 下替换外层槽位时，内层弱化保持并直接恢复原项。 -/
-@[simp] theorem term_substituteMapped_liftBound_instantiateTop_two_weakenBound
+@[simp] theoremₛ term_substituteMapped_liftBound_instantiateTop_two_weakenBound
     {bound free : SetContext}
     {outerSort innerSort resultSort : SetSort}
     (term : Term signature bound free resultSort)
@@ -200,14 +200,11 @@ noncomputable def apply_four
           (VariableSubstitution.cons fourth VariableSubstitution.empty))))
 
 /-- 单参数模板的实例化与后续替换交换。 -/
-@[simp] theorem apply_one_substituteMapped
+@[simp] theoremₛ apply_one_substituteMapped
     (template : Unary)
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+    ..
     (term : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     (template.apply_one term).substituteMapped
         boundSubstitution freeSubstitution =
       template.apply_one
@@ -224,14 +221,11 @@ noncomputable def apply_four
 
 
 /-- 双参数模板的实例化与后续替换交换。 -/
-@[simp] theorem apply_two_substituteMapped
+@[simp] theoremₛ apply_two_substituteMapped
     (template : Binary)
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+    ..
     (left right : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     (template.apply_two left right).substituteMapped
         boundSubstitution freeSubstitution =
       template.apply_two
@@ -252,11 +246,11 @@ noncomputable def apply_four
 
 
 /-- 单参数模板沿 free 上下文顶部弱化。 -/
-@[simp] theorem apply_one_weakenFree
-    (template : Unary)
-    {bound free : SetContext}
+@[simp] theoremₛ apply_one_weakenFree
+    (template)
+    {bound free}
     (introduced : SetSort)
-    (term : SetTerm bound free) :
+    (term) :
     (template.apply_one term).weakenFree introduced =
       template.apply_one (term.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
@@ -266,10 +260,10 @@ noncomputable def apply_four
   balance [Term.substituteMapped_of_renaming]
 
 /-- 双参数模板沿 free 上下文顶部弱化。 -/
-@[simp] theorem apply_two_weakenFree
-    (template : Binary)
-    {bound free : SetContext}
-    (introduced : SetSort)
+@[simp] theoremₛ apply_two_weakenFree
+    (template)
+    {bound free}
+    (introduced)
     (left right : SetTerm bound free) :
     (template.apply_two left right).weakenFree introduced =
       template.apply_two (left.weakenFree introduced)
@@ -282,9 +276,9 @@ noncomputable def apply_four
   · balance [Term.substituteMapped_of_renaming]
 
 /-- 单参数模板以顶部 bound 变量为参数时直接执行 β 归约。 -/
-@[simp] theorem apply_one_instantiateTop_bvar
-    (template : Unary)
-    {free : SetContext}
+@[simp] theoremₛ apply_one_instantiateTop_bvar
+    (template)
+    {free}
     (replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
         (template.apply_one (.bvar .here)) =
@@ -292,9 +286,9 @@ noncomputable def apply_four
 
 
 /-- 双参数模板的首参数为顶部 bound 变量时直接执行 β 归约。 -/
-@[simp] theorem apply_two_instantiateTop_bvar
-    (template : Binary)
-    {free : SetContext}
+@[simp] theoremₛ apply_two_instantiateTop_bvar
+    (template)
+    {free}
     (right replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
         (template.apply_two (.bvar .here)
@@ -307,14 +301,11 @@ noncomputable def apply_four
 
 
 /-- 三参数模板的实例化与后续替换交换。 -/
-@[simp] theorem apply_three_substituteMapped
+@[simp] theoremₛ apply_three_substituteMapped
     (template : Ternary)
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+    ..
     (first second third : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     (template.apply_three first second third).substituteMapped
         boundSubstitution freeSubstitution =
       template.apply_three
@@ -339,14 +330,11 @@ noncomputable def apply_four
 
 
 /-- 四参数模板的实例化与后续替换交换。 -/
-@[simp] theorem apply_four_substituteMapped
+@[simp] theoremₛ apply_four_substituteMapped
     (template : Quaternary)
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+    ..
     (first second third fourth : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     (template.apply_four first second third fourth).substituteMapped
         boundSubstitution freeSubstitution =
       template.apply_four
@@ -398,12 +386,12 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
     template.apply_four first second third fourth
 
 /-- 四参数模板与任意顶部 bound 实例化交换。 -/
-@[simp] theorem apply_four_instantiateTop_arguments
-    (template : Quaternary)
+@[simp] theoremₛ apply_four_instantiateTop_arguments
+    (template)
     {bound free : SetContext}
     (first second third fourth :
       SetTerm (SetSort.set :: bound) free)
-    (replacement : SetTerm bound free) :
+    (replacement) :
     Formula.instantiateTop replacement
         (template first second third fourth) =
       template
@@ -414,11 +402,10 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
 
 
 /-- 三参数模板与任意顶部 bound 实例化交换。 -/
-@[simp] theorem apply_three_instantiateTop_arguments
-    (template : Ternary)
-    {bound free : SetContext}
-    (first second third : SetTerm (SetSort.set :: bound) free)
-    (replacement : SetTerm bound free) :
+@[simp] theoremₛ apply_three_instantiateTop_arguments
+    (template)
+    {bound free}
+    (first second third replacement) :
     Formula.instantiateTop replacement
         (template first second third) =
       template
@@ -428,9 +415,9 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
 
 
 /-- 三参数模板直接穿过规范 bound 打开。 -/
-@[simp] theorem apply_three_openBoundTop_arguments
-    (template : Ternary)
-    {free : SetContext}
+@[simp] theoremₛ apply_three_openBoundTop_arguments
+    (template)
+    {free}
     (first second third : SetTerm [SetSort.set] free) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (template first second third) =
@@ -442,9 +429,9 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
 
 
 /-- 四参数模板直接穿过规范 bound 打开。 -/
-@[simp] theorem apply_four_openBoundTop_arguments
-    (template : Quaternary)
-    {free : SetContext}
+@[simp] theoremₛ apply_four_openBoundTop_arguments
+    (template)
+    {free}
     (first second third fourth : SetTerm [SetSort.set] free) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (template first second third fourth) =
@@ -457,10 +444,10 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
 
 
 /-- 单参数模板穿过一个新 bound 槽位后直接顶部实例化。 -/
-@[simp] theorem apply_one_instantiateTop
-    (template : Unary)
-    {bound free : SetContext}
-    (term replacement : SetTerm bound free) :
+@[simp] theoremₛ apply_one_instantiateTop
+    (template)
+    {bound free}
+    (term replacement) :
     Formula.instantiateTop replacement
       (template
         (term.weakenBound SetSort.set ·ₘ (.bvar .here))) =
@@ -472,10 +459,10 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
     term_substituteMapped_instantiateTop_weakenBound, VariableSubstitution.instantiateTop]
 
  /-- 单参数模板的底层替换表示同样直接恢复。 -/
-@[simp] theorem apply_one_substituteMapped_instantiateTop
-    (template : Unary)
-    {bound free : SetContext}
-    (term replacement : SetTerm bound free) :
+@[simp] theoremₛ apply_one_substituteMapped_instantiateTop
+    (template)
+    {bound free}
+    (term replacement) :
     Formula.substituteMapped
         (VariableSubstitution.instantiateTop replacement)
         VariableSubstitution.freeId
@@ -490,10 +477,10 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
   balance [apply_one_instantiateTop]
 
 /-- 双参数模板穿过一个新 bound 槽位后直接顶部实例化。 -/
-@[simp] theorem apply_two_instantiateTop
-    (template : Binary)
-    {bound free : SetContext}
-    (left right replacement : SetTerm bound free) :
+@[simp] theoremₛ apply_two_instantiateTop
+    (template)
+    {bound free}
+    (left right replacement) :
     Formula.instantiateTop replacement
       (template
         (left.weakenBound SetSort.set ·ₘ (.bvar .here))
@@ -507,9 +494,9 @@ noncomputable instance quaternary_coe_fun : CoeFun Quaternary
 
 
 /-- 四参数模板穿过一个新 bound 槽位后直接顶部实例化。 -/
-@[simp] theorem apply_four_instantiateTop
-    (template : Quaternary)
-    {bound free : SetContext}
+@[simp] theoremₛ apply_four_instantiateTop
+    (template)
+    {bound free}
     (first second third fourth replacement : SetTerm bound free) :
     Formula.instantiateTop replacement
       (template

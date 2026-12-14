@@ -9,7 +9,7 @@ variable {M : Structure.{u}}
 
 noncomputable def co_predense_body_m : Formula 1 2 := ns_predense_fam_m (.bound 0) (.bound 1)
 
-@[simp] theorem co_predense_closed_l : co_predense_body_m.FreeClosed :=
+@[simp] theoremₛ co_predense_closed_l : co_predense_body_m.FreeClosed :=
   ns_predense_fam_m_freeClosed _ _ rfl rfl
 
 variable (J : kpair_convention_l.Interpretation M) in
@@ -40,7 +40,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 可数反射模型内重做实际预算与主条件反证，故不用反射整个 Woodin 目标的选择过程。 -/
-private theorem co_safe_window_countable_l {ω κ η E P Q b k A ν : M.Domain}
+private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
     (enum : Nat → M.Domain) (onto : Function.Surjective enum)
     (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η)
     (rank : V_d I η E) (nη : M.mem ν η) (col : Lcoll_d I ω κ η P Q)
@@ -115,11 +115,8 @@ private set_predicate Co_safe_input_d / co_safe_input_m (ω κ η E P Q b k A ν
 
 /-- 任意背景 ZFC 模型中，从 Woodin 与实际 nice 阵列取得同一个安全首段。
     只反射原有限资料与结论，两个泛型和整个强超幂的选择均在可数反射模型内完成。 -/
-theorem co_lcoll_woodin_semiproper_l {ω κ η E P Q b k A ν : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsHartogsNumber I κ ω) (wd : Woodin_d I η)
-    (rank : V_d I η E) (nη : M.mem ν η) (col : Lcoll_d I ω κ η P Q)
-    (empty : ∀ x, ¬ M.mem x b) (ck : Check_d M b κ k)
-    (array : Ns_nice_array_d I ω κ η E b P Q A) :
+theoremₛ co_lcoll_woodin_semiproper_l ..
+    (hw hκ wd rank nη col empty ck array) :
     Co_safe_window_d I ω κ η E b k A ν := by
   let ρ : Env M 10 := ⟨fun i => [ω,κ,η,E,P,Q,b,k,A,ν].get i,fun _ => b⟩
   let φ : Formula 1 10 := co_safe_input_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
@@ -144,10 +141,10 @@ theorem co_lcoll_woodin_semiproper_l {ω κ η E P Q b k A ν : M.Domain}
 
 /-- 在实际首段泛型中，安全窗口的规范名称逐行给出预稠密的半适当族，
     且它的所有成员都来自原行在首段内的同一份名称。 -/
-theorem co_safe_row_value_l {ω κ b k δ E B R U t : M.Domain}
+theoremₛ co_safe_row_value_l {ω κ b k δ E B R U t}
     (safe : Co_safe_name_d I ω κ b k δ E B R U t)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G) (bg : G b)
-    (ck : Check_d M b κ k)
+    (O : Cond_order_d M B R B) {G} (g : Generic_d M B R B G) (bg : G b)
+    (ck)
     (e : M.Domain → (extension_l M Z B R B G).Domain)
     (ev : ∀ x t, Check_d M b x t → Qval_d M B R B G t (e x)) :
     let F := extension_l M Z B R B G

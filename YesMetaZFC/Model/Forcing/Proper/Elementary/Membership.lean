@@ -19,7 +19,7 @@ local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR
 
 include hX in
-theorem smem_pair_l (p a b : (L).Domain) : Pair_d L p a b ↔ Pair_d M p.val a.val b.val := by
+theoremₛ smem_pair_l (p a b : (L).Domain) : Pair_d L p a b ↔ Pair_d M p.val a.val b.val := by
   constructor
   · intro h x
     constructor
@@ -35,13 +35,13 @@ theorem smem_pair_l (p a b : (L).Domain) : Pair_d L p a b ↔ Pair_d M p.val a.v
       (or_congr ⟨Subtype.ext, congrArg Subtype.val⟩ ⟨Subtype.ext, congrArg Subtype.val⟩))
 
 include hX in
-theorem smem_single_l (p a : (L).Domain) : (L).IsSingletonOf p a ↔ M.IsSingletonOf p.val a.val := by
+theoremₛ smem_single_l (p a) : (L).IsSingletonOf p a ↔ M.IsSingletonOf p.val a.val := by
   have conv {K : SetTheory.Structure} (p a : K.Domain) : K.IsSingletonOf p a ↔ Pair_d K p a a := by
     simp only [Structure.IsSingletonOf, Pair_d, or_self]
   exact (conv p a).trans ((smem_pair_l I hM hR hX p a a).trans (conv p.val a.val).symm)
 
 include hX in
-theorem smem_kpair_l (p a b : (L).Domain) : KPair_d L p a b ↔ KPair_d M p.val a.val b.val := by
+theoremₛ smem_kpair_l (p a b) : KPair_d L p a b ↔ KPair_d M p.val a.val b.val := by
   constructor
   · rintro ⟨s, t, hs, ht, hp⟩
     exact ⟨s.val, t.val, by balance [Iff.mp, smem_single_l] ,
@@ -53,7 +53,7 @@ theorem smem_kpair_l (p a b : (L).Domain) : KPair_d L p a b ↔ KPair_d M p.val 
       by balance [Iff.mpr, smem_pair_l] , by balance [Iff.mpr, smem_pair_l]⟩
 
 include hX in
-theorem smem_entry_l (a b F : (L).Domain) : Entry_d L a b F ↔ Entry_d M a.val b.val F.val := by
+theoremₛ smem_entry_l (a b F : (L).Domain) : Entry_d L a b F ↔ Entry_d M a.val b.val F.val := by
   constructor
   · rintro ⟨p, hp, hpF⟩
     exact ⟨p.val, by balance [Iff.mp, smem_kpair_l] , (smem_member_l I hM hR p F).mp hpF⟩
@@ -64,7 +64,7 @@ theorem smem_entry_l (a b F : (L).Domain) : Entry_d L a b F ↔ Entry_d M a.val 
 include hX in
 omit hM in
 /-- 只要实际关系图和第二坐标属于 N，任何存在的第一坐标见证都可取在 N 中。 -/
-theorem selem_entry_witness_l (hZF : M.Models ZF) {ω d N S F p} (hω : M.IsOmega ω)
+theoremₛ selem_entry_witness_l (hZF : M.Models ZF) {ω d N S F p} (hω : M.IsOmega ω)
     (hS : Ssub_d I c d X R N S) (h : Selem_d I ω c d) (hF : M.mem F N) (hp : M.mem p N)
     (he : ∃ s, Entry_d M s p F) : ∃ s, M.mem s N ∧ Entry_d M s p F := by
   let A := smdl_structure_l I (R := R) hS.source.2.1
@@ -87,8 +87,7 @@ theorem selem_entry_witness_l (hZF : M.Models ZF) {ω d N S F p} (hω : M.IsOmeg
 include hX in
 omit hM in
 /-- 内部初等模型对其中实际函数图的求值封闭，只使用图的单值性。 -/
-theorem selem_entry_value_l (hZF : M.Models ZF) {ω d N S F p q} (hω : M.IsOmega ω)
-    (hS : Ssub_d I c d X R N S) (h : Selem_d I ω c d) (hF : M.mem F N) (hp : M.mem p N)
+theoremₛ selem_entry_value_l (hZF) {ω d N S F p q} (hω hS h hF hp)
     (hf : ∀ i s t, Entry_d M i s F → Entry_d M i t F → s = t) (hpq : Entry_d M p q F) : M.mem q N := by
   let A := smdl_structure_l I (R := R) hS.source.2.1
   let Q := smdl_structure_l I (R := S) hS.target.2.1

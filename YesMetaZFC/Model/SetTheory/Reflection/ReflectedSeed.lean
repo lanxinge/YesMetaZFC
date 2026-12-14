@@ -14,7 +14,7 @@ import YesMetaZFC.SetTheory.Descriptive.Game.GameWitness
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthImage
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 有限反射下固定可数传递种子的测试壳
 
@@ -43,7 +43,7 @@ structure Rf_hull_d (ω T : M.Domain) (Φ : List Lr_formula) {n} (v : Fin n → 
   params : ∀ i, ∃ x, Rd_entry_d x (v i) π
 
 /-- 极限秩层的配对闭包沿反坍塌反射；不要求测试壳满足 KP。 -/
-theorem Rf_hull_d.pairs_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.pairs_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) :
     ∀ a b : (smdl_structure_l I (R := R) h.model.1.2.1).Domain, ∃ p,
@@ -64,9 +64,8 @@ theorem Rf_hull_d.pairs_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_form
       (fun e => Or.inr (Subtype.ext e)),fun e => e.elim (fun e => Or.inl (congrArg Subtype.val e))
         (fun e => Or.inr (congrArg Subtype.val e))⟩)
 
-theorem Rf_hull_d.formula_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
-    {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
-    (hw : M.IsOmega ω) {m} (φ : Formula 1 m) (hc : φ.FreeClosed) (mem : (⟨m,φ,hc⟩ : Lr_formula) ∈ Φ)
+theoremₛ Rf_hull_d.formula_l .. {Φ}
+    {n} {v} (h hw) {m} (φ : Formula 1 m) (hc : φ.FreeClosed) (mem : (⟨m,φ,hc⟩ : Lr_formula) ∈ Φ)
     (ρ : Env (smdl_structure_l I (R := R) h.model.1.2.1) m) (η : Env M m)
     (images : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i) π) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
@@ -80,7 +79,7 @@ theorem Rf_hull_d.formula_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_fo
     (fun i => h.map.1.1.output_mem_of_pairMember (images i))).symm)
 
 omit hZF in
-theorem rf_hull_l (hZFC : M.Models ZFC) {ω T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ rf_hull_l (hZFC : M.Models ZFC) {ω T} (hw)
     (trans : M.TransitiveSet T)
     (count : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) T ω)
     (Φ : List Lr_formula) {n} (v : Fin n → M.Domain) :
@@ -88,7 +87,7 @@ theorem rf_hull_l (hZFC : M.Models ZFC) {ω T : M.Domain} (hw : M.IsOmega ω)
   let hZF := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨B,finite,params⟩ := ZF.finite_params_l J hZF hw v
-  obtain_dep ⟨A,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) T B
+  obtainₛ A, union := ⟪T ∪ B⟫
   have small := ZF.countable_union_two_l J hZF hw count (ZF.finite_countable_l J hZF hw finite) union
   obtain_dep ⟨α,V,rank,limit,hA,reflect⟩ := ZF.lr_finite_l J hZF Φ A
   have vt := v_transitive_l J rank
@@ -123,17 +122,17 @@ variable {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
   (hw : M.IsOmega ω)
 include h hw
 
-theorem Rf_hull_d.pair_mem_l {a b : M.Domain} (ha : M.mem a P) (hb : M.mem b P) :
+theoremₛ Rf_hull_d.pair_mem_l {a b} (ha : M.mem a P) (hb : M.mem b P) :
     ∃ p, M.mem p P ∧ Pair_d M p a b := by
   let N := smdl_structure_l I (R := R) h.model.1.2.1
   obtain_dep ⟨p,pair⟩ := h.pairs_l hZF hw ⟨a,ha⟩ ⟨b,hb⟩
   exact ⟨p.val,p.property,by balance [image_pair_l, smem_full_l, h.model, h.transitive]⟩
 
-theorem Rf_hull_d.union_mem_l {A : M.Domain} (ha : M.mem A P) :
+theoremₛ Rf_hull_d.union_mem_l {A} (ha : M.mem A P) :
     ∃ U, M.mem U P ∧ M.IsUnionOf U A := by
   obtain_dep ⟨B,hb,ab⟩ := h.map.1.1.2.2 A ha
   obtain_dep ⟨β,W,hβ,rank,sub⟩ := (ZF.v_unfold_l I hZF h.rank B).mp hb
-  obtain_dep ⟨U,un⟩ := KP.exists_union (ZF.modelsKP hZF) B
+  obtainₛ U, un := ⟪⋃B⟫
   have hu := v_subset_mem_l I h.rank (ZF.v_mem_l I hZF rank h.rank hβ) (fun x hx =>
     ((un x).mp hx).elim fun y hy => v_transitive_l I rank y (sub y hy.1) x hy.2)
   have tr := h.map.exists_delta_l hZF hw h.transitive (v_transitive_l I h.rank) h.model h.target
@@ -143,13 +142,13 @@ theorem Rf_hull_d.union_mem_l {A : M.Domain} (ha : M.mem A P) :
   simp only [rd_graph_sat_l (ZF.modelsKP hZF)] at tr
   exact tr.mpr ⟨U,hu,un⟩
 
-theorem Rf_hull_d.finite_closed_l (hω : M.mem ω P) {A b f : M.Domain}
+theoremₛ Rf_hull_d.finite_closed_l (hω : M.mem ω P) {A b f}
     (ha : M.MemberSubset A P) (hb : M.mem b ω) (fn : Fn0_d b A f) : M.mem f P :=
   sc_finite_function_l (ZF.modelsKP hZF) hw h.transitive
     (fun _ _ => h.pair_mem_l hZF hw) (fun _ => h.union_mem_l hZF hw) hω ha hb fn
 
 /-- 壳内的序列空间包括全部背景内部有限图，而不只包括已在壳内的图。 -/
-theorem Rf_hull_d.fseq_l (hω : M.mem ω P) {A : M.Domain} (ha : M.mem A P) :
+theoremₛ Rf_hull_d.fseq_l (hω) {A} (ha : M.mem A P) :
     ∃ K, M.mem K P ∧ Fseq_space_d I ω A K := by
   have vt := v_transitive_l I h.rank
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
@@ -163,7 +162,7 @@ theorem Rf_hull_d.fseq_l (hω : M.mem ω P) {A : M.Domain} (ha : M.mem A P) :
     (fun _ _ => h.pair_mem_l hZF hw) (fun _ => h.union_mem_l hZF hw)).mp space⟩
 
 /-- 一份已有有限序列空间的反坍塌像仍包含所有目标有限图。 -/
-theorem Rf_hull_d.fseq_image_l (hω : M.mem ω P) {A A' K K' : M.Domain}
+theoremₛ Rf_hull_d.fseq_image_l (hω) {A A' K K'}
     (aa : Rd_entry_d A A' π) (kk : Rd_entry_d K K' π) (space : Fseq_space_d I ω A K) :
     Fseq_space_d I ω A' K' := by
   have vt := v_transitive_l I h.rank
@@ -196,8 +195,8 @@ theorem Rf_hull_d.fseq_image_l (hω : M.mem ω P) {A A' K K' : M.Domain}
     exact (read f hf).mpr ⟨b,hb,by balance [fn0_of_function_l]⟩
 
 /-- 指定内部有限长度后，同时构造源、像两侧的真实完整赋值空间。 -/
-theorem Rf_hull_d.finite_space_l (hω : M.mem ω P) {b A A' : M.Domain}
-    (hb : M.mem b ω) (aa : Rd_entry_d A A' π) :
+theoremₛ Rf_hull_d.finite_space_l (hω) {b A A'}
+    (hb : M.mem b ω) (aa) :
     ∃ E E', M.mem E P ∧ Rd_entry_d E E' π ∧
       M.IsFunctionSpace I E b A ∧ M.IsFunctionSpace I E' b A' := by
   have vt := v_transitive_l I h.rank
@@ -205,7 +204,7 @@ theorem Rf_hull_d.finite_space_l (hω : M.mem ω P) {b A A' : M.Domain}
   obtain_dep ⟨K,hk,space⟩ := h.fseq_l hZF hw hω (h.map.1.1.input_mem_of_pairMember aa)
   obtain_dep ⟨K',hk',kk⟩ := h.map.1.1.2.2 K hk
   have space' := h.fseq_image_l hZF hw hω aa kk space
-  obtain_dep ⟨D,fd⟩ := ZF.exists_functionSpace hZF I b A'
+  obtainₛ D, fd := ⟪b ⟶ A'⟫ using I
   have bound := (fv_space_l (ZF.modelsKP hZF) hb space').mpr fd
   have hd := v_subset_mem_l I h.rank hk' bound.1
   let φ : Formula 1 4 := fv_space_m (.bound 1) (.bound 2) (.bound 3) .newest
@@ -237,7 +236,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.fixed_preimage_l {ω c d X R Y S π A B : M.Domain}
+theoremₛ Smap_d.fixed_preimage_l {ω c d X R Y S π A B}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y π)
     (image : Rd_entry_d A B π) (point : ∀ x, M.mem x B → Rd_entry_d x x π) : A = B := by
@@ -251,9 +250,9 @@ theorem Smap_d.fixed_preimage_l {ω c d X R Y S π A B : M.Domain}
   · intro hx
     exact (map.member_l I hZF hw mx my (point x hx) image).mpr hx
 
-theorem Smap_d.value_preimage_l {ω c d X R Y S π a b f g y : M.Domain}
-    (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y π)
+theoremₛ Smap_d.value_preimage_l {ω c d X R Y S π a b f g y}
+    (hw xt) (yt : M.TransitiveSet Y)
+    (mx my map)
     (ab : Rd_entry_d a b π) (fg : Rd_entry_d f g π)
     (fn : M.IsSetFunction I g) (edge : Rd_entry_d b y g) :
     ∃ x, Rd_entry_d a x f ∧ Rd_entry_d x y π := by
@@ -274,7 +273,7 @@ variable {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
 include h hw
 
 /-- 已固定坐标的有序对也在壳中，故整体固定。 -/
-theorem Rf_hull_d.pair_fixed_l {p a b : M.Domain}
+theoremₛ Rf_hull_d.pair_fixed_l {p a b}
     (pair : KPair_d M p a b) (ha : Rd_entry_d a a π) (hb : Rd_entry_d b b π) : Rd_entry_d p p π := by
   let N := smdl_structure_l I (R := R) h.model.1.2.1
   have ext := smem_ext_l I h.model.1 h.model.2 h.transitive hZF.1
@@ -285,14 +284,14 @@ theorem Rf_hull_d.pair_fixed_l {p a b : M.Domain}
   exact h.map.fixed_pair_l hZF hw h.transitive (v_transitive_l I h.rank) h.model h.target (eq ▸ q.property) pair ha hb
 
 /-- 像中的可数传递模型连同其原代码固定；可数性只要求在背景中成立。 -/
-theorem Rf_hull_d.model_fixed_l (hω : M.mem ω P) {a b X U : M.Domain}
+theoremₛ Rf_hull_d.model_fixed_l (hω : M.mem ω P) {a b X U}
     (image : Rd_entry_d a b π) (model : Smem_d I b X U)
     (trans : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω) :
     Rd_entry_d b b π ∧ Rd_entry_d X X π ∧ ∀ x, M.mem x X → Rd_entry_d x x π := by
   have vt := v_transitive_l I h.rank
   obtain_dep ⟨A,B,_,_,_,ax,bu⟩ := h.map.kpair_preimage_l hZF hw h.transitive vt h.model h.target image model.1.1
   obtain ⟨ι,inj⟩ := count
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct hZF I X ω
+  obtainₛ D, prod := ⟪X × ω⟫ using I
   have dV := ZF.v_product_mem_l I hZF h.rank h.limit (h.map.1.1.output_mem_of_pairMember ax)
     (h.map.1.1.output_mem_of_pairMember (h.map.omega_l I hZF hw h.transitive vt h.model h.target hω)) prod
   have iV := v_subset_mem_l I h.rank dV (fun p hp => by
@@ -309,8 +308,8 @@ theorem Rf_hull_d.model_fixed_l (hω : M.mem ω P) {a b X U : M.Domain}
   exact ⟨h.pair_fixed_l hZF hw model.1.1 fixed (rel ▸ bu),fixed,point⟩
 
 /-- 函数的输入固定，输出按实际原像固定，则整张原函数图固定。 -/
-theorem Rf_hull_d.function_fixed_l {f g : M.Domain} (image : Rd_entry_d f g π)
-    (fn : M.IsSetFunction I g)
+theoremₛ Rf_hull_d.function_fixed_l {f g} (image : Rd_entry_d f g π)
+    (fn)
     (inputs : ∀ x y, Rd_entry_d x y g → Rd_entry_d x x π)
     (outputs : ∀ x y a, Rd_entry_d x y g → Rd_entry_d a y π → Rd_entry_d y y π) : f = g := by
   apply h.map.fixed_preimage_l hZF hw h.transitive h.model h.target image
@@ -335,7 +334,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rf_hull_d.game_number_l {ω Z α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.game_number_l {ω Z α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω Z Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P) {T T' E E' : M.Domain}
     (finite : Fseq_space_d I ω ω T) (tt : Rd_entry_d T T' π) (ee : Rd_entry_d E E' π)
@@ -388,14 +387,14 @@ set_predicate Rg_graph_formula_d / rg_graph_m (e:assign[(n+2)]) bound in M
 
 end
 
-@[simp] theorem rg_graph_closed_l {n} (φ : Delta0BinarySchema n) : (rg_graph_m φ).FreeClosed :=
+@[simp] theoremₛ rg_graph_closed_l {n} (φ : Delta0BinarySchema n) : (rg_graph_m φ).FreeClosed :=
   rg_graph_m_freeClosed φ
 
-theorem rg_graph_delta_l {n} (φ : Delta0BinarySchema n) : (rg_graph_m φ).IsDelta0 :=
+theoremₛ rg_graph_delta_l .. (φ) : (rg_graph_m φ).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (φ.delta0.bind_l _))))
 
-theorem rg_graph_sat_l (hE : Extensional M) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (A f : M.Domain) :
+theoremₛ rg_graph_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) (A f : M.Domain) :
     Formula.satisfies ((ρ.push A).push f) (rg_graph_m φ) ↔
       (∀ p, M.mem p f → ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ KPair_d M p a b) ∧
       ∀ a b, Rd_entry_d a b f ↔ M.mem a A ∧ M.mem b A ∧ φ.toBinarySchema.denote ρ a b := by
@@ -426,7 +425,7 @@ noncomputable def Rg_closed_d (J : kpair_convention_l.Interpretation M) (P : M.D
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rf_hull_d.graph_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.graph_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {k} {v : Fin k → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) : Rg_closed_d I P := by
   intro n φ ρ A hA params
@@ -435,7 +434,7 @@ theorem Rf_hull_d.graph_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_form
     (h.map.1.1.2.2 (ρ.bound i) (params i)).imp fun y hy => hy.2)
   let η : Env M n := ⟨w,fun _ => B⟩
   obtain_dep ⟨g,rel,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ.toBinarySchema η B
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct hZF I B B
+  obtainₛ D, prod := ⟪B × B⟫ using I
   have hd := ZF.v_product_mem_l I hZF h.rank h.limit hB hB prod
   have hg := v_subset_mem_l I h.rank hd (fun p hp => by
     obtain_dep ⟨a,b,pair⟩ := rel.1 p hp
@@ -470,10 +469,10 @@ variable (hKP : M.Models KP) in
 set_predicate Oh_cut_formula_d / oh_cut_m (Y θ) in M using hKP satisfies oh_cut_formula_l :=
   ⟪KP.ord0_sat_l(θ) ∧ θ ⊆ Y ∧ (∀ x ∈ Y, x ∈ θ ↔ KP.ord0_sat_l(x))⟫
 
-theorem oh_cut_delta_l {n} (Y θ : Term n) : (oh_cut_m Y θ).IsDelta0 :=
+theoremₛ oh_cut_delta_l {n} (Y θ : Term n) : (oh_cut_m Y θ).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.atom ..) (.forallMem _ (.iff (.mem ..) (KP.ord0_delta_l _))))
 
-theorem oh_cut_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (Y θ : Term n) :
+theoremₛ oh_cut_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (Y θ) :
     Formula.satisfies ρ (oh_cut_m Y θ) ↔ M.IsOrdinal (θ.eval ρ) ∧
       ∀ α, M.mem α (θ.eval ρ) ↔ M.mem α (Y.eval ρ) ∧ M.IsOrdinal α := by
   simp only [oh_cut_m,Formula.satisfies_conj_iff,KP.ord0_sat_l hKP,Formula.satisfies_subset_iff,
@@ -487,12 +486,9 @@ theorem oh_cut_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (Y θ : Term n) :
       fun α h => (rule α).trans (and_iff_right h)⟩
 
 /-- 传递集合的实际序数高度由有界分离给出，只需背景 KP。 -/
-theorem oh_cut_exists_l (hKP : M.Models KP) {P : M.Domain} (pt : M.TransitiveSet P) :
+theoremₛ oh_cut_exists_l (hKP) {P} (pt : M.TransitiveSet P) :
     ∃ β, M.IsOrdinal β ∧ ∀ α, M.mem α β ↔ M.mem α P ∧ M.IsOrdinal α := by
-  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
-  obtain ⟨β,sep⟩ := KP.separation_exists_d hKP φ ⟨Fin.elim0,fun _ => P⟩ P
-  have cut α : M.mem α β ↔ M.mem α P ∧ M.IsOrdinal α :=
-    (sep α).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
+  obtainₛ β, cut := ⟪α ∈ P | Ord(α)⟫ via₀ hKP
   have bt : M.TransitiveSet β := fun α hα γ hγ =>
     (cut γ).mpr ⟨pt α ((cut α).mp hα).1 γ hγ,((cut α).mp hα).2.mem hγ⟩
   exact ⟨β,KP.ordinal_of_transitive_l hKP bt (fun α hα => ((cut α).mp hα).2),cut⟩
@@ -501,14 +497,14 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 高度的单射直接继承自原传递集合；无须把高度作为额外可数参数。 -/
-theorem oh_countable_l {P ω : M.Domain} (pt : M.TransitiveSet P) (count : M.CardinalLessOrEqual I P ω) :
+theoremₛ oh_countable_l {P ω} (pt) (count : M.CardinalLessOrEqual I P ω) :
     ∃ β, Oh_bound_d P β ∧ M.CardinalLessOrEqual I β ω := by
   obtain_dep ⟨β,ordinal,cut⟩ := oh_cut_exists_l (ZF.modelsKP hZF) pt
-  obtain_dep ⟨f,inc⟩ := ZF.exists_inclusionInjection hZF I (fun α hα => ((cut α).mp hα).1)
+  obtainₛ f, inc := ⟪β ↪ P⟫ using I via (fun α hα => ((cut α).mp hα).1)
   obtain_dep ⟨g,small⟩ := count
   exact ⟨β,⟨ordinal,fun α hα oα => (cut α).mpr ⟨hα,oα⟩⟩,by balance [ZF.exists_compositionInjection]⟩
 
-theorem Rf_hull_d.height_l {ω T α V d S P c R π Y : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.height_l {ω T α V d S P c R π Y : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hY : M.mem Y P) (yt : M.TransitiveSet Y) :
     ∃ θ, M.mem θ P ∧ Oh_bound_d Y θ := by
@@ -545,7 +541,7 @@ variable {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
   (hw : M.IsOmega ω) (hω : M.mem ω P)
 include h hw hω
 
-theorem Rf_hull_d.real_fixed_l {x : M.Domain} (hx : M.mem x P) (fx : Fn0_d ω ω x) : Rd_entry_d x x π := by
+theoremₛ Rf_hull_d.real_fixed_l {x} (hx : M.mem x P) (fx : Fn0_d ω ω x) : Rd_entry_d x x π := by
   have vt := v_transitive_l I h.rank
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
   have nat := h.map.natural_l hZF hw h.transitive vt h.model h.target hω
@@ -557,12 +553,12 @@ theorem Rf_hull_d.real_fixed_l {x : M.Domain} (hx : M.mem x P) (fx : Fn0_d ω ω
     (fun a b _ ab _ => nat b (fn.output_mem_of_pairMember ab))
   exact eq.symm ▸ xy
 
-theorem Rf_hull_d.real_image_l {B : M.Domain} (hB : M.mem B P) (reals : Rb_reals_d P ω B) :
+theoremₛ Rf_hull_d.real_image_l {B} (hB : M.mem B P) (reals : Rb_reals_d P ω B) :
     ∃ C, Rd_entry_d B C π ∧ Baire_d I ω C := by
   have vt := v_transitive_l I h.rank
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
   have hωV := h.map.1.1.output_mem_of_pairMember fixed
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ D, prod := ⟪ω × ω⟫ using I
   have hd := ZF.v_product_mem_l I hZF h.rank h.limit hωV hωV prod
   have owned x (fx : Fn0_d ω ω x) : M.mem x V := v_subset_mem_l I h.rank hd (fun p hp => by
     obtain_dep ⟨a,ha,b,hb,pair⟩ := fx.1 p hp
@@ -593,17 +589,17 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rf_hull_d.reals_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.reals_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P) : ∃ B, M.mem B P ∧ Rb_reals_d P ω B := by
   have vt := v_transitive_l I h.rank
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
   have hωV := h.map.1.1.output_mem_of_pairMember fixed
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ D, prod := ⟪ω × ω⟫ using I
   have hd := ZF.v_product_mem_l I hZF h.rank h.limit hωV hωV prod
   obtain_dep ⟨U,power⟩ := v_power_exists_l I (ZF.modelsKP hZF) h.rank hd
   have hu := v_power_mem_l I h.rank h.limit hd power
-  obtain_dep ⟨B,space⟩ := ZF.exists_functionSpace hZF I ω ω
+  obtainₛ B, space := ⟪ω ⟶ ω⟫ using I
   have hb := v_subset_mem_l I h.rank hu (fun f hf => (power f).mpr (fun p hp => by
     have fn := (space f).mp hf
     obtain_dep ⟨a,b,pair⟩ := fn.1.1 p hp
@@ -655,7 +651,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Rf_hull_d.counterexample_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.counterexample_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P) {φ : Formula 1 4} (hc : φ.FreeClosed)
     {x y : Fin 18 → M.Domain} (ew : x 0 = ω) (images : ∀ i, Rd_entry_d (y i) (x i) π)
@@ -711,7 +707,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 已实现的完整源模型包含整个非空函数族时，也包含同一背景最小传递种子。 -/
-theorem smem_real_seed_l {c X R D B : M.Domain} (model : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ smem_real_seed_l {c X R D B} (model : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) model.1.2.1).Models ZF)
     (hD : M.mem D X) (hB : M.mem B X) (dt : M.TransitiveSet D)
     (reals : ∀ x, M.mem x B → Fn0_d D D x) (ne : ∃ x, M.mem x B) :
@@ -733,7 +729,7 @@ theorem smem_real_seed_l {c X R D B : M.Domain} (model : Smem_d I c X R) (trans 
       (reals x.val ((smem_member_l I model.1 model.2 x b).mp hx)))
     ⟨x₀,(smem_member_l I model.1 model.2 x₀ b).mpr hx⟩ tc⟩
 
-theorem Rf_hull_d.real_seed_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
+theoremₛ Rf_hull_d.real_seed_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P) :
     ∃ B Z, M.mem B P ∧ M.mem Z P ∧ Rb_reals_d P ω B ∧ Tc_d B Z := by

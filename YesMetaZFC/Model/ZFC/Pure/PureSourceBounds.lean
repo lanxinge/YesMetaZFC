@@ -19,7 +19,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable abbrev powerset (𝒩 : Structure.{0,0,0,x} signature) (source : 𝒩.Carrier .set) :=
   𝒩.funcInterp .powerSet (.cons source .nil)
 
-theorem power_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ power_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (source element : 𝒩.Carrier .set) :
     mem 𝒩 element (powerset 𝒩 source) ↔
       ∀ member, mem 𝒩 member element → mem 𝒩 member source := by
@@ -35,8 +35,7 @@ theorem power_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     𝒩.relInterp .subset (.cons element (.cons source .nil))) at h
   balance [h.trans, PureZFCModels.source_subset]
 
-theorem power_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (source : 𝒩.Carrier .set) :
+theoremₛ power_agrees (h𝒩 source) :
     powerset 𝒩 source = powerset (canonical h𝒩) source := by
   apply PureModel.extensionality (PureZFCModels.reduct_models h𝒩)
   intro element
@@ -44,18 +43,18 @@ theorem power_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (PureFinalBasic.power_value (PureZFCModels.reduct_models h𝒩) source element).symm
 
 /-- 对象证明图实际使用的整个轨迹量词界保持。 -/
-theorem trace_bound_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ trace_bound_agrees (h𝒩) :
     powerset 𝒩 (w 𝒩) = powerset (canonical h𝒩) (w (canonical h𝒩)) := by
   rw [power_agrees h𝒩, omega_agrees h𝒩]
 
-theorem trace_row_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ trace_row_natural (h𝒩)
     {trace row : 𝒩.Carrier .set}
     (hTrace : mem 𝒩 trace (powerset 𝒩 (w 𝒩))) (hRow : mem 𝒩 row trace) :
     mem 𝒩 row (w 𝒩) :=
   (power_spec h𝒩 (w 𝒩) trace).mp hTrace row hRow
 
 /-- 相同根值下，只需对应候选轨迹内的自然数行，无须比较其他输入上的局部解释。 -/
-theorem trace_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ trace_agrees (h𝒩)
     (step : FormulaTemplate.Binary) {bound free : SetContext}
     (env : Env 𝒩 bound free) (canonicalEnv : Env (canonical h𝒩) bound free)
     (root : SetTerm bound free) (hRoot : root.eval env = root.eval canonicalEnv)

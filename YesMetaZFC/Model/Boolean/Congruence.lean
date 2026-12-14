@@ -30,15 +30,15 @@ noncomputable def Env_rel {b f} (c : B) (ρ τ : Env 𝔹 ℳ b f) : Prop :=
   (∀ {s} (i : Variable f s), 𝔹.le c (ℳ.eqv (ρ.freeVal i) (τ.freeVal i)))
 
 mutual
-theorem term_congr (hF : Fn_respects 𝔹 ℳ) {b f s c} {ρ τ : Env 𝔹 ℳ b f}
+theoremₛ term_congr (hF : Fn_respects 𝔹 ℳ) {b f s c} {ρ τ}
     (h : Env_rel 𝔹 ℳ c ρ τ) (t : Term σ b f s) : 𝔹.le c (ℳ.eqv (t.eval ρ) (t.eval τ)) := by
   cases t with
   | bvar i => exact h.1 i
   | fvar i => exact h.2 i
   | app a ts => balance [hF, arguments_congr]
 
-theorem arguments_congr (hF : Fn_respects 𝔹 ℳ) {b f ss c} {ρ τ : Env 𝔹 ℳ b f}
-    (h : Env_rel 𝔹 ℳ c ρ τ) (ts : Arguments σ b f ss) : Args_rel 𝔹 ℳ c (ts.eval ρ) (ts.eval τ) := by
+theoremₛ arguments_congr (hF) {b f ss c} {ρ τ}
+    (h) (ts : Arguments σ b f ss) : Args_rel 𝔹 ℳ c (ts.eval ρ) (ts.eval τ) := by
   cases ts with
   | nil => trivial
   | cons t ts => exact ⟨term_congr hF h t, arguments_congr hF h ts⟩
@@ -59,7 +59,7 @@ namespace EQ_laws
 variable {𝔹 : BA_alg B} {ℳ : BV_str.{u, v, w, x, y} σ B} (L : EQ_laws 𝔹 ℳ)
 include L
 
-theorem eq_under {s c} {a a' b b' : ℳ.Carrier s}
+theoremₛ eq_under {s c} {a a' b b' : ℳ.Carrier s}
     (h : 𝔹.le c (ℳ.eqv a a')) (k : 𝔹.le c (ℳ.eqv b b')) :
     𝔹.le (𝔹.meet c (ℳ.eqv a b)) (ℳ.eqv a' b') := by
   have h' : 𝔹.le c (ℳ.eqv a' a) := by rw [L.eq_symm]; exact h
@@ -67,14 +67,14 @@ theorem eq_under {s c} {a a' b b' : ℳ.Carrier s}
     (𝔹.le_trans (𝔹.le_meet (𝔹.le_trans (𝔹.meet_le_left _ _) h') (𝔹.meet_le_right _ _)) (L.eq_trans a' a b))
     (𝔹.le_trans (𝔹.meet_le_left _ _) k)) (L.eq_trans a' b b')
 
-theorem eq_agree {s c} {a a' b b' : ℳ.Carrier s}
-    (h : 𝔹.le c (ℳ.eqv a a')) (k : 𝔹.le c (ℳ.eqv b b')) :
+theoremₛ eq_agree ..
+    (h k) :
     𝔹.Agree c (ℳ.eqv a b) (ℳ.eqv a' b') := by
   refine ⟨L.eq_under h k, L.eq_under ?_ ?_⟩
   · rw [L.eq_symm]; exact h
   · rw [L.eq_symm]; exact k
 
-theorem env_push {b f s c} {ρ τ : ℳ.Env 𝔹 b f}
+theoremₛ env_push {b f s c} {ρ τ : ℳ.Env 𝔹 b f}
     (h : ℳ.Env_rel 𝔹 c ρ τ) (a : ℳ.Carrier s) :
     ℳ.Env_rel 𝔹 c (ρ.pushBound a) (τ.pushBound a) := by
   constructor
@@ -90,7 +90,7 @@ namespace BV_str
 variable (𝔹 : CB_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B)
 
 /-- 全部开放公式在布尔等同环境下同余；量词处只使用同一载体上的实际见证。 -/
-theorem value_congr (L : BV_laws 𝔹.toBA_alg ℳ) {b f c} (φ : Formula σ b f)
+theoremₛ value_congr (L : BV_laws 𝔹.toBA_alg ℳ) {b f c} (φ : Formula σ b f)
     (ρ τ : ℳ.Env 𝔹.toBA_alg b f) (h : ℳ.Env_rel 𝔹.toBA_alg c ρ τ) :
     𝔹.Agree c (value 𝔹 ℳ φ ρ) (value 𝔹 ℳ φ τ) := by
   induction φ with
@@ -112,7 +112,7 @@ theorem value_congr (L : BV_laws 𝔹.toBA_alg ℳ) {b f c} (φ : Formula σ b f
 
 end BV_str
 
-private theorem native_args_eq (ℳ : Structure.{u, v, w, x} σ) {ss c}
+private theoremₛ native_args_eq (ℳ : Structure.{u, v, w, x} σ) {ss c}
     (xs ys : Values ℳ.Carrier ss) (h : (native_str ℳ).Args_rel prop_algebra.toBA_alg c xs ys)
     (hc : c) : xs = ys := by
   induction xs with
@@ -124,7 +124,7 @@ private theorem native_args_eq (ℳ : Structure.{u, v, w, x} σ) {ss c}
             (congrArg (Values.cons b) (ih ys h.2))
 
 /-- 任意原生结构实际满足全部布尔等词与符号同余证书。 -/
-theorem native_laws (ℳ : Structure.{u, v, w, x} σ) : BV_laws prop_algebra.toBA_alg (native_str ℳ) where
+theoremₛ native_laws (ℳ : Structure.{u, v, w, x} σ) : BV_laws prop_algebra.toBA_alg (native_str ℳ) where
   eq_refl _ := propext ⟨fun _ h => h, fun _ => rfl⟩
   eq_symm _ _ := propext eq_comm
   eq_trans _ _ _ := fun ⟨h, k⟩ => h.trans k

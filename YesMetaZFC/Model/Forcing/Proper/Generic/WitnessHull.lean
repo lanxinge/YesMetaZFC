@@ -20,7 +20,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 从 properness 自动取得初等 N 及主加强 q，对所有 N 参数统一提升指定公式的存在见证。 -/
-theorem ng_witness_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
+theoremₛ ng_witness_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
     (hA : M.CardinalLessOrEqual I A ω) (hp : M.mem p B) (hpz : p ≠ z)
     {n} (φ : UnarySchema n) :
     ∃ X c T N d S q, M.TransitiveSet X ∧ Ssub_d I c d X T N S ∧ Selem_d I ω c d ∧
@@ -31,10 +31,10 @@ theorem ng_witness_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R 
         ∃ Y w : E.Domain, (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x) ∧
           E.IsOmega w ∧ E.CardinalLessOrEqual J Y w ∧ ∀ ρ : Env M n, (∀ i, M.mem (ρ.bound i) N) →
             ∀ η : Env E n, Env_val_d hZF ρ η → (∃ x, φ.denote η x) → ∃ y, y ∈ Y ∧ φ.denote η y := by
-  obtain_dep ⟨A', ha⟩ := KP.exists_insert (ZF.modelsKP hZF) A B
-  obtain_dep ⟨A'', hb⟩ := KP.exists_insert (ZF.modelsKP hZF) A' R
-  obtain ⟨A₃, hc⟩ := KP.exists_insert (ZF.modelsKP hZF) A'' z
-  obtain ⟨A₄, hd'⟩ := KP.exists_insert (ZF.modelsKP hZF) A₃ p
+  obtainₛ A', ha := ⟪A ∪ {B}⟫
+  obtainₛ A'', hb := ⟪A' ∪ {R}⟫
+  obtainₛ A₃, hc := ⟪A'' ∪ {z}⟫
+  obtainₛ A₄, hd' := ⟪A₃ ∪ {p}⟫
   have hn := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
     (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hA ha) hb) hc) hd'
   let F : List Lr_formula := [⟨n+5, ng_data_m φ, ng_data_closed_l φ⟩, ⟨n+3, ng_exists_m φ, ng_exists_closed_l φ⟩]

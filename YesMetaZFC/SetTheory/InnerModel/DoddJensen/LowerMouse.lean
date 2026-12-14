@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 凝聚图的像包含指定对象，同时逐点固定给定低序数及以下的序数。 -/
-theorem Dj_iterable_d.name_core_l (Z : M.Models ZF) {ω D X U γ x : M.Domain}
+theoremₛ Dj_iterable_d.name_core_l (Z : M.Models ZF) {ω D X U γ x}
     (hw : M.IsOmega ω) (it : Dj_iterable_d (ZF.modelsKP Z) D X U)
     (hγ : M.mem γ D) (hx : M.mem x X) :
     let k := ZF.modelsKP Z
@@ -52,9 +52,8 @@ theorem Dj_iterable_d.name_core_l (Z : M.Models ZF) {ω D X U γ x : M.Domain}
   have gd := (src.mem_l k sy.2 sx.2 (fix γ (.inr rfl)) dd).mpr hγ
   exact ⟨d, Y, V, j, c, A, R, e, S, m, gd, ⟨ρ, u, suc, gen⟩, sx, sy, f, pre, fix⟩
 
-theorem Dj_iterable_d.ordinal_subset_mouse_l (Z : M.Models ZF) {ω D X U γ x : M.Domain}
-    (hw : M.IsOmega ω) (it : Dj_iterable_d (ZF.modelsKP Z) D X U)
-    (hγ : M.mem γ D) (hx : M.mem x X) (sub : M.MemberSubset x γ) :
+theoremₛ Dj_iterable_d.ordinal_subset_mouse_l (Z) ..
+    (hw it hγ hx) (sub : M.MemberSubset x γ) :
     ∃ d Y V, Dj_mouse1_d (ZF.modelsKP Z) ω d Y V ∧ M.mem γ d ∧ M.mem x Y ∧
       ∃ ρ p, M.SuccessorOf ρ γ ∧ Dj_gen1_d (ZF.modelsKP Z) ω d Y V ρ p := by
   let k := ZF.modelsKP Z
@@ -71,8 +70,8 @@ theorem Dj_iterable_d.ordinal_subset_mouse_l (Z : M.Models ZF) {ω D X U γ x : 
   exact ⟨d, Y, V, m, gd, eq ▸ f.inject.1.input_mem_of_pairMember yx, gen⟩
 
 /-- 在任意给定序数界以下，生成鼠模型的低部已经覆盖全部可迭代前鼠模型的低部。 -/
-theorem dj_lower_ordinal_subset_iff_l (Z : M.Models ZF) {ω γ x : M.Domain}
-    (hw : M.IsOmega ω) (oγ : M.IsOrdinal γ) (sub : M.MemberSubset x γ) :
+theoremₛ dj_lower_ordinal_subset_iff_l (Z) ..
+    (hw) (oγ : M.IsOrdinal γ) (sub) :
     Dj_lower_d (ZF.modelsKP Z) x ↔ L_d x ∨ ∃ d Y V,
       Dj_mouse1_d (ZF.modelsKP Z) ω d Y V ∧ M.mem γ d ∧ M.mem x Y := by
   let k := ZF.modelsKP Z
@@ -92,8 +91,8 @@ theorem dj_lower_ordinal_subset_iff_l (Z : M.Models ZF) {ω γ x : M.Domain}
       exact .inr ⟨d, Y, V, H, m.2.1, hH, xY,
         (ZF.v_unfold_l I Z hH x).mpr ⟨γ, S, lt, hS, fun z hz => ZF.v_ordinal_mem_l I Z hS (sub z hz)⟩⟩
 
-theorem dj_lower_ordinal_subset_construct_l (Z : M.Models ZF) {ω γ x : M.Domain}
-    (hw : M.IsOmega ω) (oγ : M.IsOrdinal γ) (sub : M.MemberSubset x γ)
+theoremₛ dj_lower_ordinal_subset_construct_l (Z) ..
+    (hw oγ sub)
     (hx : Dj_lower_d (ZF.modelsKP Z) x) : Dj_constructible_d (ZF.modelsKP Z) ω x := by
   let k := ZF.modelsKP Z
   rcases (dj_lower_ordinal_subset_iff_l Z hw oγ sub).mp hx with hL | ⟨d, B, W, m, _, xB⟩
@@ -103,9 +102,8 @@ theorem dj_lower_ordinal_subset_construct_l (Z : M.Models ZF) {ω γ x : M.Domai
       (Dj_mouse_construct_d.coordinates_l Z code).2.1.transitive_l Z xB⟩
 
 /-- 原层中已有的短序数枚举，使其传递值域整个进入同一个生成鼠模型。 -/
-theorem Dj_iterable_d.enumerated_mouse_l (Z : M.Models ZF) {ω D X U γ T h : M.Domain}
-    (hw : M.IsOmega ω) (it : Dj_iterable_d (ZF.modelsKP Z) D X U)
-    (hγ : M.mem γ D) (hX : M.mem h X) (tr : M.TransitiveSet T) (fn : Fn0_d γ T h)
+theoremₛ Dj_iterable_d.enumerated_mouse_l (Z) {ω D X U γ T h}
+    (hw it hγ) (hX : M.mem h X) (tr : M.TransitiveSet T) (fn : Fn0_d γ T h)
     (ran : Rd_fun_d .range h h h T) :
     ∃ d Y V, Dj_mouse1_d (ZF.modelsKP Z) ω d Y V ∧ M.mem γ d ∧ M.MemberSubset T Y := by
   let k := ZF.modelsKP Z

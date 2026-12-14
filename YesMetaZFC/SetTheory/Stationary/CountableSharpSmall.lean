@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原全乘积的顶条件真值等价于实际泛型中同一短层公式的真值。
     比较只读指定参数的检查名和对称实数并的值。 -/
-theorem cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} (hw : M.IsOmega ω)
     (heights : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z₀)) η ω W)
     (product : Fp_product_d Z₀ ω η B T) (name : Rp_name_d Z₀ ω η B σ)
     {G : M.Domain → Prop} (gen : Generic_d M B T B G)
@@ -58,12 +58,12 @@ variable (zC : M.Models ZFC)
 
 /-- 两个合格高度从同一实际对称实数并读取同一测度蓝图。
     顶条件的等价逐码成立，包括不在任务域里的码。 -/
-theorem cr_top_height_l {ω η P R W σ ρ κ δ₀ δ₁ : M.Domain}
-    (hw : M.IsOmega ω) (std : Omega_std_d ω)
+theoremₛ cr_top_height_l {ω η P R W σ ρ κ δ₀ δ₁}
+    (hw) (std : Omega_std_d ω)
     (heights : M.IsSetFunctionFromTo I η ω W) (product : Fp_product_d Z ω η P R)
     (name : Rp_name_d Z ω η P σ) (hρκ : M.mem ρ κ)
     (bound : ∀ i a, Entry_d M i a η → M.MemberSubset a ρ) (meas : Measurable_d I κ)
-    {G : M.Domain → Prop} (gen : Generic_d M P R P G)
+    {G} (gen : Generic_d M P R P G)
     (k : M.Domain → (extension_l M Z P R P G).Domain) (ki : Function.Injective k)
     (kf : ∀ a x, (extension_l M Z P R P G).mem x (k a) ↔ ∃ b, M.mem b a ∧ k b = x)
     (kg : ∀ a, Gval_d M P R P G a (k a)) :
@@ -96,13 +96,13 @@ local_alias "IM" => kp_pair_l (ZF.modelsKP ZM)
 local_alias "IN" => kp_pair_l (ZF.modelsKP ZN)
 
 /-- 共同全扩张识别对称实数并，顶条件的比较直接传递同一短层公式。 -/
-theorem cr_top_agree_l
-    {ω η B T W σ δ r : M.Domain} {ω' η' B' T' W' σ' δ' r' : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega ω')
+theoremₛ cr_top_agree_l
+    {ω η B T W σ δ r} {ω' η' B' T' W' σ' δ' r'}
+    (hw) (hw' : N.IsOmega ω')
     (heights : M.IsSetFunctionFromTo IM η ω W) (heights' : N.IsSetFunctionFromTo IN η' ω' W')
     (p : Fp_product_d ZM ω η B T) (p' : Fp_product_d ZN ω' η' B' T')
     (n : Rp_name_d ZM ω η B σ) (n' : Rp_name_d ZN ω' η' B' σ')
-    {G : M.Domain → Prop} {G' : N.Domain → Prop}
+    {G} {G'}
     (g : Generic_d M B T B G) (g' : Generic_d N B' T' B' G')
     (k : M.Domain → (extension_l M ZM B T B G).Domain)
     (k' : N.Domain → (extension_l N ZN B' T' B' G').Domain)

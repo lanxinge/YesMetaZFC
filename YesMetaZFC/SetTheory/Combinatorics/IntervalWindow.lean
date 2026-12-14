@@ -7,15 +7,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ev_ord_le_lt_l {a b c : M.Domain} (co : M.IsOrdinal c)
+theoremₛ ev_ord_le_lt_l {a b c} (co : M.IsOrdinal c)
     (ab : Ev_ord_le_d a b) (bc : M.mem b c) : M.mem a c :=
   ab.elim (fun h => co.transitive b bc a h) (fun e => e.symm ▸ bc)
 
-theorem ev_lt_ord_le_l {a b c : M.Domain} (co : M.IsOrdinal c)
+theoremₛ ev_lt_ord_le_l {a b c} (co)
     (ab : M.mem a b) (bc : Ev_ord_le_d b c) : M.mem a c :=
   bc.elim (fun h => co.transitive b h a ab) (fun e => e ▸ ab)
 
-private theorem ev_succ_le_l (h : M.Models ZF) {ω n m t} (hw : M.IsOmega ω)
+private theoremₛ ev_succ_le_l (h : M.Models ZF) {ω n m t} (hw : M.IsOmega ω)
     (mw : M.mem m ω) (tw : M.mem t ω) (nm : M.mem n m) (nt : M.SuccessorOf t n) : Ev_ord_le_d t m := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
@@ -25,7 +25,7 @@ private theorem ev_succ_le_l (h : M.Models ZF) {ω n m t} (hw : M.IsOmega ω)
   · exact (((nt m).mp lt).elim (fun mn => KP.mem_irrefl_d K m ((o.mem mw).transitive n nm m mn))
       (fun eq => KP.mem_irrefl_d K n ((h.1.eq_of_same_members m n eq) ▸ nm))).elim
 
-theorem ev_blocks_order_l (h : M.Models ZF) {ω h₀ a x y n m} (hw : M.IsOmega ω) (ha : Ev_bounds_d I ω h₀ a)
+theoremₛ ev_blocks_order_l (h) {ω h₀ a x y n m} (hw) (ha : Ev_bounds_d I ω h₀ a)
     (xy : Ev_ord_le_d x y) (hx : Ev_block_at_d I a x n) (hy : Ev_block_at_d I a y m) : Ev_ord_le_d n m := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
@@ -44,9 +44,8 @@ theorem ev_blocks_order_l (h : M.Models ZF) {ω h₀ a x y n m} (hw : M.IsOmega 
       (fun e => KP.mem_irrefl_d K u (e.symm ▸ xu))).elim
 
 /-- [x,h(x)] 只落在 x 所在区间及其右邻。 -/
-theorem ev_block_window_l (h : M.Models ZF) {ω h₀ a x y n m b} (hw : M.IsOmega ω) (ha : Ev_bounds_d I ω h₀ a)
-    (xy : Ev_ord_le_d x y) (hb : M.PairMember I x b h₀)
-    (yb : Ev_ord_le_d y b) (hx : Ev_block_at_d I a x n) (hy : Ev_block_at_d I a y m) : n = m ∨ M.SuccessorOf m n := by
+theoremₛ ev_block_window_l (h) {ω h₀ a x y n m b} (hw ha xy) (hb : M.PairMember I x b h₀)
+    (yb : Ev_ord_le_d y b) (hx hy) : n = m ∨ M.SuccessorOf m n := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
   have nm := ev_blocks_order_l I h hw ha xy hx hy

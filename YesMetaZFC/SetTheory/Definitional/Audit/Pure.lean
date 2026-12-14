@@ -35,15 +35,15 @@ noncomputable def liftSubstitution {sourceDepth targetDepth : Nat} (substitution
 noncomputable def freeSupport {depth : Nat} : Term depth → List FreeVarId
   | .bound _ => []
   | .free id => [id]
-@[simp] theorem freeSupport_bound {depth : Nat} (entry : Fin depth) : (Term.bound entry).freeSupport = [] :=
+@[simp] theoremₛ freeSupport_bound {depth} (entry : Fin depth) : (Term.bound entry).freeSupport = [] :=
   rfl
-@[simp] theorem freeSupport_free {depth : Nat} (id : FreeVarId) : (Term.free id : Term depth).freeSupport = [id] :=
+@[simp] theoremₛ freeSupport_free {depth} (id : FreeVarId) : (Term.free id : Term depth).freeSupport = [id] :=
   rfl
-@[simp] theorem freeSupport_weaken {depth : Nat} (term : Term depth) :
+@[simp] theoremₛ freeSupport_weaken {depth} (term : Term depth) :
     term.weaken.freeSupport = term.freeSupport := by
   cases term <;> rfl
 /-- 不引入自由变量的 substitution 保持项的自由变量支持。 -/
-theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
+theoremₛ freeSupport_bind_of_closed {sourceDepth targetDepth} (substitution : Fin sourceDepth → Term targetDepth)
     (hClosed : ∀ entry, (substitution entry).freeSupport = []) (term : Term sourceDepth) : (term.bind substitution).freeSupport = term.freeSupport := by
   cases term with
   | bound entry =>
@@ -51,8 +51,7 @@ theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution
   | free =>
       rfl
 /-- lifting 保持“不引入自由变量”合同。 -/
-theorem liftSubstitution_closed {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
-    (hClosed : ∀ entry, (substitution entry).freeSupport = []) :
+theoremₛ liftSubstitution_closed .. (substitution hClosed) :
     ∀ entry, (liftSubstitution substitution entry).freeSupport = [] := by
   intro entry
   refine Fin.cases ?_ (fun previous => ?_) entry
@@ -62,7 +61,7 @@ theorem liftSubstitution_closed {sourceDepth targetDepth : Nat} (substitution : 
 noncomputable def eval {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Term depth → ℳ.Domain
   | .bound entry => env.bound entry
   | .free id => env.free id
-@[simp] theorem eval_weaken {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) (value : ℳ.Domain) (term : Term depth) :
+@[simp] theoremₛ eval_weaken {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) (value : ℳ.Domain) (term) :
     eval (env.push value) term.weaken = eval env term := by
   cases term <;> rfl
 end Term
@@ -111,7 +110,7 @@ noncomputable def freeSupport {depth : Nat} : Formula depth → List FreeVarId
 noncomputable abbrev FreeClosed {depth : Nat} (formula : Formula depth) : Prop :=
   formula.freeSupport = []
 /-- 不引入自由变量的 substitution 保持公式的自由变量支持。 -/
-theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
+theoremₛ freeSupport_bind_of_closed {sourceDepth targetDepth} (substitution : Fin sourceDepth → Term targetDepth)
     (hClosed : ∀ entry, (substitution entry).freeSupport = []) (formula : Formula sourceDepth) :
     (formula.bind substitution).freeSupport = formula.freeSupport := by
   induction formula generalizing targetDepth with
@@ -144,7 +143,7 @@ noncomputable def substitute {ℳ : SetTheory.Structure.{u}}
   free := env.free
 end Env
 namespace Formula
-private theorem substitute_liftSubstitution {ℳ : SetTheory.Structure.{u}}
+private theoremₛ substitute_liftSubstitution {ℳ : SetTheory.Structure.{u}}
     {sourceDepth targetDepth : Nat} (env : SetTheory.Env ℳ targetDepth) (value : ℳ.Domain) (substitution : Fin sourceDepth → Term targetDepth) :
     Env.substitute (env.push value) (Term.liftSubstitution substitution) = (Env.substitute env substitution).push value := by
   rw [SetTheory.Env.mk.injEq]
@@ -170,8 +169,7 @@ noncomputable def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env :
   | .forallE body => ∀ value, satisfies (env.push value) body
   | .existsE body => ∃ value, satisfies (env.push value) body
 /-- substitution 后满足公式等价于沿 substitution 拉回环境。 -/
-@[simp] theorem satisfies_bind {ℳ : SetTheory.Structure.{u}}
-    {sourceDepth targetDepth : Nat} (env : SetTheory.Env ℳ targetDepth) (substitution : Fin sourceDepth → Term targetDepth) :
+@[simp] theoremₛ satisfies_bind .. (env substitution) :
     ∀ formula : Formula sourceDepth,
       satisfies env (formula.bind substitution) ↔
         satisfies (Env.substitute env substitution) formula

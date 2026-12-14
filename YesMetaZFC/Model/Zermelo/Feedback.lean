@@ -29,7 +29,7 @@ noncomputable def Ft_sat {n} (d : Ft_ctx.{u} n) : Ft_vals.{u} n → Ft_tests.{u}
       (∀ i, i ∈ l → ¬¬∃ y, y ∈ s.1 ∧ (p i y → p i (t.1 i))) ∧ ih s.1 s.2 t.2) d
 
 /-- 在稳定存在下同时满足各层需求；查询函数可读取全部最终池。 -/
-theorem ft_run {n} (d : Ft_ctx.{u} n) : ∀ q : Ft_vals.{u} n → Ft_tests.{u} n,
+theoremₛ ft_run {n} (d : Ft_ctx.{u} n) : ∀ q : Ft_vals.{u} n → Ft_tests.{u} n,
     ¬¬∃ s, Ft_sat d s (q s) := by
   induction d with
   | nil => intro q; exact nn_in ⟨⟨⟩, trivial⟩
@@ -76,7 +76,7 @@ theorem ft_run {n} (d : Ft_ctx.{u} n) : ∀ q : Ft_vals.{u} n → Ft_tests.{u} n
     exact st_use (h l V.empty) (fun ⟨b, s, _, _, hb, hs⟩ => nn_in ⟨(b, s), hb, hs⟩)
 
 /-- 原始 AST 上两个依赖的共享池；第二池同时用于检验两层。 -/
-theorem ft_two {b f} (φ : Nat → Formula ℒ b (SetSort.set :: f))
+theoremₛ ft_two {b f} (φ : Nat → Formula ℒ b (SetSort.set :: f))
     (ψ : Nat → Formula ℒ b (SetSort.set :: SetSort.set :: f))
     (ρ : Env.{u} b f) (l m : List Nat) : ¬¬∃ a c,
       (∀ i, i ∈ l → ¬¬∃ y, y ∈ a ∧ (sat (φ i) (ρ.pushFree y) → sat (φ i) (ρ.pushFree c))) ∧

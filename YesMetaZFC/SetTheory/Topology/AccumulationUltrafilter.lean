@@ -14,20 +14,14 @@ private set_predicate Tp_local_base_d / tp_local_base_m (ω τ C x D) in M using
   ⟪∃ U ∈ τ, x ∈ U ∧ ∃ n ∈ ω, ∀ i ∈ ω, i ∉ n → Tp_visit_d(C, U, i) → i ∈ D⟫
 
 /-- 邻域的回访指标去掉有限初段，所得滤基延拓为自由超滤子。 -/
-theorem tp_acc_ultra_l (Z : M.Models ZFC) {ω B τ C x} (hw : M.IsOmega ω) (top : Top_d B τ)
+theoremₛ tp_acc_ultra_l (Z : M.Models ZFC) {ω B τ C x} (hw : M.IsOmega ω) (top : Top_d B τ)
     (hx : M.mem x B) (acc : Tp_acc_d I ω τ C x) :
     ∃ p, Maximal_d ω p ∧ (∀ D, Finite_d I ω D → ¬ M.mem D p) ∧ Tp_filter_lim_d I p τ C x := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
   obtain ⟨e, _, ew⟩ := hw.1.1
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h ω
-  let φ : UnarySchema 4 := {code := closedₛ (tp_local_base_m (𝒞 := 𝒞)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push τ |>.push C |>.push x
-  obtain ⟨F, hF⟩ := ZF.separation_exists_d h φ ρ P
-  have read D : M.mem D F ↔ M.MemberSubset D ω ∧ Tp_local_base_d I ω τ C x D :=
-    (hF D).trans (and_congr (hP D) (by exact readₛ tp_local_base_sat_l I ..))
+  obtainₛ F, read := ⟪D ∈ 𝒫(ω) | Tp_local_base_d(ω, τ, C, x, D)⟫ using I
   have proper : Proper_d F := by
     intro D hd
     obtain ⟨_, U, hu, xu, n, nw, base⟩ := (read D).mp hd
@@ -48,7 +42,7 @@ theorem tp_acc_ultra_l (Z : M.Models ZFC) {ω B τ C x} (hw : M.IsOmega ω) (top
         · exact ⟨n, nw, fun _ h => h, fun _ h => h⟩
         · exact ⟨m, mw, (o.mem mw).transitive n lt, fun _ h => h⟩
         · exact ⟨n, nw, fun _ h => h, (o.mem nw).transitive m lt⟩
-      obtain ⟨A, hA⟩ := KP.intersection_exists_d K D E
+      obtainₛ A, hA := ⟪z ∈ D | z ∈ E⟫
       refine ⟨A, (read A).mpr ⟨fun i hi => hd i ((hA i).mp hi).1, W, hw,
         (hW x).mpr ⟨xu, xv⟩, k, kw, fun i iw hik ⟨a, ha, ia⟩ => ?_⟩,
         fun i hi => ((hA i).mp hi).1, fun i hi => ((hA i).mp hi).2⟩
@@ -59,23 +53,19 @@ theorem tp_acc_ultra_l (Z : M.Models ZFC) {ω B τ C x} (hw : M.IsOmega ω) (top
   · intro D df dp
     have ds := hp.1.1 D dp
     obtain ⟨n, nw, dn⟩ := (fe_fin_iff_bound_l I h hw ds).mp df
-    obtain ⟨E, hE⟩ := KP.difference_exists_d K n ω
+    obtainₛ E, hE := ⟪z ∈ ω | z ∉ n⟫
     have ef := (read E).mpr ⟨fun i hi => ((hE i).mp hi).1, B, top.2.1, hx, n, nw,
       fun i iw hin _ => (hE i).mpr ⟨iw, hin⟩⟩
     obtain ⟨A, ap, ad, ae⟩ := hp.1.2.2.2 D E dp (sub E ef)
     obtain ⟨i, hi⟩ := hp.2.1 A ap
     exact ((hE i).mp (ae i hi)).2 (dn i (ad i hi))
   · intro U hu xu
-    let ψ : UnarySchema 2 := {code := closedₛ (tp_visit_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-    let η := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push U
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d h ψ η ω
-    have spec i : M.mem i D ↔ M.mem i ω ∧ Tp_visit_d I C U i :=
-      (hD i).trans (and_congr_right fun _ => by exact readₛ tp_visit_sat_l I ..)
+    obtainₛ D, spec := ⟪i ∈ ω | Tp_visit_d(C, U, i)⟫ using I
     exact ⟨D, sub D ((read D).mpr ⟨fun i hi => ((spec i).mp hi).1, U, hu, xu, e, ew,
       fun i iw _ hv => (spec i).mpr ⟨iw, hv⟩⟩), fun i hi => ((spec i).mp hi).2⟩
 
 /-- Ψ 超空间的聚点给出由正迹成员组成的选择器命中证书。 -/
-theorem psi_acc_selector_l (Z : M.Models ZFC) {ω A X τ H σ P C L} (hω : M.IsOmega ω)
+theoremₛ psi_acc_selector_l (Z) {ω A X τ H σ P C L} (hω)
     (hA : Fe_ad_d I ω A) (hΨ : Psi_space_d I ω A X τ) (hτ : Top_d X τ)
     (hH : Vt_space_d X τ H) (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U)
     (top : Top_d H σ) (hC : Bl_seq_d I ω P C) (hP : M.IsPowerSetOf P ω)

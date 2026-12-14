@@ -33,7 +33,7 @@ noncomputable def val_map_l (𝔹 : CB_alg B) (N : Name_domain_l.{u, v} B) (U : 
   map _ G := ⟨val_l U G.1, ext_val_l N U G.2⟩
   function_eq f := nomatch f
 
-theorem val_map_surjective_l (𝔹 : CB_alg B) (N : Name_domain_l.{u, v} B) (U : B → Prop)
+theoremₛ val_map_surjective_l (𝔹 : CB_alg B) (N : Name_domain_l.{u, v} B) (U : B → Prop)
     (s : SetSort) : Function.Surjective ((val_map_l 𝔹 N U).map s) := by
   intro x
   obtain_dep ⟨G, hG, e⟩ := x.2

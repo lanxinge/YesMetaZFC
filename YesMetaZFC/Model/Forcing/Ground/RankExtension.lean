@@ -13,11 +13,11 @@ variable {c X R : M.Domain}
 local notation "𝒩[" b "]" => smdl_structure_l I (R := R) (And.left (And.right (And.left b)))
 
 /-- 在实际小扩张中，地面不可达秩的全部原生名字商正好给出扩张的整个同高秩层。 -/
-theorem rank_extension_l (s : Smem_d I c X R) {ω δ : M.Domain} (hw : M.IsOmega ω) (above : M.mem ω δ)
+theoremₛ rank_extension_l (s : Smem_d I c X R) {ω δ} (hw : M.IsOmega ω) (above : M.mem ω δ)
     (reg : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ)
     (rank : V_d I δ X)
-    (ZN : (𝒩[s]).Models ZF) {Q T z : (𝒩[s]).Domain}
-    (O : Cond_order_d 𝒩[s] Q T z) {G : M.Domain → Prop} (g : Generic_d M Q.val T.val z.val G) {b : M.Domain} (gb : G b)
+    (ZN : (𝒩[s]).Models ZF) {Q T z}
+    (O : Cond_order_d 𝒩[s] Q T z) {G} (g : Generic_d M Q.val T.val z.val G) {b} (gb : G b)
     (e : M.Domain → (extension_l M Z Q.val T.val z.val G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z Q.val T.val z.val G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M Q.val T.val z.val G t (e a)) :

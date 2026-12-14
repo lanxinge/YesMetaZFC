@@ -18,7 +18,7 @@ namespace Derives
 universe u v w
 
 /-- 存在量词位于蕴含前件时，可以移为全称量词。 -/
-theorem exists_imp_iff_forall_imp {σ : Signature.{u, v, w}}
+theoremₛ exists_imp_iff_forall_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {body : OpenFormula σ (sort :: free)}
@@ -55,7 +55,7 @@ theorem exists_imp_iff_forall_imp {σ : Signature.{u, v, w}}
       FirstOrder.Derives.forall_elim_newest_weakened]
 
 /-- 全称量词位于蕴含前件时，可以移为存在量词。 -/
-theorem forall_imp_iff_exists_imp {σ : Signature.{u, v, w}}
+theoremₛ forall_imp_iff_exists_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {body : OpenFormula σ (sort :: free)}
@@ -148,7 +148,7 @@ theorem forall_imp_iff_exists_imp {σ : Signature.{u, v, w}}
     balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.forall_elim_newest_weakened]
 
 /-- 蕴含后件中的全称量词可以移到整个蕴含之外。 -/
-theorem imp_forall_iff_forall_imp {σ : Signature.{u, v, w}}
+theoremₛ imp_forall_iff_forall_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {assumption : OpenFormula σ free}
@@ -184,7 +184,7 @@ theorem imp_forall_iff_forall_imp {σ : Signature.{u, v, w}}
         simp [FreshVariable.extendContext]))
 
 /-- 蕴含后件中的存在量词可以移到整个蕴含之外。 -/
-theorem imp_exists_iff_exists_imp {σ : Signature.{u, v, w}}
+theoremₛ imp_exists_iff_exists_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {assumption : OpenFormula σ free}
@@ -270,7 +270,7 @@ theorem imp_exists_iff_exists_imp {σ : Signature.{u, v, w}}
     balance [FirstOrder.Derives.exists_intro_newest]
 
 /-- 存在量词可以越过一个来自原 free 上下文的右侧合取项。 -/
-theorem exists_conj_right_iff {σ : Signature.{u, v, w}}
+theoremₛ exists_conj_right_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {body : OpenFormula σ (sort :: free)}
@@ -308,7 +308,7 @@ theorem exists_conj_right_iff {σ : Signature.{u, v, w}}
     balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.exists_intro_newest]
 
 /-- 全称量词可以越过一个来自原 free 上下文的右侧合取项。 -/
-theorem forall_conj_right_iff {σ : Signature.{u, v, w}}
+theoremₛ forall_conj_right_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {body : OpenFormula σ (sort :: free)}
@@ -338,7 +338,7 @@ theorem forall_conj_right_iff {σ : Signature.{u, v, w}}
     balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.free_strengthening]
 
 /-- 存在量词可以越过一个来自原 free 上下文的左侧合取项。 -/
-theorem exists_conj_left_iff {σ : Signature.{u, v, w}}
+theoremₛ exists_conj_left_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {side : OpenFormula σ free}
@@ -376,7 +376,7 @@ theorem exists_conj_left_iff {σ : Signature.{u, v, w}}
     balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.exists_intro_newest]
 
 /-- 全称量词可以越过一个来自原 free 上下文的左侧合取项。 -/
-theorem forall_conj_left_iff {σ : Signature.{u, v, w}}
+theoremₛ forall_conj_left_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {side : OpenFormula σ free}
@@ -406,7 +406,7 @@ theorem forall_conj_left_iff {σ : Signature.{u, v, w}}
     balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.forall_intro]
 
 /-- 全称实例与存在实例可以在同一个规范 witness 上组成存在合取。 -/
-theorem forall_exists_conj_imp {σ : Signature.{u, v, w}}
+theoremₛ forall_exists_conj_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)} :
@@ -440,7 +440,7 @@ theorem forall_exists_conj_imp {σ : Signature.{u, v, w}}
     FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 存在量词对蕴含的经典分配形式。 -/
-theorem exists_imp_iff_forall_imp_exists {σ : Signature.{u, v, w}}
+theoremₛ exists_imp_iff_forall_imp_exists {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free}
     {left right : OpenFormula σ (sort :: free)} :

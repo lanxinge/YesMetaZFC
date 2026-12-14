@@ -20,14 +20,14 @@ private set_predicate Uf_stage_d / uf_stage_m (D F e s G) in M using I,E :=
       (∃ H, uf_upper_sat_l(D,F,s,H) ∧ X ∈ H) → X ∈ G)⟫
 
 /-- 按幂集的序数枚举延拓滤子。若本步的集合能加入某个适当扩张，就要求加入。 -/
-theorem uf_extend_l (Z : M.Models ZFC) {ω D F : M.Domain} (hw : M.IsOmega ω)
+theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
     (hF : IsFilter_d (ℳ := M) D F) (pF : Proper_d (ℳ := M) F) :
     ∃ U, Maximal_d (ℳ := M) D U ∧ M.MemberSubset F U := by
   classical
   let S := ZFC.models_zf_l Z
   let K := ZF.modelsKP S
   let I := kp_pair_l K
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet S D
+  obtainₛ P, hP := ⟪𝒫(D)⟫
   obtain_dep ⟨α,e,ord,ef,eo⟩ := ZFC.ordinal_enum_l Z I P
   let ρ : Env M 3 := ⟨fun i => [D,F,e].get i,fun _ => D⟩
   let ψ : BinarySchema 3 := {
@@ -43,9 +43,9 @@ theorem uf_extend_l (Z : M.Models ZFC) {ω D F : M.Domain} (hw : M.IsOmega ω)
   have union {γ s : M.Domain} (hs : M.IsRecursiveSequence I (ψ.denote ρ) s γ) :
       ∃ G, Uf_upper_d I D F s G ∧ ∀ x, M.mem x G ↔
         M.mem x F ∨ ∃ i H, M.PairMember I i H s ∧ M.mem x H := by
-    obtain_dep ⟨R,hR⟩ := ZF.exists_range_of_setFunction S I hs.1.2.1 hs.1.2.2
-    obtain_dep ⟨B,hB⟩ := KP.exists_union K R
-    obtain_dep ⟨G,hG⟩ := KP.exists_unionOfTwo K F B
+    obtainₛ R, hR := ⟪ranₛ(s)⟫ via hs.1.2
+    obtainₛ B, hB := ⟪⋃R⟫
+    obtainₛ G, hG := ⟪F ∪ B⟫
     have entry x : M.mem x G ↔ M.mem x F ∨ ∃ i H, M.PairMember I i H s ∧ M.mem x H :=
       (hG x).trans (or_congr Iff.rfl ((hB x).trans
         ⟨fun ⟨H,hH,h⟩ => ((hR H).mp hH).elim fun i p => ⟨i,H,p,h⟩,
@@ -125,16 +125,11 @@ private set_predicate Uf_tail_d / uf_tail_m (ω A) in M :=
   ⟪∃ n ∈ ω, ∀ k ∈ ω, n ∈ k → k ∈ A⟫
 
 /-- 含自然数尾段的集合组成内部真滤子。 -/
-theorem uf_tail_filter_l (S : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ uf_tail_filter_l (S : M.Models ZF) .. (hw) :
     ∃ F, IsFilter_d (ℳ := M) ω F ∧ Proper_d (ℳ := M) F ∧
       ∀ A, M.mem A F ↔ M.MemberSubset A ω ∧ ∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A := by
   let K := ZF.modelsKP S
-  obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet S ω
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let ψ : UnarySchema 1 := {code := closedₛ uf_tail_m (.bound 1) .newest}
-  obtain_dep ⟨F,hF⟩ := ZF.separation_exists_d S ψ ρ P
-  have read A : M.mem A F ↔ M.MemberSubset A ω ∧ Uf_tail_d ω A :=
-    (hF A).trans (and_congr (hP A) (readₛ uf_tail_sat_l ..))
+  obtainₛ F, read := ⟪A ∈ 𝒫(ω) | Uf_tail_d(ω, A)⟫
   have base : IsFilter_d (ℳ := M) ω F := by
     refine ⟨fun A h => ((read A).mp h).1,?_,?_,?_⟩
     · obtain_dep ⟨n,_,hn⟩ := hw.1.1
@@ -145,7 +140,7 @@ theorem uf_tail_filter_l (S : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) :
     · intro A B aF bF
       obtain_dep ⟨aω,n,hn,ta⟩ := (read A).mp aF
       obtain_dep ⟨_,m,hm,tb⟩ := (read B).mp bF
-      obtain_dep ⟨C,hC⟩ := KP.intersection_exists_d K A B
+      obtainₛ C, hC := ⟪z ∈ A | z ∈ B⟫
       let O := hw.isOrdinal K
       have tail : Uf_tail_d ω C := by
         rcases O.wellOrder.linear.compare n hn m hm with eq | lt | lt
@@ -163,7 +158,7 @@ theorem uf_tail_filter_l (S : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) :
   exact ⟨F,base,proper,read⟩
 
 /-- ω 上所有含尾段的集合有一个共同的内部超滤子扩张。 -/
-theorem uf_omega_l (Z : M.Models ZFC) {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ uf_omega_l (Z) .. (hw) :
     ∃ U, Maximal_d (ℳ := M) ω U ∧
       ∀ A, M.MemberSubset A ω → (∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A) → M.mem A U := by
   obtain_dep ⟨_,base,proper,read⟩ := uf_tail_filter_l (ZFC.models_zf_l Z) hw

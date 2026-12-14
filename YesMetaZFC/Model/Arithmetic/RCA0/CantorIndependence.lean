@@ -7,7 +7,7 @@ namespace YesMetaZFC.Model.Arithmetic.RCA0.Cantor
 open Logic FirstOrder Logic.Arithmetic.RCA0.Cantor PA.Scott
 set_option autoImplicit false
 
-theorem independent_m :
+theoremₛ independent_m :
     (¬Derives Logic.Arithmetic.RCA0.theory_m [] compact_m) ∧
     (¬Derives Logic.Arithmetic.RCA0.theory_m [] (.neg compact_m)) := by
   constructor

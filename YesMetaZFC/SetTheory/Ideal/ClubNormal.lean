@@ -15,7 +15,7 @@ private set_predicate Oc_cofinal_above_d / oc_cofinal_above_m (f b i) in M using
   ⟪∃ y, Formula.satisfies_orderedPairMem_iff(i,y,f) ∧ b ∈ y⟫
 
 /-- 连续严格递增共尾列的值域是闭无界集。 -/
-theorem oc_normal_range_club_l (Z : M.Models ZF) {κ α f R}
+theoremₛ oc_normal_range_club_l (Z : M.Models ZF) {κ α f R}
     (cf : M.IsCofinalOrdinalSequence I f κ α) (normal : M.IsContinuousOrdinalSequence I f κ)
     (rr : M.IsRangeOf I R f) : Oc_club_d α R := by
   classical
@@ -28,11 +28,7 @@ theorem oc_normal_range_club_l (Z : M.Models ZF) {κ α f R}
   intro b bα acc
   apply Classical.byContradiction
   intro no
-  let φ : UnarySchema 2 := {code := closedₛ (oc_cofinal_above_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => f,fun _ => f⟩ : Env M 1).push b
-  have sat i : φ.denote ρ i ↔ Oc_cofinal_above_d I f b i := readₛ oc_cofinal_above_sat_l I ..
-  obtain ⟨D,dd⟩ := ZF.separation_exists_d Z φ ρ κ
-  have above i := (dd i).trans (and_congr_right fun _ => sat i)
+  obtainₛ D, above := ⟪i ∈ κ | Oc_cofinal_above_d(f, b, i)⟫ using I
   obtain ⟨y,yr,by'⟩ := (rc.2.2 b).mp bα
   obtain ⟨j,jy⟩ := (rr y).mp yr
   obtain ⟨i,id,least⟩ := ko.least_eq_l Z.1 (fun i h => ((above i).mp h).1)
@@ -76,9 +72,9 @@ theorem oc_normal_range_club_l (Z : M.Models ZF) {κ α f R}
 
 
 /-- 闭集包含正规列的所有非极限项，就包含它的全部值域。 -/
-theorem oc_normal_range_subset_l (Z : M.Models ZF) {κ α f R S}
-    (cf : M.IsCofinalOrdinalSequence I f κ α) (norm : M.IsContinuousOrdinalSequence I f κ)
-    (rr : M.IsRangeOf I R f) (closed : Oc_closed_d α S)
+theoremₛ oc_normal_range_subset_l (Z) {κ α f R S}
+    (cf) (norm : M.IsContinuousOrdinalSequence I f κ)
+    (rr) (closed : Oc_closed_d α S)
     (select : ∀ j x, M.PairMember I j x f → ¬ M.IsLimitOrdinal j → M.mem x S) :
     M.MemberSubset R S := by
   classical
@@ -96,7 +92,7 @@ theorem oc_normal_range_subset_l (Z : M.Models ZF) {κ α f R S}
       obtain ⟨v,vV,tv⟩ := ((pc.range_isCofinalSubset Z.1 vr).2.2 t).mp tx
       obtain ⟨j,jv⟩ := (vr v).mp vV
       obtain ⟨ji,jv⟩ := (res.2 j v).mp jv
-      obtain ⟨s,ss⟩ := KP.exists_successor kp j
+      obtainₛ s, ss := ⟪succₛ(j)⟫
       obtain ⟨b,bi,jb⟩ := lim.2.2 j ji
       have si := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem ji) ss) lim.1
         (fun a ha => ((ss a).mp ha).elim ((lim.1.mem bi).transitive j jb a)
@@ -113,7 +109,7 @@ theorem oc_normal_range_subset_l (Z : M.Models ZF) {κ α f R S}
     exact closed.2 x xα ⟨(unb t tx).imp fun _ h => ⟨h.1,h.2.2⟩,unb⟩
   · balance [select]
 /-- 正则基数 κ 以下，每个闭无界集都包含共尾度为指定较小正则基数的点。 -/
-theorem oc_club_cf_member_l (Z : M.Models ZFC) {κ θ C}
+theoremₛ oc_club_cf_member_l (Z : M.Models ZFC) {κ θ C}
     (reg : M.IsRegularCardinal I κ) (tr : M.IsRegularCardinal I θ) (tk : M.mem θ κ)
     (club : Oc_club_d κ C) : ∃ i, M.mem i C ∧ M.IsCofinality I θ i := by
   let h := ZFC.models_zf_l Z
@@ -121,7 +117,7 @@ theorem oc_club_cf_member_l (Z : M.Models ZFC) {κ θ C}
   obtain ⟨f,cf,norm,select⟩ := ZF.cf_normal_cofinal_l I h reg club.1.1 club.2
   obtain ⟨i,ik,ti⟩ := cf.isSetFunctionFromTo.2.2 θ tk
   obtain ⟨F,R,res,rr,pc⟩ := ZF.cf_normal_prefix_l I cf norm tr.isLimitOrdinal ti
-  obtain ⟨Q,qr⟩ := ZF.exists_range_of_setFunction h I cf.isSetFunctionFromTo.1 cf.isSetFunctionFromTo.2.1
+  obtainₛ Q, qr := ⟪ranₛ(f)⟫ via cf.isSetFunctionFromTo
   have sub := oc_normal_range_subset_l I h cf norm qr club.1 select
   exact ⟨i,sub i ((qr i).mpr ⟨θ,ti⟩),cf_regular_length_l I Z tr pc⟩
 

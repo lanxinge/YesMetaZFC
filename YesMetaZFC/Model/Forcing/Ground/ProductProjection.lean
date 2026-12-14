@@ -3,7 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 以原载体为稠密参数域的背景泛型公式
 
@@ -19,7 +19,7 @@ local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left so
 include hM trans
 
 /-- 原模型中的全局稠密集与其背景集合呈示等价；只需成员满性和配对。 -/
-theorem Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
+theoremₛ Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
     Dense_set_d M B.val T.val z.val D.val ↔ Dense_set_d N B T z D := by
   have inj : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
@@ -49,7 +49,7 @@ theorem Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
       obtain_dep ⟨r,rq,rD⟩ := h.2 q hq (fun eq => nz (congrArg Subtype.val eq))
       exact ⟨r.val,(below r q).mp rq,member.mpr rD⟩
 
-theorem Smem_d.generic_code_l (hN : (N).Models KP) (B T z : (N).Domain) (H : M.Domain) :
+theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
     Gset_d B.val T.val z.val X H ↔ M.MemberSubset H B.val ∧
       Generic_d N B T z (fun p => M.mem p.val H) := by
   have inj : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -137,7 +137,7 @@ structure Df_family_d (X P T E : M.Domain) : Prop where
 set_predicate Df_family_formula_d / df_family_m (X P T E) in M satisfies df_family_formula_l :=
   ⟪E ∈ X ∧ (∀ D, D ∈ E ↔ D ∈ X ∧ dense_set_sat_l(P, T, P, D))⟫
 
-theorem df_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X P T E : Term n) :
+theoremₛ df_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X P T E : Term n) :
     Formula.satisfies ρ (df_family_m X P T E) ↔ Df_family_d (X.eval ρ) (P.eval ρ) (T.eval ρ) (E.eval ρ) := by
   simp only [df_family_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,
     Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,dense_set_sat_l M hE,Definitional.Term.eval_weaken]
@@ -145,7 +145,7 @@ theorem df_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X P T E : Term 
 
 variable (I : kpair_convention_l.Interpretation M)
 
-theorem df_family_read_l (hM : Extensional M) {c X R : M.Domain}
+theoremₛ df_family_read_l (hM : Extensional M) {c X R}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models KP)
     (P T E : (smdl_structure_l I (R := R) source.1.2.1).Domain) :
@@ -173,10 +173,10 @@ theorem df_family_read_l (hM : Extensional M) {c X R : M.Domain}
         ((source.dense_code_l I hM trans native P T P D₀).mp dense))).2.2
 
 /-- 运输完整族的原公式，因此目标中新出现的稠密集也属于同一个族的像。 -/
-theorem Df_family_d.image_l (hZF : M.Models ZF) {Ω c X R c' X' R' j : M.Domain}
-    (hΩ : M.IsOmega Ω) (source : Smem_d I c X R) (target : Smem_d I c' X' R')
+theoremₛ Df_family_d.image_l (hZF : M.Models ZF) {Ω c X R c' X' R' j : M.Domain}
+    (hΩ : M.IsOmega Ω) (source) (target : Smem_d I c' X' R')
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet X') (map : Smap_d I Ω c c' X X' j)
-    (native : (smdl_structure_l I (R := R) source.1.2.1).Models KP)
+    (native)
     (native' : (smdl_structure_l I (R := R') target.1.2.1).Models KP)
     {P T E : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     {P' T' : (smdl_structure_l I (R := R') target.1.2.1).Domain}
@@ -214,10 +214,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Gset_d.image_l (hM : M.Models ZF) (hN : Extensional N)
+theoremₛ Gset_d.image_l (hM : M.Models ZF) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {B R z X H : M.Domain} (g : Gset_d B R z X H) : Gset_d (e B) (e R) (e z) (e X) (e H) := by
+    {B R z X H} (g : Gset_d B R z X H) : Gset_d (e B) (e R) (e z) (e X) (e H) := by
   have mem {a b : M.Domain} := image_member_l e inj full (a := a) (b := b)
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN
   refine ⟨?_,?_,?_,?_,?_⟩
@@ -261,10 +261,10 @@ set_predicate Fp_filter_project_check_d / fp_filter_project_m (C T H K) in M sat
   ⟪K ⊆ C ∧ (∀ q ∈ C, q ∈ K ↔ (∃ p ∈ H, rd_entry0_sat_l(p, q, T)))⟫
 
 
-theorem fp_filter_project_delta_l {n} (C T H K : Term n) : (fp_filter_project_m C T H K).IsDelta0 :=
+theoremₛ fp_filter_project_delta_l {n} (C T H K : Term n) : (fp_filter_project_m C T H K).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))
 
-theorem fp_filter_project_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C T H K : Term n) :
+theoremₛ fp_filter_project_sat_l (hE : Extensional M) .. (ρ : Env M n) (C T H K) :
     Formula.satisfies ρ (fp_filter_project_m C T H K) ↔
       Fp_filter_project_d (C.eval ρ) (T.eval ρ) (H.eval ρ) (K.eval ρ) := by
   simp (disch := assumption) only [fp_filter_project_read_l (M := M), Fp_filter_project_check_d]
@@ -276,24 +276,18 @@ theorem fp_filter_project_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C T H K
     exact ⟨fun q hq => ((h q).mp hq).1,fun q hq => ⟨fun hk => ((h q).mp hk).2,
       fun hit => (h q).mpr ⟨hq,hit⟩⟩⟩
 
-theorem fp_filter_project_l (hKP : M.Models KP) (C T H : M.Domain) : ∃ K, Fp_filter_project_d C T H K := by
-  let ρ : Env M 2 := ⟨fun k => [H,T].get k,fun _ => H⟩
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  obtain_dep ⟨K,sep⟩ := KP.separation_exists_d hKP φ ρ C
-  refine ⟨K,fun q => (sep q).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hKP.1]
-  rfl
+theoremₛ fp_filter_project_l (hKP : M.Models KP) (C T H : M.Domain) : ∃ K, Fp_filter_project_d C T H K := by
+  obtainₛ K, sep := ⟪q ∈ C | ∃ y ∈ H, rd_entry0_sat_l(y, q, T)⟫ via₀ hKP
+  exact ⟨K,sep⟩
 
-theorem Fp_filter_project_d.unique_l (hM : Extensional M) {C T H K L : M.Domain}
+theoremₛ Fp_filter_project_d.unique_l (hM : Extensional M) {C T H K L : M.Domain}
     (h : Fp_filter_project_d C T H K) (k : Fp_filter_project_d C T H L) : K = L :=
   hM.eq_of_same_members K L (fun q => (h q).trans (k q).symm)
 
-theorem Fp_filter_project_d.image_l {N : Structure} (hM : M.Models KP) (hN : Extensional N)
+theoremₛ Fp_filter_project_d.image_l {N} (hM : M.Models KP) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {C T H K : M.Domain} (h : Fp_filter_project_d C T H K) :
+    {C T H K} (h) :
     Fp_filter_project_d (e C) (e T) (e H) (e K) := by
   intro q
   constructor
@@ -314,8 +308,8 @@ variable (hM : M.Models ZF) {c X R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include trans native
 
-theorem Smem_d.project_filter_read_l
-    {ω A n C S P T : (smdl_structure_l I (R := R) source.1.2.1).Domain} {H K : M.Domain}
+theoremₛ Smem_d.project_filter_read_l
+    {ω A n C S P T} {H K}
     (product : Fp_product_d native ω A P T) (stage : Fp_prefix_d native ω A n C S)
     (hn : (smdl_structure_l I (R := R) source.1.2.1).mem n ω)
     (sub : M.MemberSubset H P.val) (projection : Fp_filter_project_d C.val T.val H K) :
@@ -336,12 +330,12 @@ theorem Smem_d.project_filter_read_l
     exact ⟨mem.mpr hq,p.val,hp,(entry p q T).mp ((product.order p q).mpr
       ⟨mem.mp (sub p.val hp),((stage.product_read_l native product hn).1 q).mp hq |>.1,le⟩)⟩
 
-theorem Smem_d.product_project_l
-    {ω A n C S P T W : (smdl_structure_l I (R := R) source.1.2.1).Domain} {H : M.Domain}
+theoremₛ Smem_d.product_project_l
+    {ω A n C S P T W} {H}
     (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω)
-    (hn : (smdl_structure_l I (R := R) source.1.2.1).mem n ω)
+    (hn)
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W)
-    (product : Fp_product_d native ω A P T) (stage : Fp_prefix_d native ω A n C S)
+    (product stage)
     (generic : Gset_d P.val T.val P.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
   obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P H).mp generic
@@ -353,12 +347,12 @@ theorem Smem_d.product_project_l
   exact ⟨K,projection,(source.generic_code_l I hM.1 trans (ZF.modelsKP native) C S C K).mpr
     ⟨fun q hq => ((projection q).mp hq).1,same.symm ▸ small⟩⟩
 
-theorem Smem_d.prefix_project_l
-    {ω A n m C S D V P T : (smdl_structure_l I (R := R) source.1.2.1).Domain} {H : M.Domain}
-    (hn : (smdl_structure_l I (R := R) source.1.2.1).mem n ω)
+theoremₛ Smem_d.prefix_project_l
+    {ω A n m C S D V P T} {H}
+    (hn)
     (hm : (smdl_structure_l I (R := R) source.1.2.1).mem m ω)
     (sub : (smdl_structure_l I (R := R) source.1.2.1).MemberSubset n m)
-    (product : Fp_product_d native ω A P T)
+    (product)
     (small : Fp_prefix_d native ω A n C S) (large : Fp_prefix_d native ω A m D V)
     (generic : Gset_d D.val V.val D.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by

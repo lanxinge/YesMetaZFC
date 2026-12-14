@@ -15,7 +15,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 在同一个实际扩张取自己的两个 Hartogs 高度，将旧条件送入扩张，
     调用外部见证，再用原树族及其真正的提升池取得加强。 -/
-theorem co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x : M.Domain}
+theoremₛ co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x}
     (d : Co_family_budget_d CM ω Ω Λ A) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
     (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D) (ψ : Co_matrix_m 2)
@@ -23,7 +23,7 @@ theorem co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x : M.Domain}
     (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
     (prod : M.IsCartesianProduct I Y ω B) (pow' : M.IsPowerSetOf W' Y)
     (size' : M.CardinalLessOrEqual I W' ρ) (ρβ : M.mem ρ d.β)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ a v, (extension_l M Z B R B G).mem v (e a) ↔ ∃ c, M.mem c a ∧ e c = v)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
@@ -58,8 +58,8 @@ theorem co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x : M.Domain}
     co_family_budget_image_l CM d hw hΩ ad rank bV rV oβ pow size τβ prod pow' size' ρβ O gen e gb ei ef ec
   have hw' := d'.baire.1
   have wf' := extension_wellFounded_l O Z gen (gen.proper b gb).1 e ec ef ei wf
-  obtain_dep ⟨g,id⟩ := ZF.exists_identityBijection Z I ω
-  obtain_dep ⟨g',id'⟩ := ZF.exists_identityBijection ZE J (e ω)
+  obtainₛ g, id := ⟪idₛ(ω)⟫ using I
+  obtainₛ g', id' := ⟪idₛ(e ω)⟫ using J
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨g,id.1⟩
   have wν := (hν.2 (e ω) (hw'.isOrdinal (ZF.modelsKP ZE))).mpr ⟨g',id'.1⟩
   have hc : Kh_counted_d ω = Hmem_d I Ω := funext fun a => propext (kc_cover_hmem_l Z (x := a) hΩ wΩ)
@@ -75,7 +75,7 @@ theorem co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x : M.Domain}
     hz,hk.trans kp',hJ.trans jp,hc.trans cp,ha.trans ap,small,lt,proof⟩
 
 /-- 同一个外部小泛型给出地面有限存在句。这里只反射原档案、参数迹检验和有界见证。 -/
-theorem co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L C : M.Domain}
+theoremₛ co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L C}
     (d : Co_family_budget_d CM ω Ω Λ A) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
     (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D) (ψ : Co_matrix_m 2)
@@ -84,7 +84,7 @@ theorem co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L C 
     (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
     (prod : M.IsCartesianProduct I Y ω B) (pow' : M.IsPowerSetOf W' Y)
     (size' : M.CardinalLessOrEqual I W' ρ) (ρβ : M.mem ρ d.β)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
+    (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G)
     (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
     (ef : ∀ a v, (extension_l M Z B R B G).mem v (e a) ↔ ∃ c, M.mem c a ∧ e c = v)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
@@ -124,18 +124,8 @@ theorem co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L C 
 
 /-- 实际小泛型中的见证给出地面严格加强。有限反射后再次准备，
     在同一个地面条件中取得指定取值、实际见证及全部参数正确性。 -/
-theorem co_witness_outer_ground_l {ω Ω Λ A V W τ Y W' ρ B R b z p x : M.Domain}
-    (d : Co_family_budget_d CM ω Ω Λ A) (wf : WellFounded M.mem)
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D) (ψ : Co_matrix_m 2)
-    (ad : Acc M.mem d.η) (rank : V_d I d.η V) (bV : M.mem B V) (rV : M.mem R V)
-    (oβ : M.IsOrdinal d.β) (pow : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ) (τβ : M.mem τ d.β)
-    (prod : M.IsCartesianProduct I Y ω B) (pow' : M.IsPowerSetOf W' Y)
-    (size' : M.CardinalLessOrEqual I W' ρ) (ρβ : M.mem ρ d.β)
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G)
-    (e : M.Domain → (extension_l M Z B R B G).Domain) (gb : G b) (ei : Function.Injective e)
-    (ef : ∀ a v, (extension_l M Z B R B G).mem v (e a) ↔ ∃ c, M.mem c a ∧ e c = v)
-    (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
+theoremₛ co_witness_outer_ground_l ..
+    (d wf hw hΩ zero P xP ψ ad rank bV rV oβ pow size τβ prod pow' size' ρβ O) (gen e gb ei ef ec)
     (witness :
       let E := extension_l M Z B R B G
       let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z gen))
@@ -148,8 +138,8 @@ theorem co_witness_outer_ground_l {ω Ω Λ A V W τ Y W' ρ B R b z p x : M.Dom
       ∃ (code : Rt_tuple_d (fun i : Fin 3 => [Q.D,Q.J.val,Q.a.val].get i) q) (j : M.Domain),
         Kh_counted_in_d Q.D ω p ∧ Co_strength_at_d Z P (Q.condition_l CM code) j ∧
         Co_witness_in_d K ψ Q.D Q.k.val j Q.J.val Q.A₀ x := by
-  obtain_dep ⟨S,pair⟩ := KP.kprod_exists_l K ω ω
-  obtain_dep ⟨L,letters⟩ := KP.kprod_exists_l K ω S
+  obtainₛ S, pair := ⟪ω ×ₖ ω⟫
+  obtainₛ L, letters := ⟪ω ×ₖ S⟫
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
   let u := co_rw_source_l ω z p x P.c P.k.val P.J.val P.a.val S L C
   have own := co_rw_source_hc_l CM hw hΩ zero P xP pair letters codes

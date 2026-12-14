@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_index_mem_l (K : M.Models KPi) {A a Y C : M.Domain}
+theoremₛ ra_index_mem_l (K : M.Models KPi) {A a Y C}
     (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y) (hYC : M.mem Y C)
     (hc : M.TransitiveSet C) (closed : Rd_closed_d C) : M.mem a C := by
   let h := (KPi.models_iff_l.mp K).1
@@ -43,7 +43,7 @@ private set_predicate Ra_local_ind_d / ra_local_ind_m (A a) in M using h, h.1 :=
 
 end
 
-theorem ra_closed_sem_l (h : M.Models KP) {n} (ρ : Env M n) (A C : Term n) :
+theoremₛ ra_closed_sem_l (h : M.Models KP) {n} (ρ : Env M n) (A C : Term n) :
     Formula.satisfies ρ (ra_closed_m A C) ↔ Ra_closed_d (A.eval ρ) (C.eval ρ) := by
   rw [ra_closed_sat_l h]
   constructor
@@ -56,7 +56,7 @@ theorem ra_closed_sem_l (h : M.Models KP) {n} (ρ : Env M n) (A C : Term n) :
     obtain ⟨y, hy⟩ := ra_cut_exists_l h (A.eval ρ) x
     exact ⟨y, hc.2 x hx y hy, hy⟩
 
-private theorem ra_local_sat_l (h : M.Models KP) {n} (ρ : Env M n) (A a : Term n) :
+private theoremₛ ra_local_sat_l (h) .. (ρ) (A a : Term n) :
     Formula.satisfies ρ (ra_local_ind_m A a) ↔
       (M.IsOrdinal (a.eval ρ) → ∀ Y C, Ja_value_d (A.eval ρ) (a.eval ρ) Y → M.mem Y C →
         M.TransitiveSet C → Ra_closed_d (A.eval ρ) C → ∃ F, M.mem F C ∧ Ra_history_d (A.eval ρ) (a.eval ρ) Y F) := by
@@ -64,8 +64,8 @@ private theorem ra_local_sat_l (h : M.Models KP) {n} (ρ : Env M n) (A a : Term 
     ja_value_sat_l, Formula.satisfies_mem_iff, Formula.satisfies_isTransitive_iff, ra_closed_sem_l h,
     Formula.satisfies_existsMem_iff, ra_history_sat_l h, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
-private theorem ra_local_limit_l (Z : M.Models ZF) {A a Y C : M.Domain}
-    (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y) (hYC : M.mem Y C) (hc : M.TransitiveSet C)
+private theoremₛ ra_local_limit_l (Z : M.Models ZF) ..
+    (oa hy hYC hc)
     (closed : Ra_closed_d A C)
     (prev : ∀ i, M.mem i a → ∀ U, Ja_value_d A i U → ∃ G, M.mem G Y ∧ Ra_history_d A i U G) :
     ∃ F, M.mem F C ∧ Ra_history_d A a Y F := by
@@ -111,9 +111,9 @@ private theorem ra_local_limit_l (Z : M.Models ZF) {A a Y C : M.Domain}
     · exact ja_value_unique_l K ((entry i U).mp hu).2 ((entry i V).mp hv).2
   exact ⟨F, hFC, ra_history_intro_l Z oa fn (fun i U hi => ((entry i U).mp hi).2) hy⟩
 
-private theorem ra_local_successor_l (Z : M.Models ZF) {A a b Y U C G : M.Domain}
-    (oa : M.IsOrdinal a) (hs : M.SuccessorOf a b) (hy : Ja_value_d A a Y) (hu : Ja_value_d A b U)
-    (hYC : M.mem Y C) (hc : M.TransitiveSet C) (closed : Rd_closed_d C)
+private theoremₛ ra_local_successor_l (Z) {A a b Y U C G}
+    (oa) (hs : M.SuccessorOf a b) (hy) (hu : Ja_value_d A b U)
+    (hYC hc) (closed : Rd_closed_d C)
     (hGC : M.mem G C) (hg : Ra_history_d A b U G) : ∃ F, M.mem F C ∧ Ra_history_d A a Y F := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -150,8 +150,7 @@ private theorem ra_local_successor_l (Z : M.Models ZF) {A a b Y U C G : M.Domain
   exact ⟨F, hFC, ra_history_intro_l Z oa fn (fun i U hi => ((entry i U).mp hi).2) hy⟩
 
 /-- 只要载体包含该层，完整宏观前缀已经属于这个载体。 -/
-theorem ra_history_local_l (Z : M.Models ZF) {A a Y C : M.Domain} (oa : M.IsOrdinal a)
-    (hy : Ja_value_d A a Y) (hYC : M.mem Y C) (hc : M.TransitiveSet C) (closed : Ra_closed_d A C) :
+theoremₛ ra_history_local_l (Z) .. (oa hy hYC hc) (closed : Ra_closed_d A C) :
     ∃ F, M.mem F C ∧ Ra_history_d A a Y F := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z

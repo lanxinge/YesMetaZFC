@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Lemma
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部有限阶段的完整区间迭代引理
 
@@ -20,7 +20,7 @@ set_predicate Row_pil_stage_d / row_pil_stage_m (F G b N β) in M using I :=
 
 
 /-- 实际相邻区间统一推出全部内部有限区间；归纳本身只需 ZF。 -/
-theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
+theoremₛ row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y J ↔
@@ -41,12 +41,9 @@ theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     have hRV := h.relations.2.1.2 α R V hR hV
     subst D; subst V
     balance [row_pil_id_l, h.stages]
-  let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
-  let φ : UnarySchema 4 := { code := closedₛ row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ β : φ.denote ρ β ↔ Row_pil_stage_d I F G b N β := readₛ row_pil_stage_sat_l I hZF.1 _ _ _ _ _ _
   apply hω.induction (fun β => Row_pil_stage_d I F G b N β)
-  · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ ω
-    exact ⟨C, fun β => (hC β).trans (and_congr_right fun _ => hφ β)⟩
+  · obtainₛ C, hC := ⟪β ∈ ω | Row_pil_stage_d(F, G, b, N, β)⟫ using I
+    exact ⟨C, hC⟩
   · intro e he α B R D V _ hαe hB hR hD hV
     exact same (hZF.1.eq_of_same_members α e (fun x => iff_of_false (fun hx => he x (hαe x hx)) (he x))) hB hR hD hV
   · intro i hi ih β hβ α B R D V hαN hαβ hB hR hD hV

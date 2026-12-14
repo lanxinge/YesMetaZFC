@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K₀" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K₀
 
-private theorem co_eval_transitive_row_l {ω α T N G H B z κ J i d : M.Domain}
+private theoremₛ co_eval_transitive_row_l {ω α T N G H B z κ J i d}
     (diag : It_diagram_d I ω α T N G) (cert : Co_history_eval0_d B α T N G H z κ J)
     (id : Rd_entry_d i d N) : ∃ Y S, M.TransitiveSet Y ∧ Smem_d I d Y S := by
   obtain_dep ⟨Y,_,S,_,m,_⟩ := cert.2.1 i ((diag.model_domain i).mpr ⟨d,id⟩) d (cert.1.2.1.bound_l id).2 id
@@ -18,7 +18,7 @@ private theorem co_eval_transitive_row_l {ω α T N G H B z κ J i d : M.Domain}
 
 /-- 两次严格加强复合时，原历史保留至旧末行，复合历史从该行开始的末腿
     恰是上方加强的实际嵌入限制到旧末载体。 -/
-theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
+theoremₛ co_strength_transport_join_l {ω Ω z p q r}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
     (R : Co_pmax_condition_d Z ω Ω z r) (pq : Co_pmax_lt_d Z P Q) (qr : Co_pmax_lt_d Z Q R) :
@@ -160,12 +160,10 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
     exact_pack ⟨β,T₁,N,G,H,l,βl,⟨diag,line,zc,rows,steps,limits,shape⟩,ld,zj⟩
 
 /-- 同一根的两个加强有共同严格加强时，两条原历史都是同一实际传递历史的初段。 -/
-theorem co_strength_directed_histories_l {ω Ω z p q q' r : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
-    (Q' : Co_pmax_condition_d Z ω Ω z q') (R : Co_pmax_condition_d Z ω Ω z r)
-    (pq : Co_pmax_lt_d Z P Q) (pq' : Co_pmax_lt_d Z P Q')
-    (qr : Co_pmax_lt_d Z Q R) (q'r : Co_pmax_lt_d Z Q' R) :
+theoremₛ co_strength_directed_histories_l {ω Ω z p q q' r}
+    (wf hw zero P Q)
+    (Q' : Co_pmax_condition_d Z ω Ω z q') (R pq) (pq' : Co_pmax_lt_d Z P Q')
+    (qr) (q'r : Co_pmax_lt_d Z Q' R) :
     ∃ v v' w : Fin 19 → M.Domain,
       Co_strength_check0_d v ∧ Co_strength_check0_d v' ∧ Co_strength_check0_d w ∧ (∀ i, M.mem (w i) R.D) ∧
       v 10 = Q.k.val ∧ v' 10 = Q'.k.val ∧ w 10 = R.k.val ∧

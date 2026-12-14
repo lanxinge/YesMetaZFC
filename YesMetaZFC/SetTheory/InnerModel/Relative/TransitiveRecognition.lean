@@ -7,7 +7,7 @@ namespace YesMetaZFC.SetTheory.InnerModel.Relative
 open Definitional.Project Internal
 universe u
 
-private theorem ja_s1_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.TransitiveSet C)
+private theoremₛ ja_s1_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.TransitiveSet C)
     (nc : Nonempty {x // M.mem x C}) {n} (s : S1_binary n)
     (ρ : Env (rt_model_l C nc) n) (a b : (rt_model_l C nc).Domain) :
     s.schema.denote ρ a b → s.schema.denote (image_env_l Subtype.val ρ) a.val b.val := by
@@ -18,8 +18,7 @@ private theorem ja_s1_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.Transitive
   simpa only [@image_env_push_l (rt_model_l C nc) M Subtype.val] using
     (rt_model_delta_l tr nc s.matrix.delta0 _).mp hw'
 
-private theorem ja_jh_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.TransitiveSet C)
-    (nc : Nonempty {x // M.mem x C}) (hm : M.Models KP) (hc : (rt_model_l C nc).Models KP)
+private theoremₛ ja_jh_up_l .. (tr nc) (hm : M.Models KP) (hc : (rt_model_l C nc).Models KP)
     (Y T : (rt_model_l C nc).Domain) (h : Jh_step_d Y T) : Jh_step_d (M := M) Y.val T.val := by
   let ρ : Env (rt_model_l C nc) 0 := ⟨Fin.elim0,fun _ => Y⟩
   let τ : Env M 0 := image_env_l Subtype.val ρ
@@ -27,10 +26,10 @@ private theorem ja_jh_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.Transitive
   have up : jh_step_s.schema.denote τ Y.val T.val := @ja_s1_up_l M C tr nc 0 jh_step_s ρ Y T hs
   balance [Iff.mp, jh_step_sat_l, Y.val, T.val]
 
-theorem ja_local_equation_l {M : Structure.{u}} (hZF : M.Models ZF) {C α : M.Domain}
-    (tr : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
+theoremₛ ja_local_equation_l .. (hZF : M.Models ZF) {C α}
+    (tr nc)
     (z : (rt_model_l C nc).Models ZF) (S : (rt_model_l C nc).Domain)
-    (sub : M.MemberSubset α C) {X : M.Domain} (lev : Relative.Ja_value_d S.val α X) :
+    (sub : M.MemberSubset α C) {X} (lev : Relative.Ja_value_d S.val α X) :
     ∀ x, M.mem x X ↔ M.mem x S.val ∨ ∃ a : (rt_model_l C nc).Domain, M.mem a.val α ∧
       ∃ Y T : (rt_model_l C nc).Domain, Relative.Ja_value_d S a Y ∧ Jh_step_d Y T ∧ M.mem x T.val := by
   let kp := ZF.models_kpi_l hZF
@@ -57,9 +56,8 @@ theorem ja_local_equation_l {M : Structure.{u}} (hZF : M.Models ZF) {C α : M.Do
     exact_pack ⟨a.val,ha,Y.val,@ja a Y y,T.val,@jh Y T t,hx⟩
 
 /-- 在序数高度处截取的外部相对构造层恰是传递模型内部的整个相对构造类。 -/
-theorem ja_level_class_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Domain}
-    (tr : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (z : (rt_model_l C nc).Models ZF) (S : (rt_model_l C nc).Domain)
+theoremₛ ja_level_class_l .. (hZF) {C α Y}
+    (tr nc z S)
     (ord : M.IsOrdinal α) (read : ∀ x, M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x)
     (hy : Ja_value_d S.val α Y) :
     M.MemberSubset Y C ∧ ∀ x : (rt_model_l C nc).Domain, M.mem x.val Y ↔ La_d S x := by
@@ -93,7 +91,7 @@ theorem ja_level_class_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Dom
       (Or.inr ⟨a.val,ha,V.val,hV',W,hW,(jh_step_spec_l hM hW).2.1 x.val xV⟩)
 
 /-- 相对构造类在自己的语义里也逐层构造全部元素。 -/
-theorem la_model_all_l {M : Structure.{u}} (hZF : M.Models ZF) {S : M.Domain} (ts : M.TransitiveSet S) :
+theoremₛ la_model_all_l .. (hZF) {S} (ts : M.TransitiveSet S) :
     let hM := ZF.models_kpi_l hZF
     let N := la_model_l S hM
     ∀ x : N.Domain, La_d (⟨S,la_seed_l S hM⟩ : N.Domain) x := by
@@ -118,11 +116,9 @@ theorem la_model_all_l {M : Structure.{u}} (hZF : M.Models ZF) {S : M.Domain} (t
   exact ⟨a₀,U,⟨ord,hU⟩,show M.mem x.val U.val from eq ▸ xV⟩
 
 /-- 顶层的 ZF 模型性及自身相对构造性直接来自同一个传递模型内的相对构造类。 -/
-theorem ja_level_zf_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Domain}
-    (tr : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (z : (rt_model_l C nc).Models ZF) (S : (rt_model_l C nc).Domain)
-    (ts : M.TransitiveSet S.val) (ord : M.IsOrdinal α) (read : ∀ x, M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x)
-    (hy : Ja_value_d S.val α Y) :
+theoremₛ ja_level_zf_l .. (hZF)
+    (tr nc z S)
+    (ts : M.TransitiveSet S.val) (ord read hy) :
     ∃ ny : Nonempty {x // M.mem x Y}, (rt_model_l Y ny).Models ZF ∧
       ∃ s : (rt_model_l Y ny).Domain, s.val = S.val ∧ ∀ x : (rt_model_l Y ny).Domain, La_d s x := by
   let hC := ZF.models_kpi_l z
@@ -153,16 +149,12 @@ theorem ja_level_zf_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Domain
       ((la_sat_l (ZF.modelsKP zn) σ (.bound 0) (.bound 1)).mpr (la_model_all_l z ts' p)))
 
 /-- 给定实际传递模型，从自身的序数截口构造相对顶层，并精确刻画何时等于该模型。 -/
-theorem ja_transitive_recognition_l {M : Structure.{u}} (hZF : M.Models ZF) {C : M.Domain}
-    (tr : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
-    (z : (rt_model_l C nc).Models ZF) (S : (rt_model_l C nc).Domain) :
+theoremₛ ja_transitive_recognition_l .. (hZF)
+    (tr nc z S) :
     ∃ α Y, M.IsOrdinal α ∧ (∀ x, M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x) ∧
       Ja_value_d S.val α Y ∧ (Y = C ↔ ∀ x : (rt_model_l C nc).Domain, La_d S x) := by
   let kp := ZF.modelsKP hZF
-  obtain ⟨α,sep⟩ := ZF.separation_exists_d hZF ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
-    ⟨Fin.elim0, fun _ => C⟩ C
-  have read x : M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x :=
-    (sep x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l kp ..)
+  obtainₛ α, read := ⟪x ∈ C | Ord(x)⟫
   have ord : M.IsOrdinal α := KP.ordinal_of_transitive_l kp
     (fun x hx y hy => (read y).mpr ⟨tr x ((read x).mp hx).1 y hy,((read x).mp hx).2.mem hy⟩)
     fun x hx => ((read x).mp hx).2

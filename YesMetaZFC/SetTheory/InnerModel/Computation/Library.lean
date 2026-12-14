@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.InnerModel.Computation.DSL
+import YesMetaZFC.Tactic.DSL.SetFn
 import YesMetaZFC.SetTheory.InnerModel.Computation.Laws
 
 /-! # 经验证的集合 DSL 程序
@@ -17,7 +17,7 @@ noncomputable def cp_intersection_l : Cp_code 2 := setfn! (x, y) {
   return x - d;
 }
 
-theorem cp_intersection_sat_l (hKP : M.Models KP) (ρ : Env M 2) (y : M.Domain) :
+theoremₛ cp_intersection_sat_l (hKP : M.Models KP) (ρ : Env M 2) (y : M.Domain) :
     Cp_eval_d cp_intersection_l ρ y ↔ ∀ t, M.mem t y ↔ M.mem t (ρ.bound 0) ∧ M.mem t (ρ.bound 1) := by
   obtain ⟨D, hd⟩ := cp_eval_total_l hKP (cp_diff_l (.var 0) (.var 1)) ρ
   have hD := (cp_diff_iff_l hKP (show Cp_eval_d (.var 0) ρ (ρ.bound 0) from rfl)
@@ -39,7 +39,7 @@ noncomputable def cp_product_l : Cp_code 2 := setfn! (x, y) {
   };
 }
 
-theorem cp_product_sat_l (hKP : M.Models KP) (ρ : Env M 2) (y : M.Domain) :
+theoremₛ cp_product_sat_l (hKP ρ y) :
     Cp_eval_d cp_product_l ρ y ↔
       ∀ t, M.mem t y ↔ ∃ a, M.mem a (ρ.bound 0) ∧ ∃ b, M.mem b (ρ.bound 1) ∧ KPair_d M t a b := by
   let q : Cp_code 4 := .let1 (.op .opair (.var 1) (.var 0) .zero) (cp_pair_l (.var 0) (.var 0))
@@ -56,7 +56,7 @@ theorem cp_product_sat_l (hKP : M.Models KP) (ρ : Env M 2) (y : M.Domain) :
       have ht : t = c := (((he v).mp hv t).mp ht).elim id id
       exact ht.symm ▸ hc
     · intro ht
-      obtain ⟨v, hv⟩ := KP.exists_pair hKP c c
+      obtainₛ v, hv := ⟪{c, c}⟫
       exact ⟨v, (he v).mpr hv, (hv t).mpr (Or.inl (kpair_unique_l M hKP.1 ht hc))⟩
   change Cp_eval_d (.bunion (.var 0) (.bunion (.var 2) q)) ρ y ↔ _
   rw [cp_bunion_iff_l hKP _ (show Cp_eval_d (.var 0) ρ (ρ.bound 0) from rfl)]

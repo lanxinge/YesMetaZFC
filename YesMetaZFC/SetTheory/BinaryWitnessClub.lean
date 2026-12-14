@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.FinitaryClub
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意二参数原公式的内部见证闭 club
 
@@ -23,7 +23,7 @@ set_predicate Bw_wit_d / bw_wit_m (e:assign[n] ω F x) in M using I, hE, φ :=
 end
 
 /-- 细化任意内部 club，使每个成员都承接指定二参数公式在环境 X 中的见证。 -/
-theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
+theoremₛ ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
     (hC : Cc_club_d I ω X C) {n} (φ : UnarySchema (n+2)) (ρ : Env M n) :
     ∃ V, Cc_club_d I ω X V ∧ ∀ N, M.mem N V → M.mem N C ∧
       ∀ a b, M.mem a N → M.mem b N → (∃ x, M.mem x X ∧ φ.denote ((ρ.push a).push b) x) →
@@ -33,7 +33,7 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
   by_cases hX : ∃ u, M.mem u X
   · obtain_dep ⟨u, hu⟩ := hX
     obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-    obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I ω S
+    obtainₛ D, hD := ⟪ω × S⟫ using I
     let η := ((ρ.push ω).push X).push u
     let ψ : BinarySchema (n+3) := {
       code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
@@ -54,7 +54,7 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
       · obtain_dep ⟨x, hx, hw⟩ := h
         exact ⟨x, hx, (hψ k x).mpr ⟨l, F, hk, Or.inl hw⟩⟩
       · exact ⟨u, hu, (hψ k u).mpr ⟨l, F, hk, Or.inr ⟨h, rfl⟩⟩⟩)
-    obtain_dep ⟨J, hJ⟩ := ZF.exists_identityBijection hZF I ω
+    obtainₛ J, hJ := ⟪idₛ(ω)⟫ using I
     obtain_dep ⟨V, hV, hv⟩ := fc_club_refine_l I hZFC hω hS hD hK ⟨J, hJ.1⟩ hC
     refine ⟨V, hV, fun N hN => ⟨((hv N).mp hN).1, fun a b ha hb hex => ?_⟩⟩
     have hNX := (hC.members N ((hv N).mp hN).1).1

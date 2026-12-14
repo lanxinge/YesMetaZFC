@@ -13,9 +13,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_set_trace_l (hZFC : M.Models ZFC)
-    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e
-      J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' n m D E a f B : M.Domain}
+theoremₛ ep_set_trace_l (hZFC : M.Models ZFC)
+    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' n m D E a f B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y R')
     (agree : Ea_agree_d ω κ X Y) (family : Em_source_d ω κ L X F)
@@ -86,9 +85,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 先证一个方向：原后继中的有界有限列集合属于另一后继。 -/
-theorem ep_successor_mem_l (hZFC : M.Models ZFC)
-    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e
-      J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' m μ B : M.Domain}
+theoremₛ ep_successor_mem_l (hZFC : M.Models ZFC)
+    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' m μ B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y R')
     (agree : Ea_agree_d ω κ X Y) (family : Em_source_d ω κ L X F)
@@ -150,25 +148,13 @@ theorem ep_successor_mem_l (hZFC : M.Models ZFC)
   exact eq ▸ hB₀
 
 /-- 序数支撑的端点属于两侧后继，两者在全部有限 L 幂子集上一致。 -/
-theorem ep_successor_agree_l (hZFC : M.Models ZFC)
-    {ω κ K K' L X R Y R' F J O Z A p T V q c C W d N S e
-      J' O' Z' A' p' T' V' q' c' C' W' d' N' S' e' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
-    (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y R')
-    (agree : Ea_agree_d ω κ X Y) (family : Em_source_d ω κ L X F)
-    (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
+theoremₛ ep_successor_agree_l (hZFC)
+    ..
+    (source source' agree family coherent)
     (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
-    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W)
-    (hN : M.TransitiveSet N) (target : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N S)
-    (he : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d C N e)
-    (range : M.IsRangeOf (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) N e) (wc : Wc_graph_d C W e)
-    (h' : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L Y R' F J' O' Z' A' p' T' V')
-    (limit' : Di_limit_d A' p' T' V' q' C' W')
-    (model' : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c' C' W')
-    (hN' : M.TransitiveSet N') (target' : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d' N' S')
-    (he' : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c' d' C' N' e')
+    (h limit model hN target he range) (wc : Wc_graph_d C W e)
+    (h' limit' model' hN' target' he')
     (range' : M.IsRangeOf (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) N' e') (wc' : Wc_graph_d C' W' e') :
     M.mem L N ∧ M.mem L N' ∧ Ea_agree_d ω L N N' := by
   let hZF := ZFC.models_zf_l hZFC
@@ -207,7 +193,7 @@ noncomputable def Ep_successor_d (hZF : M.Models ZF) (ω κ L X R F N S : M.Doma
     Smdl_d I c C W ∧ Smem_d I d N S ∧ M.TransitiveSet N ∧
     Wc_graph_d C W e ∧ M.IsSetBijectionFromTo I e C N ∧ Smap_d I ω c d C N e
 
-theorem Ex_short_d.successors_l (hZFC : M.Models ZFC) {ω κ L F K K' X R Y R' : M.Domain}
+theoremₛ Ex_short_d.successors_l (hZFC : M.Models ZFC) {ω κ L F K K' X R Y R'}
     (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y R') (agree : Ea_agree_d ω κ X Y) :

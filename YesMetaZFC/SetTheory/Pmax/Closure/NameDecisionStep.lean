@@ -17,7 +17,7 @@ noncomputable def co_decision_rename_m : {n m : Nat} → Kh_form_m n → (Fin n 
   | _, _, .conj φ ψ, t => .conj (co_decision_rename_m φ t) (co_decision_rename_m ψ t)
   | _, _, .existsE φ, t => .existsE (co_decision_rename_m φ (Fin.cases 0 (fun i => (t i).succ)))
 
-theorem co_decision_rename_sat_l (A : M.Domain) (P : M.Domain → Prop)
+theoremₛ co_decision_rename_sat_l (A : M.Domain) (P : M.Domain → Prop)
     {n m} (φ : Kh_form_m n) (t : Fin n → Fin m) (v : Fin m → M.Domain) :
     Kh_truth_d A P (co_decision_rename_m φ t) v ↔ Kh_truth_d A P φ (fun i => v (t i)) := by
   induction φ generalizing m with
@@ -35,7 +35,7 @@ private noncomputable def co_name_height_body_l : Formula 1 7 :=
   .conj (rt_tuple0_m co_name_height_slots_l (.bound 6))
     (.conj (cl_upper_height_m (.bound 3) (.bound 4) .newest) (.mem (.bound 5) .newest))
 
-private theorem co_name_height_closed_l : co_name_height_body_l.FreeClosed :=
+private theoremₛ co_name_height_closed_l : co_name_height_body_l.FreeClosed :=
   ⟨rt_tuple0_closed_l _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))) rfl,
     cl_upper_height_m_freeClosed _ _ _ rfl rfl rfl,rfl,rfl⟩
 
@@ -47,7 +47,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 include Z in
-private theorem co_name_height_sat_l {P : M.Domain → Prop} (A ω α q : M.Domain)
+private theoremₛ co_name_height_sat_l {P} (A ω α q : M.Domain)
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (w : P ω) (hα : P α) (hq : P q) :
     Kh_truth_d A P co_name_height_form_l (fun j : Fin 3 => [ω,α,q].get j) ↔
       ∃ D, P D ∧ ∃ J, P J ∧ ∃ a, P a ∧ ∃ δ, P δ ∧
@@ -90,9 +90,9 @@ private noncomputable def co_name_step_body_l : Kh_form_m 9 :=
 private noncomputable def co_name_step_form_l : Kh_form_m 8 := .existsE co_name_step_body_l
 
 include Z in
-private theorem co_name_step_sat_l {P : M.Domain → Prop} (tr : ∀ x, P x → ∀ y, M.mem y x → P y)
+private theoremₛ co_name_step_sat_l .. (tr)
     (A ω z f g p α o i : M.Domain)
-    (w : P ω) (zz : P z) (ff : P f) (gg : P g) (pp : P p) (hα : P α) (oo : P o) (ii : P i) :
+    (w) (zz : P z) (ff : P f) (gg : P g) (pp : P p) (hα) (oo : P o) (ii : P i) :
     Kh_truth_d A P co_name_step_form_l (fun j : Fin 8 => [ω,z,f,g,p,α,o,i].get j) ↔
       ∃ q, P q ∧ q ≠ p ∧ Co_name_stage_bit_d P A ω z f g q p i ∧
         (Co_name_stage_bit_d P A ω z f g q α o ∨ Co_name_stage_bit_d P A ω z f g q α z) ∧
@@ -138,7 +138,7 @@ private theorem co_name_step_sat_l {P : M.Domain → Prop} (tr : ∀ x, P x → 
     (height.trans (co_name_height_sat_l Z A ω α q tr w hα hq)))
 
 /-- 同一 C3 证书把已有真实后继的条件、决定和高度同时反射到行内。 -/
-theorem co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q : M.Domain}
+theoremₛ co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (hH : H_d I Ω H) (baire : Baire_d I ω B) (sub : M.MemberSubset A B)
     (zw : M.mem z ω) (ow : M.mem o ω) (iw : M.mem i ω) (index : Kc_index_d I ω f g)

@@ -14,15 +14,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem td_issued_position_l {X R : M.Domain} {v : Fin 47 → M.Domain}
+private theoremₛ td_issued_position_l {X R : M.Domain} {v : Fin 47 → M.Domain}
     (h : Rr_truth_d I X R td_issued0_m v) : Rd_entry_d (v 20) (v 18) R := by
   obtain_dep ⟨bounds,valid⟩ := h
   simp only [td_issued0_m, td_issued_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at valid
   exact valid.2.1.2.2.2.1
 
 /-- 只对秩证书使用绝对性；控制和策略公式仍在真实目标模型中解释。 -/
-private theorem td_issued_mem_rank_l {c X R : M.Domain} (model : Smem_d I c X R)
-    (trans : M.TransitiveSet X) {v : Fin 47 → M.Domain} (h : Rr_truth_d I X R td_issued0_m v) :
+private theoremₛ td_issued_mem_rank_l {c X R} (model : Smem_d I c X R)
+    (trans : M.TransitiveSet X) {v} (h) :
     ∃ α F, Cg_rank_d (v 0) (v 12) (v 18) α F := by
   let N := smdl_structure_l I (R := R) model.1.2.1
   let ρ : Env N 47 := ⟨fun i => ⟨v i,h.1 i⟩,fun _ => ⟨v 0,h.1 0⟩⟩
@@ -46,8 +46,8 @@ private theorem td_issued_mem_rank_l {c X R : M.Domain} (model : Smem_d I c X R)
 
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
-    {B : M.Domain} (branch : ∀ x, M.mem x B ↔ Tg_even_d (5 : Fin 66) H (U 0) x) :
+theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
+    {B} (branch : ∀ x, M.mem x B ↔ Tg_even_d (5 : Fin 66) H (U 0) x) :
     ¬ It_wf_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) B := by
   intro wf
   have hw := u.tree.omega
@@ -119,8 +119,7 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     have subset : M.MemberSubset x y := by balance [Iff.mp, Formula.satisfies_subset_iff]
     exact ⟨subset,fun eq => ne (leg.1.2 z (w 39) y (eq ▸ image) hy)⟩
   -- 复合固定秩得到内部无限下降链，与背景基础公理矛盾。
-  obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
-    (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
+  obtainₛ D, df, ds := ⟪J ∘ F⟫ via (fn0_function_l (ZF.modelsKP hZF) fn), (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
@@ -131,7 +130,7 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     rank.proper x y a b xa yb step.1 step.2⟩
 
 /-- Claim 7.9：同时构造实际偶数枝与商直接极限，并证明其关系不良基。 -/
-theorem Td_run_d.even_limit_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U) :
+theoremₛ Td_run_d.even_limit_l (run u) :
     ∃ B, It_ill_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) B ∧
       ∀ x, M.mem x B ↔ Tg_even_d (5 : Fin 66) H (U 0) x := by
   obtain_dep ⟨B,branch,values⟩ := run.even_branch_l hZF u
@@ -156,8 +155,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
 
-theorem Td_run_d.wf_rows_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
-    {b : M.Domain} (wf : It_wf_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) b) :
+theoremₛ Td_run_d.wf_rows_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
+    {b} (wf : It_wf_branch_d hZF (g 0) (g 0) (U 0) (U 1) (U 2) b) :
     ∀ i, M.mem i (g 0) → ∃ m p, ∃ row : Td_archive_row_d M.Domain,
       Rd_entry_d m p (U 5) ∧ Rt_tuple_d row.values_d p ∧ M.mem row.i b ∧ (i = row.i ∨ M.mem i row.i) := by
   obtain_dep ⟨B,evenBranch,even⟩ := run.even_branch_l hZF u

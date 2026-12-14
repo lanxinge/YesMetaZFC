@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationCopyPull
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际原代表图的商类复制
 
@@ -19,7 +19,7 @@ set_predicate Rc_class_check_d / rc_class_m (X R d t Y S u π B C) in M using I 
   ⟪∃ f ∈ B, ∃ g ∈ C, rc_copy_sat_l(X, R, d, t, Y, S, u, π, f, g)⟫
 
 
-theorem rc_class_sat_l (ext : Extensional M) {n} (ρ : Env M n) (X R d t Y S u π B C : Term n) :
+theoremₛ rc_class_sat_l (ext : Extensional M) {n} (ρ : Env M n) (X R d t Y S u π B C : Term n) :
     Formula.satisfies ρ (rc_class_m X R d t Y S u π B C) ↔
       Rc_class_d I (X.eval ρ) (R.eval ρ) (d.eval ρ) (t.eval ρ) (Y.eval ρ) (S.eval ρ)
         (u.eval ρ) (π.eval ρ) (B.eval ρ) (C.eval ρ) := by
@@ -28,8 +28,8 @@ theorem rc_class_sat_l (ext : Extensional M) {n} (ρ : Env M n) (X R d t Y S u �
     fun ⟨f, g, hf, hg, copy⟩ => ⟨f, hf, g, hg, copy⟩⟩
 
 /-- 实际商提升恰好读取类复制，并同时给出任意源代表的目标代表。 -/
-theorem rc_copy_class_l (ext : Extensional M)
-    {D E X R Y S U V F G p q C N K j d t u π : M.Domain}
+theoremₛ rc_copy_class_l (ext)
+    {D E X R Y S U V F G p q C N K j d t u π}
     (base : FilterZF.Base_d D U) (base' : FilterZF.Base_d E V)
     (source : Rp_map_d I D X U F p C) (target : Rp_map_d I E Y V G q N)
     (fn : M.IsSetFunctionFromTo I K F G)

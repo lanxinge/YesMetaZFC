@@ -15,7 +15,7 @@ private noncomputable def q_at : Nat → Option Robinson.base_m
   | 0 => some .nonzero | 1 => some .injective | 2 => some .predecessor | 3 => some .add_zero
   | 4 => some .add_succ | 5 => some .mul_zero | 6 => some .mul_succ | _+7 => none
 
-@[simp] private theorem q_at_no (k : Robinson.base_m) : q_at (q_no k) = some k := by cases k <;> rfl
+@[simp] private theoremₛ q_at_no (k : Robinson.base_m) : q_at (q_no k) = some k := by cases k <;> rfl
 
 noncomputable def pa_ax_m : Axioms (d := signature_m.funcDomain) PA.theory_m := fun n =>
   let p := data_l n
@@ -26,7 +26,7 @@ noncomputable def pa_ax_m : Axioms (d := signature_m.funcDomain) PA.theory_m := 
       (fun φ => ⟨_,.induction φ⟩)
   | _+2 => none
 
-theorem pa_covers_m : pa_ax_m.Covers := by
+theoremₛ pa_covers_m : pa_ax_m.Covers := by
   intro p h
   match h with
   | .robinson (.base k) => exact ⟨node_l 0 (q_no k),.robinson (.base k),by simp [pa_ax_m]⟩
@@ -43,16 +43,16 @@ theorem pa_covers_m : pa_ax_m.Covers := by
     rw [e]
     simp [run,b]
 
-theorem Rec_d_node_m {f g : Nat → Nat} (hf : Rec_d f) (hg : Rec_d g) :
+theoremₛ Rec_d_node_m {f g} (hf : Rec_d f) (hg : Rec_d g) :
     Rec_d (fun z => node_l (f z) (g z)) := (hf.pair_m hg).add_m (.const_m 1)
 
 noncomputable def zero_code_l : Nat := node_l 2 (pair_l 0 0)
 noncomputable def succ_code_l (x : Nat) : Nat := node_l 2 (pair_l 1 (node_l x 0))
 
-theorem succ_code_rec {f : Nat → Nat} (h : Rec_d f) : Rec_d (fun i => succ_code_l (f i)) :=
+theoremₛ succ_code_rec {f} (h : Rec_d f) : Rec_d (fun i => succ_code_l (f i)) :=
   Rec_d_node_m (.const_m 2) ((Rec_d.const_m 1).pair_m (Rec_d_node_m h (.const_m 0)))
 
-theorem numeral_code_rec : Rec_d (fun n => tm_code arith_m (numeral_m (Γ := []) (Δ := []) n)) := by
+theoremₛ numeral_code_rec : Rec_d (fun n => tm_code arith_m (numeral_m (Γ := []) (Δ := []) n)) := by
   have h : Rec_d (fun z => succ_code_l (snd_l (snd_l z))) := succ_code_rec (Rec_d.snd_m (.prim_m .right))
   have e (n : Nat) : run_l (fun _ => zero_code_l) (fun z => succ_code_l (snd_l (snd_l z))) 0 n =
       tm_code arith_m (numeral_m (Γ := []) (Δ := []) n) := by
@@ -70,13 +70,13 @@ private noncomputable def vargs_p : Prog :=
 
 private noncomputable def vargs_l (n j : Nat) := vargs_p.compute n (pair_l n j)
 
-private theorem vargs_rec {n j : Nat → Nat} (hn : Rec_d n) (hj : Rec_d j) :
+private theoremₛ vargs_rec {n j} (hn : Rec_d n) (hj : Rec_d j) :
     Rec_d (fun x => vargs_l (n x) (j x)) := vargs_p.compute_rec hn (hn.pair_m hj)
 
-private theorem vargs_succ (n j : Nat) : vargs_l (n+1) j = node_l (node_l 1 j) (vargs_l n (j+1)) := by
+private theoremₛ vargs_succ (n j : Nat) : vargs_l (n+1) j = node_l (node_l 1 j) (vargs_l n (j+1)) := by
   simp [vargs_l,Prog.compute_step,vargs_p,Prog.value]
 
-private theorem vargs_arg (j : Nat) {n i : Nat} (h : i < n) :
+private theoremₛ vargs_arg (j) {n i} (h : i < n) :
     arg_l (vargs_l n j) i = node_l 1 (j+i) := by
   induction n generalizing j i with
   | zero => omega
@@ -85,7 +85,7 @@ private theorem vargs_arg (j : Nat) {n i : Nat} (h : i < n) :
     | zero => simp [vargs_succ]
     | succ i => simpa [vargs_succ,show j+1+i = j+(i+1) by omega] using ih (j+1) (Nat.lt_of_succ_lt_succ h)
 
-private theorem var_lt {Δ : List sort_m} {u : sort_m} (v : Variable Δ u) : v.index < Δ.length := by
+private theoremₛ var_lt {Δ : List sort_m} {u : sort_m} (v : Variable Δ u) : v.index < Δ.length := by
   induction v with
   | here => simp [Variable.index]
   | there _ ih => exact Nat.succ_lt_succ ih
@@ -93,11 +93,11 @@ private theorem var_lt {Δ : List sort_m} {u : sort_m} (v : Variable Δ u) : v.i
 private noncomputable def forall_code_l (p : Nat) := node_l 8 (trans_at 2 0 p)
 private noncomputable def close_l (p n : Nat) := run_l id (fun z => forall_code_l (snd_l (snd_l z))) p n
 
-private theorem close_rec {p n : Nat → Nat} (hp : Rec_d p) (hn : Rec_d n) : Rec_d (fun z => close_l (p z) (n z)) :=
+private theoremₛ close_rec {p n} (hp : Rec_d p) (hn) : Rec_d (fun z => close_l (p z) (n z)) :=
   Rec_d.run_m .id_m (Rec_d_node_m (.const_m 8)
     (trans_rec (.const_m 2) (.const_m 0) (Rec_d.snd_m (.prim_m .right)))) hp hn
 
-private theorem close_eq {Δ : List sort_m} (φ : OpenFormula signature_m Δ) :
+private theoremₛ close_eq {Δ : List sort_m} (φ : OpenFormula signature_m Δ) :
     close_l (fm_code arith_m φ) Δ.length = fm_code arith_m (Metatheory.Formula.forall_close φ) := by
   have next (p n : Nat) : close_l p (n+1) = forall_code_l (close_l p n) := by
     simp only [close_l,run_l,snd_pair_l]
@@ -129,7 +129,7 @@ private noncomputable def ind_p : Prog := open Prog in
   let q := bi 6 (bi 4 p₀ (all (bi 6 p p₁))) (all p)
   (q.pair n).app _ (close_rec (.prim_m .left) (.prim_m .right))
 
-private theorem ind_eq {Δ : List sort_m} (p : OpenFormula signature_m (s::Δ)) :
+private theoremₛ ind_eq {Δ : List sort_m} (p : OpenFormula signature_m (s::Δ)) :
     ind_p.compute 1 (pair_l Δ.length (fm_code arith_m p)) =
       fm_code arith_m (Metatheory.Formula.forall_close (PA.induction_m p)) := by
   let a := fm_code arith_m p
@@ -161,7 +161,7 @@ private theorem ind_eq {Δ : List sort_m} (p : OpenFormula signature_m (s::Δ)) 
   simp [PA.induction_m,fm_code,Formula.forallFreeTop,← trans_abs_m,a]
 
 /-- 完整 PA 公理流与数值译码逐项一致，包括带任意有限参数的归纳模式。 -/
-theorem pa_ax_rec_m : Rec_d (fun i => opt_l (fun p : {p : Sentence signature_m // PA.theory_m p} =>
+theoremₛ pa_ax_rec_m : Rec_d (fun i => opt_l (fun p : {p : Sentence signature_m // PA.theory_m p} =>
     fm_code arith_m p.val) (pa_ax_m i)) := by
   let f : Prog := open Prog in
     let i := var 0

@@ -57,7 +57,7 @@ noncomputable def replay {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : Ax
   | .free_substitution substitution premise => .free_substitution substitution premise.replay
 
 /-- 每个普通推导都有同一结论的显式公理证书推导。 -/
-theorem complete {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
+theoremₛ complete {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
     {free : SortContext σ} {formula : OpenFormula σ free}
     (proof : HilbertDerivation T free formula) :
     Nonempty (ProofCertificate axioms free formula) := by
@@ -82,8 +82,8 @@ theorem complete {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPrese
       exact ⟨.free_substitution substitution premise⟩
 
 /-- 证书存在性与原始可证性完全相同，适用于任意 free 上下文。 -/
-theorem nonempty_iff_provable {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
-    {free : SortContext σ} (formula : OpenFormula σ free) :
+theoremₛ nonempty_iff_provable .. {T} (axioms)
+    {free} (formula : OpenFormula σ free) :
     Nonempty (ProofCertificate axioms free formula) ↔ Provable T formula := by
   constructor
   · rintro ⟨certificate⟩
@@ -106,22 +106,22 @@ noncomputable def check_with_l {σ : Signature.{u, v, w}} {T : Theory σ} {axiom
     (encode : Sentence σ → C) (s : Sentence σ) : Bool :=
   decide (encode certificate.conclusion = encode s)
 
-theorem check_with_iff_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+theoremₛ check_with_iff_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
     {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj : Function.Injective encode)
     (certificate : ClosedProofCertificate axioms) (s : Sentence σ) :
     certificate.check_with_l encode s = true ↔ certificate.conclusion = s := by
   simp only [check_with_l, decide_eq_true_eq]
   exact ⟨fun h => inj h, congrArg encode⟩
 
-theorem check_with_sound_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
-    {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj : Function.Injective encode)
+theoremₛ check_with_sound_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+    {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj)
     {certificate : ClosedProofCertificate axioms} {s : Sentence σ}
     (h : certificate.check_with_l encode s = true) : Derives T [] s := by
   have eq := (check_with_iff_l inj certificate s).mp h
   cases eq
   exact ⟨certificate.proof.replay⟩
 
-theorem check_with_complete_l {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
+theoremₛ check_with_complete_l {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
     {C : Type x} [DecidableEq C] (encode : Sentence σ → C) {s : Sentence σ}
     (h : Derives T [] s) : ∃ c : ClosedProofCertificate axioms, c.check_with_l encode s = true := by
   obtain ⟨proof⟩ := h
@@ -133,17 +133,17 @@ noncomputable def check {T : SetTheory} {axioms : AxiomPresentation T}
     (certificate : ClosedProofCertificate axioms) (formula : SetSentence) : Bool :=
   certificate.check_with_l formula_code formula
 
-@[simp] theorem check_eq_true_iff {T : SetTheory} {axioms : AxiomPresentation T}
+@[simp] theoremₛ check_eq_true_iff {T : SetTheory} {axioms : AxiomPresentation T}
     (certificate : ClosedProofCertificate axioms) (formula : SetSentence) :
     certificate.check formula = true ↔ certificate.conclusion = formula :=
   check_with_iff_l (fun _ _ h => formula_code_injective h) certificate formula
 
-theorem check_sound {T : SetTheory} {axioms : AxiomPresentation T}
+theoremₛ check_sound {T : SetTheory} {axioms : AxiomPresentation T}
     {certificate : ClosedProofCertificate axioms} {formula : SetSentence}
     (hChecked : certificate.check formula = true) : Derives T [] formula :=
   check_with_sound_l (fun _ _ h => formula_code_injective h) hChecked
 
-theorem check_complete {T : SetTheory} (axioms : AxiomPresentation T)
+theoremₛ check_complete {T : SetTheory} (axioms : AxiomPresentation T)
     {formula : SetSentence} (hFormula : Derives T [] formula) :
     ∃ certificate : ClosedProofCertificate axioms, certificate.check formula = true := by
   balance [check_with_complete_l]

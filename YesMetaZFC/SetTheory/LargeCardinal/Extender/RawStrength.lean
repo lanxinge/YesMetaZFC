@@ -14,8 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b
-    J O Z A p T V r o C W j D₀ a₀ f₀ H₁ : M.Domain}
+theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T V r o C W j D₀ a₀ f₀ H₁}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := S₀) nx).Models ZF)

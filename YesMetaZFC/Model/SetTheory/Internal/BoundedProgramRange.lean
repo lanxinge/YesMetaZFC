@@ -32,17 +32,17 @@ private set_predicate Sg_build_d / sg_build_m (ω D b N F T n) in M using I :=
   ⟪∃ m G U r R, Sfm_d(ω, m, G) ∧ Sb_roots_d(G, m, U) ∧
     Formula.satisfies_isRestriction_iff(F, G, N) ∧ N ⊆ m ∧ T ⊆ U ∧ r ∈ U ∧ Sg_trace_d(D, b, n, m, G, R, r)⟫
 
-theorem Sg_or_d.extend_l {ω n F m G s r p q} (h : Sg_or_d I F r p q) (g : Sbuild_d I ω n F m G s) : Sg_or_d I G r p q :=
+theoremₛ Sg_or_d.extend_l {ω n F m G s r p q} (h : Sg_or_d I F r p q) (g : Sbuild_d I ω n F m G s) : Sg_or_d I G r p q :=
   h.elim fun a h => ⟨a, h.1.extend_l I g, h.2.extend_l I g⟩
 
-theorem Sg_start_d.extend_l {ω n F m G s r b} (h : Sg_start_d I F r b) (g : Sbuild_d I ω n F m G s) :
+theoremₛ Sg_start_d.extend_l {ω n F m G s r b} (h : Sg_start_d I F r b) (g) :
     Sg_start_d I G r b := h.elim fun a h => ⟨a, h.1.extend_l I g, h.2.extend_l I g⟩
 
-private theorem Sg_step_d.extend_l {ω n F m G s D b i p q} (h : Sg_step_d I D b F i p q) (g : Sbuild_d I ω n F m G s) :
+private theoremₛ Sg_step_d.extend_l {ω n F m G s D b i p q} (h : Sg_step_d I D b F i p q) (g) :
     Sg_step_d I D b G i p q :=
   h.elim Or.inl (fun ⟨iD, r, hr, hor⟩ => .inr ⟨iD, r, hr.extend_l I g, hor.extend_l I g⟩)
 
-theorem Sg_trace_d.extend_l {ω m F m' G s D b n R r} (h : Sg_trace_d I D b n m F R r)
+theoremₛ Sg_trace_d.extend_l {ω m F m' G s D b n R r} (h : Sg_trace_d I D b n m F R r)
     (g : Sbuild_d I ω m F m' G s) : Sg_trace_d I D b n m' G R r := by
   obtain_dep ⟨l, nl, fr, nr, ⟨z, p, ez, zp, start⟩, rows⟩ := h
   refine ⟨l, nl, fr.mono_target_l I g.span, nr, ⟨z, p, ez, zp, start.extend_l I g⟩, fun i hi => ?_⟩
@@ -50,7 +50,7 @@ theorem Sg_trace_d.extend_l {ω m F m' G s D b n R r} (h : Sg_trace_d I D b n m 
   exact ⟨j, jl, ij, a, b, ia, jb, op.extend_l I g⟩
 
 /-- 在任意已有程序之后构造有穷析取，返回可逐行核验的整张根表。 -/
-theorem sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n : M.Domain}
+theoremₛ sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n}
     (hw : M.IsOmega ω) (bw : M.mem b ω) (nw : M.mem n ω) (hF : Sfm_d I ω N F) (hT : Sb_roots_d I F N T) :
     ∃ m G U r R, Sbuild_d I ω N F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem r U ∧ Sg_trace_d I D b n m G R r := by
@@ -69,7 +69,7 @@ theorem sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n : M.Domain}
       obtain_dep ⟨l, zl, _⟩ := hw.1.2 z zw
       obtain_dep ⟨a, A, U, s, hU, ts, nU, eq⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide) bw bw
       obtain_dep ⟨m, G, W, t, hW, us, aW, no⟩ := sb_nor_build_l I Z hw s.program hU nU nU
-      obtain_dep ⟨R, fr, vals⟩ := ZF.exists_constantFunction Z I (source := l) t.root
+      obtainₛ R, fr, vals := ⟪l ↦ a⟫ using I via t.root
       have za := (vals z a).mpr ⟨zl.predecessor_mem,rfl⟩
       refine (sat z).mpr ⟨m, G, W, a, R, t.program, hW, (s.comp I t).cut, (s.comp I t).span,
         fun _ h => us _ (ts _ h), aW, l, zl, fr, za, ⟨z, a, ze, za, N, eq.extend_l I t, no⟩, ?_⟩
@@ -111,8 +111,8 @@ theorem sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n : M.Domain}
   obtain_dep ⟨m, G, U, r, R, hG, hU, cut, span, sub, ru, trace⟩ := all n nw
   exact ⟨m, G, U, r, R, ⟨hG, cut, span, hU.1 r ru⟩, hU, sub, ru, trace⟩
 
-theorem sg_or_read_l (Z : M.Models ZF) {ω X R E F n H r p q f : M.Domain}
-    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sg_or_d I F r p q) (hf : M.mem f E) :
+theoremₛ sg_or_read_l (Z) {ω X R E F n H r p q f}
+    (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ (Ssat_d I X R E F n p f ∨ Ssat_d I X R E F n q f) := by
   obtain_dep ⟨a, ha, hr⟩ := h
   rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, or_self]
@@ -123,9 +123,9 @@ private set_predicate Sg_trace_eval_d / sg_trace_eval_m (D X R E F m V l f x i) 
     (Ssat_d(X, R, E, F, m, q, f) ↔ ∃ j ∈ i, j ∉ D ∧ st_entry(j, x, f))⟫
 
 /-- 任意通过语法核验的根表都读出同一段有限坐标的取值关系。 -/
-theorem Sg_trace_d.read_l (Z : M.Models ZF) {ω D b n m F V r : M.Domain}
-    (hw : M.IsOmega ω) (nw : M.mem n ω) (hF : Sfm_d I ω m F) (h : Sg_trace_d I D b n m F V r)
-    {X R E f x} (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) (bx : M.PairMember I b x f) :
+theoremₛ Sg_trace_d.read_l (Z) {ω D b n m F V r}
+    (hw nw) (hF : Sfm_d I ω m F) (h : Sg_trace_d I D b n m F V r)
+    {X R E f x} (hE : M.IsFunctionSpace I E ω X) (hf) (bx : M.PairMember I b x f) :
     Ssat_d I X R E F m r f ↔ ∃ i, M.mem i n ∧ ¬ M.mem i D ∧ M.PairMember I i x f := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k

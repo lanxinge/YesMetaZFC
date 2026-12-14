@@ -92,17 +92,16 @@ end
 
 namespace Formula
 
-@[simp] theorem mapFunction_falsum {σ : Signature.{u, v, w}}
+@[simp] theoremₛ mapFunction_falsum {σ : Signature.{u, v, w}}
     {bound sourceFree targetFree : SortContext σ}
     (ρ : VariableRenaming sourceFree targetFree)
     (F : FunctionMap σ targetFree) :
     (.falsum : Formula σ bound sourceFree).mapFunction ρ F = .falsum :=
   by simp [Formula.mapFunction]
 
-@[simp] theorem mapFunction_truth {σ : Signature.{u, v, w}}
-    {bound sourceFree targetFree : SortContext σ}
-    (ρ : VariableRenaming sourceFree targetFree)
-    (F : FunctionMap σ targetFree) :
+@[simp] theoremₛ mapFunction_truth ..
+    {bound sourceFree targetFree}
+    (ρ F) :
     (.truth : Formula σ bound sourceFree).mapFunction ρ F = .truth :=
   by simp [Formula.mapFunction]
 

@@ -15,11 +15,11 @@ variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-theorem dvd_mul_m {d c : num_l ℳ} (h : dvd_l d c) (a : num_l ℳ) : dvd_l d (mul_l c a) := by
+theoremₛ dvd_mul_m {d c} (h : dvd_l d c) (a : num_l ℳ) : dvd_l d (mul_l c a) := by
   obtain ⟨k, hk⟩ := h
   exact ⟨mul_l k a, (mul_assoc_m (PA.qf_models_m hPA) d k a).symm.trans (congrArg (fun c => mul_l c a) hk)⟩
 
-theorem exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
+theoremₛ exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
   let φ : Formula signature_m [] [.num] := .existsE .num
     (Logic.Arithmetic.Divisibility.common_m (.fvar .here) (.bvar .here))
   have hφ (n : num_l ℳ) : φ.satisfies (Env.empty.pushFree n) ↔ ∃ c, common_l n c := by
@@ -38,7 +38,7 @@ theorem exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
     · exact ⟨c, (congrArg (fun d => mul_l d c) hdn).trans (mul_comm_m (PA.qf_models_m hPA) _ _)⟩
     · balance [dvd_mul_m, (hcd d hd ((lt_succ_m (PA.qf_models_m hPA)).mp hdn))]
 
-theorem bounded_m (n b : num_l ℳ) : ∃ c, lt_l b c ∧ common_l n c := by
+theoremₛ bounded_m (n b : num_l ℳ) : ∃ c, lt_l b c ∧ common_l n c := by
   obtain_dep ⟨c, hc, hcd⟩ := exists_m hPA n
   have hb := mul_le_mul_right_m (PA.qf_models_m hPA) (succ_l b) hc
   rw [one_mul_m (PA.qf_models_m hPA)] at hb

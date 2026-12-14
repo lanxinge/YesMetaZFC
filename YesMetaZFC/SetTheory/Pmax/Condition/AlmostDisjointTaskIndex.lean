@@ -14,14 +14,14 @@ set_predicate Co_pair_count0_d / co_pair_count0_m (t w X U f C H i n) in L :=
     kpair0_sat_l(p,a,b) ∧ rd_entry0_sat_l(p,i,H) ∧ rd_entry0_sat_l(a,c,f) ∧ rd_entry0_sat_l(b,d,f) ∧
     kpair0_sat_l(q,c,d) ∧ rd_entry0_sat_l(q,n,C)⟫
 
-theorem co_pair_count0_delta_l {m} (t w X U f C H i n : Term m) :
+theoremₛ co_pair_count0_delta_l {m} (t w X U f C H i n : Term m) :
     (co_pair_count0_m t w X U f C H i n).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))
 
 /-- 沿原方块双射回读坐标，把各坐标的实际计数送到自然数配对图。 -/
-theorem co_pair_count_l (k : L.Models KP) {t ω X U f C H η : L.Domain}
+theoremₛ co_pair_count_l (k : L.Models KP) {t ω X U f C H η}
     (grid : Oc_grid_d t X) (natgrid : Oc_grid_d ω U)
     (table : L.IsSetInjectionFromTo (kp_pair_l k) C U ω)
     (count : L.IsSetInjectionFromTo (kp_pair_l k) f t ω)
@@ -73,10 +73,10 @@ theorem co_pair_count_l (k : L.Models KP) {t ω X U f C H η : L.Domain}
   balance [order.1.1.1.2 p]
 
 /-- 传递弱源中的自然数方块带有实际的自然数单射编号。 -/
-theorem co_ad_nat_index_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_d L)
+theoremₛ co_ad_nat_index_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_d L)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a v, M.mem v (e a) ↔ ∃ b, L.mem b a ∧ e b = v)
-    {ω : L.Domain} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω)) :
+    {ω} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω)) :
     ∃ X C, Oc_grid_d ω X ∧ L.IsSetInjectionFromTo (kp_pair_l K) C X ω := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨U,δ,N,nat,ng⟩ := oc_admissible_square_l Z K sep e ei ef (hw.isOrdinal K)
@@ -93,10 +93,8 @@ theorem co_ad_nat_index_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_
 
 /-- 临界序数的整个典范配对图在条件内。每个条目落在较小方块中，
     较小方块的实际序型由原计数图注入自然数，故其序型低于临界序数。 -/
-theorem co_ad_task_square_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_d L)
-    (e : L.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ a v, M.mem v (e a) ↔ ∃ b, L.mem b a ∧ e b = v)
-    {ω κ : L.Domain} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
+theoremₛ co_ad_task_square_l (Z K sep e ei ef)
+    {ω κ} (hw mw)
     (height : L.IsHartogsNumber (kp_pair_l K) κ ω) :
     ∃ X η F, Oc_square_d κ X η F ∧ L.MemberSubset η κ ∧
       L.IsSetBijectionFromTo (kp_pair_l K) F X η := by
@@ -134,11 +132,8 @@ theorem co_ad_task_square_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schem
   exact_pack ⟨X,η,F,sq,bounded,f⟩
 
 /-- 典范方块的临界序数界给出原任务编号。 -/
-theorem co_ad_task_index_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_d L)
-    (e : L.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ a v, M.mem v (e a) ↔ ∃ b, L.mem b a ∧ e b = v)
-    {ω κ : L.Domain} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
-    (height : L.IsHartogsNumber (kp_pair_l K) κ ω) :
+theoremₛ co_ad_task_index_l (Z K sep e ei ef)
+    .. (hw mw height) :
     ∃ X C, Oc_grid_d κ X ∧ L.IsSetInjectionFromTo (kp_pair_l K) C X κ := by
   obtain_dep ⟨X,_,F,sq,bounded,f⟩ := co_ad_task_square_l Z K sep e ei ef hw mw height
   exact ⟨X,F,sq.2.1,fn0_function_l K (sq.2.2.2.1.mono_target_l bounded),f.1.2⟩

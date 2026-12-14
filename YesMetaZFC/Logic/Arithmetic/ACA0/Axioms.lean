@@ -26,7 +26,7 @@ inductive axiom_m : Sentence τ → Prop where
 
 noncomputable def theory_m : Theory τ := axiom_m
 
-theorem z2_extends_m : Theory.Extends Z2.theory_m theory_m := by
+theoremₛ z2_extends_m : Theory.Extends Z2.theory_m theory_m := by
   intro φ h
   cases h with
   | number k => exact .number k

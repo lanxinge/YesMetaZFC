@@ -11,7 +11,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 按有限序数集的原成员关系重编号，元数是内部自然数。 -/
-theorem nm_support_order_l {ω ℓ A : M.Domain} (hw : M.IsOmega ω) (ho : M.IsOrdinal ℓ)
+theoremₛ nm_support_order_l {ω ℓ A} (hw : M.IsOmega ω) (ho : M.IsOrdinal ℓ)
     (small : Finite_d I ω A) (sub : M.MemberSubset A ℓ) :
     ∃ n e, M.mem n ω ∧ M.IsSetBijectionFromTo I e n A ∧ M.IsIncreasingOrdinalSequence I e n := by
   let kp := ZF.modelsKP Z
@@ -22,15 +22,15 @@ theorem nm_support_order_l {ω ℓ A : M.Domain} (hw : M.IsOmega ω) (ho : M.IsO
     ((cl.2.1 a).mp ha).imp fun i h => ⟨(range i).mpr ⟨a,h⟩,h⟩⟩
   have fb : M.IsSetBijectionFromTo I f A n := ⟨⟨ff,cl.isSetInjective Z I order⟩,fun i hi =>
     ((range i).mp hi).imp fun a h => ⟨ff.input_mem_of_pairMember h,h⟩⟩
-  obtain_dep ⟨e,bj,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I fb
+  obtainₛ e, bj, inv := ⟪invₛ(f)⟫ via fb
   obtain_dep ⟨m,hm,j,jj⟩ := small
   have nω : M.mem n ω := by
     rcases ord.trichotomy Z.1 (hw.isOrdinal kp) (KP.difference_exists_d kp) (KP.intersection_exists_d kp n ω) with eq | lt | gt
     · exact (ZF.omega_not_le_finite_l I Z hw m hm
         (ZF.exists_compositionInjection Z I (Z.1.eq_of_same_members n ω eq ▸ bj.1) jj)).elim
     · exact lt
-    · obtain_dep ⟨g,gg⟩ := ZF.exists_inclusionInjection Z I (ord.transitive ω gt)
-      obtain_dep ⟨h,hh⟩ := ZF.exists_compositionInjection Z I bj.1 jj
+    · obtainₛ g, gg := ⟪ω ↪ n⟫ using I via (ord.transitive ω gt)
+      obtainₛ h, hh := ⟪j ∘ e⟫ via bj.1, jj
       exact (ZF.omega_not_le_finite_l I Z hw m hm (ZF.exists_compositionInjection Z I gg hh)).elim
   exact ⟨n,e,nω,bj,⟨⟨⟨ord,bj.1.1.1,bj.1.1.2.1⟩,fun _ _ a ia =>
     ho.mem (sub a (bj.1.1.output_mem_of_pairMember ia))⟩,
@@ -38,21 +38,21 @@ theorem nm_support_order_l {ω ℓ A : M.Domain} (hw : M.IsOmega ω) (ho : M.IsO
       ((cl.relation_iff_mem Z I order ((inv i a).mp ia) ((inv j b).mp jb)).mpr ij)).2.2⟩⟩
 
 /-- 任何原项的支撑都有模型内部的有限值域。 -/
-theorem nm_term_support_l {ω ℓ G t f s : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_term_support_l {ω ℓ G t f s} (hw)
     (term : Nm_term_d Z ω ℓ G t) (pair : KPair_d M t f s) :
     ∃ A, Finite_d I ω A ∧ M.MemberSubset A ℓ ∧ ∀ a, M.mem a A ↔ ∃ i, Rd_entry_d i a s := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨g,v,n,tv,_,hn,fn,_⟩ := term
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M tv pair
   have nf := fn0_function_l kp fn
-  obtain_dep ⟨A,ran⟩ := ZF.exists_range_of_setFunction Z I nf.1 nf.2.1
+  obtainₛ A, ran := ⟪ranₛ(v)⟫
   have fA : M.IsSetFunctionFromTo I v n A := ⟨nf.1,nf.2.1,fun i hi =>
     (nf.2.2 i hi).imp fun a ha => ⟨(ran a).mpr ⟨i,ha.2⟩,ha.2⟩⟩
   exact ⟨A,ZF.finite_image_l I Z hw ⟨n,hn,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ fA
     (fun a ha => ((ran a).mp ha).elim fun i ia => ⟨i,nf.input_mem_of_pairMember ia,ia⟩),
     fun a ha => ((ran a).mp ha).elim fun _ ia => nf.output_mem_of_pairMember ia,ran⟩
 
-theorem nm_inc_reflect_l {n e A i j a b : M.Domain} (ho : M.IsOrdinal A)
+theoremₛ nm_inc_reflect_l {n e A i j a b} (ho : M.IsOrdinal A)
     (inc : M.IsIncreasingOrdinalSequence I e n) (hi : M.mem i n) (hj : M.mem j n)
     (hb : M.mem b A) (ia : Rd_entry_d i a e) (jb : Rd_entry_d j b e)
     (ab : M.mem a b) : M.mem i j := by
@@ -65,15 +65,14 @@ theorem nm_inc_reflect_l {n e A i j a b : M.Domain} (ho : M.IsOrdinal A)
   · exact (KP.mem_irrefl_d kp b ((ho.mem hb).transitive a ab b (inc.2 j hj i hi gt b a jb ia))).elim
 
 /-- 有限支撑的并可放入任一测度一集。这里保留全部坐标的原顺序。 -/
-theorem nm_support_place_l {ω κ ℓ U A H : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
+theoremₛ nm_support_place_l {ω κ ℓ U A H} (hw) (wκ : M.mem ω κ)
     (hκ : M.IsOrdinal κ) (ho : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
-    (small : Finite_d I ω A) (sub : M.MemberSubset A ℓ) (hH : M.mem H U) :
+    (small sub) (hH : M.mem H U) :
     ∃ p, M.IsSetFunctionFromTo I p A H ∧ Bl_place_d Z H p := by
   obtain_dep ⟨n,e,hn,eb,inc⟩ := nm_support_order_l Z hw ho small sub
   obtain_dep ⟨g,gb,gi⟩ := nm_large_enumeration_l I Z hκ measure.ultra measure.nonprincipal measure.complete hH
-  obtain_dep ⟨r,rb,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I eb
-  obtain_dep ⟨p,fp,read⟩ := ZF.exists_compositionFunction Z I
-    (rb.1.1.mono_target_l I (hκ.transitive n (hκ.transitive ω wκ n hn))) gb.1.1
+  obtainₛ r, rb, inv := ⟪invₛ(e)⟫ via eb
+  obtainₛ p, fp, read := ⟪g ∘ r⟫ via (rb.1.1.mono_target_l I (hκ.transitive n (hκ.transitive ω wκ n hn))), gb.1.1
   refine ⟨p,fp,⟨A,fp⟩,?_⟩
   intro a b x y ab ax by₀
   obtain_dep ⟨_,i,ai,ix⟩ := (read a x).mp ax
@@ -89,16 +88,13 @@ set_predicate Nm_color_d / nm_color_m (κ A e L t u z) in M :=
     Nm_eval_d(p,t,x) ∧ Nm_eval_d(p,u,y) ∧ esp_entry(x,y,L)⟫
 
 include Z in
-theorem nm_color_exists_l {κ A e L t u S : M.Domain} :
+theoremₛ nm_color_exists_l {κ A e L t u S} :
     ∃ B, ∀ z, M.mem z B ↔ M.mem z S ∧ Nm_color_d κ A e L t u z := by
-  let ρ : Env M 6 := ⟨fun i => [κ,A,e,L,t,u].get i,fun _ => κ⟩
-  let φ : UnarySchema 6 := {code := closedₛ (nm_color_m (.bound 1) (.bound 2) (.bound 3)
-    (.bound 4) (.bound 5) (.bound 6) .newest)}
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ S
-  exact ⟨B,fun z => (sep z).trans (and_congr_right fun _ => readₛ nm_color_sat_l Z.1 ..)⟩
+  obtainₛ B, sep := ⟪z ∈ S | Nm_color_d(κ, A, e, L, t, u, z)⟫
+  exact ⟨B,sep⟩
 
 /-- 在公共支撑上改用有限递增枚举，得到原比较的实际二色集合。 -/
-theorem nm_color_read_l {ω κ ℓ S G X n A e L t u p z : M.Domain}
+theoremₛ nm_color_read_l {ω κ ℓ S G X n A e L t u p z}
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (ht : Nm_term_d Z ω ℓ G t) (hu : Nm_term_d Z ω ℓ G u)
     (en : M.IsSetSurjectiveOnto I e n A)
@@ -106,7 +102,7 @@ theorem nm_color_read_l {ω κ ℓ S G X n A e L t u p z : M.Domain}
     (eq : ∀ i a b, Rd_entry_d i a e → (Rd_entry_d i b z ↔ Rd_entry_d a b p))
     (covers : ∀ t' f s, (t' = t ∨ t' = u) → KPair_d M t' f s →
       ∀ i a, Rd_entry_d i a s → M.mem a A)
-    {x y : M.Domain} (ex : Nm_eval_d p t x) (ey : Nm_eval_d p u y) :
+    {x y} (ex : Nm_eval_d p t x) (ey : Nm_eval_d p u y) :
     Nm_color_d κ A e L t u z ↔ Rd_entry_d x y L := by
   refine ⟨?_,fun h => ⟨p,x,y,fp,eq,ex,ey,h⟩⟩
   rintro ⟨q,a,b,_,eq',ea,eb,ab⟩
@@ -128,10 +124,8 @@ set_predicate Nm_compare_d / nm_compare_m (H t u L) in M using Z :=
 
 /-- 同一测度判定任意两个有限支撑项的实际二元关系。所得大集
 同时控制所有覆盖两项支撑的递增赋值。 -/
-theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
-    (ht : Nm_term_d Z ω ℓ G t) (hu : Nm_term_d Z ω ℓ G u) :
+theoremₛ nm_support_decide_l {ω κ ℓ U S G X t u L}
+    (hw hκ) (hℓ : M.IsOrdinal ℓ) (measure space funs ht hu) :
     ∃ H f s g v, M.mem H U ∧ KPair_d M t f s ∧ KPair_d M u g v ∧
       (Nm_compare_d Z H t u L ∨ ∀ p, Bl_place_d Z H p → Nm_cover_d p s → Nm_cover_d p v → ∀ x y,
         Nm_eval_d p t x → Nm_eval_d p u y → ¬ Rd_entry_d x y L) := by
@@ -140,7 +134,7 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
   have ⟨g,v,_,uv,_⟩ := hu
   obtain_dep ⟨C,fc,cℓ,cs⟩ := nm_term_support_l Z hw ht ts
   obtain_dep ⟨D,fd,dℓ,ds⟩ := nm_term_support_l Z hw hu uv
-  obtain_dep ⟨A,un⟩ := KP.exists_unionOfTwo kp C D
+  obtainₛ A, un := ⟪C ∪ D⟫
   obtain_dep ⟨n,e,hn,eb,inc⟩ := nm_support_order_l Z hw hℓ (ZF.finite_union_l I Z hw fc fd un)
     (fun a ha => ((un a).mp ha).elim (cℓ a) (dℓ a))
   obtain_dep ⟨B,color⟩ := nm_color_exists_l Z (κ := κ) (A := A) (e := e) (L := L) (t := t) (u := u) (S := S)
@@ -162,9 +156,9 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
         exact (cp i a ia).elim fun _ h => fp.input_mem_of_pairMember h
       · obtain_dep ⟨i,ia⟩ := (ds a).mp hd
         exact (dp i a ia).elim fun _ h => fp.input_mem_of_pairMember h
-    obtain_dep ⟨q,cut⟩ := ZF.exists_restriction Z I p A
+    obtainₛ q, cut := ⟪p ↾ A⟫ using I
     have fq := cut.isSetFunctionFromTo fp ak
-    obtain_dep ⟨z,fz,graph⟩ := ZF.exists_compositionFunction Z I eb.1.1 fq
+    obtainₛ z, fz, graph := ⟪q ∘ e⟫ via eb.1.1, fq
     have hz : M.IsIncreasingOrdinalSequence I z n := by
       refine ⟨⟨⟨inc.1.1.1,fz.1,fz.2.1⟩,fun _ _ a ia =>
         hκ.mem (measure.ultra.1.1 H hH a (fz.output_mem_of_pairMember ia))⟩,?_⟩
@@ -195,7 +189,7 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
     balance [neg, ((read x y ex ey).mpr xy)]
 
 /-- 对任意给定的几个原项合并其内部有限支撑。 -/
-theorem nm_term_scopes_l {ω ℓ G : M.Domain} (hw : M.IsOmega ω) {k : Nat} (t : Fin k → M.Domain)
+theoremₛ nm_term_scopes_l {ω ℓ G} (hw) {k} (t : Fin k → M.Domain)
     (term : ∀ i, Nm_term_d Z ω ℓ G (t i)) :
     ∃ A, Finite_d I ω A ∧ M.MemberSubset A ℓ ∧
       ∀ i f s, KPair_d M (t i) f s → ∀ j a, Rd_entry_d j a s → M.mem a A := by
@@ -207,17 +201,15 @@ theorem nm_term_scopes_l {ω ℓ G : M.Domain} (hw : M.IsOmega ω) {k : Nat} (t 
     obtain_dep ⟨B,fb,bℓ,br⟩ := ih (fun i => t i.succ) (fun i => term i.succ)
     obtain_dep ⟨f,s,_,ts,_⟩ := term 0
     obtain_dep ⟨C,fc,cℓ,cr⟩ := nm_term_support_l Z hw (term 0) ts
-    obtain_dep ⟨A,hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) B C
+    obtainₛ A, hA := ⟪B ∪ C⟫
     refine ⟨A,by balance [ZF.finite_union_l] ,fun a ha => ((hA a).mp ha).elim (bℓ a) (cℓ a),?_⟩
     refine Fin.cases ?_ (fun i g v tv j a ja => (hA a).mpr (Or.inl (br i g v tv j a ja)))
     intro g v tv j a ja
     exact (hA a).mpr (Or.inr ((cr a).mpr ⟨j,(kpair_injective_l M tv ts).2 ▸ ja⟩))
 
 /-- 在同一测度一集内同时评价有限组原项。 -/
-theorem nm_joint_eval_l {ω κ ℓ U S G X H : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
-    (hκ : M.IsOrdinal κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (hH : M.mem H U)
-    {k : Nat} (t : Fin k → M.Domain) (term : ∀ i, Nm_term_d Z ω ℓ G (t i)) :
+theoremₛ nm_joint_eval_l {ω κ ℓ U S G X H} (hw wκ hκ hℓ measure space funs hH)
+    {k} (t term) :
     ∃ p, Bl_place_d Z H p ∧ (∀ i f s, KPair_d M (t i) f s → Nm_cover_d p s) ∧
       ∃ x : Fin k → M.Domain, ∀ i, M.mem (x i) X ∧ Nm_eval_d p (t i) (x i) := by
   obtain_dep ⟨A,fa,aℓ,scope⟩ := nm_term_scopes_l Z hw t term
@@ -227,16 +219,16 @@ theorem nm_joint_eval_l {ω κ ℓ U S G X H : M.Domain} (hw : M.IsOmega ω) (w�
   exact ⟨p,place,cover,Classical.axiomOfChoice fun i => nm_eval_l Z space funs (term i)
       (measure.ultra.1.1 H hH) fp (cover i)⟩
 
-theorem Bl_place_d.mono_l {p H K : M.Domain} (h : Bl_place_d Z H p)
+theoremₛ Bl_place_d.mono_l {p H K} (h : Bl_place_d Z H p)
     (sub : M.MemberSubset H K) : Bl_place_d Z K p := by
   obtain_dep ⟨⟨A,fn⟩,inc⟩ := h
   exact ⟨⟨A,fn.mono_target_l I sub⟩,inc⟩
 
-theorem Nm_compare_d.eval_l {p H t u L x y : M.Domain} (h : Nm_compare_d Z H t u L)
+theoremₛ Nm_compare_d.eval_l {p H t u L x y} (h : Nm_compare_d Z H t u L)
     (place : Bl_place_d Z H p)
     (left : ∀ f s, KPair_d M t f s → Nm_cover_d p s)
     (right : ∀ f s, KPair_d M u f s → Nm_cover_d p s)
-    (ex : Nm_eval_d p t x) (ey : Nm_eval_d p u y) : Rd_entry_d x y L := by
+    (ex ey) : Rd_entry_d x y L := by
   obtain_dep ⟨f,s,g,v,ts,uv,read⟩ := h
   balance [read, left, right]
 

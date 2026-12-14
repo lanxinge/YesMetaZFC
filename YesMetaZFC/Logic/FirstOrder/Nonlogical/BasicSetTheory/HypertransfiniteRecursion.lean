@@ -115,16 +115,16 @@ noncomputable def replacement_theory : SetTheory :=
   fun formula => natural_arithmetic_theory formula ∨
     replacement_schema formula
 
-theorem replacement_schema_mem (predicate : ReplacementPredicate) :
+theoremₛ replacement_schema_mem (predicate : ReplacementPredicate) :
     replacement_schema (replacement_axiom predicate) :=
   ⟨predicate, rfl⟩
 
-theorem natural_arithmetic_theory_subset_replacement_theory
+theoremₛ natural_arithmetic_theory_subset_replacement_theory
     {formula : SetSentence} (hFormula : natural_arithmetic_theory formula) :
     replacement_theory formula :=
   Or.inl hFormula
 
-theorem replacement_schema_subset_replacement_theory
+theoremₛ replacement_schema_subset_replacement_theory
     {formula : SetSentence} (hFormula : replacement_schema formula) :
     replacement_theory formula :=
   Or.inr hFormula

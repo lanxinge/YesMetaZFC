@@ -14,7 +14,7 @@ universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
 /-- 共同数论论证；对 H 所需的归纳必须由具体公式提供。 -/
-theorem bound_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ bound_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     (H : num_l ℳ → num_l ℳ → Prop) (N : num_l ℳ)
     (hI : (le_l (zero_l ℳ) N → ∃ b, ∀ i a, lt_l i (zero_l ℳ) → H i a → lt_l a b) →
       (∀ n, (le_l n N → ∃ b, ∀ i a, lt_l i n → H i a → lt_l a b) →
@@ -37,9 +37,9 @@ theorem bound_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     · exact lt_le_trans_m (PA.qf_models_m hPA) (hb i c hi hc)
         (le_trans_m (PA.qf_models_m hPA) (show le_l b (add_l b a) from ⟨a, rfl⟩) (le_succ_m (PA.q_models_m hPA) _))
 
-theorem bound_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theoremₛ bound_m (hPA)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: .num :: Δ))
-    (η : Env ℳ [] Δ) (N : num_l ℳ)
+    (η : Env ℳ [] Δ) (N)
     (hφ : ∀ i, lt_l i N → ∃ a, φ.satisfies ((η.pushFree i).pushFree a) ∧
       ∀ c, φ.satisfies ((η.pushFree i).pushFree c) → c = a) :
     ∃ b, ∀ i a, lt_l i N → φ.satisfies ((η.pushFree i).pushFree a) → lt_l a b := by

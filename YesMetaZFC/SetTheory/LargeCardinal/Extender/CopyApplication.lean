@@ -16,7 +16,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_function_image_l {ω κ κ' K K' X R Y S c d π n f f' : M.Domain}
+theoremₛ ep_function_image_l {ω κ κ' K K' X R Y S c d π n f f'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
     (hκ : Rd_entry_d κ κ' π) (hnω : M.mem n ω) (hff : Rd_entry_d f f' π)
@@ -28,11 +28,9 @@ theorem ep_function_image_l {ω κ κ' K K' X R Y S c d π n f f' : M.Domain}
     (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff
       (source.function_l hZF (hπ.1.1.input_mem_of_pairMember hff) hf)).function_l target.transitive⟩
 
-theorem ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
-    (hκ : Rd_entry_d κ κ' π) (hmω : M.mem m ω) (hnω : M.mem n ω) (hq : Fn0_d m n q)
-    (hff : Rd_entry_d f f' π) (hgg : Rd_entry_d g g' π) (pull : Ep_pull_d κ X m n q f g) :
+theoremₛ ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g'}
+    (source target hm hn hπ hκ) (hmω : M.mem m ω) (hnω) (hq : Fn0_d m n q)
+    (hff) (hgg : Rd_entry_d g g' π) (pull : Ep_pull_d κ X m n q f g) :
     Ep_pull_d κ' Y m n q f' g' := by
   have qω := hq.mono_target_l (source.omega.transitive (ZF.modelsKP hZF) n hnω)
   have hqX := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union
@@ -58,7 +56,7 @@ theorem ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g' : M.Domai
     Fin.cases hgg (Fin.cases hff (Fin.cases hqq (Fin.cases hκ (Fin.cases (nat n hnω) (fun _ => nat m hmω)))))
   let ρ' : Env (rt_model_l X nz) 6 := ⟨fun i => ⟨ρ.bound i, hπ.1.1.input_mem_of_pairMember (params i)⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
   let η' : Env (rt_model_l Y ny) 6 := ⟨fun i => ⟨η.bound i, hπ.1.1.output_mem_of_pairMember (params i)⟩, fun _ => ⟨ω, target.omega_mem⟩⟩
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l I hZF source.omega ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hπ⟩ nz ny
     (.forallE (.forallE (.forallE φ))) (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) ρ' η' params
   simp only [Formula.satisfies_forall_iff, read X source.transitive nz, read Y target.transitive ny] at tr
@@ -87,7 +85,7 @@ set_predicate Ec_node_native_d / ec_node_m (π σ q u E) in M satisfies ec_node_
   ⟪∃ a B a' D v, jf_pair(u, a, B) ∧ jf_entry(a, a', σ) ∧ ec_class_sat_l(π, B, D) ∧ jf_pair(v, a', D) ∧
     jf_entry(v, E, q)⟫
 
-theorem ec_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (π σ q u E : Term d) :
+theoremₛ ec_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (π σ q u E : Term d) :
     Formula.satisfies ρ (ec_node_m π σ q u E) ↔
       Ec_node_d (π.eval ρ) (σ.eval ρ) (q.eval ρ) (u.eval ρ) (E.eval ρ) := by
   simp (disch := assumption) only [ec_node_read_l, Ec_node_native_d, Ec_node_d]
@@ -114,9 +112,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_copy_l
-    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F'
-      J O Z D p T V q e C W J' O' Z' D' p' T' V' q' e' C' W' : M.Domain}
+theoremₛ ep_copy_l
+    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' J O Z D p T V q e C W J' O' Z' D' p' T' V' q' e' C' W'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π) (hκ : Rd_entry_d κ κ' π)
     (owner : M.TransitiveSet N) (owner' : M.TransitiveSet N') (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁)
@@ -169,21 +166,20 @@ theorem ep_copy_l
     obtain_dep ⟨A₀, R₀, k, ma₀, hk, spec⟩ := into a o hao
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma₀ ma
     exact_pack ⟨a, B, o, A₀, k, hup, hBA, hk, fun E => (spec u B E hup).trans ⟨And.right, fun h => ⟨hBA, h⟩⟩⟩
-  let ρ := ((⟨fun _ => q', fun _ => q'⟩ : Env M 1).push σ).push π
-  let φ : BinarySchema 3 := { code := closedₛ ec_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat u E : φ.denote ρ u E ↔ Ec_node_d π σ q' u E := readₛ ec_node_sat_l hZF.1 ..
-  obtain_dep ⟨f, hf, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := C')
-    (fun u hu => by
-      obtain_dep ⟨_, B, _, _, _, _, hb, hk, spec⟩ := atMap u hu
-      obtain_dep ⟨E, _, hBE⟩ := hk.1.1.2.2 B hb
-      exact ⟨E, (sat u E).mpr ((spec E).mp hBE)⟩)
-    (fun u hu E H he hh => by
-      obtain_dep ⟨_, B, _, _, _, _, _, hk, spec⟩ := atMap u hu
-      exact hk.1.1.1.2 B E H ((spec E).mpr ((sat u E).mp he)) ((spec H).mpr ((sat u H).mp hh)))
-    (fun u E hu he => by
-      obtain_dep ⟨_, _, _, _, _, _, _, hk, spec⟩ := atMap u hu
-      exact hk.1.1.output_mem_of_pairMember ((spec E).mpr ((sat u E).mp he)))
-  have spec u E := (fs u E).trans (and_congr_right fun _ => sat u E)
+  obtainₛ f, hf, spec := ⟪u ∈ D ↦ E ∈ C' | ec_node_sat_l(π, σ, q', u, E)⟫ using I
+  case total =>
+    intro u hu
+    obtain_dep ⟨_, B, _, _, _, _, hb, hk, spec⟩ := atMap u hu
+    obtain_dep ⟨E, _, hBE⟩ := hk.1.1.2.2 B hb
+    exact ⟨E, ((spec E).mp hBE)⟩
+  case unique =>
+    intro u hu E H he hh
+    obtain_dep ⟨_, B, _, _, _, _, _, hk, spec⟩ := atMap u hu
+    exact hk.1.1.1.2 B E H ((spec E).mpr he) ((spec H).mpr hh)
+  case bound =>
+    intro u E hu he
+    obtain_dep ⟨_, _, _, _, _, _, _, hk, spec⟩ := atMap u hu
+    exact hk.1.1.output_mem_of_pairMember ((spec E).mpr he)
   -- 同时搬运坐标和代表，使节点图与原过渡严格交换。
   have comm u v E H (huv : Rd_entry_d u v T) (huE : Rd_entry_d u E f) (hvH : Rd_entry_d v H f) : E = H := by
     obtain_dep ⟨a, B, a', B', u', hu, haa, classB, hu', hu'E⟩ := ((spec u E).mp huE).2
@@ -274,10 +270,10 @@ theorem ep_copy_l
     exact law u B E hu ((spec u E).mpr ⟨(limit.projection.bound_l hu).1, he⟩)
 
 /-- 两张原图固定各自的代表和支撑时，同一超幂上的复制图就是恒等图。 -/
-theorem ep_copy_identity_l (hZ : M.Models ZF)
-    {ω κ L X R F J O Z D p T V q C W π σ τ : M.Domain}
-    (family : Em_source_d ω κ L X F) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZ)) ω κ L X R F J O Z D p T V)
-    (limit : Di_limit_d D p T V q C W) (hτ : Fn0_d C C τ)
+theoremₛ ep_copy_identity_l (hZ : M.Models ZF)
+    {ω κ L X R F J O Z D p T V q C W π σ τ}
+    (family) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZ)) ω κ L X R F J O Z D p T V)
+    (limit) (hτ : Fn0_d C C τ)
     (hπ : ∀ f, M.mem f X → Rd_entry_d f f π) (hσ : ∀ a, M.mem a J → Rd_entry_d a a σ)
     (copy : ∀ B E, Rd_entry_d B E τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q u E) :
     ∀ B E, Rd_entry_d B E τ ↔ M.mem B C ∧ B = E := by
@@ -317,8 +313,8 @@ section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_copy_apply_l
-    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' : M.Domain}
+theoremₛ ep_copy_apply_l
+    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (hm : Smem_d I c X R)
@@ -349,7 +345,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从完整测度图自动得到所属模型 N∈X、跨模型施加条件及两张实际恒等图的复制。 -/
-theorem ep_owned_copy_l {ω κ L F : M.Domain}
+theoremₛ ep_owned_copy_l {ω κ L F}
     (hω : M.IsOmega ω) (hωκ : M.MemberSubset ω κ)
     (family : Em_family_d ω κ L F)
     (coherent : Es_coherent_d I ω κ L F) :
@@ -360,7 +356,7 @@ theorem ep_owned_copy_l {ω κ L F : M.Domain}
       (∀ x y, Rd_entry_d x y π ↔ M.mem x X ∧ x = y) ∧
       (∀ x y, Rd_entry_d x y σ ↔ M.mem x N ∧ x = y) ∧
       Ec_ultrapowers_d hZF ω κ L X R F κ L X R F c c π σ := by
-  obtain_dep ⟨A, hA⟩ := KP.exists_pair (ZF.modelsKP hZF) F L
+  obtainₛ A, hA := ⟪{F, L}⟫
   obtain_dep ⟨K, N, R₀, owner, hAN, full₀⟩ := ep_source_exists_l hZFC A hω hωκ
   obtain_dep ⟨K', X, R, source, hNX, full₁⟩ := ep_source_exists_l hZFC N hω hωκ
   have hFN := owner.transitive A hAN F ((hA F).mpr (Or.inl rfl))

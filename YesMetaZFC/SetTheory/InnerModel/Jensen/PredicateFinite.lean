@@ -21,7 +21,7 @@ private noncomputable def ra_finite_op_s : BinarySchema 2 := {
       (ra_micro_m (.bound 4) .newest (.bound 1))))
       (Formula.isLimitLengthSequenceWithUnion kpair_convention_l (.bound 1) .newest)) }
 
-private theorem ra_finite_run_l (Z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) (A X : M.Domain) :
+private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A X : M.Domain) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ P F, M.IsSetFunctionFromTo I F ω P ∧
       (∀ e, (∀ t, ¬ M.mem t e) → Rd_entry_d e X F) ∧
@@ -45,7 +45,7 @@ private theorem ra_finite_run_l (Z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmeg
     obtain_dep ⟨Y, hy, uniq⟩ := total s hs
     exact ⟨Y, (read s Y).mpr hy, fun W hw => uniq W ((read s W).mp hw)⟩
   obtain_dep ⟨F, hf⟩ := ZF.recursiveSequence_exists Z I ρ ra_finite_op_s op (hw.isOrdinal h)
-  obtain ⟨P, hp⟩ := ZF.exists_range_of_setFunction Z I hf.1.2.1 hf.1.2.2
+  obtainₛ P, hp := ⟪ranₛ(F)⟫ via hf.1.2
   have fn : M.IsSetFunctionFromTo I F ω P := ⟨hf.1.2.1, hf.1.2.2, fun i hi => by
     obtain ⟨x, hx⟩ := (hf.1.2.2 i).mp hi
     exact ⟨x, (hp x).mpr ⟨i, hx⟩, hx⟩⟩
@@ -71,22 +71,15 @@ private theorem ra_finite_run_l (Z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmeg
     · exact (prev.not_limitLength h.1 hl).elim
 
 /-- 逐行追加有序对，有限限制图与其长度始终属于同一 rudimentary 闭包。 -/
-private theorem ra_finite_prefix_l (Z : M.Models ZF) {ω C P F x : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ ra_finite_prefix_l (Z) {ω C P F x} (hw)
     (hc : Rd_closed_d C) (hx : M.mem x C) (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) F ω P)
     (range : ∀ i y, Rd_entry_d i y F → M.mem y C) :
     ∀ i, M.mem i ω → M.mem i C ∧ ∃ G, M.mem G C ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP Z)) G F i := by
   let h := ZF.modelsKP Z
   let I := kp_pair_l h
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => F), fun _ => x⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ .conj (.mem .newest (.bound 1))
-      (Formula.existsMem (.bound 1) (Formula.isRestriction kpair_convention_l .newest (.bound 3) (.bound 1))) }
-  have sat i : φ.denote ρ i ↔ M.mem i C ∧ ∃ G, M.mem G C ∧ M.IsRestrictionOf I G F i := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_existsMem_iff, Formula.satisfies_isRestriction_iff I]; rfl
   apply hw.induction (fun i => M.mem i C ∧ ∃ G, M.mem G C ∧ M.IsRestrictionOf I G F i)
-  · obtain ⟨S, hs⟩ := ZF.separation_exists_d Z φ ρ ω
-    exact ⟨S, fun i => (hs i).trans (and_congr_right fun _ => sat i)⟩
+  · obtainₛ S, hs := ⟪i ∈ ω | i ∈ C ∧ ∃ G ∈ C, Formula.satisfies_isRestriction_iff(G, F, i)⟫ using I
+    exact ⟨S, hs⟩
   · intro e he
     obtain_dep ⟨G, hg, hd⟩ := hc.exists_l h .diff hx hx hx
     have empty t (ht : M.mem t G) : False := ((hd t).mp ht).2 ((hd t).mp ht).1
@@ -117,8 +110,8 @@ private theorem ra_finite_prefix_l (Z : M.Models ZF) {ω C P F x : M.Domain} (hw
           exact Or.inr ⟨rfl, hf.1.2 i b y he hiy⟩
 
 /-- 每个取值在原闭包中的内部有限序列，作为完整函数图也属于该闭包。 -/
-theorem rd_finite_seq_mem_l (Z : M.Models ZF) {ω C x n f : M.Domain} (hw : M.IsOmega ω)
-    (cl : Rd_closed_d C) (hx : M.mem x C) (hn : M.mem n ω)
+theoremₛ rd_finite_seq_mem_l (Z) {ω C x n f} (hw)
+    (cl : Rd_closed_d C) (hx) (hn : M.mem n ω)
     (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) f n C) : M.mem f C := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -137,7 +130,7 @@ theorem rd_finite_seq_mem_l (Z : M.Models ZF) {ω C x n f : M.Domain} (hw : M.Is
   exact eq ▸ hG
 
 /-- Jensen 宏后继是有限步的并，且每一步本身已在宏后继内。 -/
-theorem ja_step_finite_l (Z : M.Models ZF) {ω A X Y : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
     (hx : M.TransitiveSet X) (hy : Ja_step_d A X Y) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ P F, M.IsSetFunctionFromTo I F ω P ∧
@@ -153,17 +146,10 @@ theorem ja_step_finite_l (Z : M.Models ZF) {ω A X Y : M.Domain} (hw : M.IsOmega
   have ht := ja_step_trans_l K hx hy
   obtain_dep ⟨P, F, hf, zero, succ⟩ := ra_finite_run_l Z hw A X
   have inside i U (hi : Rd_entry_d i U F) : M.mem U Y ∧ M.TransitiveSet U := by
-    let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Y), fun _ => X⟩
-    let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
-      (.conj (.mem .newest (.bound 3)) (Formula.isTransitive .newest))) }
-    have sat b : φ.denote ρ b ↔ ∀ V, Rd_entry_d b V F → M.mem V Y ∧ M.TransitiveSet V := by
-      simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-        rd_entry0_sat_l h.1, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-        Formula.satisfies_isTransitive_iff]; rfl
     apply hw.induction (fun b => ∀ V, Rd_entry_d b V F → M.mem V Y ∧ M.TransitiveSet V) ?_ ?_ ?_
       i (hf.input_mem_of_pairMember hi) U hi
-    · obtain ⟨S, hs⟩ := ZF.separation_exists_d Z φ ρ ω
-      exact ⟨S, fun b => (hs b).trans (and_congr_right fun _ => sat b)⟩
+    · obtainₛ S, hs := ⟪b ∈ ω | ∀ V, rd_entry0_sat_l(b, V, F) → V ∈ Y ∧ Trans(V)⟫
+      exact ⟨S, hs⟩
     · intro e he V hv
       have eq := hf.1.2 e X V (zero e he) hv
       exact eq ▸ ⟨spec.2.2, hx⟩
@@ -172,8 +158,8 @@ theorem ja_step_finite_l (Z : M.Models ZF) {ω A X Y : M.Domain} (hw : M.IsOmega
       obtain ⟨hUY, htU⟩ := ih U hu
       have step := succ b c U V hbc hu hv
       exact ⟨ra_micro_closed_l h spec.1 hUY htU step, ra_micro_trans_l h htU step⟩
-  obtain ⟨R, hr⟩ := ZF.exists_range_of_setFunction Z I hf.1 hf.2.1
-  obtain ⟨W, hW⟩ := KP.exists_union h R
+  obtainₛ R, hr := ⟪ranₛ(F)⟫
+  obtainₛ W, hW := ⟪⋃R⟫
   have union t : M.mem t W ↔ ∃ i U, Rd_entry_d i U F ∧ M.mem t U :=
     (hW t).trans ⟨fun ⟨U, hu, ht⟩ => ((hr U).mp hu).imp (fun _ hi => ⟨U, hi, ht⟩),
       fun ⟨i, U, hi, ht⟩ => ⟨U, (hr U).mpr ⟨i, hi⟩, ht⟩⟩
@@ -220,7 +206,7 @@ theorem ja_step_finite_l (Z : M.Models ZF) {ω A X Y : M.Domain} (hw : M.IsOmega
     fun ⟨i, U, hi, hu⟩ => ht U (inside i U hi).1 t hu⟩
 
 /-- 非空相对 Jensen 层包含全部内部自然数。 -/
-theorem ja_natural_mem_l (Z : M.Models ZF) {A a C t n : M.Domain} (hx : Ja_value_d A a C)
+theoremₛ ja_natural_mem_l (Z) {A a C t n} (hx : Ja_value_d A a C)
     (ht : M.mem t C) (hn : KP.N0_d n) : M.mem n C := by
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨ω, hw, nat⟩ := KPi.exists_omega_l K

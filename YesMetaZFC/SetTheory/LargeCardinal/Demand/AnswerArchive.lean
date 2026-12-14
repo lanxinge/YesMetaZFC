@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_archive_d.finish_round_l
-    {Ω c₀ X₀ R₀ c X R d Y S j k L l U V Γ g D t wr zr zx zy γ₀ D₀ C₀ C γ K z Da m i δ H : M.Domain}
+theoremₛ Td_archive_d.finish_round_l
+    {Ω c₀ X₀ R₀ c X R d Y S j k L l U V Γ g D t wr zr zx zy γ₀ D₀ C₀ C γ K z Da m i δ H}
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c₀ X₀ R₀)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (left : Smap_d I Ω c₀ c X₀ X j) (right : Smap_d I Ω c₀ d X₀ Y k)

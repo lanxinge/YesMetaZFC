@@ -12,7 +12,7 @@ noncomputable def Il_archive_layout.image_m (j : M.Domain → N.Domain) {n} {φ 
   ⟨j b.domainTag,j b.edgeTag,j b.rootTag,Nr_trace.image_m j φ b.children,
     j b.rankTag,j b.extTag,j b.matchTag,j b.coverTag,j b.selectTag⟩
 
-theorem Il_archive_layout.tags_image_l (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
+theoremₛ Il_archive_layout.tags_image_l (j : M.Domain → N.Domain) {n} {φ : Nr_formula n}
     (b : Il_archive_layout M φ) : (b.image_m j).tags_m = b.tags_m.map j := by
   simp only [Il_archive_layout.image_m,Il_archive_layout.tags_m,List.map_cons,List.map_append,
     List.map_nil,Nr_trace.tags_image_l]
@@ -22,9 +22,9 @@ noncomputable def il_fixed_image_m (j : M.Domain → N.Domain)
     (q : Fin 22 × {x : M.Domain // M.mem x E}) : Fin 22 × {x : N.Domain // N.mem x (j E)} :=
   ⟨q.1,⟨j q.2.val,(full E _).mpr ⟨q.2.val,q.2.property,rfl⟩⟩⟩
 
-theorem il_archive_rules_for_image_l (j : M.Domain → N.Domain)
+theoremₛ il_archive_rules_for_image_l (j)
     (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    {φ : Nr_formula 23} (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain) (b : Il_archive_layout M φ)
+    {φ} (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain) (b : Il_archive_layout M φ)
     (fixed : List (Fin 22 × {x : M.Domain // M.mem x E})) :
     (il_archive_rules_for_m ω A k I J E S z one X b fixed).map (Af_rule.image_m j) =
       il_archive_rules_for_m (j ω) (j A) (j k) (j I) (j J) (j E) (j S) (j z) (j one) (j ∘ X)
@@ -35,22 +35,20 @@ theorem il_archive_rules_for_image_l (j : M.Domain → N.Domain)
     nr_list_arg_image_l,il_fixed_image_m]
   rfl
 
-theorem il_archive_rules_image_l (j : M.Domain → N.Domain)
-    (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    (ω A k I J E S z one : M.Domain) (X : Nat → M.Domain) (b : Il_archive_layout M il_bad_query_m)
-    (fixed : List (Fin 22 × {x : M.Domain // M.mem x E})) :
+theoremₛ il_archive_rules_image_l (j full ω A k I J E S z one X) (b : Il_archive_layout M il_bad_query_m)
+    (fixed) :
     (il_archive_rules_m ω A k I J E S z one X b fixed).map (Af_rule.image_m j) =
       il_archive_rules_m (j ω) (j A) (j k) (j I) (j J) (j E) (j S) (j z) (j one) (j ∘ X)
         (b.image_m j) (fixed.map (il_fixed_image_m j full)) := by balance [il_archive_rules_for_image_l]
 
 /-- 完整档案的存在性只经由共同词空间的通过分支转移。外层可重新选择候选
     载体、边、根及证人，但有限规则和禁止词均为原值的像。 -/
-theorem il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
+theoremₛ il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
     (sep : Sep0_schema_d M) (sep' : Sep0_schema_d N)
     (pair : ∀ x y, ∃ p, Pair_d M p x y) (pair' : ∀ x y, ∃ p, Pair_d N p x y)
-    (j : M.Domain → N.Domain) (inj : Function.Injective j)
-    (full : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    {ω z one A E S k I J L P Q : M.Domain} {X Y : Nat → M.Domain}
+    (j) (inj : Function.Injective j)
+    (full)
+    {ω z one A E S k I J L P Q} {X Y}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (hw' : N.IsOmega (j ω)) (ord' : N.IsOrdinal (j ω))
     (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
@@ -59,10 +57,10 @@ theorem il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
     (ωA : M.MemberSubset ω A) (iw : M.MemberSubset I ω)
     (prodA : ∀ p, M.mem p P ↔ ∃ a, M.mem a A ∧ ∃ x, M.mem x ω ∧ KPair_d M p a x)
     (prodω : ∀ p, M.mem p Q ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
-    (fixed : List (Fin 22 × {x : M.Domain // M.mem x E}))
+    (fixed)
     (branches : ∀ B, M.MemberSubset B L →
       ((∃ f, Fn0_d ω ω f ∧ Af_avoid_d B f) ↔ ∃ f, Fn0_d (j ω) (j ω) f ∧ Af_avoid_d (j B) f)) :
     Il_bad_archive_d (kpair_interpretation_l M ext pair) ω (X 1) I J E S fixed ↔

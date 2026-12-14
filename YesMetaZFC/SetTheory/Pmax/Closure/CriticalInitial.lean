@@ -21,7 +21,7 @@ structure Cl_canonical_cut_d (X κ θ p g : M.Domain) : Prop where
   function : Fn0_d κ κ g
   rank : Cl_canonical_d θ p g
 
-theorem Cl_canonical_cut_d.mono_l {X Y κ θ p g : M.Domain}
+theoremₛ Cl_canonical_cut_d.mono_l {X Y κ θ p g}
     (cut : Cl_canonical_cut_d Z X κ θ p g) (sub : M.MemberSubset X Y) :
     Cl_canonical_cut_d Z Y κ θ p g :=
   ⟨cut.ordinal,sub θ cut.ordinal_mem,sub p cut.projection_mem,cut.projection,cut.onto,
@@ -32,7 +32,7 @@ noncomputable def Cl_dominates_d (U f g : M.Domain) : Prop :=
   ∃ A, M.mem A U ∧ ∀ i, M.mem i A → ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d i y g ∧ M.mem x y
 
 /-- 共尾的规范初段给出 (3.5) 的实际传递坍塌。共尾性只需逐个支配原来的 κ 值代表。 -/
-theorem cl_critical_initial_l {X κ U W : M.Domain} (cover : Cl_kp_cover_d Z X)
+theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
     (u : Sf_ultra_d X κ U) (inSource : M.MemberSubset U X) (normal : Cl_normal_d X κ U)
     (tail : ∀ n, M.mem n κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem n i)
     (ok : M.IsOrdinal κ) (kX : M.mem κ X) (ne : ∃ z, M.mem z κ)
@@ -50,11 +50,7 @@ theorem cl_critical_initial_l {X κ U W : M.Domain} (cover : Cl_kp_cover_d Z X)
   obtain_dep ⟨R,Rm⟩ := rd_fun_exists_l K .mem X X X
   obtain_dep ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z u.base hX hf R
   obtain_dep ⟨b,_,hb⟩ := model.map.projection.2.2 h ((pool h).mpr ⟨hX,hf⟩)
-  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => b⟩
-  obtain_dep ⟨D,cut⟩ := ZF.separation_exists_d Z φ ρ C
-  have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+  obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have sub : M.MemberSubset κ X := by
     obtain_dep ⟨B,_,_,ss,own,tr,_,_,_⟩ := cover [κ] (by simpa using kX)
     exact fun x hx => ss x (tr κ (own κ (by simp)) x hx)
@@ -93,7 +89,7 @@ theorem cl_critical_initial_l {X κ U W : M.Domain} (cover : Cl_kp_cover_d Z X)
       have ord i t (it : Rd_entry_d i t g) := ok.mem (data.function.bound_l it).2
       have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fx)
       exact (read y).mpr ⟨yC,by balance [Iff.mpr, model.relation, cl_rp_ord_trans_l, u.base]⟩
-  obtain ⟨Θ,un⟩ := KP.exists_union K W
+  obtainₛ Θ, un := ⟪⋃W⟫
   have oΘ : M.IsOrdinal Θ := by
     apply KP.ordinal_of_transitive_l K
     · intro x hx y hy

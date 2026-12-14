@@ -23,7 +23,7 @@ noncomputable def boundedResult (universal : Bool) (body : SetOpenFormula (.set 
 noncomputable def boundedEquality (limit : SetOpenTerm free) : SetOpenFormula (.set :: free) :=
   limit.weakenFree SetSort.set ≐ₘ .fvar .here
 
-theorem boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal : Bool)
+theoremₛ boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal : Bool)
     (body : SetFormula [.set] free) (limit : SetOpenTerm free) :
     formula 𝒩 values (boundedAt universal body limit) =
       node 𝒩 (if universal then 9 else 10) [node 𝒩 (if universal then 7 else 5)
@@ -33,8 +33,8 @@ theorem boundedAt_code (values : Nat → 𝒩.Carrier .set) (universal : Bool)
     change node 𝒩 _ [node 𝒩 _ [(node 𝒩 2 [_, _, ObjectCodeInstantiation.term _ _ (limit.weakenBound SetSort.set)]), _]] = _
   all_goals rw [ObjectCodeInstantiation.term_weakenBound]; rfl
 
-theorem boundedResult_code (values : Nat → 𝒩.Carrier .set) (named : 𝒩.Carrier .set)
-    (universal positive : Bool) (body : SetOpenFormula (.set :: free)) (limit : SetOpenTerm free) :
+theoremₛ boundedResult_code (values) (named : 𝒩.Carrier .set)
+    (universal positive : Bool) (body : SetOpenFormula (.set :: free)) (limit) :
     formula 𝒩 (ObjectCodeInstantiation.prepend named values) (polarity positive (boundedResult universal body limit)) =
       formula 𝒩 values (polarity positive (boundedAt universal body.abstractFreeTop limit)) := by
   have h : formula 𝒩 (ObjectCodeInstantiation.prepend named values) (boundedResult universal body limit) =
@@ -45,8 +45,7 @@ theorem boundedResult_code (values : Nat → 𝒩.Carrier .set) (named : 𝒩.Ca
   | true => exact h
   | false => exact congrArg (fun code => node 𝒩 4 [code]) h
 
-theorem bounded_transport_derives (universal positive : Bool)
-    (body : SetOpenFormula (.set :: free)) (limit : SetOpenTerm free) :
+theoremₛ bounded_transport_derives (universal positive body limit) :
     Derives intrinsic_zfc_theory [] (.imp (boundedEquality limit)
       (.imp (polarity positive (boundedBody universal body)) (polarity positive (boundedResult universal body limit)))) := by
   apply source_complete
@@ -62,12 +61,12 @@ theorem bounded_transport_derives (universal positive : Bool)
   | false => exact fun h hr => h (ht.mpr hr)
 
 /-- 算术与编码复合界项均保留原量词 AST，正负方向共用等式替换。 -/
-theorem bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (universal : Bool) (body : SetOpenFormula (.set :: free))
+theoremₛ bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (env : Env 𝒩 [] free) (values) (hv : NumeralValues 𝒩 values)
+    (universal body)
     (hBody : ∀ input, mem 𝒩 input (w 𝒩) → ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 input named →
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
-    {limit : SetOpenTerm free} (hl : TermEvaluates env values limit) :
+    {limit} (hl : TermEvaluates env values limit) :
     FormulaReflects env values (boundedAt universal body.abstractFreeTop limit) := by
   obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
   have he := numeralValues_prepend hv hl.1 hn hg

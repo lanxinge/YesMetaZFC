@@ -39,8 +39,8 @@ derive_theory_subset expression_encoding_theory ⊆ intrinsic_syntax_carrier_the
 
 derive_theory_subset formal_language_encoding_theory ⊆ intrinsic_syntax_carrier_theory
 
-theorem related_nonlogical_symbol_set_subset_derives
-    {free : SetContext} {Γ : Context signature free} :
+theoremₛ related_nonlogical_symbol_set_subset_derives
+    {free} {Γ} :
     Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
       (NonlogicalSymₘ : SetOpenTerm free) ⊆ₘ NonlogicalSymₘ := by
   apply subset_intro
@@ -49,8 +49,8 @@ theorem related_nonlogical_symbol_set_subset_derives
   apply FirstOrder.Derives.imp_intro
   exact FirstOrder.Derives.assumption List.mem_cons_self
 
-private theorem related_term_code_at_free_variable_derives
-    {free : SetContext} {Γ : Context signature free}
+private theoremₛ related_term_code_at_free_variable_derives
+    {free} {Γ}
     (symbols depth index code : SetOpenTerm free)
     (hDepth : Γ ⊢ₘ[intrinsic_syntax_carrier_theory] depth ∈ₘ ωₘ)
     (hCode : Γ ⊢ₘ[intrinsic_syntax_carrier_theory] code ∈ₘ ωₘ)
@@ -71,7 +71,7 @@ private theorem related_term_code_at_free_variable_derives
     apply FirstOrder.Derives.exists_intro index
     simpa using! FirstOrder.Derives.conj_intro hIndex hCodeEq
 
-theorem intrinsic_syntax_carrier_formula_mem
+theoremₛ intrinsic_syntax_carrier_formula_mem
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
       eq_codeₘ(
@@ -191,7 +191,7 @@ theorem intrinsic_syntax_carrier_formula_mem
       VariableSubstitution.boundId] using! hFormulaAt
   balance [FirstOrder.Derives.iff_elim_right hAt']
 
-theorem intrinsic_syntax_carrier_formula_code_nonempty
+theoremₛ intrinsic_syntax_carrier_formula_code_nonempty
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
       syntax_formula_code_set_term ≠ₘ ∅ₘ := by
@@ -211,11 +211,11 @@ theorem intrinsic_syntax_carrier_formula_code_nonempty
             free_var_codeₘ(numₘ(0)))) syntax_formula_code_set_term)
   balance [FirstOrder.Derives.imp_elim]
 
-theorem intrinsic_syntax_carrier_formula_mem_implies_omega
+theoremₛ intrinsic_syntax_carrier_formula_mem_implies_omega
     {T : SetTheory}
     (hT : Theory.Extends T intrinsic_syntax_carrier_theory)
     {free : SetContext} {Γ : Context signature free}
-    (code : SetOpenTerm free)
+    (code)
     (hMember : Γ ⊢ₘ[T] code ∈ₘ syntax_formula_code_set_term) :
     Γ ⊢ₘ[T] code ∈ₘ ωₘ := by
   let symbols : SetOpenTerm free := NonlogicalSymₘ

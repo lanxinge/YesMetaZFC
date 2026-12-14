@@ -20,7 +20,7 @@ set_predicate Td_projection_d / td_projection_m (ω U₁ U₂ Y F S x) in M usin
     Branch_d(F, S, q) ∧ Tg_join_d(ω, x, a, b, q)⟫
 
 /-- 同一无限图的共尾实际节点给出完整分支，满射性原样保留。 -/
-theorem td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b : M.Domain}
+theoremₛ td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b}
     (hw : M.IsOmega ω) (fx : Fn0_d ω X x) (fa : Fn0_d ω U₁ a)
     (onto : M.IsSetSurjectiveOnto I a ω U₁) (fb : Fn0_d ω U₂ b)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
@@ -50,11 +50,9 @@ theorem td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b : M.Domain}
 
 这里的 `onto` 是唯一未在本层自动产生的高辅助域覆盖义务；其余分支、
 有限空间、树和三图合成均由现有对象逐项读取。 -/
-theorem Td_projection_d.of_cofinal_branch_l
-    {ω X U₁ U₂ Y F S x q a b : M.Domain}
-    (h : Tg_cofinal_branch_d hZF ω X S q) (hw : M.IsOmega ω)
-    (fa : Fn0_d ω U₁ a) (onto : M.IsSetSurjectiveOnto I a ω U₁)
-    (fb : Fn0_d ω U₂ b) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
+theoremₛ Td_projection_d.of_cofinal_branch_l
+    {ω X U₁ U₂ Y F S x q a b}
+    (h : Tg_cofinal_branch_d hZF ω X S q) (hw fa onto fb space tree)
     (join : Tg_join_d I ω x a b q) :
     Td_projection_d hZF ω U₁ U₂ Y F S x := by
   obtain_dep ⟨typed, branch⟩ := h.branch_l hZF hw space tree
@@ -73,8 +71,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_counter_d.projection_l
-    {ω X U₁ U₂ Y F S x V H L G J B W O e τ : M.Domain}
+theoremₛ Dg_counter_d.projection_l
+    {ω X U₁ U₂ Y F S x V H L G J B W O e τ}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V H L G J B W O) (hw : M.IsOmega ω)
     (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e) (onto : M.IsSetSurjectiveOnto I e ω U₁)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
@@ -91,11 +89,10 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 7.3：不属于 demanding projection 时，原补树游戏的 I 有实际胜策。 -/
-theorem Dg_counter_d.first_wins_l
-    {ω X U₁ U₂ Y F S x V H L G J B W O e : M.Domain}
-    (game : Dg_counter_d hZ ω U₁ U₂ x S V H L G J B W O) (hw : M.IsOmega ω)
-    (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e) (onto : M.IsSetSurjectiveOnto K e ω U₁)
-    (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
+theoremₛ Dg_counter_d.first_wins_l
+    {ω X U₁ U₂ Y F S x V H L G J B W O e}
+    (game : Dg_counter_d hZ ω U₁ U₂ x S V H L G J B W O) (hw fx ef) (onto : M.IsSetSurjectiveOnto K e ω U₁)
+    (space : Fseq_space_d K ω Y F) (tree)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : ∃ τ, Cg_win_d K false ω V H J B W τ := by
   obtain_dep ⟨o,_,ho⟩ := hw.1.1
   obtain_dep ⟨z,hz,_⟩ := ef.2.1 o ho
@@ -117,16 +114,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_negative_game_l {ω : M.Domain} (hw : M.IsOmega ω) (X U₁ U₂ S : M.Domain) :
+theoremₛ td_negative_game_l {ω} (hw : M.IsOmega ω) (X U₁ U₂ S : M.Domain) :
     ∃ F J B W, Fseq_space_d I ω X F ∧ M.IsFunctionSpace I B ω X ∧
       (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
       ∀ f, M.mem f W ↔ M.mem f B ∧ Dg_first_win_d hZF ω U₁ U₂ S f := by
   obtain_dep ⟨F,finite⟩ := ZF.fseq_space_exists_l I hZF hw X
-  obtain_dep ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω X
-  let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨J,js⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => ω,fun _ => ω⟩ ω
-  have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (js n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 ..)
+  obtainₛ B, runs := ⟪ω ⟶ X⟫ using I
+  obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
   obtain_dep ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
   exact_pack ⟨F,J,B,W,finite,runs,turns,payoff⟩
 
@@ -135,8 +129,8 @@ local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
 /-- 7.3 的完整参数谓词版本，满射由原环境提供并实际用于对弈。 -/
-theorem td_outside_first_win_l {ω X U₁ U₂ Y F S x e : M.Domain}
-    (hw : M.IsOmega ω) (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e)
+theoremₛ td_outside_first_win_l {ω X U₁ U₂ Y F S x e}
+    (hw) (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e)
     (onto : M.IsSetSurjectiveOnto K e ω U₁) (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : Dg_first_win_d hZ ω U₁ U₂ S x := by
   obtain_dep ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
@@ -153,7 +147,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 7.4 所用的实际反策略：只需指定游戏和一个可选 U₁ 字母。 -/
-theorem Dg_counter_d.second_wins_l {ω U₁ U₂ x S V F L G J B W O z : M.Domain}
+theoremₛ Dg_counter_d.second_wins_l {ω U₁ U₂ x S V F L G J B W O z}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O) (hw : M.IsOmega ω)
     (hz : M.mem z U₁) (outside : ¬ Dg_first_win_d hZF ω U₁ U₂ S x) :
     ∃ τ, Cg_win_d I true ω V F J B W τ := by
@@ -175,8 +169,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Dg_counter_d.second_control_l
-    {ω U₁ U₂ x S V F L G J B W O z : M.Domain}
+theoremₛ Dg_counter_d.second_control_l
+    {ω U₁ U₂ x S V F L G J B W O z}
     (game : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O)
     (hw : M.IsOmega ω) (hz : M.mem z U₁)
     (outside : ¬ Dg_first_win_d hZF ω U₁ U₂ S x) :
@@ -197,7 +191,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_projection_d.space_l {ω U V Y F Z G S x : M.Domain}
+theoremₛ Td_projection_d.space_l {ω U V Y F Z G S x}
     (projection : Td_projection_d hZF ω U V Y F S x) (hw : M.IsOmega ω)
     (old : Fseq_space_d I ω Y F) (space : Fseq_space_d I ω Z G) (tree : Tree_d G S) :
     Td_projection_d hZF ω U V Z G S x := by

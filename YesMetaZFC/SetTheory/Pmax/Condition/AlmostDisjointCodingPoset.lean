@@ -18,7 +18,7 @@ set_predicate Co_code_avoid_d / co_code_avoid_m (Y Z F m) in M :=
 set_predicate Co_code_extend_d / co_code_extend_m (Y Z t H s F) in M :=
   ⟪t ⊆ s ∧ H ⊆ F ∧ ∀ m ∈ s, m ∉ t → Co_code_avoid_d(Y,Z,H,m)⟫
 
-theorem co_code_extend_delta_l {n} (Y Z t H s F : Term n) : (co_code_extend_m Y Z t H s F).IsDelta0 :=
+theoremₛ co_code_extend_delta_l {n} (Y Z t H s F : Term n) : (co_code_extend_m Y Z t H s F).IsDelta0 :=
   .conj (.atom ..) (.conj (.atom ..) (.forallMem _ (.imp (.neg (.mem ..))
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.neg (.mem ..))))))))
 
@@ -30,30 +30,22 @@ structure Co_code_poset_d (K : M.Models KP) (ω κ B Y Z P R : M.Domain) : Prop 
   inhabited : ∃ p, M.mem p P
 
 /-- 原有限条件与顺序都是 KP 乘积中的实际分离集。一个相对 P(κ) 已足够。 -/
-theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z : M.Domain}
+theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z}
     (hw : M.IsOmega ω) (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) :
     ∃ P R, Co_code_poset_d K ω κ B Y Z P R := by
   let I := kp_pair_l K
-  obtain_dep ⟨W,pr⟩ := KP.kprod_exists_l K V V
-  let φ : UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (co_code_cond_m (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest))) }
-  let ρ : Env M 4 := ⟨fun i => [ω,κ,B,V].get i,fun _ => V⟩
-  have sat p : φ.denote ρ p ↔ ∃ s, M.mem s V ∧ ∃ F, M.mem F V ∧ KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l K.1,co_code_cond_sat_l K]
-    rfl
-  obtain_dep ⟨P,hP⟩ := sep φ ρ W
+  obtainₛ W, pr := ⟪V ×ₖ V⟫
+  obtainₛ P, hP := ⟪p ∈ W |
+    ∃ s ∈ V, ∃ F ∈ V, KPair_d(p, s, F) ∧ Co_code_cond_d(ω, κ, B, s, F)⟫ via sep
   have point p : M.mem p P ↔ ∃ s F, KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F := by
     refine (hP p).trans ⟨?_,?_⟩
     · intro h
-      obtain_dep ⟨s,_,F,_,tag,c⟩ := (sat p).mp h.2
+      obtain_dep ⟨s,_,F,_,tag,c⟩ := h.2
       exact ⟨s,F,tag,c⟩
     · rintro ⟨s,F,tag,c⟩
       have sV := (pow s).mpr (fun a as => wκ a (c.1 a as))
       have fV := (pow F).mpr (fun i iF => (c.2.2.1 i iF).1)
-      exact ⟨(pr p).mpr ⟨s,sV,F,fV,tag⟩,(sat p).mpr ⟨s,sV,F,fV,tag,c⟩⟩
+      exact ⟨(pr p).mpr ⟨s,sV,F,fV,tag⟩,⟨s,sV,F,fV,tag,c⟩⟩
   let ψ : Delta0BinarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
       (Formula.existsMem (.bound 7) (.conj (kpair0_m (.bound 5) (.bound 3) (.bound 2))
@@ -104,7 +96,7 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
     · balance [h, JH]
   · intro p _ pP
     exact (KP.mem_irrefl_d K P ((hR.entry_l K).mp pP).2.1).elim
-  · obtain_dep ⟨s,s0⟩ := KP.exists_empty K
+  · obtainₛ s, s0 := ⟪∅[M]⟫
     obtain_dep ⟨p,tag⟩ := I.total s s
     have f := kp_finite_empty_l K hw s0
     exact ⟨p,(point p).mpr ⟨s,s,tag,fun n ns => (s0 n ns).elim,f,fun i hi => (s0 i hi).elim,f⟩⟩

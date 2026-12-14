@@ -14,11 +14,11 @@ variable {M : Structure.{u}}
 
 /-- 在同一个弱解释扩张里，接受条件的图之并有实际名称。
     逐坐标及逐值稠密性使之成为检查 ω 到旧集合的满射，且每条边保留原条件来源。 -/
-theorem il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (wf : _root_.WellFounded M.mem) {ω X B R b : M.Domain}
+theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (wf : _root_.WellFounded M.mem) {ω X B R b}
     (hw : M.IsOmega ω) (space : Fseq_space_d (kp_pair_l kp) ω X B)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {U : M.Domain → Prop} (g : Generic_d M B R B U) (gb : U b) (inh : ∃ x, M.mem x X) :
+    {U} (g : Generic_d M B R B U) (gb : U b) (inh : ∃ x, M.mem x X) :
     let E := ext_structure_l (il_weak_names_l kp wf B) U
     ∃ (e : M.Domain → E.Domain) (t : M.Domain) (f : E.Domain),
       (∀ a, (e a).val = ground_map_l M wf a) ∧ Function.Injective e ∧
@@ -29,13 +29,13 @@ theorem il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let N := il_weak_names_l kp wf B
   let E := ext_structure_l N U
   have empty : ∃ t, Name_d M B t := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kp
+    obtainₛ z, hz := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have named (Y : SG_set.{u}) : Ext_l N U Y ↔ ∃ t, Val_d M B U t Y :=
     ext_iff_l M wf (ground_setlike_l M) B empty U Y
   obtain_dep ⟨e,emap,ei,full⟩ := il_weak_ground_image_l kp sep wf (g.proper b gb).1 gb
   have mem {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full
-  obtain_dep ⟨P,cP⟩ := KP.kprod_exists_l kp ω X
+  obtainₛ P, cP := ⟪ω ×ₖ X⟫
   let φ : BinarySchema 0 := {code := .mem 1 0}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => b⟩
   obtain_dep ⟨t,Y,val,read⟩ := check_subset_name_l kp sep wf (A := P) g gb φ ρ
@@ -102,7 +102,7 @@ universe u v
 variable {M : Structure.{u}}
 
 /-- 在成员满像下，零与后继保持。地面外部基础保证检查 ω 仍被每个目标归纳集包含。 -/
-theorem il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
+theoremₛ il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
     (wf : _root_.WellFounded M.mem) (ext : Extensional E) (e : M.Domain → E.Domain)
     (ei : Function.Injective e) (full : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω : M.Domain} (hw : M.IsOmega ω) : E.IsOmega (e ω) := by
@@ -136,13 +136,13 @@ theorem il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
 
 /-- 原有限初段坍缩的实际解释扩张中同时产生两份副本。
     两张图用同一条泛型满射的最早坐标，所需平方界本身是地面集合的检查像。 -/
-theorem il_aux_references_l (kp : M.Models KP) (sep : Sep_schema_d M)
- (wf : _root_.WellFounded M.mem)
-    {ω θ A X B R : M.Domain} (hw : M.IsOmega ω) (oθ : M.IsOrdinal θ) (trA : M.TransitiveSet A)
+theoremₛ il_aux_references_l (kp) (sep : Sep_schema_d M)
+ (wf)
+    {ω θ A X B R} (hw) (oθ : M.IsOrdinal θ) (trA : M.TransitiveSet A)
     (θX : M.MemberSubset θ X) (aX : M.MemberSubset A X) (inh : ∃ x, M.mem x X)
     (space : Fseq_space_d (kp_pair_l kp) ω X B) (O : Cond_order_d M B R B)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {U : M.Domain → Prop} (g : Generic_d M B R B U) :
+    {U} (g : Generic_d M B R B U) :
     let E := ext_structure_l (il_weak_names_l kp wf B) U
     ∃ (e : M.Domain → E.Domain) (D S j D' S' j' : E.Domain),
       (∀ a, (e a).val = ground_map_l M wf a) ∧ Function.Injective e ∧
@@ -152,7 +152,7 @@ theorem il_aux_references_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let N := il_weak_names_l kp wf B
   let E := ext_structure_l N U
   have empty : ∃ t, Name_d M B t := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kp
+    obtainₛ z, hz := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   obtain_dep ⟨b,gb⟩ := g.inhabited
   obtain_dep ⟨e,t,f,emap,ei,full,val,ff,sur,edges⟩ := il_aux_surjection_l kp sep wf hw space order g gb inh
@@ -172,7 +172,7 @@ theorem il_aux_references_l (kp : M.Models KP) (sep : Sep_schema_d M)
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (full T x).mp hx
     exact (full X _).mpr ⟨y,h y hy,rfl⟩
-  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω ω
+  obtainₛ P, hP := ⟪ω ×ₖ ω⟫
   have square p : E.mem p (e P) ↔ ∃ i, E.mem i (e ω) ∧ ∃ j, E.mem j (e ω) ∧ KPair_d E p i j := by
     constructor
     · intro hp
@@ -190,10 +190,10 @@ theorem il_aux_references_l (kp : M.Models KP) (sep : Sep_schema_d M)
 
 /-- 从任一非空固定秩域和固定参数容器实际生成一座坍缩。
     一次泛型选择足以使两个地面对象同时获得固定坐标。 -/
-theorem il_aux_order_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (wf : _root_.WellFounded M.mem)
-    {ω θ A : M.Domain} (hw : M.IsOmega ω) (oθ : M.IsOrdinal θ)
-    (ne : ∃ x, M.mem x θ) (trA : M.TransitiveSet A) :
+theoremₛ il_aux_order_l (kp sep)
+    (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (wf)
+    .. (hw oθ)
+    (ne : ∃ x, M.mem x θ) (trA) :
     ∃ X B R, M.IsUnionOfTwo X θ A ∧ Fseq_space_d (kp_pair_l kp) ω X B ∧ Cond_order_d M B R B ∧
       (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧
       ∀ (U : M.Domain → Prop) (_ : Generic_d M B R B U),
@@ -203,7 +203,7 @@ theorem il_aux_order_l (kp : M.Models KP) (sep : Sep_schema_d M)
           (∀ a x, E.mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x) ∧ E.IsOmega (e ω) ∧ E.IsOrdinal (e θ) ∧
           E.MemberSubset D (e ω) ∧ Wc_iso_d D S (e θ) j ∧
           E.MemberSubset D' (e ω) ∧ Wc_iso_d D' S' (e A) j' := by
-  obtain_dep ⟨X,hX⟩ := KP.exists_unionOfTwo kp θ A
+  obtainₛ X, hX := ⟪θ ∪ A⟫
   obtain_dep ⟨B,R,space,O,order⟩ := wfc_order_l kp (X := X) power hw
   have left x (h : M.mem x θ) := (hX x).mpr (.inl h)
   refine_pack ⟨X,B,R,hX,space,O,order,fun U g => ?_⟩

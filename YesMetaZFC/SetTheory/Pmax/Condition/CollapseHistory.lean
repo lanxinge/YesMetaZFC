@@ -10,7 +10,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 在实际回嵌下，原记录的全部有界核验逐项反射。 -/
-theorem co_c1_cert0_pull_l {ω K X d c S R f p q : M.Domain} {v : Fin 29 → M.Domain}
+theoremₛ co_c1_cert0_pull_l {ω K X d c S R f p q : M.Domain} {v : Fin 29 → M.Domain}
     (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trK : M.TransitiveSet K)
     (src : Smem_d I c X R) (dst : Smem_d I d K S) (map : Smap_d I ω c d X K f)
     (qp : Rd_entry_d q p f) (code : Rt_tuple_d v p) (cert : Co_c1_cert0_d kp v) :
@@ -25,12 +25,11 @@ theorem co_c1_cert0_pull_l {ω K X d c S R f p q : M.Domain} {v : Fin 29 → M.D
   exact ⟨w,decoded,images,(co_c1_cert0_sat_l kp ρ e).mp (pull.mpr ((co_c1_cert0_sat_l kp η e).mpr cert))⟩
 
 /-- 实际壳回嵌固定根和程序表，保留原条件的全部泛型后继、极限腿及末理想迹。 -/
-theorem co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R₀ h : M.Domain}
-    {v : Fin 29 → M.Domain}
-    (hw : M.IsOmega ω) (χlim : M.IsLimitOrdinal χ) (layer : H_d I χ K)
-    (trX : M.TransitiveSet X) (wX : M.mem ω X)
-    (src : Smem_d I c X R) (dst : Smem_d I d K S) (map : Smap_d I ω c d X K f)
-    (qp : Rd_entry_d q p f) (code : Rt_tuple_d v p) (cert : Co_c1_cert0_d kp v)
+theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R₀ h}
+    {v}
+    (hw) (χlim : M.IsLimitOrdinal χ) (layer : H_d I χ K)
+    (trX) (wX : M.mem ω X)
+    (src dst map qp code cert)
     (w₀ : v 1 = ω) (cRoot : v 25 = c₀) (root : Smdl_d I c₀ A R₀)
     (kpRoot : (smdl_structure_l I (R := R₀) root.2.1).Models KP)
     (prod : M.IsCartesianProduct I (v 17) ω ω) (ops : M.IsCartesianProduct I (v 2) ω (v 17))

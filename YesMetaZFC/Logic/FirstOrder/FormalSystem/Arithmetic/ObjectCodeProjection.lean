@@ -19,46 +19,46 @@ noncomputable def get (input : Nat) : Nat → Nat
   | n + 1 => get (tail input) n
 noncomputable def field (input index : Nat) : Nat := get (payload input) index
 
-@[simp] theorem tag_node (tagValue : Nat) (fields : List Nat) :
+@[simp] theoremₛ tag_node (tagValue : Nat) (fields : List Nat) :
     tag (nodeValue tagValue fields) = tagValue := by
   exact congrArg Prod.fst (godel_unpair_value_pair tagValue (listValue fields))
 
-@[simp] theorem payload_node (tagValue : Nat) (fields : List Nat) :
+@[simp] theoremₛ payload_node (tagValue fields) :
     payload (nodeValue tagValue fields) = listValue fields := by
   exact congrArg Prod.snd (godel_unpair_value_pair tagValue (listValue fields))
 
-@[simp] theorem head_cons (first : Nat) (rest : List Nat) :
+@[simp] theoremₛ head_cons (first : Nat) (rest : List Nat) :
     head (listValue (first :: rest)) = first := by
   exact (congrArg (fun pair : Nat × Nat => (godel_unpair_value pair.2).1)
     (godel_unpair_value_pair 1 (godel_pair_value first (listValue rest)))).trans
       (congrArg Prod.fst (godel_unpair_value_pair first (listValue rest)))
 
-@[simp] theorem tail_cons (first : Nat) (rest : List Nat) :
+@[simp] theoremₛ tail_cons (first rest) :
     tail (listValue (first :: rest)) = listValue rest := by
   exact (congrArg (fun pair : Nat × Nat => (godel_unpair_value pair.2).2)
     (godel_unpair_value_pair 1 (godel_pair_value first (listValue rest)))).trans
       (congrArg Prod.snd (godel_unpair_value_pair first (listValue rest)))
 
-@[simp] theorem get_zero (first : Nat) (rest : List Nat) :
+@[simp] theoremₛ get_zero (first rest) :
     get (listValue (first :: rest)) 0 = first := by balance [head_cons]
 
-@[simp] theorem get_succ (first : Nat) (rest : List Nat) (index : Nat) :
+@[simp] theoremₛ get_succ (first rest) (index : Nat) :
     get (listValue (first :: rest)) (index + 1) = get (listValue rest) index := by
   exact congrArg (fun code => get code index) (tail_cons first rest)
 
-@[simp] theorem field_node (tagValue : Nat) (fields : List Nat) (index : Nat) :
+@[simp] theoremₛ field_node (tagValue fields index) :
     field (nodeValue tagValue fields) index = get (listValue fields) index := by
   exact congrArg (fun input : Nat => get input index) (payload_node tagValue fields)
 
-theorem node_field_lt (tagValue : Nat) (fields : List Nat) (value : Nat) (h : value ∈ fields) :
+theoremₛ node_field_lt (tagValue fields) (value : Nat) (h : value ∈ fields) :
     value < nodeValue tagValue fields := by
   balance [Nat.lt_succ_of_le, Nat.le_trans, ObjectCodeBounds.list_field_le, right_le_godel_pair_value]
 
-theorem head_lt_cons (first rest : Nat) :
+theoremₛ head_lt_cons (first rest : Nat) :
     first < godel_pair_value 1 (godel_pair_value first rest) + 1 :=
   Nat.lt_succ_of_le (Nat.le_trans (left_le_godel_pair_value _ _) (right_le_godel_pair_value _ _))
 
-theorem tail_lt_cons (first rest : Nat) :
+theoremₛ tail_lt_cons (first rest) :
     rest < godel_pair_value 1 (godel_pair_value first rest) + 1 := by
   balance [Nat.lt_succ_of_le, Nat.le_trans, right_le_godel_pair_value]
 

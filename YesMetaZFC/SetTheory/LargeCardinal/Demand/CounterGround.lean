@@ -18,8 +18,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem td_counter_ground_l
-    {ω A U₁ U₂ S k n a b z : M.Domain} {f V F L G T B W O o τ C h : N.Domain}
+theoremₛ td_counter_ground_l
+    {ω A U₁ U₂ S k n a b z} {f V F L G T B W O o τ C h}
     (hw : M.IsOmega ω) (hwN : N.IsOmega (e ω))
     (ff : N.IsSetFunctionFromTo J f (e ω) (e A))
     (game : Dg_counter_d hN (e ω) (e U₁) (e U₂) f (e S) V F L G T B W O)

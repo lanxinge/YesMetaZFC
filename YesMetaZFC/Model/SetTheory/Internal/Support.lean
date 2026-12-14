@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem scoord_unique_l {F r i j k l} (hF : M.IsSetFunction I F)
+theoremₛ scoord_unique_l {F r i j k l} (hF : M.IsSetFunction I F)
     (h : Scoord_d I F r i j) (g : Scoord_d I F r k l) : i = k ∧ j = l := by
   obtain_dep ⟨c, o, a, hc, ho, ha⟩ := h
   obtain_dep ⟨d, p, b, hd, hp, hb⟩ := g
@@ -20,7 +20,7 @@ theorem scoord_unique_l {F r i j k l} (hF : M.IsSetFunction I F)
   obtain ⟨_, rfl⟩ := I.injective ho hp
   balance [I.injective]
 
-theorem sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) :
+theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) :
     ∃ b, M.mem b ω ∧ Sbound_d I F b := by
   classical
   have upper {a b} (ha : M.mem a ω) (hb : M.mem b ω) : ∃ d, M.mem d ω ∧ M.mem a d ∧ M.mem b d := by
@@ -50,22 +50,12 @@ theorem sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : 
     · balance [op]
     · balance [op, hω.transitive, ZF.modelsKP]
     · balance [op, hω.transitive, ZF.modelsKP]
-  let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F
-  let φ : UnarySchema 2 := {
-    code := closedₛ .existsE (.conj (.mem .newest (.bound 3)) (.forallE (.forallE (.forallE
-      (.imp (.mem (.bound 2) (.bound 4)) (.imp (scoord_m (𝒞 := 𝒞) (.bound 5) (.bound 2) (.bound 1) .newest)
-        (.conj (.mem (.bound 1) (.bound 3)) (.mem .newest (.bound 3))))))))) }
-  have hφ m : φ.denote ρ m ↔ ∃ b, M.mem b ω ∧
-      ∀ r i j, M.mem r m → Scoord_d I F r i j → M.mem i b ∧ M.mem j b := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, scoord_sat_l I]
-    rfl
   have bound : ∀ m, M.mem m ω → ∃ b, M.mem b ω ∧
       ∀ r i j, M.mem r m → Scoord_d I F r i j → M.mem i b ∧ M.mem j b := by
     apply hω.induction (fun m => ∃ b, M.mem b ω ∧
       ∀ r i j, M.mem r m → Scoord_d I F r i j → M.mem i b ∧ M.mem j b)
-    · obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨D, fun m => (hD m).trans (and_congr_right fun _ => hφ m)⟩
+    · obtainₛ D, hD := ⟪m ∈ ω | ∃ b ∈ ω, ∀ r i j, r ∈ m → Scoord_d(F, r, i, j) → i ∈ b ∧ j ∈ b⟫ using I
+      exact ⟨D, hD⟩
     · intro e he
       obtain_dep ⟨b, _, hb⟩ := hω.1.1
       exact ⟨b, hb, fun r _ _ hr _ => (he r hr).elim⟩
@@ -106,7 +96,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
+theoremₛ ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
     (hF : Sfm_d I ω n F) (hb : Sbound_d I F b) (hE : M.IsFunctionSpace I E ω X)
     (hr : M.mem r n) (hf : M.mem f E) (hg : M.mem g E) (ha : Senv_agree_d I b f g) :
     Ssat_d I X R E F n r f ↔ Ssat_d I X R E F n r g := by

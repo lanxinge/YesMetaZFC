@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
-theorem kp_finite_empty_l {ω A : M.Domain} (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x A) :
+theoremₛ kp_finite_empty_l {ω A} (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x A) :
     Finite_d I ω A := by
   obtain_dep ⟨n,_,nw⟩ := hw.1.1
   refine ⟨n,nw,A,fn0_function_l K ⟨fun p hp => (empty p hp).elim,
@@ -18,7 +18,7 @@ theorem kp_finite_empty_l {ω A : M.Domain} (hw : M.IsOmega ω) (empty : ∀ x, 
   exact (empty p hp).elim
 
 /-- 旧计数图保留，新增元素只占用原有限界的末位。 -/
-theorem kp_finite_insert_l {ω A B a : M.Domain} (hw : M.IsOmega ω) (fA : Finite_d I ω A)
+theoremₛ kp_finite_insert_l {ω A B a} (hw) (fA : Finite_d I ω A)
     (ins : ∀ x, M.mem x B ↔ M.mem x A ∨ x = a) : Finite_d I ω B := by
   classical
   by_cases aa : M.mem a A
@@ -28,7 +28,7 @@ theorem kp_finite_insert_l {ω A B a : M.Domain} (hw : M.IsOmega ω) (fA : Finit
   obtain_dep ⟨n,nw,F,f⟩ := fA
   obtain_dep ⟨s,hs,sw⟩ := hw.1.2 n nw
   obtain_dep ⟨p,tag⟩ := (kp_pair_l K).total a n
-  obtain_dep ⟨G,g⟩ := KP.exists_insert K F p
+  obtainₛ G, g := ⟪F ∪ {p}⟫
   have read := rd_entry_insert_l g tag
   have nf x (hx : M.mem x n) := (hs x).mpr (.inl hx)
   have no {x} (h : Rd_entry_d x n F) := KP.mem_irrefl_d K n (f.1.output_mem_of_pairMember h)
@@ -57,20 +57,20 @@ theorem kp_finite_insert_l {ω A B a : M.Domain} (hw : M.IsOmega ω) (fA : Finit
     · exact xa.trans ya.symm
 
 /-- 精确列出成员便能在 KP 内形成其有限性见证。 -/
-theorem kp_finite_of_list_l {ω : M.Domain} (hw : M.IsOmega ω) (L : List M.Domain) :
+theoremₛ kp_finite_of_list_l .. (hw) (L : List M.Domain) :
     ∃ A, Finite_d I ω A ∧ ∀ x, M.mem x A ↔ x ∈ L := by
   induction L with
   | nil =>
-    obtain_dep ⟨A,empty⟩ := KP.exists_empty K
+    obtainₛ A, empty := ⟪∅[M]⟫
     exact ⟨A,kp_finite_empty_l K hw empty,fun x => iff_of_false (empty x) List.not_mem_nil⟩
   | cons a L ih =>
     obtain_dep ⟨A,f,h⟩ := ih
-    obtain_dep ⟨B,ins⟩ := KP.exists_insert K A a
+    obtainₛ B, ins := ⟪A ∪ {a}⟫
     exact ⟨B,kp_finite_insert_l K hw f ins,fun x =>
       ((ins x).trans (or_congr_left (h x))).trans (or_comm.trans List.mem_cons.symm)⟩
 
 /-- 以实际内部计数图拉回自然数的有限成员表。 -/
-theorem kp_finite_list_l (wf : WellFounded M.mem) {ω A : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kp_finite_list_l (wf : WellFounded M.mem) {ω A} (hw)
     (f : Finite_d I ω A) : ∃ L : List M.Domain, ∀ x, M.mem x A ↔ x ∈ L := by
   classical
   obtain_dep ⟨n,nw,F,fn⟩ := f
@@ -105,8 +105,7 @@ theorem kp_finite_list_l (wf : WellFounded M.mem) {ω A : M.Domain} (hw : M.IsOm
     exact (hD x).mpr ⟨i,(mem i).mp hi,xi⟩,
     fun h => ((hD x).mp h).elim fun _ hi => fn.1.input_mem_of_pairMember hi.2⟩⟩
 
-theorem kp_finite_union_l (wf : WellFounded M.mem) {ω A B C : M.Domain} (hw : M.IsOmega ω)
-    (f : Finite_d I ω A) (g : Finite_d I ω B) (u : ∀ x, M.mem x C ↔ M.mem x A ∨ M.mem x B) :
+theoremₛ kp_finite_union_l (wf) {ω A B C} (hw f) (g : Finite_d I ω B) (u : ∀ x, M.mem x C ↔ M.mem x A ∨ M.mem x B) :
     Finite_d I ω C := by
   obtain_dep ⟨L,hL⟩ := kp_finite_list_l K wf hw f
   obtain_dep ⟨Q,hQ⟩ := kp_finite_list_l K wf hw g
@@ -117,7 +116,7 @@ theorem kp_finite_union_l (wf : WellFounded M.mem) {ω A B C : M.Domain} (hw : M
 
 include K in
 /-- 有限表中出现的自然数有同一个严格自然数上界。 -/
-theorem kp_list_omega_bound_l {ω : M.Domain} (hw : M.IsOmega ω) (L : List M.Domain) :
+theoremₛ kp_list_omega_bound_l .. (hw L) :
     ∃ n, M.mem n ω ∧ ∀ a ∈ L, M.mem a ω → M.mem a n := by
   classical
   have ow := hw.isOrdinal K
@@ -147,12 +146,12 @@ theorem kp_list_omega_bound_l {ω : M.Domain} (hw : M.IsOmega ω) (L : List M.Do
 
 include K in
 /-- 一个实际有限表的全部子集也可逐个列出。这里只作有限插入与删除。 -/
-theorem kp_subset_list_l (L : List M.Domain) :
+theoremₛ kp_subset_list_l (L) :
     ∃ Q : List M.Domain, ∀ s, s ∈ Q ↔ ∀ x, M.mem x s → x ∈ L := by
   classical
   induction L with
   | nil =>
-    obtain_dep ⟨z,empty⟩ := KP.exists_empty K
+    obtainₛ z, empty := ⟪∅[M]⟫
     refine ⟨[z],fun s => ⟨?_,?_⟩⟩
     · intro h x xs
       have e := List.mem_singleton.mp h
@@ -171,8 +170,8 @@ theorem kp_subset_list_l (L : List M.Domain) :
         exact List.mem_cons.mpr (((read t x).mp xs).elim (fun xt => .inr ((hQ t).mp tQ x xt)) .inl)
     · intro hs
       by_cases as : M.mem a s
-      · obtain_dep ⟨z,hz⟩ := KP.exists_pair K a a
-        obtain_dep ⟨t,ht⟩ := KP.difference_exists_d K z s
+      · obtainₛ z, hz := ⟪{a, a}⟫
+        obtainₛ t, ht := ⟪x ∈ s | x ∉ z⟫
         have mem x : M.mem x t ↔ M.mem x s ∧ x ≠ a :=
           (ht x).trans (and_congr_right fun _ => not_congr ((hz x).trans or_self_iff))
         have tQ := (hQ t).mpr (fun x xt => (List.mem_cons.mp (hs x ((mem x).mp xt).1)).resolve_left ((mem x).mp xt).2)

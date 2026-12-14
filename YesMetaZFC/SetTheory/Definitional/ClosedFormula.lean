@@ -124,8 +124,4 @@ theorem closed_substitution {k d j} (p : ClosedFormula σ k d) (θ : Fin d → T
 
 end ClosedFormula
 
-/-- 将允许自由名字的公式在闭合证据下读入有限坐标模式。 -/
-macro "closedₛ " p:term : term => `(ClosedFormula.of_open $p)
-macro "closedₛ[" h:term "] " p:term : term => `(ClosedFormula.of_open $p $h)
-
 end YesMetaZFC.SetTheory.Definitional

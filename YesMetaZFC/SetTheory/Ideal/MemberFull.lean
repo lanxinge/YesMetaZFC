@@ -8,9 +8,9 @@ universe u v
 variable {L : Structure.{u}} {K : Structure.{v}}
 
 /-- 从成员满的包含反射正规性，只把实际正纤维作为临界序数的子集拉回。 -/
-theorem il_normal_reflect_l (hL : Extensional L) (hK : Extensional K) (e : L.Domain → K.Domain)
+theoremₛ il_normal_reflect_l (hL : Extensional L) (hK : Extensional K) (e : L.Domain → K.Domain)
     (ei : Function.Injective e) (full : ∀ a y, K.mem y (e a) ↔ ∃ x, L.mem x a ∧ e x = y)
-    {κ J : L.Domain} (cover : ∀ B, K.MemberSubset B (e κ) → ∃ b, e b = B)
+    {κ J} (cover : ∀ B, K.MemberSubset B (e κ) → ∃ b, e b = B)
     (normal : Id_normal_d (e κ) (e J)) : Id_normal_d κ J := by
   have mem {a b} : K.mem (e a) (e b) ↔ L.mem a b := image_member_l e ei full
   have pos (A : L.Domain) : Id_pos_d κ J A ↔ Id_pos_d (e κ) (e J) (e A) :=
@@ -37,9 +37,8 @@ theorem il_normal_reflect_l (hL : Extensional L) (hK : Extensional K) (e : L.Dom
     ((fiber (e ξ)).trans (and_congr mem (edge ξ b g).symm))⟩
 
 /-- 完整成员图保持理想中的有限并和单点集。向下封闭只使用指定载体的子集覆盖。 -/
-theorem il_ideal_image_l (e : L.Domain → K.Domain) (ei : Function.Injective e)
-    (full : ∀ a y, K.mem y (e a) ↔ ∃ x, L.mem x a ∧ e x = y) {κ J : L.Domain}
-    (cover : ∀ B, K.MemberSubset B (e κ) → ∃ b, e b = B) :
+theoremₛ il_ideal_image_l (e ei full) {κ J}
+    (cover) :
     Id_ideal_d κ J ∧ Id_nonprincipal_d κ J ↔ Id_ideal_d (e κ) (e J) ∧ Id_nonprincipal_d (e κ) (e J) := by
   have mem {a b} : K.mem (e a) (e b) ↔ L.mem a b := image_member_l e ei full
   have sub {a b} : K.MemberSubset (e a) (e b) ↔ L.MemberSubset a b := image_subset_iff_l e ei full

@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 恒等种子与地面 κ 共用累积层的完整幂集。正则性与强极限性只在这两层中比较，
     再由原正规测度的 Łoś 反射得到严格无界的不可达点集。 -/
-theorem nm_inaccessible_reflect_l {ω κ U : M.Domain}
+theoremₛ nm_inaccessible_reflect_l {ω κ U}
     (hw : M.IsOmega ω) (above : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (strong : M.IsStrongLimitCardinal I κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U) :
@@ -68,8 +68,8 @@ theorem nm_inaccessible_reflect_l {ω κ U : M.Domain}
     by balance [nm_large_unbounded_l Z]⟩
 
 /-- 由原可测性选取严格无界的不可达基数，供小泛型的比较高度使用。 -/
-theorem measurable_inaccessible_reflect_l {ω κ : M.Domain}
-    (hw : M.IsOmega ω) (meas : Measurable_d I κ) :
+theoremₛ measurable_inaccessible_reflect_l {ω κ}
+    (hw) (meas : Measurable_d I κ) :
     ∃ C, (∀ α, M.mem α C ↔ M.mem α κ ∧ M.mem ω α ∧ M.IsRegularCardinal I α ∧ M.IsStrongLimitCardinal I α) ∧
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
   have reg := meas.regular_l I Z

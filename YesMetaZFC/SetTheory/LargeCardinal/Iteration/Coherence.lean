@@ -30,7 +30,7 @@ variable (hZF : M.Models ZF)
 include hZF
 
 /-- 相邻步提供的同一实际秩段，可传给每一个严格较早的前驱。 -/
-theorem Pn_agree_d.trans_l {X Y π N Z σ D P τ ρ φ μ ψ : M.Domain}
+theoremₛ Pn_agree_d.trans_l {X Y π N Z σ D P τ ρ φ μ ψ}
     (a : Pn_agree_d X Y π N Z σ ρ φ) (b : Pn_agree_d N Z σ D P τ μ ψ)
     (hρ : M.mem ρ μ) (hφ : M.mem φ ψ) : Pn_agree_d X Y π D P τ ρ φ := by
   have transfer {A B L C α W} (hA : M.TransitiveSet A) (hB : M.TransitiveSet B)
@@ -51,8 +51,8 @@ theorem Pn_agree_d.trans_l {X Y π N Z σ D P τ ρ φ μ ψ : M.Domain}
     (maps' ρ φ (nu.ordinal_subset_l hZF b.source_left un ρ hρ)).mp a.right_end⟩
 
 /-- 复制需要的两个有限幂前提均从前驱的实际共同秩段读取。 -/
-theorem Pn_agree_d.copy_l {ω κ κ' K K' K₀ K₁ X R Y S π N R₀ Z R₁ σ ρ φ : M.Domain}
-    (a : Pn_agree_d X Y π N Z σ ρ φ)
+theoremₛ Pn_agree_d.copy_l {ω κ κ' K K' K₀ K₁ X R Y S π N R₀ Z R₁ σ ρ φ}
+    (a)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
     (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S) (target' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₁ Z R₁)
     (hκ : M.mem κ ρ) (hκ' : M.mem κ' φ) :
@@ -70,8 +70,8 @@ theorem Pn_agree_d.copy_l {ω κ κ' K K' K₀ K₁ X R Y S π N R₀ Z R₁ σ 
     fun n D A B hn hd hA sub hAB => (maps A B ((left n D A hn hd sub).mpr hA)).mp hAB⟩
 
 /-- 新的较高共同秩段保留每个较早支撑处的实际覆盖和缺失见证。 -/
-theorem Pn_agree_d.strength_l {X Y π N Z σ μ ψ A ρ : M.Domain}
-    (a : Pn_agree_d X Y π N Z σ μ ψ) (hρ : M.mem ρ μ)
+theoremₛ Pn_agree_d.strength_l {X Y π N Z σ μ ψ A ρ}
+    (a : Pn_agree_d X Y π N Z σ μ ψ) (hρ)
     (h : Es_strength_d A ρ X) : Es_strength_d A ρ N := by
   obtain_dep ⟨W, wx, wn, xw, nw, _⟩ := a.source_rank
   refine ⟨fun β hβ x hx sub => a.source_right W wn x ?_, ?_⟩
@@ -82,8 +82,8 @@ theorem Pn_agree_d.strength_l {X Y π N Z σ μ ψ A ρ : M.Domain}
       (nw.subset_mem_l a.source_right wn (nw.ordinal_subset_l hZF a.source_right wn ρ hρ) hxn sub))⟩
 
 /-- 原树在临界点上的一致性排除临界点越过任何仍有缺失见证的较早支撑。 -/
-theorem ea_critical_bound_l {ω κ ρ K X R K' Y S : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
+theoremₛ ea_critical_bound_l {ω κ ρ K X R K' Y S}
+    (source) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
     (agree : Ea_agree_d ω κ X Y) (hκ : M.IsOrdinal κ) (hρ : M.IsOrdinal ρ)
     (missing : ∃ x, M.mem x X ∧ M.MemberSubset x ρ ∧ ¬ M.mem x Y) : M.mem κ ρ := by
   obtain_dep ⟨x, hx, sub, no⟩ := missing

@@ -24,7 +24,7 @@ set_predicate Oc_double_d / oc_double_m (U n l F G a b) in M using k, k.1 :=
       rd_entry0_sat_l(i,x,F) ∧ rd_entry0_sat_l(j,y,F) ∧ rd_entry0_sat_l(i,p,G) ∧ rd_entry0_sat_l(j,s,G) ∧
       KP.succ0_sat_l(y,x) ∧ KP.succ0_sat_l(q,p) ∧ KP.succ0_sat_l(s,q))⟫
 
-theorem oc_double_delta_l {d} (U n l F G a b : Term d) : (oc_double_m U n l F G a b).IsDelta0 :=
+theoremₛ oc_double_delta_l {d} (U n l F G a b : Term d) : (oc_double_m U n l F G a b).IsDelta0 :=
   .conj (KP.succ0_delta_l ..) <| .conj (fn0_delta_l ..) <| .conj (fn0_delta_l ..) <|
   .conj (rd_entry0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <| .conj
     (.existsMem _ (.existsMem _ (.conj (num0_delta_l ..) (.conj (.disj (num0_delta_l ..) (KP.limit0_delta_l _))
@@ -34,7 +34,7 @@ theorem oc_double_delta_l {d} (U n l F G a b : Term d) : (oc_double_m U n l F G 
       .conj (rd_entry0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
       .conj (rd_entry0_delta_l ..) (.conj (KP.succ0_delta_l ..) (.conj (KP.succ0_delta_l ..) (KP.succ0_delta_l ..))))
 
-theorem Oc_double_d.retarget_l {U V n l F G a b : M.Domain} (tv : M.TransitiveSet V)
+theoremₛ Oc_double_d.retarget_l {U V n l F G a b} (tv : M.TransitiveSet V)
     (h : Oc_double_d U n l F G a b) (f : ∀ i x, Rd_entry_d i x F → M.mem x V)
     (g : ∀ i x, Rd_entry_d i x G → M.mem x V) : Oc_double_d V n l F G a b := by
   obtain_dep ⟨nl,ff,fg,na,nb,⟨z,zl,c,_,zz,base,zc,zc'⟩,step⟩ := h
@@ -48,7 +48,7 @@ variable (k : M.Models KP) in
 private set_predicate Oc_double_exists_d / oc_double_exists_m (U ω a) in M using k :=
   ⟪∃ n ∈ ω, ∃ l F G b, Oc_double_d(U,n,l,F,G,a,b)⟫
 
-theorem oc_succ_in_lim_l (k : M.Models KP) {a s U : M.Domain} (lim : M.IsLimitOrdinal U) (aU : M.mem a U)
+theoremₛ oc_succ_in_lim_l (k : M.Models KP) {a s U} (lim : M.IsLimitOrdinal U) (aU : M.mem a U)
     (as : M.SuccessorOf s a) : M.mem s U := by
   obtain ⟨s',s'U,as'⟩ := lim.2.2 a aU
   exact ordinal_down_l k (KP.successor_isOrdinal k (lim.1.mem aU) as) lim.1
@@ -56,23 +56,19 @@ theorem oc_succ_in_lim_l (k : M.Models KP) {a s U : M.Domain} (lim : M.IsLimitOr
       (fun eq => (k.1.eq_of_same_members x a eq).symm ▸ as')) s'U
 
 /-- 从限序数内任一输入构造有限标记历史，历史中的序数都在同一限序数内。 -/
-theorem oc_double_exists_l (Z : M.Models ZF) {ω U a : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal U) (aU : M.mem a U) : ∃ n, M.mem n ω ∧ ∃ l F G b, Oc_double_d U n l F G a b := by
+theoremₛ oc_double_exists_l (Z : M.Models ZF) {ω U a} (hw : M.IsOmega ω)
+    (lim aU) : ∃ n, M.mem n ω ∧ ∃ l F G b, Oc_double_d U n l F G a b := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  let φ : UnarySchema 2 := {code := closedₛ .neg (oc_double_exists_m (.bound 2) (.bound 1) .newest)}
-  let η : Env M 2 := ⟨Fin.cases ω (fun _ => U),fun _ => U⟩
-  have sat x : φ.denote η x ↔ ¬ Oc_double_exists_d U ω x := (Formula.satisfies_neg_iff ..).trans
-    (not_congr (oc_double_exists_sat_l k (η.push x) (.bound 2) (.bound 1) .newest))
-  obtain_dep ⟨E,hE⟩ := ZF.separation_exists_d Z φ η a
-  apply (lim.1.mem aU).inductionWithin (Oc_double_exists_d U ω) ⟨E,fun x => (hE x).trans (and_congr_right fun _ => sat x)⟩
+  obtainₛ E, hE := ⟪x ∈ a | ¬ Oc_double_exists_d(U, ω, x)⟫
+  apply (lim.1.mem aU).inductionWithin (Oc_double_exists_d U ω) ⟨E,hE⟩
   intro x ox xa ih
   have xU := xa.elim (fun eq => eq.symm ▸ aU) (lim.1.transitive a aU x)
   obtain_dep ⟨z,ez,zw⟩ := hw.1.1
   have base (e : Num_d 0 x ∨ M.IsLimitOrdinal x) : Oc_double_exists_d U ω x := by
     obtain_dep ⟨l,zl,_⟩ := hw.1.2 z zw
-    obtain_dep ⟨F,ff,code⟩ := ZF.exists_constantFunction Z I (source := l) xU
+    obtainₛ F, ff, code := ⟪l ↦ x⟫ using I via xU
     have za := (code z x).mpr ⟨zl.predecessor_mem,rfl⟩
     exact ⟨z,zw,l,F,F,x,zl,fn0_of_function_l k ff,fn0_of_function_l k ff,za,za,
       ⟨z,zl.predecessor_mem,x,xU,ez,e,za,za⟩,fun i iz => (ez i iz).elim⟩
@@ -83,8 +79,8 @@ theorem oc_double_exists_l (Z : M.Models ZF) {ω U a : M.Domain} (hw : M.IsOmega
     have eq := Structure.SuccessorOf.eq Z.1 nl' nl
     subst l'
     have bU := (fg.bound_l nb).2
-    obtain_dep ⟨p,bp⟩ := KP.exists_successor k b
-    obtain_dep ⟨q,pq⟩ := KP.exists_successor k p
+    obtainₛ p, bp := ⟪succₛ(b)⟫
+    obtainₛ q, pq := ⟪succₛ(p)⟫
     have pU := oc_succ_in_lim_l k lim bU bp
     have qU := oc_succ_in_lim_l k lim pU pq
     obtain_dep ⟨s,ls,_⟩ := hw.1.2 l l'w
@@ -106,8 +102,8 @@ theorem oc_double_exists_l (Z : M.Models ZF) {ω U a : M.Domain} (hw : M.IsOmega
         (rf n c).mpr (.inl nc),af,(rg n b).mpr (.inl nb),qg,ca,bp,pq⟩
   · exact base (.inr e)
 
-private theorem oc_two_limit_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {ω two a : M.Domain} (hw : M.IsOmega ω) (ht : M.IsOrdinalTwo two) (lim : M.IsLimitOrdinal a) :
+private theoremₛ oc_two_limit_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+    {ω two a : M.Domain} (hw) (ht : M.IsOrdinalTwo two) (lim : M.IsLimitOrdinal a) :
     M.IsOrdinalMultiplication I a two a := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
@@ -135,9 +131,8 @@ private set_predicate Oc_double_at_d / oc_double_at_m (U l F G two i) in M using
     Formula.satisfies_isOrdinalMultiplication_iff(y,two,x)⟫
 
 /-- 任意通过有限尾段核验的两列，端点满足原序数乘法。 -/
-theorem Oc_double_d.value_l (Z : M.Models ZF) {ω U n l F G a b two : M.Domain}
-    (hw : M.IsOmega ω) (nw : M.mem n ω) (ht : M.IsOrdinalTwo two)
-    (h : Oc_double_d U n l F G a b) (ord : ∀ i x, Rd_entry_d i x F → M.IsOrdinal x) :
+theoremₛ Oc_double_d.value_l (Z) {ω U n l F G a b two}
+    (hw) (nw : M.mem n ω) (ht h) (ord : ∀ i x, Rd_entry_d i x F → M.IsOrdinal x) :
     M.IsOrdinalMultiplication (kp_pair_l (ZF.modelsKP Z)) b two a := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -184,8 +179,8 @@ set_predicate Oc_tag_d / oc_tag_m (a b) in M using I, k, k.1, o :=
   ⟪KP.ord0_sat_l(a) ∧ ∃ t e x, Oc_two_d(t) ∧ num0_sat_l(e) ∧ e ∈ t ∧
     Formula.satisfies_isOrdinalMultiplication_iff(x,t,a) ∧ Formula.satisfies_isOrdinalAddition_iff(b,x,e)⟫
 
-theorem Oc_tag_d.injective_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {i j : Nat} {a b c : M.Domain} (h : Oc_tag_d I i a c) (g : Oc_tag_d I j b c) : i = j ∧ a = b := by
+theoremₛ Oc_tag_d.injective_l (Z) .. (I)
+    {i j} {a b c} (h : Oc_tag_d I i a c) (g : Oc_tag_d I j b c) : i = j ∧ a = b := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨oa,t,e,x,nt,ne,et,tx,xc⟩ := h
   obtain_dep ⟨ob,t',f,y,nt',nf,ft,ty,yc⟩ := g
@@ -195,8 +190,8 @@ theorem Oc_tag_d.injective_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I
   obtain ⟨ab,ef⟩ := ZF.ordinalMultiplication_block_coordinates_unique Z I (ht.isOrdinal k) ⟨e,et⟩ oa ob tx ty et ft xc yc
   exact ⟨num_injective_l k ne (ef.symm ▸ nf),ab⟩
 
-theorem Oc_tag_d.value_unique_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {i : Nat} {a b c : M.Domain} (h : Oc_tag_d I i a b) (g : Oc_tag_d I i a c) : b = c := by
+theoremₛ Oc_tag_d.value_unique_l (Z) .. (I)
+    {i} {a b c} (h : Oc_tag_d I i a b) (g : Oc_tag_d I i a c) : b = c := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨oa,t,e,x,nt,ne,et,tx,xb⟩ := h
   obtain_dep ⟨_,t',f,y,nt',nf,_,ty,yc⟩ := g
@@ -218,14 +213,14 @@ set_predicate Oc_tag0_d / oc_tag0_m (U a b) in M using k, k.1, o :=
     (∀ i ∈ l, ∀ x ∈ U, rd_entry0_sat_l(i,x,F) → KP.ord0_sat_l(x)) ∧
     (if o then KP.succ0_sat_l(b,c) else Formula.satisfies_extensionalEq_iff_eq(b,c))⟫
 
-theorem oc_tag0_delta_l (o : Bool) {d} (U a b : Term d) : (oc_tag0_m o U a b).IsDelta0 := by
+theoremₛ oc_tag0_delta_l (o : Bool) .. (U a b) : (oc_tag0_m o U a b).IsDelta0 := by
   cases o <;> unfold oc_tag0_m <;> repeat apply Formula.IsDelta0.existsMem
   · exact .conj (KP.n0_delta_l _) (.conj (oc_double_delta_l ..)
       (.conj (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (KP.ord0_delta_l _)))) (.atom ..)))
   · exact .conj (KP.n0_delta_l _) (.conj (oc_double_delta_l ..)
       (.conj (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (KP.ord0_delta_l _)))) (KP.succ0_delta_l ..)))
 
-theorem Oc_tag0_d.mono_l {o : Bool} {U V a b : M.Domain} (h : Oc_tag0_d o U a b) (tv : M.TransitiveSet V)
+theoremₛ Oc_tag0_d.mono_l {o} {U V a b} (h : Oc_tag0_d o U a b) (tv)
     (uv : M.MemberSubset U V) : Oc_tag0_d o V a b := by
   obtain_dep ⟨n,nU,l,lU,F,fU,G,gU,c,cU,nat,run,ord,fin⟩ := h
   exact ⟨n,uv _ nU,l,uv _ lU,F,uv _ fU,G,uv _ gU,c,uv _ cU,nat,
@@ -233,8 +228,8 @@ theorem Oc_tag0_d.mono_l {o : Bool} {U V a b : M.Domain} (h : Oc_tag0_d o U a b)
     fun i il x _ ix => ord i il x (run.2.1.bound_l ix).2 ix,fin⟩
 
 /-- 低层证书读回同一个全局标记。 -/
-theorem Oc_tag0_d.tag_l (Z : M.Models ZF) {ω U a b : M.Domain} (hw : M.IsOmega ω) {o : Bool}
-    (h : Oc_tag0_d o U a b) : Oc_tag_d (kp_pair_l (ZF.modelsKP Z)) (if o then 1 else 0) a b := by
+theoremₛ Oc_tag0_d.tag_l (Z) {ω U a b} (hw) {o}
+    (h) : Oc_tag_d (kp_pair_l (ZF.modelsKP Z)) (if o then 1 else 0) a b := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨x,hx,nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)

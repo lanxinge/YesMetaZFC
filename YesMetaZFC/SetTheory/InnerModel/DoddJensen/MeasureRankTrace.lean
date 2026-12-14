@@ -11,7 +11,7 @@ open Definitional.Project Internal FilterZF LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_succ_d.member_trace_l (Z : M.Models ZF) {D X U b Y V j A : M.Domain}
+theoremₛ Dj_succ_d.member_trace_l (Z : M.Models ZF) {D X U b Y V j A}
     (stage : Dj_stage_d D X U) (next : Dj_succ_d D X U b Y V j) (hA : M.mem A Y) :
     ∃ B, M.mem B X ∧ ∀ x, M.mem x B ↔ ∃ y, Rd_entry_d x y j ∧ M.mem y A := by
   let k := ZF.modelsKP Z
@@ -49,8 +49,8 @@ private set_predicate Dj_trace_row_d / dj_trace_row_m (Q G K V j) in M using hE 
       ∀ x, x ∈ T ↔ ∃ y ∈ C, rd_entry0_sat_l(x,y,f)⟫
 
 /-- 任意长迭代的成员逆像在源层内成集。极限在包含原阶段的同一条腿上读回目标集合。 -/
-theorem Dj_history_d.member_trace_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f C : M.Domain}
+theoremₛ Dj_history_d.member_trace_l (Z)
+    {D X U α L Q G K V i j a A N c R b B W d S f C}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
     (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S) (hC : M.mem C B) :
     ∃ T, M.mem T A ∧ ∀ x, M.mem x T ↔ ∃ y, M.mem y C ∧ Rd_entry_d x y f := by
@@ -123,10 +123,9 @@ theorem Dj_history_d.member_trace_l (Z : M.Models ZF)
       · exact fun ⟨_, hy, xy⟩ => (h.mem_iff_l tj xy ca).mpr hy
 
 /-- 若目标集合的成员沿整条迭代逐点固定，则目标集合本身已经属于源层。 -/
-theorem Dj_history_d.of_fixed_members_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f C : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
-    (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S) (hC : M.mem C B)
+theoremₛ Dj_history_d.of_fixed_members_l (Z)
+    ..
+    (h ij si sj hC)
     (fixed : ∀ x, M.mem x C → Rd_entry_d x x f) : M.mem C A := by
   obtain_dep ⟨T, hT, trace⟩ := h.member_trace_l Z ij si sj hC
   obtain_dep ⟨_, P, src⟩ := h.stages i a A N c R si
@@ -138,12 +137,11 @@ theorem Dj_history_d.of_fixed_members_l (Z : M.Models ZF)
   exact eq.symm ▸ hT
 
 /-- 原层中由临界点以下的序数枚举的集合，一旦元素逐点固定，集合也逐点固定。 -/
-theorem Dj_history_d.fixed_enumerated_l (Z : M.Models ZF)
-    {D X U α L Q G K V i j a A N c R b B W d S f r C g : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ij : It_map_d G i j f)
-    (si : Dj_at_d Q K V i a A N c R) (sj : Dj_at_d Q K V j b B W d S)
+theoremₛ Dj_history_d.fixed_enumerated_l (Z)
+    {D X U α L Q G K V i j a A N c R b B W d S f r C g}
+    (h ij si sj)
     (ra : M.mem r a) (hC : M.mem C A) (hg : M.mem g A) (fn : Fn0_d r C g)
-    (ran : Rd_fun_d .range g g g C) (fixed : ∀ x, M.mem x C → Rd_entry_d x x f) : Rd_entry_d C C f := by
+    (ran : Rd_fun_d .range g g g C) (fixed) : Rd_entry_d C C f := by
   let k := ZF.modelsKP Z
   have rr := h.fixed_l Z ij si.1 ra
   have arrow := h.arrow_function_l ij si sj

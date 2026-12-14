@@ -19,7 +19,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原源保持其关系表示；只有目标工作源使用实际隶属关系。 -/
-private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
+private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
     (mx : Smdl_d I c N T) (my : Smem_d I d Y S) (map : Smap_d I Ω c d N Y σ)
     (hN : (smdl_structure_l I (R := T) mx.2.1).Models KP)
     (w ξ ℓ e V δ K r : (smdl_structure_l I (R := T) mx.2.1).Domain)
@@ -126,12 +126,9 @@ private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
 
 /-- 原树实际保存的所属证书沿指定复制图给出规范工作呈示。
 秩源见证由证书自身读取；调用者无需重新指定或识别它们。 -/
-theorem It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F : M.Domain}
+theoremₛ It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F}
     (quality : It_owner_d I Ω c ξ ℓ e)
-    (mx : Smdl_d I c N T) (my : Smem_d I d Y S)
-    (map : Smap_d I Ω c d N Y σ)
-    (hN : (smdl_structure_l I (R := T) mx.2.1).Models KP)
-    (work : Ep_source_d I Ω μ H Y S)
+    (mx my map hN work)
     (hξ : Rd_entry_d ξ κ σ) (hℓ : Rd_entry_d ℓ L σ) (he : Rd_entry_d e F σ) :
     ∃ K, Ep_source_d I Ω κ K Y S ∧ It_local_d I Ω Y S κ L F ∧
       Ex_strength_d I Ω κ L Y F ∧ Sc_inaccessible_d Ω Y L := by

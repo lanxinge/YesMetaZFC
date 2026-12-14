@@ -81,7 +81,7 @@ noncomputable def binary_union_spec {bound free : SetContext}
       (right.weakenFree SetSort.set) element)
 
 /-- 二元并成员条件与 free 重命名自然交换。 -/
-@[simp] theorem binary_union_member_condition_renameMapped
+@[simp] theoremₛ binary_union_member_condition_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (left right element : SetTerm bound sourceFree) :
@@ -94,9 +94,9 @@ noncomputable def binary_union_spec {bound free : SetContext}
   rfl
 
 /-- 二元并规格与 free 重命名自然交换。 -/
-@[simp] theorem binary_union_spec_renameMapped
-    {bound sourceFree targetFree : SetContext}
-    (ρ : VariableRenaming sourceFree targetFree)
+@[simp] theoremₛ binary_union_spec_renameMapped
+    {bound sourceFree targetFree}
+    (ρ)
     (left right union : SetTerm bound sourceFree) :
     (binary_union_spec left right union).renameMapped
         VariableRenaming.id ρ =
@@ -112,8 +112,8 @@ noncomputable def binary_union_spec {bound free : SetContext}
   rfl
 
 /-- 二元并规格与任意新 free 参数槽的 weakening 严格交换。 -/
-@[simp] theorem binary_union_spec_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
+@[simp] theoremₛ binary_union_spec_weakenFree
+    {bound free} (introduced : SetSort)
     (left right union : SetTerm bound free) :
     (binary_union_spec left right union).weakenFree introduced =
       binary_union_spec (left.weakenFree introduced)
@@ -152,8 +152,8 @@ derive_theory_subset pairing_operator_theory ⊆ binary_union_operator_theory
 derive_theory_subset union_operator_theory ⊆ binary_union_operator_theory
 
 /-- 并集存在公理可在任意集合项处实例化。 -/
-theorem union_exists_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ union_exists_derives
+    {free} {Γ}
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[union_theory] union_exists source := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -167,9 +167,9 @@ theorem union_exists_derives
     union_witness_condition] using hInstance
 
 /-- 一元并函数符号定义公理可在任意集合项处实例化。 -/
-theorem union_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ union_definition_instance_derives
+    .. {Γ}
+    (source) :
     Γ ⊢ₘ[union_operator_theory]
       union_definition_instance source := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -183,16 +183,16 @@ theorem union_definition_instance_derives
     union_witness_condition] using hInstance
 
 /-- 规范并集项满足并集规格。 -/
-theorem union_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ union_term_spec_derives
+    .. {Γ}
+    (source) :
     Γ ⊢ₘ[union_operator_theory]
       union_spec source (⋃ₘ source) := by
   simpa [union_definition_instance] using
     (union_definition_instance_derives (Γ := Γ) source)
 
 /-- 并集规格在任意元素处的点态实例。 -/
-theorem union_spec_membership_iff
+theoremₛ union_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (source union element : SetOpenTerm free)
     (hSpec : Γ ⊢ₘ[T] union_spec source union) :
@@ -204,8 +204,8 @@ theorem union_spec_membership_iff
     union_spec, union_witness_condition] using hAt
 
 /-- 同一集合的两个并集候选必相等。 -/
-theorem union_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ union_unique
+    {free} {Γ}
     (source left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       union_spec source left ⟶ₘ
@@ -219,8 +219,8 @@ theorem union_unique
       (Γ := Γ) left right condition)
 
 /-- 一个集合等于规范并集项，当且仅当它满足并集规格。 -/
-theorem union_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ union_eq_iff_spec
+    {free} {Γ}
     (source candidate : SetOpenTerm free) :
     Γ ⊢ₘ[union_operator_theory]
       (candidate ≐ₘ ⋃ₘ source) ↔ₘ union_spec source candidate := by
@@ -274,9 +274,9 @@ theorem union_eq_iff_spec
     balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)]
 
 /-- 已证明的集合等式可直接提升为一元并项等式。 -/
-theorem union_term_congr_of_equality
+theoremₛ union_term_congr_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+    (left right)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] (⋃ₘ left) ≐ₘ (⋃ₘ right) := by
   let termContext : SetTerm [SetSort.set] free :=
@@ -286,18 +286,18 @@ theorem union_term_congr_of_equality
       (T := T) (Γ := Γ) termContext hEquality)
 
 /-- 一元并项合同的蕴含形式。 -/
-theorem union_term_congr
+theoremₛ union_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+    (left right) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ ((⋃ₘ left) ≐ₘ (⋃ₘ right)) := by
   balance [FirstOrder.Derives.imp_intro, union_term_congr_of_equality, FirstOrder.Derives.assumption,
     List.mem_cons_self]
 
 /-- 等价的源集合可运输同一个候选对象的并集等式。 -/
-theorem union_eq_transport
+theoremₛ union_eq_transport
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+    (left right candidate) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ
         ((candidate ≐ₘ ⋃ₘ left) ⟶ₘ
@@ -313,9 +313,9 @@ theorem union_eq_transport
   balance [Metatheory.Derives.equality_trans, union_term_congr_of_equality]
 
 /-- 二元并定义公理可在任意两个集合项处实例化。 -/
-theorem binary_union_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ binary_union_definition_instance_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[binary_union_operator_theory]
       binary_union_definition_instance left right := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -330,18 +330,18 @@ theorem binary_union_definition_instance_derives
   simpa only [subst_free, binary_union_definition_instance] using hInstance
 
 /-- 定义扩张中的二元并项等于对应无序对的一元并。 -/
-theorem binary_union_term_eq_union_pair_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ binary_union_term_eq_union_pair_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[binary_union_operator_theory]
       (left ∪ₘ right) ≐ₘ (⋃ₘ {left, right}ₘ) := by
   simpa [binary_union_definition_instance] using
     (binary_union_definition_instance_derives (Γ := Γ) left right)
 
 /-- 二元并规格在任意元素处的点态实例。 -/
-theorem binary_union_spec_membership_iff
+theoremₛ binary_union_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right union element : SetOpenTerm free)
+    (left right union element)
     (hSpec : Γ ⊢ₘ[T] binary_union_spec left right union) :
     Γ ⊢ₘ[T]
       (element ∈ₘ union) ↔ₘ
@@ -351,7 +351,7 @@ theorem binary_union_spec_membership_iff
     membership_specification] using! hAt
 
 /-- 无序对规格与一元并规格组合成二元并的成员析取规格。 -/
-theorem pair_union_spec_implies_binary_union_spec
+theoremₛ pair_union_spec_implies_binary_union_spec
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right pair union : SetOpenTerm free) :
     Γ ⊢ₘ[T]
@@ -480,9 +480,9 @@ theorem pair_union_spec_implies_binary_union_spec
         (FirstOrder.Derives.assumption List.mem_cons_self)
 
 /-- 二元并项满足成员析取规格。 -/
-theorem binary_union_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ binary_union_term_spec_derives
+    {free} {Γ}
+    (left right) :
     Γ ⊢ₘ[binary_union_operator_theory]
       binary_union_spec left right (left ∪ₘ right) := by
   let pair : SetOpenTerm free := {left, right}ₘ
@@ -517,7 +517,7 @@ theorem binary_union_term_spec_derives
       hUnionSpec
 
 /-- 两个参数的已证明等式可组合为二元并项等式。 -/
-theorem binary_union_term_congr_of_equalities
+theoremₛ binary_union_term_congr_of_equalities
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free)
     (hFirst : Γ ⊢ₘ[T] leftFirst ≐ₘ rightFirst)
@@ -561,9 +561,9 @@ theorem binary_union_term_congr_of_equalities
   exact hResult
 
 /-- 两组参数等式推出对应二元并项相等。 -/
-theorem binary_union_term_congr
+theoremₛ binary_union_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (leftFirst rightFirst leftSecond rightSecond : SetOpenTerm free) :
+    (leftFirst rightFirst leftSecond rightSecond) :
     Γ ⊢ₘ[T]
       (leftFirst ≐ₘ rightFirst) ⟶ₘ
         ((leftSecond ≐ₘ rightSecond) ⟶ₘ

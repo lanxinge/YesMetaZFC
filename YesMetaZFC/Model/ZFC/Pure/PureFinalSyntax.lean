@@ -26,7 +26,7 @@ private def rev_args {σ : Signature.{0,0,0}} : (Γ : SortContext σ) → Argume
       ((rev_args Γ).renameFree fun x => x.appendRight a)
 
 /-- 在开放公式上核对槽序，再用代入语义关闭，避免展开整棵公式求值。 -/
-private theorem close_rev {𝒩 : Structure.{0,0,0,x} S} {Γ : SetContext}
+private theoremₛ close_rev {𝒩 : Structure.{0,0,0,x} S} {Γ : SetContext}
     (φ : SetOpenFormula Γ)
     (h : Curried Γ (fun v => φ.satisfies (templateEnv v : Env 𝒩 [] Γ)))
     {ψ : SetOpenFormula Γ.reverse} (e : φ.substituteFree (argumentsSubstitution (rev_args Γ)) = ψ) :
@@ -37,7 +37,7 @@ private theorem close_rev {𝒩 : Structure.{0,0,0,x} S} {Γ : SetContext}
   rw [Formula.satisfies_substituteFree]
   exact (all_environments φ).mp (fun v => h.apply v) _
 
-theorem structural_syntax (hℳ : Theory.Models ℳ theory) :
+theoremₛ structural_syntax (hℳ : Theory.Models ℳ theory) :
     structural_syntax_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromSyntaxStage hℳ).closed _ (by dsimp only [atSyntaxStage]; decide +kernel)).mp
   refine ⟨⟨?_, ?_⟩, ?_⟩
@@ -54,7 +54,7 @@ theorem structural_syntax (hℳ : Theory.Models ℳ theory) :
     · exact PureSyntaxStage.formula_definition hℳ
     · rw [formula_code_at_definition_instance_substituteFree] <;> rfl
 
-theorem related_term (hℳ : Theory.Models ℳ theory) :
+theoremₛ related_term (hℳ) :
     related_term_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromRelatedSyntaxStage hℳ).closed _ (by dsimp only [atRelatedSyntaxStage]; decide +kernel)).mp
   refine close_rev (Γ := [s,s,s])
@@ -62,7 +62,7 @@ theorem related_term (hℳ : Theory.Models ℳ theory) :
   · exact PureRelatedSyntaxStage.term_definition hℳ
   · rw [related_term_code_at_definition_instance_substituteFree] <;> rfl
 
-theorem related_term_list (hℳ : Theory.Models ℳ theory) :
+theoremₛ related_term_list (hℳ) :
     related_term_list_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromRelatedSyntaxStage hℳ).closed _ (by dsimp only [atRelatedSyntaxStage]; decide +kernel)).mp
   refine close_rev (Γ := [s,s,s,s])
@@ -71,7 +71,7 @@ theorem related_term_list (hℳ : Theory.Models ℳ theory) :
   · exact PureRelatedSyntaxStage.term_list_definition hℳ
   · rw [related_term_list_code_at_definition_instance_substituteFree] <;> rfl
 
-theorem related_formula (hℳ : Theory.Models ℳ theory) :
+theoremₛ related_formula (hℳ) :
     related_formula_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromRelatedSyntaxStage hℳ).closed _ (by dsimp only [atRelatedSyntaxStage]; decide +kernel)).mp
   refine close_rev (Γ := [s,s,s])
@@ -79,17 +79,17 @@ theorem related_formula (hℳ : Theory.Models ℳ theory) :
   · exact PureRelatedSyntaxStage.formula_definition hℳ
   · rw [related_formula_code_at_definition_instance_substituteFree] <;> rfl
 
-theorem related_term_set (hℳ : Theory.Models ℳ theory) :
+theoremₛ related_term_set (hℳ) :
     related_term_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRelatedStage hℳ) _ (by dsimp only [atRelatedStage]; decide +kernel) fun b a =>
     PureRelatedStage.term_set_definition hℳ a b
 
-theorem related_formula_set (hℳ : Theory.Models ℳ theory) :
+theoremₛ related_formula_set (hℳ) :
     related_formula_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRelatedStage hℳ) _ (by dsimp only [atRelatedStage]; decide +kernel) fun b a =>
     PureRelatedStage.formula_set_definition hℳ a b
 
-theorem syntax_transform (hℳ : Theory.Models ℳ theory) :
+theoremₛ syntax_transform (hℳ) :
     syntax_transform_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromTransformStage hℳ).closed _ (by dsimp only [atTransformStage]; decide +kernel)).mp
   refine close_rev (Γ := [s,s,s,s,s,s,s])
@@ -100,7 +100,7 @@ theorem syntax_transform (hℳ : Theory.Models ℳ theory) :
   · exact PureTransformStage.syntaxTransform_definition hℳ
   · rw [syntax_transform_definition_instance_substituteFree] <;> rfl
 
-theorem free_variable_occurs (hℳ : Theory.Models ℳ theory) :
+theoremₛ free_variable_occurs (hℳ) :
     free_variable_occurs_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromTransformStage hℳ).closed _ (by dsimp only [atTransformStage]; decide +kernel)).mp
   refine close_rev (Γ := [s,s,s])
@@ -108,17 +108,17 @@ theorem free_variable_occurs (hℳ : Theory.Models ℳ theory) :
   · exact PureTransformStage.freeVariableOccurs_definition hℳ
   · rw [free_variable_occurs_definition_instance_substituteFree] <;> rfl
 
-theorem structure_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ structure_axiom (hℳ) :
     structure_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromStructureStage hℳ) _ (by dsimp only [atStructureStage]; decide +kernel) fun c b a =>
     PureStructureStage.structure_definition hℳ a b c
 
-theorem modus_ponens (hℳ : Theory.Models ℳ theory) :
+theoremₛ modus_ponens (hℳ) :
     modus_ponens_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   refine close_m (fromRelatedStage hℳ) _ (by dsimp only [atRelatedStage]; decide +kernel) fun c b a =>
     PureRelatedStage.modus_ponens_definition hℳ a b c
 
-theorem term_value (hℳ : Theory.Models ℳ theory) :
+theoremₛ term_value (hℳ) :
     term_value_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromValueStage hℳ).closed _ (by dsimp only [atValueStage]; decide +kernel)).mp
   refine close_rev PureValueStage.termValueDefinition ?_ ?_
@@ -127,24 +127,24 @@ theorem term_value (hℳ : Theory.Models ℳ theory) :
       term_value_variable_condition, term_value_constant_condition, term_value_application_condition,
       assignment_space_term] <;> rfl
 
-theorem term_list_value (hℳ : Theory.Models ℳ theory) :
+theoremₛ term_list_value (hℳ) :
     term_list_value_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromValueStage hℳ).closed _ (by dsimp only [atValueStage]; decide +kernel)).mp
   refine close_rev PureValueStage.termListValueDefinition ?_ ?_
   · exact PureValueStage.termListValue_definition hℳ
   · simp only [PureValueStage.termListValueDefinition, subst_free, term_list_value_condition] <;> rfl
 
-theorem related_syntax (hℳ : Theory.Models ℳ theory) :
+theoremₛ related_syntax (hℳ) :
     related_syntax_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) :=
   ⟨related_term hℳ, related_term_list hℳ, related_formula hℳ, related_term_set hℳ, related_formula_set hℳ⟩
 
-theorem nonlogical_symbols (hℳ : Theory.Models ℳ theory) :
+theoremₛ nonlogical_symbols (hℳ) :
     related_nonlogical_symbol_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromStructureStage hℳ).closed _ (by dsimp only [atStructureStage]; decide +kernel)).mp
   have h := PureStructureStage.nonlogical_definition hℳ
   rwa [templateEnv_nil] at h
 
-theorem schema_axioms (hℳ : Theory.Models ℳ theory) :
+theoremₛ schema_axioms (hℳ) :
     (propositional_axiom_schema_definition_axiom.conj
       (quantifier_axiom_schema_definition_axiom.conj equality_axiom_schema_definition_axiom)).satisfies
       (Env.empty : Env (E hℳ).model [] []) := by
@@ -159,7 +159,7 @@ theorem schema_axioms (hℳ : Theory.Models ℳ theory) :
       (by dsimp only [atAllSchemaStage]; decide +kernel) .nil).mp
       (PureAllSchemaStage.equality_axioms hℳ)⟩
 
-theorem logical_axioms (hℳ : Theory.Models ℳ theory) :
+theoremₛ logical_axioms (hℳ) :
     logical_axiom_code_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply ((fromLogicalStage hℳ).closed _ (by dsimp only [atLogicalStage]; decide +kernel)).mp
   have h := PureLogicalStage.logical_code_axioms hℳ

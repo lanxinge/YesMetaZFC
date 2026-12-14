@@ -19,21 +19,21 @@ private noncomputable def oc_er_body_m : Formula 1 7 :=
     (.conj (KP.succ0_m (.bound 2) (.bound 0))
       (.conj (oc_ep_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)) (rd_entry0_m (.bound 0) (.bound 1) (.bound 5))))
 
-private theorem oc_er_delta_l : oc_er_body_m.IsDelta0 :=
+private theoremₛ oc_er_delta_l : oc_er_body_m.IsDelta0 :=
   .conj (kpair0_delta_l ..) (.conj (KP.succ0_delta_l ..) (.conj (oc_ep_delta_l ..) (rd_entry0_delta_l ..)))
 
-private theorem oc_er_closed_l : oc_er_body_m.FreeClosed :=
+private theoremₛ oc_er_closed_l : oc_er_body_m.FreeClosed :=
   ⟨kpair0_m_freeClosed _ _ _ rfl rfl rfl,KP.succ0_m_freeClosed _ _ rfl rfl,
     oc_ep_m_freeClosed _ _ _ _ rfl rfl rfl rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
 
-theorem ja_prod_l (k : M.Models KP) {Y A B : M.Domain} (cl : Rd_closed_d Y) (aY : M.mem A Y) (bY : M.mem B Y) :
+theoremₛ ja_prod_l (k : M.Models KP) {Y A B} (cl : Rd_closed_d Y) (aY : M.mem A Y) (bY : M.mem B Y) :
     ∃ X, M.mem X Y ∧ M.IsCartesianProduct (kp_pair_l k) X A B := by
   obtain_dep ⟨X,xY,hX⟩ := cl.exists_l k .prod aY bY aY
   exact ⟨X,xY,fun w => (hX w).trans
     ⟨fun ⟨x,y,hx,hy,tag⟩ => ⟨x,hx,y,hy,tag⟩,fun ⟨x,hx,y,hy,tag⟩ => ⟨x,y,hx,hy,tag⟩⟩⟩
 
 /-- 层内的非零极限序数确定一个作为成员出现的初段。 -/
-theorem ja_en_prefix_layer_l (Z : M.Models ZF) {ω A α Y ρ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_en_prefix_layer_l (Z : M.Models ZF) {ω A α Y ρ} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y) (lim : M.IsLimitOrdinal ρ) (rY : M.mem ρ Y) :
     ∃ β B, M.mem β α ∧ M.mem B Y ∧ Ja_value_d A β B ∧ Ra_height_d ρ B := by
   let k := ZF.modelsKP Z
@@ -49,7 +49,7 @@ theorem ja_en_prefix_layer_l (Z : M.Models ZF) {ω A α Y ρ : M.Domain} (hw : M
   exact ⟨β,B,lt,ja_value_mem_l K lt hB hY,hB,ht⟩
 
 /-- 旧高度处的图在下一层一次形成。 -/
-private theorem ja_en_at_height_l (Z : M.Models ZF) {B C ρ : M.Domain}
+private theoremₛ ja_en_at_height_l (Z) {B C ρ}
     (ht : Ra_height_d ρ B) (oρ : M.IsOrdinal ρ) (bC : M.mem B C)
     (tb : M.TransitiveSet B) (tc : M.TransitiveSet C) (cb : Rd_closed_d B) (cc : Rd_closed_d C)
     (localGraph : ∀ i, M.mem i ρ → ∃ G, M.mem G B ∧ Oc_en_d (ZF.modelsKP Z) i G) :
@@ -100,8 +100,8 @@ private theorem ja_en_at_height_l (Z : M.Models ZF) {B C ρ : M.Domain}
     exact ⟨B,bC,fun p => iff_of_false (empty p) (fun ⟨i,hi,_⟩ => empty i ((ht i).mp hi).1)⟩
 
 /-- 添上一项不需要搜寻更高层，值的两个坐标都不超过所添的序数。 -/
-private theorem ja_en_succ_l (Z : M.Models ZF) {Y δ t G : M.Domain}
-    (cl : Rd_closed_d Y) (tr : M.TransitiveSet Y) (ot : M.IsOrdinal t) (st : M.SuccessorOf t δ)
+private theoremₛ ja_en_succ_l (Z) {Y δ t G}
+    (cl) (tr : M.TransitiveSet Y) (ot : M.IsOrdinal t) (st : M.SuccessorOf t δ)
     (tY : M.mem t Y) (gY : M.mem G Y) (hG : Oc_en_d (ZF.modelsKP Z) δ G) :
     ∃ F, M.mem F Y ∧ Oc_en_d (ZF.modelsKP Z) t F := by
   let k := ZF.modelsKP Z
@@ -138,9 +138,7 @@ variable (k : M.Models KP) in
 private set_predicate Ra_en_tail_d / ra_en_tail_m (ρ Y n) in M using k,k.1,(kp_pair_l k) :=
   ⟪∀ δ ∈ Y, Formula.satisfies_isOrdinalAddition_iff(δ,ρ,n) → ∃ G ∈ Y, Oc_en_d(δ,G)⟫
 
-private theorem ja_en_tail_l (Z : M.Models ZF) {ω ρ Y n δ G : M.Domain} (hw : M.IsOmega ω)
-    (tr : M.TransitiveSet Y) (cl : Rd_closed_d Y) (oρ : M.IsOrdinal ρ)
-    (gY : M.mem G Y) (hG : Oc_en_d (ZF.modelsKP Z) ρ G)
+private theoremₛ ja_en_tail_l (Z) {ω ρ Y n δ G} (hw tr cl oρ gY) (hG : Oc_en_d (ZF.modelsKP Z) ρ G)
     (nw : M.mem n ω) (δY : M.mem δ Y) (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) δ ρ n) :
     ∃ F, M.mem F Y ∧ Oc_en_d (ZF.modelsKP Z) δ F := by
   let k := ZF.modelsKP Z
@@ -170,8 +168,7 @@ private set_predicate Ra_en_local_d / ra_en_local_m (A α) in M using k :=
     ∃ G ∈ Y, Oc_en_d(δ,G)⟫
 
 /-- 每段低于原层序数高度的规范逆配对图本身就在这一层中。 -/
-theorem ja_en_local_l (Z : M.Models ZF) {ω A α Y δ : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y) (δY : M.mem δ Y) (od : M.IsOrdinal δ) :
+theoremₛ ja_en_local_l (Z) .. (hw oa hY δY) (od : M.IsOrdinal δ) :
     ∃ G, M.mem G Y ∧ Oc_en_d (ZF.modelsKP Z) δ G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -218,8 +215,7 @@ structure Ra_en_square_d (k : M.Models KP) (Y ρ G : M.Domain) : Prop where
 
 /-- 若第 ρ 项的最大坐标为 ρ，枚举图的值域是完整方块；
     若最大坐标更小，枚举图将 ρ 单射进严格较小的方块。 -/
-theorem ja_en_square_cases_l (Z : M.Models ZF) {ω A α Y ρ : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y) (lim : M.IsLimitOrdinal ρ) (rY : M.mem ρ Y) :
+theoremₛ ja_en_square_cases_l (Z) .. (hw oa hY lim rY) :
     ∃ G, Ra_en_square_d (ZF.modelsKP Z) Y ρ G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

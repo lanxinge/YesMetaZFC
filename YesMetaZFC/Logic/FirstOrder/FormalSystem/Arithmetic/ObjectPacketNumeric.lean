@@ -14,7 +14,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 mutual
-theorem malformed_tree_reject (code tail output : Nat)
+theoremₛ malformed_tree_reject (code tail output : Nat)
     (hBad : ¬ ∃ input : Tree, treeValue input = code) :
     Rejection rules (nodeValue 3 [code, tail, output]) := by
   refine_balance [Rejection.of_tagged heads_tagged]
@@ -41,7 +41,7 @@ decreasing_by
   have hLe := right_le_godel_pair_value (values 0) (values 1)
   omega
 
-theorem malformed_forest_reject (code count tail output : Nat)
+theoremₛ malformed_forest_reject (code count tail output : Nat)
     (hBad : ¬ ∃ input : List Tree, forestCode input = code) :
     Rejection rules (nodeValue 4 [code, count, tail, output]) := by
   refine_balance [Rejection.of_tagged heads_tagged]
@@ -89,7 +89,7 @@ decreasing_by
     omega
 end
 
-theorem packet_number_reject (packet code : Nat)
+theoremₛ packet_number_reject (packet code : Nat)
     (hBad : (NatPacket.decode packet).map treeValue ≠ some code) :
     Rejection rules (nodeValue 5 [packet, code]) := by
   cases hTree : decodeTree code with
@@ -118,8 +118,8 @@ theorem packet_number_reject (packet code : Nat)
     rw [← hInput, decode_treeValue] at hTree
     cases hTree
 
-theorem negative_number {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (packet code : Nat) (h : (NatPacket.decode packet).map treeValue ≠ some code) :
+theoremₛ negative_number {T} (C : CertificateCore T) (A : ArithmeticSupport T)
+    (packet code) (h : (NatPacket.decode packet).map treeValue ≠ some code) :
     Derives T [] (¬ₘ condition (numₘ(packet)) (numₘ(code) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 5 [packet, code]))
     (ObjectHorn.negative C A (packet_number_reject packet code h))

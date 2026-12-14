@@ -1,10 +1,10 @@
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Basic
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.SetTheory.Collapse.RelationSequence
 import YesMetaZFC.Model.SetTheory.Internal.Isomorphism
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
 
 /-! # 定向系统的实际直接极限
@@ -30,7 +30,7 @@ set_predicate Di_classes_d / di_classes_m (A T q) in M :=
   ⟪∀ x B, rd_entry_sat_l(x, B, q) ↔ x ∈ A ∧ (∀ y, y ∈ B ↔ y ∈ A ∧ Di_eq_d(T, x, y))⟫
 
 /-- 共同后继的见证由带标号载体界定。规范直极限只使用 KP 的实际关系和商图。 -/
-theorem di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
+theoremₛ di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
     (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S ∧ Di_classes_d A T q := by
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => T),fun _ => A⟩
   let φ : Delta0BinarySchema 2 := {
@@ -91,13 +91,13 @@ theorem di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
           ((kernel b y D D hb hy).mp rfl)).mp hab,
         fun hxy => ⟨(hq.function.bound_l hx).2, (hq.function.bound_l hy).2, x, y, hx, hy, hxy⟩⟩)
 
-theorem di_limit_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
-    (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S := by
+theoremₛ di_limit_exists_kp_l (K) ..
+    (h) : ∃ q C S, Di_limit_d A p T R q C S := by
   obtain_dep ⟨q, C, S, hq, _⟩ := di_canonical_limit_l K h
   exact ⟨q, C, S, hq⟩
 
 /-- 等价和关系的逐点一致性唯一确定整个规范商。 -/
-theorem di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C' S' : M.Domain}
+theoremₛ di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C' S' : M.Domain}
     (h : Di_limit_d A p T R q C S) (h' : Di_limit_d A p' T' R' q' C' S')
     (c : Di_classes_d A T q) (c' : Di_classes_d A T' q')
     (eq : ∀ x y, Di_eq_d T x y ↔ Di_eq_d T' x y)
@@ -130,22 +130,19 @@ theorem di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C' S'
     obtain_dep ⟨r, rd, hr⟩ := (same B D).mpr ⟨t, td, ht⟩
     exact I.unique rd td ▸ hr
 
-theorem di_limit_exists_l (hZF : M.Models ZF) {J L A p T R : M.Domain}
-    (h : Di_system_d J L A p T R) : ∃ q C S, Di_limit_d A p T R q C S :=
+theoremₛ di_limit_exists_l (hZF : M.Models ZF) {J L A p T R}
+    (h) : ∃ q C S, Di_limit_d A p T R q C S :=
   di_limit_exists_kp_l (ZF.modelsKP hZF) h
 
 /-- 规范投影在每个分量上是关系嵌入，并与全部过渡映射交换。 -/
-theorem di_stage_l (hZF : M.Models ZF) {J L A p T R q C S : M.Domain}
+theoremₛ di_stage_l (hZF) {J L A p T R q C S}
     (h : Di_system_d J L A p T R) (hq : Di_limit_d A p T R q C S) (i : M.Domain) :
     ∃ B j, (∀ x, M.mem x B ↔ M.mem x A ∧ Rd_entry_d x i p) ∧ Fn0_d B C j ∧
       (∀ x y, Rd_entry_d x y j ↔ M.mem x B ∧ Rd_entry_d x y q) ∧
       (∀ x y z, Rd_entry_d x z j → Rd_entry_d y z j → x = y) ∧
       ∀ x y u v, Rd_entry_d x u j → Rd_entry_d y v j → (Rd_entry_d u v S ↔ Rd_entry_d x y R) := by
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases i (fun _ => p), fun _ => A⟩ A
-  have spec x : M.mem x B ↔ M.mem x A ∧ Rd_entry_d x i p :=
-    (hB x).trans (and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 _ _ _ _)
-  obtain_dep ⟨j, hj⟩ := ZF.exists_restriction hZF (kp_pair_l (ZF.modelsKP hZF)) q B
+  obtainₛ B, spec := ⟪x ∈ A | Rd_entry_d(x, i, p)⟫
+  obtainₛ j, hj := ⟪q ↾ B⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have fn := hj.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hq.projection)
     (fun x hx => ((spec x).mp hx).1)
   have idx x u (hx : Rd_entry_d x u j) := ((spec x).mp ((hj.2 x u).mp hx).1).2
@@ -158,14 +155,14 @@ theorem di_stage_l (hZF : M.Models ZF) {J L A p T R q C S : M.Domain}
       (h.rel_at_l (idx x u hx) (idx y v hy) (h.identity x (h.index.bound_l (idx x u hx)).1)
         (h.identity y (h.index.bound_l (idx y v hy)).1))
 
-theorem Di_limit_d.commute_l {J L A p T R q C S x y B D : M.Domain}
-    (h : Di_system_d J L A p T R) (hq : Di_limit_d A p T R q C S)
+theoremₛ Di_limit_d.commute_l {J L A p T R q C S x y B D}
+    (h : Di_system_d J L A p T R) (hq)
     (hxy : Rd_entry_d x y T) (hx : Rd_entry_d x B q) (hy : Rd_entry_d y D q) : B = D :=
   (hq.kernel x y B D hx hy).mpr ⟨y, hxy, h.identity y (h.bound x y hxy).2⟩
 
 /-- 极限的集合论泛性质：给定任意相容的内部映射族，自动构造唯一分解图。 -/
-theorem di_factor_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Domain}
-    (h : Di_system_d J L A p T R) (hq : Di_limit_d A p T R q C S) (hf : Fn0_d A Y f)
+theoremₛ di_factor_l (hZF) {J L A p T R q C S Y f}
+    (h : Di_system_d J L A p T R) (hq) (hf : Fn0_d A Y f)
     (hc : ∀ x y u v, Rd_entry_d x y T → Rd_entry_d x u f → Rd_entry_d y v f → u = v) :
     ∃ g, Fn0_d C Y g ∧ (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y g) ∧
       ∀ k, Fn0_d C Y k → (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y k) → k = g := by
@@ -176,9 +173,8 @@ theorem di_factor_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Domain}
   balance [Eq.trans, hc, (hc y z v w hyz hyv hzw).symm]
 
 /-- 相容的关系保持映射族在极限上唯一分解为关系保持映射。 -/
-theorem di_factor_rel_l (hZF : M.Models ZF) {J L A p T R q C S Y V f : M.Domain}
-    (h : Di_system_d J L A p T R) (hq : Di_limit_d A p T R q C S) (hf : Fn0_d A Y f)
-    (hc : ∀ x y u v, Rd_entry_d x y T → Rd_entry_d x u f → Rd_entry_d y v f → u = v)
+theoremₛ di_factor_rel_l (hZF) {J L A p T R q C S Y V f}
+    (h : Di_system_d J L A p T R) (hq hf hc)
     (hr : ∀ x y i u v, Rd_entry_d x i p → Rd_entry_d y i p →
       Rd_entry_d x u f → Rd_entry_d y v f → Rd_entry_d x y R → Rd_entry_d u v V) :
     ∃ g, Fn0_d C Y g ∧ (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y g) ∧
@@ -200,8 +196,8 @@ theorem di_factor_rel_l (hZF : M.Models ZF) {J L A p T R q C S Y V f : M.Domain}
   exact eu ▸ ev ▸ hr a b i u' v' ha hb hau hbv hab
 
 /-- 非空系统的极限自动获得统一满足关系所需的实际结构码。 -/
-theorem di_model_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
-    (h : Di_system_d J L A p T R) (hne : ∃ x, M.mem x A) :
+theoremₛ di_model_exists_kp_l (K) {J L A p T R}
+    (h) (hne : ∃ x, M.mem x A) :
     ∃ c q C S, Di_limit_d A p T R q C S ∧ Smdl_d (kp_pair_l K) c C S := by
   obtain_dep ⟨q, C, S, hq⟩ := di_limit_exists_kp_l K h
   obtain_dep ⟨a, ha⟩ := hne
@@ -209,8 +205,8 @@ theorem di_model_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
   obtain_dep ⟨c, hc⟩ := (kp_pair_l K).total C S
   exact_pack ⟨c, q, C, S, hq, hc, ⟨B, hB⟩, hq.graph, hq.bounded⟩
 
-theorem di_model_exists_l (Z : M.Models ZF) {J L A p T R : M.Domain}
-    (h : Di_system_d J L A p T R) (ne : ∃ x, M.mem x A) :
+theoremₛ di_model_exists_l (Z : M.Models ZF) {J L A p T R}
+    (h) (ne : ∃ x, M.mem x A) :
     ∃ c q C S, Di_limit_d A p T R q C S ∧ Smdl_d (kp_pair_l (ZF.modelsKP Z)) c C S := by
   balance [di_model_exists_kp_l]
 
@@ -230,7 +226,7 @@ set_predicate Di_order_formula_d / di_order_m (J L) in M satisfies di_order_form
     rd_entry0_sat_l(i, k, L)) ∧ (∀ i j, rd_entry0_sat_l(i, j, L) → i ∈ J ∧ j ∈ J) ∧
     (∀ i ∈ J, ∀ j ∈ J, ∃ k ∈ J, rd_entry0_sat_l(i, k, L) ∧ rd_entry0_sat_l(j, k, L))⟫
 
-theorem di_order_sat_l (hE : Extensional M) {d} (η : Env M d) (J L : Term d) :
+theoremₛ di_order_sat_l (hE : Extensional M) {d} (η : Env M d) (J L : Term d) :
     Formula.satisfies η (di_order_m J L) ↔ Di_order_d (J.eval η) (L.eval η) := by
   simp only [di_order_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_existsMem_iff,
@@ -253,7 +249,7 @@ set_predicate Di_system_formula_d / di_system_m (J L A p T R) in M satisfies di_
     rd_entry0_sat_l(v, j, p) → rd_entry0_sat_l(x, u, T) → rd_entry0_sat_l(y, v, T) →
     (rd_entry0_sat_l(x, y, R) ↔ rd_entry0_sat_l(u, v, R)))⟫
 
-theorem di_system_sat_l (hE : Extensional M) {d} (η : Env M d) (J L A p T R : Term d) :
+theoremₛ di_system_sat_l (hE) .. (η) (J L A p T R : Term d) :
     Formula.satisfies η (di_system_m J L A p T R) ↔
       Di_system_d (J.eval η) (L.eval η) (A.eval η) (p.eval η) (T.eval η) (R.eval η) := by
   simp only [di_system_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
@@ -270,7 +266,7 @@ set_predicate Di_limit_formula_d / di_limit_m (A p T R q C S) in M satisfies di_
     di_rel_sat_l(p, T, R, x, y))) ∧ (∀ B D, rd_entry0_sat_l(B, D, S) → B ∈ C ∧ D ∈ C) ∧
     (∀ x ∈ S, ∃ y z, kpair_sat_l(x, y, z))⟫
 
-theorem di_limit_sat_l (hE : Extensional M) {d} (η : Env M d) (A p T R q C S : Term d) :
+theoremₛ di_limit_sat_l (hE) .. (η) (A p T R q C S : Term d) :
     Formula.satisfies η (di_limit_m A p T R q C S) ↔
       Di_limit_d (A.eval η) (p.eval η) (T.eval η) (R.eval η) (q.eval η) (C.eval η) (S.eval η) := by
   simp only [di_limit_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
@@ -297,7 +293,7 @@ variable {M : Structure.{u}}
 noncomputable def Di_sigma_d (ω J L : M.Domain) : Prop := ∀ f, Fn0_d ω J f →
   ∃ k, M.mem k J ∧ ∀ n i, Rd_entry_d n i f → Rd_entry_d i k L
 
-theorem di_sigma_of_top_l {ω J L k : M.Domain} (hk : M.mem k J)
+theoremₛ di_sigma_of_top_l {ω J L k} (hk : M.mem k J)
     (ht : ∀ i, M.mem i J → Rd_entry_d i k L) : Di_sigma_d ω J L :=
   fun _ hf => ⟨k, hk, fun _ _ hi => ht _ (hf.bound_l hi).2⟩
 
@@ -307,16 +303,12 @@ noncomputable def Di_wf_d (A p R : M.Domain) : Prop := ∀ i B, M.MemberSubset B
     ∃ x, M.mem x B ∧ ∀ y, M.mem y B → ¬ Rd_entry_d y x R
 
 /-- 可数定向性把一条下降链同时送到一个分量；不对外部自然数归纳。 -/
-theorem di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S : M.Domain}
+theoremₛ di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S}
     (hω : M.IsOmega ω) (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
     (h : Di_system_d J L A p T R) (hs : Di_sigma_d ω J L) (hw : Di_wf_d A p R)
     (hq : Di_limit_d A p T R q C S) : Wf_rel_d C S := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let ρ := ((⟨fun _ => p, fun _ => p⟩ : Env M 1).push T).push R
-  let φ : BinarySchema 3 := { code := closedₛ di_rel_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨P, _, hp⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
-  have hP x y : Rd_entry_d x y P ↔ M.mem x A ∧ M.mem y A ∧ Di_rel_d p T R x y :=
-    (hp x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ di_rel_sat_l hZF.1 _ _ _ _ _ _)
+  obtainₛ P, _rel, hP := ⟪x, y ∈ A | Di_rel_d(p, T, R, x, y)⟫ using I
   apply (wf_quotient_l hZF hq.projection (fun B hB => (hq.range B).mp hB)
     (fun x y B D hx hy => (hq.relation x y B D hx hy).trans
       ⟨fun hxy => (hP x y).mpr ⟨(hq.projection.bound_l hx).1, (hq.projection.bound_l hy).1, hxy⟩,
@@ -328,39 +320,31 @@ theorem di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S : M.Domain}
   have bound n x (hnx : Rd_entry_d n x f) : ∃ y, Rd_entry_d y k p ∧ Rd_entry_d x y T := by
     obtain_dep ⟨i, _, hxi⟩ := h.index.2.1 x (hf.bound_l hnx).2
     balance [h.total, (hk n i ((hv.value_l hf h.index hnx).mpr hxi))]
-  let ψ : UnarySchema 2 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases k (fun _ => p), fun _ => A⟩ A
-  have hB x : M.mem x B ↔ M.mem x A ∧ Rd_entry_d x k p :=
-    (hb x).trans (and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 _ _ _ _)
+  obtainₛ B, hB := ⟪x ∈ A | Rd_entry_d(x, k, p)⟫
   have wb : Wf_rel_d B R := fun Y hY hn => hw k Y (fun x hx => ((hB x).mp (hY x hx)).1)
     (fun x hx => ((hB x).mp (hY x hx)).2) hn
-  let η := ((⟨fun _ => f, fun _ => f⟩ : Env M 1).push T).push B
-  let χ : BinarySchema 3 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.existsE
-    (.conj (rd_entry_m (.bound 2) .newest (.bound 5)) (rd_entry_m .newest (.bound 1) (.bound 4)))) }
-  have sat n y : χ.denote η n y ↔ M.mem y B ∧ ∃ x, Rd_entry_d n x f ∧ Rd_entry_d x y T := by
-    simp only [χ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff, rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨g, hg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ η (source := ω) (target := B)
-    (fun n hn => by
-      obtain_dep ⟨x, _, hnx⟩ := hf.2.1 n hn
-      obtain_dep ⟨y, hyk, hxy⟩ := bound n x hnx
-      exact ⟨y, (sat n y).mpr ⟨(hB y).mpr ⟨(h.index.bound_l hyk).1, hyk⟩, x, hnx, hxy⟩⟩)
-    (fun n _ y z hy hz => by
-      obtain_dep ⟨hyB, x, hnx, hxy⟩ := (sat n y).mp hy
-      obtain_dep ⟨hzB, x', hnx', hxz⟩ := (sat n z).mp hz
-      have e := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 n x' x hnx' hnx
-      exact h.unique x y z k ((hB y).mp hyB).2 ((hB z).mp hzB).2 hxy (e ▸ hxz))
-    (fun n y _ hy => ((sat n y).mp hy).1)
+  obtainₛ g, hg, spec := ⟪n ∈ ω ↦ y ∈ B | y ∈ B ∧ ∃ x, Rd_entry_d(n, x, f) ∧ Rd_entry_d(x, y, T)⟫ using I
+  case total =>
+    intro n hn
+    obtain_dep ⟨x, _, hnx⟩ := hf.2.1 n hn
+    obtain_dep ⟨y, hyk, hxy⟩ := bound n x hnx
+    exact ⟨y, ⟨(hB y).mpr ⟨(h.index.bound_l hyk).1, hyk⟩, x, hnx, hxy⟩⟩
+  case unique =>
+    intro n _ y z hy hz
+    obtain_dep ⟨hyB, x, hnx, hxy⟩ := hy
+    obtain_dep ⟨hzB, x', hnx', hxz⟩ := hz
+    have e := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 n x' x hnx' hnx
+    exact h.unique x y z k ((hB y).mp hyB).2 ((hB z).mp hzB).2 hxy (e ▸ hxz)
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m y z hnm hny hmz
-  obtain_dep ⟨hyB, x, hnx, hxy⟩ := (sat n y).mp ((spec n y).mp hny).2
-  obtain_dep ⟨hzB, v, hmv, hvz⟩ := (sat m z).mp ((spec m z).mp hmz).2
+  obtain_dep ⟨hyB, x, hnx, hxy⟩ := ((spec n y).mp hny).2
+  obtain_dep ⟨hzB, v, hmv, hvz⟩ := ((spec m z).mp hmz).2
   exact (h.rel_at_l ((hB z).mp hzB).2 ((hB y).mp hyB).2 hvz hxy).mp
     ((hP v x).mp (hd n m x v hnm hnx hmv)).2.2
 
 /-- 相容锥的关系保持性沿泛性质下降；实际良基目标因而证明极限良基。 -/
-theorem di_cone_wf_l (hZF : M.Models ZF) {J L A p T R q C S Y V f : M.Domain}
-    (h : Di_system_d J L A p T R) (hq : Di_limit_d A p T R q C S)
+theoremₛ di_cone_wf_l (hZF) {J L A p T R q C S Y V f}
+    (h hq)
     (hf : Fn0_d A Y f) (hw : Wf_rel_d Y V)
     (hc : ∀ x y u v, Rd_entry_d x y T → Rd_entry_d x u f → Rd_entry_d y v f → u = v)
     (hr : ∀ x y i u v, Rd_entry_d x i p → Rd_entry_d y i p →
@@ -385,7 +369,7 @@ variable {M : Structure.{u}}
 set_predicate Di_step_d / di_step_m (p T S u v) in M :=
   ⟪∃ i w, rd_entry_sat_l(v, i, p) ∧ rd_entry_sat_l(w, i, p) ∧ rd_entry_sat_l(u, w, T) ∧ rd_entry_sat_l(v, w, S)⟫
 
-private theorem di_wf_of_no_refinement_l (hZF : M.Models ZF) {ω J O A p T S q C R : M.Domain}
+private theoremₛ di_wf_of_no_refinement_l (hZF : M.Models ZF) {ω J O A p T S q C R}
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (h : Di_system_d J O A p T S)
     (hq : Di_limit_d A p T S q C R) {n} (ψ : BinarySchema n) (ρ : Env M n)
     (lift : ∀ u v, Di_step_d p T S u v → ∃ w, Rd_entry_d v w T ∧ ψ.denote ρ u w)
@@ -396,10 +380,7 @@ private theorem di_wf_of_no_refinement_l (hZF : M.Models ZF) {ω J O A p T S q C
   apply Classical.byContradiction
   intro hmin
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry_m (.bound 1) .newest (.bound 3)) }
-  obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ((⟨fun _ => q, fun _ => q⟩ : Env M 1).push Y) A
-  have spec u : M.mem u B ↔ M.mem u A ∧ ∃ D, M.mem D Y ∧ Rd_entry_d u D q := by
-    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry_sat_l hZF.1] using! hb u
+  obtainₛ B, spec := ⟪u ∈ A | ∃ D ∈ Y, Rd_entry_d(u, D, q)⟫
   obtain_dep ⟨P, _, hp⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ B
   have serial u (hu : M.mem u B) : ∃ v, M.mem v B ∧ Rd_entry_d u v P := by
     obtain_dep ⟨huA, D, hDY, huD⟩ := (spec u).mp hu
@@ -422,9 +403,8 @@ private theorem di_wf_of_no_refinement_l (hZF : M.Models ZF) {ω J O A p T S q C
   exact hn f ((fn0_of_function_l (ZF.modelsKP hZF) hf).mono_target_l fun v hv => ((spec v).mp hv).1)
     (fun i j u v hij hiu hjv => ((hp u v).mp (step i j u v hij hiu hjv)).2.2)
 
-theorem di_wf_of_no_step_l (hZF : M.Models ZF) {ω J O A p T S q C R : M.Domain}
-    (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (h : Di_system_d J O A p T S)
-    (hq : Di_limit_d A p T S q C R)
+theoremₛ di_wf_of_no_step_l (hZF) ..
+    (hDC h hq)
     (hn : ∀ f, Fn0_d ω A f → ¬ (∀ i j u v, M.SuccessorOf j i →
       Rd_entry_d i u f → Rd_entry_d j v f → Di_step_d p T S u v)) : Wf_rel_d C R := by
   let ψ : BinarySchema 3 := { code := closedₛ di_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -441,9 +421,8 @@ set_predicate Di_up_d / di_up_m (p T S u v) in M :=
   ⟪Di_step_d(p,T,S,u,v) ∧ (∃ i j, rd_entry_sat_l(u,i,p) ∧ rd_entry_sat_l(v,j,p) ∧ i ∈ j)⟫
 
 /-- 不良基极限的下降见证可以在每次取值后严格提高所属指标。 -/
-theorem di_strict_desc_l (hZF : M.Models ZF) {ω J O A p T S q C R : M.Domain}
-    (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (h : Di_system_d J O A p T S)
-    (hq : Di_limit_d A p T S q C R)
+theoremₛ di_strict_desc_l (hZF) ..
+    (hDC h hq)
     (later : ∀ i j, M.mem i J → M.mem j J → ∃ k,
       Rd_entry_d i k O ∧ Rd_entry_d j k O ∧ M.mem i k) (bad : ¬ Wf_rel_d C R) :
     ∃ f, Fn0_d ω A f ∧ ∀ i j u v, M.SuccessorOf j i → Rd_entry_d i u f →
@@ -477,7 +456,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
+theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     (ho : Di_order_d J L) (hp : Fn0_d A J p) (he : Fn0_d A Y e)
     (hinj : ∀ a b i x, Rd_entry_d a i p → Rd_entry_d b i p → Rd_entry_d a x e → Rd_entry_d b x e → a = b)
     (hmono : ∀ a i j x, Rd_entry_d a i p → Rd_entry_d i j L → Rd_entry_d a x e →
@@ -488,44 +467,26 @@ theorem di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
       ∀ a b i j x y, Rd_entry_d a i p → Rd_entry_d b j p → Rd_entry_d a x e → Rd_entry_d b y e →
         (Rd_entry_d a b R ↔ i = j ∧ Rd_entry_d x y V) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let ρ := ((⟨fun _ => p, fun _ => p⟩ : Env M 1).push e).push L
-  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.existsE (.conj
-    (rd_entry_m (.bound 4) (.bound 2) (.bound 7)) (.conj
-      (rd_entry_m (.bound 3) (.bound 1) (.bound 7)) (.conj
-        (rd_entry_m (.bound 4) .newest (.bound 6)) (.conj
-          (rd_entry_m (.bound 3) .newest (.bound 6)) (rd_entry_m (.bound 2) (.bound 1) (.bound 5)))))))) }
-  have sat a b : φ.denote ρ a b ↔ ∃ i j x, Rd_entry_d a i p ∧ Rd_entry_d b j p ∧
-      Rd_entry_d a x e ∧ Rd_entry_d b x e ∧ Rd_entry_d i j L := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨T, _, ht⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
+  obtainₛ T, _rel, ht := ⟪a, b ∈ A |
+    ∃ i j x, Rd_entry_d(a, i, p) ∧ Rd_entry_d(b, j, p) ∧ Rd_entry_d(a, x, e) ∧ Rd_entry_d(b, x, e) ∧ Rd_entry_d(i, j, L)⟫ using I
   have fp := fn0_function_l (ZF.modelsKP hZF) hp
   have fe := fn0_function_l (ZF.modelsKP hZF) he
   have ts a b i j x y (hai : Rd_entry_d a i p) (hbj : Rd_entry_d b j p)
       (hax : Rd_entry_d a x e) (hby : Rd_entry_d b y e) : Rd_entry_d a b T ↔ Rd_entry_d i j L ∧ x = y := by
     change M.PairMember I a b T ↔ _
-    rw [ht a b, sat a b]
+    rw [ht a b]
     constructor
     · rintro ⟨_, _, i', j', z, hai', hbj', haz, hbz, hij⟩
       exact ⟨fp.1.2 a i' i hai' hai ▸ fp.1.2 b j' j hbj' hbj ▸ hij,
         (fe.1.2 a z x haz hax).symm.trans (fe.1.2 b z y hbz hby)⟩
     · rintro ⟨hij, eq⟩
       exact_pack ⟨(hp.bound_l hai).1, (hp.bound_l hbj).1, i, j, x, hai, hbj, hax, eq.symm ▸ hby, hij⟩
-  let η := ((⟨fun _ => p, fun _ => p⟩ : Env M 1).push e).push V
-  let ψ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.existsE (.conj
-    (rd_entry_m (.bound 4) (.bound 2) (.bound 7)) (.conj
-      (rd_entry_m (.bound 3) (.bound 2) (.bound 7)) (.conj
-        (rd_entry_m (.bound 4) (.bound 1) (.bound 6)) (.conj
-          (rd_entry_m (.bound 3) .newest (.bound 6)) (rd_entry_m (.bound 1) .newest (.bound 5)))))))) }
-  have sat' a b : ψ.denote η a b ↔ ∃ i x y, Rd_entry_d a i p ∧ Rd_entry_d b i p ∧
-      Rd_entry_d a x e ∧ Rd_entry_d b y e ∧ Rd_entry_d x y V := by
-    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η A
+  obtainₛ R, _rel, hr := ⟪a, b ∈ A |
+    ∃ i x y, Rd_entry_d(a, i, p) ∧ Rd_entry_d(b, i, p) ∧ Rd_entry_d(a, x, e) ∧ Rd_entry_d(b, y, e) ∧ Rd_entry_d(x, y, V)⟫ using I
   have rs a b i j x y (hai : Rd_entry_d a i p) (hbj : Rd_entry_d b j p)
       (hax : Rd_entry_d a x e) (hby : Rd_entry_d b y e) : Rd_entry_d a b R ↔ i = j ∧ Rd_entry_d x y V := by
     change M.PairMember I a b R ↔ _
-    rw [hr a b, sat' a b]
+    rw [hr a b]
     constructor
     · rintro ⟨_, _, k, u, v, hak, hbk, hau, hbv, huv⟩
       exact ⟨(fp.1.2 a k i hak hai).symm.trans (fp.1.2 b k j hbk hbj),
@@ -574,7 +535,7 @@ theorem di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     have ey := ((ts b c i j y z hbi hcj hby hcz).mp hbc).2
     exact hinj a b i z hai hbi (ex ▸ hax) (ey ▸ hby)
   · intro a b hab
-    obtain_dep ⟨i, _, _, hai, hbi, _⟩ := (sat' a b).mp ((hr a b).mp hab).2.2
+    obtain_dep ⟨i, _, _, hai, hbi, _⟩ := ((hr a b).mp hab).2.2
     exact ⟨i, hai, hbi⟩
   · intro a b i c d j hai hbi hcj hdj hac hbd
     obtain_dep ⟨x, _, hax⟩ := he.2.1 a (hp.bound_l hai).1
@@ -590,8 +551,8 @@ theorem di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     exact h₁.trans (by rw [ex, ey]; exact h₂.symm)
 
 /-- 一个覆盖目标的单射相容锥已经实现了直接极限。 -/
-theorem di_cone_limit_l {J L A p T R e Y V : M.Domain}
-    (h : Di_system_d J L A p T R) (he : Fn0_d A Y e)
+theoremₛ di_cone_limit_l {J L A p T R e Y V}
+    (h : Di_system_d J L A p T R) (he)
     (range : ∀ y, M.mem y Y ↔ ∃ a, Rd_entry_d a y e)
     (step : ∀ a b i j x y, Rd_entry_d a i p → Rd_entry_d b j p → Rd_entry_d a x e → Rd_entry_d b y e →
       (Rd_entry_d a b T ↔ Rd_entry_d i j L ∧ x = y))
@@ -641,7 +602,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem di_union_l (hZF : M.Models ZF) {J X V : M.Domain}
+theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
     (hb : ∀ i, M.mem i J → M.MemberSubset i X)
     (hd : ∀ i j, M.mem i J → M.mem j J → ∃ k, M.mem k J ∧ M.MemberSubset i k ∧ M.MemberSubset j k)
     (hw : Wf_rel_d X V) : ∃ L A p T R q C S g,
@@ -657,64 +618,56 @@ theorem di_union_l (hZF : M.Models ZF) {J X V : M.Domain}
           (Rd_entry_d a b R ↔ i = j ∧ Rd_entry_d x y V)) ∧
         ∀ a B x, Rd_entry_d a B q → Rd_entry_d a x e → Rd_entry_d B x g := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }
-  obtain_dep ⟨L, _, hl⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨Fin.elim0, fun _ => X⟩ J
-  have ls i j : Rd_entry_d i j L ↔ M.mem i J ∧ M.mem j J ∧ M.MemberSubset i j :=
-    (hl i j).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ Formula.satisfies_subset_iff _ _ _)
+  obtainₛ L, _rel, ls := ⟪i, j ∈ J | i ⊆ j⟫ using I
   have ho : Di_order_d J L := ⟨fun i hi => (ls i i).mpr ⟨hi, hi, fun _ => id⟩,
     fun i j k hij hjk => (ls i k).mpr ⟨((ls i j).mp hij).1, ((ls j k).mp hjk).2.1,
       fun x hx => ((ls j k).mp hjk).2.2 x (((ls i j).mp hij).2.2 x hx)⟩,
     fun i j hij => ⟨((ls i j).mp hij).1, ((ls i j).mp hij).2.1⟩, fun i j hi hj => by
       obtain_dep ⟨k, hk, hik, hjk⟩ := hd i j hi hj
       exact ⟨k, hk, (ls i k).mpr ⟨hi, hk, hik⟩, (ls j k).mpr ⟨hj, hk, hjk⟩⟩⟩
-  obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I J X
-  let ψ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem .newest
-    (kpair_m (.bound 2) (.bound 1) .newest)) }
-  obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d hZF ψ ⟨fun _ => J, fun _ => X⟩ D
+  obtainₛ D, hD := ⟪J × X⟫ using I
+  obtainₛ A, ha := ⟪a ∈ D | ∃ i ∈ J, ∃ x ∈ i, KPair_d(a, i, x)⟫
   have aspec a : M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ x, M.mem x i ∧ KPair_d M a i x := by
-    have sat : ψ.denote ⟨fun _ => J, fun _ => X⟩ a ↔ ∃ i, M.mem i J ∧ ∃ x, M.mem x i ∧ KPair_d M a i x := by
-      simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, kpair_sat_l M hZF.1]; rfl
-    exact (ha a).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
-      fun ⟨i, hi, x, hx, hp⟩ => ⟨(hD a).mpr ⟨i, hi, x, hb i hi x hx, hp⟩, i, hi, x, hx, hp⟩⟩)
-  let first : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
-  let second : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) .newest (.bound 1)) }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
-  have fval a i : first.denote ρ a i ↔ ∃ x, KPair_d M a i x := by
-    simp only [first, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
-  have sval a x : second.denote ρ a x ↔ ∃ i, KPair_d M a i x := by
-    simp only [second, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
-  obtain_dep ⟨p, hp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I first ρ (source := A) (target := J)
-    (fun a ha => by
-      obtain_dep ⟨i, _, x, _, hax⟩ := (aspec a).mp ha
-      exact ⟨i, (fval a i).mpr ⟨x, hax⟩⟩)
-    (fun a _ i j hi hj => by
-      obtain_dep ⟨x, hx⟩ := (fval a i).mp hi
-      obtain_dep ⟨y, hy⟩ := (fval a j).mp hj
-      exact (kpair_injective_l M hx hy).1)
-    (fun a i ha hi => by
-      obtain_dep ⟨j, hj, x, _, hax⟩ := (aspec a).mp ha
-      obtain_dep ⟨y, hay⟩ := (fval a i).mp hi
-      exact (kpair_injective_l M hax hay).1 ▸ hj)
-  obtain_dep ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I second ρ (source := A) (target := X)
-    (fun a ha => by
-      obtain_dep ⟨i, _, x, _, hax⟩ := (aspec a).mp ha
-      exact ⟨x, (sval a x).mpr ⟨i, hax⟩⟩)
-    (fun a _ x y hx hy => by
-      obtain_dep ⟨i, hi⟩ := (sval a x).mp hx
-      obtain_dep ⟨j, hj⟩ := (sval a y).mp hy
-      exact (kpair_injective_l M hi hj).2)
-    (fun a x ha hx => by
-      obtain_dep ⟨i, hi, y, hy, hay⟩ := (aspec a).mp ha
-      obtain_dep ⟨j, hax⟩ := (sval a x).mp hx
-      exact (kpair_injective_l M hay hax).2 ▸ hb i hi y hy)
+    exact (ha a).trans ⟨And.right,
+      fun ⟨i, hi, x, hx, hp⟩ => ⟨(hD a).mpr ⟨i, hi, x, hb i hi x hx, hp⟩, i, hi, x, hx, hp⟩⟩
+  obtainₛ p, hp, ps := ⟪a ∈ A ↦ i ∈ J | ∃ x, KPair_d(a, i, x)⟫ using I
+  case total =>
+    intro a ha
+    obtain_dep ⟨i, _, x, _, hax⟩ := (aspec a).mp ha
+    exact ⟨i, ⟨x, hax⟩⟩
+  case unique =>
+    intro a _ i j hi hj
+    obtain_dep ⟨x, hx⟩ := hi
+    obtain_dep ⟨y, hy⟩ := hj
+    exact (kpair_injective_l M hx hy).1
+  case bound =>
+    intro a i ha hi
+    obtain_dep ⟨j, hj, x, _, hax⟩ := (aspec a).mp ha
+    obtain_dep ⟨y, hay⟩ := hi
+    exact (kpair_injective_l M hax hay).1 ▸ hj
+  obtainₛ e, he, es := ⟪a ∈ A ↦ x ∈ X | ∃ i, KPair_d(a, i, x)⟫ using I
+  case total =>
+    intro a ha
+    obtain_dep ⟨i, _, x, _, hax⟩ := (aspec a).mp ha
+    exact ⟨x, ⟨i, hax⟩⟩
+  case unique =>
+    intro a _ x y hx hy
+    obtain_dep ⟨i, hi⟩ := hx
+    obtain_dep ⟨j, hj⟩ := hy
+    exact (kpair_injective_l M hi hj).2
+  case bound =>
+    intro a x ha hx
+    obtain_dep ⟨i, hi, y, hy, hay⟩ := (aspec a).mp ha
+    obtain_dep ⟨j, hax⟩ := hx
+    exact (kpair_injective_l M hay hax).2 ▸ hb i hi y hy
   have read a i x (hai : Rd_entry_d a i p) (hax : Rd_entry_d a x e) : KPair_d M a i x := by
-    obtain_dep ⟨y, hay⟩ := (fval a i).mp ((ps a i).mp hai).2
-    obtain_dep ⟨j, haj⟩ := (sval a x).mp ((es a x).mp hax).2
+    obtain_dep ⟨y, hay⟩ := ((ps a i).mp hai).2
+    obtain_dep ⟨j, haj⟩ := ((es a x).mp hax).2
     exact (kpair_injective_l M hay haj).2 ▸ hay
   have node i x (hi : M.mem i J) (hx : M.mem x i) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e := by
     obtain_dep ⟨a, hax⟩ := I.total i x
     have ha := (aspec a).mpr ⟨i, hi, x, hx, hax⟩
-    exact ⟨a, (ps a i).mpr ⟨ha, (fval a i).mpr ⟨x, hax⟩⟩, (es a x).mpr ⟨ha, (sval a x).mpr ⟨i, hax⟩⟩⟩
+    exact ⟨a, (ps a i).mpr ⟨ha, ⟨x, hax⟩⟩, (es a x).mpr ⟨ha, ⟨i, hax⟩⟩⟩
   have value a i x (hai : Rd_entry_d a i p) (hax : Rd_entry_d a x e) : M.mem x i := by
     obtain_dep ⟨j, _, y, hy, hay⟩ := (aspec a).mp (hp.input_mem_of_pairMember hai)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hay (read a i x hai hax)
@@ -749,10 +702,10 @@ theorem di_union_l (hZF : M.Models ZF) {J X V : M.Domain}
     exact ⟨B, law a B x haB hax⟩
 
 /-- 全部内部子集组成的系统是可数定向判据的实际实例，无需另给分量或映射。 -/
-theorem di_power_limit_l (hZF : M.Models ZF) (ω X : M.Domain) :
+theoremₛ di_power_limit_l (hZF) (ω X : M.Domain) :
     ∃ J L A p T R q C S, M.IsPowerSetOf J X ∧ Di_system_d J L A p T R ∧
       Di_sigma_d ω J L ∧ Di_wf_d A p R ∧ Di_limit_d A p T R q C S ∧ Wf_rel_d C S := by
-  obtain_dep ⟨J, hJ⟩ := ZF.exists_powerSet hZF X
+  obtainₛ J, hJ := ⟪𝒫(X)⟫
   obtain_dep ⟨V, hw, _⟩ := wf_membership_l hZF X
   have hx := (hJ X).mpr (fun _ => id)
   obtain_dep ⟨L, A, p, T, R, q, C, S, _, hs, hwA, hq, hwC, _, hl, _⟩ := di_union_l hZF
@@ -778,27 +731,23 @@ set_predicate Di_stage_d / di_stage_m (A p R i c X S) in M using I :=
   ⟪smdl_sat_l(c, X, S) ∧ (∀ x, x ∈ X ↔ x ∈ A ∧ rd_entry_sat_l(x, i, p)) ∧ (∀ x y, rd_entry_sat_l(x, y, S) ↔
     x ∈ X ∧ y ∈ X ∧ rd_entry_sat_l(x, y, R))⟫
 
-theorem di_stage_exists_l (hZF : M.Models ZF) {J L A p T R i x : M.Domain}
+theoremₛ di_stage_exists_l (hZF : M.Models ZF) {J L A p T R i x}
     (h : Di_system_d J L A p T R) (hx : Rd_entry_d x i p) :
     ∃ c X S, Di_stage_d (kp_pair_l (ZF.modelsKP hZF)) A p R i c X S := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨X, hs⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases i (fun _ => p), fun _ => A⟩ A
-  have spec y : M.mem y X ↔ M.mem y A ∧ Rd_entry_d y i p :=
-    (hs y).trans (and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 _ _ _ _)
-  let ψ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
-  obtain_dep ⟨S, hr, read⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ⟨fun _ => R, fun _ => R⟩ X
+  obtainₛ X, spec := ⟪y ∈ A | Rd_entry_d(y, i, p)⟫
+  obtainₛ S, hr, read := ⟪x, y ∈ X | Rd_entry_d(x, y, R)⟫ using I
   obtain_dep ⟨c, hc⟩ := I.total X S
   exact_pack ⟨c, X, S, ⟨hc, ⟨x, (spec x).mpr ⟨(h.index.bound_l hx).1, hx⟩⟩, hr⟩, spec,
-    fun x y => (read x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 _ _ _ _)⟩
+    read⟩
 
 /-- 全初等的过渡图；每张图都精确等于原系统在两分量之间的过渡。 -/
 noncomputable def Di_elementary_d (I : kpair_convention_l.Interpretation M) (ω L A p T R : M.Domain) : Prop :=
   ∀ i j c X S d Y V, Di_stage_d I A p R i c X S → Di_stage_d I A p R j d Y V → Rd_entry_d i j L →
     ∃ e, Smap_d I ω c d X Y e ∧ ∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ M.mem y Y ∧ Rd_entry_d x y T
 
-theorem di_projection_l (hZF : M.Models ZF) {J L A p T R q C V i c X S : M.Domain}
-    (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V)
+theoremₛ di_projection_l (hZF) {J L A p T R q C V i c X S}
+    (h) (limit : Di_limit_d A p T R q C V)
     (stage : Di_stage_d (kp_pair_l (ZF.modelsKP hZF)) A p R i c X S) :
     ∃ e, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) e X C ∧
       (∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ Rd_entry_d x y q) ∧
@@ -824,7 +773,7 @@ set_predicate Di_row_d / di_row_m (ω A p R C V K F n q r) in M using I :=
   ⟪∀ i c X S E, di_stage_sat_l(A, p, R, i, c, X, S) → Formula.satisfies_isFunctionSpace_iff(E, ω, X) →
     smap_row_sat_l(ω, X, S, E, C, V, K, F, n, q, r)⟫
 
-@[simp] theorem di_row_closed_l {d} (ω A p R C V K F n q r : Term d)
+@[simp] theoremₛ di_row_closed_l {d} (ω A p R C V K F n q r : Term d)
     (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (hp : p.freeSupport = []) (hR : R.freeSupport = [])
     (hC : C.freeSupport = []) (hV : V.freeSupport = []) (hK : K.freeSupport = []) (hF : F.freeSupport = [])
     (hn : n.freeSupport = []) (hq : q.freeSupport = []) (hr : r.freeSupport = []) :
@@ -843,7 +792,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r : M.Domain}
+theoremₛ di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r}
     (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V)
     (elementary : Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω L A p T R)
     (hK : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP hZF)) K ω C)
@@ -908,7 +857,7 @@ theorem di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r : M.Domain}
       obtain_dep ⟨d, Y, W, next⟩ := di_stage_exists_l hZF h hwk
       obtain_dep ⟨e, he, es⟩ := elementary i k c X S d Y W stage next hik
       obtain_dep ⟨f₁, hf₁, assign⟩ := smap_assign_exists_l I hZF he.1.1 ff
-      obtain ⟨E₁, hE₁⟩ := ZF.exists_functionSpace hZF I ω Y
+      obtainₛ E₁, hE₁ := ⟪ω ⟶ Y⟫ using I
       obtain ⟨H₁, hH₁⟩ := seval_exists_l I hZF Y W E₁ F hF.2.1.1
       have hwy : Rd_entry_d w y q := by
         obtain_dep ⟨z, _, hwz⟩ := limit.projection.2.1 w (h.bound v w hvw).2
@@ -931,9 +880,8 @@ theorem di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r : M.Domain}
         ((he.ssat_l I hZF.1 stage.1 next.1 hF hr hE hE₁ hf ((hE₁ f₁).mpr hf₁) assign).mpr future)
 
 /-- 每个分量的规范投影都是完整内部初等嵌入。 -/
-theorem di_elementary_limit_l (hZF : M.Models ZF) {ω J L A p T R q C V i c X S d : M.Domain}
-    (hω : M.IsOmega ω) (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V)
-    (elementary : Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω L A p T R)
+theoremₛ di_elementary_limit_l (hZF) {ω J L A p T R q C V i c X S d}
+    (hω : M.IsOmega ω) (h limit elementary)
     (stage : Di_stage_d (kp_pair_l (ZF.modelsKP hZF)) A p R i c X S)
     (model : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) d C V) :
     ∃ e, Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X C e ∧
@@ -941,8 +889,8 @@ theorem di_elementary_limit_l (hZF : M.Models ZF) {ω J L A p T R q C V i c X S 
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨e, he, spec, _⟩ := di_projection_l hZF h limit stage
   obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω C
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ K, hK := ⟪ω ⟶ C⟫ using I
   refine ⟨e, ⟨he, Z, hZ, fun a f g ha hf hg hfg => ?_⟩, spec⟩
   obtain_dep ⟨n, F, r, hc⟩ := (hZ a).mp ha
   have assign : Smap_assign_d I ω q f g := fun i hi x y hx hy => hfg i hi x y hx
@@ -963,7 +911,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f : M.Domain}
+theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
     (hω : M.IsOmega ω) (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V)
     (hb : M.mem b ω) (hf : Fn0_d ω C f) : ∃ i c X S a,
       Di_stage_d (kp_pair_l (ZF.modelsKP hZF)) A p R i c X S ∧ Fn0_d ω X a ∧
@@ -1008,26 +956,20 @@ theorem di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f : M.Doma
   obtain_dep ⟨w, hwi, _⟩ := push hx₀i h₀i hx₀
   obtain_dep ⟨c, X, S, stage⟩ := di_stage_exists_l hZF h hwi
   have hwX := (stage.2.1 w).mpr ⟨(h.index.bound_l hwi).1, hwi⟩
-  let η : Env M 5 := ⟨Fin.cases X (Fin.cases b (Fin.cases f (Fin.cases q (fun _ => w)))), fun _ => f⟩
-  let ψ : BinarySchema 5 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (.disj (.conj (.mem (.bound 1) (.bound 3)) (.existsE
-      (.conj (rd_entry_m (.bound 2) .newest (.bound 5)) (rd_entry_m (.bound 1) .newest (.bound 6)))))
-      (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 6)))) }
-  have read j y : ψ.denote η j y ↔ M.mem y X ∧
-      ((M.mem j b ∧ ∃ B, Rd_entry_d j B f ∧ Rd_entry_d y B q) ∨ (¬ M.mem j b ∧ y = w)) := by
-    simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_disj_iff, Formula.satisfies_exists_iff, rd_entry_sat_l hZF.1,
-      Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  have total j (hj : M.mem j ω) : ∃ y, ψ.denote η j y := by
+  obtainₛ a, ha, select := ⟪j ∈ ω ↦ y ∈ X |
+    y ∈ X ∧ ((j ∈ b ∧ ∃ B, Rd_entry_d(j, B, f) ∧ Rd_entry_d(y, B, q)) ∨ (j ∉ b ∧ y = w))⟫ using I
+  case total =>
+    intro j hj
     classical
     by_cases hjb : M.mem j b
     · obtain_dep ⟨B, _, hjB⟩ := hf.2.1 j hj
       obtain_dep ⟨x, hxi, hxB⟩ := bound j hjb B hjB
-      exact ⟨x, (read j x).mpr ⟨(stage.2.1 x).mpr ⟨(h.index.bound_l hxi).1, hxi⟩, Or.inl ⟨hjb, B, hjB, hxB⟩⟩⟩
-    · exact ⟨w, (read j w).mpr ⟨hwX, Or.inr ⟨hjb, rfl⟩⟩⟩
-  have unique j (hj : M.mem j ω) x y (hx : ψ.denote η j x) (hy : ψ.denote η j y) : x = y := by
-    obtain_dep ⟨hxX, hx⟩ := (read j x).mp hx
-    obtain_dep ⟨hyX, hy⟩ := (read j y).mp hy
+      exact ⟨x, ⟨(stage.2.1 x).mpr ⟨(h.index.bound_l hxi).1, hxi⟩, Or.inl ⟨hjb, B, hjB, hxB⟩⟩⟩
+    · exact ⟨w, ⟨hwX, Or.inr ⟨hjb, rfl⟩⟩⟩
+  case unique =>
+    intro j hj x y hx hy
+    obtain_dep ⟨hxX, hx⟩ := hx
+    obtain_dep ⟨hyX, hy⟩ := hy
     rcases hx with ⟨hb, B, hjB, hxB⟩ | ⟨hb, rfl⟩ <;>
       rcases hy with ⟨hb', E, hjE, hyE⟩ | ⟨hb', rfl⟩
     · exact (h.eq_at_l ((stage.2.1 x).mp hxX).2 ((stage.2.1 y).mp hyX).2).mp
@@ -1035,10 +977,8 @@ theorem di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f : M.Doma
     · exact (hb' hb).elim
     · exact (hb hb').elim
     · rfl
-  obtain_dep ⟨a, ha, select⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η total unique
-    (fun j y _ hy => ((read j y).mp hy).1)
   refine_pack ⟨i, c, X, S, a, stage, by balance [fn0_of_function_l] , fun j y B hj hy hjB => ?_⟩
-  rcases ((read j y).mp ((select j y).mp hy).2).2 with ⟨_, E, hjE, hyE⟩ | ⟨hn, _⟩
+  rcases (((select j y).mp hy).2).2 with ⟨_, E, hjE, hyE⟩ | ⟨hn, _⟩
   · exact hf.2.2 j (hω.transitive (ZF.modelsKP hZF) b hb j hj) E (hf.bound_l hjE).2 B (hf.bound_l hjB).2 hjE hjB ▸ hyE
   · exact (hn hj).elim
 
@@ -1055,7 +995,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem smdl_pull_l {X Y f : M.Domain} (hX : ∃ x, M.mem x X)
+theoremₛ smdl_pull_l {X Y f} (hX : ∃ x, M.mem x X)
     (hf : M.IsSetFunctionFromTo I f X Y) (R : M.Domain) : ∃ c S, Smdl_d I c X S ∧
       ∀ x y u v, Rd_entry_d x u f → Rd_entry_d y v f → (Rd_entry_d x y S ↔ Rd_entry_d u v R) := by
   let ρ := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push R
@@ -1071,25 +1011,16 @@ theorem smdl_pull_l {X Y f : M.Domain} (hX : ∃ x, M.mem x X)
   exact ⟨fun ⟨_, _, a, b, ha, hb, hr⟩ => hf.1.2 x a u ha hx ▸ hf.1.2 y b v hb hy ▸ hr,
     fun hr => ⟨hf.input_mem_of_pairMember hx, hf.input_mem_of_pairMember hy, u, v, hx, hy, hr⟩⟩
 
-theorem di_relation_change_l {J L A p T R q C V c W : M.Domain}
+theoremₛ di_relation_change_l {J L A p T R q C V c W}
     (h : Di_system_d J L A p T R) (limit : Di_limit_d A p T R q C V) (hm : Smdl_d I c C W) :
     ∃ S, Di_system_d J L A p T S ∧ Di_limit_d A p T S q C W ∧
       ∀ x y i E H, Rd_entry_d x i p → Rd_entry_d y i p → Rd_entry_d x E q → Rd_entry_d y H q →
         (Rd_entry_d x y S ↔ Rd_entry_d E H W) := by
-  let ρ := ((⟨fun _ => p, fun _ => p⟩ : Env M 1).push q).push W
-  let φ : BinarySchema 3 := {
-    code := closedₛ .existsE (.existsE (.existsE (.conj (rd_entry_m (.bound 4) (.bound 2) (.bound 7))
-      (.conj (rd_entry_m (.bound 3) (.bound 2) (.bound 7)) (.conj
-        (rd_entry_m (.bound 4) (.bound 1) (.bound 6)) (.conj
-          (rd_entry_m (.bound 3) .newest (.bound 6)) (rd_entry_m (.bound 1) .newest (.bound 5)))))))) }
-  have sat x y : φ.denote ρ x y ↔ ∃ i E H, Rd_entry_d x i p ∧ Rd_entry_d y i p ∧
-      Rd_entry_d x E q ∧ Rd_entry_d y H q ∧ Rd_entry_d E H W := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨S, _, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
+  obtainₛ S, _rel, spec := ⟪x, y ∈ A |
+    ∃ i E H, Rd_entry_d(x, i, p) ∧ Rd_entry_d(y, i, p) ∧ Rd_entry_d(x, E, q) ∧ Rd_entry_d(y, H, q) ∧ Rd_entry_d(E, H, W)⟫ using I
   have read x y i E H (hx : Rd_entry_d x i p) (hy : Rd_entry_d y i p)
       (he : Rd_entry_d x E q) (hh : Rd_entry_d y H q) : Rd_entry_d x y S ↔ Rd_entry_d E H W := by
-    refine ((spec x y).trans (and_congr_right fun _ => and_congr_right fun _ => sat x y)).trans ⟨?_, ?_⟩
+    refine (spec x y).trans ⟨?_, ?_⟩
     · rintro ⟨_, _, _, E', H', _, _, he', hh', hr⟩
       exact (fn0_function_l (ZF.modelsKP hZF) limit.projection).1.2 x E' E he' he ▸
         (fn0_function_l (ZF.modelsKP hZF) limit.projection).1.2 y H' H hh' hh ▸ hr
@@ -1097,7 +1028,7 @@ theorem di_relation_change_l {J L A p T R q C V c W : M.Domain}
   have system : Di_system_d J L A p T S := { h with
     locality := fun x y hxy => by
       obtain_dep ⟨_, _, ht⟩ := (spec x y).mp hxy
-      obtain_dep ⟨i, _, _, hx, hy, _⟩ := (sat x y).mp ht
+      obtain_dep ⟨i, _, _, hx, hy, _⟩ := ht
       exact ⟨i, hx, hy⟩
     relation := fun x y i u v k hx hy hu hv hxu hyv => by
       obtain_dep ⟨E, _, he⟩ := limit.projection.2.1 x (h.index.bound_l hx).1
@@ -1134,7 +1065,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {Z : M.Domain}
 include hKP hZ
 local_alias "N" => rt_model_l Z nz
 
-theorem rt_di_order_l (J L : (N).Domain) (h : Di_order_d J L) : Di_order_d J.val L.val := by
+theoremₛ rt_di_order_l (J L : (N).Domain) (h : Di_order_d J L) : Di_order_d J.val L.val := by
   have ent := rt_entry_l hZ nz hKP.1
   refine ⟨fun i hi => (ent ..).mp (h.refl ⟨i, hZ J.val J.property i hi⟩ hi), ?_, ?_, ?_⟩
   · intro i j k hij hjk
@@ -1148,7 +1079,7 @@ theorem rt_di_order_l (J L : (N).Domain) (h : Di_order_d J L) : Di_order_d J.val
     obtain_dep ⟨k, hk, hik, hjk⟩ := h.directed ⟨i, hZ J.val J.property i hi⟩ ⟨j, hZ J.val J.property j hj⟩ hi hj
     exact ⟨k.val, hk, (ent ..).mp hik, (ent ..).mp hjk⟩
 
-theorem rt_di_system_l (J L A p T R : (N).Domain) (h : Di_system_d J L A p T R) :
+theoremₛ rt_di_system_l (J L A p T R : (N).Domain) (h : Di_system_d J L A p T R) :
     Di_system_d J.val L.val A.val p.val T.val R.val := by
   have ent := rt_entry_l hZ nz hKP.1
   have mem (f : (N).Domain) {x y} (h : Rd_entry_d x y f.val) := rd_entry_transitive_l hZ f.property h
@@ -1183,12 +1114,12 @@ theorem rt_di_system_l (J L A p T R : (N).Domain) (h : Di_system_d J L A p T R) 
         ((ent ..).mpr hxi) ((ent ..).mpr hyi) ((ent ..).mpr huj) ((ent ..).mpr hvj)
         ((ent ..).mpr hxu) ((ent ..).mpr hyv)).trans (ent ..))
 
-theorem rt_di_eq_l (T x y : (N).Domain) : Di_eq_d T x y ↔ Di_eq_d T.val x.val y.val := by
+theoremₛ rt_di_eq_l (T x y : (N).Domain) : Di_eq_d T x y ↔ Di_eq_d T.val x.val y.val := by
   have ent := rt_entry_l hZ nz hKP.1
   exact ⟨fun ⟨z, hx, hy⟩ => ⟨z.val, (ent ..).mp hx, (ent ..).mp hy⟩,
     fun ⟨z, hx, hy⟩ => ⟨⟨z, (rd_entry_transitive_l hZ T.property hx).2⟩, (ent ..).mpr hx, (ent ..).mpr hy⟩⟩
 
-theorem rt_di_rel_l (p T R x y : (N).Domain) :
+theoremₛ rt_di_rel_l (p T R x y) :
     Di_rel_d p T R x y ↔ Di_rel_d p.val T.val R.val x.val y.val := by
   have ent := rt_entry_l hZ nz hKP.1
   constructor
@@ -1200,7 +1131,7 @@ theorem rt_di_rel_l (p T R x y : (N).Domain) :
     exact_pack ⟨⟨i, ui.2⟩, ⟨u, ui.1⟩, ⟨v, vi.1⟩,
       (ent ..).mpr hui, (ent ..).mpr hvi, (ent ..).mpr hxu, (ent ..).mpr hyv, (ent ..).mpr huv⟩
 
-theorem rt_di_limit_l
+theoremₛ rt_di_limit_l
     (pair : ∀ a b, M.mem a Z → M.mem b Z → ∃ p, M.mem p Z ∧ Pair_d M p a b)
     (A p T R q C S : (N).Domain) (h : Di_limit_d A p T R q C S) :
     Di_limit_d A.val p.val T.val R.val q.val C.val S.val := by

@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rr_cross_capture_l {N T Γ Y S H k : M.Domain}
+theoremₛ rr_cross_capture_l {N T Γ Y S H k}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y Y)
     (hN : (smdl_structure_l I (R := T) nx).Models KP)
     (ey : Extensional (smdl_structure_l I (R := S) ny))
@@ -63,7 +63,7 @@ theorem rr_cross_capture_l {N T Γ Y S H k : M.Domain}
 
 
 /-- 共同切片内某个原对象的子集封闭传到当前模型的全部新子集。 -/
-theorem rr_cross_closed_l {N T Γ Y S H k b : M.Domain}
+theoremₛ rr_cross_closed_l {N T Γ Y S H k b}
     (nx : ∃ x, M.mem x N) (U β : (smdl_structure_l I (R := T) nx).Domain)
     (trans : (smdl_structure_l I (R := T) nx).TransitiveSet U)
     (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ M.PairMember I x U.val T)

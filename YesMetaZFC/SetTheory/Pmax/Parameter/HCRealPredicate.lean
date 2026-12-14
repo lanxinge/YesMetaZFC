@@ -32,8 +32,8 @@ local_alias "I" => kp_pair_l kp
 
 include Z in
 /-- 通过内部良基归纳，校准实数指向的节点值确实是相应自然数。 -/
-theorem kc_nat_value_l {ω z f g b e D T F x : M.Domain} (hw : M.IsOmega ω) (ef : Fn0_d ω ω e)
-    (cert : Kc_iso_d ω z f g b D T F x) (rows : Kc_nat_rows_d ω f g b e) {n i a : M.Domain}
+theoremₛ kc_nat_value_l {ω z f g b e D T F x} (hw : M.IsOmega ω) (ef : Fn0_d ω ω e)
+    (cert : Kc_iso_d ω z f g b D T F x) (rows : Kc_nat_rows_d ω f g b e) {n i a}
     (ni : Rd_entry_d n i e) (ia : Rd_entry_d i a F) : a = n := by
   obtain_dep ⟨R,wf,mems⟩ := wf_membership_l Z ω
   let ρ : Env M 2 := ⟨fun i => [e,F].get i,fun _ => ω⟩
@@ -66,7 +66,7 @@ theorem kc_nat_value_l {ω z f g b e D T F x : M.Domain} (hw : M.IsOmega ω) (ef
 
 include Z in
 /-- 如果根本身是实数，传递值域包含所有自然数，因而存在实际校准实数。 -/
-theorem kc_nat_rows_exists_l {ω z f g b D T F r : M.Domain} (hw : M.IsOmega ω)
+theoremₛ kc_nat_rows_exists_l {ω z f g b D T F r} (hw)
     (cert : Kc_iso_d ω z f g b D T F r) (rf : Fn0_d ω ω r) :
     ∃ e, Fn0_d ω ω e ∧ Kc_nat_rows_d ω f g b e ∧ ∀ n i, Rd_entry_d n i e ↔ M.mem n ω ∧ Rd_entry_d i n F := by
   have tr := cert.2.2.2.1
@@ -75,14 +75,10 @@ theorem kc_nat_rows_exists_l {ω z f g b D T F r : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨j,_,p,pair,pr⟩ := rf.2.1 n nw
     obtain_dep ⟨s,sp,ns⟩ := (kpair_union_l M pair n).mpr (.inl rfl)
     balance [tr, (tr p (tr r rT p pr) s sp)]
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
-  have sat n i : φ.denote ρ n i ↔ Rd_entry_d i n F := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨e,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω)
-    (fun n nw => (cert.2.2.2.2.2.1 n (nat n nw)).imp fun i hi => (sat n i).mpr hi.2)
-    (fun n _ i j a b => cert.inj_l ((sat n i).mp a) ((sat n j).mp b))
-    (fun n i _ h => cert.1 i (cert.fn_l.bound_l ((sat n i).mp h)).1)
-  have row n i := (read n i).trans (and_congr_right fun _ => sat n i)
+  obtainₛ e, fn, row := ⟪n ∈ ω ↦ i ∈ ω | Rd_entry_d(i, n, F)⟫ using I
+  case total => exact fun n nw => (cert.2.2.2.2.2.1 n (nat n nw)).imp fun i hi => hi.2
+  case unique => exact fun n _ i j a b => cert.inj_l a b
+  case bound => exact fun n i _ h => cert.1 i (cert.fn_l.bound_l h).1
   refine ⟨e,fn0_of_function_l kp fn,?_,row⟩
   intro n nw i iw ni
   have iv := ((row n i).mp ni).2
@@ -95,8 +91,8 @@ theorem kc_nat_rows_exists_l {ω z f g b D T F r : M.Domain} (hw : M.IsOmega ω)
     exact (cert.edge_l ((row m k).mp mk).2 iv).mpr mn
 
 include Z in
-private theorem kc_two_l {ω z f g b D T F x i j k a c p : M.Domain}
-    (cert : Kc_iso_d ω z f g b D T F x) (ia : Rd_entry_d i a F) (jc : Rd_entry_d j c F)
+private theoremₛ kc_two_l {ω z f g b D T F x i j k a c p}
+    (cert ia) (jc : Rd_entry_d j c F)
     (kp₀ : Rd_entry_d k p F) : Kc_two_d ω f g b i j k ↔ Pair_d M p a c := by
   have fn := fn0_function_l kp cert.fn_l
   constructor
@@ -123,9 +119,8 @@ private theorem kc_two_l {ω z f g b D T F x i j k a c p : M.Domain}
 
 include Z in
 /-- 配对节点的三行判据对应实际 Kuratowski 对，包括退化的单点情形。 -/
-theorem kc_pair_row_l {ω z f g b e D T F x n m k p : M.Domain} (hw : M.IsOmega ω)
-    (ef : Fn0_d ω ω e) (cert : Kc_iso_d ω z f g b D T F x) (rows : Kc_nat_rows_d ω f g b e)
-    (nw : M.mem n ω) (mw : M.mem m ω) (kp₀ : Rd_entry_d k p F) :
+theoremₛ kc_pair_row_l {ω z f g b e D T F x n m k p} (hw ef cert rows)
+    (nw : M.mem n ω) (mw : M.mem m ω) (kp₀) :
     Kc_pair_row_d ω f g b e n m k ↔ KPair_d M p n m := by
   have val {q i} (qi : Rd_entry_d q i e) : Rd_entry_d i q F := by
     obtain_dep ⟨qw,iw⟩ := ef.bound_l qi
@@ -152,9 +147,8 @@ theorem kc_pair_row_l {ω z f g b e D T F x n m k p : M.Domain} (hw : M.IsOmega 
 
 include Z in
 /-- 比较判据的两个方向分别覆盖坍塌根的全部元素和实数图的全部条目。 -/
-theorem kc_real_rows_l {ω z f g b e D T F x r : M.Domain} (hw : M.IsOmega ω)
-    (ef : Fn0_d ω ω e) (rf : Fn0_d ω ω r) (cert : Kc_iso_d ω z f g b D T F x)
-    (rows : Kc_nat_rows_d ω f g b e) : Kc_real_rows_d ω z f g b r e ↔ x = r := by
+theoremₛ kc_real_rows_l {ω z f g b e D T F x r} (hw ef rf) (cert : Kc_iso_d ω z f g b D T F x)
+    (rows) : Kc_real_rows_d ω z f g b r e ↔ x = r := by
   constructor
   · intro h
     apply Z.1.eq_of_same_members x r

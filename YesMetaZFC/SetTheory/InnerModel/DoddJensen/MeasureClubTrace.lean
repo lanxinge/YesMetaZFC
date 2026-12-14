@@ -14,8 +14,8 @@ open Definitional.Project Internal Ideal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_history_d.critical_sequence_l (Z : M.Models ZF)
-    {D X U α L Q G K V j b : M.Domain} (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
+theoremₛ Dj_history_d.critical_sequence_l (Z : M.Models ZF)
+    {D X U α L Q G K V j b} (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
     (lim : M.IsLimitOrdinal j) (jb : Rd_entry_d j b K) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ f C, M.IsCofinalOrdinalSequence I f j b ∧ M.IsContinuousOrdinalSequence I f j ∧ M.IsRangeOf I C f ∧
@@ -25,10 +25,10 @@ theorem Dj_history_d.critical_sequence_l (Z : M.Models ZF)
   have hj := (h.index_domain j).mpr ⟨b,jb⟩
   obtain_dep ⟨Y,W,d,S,sj⟩ := h.at_index_l jb
   have st := (h.stages j b Y W d S sj).1
-  obtain_dep ⟨f,res⟩ := ZF.exists_restriction Z I K j
+  obtainₛ f, res := ⟪K ↾ j⟫ using I
   have fn := res.isSetFunction h.index_function
   have dom := res.isDomainOf h.index_domain (h.diagram.order.ordinal.transitive j hj)
-  obtain_dep ⟨C,ran⟩ := ZF.exists_range_of_setFunction Z I fn dom
+  obtainₛ C, ran := ⟪ranₛ(f)⟫
   have read x : M.mem x C ↔ ∃ i, M.mem i j ∧ Rd_entry_d i x K :=
     (ran x).trans (exists_congr fun i => res.2 i x)
   have ord : M.IsOrdinalValuedSequence I f j :=
@@ -44,9 +44,8 @@ theorem Dj_history_d.critical_sequence_l (Z : M.Models ZF)
   have norm : M.IsContinuousOrdinalSequence I f j := by
     refine ⟨ord,?_⟩
     intro i hi a ha
-    obtain_dep ⟨g,r⟩ := ZF.exists_restriction Z I f i
-    obtain_dep ⟨T,ranT⟩ := ZF.exists_range_of_setFunction Z I (r.isSetFunction fn)
-      (r.isDomainOf dom (lim.1.transitive i hi))
+    obtainₛ g, r := ⟪f ↾ i⟫ using I
+    obtainₛ T, ranT := ⟪ranₛ(g)⟫ via r.isSetFunction fn, r.isDomainOf dom (lim.1.transitive i hi)
     have mem y : M.mem y T ↔ ∃ t, M.mem t i ∧ Rd_entry_d t y K :=
       (ranT y).trans (exists_congr fun t => (r.2 t y).trans
         ((and_congr_right fun _ => res.2 t y).trans ⟨fun p => ⟨p.1,p.2.2⟩,
@@ -56,11 +55,11 @@ theorem Dj_history_d.critical_sequence_l (Z : M.Models ZF)
       fun ⟨y,hy,xy⟩ => ((mem y).mp hy).imp fun t ht => ⟨y,ht.1,ht.2,xy⟩⟩
   exact ⟨f,C,cof,norm,ran,read⟩
 
-theorem Dj_history_d.club_trace_l (Z : M.Models ZF)
-    {ω D X U α L Q G K V j b Y W d S F : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
+theoremₛ Dj_history_d.club_trace_l (Z)
+    {ω D X U α L Q G K V j b Y W d S F}
+    (h)
     (hw : M.IsOmega ω) (wb : M.mem ω b) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP Z)) b)
-    (lim : M.IsLimitOrdinal j) (sj : Dj_at_d Q K V j b Y W d S) (Fcl : Oc_club_filter_d b F) :
+    (lim) (sj : Dj_at_d Q K V j b Y W d S) (Fcl : Oc_club_filter_d b F) :
     Ra_cut_d F Y W := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -98,10 +97,9 @@ theorem Dj_history_d.club_trace_l (Z : M.Models ZF)
     exact (measured AY ((Fcl A).mp AF).1).mpr AF
 
 /-- 比较阶段的载体可以用背景闭无界滤子直接重建。 -/
-theorem Dj_iterate_d.club_level_l (Z : M.Models ZF) {ω D X U j b Y W F : M.Domain}
+theoremₛ Dj_iterate_d.club_level_l (Z) {ω D X U j b Y W F}
     (p : Dj_iterate_d (ZF.modelsKP Z) D X U j b Y W)
-    (hw : M.IsOmega ω) (wb : M.mem ω b) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP Z)) b)
-    (lim : M.IsLimitOrdinal j) (Fcl : Oc_club_filter_d b F) :
+    (hw wb reg lim Fcl) :
     Ra_cut_d F Y W ∧ Ra_level_d F Y := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨α,L,Q,G,K,V,d,S,_,rec,sj⟩ := p

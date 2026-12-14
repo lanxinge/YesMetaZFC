@@ -38,7 +38,7 @@ def Derives {σ : Signature.{u, v, w}}
 namespace Provable
 
 /-- 自蕴含基础公理。 -/
-theorem self_implication {σ : Signature.{u, v, w}}
+theoremₛ self_implication {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     (formula : OpenFormula σ free) :
     Provable T (.imp formula formula) := by
@@ -58,7 +58,7 @@ theorem self_implication {σ : Signature.{u, v, w}}
   balance [modus_ponens, (modus_ponens hFirst hDistribution)]
 
 /-- 已证公式可加入一个无关前件。 -/
-theorem weakening {σ : Signature.{u, v, w}}
+theoremₛ weakening {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {formula : OpenFormula σ free} (extra : OpenFormula σ free)
     (hFormula : Provable T formula) :
@@ -67,7 +67,7 @@ theorem weakening {σ : Signature.{u, v, w}}
     (logical_axiom (.weakening formula extra))
 
 /-- 蕴含可逐点提升到同一个前件之下。 -/
-theorem imp_mono {σ : Signature.{u, v, w}}
+theoremₛ imp_mono {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {antecedent consequent : OpenFormula σ free}
     (guard : OpenFormula σ free)
@@ -83,7 +83,7 @@ end Provable
 namespace Context
 
 /-- 已证蕴含可穿过整个局部上下文。 -/
-theorem consequence {σ : Signature.{u, v, w}}
+theoremₛ consequence {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     (Γ : Context σ free)
     {antecedent consequent : OpenFormula σ free}
@@ -96,9 +96,9 @@ theorem consequence {σ : Signature.{u, v, w}}
       simpa [discharge] using ih (Provable.imp_mono head hImplication)
 
 /-- 全局 Hilbert 定理可提升到任意局部上下文。 -/
-theorem lift {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    (Γ : Context σ free) {formula : OpenFormula σ free}
+theoremₛ lift ..
+    {T} {free}
+    (Γ) {formula}
     (hFormula : Provable T formula) :
     Provable T (discharge Γ formula) := by
   induction Γ generalizing formula with
@@ -112,7 +112,7 @@ end Context
 namespace Derives
 
 /-- Hilbert 核中的证明可用于任意局部上下文。 -/
-theorem of_provable {σ : Signature.{u, v, w}}
+theoremₛ of_provable {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hFormula : Provable T formula) :
@@ -120,7 +120,7 @@ theorem of_provable {σ : Signature.{u, v, w}}
   Context.lift Γ hFormula
 
 /-- 逻辑公理可用于任意局部上下文。 -/
-theorem logical_axiom {σ : Signature.{u, v, w}}
+theoremₛ logical_axiom {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hAxiom : HilbertBaseAxiom σ formula) :
@@ -128,7 +128,7 @@ theorem logical_axiom {σ : Signature.{u, v, w}}
   of_provable (Provable.logical_axiom hAxiom)
 
 /-- 闭理论公理可用于任意 free 上下文与局部上下文。 -/
-theorem theory_axiom {σ : Signature.{u, v, w}}
+theoremₛ theory_axiom {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {sentence : Sentence σ}
     (hTheory : T sentence) :
@@ -136,7 +136,7 @@ theorem theory_axiom {σ : Signature.{u, v, w}}
   of_provable (Provable.theory_axiom hTheory)
 
 /-- 局部上下文成员可直接使用。 -/
-theorem assumption_of_mem {σ : Signature.{u, v, w}}
+theoremₛ assumption_of_mem {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hMem : formula ∈ Γ) :
@@ -163,7 +163,7 @@ theorem assumption_of_mem {σ : Signature.{u, v, w}}
 #print axioms assumption_of_mem
 
 /-- 上下文编码下的 modus ponens。 -/
-theorem modus_ponens {σ : Signature.{u, v, w}}
+theoremₛ modus_ponens {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {antecedent consequent : OpenFormula σ free}
@@ -188,7 +188,7 @@ theorem modus_ponens {σ : Signature.{u, v, w}}
       exact ih hAntecedent hStep
 
 /-- 演绎定理是上下文编码的定义等式。 -/
-theorem deduction {σ : Signature.{u, v, w}}
+theoremₛ deduction {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {antecedent consequent : OpenFormula σ free}
@@ -197,7 +197,7 @@ theorem deduction {σ : Signature.{u, v, w}}
   hBody
 
 /-- 演绎定理的双向形式。 -/
-theorem deduction_iff {σ : Signature.{u, v, w}}
+theoremₛ deduction_iff {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {antecedent consequent : OpenFormula σ free} :
@@ -206,7 +206,7 @@ theorem deduction_iff {σ : Signature.{u, v, w}}
   Iff.rfl
 
 /-- 单个 cut 由演绎定理与上下文 modus ponens 给出。 -/
-theorem cut {σ : Signature.{u, v, w}}
+theoremₛ cut {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {middle conclusion : OpenFormula σ free}
@@ -215,7 +215,7 @@ theorem cut {σ : Signature.{u, v, w}}
     Derives T Γ conclusion := by balance [modus_ponens, deduction]
 
 /-- 局部上下文沿成员包含关系弱化。 -/
-theorem context_weaken {σ : Signature.{u, v, w}}
+theoremₛ context_weaken {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ Δ : Context σ free} {formula : OpenFormula σ free}
     (hSubset : ∀ candidate, candidate ∈ Γ → candidate ∈ Δ)
@@ -232,34 +232,34 @@ theorem context_weaken {σ : Signature.{u, v, w}}
       balance [modus_ponens, assumption_of_mem, hSubset, List.mem_cons_self]
 
 /-- 在上下文头部加入一个假设。 -/
-theorem context_weaken_cons {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ : Context σ free} {assumption formula : OpenFormula σ free}
-    (hDerives : Derives T Γ formula) :
+theoremₛ context_weaken_cons ..
+    {T} {free}
+    {Γ} {assumption formula}
+    (hDerives) :
     Derives T (assumption :: Γ) formula :=
   context_weaken (fun _ hMem =>
     List.mem_cons_of_mem assumption hMem) hDerives
 
 /-- 在上下文右侧加入任意有限列表。 -/
-theorem context_weaken_append {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ Δ : Context σ free} {formula : OpenFormula σ free}
-    (hDerives : Derives T Γ formula) :
+theoremₛ context_weaken_append ..
+    {T} {free}
+    {Γ Δ} {formula}
+    (hDerives) :
     Derives T (Γ ++ Δ) formula :=
   context_weaken (fun _ hMem =>
     List.mem_append_left Δ hMem) hDerives
 
 /-- 在上下文左侧加入任意有限前缀。 -/
-theorem context_weaken_prefix {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {initial Γ : Context σ free} {formula : OpenFormula σ free}
-    (hDerives : Derives T Γ formula) :
+theoremₛ context_weaken_prefix ..
+    {T} {free}
+    {initial Γ} {formula}
+    (hDerives) :
     Derives T (initial ++ Γ) formula :=
   context_weaken (fun _ hMem =>
     List.mem_append_right initial hMem) hDerives
 
 /-- 交换最前面的两个局部假设。 -/
-theorem exchange {σ : Signature.{u, v, w}}
+theoremₛ exchange {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {left right formula : OpenFormula σ free}
@@ -275,7 +275,7 @@ theorem exchange {σ : Signature.{u, v, w}}
         | tail _ hTail => exact .tail right (.tail left hTail)) hDerives
 
 /-- 收缩重复的最前假设。 -/
-theorem contraction {σ : Signature.{u, v, w}}
+theoremₛ contraction {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free}
     {assumption formula : OpenFormula σ free}
@@ -291,25 +291,25 @@ theorem contraction {σ : Signature.{u, v, w}}
         | tail _ hTail => exact .tail assumption hTail) hDerives
 
 /-- 沿理论包含关系搬运局部推导。 -/
-theorem theory_weaken {σ : Signature.{u, v, w}}
+theoremₛ theory_weaken {σ : Signature.{u, v, w}}
     {T U : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hTheory : Theory.Extends U T)
-    (hDerives : Derives T Γ formula) :
+    (hDerives) :
     Derives U Γ formula :=
   Provable.theory_weakening hTheory hDerives
 
 /-- 同时扩大理论与局部上下文。 -/
-theorem monotone {σ : Signature.{u, v, w}}
-    {T U : Theory σ} {free : SortContext σ}
-    {Γ Δ : Context σ free} {formula : OpenFormula σ free}
-    (hTheory : Theory.Extends U T)
+theoremₛ monotone {σ}
+    {T U} {free}
+    {Γ Δ} {formula}
+    (hTheory)
     (hContext : ∀ candidate, candidate ∈ Γ → candidate ∈ Δ)
-    (hDerives : Derives T Γ formula) :
+    (hDerives) :
     Derives U Δ formula := by balance [context_weaken, theory_weaken]
 
 /-- 空理论、空上下文中的逻辑定理可用于任意理论和上下文。 -/
-theorem of_empty {σ : Signature.{u, v, w}}
+theoremₛ of_empty {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hDerives : Derives (Theory.empty : Theory σ) [] formula) :
@@ -318,7 +318,7 @@ theorem of_empty {σ : Signature.{u, v, w}}
     (theory_weaken (fun hTheory => False.elim hTheory) hDerives)
 
 /-- 有限多个已证明前提可一次性从结论证明中消去。 -/
-theorem multi_cut {σ : Signature.{u, v, w}}
+theoremₛ multi_cut {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ premises : Context σ free}
     {conclusion : OpenFormula σ free}
@@ -342,7 +342,7 @@ theorem multi_cut {σ : Signature.{u, v, w}}
       · exact hAfterHead
 
 /-- 把一组前提证明接到带独立右上下文的结论证明前。 -/
-theorem multi_cut_append {σ : Signature.{u, v, w}}
+theoremₛ multi_cut_append {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {left right premises : Context σ free}
     {conclusion : OpenFormula σ free}
@@ -363,7 +363,7 @@ theorem multi_cut_append {σ : Signature.{u, v, w}}
         | tail _ hTail => exact .tail head (ih hTail)
 
 /-- 单个中间公式的左右上下文拼接。 -/
-theorem cut_append {σ : Signature.{u, v, w}}
+theoremₛ cut_append {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {left right : Context σ free}
     {middle conclusion : OpenFormula σ free}
@@ -380,7 +380,7 @@ theorem cut_append {σ : Signature.{u, v, w}}
         exact .tail middle (List.mem_append_right left hRight)
 
 /-- 左理论中的证明可嵌入理论并。 -/
-theorem theory_union_left {σ : Signature.{u, v, w}}
+theoremₛ theory_union_left {σ : Signature.{u, v, w}}
     {left right : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hDerives : Derives left Γ formula) :
@@ -388,7 +388,7 @@ theorem theory_union_left {σ : Signature.{u, v, w}}
   hDerives.theory_weaken (fun hTheory => Or.inl hTheory)
 
 /-- 右理论中的证明可嵌入理论并。 -/
-theorem theory_union_right {σ : Signature.{u, v, w}}
+theoremₛ theory_union_right {σ : Signature.{u, v, w}}
     {left right : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hDerives : Derives right Γ formula) :

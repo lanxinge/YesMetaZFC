@@ -21,7 +21,7 @@ variable {ω δ V P R : M.Domain} {G : M.Domain → Prop} (hw : M.IsOmega ω)
 
 include hw woodin rank carrier in
 /-- 每个正规的较高秩层都容纳有界取值代表的全部图。 -/
-theorem ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsRegularCardinal I θ)
+theoremₛ ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsRegularCardinal I θ)
     (rW : V_d I θ W) {p jW : (ft_structure_l Z order generic).Domain}
     (image : Ft_image_d Z order generic W jW) (hp : (ft_structure_l Z order generic).mem p jW) :
     ∃ r : Ft_rep_m I G, Fe_bounded_d Z W r ∧ ft_class_l Z order generic r = p := by
@@ -38,8 +38,8 @@ theorem ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsReg
 
 include hw rank carrier in
 /-- 取常值像保持传递性，因而秩片段包含其元素的全部原始前驱。 -/
-theorem ct_image_transitive_l {W : M.Domain} (tr : M.TransitiveSet W)
-    {jW : (ft_structure_l Z order generic).Domain} (image : Ft_image_d Z order generic W jW) :
+theoremₛ ct_image_transitive_l .. (tr : M.TransitiveSet W)
+    {jW} (image) :
     (ft_structure_l Z order generic).TransitiveSet jW := by
   let φ : Formula 1 1 := Formula.forallMem .newest
     (Formula.forallMem .newest (.mem .newest (.bound 2)))
@@ -55,17 +55,17 @@ theorem ct_image_transitive_l {W : M.Domain} (tr : M.TransitiveSet W)
 
 include hw woodin carrier in
 /-- 任意有限组原始元素共属于一个实际的正规秩层的常值像。 -/
-theorem ct_rank_pair_cover_l (p s : (ft_structure_l Z order generic).Domain) :
+theoremₛ ct_rank_pair_cover_l (p s : (ft_structure_l Z order generic).Domain) :
     ∃ θ W jW, M.mem δ θ ∧ M.IsRegularCardinal I θ ∧ V_d I θ W ∧ Ft_image_d Z order generic W jW ∧
       (ft_structure_l Z order generic).mem p jW ∧ (ft_structure_l Z order generic).mem s jW := by
   induction p using Quotient.inductionOn with
   | h r =>
     induction s using Quotient.inductionOn with
     | h t =>
-      obtain_dep ⟨A,a⟩ := ZF.exists_range_of_setFunction Z I r.function r.domain
-      obtain_dep ⟨B,b⟩ := ZF.exists_range_of_setFunction Z I t.function t.domain
-      obtain_dep ⟨F,ab⟩ := KP.exists_pair (ZF.modelsKP Z) A B
-      obtain_dep ⟨D,fd⟩ := KP.exists_pair (ZF.modelsKP Z) F δ
+      obtainₛ A, a := ⟪ranₛ(r.graph)⟫ via r.function, r.domain
+      obtainₛ B, b := ⟪ranₛ(t.graph)⟫ via t.function, t.domain
+      obtainₛ F, ab := ⟪{A, B}⟫
+      obtainₛ D, fd := ⟪{F, δ}⟫
       obtain_dep ⟨θ,W,reg,_,rW,dW⟩ := ZFC.v_regular_cover_l I zC hw D
       have tr := v_transitive_l I rW
       have fW := tr D dW F ((fd F).mpr (.inl rfl))
@@ -90,8 +90,7 @@ variable (e : M.Domain → (extension_l M (ZFC.models_zf_l zC) P R P G).Domain) 
 
 include hw woodin rank carrier ei ef ground in
 /-- 坍塌的源是完整的原始秩片段，映射使用扩张内实际商图与实际递归图。 -/
-theorem ct_rank_collapse_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsRegularCardinal I θ)
-    (rW : V_d I θ W) {jW : (ft_structure_l Z order generic).Domain} (image : Ft_image_d Z order generic W jW) :
+theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
     ∃ A q C L U f, Fe_quotient_d Z (G := G) e W A q C L ∧ Wc_iso_d C L U f ∧
       (∀ p, (ft_structure_l Z order generic).mem p jW →
         ∃ x, (extension_l M Z P R P G).mem x U ∧ Fe_collapse_d Z order generic e W q f p x) ∧
@@ -151,7 +150,7 @@ local_alias "N" => ft_structure_l Z order generic
 
 include ZE in
 /-- 通过同一张地面代表图，把较小商送到较大秩坍塌。前驱齐全使所得图满足较小商的递归方程。 -/
-theorem ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
+theoremₛ ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     {A q C L U f A' q' C' L' U' f' : E.Domain}
     (qu : Fe_quotient_d Z (G := G) e W A q C L) (is : Wc_iso_d C L U f)
     (qu' : Fe_quotient_d Z (G := G) e W' A' q' C' L') (is' : Wc_iso_d C' L' U' f')
@@ -161,45 +160,39 @@ theorem ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     {p : (N).Domain} {x y : E.Domain}
     (px : Fe_collapse_d Z order generic e W q f p x)
     (py : Fe_collapse_d Z order generic e W' q' f' p y) : x = y := by
-  let η : Env E 3 := ⟨fun i => [q,q',f'].get i,fun _ => q⟩
-  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ t d,
-    ⌜rd_entry0_m⌝ₚ(t,⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(t,d,⌜(.bound 3 : Term 5)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(d,⌜(.newest : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
-  have sat a z : φ.denote η a z ↔ ∃ t d, Rd_entry_d t a q ∧ Rd_entry_d t d q' ∧ Rd_entry_d d z f' := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l ZE.1,Definitional.Term.eval_weaken]
-    rfl
-  have decode {a z} (h : φ.denote η a z) :
+  have decode {a z} (h : ∃ t d, Rd_entry_d t a q ∧ Rd_entry_d t d q' ∧ Rd_entry_d d z f') :
       ∃ p, Fe_corresponds_d Z order generic e W q p a ∧ Fe_collapse_d Z order generic e W' q' f' p z := by
-    obtain_dep ⟨t,d,ta,td,dz⟩ := (sat _ _).mp h
+    obtain_dep ⟨t,d,ta,td,dz⟩ := h
     obtain ⟨r,hr,rfl⟩ := (qu.representatives t).mp (qu.function.bound_l ta).1
     have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
     exact ⟨_,⟨r,hr,rfl,ta⟩,d,⟨r,hr',rfl,td⟩,dz⟩
   have encode {a z p} (pa : Fe_corresponds_d Z order generic e W q p a)
-      (pz : Fe_collapse_d Z order generic e W' q' f' p z) : φ.denote η a z := by
+      (pz : Fe_collapse_d Z order generic e W' q' f' p z) : ∃ t d, Rd_entry_d t a q ∧ Rd_entry_d t d q' ∧ Rd_entry_d d z f' := by
     obtain_dep ⟨r,hr,rfl,ra⟩ := pa
     obtain_dep ⟨d,pd,dz⟩ := pz
     have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
     obtain_dep ⟨b,_,rb⟩ := qu'.function.2.1 (e r.graph) ((qu'.representatives _).mpr ⟨r,hr',rfl⟩)
     have br : Fe_corresponds_d Z order generic e W' q' _ b := ⟨r,hr',rfl,rb⟩
     have eq := (br.equality_l Z order generic qu' pd).mp rfl
-    exact (sat _ _).mpr ⟨_,d,ra,eq ▸ rb,dz⟩
-  obtain_dep ⟨K,kFn,kLaw⟩ := ZF.exists_setFunctionFromTo_of_denote ZE (kp_pair_l (ZF.modelsKP ZE)) φ η
-    (source := C) (target := U')
-    (fun a ha => by
-      obtain_dep ⟨p,_,r,hr,rfl,ra⟩ := back a ha
-      have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
-      obtain_dep ⟨b,hb,rb⟩ := qu'.function.2.1 (e r.graph) ((qu'.representatives _).mpr ⟨r,hr',rfl⟩)
-      obtain_dep ⟨z,_,bz⟩ := is'.function.2.1 b hb
-      exact ⟨z,(sat _ _).mpr ⟨_,b,ra,rb,bz⟩⟩)
-    (fun a _ x y ax ay => by
-      obtain_dep ⟨p,pa,px⟩ := decode ax
-      obtain_dep ⟨r,ra,ry⟩ := decode ay
-      balance [Iff.mp, px.equality_l, ((pa.equality_l Z order generic qu ra).mpr rfl)])
-    (fun a _ _ az => by
-      obtain_dep ⟨_,_,pz⟩ := decode az
-      balance [pz.target_l])
+    exact ⟨_,d,ra,eq ▸ rb,dz⟩
+  obtainₛ K, kFn, kLaw := ⟪a ∈ C ↦ z ∈ U' |
+    ∃ t d, Rd_entry_d(t, a, q) ∧ Rd_entry_d(t, d, q') ∧ Rd_entry_d(d, z, f')⟫ using (kp_pair_l (ZF.modelsKP ZE))
+  case total =>
+    intro a ha
+    obtain_dep ⟨p,_,r,hr,rfl,ra⟩ := back a ha
+    have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
+    obtain_dep ⟨b,hb,rb⟩ := qu'.function.2.1 (e r.graph) ((qu'.representatives _).mpr ⟨r,hr',rfl⟩)
+    obtain_dep ⟨z,_,bz⟩ := is'.function.2.1 b hb
+    exact ⟨z,⟨_,b,ra,rb,bz⟩⟩
+  case unique =>
+    intro a _ x y ax ay
+    obtain_dep ⟨p,pa,px⟩ := decode ax
+    obtain_dep ⟨r,ra,ry⟩ := decode ay
+    balance [Iff.mp, px.equality_l, ((pa.equality_l Z order generic qu ra).mpr rfl)]
+  case bound =>
+    intro a _ _ az
+    obtain_dep ⟨_,_,pz⟩ := decode az
+    balance [pz.target_l]
   have k := fn0_of_function_l (ZF.modelsKP ZE) kFn
   have eqn (a z : E.Domain) (az : Rd_entry_d a z K) (w : E.Domain) :
       E.mem w z ↔ ∃ b, E.mem b C ∧ Rd_entry_d b a L ∧ Rd_entry_d b w K := by

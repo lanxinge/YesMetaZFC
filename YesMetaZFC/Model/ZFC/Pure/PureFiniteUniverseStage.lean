@@ -24,7 +24,7 @@ noncomputable def universeGraph : Formula ℒ [] [setSort] := openFormula PureSe
 noncomputable def hereditaryCondition : Formula S [] [s] := Nonlogical.BasicSetTheory.hereditarily_finite_condition (.fvar .here)
 noncomputable def hereditaryGraph : Formula ℒ [] [setSort] := openFormula PureSetStage.interpretation hereditaryCondition
 
-theorem universe_functional (hℳ : Theory.Models ℳ theory) :
+theoremₛ universe_functional (hℳ : Theory.Models ℳ theory) :
     ∃ output : Carrier ℳ, universeGraph.satisfies (templateEnv (.cons output .nil)) ∧
       ∀ other, universeGraph.satisfies (templateEnv (.cons other .nil)) → other = output := by
   let output := (PureSetStage.expansion hℳ).function .union
@@ -53,7 +53,7 @@ noncomputable def interpretation : Interpretation S ℒ where
     | .isHereditarilyFinite => hereditaryGraph
     | symbol => PureSetStage.interpretation.relation symbol
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.finiteUniverse]
     (PureSetStage.functional hℳ) ?_ ?_
   · rfl
@@ -62,38 +62,38 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     exact universe_functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_preserved (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureSetStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureSetStage.expansion hℳ).function symbol args := by
   exact function_regraph _ _ _ _ (PureSetStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
-theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureSetStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureSetStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureSetStage.realizes hℳ, realizes hℳ]
 
-theorem universe_specification (hℳ : Theory.Models ℳ theory) (output : Carrier ℳ) :
+theoremₛ universe_specification (hℳ) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .finiteUniverse (universeSpec) .nil output :=
   ((realizes hℳ).function .finiteUniverse .nil output).symm.trans
     ((openFormula_correct (PureSetStage.expansion hℳ) (PureSetStage.realizes hℳ) universeSpec (.cons output .nil)).trans
       (transfer hℳ universeSpec rfl (.cons output .nil)))
-theorem universe_axiom (hℳ : Theory.Models ℳ theory) :
+theoremₛ universe_axiom (hℳ) :
     Nonlogical.BasicSetTheory.finite_universe_definition_axiom.satisfies
       (templateEnv .nil : Env (expansion hℳ).model [] []) :=
   (universe_specification hℳ _).mp rfl
-theorem hereditary_definition (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) :
+theoremₛ hereditary_definition (hℳ) (input : Carrier ℳ) :
     (expansion hℳ).relation .isHereditarilyFinite (.cons input .nil) ↔
       hereditaryCondition.satisfies (templateEnv (.cons input .nil) : Env (expansion hℳ).model [] [s]) := by
   balance [realizes_definition, realizes, Eq.refl]
-theorem hereditary_instance (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
+theoremₛ hereditary_instance (hℳ) {bound free}
     (env : Env (expansion hℳ).model bound free) (input : Term S bound free s) :
     (Nonlogical.BasicSetTheory.hereditarily_finite_definition_instance input).satisfies env := by
   balance [hereditary_definition]
-theorem dependencies_covered :
+theoremₛ dependencies_covered :
     formulaCovered PureSetStage.functionCovered PureNaturalRelations.relationCovered universeSpec = true ∧
     formulaCovered PureSetStage.functionCovered PureNaturalRelations.relationCovered hereditaryCondition = true := ⟨rfl,rfl⟩
 

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Project.Ord.Syntax
-import YesMetaZFC.SetTheory.Ord.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory.Ordinal
 import YesMetaZFC.SetTheory.Ord.Basic
 import YesMetaZFC.SetTheory.Ord.Induction
 import YesMetaZFC.SetTheory.Ord.Recursion

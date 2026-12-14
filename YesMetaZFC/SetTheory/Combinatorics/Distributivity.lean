@@ -28,7 +28,7 @@ private set_predicate Sp_dense_row_d / sp_dense_row_m (ω C i D) in M using I :=
     ∀ X, X ∈ D ↔ Sp_unsplit_inf_d(ω, F, X)⟫
 
 /-- 分裂族沿共尾列截成小族。各小族留下的未分裂集形成稠密开集，全部稠密集无公共点。 -/
-theorem sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
+theoremₛ sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (ss : M.IsCardinal I s) (hs : Sp_s_d I ω P s)
     (cf : M.IsCofinality I κ s) : ∃ G, M.CardinalLessOrEqual I G κ ∧ Sp_h_witness_d I ω G := by
   let h := ZFC.models_zf_l Z
@@ -45,13 +45,10 @@ theorem sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
   obtain ⟨_, A, af, ar⟩ := ZFC.collect_choice_l I Z φ ρ κ (by
     intro i ik
     obtain ⟨B, _, ib⟩ := CC.2.2 i ik
-    let ψ : UnarySchema 2 := {code := closedₛ (sp_unsplit_inf_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-    let η := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B
-    have view X : ψ.denote η X ↔ Sp_unsplit_inf_d I ω B X := readₛ sp_unsplit_inf_sat_l I h.1 ..
-    obtain ⟨D, dd⟩ := ZF.separation_exists_d h ψ η P
+    obtainₛ D, dd := ⟪X ∈ P | Sp_unsplit_inf_d(ω, B, X)⟫ using I
     exact ⟨D, (sat i D).mpr ⟨B, ib, fun X =>
-      (dd X).trans ⟨fun hx => (view X).mp hx.2, fun hx => ⟨(hP X).mpr hx.1.1, (view X).mpr hx⟩⟩⟩⟩)
-  obtain ⟨G, gr⟩ := ZF.exists_range_of_setFunction h I af.1 af.2.1
+      (dd X).trans ⟨fun hx => hx.2, fun hx => ⟨(hP X).mpr hx.1.1, hx⟩⟩⟩⟩)
+  obtainₛ G, gr := ⟪ranₛ(A)⟫
   have ag : M.IsSetFunctionFromTo I A κ G := ⟨af.1, af.2.1, fun i ik =>
     (af.2.2 i ik).imp fun D hD => ⟨(gr D).mpr ⟨i, hD.2⟩, hD.2⟩⟩
   have count := ZF.ordinal_image_bound_l I h cf.isCardinal.1
@@ -66,7 +63,7 @@ theorem sp_h_le_cf_s_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω)
     refine ⟨fun X xd => ((dd X).mp xd).1, ?_, ?_⟩
     · intro X hx
       obtain ⟨Y, yx, yi, yb⟩ := sp_small_unsplit_on_l I h hw hP ss.1 hs as bs hx.1 hx.2
-      obtain ⟨O, emp⟩ := KP.exists_empty (ZF.modelsKP h)
+      obtainₛ O, emp := ⟪∅[M]⟫
       exact ⟨Y, (dd Y).mpr ⟨⟨fun x hy => hx.1 x (yx x hy), yi⟩, yb⟩,
         O, ZF.finite_empty_l I h hw emp, fun x hy => Or.inl (yx x hy)⟩
     · intro X xd Y yi yx

@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 /-! # 无附加公理的稳定集合树
 
 载体保留小分支良基树；对象等号是逐层稳定双模拟，不取商。
@@ -14,9 +14,9 @@ universe u v
 class St (p : Prop) : Prop where
   elim : (¬¬p) → p
 
-theorem nn_in {p : Prop} (h : p) : ¬¬p := fun n => n h
+theoremₛ nn_in {p} (h : p) : ¬¬p := fun n => n h
 
-theorem st_use {p q : Prop} [St q] (h : ¬¬p) (f : p → q) : q :=
+theoremₛ st_use {p q} [St q] (h : ¬¬p) (f : p → q) : q :=
   St.elim (fun n => h (fun hp => n (f hp)))
 
 noncomputable instance st_false : St False := ⟨fun h => h id⟩
@@ -32,15 +32,15 @@ noncomputable instance st_and {p q : Prop} [St p] [St q] : St (p ∧ q) :=
 noncomputable instance st_iff {p q : Prop} [St p] [St q] : St (p ↔ q) :=
   ⟨fun h => ⟨st_use h Iff.mp, st_use h Iff.mpr⟩⟩
 
-theorem st_cases {q : Prop} [St q] (p : Prop) (h : p → q) (k : ¬p → q) : q :=
+theoremₛ st_cases {q} [St q] (p : Prop) (h : p → q) (k : ¬p → q) : q :=
   St.elim (fun n => n (k (fun hp => n (h hp))))
 
-theorem nn_congr {p q : Prop} (h : p ↔ q) : (¬¬p) ↔ ¬¬q :=
+theoremₛ nn_congr {p q} (h : p ↔ q) : (¬¬p) ↔ ¬¬q :=
   ⟨fun k => st_use k (fun hp => nn_in (h.mp hp)),
    fun k => st_use k (fun hq => nn_in (h.mpr hq))⟩
 
 /-- 双条件的逐向组合，避免库中经命题等号运输的版本。 -/
-theorem st_iff_congr {p p' q q' : Prop} (h : p ↔ p') (k : q ↔ q') :
+theoremₛ st_iff_congr {p p' q q'} (h : p ↔ p') (k : q ↔ q') :
     (p ↔ q) ↔ (p' ↔ q') :=
   ⟨fun e => h.symm.trans (e.trans k), fun e => h.trans (e.trans k.symm)⟩
 
@@ -60,16 +60,16 @@ noncomputable def eq : V.{u} → V.{u} → Prop
 noncomputable instance eq_st (a b : V.{u}) : St (eq a b) := by
   cases a; cases b; exact st_and
 
-theorem eq_refl : ∀ a : V.{u}, eq a a
+theoremₛ eq_refl : ∀ a : V.{u}, eq a a
   | .sup _ f => ⟨fun i => nn_in ⟨i, eq_refl (f i)⟩,
                   fun i => nn_in ⟨i, eq_refl (f i)⟩⟩
 
-theorem eq_symm : ∀ {a b : V.{u}}, eq a b → eq b a
+theoremₛ eq_symm : ∀ {a b : V.{u}}, eq a b → eq b a
   | .sup _ _, .sup _ _, h =>
       ⟨fun j => st_use (h.2 j) (fun ⟨i, e⟩ => nn_in ⟨i, eq_symm e⟩),
        fun i => st_use (h.1 i) (fun ⟨j, e⟩ => nn_in ⟨j, eq_symm e⟩)⟩
 
-theorem eq_trans : ∀ {a b c : V.{u}}, eq a b → eq b c → eq a c
+theoremₛ eq_trans : ∀ {a b c : V.{u}}, eq a b → eq b c → eq a c
   | .sup _ _, .sup _ _, .sup _ _, h, k =>
       ⟨fun i => st_use (h.1 i) (fun ⟨j, e⟩ =>
         st_use (k.1 j) (fun ⟨l, d⟩ => nn_in ⟨l, eq_trans e d⟩)),
@@ -80,13 +80,13 @@ noncomputable def mem (a b : V.{u}) : Prop := ¬¬∃ i, eq a (b.elem i)
 noncomputable instance : Membership V.{u} V.{u} := ⟨fun b a => mem a b⟩
 noncomputable instance mem_st (a b : V.{u}) : St (a ∈ b) := st_not
 
-theorem elem_mem (a : V.{u}) (i : a.idx) : a.elem i ∈ a := nn_in ⟨i, eq_refl _⟩
+theoremₛ elem_mem (a : V.{u}) (i : a.idx) : a.elem i ∈ a := nn_in ⟨i, eq_refl _⟩
 
-theorem mem_left {a b c : V.{u}} (e : eq a b) : a ∈ c ↔ b ∈ c :=
+theoremₛ mem_left {a b c : V.{u}} (e : eq a b) : a ∈ c ↔ b ∈ c :=
   ⟨fun h => st_use h (fun ⟨i, d⟩ => nn_in ⟨i, eq_trans (eq_symm e) d⟩),
    fun h => st_use h (fun ⟨i, d⟩ => nn_in ⟨i, eq_trans e d⟩)⟩
 
-theorem mem_right {a b c : V.{u}} (e : eq b c) : a ∈ b ↔ a ∈ c := by
+theoremₛ mem_right {a b c : V.{u}} (e : eq b c) : a ∈ b ↔ a ∈ c := by
   cases b with | sup ι f =>
     cases c with | sup κ g =>
       exact ⟨fun h => st_use h (fun ⟨i, d⟩ =>
@@ -94,26 +94,26 @@ theorem mem_right {a b c : V.{u}} (e : eq b c) : a ∈ b ↔ a ∈ c := by
         fun h => st_use h (fun ⟨j, d⟩ =>
         st_use (e.2 j) (fun ⟨i, k⟩ => nn_in ⟨i, eq_trans d (eq_symm k)⟩))⟩
 
-theorem ext {a b : V.{u}} (h : ∀ x, x ∈ a ↔ x ∈ b) : eq a b := by
+theoremₛ ext {a b : V.{u}} (h : ∀ x, x ∈ a ↔ x ∈ b) : eq a b := by
   cases a with | sup ι f =>
     cases b with | sup κ g =>
       exact ⟨fun i => (h (f i)).mp (elem_mem (.sup ι f) i),
         fun j => st_use ((h (g j)).mpr (elem_mem (.sup κ g) j))
           (fun ⟨i, e⟩ => nn_in ⟨i, eq_symm e⟩)⟩
 
-theorem eq_iff (a b : V.{u}) : eq a b ↔ ∀ x, x ∈ a ↔ x ∈ b :=
+theoremₛ eq_iff (a b : V.{u}) : eq a b ↔ ∀ x, x ∈ a ↔ x ∈ b :=
   ⟨fun e _ => mem_right e, ext⟩
 
-theorem eq_congr {a b c d : V.{u}} (h : eq a c) (k : eq b d) : eq a b ↔ eq c d :=
+theoremₛ eq_congr {a b c d : V.{u}} (h : eq a c) (k : eq b d) : eq a b ↔ eq c d :=
   ⟨fun e => eq_trans (eq_symm h) (eq_trans e k),
    fun e => eq_trans h (eq_trans e (eq_symm k))⟩
 
-theorem mem_congr {a b c d : V.{u}} (h : eq a c) (k : eq b d) : a ∈ b ↔ c ∈ d :=
+theoremₛ mem_congr {a b c d} (h : eq a c) (k) : a ∈ b ↔ c ∈ d :=
   (mem_left h).trans (mem_right k)
 
 /-- 结构归纳运输到全部等价呈现；只消去稳定存在到稳定结论。 -/
-theorem mem_ind {p : V.{u} → Prop} [∀ x, St (p x)]
-    (h : ∀ x, (∀ y, y ∈ x → p y) → p x) (a : V.{u}) : p a := by
+theoremₛ mem_ind {p : V.{u} → Prop} [∀ x, St (p x)]
+    (h : ∀ x, (∀ y, y ∈ x → p y) → p x) (a) : p a := by
   have k : ∀ b c : V.{u}, eq c b → p c := by
     intro b
     induction b with
@@ -124,7 +124,7 @@ theorem mem_ind {p : V.{u} → Prop} [∀ x, St (p x)]
   exact k a a (eq_refl a)
 
 /-- 基础的原经典极小元句子，不附加元层成员可访问性前提。 -/
-theorem foundation (a : V.{u}) :
+theoremₛ foundation (a) :
     (¬¬∃ x, x ∈ a) → ¬¬∃ x, x ∈ a ∧ ∀ y, y ∈ a → ¬ y ∈ x := by
   intro h n
   -- 若没有极小成员，成员归纳就逐层排除整个 a 的所有成员。
@@ -133,12 +133,12 @@ theorem foundation (a : V.{u}) :
   exact h (fun ⟨x, hx⟩ => k x hx)
 
 noncomputable def empty : V.{u} := .sup PEmpty PEmpty.elim
-theorem empty_mem (x : V.{u}) : ¬ x ∈ empty := fun h => h (fun ⟨i, _⟩ => i.elim)
+theoremₛ empty_mem (x : V.{u}) : ¬ x ∈ empty := fun h => h (fun ⟨i, _⟩ => i.elim)
 
 noncomputable def sep (a : V.{u}) (p : V.{u} → Prop) : V.{u} :=
   .sup {i : a.idx // p (a.elem i)} (fun i => a.elem i.val)
 
-theorem sep_mem (a x : V.{u}) (p : V.{u} → Prop) [∀ x, St (p x)]
+theoremₛ sep_mem (a x) (p : V.{u} → Prop) [∀ x, St (p x)]
     (h : ∀ {x y}, eq x y → p x → p y) :
     x ∈ sep a p ↔ x ∈ a ∧ p x := by
   constructor
@@ -154,7 +154,7 @@ noncomputable instance sub_st (a b : V.{u}) : St (sub a b) := st_all
 noncomputable def power (a : V.{u}) : V.{u} :=
   .sup (a.idx → Prop) (fun p => .sup {i : a.idx // p i} (fun i => a.elem i.val))
 
-theorem power_mem (a x : V.{u}) : x ∈ power a ↔ sub x a := by
+theoremₛ power_mem (a x) : x ∈ power a ↔ sub x a := by
   constructor
   · intro h y hy
     apply st_use h
@@ -171,7 +171,7 @@ theorem power_mem (a x : V.{u}) : x ∈ power a ↔ sub x a := by
 noncomputable def union (a : V.{u}) : V.{u} :=
   .sup ((i : a.idx) × (a.elem i).idx) (fun i => (a.elem i.1).elem i.2)
 
-theorem union_mem (a x : V.{u}) : x ∈ union a ↔ ¬¬∃ y, y ∈ a ∧ x ∈ y := by
+theoremₛ union_mem (a x) : x ∈ union a ↔ ¬¬∃ y, y ∈ a ∧ x ∈ y := by
   constructor
   · intro h
     exact st_use h (fun ⟨⟨i, j⟩, e⟩ => nn_in ⟨a.elem i, elem_mem a i, nn_in ⟨j, e⟩⟩)
@@ -184,7 +184,7 @@ theorem union_mem (a x : V.{u}) : x ∈ union a ↔ ¬¬∃ y, y ∈ a ∧ x ∈
 noncomputable def pair (a b : V.{u}) : V.{u} :=
   .sup (ULift Bool) (fun i => match i.down with | false => a | true => b)
 
-theorem pair_mem (a b x : V.{u}) : x ∈ pair a b ↔ ¬¬(eq x a ∨ eq x b) := by
+theoremₛ pair_mem (a b x) : x ∈ pair a b ↔ ¬¬(eq x a ∨ eq x b) := by
   constructor
   · intro h
     apply st_use h
@@ -199,7 +199,7 @@ theorem pair_mem (a b x : V.{u}) : x ∈ pair a b ↔ ¬¬(eq x a ∨ eq x b) :=
 noncomputable def succ (a : V.{u}) : V.{u} :=
   .sup (Sum a.idx PUnit) (fun i => match i with | .inl i => a.elem i | .inr _ => a)
 
-theorem succ_mem (a x : V.{u}) : x ∈ succ a ↔ ¬¬(x ∈ a ∨ eq x a) := by
+theoremₛ succ_mem (a x) : x ∈ succ a ↔ ¬¬(x ∈ a ∨ eq x a) := by
   constructor
   · intro h
     apply st_use h
@@ -214,7 +214,7 @@ theorem succ_mem (a x : V.{u}) : x ∈ succ a ↔ ¬¬(x ∈ a ∨ eq x a) := by
     | inl hx => exact st_use hx (fun ⟨i, e⟩ => nn_in ⟨.inl i, e⟩)
     | inr e => exact nn_in ⟨.inr ⟨⟩, e⟩
 
-theorem succ_eq {a b : V.{u}} (e : eq a b) : eq (succ a) (succ b) :=
+theoremₛ succ_eq {a b} (e) : eq (succ a) (succ b) :=
   ext (fun x => (succ_mem a x).trans ((nn_congr
     ⟨fun h => h.elim (fun hx => Or.inl ((mem_right e).mp hx))
       (fun d => Or.inr (eq_trans d e)),
@@ -224,11 +224,11 @@ theorem succ_eq {a b : V.{u}} (e : eq a b) : eq (succ a) (succ b) :=
 noncomputable def nat : Nat → V.{u} | 0 => empty | n+1 => succ (nat n)
 noncomputable def omega : V.{u} := .sup (ULift Nat) (fun i => nat i.down)
 
-theorem omega_zero : empty ∈ omega.{u} := nn_in ⟨⟨0⟩, eq_refl _⟩
-theorem omega_succ {a : V.{u}} (h : a ∈ omega) : succ a ∈ omega :=
+theoremₛ omega_zero : empty ∈ omega.{u} := nn_in ⟨⟨0⟩, eq_refl _⟩
+theoremₛ omega_succ {a : V.{u}} (h : a ∈ omega) : succ a ∈ omega :=
   st_use h (fun ⟨⟨n⟩, e⟩ => nn_in ⟨⟨n+1⟩, succ_eq e⟩)
 
-theorem nontrivial : ¬ eq empty.{u} (succ empty) := by
+theoremₛ nontrivial : ¬ eq empty.{u} (succ empty) := by
   intro h
   exact empty_mem empty ((mem_right h).mpr ((succ_mem _ _).mpr (nn_in (Or.inr (eq_refl _)))))
 

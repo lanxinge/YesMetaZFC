@@ -12,8 +12,8 @@ open Definitional.Project Internal LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} {ω κ U : M.Domain}
 
-theorem im_rd_closed_l {N : Structure} (k : M.Models KP) (l : N.Models KP)
-    {e : N.Domain → M.Domain} (im : Im_d (M := M) (N := N) e) {H : N.Domain}
+theoremₛ im_rd_closed_l {N} (k : M.Models KP) (l : N.Models KP)
+    {e} (im : Im_d (M := M) (N := N) e) {H}
     (cl : Rd_closed_d H) : Rd_closed_d (e H) := by
   intro f a b c ha hb hc y val
   obtain_dep ⟨x, xh, rfl⟩ := (im.full H a).mp ha
@@ -27,7 +27,7 @@ theorem im_rd_closed_l {N : Structure} (k : M.Models KP) (l : N.Models KP)
     (abs.mp ((rd_graph_sat_l l ρ _ _ _ _ _).mpr hv))
   exact rd_fun_unique_l k.1 out val ▸ im.mem_l.mpr vh
 
-theorem h_rd_closed_l (C : M.Models ZFC) {τ H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ h_rd_closed_l (C : M.Models ZFC) {τ H} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal τ) (wt : M.mem ω τ)
     (hh : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) τ H) : Rd_closed_d H := by
   let Z := ZFC.models_zf_l C
@@ -48,14 +48,14 @@ local_alias "l" => ZF.modelsKP W
 local_alias "J" => kp_pair_l l
 include hw ok wk
 
-theorem Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
+theoremₛ Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
     ∃ H, Dj_core_d k ω H ∧ M.TransitiveSet H ∧ Ra_closed_d U H ∧
       (∀ x, M.mem x H → Dj_small_d k ω κ x) ∧
       ∀ T, M.TransitiveSet T → Dj_small_d k ω κ T → M.mem T H := by
   let d : D.Domain := ⟨κ, dj_core_ordinal_l Z κ ok⟩
   have im := dj_core_inner_l Z ω
   have od := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := d)).mpr ok
-  obtain_dep ⟨w, wo⟩ := ZF.exists_omega W
+  obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k Subtype.val im.inj im.full wo hw
   have wd : D.mem w d := Eq.mpr (congrArg (fun a => M.mem a κ) eq) wk
   obtain_dep ⟨τ, ht⟩ := ZF.exists_hartogsNumber W J d
@@ -88,7 +88,7 @@ theorem Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
     have size := dj_small_core_l Z hw (a := a) (d := d) sm
     exact (hh a).mpr (ZF.hmem_of_subset_l J W lim ta (fun _ h => h) dt size)
 
-theorem Dj_amen_d.step_l {X Y : M.Domain} (amen : Dj_amen_d k ω κ U) (tx : M.TransitiveSet X)
+theoremₛ Dj_amen_d.step_l {X Y} (amen) (tx : M.TransitiveSet X)
     (size : Dj_small_d k ω κ X) (step : Ja_step_d U X Y) :
     ∀ R, M.mem R Y → Dj_small_d k ω κ R := by
   obtain_dep ⟨H, _, tr, cl, low, high⟩ := amen.closed_l C hw ok wk

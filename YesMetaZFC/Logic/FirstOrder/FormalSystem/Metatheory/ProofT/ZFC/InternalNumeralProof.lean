@@ -17,7 +17,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem instance_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ instance_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (body : SetOpenFormula [.set]) {input named : 𝒩.Carrier .set}
     (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
@@ -27,10 +27,8 @@ theorem instance_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (numeral_natural h𝒩 depth) (omega_closed h𝒩).1 hInput hNamed hGraph) body
 
 /-- 数码图和实例证明足以构造当前证明图接受的存在句子证明。 -/
-theorem exists_introduction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula [.set]) {input named proof : 𝒩.Carrier .set}
-    (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
-    (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named)
+theoremₛ exists_introduction (h𝒩 body) {input named proof : 𝒩.Carrier .set}
+    (hInput hNamed hGraph)
     (hProof : mem 𝒩 proof (w 𝒩)) (hDerives : CodeProof 𝒩 proof (formula 𝒩 (fun _ => named) body)) :
     ∃ result, mem 𝒩 result (w 𝒩) ∧
       PureNaturalRosserAgreement.Proof 𝒩 result (body.existsFreeTop SetSort.set) := by

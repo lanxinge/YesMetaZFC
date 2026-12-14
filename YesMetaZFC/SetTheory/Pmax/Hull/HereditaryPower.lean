@@ -9,11 +9,11 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原幂集的成员是小传递闭包的子集，整体由该传递闭包的实际幂集界住。 -/
-theorem mh_power_hmem_l {θ K A P : M.Domain} (lim : M.IsLimitOrdinal θ)
+theoremₛ mh_power_hmem_l {θ K A P} (lim : M.IsLimitOrdinal θ)
     (strong : M.IsStrongLimitCardinal I θ) (hK : H_d I θ K) (aK : M.mem A K)
     (pow : M.IsPowerSetOf P A) : M.mem P K := by
   obtain_dep ⟨T,μ,tc,μθ,size⟩ := (hK A).mp aK
-  obtain_dep ⟨U,up⟩ := ZF.exists_powerSet Z T
+  obtainₛ U, up := ⟪𝒫(T)⟫
   obtain_dep ⟨ν,νθ,uν⟩ := ZF.strong_power_bound_l I Z strong μθ size up
   have tr : M.TransitiveSet U := fun x hx y hy =>
     (up y).mpr (tc.1 y ((up x).mp hx y hy))
@@ -21,7 +21,7 @@ theorem mh_power_hmem_l {θ K A P : M.Domain} (lim : M.IsLimitOrdinal θ)
     (up x).mpr (fun y hy => tc.1 A tc.2.1 y ((pow x).mp hx y hy))
   balance [Iff.mpr, hK, ZF.hmem_of_subset_l]
 
-private theorem mh_power_model_l {K c R : M.Domain} (src : Smem_d I c K R) (tr : M.TransitiveSet K)
+private theoremₛ mh_power_model_l {K c R} (src : Smem_d I c K R) (tr : M.TransitiveSet K)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (P A : Term n) :
     Formula.satisfies ρ (Formula.isPowerSet P A) ↔
       ∀ x : (smdl_structure_l I (R := R) src.1.2.1).Domain,
@@ -36,7 +36,7 @@ private theorem mh_power_model_l {K c R : M.Domain} (src : Smem_d I c K R) (tr :
     Formula.satisfies_mem_iff, smem_member_l I src.1 src.2, sub, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 /-- 若原幂集已经在较小片段中，沿同一实际坍塌取得它的内部实现。 -/
-theorem mh_given_power_collapse_l {ω K c R N d S j A B Q : M.Domain}
+theoremₛ mh_given_power_collapse_l {ω K c R N d S j A B Q}
     (hw : M.IsOmega ω) (dst : Smem_d I c K R) (trK : M.TransitiveSet K)
     (src : Smem_d I d N S) (trN : M.TransitiveSet N) (map : Smap_d I ω d c N K j)
     (ab : Rd_entry_d A B j) (qK : M.mem Q K) (pow : M.IsPowerSetOf Q B) :
@@ -66,14 +66,12 @@ theorem mh_given_power_collapse_l {ω K c R N d S j A B Q : M.Domain}
     (read ⟨x,trN P.val P.property x h⟩).mp h⟩,fun ⟨h,sub⟩ => (read ⟨x,h⟩).mpr sub⟩⟩
 
 /-- 强极限片段为每个对象提供原幂集，沿同一个坍塌逐对象构造原生幂集。 -/
-theorem mh_power_collapse_l {ω θ K c R N d S j : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (strong : M.IsStrongLimitCardinal I θ) (hK : H_d I θ K)
-    (dst : Smem_d I c K R) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
-    (map : Smap_d I ω d c N K j) :
+theoremₛ mh_power_collapse_l {ω θ K c R N d S j}
+    (hw lim strong hK dst) (src : Smem_d I d N S) (trN map) :
     ∀ A, M.mem A N → ∃ P, M.mem P N ∧ ∀ x, M.mem x P ↔ M.mem x N ∧ M.MemberSubset x A := by
   intro A aN
   obtain_dep ⟨B,bK,ab⟩ := map.1.1.2.2 A aN
-  obtain_dep ⟨Q,pow⟩ := ZF.exists_powerSet Z B
+  obtainₛ Q, pow := ⟪𝒫(B)⟫
   obtain_dep ⟨P,pN,_,read⟩ := mh_given_power_collapse_l Z hw dst (ZF.h_transitive_l I Z hK) src trN map ab
     (mh_power_hmem_l Z lim strong hK bK pow) pow
   exact ⟨P,pN,read⟩

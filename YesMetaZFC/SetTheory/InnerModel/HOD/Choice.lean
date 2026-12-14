@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem hod_choice_set_l (hZF : M.Models ZF) {A : M.Domain} (hA : Hod_d A)
+theoremₛ hod_choice_set_l (hZF : M.Models ZF) {A} (hA : Hod_d A)
     (hn : ∀ a, M.mem a A → ∃ x, M.mem x a)
     (hd : ∀ a, M.mem a A → ∀ b, M.mem b A → a ≠ b → ¬ ∃ x, M.mem x a ∧ M.mem x b) :
     ∃ C, Hod_d C ∧ ∀ a, M.mem a A → ∃ x, (M.mem x C ∧ M.mem x a) ∧
@@ -37,17 +37,17 @@ theorem hod_choice_set_l (hZF : M.Models ZF) {A : M.Domain} (hA : Hod_d A)
 noncomputable def hod_model_l (hZF : M.Models ZF) : Structure.{u} where
   Domain := {x : M.Domain // Hod_d x}
   nonempty := by
-    obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ e, he := ⟪∅[M]⟫
     exact ⟨⟨e, hod_ordinal_l hZF (Structure.IsOrdinal.of_no_members he)⟩⟩
   mem x y := M.mem x.val y.val
 
-theorem hod_model_ext_l (hZF : M.Models ZF) : Extensional (hod_model_l hZF) := by
+theoremₛ hod_model_ext_l (hZF) : Extensional (hod_model_l hZF) := by
   refine ⟨fun a b h => Subtype.ext (hZF.1.eq_of_same_members a.val b.val (fun x => ?_))⟩
   exact ⟨fun hx => (h ⟨x, hod_transitive_l a.property hx⟩).mp hx,
     fun hx => (h ⟨x, hod_transitive_l b.property hx⟩).mpr hx⟩
 
 /-- 结论是原演绎核的选择集公理在实际 HOD 隶属结构中的满足性。 -/
-theorem hod_model_choice_l (hZF : M.Models ZF) : (hod_model_l hZF).SatisfiesSentence Axioms.choice := by
+theoremₛ hod_model_choice_l (hZF) : (hod_model_l hZF).SatisfiesSentence Axioms.choice := by
   rw [Structure.satisfiesSentence_iff]
   intro f
   simp only [Axioms.choice, Sentence.ofFormula, Formula.satisfies_forall_iff,

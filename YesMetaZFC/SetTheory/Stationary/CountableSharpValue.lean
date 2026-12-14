@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.FullExtensionQuotient
 import YesMetaZFC.Model.Forcing.Names.ActualValuation
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 同一个实际泛型在任意满成员背景中的规范名字取值 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -23,51 +23,46 @@ variable (k : Bool) in
 private set_predicate Cs_row_d / cs_row_m (B R b s t D) in M :=
   ⟪∀ p, p ∈ D ↔ (p ∈ B ∧ cs_atom_sat_l[k] (B, R, b, p, s, t))⟫
 
-private theorem cs_atom_table_l (z : M.Models ZF) (k : Bool) (B R b S : M.Domain) :
+private theoremₛ cs_atom_table_l (z : M.Models ZF) (k : Bool) (B R b S : M.Domain) :
     ∃ J D T, M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) J S S ∧ Fn0_d J D T ∧
       ∀ a d, Rd_entry_d a d T → ∀ s t, KPair_d M a s t → ∀ p,
         M.mem p d ↔ M.mem p B ∧ cs_atom_d k B R b p s t := by
   let I := kp_pair_l (ZF.modelsKP z)
-  let σ : Env M 3 := ⟨fun i => [B,R,b].get i,fun _ => B⟩
-  obtain_dep ⟨J,prod⟩ := ZF.exists_cartesianProduct z I S S
-  obtain_dep ⟨D,pow⟩ := ZF.exists_powerSet z B
+  obtainₛ J, prod := ⟪S × S⟫ using I
+  obtainₛ D, pow := ⟪𝒫(B)⟫
   have read {n} (ρ : Env M n) (B R b p s t : Term n) : Formula.satisfies ρ (cs_atom_m k B R b p s t) ↔
       cs_atom_d k (B.eval ρ) (R.eval ρ) (b.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
     cases k <;> simp only [cs_atom_m,cs_atom_d,Bool.false_eq_true,ite_false,ite_true,eq_force_sat_l M z.1,mem_force_sat_l M z.1]
-  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.conj
-    (kpair0_m (.bound 3) (.bound 1) .newest)
-    (cs_row_m k (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest (.bound 2)))) }
-  have sat a d : φ.denote σ a d ↔ ∃ s t, KPair_d M a s t ∧
-      ∀ p, M.mem p d ↔ M.mem p B ∧ cs_atom_d k B R b p s t := by
-    simp only [φ,schema_eval,cs_row_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-      kpair0_sat_l z.1,read,Definitional.Term.eval_weaken]; rfl
-  obtain_dep ⟨T,fn,law⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := J) (target := D) (by
+  obtainₛ T, fn, law := ⟪a ∈ J ↦ d ∈ D |
+    ∃ s t, KPair_d(a, s, t) ∧ ∀ p, p ∈ d ↔ p ∈ B ∧ cs_atom_d[k] (B, R, b, p, s, t)⟫ using I
+  case total =>
     intro a ha
     obtain_dep ⟨s,_,t,_,st⟩ := (prod a).mp ha
     let ψ : UnarySchema 5 := { code := closedₛ cs_atom_m k (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) (.bound 5) }
     let ρ : Env M 5 := ⟨fun i => [B,R,b,s,t].get i,fun _ => B⟩
     obtain_dep ⟨d,sep⟩ := ZF.separation_exists_d z ψ ρ B
-    exact ⟨d,(sat a d).mpr ⟨s,t,st,fun p => (sep p).trans (and_congr_right fun _ => readₛ read ..)⟩⟩) (by
-      intro a _ d u hd hu
-      obtain_dep ⟨s,t,st,hs⟩ := (sat a d).mp hd
-      obtain_dep ⟨s',t',st',ht⟩ := (sat a u).mp hu
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M st' st
-      exact z.1.eq_of_same_members d u fun p => (hs p).trans (ht p).symm) (by
-        intro a d _ h
-        obtain_dep ⟨_,_,_,read⟩ := (sat a d).mp h
-        exact (pow d).mpr fun p hp => ((read p).mp hp).1)
+    exact ⟨d,⟨s,t,st,fun p => (sep p).trans (and_congr_right fun _ => readₛ read ..)⟩⟩
+  case unique =>
+    intro a _ d u hd hu
+    obtain_dep ⟨s,t,st,hs⟩ := hd
+    obtain_dep ⟨s',t',st',ht⟩ := hu
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M st' st
+    exact z.1.eq_of_same_members d u fun p => (hs p).trans (ht p).symm
+  case bound =>
+    intro a d _ h
+    obtain_dep ⟨_,_,_,read⟩ := h
+    exact (pow d).mpr fun p hp => ((read p).mp hp).1
   refine_pack ⟨J,D,T,prod,by balance [fn0_of_function_l] ,?_⟩
   intro a d ad s t st
-  obtain_dep ⟨s',t',st',read⟩ := (sat a d).mp ((law a d).mp ad).2
+  obtain_dep ⟨s',t',st',read⟩ := ((law a d).mp ad).2
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M st' st
   exact read
 
-private theorem cs_accepted_atoms_l (z : M.Models ZF) (zE : E.Models ZF)
-    {B R b S : M.Domain} (O : Cond_order_d M B R b) {G : M.Domain → Prop} (gen : Generic_d M B R b G)
+private theoremₛ cs_accepted_atoms_l (z) (zE : E.Models ZF)
+    {B R b S} (O : Cond_order_d M B R b) {G} (gen : Generic_d M B R b G)
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {H : E.Domain} (hits : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (k : Bool) :
+    {H} (hits : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (k) :
     ∃ V, (∀ x y, Rd_entry_d x y V → E.mem x (e S) ∧ E.mem y (e S)) ∧
       ∀ {s t : M.Domain} {x y : (extension_l M z B R b G).Domain}, M.mem s S → M.mem t S →
         Qval_d M B R b G s x → Qval_d M B R b G t y →
@@ -96,11 +91,10 @@ private theorem cs_accepted_atoms_l (z : M.Models ZF) (zE : E.Models ZF)
   · balance [qval_eq_l]
 
 /-- 每个地面名字支撑相对于同一个 H 具有实际传递取值图。 -/
-private theorem cs_present_l (z : M.Models ZF) (zE : E.Models ZF)
-    {B R b S : M.Domain} (O : Cond_order_d M B R b) {G : M.Domain → Prop} (g : Generic_d M B R b G)
-    (e : M.Domain → E.Domain) (ei : Function.Injective e)
-    (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {H : E.Domain} (hits : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (supp : Supp_d M B S) :
+private theoremₛ cs_present_l (z zE)
+    {B R b S} (O) {G} (g : Generic_d M B R b G)
+    (e ei ef)
+    {H} (hits) (supp : Supp_d M B S) :
     let N := extension_l M z B R b G
     ∃ Y F, Fn0_d (e S) Y F ∧
       (∀ {s t : M.Domain} {x y : N.Domain} {a d : E.Domain},
@@ -153,12 +147,7 @@ private theorem cs_present_l (z : M.Models ZF) (zE : E.Models ZF)
     exact ⟨s,hs,va,x,sx⟩
   have wf : Wf_rel_d C L := by
     intro U sub hU
-    let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
-    let ρ : Env E 2 := ⟨fun i => [U,q].get i,fun _ => U⟩
-    have sat t : φ.denote ρ t ↔ ∃ c, E.mem c U ∧ Rd_entry_d t c q := by
-      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l zE.1]; rfl
-    obtain_dep ⟨V,sep⟩ := ZF.separation_exists_d zE φ ρ (e S)
-    have read t := (sep t).trans (and_congr_right fun _ => sat t)
+    obtainₛ V, read := ⟪t ∈ (e S) | ∃ c ∈ U, rd_entry0_sat_l(t, c, q)⟫
     obtain_dep ⟨a,ha⟩ := hU
     obtain_dep ⟨t,ht,ta,_⟩ := representative (sub a ha)
     obtain_dep ⟨v,hv,min⟩ := entry_min_l zE ⟨e t,(read _).mpr ⟨em.mpr ht,a,ha,ta⟩⟩
@@ -223,11 +212,9 @@ private theorem cs_present_l (z : M.Models ZF) (zE : E.Models ZF)
     obtain ⟨q,gq,rfl⟩ := (hits _).mp hp
     exact (out sw ty uv ax).2.mpr ((qval_mem_l O z g ty).mpr ⟨s,q,(ent _ _ _).mpr edge,gq,sw⟩)
 
-private theorem cs_graph_restrict_l (z : M.Models ZF) (zE : E.Models ZF)
-    (e : M.Domain → E.Domain) (ei : Function.Injective e)
-    (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {B S T : M.Domain} {G : M.Domain → Prop} {H R U F : E.Domain}
-    (hits : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (supp : Supp_d M B S) (sub : M.MemberSubset S T)
+private theoremₛ cs_graph_restrict_l (z zE e ei ef)
+    {B S T} {G} {H R U F}
+    (hits supp) (sub : M.MemberSubset S T)
     (rs : Nv_edges_d H (e S) R) (rt : Nv_edges_d H (e T) U) (big : Wc_graph_d (e T) U F) :
     ∃ F₀, Wc_graph_d (e S) R F₀ ∧ ∀ a x, Rd_entry_d a x F₀ ↔ E.mem a (e S) ∧ Rd_entry_d a x F := by
   let I := kp_pair_l (ZF.modelsKP zE)
@@ -248,29 +235,26 @@ private theorem cs_graph_restrict_l (z : M.Models ZF) (zE : E.Models ZF)
       obtain ⟨p,_,rfl⟩ := (hits p).mp ph
       have src := (supp_entry_l M supp tS ((ent s p t).mpr ap)).1
       exact (rs.read _ _).mpr ⟨em.mpr src,em.mpr tS,e p,ph,ap⟩
-  obtain_dep ⟨J,jr,law⟩ := ZF.exists_restriction zE I F (e S)
-  refine ⟨J,⟨jr,?_⟩,law⟩
+  obtainₛ J, jr := ⟪F ↾ (e S)⟫ using I
+  refine ⟨J,⟨jr.1,?_⟩,jr.2⟩
   intro a x ax
-  obtain_dep ⟨aS,ax⟩ := (law a x).mp ax
+  obtain_dep ⟨aS,ax⟩ := (jr.2 a x).mp ax
   have step := (big.2 a x ax).2
-  refine ⟨aS,fun b bS ba => (step.1 b (subs b bS) ((edge aS).mp ba)).imp fun y by₀ => (law b y).mpr ⟨bS,by₀⟩,?_⟩
+  refine ⟨aS,fun b bS ba => (step.1 b (subs b bS) ((edge aS).mp ba)).imp fun y by₀ => (jr.2 b y).mpr ⟨bS,by₀⟩,?_⟩
   intro y
   apply (step.2 y).trans
   constructor
   · rintro ⟨b,bT,ba,by₀⟩
     have rs₀ := (edge aS).mpr ba
     have bS := ((rs.read b a).mp rs₀).1
-    exact ⟨b,bS,rs₀,(law b y).mpr ⟨bS,by₀⟩⟩
+    exact ⟨b,bS,rs₀,(jr.2 b y).mpr ⟨bS,by₀⟩⟩
   · rintro ⟨b,bS,ba,by₀⟩
-    exact ⟨b,subs b bS,(edge aS).mp ba,((law b y).mp by₀).2⟩
+    exact ⟨b,subs b bS,(edge aS).mp ba,((jr.2 b y).mp by₀).2⟩
 
 /-- 实际 H 将原名字商满成员地呈示在背景模型中。
     每次只取包含所需名字的地面支撑，在该支撑上做内部坍塌。 -/
-theorem cs_generic_image_l (z : M.Models ZF) (zE : E.Models ZF)
-    {B R b : M.Domain} (O : Cond_order_d M B R b) {G : M.Domain → Prop} (g : Generic_d M B R b G)
-    (e : M.Domain → E.Domain) (ei : Function.Injective e)
-    (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {H : E.Domain} (hits : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) :
+theoremₛ cs_generic_image_l (z zE)
+    .. (O) (g e ei ef) (hits) :
     let N := extension_l M z B R b G
     ∃ j : N.Domain → E.Domain, Function.Injective j ∧
       (∀ a x, E.mem x (j a) ↔ ∃ v, N.mem v a ∧ j v = x) ∧
@@ -300,8 +284,8 @@ theorem cs_generic_image_l (z : M.Models ZF) (zE : E.Models ZF)
     exact wc_value_unique_l zE.1 (ZF.separates_l zE) wf ⟨f,sf,tx⟩ ⟨q,qg,(law _ _).mpr ⟨(sf.2 _ _ tx).1,ty⟩⟩
   have merge {S T : M.Domain} (hs : Supp_d M B S) (ht : Supp_d M B T) :
       ∃ U, Supp_d M B U ∧ M.MemberSubset S U ∧ M.MemberSubset T U := by
-    obtain_dep ⟨p,pair⟩ := KP.exists_pair (ZF.modelsKP z) S T
-    obtain_dep ⟨U,union⟩ := KP.exists_union (ZF.modelsKP z) p
+    obtainₛ p, pair := ⟪{S, T}⟫
+    obtainₛ U, union := ⟪⋃p⟫
     have sU : M.MemberSubset S U := fun a ha => (union a).mpr ⟨S,(pair S).mpr (Or.inl rfl),ha⟩
     have tU : M.MemberSubset T U := fun a ha => (union a).mpr ⟨T,(pair T).mpr (Or.inr rfl),ha⟩
     refine ⟨U,?_,sU,tU⟩

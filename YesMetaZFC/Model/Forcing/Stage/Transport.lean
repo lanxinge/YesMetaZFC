@@ -11,7 +11,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {P R Q F : M.Domain}
 
-theorem order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
+theoremₛ order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
     (hF : M.IsSetBijectionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) F P Q) :
     ∃ S, (∀ v, M.mem v S → ∃ x y, KPair_d M v x y) ∧
       (∀ x y, Entry_d M x y S ↔ ∃ p q, Entry_d M p x F ∧ Entry_d M q y F ∧ Entry_d M p q R) ∧
@@ -21,17 +21,9 @@ theorem order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
   have tgt {p x} (hp : Entry_d M p x F) : M.mem x Q := hF.1.1.output_mem_of_pairMember hp
   have pn {p} (hp : M.mem p P) : p ≠ P := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) P (he ▸ hp)
   have qn {q} (hq : M.mem q Q) : q ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (he ▸ hq)
-  let ρ : Env M 2 := (⟨fun _ => R, fun _ => R⟩ : Env M 1).push F
-  let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.conj (entry_m (.bound 1) (.bound 3) (.bound 4))
-      (.conj (entry_m .newest (.bound 2) (.bound 4)) (entry_m (.bound 1) .newest (.bound 5))))) }
-  have hφ x y : φ.denote ρ x y ↔ ∃ p q, Entry_d M p x F ∧ Entry_d M q y F ∧ Entry_d M p q R := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
-    rfl
-  obtain_dep ⟨S, hGraph, hS⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ Q
+  obtainₛ S, hGraph, hS := ⟪x, y ∈ Q | ∃ p q, Entry_d(p, x, F) ∧ Entry_d(q, y, F) ∧ Entry_d(p, q, R)⟫ using I
   have hs x y : Entry_d M x y S ↔ ∃ p q, Entry_d M p x F ∧ Entry_d M q y F ∧ Entry_d M p q R := by
     refine (hS x y).trans ?_
-    rw [hφ]
     exact ⟨fun hh => hh.2.2, fun ⟨p, q, hpx, hqy, hpq⟩ => ⟨tgt hpx, tgt hqy, p, q, hpx, hqy, hpq⟩⟩
   have ord {p q x y} (hpx : Entry_d M p x F) (hqy : Entry_d M q y F) :
       Entry_d M x y S ↔ Entry_d M p q R := by
@@ -78,7 +70,7 @@ theorem order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
     ⟨y, ⟨tgt hqy, qn (tgt hqy), (ord hqy hpx).mpr hqp⟩, L.refl y (tgt hqy)⟩⟩
 
 /-- 对给定实际原公式的单射重编码，一次构造像集、双射图及搬运后的偏序。 -/
-theorem order_recode_l (hZF : M.Models ZF) (O : Cond_order_d M P R P) {n}
+theoremₛ order_recode_l (hZF O) {n}
     (φ : BinarySchema n) (ρ : Env M n)
     (ht : ∀ p, M.mem p P → ∃ x, φ.denote ρ p x)
     (hf : ∀ p, M.mem p P → ∀ x y, φ.denote ρ p x → φ.denote ρ p y → x = y)

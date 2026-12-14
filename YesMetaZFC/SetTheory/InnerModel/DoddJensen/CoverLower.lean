@@ -14,7 +14,7 @@ variable {M : Structure.{u}} {ω κ U V b Y x : M.Domain}
 local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
 
-theorem Dj_cutoff_d.compare_l (Z : M.Models ZF) {ω κ U V b Y d A W : M.Domain}
+theoremₛ Dj_cutoff_d.compare_l (Z : M.Models ZF) {ω κ U V b Y d A W}
     (cut : Dj_cutoff_d (ZF.modelsKP Z) ω κ U V b Y)
     (kd : M.MemberSubset κ d) (small : Dj_small_d (ZF.modelsKP Z) ω κ A)
     (it : Dj_iterable_d (ZF.modelsKP Z) d A W) :
@@ -25,7 +25,7 @@ theorem Dj_cutoff_d.compare_l (Z : M.Models ZF) {ω κ U V b Y d A W : M.Domain}
     have yk := (cut.iterable.stage_l Z).ultra.base.bounds y yv
     exact (na (rev y (fun i hi => kd i (yk i hi)) yk (cut.trace.1 y yv).1)).elim
 
-theorem Dj_cutoff_d.lower_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
+theoremₛ Dj_cutoff_d.lower_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (cut : Dj_cutoff_d k ω κ U V b Y) (xk : M.MemberSubset x κ) :
     M.mem x Y ↔ Dj_lower_d k x := by
   have ok := (cut.iterable.stage_l Z).ordinal

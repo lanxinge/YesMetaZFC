@@ -13,22 +13,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 include hZF
 
-theorem ropen_imp_l {B R z A C : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ ropen_imp_l {B R z A C} (O : Cond_order_d M B R z)
     (left : Ropen_d B R z A) (right : Ropen_d B R z C) :
     ∃ V, Ropen_d B R z V ∧ ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧
       ∀ q, Below_d M B R z q p → M.mem q A → M.mem q C := by
-  let ρ : Env M 5 := ⟨fun i => [B,R,z,A,C].get i,fun _ => B⟩
-  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪⌜(.newest : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
-    (∀ q, ⌜below_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,q,⌜(.newest : Term 6)⌝ₛ) →
-      q ∈ ⌜(.bound 4 : Term 6)⌝ₛ → q ∈ ⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
-  obtain_dep ⟨V,values⟩ := ZF.separation_exists_d hZF φ ρ B
-  have read p : M.mem p V ↔ M.mem p B ∧ p ≠ z ∧
-      ∀ q, Below_d M B R z q p → M.mem q A → M.mem q C := by
-    apply (values p).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      below_sat_l M hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
-    rfl
+  obtainₛ V, read := ⟪p ∈ B | p ≠ z ∧ ∀ q, Below_d(B, R, z, q, p) → q ∈ A → q ∈ C⟫
   refine ⟨V,⟨fun p hp => ⟨((read p).mp hp).1,((read p).mp hp).2.1⟩,?_,?_⟩,read⟩
   · intro p q hp hq h
     exact (read q).mpr ⟨hq.1,hq.2.1,fun r hr => ((read p).mp h).2.2 r (below_trans_l O hp hr hq)⟩
@@ -39,18 +28,14 @@ theorem ropen_imp_l {B R z A C : M.Domain} (O : Cond_order_d M B R z)
     exact ⟨s,hs,((read s).mp hV).2.2 s (below_refl_l O hs.1 hs.2.1)
       (left.2.1 q s hq.1 (below_trans_l O hq.1 hs hr) hA)⟩
 
-theorem ropen_completion_l {B R z : M.Domain} (O : Cond_order_d M B R z) :
+theoremₛ ropen_completion_l .. (O) :
     ∃ K S e, (∀ V, M.mem V K ↔ Ropen_d B R z V) ∧ (∀ p, ¬ M.mem p e) ∧
       (∀ U V, Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V) ∧
       BooleanZF.Cba_d I K S e := by
   obtain_dep ⟨K,family⟩ := ropen_family_l hZF B R z
-  obtain_dep ⟨e,empty⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, empty := ⟪∅[M]⟫
   have he := (family e).mpr (Ropen_d.empty_l O empty)
-  let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => K⟩
-  obtain_dep ⟨S,_,values⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ K
-  have read U V : Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V :=
-    (values U V).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
+  obtainₛ S, _rel, read := ⟪U, V ∈ K | U ⊆ V⟫ using I
   have order : BooleanZF.Order_d I K S := {
     refl := fun U hU => (read U U).mpr ⟨hU,hU,fun _ h => h⟩
     trans := fun U V W hU _ hW uv vw => (read U W).mpr ⟨hU,hW,
@@ -63,7 +48,7 @@ theorem ropen_completion_l {B R z : M.Domain} (O : Cond_order_d M B R z) :
     have memV := (family V).mpr hV
     refine ⟨V,memV,meet,memV,?_⟩
     intro D hD
-    change Entry_d M D V S ↔ Entry_d M D A S ∧ Entry_d M D C S
+    change M.PairMember I D V S ↔ M.PairMember I D A S ∧ M.PairMember I D C S
     simp only [read,hD,hA,hC,memV,true_and]
     exact ⟨fun sub => ⟨fun p hp => ((meet p).mp (sub p hp)).1,fun p hp => ((meet p).mp (sub p hp)).2⟩,
       fun ⟨left,right⟩ p hp => (meet p).mpr ⟨left p hp,right p hp⟩⟩
@@ -125,7 +110,7 @@ theorem ropen_completion_l {B R z : M.Domain} (O : Cond_order_d M B R z) :
     exact ((firstRead q).mp hu).2.2 q (below_refl_l O hq.1 hq.2.1)
       (((family A).mp hA).2.1 p q bound.1 hq hp)
 
-theorem ropen_meet_values_l {B R z K S e A C V : M.Domain}
+theoremₛ ropen_meet_values_l {B R z K S e A C V}
     (family : ∀ U, M.mem U K ↔ Ropen_d B R z U)
     (order : ∀ U V, Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V)
     (algebra : BooleanZF.Boolean_d I K S e) (hA : M.mem A K) (hC : M.mem C K)

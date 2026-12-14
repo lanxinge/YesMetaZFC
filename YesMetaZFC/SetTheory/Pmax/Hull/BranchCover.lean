@@ -14,7 +14,7 @@ private set_predicate Cl_cover_next_d / cl_cover_next_m (a F B) in M using (Exte
 include K in
 /-- 每阶段收进旧载体的成员及其成员，分支值域的并因而是实际传递集。
     整份构造只用 KP 的基本集合运算和给定的类树分支模式。 -/
-theorem cl_branch_transitive_cover_l {Ω : M.Domain} (lim : M.IsLimitOrdinal Ω)
+theoremₛ cl_branch_transitive_cover_l {Ω} (lim : M.IsLimitOrdinal Ω)
     (branch : Mb_branch_schema_d M Ω) (a : M.Domain) : ∃ B, M.TransitiveSet B ∧ M.mem a B := by
   let φ : BinarySchema 1 := {code := closedₛ cl_cover_next_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
@@ -22,11 +22,11 @@ theorem cl_branch_transitive_cover_l {Ω : M.Domain} (lim : M.IsLimitOrdinal Ω)
   have step i F (_ : M.mem i Ω) (_ : M.IsRecursiveSequence I (φ.denote ρ) F i) :
       ∃ B, φ.denote ρ F B := by
     obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
-    obtain_dep ⟨X,read⟩ := KP.exists_union K R
-    obtain_dep ⟨Y,read'⟩ := KP.exists_union K X
-    obtain_dep ⟨S,sa⟩ := KP.exists_singleton K a
-    obtain_dep ⟨U,un⟩ := KP.exists_unionOfTwo K X Y
-    obtain_dep ⟨B,tip⟩ := KP.exists_unionOfTwo K S U
+    obtainₛ X, read := ⟪⋃R⟫
+    obtainₛ Y, read' := ⟪⋃X⟫
+    obtainₛ S, sa := ⟪{a}⟫
+    obtainₛ U, un := ⟪X ∪ Y⟫
+    obtainₛ B, tip := ⟪S ∪ U⟫
     have members x : M.mem x X ↔ ∃ t A, Rd_entry_d t A F ∧ M.mem x A := by
       refine (read x).trans ⟨?_,?_⟩
       · rintro ⟨A,AR,xA⟩
@@ -51,7 +51,7 @@ theorem cl_branch_transitive_cover_l {Ω : M.Domain} (lim : M.IsLimitOrdinal Ω)
       · exact (tip x).mpr (.inr ((un x).mpr (.inr ((read' x).mpr ⟨y,(members y).mpr ⟨t,A,tA,yA⟩,xy⟩))))
   obtain_dep ⟨F,run⟩ := cl_branch_recursive_l K lim branch φ ρ step
   obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
-  obtain_dep ⟨B,un⟩ := KP.exists_union K R
+  obtainₛ B, un := ⟪⋃R⟫
   refine ⟨B,?_,?_⟩
   · intro x xB y yx
     obtain_dep ⟨A,AR,xA⟩ := (un x).mp xB

@@ -28,7 +28,7 @@ noncomputable def coord_m : (k : Nat) → Fin k → Variable (slots_m k) N
   | 0, i => Fin.elim0 i
   | k+1, i => Fin.cases .here (fun j => .there (coord_m k j)) i
 
-private theorem covers_m (k : Nat) {s} (v : Variable (slots_m k) s) :
+private theoremₛ covers_m (k : Nat) {s} (v : Variable (slots_m k) s) :
     ∃ (e : s = N) (i : Fin k), (e ▸ v) = coord_m k i := by
   induction k generalizing s with
   | zero => cases v
@@ -39,13 +39,13 @@ private theorem covers_m (k : Nat) {s} (v : Variable (slots_m k) s) :
       obtain ⟨rfl, i, e⟩ := ih v
       exact ⟨rfl, i.succ, congrArg Variable.there e⟩
 
-theorem assignment_ext_m {L : Structure.{0,0,0,u} τ} {k : Nat} {a b : Assignment L (slots_m k)}
+theoremₛ assignment_ext_m {L : Structure.{0,0,0,u} τ} {k : Nat} {a b : Assignment L (slots_m k)}
     (h : ∀ i : Fin k, a (coord_m k i) = b (coord_m k i)) : @a = @b := by
   funext s v
   obtain ⟨rfl, i, rfl⟩ := covers_m k v
   exact h i
 
-theorem no_set_m (k : Nat) (v : Variable (slots_m k) Logic.Arithmetic.Z2.sort_m.set) : False := by
+theoremₛ no_set_m (k) (v : Variable (slots_m k) Logic.Arithmetic.Z2.sort_m.set) : False := by
   obtain_dep ⟨e, _⟩ := covers_m k v
   cases e
 
@@ -54,7 +54,7 @@ noncomputable def code_m : (k : Nat) → {Γ Δ : SortContext τ} → (Fin k →
   | k+1, _, _, a, z => .existsE N (.conj (pair_m ((a 0).weakenBound N) (.bvar .here) (z.weakenBound N))
       (code_m k (fun i => (a i.succ).weakenBound N) (.bvar .here)))
 
-theorem positive_m (k : Nat) (a : Fin k → Term τ Γ Δ N) (z : Term τ Γ Δ N) : Positive_m (code_m k a z) := by
+theoremₛ positive_m (k) (a : Fin k → Term τ Γ Δ N) (z : Term τ Γ Δ N) : Positive_m (code_m k a z) := by
   induction k generalizing Γ Δ with
   | zero => exact .bounded (.eq _ _)
   | succ k ih => exact .ex (.conj (.bounded (pair_bound_m _ _ _)) (ih _ _))
@@ -67,7 +67,7 @@ noncomputable def Codes_d (L : Structure.{0,0,0,u} τ) : (k : Nat) → (Fin k �
   | 0, _, z => z = Z2.zero_l L
   | k+1, a, z => ∃ w : Z2.num_l L, Pairing.graph_l (ℳ := Z2.reduct_m L) (a 0) w z ∧ Codes_d L k (fun i => a i.succ) w
 
-theorem sat_m (k : Nat) (η : Env L Γ Δ) (a : Fin k → Term τ Γ Δ N) (z : Term τ Γ Δ N) :
+theoremₛ sat_m (k) (η : Env L Γ Δ) (a z) :
     (code_m k a z).satisfies η ↔ Codes_d L k (fun i => (a i).eval η) (z.eval η) := by
   induction k generalizing Γ Δ with
   | zero => exact Iff.rfl
@@ -75,7 +75,7 @@ theorem sat_m (k : Nat) (η : Env L Γ Δ) (a : Fin k → Term τ Γ Δ N) (z : 
     simp only [code_m, Codes_d, Formula.satisfies, Z2.Pairing.graph_m, Term.eval_weakenBound, ih]
     rfl
 
-theorem total_m (k : Nat) (a : Fin k → D) : ∃ z : D, Codes_d L k a z := by
+theoremₛ total_m (k) (a : Fin k → D) : ∃ z : D, Codes_d L k a z := by
   induction k with
   | zero => exact ⟨Z2.zero_l L, rfl⟩
   | succ k ih =>
@@ -83,8 +83,8 @@ theorem total_m (k : Nat) (a : Fin k → D) : ∃ z : D, Codes_d L k a z := by
     obtain_dep ⟨z, hz⟩ := Pairing.total_m (ℳ := M) (a 0) w
     exact ⟨z, w, hz, hw⟩
 
-theorem values_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m)
-    {k : Nat} {a b : Fin k → D} {z : D} (ha : Codes_d L k a z) (hb : Codes_d L k b z) : ∀ i, a i = b i := by
+theoremₛ values_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m)
+    {k} {a b} {z} (ha : Codes_d L k a z) (hb : Codes_d L k b z) : ∀ i, a i = b i := by
   induction k generalizing z with
   | zero => exact fun i => Fin.elim0 i
   | succ k ih =>
@@ -97,12 +97,12 @@ noncomputable def close_m : (k : Nat) → Formula τ (slots_m k) Δ → OpenForm
   | 0, φ => φ
   | k+1, φ => close_m k (.existsE N φ)
 
-theorem close_positive_m (k : Nat) (p : Formula τ (slots_m k) Δ) (hp : Positive_m p) : Positive_m (close_m k p) := by
+theoremₛ close_positive_m (k) (p : Formula τ (slots_m k) Δ) (hp : Positive_m p) : Positive_m (close_m k p) := by
   induction k with
   | zero => exact hp
   | succ k ih => exact ih _ (.ex hp)
 
-theorem close_sat_m (k : Nat) (η : Env L [] Δ) (p : Formula τ (slots_m k) Δ) :
+theoremₛ close_sat_m (k) (η : Env L [] Δ) (p) :
     (close_m k p).satisfies η ↔ ∃ a : Assignment L (slots_m k), p.satisfies ⟨a, η.freeVal⟩ := by
   induction k with
   | zero =>
@@ -139,7 +139,7 @@ variable {L : Structure.{0,0,0,u} τ} {Δ : SortContext τ} {k : Nat}
 local_alias "D" => Z2.num_l L
 local_alias "M" => Z2.reduct_m L
 
-theorem positive_set_m (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m)
+theoremₛ positive_set_m (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m)
     (φ : OpenFormula τ (N :: Δ)) (hp : Positive_m φ) (η : Env L [] Δ) :
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n) := by
   have hi : Theory.Models L ParamInd.theory_m := fun θ ht => h θ (.base (ParamInd.rca_extends_m ht))
@@ -152,14 +152,14 @@ noncomputable def Represents_d (R : Assignment L (slots_m k) → Prop) : Prop :=
   ∃ X : Z2.set_l L, ∀ (a : Assignment L (slots_m k)) (z : D),
     Codes_d L k (fun i => a (coord_m k i)) z → (Z2.mem_l z X ↔ R a)
 
-theorem congr_m {R T : Assignment L (slots_m k) → Prop} (r : Represents_d R) (eq : ∀ a, R a ↔ T a) : Represents_d T := by
+theoremₛ congr_m {R T : Assignment L (slots_m k) → Prop} (r : Represents_d R) (eq : ∀ a, R a ↔ T a) : Represents_d T := by
   obtain_dep ⟨X, hx⟩ := r
   exact ⟨X, fun a z hz => (hx a z hz).trans (eq a)⟩
 
 variable (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m)
 include h
 
-theorem bounded_m (φ : Formula τ (slots_m k) Δ) (hp : Bounded_m φ) (η : Env L [] Δ) :
+theoremₛ bounded_m (φ : Formula τ (slots_m k) Δ) (hp : Bounded_m φ) (η) :
     Represents_d (fun a : Assignment L (slots_m k) => φ.satisfies ⟨a, η.freeVal⟩) := by
   let enc : Formula τ (slots_m k) (N :: Δ) := code_m k (fun i => .bvar (coord_m k i)) (.fvar .here)
   let test := close_m k (.conj enc (φ.weakenFree N))
@@ -181,7 +181,7 @@ noncomputable abbrev left_m : OpenFormula τ [N,S,S] := Logic.Arithmetic.Z2.mem_
 noncomputable abbrev right_m : OpenFormula τ [N,S,S] := Logic.Arithmetic.Z2.mem_m (.fvar .here) (.fvar (.there (.there .here)))
 
 /-- 布尔运算只对两个已存在的集合逐点进行。 -/
-theorem boolean_m {R T : Assignment L (slots_m k) → Prop} (a : Represents_d R) (b : Represents_d T)
+theoremₛ boolean_m {R T : Assignment L (slots_m k) → Prop} (a : Represents_d R) (b : Represents_d T)
     (F : Prop → Prop → Prop) (p : OpenFormula τ [N,S,S]) (hp : Bounded_m p)
     (read : ∀ (X Y : Z2.set_l L) (n : D), p.satisfies (((Env.empty.pushFree Y).pushFree X).pushFree n) ↔ F (Z2.mem_l n X) (Z2.mem_l n Y)) :
     Represents_d (fun v => F (R v) (T v)) := by
@@ -191,10 +191,10 @@ theorem boolean_m {R T : Assignment L (slots_m k) → Prop} (a : Represents_d R)
   refine ⟨Z, fun v z hv => ?_⟩
   exact ((hz z).trans (read X Y z)).trans (Iff.of_eq (congr (congrArg F (propext (hx v z hv))) (propext (hy v z hv))))
 
-theorem neg_m {R : Assignment L (slots_m k) → Prop} (r : Represents_d R) : Represents_d (fun v => ¬ R v) :=
+theoremₛ neg_m .. (r) : Represents_d (fun v => ¬ R v) :=
   boolean_m h r r (fun a _ => ¬a) (.neg left_m) (.neg (.mem _ _)) (fun _ _ _ => Iff.rfl)
 
-theorem project_m {R : Assignment L (slots_m (k+1)) → Prop} (r : Represents_d R) :
+theoremₛ project_m {R : Assignment L (slots_m (k+1)) → Prop} (r : Represents_d R) :
     Represents_d (fun a : Assignment L (slots_m k) => ∃ x : D, R (Assignment.push x a)) := by
   obtain_dep ⟨Y, hy⟩ := r
   let p : OpenFormula τ [N,S] := .existsE N (.existsE N (.conj

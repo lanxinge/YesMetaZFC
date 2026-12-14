@@ -27,10 +27,10 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 任意小于 δ 的反链族在同一泛型条件下同时有界，边界由实际秩层给出。 -/
-theorem ft_generic_antichains_l {ω δ V P R A J a μ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ft_generic_antichains_l {ω δ V P R A J a μ} (hw : M.IsOmega ω)
     (wd : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ft_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)
-    {G : M.Domain → Prop} (g : Generic_d M P R P G) (ga : G a) (μδ : M.mem μ δ)
+    {G} (g : Generic_d M P R P G) (ga : G a) (μδ : M.mem μ δ)
     (fn : M.IsSetFunctionFromTo I A δ J) (tasks : ∀ n D, Rd_entry_d n D A → Ft_predense_d I ω V D)
     (anti : ∀ n D, M.mem n μ → Rd_entry_d n D A → Antichain_d M P R P D) :
     ∃ κ K c, M.mem κ δ ∧ M.mem μ κ ∧ V_d I κ K ∧ G c ∧

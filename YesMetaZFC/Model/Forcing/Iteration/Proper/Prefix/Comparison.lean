@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.ProjectionName
 import YesMetaZFC.Model.Forcing.Iteration.Names.QuotientOrder
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 变动主前缀对旧商名称的逐阶段比较
 
@@ -21,7 +21,7 @@ set_predicate Row_cut_lower_d / row_cut_lower_m (α B R b D N τ p β V q) in M 
 
 
 /-- 原主前缀本身给出比较的起点；不需要主性或集合论公理。 -/
-theorem row_cut_base_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α B R b D N τ p}
+theoremₛ row_cut_base_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α B R b D N τ p}
     (h : Row_stage_d M α B R b) (hp : M.mem p B) :
     Row_cut_lower_d (kpair_interpretation_l M hE hP) α B R b D N τ p α R p := by
   intro r a v c hc _ w t hw ht
@@ -32,14 +32,14 @@ theorem row_cut_base_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b
   exact hca.2.2
 
 /-- 实际投影名称之下的尾部加强，正是对原名称的当前阶段限制的比较。 -/
-theorem row_cut_project_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b D τ p β E T f σ q}
+theoremₛ row_cut_project_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b D τ p β E T f σ q}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y J ↔
       M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) c d H J N S)
     (hElem : Selem_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω c d)
-    (hβN : M.mem β N) (hαβ : M.MemberSubset α β) (h : Row_stage_d M α B R b)
+    (hβN : M.mem β N) (hαβ : M.MemberSubset α β) (h)
     (hf : Row_proj_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D E f)
     (hApp : Check_app_d M B R B b f τ σ)
     (hl : Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b E T N σ p q) :

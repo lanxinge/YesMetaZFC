@@ -19,7 +19,7 @@ set_predicate It_lower_d / it_lower_m (γ X R κ) in M using I :=
     esp_pair(x, κ, R))⟫
 
 /-- 真实隶属表示中的下界给出同一个原关系证书；只用该表示已有的传递性。 -/
-theorem It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ : M.Domain}
+theoremₛ It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ}
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (hγ : M.mem γ X)
     (ord : M.IsOrdinal γ) (hκ : M.mem κ X) (lower : M.MemberSubset γ κ) :
     It_lower_d I γ X R κ := by
@@ -32,11 +32,11 @@ set_predicate It_critical_bound_d / it_critical_bound_m (γ Q E) in M using I :=
     ∃ c X R, esp_entry(i, c, Q) ∧
     Smdl_d(c, X, R) ∧ it_lower_sat_l(γ, X, R, κ)⟫
 
-theorem It_critical_bound_d.empty_l {γ Q E : M.Domain} (empty : ∀ x, ¬ M.mem x E) :
+theoremₛ It_critical_bound_d.empty_l {γ Q E} (empty : ∀ x, ¬ M.mem x E) :
     It_critical_bound_d I γ Q E := fun _ _ _ _ _ ⟨p, _, hp⟩ => (empty p hp).elim
 
 /-- 操作码唯一性把实际所属模型的证书交给该列中的同一扩展器。 -/
-theorem it_payload_bound_l (hKP : M.Models KP) {γ Q E i p κ L F c X R : M.Domain}
+theoremₛ it_payload_bound_l (hKP : M.Models KP) {γ Q E i p κ L F c X R}
     (function : M.IsSetFunction (kp_pair_l hKP) E) (entry : Rd_entry_d i p E)
     (payload : It_payload_d p κ L F) (node : Rd_entry_d i c Q) (model : Smdl_d I c X R)
     (lower : It_lower_d I γ X R κ) :
@@ -47,7 +47,7 @@ theorem it_payload_bound_l (hKP : M.Models KP) {γ Q E i p κ L F c X R : M.Doma
   subst q
   exact_pack ⟨c, X, R, node, model, (payload.unique_l pay).1 ▸ lower⟩
 
-theorem It_extension_d.critical_bound_l {γ α ξ k T Q G E β U Q' G' E' : M.Domain}
+theoremₛ It_extension_d.critical_bound_l {γ α ξ k T Q G E β U Q' G' E'}
     (extension : It_extension_d α ξ k T Q G E β U Q' G' E')
     (old : It_critical_bound_d I γ Q E)
     (new : ∀ p κ L F, Rd_entry_d ξ p E' → It_payload_d p κ L F →

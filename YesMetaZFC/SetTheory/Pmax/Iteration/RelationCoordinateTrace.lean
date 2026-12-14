@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "kp" => ZF.modelsKP Z
 
 /-- 源模型换码与满坐标变换一起作用于原滤子。每个新容许集与原容许集按逆像比较。 -/
-theorem il_trace_recode_l {X R Y S π D E t u b P V H H' : M.Domain}
+theoremₛ il_trace_recode_l {X R Y S π D E t u b P V H H'}
     (pi : M.IsSetBijectionFromTo I π X Y)
     (mem : ∀ x a y c, Rd_entry_d x y π → Rd_entry_d a c π → (Rd_entry_d x a R ↔ Rd_entry_d y c S))
     (ft : Fn0_d E X t) (fu : Fn0_d D Y u) (fb : Fn0_d E D b)

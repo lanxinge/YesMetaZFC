@@ -19,7 +19,7 @@ set_predicate Sp_p_witness_d / sp_p_witness_m (ω S) in M using I :=
   ⟪(∀ A ∈ S, Sp_inf_d(ω, A)) ∧ Fi_free_centered_d(ω, ω, S) ∧ ¬ ∃ X, Sp_pseudo_d(ω, S, X)⟫
 
 /-- 可数强有限交族先生成自由滤子，再作可数对角。 -/
-theorem sp_countable_centered_pseudo_l (h : M.Models ZF) {ω P S} (hw : M.IsOmega ω)
+theoremₛ sp_countable_centered_pseudo_l (h : M.Models ZF) {ω P S} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (sets : ∀ A, M.mem A S → Sp_inf_d I ω A)
     (center : Fi_free_centered_d I ω ω S) (count : M.CardinalLessOrEqual I S ω) :
     ∃ X, Sp_pseudo_d I ω S X := by
@@ -35,7 +35,7 @@ private set_predicate Sp_dense_step_d / sp_dense_step_m (ω e B F X) in M using 
     ∃ i D, Formula.satisfies_isDomain_iff(i, F) ∧ Formula.satisfies_orderedPairMem_iff(i, D, e) ∧ X ∈ D⟫
 
 /-- 每个初段及终段都有伪交时，从给定无限集以下递归细化，依次进入所有稠密开集。 -/
-theorem sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw : M.IsOmega ω)
+theoremₛ sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw)
     (ai : M.IsInfiniteCardinal I ω α) (count : M.CardinalLessOrEqual I G α) (bi : Sp_inf_d I ω B)
     (dense : ∀ D, M.mem D G → Sp_dense_d I ω D)
     (pseudo : ∀ S, M.CardinalLessOrEqual I S α → (∀ A, M.mem A S → Sp_inf_d I ω A) →
@@ -45,7 +45,7 @@ theorem sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw : M.IsOmega ω)
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
   let ao := ai.1.1
-  obtain ⟨O, emp⟩ := KP.exists_empty K
+  obtainₛ O, emp := ⟪∅[M]⟫
   have refl A : Fe_subset_d I ω A A := ⟨O, ZF.finite_empty_l I h hw emp, fun _ h => Or.inl h⟩
   by_cases ne : ∃ D, M.mem D G
   · obtain ⟨D, dg⟩ := ne
@@ -75,7 +75,7 @@ theorem sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw : M.IsOmega ω)
           exact Or.inr (data.2.2.1 j A ((dr.2 j A).mpr ⟨jk, ja⟩))
         · obtain ⟨R, dr, data⟩ := row seq ja
           exact Or.inl (data.2.2.1 k C ((dr.2 k C).mpr ⟨kj, kc⟩))
-      obtain ⟨T, tt⟩ := KP.exists_insert K S B
+      obtainₛ T, tt := ⟪S ∪ {B}⟫
       have all A (at' : M.mem A T) : Sp_inf_d I ω A :=
         ((tt A).mp at').elim (fun a => (sets A a).1) (fun eq => eq.symm ▸ bi)
       have ordered A (at' : M.mem A T) C (ct : M.mem C T) : Fe_subset_d I ω A C ∨ Fe_subset_d I ω C A := by
@@ -95,13 +95,13 @@ theorem sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw : M.IsOmega ω)
       exact ⟨X, ⟨xi, fun A as => low A ((tt A).mpr (Or.inl as))⟩, low B ((tt B).mpr (Or.inr rfl))⟩
     obtain ⟨F, seq⟩ := ZFC.transfinite_dependent_choice_l I Z hw ao φ ρ (by
       intro i R ia hist
-      obtain ⟨S, ss⟩ := ZF.exists_range_of_setFunction h I hist.1.2.1 hist.1.2.2
+      obtainₛ S, ss := ⟪ranₛ(R)⟫ via hist.1.2
       obtain ⟨X, ⟨xi, low⟩, xb⟩ := lower hist ss (ao.transitive i ia)
       obtain ⟨D, dg, id⟩ := ef.2.2 i ia
       obtain ⟨Y, yd, yx⟩ := (dense D dg).2.1 X xi
       exact ⟨Y, (sat R Y).mpr ⟨(dense D dg).1 Y yd, fe_subset_trans_l I h hw yx xb, fun j A ja =>
         fe_subset_trans_l I h hw yx (low A ((ss A).mpr ⟨j, ja⟩)), i, D, hist.1.2.2, id, yd⟩⟩)
-    obtain ⟨S, sr⟩ := ZF.exists_range_of_setFunction h I seq.1.2.1 seq.1.2.2
+    obtainₛ S, sr := ⟪ranₛ(F)⟫ via seq.1.2
     obtain ⟨X, ⟨xi, low⟩, xb⟩ := lower seq sr (fun _ => id)
     refine ⟨X, xi, xb, fun D dg => ?_⟩
     obtain ⟨i, ia, di⟩ := ui.1.2.2 D dg
@@ -113,18 +113,14 @@ theorem sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw : M.IsOmega ω)
   · exact ⟨B, bi, refl B, fun D dg => (ne ⟨D, dg⟩).elim⟩
 
 /-- 伪交性给出稠密开集族的公共点。 -/
-theorem sp_dense_meet_l (Z : M.Models ZFC) {ω α G} (hw : M.IsOmega ω)
-    (ai : M.IsInfiniteCardinal I ω α) (count : M.CardinalLessOrEqual I G α)
-    (dense : ∀ D, M.mem D G → Sp_dense_d I ω D)
-    (pseudo : ∀ S, M.CardinalLessOrEqual I S α → (∀ A, M.mem A S → Sp_inf_d I ω A) →
-      Fi_free_centered_d I ω ω S → ∃ X, Sp_pseudo_d I ω S X) :
+theoremₛ sp_dense_meet_l (Z) {ω α G} (hw ai count dense pseudo) :
     ∃ X, Sp_inf_d I ω X ∧ ∀ D, M.mem D G → M.mem X D := by
   have wi : Sp_inf_d I ω ω := ⟨fun _ => id, fun ⟨n, nw, i, ii⟩ => ZF.omega_not_le_finite_l I
     (ZFC.models_zf_l Z) hw n nw ⟨i, ii⟩⟩
   exact (sp_dense_meet_on_l I Z hw ai count wi dense pseudo).imp fun _ h => ⟨h.1, h.2.2⟩
 
 /-- 当分裂数的共尾度为 ω₁，`p` 与 `h` 的见证大小都恰为 ω₁。 -/
-theorem sp_p_h_omega1_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
+theoremₛ sp_p_h_omega1_l (Z) {ω P s κ} (hw hP)
     (sc : M.IsCardinalSuccessor I κ ω) (ss : M.IsCardinal I s) (hs : Sp_s_d I ω P s)
     (cf : M.IsCofinality I κ s) :
     (∃ S, M.IsCardinalOf I κ S ∧ Sp_p_witness_d I ω S) ∧
@@ -155,7 +151,7 @@ theorem sp_p_h_omega1_l (Z : M.Models ZFC) {ω P s κ} (hw : M.IsOmega ω) (hP :
     obtain ⟨g, gg⟩ := fk
     rcases ac.eq_or_mem_of_cardinalLessOrEqual h I sc.1 (ZF.exists_compositionInjection h I fb.1 gg) with eq | ak
     · exact ⟨sc.1, f, eq ▸ fb⟩
-    · obtain ⟨u, uu⟩ := ZF.exists_inverseBijection h I fb
+    · obtainₛ u, uu := ⟪invₛ(f)⟫ via fb
       exact (large a ak ⟨u, uu.1⟩).elim
   obtain ⟨S, sizeS, witness⟩ := p
   exact ⟨⟨S, exact_size sizeS (fun a ak sa => (small a S ak sa).1 witness), witness⟩,

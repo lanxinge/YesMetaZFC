@@ -28,38 +28,37 @@ variable {e : M.Domain → E.Domain} {A q C L : E.Domain}
   (quot : Fe_quotient_d hZF (G := G) e V A q C L)
 include quot
 
-theorem Fe_corresponds_d.target_l {p B} (h : Fe_corresponds_d hZF order generic e V q p B) : E.mem B C := by
+theoremₛ Fe_corresponds_d.target_l {p B} (h : Fe_corresponds_d hZF order generic e V q p B) : E.mem B C := by
   obtain_dep ⟨r,_,_,hr⟩ := h
   exact (quot.function.bound_l hr).2
 
-theorem Fe_corresponds_d.equality_l {p r B D}
-    (h : Fe_corresponds_d hZF order generic e V q p B)
+theoremₛ Fe_corresponds_d.equality_l {p r B D}
+    (h)
     (k : Fe_corresponds_d hZF order generic e V q r D) : p = r ↔ B = D := by
   obtain_dep ⟨s,hs,rfl,sB⟩ := h
   obtain_dep ⟨t,ht,rfl,tD⟩ := k
   exact (ft_class_eq_l hZF order generic s t).trans (quot.equality s t B D hs ht sB tD).symm
 
-theorem Fe_corresponds_d.member_l {p r B D}
-    (h : Fe_corresponds_d hZF order generic e V q p B)
-    (k : Fe_corresponds_d hZF order generic e V q r D) :
+theoremₛ Fe_corresponds_d.member_l {p r B D}
+    (h k) :
     (N).mem p r ↔ Rd_entry_d B D L := by
   obtain_dep ⟨s,hs,rfl,sB⟩ := h
   obtain_dep ⟨t,ht,rfl,tD⟩ := k
   exact (ft_class_member_l hZF order generic s t).trans (quot.membership s t B D hs ht sB tD).symm
 
 omit quot in
-theorem Fe_corresponds_d.source_l
-    {ω : M.Domain} (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
+theoremₛ Fe_corresponds_d.source_l
+    {ω} (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
     {jV p B} (image : Ft_image_d hZF order generic V jV)
-    (h : Fe_corresponds_d hZF order generic e V q p B) : (N).mem p jV := by
+    (h) : (N).mem p jV := by
   obtain_dep ⟨r,hr,rfl,_⟩ := h
   obtain_dep ⟨jW,hw,mem⟩ := ft_representative_member_l hZF order generic r
     (fn0_function_l (ZF.modelsKP hZF) hr.2)
   exact (ft_image_eq_l hZF order generic (fun _ hq => ft_generic_point_l hZF carrier generic hq) hw image).mpr rfl ▸ mem
 
-theorem fe_corresponds_backward_l {ω : M.Domain}
-    (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
-    {jV} (image : Ft_image_d hZF order generic V jV) {B} (hB : E.mem B C) :
+theoremₛ fe_corresponds_backward_l ..
+    (carrier)
+    {jV} (image) {B} (hB : E.mem B C) :
     ∃ p, (N).mem p jV ∧ Fe_corresponds_d hZF order generic e V q p B := by
   obtain_dep ⟨x,xB⟩ := (quot.range B).mp hB
   obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xB).1
@@ -88,7 +87,7 @@ variable {e : M.Domain → E.Domain} {A q C L : E.Domain}
   (quot : Fe_quotient_d (ZFC.models_zf_l hZFC) (G := G) e V A q C L)
 include hω above regular strong rank carrier quot
 
-theorem fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
+theoremₛ fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
     (hp : (N).mem p jV) : ∃ B, E.mem B C ∧ Fe_corresponds_d Z order generic e V q p B := by
   obtain_dep ⟨r,eq,_,hr,fn⟩ := ft_rank_representative_l hZFC hω above regular strong rank carrier order generic image hp
   have bounded : Fe_bounded_d Z V r := ⟨hr,by balance [fn0_of_function_l]⟩
@@ -96,7 +95,7 @@ theorem fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V jV
   exact_pack ⟨B,hB,r,bounded,eq,rB⟩
 
 /-- 外延性的关键是全体前驱仍在目标秩片段内，而非只检查某组选定代表。 -/
-theorem fe_quotient_extensional_l {jV} (image : Ft_image_d Z order generic V jV)
+theoremₛ fe_quotient_extensional_l .. (image)
     (trans : (N).TransitiveSet jV) : Wc_ext_d C L := by
   intro B hB D hD same
   obtain_dep ⟨p,hp,pB⟩ := fe_corresponds_backward_l Z order generic quot carrier image hB

@@ -12,7 +12,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rr_cut_formula_l {N R Γ S : M.Domain} (nx : ∃ x, M.mem x N)
+theoremₛ rr_cut_formula_l {N R Γ S} (nx : ∃ x, M.mem x N)
     (U : (smdl_structure_l I (R := R) nx).Domain)
     (nu : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain // (smdl_structure_l I (R := R) nx).mem x U})
     (ny : ∃ x, M.mem x Γ)
@@ -34,12 +34,7 @@ theorem rr_cut_formula_l {N R Γ S : M.Domain} (nx : ∃ x, M.mem x N)
   balance [formula_image_l]
 
 /-- 切片原理论沿同一逐项解码保持；这不把外部逐句满足升级成内部模式。 -/
-theorem rr_cut_models_l {N R Γ S : M.Domain} (nx : ∃ x, M.mem x N)
-    (U : (smdl_structure_l I (R := R) nx).Domain)
-    (nu : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain // (smdl_structure_l I (R := R) nx).mem x U})
-    (ny : ∃ x, M.mem x Γ)
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ M.PairMember I x U.val R)
-    (relation : ∀ x y, M.PairMember I x y S ↔ M.mem x Γ ∧ M.mem y Γ ∧ M.PairMember I x y R)
+theoremₛ rr_cut_models_l .. (nx U nu ny carrier relation)
     (T : Theory) (source : (rt_model_l U nu).Models T) :
     (smdl_structure_l I (R := S) ny).Models T := by
   refine ⟨⟨fun x y same => ?_⟩, fun s hs => ?_⟩
@@ -76,7 +71,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 以图中的实际点对为共同结构，两侧投影直接保持全部有界公式。 -/
-theorem rr_graph_delta_l {N R Γ C W t : M.Domain} (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
+theoremₛ rr_graph_delta_l {N R Γ C W t} (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
     (ng : ∃ x, M.mem x Γ) (inside : M.MemberSubset Γ N)
     (down : ∀ x y, M.mem x Γ → M.mem y N → M.PairMember I y x R → M.mem y Γ)
     (ft : M.IsSetInjectionFromTo I t Γ C)
@@ -125,16 +120,13 @@ theorem rr_graph_delta_l {N R Γ C W t : M.Domain} (nx : ∃ x, M.mem x N) (ny :
   exact source.symm.trans ((delta0_image_l f injf left delta θ).symm.trans
     ((delta0_image_l g injg right delta θ).trans target))
 
-theorem rr_native_delta_l {N R Γ C W t : M.Domain} (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
+theoremₛ rr_native_delta_l .. (nx ny)
     (U : (smdl_structure_l I (R := R) nx).Domain)
     (trans : (smdl_structure_l I (R := R) nx).TransitiveSet U)
     (nu : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain // (smdl_structure_l I (R := R) nx).mem x U})
     (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ M.PairMember I x U.val R)
-    (ft : M.IsSetInjectionFromTo I t Γ C)
-    (pred : ∀ x E, M.PairMember I x E t → ∀ P,
-      M.PairMember I P E W ↔ ∃ y, M.PairMember I y x R ∧ M.PairMember I y P t)
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (delta : φ.IsDelta0)
-    (ρ : Env (rt_model_l U nu) n) (η : Env (smdl_structure_l I (R := W) ny) n)
+    (ft pred) (φ closed delta)
+    (ρ : Env (rt_model_l U nu) n) (η)
     (params : ∀ i, M.PairMember I (ρ.bound i).val.val (η.bound i).val t) :
     Formula.satisfies (image_env_l Subtype.val ρ) φ ↔ Formula.satisfies η φ := by
   have ng : ∃ x, M.mem x Γ := nu.elim fun x => ⟨x.val.val, (carrier x.val.val).mpr ⟨x.val.property, x.property⟩⟩
@@ -146,11 +138,9 @@ theorem rr_native_delta_l {N R Γ C W t : M.Domain} (nx : ∃ x, M.mem x N) (ny 
 
 
 /-- 同一原函数码的函数性与求值均由完整前驱图读取。 -/
-theorem rr_native_function_l {N R Γ C W k : M.Domain} (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y C)
+theoremₛ rr_native_function_l {N R Γ C W k} (nx ny)
     (en : Extensional (smdl_structure_l I (R := R) nx)) (ec : Extensional (smdl_structure_l I (R := W) ny))
-    (U : (smdl_structure_l I (R := R) nx).Domain)
-    (trans : (smdl_structure_l I (R := R) nx).TransitiveSet U)
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ M.PairMember I x U.val R)
+    (U trans carrier)
     (fk : M.IsSetInjectionFromTo I k Γ C)
     (pred : ∀ x E, M.PairMember I x E k → ∀ P,
       M.PairMember I P E W ↔ ∃ y, M.PairMember I y x R ∧ M.PairMember I y P k)
@@ -193,7 +183,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem rr_native_pair_l {N R P S Γ t : M.Domain}
+theoremₛ rr_native_pair_l {N R P S Γ t}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
     (B : (smdl_structure_l I (R := R) nx).Domain)
     (H : (smdl_structure_l I (R := S) ny).Domain)
@@ -250,7 +240,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 /-- 有界外部序列先成为所属模型的函数，再由同一收集界回到目标秩层。 -/
-theorem Sc_bounded_omega_closed_d.capture_l {ω N R z f : M.Domain}
+theoremₛ Sc_bounded_omega_closed_d.capture_l {ω N R z f}
     (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N)
     (J : kpair_convention_l.Interpretation (smdl_structure_l I (R := R) nx))
     (ext : Rf_ext_d I N R) (w δ U : (smdl_structure_l I (R := R) nx).Domain)
@@ -273,16 +263,11 @@ theorem Sc_bounded_omega_closed_d.capture_l {ω N R z f : M.Domain}
   obtain_dep ⟨hf, B', hb, fn⟩ := bound.function_l J rank limit hw fu
   exact_pack ⟨F, B', hf, hb, fn, graph⟩
 
-theorem Sc_bounded_omega_closed_d.cut_l {ω N R D S z : M.Domain}
-    (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N)
-    (J : kpair_convention_l.Interpretation (smdl_structure_l I (R := R) nx))
-    (ext : Rf_ext_d I N R) (w δ U : (smdl_structure_l I (R := R) nx).Domain)
-    (numbers : Rr_layer_d I ω N R w.val z) (rank : V_d J δ U)
-    (limit : (smdl_structure_l I (R := R) nx).IsLimitOrdinal δ)
-    (bound : Sc_bound_d U) (hw : (smdl_structure_l I (R := R) nx).mem w U)
+theoremₛ Sc_bounded_omega_closed_d.cut_l {ω N R D S z}
+    (hω nx J ext w δ U numbers rank limit bound hw)
     (carrier : ∀ x, M.mem x D ↔ M.mem x N ∧ M.PairMember I x U.val R)
     (relation : ∀ x y, M.PairMember I x y S ↔ M.mem x D ∧ M.mem y D ∧ M.PairMember I x y R)
-    (cut : Rr_layer_d I ω D S w.val z) (closed : Sc_bounded_omega_closed_d I ω N R) :
+    (cut : Rr_layer_d I ω D S w.val z) (closed) :
     Sc_omega_closed_d I ω D S := by
   let P := smdl_structure_l I (R := R) nx
   have en := ext.native_l I nx
@@ -341,9 +326,9 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 同一完整前驱图把秩层中的可数函数实现为新高模型中的函数；其对象仍属于新共同层。 -/
-theorem Sc_bounded_omega_closed_d.image_l
-    {ω N R D C S z z' w' H k : M.Domain}
-    (hω : M.IsOmega ω) (nx : ∃ x, M.mem x N)
+theoremₛ Sc_bounded_omega_closed_d.image_l
+    {ω N R D C S z z' w' H k}
+    (hω nx)
     (J : kpair_convention_l.Interpretation (smdl_structure_l Kp (R := R) nx))
     (ext : Rf_ext_d Kp N R)
     (w δ U : (smdl_structure_l Kp (R := R) nx).Domain)
@@ -366,24 +351,21 @@ theorem Sc_bounded_omega_closed_d.image_l
   let Q := smdl_structure_l Kp (R := S) ny
   have et := ec.native_l Kp ny
   intro f ff inside
-  let ρ : Env M 2 := ⟨Fin.cases f (fun _ => k), fun _ => ω⟩
-  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
-    (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))) }
-  have read n x : φ.denote ρ n x ↔ ∃ y, Rd_entry_d n y f ∧ Rd_entry_d x y k := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := ω) (target := D)
-    (fun n hn => by
-      obtain_dep ⟨y, _, hny⟩ := ff.2.1 n hn
-      obtain_dep ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
-      exact ⟨x, (read n x).mpr ⟨y, hny, hxy⟩⟩)
-    (fun n hn x y hx hy => by
-      obtain_dep ⟨a, hna, hxa⟩ := (read n x).mp hx
-      obtain_dep ⟨b, hnb, hyb⟩ := (read n y).mp hy
-      have same := ff.2.2 n hn a (ff.bound_l hna).2 b (ff.bound_l hnb).2 hna hnb
-      exact fk.2 x y a hxa (same.symm ▸ hyb))
-    (fun n x _ hx => ((read n x).mp hx).elim fun y hy => fk.1.input_mem_of_pairMember hy.2)
+  obtainₛ g, fg, graph := ⟪n ∈ ω ↦ x ∈ D | ∃ y, Rd_entry_d(n, y, f) ∧ Rd_entry_d(x, y, k)⟫ using Kp
+  case total =>
+    intro n hn
+    obtain_dep ⟨y, _, hny⟩ := ff.2.1 n hn
+    obtain_dep ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
+    exact ⟨x, ⟨y, hny, hxy⟩⟩
+  case unique =>
+    intro n hn x y hx hy
+    obtain_dep ⟨a, hna, hxa⟩ := hx
+    obtain_dep ⟨b, hnb, hyb⟩ := hy
+    have same := ff.2.2 n hn a (ff.bound_l hna).2 b (ff.bound_l hnb).2 hna hnb
+    exact fk.2 x y a hxa (same.symm ▸ hyb)
+  case bound => exact fun n x _ hx => hx.elim fun y hy => fk.1.input_mem_of_pairMember hy.2
   have fg' := fn0_of_function_l (ZF.modelsKP hZF) fg
-  have values n x (hnx : Rd_entry_d n x g) := (read n x).mp ((graph n x).mp hnx).2
+  have values n x (hnx : Rd_entry_d n x g) := ((graph n x).mp hnx).2
   obtain_dep ⟨F, B, hf, hb, fn, original⟩ := closed.capture_l (ZF.modelsKP hZF) hω nx J ext w δ U numbers rank limit bound hw
     (fg'.mono_target_l (fun x hx => ((carrier x).mp hx).1))
     (fun n x hnx => ((carrier x).mp (fg'.bound_l hnx).2).2)

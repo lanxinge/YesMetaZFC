@@ -13,7 +13,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- SH14：同一个真实条件同时捕获全部低塔，并与第一低塔的每个条件相容。 -/
-theorem sh14_condition_l {ω η L o δ V ρ K m W : M.Domain}
+theoremₛ sh14_condition_l {ω η L o δ V ρ K m W}
     (hω : M.IsOmega ω) (fn : M.IsSetFunctionFromTo 𝕀 η ω L)
     (woodin : ∀ i δ, Rd_entry_d i δ η → Woodin_d 𝕀 δ)
     (increasing : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
@@ -25,7 +25,7 @@ theorem sh14_condition_l {ω η L o δ V ρ K m W : M.Domain}
       (∀ X, M.mem X a ↔ Sh14_d 𝕀 ω η U X) ∧
       ∀ b, Ct_cond_d 𝕀 ω V b → ∃ c, Ct_cond_d 𝕀 ω W c ∧
         Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
-  obtain_dep ⟨U,power⟩ := ZF.exists_powerSet Z₀ K
+  obtainₛ U, power := ⟪𝒫(K)⟫
   have first := woodin o δ eδ
   obtain_dep ⟨ω',_,hw',hwδ,_,_,_,_⟩ := first
   have eqω := hw'.eq_l Z₀.1 hω
@@ -44,7 +44,7 @@ theorem sh14_condition_l {ω η L o δ V ρ K m W : M.Domain}
   obtain_dep ⟨S,a,stationary,read,below⟩ := sh14_stationary_l hZFC hω fn woodin increasing empty eδ rank hη cover
   have hKW := ZF.v_mem_l 𝕀 Z₀ rankρ rankm hρm
   have hUW := v_power_mem_l 𝕀 rankm limitm hKW power
-  obtain_dep ⟨P,powU⟩ := ZF.exists_powerSet Z₀ U
+  obtainₛ P, powU := ⟪𝒫(U)⟫
   have hPW := v_power_mem_l 𝕀 rankm limitm hUW powU
   have lift {T c} (stat : Cs_stationary_d 𝕀 ω U T c) : Ct_cond_d 𝕀 ω W c :=
     ⟨⟨v_subset_mem_l 𝕀 rankm hPW (fun X hX => (powU X).mpr (stat.1.2.1 X hX)),

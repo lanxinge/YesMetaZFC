@@ -20,7 +20,7 @@ universe x
 noncomputable def emptyGraph {parameters : SortContext ℒ} : Formula ℒ [] (setSort :: parameters) :=
   PureFunctionDefinitions.comprehension .falsum
 
-private theorem empty_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
+private theoremₛ empty_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {parameters : SortContext ℒ} (args : Values ℳ.Carrier parameters) :
     ∃ output, emptyGraph.satisfies (templateEnv (.cons output args)) ∧
       ∀ other, emptyGraph.satisfies (templateEnv (.cons other args)) → other = output := by
@@ -81,7 +81,7 @@ noncomputable def interpretation : Interpretation Nonlogical.BasicSetTheory.sign
     | .isMapping => PureMappingDefinitions.isMappingGraph
     | _ => .falsum
 
-theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ functional .. (hℳ) :
     Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip (SyntaxDecode.functionSymbols.toList.filter functionCovered)
     (fun s (args : Values (fun _ => Carrier ℳ) (Nonlogical.BasicSetTheory.signature.funcDomain s)) =>

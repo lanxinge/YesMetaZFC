@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 比较两个全局码时，可在一个同时容纳二者的方块中读同一良序。 -/
-theorem oc_pair_order_l (Z : M.Models ZF) {a b x y i j p q : M.Domain}
+theoremₛ oc_pair_order_l (Z : M.Models ZF) {a b x y i j p q}
     (kp : KPair_d M p a b) (kq : KPair_d M q x y)
     (left : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) a b i) (right : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) x y j) :
     M.mem i j ↔ M.CanonicalOrdinalPairLess (kp_pair_l (ZF.modelsKP Z)) p q := by
@@ -24,7 +24,7 @@ theorem oc_pair_order_l (Z : M.Models ZF) {a b x y i j p q : M.Domain}
   obtain_dep ⟨s,os,as',bs⟩ := oc_bound_l Z o.1 o.2.1
   obtain_dep ⟨t,ot,xt,yt⟩ := oc_bound_l Z r.1 r.2.1
   obtain_dep ⟨v,ov,sv,tv⟩ := oc_bound_l Z os ot
-  obtain_dep ⟨X,hX⟩ := ZF.exists_cartesianProduct Z I v v
+  obtainₛ X, hX := ⟪v × v⟫ using I
   obtain_dep ⟨R,hr,wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ov hX
   obtain_dep ⟨_,⟨F,fn,_⟩,_⟩ := ZF.wellOrderType_existsUnique Z I wo
   have pX := (hX p).mpr ⟨a,ov.transitive s sv a as',b,ov.transitive s sv b bs,kp⟩
@@ -36,7 +36,7 @@ theorem oc_pair_order_l (Z : M.Models ZF) {a b x y i j p q : M.Domain}
   exact (fn.relation_iff_mem Z I wo pi qj).symm.trans (((hr.2.2 p q).trans
     ((and_iff_right pX).trans (and_iff_right qX))))
 
-private theorem oc_pair_diag_lt_l (Z : M.Models ZF) {a b c i d : M.Domain}
+private theoremₛ oc_pair_diag_lt_l (Z) {a b c i d}
     (less : M.mem i a ∨ M.mem i b) (left : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) i i d)
     (right : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) a b c) : M.mem d c := by
   let I := kp_pair_l (ZF.modelsKP Z)
@@ -53,7 +53,7 @@ private theorem oc_pair_diag_lt_l (Z : M.Models ZF) {a b c i d : M.Domain}
     ⟨i,i,a,b,i,m,kp,kq,.inl ⟨rfl,.inl rfl⟩,hm,.inl im⟩
 
 /-- 全部序数上的配对码都支配两个坐标。 -/
-theorem oc_pair_coord_l (Z : M.Models ZF) {a b c : M.Domain}
+theoremₛ oc_pair_coord_l (Z) {a b c}
     (code : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) a b c) : M.MemberSubset a c ∧ M.MemberSubset b c := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -83,7 +83,7 @@ set_predicate Oc_en_d / oc_en_m (δ G) in M using k,k.1,(kp_pair_l k) :=
   ⟪∀ p, p ∈ G ↔ ∃ i ∈ δ, ∃ q a b, kpair0_sat_l(p,i,q) ∧ kpair0_sat_l(q,a,b) ∧ Oc_pair_d(a,b,i)⟫
 
 /-- 任意序数长度的配对枚举由同一个方块的逆坍塌截取。 -/
-theorem oc_en_exists_l (Z : M.Models ZF) {δ : M.Domain} (od : M.IsOrdinal δ) :
+theoremₛ oc_en_exists_l (Z) {δ} (od : M.IsOrdinal δ) :
     ∃ G, Oc_en_d (ZF.modelsKP Z) δ G ∧ ∀ i, M.mem i δ → ∃ p, Rd_entry_d i p G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -93,8 +93,8 @@ theorem oc_en_exists_l (Z : M.Models ZF) {δ : M.Domain} (od : M.IsOrdinal δ) :
   have fn := fn0_function_l k cert.2.2.2.1
   have bij : M.IsSetBijectionFromTo I F X η :=
     ⟨⟨fn,collapse.isSetInjective Z I (hr.isSetCodedWellOrder Z cert.1)⟩,cert.2.2.2.2.1⟩
-  obtain_dep ⟨B,inv,back⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
-  obtain_dep ⟨G,cut⟩ := ZF.exists_restriction Z I B δ
+  obtainₛ B, inv, back := ⟪invₛ(F)⟫ via bij
+  obtainₛ G, cut := ⟪B ↾ δ⟫ using I
   have sub i (id : M.mem i δ) : M.mem i η := cert.2.2.1.transitive c (fn.output_mem_of_pairMember pc) i ((oc_pair_coord_l Z hc).1 i id)
   refine ⟨G,fun w => ⟨?_,?_⟩,?_⟩
   · intro wG
@@ -119,7 +119,7 @@ set_predicate Oc_ep_d / oc_ep_m (δ X U G) in M using k,k.1 :=
     (∀ i ∈ δ, ∀ j ∈ δ, ∀ p ∈ U, ∀ q ∈ U, rd_entry0_sat_l(i,p,G) → rd_entry0_sat_l(j,q,G) →
       (i ∈ j ↔ Oc_less_d(δ,p,q)))⟫
 
-theorem oc_ep_delta_l {n} (δ X U G : Term n) : (oc_ep_m δ X U G).IsDelta0 :=
+theoremₛ oc_ep_delta_l {n} (δ X U G : Term n) : (oc_ep_m δ X U G).IsDelta0 :=
   .conj (KP.ord0_delta_l _) <| .conj (oc_grid_delta_l ..) <| .conj (.atom ..) <| .conj (fn0_delta_l ..) <|
     .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) <|
     .conj (.forallMem _ (.forallMem _ (.imp (oc_less_delta_l ..) (.mem ..))))
@@ -127,7 +127,7 @@ theorem oc_ep_delta_l {n} (δ X U G : Term n) : (oc_ep_m δ X U G).IsDelta0 :=
         (.imp (rd_entry0_delta_l ..) (.iff (.mem ..) (oc_less_delta_l ..))))))))
 
 /-- 有界证书的值域是方块的初段。反转图后，前驱公式给出的值就是原规范码。 -/
-theorem Oc_ep_d.sound_l (Z : M.Models ZF) {δ X U G : M.Domain} (cert : Oc_ep_d δ X U G) :
+theoremₛ Oc_ep_d.sound_l (Z) {δ X U G} (cert : Oc_ep_d δ X U G) :
     Oc_en_d (ZF.modelsKP Z) δ G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -172,7 +172,7 @@ theorem Oc_ep_d.sound_l (Z : M.Models ZF) {δ X U G : M.Domain} (cert : Oc_ep_d 
     obtain_dep ⟨w',kw',wg⟩ := (eq ▸ iq : Rd_entry_d i p G)
     exact kpair_unique_l M Z.1 kw' kw ▸ wg
 
-theorem Oc_en_d.entry_l (k : M.Models KP) {δ G : M.Domain} (h : Oc_en_d k δ G) (i p : M.Domain) :
+theoremₛ Oc_en_d.entry_l (k : M.Models KP) {δ G} (h : Oc_en_d k δ G) (i p : M.Domain) :
     Rd_entry_d i p G ↔ M.mem i δ ∧ ∃ a b, KPair_d M p a b ∧ Oc_pair_d (kp_pair_l k) a b i := by
   constructor
   · rintro ⟨w,kw,wg⟩
@@ -184,7 +184,7 @@ theorem Oc_en_d.entry_l (k : M.Models KP) {δ G : M.Domain} (h : Oc_en_d k δ G)
     exact ⟨w,kw,(h w).mpr ⟨i,hi,p,a,b,kw,kp,code⟩⟩
 
 /-- 枚举初段在任一包含其值的集合上给出实际单射。 -/
-theorem Oc_en_d.injection_l (Z : M.Models ZF) {δ U G : M.Domain} (od : M.IsOrdinal δ)
+theoremₛ Oc_en_d.injection_l (Z) {δ U G} (od)
     (h : Oc_en_d (ZF.modelsKP Z) δ G) (inside : ∀ i p, Rd_entry_d i p G → M.mem p U) :
     M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) G δ U := by
   let k := ZF.modelsKP Z
@@ -209,8 +209,8 @@ theorem Oc_en_d.injection_l (Z : M.Models ZF) {δ U G : M.Domain} (od : M.IsOrdi
     balance [oc_pair_unique_l]
 
 /-- 规范初段的有界核验只需其值域和定义域的平方。 -/
-theorem Oc_en_d.complete_l (Z : M.Models ZF) {δ X U G : M.Domain} (od : M.IsOrdinal δ)
-    (hX : Oc_grid_d δ X) (h : Oc_en_d (ZF.modelsKP Z) δ G)
+theoremₛ Oc_en_d.complete_l (Z) {δ X U G} (od)
+    (hX : Oc_grid_d δ X) (h)
     (range : ∀ p, M.mem p U ↔ ∃ i, Rd_entry_d i p G) : Oc_ep_d δ X U G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

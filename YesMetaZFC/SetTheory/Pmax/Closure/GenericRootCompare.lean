@@ -19,8 +19,8 @@ private set_predicate Co_cone_fixed_d / co_cone_fixed_m (B C D x) in M using Z.1
   ⟪∀ y, co_cone_shared_sat_l(B,C,D,x,y) → Formula.satisfies_extensionalEq_iff_eq(x,y)⟫
 
 /-- 共尾标记行中的实际包含与过渡图限制迫使两份传递极限在共同代表上逐点相等。 -/
-theorem co_cone_shared_fixed_l
-    {ω Ω B T Q F T' Q' F' d X R e Y S C D : M.Domain}
+theoremₛ co_cone_shared_fixed_l
+    {ω Ω B T Q F T' Q' F' d X R e Y S C D}
     (hw : M.IsOmega ω) (p : It_diagram_d I ω Ω T Q F) (q : It_diagram_d I ω Ω T' Q' F')
     (pLin : ∀ i j, M.mem j Ω → M.mem i j → Rd_entry_d i j T)
     (qLin : ∀ i j, M.mem j Ω → M.mem i j → Rd_entry_d i j T')
@@ -168,22 +168,22 @@ structure Co_generic_root_d (j : N.Domain → E.Domain) (G : N.Domain → Prop) 
       Co_pmax_lt_d W U S ∧ Co_pmax_lt_d W V S
 
 /-- 原严格加强的末腿随后经上方根的末腿，逐点得到同一下方根的末腿及末载体包含。 -/
-theorem co_generic_root_compare_l (CM : M.Models ZFC)
+theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, N.mem b a ∧ e b = x)
     (j : N.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a x, E.mem x (j a) ↔ ∃ b, N.mem b a ∧ j b = x)
-    {ω Ω z p q : N.Domain} (wf : WellFounded M.mem)
+    {ω Ω z p q} (wf : WellFounded M.mem)
     (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω)) (ow : E.IsOmega (j ω))
     (hΩ' : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e Ω) (e ω))
     (zero : ∀ a, ¬ N.mem a z)
     (cover : ∀ x, Hmem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) (e Ω) x → ∃ a, e a = x)
-    {G : N.Domain → Prop} {A T₀ Q₀ F₀ H₀ u₀ X T₁ Q₁ F₁ H₁ u₁ Y : E.Domain}
+    {G} {A T₀ Q₀ F₀ H₀ u₀ X T₁ Q₁ F₁ H₁ u₁ Y}
     (P : Co_pmax_condition_d W ω Ω z p) (Q : Co_pmax_condition_d W ω Ω z q)
     (gq : G q) (pq : Co_pmax_lt_d W P Q)
     (hp : Co_generic_root_d W ZE j G A P T₀ Q₀ F₀ H₀ u₀ X)
     (hq : Co_generic_root_d W ZE j G A Q T₁ Q₁ F₁ H₁ u₁ Y)
-    {v : Fin 19 → N.Domain} (av : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v) :
+    {v} (av : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v) :
     E.MemberSubset X Y ∧ Rd_entry_d (j (v 12)) X u₁ ∧ It_comp_d (j (v 14)) u₁ u₀ ∧
     Rd_entry_d (j (v 14)) u₀ u₁ ∧
     ∃ J L, Rd_entry_d (j P.J.val) J u₀ ∧ Rd_entry_d (j Q.J.val) L u₁ ∧ Co_ns_trace0_d J X L := by

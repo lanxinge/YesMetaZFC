@@ -49,7 +49,7 @@ noncomputable def sentence : ZFCAxiomCertificate → Project
   | .separation schema => Axioms.Schema.separation schema
   | .collection schema => Axioms.Schema.collection schema
 
-theorem sound (certificate : ZFCAxiomCertificate) :
+theoremₛ sound (certificate : ZFCAxiomCertificate) :
     _root_.YesMetaZFC.SetTheory.ZFC certificate.sentence := by
   cases certificate with
   | choice => exact .choice
@@ -63,7 +63,7 @@ theorem sound (certificate : ZFCAxiomCertificate) :
   | separation schema => exact .zf (.separation schema)
   | collection schema => exact .zf (.collection schema)
 
-theorem complete {formula : Project}
+theoremₛ complete {formula : Project}
     (hFormula : _root_.YesMetaZFC.SetTheory.ZFC formula) :
     ∃ certificate : ZFCAxiomCertificate, certificate.sentence = formula := by
   cases hFormula with

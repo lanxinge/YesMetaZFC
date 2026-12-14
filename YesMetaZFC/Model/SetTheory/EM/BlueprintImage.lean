@@ -15,7 +15,7 @@ include ei ef
 
 /-- 原内部拼接及补全图可以逐条目运输。公式真值只读其实际有限支撑，
     因而目标中新出现的完整赋值不影响这一步。 -/
-theorem image_mc_truth_l {ω c X R B u n a p s m l F r : M.Domain}
+theoremₛ image_mc_truth_l {ω c X R B u n a p s m l F r}
     (hw : M.IsOmega ω) (hwN : N.IsOmega (e ω)) (src : Smdl_d I c X R)
     (hB : M.MemberSubset B X) (hu : M.mem u X) (hn : M.mem n ω) (hm : M.mem m ω)
     (hp : M.IsSetFunctionFromTo I p m B) (hs : M.IsSetFunctionFromTo I s n X)
@@ -50,8 +50,8 @@ theorem image_mc_truth_l {ω c X R B u n a p s m l F r : M.Domain}
   have cs := image_smdl_l e ei ef kp kN src
   have prog := (image_sfm_l e ei ef z zN hw hwN).mp code.2.1
   have codeN : Sformula_d K (e ω) (e a) (e l) (e F) (e r) := ⟨image_kpair_l e ef code.1,prog,em.mpr code.2.2⟩
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace z I ω X
-  obtain_dep ⟨E',hE'⟩ := ZF.exists_functionSpace zN K (e ω) (e X)
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
+  obtainₛ E', hE' := ⟪(e ω) ⟶ (e X)⟫ using K
   exact (mc_truth_decode_l I z hw hm hp hk add qf pre tail fill).trans
     ((satisfies_decode_l I z.1 src code hE).trans
       ((image_ssat_l e ei ef z zN hw hwN code.2.1 code.2.2 hE hE' ((hE f).mpr ff)).trans
@@ -59,7 +59,7 @@ theorem image_mc_truth_l {ω c X R B u n a p s m l F r : M.Domain}
           (mc_truth_decode_l K zN hwN (em.mpr hm) pN (em.mpr hk)
             (image_nat_add_l z zN e ei ef hw hm add) qN preN tailN fillN).symm)))
 
-theorem bp_inc_image_l {A n s : M.Domain} (hs : M.IsSetFunctionFromTo I s n A)
+theoremₛ bp_inc_image_l {A n s} (hs : M.IsSetFunctionFromTo I s n A)
     (hn : M.IsOrdinal n) (hA : ∀ a, M.mem a A → M.IsOrdinal a) :
     M.IsIncreasingOrdinalSequence I s n ↔ N.IsIncreasingOrdinalSequence K (e s) (e n) := by
   have em {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
@@ -82,9 +82,8 @@ theorem bp_inc_image_l {A n s : M.Domain} (hs : M.IsSetFunctionFromTo I s n A)
 
 /-- 回拉目标全部内部有限参数图与序数元组，再运输原真值。不可分辨性与蓝图逐码相等
     一起保持，结论无需对整个环境假定初等性或外部标准 ω。 -/
-theorem bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g : M.Domain}
-    (hw : M.IsOmega ω) (hwN : N.IsOmega (e ω))
-    (src : Smdl_d I c X R) (hB : M.MemberSubset B X) (hu : M.mem u X)
+theoremₛ bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g}
+    (hw hwN src hB hu)
     (ord : M.IsOrdinal κ) (hHκ : M.MemberSubset H κ) (hHX : M.MemberSubset H X)
     (family : Mc_family_d (ZF.modelsKP z) ω κ c X B u C Q S P T J A F)
     (bp : Bp_set_d I ω c X B u H J D) (ind : Mc_indiscernible_d I ω c X B u H)

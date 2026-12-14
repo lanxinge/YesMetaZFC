@@ -20,7 +20,7 @@ noncomputable def le_m {Γ Δ : SortContext signature_m} (s t : Term signature_m
 noncomputable def lt_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
     Formula signature_m Γ Δ := le_m (succ_m s) t
 
-theorem le_rename_m {Γ Δ Θ : SortContext signature_m}
+theoremₛ le_rename_m {Γ Δ Θ : SortContext signature_m}
     (ρ : VariableRenaming Δ Θ) (s t : Term signature_m Γ Δ .num) :
     (le_m s t).renameFree ρ = le_m (s.renameFree ρ) (t.renameFree ρ) := by
   change ((le_body_m s t).existsFreeTop sort_m.num).renameMapped VariableRenaming.id ρ = _
@@ -31,12 +31,12 @@ theorem le_rename_m {Γ Δ Θ : SortContext signature_m}
     Term.renameMapped_weakenFree_lift (introduced := sort_m.num) VariableRenaming.id ρ t]
   rfl
 
-theorem le_weaken_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
+theoremₛ le_weaken_m .. (s t) :
     (le_m s t).weakenFree sort_m.num =
       le_m (s.weakenFree sort_m.num) (t.weakenFree sort_m.num) := by balance [le_rename_m]
 
-theorem le_intro_m {T : Theory signature_m} {Δ : SortContext signature_m}
-    {Γ : Context signature_m Δ} {s t : Term signature_m [] Δ .num}
+theoremₛ le_intro_m {T} {Δ}
+    {Γ} {s t}
     (u : Term signature_m [] Δ .num) (h : Derives T Γ (.equal (add_m s u) t)) :
     Derives T Γ (le_m s t) := by
   apply Derives.exists_intro u
@@ -46,15 +46,15 @@ theorem le_intro_m {T : Theory signature_m} {Δ : SortContext signature_m}
     Term.instantiateFreeTop_weakenFree]
   exact h
 
-theorem le_elim_m {T : Theory signature_m} {Δ : SortContext signature_m}
+theoremₛ le_elim_m {T : Theory signature_m} {Δ : SortContext signature_m}
     {Γ : Context signature_m Δ} {s t : Term signature_m [] Δ .num}
     {φ : Formula signature_m [] Δ} (h : Derives T Γ (le_m s t))
     (h₁ : Derives T (le_body_m s t :: FreshVariable.extendContext sort_m.num Γ)
       (φ.weakenFree sort_m.num)) : Derives T Γ φ :=
   Derives.exists_elim h h₁
 
-theorem le_add_m {T : Theory signature_m} {Δ : SortContext signature_m}
-    {Γ : Context signature_m Δ} (s t : Term signature_m [] Δ .num) :
+theoremₛ le_add_m {T} {Δ}
+    {Γ} (s t : Term signature_m [] Δ .num) :
     Derives T Γ (le_m s (add_m s t)) := le_intro_m t (Derives.eq_refl _)
 
 end YesMetaZFC.Logic.Arithmetic

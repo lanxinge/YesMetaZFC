@@ -17,7 +17,7 @@ set_predicate Ra_si_list_d / ra_si_list_m (m B L) in M :=
     ∀ i ∈ m, ∀ j ∈ m, ∀ a ∈ B, ∀ b ∈ B,
       rd_entry0_sat_l(i, a, L) → rd_entry0_sat_l(j, b, L) → (i ∈ j ↔ b ∈ a)⟫
 
-private theorem ra_si_list_delta_l {n} (m B L : Term n) : (ra_si_list_m m B L).IsDelta0 :=
+private theoremₛ ra_si_list_delta_l {n} (m B L : Term n) : (ra_si_list_m m B L).IsDelta0 :=
   .conj (fn0_delta_l ..) <| .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) <|
     .forallMem _ <| .forallMem _ <| .forallMem _ <| .forallMem _ <|
     .imp (rd_entry0_delta_l ..) <| .imp (rd_entry0_delta_l ..) (.iff (.mem ..) (.mem ..))
@@ -27,7 +27,7 @@ set_predicate Ra_si_head_d / ra_si_head_m (p e B) in M :=
     (KP.n0_sat_l(b) → b ∈ e ∨ Formula.satisfies_extensionalEq_iff_eq(b, e)) ∧
     (b ∈ B ↔ ¬ Formula.satisfies_extensionalEq_iff_eq(b, e))⟫
 
-private theorem ra_si_head_delta_l {n} (p e B : Term n) : (ra_si_head_m p e B).IsDelta0 :=
+private theoremₛ ra_si_head_delta_l {n} (p e B : Term n) : (ra_si_head_m p e B).IsDelta0 :=
   .conj (.mem ..) <| .conj (KP.n0_delta_l _) <| .conj (.atom ..) <| .forallMem _ <|
     .conj (KP.ord0_delta_l _) <| .conj (.imp (KP.n0_delta_l _) (.disj (.mem ..) (.atom ..)))
       (.iff (.mem ..) (.neg (.atom ..)))
@@ -37,7 +37,7 @@ set_predicate Ra_si_number_d / ra_si_number_m (W e z i) in M using k, k.1 :=
   ⟪∃ t ∈ W, ∃ X ∈ W, ∃ η ∈ W, ∃ P ∈ W, KP.n0_sat_l(t) ∧ Oc_square_d(t, X, η, P) ∧
     e ∈ t ∧ z ∈ t ∧ i ∈ t ∧ ∃ a ∈ t, ∃ b ∈ t, num0_sat_l[0] (b) ∧ Oc_sq_quad_d(t, X, P, z, i, a, b, e)⟫
 
-private theorem ra_si_number_delta_l {n} (W e z i : Term n) : (ra_si_number_m W e z i).IsDelta0 :=
+private theoremₛ ra_si_number_delta_l {n} (W e z i : Term n) : (ra_si_number_m W e z i).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .conj (KP.n0_delta_l _) <|
     .conj (oc_square_delta_l ..) <| .conj (.mem ..) <| .conj (.mem ..) <| .conj (.mem ..) <|
     .existsMem _ <| .existsMem _ <| .conj (num0_delta_l ..) (oc_sq_quad_delta_l ..)
@@ -46,7 +46,7 @@ variable (k : M.Models KP) in
 set_predicate Ra_si_seq_d / ra_si_seq_m (W S z) in M using k :=
   ⟪∃ t ∈ W, ∃ X ∈ W, ∃ η ∈ W, ∃ P ∈ W, ∃ H ∈ W, Oc_nat_seq_d(t, X, η, P, H, S, z)⟫
 
-private theorem ra_si_seq_delta_l {n} (W S z : Term n) : (ra_si_seq_m W S z).IsDelta0 :=
+private theoremₛ ra_si_seq_delta_l {n} (W S z : Term n) : (ra_si_seq_m W S z).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| oc_nat_seq_delta_l ..
 
 variable (k : M.Models KP) in
@@ -57,7 +57,7 @@ set_predicate Ra_si_name_d / ra_si_name_m (A T W p x) in M using k, k.1 :=
     KP.n0_sat_l(m) ∧ i ∈ n ∧ Ra_si_list_d(m, B, L) ∧
     Ra_si_trace_d(A, n, m, S, L, T, F, R, t, X, η, Q) ∧ Ra_si_row_d(F, R, i, h, c, x)⟫
 
-theorem ra_si_name_delta_l {n} (A T W p x : Term n) : (ra_si_name_m A T W p x).IsDelta0 := by
+theoremₛ ra_si_name_delta_l {n} (A T W p x : Term n) : (ra_si_name_m A T W p x).IsDelta0 := by
   refine .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
@@ -65,14 +65,14 @@ theorem ra_si_name_delta_l {n} (A T W p x : Term n) : (ra_si_name_m A T W p x).I
     .conj (KP.n0_delta_l _) <| .conj (.mem ..) <| .conj (ra_si_list_delta_l ..) <| .conj (ra_si_trace_delta_l ..) ?_
   exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_triple0_delta_l ..))
 
-private theorem Ra_si_list_d.desc_l {m B L i j a b : M.Domain} (h : Ra_si_list_d m B L)
+private theoremₛ Ra_si_list_d.desc_l {m B L i j a b} (h : Ra_si_list_d m B L)
     (p : Rd_entry_d i a L) (q : Rd_entry_d j b L) : M.mem i j ↔ M.mem b a := by
   have ia := h.1.bound_l p
   have jb := h.1.bound_l q
   balance [h.2.2, ia.1, jb.1, ia.2, jb.2]
 
-private theorem Ra_si_list_d.bij_l (k : M.Models KP) {m B L : M.Domain} (o : M.IsOrdinal m)
-    (h : Ra_si_list_d m B L) : M.IsSetBijectionFromTo (kp_pair_l k) L m B := by
+private theoremₛ Ra_si_list_d.bij_l (k : M.Models KP) .. (o : M.IsOrdinal m)
+    (h) : M.IsSetBijectionFromTo (kp_pair_l k) L m B := by
   refine ⟨⟨fn0_function_l k h.1, ?_⟩, fun a ha => h.2.1 a ha⟩
   intro i j a p q
   rcases o.compare_eq_l k.1 (h.1.bound_l p).1 (h.1.bound_l q).1 with eq | lt | gt
@@ -80,16 +80,16 @@ private theorem Ra_si_list_d.bij_l (k : M.Models KP) {m B L : M.Domain} (o : M.I
   · exact (KP.mem_irrefl_d k a ((h.desc_l p q).mp lt)).elim
   · exact (KP.mem_irrefl_d k a ((h.desc_l q p).mp gt)).elim
 
-private theorem Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G : M.Domain}
-    (om : M.IsOrdinal m) (on : M.IsOrdinal n) (h : Ra_si_list_d m B L) (g : Ra_si_list_d n B G) :
+private theoremₛ Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G}
+    (om : M.IsOrdinal m) (on : M.IsOrdinal n) (h) (g : Ra_si_list_d n B G) :
     m = n ∧ L = G := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have f := h.bij_l k om
   have j := g.bij_l k on
-  obtain_dep ⟨U, inv, iu⟩ := ZF.exists_inverseBijectionWithPairs Z I j
-  obtain_dep ⟨V, fn, comp⟩ := ZF.exists_compositionFunction Z I f.1.1 inv.1.1
+  obtainₛ U, inv, iu := ⟪invₛ(G)⟫ via j
+  obtainₛ V, fn, comp := ⟪U ∘ L⟫ via f.1.1, inv.1.1
   have values {i q : M.Domain} (iv : Rd_entry_d i q V) : ∃ a, Rd_entry_d i a L ∧ Rd_entry_d q a G := by
     obtain_dep ⟨_, a, ia, aq⟩ := (comp i q).mp iv
     exact ⟨a, ia, (iu a q).mp aq⟩
@@ -123,7 +123,7 @@ private theorem Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G : M.Domain}
     have eq := j.1.1.1.2 i b a ((fixed iv).symm ▸ qb) ia
     exact eq ▸ ib
 
-private theorem Ra_si_head_d.unique_l (Z : M.Models ZF) {p e B f D : M.Domain}
+private theoremₛ Ra_si_head_d.unique_l (Z) {p e B f D : M.Domain}
     (h : Ra_si_head_d p e B) (g : Ra_si_head_d p f D) : e = f ∧ B = D := by
   let k := ZF.modelsKP Z
   have ef := (h.2.2.2 f g.1).2.1 g.2.1
@@ -139,18 +139,18 @@ private theorem Ra_si_head_d.unique_l (Z : M.Models ZF) {p e B f D : M.Domain}
   exact ⟨fun hb => ((g.2.2.2 b (h.2.2.1 b hb)).2.2).mpr (((h.2.2.2 b (h.2.2.1 b hb)).2.2).mp hb),
     fun hb => ((h.2.2.2 b (g.2.2.1 b hb)).2.2).mpr (((g.2.2.2 b (g.2.2.1 b hb)).2.2).mp hb)⟩
 
-private theorem Ra_si_number_d.decode_l (Z : M.Models ZF) {W e z i : M.Domain} (h : Ra_si_number_d W e z i) :
+private theoremₛ Ra_si_number_d.decode_l (Z) {W e z i} (h : Ra_si_number_d W e z i) :
     ∃ a b, Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) z i a b e := by
   obtain_dep ⟨t, _, X, _, η, _, P, _, _, sq, _, zt, it, a, ha, b, hb, _, h⟩ := h
   exact ⟨a, b, by balance [sq.quad_l]⟩
 
-private theorem Ra_si_seq_d.decode_l (Z : M.Models ZF) {ω W S z : M.Domain}
+private theoremₛ Ra_si_seq_d.decode_l (Z) {ω W S z}
     (hw : M.IsOmega ω) (h : Ra_si_seq_d W S z) : Oc_seq_d (kp_pair_l (ZF.modelsKP Z)) ω S z := by
   obtain_dep ⟨t, _, X, _, η, _, P, _, H, _, h⟩ := h
   exact (h.sound_l Z hw).1
 
 /-- 一个有限序数参数在同一谓词下确定一个值，所有核验见证都允许改变。 -/
-theorem ra_si_name_unique_l (Z : M.Models ZF) {ω A T U W V p x y : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ra_si_name_unique_l (Z) {ω A T U W V p x y : M.Domain} (hw)
     (hx : Ra_si_name_d A T W p x) (hy : Ra_si_name_d A U V p y) : x = y := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -170,7 +170,7 @@ theorem ra_si_name_unique_l (Z : M.Models ZF) {ω A T U W V p x y : M.Domain} (h
   obtain ⟨rfl, rfl⟩ := ls.unique_l Z (KPi.n0_ordinal_l K mn) (KPi.n0_ordinal_l K mn') ls'
   balance [ra_si_value_unique_l]
 
-theorem Ra_si_name_d.congr_l (Z : M.Models ZF) {A B T W p x : M.Domain} (h : Ra_si_name_d A T W p x)
+theoremₛ Ra_si_name_d.congr_l (Z) {A B T W p x} (h : Ra_si_name_d A T W p x)
     (same : ∀ u, M.mem u T → (M.mem u A ↔ M.mem u B)) : Ra_si_name_d B T W p x := by
   obtain_dep ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
     head, num, seq, mn, in', ls, trace, row⟩ := h
@@ -178,7 +178,7 @@ theorem Ra_si_name_d.congr_l (Z : M.Models ZF) {A B T W p x : M.Domain} (h : Ra_
     head, num, seq, mn, in', ls, ⟨ra_pc_congr_l Z trace.1 same, trace.2⟩, row⟩
 
 /-- 被命名对象属于原推导的传递界。 -/
-theorem Ra_si_name_d.output_l {A T W p x : M.Domain} (h : Ra_si_name_d A T W p x) :
+theoremₛ Ra_si_name_d.output_l {A T W p x} (h) :
     M.TransitiveSet T ∧ M.mem x T := by
   obtain_dep ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
     head, num, seq, mn, in', ls, trace, row⟩ := h

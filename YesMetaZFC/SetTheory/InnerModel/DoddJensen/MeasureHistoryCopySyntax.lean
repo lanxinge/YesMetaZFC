@@ -22,8 +22,8 @@ set_predicate Dj_copy_check_d / dj_copy_check_m (β Q₀ G₀ K₀ Q G K J) in M
       It_map_d(G,i,j,q) → Dj_copy_square_d(f,p,q,g)) ∧
     (∀ i f a b, rd_entry0_sat_l(i,f,J) → rd_entry0_sat_l(i,a,K₀) → rd_entry0_sat_l(i,b,K) → rd_entry0_sat_l(a,b,f))⟫
 
-theorem dj_copy_check_iff_l (Z : M.Models ZF)
-    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β J : M.Domain}
+theoremₛ dj_copy_check_iff_l (Z : M.Models ZF)
+    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β J}
     (s : Dj_history_d (ZF.modelsKP Z) D₀ X₀ V₀ α L₀ Q₀ G₀ K₀ U₀)
     (t : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U) :
     let k := ZF.modelsKP Z
@@ -72,19 +72,19 @@ set_predicate Dj_copy_record_d / dj_copy_record_m (β Q₀ G₀ K₀ U₀ Q G K 
       Dj_copy_step_d(Q₀,K₀,U₀,Q,K,U,i,j,f,g)) ∧
     (∀ i f, rd_entry0_sat_l(i,f,J) → Formula.satisfies_isLimitOrdinal_iff(i) → Dj_copy_limit_d(i,G₀,G,J,f))⟫
 
-theorem Dj_copy_legs_d.unique_l (k : M.Models KP) {i G P P' : M.Domain}
+theoremₛ Dj_copy_legs_d.unique_l (k : M.Models KP) {i G P P' : M.Domain}
     (s : Dj_copy_legs_d i G P) (t : Dj_copy_legs_d i G P') : P = P' :=
   Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := kp_pair_l k) k.1 s.1 t.1
     fun j f => (s.2 j f).trans (t.2 j f).symm
 
-theorem Dj_prefix_d.at_iff_l {β L Q G K U l q g a u i b X V c R : M.Domain}
+theoremₛ Dj_prefix_d.at_iff_l {β L Q G K U l q g a u i b X V c R}
     (h : Dj_prefix_d β L Q G K U l q g a u) (hi : M.mem i β) :
     Dj_at_d q a u i b X V c R ↔ Dj_at_d Q K U i b X V c R := by
   have read {F F' x : M.Domain} (h : Dj_restr_d F β F') : Rd_entry_d i x F' ↔ Rd_entry_d i x F :=
     (h.2 i x).trans (and_iff_right hi)
   exact and_congr (read h.2.2.2.2.1) (and_congr (read h.2.2.2.2.2) (and_congr (read h.2.2.1) Iff.rfl))
 
-theorem Dj_copy_limit_d.same_l (k : M.Models KP) {i G₀ G J J' f g : M.Domain}
+theoremₛ Dj_copy_limit_d.same_l (k) {i G₀ G J J' f g}
     (s : Dj_copy_limit_d i G₀ G J f) (t : Dj_copy_limit_d i G₀ G J' g)
     (same : ∀ j, M.mem j i → ∀ p, Rd_entry_d j p J ↔ Rd_entry_d j p J') : f = g := by
   obtain_dep ⟨C,P₀,P,sc,s₀,s₁,sm⟩ := s
@@ -95,10 +95,9 @@ theorem Dj_copy_limit_d.same_l (k : M.Models KP) {i G₀ G J J' f g : M.Domain}
   subst C'
   balance [sm.unique_l]
 
-theorem Dj_copy_step_d.unique_l (Z : M.Models ZF)
-    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U i j f g g' : M.Domain}
-    (s : Dj_history_d (ZF.modelsKP Z) D₀ X₀ V₀ α L₀ Q₀ G₀ K₀ U₀)
-    (t : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U)
+theoremₛ Dj_copy_step_d.unique_l (Z)
+    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U i j f g g'}
+    (s t)
     (p : Dj_copy_step_d Q₀ K₀ U₀ Q K U i j f g) (q : Dj_copy_step_d Q₀ K₀ U₀ Q K U i j f g') : g = g' := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k

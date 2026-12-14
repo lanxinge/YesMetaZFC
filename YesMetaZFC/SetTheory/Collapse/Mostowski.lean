@@ -13,11 +13,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem mc_value_injective_l (hM : M.Models KPi) {X a b y : M.Domain} (he : Mc_ext_d X)
+theoremₛ mc_value_injective_l (hM : M.Models KPi) {X a b y} (he : Mc_ext_d X)
     (ha : M.mem a X) (hb : M.mem b X) (h : Mc_value_d X a y) (g : Mc_value_d X b y) : a = b := by
   balance [he, mc_value_kernel_l, he.congr_l]
-theorem mc_fixed_transitive_l (hM : M.Models KPi) {X A a y : M.Domain} (ht : M.TransitiveSet A)
-    (hAX : M.MemberSubset A X) (ha : M.mem a A) (h : Mc_value_d X a y) : a = y := by
+theoremₛ mc_fixed_transitive_l (hM) {X A a y} (ht : M.TransitiveSet A)
+    (hAX : M.MemberSubset A X) (ha : M.mem a A) (h) : a = y := by
   let hE := (KPi.models_iff_l.mp hM).1.1
   let ρ := (mc_env_l X).push A
   let φ : UnarySchema 2 := { code := closedₛ (.forallE <| .imp (.mem (.bound 1) (.bound 2)) <|
@@ -41,8 +41,7 @@ theorem mc_fixed_transitive_l (hM : M.Models KPi) {X A a y : M.Domain} (ht : M.T
     exact (sat b).mp (ih b hb) z (ht a ha b hb) hv ▸ hb
 
 /-- X 包含传递参数 A 的所有成员时，X 中的任意 A 子集均被坍塌固定。 -/
-theorem mc_fixed_subset_l (hM : M.Models KPi) {X A a y : M.Domain} (ht : M.TransitiveSet A)
-    (hAX : M.MemberSubset A X) (ha : M.MemberSubset a A) (h : Mc_value_d X a y) : a = y := by
+theoremₛ mc_fixed_subset_l (hM) .. (ht hAX) (ha : M.MemberSubset a A) (h) : a = y := by
   apply (KPi.models_iff_l.mp hM).1.1.eq_of_same_members; intro z
   rw [mc_value_equation_l hM h z]
   constructor
@@ -76,12 +75,12 @@ structure Mc_map_d (X B F : M.Domain) : Prop where
 structure Mc_iso_d (X B F : M.Domain) : Prop extends Mc_map_d X B F where
   injective : ∀ a b y, Rd_entry_d a y F → Rd_entry_d b y F → a = b
 
-theorem Mc_iso_d.bijection_l (hKP : M.Models KP) {X B F : M.Domain} (h : Mc_iso_d X B F) :
+theoremₛ Mc_iso_d.bijection_l (hKP : M.Models KP) {X B F} (h : Mc_iso_d X B F) :
     M.IsSetBijectionFromTo (kp_pair_l hKP) F X B :=
   ⟨⟨fn0_function_l hKP h.function, h.injective⟩,
     fun y hy => (h.onto y hy).imp fun _ ha => ⟨(h.function.bound_l ha).1, ha⟩⟩
 
-theorem mc_quotient_l (hM : M.Models KPi) {X : M.Domain} (hc : Mc_congr_d X) :
+theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
     ∃ B F, M.TransitiveSet B ∧ Mc_map_d X B F ∧
       ∀ a b, Rd_entry_d a b F ↔ M.mem a X ∧ Mc_value_d X a b := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -111,7 +110,7 @@ theorem mc_quotient_l (hM : M.Models KPi) {X : M.Domain} (hc : Mc_congr_d X) :
     balance [Iff.mpr _ hcb, hc, (mc_value_kernel_l hM hc haX hcX hx hz)]
 
 /-- 外延情形直接收回同一满坍塌的单射性。 -/
-theorem mc_collapse_l (hM : M.Models KPi) {X : M.Domain} (he : Mc_ext_d X) :
+theoremₛ mc_collapse_l (hM) {X} (he : Mc_ext_d X) :
     ∃ B F, M.TransitiveSet B ∧ Mc_iso_d X B F ∧
       ∀ a b, Rd_entry_d a b F ↔ M.mem a X ∧ Mc_value_d X a b := by
   obtain_dep ⟨B,F,ht,hf,entry⟩ := mc_quotient_l hM he.congr_l

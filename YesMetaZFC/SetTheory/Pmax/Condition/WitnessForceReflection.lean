@@ -17,12 +17,12 @@ variable {M : Structure.{u}}
 private noncomputable def co_w2_matrix_m {n} (ψ : Co_matrix_m 2) (J A x y : Term n) : Formula 1 n :=
   co_matrix_lower_m ψ J A (Fin.cases x (fun _ => y))
 
-@[local simp] private theorem co_w2_matrix_closed_l {n} (ψ : Co_matrix_m 2) (J A x y : Term n)
+@[local simp] private theoremₛ co_w2_matrix_closed_l {n} (ψ : Co_matrix_m 2) (J A x y : Term n)
     (hJ : J.freeSupport = []) (hA : A.freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     (co_w2_matrix_m ψ J A x y).FreeClosed :=
   co_matrix_closed_l ψ J A _ hJ hA (Fin.cases hx fun _ => hy)
 
-private theorem co_w2_matrix_sat_l (hE : Extensional M) {n} (ψ : Co_matrix_m 2) (ρ : Env M n) (J A x y : Term n) :
+private theoremₛ co_w2_matrix_sat_l (hE : Extensional M) .. (ψ) (ρ : Env M n) (J A x y) :
     Formula.satisfies ρ (co_w2_matrix_m ψ J A x y) ↔
       Co_matrix_truth_d (J.eval ρ) (A.eval ρ) ψ (Fin.cases (x.eval ρ) (fun _ => y.eval ρ)) := by
   refine (co_matrix_sat_l hE ψ ρ J A (Fin.cases x (fun _ => y))).trans ?_
@@ -39,11 +39,11 @@ set_predicate Co_w2_d[ψ] / co_w2_m[ψ] (ω Q F T) in M using (kp_pair_l K), K.1
     ∀ u, Hmem_d(μ,u) → ∃ y, Hmem_d(μ,y) ∧ co_w2_matrix[ψ] (NS,A,u,y)⟫
 
 /-- 真值引理读取同一条实际泛型。原树的四个坐标都取指定基条件的规范名称。 -/
-theorem co_w2_forces_l (Z : M.Models ZF) {B R b ω Q F T : M.Domain}
-    (O : Cond_order_d M B R B) {G : M.Domain → Prop} (gen : Generic_d M B R B G) (gb : G b)
+theoremₛ co_w2_forces_l (Z : M.Models ZF) {B R b ω Q F T}
+    (O : Cond_order_d M B R B) {G} (gen : Generic_d M B R B G) (gb : G b)
     (e : M.Domain → (extension_l M Z B R B G).Domain)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
-    (ψ : Co_matrix_m 2) (t : Fin 4 → M.Domain)
+    (ψ) (t : Fin 4 → M.Domain)
     (names : ∀ i, Check_d M b ([ω,Q,F,T].get i) (t i))
     (forces : Forces_d M B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ⟨t,fun _ => B⟩ b) :
     Co_w2_d (ZF.modelsKP (preserves_zf_l O Z gen)) ψ (e ω) (e Q) (e F) (e T) := by
@@ -76,7 +76,7 @@ private noncomputable def Kh_form_m.guard_l : {n : Nat} → Kh_form_m n → Rt_f
   | _, .neg φ => .neg φ.guard_l
   | _, .existsE φ => .existsR φ.guard_l
 
-private theorem Kh_form_m.guard_truth_l {n} (φ : Kh_form_m n) (A H : M.Domain) (v : Fin n → M.Domain) :
+private theoremₛ Kh_form_m.guard_truth_l {n} (φ : Kh_form_m n) (A H : M.Domain) (v : Fin n → M.Domain) :
     Rt_truth_d A H φ.guard_l v ↔ Kh_truth_d A (fun x => M.mem x H) φ v := by
   induction φ with
   | falsum | equal | member | holds => exact Iff.rfl
@@ -90,10 +90,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "J" => kp_pair_l (ZF.modelsKP W)
 
 /-- 初等子结构保留各自实际 HC 上的任意带参数有限句。这里只编译有限句本身。 -/
-theorem kh_hmem_elem_l (e : N.Domain → M.Domain)
+theoremₛ kh_hmem_elem_l (e : N.Domain → M.Domain)
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ ρ : Env N n,
       Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ)
-    {Ω : N.Domain} (card : N.IsCardinal J Ω) (A : N.Domain) {n} (φ : Kh_form_m n) (v : Fin n → N.Domain) :
+    {Ω} (card : N.IsCardinal J Ω) (A : N.Domain) {n} (φ) (v : Fin n → N.Domain) :
     Kh_truth_d A (Hmem_d J Ω) φ v ↔ Kh_truth_d (e A) (Hmem_d I (e Ω)) φ (e ∘ v) := by
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J W card
   let σ : Env N 2 := ⟨Fin.cases Ω (fun _ => H),fun _ => Ω⟩
@@ -114,7 +114,7 @@ theorem kh_hmem_elem_l (e : N.Domain → M.Domain)
 end
 
 /-- 逐公式初等性也保留指定正规名称赋值上的原力迫句。 -/
-theorem co_force_elem_l (e : N.Domain → M.Domain) (hM : Extensional M) (hN : Extensional N)
+theoremₛ co_force_elem_l (e : N.Domain → M.Domain) (hM : Extensional M) (hN : Extensional N)
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ ρ : Env N n,
       Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ)
     {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (B R b : N.Domain) (t : Fin n → N.Domain) :
@@ -142,9 +142,7 @@ local_alias "I" => kp_pair_l K
 local_alias "J" => kp_pair_l k
 
 /-- 原条件资格和普通可迭代性分别由有限 HC 句读取，故可在同一个初等子结构中恢复原条件。 -/
-theorem co_witness_root_pull_l (e : N.Domain → M.Domain)
-    (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ ρ : Env N n,
-      Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l e ρ) φ)
+theoremₛ co_witness_root_pull_l (e elem)
     {ω Ω z p x A D J₀ a c R κ P L C : N.Domain}
     (wf : WellFounded M.mem) (wf' : WellFounded N.mem) (hw : M.IsOmega (e ω)) (hw' : N.IsOmega ω)
     (hΩ : M.IsHartogsNumber I (e Ω) (e ω)) (hΩ' : N.IsHartogsNumber J Ω ω)
@@ -161,7 +159,7 @@ theorem co_witness_root_pull_l (e : N.Domain → M.Domain)
   let s : Fin 9 → M.Domain := fun i => [e ω,e p,S.D,S.J.val,S.a.val,S.c,S.R,S.k.val,e L].get i
   have align : e ∘ v = s := funext (Fin.cases rfl (Fin.cases rfl (Fin.cases id (Fin.cases ij (Fin.cases ia
     (Fin.cases ic (Fin.cases ir (Fin.cases ik (Fin.cases rfl fun i => i.elim0)))))))))
-  obtain_dep ⟨g,gg⟩ := ZF.exists_identityBijection Z I (e ω)
+  obtainₛ g, gg := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ.2 _ (hw.isOrdinal K)).mpr ⟨g,gg.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,g,gg.1⟩ hΩ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -222,7 +220,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在含指定旧坐标的可数初等子结构中构造小泛型，再将 W3 的有限句反射回母模型。 -/
-theorem co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W' ρ : M.Domain}
+theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W' ρ}
     (d : Co_family_budget_d CM ω Ω Λ A) (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
     (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D) (ψ : Co_matrix_m 2)

@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Family.Basic
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全阶段 H(χ) 提升的内部力迫证书
 
@@ -14,7 +14,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 
 noncomputable def hsub_body_m : Formula 1 4 := hsub_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest
-@[simp] theorem hsub_body_closed_l : hsub_body_m.FreeClosed := by balance [hsub_m_freeClosed, Eq.refl]
+@[simp] theoremₛ hsub_body_closed_l : hsub_body_m.FreeClosed := by balance [hsub_m_freeClosed, Eq.refl]
 
 noncomputable def hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain) : Env M 4 :=
   (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push v).push ν).push μ
@@ -22,15 +22,15 @@ noncomputable def hsub_env_l {M : SetTheory.Structure.{u}} (w v ν μ : M.Domain
 noncomputable def hsub_force_m {n} (B R q w v ν μ : Term n) : Formula 1 n :=
   force_at_m hsub_body_m (Fin.cases μ (Fin.cases ν (Fin.cases v (fun _ => w)))) B R B q
 
-@[simp] theorem hsub_force_closed_l {n} (B R q w v ν μ : Term n)
+@[simp] theoremₛ hsub_force_closed_l {n} (B R q w v ν μ : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hq : q.freeSupport = [])
     (hw : w.freeSupport = []) (hv : v.freeSupport = []) (hν : ν.freeSupport = []) (hμ : μ.freeSupport = []) :
     (hsub_force_m B R q w v ν μ).FreeClosed :=
   force_at_closed_l _ _ _ _ _ _ hsub_body_closed_l
     (Fin.cases hμ (Fin.cases hν (Fin.cases hv (fun _ => hw)))) hB hR hB hq
 
-theorem hsub_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
-    (B R q w v ν μ : Term n) : Formula.satisfies ρ (hsub_force_m B R q w v ν μ) ↔
+theoremₛ hsub_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+    (B R q w v ν μ) : Formula.satisfies ρ (hsub_force_m B R q w v ν μ) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (B.eval ρ) hsub_body_m
         (hsub_env_l (w.eval ρ) (v.eval ρ) (ν.eval ρ) (μ.eval ρ)) (q.eval ρ) :=
   (force_at_sat_l _ _ _ _ _ _ _).trans (forces_env_l hE _ hsub_body_closed_l _ _

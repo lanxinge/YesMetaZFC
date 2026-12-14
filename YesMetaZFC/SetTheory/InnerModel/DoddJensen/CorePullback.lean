@@ -29,7 +29,7 @@ local_alias "I" => kp_pair_l k
 variable (hw : M.IsOmega ω)
 include hw
 
-private theorem dj_support_l {x : M.Domain} (h : Dj_core_d k ω x) : Dj_support_d k ω x := by
+private theoremₛ dj_support_l {x} (h : Dj_core_d k ω x) : Dj_support_d k ω x := by
   obtain_dep ⟨θ, A, lim, _, basis, hx⟩ := h.support_l C hw
   exact ⟨θ, A, lim, basis, basis.extract_l Z hw lim.1 hx⟩
 
@@ -39,7 +39,7 @@ local_alias "N" => rt_model_l B h.ne_l
 local_alias "l" => (KPi.models_iff_l.mp h.native).1
 include h
 
-private theorem dj_support_reflect_l {u : N.Domain} {x : M.Domain} (ux : Rd_entry_d u.val x j)
+private theoremₛ dj_support_reflect_l {u : N.Domain} {x : M.Domain} (ux : Rd_entry_d u.val x j)
     (mem : (⟨2, dj_support_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (hx : Dj_core_d k ω x) : Dj_support_d l ⟨ω, h.omega⟩ u := by
   let w : N.Domain := ⟨ω, h.omega⟩
@@ -49,7 +49,7 @@ private theorem dj_support_reflect_l {u : N.Domain} {x : M.Domain} (ux : Rd_entr
   balance [Iff.mp, dj_support_sat_l,
     (eq.mpr ((dj_support_sat_l k η .newest (.bound 1)).mpr (dj_support_l C hw hx)))]
 
-private theorem dj_basis_image_l {a r : N.Domain} {A θ : M.Domain}
+private theoremₛ dj_basis_image_l {a r : N.Domain} {A θ : M.Domain}
     (aj : Rd_entry_d a.val A j) (rj : Rd_entry_d r.val θ j)
     (mem : (⟨3, dj_basis_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (basis : Dj_basis_d l ⟨ω, h.omega⟩ r a) : Dj_basis_d k ω θ A := by
@@ -59,7 +59,7 @@ private theorem dj_basis_image_l {a r : N.Domain} {A θ : M.Domain}
   have eq := h.sat_l Z hw mem ρ η (Fin.cases (h.omega_l Z hw) (Fin.cases rj (fun _ => aj)))
   balance [Iff.mp, dj_basis_sat_l, (eq.mp ((dj_basis_sat_l l ρ .newest (.bound 1) (.bound 2)).mpr basis))]
 
-private theorem dj_pull_l
+private theoremₛ dj_pull_l
     (m : (⟨2, dj_support_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (n : (⟨3, dj_basis_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) :
     Dj_pull_d k ω j := by
@@ -77,7 +77,7 @@ private theorem dj_pull_l
 
 /-- 把 K 中单射的存在性反射到传递载体。对见证再用一次核心模型谓词的反射，
     只需把它的像认作 K 集合，即可经凝聚把见证本身拉回 K。 -/
-private theorem dj_pull_size_l (pull : Dj_pull_d k ω j)
+private theoremₛ dj_pull_size_l (pull : Dj_pull_d k ω j)
     (m : (⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (n : (⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) :
     Dj_pull_size_d k ω j := by
@@ -102,7 +102,7 @@ private theorem dj_pull_size_l (pull : Dj_pull_d k ω j)
 
 end
 
-theorem dj_pull_hull_l {μ A : M.Domain} (inf : M.IsInfiniteCardinal I ω μ)
+theoremₛ dj_pull_hull_l {μ A} (inf : M.IsInfiniteCardinal I ω μ)
     (Φ : List Lr_formula) (size : M.CardinalLessOrEqual I A μ)
     (sub : M.MemberSubset ω A) (wa : M.mem ω A) :
     ∃ B j, Lr_map_d k ω B j Φ ∧ Dj_pull_d k ω j ∧ Dj_pull_size_d k ω j ∧ Lr_trace_d k ω μ j ∧ M.CardinalLessOrEqual I B μ ∧

@@ -16,13 +16,13 @@ private noncomputable def signed_bit_m (p : code_m) (Y : Nat → Bool) (i : Nat)
   let φ := StdBit.bit_m p (numeral_m i) (.fvar .here)
   if Y i then φ else .neg φ
 
-private theorem signed_sat_m {B : Structure.{0,0,0,0} σ} (hb : Theory.Models B Logic.Arithmetic.PA.theory_m)
+private theoremₛ signed_sat_m {B : Structure.{0,0,0,0} σ} (hb : Theory.Models B Logic.Arithmetic.PA.theory_m)
     (p : code_m) (hp : ∀ i, eval_l p i = 2^i) (Y : Nat → Bool) (i : Nat) (a : num_l B) :
     (signed_bit_m p Y i).satisfies (Env.empty.pushFree a) ↔ (StdBit.bit_d a i ↔ Y i = true) := by
   have bit := StdBit.bit_sat_m hb p hp ((Env.empty (M := B)).pushFree a) (numeral_m i) (.fvar .here) i (Numeral.eval_m _ i)
   cases e : Y i <;> simp [signed_bit_m, e, Formula.satisfies, bit] <;> rfl
 
-theorem true_model_contains_m (X : Nat → Bool) :
+theoremₛ true_model_contains_m (X : Nat → Bool) :
     ∃ (B : Structure.{0,0,0,0} σ) (_ : Theory.Models B Logic.Arithmetic.PA.theory_m),
       (∃ E : Nat → num_l B, Function.Surjective E) ∧ (∀ φ : Sentence σ, φ.TrueIn B ↔ φ.TrueIn standard_m) ∧
       (∃ a : num_l B, ¬ Numeral.Std_d a) ∧ ssy_d B X := by
@@ -41,7 +41,7 @@ theorem true_model_contains_m (X : Nat → Bool) :
   have nstd : ∃ b : num_l B, ¬Numeral.Std_d b := ⟨a, marked_nonstd_m hb bits⟩
   exact_pack ⟨B, hb, enum, truth, nstd, (ssy_scott_m hb nstd).down_m Y X ⟨a, bits⟩ (Prim.join_left_m _ _).rec_m⟩
 
-theorem countable_cover_m (R : Nat → Nat → Bool) :
+theoremₛ countable_cover_m (R : Nat → Nat → Bool) :
     ∃ F, Scott_d F ∧ countable_d F ∧ ∀ k, F (R k) := by
   let X (z : Nat) := R (fst_l z) (snd_l z)
   obtain_dep ⟨B, hb, enum, _, non, hx⟩ := true_model_contains_m X

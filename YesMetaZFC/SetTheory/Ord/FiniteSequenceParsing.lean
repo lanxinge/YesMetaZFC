@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.Tactic.Witness.Standard
 /-!
 # 模型内部有限序列的完整解析
 有限序列不在元层强行转换成 `List`：模型中的 `ω` 可以包含外部看来的非标准元素。
@@ -33,7 +34,7 @@ structure IsFiniteSequenceLastDecomposition
   last_value : ℳ.PairMember 𝕀 predecessor last sequence
 namespace IsFiniteSequenceOfLength
 /-- 同一序列的有限长度唯一。 -/
-theorem length_unique
+theoremₛ length_unique
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -41,8 +42,8 @@ theorem length_unique
     left = right :=
   IsSequenceOfLength.length_eq hExt hLeft.2 hRight.2
 /-- 有限序列的长度存在且唯一。 -/
-theorem existsUnique_length
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
+theoremₛ existsUnique_length
+    {ℳ : Structure.{u}} (hExt)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω sequence : ℳ.Domain} (hSequence : ℳ.IsFiniteSequence 𝕀 ω sequence) :
@@ -56,7 +57,7 @@ theorem existsUnique_length
   intro other hOther
   balance [Eq.symm, hLength.length_unique]
 /-- 在序列定义域中的每个位置都有唯一值。 -/
-theorem value_existsUnique
+theoremₛ value_existsUnique
     {ℳ : Structure.{u}} {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω sequence length index : ℳ.Domain} (hSequence : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length) (hIndex : ℳ.mem index length) :
@@ -70,8 +71,8 @@ theorem value_existsUnique
   intro other hOther
   balance [Eq.symm, hSequence.2.2.1.2]
 /-- 两个有限序列若逐点相同，则其函数图相同。 -/
-theorem eq_of_pairMember_iff
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
+theoremₛ eq_of_pairMember_iff
+    {ℳ : Structure.{u}} (hExt)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω first second firstLength secondLength : ℳ.Domain} (hFirst : ℳ.IsFiniteSequenceOfLength 𝕀 ω first firstLength)
@@ -82,12 +83,11 @@ theorem eq_of_pairMember_iff
   apply hFirst.2.2.1.1.eq_of_pairMember_iff hExt hSecond.2.2.1.1
   exact hPairs
 /-- 两个零长度有限序列的函数图都为空，因而唯一。 -/
-theorem empty_sequence_unique
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω first second firstLength secondLength : ℳ.Domain} (hFirst : ℳ.IsFiniteSequenceOfLength 𝕀 ω first firstLength)
-    (hSecond : ℳ.IsFiniteSequenceOfLength 𝕀 ω second secondLength) (hFirstEmpty : ∀ index, ¬ ℳ.mem index firstLength)
+theoremₛ empty_sequence_unique
+    .. (hExt)
+    {𝒞}
+    {𝕀}
+    {ω first second firstLength secondLength} (hFirst hSecond) (hFirstEmpty : ∀ index, ¬ ℳ.mem index firstLength)
     (hSecondEmpty : ∀ index, ¬ ℳ.mem index secondLength) :
     first = second := by
   refine_balance [hFirst.eq_of_pairMember_iff]
@@ -102,7 +102,7 @@ theorem empty_sequence_unique
 end IsFiniteSequenceOfLength
 namespace IsFiniteSequenceLastDecomposition
 /-- 从一个非空有限序列中解析出前缀和末项。 -/
-theorem exists_of_nonempty
+theoremₛ exists_of_nonempty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ω sequence length : ℳ.Domain} (hω : ℳ.IsOmega ω) (hSource : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length) (hNonempty : ∃ index, ℳ.mem index length) :
@@ -113,8 +113,7 @@ theorem exists_of_nonempty
       hZF hSource.1 hNonempty with
     ⟨predecessor, hPredecessorOmega, hSuccessor⟩
   have hPredecessorLength : ℳ.mem predecessor length := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-  rcases ZF.exists_restriction hZF 𝕀 sequence predecessor with
-    ⟨prefix_graph, hRestriction⟩
+  obtainₛ prefix_graph, hRestriction := ⟪sequence ↾ predecessor⟫ using 𝕀
   have hPrefixSequence :
       ℳ.IsFiniteSequenceOfLength 𝕀 ω prefix_graph predecessor :=
     ⟨hPredecessorOmega,
@@ -125,7 +124,7 @@ theorem exists_of_nonempty
     ⟨hSource, hPredecessorOmega, hSuccessor,
       hPrefixSequence, hRestriction, hLast⟩⟩
 /-- 同一个序列的末项解析组件逐一唯一。 -/
-theorem components_unique
+theoremₛ components_unique
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -151,10 +150,8 @@ theorem components_unique
     balance [hFirst.source.2.2.1.2, hFirst.last_value, hSecond.last_value]
   exact ⟨hPredecessorEq, hPrefixEq, hLastEq⟩
 /-- 非空有限序列的前缀、末项和前驱长度存在且唯一。 -/
-theorem exists_unique_of_nonempty
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω sequence length : ℳ.Domain} (hω : ℳ.IsOmega ω) (hSource : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length) (hNonempty : ∃ index, ℳ.mem index length) :
+theoremₛ exists_unique_of_nonempty
+    .. (hZF) (𝕀) (hω hSource hNonempty) :
     ∃ predecessor prefix_graph last,
       ℳ.IsFiniteSequenceLastDecomposition
           𝕀 ω sequence length predecessor prefix_graph last ∧
@@ -174,10 +171,8 @@ theorem exists_unique_of_nonempty
   exact ⟨hComponents.1.symm, hComponents.2.1.symm,
     hComponents.2.2.symm⟩
 /-- 每个有限序列都完整解析为空分支或唯一的前缀/末项分支。 -/
-theorem empty_or_decomposition_exists_unique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω sequence length : ℳ.Domain} (hω : ℳ.IsOmega ω) (hSource : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length) : (∀ index, ¬ ℳ.mem index length) ∨
+theoremₛ empty_or_decomposition_exists_unique
+    .. (hZF) (𝕀) (hω hSource) : (∀ index, ¬ ℳ.mem index length) ∨
       ∃ predecessor prefix_graph last,
         ℳ.IsFiniteSequenceLastDecomposition
             𝕀 ω sequence length predecessor prefix_graph last ∧
@@ -195,8 +190,8 @@ theorem empty_or_decomposition_exists_unique
       intro index hIndex
       exact hNonempty ⟨index, hIndex⟩)
 /-- 相同解析组件重建出唯一的原序列。 -/
-theorem sequence_unique_of_components
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
+theoremₛ sequence_unique_of_components
+    {ℳ : Structure.{u}} (hExt)
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω first second length predecessor prefix_sequence last : ℳ.Domain} (hFirst :

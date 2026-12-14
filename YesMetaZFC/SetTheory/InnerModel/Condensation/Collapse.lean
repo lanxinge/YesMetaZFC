@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InternalState
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.Sigma1Substructure
 import YesMetaZFC.SetTheory.Collapse.Uniqueness
 
@@ -19,7 +19,7 @@ variable (hKP : M.Models KP) in
 set_predicate Jc_level_d / jc_level_m (C) in M using hKP :=
   ⟪∃ a, KP.ord0_sat_l(a) ∧ jh_value_sat_l(a, C)⟫
 
-theorem jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
+theoremₛ jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     (h : Js_rep_d C) : Jc_level_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨b, R, hb, hr⟩ := h
@@ -56,7 +56,7 @@ theorem jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
   · obtain_dep ⟨c, hc, W, hw, hDW⟩ := (jh_limit_l hM hl hv D).mp hDV
     exact (sat c).mp (ih c hc) (ha.mem hc) W hw b D S hb hd hD hDW
 
-theorem jc_cut_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
+theoremₛ jc_cut_l (hM) .. (hC) (hc : M.TransitiveSet C)
     (cover : ∀ x, M.mem x C → Js_access_d C x) : Jc_level_d C := by balance [jc_rud_macro_l, js_cut_l]
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -78,7 +78,7 @@ noncomputable def jc_rud_s (k : Rd_sym) : Delta0UnarySchema 3 where
   code := closedₛ rd_graph_m k (.bound 1) (.bound 2) (.bound 3) .newest
   delta0 := deltaₛ rd_graph_delta_l ..
 
-theorem jc_rud_total_l (hKP : M.Models KP) {C : M.Domain} (hc : M.TransitiveSet C) (hC : Rd_closed_d C)
+theoremₛ jc_rud_total_l (hKP : M.Models KP) {C} (hc : M.TransitiveSet C) (hC : Rd_closed_d C)
     (hn : Nonempty {x : M.Domain // M.mem x C}) (k : Rd_sym) (ρ : Env (rt_model_l C hn) 3) :
     ∃ y, (jc_rud_s k).toUnarySchema.denote ρ y := by
   obtain_dep ⟨y, hy⟩ := rd_fun_exists_l hKP k (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val
@@ -88,7 +88,7 @@ theorem jc_rud_total_l (hKP : M.Models KP) {C : M.Domain} (hc : M.TransitiveSet 
   simp only [schema_read, jc_rud_s]
   balance [Iff.mpr, rd_graph_sat_l]
 
-theorem jc_rud_closed_l (hKP : M.Models KP) {B : M.Domain} (hb : M.TransitiveSet B)
+theoremₛ jc_rud_closed_l (hKP) {B} (hb : M.TransitiveSet B)
     (hn : Nonempty {x : M.Domain // M.mem x B})
     (ht : ∀ k, ∀ ρ : Env (rt_model_l B hn) 3, ∃ y, (jc_rud_s k).toUnarySchema.denote ρ y) : Rd_closed_d B := by
   intro k x y z hx hy hz v hv
@@ -111,15 +111,15 @@ noncomputable def jc_cover_s : Delta0UnarySchema 1 where
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (.conj (js_wit_delta_l ..) (.mem _ _)))))))
 
-theorem jc_cover_sat_l (hKP : M.Models KP) (ρ : Env M 1) (T : M.Domain) :
+theoremₛ jc_cover_sat_l (hKP) (ρ : Env M 1) (T : M.Domain) :
     jc_cover_s.toUnarySchema.denote ρ T ↔ ∃ a, M.mem a T ∧ ∃ p, M.mem p T ∧
       ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧ M.IsOrdinal a ∧ KPair_d M p U R ∧
         (rc_value_s rw_op_s).matrix.toUnarySchema.denote (((js_env_l (ρ.bound 0)).push a).push p) T ∧ M.mem (ρ.bound 0) U := by
   simp only [schema_eval, jc_cover_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l (js_env_l (ρ.bound 0)), Formula.satisfies_mem_iff]; rfl
 
-theorem jc_cover_total_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
-    (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 1) :
+theoremₛ jc_cover_total_l (hM : M.Models KPi) {a C} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
+    (hn) (ρ : Env (rt_model_l C hn) 1) :
     ∃ T, jc_cover_s.toUnarySchema.denote ρ T := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have hc := jh_value_transitive_l hM h
@@ -139,8 +139,7 @@ theorem jc_cover_total_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal 
   exact (jc_cover_sat_l hKP _ T).mpr
     ⟨b, ht A hf.domain b hbA, p, hpT, U, bounds.1, R, bounds.2, hb, hpUR, hm, hx⟩
 
-theorem jc_cover_sound_l (hKP : M.Models KP) {B : M.Domain} (hb : M.TransitiveSet B)
-    (hn : Nonempty {x : M.Domain // M.mem x B})
+theoremₛ jc_cover_sound_l (hKP) {B} (hb hn)
     (ht : ∀ ρ : Env (rt_model_l B hn) 1, ∃ T, jc_cover_s.toUnarySchema.denote ρ T) :
     ∀ x, M.mem x B → Js_access_d B x := by
   intro x hx
@@ -170,7 +169,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem jc_condensation_l (hM : M.Models KPi) {a U X : M.Domain} (ha : M.IsOrdinal a)
+theoremₛ jc_condensation_l (hM : M.Models KPi) {a U X} (ha : M.IsOrdinal a)
     (hU : Jh_value_d a U) (s : S1_sub_d X U) :
     ∃ b B F, J_d b B ∧ Mc_iso_d X B F ∧
       ∀ x y, Rd_entry_d x y F ↔ M.mem x X ∧ Mc_value_d X x y := by
@@ -186,7 +185,7 @@ theorem jc_condensation_l (hM : M.Models KPi) {a U X : M.Domain} (ha : M.IsOrdin
   obtain_dep ⟨b, h⟩ := jc_cut_l hM hB hb cover
   exact_pack ⟨b, B, F, h, hf, he⟩
 
-theorem jc_condensation_unique_l (hM : M.Models KPi) {X b c B D F G : M.Domain}
+theoremₛ jc_condensation_unique_l (hM) {X b c B D F G : M.Domain}
     (hb : J_d b B) (hc : J_d c D) (hf : Mc_iso_d X B F) (hg : Mc_iso_d X D G) : b = c ∧ B = D ∧ F = G := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain_dep ⟨eq, hfg⟩ := mc_map_unique_l hM hf.toMc_map_d hg.toMc_map_d (jh_value_transitive_l hM hb.2) (jh_value_transitive_l hM hc.2)

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原关系模型中的完整记录与元组
 
@@ -28,12 +28,12 @@ set_predicate existing Rf_tuple_d / rf_tuple_m (X R v:(n+1) r) in M using I, n,
       rt_tuple_closed_l _ _ (fun _ => rfl) rfl) :=
   ⟪rr_truth_sat_l(X, R, consₛ(r, v))⟫
 
-@[simp] theorem rf_record_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
+@[simp] theoremₛ rf_record_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
     (X R C r : Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hC : C.freeSupport = []) (hr : r.freeSupport = []) : (rf_record_m (𝒞 := 𝒞) φ X R C r).FreeClosed :=
   rr_truth_closed_l _ (rt_record_in0_closed_l φ closed) X R _ hX hR (Fin.cases hC (fun _ => hr))
 
-theorem rf_record_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) (X R C r : Term d) :
+theoremₛ rf_record_sat_l .. (ρ : Env M d) (φ closed X R C r) :
     Formula.satisfies ρ (rf_record_m (𝒞 := 𝒞) φ X R C r) ↔
       Rf_record_d I (X.eval ρ) (R.eval ρ) φ (C.eval ρ) (r.eval ρ) := by
   rw [rf_record_m, rr_truth_sat_l I ρ _ (rt_record_in0_closed_l φ closed)]
@@ -61,7 +61,7 @@ set_predicate Rf_pair_check_d / rf_pair_m (X R u a b) in M using I, (2 : Nat),
     satisfies rf_pair_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[u,a,b])⟫
 
-theorem rf_pair_sat_l {d} (ρ : Env M d) (X R u a b : Term d) :
+theoremₛ rf_pair_sat_l {d} (ρ : Env M d) (X R u a b : Term d) :
     Formula.satisfies ρ (rf_pair_m (𝒞 := 𝒞) X R u a b) ↔
       Rf_pair_d I (X.eval ρ) (R.eval ρ) (u.eval ρ) (a.eval ρ) (b.eval ρ) := by
   simp only [rf_pair_read_l I, Rf_pair_check_d, Rf_pair_d]
@@ -70,11 +70,11 @@ theorem rf_pair_sat_l {d} (ρ : Env M d) (X R u a b : Term d) :
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
   rw [e]
 
-theorem Rf_pair_d.bounds_l {X R u a b} (h : Rf_pair_d I X R u a b) :
+theoremₛ Rf_pair_d.bounds_l {X R u a b} (h : Rf_pair_d I X R u a b) :
     M.mem u X ∧ M.mem a X ∧ M.mem b X :=
   h.elim fun bound _ => ⟨bound 0, bound 1, bound 2⟩
 
-theorem rf_pair_native_l {X R} (nx : ∃ x, M.mem x X)
+theoremₛ rf_pair_native_l {X R} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (u a b : (smdl_structure_l I (R := R) nx).Domain) :
     Rf_pair_d I X R u.val a.val b.val ↔ KPair_d (smdl_structure_l I (R := R) nx) u a b := by
@@ -95,7 +95,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
   {X R : M.Domain} (nx : ∃ x, M.mem x X)
 local_alias "N" => smdl_structure_l I (R := R) nx
 
-theorem rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
+theoremₛ rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
     (C r : (N).Domain) : Rf_record_d I X R φ C.val r.val ↔ Rt_record_in_d φ C r := by
   have eq : (fun i : Fin 2 => ((Fin.cases C (fun _ => r) : Fin 2 → (N).Domain) i).val) =
       Fin.cases C.val (fun _ => r.val) := funext (Fin.cases rfl (fun _ => rfl))
@@ -104,7 +104,7 @@ theorem rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
   rw [eq] at read
   balance [read.trans, rt_record_in0_sat_l]
 
-theorem rf_tuple_native_l (ext : Extensional N) {n} (v : Fin (n+1) → (N).Domain) (r : (N).Domain) :
+theoremₛ rf_tuple_native_l (ext : Extensional N) {n} (v : Fin (n+1) → (N).Domain) (r) :
     Rf_tuple_d I X R (fun i => (v i).val) r.val ↔ Rt_tuple_d v r := by
   let ρ : Env N (n+2) := ⟨Fin.cases r v, fun _ => r⟩
   have eq : (fun i : Fin (n+2) => (ρ.bound i).val) = Fin.cases r.val (fun i => (v i).val) :=
@@ -116,7 +116,7 @@ theorem rf_tuple_native_l (ext : Extensional N) {n} (v : Fin (n+1) → (N).Domai
 
 omit nx in
 /-- 同一原关系记录的坐标唯一；不对对象码使用背景中的配对单值性。 -/
-theorem Rf_tuple_d.inj_l {n} {v w : Fin (n+1) → M.Domain} {r : M.Domain}
+theoremₛ Rf_tuple_d.inj_l {n} {v w : Fin (n+1) → M.Domain} {r : M.Domain}
     (ext : Rf_ext_d I X R) (a : Rf_tuple_d I X R v r) (b : Rf_tuple_d I X R w r) : v = w := by
   have av := a.elim fun m _ => m
   have bv := b.elim fun m _ => m
@@ -130,8 +130,7 @@ theorem Rf_tuple_d.inj_l {n} {v w : Fin (n+1) → M.Domain} {r : M.Domain}
   exact funext fun i => congrArg Subtype.val (congrFun eq i)
 
 /-- 全部量词在原反射层中读取；返回的元组仍是同一原关系中的记录。 -/
-theorem rf_record_read_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (C r : (N).Domain) (trans : (N).TransitiveSet C)
+theoremₛ rf_record_read_l (ext : Extensional N) .. (φ closed C r) (trans : (N).TransitiveSet C)
     (nc : Nonempty {x : (N).Domain // (N).mem x C}) : Rf_record_d I X R φ C.val r.val ↔
       (N).mem r C ∧ ∃ ρ : Env (rt_model_l C nc) (n+1),
         Rf_tuple_d I X R (fun i => (ρ.bound i).val.val) r.val ∧ Formula.satisfies ρ φ := by
@@ -144,10 +143,9 @@ theorem rf_record_read_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (close
       (Formula.closed_env_l φ closed (ρ := ρ) (η := ⟨ρ.bound, fun _ => ρ.bound 0⟩) rfl).mp valid⟩
 
 /-- 有限配对在原反射层内产生实际记录码，完整原公式随之保存。 -/
-theorem rf_record_save_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (C : (N).Domain) (trans : (N).TransitiveSet C)
+theoremₛ rf_record_save_l (ext) .. (φ closed C trans)
     (pair : ∀ a b, (N).mem a C → (N).mem b C → ∃ p, (N).mem p C ∧ Pair_d N p a b)
-    (nc : Nonempty {x : (N).Domain // (N).mem x C}) (ρ : Env (rt_model_l C nc) (n+1))
+    (nc) (ρ : Env (rt_model_l C nc) (n+1))
     (valid : Formula.satisfies ρ φ) : ∃ r : (N).Domain,
       Rf_record_d I X R φ C.val r.val ∧ Rf_tuple_d I X R (fun i => (ρ.bound i).val.val) r.val := by
   obtain_dep ⟨r, record, tuple⟩ := rt_record_in_save_l ext φ closed trans pair nc ρ valid
@@ -155,10 +153,8 @@ theorem rf_record_save_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (close
     by balance [Iff.mpr, rf_tuple_native_l]⟩
 
 /-- 已保存的完整坐标由原关系配对的单值性恢复，不要求对象码之间的背景配对。 -/
-theorem Rf_record_d.values_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (C r : (N).Domain) (trans : (N).TransitiveSet C)
-    (nc : Nonempty {x : (N).Domain // (N).mem x C})
-    {v : Fin (n+1) → M.Domain} (record : Rf_record_d I X R φ C.val r.val)
+theoremₛ Rf_record_d.values_l (ext) .. (φ closed C r trans nc)
+    {v} (record : Rf_record_d I X R φ C.val r.val)
     (tuple : Rf_tuple_d I X R v r.val) : ∃ ρ : Env (rt_model_l C nc) (n+1),
       (∀ i, (ρ.bound i).val.val = v i) ∧ Formula.satisfies ρ φ := by
   obtain_dep ⟨_, ρ, saved, valid⟩ := (rf_record_read_l I nx ext φ closed C r trans nc).mp record
@@ -180,14 +176,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Smap_d.record_image_l (hZF : M.Models ZF) {ω c d X R Y S j C r : M.Domain}
+theoremₛ Smap_d.record_image_l (hZF : M.Models ZF) {ω c d X R Y S j C r}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (map : Smap_d I ω c d X Y j) (ext : Extensional (smdl_structure_l I (R := S) my.2.1))
     (D : (smdl_structure_l I (R := S) my.2.1).Domain) (image : M.PairMember I C D.val j)
     (trans : (smdl_structure_l I (R := S) my.2.1).TransitiveSet D)
     (nd : Nonempty {x : (smdl_structure_l I (R := S) my.2.1).Domain //
       (smdl_structure_l I (R := S) my.2.1).mem x D})
-    {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) {v : Fin (n+1) → M.Domain}
+    {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) {v}
     (record : Rf_record_d I X R φ C r) (tuple : Rf_tuple_d I X R v r) :
     ∃ s : (smdl_structure_l I (R := S) my.2.1).Domain, ∃ ρ : Env (rt_model_l D nd) (n+1),
       M.PairMember I r s.val j ∧ (∀ i, M.PairMember I (v i) (ρ.bound i).val.val j) ∧

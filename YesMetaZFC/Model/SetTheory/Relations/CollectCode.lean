@@ -10,7 +10,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.Card.FiniteImage
 import YesMetaZFC.SetTheory.KP.OrdinalCore
 import YesMetaZFC.Model.SetTheory.Internal.CollectionCode
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原公式在任意编码关系模型中的相对化
 
@@ -61,7 +61,7 @@ noncomputable def Rr_denote_d (I : 𝒞.Interpretation M) (X R : M.Domain) :
   | _, .forallE φ, v => ∀ x, M.mem x X → Rr_denote_d I X R φ (Fin.cases x v)
 
 /-- 封闭的原关系公式按实际关系图读取，不借助相对结构的非空性。 -/
-theorem rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
+theoremₛ rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
     (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
     (X R : Term d) (e : Fin n → Term d) :
     Formula.satisfies ρ (rr_rel_m 𝒞 φ.val X R e) ↔
@@ -96,7 +96,7 @@ theorem rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
     | exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => body x)
     | exact (Formula.satisfies_forallMem_iff ..).trans (forall_congr' fun x => imp_congr_right fun _ => body x)
 
-@[simp] theorem rr_rel_closed_l (𝒞 : OrderedPairConvention) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X R : Term d) (e : Fin n → Term d)
+@[simp] theoremₛ rr_rel_closed_l (𝒞 : OrderedPairConvention) .. (φ : Formula 1 n) (hφ : φ.FreeClosed) (X R e)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) :
     (rr_rel_m 𝒞 φ X R e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
@@ -117,9 +117,9 @@ theorem rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
     exact ⟨⟨rfl, by simpa using hX⟩, ih hφ X.weaken R.weaken _ (by simpa using hX)
       (by simpa using hR) (Fin.cases rfl (fun i => by simpa using he i))⟩
 
-theorem rr_rel_sat_l (I : 𝒞.Interpretation M) {X R : M.Domain}
-    (nx : ∃ x, M.mem x X) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env (smdl_structure_l I (R := R) nx) n) (θ : Env M d) (T S : Term d) (e : Fin n → Term d)
+theoremₛ rr_rel_sat_l (I) {X R}
+    (nx : ∃ x, M.mem x X) {n d} (φ hφ)
+    (ρ : Env (smdl_structure_l I (R := R) nx) n) (θ : Env M d) (T S : Term d) (e)
     (hT : T.eval θ = X) (hS : S.eval θ = R) (he : ∀ i, (e i).eval θ = (ρ.bound i).val) :
     Formula.satisfies θ (rr_rel_m 𝒞 φ T S e) ↔ Formula.satisfies ρ φ := by
   have term {n d} (ρ : Env (smdl_structure_l I (R := R) nx) n) (θ : Env M d) (e : Fin n → Term d)
@@ -167,11 +167,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem smdl_extensional_l {c X R : M.Domain} (model : Smdl_d I c X R) (ext : Wc_ext_d X R) :
+theoremₛ smdl_extensional_l {c X R} (model : Smdl_d I c X R) (ext : Wc_ext_d X R) :
     Extensional (smdl_structure_l I (R := R) model.2.1) :=
   ⟨fun x y same => Subtype.ext (ext x.val x.property y.val y.property (fun z hz => same ⟨z, hz⟩))⟩
 
-theorem smdl_function_l {X R D t : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ smdl_function_l {X R D t} (nx : ∃ x, M.mem x X)
     (en : Extensional (smdl_structure_l I (R := R) nx))
     (d B f : (smdl_structure_l I (R := R) nx).Domain)
     (function : Fn0_d d B f) (ft : Fn0_d D X t)
@@ -236,7 +236,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 内部单射给出两份实际关系载体之间的单射。 -/
-theorem rr_cardinal_bound_l {X R A B : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rr_cardinal_bound_l {X R A B} (nx : ∃ x, M.mem x X)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
     (a b : (smdl_structure_l I (R := R) nx).Domain)
     (source : ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a.val R)
@@ -245,7 +245,7 @@ theorem rr_cardinal_bound_l {X R A B : M.Domain} (nx : ∃ x, M.mem x X)
     M.CardinalLessOrEqual I A B := by
   let N := smdl_structure_l I (R := R) nx
   obtain_dep ⟨f,ff⟩ := bound
-  obtain_dep ⟨t,ft⟩ := ZF.exists_identityBijection hZF I A
+  obtainₛ t, ft := ⟪idₛ(A)⟫ using I
   have coord := (fn0_of_function_l (ZF.modelsKP hZF) ft.1.1).mono_target_l
     (fun x hx => ((source x).mp hx).1)
   have domain s x (sx : Rd_entry_d s x t) : Rd_entry_d x a.val R :=
@@ -267,7 +267,7 @@ theorem rr_cardinal_bound_l {X R A B : M.Domain} (nx : ∃ x, M.mem x X)
   exact ft.1.2 s s' x sx (show Rd_entry_d s' x t from same ▸ sx')
 
 /-- 原幂集载体可数，便足以枚举全部原生的小定义域幂集值函数。 -/
-theorem rr_power_function_count_l {X R Ω B : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rr_power_function_count_l {X R Ω B} (nx)
     (native : (smdl_structure_l I (R := R) nx).Models ZF)
     (ω δ d P : (smdl_structure_l I (R := R) nx).Domain)
     (hω : (smdl_structure_l I (R := R) nx).IsOmega ω)
@@ -279,29 +279,23 @@ theorem rr_power_function_count_l {X R Ω B : M.Domain} (nx : ∃ x, M.mem x X)
     ∃ F : (smdl_structure_l I (R := R) nx).Domain, ∃ C,
       (smdl_structure_l I (R := R) nx).IsFunctionSpace (kp_pair_l (ZF.modelsKP native)) F d P ∧
       (∀ x, M.mem x C ↔ M.mem x X ∧ Rd_entry_d x F.val R) ∧ M.CardinalLessOrEqual I C Ω := by
-  obtain_dep ⟨F,space⟩ := ZF.exists_functionSpace native (kp_pair_l (ZF.modelsKP native)) d P
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨C,hC⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases F.val (fun _ => R),fun _ => X⟩ X
-  have source x : M.mem x C ↔ M.mem x X ∧ Rd_entry_d x F.val R :=
-    (hC x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ F, space := ⟪d ⟶ P⟫ using (kp_pair_l (ZF.modelsKP native))
+  obtainₛ C, source := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜F.val⌝ₛ, R)⟫
   obtain_dep ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) F P source carrier
     (ZF.power_function_bound_l (kp_pair_l (ZF.modelsKP native)) native hω hδ small power space)
   obtain_dep ⟨k,hk⟩ := count
   exact ⟨F,C,space,source,ZF.exists_compositionInjection hZF I hj hk⟩
 
 /-- 幂集可数自动控制其底集中的序数；扩展器支撑据此计数。 -/
-theorem rr_power_ordinal_count_l {X R Ω B L : M.Domain} (nx : ∃ x, M.mem x X)
-    (native : (smdl_structure_l I (R := R) nx).Models ZF)
+theoremₛ rr_power_ordinal_count_l {X R Ω B L} (nx native)
     (δ ℓ P : (smdl_structure_l I (R := R) nx).Domain)
     (ordinal : (smdl_structure_l I (R := R) nx).IsOrdinal δ)
     (below : (smdl_structure_l I (R := R) nx).mem ℓ δ)
-    (power : (smdl_structure_l I (R := R) nx).IsPowerSetOf P δ)
-    (carrier : ∀ x, M.mem x B ↔ M.mem x X ∧ Rd_entry_d x P.val R)
-    (count : M.CardinalLessOrEqual I B Ω)
+    (power carrier count)
     (length : ∀ x, M.mem x L ↔ M.mem x X ∧ Rd_entry_d x ℓ.val R) :
     M.CardinalLessOrEqual I L Ω := by
   let J := kp_pair_l (ZF.modelsKP native)
-  obtain_dep ⟨i,hi⟩ := ZF.exists_inclusionInjection native J (ordinal.transitive ℓ below)
+  obtainₛ i, hi := ⟪ℓ ↪ δ⟫ using J via (ordinal.transitive ℓ below)
   obtain_dep ⟨j,hj⟩ := ZF.exists_singletonInjectionToPowerSet native J power
   obtain_dep ⟨k,hk⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) ℓ P length carrier
     (ZF.exists_compositionInjection native J hi hj)
@@ -325,11 +319,11 @@ set_predicate Rf_ext_d / rf_ext_m (X R) in M using I :=
     Formula.satisfies_orderedPairMem_iff(z, y, R)) → Formula.satisfies_extensionalEq_iff_eq(x, y)⟫
 
 
-theorem Rf_ext_d.native_l {X R} (h : Rf_ext_d I X R) (nx : ∃ x, M.mem x X) :
+theoremₛ Rf_ext_d.native_l {X R} (h : Rf_ext_d I X R) (nx : ∃ x, M.mem x X) :
     Extensional (smdl_structure_l I (R := R) nx) :=
   ⟨fun x y same => Subtype.ext (h x.val x.property y.val y.property (fun z hz => same ⟨z, hz⟩))⟩
 
-theorem rf_ext_mem_l (hE : Extensional M) {c X R} (hX : M.TransitiveSet X) (hm : Smem_d I c X R) :
+theoremₛ rf_ext_mem_l (hE : Extensional M) {c X R} (hX : M.TransitiveSet X) (hm : Smem_d I c X R) :
     Rf_ext_d I X R := by
   intro x hx y hy same
   apply hE.eq_of_same_members x y
@@ -356,15 +350,14 @@ set_predicate Rf_fun_formula_d / rf_fun_m (X R D f) in M using I satisfies rf_fu
     rr_rel_anchor_sat_l[⟨fn0_m .newest (.bound 1) (.bound 2), fn0_m_freeClosed _ _ _ rfl rfl rfl⟩]
       (X, R, rowₛ[D,B,f]))⟫
 
-@[simp] theorem rf_val_closed_l {d} (X R p x f : Term d) (hX : X.freeSupport = [])
+@[simp] theoremₛ rf_val_closed_l {d} (X R p x f : Term d) (hX : X.freeSupport = [])
     (hR : R.freeSupport = []) (hp : p.freeSupport = []) (hx : x.freeSupport = []) (hf : f.freeSupport = []) :
     (rf_val_m (𝒞 := 𝒞) X R p x f).FreeClosed := by balance [rf_val_m_freeClosed]
 
-@[simp] theorem rf_fun_closed_l {d} (X R D f : Term d) (hX : X.freeSupport = [])
-    (hR : R.freeSupport = []) (hD : D.freeSupport = []) (hf : f.freeSupport = []) :
+@[simp] theoremₛ rf_fun_closed_l {d} (X R D f : Term d) (hX hR) (hD : D.freeSupport = []) (hf) :
     (rf_fun_m (𝒞 := 𝒞) X R D f).FreeClosed := by balance [rf_fun_m_freeClosed]
 
-theorem rf_val_sat_l {d} (ρ : Env M d) (X R p x f : Term d) :
+theoremₛ rf_val_sat_l .. (ρ : Env M d) (X R p x f) :
     Formula.satisfies ρ (rf_val_m (𝒞 := 𝒞) X R p x f) ↔
       Rf_val_d I (X.eval ρ) (R.eval ρ) (p.eval ρ) (x.eval ρ) (f.eval ρ) := by
   have read (hp : M.mem (p.eval ρ) (X.eval ρ)) (hx : M.mem (x.eval ρ) (X.eval ρ))
@@ -377,7 +370,7 @@ theorem rf_val_sat_l {d} (ρ : Env M d) (X R p x f : Term d) :
   exact ⟨fun ⟨hp, hx, hf, h⟩ => ⟨hp, hx, hf, (read hp hx hf).mp h⟩,
     fun ⟨hp, hx, hf, h⟩ => ⟨hp, hx, hf, (read hp hx hf).mpr h⟩⟩
 
-theorem rf_fun_sat_l {d} (ρ : Env M d) (X R D f : Term d) :
+theoremₛ rf_fun_sat_l .. (ρ X R D f) :
     Formula.satisfies ρ (rf_fun_m (𝒞 := 𝒞) X R D f) ↔
       Rf_fun_d I (X.eval ρ) (R.eval ρ) (D.eval ρ) (f.eval ρ) := by
   have read (hD : M.mem (D.eval ρ) (X.eval ρ)) (hf : M.mem (f.eval ρ) (X.eval ρ))
@@ -394,28 +387,26 @@ theorem rf_fun_sat_l {d} (ρ : Env M d) (X R D f : Term d) :
   exact ⟨fun ⟨hD, hf, B, hB, h⟩ => ⟨hD, hf, ⟨B, hB⟩, (read hD hf B hB).mp h⟩,
     fun ⟨hD, hf, B, h⟩ => ⟨hD, hf, B.val, B.property, (read hD hf B.val B.property).mpr h⟩⟩
 
-theorem rf_val_native_l {X R} (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l I (R := R) nx))
+theoremₛ rf_val_native_l {X R} (nx) (ext : Extensional (smdl_structure_l I (R := R) nx))
     (p x f : (smdl_structure_l I (R := R) nx).Domain) :
     Rf_val_d I X R p.val x.val f.val ↔ Rd_entry_d p x f := by
   exact ⟨fun ⟨_, _, _, h⟩ => (rd_entry0_sat_l ext ..).mp h,
     fun h => ⟨p.property, x.property, f.property, (rd_entry0_sat_l ext ..).mpr h⟩⟩
 
-theorem rf_fun_native_l {X R} (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l I (R := R) nx))
+theoremₛ rf_fun_native_l .. (nx ext)
     (D f : (smdl_structure_l I (R := R) nx).Domain) :
     Rf_fun_d I X R D.val f.val ↔ ∃ B : (smdl_structure_l I (R := R) nx).Domain, Fn0_d D B f := by
   exact ⟨fun ⟨_, _, B, h⟩ => ⟨B, (fn0_sat_l ext ..).mp h⟩,
     fun ⟨B, h⟩ => ⟨D.property, f.property, B, (fn0_sat_l ext ..).mpr h⟩⟩
 
-theorem rf_val_mem_l (hE : Extensional M) {c X R p x f} (hX : M.TransitiveSet X)
-    (hm : Smem_d I c X R) (hf : M.mem f X) : Rf_val_d I X R p x f ↔ Rd_entry_d p x f := by
+theoremₛ rf_val_mem_l (hE) {c X R p x f} (hX hm) (hf : M.mem f X) : Rf_val_d I X R p x f ↔ Rd_entry_d p x f := by
   have read hp hx := (smem_delta_image_l I hm hX (rd_entry0_delta_l .newest (.bound 1) (.bound 2))
     (⟨Fin.cases ⟨p, hp⟩ (Fin.cases ⟨x, hx⟩ (fun _ => ⟨f, hf⟩)), fun _ => ⟨f, hf⟩⟩ :
       Env (smdl_structure_l I (R := R) hm.1.2.1) 3)).trans (rd_entry0_sat_l hE _ .newest (.bound 1) (.bound 2))
   exact ⟨fun ⟨hp, hx, _, h⟩ => (read hp hx).mp h, fun h =>
     ⟨(rd_entry_transitive_l hX hf h).1, (rd_entry_transitive_l hX hf h).2, hf, (read _ _).mpr h⟩⟩
 
-theorem rf_fun_mem_l (hE : Extensional M) {c X R D f} (hX : M.TransitiveSet X)
-    (hm : Smem_d I c X R) (hD : M.mem D X) : Rf_fun_d I X R D f ↔ Sfun_d X D f := by
+theoremₛ rf_fun_mem_l (hE) {c X R D f} (hX hm) (hD : M.mem D X) : Rf_fun_d I X R D f ↔ Sfun_d X D f := by
   have read hf (B : (smdl_structure_l I (R := R) hm.1.2.1).Domain) :=
     (smem_delta_image_l I hm hX (fn0_delta_l .newest (.bound 1) (.bound 2))
       (⟨Fin.cases ⟨D, hD⟩ (Fin.cases B (fun _ => ⟨f, hf⟩)), fun _ => ⟨f, hf⟩⟩ :
@@ -423,13 +414,13 @@ theorem rf_fun_mem_l (hE : Extensional M) {c X R D f} (hX : M.TransitiveSet X)
   exact ⟨fun ⟨_, hf, B, h⟩ => ⟨hf, B.val, B.property, (read hf B).mp h⟩,
     fun ⟨hf, B, hB, h⟩ => ⟨hD, hf, ⟨B, hB⟩, (read hf ⟨B, hB⟩).mpr h⟩⟩
 
-theorem Rf_fun_d.mem_l {X R D f} (h : Rf_fun_d I X R D f) : M.mem f X :=
+theoremₛ Rf_fun_d.mem_l {X R D f} (h : Rf_fun_d I X R D f) : M.mem f X :=
   h.elim fun _ h => h.elim fun hf _ => hf
 
-theorem Rf_val_d.bounds_l {X R p x f} (h : Rf_val_d I X R p x f) : M.mem p X ∧ M.mem x X ∧ M.mem f X :=
+theoremₛ Rf_val_d.bounds_l {X R p x f} (h : Rf_val_d I X R p x f) : M.mem p X ∧ M.mem x X ∧ M.mem f X :=
   h.elim fun hp h => h.elim fun hx h => h.elim fun hf _ => ⟨hp, hx, hf⟩
 
-theorem Rf_fun_d.value_l {X R D f p} (h : Rf_fun_d I X R D f) (ext : Rf_ext_d I X R)
+theoremₛ Rf_fun_d.value_l {X R D f p} (h : Rf_fun_d I X R D f) (ext : Rf_ext_d I X R)
     (hp : M.mem p X) (hd : M.PairMember I p D R) : ∃ x, Rf_val_d I X R p x f := by
   obtain_dep ⟨hD, hf, B, funsat⟩ := h
   have en := ext.native_l I ⟨D, hD⟩
@@ -437,7 +428,7 @@ theorem Rf_fun_d.value_l {X R D f p} (h : Rf_fun_d I X R D f) (ext : Rf_ext_d I 
   obtain_dep ⟨x, _, hx⟩ := fn.2.1 ⟨p, hp⟩ hd
   exact ⟨x.val, (rf_val_native_l I ⟨D, hD⟩ en ⟨p, hp⟩ x ⟨f, hf⟩).mpr hx⟩
 
-theorem Rf_fun_d.unique_l {X R D f p x y} (h : Rf_fun_d I X R D f) (ext : Rf_ext_d I X R)
+theoremₛ Rf_fun_d.unique_l {X R D f p x y} (h : Rf_fun_d I X R D f) (ext)
     (hx : Rf_val_d I X R p x f) (hy : Rf_val_d I X R p y f) : x = y := by
   obtain_dep ⟨hD, hf, B, funsat⟩ := h
   have en := ext.native_l I ⟨D, hD⟩
@@ -458,7 +449,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem Rf_fun_d.map_l {ω c d X R Y S j D D' f f' : M.Domain}
+theoremₛ Rf_fun_d.map_l {ω c d X R Y S j D D' f f'}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j)
     (hD : M.PairMember I D D' j) (hf : M.PairMember I f f' j) (fn : Rf_fun_d I X R D f) :
     Rf_fun_d I Y S D' f' := by
@@ -474,9 +465,9 @@ theorem Rf_fun_d.map_l {ω c d X R Y S j D D' f f' : M.Domain}
     (fn0_m .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) ρ η
     (Fin.cases hD (Fin.cases hb (fun _ => hf)))).mp valid⟩
 
-theorem Rf_val_d.map_l {ω c d X R Y S j p p' x x' f f' : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j)
-    (hp : M.PairMember I p p' j) (hx : M.PairMember I x x' j) (hf : M.PairMember I f f' j)
+theoremₛ Rf_val_d.map_l {ω c d X R Y S j p p' x x' f f'}
+    (hω mx my map)
+    (hp : M.PairMember I p p' j) (hx : M.PairMember I x x' j) (hf)
     (value : Rf_val_d I X R p x f) : Rf_val_d I Y S p' x' f' := by
   obtain_dep ⟨hp₀, hx₀, hf₀, valid⟩ := value
   have hp' := map.1.1.output_mem_of_pairMember hp
@@ -491,9 +482,8 @@ theorem Rf_val_d.map_l {ω c d X R Y S j p p' x x' f f' : M.Domain}
     (Fin.cases hp (Fin.cases hx (fun _ => hf)))).mp valid⟩
 
 /-- 给定同一原图上的三个实际像，函数求值也可由目标直接回拉。 -/
-theorem Rf_val_d.pull_l {ω c d X R Y S j p p' x x' f f' : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j)
-    (hp : M.PairMember I p p' j) (hx : M.PairMember I x x' j) (hf : M.PairMember I f f' j)
+theoremₛ Rf_val_d.pull_l {ω c d X R Y S j p p' x x' f f'}
+    (hω mx my map hp hx hf)
     (value : Rf_val_d I Y S p' x' f') : Rf_val_d I X R p x f := by
   obtain_dep ⟨hp',hx',hf',valid⟩ := value
   have hp₀ := map.1.1.input_mem_of_pairMember hp
@@ -520,41 +510,38 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem smdl_graph_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ smdl_graph_l {X R} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (d a f : (smdl_structure_l I (R := R) nx).Domain) (fn : Fn0_d d a f) :
     ∃ D A g, (∀ x, M.mem x D ↔ M.mem x X ∧ Rd_entry_d x d.val R) ∧
       (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a.val R) ∧ Fn0_d D A g ∧
       ∀ x y : (smdl_structure_l I (R := R) nx).Domain, Rd_entry_d x.val y.val g ↔ Rd_entry_d x y f := by
   let N := smdl_structure_l I (R := R) nx
-  let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   have carrier (a : N.Domain) : ∃ A, ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a.val R := by
-    obtain_dep ⟨A, spec⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases a.val (fun _ => R), fun _ => X⟩ X
-    exact ⟨A, fun x => (spec x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)⟩
+    obtainₛ A, spec := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜a.val⌝ₛ, R)⟫
+    exact ⟨A, spec⟩
   obtain_dep ⟨D, cd⟩ := carrier d
   obtain_dep ⟨A, ca⟩ := carrier a
-  let ρ : Env M 3 := ⟨Fin.cases f.val (Fin.cases R (fun _ => X)), fun _ => X⟩
-  let φ : BinarySchema 3 := {
-    code := closedₛ rf_val_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2) }
-  have sat x y : φ.denote ρ x y ↔ Rf_val_d I X R x y f.val := readₛ rf_val_sat_l I ..
-  have read (x y : N.Domain) : φ.denote ρ x.val y.val ↔ Rd_entry_d x y f :=
-    (sat x.val y.val).trans (rf_val_native_l I nx ext x y f)
-  obtain_dep ⟨g, fg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := A)
-    (fun x hx => by
-      obtain_dep ⟨y, _, hxy⟩ := fn.2.1 ⟨x, ((cd x).mp hx).1⟩ ((cd x).mp hx).2
-      exact ⟨y.val, (read ⟨x, ((cd x).mp hx).1⟩ y).mpr hxy⟩)
-    (fun x hx y z hy hz => by
-      let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
-      let y' : N.Domain := ⟨y, (((sat x y).mp hy).bounds_l I).2.1⟩
-      let z' : N.Domain := ⟨z, (((sat x z).mp hz).bounds_l I).2.1⟩
-      have hy' := (read x' y').mp hy
-      have hz' := (read x' z').mp hz
-      exact congrArg Subtype.val (fn.2.2 x' ((cd x).mp hx).2 y' (fn.bound_l hy').2
-        z' (fn.bound_l hz').2 hy' hz'))
-    (fun x y hx hy => by
-      let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
-      let y' : N.Domain := ⟨y, (((sat x y).mp hy).bounds_l I).2.1⟩
-      exact (ca y).mpr ⟨y'.property, (fn.bound_l ((read x' y').mp hy)).2⟩)
+  have read (x y : N.Domain) := rf_val_native_l I nx ext x y f
+  obtainₛ g, fg, spec := ⟪x ∈ D ↦ y ∈ A | rf_val_sat_l(X, R, x, y, ⌜f.val⌝ₛ)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨y, _, hxy⟩ := fn.2.1 ⟨x, ((cd x).mp hx).1⟩ ((cd x).mp hx).2
+    exact ⟨y.val, (read ⟨x, ((cd x).mp hx).1⟩ y).mpr hxy⟩
+  case unique =>
+    intro x hx y z hy hz
+    let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
+    let y' : N.Domain := ⟨y, (hy.bounds_l I).2.1⟩
+    let z' : N.Domain := ⟨z, (hz.bounds_l I).2.1⟩
+    have hy' := (read x' y').mp hy
+    have hz' := (read x' z').mp hz
+    exact congrArg Subtype.val (fn.2.2 x' ((cd x).mp hx).2 y' (fn.bound_l hy').2
+      z' (fn.bound_l hz').2 hy' hz')
+  case bound =>
+    intro x y hx hy
+    let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
+    let y' : N.Domain := ⟨y, (hy.bounds_l I).2.1⟩
+    exact (ca y).mpr ⟨y'.property, (fn.bound_l ((read x' y').mp hy)).2⟩
   refine_pack ⟨D, A, g, cd, ca, by balance [fn0_of_function_l] , fun x y => ?_⟩
   exact (spec x.val y.val).trans ((and_congr_right fun _ => read x y).trans
     ⟨And.right, fun h => ⟨(cd x.val).mpr ⟨x.property, (fn.bound_l h).1⟩, h⟩⟩)
@@ -571,7 +558,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem smdl_graph_identity_l {N R D t : M.Domain} (nx : ∃ x, M.mem x N)
+theoremₛ smdl_graph_identity_l {N R D t} (nx : ∃ x, M.mem x N)
     (d p : (smdl_structure_l I (R := R) nx).Domain)
     (dc : ∀ x, M.mem x D ↔ M.mem x N ∧ M.PairMember I x d.val R)
     (ft : Fn0_d D D t)
@@ -588,7 +575,7 @@ theorem smdl_graph_identity_l {N R D t : M.Domain} (nx : ∃ x, M.mem x N)
     let x' : (smdl_structure_l I (R := R) nx).Domain := ⟨x, ((dc x).mp hx).1⟩
     exact (graph x' x').mpr ((identity x' x').mpr ⟨((dc x).mp hx).2, rfl⟩)
 
-theorem smdl_graph_composition_l {N R A B C f g h : M.Domain} (nx : ∃ x, M.mem x N)
+theoremₛ smdl_graph_composition_l {N R A B C f g h} (nx)
     (a b c p q r : (smdl_structure_l I (R := R) nx).Domain)
     (ac : ∀ x, M.mem x A ↔ M.mem x N ∧ M.PairMember I x a.val R)
     (bc : ∀ x, M.mem x B ↔ M.mem x N ∧ M.PairMember I x b.val R)
@@ -620,13 +607,13 @@ noncomputable def rr_params_m {d} : {n : Nat} → (Fin n → Term d) → Term d 
   | 0, _, _ => .truth
   | n+1, v, X => .conj (.mem (v 0) X) (rr_params_m (n := n) (fun i => v i.succ) X)
 
-theorem rr_params_closed_l {d n} (v : Fin n → Term d) (X : Term d)
+theoremₛ rr_params_closed_l {d n} (v : Fin n → Term d) (X : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hX : X.freeSupport = []) : (rr_params_m v X).FreeClosed := by
   induction n with
   | zero => trivial
   | succ n ih => exact ⟨⟨hv 0, hX⟩, ih (fun i => v i.succ) (fun i => hv i.succ)⟩
 
-theorem rr_params_sat_l {d n} (ρ : Env M d) (v : Fin n → Term d) (X : Term d) :
+theoremₛ rr_params_sat_l .. (ρ : Env M d) (v X) :
     Formula.satisfies ρ (rr_params_m v X) ↔ ∀ i, M.mem ((v i).eval ρ) (X.eval ρ) := by
   induction n with
   | zero => exact ⟨fun _ i => Fin.elim0 i, fun _ => trivial⟩
@@ -642,13 +629,12 @@ noncomputable def Rr_truth_d {n} (X R : M.Domain) (φ : Formula 1 (n+1)) (v : Fi
 noncomputable def rr_truth_m {d n} (φ : Formula 1 (n+1)) (X R : Term d) (v : Fin (n+1) → Term d) : Formula 1 d :=
   .conj (rr_params_m v X) (rr_rel_m 𝒞 φ X R v)
 
-@[simp] theorem rr_truth_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (X R : Term d) (v : Fin (n+1) → Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
+@[simp] theoremₛ rr_truth_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
+    (X R : Term d) (v : Fin (n+1) → Term d) (hX) (hR : R.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (rr_truth_m (𝒞 := 𝒞) φ X R v).FreeClosed :=
   ⟨rr_params_closed_l v X hv hX, rr_rel_closed_l 𝒞 φ closed X R v hX hR hv⟩
 
-theorem rr_truth_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
-    (X R : Term d) (v : Fin (n+1) → Term d) :
+theoremₛ rr_truth_sat_l .. (ρ φ closed X R v) :
     Formula.satisfies ρ (rr_truth_m (𝒞 := 𝒞) φ X R v) ↔
       Rr_truth_d I (X.eval ρ) (R.eval ρ) φ (fun i => (v i).eval ρ) := by
   rw [rr_truth_m, Formula.satisfies_conj_iff, rr_params_sat_l]
@@ -658,8 +644,8 @@ theorem rr_truth_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+1)) (closed : φ.
   exact ⟨fun ⟨h, valid⟩ => ⟨h, (read h).mp valid⟩, fun ⟨h, valid⟩ => ⟨h, (read h).mpr valid⟩⟩
 
 /-- 已有对象码的赋值直接解码；不重新选择各坐标。 -/
-theorem rr_truth_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
-    {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
+theoremₛ rr_truth_native_l {X R} (nx : ∃ x, M.mem x X)
+    {n} (φ closed)
     (v : Fin (n+1) → (smdl_structure_l I (R := R) nx).Domain) :
     Rr_truth_d I X R φ (fun i => (v i).val) ↔
       Formula.satisfies (⟨v, fun _ => v 0⟩ : Env (smdl_structure_l I (R := R) nx) (n+1)) φ := by
@@ -670,9 +656,9 @@ theorem rr_truth_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     exact ⟨fun i => (v i).property,
       (Formula.closed_env_l φ closed (funext fun i => Subtype.ext rfl)).mpr valid⟩
 
-theorem Rr_truth_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
+theoremₛ Rr_truth_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j)
-    {n} {φ : Formula 1 (n+1)} (closed : φ.FreeClosed) {v w : Fin (n+1) → M.Domain}
+    {n} {φ} (closed) {v w}
     (h : Rr_truth_d I X R φ v) (images : ∀ i, M.PairMember I (v i) (w i) j) : Rr_truth_d I Y S φ w := by
   obtain_dep ⟨hv, valid⟩ := h
   have hw i := map.1.1.output_mem_of_pairMember (images i)
@@ -681,18 +667,18 @@ theorem Rr_truth_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
     ⟨fun i => ⟨w i, hw i⟩, fun _ => ⟨w 0, hw 0⟩⟩ images).mp valid⟩
 
 /-- 沿实际初等图回拉同一参数公式；参数所属由图本身给出。 -/
-theorem Rr_truth_d.pull_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I ω c d X Y j)
-    {n} {φ : Formula 1 (n+1)} (closed : φ.FreeClosed) {v w : Fin (n+1) → M.Domain}
-    (h : Rr_truth_d I Y S φ w) (images : ∀ i, M.PairMember I (v i) (w i) j) : Rr_truth_d I X R φ v := by
+theoremₛ Rr_truth_d.pull_l (hZF) ..
+    (hω mx my map)
+    {n} {φ} (closed) {v w}
+    (h : Rr_truth_d I Y S φ w) (images) : Rr_truth_d I X R φ v := by
   obtain_dep ⟨hw, valid⟩ := h
   have hv i := map.1.1.input_mem_of_pairMember (images i)
   exact ⟨hv, (smap_source_l I hZF hω mx my map φ closed
     ⟨fun i => ⟨v i, hv i⟩, fun _ => ⟨v 0, hv 0⟩⟩
     ⟨fun i => ⟨w i, hw i⟩, fun _ => ⟨w 0, hw 0⟩⟩ images).mpr valid⟩
 
-theorem rr_truth_mem_l {c X R : M.Domain} (trans : M.TransitiveSet X) (model : Smem_d I c X R)
-    {n} (φ : Formula 1 (n+1)) (delta : φ.IsDelta0) (v : Fin (n+1) → M.Domain) :
+theoremₛ rr_truth_mem_l {c X R} (trans : M.TransitiveSet X) (model : Smem_d I c X R)
+    {n} (φ) (delta : φ.IsDelta0) (v : Fin (n+1) → M.Domain) :
     Rr_truth_d I X R φ v ↔ (∀ i, M.mem (v i) X) ∧
       Formula.satisfies (⟨v, fun _ => v 0⟩ : Env M (n+1)) φ := by
   have read (hv : ∀ i, M.mem (v i) X) :=
@@ -718,12 +704,12 @@ set_predicate Rr_ord_formula_d / rr_ord_m (X R a) in M
     using J, (KP.ord0_m (.newest : Term 1)), (KP.ord0_m_freeClosed (.newest : Term 1) rfl) satisfies rr_ord_read_l :=
   ⟪rr_truth_sat_l(X, R, rowₛ[a])⟫
 
-@[simp] theorem rr_ord_closed_l {d} (X R a : Term d)
+@[simp] theoremₛ rr_ord_closed_l {d} (X R a : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : a.freeSupport = []) :
     (rr_ord_m X R a).FreeClosed := by balance [rr_ord_m_freeClosed]
 
-theorem rr_ord_sat_l (I : kpair_convention_l.Interpretation M) {d}
-    (η : Env M d) (X R a : Term d) :
+theoremₛ rr_ord_sat_l (I : kpair_convention_l.Interpretation M) ..
+    (η : Env M d) (X R a) :
     Formula.satisfies η (rr_ord_m X R a) ↔
       Rr_truth_d I (X.eval η) (R.eval η) (KP.ord0_m .newest) (fun _ : Fin 1 => a.eval η) := by
   have row : Surface.sp_cons (a.eval η) Fin.elim0 = (fun _ : Fin 1 => a.eval η) :=
@@ -733,7 +719,7 @@ theorem rr_ord_sat_l (I : kpair_convention_l.Interpretation M) {d}
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_finite_max_l {ω c d X R Y S j D : M.Domain} (hω : M.IsOmega ω)
+theoremₛ rr_finite_max_l {ω c d X R Y S j D} (hω : M.IsOmega ω)
     (mx : Smdl_d I c X R) (my : Smem_d I d Y S) (trans : M.TransitiveSet Y)
     (map : Smap_d I ω c d X Y j)
     (finite : Finite_d I ω D)
@@ -816,7 +802,7 @@ noncomputable def Pc_count_d (I : kpair_convention_l.Interpretation M) (Ω X R �
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Pc_count_d.native_l {Ω X R : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Pc_count_d.native_l {Ω X R} (nx : ∃ x, M.mem x X)
     (δ : (smdl_structure_l I (R := R) nx).Domain) (h : Pc_count_d I Ω X R δ.val) :
     ∃ P : (smdl_structure_l I (R := R) nx).Domain, ∃ B,
       (smdl_structure_l I (R := R) nx).IsPowerSetOf P δ ∧
@@ -832,7 +818,7 @@ theorem Pc_count_d.native_l {Ω X R : M.Domain} (nx : ∃ x, M.mem x X)
   have truth := read.mp power
   exact ⟨P',B,(Formula.satisfies_isPowerSet_iff ..).mp truth,carrier,count⟩
 
-theorem pc_count_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ pc_count_l {Ω X R B} (nx)
     (δ P : (smdl_structure_l I (R := R) nx).Domain)
     (power : (smdl_structure_l I (R := R) nx).IsPowerSetOf P δ)
     (carrier : ∀ x, M.mem x B ↔ M.mem x X ∧ Rd_entry_d x P.val R)
@@ -845,10 +831,10 @@ theorem pc_count_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
       Fin.cases P.val (fun _ => δ.val) := funext (Fin.cases rfl (fun _ => rfl))
   exact ⟨P.val,B,values ▸ truth,carrier,count⟩
 
-theorem Pc_count_d.support_l {Ω X R L : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Pc_count_d.support_l {Ω X R L} (nx)
     (native : (smdl_structure_l I (R := R) nx).Models ZF)
     (δ ℓ : (smdl_structure_l I (R := R) nx).Domain)
-    (h : Pc_count_d I Ω X R δ.val)
+    (h)
     (ordinal : (smdl_structure_l I (R := R) nx).IsOrdinal δ)
     (below : (smdl_structure_l I (R := R) nx).mem ℓ δ)
     (length : ∀ x, M.mem x L ↔ M.mem x X ∧ Rd_entry_d x ℓ.val R) :
@@ -864,7 +850,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-@[simp] private theorem pc_power_closed_l :
+@[simp] private theoremₛ pc_power_closed_l :
     (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
   simp -implicitDefEqProofs
 
@@ -874,7 +860,7 @@ set_predicate Pc_count_check_d / pc_count_m (Ω X R δ) in M
   ⟪∃ P B, rr_truth_sat_l(X, R, rowₛ[P,δ]) ∧
     (∀ x, x ∈ B ↔ x ∈ X ∧ rd_entry0_sat_l(x, P, R)) ∧ Formula.satisfies_cardinalLessOrEqual_iff(B, Ω)⟫
 
-theorem pc_count_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ pc_count_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (Ω X R δ : Term d) : Formula.satisfies ρ (pc_count_m Ω X R δ) ↔
       Pc_count_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) (δ.eval ρ) := by
   have row (a b : M.Domain) : Surface.sp_cons a (Surface.sp_cons b Fin.elim0) =
@@ -895,7 +881,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem sfm_total_raw_l {ω n F r i j s} (hω : M.IsOmega ω)
+theoremₛ sfm_total_raw_l {ω n F r i j s} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hj : M.mem j ω)
     (hs : M.mem s ω) (hsi : s ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f
       (model : Smdl_d I c X R) (D : (smdl_structure_l I (R := R) model.2.1).Domain),
@@ -926,8 +912,7 @@ theorem sfm_total_raw_l {ω n F r i j s} (hω : M.IsOmega ω)
   · intro h x g hx hg
     exact (read x g hx hg).mpr fun hd => (h ⟨x, hx⟩ hd).elim fun y hy => ⟨y.val, y.property, hy⟩
 
-theorem sfm_function_raw_l {ω n F i s u σ} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hσ : M.mem σ ω) (hi : M.mem i σ) (hs : M.mem s σ) (hu : M.mem u σ)
+theoremₛ sfm_function_raw_l {ω n F i s u σ} (hω hF) (hσ : M.mem σ ω) (hi : M.mem i σ) (hs : M.mem s σ) (hu : M.mem u σ)
     (hus : u ≠ s) (hui : u ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f
       (model : Smdl_d I c X R) (B D : (smdl_structure_l I (R := R) model.2.1).Domain),
       Extensional (smdl_structure_l I (R := R) model.2.1) →
@@ -958,10 +943,9 @@ theorem sfm_function_raw_l {ω n F i s u σ} (hω : M.IsOmega ω)
     exact ⟨C.val, a, C.property, ha, (read C a ha).mpr ht⟩
 
 /-- 对内部原程序统一取值，输出的是原关系模型拥有的函数对象。 -/
-theorem sfm_uniform_raw_l {ω n F r i j s t u σ b} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hσ : M.mem σ ω)
-    (hi : M.mem i σ) (hj : M.mem j σ) (hs : M.mem s σ) (ht : M.mem t σ) (hu : M.mem u σ)
-    (hij : i ≠ j) (hsi : s ≠ i) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t) (hus : u ≠ s) (hut : u ≠ t)
+theoremₛ sfm_uniform_raw_l {ω n F r i j s t u σ b} (hω hF hr hσ)
+    (hi : M.mem i σ) (hj : M.mem j σ) (hs : M.mem s σ) (ht : M.mem t σ) (hu)
+    (hij : i ≠ j) (hsi) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t) (hus) (hut : u ≠ t)
     (hb : Sbound_d I F b) (htb : ¬ M.mem t b) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f
       (model : Smdl_d I c X R) (D : (smdl_structure_l I (R := R) model.2.1).Domain),
       Extensional (smdl_structure_l I (R := R) model.2.1) →
@@ -1042,7 +1026,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-theorem sfm_collect_raw_l {ω n F r i j s t b} (hω : M.IsOmega ω)
+theoremₛ sfm_collect_raw_l {ω n F r i j s t b} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hj : M.mem j ω)
     (hs : M.mem s ω) (ht : M.mem t ω) (hsi : s ≠ i) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t)
     (hb : Sbound_d I F b) (htb : ¬ M.mem t b) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f

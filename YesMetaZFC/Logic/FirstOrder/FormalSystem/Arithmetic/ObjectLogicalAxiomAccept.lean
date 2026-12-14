@@ -7,21 +7,21 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
 open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT NatPacket IntrinsicQuotation ObjectHorn
 set_option autoImplicit false
 
-private theorem formula_accept {bound free : SetContext} (input : SetFormula bound free) :
+private theoremₛ formula_accept {bound free} (input : SetFormula bound free) :
     queryChecked false (nodeValue 4 [bound.length, free.length, treeValue (SyntaxEncode.formula input)]) = true :=
   ObjectFormulaSyntax.checked_encode input
-private theorem term_accept {free : SetContext} (input : SetOpenTerm free) :
+private theoremₛ term_accept {free} (input : SetOpenTerm free) :
     queryChecked false (nodeValue 0 [0, free.length, treeValue (SyntaxEncode.term input)]) = true :=
   (ObjectFormulaSyntax.checked_term_iff [] free _).mpr ⟨input, rfl⟩
-private theorem abstract_accept {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) :
+private theoremₛ abstract_accept {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) :
     queryChecked true (nodeValue 3 [1, 0, 0, treeValue (SyntaxEncode.formula input), treeValue (SyntaxEncode.formula input.abstractFreeTop)]) = true :=
   (ObjectSyntaxTransform.checked_abstractTop input _).mpr rfl
-private theorem instantiate_accept {free : SetContext} (input : SetFormula [SetSort.set] free) (point : SetOpenTerm free) :
+private theoremₛ instantiate_accept {free} (input : SetFormula [SetSort.set] free) (point : SetOpenTerm free) :
     queryChecked true (nodeValue 3 [2, 0, treeValue (SyntaxEncode.term point), treeValue (SyntaxEncode.formula input),
       treeValue (SyntaxEncode.formula (input.instantiateTop point))]) = true :=
   (ObjectSyntaxTransform.checked_instantiateTop input point _).mpr rfl
 
-theorem accept_shape (shape : Shape) (hShape : shape ∈ shapes) (values : Fin shape.arity → Nat)
+theoremₛ accept_shape (shape : Shape) (hShape : shape ∈ shapes) (values : Fin shape.arity → Nat)
     (hQueries : ∀ query, query ∈ shape.queries → queryChecked query.1 (query.2.eval values) = true) :
     checked (shape.head.eval values) = true :=
   (checked_iff _).mpr ⟨shape, hShape, values,
@@ -32,7 +32,7 @@ private noncomputable def formulaValues {free : SetContext} {count : Nat}
     (formulas : Fin count → SetOpenFormula free) : Fin (count + 1) → Nat :=
   Fin.cases free.length (fun i => treeValue (SyntaxEncode.formula (formulas i)))
 
-private theorem formula_queries_accept {free : SetContext} {count : Nat}
+private theoremₛ formula_queries_accept {free} {count}
     (formulas : Fin count → SetOpenFormula free) :
     ∀ query, query ∈ (List.finRange count).map
         (fun i => grammar false (.literal 0) (.var 0) (.var i.succ)) →
@@ -45,7 +45,7 @@ attribute [local simp] LogicalAxiomEncode.encode SyntaxEncode.formula Formula.fo
   Formula.existsFreeTop SyntaxCodeRenaming.vacuous_body head node imp neg conj disj iffE allE exE eqE leaf
 
 set_option maxHeartbeats 1000000 in
-theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
+theoremₛ checked_encode {free : SetContext} {formula : SetOpenFormula free}
     (certificate : HilbertBaseAxiom signature formula) :
     checked (nodeValue 0 [free.length, treeValue (LogicalAxiomEncode.encode certificate), treeValue (SyntaxEncode.formula formula)]) = true := by
   cases certificate with

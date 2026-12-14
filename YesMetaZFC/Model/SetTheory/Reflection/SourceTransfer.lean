@@ -15,7 +15,7 @@ local_alias "J" => kp_pair_l L
 include inj full hM hN
 
 /-- 全内部分离的见证沿成员满图保持，固定代数句由实际同构保持。 -/
-theorem image_sc_theory_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ image_sc_theory_l {ω c X R} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (root : Smdl_d I c X R) (h : Sc_theory_d I ω X R) : Sc_theory_d J (e ω) (e X) (e R) := by
   refine ⟨by balance [image_sc_separation_l, root.2.1, h.separation] ,fun _ η => ?_⟩
   obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e inj full K L root
@@ -25,7 +25,7 @@ theorem image_sc_theory_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsO
   exact (Formula.closed_env_l _ sc_algebra_closed_l (funext (fun k => Fin.elim0 k))).mp truth
 
 /-- 目标的全部程序和赋值均纳入比较，统一选择的图仍属于原集合根的像。 -/
-theorem image_sc_uniform_l {ω c X R D : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ image_sc_uniform_l {ω c X R D} (hw hw')
     (root : Smem_d I c X R) (tr : M.TransitiveSet X) (hD : M.mem D X)
     (h : Sc_uniform_d I ω X R D) : Sc_uniform_d J (e ω) (e X) (e R) (e D) := by
   have mem {x y : M.Domain} : N.mem (e x) (e y) ↔ M.mem x y := image_member_l e inj full
@@ -37,7 +37,7 @@ theorem image_sc_uniform_l {ω c X R D : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   obtain ⟨i,hi,rfl⟩ := (full ω i).mp hi'
   obtain ⟨j,hj,rfl⟩ := (full ω j).mp hj'
   obtain ⟨A,hA,rfl⟩ := (full X A).mp hA'
-  obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
+  obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨f,hf,truth⟩ := image_sc_binary_assignment_l (R := R) e inj full hM hN hw hw' root.1.2.1
     space space' program hr hi hj hg
   have sub₀ x (hx : M.mem x A) := mem.mp (sub (e x) (mem.mpr hx))

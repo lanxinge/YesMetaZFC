@@ -17,7 +17,7 @@ private set_predicate cr_mc_native_d / cr_mc_m (X B F) in M using hKP, hKP.1, (k
 
 end
 
-private theorem cr_mc_sat_l (hKP : M.Models KP) {n} (σ : Env M n) (X B F : Term n) :
+private theoremₛ cr_mc_sat_l (hKP : M.Models KP) {n} (σ : Env M n) (X B F : Term n) :
     Formula.satisfies σ (cr_mc_m X B F) ↔ M.TransitiveSet (B.eval σ) ∧
       Mc_iso_d (X.eval σ) (B.eval σ) (F.eval σ) := by
   simp only [cr_mc_m,Formula.satisfies_conj_iff,Formula.satisfies_isTransitive_iff,
@@ -41,16 +41,16 @@ local_alias "J" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC
 local_alias "N₁" => ft_structure_l (ZFC.models_zf_l hZFC) h.order h.generic
 local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
-theorem cr_image_member_l {x y : M.Domain} {p q : (N).Domain}
+theoremₛ cr_image_member_l {x y} {p q}
     (ip : Cr_image_d hZFC h x p) (iq : Cr_image_d hZFC h y q) :
     (N).mem p q ↔ M.mem x y :=
   (cr_to_high_member_l Z h.order h.generic ω η p q).symm.trans
     (ft_image_member_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ip iq)
 
 /-- 这个副本及其坍塌图来自原始低塔极限，且在完整目标秩段内。 -/
-theorem cr_ground_copy_l (s : Cr_stage_m Z ω η) {T : M.Domain}
+theoremₛ cr_ground_copy_l (s : Cr_stage_m Z ω η) {T}
     (hT : M.mem T s.set) (transT : M.TransitiveSet T)
-    {t b : (N).Domain} (ib : Cr_image_d hZFC h W b) (rank : V_d J t b)
+    {t b} (ib : Cr_image_d hZFC h W b) (rank : V_d J t b)
     (nb : Nonempty {p // (N).mem p b}) (model : (rt_model_l b nb).Models ZFC) :
     ∃ (p B F : (N).Domain) (r : Ft_rep_m I₀ G), Ft_seed_d I₀ T r ∧
       ft_class_l Z h.order h.generic r = (k) p ∧
@@ -100,11 +100,10 @@ theorem cr_ground_copy_l (s : Cr_stage_m Z ω η) {T : M.Domain}
     (cr_mc_sat_l hK τ (.bound 0) (.bound 1) (.bound 2)).mp move⟩
 
 /-- 低塔种子覆盖的真实地面条件集，可在直极限秩段内逐项恢复其泛型迹。 -/
-theorem cr_ground_generic_l (s : Cr_stage_m Z ω η) {T D : M.Domain}
-    (hT : M.mem T s.set) (transT : M.TransitiveSet T)
+theoremₛ cr_ground_generic_l (s) {T D}
+    (hT transT)
     (hD : M.mem D T) (conditions : M.MemberSubset D P)
-    {t b : (N).Domain} (ib : Cr_image_d hZFC h W b) (rank : V_d J t b)
-    (nb : Nonempty {p // (N).mem p b}) (model : (rt_model_l b nb).Models ZFC) :
+    {t b} (ib rank nb model) :
     ∃ (p B F g : (N).Domain) (r : Ft_rep_m I₀ G),
       (N).mem p b ∧ (N).mem B b ∧ (N).mem F b ∧ (N).mem g b ∧ Ft_seed_d I₀ T r ∧
       ft_class_l Z h.order h.generic r = (k) p ∧

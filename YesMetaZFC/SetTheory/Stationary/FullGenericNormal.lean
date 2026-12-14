@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullTowerRank
 import YesMetaZFC.SetTheory.Stationary.FullNormal
 import YesMetaZFC.SetTheory.Stationary.SupportProjection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 泛型实际命中的回归常值加强
 
@@ -20,7 +20,7 @@ set_predicate Ft_constant_d / ft_constant_m (X A f T) in M using I :=
   ⟪∃ x, x ∈ X ∧ ∀ z, z ∈ T → ∃ a, a ∈ A ∧ Sp_inter_d(X, z, a) ∧ st_pair_mem(a, x, f)⟫
 
 /-- 对每个加强 q，真正构造一个平稳常值子条件；不预设泛型正规性。 -/
-theorem ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
+theoremₛ ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
     (hω : M.IsOmega ω) (hV : V_d I δ V) (hX : M.IsUnionOf X A)
     (hf : M.IsSetFunctionFromTo I f A X)
     (regressive : ∀ a x, M.PairMember I a x f → M.mem x a)
@@ -30,7 +30,7 @@ theorem ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
   obtain_dep ⟨hqV, Y, S, hY, stationary⟩ := hq
   obtain ⟨sub, trace⟩ := ft_le_read_l hZF.1 hY hX below
   obtain_dep ⟨g, hg, graph⟩ := sp_condition_projection_l I hZF X A q trace
-  obtain_dep ⟨F, hF, comp⟩ := ZF.exists_compositionFunction hZF I hg hf
+  obtainₛ F, hF, comp := ⟪f ∘ g⟫ via hg, hf
   have reg z x (edge : M.PairMember I z x F) : M.mem x z := by
     obtain_dep ⟨_, a, hza, hax⟩ := (comp z x).mp edge
     exact (((graph z a).mp hza).2 x).mp (regressive a x hax) |>.1
@@ -48,25 +48,19 @@ theorem ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
   exact_pack ⟨T, condition, subT, belowT, x, hf.output_mem_of_pairMember hax, values⟩
 
 /-- 常值加强的集合由分离直接构造，供已有 Generic_d.meets 调用。 -/
-theorem ft_constant_set_l (hZF : M.Models ZF) (P X A f : M.Domain) : ∃ D,
+theoremₛ ft_constant_set_l (hZF : M.Models ZF) (P X A f : M.Domain) : ∃ D,
     ∀ T, M.mem T D ↔ M.mem T P ∧ Ft_le_d (M := M) T A ∧ Ft_constant_d I X A f T := by
-  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases A (fun _ => X)), fun _ => P⟩
-  let φ : UnarySchema 3 := {
-    code := closedₛ .conj (ft_le_m .newest (.bound 2))
-      (ft_constant_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest) }
-  obtain ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ P
-  refine ⟨D, fun T => (sep T).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_conj_iff, ft_le_sat_l, ft_constant_sat_l I]
-  rfl
+  obtainₛ D, sep := ⟪T ∈ P | Ft_le_d(T, A) ∧ Ft_constant_d(X, A, f, T)⟫ using I
+  exact ⟨D, sep⟩
 
 omit I in
 /-- 泛型命中实际稠密常值集，得到地面回归代表的常值加强。 -/
-theorem ft_generic_normal_l (hZFC : M.Models ZFC) {ω δ V P R A X f : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
+theoremₛ ft_generic_normal_l (hZFC) {ω δ V P R A X f}
+    (hω) (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
     (carrier : Ft_refines_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
-    {G : M.Domain → Prop} (generic : Generic_d M P R P G) (hA : G A)
-    (hX : M.IsUnionOf X A)
+    {G} (generic : Generic_d M P R P G) (hA : G A)
+    (hX)
     (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) f A X)
     (regressive : ∀ a x,
       M.PairMember (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) a x f → M.mem x a) :

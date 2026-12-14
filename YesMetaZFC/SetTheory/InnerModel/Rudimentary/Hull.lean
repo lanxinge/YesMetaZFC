@@ -16,7 +16,7 @@ noncomputable def rd_closure_s : S1_binary 0 where
     delta0 := deltaₛ .existsMem _ (.conj (omega0_delta_l _)
       ((rc_value_s rd_iter_op_s).matrix.delta0.bind_l _)) }
 
-theorem rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain) :
+theoremₛ rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain) :
     rd_closure_s.schema.denote ρ U C ↔ Rd_closure_d U C := by
   have hc ω T : (rc_value_s rd_iter_op_s).matrix_binary.toBinarySchema.denote
       ((⟨fun _ => U, ρ.free⟩ : Env M 1).push ω) C T ↔
@@ -33,32 +33,32 @@ theorem rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain) :
   exact ⟨fun ⟨T, ω, _, hω, A, F, hF, ha, hy⟩ => ⟨ω, hω, T, A, F, hF, ha, hy⟩,
     fun ⟨ω, hω, T, A, F, hF, ha, hy⟩ => ⟨T, ω, hF.trans A hF.domain ω ha, hω, A, F, hF, ha, hy⟩⟩
 
-theorem rd_closure_exists_l (hM : M.Models KPi) (U : M.Domain) : ∃ C, Rd_closure_d U C := by
+theoremₛ rd_closure_exists_l (hM : M.Models KPi) (U) : ∃ C, Rd_closure_d U C := by
   obtain ⟨ω, hω⟩ := omega0_exists_l hM
   obtain ⟨C, hc⟩ := rd_iter_exists_l hM U ω
   exact ⟨C, ω, hω, hc⟩
 
 /-- 闭包、包含性和最小性均是已经证明的结论，而非构造的输入合同。 -/
-theorem rd_closure_spec_l (hM : M.Models KPi) {U C : M.Domain} (hc : Rd_closure_d U C) :
+theoremₛ rd_closure_spec_l (hM) {U C} (hc : Rd_closure_d U C) :
     Rd_closed_d C ∧ M.MemberSubset U C ∧
       ∀ D, Rd_closed_d D → M.MemberSubset U D → M.MemberSubset C D := by
   obtain_dep ⟨ω, hω, hc⟩ := hc
   have hs := rd_iter_omega_closed_l hM hω hc
   exact ⟨hs.1, hs.2, fun _ hd hu => rd_iter_le_l hM hd hu hc⟩
 
-theorem rd_closure_unique_l (hM : M.Models KPi) {U C D : M.Domain}
-    (hc : Rd_closure_d U C) (hd : Rd_closure_d U D) : C = D := by
+theoremₛ rd_closure_unique_l (hM) {U C D}
+    (hc) (hd : Rd_closure_d U D) : C = D := by
   have hc := rd_closure_spec_l hM hc
   have hd := rd_closure_spec_l hM hd
   exact (KPi.models_iff_l.mp hM).1.1.eq_of_same_members C D
     (fun t => ⟨hc.2.2 D hd.1 hd.2.1 t, hd.2.2 C hc.1 hc.2.1 t⟩)
 
-theorem rd_closure_transitive_l (hM : M.Models KPi) {U C : M.Domain}
-    (hu : M.TransitiveSet U) (hc : Rd_closure_d U C) : M.TransitiveSet C :=
+theoremₛ rd_closure_transitive_l (hM) ..
+    (hu : M.TransitiveSet U) (hc) : M.TransitiveSet C :=
   hc.elim fun _ h => rd_iter_transitive_l hM hu h.2
 
-theorem rd_closure_mono_l (hM : M.Models KPi) {U V C D : M.Domain} (huv : M.MemberSubset U V)
-    (hc : Rd_closure_d U C) (hd : Rd_closure_d V D) : M.MemberSubset C D :=
+theoremₛ rd_closure_mono_l (hM) {U V C D} (huv : M.MemberSubset U V)
+    (hc) (hd : Rd_closure_d V D) : M.MemberSubset C D :=
   (rd_closure_spec_l hM hc).2.2 D (rd_closure_spec_l hM hd).1
     (fun t ht => (rd_closure_spec_l hM hd).2.1 t (huv t ht))
 

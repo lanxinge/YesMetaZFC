@@ -22,14 +22,14 @@ private noncomputable def co_short_base_l (i : Fin 7) : Term (8+16) := rt_lift_m
 private noncomputable def co_short_hc_body_l : Formula 1 8 :=
   rt_bexists_m 16 .newest (co_short_check_m (co_short_cols_l co_short_base_l co_short_slot_l) co_short_extra_l)
 
-private theorem co_short_hc_closed_l : co_short_hc_body_l.FreeClosed :=
+private theoremₛ co_short_hc_closed_l : co_short_hc_body_l.FreeClosed :=
   rt_bexists_closed_l _ _ rfl (co_short_check_m_freeClosed _ _ (by decide) (by decide))
 
 /-- 参数依次为 ω、程序字母域、原语法码域、零、根理想高度、根理想、根成员图码。 -/
 noncomputable def co_iterable_hc_m : Kh_form_m 7 :=
   .neg (.existsE (Kh_form_m.of_formula_l co_short_hc_body_l co_short_hc_closed_l))
 
-private theorem co_short_hc_body_sat_l (k : M.Models KP) (a : Fin 7 → M.Domain) (B : M.Domain) :
+private theoremₛ co_short_hc_body_sat_l (k : M.Models KP) (a : Fin 7 → M.Domain) (B : M.Domain) :
     Formula.satisfies (⟨Fin.cases B a,fun _ => B⟩ : Env M 8) co_short_hc_body_l ↔
       ∃ u : Fin 16 → M.Domain, (∀ i, M.mem (u i) B) ∧
         Co_short_check_d k (co_short_cols_l a u) (fun j => u (Fin.natAdd 10 j)) := by
@@ -59,7 +59,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 若根的实际语法和有界见证统一化可用，则否定一个 HC 句子恰排除全长坏历史。
     向前使用档案的下降图，向后使用首次坏行的可数缩窗。 -/
-theorem co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A : M.Domain}
+theoremₛ co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ a, ¬ M.mem a z) (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X ω) (κX : M.mem κ X) (jX : M.mem J X)
@@ -70,7 +70,7 @@ theorem co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A : M.Domain}
     (∀ i, Kh_counted_d ω (v i)) ∧
       (Kh_truth_d A (Kh_counted_d ω) co_iterable_hc_m v ↔ Co_iterable_d Z ω Ω z c κ J) := by
   classical
-  obtain_dep ⟨g,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ g, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨g,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,g,id.1⟩ hΩ
   let lim := reg.isLimitOrdinal

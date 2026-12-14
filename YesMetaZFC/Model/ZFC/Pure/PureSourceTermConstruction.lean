@@ -23,15 +23,15 @@ noncomputable def TermGraph (rules : List ObjectHorn.Rule) (bound free input : �
 noncomputable def ArgumentsGraph (rules : List ObjectHorn.Rule) (bound free count input : 𝒩.Carrier .set) : Prop :=
   Witness (ObjectHorn.step rules) (node 𝒩 1 [bound, free, count, input])
 
-theorem term_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ term_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (rules : List ObjectHorn.Rule) (b f input : SetTerm bound free) :
     (ObjectHorn.condition rules (IntrinsicQuotation.node 0 [b, f, input])).satisfies env ↔
       TermGraph rules (b.eval env) (f.eval env) (input.eval env) := by
   simp only [ObjectHorn.condition, ObjectTrace.condition_satisfies, node_eval, List.map_cons, List.map_nil]
   rfl
 
-theorem term_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) {bound free input : 𝒩.Carrier .set}
+theoremₛ term_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (rules) {bound free input : 𝒩.Carrier .set}
     (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) (hInput : mem 𝒩 input (w 𝒩)) :
     TermGraph rules bound free input ↔ @TermGraph (PureSourceNumerals.canonical h𝒩) rules bound free input := by
   let env : Env 𝒩 [] [.set,.set,.set] := templateEnv (.cons bound (.cons free (.cons input .nil)))
@@ -44,8 +44,8 @@ theorem term_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       exact node_agrees h𝒩 0 (by simp [hBound, hFree, hInput]))
   exact (term_satisfies env rules _ _ _).symm.trans (h.trans (term_satisfies other rules _ _ _))
 
-private theorem intro_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {rules : List ObjectHorn.Rule} (hRules : Supports rules)
+private theoremₛ intro_rule (h𝒩)
+    {rules} (hRules : Supports rules)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ ObjectTermSyntax.termRules ++ ObjectTermSyntax.argumentRules)
     (values : Fin rule.arity → 𝒩.Carrier .set) (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2))
@@ -54,9 +54,9 @@ private theorem intro_rule (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rule_intro h𝒩 rules rule (hRules rule hRule) values hValues
     (ObjectTermSyntax.head_variables rule (List.mem_append_left _ hRule)) hGuards hPremises
 
-theorem variable_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {rules : List ObjectHorn.Rule} (hRules : Supports rules) (isFree : Bool) (index : Nat)
-    {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
+theoremₛ variable_code (h𝒩)
+    .. (hRules) (isFree : Bool) (index : Nat)
+    {bound free} (hBound hFree)
     (hIndex : mem 𝒩 (numeral 𝒩 index) (if isFree then free else bound)) :
     TermGraph rules bound free (node 𝒩 (if isFree then 1 else 0) [node 𝒩 index []]) := by
   have h := intro_rule h𝒩 hRules (ObjectTermSyntax.variableRule isFree)
@@ -68,9 +68,9 @@ theorem variable_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa [ObjectTermSyntax.variableRule, ObjectTermSyntax.variableRule.rawNodeVar,
     ObjectTermSyntax.node, expr_node, exprValue, TermGraph, node, fieldsCode] using! h
 
-theorem arguments_nil (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {rules : List ObjectHorn.Rule} (hRules : Supports rules)
-    {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) :
+theoremₛ arguments_nil (h𝒩)
+    .. (hRules)
+    {bound free} (hBound hFree) :
     ArgumentsGraph rules bound free (z 𝒩) (fieldsCode 𝒩 []) := by
   have h := intro_rule h𝒩 hRules ObjectTermSyntax.nilRule (by table_mem)
     (fun i : Fin 2 => [bound, free][i])
@@ -79,10 +79,10 @@ theorem arguments_nil (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simpa [ObjectTermSyntax.nilRule, ObjectTermSyntax.node, expr_node, expr_list, exprValue,
     ArgumentsGraph] using! h
 
-theorem arguments_cons (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {rules : List ObjectHorn.Rule} (hRules : Supports rules)
+theoremₛ arguments_cons (h𝒩)
+    {rules : List ObjectHorn.Rule} (hRules)
     {bound free count head tail : 𝒩.Carrier .set}
-    (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
+    (hBound hFree)
     (hCount : mem 𝒩 count (w 𝒩)) (hHead : mem 𝒩 head (w 𝒩)) (hTail : mem 𝒩 tail (w 𝒩))
     (hHeadGraph : TermGraph rules bound free head) (hTailGraph : ArgumentsGraph rules bound free count tail) :
     ArgumentsGraph rules bound free (suc 𝒩 count) (suc 𝒩 (pair 𝒩 (numeral 𝒩 1) (pair 𝒩 head tail))) := by
@@ -101,9 +101,9 @@ theorem arguments_cons (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exprValue, ArgumentsGraph] using! h
 
 /-- 固定元数的项列表可合成为内部参数列证书。 -/
-theorem arguments_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {rules : List ObjectHorn.Rule} (hRules : Supports rules)
-    {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
+theoremₛ arguments_list (h𝒩)
+    .. (hRules)
+    {bound free} (hBound hFree)
     (fields : List (𝒩.Carrier .set)) (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩))
     (hGraphs : ∀ field ∈ fields, TermGraph rules bound free field) :
     ArgumentsGraph rules bound free (numeral 𝒩 fields.length) (fieldsCode 𝒩 fields) := by
@@ -117,11 +117,10 @@ theorem arguments_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (ih (fun field hf => hFields field (List.mem_cons_of_mem head hf))
         (fun field hf => hGraphs field (List.mem_cons_of_mem head hf)))
 
-theorem application (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {rules : List ObjectHorn.Rule} (hRules : Supports rules)
-    {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
-    (symbol : FunctionSymbol) (fields : List (𝒩.Carrier .set))
-    (hFields : ∀ field ∈ fields, mem 𝒩 field (w 𝒩))
+theoremₛ application (h𝒩)
+    .. (hRules)
+    {bound free} (hBound hFree)
+    (symbol : FunctionSymbol) (fields hFields)
     (hArguments : ArgumentsGraph rules bound free (numeral 𝒩 (signature.funcDomain symbol).length) (fieldsCode 𝒩 fields)) :
     TermGraph rules bound free (node 𝒩 2 (node 𝒩 symbol.ctorIdx [] :: fields)) := by
   have hMem : ObjectTermSyntax.applicationRule symbol ∈ ObjectTermSyntax.termRules :=

@@ -19,7 +19,7 @@ structure Co_run_d (ω η T H g Q : M.Domain) : Prop where
 private set_predicate Co_code_d / co_code_m (ω η T H r) in M using I :=
   ⟪∃ v : 3, rt_tuple_sat_l(v, r) ∧ co_state_sat_l(ω, η, T, H, v)⟫
 
-@[simp] private theorem co_code_closed_l {n} (ω η T H r : Term n)
+@[simp] private theoremₛ co_code_closed_l {n} (ω η T H r : Term n)
     (hw : ω.freeSupport = []) (he : η.freeSupport = []) (ht : T.freeSupport = [])
     (hh : H.freeSupport = []) (hr : r.freeSupport = []) :
     (co_code_m (𝒞 := 𝒞) ω η T H r).FreeClosed := by balance [co_code_m_freeClosed]
@@ -28,12 +28,11 @@ private set_predicate Co_edge_fields_d / co_edge_m (ω η r s) in M using I sati
   ⟪∃ v : 6, rt_tuple_sat_l(selectₛ(v, fun (i : Fin 3) => i.castAdd 3), r) ∧ rt_tuple_sat_l(selectₛ(v, fun (i : Fin 3) => Fin.natAdd 3 i), s) ∧
     co_link_sat_l(ω, η, selectₛ(v, fun (i : Fin 3) => i.castAdd 3), selectₛ(v, fun (i : Fin 3) => Fin.natAdd 3 i))⟫
 
-@[simp] private theorem co_edge_closed_l {n} (ω η r s : Term n)
-    (hw : ω.freeSupport = []) (he : η.freeSupport = [])
-    (hr : r.freeSupport = []) (hs : s.freeSupport = []) :
+@[simp] private theoremₛ co_edge_closed_l .. (ω η r s : Term n)
+    (hw he hr) (hs : s.freeSupport = []) :
     (co_edge_m (𝒞 := 𝒞) ω η r s).FreeClosed := by balance [co_edge_m_freeClosed]
 
-private theorem co_edge_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω η r s : Term n) :
+private theoremₛ co_edge_sat_l (hE : Extensional M) .. (ρ : Env M n) (ω η r s) :
     Formula.satisfies ρ (co_edge_m (𝒞 := 𝒞) ω η r s) ↔
       ∃ v w : Fin 3 → M.Domain, Rt_tuple_d v (r.eval ρ) ∧ Rt_tuple_d w (s.eval ρ) ∧
         Co_link_d I (ω.eval ρ) (η.eval ρ) v w := by
@@ -57,7 +56,7 @@ variable {ω χ H η L T B : M.Domain}
   (above : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
 include hω regular above hH
 
-theorem co_code_mem_l {v : Fin 3 → M.Domain} {r : M.Domain}
+theoremₛ co_code_mem_l {v : Fin 3 → M.Domain} {r : M.Domain}
     (state : Co_state_d 𝕀 ω η T H v) (tuple : Rt_tuple_d v r) : M.mem r H := by
   obtain_dep ⟨hn,elementary,count,hw,_,_,ha,_⟩ := state
   have sub := elementary.subset_l 𝕀
@@ -68,21 +67,15 @@ theorem co_code_mem_l {v : Fin 3 → M.Domain} {r : M.Domain}
     (ZFC.h_kpair_l hZFC hω regular above hH tail hX (last ▸ sub _ ha))
 
 /-- 外层后继消费已经完成的内层定理，实际依赖选择构成第二条内部 ω 链。 -/
-theorem co_sequence_l
+theoremₛ co_sequence_l
     (fn : M.IsSetFunctionFromTo 𝕀 η ω L) (table : M.IsSetFunctionFromTo 𝕀 T ω B)
     (data : ∀ i δ r, Rd_entry_d i δ η → Rd_entry_d i r T → Co_package_d 𝕀 ω δ r)
     (increasing : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
     {v₀ : Fin 3 → M.Domain} (initial : Co_state_d 𝕀 ω η T H v₀) (empty : ∀ x, ¬ M.mem x (v₀ 0)) :
     ∃ Q g r₀, Rt_tuple_d v₀ r₀ ∧ Co_run_d 𝕀 ω η T H g Q ∧ Rd_entry_d (v₀ 0) r₀ g := by
-  let φ : UnarySchema 4 := { code := closedₛ co_code_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  let ρ : Env M 4 := ⟨fun i => [ω,η,T,H].get i,fun _ => ω⟩
-  have read r : φ.denote ρ r ↔ ∃ v : Fin 3 → M.Domain, Rt_tuple_d v r ∧ Co_state_d 𝕀 ω η T H v :=
-    readₛ co_code_sat_l 𝕀 Z₀.1 ..
-  obtain_dep ⟨Q,member⟩ := ZF.separation_exists_d Z₀ φ ρ H
+  obtainₛ Q, member := ⟪r ∈ H | Co_code_d(ω, η, T, H, r)⟫ using 𝕀
   have code r : M.mem r Q ↔ ∃ v : Fin 3 → M.Domain, Rt_tuple_d v r ∧ Co_state_d 𝕀 ω η T H v := by
     refine (member r).trans ?_
-    change M.mem r H ∧ φ.denote ρ r ↔ _
-    rw [read]
     exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨by balance [co_code_mem_l] ,v,t,s⟩⟩
   let ψ : BinarySchema 2 := { code := closedₛ co_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ' : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
@@ -124,7 +117,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Co_run_d.index_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
+theoremₛ Co_run_d.index_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
     (hω : M.IsOmega ω) (run : Co_run_d I ω η T H g Q)
     {i r : M.Domain} {v : Fin 3 → M.Domain} (hr : M.PairMember I i r g) (vr : Rt_tuple_d v r) : v 0 = i := by
   let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
@@ -141,8 +134,8 @@ theorem Co_run_d.index_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
     rfl
   have index : ∀ j, M.mem j ω → P j := by
     apply hω.induction P
-    · obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨S,fun j => (sep j).trans (and_congr_right fun _ => sat j)⟩
+    · obtainₛ S, sep := ⟪j ∈ ω | sat(j)⟫
+      exact ⟨S,sep⟩
     · intro o empty s hs
       obtain_dep ⟨w,ws,_⟩ := run.state o s hs
       exact ⟨w,ws,by balance [run.first]⟩
@@ -161,14 +154,14 @@ private set_predicate Co_keep_d / co_keep_m (v:3 w:3) in M :=
   ⟪Formula.satisfies_subset_iff(v[1] , w[1]) ∧ Formula.satisfies_subset_iff(v[2] , w[2]) ∧
     (∀ x ∈ v[2] , x ∈ w[1] ↔ x ∈ v[1])⟫
 
-@[simp] private theorem co_keep_closed_l {n} (v w : Fin 3 → Term n)
+@[simp] private theoremₛ co_keep_closed_l {n} (v w : Fin 3 → Term n)
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) : (co_keep_m v w).FreeClosed := by
   simp -implicitDefEqProofs [co_keep_m,Definitional.Formula.FreeClosed,hv,hw]
 
-theorem Co_run_d.keep_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
-    (hω : M.IsOmega ω) (run : Co_run_d I ω η T H g Q) {i j r s : M.Domain}
-    {v w : Fin 3 → M.Domain} (ij : M.mem i j) (hr : M.PairMember I i r g)
-    (hs : M.PairMember I j s g) (vr : Rt_tuple_d v r) (ws : Rt_tuple_d w s) : Co_keep_d v w := by
+theoremₛ Co_run_d.keep_l (hZF) {ω η T H g Q : M.Domain}
+    (hω run) {i j r s : M.Domain}
+    {v w : Fin 3 → M.Domain} (ij : M.mem i j) (hr)
+    (hs : M.PairMember I j s g) (vr) (ws : Rt_tuple_d w s) : Co_keep_d v w := by
   let a : Fin 3 → Term 8 := fun k => .bound (Fin.natAdd 3 (k.castAdd 2))
   let b : Fin 3 → Term 8 := fun k => .bound (k.castAdd 5)
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
@@ -199,8 +192,8 @@ theorem Co_run_d.keep_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
 
 omit I in
 /-- 实际外层图的壳坐标形成可数完整初等并，且保留每轮的整个保护交迹。 -/
-theorem Co_run_d.union_l (hZFC : M.Models ZFC) {ω η T H g Q : M.Domain}
-    (hω : M.IsOmega ω) (run : Co_run_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω η T H g Q) :
+theoremₛ Co_run_d.union_l (hZFC : M.Models ZFC) {ω η T H g Q}
+    (hω) (run : Co_run_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω η T H g Q) :
     ∃ A Y, M.IsUnionOf Y A ∧
       (∀ X, M.mem X A ↔ ∃ (i r : M.Domain) (v : Fin 3 → M.Domain), Rd_entry_d i r g ∧ Rt_tuple_d v r ∧ v 1 = X) ∧
       Bh_elem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω H Y ∧
@@ -210,7 +203,7 @@ theorem Co_run_d.union_l (hZFC : M.Models ZFC) {ω η T H g Q : M.Domain}
   have state {i r} {v : Fin 3 → M.Domain} (hr : Rd_entry_d i r g) (tuple : Rt_tuple_d v r) : Co_state_d J ω η T H v := by
     obtain_dep ⟨w,pack,data⟩ := run.state i r hr
     exact rt_tuple_inj_l pack tuple ▸ data
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z H
+  obtainₛ P, power := ⟪𝒫(H)⟫
   obtain_dep ⟨E,fn₀,entry⟩ := rt_coordinate_l Z (1 : Fin 3) (fn0_of_function_l (ZF.modelsKP Z) run.function)
     (fun i r hr => (run.state i r hr).imp fun v h => h.1)
     (fun i r v hr tuple => (power (v 1)).mpr ((state hr tuple).2.1.subset_l J))
@@ -234,11 +227,11 @@ theorem Co_run_d.union_l (hZFC : M.Models ZFC) {ω η T H g Q : M.Domain}
   · rintro ⟨i,r,v,hr,vr,rfl⟩
     exact ⟨i,(entry i (v 1)).mpr ⟨r,hr,v,vr,rfl⟩⟩
 
-theorem Co_run_d.protect_l (hZF : M.Models ZF) {ω η T H g Q A Y : M.Domain}
-    (hω : M.IsOmega ω) (run : Co_run_d I ω η T H g Q) (union : M.IsUnionOf Y A)
+theoremₛ Co_run_d.protect_l (hZF) {ω η T H g Q A Y}
+    (hω) (run : Co_run_d I ω η T H g Q) (union : M.IsUnionOf Y A)
     (read : ∀ X, M.mem X A ↔ ∃ (i r : M.Domain) (v : Fin 3 → M.Domain),
       M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v 1 = X)
-    {i r : M.Domain} {v : Fin 3 → M.Domain} (hr : M.PairMember I i r g) (vr : Rt_tuple_d v r) :
+    {i r} {v} (hr vr) :
     M.MemberSubset (v 1) Y ∧ ∀ x, M.mem x (v 2) → (M.mem x Y ↔ M.mem x (v 1)) := by
   have into : M.MemberSubset (v 1) Y := fun x hx => (union x).mpr ⟨v 1,(read _).mpr ⟨i,r,v,hr,vr,rfl⟩,hx⟩
   refine ⟨into,fun x hx => ⟨fun hY => ?_,into x⟩⟩
@@ -254,11 +247,9 @@ theorem Co_run_d.protect_l (hZF : M.Models ZF) {ω η T H g Q A Y : M.Domain}
   · exact (run.keep_l I hZF hω ji hs hr ws vr).1 x hxX
 
 /-- 整段冻结同时排除后来新增的旧塔任务，并保持其见证的全部支撑迹。 -/
-theorem Co_run_d.capture_l (hZF : M.Models ZF) {ω η T H g Q A Y : M.Domain}
-    (hω : M.IsOmega ω) (run : Co_run_d I ω η T H g Q) (union : M.IsUnionOf Y A)
-    (read : ∀ X, M.mem X A ↔ ∃ (i r : M.Domain) (v : Fin 3 → M.Domain),
-      M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v 1 = X)
-    {L i δ V D : M.Domain} (fn : M.IsSetFunctionFromTo I η ω L) (eδ : M.PairMember I i δ η)
+theoremₛ Co_run_d.capture_l (hZF) ..
+    (hω run union read)
+    {L i δ V D} (fn : M.IsSetFunctionFromTo I η ω L) (eδ : M.PairMember I i δ η)
     (rank : V_d I δ V) (hD : M.mem D Y) (subD : M.MemberSubset D V) (dense : Ct_predense_d I ω V D) :
     Ch_capture_d D Y := by
   have hi := fn.input_mem_of_pairMember eδ

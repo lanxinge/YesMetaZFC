@@ -20,7 +20,7 @@ noncomputable def HasMinimalElements {P : Type u} (E : P → P → Prop) : Prop 
 noncomputable def IsDescendingSequence {P : Type u} (E : P → P → Prop) (sequence : Nat → P) : Prop :=
   ∀ index, E (sequence index.succ) (sequence index)
 /-- Lean 良基关系满足纸面的极小元定义。 -/
-theorem min_exists_of_wf_l {P : Type u}
+theoremₛ min_exists_of_wf_l {P : Type u}
     {E : P → P → Prop} (hE : _root_.WellFounded E) :
     HasMinimalElements E := by
   classical
@@ -44,7 +44,7 @@ theorem min_exists_of_wf_l {P : Type u}
           hPredecessor ⟨predecessor, hPart, hRelation⟩⟩
   exact hProperty hStart
 /-- 纸面的极小元定义推出 Lean 的可达性良基定义。 -/
-theorem wf_of_min_exists_l {P : Type u}
+theoremₛ wf_of_min_exists_l {P : Type u}
     {E : P → P → Prop} (hE : HasMinimalElements E) :
     _root_.WellFounded E := by
   classical
@@ -60,13 +60,13 @@ theorem wf_of_min_exists_l {P : Type u}
     intro hPredecessor
     balance [hNoPredecessor]
 /-- 纸面的极小元定义与 Lean 核心良基定义等价。 -/
-theorem wf_iff_min_exists_l {P : Type u}
+theoremₛ wf_iff_min_exists_l {P : Type u}
     {E : P → P → Prop} :
     _root_.WellFounded E ↔ HasMinimalElements E :=
   ⟨min_exists_of_wf_l,
     wf_of_min_exists_l⟩
 /-- 由纸面良基定义得到的良基归纳原理。 -/
-theorem induction {P : Type u} {E : P → P → Prop} (hE : HasMinimalElements E) (property : P → Prop) (hProgressive : ∀ current,
+theoremₛ induction {P : Type u} {E : P → P → Prop} (hE : HasMinimalElements E) (property : P → Prop) (hProgressive : ∀ current,
       (∀ predecessor, E predecessor current → property predecessor) →
         property current) :
     ∀ current, property current :=
@@ -74,7 +74,7 @@ theorem induction {P : Type u} {E : P → P → Prop} (hE : HasMinimalElements E
     (wf_of_min_exists_l hE).induction
       current hProgressive
 /-- Lean 良基关系上没有给定的无限下降序列。 -/
-theorem no_desc_of_wf_l
+theoremₛ no_desc_of_wf_l
     {P : Type u} {E : P → P → Prop} (hE : _root_.WellFounded E) (sequence : Nat → P) :
     ¬ IsDescendingSequence E sequence := by
   intro hDescending
@@ -92,13 +92,13 @@ theorem no_desc_of_wf_l
       index.succ rfl
   exact hProperty 0 rfl
 /-- Lean 良基关系上不存在任何无限下降序列。 -/
-theorem no_inf_desc_of_wf_l
+theoremₛ no_inf_desc_of_wf_l
     {P : Type u} {E : P → P → Prop} (hE : _root_.WellFounded E) :
     ¬ ∃ sequence, IsDescendingSequence E sequence := by
   rintro ⟨sequence, hDescending⟩
   balance [no_desc_of_wf_l]
 /-- 纸面极小元定义下的良基关系不存在无限下降序列。 -/
-theorem no_inf_desc_l
+theoremₛ no_inf_desc_l
     {P : Type u} {E : P → P → Prop} (hE : HasMinimalElements E) :
     ¬ ∃ sequence, IsDescendingSequence E sequence :=
   no_inf_desc_of_wf_l (wf_of_min_exists_l hE)

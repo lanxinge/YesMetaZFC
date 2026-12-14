@@ -11,9 +11,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原档案支撑是同一操作的载荷时，历史中的共同层就是档案的实际共同层。 -/
-theorem Ic_history_d.archive_agree_l
-    {ω T Q G E Λ m H ST QT GT k n c X R A π z Z α d N S B σ u U β
-      p κ L F l V W D t : M.Domain}
+theoremₛ Ic_history_d.archive_agree_l
+    {ω T Q G E Λ m H ST QT GT k n c X R A π z Z α d N S B σ u U β p κ L F l V W D t}
     (hist : Ic_history_d hZF ω T Q G E Λ m H ST QT GT)
     (hω : M.IsOmega ω) (qf : M.IsSetFunction I Q) (lf : M.IsSetFunction I Λ)
     (levels : ∀ i ρ, Rd_entry_d i ρ Λ ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
@@ -56,10 +55,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ic_copy_past_l
-    {ω c₀ Xᵣ Rᵣ n m T Q G E χ k c X Rx b N R q Γ ks zs
-      θ T₁ Q₁ G₁ E₁ Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' p
-      p₀ κ₀ L₀ F₀ l₀ V₀ Δ₀ t₀ l W V Δ t : M.Domain}
+theoremₛ ic_copy_past_l
+    {ω c₀ Xᵣ Rᵣ n m T Q G E χ k c X Rx b N R q Γ ks zs θ T₁ Q₁ G₁ E₁ Ls Js Os Zs Ds ps Vs Ws qs d P Rp j₀ q' p p₀ κ₀ L₀ F₀ l₀ V₀ Δ₀ t₀ l W V Δ t}
     (tree : It_tree_d hZF ω c₀ m T Q G E) (hm : M.SuccessorOf m n)
     (mx : Smdl_d I c X Rx) (mn : Smdl_d I b N R)
     (parent : Rd_entry_d k c Q) (current : Rd_entry_d n b Q)

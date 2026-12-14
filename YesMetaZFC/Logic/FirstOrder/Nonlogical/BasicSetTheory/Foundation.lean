@@ -26,8 +26,8 @@ noncomputable def membership_irreflexive_axiom : SetSentence :=
 noncomputable def membership_irreflexive_theory : SetTheory :=
   Theory.singleton membership_irreflexive_axiom
 
-theorem membership_irreflexive_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ membership_irreflexive_instance_derives
+    {free} {Γ}
     (term : SetOpenTerm free) :
     Γ ⊢ₘ[membership_irreflexive_theory]
       ¬ₘ (term ∈ₘ term) := by
@@ -74,25 +74,25 @@ noncomputable def foundation_theory : SetTheory :=
   fun formula =>
     ordinal_natural_theory formula ∨ epsilon_minimal_schema formula
 
-theorem epsilon_minimal_axiom_mem {free : SetContext}
+theoremₛ epsilon_minimal_axiom_mem {free}
     (predicate : SetPredicate free) :
     epsilon_minimal_schema predicate.epsilon_minimal_axiom :=
   ⟨free, predicate, rfl⟩
 
-theorem epsilon_minimal_axiom_mem_foundation_theory
-    {free : SetContext} (predicate : SetPredicate free) :
+theoremₛ epsilon_minimal_axiom_mem_foundation_theory
+    .. (predicate) :
     foundation_theory predicate.epsilon_minimal_axiom :=
   Or.inr (epsilon_minimal_axiom_mem predicate)
 
 derive_theory_subset ordinal_natural_theory ⊆ foundation_theory
 
-theorem epsilon_minimal_schema_subset_foundation_theory
+theoremₛ epsilon_minimal_schema_subset_foundation_theory
     {sentence : SetSentence}
     (hSentence : epsilon_minimal_schema sentence) :
     foundation_theory sentence := Or.inr hSentence
 
-theorem epsilon_minimal_axiom_derives {free : SetContext}
-    (predicate : SetPredicate free) :
+theoremₛ epsilon_minimal_axiom_derives ..
+    (predicate) :
     ⊢ₘ[foundation_theory] predicate.epsilon_minimal_axiom :=
   FirstOrder.Derives.theory_axiom
     (epsilon_minimal_axiom_mem_foundation_theory predicate)

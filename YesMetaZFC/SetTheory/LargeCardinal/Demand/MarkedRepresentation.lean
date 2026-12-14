@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem td_zip_associated_l {n P f x t w a b v q : M.Domain}
+private theoremₛ td_zip_associated_l {n P f x t w a b v q}
     (law : ∀ p q, Rd_entry_d p q f ↔ M.mem p P ∧ ∃ x t a l r,
       KPair_d M l x t ∧ KPair_d M p l a ∧ KPair_d M r t a ∧ KPair_d M q x r)
     (fb : Fn0_d n P b) (wx : Td_zip_d x t w) (bw : Td_zip_d w a b)
@@ -38,8 +38,8 @@ set_predicate Td_tag_section_d / td_tag_section_m (n Q X D x E) in M :=
   ⟪∀ v, v ∈ E ↔ v ∈ X ∧ ∃ q ∈ D, Fn0_d(n,Q,q) ∧ Td_zip_d(x,v,q)⟫
 
 /-- 合法同步词的重括号截面含有该标记和标签所选的实际测度一集。 -/
-theorem Td_fiber_product_d.tag_section_l
-    {ω χ o L A B V P Q H J γ T F₀ Gₘ U₀ Uₚ S L' C G P_f F_f T_f W D g K G_t U_t n w x t s k U R : M.Domain}
+theoremₛ Td_fiber_product_d.tag_section_l
+    {ω χ o L A B V P Q H J γ T F₀ Gₘ U₀ Uₚ S L' C G P_f F_f T_f W D g K G_t U_t n w x t s k U R}
     (product : Td_fiber_product_d Z ω o L V B H F₀ T G Gₘ U₀ P_f F_f T_f)
     (fiber : Td_fiber_table_d Z o L J B H γ W Gₘ U₀ C G)
     (old : Td_measure_pool_d Z ω χ o L' L J B γ S Gₘ U₀ Uₚ)
@@ -79,15 +79,7 @@ theorem Td_fiber_product_d.tag_section_l
     · rcases src with ⟨e,_⟩ | su
       · exact zero e
       · exact (old.function.1.2 s V U' sv su) ▸ rv
-  let ρ : Env M 4 := ⟨fun i => [x,D,n,Q].get i,fun _ => x⟩
-  let φ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 2)
-    (.conj (fn0_m (.bound 4) (.bound 5) .newest) (td_zip_m (.bound 2) (.bound 1) .newest)))}
-  obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ X
-  have value : Td_tag_section_d n Q X D x E := by
-    intro v
-    apply (sep v).trans
-    simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
-    rfl
+  obtainₛ E, value := ⟪v ∈ X | ∃ y ∈ D, Fn0_d(n, Q, y) ∧ Td_zip_d(x, v, y)⟫
   obtain_dep ⟨R',inverse⟩ := ed_pull_l Z Y f E
   have sub : M.MemberSubset R R' := by
     intro a aR
@@ -129,8 +121,8 @@ noncomputable def Td_measured_projection_d (ω P Q D U_t x : M.Domain) : Prop :=
         ∃ r, M.mem r Q ∧ Fn0_d n P r ∧ M.MemberSubset r b
 
 /-- 任一候选完备塔均给出实际枝。选择只用于在所有内部有限维数上收集截面。 -/
-theorem Td_measured_projection_d.branch_l (CM : M.Models ZFC)
-    {ω P Q F D U_t x : M.Domain} (h : Td_measured_projection_d ω P Q D U_t x)
+theoremₛ Td_measured_projection_d.branch_l (CM : M.Models ZFC)
+    {ω P Q F D U_t x} (h : Td_measured_projection_d ω P Q D U_t x)
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω Q F)
     (fx : Fn0_d ω ω x) : Tp_projection_d I ω ω Q F D x := by
   let kp := ZF.modelsKP Z
@@ -165,8 +157,8 @@ theorem Td_measured_projection_d.branch_l (CM : M.Models ZFC)
       obtain_dep ⟨u',v',iu',iv',c'⟩ := (zip i p).mp ip
       exact (kpair_injective_l M c' c).1 ▸ iu'
 
-private theorem td_tag_columns_l
-    {ω A V T F w x h k : M.Domain} {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
+private theoremₛ td_tag_columns_l
+    {ω A V T F w x h k} {μ} {p}
     (sync : Td_sync_tree_d Z ω μ p A V F T) (fw : M.IsSetFunctionFromTo I w ω V)
     (cols : Td_sync_columns_d Z ω μ.Y w x h k) :
     ∃ t, M.IsSetFunctionFromTo I t ω A ∧ Td_zip_d x t w := by
@@ -188,23 +180,23 @@ private theorem td_tag_columns_l
   exact ⟨t,ft,same ▸ zip⟩
 
 /-- 由通常投影恢复的同步枝，沿其标记和辅助列产生同一池中的真实集中完备塔。 -/
-theorem Td_fiber_product_d.represent_l (CM : M.Models ZFC)
-    {ω χ o A B V P Q H J γ T F F₀ Gₘ U₀ Uₚ S L' C G P_f F_f T_f D g K G_t U_t x : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
+theoremₛ Td_fiber_product_d.represent_l (CM)
+    {ω χ o A B V P Q H J γ T F F₀ Gₘ U₀ Uₚ S L' C G P_f F_f T_f D g K G_t U_t x}
+    {μ} {p}
     (prod : Td_fiber_product_d Z ω o μ.Y V B H F₀ T G Gₘ U₀ P_f F_f T_f)
     (sync : Td_sync_tree_d Z ω μ p A V F₀ T)
-    (mark : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T) (hw : M.IsOmega ω)
+    (mark : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T) (hw)
     (empty : ∀ y, ¬ M.mem y o)
     (fiber : Td_fiber_table_d Z o μ.Y J B H γ μ.T Gₘ U₀ C G)
     (old : Td_measure_pool_d Z ω χ o L' μ.Y J B γ S Gₘ U₀ Uₚ)
     (tags : Td_tag_measure_pool_d Z ω o μ.Y A B P μ.T Gₘ U₀ K G_t U_t)
     (bp : M.IsCartesianProduct I P_f V B) (tp : M.IsCartesianProduct I P A B)
     (qp : M.IsCartesianProduct I Q ω P)
-    (space : Fseq_space_d I ω P_f F_f) (words : Fseq_space_d I ω Q F) (raw : Fseq_space_d I ω B H)
+    (space : Fseq_space_d I ω P_f F_f) (words) (raw : Fseq_space_d I ω B H)
     (bij : M.IsSetBijectionFromTo I g P_f Q)
     (law : ∀ u v, Rd_entry_d u v g ↔ M.mem u P_f ∧ ∃ x t a l r,
       KPair_d M l x t ∧ KPair_d M u l a ∧ KPair_d M r t a ∧ KPair_d M v x r)
-    (pull : Tr_pull_d I g F_f D T_f) (fx : Fn0_d ω ω x) :
+    (pull : Tr_pull_d I g F_f D T_f) (fx) :
     Tp_projection_d I ω ω Q F D x ↔ Td_measured_projection_d ω P Q D U_t x := by
   let kp := ZF.modelsKP Z
   refine ⟨?_,fun h => h.branch_l Z CM hw qp words fx⟩

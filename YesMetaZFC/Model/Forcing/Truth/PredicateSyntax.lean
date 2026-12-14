@@ -37,7 +37,7 @@ noncomputable def pf_expand_l (M : Structure.{u}) (P : M.Domain → Prop) : Stru
   mem x y := M.mem x y ∨ x = y ∧ P x
 
 /-- 带谓词语义沿实际关系同构保持，等号使用同构的单射性。 -/
-theorem pf_sat_image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ pf_sat_image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (onto : Function.Surjective e)
     (mem : ∀ a b, M.mem a b ↔ N.mem (e a) (e b)) {n} (φ : Pf_formula n) (ρ : Env M n) :
     Pf_sat_d ρ φ ↔ Pf_sat_d (image_env_l e ρ) φ := by
@@ -71,14 +71,14 @@ theorem pf_sat_image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain →
 
 noncomputable def pf_pure_m {n} (φ : Formula 1 n) : Formula 1 n := spred_core_l (source_core_l φ)
 
-theorem pf_pure_closed_l {n} (φ : Formula 1 n) (h : φ.FreeClosed) : (pf_pure_m φ).FreeClosed :=
+theoremₛ pf_pure_closed_l {n} (φ : Formula 1 n) (h : φ.FreeClosed) : (pf_pure_m φ).FreeClosed :=
   spred_core_closed_l _ (source_core_closed_l φ h)
 
 noncomputable def pf_neg_m {n} (φ : Formula 1 (n+5)) : Formula 1 (n+5) :=
   .forallE (.imp (pf_pure_m (below_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)))
     (.neg (φ.rename (BoundEmbedding.unaryUnderOne (parameterCount := n+4)))))
 
-@[simp] theorem pf_neg_closed_l {n} (φ : Formula 1 (n+5)) (h : φ.FreeClosed) : (pf_neg_m φ).FreeClosed :=
+@[simp] theoremₛ pf_neg_closed_l {n} (φ : Formula 1 (n+5)) (h : φ.FreeClosed) : (pf_neg_m φ).FreeClosed :=
   ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
 noncomputable def pf_scope_l {n} : Fin (n+6) → Fin (n+6) :=
@@ -91,16 +91,16 @@ noncomputable def pf_all_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
 noncomputable def pf_some_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
   .existsE (.conj (pf_pure_m (name_m (.bound 4) .newest)) (φ.rename pf_scope_l))
 
-@[simp] theorem pf_all_closed_l {n} (φ : Formula 1 (n+6)) (h : φ.FreeClosed) : (pf_all_m φ).FreeClosed :=
+@[simp] theoremₛ pf_all_closed_l {n} (φ : Formula 1 (n+6)) (h : φ.FreeClosed) : (pf_all_m φ).FreeClosed :=
   ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
-@[simp] theorem pf_some_closed_l {n} (φ : Formula 1 (n+6)) (h : φ.FreeClosed) : (pf_some_m φ).FreeClosed :=
+@[simp] theoremₛ pf_some_closed_l .. (φ h) : (pf_some_m φ).FreeClosed :=
   ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
 noncomputable def pf_tag_m {n} (t : Term n) : Formula 1 (n+5) :=
   wd_budget_m (.bound 4) (t.weaken.rename param_shift_l) .newest
 
-theorem pf_tag_closed_l {n} (t : Term n) (h : t.freeSupport = []) : (pf_tag_m t).FreeClosed :=
+theoremₛ pf_tag_closed_l {n} (t : Term n) (h : t.freeSupport = []) : (pf_tag_m t).FreeClosed :=
   wd_budget_m_freeClosed _ _ _ rfl (by simpa using h) rfl
 
 noncomputable def pf_imp_m {n} (φ ψ : Formula 1 (n+5)) : Formula 1 (n+5) := pf_neg_m (.conj φ (pf_neg_m ψ))
@@ -123,7 +123,7 @@ noncomputable def pf_force_m : {n : Nat} → Pf_formula n → Formula 1 (n+5)
   | _, .forallE φ => pf_all_m (pf_force_m φ)
   | _, .existsE φ => pf_neg_m (pf_all_m (pf_neg_m (pf_force_m φ)))
 
-theorem pf_force_closed_l {n} (φ : Pf_formula n) (h : φ.FreeClosed) : (pf_force_m φ).FreeClosed := by
+theoremₛ pf_force_closed_l .. (φ) (h : φ.FreeClosed) : (pf_force_m φ).FreeClosed := by
   induction φ <;> simp only [pf_force_m,pf_mem_m,pf_imp_m,pf_or_m,Definitional.Formula.FreeClosed] at *
   case mem s t =>
     have hs : s.weaken.freeSupport = [] := by simpa using h.1

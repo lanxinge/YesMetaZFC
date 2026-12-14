@@ -16,7 +16,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 投影名称被当前泛型接受时，原名称进入该阶段的实际 N 商条件集。 -/
-theorem row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ σ p}
+theoremₛ row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ σ p}
     (O : Cond_order_d M B R B) (hb : M.mem b B) (hp : Below_d M B R B p b)
     (hf : Row_proj_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D B f)
     (hF : Check_d M b f F) (hc : Check_d M b D c) (hν : Check_d M b N ν)
@@ -106,7 +106,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 前段名称原样搬到新阶段；投影被接受即自动得到新的商成员力迫。 -/
-theorem row_quot_transfer_l (hZF : M.Models ZF) {α B R b β E T D N τ σ p q K γ f F}
+theoremₛ row_quot_transfer_l (hZF : M.Models ZF) {α B R b β E T D N τ σ p q K γ f F}
     (h : Row_stage_d M α B R b) (L : Cond_order_d M E T E)
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R E T)
     (hq : M.mem q E)
@@ -138,19 +138,15 @@ theorem row_quot_transfer_l (hZF : M.Models ZF) {α B R b β E T D N τ σ p q K
       (mem hν hνn (fun _ _ hrN => hrN)) hrel hσγ⟩
 
 /-- 两段真实尾部加强复合；证明使用前缀投影的决定分支和拼接结合律。 -/
-theorem row_quot_lower_comp_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E T D V τ σ p q r f}
+theoremₛ row_quot_lower_comp_l (hZF) {ω χ H c J d N S α B R b β E T D V τ σ p q r f}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ)
     (hH : H_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) χ H)
     (hJ : ∀ x y, M.PairMember (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) x y J ↔
       M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) c d H J N S)
     (hElem : Selem_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω c d)
-    (hβN : M.mem β N) (hαβ : M.MemberSubset α β) (h : Row_stage_d M α B R b)
-    (L : Cond_order_d M E T E)
-    (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R E T)
-    (hf : Row_proj_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D E f)
-    (hApp : Check_app_d M B R B b f τ σ) (hτ : Name_d M B τ) (hq : M.mem q E)
-    (hpq : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α)
+    (hβN : M.mem β N) (hαβ : M.MemberSubset α β) (h L k hf)
+    (hApp : Check_app_d M B R B b f τ σ) (hτ hq hpq)
     (hqr : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q r β)
     (h₀ : Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b E T N σ p q)
     (h₁ : Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β E T b D V N τ q r) :

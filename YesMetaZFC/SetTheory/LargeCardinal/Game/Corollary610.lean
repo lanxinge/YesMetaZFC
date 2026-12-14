@@ -27,7 +27,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.models_l {ω c o C γ Z A D H Q : M.Domain}
+theoremₛ Tg_sequence_d.models_l {ω c o C γ Z A D H Q}
     (h : Tg_sequence_d hZF ω c o C γ Z A D H)
     (column : ∀ x, M.mem x Q ↔ Tg_run_value_d (n := 63) 9 H x) :
     ∀ i d, Rd_entry_d i d Q → It_mem_d I d := by
@@ -58,8 +58,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R a : M.Domain}
-    {g K D T f H : N.Domain}
+theoremₛ Tg_setup_d.generic_indices_l {p} {X F L G O σ R a}
+    {g K D T f H}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Tg_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -72,7 +72,7 @@ theorem Tg_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
         ∀ m w, N.mem m n → Rd_entry_d m w E → N.mem w i := by
   have hf := fn0_function_l (ZF.modelsKP hN) run.1
   have gf := fn0_function_l (ZF.modelsKP hN) c.enumeration
-  obtain_dep ⟨E, ef, er⟩ := ZF.exists_compositionFunction hN J hf (fn0_function_l (ZF.modelsKP hN) c.indices)
+  obtainₛ E, ef, er := ⟪K ∘ H⟫ via hf, (fn0_function_l (ZF.modelsKP hN) c.indices)
   have stage (n : N.Domain) (hn : N.mem n (e p.ω)) :
       ∃ n₀ m₀ h₀ t₀ a₀ i ℓ s κ u B, e n₀ = n ∧ M.SuccessorOf m₀ n₀ ∧ M.mem n₀ p.ω ∧
         Rd_entry_d n (e h₀) H ∧ Rd_entry_d (e m₀) (e t₀) H ∧ M.IsSetFunction I h₀ ∧
@@ -84,29 +84,26 @@ theorem Tg_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
       data, hκ, _, _, _, _, _, _, _, _, _, _, _, growth, _⟩ := aux
     exact_pack ⟨n₀, m₀, h₀, t₀, a₀, i, ℓ, s, κ, u, B, en, succ, hn₀, nh, mt, fh₀, data, hκ, growth,
       event, (er n i).mpr ⟨hn, e h₀, nh, ki⟩, ga⟩
-  let ρ : Env N 2 := ⟨fun i => [E, g].get i, fun _ => g⟩
-  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ i a ℓ s u,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ, i, ⌜(.bound 2 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(i, a, ⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜tg_aux_data_m⌝ₚ(a, ℓ, s, ⌜(.newest : Term 4)⌝ₛ, u)⟫ }
-  have sat n κ : φ.denote ρ n κ ↔ ∃ i a ℓ s u, Rd_entry_d n i E ∧ Rd_entry_d i a g ∧ Tg_aux_data_d a ℓ s κ u := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hN.1, tg_aux_data_sat_l hN.1, Definitional.Term.eval_weaken]; rfl
   have align {n κ κ' i b ℓ s u : N.Domain} (ni : Rd_entry_d n i E) (ib : Rd_entry_d i b g)
-      (data : Tg_aux_data_d b ℓ s κ' u) (value : φ.denote ρ n κ) : κ = κ' := by
-    obtain_dep ⟨j, b', ℓ', s', u', nj, jb, other⟩ := (sat n κ).mp value
+      (data : Tg_aux_data_d b ℓ s κ' u) (value : ∃ i a ℓ s u, Rd_entry_d n i E ∧ Rd_entry_d i a g ∧ Tg_aux_data_d a ℓ s κ u) : κ = κ' := by
+    obtain_dep ⟨j, b', ℓ', s', u', nj, jb, other⟩ := value
     have eq := ef.1.2 n j i nj ni; subst j
     have eq := gf.1.2 i b' b jb ib; subst b'
     exact (other.unique_l data).2.2.1
-  obtain_dep ⟨P, pf, pr⟩ := ZF.exists_setFunctionFromTo_of_denote hN J φ ρ (source := e p.ω) (target := e p.δ) (by
+  obtainₛ P, pf, pr := ⟪n ∈ (e p.ω) ↦ κ ∈ (e p.δ) |
+    ∃ i a ℓ s u, Rd_entry_d(n, i, E) ∧ Rd_entry_d(i, a, g) ∧ Tg_aux_data_d(a, ℓ, s, κ, u)⟫ using J
+  case total =>
     intro n hn
     obtain_dep ⟨_, _, _, _, b, i, ℓ, s, κ, u, _, _, _, _, _, _, _, data, _, _, _, ni, ib⟩ := stage n hn
-    exact ⟨e κ, (sat n (e κ)).mpr ⟨i, e b, e ℓ, e s, e u, ni, ib, data.image_l e he⟩⟩) (by
+    exact ⟨e κ, ⟨i, e b, e ℓ, e s, e u, ni, ib, data.image_l e he⟩⟩
+  case unique =>
     intro n _ κ ν hκ hν
-    obtain_dep ⟨i, b, ℓ, s, u, ni, ib, data⟩ := (sat n ν).mp hν
-    balance [align]) (by
+    obtain_dep ⟨i, b, ℓ, s, u, ni, ib, data⟩ := hν
+    balance [align]
+  case bound =>
     intro n κ hn val
     obtain_dep ⟨_, _, _, _, b, i, ℓ, s, κ₀, u, _, _, _, _, _, _, _, data, hκ₀, _, _, ni, ib⟩ := stage n hn
-    exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀)
+    exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀
   have next {n m κ ν : N.Domain} (succ : N.SuccessorOf m n) (nk : Rd_entry_d n κ P) (ml : Rd_entry_d m ν P) : N.mem κ ν := by
     obtain_dep ⟨n₀, m₀, h₀, t₀, b₀, i₀, ℓ₀, s₀, κ₀, u₀, B₀, en, sm, hn₀, nh, mt, _, data₀, _, _, ev₀, ni₀, ib₀⟩ :=
       stage n (pf.input_mem_of_pairMember nk)
@@ -134,7 +131,7 @@ theorem Tg_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
     refine ⟨ef, fun n m i ni mi => ?_⟩
     obtain_dep ⟨κ, _, nk⟩ := pf.2.2 n (ef.input_mem_of_pairMember ni)
     obtain_dep ⟨ν, _, ml⟩ := pf.2.2 m (ef.input_mem_of_pairMember mi)
-    obtain_dep ⟨j, b, ℓ, s, u, nj, jb, data⟩ := (sat n κ).mp ((pr n κ).mp nk).2
+    obtain_dep ⟨j, b, ℓ, s, u, nj, jb, data⟩ := ((pr n κ).mp nk).2
     have eq := ef.1.2 n j i nj ni; subst j
     have eq : ν = κ := align mi jb data ((pr m ν).mp ml).2; subst ν
     rcases (hw.isOrdinal (ZF.modelsKP hN)).wellOrder.linear.compare n (ef.input_mem_of_pairMember ni) m (ef.input_mem_of_pairMember mi) with eq | lt | gt
@@ -164,8 +161,8 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
-theorem Tg_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a : M.Domain}
-    {g B D T f H τ : N.Domain}
+theoremₛ Tg_setup_d.generic_play_l {p} {X F L G O σ R a}
+    {g B D T f H τ}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
     (histories : Tg_histories_d hZ p X F L) (owner : Tg_owner_d hZ p.ω p.c p.a p.b O)
     (control : Cg_control_d K true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -180,20 +177,13 @@ theorem Tg_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a :
   obtain_dep ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three heω
   have oc := (image_ordinal_kp_iff_l e hi he (ZF.modelsKP hZ) (ZF.modelsKP hN)).mp
     (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
-  let ρ : Env N 5 := ⟨fun i => [e p.c, e p.b, e p.A, H, f].get i, fun _ => f⟩
-  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∀ h z,
-    ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ, h, ⌜(.bound 4 : Term 6)⌝ₛ) →
-    ⌜tg_digits_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 2 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, h, z) →
-    ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(z, ⌜(.bound 5 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ h z, Rd_entry_d n h H →
-      Tg_digits_d hN (e p.c) (e p.b) n (e p.A) h z → N.IsRestrictionOf J z f n := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hN.1, tg_digits_sat_l hN, Formula.satisfies_isRestriction_iff J, Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, N.mem n (e p.ω) → ∀ h z, Rd_entry_d n h H →
       Tg_digits_d hN (e p.c) (e p.b) n (e p.A) h z → N.IsRestrictionOf J z f n := by
     apply hw.induction
-    · obtain_dep ⟨C, sep⟩ := ZF.separation_exists_d hN φ ρ (e p.ω)
-      exact ⟨C, fun n => (sep n).trans (and_congr_right fun _ => sat n)⟩
+    · obtainₛ C, sep := ⟪n ∈ (e p.ω) |
+        ∀ h z, rd_entry0_sat_l(n, h, H) → Tg_digits_d(⌜e p.c⌝ₛ, ⌜e p.b⌝ₛ, n,
+          ⌜e p.A⌝ₛ, h, z) → Formula.satisfies_isRestriction_iff(z, f, n)⟫ using J
+      exact ⟨C, sep⟩
     · intro n hn h z _ digits
       exact ⟨(fn0_function_l (ZF.modelsKP hN) digits.1).1.1, fun i y =>
         ⟨fun iy => (hn i (digits.1.bound_l iy).1).elim, fun iy => (hn i iy.1).elim⟩⟩
@@ -249,8 +239,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_setup_d.capture_threshold_l {p : Tg_params_d M.Domain}
-    {X F L G O σ R a ℓ m h₀ a₀ b₀ s t k r β labels : M.Domain} {g K D T f H τ : N.Domain}
+theoremₛ Tg_setup_d.capture_threshold_l {p}
+    {X F L G O σ R a ℓ m h₀ a₀ b₀ s t k r β labels} {g K D T f H τ}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Tg_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -353,7 +343,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U : Fin 6 → M.Domain}
     {k} {v : Fin k → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
@@ -480,7 +470,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.branch_l {ω c o C γ Z A D H θ X R S x Y F : M.Domain}
+theoremₛ Tg_sequence_d.branch_l {ω c o C γ Z A D H θ X R S x Y F}
     (h : Tg_sequence_d hZF ω c o C γ Z A D H) (hw : M.IsOmega ω) (ho : ∀ z, ¬ M.mem z o)
     (rank : V_d I θ X) (model : Smem_d I c X R) (memS : M.mem S X)
     (names : ∀ i r, Rd_entry_d i r H → Tg_run_name_d S r)
@@ -528,7 +518,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 统一构造原有限局面空间、偶数时序、无限对局空间、原收益集合及 II 获胜策略。 -/
-theorem Tg_game_d.transfer_l {p : Tg_params_d M.Domain} {X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ a Y T : M.Domain}
+theoremₛ Tg_game_d.transfer_l {p} {X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ a Y T}
     (game : Tg_game_d hZFC p X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g)
     (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I false p.ω X₀ F₀ J₀ B₀ W₀ σ)
@@ -562,13 +552,9 @@ theorem Tg_game_d.transfer_l {p : Tg_params_d M.Domain} {X₀ F₀ L₀ G₀ J�
 /-! 将 5.15 的完整转移直接包装为投影博弈获胜证书。
 该出口只复用同一 `transfer_l` 的五个对象和同一收益谓词，
 不重新读取字母表，也不经过 image producer 的识别接口。 -/
-theorem Tg_game_d.transfer_projection_win_l
-    {p : Tg_params_d M.Domain} {X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ a Y T : M.Domain}
-    (game : Tg_game_d hZFC p X₀ F₀ L₀ G₀ J₀ B₀ W₀ O Z g)
-    (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
-    (win : Cg_win_d I false p.ω X₀ F₀ J₀ B₀ W₀ σ)
-    (ha : M.mem a p.A) (space : Fseq_space_d I p.ω Y T)
-    (tree : Tree_d T p.S) :
+theoremₛ Tg_game_d.transfer_projection_win_l
+    ..
+    (game woodin root win ha space tree) :
     Tg_projection_win_d hZF false p.ω p.A Y T p.S := by
   obtain_dep ⟨F, J, B, W, τ, finite, functions, turns, payoff, win⟩ :=
     game.transfer_l hZFC woodin root win ha space tree
@@ -588,7 +574,7 @@ universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem tg_join_targets_l {ω A B C P Y f t g q : M.Domain}
+theoremₛ tg_join_targets_l {ω A B C P Y f t g q}
     (prod : M.IsCartesianProduct I P B C) (letters : M.IsCartesianProduct I Y A P)
     (fq : M.IsSetFunctionFromTo I q ω Y) (ft : Tg_graph_d I ω t) (fg : Tg_graph_d I ω g)
     (join : Tg_join_d I ω f t g q) : M.IsSetFunctionFromTo I t ω B ∧ M.IsSetFunctionFromTo I g ω C := by
@@ -607,9 +593,9 @@ variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_projection_d.ground_nodes_l {ω A Γ P Y T S : M.Domain} {f : N.Domain}
+theoremₛ Tg_projection_d.ground_nodes_l {ω A Γ P Y T S} {f}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (space : Fseq_space_d I ω Y T)
-    (prod : M.IsCartesianProduct I P ω Γ) (letters : M.IsCartesianProduct I Y A P)
+    (prod : M.IsCartesianProduct I P ω Γ) (letters)
     (ff : N.IsSetFunctionFromTo J f (e ω) (e A)) (branch : Tg_projection_d hN (e ω) (e Y) (e T) (e S) f) :
     ∃ t g, N.IsSetFunctionFromTo J t (e ω) (e ω) ∧ N.IsSetFunctionFromTo J g (e ω) (e Γ) ∧
       ∀ k, M.mem k ω → ∃ s t₀ g₀, Fn0_d k A s ∧ Fn0_d k ω t₀ ∧ Fn0_d k Γ g₀ ∧ Tg_node_d I k S s t₀ g₀ ∧
@@ -667,8 +653,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_setup_d.generic_no_branch_l {p : Tg_params_d M.Domain}
-    {X F L G O σ R a Γ P Y S Q : M.Domain} {U : M.Domain → Prop} {g K D T f H τ : N.Domain}
+theoremₛ Tg_setup_d.generic_no_branch_l {p}
+    {X F L G O σ R a Γ P Y S Q} {U} {g K D T f H τ}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (histories : Tg_histories_d hM p X F L) (owner : Tg_owner_d hM p.ω p.c p.a p.b O)
     (control : Cg_control_d I true p.ω p.e X F L G O σ R) (ha : M.mem a p.A)
@@ -789,8 +775,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_game_d.generic_transfer_l {p : Tg_params_d M.Domain}
-    {X F L G O B W C Z v σ a Γ P Y S Q : M.Domain} {U : M.Domain → Prop} {g : N.Domain}
+theoremₛ Tg_game_d.generic_transfer_l {p}
+    {X F L G O B W C Z v σ a Γ P Y S Q} {U} {g}
     (game : Tg_game_d hZFC p X F L G O B W C Z v) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I true p.ω X F O B W σ) (ha : M.mem a p.A) (hw : N.IsOmega (e p.ω))
     (fg : Fn0_d (e p.ω) (e X) g) (surj : N.IsSetSurjectiveOnto J g (e p.ω) (e X))
@@ -811,15 +797,9 @@ theorem Tg_game_d.generic_transfer_l {p : Tg_params_d M.Domain}
     run space prod letters order generic origin
 
 /-- 原辅助闭博弈直接给出地 II 或泛型 I 的实际策略，两个收益均为同一树投影。 -/
-theorem Tg_game_d.generic_dichotomy_l {p : Tg_params_d M.Domain}
-    {X F L G O B W C Z v a Γ P Y S Q : M.Domain} {U : M.Domain → Prop} {g : N.Domain}
-    (game : Tg_game_d hZFC p X F L G O B W C Z v) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
-    (ha : M.mem a p.A) (hw : N.IsOmega (e p.ω)) (fg : Fn0_d (e p.ω) (e X) g)
-    (surj : N.IsSetSurjectiveOnto J g (e p.ω) (e X)) (space : Fseq_space_d I p.ω Y S) (tree : Tree_d S p.S)
-    (prod : M.IsCartesianProduct I P p.ω Γ) (letters : M.IsCartesianProduct I Y p.A P)
-    (order : ∀ q r, Entry_d M q r Q ↔ M.mem q F ∧ M.mem r F ∧ M.MemberSubset r q)
-    (generic : Generic_d M F Q F U)
-    (origin : ∀ q, U q → ∀ j y, Rd_entry_d j y q → Rd_entry_d (e j) (e y) g) :
+theoremₛ Tg_game_d.generic_dichotomy_l ..
+    (game hd root ha hw fg surj space) (tree : Tree_d S p.S)
+    (prod letters order generic origin) :
     Tg_projection_win_d hM false p.ω p.A Y S p.S ∨ Tg_projection_win_d hN true (e p.ω) (e p.A) (e Y) (e S) (e p.S) := by
   obtain_dep ⟨b, σ, _, win⟩ := game.determined_l hZFC
   cases b
@@ -850,7 +830,7 @@ noncomputable def Tg_collapse_win_d (hZF : M.Models ZF) (ω δ A Y T S : M.Domai
         (∀ a t, Check_d M b a t → Qval_d M C Q C U t (e a)) ∧
         Tg_projection_win_d (preserves_zf_l O hZF generic) true (e ω) (e A) (e Y) (e T) (e S)
 
-theorem tg_collapse_no_root_l (hZF : M.Models ZF) {ω δ A Y T S z a : M.Domain}
+theoremₛ tg_collapse_no_root_l (hZF : M.Models ZF) {ω δ A Y T S z a}
     (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (ha : M.mem a A)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω Y T) (root : ¬ M.mem z S) :
     Tg_collapse_win_d hZF ω δ A Y T S := by
@@ -868,8 +848,8 @@ variable (hZFC : M.Models ZFC)
 local_alias "hM" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem Tg_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
-    {X F L G J B W O Z v σ a Γ P Y T : M.Domain}
+theoremₛ Tg_game_d.collapse_transfer_l {p}
+    {X F L G J B W O Z v σ a Γ P Y T}
     (game : Tg_game_d hZFC p X F L G J B W O Z v) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d I true p.ω X F J B W σ) (ha : M.mem a p.A)
     (space : Fseq_space_d I p.ω Y T) (prod : M.IsCartesianProduct I P p.ω Γ)
@@ -877,7 +857,7 @@ theorem Tg_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
   have inaccessible := hd
   obtain_dep ⟨_, _, _, _, regular, strong, _⟩ := inaccessible
   obtain ⟨ρ, bij⟩ := ZFC.inaccessible_enumeration_l I hZFC game.setup.omega game.setup.above regular strong game.setup.rank
-  obtain_dep ⟨r, inverse, _⟩ := ZF.exists_inverseBijectionWithPairs hM I bij
+  obtainₛ r, inverse, _ := ⟪invₛ(ρ)⟫ via bij
   obtain_dep ⟨R, order, source, _⟩ := subset_order_l M hM F
   intro C Q collapse ord target U generic b hb
   let N := extension_l M hM C Q C U
@@ -892,8 +872,8 @@ theorem Tg_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
   exact ⟨e, hi, he, hv, by balance [game.generic_transfer_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 /-- 从原树、非空实落子字母表及一个 Woodin 基数自动闭合 6.1 的二择一。 -/
-theorem tg_lemma61_l {ω δ A X Γ P Y T S a : M.Domain} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
-    (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A) (space : Fseq_space_d I ω Y T)
+theoremₛ tg_lemma61_l {ω δ A X Γ P Y T S a} (hw) (hd : Woodin_d I δ)
+    (rank : V_d I δ X) (hA : M.mem A X) (ha) (space : Fseq_space_d I ω Y T)
     (tree : Tree_d T S) (prod : M.IsCartesianProduct I P ω Γ) (letters : M.IsCartesianProduct I Y A P) :
     Tg_projection_win_d hM false ω A Y T S ∨ Tg_collapse_win_d hM ω δ A Y T S := by
   classical
@@ -946,7 +926,7 @@ section Transfer
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_projection_win_d.vacuous_l {ω A Γ P Y Z F G T S d : M.Domain} {b : Bool}
+theoremₛ Tg_projection_win_d.vacuous_l {ω A Γ P Y Z F G T S d} {b}
     (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I P ω Γ) (letters : M.IsCartesianProduct I Y A P)
     (pair : M.IsCartesianProduct I Z A Γ) (space : Fseq_space_d I ω Y F) (target : Fseq_space_d I ω Z G)
     (drop : Tv_drop_d I Y Z d) (pull : Tr_pull_d I d F T S) (win : Tg_projection_win_d hZF b ω A Y F S) :
@@ -963,7 +943,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tv_drop_d.image_l {Y Z d : M.Domain} (drop : Tv_drop_d I Y Z d) : Tv_drop_d J (e Y) (e Z) (e d) := by
+theoremₛ Tv_drop_d.image_l {Y Z d} (drop : Tv_drop_d I Y Z d) : Tv_drop_d J (e Y) (e Z) (e d) := by
   have value {p q} (h : Tv_drop_value_d I p q) : Tv_drop_value_d J (e p) (e q) := by
     obtain_dep ⟨a, b, c, v, ap, bc, ac⟩ := h
     exact_pack ⟨e a, e b, e c, e v, image_kpair_l e he ap, image_kpair_l e he bc, image_kpair_l e he ac⟩
@@ -985,12 +965,12 @@ local_alias "hM" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 6.7：原二坐标树的补投影博弈，地面 II 或每个原坍缩扩张中的 I 获胜。 -/
-theorem tg_corollary67_l {ω δ A X Γ Y F T a : M.Domain} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
+theoremₛ tg_corollary67_l {ω δ A X Γ Y F T a} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
     (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A) (pair : M.IsCartesianProduct I Y A Γ)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) :
     Tp_win_d hM false false ω A Y F T ∨ Tp_collapse_win_d hM true false ω δ A Y F T := by
-  obtain_dep ⟨P, prod⟩ := ZF.exists_cartesianProduct hM I ω Γ
-  obtain_dep ⟨Z, letters⟩ := ZF.exists_cartesianProduct hM I A P
+  obtainₛ P, prod := ⟪ω × Γ⟫ using I
+  obtainₛ Z, letters := ⟪A × P⟫ using I
   obtain_dep ⟨G, finite⟩ := ZF.fseq_space_exists_l I hM hw Z
   obtain_dep ⟨d, drop⟩ := tv_drop_l I hM prod letters pair
   obtain_dep ⟨S, pull⟩ := tr_pull_exists_l I hM d G T
@@ -1026,7 +1006,7 @@ section Transfer
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tp_win_d.shift_l {b : Bool} {ω A Γ Y F T S z a : M.Domain}
+theoremₛ Tp_win_d.shift_l {b} {ω A Γ Y F T S z a}
     (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (ha : M.mem a A)
     (pair : M.IsCartesianProduct I Y A Γ) (space : Fseq_space_d I ω Y F) (subT : M.MemberSubset T F)
     (shift : Tr_shift_d I z F T S) (winning : Tp_win_d hZF b false ω A Y F S) : Tp_win_d hZF (!b) true ω A Y F T := by
@@ -1043,11 +1023,7 @@ theorem Tp_win_d.shift_l {b : Bool} {ω A Γ Y F T S z a : M.Domain}
       exact ⟨a₀, ha₀, fun _ => za⟩
   obtain_dep ⟨a₀, ha₀, first⟩ := start
   obtain_dep ⟨τ, fτ, values⟩ := gm_shift_l I hZF hw hz ha₀ finite fσ
-  let ρ : Env M 5 := ⟨fun i => [ω, A, Y, F, T].get i, fun _ => ω⟩
-  let φ : UnarySchema 5 := { code := closedₛ tp_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  obtain_dep ⟨V, vs⟩ := ZF.separation_exists_d hZF φ ρ B
-  have payoff x : M.mem x V ↔ M.mem x B ∧ Tp_projection_d I ω A Y F T x :=
-    (vs x).trans (and_congr_right fun _ => readₛ tp_projection_sat_l I hZF.1 ..)
+  obtainₛ V, payoff := ⟪x ∈ B | Tp_projection_d(ω, A, Y, F, T, x)⟫ using I
   have follows (c : Bool) (r f : M.Domain) : Cg_follows_d I c ω J r f ↔ Gm_follows_d I c ω r f := by
     constructor
     · intro h n hn turn s cut v nv
@@ -1080,11 +1056,11 @@ local_alias "hM" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 6.10：原树投影博弈在地面由 I 获胜，或在每个原坍缩扩张中由 II 获胜。 -/
-theorem tg_corollary610_l {ω δ A X Γ Y F T a : M.Domain} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
+theoremₛ tg_corollary610_l {ω δ A X Γ Y F T a} (hw : M.IsOmega ω) (hd : Woodin_d I δ)
     (rank : V_d I δ X) (hA : M.mem A X) (ha : M.mem a A) (pair : M.IsCartesianProduct I Y A Γ)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) :
     Tp_win_d hM true true ω A Y F T ∨ Tp_collapse_win_d hM false true ω δ A Y F T := by
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hM)
+  obtainₛ z, hz := ⟪∅[M]⟫
   obtain_dep ⟨S, shift⟩ := tr_shift_exists_l I hM z F T
   have tree' := shift.tree_l I hM hw hz space tree
   rcases tg_corollary67_l hZFC hw hd rank hA ha pair space tree' with win | win

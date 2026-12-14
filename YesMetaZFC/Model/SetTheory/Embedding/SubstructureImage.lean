@@ -12,7 +12,7 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 逐点恒等的初等图恰给出指定实际子结构的内部初等性。 -/
-theorem Smap_d.inclusion_selem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ Smap_d.inclusion_selem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     {ω c d X R Y S j : M.Domain} (sub : Ssub_d I c d X R Y S)
     (map : Smap_d I ω d c Y X j) (fixed : ∀ x y, M.PairMember I x y j → x = y) :
     Selem_d I ω c d := by
@@ -25,7 +25,7 @@ variable (e : M.Domain → N.Domain) (inj : Function.Injective e)
   (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 include inj full
 
-theorem image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S : M.Domain}
+theoremₛ image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S}
     (sub : Ssub_d (kp_pair_l hM) c d X R Y S) :
     Ssub_d (kp_pair_l hN) (e c) (e d) (e X) (e R) (e Y) (e S) := by
   have entry := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
@@ -47,7 +47,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN
 
 /-- 两个实际集合结构间的全部内部初等性，由成员满包含双向保持。 -/
-theorem image_selem_iff_l {ω c d X R Y S : M.Domain}
+theoremₛ image_selem_iff_l {ω c d X R Y S}
     (hω : M.IsOmega ω) (hω' : N.IsOmega (e ω)) (sub : Ssub_d I c d X R Y S) :
     Selem_d I ω c d ↔ Selem_d J (e ω) (e c) (e d) := by
   obtain_dep ⟨j,id,read⟩ := smap_identity_l I hM (X := Y) (c := d) hω

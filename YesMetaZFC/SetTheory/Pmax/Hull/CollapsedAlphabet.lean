@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem mh_product_model_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+private theoremₛ mh_product_model_l {c X R} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (P U V : Term n) :
     Formula.satisfies ρ (Formula.isCartesianProduct kpair_convention_l P U V) ↔
@@ -44,8 +44,8 @@ private theorem mh_product_model_l {c X R : M.Domain} (src : Smem_d I c X R) (tr
       exact (mem x p).mpr ((h x.val).mpr ⟨u.val,(mem u a).mp hu,v.val,(mem v b).mp hv,(code x u v).mp uv⟩)
 
 /-- 实际逆坍塌的三个坐标一同运输。两侧的内部配对见证由各自的 KP 给出。 -/
-theorem mh_product_collapse_l {ω X c R Y d S j P A B P' A' B' : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c X R) (dst : Smem_d I d Y S)
+theoremₛ mh_product_collapse_l {ω X c R Y d S j P A B P' A' B'}
+    (hw : M.IsOmega ω) (src) (dst : Smem_d I d Y S)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y) (map : Smap_d I ω c d X Y j)
     (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (kpY : (smdl_structure_l I (R := S) dst.1.2.1).Models KP)

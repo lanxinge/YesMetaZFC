@@ -12,7 +12,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_table_pull_l (Z : M.Models ZF) {α β e F : M.Domain}
+theoremₛ dj_table_pull_l (Z : M.Models ZF) {α β e F}
     (he : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) e α β)
     (hf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F) (dom : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) β F) :
     let I := kp_pair_l (ZF.modelsKP Z)
@@ -21,7 +21,7 @@ theorem dj_table_pull_l (Z : M.Models ZF) {α β e F : M.Domain}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨D,hD⟩ := it_model_family_l k hf dom
-  obtain_dep ⟨G,fg,read⟩ := ZF.exists_compositionFunction Z I he (fn0_function_l k hD)
+  obtainₛ G, fg, read := ⟪F ∘ e⟫ via he, (fn0_function_l k hD)
   refine ⟨G,fg.1,fg.2.1,fun i j x ij => (read i x).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,j',ij',jx⟩
     exact he.1.2 i j' j ij' ij ▸ jx
@@ -40,12 +40,12 @@ structure Dj_reindex_d (I : kpair_convention_l.Interpretation M) (Q G K U β e l
   measures : ∀ i x V, Rd_entry_d i x e → (Rd_entry_d i V u ↔ Rd_entry_d x V U)
   maps : ∀ i j x y f, Rd_entry_d i x e → Rd_entry_d j y e → (It_map_d g i j f ↔ It_map_d G x y f)
 
-theorem Dj_reindex_d.at_l {I : kpair_convention_l.Interpretation M} {Q G K U β e l q g b u i x a X V c R : M.Domain}
+theoremₛ Dj_reindex_d.at_l {I : kpair_convention_l.Interpretation M} {Q G K U β e l q g b u i x a X V c R : M.Domain}
     (h : Dj_reindex_d I Q G K U β e l q g b u) (ix : Rd_entry_d i x e) :
     Dj_at_d q b u i a X V c R ↔ Dj_at_d Q K U x a X V c R :=
   and_congr (h.indices i x a ix) (and_congr (h.measures i x V ix) (and_congr (h.models i x c ix) Iff.rfl))
 
-theorem Dj_history_d.reindex_l (Z : M.Models ZF) {D X V α L Q G K U δ β e : M.Domain}
+theoremₛ Dj_history_d.reindex_l (Z) {D X V α L Q G K U δ β e}
     (hist : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U)
     (r : Ot_reindex_d (kp_pair_l (ZF.modelsKP Z)) α δ β e) :
     ∃ l q g b u, Dj_reindex_d (kp_pair_l (ZF.modelsKP Z)) Q G K U β e l q g b u := by
@@ -60,28 +60,28 @@ theorem Dj_history_d.reindex_l (Z : M.Models ZF) {D X V α L Q G K U δ β e : M
       ((and_iff_right (he.input_mem_of_pairMember jy)).trans (or_congr eq (r.order i j x y ix jy))))).trans
       ((dj_linear_order_read_l k h.relation.order h.linear).trans ((and_iff_right (he.output_mem_of_pairMember ix)).trans
         (and_iff_right (he.output_mem_of_pairMember jy)))).symm
-  let φ : BinarySchema 1 := { code := closedₛ dj_tag_shift_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 1 := ⟨fun _ => e,fun _ => e⟩
-  have sat u v : φ.denote ρ u v ↔ Dj_tag_shift_d e u v := readₛ dj_tag_shift_sat_l Z.1 ..
-  obtain_dep ⟨F,ff,readF⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := l) (target := L)
-    (fun u ul => by
-      obtain_dep ⟨i,j,ij⟩ := ol.relation u ul
-      obtain ⟨hi,hj⟩ := ol.bound i j ⟨u,ij,ul⟩
-      obtain_dep ⟨x,_,ix⟩ := he.2.2 i hi
-      obtain_dep ⟨y,_,jy⟩ := he.2.2 j hj
-      obtain_dep ⟨v,xy⟩ := I.total x y
-      exact ⟨v,(sat u v).mpr ⟨i,j,x,y,ij,ix,jy,xy⟩⟩)
-    (fun u _ v w uv uw => by
-      obtain_dep ⟨i,j,x,y,ij,ix,jy,xy⟩ := (sat u v).mp uv
-      obtain_dep ⟨i',j',x',y',ij',ix',jy',xy'⟩ := (sat u w).mp uw
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ij ij'
-      have ex := he.1.2 i x x' ix ix'
-      have ey := he.1.2 j y y' jy jy'
-      exact kpair_unique_l M Z.1 (ex ▸ ey ▸ xy) xy')
-    (fun u v ul uv => by
-      obtain_dep ⟨i,j,x,y,ij,ix,jy,xy⟩ := (sat u v).mp uv
-      obtain_dep ⟨w,wxy,wL⟩ := (order ix jy).mp ⟨u,ij,ul⟩
-      exact kpair_unique_l M Z.1 wxy xy ▸ wL)
+  obtainₛ F, ff, readF := ⟪u ∈ l ↦ v ∈ L | Dj_tag_shift_d(e, u, v)⟫ using I
+  case total =>
+    intro u ul
+    obtain_dep ⟨i,j,ij⟩ := ol.relation u ul
+    obtain ⟨hi,hj⟩ := ol.bound i j ⟨u,ij,ul⟩
+    obtain_dep ⟨x,_,ix⟩ := he.2.2 i hi
+    obtain_dep ⟨y,_,jy⟩ := he.2.2 j hj
+    obtain_dep ⟨v,xy⟩ := I.total x y
+    exact ⟨v,⟨i,j,x,y,ij,ix,jy,xy⟩⟩
+  case unique =>
+    intro u _ v w uv uw
+    obtain_dep ⟨i,j,x,y,ij,ix,jy,xy⟩ := uv
+    obtain_dep ⟨i',j',x',y',ij',ix',jy',xy'⟩ := uw
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ij ij'
+    have ex := he.1.2 i x x' ix ix'
+    have ey := he.1.2 j y y' jy jy'
+    exact kpair_unique_l M Z.1 (ex ▸ ey ▸ xy) xy'
+  case bound =>
+    intro u v ul uv
+    obtain_dep ⟨i,j,x,y,ij,ix,jy,xy⟩ := uv
+    obtain_dep ⟨w,wxy,wL⟩ := (order ix jy).mp ⟨u,ij,ul⟩
+    exact kpair_unique_l M Z.1 wxy xy ▸ wL
   obtain_dep ⟨q,fq,dq,mq⟩ := dj_table_pull_l Z he h.relation.model_function h.relation.model_domain
   obtain_dep ⟨b,fb,db,mb⟩ := dj_table_pull_l Z he h.index_function h.index_domain
   obtain_dep ⟨u,fu,du,mu⟩ := dj_table_pull_l Z he hist.measure_function hist.measure_domain
@@ -90,12 +90,12 @@ theorem Dj_history_d.reindex_l (Z : M.Models ZF) {D X V α L Q G K U δ β e : M
     constructor
     · rintro ⟨s,ij,sf⟩
       obtain_dep ⟨t,xy⟩ := I.total x y
-      have st := (readF s t).mpr ⟨(dg s).mpr ⟨f,sf⟩,(sat s t).mpr ⟨i,j,x,y,ij,ix,jy,xy⟩⟩
+      have st := (readF s t).mpr ⟨(dg s).mpr ⟨f,sf⟩,⟨i,j,x,y,ij,ix,jy,xy⟩⟩
       exact ⟨t,xy,(mg s t f st).mp sf⟩
     · rintro ⟨t,xy,tf⟩
       obtain_dep ⟨s,ij⟩ := I.total i j
       obtain_dep ⟨v,vij,vl⟩ := (order ix jy).mpr ⟨t,xy,(h.relation.map_domain t).mpr ⟨f,tf⟩⟩
-      have st := (readF s t).mpr ⟨kpair_unique_l M Z.1 vij ij ▸ vl,(sat s t).mpr ⟨i,j,x,y,ij,ix,jy,xy⟩⟩
+      have st := (readF s t).mpr ⟨kpair_unique_l M Z.1 vij ij ▸ vl,⟨i,j,x,y,ij,ix,jy,xy⟩⟩
       exact ⟨s,ij,(mg s t f st).mpr tf⟩
   have point {F x i} (dom : M.IsDomainOf I β F) (h : Rd_entry_d i x F) : ∃ a, Rd_entry_d i a e :=
     (he.2.2 i ((dom i).mpr ⟨x,h⟩)).imp fun _ h => h.2

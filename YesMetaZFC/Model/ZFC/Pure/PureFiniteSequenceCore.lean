@@ -20,7 +20,7 @@ noncomputable abbrev add (hℳ : Theory.Models ℳ theory) (left right : Carrier
 noncomputable def Finite (hℳ : Theory.Models ℳ theory) (function : Carrier ℳ) : Prop :=
   PureKuratowski.IsFunction ℳ function ∧ membership ℳ (domain hℳ function) (omega hℳ)
 
-theorem finite_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext Nonlogical.BasicSetTheory.signature}
+theoremₛ finite_correct (hℳ : Theory.Models ℳ theory) {bound free : SortContext Nonlogical.BasicSetTheory.signature}
     (env : Env (E hℳ).model bound free) (sequence : Term Nonlogical.BasicSetTheory.signature bound free Nonlogical.BasicSetTheory.SetSort.set) :
     (FormalSystem.finite_sequence_condition sequence).satisfies env ↔ Finite hℳ (sequence.eval env) := by
   change ((E hℳ).relation .isFunction (.cons (sequence.eval env) .nil) ∧
@@ -28,14 +28,14 @@ theorem finite_correct (hℳ : Theory.Models ℳ theory) {bound free : SortConte
   rw [function_correct hℳ,omega_eq hℳ]
   rfl
 
-theorem mapping_self (hℳ : Theory.Models ℳ theory) {function : Carrier ℳ} (hFunction : PureKuratowski.IsFunction ℳ function) :
+theoremₛ mapping_self (hℳ) {function} (hFunction : PureKuratowski.IsFunction ℳ function) :
     PureMappingDefinitions.IsMapping ℳ function (domain hℳ function) (range hℳ function) := by
   refine ⟨hFunction,domain_correct hℳ function,?_⟩
   intro input hInput
   obtain ⟨output,hPair⟩ := (domain_correct hℳ function input).mp hInput
   exact ⟨output,(range_correct hℳ function output).mpr ⟨input,hPair⟩,hPair⟩
 
-theorem pair_correct (hℳ : Theory.Models ℳ theory) {function : Carrier ℳ} (hFunction : PureKuratowski.IsFunction ℳ function) (input output : Carrier ℳ) :
+theoremₛ pair_correct (hℳ) .. (hFunction) (input output : Carrier ℳ) :
     PureKuratowski.PairMember ℳ input output function ↔ membership ℳ input (domain hℳ function) ∧ output = value hℳ function input := by
   constructor
   · intro hPair
@@ -44,7 +44,7 @@ theorem pair_correct (hℳ : Theory.Models ℳ theory) {function : Carrier ℳ} 
   · rintro ⟨hInput,hEqual⟩
     exact hEqual.symm ▸ application_member hℳ (mapping_self hℳ hFunction) hInput
 
-theorem function_ext (hℳ : Theory.Models ℳ theory) {first second : Carrier ℳ}
+theoremₛ function_ext (hℳ) {first second}
     (hFirst : PureKuratowski.IsFunction ℳ first) (hSecond : PureKuratowski.IsFunction ℳ second)
     (hDomain : domain hℳ first = domain hℳ second)
     (hValues : ∀ input, membership ℳ input (domain hℳ first) → value hℳ first input = value hℳ second input) : first = second := by
@@ -59,24 +59,24 @@ theorem function_ext (hℳ : Theory.Models ℳ theory) {first second : Carrier �
     have hIn := hDomain.symm ▸ hInput
     exact ⟨hIn,hOutput.trans (hValues input hIn).symm⟩
 
-theorem mapping_domain (hℳ : Theory.Models ℳ theory) {function source target : Carrier ℳ}
+theoremₛ mapping_domain (hℳ) {function source target}
     (hMap : PureMappingDefinitions.IsMapping ℳ function source target) : domain hℳ function = source :=
   extensionality hℳ _ _ (fun input => (domain_correct hℳ function input).trans (hMap.2.1 input).symm)
 
-theorem add_ordinal (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
+theoremₛ add_ordinal (hℳ) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     (Project.FirstOrderSemantics.reduct ℳ).IsOrdinalAddition (PureKuratowskiProject.interpretation hℳ) (add hℳ left right) left right := by
   rw [show add hℳ left right = PureArithmeticStage.arithmetic hℳ .addition left right from
     PureNaturalDifferenceStage.function_from_arithmetic hℳ .naturalAddition rfl _]
   balance [PureArithmeticStage.arithmetic_correct hℳ .addition]
 
-theorem add_mem (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) : membership ℳ (add hℳ left right) (omega hℳ) := by
+theoremₛ add_mem (hℳ) ..
+    (hLeft hRight) : membership ℳ (add hℳ left right) (omega hℳ) := by
   exact _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_mem_omega (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (omega_project hℳ) hLeft hRight (add_ordinal hℳ hLeft hRight)
 
-theorem add_parts (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) (input : Carrier ℳ) :
+theoremₛ add_parts (hℳ) ..
+    (hLeft hRight input) :
     membership ℳ input (add hℳ left right) ↔ membership ℳ input left ∨
       ∃ index, membership ℳ index right ∧ input = add hℳ left index := by
   apply (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_mem_iff (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
@@ -89,8 +89,8 @@ theorem add_parts (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
   · rintro ⟨index,hIndex,hEqual⟩
     exact ⟨index,hIndex,hEqual.symm ▸ add_ordinal hℳ hLeft ((omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) right hRight index hIndex)⟩
 
-theorem add_not_mem_left (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) : ¬ membership ℳ (add hℳ left right) left := by
+theoremₛ add_not_mem_left (hℳ) ..
+    (hLeft hRight) : ¬ membership ℳ (add hℳ left right) left := by
   intro hLess
   have hOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft
   rcases _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_left_eq_or_mem (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
@@ -100,8 +100,8 @@ theorem add_not_mem_left (hℳ : Theory.Models ℳ theory) {left right : Carrier
   · have hSelf := hOrdinal.transitive _ hLess left hMember
     balance [hOrdinal.wellOrder.linear.irrefl]
 
-theorem add_injective (hℳ : Theory.Models ℳ theory) {left first second : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hFirst : membership ℳ first (omega hℳ)) (hSecond : membership ℳ second (omega hℳ))
+theoremₛ add_injective (hℳ) {left first second}
+    (hLeft) (hFirst : membership ℳ first (omega hℳ)) (hSecond : membership ℳ second (omega hℳ))
     (hEqual : add hℳ left first = add hℳ left second) : first = second :=
   _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_right_injective (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
     ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft)

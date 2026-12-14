@@ -36,9 +36,9 @@ end
 noncomputable def td_trace0_m : Formula 1 8 :=
   td_trace_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
-theorem td_trace0_closed_l : td_trace0_m.FreeClosed := by simp -implicitDefEqProofs [td_trace0_m]
+theoremₛ td_trace0_closed_l : td_trace0_m.FreeClosed := by simp -implicitDefEqProofs [td_trace0_m]
 
-theorem Td_trace_d.mono_l (I : kpair_convention_l.Interpretation M) {c e a n h h' k τ w : M.Domain}
+theoremₛ Td_trace_d.mono_l (I : kpair_convention_l.Interpretation M) {c e a n h h' k τ w}
     (trace : Td_trace_d I c e a n h k τ w) (sub : M.MemberSubset h h') :
     Td_trace_d I c e a n h' k τ w := by
   obtain_dep ⟨v,ℓ,κ,u,b,request,move,answer,pair⟩ := trace
@@ -49,7 +49,7 @@ variable (I : kpair_convention_l.Interpretation M)
 noncomputable def Td_trace_at_d (N R c e a n h k τ w : M.Domain) : Prop :=
   Rr_truth_d I N R td_trace0_m (fun i => [c,e,a,n,h,k,τ,w].get i)
 
-theorem td_trace_native_l {N R : M.Domain} (nx : ∃ x, M.mem x N)
+theoremₛ td_trace_native_l {N R} (nx : ∃ x, M.mem x N)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
     (v : Env (smdl_structure_l I (R := R) nx) 8) :
     Td_trace_at_d I N R (v.bound 0).val (v.bound 1).val (v.bound 2).val (v.bound 3).val
@@ -69,8 +69,8 @@ theorem td_trace_native_l {N R : M.Domain} (nx : ∃ x, M.mem x N)
       (η := v) rfl).trans (td_trace_sat_l (kp_pair_l hN) hN.1 v ..)))
 
 /-- 实际父边搬运整份历史，数字图保证背景档案行号保持不变。 -/
-theorem Td_trace_at_d.image_l (hZF : M.Models ZF)
-    {Ω cN N R cP P S j w z w' z' c e a h c' e' a' h' m n k τ u : M.Domain}
+theoremₛ Td_trace_at_d.image_l (hZF : M.Models ZF)
+    {Ω cN N R cP P S j w z w' z' c e a h c' e' a' h' m n k τ u}
     (hΩ : M.IsOmega Ω) (mn : Smdl_d I cN N R) (mp : Smdl_d I cP P S)
     (map : Smap_d I Ω cN cP N P j) (en : Rf_ext_d I N R) (ep : Rf_ext_d I P S)
     (numbers : Rr_layer_d I Ω N R w z) (numbers' : Rr_layer_d I Ω P S w' z')
@@ -93,8 +93,8 @@ theorem Td_trace_at_d.image_l (hZF : M.Models ZF)
         (Fin.cases (points 3) (Fin.cases ik (Fin.cases iτ (Fin.cases iu (fun i => Fin.elim0 i)))))))))⟩
 
 /-- 原生历史增长不重新选择任何请求或回答。 -/
-theorem Td_trace_at_d.mono_l {cN N R c e a n h h' k τ w : M.Domain}
-    (mn : Smdl_d I cN N R) (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
+theoremₛ Td_trace_at_d.mono_l {cN N R c e a n h h' k τ w}
+    (mn) (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
     (trace : Td_trace_at_d I N R c e a n h k τ w) (member : M.mem h' N)
     (sub : ∀ x, M.mem x N → M.PairMember I x h R → M.PairMember I x h' R) :
     Td_trace_at_d I N R c e a n h' k τ w := by
@@ -120,7 +120,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_power_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ td_power_enum_l {Ω X R B} (nx : ∃ x, M.mem x X)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)
     (U P z : (smdl_structure_l I (R := R) nx).Domain)
     (carrier : ∀ x, M.mem x B ↔ M.mem x X ∧ Rd_entry_d x P.val R)
@@ -129,10 +129,7 @@ theorem td_power_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
     (chosen : (smdl_structure_l I (R := R) nx).mem z U) :
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E := by
-  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases U.val (fun _ => R),fun _ => X⟩ X
-  have letters x : M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R :=
-    (hA x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ A, letters := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜U.val⌝ₛ, R)⟫
   obtain_dep ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx hN U P letters carrier code
   obtain_dep ⟨k,hk⟩ := count
   have small := ZF.exists_compositionInjection hZF I hj hk
@@ -140,13 +137,11 @@ theorem td_power_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
   exact ⟨A,E,letters,small,enum⟩
 
 /-- 实际子集族使用包含单射，无须另外给出编码函数。 -/
-theorem td_subset_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ td_subset_enum_l .. (nx)
     (native : (smdl_structure_l I (R := R) nx).Models ZF)
-    (U P z : (smdl_structure_l I (R := R) nx).Domain)
-    (carrier : ∀ x, M.mem x B ↔ M.mem x X ∧ Rd_entry_d x P.val R)
-    (count : M.CardinalLessOrEqual I B Ω)
+    (U P z carrier count)
     (sub : (smdl_structure_l I (R := R) nx).MemberSubset U P)
-    (chosen : (smdl_structure_l I (R := R) nx).mem z U) :
+    (chosen) :
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E :=
   td_power_enum_l hZF nx (ZF.modelsKP native) U P z carrier count
@@ -159,7 +154,7 @@ set_predicate Td_code_fields_d / td_code_m (S δ) in M using hKP.1, (kp_pair_l h
   ⟪∃ U V P, Td_alphabet_d(S,U,V) ∧ Formula.satisfies_isPowerSet_iff(P,δ) ∧
     Formula.satisfies_cardinalLessOrEqual_iff(U,P)⟫
 
-theorem td_code_sat_l {N : Structure.{u}} (hN : N.Models KP) {d} (ρ : Env N d) (S δ : Term d) :
+theoremₛ td_code_sat_l {N : Structure.{u}} (hN : N.Models KP) {d} (ρ : Env N d) (S δ : Term d) :
     Formula.satisfies ρ (td_code_m S δ) ↔
       ∃ U V P, Td_alphabet_d (S.eval ρ) U V ∧ N.IsPowerSetOf P (δ.eval ρ) ∧
         N.CardinalLessOrEqual (kp_pair_l hN) U P := by
@@ -172,11 +167,10 @@ noncomputable def Td_code_d (J : kpair_convention_l.Interpretation M) (X R S δ 
   Rr_truth_d J (n := 1) X R (td_code_m (.bound 0) (.bound 1)) (Fin.cases S (fun _ => δ))
 
 /-- 初始模型内的实际字母单射产生编码不变量。 -/
-theorem td_code_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
-    (hN : (smdl_structure_l I (R := R) nx).Models KP)
+theoremₛ td_code_l {X R} (nx hN)
     (S δ U V P : (smdl_structure_l I (R := R) nx).Domain)
     (alphabet : Td_alphabet_d S U V) (power : (smdl_structure_l I (R := R) nx).IsPowerSetOf P δ)
-    (code : (smdl_structure_l I (R := R) nx).CardinalLessOrEqual (kp_pair_l hN) U P) :
+    (code) :
     Td_code_d I X R S.val δ.val := by
   let v : Fin 2 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases S (fun _ => δ)
   have truth := (rr_truth_native_l I nx (td_code_m (.bound 0) (.bound 1))
@@ -187,7 +181,7 @@ theorem td_code_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   rw [values] at truth
   exact truth
 
-theorem Td_code_d.map_l {Ω c d X R Y T j S δ S' δ' : M.Domain}
+theoremₛ Td_code_d.map_l {Ω c d X R Y T j S δ S' δ'}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y T)
     (map : Smap_d I Ω c d X Y j) (code : Td_code_d I X R S δ)
     (tree : Rd_entry_d S S' j) (ordinal : Rd_entry_d δ δ' j) : Td_code_d I Y T S' δ' :=
@@ -195,12 +189,9 @@ theorem Td_code_d.map_l {Ω c d X R Y T j S δ S' δ' : M.Domain}
     (Fin.cases tree (fun _ => ordinal))
 
 /-- 幂集计数与内部编码共同控制目标的全部字母，包括非旧像的字母。 -/
-theorem Td_code_d.enum_l {Ω X R : M.Domain} (nx : ∃ x, M.mem x X)
-    (hN : (smdl_structure_l I (R := R) nx).Models KP)
-    (S δ U V z : (smdl_structure_l I (R := R) nx).Domain)
+theoremₛ Td_code_d.enum_l {Ω X R} (nx hN S δ U V z)
     (code : Td_code_d I X R S.val δ.val)
-    (count : Pc_count_d I Ω X R δ.val) (alphabet : Td_alphabet_d S U V)
-    (chosen : (smdl_structure_l I (R := R) nx).mem z U) :
+    (count : Pc_count_d I Ω X R δ.val) (alphabet chosen) :
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E := by
   let v : Fin 2 → (smdl_structure_l I (R := R) nx).Domain := Fin.cases S (fun _ => δ)
@@ -248,7 +239,7 @@ noncomputable def Td_archive_row_d.values_d {α : Type u} (s : Td_archive_row_d 
   Fin.addCases (m := 62) (n := 11) s.v
     (fun i => [s.i,s.c,s.X,s.R,s.p,s.L,s.U,s.z,s.depth,s.ancestors,s.enumeration].get i)
 
-theorem Td_archive_row_d.eq_l {a b : Td_archive_row_d M.Domain}
+theoremₛ Td_archive_row_d.eq_l {a b : Td_archive_row_d M.Domain}
     (h : a.values_d = b.values_d) : a = b := by
   have hv : a.v = b.v := funext fun i => by
     simpa only [Td_archive_row_d.values_d,Fin.addCases_left] using congrFun h (i.castAdd 11)
@@ -305,7 +296,7 @@ noncomputable def Td_archive_d (Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q : M
   ∀ m r, M.PairMember I m r D → Td_archive_entry_d I Ω c₀ X₀ Ar Sr N R χ c e a z h m r D₀ q
 
 /-- 空集同时给出零长档案函数与全部对应的初始实例。 -/
-theorem td_archive_empty_l {Ω c₀ X₀ D N R χ c e a z h D₀ q : M.Domain}
+theoremₛ td_archive_empty_l {Ω c₀ X₀ D N R χ c e a z h D₀ q}
     (empty : ∀ x, ¬ M.mem x D) :
     M.IsSequenceOfLength I D D ∧ Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q := by
   refine ⟨Structure.IsSequenceOfLength.empty I empty,?_⟩
@@ -313,9 +304,9 @@ theorem td_archive_empty_l {Ω c₀ X₀ D N R χ c e a z h D₀ q : M.Domain}
   exact (empty p hp).elim
 
 /-- 同一实际行码读回原六十二槽及已选共同图，无需重新证明事件对应。 -/
-theorem Td_archive_entry_d.read_l {Ω c₀ X₀ N R χ c e a z h m r D₀ q : M.Domain}
+theoremₛ Td_archive_entry_d.read_l {Ω c₀ X₀ N R χ c e a z h m r D₀ q}
     (entry : Td_archive_entry_d I Ω c₀ X₀ Ar Sr N R χ c e a z h m r D₀ q)
-    {s : Td_archive_row_d M.Domain} (code : Rt_tuple_d s.values_d r) :
+    {s} (code : Rt_tuple_d s.values_d r) :
     Td_archive_source_d I Ω c₀ X₀ Ar Sr D₀ s ∧
     ∃ l V Δ g, Ic_common_d I s.X s.R N R s.L l s.U V Δ g ∧
       (M.PairMember I l χ R ∨ l = χ) ∧ Tg_root_square_d D₀ s.p q g ∧
@@ -324,7 +315,7 @@ theorem Td_archive_entry_d.read_l {Ω c₀ X₀ N R χ c e a z h m r D₀ q : M.
   exact Td_archive_row_d.eq_l (rt_tuple_inj_l code' code) ▸ rest
 
 /-- 数字图只识别档案轮号；请求与回答从当前模型中的同一历史直接读出。 -/
-theorem Td_archive_view_d.read_l {cN N R g z m : M.Domain} {v : Fin 62 → M.Domain}
+theoremₛ Td_archive_view_d.read_l {cN N R g z m} {v}
     (mn : Smdl_d I cN N R) (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
     (c e a n h : (smdl_structure_l I (R := R) mn.2.1).Domain)
     (view : Td_archive_view_d I v g N R c.val e.val a.val z h.val m)
@@ -344,9 +335,9 @@ theorem Td_archive_view_d.read_l {cN N R g z m : M.Domain} {v : Fin 62 → M.Dom
     Fin.cases ik (Fin.cases iτ (Fin.cases iw (fun i => Fin.elim0 i)))⟩
 
 /-- 任意真实历史延长保持整列旧对应，涵盖回答、实数落子与下一请求。 -/
-theorem Td_archive_d.mono_l {Ω c₀ X₀ D cN N R χ c e a z h h' D₀ q : M.Domain}
+theoremₛ Td_archive_d.mono_l {Ω c₀ X₀ D cN N R χ c e a z h h' D₀ q}
     (old : Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q)
-    (mn : Smdl_d I cN N R) (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
+    (mn hN)
     (member : M.mem h' N)
     (sub : ∀ x, M.mem x N → M.PairMember I x h R → M.PairMember I x h' R) :
     Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h' D₀ q := by
@@ -359,9 +350,9 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 一次实际父边与已复合共同图使用同一批像，轮号不被重置。 -/
-theorem Td_archive_view_d.image_l
-    {Ω cN N R cP P S j w z w' z' c e a h c' e' a' h' m g g' : M.Domain}
-    {v : Fin 62 → M.Domain}
+theoremₛ Td_archive_view_d.image_l
+    {Ω cN N R cP P S j w z w' z' c e a h c' e' a' h' m g g'}
+    {v}
     (view : Td_archive_view_d J v g N R c e a z h m)
     (hΩ : M.IsOmega Ω) (mn : Smdl_d J cN N R) (mp : Smdl_d J cP P S)
     (map : Smap_d J Ω cN cP N P j) (en : Rf_ext_d J N R) (ep : Rf_ext_d J P S)
@@ -394,14 +385,14 @@ noncomputable def Td_archive_links_d (o Q G E D : M.Domain) : Prop :=
     Rd_entry_d s.i s.c Q ∧ It_map_d G o s.i s.p ∧
       ∃ p κ F, Rd_entry_d s.i p E ∧ It_payload_d p κ s.L F
 
-theorem Td_archive_links_d.empty_l {o Q G E D : M.Domain}
+theoremₛ Td_archive_links_d.empty_l {o Q G E D}
     (empty : ∀ x, ¬ M.mem x D) : Td_archive_links_d o Q G E D := by
   rintro m r s ⟨p,_,hp⟩ _
   exact (empty p hp).elim
 
 /-- 旧节点的归属从原树模型列读取，故无需另给节点编号上界。 -/
-theorem Td_archive_links_d.extend_l (hZF : M.Models ZF)
-    {Ω c o α T Q G E ξ k β T' Q' G' E' D : M.Domain}
+theoremₛ Td_archive_links_d.extend_l (hZF : M.Models ZF)
+    {Ω c o α T Q G E ξ k β T' Q' G' E' D}
     (links : Td_archive_links_d o Q G E D)
     (tree : It_tree_d hZF Ω c α T Q G E)
     (extension : It_extension_d α ξ k T Q G E β T' Q' G' E') :
@@ -413,8 +404,8 @@ theorem Td_archive_links_d.extend_l (hZF : M.Models ZF)
     p,κ,F,extension.2.2.2.2.1 s.i p move,payload⟩
 
 /-- 精确追加的行码决定同一源行，不重新选择模型、节点或根边。 -/
-theorem Td_archive_links_d.push_l {o Q G E D D' m r p κ F : M.Domain}
-    {s : Td_archive_row_d M.Domain} (links : Td_archive_links_d o Q G E D)
+theoremₛ Td_archive_links_d.push_l {o Q G E D D' m r p κ F : M.Domain}
+    {s : Td_archive_row_d M.Domain} (links)
     (code : Rt_tuple_d s.values_d r) (node : Rd_entry_d s.i s.c Q)
     (root : It_map_d G o s.i s.p)
     (move : Rd_entry_d s.i p E) (payload : It_payload_d p κ s.L F)
@@ -439,11 +430,11 @@ variable {M : Structure.{u}}
 noncomputable def Td_clear_d (D n T : M.Domain) : Prop := ∀ m r, ∀ s : Td_archive_row_d M.Domain,
   Rd_entry_d m r D → Rt_tuple_d s.values_d r → ¬ Rd_entry_d s.i n T
 
-theorem Td_clear_d.empty_l {D n T : M.Domain} (empty : ∀ x, ¬ M.mem x D) : Td_clear_d D n T := by
+theoremₛ Td_clear_d.empty_l {D n T} (empty : ∀ x, ¬ M.mem x D) : Td_clear_d D n T := by
   rintro m r s ⟨p,_,hp⟩ _
   exact (empty p hp).elim
 
-theorem Td_clear_d.step_l (hZF : M.Models ZF)
+theoremₛ Td_clear_d.step_l (hZF : M.Models ZF)
     {Ω c o n m T Q G E θ T₁ Q₁ G₁ E₁ θ₂ T₂ Q₂ G₂ E₂ k D D' a r : M.Domain}
     {row : Td_archive_row_d M.Domain}
     (old : Td_clear_d D n T) (links : Td_archive_links_d o Q G E D)
@@ -484,8 +475,8 @@ universe u
 variable {M : Structure.{u}} {Ar Sr : M.Domain} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_archive_d.step_l
-    {Ω c₀ X₀ D cN N R cP P S μ ν U V Γ t j χ w z w' z' c e a h c' e' a' h' D₀ q q' : M.Domain}
+theoremₛ Td_archive_d.step_l
+    {Ω c₀ X₀ D cN N R cP P S μ ν U V Γ t j χ w z w' z' c e a h c' e' a' h' D₀ q q'}
     (old : Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q)
     (step : Ic_common_d I N R P S μ ν U V Γ t)
     (hΩ : M.IsOmega Ω) (mn : Smdl_d I cN N R) (mp : Smdl_d I cP P S)
@@ -517,17 +508,16 @@ theorem Td_archive_d.step_l
     by balance [view.image_l]⟩
 
 /-- 非重置的两次真实施加合成一次档案更新，当前事件沿原偶数父边搬运。 -/
-theorem Td_archive_d.advance_l
-    {Ω c₀ X₀ D N R P S Y T μ ν U V Γ t L l W Z Δ s cN cP cY j k κ χ
-      w z w' z' c e a h c' e' a' h' D₀ q q' : M.Domain}
-    (old : Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h D₀ q)
+theoremₛ Td_archive_d.advance_l
+    {Ω c₀ X₀ D N R P S Y T μ ν U V Γ t L l W Z Δ s cN cP cY j k κ χ w z w' z' c e a h c' e' a' h' D₀ q q'}
+    (old)
     (first : Ic_common_d I N R P S μ ν U V Γ t) (second : Ic_common_d I P S Y T L l W Z Δ s)
-    (hΩ : M.IsOmega Ω) (mn : Smdl_d I cN N R) (mp : Smdl_d I cP P S) (my : Smdl_d I cY Y T)
+    (hΩ mn mp) (my : Smdl_d I cY Y T)
     (map : Smap_d I Ω cN cY N Y j)
-    (hN : (smdl_structure_l I (R := R) mn.2.1).Models KP)
+    (hN)
     (hP : (smdl_structure_l I (R := S) mp.2.1).Models KP)
     (ey : Rf_ext_d I Y T)
-    (numbers : Rr_layer_d I Ω N R w z) (numbers' : Rr_layer_d I Ω Y T w' z')
+    (numbers) (numbers' : Rr_layer_d I Ω Y T w' z')
     (κ₀ K : (smdl_structure_l I (R := S) mp.2.1).Domain)
     (rank : V_d (kp_pair_l hP) κ₀ K) (point : Rd_entry_d κ κ₀.val t)
     (below : Rd_entry_d κ μ R) (above : Rd_entry_d κ₀.val L S) (bound : Rd_entry_d χ κ R)
@@ -535,8 +525,7 @@ theorem Td_archive_d.advance_l
     (square : ∀ x : (smdl_structure_l I (R := S) mp.2.1).Domain, ∀ y E,
       (smdl_structure_l I (R := S) mp.2.1).mem x K → Rd_entry_d x.val y k →
         (Rd_entry_d x.val E s ↔ Rd_entry_d y E j))
-    (roots : It_comp_d q j q')
-    (points : ∀ i : Fin 4, Rd_entry_d ([c,e,a,h].get i) ([c',e',a',h'].get i) j) :
+    (roots points) :
     Td_archive_d I Ω c₀ X₀ Ar Sr D Y T l c' e' a' z' h' D₀ q' := by
   let Nn := smdl_structure_l I (R := R) mn.2.1
   have en : Rf_ext_d I N R := fun x hx y hy same =>

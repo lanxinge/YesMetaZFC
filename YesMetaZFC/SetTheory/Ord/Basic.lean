@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Ord.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory.Ordinal
 import YesMetaZFC.Model.SetTheory.OrderSemantics
 import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.SetTheory.SetConstruction

@@ -18,7 +18,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 先固定全部内部公式共用的闭包俱乐部。主条件可随后由共同偏序上的论证给出。 -/
-theorem ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
+theoremₛ ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
     (hX : M.TransitiveSet X) (hBound : ∀ D, M.MemberSubset D B → M.mem D X)
     (hC : Cc_club_d I ω X C) :
     ∃ C', Cc_club_d I ω X C' ∧ ∀ N, M.mem N C' → M.mem N C ∧
@@ -32,10 +32,10 @@ theorem ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧
           Smem_d J c Y T ∧ Ssub_d J c d Y T Z S ∧ Selem_d J v c d := by
   let K₀ := ZF.modelsKP hZF
-  obtain_dep ⟨u,hu⟩ := KP.exists_empty K₀
+  obtainₛ u, hu := ⟪∅[M]⟫
   have un := name_empty_l M (KP.exists_pair K₀) B u hu
   have uX := hBound u (fun x hx => (hu x hx).elim)
-  obtain_dep ⟨A,hA⟩ := KP.exists_insert K₀ u u
+  obtainₛ A, hA := ⟪u ∪ {u}⟫
   have AX : M.MemberSubset A X := fun x hx =>
     ((hA x).mp hx).elim (fun h => (hu x h).elim) (fun e => e.symm ▸ uX)
   have uω : M.CardinalLessOrEqual I u ω :=
@@ -44,12 +44,12 @@ theorem ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
   obtain ⟨μ,nμ⟩ := ng_name_exists_l M hZF B X
   obtain_dep ⟨w,hw,_,_⟩ := zf_check_l M hZF hb ω
   obtain_dep ⟨D,hD⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨T,hT⟩ := ZF.exists_cartesianProduct hZF I D ω
+  obtainₛ T, hT := ⟪D × ω⟫ using I
   obtain_dep ⟨S,hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtain_dep ⟨P,hP⟩ := ZF.exists_cartesianProduct hZF I T S
+  obtainₛ P, hP := ⟪T × S⟫ using I
   obtain_dep ⟨K,L,hK,hL,hk,hl⟩ := ng_operations_l hZFC (ssk_mem_s kpair_convention_l)
     (ng_elementary_env_l w μ u) B R z b ω uX hBound hP
-  obtain_dep ⟨J,hJ⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ J, hJ := ⟪idₛ(ω)⟫ using I
   have tω := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hD) ⟨J,hJ.1⟩ hT
   obtain_dep ⟨C₁,c₁,r₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hK tω c₀
   obtain_dep ⟨C₂,c₂,r₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hL tω c₁
@@ -68,9 +68,9 @@ theorem ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
   exact_pack ⟨Y,Z,v,c,T',d,S',readY,readZ,vω,by balance [ng_transitive_l] ,eqZ ▸ eqv ▸ sz,hc,hs,he⟩
 
 /-- 自动构造内部初等 N、主加强，以及每个泛型中的可数初等 N[G]；不交付未实现的闭包参数。 -/
-theorem ng_elementary_on_l {ω A p X} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
+theoremₛ ng_elementary_on_l {ω A p X} (hω) (hP : Proper_d I ω B R z)
     (hA : M.CardinalLessOrEqual I A ω) (hp : M.mem p B) (hpz : p ≠ z)
-    (hX : M.TransitiveSet X) (hBound : ∀ D, M.MemberSubset D B → M.mem D X)
+    (hX hBound)
     (hAX : M.MemberSubset A X) :
     ∃ c T N d S q, Smem_d I c X T ∧ Ssub_d I c d X T N S ∧
       Selem_d I ω c d ∧ M.MemberSubset A N ∧ M.CardinalLessOrEqual I N ω ∧
@@ -82,7 +82,7 @@ theorem ng_elementary_on_l {ω A p X} (hω : M.IsOmega ω) (hP : Proper_d I ω B
           (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x) ∧
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧ Smem_d J c' Y T' ∧
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
-  obtain_dep ⟨A', hA'⟩ := KP.exists_insert (ZF.modelsKP hZF) A p
+  obtainₛ A', hA' := ⟪A ∪ {p}⟫
   have ha := ZF.countable_insert_l I hZF hω hA hA'
   have hpX := hX B (hBound B (fun _ h => h)) p hp
   have hA'X : M.MemberSubset A' X := fun x hx =>

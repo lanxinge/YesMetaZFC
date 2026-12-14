@@ -56,7 +56,7 @@ private noncomputable def reduct_l (N : FirstOrder.Structure.{0, 0, 0, u} (signa
   function := N.funcInterp
   relation r := N.relInterp (.inl r)
 
-private theorem reduct_realizes_l (N : FirstOrder.Structure.{0, 0, 0, u} (signature_l arity)) :
+private theoremₛ reduct_realizes_l (N : FirstOrder.Structure.{0, 0, 0, u} (signature_l arity)) :
     Realizes (reduct_l N) where
   function f := nomatch f
   relation r v := by
@@ -66,7 +66,7 @@ private theorem reduct_realizes_l (N : FirstOrder.Structure.{0, 0, 0, u} (signat
     cases v
     rfl
 
-private theorem reduct_template_l (N : FirstOrder.Structure.{0, 0, 0, u} (signature_l arity))
+private theoremₛ reduct_template_l (N)
     {Γ : SortContext ℒ} (v : Values N.Carrier Γ) :
     sourceEnv (reduct_l N) (templateEnv v : FirstOrder.Env N [] Γ)
       (fun {sort} (i : Variable [] sort) => nomatch i) (fun i => .fvar i) =
@@ -82,8 +82,8 @@ private theorem reduct_template_l (N : FirstOrder.Structure.{0, 0, 0, u} (signat
       | here => rfl
       | there i => exact ih i
 
-private theorem lift_open_correct_l (N : FirstOrder.Structure.{0, 0, 0, u} (signature_l arity))
-    {Γ : SortContext ℒ} (φ : FirstOrder.Formula ℒ [] Γ) (v : Values N.Carrier Γ) :
+private theoremₛ lift_open_correct_l (N)
+    .. (φ : FirstOrder.Formula ℒ [] Γ) (v) :
     (lift_open_l (arity := arity) φ).satisfies (templateEnv v : FirstOrder.Env N [] Γ) ↔
       φ.satisfies (templateEnv v : FirstOrder.Env (reduct_l N).model [] Γ) := by
   unfold lift_open_l
@@ -94,7 +94,7 @@ private noncomputable def free_arguments_l {σ : Signature.{0, 0, 0}} :
   | [] => .nil
   | k :: Γ => .cons (.fvar .here) ((free_arguments_l Γ).weakenFree k)
 
-private theorem free_arguments_eval_l {σ : Signature.{0, 0, 0}}
+private theoremₛ free_arguments_eval_l {σ : Signature.{0, 0, 0}}
     {M : FirstOrder.Structure.{0, 0, 0, u} σ} {Γ : SortContext σ} (v : Values M.Carrier Γ) :
     (free_arguments_l Γ).eval (templateEnv v : FirstOrder.Env M [] Γ) = v := by
   induction v with
@@ -123,7 +123,7 @@ noncomputable def expand_l (D : Definitions arity) (M : FirstOrder.Structure.{0,
     | .inl r, v => M.relInterp r v
     | .inr r, v => (template_l (D r)).satisfies (templateEnv v)
 
-private theorem definition_true_l (D : Definitions arity)
+private theoremₛ definition_true_l (D : Definitions arity)
     (M : FirstOrder.Structure.{0, 0, 0, u} ℒ) (r : R) :
     (definition_l D r).TrueIn (expand_l D M) := by
   apply Automation.ModelClosure.close_of_values
@@ -133,12 +133,12 @@ private theorem definition_true_l (D : Definitions arity)
   rw [free_arguments_eval_l]
   exact (lift_open_correct_l (expand_l D M) (template_l (D r)) v).symm
 
-theorem lift_true_l (D : Definitions arity) (M : FirstOrder.Structure.{0, 0, 0, u} ℒ)
+theoremₛ lift_true_l (D M)
     (s : Project.Sentence) : (lift_l arity s).TrueIn (expand_l D M) ↔ (fo_sentence s).TrueIn M := by
   balance [sentence_correct, reduct_l, expand_l, reduct_realizes_l]
 
 /-- 每个原模型都在原对象域上扩张成定义理论的模型。 -/
-theorem expands_l (D : Definitions arity) {T : Project.Theory}
+theoremₛ expands_l (D) {T : Project.Theory}
     {M : FirstOrder.Structure.{0, 0, 0, u} ℒ} (hM : FirstOrder.Theory.Models M (fo_theory T)) :
     FirstOrder.Theory.Models (expand_l D M) (theory_l D T) := by
   rintro φ (⟨s, hs, rfl⟩ | ⟨r, rfl⟩)
@@ -146,7 +146,7 @@ theorem expands_l (D : Definitions arity) {T : Project.Theory}
   · balance [definition_true_l]
 
 /-- 扩张中可证的原闭句在原理论中可证。 -/
-theorem conservative_l (D : Definitions arity) {T : Project.Theory} {s : Project.Sentence}
+theoremₛ conservative_l (D) {T} {s}
     (h : FirstOrder.Derives (theory_l D T) [] (lift_l arity s)) : Project.Derives T s := by
   apply FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule pure_symbols_l)
   intro M hM

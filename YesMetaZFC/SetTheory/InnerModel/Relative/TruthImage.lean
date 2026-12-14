@@ -13,10 +13,10 @@ universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
 /-- 对实际函数实数族，原最小传递种子的像仍是目标中的最小传递种子。 -/
-theorem real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
+theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {D B S : M.Domain} (trans : M.TransitiveSet D)
+    {D B S} (trans : M.TransitiveSet D)
     (reals : ∀ x, M.mem x B → Fn0_d D D x) (ne : ∃ x, M.mem x B) (tc : Tc_d B S) : Tc_d (e B) (e S) := by
   obtain_dep ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hM D B
   have eq := tc_unique_l hM.1 tc (rf_seed_l trans reals ne un un' seed)
@@ -73,7 +73,7 @@ open Definitional.Project Internal Descriptive Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem lr_truth_decode_l (hM : M.Models ZF) {ω B : M.Domain}
+theoremₛ lr_truth_decode_l (hM : M.Models ZF) {ω B : M.Domain}
     (space : Baire_d (kp_pair_l (ZF.modelsKP hM)) ω B)
     {n} {φ : Formula 1 n} (hc : φ.FreeClosed)
     {b : (lr_model_l hM).Domain} (eq : b.val = B) {x : Fin n → (lr_model_l hM).Domain}
@@ -91,12 +91,12 @@ theorem lr_truth_decode_l (hM : M.Models ZF) {ω B : M.Domain}
   obtain ⟨z,hz,rfl⟩ := (full b y).mp (eq.symm ▸ hy)
   exact sub z hz
 
-theorem Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
+theoremₛ Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ z, M.mem z a ∧ e z = y)
-    {D B : M.Domain} (trans : M.TransitiveSet D)
+    {D B} (trans : M.TransitiveSet D)
     (reals : ∀ f, M.mem f B → Fn0_d D D f) (ne : ∃ f, M.mem f B)
-    {n} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain} (truth : Dr_truth_d B φ x) :
+    {n} {φ} (hc) {x} (truth : Dr_truth_d B φ x) :
     Formula.satisfies (⟨Fin.cases (e B) (fun i => e (x i)),fun _ => e B⟩ : Env N (n+1))
       (dr_m φ .newest (fun i => .bound i.succ)) := by
   let ρ : Env M (n+1) := ⟨Fin.cases B x,fun _ => B⟩

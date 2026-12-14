@@ -30,7 +30,7 @@ noncomputable abbrev sg_structure : SetTheory.Structure.{u+1} := FirstOrderSeman
 attribute [local implicit_reducible] sg_model FirstOrderSemantics.reduct
 attribute [local simp] sg_structure FirstOrderSemantics.reduct sg_model
 
-theorem sg_extensional : Extensional sg_structure.{u} :=
+theoremₛ sg_extensional : Extensional sg_structure.{u} :=
   ⟨fun _ _ h => SG_set.ext h⟩
 
 attribute [local simp] Formula.satisfies_mem_iff Formula.satisfies_neg_iff
@@ -39,7 +39,7 @@ attribute [local simp] Formula.satisfies_mem_iff Formula.satisfies_neg_iff
   Formula.satisfies_subset_iff
 
 /-- 分离模式保留全部参数；只把正文的满足关系用作已经实现的分离谓词。 -/
-theorem sg_separation {n : Nat} (φ : UnarySchema n) :
+theoremₛ sg_separation {n} (φ : UnarySchema n) :
     sg_structure.{u}.SatisfiesSentence (Axioms.Schema.separation φ) := by
   rw [SetTheory.Structure.satisfiesSentence_iff]
   intro f
@@ -49,7 +49,7 @@ theorem sg_separation {n : Nat} (φ : UnarySchema n) :
   exact fun x => SG_set.separation x (φ.denote ⟨b, f⟩)
 
 /-- 收集对任意二元正文成立，不附加函数性或唯一性。 -/
-theorem sg_collection {n : Nat} (φ : BinarySchema n) :
+theoremₛ sg_collection {n} (φ : BinarySchema n) :
     sg_structure.{u}.SatisfiesSentence (Axioms.Schema.collection φ) := by
   rw [SetTheory.Structure.satisfiesSentence_iff]
   intro f
@@ -59,7 +59,7 @@ theorem sg_collection {n : Nat} (φ : BinarySchema n) :
   exact fun x => SG_set.collection x (φ.denote ⟨b, f⟩)
 
 /-- 原 Project ZFC 的每条公理在实际小图商中成立。 -/
-theorem sg_project_zfc : sg_structure.{u}.Models SetTheory.ZFC := by
+theoremₛ sg_project_zfc : sg_structure.{u}.Models SetTheory.ZFC := by
   refine ⟨sg_extensional, fun s h => ?_⟩
   rw [SetTheory.Structure.satisfiesSentence_iff]
   intro f
@@ -96,11 +96,11 @@ theorem sg_project_zfc : sg_structure.{u}.Models SetTheory.ZFC := by
           SG_set.choice.{u} x h.1 h.2)
 
 /-- 同一个载体和成员关系满足仓库现有的纯语言裸 ZFC 理论。 -/
-theorem sg_models_zfc : Logic.FirstOrder.Theory.Models sg_model.{u} PureModel.theory :=
+theoremₛ sg_models_zfc : Logic.FirstOrder.Theory.Models sg_model.{u} PureModel.theory :=
   (FirstOrderSemantics.models_iff sg_extensional SetTheory.ZFC).mpr sg_project_zfc
 
 /-- Lean 元层由实际小图模型证明原裸 ZFC 一致；无额外数学前提。 -/
-theorem zfc_consistent : Logic.FirstOrder.Derives.Consistent PureModel.theory ([] : Context ℒ []) :=
+theoremₛ zfc_consistent : Logic.FirstOrder.Derives.Consistent PureModel.theory ([] : Context ℒ []) :=
   Native.consistent sg_model.{0} sg_models_zfc
 
 end YesMetaZFC.Model.SmallGraph

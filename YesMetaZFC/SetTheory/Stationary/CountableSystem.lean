@@ -14,10 +14,10 @@ universe u v
 variable {M : Structure.{u}} {E : Structure.{v}}
 
 /-- 扩张中的低塔投影及成员关系是同一个上商的实际限制。 -/
-theorem fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
+theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω δ V₀ V W Q P R S : M.Domain} {G : M.Domain → Prop} {A q C L B H : E.Domain}
+    {ω δ V₀ V W Q P R S} {G} {A q C L B H}
     (hω : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) δ V₀)
     (carrier : Ct_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V₀ Q)
     (upper : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω W P)
@@ -49,38 +49,34 @@ theorem fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
     intro x hx
     obtain_dep ⟨r,hr,eq⟩ := (reps x).mp hx
     exact (quot.representatives x).mpr ⟨ct_factor_rep_l hZF r,hr,eq⟩
-  obtain_dep ⟨q',rel,restrict⟩ := ZF.exists_restriction hE J q A'
+  obtainₛ q', rel := ⟪q ↾ A'⟫ using J
   have image y : E.mem y B ↔ ∃ x, Rd_entry_d x y q' := by
     constructor
     · intro hy
       obtain_dep ⟨r,hr,ha,edge⟩ := (fe_stage_read_l hZF hE.1 e inj full quot stage y).mp hy
       let s : Ft_rep_m I G₀ := ⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨ha,r.generic⟩⟩
-      exact ⟨e r.graph,(restrict _ _).mpr ⟨(reps _).mpr ⟨s,hr,rfl⟩,edge⟩⟩
+      exact ⟨e r.graph,(rel.2 _ _).mpr ⟨(reps _).mpr ⟨s,hr,rfl⟩,edge⟩⟩
     · rintro ⟨x,hx⟩
-      obtain_dep ⟨hxA,edge⟩ := (restrict _ _).mp hx
+      obtain_dep ⟨hxA,edge⟩ := (rel.2 _ _).mp hx
       obtain ⟨r,hr,rfl⟩ := (reps x).mp hxA
       exact (fe_stage_read_l hZF hE.1 e inj full quot stage y).mpr
         ⟨ct_factor_rep_l hZF r,hr,r.generic.1,edge⟩
   have fn : Fn0_d A' B q' := by
     have fq := fn0_function_l (ZF.modelsKP hE) quot.function
-    refine fn0_of_function_l (ZF.modelsKP hE) ⟨⟨rel,fun x y z hy hz => ?_⟩,fun x => ?_,fun x hx => ?_⟩
-    · exact fq.1.2 x y z ((restrict x y).mp hy).2 ((restrict x z).mp hz).2
+    refine fn0_of_function_l (ZF.modelsKP hE) ⟨⟨rel.1,fun x y z hy hz => ?_⟩,fun x => ?_,fun x hx => ?_⟩
+    · exact fq.1.2 x y z ((rel.2 x y).mp hy).2 ((rel.2 x z).mp hz).2
     · constructor
       · intro hx
         obtain_dep ⟨y,_,hy⟩ := fq.2.2 x (into x hx)
-        exact ⟨y,(restrict x y).mpr ⟨hx,hy⟩⟩
+        exact ⟨y,(rel.2 x y).mpr ⟨hx,hy⟩⟩
       · rintro ⟨y,hy⟩
-        exact ((restrict x y).mp hy).1
+        exact ((rel.2 x y).mp hy).1
     · obtain_dep ⟨y,_,hy⟩ := fq.2.2 x (into x hx)
-      have edge := (restrict x y).mpr ⟨hx,hy⟩
+      have edge := (rel.2 x y).mpr ⟨hx,hy⟩
       exact ⟨y,(image y).mpr ⟨x,edge⟩,edge⟩
-  let ρ : Env E 1 := ⟨fun _ => L,fun _ => B⟩
-  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
-  obtain_dep ⟨L',relation,read⟩ := ZF.exists_setRelationOn_of_denote hE J φ ρ B
-  have lr x y : Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := by
-    exact (read x y).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      readₛ rd_entry0_sat_l hE.1 ((ρ.push x).push y) (.bound 1) .newest (.bound 2))
-  refine_pack ⟨A',q',L',⟨reps,fn,image,?_,?_,?_⟩,restrict,lr⟩
+  obtainₛ L', relation, edge := ⟪x, y ∈ B | Rd_entry_d(x, y, L)⟫ using J
+  have lr x y : Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := edge x y
+  refine_pack ⟨A',q',L',⟨reps,fn,image,?_,?_,?_⟩,rel.2,lr⟩
   · intro p hp
     obtain_dep ⟨x,y,code⟩ := relation.1 p hp
     obtain_dep ⟨hx,hy,_⟩ := (lr x y).mp ⟨p,code,hp⟩
@@ -88,7 +84,7 @@ theorem fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   · intro r s x y hr hs rx sy
     let rt := ct_factor_rep_l hZF r
     let st := ct_factor_rep_l hZF s
-    have highEq := quot.equality rt st x y hr hs ((restrict _ _).mp rx).2 ((restrict _ _).mp sy).2
+    have highEq := quot.equality rt st x y hr hs ((rel.2 _ _).mp rx).2 ((rel.2 _ _).mp sy).2
     apply highEq.trans
     let k := ct_factor_l hZF lowOrder low highOrder high
     have mon := ct_factor_injective_l hZF lowOrder low highOrder high hω rank carrier upper
@@ -99,7 +95,7 @@ theorem fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   · intro r s x y hr hs rx sy
     rw [lr,and_iff_right (fn.bound_l rx).2,and_iff_right (fn.bound_l sy).2]
     refine (quot.membership (ct_factor_rep_l hZF r) (ct_factor_rep_l hZF s) x y hr hs
-      ((restrict _ _).mp rx).2 ((restrict _ _).mp sy).2).trans ?_
+      ((rel.2 _ _).mp rx).2 ((rel.2 _ _).mp sy).2).trans ?_
     balance [ct_factor_member_l, ft_class_l]
 
 end YesMetaZFC.SetTheory.Stationary
@@ -120,7 +116,7 @@ local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "𝕀" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 从实际 Woodin 列生产主条件及原始极限所需背景；保留第一低塔的全部相容性。 -/
-theorem sh14_context_l {ω η L o δ V ρ K m W P R : M.Domain}
+theoremₛ sh14_context_l {ω η L o δ V ρ K m W P R}
     (hω : M.IsOmega ω) (fn : M.IsSetFunctionFromTo 𝕀 η ω L)
     (woodin : ∀ i δ, Rd_entry_d i δ η → Woodin_d 𝕀 δ)
     (increasing : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
@@ -137,7 +133,7 @@ theorem sh14_context_l {ω η L o δ V ρ K m W P R : M.Domain}
   exact_pack ⟨U,a,power,condition,compatible,fun G generic ga =>
     ⟨hω,rankm,carrier,order,generic,ga,union,(fun X hx => (members X).mp hx),power,fn,woodin,rankρ,bound,below⟩⟩
 
-theorem sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q : M.Domain} {G : M.Domain → Prop}
+theoremₛ sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q} {G}
     (hω : M.IsOmega ω) (rank : V_d 𝕀 m V) (carrier : Ft_carrier_d 𝕀 ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
     (generic : Generic_d M P R P G) (measurable : Measurable_d 𝕀 m)
@@ -147,7 +143,7 @@ theorem sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q : M.Domain} {G : 
     (small : Ct_carrier_d 𝕀 ω W Q)
     (hE : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {A q C L U f B : E.Domain} (quot : Fe_quotient_d Z₀ (G := G) e V A q C L) (iso : Wc_iso_d C L U f)
+    {A q C L U f B} (quot : Fe_quotient_d Z₀ (G := G) e V A q C L) (iso : Wc_iso_d C L U f)
     (stage : Fe_stage_d (e V) A q (e Q) B) :
     (∃ x, E.mem x B) ∧ ∃ S, (∀ p r, Entry_d M p r S ↔ M.mem p Q ∧ M.mem r Q ∧ Ft_le_d (M := M) p r) ∧
       Generic_d M Q S Q (fun p => M.mem p Q ∧ G p) ∧ ∃ H, E.mem H U ∧
@@ -171,10 +167,10 @@ theorem sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q : M.Domain} {G : 
   have hzV := ZF.v_ordinal_mem_l 𝕀 Z₀ rank hz
   have algebra := sc_v_algebra_l hZFC limitm rank
   obtain_dep ⟨s,hsV,pair⟩ := algebra.pair z z hzV hzV
-  obtain_dep ⟨g,fn,_⟩ := ZF.exists_constantFunction Z₀ 𝕀 (source := p) ((pair z).mpr (Or.inl rfl))
+  obtainₛ g, fn, _ := ⟪p ↦ z⟫ using 𝕀 via ((pair z).mpr (Or.inl rfl))
   obtain_dep ⟨T,hTV,product⟩ := algebra.product p s hpV hsV
   have hgV := v_subset_mem_l 𝕀 rank hTV (fun t ht => (product t).mpr ((fn0_of_function_l (ZF.modelsKP Z₀) fn).1 t ht))
-  obtain ⟨Wₚ,up⟩ := KP.exists_union (ZF.modelsKP Z₀) p
+  obtainₛ Wₚ, up := ⟪⋃p⟫
   let r : Ft_rep_m 𝕀 G := ⟨p,Wₚ,up,g,fn.1,fn.2.1,gp⟩
   have bounded : Fe_bounded_d Z₀ V r := ⟨hgV,(fn0_of_function_l (ZF.modelsKP Z₀) fn).mono_target_l (v_transitive_l 𝕀 rank s hsV)⟩
   obtain_dep ⟨x,_,ex⟩ := quot.function.2.1 (e g) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)

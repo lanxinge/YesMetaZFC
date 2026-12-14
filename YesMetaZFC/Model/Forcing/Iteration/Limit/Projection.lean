@@ -14,15 +14,15 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 由模型内的阶段序列实际装配支撑极限，返回精确条件式、序关系及共同顶。 -/
-theorem row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
+theoremₛ row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
     (hω : M.IsOmega ω) (hσ : M.IsUnionOf σ δ) (k : Bool) : ∃ D V,
       Row_limit_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H σ D V ∧
       Row_stage_d M σ D V e := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨X, hX⟩ := ZF.exists_range_of_setFunction hZF I h.conditions.2.1 h.conditions.2.2
-  obtain_dep ⟨Y, hY⟩ := KP.exists_union (ZF.modelsKP hZF) X
-  obtain_dep ⟨Z, hZ⟩ := KP.exists_union (ZF.modelsKP hZF) Y
+  obtainₛ X, hX := ⟪ranₛ(F)⟫ via h.conditions.2
+  obtainₛ Y, hY := ⟪⋃X⟫
+  obtainₛ Z, hZ := ⟪⋃Y⟫
   have bounded p (hp : Row_lim_d I k ω σ F p) : M.MemberSubset p Z := by
     intro v hv
     obtain_dep ⟨i, s, his⟩ := hp.1.graph v hv
@@ -32,19 +32,11 @@ theorem row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
     obtain_dep ⟨w, hw, hwa⟩ := (hap.2 i s).mpr ⟨hiα, v, his, hv⟩
     have hva := (kpair_unique_l M hZF.1 hw his) ▸ hwa
     exact (hZ v).mpr ⟨a, (hY a).mpr ⟨B, (hX B).mpr ⟨α, hB⟩, ha⟩, hva⟩
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF Z
-  let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push σ).push F
-  let φ : UnarySchema 3 := { code := closedₛ row_lim_m k (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ P
-  have hD p : M.mem p D ↔ Row_lim_d I k ω σ F p := by
-    refine (hD' p).trans ?_
-    simp only [schema_read, φ, row_lim_sat_l I hZF.1]
-    exact ⟨And.right, fun hp => ⟨(hP p).mpr (bounded p hp), hp⟩⟩
-  let η : Env M 1 := ⟨fun _ => H, fun _ => H⟩
-  let ψ : BinarySchema 1 := { code := closedₛ row_lim_le_m (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨V, hGraph, hV'⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η D
-  have hV p q : Entry_d M p q V ↔ M.mem p D ∧ M.mem q D ∧ Row_lim_le_d I H p q :=
-    (hV' p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ row_lim_le_sat_l I hZF.1 _ _ _ _)
+  obtainₛ P, hP := ⟪𝒫(Z)⟫
+  obtainₛ D, hD' := ⟪p ∈ P | Row_lim_d[k] (ω, σ, F, p)⟫ using I
+  have hD p : M.mem p D ↔ Row_lim_d I k ω σ F p :=
+    (hD' p).trans ⟨And.right, fun hp => ⟨(hP p).mpr (bounded p hp), hp⟩⟩
+  obtainₛ V, hGraph, hV := ⟪p, q ∈ D | Row_lim_le_d(H, p, q)⟫ using I
   have pre {p α B a} (hp : M.mem p D) (hB : Entry_d M α B F) (ha : M.IsRestrictionOf I a p α) : M.mem a B :=
     row_lim_prefix_l I hZF.1 ((hD p).mp hp) hB ha
   have stage α R (hR : Entry_d M α R H) : ∃ B, Entry_d M α B F ∧ Row_stage_d M α B R e := by
@@ -98,7 +90,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
+theoremₛ row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
     (hω : M.IsOmega ω)
     (hLimit : Row_limit_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H σ D V)
@@ -154,7 +146,7 @@ theorem row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
       obtain_dep ⟨T, hT⟩ := (h.relations.2.2 β).mp (idx hQ)
       obtain_dep ⟨b, _, hb⟩ := hp'.2.2 β Q hQ
       obtain_dep ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
-      obtain_dep ⟨x, hx⟩ := ZF.exists_restriction hZF I r β
+      obtainₛ x, hx := ⟪r ↾ β⟫ using I
       exact ⟨x, (step β Q T hQ hT x b c hx hb hc).1, hx⟩
     refine ⟨hrD, (hV r p).mpr ⟨hrD, hp, ?_⟩, (hV r q).mpr ⟨hrD, hqD, ?_⟩⟩
     · intro β T hT x b hx hb
@@ -219,7 +211,7 @@ theorem row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
       obtain_dep ⟨d, hdc, hdd⟩ := hd c hc
       refine ⟨d, hdc, fun z hz => ?_⟩
       obtain_dep ⟨r, hr⟩ := row_splice_exists_l M hZF α d p
-      obtain_dep ⟨r', hr'⟩ := ZF.exists_restriction hZF I r β
+      obtainₛ r', hr' := ⟪r ↾ β⟫ using I
       have he := row_splice_unique_l M hZF.1
         (row_splice_cut_l hZF.1 hαβ (hs.rows d hdc.1).graph (hs.rows d hdc.1).domain hr'.1 hx.2 hr'.2 hr) hz
       subst r'

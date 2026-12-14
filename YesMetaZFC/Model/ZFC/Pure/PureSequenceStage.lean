@@ -33,7 +33,7 @@ noncomputable def filterInterpretation : Interpretation S ℒ where
   function := filterFunction
   relation := PureNaturalRelations.interpretation.relation
 
-theorem filter_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ filter_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional filterInterpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.nonemptyFiniteSequenceSpace, .recursiveSequenceSpace]
     (PureCollectionStage.functional hℳ) ?_ ?_
@@ -44,7 +44,7 @@ theorem filter_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models 
 noncomputable def filterExpansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion filterInterpretation ℳ :=
   expansion (filter_functional hℳ)
 
-theorem filter_realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (filterExpansion hℳ) :=
+theoremₛ filter_realizes .. (hℳ) : Realizes (filterExpansion hℳ) :=
   expansion_realizes (filter_functional hℳ)
 
 noncomputable def omegaSpec : Formula S [] [s,s,s,s] :=
@@ -53,11 +53,11 @@ noncomputable def omegaSpec : Formula S [] [s,s,s,s] :=
 
 noncomputable def omegaGraph : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula filterInterpretation omegaSpec
 
-theorem omega_dependencies_covered :
+theoremₛ omega_dependencies_covered :
     formulaCovered filterCovered PureNaturalRelations.relationCovered omegaSpec = true := rfl
 
 /-- 原定义为递归序列族的并集；其纯图在任意输入上都有唯一输出。 -/
-theorem omega_functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ omega_functional .. (hℳ)
     (source seed recursion : Carrier ℳ) :
     ∃ output, omegaGraph.satisfies (templateEnv (.cons output (.cons source (.cons seed (.cons recursion .nil))))) ∧
       ∀ other, omegaGraph.satisfies (templateEnv (.cons other (.cons source (.cons seed (.cons recursion .nil))))) → other = output := by
@@ -85,7 +85,7 @@ noncomputable def interpretation : Interpretation S ℒ where
   function := functionGraph
   relation := PureNaturalRelations.interpretation.relation
 
-theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ functional .. (hℳ) :
     Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.omegaRecursiveSequence]
     (filter_functional hℳ) ?_ ?_
@@ -100,30 +100,30 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
-theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes .. (hℳ) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
-theorem transfer_from_collection {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {parameters : SortContext S} (spec : Formula S [] parameters)
+theoremₛ transfer_from_collection .. (hℳ)
+    {parameters} (spec : Formula S [] parameters)
     (hTranslate : openFormula interpretation spec = openFormula PureCollectionStage.interpretation spec)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     spec.satisfies (templateEnv args : Env (PureCollectionStage.expansion hℳ).model [] parameters) ↔
       spec.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureCollectionStage.realizes hℳ, realizes hℳ]
 
-theorem filter_graph_equation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
+theoremₛ filter_graph_equation {symbol}
     (primitive : PureSequenceFilters.Primitive symbol) :
     interpretation.function symbol = PureSequenceFilters.graph primitive := by
   cases primitive <;> rfl
 
-theorem filter_translation {symbol : Nonlogical.BasicSetTheory.FunctionSymbol}
-    (primitive : PureSequenceFilters.Primitive symbol) :
+theoremₛ filter_translation ..
+    (primitive) :
     openFormula interpretation (PureSequenceFilters.specification primitive) =
       openFormula PureCollectionStage.interpretation (PureSequenceFilters.specification primitive) := by
   cases primitive <;> rfl
 
-theorem filter_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.FunctionSymbol} (primitive : PureSequenceFilters.Primitive symbol)
+theoremₛ filter_specification .. (hℳ)
+    {symbol} (primitive)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) symbol ((PureSequenceFilters.specification primitive)) args output := by
   apply ((realizes hℳ).function symbol args output).symm.trans
@@ -132,8 +132,7 @@ theorem filter_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Mode
     (transfer_from_collection hℳ _ (filter_translation primitive) (.cons output args))
 
 /-- 最后加入的 ω 算子逐参数满足原并集规格。 -/
-theorem omega_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    (source seed recursion output : Carrier ℳ) :
+theoremₛ omega_specification .. (hℳ source seed recursion output) :
     FunctionSpecification (expansion hℳ) .omegaRecursiveSequence (omegaSpec) (.cons source (.cons seed (.cons recursion .nil))) output := by
   apply ((realizes hℳ).function .omegaRecursiveSequence (.cons source (.cons seed (.cons recursion .nil))) output).symm.trans
   have hTranslation : openFormula interpretation omegaSpec = omegaGraph := rfl
@@ -142,13 +141,13 @@ theorem omega_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Model
   rw [hTranslation] at h
   exact h
 
-theorem inherited_round_one {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
+theoremₛ inherited_round_one {symbol}
     (primitive : PureRoundOneRelations.Primitive symbol) :
     interpretation.relation symbol = openFormula interpretation (PureRoundOneRelations.condition primitive) := by
   cases primitive <;> rfl
 
-theorem round_one_definition_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
+theoremₛ round_one_definition_correct .. (hℳ)
+    {symbol} (primitive)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
   balance [realizes_definition, realizes, inherited_round_one]

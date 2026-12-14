@@ -11,20 +11,20 @@ set_option autoImplicit false
 noncomputable def radix (wide : Bool) : Nat := if wide then 256 else 128
 noncomputable def relation (wide : Bool) : Nat := if wide then 1 else 0
 
-theorem radix_pos (wide : Bool) : 0 < radix wide := by cases wide <;> decide
+theoremₛ radix_pos (wide : Bool) : 0 < radix wide := by cases wide <;> decide
 
-theorem affine_rules (wide : Bool) : rulesFor rules (relation wide) =
+theoremₛ affine_rules (wide) : rulesFor rules (relation wide) =
     [affineBase (relation wide) (radix wide), affineStep (relation wide) (radix wide)] := by
   cases wide <;> rfl
 
-theorem accept_head (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
+theoremₛ accept_head (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (hVariables : ∀ i, i ∈ rule.head.variables)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
   Acceptance.of_rule rule hRule values (fun i => rule.head.variable_le values (hVariables i)) hGuards hPremises
 
-theorem affine_accept (wide : Bool) (digit tail : Nat) (hDigit : digit < radix wide) :
+theoremₛ affine_accept (wide) (digit tail : Nat) (hDigit : digit < radix wide) :
     Acceptance rules (nodeValue (relation wide) [digit, tail, digit + radix wide * tail]) := by
   induction tail with
   | zero =>
@@ -46,7 +46,7 @@ theorem affine_accept (wide : Bool) (digit tail : Nat) (hDigit : digit < radix w
     simpa [Nat.mul_succ, Nat.add_assoc] using h
 
 /-- 数字范围和数值结果均纳入拒绝，不接受超出基数的非规范数字。 -/
-theorem affine_reject (wide : Bool) (digit tail output : Nat)
+theoremₛ affine_reject (wide) (digit tail output : Nat)
     (hBad : ¬ (digit < radix wide ∧ digit + radix wide * tail = output)) :
     Rejection rules (nodeValue (relation wide) [digit, tail, output]) := by
   induction tail using Nat.strongRecOn generalizing output with
@@ -87,10 +87,10 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket Intri
 open ObjectHorn
 set_option autoImplicit false
 
-theorem list_bounds (values : List Nat) (upper : Nat) (h : ∀ v ∈ values, v ≤ upper) :
+theoremₛ list_bounds (values : List Nat) (upper : Nat) (h : ∀ v ∈ values, v ≤ upper) :
     ∀ i : Fin values.length, values[i] ≤ upper := fun i => h (values[i]) (List.mem_of_getElem rfl)
 
-theorem token_small_accept (n tail : Nat) (hn : n < 128) :
+theoremₛ token_small_accept (n tail : Nat) (hn : n < 128) :
     Acceptance rules (nodeValue 2 [n, tail, n + 256 * tail]) := by
   have h := accept_head tokenSmall (by table_mem)
     (fun i : Fin 3 => [n, tail, n + 256 * tail][i])
@@ -100,7 +100,7 @@ theorem token_small_accept (n tail : Nat) (hn : n < 128) :
         exact affine_accept true n tail (by dsimp [radix]; omega))
   exact h
 
-theorem token_large_accept (digit rest tail : Nat) (hDigit : digit < 128) (hRest : 0 < rest)
+theoremₛ token_large_accept (digit rest tail : Nat) (hDigit : digit < 128) (hRest : 0 < rest)
     (hRec : Acceptance rules (nodeValue 2 [rest, tail, token rest tail])) :
     Acceptance rules (nodeValue 2 [digit + 128 * rest, tail, digit + 128 + 256 * token rest tail]) := by
   let output := digit + 128 + 256 * token rest tail
@@ -135,7 +135,7 @@ theorem token_large_accept (digit rest tail : Nat) (hDigit : digit < 128) (hRest
           exact affine_accept true (digit + 128) (token rest tail) (by dsimp [radix]; omega))
   exact h
 
-theorem token_accept (n tail : Nat) : Acceptance rules (nodeValue 2 [n, tail, token n tail]) := by
+theoremₛ token_accept (n tail) : Acceptance rules (nodeValue 2 [n, tail, token n tail]) := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     by_cases h : n < 128
@@ -148,7 +148,7 @@ theorem token_accept (n tail : Nat) : Acceptance rules (nodeValue 2 [n, tail, to
       rw [Nat.mod_add_div] at hValue hAccept
       rwa [hValue]
 
-theorem token_reject (n tail output : Nat) (hBad : token n tail ≠ output) :
+theoremₛ token_reject (n tail output : Nat) (hBad : token n tail ≠ output) :
     Rejection rules (nodeValue 2 [n, tail, output]) := by
   induction n using Nat.strongRecOn generalizing tail output with
   | ind n ih =>

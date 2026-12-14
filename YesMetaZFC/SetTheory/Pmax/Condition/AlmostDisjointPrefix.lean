@@ -6,7 +6,7 @@ open InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G : M.Domain}
+theoremₛ co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G}
     (hw : M.IsOmega ω) (base : Co_ad_rows_d ω B) (ord : M.IsOrdinal α) (fn : Fn0_d α D G)
     (single : ∀ F y z, co_ad_step_s.schema.denote (co_ad_step_env_l S s ω κ B) F y →
       co_ad_step_s.schema.denote (co_ad_step_env_l S s ω κ B) F z → y = z)
@@ -45,7 +45,7 @@ theorem co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G : M.Domain}
       exact ⟨b,bw,fun m my mz => h m mz my⟩
 
 /-- 用自然数无界性把按指标的几乎不交性变为实际单射，并认证实际值域。 -/
-theorem co_ad_rows_range_l (K : M.Models KP) {ω G F : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_ad_rows_range_l (K : M.Models KP) {ω G F} (hw)
     (rows : Co_ad_rows_d ω G) (fn : M.IsSetFunction (kp_pair_l K) G) (ran : M.IsRangeOf (kp_pair_l K) F G) :
     (∀ i j y, Rd_entry_d i y G → Rd_entry_d j y G → i = j) ∧ Co_ad_family0_d ω F := by
   refine ⟨?_,?_⟩

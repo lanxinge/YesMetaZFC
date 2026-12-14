@@ -12,7 +12,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在小模型中实际分离正集及包含关系。泛型在同一个源幂集上直接成为相对超滤。 -/
-theorem il_ideal_generic_l {κ D c R P J : M.Domain} (tr : M.TransitiveSet D)
+theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
     (src : Smem_d I c D R) (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (kD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D) (power : FilterZF.Source_d D κ P)
     (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨κ,kD⟩ ⟨J,jD⟩) :
@@ -53,7 +53,7 @@ theorem il_ideal_generic_l {κ D c R P J : M.Domain} (tr : M.TransitiveSet D)
   have q p : M.mem p Q ↔ M.mem p P ∧ ¬ M.mem p J := pos p
   have kQ := (q κ).mpr ⟨field.top,proper⟩
   obtain_dep ⟨T,order,O,rels⟩ := id_quotient_order_l (ZF.modelsKP Z) Q
-  obtain_dep ⟨B,prod⟩ := KP.kprod_exists_l (ZF.modelsKP Z) Q Q
+  obtainₛ B, prod := ⟪Q ×ₖ Q⟫
   have bD := closed .prod Q Q Q qD qD qD B (fun p => (prod p).trans
     ⟨fun ⟨a,ha,b,hb,ab⟩ => ⟨a,b,ha,hb,ab⟩,fun ⟨a,b,ha,hb,ab⟩ => ⟨a,ha,b,hb,ab⟩⟩)
   let ψ : Delta0UnarySchema 1 := {

@@ -18,8 +18,8 @@ noncomputable def Pr_values_l {n m : Nat} (a : Fin n → M.Domain) (b : Fin m �
     Fin (n + m + 1) → M.Domain := Fin.lastCases u (Fin.addCases a b)
 
 /-- 内部序数加法在标准有限数码上与宿主自然数加法一致。 -/
-theorem pr_num_add_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
-    {n m : Nat} {N P K : M.Domain} (hN : Num_d n N) (hP : Num_d m P)
+theoremₛ pr_num_add_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
+    {n m} {N P K} (hN : Num_d n N) (hP : Num_d m P)
     (h : M.IsOrdinalAddition I K N P) : Num_d (n + m) K := by
   induction m generalizing P K with
   | zero =>
@@ -32,9 +32,9 @@ theorem pr_num_add_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
     exact ⟨K', ih hP' add, step⟩
 
 /-- 真实拼接与补全一次给出全部规范坐标条目，并同时读取所有内部公式码。 -/
-theorem wt_parameters_env_l (hZF : M.Models ZF) {ω c X B u N p s : M.Domain}
-    (hω : M.IsOmega ω) {n m : Nat} (a : Fin n → M.Domain) (b : Fin m → M.Domain)
-    (hN : Num_d n N) (hs : Wt_seq_d I a s) (hp : Wt_seq_d I b p)
+theoremₛ wt_parameters_env_l (hZF) {ω c X B u N p s}
+    (hω) {n m} (a : Fin n → M.Domain) (b : Fin m → M.Domain)
+    (hN) (hs : Wt_seq_d I a s) (hp : Wt_seq_d I b p)
     (ha : ∀ i, M.mem (a i) X) (hb : ∀ i, M.mem (b i) B)
     (hBX : M.MemberSubset B X) (hu : M.mem u X) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧
@@ -85,29 +85,26 @@ noncomputable def pr_env_l {X R : M.Domain} (hX : ∃ x, M.mem x X) {n m : Nat}
   free _ := ⟨u, hu⟩
 
 /-- 对编译器实际产生的码，拼接真值精确等于源公式的参数真值。 -/
-theorem pr_compile_read_l (hZF : M.Models ZF) {ω c X R B u N p s q l F k : M.Domain}
-    (hω : M.IsOmega ω) (hM : Smdl_d I c X R) {n m d : Nat}
+theoremₛ pr_compile_read_l (hZF) {ω c X R B u N p s q l F k}
+    (hω) (hM : Smdl_d I c X R) {n m d}
     (φ : Formula d (n + m + 1)) (v : Fin (n + m + 1) → M.Domain)
     (hq : Sformula_d I ω q l F k) (hv : ∀ i, Num_d i.val (v i))
     (compile : Scompile_d I ω l F k v φ)
-    (a : Fin n → M.Domain) (b : Fin m → M.Domain)
-    (hN : Num_d n N) (hs : Wt_seq_d I a s) (hp : Wt_seq_d I b p)
-    (ha : ∀ i, M.mem (a i) X) (hb : ∀ i, M.mem (b i) B)
-    (hBX : M.MemberSubset B X) (hu : M.mem u X) :
+    (a b hN hs hp ha hb hBX hu) :
     Mc_truth_d I ω c X B u N q p s ↔ Definitional.Semantics.satisfies Semantics.interpretation
       (pr_env_l I (R := R) hM.2.1 a b u ha (fun i => hBX (b i) (hb i)) hu) φ := by
   obtain_dep ⟨f, ff, truth, entries⟩ := wt_parameters_env_l I hZF hω a b hN hs hp ha hb hBX hu
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   exact (truth q).trans ((satisfies_decode_l I hZF.1 hM hq hE).trans
     (compile X R hM.2.1 E hE f ((hE f).mpr ff)
       (pr_env_l I (R := R) hM.2.1 a b u ha (fun i => hBX (b i) (hb i)) hu)
       (fun i => entries i (v i) (hv i))))
 
 /-- 源公式只编译一次，同一码统一读取任意两段标准有限参数及末槽默认点。 -/
-theorem pr_source_compile_l (hZF : M.Models ZF) {ω c X R B u : M.Domain}
-    (hω : M.IsOmega ω) (hM : Smdl_d I c X R) {n m d : Nat}
-    (φ : Formula d (n + m + 1)) (hφ : φ.FreeClosed)
-    (hBX : M.MemberSubset B X) (hu : M.mem u X) :
+theoremₛ pr_source_compile_l (hZF) ..
+    (hω hM)
+    (φ) (hφ : φ.FreeClosed)
+    (hBX hu) :
     ∃ q l F k, Sformula_d I ω q l F k ∧
       ∀ (a : Fin n → M.Domain) (b : Fin m → M.Domain) N p s,
         Num_d n N → Wt_seq_d I a s → Wt_seq_d I b p →

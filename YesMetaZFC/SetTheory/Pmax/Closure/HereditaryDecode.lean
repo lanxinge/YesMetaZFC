@@ -18,8 +18,8 @@ set_predicate Cl_hc_ranks_d / cl_hc_ranks_m (ω κ) in M using K, K.1 :=
     ∃ θ ∈ κ, ∃ F, Cl_hc_rank0_d(A,θ,F)⟫
 
 /-- 同一个弱工作行的可数传递域有严格低于其第一不可数序数的内部秩。 -/
-theorem cl_hc_ranks_l (K : M.Models KP) (sep : Sep_schema_d M)
-    (wf : WellFounded M.mem) {ω κ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cl_hc_ranks_l (K : M.Models KP) (sep : Sep_schema_d M)
+    (wf : WellFounded M.mem) {ω κ} (hw : M.IsOmega ω)
     (height : M.IsHartogsNumber (kp_pair_l K) κ ω) : Cl_hc_ranks_d ω κ := by
   intro A tr h
   obtain_dep ⟨θ,F,ord,fn,onto,dec⟩ := kp_set_membership_rank_l K sep wf A
@@ -33,7 +33,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 秩取值落在已解码的临界初段时，按该初段归纳得到整个内部传递域的实际坍塌。 -/
-theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
+theoremₛ cl_hc_rank_collapse_l {W T B b}
     (ne : ∃ x, M.mem x W)
     (below : ∀ x, M.mem x B ↔ M.mem x W ∧ Rd_entry_d x b T)
     (initial : Cl_initial_d B W T)
@@ -45,11 +45,7 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
     ∃ D Y e, (∀ x, M.mem x D ↔ M.mem x W ∧ Rd_entry_d x A.val T) ∧
       Cl_initial_d D W T ∧ Wc_iso_d D T Y e := by
   let N := smdl_structure_l I (R := T) ne
-  let ρ : Env M 2 := ⟨Fin.cases A.val (fun _ => T),fun _ => W⟩
-  let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
-  obtain_dep ⟨D,cut⟩ := KP.separation_exists_d K φ ρ W
-  have d x : M.mem x D ↔ M.mem x W ∧ Rd_entry_d x A.val T :=
-    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+  obtainₛ D, d := ⟪x ∈ W | rd_entry0_sat_l(x, ⌜A.val⌝ₛ, T)⟫ via₀ K
   let x₀ (x : {x // M.mem x D}) : N.Domain := ⟨x.val,((d x.val).mp x.property).1⟩
   have xa (x : {x // M.mem x D}) : N.mem (x₀ x) A := ((d x.val).mp x.property).2
   have down : Cl_initial_d D W T := ⟨fun x hx => ((d x).mp hx).1,fun x xd y yw yx =>
@@ -94,8 +90,8 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
   exact_pack ⟨D,Y,e,d,down,iso⟩
 
 /-- 共同商的一个原始行保留内部有界秩，因而其全部内部可数传递域可以解码。 -/
-theorem cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (cover : Cl_work_cover_d Z ω δ X)
+theoremₛ cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B}
+    (wf : WellFounded M.mem) (hw) (cover : Cl_work_cover_d Z ω δ X)
     (src : Smem_d I c Y S) (tr : M.TransitiveSet Y) (yX : M.mem Y X) (dX : M.mem δ X)
     (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP)
     (sep : Sep_schema_d (smdl_structure_l I (R := S) src.1.2.1)) (ωY : M.mem ω Y) (δY : M.mem δ Y)
@@ -106,7 +102,7 @@ theorem cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B : M.Domain}
     (model : Rp_model_d I δ X U R o G P C T)
     (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
     (kb : Rd_entry_d k b P) (read : ∀ n y, Rd_entry_d n y k ↔ M.mem n δ ∧ y = δ) (bW : M.mem b W)
-    (initial : Cl_initial_d B W T) (below : ∀ x, M.mem x B ↔ M.mem x W ∧ Rd_entry_d x b T)
+    (initial below)
     (well : WellFounded (fun x y : {x // M.mem x B} => Rd_entry_d x.val y.val T)) :
     let N := smdl_structure_l I (R := T) (show ∃ x, M.mem x W from ⟨b,bW⟩)
     N.Models KP ∧ ∃ w : N.Domain, (∃ g, M.mem g G ∧ Rd_entry_d g w.val P ∧
@@ -152,7 +148,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 引理 4.1 在实际同时后继的每个原始行成立。源内第一不可数序数由原条件末腿给出。 -/
-theorem Cl_limit_row_table_d.successor_hc_l {ω Ω z δ a E F N J X U R G c P C T D k b B i Y W : M.Domain}
+theoremₛ Cl_limit_row_table_d.successor_hc_l {ω Ω z δ a E F N J X U R G c P C T D k b B i Y W}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R)

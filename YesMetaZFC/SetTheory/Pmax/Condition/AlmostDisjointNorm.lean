@@ -7,16 +7,16 @@ open Definitional.Project InnerModel Relative Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {L : Structure.{v}}
 
-theorem co_ad_family0_delta_l {n} (ω F : Term n) : (co_ad_family0_m ω F).IsDelta0 :=
+theoremₛ co_ad_family0_delta_l {n} (ω F : Term n) : (co_ad_family0_m ω F).IsDelta0 :=
   .conj (.forallMem _ (.conj (.atom ..) (.forallMem _ (.existsMem _ (.mem ..)))))
     (.forallMem _ (.forallMem _ (.imp (.neg (.atom ..)) (.existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))))))
 
 /-- 在实际相对构造类内从自然数分块开始，按原 Hartogs 条款构造整个长度 κ 的规范族。
     每一阶段的前缀由已经存在的局部递归证书收集，因而同一构造同时覆盖后继和极限。 -/
-theorem co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Models KPi)
+theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Models KPi)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
-    (sep : Sep_schema_d L) {ω κ a x S : L.Domain} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
+    (sep : Sep_schema_d L) {ω κ a x S} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
     (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ) (seed : Co_parameter_seed0_d κ a x S)
     (count : Co_constructible_omega_d (KPi.models_iff_l.mp K).1 S ω κ) :
     let E := la_model_l S K
@@ -162,14 +162,14 @@ variable {M : Structure.{u}} {L : Structure.{v}}
 noncomputable def co_ad_rc_m {n} (S s ω κ B i r : Term n) : Formula 1 n :=
   binary_pred_m (rc_value_s co_ad_step_s).schema (fun j => [S,s,ω,κ,B].get j) i r
 
-@[simp] theorem co_ad_rc_m_freeClosed {n} (S s ω κ B i r : Term n)
+@[simp] theoremₛ co_ad_rc_m_freeClosed {n} (S s ω κ B i r : Term n)
     (hS : S.freeSupport = []) (hs : s.freeSupport = []) (hω : ω.freeSupport = [])
     (hκ : κ.freeSupport = []) (hB : B.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
     (co_ad_rc_m S s ω κ B i r).FreeClosed := by
   exact binary_pred_closed_l _ _ _ _
     (Fin.cases hS (Fin.cases hs (Fin.cases hω (Fin.cases hκ (Fin.cases hB (fun j => Fin.elim0 j)))))) hi hr
 
-theorem co_ad_rc_sat_l (K : M.Models KP) {n} (ρ : Env M n) (S s ω κ B i r : Term n) :
+theoremₛ co_ad_rc_sat_l (K : M.Models KP) .. (ρ : Env M n) (S s ω κ B i r) :
     Formula.satisfies ρ (co_ad_rc_m S s ω κ B i r) ↔
       Rc_value_d co_ad_step_s (co_ad_step_env_l (S.eval ρ) (s.eval ρ) (ω.eval ρ) (κ.eval ρ) (B.eval ρ))
         (i.eval ρ) (r.eval ρ) := by
@@ -187,7 +187,7 @@ set_predicate Co_ad_norm_d / co_ad_norm_m (ω κ a x G) in M using K, K.1 :=
     kpair0_sat_l(s,S,O) ∧ Co_ad_base_d(ω,B) ∧ Fn0_d(κ,F,G) ∧
     ∀ i ∈ κ, ∀ y ∈ F, rd_entry0_sat_l(i,y,G) → co_ad_rc_sat_l(S,s,ω,κ,B,i,y)⟫
 
-private theorem co_ad_value_image_l {k : L.Models KP} {l : M.Models KP}
+private theoremₛ co_ad_value_image_l {k : L.Models KP} {l : M.Models KP}
     (e : L.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
     {S s ω κ B i y : L.Domain} (h : Rc_value_d co_ad_step_s (co_ad_step_env_l S s ω κ B) i y) :
@@ -205,10 +205,9 @@ private theorem co_ad_value_image_l {k : L.Models KP} {l : M.Models KP}
   have h := (UnarySchema.denote_iff ψ.matrix.toUnarySchema _ W).mp hW
   simpa only [image_env_push_l,env] using (delta0_image_l e ei ef ψ.matrix.delta0 (((ρ.push i).push y).push W)).mp h
 
-private theorem co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
-    (e : L.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
-    {S s ω κ B F G : L.Domain} (fn : Fn0_d κ F G)
+private theoremₛ co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
+    (e ei ef)
+    {S s ω κ B F G} (fn : Fn0_d κ F G)
     (values : ∀ i y, Rd_entry_d i y G → Rc_value_d co_ad_step_s (co_ad_step_env_l S s ω κ B) i y) :
     Fn0_d (e κ) (e F) (e G) ∧ ∀ i, M.mem i (e κ) → ∀ y, M.mem y (e F) → Rd_entry_d i y (e G) →
       Rc_value_d co_ad_step_s (co_ad_step_env_l (e S) (e s) (e ω) (e κ) (e B)) i y := by
@@ -220,10 +219,8 @@ private theorem co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
   balance [co_ad_value_image_l, values]
 
 /-- 将原条件内的规范族证书上传到共同背景。 -/
-theorem co_ad_norm_image_l (k : L.Models KP) (l : M.Models KP)
-    (e : L.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
-    {ω κ a x G : L.Domain} (h : Co_ad_norm_d ω κ a x G) : Co_ad_norm_d (e ω) (e κ) (e a) (e x) (e G) := by
+theoremₛ co_ad_norm_image_l (k l e ei ef)
+    {ω κ a x G} (h : Co_ad_norm_d ω κ a x G) : Co_ad_norm_d (e ω) (e κ) (e a) (e x) (e G) := by
   obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := h
   obtain ⟨s₀,o₀⟩ := co_seed_order_image_l e ei ef k.1 l.1 seed order
   obtain_dep ⟨f,h⟩ := co_ad_graph_image_l k l e ei ef fn fun i y iy =>
@@ -231,10 +228,9 @@ theorem co_ad_norm_image_l (k : L.Models KP) (l : M.Models KP)
   exact_pack ⟨e S,e O,e s,e B,e F,s₀,o₀,image_kpair_l e ef tag,by balance [co_ad_base_image_l] ,f,h⟩
 
 /-- 从任意实际规范族证书恢复原模型内所需的几乎不交性。该读法也用于迭代后的同一证书。 -/
-theorem co_ad_norm_rows_l (Z : M.Models ZF) (k : L.Models KP) (wf : WellFounded L.mem)
-    (e : L.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
-    {ω κ a x G : L.Domain} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
+theoremₛ co_ad_norm_rows_l (Z : M.Models ZF) (k) (wf : WellFounded L.mem)
+    (e ei ef)
+    {ω κ a x G} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
     (ord : L.IsOrdinal κ) (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ)
     (norm : Co_ad_norm_d ω κ a x G) : ∃ F, Fn0_d κ F G ∧ Co_ad_rows_d ω G := by
   let K : L.Models KPi := KPi.models_iff_l.mpr ⟨k,fun _ _ h v => wf.induction v h⟩
@@ -257,11 +253,9 @@ theorem co_ad_norm_rows_l (Z : M.Models ZF) (k : L.Models KP) (wf : WellFounded 
     exact e ▸ iz
 
 /-- 在原条件中取得实际可搬运的整图证书。 -/
-theorem co_ad_norm_exists_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Models KPi)
-    (e : L.Domain → M.Domain) (ei : Function.Injective e)
-    (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, L.mem z x ∧ e z = y)
-    (sep : Sep_schema_d L) {ω κ a x S : L.Domain} (hw : L.IsOmega ω) (mw : M.IsOmega (e ω))
-    (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ) (seed : Co_parameter_seed0_d κ a x S)
+theoremₛ co_ad_norm_exists_l (Z) (wf : WellFounded M.mem) (K : L.Models KPi)
+    (e ei ef)
+    (sep : Sep_schema_d L) {ω κ a x S} (hw mw aκ xκ) (seed : Co_parameter_seed0_d κ a x S)
     (count : Co_constructible_omega_d (KPi.models_iff_l.mp K).1 S ω κ) :
     ∃ G, La_d S G ∧ Co_ad_norm_d ω κ a x G := by
   let E := la_model_l S K

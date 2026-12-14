@@ -11,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 较早层的历史可从秩段回到原源：反向幂集见证由原秩证书自动回收。 -/
-theorem Vr_d.of_rank_l {Z α V β W : M.Domain}
+theoremₛ Vr_d.of_rank_l {Z α V β W}
     (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (hv : Vr_d Z α V)
     (hW : M.mem W V) (hw : Vr_d V β W) : Vr_d Z β W := by
   have ht := hv.transitive_l hZ hV
@@ -26,8 +26,8 @@ theorem Vr_d.of_rank_l {Z α V β W : M.Domain}
   intro δ hδ U hU hu
   exact step (hv.transitive_l hZ hV B hB U hU) (fun t ht => (cert t ht).2.2.1 δ hδ U hU hu) t ht
 
-theorem Vr_d.rank_l (hZF : M.Models ZF) {Z α V β W : M.Domain}
-    (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α)
+theoremₛ Vr_d.rank_l (hZF : M.Models ZF) {Z α V β W}
+    (hZ hV hv) (hα : M.IsLimitOrdinal α)
     (hβ : M.mem β V) (hW : M.mem W Z) (hw : Vr_d Z β W) : M.mem W V ∧ Vr_d V β W := by
   have ho := hw.ordinal_l hW
   have hβα := hv.ordinal_height_l hZF hZ hV ho hβ

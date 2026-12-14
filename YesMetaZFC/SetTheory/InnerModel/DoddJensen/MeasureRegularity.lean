@@ -13,7 +13,7 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_stage_d.limit_l {D X U : M.Domain} (h : Dj_stage_d D X U) : M.IsLimitOrdinal D := by
+theoremₛ Dj_stage_d.limit_l {D X U} (h : Dj_stage_d D X U) : M.IsLimitOrdinal D := by
   refine ⟨h.ordinal, h.ultra.proper D h.ultra.base.top, ?_⟩
   intro x hx
   obtain_dep ⟨A, ha, tail⟩ := h.tails x hx
@@ -24,8 +24,8 @@ private set_predicate Dj_overtake_d / dj_overtake_m (D f a i) in M :=
   ⟪∃ y ∈ D, rd_entry0_sat_l(a, y, f) ∧ i ∈ y⟫
 
 /-- 源层已有的短序列以临界点以下的序数为界。 -/
-theorem Dj_stage_d.bounded_l (Z : M.Models ZF) {D X U α f : M.Domain}
-    (h : Dj_stage_d D X U) (lt : M.mem α D) (hf : M.mem f X) (fn : Fn0_d α D f) :
+theoremₛ Dj_stage_d.bounded_l (Z : M.Models ZF) {D X U α f}
+    (h) (lt : M.mem α D) (hf : M.mem f X) (fn : Fn0_d α D f) :
     ∃ b, M.mem b D ∧ ∀ i y, Rd_entry_d i y f → M.mem y b := by
   classical
   let K := ZF.models_kpi_l Z
@@ -72,8 +72,8 @@ private set_predicate Dj_inverse_d / dj_inverse_m (D f z a i) in M using e :=
     ∀ b ∈ D, ¬ rd_entry0_sat_l(b, i, f))⟫
 
 /-- 临界点不能在原层中单射进较小序数，逆函数在同一层内构造。 -/
-theorem Dj_stage_d.no_injection_l (Z : M.Models ZF) {D X U α f : M.Domain}
-    (h : Dj_stage_d D X U) (lt : M.mem α D) (hf : M.mem f X) :
+theoremₛ Dj_stage_d.no_injection_l (Z) ..
+    (h lt hf) :
     ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f D α := by
   classical
   intro inj
@@ -104,8 +104,8 @@ theorem Dj_stage_d.no_injection_l (Z : M.Models ZF) {D X U α f : M.Domain}
   · exact no b hb bi
 
 /-- 若可接受的宏层已越过临界点，较小序数的内部幂集均在该层中。 -/
-theorem Dj_stage_d.power_l (Z : M.Models ZF) {D X U a κ : M.Domain}
-    (h : Dj_stage_d D X U) (oa : M.IsOrdinal a) (hx : Ja_value_d U a X)
+theoremₛ Dj_stage_d.power_l (Z) {D X U a κ}
+    (h) (oa : M.IsOrdinal a) (hx : Ja_value_d U a X)
     (acc : Ra_acceptable_d (ZF.modelsKP Z) U a) (da : M.mem D a) (lt : M.mem κ D) :
     ∃ P, M.mem P X ∧ ∀ B, M.mem B P ↔ M.mem B X ∧ M.MemberSubset B κ :=
   ra_acceptable_power_l Z oa hx acc da lt (fun _ hf => h.no_injection_l Z lt hf)

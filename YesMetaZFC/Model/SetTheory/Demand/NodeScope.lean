@@ -5,7 +5,7 @@ import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部有限指定坐标组的完整集合程序
 
@@ -20,13 +20,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 private set_predicate Td_build_formula_d / td_build_m (ω n F m G u) in M using I satisfies td_build_read_l :=
   ⟪sfm_sat_l(ω, m, G) ∧ Formula.satisfies_isRestriction_iff(F, G, n) ∧ n ⊆ m ∧ u ∈ m⟫
 
-@[simp] private theorem td_build_closed_l {d} (ω n F m G u : Term d)
+@[simp] private theoremₛ td_build_closed_l {d} (ω n F m G u : Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hF : F.freeSupport = [])
     (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
     (td_build_m (𝒞 := 𝒞) ω n F m G u).FreeClosed := by
   simp -implicitDefEqProofs [td_build_m,Definitional.Formula.FreeClosed,hw,hn,hF,hm,hG,hu]
 
-private theorem td_build_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n F m G u : Term d) :
+private theoremₛ td_build_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω n F m G u) :
     Formula.satisfies ρ (td_build_m (𝒞 := 𝒞) ω n F m G u) ↔
       Sbuild_d I (ω.eval ρ) (n.eval ρ) (F.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
   simp only [td_build_m,Formula.satisfies_conj_iff,sfm_sat_l I hE,
@@ -38,13 +38,13 @@ set_predicate Td_any_d / td_any_m (ω A b n m G u) in M using I :=
     Formula.satisfies_orderedPairMem_iff(b, x, f) → (ssat_sat_l(X, R, E, G, m, u, f) ↔ (∃ i ∈ n, i ∈ A ∧
     Formula.satisfies_orderedPairMem_iff(i, x, f)))⟫
 
-@[simp] theorem td_any_closed_l {d} (ω A b n m G u : Term d)
-    (hw : ω.freeSupport = []) (hA : A.freeSupport = []) (hb : b.freeSupport = [])
-    (hn : n.freeSupport = []) (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
+@[simp] theoremₛ td_any_closed_l .. (ω A b n m G u : Term d)
+    (hw) (hA : A.freeSupport = []) (hb : b.freeSupport = [])
+    (hn hm hG hu) :
     (td_any_m (𝒞 := 𝒞) ω A b n m G u).FreeClosed := by
   simp -implicitDefEqProofs [td_any_m,Formula.isFunctionSpace,Definitional.Formula.FreeClosed,hw,hA,hb,hn,hm,hG,hu]
 
-theorem td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀ : M.Domain}
+theoremₛ td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) (base : Sfm_d I ω n₀ F₀) :
     ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ Td_any_d I ω A b n m G u := by
   let ρ : Env M 5 := ⟨fun i => [b,A,ω,n₀,F₀].get i,fun _ => ω⟩
@@ -88,9 +88,9 @@ theorem td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀ : M.Domain}
 noncomputable def Td_group_d (A n f g : M.Domain) : Prop := ∀ x,
   M.mem x g ↔ ∃ i, M.mem i n ∧ M.mem i A ∧ M.PairMember I i x f
 
-theorem td_group_build_l (hZF : M.Models ZF) {ω A n b p n₀ F₀ : M.Domain}
-    (hω : M.IsOmega ω) (hn : M.mem n ω) (hb : M.mem b ω) (hp : M.mem p ω)
-    (hbp : M.mem b p) (np : M.MemberSubset n p) (base : Sfm_d I ω n₀ F₀) :
+theoremₛ td_group_build_l (hZF) {ω A n b p n₀ F₀}
+    (hω hn hb) (hp : M.mem p ω)
+    (hbp : M.mem b p) (np : M.MemberSubset n p) (base) :
     ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ ∀ c X R E f g,
       Smem_d I c X R → M.TransitiveSet X → M.IsFunctionSpace I E ω X → M.mem f E →
       M.PairMember I b g f → (Ssat_d I X R E G m u f ↔ Td_group_d I A n f g) := by
@@ -136,7 +136,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_node_build_l {ω e l b A B : M.Domain} (hω : M.IsOmega ω)
+theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
     (hl : M.mem l ω) (hb : M.mem b ω) (he : M.mem e l) (lb : M.MemberSubset l b)
     (σ : Fin 2 → M.Domain) (hσ : ∀ i, M.mem (σ i) b) :
     ∃ a m G u, Sformula_d I ω a m G u ∧ ∀ c X R f S s k,
@@ -149,7 +149,7 @@ theorem td_node_build_l {ω e l b A B : M.Domain} (hω : M.IsOmega ω)
   have up {i} (hi : M.mem i b) : M.mem i p := (bp i).mpr (Or.inl hi)
   have uq {i} (hi : M.mem i b) : M.mem i q := (pq i).mpr (Or.inl (up hi))
   have lq : M.MemberSubset l q := fun i hi => uq (lb i hi)
-  obtain_dep ⟨z,hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ z, hz := ⟪∅[M]⟫
   have empty : Sfm_d I ω z z := ⟨num_mem_l hZF.1 hω (show Num_d 0 z from hz),
     Structure.IsSequenceOfLength.empty I hz,fun _ _ h => h.elim fun t ht => (hz t ht.2).elim⟩
   obtain_dep ⟨m₁,G₁,u₁,one,read₁⟩ := td_group_build_l I hZF (A := A) hω hl hb hq
@@ -172,7 +172,7 @@ theorem td_node_build_l {ω e l b A B : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨a,code⟩ := (I).total G u
   have form : Sformula_d I ω a m G u := ⟨code,ex₁.program,ex₁.root⟩
   refine_pack ⟨a,m,G,u,form,fun c X R f S s k model trans ff fS fs fk => ?_⟩
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   have hf := (hE f).mpr ff
   let nx : Nonempty {x // M.mem x X} := ⟨⟨S,ff.output_mem_of_pairMember fS⟩⟩
   have body g h (hg : M.mem g X) (hh : M.mem h X) f₁ f₂
@@ -236,7 +236,7 @@ set_predicate Td_groups_d / td_groups_m (ω e q r a b) in M using I :=
     ∃ i ∈ q, ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧ gm_even_sat_l(ω, i) ∧
     Formula.satisfies_orderedPairMem_iff(i, p, r))⟫
 
-theorem Td_groups_d.cover_l {I : kpair_convention_l.Interpretation M} {ω e l r a b : M.Domain}
+theoremₛ Td_groups_d.cover_l {I} {ω e l r a b}
     (h : Td_groups_d I ω e l r a b) :
     ∀ p, (M.mem p a ∨ M.mem p b) ↔ ∃ i, M.mem i l ∧ i ≠ e ∧ M.PairMember I i p r := by
   intro p
@@ -260,28 +260,11 @@ set_predicate Td_node_query_d / td_node_query0_m (ω e n l U D s k q) bound in M
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tt_demand_node_query_l {ω e n l U D s k : M.Domain} (hω : M.IsOmega ω)
+theoremₛ tt_demand_node_query_l {ω e n l U D s k} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hl : M.mem l n) (he : M.mem e l) (pool : Tt_pool_d I ω n U D)
     (hs : M.mem s U) (hk : M.mem k U) : ∃ q, Td_node_query_d I ω e n l U D s k q := by
-  let ρ : Env M 2 := ⟨Fin.cases e (fun _ => ω),fun _ => ω⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
-    ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
-    ¬ ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  have ev i : φ.denote ρ i ↔ i ≠ e ∧ Gm_even_d I ω i := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,gm_even_sat_l I hZF.1]
-    rfl
-  have od i : ψ.denote ρ i ↔ i ≠ e ∧ ¬ Gm_even_d I ω i := by
-    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,gm_even_sat_l I hZF.1]
-    rfl
-  obtain_dep ⟨O,hO⟩ := ZF.separation_exists_d hZF ψ ρ l
-  obtain_dep ⟨E,hE⟩ := ZF.separation_exists_d hZF φ ρ l
-  have odd i : M.mem i O ↔ M.mem i l ∧ i ≠ e ∧ ¬ Gm_even_d I ω i :=
-    (hO i).trans (and_congr_right fun _ => od i)
-  have even i : M.mem i E ↔ M.mem i l ∧ i ≠ e ∧ Gm_even_d I ω i :=
-    (hE i).trans (and_congr_right fun _ => ev i)
+  obtainₛ O, odd := ⟪i ∈ l | i ≠ e ∧ ¬ Gm_even_d(ω, i)⟫ using I
+  obtainₛ E, even := ⟪i ∈ l | i ≠ e ∧ Gm_even_d(ω, i)⟫ using I
   obtain_dep ⟨N,C,names,sequences,product⟩ := pool
   obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hω hn 2
   let a : Fin 2 → M.Domain := Fin.cases s (fun _ => k)
@@ -340,11 +323,10 @@ theorem tt_demand_node_query_l {ω e n l U D s k : M.Domain} (hω : M.IsOmega ω
     fun ⟨_,node,gs⟩ => ⟨((groups g h).mpr gs).1,((groups g h).mpr gs).2,node⟩⟩
 
 /-- 给定真实有限元组和同树节点，直接生成含该完整节点查询的实际类型。 -/
-theorem tt_demand_node_realize_l
-    {ω e n l U s k c X R r δ S a b : M.Domain} (hω : M.IsOmega ω)
-    (hn : M.mem n ω) (hl : M.mem l n) (he : M.mem e l)
+theoremₛ tt_demand_node_realize_l
+    {ω e n l U s k c X R r δ S a b} (hω hn hl he)
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (tuple : Fn0_d n X r)
-    (point : M.mem δ X) (constants : M.MemberSubset U X) (hs : M.mem s U) (hk : M.mem k U)
+    (point : M.mem δ X) (constants : M.MemberSubset U X) (hs hk)
     (rS : Rd_entry_d e S r) (ha : M.mem a X) (hb : M.mem b X)
     (node : Tg_node_d I k S s a b) (groups : Td_groups_d I ω e l r a b) :
     ∃ D T q, Tt_realized_d I ω c X R n r δ U D T ∧
@@ -368,13 +350,13 @@ universe u
 variable {M : Structure.{u}}
 
 
-theorem td_node_query0_closed_l : td_node_query0_m.FreeClosed := by
+theoremₛ td_node_query0_closed_l : td_node_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_node_query0_m,Definitional.Formula.FreeClosed]
 
 noncomputable def td_node_query_m {d} (ω e n l U D s k q : Term d) : Formula 1 d :=
   td_node_query0_m.bind (fun i => [ω,e,n,l,U,D,s,k,q].get i)
 
-@[simp] theorem td_node_query_m_freeClosed {d} (ω e n l U D s k q : Term d)
+@[simp] theoremₛ td_node_query_m_freeClosed {d} (ω e n l U D s k q : Term d)
     (hω : ω.freeSupport = []) (he : e.freeSupport = []) (hn : n.freeSupport = [])
     (hl : l.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = [])
     (hs : s.freeSupport = []) (hk : k.freeSupport = []) (hq : q.freeSupport = []) :
@@ -383,8 +365,8 @@ noncomputable def td_node_query_m {d} (ω e n l U D s k q : Term d) : Formula 1 
   exact Fin.cases hω (Fin.cases he (Fin.cases hn (Fin.cases hl (Fin.cases hU
     (Fin.cases hD (Fin.cases hs (Fin.cases hk (Fin.cases hq (fun i => Fin.elim0 i)))))))))
 
-theorem td_node_query_sat_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
-    {d} (ρ : Env M d) (ω e n l U D s k q : Term d) :
+theoremₛ td_node_query_sat_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
+    .. (ρ : Env M d) (ω e n l U D s k q) :
     Formula.satisfies ρ (td_node_query_m ω e n l U D s k q) ↔ Td_node_query_d I
       (ω.eval ρ) (e.eval ρ) (n.eval ρ) (l.eval ρ) (U.eval ρ) (D.eval ρ) (s.eval ρ) (k.eval ρ) (q.eval ρ) := by
   rw [td_node_query_m, Formula.satisfies_bind]
@@ -424,7 +406,7 @@ local_alias "I" => kp_pair_l hKP
 include hKP
 
 /-- 返回完整图方程，供分组和 pending 坐标同时使用。 -/
-theorem td_tuple_append_l {q q' X r p : M.Domain} (oq : M.IsOrdinal q)
+theoremₛ td_tuple_append_l {q q' X r p} (oq : M.IsOrdinal q)
     (succ : M.SuccessorOf q' q) (fn : Fn0_d q X r) (hp : M.mem p X) :
     ∃ r', Fn0_d q' X r' ∧
       ∀ i x, Rd_entry_d i x r' ↔ Rd_entry_d i x r ∨ i = q ∧ x = p := by
@@ -437,7 +419,7 @@ theorem td_tuple_append_l {q q' X r p : M.Domain} (oq : M.IsOrdinal q)
     ⟨seq.2.1,seq.2.2,fun i hi => ((seq.2.2 i).mp hi).imp fun x hx => ⟨bound i x hx,hx⟩⟩,graph⟩
 
 /-- 同一原图在后继长度上的限制，恰多出已选末项的配对码。 -/
-theorem td_restrict_next_l {f a a' i j p x : M.Domain}
+theoremₛ td_restrict_next_l {f a a' i j p x}
     (fn : M.IsSetFunction I f) (succ : M.SuccessorOf j i)
     (old : M.IsRestrictionOf I a f i) (next : M.IsRestrictionOf I a' f j)
     (pair : (I).Codes p i x) (hp : M.mem p f) :
@@ -465,11 +447,11 @@ theorem td_restrict_next_l {f a a' i j p x : M.Domain}
       exact (I).unique hu pair ▸ huA
 
 /-- 任意已有两标签前缀追加 pending 与高度；逐项保留原前缀，不另作排列。 -/
-theorem td_record_append_l {ω e k X S a b p α d q r₀ : M.Domain}
+theoremₛ td_record_append_l {ω e k X S a b p α d q r₀}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hq : M.mem q ω)
     (add : M.IsOrdinalAddition I d k k) (sq : M.SuccessorOf q d)
     (fr₀ : Fn0_d q X r₀) (root : Rd_entry_d e S r₀) (groups : Td_groups_d I ω e q r₀ a b)
-    (hp : M.mem p X) (hα : M.mem α X) :
+    (hp) (hα : M.mem α X) :
     ∃ h m r, Td_record_d I ω e k X S a b p α d q h m r ∧
       ∀ i x, M.mem i q → (Rd_entry_d i x r ↔ Rd_entry_d i x r₀) := by
   obtain_dep ⟨h,sh,hh⟩ := hw.1.2 q hq
@@ -511,8 +493,8 @@ theorem td_record_append_l {ω e k X S a b p α d q r₀ : M.Domain}
       subst i
       exact Or.inr (Or.inr ((fn0_function_l hKP fr).1.2 q v p point pending))
 
-private theorem td_selected_append_l {e q q' r r' p a a' : M.Domain} (P : M.Domain → Prop)
-    (succ : M.SuccessorOf q' q) (ne : q ≠ e)
+private theoremₛ td_selected_append_l {e q q' r r' p a a'} (P : M.Domain → Prop)
+    (succ) (ne : q ≠ e)
     (domain : ∀ i x, Rd_entry_d i x r → M.mem i q)
     (graph : ∀ i x, Rd_entry_d i x r' ↔ Rd_entry_d i x r ∨ i = q ∧ x = p)
     (old : ∀ x, M.mem x a ↔ ∃ i, M.mem i q ∧ i ≠ e ∧ P i ∧ Rd_entry_d i x r)
@@ -542,7 +524,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 /-- 两次真实追加保持奇偶组，且组恰为原图后继限制的成员集合。 -/
-theorem Td_groups_d.append_pair_l {ω e q q₁ q₂ X r r₁ r₂ a b a' b' p p' : M.Domain}
+theoremₛ Td_groups_d.append_pair_l {ω e q q₁ q₂ X r r₁ r₂ a b a' b' p p'}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hq : M.mem q ω)
     (sq : M.SuccessorOf q₁ q) (sq₁ : M.SuccessorOf q₂ q₁)
     (fq : Fn0_d q X r) (fq₁ : Fn0_d q₁ X r₁)
@@ -583,7 +565,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
 /-- p 是现场提供的实际 pending 对象；完整输出保持原 u 的所有前缀坐标。 -/
-theorem td_renew_l {ω e k X S a b p α d q n r : M.Domain}
+theoremₛ td_renew_l {ω e k X S a b p α d q n r}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hn : M.mem n ω)
     (add : M.IsOrdinalAddition I d k k) (sq : M.SuccessorOf q d) (sn : M.SuccessorOf n q)
     (fn : Fn0_d n X r) (root : Rd_entry_d e S r) (height : Rd_entry_d q α r)
@@ -651,7 +633,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
 include hKP
 
-theorem Td_node_query_d.scope_l {ω e n l U D V W s k q : M.Domain}
+theoremₛ Td_node_query_d.scope_l {ω e n l U D V W s k q}
     (small : Tt_pool_d I ω n U D) (large : Tt_pool_d I ω n V W) (sub : M.MemberSubset U V)
     (query : Td_node_query_d I ω e n l U D s k q) :
     Td_node_query_d I ω e n l V W s k q := by

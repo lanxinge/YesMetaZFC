@@ -10,7 +10,7 @@ namespace SetTheory
 universe u
 namespace ZF
 /-- 固定序数左参数的序数加法是序数值类函数。 -/
-theorem ordinalAddition_isOrdinalClassFunction
+theoremₛ ordinalAddition_isOrdinalClassFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) :
@@ -59,17 +59,15 @@ theorem ordinalAddition_isOrdinalClassFunction
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 两个序数的序数加法值仍是序数。 -/
-theorem ordinalAddition_isOrdinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sum left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
+theoremₛ ordinalAddition_isOrdinal
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sum left right} (hLeft) (hRight : ℳ.IsOrdinal right) (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
     ℳ.IsOrdinal sum := (ordinalAddition_isOrdinalClassFunction
     hZF 𝕀 hLeft).2 right sum hRight hSum
 /-- 固定序数左参数的序数乘法是序数值类函数。 -/
-theorem ordinalMultiplication_isOrdinalClassFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) :
+theoremₛ ordinalMultiplication_isOrdinalClassFunction
+    .. (hZF) (𝕀) (hLeft) :
     ℳ.IsOrdinalClassFunction (fun right product =>
         ℳ.IsOrdinalMultiplication 𝕀 product left right) := by
   let env : Env ℳ 1 := {
@@ -113,18 +111,18 @@ theorem ordinalMultiplication_isOrdinalClassFunction
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 两个序数的序数乘法值仍是序数。 -/
-theorem ordinalMultiplication_isOrdinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {product left right : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hProduct :
+theoremₛ ordinalMultiplication_isOrdinal
+    .. (hZF)
+    {𝒞} (𝕀)
+    {product left right} (hLeft hRight) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     ℳ.IsOrdinal product := (ordinalMultiplication_isOrdinalClassFunction
     hZF 𝕀 hLeft).2 right product hRight hProduct
 /-- 固定序数底数的序数幂是序数值类函数。 -/
-theorem ordinalExponentiation_isOrdinalClassFunction
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {base : ℳ.Domain} (hBase : ℳ.IsOrdinal base) :
+theoremₛ ordinalExponentiation_isOrdinalClassFunction
+    .. (hZF)
+    {𝒞} (𝕀)
+    {base} (hBase : ℳ.IsOrdinal base) :
     ℳ.IsOrdinalClassFunction (fun exponent power =>
         ℳ.IsOrdinalExponentiation 𝕀 power base exponent) := by
   let env : Env ℳ 1 := {
@@ -168,10 +166,10 @@ theorem ordinalExponentiation_isOrdinalClassFunction
   rw [hRelation] at hSchemaClass
   exact hSchemaClass
 /-- 序数底数与序数指数的幂仍是序数。 -/
-theorem ordinalExponentiation_isOrdinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {power base exponent : ℳ.Domain} (hBase : ℳ.IsOrdinal base) (hExponent : ℳ.IsOrdinal exponent) (hPower :
+theoremₛ ordinalExponentiation_isOrdinal
+    .. (hZF)
+    {𝒞} (𝕀)
+    {power base exponent} (hBase) (hExponent : ℳ.IsOrdinal exponent) (hPower :
       ℳ.IsOrdinalExponentiation 𝕀 power base exponent) :
     ℳ.IsOrdinal power := (ordinalExponentiation_isOrdinalClassFunction
     hZF 𝕀 hBase).2 exponent power hExponent hPower

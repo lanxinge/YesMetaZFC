@@ -10,8 +10,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在同一个项空间和原测度上构造任意给定序数前缀的实际商。
 它携带自己的有限分量初等图，等同仍由原载体的同一等号图读取。 -/
-theorem nm_prefix_realize_l (hZFC : M.Models ZFC)
-    {ω κ i ℓ U S G X c R D A Q E q C T : M.Domain}
+theoremₛ nm_prefix_realize_l (hZFC : M.Models ZFC)
+    {ω κ i ℓ U S G X c R D A Q E q C T}
     (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (oi : M.IsOrdinal i) (le : M.MemberSubset i ℓ)
     (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (source : Smem_d I c X R)
@@ -24,17 +24,10 @@ theorem nm_prefix_realize_l (hZFC : M.Models ZFC)
       (∀ t u, Rd_entry_d t u E₀ ↔ M.mem t A₀ ∧ M.mem u A₀ ∧ Nm_cmp_d Z U D t u) ∧
       Nm_quotient_d Z A₀ R₀ E₀ q₀ C₀ T₀ ∧ Smdl_d I c₀ C₀ T₀ ∧ Nm_finite_elem_d Z ω i q₀ C₀ T₀ := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 3 := ⟨fun j => [ω,i,G].get j,fun _ => i⟩
-  let φ : UnarySchema 3 := {code := closedₛ nm_term_m (.bound 1) (.bound 2) (.bound 3) .newest}
-  obtain ⟨A₀,sub⟩ := ZF.separation_exists_d Z φ ρ A
-  have read t : φ.denote ρ t ↔ Nm_term_d Z ω i G t := readₛ nm_term_sat_l Z Z.1 ..
+  obtainₛ A₀, sub := ⟪t ∈ A | Nm_term_d(ω, i, G, t)⟫
   have atoms t : M.mem t A₀ ↔ Nm_term_d Z ω i G t := (sub t).trans
-    ⟨fun h => (read t).mp h.2,fun h => ⟨(terms t).mpr (nm_term_mono_l Z h le),(read t).mpr h⟩⟩
-  let η : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
-  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
-  obtain_dep ⟨R₀,_,pairs⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η A₀
-  have readR t u : Rd_entry_d t u R₀ ↔ M.mem t A₀ ∧ M.mem u A₀ ∧ Rd_entry_d t u Q := (pairs t u).trans
-    (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
+    ⟨fun h => h.2,fun h => ⟨(terms t).mpr (nm_term_mono_l Z h le),h⟩⟩
+  obtainₛ R₀, _rel, readR := ⟪t, u ∈ A₀ | Rd_entry_d(t, u, Q)⟫ using I
   have raw t u : Rd_entry_d t u R₀ ↔ M.mem t A₀ ∧ M.mem u A₀ ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u := by
     refine (readR t u).trans (and_congr_right fun ht => and_congr_right fun hu => ?_)
     exact (edge t u).trans ⟨fun h => h.2.2,fun h => ⟨((sub t).mp ht).1,((sub u).mp hu).1,h⟩⟩
@@ -52,7 +45,7 @@ theorem nm_prefix_realize_l (hZFC : M.Models ZFC)
   obtain_dep ⟨b,hb⟩ := source.1.2.1
   have nonempty : ∃ x, M.mem x C₀ := by
     obtain_dep ⟨z,empty,zω⟩ := hw.1.1
-    obtain_dep ⟨f,ff,_⟩ := ZF.exists_constantFunction Z I (source := S) hb
+    obtainₛ f, ff, _ := ⟪S ↦ b⟫ using I via hb
     obtain_dep ⟨t,tf⟩ := (I).total f z
     have term : Nm_term_d Z ω i G t := ⟨f,z,z,tf,(funs f).mpr ff,zω,
       ⟨fun p hp => (empty p hp).elim,fun u hu => (empty u hu).elim,fun u hu => (empty u hu).elim⟩,
@@ -67,9 +60,9 @@ theorem nm_prefix_realize_l (hZFC : M.Models ZFC)
 
 /-- 序数前缀之间由同一个原项指定的过渡保留全部内部公式。
 各有限图在同一支撑上有相同代表，因而两个整体图间的因子就是原过渡。 -/
-theorem nm_prefix_elementary_l
-    {ω i j G U D A R E q C T A' R' E' q' C' T' c c' : M.Domain}
-    (hw : M.IsOmega ω) (le : M.MemberSubset i j)
+theoremₛ nm_prefix_elementary_l
+    {ω i j G U D A R E q C T A' R' E' q' C' T' c c'}
+    (hw) (le : M.MemberSubset i j)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω i G t) (terms' : ∀ t, M.mem t A' ↔ Nm_term_d Z ω j G t)
     (edge : ∀ s t, Rd_entry_d s t R ↔ M.mem s A ∧ M.mem t A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H s t)
     (edge' : ∀ s t, Rd_entry_d s t R' ↔ M.mem s A' ∧ M.mem t A' ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H s t)
@@ -83,7 +76,7 @@ theorem nm_prefix_elementary_l
   obtain_dep ⟨f,inj,send,table,forward,backward,_⟩ := nm_prefix_transport_l Z le terms terms' edge edge' eqv eqv' old new
   obtain_dep ⟨J,L,B,p,F,V,e,⟨sys,limit,carriers,_,row,move,_⟩,elm⟩ := left
   obtain_dep ⟨J',L',B',p',F',V',e',⟨sys',limit',carriers',_,row',_,_⟩,elm'⟩ := right
-  obtain_dep ⟨g,fg,cg⟩ := ZF.exists_compositionFunction Z I (fn0_function_l kp limit.projection) inj.1
+  obtainₛ g, fg, cg := ⟪f ∘ e⟫ via (fn0_function_l kp limit.projection), inj.1
   have agree a b x y (ab : Rd_entry_d a b F) (ax : Rd_entry_d a x g) (by₀ : Rd_entry_d b y g) : x = y := by
     obtain_dep ⟨ha,u,au,ux⟩ := (cg a x).mp ax
     obtain_dep ⟨hb,v,bv,vy⟩ := (cg b y).mp by₀
@@ -134,25 +127,21 @@ theorem nm_prefix_elementary_l
       exact (and_iff_right hK).symm.trans ((row' K x).symm.trans (exists_congr fun z =>
         ⟨fun ⟨zK,zx⟩ => (ck z x).mpr ⟨(stage'.2.1 z).mpr ⟨(sys'.index.bound_l zK).1,zK⟩,zx⟩,
           fun zx => ⟨((stage'.2.1 z).mp ((ck z x).mp zx).1).2,((ck z x).mp zx).2⟩⟩))
-    let ρ : Env M 2 := ⟨Fin.cases k (fun _ => g),fun _ => k⟩
-    let φ : BinarySchema 2 := {
-      code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))}
-    have sat a b : φ.denote ρ a b ↔ ∃ x, Rd_entry_d a x g ∧ Rd_entry_d b x k := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨u,fu,cu⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y) (by
+    obtainₛ u, fu, cu := ⟪a ∈ X ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, g) ∧ Rd_entry_d(b, x, k)⟫ using I
+    case total =>
       intro a ha
       obtain_dep ⟨x,_,ax⟩ := fg.2.2 a ((stage.2.1 a).mp ha).1
       obtain_dep ⟨b,bx⟩ := (ranges x).mp ⟨a,ha,ax⟩
-      exact ⟨b,(sat a b).mpr ⟨x,ax,bx⟩⟩) (by
+      exact ⟨b,⟨x,ax,bx⟩⟩
+    case unique =>
       intro a _ b c ab ac
-      obtain_dep ⟨x,ax,bx⟩ := (sat a b).mp ab
-      obtain_dep ⟨y,ay,cy⟩ := (sat a c).mp ac
-      exact ek.1.2 b c x bx ((fg.1.2 a x y ax ay).symm ▸ cy))
-      (fun a b _ h => ek.1.1.input_mem_of_pairMember ((sat a b).mp h).choose_spec.2)
+      obtain_dep ⟨x,ax,bx⟩ := ab
+      obtain_dep ⟨y,ay,cy⟩ := ac
+      exact ek.1.2 b c x bx ((fg.1.2 a x y ax ay).symm ▸ cy)
+    case bound => exact fun a b _ h => ek.1.1.input_mem_of_pairMember h.choose_spec.2
     have bk : M.IsSetBijectionFromTo I u X Y := ⟨⟨fu,fun a b z az bz => by
-      obtain_dep ⟨x,ax,zx⟩ := (sat a z).mp ((cu a z).mp az).2
-      obtain_dep ⟨y,by₀,zy⟩ := (sat b z).mp ((cu b z).mp bz).2
+      obtain_dep ⟨x,ax,zx⟩ := ((cu a z).mp az).2
+      obtain_dep ⟨y,by₀,zy⟩ := ((cu b z).mp bz).2
       obtain_dep ⟨_,a',aa,ax'⟩ := (cg a x).mp ax
       obtain_dep ⟨_,b',bb,by'⟩ := (cg b y).mp by₀
       have eq := ek.1.1.1.2 z x y zx zy
@@ -162,10 +151,10 @@ theorem nm_prefix_elementary_l
         ((stage.2.1 b).mp (fu.input_mem_of_pairMember bz)).2]⟩,fun b hb => by
       obtain_dep ⟨x,_,bx⟩ := ek.1.1.2.2 b hb
       obtain_dep ⟨a,ha,ax⟩ := (ranges x).mpr ⟨b,bx⟩
-      exact ⟨a,ha,(cu a b).mpr ⟨ha,(sat a b).mpr ⟨x,ax,bx⟩⟩⟩⟩
+      exact ⟨a,ha,(cu a b).mpr ⟨ha,⟨x,ax,bx⟩⟩⟩⟩
     have element := smap_of_iso_l I Z hw stage.1 stage'.1 bk (fun a b x y ax by₀ => by
-      obtain_dep ⟨u,au,xu⟩ := (sat a x).mp ((cu a x).mp ax).2
-      obtain_dep ⟨v,bv,yv⟩ := (sat b y).mp ((cu b y).mp by₀).2
+      obtain_dep ⟨u,au,xu⟩ := ((cu a x).mp ax).2
+      obtain_dep ⟨v,bv,yv⟩ := ((cu b y).mp by₀).2
       obtain_dep ⟨ha,r,ar,ru⟩ := (cg a u).mp au
       obtain_dep ⟨hb,s,bs,sv⟩ := (cg b v).mp bv
       have left : Rd_entry_d a b S ↔ Rd_entry_d a b V := (stage.2.2 a b).trans
@@ -180,11 +169,11 @@ theorem nm_prefix_elementary_l
     refine ⟨h,eh,fun a x => ⟨?_,?_⟩⟩
     · intro ax
       obtain_dep ⟨ha,b,ab,bx⟩ := (ch a x).mp ax
-      obtain_dep ⟨u,au,bu⟩ := (sat a b).mp ((cu a b).mp ab).2
+      obtain_dep ⟨u,au,bu⟩ := ((cu a b).mp ab).2
       exact ⟨ha,ek.1.1.1.2 b u x bu bx ▸ au⟩
     · rintro ⟨ha,ax⟩
       obtain_dep ⟨b,_,ab⟩ := fu.2.2 a ha
-      obtain_dep ⟨y,ay,by₀⟩ := (sat a b).mp ((cu a b).mp ab).2
+      obtain_dep ⟨y,ay,by₀⟩ := ((cu a b).mp ab).2
       exact (ch a x).mpr ⟨ha,b,ab,fg.1.2 a y x ay ax ▸ by₀⟩
   obtain_dep ⟨g',eg,_,unique⟩ := di_factor_elementary_l Z hw sys limit elm m m' (fn0_of_function_l kp fg) agree cone
   have eq := unique f (fn0_of_function_l kp inj.1) (fun a x y ax ay => by
@@ -194,10 +183,10 @@ theorem nm_prefix_elementary_l
 
 /-- 原有序数标签的极限图上，每个实际箭头都是完整初等的。
 各标签的商从原项空间取出，其规范嵌入恰是同一极限图的锥映射。 -/
-theorem nm_limit_ordinal_elementary_l (hZFC : M.Models ZFC)
-    {ω κ ℓ U X c R L B p F V g Y K : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (lim : M.IsLimitOrdinal ℓ)
-    (measure : Nm_measure_d κ U) (source : Smem_d I c X R)
+theoremₛ nm_limit_ordinal_elementary_l (hZFC)
+    {ω κ ℓ U X c R L B p F V g Y K}
+    (hw hκ wκ) (lim : M.IsLimitOrdinal ℓ)
+    (measure source)
     (frame : Nm_limit_frame_d Z ω κ ℓ U X L B p F V g Y K) : Di_elementary_d I ω L B p F V := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨S,G,A,Q,D,E,q,C,T,f,e,space,funs,terms,edge,diag,eqv,quot,_,bf,high,_,sys,limit,_,_,order,row,_,_,finite⟩ := frame
@@ -227,23 +216,19 @@ theorem nm_limit_ordinal_elementary_l (hZFC : M.Models ZFC)
       refine p.trans ((and_iff_right hi).symm.trans ((row i y).symm.trans ?_))
       exact exists_congr fun a => ⟨fun ⟨ai,ay⟩ => (spec a y).mpr ⟨(stage.2.1 a).mpr ⟨(sys.index.bound_l ai).1,ai⟩,ay⟩,
         fun ay => ⟨((stage.2.1 a).mp ((spec a y).mp ay).1).2,((spec a y).mp ay).2⟩⟩
-    let ρ : Env M 2 := ⟨Fin.cases j (fun _ => k),fun _ => j⟩
-    let φ : BinarySchema 2 := {
-      code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))}
-    have sat a b : φ.denote ρ a b ↔ ∃ z, Rd_entry_d a z k ∧ Rd_entry_d b z j := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨u,fu,cu⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := Y₀) (target := C₀) (by
+    obtainₛ u, fu, cu := ⟪a ∈ Y₀ ↦ b ∈ C₀ | ∃ z, Rd_entry_d(a, z, k) ∧ Rd_entry_d(b, z, j)⟫ using I
+    case total =>
       intro a ha
       obtain_dep ⟨z,_,az⟩ := ik.1.2.2 a ha
       obtain_dep ⟨b,bz⟩ := (ranges z).mpr ⟨a,az⟩
-      exact ⟨b,(sat a b).mpr ⟨z,az,bz⟩⟩) (by
+      exact ⟨b,⟨z,az,bz⟩⟩
+    case unique =>
       intro a _ b c ab ac
-      obtain_dep ⟨u,au,bu⟩ := (sat a b).mp ab
-      obtain_dep ⟨v,av,cv⟩ := (sat a c).mp ac
-      exact elem.1.2 b c u bu ((ik.1.1.2 a u v au av).symm ▸ cv))
-      (fun a b _ h => elem.1.1.input_mem_of_pairMember ((sat a b).mp h).choose_spec.2)
-    have readU a b (ab : Rd_entry_d a b u) := (sat a b).mp ((cu a b).mp ab).2
+      obtain_dep ⟨u,au,bu⟩ := ab
+      obtain_dep ⟨v,av,cv⟩ := ac
+      exact elem.1.2 b c u bu ((ik.1.1.2 a u v au av).symm ▸ cv)
+    case bound => exact fun a b _ h => elem.1.1.input_mem_of_pairMember h.choose_spec.2
+    have readU a b (ab : Rd_entry_d a b u) := ((cu a b).mp ab).2
     have bu : M.IsSetBijectionFromTo I u Y₀ C₀ := ⟨⟨fu,fun a b c ac bc => by
       obtain_dep ⟨x,ax,cx⟩ := readU a c ac
       obtain_dep ⟨y,by₀,cy⟩ := readU b c bc
@@ -251,7 +236,7 @@ theorem nm_limit_ordinal_elementary_l (hZFC : M.Models ZFC)
       obtain_dep ⟨x,_,bx⟩ := elem.1.1.2.2 b hb
       obtain_dep ⟨a,ax⟩ := (ranges x).mp ⟨b,bx⟩
       have ha := ik.1.input_mem_of_pairMember ax
-      exact ⟨a,ha,(cu a b).mpr ⟨ha,(sat a b).mpr ⟨x,ax,bx⟩⟩⟩⟩
+      exact ⟨a,ha,(cu a b).mpr ⟨ha,⟨x,ax,bx⟩⟩⟩⟩
     have eu := smap_of_iso_l I Z hw stage.1 code₀ bu (fun a b x y ax by₀ => by
       obtain_dep ⟨r,ar,xr⟩ := readU a x ax
       obtain_dep ⟨s,bs,ys⟩ := readU b y by₀
@@ -269,21 +254,16 @@ theorem nm_limit_ordinal_elementary_l (hZFC : M.Models ZFC)
   intro i j c₀ X₀ S₀ c₁ X₁ S₁ a b ij
   obtain_dep ⟨k₀,e₀,r₀⟩ := cone i c₀ X₀ S₀ a
   obtain_dep ⟨k₁,e₁,r₁⟩ := cone j c₁ X₁ S₁ b
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => X₁),fun _ => F⟩
-  let φ : BinarySchema 2 := {code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 2))}
-  have read x y : φ.denote ρ x y ↔ M.mem y X₁ ∧ Rd_entry_d x y F := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨l,fl,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X₀) (target := X₁) (by
+  obtainₛ l, fl, table := ⟪x ∈ X₀ ↦ y ∈ X₁ | y ∈ X₁ ∧ Rd_entry_d(x, y, F)⟫ using I
+  case total =>
     intro x hx
     obtain_dep ⟨y,yj,xy⟩ := sys.total x i j ((a.2.1 x).mp hx).2 ij
-    exact ⟨y,(read x y).mpr ⟨(b.2.1 y).mpr ⟨(sys.index.bound_l yj).1,yj⟩,xy⟩⟩) (by
+    exact ⟨y,⟨(b.2.1 y).mpr ⟨(sys.index.bound_l yj).1,yj⟩,xy⟩⟩
+  case unique =>
     intro x _ y z xy xz
-    obtain_dep ⟨hy,xy⟩ := (read x y).mp xy
-    obtain_dep ⟨hz,xz⟩ := (read x z).mp xz
-    balance [sys.unique, ((b.2.1 y).mp hy).2, ((b.2.1 z).mp hz).2])
-    (fun x y _ xy => ((read x y).mp xy).1)
-  have table x y := (graph x y).trans (and_congr_right fun _ => read x y)
+    obtain_dep ⟨hy,xy⟩ := xy
+    obtain_dep ⟨hz,xz⟩ := xz
+    balance [sys.unique, ((b.2.1 y).mp hy).2, ((b.2.1 z).mp hz).2]
   refine ⟨l,smap_factor_l I Z e₀ e₁ fl (fun x y z xy yz => ?_),table⟩
   obtain_dep ⟨hx,hy,xy⟩ := (table x y).mp xy
   obtain_dep ⟨w,_,xw⟩ := limit.projection.2.1 x ((a.2.1 x).mp hx).1

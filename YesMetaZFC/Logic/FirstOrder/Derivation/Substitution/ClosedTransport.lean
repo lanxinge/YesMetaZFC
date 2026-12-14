@@ -42,7 +42,7 @@ end
 mutual
 
   /-- 闭项的直接嵌入与任意类型化替换交换。 -/
-  @[simp] theorem Term.embedClosed_substituteMapped
+  @[simp] theoremₛ Term.embedClosed_substituteMapped
       {σ : Signature.{u, v, w}}
       {sourceBound sourceFree targetBound targetFree : SortContext σ}
       {sort : σ.SortSymbol}
@@ -63,15 +63,12 @@ mutual
             boundSubstitution freeSubstitution)
 
   /-- 闭参数列的直接嵌入与任意类型化替换交换。 -/
-  @[simp] theorem Arguments.embedClosed_substituteMapped
+  @[simp] theoremₛ Arguments.embedClosed_substituteMapped
       {σ : Signature.{u, v, w}}
       {sourceBound sourceFree targetBound targetFree : SortContext σ}
       {sorts : List σ.SortSymbol}
       (arguments : Arguments σ [] [] sorts)
-      (boundSubstitution :
-        VariableSubstitution σ sourceBound targetBound targetFree)
-      (freeSubstitution :
-        VariableSubstitution σ sourceFree targetBound targetFree) :
+      (boundSubstitution freeSubstitution) :
       (arguments.embedClosed sourceBound sourceFree).substituteMapped
           boundSubstitution freeSubstitution =
         arguments.embedClosed targetBound targetFree := by

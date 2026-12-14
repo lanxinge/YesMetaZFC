@@ -21,7 +21,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两项的公共支撑上逐点选择实际对称差见证。见证项只用这两个原项
 已经出现的坐标，故可放入同一前缀。 -/
-theorem nm_witness_term_l {ω κ ℓ S G X t u b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_witness_term_l {ω κ ℓ S G X t u b} (hw : M.IsOmega ω)
     (hℓ : M.IsOrdinal ℓ) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (xt : M.TransitiveSet X) (hb : M.mem b X)
     (ht : Nm_term_d Z ω ℓ G t) (hu : Nm_term_d Z ω ℓ G u) :
@@ -61,9 +61,9 @@ theorem nm_witness_term_l {ω κ ℓ S G X t u b : M.Domain} (hw : M.IsOmega ω)
   have ad : M.MemberSubset A D := fun a ha => by
     obtain_dep ⟨i,_,ia⟩ := ee.2 a ha
     exact (cov i a ia).elim fun _ h => fp.input_mem_of_pairMember h
-  obtain_dep ⟨q,cut⟩ := ZF.exists_restriction Z I p A
+  obtainₛ q, cut := ⟪p ↾ A⟫ using I
   have fq := (cut.isSetFunctionFromTo fp ad).mono_target_l I sub
-  obtain_dep ⟨r,fr,graph⟩ := ZF.exists_compositionFunction Z I ee.1.1 fq
+  obtainₛ r, fr, graph := ⟪q ∘ e⟫ via ee.1.1, fq
   have pair i a c (ia : Rd_entry_d i a e) : Rd_entry_d i c r ↔ Rd_entry_d a c q := by
     refine (graph i c).trans ⟨?_,fun h => ⟨ee.1.1.input_mem_of_pairMember ia,a,ia,h⟩⟩
     rintro ⟨_,a',ia',ab⟩
@@ -92,8 +92,8 @@ theorem nm_witness_term_l {ω κ ℓ S G X t u b : M.Domain} (hw : M.IsOmega ω)
   exact ⟨z,wz,eqx ▸ eqy ▸ diff⟩
 
 /-- 大集见证使一个固定成员原子与同一赋值下的实际隶属等价。 -/
-theorem nm_edge_read_l {ω κ ℓ U S G X t u A R : M.Domain} (hZF : M.Models ZF)
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
+theoremₛ nm_edge_read_l {ω κ ℓ U S G X t u A R} (hZF : M.Models ZF)
+    (hw) (hκ : M.IsOrdinal κ) (hℓ) (measure : Nm_measure_d κ U)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω κ S)
     (funs : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP hZF)) G S X)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d hZF ω ℓ G t)
@@ -116,7 +116,7 @@ theorem nm_edge_read_l {ω κ ℓ U S G X t u A R : M.Domain} (hZF : M.Models ZF
       exact (neg p pl (cp f s ts) (dp g v uv) x y ex ey ((mem x y).mpr
         ⟨by balance [nm_eval_mem_l, Iff.mp, terms] ,by balance [nm_eval_mem_l, Iff.mp, terms] ,xy⟩)).elim
 
-private theorem nm_meet_rows_l {κ U : M.Domain} (hU : FilterZF.IsFilter_d κ U) {k : Nat}
+private theoremₛ nm_meet_rows_l {κ U} (hU : FilterZF.IsFilter_d κ U) {k}
     (s : Fin k → M.Domain) (hs : ∀ i, M.mem (s i) U) :
     ∃ H, M.mem H U ∧ ∀ i, M.MemberSubset H (s i) := by
   induction k with
@@ -127,13 +127,11 @@ private theorem nm_meet_rows_l {κ U : M.Domain} (hU : FilterZF.IsFilter_d κ U)
     exact ⟨H,hH,Fin.cases h₀ (fun i x hx => sub i x (ha x hx))⟩
 
 /-- 一个递增赋值同时读取有限组项的所有成员原子。 -/
-theorem nm_diagram_eval_l (hZF : M.Models ZF) {ω κ ℓ U S G X A R H : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
+theoremₛ nm_diagram_eval_l (hZF) {ω κ ℓ U S G X A R H} (hw hκ) (wκ : M.mem ω κ) (hℓ measure)
     (space : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω κ S)
     (funs : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP hZF)) G S X)
-    (terms : ∀ t, M.mem t A ↔ Nm_term_d hZF ω ℓ G t)
-    (edge : ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d hZF H t u)
-    (hH : M.mem H U) {k : Nat} (t : Fin k → M.Domain) (ht : ∀ i, M.mem (t i) A) :
+    (terms edge)
+    (hH : M.mem H U) {k} (t : Fin k → M.Domain) (ht : ∀ i, M.mem (t i) A) :
     ∃ p, Bl_place_d hZF H p ∧ (∀ i f s, KPair_d M (t i) f s → Nm_cover_d p s) ∧
       ∃ x : Fin k → M.Domain, (∀ i, M.mem (x i) X ∧ Nm_eval_d p (t i) (x i)) ∧
         ∀ i j, Rd_entry_d (t i) (t j) R ↔ M.mem (x i) (x j) := by
@@ -150,9 +148,7 @@ theorem nm_diagram_eval_l (hZF : M.Models ZF) {ω κ ℓ U S G X A R H : M.Domai
     (cover i) (cover j) (x i) (x j) (eval i).2 (eval j).2⟩
 
 /-- 以选出的对称差见证证明同一个良基商具有外延性，再作传递坍塌。 -/
-theorem nm_quotient_collapse_l {ω κ ℓ U S G X A R D E q C T : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (xt : M.TransitiveSet X)
+theoremₛ nm_quotient_collapse_l {ω κ ℓ U S G X A R D E q C T} (hw hκ wκ hℓ measure space funs xt)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t)
     (edge : ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u)
     (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)

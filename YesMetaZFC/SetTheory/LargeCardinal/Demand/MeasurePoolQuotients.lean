@@ -17,7 +17,7 @@ structure Rq_pool_quotients_d (ω P θ U_t C J : M.Domain) : Prop where
     Rq_words_d n P X ∧ FilterZF.Maximal_d (ℳ := M) X U ∧ Rq_ordinal_quotient_d Z X θ U G δ q
 
 /-- 规范商表只使用原测度池和固定序数界，因而对所有实数和有限候选共用。 -/
-theorem rq_pool_quotients_l (CM : M.Models ZFC) {ω P θ U_t : M.Domain}
+theoremₛ rq_pool_quotients_l (CM : M.Models ZFC) {ω P θ U_t}
     (hw : M.IsOmega ω) (oθ : M.IsOrdinal θ) (ne : ∃ z, M.mem z θ)
     (pool : Rq_measure_pool_d ω P U_t) :
     ∃ C J, Rq_pool_quotients_d Z ω P θ U_t C J := by
@@ -35,7 +35,7 @@ theorem rq_pool_quotients_l (CM : M.Models ZFC) {ω P θ U_t : M.Domain}
   exact_pack ⟨n,X,G,δ,q,nw,code,xx,u,(rq_ordinal_spec_l Z).mp h⟩
 
 /-- 候选的集中截面有实际成员，故商表的原支撑维数就是候选指定的维数。 -/
-theorem Rq_pool_quotients_d.at_section_l {ω P θ U_t C J Q T x t n U : M.Domain}
+theoremₛ Rq_pool_quotients_d.at_section_l {ω P θ U_t C J Q T x t n U}
     (charts : Rq_pool_quotients_d Z ω P θ U_t C J) (u_t : M.mem U U_t)
     (sec : ∃ E, Td_section_test_d ω P Q T x t n E) (nU : Rd_entry_d n U t)
     (fn : ∀ i a b, Rd_entry_d i a t → Rd_entry_d i b t → a = b) :
@@ -53,10 +53,9 @@ theorem Rq_pool_quotients_d.at_section_l {ω P θ U_t C J Q T x t n U : M.Domain
   subst i
   exact_pack ⟨c,X,G,δ,q,uc,code,xx,u,h⟩
 
-theorem Rq_pool_quotients_d.at_l {ω P θ U_t C J Q T x t n U : M.Domain}
-    (charts : Rq_pool_quotients_d Z ω P θ U_t C J) (u_t : M.mem U U_t)
-    (cand : Rq_candidate_d ω P Q T x t) (nU : Rd_entry_d n U t)
-    (fn : ∀ i a b, Rd_entry_d i a t → Rd_entry_d i b t → a = b) :
+theoremₛ Rq_pool_quotients_d.at_l {ω P θ U_t C J Q T x t n U}
+    (charts u_t)
+    (cand : Rq_candidate_d ω P Q T x t) (nU fn) :
     ∃ c X G δ q, Rd_entry_d U c J ∧ Rd_quad_d c X G δ q ∧ Rq_words_d n P X ∧
       FilterZF.Maximal_d (ℳ := M) X U ∧ Rq_ordinal_quotient_d Z X θ U G δ q := by
   balance [charts.at_section_l, cand.1]
@@ -75,12 +74,12 @@ structure Rq_common_labels_d (U_t θ K₀ J C A : M.Domain) : Prop where
     Rq_label_step_d θ J U V a b
 
 /-- 同一张实际标签图涵盖所有候选前缀，严格扩展对应规范商中的下降。 -/
-theorem rq_common_labels_l (CM : M.Models ZFC)
-    {ω P θ Q T x U_t L K K₀ C J V A : M.Domain}
-    (hw : M.IsOmega ω) (words : Fseq_space_d I ω U_t L)
+theoremₛ rq_common_labels_l (CM)
+    {ω P θ Q T x U_t L K K₀ C J V A}
+    (hw) (words : Fseq_space_d I ω U_t L)
     (nodes : ∀ t, M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q T x t)
     (dom : ∀ t, M.mem t K₀ ↔ M.mem t K ∧ ∃ v, M.mem v t)
-    (charts : Rq_pool_quotients_d Z ω P θ U_t C J) (reps : Rq_common_reps_d P U_t θ K₀ V A) :
+    (charts) (reps : Rq_common_reps_d P U_t θ K₀ V A) :
     ∃ S B, Rq_common_labels_d U_t θ K₀ J S B := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [A,J,U_t].get i,fun _ => ω⟩
@@ -140,14 +139,14 @@ theorem rq_common_labels_l (CM : M.Models ZFC)
 
 /-- 原测度投影失败时，用固定的测度商表生成所有实际候选的下降标签。
     词域与序数预算均可在选取实数以前固定。 -/
-theorem rq_bad_candidate_labels_l (CM : M.Models ZFC)
-    {ω P Q T x U_t W τ κ Y H θ C J : M.Domain}
-    (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I U_t ω)
+theoremₛ rq_bad_candidate_labels_l (CM)
+    {ω P Q T x U_t W τ κ Y H θ C J}
+    (hw) (small : M.CardinalLessOrEqual I U_t ω)
     (power : M.IsPowerSetOf W ω) (size : M.CardinalLessOrEqual I W τ)
     (oκ : M.IsOrdinal κ) (τκ : M.mem τ κ) (pool : Rq_complete_pool_d ω P κ U_t)
     (pair : M.IsCartesianProduct I Y U_t P) (space : Fseq_space_d I ω Y H)
-    (oθ : M.IsOrdinal θ) (bound : ¬ M.CardinalLessOrEqual I θ H)
-    (charts : Rq_pool_quotients_d Z ω P θ U_t C J)
+    (oθ) (bound : ¬ M.CardinalLessOrEqual I θ H)
+    (charts)
     (no : ¬ Td_measured_projection_d ω P Q T U_t x) :
     ∃ K₀ S A,
       (∀ t, M.mem t K₀ ↔ (∃ m, M.mem m ω ∧ Fn0_d m U_t t) ∧

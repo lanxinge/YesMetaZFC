@@ -7,7 +7,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem h_fseq_l (hZFC : M.Models ZFC) {ω χ H A : M.Domain} (hω : M.IsOmega ω)
+theoremₛ h_fseq_l (hZFC : M.Models ZFC) {ω χ H A} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hH : H_d (kp_pair_l (ZF.modelsKP (models_zf_l hZFC))) χ H) (hA : M.mem A H) :
     ∃ K, M.mem K H ∧ Fseq_space_d (kp_pair_l (ZF.modelsKP (models_zf_l hZFC))) ω A K := by

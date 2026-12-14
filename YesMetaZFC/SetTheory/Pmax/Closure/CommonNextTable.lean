@@ -23,8 +23,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同一次共同超幂的实际坍塌重建全部行表字段，且全局档案列直接收集原档案的像。 -/
-theorem Cl_limit_row_table_d.next_table_l
-    {ω Ω z δ a E F N J X U R G c P C T V e D k b B β : M.Domain}
+theoremₛ Cl_limit_row_table_d.next_table_l
+    {ω Ω z δ a E F N J X U R G c P C T V e D k b B β}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (u : Sf_ultra_d X δ U) (sub : M.MemberSubset U X) (norm : Cl_normal_d X δ U)
@@ -158,12 +158,9 @@ theorem Cl_limit_row_table_d.next_table_l
 
 /-- 在任一已有实际行表的可数阶段执行下一次同时超幂。
     结果的高度是原各行序数高度的并，且新行表可直接再次输入同一定理。 -/
-theorem Cl_limit_row_table_d.simultaneous_next_l {ω Ω z δ a E F N J X U : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E)
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (sub : M.MemberSubset U X) (u : Sf_ultra_d X δ U) (norm : Cl_normal_d X δ U)
-    (avoid : ∀ i L A, Rd_entry_d i L J → M.mem A L → ¬ M.mem A U) :
+theoremₛ Cl_limit_row_table_d.simultaneous_next_l ..
+    (wf hw zero)
+    (hΩ : M.IsHartogsNumber I Ω ω) (ef h sub u norm avoid) :
     ∃ W R G c P C T V e β j a' F' N' J' H,
       (∀ θ, M.mem θ W ↔ ∃ i Y, Rd_entry_d i Y N ∧ ∀ x, M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x) ∧
       M.IsUnionOf β W ∧ M.IsLimitOrdinal β ∧ M.mem β Ω ∧

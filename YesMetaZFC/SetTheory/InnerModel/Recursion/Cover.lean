@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.Transitive
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Certificate
 /-! # Σ₁ 算子的内部成员递归证书
@@ -30,19 +30,19 @@ set_predicate Rc_cert_fields_d / rc_cert_m (e:assign[n] A F T) in M using φ sat
     Fn0_d(A, T, F) ∧ (∀ a ∈ A, ∃ R ∈ T, res0_sat_l(R, F, a, T) ∧
       (∀ y ∈ T, rd_entry0_sat_l(a, y, F) → (∃ w ∈ T, S1_binary.matrix_sat_l(e, R, y, w))))⟫
 
-@[simp] theorem rc_cert_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d)
+@[simp] theoremₛ rc_cert_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hA : A.freeSupport = []) (hF : F.freeSupport = []) (hT : T.freeSupport = []) :
     (rc_cert_m φ e A F T).FreeClosed := by balance [rc_cert_m_freeClosed]
 
-theorem rc_cert_delta_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d) :
+theoremₛ rc_cert_delta_l .. (φ e A F T) :
     (rc_cert_m φ e A F T).IsDelta0 := by
   refine .conj (.forallMem _ (.forallMem _ (.mem _ _))) (.conj (.mem _ _) (.conj (.mem _ _)
     (.conj (.forallMem _ (.forallMem _ (.mem _ _))) (.conj (fn0_delta_l ..)
       (.forallMem _ (.existsMem _ (.conj (res0_delta_l ..) (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ ?_))))))))))
   exact φ.matrix.delta0.bind_l _
 
-theorem rc_cert_sat_l (hE : Extensional M) {n d} (φ : S1_binary n) (η : Env M d)
-    (e : Fin n → Term d) (A F T : Term d) :
+theoremₛ rc_cert_sat_l (hE : Extensional M) .. (φ) (η : Env M d)
+    (e A F T) :
     Formula.satisfies η (rc_cert_m φ e A F T) ↔
       Rc_cert_d φ ⟨fun i => (e i).eval η, η.free⟩ (A.eval η) (F.eval η) (T.eval η) := by
   rw [rc_cert_read_l φ hE, Rc_cert_fields_d]
@@ -59,7 +59,7 @@ noncomputable def rc_value_s {n} (φ : S1_binary n) : S1_binary n where
         (.conj (.mem (.bound 4) (.bound 1)) (rd_entry0_m (.bound 4) (.bound 3) .newest))))
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rc_cert_delta_l ..) (.conj (.mem _ _) (rd_entry0_delta_l ..)))) }
 
-theorem rc_matrix_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M n) (x y T : M.Domain) :
+theoremₛ rc_matrix_sat_l (hE) .. (φ) (ρ : Env M n) (x y T : M.Domain) :
     (rc_value_s φ).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       ∃ A F, Rc_cert_d φ ρ A F T ∧ M.mem x A ∧ Rd_entry_d x y F := by
   simp only [schema_read, rc_value_s,
@@ -70,21 +70,21 @@ theorem rc_matrix_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M 
     fun ⟨A, F, h, hx, hy⟩ => ⟨A, h.domain, F, h.graph, h, hx, hy⟩⟩
 
 /-- 闭合递归证书只读取有限参数；自由坐标可以由任一实际项锚定。 -/
-theorem rc_matrix_anchor_sat_l (hE : Extensional M) {n d} (φ : S1_binary n) (ρ : Env M d)
-    (e : Fin n → Term d) (x y T o : Term d) :
+theoremₛ rc_matrix_anchor_sat_l (hE) .. (φ) (ρ : Env M d)
+    (e) (x y T o : Term d) :
     Formula.satisfies ρ ((rc_value_s φ).matrix_m e x y T) ↔
       ∃ A F, Rc_cert_d φ ⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ A F (T.eval ρ) ∧
         M.mem (x.eval ρ) A ∧ Rd_entry_d (x.eval ρ) (y.eval ρ) F := by
   rw [S1_binary.matrix_anchor_l (rc_value_s φ) ρ e x y T o]
   balance [rc_matrix_sat_l]
 
-theorem rc_value_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ rc_value_sat_l (hE) {n} (φ ρ x y) :
     (rc_value_s φ).schema.denote ρ x y ↔ Rc_value_d φ ρ x y := by
   rw [S1_binary.sat_l]
   exact exists_congr (fun T => rc_matrix_sat_l hE φ ρ x y T)
 
 /-- 同一递归证书的每个实际条目都给出 Σ₁ 值关系。 -/
-theorem Rc_cert_d.value_l {n} {φ : S1_binary n} {ρ : Env M n} {A F T x y : M.Domain}
+theoremₛ Rc_cert_d.value_l {n} {φ : S1_binary n} {ρ : Env M n} {A F T x y : M.Domain}
     (h : Rc_cert_d φ ρ A F T) (hy : Rd_entry_d x y F) : Rc_value_d φ ρ x y :=
   ⟨T, A, F, h, (h.function.bound_l hy).1, hy⟩
 
@@ -103,9 +103,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
+theoremₛ rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
     (hu : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
-    {x y z : M.Domain} (hy : Rc_value_d φ ρ x y) (hz : Rc_value_d φ ρ x z) : y = z := by
+    {x y z} (hy : Rc_value_d φ ρ x y) (hz : Rc_value_d φ ρ x z) : y = z := by
   obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema n := {
     code := closedₛ .forallE (.forallE (.imp
@@ -161,8 +161,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
-    {A B F : M.Domain} (hA : M.TransitiveSet A) (hF : Fn0_d A B F)
+theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
+    {A B F} (hA : M.TransitiveSet A) (hF : Fn0_d A B F)
     (hs : ∀ a, M.mem a A → ∀ y, Rd_entry_d a y F →
       ∃ R, M.IsRestrictionOf (kp_pair_l (KPi.models_iff_l.mp hM).1) R F a ∧ φ.schema.denote ρ R y) :
     ∃ T, Rc_cert_d φ ρ A F T := by
@@ -186,11 +186,11 @@ theorem rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n
     obtain_dep ⟨y, hyB, hy⟩ := hF.2.1 a ha
     obtain_dep ⟨R, hR, hr⟩ := hs a ha y hy
     obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ R y).mp hr
-    obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP R w
+    obtainₛ p, hp := ⟪{R, w}⟫
     exact ⟨p, (hψ a p).mpr ⟨R, (hp R).mpr (Or.inl rfl), w, (hp w).mpr (Or.inr rfl),
       y, hyB, res0_of_restriction_l hKP hF hR, hy, hw⟩⟩)
-  obtain_dep ⟨P, hP⟩ := KP.exists_pair hKP A F
-  obtain_dep ⟨Q, hQ⟩ := KP.exists_pair hKP P D
+  obtainₛ P, hP := ⟪{A, F}⟫
+  obtainₛ Q, hQ := ⟪{P, D}⟫
   obtain_dep ⟨T, ht, hQT⟩ := KPi.transitive_cover_l hM Q
   have hPT := ht Q hQT P ((hQ P).mpr (Or.inl rfl))
   have hDT := ht Q hQT D ((hQ D).mpr (Or.inr rfl))

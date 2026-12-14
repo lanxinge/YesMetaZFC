@@ -16,7 +16,7 @@ universe u v
 variable {H : Structure.{u}} (I : kpair_convention_l.Interpretation H)
 
 /-- 隶属同构保留每个标准数码及其成员关系。 -/
-theorem gh_mem_ssy_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
+theoremₛ gh_mem_ssy_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain → N.Domain)
     (o : Function.Surjective e) (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) (P : Nat → Prop) :
     Mv_ssy_d M P ↔ Mv_ssy_d N P := by
   have num (n : Nat) (x : M.Domain) : Num_d n x ↔ Num_d n (e x) := by
@@ -37,7 +37,7 @@ set_predicate Mv_succ_at_d / mv_succ_at_m (X R a b) in H using I :=
   ⟪rr_rel_anchor_sat_l[⟨Formula.isSuccessor .newest (.bound 1),
     Formula.isSuccessor_freeClosed _ _ rfl rfl⟩] (X,R,rowₛ[b,a])⟫
 
-theorem mv_succ_at_read_l (K : Mv_code_m I) (a b : K.native_l.Domain) :
+theoremₛ mv_succ_at_read_l (K : Mv_code_m I) (a b : K.native_l.Domain) :
     Mv_succ_at_d I K.carrier K.rel a.val b.val ↔ K.native_l.SuccessorOf b a := by
   let ρ : Env K.native_l 2 := ⟨sp_cons b (sp_cons a Fin.elim0),fun _ => a⟩
   refine Iff.trans ?_ (Formula.satisfies_isSuccessor_iff ρ .newest (.bound 1))
@@ -48,7 +48,7 @@ theorem mv_succ_at_read_l (K : Mv_code_m I) (a b : K.native_l.Domain) :
   rw [← h]
   balance [mv_rel_read_l, Formula.isSuccessor_freeClosed, Eq.refl]
 
-theorem gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Models KP) :
+theoremₛ gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Models KP) :
     ∃ g, B.model.IsSetFunctionFromTo B.pair_l g B.omega K.carrier ∧
       ∀ n i (x : K.native_l.Domain), Num_d n i → B.model.PairMember B.pair_l i x.val g → Num_d n x := by
   let ρ : Env B.model 2 := ⟨sp_cons K.rel (sp_cons K.carrier Fin.elim0),fun _ => K.carrier⟩
@@ -61,9 +61,7 @@ theorem gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Models 
       fun ⟨hb,s⟩ => ⟨hb,(mv_succ_at_read_l B.pair_l K a ⟨b,hb⟩).mpr s⟩⟩
   obtain_dep ⟨g,hg,edge⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l
     (source := K.carrier) (target := K.carrier) φ ρ (fun a ha => by
-      obtain_dep ⟨b,hb⟩ := KP.exists_insert Z (⟨a,ha⟩ : K.native_l.Domain) ⟨a,ha⟩
-      have s : K.native_l.SuccessorOf b ⟨a,ha⟩ := fun _ => (hb _).trans
-        (or_congr Iff.rfl ⟨fun e => e ▸ fun _ => Iff.rfl,fun e => Z.1.eq_of_same_members _ _ e⟩)
+      obtainₛ b, s := ⟪succₛ((⟨a,ha⟩ : K.native_l.Domain))⟫
       exact ⟨b.val,(read ⟨a,ha⟩ b.val).mpr ⟨b.property,s⟩⟩) (by
         intro a ha b c hb hc
         obtain_dep ⟨hb,s⟩ := (read ⟨a,ha⟩ b).mp hb
@@ -91,8 +89,8 @@ set_predicate Mv_trace_pull_d / mv_trace_pull_m (X R g a i) in H using I :=
 set_predicate Mv_trace_prefix_d / mv_trace_prefix_m (X R g a n) in H using I :=
   ⟪∃ x ∈ X, ∀ i ∈ n, i ∈ a ↔ Mv_trace_pull_d(X,R,g,x,i)⟫
 
-theorem gh_coded_ssy_l (B : Mv_bg_m.{u}) (ns : ¬ Omega_std_d B.omega)
-    (K : B.world_m) (Z : K.native_l.Models KP) (P : Nat → Prop) :
+theoremₛ gh_coded_ssy_l (B) (ns : ¬ Omega_std_d B.omega)
+    (K Z P) :
     Mv_ssy_d K.native_l P ↔ Mv_ssy_d B.model P := by
   classical
   let I := B.pair_l
@@ -126,14 +124,11 @@ theorem gh_coded_ssy_l (B : Mv_bg_m.{u}) (ns : ¬ Omega_std_d B.omega)
       ((mv_trace_pull_sat_l I (ρ.push i) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mp ((hb i).mp ib).2)),
       fun hn => ⟨v n,hv n,(hb _).mpr ⟨num_mem_l W.1 B.natural (hv n),rd.mpr ((trace a (hv n)).mpr ((ha n).mpr hn))⟩⟩⟩
   · rintro ⟨a,ha⟩
-    let ρ : Env B.model 4 := ⟨sp_cons a (sp_cons g (sp_cons K.rel (sp_cons K.carrier Fin.elim0))),fun _ => g⟩
-    let φ : UnarySchema 4 := { code := closedₛ mv_trace_prefix_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-    have spec i : φ.denote ρ i ↔ Mv_trace_prefix_d I K.carrier K.rel g a i :=
-      mv_trace_prefix_sat_l I (ρ.push i) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
     let U := Mv_trace_prefix_d I K.carrier K.rel g a
     have sep : ∃ s, ∀ i, B.model.mem i s ↔ B.model.mem i B.omega ∧ U i := by
-      obtain_dep ⟨s,hs⟩ := ZF.separation_exists_d B.zf φ ρ B.omega
-      exact ⟨s,fun i => (hs i).trans (and_congr_right fun _ => spec i)⟩
+      obtainₛ s, hs := ⟪i ∈ B.omega |
+        Mv_trace_prefix_d(⌜K.carrier⌝ₛ, ⌜K.rel⌝ₛ, g, a, i)⟫ via B.zf using I
+      exact ⟨s,hs⟩
     have bit (n : Nat) {i} (ni : Num_d n i) : B.model.mem i a ↔ P n := by
       exact ⟨fun h => (ha n).mp ⟨i,ni,h⟩,fun p => by
         obtain_dep ⟨j,nj,hj⟩ := (ha n).mpr p

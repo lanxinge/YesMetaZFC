@@ -5,7 +5,7 @@ import YesMetaZFC.SetTheory.HereditaryFunction
 import YesMetaZFC.SetTheory.InaccessibleHierarchy
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Represent
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原强嵌入的像历史在已覆盖秩层处取真实值
 
@@ -17,7 +17,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ed_hierarchy_l (hZF : M.Models ZF) {ω δ X A Y B j κ k U : M.Domain}
+theoremₛ ed_hierarchy_l (hZF : M.Models ZF) {ω δ X A Y B j κ k U}
     (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j) (hY : M.TransitiveSet Y)
     (hκ : M.mem κ δ) (hk : Rd_entry_d κ k j) (hU : V_d (kp_pair_l (ZF.modelsKP hZF)) κ U) :
@@ -65,7 +65,7 @@ set_predicate_rule er_entry := rd_entry0_sat_l
 
 set_predicate Su0_d / su0_m (D X f) in M :=
   ⟪er_fn(D, X, f) ∧ ∀ x ∈ X, ∃ a ∈ D, er_entry(a, x, f)⟫
-theorem su0_delta_l {d} (D X f : Term d) : (su0_m D X f).IsDelta0 :=
+theoremₛ su0_delta_l {d} (D X f : Term d) : (su0_m D X f).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
 
 set_predicate_rule er_rank := v_sat_l
@@ -82,7 +82,7 @@ set_predicate_rule er_pair0 := kpair0_sat_l
 set_predicate Er_stage_d / er_stage_m (κ H F T G h) in M :=
   ⟪∀ α ∈ κ, ∀ U ∈ H, ∀ p ∈ T, er_entry(α, U, F) → er_entry(α, p, G) →
     ∃ μ ∈ T, ∃ g ∈ T, er_pair0(p, μ, g) ∧ Su0_d(μ, U, g) ∧ ∀ ν ∈ κ, Su0_d(ν, U, h) → μ ⊆ ν⟫
-theorem er_stage_delta_l {d} (κ H F T G h : Term d) : (er_stage_m κ H F T G h).IsDelta0 :=
+theoremₛ er_stage_delta_l {d} (κ H F T G h : Term d) : (er_stage_m κ H F T G h).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..)
     (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (su0_delta_l ..)
       (.forallMem _ (.imp (su0_delta_l ..) (.atom _ _ _)))))))))))
@@ -99,7 +99,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem er_family_l (hZFC : M.Models ZFC) {ω δ X κ : M.Domain} (hω : M.IsOmega ω) (hωδ : M.mem ω δ)
+theoremₛ er_family_l (hZFC : M.Models ZFC) {ω δ X κ} (hω : M.IsOmega ω) (hωδ : M.mem ω δ)
     (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hs : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) (hκ : M.mem κ δ) :
@@ -135,7 +135,7 @@ theorem er_family_l (hZFC : M.Models ZFC) {ω δ X κ : M.Domain} (hω : M.IsOme
   exact_pack ⟨G, T, hGX, by balance [ZF.v_mem_l] , hTt, hκT, hGT,
     (fn0_of_function_l (ZF.modelsKP hZF) hg).retarget_l bound, fun α p hp => (sat α p).mp (gs α p hp)⟩
 
-theorem er_stage_l (hZF : M.Models ZF) {κ H F T G : M.Domain} (hκ : M.IsOrdinal κ) (hT : M.TransitiveSet T)
+theoremₛ er_stage_l (hZF : M.Models ZF) {κ H F T G} (hκ : M.IsOrdinal κ) (hT : M.TransitiveSet T)
     (history : ∀ α U, Rd_entry_d α U F → V_d (kp_pair_l (ZF.modelsKP hZF)) α U)
     (enums : ∀ α p, Rd_entry_d α p G → Er_enum_d (kp_pair_l (ZF.modelsKP hZF)) α p) (h : M.Domain) :
     Er_stage_d κ H F T G h := by
@@ -161,7 +161,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem er_length_l (hZFC : M.Models ZFC) {ω δ X κ ν : M.Domain} (hω : M.IsOmega ω) (hωδ : M.mem ω δ)
+theoremₛ er_length_l (hZFC : M.Models ZFC) {ω δ X κ ν} (hω : M.IsOmega ω) (hωδ : M.mem ω δ)
     (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hs : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) (hκ : M.mem κ δ) (hν : M.mem ν δ) :
@@ -209,16 +209,16 @@ variable {M : Structure.{u}}
 set_predicate Er_hit_d / er_hit_m (T G i r s x) in M :=
   ⟪∃ α ∈ T, ∃ β ∈ T, ∃ p ∈ T, ∃ μ ∈ T, ∃ g ∈ T, er_entry(i, α, s) ∧ er_entry(r, β, s) ∧
     er_entry(α, p, G) ∧ er_pair0(p, μ, g) ∧ er_entry(β, x, g)⟫
-theorem er_hit_delta_l {d} (T G i r s x : Term d) : (er_hit_m T G i r s x).IsDelta0 :=
+theoremₛ er_hit_delta_l {d} (T G i r s x : Term d) : (er_hit_m T G i r s x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))))))
 
-theorem Er_hit_d.bound_l {T G i r s x : M.Domain} (hT : M.TransitiveSet T) (h : Er_hit_d T G i r s x) : M.mem x T := by
+theoremₛ Er_hit_d.bound_l {T G i r s x} (hT : M.TransitiveSet T) (h : Er_hit_d T G i r s x) : M.mem x T := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, g, hg, _, _, _, _, p, hp, hpg⟩ := h
   exact (hp.mem_l M hT (hT g hg p hpg)).2
 
-theorem er_hit_unique_l (hKP : M.Models KP) {T G i r s x y n κ : M.Domain}
+theoremₛ er_hit_unique_l (hKP : M.Models KP) {T G i r s x y n κ}
     (hs : Fn0_d n κ s) (hG : Fn0_d κ T G)
     (enums : ∀ α p, Rd_entry_d α p G → Er_enum_d (kp_pair_l hKP) α p)
     (hx : Er_hit_d T G i r s x) (hy : Er_hit_d T G i r s y) : x = y := by
@@ -247,7 +247,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem er_lookup_l (hZF : M.Models ZF) {ω κ K X R T G n D i r : M.Domain}
+theoremₛ er_lookup_l (hZF : M.Models ZF) {ω κ K X R T G n D i r}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hT : M.TransitiveSet T)
     (hTX : M.mem T X) (hGX : M.mem G X) (hκT : M.mem κ T) (hG : Fn0_d κ T G)
     (enums : ∀ α p, Rd_entry_d α p G → Er_enum_d (kp_pair_l (ZF.modelsKP hZF)) α p)
@@ -294,8 +294,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem er_cover_l (hZFC : M.Models ZFC)
-    {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W ν Vν μ₀ g₀ : M.Domain}
+theoremₛ er_cover_l (hZFC : M.Models ZFC)
+    {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W ν Vν μ₀ g₀}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X)
     (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
@@ -367,7 +367,7 @@ theorem er_cover_l (hZFC : M.Models ZFC)
   intro x hx
   obtain_dep ⟨β, hβ, hβx⟩ := onto.2 x hx
   have hβL := hLo.transitive μ₀ hμL β (small β hβ)
-  obtain_dep ⟨a₀, ha₀, as⟩ := ZF.exists_constantFunction hZF I (source := two) hνL
+  obtainₛ a₀, ha₀, as := ⟪two ↦ ν⟫ using I via hνL
   obtain_dep ⟨a, update, ha⟩ := senv_update_exists_l I hZF ha₀ h12 hβL
   have az := (update.2 zero ν).mpr (Or.inr ⟨ne, (as zero ν).mpr ⟨hz2, rfl⟩⟩)
   have a1 := (update.2 one β).mpr (Or.inl ⟨rfl, rfl⟩)
@@ -381,20 +381,12 @@ theorem er_cover_l (hZFC : M.Models ZFC)
     ⟨f', hjf, by balance [eval, hit.bound_l]⟩
 
 /-- 不可达支撑的每个严格秩层都有短枚举，故同一系统覆盖整个 V_L。 -/
-theorem er_inaccessible_cover_l (hZFC : M.Models ZFC)
-    {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W U : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
-    (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X)
-    (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
-    (hs : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) (hκ : M.mem κ δ)
-    (h : Spred_emb_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X A Y B j) (hY : M.TransitiveSet Y)
-    (hc : Wd_crit_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X j κ k)
-    (hL : M.MemberSubset L k) (hκL : M.mem κ L) (hωL : M.mem ω L)
+theoremₛ er_inaccessible_cover_l (hZFC)
+    {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W U}
+    (source hX hr hs hκ h hY hc hL) (hκL : M.mem κ L) (hωL : M.mem ω L)
     (rL : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) L)
     (sL : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) L)
-    (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω L S) (hSY : M.MemberSubset S Y)
-    (hF : Es_family_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) j κ L S F)
-    (system : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z D p T V) (limit : Di_limit_d D p T V q C W)
+    (hS hSY hF system limit)
     (hU : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) L U) (hUY : M.MemberSubset U Y) :
     ∀ x, M.mem x U → ∃ E u, M.mem E C ∧ Rd_entry_d u E q ∧ Ee_node_d j u x := by
   let hZF := ZFC.models_zf_l hZFC

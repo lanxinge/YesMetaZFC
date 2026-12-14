@@ -11,21 +11,21 @@ variable (wf : _root_.WellFounded M.mem) (like : Setlike_d.{u,v} M) (empty : ∃
 local_alias "N" => name_domain_l M wf like B empty
 local_alias "E" => ext_structure_l N U
 
-private theorem weak_val_cover_l (x : (E).Domain) : ∃ t, Val_d M B U t x.val := by
+private theoremₛ weak_val_cover_l (x : (E).Domain) : ∃ t, Val_d M B U t x.val := by
   balance [Iff.mp, ext_iff_l, x.val, x.property]
 
-private theorem weak_val_object_l {t} {x : SG_set.{v}} (h : Val_d M B U t x) : Ext_l N U x :=
+private theoremₛ weak_val_object_l {t} {x} (h : Val_d M B U t x) : Ext_l N U x :=
   (ext_iff_l M wf like B empty U x).mpr ⟨t,h⟩
 
-private theorem weak_lift_env_l {n} (η : Env E n) :
+private theoremₛ weak_lift_env_l {n} (η : Env E n) :
     ∃ ρ : Env M n, ∀ t : Term n, Val_d M B U (t.eval ρ) (t.eval η).val := by
   obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice (fun i => weak_val_cover_l wf like empty (η.bound i))
   obtain_dep ⟨f,hf⟩ := Classical.axiomOfChoice (fun i => weak_val_cover_l wf like empty (η.free i))
   exact ⟨⟨b,f⟩,fun t => match t with | .bound i => hb i | .free i => hf i⟩
 
 include kp sep in
-private theorem supported_rows_l {n} (φ : BinarySchema n) (ρ : Env M n)
-    {S : M.Domain} (support : Supp_d M B S) :
+private theoremₛ supported_rows_l {n} (φ : BinarySchema n) (ρ : Env M n)
+    {S} (support : Supp_d M B S) :
     ∃ t, Name_d M B t ∧ ∀ s p, Entry_d M s p t ↔ M.mem s S ∧ M.mem p B ∧ φ.denote ρ s p := by
   obtain_dep ⟨t,ht,read⟩ := name_rows_l M kp sep φ ρ B S
   refine ⟨t,name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) support ?_,read⟩
@@ -37,7 +37,7 @@ variable (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
 
 include kp sep O g in
 /-- 在原名称的一个闭支撑上分离全部权行，给出实际扩张的全分离模式。 -/
-theorem val_separation_l : Sep_schema_d E := by
+theoremₛ val_separation_l : Sep_schema_d E := by
   intro n φ η A
   obtain ⟨ρ,hρ⟩ := weak_lift_env_l wf like empty η
   obtain_dep ⟨t,hA⟩ := weak_val_cover_l wf like empty A
@@ -77,7 +77,7 @@ theorem val_separation_l : Sep_schema_d E := by
 
 include kp g in
 /-- 原配对名的所有权均可用，实际求值只含给定的两个值。 -/
-theorem val_pair_l (a b : (E).Domain) : ∃ c : (E).Domain, Pair_d E c a b := by
+theoremₛ val_pair_l (a b : (E).Domain) : ∃ c : (E).Domain, Pair_d E c a b := by
   obtain_dep ⟨s,hs⟩ := weak_val_cover_l wf like empty a
   obtain_dep ⟨t,ht⟩ := weak_val_cover_l wf like empty b
   obtain_dep ⟨d,hd⟩ := npair_weak_l M kp B s t
@@ -98,7 +98,7 @@ theorem val_pair_l (a b : (E).Domain) : ∃ c : (E).Domain, Pair_d E c a b := by
 
 include kp sep g in
 /-- 同时加强两层权重，解释为扩张中给定集合的并。 -/
-theorem val_union_l (a : (E).Domain) : ∃ w : (E).Domain, ∀ x : (E).Domain,
+theoremₛ val_union_l (a) : ∃ w : (E).Domain, ∀ x : (E).Domain,
     (E).mem x w ↔ ∃ y : (E).Domain, (E).mem y a ∧ (E).mem x y := by
   obtain_dep ⟨t,ht⟩ := weak_val_cover_l wf like empty a
   obtain_dep ⟨S,htS,hS⟩ := ht.elim fun _ h => h.1.1

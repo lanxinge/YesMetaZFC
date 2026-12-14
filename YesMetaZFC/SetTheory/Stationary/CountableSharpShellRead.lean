@@ -17,7 +17,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 比较高度低于秩高时，实际短层证书的 club 和枚举都属于该秩层。
     该层重建整个蓝图，并读取同一集合中的全部实数参数代码。 -/
-theorem cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : M.IsLimitOrdinal m)
+theoremₛ cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : M.IsLimitOrdinal m)
     {nw : Nonempty {x // M.mem x W}} (zw : (rt_model_l W nw).Models ZF)
     (dm : M.mem δ m) (reg : M.IsRegularCardinal I δ)
     (ba : Baire_d I ω A) (d : Cr_sharp_club_d Z ω A δ D) :
@@ -65,8 +65,8 @@ theorem cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : M.I
 
 /-- 原地面秩模型使用同一滤子得到实际名字商。商内固定高度的 sharp 公式
     在每一个查询码上读取全扩张里的同一个蓝图。 -/
-theorem cr_rank_extension_sharp_l (CM : M.Models ZFC)
-    {c X R ω m : M.Domain}
+theoremₛ cr_rank_extension_sharp_l (CM : M.Models ZFC)
+    {c X R ω m}
     (s : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) c X R)
     (hw : M.IsOmega ω) (wm : M.mem ω m)
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) m)
@@ -168,7 +168,7 @@ local_alias "Ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 壳商与秩商使用同一个滤子。任一侧的值具有任务资格时，以固定低秩名字
     比较两个实际值。因此任意查询名的任务资格和 sharp 真值都双向保持。 -/
-theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
+theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (dst : Smem_d I d W S) (hw : M.IsOmega ω) (wm : M.mem ω m)
     (reg : M.IsRegularCardinal I m) (str : M.IsStrongLimitCardinal I m)

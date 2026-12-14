@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Wd_closed_strength_d.image_cover_l {ω δ κ L X R A V N S B i κ' K K' : M.Domain}
+theoremₛ Wd_closed_strength_d.image_cover_l {ω δ κ L X R A V N S B i κ' K K'}
     (strong : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ')
     (hω : M.IsOmega ω) (rank : V_d I δ X) (limit : M.IsLimitOrdinal δ)
     (rankV : V_d I L V) (rankK : V_d I κ K) (imageK : Rd_entry_d K K' i) :

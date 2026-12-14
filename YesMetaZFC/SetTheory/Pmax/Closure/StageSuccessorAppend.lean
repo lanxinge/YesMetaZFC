@@ -11,8 +11,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 用包含指定正集的同时超幂延长运行。新末边给出原理想的全部种子检验。 -/
-theorem Cl_stage_run_d.successor_append_l
-    {ω Ω z α T Qs Gs H As L E k δ a F N J X i Y U A : M.Domain}
+theoremₛ Cl_stage_run_d.successor_append_l
+    {ω Ω z α T Qs Gs H As L E k δ a F N J X i Y U A}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E) (hk : M.SuccessorOf α k)

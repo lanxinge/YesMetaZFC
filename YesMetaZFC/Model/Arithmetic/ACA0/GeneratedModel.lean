@@ -16,7 +16,7 @@ local_alias "σ" => Logic.Arithmetic.signature_m
 local_alias "S" => Logic.Arithmetic.Z2.sort_m.set
 variable {M : Structure.{0,0,0,u} σ} {A C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
 
-theorem models_of_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_m) (inc : ∀ P, A P → C P) :
+theoremₛ models_of_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_m) (inc : ∀ P, A P → C P) :
     Theory.Models (structure_l M A) theory_m := by
   intro θ h
   cases h with
@@ -42,7 +42,7 @@ theorem models_of_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_m) 
     exact ⟨⟨_, closed_m M A φ hp η⟩, fun _ => Iff.rfl⟩
 
 /-- 指定集族可扩张的充要条件由生成结构本身给出。 -/
-theorem models_iff_m (M : Structure.{0,0,0,u} σ) (A : (num_l M → Prop) → Prop) :
+theoremₛ models_iff_m (M : Structure.{0,0,0,u} σ) (A : (num_l M → Prop) → Prop) :
     Theory.Models (structure_l M A) theory_m ↔
     ∃ (C : (num_l M → Prop) → Prop) (hC : Nonempty {P // C P}),
       (∀ P, A P → C P) ∧ Theory.Models (Z2.set_structure_l M C hC) theory_m :=
@@ -61,12 +61,12 @@ private noncomputable def full_iso_l : Str_iso (full_l standard_m) Z2.standard_m
     | .add, .cons _ (.cons _ .nil) | .mul, .cons _ (.cons _ .nil) => rfl
 
 /-- 任意大小的指定数集族在标准自然数上都具有最小 ACA₀ 扩张。 -/
-theorem omega_models_m (A : (Nat → Prop) → Prop) : Theory.Models (structure_l standard_m A) theory_m := by
+theoremₛ omega_models_m (A : (Nat → Prop) → Prop) : Theory.Models (structure_l standard_m A) theory_m := by
   have host : Theory.Models (full_l standard_m) theory_m :=
     (full_iso_l.toStr_emb.models_iff full_iso_l.surjective _).mpr (fun φ h => Z2.models_m φ (z2_extends_m h))
   exact models_of_m host (fun _ _ => trivial)
 
-theorem definable_in_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_m) {P : num_l M → Prop}
+theoremₛ definable_in_m (host) {P}
     (hp : Def_d M P) : C P := by
   let L := Z2.set_structure_l M C hC
   let e : Str_iso M (Z2.reduct_m L) := Z2.set_reduct_iso_l M
@@ -79,7 +79,7 @@ theorem definable_in_m (host : Theory.Models (Z2.set_structure_l M C hC) theory_
   have same : Y.val = P := funext (fun n => propext (hy n))
   exact same ▸ Y.property
 
-theorem empty_seed_iff_m (hPA : Theory.Models M Logic.Arithmetic.PA.theory_m) (P : num_l M → Prop) :
+theoremₛ empty_seed_iff_m (hPA : Theory.Models M Logic.Arithmetic.PA.theory_m) (P : num_l M → Prop) :
     Gen_d M (fun _ => False) P ↔ Def_d M P := by
   have cov : ∀ p, False → Def_d M p := fun _ => False.elim
   have host := ACA0.models_m hPA

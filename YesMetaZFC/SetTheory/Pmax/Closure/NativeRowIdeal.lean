@@ -8,10 +8,10 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 成员满嵌入在档案所给的行载体上诱导满同构。内部行的 KP、理想和正规性从同一行回读。 -/
-theorem cl_ideal_row_pull_l (K : M.Models KP) (k : W.Models KP)
+theoremₛ cl_ideal_row_pull_l (K : M.Models KP) (k : W.Models KP)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a v, M.mem v (e a) ↔ ∃ b, W.mem b a ∧ e b = v)
-    {δ Y J c R : W.Domain} (src : Smem_d (kp_pair_l k) c Y R)
+    {δ Y J c R} (src : Smem_d (kp_pair_l k) c Y R)
     (row : Cl_ideal_row_d K (e δ) (e Y) (e J)) : Cl_ideal_row_d k δ Y J := by
   obtain_dep ⟨d,S,tr,dst,kp,δ',J',dδ,dJ,ideal,normal⟩ := row
   have src' := image_smem_l e ei full k K src
@@ -46,8 +46,8 @@ theorem cl_ideal_row_pull_l (K : M.Models KP) (k : W.Models KP)
       ((formula_image_l f fs fr _ ρ).mpr ((id_normal_sat_l kp.1 (image_env_l f ρ) (.bound 0) (.bound 1)).mpr hn))⟩
 
 /-- 行表的原生有界链接提供载体包含和精确理想迹。直接在该行表上形成共同正规超滤子。 -/
-theorem Cl_countable_rows_native_d.seed_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {ω z δ a E F N J X i Y L p : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Cl_countable_rows_native_d.seed_l (K) (sep : Sep_schema_d M)
+    {ω z δ a E F N J X i Y L p} (hw : M.IsOmega ω)
     (rows : Cl_countable_rows_native_d K ω z δ a E F N J X)
     (theory : ∀ j W U, Rd_entry_d j W N → Rd_entry_d j U J → Cl_ideal_row_d K δ W U)
     (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) (py : M.mem p Y) (pos : Id_pos_d δ L p) :
@@ -69,10 +69,8 @@ theorem Cl_countable_rows_native_d.seed_l (K : M.Models KP) (sep : Sep_schema_d 
     exact ⟨fun aL => (tr.1 A aL).2,fun aT => tr.2 A ay aT⟩
 
 /-- 内部行表从原档案读出成员模型。背景恢复的行理论通过该成员模型的满同构回到工作条件。 -/
-theorem Cl_row_core_d.ideal_source_l (CM : M.Models ZFC) (k : W.Models KP)
-    (e : W.Domain → M.Domain) (ei : Function.Injective e)
-    (full : ∀ a v, M.mem v (e a) ↔ ∃ b, W.mem b a ∧ e b = v)
-    {ω z δ a E F N J X : W.Domain} {Ω : M.Domain}
+theoremₛ Cl_row_core_d.ideal_source_l (CM : M.Models ZFC) (k e ei full)
+    {ω z δ a E F N J X} {Ω}
     (h : Cl_row_core_d CM (e ω) Ω (e z) (e δ) (e a) (e E) (e F) (e N) (e J) (e X))
     (rows : Cl_countable_rows_native_d k ω z δ a E F N J X) :
     ∀ i Y U, Rd_entry_d i Y N → Rd_entry_d i U J → Cl_ideal_row_d k δ Y U := by

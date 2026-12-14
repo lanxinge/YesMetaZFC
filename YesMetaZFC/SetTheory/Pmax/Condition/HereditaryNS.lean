@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 传递片段包含 Ω 的全部子集时，零集见证的 club 也在片段中。 -/
-theorem co_native_ns_l {K Ω NS : M.Domain} (trans : M.TransitiveSet K) (ΩK : M.mem Ω K) (nK : M.mem NS K)
+theoremₛ co_native_ns_l {K Ω NS} (trans : M.TransitiveSet K) (ΩK : M.mem Ω K) (nK : M.mem NS K)
     (cover : ∀ C, M.MemberSubset C Ω → M.mem C K) (ns : Ns_ideal_d Ω NS) :
     let hn : Nonempty {x : M.Domain // M.mem x K} := ⟨⟨Ω,ΩK⟩⟩
     Ns_ideal_d (M := rt_model_l K hn) ⟨Ω,ΩK⟩ ⟨NS,nK⟩ := by
@@ -35,8 +35,8 @@ theorem co_native_ns_l {K Ω NS : M.Domain} (trans : M.TransitiveSet K) (ΩK : M
       exact dis ⟨a,trans A.val A.property a aA⟩ aA aC
 
 /-- 在真正 Hχ 内部识别同一个背景 NS，并逐项读出同一个末端理想迹。 -/
-theorem co_hchi_ns_l {χ K Ω NS P Y J : M.Domain} (lim : M.IsLimitOrdinal χ) (layer : H_d I χ K)
-    (Ωχ : M.mem Ω χ) (power : M.IsPowerSetOf P Ω) (pK : M.mem P K) (ns : Ns_ideal_d Ω NS)
+theoremₛ co_hchi_ns_l {χ K Ω NS P Y J} (lim : M.IsLimitOrdinal χ) (layer : H_d I χ K)
+    (Ωχ : M.mem Ω χ) (power : M.IsPowerSetOf P Ω) (pK : M.mem P K) (ns)
     (yK : M.mem Y K) (jK : M.mem J K) (trace : ∀ A, M.mem A J ↔ M.mem A Y ∧ M.mem A NS) :
     ∃ ΩK : M.mem Ω K, ∃ nK : M.mem NS K,
       let hn : Nonempty {x : M.Domain // M.mem x K} := ⟨⟨Ω,ΩK⟩⟩

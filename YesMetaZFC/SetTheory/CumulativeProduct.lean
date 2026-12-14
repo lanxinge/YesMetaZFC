@@ -11,13 +11,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem KP.v_product_exists_l (hKP : M.Models KP) {δ U A B : M.Domain}
+theoremₛ KP.v_product_exists_l (hKP : M.Models KP) {δ U A B}
     (rank : V_d (kp_pair_l hKP) δ U) (limit : M.IsLimitOrdinal δ)
     (ha : M.mem A U) (hb : M.mem B U) :
     ∃ P, M.mem P U ∧ M.IsCartesianProduct (kp_pair_l hKP) P A B := by
   let J := kp_pair_l hKP
   obtain_dep ⟨Y,hY,ay,by'⟩ := v_joint_bound_l J rank ha hb
-  obtain ⟨P,product⟩ := KP.kprod_exists_l hKP A B
+  obtainₛ P, product := ⟪A ×ₖ B⟫
   refine ⟨P,v_relation_mem_l J rank limit hY (fun p hp => ?_),product⟩
   obtain_dep ⟨a,ha,b,hb,pair⟩ := (product p).mp hp
   exact ⟨a,ay a ha,b,by' b hb,pair⟩

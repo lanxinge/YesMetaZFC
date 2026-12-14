@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_RelationEvaluation
 /-! # 有集合值域界的内部良基递归
@@ -14,7 +14,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 noncomputable def wop_m {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d) (G a c : Term d) : Formula 1 d :=
   Formula.related φ (Definitional.TermVector.ofFn (Fin.cases G e)) a c
-@[simp] theorem wop_closed_l {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d) (G a c : Term d)
+@[simp] theoremₛ wop_closed_l {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d) (G a c : Term d)
     (he : e.FreeClosed) (hG : G.freeSupport = []) (ha : a.freeSupport = []) (hc : c.freeSupport = []) :
     (wop_m φ e G a c).FreeClosed := by
   refine_balance [Formula.related_freeClosed_of_closed]
@@ -23,7 +23,7 @@ noncomputable def wop_m {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVe
   · exact hG
   · exact he _
 
-theorem wop_sat_l {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d) (ρ : Env M d) (G a c : Term d) :
+theoremₛ wop_sat_l .. (φ e) (ρ : Env M d) (G a c) :
     Formula.satisfies ρ (wop_m φ e G a c) ↔ φ.denote ((e.evalEnv ρ).push (G.eval ρ)) (a.eval ρ) (c.eval ρ) := by
   rw [wop_m, Formula.satisfies_related_iff]
   have h : (Definitional.TermVector.ofFn (Fin.cases G e)).evalEnv ρ = (e.evalEnv ρ).push (G.eval ρ) := by
@@ -43,7 +43,7 @@ set_predicate Wfr_d / wfr_m (e:env[n] X R Y G) in M using I, hE, φ :=
 
 end
 
-theorem wfr_agree_l (hE : Extensional M) (sep : Sep_schema_d M)
+theoremₛ wfr_agree_l (hE : Extensional M) (sep : Sep_schema_d M)
     {n} {φ : BinarySchema (n+1)} {ρ : Env M n} {X R Y G H}
     (hw : Wf_rel_d X R)
     (hu : ∀ a G H c d, M.mem a X → M.IsSetFunction I G → M.IsSetFunction I H →
@@ -89,7 +89,7 @@ variable (hu : ∀ a G H c d, M.mem a X → M.IsSetFunction I G → M.IsSetFunct
     φ.denote (ρ.push G) a c → φ.denote (ρ.push H) a d → c = d)
 include ht hu
 
-theorem wfr_adjoin_l
+theoremₛ wfr_adjoin_l
     (insert : ∀ F p : M.Domain, ∃ H, ∀ q, M.mem q H ↔ M.mem q F ∨ q = p)
     {G a c} (hG : Wfr_d I φ ρ X R Y G) (ha : M.mem a X) (hc : M.mem c Y)
     (hna : ¬ ∃ d, M.PairMember I a d G)
@@ -133,10 +133,10 @@ theorem wfr_adjoin_l
   · exact ⟨ha, hc, fun s hs hsb => (ready s hs hsb).imp fun v hv => (pair s v).mpr (Or.inl hv.2), transfer ha ready hop⟩
 
 /-- 部分解都在给定的幂集中，可用分离与并收集，插入一个有序对便可继续递归。 -/
-theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
+theoremₛ wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
     (union : ∀ F : M.Domain, ∃ G, ∀ p, M.mem p G ↔ ∃ H, M.mem H F ∧ M.mem p H)
-    (insert : ∀ F p : M.Domain, ∃ H, ∀ q, M.mem q H ↔ M.mem q F ∨ q = p)
-    {P Q : M.Domain} (hP : M.IsCartesianProduct I P X Y) (hQ : M.IsPowerSetOf Q P)
+    (insert)
+    {P Q} (hP : M.IsCartesianProduct I P X Y) (hQ : M.IsPowerSetOf Q P)
     (hw : Wf_rel_d X R) :
     ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
   classical
@@ -145,9 +145,8 @@ theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
     code := closedₛ wfr_m (𝒞 := 𝒞) φ (Definitional.TermVector.boundParameters n 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hp H : ψ.denote η H ↔ Wfr_d I φ ρ X R Y H := by
     simp only [ψ, η, schema_eval, wfr_sat_l I ext, Definitional.TermVector.evalEnv_boundParameters_four]; rfl
-  obtain_dep ⟨C, hC'⟩ := sep ψ η Q
-  have hC H : M.mem H C ↔ Wfr_d I φ ρ X R Y H := ((hC' H).trans
-    (and_congr_right fun _ => hp H)).trans ⟨And.right, fun h => ⟨(hQ H).mpr (fun p hp => by
+  obtainₛ C, hC' := ⟪H ∈ Q | hp(H)⟫ via sep
+  have hC H : M.mem H C ↔ Wfr_d I φ ρ X R Y H := (hC' H).trans ⟨And.right, fun h => ⟨(hQ H).mpr (fun p hp => by
       obtain_dep ⟨a, c, hac⟩ := h.1.1 p hp
       have hh := h.2 a c ⟨p, hac, hp⟩
       exact (hP p).mpr ⟨a, hh.1, c, hh.2.1, hac⟩), h⟩⟩
@@ -198,17 +197,16 @@ theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
     fun a ha => (total a ha).imp fun c hc => ⟨(part.2 a c hc).2.1, hc⟩⟩,
     fun a c hc => (part.2 a c hc).2.2.2⟩
 
-theorem wf_bounded_recursion_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
-    {P Q : M.Domain} (hP : M.IsCartesianProduct I P X Y) (hQ : M.IsPowerSetOf Q P)
-    (hw : Wf_rel_d X R) :
+theoremₛ wf_bounded_recursion_sep_l (kp : M.Models KP) (sep)
+    .. (hP hQ hw) :
     ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
   balance [wf_bounded_recursion_ops_l, KP.exists_union, KP.exists_insert, kp.1]
 
 /-- ZF 中由原集合运算构造有界递归所需的两个承载集合。 -/
-theorem wf_bounded_recursion_l (hZF : M.Models ZF) (hw : Wf_rel_d X R) :
+theoremₛ wf_bounded_recursion_l (hZF : M.Models ZF) (hw) :
     ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
-  obtain_dep ⟨P,hP⟩ := ZF.exists_cartesianProduct hZF I X Y
-  obtain_dep ⟨Q,hQ⟩ := ZF.exists_powerSet hZF P
+  obtainₛ P, hP := ⟪X × Y⟫ using I
+  obtainₛ Q, hQ := ⟪𝒫(P)⟫
   balance [wf_bounded_recursion_sep_l, ZF.modelsKP, ZF.separates_l]
 
 end YesMetaZFC.SetTheory

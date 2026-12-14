@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem Smap_d.index_image_l {ω c d X R Y S j A B μ f : M.Domain}
+theoremₛ Smap_d.index_image_l {ω c d X R Y S j A B μ f}
     (hω : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (ab : Rd_entry_d A B j) (fix : Rd_entry_d μ μ j)

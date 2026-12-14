@@ -34,7 +34,7 @@ structure Tg_raw_archive_row_d (α : Type u) where
 noncomputable def Tg_raw_archive_row_d.values_d {α : Type u} (s : Tg_raw_archive_row_d α) : Fin 11 → α :=
   fun i => [s.i,s.c,s.X,s.R,s.w,s.η,s.C,s.L,s.U,s.q,s.p].get i
 
-theorem Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.values_d = b.values_d) : a = b := by
+theoremₛ Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.values_d = b.values_d) : a = b := by
   cases a; cases b
   congr 1 <;> first
     | exact congrFun h 0 | exact congrFun h 1 | exact congrFun h 2
@@ -43,7 +43,7 @@ theorem Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.v
     | exact congrFun h 9 | exact congrFun h 10
 
 /-- 十一项原行实际打包，不加入工作模型或闲置坐标。 -/
-theorem Tg_raw_archive_row_d.tuple_l (hKP : M.Models KP) (s : Tg_raw_archive_row_d M.Domain) :
+theoremₛ Tg_raw_archive_row_d.tuple_l (hKP : M.Models KP) (s : Tg_raw_archive_row_d M.Domain) :
     ∃ r, Rt_tuple_d s.values_d r := by balance [rt_tuple_exists_l]
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
@@ -85,18 +85,18 @@ noncomputable def Tg_raw_archive_views_d (Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D 
   ∀ m r, M.PairMember I m r D → Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r
 
 /-- 空原档案是根初态的真实列实例。 -/
-theorem Tg_raw_archive_views_d.empty_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h : M.Domain}
+theoremₛ Tg_raw_archive_views_d.empty_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h}
     (empty : ∀ x, ¬ M.mem x D) : Tg_raw_archive_views_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h := by
   rintro m r ⟨p,_,hp⟩
   exact (empty p hp).elim
 
-theorem Tg_raw_archive_links_d.empty_l {f : Tg_raw_archive_frame_d M.Domain} {D : M.Domain}
-    (empty : ∀ x, ¬ M.mem x D) : Tg_raw_archive_links_d I f D := by
+theoremₛ Tg_raw_archive_links_d.empty_l {f} {D}
+    (empty) : Tg_raw_archive_links_d I f D := by
   rintro m r s ⟨p,_,hp⟩ _
   exact (empty p hp).elim
 
 /-- 按实际十一项行码读取已选共同图，根方块与事件视图不重新选择。 -/
-theorem Tg_raw_archive_entry_d.read_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r : M.Domain}
+theoremₛ Tg_raw_archive_entry_d.read_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r : M.Domain}
     (entry : Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r)
     {row : Tg_raw_archive_row_d M.Domain} (tuple : Rt_tuple_d row.values_d r) :
     Smdl_d I row.c row.X row.R ∧ Tg_saved_d I row.w row.X row.R row.η row.C row.L row.U row.q ∧
@@ -112,9 +112,9 @@ theorem Tg_raw_archive_entry_d.read_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S �
   exact eq ▸ rest
 
 /-- 已完成的同图视图随实际档案函数追加，旧条目原样保持。 -/
-theorem Tg_raw_archive_views_d.push_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D D' N S χ w C c e a b z h m r : M.Domain}
+theoremₛ Tg_raw_archive_views_d.push_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D D' N S χ w C c e a b z h m r}
     (old : Tg_raw_archive_views_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D N S χ w C c e a b z h)
-    (entry : Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N S χ w C c e a b z h m r)
+    (entry)
     (entries : ∀ l s, M.PairMember I l s D' ↔ M.PairMember I l s D ∨ l = m ∧ s = r) :
     Tg_raw_archive_views_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D' N S χ w C c e a b z h := by
   intro l s hs
@@ -122,7 +122,7 @@ theorem Tg_raw_archive_views_d.push_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D D' 
   · balance [old]
   · exact entry
 
-theorem Tg_raw_archive_links_d.push_l {f : Tg_raw_archive_frame_d M.Domain} {D D' m r : M.Domain}
+theoremₛ Tg_raw_archive_links_d.push_l {f : Tg_raw_archive_frame_d M.Domain} {D D' m r : M.Domain}
     {s : Tg_raw_archive_row_d M.Domain} (old : Tg_raw_archive_links_d I f D)
     (code : Rt_tuple_d s.values_d r) (link : s.link_d f)
     (entries : ∀ l t, M.PairMember I l t D' ↔ M.PairMember I l t D ∨ l = m ∧ t = r) :
@@ -133,8 +133,8 @@ theorem Tg_raw_archive_links_d.push_l {f : Tg_raw_archive_frame_d M.Domain} {D D
   · exact (Tg_raw_archive_row_d.eq_l (rt_tuple_inj_l ca code)).symm ▸ link
 
 /-- 原树框架延伸只需原模型、原根边和支撑列的保持。 -/
-theorem Tg_raw_archive_links_d.extend_l {f f' : Tg_raw_archive_frame_d M.Domain} {D : M.Domain}
-    (old : Tg_raw_archive_links_d I f D) (grow : M.MemberSubset f.n f'.n)
+theoremₛ Tg_raw_archive_links_d.extend_l {f f'} {D}
+    (old) (grow : M.MemberSubset f.n f'.n)
     (models : ∀ i c, Rd_entry_d i c f.Q → Rd_entry_d i c f'.Q)
     (maps : ∀ i p, M.mem i f.n → It_map_d f.G f.o i p → It_map_d f'.G f'.o i p)
     (levels : ∀ i L, Rd_entry_d i L f.L → Rd_entry_d i L f'.L) : Tg_raw_archive_links_d I f' D := by
@@ -143,10 +143,10 @@ theorem Tg_raw_archive_links_d.extend_l {f f' : Tg_raw_archive_frame_d M.Domain}
   exact ⟨grow s.i hi,models _ _ node,maps _ _ hi root,levels _ _ level⟩
 
 /-- 读取已选同一张图时，只用该图的函数性识别原事件坐标。 -/
-theorem Tg_raw_saved_view_d.read_l (hE : Extensional M)
-    {X R w U q g N S w' C c e a b z m h n t κ u : M.Domain}
+theoremₛ Tg_raw_saved_view_d.read_l (hE : Extensional M)
+    {X R w U q g N S w' C c e a b z m h n t κ u}
     (view : Tg_raw_saved_view_d I X R w U q g N S w' C c e a b z m h)
-    {v : Fin 54 → M.Domain} (code : Tg_saved_code_d X R w U q v)
+    {v} (code : Tg_saved_code_d X R w U q v)
     (fn : M.IsSetFunction I g) (numbers : M.IsSetFunction I z) (index : M.PairMember I m n z)
     (it : M.PairMember I (v 41) t g) (iκ : M.PairMember I (v 15) κ g) (iu : M.PairMember I (v 11) u g) :
     Tg_trace_d I N S w' C c e a n h t κ u ∧
@@ -167,8 +167,8 @@ variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原边搬运事件，复合图读取保存坐标，二者使用同一实际像。 -/
-private theorem tg_raw_view_image_l
-    {X R w U q g N S wn C c e a b z m h Y T wy C' c' e' a' b' z' h' j g' H : M.Domain}
+private theoremₛ tg_raw_view_image_l
+    {X R w U q g N S wn C c e a b z m h Y T wy C' c' e' a' b' z' h' j g' H}
     (view : Tg_raw_saved_view_d J X R w U q g N S wn C c e a b z m h)
     (move : Tg_trace_image_d J N S wn C c e a b h Y T wy C' c' e' a' b' h' j z z')
     (square : ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j))
@@ -182,9 +182,8 @@ private theorem tg_raw_view_image_l
     s',(square (v 40) s s' is).mpr is',by balance [carry_play]⟩
 
 /-- 一次活动把整份已选档案列推进到新原端点；新界就是本次目标端点。 -/
-theorem Tg_raw_archive_views_d.step_l
-    {Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p p' D N R P S μ ν U V Γ t c d j χ w C c₀ e₀ a₀ b₀ z h
-      w' C' c' e' a' b' z' h' H : M.Domain}
+theoremₛ Tg_raw_archive_views_d.step_l
+    {Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p p' D N R P S μ ν U V Γ t c d j χ w C c₀ e₀ a₀ b₀ z h w' C' c' e' a' b' z' h' H}
     (old : Tg_raw_archive_views_d J Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p D N R χ w C c₀ e₀ a₀ b₀ z h)
     (step : Ic_common_d J N R P S μ ν U V Γ t)
     (mn : Smdl_d J c N R) (mp : Smdl_d J d P S)
@@ -214,13 +213,12 @@ theorem Tg_raw_archive_views_d.step_l
     by balance [tg_raw_view_image_l]⟩
 
 /-- 两次原工厂的共同图及同一偶数边，同时推进全部旧档案事件与统一端点界。 -/
-theorem Tg_raw_archive_views_d.advance_l
-    {Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p p' D N R P S Y T μ ν U V Γ t L l W Z Δ s c d e j k κ χ
-      w C c₀ e₀ a₀ b₀ z h w' C' c' e' a' b' z' h' H : M.Domain}
-    (old : Tg_raw_archive_views_d J Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p D N R χ w C c₀ e₀ a₀ b₀ z h)
+theoremₛ Tg_raw_archive_views_d.advance_l
+    {Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p p' D N R P S Y T μ ν U V Γ t L l W Z Δ s c d e j k κ χ w C c₀ e₀ a₀ b₀ z h w' C' c' e' a' b' z' h' H}
+    (old)
     (first : Ic_common_d J N R P S μ ν U V Γ t) (second : Ic_common_d J P S Y T L l W Z Δ s)
-    (mn : Smdl_d J c N R) (mp : Smdl_d J d P S) (my : Smdl_d J e Y T)
-    (hN : (smdl_structure_l J (R := R) mn.2.1).Models KP)
+    (mn mp) (my : Smdl_d J e Y T)
+    (hN)
     (hP : (smdl_structure_l J (R := S) mp.2.1).Models KP)
     (ext : Extensional (smdl_structure_l J (R := T) my.2.1))
     (κ₀ K : (smdl_structure_l J (R := S) mp.2.1).Domain)
@@ -230,7 +228,7 @@ theorem Tg_raw_archive_views_d.advance_l
     (square : ∀ x : (smdl_structure_l J (R := S) mp.2.1).Domain, ∀ y E,
       (smdl_structure_l J (R := S) mp.2.1).mem x K → Rd_entry_d x.val y k →
         (Rd_entry_d x.val E s ↔ Rd_entry_d y E j))
-    (root : It_comp_d p j p')
+    (root)
     (move : Tg_trace_image_d J N R w C c₀ e₀ a₀ b₀ h Y T w' C' c' e' a' b' h' j z z')
     (member : Rd_entry_d H C' T) (keep : ∀ x, M.mem x Y → Rd_entry_d x h' T → Rd_entry_d x H T) :
     Tg_raw_archive_views_d J Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p' D Y T l w' C' c' e' a' b' z' H := by

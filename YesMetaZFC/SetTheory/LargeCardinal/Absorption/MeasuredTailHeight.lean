@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 旧返回像拥有定义域为临界点的恒等函数，所以在下一步的返回像中出现该步种子。 -/
-private theorem nm_tail_seed_mem_l {ω d W T X c R r P H D K a : M.Domain}
+private theoremₛ nm_tail_seed_mem_l {ω d W T X c R r P H D K a}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (tw : M.TransitiveSet W)
     (src : Smem_d I c X R) (dst : Smem_d I d W T) (map : Smap_d I ω c d X W r)
     (theory : Sc_theory_d I ω X R) (ran : M.IsRangeOf I P r) (dk : Rd_entry_d D K r)
@@ -27,11 +27,11 @@ private theorem nm_tail_seed_mem_l {ω d W T X c R r P H D K a : M.Domain}
 
 /-- 源迭代的末临界点之下有同一序数图的整条种子列。零号返回腿由
 实际吸收的高层返回图给出，所有中间返回像仍保留在同一个递归表中。 -/
-theorem nm_tail_end_l
-    {ω κ ℓ U c Y R d₀ X R₀ τ D μ L B p G V g W T A d J : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ) (oκ : M.IsOrdinal κ)
+theoremₛ nm_tail_end_l
+    {ω κ ℓ U c Y R d₀ X R₀ τ D μ L B p G V g W T A d J}
+    (hw) (lim : M.IsLimitOrdinal ℓ) (oκ : M.IsOrdinal κ)
     (src : Smem_d I c Y R) (ty : M.TransitiveSet Y)
-    (mx : Smem_d I d₀ X R₀) (tx : M.TransitiveSet X)
+    (mx : Smem_d I d₀ X R₀) (tx)
     (ret : Smap_d I ω d₀ c X Y τ) (dκ : Rd_entry_d D κ τ) (μU : Rd_entry_d μ U τ)
     (th : Sc_theory_d I ω Y R) (cl : Sc_collection_d I ω Y R)
     (target : Nm_tail_frame_d Z ω κ ℓ U c Y L B p G V g W T A d J) :
@@ -89,7 +89,7 @@ theorem nm_tail_end_l
   have thW := th.map_l I Z hw src.1 target.terminal.1 target.origin
   have seed a v (av : Rd_entry_d a v A) : M.mem v H ∧ M.mem v K := by
     have ha := target.seeds.input_mem_of_pairMember av
-    obtain_dep ⟨j,js⟩ := KP.exists_successor kp a
+    obtainₛ j, js := ⟪succₛ(a)⟫
     obtain_dep ⟨m,hm,am⟩ := lim.2.2 a ha
     have hj : M.mem j ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem ha) js) lim.1
       (fun x hx => ((js x).mp hx).elim (fun h => (lim.1.mem hm).transitive a am x h)
@@ -107,25 +107,21 @@ theorem nm_tail_end_l
     have thX := thW.pull_l I Z hw mX.1 target.terminal.1 er₀
     have vQ := nm_tail_seed_mem_l Z hw tX tw mX target.terminal er₀ thX rr₀ kK vk (next a j v P Q js av aP jQ)
     exact ⟨h.2.2.2.2 j hj Q jQ v vQ,vk⟩
-  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => r),fun _ => A⟩
-  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
-    (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))}
-  have sat a x : φ.denote ρ a x ↔ ∃ v, Rd_entry_d a v A ∧ Rd_entry_d x v r := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨e,fe,es⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ℓ) (target := D') (by
+  obtainₛ e, fe, graph := ⟪a ∈ ℓ ↦ x ∈ D' | ∃ v, Rd_entry_d(a, v, A) ∧ Rd_entry_d(x, v, r)⟫ using I
+  case total =>
     intro a ha
     obtain_dep ⟨v,_,av⟩ := target.seeds.2.2 a ha
     obtain_dep ⟨x,xv⟩ := (rr v).mp (seed a v av).1
-    exact ⟨x,(sat a x).mpr ⟨v,av,xv⟩⟩)
-    (fun a _ x y ax ay => by
-      obtain_dep ⟨v,av,xv⟩ := (sat a x).mp ax
-      obtain_dep ⟨w,aw,yw⟩ := (sat a y).mp ay
-      exact ret'.1.2 x y v xv ((target.seeds.1.2 a v w av aw).symm ▸ yw))
-    (fun a x _ ax => by
-      obtain_dep ⟨v,av,xv⟩ := (sat a x).mp ax
-      exact (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2)
-  have graph a x := (es a x).trans (and_congr_right fun _ => sat a x)
+    exact ⟨x,⟨v,av,xv⟩⟩
+  case unique =>
+    intro a _ x y ax ay
+    obtain_dep ⟨v,av,xv⟩ := ax
+    obtain_dep ⟨w,aw,yw⟩ := ay
+    exact ret'.1.2 x y v xv ((target.seeds.1.2 a v w av aw).symm ▸ yw)
+  case bound =>
+    intro a x _ ax
+    obtain_dep ⟨v,av,xv⟩ := ax
+    exact (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2
   have inc a b x y (ab : M.mem a b) (ax : Rd_entry_d a x e) (by₀ : Rd_entry_d b y e) : M.mem x y := by
     obtain_dep ⟨_,v,av,xv⟩ := (graph a x).mp ax
     obtain_dep ⟨_,w,bw,yw⟩ := (graph b y).mp by₀

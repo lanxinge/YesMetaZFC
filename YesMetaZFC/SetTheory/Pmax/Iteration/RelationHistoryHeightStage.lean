@@ -15,7 +15,7 @@ variable {M : Structure.{u}}
 
 noncomputable def il_height_depth_m : Nat := 23 + il_height_query_m.height_l
 
-theorem il_height_depth_l : 23 + il_height_query_m.height_l ≤ il_height_depth_m :=
+theoremₛ il_height_depth_l : 23 + il_height_query_m.height_l ≤ il_height_depth_m :=
   Nat.le_refl il_height_depth_m
 
 attribute [irreducible] il_height_depth_m
@@ -31,8 +31,8 @@ structure Il_height_frame_d {n : Nat} (d : Nat) (ω : M.Domain) (v : Fin n → M
 
 /-- 有限参数先取传递闭包，再加上查读所需的有限层有序对。
     三个秩界从该锚的实际秩图选出，坍缩只作用于最高秩指标与传递锚的并。 -/
-theorem il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω : M.Domain} (hw : M.IsOmega ω)
-    {n : Nat} (v : Fin n → M.Domain) : ∃ A ν μ θ X, Il_height_frame_d d ω v A ν μ θ X := by
+theoremₛ il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω} (hw : M.IsOmega ω)
+    {n} (v : Fin n → M.Domain) : ∃ A ν μ θ X, Il_height_frame_d d ω v A ν μ θ X := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
   obtain_dep ⟨F,_,hf⟩ := ZF.finite_params_l I Z hw (Fin.cases ω v)
@@ -47,7 +47,7 @@ theorem il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω : M.Domain} (hw : M.Is
     refine_pack ⟨S,β,f,hS.2.1,hS.1,oβ,fn0_of_function_l K fn,?_⟩
     intro x _ y _ i _ j _ xy xi yj
     balance [ZF.rk_member_l, ((read x i).mp xi).2, ((read y j).mp yj).2]) hw A
-  obtain_dep ⟨X,union⟩ := KP.exists_unionOfTwo K θ A
+  obtainₛ X, union := ⟪θ ∪ A⟫
   exact_pack ⟨A,ν,μ,θ,X,tr,wp,vp,tower,budget,union⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -80,12 +80,12 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在背景中实现实际小扩张。所选秩均为地模型序数，整个外层历史档案使用其真实累积秩层。
     两份数字副本从同一个泛型满射取最小原像；检查域仍由原有限框架给出。 -/
-theorem il_height_basis_l (d : Nat) {ω D c R : M.Domain}
+theoremₛ il_height_basis_l (d : Nat) {ω D c R}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (wf : WellFounded M.mem)
     (tr : M.TransitiveSet D) (src : Smem_d I c D R)
     (native : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
     (small : M.CardinalLessOrEqual I D ω)
-    {n : Nat} (v : Fin n → (smdl_structure_l I (R := R) src.1.2.1).Domain) :
+    {n} (v : Fin n → (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     ∃ (E : Structure.{u}) (V : E.Models ZFC) (e : E.Domain → M.Domain)
       (w A θ D' S k I₀ J₀ h P L : E.Domain) (X Y : Nat → E.Domain)
       (s : Fin n → E.Domain) (N ν μ V₀ V₁ V₂ : M.Domain),
@@ -105,7 +105,7 @@ theorem il_height_basis_l (d : Nat) {ω D c R : M.Domain}
   have af := smem_full_l I src tr
   have aw : WellFounded N.mem := Subrelation.wf (fun {x y} h => (image_member_l a ai af (a := x) (b := y)).mpr h)
     (InvImage.wf a wf)
-  obtain_dep ⟨w,nw⟩ := ZF.exists_omega W
+  obtainₛ w, nw := ⟪ωₛ[N]⟫
   have wo : M.IsOmega w.val := image_omega_kp_l a ai af W K nw
   have ew := wo.eq_l Z.1 hw
   obtain_dep ⟨A,ν,μ,θ,C,frame⟩ := il_height_frame_l W d nw v
@@ -126,12 +126,12 @@ theorem il_height_basis_l (d : Nat) {ω D c R : M.Domain}
   have trA := image_transitive_l j jf frame.transitive
   have tC : N.MemberSubset θ C := fun x hx => (frame.target x).mpr (.inl hx)
   have aC : N.MemberSubset A C := fun x hx => (frame.target x).mpr (.inr hx)
-  obtain_dep ⟨Q,square⟩ := KP.kprod_exists_l K' (j w) (j w)
+  obtainₛ Q, square := ⟪(j w) ×ₖ (j w)⟫
   obtain_dep ⟨I₀,J₀,h,iw,rank,_,_⟩ := wc_numeric_from_surj_l Z'.1 (ZF.separates_l Z') (J).total
     (jw.isOrdinal K') oθ.transitive (jsub tC) square (fn0_of_function_l K' ff) sur
   obtain_dep ⟨D',S,k,dw,ref,_,_⟩ := wc_numeric_from_surj_l Z'.1 (ZF.separates_l Z') (J).total
     (jw.isOrdinal K') trA (jsub aC) square (fn0_of_function_l K' ff) sur
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l K' (j A) (j w)
+  obtainₛ P, prod := ⟪(j A) ×ₖ (j w)⟫
   obtain_dep ⟨L,words⟩ := ZF.fseq_space_exists_l J Z' jw (j w)
   obtain_dep ⟨X,Y,grid⟩ := nr_grid_exists_l M₀ w
   obtain_dep ⟨_,bounds⟩ := grid.key_bound_l frame.tower
@@ -165,7 +165,7 @@ attribute [local irreducible] il_height_query_m
 
 /-- 固定原根与阶段长后选择一次实际小坍缩。在同一个地模型序数之下，
     一并界定外层所有原始历史在该阶段的全部真实序数初段。 -/
-theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
+theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (root : Co_row_d Z ω c X R κ J P) (iterable : Co_iterable_d Z ω Ω z c κ J)
     (tr : M.TransitiveSet D) (src : Smem_d I c₀ D R₀)
@@ -185,7 +185,7 @@ theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
   have fi := smem_full_l I src tr
   have wm : WellFounded N.mem := Subrelation.wf (fun {x y} h => (image_member_l ι ii fi (a := x) (b := y)).mpr h)
     (InvImage.wf ι wf)
-  obtain ⟨w₀,hw₀⟩ := ZF.exists_omega W
+  obtainₛ w₀, hw₀ := ⟪ωₛ[N]⟫
   have wo : M.IsOmega w₀.val := image_omega_kp_l ι ii fi W K hw₀
   have ew₀ := wo.eq_l Z.1 hw
   obtain_dep ⟨z₀,empty,zω₀⟩ := hw₀.1.1
@@ -196,8 +196,8 @@ theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
   have κD := tr X XD κ root.kappa_mem
   have jD := tr X XD J root.ideal_mem
   have iD := tr α αD i end'.predecessor_mem
-  obtain ⟨P₀,p₀⟩ := KP.kprod_exists_l K₀ w₀ w₀
-  obtain ⟨L₀,l₀⟩ := KP.kprod_exists_l K₀ w₀ P₀
+  obtainₛ P₀, p₀ := ⟪w₀ ×ₖ w₀⟫
+  obtainₛ L₀, l₀ := ⟪w₀ ×ₖ P₀⟫
   obtain ⟨C₀,codes₀⟩ := scode_exists_l J₀ W hw₀
   have outer (A B C : N.Domain) (prod : N.IsCartesianProduct J₀ C A B) : M.IsCartesianProduct I C.val A.val B.val :=
     image_product_l (hEM := W.1) (hPM := KP.exists_pair K₀) (hEN := Z.1) (hPN := KP.exists_pair K) ι ii fi prod
@@ -260,7 +260,7 @@ theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
       exact ⟨e a,img,(image_entry_iff_l e ei ef (KP.exists_pair K') Z.1 ..).mp pa⟩
     obtain_dep ⟨n,nj⟩ := small
     have count {F : M.Domain} (sub : M.MemberSubset F D) : M.CardinalLessOrEqual I F (e w) := by
-      obtain_dep ⟨m,inc⟩ := ZF.exists_inclusionInjection Z I sub
+      obtainₛ m, inc := ⟪F ↪ D⟫ using I via sub
       exact ew.symm ▸ ZF.exists_compositionInjection Z I inc nj
     have len : M.SuccessorOf (e (s 2)) (e (s 6)) := by simpa only [ea,ej] using end'
     have eωV := v_transitive_l I rν (e A) aV (e w) (em.mpr base.omega_mem)

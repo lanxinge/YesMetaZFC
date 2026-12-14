@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem Er_eval_d.class_l
-    {ω L N T w z Γ Y S k r α E b' f' J O Z A p V W C W' : M.Domain}
+private theoremₛ Er_eval_d.class_l
+    {ω L N T w z Γ Y S k r α E b' f' J O Z A p V W C W'}
     (numbers : Rr_layer_d I ω N T w z)
     (en : Extensional (smdl_structure_l I (R := T) ⟨w, numbers.member⟩))
     (ny : ∃ y, M.mem y Y) (ey : Extensional (smdl_structure_l I (R := S) ny))
@@ -62,28 +62,26 @@ private theorem Er_eval_d.class_l
   exact_pack ⟨o, n, v, D, i, t, y, U₀, G, q, C₀, W₀, B, x, g, frame, px, hxE, hB, hgB, ff', graph⟩
 
 /-- 两个有界原函数的实际共同层像对应时，原求值直接满足完整复制的节点公式。 -/
-theorem Er_eval_d.copy_node_l
-    {ω L N T w z Γ X R k q L' N' T' w' z' Γ' Y S k' q' π σ α α' n E E' b₀ b₁ f₀ f₁
-      J O Z A p V W C Q J' O' Z' A' p' V' W' C' Q' : M.Domain}
-    (numbers : Rr_layer_d I ω N T w z) (numbers' : Rr_layer_d I ω N' T' w' z')
-    (en : Extensional (smdl_structure_l I (R := T) ⟨w, numbers.member⟩))
+theoremₛ Er_eval_d.copy_node_l
+    {ω L N T w z Γ X R k q L' N' T' w' z' Γ' Y S k' q' π σ α α' n E E' b₀ b₁ f₀ f₁ J O Z A p V W C Q J' O' Z' A' p' V' W' C' Q'}
+    (numbers) (numbers' : Rr_layer_d I ω N' T' w' z')
+    (en)
     (en' : Extensional (smdl_structure_l I (R := T') ⟨w', numbers'.member⟩))
-    (nx : ∃ x, M.mem x X) (ny : ∃ y, M.mem y Y)
+    (nx : ∃ x, M.mem x X) (ny)
     (ex : Extensional (smdl_structure_l I (R := R) nx))
-    (ey : Extensional (smdl_structure_l I (R := S) ny))
-    (U u a f m d b ξ ℓ e : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain)
+    (ey U u a f m d b ξ ℓ e)
     (U' u' a' f' m' d' b' ξ' ℓ' e' : (smdl_structure_l I (R := T') ⟨w', numbers'.member⟩).Domain)
-    (trans : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).TransitiveSet U)
+    (trans)
     (trans' : (smdl_structure_l I (R := T') ⟨w', numbers'.member⟩).TransitiveSet U')
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x U.val T)
+    (carrier)
     (carrier' : ∀ x, M.mem x Γ' ↔ M.mem x N' ∧ Rd_entry_d x U'.val T')
     (fk : M.IsSetInjectionFromTo I k Γ X) (fk' : M.IsSetInjectionFromTo I k' Γ' Y)
     (pred : ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y R ↔ ∃ s, Rd_entry_d s x T ∧ Rd_entry_d s v k)
     (pred' : ∀ x y, Rd_entry_d x y k' → ∀ v, Rd_entry_d v y S ↔ ∃ s, Rd_entry_d s x T' ∧ Rd_entry_d s v k')
-    (code : Rr_finite_d I ω L N T z α a.val) (code' : Rr_finite_d I ω L' N' T' z' α' a'.val)
-    (fa : Fn0_d m ℓ a) (fa' : Fn0_d m' ℓ' a') (ds : Ep_space_d ξ m d) (ds' : Ep_space_d ξ' m' d')
-    (ff : Fn0_d d b f) (ff' : Fn0_d d' b' f')
-    (pair : KPair_d (smdl_structure_l I (R := T) ⟨w, numbers.member⟩) u a f)
+    (code) (code' : Rr_finite_d I ω L' N' T' z' α' a'.val)
+    (fa) (fa' : Fn0_d m' ℓ' a') (ds) (ds' : Ep_space_d ξ' m' d')
+    (ff) (ff' : Fn0_d d' b' f')
+    (pair)
     (pair' : KPair_d (smdl_structure_l I (R := T') ⟨w', numbers'.member⟩) u' a' f')
     (hbb : Rd_entry_d b.val b₀ k) (hbb' : Rd_entry_d b'.val b₁ k')
     (hff : Rd_entry_d f.val f₀ k) (hff' : Rd_entry_d f'.val f₁ k') (image : Rd_entry_d f₀ f₁ π)

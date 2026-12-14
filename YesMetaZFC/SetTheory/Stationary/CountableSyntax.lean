@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.FullSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部可数子集上的有限元平稳性 -/
 

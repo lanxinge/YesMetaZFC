@@ -17,7 +17,7 @@ universe u v w
 namespace Context
 
 /-- 局部上下文整体 weakening 后的蕴含编译，等于原编译结果的 weakening。 -/
-theorem discharge_extendContext {σ : Signature.{u, v, w}}
+theoremₛ discharge_extendContext {σ : Signature.{u, v, w}}
     {free : SortContext σ} (sort : σ.SortSymbol)
     (Γ : Context σ free) (formula : OpenFormula σ free) :
     discharge (FreshVariable.extendContext sort Γ)
@@ -35,7 +35,7 @@ end Context
 namespace Derives
 
 /-- 删除局部上下文与结论中共同未使用的规范 fresh 变量。 -/
-theorem free_strengthening {σ : Signature.{u, v, w}}
+theoremₛ free_strengthening {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {formula : OpenFormula σ free}
     (hFormula : Derives T (FreshVariable.extendContext sort Γ)
@@ -47,7 +47,7 @@ theorem free_strengthening {σ : Signature.{u, v, w}}
   exact hFormula
 
 /-- 全称消去：以同排序项实例化规范 fresh 变量。 -/
-theorem forall_elim {σ : Signature.{u, v, w}}
+theoremₛ forall_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : Formula σ [sort] free}
     (term : OpenTerm σ free sort)
@@ -61,7 +61,7 @@ theorem forall_elim {σ : Signature.{u, v, w}}
 全称引入：证明体位于由规范新变量扩张的上下文中。局部假设逐层经 vacuous forall
 和 forall distribution 退回原上下文，不需要任何变量编号侧条件。
 -/
-theorem forall_intro {σ : Signature.{u, v, w}}
+theoremₛ forall_intro {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)}
     (hBody : Derives T (FreshVariable.extendContext sort Γ) body) :
@@ -88,10 +88,10 @@ theorem forall_intro {σ : Signature.{u, v, w}}
       exact hVacuous.imp_trans hDistributed
 
 /-- 存在引入：由一个类型正确的见证实例得到存在式。 -/
-theorem exists_intro {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
-    {Γ : Context σ free} {body : Formula σ [sort] free}
-    (term : OpenTerm σ free sort)
+theoremₛ exists_intro ..
+    {T} {free} {sort}
+    {Γ} {body}
+    (term)
     (hInstance : Derives T Γ (body.instantiateTop term)) :
     Derives T Γ (.existsE sort body) :=
   imp_elim
@@ -101,7 +101,7 @@ theorem exists_intro {σ : Signature.{u, v, w}}
 /--
 存在消去：分支证明在规范 fresh 变量及其对应假设下完成；结论只依赖原 free 上下文。
 -/
-theorem exists_elim {σ : Signature.{u, v, w}}
+theoremₛ exists_elim {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ} {sort : σ.SortSymbol}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)}
     {conclusion : OpenFormula σ free}

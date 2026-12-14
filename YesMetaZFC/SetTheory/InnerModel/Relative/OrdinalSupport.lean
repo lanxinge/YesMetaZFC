@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在下一 rud 闭包分离上一层的序数截口，由成员归纳读出每个前序数。 -/
-theorem ja_ordinal_subset_l (hM : M.Models KPi) {S a X : M.Domain}
+theoremₛ ja_ordinal_subset_l (hM : M.Models KPi) {S a X}
     (hS : M.TransitiveSet S) (oa : M.IsOrdinal a) (hx : Ja_value_d S a X) : M.MemberSubset a X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE

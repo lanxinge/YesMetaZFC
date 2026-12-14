@@ -18,11 +18,11 @@ local_alias "D" => dj_core_model_l Z ω
 local_alias "W" => dj_core_zf_l Z hw
 local_alias "I" => kp_pair_l (ZF.modelsKP W)
 
-theorem dj_core_definable_l (Z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ dj_core_definable_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
     Im_class_d (N := dj_core_model_l Z ω) Z Subtype.val :=
   ⟨(dj_core_inner_l Z ω).ord, ω, dj_core_class_l Z hw⟩
 
-theorem dj_core_gch_l (no : ¬ Im_measurable_d Z) : GCH_d I := by
+theoremₛ dj_core_gch_l (no : ¬ Im_measurable_d Z) : GCH_d I := by
   intro w μ P κ wo inf power hk
   apply ZF.hartogs_power_eq_l I W power hk
   have all (x : D.Domain) (xp : D.mem x P) :=
@@ -33,7 +33,7 @@ theorem dj_core_gch_l (no : ¬ Im_measurable_d Z) : GCH_d I := by
     exact (no (bad.up_l (dj_core_definable_l Z hw))).elim
 
 include hw in
-theorem dj_core_zfc_gch_l (no : ¬ Im_measurable_d Z) : D.Models (ZFC_GCH kpair_convention_l) := by
+theoremₛ dj_core_zfc_gch_l (no) : D.Models (ZFC_GCH kpair_convention_l) := by
   refine ⟨W.1, fun s hs => ?_⟩
   rcases hs with hs | rfl
   · exact (dj_core_zfc_l C hw).2 s hs

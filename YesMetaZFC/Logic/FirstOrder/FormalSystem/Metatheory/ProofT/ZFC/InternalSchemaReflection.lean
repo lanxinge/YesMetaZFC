@@ -15,7 +15,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {bound free : SetContext}
 
 /-- 闭项的值与代码在槽位扩充下不变，直接复用原闭项求值证明。 -/
-theorem closed (input : SetTerm [] [])
+theoremₛ closed (input : SetTerm [] [])
     (h : ∀ values, NumeralValues 𝒩 values → TermEvaluates (Env.empty : Env 𝒩 [] []) values input) :
     Evaluates 𝒩 (FixedAxiomTable.row_term (bound := bound) (free := free) input) := by
   intro target env values hv bs fs _ _
@@ -38,7 +38,7 @@ theorem closed (input : SetTerm [] [])
     (fun entry => nomatch entry) (fun entry => nomatch entry) input
   simpa only [TermEvaluates, he, termEqualityCode, term, hc] using h values hv
 
-theorem tree (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (input : NatPacket.Tree) :
+theoremₛ tree (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (input : NatPacket.Tree) :
     Evaluates 𝒩 (FixedAxiomTable.row_term (bound := bound) (free := free) (IntrinsicQuotation.tree input)) :=
   closed _ (fun values hv => tree_term_evaluation h𝒩 values hv input)
 
@@ -63,7 +63,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Models 𝒩 intr
 variable {bound free : SetContext}
 include h𝒩
 
-theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free}
+theoremₛ pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free}
     (hf : Evaluates 𝒩 first) (hs : Evaluates 𝒩 second) : Evaluates 𝒩 (shape.term first second) := by
   induction shape with
   | literal n => balance [numeral]
@@ -72,7 +72,7 @@ theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free
   | successor body ih => balance [successor]
   | pairing left right ihl ihr => balance [pairing]
 
-theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
+theoremₛ treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
     (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
     Positive 𝒩 (ObjectFiniteTable.condition entries input output) := by
   apply anyOf h𝒩
@@ -81,18 +81,18 @@ theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTe
   apply conj h𝒩 (equal h𝒩 hi (numeral h𝒩 entry.1)) (equal h𝒩 ?_ ho)
   balance [tree]
 
-theorem treeTemplate {n : Nat} (program : List (Nat × ObjectTreeTemplate.Template n))
-    {tag output : SetTerm bound free} {inputs : Fin n → SetTerm bound free}
-    (ht : Evaluates 𝒩 tag) (hi : ∀ i, Evaluates 𝒩 (inputs i)) (ho : Evaluates 𝒩 output) :
+theoremₛ treeTemplate {n} (program : List (Nat × ObjectTreeTemplate.Template n))
+    {tag output} {inputs}
+    (ht : Evaluates 𝒩 tag) (hi : ∀ i, Evaluates 𝒩 (inputs i)) (ho) :
     Positive 𝒩 (ObjectTreeTemplate.graph program tag inputs output) := by
   apply anyOf h𝒩
   intro formula hf
   obtain ⟨entry, _, rfl⟩ := List.mem_map.mp hf
   exact conj h𝒩 (equal h𝒩 ht (numeral h𝒩 _)) (equal h𝒩 (expression h𝒩 entry.2.expr inputs hi) ho)
 
-theorem joinMatrix (kind : SchemaTemplate.Kind) {env : Fin 7 → SetTerm bound free}
-    {n input output : SetTerm bound free} (he : ∀ i, Evaluates 𝒩 (env i))
-    (hn : Evaluates 𝒩 n) (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ joinMatrix (kind : SchemaTemplate.Kind) {env}
+    {n input output} (he : ∀ i, Evaluates 𝒩 (env i))
+    (hn : Evaluates 𝒩 n) (hi ho) :
     Positive 𝒩 (SchemaJoin.matrix kind env n input output) := by
   apply allOf h𝒩
   intro formula hf
@@ -110,8 +110,8 @@ theorem joinMatrix (kind : SchemaTemplate.Kind) {env : Fin 7 → SetTerm bound f
     simp only [List.forall_mem_cons]
     exact ⟨numeral h𝒩 9, hn, he _, ho, fun _ h => nomatch h⟩
 
-theorem join {tag n input output : SetTerm bound free}
-    (ht : Evaluates 𝒩 tag) (hn : Evaluates 𝒩 n) (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ join {tag n input output}
+    (ht hn hi ho) :
     Positive 𝒩 (SchemaJoin.condition tag n input output) := by
   apply anyOf h𝒩
   intro formula hf
@@ -122,22 +122,22 @@ theorem join {tag n input output : SetTerm bound free}
     (evaluates_cons (successor h𝒩 (pairing h𝒩 (tableBound h𝒩 hn) ho))
       (evaluates_cons hn (evaluates_cons hi (evaluates_cons ho evaluates_empty))))
 
-theorem kernelMatrix (kind : SchemaTemplate.Kind) {middle n input output : SetTerm bound free}
-    (hm : Evaluates 𝒩 middle) (hn : Evaluates 𝒩 n) (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ kernelMatrix (kind) {middle n input output}
+    (hm : Evaluates 𝒩 middle) (hn hi ho) :
     Positive 𝒩 (SchemaKernelJoin.matrix kind middle n input output) := by
   apply conj h𝒩 (join h𝒩 (numeral h𝒩 _) hn hi hm) (horn h𝒩 _ (fun _ => project_quotation_positive h𝒩) (node h𝒩 0 ?_))
   simp only [List.forall_mem_cons]
   exact ⟨hm, ho, fun _ h => nomatch h⟩
 
-theorem kernel (kind : SchemaTemplate.Kind) {n input output : SetTerm bound free}
-    (hn : Evaluates 𝒩 n) (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ kernel (kind) {n input output}
+    (hn hi ho) :
     Positive 𝒩 (SchemaKernelJoin.condition kind n input output) :=
   ternary (SchemaKernelJoin.template kind)
     (quantify h𝒩 1 (successor h𝒩 (fvar _)) (kernelMatrix h𝒩 kind (bvar _) (fvar _) (fvar _) (fvar _))) hn hi ho
 
-theorem packetMatrix (tag : Nat) (kind : SchemaTemplate.Kind) {env : Fin 3 → SetTerm bound free}
-    {packet output : SetTerm bound free} (he : ∀ i, Evaluates 𝒩 (env i))
-    (hp : Evaluates 𝒩 packet) (ho : Evaluates 𝒩 output) :
+theoremₛ packetMatrix (tag : Nat) (kind) {env}
+    {packet output} (he : ∀ i, Evaluates 𝒩 (env i))
+    (hp : Evaluates 𝒩 packet) (ho) :
     Positive 𝒩 (SchemaPacket.matrix tag kind env packet output) := by
   apply allOf h𝒩
   intro formula hf
@@ -149,7 +149,7 @@ theorem packetMatrix (tag : Nat) (kind : SchemaTemplate.Kind) {env : Fin 3 → S
   · exact equal h𝒩 (he 0) (pattern h𝒩 _ (he 1) (he 2))
   · balance [kernel, (he 1), (he 2)]
 
-theorem packet {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ packet {input output} (hi ho) :
     Positive 𝒩 (SchemaPacket.condition input output) := by
   apply anyOf h𝒩
   intro formula hf
@@ -158,7 +158,7 @@ theorem packet {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (
     (quantify h𝒩 3 (fvar _) (packetMatrix h𝒩 entry.1 entry.2 (fun _ => bvar _) (fvar _) (fvar _)))
     (successor h𝒩 (tableBound h𝒩 hi)) hi ho
 
-theorem baseAxiom {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ baseAxiom {input output} (hi ho) :
     Positive 𝒩 (BaseAxiomPacket.condition input output) := by
   apply anyOf h𝒩
   intro formula hf
@@ -167,7 +167,7 @@ theorem baseAxiom {input output : SetTerm bound free} (hi : Evaluates 𝒩 input
   · balance [treeTable]
   · balance [packet]
 
-theorem axiomCondition {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
+theoremₛ axiomCondition {input output} (hi ho) :
     Positive 𝒩 (ReducedAxiomNumber.condition input output) := by balance [disj, baseAxiom, treeTable]
 
 

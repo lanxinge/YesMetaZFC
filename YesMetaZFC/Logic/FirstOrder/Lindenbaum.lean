@@ -23,7 +23,7 @@ noncomputable abbrev Algebra_m := Quotient (setoid_m T Γ)
 
 noncomputable def class_m (φ : OpenFormula σ Δ) : Algebra_m T Γ := Quotient.mk _ φ
 
-theorem eq_iff_m (φ ψ : OpenFormula σ Δ) :
+theoremₛ eq_iff_m (φ ψ : OpenFormula σ Δ) :
     class_m T Γ φ = class_m T Γ ψ ↔ Derives T Γ (.iff φ ψ) :=
   ⟨Quotient.exact, fun h => Quotient.sound (s := setoid_m T Γ) h⟩
 
@@ -96,26 +96,26 @@ noncomputable def algebra_m : BA_alg (Algebra_m T Γ) where
     change Derives T Γ (.iff (.imp (.imp φ .falsum) .falsum) φ)
     derive_prop)
 
-theorem class_top_m (φ : OpenFormula σ Δ) :
+theoremₛ class_top_m (φ) :
     class_m T Γ φ = (algebra_m T Γ).top ↔ Derives T Γ φ := by
   change class_m T Γ φ = class_m T Γ (.imp .falsum .falsum) ↔ _
   rw [eq_iff_m]
   constructor <;> intro h <;> derive_prop
 
-theorem class_neg_m (φ : OpenFormula σ Δ) :
+theoremₛ class_neg_m (φ) :
     class_m T Γ (.neg φ) = (algebra_m T Γ).neg (class_m T Γ φ) := by
   apply Quotient.sound
   change Derives T Γ (.iff (.neg φ) (.imp φ .falsum))
   derive_prop
 
-theorem class_disj_m (φ ψ : OpenFormula σ Δ) :
+theoremₛ class_disj_m (φ ψ) :
     class_m T Γ (.disj φ ψ) = (algebra_m T Γ).join (class_m T Γ φ) (class_m T Γ ψ) := by
   apply Quotient.sound
   change Derives T Γ (.iff (.disj φ ψ)
     (.imp (.conj (.imp φ .falsum) (.imp ψ .falsum)) .falsum))
   derive_prop
 
-theorem nontrivial_iff_m :
+theoremₛ nontrivial_iff_m :
     (algebra_m T Γ).bot ≠ (algebra_m T Γ).top ↔ ¬ Derives T Γ .falsum := by
   balance [not_congr, class_top_m]
 
@@ -144,11 +144,11 @@ noncomputable def theory_filter_m (U : Theory σ) (h : Theory.Extends U T) : Fil
     intro φ ψ hp hq
     exact Derives.conj_intro hp hq
 
-theorem theory_filter_proper_m (U : Theory σ) (h : Theory.Extends U T) :
+theoremₛ theory_filter_proper_m (U : Theory σ) (h : Theory.Extends U T) :
     (theory_filter_m T Γ U h).Proper_l ↔ ¬ Derives U Γ .falsum := Iff.rfl
 
 /-- 超滤性精确对应扩张理论的一致性和逐公式完备性。 -/
-theorem theory_filter_maximal_m (U : Theory σ) (h : Theory.Extends U T) :
+theoremₛ theory_filter_maximal_m (U h) :
     (theory_filter_m T Γ U h).Maximal_l ↔ ¬ Derives U Γ .falsum ∧
       ∀ φ : OpenFormula σ Δ, Derives U Γ φ ∨ Derives U Γ (.neg φ) := by
   rw [Filter_l.maximal_iff_l, theory_filter_proper_m]

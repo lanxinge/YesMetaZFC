@@ -13,8 +13,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 给定小行原滤子及其已选超幂表示，实际构造大后继。
     小行到新成员截面的比较与输入史的原箭头交换，且随时可读取两个实际滤子。 -/
-theorem il_given_successor_l
-    {ω c X R d D S n N W m π κ ζ J J' P H a₀ B₀ T₀ j₀ : M.Domain}
+theoremₛ il_given_successor_l
+    {ω c X R d D S n N W m π κ ζ J J' P H a₀ B₀ T₀ j₀}
     (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (sub : Ssub_d I n d N W D S)
     (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m W) (mN : M.mem m N) (pD : M.mem P D)
     (map : Smap_d I ω c d X D π) (bij : M.IsSetBijectionFromTo I π X D)
@@ -99,7 +99,7 @@ theorem il_given_successor_l
     (fn0_function_l (ZF.modelsKP Z) fu) cf chart hX hD paired us vs₀
   obtain_dep ⟨_,e,_,eb,ee,_,_,ex⟩ := il_rel_ult_iso_l Z hw mx sub.target map bij k ext ft fu bt bu ot ou cf co chart
     base ultra.base measures given ult
-  obtain_dep ⟨u,ub,uv⟩ := ZF.exists_inverseBijectionWithPairs Z I νbij
+  obtainₛ u, ub, uv := ⟪invₛ(ν)⟫ via νbij
   have ui := smap_of_iso_l I Z hw pres given.model.code ub (fun a b x y ax by₀ =>
     (νe.relation_l I Z hw given.model.code pres ((uv a x).mp ax) ((uv b y).mp by₀)).symm)
   obtain_dep ⟨v,vi,vg⟩ := smap_comp_l I Z ui ee
@@ -131,8 +131,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原理想、共同幂集、代表闭性和全内部统一化全都从根图运输。
     给定小迭代史读出的两个标记，与大行对应的根像由交换图逐点识别。 -/
-theorem il_history_state_l
-    {ω α T Q G Q' G' A F z i p c₀ X₀ R₀ n₀ N₀ W₀ c X R n N W m₀ f₀ κ₀ ζ₀ P₀ J₀ J₀' κ J : M.Domain}
+theoremₛ il_history_state_l
+    {ω α T Q G Q' G' A F z i p c₀ X₀ R₀ n₀ N₀ W₀ c X R n N W m₀ f₀ κ₀ ζ₀ P₀ J₀ J₀' κ J}
     (hw : M.IsOmega ω) (small : It_diagram_d I ω α T Q G) (large : It_diagram_d I ω α T Q' G')
     (pair : Il_pair_rows_d I α Q G Q' G' A F)
     (zc : Rd_entry_d z c₀ Q) (zn : Rd_entry_d z n₀ Q') (ic : Rd_entry_d i c Q) (in₀ : Rd_entry_d i n Q')

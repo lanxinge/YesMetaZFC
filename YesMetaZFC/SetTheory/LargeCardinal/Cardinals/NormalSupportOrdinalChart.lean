@@ -13,7 +13,7 @@ set_predicate Nm_seed_at_d / nm_seed_at_m (ω ℓ G q f i x) in M using Z :=
   ⟪∃ t, Nm_term_d(ω,ℓ,G,t) ∧ Nm_point_term_d(i,t) ∧ Nm_stage_value_d(q,f,t,x)⟫
 
 /-- 用唯一值替代把所有正规种子放在同一个末商中。每条读数与该坐标的原项投影相同。 -/
-theorem nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y : M.Domain}
+theoremₛ nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y}
     (hw : M.IsOmega ω) (oκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (ol : M.IsOrdinal ℓ)
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (κX : M.MemberSubset κ X)
     (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y) (top : M.mem κ U)
@@ -25,26 +25,24 @@ theorem nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y : M.Domain}
     ∃ F, M.IsSetFunctionFromTo I F ℓ Y ∧
       (∀ i x, Rd_entry_d i x F ↔ M.mem i ℓ ∧ Nm_seed_at_d Z ω ℓ G q f i x) ∧
       ∀ i j x y, M.mem i j → Rd_entry_d i x F → Rd_entry_d j y F → M.mem x y := by
-  let ρ : Env M 5 := ⟨fun i => [ω,ℓ,G,q,f].get i,fun _ => ω⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ (nm_seed_at_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest)}
-  have sat i x : φ.denote ρ i x ↔ Nm_seed_at_d Z ω ℓ G q f i x := readₛ nm_seed_at_sat_l Z Z.1 ..
-  obtain_dep ⟨F,hF,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ℓ) (target := Y) (by
+  obtainₛ F, hF, graph := ⟪i ∈ ℓ ↦ x ∈ Y | Nm_seed_at_d(ω, ℓ, G, q, f, i, x)⟫ using I
+  case total =>
     intro i hi
     obtain_dep ⟨t,tt,ht⟩ := nm_seed_term_l Z hw oκ wκ ol hi space funs κX
     obtain_dep ⟨a,ha,ta⟩ := quot.projection.function.2.1 t ((terms t).mpr tt)
     obtain_dep ⟨b,_,ab⟩ := fn.2.2 a ha
-    exact ⟨b,(sat i b).mpr ⟨t,tt,ht,a,ta,ab⟩⟩)
-    (fun i _ x y hx hy => by
-      obtain_dep ⟨t,tt,ht,a,ta,ax⟩ := (sat i x).mp hx
-      obtain_dep ⟨u,ut,hu,b,ub,by₀⟩ := (sat i y).mp hy
-      have tu := (eqv t u).mpr ⟨(terms t).mpr tt,(terms u).mpr ut,by balance [nm_point_compare_l]⟩
-      have ab := (quot.projection.kernel_l Z.1 quot.equal ta ub).mpr tu
-      exact fn.1.2 a x y ax (ab.symm ▸ by₀))
-    (fun i x _ ix => by
-      obtain_dep ⟨_,_,_,_,_,ax⟩ := (sat i x).mp ix
-      exact fn.output_mem_of_pairMember ax)
-  have graph i x := (read i x).trans (and_congr_right fun _ => sat i x)
+    exact ⟨b,⟨t,tt,ht,a,ta,ab⟩⟩
+  case unique =>
+    intro i _ x y hx hy
+    obtain_dep ⟨t,tt,ht,a,ta,ax⟩ := hx
+    obtain_dep ⟨u,ut,hu,b,ub,by₀⟩ := hy
+    have tu := (eqv t u).mpr ⟨(terms t).mpr tt,(terms u).mpr ut,by balance [nm_point_compare_l]⟩
+    have ab := (quot.projection.kernel_l Z.1 quot.equal ta ub).mpr tu
+    exact fn.1.2 a x y ax (ab.symm ▸ by₀)
+  case bound =>
+    intro i x _ ix
+    obtain_dep ⟨_,_,_,_,_,ax⟩ := ix
+    exact fn.output_mem_of_pairMember ax
   refine ⟨F,hF,graph,?_⟩
   intro i j x y ij ix jy
   obtain_dep ⟨_,t,tt,ht,a,ta,ax⟩ := (graph i x).mp ix
@@ -75,8 +73,8 @@ structure Nm_ord_chart_d (ω i U G D B p V e q d Y K s l h : M.Domain) : Prop wh
   term : ∀ t x b, Nm_stage_value_d s l t x → Rd_entry_d x b h → ∃ a, Rd_entry_d t a q ∧ Rd_entry_d b a e
 
 /-- 原序数图的每个节点都由规范传递阶段实现。比较图在末商上保留同一原项。 -/
-theorem nm_ord_chart_l (hZFC : M.Models ZFC)
-    {ω κ i ℓ U S G X c R D A Q E q C T L B p F V e d₀ X₀ K₀ : M.Domain}
+theoremₛ nm_ord_chart_l (hZFC : M.Models ZFC)
+    {ω κ i ℓ U S G X c R D A Q E q C T L B p F V e d₀ X₀ K₀}
     (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hi : M.mem i ℓ) (ol : M.IsOrdinal ℓ)
     (measure : Nm_measure_d κ U) (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (xt : M.TransitiveSet X) (source : Smem_d I c X R) (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
@@ -99,10 +97,10 @@ theorem nm_ord_chart_l (hZFC : M.Models ZFC)
     Iff.intro (fun ab => fwd a b ab x y ax by₀) (bwd a b x y ax by₀)
   obtain_dep ⟨k,bk,ek,move⟩ := nm_stage_iso_l Z hw sys limit stage m₁ inj atom
     (fun x => (ran x).trans ((and_iff_right hi).symm.trans (row i x).symm))
-  obtain_dep ⟨inv,bi,ci⟩ := ZF.exists_inverseBijectionWithPairs Z I bj
+  obtainₛ inv, bi, ci := ⟪invₛ(l)⟫ via bj
   have ei := smap_of_iso_l I Z hw my.1 m₁ bi (fun a b x y ax by₀ =>
     (el.relation_l I Z hw m₁ my.1 ((ci a x).mp ax) ((ci b y).mp by₀)).symm)
-  obtain_dep ⟨h,fh,ch⟩ := ZF.exists_compositionFunction Z I bi.1.1 bk.1.1
+  obtainₛ h, fh, ch := ⟪k ∘ inv⟫ via bi.1.1, bk.1.1
   have bh : M.IsSetBijectionFromTo I h Y X₀ :=
     ⟨⟨fh,fun a b x ax bx => by
       obtain_dep ⟨_,u,au,ux⟩ := (ch a x).mp ax
@@ -125,7 +123,7 @@ theorem nm_ord_chart_l (hZFC : M.Models ZFC)
   exact ⟨u,inj.1.1.2 a v u (send t a v ta tv) (move a b u (va ▸ vb) bu) ▸ tv,bu⟩
 
 /-- 两个标签的规范阶段过渡恰好是同一序数图中已有的有向边。 -/
-theorem nm_ord_arrow_l
+theoremₛ nm_ord_arrow_l
     {ω i j U G D B p V e q d Y K s l h d' Y' K' s' l' h' ℓ L F C T : M.Domain}
     (old : Nm_ord_chart_d Z ω i U G D B p V e q d Y K s l h)
     (new : Nm_ord_chart_d Z ω j U G D B p V e q d' Y' K' s' l' h')
@@ -184,11 +182,11 @@ noncomputable def Nm_ord_iter_d (ω κ U X c ℓ B p F V g H₀ : M.Domain) : Pr
           ∃ b, Rd_entry_d b o p ∧ Rd_entry_d b z g)
 
 /-- 在既有的越界序数图上，逐一识别实际后继边及其测度。 -/
-theorem nm_frame_iter_l (hZFC : M.Models ZFC)
-    {ω κ θ ℓ U X c R L B p F V g Y K : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (ol : M.IsOrdinal ℓ)
+theoremₛ nm_frame_iter_l (hZFC)
+    {ω κ θ ℓ U X c R L B p F V g Y K}
+    (hw hκ wκ ol)
     (reg : M.IsRegularCardinal I θ) (rank : V_d I θ X) (κX : M.mem κ X) (uX : M.mem U X)
-    (measure : Nm_measure_d κ U) (source : Smem_d I c X R)
+    (measure source)
     (frame : Nm_limit_frame_d Z ω κ ℓ U X L B p F V g Y K) :
     ∃ A, M.IsSetFunctionFromTo I A ℓ Y ∧ Nm_ord_iter_d Z ω κ U X c ℓ B p F V g A ∧
       ∀ i j x y, M.mem i j → Rd_entry_d i x A → Rd_entry_d j y A → M.mem x y := by

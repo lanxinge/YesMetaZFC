@@ -19,7 +19,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.branch_fixed_l {ω c o C γ Z A D f X R b d N W P : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.branch_fixed_l {ω c o C γ Z A D f X R b d N W P : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
@@ -79,7 +79,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (archive : M.IsSetFunction I (U 5))
@@ -149,7 +149,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.branch_tree_l {ω c o C γ Z A D f X R b d N W P π r S x : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.branch_tree_l {ω c o C γ Z A D f X R b d N W P π r S x : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D f)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
@@ -194,7 +194,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : M.Domain} {U : Fin 6 → M.Domain}
+theoremₛ Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : M.Domain} {U : Fin 6 → M.Domain}
     (h : Tg_sequence_d hZF ω c o C γ Z A D H)
     (tree : It_pnice_d hZF ω c ω (U 0) (U 1) (U 2) (U 3) (U 4)) (archive : M.IsSetFunction I (U 5))
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ H x)
@@ -291,7 +291,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_run_code_d.shifted_strategy_l {ω c o C γ Z A r S X R w Y F a : M.Domain}
+theoremₛ Tg_run_code_d.shifted_strategy_l {ω c o C γ Z A r S X R w Y F a}
     (initial : Tg_run_code_d hZF ω c o C γ Z A o r) (name : Tg_run_name_d S r)
     (hw : M.IsOmega ω) (ho : ∀ z, ¬ M.mem z o) (limit : M.IsLimitOrdinal γ)
     (hwZ : M.mem ω Z) (hAZ : M.mem A Z) (ha : M.mem a A)

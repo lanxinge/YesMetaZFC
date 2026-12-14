@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 若有限序数参数的各元素都在实际 Σ₁ 初等图的像中，参数所定义的值也在像中。 -/
-theorem ra_si_name_range_l (Z : M.Models ZF) {ω α β X A Y B j y p T W : M.Domain}
+theoremₛ ra_si_name_range_l (Z : M.Models ZF) {ω α β X A Y B j y p T W}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (ob : M.IsOrdinal β)
     (hX : Ja_value_d A α X) (hY : Ja_value_d B β Y) (emb : Spred_s1_emb_d I X A Y B j)
     (tY : M.mem T Y) (wY : M.mem W Y) (name : Ra_si_name_d B T W p y)

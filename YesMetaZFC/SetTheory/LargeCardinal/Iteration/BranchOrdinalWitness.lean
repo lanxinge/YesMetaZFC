@@ -15,14 +15,14 @@ set_predicate It_tail_run_d / it_tail_run_m (ω a z U f) in M using Z.1 :=
     ∀ n ∈ ω, ∀ m ∈ ω, ∀ x ∈ U, ∀ y ∈ U, KP.succ0_sat_l(m,n) →
       rd_entry0_sat_l(n,x,f) → rd_entry0_sat_l(m,y,f) → KP.succ0_sat_l(y,x)⟫
 
-private theorem it_tail_run_delta_l {n} (ω a z U f : Term n) : (it_tail_run_m ω a z U f).IsDelta0 := by
+private theoremₛ it_tail_run_delta_l {n} (ω a z U f : Term n) : (it_tail_run_m ω a z U f).IsDelta0 := by
   unfold it_tail_run_m
   repeat first
     | exact fn0_delta_l .. | exact rd_entry0_delta_l .. | exact KP.succ0_delta_l ..
     | apply Formula.IsDelta0.conj | apply Formula.IsDelta0.forallMem | apply Formula.IsDelta0.imp
 
 /-- 有界后继递归的实际值是地面序数加法，归纳覆盖全部内部自然数。 -/
-theorem It_tail_run_d.read_l {ω a z U f : M.Domain} (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ It_tail_run_d.read_l {ω a z U f} (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (run : It_tail_run_d ω a z U f) : ∀ n x, Rd_entry_d n x f → M.IsOrdinalAddition I x a n := by
   let ff := fn0_function_l (ZF.modelsKP Z) run.1
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => a),fun _ => a⟩
@@ -48,22 +48,19 @@ theorem It_tail_run_d.read_l {ω a z U f : M.Domain} (hw : M.IsOmega ω) (zero :
   exact fun n x nx => (sat n).mp (all n (ff.input_mem_of_pairMember nx)) x nx
 
 /-- 根秩层中有整张 ω 后继递归图，图的值域由同一个较早极限层界住。 -/
-private theorem it_tail_run_rank_l {ω η W z a : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ it_tail_run_rank_l {ω η W z a} (hw)
     (reg : M.IsRegularCardinal I η) (wη : M.mem ω η) (rank : V_d I η W)
-    (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω) (oa : M.IsOrdinal a) (aW : M.mem a W) :
+    (zero) (zw : M.mem z ω) (oa : M.IsOrdinal a) (aW : M.mem a W) :
     ∃ U f, M.mem U W ∧ M.mem f W ∧ It_tail_run_d ω a z U f := by
   have aη := ZF.v_ordinal_height_l Z rank oa aW
   obtain_dep ⟨U,_,lim,au,uη,_⟩ := ZF.oa_omega_bound_l Z I hw reg.isLimitOrdinal reg wη aη
-  let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  let φ : BinarySchema 1 := {code := closedₛ Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1)}
-  have sat n x : φ.denote ρ n x ↔ M.IsOrdinalAddition I x a n := readₛ Formula.satisfies_isOrdinalAddition_iff I Z.1 ..
   have exists_add n (hn : M.mem n ω) := ZF.ordinalAddition_existsUnique Z I a (hw.members_areOrdinals (ZF.modelsKP Z) n hn)
-  obtain_dep ⟨f,ff,fs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := U)
-    (fun n hn => (exists_add n hn).imp fun x hx => (sat n x).mpr hx.1)
-    (fun n hn x y hx hy => by
-      obtain_dep ⟨_,_,unique⟩ := exists_add n hn
-      exact (unique x ((sat n x).mp hx)).trans (unique y ((sat n y).mp hy)).symm)
-    (fun n x hn h => ZF.oa_finite_bound_l Z I hw lim au hn ((sat n x).mp h))
+  obtainₛ f, ff, fs := ⟪n ∈ ω ↦ x ∈ U | Formula.satisfies_isOrdinalAddition_iff(x, a, n)⟫ using I
+  case unique =>
+    intro n hn x y hx hy
+    obtain_dep ⟨_,_,unique⟩ := exists_add n hn
+    exact (unique x hx).trans (unique y hy).symm
+  case bound => exact fun n x hn h => ZF.oa_finite_bound_l Z I hw lim au hn h
   have uW := ZF.v_ordinal_mem_l I Z rank uη
   have wW := ZF.v_ordinal_mem_l I Z rank wη
   obtain_dep ⟨D,dW,wD,uD⟩ := v_joint_bound_l I rank wW uW
@@ -71,10 +68,10 @@ private theorem it_tail_run_rank_l {ω η W z a : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨n,x,hp'⟩ := ff.1.1 p hp
     exact ⟨n,wD _ (ff.input_mem_of_pairMember ⟨p,hp',hp⟩),x,uD _ (ff.output_mem_of_pairMember ⟨p,hp',hp⟩),hp'⟩)
   refine_pack ⟨U,f,uW,fW,by balance [fn0_of_function_l] ,
-    (fs z a).mpr ⟨zw,(sat z a).mpr ((ZF.ordinalAddition_zero_iff Z I zero).mpr rfl)⟩,?_⟩
+    (fs z a).mpr ⟨zw,((ZF.ordinalAddition_zero_iff Z I zero).mpr rfl)⟩,?_⟩
   intro n hn m _ x _ y _ su nx my
-  have add₁ := (sat n x).mp ((fs n x).mp nx).2
-  have add₂ := (sat m y).mp ((fs m y).mp my).2
+  have add₁ := ((fs n x).mp nx).2
+  have add₂ := ((fs m y).mp my).2
   obtain_dep ⟨p,pAdd,yp⟩ := (ZF.ordinalAddition_successor_iff Z I (hw.members_areOrdinals (ZF.modelsKP Z) n hn) su).mp add₂
   obtain_dep ⟨_,_,uniq⟩ := exists_add n hn
   exact ((uniq p pAdd).trans (uniq x add₁).symm) ▸ yp
@@ -83,13 +80,12 @@ private noncomputable def it_tail_total_m : Formula 1 2 :=
   .forallE (.imp (KP.ord0_m .newest) (.existsE (.existsE
     (it_tail_run_m (.bound 4) (.bound 2) (.bound 3) (.bound 1) .newest))))
 
-private theorem it_tail_total_closed_l : it_tail_total_m.FreeClosed :=
+private theoremₛ it_tail_total_closed_l : it_tail_total_m.FreeClosed :=
   ⟨by simp -implicitDefEqProofs, it_tail_run_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩
 
 /-- 实际秩复制的后继递归覆盖由正则根的同一句子传来。 -/
-theorem it_tail_run_image_l {ω z η W c R X S d j : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
-    (reg : M.IsRegularCardinal I η) (wη : M.mem ω η) (rank : V_d I η W)
+theoremₛ it_tail_run_image_l {ω z η W c R X S d j}
+    (hw zero zw reg wη rank)
     (m : Smem_d I c W R) (n : Smem_d I d X S) (tr : M.TransitiveSet X)
     (map : Smap_d I ω c d W X j) :
     ∀ a, M.mem a X → M.IsOrdinal a → ∃ U f, M.mem U X ∧ M.mem f X ∧ It_tail_run_d ω a z U f := by
@@ -124,11 +120,11 @@ theorem it_tail_run_image_l {ω z η W c R X S d j : M.Domain}
     ((smem_delta_image_l I n tr (it_tail_run_delta_l ..) (((ρ.push a₀).push U).push f)).mp run)⟩
 
 /-- 原图固定内部自然数编号，有限尾的实际值沿同一初等图保持。 -/
-theorem It_tail_run_d.add_image_l {ω z a b U f c X R d Y S g : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
-    (m : Smem_d I c X R) (n : Smem_d I d Y S) (tr : M.TransitiveSet X) (tr' : M.TransitiveSet Y)
+theoremₛ It_tail_run_d.add_image_l {ω z a b U f c X R d Y S g}
+    (hw zero zw)
+    (m : Smem_d I c X R) (n : Smem_d I d Y S) (tr) (tr' : M.TransitiveSet Y)
     (map : Smap_d I ω c d X Y g) (wX : M.mem ω X) (uX : M.mem U X) (fX : M.mem f X)
-    (ab : Rd_entry_d a b g) (run : It_tail_run_d ω a z U f) {k x : M.Domain}
+    (ab : Rd_entry_d a b g) (run) {k x}
     (kw : M.mem k ω) (sum : M.IsOrdinalAddition I x a k) :
     ∃ y, Rd_entry_d x y g ∧ M.IsOrdinalAddition I y b k := by
   let ff := fn0_function_l (ZF.modelsKP Z) run.1
@@ -175,7 +171,7 @@ set_predicate It_ordinal_desc_d / it_ordinal_desc_m (B Q G f) in M using Z.1 :=
       ∃ t, rd_entry0_sat_l(x,t,g) ∧ y ∈ t⟫
 
 /-- 固定同一终点时，较晚的起点有严格较短的内部自然数余长。 -/
-private theorem it_tail_shorter_l {ω i j k m n : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ it_tail_shorter_l {ω i j k m n} (hw : M.IsOmega ω)
     (iw : M.mem i ω) (jw : M.mem j ω) (mw : M.mem m ω) (nw : M.mem n ω) (ij : M.mem i j)
     (im : M.IsOrdinalAddition I k i m) (jn : M.IsOrdinalAddition I k j n) : M.mem n m := by
   have ord := hw.members_areOrdinals (ZF.modelsKP Z)
@@ -199,19 +195,18 @@ private theorem it_tail_shorter_l {ω i j k m n : M.Domain} (hw : M.IsOmega ω)
     exact (KP.mem_irrefl_d (ZF.modelsKP Z) a (oa.transitive k ka a ak)).elim
 
 /-- 给每个最小坏极限序数加上到下一次下降的有限余长，得到逐结点的实际见证。 -/
-theorem It_bad_progress_d.descending_l {ω z B T Q G q D F N : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
+theoremₛ It_bad_progress_d.descending_l {ω z B T Q G q D F N}
+    (hw) (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
     (diagram : It_diagram_d I ω ω T Q G) (branch : It_branch_d ω T B)
     (models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R ∧ M.TransitiveSet X ∧ M.mem ω X ∧
       ∀ a, M.mem a X → M.IsOrdinal a → ∃ U f, M.mem U X ∧ M.mem f X ∧ It_tail_run_d ω a z U f)
     (progress : It_bad_progress_d Z B Q G q D F N) : ∃ f, It_ordinal_desc_d B Q G f := by
   obtain_dep ⟨_,ff⟩ := progress.minima
   let nf := progress.next
-  let ρ : Env M 3 := ⟨fun i => [N,F,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {code := closedₛ it_od_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i x : φ.denote ρ i x ↔ It_od_value_d Z ω F N i x := readₛ it_od_value_sat_l Z ((ρ.push i).push x) ..
   have ord {i} (hi : M.mem i ω) := hw.members_areOrdinals (ZF.modelsKP Z) i hi
-  have total i (hi : M.mem i B) : ∃ x, φ.denote ρ i x := by
+  obtainₛ A, range, f, gf, gs := ⟪i ∈ B ↦ x | It_od_value_d(ω, F, N, i, x)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨a,_,ia⟩ := ff.2.2 i hi
     obtain_dep ⟨j,hj,ij⟩ := nf.2.2 i hi
     have iw := branch.subset i hi
@@ -222,10 +217,11 @@ theorem It_bad_progress_d.descending_l {ω z B T Q G q D F N : M.Domain}
     have nw := (ZF.ordinalAddition_right_eq_or_mem Z I (ord iw) on add).elim (fun e => e.symm ▸ jw)
       (fun nj => (hw.isOrdinal (ZF.modelsKP Z)).transitive j jw n nj)
     obtain_dep ⟨x,sum,_⟩ := ZF.ordinalAddition_existsUnique Z I a on
-    exact ⟨x,(sat i x).mpr ⟨a,j,n,ia,ij,nw,add,sum⟩⟩
-  have unique i x y (hx : φ.denote ρ i x) (hy : φ.denote ρ i y) : x = y := by
-    obtain_dep ⟨a,j,m,ia,ij,mw,ad,su⟩ := (sat i x).mp hx
-    obtain_dep ⟨b,k,n,ib,ik,nw,bd,sv⟩ := (sat i y).mp hy
+    exact ⟨x,⟨a,j,n,ia,ij,nw,add,sum⟩⟩
+  case unique =>
+    intro i _ x y hx hy
+    obtain_dep ⟨a,j,m,ia,ij,mw,ad,su⟩ := hx
+    obtain_dep ⟨b,k,n,ib,ik,nw,bd,sv⟩ := hy
     have ea := ff.1.2 i a b ia ib
     have ej := nf.1.2 i j k ij ik
     subst b k
@@ -234,10 +230,7 @@ theorem It_bad_progress_d.descending_l {ω z B T Q G q D F N : M.Domain}
     subst n
     obtain_dep ⟨_,_,h⟩ := ZF.ordinalAddition_existsUnique Z I a (ord mw)
     exact (h x su).trans (h y sv).symm
-  obtain_dep ⟨A,range⟩ := ZF.exists_functionalImage Z φ ρ B total unique
-  obtain_dep ⟨f,gf,gs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total (fun i _ => unique i)
-    (fun i x hi hx => (range x).mpr ⟨i,hi,hx⟩)
-  have read {i x} (ix : Rd_entry_d i x f) := (sat i x).mp ((gs i x).mp ix).2
+  have read {i x} (ix : Rd_entry_d i x f) := ((gs i x).mp ix).2
   have model {i a} (ia : Rd_entry_d i a F) : ∃ c X R U h, Rd_entry_d i c Q ∧ Smem_d I c X R ∧
       M.TransitiveSet X ∧ M.mem ω X ∧ M.mem a X ∧ M.mem U X ∧ M.mem h X ∧ It_tail_run_d ω a z U h := by
     obtain_dep ⟨_,⟨u,_,av⟩,_⟩ := (progress.first i a).mp ia
@@ -282,8 +275,8 @@ noncomputable def It_desc_table_d (ω T Q G : M.Domain) : Prop :=
     M.IsSetFunctionFromTo I F B A ∧ M.IsOrdinal θ ∧
     ∀ b f, Rd_entry_d b f F → It_ordinal_desc_d b Q G f ∧ ∀ i a, Rd_entry_d i a f → M.mem a θ
 
-theorem It_ordinal_table_d.normalize_l (CM : M.Models ZFC) {ω z T Q G : M.Domain}
-    (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (zw : M.mem z ω)
+theoremₛ It_ordinal_table_d.normalize_l (CM : M.Models ZFC) {ω z T Q G}
+    (hw zero zw)
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω ω T Q G)
     (models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) c X R ∧
       M.TransitiveSet X ∧ M.mem ω X ∧

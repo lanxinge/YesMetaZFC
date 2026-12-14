@@ -14,13 +14,13 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem transform_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ transform_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectSyntaxTransform.rules) root) :
     HornProv 𝒩 ObjectSyntaxTransform.rules root :=
   horn_valid_positive h𝒩 _ _ ObjectHornRanking.transform_valid hr hg
 
-theorem transform_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ transform_term_positive (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (root : SetOpenTerm free) (hr : TermEvaluates env values root)
     (hg : (ObjectHorn.condition ObjectSyntaxTransform.rules root).satisfies env) :
@@ -28,7 +28,7 @@ theorem transform_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   (horn_term_transfer h𝒩 env values hv ObjectSyntaxTransform.rules root hr).mpr
     (transform_positive h𝒩 hr.1 ((horn_satisfies env ObjectSyntaxTransform.rules root).mp hg))
 
-theorem transform_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ transform_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectHornReflection.onNaturals ReducedProofPresentation.presentation.graph ObjectSyntaxTransform.rules) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

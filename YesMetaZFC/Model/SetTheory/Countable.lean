@@ -18,7 +18,7 @@ noncomputable def values_enum_l (e : Nat → M.Carrier .set) : (ss : SortContext
   | [], _ => .nil
   | .set :: ss, n => .cons (e (NatPairing.first n)) (values_enum_l e ss (NatPairing.second n))
 
-theorem values_hits_l (e : Nat → M.Carrier .set) {ss} (a : Assignment M ss)
+theoremₛ values_hits_l (e : Nat → M.Carrier .set) {ss} (a : Assignment M ss)
     (ha : ∀ {s} (i : Variable ss s), ∃ n, e n = (by cases s; exact a i)) :
     ∃ n, values_enum_l M e ss n = valuesOfAssignment a := by
   induction ss with
@@ -44,7 +44,7 @@ noncomputable def query_holds_l (q : Query_code_l) (e : Nat → M.Carrier .set) 
   | ⟨.set :: b, f, φ, n⟩ => Formula.satisfies ((env_enum_l M e b f n).pushBound a) φ
 
 /-- 同一可数初等壳也可为指定的可数族外部关系选取见证。 -/
-theorem countable_elementary_with_l (f : Nat → M.Carrier .set) (R : Hull_requests_d M) :
+theoremₛ countable_elementary_with_l (f : Nat → M.Carrier .set) (R : Hull_requests_d M) :
     ∃ A : Substructure_m M, A.Elementary_m ∧
     (∀ n, A.carrier .set (f n)) ∧
     (∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e) ∧
@@ -131,7 +131,7 @@ theorem countable_elementary_with_l (f : Nat → M.Carrier .set) (R : Hull_reque
     exact (read _).mp (hw c (T m) (hex.imp fun a => (read a).mpr))
 
 /-- 任意纯隶属结构都有包含指定可数参数族的可枚举初等子结构。 -/
-theorem countable_elementary_l (f : Nat → M.Carrier .set) : ∃ A : Substructure_m M, A.Elementary_m ∧
+theoremₛ countable_elementary_l (f) : ∃ A : Substructure_m M, A.Elementary_m ∧
     (∀ n, A.carrier .set (f n)) ∧ ∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e := by
   obtain_dep ⟨A, a, incl, enum, _⟩ := countable_elementary_with_l M f (fun _ _ _ _ => True)
   exact ⟨A, a, incl, enum⟩

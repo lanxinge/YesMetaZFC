@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.Recursion.Injection
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionUniform
 import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
 
@@ -7,26 +8,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-set_predicate Co_inj0_d / co_inj0_m (X W f) in M using (Extensional M) :=
-  ⟪fn0_sat_l(X,W,f) ∧ ∀ a ∈ X, ∀ b ∈ X, ∀ n ∈ W,
-    rd_entry0_sat_l(a,n,f) → rd_entry0_sat_l(b,n,f) → Formula.satisfies_extensionalEq_iff_eq(a,b)⟫
-
-theorem co_inj0_delta_l {d} (X W f : Term d) : (co_inj0_m X W f).IsDelta0 :=
-  .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.forallMem _
-    (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..))))))
-
-theorem co_inj0_iff_l (K : M.Models KP) {X W f : M.Domain} :
-    Co_inj0_d X W f ↔ M.IsSetInjectionFromTo (kp_pair_l K) f X W := by
-  constructor
-  · intro h
-    have fn := fn0_function_l K h.1
-    exact ⟨fn,fun a b n an bn => h.2 a (fn.input_mem_of_pairMember an) b (fn.input_mem_of_pairMember bn)
-      n (fn.output_mem_of_pairMember an) an bn⟩
-  · intro h
-    exact ⟨fn0_of_function_l K h.1,fun a _ b _ n _ => h.2 a b n⟩
-
 /-- 将计数图限制到一个给定子集，仍由同一个 KP 模型构造。 -/
-theorem co_injection_restrict_l (K : M.Models KP) {X Y W f : M.Domain}
+theoremₛ co_injection_restrict_l (K : M.Models KP) {X Y W f}
     (sub : M.MemberSubset X Y) (inj : M.IsSetInjectionFromTo (kp_pair_l K) f Y W) :
     M.CardinalLessOrEqual (kp_pair_l K) X W := by
   let φ : Delta0BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
@@ -42,13 +25,13 @@ theorem co_injection_restrict_l (K : M.Models KP) {X Y W f : M.Domain}
 private set_predicate Co_range_index0_d / co_range_index0_m (X F R y n) in M :=
   ⟪∃ x ∈ X, rd_entry0_sat_l(x,n,F) ∧ rd_entry0_sat_l(x,y,R)⟫
 
-private theorem co_range_index0_delta_l {d} (X F R y n : Term d) :
+private theoremₛ co_range_index0_delta_l {d} (X F R y n : Term d) :
     (co_range_index0_m X F R y n).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
 /-- 单值关系的值域继承源集的序数大小界。对每个值取最小的原像编号；
     有界分离和收集足够，关系可只在源集的一部分上有值。 -/
-theorem co_relation_image_bound_l (K : M.Models KP) {W X Y R : M.Domain}
+theoremₛ co_relation_image_bound_l (K) {W X Y R}
     (ord : M.IsOrdinal W) (size : M.CardinalLessOrEqual (kp_pair_l K) X W)
     (onto : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ Rd_entry_d x y R)
     (single : ∀ x y z, M.mem x X → M.mem y Y → M.mem z Y → Rd_entry_d x y R → Rd_entry_d x z R → y = z) :
@@ -66,13 +49,7 @@ theorem co_relation_image_bound_l (K : M.Models KP) {W X Y R : M.Domain}
     rfl
   obtain_dep ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := Y) (B := W) (by
     intro y yY
-    let ψ : Delta0UnarySchema 4 := {
-      code := closedₛ co_range_index0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-      delta0 := deltaₛ co_range_index0_delta_l .. }
-    let η : Env M 4 := ⟨fun i => [X,F,R,y].get i,fun _ => y⟩
-    obtain_dep ⟨U,cut⟩ := KP.separation_exists_d K ψ η W
-    have test n : M.mem n U ↔ M.mem n W ∧ Co_range_index0_d X F R y n :=
-      (cut n).trans (and_congr_right fun _ => readₛ co_range_index0_sat_l K.1 ..)
+    obtainₛ U, test := ⟪n ∈ W | Co_range_index0_d(X, F, R, y, n)⟫ via₀ K
     obtain_dep ⟨x,xX,xy⟩ := onto y yY
     obtain_dep ⟨n,nW,xn⟩ := inj.1.2.2 x xX
     obtain_dep ⟨m,mU,min⟩ := ord.wellOrder.least U (fun i iU => ((test i).mp iU).1)
@@ -101,7 +78,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 单射的实际图在传递 KP 内外满足同一判据。 -/
-theorem co_injection_inside_l {c E L X Y f : M.Domain}
+theoremₛ co_injection_inside_l {c E L X Y f}
     (src : Smem_d I c E L) (tr : M.TransitiveSet E)
     (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP)
     (xE : M.mem X E) (yE : M.mem Y E) (fE : M.mem f E) :
@@ -114,13 +91,11 @@ theorem co_injection_inside_l {c E L X Y f : M.Domain}
       ((co_inj0_sat_l Z.1 (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)).trans (co_inj0_iff_l k))))
 
 /-- 在同一个传递模型内给单值关系的满像计数，输出原集合图。 -/
-theorem co_relation_image_inside_l {c E L W X Y R f : M.Domain}
-    (src : Smem_d I c E L) (tr : M.TransitiveSet E)
+theoremₛ co_relation_image_inside_l {c E L W X Y R f}
+    (src tr)
     (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP)
-    (wE : M.mem W E) (xE : M.mem X E) (yE : M.mem Y E) (rE : M.mem R E) (fE : M.mem f E)
-    (ord : M.IsOrdinal W) (size : M.IsSetInjectionFromTo I f X W)
-    (onto : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ Rd_entry_d x y R)
-    (single : ∀ x y z, M.mem x X → M.mem y Y → M.mem z Y → Rd_entry_d x y R → Rd_entry_d x z R → y = z) :
+    (wE : M.mem W E) (xE yE) (rE : M.mem R E) (fE ord) (size : M.IsSetInjectionFromTo I f X W)
+    (onto single) :
     ∃ g, M.mem g E ∧ M.IsSetInjectionFromTo I g Y W := by
   let N := smdl_structure_l I (R := L) src.1.2.1
   let w : N.Domain := ⟨W,wE⟩

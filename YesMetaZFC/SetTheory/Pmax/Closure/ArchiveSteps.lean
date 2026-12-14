@@ -12,7 +12,7 @@ set_predicate Cl_archive_step0_d / cl_archive_step0_m (v:12) in M using (Extensi
     Il_pos_generic_d(v[1] ,v[2] ,v[8] ,v[9] ,v[11] ,v[10] ) ∧
     Co_succ_graph0_d(v[1] ,v[2] ,v[4] ,v[8] ,v[10] ,v[7] )⟫
 
-private theorem cl_archive_step0_delta_l {n} (v : Fin 12 → Term n) : (cl_archive_step0_m v).IsDelta0 :=
+private theoremₛ cl_archive_step0_delta_l {n} (v : Fin 12 → Term n) : (cl_archive_step0_m v).IsDelta0 :=
   .conj (co_member0_delta_l ..) (.conj (co_member0_delta_l ..)
     (.conj (il_pos_generic_delta_l ..) (co_succ_graph0_delta_l ..)))
 
@@ -42,7 +42,7 @@ noncomputable def Cl_first_step_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
 
 /-- 原后继证书的每个参数都落在共同坍塌域内。因此相同滤子在解码后仍满足原泛型判据，
     原函数池的求值、满覆盖、商核和成员关系也都随之保持。 -/
-theorem Cl_prefix_scope_d.step_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.mem x W}
+theoremₛ Cl_prefix_scope_d.step_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.mem x W}
     {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D Y e)
     (kp : (smdl_structure_l I (R := R) ne).Models KP) (checked : Co_strength_check0_d w)
@@ -83,10 +83,9 @@ theorem Cl_prefix_scope_d.step_read_l {W R B D Y e : M.Domain} {ne : ∃ x, M.me
   exact ⟨v,a,⟨ic,jd,rp,af,pk,pJ,jU,h₀⟩,edge,dst⟩
 
 /-- 一旦较早的根腿已经初等，该阶段的原有界证书直接构造实际泛型后继。 -/
-theorem Cl_prefix_scope_d.succ_l {ω W R B D Y e c X S κ J P : M.Domain} {ne : ∃ x, M.mem x W}
+theoremₛ Cl_prefix_scope_d.succ_l {ω W R B D Y e c X S κ J P : M.Domain} {ne : ∃ x, M.mem x W}
     {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D Y e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (hw : M.IsOmega ω)
+    (scope kp) (hw : M.IsOmega ω)
     (root : Co_row_d Z ω c X S κ J P)
     {v : Fin 12 → (smdl_structure_l I (R := R) ne).Domain} {a : Fin 12 → M.Domain}
     {i j : (smdl_structure_l I (R := R) ne).Domain}
@@ -109,15 +108,12 @@ theorem Cl_prefix_scope_d.succ_l {ω W R B D Y e c X S κ J P : M.Domain} {ne : 
   exact co_succ_graph_read_l Z hw (aκ ▸ aJ ▸ row) dst g f
 
 /-- 根的恒等腿从同一档案读取全内部初等性。第一步因此是原条件上使用原滤子的实际泛型后继。 -/
-theorem Cl_prefix_scope_d.first_succ_l {ω W R B D Y e c X S κ J P : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D Y e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (hw : M.IsOmega ω) (cert : Co_strength_check0_d w)
-    (start : (smdl_structure_l I (R := R) ne).mem (w 6) (w 10))
-    (root : Co_row_d Z ω c X S κ J P)
-    {A V j : (smdl_structure_l I (R := R) ne).Domain} (chart : Co_member0_d (w 9) A V)
-    (ce : Rd_entry_d (w 9).val c e) (ke : Rd_entry_d (w 7).val κ e) (je : Rd_entry_d (w 8).val J e)
-    (hj : (smdl_structure_l I (R := R) ne).mem j (w 10))
+theoremₛ Cl_prefix_scope_d.first_succ_l {ω W R B D Y e c X S κ J P} {ne}
+    {w}
+    (scope kp hw) (cert : Co_strength_check0_d w)
+    (start root)
+    {A V j} (chart : Co_member0_d (w 9) A V)
+    (ce : Rd_entry_d (w 9).val c e) (ke je hj)
     (succ : (smdl_structure_l I (R := R) ne).SuccessorOf j (w 6)) :
     ∃ v : Fin 12 → (smdl_structure_l I (R := R) ne).Domain, ∃ a : Fin 12 → M.Domain,
       Cl_archive_step_d w (w 6) j v ∧ (∀ l, Rd_entry_d (v l).val (a l) e) ∧
@@ -146,15 +142,12 @@ theorem Cl_prefix_scope_d.first_succ_l {ω W R B D Y e c X S κ J P : M.Domain} 
   exact ⟨v,a,step,edges,ac ▸ ax ▸ ar ▸ ak ▸ aj ▸ next⟩
 
 /-- 共同高度是极限序数，故原档案确有严格早于末端的第一步。 -/
-theorem Cl_prefix_scope_d.first_l {ω W R B D Y e c X S κ J P : M.Domain} {ne : ∃ x, M.mem x W}
-    {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
-    (scope : Cl_prefix_scope_d Z (B := B) ne w D Y e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (hw : M.IsOmega ω) (cert : Co_strength_check0_d w)
-    (start : (smdl_structure_l I (R := R) ne).mem (w 6) (w 10))
+theoremₛ Cl_prefix_scope_d.first_l {ω W R B D Y e c X S κ J P} {ne}
+    {w}
+    (scope kp hw cert start)
     (lim : (smdl_structure_l I (R := R) ne).IsLimitOrdinal (w 10))
-    (root : Co_row_d Z ω c X S κ J P)
-    {A V : (smdl_structure_l I (R := R) ne).Domain} (chart : Co_member0_d (w 9) A V)
-    (ce : Rd_entry_d (w 9).val c e) (ke : Rd_entry_d (w 7).val κ e) (je : Rd_entry_d (w 8).val J e) :
+    (root)
+    {A V} (chart ce ke je) :
     Cl_first_step_d Z ne w e ω c X S κ J := by
   let N := smdl_structure_l I (R := R) ne
   obtain_dep ⟨j,oj,sj⟩ := KP.ordinal_successor_l kp (lim.1.mem start)

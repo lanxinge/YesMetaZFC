@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.save_round_native_l {w N R η C : M.Domain}
+theoremₛ Tg_context_d.save_round_native_l {w N R η C}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N)
     (ground : (smdl_structure_l I (R := R) nx).Models ZFC)
     (omega : (smdl_structure_l I (R := R) nx).IsOmega ⟨w, context.omega_mem⟩)

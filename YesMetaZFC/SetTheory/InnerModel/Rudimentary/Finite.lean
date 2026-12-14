@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 用内部有限集合归纳得到成集性，包括非标准有限参数。 -/
-theorem rd_finite_mem_l (Z : M.Models ZF) {ω C x S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ rd_finite_mem_l (Z : M.Models ZF) {ω C x S} (hw : M.IsOmega ω)
     (hc : Rd_closed_d C) (hx : M.mem x C) (hf : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω S)
     (sub : M.MemberSubset S C) : M.mem S C := by
   let k := ZF.modelsKP Z

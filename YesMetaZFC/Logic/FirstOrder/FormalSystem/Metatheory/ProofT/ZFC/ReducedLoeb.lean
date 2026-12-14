@@ -14,25 +14,25 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 attribute [local irreducible] ReducedNaturalProofPresentation.presentation
 
-theorem derivability_m : DerivabilityConditions_m intrinsic_zfc_theory provable :=
+theoremₛ derivability_m : DerivabilityConditions_m intrinsic_zfc_theory provable :=
   ⟨necessitation, distribution, introspection⟩
 
 noncomputable def loebSentence_m (φ : SetSentence) : SetSentence :=
   ObjectLoeb.fixedPoint_m intrinsic_zfc_core.code_domain
     ReducedNaturalProofPresentation.presentation.graph φ
 
-theorem loeb_fixed_point_m (φ : SetSentence) :
+theoremₛ loeb_fixed_point_m (φ : SetSentence) :
     Derives intrinsic_zfc_theory [] (loebSentence_m φ ↔ₘ (provable (loebSentence_m φ) ⟶ₘ φ)) :=
   ObjectLoeb.fixed_point_m ReducedRosser.diagonalSupport
     ReducedNaturalProofPresentation.presentation.graph φ
 
 /-- 内部 Löb 公式：□(□φ → φ) → □φ。 -/
-theorem loeb_axiom_m (φ : SetSentence) :
+theoremₛ loeb_axiom_m (φ) :
     Derives intrinsic_zfc_theory [] (provable (provable φ ⟶ₘ φ) ⟶ₘ provable φ) :=
   derivability_m.loeb_axiom_m φ (loebSentence_m φ) (loeb_fixed_point_m φ)
 
 /-- Löb 规则：原理论若证明其对 φ 的反射，原理论就证明 φ。 -/
-theorem loeb_m (φ : SetSentence)
+theoremₛ loeb_m (φ)
     (h : Derives intrinsic_zfc_theory [] (provable φ ⟶ₘ φ)) :
     Derives intrinsic_zfc_theory [] φ :=
   derivability_m.loeb_m φ (loebSentence_m φ) (loeb_fixed_point_m φ) h

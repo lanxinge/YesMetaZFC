@@ -28,7 +28,7 @@ structure Tg_round_index_d {X R : M.Domain} (Ω z : M.Domain) (nx : ∃ x, M.mem
             ∀ l s, M.PairMember I l s H' ↔ M.PairMember I l s H ∨ l = m ∧ s = r
 
 /-- 完整数字图同时完成旧行选择和下一轮索引的构造。 -/
-theorem tg_round_index_l (hKP : M.Models KP) {Ω X R z : M.Domain}
+theoremₛ tg_round_index_l (hKP : M.Models KP) {Ω X R z}
     (hΩ : M.IsOmega Ω) (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (w n : (smdl_structure_l I (R := R) nx).Domain)
@@ -63,7 +63,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_round_index_d.even_l {Ω X R z m : M.Domain} {nx : ∃ x, M.mem x X}
+theoremₛ Tg_round_index_d.even_l {Ω X R z m : M.Domain} {nx : ∃ x, M.mem x X}
     {w n C : (smdl_structure_l I (R := R) nx).Domain}
     (h : Tg_round_index_d I Ω z nx w n m)
     (hN : (smdl_structure_l I (R := R) nx).Models ZF)

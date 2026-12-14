@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableTower
 import YesMetaZFC.SetTheory.Stationary.FullSeedGeneric
 import YesMetaZFC.SetTheory.Stationary.FullSeedCollapse
 import YesMetaZFC.SetTheory.Stationary.FullOmegaFine
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 独立可数塔的支撑、像种子与传递副本 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -15,18 +15,18 @@ variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
-theorem ct_support_refine_l {ω δ V X a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ct_support_refine_l {ω δ V X a} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V) (hx : M.mem X V) (ha : Ct_cond_d I ω V a) :
     ∃ b Y, Ct_cond_d I ω V b ∧ Ft_le_d (M := M) b a ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
   obtain_dep ⟨⟨haV,S,T,union,stationary⟩,small⟩ := ha
   have hs := ft_support_mem_l I Z rank haV union
   obtain_dep ⟨W,hW,sw,xw⟩ := v_joint_bound_l I rank hs hx
-  obtain_dep ⟨Y,join⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) S X
+  obtainₛ Y, join := ⟪S ∪ X⟫
   have hy := v_subset_mem_l I rank hW (fun x hx => ((join x).mp hx).elim (sw x) (xw x))
   have sy : M.MemberSubset S Y := fun x hx => (join x).mpr (Or.inl hx)
   have xy : M.MemberSubset X Y := fun x hx => (join x).mpr (Or.inr hx)
   obtain_dep ⟨T',Q,b,count,lift,stat⟩ := cs_lift_exists_l I hZFC hω ⟨stationary,small⟩ sy
-  obtain_dep ⟨B,power⟩ := ZF.exists_powerSet Z Y
+  obtainₛ B, power := ⟪𝒫(Y)⟫
   have hb := v_subset_mem_l I rank (v_power_mem_l I rank limit hy power)
     (fun z hz => (power z).mpr ((count z).mp ((lift z).mp hz).1).1)
   have uy := stat.1.union_l I Z hω
@@ -34,11 +34,11 @@ theorem ct_support_refine_l {ω δ V X a : M.Domain} (hω : M.IsOmega ω)
     ⟨Y,S,uy,union,sy,fun z hz => ((lift z).mp hz).2⟩,uy,xy⟩
 
 /-- 低塔泛型命中实际支撑覆盖稠密集。 -/
-theorem ct_generic_support_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
-    (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
+theoremₛ ct_generic_support_l {ω δ V Q S X} {G}
+    (hω limit rank)
     (carrier : Ct_carrier_d I ω V Q)
     (order : ∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b)
-    (generic : Generic_d M Q S Q G) (hx : M.mem X V) :
+    (generic : Generic_d M Q S Q G) (hx) :
     ∃ b Y, G b ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
   obtain_dep ⟨D,read⟩ := ft_support_set_l Z Q X
   obtain_dep ⟨a,ga⟩ := generic.inhabited
@@ -53,11 +53,8 @@ theorem ct_generic_support_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
 
 /-- 独立可数塔的原始商中，实际种子逐个包含且只包含旧支撑点的常值像。
     它对该支撑上的所有条件精确判别原泛型，不借用上方全塔。 -/
-theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
-    (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
-    (carrier : Ct_carrier_d I ω V Q)
-    (order : ∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b)
-    (generic : Generic_d M Q S Q G) (hx : M.mem X V) :
+theoremₛ ct_generic_seed_l {ω δ V Q S X} {G}
+    (hω limit rank carrier order generic hx) :
     let N := ft_structure_l Z order generic
     let ZN := ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ct_carrier_d.refines_l I carrier) order generic)
     ∃ (s : Ft_rep_m I G) (u : N.Domain), Ft_seed_d I X s ∧ Ft_image_d Z order generic ω u ∧
@@ -82,7 +79,7 @@ theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
     obtain_dep ⟨x,ev⟩ := s.eval_total_l I Z.1 bs hz
     have cap := (seed.eval_l I Z.1 bs hz x).mp ev
     obtain_dep ⟨f,inj⟩ := ((carrier b).mp (generic.proper b gb).1).2 z hz
-    obtain_dep ⟨g,sub⟩ := ZF.exists_inclusionInjection Z I (fun a ha => ((cap a).mp ha).1)
+    obtainₛ g, sub := ⟪x ↪ z⟫ using I via (fun a ha => ((cap a).mp ha).1)
     let v : Fin 2 → M.Domain := Fin.cases x (Fin.cases ω Fin.elim0)
     refine ⟨v,Fin.cases ev (Fin.cases (constant.eval_l Z bt hz) (fun i => Fin.elim0 i)),?_⟩
     apply (source_core_sat_l φ _).mpr
@@ -97,11 +94,8 @@ theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
 
 /-- 独立可数塔已经能在原始商内部坍塌地面的传递小集合，
     同一个像种子保留条件的接受判据。 -/
-theorem ct_generic_copy_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
-    (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
-    (carrier : Ct_carrier_d I ω V Q)
-    (order : ∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b)
-    (generic : Generic_d M Q S Q G) (hx : M.mem X V) (transitive : M.TransitiveSet X) :
+theoremₛ ct_generic_copy_l {ω δ V Q S X} {G}
+    (hω limit rank carrier order generic hx) (transitive : M.TransitiveSet X) :
     let N := ft_structure_l Z order generic
     ∃ s B F : N.Domain, N.TransitiveSet B ∧ Mc_iso_d s B F ∧
       (∀ x, M.mem x X → ∃ q, N.mem q B ∧ Ft_copy_d hZFC order generic F x q) ∧
@@ -116,24 +110,14 @@ theorem ct_generic_copy_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
 
 /-- 独立可数塔的原始 ω 只含地面自然数的常值像。
     命中的细锥在一个条件上同时包含整个地面内部 ω。 -/
-theorem ct_generic_omega_l {ω δ V Q S : M.Domain} {G : M.Domain → Prop}
-    (hw : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)
-    (carrier : Ct_carrier_d I ω V Q)
-    (order : ∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b)
-    (generic : Generic_d M Q S Q G) (hwV : M.mem ω V) :
+theoremₛ ct_generic_omega_l ..
+    (hw limit rank carrier order generic) (hwV : M.mem ω V) :
     let N := ft_structure_l Z order generic
     ∃ u : N.Domain, Ft_image_d Z order generic ω u ∧ N.IsOmega u ∧
       ∀ q, N.mem q u ↔ ∃ n, M.mem n ω ∧ Ft_image_d Z order generic n q := by
   obtain_dep ⟨s,u,seed,iu,_,exactSeed,_⟩ := ct_generic_seed_l hZFC hw limit rank carrier order generic hwV
   obtain ⟨v,constant,rfl⟩ := iu
-  let φ : UnarySchema 2 := {
-    code := closedₛ .conj (ft_le_m .newest (.bound 1)) (Formula.forallMem .newest (Formula.subset (.bound 3) .newest)) }
-  let ρ : Env M 2 := ⟨Fin.cases s.condition (fun _ => ω),fun _ => ω⟩
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ Q
-  have read T : M.mem T D ↔ M.mem T Q ∧ Ft_le_d T s.condition ∧ ∀ z, M.mem z T → M.MemberSubset ω z := by
-    refine (sep T).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_conj_iff,ft_le_sat_l,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
-    rfl
+  obtainₛ D, read := ⟪T ∈ Q | Ft_le_d(T, ⌜s.condition⌝ₛ) ∧ ∀ z ∈ T, ω ⊆ z⟫
   obtain_dep ⟨b,gb,bd⟩ := generic.meets s.condition s.generic D (by
     intro a ha
     have ac := ((order a s.condition).mp ha.2.2).2.2
@@ -146,8 +130,8 @@ theorem ct_generic_omega_l {ω δ V Q S : M.Domain} {G : M.Domain → Prop}
     exact ⟨T,⟨hT,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ hT),(order T a).mpr ⟨hT,ha.1,below⟩⟩,
       (read T).mpr ⟨hT,ft_le_trans_l Z.1 below ac,fun z hz => ((fine z).mp hz).2⟩⟩)
   obtain_dep ⟨a,ga,ab,av⟩ := ft_generic_common_l order generic gb v.generic
-  obtain_dep ⟨Y,uy⟩ := KP.exists_union (ZF.modelsKP Z) a
-  obtain_dep ⟨X,ux⟩ := KP.exists_union (ZF.modelsKP Z) b
+  obtainₛ Y, uy := ⟪⋃a⟫
+  obtainₛ X, ux := ⟪⋃b⟫
   have as := ft_le_trans_l Z.1 ab ((read b).mp bd).2.1
   have eq : Ft_eq_d I s v := ⟨a,ga,as,av,fun z hz => by
     obtain_dep ⟨t,ht,cap⟩ := (ft_le_read_l Z.1 uy ux ab).2 z hz

@@ -12,7 +12,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem dj_copy_record_empty_l (k : M.Models KP) {z Q₀ G₀ K₀ U₀ Q G K U init : M.Domain}
+private theoremₛ dj_copy_record_empty_l (k : M.Models KP) {z Q₀ G₀ K₀ U₀ Q G K U init}
     (zero : ∀ i, ¬ M.mem i z) : Dj_copy_record_d k z Q₀ G₀ K₀ U₀ Q G K U init z := by
   let I := kp_pair_l k
   have no {i f} : ¬ Rd_entry_d i f z := fun ⟨p,_,hp⟩ => zero p hp
@@ -21,8 +21,8 @@ private theorem dj_copy_record_empty_l (k : M.Models KP) {z Q₀ G₀ K₀ U₀ 
   exact ⟨⟨fn,dom,fun _ _ _ _ _ _ _ _ _ _ h => (no h).elim,fun _ _ _ _ _ _ h => (no h).elim,
     fun _ _ _ _ h => (no h).elim⟩,fun _ _ h => (no h).elim,fun _ _ _ _ h => (no h).elim,fun _ _ h => (no h).elim⟩
 
-private theorem dj_copy_record_root_l (k : M.Models KP) {z β Q₀ G₀ K₀ U₀ Q G K U J init : M.Domain}
-    (zero : ∀ i, ¬ M.mem i z) (hβ : M.SuccessorOf β z)
+private theoremₛ dj_copy_record_root_l (k) {z β Q₀ G₀ K₀ U₀ Q G K U J init}
+    (zero) (hβ : M.SuccessorOf β z)
     (h : Dj_copy_check_d k β Q₀ G₀ K₀ Q G K J) (hf : Rd_entry_d z init J) :
     Dj_copy_record_d k β Q₀ G₀ K₀ U₀ Q G K U init J := by
   have root {i f} (if' : Rd_entry_d i f J) : i = z :=
@@ -32,8 +32,8 @@ private theorem dj_copy_record_root_l (k : M.Models KP) {z β Q₀ G₀ K₀ U�
     fun i f if' lim => (lim.2.1.elim fun x hx => zero x (root if' ▸ hx)).elim⟩
 
 /-- 使用新末阶段的代表方程，保留前缀中的全部递归方程。 -/
-private theorem dj_copy_record_append_l (k : M.Models KP)
-    {α β Q₀ G₀ K₀ U₀ Q G K U init J J' f : M.Domain}
+private theoremₛ dj_copy_record_append_l (k)
+    {α β Q₀ G₀ K₀ U₀ Q G K U init J J' f}
     (oa : M.IsOrdinal α) (hβ : M.SuccessorOf β α)
     (r : Dj_copy_record_d k α Q₀ G₀ K₀ U₀ Q G K U init J)
     (h : Dj_copy_check_d k β Q₀ G₀ K₀ Q G K J') (p : Dj_restr_d J' α J) (tip : Rd_entry_d α f J')
@@ -70,8 +70,8 @@ private theorem dj_copy_record_append_l (k : M.Models KP)
       · exact h.1.2 α f g tip ig ▸ copy
 
 /-- 两条已完成的历史在一个新阶段提供可追加的规范复制值。 -/
-private theorem dj_copy_record_successor_l (Z : M.Models ZF)
-    {a X W c A R b Y V d B S α L Q₀ G₀ K₀ U₀ Q G K U init γ β J : M.Domain}
+private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
+    {a X W c A R b Y V d B S α L Q₀ G₀ K₀ U₀ Q G K U init γ β J}
     (s : Dj_history_d (ZF.modelsKP Z) a X W α L Q₀ G₀ K₀ U₀)
     (t : Dj_history_d (ZF.modelsKP Z) b Y V α L Q G K U)
     (sx : Dj_stage_d a X W) (sy : Dj_stage_d b Y V)
@@ -138,14 +138,9 @@ private set_predicate Dj_copy_exists_d / dj_copy_exists_m (β Q₀ G₀ K₀ U�
   ⟪∃ J, Dj_copy_record_d(β,Q₀,G₀,K₀,U₀,Q,G,K,U,init,J)⟫
 
 /-- 给定初始复制图，任意两条同长的实际单测度历史都有同长的内部复制列。 -/
-theorem dj_copy_record_exists_l (Z : M.Models ZF)
-    {a X W c A R b Y V d B S α L Q₀ G₀ K₀ U₀ Q G K U init : M.Domain}
-    (s : Dj_history_d (ZF.modelsKP Z) a X W α L Q₀ G₀ K₀ U₀)
-    (t : Dj_history_d (ZF.modelsKP Z) b Y V α L Q G K U)
-    (sx : Dj_stage_d a X W) (sy : Dj_stage_d b Y V)
-    (mx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X W c A R)
-    (my : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y V d B S)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S init mx.2.1 my.2.1) (ab : Rd_entry_d a b init) :
+theoremₛ dj_copy_record_exists_l (Z)
+    ..
+    (s t sx sy mx my f ab) :
     ∃ J, Dj_copy_record_d (ZF.modelsKP Z) α Q₀ G₀ K₀ U₀ Q G K U init J := by
   let k := ZF.modelsKP Z
   let H β := ∃ J, Dj_copy_record_d k β Q₀ G₀ K₀ U₀ Q G K U init J
@@ -153,13 +148,7 @@ theorem dj_copy_record_exists_l (Z : M.Models ZF)
   apply Classical.byContradiction
   intro missing
   obtain_dep ⟨α',oa',hα⟩ := KP.ordinal_successor_l k oa
-  let ρ : Env M 9 := ⟨fun i => [Q₀,G₀,K₀,U₀,Q,G,K,U,init].get i,fun _ => α⟩
-  let φ : UnarySchema 9 := {code := closedₛ (dj_copy_exists_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-    (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9))}
-  have sat β : φ.denote ρ β ↔ H β := by
-    simp only [φ,schema_read,dj_copy_exists_sat_l k]; rfl
-  obtain_dep ⟨F,hF⟩ := ZF.separation_exists_d Z φ.neg ρ α'
-  have bad β : M.mem β F ↔ M.mem β α' ∧ ¬ H β := by rw [hF,UnarySchema.denote_neg,sat]
+  obtainₛ F, bad := ⟪β ∈ α' | ¬ Dj_copy_exists_d(β, Q₀, G₀, K₀, U₀, Q, G, K, U, init)⟫
   obtain_dep ⟨β,hβ,first⟩ := KP.mem_minimal_exists_d k ⟨α,(bad α).mpr ⟨hα.predecessor_mem,missing⟩⟩
   obtain ⟨hβα',none⟩ := (bad β).mp hβ
   have old γ (hg : M.mem γ β) : H γ := Classical.byContradiction fun fail =>

@@ -13,7 +13,7 @@ local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
 
-theorem graph_m (η : Env L Γ Δ) (x y z : Term τ Γ Δ N) :
+theoremₛ graph_m (η : Env L Γ Δ) (x y z : Term τ Γ Δ N) :
     (pair_m x y z).satisfies η ↔ Arithmetic.Pairing.graph_l (ℳ := reduct_m L) (x.eval η) (y.eval η) (z.eval η) := by
   rw [pair_m, applyTemplate_satisfies]
   let ν := templateEnv (M := L) (sorts := [N,N,N]) (.cons (x.eval η) (.cons (y.eval η) (.cons (z.eval η) .nil)))

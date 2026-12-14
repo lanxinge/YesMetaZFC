@@ -14,7 +14,7 @@ set_predicate Rq_point_d / rq_point_m (θ f g i) in M :=
 
 include Z in
 /-- 两个实际序数值函数模同一超滤满足三分律。 -/
-private theorem rq_compare_l {D θ U f g : M.Domain} (oθ : M.IsOrdinal θ)
+private theoremₛ rq_compare_l {D θ U f g} (oθ : M.IsOrdinal θ)
     (ultra : FilterZF.Maximal_d (ℳ := M) D U)
     (ff : Fn0_d D θ f) (fg : Fn0_d D θ g) :
     Rp_eq_d θ U f g ∨ (∃ A, M.mem A U ∧ ∀ i, M.mem i A → Rq_point_d θ f g i) ∨
@@ -22,12 +22,9 @@ private theorem rq_compare_l {D θ U f g : M.Domain} (oθ : M.IsOrdinal θ)
   let kp := ZF.modelsKP Z
   have split (f g : M.Domain) : ∃ A B, (∀ i, M.mem i A ↔ M.mem i D ∧ Rq_point_d θ f g i) ∧
       (∀ i, M.mem i B ↔ M.mem i D ∧ ¬ M.mem i A) ∧ (M.mem A U ∨ M.mem B U) := by
-    let ρ : Env M 3 := ⟨fun i => [θ,f,g].get i,fun _ => θ⟩
-    let ψ : UnarySchema 3 := {code := closedₛ rq_point_m (.bound 1) (.bound 2) (.bound 3) .newest}
-    obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z ψ ρ D
-    have law i := (sep i).trans (and_congr_right fun _ => readₛ rq_point_sat_l Z.1 (ρ.push i) ..)
-    obtain_dep ⟨B,comp⟩ := KP.difference_exists_d kp A D
-    obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z D
+    obtainₛ A, law := ⟪i ∈ D | Rq_point_d(θ, f, g, i)⟫
+    obtainₛ B, comp := ⟪z ∈ D | z ∉ A⟫
+    obtainₛ P, power := ⟪𝒫(D)⟫
     exact ⟨A,B,law,comp,FilterZF.maximal_decides_d kp power ultra (fun i h => ((law i).mp h).1) comp⟩
   obtain_dep ⟨A,A',a,b,ab⟩ := split f g
   rcases ab with aU | bU
@@ -57,14 +54,14 @@ structure Rq_ordinal_quotient_d (D θ U G δ q : M.Domain) : Prop where
 
 /-- 可数完备给出真正的集合良序商及其规范序型。
     同一个实际函数图从全部代表读取序型中的值。 -/
-theorem rq_ordinal_quotient_l {ω D θ U : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (oθ : M.IsOrdinal θ) (ne : ∃ a, M.mem a θ)
-    (ultra : FilterZF.Maximal_d (ℳ := M) D U) (complete : FilterZF.Cc_d ω D U) :
+theoremₛ rq_ordinal_quotient_l {ω D θ U}
+    (hw : M.IsOmega ω) (dc : Dc_d I ω) (oθ) (ne : ∃ a, M.mem a θ)
+    (ultra) (complete : FilterZF.Cc_d ω D U) :
     ∃ G δ q, Rq_ordinal_quotient_d Z D θ U G δ q := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨G,space⟩ := ZF.exists_functionSpace Z I D θ
+  obtainₛ G, space := ⟪D ⟶ θ⟫ using I
   obtain ⟨a,aθ⟩ := ne
-  obtain_dep ⟨f,ff,_⟩ := ZF.exists_constantFunction Z I (source := D) aθ
+  obtainₛ f, ff, _ := ⟪D ↦ a⟫ using I via aθ
   obtain_dep ⟨R,well,rel⟩ := wf_membership_l Z θ
   obtain_dep ⟨c,p,C,T,h⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f h => fn0_of_function_l kp ((space f).mp h)) ⟨f,(space f).mpr ff⟩ R
@@ -122,7 +119,7 @@ theorem rq_ordinal_quotient_l {ω D θ U : M.Domain}
   obtain_dep ⟨k,collapse,range⟩ := type
   have kf : M.IsSetFunctionFromTo I k C δ :=
     ⟨collapse.1,collapse.2.1,fun B bC => ((collapse.2.1 B).mp bC).imp fun a h => ⟨(range a).mpr ⟨B,h⟩,h⟩⟩
-  obtain_dep ⟨q,qf,graph⟩ := ZF.exists_compositionFunction Z I h.map.projection kf
+  obtainₛ q, qf, graph := ⟪k ∘ p⟫ via h.map.projection, kf
   refine_pack ⟨G,δ,q,space,Structure.IsWellOrderType.isOrdinal Z I order ⟨k,collapse,range⟩,qf,?_,?_⟩
   · intro a ha
     obtain_dep ⟨B,ba⟩ := (range a).mp ha
@@ -151,16 +148,13 @@ end
 
 include Z in
 /-- 对代表元的相等和严格比较都使用同一个坐标逆像。 -/
-private theorem rq_test_pull_l {D E θ U V t f g f' g' : M.Domain}
+private theoremₛ rq_test_pull_l {D E θ U V t f g f' g'}
     (u : FilterZF.IsFilter_d (ℳ := M) D U) (v : FilterZF.IsFilter_d (ℳ := M) E V)
-    (push : Ed_push_d E D V t U) (ft : Fn0_d E D t) (ff : Fn0_d D θ f) (fg : Fn0_d D θ g)
+    (push : Ed_push_d E D V t U) (ft : Fn0_d E D t) (ff fg)
     (cf : Cp0_d E D θ t f f') (cg : Cp0_d E D θ t g g') (b : Bool) :
     (∃ A, M.mem A U ∧ ∀ i, M.mem i A → Rq_test_d b θ f g i) ↔
       ∃ B, M.mem B V ∧ ∀ i, M.mem i B → Rq_test_d b θ f' g' i := by
-  let ρ : Env M 3 := ⟨fun i => [θ,f,g].get i,fun _ => θ⟩
-  let φ : UnarySchema 3 := {code := closedₛ rq_test_m b (.bound 1) (.bound 2) (.bound 3) .newest}
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ D
-  have ra i := (sep i).trans (and_congr_right fun _ => readₛ rq_test_sat_l b Z.1 (ρ.push i) ..)
+  obtainₛ A, ra := ⟪i ∈ D | Rq_test_d[b] (θ, f, g, i)⟫
   obtain_dep ⟨B,pull⟩ := ed_pull_l Z E t A
   have read {i j} (ij : Rd_entry_d i j t) :
       Rq_test_d b θ f' g' i ↔ Rq_test_d b θ f g j := by
@@ -191,19 +185,14 @@ set_predicate Rq_lift_value_d / rq_lift_value_m (E D θ t q r a b) in M :=
   ⟪∃ f g, rd_entry0_sat_l(f,a,q) ∧ rd_entry0_sat_l(g,b,r) ∧ Cp0_d(E,D,θ,t,f,g)⟫
 
 /-- 原坐标图诱导实际序数商的序嵌入。所有代表的图值都由同一条复合律决定。 -/
-theorem Rq_ordinal_quotient_d.project_l
-    {D E θ U V t G H δ γ q r : M.Domain}
+theoremₛ Rq_ordinal_quotient_d.project_l
+    {D E θ U V t G H δ γ q r}
     (h : Rq_ordinal_quotient_d Z D θ U G δ q) (k : Rq_ordinal_quotient_d Z E θ V H γ r)
-    (u : FilterZF.IsFilter_d (ℳ := M) D U) (v : FilterZF.IsFilter_d (ℳ := M) E V)
-    (push : Ed_push_d E D V t U) (ft : Fn0_d E D t) :
+    (u v push ft) :
     ∃ j, M.IsSetInjectionFromTo I j δ γ ∧
       (∀ a b, Rd_entry_d a b j ↔ Rq_lift_value_d E D θ t q r a b) ∧
       ∀ a b x y, Rd_entry_d a x j → Rd_entry_d b y j → (M.mem a b ↔ M.mem x y) := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 6 := ⟨fun i => [r,q,t,θ,D,E].get i,fun _ => E⟩
-  let φ : BinarySchema 6 := {code := closedₛ (rq_lift_value_m (.bound 7) (.bound 6) (.bound 5)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat a b : φ.denote ρ a b ↔ Rq_lift_value_d E D θ t q r a b := readₛ rq_lift_value_sat_l Z.1 ..
   have comparison {a b x y} (ax : Rq_lift_value_d E D θ t q r a x) (by₀ : Rq_lift_value_d E D θ t q r b y) :
       (a = b ↔ x = y) ∧ (M.mem a b ↔ M.mem x y) := by
     obtain_dep ⟨f,f',fa,fx,cf⟩ := ax
@@ -214,33 +203,35 @@ theorem Rq_ordinal_quotient_d.project_l
     have new := k.read f' g' x y fx gy
     exact ⟨old.1.trans ((rq_test_pull_l Z u v push ft ff fg cf cg false).trans new.1.symm),
       old.2.trans ((rq_test_pull_l Z u v push ft ff fg cf cg true).trans new.2.symm)⟩
-  obtain_dep ⟨j,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := δ) (target := γ)
-    (fun a ha => by
-      obtain_dep ⟨f,fG,fa⟩ := h.onto a ha
-      have ff := fn0_of_function_l kp ((h.space f).mp fG)
-      obtain_dep ⟨f',cp⟩ := cp0_exists_l kp ft ff
-      have fH := (k.space f').mpr (fn0_function_l kp cp.1)
-      obtain_dep ⟨b,_,fb⟩ := k.function.2.2 f' fH
-      exact ⟨b,(sat a b).mpr ⟨f,f',fa,fb,cp⟩⟩)
-    (fun a _ x y ax ay => ((comparison ((sat a x).mp ax) ((sat a y).mp ay)).1).mp rfl)
-    (fun a b _ ab => by
-      obtain_dep ⟨f,g,_,gb,_⟩ := (sat a b).mp ab
-      exact k.function.output_mem_of_pairMember gb)
+  obtainₛ j, fn, graph := ⟪a ∈ δ ↦ b ∈ γ | Rq_lift_value_d(E, D, θ, t, q, r, a, b)⟫ using I
+  case total =>
+    intro a ha
+    obtain_dep ⟨f,fG,fa⟩ := h.onto a ha
+    have ff := fn0_of_function_l kp ((h.space f).mp fG)
+    obtain_dep ⟨f',cp⟩ := cp0_exists_l kp ft ff
+    have fH := (k.space f').mpr (fn0_function_l kp cp.1)
+    obtain_dep ⟨b,_,fb⟩ := k.function.2.2 f' fH
+    exact ⟨b,⟨f,f',fa,fb,cp⟩⟩
+  case unique => exact fun a _ x y ax ay => ((comparison ax ay).1).mp rfl
+  case bound =>
+    intro a b _ ab
+    obtain_dep ⟨f,g,_,gb,_⟩ := ab
+    exact k.function.output_mem_of_pairMember gb
   have law a b : Rd_entry_d a b j ↔ Rq_lift_value_d E D θ t q r a b := by
-    refine (graph a b).trans ⟨fun h => (sat a b).mp h.2,?_⟩
+    refine (graph a b).trans ⟨fun h => h.2,?_⟩
     intro h₀
     obtain_dep ⟨f,g,fa,gb,cp⟩ := h₀
-    exact ⟨h.function.output_mem_of_pairMember fa,(sat a b).mpr ⟨f,g,fa,gb,cp⟩⟩
+    exact ⟨h.function.output_mem_of_pairMember fa,⟨f,g,fa,gb,cp⟩⟩
   refine ⟨j,⟨fn,fun a b x ax bx => ?_⟩,law,fun a b x y ax by₀ => ?_⟩
   · exact (comparison ((law a x).mp ax) ((law b x).mp bx)).1.mpr rfl
   · exact (comparison ((law a x).mp ax) ((law b y).mp by₀)).2
 
 /-- 同一代表上的坐标复合给出序数商投影的交换律。 -/
-theorem rq_lift_comp_l
-    {D E F θ t s u U V W G H K α β γ p q r j k : M.Domain}
+theoremₛ rq_lift_comp_l
+    {D E F θ t s u U V W G H K α β γ p q r j k}
     (a : Rq_ordinal_quotient_d Z D θ U G α p) (b : Rq_ordinal_quotient_d Z E θ V H β q)
     (c : Rq_ordinal_quotient_d Z F θ W K γ r)
-    (ft : Fn0_d E D t) (fs : Fn0_d F E s) (fu : Cp0_d F E D s t u)
+    (ft) (fs : Fn0_d F E s) (fu : Cp0_d F E D s t u)
     (jk : M.IsSetFunctionFromTo I k β γ)
     (l : ∀ x y, Rd_entry_d x y j ↔ Rq_lift_value_d E D θ t p q x y)
     (m : ∀ x y, Rd_entry_d x y k ↔ Rq_lift_value_d F E θ s q r x y) :

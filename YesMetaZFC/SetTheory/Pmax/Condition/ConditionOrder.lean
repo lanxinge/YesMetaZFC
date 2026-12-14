@@ -67,7 +67,7 @@ noncomputable def Co_strength_at_d {ω Ω z p q : M.Domain} (P : Co_pmax_conditi
     (Q : Co_pmax_condition_d Z ω Ω z q) (j : M.Domain) : Prop :=
   Co_strength_at_root_d Z ω z P.c P.k.val P.J.val P.a.val Q.D Q.J.val Q.a.val j
 
-theorem co_strength_at_iff_l {ω Ω z p q : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p)
+theoremₛ co_strength_at_iff_l {ω Ω z p q} (P : Co_pmax_condition_d Z ω Ω z p)
     (Q : Co_pmax_condition_d Z ω Ω z q) :
     Co_strength_history_d Z ω z P.c P.k.val P.J.val P.a.val Q.D Q.J.val Q.a.val ↔ ∃ j, Co_strength_at_d Z P Q j := by
   constructor
@@ -77,16 +77,16 @@ theorem co_strength_at_iff_l {ω Ω z p q : M.Domain} (P : Co_pmax_condition_d Z
     exact_pack ⟨α,T,N,G,H,i,d,Y,S,j,J',h⟩
 
 /-- 严格加强的模型包含原模型为元素。 -/
-theorem Co_pmax_lt_d.member_l {ω Ω z p q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z p}
+theoremₛ Co_pmax_lt_d.member_l {ω Ω z p q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z p}
     {Q : Co_pmax_condition_d Z ω Ω z q} (h : Co_pmax_lt_d Z P Q) : M.mem P.D Q.D :=
   Rt_tuple_d.members_l P.code Q.transitive (h.1.mem_l Q.transitive) 0
 
-theorem Co_pmax_lt_d.irrefl_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p) :
+theoremₛ Co_pmax_lt_d.irrefl_l .. (P) :
     ¬ Co_pmax_lt_d Z P P := fun h => KP.mem_irrefl_d kp P.D (h.member_l Z)
 
 include Z in
 /-- 两个有界段都进各自的真理想时，末端迹本身迫使两个载体高度相同。 -/
-theorem co_trace_height_l {κ η J B Y : M.Domain} (κo : M.IsOrdinal κ) (ηo : M.IsOrdinal η)
+theoremₛ co_trace_height_l {κ η J B Y} (κo : M.IsOrdinal κ) (ηo : M.IsOrdinal η)
     (κY : M.mem κ Y) (jκ : ¬ M.mem κ J) (bη : ¬ M.mem η B)
     (bdJ : Id_bounded_d κ J) (bdB : Id_bounded_d η B) (trace : Co_ns_trace0_d J Y B) : κ = η := by
   rcases κo.trichotomy Z.1 ηo (KP.difference_exists_d kp) (KP.intersection_exists_d kp κ η) with e | lt | gt
@@ -95,8 +95,8 @@ theorem co_trace_height_l {κ η J B Y : M.Domain} (κo : M.IsOrdinal κ) (ηo :
   · exact (bη (trace.1 η (bdJ η gt)).2).elim
 
 /-- 不在加强的定义中指定高度像。由真实末箭头上的理想像和迹等式得到。 -/
-theorem co_strength_last_height_l {ω Ω z p q α T Q₀ G i d Y S j J' : M.Domain}
-    (hw : M.IsOmega ω) (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ co_strength_last_height_l {ω Ω z p q α T Q₀ G i d Y S j J'}
+    (hw : M.IsOmega ω) (P Q)
     (diag : It_diagram_d I ω α T Q₀ G) (root : Rd_entry_d z P.c Q₀) (last : Rd_entry_d i d Q₀)
     (tr : M.TransitiveSet Y) (dst : Smem_d I d Y S) (edge : It_map_d G z i j)
     (jJ : Rd_entry_d P.J.val J' j) (trace : Co_ns_trace0_d J' Y Q.J.val) :

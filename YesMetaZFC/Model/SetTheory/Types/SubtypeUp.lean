@@ -4,7 +4,7 @@ import YesMetaZFC.Model.SetTheory.Types.SubtypeWitness
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Source.InaccessibleSyntax
 import YesMetaZFC.Model.SetTheory.Embedding.Relative
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 先于具体常量固定的内部查询程序
 
@@ -37,16 +37,16 @@ structure Tt_packed_d (ω n : M.Domain) {k : Nat} (φ : Formula 1 (k+1)) (j : Fi
       (Satisfies_d Q ω c a f ↔ ∃ p : (smdl_structure_l Q (R := R) model.1.2.1).Domain,
         Fs_code_d K ω Y g n p.val ∧ Formula.satisfies (ρ.push p) φ)
 
-theorem tt_packed_program_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
-    {k : Nat} (φ : Formula 1 (k+1)) (hc : φ.FreeClosed) (j : Fin k) :
+theoremₛ tt_packed_program_l {ω n} (hω : M.IsOmega ω) (hn : M.mem n ω)
+    {k} (φ : Formula 1 (k+1)) (hc : φ.FreeClosed) (j : Fin k) :
     ∃ b σ a z, Tt_packed_d hZF ω n φ j b σ a z := by
   obtain_dep ⟨b, σ, hb, nb, bounds, cover, columns⟩ := tt_column_build_l hZF hω hn k
   obtain_dep ⟨a, m, G, u, form, compile⟩ := st_pack_bind_l hZF hω hb (bounds j) hn nb φ hc σ bounds
   obtain_dep ⟨z, code⟩ := sc_num_exists_l Q hZF hω form
   exact_pack ⟨b, σ, a, z, hn, hb, sc_num_natural_l Q hZF hω code, nb, bounds, cover, columns, code, compile⟩
 
-theorem Tt_packed_d.query_l {ω n U N D b a z q C : M.Domain} (hω : M.IsOmega ω)
-    {k : Nat} {φ : Formula 1 (k+1)} {j : Fin k} {σ : Fin k → M.Domain}
+theoremₛ Tt_packed_d.query_l {ω n U N D b a z q C} (hω)
+    {k} {φ} {j} {σ}
     (prog : Tt_packed_d hZF ω n φ j b σ a z) (pool : Tt_pool_d Q ω n U D) (names : Tn_names_d n U N)
     (v : Fin k → M.Domain) (column : M.IsSetFunctionFromTo Q C b N)
     (original : ∀ i, M.mem i n → Rd_entry_d i i C) (params : ∀ i, Rd_entry_d (σ i) (v i) C)
@@ -108,26 +108,26 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 noncomputable def ts_template_m : Formula 1 8 :=
   ts_below_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
-theorem ts_template_closed_l : ts_template_m.FreeClosed := by balance [ts_below_closed_l, Eq.refl]
+theoremₛ ts_template_closed_l : ts_template_m.FreeClosed := by balance [ts_below_closed_l, Eq.refl]
 
 noncomputable abbrev Ts_program_d (ω n b : M.Domain) (σ : Fin 7 → M.Domain) (a z : M.Domain) : Prop :=
   Tt_packed_d hZF ω n ts_template_m 6 b σ a z
 
-theorem ts_program_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
+theoremₛ ts_program_l {ω n} (hω : M.IsOmega ω) (hn : M.mem n ω) :
     ∃ b σ a z, Ts_program_d hZF ω n b σ a z :=
   tt_packed_program_l hZF hω hn ts_template_m ts_template_closed_l 6
 
-theorem Ts_program_d.read_l {ω n U N D b a z q C : M.Domain} (hω : M.IsOmega ω)
-    {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
+theoremₛ Ts_program_d.read_l {ω n U N D b a z q C} (hω)
+    {σ} (prog : Ts_program_d hZF ω n b σ a z)
     (pool : Tt_pool_d Q ω n U D) (names : Tn_names_d n U N)
     (v : Fin 7 → M.Domain) (column : M.IsSetFunctionFromTo Q C b N)
     (original : ∀ i, M.mem i n → Rd_entry_d i i C) (params : ∀ i, Rd_entry_d (σ i) (v i) C)
-    (pair : (Q).Codes q z C) {η Y c R s δ t : M.Domain} (model : Smem_d Q c Y R)
+    (pair : (Q).Codes q z C) {η Y c R s δ t} (model : Smem_d Q c Y R)
     (type : Tt_realized_d Q ω c Y R n s δ U D t)
     (ρ : Env (smdl_structure_l Q (R := R) model.1.2.1) 7) (hY : V_d Q η Y)
     (values : ∀ i, Tn_value_d n s δ (v i) (ρ.bound i).val)
     (hw : (ρ.bound 6).val = ω) (hn : (ρ.bound 3).val = n) (hd : (ρ.bound 1).val = δ)
-    {B V W : M.Domain} (hκ : M.IsLimitOrdinal (ρ.bound 5).val) (hτ : M.IsLimitOrdinal (ρ.bound 4).val)
+    {B V W} (hκ : M.IsLimitOrdinal (ρ.bound 5).val) (hτ : M.IsLimitOrdinal (ρ.bound 4).val)
     (hτκ : M.mem (ρ.bound 4).val (ρ.bound 5).val) (hm : M.mem (ρ.bound 2).val ω)
     (hB : V_d Q (ρ.bound 4).val B) (constants : ∀ x, M.mem x V ↔ M.mem x B ∨ x = (ρ.bound 4).val)
     (small : Tt_pool_d Q ω (ρ.bound 2).val V W) :
@@ -192,8 +192,8 @@ noncomputable def Ts_subtype_d (ω n κ τ m U w b : M.Domain) (σ : Fin 7 → M
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ts_program_d.query_exists_l {ω n κ τ m U w D b a z : M.Domain}
-    {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z) (pool : Tt_pool_d I ω n U D)
+theoremₛ Ts_program_d.query_exists_l {ω n κ τ m U w D b a z}
+    {σ} (prog : Ts_program_d hZF ω n b σ a z) (pool : Tt_pool_d I ω n U D)
     (hc : M.mem w U ∧ M.mem m U ∧ M.mem n U ∧ M.mem τ U ∧ M.mem κ U ∧ M.mem ω U) :
     ∃ q, M.mem q D ∧ Ts_query_d ω n κ τ m U w b σ z q := by
   obtain_dep ⟨N, E, names, seq, prod⟩ := pool
@@ -216,8 +216,8 @@ theorem Ts_program_d.query_exists_l {ω n κ τ m U w D b a z : M.Domain}
   exact_pack ⟨q, (prod q).mpr ⟨z, prog.natural, C, (seq C).mpr ⟨b, prog.length, col⟩, pair⟩,
     hc, N, C, v, names, by balance [fn0_of_function_l] , orig, params, ⟨h₀, rfl, h₂, h₃, h₄, h₅, h₆⟩, pair⟩
 
-theorem Ts_query_d.unique_l {ω n κ τ m U w b a z q q' : M.Domain} {σ : Fin 7 → M.Domain}
-    (prog : Ts_program_d hZF ω n b σ a z) (h : Ts_query_d ω n κ τ m U w b σ z q)
+theoremₛ Ts_query_d.unique_l {ω n κ τ m U w b a z q q'} {σ}
+    (prog) (h : Ts_query_d ω n κ τ m U w b σ z q)
     (h' : Ts_query_d ω n κ τ m U w b σ z q') : q = q' := by
   obtain_dep ⟨_, N, C, v, names, fc, orig, params, vals, pair⟩ := h
   obtain_dep ⟨_, N', C', v', names', fc', orig', params', vals', pair'⟩ := h'
@@ -254,7 +254,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ts_parameters_rank_l {ω κ τ n m B U A V D w : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ts_parameters_rank_l {ω κ τ n m B U A V D w} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hm : M.mem m ω) (hκ : M.IsLimitOrdinal κ) (hτ : M.IsLimitOrdinal τ) (hτκ : M.mem τ κ)
     (hB : V_d I κ B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ)
     (hA : V_d I τ A) (small : ∀ x, M.mem x V ↔ M.mem x A ∨ x = τ)
@@ -270,12 +270,11 @@ theorem ts_parameters_rank_l {ω κ τ n m B U A V D w : M.Domain} (hω : M.IsOm
     (constants τ).mpr (Or.inl (ZF.v_ordinal_mem_l I hZF hB hτκ)),
     (constants κ).mpr (Or.inr rfl), finite.1⟩
 
-theorem Ts_query_d.read_l {ω n κ τ m U w b a z q : M.Domain} (hω : M.IsOmega ω)
-    {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z) (code : Ts_query_d ω n κ τ m U w b σ z q)
-    {η Y c R s δ D t A V W : M.Domain} (hY : V_d I η Y) (model : Smem_d I c Y R)
+theoremₛ Ts_query_d.read_l {ω n κ τ m U w b a z q} (hω)
+    {σ} (prog : Ts_program_d hZF ω n b σ a z) (code : Ts_query_d ω n κ τ m U w b σ z q)
+    {η Y c R s δ D t A V W} (hY : V_d I η Y) (model : Smem_d I c Y R)
     (type : Tt_realized_d I ω c Y R n s δ U D t)
-    (hκ : M.IsLimitOrdinal κ) (hτ : M.IsLimitOrdinal τ) (hτκ : M.mem τ κ) (hm : M.mem m ω)
-    (hA : V_d I τ A) (constants : ∀ x, M.mem x V ↔ M.mem x A ∨ x = τ) (small : Tt_pool_d I ω m V W) :
+    (hκ hτ hτκ hm hA) (constants : ∀ x, M.mem x V ↔ M.mem x A ∨ x = τ) (small : Tt_pool_d I ω m V W) :
     M.mem q t ↔ M.MemberSubset n m ∧ Ts_real_d hZF ω δ n s m V W w η := by
   obtain_dep ⟨hc, N, C, v, names, col, orig, params, vals, pair⟩ := code
   let ρ : Env (smdl_structure_l I (R := R) model.1.2.1) 7 :=
@@ -291,13 +290,10 @@ theorem Ts_query_d.read_l {ω n κ τ m U w b a z q : M.Domain} (hω : M.IsOmega
   exact prog.read_l hZF hω type.pool names v (fn0_function_l (ZF.modelsKP hZF) col) orig params pair
     model type ρ hY values rfl rfl rfl hκ hτ hτκ hm hA constants small
 
-theorem ts_subtype_realized_l {ω n κ τ m U w b a z : M.Domain} (hω : M.IsOmega ω)
-    {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
-    {η Y c R s δ B D t A V W : M.Domain} (hY : V_d I η Y) (model : Smem_d I c Y R)
-    (type : Tt_realized_d I ω c Y R n s δ U D t)
-    (hκ : M.IsLimitOrdinal κ) (hτ : M.IsLimitOrdinal τ) (hτκ : M.mem τ κ) (hm : M.mem m ω)
-    (hB : V_d I κ B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ)
-    (hA : V_d I τ A) (small : ∀ x, M.mem x V ↔ M.mem x A ∨ x = τ)
+theoremₛ ts_subtype_realized_l {ω n κ τ m U w b a z} (hω)
+    {σ} (prog)
+    {η Y c R s δ B D t A V W} (hY model type hκ hτ hτκ hm hB) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ)
+    (hA) (small : ∀ x, M.mem x V ↔ M.mem x A ∨ x = τ)
     (pool : Tt_pool_d I ω m V W) (sub : M.MemberSubset w W) :
     Ts_subtype_d ω n κ τ m U w b σ z t ↔ M.MemberSubset n m ∧ Ts_real_d hZF ω δ n s m V W w η := by
   constructor
@@ -328,7 +324,7 @@ set_predicate Ts_values_formula_d / ts_values_m (Y p v₀ v₁ v₂ v₃ v₄ v�
     satisfies ts_values_read_l :=
   ⟪sr_rel_anchor_sat_l[⟨ts_template_m, ts_template_closed_l⟩] (Y, rowₛ[p,v₀,v₁,v₂,v₃,v₄,v₅,v₆])⟫
 
-@[simp] theorem ts_values_closed_l {d} (Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d)
+@[simp] theoremₛ ts_values_closed_l {d} (Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d)
     (hY : Y.freeSupport = []) (hp : p.freeSupport = []) (h₀ : v₀.freeSupport = [])
     (h₁ : v₁.freeSupport = []) (h₂ : v₂.freeSupport = []) (h₃ : v₃.freeSupport = [])
     (h₄ : v₄.freeSupport = []) (h₅ : v₅.freeSupport = []) (h₆ : v₆.freeSupport = []) :
@@ -346,7 +342,7 @@ set_predicate Ts_compile_formula_d / ts_compile_m (ω n a σ:7) in M using hZF.1
     (satisfies_sat_l[kpair_convention_l, I] (ω, c, a, f) ↔ ∃ p ∈ Y,
       fs_code_sat_l[FlatPairing.convention, K] (ω, Y, g, n, p) ∧ Ts_values_formula_d(Y, p, v₀, v₁, v₂, v₃, v₄, v₅, v₆))⟫
 
-@[simp] theorem ts_compile_closed_l {d} (ω n a : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ ts_compile_closed_l {d} (ω n a : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (ha : a.freeSupport = [])
     (hσ : ∀ j, (σ j).freeSupport = []) : (ts_compile_m ω n a σ).FreeClosed := by
   balance [ts_compile_m_freeClosed]
@@ -358,7 +354,7 @@ noncomputable def Ts_compile_d (ω n a : M.Domain) (σ : Fin 7 → M.Domain) : P
       (Satisfies_d I ω c a f ↔ ∃ p : (smdl_structure_l I (R := R) model.1.2.1).Domain,
         Fs_code_d K ω Y g n p.val ∧ Formula.satisfies (ρ.push p) ts_template_m)
 
-private theorem ts_values_sat_l {Y : M.Domain} (ny : Nonempty {x // M.mem x Y}) {d}
+private theoremₛ ts_values_sat_l {Y} (ny : Nonempty {x // M.mem x Y}) {d}
     (θ : Env M d) (T p v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) (ρ : Env (rt_model_l Y ny) 7)
     (x : (rt_model_l Y ny).Domain) (hY : T.eval θ = Y) (hp : p.eval θ = x.val)
     (hv : ∀ j, ((Fin.cases v₀ (Fin.cases v₁ (Fin.cases v₂ (Fin.cases v₃
@@ -368,7 +364,7 @@ private theorem ts_values_sat_l {Y : M.Domain} (ny : Nonempty {x // M.mem x Y}) 
   exact Fin.cases hp (Fin.cases (hv 0) (Fin.cases (hv 1) (Fin.cases (hv 2)
     (Fin.cases (hv 3) (Fin.cases (hv 4) (Fin.cases (hv 5) (Fin.cases (hv 6) (fun j => Fin.elim0 j))))))))
 
-theorem ts_compile_sat_l {d} (θ : Env M d) (ω n a : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_compile_sat_l .. (θ ω n a σ) :
     Formula.satisfies θ (ts_compile_m ω n a σ) ↔
       Ts_compile_d hZF (ω.eval θ) (n.eval θ) (a.eval θ) (fun j => (σ j).eval θ) := by
   simp only [ts_compile_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -428,7 +424,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tt_eval_cases_l {d k} (ρ : Env M d) (a : Term d) (b : Fin k → Term d) :
+theoremₛ tt_eval_cases_l {d k} (ρ : Env M d) (a : Term d) (b : Fin k → Term d) :
     (fun j : Fin (k + 1) => (Fin.cases a b j : Term d).eval ρ) =
       (fun j => Fin.cases (a.eval ρ) (fun j => (b j).eval ρ) j) := by
   funext j
@@ -441,12 +437,12 @@ set_predicate Ts_columns_formula_d / ts_columns_m (n b σ:7) in M using I, hZF.1
     rd_entry0_sat_l(σ[3], v₃, C) ∧ rd_entry0_sat_l(σ[4], v₄, C) ∧ rd_entry0_sat_l(σ[5], v₅, C) ∧
     rd_entry0_sat_l(σ[6], v₆, C)⟫
 
-@[simp] theorem ts_columns_closed_l {d} (n b : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ ts_columns_closed_l {d} (n b : Term d) (σ : Fin 7 → Term d)
     (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hσ : ∀ j, (σ j).freeSupport = []) :
     (ts_columns_m n b σ).FreeClosed := by
   simp -implicitDefEqProofs [ts_columns_m, Definitional.Formula.FreeClosed, hn, hb, hσ]
 
-theorem ts_columns_sat_l {d} (ρ : Env M d) (n b : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_columns_sat_l {d} (ρ n b σ) :
     Formula.satisfies ρ (ts_columns_m n b σ) ↔
       ∀ U N, Tn_names_d (n.eval ρ) U N → ∀ v : Fin 7 → M.Domain, (∀ j, M.mem (v j) N) →
         ∃ C, M.IsSetFunctionFromTo I C (b.eval ρ) N ∧
@@ -478,20 +474,20 @@ set_predicate Ts_program0_check_d / ts_program0_m (ω n b a z s₀ s₁ s₂ s�
     ts_columns_sat_l(n, b, rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆]) ∧
     sc_num_sat_l(ω, a, z) ∧ ts_compile_sat_l(ω, n, a, rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆])⟫
 
-theorem ts_program0_closed_l : ts_program0_m.FreeClosed := ts_program0_m_freeClosed
+theoremₛ ts_program0_closed_l : ts_program0_m.FreeClosed := ts_program0_m_freeClosed
 
 noncomputable def ts_program_m {d} (ω n b a z : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
   ts_program0_m.bind (fun i => [ω, n, b, a, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
 
-@[simp] theorem ts_program_closed_l {d} (ω n b a z : Term d) (σ : Fin 7 → Term d)
-    (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hb : b.freeSupport = [])
-    (ha : a.freeSupport = []) (hz : z.freeSupport = []) (hσ : ∀ j, (σ j).freeSupport = []) :
+@[simp] theoremₛ ts_program_closed_l .. (ω n b a z : Term d) (σ)
+    (hw : ω.freeSupport = []) (hn hb)
+    (ha : a.freeSupport = []) (hz : z.freeSupport = []) (hσ) :
     (ts_program_m ω n b a z σ).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ts_program0_closed_l
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, hn, hb, ha, hz, hσ 0, hσ 1, hσ 2, hσ 3, hσ 4, hσ 5, hσ 6, fun i => Fin.elim0 i⟩
 
-theorem ts_program_sat_l {d} (ρ : Env M d) (ω n b a z : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_program_sat_l {d} (ρ ω n b a z σ) :
     Formula.satisfies ρ (ts_program_m ω n b a z σ) ↔
       Ts_program_d hZF (ω.eval ρ) (n.eval ρ) (b.eval ρ) (fun j => (σ j).eval ρ) (a.eval ρ) (z.eval ρ) := by
   have eta : (fun j : Fin 7 =>
@@ -530,9 +526,9 @@ set_predicate Ts_numeric0_formula_d / ts_numeric0_m (ω n b z s₀ s₁ s₂ s�
     using hZF satisfies ts_numeric0_read_l :=
   ⟪∃ a, ts_program_sat_l(ω,n,b,a,z,rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆])⟫
 
-theorem ts_numeric0_closed_l : ts_numeric0_m.FreeClosed := ts_numeric0_m_freeClosed
+theoremₛ ts_numeric0_closed_l : ts_numeric0_m.FreeClosed := ts_numeric0_m_freeClosed
 
-theorem ts_numeric0_sat_l (ρ : Env M 11) : Formula.satisfies ρ ts_numeric0_m ↔
+theoremₛ ts_numeric0_sat_l (ρ : Env M 11) : Formula.satisfies ρ ts_numeric0_m ↔
     ∃ a, Ts_program_d hZF (ρ.bound 0) (ρ.bound 1) (ρ.bound 2)
       (fun i => [ρ.bound 4, ρ.bound 5, ρ.bound 6, ρ.bound 7, ρ.bound 8, ρ.bound 9, ρ.bound 10].get i) a (ρ.bound 3) := by
   rw [ts_numeric0_read_l hZF]
@@ -549,14 +545,14 @@ theorem ts_numeric0_sat_l (ρ : Env M 11) : Formula.satisfies ρ ts_numeric0_m �
 noncomputable def ts_numeric_m {d} (ω n b z : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
   ts_numeric0_m.bind (fun i => [ω, n, b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
 
-@[simp] theorem ts_numeric_closed_l {d} (ω n b z : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ ts_numeric_closed_l {d} (ω n b z : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hz : z.freeSupport = [])
     (hσ : ∀ i, (σ i).freeSupport = []) : (ts_numeric_m ω n b z σ).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ts_numeric0_closed_l
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, hn, hb, hz, hσ 0, hσ 1, hσ 2, hσ 3, hσ 4, hσ 5, hσ 6, fun i => Fin.elim0 i⟩
 
-theorem ts_numeric_sat_l {d} (ρ : Env M d) (ω n b z : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_numeric_sat_l {d} (ρ ω n b z σ) :
     Formula.satisfies ρ (ts_numeric_m ω n b z σ) ↔
       ∃ a, Ts_program_d hZF (ω.eval ρ) (n.eval ρ) (b.eval ρ) (fun i => (σ i).eval ρ) a (z.eval ρ) := by
   simp only [ts_numeric_m, Formula.satisfies_bind, ts_numeric0_sat_l hZF]
@@ -590,7 +586,7 @@ variable {ω r B R w z x X S y Y T π σ C₀ C D : M.Domain}
   (nc : Nonempty {a // M.mem a C}) (ρ : Env (rt_model_l C nc) 12)
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
-theorem ts_program_peer_l (hω : M.IsOmega ω)
+theoremₛ ts_program_peer_l (hω : M.IsOmega ω)
     (numbers : Rr_layer_d I ω B R w z) (rootExt : Rf_ext_d I B R)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mb : Smdl_d I r B R) (mx : Smem_d I x X S) (my : Smem_d I y Y T)
@@ -644,7 +640,7 @@ set_predicate Ts_names_check_d / ts_names_m (ω n κ τ m w v₀ v₁ v₂ v₃ 
   ⟪kpair0_sat_l(v₀, w, w) ∧ Formula.satisfies_extensionalEq_iff_eq(v₁, n) ∧ kpair0_sat_l(v₂, m, m) ∧
     kpair0_sat_l(v₃, n, n) ∧ kpair0_sat_l(v₄, τ, τ) ∧ kpair0_sat_l(v₅, κ, κ) ∧ kpair0_sat_l(v₆, ω, ω)⟫
 
-theorem ts_names_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) :
+theoremₛ ts_names_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) :
     Formula.satisfies ρ (ts_names_m ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆) ↔
       Ts_names_d (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (w.eval ρ)
         (Fin.cases (v₀.eval ρ) (Fin.cases (v₁.eval ρ) (Fin.cases (v₂.eval ρ) (Fin.cases (v₃.eval ρ)
@@ -662,7 +658,7 @@ set_predicate Ts_query_check_d / ts_query_m (ω n κ τ m U w b z q σ:7) in M u
         rd_entry0_sat_l(σ[6], v₆, C)) ∧
       ts_names_sat_l(ω, n, κ, τ, m, w, v₀, v₁, v₂, v₃, v₄, v₅, v₆) ∧ kpair0_sat_l(q, z, C)⟫
 
-theorem ts_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_query_sat_l (hKP : M.Models KP) .. (ρ) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d) :
     Formula.satisfies ρ (ts_query_m ω n κ τ m U w b z q σ) ↔ Ts_query_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (U.eval ρ) (w.eval ρ) (b.eval ρ)
       (fun j => (σ j).eval ρ) (z.eval ρ) (q.eval ρ) := by
@@ -683,7 +679,7 @@ set_predicate Ts_subtype_check_d / ts_subtype_m (ω n κ τ m U w b z u σ:7) in
     satisfies ts_subtype_read_l :=
   ⟪τ ∈ κ ∧ n ⊆ m ∧ ∃ q, ts_query_sat_l(ω, n, κ, τ, m, U, w, b, z, q, σ) ∧ q ∈ u⟫
 
-theorem ts_subtype_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_subtype_sat_l (hKP) .. (ρ) (ω n κ τ m U w b z u : Term d) (σ) :
     Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ) ↔ Ts_subtype_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (U.eval ρ) (w.eval ρ) (b.eval ρ)
       (fun j => (σ j).eval ρ) (z.eval ρ) (u.eval ρ) := by balance [ts_subtype_read_l]
@@ -711,18 +707,18 @@ set_predicate Ts_column_check_d / ts_column_m (ω n κ τ m N w b C σ:7) in M s
     rd_entry0_sat_l(σ[4], v₄, C) ∧ rd_entry0_sat_l(σ[5], v₅, C) ∧ rd_entry0_sat_l(σ[6], v₆, C)) ∧
     ts_names_sat_l(ω, n, κ, τ, m, w, v₀, v₁, v₂, v₃, v₄, v₅, v₆))⟫
 
-@[simp] theorem ts_column_closed_l {d} (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ ts_column_closed_l {d} (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = [])
     (hm : m.freeSupport = []) (hN : N.freeSupport = []) (hu : w.freeSupport = []) (hb : b.freeSupport = [])
     (hC : C.freeSupport = []) (hσ : ∀ i, (σ i).freeSupport = []) : (ts_column_m ω n κ τ m N w b C σ).FreeClosed := by
   simp -implicitDefEqProofs [ts_column_m, Definitional.Formula.FreeClosed, hw, hn, hk, ht, hm, hN, hu, hb, hC, hσ]
 
-theorem ts_names_delta_l {d} (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) :
+theoremₛ ts_names_delta_l {d} (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) :
     (ts_names_m ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆).IsDelta0 :=
   .conj (kpair0_delta_l ..) (.conj (.atom ..) (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..)
     (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (kpair0_delta_l ..))))))
 
-theorem ts_column_delta_l {d} (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_column_delta_l .. (ω n κ τ m N w b C σ) :
     (ts_column_m ω n κ τ m N w b C σ).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (.forallMem _ (rd_entry0_delta_l ..))
     (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
@@ -730,8 +726,8 @@ theorem ts_column_delta_l {d} (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Te
         (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))))
         (ts_names_delta_l ..))))))))))
 
-theorem ts_column_sat_l (hE : Extensional M) {d} (ρ : Env M d)
-    (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Term d) :
+theoremₛ ts_column_sat_l (hE : Extensional M) .. (ρ : Env M d)
+    (ω n κ τ m N w b C σ) :
     Formula.satisfies ρ (ts_column_m ω n κ τ m N w b C σ) ↔ Ts_column_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (N.eval ρ) (w.eval ρ) (b.eval ρ)
       (fun i => (σ i).eval ρ) (C.eval ρ) := by
@@ -745,15 +741,15 @@ theorem ts_column_sat_l (hE : Extensional M) {d} (ρ : Env M d)
     exact_pack ⟨fn, orig, v 0, mem 0, v 1, mem 1, v 2, mem 2, v 3, mem 3, v 4, mem 4, v 5, mem 5, v 6, mem 6,
       ⟨slots 0, slots 1, slots 2, slots 3, slots 4, slots 5, slots 6⟩, vals⟩
 
-theorem Ts_column_d.query_l {ω n κ τ m U N w b z q C : M.Domain} {σ : Fin 7 → M.Domain}
+theoremₛ Ts_column_d.query_l {ω n κ τ m U N w b z q C} {σ}
     (h : Ts_column_d ω n κ τ m N w b σ C) (names : Tn_names_d n U N)
     (constants : M.mem w U ∧ M.mem m U ∧ M.mem n U ∧ M.mem τ U ∧ M.mem κ U ∧ M.mem ω U)
     (code : KPair_d M q z C) : Ts_query_d ω n κ τ m U w b σ z q := by
   obtain_dep ⟨fn, orig, v, _, slots, vals⟩ := h
   exact_pack ⟨constants, N, C, v, names, fn, orig, slots, vals, code⟩
 
-theorem Ts_query_d.column_l (hE : Extensional M) {ω n κ τ m U N w b z q : M.Domain}
-    {σ : Fin 7 → M.Domain} (h : Ts_query_d ω n κ τ m U w b σ z q) (names : Tn_names_d n U N) :
+theoremₛ Ts_query_d.column_l (hE) {ω n κ τ m U N w b z q}
+    {σ} (h : Ts_query_d ω n κ τ m U w b σ z q) (names) :
     ∃ C, Ts_column_d ω n κ τ m N w b σ C ∧ KPair_d M q z C := by
   obtain_dep ⟨_, N', C, v, names', fn, orig, slots, vals, code⟩ := h
   have eq := hE.eq_of_same_members N' N (fun x => (names' x).trans (names x).symm)
@@ -761,8 +757,8 @@ theorem Ts_query_d.column_l (hE : Extensional M) {ω n κ τ m U N w b z q : M.D
   exact ⟨C, ⟨fn, orig, v, fun i => (fn.bound_l (slots i)).2, slots, vals⟩, code⟩
 
 /-- 原查询属于新查询域时，它的六个实际常量自动属于新常量域。 -/
-theorem Ts_query_d.pool_l (hKP : M.Models KP) {ω n κ τ m U V D w b z q : M.Domain} {σ : Fin 7 → M.Domain}
-    (h : Ts_query_d ω n κ τ m U w b σ z q) (on : M.IsOrdinal n)
+theoremₛ Ts_query_d.pool_l (hKP : M.Models KP) {ω n κ τ m U V D w b z q} {σ}
+    (h) (on : M.IsOrdinal n)
     (pool : Tt_pool_d (kp_pair_l hKP) ω n V D) (hq : M.mem q D) : Ts_query_d ω n κ τ m V w b σ z q := by
   obtain_dep ⟨_, N₀, C, v, _, fn, orig, slots, vals, code⟩ := h
   obtain_dep ⟨N, E, names, seq, prod⟩ := pool
@@ -795,7 +791,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-theorem ts_template_up_l {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ts_template_up_l {ω ν μ X Y} (hω : M.IsOmega ω)
     (hX : V_d Q ν X) (hY : V_d Q μ Y) (sub : M.MemberSubset ν μ) (hwX : M.mem ω X)
     (ρ : Env (rt_model_l X ⟨⟨ω, hwX⟩⟩) 8) (hw : (ρ.bound 7).val = ω) :
     Formula.satisfies ρ ts_template_m →
@@ -821,9 +817,9 @@ theorem ts_template_up_l {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
   have ⟨nm, below⟩ := down.mp truth
   exact up.mpr ⟨nm, below.mono_l hZF sub⟩
 
-theorem Ts_program_d.up_l {ω n b a z ν μ X Y c R d S f : M.Domain} (hω : M.IsOmega ω)
-    {σ : Fin 7 → M.Domain} (prog : Ts_program_d hZF ω n b σ a z)
-    (hX : V_d Q ν X) (hY : V_d Q μ Y) (sub : M.MemberSubset ν μ)
+theoremₛ Ts_program_d.up_l {ω n b a z ν μ X Y c R d S f} (hω)
+    {σ} (prog : Ts_program_d hZF ω n b σ a z)
+    (hX hY sub)
     (lower : Smem_d Q c X R) (upper : Smem_d Q d Y S)
     (ff : M.IsSetFunctionFromTo Q f ω X) (fw : Rd_entry_d (σ 6) ω f) :
     Satisfies_d Q ω c a f → Satisfies_d Q ω d a f := by

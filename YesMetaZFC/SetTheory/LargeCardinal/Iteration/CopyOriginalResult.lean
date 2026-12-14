@@ -21,8 +21,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原图在已实施区间精确保持时，整份复制历史改读同一新原图。 -/
-theorem Ic_history_d.original_prefix_l
-    {ω n m T Q G E L H S Qw Gw T₁ Q₁ G₁ E₁ L₁ : M.Domain}
+theoremₛ Ic_history_d.original_prefix_l
+    {ω n m T Q G E L H S Qw Gw T₁ Q₁ G₁ E₁ L₁}
     (hist : Ic_history_d hZF ω T Q G E L m H S Qw Gw) (hm : M.SuccessorOf m n)
     (old_order : ∀ i j, M.mem j m → (Rd_entry_d i j T₁ ↔ Rd_entry_d i j T))
     (codes : ∀ i c, M.mem i m → Rd_entry_d i c Q → Rd_entry_d i c Q₁)
@@ -71,11 +71,10 @@ theorem Ic_history_d.original_prefix_l
       ((old_level i ρ (no.transitive j hjn i hij)).mp hρ) ((old_level j ψ hjn).mp hψ) ha hb hij
 
 /-- 本次真实原树边及其支撑进入原图；旧复制行与全部旧前驱条件同步保留。 -/
-theorem Ic_history_d.original_extend_l
-    {ω c n m T Q G E L H S Qw Gw k l T₁ Q₁ G₁ E₁ p κ μ F : M.Domain}
+theoremₛ Ic_history_d.original_extend_l
+    {ω c n m T Q G E L H S Qw Gw k l T₁ Q₁ G₁ E₁ p κ μ F}
     (tree : It_tree_d hZF ω c m T Q G E)
-    (hist : Ic_history_d hZF ω T Q G E L m H S Qw Gw)
-    (hm : M.SuccessorOf m n) (lf : M.IsSetFunction I L)
+    (hist hm) (lf : M.IsSetFunction I L)
     (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
     (next : It_tree_d hZF ω c l T₁ Q₁ G₁ E₁)
     (extension : It_extension_d m n k T Q G E l T₁ Q₁ G₁ E₁)
@@ -97,9 +96,9 @@ theorem Ic_history_d.original_extend_l
     (fun i p hi => (oldMoves i p (fun eq => ir n (eq ▸ hi))).mp) oldLevel⟩
 
 /-- 原模型列只追加末项时，既有行的共同端点及其高度界保持不变。 -/
-theorem Ic_history_d.bound_extend_l
-    {ω c m θ T Q G E Λ H S Qw Gw i k T₁ Q₁ G₁ E₁ n N R σ χ : M.Domain}
-    (tree : It_tree_d hZF ω c m T Q G E)
+theoremₛ Ic_history_d.bound_extend_l
+    {ω c m θ T Q G E Λ H S Qw Gw i k T₁ Q₁ G₁ E₁ n N R σ χ}
+    (tree)
     (hist : Ic_history_d hZF ω T Q G E Λ m H S Qw Gw)
     (next : It_tree_d hZF ω c θ T₁ Q₁ G₁ E₁)
     (extension : It_extension_d m i k T Q G E θ T₁ Q₁ G₁ E₁) (hn : M.mem n m)

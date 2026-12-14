@@ -19,14 +19,14 @@ noncomputable def Ep_limit_d (hZF : M.Models ZF) (ω κ L X R F : M.Domain) : Pr
   Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S ∧ Ep_collapse_d hZF ω X R q c C V
 
 /-- 单射列索引覆盖每一个有限坐标列，包括带重复坐标的原始表示。 -/
-theorem ep_support_cover_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S m a : M.Domain}
+theoremₛ ep_support_cover_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S m a}
     (hω : M.IsOmega ω) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)
     (hm : M.mem m ω) (ha : Fn0_d m L a) : ∃ b q, M.mem b J ∧ Ei_map_d ω L a b q := by
   obtain_dep ⟨n, b, q, _, hn, hb, hq, hqa, _⟩ := ec_join_l hZF hω hm hm ha ha
   exact_pack ⟨b, q, (h.indices b).mpr ⟨n, hn, by balance [fn0_of_function_l, hb.1] , hb.2⟩,
     m, n, hm, hn, hq, by balance [fn0_of_function_l, hb.1] , hqa⟩
 
-theorem ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
+theoremₛ ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (hF : Em_family_d ω κ L F)
     (hc : Es_coherent_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F)
     (complete : ∀ H f, Ef_levels_d ω κ H →
@@ -46,7 +46,7 @@ theorem ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
   exact_pack ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, hw, elem, by balance [ep_collapse_l]⟩
 
 /-- 每个实际短扩展器都可在现有源内部函数族上自动形成良基极限。 -/
-theorem Ex_short_d.limit_l (hZFC : M.Models ZFC) {ω κ L F K X R : M.Domain}
+theoremₛ Ex_short_d.limit_l (hZFC) {ω κ L F K X R}
     (h : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) :
     Ep_limit_d (ZFC.models_zf_l hZFC) ω κ L X R F :=

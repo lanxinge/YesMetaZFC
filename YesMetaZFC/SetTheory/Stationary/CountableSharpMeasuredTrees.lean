@@ -25,7 +25,7 @@ noncomputable def Cr_lr_reduction_d (I₀ : kpair_convention_l.Interpretation M)
 /-- 从同一 Woodin 序列、单塔及坍缩高度构造实数 sharp 的实际正负测度表示。
     共用可数池同时在地面连续统后继和指定的 β 上完备。相对可构造实数集由同长前缀的
     实际函数规约到这两棵树的投影。 -/
-theorem cr_sharp_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
+theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
     (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
     (meas : Measurable_d I m) (acc : Acc M.mem m)
@@ -82,7 +82,7 @@ theorem cr_sharp_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
     obtain_dep ⟨l,kl,lw⟩ := hw.1.2 k kw
     exact ⟨l,lw,kl.predecessor_mem⟩⟩
   obtain ⟨V₀,rV₀⟩ := ZF.v_exists_l I Z lim.1
-  obtain_dep ⟨x,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ x, id := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨_,_,_,j₀,_,_,_,_,task₀,jJ₀,_⟩ := query x ((ba.2 x).mpr id.1.1)
   obtain_dep ⟨_,_,_,codes,_,ct,NJ⟩ := tasks
   obtain_dep ⟨c',c'N,_,_,jp⟩ := (NJ j₀).mp jJ₀
@@ -95,8 +95,8 @@ theorem cr_sharp_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
   obtain_dep ⟨_,_,_,formula⟩ := (codes a).mp a'C
   have aV₀ := sformula_finite_rank_l Z hw rV₀ formula
   have cV₀ := ZF.v_kpair_mem_l Z lim rV₀ aV₀ (ZF.v_ordinal_mem_l I Z rV₀ nw) ac
-  obtain_dep ⟨d,hd⟩ := KP.exists_singleton kp o₀
-  obtain_dep ⟨e,he⟩ := KP.exists_singleton kp c
+  obtainₛ d, hd := ⟪{o₀}⟫
+  obtainₛ e, he := ⟪{c}⟫
   obtain_dep ⟨_,E,L,ix⟩ := rc_index_exists_l CM hw rV₀ ow
   obtain_dep ⟨g,fg,read,pre⟩ := rc_task_map_l Z ba rV₀ ow empty cV₀ hd he ix
   obtain_dep ⟨u,fu,compose⟩ := ZF.exists_compositionFunction Z I map.function fg

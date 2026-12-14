@@ -24,9 +24,9 @@ noncomputable def Tg_archive_play_native_d (ω D H f : M.Domain) : Prop :=
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_iteration_run_d.archive_play_l {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
+theoremₛ Tg_iteration_run_d.archive_play_l {ω c o C₀ S₀ γ Bγ A X K r a f H}
     (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_iteration_union_d hZF ω c γ H U)
+    {U} (u : Tg_iteration_union_d hZF ω c γ H U)
     (played : ∀ n t q, Rd_entry_d n t H → Rt_coord_d (28 : Fin 75) t q → M.IsRestrictionOf Kp q f n) :
     Tg_archive_play_native_d Kp ω (U 5) H f := by
   intro m r row entry tuple w code i hi

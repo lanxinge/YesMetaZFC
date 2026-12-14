@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (K : M.Models KP)
 local_alias "I" => kp_pair_l K
 
 /-- 写入一个真实后继值时，每个旧位置仍读取完全相同的限制。 -/
-theorem cl_recursive_append_l {op : M.Domain → M.Domain → Prop} {G α η r : M.Domain}
+theoremₛ cl_recursive_append_l {op} {G α η r}
     (tape : M.IsRecursiveSequence I op G α) (len : M.SuccessorOf η α) (next : op G r) :
     ∃ G', M.IsRecursiveSequence I op G' η ∧ M.IsRestrictionOf I G G' α ∧ Rd_entry_d α r G' := by
   obtain_dep ⟨G',seq,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I tape.1
@@ -31,7 +31,7 @@ theorem cl_recursive_append_l {op : M.Domain → M.Domain → Prop} {G α η r :
     exact ⟨G,cut,eq.symm ▸ next⟩
 
 /-- 任意实际前段的后继写入同一递归，其滤子就是原调度选出的滤子。 -/
-theorem cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U : M.Domain}
+theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U : M.Domain}
     {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
     (hw : M.IsOmega ω) (len : M.SuccessorOf (v 0) k)
     (codes : Scode_d I ω C) (uniform : Sc_uniform_schema_d M ω)

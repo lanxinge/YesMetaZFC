@@ -15,7 +15,7 @@ def Rd_depth_d (U : M.Domain) : Nat → M.Domain → Prop
   | 0, x => M.mem x U
   | n + 1, x => ∀ y, M.mem y x → Rd_depth_d U n y
 
-theorem Rd_depth_d.mono_l {U x : M.Domain} (tr : M.TransitiveSet U) {n m : Nat} (le : n ≤ m)
+theoremₛ Rd_depth_d.mono_l {U x} (tr : M.TransitiveSet U) {n m} (le : n ≤ m)
     (h : Rd_depth_d U n x) : Rd_depth_d U m x := by
   have step {n x} (h : Rd_depth_d U n x) : Rd_depth_d U (n + 1) x := by
     induction n generalizing x with
@@ -25,13 +25,13 @@ theorem Rd_depth_d.mono_l {U x : M.Domain} (tr : M.TransitiveSet U) {n m : Nat} 
   | refl => exact h
   | step _ ih => exact step ih
 
-theorem Rd_depth_d.comp_l {U X x : M.Domain} {n m : Nat} (old : ∀ x, M.mem x U → Rd_depth_d X m x)
-    (h : Rd_depth_d U n x) : Rd_depth_d X (m + n) x := by
+theoremₛ Rd_depth_d.comp_l {U X x} {n m} (old : ∀ x, M.mem x U → Rd_depth_d X m x)
+    (h) : Rd_depth_d X (m + n) x := by
   induction n generalizing x with
   | zero => exact old x h
   | succ n ih => exact fun y hy => ih (h y hy)
 
-private theorem rd_kpair_depth_l {U a b p : M.Domain} {n : Nat} (ha : Rd_depth_d U n a) (hb : Rd_depth_d U n b)
+private theoremₛ rd_kpair_depth_l {U a b p} {n} (ha : Rd_depth_d U n a) (hb : Rd_depth_d U n b)
     (pair : KPair_d M p a b) : Rd_depth_d U (n + 2) p := by
   obtain_dep ⟨s, t, hs, ht, hp⟩ := pair
   intro x hx y hy
@@ -39,14 +39,13 @@ private theorem rd_kpair_depth_l {U a b p : M.Domain} {n : Nat} (ha : Rd_depth_d
   · exact ((hs y).mp hy).symm ▸ ha
   · exact ((ht y).mp hy).elim (fun e => e.symm ▸ ha) (fun e => e.symm ▸ hb)
 
-private theorem rd_triple_depth_l {U a b c p : M.Domain} (tr : M.TransitiveSet U)
+private theoremₛ rd_triple_depth_l {U a b c p} (tr)
     (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U) (triple : Rd_triple_d p a b c) : Rd_depth_d U 4 p := by
   obtain_dep ⟨q, bc, aq⟩ := triple
   exact rd_kpair_depth_l (Rd_depth_d.mono_l tr (n := 0) (by decide) ha) (rd_kpair_depth_l (n := 0) hb hc bc) aq
 
 /-- 一次原 rudimentary 运算的值在旧传递集的五码成员深度内。 -/
-theorem rd_fun_depth_l {U a b c x : M.Domain} (tr : M.TransitiveSet U) (ha : M.mem a U) (hb : M.mem b U)
-    (hc : M.mem c U) {k : Rd_sym} (v : Rd_fun_d k a b c x) : Rd_depth_d U 5 x := by
+theoremₛ rd_fun_depth_l {U a b c x} (tr ha hb hc) {k} (v : Rd_fun_d k a b c x) : Rd_depth_d U 5 x := by
   have entry {F x y : M.Domain} (hF : M.mem F U) (xy : Rd_entry_d x y F) := rd_entry_transitive_l tr hF xy
   have depth₁ (h : ∀ z, M.mem z x → M.mem z U) : Rd_depth_d U 5 x :=
     Rd_depth_d.mono_l tr (n := 1) (by decide) h
@@ -98,7 +97,7 @@ theorem rd_fun_depth_l {U a b c x : M.Domain} (tr : M.TransitiveSet U) (ha : M.m
       (fun e => Rd_depth_d.mono_l tr (n := 0) (by decide) (e.symm ▸ ha)) (rd_kpair_depth_l (n := 0) hb hc))
   | fiber => exact depth₁ fun z hz => (entry ha ((v z).mp hz)).1
 
-theorem ra_micro_depth_l (k : M.Models KP) {P U V : M.Domain} (tr : M.TransitiveSet U)
+theoremₛ ra_micro_depth_l (k : M.Models KP) {P U V} (tr)
     (step : Ra_micro_d P U V) : ∀ y, M.mem y V → Rd_depth_d U 6 y := by
   obtain_dep ⟨S, suc, step⟩ := (ra_micro_iff_l k).mp step
   have tS := ra_succ_trans_l k.1 tr suc

@@ -13,7 +13,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀ U₀ n m D E a f ι H t : M.Domain}
+theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀ U₀ n m D E a f ι H t}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) (model : Smdl_d I c C W)
     (hN : M.TransitiveSet N) (target : Smem_d I d N V) (he : Smap_d I ω c d C N e)
@@ -82,13 +82,8 @@ theorem eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀ U�
       (identity x x).mpr ⟨(fk.bound_l sx).2, rfl⟩, vy, (relation x y).mpr ⟨hx, hy, ((code.2 x y).mp xy).2.2⟩⟩
 
 /-- 所属源计算的迹也在原小模型的实际超幂中读取，无需另造所属源的超幂。 -/
-theorem Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n m D E a f H B : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) (model : Smdl_d I c C W)
-    (hN : M.TransitiveSet N) (target : Smem_d I d N V) (he : Smap_d I ω c d C N e)
-    (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
-    (hn : M.mem n ω) (hm : M.mem m ω) (ha : Fn0_d n L a) (hd : Ep_space_d κ n D) (hE : Ep_space_d κ m E)
-    (hfX : M.mem f X) (value : Ep_value_d q e a f H)
+theoremₛ Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n m D E a f H B}
+    (source family coherent system limit model hN target he fixed hn hm ha hd) (hE hfX value)
     (trace : Eb_trace_d ω κ L K Y F m D E a f B) :
     ∀ t, M.mem t B ↔ Fn0_d m L t ∧ M.mem t H := by
   obtain_dep ⟨B₀, J₀, U₀, R₀, ι, T₀, _, _, _, _, _, _, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
@@ -106,27 +101,19 @@ theorem Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n m D
     fun ⟨fn, member⟩ => (spec t ((seq t).mpr ⟨m, hm, fn⟩)).mpr ⟨fn, (read t fn).mpr member⟩⟩
 
 /-- 一个源内代表的完整有限 L 幂迹由源内有界分离计算。 -/
-theorem ep_source_trace_l {ω κ K L X R F J O Z A p T S q c C W d N V e n m D E a f H : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
+theoremₛ ep_source_trace_l ..
+    (source family coherent)
     (hL : M.mem L X) (hF : M.mem F X)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) (model : Smdl_d I c C W)
-    (hN : M.TransitiveSet N) (target : Smem_d I d N V) (he : Smap_d I ω c d C N e)
-    (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
-    (hn : M.mem n ω) (hm : M.mem m ω) (ha : Fn0_d n L a) (hd : Ep_space_d κ n D) (hE : Ep_space_d κ m E)
-    (hfX : M.mem f X) (ff : Fn0_d D X f) (value : Ep_value_d q e a f H) :
+    (system limit model hN target he fixed hn hm ha hd hE hfX) (ff : Fn0_d D X f) (value) :
     ∃ B', M.mem B' X ∧ ∀ t, M.mem t B' ↔ Fn0_d m L t ∧ M.mem t H := by
   obtain_dep ⟨B, hB, trace⟩ := eb_trace_l hZF source hL hF system.indices
     (value.elim fun _ h => h.1.index_l hZF system limit) hm hE hfX ff
   exact ⟨B, hB, by balance [trace.read_l]⟩
 
 /-- 自身源拥有扩展器时，超幂中支撑范围内的子集仍属于原源。 -/
-theorem ep_set_source_l {ω κ K L X R F J O Z A p T S q c C W d N V e m B : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
-    (hL : M.mem L X) (hF : M.mem F X)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W) (model : Smdl_d I c C W)
-    (hN : M.TransitiveSet N) (target : Smem_d I d N V) (he : Smap_d I ω c d C N e)
-    (range : M.IsRangeOf I N e) (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
-    (hm : M.mem m ω) (hB : M.mem B N) (bound : ∀ t, M.mem t B → Fn0_d m L t) : M.mem B X := by
+theoremₛ ep_set_source_l {ω κ K L X R F J O Z A p T S q c C W d N V e m B}
+    (source family coherent hL hF system limit model hN target he)
+    (range : M.IsRangeOf I N e) (fixed hm) (hB : M.mem B N) (bound : ∀ t, M.mem t B → Fn0_d m L t) : M.mem B X := by
   obtain_dep ⟨H, hHB⟩ := (range B).mp hB
   obtain_dep ⟨n, a, D, f, hn, _, ha, hd, hf, ff, value⟩ := ep_repr_surjective_l hZF family system limit (he.1.1.input_mem_of_pairMember hHB)
   obtain_dep ⟨E, _, hE⟩ := source.space_l hZF hm

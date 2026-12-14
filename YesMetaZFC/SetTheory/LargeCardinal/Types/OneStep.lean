@@ -17,7 +17,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ee_language_d.realized_l {ω κ n B U D δ η Y c S s t : M.Domain} {q : Ee_queries_d M}
+theoremₛ Ee_language_d.realized_l {ω κ n B U D δ η Y c S s t} {q}
     (language : Ee_language_d hZF ω κ n B U D q) (hω : M.IsOmega ω) (hk : M.mem κ δ)
     (hY : V_d I η Y) (model : Smem_d I c Y S) (type : Tt_realized_d I ω c Y S n s δ U D t)
     (elastic : Ee_elastic_d q t) :
@@ -37,10 +37,10 @@ theorem Ee_language_d.realized_l {ω κ n B U D δ η Y c S s t : M.Domain} {q :
   exact_pack ⟨above, regular, strong, ν, A, X, K, R, b, Q, w, succ, hA, hX, source, lower, ⟨elastic.1, minus⟩, realized, all⟩
 
 /-- 同一实际完整类型的弹性与查询编译的选择无关，可直接接入开局时固定的表。 -/
-theorem Ee_language_d.elastic_transfer_l {ω κ n B U D δ η Y c R s t : M.Domain} {q q' : Ee_queries_d M}
+theoremₛ Ee_language_d.elastic_transfer_l {ω κ n B U D δ η Y c R s t} {q q'}
     (source : Ee_language_d hZF ω κ n B U D q) (target : Ee_language_d hZF ω κ n B U D q')
-    (hω : M.IsOmega ω) (hk : M.mem κ δ) (hY : V_d I η Y) (model : Smem_d I c Y R)
-    (type : Tt_realized_d I ω c Y R n s δ U D t) (elastic : Ee_elastic_d q t) : Ee_elastic_d q' t := by
+    (hω hk hY) (model : Smem_d I c Y R)
+    (type : Tt_realized_d I ω c Y R n s δ U D t) (elastic) : Ee_elastic_d q' t := by
   obtain_dep ⟨above, regular, _, ν, A, X, K, S, b, Q, w, succ, hA, hX, base, lower, minus, realized, all⟩ :=
     source.realized_l hZFC hω hk hY model type elastic
   exact (target.read hZFC ν η A Y X c R δ K S s t hA hY succ hX regular.isLimitOrdinal above hk base model type).mpr
@@ -76,8 +76,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 弹性与超过关系自动产生一步伸展；不预设 δ 不可达、源模型或扩展器。 -/
-theorem ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z : M.Domain}
-    {σ : Fin 7 → M.Domain} {q : Ee_queries_d M}
+theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
+    {σ} {q}
     (hω : M.IsOmega ω) (prog : Ts_program_d hZF ω n b σ a z)
     (language : Ee_language_d hZF ω κ n B U D q)
     (hτ : M.IsLimitOrdinal τ) (hτδ : M.mem τ δ)

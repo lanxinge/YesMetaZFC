@@ -34,7 +34,7 @@ noncomputable def conclusion (candidate : Instance) : SetSentence :=
 noncomputable def check (candidate : Instance) (target : SetSentence) : Bool :=
   decide (formula_code (conclusion candidate) = formula_code target)
 
-@[simp] theorem check_eq_true_iff (candidate : Instance) (target : SetSentence) :
+@[simp] theoremₛ check_eq_true_iff (candidate : Instance) (target : SetSentence) :
     check candidate target = true ↔ conclusion candidate = target := by
   simp only [check, decide_eq_true_eq]
   exact ⟨fun h => formula_code_injective h, congrArg formula_code⟩
@@ -43,12 +43,12 @@ noncomputable def check (candidate : Instance) (target : SetSentence) : Bool :=
 noncomputable def condition : FormulaTemplate.Binary where
   body := .equal (.fvar .here) (.fvar (.there .here))
 
-theorem condition_delta0 {bound free : SetContext} (expected target : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (expected target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition expected target) :=
   Formula.IsDelta0.equal expected target
 
 /-- 三类模式的正确结论均获得真实对象推导。 -/
-theorem positive (candidate : Instance) (target : SetSentence)
+theoremₛ positive (candidate target)
     (h : check candidate target = true) :
     Derives intrinsic_zfc_theory []
       (condition (IntrinsicQuotation.quote (conclusion candidate))
@@ -58,7 +58,7 @@ theorem positive (candidate : Instance) (target : SetSentence)
   exact Metatheory.Derives.equality_refl _
 
 /-- 任意错误结论的码相等条件均可在原支撑理论内否定，无一致性假设。 -/
-theorem negative (candidate : Instance) (target : SetSentence)
+theoremₛ negative (candidate target)
     (h : check candidate target = false) :
     Derives intrinsic_zfc_theory []
       (¬ₘ condition (IntrinsicQuotation.quote (conclusion candidate))

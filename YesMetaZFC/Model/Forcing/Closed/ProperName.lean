@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem closed_name_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b p ω w A T}
+theoremₛ closed_name_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b p ω w A T}
     (hω : M.IsOmega ω) (hb : M.mem b B) (hw : Check_d M b ω w) (hp : Below_d M B R z p b)
     (hA : Name_d M B A) (hT : Name_d M B T)
     (hP : Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) p)

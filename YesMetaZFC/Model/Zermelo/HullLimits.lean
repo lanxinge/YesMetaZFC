@@ -12,7 +12,7 @@ universe u
 attribute [local implicit_reducible] SetTheory.signature
 
 /-- 在有限层界内，向上封闭的成员族只能留在最初的层界内。 -/
-theorem hl_up_bound (d a : V.{u}) (h : Sl_trans d) (n : Nat) (ha : V.sub a (sl_stage d n))
+theoremₛ hl_up_bound (d a : V.{u}) (h : Sl_trans d) (n : Nat) (ha : V.sub a (sl_stage d n))
     (k : ∀ x, x ∈ a → ¬¬∃ y, y ∈ a ∧ x ∈ y) : V.sub a d := by
   induction n with
   | zero => exact ha
@@ -31,11 +31,11 @@ noncomputable def hl_up_form : OpenFormula ℒ [.set] := .existsE .set (.conj
       (.rel .membership (.cons (.bvar .here) (.cons (.bvar (.there (.there .here))) .nil)))
       (.rel .membership (.cons (.bvar (.there .here)) (.cons (.bvar .here) .nil))))))))
 
-theorem hl_seed_in (d : V.{u}) : hl_seed d ∈ hl_range d :=
+theoremₛ hl_seed_in (d) : hl_seed d ∈ hl_range d :=
   hl_stage d 1 _ (sl_self_next _)
 
 /-- 在第一个闭包内为假：任何候选 w 都有某个有限层界。 -/
-theorem hl_up_false (d : V.{u}) (h : Sl_trans d) :
+theoremₛ hl_up_false (d h) :
     ¬ sc_sat hl_up_form (hl_range d) (FirstOrder.Env.empty.pushFree (hl_seed d)) := by
   intro p
   apply st_use p
@@ -48,14 +48,14 @@ theorem hl_up_false (d : V.{u}) (h : Sl_trans d) :
   exact sl_irrefl (hl_seed d) (hb _ hp)
 
 /-- 在第二个闭包内为真：第一个闭包本身提供见证，成员容器使用实际配对。 -/
-theorem hl_up_true (d : V.{u}) :
+theoremₛ hl_up_true (d) :
     sc_sat hl_up_form (hl_range (hl_range d)) (FirstOrder.Env.empty.pushFree (hl_seed d)) :=
   nn_in ⟨hl_range d, hl_self _, hl_seed_in d, fun x _ hx =>
     nn_in ⟨V.pair x x, hl_sub _ _ (hl_pair d hx hx), hl_pair d hx hx,
       (V.pair_mem _ _ _).mpr (nn_in (.inl (V.eq_refl x)))⟩⟩
 
 /-- 两边的参数均在相应范围内；真值改变不是由越界自由参数造成的。 -/
-theorem hl_truth_change (d : V.{u}) (h : Sl_trans d) :
+theoremₛ hl_truth_change (d h) :
     let ρ : Env.{u} [] [.set] := FirstOrder.Env.empty.pushFree (hl_seed d)
     Sc_free (hl_range d) ρ ∧ Sc_free (hl_range (hl_range d)) ρ ∧
       sc_sat (.neg hl_up_form) (hl_range d) ρ ∧ sc_sat hl_up_form (hl_range (hl_range d)) ρ :=

@@ -15,7 +15,7 @@ variable {M : Structure.{u}}
 set_predicate Ep_coord_d / ep_coord_m (κ D i f) in M :=
   ⟪esp_fn(D, κ, f) ∧ ∀ s x, jf_entry(s, x, f) ↔ s ∈ D ∧ jf_entry(i, x, s)⟫
 
-theorem Ep_source_d.coordinate_l (hZF : M.Models ZF) {ω κ K X R n D i : M.Domain}
+theoremₛ Ep_source_d.coordinate_l (hZF : M.Models ZF) {ω κ K X R n D i}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D) (hi : M.mem i n) :
     ∃ f, M.mem f X ∧ Ep_coord_d κ D i f := by
   obtain_dep ⟨c, code⟩ := source.code
@@ -37,7 +37,7 @@ theorem Ep_source_d.coordinate_l (hZF : M.Models ZF) {ω κ K X R n D i : M.Doma
   obtain_dep ⟨y, _, hsy⟩ := hf.2.1 s hs
   exact (fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hs)).1.2 i y x (entry s y hsy) hix ▸ hsy
 
-theorem Ep_coord_d.pull_l {κ X m n D E r i j f g : M.Domain}
+theoremₛ Ep_coord_d.pull_l {κ X m n D E r i j f g}
     (hκX : M.MemberSubset κ X) (hD : Ep_space_d κ m D) (hE : Ep_space_d κ n E)
     (hr : Fn0_d m n r) (hij : Rd_entry_d i j r) (hf : Ep_coord_d κ D i f) (hg : Ep_coord_d κ E j g) :
     Ep_pull_d κ X m n r f g := by
@@ -46,11 +46,11 @@ theorem Ep_coord_d.pull_l {κ X m n D E r i j f g : M.Domain}
     ⟨fun h => (hf.2 t x).mpr ⟨(hD t).mpr ht.1, h.2⟩,
       fun h => ⟨(hE s).mpr hs, ((hf.2 t x).mp h).2⟩⟩)
 
-theorem ep_coordinate_atoms_l (hZF : M.Models ZF) {ω κ K X R L F n D a U i j α β f g : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (atoms : Ea_atoms_d ω κ L F) (hn : M.mem n ω) (ha : Fn0_d n L a) (hD : Ep_space_d κ n D)
+theoremₛ ep_coordinate_atoms_l (hZF) {ω κ K X R L F n D a U i j α β f g}
+    (source) (family : Em_source_d ω κ L X F)
+    (atoms : Ea_atoms_d ω κ L F) (hn) (ha : Fn0_d n L a) (hD)
     (haU : Rd_entry_d a U F) (hi : Rd_entry_d i α a) (hj : Rd_entry_d j β a)
-    (hf : Ep_coord_d κ D i f) (hg : Ep_coord_d κ D j g) :
+    (hf) (hg : Ep_coord_d κ D j g) :
     (Rp_eq_d X U f g ↔ α = β) ∧ (Rp_rel_d (kp_pair_l (ZF.modelsKP hZF)) X U R f g ↔ M.mem α β) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, code⟩ := source.code
@@ -115,11 +115,11 @@ set_predicate Ep_seed_d / ep_seed_m (κ L q α E) in M :=
 variable (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q C W : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_seed_exists_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ ep_seed_exists_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (h : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    {α : M.Domain} (hα : M.mem α L) : ∃ E, M.mem E C ∧ Ep_seed_d κ L q α E := by
+    {α} (hα : M.mem α L) : ∃ E, M.mem E C ∧ Ep_seed_d κ L q α E := by
   obtain_dep ⟨n, ⟨z, hz, hzn⟩, hn⟩ := source.omega.exists_ordinalOne_mem
-  obtain_dep ⟨a, ha, spec⟩ := ZF.exists_constantFunction hZF I (source := n) hα
+  obtainₛ a, ha, spec := ⟪n ↦ α⟫ using I via hα
   have single i (hi : M.mem i n) : i = z := ((hzn i).mp hi).elim
     (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
   have haJ := (h.indices a).mpr ⟨n, hn, by balance [fn0_of_function_l] ,
@@ -132,9 +132,8 @@ theorem ep_seed_exists_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω 
     (spec z α).mpr ⟨hzn.predecessor_mem, rfl⟩, hD, hf, value⟩
 
 /-- 把指定坐标代表送到任意包含原支撑的分量；坐标值不变。 -/
-theorem ep_seed_move_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (h : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    {a b n D i α f E : M.Domain} (ha : Fn0_d n L a) (hi : Rd_entry_d i α a)
+theoremₛ ep_seed_move_l (source family h limit)
+    {a b n D i α f E} (ha : Fn0_d n L a) (hi : Rd_entry_d i α a)
     (hD : Ep_space_d κ n D) (hf : Ep_coord_d κ D i f) (value : Ep_repr_d q a f E)
     (hab : Rd_entry_d a b O) : ∃ m D' j g, M.mem m ω ∧ Fn0_d m L b ∧ Rd_entry_d j α b ∧
       Ep_space_d κ m D' ∧ M.mem g X ∧ Ep_coord_d κ D' j g ∧ Ep_repr_d q b g E := by
@@ -150,9 +149,8 @@ theorem ep_seed_move_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ
     (Ep_coord_d.pull_l (source.transitive κ source.cardinal_mem) hD hD' hr hij hf hg) value hv
   exact_pack ⟨m, D', j, g, hm, hb, (hra.value_l hr hb hij).mp hi, hD', hgX, hg, eq.symm ▸ hv⟩
 
-theorem ep_seed_atoms_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
-    (atoms : Ea_atoms_d ω κ L F) (h : Ep_system_d I ω κ L X R F J O Z A p T S)
-    (limit : Di_limit_d A p T S q C W) {α β E H : M.Domain}
+theoremₛ ep_seed_atoms_l (source family)
+    (atoms : Ea_atoms_d ω κ L F) (h limit) {α β E H}
     (he : Ep_seed_d κ L q α E) (hh : Ep_seed_d κ L q β H) :
     (E = H ↔ α = β) ∧ (Rd_entry_d E H W ↔ M.mem α β) := by
   obtain_dep ⟨n, a, i, D, f, ha, hi, hD, hf, he⟩ := he
@@ -183,7 +181,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H : M.Domain}
+theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hκ : M.TransitiveSet κ)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (normal : En_source_d ω κ L X F) (h : Ep_system_d I ω κ L X R F J O Z A p T S)
@@ -308,7 +306,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W : M.Domain}
+theoremₛ ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hκ : M.TransitiveSet κ) (hL : M.TransitiveSet L)
      (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
@@ -319,24 +317,21 @@ theorem ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W : M.Domain}
   have bound α E (seed : Ep_seed_d κ L q α E) : M.mem α L ∧ M.mem E C := by
     obtain_dep ⟨_, a, i, _, _, ha, hi, _, _, u, B, _, _, hu⟩ := seed
     exact ⟨(ha.bound_l hi).2, (limit.projection.bound_l hu).2⟩
-  let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases L (fun _ => q)), fun _ => L⟩
-  let φ : BinarySchema 3 := { code := closedₛ ep_seed_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat α E : φ.denote ρ α E ↔ Ep_seed_d κ L q α E := readₛ ep_seed_sat_l hZF.1 ..
-  obtain_dep ⟨i, fi, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := L) (target := C)
-    (fun α hα => (ep_seed_exists_l hZF source family system limit hα).imp fun E h => (sat α E).mpr h.2)
-    (fun α _ E H he hh => (ep_seed_atoms_l hZF source family atoms system limit
-      ((sat α E).mp he) ((sat α H).mp hh)).1.mpr rfl)
-    (fun α E _ he => (bound α E ((sat α E).mp he)).2)
+  obtainₛ i, fi, spec := ⟪α ∈ L ↦ E ∈ C | Ep_seed_d(κ, L, q, α, E)⟫ using I
+  case total => exact fun α hα => (ep_seed_exists_l hZF source family system limit hα).imp fun E h => h.2
+  case unique =>
+    exact fun α _ E H he hh => (ep_seed_atoms_l hZF source family atoms system limit
+      he hh).1.mpr rfl
   have read α E : Rd_entry_d α E i ↔ Ep_seed_d κ L q α E :=
-    (spec α E).trans ((and_congr_right fun _ => sat α E).trans
+    (spec α E).trans (
       ⟨And.right, fun seed => ⟨(bound α E seed).1, seed⟩⟩)
-  obtain_dep ⟨B, range⟩ := ZF.exists_range_of_setFunction hZF I fi.1 fi.2.1
+  obtainₛ B, range := ⟪ranₛ(i)⟫
   have bij : M.IsSetBijectionFromTo I i L B := ⟨⟨⟨fi.1, fi.2.1, fun α hα =>
     (fi.2.2 α hα).imp fun E he => ⟨(range E).mpr ⟨α, he.2⟩, he.2⟩⟩,
     fun α β E hα hβ => (ep_seed_atoms_l hZF source family atoms system limit
       ((read α E).mp hα) ((read β E).mp hβ)).1.mp rfl⟩,
     fun E hE => ((range E).mp hE).imp fun α h => ⟨fi.input_mem_of_pairMember h, h⟩⟩
-  obtain_dep ⟨r, fr, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  obtainₛ r, fr, inverse := ⟪invₛ(i)⟫ via bij
   have decode E α : Rd_entry_d E α r ↔ Ep_seed_d κ L q α E := (inverse E α).trans (read α E)
   have sub E (hE : M.mem E B) : M.mem E C := by
     obtain ⟨α, hα⟩ := (range E).mp hE
@@ -368,7 +363,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q C W N e : M.Domain}
+theoremₛ ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q C W N e}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hκ : M.TransitiveSet κ) (hL : M.TransitiveSet L)
      (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F)
@@ -378,7 +373,7 @@ theorem ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q 
     M.MemberSubset L N ∧ ∀ α E, Ep_seed_d κ L q α E → Rd_entry_d E α e := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨B, r, sub, map, _, read, down⟩ := ep_seed_segment_l hZF source hκ hL family coherent atoms normal h limit
-  obtain_dep ⟨s, restriction⟩ := ZF.exists_restriction hZF I e B
+  obtainₛ s, restriction := ⟪e ↾ B⟫ using I
   have fs := restriction.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) he) sub
   have graph : Wc_graph_d B W s := by
     refine ⟨fs.1.1, fun E α entry => ?_⟩

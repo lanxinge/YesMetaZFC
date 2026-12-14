@@ -21,7 +21,7 @@ noncomputable abbrev pair_l := kp_pair_l (ZF.modelsKP B.zf)
 noncomputable abbrev world_m := Mv_code_m B.pair_l
 
 /-- 由背景的完整内部 ZFC 证书取得被观察世界的 ZFC 模型性。 -/
-theorem models_l {M : B.world_m} (z : M.zfc_d B.omega) : M.native_l.Models ZFC :=
+theoremₛ models_l {M : B.world_m} (z : M.zfc_d B.omega) : M.native_l.Models ZFC :=
   z.native_l B.pair_l B.zf B.natural
 
 noncomputable def inside_l (M : B.world_m) (z : M.zfc_d B.omega) (w : M.native_l.Domain)
@@ -43,19 +43,12 @@ noncomputable def realizes_d (M N : B.world_m) (z : M.zfc_d B.omega) : Prop :=
 noncomputable def member_d (C : B.model.Domain → Prop) (M : B.world_m) : Prop :=
   ∃ N : B.world_m, C N.code ∧ M.iso_d N
 
-theorem iso_refl_l (M : B.world_m) : M.iso_d M := by
-  obtain ⟨a⟩ := B.model.nonempty
-  let ρ : Env B.model 0 := ⟨Fin.elim0,fun _ => a⟩
-  let φ := BinarySchema.identityValue
-  have read x y := Formula.denote_identityValue_iff B.zf.1 ρ x y
-  obtain_dep ⟨f,hf,r⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l φ ρ
-    (source := M.carrier) (target := M.carrier)
-    (fun x _ => ⟨x,(read x x).mpr rfl⟩)
-    (fun x _ y z hy hz => ((read x y).mp hy).symm.trans ((read x z).mp hz))
-    (fun x y hx h => ((read x y).mp h) ▸ hx)
-  have eq x y (p : B.model.PairMember B.pair_l x y f) := (read x y).mp ((r x y).mp p).2
+theoremₛ iso_refl_l (M : B.world_m) : M.iso_d M := by
+  have Z := B.zf
+  obtainₛ f, hf, r := ⟪x ∈ M.carrier ↦ y ∈ M.carrier | x = y⟫ using B.pair_l
+  have eq x y (p : B.model.PairMember B.pair_l x y f) := ((r x y).mp p).2
   exact ⟨f,⟨⟨hf,fun x y z p q => (eq x z p).trans (eq y z q).symm⟩,
-    fun x hx => ⟨x,hx,(r x x).mpr ⟨hx,(read x x).mpr rfl⟩⟩⟩,
+    fun x hx => ⟨x,hx,(r x x).mpr ⟨hx,rfl⟩⟩⟩,
     fun x y a b hx hy => by rw [← eq x a hx,← eq y b hy]⟩
 
 /-- N 以自己的 ω 和世界码看 M。可数化与良基幻觉只索取结构码及相应的观察。 -/
@@ -66,7 +59,7 @@ noncomputable def observes_d (N M : B.world_m) (z : N.zfc_d B.omega)
     ∃ K : V.world_m, N.reads_d V.pair_l K M ∧ test V K
 
 /-- 将观察者的可数性见证读到外部，所得上界是观察者的 ω 的载体。 -/
-theorem countability_bound_l {N M : B.world_m} {z : N.zfc_d B.omega}
+theoremₛ countability_bound_l {N M} {z}
     (h : B.observes_d N M z (fun V K => K.countable_d V.omega)) :
     ∃ w : N.native_l.Domain, N.native_l.IsOmega w ∧
       ∃ e : M.native_l.Domain → {k // N.native_l.mem k w}, Function.Injective e := by

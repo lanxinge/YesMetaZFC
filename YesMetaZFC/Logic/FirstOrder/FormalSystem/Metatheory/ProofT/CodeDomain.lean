@@ -46,7 +46,7 @@ noncomputable def successor_code_domain : FormulaTemplate.Unary where
           (Sₘ(bₘ[.here]) ∈ₘ point.weakenBound SetSort.set))
 
 /-- 后继码域模板本体是正式的 Lévy `Delta0` 公式。 -/
-theorem successor_code_domain_body_delta0 :
+theoremₛ successor_code_domain_body_delta0 :
     Formula.IsDelta0 set_levy_bound successor_code_domain.body := by
   let point : SetOpenTerm successor_code_domain_free := .fvar .here
   have hBody :
@@ -69,8 +69,8 @@ theorem successor_code_domain_body_delta0 :
       (Formula.IsDelta0.bounded_forall point hBody)
 
 /-- 在任意内在上下文中实例化后的后继码域仍是正式的 Lévy `Delta0` 公式。 -/
-theorem successor_code_domain_delta0
-    {bound free : SetContext}
+theoremₛ successor_code_domain_delta0
+    {bound free}
     (point : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (successor_code_domain point) := by

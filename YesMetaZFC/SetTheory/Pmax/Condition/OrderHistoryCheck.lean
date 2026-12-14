@@ -15,7 +15,7 @@ set_predicate Co_history_succ_eval0_d / co_history_succ_eval0_m (B α N G H z κ
       It_map0_d(G,z,k,p) ∧ It_map0_d(G,k,i,f) ∧ rd_entry0_sat_l(κ,a,p) ∧ rd_entry0_sat_l(J,K,p) ∧
       rd_entry0_sat_l(i,U,H) ∧ (∃ q ∈ X, Il_pos_generic_d(X,R,a,K,q,U)) ∧ Co_succ_graph0_d(X,R,Y,a,U,f)⟫
 
-theorem co_history_succ_eval0_delta_l {n} (B α N G H z κ J : Term n) :
+theoremₛ co_history_succ_eval0_delta_l {n} (B α N G H z κ J : Term n) :
     (co_history_succ_eval0_m B α N G H z κ J).IsDelta0 := by
   refine .forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..) ?_))
   iterate 11 apply Formula.IsDelta0.existsMem
@@ -28,7 +28,7 @@ set_predicate Co_history_members0_d / co_history_members0_m (B α N) in M using 
   ⟪∀ i ∈ α, ∀ c ∈ B, rd_entry0_sat_l(i,c,N) →
     ∃ X ∈ B, ∃ R ∈ B, Co_member0_d(c,X,R) ∧ X ⊆ B⟫
 
-theorem co_history_members0_delta_l {n} (B α N : Term n) :
+theoremₛ co_history_members0_delta_l .. (B α N) :
     (co_history_members0_m B α N).IsDelta0 :=
   .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.existsMem _ (.existsMem _ (.conj (co_member0_delta_l ..) (.atom ..))))))
@@ -41,7 +41,7 @@ set_predicate Co_history_atoms0_d / co_history_atoms0_m (B α N G) in M using (E
         (Formula.satisfies_extensionalEq_iff_eq(x,x') ↔ Formula.satisfies_extensionalEq_iff_eq(y,y')) ∧
         (x ∈ x' ↔ y ∈ y')⟫
 
-theorem co_history_atoms0_delta_l {n} (B α N G : Term n) :
+theoremₛ co_history_atoms0_delta_l .. (B α N G) :
     (co_history_atoms0_m B α N G).IsDelta0 := by
   iterate 9 apply Formula.IsDelta0.forallMem
   refine .imp (rd_entry0_delta_l ..) (.imp (co_member0_delta_l ..) (.imp (rd_entry0_delta_l ..)
@@ -55,13 +55,13 @@ set_predicate Co_history_filters0_d / co_history_filters0_m (B α H) in M using 
     ∀ i ∈ α, ∀ U ∈ B, ∀ V ∈ B, rd_entry0_sat_l(i,U,H) → rd_entry0_sat_l(i,V,H) →
       Formula.satisfies_extensionalEq_iff_eq(U,V)⟫
 
-theorem co_history_filters0_delta_l {n} (B α H : Term n) :
+theoremₛ co_history_filters0_delta_l .. (B α H) :
     (co_history_filters0_m B α H).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (KP.succ0_delta_l ..))))))
     (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.imp (rd_entry0_delta_l ..) (.atom ..))))))
 
-theorem Co_history_filters0_d.function_l (K : M.Models KP) {B α H : M.Domain}
+theoremₛ Co_history_filters0_d.function_l (K : M.Models KP) {B α H}
     (h : Co_history_filters0_d B α H) : M.IsSetFunction (kp_pair_l K) H := by
   refine ⟨fun p hp => ?_,fun i U V iu iv => ?_⟩
   · obtain_dep ⟨i,_,U,_,tag,_⟩ := h.1 p hp
@@ -74,8 +74,8 @@ theorem Co_history_filters0_d.function_l (K : M.Models KP) {B α H : M.Domain}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' qc
     exact h.2 i jα U aB V cB ⟨p,tag,hp⟩ ⟨q,tag',hq⟩
 
-theorem Co_history_filters0_d.index_l {B α H i U : M.Domain}
-    (h : Co_history_filters0_d B α H) (iu : Rd_entry_d i U H) : M.mem i α ∧ ∃ k, M.SuccessorOf i k := by
+theoremₛ Co_history_filters0_d.index_l {B α H i U}
+    (h) (iu : Rd_entry_d i U H) : M.mem i α ∧ ∃ k, M.SuccessorOf i k := by
   obtain_dep ⟨p,tag,pH⟩ := iu
   obtain_dep ⟨j,jα,V,_,tag',k,_,sk⟩ := h.1 p pH
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
@@ -86,7 +86,7 @@ set_predicate Co_history_eval0_d / co_history_eval0_m (B α T N G H z κ J) in M
   ⟪Il_history_core0_d(B,α,T,N,G) ∧ Co_history_members0_d(B,α,N) ∧ Co_history_atoms0_d(B,α,N,G) ∧
     Co_history_filters0_d(B,α,H) ∧ Co_history_succ_eval0_d(B,α,N,G,H,z,κ,J) ∧ Il_input_limits0_d(α,N,G)⟫
 
-theorem co_history_eval0_delta_l {n} (B α T N G H z κ J : Term n) :
+theoremₛ co_history_eval0_delta_l {n} (B α T N G H z κ J : Term n) :
     (co_history_eval0_m B α T N G H z κ J).IsDelta0 :=
   .conj (il_history_core0_delta_l ..) (.conj (co_history_members0_delta_l ..)
     (.conj (co_history_atoms0_delta_l ..) (.conj (co_history_filters0_delta_l ..)
@@ -97,7 +97,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 用同一个实际集合界定历史检查中的行、箭头、滤子及其所需的坐标。 -/
-theorem co_history_eval_bound_l {ω α T N G H z c X R κ J P B : M.Domain}
+theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T N G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (empty : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c N) (root : Co_row_d Z ω c X R κ J P)
@@ -167,13 +167,8 @@ theorem co_history_eval_bound_l {ω α T N G H z c X R κ J P B : M.Domain}
     kζ,jK,iu,gen,eval⟩
 
 /-- 在加强模型内用有限次原集合运算构造共同历史检查界。 -/
-theorem co_history_eval_archive_l {ω α T N G H z c X R κ J P e E L : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T N G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (empty : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c N) (root : Co_row_d Z ω c X R κ J P)
-    (stage : ∀ i, M.mem i α → ∃ d Y S, Rd_entry_d i d N ∧ M.TransitiveSet Y ∧ Smem_d I d Y S)
-    (steps : Il_input_successors_d Z ω α N G z κ J H) (lim : Il_input_limits_d Z α N G)
-    (filterIndex : ∀ i U, Rd_entry_d i U H → M.mem i α ∧ ∃ k, M.SuccessorOf i k)
+theoremₛ co_history_eval_archive_l {ω α T N G H z c X R κ J P e E L}
+    (hw diag linear empty zc root stage steps lim filterIndex)
     (trE : M.TransitiveSet E) (src : Smem_d I e E L)
     (kE : (smdl_structure_l I (R := L) src.1.2.1).Models KP)
     (nE : M.mem N E) (gE : M.mem G E) (hE : M.mem H E) :
@@ -183,11 +178,11 @@ theorem co_history_eval_archive_l {ω α T N G H z c X R κ J P e E L : M.Domain
     obtain_dep ⟨C,h⟩ := rd_fun_exists_l kp .range f f f
     exact ⟨C,by balance [close] ,h⟩
   have union {A} (aE : M.mem A E) : ∃ C, M.mem C E ∧ M.IsUnionOf C A := by
-    obtain_dep ⟨C,h⟩ := KP.exists_union kp A
+    obtainₛ C, h := ⟪⋃A⟫
     exact ⟨C,close .union A A A aE aE aE C h,h⟩
   have join {A B} (aE : M.mem A E) (bE : M.mem B E) :
       ∃ C, M.mem C E ∧ M.MemberSubset A C ∧ M.MemberSubset B C := by
-    obtain_dep ⟨P,pair⟩ := KP.exists_pair kp A B
+    obtainₛ P, pair := ⟪{A, B}⟫
     obtain_dep ⟨C,cE,u⟩ := union (close .pair A B A aE bE aE P pair)
     exact ⟨C,cE,fun x xa => (u x).mpr ⟨A,(pair A).mpr (.inl rfl),xa⟩,
       fun x xb => (u x).mpr ⟨B,(pair B).mpr (.inr rfl),xb⟩⟩

@@ -13,24 +13,24 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 任意集合属于某个实际 H(χ)，其中 χ 是不可数正则基数。 -/
-theorem h_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (x : M.Domain) :
+theoremₛ h_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (x : M.Domain) :
     ∃ χ H, M.IsRegularCardinal I χ ∧ M.mem ω χ ∧ H_d I χ H ∧ M.mem x H := by
   have hZF := models_zf_l hZFC
-  obtain ⟨a, ha⟩ := KP.exists_pair (ZF.modelsKP hZF) x ω
+  obtainₛ a, ha := ⟪{x, ω}⟫
   obtain ⟨T, hT⟩ := ZF.tc_exists_l I hZF a
   have hxT := hT.1 a hT.2.1 x ((ha x).mpr (Or.inl rfl))
   have hωT := hT.1 a hT.2.1 ω ((ha ω).mpr (Or.inr rfl))
   obtain_dep ⟨γ, F, hγ, hF, hf⟩ := ordinal_enum_l hZFC I T
-  obtain ⟨G, hG⟩ := ZF.exists_identityBijection hZF I γ
+  obtainₛ G, hG := ⟪idₛ(γ)⟫ using I
   obtain ⟨J, hJ⟩ := ZF.ordinal_image_bound_l I hZF hγ ⟨G, hG.1⟩ hF hf
   obtain_dep ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I hγ
   obtain ⟨K, hK⟩ := hμ.2.symm hZF I
-  obtain ⟨L, hL⟩ := ZF.exists_compositionInjection hZF I hJ hK.1
-  obtain ⟨W, hW⟩ := ZF.exists_inclusionInjection hZF I (hT.1 ω hωT)
+  obtainₛ L, hL := ⟪K ∘ J⟫ via hJ, hK.1
+  obtainₛ W, hW := ⟪ω ↪ T⟫ using I via (hT.1 ω hωT)
   have hωμ := ZF.exists_compositionInjection hZF I hW hL
   obtain ⟨χ, hχ⟩ := ZF.exists_hartogsNumber hZF I μ
   have hχr := hartogs_regular_l I hZFC hω ⟨hμ.1, hωμ⟩ hχ
-  obtain ⟨P, hP⟩ := ZF.exists_identityBijection hZF I μ
+  obtainₛ P, hP := ⟪idₛ(μ)⟫ using I
   have hμχ := (hχ.2 μ hμ.1.1).mpr ⟨P, hP.1⟩
   have hωχ : M.mem ω χ := by
     rcases (ZF.omega_cardinal_l I hZF hω).eq_or_mem_of_cardinalLessOrEqual hZF I hμ.1 hωμ with he | he

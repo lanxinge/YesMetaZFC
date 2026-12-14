@@ -17,7 +17,7 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 对全长前缀在准备行内作规范商与传递坍塌。末结构与整列腿逐边等于实际普通迭代。
     末临界像为准备行高度，末参数是全链参数并，末理想是准备行理想在整个末载体上的迹。 -/
-theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Domain}
+theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω)

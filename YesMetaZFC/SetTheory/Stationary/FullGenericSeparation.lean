@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.FullSeedGeneric
 import YesMetaZFC.SetTheory.Stationary.FullSeedCollapse
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 原始塔内部的有界泛型分离
 
@@ -33,7 +33,7 @@ local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 local_alias "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)
 include carrier order generic
 
-theorem Ft_copy_d.entry_l {F p q : (N).Domain} {x : M.Domain}
+theoremₛ Ft_copy_d.entry_l {F p q : (N).Domain} {x : M.Domain}
     (image : Ft_image_d Z order generic x p) (copy : Ft_copy_d hZFC order generic F x q) :
     Rd_entry_d (M := N) p q F := by
   obtain_dep ⟨r,jr,edge⟩ := copy
@@ -41,7 +41,7 @@ theorem Ft_copy_d.entry_l {F p q : (N).Domain} {x : M.Domain}
 
 include hω rank
 
-theorem fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha : M.mem a T)
+theoremₛ fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha : M.mem a T)
     (union : M.IsUnionOf X a) {s t : Ft_rep_m I G} {B F q : (N).Domain}
     (seed : Ft_seed_d I T s) (transB : (N).TransitiveSet B)
     (iso : Mc_iso_d (ft_class_l Z order generic s) B F)
@@ -66,12 +66,9 @@ theorem fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha : M.
       ⟨x,(union x).mpr ⟨b,ba,xb⟩,eq.symm ▸ image⟩
 
 /-- 坍塌图上的纯内部判据恰好识别原来的泛型谓词。 -/
-theorem fg_selected_generic_l {T a : M.Domain} (transT : M.TransitiveSet T)
-    (ha : M.mem a T) (condition : M.mem a P) {s : Ft_rep_m I G} {B F q : (N).Domain}
-    (seed : Ft_seed_d I T s) (transB : (N).TransitiveSet B)
-    (iso : Mc_iso_d (ft_class_l Z order generic s) B F)
-    (copy : Ft_copy_d hZFC order generic F a q) : Fg_selected_d (M := N) F q ↔ G a := by
-  obtain_dep ⟨X,union⟩ := KP.exists_union (ZF.modelsKP Z) a
+theoremₛ fg_selected_generic_l {T a} (transT ha) (condition : M.mem a P) {s} {B F q}
+    (seed transB iso copy) : Fg_selected_d (M := N) F q ↔ G a := by
+  obtainₛ X, union := ⟪⋃a⟫
   have sub : M.MemberSubset X T := by
     intro x hx
     obtain_dep ⟨z,za,xz⟩ := (union x).mp hx
@@ -89,18 +86,14 @@ theorem fg_selected_generic_l {T a : M.Domain} (transT : M.TransitiveSet T)
       (ft_seed_generic_l Z order generic condition union trace image).mpr hG⟩
 
 /-- 在一个地面集合的副本上实际分离泛型迹；所有成员仍用同一坍塌图读取。 -/
-theorem ft_generic_separation_l {T D : M.Domain} (transT : M.TransitiveSet T)
+theoremₛ ft_generic_separation_l {T D : M.Domain} (transT)
     (hD : M.mem D T) (conditions : M.MemberSubset D P)
     {s : Ft_rep_m I G} {B F d : (N).Domain}
-    (seed : Ft_seed_d I T s) (transB : (N).TransitiveSet B)
-    (iso : Mc_iso_d (ft_class_l Z order generic s) B F)
+    (seed transB iso)
     (copy : Ft_copy_d hZFC order generic F D d) : ∃ g, (N).MemberSubset g d ∧
       ∀ p, (N).mem p g ↔ ∃ a, M.mem a D ∧ G a ∧ Ft_copy_d hZFC order generic F a p := by
-  let ρ : Env (N) 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : UnarySchema 1 := {code := closedₛ fg_selected_m (.bound 1) .newest}
-  obtain_dep ⟨g,spec⟩ := ZF.separation_exists_d NZ φ ρ d
-  have read p : (N).mem p g ↔ (N).mem p d ∧ Fg_selected_d (M := N) F p :=
-    (spec p).trans (and_congr_right fun _ => readₛ fg_selected_sat_l NZ.1 (ρ.push p) (.bound 1) .newest)
+  have modelZF : (N).Models ZF := NZ
+  obtainₛ g, read := ⟪p ∈ d | Fg_selected_d(F, p)⟫ via modelZF
   have pred := (ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transB iso).2.2
   refine ⟨g,fun p hp => ((read p).mp hp).1,fun p => ?_⟩
   constructor

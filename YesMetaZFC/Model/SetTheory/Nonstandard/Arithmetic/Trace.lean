@@ -15,7 +15,7 @@ attribute [local implicit_reducible] Automation.RelationalTranslation.Expansion.
 attribute [local irreducible] IntrinsicQuotation.quote PureSentenceTransfer.embed_m CodeProof
 
 /-- 原检查器接受的同一个非标准证明码也是 PA 数点，并高于每一个标准数码。 -/
-theorem proof_code_in_pa_m :
+theoremₛ proof_code_in_pa_m :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory),
       (.neg consistency_m : Sentence ℒ).TrueIn M ∧
       let N := (E h).model

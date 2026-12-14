@@ -9,7 +9,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem co_bounded_graph_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) {A B : M.Domain}
+theoremₛ co_bounded_graph_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) {A B}
     (total : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ φ.toBinarySchema.denote ρ x y)
     (unique : ∀ x, M.mem x A → ∀ y z, φ.toBinarySchema.denote ρ x y → φ.toBinarySchema.denote ρ x z → y = z) :
     ∃ F, Fn0_d A B F ∧ ∀ x y, Rd_entry_d x y F ↔ M.mem x A ∧ φ.toBinarySchema.denote ρ x y := by
@@ -33,7 +33,7 @@ theorem co_bounded_graph_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ
   exact ⟨x,hx,y,(unique x hx z y hz ((sat x y).mp hy)) ▸ zB,tag⟩
 
 /-- 在给定序数枚举中取每个非空纤维的最小指标。全图由有界公式构造。 -/
-theorem co_ordinal_bounded_choice_l (K : M.Models KP) {A B R ν e : M.Domain}
+theoremₛ co_ordinal_bounded_choice_l (K) {A B R ν e}
     (ord : M.IsOrdinal ν) (bij : M.IsSetBijectionFromTo (kp_pair_l K) e ν B)
     (total : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ Rd_entry_d x y R) :
     ∃ F, Fn0_d A B F ∧ M.MemberSubset F R := by
@@ -52,24 +52,16 @@ theorem co_ordinal_bounded_choice_l (K : M.Models KP) {A B R ν e : M.Domain}
     rfl
   obtain_dep ⟨F,fn,spec⟩ := co_bounded_graph_l K δ ρ (A := A) (B := B) (by
     intro x xA
-    let ψ : Delta0UnarySchema 4 := {
-      code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
-        (rd_entry0_m (.bound 4) .newest (.bound 5)))
-      delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-    let η : Env M 4 := ⟨fun i => [B,e,x,R].get i,fun _ => R⟩
-    have sat i : ψ.toUnarySchema.denote η i ↔ ∃ y, M.mem y B ∧ Rd_entry_d i y e ∧ Rd_entry_d x y R := by
-      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1]
-      rfl
-    obtain_dep ⟨U,u⟩ := KP.separation_exists_d K ψ η ν
+    obtainₛ U, u := ⟪i ∈ ν | ∃ y ∈ B, rd_entry0_sat_l(i, y, e) ∧ rd_entry0_sat_l(x, y, R)⟫ via₀ K
     obtain_dep ⟨y,yB,xy⟩ := total x xA
     obtain_dep ⟨i,iν,iy⟩ := bij.2 y yB
     obtain_dep ⟨j,jU,min⟩ := ord.wellOrder.least U (fun k kU => ((u k).mp kU).1)
-      ⟨i,(u i).mpr ⟨iν,(sat i).mpr ⟨y,yB,iy,xy⟩⟩⟩
-    obtain_dep ⟨b,bB,jb,xb⟩ := (sat j).mp ((u j).mp jU).2
+      ⟨i,(u i).mpr ⟨iν,⟨y,yB,iy,xy⟩⟩⟩
+    obtain_dep ⟨b,bB,jb,xb⟩ := ((u j).mp jU).2
     have jν := ((u j).mp jU).1
     refine ⟨b,bB,(read x b).mpr ⟨xb,j,jν,jb,fun k kj c cB kc xc => ?_⟩⟩
     have kν := ord.transitive j jν k kj
-    rcases min k ((u k).mpr ⟨kν,(sat k).mpr ⟨c,cB,kc,xc⟩⟩) with eq | jk
+    rcases min k ((u k).mpr ⟨kν,⟨c,cB,kc,xc⟩⟩) with eq | jk
     · exact KP.mem_irrefl_d K j ((K.1.eq_of_same_members j k eq).symm ▸ kj)
     · balance [KP.mem_irrefl_d, ord.wellOrder.linear.trans]) (by
     intro x _ y z hy hz
@@ -85,7 +77,7 @@ theorem co_ordinal_bounded_choice_l (K : M.Models KP) {A B R ν e : M.Domain}
   exact kpair_unique_l M K.1 tag' tag ▸ qR
 
 /-- 在 KP 内把注入自然数的旧图右移一位，给新末点留出零。 -/
-theorem co_hartogs_omega_limit_l (K : M.Models KP) {ω κ : M.Domain}
+theoremₛ co_hartogs_omega_limit_l (K) {ω κ}
     (hw : M.IsOmega ω) (hk : M.IsHartogsNumber (kp_pair_l K) κ ω) : M.IsLimitOrdinal κ := by
   let I := kp_pair_l K
   obtain_dep ⟨z,zero,zω⟩ := hw.1.1
@@ -132,7 +124,7 @@ theorem co_hartogs_omega_limit_l (K : M.Models KP) {ω κ : M.Domain}
     exact ff.2 x y m ((bn.predecessor_eq K.1 ob bm) ▸ xn) ym
 
 /-- 将条件的类树分支用于其序数子集，得到原统一化模式。 -/
-theorem co_branch_uniform_l (K : M.Models KP) {κ : M.Domain} (lim : M.IsLimitOrdinal κ)
+theoremₛ co_branch_uniform_l (K) {κ} (lim : M.IsLimitOrdinal κ)
     (branch : Mb_branch_schema_d M κ) : Sc_uniform_schema_d M κ := by
   intro n φ ρ A sub total
   let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}

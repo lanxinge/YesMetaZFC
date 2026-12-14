@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CaptureClosure
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_CaptureTowers
 /-! # 外层低塔序列的实际反射资料表
@@ -26,7 +26,7 @@ set_predicate Co_data_d / co_data_m (ω δ v:5) in M using I, hKP, hKP.1 :=
 
 end
 
-@[simp] theorem co_data_closed_l {n} (ω δ : Term n) (v : Fin 5 → Term n)
+@[simp] theoremₛ co_data_closed_l {n} (ω δ : Term n) (v : Fin 5 → Term n)
     (hw : ω.freeSupport = []) (hd : δ.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (co_data_m (𝒞 := 𝒞) ω δ v).FreeClosed := by
   simp -implicitDefEqProofs [co_data_m,Definitional.Formula.FreeClosed,hw,hd,hv]
@@ -42,14 +42,14 @@ end
 
 omit I in
 /-- 原 Woodin 性为每一低塔生产实际有限包，包内的选择图涵盖任意低保护集。 -/
-theorem co_package_exists_l (hZFC : M.Models ZFC) {ω δ : M.Domain} (hω : M.IsOmega ω)
+theoremₛ co_package_exists_l (hZFC : M.Models ZFC) {ω δ} (hω : M.IsOmega ω)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) :
     ∃ r, Co_package_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω δ r := by
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
   have data := woodin
   obtain_dep ⟨_,V,_,_,regular,_,rank,_⟩ := data
-  obtain_dep ⟨U,power⟩ := ZF.exists_powerSet Z V
+  obtainₛ U, power := ⟪𝒫(V)⟫
   obtain_dep ⟨A,B,F,fn,ready,select⟩ := cp_selector_exists_l hZFC hω woodin rank
   let v : Fin 5 → M.Domain := fun i => [V,U,A,B,F].get i
   obtain_dep ⟨r,finite,read⟩ := ZF.finite_params_l J Z hω v
@@ -58,7 +58,7 @@ theorem co_package_exists_l (hZFC : M.Models ZFC) {ω δ : M.Domain} (hω : M.Is
 
 omit I in
 /-- 内部 ω 列 Woodin 共用一张真实资料表，后续可将整张表放入一个固定大壳。 -/
-theorem co_table_exists_l (hZFC : M.Models ZFC) {ω L η : M.Domain} (hω : M.IsOmega ω)
+theoremₛ co_table_exists_l (hZFC) {ω L η} (hω)
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) η ω L)
     (woodin : ∀ i δ, Rd_entry_d i δ η → Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) :
     ∃ B T, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) T ω B ∧
@@ -102,7 +102,7 @@ set_predicate Co_state_d / co_state_m (ω η T H v:3) in M using I :=
     ω ∈ v[1] ∧ η ∈ v[1] ∧ T ∈ v[1] ∧ v[2] ∈ v[1] ∧
     (∃ δ V, Formula.satisfies_orderedPairMem_iff(v[0] , δ, η) ∧ v_sat_l(δ, V) ∧ v[2] ∈ V)⟫
 
-@[simp] theorem co_state_closed_l {n} (ω η T H : Term n) (v : Fin 3 → Term n)
+@[simp] theoremₛ co_state_closed_l {n} (ω η T H : Term n) (v : Fin 3 → Term n)
     (hw : ω.freeSupport = []) (he : η.freeSupport = []) (ht : T.freeSupport = []) (hh : H.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (co_state_m (𝒞 := 𝒞) ω η T H v).FreeClosed := by
   simp -implicitDefEqProofs [co_state_m,Definitional.Formula.FreeClosed,hw,he,ht,hh,hv]
@@ -115,15 +115,14 @@ set_predicate Co_link_d / co_link_m (ω η v:3 w:3) in M using I :=
     Formula.satisfies_isPowerSet_iff(w[2] , V) ∧ (∀ D ∈ w[1] , Formula.satisfies_subset_iff(D, V) →
     Ct_predense_d(ω, V, D) → Ch_capture_d(D, w[1])))⟫
 
-@[simp] theorem co_link_closed_l {n} (ω η : Term n) (v w : Fin 3 → Term n)
-    (hw : ω.freeSupport = []) (he : η.freeSupport = [])
-    (hv : ∀ i, (v i).freeSupport = []) (hz : ∀ i, (w i).freeSupport = []) :
+@[simp] theoremₛ co_link_closed_l .. (ω η) (v w : Fin 3 → Term n)
+    (hw he hv) (hz : ∀ i, (w i).freeSupport = []) :
     (co_link_m (𝒞 := 𝒞) ω η v w).FreeClosed := by
   simp -implicitDefEqProofs [co_link_m,Definitional.Formula.FreeClosed,hw,he,hv,hz]
 
 omit I in
 /-- 调用完整内层闭包，再冻结 P(Vδ)；仅要求相邻高度严格上升。 -/
-theorem co_advance_l (hZFC : M.Models ZFC) {ω χ H η L T B : M.Domain}
+theoremₛ co_advance_l (hZFC : M.Models ZFC) {ω χ H η L T B : M.Domain}
     (hω : M.IsOmega ω)
     (regular : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
     (above : M.mem ω χ) (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
@@ -139,7 +138,7 @@ theorem co_advance_l (hZFC : M.Models ZFC) {ω χ H η L T B : M.Domain}
   let J := kp_pair_l (ZF.modelsKP Z)
   obtain_dep ⟨hn,elementary,count,hw,he,hT,ha,δ,V,eδ,rank,haV⟩ := state
   obtain_dep ⟨c,R,d,S,model,sub,elem⟩ := elementary
-  obtain_dep ⟨identity,bijection⟩ := ZF.exists_identityBijection Z J ω
+  obtainₛ identity, bijection := ⟪idₛ(ω)⟫ using J
   have naturals := ch_countable_subset_l hZFC hω regular above hH model sub elem hw hw ⟨identity,bijection.1⟩
   obtain_dep ⟨r,_,er⟩ := table.2.2 (v 0) hn
   have hr := mh_function_value_mem_l Z hω (ZF.h_transitive_l J Z hH) model sub elem hT (naturals _ hn)

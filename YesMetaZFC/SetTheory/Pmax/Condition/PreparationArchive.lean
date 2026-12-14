@@ -14,7 +14,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 原壳的检查名在同一准备滤子下进入两次实际求值。
     小扩张中已有完整档案，其元组、全部有界检查和末端记录在大扩张中取同一个值。 -/
-theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Domain} {v : Fin 29 → M.Domain}
+theoremₛ co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Domain} {v : Fin 29 → M.Domain}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ) (hC : H_d I χ C)
     (outer : Smem_d I a H D) (trH : M.TransitiveSet H)
     (small : Smem_d I c K R) (big : Smem_d I d N S) (trK : M.TransitiveSet K) (trN : M.TransitiveSet N)

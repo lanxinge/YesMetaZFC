@@ -32,11 +32,11 @@ set_option autoImplicit false
 `number` 的两个 Gödel 坐标分别是二维证明序列码与自然数证书序列码；
 `SequenceInversion` 只需消费对应的对象编码条件与坐标等式。
 -/
-theorem witness_sequences
-    {T : SetTheory}
+theoremₛ witness_sequences
+    {T}
     (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (number : Nat)
     (sequence certificates formulaCode certificateCode : SetOpenTerm free)
     (hProofCondition :

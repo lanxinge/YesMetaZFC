@@ -15,7 +15,7 @@ set_predicate Oc_shelah_good_d / oc_shelah_good_m (F α C) in M using I :=
       ∀ x, x ∈ D ↔ x ∈ C ∧ x ∈ β⟫
 
 /-- 共尾处已有的相容初段足以保证整个候选闭集的累积点相容。 -/
-theorem oc_shelah_good_l {F α C} (ao : M.IsOrdinal α) (club : Oc_club_d α C)
+theoremₛ oc_shelah_good_l {F α C} (ao : M.IsOrdinal α) (club : Oc_club_d α C)
     (stem : ∀ x, M.mem x α → ∃ β D, M.mem β α ∧ M.mem x β ∧
       M.PairMember I β D F ∧ Oc_shelah_good_d I F β D ∧
         ∀ y, M.mem y D ↔ M.mem y C ∧ M.mem y β) :
@@ -34,7 +34,7 @@ theorem oc_shelah_good_l {F α C} (ao : M.IsOrdinal α) (club : Oc_club_d α C)
       fun ⟨xc,xb⟩ => ⟨(cut x).mpr ⟨xc,(ao.mem gα).transitive β bg x xb⟩,xb⟩⟩⟩
 
 /-- 若一条 club 上的非例外候选已经严格相容，原文的例外运算就是这条 club 上的并。 -/
-theorem oc_shelah_blend_union_l (Z : M.Models ZF) {ω χ α b T F C W}
+theoremₛ oc_shelah_blend_union_l (Z : M.Models ZF) {ω χ α b T F C W}
     (hw : M.IsOmega ω) (wχ : M.mem ω χ) (cf : M.IsCofinality I χ b)
     (wf : Oc_club_d b W)
     (row : Oc_shelah_blend_d I ω χ α b T F C)
@@ -59,8 +59,8 @@ theorem oc_shelah_blend_union_l (Z : M.Models ZF) {ω χ α b T F C W}
 
 
 /-- 若例外点以下的一个 club 上已经得到同一集合的各初段，例外值就是该初段。 -/
-theorem oc_shelah_exception_cut_l (Z : M.Models ZF) {ω χ β T H B U W}
-    (hw : M.IsOmega ω) (wχ : M.mem ω χ) (cf : M.IsCofinality I χ β)
+theoremₛ oc_shelah_exception_cut_l (Z) {ω χ β T H B U W}
+    (hw wχ) (cf : M.IsCofinality I χ β)
     (club : Oc_club_d β W) (bl : Oc_shelah_blend_d I ω χ β β T H B)
     (entries : ∀ γ, M.mem γ W → M.mem γ T ∧ ¬ Oc_shelah_exception_d I ω χ γ ∧
       ∃ D, M.PairMember I γ D H ∧ ∀ x, M.mem x D ↔ M.mem x U ∧ M.mem x γ)

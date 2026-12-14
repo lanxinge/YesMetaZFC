@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Ck_bound_d.real_pull_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Ck_bound_d.real_pull_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {B R z b D ω τ : M.Domain} (bound : Ck_bound_d B b D τ)
@@ -36,18 +36,12 @@ theorem Ck_bound_d.real_pull_l (hM : M.Models ZF) (hN : N.Models ZF)
   exact_pack ⟨j,x,vx,fun a => (gval_check_map_l O hM g hb j jc a (j a)).mpr rfl,equivalent.mpr real,read real⟩
 
 /-- 反向实际构造目标值，而不是预设原实数已经在目标扩张中。 -/
-theorem Ck_bound_d.real_push_l (hM : M.Models ZF) (hN : N.Models ZF)
-    (e : M.Domain → N.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R z b D ω τ : M.Domain} (bound : Ck_bound_d B b D τ)
-    (product : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hM)) D ω ω)
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop} {H : N.Domain → Prop}
-    (g : Generic_d M B R z G) (h : Generic_d N (e B) (e R) (e z) H)
-    (same : ∀ p, G p ↔ H (e p)) (hb : G b)
+theoremₛ Ck_bound_d.real_push_l (hM hN e inj full)
+    {B R z b D ω τ : M.Domain} (bound product O) {G : M.Domain → Prop} {H : N.Domain → Prop}
+    (g h same hb)
     (j : M.Domain → (extension_l M hM B R z G).Domain)
     (base : ∀ a, Gval_d M B R z G a (j a))
-    (k : N.Domain → (extension_l N hN (e B) (e R) (e z) H).Domain)
-    (ground : ∀ a, Gval_d N (e B) (e R) (e z) H a (k a))
+    (k ground)
     {x : (extension_l M hM B R z G).Domain} (value : Qval_d M B R z G τ x)
     (real : Fn0_d (j ω) (j ω) x) :
     ∃ y, Qval_d N (e B) (e R) (e z) H (e τ) y ∧
@@ -67,15 +61,10 @@ theorem Ck_bound_d.real_push_l (hM : M.Models ZF) (hN : N.Models ZF)
   exact ⟨y,vy,fy,read fy⟩
 
 /-- 任意原实数先规范化，再实际提升到目标泛型扩张；保留原值的完整图。 -/
-theorem check_real_image_l (hM : M.Models ZF) (hN : N.Models ZF)
-    (e : M.Domain → N.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R z ω : M.Domain} (O : Cond_order_d M B R z) {G : M.Domain → Prop} {H : N.Domain → Prop}
-    (g : Generic_d M B R z G) (h : Generic_d N (e B) (e R) (e z) H) (same : ∀ p, G p ↔ H (e p))
-    (j : M.Domain → (extension_l M hM B R z G).Domain) (base : ∀ a, Gval_d M B R z G a (j a))
-    (k : N.Domain → (extension_l N hN (e B) (e R) (e z) H).Domain)
-    (ground : ∀ a, Gval_d N (e B) (e R) (e z) H a (k a))
-    {x : (extension_l M hM B R z G).Domain} (real : Fn0_d (j ω) (j ω) x) :
+theoremₛ check_real_image_l (hM hN e inj full)
+    {B R z ω} (O) {G} {H}
+    (g h same j base k ground)
+    {x} (real) :
     ∃ τ y, Qval_d M B R z G τ x ∧ Qval_d N (e B) (e R) (e z) H (e τ) y ∧
       Fn0_d (k (e ω)) (k (e ω)) y ∧ Fn_read_d (k ∘ e) j x y := by
   have hE := preserves_zf_l O hM g
@@ -83,7 +72,7 @@ theorem check_real_image_l (hM : M.Models ZF) (hN : N.Models ZF)
   obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O hM g hb
   have eq : j₀ = j := funext fun a => (gval_check_map_l O hM g hb j₀ jc a (j a)).mp (base a)
   subst j₀
-  obtain_dep ⟨D,product⟩ := ZF.exists_cartesianProduct hM (kp_pair_l (ZF.modelsKP hM)) ω ω
+  obtainₛ D, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP hM))
   obtain_dep ⟨W,pool⟩ := ck_pool_exists_l hM (g.proper b hb).1 D
   obtain_dep ⟨t,check,_,_⟩ := zf_check_l M hM (g.proper b hb).1 D
   have product' := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) j ji jf product
@@ -112,10 +101,10 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {c X R θ : M.Domain}
   (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Models ZF)
 include trans rank
 
-theorem Smem_d.check_real_names_l
-    {B T z ω : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Domain}
+theoremₛ Smem_d.check_real_names_l
+    {B T z ω}
     (O : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1) B T z)
-    {H : M.Domain → Prop} (generic : Generic_d M B.val T.val z.val H)
+    {H} (generic : Generic_d M B.val T.val z.val H)
     (k : M.Domain → (extension_l M hZF B.val T.val z.val H).Domain)
     (ground : ∀ a, Gval_d M B.val T.val z.val H a (k a)) :
     let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1
@@ -133,7 +122,7 @@ theorem Smem_d.check_real_names_l
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O' hZF generic hb
   have eq : j = k := funext fun a => (gval_check_map_l O' hZF generic hb j jc a (k a)).mp (ground a)
   subst j
-  obtain_dep ⟨D,product⟩ := ZF.exists_cartesianProduct native (kp_pair_l (ZF.modelsKP native)) ω ω
+  obtainₛ D, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP native))
   obtain_dep ⟨W,pool⟩ := ck_pool_exists_l native (g.proper b hb).1 D
   have pool' := Smem_d.check_pool_l hZF source trans rank native pool
   obtain_dep ⟨t,check,_,_⟩ := zf_check_l N native (g.proper b hb).1 D
@@ -151,10 +140,10 @@ theorem Smem_d.check_real_names_l
     (fun _ => Iff.rfl) hb k ground value real⟩
 
 /-- 原背景图保持不变；只把规范化后的名字收回原秩模型。 -/
-theorem Smem_d.check_real_value_l {V : Structure}
+theoremₛ Smem_d.check_real_value_l {V : Structure}
     {B T z ω : (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1).Domain}
-    (O : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) source.1.2.1) B T z)
-    {H : M.Domain → Prop} (generic : Generic_d M B.val T.val z.val H)
+    (O)
+    {H : M.Domain → Prop} (generic)
     {k : M.Domain → V.Domain} {τ : M.Domain} {x : V.Domain}
     (named : Fn_value_d hZF k B.val T.val z.val ω.val τ H x) :
     ∃ σ, Fn_value_d native (k ∘ Subtype.val) B T z ω σ (H ∘ Subtype.val) x := by

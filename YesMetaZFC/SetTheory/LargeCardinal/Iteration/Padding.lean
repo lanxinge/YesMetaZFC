@@ -14,7 +14,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem it_tree_limit_l {ω c₀ α T Q G E B d N W P : M.Domain}
+theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hl : M.IsLimitOrdinal α) (b : It_branch_d α T B)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) (source : It_source_d hZF ω d) :
     ∃ β U Q' G', M.SuccessorOf β α ∧ It_tree_d hZF ω c₀ β U Q' G' E ∧
@@ -84,18 +84,18 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意非空序数长度的常模型 pad 树；每个操作都是真实空集。 -/
-theorem it_padding_core_l {ω c X R α : M.Domain}
+theoremₛ it_padding_core_l {ω c X R α}
     (hw : M.IsOmega ω) (code : Smdl_d I c X R) (ho : M.IsOrdinal α) (ne : ∃ i, M.mem i α) :
     ∃ T Q G E P, It_tree_core_d hZF ω c α T Q G E ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P ∧
       (∀ i p, Rd_entry_d i p E → ∀ x, ¬ M.mem x p) ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
   obtain_dep ⟨T, order, ts, pred⟩ := it_linear_order_l (ZF.modelsKP hZF) ho
-  obtain_dep ⟨C, hc⟩ := KP.exists_singleton (ZF.modelsKP hZF) c
-  obtain_dep ⟨Q, qf, qs⟩ := ZF.exists_constantFunction hZF I (source := α) ((hc c).mpr rfl)
+  obtainₛ C, hc := ⟪{c}⟫
+  obtainₛ Q, qf, qs := ⟪α ↦ c⟫ using I via ((hc c).mpr rfl)
   obtain_dep ⟨e, he, es⟩ := smap_identity_l I hZF (c := c) (X := X) hw
-  obtain_dep ⟨D, hd⟩ := KP.exists_singleton (ZF.modelsKP hZF) e
-  obtain_dep ⟨G, gf, gs⟩ := ZF.exists_constantFunction hZF I (source := T) ((hd e).mpr rfl)
-  obtain_dep ⟨P, pf, ps⟩ := ZF.exists_constantFunction hZF I (source := α) ((hd e).mpr rfl)
+  obtainₛ D, hd := ⟪{e}⟫
+  obtainₛ G, gf, gs := ⟪T ↦ e⟫ using I via ((hd e).mpr rfl)
+  obtainₛ P, pf, ps := ⟪α ↦ e⟫ using I via ((hd e).mpr rfl)
   have maps i j f : It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e := by
     constructor
     · rintro ⟨r, hr, hrf⟩
@@ -120,16 +120,13 @@ theorem it_padding_core_l {ω c X R α : M.Domain}
     · intro i j k f g v hf hg hv x y z hxy hyz
       have eq := ((maps j k g).mp hg).2.trans ((maps i k v).mp hv).2.symm
       exact eq ▸ (ident f ((maps i j f).mp hf).2 x y hxy).symm ▸ hyz
-  obtain_dep ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
-  let φ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.isSuccessor .newest (.bound 1)) }
-  obtain_dep ⟨J, js⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => α, fun _ => α⟩ α
+  obtainₛ z, hz := ⟪∅[M]⟫
+  obtainₛ J, js := ⟪i ∈ α | ∃ j ∈ α, Formula.satisfies_isSuccessor_iff(j, i)⟫
   have indices i : M.mem i J ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
-    have sat : φ.denote ⟨fun _ => α, fun _ => α⟩ i ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
-      simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_isSuccessor_iff]; rfl
-    exact (js i).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
-      fun ⟨j, hj, hs⟩ => ⟨ho.transitive j hj i hs.predecessor_mem, j, hj, hs⟩⟩)
-  obtain_dep ⟨Z, hZ⟩ := KP.exists_singleton (ZF.modelsKP hZF) z
-  obtain_dep ⟨E, ef, es'⟩ := ZF.exists_constantFunction hZF I (source := J) ((hZ z).mpr rfl)
+    exact (js i).trans ⟨And.right,
+      fun ⟨j, hj, hs⟩ => ⟨ho.transitive j hj i hs.predecessor_mem, j, hj, hs⟩⟩
+  obtainₛ Z, hZ := ⟪{z}⟫
+  obtainₛ E, ef, es' := ⟪J ↦ z⟫ using I via ((hZ z).mpr rfl)
   have tree : It_tree_core_d hZF ω c α T Q G E := by
     refine {
       omega := hw
@@ -190,7 +187,7 @@ structure It_limit_extension_d (hZF : M.Models ZF) (ω c₀ α T Q G E B β U Q'
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_wf_branch_extend_l {ω c₀ α T Q G E B : M.Domain}
+theoremₛ it_wf_branch_extend_l {ω c₀ α T Q G E B}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hl : M.IsLimitOrdinal α) (built : It_wf_branch_d hZF ω α T Q G B) :
     ∃ β U Q' G', It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
   obtain_dep ⟨b, L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model, wf⟩ := built
@@ -206,16 +203,16 @@ theorem it_wf_branch_extend_l {ω c₀ α T Q G E B : M.Domain}
   exact_pack ⟨β, U, Q', G', hβ, next, us, old, L, A, p, H, R, r, d, N, W, P, ls, s, next_limit, target, nt, cone, qs, tips⟩
 
 /-- 非可数共尾度入口只读取枝上各分量已有的实际良基证书。 -/
-theorem it_sigma_extend_l {ω c₀ α κ T Q G E B : M.Domain}
-    (tree : It_tree_d hZF ω c₀ α T Q G E) (b : It_branch_d α T B)
+theoremₛ it_sigma_extend_l {ω c₀ α κ T Q G E B}
+    (tree) (b : It_branch_d α T B)
     (hκ : M.IsCofinality I κ α) (hωκ : M.mem ω κ) (dc : Dc_d I ω)
     (models : ∀ i c, M.mem i B → Rd_entry_d i c Q → It_wf_d I c) :
     ∃ β U Q' G', It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
   exact it_wf_branch_extend_l hZF tree (hκ.hasCofinalSequence.elim fun _ hf => hf.isLimitOrdinal)
     (it_sigma_branch_l hZF tree.omega tree.diagram b hκ hωκ dc models)
 
-theorem it_pruned_extend_l {ω c₀ α T Q G E F a Y V P : M.Domain}
-    (tree : It_tree_d hZF ω c₀ α T Q G E) (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α)
+theoremₛ it_pruned_extend_l {ω c₀ α T Q G E F a Y V P}
+    (tree) (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α)
     (pruned : ∀ i k, M.mem i α → M.mem k α → ∃ j, M.mem j α ∧ Rd_entry_d i j T ∧ (k = j ∨ M.mem k j))
     (realizer : It_realizer_d hZF α Q G Y V P) (wf : Wf_rel_d Y V) :
     ∃ B β U Q' G', It_wf_branch_d hZF ω α T Q G B ∧ M.mem a B ∧
@@ -237,7 +234,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_padding_l {ω c α : M.Domain} (ready : It_source_d hZF ω c)
+theoremₛ it_padding_l {ω c α} (ready : It_source_d hZF ω c)
     (ho : M.IsOrdinal α) (ne : ∃ i, M.mem i α) :
     ∃ T Q G E X R P, It_tree_d hZF ω c α T Q G E ∧ Smdl_d I c X R ∧
       It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P ∧
@@ -251,7 +248,7 @@ theorem it_padding_l {ω c α : M.Domain} (ready : It_source_d hZF ω c)
   exact_pack ⟨T,Q,G,E,X,R,P,{ toIt_tree_core_d := core, sources := sources },code,cone,order⟩
 
 /-- 实际良基根在任意极限长度的恒等迭代，经一般商与坍塌得到极限添枝。 -/
-theorem it_padding_limit_l {ω c α : M.Domain} (ready : It_source_d hZF ω c) (well : It_wf_d I c) (hl : M.IsLimitOrdinal α) :
+theoremₛ it_padding_limit_l {ω c α} (ready) (well : It_wf_d I c) (hl : M.IsLimitOrdinal α) :
     ∃ T Q G E β U Q' G', It_tree_d hZF ω c α T Q G E ∧ It_wf_branch_d hZF ω α T Q G α ∧
       It_limit_extension_d hZF ω c α T Q G E α β U Q' G' := by
   obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready hl.1 hl.2.1
@@ -267,7 +264,7 @@ theorem it_padding_limit_l {ω c α : M.Domain} (ready : It_source_d hZF ω c) (
   exact_pack ⟨T, Q, G, E, β, U, Q', G', tree, built, ext⟩
 
 /-- 同一实例同时满足可数共尾枝选择的延伸条件，起点可指定为任意旧结点。 -/
-theorem it_padding_pruned_l {ω c α F a : M.Domain} (ready : It_source_d hZF ω c) (well : It_wf_d I c)
+theoremₛ it_padding_pruned_l {ω c α F a} (ready well)
     (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α) :
     ∃ T Q G E B β U Q' G', It_tree_d hZF ω c α T Q G E ∧ M.mem a B ∧
       It_wf_branch_d hZF ω α T Q G B ∧ It_limit_extension_d hZF ω c α T Q G E B β U Q' G' := by
@@ -284,8 +281,7 @@ theorem it_padding_pruned_l {ω c α F a : M.Domain} (ready : It_source_d hZF ω
 /-! 同一 padding 树上的全部阶段一次选出良基共尾枝。
 这里复用公共 `it_padding_l` 的同一 diagram、cone 和修剪证明，
 避免逐点调用 `it_padding_pruned_l` 产生彼此不同的树。 -/
-theorem it_padding_choice_l {ω c α F : M.Domain} (ready : It_source_d hZF ω c)
-    (well : It_wf_d I c) (cf : M.IsCofinalOrdinalSequence I F ω α) :
+theoremₛ it_padding_choice_l .. (ready well cf) :
     ∃ T Q G E X R P, It_tree_d hZF ω c α T Q G E ∧ Smdl_d I c X R ∧
       It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P ∧
       ∃ choose : M.Domain → M.Domain,

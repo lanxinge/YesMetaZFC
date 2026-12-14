@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Linear
 import YesMetaZFC.SetTheory.InnerModel.Order.Selection
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Minimum
 /-! # 字典序最小元所用的实际投影与纤维
@@ -21,11 +21,11 @@ noncomputable def po_proj_s (r : Bool) : Delta0BinarySchema 1 where
     | true => kpair0_m (.bound 2) .newest (.bound 1) | false => kpair0_m (.bound 2) (.bound 1) .newest)
   delta0 := deltaₛ .existsMem _ (by cases r <;> exact kpair0_delta_l ..)
 
-theorem po_proj_sat_l (hE : Extensional M) (r : Bool) (ρ : Env M 1) (c a : M.Domain) :
+theoremₛ po_proj_sat_l (hE : Extensional M) (r : Bool) (ρ : Env M 1) (c a : M.Domain) :
     (po_proj_s r).toBinarySchema.denote ρ c a ↔ Po_proj_d r (ρ.bound 0) c a := by
   cases r <;> simp only [schema_eval, po_proj_s, Po_proj_d, Formula.satisfies_existsMem_iff, kpair0_sat_l hE] <;> rfl
 
-theorem po_proj_unique_l (r : Bool) {T c a b : M.Domain} (ha : Po_proj_d r T c a) (hb : Po_proj_d r T c b) : a = b := by
+theoremₛ po_proj_unique_l (r) {T c a b : M.Domain} (ha : Po_proj_d r T c a) (hb : Po_proj_d r T c b) : a = b := by
   obtain_dep ⟨x, _, hx⟩ := ha
   obtain_dep ⟨y, _, hy⟩ := hb
   cases r
@@ -47,21 +47,21 @@ noncomputable def po_arg_s (i : Fin 3) : Delta0BinarySchema 1 where
   delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.atom _ _ _)))))))
 
-theorem po_arg_sat_l (hE : Extensional M) (i : Fin 3) (ρ : Env M 1) (c a : M.Domain) :
+theoremₛ po_arg_sat_l (hE) (i : Fin 3) (ρ c a) :
     (po_arg_s i).toBinarySchema.denote ρ c a ↔ Po_arg_d i (ρ.bound 0) c a := by
   simp only [schema_eval, po_arg_s, Po_arg_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, kpair0_sat_l hE, rd_triple0_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE]
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hi with rfl | rfl | rfl <;> rfl
 
-theorem po_arg_unique_l (i : Fin 3) {T c x y : M.Domain} (hx : Po_arg_d i T c x) (hy : Po_arg_d i T c y) : x = y := by
+theoremₛ po_arg_unique_l (i) {T c x y : M.Domain} (hx : Po_arg_d i T c x) (hy : Po_arg_d i T c y) : x = y := by
   obtain_dep ⟨t, _, p, _, a, _, b, _, d, _, hc, hp, hx⟩ := hx
   obtain_dep ⟨s, _, q, _, a', _, b', _, d', _, hd, hq, hy⟩ := hy
   obtain ⟨_, rfl⟩ := kpair_injective_l M hc hd
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hq
   exact hx.trans hy.symm
 
-theorem po_node_fields_l {T U c a b d : M.Domain} {k} (ht : M.TransitiveSet T) (hc : M.mem c T)
+theoremₛ po_node_fields_l {T U c a b d} {k} (ht : M.TransitiveSet T) (hc : M.mem c T)
     (hn : Pc_node_d k U c a b d) :
     Pc_node_d k T c a b d ∧ ∀ i : Fin 3, Po_arg_d i T c (Fin.cases a (Fin.cases b (fun _ => d)) i) := by
   obtain_dep ⟨t, _, p, _, hn, ⟨q, hq, hp⟩, he⟩ := hn
@@ -86,9 +86,9 @@ variable (hKP : M.Models KP) in
 set_predicate Ps_height_d / ps_height_m (h c) in M using hKP, hKP.1 :=
   ⟪∃ n, (n ∈ h ∨ Formula.satisfies_extensionalEq_iff_eq(n, h)) ∧ ps_rank_formula_l(n, c)⟫
 
-theorem Ps_height_d.valid_l {h c : M.Domain} (hc : Ps_height_d h c) : Ps_valid_d c := hc.imp (fun _ h => h.2)
+theoremₛ Ps_height_d.valid_l {h c : M.Domain} (hc : Ps_height_d h c) : Ps_valid_d c := hc.imp (fun _ h => h.2)
 
-theorem ps_height_unfold_l {h c : M.Domain} (hh : KP.N0_d h) (hc : Ps_height_d h c) :
+theoremₛ ps_height_unfold_l .. (hh : KP.N0_d h) (hc) :
     (∃ T a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
       ∃ T k a b d, Pc_node_d k T c a b d ∧
         (∃ m, M.mem m h ∧ Ps_rank_d m a) ∧ (∃ m, M.mem m h ∧ Ps_rank_d m b) ∧
@@ -100,8 +100,8 @@ theorem ps_height_unfold_l {h c : M.Domain} (hh : KP.N0_d h) (hc : Ps_height_d h
   · exact Or.inr ⟨T, k, a, b, d, hc, ha.imp (fun m hm => ⟨sub m hm.1, hm.2⟩),
       hb.imp (fun m hm => ⟨sub m hm.1, hm.2⟩), hd.imp (fun m hm => ⟨sub m hm.1, hm.2⟩)⟩
 
-theorem ps_height_children_l (hKP : M.Models KP) {h p T c a b d : M.Domain} {k}
-    (hh : KP.N0_d h) (hp : M.SuccessorOf h p) (hc : Ps_height_d h c) (hn : Pc_node_d k T c a b d) :
+theoremₛ ps_height_children_l (hKP : M.Models KP) {h p T c a b d} {k}
+    (hh) (hp : M.SuccessorOf h p) (hc) (hn : Pc_node_d k T c a b d) :
     Ps_height_d p a ∧ Ps_height_d p b ∧ Ps_height_d p d := by
   have lift {c} (hc : ∃ m, M.mem m h ∧ Ps_rank_d m c) : Ps_height_d p c :=
     hc.imp (fun m hm => ⟨((hp m).mp hm.1).imp_right (hKP.1.eq_of_same_members _ _), hm.2⟩)
@@ -121,13 +121,13 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ps_shape_bound_l {T c : M.Domain} (ht : M.TransitiveSet T) (hc : M.mem c T) (hv : Ps_valid_d c) :
+theoremₛ ps_shape_bound_l {T c} (ht : M.TransitiveSet T) (hc : M.mem c T) (hv : Ps_valid_d c) :
     (∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨ ∃ k a b d, Pc_node_d k T c a b d := by
   rcases ps_valid_unfold_l hv with ⟨U, a, ⟨e, _, he, hp⟩, ha⟩ | ⟨U, k, a, b, d, hn, _⟩
   · exact Or.inl ⟨a, ⟨e, (po_pair_bound_l ht hc hp).1, he, hp⟩, ha⟩
   · exact Or.inr ⟨k, a, b, d, (po_node_fields_l ht hc hn).1⟩
 
-theorem po_top_min_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ c, M.mem c X → Ps_valid_d c) (hn : ∃ c, M.mem c X) :
+theoremₛ po_top_min_l (hM : M.Models KPi) {X} (hv : ∀ c, M.mem c X → Ps_valid_d c) (hn : ∃ c, M.mem c X) :
     ∃ T U, M.TransitiveSet T ∧ M.MemberSubset X T ∧ M.MemberSubset U X ∧ (∃ c, M.mem c U) ∧
       ((∀ c, M.mem c U → ∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
         ∃ k, ∀ c, M.mem c U → ∃ a b d, Pc_node_d k T c a b d) ∧
@@ -188,8 +188,8 @@ theorem po_top_min_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ c, M.mem c X �
       exact Or.inr (po_close_l hM (Or.inr (Or.inl ⟨t, (po_pair_bound_l ht (xt c (sub c hc)) hp).1,
         s, (po_pair_bound_l ht (xt d hd) hq).1, a, ha, b, hb, hp, hq, hlt⟩)))
 
-theorem po_leaf_min_l (hM : M.Models KPi) {T X : M.Domain}
-    (hl : ∀ c, M.mem c X → ∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) (hn : ∃ c, M.mem c X) : Po_min_d Po_lt_d X := by
+theoremₛ po_leaf_min_l (hM) {T X}
+    (hl : ∀ c, M.mem c X → ∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) (hn) : Po_min_d Po_lt_d X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := (jh_env_l T).push T
   have proj c a := po_proj_sat_l hKP.1 true ρ c a

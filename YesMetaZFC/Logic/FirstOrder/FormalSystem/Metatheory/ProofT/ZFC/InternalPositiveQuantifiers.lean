@@ -15,19 +15,19 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {bound free : SetContext}
 
-theorem weaken_evaluation {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrier SetSort.set}
+theoremₛ weaken_evaluation {env : Env 𝒩 [] free} {values : Nat → 𝒩.Carrier SetSort.set}
     {input : SetOpenTerm free} (he : TermEvaluates env values input) (value named : 𝒩.Carrier SetSort.set) :
     TermEvaluates (env.pushFree value) (ObjectCodeInstantiation.prepend named values) (input.weakenFree SetSort.set) := by
   simpa only [TermEvaluates, Term.eval_weakenFree, termEqualityCode, term, ObjectCodeInstantiation.term_weakenFree] using he
 
-theorem embedBoundClosed (target : SetContext) {input : SetOpenTerm free} (hi : Evaluates 𝒩 input) :
+theoremₛ embedBoundClosed (target : SetContext) {input : SetOpenTerm free} (hi : Evaluates 𝒩 input) :
     Evaluates 𝒩 (input.embedBoundClosed target) := by
   intro ctx env values hv bs fs _ hf
   rw [Term.embedBoundClosed_substituteMapped]
   exact hi env values hv VariableSubstitution.empty fs (fun entry => nomatch entry) hf
 
 /-- 量词前后的正文通过规范打开等式连接，不复制不同元数的 binder 展开。 -/
-theorem boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {limit : SetTerm bound free} {body : SetFormula (SetSort.set :: bound) free}
     (hl : Evaluates 𝒩 limit) (hb : Positive 𝒩 body) :
     Positive 𝒩 (Formula.LevyBound.boundedExists set_levy_bound limit body) := by
@@ -75,7 +75,7 @@ theorem boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [hOpened, Formula.existsFreeTop_openBoundTop] at hExists
   exact hExists
 
-theorem quantify (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (count : Nat) {limit : SetOpenTerm free}
+theoremₛ quantify (h𝒩) (count : Nat) {limit : SetOpenTerm free}
     {body : SetFormula (QuineEncoding.project_bound_context count) free}
     (hl : Evaluates 𝒩 limit) (hb : Positive 𝒩 body) : Positive 𝒩 (ObjectHorn.quantify count limit body) := by
   induction count with

@@ -15,7 +15,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任一内部正则候选的原生遗传根，在原大壳中的像就是完整的 Hχ。
     因此它在同一背景里有 KP、全内部分离及标记以下的实际统一见证。 -/
-theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
+theoremₛ mh_candidate_root_l {ω θ K c R N d S j χ X κ e T}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ)
     (hK : H_d I θ K) (dst : Smem_d I c K R) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
     (map : Smap_d I ω d c N K j) (wN : M.mem ω N)
@@ -68,12 +68,12 @@ theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
 
 /-- 较早大行完成坍塌后，同一原箭头送出遗传根及其闭性。
     源内 H 的定义与外部完整闭性分别由大行初等性和根限制的初等性保持。 -/
-theorem mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X χ' Y κ κ' c T : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (bt : M.TransitiveSet B) (nt : M.TransitiveSet N)
+theoremₛ mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X χ' Y κ κ' c T}
+    (wf hw) (bt : M.TransitiveSet B) (nt : M.TransitiveSet N)
     (src : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) b B R) (dst : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) d N S)
     (map : Smap_d (kp_pair_l (ZF.modelsKP Z₀)) ω b d B N j)
     (χj : Rd_entry_d χ χ' j) (Xj : Rd_entry_d X Y j) (κj : Rd_entry_d κ κ' j)
-    (hX : Mh_hereditary_d Z₀ src χ X) (trX : M.TransitiveSet X) (kX : M.mem κ X)
+    (hX : Mh_hereditary_d Z₀ src χ X) (trX kX)
     (root : Smem_d (kp_pair_l (ZF.modelsKP Z₀)) c X T)
     (kpX : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z₀)) (R := T) root.1.2.1).Models KP)
     (th : Sc_theory_d (kp_pair_l (ZF.modelsKP Z₀)) ω X T)

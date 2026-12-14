@@ -18,12 +18,12 @@ set_option autoImplicit false
 
 noncomputable def condition : FormulaTemplate.Binary := ObjectPacket.template
 
-theorem condition_delta0 {bound free : SetContext} (packet treeCode : SetTerm bound free) :
+theoremₛ condition_delta0 {bound free} (packet treeCode : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition packet treeCode) := by
   rw [condition, ObjectPacket.template_apply]
   exact ObjectPacket.condition_delta0 _ _
 
-theorem positive (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
+theoremₛ positive (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
   rw [condition, ObjectPacket.template_apply]
   exact ObjectPacket.positive intrinsic_zfc_certificate_core
@@ -33,12 +33,12 @@ theorem positive (packet : Nat) (input : Tree) (h : NatPacket.decode packet = so
         (power_set_operator_theory_subset_relation_plane_theory h)))
     intrinsic_zfc_arithmetic_support.contains_infinity packet input h
 
-theorem negative (packet : Nat) (input : Tree) (h : NatPacket.decode packet ≠ some input) :
+theoremₛ negative (packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
   rw [condition, ObjectPacket.template_apply]
   balance [ObjectPacket.negative intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.toArithmeticSupport]
 
-theorem positive_at_tree (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
+theoremₛ positive_at_tree (packet input) (h : NatPacket.decode packet = some input) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (tree input)) := by
   rw [condition, ObjectPacket.template_apply]
   exact ObjectPacket.positive_at_tree intrinsic_zfc_certificate_core
@@ -48,7 +48,7 @@ theorem positive_at_tree (packet : Nat) (input : Tree) (h : NatPacket.decode pac
         (power_set_operator_theory_subset_relation_plane_theory h)))
     intrinsic_zfc_arithmetic_support.contains_infinity packet input h
 
-theorem negative_at_tree (packet : Nat) (input : Tree) (h : NatPacket.decode packet ≠ some input) :
+theoremₛ negative_at_tree (packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (tree input)) := by
   rw [condition, ObjectPacket.template_apply]
   exact ObjectPacket.negative_at_tree intrinsic_zfc_certificate_core
@@ -58,27 +58,27 @@ theorem negative_at_tree (packet : Nat) (input : Tree) (h : NatPacket.decode pac
 noncomputable def schemaRun (kind : SchemaTemplate.Kind) (n packet : Nat) : Option Tree :=
   (NatPacket.decode packet).bind (SchemaClosure.run kind n)
 
-theorem schemaRun_encode (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
+theoremₛ schemaRun_encode (kind : SchemaTemplate.Kind) (n : Nat) (input) :
     schemaRun kind n (NatPacket.encode input) = SchemaClosure.run kind n input := by
   simp only [schemaRun, NatPacket.decode_encode, Option.bind_some]
 
-theorem schema_separation {n : Nat} (schema : Project.UnarySchema n) :
+theoremₛ schema_separation {n} (schema : Project.UnarySchema n) :
     schemaRun .separation n (NatPacket.encode (ProjectEncode.formula schema.code.erase)) =
       some (ProjectEncode.formula (Axioms.Schema.separation schema).formula) := by
   rw [schemaRun_encode, SchemaClosure.run_separation]
 
-theorem schema_collection {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ schema_collection {n} (schema : Project.BinarySchema n) :
     schemaRun .collection n (NatPacket.encode (ProjectEncode.formula schema.code.erase)) =
       some (ProjectEncode.formula (Axioms.Schema.collection schema).formula) := by
   rw [schemaRun_encode, SchemaClosure.run_collection]
 
-theorem schema_replacement {n : Nat} (schema : Project.BinarySchema n) :
+theoremₛ schema_replacement .. (schema) :
     schemaRun .replacement n (NatPacket.encode (ProjectEncode.formula schema.code.erase)) =
       some (ProjectEncode.formula (Axioms.Schema.replacement schema).formula) := by
   rw [schemaRun_encode, SchemaClosure.run_replacement]
 
 /-- 当前自然数证明解码器的最外层解析直接得到同一个对象连接证明。 -/
-theorem proof_packet {packet : Nat} {certificate : IntrinsicClosedProofCertificate}
+theoremₛ proof_packet {packet} {certificate}
     (h : intrinsic_zfc_nat_decode packet = some certificate) :
     ∃ input, NatPacket.decode packet = some input ∧
       Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (tree input)) := by

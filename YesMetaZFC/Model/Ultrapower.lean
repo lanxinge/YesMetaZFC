@@ -15,7 +15,7 @@ universe u v w x y
 variable {σ : Signature.{u, v, w}} {I : Type x}
 variable (ℳ : Structure.{u, v, w, max x y} σ) (U : Filter I)
 
-theorem nonempty_m : ReducedProduct.Nonempty_m (fun _ : I => ℳ) := by
+theoremₛ nonempty_m : ReducedProduct.Nonempty_m (fun _ : I => ℳ) := by
   intro s
   obtain ⟨a⟩ := ℳ.nonempty s
   exact ⟨fun _ => a⟩
@@ -54,11 +54,11 @@ noncomputable def diagonal_m (hU : U.Proper) : Str_emb ℳ (structure_m ℳ U) w
 /-- 只在完整 Łoś 定理及初等性中消费的见证合同，不影响商结构本身。 -/
 noncomputable def Witness_m : Prop := ReducedProduct.Witness_m (fun _ => ℳ) U (nonempty_m ℳ)
 
-theorem constant_projection_m {b f} (ρ : Env ℳ b f) (i : I) :
+theoremₛ constant_projection_m {b f} (ρ : Env ℳ b f) (i : I) :
     (ρ.map (constant_m ℳ).map).map
       (ReducedProduct.projection_m (fun _ => ℳ) (nonempty_m ℳ) i).map = ρ := rfl
 
-theorem diagonal_elementary_m (hU : U.IsUltrafilter) (hW : Witness_m ℳ U) :
+theoremₛ diagonal_elementary_m (hU : U.IsUltrafilter) (hW : Witness_m ℳ U) :
     (diagonal_m ℳ U hU.1).Elementary_m := by
   intro b f φ ρ
   have k := ReducedProduct.los_m (fun _ => ℳ) U (nonempty_m ℳ) hU hW
@@ -66,12 +66,12 @@ theorem diagonal_elementary_m (hU : U.IsUltrafilter) (hW : Witness_m ℳ U) :
   simp only [constant_projection_m] at k
   simpa only using! (k.trans (U.const_iff_l hU.1 _)).symm
 
-theorem models_iff_m (hU : U.IsUltrafilter) (hW : Witness_m ℳ U) (T : Theory σ) :
+theoremₛ models_iff_m (hU hW) (T : Theory σ) :
     Theory.Models (structure_m ℳ U) T ↔ Theory.Models ℳ T :=
   ((diagonal_m ℳ U hU.1).elementary_models_iff_m (diagonal_elementary_m ℳ U hU hW) T).symm
 
 /-- 主超滤的见证只需取指定指标处的一次存在见证，不需要任何选择原则。 -/
-theorem principal_witness_m (i : I) : Witness_m ℳ (Filter.point_l i) := by
+theoremₛ principal_witness_m (i) : Witness_m ℳ (Filter.point_l i) := by
   intro b f s φ ρ hφ
   obtain ⟨a, ha⟩ := (Filter.point_mem_l i _).mp hφ
   exact ⟨fun _ => a, (Filter.point_mem_l i _).mpr ha⟩

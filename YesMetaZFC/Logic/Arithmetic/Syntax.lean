@@ -28,7 +28,7 @@ noncomputable def numeral_m : Nat → Term signature_m Γ Δ .num
   | 0 => zero_m
   | n + 1 => succ_m (numeral_m n)
 
-@[simp] theorem numeral_subst_m (n : Nat)
+@[simp] theoremₛ numeral_subst_m (n : Nat)
     (ρ : VariableSubstitution signature_m Γ Θ Ξ)
     (τ : VariableSubstitution signature_m Δ Θ Ξ) :
     (numeral_m n).substituteMapped ρ τ = numeral_m n := by
@@ -37,7 +37,7 @@ noncomputable def numeral_m : Nat → Term signature_m Γ Δ .num
   | succ n h => simpa only [numeral_m, succ_m, Term.substituteMapped,
       Arguments.substituteMapped] using congrArg succ_m h
 
-@[simp] theorem numeral_rename_m (n : Nat)
+@[simp] theoremₛ numeral_rename_m (n)
     (ρ : VariableRenaming Γ Θ) (τ : VariableRenaming Δ Ξ) :
     (numeral_m n).renameMapped ρ τ = numeral_m n := by
   rw [Term.renameMapped_eq_substituteMapped, numeral_subst_m]

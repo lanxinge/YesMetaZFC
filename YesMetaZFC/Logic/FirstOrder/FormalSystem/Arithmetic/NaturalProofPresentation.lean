@@ -17,7 +17,7 @@ set_option autoImplicit false
 universe x y
 
 /-- 原正负表示确定任意标准码在所有原理论模型中的真值。 -/
-theorem models_agree {Traw Thilbert : SetTheory}
+theoremₛ models_agree {Traw Thilbert : SetTheory}
     (original : Delta1ProofPresentation Traw Thilbert)
     {ℳ : Structure.{0,0,0,x} signature} {𝒩 : Structure.{0,0,0,y} signature}
     (hℳ : Theory.Models ℳ Traw) (h𝒩 : Theory.Models 𝒩 Traw)
@@ -37,7 +37,7 @@ noncomputable def template (graph : Delta0ProofGraph) : FormulaTemplate.Binary w
   body := ((.fvar .here : SetOpenTerm [.set,.set]) ∈ₘ ωₘ) ∧ₘ
     graph.condition (.fvar .here) (.fvar (.there .here))
 
-theorem template_apply (graph : Delta0ProofGraph) {bound free : SetContext}
+theoremₛ template_apply (graph : Delta0ProofGraph) {bound free}
     (code conclusion : SetTerm bound free) :
     template graph code conclusion = (code ∈ₘ ωₘ) ∧ₘ graph.condition code conclusion := by
   exact congrArg (Formula.conj (code ∈ₘ ωₘ))
@@ -52,8 +52,8 @@ noncomputable def graph (original : Delta0ProofGraph) : Delta0ProofGraph where
     balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, original.delta0]
 
 /-- 自然数 guard 使外层证明码存在量词也有界；分类相对于含 ω 的支撑语言。 -/
-theorem comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeDomain)
-    {bound free : SetContext} (left right : SetTerm bound free) :
+theoremₛ comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeDomain)
+    {bound free} (left right : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound ((graph original).comparison domain left right) := by
   unfold Delta0ProofGraph.comparison
   apply Formula.IsDelta0.guarded_exists ωₘ
@@ -87,9 +87,9 @@ noncomputable def presentation {Traw Thilbert : SetTheory}
       (original.condition_negative h).context_weaken_cons
 
 /-- 对象语义直接排除所有非自然数输入；不是只排除外部无穷码。 -/
-theorem natural_of_satisfied (original : Delta0ProofGraph)
+theoremₛ natural_of_satisfied (original)
     {ℳ : Structure.{0,0,0,x} signature} {bound free : SetContext}
-    (env : Env ℳ bound free) (code conclusion : SetTerm bound free)
+    (env : Env ℳ bound free) (code conclusion)
     (h : ((graph original).condition code conclusion).satisfies env) :
     (code ∈ₘ ωₘ).satisfies env := by
   rw [show (graph original).condition = template original from rfl, template_apply] at h

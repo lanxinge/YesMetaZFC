@@ -24,7 +24,7 @@ structure DerivationEquivalent
 namespace DerivationEquivalent
 
 /-- 推导等价的自反性。 -/
-theorem refl {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ refl {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     (formula : OpenFormula σ free) :
     DerivationEquivalent T Γ formula formula :=
@@ -32,7 +32,7 @@ theorem refl {σ : Signature.{u, v, w}} {free : SortContext σ}
     Derives.Propositional.imp_refl formula⟩
 
 /-- 推导等价的对称性。 -/
-theorem symm {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ symm {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     {left right : OpenFormula σ free}
     (hEquivalent : DerivationEquivalent T Γ left right) :
@@ -40,37 +40,37 @@ theorem symm {σ : Signature.{u, v, w}} {free : SortContext σ}
   ⟨hEquivalent.backward, hEquivalent.forward⟩
 
 /-- 推导等价沿局部上下文包含关系单调。 -/
-theorem context_weaken {σ : Signature.{u, v, w}}
-    {free : SortContext σ} {T : Theory σ}
-    {Γ Δ : Context σ free} {left right : OpenFormula σ free}
+theoremₛ context_weaken ..
+    {free} {T}
+    {Γ Δ} {left right}
     (hSubset : ∀ formula, formula ∈ Γ → formula ∈ Δ)
-    (hEquivalent : DerivationEquivalent T Γ left right) :
+    (hEquivalent) :
     DerivationEquivalent T Δ left right :=
   ⟨hEquivalent.forward.context_weaken hSubset,
     hEquivalent.backward.context_weaken hSubset⟩
 
 /-- 推导等价沿理论扩张单调。 -/
-theorem theory_weaken {σ : Signature.{u, v, w}}
+theoremₛ theory_weaken {σ : Signature.{u, v, w}}
     {free : SortContext σ} {T U : Theory σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
     (hTheory : Theory.Extends U T)
-    (hEquivalent : DerivationEquivalent T Γ left right) :
+    (hEquivalent) :
     DerivationEquivalent U Γ left right :=
   ⟨hEquivalent.forward.theory_weaken hTheory,
     hEquivalent.backward.theory_weaken hTheory⟩
 
 /-- 同时扩大理论与局部上下文。 -/
-theorem monotone {σ : Signature.{u, v, w}}
-    {free : SortContext σ} {T U : Theory σ}
-    {Γ Δ : Context σ free} {left right : OpenFormula σ free}
-    (hTheory : Theory.Extends U T)
+theoremₛ monotone ..
+    {free} {T U}
+    {Γ Δ} {left right}
+    (hTheory)
     (hContext : ∀ formula, formula ∈ Γ → formula ∈ Δ)
-    (hEquivalent : DerivationEquivalent T Γ left right) :
+    (hEquivalent) :
     DerivationEquivalent U Δ left right :=
   (hEquivalent.theory_weaken hTheory).context_weaken hContext
 
 /-- 空理论、空上下文中的等价可用于任意背景。 -/
-theorem of_empty {σ : Signature.{u, v, w}}
+theoremₛ of_empty {σ : Signature.{u, v, w}}
     {free : SortContext σ} {T : Theory σ} {Γ : Context σ free}
     {left right : OpenFormula σ free}
     (hEquivalent :
@@ -83,7 +83,7 @@ theorem of_empty {σ : Signature.{u, v, w}}
       simp at hMember)
 
 /-- 推导等价的传递性。 -/
-theorem trans {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ trans {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     {left middle right : OpenFormula σ free}
     (hLeftMiddle : DerivationEquivalent T Γ left middle)
@@ -93,7 +93,7 @@ theorem trans {σ : Signature.{u, v, w}} {free : SortContext σ}
     hMiddleRight.backward.imp_trans hLeftMiddle.backward⟩
 
 /-- 双向蕴含合成为原生双条件。 -/
-theorem to_iff {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ to_iff {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     {left right : OpenFormula σ free}
     (hEquivalent : DerivationEquivalent T Γ left right) :
@@ -105,7 +105,7 @@ theorem to_iff {σ : Signature.{u, v, w}} {free : SortContext σ}
       (Derives.assumption List.mem_cons_self))
 
 /-- 原生双条件展开为两个方向的蕴含。 -/
-theorem of_iff {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ of_iff {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     {left right : OpenFormula σ free}
     (hIff : Derives T Γ (.iff left right)) :
@@ -119,7 +119,7 @@ theorem of_iff {σ : Signature.{u, v, w}} {free : SortContext σ}
       (Derives.assumption List.mem_cons_self)
 
 /-- 否定保持推导等价。 -/
-theorem neg_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ neg_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     {left right : OpenFormula σ free}
     (hEquivalent : DerivationEquivalent T Γ left right) :
@@ -145,7 +145,7 @@ theorem neg_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
       (Derives.assumption (by simp))
 
 /-- 蕴含对前件反变、对后件协变。 -/
-theorem imp_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
+theoremₛ imp_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
     {T : Theory σ} {Γ : Context σ free}
     {left₁ left₂ right₁ right₂ : OpenFormula σ free}
     (hLeft : DerivationEquivalent T Γ left₁ left₂)
@@ -178,11 +178,8 @@ theorem imp_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
       (initial := [left₁, .imp left₂ right₂])).imp_elim hRight₂
 
 /-- 合取逐分量保持推导等价。 -/
-theorem conj_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
-    {T : Theory σ} {Γ : Context σ free}
-    {left₁ left₂ right₁ right₂ : OpenFormula σ free}
-    (hLeft : DerivationEquivalent T Γ left₁ left₂)
-    (hRight : DerivationEquivalent T Γ right₁ right₂) :
+theoremₛ conj_congr ..
+    (hLeft hRight) :
     DerivationEquivalent T Γ (.conj left₁ right₁) (.conj left₂ right₂) := by
   constructor
   · apply Derives.imp_intro
@@ -199,11 +196,8 @@ theorem conj_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
       (hRight.backward.context_weaken_cons.imp_elim hSource.conj_elim_right)
 
 /-- 析取逐分量保持推导等价。 -/
-theorem disj_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
-    {T : Theory σ} {Γ : Context σ free}
-    {left₁ left₂ right₁ right₂ : OpenFormula σ free}
-    (hLeft : DerivationEquivalent T Γ left₁ left₂)
-    (hRight : DerivationEquivalent T Γ right₁ right₂) :
+theoremₛ disj_congr ..
+    (hLeft hRight) :
     DerivationEquivalent T Γ (.disj left₁ right₁) (.disj left₂ right₂) := by
   constructor
   · apply Derives.imp_intro
@@ -228,7 +222,7 @@ theorem disj_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
             (Derives.assumption List.mem_cons_self))
 
 /-- 双条件等价于两个方向蕴含的合取。 -/
-theorem iff_conjunction {σ : Signature.{u, v, w}}
+theoremₛ iff_conjunction {σ : Signature.{u, v, w}}
     {free : SortContext σ} {T : Theory σ} {Γ : Context σ free}
     (left right : OpenFormula σ free) :
     DerivationEquivalent T Γ (.iff left right)
@@ -251,11 +245,8 @@ theorem iff_conjunction {σ : Signature.{u, v, w}}
         (Derives.assumption List.mem_cons_self)
 
 /-- 双条件逐分量保持推导等价。 -/
-theorem iff_congr {σ : Signature.{u, v, w}} {free : SortContext σ}
-    {T : Theory σ} {Γ : Context σ free}
-    {left₁ left₂ right₁ right₂ : OpenFormula σ free}
-    (hLeft : DerivationEquivalent T Γ left₁ left₂)
-    (hRight : DerivationEquivalent T Γ right₁ right₂) :
+theoremₛ iff_congr ..
+    (hLeft hRight) :
     DerivationEquivalent T Γ (.iff left₁ right₁) (.iff left₂ right₂) :=
   (iff_conjunction left₁ right₁).trans
     ((imp_congr hLeft hRight).conj_congr (imp_congr hRight hLeft) |>.trans

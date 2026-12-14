@@ -10,7 +10,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 整个源函数池由根箭头搬运。目标中的任意新函数也由内部全称式覆盖。 -/
-theorem cl_ordinal_pool_image_l {ω c X R d Y S j κ θ F G : M.Domain}
+theoremₛ cl_ordinal_pool_image_l {ω c X R d Y S j κ θ F G}
     (hw : M.IsOmega ω) (src : Smem_d I c X R) (dst : Smem_d I d Y S)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (map : Smap_d I ω c d X Y j) (kθ : Rd_entry_d κ θ j) (fg : Rd_entry_d F G j)
@@ -34,12 +34,12 @@ theorem cl_ordinal_pool_image_l {ω c X R d Y S j κ θ F G : M.Domain}
   exact ⟨inY,(read.mp (point g inY)).mp h⟩
 
 /-- (1.3) 用在任何从真实 Pmax 条件得到的良基行。所需函数池来自条件自身并随根腿运输。 -/
-theorem co_successor_height_l {ω Ω z q c X R κ J P j H d Y S l ζ : M.Domain}
-    (wf : _root_.WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ co_successor_height_l {ω Ω z q c X R κ J P j H d Y S l ζ}
+    (wf : _root_.WellFounded M.mem) (hw)
     (Q : Co_pmax_condition_d Z ω Ω z q)
     (src : Co_row_d Z ω c X R κ J P) (map : Smap_d I ω Q.c c Q.D X j)
     (kκ : Rd_entry_d Q.k.val κ j)
-    (dst : Smem_d I d Y S) (trY : M.TransitiveSet Y)
+    (dst trY)
     (succ : Il_succ_d I ω c X R κ J H d Y S l) (kζ : Rd_entry_d κ ζ l) :
     M.mem ζ X := by
   obtain_dep ⟨F,fD,pool⟩ := co_ordinal_function_space_l Z Q hw
@@ -51,13 +51,12 @@ theorem co_successor_height_l {ω Ω z q c X R κ J P j H d Y S l ζ : M.Domain}
     src.ideal_mem src.kp sep src.theory src.uniform succ src.limit.1 src.limit.2.1 kζ gX gp).1
 
 /-- 完整历史中紧接行的临界点属于前一行。整个比较使用原历史的根腿、后继腿和实际滤子。 -/
-theorem co_history_successor_height_l {ω Ω z q P α T N G H i k b X R d Y S f g h η ν : M.Domain}
-    (wf : _root_.WellFounded M.mem) (hw : M.IsOmega ω) (Q : Co_pmax_condition_d Z ω Ω z q)
+theoremₛ co_history_successor_height_l {ω Ω z q P α T N G H i k b X R d Y S f g h η ν}
+    (wf hw Q)
     (root : Co_row_d Z ω Q.c Q.D Q.R Q.k.val Q.J.val P)
     (hist : Co_trans_history_d Z ω z Q.c Q.k.val Q.J.val α T N G H)
     (sk : M.SuccessorOf k i) (ib : Rd_entry_d i b N) (kd : Rd_entry_d k d N)
-    (src : Smem_d I b X R) (dst : Smem_d I d Y S)
-    (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
+    (src : Smem_d I b X R) (dst trX trY)
     (zf : It_map_d G z i f) (ig : It_map_d G i k g) (zh : It_map_d G z k h)
     (kη : Rd_entry_d Q.k.val η f) (kν : Rd_entry_d Q.k.val ν h) :
     M.mem ν X := by

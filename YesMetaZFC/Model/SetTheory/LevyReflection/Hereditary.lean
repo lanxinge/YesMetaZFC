@@ -21,12 +21,12 @@ local_alias "I" => kp_pair_l k
 private set_predicate Lr_small_d / lr_small_m (x κ) in M using I, Z.1 :=
   ⟪Formula.satisfies_isCardinal_iff(κ) ∧ Hmem_d(κ,x)⟫
 
-theorem ZFC.lr_hereditary_l {ω : M.Domain} (hw : M.IsOmega ω) (Φ : List Lr_formula) (A : M.Domain) :
+theoremₛ ZFC.lr_hereditary_l {ω} (hw : M.IsOmega ω) (Φ : List Lr_formula) (A : M.Domain) :
     ∃ δ V, V_d I δ V ∧ M.IsLimitOrdinal δ ∧ M.mem ω δ ∧ H_d I δ V ∧ M.mem A V ∧
       ∀ p ∈ Φ, Lr_reflect_d p.2.val V := by
   let φ : UnarySchema 1 := ⟨closedₛ lr_small_m (.bound 1) .newest⟩
   let L := Φ.flatMap (fun p : Lr_formula => @lr_queries_l p.1 p.2.val p.2.property)
-  obtain_dep ⟨D, pair⟩ := KP.exists_pair k A ω
+  obtainₛ D, pair := ⟪{A, ω}⟫
   obtain_dep ⟨δ, V, hv, lim, dv, closed⟩ := ZF.lr_closed_layer_l I Z hw (⟨1, φ⟩ :: L) D
   have tr := v_transitive_l I hv
   have wδ := ZF.v_ordinal_height_l Z hv (hw.isOrdinal k) (tr D dv ω ((pair ω).mpr (.inr rfl)))

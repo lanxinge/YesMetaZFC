@@ -37,7 +37,7 @@ set_predicate It_ladder_native_d / it_ladder_m (ω B Q G H D f) in M using hKP, 
 
 end
 
-theorem it_ladder_delta_l {d} (ω B Q G H D f : Term d) : (it_ladder_m ω B Q G H D f).IsDelta0 :=
+theoremₛ it_ladder_delta_l {d} (ω B Q G H D f : Term d) : (it_ladder_m ω B Q G H D f).IsDelta0 :=
 by
   unfold it_ladder_m
   repeat first
@@ -45,21 +45,21 @@ by
     | apply Formula.IsDelta0.conj | apply Formula.IsDelta0.forallMem
     | apply Formula.IsDelta0.existsMem | apply Formula.IsDelta0.imp
 
-theorem it_ladder_sat_l (hKP : M.Models KP) {d} (η : Env M d) (ω B Q G H D f : Term d) :
+theoremₛ it_ladder_sat_l (hKP : M.Models KP) .. (η : Env M d) (ω B Q G H D f) :
     Formula.satisfies η (it_ladder_m ω B Q G H D f) ↔
       It_ladder_d (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (H.eval η) (D.eval η) (f.eval η) := by
   simp (disch := first | assumption | exact hKP.1) only [it_ladder_read_l, It_ladder_native_d, It_ladder_d]
   exact ⟨fun ⟨f, nodes, steps⟩ => ⟨f, nodes, fun n m u v hn hm hu hv => steps n hn m hm u hu v hv⟩,
     fun ⟨f, nodes, steps⟩ => ⟨f, nodes, fun n hn m hm u hu v hv => steps n m u v hn hm hu hv⟩⟩
 
-private theorem it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R f : M.Domain}
+private theoremₛ it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R f}
     (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (system : It_system_d B L Q G D p A R) (ff : Fn0_d ω D f)
     (steps : ∀ n m u v, M.SuccessorOf m n → Rd_entry_d n u f → Rd_entry_d m v f → Di_step_d p A R u v) :
     ∃ H, It_ladder_d ω B Q G H D f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨U, us⟩ := KP.exists_pair (ZF.modelsKP hZF) Q G
-  obtain_dep ⟨W, ws⟩ := KP.exists_pair (ZF.modelsKP hZF) U D
+  obtainₛ U, us := ⟪{Q, G}⟫
+  obtainₛ W, ws := ⟪{U, D}⟫
   obtain_dep ⟨H, trans, hWH, _⟩ := ZF.tc_exists_l I hZF W
   have hUH := trans W hWH U ((ws U).mpr (Or.inl rfl))
   have hD := trans W hWH D ((ws D).mpr (Or.inr rfl))
@@ -89,9 +89,9 @@ private theorem it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R f 
     exact_pack ⟨i, ij.1, j, ij.2, x, xz.1, y, yH, a, ag.1, g, ag.2, z, xz.2,
       ux, vy, pair, ha, hxz, ((mx.2 y z).mp hyz).2.2⟩
 
-theorem It_ill_branch_d.ladder_l (hZF : M.Models ZF) {ω α T Q G B : M.Domain}
+theoremₛ It_ill_branch_d.ladder_l (hZF) {ω α T Q G B}
     (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
-    (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+    (members)
     (bad : It_ill_branch_d hZF ω α T Q G B) : ∃ H D f, It_ladder_d ω B Q G H D f := by
   obtain_dep ⟨_, L, D, p, A, R, q, c, N, V, _, system, _, limit, _, ill⟩ := bad
   have descent : ∃ f, Fn0_d ω D f ∧ ∀ n m u v, M.SuccessorOf m n →
@@ -110,9 +110,8 @@ set_predicate It_climb_d / it_climb_m (ω f) in M :=
       (∃ i j x y, kpair0_sat_l(u,i,x) ∧ kpair0_sat_l(v,j,y) ∧ i ∈ j))⟫
 
 /-- 从长度 ω 的不良基极限提取严格移到后面结点的实际下降链。 -/
-theorem It_ill_branch_d.climb_l (hZF : M.Models ZF) {ω T Q G B : M.Domain}
-    (hw : M.IsOmega ω) (tree : It_order_d ω T) (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
-    (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+theoremₛ It_ill_branch_d.climb_l (hZF) {ω T Q G B}
+    (hw : M.IsOmega ω) (tree : It_order_d ω T) (dc members)
     (bad : It_ill_branch_d hZF ω ω T Q G B) :
     ∃ H D f, It_ladder_d ω B Q G H D f ∧ It_climb_d ω f := by
   obtain_dep ⟨branch,L,D,p,A,R,q,c,N,V,ls,system,_,limit,_,ill⟩ := bad
@@ -150,7 +149,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P : M.Domain}
+theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
     (hw : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (branch : It_branch_d α T B)
     (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R)
     (ladder : It_ladder_d ω B Q G H D f) (target : Smem_d I d N W) :
@@ -165,8 +164,7 @@ theorem It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P : M.Domain}
     obtain_dep ⟨i, hi, x, _, c, _, X, _, S, _, pair, hc, code, hx⟩ := ladder.2.1 u hu
     exact (system.tags.nodes u).mpr ⟨i, x, hi, pair, c, X, S, hc, code, hx⟩
   obtain_dep ⟨r, rf, rs, _⟩ := (cone.realizer_l hZF hw).map_l hZF diagram branch.subset system
-  obtain_dep ⟨v, vf, vs⟩ := ZF.exists_compositionFunction hZF I
-    (fn0_function_l (ZF.modelsKP hZF) (ladder.1.mono_target_l sub)) (fn0_function_l (ZF.modelsKP hZF) rf)
+  obtainₛ v, vf, vs := ⟪r ∘ f⟫ via (fn0_function_l (ZF.modelsKP hZF) (ladder.1.mono_target_l sub)), (fn0_function_l (ZF.modelsKP hZF) rf)
   have read {u i x g y} (pair : KPair_d M u i x) (hg : Rd_entry_d i g P) (hy : Rd_entry_d u y r) : Rd_entry_d x y g := by
     obtain_dep ⟨_, j, z, g', pair', hg', hzy⟩ := (rs u y).mp hy
     obtain_dep ⟨eqi, eqx⟩ := kpair_injective_l M pair' pair
@@ -230,14 +228,14 @@ noncomputable def It_hull_return_d (hZF : M.Models ZF) (ω o c X T Q G E L B b :
     It_return_at_d hZF ω o T Q₀ G₀ c X π₀ b ∧ b ≠ B ∧
     ∀ i, ∃ x, M.mem x A ∧ Rd_entry_d x (v i) π
 
-theorem It_hull_return_d.branch_l (hZF : M.Models ZF) {ω o c X T Q G E L B b : M.Domain}
+theoremₛ It_hull_return_d.branch_l (hZF : M.Models ZF) {ω o c X T Q G E L B b : M.Domain}
     {n} {v : Fin n → M.Domain} (h : It_hull_return_d hZF ω o c X T Q G E L B b v) :
     It_branch_d ω T b ∧ b ≠ B := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ret, ne, _⟩ := h
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, branch, _⟩ := ret
   exact ⟨branch, ne⟩
 
-theorem it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B : M.Domain}
+theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
     (nice : It_pnice_d (ZFC.models_zf_l hZFC) ω c ω T Q G E L)
     (models : ∀ i d, Rd_entry_d i d Q → It_mem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d)
     (mx : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
@@ -313,7 +311,7 @@ theorem it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B : M.Do
     exact ⟨Y₀,S₀,my₀,sy₀.transitive⟩
   obtain_dep ⟨X₀, R₀, _, π₀, mx₀, sx, hXX, restrict, emb⟩ := ep_set_source_pull_l hZF sa su ma mu hj hcc mx source
   obtain_dep ⟨e, injection⟩ := count
-  obtain ⟨e₀, er⟩ := ZF.exists_restriction hZF I e X₀
+  obtainₛ e₀, er := ⟪e ↾ X₀⟫ using I
   have cx : M.CardinalLessOrEqual I X₀ ω := ⟨e₀, er.isSetFunctionFromTo injection.1
     (sa.transitive X₀ (hj.1.1.input_mem_of_pairMember hXX)),
     fun x y z hx hy => injection.2 x y z ((er.2 x z).mp hx).2 ((er.2 y z).mp hy).2⟩

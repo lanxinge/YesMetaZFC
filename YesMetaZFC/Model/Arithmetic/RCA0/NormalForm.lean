@@ -15,7 +15,7 @@ local_alias "N" => Logic.Arithmetic.Z2.sort_m.num
 variable {L : Structure.{0,0,0,u} τ} {Δ Θ : SortContext τ}
 local_alias "D" => Z2.num_l L
 
-private theorem lift_sat_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) (η : Env L [] Δ) (ν : Env L [] Θ)
+private theoremₛ lift_sat_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) (η : Env L [] Δ) (ν : Env L [] Θ)
     (same : ∀ {s} (v : Variable Δ s), ν.freeVal (r v) = η.freeVal v) (b i y : D) :
     (lift_m r φ).satisfies (((ν.pushBound b).pushBound i).pushBound y) ↔ φ.satisfies ((η.pushBound i).pushBound y) := by
   let μ := ((ν.pushBound b).pushBound i).pushBound y
@@ -30,7 +30,7 @@ private theorem lift_sat_m (r : VariableRenaming Δ Θ) (φ : Matrix_m Δ) (η :
   · exact fun v => same v
 
 /-- 收集闭句所量化的参数、初段与见证都取自给定模型。 -/
-theorem collect_iff_m (φ : Matrix_m Δ) : (collect_m φ).TrueIn L ↔ ∀ (η : Env L [] Δ) (K : D),
+theoremₛ collect_iff_m (φ) : (collect_m φ).TrueIn L ↔ ∀ (η : Env L [] Δ) (K : D),
     (∀ i : D, Z2.lt_l i K → ∃ y : D, φ.satisfies ((η.pushBound i).pushBound y)) →
     ∃ b : D, ∀ i : D, Z2.lt_l i K → ∃ y : D, Z2.lt_l y b ∧ φ.satisfies ((η.pushBound i).pushBound y) := by
   have eval (η : Env L [] Δ) (K : D) :
@@ -53,14 +53,14 @@ theorem collect_iff_m (φ : Matrix_m Δ) : (collect_m φ).TrueIn L ↔ ∀ (η :
   rw [← e]
   balance [Iff.mpr, eval, h]
 
-private theorem cap_sat_m (φ : Matrix_m Δ) (η : Env L [] Δ) (K n : D) :
+private theoremₛ cap_sat_m (φ η) (K n : D) :
     (cap_m φ).satisfies ((η.pushFree K).pushFree n) ↔ ∃ b : D, ∀ i : D, Z2.lt_l i n → Z2.lt_l i K →
       ∃ y : D, Z2.lt_l y b ∧ φ.satisfies ((η.pushBound i).pushBound y) := by
   have e := lift_sat_m (Θ := N :: N :: Δ) (fun v => .there (.there v)) φ η ((η.pushFree K).pushFree n) (fun _ => rfl)
   simp only [cap_m, Formula.satisfies, Internal.all_m, Internal.ex_m, Z2.lt_sat_m, e]
   rfl
 
-theorem bounded_m (h : Theory.Models L ParamInd.theory_m) (φ : Matrix_m Δ) (hφ : Bounded_m φ) (η : Env L [] Δ) (K : D)
+theoremₛ bounded_m (h : Theory.Models L ParamInd.theory_m) (φ) (hφ : Bounded_m φ) (η K)
     (hit : ∀ i : D, Z2.lt_l i K → ∃ y : D, φ.satisfies ((η.pushBound i).pushBound y)) :
     ∃ b : D, ∀ i : D, Z2.lt_l i K → ∃ y : D, Z2.lt_l y b ∧ φ.satisfies ((η.pushBound i).pushBound y) := by
   have hO := Internal.qf_m h
@@ -85,7 +85,7 @@ theorem bounded_m (h : Theory.Models L ParamInd.theory_m) (φ : Matrix_m Δ) (h�
   exact ⟨b, fun i hi => hb i hi hi⟩
 
 /-- 原环境中有限个绑定、自由参数均以新自由槽命名，不在载体上选取代表函数。 -/
-private theorem slots_m {Γ Δ : SortContext τ} (η : Env L Γ Δ) :
+private theoremₛ slots_m {Γ Δ} (η : Env L Γ Δ) :
     ∃ (Θ : SortContext τ) (ν : Env L [] Θ) (b : VariableRenaming Γ Θ) (f : VariableRenaming Δ Θ),
       (∀ {s} (i : Variable Γ s), ν.freeVal (b i) = η.boundVal i) ∧
       (∀ {s} (i : Variable Δ s), ν.freeVal (f i) = η.freeVal i) := by
@@ -101,8 +101,8 @@ private theorem slots_m {Γ Δ : SortContext τ} (η : Env L Γ Δ) :
     intro t i; cases i with | here => rfl | there i => exact hb i
 
 /-- 外层环境任意时收集自由首槽的数值见证，供归一化有界全称使用。 -/
-theorem uniform_m (h : Theory.Models L ParamInd.theory_m) {Γ Δ : SortContext τ}
-    (p : Formula τ (N :: Γ) (N :: Δ)) (hp : Bounded_m p) (η : Env L Γ Δ) (K : D)
+theoremₛ uniform_m (h) {Γ Δ : SortContext τ}
+    (p : Formula τ (N :: Γ) (N :: Δ)) (hp : Bounded_m p) (η K)
     (hit : ∀ i : D, Z2.lt_l i K → ∃ w : D, p.satisfies ((η.pushBound i).pushFree w)) :
     ∃ b : D, ∀ i : D, Z2.lt_l i K → ∃ w : D, Z2.lt_l w b ∧ p.satisfies ((η.pushBound i).pushFree w) := by
   obtain_dep ⟨Θ, ν, b, f, eb, ef⟩ := slots_m η
@@ -147,7 +147,7 @@ noncomputable def Approx_d (φ : Formula τ Γ Δ) (θ : Formula τ Γ (N :: Δ)
     (φ.satisfies η → ∃ b : Z2.num_l L, ∀ w : Z2.num_l L, Z2.le_l b w → θ.satisfies (η.pushFree w))
 
 /-- 见证界充分大时，有界矩阵保持为真。 -/
-theorem approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
+theoremₛ approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
     ∃ θ, Bounded_m θ ∧ Approx_d.{u} φ θ := by
   induction h with
   | @bounded _ _ φ hb =>
@@ -213,7 +213,7 @@ theorem approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
       exact (Internal.ex_m _ _ _).mpr ⟨u, PA.le_trans_m hO ub hw, (eval w i u).mpr hu⟩
 
 /-- 正存在公式可用一个数见证和有界矩阵表示。 -/
-theorem exists_bounded_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
+theoremₛ exists_bounded_m .. (h) :
     ∃ θ : Formula τ Γ (N :: Δ), Bounded_m θ ∧
       ∀ (L : Structure.{0,0,0,u} τ), Theory.Models L ParamInd.theory_m → ∀ η : Env L Γ Δ,
         (∃ w : Z2.num_l L, θ.satisfies (η.pushFree w)) ↔ φ.satisfies η := by
@@ -225,7 +225,7 @@ theorem exists_bounded_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
   obtain_dep ⟨b, hb⟩ := complete h
   exact ⟨b, hb b (PA.le_refl_m (Fragment.robinson_m (Internal.qf_m hL)) _)⟩
 
-theorem internal_normal_forms_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
+theoremₛ internal_normal_forms_m .. (h) :
     ∃ p q : Formula τ Γ Δ, Sigma1_m p ∧ Pi1_m q ∧
       ∀ (L : Structure.{0,0,0,u} τ), Theory.Models L ParamInd.theory_m → ∀ η : Env L Γ Δ,
         (p.satisfies η ↔ φ.satisfies η) ∧ (q.satisfies η ↔ ¬φ.satisfies η) := by
@@ -238,7 +238,7 @@ theorem internal_normal_forms_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
   exact ⟨ok, (not_exists).symm.trans (not_congr ok)⟩
 
 /-- 任意非空标准数域集族均可直接使用同一正规形。 -/
-theorem normal_forms_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
+theoremₛ normal_forms_m .. (h) :
     ∃ p q : Formula τ Γ Δ, Sigma1_m p ∧ Pi1_m q ∧
       ∀ (C : (Nat → Prop) → Prop) (hC : Nonempty {P // C P}) (η : Env (Z2.set_structure_l standard_m C hC) Γ Δ),
         (p.satisfies η ↔ φ.satisfies η) ∧ (q.satisfies η ↔ ¬φ.satisfies η) := by

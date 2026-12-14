@@ -23,7 +23,7 @@ variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)
   (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ V) (cover : M.MemberSubset V N)
 include limit rank cover
 
-theorem ct_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
+theoremₛ ct_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
     (hw : M.mem w.val V) (ha : M.mem a.val V) :
     Ct_cond_d J w W a ↔ Ct_cond_d I w.val W.val a.val := by
   have count (z : (𝒩).Domain) (hz : M.mem z.val a.val) :
@@ -37,8 +37,7 @@ theorem ct_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
     fun h z hz => (count z hz).mpr (h z.val hz)⟩
 
 /-- 对任意给定低秩塔，目标的相容性见证就是背景中的真实共同加强。 -/
-theorem ct_compatible_native_l (w W a b : (𝒩).Domain) (hω : M.IsOmega w.val)
-    (hw : M.mem w.val V) (hW : M.mem W.val V) :
+theoremₛ ct_compatible_native_l (w W a b : (𝒩).Domain) (hω hw) (hW : M.mem W.val V) :
     Ct_compatible_d J w W a b ↔ Ct_compatible_d I w.val W.val a.val b.val := by
   constructor
   · rintro ⟨c,hc,ca,cb⟩
@@ -66,7 +65,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从同一实际强性见证生成目标内坏壳集合，完整平稳判据与背景等价。 -/
-theorem bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E : M.Domain}
+theoremₛ bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E}
     (hω : M.IsOmega ω) (strong : Wd_closed_strength_d hZF ω κ L X R₀ A₀ V N S₀ B₀ i κ')
     (rank : V_d I L V) (limit : M.IsLimitOrdinal L) (hκL : M.mem κ L) (hωL : M.mem ω L)
     (rankK : V_d I κ K) (power : M.IsPowerSetOf U K) (subE : M.MemberSubset E K) :

@@ -12,22 +12,15 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 若包含种子的集合也容纳每一步后继，则它包含整条内部 ω 链的并。 -/
-theorem Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B} (hw : M.IsOmega ω)
     (hQ : M.IsSetFunctionFromTo I Q ω P) (hz : ∀ z, (∀ x, ¬ M.mem x z) → M.PairMember I z A Q)
     (hu : Cc_union_d I Q N) (hAB : M.MemberSubset A B)
     (step : ∀ i j E C, M.SuccessorOf j i → M.PairMember I i E Q → M.PairMember I j C Q →
       M.MemberSubset E B → M.MemberSubset C B) : M.MemberSubset N B := by
-  let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push B
-  let ψ : UnarySchema 2 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
-    (Formula.subset .newest (.bound 2))) }
-  have sat i : ψ.denote η i ↔ ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
-    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]
-    rfl
   have bound : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
     apply hw.induction (fun i => ∀ C, M.PairMember I i C Q → M.MemberSubset C B)
-    · obtain ⟨U, hU⟩ := ZF.separation_exists_d Z ψ η ω
-      exact ⟨U, fun i => (hU i).trans (and_congr_right fun _ => sat i)⟩
+    · obtainₛ U, hU := ⟪i ∈ ω | ∀ C, ⟨i, C⟩[_] ∈ Q → C ⊆ B⟫ using I
+      exact ⟨U, hU⟩
     · intro z he C hC
       exact hQ.1.2 z A C (hz z he) hC ▸ hAB
     · intro i hi ih j hji C hj
@@ -37,28 +30,26 @@ theorem Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B : M.Domain} 
   obtain_dep ⟨i, C, hi, hx⟩ := (hu x).mp hx
   balance [bound, hQ.input_mem_of_pairMember]
 
-theorem ZF.fc_hull_chain_l (hZF : M.Models ZF) {ω X T D K A} (hω : M.IsOmega ω)
+theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
     (hK : M.IsSetFunctionFromTo I K D X) (hA : M.MemberSubset A X) : ∃ P Q N,
     M.IsPowerSetOf P X ∧ M.IsSetFunctionFromTo I Q ω P ∧
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e A Q) ∧
       (∀ i j B C, M.SuccessorOf j i → M.PairMember I i B Q → M.PairMember I j C Q → Fc_step_d I ω T K B C) ∧
       Cc_union_d I Q N ∧ Fc_hull_d I ω X T K A N := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
-  let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push K
-  let φ : BinarySchema 3 := { code := closedₛ fc_step_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ B C : φ.denote ρ B C ↔ Fc_step_d I ω T K B C := readₛ fc_step_sat_l I hZF.1 _ _ _ _ _ _
-  obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P)
-    (fun B hB => (ZF.fc_step_exists_l I hZF hK ((hP B).mp hB)).elim fun C hC => ⟨C, (hφ B C).mpr hC.1⟩)
-    (fun B _ C E hC hE => hZF.1.eq_of_same_members C E (fun x => ((hφ B C).mp hC x).trans ((hφ B E).mp hE x).symm))
-    (fun B C hB hC => (hP C).mpr (fun x hx => (((hφ B C).mp hC x).mp hx).elim
-      ((hP B).mp hB x) (fun ⟨_, _, _, _, _, _, _, _, hx⟩ => hK.output_mem_of_pairMember hx)))
+  obtainₛ P, hP := ⟪𝒫(X)⟫
+  obtainₛ G, hG, hg := ⟪B ∈ P ↦ C ∈ P | Fc_step_d(ω, T, K, B, C)⟫ using I
+  case total => exact fun B hB => (ZF.fc_step_exists_l I hZF hK ((hP B).mp hB)).elim fun C hC => ⟨C, hC.1⟩
+  case unique => exact fun B _ C E hC hE => hZF.1.eq_of_same_members C E (fun x => (hC x).trans (hE x).symm)
+  case bound =>
+    exact fun B C hB hC => (hP C).mpr (fun x hx => ((hC x).mp hx).elim
+      ((hP B).mp hB x) (fun ⟨_, _, _, _, _, _, _, _, hx⟩ => hK.output_mem_of_pairMember hx))
   obtain_dep ⟨Q, hQ, hz, hs⟩ := ZFC.iterate_l I hZF hω hG ((hP A).mpr hA)
   have step i j B C (hij : M.SuccessorOf j i) (hi : M.PairMember I i B Q) (hj : M.PairMember I j C Q) :
-      Fc_step_d I ω T K B C := (hφ B C).mp ((hg B C).mp (hs i j B C hij hi hj)).2
+      Fc_step_d I ω T K B C := ((hg B C).mp (hs i j B C hij hi hj)).2
   have mono := ZF.cc_increasing_of_successor_l I hZF hω hQ
     (fun i j B C hij hi hj x hx => (step i j B C hij hi hj x).mpr (Or.inl hx))
-  obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
-  obtain ⟨N, hN⟩ := KP.exists_union (ZF.modelsKP hZF) R
+  obtainₛ R, hR := ⟪ranₛ(Q)⟫
+  obtainₛ N, hN := ⟪⋃R⟫
   have hu : Cc_union_d I Q N := fun x => (hN x).trans
     ⟨fun ⟨B, hB, hx⟩ => (hR B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
       fun ⟨i, B, hi, hx⟩ => ⟨B, (hR B).mpr ⟨i, hi⟩, hx⟩⟩

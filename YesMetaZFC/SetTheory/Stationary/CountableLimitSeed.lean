@@ -16,7 +16,7 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 local_alias "N" => cr_structure_l hZFC h
 local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
-theorem cr_seed_l (s : Cr_stage_m Z ω η) {X : M.Domain} (hx : M.mem X s.set) :
+theoremₛ cr_seed_l (s : Cr_stage_m Z ω η) {X} (hx : M.mem X s.set) :
     ∃ (p : (N).Domain) (r : Ft_rep_m I G), Ft_seed_d I X r ∧
       ft_class_l Z h.order h.generic r = (k) p := by
   obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge

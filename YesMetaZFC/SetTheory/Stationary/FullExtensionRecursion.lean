@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {E : Structure.{u}}
 
-theorem fe_recursion_identity_l (hE : E.Models ZF) {X U K : E.Domain}
+theoremₛ fe_recursion_identity_l (hE : E.Models ZF) {X U K}
     (trans : E.TransitiveSet X) (fn : Fn0_d X U K)
     (equation : ∀ a x, Rd_entry_d a x K → ∀ y,
       E.mem y x ↔ ∃ b, E.mem b a ∧ Rd_entry_d b y K) :

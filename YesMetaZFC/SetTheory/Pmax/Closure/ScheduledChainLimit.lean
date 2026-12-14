@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 用原条件的同一个见证实数。先沿普通根腿运输相对构造层的判据，再由传递包含上传计数图。 -/
-theorem Cl_row_core_d.constructible_parameter_l {ω Ω z a E F N J X : M.Domain}
+theoremₛ Cl_row_core_d.constructible_parameter_l {ω Ω z a E F N J X}
     (h : Cl_row_core_d CM ω Ω z Ω a E F N J X) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) : ∃ x, Co_parameter_witness_d K ω Ω a x := by
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
@@ -48,9 +48,9 @@ theorem Cl_row_core_d.constructible_parameter_l {ω Ω z a E F N J X : M.Domain}
     (smem_full_l I last tr) mid hΩ⟩
 
 /-- 从原链实际给出末参数及全体普通历史档案。各末理想是同一背景 NS 在各自末行的精确迹。 -/
-theorem cl_descending_chain_aligned_l {ω Ω z E NS : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω NS)
+theoremₛ cl_descending_chain_aligned_l {ω Ω z E NS}
+    (wf hw) (zero : ∀ x, ¬ M.mem x z)
+    (hΩ) (ns : Ns_ideal_d Ω NS)
     (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
@@ -58,7 +58,7 @@ theorem cl_descending_chain_aligned_l {ω Ω z E NS : M.Domain}
       (∀ i Y V, Rd_entry_d i Y N → Rd_entry_d i V J → Co_ns_trace0_d V Y NS) ∧
       ∀ i p, Rd_entry_d i p E → ∀ Q : Co_pmax_condition_d Z ω Ω z p,
         Kh_counted_in_d X ω p ∧ Co_strength_history_d Z ω z Q.c Q.k.val Q.J.val Q.a.val X NS a := by
-  obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,id.1⟩
   obtain_dep ⟨P,_,S,prod,_,sf,stationary,disjoint⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
   obtain_dep ⟨F,T,Q,G,H,As,L,a,F',N,J,X,R,D,C,run⟩ := cl_scheduled_endpoint_l CM wf hw zero hΩ ef ed step

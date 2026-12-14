@@ -11,7 +11,7 @@ local_alias "kp" => ZF.modelsKP Z
 
 /-- 把给定后继的坐标换成临界点的原成员截面。
     重复坐标消除后仍使用原滤子，最终目标及指定后继箭头保持字面相同。 -/
-theorem il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
+theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (κX : M.mem κ X)
     (kX : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (th : Sc_theory_d I ω X R) (unif : Sc_uniform_d I ω X R κ)
@@ -64,7 +64,7 @@ theorem il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
   obtain_dep ⟨_,l,_,lb,le,_,_,square⟩ := il_rel_ult_iso_l Z hw src src ei bi kk ext ft fu bd ud ot uOnto
     (fn0_function_l kp ftD) (fun x hx => (td x hx).imp fun _ h => ⟨(ftD.bound_l h).1,h⟩)
     (fun s y x w sy sx yw => chart s x y w sx sy yw) old.base ultra.base traces small large
-  obtain_dep ⟨k,kb,back⟩ := ZF.exists_inverseBijectionWithPairs Z I lb
+  obtainₛ k, kb, back := ⟪invₛ(l)⟫ via lb
   have ek := smap_of_iso_l I Z hw model.code small.model.code kb (fun x y s t xs yt =>
     (le.relation_l I Z hw small.model.code model.code ((back x s).mp xs) ((back y t).mp yt)).symm)
   obtain_dep ⟨ν',eν,spec⟩ := smap_comp_l I Z ek rename
@@ -90,10 +90,8 @@ theorem il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
   exact_pack ⟨q,D,u,Q,W,b,G,r,C,S,j',ν',cut,idu,gen,power',target,bν,eν,final⟩
 
 /-- 可数行的原后继具有可数规范坐标和同一份有界检验中的可数赋值表。 -/
-theorem il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c X R) (κX : M.mem κ X)
-    (kX : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (th : Sc_theory_d I ω X R) (unif : Sc_uniform_d I ω X R κ)
+theoremₛ il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀}
+    (hw src κX kX th unif)
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
     (codes : Scode_d I ω C) (sizeX : M.CardinalLessOrEqual I X ω) :
     Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ ↔
@@ -111,7 +109,7 @@ theorem il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     have dx : M.MemberSubset D X := fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
     obtain_dep ⟨v,sv,check⟩ := il_succ0_archive_l Z hw src kX.1 prod ops codes sizeX (u := u)
       gen power target bij rename comp
-    obtain_dep ⟨i,di⟩ := ZF.exists_inclusionInjection Z I dx
+    obtainₛ i, di := ⟪D ↪ X⟫ using I via dx
     obtain_dep ⟨f,xf⟩ := sizeX
     exact_pack ⟨u,v,ZF.exists_compositionInjection Z I di xf,cut,id,sv,check⟩
   · rintro ⟨u,v,_,_,_,_,check⟩

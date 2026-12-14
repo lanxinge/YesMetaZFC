@@ -42,13 +42,13 @@ set_predicate Ab_original_native_d / ab_original_m (Ω cY Y S G F v:26) in M usi
     fp_filter_project_sat_l(v[8] , v[6] , G, v[11]) ∧ v[21] ∈ G ∧
     (∀ d, d ∈ G → fp_ready_sat_l(v[7] , v[10] , d)))⟫
 
-@[simp] theorem ab_original_closed_l {n} (Ω cY Y S G F : Term n) (v : Fin 26 → Term n)
+@[simp] theoremₛ ab_original_closed_l {n} (Ω cY Y S G F : Term n) (v : Fin 26 → Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
     (hS : S.freeSupport = []) (hG : G.freeSupport = []) (hF : F.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (ab_original_m Ω cY Y S G F v).FreeClosed := by
   simp -implicitDefEqProofs [ab_original_m,Definitional.Formula.FreeClosed,hΩ,hcY,hY,hS,hG,hF,hv]
 
-theorem ab_original_sat_l {n} (ρ : Env M n) (Ω cY Y S G F : Term n) (v : Fin 26 → Term n) :
+theoremₛ ab_original_sat_l .. (ρ : Env M n) (Ω cY Y S G F v) :
     Formula.satisfies ρ (ab_original_m Ω cY Y S G F v) ↔
       Ab_original_d hZF (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (S.eval ρ) (G.eval ρ) (F.eval ρ)
         (fun i => (v i).eval ρ) := by
@@ -69,7 +69,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_original_zero_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ab_original_zero_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (target : Smem_d I cY Y S) (embed : Smap_d I Ω c cY X Y π)
     {ω A P T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -131,7 +131,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ab_original_d.select_l {Ω cY Y S G F D : M.Domain} {v : Fin 26 → M.Domain}
+theoremₛ Ab_original_d.select_l {Ω cY Y S G F D} {v}
     (h : Ab_original_d hZF Ω cY Y S G F v) (hΩ : M.IsOmega Ω)
     (hD : M.mem D (v 1)) (dense : Dense_set_d M (v 5) (v 6) (v 5) D) :
     ∃ m d, Ab_task_d I Ω (ab_head_v v) D m d ∧ M.mem (v 7) m ∧ M.mem d G := by
@@ -150,8 +150,7 @@ theorem Ab_original_d.select_l {Ω cY Y S G F D : M.Domain} {v : Fin 26 → M.Do
   obtain_dep ⟨hw,sequence,product,_⟩ := (ab_kernel_read_l I a.model a.transitive native ω A P T n C U).mp a.kernel
   have member {b c : N.Domain} : N.mem b c ↔ M.mem b.val c.val :=
     smem_member_l I a.model.1 a.model.2 b c
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
-    sequence.function sequence.domain
+  obtainₛ W, range := ⟪ranₛ(A)⟫ using (kp_pair_l (ZF.modelsKP native)) via native, sequence.function, sequence.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
@@ -162,8 +161,8 @@ theorem Ab_original_d.select_l {Ω cY Y S G F D : M.Domain} {v : Fin 26 → M.Do
   exact ⟨m.val,d.val,⟨hD,d.property,member.mp hm,bound,dense,member.mp dD,
     (ab_block_read_l I a.model a.transitive (ZF.modelsKP native) ω A m d).mpr fd,h.frozen d.val gd⟩,member.mp nm,gd⟩
 
-theorem Ab_original_d.work_l {Ω cY Y S G F : M.Domain} {v : Fin 26 → M.Domain}
-    (h : Ab_original_d hZF Ω cY Y S G F v) (hΩ : M.IsOmega Ω) :
+theoremₛ Ab_original_d.work_l ..
+    (h hΩ) :
     ∃ k D m d, Ab_work_d I Ω (ab_head_v v) (v 14) (v 17) (v 16)
       (v 18) (v 19) (v 20) (v 21) k D m d ∧ M.mem d G := by
   have q := h.machine.queue
@@ -204,7 +203,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ab_original_d.step_l {Ω cY Y S G F : M.Domain} {v : Fin 26 → M.Domain}
+theoremₛ Ab_original_d.step_l {Ω cY Y S G F} {v}
     (h : Ab_original_d hZF Ω cY Y S G F v) (hΩ : M.IsOmega Ω) :
     ∃ r, ∃ w : Fin 26 → M.Domain, ∃ j K,
       Rt_tuple_d w r ∧ Ab_original_d hZF Ω cY Y S G F w ∧
@@ -234,8 +233,7 @@ theorem Ab_original_d.step_l {Ω cY Y S G F : M.Domain} {v : Fin 26 → M.Domain
   let d₀ : N.Domain := ⟨d,work.task.condition_inside⟩
   have fd := (ab_block_read_l I a.model a.transitive (ZF.modelsKP native) ω A m₀ d₀).mp work.task.block
   -- 二、唯一坐标成员方程识别重新构造的整列，下一帧仍截取原 F。
-  obtain_dep ⟨W,range⟩ := ZF.exists_range_of_setFunction native (kp_pair_l (ZF.modelsKP native))
-    sequence.function sequence.domain
+  obtainₛ W, range := ⟪ranₛ(A)⟫ using (kp_pair_l (ZF.modelsKP native)) via native, sequence.function, sequence.domain
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
@@ -337,7 +335,7 @@ set_predicate Ab_original_record_d / ab_original_record_m (Ω cY Y S G F B x i r
   ⟪∃ x10 : 26, rt_tuple_sat_l(x10, r) ∧ ab_original_sat_l(Ω, cY, Y, S, G, F, x10) ∧
     rt_tuple_sat_l(selectₛ(x10, fun (i : Fin 7) => i.castAdd 19) , B) ∧ esp_eq(x10[14] , i) ∧ esp_eq(x10[13] , x)⟫
 
-@[simp] theorem ab_original_record_closed_l {n} (Ω cY Y S G F B x i r : Term n)
+@[simp] theoremₛ ab_original_record_closed_l {n} (Ω cY Y S G F B x i r : Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hS : S.freeSupport = [])
     (hG : G.freeSupport = []) (hF : F.freeSupport = []) (hB : B.freeSupport = []) (hx : x.freeSupport = [])
     (hi : i.freeSupport = []) (hr : r.freeSupport = []) : (ab_original_record_m Ω cY Y S G F B x i r).FreeClosed := by
@@ -353,14 +351,14 @@ set_predicate Ab_original_step_native_d / ab_original_step_m (Ω r s x) in M usi
   ⟪∃ j : 54, rt_tuple_sat_l(selectₛ(j, fun (i : Fin 26) => i.castAdd 28) , r) ∧ rt_tuple_sat_l(selectₛ(j, fun (i : Fin 26) => (Fin.natAdd 26 i).castAdd 2) , s) ∧
     ab_machine_step_sat_l(Ω, selectₛ(j, fun (i : Fin 26) => i.castAdd 28) , selectₛ(j, fun (i : Fin 26) => (Fin.natAdd 26 i).castAdd 2) , j[52] , j[53] , x) ∧ ∀ K ∈ j[1] , esp_entry(K, K, j[52])⟫
 
-@[simp] theorem ab_original_step_closed_l {n} (Ω r s x : Term n)
-    (hΩ : Ω.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = []) (hx : x.freeSupport = []) :
+@[simp] theoremₛ ab_original_step_closed_l .. (Ω r s x : Term n)
+    (hΩ hr) (hs : s.freeSupport = []) (hx) :
     (ab_original_step_m Ω r s x).FreeClosed := by
   simp -implicitDefEqProofs [ab_original_step_m,Definitional.Formula.FreeClosed,hΩ,hx]
   exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hr),
     rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs)⟩
 
-theorem ab_original_step_sat_l {n} (ρ : Env M n) (Ω r s x : Term n) :
+theoremₛ ab_original_step_sat_l .. (ρ : Env M n) (Ω r s x) :
     Formula.satisfies ρ (ab_original_step_m Ω r s x) ↔
       Ab_original_step_d hZF (Ω.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
   simp only [ab_original_step_read_l hZF, Ab_original_step_native_d]
@@ -379,7 +377,7 @@ theorem ab_original_step_sat_l {n} (ρ : Env M n) (Ω r s x : Term n) :
     exact ⟨u,left.symm ▸ first,right.symm ▸ second,left.symm ▸ right.symm ▸ step,points⟩
 
 /-- 原公式记录的后继由实际恒等机器后继产生，原七项源坐标与实数均保持。 -/
-theorem Ab_original_record_d.step_l {Ω cY Y S G F B x i j r : M.Domain}
+theoremₛ Ab_original_record_d.step_l {Ω cY Y S G F B x i j r}
     (h : Ab_original_record_d hZF Ω cY Y S G F B x i r) (hΩ : M.IsOmega Ω)
     (succ : M.SuccessorOf j i) :
     ∃ s, Ab_original_record_d hZF Ω cY Y S G F B x j s ∧ Ab_original_step_d hZF Ω r s x := by
@@ -408,7 +406,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_original_run_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ab_original_run_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (target : Smem_d I cY Y S) (embed : Smap_d I Ω c cY X Y π)
     {ω A P T : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -449,7 +447,7 @@ theorem ab_original_run_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega Ω)
     fun i j r s succ ir js => (move i r s).mp (steps i j r s succ ir js),?_⟩
   intro i hi
   obtain_dep ⟨n,succ,hn⟩ := hΩ.1.2 i hi
-  obtain_dep ⟨K,cut⟩ := ZF.exists_restriction hZF I H n
+  obtainₛ K, cut := ⟪H ↾ n⟫ using I
   have finite := cut.isSetFunctionFromTo fn (hΩ.transitive (ZF.modelsKP hZF) n hn)
   obtain_dep ⟨r,_,ir⟩ := fn.2.2 i hi
   exact_pack ⟨n,K,r,succ,hn,⟨hΩ.members_areOrdinals (ZF.modelsKP hZF) n hn,finite.1,finite.2.1⟩,
@@ -469,7 +467,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_relative_finite_l {ω T α V d Q P c R π : M.Domain} {a b}
+theoremₛ ab_relative_finite_l {ω T α V d Q P c R π : M.Domain} {a b}
     {φ : Formula 1 a} {hc : φ.FreeClosed} {v : Fin b → M.Domain}
     (test : Rf_hull_d hZF ω T (ab_test_queries_l φ hc) v α V d Q P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
@@ -544,7 +542,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_relative_queue_l {ω T α V d Q P c R π : M.Domain} {n m}
+theoremₛ ab_relative_queue_l {ω T α V d Q P c R π : M.Domain} {n m}
     {ψ : Formula 1 n} {hc : ψ.FreeClosed} {a : Fin m → M.Domain}
     (h : Rf_hull_d hZF ω T (ab_test_queries_l ψ hc) a α V d Q P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
@@ -705,7 +703,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_relative_next_l {ω T α V d Q P c R π : M.Domain} {n m}
+theoremₛ ab_relative_next_l {ω T α V d Q P c R π : M.Domain} {n m}
     {φ : Formula 1 n} {hc : φ.FreeClosed} {v : Fin m → M.Domain}
     (h : Rf_hull_d hZF ω T (ab_test_queries_l φ hc) v α V d Q P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
@@ -780,7 +778,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 由同一相对记录列恢复原机器所需的模型、历史和测试壳实数。 -/
-theorem ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
+theoremₛ ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
     {ψ : Formula 1 n} {hc : ψ.FreeClosed} {v : Fin m → M.Domain}
     (test : Rf_hull_d hZF ω T (ab_test_queries_l ψ hc) v α V d Q P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
@@ -834,16 +832,12 @@ theorem ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
     obtain_dep ⟨a,ia,old⟩ := row i r ir
     exact ⟨i,r,hi,ir,enumeration.1.2 i a x ia ix ▸ old⟩
 
-theorem ab_relative_run_l {ω T α V d Q P c R π : M.Domain} {n m}
-    {ψ : Formula 1 n} {hc : ψ.FreeClosed} {v : Fin m → M.Domain}
-    (test : Rf_hull_d hZF ω T (ab_test_queries_l ψ hc) v α V d Q P c R π)
-    (hw : M.IsOmega ω) (hω : M.mem ω P)
-    {cY Y S : (smdl_structure_l I (R := R) test.model.1.2.1).Domain}
-    {C Z U θ B e o r₀ x₀ t H : M.Domain}
-    (rank : V_d I θ Z) (target : Smem_d I C Z U)
-    (code : Rd_entry_d cY.val C π) (domain : Rd_entry_d Y.val Z π) (relation : Rd_entry_d S.val U π)
-    (space : Rb_reals_d P ω B)
-    (enumeration : M.IsSetFunctionFromTo I e ω B) (onto : M.IsSetSurjectiveOnto I e ω B)
+theoremₛ ab_relative_run_l .. {n m}
+    {ψ} {hc} {v}
+    (test hw hω)
+    {cY Y S}
+    {C Z U θ B e o r₀ x₀ t H}
+    (rank target code domain relation space enumeration onto)
     (ht : M.mem t ω) (initial_fn : M.IsSetFunctionFromTo I H t P)
     (values : ∀ i, M.mem i t → Rd_entry_d i x₀ e)
     (empty : ∀ z, ¬ M.mem z o) (first : Rd_entry_d o r₀ H)
@@ -944,7 +938,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_relative_continue_l {ω T α V d Q P c R π : M.Domain} {n m}
+theoremₛ ab_relative_continue_l {ω T α V d Q P c R π : M.Domain} {n m}
     {ψ : Formula 1 n} {hc : ψ.FreeClosed} {v : Fin m → M.Domain}
     (test : Rf_hull_d hZF ω T (ab_test_queries_l ψ hc) v α V d Q P c R π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
@@ -962,9 +956,9 @@ theorem ab_relative_continue_l {ω T α V d Q P c R π : M.Domain} {n m}
         Rd_entry_d i r F ∧ Ab_relative_d P ω cY.val Y.val S.val i x r := by
   obtain_dep ⟨B,_,space⟩ := test.reals_l hZF hw hω
   have sub : M.MemberSubset B P := fun x hx => ((space x).mp hx).1
-  obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection hZF I sub
+  obtainₛ j, hj := ⟪B ↪ P⟫ using I via sub
   obtain_dep ⟨k,hk⟩ := test.count
-  obtain_dep ⟨l,hl⟩ := ZF.exists_compositionInjection hZF I hj hk
+  obtainₛ l, hl := ⟪k ∘ j⟫ via hj, hk
   have real := (space x₀).mpr ⟨hx,fx⟩
   obtain_dep ⟨e,fe,onto⟩ := countable_surjection_zf_l hZF ⟨l,hl⟩ ⟨x₀,real⟩
   obtain_dep ⟨e',fe',constant,tail⟩ := ce_prefix_l hZF hw ht real fe onto
@@ -998,7 +992,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ab_test_run_l {Ω c X R cY Y S θ j G i : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ ab_test_run_l {Ω c X R cY Y S θ j G i : M.Domain} (hΩ : M.IsOmega Ω)
     (certificate : Zc_model_d I Ω c X R) (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (target : Smem_d I cY Y S) (rank : V_d I θ Y)
     (embed : Smap_d I Ω c cY X Y j)

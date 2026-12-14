@@ -22,7 +22,7 @@ structure Il_tail_index_d (α k z β F : M.Domain) : Prop where
 
 /-- 从指定阶段到末阶段（含末阶段）的编号是实际序数加法图。
     尾史末阶段的编号至多是原末阶段的序数。 -/
-theorem il_ordinal_tail_l (Z : M.Models ZF) {α γ k z : M.Domain} (oγ : M.IsOrdinal γ)
+theoremₛ il_ordinal_tail_l (Z : M.Models ZF) {α γ k z} (oγ : M.IsOrdinal γ)
     (ender : M.SuccessorOf α γ) (hk : M.mem k γ) (hz : ∀ x, ¬ M.mem x z) :
     ∃ β δ F, M.SuccessorOf β δ ∧ (δ = γ ∨ M.mem δ γ) ∧ Il_tail_index_d α k z β F ∧ Rd_entry_d δ γ F := by
   let kp := ZF.modelsKP Z
@@ -33,7 +33,7 @@ theorem il_ordinal_tail_l (Z : M.Models ZF) {α γ k z : M.Domain} (oγ : M.IsOr
   have oδ : M.IsOrdinal δ := by
     obtain_dep ⟨_,h,_⟩ := addδ
     exact h.1.1
-  obtain ⟨β,endβ⟩ := KP.exists_successor kp δ
+  obtainₛ β, endβ := ⟪succₛ(δ)⟫
   have oβ := KP.successor_isOrdinal kp oδ endβ
   have addβ : M.IsOrdinalAddition I α k β := (ZF.ordinalAddition_successor_iff Z I oδ endβ).mpr ⟨γ,addδ,ender⟩
   have leδ := ZF.ordinalAddition_right_eq_or_mem Z I ok oδ addδ
@@ -43,15 +43,13 @@ theorem il_ordinal_tail_l (Z : M.Models ZF) {α γ k z : M.Domain} (oγ : M.IsOr
     BinarySchema.denote_ordinalAddition_iff I Z.1 ρ u j
   have add u (hu : M.mem u β) j (h : M.IsOrdinalAddition I j k u) : M.mem j α :=
     (ZF.ordinalAddition_values_mem_iff Z I ok (oβ.mem hu) oβ h addβ).mpr hu
-  obtain_dep ⟨F,hF,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := β) (target := α)
-    (fun u hu => (ZF.ordinalAddition_existsUnique Z I k (oβ.mem hu)).imp fun _ h => (sat u _).mpr h.1)
-    (fun u hu i j hi hj => by
-      obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique Z I k (oβ.mem hu)
-      exact (unique i ((sat u i).mp hi)).trans (unique j ((sat u j).mp hj)).symm)
-    (fun u j hu hj => add u hu j ((sat u j).mp hj))
+  obtainₛ F, hF, val := ⟪u ∈ β ↦ j ∈ α | sat(u, j)⟫ using I
+  case total => exact fun u hu => (ZF.ordinalAddition_existsUnique Z I k (oβ.mem hu)).imp fun _ h => h.1
+  case unique =>
+    intro u hu i j hi hj
+    obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique Z I k (oβ.mem hu)
+    exact (unique i hi).trans (unique j hj).symm
   have fn := fn0_of_function_l kp hF
-  have val u j : Rd_entry_d u j F ↔ M.mem u β ∧ M.IsOrdinalAddition I j k u :=
-    (read u j).trans (and_congr Iff.rfl (sat u j))
   have order u v i j (ui : Rd_entry_d u i F) (vj : Rd_entry_d v j F) :
       M.mem u v ↔ M.mem i j :=
     (ZF.ordinalAddition_values_mem_iff Z I ok (oβ.mem (fn.bound_l ui).1) (oβ.mem (fn.bound_l vj).1)
@@ -104,7 +102,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem il_tail_value_l {A B F u i j : M.Domain} (fn : Fn0_d A B F)
+private theoremₛ il_tail_value_l {A B F u i j : M.Domain} (fn : Fn0_d A B F)
     (ui : Rd_entry_d u i F) (uj : Rd_entry_d u j F) : i = j :=
   fn.2.2 u (fn.bound_l ui).1 i (fn.bound_l ui).2 j (fn.bound_l uj).2 ui uj
 
@@ -112,79 +110,74 @@ private set_predicate Il_tail_pull_d / il_tail_pull_m (F H u x) in M :=
   ⟪∃ i, rd_entry0_sat_l(u,i,F) ∧ rd_entry0_sat_l(i,x,H)⟫
 
 /-- 同一编号图可拉回任意实际偏函数。原表没有值的行仍没有值。 -/
-theorem il_tail_pull_l {A B F H : M.Domain} (fn : Fn0_d A B F) (hH : M.IsSetFunction I H) :
+theoremₛ il_tail_pull_l {A B F H} (fn) (hH : M.IsSetFunction I H) :
     ∃ G, M.IsSetFunction I G ∧ ∀ u x, Rd_entry_d u x G ↔
       ∃ i, Rd_entry_d u i F ∧ Rd_entry_d i x H := by
   obtain_dep ⟨R,hR⟩ := rd_fun_exists_l kp .range H H H
   let ρ : Env M 3 := ⟨fun i => [F,H,R].get i,fun _ => R⟩
   let δ : UnarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 3) (il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest) }
-  let φ : BinarySchema 3 := {code := closedₛ il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have pull u x : φ.denote ρ u x ↔ Il_tail_pull_d F H u x :=
-    readₛ il_tail_pull_sat_l Z.1 ((ρ.push u).push x) (.bound 2) (.bound 3) (.bound 1) .newest
   have atD u : δ.denote ρ u ↔ ∃ x, M.mem x R ∧ Il_tail_pull_d F H u x := by
     simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,il_tail_pull_sat_l Z.1]
     rfl
   obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z δ ρ A
   have range u x (h : Il_tail_pull_d F H u x) : M.mem x R :=
     (hR x).mpr (h.elim fun i h => ⟨i,h.2⟩)
-  obtain_dep ⟨G,hG,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := R)
-    (fun u hu => ((atD u).mp ((hD u).mp hu).2).imp (fun x hx => (pull u x).mpr hx.2))
-    (fun u _ x y hx hy => by
-      obtain_dep ⟨i,ui,ix⟩ := (pull u x).mp hx
-      obtain_dep ⟨j,uj,jy⟩ := (pull u y).mp hy
-      exact hH.2 i x y ix ((il_tail_value_l fn ui uj).symm ▸ jy))
-    (fun u x _ hx => range u x ((pull u x).mp hx))
+  obtainₛ G, hG, rows := ⟪u ∈ D ↦ x ∈ R | Il_tail_pull_d(F, H, u, x)⟫ using I
+  case total => exact fun u hu => ((atD u).mp ((hD u).mp hu).2).imp (fun x hx => hx.2)
+  case unique =>
+    intro u _ x y hx hy
+    obtain_dep ⟨i,ui,ix⟩ := hx
+    obtain_dep ⟨j,uj,jy⟩ := hy
+    exact hH.2 i x y ix ((il_tail_value_l fn ui uj).symm ▸ jy)
   refine ⟨G,hG.1,fun u x => (rows u x).trans ?_⟩
-  exact (and_congr_right fun _ => pull u x).trans ⟨And.right,fun h => ⟨(hD u).mpr
+  exact ⟨And.right,fun h => ⟨(hD u).mpr
     ⟨h.elim (fun i h => (fn.bound_l h.1).1),(atD u).mpr ⟨x,range u x h,h⟩⟩,h⟩⟩
 
 private set_predicate Il_tail_edge_d / il_tail_edge_m (F p q) in M :=
   ⟪∃ u v i j, kpair0_sat_l(p,u,v) ∧ rd_entry0_sat_l(u,i,F) ∧ rd_entry0_sat_l(v,j,F) ∧ kpair0_sat_l(q,i,j)⟫
 
 include Z in
-private theorem il_tail_edges_l {α T k z β F U : M.Domain}
+private theoremₛ il_tail_edges_l {α T k z β F U}
     (tail : Il_tail_index_d α k z β F) (old : It_order_d α T)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (newOrder : It_order_d β U)
     (new : ∀ u v, Rd_entry_d u v U ↔ M.mem u β ∧ M.mem v β ∧ (u = v ∨ M.mem u v)) :
     ∃ E, Fn0_d U T E ∧
       ∀ p q, Rd_entry_d p q E ↔ M.mem p U ∧ Il_tail_edge_d F p q := by
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {code := closedₛ il_tail_edge_m (.bound 2) (.bound 1) .newest}
-  have sat p q : φ.denote ρ p q ↔ Il_tail_edge_d F p q :=
-    readₛ il_tail_edge_sat_l Z.1 ((ρ.push p).push q) (.bound 2) (.bound 1) .newest
-  obtain_dep ⟨E,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := U) (target := T)
-    (fun p hp => by
-      obtain_dep ⟨u,v,c⟩ := newOrder.relation p hp
-      obtain_dep ⟨hu,hv,_⟩ := (new u v).mp ⟨p,c,hp⟩
-      obtain_dep ⟨i,_,ui⟩ := tail.graph.2.1 u hu
-      obtain_dep ⟨j,_,vj⟩ := tail.graph.2.1 v hv
-      obtain_dep ⟨q,d⟩ := (I).total i j
-      exact ⟨q,(sat p q).mpr ⟨u,v,i,j,c,ui,vj,d⟩⟩)
-    (fun p _ q r hq hr => by
-      obtain_dep ⟨u,v,i,j,c,ui,vj,d⟩ := (sat p q).mp hq
-      obtain_dep ⟨u',v',i',j',c',ui',vj',d'⟩ := (sat p r).mp hr
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
-      have hi := il_tail_value_l tail.graph ui ui'
-      have hj := il_tail_value_l tail.graph vj vj'
-      exact kpair_unique_l M Z.1 d (hi.symm ▸ hj.symm ▸ d'))
-    (fun p q hp h => by
-      obtain_dep ⟨u,v,i,j,c,ui,vj,d⟩ := (sat p q).mp h
-      have ij : Rd_entry_d i j T := by
-        rcases ((new u v).mp ⟨p,c,hp⟩).2.2 with e | uv
-        · have eq := il_tail_value_l tail.graph ui (e.symm ▸ vj)
-          exact eq ▸ old.refl i (tail.graph.bound_l ui).2
-        · balance [linear, (tail.graph.bound_l vj).2, Iff.mp, tail.order]
-      obtain_dep ⟨r,cr,hr⟩ := ij
-      exact kpair_unique_l M Z.1 cr d ▸ hr)
-  exact ⟨E,fn0_of_function_l kp fn,fun p q => (read p q).trans (and_congr_right fun _ => sat p q)⟩
+  obtainₛ E, fn, read := ⟪p ∈ U ↦ q ∈ T | Il_tail_edge_d(F, p, q)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨u,v,c⟩ := newOrder.relation p hp
+    obtain_dep ⟨hu,hv,_⟩ := (new u v).mp ⟨p,c,hp⟩
+    obtain_dep ⟨i,_,ui⟩ := tail.graph.2.1 u hu
+    obtain_dep ⟨j,_,vj⟩ := tail.graph.2.1 v hv
+    obtain_dep ⟨q,d⟩ := (I).total i j
+    exact ⟨q,⟨u,v,i,j,c,ui,vj,d⟩⟩
+  case unique =>
+    intro p _ q r hq hr
+    obtain_dep ⟨u,v,i,j,c,ui,vj,d⟩ := hq
+    obtain_dep ⟨u',v',i',j',c',ui',vj',d'⟩ := hr
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
+    have hi := il_tail_value_l tail.graph ui ui'
+    have hj := il_tail_value_l tail.graph vj vj'
+    exact kpair_unique_l M Z.1 d (hi.symm ▸ hj.symm ▸ d')
+  case bound =>
+    intro p q hp h
+    obtain_dep ⟨u,v,i,j,c,ui,vj,d⟩ := h
+    have ij : Rd_entry_d i j T := by
+      rcases ((new u v).mp ⟨p,c,hp⟩).2.2 with e | uv
+      · have eq := il_tail_value_l tail.graph ui (e.symm ▸ vj)
+        exact eq ▸ old.refl i (tail.graph.bound_l ui).2
+      · balance [linear, (tail.graph.bound_l vj).2, Iff.mp, tail.order]
+    obtain_dep ⟨r,cr,hr⟩ := ij
+    exact kpair_unique_l M Z.1 cr d ▸ hr
+  exact ⟨E,fn0_of_function_l kp fn,read⟩
 
 /-- 模型列与箭头列按同一尾段编号分别拉回，沿新编号读到的仍是原集合。 -/
-theorem il_tail_diagram_l {ω α T Q G k z β F : M.Domain}
+theoremₛ il_tail_diagram_l {ω α T Q G k z β F}
     (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (tail : Il_tail_index_d α k z β F) :
+    (linear tail) :
     ∃ U Q' G', It_diagram_d I ω β U Q' G' ∧
       (∀ u v, M.mem v β → M.mem u v → Rd_entry_d u v U) ∧
       (∀ u i c, Rd_entry_d u i F → (Rd_entry_d u c Q' ↔ Rd_entry_d i c Q)) ∧

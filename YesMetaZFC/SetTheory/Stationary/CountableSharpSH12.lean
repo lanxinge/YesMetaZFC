@@ -22,7 +22,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 在可数反例模型内，实际选择两次辅助泛型。共同高度由原 SH33 选取，
     同时超过地面全部实数的大小界，故返回的地面决定集本身就是完整实数 sharp。 -/
-theorem sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S : M.Domain}
+theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
     (u : Nat → M.Domain) (onto : Function.Surjective u)
     (hw : M.IsOmega ω) (fn : M.IsSetFunctionFromTo I η ω L)
     (woodin : ∀ i a, Rd_entry_d i a η → Woodin_d I a)
@@ -189,7 +189,7 @@ set_predicate sh12_budget_native_d / sh12_budget_m (ω η L ρ m W P R σ A α �
 
 end
 
-theorem sh12_budget_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (ω η L ρ m W P R σ A α μ S : Term n) :
+theoremₛ sh12_budget_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (ω η L ρ m W P R σ A α μ S : Term n) :
     Formula.satisfies ξ (sh12_budget_m ω η L ρ m W P R σ A α μ S) ↔
     Sh12_budget_d Z (ω.eval ξ) (η.eval ξ) (L.eval ξ) (ρ.eval ξ) (m.eval ξ) (W.eval ξ)
       (P.eval ξ) (R.eval ξ) (σ.eval ξ) (A.eval ξ) (α.eval ξ) (μ.eval ξ) (S.eval ξ) := by
@@ -206,7 +206,7 @@ theorem sh12_budget_sat_l (Z : M.Models ZF) {n} (ξ : Env M n) (ω η L ρ m W P
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x⟩
     exact_pack ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x⟩
 
-@[simp] private theorem sh12_top_closed_l {n} (ω α P R σ t : Term n)
+@[simp] private theoremₛ sh12_top_closed_l {n} (ω α P R σ t : Term n)
     (w : ω.freeSupport = []) (a : α.freeSupport = []) (p : P.freeSupport = [])
     (r : R.freeSupport = []) (s : σ.freeSupport = []) (t₀ : t.freeSupport = []) :
     (cr_top_m ω α P R σ t).FreeClosed := by balance [cr_top_m_closed_l]
@@ -221,7 +221,7 @@ private set_predicate sh12_result_native_d / sh12_result_m (ω A α P R σ) in M
 
 end
 
-private theorem sh12_result_sat_l (Z : M.Models ZF) {n} (η : Env M n) (ω A α P R σ : Term n) :
+private theoremₛ sh12_result_sat_l (Z) .. (η : Env M n) (ω A α P R σ) :
     Formula.satisfies η (sh12_result_m ω A α P R σ) ↔ ∃ J D,
       Cr_task_domain_d (kp_pair_l (ZF.modelsKP Z)) (ω.eval η) (A.eval η) J ∧
       Cr_sharp_club_d Z (ω.eval η) (A.eval η) (α.eval η) D ∧
@@ -232,7 +232,7 @@ private theorem sh12_result_sat_l (Z : M.Models ZF) {n} (η : Env M n) (ω A α 
   rfl
 
 /-- 决定等式由可数反例模型反射。实际背景的正规测度为同一决定集提供全内部长度的项秩。 -/
-theorem Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α μ S : M.Domain}
+theoremₛ Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α μ S}
     (b : Sh12_budget_d (ZFC.models_zf_l zC) ω η L ρ m W P R σ A α μ S)
     (acc : Acc M.mem W) : ∃ J D,
       Cr_task_domain_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))) ω A J ∧
@@ -291,7 +291,7 @@ theorem Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α μ
   have eq := Cr_sharp_club_d.eq_l Z b.regular measured sharp
   subst D₀
   -- 反射所得的 D 本身给出决定证书，只需恢复顶条件的规范检查名。
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ o, empty := ⟪∅[M]⟫
   have top := (b.product.empty_top_l Z b.omega empty).1
   obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z top ω
   obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z top α

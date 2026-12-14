@@ -20,10 +20,10 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 9)) :
+private theoremₛ eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 9)) :
     (Term.bound 8 : Term (d + 9)).eval ρ = ρ.bound 8 := rfl
 
-private theorem eval_bound_nine_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 10)) :
+private theoremₛ eval_bound_nine_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 10)) :
     (Term.bound 9 : Term (d + 10)).eval ρ = ρ.bound 9 := rfl
 
 /-- ω 长度的一列逐渐细化的 `S` 以下 J-分割：对每个 `n ∈ ω`，`F(n)` 是 `S` 的 `J`-分割，
@@ -44,7 +44,7 @@ set_predicate id_part_seq_native_d / id_part_seq_m (ω D J S F) in M satisfies i
     Id_part_d(D, J, S, x14)) ∧ ∀ x15 ∈ ω,  ∀ x16, Formula.satisfies_isSuccessor_iff(x16, x15) →
     ∀ x17 x18, rd_entry0_sat_l(x15, x17, F) ∧ rd_entry0_sat_l(x16, x18, F) → ∀ x19 ∈ x18,  ∃ x20 ∈ x17, x19 ⊆ x20⟫
 
-theorem id_part_seq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D J S F : Term d) :
+theoremₛ id_part_seq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D J S F : Term d) :
     Formula.satisfies ρ (id_part_seq_m ω D J S F) ↔
       Id_part_seq_d (ω.eval ρ) (D.eval ρ) (J.eval ρ) (S.eval ρ) (F.eval ρ) := by
   simp only [id_part_seq_m, Id_part_seq_d, Formula.satisfies_conj_iff, id_pos_sat_l,
@@ -77,7 +77,7 @@ set_predicate id_part_branch_native_d / id_part_branch_m (ω F B) in M satisfies
     ∀ x16 x17, rd_entry0_sat_l(x14, x16, B) ∧ rd_entry0_sat_l(x15, x17, B) → x17 ⊆ x16) ∧ ∃ x18,  ∀ x19 ∈ ω, 
     ∀ x20, rd_entry0_sat_l(x19, x20, B) → x18 ∈ x20⟫
 
-theorem id_part_branch_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F B : Term d) :
+theoremₛ id_part_branch_sat_l (hE) .. (ρ) (ω F B : Term d) :
     Formula.satisfies ρ (id_part_branch_m ω F B) ↔
       Id_part_branch_d (ω.eval ρ) (F.eval ρ) (B.eval ρ) := by
   simp only [id_part_branch_m, Id_part_branch_d, Formula.satisfies_conj_iff,
@@ -98,7 +98,7 @@ set_predicate Id_precipitous_d / id_precipitous_m (ω D J) in M :=
   ⟪∀ S F, id_part_seq_sat_l(ω, D, J, S, F) → ∃ B, id_part_branch_sat_l(ω, F, B)⟫
 
 /-- 纯 ZF 中，κ-完备超滤的对偶理想满足 `Id_precipitous_d`。 -/
-theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
+theoremₛ nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J}
     (hωκ : M.mem ω κ) (hu : FilterZF.Maximal_d (ℳ := M) D U)
     (hc : Ed_complete_d κ D U) (hDual : Id_dual_d D U J) :
     Id_precipitous_d ω D J := by
@@ -106,34 +106,25 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
   let I := kp_pair_l hKP
   have hpos := id_dual_maximal_pos_l hZF hDual hu
   intro S F hSeq
-  let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F).push U
-  let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-      (.conj (.mem (.bound 1) .newest) (.mem (.bound 1) (.bound 3)))) }
-  have hφ n A : φ.denote ρ n A ↔ ∃ W, Rd_entry_d n W F ∧ M.mem A W ∧ M.mem A U := by
-    simp only [schema_eval, φ, ρ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
-      Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-      Term.eval_bound_four_push]
-    rfl
-  obtain_dep ⟨B, hB, readB⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := ω) (target := U)
-    (fun n hn => by
-      obtain_dep ⟨W, hWn⟩ := hSeq.2.2.1 n hn
-      have hW := hSeq.2.2.2.2.1 n W hn hWn
-      obtain_dep ⟨A, C, hAW, hCpos, hCA, _⟩ := hW.2.2.2 S hW.1 (fun _ h => h)
-      have hAU : M.mem A U :=
-        hu.1.2.2.1 C A ((hpos C).mpr hCpos) hCA (hW.2.1 A hAW).1.1
-      exact ⟨A, (hφ n A).mpr ⟨W, hWn, hAW, hAU⟩⟩)
-    (fun n hn A₁ A₂ h₁ h₂ => by
-      obtain_dep ⟨W₁, hW₁, hA₁W, hA₁U⟩ := (hφ n A₁).mp h₁
-      obtain_dep ⟨W₂, hW₂, hA₂W, hA₂U⟩ := (hφ n A₂).mp h₂
-      have hWeq : W₁ = W₂ := by balance [hSeq.2.2.2.1]
-      subst W₂
-      have hPart := hSeq.2.2.2.2.1 n W₁ hn hW₁
-      obtain_dep ⟨C, hCU, hCA₁, hCA₂⟩ := hu.1.2.2.2 A₁ A₂ hA₁U hA₂U
-      balance [hPart.unique_parent_l, ((hpos C).mp hCU)])
-    (fun n A _ h => by obtain_dep ⟨_, _, _, hAU⟩ := (hφ n A).mp h; exact hAU)
+  obtainₛ B, hB, readB := ⟪n ∈ ω ↦ A ∈ U | ∃ W, Rd_entry_d(n, W, F) ∧ A ∈ W ∧ A ∈ U⟫ using I
+  case total =>
+    intro n hn
+    obtain_dep ⟨W, hWn⟩ := hSeq.2.2.1 n hn
+    have hW := hSeq.2.2.2.2.1 n W hn hWn
+    obtain_dep ⟨A, C, hAW, hCpos, hCA, _⟩ := hW.2.2.2 S hW.1 (fun _ h => h)
+    have hAU : M.mem A U :=
+      hu.1.2.2.1 C A ((hpos C).mpr hCpos) hCA (hW.2.1 A hAW).1.1
+    exact ⟨A, ⟨W, hWn, hAW, hAU⟩⟩
+  case unique =>
+    intro n hn A₁ A₂ h₁ h₂
+    obtain_dep ⟨W₁, hW₁, hA₁W, hA₁U⟩ := h₁
+    obtain_dep ⟨W₂, hW₂, hA₂W, hA₂U⟩ := h₂
+    have hWeq : W₁ = W₂ := by balance [hSeq.2.2.2.1]
+    subst W₂
+    have hPart := hSeq.2.2.2.2.1 n W₁ hn hW₁
+    obtain_dep ⟨C, hCU, hCA₁, hCA₂⟩ := hu.1.2.2.2 A₁ A₂ hA₁U hA₂U
+    balance [hPart.unique_parent_l, ((hpos C).mp hCU)]
+  case bound => exact fun n A _ h => by obtain_dep ⟨_, _, _, hAU⟩ := h; exact hAU
   have hB0 : Fn0_d ω U B := fn0_of_function_l hKP hB
   obtain_dep ⟨x, _, hxB⟩ := ed_countable_l hωκ hu.2.1 hc B hB0
   refine_pack ⟨B, fun p hp => ?_, fun n hn => hB0.2.1 n hn |>.imp fun A h => h.2,
@@ -142,11 +133,11 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
     ⟨x, fun n A hn hnA => hxB n A hn hnA⟩⟩
   · obtain_dep ⟨n, hn, A, _, hkp⟩ := hB0.1 p hp
     exact ⟨n, A, hn, hkp⟩
-  · obtain_dep ⟨W', hW', hAW', _⟩ := (hφ n A).mp ((readB n A).mp hnA).2
+  · obtain_dep ⟨W', hW', hAW', _⟩ := ((readB n A).mp hnA).2
     have heq : W' = W := by balance [hSeq.2.2.2.1]
     exact heq ▸ hAW'
-  · obtain_dep ⟨Wn, hWn, hAnWn, _⟩ := (hφ n An).mp ((readB n An).mp hnAn).2
-    obtain_dep ⟨Wm, hWm, hAmWm, hAmU⟩ := (hφ m Am).mp ((readB m Am).mp hmAm).2
+  · obtain_dep ⟨Wn, hWn, hAnWn, _⟩ := ((readB n An).mp hnAn).2
+    obtain_dep ⟨Wm, hWm, hAmWm, hAmU⟩ := ((readB m Am).mp hmAm).2
     obtain_dep ⟨A', hA'Wn, hAmA'⟩ := hSeq.2.2.2.2.2 n m Wn Wm Am hn hm hWn hWm hAmWm
     have hPart := hSeq.2.2.2.2.1 n Wn hn hWn
     have hA'U : M.mem A' U :=
@@ -157,7 +148,7 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
     exact heq ▸ hAmA'
 
 /-- ZFDC 中，任何可测基数 κ 上都存在非主、κ-完备、正规且 precipitous 的理想。 -/
-theorem measurable_dual_precipitous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ measurable_dual_precipitous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZFDC : M.Models ZFDC) {κ : M.Domain} (hm : Measurable_d I κ) :
     ∃ ω U J, M.IsOmega ω ∧ M.mem ω κ ∧ Id_dual_d κ U J ∧ Id_ideal_d κ J ∧
       Id_nonprincipal_d κ J ∧ Id_complete_d κ κ J ∧ Id_normal_d κ J ∧ Id_precipitous_d ω κ J := by
@@ -176,7 +167,7 @@ private set_predicate wf_desc_ω_native_d / wf_desc_ω_m (ω R f) in M satisfies
   ⟪∀ x3 ∈ ω,  ∀ x4 ∈ ω, Formula.satisfies_isSuccessor_iff(x4, x3) → ∀ x5 x6, rd_entry0_sat_l(x3, x5, f) ∧
     rd_entry0_sat_l(x4, x6, f) → rd_entry0_sat_l(x6, x5, R)⟫
 
-private theorem wf_desc_ω_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω R f : Term d) :
+private theoremₛ wf_desc_ω_sat_l (hE) .. (ρ) (ω R f : Term d) :
     Formula.satisfies ρ (wf_desc_ω_m ω R f) ↔
       ∀ i, M.mem i (ω.eval ρ) → ∀ j, M.mem j (ω.eval ρ) → M.SuccessorOf j i →
         ∀ u v, Rd_entry_d i u (f.eval ρ) → Rd_entry_d j v (f.eval ρ) → Rd_entry_d v u (R.eval ρ) := by
@@ -190,7 +181,7 @@ private set_predicate g_val_cond_native_d / g_val_cond_m (rk α D n A x y) in M 
   ⟪x ∈ D ∧ ((x ∈ A ∧ (∃ p t, KPair_d(p, n, A) ∧ KPair_d(t, x, p) ∧ rd_entry0_sat_l(t, y, rk))) ∨
     (¬ x ∈ A ∧ Formula.satisfies_extensionalEq_iff_eq(y, α)))⟫
 
-private theorem g_val_cond_sat_l (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ g_val_cond_sat_l (hE) .. (ρ)
     (rk α D n A x y : Term d) :
     Formula.satisfies ρ (g_val_cond_m rk α D n A x y) ↔
       M.mem (x.eval ρ) (D.eval ρ) ∧
@@ -203,7 +194,7 @@ private theorem g_val_cond_sat_l (hE : Extensional M) {d} (ρ : Env M d)
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 /-- ZFDC 中，无分支分割树 `(S, F)` 的尝试关系内部良基，从而按秩给出每步严格点态下降的函数族。 -/
-theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
+theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
     (hω : M.IsOmega ω) (hSeq : Id_part_seq_d ω D J S F)
     (hNo : ¬ ∃ B, Id_part_branch_d ω F B) :
     ∃ θ F_Dθ Dom_G G,
@@ -222,8 +213,8 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
   have hKP := ZF.modelsKP hZF
   have hDC := ZFDC.dc_l hZFDC hω
   let I := kp_pair_l hKP
-  obtain_dep ⟨P_D, hP_D⟩ := ZF.exists_powerSet hZF D
-  obtain_dep ⟨PP_D, hPP_D⟩ := ZF.exists_powerSet hZF P_D
+  obtainₛ P_D, hP_D := ⟪𝒫(D)⟫
+  obtainₛ PP_D, hPP_D := ⟪𝒫(P_D)⟫
   have hF : Fn0_d ω PP_D F := by
     refine ⟨fun p hp => ?_, fun n hn => hSeq.2.2.1 n hn |>.imp fun W h => ⟨(hPP_D W).mpr ?_, h⟩,
       fun n _ W₁ _ W₂ _ h₁ h₂ => hSeq.2.2.2.1 n W₁ W₂ h₁ h₂⟩
@@ -233,22 +224,15 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
     · intro A hA
       exact (hP_D A).mpr ((hSeq.2.2.2.2.1 n W hn h).2.1 A hA).1.1
   have hF_fn := fn0_function_l hKP hF
-  obtain_dep ⟨ranF, hranF⟩ := ZF.exists_range_of_setFunction hZF I hF_fn.1 hF_fn.2.1
-  obtain_dep ⟨U_W, hUW⟩ := KP.exists_union hKP ranF
-  obtain ⟨Prod_ωU, hProd_ωU⟩ := ZF.exists_cartesianProduct hZF I ω U_W
-  obtain_dep ⟨Prod_T, hProd_T⟩ := ZF.exists_cartesianProduct hZF I D Prod_ωU
-  let φDom : UnarySchema 1 := {
-    code := closedₛ .existsE (.existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 2) (.bound 1))
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (.mem (.bound 1) .newest))))) }
-  let ρDom : Env M 1 := (⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F
-  obtain_dep ⟨Dom_G, hDom_G⟩ := ZF.separation_exists_d hZF φDom ρDom Prod_ωU
+  obtainₛ ranF, hranF := ⟪ranₛ(F)⟫
+  obtainₛ U_W, hUW := ⟪⋃ranF⟫
+  obtainₛ Prod_ωU, hProd_ωU := ⟪ω × U_W⟫ using I
+  obtainₛ Prod_T, hProd_T := ⟪D × Prod_ωU⟫ using I
+  obtainₛ Dom_G, hDom_G := ⟪p ∈ Prod_ωU |
+    ∃ n A Wn, KPair_d(p, n, A) ∧ rd_entry0_sat_l(n, Wn, F) ∧ A ∈ Wn⟫
   have specDom p : M.mem p Dom_G ↔ ∃ n A Wn,
       M.mem n ω ∧ Rd_entry_d n Wn F ∧ M.mem A Wn ∧ KPair_d M p n A := by
     refine (hDom_G p).trans ?_
-    simp only [schema_read, φDom, ρDom, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push, Term.eval_bound_four_push]
     constructor
     · rintro ⟨hp, n, A, Wn, hkp, hnWn, hAWn⟩
       obtain_dep ⟨n', hn', A', _, hkp'⟩ := (hProd_ωU p).mp hp
@@ -258,20 +242,12 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       have hWnran : M.mem Wn ranF := (hranF Wn).mpr ⟨n, let ⟨q, hq, hqF⟩ := hnWn; ⟨q, hq, hqF⟩⟩
       have hAUW : M.mem A U_W := (hUW A).mpr ⟨Wn, hWnran, hAWn⟩
       exact_pack ⟨(hProd_ωU p).mpr ⟨n, hn, A, hAUW, hkp⟩, n, A, Wn, hkp, hnWn, hAWn⟩
-  let φT : UnarySchema 1 := {
-    code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
-      (.conj (kpair_m (.bound 4) (.bound 3) (.bound 2))
-        (.conj (kpair_m (.bound 2) (.bound 1) .newest) (.mem (.bound 3) .newest))))))) }
-  let ρT : Env M 1 := (⟨Fin.elim0, fun _ => Dom_G⟩ : Env M 0).push Dom_G
-  obtain_dep ⟨T, hT⟩ := ZF.separation_exists_d hZF φT ρT Prod_T
+  obtainₛ T, hT := ⟪t ∈ Prod_T |
+    ∃ x p n A, p ∈ Dom_G ∧ KPair_d(t, x, p) ∧ KPair_d(p, n, A) ∧ x ∈ A⟫
   have specT t : M.mem t T ↔ ∃ x p n A Wn,
       M.mem x D ∧ M.mem n ω ∧ Rd_entry_d n Wn F ∧ M.mem A Wn ∧
         M.mem x A ∧ KPair_d M p n A ∧ KPair_d M t x p := by
     refine (hT t).trans ?_
-    simp only [schema_read, φT, ρT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, kpair_sat_l M hZF.1, Definitional.Term.eval_newest,
-      Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-      Term.eval_bound_four_push, Term.eval_bound_five_push]
     constructor
     · rintro ⟨ht, x, p, n, A, hpD, hkp_t, hkp_p, hxA⟩
       obtain_dep ⟨x', hx'D, p', _, hkp_t'⟩ := (hProd_T t).mp ht
@@ -303,34 +279,21 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
       Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push]
     rfl
-  obtain_dep ⟨R_T, _, hR_T⟩ := ZF.exists_setRelationOn_of_denote hZF I φRT ρRT T
-  have specRT u v : Rd_entry_d u v R_T ↔ M.mem u T ∧ M.mem v T ∧
-      ∃ x p₁ p₂ m n B A, KPair_d M u x p₁ ∧ KPair_d M v x p₂ ∧
-        KPair_d M p₁ m B ∧ KPair_d M p₂ n A ∧ M.SuccessorOf m n ∧ M.MemberSubset B A :=
-    (hR_T u v).trans (and_congr_right fun _ => and_congr_right fun _ => hφRT u v)
+  obtainₛ R_T, _rel, specRT := ⟪u, v ∈ T |
+    ∃ x p₁ p₂ m n B A, KPair_d(u, x, p₁) ∧ KPair_d(v, x, p₂) ∧ KPair_d(p₁, m, B) ∧ KPair_d(p₂, n, A) ∧ Formula.satisfies_isSuccessor_iff(m, n) ∧ B ⊆ A⟫ using I
   have hwT : Wf_rel_d T R_T := by
     apply wf_of_no_desc_l hZF hDC
     intro d hd_fn hd_desc
     obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
-    obtain ⟨F_ωT, hF_ωT⟩ := ZF.exists_functionSpace hZF I ω T
+    obtainₛ F_ωT, hF_ωT := ⟪ω ⟶ T⟫ using I
     have hFωT_fn f : M.mem f F_ωT ↔ Fn0_d ω T f :=
       (hF_ωT f).trans ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩
-    let φSω : UnarySchema 4 := {
-      code := closedₛ .existsE (.conj (.mem .newest (.bound 4)) (.conj (wf_desc_ω_m (.bound 5) (.bound 3) .newest)
-        (.existsE (.existsE (.existsE (.existsE (.conj (rd_entry0_m (.bound 6) (.bound 3) (.bound 4))
-          (.conj (kpair_m .newest (.bound 5) (.bound 1))
-            (kpair_m (.bound 3) (.bound 2) .newest))))))))) }
-    let ρSω : Env M 4 :=
-      (((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω).push F_ωT).push R_T |>.push o
-    obtain ⟨S_ω, hS_ω⟩ := ZF.separation_exists_d hZF φSω ρSω ω
+    obtainₛ S_ω, hS_ω := ⟪n ∈ ω |
+      ∃ d ∈ F_ωT, wf_desc_ω_sat_l(ω, R_T, d) ∧
+        ∃ u x A p, rd_entry0_sat_l(o, u, d) ∧ KPair_d(p, n, A) ∧ KPair_d(u, x, p)⟫
     have specSω n : M.mem n S_ω ↔ M.mem n ω ∧ ∃ d', Fn0_d ω T d' ∧ Wf_desc_d R_T d' ∧
         ∃ u x A p, Rd_entry_d o u d' ∧ KPair_d M p n A ∧ KPair_d M u x p := by
       refine (hS_ω n).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φSω, ρSω, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff, wf_desc_ω_sat_l hZF.1, rd_entry0_sat_l hZF.1,
-        kpair_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-        Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
-        Term.eval_bound_five_push, Term.eval_bound_six_push]
       constructor
       · rintro ⟨d', hd'F, hdesc, u, x, A, p, ho_u, hkp_p, hkp_u⟩
         have hd'0 := (hFωT_fn d').mp hd'F
@@ -383,50 +346,42 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           have hmk' : m = k' := hZF.1.eq_of_same_members m k' fun z => (hmn z).trans (hkk' z).symm
           subst m
           exact (hφInd k').mpr ⟨u', B, p₁, hk'u', hkp_p₁, hkp_u'⟩
-      let φB : BinarySchema 2 := {
-        code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 5))
-          (.conj (kpair_m .newest (.bound 3) (.bound 2))
-            (kpair_m (.bound 1) (.bound 4) .newest)))) }
-      have hφB k A : φB.denote ρInd k A ↔
-          ∃ u p, Rd_entry_d k u d' ∧ KPair_d M p k A ∧ KPair_d M u x₀ p := by
-        simp only [schema_eval, φB, ρInd, Formula.satisfies_exists_iff,
-          Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1,
-          Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-          Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push]
-        rfl
-      obtain_dep ⟨B_seq, hB_seq, readB⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φB ρInd
-        (source := ω) (target := U_W)
-        (fun k hk => by
-          obtain_dep ⟨u, A, p, hku, hkp_p, hkp_u⟩ := (hφInd k).mp (hAllK_raw k hk)
-          exact ⟨A, (hφB k A).mpr ⟨u, p, hku, hkp_p, hkp_u⟩⟩)
-        (fun k hk A₁ A₂ h₁ h₂ => by
-          obtain_dep ⟨u₁, p₁, hku₁, hkp_p₁, hkp_u₁⟩ := (hφB k A₁).mp h₁
-          obtain_dep ⟨u₂, p₂, hku₂, hkp_p₂, hkp_u₂⟩ := (hφB k A₂).mp h₂
-          have hu12 : u₁ = u₂ := by balance [hd'.2.2, (hd'.bound_l hku₁).2, (hd'.bound_l hku₂).2]
-          subst u₂
-          obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u₁ hkp_u₂
-          exact (kpair_injective_l M hkp_p₁ hkp_p₂).2)
-        (fun k A hk h => by
-          obtain_dep ⟨u, p, hku, hkp_p, hkp_u⟩ := (hφB k A).mp h
-          obtain_dep ⟨_, _, n', A', Wn', _, _, hn'Wn, hA'Wn, _, hkp_p', hkp_u'⟩ :=
-            (specT u).mp (hd'.bound_l hku).2
-          obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u hkp_u'
-          obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p hkp_p'
-          exact (hUW A).mpr ⟨Wn', (hranF Wn').mpr ⟨k, let ⟨q, hq, hqF⟩ := hn'Wn; ⟨q, hq, hqF⟩⟩, hA'Wn⟩)
+      obtainₛ B_seq, hB_seq, readB := ⟪k ∈ ω ↦ A ∈ U_W |
+        ∃ u p, Rd_entry_d(k, u, d') ∧ KPair_d(p, k, A) ∧ KPair_d(u, x₀, p)⟫ using I
+      case total =>
+        intro k hk
+        obtain_dep ⟨u, A, p, hku, hkp_p, hkp_u⟩ := (hφInd k).mp (hAllK_raw k hk)
+        exact ⟨A, ⟨u, p, hku, hkp_p, hkp_u⟩⟩
+      case unique =>
+        intro k hk A₁ A₂ h₁ h₂
+        obtain_dep ⟨u₁, p₁, hku₁, hkp_p₁, hkp_u₁⟩ := h₁
+        obtain_dep ⟨u₂, p₂, hku₂, hkp_p₂, hkp_u₂⟩ := h₂
+        have hu12 : u₁ = u₂ := by balance [hd'.2.2, (hd'.bound_l hku₁).2, (hd'.bound_l hku₂).2]
+        subst u₂
+        obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u₁ hkp_u₂
+        exact (kpair_injective_l M hkp_p₁ hkp_p₂).2
+      case bound =>
+        intro k A hk h
+        obtain_dep ⟨u, p, hku, hkp_p, hkp_u⟩ := h
+        obtain_dep ⟨_, _, n', A', Wn', _, _, hn'Wn, hA'Wn, _, hkp_p', hkp_u'⟩ :=
+          (specT u).mp (hd'.bound_l hku).2
+        obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u hkp_u'
+        obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p hkp_p'
+        exact (hUW A).mpr ⟨Wn', (hranF Wn').mpr ⟨k, let ⟨q, hq, hqF⟩ := hn'Wn; ⟨q, hq, hqF⟩⟩, hA'Wn⟩
       have hB0 : Fn0_d ω U_W B_seq := fn0_of_function_l hKP hB_seq
       refine False.elim (hNo ⟨B_seq, fun p hp => ?_, fun k hk => hB0.2.1 k hk |>.imp fun A h => h.2,
         fun k A₁ A₂ h₁ h₂ => hB0.2.2 k (hB0.bound_l h₁).1 A₁ (hB0.bound_l h₁).2 A₂ (hB0.bound_l h₂).2 h₁ h₂,
         fun k W A hk hkW hkA => ?_, fun k m Ak Am hk hmk hkAk hmAm => ?_, ⟨x₀, fun k A hk hkA => ?_⟩⟩)
       · obtain_dep ⟨k, hk, A, _, hkp⟩ := hB0.1 p hp
         exact ⟨k, A, hk, hkp⟩
-      · obtain_dep ⟨u, p, hku, hkp_p, hkp_u⟩ := (hφB k A).mp ((readB k A).mp hkA).2
+      · obtain_dep ⟨u, p, hku, hkp_p, hkp_u⟩ := ((readB k A).mp hkA).2
         obtain_dep ⟨_, _, k', A', W', _, _, hk'W', hA'W', _, hkp_p', hkp_u'⟩ :=
           (specT u).mp (hd'.bound_l hku).2
         obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u hkp_u'
         obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p hkp_p'
         exact hSeq.2.2.2.1 k W' W hk'W' hkW ▸ hA'W'
-      · obtain_dep ⟨u_k, p_k, hku, hkp_pk, hkp_uk⟩ := (hφB k Ak).mp ((readB k Ak).mp hkAk).2
-        obtain_dep ⟨u_m, p_m, hmu, hkp_pm, hkp_um⟩ := (hφB m Am).mp ((readB m Am).mp hmAm).2
+      · obtain_dep ⟨u_k, p_k, hku, hkp_pk, hkp_uk⟩ := ((readB k Ak).mp hkAk).2
+        obtain_dep ⟨u_m, p_m, hmu, hkp_pm, hkp_um⟩ := ((readB m Am).mp hmAm).2
         obtain_dep ⟨_, _, x₁, p₁, p₂, m', k', B', A', hkp_um', hkp_uk', hkp_p₁, hkp_p₂, _, hBA'⟩ :=
           (specRT u_m u_k).mp (hdesc' k m u_k u_m hmk hku hmu)
         obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_um hkp_um'
@@ -434,7 +389,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
         obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_pm hkp_p₁
         obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_pk hkp_p₂
         exact hBA'
-      · obtain_dep ⟨u, p, hku, hkp_p, hkp_u⟩ := (hφB k A).mp ((readB k A).mp hkA).2
+      · obtain_dep ⟨u, p, hku, hkp_p, hkp_u⟩ := ((readB k A).mp hkA).2
         obtain_dep ⟨x', _, k', A', _, _, _, _, _, hx'A', hkp_p', hkp_u'⟩ :=
           (specT u).mp (hd'.bound_l hku).2
         obtain ⟨hx_eq, rfl⟩ := kpair_injective_l M hkp_u hkp_u'
@@ -455,50 +410,36 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       have hRT_step : Rd_entry_d u₀ u_prev R_T := (specRT u₀ u_prev).mpr
         ⟨hu₀T, hu_prevT, x₀, p₀, p_prev, n₀, m, A₀, A_prev,
           hkp_u₀, hkp_uprev, hkp_p₀, hkp_pprev, hn₀m, hA₀Aprev⟩
-      let ρShift : Env M 3 := (((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω).push u_prev).push d'
-      let φShift : BinarySchema 3 := {
-        code := closedₛ .disj (.conj (.forallE (.neg (.mem .newest (.bound 2))))
-            (Formula.extensionalEq .newest (.bound 3)))
-          (.existsE (.conj (.mem .newest (.bound 5))
-            (.conj (Formula.isSuccessor (.bound 2) .newest)
-              (rd_entry0_m .newest (.bound 1) (.bound 3))))) }
-      have hφShift k u : φShift.denote ρShift k u ↔
-          ((∀ z, ¬ M.mem z k) ∧ u = u_prev) ∨
-            (∃ j, M.mem j ω ∧ M.SuccessorOf k j ∧ Rd_entry_d j u d') := by
-        simp only [schema_eval, φShift, ρShift, Formula.satisfies_disj_iff,
-          Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_neg_iff,
-          Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-          Formula.satisfies_exists_iff, Formula.satisfies_isSuccessor_iff, rd_entry0_sat_l hZF.1,
-          Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
-          Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_five_push]
-        rfl
-      obtain_dep ⟨d'', hd'', read_d''⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φShift ρShift
-        (source := ω) (target := T)
-        (fun k hk => by
-          rcases Internal.omega_cases_l hKP hω hk with hk0 | ⟨j, hjω, hkj⟩
-          · exact ⟨u_prev, (hφShift k u_prev).mpr (Or.inl ⟨hk0, rfl⟩)⟩
-          · obtain_dep ⟨u, _, hju⟩ := hd'.2.1 j hjω
-            exact ⟨u, (hφShift k u).mpr (Or.inr ⟨j, hjω, hkj, hju⟩)⟩)
-        (fun k _ u₁ u₂ h₁ h₂ => by
-          rcases (hφShift k u₁).mp h₁ with h₁ | ⟨j₁, hj₁ω, hkj₁, hju₁⟩ <;>
-            rcases (hφShift k u₂).mp h₂ with h₂ | ⟨j₂, hj₂ω, hkj₂, hju₂⟩
-          · exact h₁.2.trans h₂.2.symm
-          · exact False.elim (h₁.1 j₂ (hkj₂.predecessor_mem))
-          · exact False.elim (h₂.1 j₁ (hkj₁.predecessor_mem))
-          · have heq := Structure.SuccessorOf.predecessor_eq hZF.1 (hω.members_areOrdinals hKP j₁ hj₁ω) hkj₁ hkj₂
-            subst j₂
-            balance [hd'.2.2, (hd'.bound_l hju₁).2, (hd'.bound_l hju₂).2])
-        (fun k u _ h => by
-          rcases (hφShift k u).mp h with h | ⟨j, _, _, hju⟩
-          · exact h.2 ▸ hu_prevT
-          · exact (hd'.bound_l hju).2)
+      obtainₛ d'', hd'', read_d'' := ⟪k ∈ ω ↦ u ∈ T |
+        ((∀ z, z ∉ k) ∧ u = u_prev) ∨ (∃ j ∈ ω, Formula.satisfies_isSuccessor_iff(k, j) ∧ Rd_entry_d(j, u, d'))⟫ using I
+      case total =>
+        intro k hk
+        rcases Internal.omega_cases_l hKP hω hk with hk0 | ⟨j, hjω, hkj⟩
+        · exact ⟨u_prev, (Or.inl ⟨hk0, rfl⟩)⟩
+        · obtain_dep ⟨u, _, hju⟩ := hd'.2.1 j hjω
+          exact ⟨u, (Or.inr ⟨j, hjω, hkj, hju⟩)⟩
+      case unique =>
+        intro k _ u₁ u₂ h₁ h₂
+        rcases h₁ with h₁ | ⟨j₁, hj₁ω, hkj₁, hju₁⟩ <;>
+          rcases h₂ with h₂ | ⟨j₂, hj₂ω, hkj₂, hju₂⟩
+        · exact h₁.2.trans h₂.2.symm
+        · exact False.elim (h₁.1 j₂ (hkj₂.predecessor_mem))
+        · exact False.elim (h₂.1 j₁ (hkj₁.predecessor_mem))
+        · have heq := Structure.SuccessorOf.predecessor_eq hZF.1 (hω.members_areOrdinals hKP j₁ hj₁ω) hkj₁ hkj₂
+          subst j₂
+          balance [hd'.2.2, (hd'.bound_l hju₁).2, (hd'.bound_l hju₂).2]
+      case bound =>
+        intro k u _ h
+        rcases h with h | ⟨j, _, _, hju⟩
+        · exact h.2 ▸ hu_prevT
+        · exact (hd'.bound_l hju).2
       have hd''0 : Fn0_d ω T d'' := fn0_of_function_l hKP hd''
       have hdesc'' : Wf_desc_d R_T d'' := by
         intro i k u v hki hiu hkv
         have hiω := (hd''0.bound_l hiu).1
         have hkω := (hd''0.bound_l hkv).1
-        have hiu_s := (hφShift i u).mp ((read_d'' i u).mp hiu).2
-        have hkv_s := (hφShift k v).mp ((read_d'' k v).mp hkv).2
+        have hiu_s := ((read_d'' i u).mp hiu).2
+        have hkv_s := ((read_d'' k v).mp hkv).2
         rcases hkv_s with hk0 | ⟨j, hjω, hkj, hjv⟩
         · exact False.elim (hk0.1 i hki.predecessor_mem)
         · have hij : i = j := Structure.SuccessorOf.predecessor_eq hZF.1
@@ -511,7 +452,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
             exact heq ▸ hRT_step
           · balance [hdesc']
       have hmo_d'' : Rd_entry_d o u_prev d'' :=
-        (read_d'' o u_prev).mpr ⟨hoω, (hφShift o u_prev).mpr (Or.inl ⟨ho, rfl⟩)⟩
+        (read_d'' o u_prev).mpr ⟨hoω, (Or.inl ⟨ho, rfl⟩)⟩
       have hmSω : M.mem m S_ω :=
         (specSω m).mpr ⟨hmω, d'', hd''0, hdesc'', u_prev, x₀, A_prev, p_prev,
           hmo_d'', hkp_pprev, hkp_uprev⟩
@@ -522,104 +463,76 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       · exact (hω.isOrdinal hKP |>.mem hn₀ω).wellOrder.linear.irrefl m hn₀m.predecessor_mem
           ((hω.isOrdinal hKP |>.mem hmω).transitive n₀ hn₀m_lt m hn₀m.predecessor_mem)
   obtain_dep ⟨α, rk, hαOrd, hrk_fn, _, hrk_wr⟩ := wr_exists_l I hZF hwT
-  obtain ⟨θ, hθs⟩ := KP.exists_successor hKP α
+  obtainₛ θ, hθs := ⟪succₛ(α)⟫
   have hθOrd : M.IsOrdinal θ := by balance [KP.successor_isOrdinal]
   have hαθ : M.mem α θ := hθs.predecessor_mem
   have hsub_αθ : M.MemberSubset α θ := fun y hy => (hθs y).mpr (Or.inl hy)
-  obtain ⟨F_Dθ, hF_Dθ⟩ := ZF.exists_functionSpace hZF I D θ
+  obtainₛ F_Dθ, hF_Dθ := ⟪D ⟶ θ⟫ using I
   have specFDθ g : M.mem g F_Dθ ↔ Fn0_d D θ g :=
     (hF_Dθ g).trans ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩
-  let ρG : Env M 4 :=
-    (((⟨Fin.elim0, fun _ => rk⟩ : Env M 0).push rk).push α).push D |>.push F_Dθ
-  let φG : BinarySchema 4 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (.existsE (.existsE (.conj
-      (kpair_m (.bound 3) (.bound 1) .newest)
-      (.forallE (.forallE (.iff (rd_entry0_m (.bound 1) .newest (.bound 4))
-        (g_val_cond_m (.bound 9) (.bound 8) (.bound 7) (.bound 3) (.bound 2)
-          (.bound 1) .newest))))))) }
-  have hφG q g : φG.denote ρG q g ↔ M.mem g F_Dθ ∧ ∃ n A, KPair_d M q n A ∧
-      ∀ x y, Rd_entry_d x y g ↔ M.mem x D ∧
-        ((M.mem x A ∧ ∃ p t, KPair_d M p n A ∧ KPair_d M t x p ∧ Rd_entry_d t y rk) ∨
-          (¬ M.mem x A ∧ y = α)) := by
-    simp only [schema_eval, φG, ρG, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff, kpair_sat_l M hZF.1, Formula.satisfies_forall_iff,
-      Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1, g_val_cond_sat_l hZF.1,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_seven_push,
-      eval_bound_eight_push, eval_bound_nine_push]
-    rfl
-  obtain_dep ⟨G, hG, readG⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φG ρG
-    (source := Dom_G) (target := F_Dθ)
-    (fun q hq => by
-      obtain_dep ⟨n, A, Wn, hnω, hnWn, hAWn, hkp_q⟩ := (specDom q).mp hq
-      let φg : BinarySchema 5 := {
-        code := closedₛ g_val_cond_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-          (.bound 1) .newest }
-      let ρg : Env M 5 :=
-        ((((⟨Fin.elim0, fun _ => rk⟩ : Env M 0).push rk).push α).push D).push n |>.push A
-      have hφg x y : φg.denote ρg x y ↔ M.mem x D ∧
-          ((M.mem x A ∧ ∃ p t, KPair_d M p n A ∧ KPair_d M t x p ∧ Rd_entry_d t y rk) ∨
-            (¬ M.mem x A ∧ y = α)) := by
-        simp only [schema_eval, φg, ρg, g_val_cond_sat_l hZF.1,
-          Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-          Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
-          Term.eval_bound_six_push]
-        rfl
-      obtain_dep ⟨g, hg, readg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φg ρg
-        (source := D) (target := θ)
-        (fun x hxD => by
-          by_cases hxA : M.mem x A
-          · obtain_dep ⟨t, hkp_t⟩ := I.total x q
-            have htT : M.mem t T := (specT t).mpr
-              ⟨x, q, n, A, Wn, hxD, hnω, hnWn, hAWn, hxA, hkp_q, hkp_t⟩
-            obtain_dep ⟨y, _, hty⟩ := hrk_fn.2.2 t htT
-            have hty' : Rd_entry_d t y rk := by obtain_dep ⟨r, hr, hrk⟩ := hty; exact ⟨r, hr, hrk⟩
-            exact ⟨y, (hφg x y).mpr ⟨hxD, Or.inl ⟨hxA, q, t, hkp_q, hkp_t, hty'⟩⟩⟩
-          · exact ⟨α, (hφg x α).mpr ⟨hxD, Or.inr ⟨hxA, rfl⟩⟩⟩)
-        (fun x _ y₁ y₂ h₁ h₂ => by
-          obtain ⟨_, h₁⟩ := (hφg x y₁).mp h₁
-          obtain ⟨_, h₂⟩ := (hφg x y₂).mp h₂
-          rcases h₁ with ⟨_, p₁, t₁, hkp_p₁, hkp_t₁, hty₁⟩ | ⟨hnxA, rfl⟩
-          · rcases h₂ with ⟨_, p₂, t₂, hkp_p₂, hkp_t₂, hty₂⟩ | ⟨hnxA, _⟩
-            · have hp12 := kpair_unique_l M hZF.1 hkp_p₁ hkp_p₂
-              subst p₂
-              have ht12 := kpair_unique_l M hZF.1 hkp_t₁ hkp_t₂
-              subst t₂
-              exact hrk_fn.1.2 t₁ y₁ y₂ (let ⟨r, hr, hrf⟩ := hty₁; ⟨r, hr, hrf⟩)
-                (let ⟨r, hr, hrf⟩ := hty₂; ⟨r, hr, hrf⟩)
-            · exact False.elim (hnxA ‹_›)
-          · rcases h₂ with ⟨hxA, _⟩ | ⟨_, rfl⟩
-            · exact False.elim (hnxA hxA)
-            · rfl)
-        (fun x y _ h => by
-          obtain ⟨_, h⟩ := (hφg x y).mp h
-          rcases h with ⟨hxA, p, t, hkp_p, hkp_t, hty⟩ | ⟨_, rfl⟩
-          · have htT : M.mem t T := (specT t).mpr
-              ⟨x, p, n, A, Wn, ‹_›, hnω, hnWn, hAWn, hxA, hkp_p, hkp_t⟩
-            have hyα := hrk_fn.output_mem_of_pairMember (let ⟨r, hr, hrf⟩ := hty; ⟨r, hr, hrf⟩)
-            balance [hsub_αθ]
-          · exact hαθ)
-      have hg0 : Fn0_d D θ g := fn0_of_function_l hKP hg
-      exact ⟨g, (hφG q g).mpr ⟨(specFDθ g).mpr hg0, n, A, hkp_q, fun x y =>
-        (readg x y).trans ⟨fun h => (hφg x y).mp h.2, fun h => ⟨h.1, (hφg x y).mpr h⟩⟩⟩⟩)
-    (fun q _ g₁ g₂ h₁ h₂ => by
-      obtain_dep ⟨hg₁F, n₁, A₁, hkp₁, specg₁⟩ := (hφG q g₁).mp h₁
-      obtain_dep ⟨hg₂F, n₂, A₂, hkp₂, specg₂⟩ := (hφG q g₂).mp h₂
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp₁ hkp₂
-      have hg₁0 := (specFDθ g₁).mp hg₁F
-      have hg₂0 := (specFDθ g₂).mp hg₂F
-      exact hZF.1.eq_of_same_members g₁ g₂ fun c => ⟨fun hc => by
-        obtain_dep ⟨x, _, y, _, hcx⟩ := hg₁0.1 c hc
-        obtain_dep ⟨p, hp, hpg₂⟩ := (specg₂ x y).mpr ((specg₁ x y).mp ⟨c, hcx, hc⟩)
-        exact kpair_unique_l M hZF.1 hcx hp ▸ hpg₂, fun hc => by
-        obtain_dep ⟨x, _, y, _, hcx⟩ := hg₂0.1 c hc
-        obtain_dep ⟨p, hp, hpg₁⟩ := (specg₁ x y).mpr ((specg₂ x y).mp ⟨c, hcx, hc⟩)
-        exact kpair_unique_l M hZF.1 hcx hp ▸ hpg₁⟩)
-    (fun _ _ _ h => ((hφG _ _).mp h).1)
+  obtainₛ G, hG, readG := ⟪q ∈ Dom_G ↦ g ∈ F_Dθ |
+    g ∈ F_Dθ ∧ ∃ n A, KPair_d(q, n, A) ∧ ∀ x y, Rd_entry_d(x, y, g) ↔ x ∈ D ∧ ((x ∈ A ∧ ∃ p t, KPair_d(p, n, A) ∧ KPair_d(t, x, p) ∧ Rd_entry_d(t, y, rk)) ∨ (x ∉ A ∧ y = α))⟫ using I
+  case total =>
+    intro q hq
+    obtain_dep ⟨n, A, Wn, hnω, hnWn, hAWn, hkp_q⟩ := (specDom q).mp hq
+    obtainₛ g, hg, readg := ⟪x ∈ D ↦ y ∈ θ |
+      x ∈ D ∧ ((x ∈ A ∧ ∃ p t, KPair_d(p, n, A) ∧ KPair_d(t, x, p) ∧ Rd_entry_d(t, y, rk)) ∨ (x ∉ A ∧ y = α))⟫ using I
+    case total =>
+      intro x hxD
+      by_cases hxA : M.mem x A
+      · obtain_dep ⟨t, hkp_t⟩ := I.total x q
+        have htT : M.mem t T := (specT t).mpr
+          ⟨x, q, n, A, Wn, hxD, hnω, hnWn, hAWn, hxA, hkp_q, hkp_t⟩
+        obtain_dep ⟨y, _, hty⟩ := hrk_fn.2.2 t htT
+        have hty' : Rd_entry_d t y rk := by obtain_dep ⟨r, hr, hrk⟩ := hty; exact ⟨r, hr, hrk⟩
+        exact ⟨y, ⟨hxD, Or.inl ⟨hxA, q, t, hkp_q, hkp_t, hty'⟩⟩⟩
+      · exact ⟨α, ⟨hxD, Or.inr ⟨hxA, rfl⟩⟩⟩
+    case unique =>
+      intro x _ y₁ y₂ h₁ h₂
+      obtain ⟨_, h₁⟩ := h₁
+      obtain ⟨_, h₂⟩ := h₂
+      rcases h₁ with ⟨_, p₁, t₁, hkp_p₁, hkp_t₁, hty₁⟩ | ⟨hnxA, rfl⟩
+      · rcases h₂ with ⟨_, p₂, t₂, hkp_p₂, hkp_t₂, hty₂⟩ | ⟨hnxA, _⟩
+        · have hp12 := kpair_unique_l M hZF.1 hkp_p₁ hkp_p₂
+          subst p₂
+          have ht12 := kpair_unique_l M hZF.1 hkp_t₁ hkp_t₂
+          subst t₂
+          exact hrk_fn.1.2 t₁ y₁ y₂ (let ⟨r, hr, hrf⟩ := hty₁; ⟨r, hr, hrf⟩)
+            (let ⟨r, hr, hrf⟩ := hty₂; ⟨r, hr, hrf⟩)
+        · exact False.elim (hnxA ‹_›)
+      · rcases h₂ with ⟨hxA, _⟩ | ⟨_, rfl⟩
+        · exact False.elim (hnxA hxA)
+        · rfl
+    case bound =>
+      intro x y _ h
+      obtain ⟨_, h⟩ := h
+      rcases h with ⟨hxA, p, t, hkp_p, hkp_t, hty⟩ | ⟨_, rfl⟩
+      · have htT : M.mem t T := (specT t).mpr
+          ⟨x, p, n, A, Wn, ‹_›, hnω, hnWn, hAWn, hxA, hkp_p, hkp_t⟩
+        have hyα := hrk_fn.output_mem_of_pairMember (let ⟨r, hr, hrf⟩ := hty; ⟨r, hr, hrf⟩)
+        balance [hsub_αθ]
+      · exact hαθ
+    have hg0 : Fn0_d D θ g := fn0_of_function_l hKP hg
+    exact ⟨g, ⟨(specFDθ g).mpr hg0, n, A, hkp_q, fun x y =>
+      (readg x y).trans ⟨fun h => h.2, fun h => ⟨h.1, h⟩⟩⟩⟩
+  case unique =>
+    intro q _ g₁ g₂ h₁ h₂
+    obtain_dep ⟨hg₁F, n₁, A₁, hkp₁, specg₁⟩ := h₁
+    obtain_dep ⟨hg₂F, n₂, A₂, hkp₂, specg₂⟩ := h₂
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp₁ hkp₂
+    have hg₁0 := (specFDθ g₁).mp hg₁F
+    have hg₂0 := (specFDθ g₂).mp hg₂F
+    exact hZF.1.eq_of_same_members g₁ g₂ fun c => ⟨fun hc => by
+      obtain_dep ⟨x, _, y, _, hcx⟩ := hg₁0.1 c hc
+      obtain_dep ⟨p, hp, hpg₂⟩ := (specg₂ x y).mpr ((specg₁ x y).mp ⟨c, hcx, hc⟩)
+      exact kpair_unique_l M hZF.1 hcx hp ▸ hpg₂, fun hc => by
+      obtain_dep ⟨x, _, y, _, hcx⟩ := hg₂0.1 c hc
+      obtain_dep ⟨p, hp, hpg₁⟩ := (specg₁ x y).mpr ((specg₂ x y).mp ⟨c, hcx, hc⟩)
+      exact kpair_unique_l M hZF.1 hcx hp ▸ hpg₁⟩
   refine_pack ⟨θ, F_Dθ, Dom_G, G, hθOrd, specFDθ, fn0_of_function_l hKP hG, specDom, ?_⟩
   intro n m Wn Wm A B p q g₁ g₂ hnω hmn hnWn hmWm hAWn hBWm hBA hkp_p hkp_q hpg₁ hqg₂ x hxB y₁ y₂ hxy₁ hxy₂
-  obtain_dep ⟨_, n₁, A₁, hkp_p₁, specg₁⟩ := (hφG p g₁).mp ((readG p g₁).mp hpg₁).2
-  obtain_dep ⟨_, n₂, A₂, hkp_p₂, specg₂⟩ := (hφG q g₂).mp ((readG q g₂).mp hqg₂).2
+  obtain_dep ⟨_, n₁, A₁, hkp_p₁, specg₁⟩ := ((readG p g₁).mp hpg₁).2
+  obtain_dep ⟨_, n₂, A₂, hkp_p₂, specg₂⟩ := ((readG q g₂).mp hqg₂).2
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p hkp_p₁
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_q hkp_p₂
   have hxA := hBA x hxB

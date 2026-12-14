@@ -17,7 +17,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def zeroBody : SetOpenFormula [.set] := (.fvar .here) ≐ₘ ∅ₘ
 noncomputable def successorNonzeroBody : SetOpenFormula [.set] := ¬ₘ (Sₘ(.fvar .here) ≐ₘ ∅ₘ)
 
-theorem zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {input named : 𝒩.Carrier .set} (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) (hZero : input = z 𝒩) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) zeroBody) := by
@@ -35,16 +35,15 @@ theorem zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [← hCode]
   exact h
 
-theorem successor_nonzero_derives : Derives intrinsic_zfc_theory [] successorNonzeroBody :=
+theoremₛ successor_nonzero_derives : Derives intrinsic_zfc_theory [] successorNonzeroBody :=
   Derives.imp_elim
     (Derives.theory_weaken intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_empty_set
       (member_implies_set_nonempty (.fvar .here) Sₘ(.fvar .here)))
     (Derives.theory_weaken intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_successor
       (mem_successor_self (.fvar .here)))
 
-theorem nonzero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
-    (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) (hNonzero : input ≠ z 𝒩) :
+theoremₛ nonzero (h𝒩)
+    {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed hGraph) (hNonzero : input ≠ z 𝒩) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (.neg zeroBody)) := by
   rcases PureSourceNumeralSyntax.cases_graph h𝒩 hInput hNamed hGraph with hZero | hSuccessor
   · exact False.elim (hNonzero hZero.1)

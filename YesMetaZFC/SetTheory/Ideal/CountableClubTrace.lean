@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
 import YesMetaZFC.SetTheory.Card.Omega
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # ω₁ 上的连续可数初等闭滤与迹 club
 
@@ -19,21 +19,14 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 纯 ZF 中将可数子集 club 限制到包含给定可数子集 A 的上段。 -/
-theorem cc_club_above_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ cc_club_above_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω X K A : M.Domain} (hω : M.IsOmega ω)
     (hK : Cc_club_d I ω X K) (hAX : M.MemberSubset A X) (hAc : M.CardinalLessOrEqual I A ω) :
     ∃ K', Cc_club_d I ω X K' ∧ ∀ N, M.mem N K' ↔ M.mem N K ∧ M.MemberSubset A N := by
-  let φ : UnarySchema 1 := { code := closedₛ Formula.subset (.bound 1) .newest }
-  obtain_dep ⟨K', hK'⟩ := ZF.separation_exists_d hZF φ
-    ((⟨Fin.elim0, fun _ => A⟩ : Env M 0).push A) K
-  have spec N : M.mem N K' ↔ M.mem N K ∧ M.MemberSubset A N := by
-    refine (hK' N).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ, Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
-      Term.eval_bound_one_push]
-    rfl
+  obtainₛ K', spec := ⟪N ∈ K | A ⊆ N⟫
   refine ⟨K', ⟨fun N hN => hK.members N ((spec N).mp hN).1, ?_, ?_⟩, spec⟩
   · intro B hBX hBc
-    obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) A B
+    obtainₛ U, hU := ⟪A ∪ B⟫
     have hUX : M.MemberSubset U X := fun x hx => ((hU x).mp hx).elim (hAX x) (hBX x)
     have hUc := ZF.countable_union_two_l I hZF hω hAc hBc hU
     obtain_dep ⟨N, hNK, hUN⟩ := hK.unbounded U hUX hUc
@@ -58,7 +51,7 @@ private set_predicate trace_is_w_native_d / trace_is_w_m[𝒞] (X f W) in M usin
 
 end
 
-private theorem trace_is_w_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+private theoremₛ trace_is_w_sat_l .. (I)
     {n} (ρ : Env M n) (X f W : Term n) :
     Formula.satisfies ρ (trace_is_w_m 𝒞 X f W) ↔
       ∀ x, M.mem x (W.eval ρ) ↔ M.mem x (X.eval ρ) ∧
@@ -77,7 +70,7 @@ private noncomputable def trace_step_schema_l (𝒞 : OrderedPairConvention) : B
             (.conj (.forallE (.neg (.mem .newest (.bound 1))))
               (Formula.extensionalEq (.bound 2) (.bound 4)))))))))
 
-private theorem trace_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+private theoremₛ trace_step_sat_l .. (I)
     (hE : Extensional M) (X K Sel N₀ f N : M.Domain) :
     let ρ : Env M 4 := (((⟨Fin.elim0, fun _ => X⟩ : Env M 0).push X).push K).push Sel |>.push N₀
     (trace_step_schema_l 𝒞).denote ρ f N ↔
@@ -97,17 +90,17 @@ private theorem trace_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
   rfl
 
 /-- 在 ZFC 中沿 Hartogs 基数 κ = ω₁ 构造连续可数初等闭列并提取 κ-club 迹。 -/
-theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hZFC : M.Models ZFC) {ω κ X K : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cc_trace_club_l .. (I)
+    (hZFC : M.Models ZFC) {ω κ X K} (hω)
     (hκ : M.IsHartogsNumber I κ ω) (hκX : M.MemberSubset κ X)
-    (hK : Cc_club_d I ω X K) :
+    (hK) :
     ∃ F C₀, M.IsSetFunctionFromTo I F κ K ∧ Oc_club_d κ C₀ ∧
       (∀ δ, M.mem δ C₀ → M.IsLimitOrdinal δ) ∧
       ∀ δ N, M.mem δ C₀ → M.PairMember I δ N F → ∀ α, M.mem α κ → (M.mem α N ↔ M.mem α δ) := by
   classical
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
-  obtain_dep ⟨o, ho⟩ := KP.exists_empty hKP
+  obtainₛ o, ho := ⟪∅[M]⟫
   obtain_dep ⟨N₀, hN₀K, _⟩ := hK.unbounded o (fun x hx => False.elim (ho x hx))
     (ZF.exists_inclusionInjection hZF I fun x hx => False.elim (ho x hx))
   obtain_dep ⟨Sel, hSel⟩ := ZFC.selector_l hZFC I K
@@ -115,20 +108,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
   have hsat := trace_step_sat_l I hZF.1 X K Sel N₀
   have hop : M.IsClassFunctionOnTransfiniteSequences I ((trace_step_schema_l 𝒞).denote ρ) := by
     intro f _
-    let φW : UnarySchema 1 := {
-      code := closedₛ .disj (.existsE (.existsE (.conj
-        (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest))))
-        (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))) }
-    obtain_dep ⟨W, hW⟩ := ZF.separation_exists_d hZF φW
-      ((⟨Fin.elim0, fun _ => f⟩ : Env M 0).push f) X
-    have specW x : M.mem x W ↔ M.mem x X ∧
-        ((∃ i M', M.PairMember I i M' f ∧ M.mem x M') ∨ ∃ M', M.PairMember I x M' f) := by
-      refine (hW x).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φW, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
-        Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
-        Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-        Term.eval_bound_two_push, Term.eval_bound_three_push]
-      rfl
+    obtainₛ W, specW := ⟪x ∈ X | ((∃ i M', ⟨i, M'⟩[_] ∈ f ∧ x ∈ M') ∨ ∃ M', ⟨x, M'⟩[_] ∈ f)⟫ using I
     have uniqW {V} (hV : ∀ x, M.mem x V ↔ M.mem x X ∧
         ((∃ i M', M.PairMember I i M' f ∧ M.mem x M') ∨ ∃ M', M.PairMember I x M' f)) : V = W :=
       hZF.1.eq_of_same_members V W fun x => (hV x).trans (specW x).symm
@@ -137,14 +117,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
       obtain_dep ⟨V, hV, hcases⟩ := (hsat f N).mp hN
       have := uniqW hV; subst V
       exact hcases.elim And.right (fun k => False.elim (k.1 hWK))
-    · let φT : UnarySchema 1 := { code := closedₛ Formula.subset (.bound 1) .newest }
-      obtain_dep ⟨T, hT⟩ := ZF.separation_exists_d hZF φT
-        ((⟨Fin.elim0, fun _ => W⟩ : Env M 0).push W) K
-      have specT M' : M.mem M' T ↔ M.mem M' K ∧ M.MemberSubset W M' := by
-        refine (hT M').trans (and_congr_right fun _ => ?_)
-        simp only [schema_read, φT, Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
-          Term.eval_bound_one_push]
-        rfl
+    · obtainₛ T, specT := ⟪M' ∈ K | W ⊆ M'⟫
       have uniqT {S} (hS : ∀ M', M.mem M' S ↔ M.mem M' K ∧ M.MemberSubset W M') : S = T :=
         hZF.1.eq_of_same_members S T fun M' => (hS M').trans (specT M').symm
       by_cases hTn : ∃ M', M.mem M' T
@@ -169,26 +142,9 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
   have hGood : ∀ β, M.mem β κ → ∃ N, M.PairMember I β N F ∧ M.mem N K ∧
       ∀ x, M.mem x X → ((∃ α M', M.mem α β ∧ M.PairMember I α M' F ∧ M.mem x M') ∨ M.mem x β) →
         M.mem x N := by
-    let φBad : UnarySchema 3 := {
-      code := closedₛ .neg (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4))
-        (.conj (.mem .newest (.bound 3)) (Formula.forallMem (.bound 2) (.imp
-          (.disj (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
-            (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 7)) (.mem (.bound 2) .newest)))))
-            (.mem .newest (.bound 2)))
-          (.mem .newest (.bound 1))))))) }
-    let ρBad : Env M 3 := (((⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F).push K).push X
-    obtain_dep ⟨Bad, hBad⟩ := ZF.separation_exists_d hZF φBad ρBad κ
-    have specBad β : M.mem β Bad ↔ M.mem β κ ∧ ¬ ∃ N, M.PairMember I β N F ∧ M.mem N K ∧
-        ∀ x, M.mem x X → ((∃ α M', M.mem α β ∧ M.PairMember I α M' F ∧ M.mem x M') ∨ M.mem x β) →
-          M.mem x N := by
-      refine (hBad β).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φBad, ρBad, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
-        Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
-        Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-        Formula.satisfies_disj_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
-        Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-        Term.eval_bound_four_push, Term.eval_bound_five_push, Term.eval_bound_six_push,
-        Term.eval_bound_seven_push]
+    obtainₛ Bad, specBad := ⟪β ∈ κ |
+      ¬ ∃ N, ⟨β, N⟩[_] ∈ F ∧ N ∈ K ∧ ∀ x ∈ X, ((∃ α M', α ∈ β ∧
+        ⟨α, M'⟩[_] ∈ F ∧ x ∈ M') ∨ x ∈ β) → x ∈ N⟫ using I
     by_cases hne : ∃ β, M.mem β Bad
     · obtain_dep ⟨β₀, hβ₀Bad, hmin⟩ := hκ.1.wellOrder.least Bad (fun β hβ => ((specBad β).mp hβ).1) hne
       obtain ⟨hβ₀κ, hnβ₀⟩ := (specBad β₀).mp hβ₀Bad
@@ -208,7 +164,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
         ⟨fun hx => let ⟨y, hy⟩ := (hF.1.2.2 x).mp (hκ.1.transitive β₀ hβ₀κ x hx)
                    ⟨y, (hf.2 x y).mpr ⟨hx, hy⟩⟩,
          fun ⟨y, hy⟩ => ((hf.2 x y).mp hy).1⟩
-      obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hf_fn hf_dom
+      obtainₛ A, hA := ⟪ranₛ(f)⟫
       have hAK : M.MemberSubset A K := fun M' hM' => by
         obtain ⟨α, hαf⟩ := (hA M').mp hM'
         obtain ⟨hαβ₀, hαF⟩ := (hf.2 α M').mp hαf
@@ -222,7 +178,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
         exact ⟨α, ((hf.2 α M').mp hαM').1, hαM'⟩)
       obtain ⟨gβ₀, hgβ₀⟩ := (hκ.2 β₀ (hκ.1.mem hβ₀κ)).mp hβ₀κ
       have hAc : M.CardinalLessOrEqual I A ω := by balance [ZF.exists_compositionInjection]
-      obtain ⟨U₀, hU₀⟩ := KP.exists_union hKP A
+      obtainₛ U₀, hU₀ := ⟪⋃A⟫
       have hU₀c : M.CardinalLessOrEqual I U₀ ω := ZFC.countable_union_l I hZFC hω hAc hU₀
         (fun M' hM' => (hK.members M' (hAK M' hM')).2)
       have hWUnion : ∀ x, M.mem x W ↔ M.mem x U₀ ∨ M.mem x β₀ := by
@@ -274,7 +230,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
       ⟨fun hα => let ⟨M', _, hαM'⟩ := hFκK.2.2 α (hκ.1.transitive δ hδκ α hα)
                  ⟨M', (hf.2 α M').mpr ⟨hα, hαM'⟩⟩,
        fun ⟨M', hM'⟩ => ((hf.2 α M').mp hM').1⟩
-    obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hf_fn hf_dom
+    obtainₛ A, hA := ⟪ranₛ(f)⟫
     have hAK : M.MemberSubset A K := fun M' hM' => by
       obtain ⟨α, hαM'⟩ := (hA M').mp hM'
       obtain_dep ⟨M₀, hM₀K, hαM₀⟩ := hFκK.2.2 α (hκ.1.transitive δ hδκ α ((hf.2 α M').mp hαM').1)
@@ -344,12 +300,8 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     rfl
   obtain_dep ⟨G, hG, readG⟩ := zf_least_in_ordinal_l hZF φB ρB hκ.1 (fun α hακ => by
     obtain_dep ⟨N, hNK, hαN⟩ := hFκK.2.2 α hακ
-    let φN : UnarySchema 1 := { code := .mem 0 1 }
-    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d hZF φN
-      ((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ) N
-    have specB ξ : M.mem ξ B ↔ M.mem ξ N ∧ M.mem ξ κ := hB ξ
-    obtain_dep ⟨gB, hgB⟩ := ZF.exists_inclusionInjection hZF I
-      (show M.MemberSubset B N from fun ξ hξ => ((specB ξ).mp hξ).1)
+    obtainₛ B, specB := ⟪ξ ∈ N | ξ ∈ κ⟫
+    obtainₛ gB, hgB := ⟪B ↪ N⟫ using I via (fun ξ hξ => ((specB ξ).mp hξ).1)
     obtain_dep ⟨gN, hgN⟩ := (hK.members N hNK).2
     have hBc : M.CardinalLessOrEqual I B ω := by balance [ZF.exists_compositionInjection]
     obtain_dep ⟨b, hbκ, hb⟩ := (ZF.small_subset_bounded_l I hZF hκReg

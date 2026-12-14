@@ -21,7 +21,7 @@ open scoped FormalSystem.Symbols
 set_option autoImplicit false
 
 
-private theorem term_abstract_free_top_scope
+private theoremₛ term_abstract_free_top_scope
     (depth source target : SetOpenTerm [])
     (hSourceAt : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_code_atₘ(depth, source))
@@ -34,7 +34,7 @@ private theorem term_abstract_free_top_scope
         depth (numₘ(0)) (numₘ(0)) source target := by
   derive_prop
 
-private theorem term_list_abstract_free_top_scope
+private theoremₛ term_list_abstract_free_top_scope
     (depth length source target : SetOpenTerm [])
     (hLength : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       length ∈ₘ ωₘ)
@@ -61,7 +61,7 @@ private theorem term_list_abstract_free_top_scope
   derive_prop
 
 
-private theorem term_abstract_free_top_bound_shape
+private theoremₛ term_abstract_free_top_bound_shape
     (depth index : SetOpenTerm [])
     (hIndex : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       index ∈ₘ depth) :
@@ -86,8 +86,8 @@ private theorem term_abstract_free_top_bound_shape
     derive_prop
 
 
-private theorem term_abstract_free_top_here_shape
-    (depth : SetOpenTerm []) :
+private theoremₛ term_abstract_free_top_here_shape
+    (depth) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
         (syntax_code_kind_term .term)
@@ -131,8 +131,8 @@ private theorem term_abstract_free_top_here_shape
                         (Metatheory.Derives.equality_refl
                           (bound_var_codeₘ(depth) : SetOpenTerm []))))))))))
 
-private theorem term_abstract_free_top_there_shape
-    (depth : SetOpenTerm []) (previous : Nat) :
+private theoremₛ term_abstract_free_top_there_shape
+    (depth) (previous : Nat) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
         (syntax_code_kind_term .term)
@@ -195,7 +195,7 @@ private theorem term_abstract_free_top_there_shape
                 (Metatheory.Derives.equality_refl
                   (free_var_codeₘ(numₘ(previous)) : SetOpenTerm [])))
 
-private theorem quote_term_abstract_free_top_last_of_shape
+private theoremₛ quote_term_abstract_free_top_last_of_shape
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ}
     {introduced resultSort : σ.SortSymbol}
@@ -233,7 +233,7 @@ private theorem quote_term_abstract_free_top_last_of_shape
   · balance [term_abstract_free_top_scope]
   · exact hShape
 
-private theorem quote_arguments_abstract_free_top_last_of_shape
+private theoremₛ quote_arguments_abstract_free_top_last_of_shape
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {sorts : List σ.SortSymbol}
     {introduced : σ.SortSymbol}
@@ -271,7 +271,7 @@ private theorem quote_arguments_abstract_free_top_last_of_shape
   · balance [term_list_abstract_free_top_scope, finite_numeral_mem_expression]
   · exact hShape
 
-private theorem quote_bound_variable_abstract_free_top_last
+private theoremₛ quote_bound_variable_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ}
     {introduced resultSort : σ.SortSymbol}
@@ -296,7 +296,7 @@ private theorem quote_bound_variable_abstract_free_top_last
       term_abstract_free_top_bound_shape
         (numₘ(bound.length)) (numₘ(entry.index)) hIndex
 
-private theorem quote_free_variable_abstract_free_top_last
+private theoremₛ quote_free_variable_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ}
     {introduced resultSort : σ.SortSymbol}
@@ -328,11 +328,11 @@ private theorem quote_free_variable_abstract_free_top_last
 mutual
 
 /-- 项 quotation 与尾槽自由变量抽象交换。 -/
-theorem quote_term_abstract_free_top_last
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ}
-    {introduced resultSort : σ.SortSymbol}
-    (term : Term σ bound (introduced :: free) resultSort) :
+theoremₛ quote_term_abstract_free_top_last
+    .. [QuotationNumbering σ]
+    {bound free}
+    {introduced resultSort}
+    (term) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -381,11 +381,11 @@ theorem quote_term_abstract_free_top_last
               ih
 
 /-- 参数列 quotation 与尾槽自由变量抽象交换。 -/
-theorem quote_arguments_abstract_free_top_last
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    {introduced : σ.SortSymbol}
-    (arguments : Arguments σ bound (introduced :: free) sorts) :
+theoremₛ quote_arguments_abstract_free_top_last
+    .. [QuotationNumbering σ]
+    {bound free} {sorts}
+    {introduced}
+    (arguments) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .termList,

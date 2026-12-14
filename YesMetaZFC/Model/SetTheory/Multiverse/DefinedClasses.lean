@@ -12,7 +12,7 @@ open Definitional.Project Model.SmallGraph
 universe u
 
 /-- 观察者内部代码上的实际同构，给出小图背景中的读图。 -/
-theorem gh_sg_reads_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_reads_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M N : (gh_sg_m hw).world_m) {J : kpair_convention_l.Interpretation M.native_l}
     (K : Mv_code_m J) (e : K.native_l.Domain → N.native_l.Domain) (inj : Function.Injective e)
     (onto : Function.Surjective e) (mem : ∀ x y, K.native_l.mem x y ↔ N.native_l.mem (e x) (e y)) :
@@ -41,13 +41,12 @@ theorem gh_sg_reads_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   balance [mem]
 
 /-- 原世界本身担任观察者，读出内部可数副本。 -/
-theorem gh_sg_countability_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    (M : (gh_sg_m hw).world_m) (z : M.zfc_d w) (s : Mv_saturated_d (GhTruth.native_l M))
+theoremₛ gh_sg_countability_l .. (hw M) (z : M.zfc_d w) (s : Mv_saturated_d (GhTruth.native_l M))
     (n : ∃ a : Nat → M.native_l.Domain, Function.Surjective a) :
     (gh_sg_m hw).observes_d M M z (fun V N => N.countable_d V.omega) := by
   let B := gh_sg_m hw
   have Z := B.models_l z
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M z ω hω
   obtain_dep ⟨N,_,count,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z s n
   exact ⟨ω,hω,N,by balance [gh_sg_reads_l] ,count⟩
@@ -66,7 +65,7 @@ noncomputable def gh_arg_m {A : Type u} {n : Nat} (a : A) (v : Fin n → A) (k :
   if h : k < n then v ⟨k,h⟩ else a
 
 /-- 同一公式的还原与赋值无关。默认参数也覆盖原程序用到的其余槽位。 -/
-theorem gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (ext : Extensional M.native_l) {q : SG_set.{u}}
     (hq : Mv_code_m.formula_d (I := (gh_sg_m hw).pair_l) w q) :
     ∃ (d : Nat) (k : Fin d → Nat) (φ : Formula 1 d), φ.FreeClosed ∧
@@ -82,7 +81,7 @@ theorem gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     std_of_acc_l K hw (SG_set.mem_wf.apply i.val) i.property
   obtain_dep ⟨j,hj⟩ := Classical.axiomOfChoice std
   let k (i : Fin d) := j ⟨t i,ht i⟩
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace B.zf I w M.carrier
+  obtainₛ E, hE := ⟪(w : B.model.Domain) ⟶ M.carrier⟫ via B.zf
   refine ⟨d,k,φ,closed,?_⟩
   intro n a v
   let l := List.ofFn (fun i => (v i).val)
@@ -125,21 +124,21 @@ theorem gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
 private noncomputable def gh_one_m {A : Type u} (a b : A) : Fin 2 → A := Fin.cases a (fun _ => b)
 private noncomputable def gh_two_m {A : Type u} (a b c : A) : Fin 3 → A := Fin.cases a (gh_one_m b c)
 
-@[simp] private theorem gh_one_arg_l {A : Type u} (a b : A) (k : Nat) :
+@[simp] private theoremₛ gh_one_arg_l {A : Type u} (a b : A) (k : Nat) :
     gh_arg_m b (gh_one_m a b) k = if k = 0 then a else b := by
   cases k with
   | zero => rfl
   | succ k => by_cases h : k+1 < 2 <;> simp [gh_arg_m,h,gh_one_m]
 
-@[simp] private theorem gh_two_arg_l {A : Type u} (a b c : A) (k : Nat) :
+@[simp] private theoremₛ gh_two_arg_l {A : Type u} (a b c : A) (k) :
     gh_arg_m c (gh_two_m a b c) k = if k = 0 then a else if k = 1 then b else c := by
   match k with
   | 0 | 1 => rfl
   | k+2 => by_cases h : k+2 < 3 <;> simp [gh_arg_m,h,gh_two_m,gh_one_m,show ¬ k+2 = 1 by omega]
 
 /-- 可定义类的公式可在集合编码的同构副本上用两个规范槽位解释。 -/
-theorem gh_sg_def_source_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    {M : (gh_sg_m hw).world_m} (ext : Extensional M.native_l) {A : SG_set.{u}} (hA : M.defines_d w A)
+theoremₛ gh_sg_def_source_l {w : SG_set.{u}} (hw)
+    {M : (gh_sg_m hw).world_m} (ext) {A : SG_set.{u}} (hA : M.defines_d w A)
     {V : Mv_bg_m.{u+1}} (K : V.world_m) (e : K.native_l.Domain → M.native_l.Domain)
     (onto : Function.Surjective e) (mem : ∀ x y, K.native_l.mem x y ↔ M.native_l.mem (e x) (e y)) :
     ∃ (a : K.native_l.Domain) (ψ : Formula 1 2), ψ.FreeClosed ∧ ∀ x : K.native_l.Domain,
@@ -174,10 +173,9 @@ theorem gh_sg_def_source_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       (val.symm.trans ((defn (e x).val).trans (and_iff_right (e x).property)).symm))
 
 /-- 可定义的一元类在任意集合编码同构副本中都有内部迹。 -/
-theorem gh_sg_def_carrier_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    {M : (gh_sg_m hw).world_m} (ext : Extensional M.native_l) {A : SG_set.{u}} (hA : M.defines_d w A)
-    {V : Mv_bg_m.{u+1}} (K : V.world_m) (e : K.native_l.Domain → M.native_l.Domain)
-    (onto : Function.Surjective e) (mem : ∀ x y, K.native_l.mem x y ↔ M.native_l.mem (e x) (e y)) :
+theoremₛ gh_sg_def_carrier_l .. (hw)
+    {M} (ext) {A} (hA)
+    {V} (K e onto mem) :
     ∃ D, ∀ x, V.model.mem x D ↔ ∃ t : K.native_l.Domain, t.val = x ∧ (e t).val ∈ A := by
   obtain_dep ⟨a,φ,closed,source⟩ := gh_sg_def_source_l hw ext hA K e onto mem
   let ρ : Env V.model 3 := ⟨fun i => [K.carrier,K.rel,a.val].get i,fun _ => a.val⟩
@@ -196,10 +194,9 @@ theorem gh_sg_def_carrier_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     fun ⟨t,ht,ha⟩ => ht ▸ ⟨t.property,(read t).mpr ha⟩⟩⟩
 
 /-- 二元定义在内部迹上分离出实际隶属关系图。 -/
-theorem gh_sg_def_rel_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    {M : (gh_sg_m hw).world_m} (ext : Extensional M.native_l) {R : SG_set.{u}} (hR : M.defines_rel_d w R)
-    {V : Mv_bg_m.{u+1}} (K : V.world_m) (e : K.native_l.Domain → M.native_l.Domain)
-    (onto : Function.Surjective e) (mem : ∀ x y, K.native_l.mem x y ↔ M.native_l.mem (e x) (e y))
+theoremₛ gh_sg_def_rel_l {w : SG_set.{u}} (hw)
+    {M : (gh_sg_m hw).world_m} (ext) {R : SG_set.{u}} (hR : M.defines_rel_d w R)
+    {V : Mv_bg_m.{u+1}} (K e onto mem)
     {D : V.model.Domain} (hD : ∃ x, V.model.mem x D) :
     ∃ c S, Smdl_d V.pair_l c D S ∧ ∀ x y : K.native_l.Domain,
       V.model.mem x.val D → V.model.mem y.val D → (V.model.PairMember V.pair_l x.val y.val S ↔
@@ -255,14 +252,14 @@ theorem gh_sg_def_rel_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   exact ⟨c,S,h,fun x y hx hy => (hs x.val y.val).trans
     ((and_iff_right hx).trans ((and_iff_right hy).trans (read x y)))⟩
 
-theorem gh_sg_realizes_closed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_realizes_closed_l {w : SG_set.{u}} (hw)
     {M N : (gh_sg_m hw).world_m} (z : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (hA : M.defines_d w N.carrier) (hR : M.defines_rel_d w N.rel) (hZ : N.zfc_d w) :
     Gh_family_d (gh_sg_m hw) N.code ∧ ∀ P, Mv_ssy_d M.native_l P ↔ Mv_ssy_d N.native_l P := by
   let B := gh_sg_m hw
   obtain_dep ⟨_,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l z
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M z ω hω
   obtain_dep ⟨K,_,_,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z sat count
   obtain_dep ⟨D,hD⟩ := gh_sg_def_carrier_l hw Z.1 hA K e onto mem
@@ -303,8 +300,8 @@ theorem gh_sg_realizes_closed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   exact ⟨⟨N,rfl,hZ,sN,nN⟩,fun P =>
     (gh_coded_ssy_l V ns Q (ZF.modelsKP (ZFC.models_zf_l qZ)) P).symm.trans (gh_mem_ssy_l j jo qe P)⟩
 
-theorem gh_sg_realizability_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    (M N : (gh_sg_m hw).world_m) (z : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code)
+theoremₛ gh_sg_realizability_l .. (hw)
+    (M N : (gh_sg_m hw).world_m) (z hM)
     (hN : (gh_sg_m hw).realizes_d M N z) :
     (gh_sg_m hw).member_d (Gh_family_d (gh_sg_m hw)) N := by
   have h := (gh_sg_realizes_closed_l hw z hM hN.1 hN.2.1 hN.2.2.1).1

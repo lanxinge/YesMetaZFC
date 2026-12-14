@@ -17,7 +17,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_ultra_rank_l {ω κ K L X R F c d j N S α V : M.Domain}
+theoremₛ it_ultra_rank_l {ω κ K L X R F c d j N S α V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F)
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
@@ -42,7 +42,7 @@ theorem it_ultra_rank_l {ω κ K L X R F c d j N S α V : M.Domain}
   obtain_dep ⟨J', O', Z', A', p', T', U', q', o', C', W', system', limit', model', elementary'⟩ :=
     ep_ultrapower_l hZF cut family' (coherent.transfer_l hZF agree)
   obtain_dep ⟨r, hr, rel, reps⟩ := ep_inclusion_l hZF code hm (source.transitive V hV) family' family system' limit' system limit
-  obtain_dep ⟨k, hk, ks⟩ := ZF.exists_compositionFunction hZF I hr.1 bij.1.1
+  obtainₛ k, hk, ks := ⟪e ∘ r⟫ via hr.1, bij.1.1
   have inj x y z (hx : Rd_entry_d x z k) (hy : Rd_entry_d y z k) : x = y := by
     obtain_dep ⟨_, E, hxE, hEz⟩ := (ks x z).mp hx
     obtain_dep ⟨_, H, hyH, hHz⟩ := (ks y z).mp hy
@@ -126,7 +126,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_ultra_unique_l {ω κ K L X R F c d j N S d' j' N' S' : M.Domain}
+theoremₛ it_ultra_unique_l {ω κ K L X R F c d j N S d' j' N' S'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (hn' : Smem_d I d' N' S')
     (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) (ultra' : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d' j') :
@@ -150,7 +150,7 @@ theorem it_ultra_unique_l {ω κ K L X R F c d j N S d' j' N' S' : M.Domain}
     obtain_dep ⟨E, hE, fe⟩ := ep_repr_exists_l hZF family system limit
       ((system.indices a).mpr ((system'.indices a).mp haJ)) ha hd hf ff
     exact ⟨E, hE, (reps a f E E' fe).mpr fe'⟩
-  obtain_dep ⟨k, hk, ks⟩ := ZF.exists_compositionFunction hZF I hg.1 bij'.1.1
+  obtainₛ k, hk, ks := ⟪e' ∘ g⟫ via hg.1, bij'.1.1
   have iso : Wc_iso_d C W N e := ⟨hN, by balance [fn0_of_function_l, bij.1.1] ,
     bij.2, fun x _ y _ z _ => bij.1.2 x y z,
     fun E _ H _ x _ y _ => wc.member_l (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1) bij.1.2⟩
@@ -205,7 +205,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_ultra_rank_agree_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α V : M.Domain}
+theoremₛ it_ultra_rank_agree_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
     (hm : Smem_d I c X R) (hm' : Smem_d I c' Y S) (hn : Smem_d I d N T) (hn' : Smem_d I d' N' T')

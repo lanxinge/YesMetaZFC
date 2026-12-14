@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
+theoremₛ row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
     (hδ : M.SuccessorOf δ α) (hB : Entry_d M α B F) (hR : Entry_d M α R H)
     (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d M B t)
@@ -29,7 +29,7 @@ theorem row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
         Row_system_supp_d I k ω F → Row_system_supp_d I k ω F' := by
   obtain_dep ⟨D, V, G, hD, hNext, hReg, hId, hLink, hSupp⟩ :=
     row_successor_l hZF (h.stages α B R hB hR) hδ hA hT ht hP hTop
-  obtain ⟨μ, hμ⟩ := KP.exists_successor (ZF.modelsKP hZF) δ
+  obtainₛ μ, hμ := ⟪succₛ(δ)⟫
   have links i P S (hi : Entry_d M i P F) (hiS : Entry_d M i S H) :
       Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) i P S D V := by
     have hiα : M.MemberSubset i α := by
@@ -42,9 +42,8 @@ theorem row_system_successor_l (hZF : M.Models ZF) {α δ F H e B R A T t}
     fun I k ω hω hOld => hS I k ω hOld (hSupp I k ω hω (hOld α B hB))⟩
 
 /-- 添加量是最后阶段的任意名称；所有早期阶段的链接随 Cohen 后继自动延长。 -/
-theorem row_system_cohen_l (hZF : M.Models ZF) {α δ F H e B R κ}
-    (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
-    (hδ : M.SuccessorOf δ α) (hB : Entry_d M α B F) (hR : Entry_d M α R H) (hκ : Name_d M B κ) :
+theoremₛ row_system_cohen_l (hZF) {α δ F H e B R κ}
+    (h hδ hB hR) (hκ : Name_d M B κ) :
     ∃ μ D V G F' H', M.SuccessorOf μ δ ∧
         Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) μ F' H' e ∧
         Row_cohen_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R e κ D V ∧

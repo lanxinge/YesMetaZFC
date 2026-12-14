@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
+theoremₛ sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
     {p} (φ : UnarySchema p) (ρ : Env (smdl_structure_l I (R := S) model.2.1) p)
@@ -20,7 +20,7 @@ theorem sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
   obtain_dep ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
-  obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨f, hf, params⟩ := senv_params_l I hZF hE model.2.1 v
     (fun i => ((ρ.push D).bound i).val) inj vn (fun i => ((ρ.push D).bound i).property)
   -- 只改变被分离变量的槽位；任意其余原关系参数保持同一赋值。

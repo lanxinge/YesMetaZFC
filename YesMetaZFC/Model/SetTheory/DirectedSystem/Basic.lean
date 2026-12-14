@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 集合编码的定向系统
 
@@ -49,17 +49,17 @@ set_predicate Di_rel_d / di_rel_m (p T R x y) in M :=
     rd_entry_sat_l(y, v, T) ∧ rd_entry_sat_l(u, v, R)⟫
 
 
-theorem Di_eq_d.symm_l {T x y : M.Domain} (h : Di_eq_d T x y) : Di_eq_d T y x :=
+theoremₛ Di_eq_d.symm_l {T x y : M.Domain} (h : Di_eq_d T x y) : Di_eq_d T y x :=
   h.imp fun _ hh => hh.symm
 
 variable {J L A p T R : M.Domain} (h : Di_system_d J L A p T R)
 include h
 
-theorem Di_system_d.eq_refl_l {x} (hx : M.mem x A) : Di_eq_d T x x :=
+theoremₛ Di_system_d.eq_refl_l {x} (hx : M.mem x A) : Di_eq_d T x x :=
   ⟨x, h.identity x hx, h.identity x hx⟩
 
 /-- 任意两条过渡箭头可进一步移到同一指标。 -/
-theorem Di_system_d.common_l {x y} (hx : M.mem x A) (hy : M.mem y A) :
+theoremₛ Di_system_d.common_l {x y} (hx) (hy : M.mem y A) :
     ∃ i u v, Rd_entry_d u i p ∧ Rd_entry_d v i p ∧ Rd_entry_d x u T ∧ Rd_entry_d y v T := by
   obtain_dep ⟨i, hi, hxi⟩ := h.index.2.1 x hx
   obtain_dep ⟨j, hj, hyj⟩ := h.index.2.1 y hy
@@ -68,20 +68,20 @@ theorem Di_system_d.common_l {x y} (hx : M.mem x A) (hy : M.mem y A) :
   obtain_dep ⟨v, hv, hyv⟩ := h.total y j k hyj hjk
   exact_pack ⟨k, u, v, hu, hv, hxu, hyv⟩
 
-theorem Di_system_d.eq_trans_l {x y z} (he : Di_eq_d T x y) (hf : Di_eq_d T y z) : Di_eq_d T x z := by
+theoremₛ Di_system_d.eq_trans_l {x y z} (he : Di_eq_d T x y) (hf : Di_eq_d T y z) : Di_eq_d T x z := by
   obtain_dep ⟨a, hxa, hya⟩ := he
   obtain_dep ⟨b, hyb, hzb⟩ := hf
   obtain_dep ⟨i, u, v, hui, hvi, hau, hbv⟩ := h.common_l (h.bound x a hxa).2 (h.bound z b hzb).2
   have e := h.unique y u v i hui hvi (h.comp y a u hya hau) (h.comp y b v hyb hbv)
   exact ⟨u, h.comp x a u hxa hau, e.symm ▸ h.comp z b v hzb hbv⟩
 
-theorem Di_system_d.eq_at_l {x y i} (hx : Rd_entry_d x i p) (hy : Rd_entry_d y i p) :
+theoremₛ Di_system_d.eq_at_l {x y i} (hx : Rd_entry_d x i p) (hy : Rd_entry_d y i p) :
     Di_eq_d T x y ↔ x = y :=
   ⟨fun ⟨z, hxz, hyz⟩ => h.injective x y z i hx hy hxz hyz,
     fun e => e ▸ h.eq_refl_l (h.index.bound_l hx).1⟩
 
 /-- 只要两代表已经移到同一分量，关系便可在那里读取，无须继续寻找见证。 -/
-theorem Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_entry_d v i p)
+theoremₛ Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_entry_d v i p)
     (hxu : Rd_entry_d x u T) (hyv : Rd_entry_d y v T) : Di_rel_d p T R x y ↔ Rd_entry_d u v R := by
   refine ⟨?_, fun hr => ⟨i, u, v, hu, hv, hxu, hyv, hr⟩⟩
   rintro ⟨j, a, b, ha, hb, hxa, hyb, hab⟩
@@ -95,17 +95,17 @@ theorem Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_entry_
   exact (h.relation u v i u' v' k hu hv hu' hv' huu' hvv').mpr
     (eu ▸ ev ▸ (h.relation a b j a' b' k ha hb ha' hb' haa' hbb').mp hab)
 
-theorem Di_system_d.rel_move_l {x y u} (hxu : Rd_entry_d x u T) (hy : M.mem y A) :
+theoremₛ Di_system_d.rel_move_l {x y u} (hxu hy) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R u y := by
   obtain_dep ⟨i, v, w, hv, hw, huv, hyw⟩ := h.common_l (h.bound x u hxu).2 hy
   exact (h.rel_at_l hv hw (h.comp x u v hxu huv) hyw).trans (h.rel_at_l hv hw huv hyw).symm
 
-theorem Di_system_d.rel_move_right_l {x y v} (hx : M.mem x A) (hyv : Rd_entry_d y v T) :
+theoremₛ Di_system_d.rel_move_right_l {x y v} (hx hyv) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R x v := by
   obtain_dep ⟨i, u, w, hu, hw, hxu, hvw⟩ := h.common_l hx (h.bound y v hyv).2
   exact (h.rel_at_l hu hw hxu (h.comp y v w hyv hvw)).trans (h.rel_at_l hu hw hxu hvw).symm
 
-theorem Di_system_d.rel_congr_l {x y u v} (he : Di_eq_d T x u) (hf : Di_eq_d T y v) :
+theoremₛ Di_system_d.rel_congr_l {x y u v} (he : Di_eq_d T x u) (hf : Di_eq_d T y v) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R u v := by
   obtain_dep ⟨a, hxa, hua⟩ := he
   obtain_dep ⟨b, hyb, hvb⟩ := hf

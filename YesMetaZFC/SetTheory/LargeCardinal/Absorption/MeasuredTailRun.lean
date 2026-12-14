@@ -20,8 +20,8 @@ private set_predicate Nm_tail_good_d / nm_tail_good_m (ω ℓ d W p g F K U i) i
 
 /-- 从原高层返回图启动。每个后继的返回像是该步实际正规超幂的返回像，
 每个极限的返回像由同一终点中的此前像之并坍塌得到。 -/
-theorem nm_tail_run_l
-    {ω κ ℓ U c Y R d₀ X R₀ τ D μ L B p G V g W T A d J : M.Domain}
+theoremₛ nm_tail_run_l
+    {ω κ ℓ U c Y R d₀ X R₀ τ D μ L B p G V g W T A d J}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ) (oκ : M.IsOrdinal κ)
     (src : Smem_d I c Y R) (ty : M.TransitiveSet Y)
     (mx : Smem_d I d₀ X R₀) (tx : M.TransitiveSet X)
@@ -43,7 +43,7 @@ theorem nm_tail_run_l
   obtain_dep ⟨K,_,kJ⟩ := target.origin.1.1.2.2 κ κY
   obtain_dep ⟨U₀,_,uJ⟩ := target.origin.1.1.2.2 U (ret.1.1.output_mem_of_pairMember μU)
   obtain_dep ⟨root,er,rs⟩ := smap_comp_l I Z ret target.origin
-  obtain ⟨H₀,hr⟩ := ZF.exists_range_of_setFunction Z I er.1.1.1 er.1.1.2.1
+  obtainₛ H₀, hr := ⟪ranₛ(root)⟫ via er.1.1
   obtain_dep ⟨o,empty,ho,spec⟩ := target.zero
   have kH : M.mem K H₀ := (hr K).mpr ⟨D,(rs D K).mpr ⟨ret.1.1.input_mem_of_pairMember dκ,κ,dκ,kJ⟩⟩
   have uH : M.mem U₀ H₀ := (hr U₀).mpr ⟨μ,(rs μ U₀).mpr ⟨ret.1.1.input_mem_of_pairMember μU,U,μU,uJ⟩⟩
@@ -52,20 +52,15 @@ theorem nm_tail_run_l
     (smem_ext_l I target.terminal.1 target.terminal.2 tw Z.1) target.origin
   obtain_dep ⟨β,F,succ,seq,base,next,atLimit⟩ := nm_tail_ranges_l Z (K := K) (H₀ := H₀) target.seeds lim.1
   let P i := Nm_tail_good_d I ω ℓ d W p g F K U₀ i
-  let ρ : Env M 9 := ⟨fun i => [ω,ℓ,d,W,p,g,F,K,U₀].get i,fun _ => ℓ⟩
-  let φ : UnarySchema 9 := {code := closedₛ (nm_tail_good_m (.bound 1) (.bound 2)
-    (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest)}
-  have sat i : φ.denote ρ i ↔ P i := readₛ nm_tail_good_sat_l I Z.1 ..
   have atIndex {i} (hi : M.mem i β) : M.mem i ℓ ∨ i = ℓ :=
     ((succ i).mp hi).elim Or.inl (fun e => Or.inr (Z.1.eq_of_same_members i ℓ e))
   have all : ∀ i, M.mem i β → P i := by
     intro b hb
     suffices M.mem b β → P b from this hb
     apply Structure.IsOrdinal.induction (seq.1.mem hb) (fun i => M.mem i β → P i)
-    · obtain_dep ⟨C,sep⟩ := ZF.separation_exists_d Z φ.neg ρ b
-      exact ⟨C,fun i => (sep i).trans (and_congr_right fun _ =>
-        (UnarySchema.denote_neg φ ρ i).trans ((not_congr (sat i)).trans
-          ⟨fun hn h => hn (h (seq.1.transitive b hb i ‹M.mem i b›)),fun hn h => hn (fun _ => h)⟩))⟩
+    · obtainₛ C, sep := ⟪i ∈ b |
+        ¬ (i ∈ β → Nm_tail_good_d(ω, ℓ, d, W, p, g, F, K, U₀, i))⟫ using I
+      exact ⟨C, sep⟩
     · intro α oa ih αβ H αH
       have ih i hi := ih i hi (seq.1.transitive α αβ i hi)
       rcases js_ordinal_cases_l Z.1 oa with e | ⟨i,hi,hs⟩ | la
@@ -108,12 +103,12 @@ theorem nm_tail_run_l
           · exact up z ((ih i hi P iP).2.2.2.2 j h Q jQ z hz)
           · have eq := Z.1.eq_of_same_members j i h
             exact up z (seq.2.1.2 i Q P (eq ▸ jQ) iP ▸ hz)
-      · obtain ⟨F₀,cut⟩ := ZF.exists_restriction Z I F α
+      · obtainₛ F₀, cut := ⟪F ↾ α⟫ using I
         have dom : M.IsDomainOf I α F₀ := by
           intro i
           exact ⟨fun hi => ((seq.2.2 i).mp (seq.1.transitive α αβ i hi)).imp
             fun H iH => (cut.2 i H).mpr ⟨hi,iH⟩,fun ⟨H,iH⟩ => ((cut.2 i H).mp iH).1⟩
-        obtain ⟨J₀,ran⟩ := ZF.exists_range_of_setFunction Z I (cut.isSetFunction seq.2.1) dom
+        obtainₛ J₀, ran := ⟪ranₛ(F₀)⟫ via cut.isSetFunction seq.2.1, dom
         have row P : M.mem P J₀ ↔ ∃ i, M.mem i α ∧ Rd_entry_d i P F :=
           (ran P).trans (exists_congr fun i => cut.2 i P)
         have union : M.IsUnionOf H J₀ := fun z => (atLimit α H la αH z).trans

@@ -18,9 +18,9 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意真实原字母输入都有同一次两步原树延伸及精确下一状态。 -/
-theorem Tg_raw_iteration_d.advance_l
-    {ω c₀ o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A x : M.Domain}
-    {v : Fin 20 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_raw_iteration_d.advance_l
+    {ω c₀ o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A x}
+    {v} {a}
     (h : Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A v a)
     (root : Zc_model_d I ω c₀ X₀ R₀)
     (cut : Tg_root_cut_d I c₀ X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A) (input : M.mem x A) :
@@ -98,7 +98,7 @@ set_predicate Tg_raw_iteration_edge_d / tg_raw_iteration_edge_m (ω c A x s t) i
   ⟪∃ v : 66, ∃ w : 66, rt_tuple_sat_l(v, s) ∧ rt_tuple_sat_l(w, t) ∧
     tg_raw_iteration_next_sat_l(ω, c, A, x, selectₛ(v, fun (i : Fin 20) => i.castAdd 46) , selectₛ(w, fun (i : Fin 20) => i.castAdd 46) , selectₛ(v, fun (i : Fin 46) => Fin.natAdd 20 i) , selectₛ(w, fun (i : Fin 46) => Fin.natAdd 20 i))⟫
 
-@[simp] theorem tg_raw_iteration_edge_closed_l {d} (ω c A x s t : Term d)
+@[simp] theoremₛ tg_raw_iteration_edge_closed_l {d} (ω c A x s t : Term d)
     (hω : ω.freeSupport = []) (hc : c.freeSupport = []) (hA : A.freeSupport = [])
     (hx : x.freeSupport = []) (hs : s.freeSupport = []) (ht : t.freeSupport = []) :
     (tg_raw_iteration_edge_m ω c A x s t).FreeClosed := by
@@ -106,7 +106,7 @@ set_predicate Tg_raw_iteration_edge_d / tg_raw_iteration_edge_m (ω c A x s t) i
   exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs),
     rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using ht)⟩
 
-theorem Tg_raw_iteration_edge_d.read_l {ω c A x s t : M.Domain} {v w : Fin 66 → M.Domain}
+theoremₛ Tg_raw_iteration_edge_d.read_l {ω c A x s t : M.Domain} {v w : Fin 66 → M.Domain}
     (h : Tg_raw_iteration_edge_d hZF ω c A x s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
     Tg_raw_iteration_next_d hZF ω c A x
       (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
@@ -118,8 +118,8 @@ variable (hZFC : M.Models ZFC)
 local_alias "J" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 同一个真实根及根切片自动供应每个原字母的完整编码后继。 -/
-theorem Tg_raw_iteration_code_d.advance_l
-    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A x s : M.Domain}
+theoremₛ Tg_raw_iteration_code_d.advance_l
+    {ω c o X₀ R₀ w₀ γ₀ B₀ D₀ C₀ S₀ A₀ A x s}
     (root : Zc_model_d J ω c X₀ R₀)
     (cut : Tg_root_cut_d J c X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
     (h : Tg_raw_iteration_code_d (ZFC.models_zf_l hZFC) ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s)

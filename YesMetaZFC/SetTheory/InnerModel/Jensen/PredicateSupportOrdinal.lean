@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 若来自源头的名字取值落在一个低序数的像以下，该取值已有更小的原序数作原像。 -/
-theorem Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
-    {ω A α c C R ρ p β B Q d S L γ A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j P P' b b' x : M.Domain}
+theoremₛ Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
+    {ω A α c C R ρ p β B Q d S L γ A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j P P' b b' x}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
     (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pc : M.mem p C)

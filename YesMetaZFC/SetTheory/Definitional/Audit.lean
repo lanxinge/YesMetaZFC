@@ -19,14 +19,14 @@ noncomputable def embed {depth : Nat} : Pure.Term depth → Definitional.Term de
 noncomputable def expand {depth : Nat} : Definitional.Term depth → Pure.Term depth
   | .bound entry => .bound entry
   | .free id => .free id
-@[simp] theorem expand_embed {depth : Nat} (term : Pure.Term depth) :
+@[simp] theoremₛ expand_embed {depth} (term : Pure.Term depth) :
     expand (embed term) = term := by
   cases term <;> rfl
-@[simp] theorem freeSupport_embed {depth : Nat} (term : Pure.Term depth) : (embed term).freeSupport = term.freeSupport := by
+@[simp] theoremₛ freeSupport_embed .. (term) : (embed term).freeSupport = term.freeSupport := by
   cases term <;> rfl
-@[simp] theorem freeSupport_expand {depth : Nat} (term : Definitional.Term depth) : (expand term).freeSupport = term.freeSupport := by
+@[simp] theoremₛ freeSupport_expand {depth} (term : Definitional.Term depth) : (expand term).freeSupport = term.freeSupport := by
   cases term <;> rfl
-@[simp] theorem eval_expand {ℳ : SetTheory.Structure.{v}} {depth : Nat} (env : SetTheory.Env ℳ depth) (term : Definitional.Term depth) :
+@[simp] theoremₛ eval_expand {ℳ : SetTheory.Structure.{v}} {depth : Nat} (env : SetTheory.Env ℳ depth) (term) :
     Pure.Term.eval env (expand term) =
       Definitional.Term.eval env term := by
   cases term <;> rfl
@@ -70,14 +70,14 @@ noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ)
 termination_by availableStage _depth formula =>
   (availableStage, sizeOf formula)
 /-- 纯核公式嵌入后再展开，严格回到原公式。 -/
-@[simp] theorem expand_embed {σ : AtomSignature.{u}} (definitions : Definitions σ) {availableStage depth : Nat} (formula : Pure.Formula depth) :
+@[simp] theoremₛ expand_embed {σ : AtomSignature.{u}} (definitions : Definitions σ) {availableStage depth : Nat} (formula : Pure.Formula depth) :
     expand definitions (embed (availableStage := availableStage) formula) =
       formula := by
   induction formula <;>
     simp_all [embed, expand]
 /-- 旧核自由闭合公式嵌入后在新核中仍自由闭合。 -/
-theorem freeClosed_embed {σ : AtomSignature.{u}}
-    {availableStage depth : Nat} (formula : Pure.Formula depth) (hClosed : formula.FreeClosed) :
+theoremₛ freeClosed_embed {σ : AtomSignature.{u}}
+    {availableStage depth : Nat} (formula) (hClosed : formula.FreeClosed) :
     Definitional.Formula.FreeClosed (embed (σ := σ) (availableStage := availableStage) formula) := by
   induction formula with
   | falsum =>
@@ -104,7 +104,7 @@ theorem freeClosed_embed {σ : AtomSignature.{u}}
   | existsE body ih =>
       simpa [embed, Definitional.Formula.FreeClosed] using ih hClosed
 /-- 自由闭合的新核公式展开后仍是旧核的自由闭合公式。 -/
-theorem expand_freeClosed {σ : AtomSignature.{u}} (definitions : Definitions σ) :
+theoremₛ expand_freeClosed .. (definitions) :
     {availableStage depth : Nat} → (formula : Definitional.Formula σ .named availableStage depth) →
       Definitional.Formula.FreeClosed formula →
         Pure.Formula.FreeClosed (expand definitions formula)
@@ -167,7 +167,7 @@ noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ)
     Formula.expand_freeClosed definitions sentence.formula
       sentence.freeClosed
 /-- 旧核句子嵌入后再展开，严格回到原句子。 -/
-@[simp] theorem expand_embed {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Pure.Sentence) :
+@[simp] theoremₛ expand_embed {σ : AtomSignature.{u}} (definitions : Definitions σ) (sentence : Pure.Sentence) :
     expand definitions (embed (σ := σ) sentence) = sentence := by
   cases sentence
   simp [expand, embed]
@@ -181,7 +181,7 @@ noncomputable def expand {σ : AtomSignature.{u}} (definitions : Definitions σ)
 noncomputable def lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) : Definitional.Theory σ :=
   fun sentence => theory (Sentence.expand definitions sentence)
 /-- 提升旧核理论后再展开，严格回到原理论。 -/
-theorem expand_lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) :
+theoremₛ expand_lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (theory : Pure.Theory) :
     expand definitions (lift definitions theory) = theory := by
   funext candidate
   apply propext
@@ -195,7 +195,7 @@ theorem expand_lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (the
 end Theory
 namespace Semantics
 /-- 旧核 substitution 环境与新核原子参数环境一致。 -/
-private theorem substitute_arguments {σ : AtomSignature.{u}}
+private theoremₛ substitute_arguments {σ : AtomSignature.{u}}
     {ℳ : SetTheory.Structure.{v}} {depth : Nat} (env : SetTheory.Env ℳ depth) {symbol : σ.Symbol} (arguments : TermVector (σ.arity symbol) depth) :
     Pure.Env.substitute env (fun entry => Term.expand (arguments entry)) =
       Definitional.Semantics.atomEnv env arguments := by
@@ -206,8 +206,8 @@ private theorem substitute_arguments {σ : AtomSignature.{u}}
       TermVector.eval]
   · rfl
 /-- 新核原生语义与完全展开到旧核后的语义一致。 -/
-theorem satisfies_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ)
-    {ℳ : SetTheory.Structure.{v}} (hExtensional : Extensional ℳ) :
+theoremₛ satisfies_expand {σ} (kernel : Kernel.{u, v} σ)
+    {ℳ} (hExtensional : Extensional ℳ) :
     {availableStage depth : Nat} → (env : SetTheory.Env ℳ depth) → (formula : Definitional.Formula σ .named availableStage depth) →
       Definitional.Semantics.satisfies kernel.interpretation env formula ↔
         Pure.Formula.satisfies env (Formula.expand kernel.definitions formula)
@@ -260,15 +260,15 @@ theorem satisfies_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ)
 termination_by availableStage _depth _env formula =>
   (availableStage, sizeOf formula)
 /-- 旧核公式嵌入新核后在外延结构中保持原有语义。 -/
-theorem satisfies_embed {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) {ℳ : SetTheory.Structure.{v}} (hExtensional : Extensional ℳ)
-    {availableStage depth : Nat} (env : SetTheory.Env ℳ depth) (formula : Pure.Formula depth) :
+theoremₛ satisfies_embed .. (kernel) {ℳ} (hExtensional)
+    {availableStage depth} (env) (formula : Pure.Formula depth) :
     Definitional.Semantics.satisfies kernel.interpretation env (Formula.embed (σ := σ) (availableStage := availableStage) formula) ↔
       Pure.Formula.satisfies env formula := by
   rw [satisfies_expand kernel hExtensional, Formula.expand_embed]
 end Semantics
 namespace Structure
 /-- 新核句子与其旧核完全展开具有相同满足关系。 -/
-theorem satisfiesSentence_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (ℳ : SetTheory.Structure.{v}) (hExtensional : Extensional ℳ)
+theoremₛ satisfiesSentence_expand {σ} (kernel : Kernel.{u, v} σ) (ℳ : SetTheory.Structure.{v}) (hExtensional : Extensional ℳ)
     (sentence : Definitional.Sentence σ) :
     Definitional.Structure.SatisfiesSentence kernel ℳ sentence ↔
       Pure.Structure.SatisfiesSentence ℳ (Sentence.expand kernel.definitions sentence) := by
@@ -276,7 +276,7 @@ theorem satisfiesSentence_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v
   intro free
   balance [Semantics.satisfies_expand]
 /-- 新核理论模型恰好是其旧核完全展开理论的模型。 -/
-theorem models_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (ℳ : SetTheory.Structure.{v}) (theory : Definitional.Theory σ) :
+theoremₛ models_expand .. (kernel ℳ) (theory : Definitional.Theory σ) :
     Definitional.Structure.Models kernel ℳ theory ↔
       Pure.Structure.Models ℳ (Theory.expand kernel.definitions theory) := by
   constructor
@@ -293,7 +293,7 @@ theorem models_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (ℳ 
       ⟨sentence, hSentence, rfl⟩
 end Structure
 /-- 新核蕴涵与完全展开后的旧核蕴涵等价。 -/
-theorem semanticallyEntails_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (theory : Definitional.Theory σ) (target : Definitional.Sentence σ) :
+theoremₛ semanticallyEntails_expand {σ} (kernel : Kernel.{u, v} σ) (theory : Definitional.Theory σ) (target : Definitional.Sentence σ) :
     Definitional.SemanticallyEntails kernel theory target ↔
       Pure.SemanticallyEntails.{v} (Theory.expand kernel.definitions theory) (Sentence.expand kernel.definitions target) := by
   constructor
@@ -304,7 +304,7 @@ theorem semanticallyEntails_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u,
     apply (Structure.satisfiesSentence_expand kernel ℳ hModels.1 target).mpr
     balance [hEntails, Iff.mp, Structure.models_expand]
 /-- 在旧纯语言片段上，新核是旧核的双向保守扩张。 -/
-theorem conservative_on_pure_fragment {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (theory : Pure.Theory) (target : Pure.Sentence) :
+theoremₛ conservative_on_pure_fragment .. (kernel) (theory : Pure.Theory) (target : Pure.Sentence) :
     Definitional.SemanticallyEntails kernel (Theory.lift kernel.definitions theory) (Sentence.embed (σ := σ) target) ↔
       Pure.SemanticallyEntails.{v} theory target := by
   rw [semanticallyEntails_expand, Theory.expand_lift]

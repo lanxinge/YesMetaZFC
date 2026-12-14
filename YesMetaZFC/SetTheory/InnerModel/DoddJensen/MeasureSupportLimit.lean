@@ -28,7 +28,7 @@ variable {ω κ X U α L Q G K V o c₀ R₀ : M.Domain}
   (so : Dj_at_d Q K V o κ X U c₀ R₀)
 include h hw sample zero so
 
-private theorem labeled_edge_l {i a Y N c R p x y t u : M.Domain} (si : Dj_at_d Q K V i a Y N c R)
+private theoremₛ labeled_edge_l {i a Y N c R p x y t u} (si : Dj_at_d Q K V i a Y N c R)
     (op : It_map_d G o i p) (tx : Dj_label_d z ω κ X K i a p x t) (uy : Dj_label_d z ω κ X K i a p y u)
     (xy : M.mem x y) : ∃ H, M.mem H U ∧ Nm_edge_d z H t u := by
   obtain_dep ⟨n, hn, P, px, A, _, s, A', ts, sp, fa, ss, aa, sx⟩ := tx
@@ -38,7 +38,7 @@ private theorem labeled_edge_l {i a Y N c R p x y t u : M.Domain} (si : Dj_at_d 
   exact h.measure_edge_l Z hw sample zero so si op hl hn hm sp sd px dx fa fb aa bb
     ts uv seeds.1 seeds.2.1 fq fr cs cv cover (.inl ⟨e, seeds, fun _ => ⟨s, v, x, y, cs, cv, sx, vy, xy⟩⟩)
 
-theorem sample_limit_wf_l {A p H R q c C S E : M.Domain}
+theoremₛ sample_limit_wf_l {A p H R q c C S E}
     (raw : Dj_limit_raw_d α L Q G A p H R q c C S E) : Wf_rel_d C E := by
   have sys := raw.1
   have lim := raw.2.1
@@ -47,8 +47,8 @@ theorem sample_limit_wf_l {A p H R q c C S E : M.Domain}
   have origin i (hi : M.mem i α) := h.map_l ho hi
     ((ord.compare_eq_l z.1 ho hi).imp_right fun t => t.resolve_right (zero i))
   obtain_dep ⟨D, hQ⟩ := it_model_family_l k h.diagram.model_function h.diagram.model_domain
-  obtain_dep ⟨J, ran⟩ := ZF.exists_range_of_setFunction z I h.index_function h.index_domain
-  obtain_dep ⟨ℓ, un⟩ := KP.exists_union k J
+  obtainₛ J, ran := ⟪ranₛ(K)⟫ via h.index_function, h.index_domain
+  obtainₛ ℓ, un := ⟪⋃J⟫
   have ol := Structure.IsOrdinal.of_union k un (fun a ha => by
     obtain_dep ⟨i, ia⟩ := (ran a).mp ha
     obtain_dep ⟨Y, N, d, T, si⟩ := h.at_index_l ia

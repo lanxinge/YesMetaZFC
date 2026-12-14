@@ -28,28 +28,26 @@ inductive axiom_m : Sentence signature_m → Prop where
 
 noncomputable def theory_m : Theory signature_m := axiom_m
 
-theorem extends_q_m : Theory.Extends theory_m Q.theory_m := axiom_m.robinson
+theoremₛ extends_q_m : Theory.Extends theory_m Q.theory_m := axiom_m.robinson
 
 /-- 将归纳公理的参数闭包重新打开，不引入额外归纳原则。 -/
-theorem induction_derives_m {Δ : SortContext signature_m}
+theoremₛ induction_derives_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) : Derives theory_m [] (induction_m φ) :=
   Metatheory.Derives.forall_close_open (induction_m φ)
     (Derives.theory_axiom (axiom_m.induction φ))
 
 /-- 使用当前公式的归纳实例就能在任意局部上下文中归纳。 -/
-theorem induction_from_m {T : Theory signature_m} {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
+theoremₛ induction_from_m {T : Theory signature_m} {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     {φ : OpenFormula signature_m (.num :: Δ)} (instance_m : Provable T (induction_m φ))
     (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
     (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ) (.imp φ (φ.substituteFree next_m))) :
     Derives T Γ (φ.forallFreeTop sort_m.num) := by
   balance [Derives.imp_elim, Derives.of_provable, Derives.conj_intro, Derives.forall_intro]
 
-theorem induction_rule_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
+theoremₛ induction_rule_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     {φ : Formula signature_m [] (.num :: Δ)}
-    (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
-    (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
-      (.imp φ (φ.substituteFree next_m))) :
+    (h₀ h₁) :
     Derives T Γ (φ.forallFreeTop sort_m.num) :=
   induction_from_m (Derives.theory_weaken hPA (induction_derives_m φ)) h₀ h₁
 

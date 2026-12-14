@@ -15,7 +15,7 @@ set_option autoImplicit false
 local_alias "σ₀" => Arithmetic.signature_m
 local_alias "τ" => Z2.signature_m
 
-theorem formula_subst_free_m {Γ Δ Ξ : SortContext σ₀}
+theoremₛ formula_subst_free_m {Γ Δ Ξ}
     (ρ : VariableSubstitution σ₀ Δ Γ Ξ) (φ : Formula σ₀ Γ Δ) :
     formula_m (φ.substituteFree ρ) = (formula_m φ).substituteFree (substitution_m ρ) := by
   change formula_m (φ.substituteMapped _ _) = (formula_m φ).substituteMapped _ _
@@ -26,7 +26,7 @@ theorem formula_subst_free_m {Γ Δ Ξ : SortContext σ₀}
   rw [substitution_variable_m]
   rfl
 
-theorem formula_instantiate_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m}
+theoremₛ formula_instantiate_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m}
     (t : Term σ₀ Γ Δ s) (φ : Formula σ₀ (s :: Γ) Δ) :
     formula_m (φ.instantiateTop t) = (formula_m φ).instantiateTop (term_m t) := by
   change formula_m (φ.substituteMapped _ _) = (formula_m φ).substituteMapped _ _
@@ -41,8 +41,8 @@ theorem formula_instantiate_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m
     rw [substitution_variable_m]
     rfl
 
-theorem formula_instantiate_free_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m}
-    (t : Term σ₀ Γ Δ s) (φ : Formula σ₀ Γ (s :: Δ)) :
+theoremₛ formula_instantiate_free_m ..
+    (t) (φ : Formula σ₀ Γ (s :: Δ)) :
     formula_m (φ.instantiateFreeTop t) = (formula_m φ).instantiateFreeTop (term_m t) := by
   change formula_m (φ.substituteMapped _ _) = (formula_m φ).substituteMapped _ _
   rw [formula_subst_m]
@@ -56,8 +56,8 @@ theorem formula_instantiate_free_m {Γ Δ : SortContext σ₀} {s : Arithmetic.s
     rw [substitution_variable_m]
     cases v <;> rfl
 
-theorem formula_abstract_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m}
-    (φ : Formula σ₀ Γ (s :: Δ)) :
+theoremₛ formula_abstract_m .. {s}
+    (φ) :
     formula_m φ.abstractFreeTop = (formula_m φ).abstractFreeTop := by
   change formula_m (φ.substituteMapped _ _) = (formula_m φ).substituteMapped _ _
   rw [formula_subst_m]
@@ -71,19 +71,18 @@ theorem formula_abstract_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m}
     rw [substitution_variable_m]
     cases v <;> rfl
 
-theorem formula_forall_m {Γ Δ : SortContext σ₀} (s : Arithmetic.sort_m)
-    (φ : Formula σ₀ Γ (s :: Δ)) :
+theoremₛ formula_forall_m .. (s : Arithmetic.sort_m)
+    (φ) :
     formula_m (φ.forallFreeTop s) = (formula_m φ).forallFreeTop Z2.sort_m.num := by
   simp only [Formula.forallFreeTop, formula_m, formula_abstract_m]
   rfl
 
-theorem formula_exists_m {Γ Δ : SortContext σ₀} (s : Arithmetic.sort_m)
-    (φ : Formula σ₀ Γ (s :: Δ)) :
+theoremₛ formula_exists_m .. (s φ) :
     formula_m (φ.existsFreeTop s) = (formula_m φ).existsFreeTop Z2.sort_m.num := by
   simp only [Formula.existsFreeTop, formula_m, formula_abstract_m]
   rfl
 
-theorem formula_sentence_m (Δ : SortContext σ₀) (φ : Sentence σ₀) :
+theoremₛ formula_sentence_m (Δ : SortContext σ₀) (φ : Sentence σ₀) :
     formula_m (Formula.fromSentence (free := Δ) φ) = Formula.fromSentence (formula_m φ) := by
   cases Δ with
   | nil => rfl
@@ -95,7 +94,7 @@ theorem formula_sentence_m (Δ : SortContext σ₀) (φ : Sentence σ₀) :
     intro t v
     cases v
 
-theorem formula_close_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] Δ) :
+theoremₛ formula_close_m {Δ} (φ : Formula σ₀ [] Δ) :
     formula_m (Metatheory.Formula.forall_close φ) =
       Metatheory.Formula.forall_close (formula_m φ) := by
   induction Δ with
@@ -162,7 +161,7 @@ noncomputable def logical_m {Δ : SortContext σ₀} {φ : Formula σ₀ [] Δ}
     exact .equality_substitution (σ := τ) Z2.sort_m.num (term_m t) (term_m u) (formula_m φ)
   | equality_reflexivity t => exact .equality_reflexivity (term_m t)
 
-private theorem sentence_weaken {T : Theory τ} {φ : Sentence τ}
+private theoremₛ sentence_weaken {T : Theory τ} {φ : Sentence τ}
     (h : Provable T φ) (Δ : SortContext τ) : Provable T (Formula.fromSentence (free := Δ) φ) := by
   cases Δ with
   | nil => exact h
@@ -173,7 +172,7 @@ private theorem sentence_weaken {T : Theory τ} {φ : Sentence τ}
     exact h₁
 
 /-- 源理论的每个公理像可证，即可传输全部六种 Hilbert 构造。 -/
-theorem provable_of_axioms_m {T : Theory σ₀} {U : Theory τ}
+theoremₛ provable_of_axioms_m {T : Theory σ₀} {U : Theory τ}
     (hTU : ∀ {φ : Sentence σ₀}, T φ → Provable U (formula_m φ))
     {Δ : SortContext σ₀} {φ : Formula σ₀ [] Δ} (h : Provable T φ) :
     Provable U (formula_m φ) := by
@@ -194,21 +193,21 @@ theorem provable_of_axioms_m {T : Theory σ₀} {U : Theory τ}
     rw [formula_subst_free_m]
     balance [Provable.free_substitution]
 
-theorem formula_discharge_m {Δ : SortContext σ₀} (Γ : Context σ₀ Δ) (φ : Formula σ₀ [] Δ) :
+theoremₛ formula_discharge_m {Δ} (Γ : Context σ₀ Δ) (φ : Formula σ₀ [] Δ) :
     formula_m (Context.discharge Γ φ) = Context.discharge (Γ.map formula_m) (formula_m φ) := by
   induction Γ generalizing φ with
   | nil => rfl
   | cons ψ Γ h => balance [h]
 
-theorem derives_of_axioms_m {T : Theory σ₀} {U : Theory τ}
-    (hTU : ∀ {φ : Sentence σ₀}, T φ → Provable U (formula_m φ))
+theoremₛ derives_of_axioms_m {T : Theory σ₀} {U : Theory τ}
+    (hTU)
     {Δ : SortContext σ₀} {Γ : Context σ₀ Δ} {φ : Formula σ₀ [] Δ} (h : Derives T Γ φ) :
     Derives U (Γ.map formula_m) (formula_m φ) := by
   change Provable U (Context.discharge (Γ.map formula_m) (formula_m φ))
   rw [← formula_discharge_m]
   exact provable_of_axioms_m hTU h
 
-theorem substitution_next_m {Δ : SortContext σ₀} :
+theoremₛ substitution_next_m {Δ : SortContext σ₀} :
     @Eq (VariableSubstitution τ (context_m (.num :: Δ)) [] (context_m (.num :: Δ)))
       (substitution_m PA.next_m) Z2.next_m := by
   refine_balance [variable_ext_m]
@@ -216,17 +215,17 @@ theorem substitution_next_m {Δ : SortContext σ₀} :
   rw [substitution_variable_m]
   cases v <;> rfl
 
-theorem induction_image_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] (.num :: Δ)) :
+theoremₛ induction_image_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] (.num :: Δ)) :
     formula_m (PA.induction_m φ) = Z2.induction_m (formula_m φ) := by
   simp only [PA.induction_m, Z2.induction_m, formula_m, formula_instantiate_free_m,
     formula_forall_m, formula_subst_free_m, substitution_next_m]
   rfl
 
-theorem number_image_m (k : Robinson.base_m) : formula_m (Q.sentence_m k) = Z2.number_m k := by
+theoremₛ number_image_m (k : Robinson.base_m) : formula_m (Q.sentence_m k) = Z2.number_m k := by
   cases k <;> rfl
 
 /-- 验证 PA 的全部公理模式，而不向 Z₂ 增加新的模式公理。 -/
-theorem axiom_derives_m {φ : Sentence σ₀} (h : PA.theory_m φ) :
+theoremₛ axiom_derives_m {φ} (h : PA.theory_m φ) :
     Provable Z2.theory_m (formula_m φ) := by
   cases h with
   | robinson h =>
@@ -239,7 +238,7 @@ theorem axiom_derives_m {φ : Sentence σ₀} (h : PA.theory_m φ) :
     exact Metatheory.Derives.forall_close_of_derives (Z2.induction_derives_m (fun h => h) _)
 
 /-- 任意带局部假设的 PA 推导，在 Z₂ 中保持其准确翻译。 -/
-theorem derives_m {Δ : SortContext σ₀} {Γ : Context σ₀ Δ} {φ : Formula σ₀ [] Δ}
+theoremₛ derives_m {Δ : SortContext σ₀} {Γ : Context σ₀ Δ} {φ : Formula σ₀ [] Δ}
     (h : Derives PA.theory_m Γ φ) : Derives Z2.theory_m (Γ.map formula_m) (formula_m φ) :=
   derives_of_axioms_m axiom_derives_m h
 

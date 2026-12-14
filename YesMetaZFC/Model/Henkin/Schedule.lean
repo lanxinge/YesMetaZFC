@@ -42,7 +42,7 @@ noncomputable def list_encode {α : Type z} (coding : NatCoding α) : List α �
       NatPairing.pair (coding.encode head) (list_encode coding tail) + 1
 
 /-- 列表编码保持单射。 -/
-theorem list_encode_injective {α : Type z} (coding : NatCoding α) :
+theoremₛ list_encode_injective {α : Type z} (coding : NatCoding α) :
     Function.Injective (list_encode coding) := by
   intro left
   induction left with
@@ -84,8 +84,8 @@ noncomputable def decode {α : Type z}
 
 /-- 解码自己的编码精确返回原值。 -/
 @[simp]
-theorem decode_encode {α : Type z}
-    (coding : NatCoding α) (value : α) :
+theoremₛ decode_encode ..
+    (coding) (value : α) :
     coding.decode (coding.encode value) = some value := by
   classical
   unfold decode
@@ -107,7 +107,7 @@ noncomputable def fair_code (index : Nat) : Nat :=
   NatPairing.first index
 
 /-- 每个自然数编码在任意起点之后都会再次出现。 -/
-theorem fair_code_cofinal (code start : Nat) :
+theoremₛ fair_code_cofinal (code start : Nat) :
     ∃ index, start ≤ index ∧ fair_code index = code := by
   refine ⟨NatPairing.pair code start,
     NatPairing.le_pair_right code start, ?_⟩

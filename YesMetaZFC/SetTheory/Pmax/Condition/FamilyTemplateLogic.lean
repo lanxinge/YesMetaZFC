@@ -18,7 +18,7 @@ variable (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
 
 include ei ef in
 /-- 组合窗口内的三棵原树使用同一个实际参数列。地面排斥由可搬运的同步树秩证明。 -/
-theorem co_family_template_exclude_l {ω Ω Λ A T S U : M.Domain} {C : E.Domain} {n : Nat}
+theoremₛ co_family_template_exclude_l {ω Ω Λ A T S U} {C} {n}
     (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
     (t : M.mem T d.W) (s : M.mem S d.W) (u : M.mem U d.W)
     (no : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) →
@@ -52,7 +52,7 @@ theorem co_family_template_exclude_l {ω Ω Λ A T S U : M.Domain} {C : E.Domain
     ((u' E ZE e ei ef ba v x raw).mpr h₃)
 
 /-- 同一对补树的逐列关系直接应用到该列的规范载荷。 -/
-theorem kq_value_complement_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T S : N.Domain}
+theoremₛ kq_value_complement_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T S : N.Domain}
     {n : Nat} (ba : Baire_d (kp_pair_l (ZF.modelsKP ZN)) ω B) (v : Fin n → N.Domain) (vB : ∀ i, N.mem (v i) B)
     (comp : ∀ x, Fn0_d ω ω x → (Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) ω ω Q F T x ↔
       ¬ Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) ω ω Q F S x)) :
@@ -67,9 +67,9 @@ theorem kq_value_complement_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q F T
 
 include ei ef in
 /-- 从准备族的原补对与地面逐列等价，得到同一扩张中两份原模板的逐列等价。 -/
-theorem co_family_template_agree_l {ω Ω Λ A T S T' S' : M.Domain} {C : E.Domain} {n : Nat}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
-    (t : M.mem T d.W) (s : M.mem S d.W) (t' : M.mem T' d.W) (s' : M.mem S' d.W)
+theoremₛ co_family_template_agree_l {ω Ω Λ A T S T' S'} {C} {n}
+    (d hw) (ba : Baire_d J (e ω) C)
+    (t s) (t' : M.mem T' d.W) (s' : M.mem S' d.W)
     (p : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) →
       (Kq_value_d I ω d.Q d.F T v ↔ ¬ Kq_value_d I ω d.Q d.F S v))
     (p' : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) →
@@ -90,17 +90,8 @@ theorem co_family_template_agree_l {ω Ω Λ A T S T' S' : M.Domain} {C : E.Doma
 
 include ei ef in
 /-- 地面逐列互补的两份正表示在扩张中仍互补。缺少某一正枝时使用原负树的覆盖。 -/
-theorem co_family_template_neg_l {ω Ω Λ A T S T' S' : M.Domain} {C : E.Domain} {n : Nat}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
-    (t : M.mem T d.W) (s : M.mem S d.W) (t' : M.mem T' d.W) (s' : M.mem S' d.W)
-    (p : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) →
-      (Kq_value_d I ω d.Q d.F T v ↔ ¬ Kq_value_d I ω d.Q d.F S v))
-    (p' : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) →
-      (Kq_value_d I ω d.Q d.F T' v ↔ ¬ Kq_value_d I ω d.Q d.F S' v))
-    (pe : ∀ v : Fin n → E.Domain, (∀ i, E.mem (v i) C) →
-      (Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) v ↔ ¬ Kq_value_d J (e ω) (e d.Q) (e d.F) (e S) v))
-    (pe' : ∀ v : Fin n → E.Domain, (∀ i, E.mem (v i) C) →
-      (Kq_value_d J (e ω) (e d.Q) (e d.F) (e T') v ↔ ¬ Kq_value_d J (e ω) (e d.Q) (e d.F) (e S') v))
+theoremₛ co_family_template_neg_l ..
+    (d hw ba t s t' s' p p' pe pe')
     (opp : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) →
       (Kq_value_d I ω d.Q d.F T v ↔ ¬ Kq_value_d I ω d.Q d.F T' v)) :
     ∀ v : Fin n → E.Domain, (∀ i, E.mem (v i) C) →
@@ -114,8 +105,8 @@ theorem co_family_template_neg_l {ω Ω Λ A T S T' S' : M.Domain} {C : E.Domain
 
 include ei ef in
 /-- 合取的反向蕴涵同时检查两棵正树与合取负树，因此保留三重相容性。 -/
-theorem co_family_template_conj_l {ω Ω Λ A : M.Domain} {C : E.Domain} {n : Nat}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
+theoremₛ co_family_template_conj_l {ω Ω Λ A : M.Domain} {C : E.Domain} {n : Nat}
+    (d hw ba)
     {T S : Fin 3 → M.Domain} (tf : ∀ i, M.mem (T i) d.W) (sf : ∀ i, M.mem (S i) d.W)
     (p : ∀ i : Fin 3, ∀ v : Fin n → M.Domain, (∀ j, M.mem (v j) d.B) →
       (Kq_value_d I ω d.Q d.F (T i) v ↔ ¬ Kq_value_d I ω d.Q d.F (S i) v))
@@ -136,9 +127,8 @@ theorem co_family_template_conj_l {ω Ω Λ A : M.Domain} {C : E.Domain} {n : Na
     fun ⟨ht,hu⟩ => (pe 0 v hv).mpr (reverse v hv ht hu)⟩
 
 include ei ef in
-private theorem co_family_template_empty_l {ω Ω Λ A T : M.Domain} {C : E.Domain} {n : Nat}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
-    (t : M.mem T d.W) {φ : Rt_form_m n} (b : Kq_template_d I ω A d.B d.Q d.F T φ)
+private theoremₛ co_family_template_empty_l .. {C} {n}
+    (d hw ba t) {φ} (b : Kq_template_d I ω A d.B d.Q d.F T φ)
     (no : ∀ v : Fin n → M.Domain, (∀ i, M.mem (v i) d.B) → ¬ Rt_truth_d A d.B φ v) :
     ∀ v : Fin n → E.Domain, (∀ i, E.mem (v i) C) →
       ¬ Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) v := by
@@ -147,14 +137,13 @@ private theorem co_family_template_empty_l {ω Ω Λ A T : M.Domain} {C : E.Doma
   exact fun v h p => dis v h p p p
 
 include ei ef in
-theorem co_family_template_false_l {ω Ω Λ A T : M.Domain} {C : E.Domain} {n : Nat}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
-    (t : M.mem T d.W) (b : Kq_template_d I ω A d.B d.Q d.F T (.falsum (n := n))) :
+theoremₛ co_family_template_false_l .. {C} {n}
+    (d hw ba t) (b : Kq_template_d I ω A d.B d.Q d.F T (.falsum (n := n))) :
     ∀ v : Fin n → E.Domain, (∀ i, E.mem (v i) C) →
       ¬ Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) v :=
   co_family_template_empty_l CM ZE e ei ef d hw ba t b (fun _ _ h => h)
 
-private theorem kq_real_nonmember_l {N : Structure.{u}} (z : N.Models ZF) {ω x y : N.Domain}
+private theoremₛ kq_real_nonmember_l {N : Structure.{u}} (z : N.Models ZF) {ω x y : N.Domain}
     (hw : N.IsOmega ω) (fx : Fn0_d ω ω x) (fy : Fn0_d ω ω y) : ¬ N.mem x y := by
   let kp := ZF.modelsKP z
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l (kp_pair_l kp) z (hw.isOrdinal kp)
@@ -162,9 +151,8 @@ private theorem kq_real_nonmember_l {N : Structure.{u}} (z : N.Models ZF) {ω x 
 
 include ei ef in
 /-- 每个实数的图条目在 Vω 中，完整实数图在 Vω 外。隶属原子据此在两侧解释。 -/
-theorem co_family_template_member_l {ω Ω Λ A T : M.Domain} {C : E.Domain} {n : Nat} {i j : Fin n}
-    (d : Co_family_budget_d CM ω Ω Λ A) (hw : M.IsOmega ω) (ba : Baire_d J (e ω) C)
-    (t : M.mem T d.W) (b : Kq_template_d I ω A d.B d.Q d.F T (.member i j)) :
+theoremₛ co_family_template_member_l {ω Ω Λ A T} {C} {n} {i j}
+    (d hw ba t) (b : Kq_template_d I ω A d.B d.Q d.F T (.member i j)) :
     ∀ v : Fin n → E.Domain, (∀ k, E.mem (v k) C) →
       (Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) v ↔ E.mem (v i) (v j)) := by
   have no := co_family_template_empty_l CM ZE e ei ef d hw ba t b (fun v h =>

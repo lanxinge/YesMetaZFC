@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 同一个正规泛型中，后继函数代表读作常值俱乐部上恒等类的下一点。
     规范函数代表的全部成员则与原 γ 严格保序地对应。 -/
-theorem cl_ns_raw_functions_l {ω Ω C γ π J Q R : M.Domain} {U : M.Domain → Prop}
+theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω) (wΩ : M.mem ω Ω)
     (club : Oc_club_d Ω C) (oγ : M.IsOrdinal γ) (p : M.IsSetBijectionFromTo I π Ω γ)
     (ns : Ns_ideal_d Ω J) (pos : Id_pos_carrier_d Ω J Q)
@@ -150,7 +150,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 如果旧集合可单射编号到 Ω 以下，常值像中的每个成员仍是一个旧常值。
     正规性只用于恒等类的完整读法。 -/
-theorem cl_ns_bounded_const_l {Ω A β : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U)
+theoremₛ cl_ns_bounded_const_l {Ω A β} {U} (hU : Nu_filter_d Ω U)
     (s : Nu_rep_m I Ω) (βΩ : M.mem β Ω) (small : M.CardinalLessOrEqual I A β)
     (seed : let N := nu_pred_structure_l I hU Z
       N.IsOrdinal (nu_pred_class_l I hU s) ∧
@@ -187,7 +187,7 @@ theorem cl_ns_bounded_const_l {Ω A β : M.Domain} {U : M.Domain → Prop} (hU :
   exact ⟨x,hx,eq ▸ xt⟩
 
 /-- 常值嵌入逐个保持并反映标准自然数码。 -/
-theorem cl_ns_num_l {Ω x : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U) {m : Nat}
+theoremₛ cl_ns_num_l {Ω x : M.Domain} {U : M.Domain → Prop} (hU) {m : Nat}
     {q : (nu_pred_structure_l I hU Z).Domain} (xq : Nu_pred_image_d I hU x q) : Num_d m q ↔ Num_d m x := by
   let N := nu_pred_structure_l I hU Z
   let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
@@ -196,11 +196,8 @@ theorem cl_ns_num_l {Ω x : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d 
     ((nu_pred_elementary_l hU CM (num_m m .newest) (num_closed_l _ _ rfl) ρ τ (fun _ => xq)).trans (num_sat_l m ρ .newest))
 
 /-- 原商中的 ω 和全部合法公式码均由原模型逐项恢复。 -/
-theorem cl_ns_syntax_l {ω Ω : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U)
-    (s : Nu_rep_m I Ω) (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
-    (seed : let N := nu_pred_structure_l I hU Z
-      N.IsOrdinal (nu_pred_class_l I hU s) ∧
-      ∀ q, N.mem q (nu_pred_class_l I hU s) ↔ ∃ x, M.mem x Ω ∧ Nu_pred_image_d I hU x q) :
+theoremₛ cl_ns_syntax_l {ω Ω} {U} (hU s) (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
+    (seed) :
     let N := nu_pred_structure_l I hU Z
     let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)))
     ∀ w : N.Domain, Nu_pred_image_d I hU ω w → N.IsOmega w ∧
@@ -238,8 +235,7 @@ theorem cl_ns_syntax_l {ω Ω : M.Domain} {U : M.Domain → Prop} (hU : Nu_filte
 
 /-- 短项的序数标签对应。低段取地面常值类，余下的每个指标由同一个自然数
     偏移得到。两个成员关系逐对相同。 -/
-theorem cl_ns_em_labels_l {ω Ω ℓ : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U) (s : Nu_rep_m I Ω)
-    (hw : M.IsOmega ω) (oΩ : M.IsOrdinal Ω) (sum : M.IsOrdinalAddition I ℓ Ω ω) :
+theoremₛ cl_ns_em_labels_l {ω Ω ℓ} {U} (hU s hw) (oΩ : M.IsOrdinal Ω) (sum : M.IsOrdinalAddition I ℓ Ω ω) :
     let N := nu_pred_structure_l I hU Z
     let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_pred_models_zfc_l hU CM)))
     let a := nu_pred_class_l I hU s

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 每个原层元素都由一个实际有限序数集唯一指定，所有核验见证都在原层内。 -/
-theorem ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x : M.Domain}
+theoremₛ ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem x C) :
     ∃ p, M.mem p C ∧ Finite_d (kp_pair_l (ZF.modelsKP Z)) ω p ∧ (∀ b, M.mem b p → M.IsOrdinal b) ∧
       ∃ T, M.mem T C ∧ ∃ W, M.mem W C ∧ Ra_si_name_d A T W p x := by
@@ -45,14 +45,14 @@ theorem ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x : M.Domain}
   have zw := oc_seq_natural_l I Z hw sf enc
   obtain_dep ⟨t₁, X₁, η₁, P₁, H, t₁C, x₁C, η₁C, p₁C, hC', seq⟩ :=
     ja_nat_seq_cert_l Z hw oa hC (nt z zw) sf nw enc
-  obtain_dep ⟨D, hD⟩ := KP.intersection_exists_d k B ω
+  obtainₛ D, hD := ⟪z ∈ B | z ∈ ω⟫
   have dB : M.MemberSubset D B := fun b hb => ((hD b).mp hb).1
   have dw : M.MemberSubset D ω := fun b hb => ((hD b).mp hb).2
   obtain_dep ⟨a, aw, bound⟩ := ZF.finite_nat_bound_l I Z hw (ZF.finite_subset_l I Z finB dB) dw
   obtain_dep ⟨b, hb, bw⟩ := hw.1.1
   obtain_dep ⟨e, ew, ecode⟩ := oc_quad_exists_l I Z hw zw iw aw bw
   obtain_dep ⟨t₂, st, t₂w⟩ := hw.1.2 e ew
-  obtain_dep ⟨X₂, prod⟩ := ZF.exists_cartesianProduct Z I t₂ t₂
+  obtainₛ X₂, prod := ⟪t₂ × t₂⟫ using I
   obtain_dep ⟨η₂, P₂, sq⟩ := oc_square_exists_l Z (ow.mem t₂w) prod
   obtain ⟨zt, it, at', bt, unpack⟩ := ecode.square_l Z hw t₂w sq zw iw aw bw st.predecessor_mem
   obtain ⟨x₂C, η₂C, p₂C⟩ := rd_nat_square_mem_l Z hw tr cl nt t₂w sq

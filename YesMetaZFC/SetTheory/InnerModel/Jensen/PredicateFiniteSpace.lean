@@ -17,17 +17,17 @@ set_predicate Ra_fs_append_d / ra_fs_append_m (n f g x) in M :=
   ⟪f ⊆ g ∧ ∃ p ∈ g, kpair0_sat_l(p, n, x) ∧
     ∀ a ∈ g, a ∈ f ∨ Formula.satisfies_extensionalEq_iff_eq(a, p)⟫
 
-theorem ra_fs_append_delta_l {d} (n f g x : Term d) : (ra_fs_append_m n f g x).IsDelta0 :=
+theoremₛ ra_fs_append_delta_l {d} (n f g x : Term d) : (ra_fs_append_m n f g x).IsDelta0 :=
   .conj (.atom ..) (.existsMem _ (.conj (kpair0_delta_l ..) (.forallMem _ (.disj (.mem ..) (.atom ..)))))
 
-theorem Ra_fs_append_d.mem_l {n f g x p : M.Domain} (h : Ra_fs_append_d n f g x) (hp : KPair_d M p n x)
+theoremₛ Ra_fs_append_d.mem_l {n f g x p} (h : Ra_fs_append_d n f g x) (hp : KPair_d M p n x)
     (ext : Extensional M) (a : M.Domain) : M.mem a g ↔ M.mem a f ∨ a = p := by
   obtain_dep ⟨sub, q, qg, tag, cov⟩ := h
   have eq := kpair_unique_l M ext tag hp
   subst q
   exact ⟨cov a, fun h => h.elim (sub a) (fun e => e.symm ▸ qg)⟩
 
-theorem Ra_fs_append_d.entry_l (e : Extensional M) {n f g x i y : M.Domain} (h : Ra_fs_append_d n f g x) :
+theoremₛ Ra_fs_append_d.entry_l (e : Extensional M) {n f g x i y} (h) :
     Rd_entry_d i y g ↔ Rd_entry_d i y f ∨ i = n ∧ y = x := by
   have data := h
   obtain_dep ⟨_,p,pg,tag,_⟩ := data
@@ -36,7 +36,7 @@ theorem Ra_fs_append_d.entry_l (e : Extensional M) {n f g x i y : M.Domain} (h :
   rintro ⟨q,hq,qg⟩
   exact ((h.mem_l tag e q).mp qg).elim (fun qf => .inl ⟨q,hq,qf⟩) (fun eq => .inr (kpair_injective_l M (eq ▸ hq) tag))
 
-theorem ra_fs_append_of_l (k : M.Models KP) {n f g x : M.Domain}
+theoremₛ ra_fs_append_of_l (k : M.Models KP) {n f g x}
     (ff : M.IsSetRelation (kp_pair_l k) f) (fg : M.IsSetRelation (kp_pair_l k) g)
     (app : ∀ i y, Rd_entry_d i y g ↔ Rd_entry_d i y f ∨ i = n ∧ y = x) : Ra_fs_append_d n f g x := by
   obtain_dep ⟨p,tag,pg⟩ := (app n x).mpr (.inr ⟨rfl,rfl⟩)
@@ -51,11 +51,11 @@ theorem ra_fs_append_of_l (k : M.Models KP) {n f g x : M.Domain}
     · exact .inl (kpair_unique_l M k.1 hv hq ▸ vf)
     · exact .inr (kpair_unique_l M k.1 hq tag)
 
-theorem ra_fs_append_decomp_l (Z : M.Models ZF) {n s X f : M.Domain} (hs : M.SuccessorOf s n)
+theoremₛ ra_fs_append_decomp_l (Z : M.Models ZF) {n s X f} (hs : M.SuccessorOf s n)
     (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) f s X) :
     ∃ g x, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) g n X ∧ M.mem x X ∧ Ra_fs_append_d n g f x := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨g, cut⟩ := ZF.exists_restriction Z I f n
+  obtainₛ g, cut := ⟪f ↾ n⟫ using I
   obtain_dep ⟨x, hx, nx⟩ := hf.2.2 n hs.predecessor_mem
   obtain_dep ⟨p, tag, pf⟩ := nx
   have sub : M.MemberSubset g f := by
@@ -76,7 +76,7 @@ theorem ra_fs_append_decomp_l (Z : M.Models ZF) {n s X f : M.Domain} (hs : M.Suc
     exact .inr (I.unique (eq ▸ code) tag)
 
 /-- 原层包含任意内部有限长度、取值于该层一个成员的完整函数空间。 -/
-theorem ja_finite_space_l (Z : M.Models ZF) {ω A α C X n : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem X C) (hn : M.mem n ω) :
     ∃ E, M.mem E C ∧ M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E n X := by
   let k := ZF.modelsKP Z
@@ -133,9 +133,9 @@ theorem ja_finite_space_l (Z : M.Models ZF) {ω A α C X n : M.Domain} (hw : M.I
       have xU := tu X (hU X (by simp [L])) x hx'
       obtain_dep ⟨p, bp⟩ := I.total b x
       have p₁ := gen st₁ .opair bU xU bU (rd_opair_value_l Z.1 bp)
-      obtain_dep ⟨P, pP⟩ := KP.exists_pair k p p
+      obtainₛ P, pP := ⟪{p, p}⟫
       have p₂ := gen st₂ .pair p₁ p₁ p₁ pP
-      obtain_dep ⟨Q, qQ⟩ := KP.exists_pair k g P
+      obtainₛ Q, qQ := ⟪{g, P}⟫
       have q₃ := gen st₃ .pair (l₂ g (l₁ g gU)) p₂ p₂ qQ
       have read := ins.mem_l bp Z.1
       exact gen st₄ .union q₃ q₃ q₃ (fun a => (read a).trans ⟨fun ha => ha.elim

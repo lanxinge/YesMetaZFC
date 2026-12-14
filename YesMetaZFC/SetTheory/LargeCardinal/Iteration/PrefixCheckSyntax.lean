@@ -11,9 +11,9 @@ private noncomputable def prefix_length_m : Formula 1 3 := fn0_m (.bound 0) (.bo
 private noncomputable def prefix_digit_m : Formula 1 3 := it_prefix_digit_m (.bound 0) (.bound 1) (.bound 2)
 private noncomputable def prefix_subset_m : Formula 1 2 := Formula.subset (.bound 0) (.bound 1)
 
-private theorem prefix_length_closed_l : prefix_length_m.FreeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl
-private theorem prefix_digit_closed_l : prefix_digit_m.FreeClosed := it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl
-private theorem prefix_subset_closed_l : prefix_subset_m.FreeClosed := by simp -implicitDefEqProofs [prefix_subset_m]
+private theoremₛ prefix_length_closed_l : prefix_length_m.FreeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl
+private theoremₛ prefix_digit_closed_l : prefix_digit_m.FreeClosed := it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl
+private theoremₛ prefix_subset_closed_l : prefix_subset_m.FreeClosed := by simp -implicitDefEqProofs [prefix_subset_m]
 
 attribute [local simp] prefix_length_closed_l prefix_digit_closed_l prefix_subset_closed_l
 
@@ -37,7 +37,7 @@ set_predicate It_prefix_check_d / it_prefix_check_m (ω o Q G B A S x n u) in M 
     (∀ l a l' a', l ∈ m → rd_entry0_sat_l(l,a,x) → rd_entry0_sat_l(l,l',z) → rd_entry0_sat_l(a,a',z) →
       prefix_digit_test_sat_l(X,R,v,l',a'))⟫
 
-theorem it_prefix_check_iff_l (ω o Q G B A S x n u : M.Domain) :
+theoremₛ it_prefix_check_iff_l (ω o Q G B A S x n u : M.Domain) :
     It_prefix_check_d Z ω o Q G B A S x n u ↔ It_prefix_test_d Z ω o Q G B A S x n u := by
   have vec (a b c : M.Domain) : Surface.sp_cons a (Surface.sp_cons b (Surface.sp_cons c Fin.elim0)) =
       (fun i : Fin 3 => [a,b,c].get i) := by
@@ -53,7 +53,7 @@ set_predicate It_prefix_edge_d / it_prefix_edge_m (Q G u v) in M using I,Z,Z.1 :
     it_map_sat_l(G,i,j,f) ∧ rd_entry0_sat_l(a,t,f) ∧ rd_entry0_sat_l(j,c,Q) ∧ Smdl_d(c,X,R) ∧
     prefix_subset_test_sat_l(X,R,t,b)⟫
 
-theorem it_prefix_edge_iff_l (Q G u v : M.Domain) : It_prefix_edge_d Z Q G u v ↔ It_prefix_link_d Z Q G u v := by
+theoremₛ it_prefix_edge_iff_l (Q G u v : M.Domain) : It_prefix_edge_d Z Q G u v ↔ It_prefix_link_d Z Q G u v := by
   have vec (a b : M.Domain) : Surface.sp_cons a (Surface.sp_cons b Fin.elim0) =
       (fun i : Fin 2 => [a,b].get i) := by
     funext i

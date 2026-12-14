@@ -26,7 +26,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 原史的每个根箭头给出实际的标记像。一次替换收集全长小行表，即使原史末端不良基。 -/
-theorem il_cut_rows_l {ω α T Q G z c N R H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_cut_rows_l {ω α T Q G z c N R H} (hw : M.IsOmega ω)
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (hz : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I c N R)
     (nonempty : ∃ x, Rd_entry_d x H R) : ∃ C, Il_cut_rows_d I α Q G z H C := by
@@ -58,7 +58,7 @@ theorem il_cut_rows_l {ω α T Q G z c N R H : M.Domain} (hw : M.IsOmega ω)
   exact ⟨D,S,sub,em ▸ cut⟩
 
 /-- 过渡箭头送标记像到下一标记像；这是原迭代图的复合律。 -/
-theorem il_cut_marker_comm_l (Z₀ : M.Models ZF) {ω α T Q G z H i j f g h x y w : M.Domain}
+theoremₛ il_cut_marker_comm_l (Z₀ : M.Models ZF) {ω α T Q G z H i j f g h x y w}
     (diag : It_diagram_d (kp_pair_l (ZF.modelsKP Z₀)) ω α T Q G)
     (zi : It_map_d G z i f) (zj : It_map_d G z j g) (ij : It_map_d G i j h)
     (hx : Rd_entry_d H x f) (hy : Rd_entry_d H y g) (xw : Rd_entry_d x w h) : w = y := by
@@ -89,7 +89,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 在同一阶段集和原边索引上收集实际限制图。恒等、复合和极限生成沿原边读取。 -/
-theorem il_cut_diagram_l {ω α T Q G z c N R H : M.Domain}
+theoremₛ il_cut_diagram_l {ω α T Q G z c N R H}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T) (hz : ∀ x, ¬ M.mem x z)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c N R) (ex : Rf_ext_d I N R)

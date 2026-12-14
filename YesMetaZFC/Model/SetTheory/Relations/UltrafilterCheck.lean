@@ -15,7 +15,7 @@ set_predicate Rul0_d / rul0_m (D B U) in M :=
     (∀ A ∈ U, ∃ x ∈ A, ⊤) ∧
     ∀ A ∈ B, A ∈ U ∨ (∃ C ∈ U, ∀ x ∈ D, x ∈ C ↔ ¬ x ∈ A)⟫
 
-theorem rul0_delta_l {n} (D B U : Term n) : (rul0_m D B U).IsDelta0 := by
+theoremₛ rul0_delta_l {n} (D B U : Term n) : (rul0_m D B U).IsDelta0 := by
   have base {n} (D U : Term n) : (base_m D U).IsDelta0 :=
     .conj (.forallMem _ (.atom _ _ _)) (.conj (.mem _ _) (.forallMem _ (.forallMem _
       (.existsMem _ (.conj (.atom _ _ _) (.atom _ _ _))))))
@@ -29,7 +29,7 @@ theorem rul0_delta_l {n} (D B U : Term n) : (rul0_m D B U).IsDelta0 := by
     (.forallMem _ (.disj (.mem _ _) (.existsMem _ (.forallMem _ (.iff (.mem _ _) (.neg (.mem _ _)))))))
 
 /-- 补与交都在同一个容许域内读取。二择等价于原相对超滤的二择。 -/
-theorem rul0_iff_l {D B U : M.Domain} : Rul0_d D B U ↔ Rel_ultra_d D B U := by
+theoremₛ rul0_iff_l {D B U : M.Domain} : Rul0_d D B U ↔ Rel_ultra_d D B U := by
   constructor
   · rintro ⟨bounds,top,diff,inter,base,sub,up,proper,choose⟩
     have diffRead {A C} (CB : M.mem C B) (h : ∀ x, M.mem x D → (M.mem x C ↔ ¬ M.mem x A)) :
@@ -69,7 +69,7 @@ variable (hE : Extensional M) in
 set_predicate Rt_trace0_d / rt_trace0_m (X D t R B A) in M using hE :=
   ⟪A ⊆ D ∧ ∀ s ∈ D, s ∈ A ↔ ∃ x ∈ X, rd_entry0_sat_l(s,x,t) ∧ rd_entry0_sat_l(x,B,R)⟫
 
-theorem rt_trace0_delta_l {n} (X D t R B A : Term n) : (rt_trace0_m X D t R B A).IsDelta0 :=
+theoremₛ rt_trace0_delta_l {n} (X D t R B A : Term n) : (rt_trace0_m X D t R B A).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _)
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
 
@@ -78,14 +78,14 @@ set_predicate Rt_traces0_d / rt_traces0_m (Y X D t R S) in M using hE :=
   ⟪(∀ A ∈ S, ∃ B ∈ Y, Rt_trace0_d(X,D,t,R,B,A)) ∧
     ∀ B ∈ Y, ∃ A ∈ S, Rt_trace0_d(X,D,t,R,B,A)⟫
 
-theorem rt_traces0_delta_l {n} (Y X D t R S : Term n) : (rt_traces0_m Y X D t R S).IsDelta0 :=
+theoremₛ rt_traces0_delta_l {n} (Y X D t R S : Term n) : (rt_traces0_m Y X D t R S).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (rt_trace0_delta_l ..)))
     (.forallMem _ (.existsMem _ (rt_trace0_delta_l ..)))
 
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem rt_trace0_iff_l {X D t R B A : M.Domain} (ft : Fn0_d D X t) :
+theoremₛ rt_trace0_iff_l {X D t R B A} (ft : Fn0_d D X t) :
     Rt_trace0_d X D t R B A ↔ Rt_trace_d I D t R B A := by
   constructor
   · rintro ⟨sub,read⟩ s
@@ -103,7 +103,7 @@ theorem rt_trace0_iff_l {X D t R B A : M.Domain} (ft : Fn0_d D X t) :
       exact (h s).mpr ⟨sd,x,sx,xb⟩
 
 /-- 双向覆盖确保候选族恰为给定原对象族的实际坐标迹。 -/
-theorem rt_traces0_iff_l {Y X D t R S : M.Domain} (ft : Fn0_d D X t) :
+theoremₛ rt_traces0_iff_l {Y X D t R S} (ft) :
     Rt_traces0_d Y X D t R S ↔ ∀ A, M.mem A S ↔ ∃ B, M.mem B Y ∧ Rt_trace_d I D t R B A := by
   constructor
   · intro h A

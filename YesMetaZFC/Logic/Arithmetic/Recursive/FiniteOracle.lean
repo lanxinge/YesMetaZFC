@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable def Match_d (X : Nat → Bool) (w : Nat) : Prop :=
   ∀ i < fst_l w, entry_l (snd_l w) i = bit_l X i
 
-theorem match_pack_m (X : Nat → Bool) (k : Nat) : Match_d X (pair_l k (pack_l (bit_l X) k)) := by
+theoremₛ match_pack_m (X : Nat → Bool) (k : Nat) : Match_d X (pair_l k (pack_l (bit_l X) k)) := by
   simp only [Match_d, fst_pair_l, snd_pair_l]
   exact fun i hi => entry_pack_l _ hi
 
@@ -23,17 +23,17 @@ noncomputable def Answer_d (X : Nat → Bool) (v : Nat → Nat) (y : Nat) : Prop
 
 private noncomputable def bind_l (n : Nat) (f : Nat → Nat) : Nat := if n=0 then 0 else f (n-1)
 
-private theorem bind_prim_m {u : Nat → Nat} {v : Nat → Nat → Nat} (hu : primitive_l u)
+private theoremₛ bind_prim_m {u : Nat → Nat} {v : Nat → Nat → Nat} (hu : primitive_l u)
     (hv : primitive_l (fun z => v z (u z-1))) : primitive_l (fun z => bind_l (u z) (v z)) := by
   have h := (hu.zero_test_m.zero_test_m).mul_m hv
   have e (z : Nat) : (if (if u z=0 then 1 else 0)=0 then 1 else 0) * v z (u z-1) =
       bind_l (u z) (v z) := by by_cases h : u z=0 <;> simp [bind_l, h]
   simpa only [e] using h
 
-private theorem pure_answer_m (X : Nat → Bool) (a : Nat) : Answer_d X (fun _ => a+1) a :=
+private theoremₛ pure_answer_m (X) (a : Nat) : Answer_d X (fun _ => a+1) a :=
   ⟨fun _ _ => Or.inr rfl, 0, fun _ _ _ => rfl⟩
 
-private theorem bind_answer_m {X : Nat → Bool} {p : Nat → Nat} {q : Nat → Nat → Nat} {a b : Nat}
+private theoremₛ bind_answer_m {X : Nat → Bool} {p : Nat → Nat} {q : Nat → Nat → Nat} {a b : Nat}
     (hp : Answer_d X p a) (hq : Answer_d X (fun w => q w a) b) :
     Answer_d X (fun w => bind_l (p w) (q w)) b := by
   constructor
@@ -47,7 +47,7 @@ private theorem bind_answer_m {X : Nat → Bool} {p : Nat → Nat} {q : Nat → 
       hn w (Nat.le_trans (Nat.le_max_right _ _) le) hw]⟩
 
 /-- 普通原始递归模拟器的输入依次装入应答表和原程序输入。 -/
-theorem approx_m {X : Nat → Bool} {f : Nat → Nat} (hf : Prim X f) :
+theoremₛ approx_m {X} {f} (hf : Prim X f) :
     ∃ p, primitive_l p ∧ ∀ x, Answer_d X (fun w => p (pair_l w x)) (f x) := by
   induction hf with
   | @pure f h =>

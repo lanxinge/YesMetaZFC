@@ -20,14 +20,14 @@ local_alias "N" => ft_structure_l (ZFC.models_zf_l zC) order generic
 local_alias "E" => extension_l M (ZFC.models_zf_l zC) P R P G
 
 include hw woodin rank carrier in
-theorem ct_seed_collapse_l
+theoremₛ ct_seed_collapse_l
     (e : M.Domain → (E).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a))
     (π : (N).Domain → (E).Domain) (pi : Function.Injective π)
     (pf : ∀ a y, (E).mem y (π a) ↔ ∃ b, (N).mem b a ∧ π b = y)
     (copies : ∀ p, Ct_copy_d zC order generic e p (π p))
-    {T : M.Domain} (tV : M.mem T V) (trans : M.TransitiveSet T) :
+    {T} (tV : M.mem T V) (trans : M.TransitiveSet T) :
     let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic)
     ∃ s B F u : (N).Domain, (N).TransitiveSet B ∧ Mc_iso_d s B F ∧ π B = e T ∧
       Ft_image_d Z order generic ω u ∧ (N).CardinalLessOrEqual (kp_pair_l (ZF.modelsKP ZN)) B u ∧
@@ -102,8 +102,7 @@ theorem ct_seed_collapse_l
     balance [Iff.mpr, image_member_l, trans]
   have fixed x (hx : M.mem x T) r (xr : Ft_copy_d zC order generic F x r) : π r = e x :=
     fe_recursion_identity_l ZE trE k.1 eqn _ _ ((row x hx _).mpr ⟨r,xr,rfl⟩)
-  obtain_dep ⟨g,inv⟩ := ZF.exists_inverseBijection ZN (kp_pair_l (ZF.modelsKP ZN))
-    (iso.bijection_l (ZF.modelsKP ZN))
+  obtainₛ g, inv := ⟪invₛ(F)⟫ via (iso.bijection_l (ZF.modelsKP ZN))
   have small := ZF.exists_compositionInjection ZN (kp_pair_l (ZF.modelsKP ZN)) inv.1 inj
   refine_pack ⟨s,B,F,u,trB,iso,?_,iu,small,?_,select⟩
   · apply ZE.1.eq_of_same_members

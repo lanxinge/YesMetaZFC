@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.CompleteHom
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 完全布尔同态的规范左伴随
 
@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Boolean_d.neg_order_l {A R z a b n m : M.Domain} (h : Boolean_d I A R z)
+theoremₛ Boolean_d.neg_order_l {A R z a b n m} (h : Boolean_d I A R z)
     (ha : M.mem a A) (hb : M.mem b A) (an : Imp_d I A R a z n) (bm : Imp_d I A R b z m) :
     M.PairMember I n m R ↔ M.PairMember I b a R := by
   obtain_dep ⟨t,ht⟩ := h.meet n b an.1 hb
@@ -27,7 +27,7 @@ set_predicate Badj_d / badj_m[𝒞] (A R B S F b a) in M using I :=
     Formula.satisfies_orderedPairMem_iff(c, y, F) →
     (Formula.satisfies_orderedPairMem_iff(b, y, S) ↔ Formula.satisfies_orderedPairMem_iff(a, c, R)))⟫
 
-theorem Badj_d.unique_l {A R B S F b a c : M.Domain} (O : Order_d I A R)
+theoremₛ Badj_d.unique_l {A R B S F b a c} (O : Order_d I A R)
     (fn : M.IsSetFunctionFromTo I F A B) (h : Badj_d I A R B S F b a)
     (k : Badj_d I A R B S F b c) : a = c := by
   obtain_dep ⟨x,_,ax⟩ := fn.2.2 a h.2.1
@@ -36,7 +36,7 @@ theorem Badj_d.unique_l {A R B S F b a c : M.Domain} (O : Order_d I A R)
     ((h.2.2 c y cy).mp ((k.2.2 c y cy).mpr (O.refl c k.2.1)))
     ((k.2.2 a x ax).mp ((h.2.2 a x ax).mpr (O.refl a h.2.1)))
 
-theorem Badj_d.positive_l {A R z B S w F b a : M.Domain} (L : Boolean_d I A R z)
+theoremₛ Badj_d.positive_l {A R z B S w F b a} (L : Boolean_d I A R z)
     (K : Boolean_d I B S w) (zero : M.PairMember I z w F) (ba : Badj_d I A R B S F b a)
     (nz : b ≠ w) : a ≠ z := by
   intro eq
@@ -44,8 +44,8 @@ theorem Badj_d.positive_l {A R z B S w F b a : M.Domain} (L : Boolean_d I A R z)
   exact nz (K.order.antisymm b w ba.1 K.bot_mem bw (K.bot_le b ba.1))
 
 /-- 左伴随保持内部集合族的上确界；像族由实际投影图逐条目读取。 -/
-theorem Badj_d.sup_l {A R B S F P D E b a : M.Domain}
-    (L : Order_d I A R) (K : Order_d I B S) (fn : M.IsSetFunctionFromTo I F A B)
+theoremₛ Badj_d.sup_l {A R B S F P D E b a}
+    (L : Order_d I A R) (K : Order_d I B S) (fn)
     (projection : M.IsSetFunctionFromTo I P B A)
     (adj : ∀ x y, M.PairMember I x y P → Badj_d I A R B S F x y)
     (image : ∀ y, M.mem y E ↔ ∃ x, M.mem x D ∧ M.PairMember I x y P)
@@ -68,20 +68,11 @@ theorem Badj_d.sup_l {A R B S F P D E b a : M.Domain}
 variable (hZF : M.Models ZF)
 include hZF
 
-theorem Cbh_d.adjoint_value_l {A R z B S w F b : M.Domain} (h : Cbh_d I A R z B S w F)
+theoremₛ Cbh_d.adjoint_value_l {A R z B S w F b} (h : Cbh_d I A R z B S w F)
     (L : Cba_d I A R z) (K : Boolean_d I B S w) (hb : M.mem b B) :
     ∃ a, Badj_d I A R B S F b a := by
   obtain_dep ⟨n,bn⟩ := K.imp b w hb K.bot_mem
-  let ρ : Env M 3 := ⟨fun i => [F,S,n].get i,fun _ => F⟩
-  let φ : UnarySchema 3 := {
-    code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-      (Formula.orderedPairMem 𝒞 .newest (.bound 4) (.bound 3))) }
-  obtain_dep ⟨N,mem⟩ := ZF.separation_exists_d hZF φ ρ A
-  have members a : M.mem a N ↔ M.mem a A ∧ ∃ y, M.PairMember I a y F ∧ M.PairMember I y n S := by
-    rw [mem]
-    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_orderedPairMem_iff I]
-    rfl
+  obtainₛ N, members := ⟪a ∈ A | ∃ y, ⟨a, y⟩[_] ∈ F ∧ ⟨y, n⟩[_] ∈ S⟫ using I
   have sub : M.MemberSubset N A := fun a ha => ((members a).mp ha).1
   obtain_dep ⟨k,sup⟩ := L.sup N sub
   obtain_dep ⟨v,hv,kv⟩ := h.function.2.2 k sup.1
@@ -102,19 +93,15 @@ theorem Cbh_d.adjoint_value_l {A R z B S w F b : M.Domain} (h : Cbh_d I A R z B 
       fun dk => K.order.trans x v n hx hv bn.1 (h.toBh_d.mono_l I L.toBoolean_d K dx kv dk) vn⟩)
   exact (L.toBoolean_d.neg_order_l I sup.1 cd.1 ka dc).symm
 
-theorem Cbh_d.adjoint_l {A R z B S w F : M.Domain} (h : Cbh_d I A R z B S w F)
+theoremₛ Cbh_d.adjoint_l {A R z B S w F} (h : Cbh_d I A R z B S w F)
     (L : Cba_d I A R z) (K : Boolean_d I B S w) :
     ∃ P, M.IsSetFunctionFromTo I P B A ∧
       ∀ b a, M.PairMember I b a P ↔ Badj_d I A R B S F b a := by
-  let ρ : Env M 5 := ⟨fun i => [A,R,B,S,F].get i,fun _ => A⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ badj_m 𝒞 (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
-  have sat b a : φ.denote ρ b a ↔ Badj_d I A R B S F b a := readₛ badj_sat_l I ..
-  obtain_dep ⟨P,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := A)
-    (fun b hb => (h.adjoint_value_l I hZF L K hb).imp fun a ha => (sat b a).mpr ha)
-    (fun _ _ _ _ ha hc => ((sat _ _).mp ha).unique_l I L.order h.function ((sat _ _).mp hc))
-    (fun _ _ _ ha => ((sat _ _).mp ha).2.1)
-  exact ⟨P,fn,fun b a => (graph b a).trans ((and_congr_right fun _ => sat b a).trans
+  obtainₛ P, fn, graph := ⟪b ∈ B ↦ a ∈ A | Badj_d(A, R, B, S, F, b, a)⟫ using I
+  case total => exact fun b hb => h.adjoint_value_l I hZF L K hb
+  case unique => exact fun _ _ _ _ ha hc => ha.unique_l I L.order h.function hc
+  case bound => exact fun _ _ _ ha => ha.2.1
+  exact ⟨P,fn,fun b a => (graph b a).trans (
     ⟨And.right,fun ha => ⟨ha.1,ha⟩⟩)⟩
 
 end YesMetaZFC.SetTheory.BooleanZF

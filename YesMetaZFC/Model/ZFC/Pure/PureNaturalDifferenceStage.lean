@@ -31,7 +31,7 @@ noncomputable def interpretation : Interpretation S ℒ where
   function := functionGraph
   relation := PureFiniteUniverseStage.interpretation.relation
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip [.naturalDifference]
     (PureFiniteUniverseStage.functional hℳ) ?_ ?_
   · rfl
@@ -42,41 +42,41 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     balance [PureNaturalDifference.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
-theorem function_from_arithmetic (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_from_arithmetic (hℳ) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureArithmeticStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureArithmeticStage.expansion hℳ).function symbol args := by
   exact function_regraph _ _ _ _ (PureArithmeticStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
-theorem transfer_arithmetic (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transfer_arithmetic (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureArithmeticStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureArithmeticStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureArithmeticStage.realizes hℳ, realizes hℳ]
 
-theorem difference_specification (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
+theoremₛ difference_specification (hℳ) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) (output : Carrier ℳ) :
     FunctionSpecification (expansion hℳ) .naturalDifference (PureNaturalDifference.specification) (.cons left (.cons right .nil)) output :=
   ((realizes hℳ).function .naturalDifference (.cons left (.cons right .nil)) output).symm.trans
     ((PureNaturalDifference.agrees hℳ hLeft hRight output).trans
       (transfer_arithmetic hℳ _ rfl (.cons output (.cons left (.cons right .nil)))))
 
-theorem inherited_round_one {symbol : Nonlogical.BasicSetTheory.RelationSymbol}
+theoremₛ inherited_round_one {symbol}
     (primitive : PureRoundOneRelations.Primitive symbol) :
     interpretation.relation symbol = openFormula interpretation (PureRoundOneRelations.condition primitive) := by cases primitive <;> rfl
 
-theorem round_one_definition_correct (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
+theoremₛ round_one_definition_correct (hℳ)
+    .. (primitive)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
   balance [realizes_definition, realizes, inherited_round_one]
 
 /-- 已完成的旧函数通过同一纯图保持所选值。 -/
-theorem function_from_difference (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
+theoremₛ function_from_difference (hℳ symbol)
     (hGraph : interpretation.function symbol = PureDifferenceStage.interpretation.function symbol)
-    (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
+    (args) :
     (expansion hℳ).function symbol args = (PureDifferenceStage.expansion hℳ).function symbol args := by
   exact function_regraph _ _ _ _ (PureDifferenceStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
 

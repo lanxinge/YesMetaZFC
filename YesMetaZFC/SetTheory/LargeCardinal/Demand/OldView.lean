@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_common_d.demand_view_l
-    {Ω b B R₀ c X R d Y S j k w₀ z₀ z w' z' L l U V Γ t : M.Domain}
+theoremₛ Ic_common_d.demand_view_l
+    {Ω b B R₀ c X R d Y S j k w₀ z₀ z w' z' L l U V Γ t}
     (common : Ic_common_d I X R Y S L l U V Γ t)
     (hΩ : M.IsOmega Ω) (mb : Smdl_d I b B R₀) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (zx : (smdl_structure_l I (R := R) mx.2.1).Models ZF)

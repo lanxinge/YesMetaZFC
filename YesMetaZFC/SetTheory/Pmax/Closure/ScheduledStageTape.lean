@@ -10,7 +10,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
-private theorem cl_tape_write_l {ω Ω z E S F i η T Q G H As L κ a F₀ N J X U : M.Domain}
+private theoremₛ cl_tape_write_l {ω Ω z E S F i η T Q G H As L κ a F₀ N J X U}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (ef : M.IsSetFunction I E)
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p))
     (dom : M.IsDomainOf I i F) (hη : M.SuccessorOf η i)
@@ -36,10 +36,9 @@ private theorem cl_tape_write_l {ω Ω z E S F i η T Q G H As L κ a F₀ N J X
   exact ⟨r,next⟩
 
 /-- 零、后继和可数极限都实际产生递归公式的下一值。 -/
-theorem cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (ef : M.IsSetFunction I E)
-    (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p))
+theoremₛ cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X₀}
+    (wf hw zero)
+    (hΩ : M.IsHartogsNumber I Ω ω) (ef roots)
     (initial : Cl_limit_row_table_d CM ω Ω z δ₀ a₀ E F₀ N₀ J₀ X₀) (δΩ : M.mem δ₀ Ω)
     (disjoint : ∀ p q C D, Rd_entry_d p C S → Rd_entry_d q D S → p ≠ q → ∀ x, M.mem x C → ¬ M.mem x D)
     (iΩ : M.mem i Ω) (tape : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F i) :
@@ -102,13 +101,12 @@ theorem cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X₀
     balance [cl_tape_write_l, preserve, tape.1.2.2]
 
 /-- 在背景中从原下降链实际构造直到背景第一不可数序数的 Ulam 调度列。 -/
-theorem cl_scheduled_tape_l {ω Ω z E S : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal Ω)
-    (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E)
+theoremₛ cl_scheduled_tape_l {ω Ω z E S}
+    (wf hw zero hΩ) (lim : M.IsLimitOrdinal Ω)
+    (ef) (ed : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q)
-    (disjoint : ∀ p q C D, Rd_entry_d p C S → Rd_entry_d q D S → p ≠ q → ∀ x, M.mem x C → ¬ M.mem x D) :
+    (disjoint) :
     ∃ F, M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F Ω := by
   obtain_dep ⟨δ,a,F₀,N,J,X,_,δΩ,root,_,_,_⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
   have roots := cl_chain_condition_roots_l CM hw ed step

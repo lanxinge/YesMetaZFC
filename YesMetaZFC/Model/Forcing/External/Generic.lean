@@ -32,8 +32,8 @@ noncomputable def principal_l (p : P) : PO_filter R where
   upward h k := R.le_trans h k
   directed h k := ⟨p, R.le_refl p, h, k⟩
 
-theorem descending_le_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n))
-    {m n : Nat} (k : m ≤ n) : R.le (s n) (s m) := by
+theoremₛ descending_le_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n))
+    {m n} (k : m ≤ n) : R.le (s n) (s m) := by
   induction k with
   | refl => exact R.le_refl _
   | @step n _ ih => balance [R.le_trans, h]
@@ -52,7 +52,7 @@ noncomputable def sequence_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n)) :
 end PO_filter
 
 /-- 从任意起始条件构造遇到给定可数稠密族的滤子。 -/
-theorem generic_countable_l (D : Nat → P → Prop) (h : ∀ n, R.Dense_l (D n))
+theoremₛ generic_countable_l (D : Nat → P → Prop) (h : ∀ n, R.Dense_l (D n))
     (p : P) : ∃ G : PO_filter R, G.mem p ∧ ∀ n, G.Meets_l (D n) := by
   obtain ⟨f, hf⟩ := Classical.axiomOfChoice fun n => Classical.axiomOfChoice (h n)
   let s : Nat → P := Nat.rec p (fun n q => f n q)

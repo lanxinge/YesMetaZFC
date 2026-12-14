@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models KP) (hN : N.Mode
   (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
 include hM hN inj full
 
-private theorem fp_function_image_l {a b f : M.Domain} :
+private theoremₛ fp_function_image_l {a b f} :
     M.IsSetFunctionFromTo (kp_pair_l hM) f a b ↔
       N.IsSetFunctionFromTo (kp_pair_l hN) (e f) (e a) (e b) := by
   let ρ : Env M 3 := ⟨fun i => [a,b,f].get i,fun _ => f⟩
@@ -25,7 +25,7 @@ private theorem fp_function_image_l {a b f : M.Domain} :
   exact ⟨fun h => fn0_function_l hN (same.mp (fn0_of_function_l hM h)),
     fun h => fn0_function_l hM (same.mpr (fn0_of_function_l hN h))⟩
 
-theorem image_fp_at_l {ω A n p : M.Domain} :
+theoremₛ image_fp_at_l {ω A n p} :
     Fp_at_d (kp_pair_l hM) ω A n p ↔ Fp_at_d (kp_pair_l hN) (e ω) (e A) (e n) (e p) := by
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
   constructor
@@ -73,7 +73,7 @@ theorem image_fp_at_l {ω A n p : M.Domain} :
       obtain ⟨m₀,hm₀,rfl⟩ := (full ω m).mp hm
       exact ⟨κ₀,m₀,inj eq ▸ ia₀,hm₀,by balance [Iff.mpr, fp_function_image_l]⟩
 
-theorem image_fp_le_l {p q : M.Domain} :
+theoremₛ image_fp_le_l {p q} :
     Fp_le_d (kp_pair_l hM) p q ↔ Fp_le_d (kp_pair_l hN) (e p) (e q) := by
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
   constructor

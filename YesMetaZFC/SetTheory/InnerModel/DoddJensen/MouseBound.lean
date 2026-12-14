@@ -23,16 +23,21 @@ variable (k : M.Models KP) in
 set_predicate Dj_basis_d / dj_basis_m (ω θ A) in M using k :=
   ⟪∀ s, s ∈ A ↔ Dj_short_d(ω,θ,s)⟫
 
-theorem Dj_short_d.mouse_l {k : M.Models KP} (h : Dj_short_d k ω θ s) : Dj_mouse_code_d k ω s := by
+theoremₛ Dj_short_d.mono_l {k} {η} (h : Dj_short_d k ω η s) (le : M.MemberSubset η θ) :
+    Dj_short_d k ω θ s := by
+  obtain_dep ⟨D, X, V, γ, ρ, p, tag, m, re, step, gen⟩ := h
+  exact ⟨D, X, V, γ, ρ, p, tag, m, le ρ re, step, gen⟩
+
+theoremₛ Dj_short_d.mouse_l {k} (h : Dj_short_d k ω θ s) : Dj_mouse_code_d k ω s := by
   obtain_dep ⟨D, X, U, _, _, _, t, m, _⟩ := h
   exact ⟨D, X, U, t, m⟩
 
-theorem Dj_gen1_d.enlarge_l (K : M.Models KPi) {D X U ρ p ν : M.Domain}
+theoremₛ Dj_gen1_d.enlarge_l (K : M.Models KPi) {D X U ρ p ν}
     (st : Dj_stage_d D X U) (g : Dj_gen1_d (KPi.models_iff_l.mp K).1 ω D X U ρ p)
     (le : M.MemberSubset ρ ν) (lt : M.mem ν D) : Dj_gen1_d (KPi.models_iff_l.mp K).1 ω D X U ν p := by
   let k := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨_, fin, ord, P, β, L, T, cut, ob, order, ins, hull⟩ := g
-  obtain_dep ⟨S, add⟩ := KP.exists_insert k ν p
+  obtainₛ S, add := ⟪ν ∪ {p}⟫
   obtain_dep ⟨a, oa, lev⟩ := st.level
   have tr := ja_value_trans_l K lev
   refine ⟨lt, fin, ord, P, β, L, S, cut, ob, order, add, ?_, hull.2.1, ?_⟩
@@ -47,14 +52,14 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
-theorem Ra_generated_d.bound_l {X U ρ p μ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_generated_d.bound_l {X U ρ p μ} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω μ) (g : Ra_generated_d k ω U X ρ p)
     (size : M.CardinalLessOrEqual I ρ μ) : M.CardinalLessOrEqual I X μ := by
   obtain_dep ⟨_, _, _, _, _, ob, order, add, hull⟩ := g
   obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l Z hw ob order
   exact ZFC.fc_hull_bound_l I C hw inf fn inf.2 (ZF.infinite_insert_l I Z hw inf size add) closed
 
-theorem Dj_short_d.small_l {H : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
+theoremₛ Dj_short_d.small_l {H} (hw) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hh : H_d I θ H) (h : Dj_short_d k ω θ s) : M.mem s H := by
   obtain_dep ⟨D, X, U, γ, ρ, p, ⟨q, xu, dq⟩, m, rt, _, g⟩ := h
   obtain_dep ⟨μ, mt, inf, small, _⟩ := ZF.common_cardinal_l I Z lim.1 wθ rt wθ
@@ -66,16 +71,12 @@ theorem Dj_short_d.small_l {H : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOr
   have uh := ZF.h_subsets_l I Z lim hh xh U m.2.2.1
   balance [ZF.h_kpair_limit_l Z]
 
-theorem dj_basis_l {H : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ)
-    (wθ : M.mem ω θ) (hh : H_d I θ H) : ∃ A, Dj_basis_d k ω θ A := by
-  let φ : UnarySchema 2 := ⟨closedₛ dj_short_m (.bound 2) (.bound 1) .newest⟩
-  let η : Env M 2 := ⟨Fin.cases θ (fun _ => ω), fun _ => ω⟩
-  have read s : φ.denote η s ↔ Dj_short_d k ω θ s := readₛ dj_short_sat_l k ..
-  obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d Z φ η H
-  exact ⟨A, fun s => (ha s).trans ⟨fun p => (read s).mp p.2,
-    fun h => ⟨by balance [h.small_l] , (read s).mpr h⟩⟩⟩
+theoremₛ dj_basis_l .. (hw lim wθ hh) : ∃ A, Dj_basis_d k ω θ A := by
+  obtainₛ A, ha := ⟪s ∈ H | Dj_short_d(ω, θ, s)⟫
+  exact ⟨A, fun s => (ha s).trans ⟨fun p => p.2,
+    fun h => ⟨by balance [h.small_l] , h⟩⟩⟩
 
-theorem Dj_core_d.support_l {x : M.Domain} (hw : M.IsOmega ω) (hx : Dj_core_d k ω x) :
+theoremₛ Dj_core_d.support_l {x} (hw) (hx : Dj_core_d k ω x) :
     ∃ θ A, M.IsLimitOrdinal θ ∧ M.mem ω θ ∧ Dj_basis_d k ω θ A ∧ Dj_mouse_construct_d A x := by
   obtain_dep ⟨r, B, ⟨V, hv, read⟩, h⟩ := hx
   obtain_dep ⟨δ, W, rank, lim, wd, hh, rd, _⟩ := ZFC.lr_hereditary_l C hw [] r

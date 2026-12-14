@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 任意给定序数之上，两条可迭代历史在同一个非零极限阶段取得相同临界点。 -/
-theorem dj_common_index_l (Z : M.Models ZF) {D X U E Y W a : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ dj_common_index_l (Z : M.Models ZF) {D X U E Y W a} (oa : M.IsOrdinal a)
     (left : Dj_iterable_d (ZF.modelsKP Z) D X U) (right : Dj_iterable_d (ZF.modelsKP Z) E Y W) :
     let k := ZF.modelsKP Z
     ∃ δ α L Q G K V β l q g b u, M.mem a δ ∧ M.IsLimitOrdinal δ ∧

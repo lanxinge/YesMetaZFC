@@ -23,14 +23,14 @@ variable (Z : M.Models ZF) {ω κ F s t a b : M.Domain}
 local_alias "k" => ZF.modelsKP Z
 local_alias "K₀" => ZF.models_kpi_l Z
 
-theorem unique_l (x : Dj_mheight_d k ω κ F s a) (y : Dj_mheight_d k ω κ F s b) : a = b := by
+theoremₛ unique_l (x : Dj_mheight_d k ω κ F s a) (y : Dj_mheight_d k ω κ F s b) : a = b := by
   obtain_dep ⟨u, _, _, hx, ax⟩ := x
   obtain_dep ⟨v, _, _, hy, by'⟩ := y
   obtain rfl := hx.unique_l Z hy
   exact (rd_triple_injective_l ax by').1
 
 /-- 比较像及其测度迹都在源鼠模型生成的相对类中。 -/
-theorem level_l (h : Dj_mheight_d k ω κ F s a) :
+theoremₛ level_l (h : Dj_mheight_d k ω κ F s a) :
     M.IsOrdinal a ∧ ∃ X U, Ja_value_d F a X ∧ Ra_cut_d F X U ∧ Dj_iterable_d k κ X U ∧
       Dj_mouse_construct_d s X ∧ Dj_mouse_construct_d s U ∧ Dj_target_d k κ s X U := by
   obtain_dep ⟨_, _, _, ⟨D, B, W, code, m, _, b, _, _, tuple, key⟩, ax⟩ := h
@@ -45,7 +45,7 @@ theorem level_l (h : Dj_mheight_d k ω κ F s a) :
     (dj_stage0_iff_l.mp m.1) m.2.1 move
   exact ⟨oa, X, U, lx, cut, move.iterable_l Z m.2.1, ⟨T, tc, xt⟩, ⟨T, tc, ut⟩, D, B, W, κ, code, move⟩
 
-theorem recover_l {Y W : M.Domain} (hw : M.IsOmega ω) (h : Dj_mheight_d k ω κ F s a)
+theoremₛ recover_l {Y W} (hw : M.IsOmega ω) (h)
     (ob : M.IsOrdinal b) (ly : Ja_value_d F b Y) (cut : Ra_cut_d F Y W) (le : M.MemberSubset a b)
     (yt : Dj_mouse_construct_d t Y) (wt : Dj_mouse_construct_d t W) : Dj_mouse_construct_d t s := by
   obtain_dep ⟨_, _, _, ⟨_, _, _, code, m, _, _, _, _, tuple, key⟩, ax⟩ := h
@@ -54,7 +54,7 @@ theorem recover_l {Y W : M.Domain} (hw : M.IsOmega ω) (h : Dj_mheight_d k ω κ
   obtain_dep ⟨U, uc, wU⟩ := wt
   exact ⟨T, tc, key.recover_l Z hw m.2.2.1 code ob ly cut le tc.1 yT (tc_unique_l Z.1 uc tc ▸ wU)⟩
 
-theorem strict_l (hw : M.IsOmega ω) (hs : Dj_mheight_d k ω κ F s a)
+theoremₛ strict_l (hw) (hs : Dj_mheight_d k ω κ F s a)
     (ht : Dj_mheight_d k ω κ F t b) (miss : ¬ Dj_mouse_construct_d s t) : M.mem a b := by
   obtain_dep ⟨oa, X, U, lx, cut, _, xs, us, _⟩ := hs.level_l Z
   have no (le : M.MemberSubset b a) := miss (ht.recover_l Z hw oa lx cut le xs us)
@@ -71,29 +71,24 @@ local_alias "z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP z
 local_alias "K₀" => ZF.models_kpi_l z
 
-/-- 任一非空鼠模型集在足够高的共同临界点有实际的比较并层。 -/
-theorem dj_family_stage_l {δ : M.Domain} (hw : M.IsOmega ω) (od : M.IsOrdinal δ)
-    (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω s) (ne : ∃ s, M.mem s A) :
-    ∃ κ F b Y W, M.mem δ κ ∧ Dj_compare_stage_d k ω κ F ∧ M.IsOrdinal b ∧
+/-- 在已给出所有比较像的同一阶段取并。 -/
+theoremₛ dj_family_at_l {κ F} (hw : M.IsOmega ω) (stage : Dj_compare_stage_d k ω κ F)
+    (keys : ∀ s, M.mem s A → ∃ v, Dj_mouse_key_d k ω κ F s v) (ne : ∃ s, M.mem s A) :
+    ∃ b Y W, M.IsOrdinal b ∧
       Ja_value_d F b Y ∧ Ra_cut_d F Y W ∧ Dj_iterable_d k κ Y W ∧
       (∀ s, M.mem s A → ∃ a, Dj_mheight_d k ω κ F s a ∧ M.MemberSubset a b) ∧
       (∀ i, M.mem i b → ∃ s a, M.mem s A ∧ Dj_mheight_d k ω κ F s a ∧ M.mem i a) ∧
       ∀ x, M.mem x Y → ∃ s a X U, M.mem s A ∧ Dj_mheight_d k ω κ F s a ∧
         Ja_value_d F a X ∧ Ra_cut_d F X U ∧ M.mem x X := by
-  obtain_dep ⟨κ, F, dk, stage, keys⟩ := dj_family_comparison_l C hw od fam
   have total s (sa : M.mem s A) : ∃ a, Dj_mheight_d k ω κ F s a := by
     obtain_dep ⟨v, key⟩ := keys s sa
     obtain_dep ⟨a, ρ, p, tuple, _⟩ := key.tuple_l
     exact ⟨a, v, ρ, p, key, tuple⟩
-  let η : Env M 3 := ⟨Fin.cases ω (Fin.cases κ (fun _ => F)), fun _ => F⟩
-  let φ : BinarySchema 3 := ⟨closedₛ dj_mheight_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
-  have sat s a : φ.denote η s a ↔ Dj_mheight_d k ω κ F s a := readₛ dj_mheight_sat_l k ..
-  obtain_dep ⟨J, image⟩ := ZF.exists_functionalImageOn z φ η A
-    (fun s hs => (total s hs).imp fun a ha => (sat s a).mpr ha)
-    (fun s _ a b ha hb => ((sat s a).mp ha).unique_l z ((sat s b).mp hb))
+  obtainₛ J, image := ⟪s ∈ A ↦ a | Dj_mheight_d(ω, κ, F, s, a)⟫
+  case unique => exact fun s _ a b ha hb => ha.unique_l z hb
   have read a : M.mem a J ↔ ∃ s, M.mem s A ∧ Dj_mheight_d k ω κ F s a :=
-    (image a).trans (exists_congr fun s => and_congr_right fun _ => sat s a)
-  obtain_dep ⟨b, un⟩ := KP.exists_union k J
+    image a
+  obtainₛ b, un := ⟪⋃J⟫
   have ob := Structure.IsOrdinal.of_union k un (fun a ha =>
     ((read a).mp ha).elim fun _ q => (q.2.level_l z).1)
   obtain_dep ⟨s, sa⟩ := ne
@@ -106,7 +101,7 @@ theorem dj_family_stage_l {δ : M.Domain} (hw : M.IsOmega ω) (od : M.IsOrdinal 
     obtain_dep ⟨oc, X, U, lx, cu, ix, _⟩ := hc.level_l z
     exact ⟨oc, X, U, lx, cu, ix⟩)
   have it := dj_club_iterable_l C hw stage.1 stage.2.1 stage.2.2 cut st
-  refine ⟨κ, F, b, Y, W, dk, stage, ob, ly, cut, it, ?_, ?_, ?_⟩
+  refine ⟨b, Y, W, ob, ly, cut, it, ?_, ?_, ?_⟩
   · intro t ta
     obtain_dep ⟨c, hc⟩ := total t ta
     exact ⟨c, hc, fun i hi => (un i).mpr ⟨c, (read c).mpr ⟨t, ta, hc⟩, hi⟩⟩
@@ -119,6 +114,19 @@ theorem dj_family_stage_l {δ : M.Domain} (hw : M.IsOmega ω) (od : M.IsOrdinal 
     obtain_dep ⟨t, ta, ht⟩ := (read c).mp jc
     exact ⟨t, c, X, U, ta, ht, lx, cu, xx⟩
 
+/-- 任一非空鼠模型集在足够高的共同临界点有实际的比较并层。 -/
+theoremₛ dj_family_stage_l {δ} (hw) (od : M.IsOrdinal δ)
+    (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω s) (ne) :
+    ∃ κ F b Y W, M.mem δ κ ∧ Dj_compare_stage_d k ω κ F ∧ M.IsOrdinal b ∧
+      Ja_value_d F b Y ∧ Ra_cut_d F Y W ∧ Dj_iterable_d k κ Y W ∧
+      (∀ s, M.mem s A → ∃ a, Dj_mheight_d k ω κ F s a ∧ M.MemberSubset a b) ∧
+      (∀ i, M.mem i b → ∃ s a, M.mem s A ∧ Dj_mheight_d k ω κ F s a ∧ M.mem i a) ∧
+      ∀ x, M.mem x Y → ∃ s a X U, M.mem s A ∧ Dj_mheight_d k ω κ F s a ∧
+        Ja_value_d F a X ∧ Ra_cut_d F X U ∧ M.mem x X := by
+  obtain_dep ⟨κ, F, dk, stage, keys⟩ := dj_family_comparison_l C hw od fam
+  obtain_dep ⟨b, Y, W, data⟩ := dj_family_at_l C hw stage keys ne
+  exact ⟨κ, F, b, Y, W, dk, stage, data⟩
+
 end
 
 namespace Dj_cofinal_d
@@ -127,7 +135,7 @@ local_alias "z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP z
 local_alias "K₀" => ZF.models_kpi_l z
 
-theorem stage_l {δ : M.Domain} (hw : M.IsOmega ω) (h : Dj_cofinal_d k ω V A R)
+theoremₛ stage_l {δ} (hw : M.IsOmega ω) (h : Dj_cofinal_d k ω V A R)
     (od : M.IsOrdinal δ) :
     ∃ κ F b Y W, M.mem δ κ ∧ Dj_compare_stage_d k ω κ F ∧ M.IsLimitOrdinal b ∧
       Ja_value_d F b Y ∧ Ra_cut_d F Y W ∧ Dj_iterable_d k κ Y W ∧
@@ -165,7 +173,7 @@ end Dj_cofinal_d
 
 /-- 并类若不满足 ZFC，则任意高处都有一个可迭代的极限层，
 其成员逐个属于并类，却连一个包含它的并类集合都不存在。 -/
-theorem dj_core_uncovered_l (C : M.Models ZFC) {ω δ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_core_uncovered_l (C : M.Models ZFC) {ω δ} (hw : M.IsOmega ω)
     (od : M.IsOrdinal δ) :
     let z := ZFC.models_zf_l C
     let k := ZF.modelsKP z

@@ -8,7 +8,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem wc_smaps_l (hZF : M.Models ZF) {ω c X R : M.Domain} (hω : M.IsOmega ω)
+theoremₛ wc_smaps_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmega ω)
     (hm : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hw : Wf_rel_d X R) (he : Wc_ext_d X R) :
     let I := kp_pair_l (ZF.modelsKP hZF)
     ∃ B F j d S, M.TransitiveSet B ∧ Wc_graph_d X R F ∧ M.IsSetBijectionFromTo I F X B ∧

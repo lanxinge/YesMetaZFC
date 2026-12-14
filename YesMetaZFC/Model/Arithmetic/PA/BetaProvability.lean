@@ -11,14 +11,14 @@ variable {T : Theory signature_m} (hPA : Theory.Extends T Logic.Arithmetic.PA.th
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hPA
 
-theorem total_m (b c i : Term signature_m [] Δ .num) :
+theoremₛ total_m (b c i : Term signature_m [] Δ .num) :
     Derives T Γ (Logic.Arithmetic.Beta.domain_m b c i) := by
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
   intro ℳ hℳ η
   balance [Iff.mpr, domain_sat_m, Beta.total_m]
 
-theorem unique_m (b c i a d : Term signature_m [] Δ .num) :
+theoremₛ unique_m (b c i a d : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (Logic.Arithmetic.Beta.graph_m b c i a)
       (.imp (Logic.Arithmetic.Beta.graph_m b c i d) (.equal a d))) := by
   apply Derives.theory_weaken hPA
@@ -27,7 +27,7 @@ theorem unique_m (b c i a d : Term signature_m [] Δ .num) :
   simp only [Formula.satisfies, graph_sat_m]
   exact fun ha hd => Beta.unique_m hℳ ha hd
 
-theorem sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
+theoremₛ sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
     Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
       (Logic.Arithmetic.Sequence.code_m φ lt_m Logic.Arithmetic.Beta.graph_m)).instantiateFreeTop n) := by
   apply Derives.theory_weaken hPA

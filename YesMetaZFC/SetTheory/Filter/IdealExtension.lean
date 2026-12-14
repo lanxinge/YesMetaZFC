@@ -12,7 +12,7 @@ private set_predicate Fi_avoid_base_d / fi_avoid_base_m (S J E) in M :=
   ⟪∃ A ∈ S, ∃ B ∈ J, ∀ x ∈ A, x ∉ B → x ∈ E⟫
 
 /-- 下降链的每个成员删去一个理想小集，得到真滤基。 -/
-theorem fi_ideal_chain_l (Z : M.Models ZFC) {ω X D J S} (hw : M.IsOmega ω) (hD : M.MemberSubset D X)
+theoremₛ fi_ideal_chain_l (Z : M.Models ZFC) {ω X D J S} (hw : M.IsOmega ω) (hD : M.MemberSubset D X)
     (hJ : Id_base_d D J)
     (hS : ∀ A, M.mem A S → ∀ B, M.mem B S → M.MemberSubset A B ∨ M.MemberSubset B A)
     (hne : ∃ A, M.mem A S)
@@ -20,12 +20,7 @@ theorem fi_ideal_chain_l (Z : M.Models ZFC) {ω X D J S} (hw : M.IsOmega ω) (hD
     ∃ U, Maximal_d X U ∧ M.mem D U ∧ M.MemberSubset S U ∧ ∀ B, M.mem B J → ¬ M.mem B U := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h X
-  let φ : UnarySchema 2 := {code := closedₛ (fi_avoid_base_m (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => S, fun _ => S⟩ : Env M 1).push J
-  obtain ⟨F, hF⟩ := ZF.separation_exists_d h φ ρ P
-  have read E : M.mem E F ↔ M.MemberSubset E X ∧ Fi_avoid_base_d S J E :=
-    (hF E).trans (and_congr (hP E) (by exact readₛ fi_avoid_base_sat_l ..))
+  obtainₛ F, read := ⟪E ∈ 𝒫(X) | Fi_avoid_base_d(S, J, E)⟫
   obtain ⟨A, ha⟩ := hne
   obtain ⟨O, _, ho⟩ := hJ.2.1
   have hd := (read D).mpr ⟨hD, A, ha, O, ho, fun i hi _ => (pos A ha).1 i hi⟩
@@ -48,7 +43,7 @@ theorem fi_ideal_chain_l (Z : M.Models ZFC) {ω X D J S} (hw : M.IsOmega ω) (hD
       obtain ⟨C, hc, ca, ca'⟩ : ∃ C, M.mem C S ∧ M.MemberSubset C A ∧ M.MemberSubset C A' :=
         (hS A ha A' ha').elim (fun sub => ⟨A, ha, fun _ h => h, sub⟩) (fun sub => ⟨A', ha', sub, fun _ h => h⟩)
       obtain ⟨V, hv, hV⟩ := hJ.2.2.2 B B' hb hb'
-      obtain ⟨U, hU⟩ := KP.intersection_exists_d K E T
+      obtainₛ U, hU := ⟪z ∈ E | z ∈ T⟫
       exact ⟨U, (read U).mpr ⟨fun x hx => he x ((hU x).mp hx).1, C, hc, V, hv, fun x hx hnv =>
         (hU x).mpr ⟨ce x (ca x hx) (fun h => hnv ((hV x).mpr (Or.inl h))),
           ct x (ca' x hx) (fun h => hnv ((hV x).mpr (Or.inr h)))⟩⟩,
@@ -57,7 +52,7 @@ theorem fi_ideal_chain_l (Z : M.Models ZFC) {ω X D J S} (hw : M.IsOmega ω) (hD
   refine ⟨U, hu, sub D hd, fun T ht => sub T ((read T).mpr
     ⟨fun x hx => hD x ((pos T ht).1 x hx), T, ht, O, ho, fun _ hx _ => hx⟩), ?_⟩
   intro B hb hbu
-  obtain ⟨C, hC⟩ := KP.difference_exists_d K B D
+  obtainₛ C, hC := ⟪z ∈ D | z ∉ B⟫
   have hcf := (read C).mpr ⟨fun x hx => hD x ((hC x).mp hx).1, A, ha, B, hb,
     fun x hx hnx => (hC x).mpr ⟨(pos A ha).1 x hx, hnx⟩⟩
   obtain ⟨E, heu, eb, ec⟩ := hu.1.2.2.2 B C hbu (sub C hcf)

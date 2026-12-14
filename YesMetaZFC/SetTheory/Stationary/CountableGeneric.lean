@@ -26,7 +26,7 @@ local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 include hω rank carrier order generic
 
 /-- 种子捕获的实际地面回收；支撑只要求落在原种子的载体内。 -/
-theorem ft_capture_seed_l {a U D : M.Domain} (ga : G a) (union : M.IsUnionOf U a)
+theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
     (inside : M.mem D U) (valid : ∀ b, M.mem b D → M.mem b P)
     (support : ∀ b, M.mem b D → ∀ z, M.mem z b → M.MemberSubset z U)
     (capture : ∀ X, M.mem X a → M.mem D X → Ch_capture_d D X) :
@@ -51,7 +51,7 @@ theorem ft_capture_seed_l {a U D : M.Domain} (ga : G a) (union : M.IsUnionOf U a
   obtain_dep ⟨q,hqD,hqS,t,ht,hit⟩ := all (ft_class_l Z₀ order generic s) hs hd
   obtain_dep ⟨b,_,ib⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed q).mp hqS
   have hbD := (ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) ib iD).mp hqD
-  obtain_dep ⟨B,unionB⟩ := KP.exists_union (ZF.modelsKP Z₀) b
+  obtainₛ B, unionB := ⟪⋃b⟫
   have sub : M.MemberSubset B U := fun x hx => ((unionB x).mp hx).elim fun z hz => support b hbD z hz.1 x hz.2
   obtain_dep ⟨r,_,_,seedB⟩ := ft_seed_rep_l 𝕀 Z₀ ga union sub
   obtain_dep ⟨jB,iB⟩ := ft_image_total_l Z₀ order generic B
@@ -79,10 +79,10 @@ theorem ft_capture_seed_l {a U D : M.Domain} (ga : G a) (union : M.IsUnionOf U a
   exact ⟨b,hbD,(ft_seed_generic_l Z₀ order generic (valid b hbD) unionB seedB ib).mp (eq ▸ ht)⟩
 
 /-- SH14 的每个实际低预稠密集被上方泛型真实命中。 -/
-theorem sh14_predense_hit_l {a U η i δ V D : M.Domain}
-    (ga : G a) (union : M.IsUnionOf U a) (members : ∀ X, M.mem X a → Sh14_d 𝕀 ω η U X)
+theoremₛ sh14_predense_hit_l {a U η i δ V D}
+    (ga union) (members : ∀ X, M.mem X a → Sh14_d 𝕀 ω η U X)
     (edge : Rd_entry_d i δ η) (low : V_d 𝕀 δ V) (sub : M.MemberSubset V U)
-    (inside : M.mem D U) (valid : ∀ b, M.mem b D → Ct_cond_d 𝕀 ω V b)
+    (inside) (valid : ∀ b, M.mem b D → Ct_cond_d 𝕀 ω V b)
     (above : M.MemberSubset V W) (dense : Ct_predense_d 𝕀 ω V D) :
     ∃ b, M.mem b D ∧ G b := by
   refine_balance [ft_capture_seed_l]
@@ -108,21 +108,14 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 相对稠密集在不相容锥上补全为实际预稠密集，保留全部低条件。 -/
-theorem ct_relative_predense_l (hZF : M.Models ZF) {ω V Q S p D : M.Domain}
+theoremₛ ct_relative_predense_l (hZF : M.Models ZF) {ω V Q S p D}
     (carrier : Ct_carrier_d I ω V Q)
     (order : ∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b)
     (hp : M.mem p Q) (dense : Dense_d M Q S Q (fun q => M.mem q D) p) :
     ∃ A, Ct_predense_d I ω V A ∧
       ∀ q, M.mem q A ↔ M.mem q Q ∧ (M.mem q D ∨ ¬ Ct_compatible_d I ω V p q) := by
   classical
-  let φ : UnarySchema 4 := { code := closedₛ (.disj (.mem .newest (.bound 4))
-    (.neg (ct_compatible_m (𝒞 := 𝒞) (.bound 1) (.bound 2) (.bound 3) .newest))) }
-  let ρ : Env M 4 := ⟨fun i => [ω,V,p,D].get i,fun _ => p⟩
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ Q
-  have read q : M.mem q A ↔ M.mem q Q ∧ (M.mem q D ∨ ¬ Ct_compatible_d I ω V p q) := by
-    refine (sep q).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,ct_compatible_sat_l I hZF.1]
-    rfl
+  obtainₛ A, read := ⟪q ∈ Q | (q ∈ D ∨ ¬ Ct_compatible_d(ω, V, p, q))⟫ using I
   refine ⟨A,fun q hq => ?_,read⟩
   have hqQ := (carrier q).mpr hq
   by_cases compat : Ct_compatible_d I ω V p q
@@ -140,8 +133,8 @@ theorem ct_relative_predense_l (hZF : M.Models ZF) {ω V Q S p D : M.Domain}
 
 omit I in
 /-- 原全塔泛型含 SH14 条件时，其实际低塔限制满足完整相对泛型判据。 -/
-theorem sh14_restriction_generic_l (hZFC : M.Models ZFC)
-    {ω m W P R a U K η i δ V Q S : M.Domain} {G : M.Domain → Prop}
+theoremₛ sh14_restriction_generic_l (hZFC : M.Models ZFC)
+    {ω m W P R a U K η i δ V Q S} {G}
     (hω : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m W)
     (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω W P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)

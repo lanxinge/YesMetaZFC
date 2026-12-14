@@ -9,10 +9,10 @@ variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 根据实际前缀和极限腿列，在行内构造延长后恰好同一张模型图和箭头图。
     末模型的恒等边只需原载体的恒等函数。 -/
-theorem cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
+theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     (e : W.Domain → M.Domain) (ei : Function.Injective e)
     (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω κ T₀ N₀ G₀ d Y S L : W.Domain} {α T N G H : M.Domain}
+    {ω κ T₀ N₀ G₀ d Y S L} {α T N G H}
     (lim : W.IsLimitOrdinal κ) (diag : It_diagram_d (kp_pair_l k) ω κ T₀ N₀ G₀)
     (lin : ∀ t s, W.mem s κ → W.mem t s → Rd_entry_d t s T₀)
     (len : M.SuccessorOf α (e κ))

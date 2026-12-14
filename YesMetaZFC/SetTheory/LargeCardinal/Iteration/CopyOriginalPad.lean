@@ -14,8 +14,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 复制已经选定的填充边；原图及恒等后继均不重新选择。 -/
-theorem Ic_history_d.copy_pad_l
-    {ω c n m T Q G E L H S Qw Gw θ T₁ Q₁ G₁ E₁ : M.Domain}
+theoremₛ Ic_history_d.copy_pad_l
+    {ω c n m T Q G E L H S Qw Gw θ T₁ Q₁ G₁ E₁}
     (tree : It_tree_d hZF ω c m T Q G E)
     (hist : Ic_history_d hZF ω T Q G E L m H S Qw Gw) (hm : M.SuccessorOf m n)
     (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
@@ -48,11 +48,9 @@ theorem Ic_history_d.copy_pad_l
   exact_pack ⟨H₁,S₁,Qw₁,Gw₁,lv,history,hh,hq,hg,fun N R B σ u U β χ row bound =>
     rows N R B σ u U β χ row (hist.bound_extend_l hZF tree next extension hm.predecessor_mem bound)⟩
 
-theorem Ic_history_d.original_pad_l
-    {ω c n m T Q G E L H S Qw Gw : M.Domain}
-    (tree : It_tree_d hZF ω c m T Q G E)
-    (hist : Ic_history_d hZF ω T Q G E L m H S Qw Gw) (hm : M.SuccessorOf m n)
-    (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F) :
+theoremₛ Ic_history_d.original_pad_l
+    ..
+    (tree hist hm levels) :
     ∃ θ T₁ Q₁ G₁ E₁ d j H₁ S₁ Qw₁ Gw₁,
       M.SuccessorOf θ m ∧ It_tree_d hZF ω c θ T₁ Q₁ G₁ E₁ ∧
       It_extension_d m n n T Q G E θ T₁ Q₁ G₁ E₁ ∧

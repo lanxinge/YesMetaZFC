@@ -14,7 +14,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 固定原前缀，同时满足旧名称的实际尾部比较和任意指定的 N 稠密集。 -/
-theorem row_pil_dense_l {ω χ H c J d N S α B R b D V E p τ K}
+theoremₛ row_pil_dense_l {ω χ H c J d N S α B R b D V E p τ K}
     (hω : M.IsOmega ω) (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J N S) (hElem : Selem_d I ω c d)

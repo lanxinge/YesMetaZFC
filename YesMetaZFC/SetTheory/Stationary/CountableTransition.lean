@@ -31,25 +31,25 @@ noncomputable def ct_transition_l (sub : M.MemberSubset Q₀ Q₁) :
     obtain_dep ⟨a,ha,ar,as,eq⟩ := h
     exact (ft_class_eq_l hZF order₁ low₁ ..).mpr ⟨a,⟨sub a ha.1,ha.2⟩,ar,as,eq⟩)
 
-theorem ct_transition_class_l (sub : M.MemberSubset Q₀ Q₁)
+theoremₛ ct_transition_class_l (sub : M.MemberSubset Q₀ Q₁)
     (r : Ft_rep_m I (fun a => M.mem a Q₀ ∧ G a)) :
     ct_transition_l hZF order₀ low₀ order₁ low₁ sub (ft_class_l hZF order₀ low₀ r) =
       ft_class_l hZF order₁ low₁ (ct_transition_rep_l hZF sub r) := rfl
 
-theorem ct_transition_id_l (q : Ft_raw_m hZF order₀ low₀) :
+theoremₛ ct_transition_id_l (q : Ft_raw_m hZF order₀ low₀) :
     ct_transition_l hZF order₀ low₀ order₀ low₀ (fun _ h => h) q = q := by
   induction q using Quotient.inductionOn with
   | h r => cases r; rfl
 
-theorem ct_transition_comp_l (sub₀ : M.MemberSubset Q₀ Q₁) (sub₁ : M.MemberSubset Q₁ Q₂)
-    (q : Ft_raw_m hZF order₀ low₀) :
+theoremₛ ct_transition_comp_l (sub₀ : M.MemberSubset Q₀ Q₁) (sub₁ : M.MemberSubset Q₁ Q₂)
+    (q) :
     ct_transition_l hZF order₁ low₁ order₂ low₂ sub₁
       (ct_transition_l hZF order₀ low₀ order₁ low₁ sub₀ q) =
       ct_transition_l hZF order₀ low₀ order₂ low₂ (fun x hx => sub₁ x (sub₀ x hx)) q := by
   induction q using Quotient.inductionOn with
   | h r => rfl
 
-theorem ct_transition_comm_l (sub : M.MemberSubset Q₀ Q₁) (q : Ft_raw_m hZF order₀ low₀) :
+theoremₛ ct_transition_comm_l (sub q) :
     ct_factor_l hZF order₁ low₁ upper high (ct_transition_l hZF order₀ low₀ order₁ low₁ sub q) =
       ct_factor_l hZF order₀ low₀ upper high q := by
   induction q using Quotient.inductionOn with
@@ -61,7 +61,7 @@ variable {ω δ V W : M.Domain} (hω : M.IsOmega ω)
   (full : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω W P)
 
 include hω rank₀ carrier₀ full upper high in
-theorem ct_transition_injective_l (sub : M.MemberSubset Q₀ Q₁) :
+theoremₛ ct_transition_injective_l (sub) :
     Function.Injective (ct_transition_l hZF order₀ low₀ order₁ low₁ sub) := by
   intro q p eq
   refine_balance [ct_factor_injective_l hZF order₀]
@@ -73,7 +73,7 @@ variable {ε U : M.Domain}
   (carrier₁ : Ct_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω U Q₁)
 
 include hω rank₀ rank₁ carrier₀ carrier₁ full upper high in
-theorem ct_transition_member_l (sub : M.MemberSubset Q₀ Q₁) (q p : Ft_raw_m hZF order₀ low₀) :
+theoremₛ ct_transition_member_l (sub) (q p : Ft_raw_m hZF order₀ low₀) :
     ft_member_d hZF order₁ low₁ (ct_transition_l hZF order₀ low₀ order₁ low₁ sub q)
       (ct_transition_l hZF order₀ low₀ order₁ low₁ sub p) ↔ ft_member_d hZF order₀ low₀ q p := by
   rw [← ct_factor_member_l hZF order₁ low₁ upper high hω rank₁ carrier₁ full,
@@ -110,7 +110,7 @@ local_alias "N" => ft_structure_l (ZFC.models_zf_l hZFC) upper high
 include hω rank₀ rank₁ rank carrier₀ carrier₁ full upper high
 
 /-- 两个低塔的赋值沿转移后在同一上商中相等，故保全部纯公式。 -/
-theorem ct_transition_elementary_l (sub : M.MemberSubset Q₀ Q₁) {n : Nat}
+theoremₛ ct_transition_elementary_l (sub : M.MemberSubset Q₀ Q₁) {n}
     (φ : Formula 0 n) (closed : φ.FreeClosed) (ρ : Env (L₀) n) (η : Env (L₁) n)
     (values : ∀ i, η.bound i = ct_transition_l Z order₀ low₀ order₁ low₁ sub (ρ.bound i)) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
@@ -124,9 +124,8 @@ theorem ct_transition_elementary_l (sub : M.MemberSubset Q₀ Q₁) {n : Nat}
     φ closed η θ (fun _ => rfl)).symm.trans
       (ct_factor_elementary_l hZFC hω rank₀ rank carrier₀ full order₀ low₀ upper high φ closed ρ θ map)
 
-theorem ct_transition_project_elementary_l (sub : M.MemberSubset Q₀ Q₁) {n : Nat}
-    (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ : Env (L₀) n) (η : Env (L₁) n)
-    (values : ∀ i, η.bound i = ct_transition_l Z order₀ low₀ order₁ low₁ sub (ρ.bound i)) :
+theoremₛ ct_transition_project_elementary_l (sub) ..
+    (φ : Formula 1 n) (closed : φ.FreeClosed) (ρ η values) :
     Formula.satisfies η φ ↔ Formula.satisfies ρ φ :=
   (source_core_sat_l φ η).symm.trans
     ((ct_transition_elementary_l hZFC hω rank₀ rank₁ rank carrier₀ carrier₁ full

@@ -33,28 +33,28 @@ noncomputable abbrev standard_sequence {bound free : SetContext}
     (elements : List (SetTerm bound free)) : SetTerm bound free :=
   standard_sequence_from 0 elements
 
-@[simp] theorem standard_sequence_from_nil
-    {bound free : SetContext} (start : Nat) :
+@[simp] theoremₛ standard_sequence_from_nil
+    {bound free} (start : Nat) :
     standard_sequence_from start ([] : List (SetTerm bound free)) = ∅ₘ :=
   rfl
 
-@[simp] theorem standard_sequence_from_cons
-    {bound free : SetContext}
-    (start : Nat) (element : SetTerm bound free)
+@[simp] theoremₛ standard_sequence_from_cons
+    {bound free}
+    (start) (element : SetTerm bound free)
     (rest : List (SetTerm bound free)) :
     standard_sequence_from start (element :: rest) =
       {⟨numₘ(start), element⟩ₘ}ₘ ∪ₘ
         standard_sequence_from (start + 1) rest :=
   rfl
 
-@[simp] theorem standard_sequence_eq_from_zero
-    {bound free : SetContext} (elements : List (SetTerm bound free)) :
+@[simp] theoremₛ standard_sequence_eq_from_zero
+    {bound free} (elements : List (SetTerm bound free)) :
     standard_sequence elements = standard_sequence_from 0 elements :=
   rfl
 
-@[simp] theorem standard_sequence_from_weakenFree
-    {bound free : SetContext} (introduced : SetSort)
-    (start : Nat) (elements : List (SetTerm bound free)) :
+@[simp] theoremₛ standard_sequence_from_weakenFree
+    .. (introduced : SetSort)
+    (start elements) :
     (standard_sequence_from start elements).weakenFree introduced =
       standard_sequence_from start
         (elements.map fun element => element.weakenFree introduced) := by
@@ -72,10 +72,10 @@ noncomputable abbrev standard_sequence {bound free : SetContext}
             (ih (start + 1)))
 
 /-- 标准序列逐项弱化后再实例化顶部 free 槽，直接恢复原有限图。 -/
-@[simp] theorem standard_sequence_from_instantiateFreeTop_map_weakenFree
-    {bound free : SetContext}
+@[simp] theoremₛ standard_sequence_from_instantiateFreeTop_map_weakenFree
+    ..
     (replacement : SetTerm bound free)
-    (start : Nat) (elements : List (SetTerm bound free)) :
+    (start elements) :
     (standard_sequence_from start
         (elements.map fun element => element.weakenFree SetSort.set)).instantiateFreeTop
       replacement =

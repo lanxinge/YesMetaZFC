@@ -16,7 +16,7 @@ attribute [local implicit_reducible] Expansion.model
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem inductive_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ inductive_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (source : 𝒩.Carrier .set) :
     𝒩.relInterp .isInductiveSet (.cons source .nil) ↔
       mem 𝒩 (z 𝒩) source ∧ ∀ element, mem 𝒩 element source →
@@ -31,8 +31,7 @@ theorem inductive_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     Arguments.eval, Term.eval_weakenFree] at h
   exact h
 
-theorem inductive_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (source : 𝒩.Carrier .set) :
+theoremₛ inductive_agrees (h𝒩 source) :
     𝒩.relInterp .isInductiveSet (.cons source .nil) ↔
       (canonical h𝒩).relInterp .isInductiveSet (.cons source .nil) := by
   refine (inductive_spec h𝒩 source).trans
@@ -42,15 +41,14 @@ theorem inductive_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       mem 𝒩 (suc (canonical h𝒩) element) source)
   simp only [empty_agrees h𝒩, successor_agrees h𝒩]
 
-theorem inductive_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (source : 𝒩.Carrier .set) :
+theoremₛ inductive_project (h𝒩 source) :
     𝒩.relInterp .isInductiveSet (.cons source .nil) ↔
       (Project.FirstOrderSemantics.reduct (PureProjectEmbedding.reduct 𝒩)).IsInductive source :=
   (inductive_agrees h𝒩 source).trans
     (PureFinalInfinity.inductive_value (PureZFCModels.reduct_models h𝒩) source)
 
 /-- 原无穷理论保证 ω 包含零且对后继封闭。 -/
-theorem omega_closed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ omega_closed (h𝒩) :
     mem 𝒩 (z 𝒩) (w 𝒩) ∧
       ∀ element, mem 𝒩 element (w 𝒩) → mem 𝒩 (suc 𝒩 element) (w 𝒩) := by
   have hProof : Derives intrinsic_zfc_theory [] (infinity_condition (ωₘ : SetTerm [] [])) :=
@@ -62,7 +60,7 @@ theorem omega_closed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
   exact h
 
 /-- 归纳核方程保证原 ω 属于纯隶属语义中的最小归纳集类。 -/
-theorem omega_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ omega_project (h𝒩) :
     (Project.FirstOrderSemantics.reduct (PureProjectEmbedding.reduct 𝒩)).IsOmega (w 𝒩) := by
   have hDef := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_infinity
     (infinity_omega_definition_instance_derives (Γ := []) (ωₘ : SetTerm [] []))).semantically_entails 𝒩 h𝒩
@@ -84,20 +82,20 @@ theorem omega_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
   intro source hSource element hElement
   exact ((hMembers element).mp hElement).2 source ((inductive_project h𝒩 source).mpr hSource)
 
-theorem omega_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ omega_agrees (h𝒩) :
     w 𝒩 = w (canonical h𝒩) :=
   ((PureCompletedStage.realizes (PureZFCModels.reduct_models h𝒩)).function .omega .nil (w 𝒩)).mp
     ((PureOmegaAndReverse.omega_correct (PureZFCModels.reduct_models h𝒩) (w 𝒩)).mpr (omega_project h𝒩))
 
 /-- 所有内部自然数的元素仍为内部自然数，包括非标准初始段中的元素。 -/
-theorem member_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ member_natural (h𝒩)
     {number element : 𝒩.Carrier .set}
     (hNumber : mem 𝒩 number (w 𝒩)) (hElement : mem 𝒩 element number) :
     mem 𝒩 element (w 𝒩) :=
   (omega_project h𝒩).transitive
     (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (PureModel.project_modelsZF (PureZFCModels.reduct_models h𝒩))) number hNumber element hElement
 
-theorem natural_compare (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ natural_compare (h𝒩)
     {left right : 𝒩.Carrier .set}
     (hLeft : mem 𝒩 left (w 𝒩)) (hRight : mem 𝒩 right (w 𝒩)) :
     left = right ∨ mem 𝒩 left right ∨ mem 𝒩 right left := by

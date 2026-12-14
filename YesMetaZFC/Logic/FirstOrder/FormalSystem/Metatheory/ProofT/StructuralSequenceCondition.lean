@@ -81,7 +81,7 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
 
 /-! ## 替换自然性 -/
 
-@[simp] theorem object_sequence_code_row_condition_substituteMapped
+@[simp] theoremₛ object_sequence_code_row_condition_substituteMapped
     {sourceBound sourceFree targetBound targetFree : SetContext}
     (sequence trace code index : SetTerm sourceBound sourceFree)
     (boundSubstitution :
@@ -100,13 +100,9 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
     Formula.substituteMapped, Term.substituteMapped,
     Arguments.substituteMapped]
 
-@[simp] theorem object_sequence_code_trace_body_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
-    (sequence code trace : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+@[simp] theoremₛ object_sequence_code_trace_body_substituteMapped
+    ..
+    (sequence code trace boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (object_sequence_code_trace_body sequence code trace) =
       object_sequence_code_trace_body
@@ -123,7 +119,7 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
     VariableSubstitution.liftBound,
     Term.substituteMapped_weakenBound]
 
-@[simp] theorem object_sequence_code_row_condition_instantiateTop
+@[simp] theoremₛ object_sequence_code_row_condition_instantiateTop
     {bound free : SetContext}
     (sequence trace code index :
       SetTerm (SetSort.set :: bound) free)
@@ -142,10 +138,9 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
   rw [object_sequence_code_row_condition_substituteMapped]
   rfl
 
-@[simp] theorem object_sequence_code_trace_body_instantiateTop
-    {bound free : SetContext}
-    (sequence code trace : SetTerm (SetSort.set :: bound) free)
-    (replacement : SetTerm bound free) :
+@[simp] theoremₛ object_sequence_code_trace_body_instantiateTop
+    {bound free}
+    (sequence code trace replacement) :
     Formula.instantiateTop replacement
         (object_sequence_code_trace_body sequence code trace) =
       object_sequence_code_trace_body
@@ -159,8 +154,8 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
   rw [object_sequence_code_trace_body_substituteMapped]
   rfl
 
-@[simp] theorem object_sequence_code_trace_body_openBoundTop
-    {free : SetContext}
+@[simp] theoremₛ object_sequence_code_trace_body_openBoundTop
+    {free}
     (sequence code trace : SetTerm [SetSort.set] free) :
     Formula.openBoundTop (σ := signature) SetSort.set
         (object_sequence_code_trace_body sequence code trace) =
@@ -178,8 +173,8 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
   rw [object_sequence_code_trace_body_substituteMapped]
   rfl
 
-@[simp] theorem object_sequence_code_row_condition_weakenBound_instantiateTop
-    {free : SetContext}
+@[simp] theoremₛ object_sequence_code_row_condition_weakenBound_instantiateTop
+    {free}
     (sequence trace code index : SetOpenTerm free) :
     Formula.instantiateTop index
         (object_sequence_code_row_condition
@@ -194,8 +189,8 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
     Formula.substitute, Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
     VariableSubstitution.instantiateTop]
 
-@[simp] theorem object_sequence_code_trace_body_weakenBound_instantiateTop
-    {free : SetContext}
+@[simp] theoremₛ object_sequence_code_trace_body_weakenBound_instantiateTop
+    {free}
     (sequence code trace : SetOpenTerm free) :
     Formula.instantiateTop trace
         (object_sequence_code_trace_body
@@ -212,13 +207,10 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
     Formula.substitute, Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
     VariableSubstitution.instantiateTop, VariableSubstitution.liftBound]
 
-@[simp] theorem object_sequence_code_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ object_sequence_code_condition_substituteMapped
+    ..
     (source sequence code : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (object_sequence_code_condition source sequence code) =
       object_sequence_code_condition
@@ -238,13 +230,10 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
     VariableSubstitution.liftBound,
     Term.substituteMapped_weakenBound]
 
-@[simp] theorem structural_proof_sequence_code_condition_substituteMapped
-    {sourceBound sourceFree targetBound targetFree : SetContext}
+@[simp] theoremₛ structural_proof_sequence_code_condition_substituteMapped
+    ..
     (sequence code : SetTerm sourceBound sourceFree)
-    (boundSubstitution :
-      VariableSubstitution signature sourceBound targetBound targetFree)
-    (freeSubstitution :
-      VariableSubstitution signature sourceFree targetBound targetFree) :
+    (boundSubstitution freeSubstitution) :
     Formula.substituteMapped boundSubstitution freeSubstitution
         (structural_proof_sequence_code_condition sequence code) =
       structural_proof_sequence_code_condition
@@ -254,8 +243,8 @@ noncomputable def structural_proof_sequence_code_condition {bound free : SetCont
 
 /-! ## `Delta0` 分类 -/
 
-theorem object_sequence_code_step_condition_delta0
-    {bound free : SetContext}
+theoremₛ object_sequence_code_step_condition_delta0
+    {bound free}
     (sequence trace index element : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_step_condition
@@ -267,8 +256,8 @@ theorem object_sequence_code_step_condition_delta0
       (trace ·ₘ Sₘ(index))
       (Sₘ(godel_pairₘ(trace ·ₘ index, element))))
 
-theorem object_sequence_code_row_condition_delta0
-    {bound free : SetContext}
+theoremₛ object_sequence_code_row_condition_delta0
+    {bound free}
     (sequence trace code index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_row_condition
@@ -280,8 +269,8 @@ theorem object_sequence_code_row_condition_delta0
     (object_sequence_code_step_condition_delta0
       sequence trace index (sequence ·ₘ index))
 
-theorem object_sequence_code_pointwise_condition_delta0
-    {bound free : SetContext}
+theoremₛ object_sequence_code_pointwise_condition_delta0
+    {bound free}
     (sequence trace code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_pointwise_condition sequence trace code) := by
@@ -297,8 +286,8 @@ theorem object_sequence_code_pointwise_condition_delta0
     traceOne, codeOne, Formula.LevyBound.boundedForall] using
     Formula.IsDelta0.bounded_forall (domₘ(sequence)) hRow
 
-private theorem object_sequence_trace_code_bound_delta0
-    {bound free : SetContext}
+private theoremₛ object_sequence_trace_code_bound_delta0
+    {bound free}
     (trace code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (sequence_trace_code_bound trace code) := by
@@ -317,14 +306,14 @@ private theorem object_sequence_trace_code_bound_delta0
     (Formula.IsDelta0.bounded_forall
       (domₘ(trace)) hBody)
 
-private theorem object_sequence_domain_code_bound_delta0
-    {bound free : SetContext}
+private theoremₛ object_sequence_domain_code_bound_delta0
+    {bound free}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (sequence_domain_code_bound sequence code) := by balance [Formula.IsDelta0.rel]
 
-theorem object_sequence_code_trace_body_delta0
-    {bound free : SetContext}
+theoremₛ object_sequence_code_trace_body_delta0
+    {bound free}
     (sequence code trace : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_trace_body sequence code trace) := by
@@ -352,8 +341,8 @@ theorem object_sequence_code_trace_body_delta0
       (Formula.IsDelta0.conj hZero
         (Formula.IsDelta0.conj hPointwise hCode))
 
-theorem object_sequence_code_trace_condition_delta0
-    {bound free : SetContext}
+theoremₛ object_sequence_code_trace_condition_delta0
+    {bound free}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_trace_condition sequence code) := by
@@ -370,8 +359,8 @@ theorem object_sequence_code_trace_condition_delta0
     Formula.IsDelta0.bounded_exists
       (seq_spaceₘ(ωₘ)) hBody
 
-theorem object_sequence_code_condition_delta0
-    {bound free : SetContext}
+theoremₛ object_sequence_code_condition_delta0
+    {bound free}
     (source sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_condition source sequence code) := by
@@ -384,8 +373,8 @@ theorem object_sequence_code_condition_delta0
   simpa [object_sequence_code_condition, prefixFormula] using
     Formula.IsDelta0.conj hPrefix hTrace
 
-theorem structural_proof_sequence_code_condition_delta0
-    {bound free : SetContext}
+theoremₛ structural_proof_sequence_code_condition_delta0
+    {bound free}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (structural_proof_sequence_code_condition sequence code) := by

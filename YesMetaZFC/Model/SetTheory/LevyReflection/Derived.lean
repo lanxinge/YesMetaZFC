@@ -12,10 +12,10 @@ open Definitional.Project Internal InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_delta_sep_l {B : M.Domain} (tr : M.TransitiveSet B)
+theoremₛ rt_delta_sep_l {B} (tr : M.TransitiveSet B)
     (ne : Nonempty {x // M.mem x B}) (l : (rt_model_l B ne).Models KP)
     {n} (φ : Delta0UnarySchema n) (ρ : Env M n) (par : ∀ i, M.mem (ρ.bound i) B)
-    {D : M.Domain} (db : M.mem D B) :
+    {D} (db : M.mem D B) :
     ∃ A, M.mem A B ∧ ∀ x, M.mem x A ↔ M.mem x D ∧ φ.toUnarySchema.denote ρ x := by
   let N := rt_model_l B ne
   let d : N.Domain := ⟨D, db⟩
@@ -36,14 +36,14 @@ local_alias "I" => kp_pair_l k
 variable (h : Lr_map_d k ω B j Φ)
 include h
 
-theorem unmarked_l : ∃ z V, M.TransitiveSet V ∧ Spred_emb_d I ω B z V z j := by
+theoremₛ unmarked_l : ∃ z V, M.TransitiveSet V ∧ Spred_emb_d I ω B z V z j := by
   obtain_dep ⟨c, R, d, V, S, tv, src, dst, map, _⟩ := h.graph
-  obtain_dep ⟨z, empty⟩ := KP.exists_empty k
+  obtainₛ z, empty := ⟪∅[M]⟫
   exact ⟨z, V, tv, c, R, d, S, src.empty_pred_l I empty, dst.empty_pred_l I empty, map⟩
 
-theorem derived_l (hw : M.IsOmega ω) {D E a U : M.Domain}
+theoremₛ derived_l (hw : M.IsOmega ω) {D E a U}
     (de : Rd_entry_d D E j) (ae : M.mem a E) (u : Ed_filter_d I j a D U)
-    {n} (φ : Delta0UnarySchema n) (ρ η : Env M n) (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
+    {n} (φ) (ρ η : Env M n) (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
     ∃ A, M.mem A B ∧ (∀ x, M.mem x A ↔ M.mem x D ∧ φ.toUnarySchema.denote ρ x) ∧
       (M.mem A U ↔ φ.toUnarySchema.denote η a) := by
   obtain_dep ⟨A, ab, cut⟩ := rt_delta_sep_l h.trans h.ne_l (KPi.models_iff_l.mp h.native).1

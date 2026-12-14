@@ -10,7 +10,7 @@ variable {M : Structure.{u}}
 
 /-- 可数地面上的完整档案公式以实际名字为参数。
     非零条件的力迫逐参数对应实际泛型扩张中的档案存在性。 -/
-theorem il_archive_some_forces_l {B R z : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ il_archive_some_forces_l {B R z} (O : Cond_order_d M B R z)
     (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
     (kp : M.Models KP) (sep : Sep_schema_d M)
     (wf : _root_.WellFounded M.mem) (empty : ∃ t, Name_d M B t)

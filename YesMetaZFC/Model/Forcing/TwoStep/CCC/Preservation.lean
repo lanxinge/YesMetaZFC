@@ -14,7 +14,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S D t g ω w : M.Domain}
 
-theorem step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (h : Two_step_d M B R z b A T W C S) (hT : Name_d M B T)
     (hP : Forces_d M B R z (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
     (hC : Forces_d M B R z (ccc_exists_m (.bound 0) (.bound 1)) (ord_env_l M A T) b)
@@ -111,7 +111,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S ω : M.Domain}
 
 /-- CCC 偏序迭代任意被迫 CCC 的名称偏序仍为 CCC。 -/
-theorem two_step_ccc_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
+theoremₛ two_step_ccc_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     (hω : M.IsOmega ω)
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)

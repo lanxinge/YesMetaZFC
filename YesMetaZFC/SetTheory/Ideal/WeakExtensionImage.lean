@@ -8,7 +8,7 @@ universe u
 variable {M N : Structure.{u}}
 
 /-- 成员满地面包含沿原名字搬运，扩张包含仍成员满，且在实际小图上逐点固定。 -/
-theorem il_weak_extension_image_l (kp : M.Models KP) (kn : N.Models KP)
+theoremₛ il_weak_extension_image_l (kp : M.Models KP) (kn : N.Models KP)
     (wf : _root_.WellFounded M.mem) (wn : _root_.WellFounded N.mem)
     (j : M.Domain → N.Domain) (ji : Function.Injective j)
     (jf : ∀ a x, N.mem x (j a) ↔ ∃ b, M.mem b a ∧ j b = x)
@@ -20,7 +20,7 @@ theorem il_weak_extension_image_l (kp : M.Models KP) (kn : N.Models KP)
   let E := ext_structure_l (il_weak_names_l kp wf B) (G ∘ j)
   let F := ext_structure_l (il_weak_names_l kn wn (j B)) G
   have empty {L : Structure.{u}} (k : L.Models KP) (P : L.Domain) : ∃ t, Name_d L P t := by
-    obtain ⟨z,hz⟩ := KP.exists_empty k
+    obtainₛ z, hz := ⟪∅[L]⟫
     exact ⟨z,name_empty_l L (KP.exists_pair k) P z hz⟩
   have lift (a : E.Domain) : Ext_l (il_weak_names_l kn wn (j B)) G a.val := by
     obtain ⟨t,tx⟩ := (ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j) a.val).mp a.property

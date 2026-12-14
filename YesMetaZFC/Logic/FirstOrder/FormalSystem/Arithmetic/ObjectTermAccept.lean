@@ -13,7 +13,7 @@ noncomputable def argumentRow (bound free count : Nat) (input : List Tree) : Nat
 noncomputable def parameterRow (free count : Nat) (input : Tree) : Nat := nodeValue 2 [free, count, treeValue input]
 noncomputable def envelopeRow (count : Nat) (input : Tree) : Nat := nodeValue 3 [count, treeValue input]
 
-theorem variable_accept (isFree : Bool) (bound free index : Nat)
+theoremₛ variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :
     Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) := by
   have h := accept_rule (variableRule isFree) (by cases isFree <;> table_mem)
@@ -26,7 +26,7 @@ theorem variable_accept (isFree : Bool) (bound free index : Nat)
     (by intro premise h; cases h)
   simpa [termRow, variableRule, variableRule.rawNodeVar, node, Expr.eval, leaf] using h
 
-theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input : List Tree)
+theoremₛ application_accept (symbol : FunctionSymbol) (bound free) (input : List Tree)
     (hArgs : Acceptance rules (argumentRow bound free (signature.funcDomain symbol).length input)) :
     Acceptance rules (termRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) := by
   have h := accept_rule (applicationRule symbol)
@@ -43,12 +43,12 @@ theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input :
       exact hArgs)
   simpa [applicationRule, node, rawNode, cons, Expr.eval, termRow, leaf, listValue, nodeValue] using h
 
-theorem nil_accept (bound free : Nat) : Acceptance rules (argumentRow bound free 0 []) := by
+theoremₛ nil_accept (bound free) : Acceptance rules (argumentRow bound free 0 []) := by
   exact accept_rule nilRule (by table_mem)
     (fun i : Fin 2 => if i.val = 0 then bound else free)
     (by intro guard h; cases h) (by intro premise h; cases h)
 
-theorem cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
+theoremₛ cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
     (hHead : Acceptance rules (termRow bound free head))
     (hTail : Acceptance rules (argumentRow bound free count tail)) :
     Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) := by
@@ -65,7 +65,7 @@ theorem cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
         exact hTail)
 
 mutual
-theorem term_accept {bound free : SetContext} : (input : SetTerm bound free) →
+theoremₛ term_accept {bound free} : (input : SetTerm bound free) →
     Acceptance rules (termRow bound.length free.length (SyntaxEncode.term input))
   | .bvar entry => variable_accept false _ _ _ (SyntaxDecode.variable_lt entry)
   | .fvar entry => variable_accept true _ _ _ (SyntaxDecode.variable_lt entry)
@@ -75,7 +75,7 @@ theorem term_accept {bound free : SetContext} : (input : SetTerm bound free) →
 termination_by input => sizeOf (SyntaxEncode.term input)
 decreasing_by rw [SyntaxEncode.term_app]; simp_wf; omega
 
-theorem arguments_accept {bound free : SetContext} :
+theoremₛ arguments_accept {bound free : SetContext} :
     {sorts : SetContext} → (input : Arguments signature bound free sorts) →
     Acceptance rules (argumentRow bound.length free.length sorts.length (SyntaxEncode.argumentsList input))
   | [] , .nil => nil_accept _ _

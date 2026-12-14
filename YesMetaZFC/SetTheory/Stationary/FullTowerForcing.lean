@@ -20,7 +20,7 @@ noncomputable def Ft_holds_d {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 n
     (r : Fin n → Ft_rep_m I G) (o : M.Domain) : Prop :=
   ∃ a, G a ∧ Ft_cover_d hZF a r ∧ ∀ z, M.mem z a → Ft_point_d hKP φ r o z
 
-theorem ft_point_decode_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 n)
+theoremₛ ft_point_decode_l {n} {G} (φ : Formula 0 n)
     (r : Fin n → Ft_rep_m I G) (o z : M.Domain) (w : Fin n → M.Domain)
     (hw : ∀ i, Ft_eval_d I (r i) z (w i)) : Ft_point_d hKP φ r o z ↔
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ := by
@@ -30,22 +30,20 @@ theorem ft_point_decode_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 n)
     exact eq ▸ ht
   · exact fun ht => ⟨w, hw, ht⟩
 
-theorem ft_values_total_l {n : Nat} {G : M.Domain → Prop} {a z : M.Domain}
-    (r : Fin n → Ft_rep_m I G) (cover : Ft_cover_d hZF a r) (hz : M.mem z a) :
+theoremₛ ft_values_total_l .. {G} {a z}
+    (r) (cover : Ft_cover_d hZF a r) (hz : M.mem z a) :
     ∃ w : Fin n → M.Domain, ∀ i, Ft_eval_d I (r i) z (w i) :=
   wt_collect_l (fun i => (r i).eval_total_l I hZF.1 (cover i) hz)
 
-theorem ft_point_neg_l {n : Nat} {G : M.Domain → Prop} {a z : M.Domain}
-    (φ : Formula 0 n) (r : Fin n → Ft_rep_m I G) (o : M.Domain)
-    (cover : Ft_cover_d hZF a r) (hz : M.mem z a) :
+theoremₛ ft_point_neg_l ..
+    (φ r o cover hz) :
     Ft_point_d hKP (.neg φ) r o z ↔ ¬ Ft_point_d hKP φ r o z := by
   obtain_dep ⟨w, hw⟩ := ft_values_total_l hZF r cover hz
   exact (ft_point_decode_l hZF (.neg φ) r o z w hw).trans
     (not_congr (ft_point_decode_l hZF φ r o z w hw)).symm
 
-theorem ft_point_refine_l {n : Nat} {G : M.Domain → Prop} {a b : M.Domain}
-    (φ : Formula 0 n) (r : Fin n → Ft_rep_m I G) (o : M.Domain)
-    (cover : Ft_cover_d hZF a r) (below : Ft_le_d (M := M) b a)
+theoremₛ ft_point_refine_l .. {G} {a b}
+    (φ r o cover) (below : Ft_le_d (M := M) b a)
     (truth : ∀ z, M.mem z a → Ft_point_d hKP φ r o z) :
     ∀ z, M.mem z b → Ft_point_d hKP φ r o z := by
   obtain_dep ⟨X, Y, _, hY, _, trace⟩ := below
@@ -61,7 +59,7 @@ variable {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   (generic : Generic_d M P R P G)
 
 include order generic in
-theorem ft_common_reps_l {n : Nat} (r : Fin n → Ft_rep_m I G) : ∃ a, G a ∧ Ft_cover_d hZF a r := by
+theoremₛ ft_common_reps_l .. (r) : ∃ a, G a ∧ Ft_cover_d hZF a r := by
   induction n with
   | zero =>
     obtain_dep ⟨a, ha⟩ := generic.inhabited
@@ -74,7 +72,7 @@ theorem ft_common_reps_l {n : Nat} (r : Fin n → Ft_rep_m I G) : ∃ a, G a ∧
 include carrier order generic
 
 omit order in
-theorem ft_holds_false_l {n : Nat} (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_false_l .. (r o) :
     ¬ Ft_holds_d hZF (.falsum : Formula 0 n) r o := by
   rintro ⟨a, ha, _, truth⟩
   obtain_dep ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
@@ -83,13 +81,13 @@ theorem ft_holds_false_l {n : Nat} (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
   exact h
 
 omit carrier in
-theorem ft_holds_true_l {n : Nat} (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_true_l .. (r o) :
     Ft_holds_d hZF (.truth : Formula 0 n) r o := by
   obtain_dep ⟨a, ha, cover⟩ := ft_common_reps_l hZF order generic r
   exact ⟨a, ha, cover, fun z hz => (ft_values_total_l hZF r cover hz).imp fun w hw => ⟨hw, True.intro⟩⟩
 
 omit carrier in
-theorem ft_holds_and_l {n : Nat} (φ ψ : Formula 0 n) (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_and_l .. (φ ψ : Formula 0 n) (r o) :
     Ft_holds_d hZF (.conj φ ψ) r o ↔ Ft_holds_d hZF φ r o ∧ Ft_holds_d hZF ψ r o := by
   constructor
   · rintro ⟨a, ha, cover, truth⟩
@@ -103,8 +101,8 @@ theorem ft_holds_and_l {n : Nat} (φ ψ : Formula 0 n) (r : Fin n → Ft_rep_m I
     exact ⟨w, hw, hφ, hψ⟩
 
 include hω hV in
-theorem ft_holds_neg_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_neg_l .. (φ) (hφ : φ.FreeClosed)
+    (r o) :
     Ft_holds_d hZF (.neg φ) r o ↔ ¬ Ft_holds_d hZF φ r o := by
   constructor
   · rintro ⟨a, ha, ca, ta⟩ ⟨b, hb, cb, tb⟩
@@ -125,13 +123,13 @@ theorem ft_holds_neg_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
 
 omit carrier order generic in
 /-- 存在量词的见证是地模型里的实际函数图，随后成为同条件的原始代表。 -/
-theorem ft_holds_exists_l (hZFC : M.Models ZFC) {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_exists_l (hZFC : M.Models ZFC) .. (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
+    (r o) :
     Ft_holds_d hZF (.existsE φ) r o ↔ ∃ s : Ft_rep_m I G, Ft_holds_d hZF φ (Fin.cases s r) o := by
   constructor
   · rintro ⟨a, ha, cover, truth⟩
     obtain_dep ⟨B, f, hf, values⟩ := ft_witness_function_l hZFC φ hφ r o a truth
-    obtain_dep ⟨X, hX⟩ := KP.exists_union hKP a
+    obtainₛ X, hX := ⟪⋃a⟫
     let s : Ft_rep_m I G := ⟨a, X, hX, f, hf.1, hf.2.1, ha⟩
     refine ⟨s, a, ha, Fin.cases (ft_le_refl_l hX) cover, fun z hz => ?_⟩
     obtain_dep ⟨x, _, hzx⟩ := hf.2.2 z hz
@@ -147,7 +145,7 @@ theorem ft_holds_exists_l (hZFC : M.Models ZFC) {n : Nat} (φ : Formula 0 (n+1))
     exact eq.symm ▸ ht
 
 omit carrier order generic in
-theorem ft_holds_equiv_l {n : Nat} (φ ψ : Formula 0 n) (r : Fin n → Ft_rep_m I G) (o : M.Domain)
+theoremₛ ft_holds_equiv_l .. (φ ψ r o)
     (same : ∀ w : Fin n → M.Domain,
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) ψ) :
@@ -162,8 +160,8 @@ theorem ft_holds_equiv_l {n : Nat} (φ ψ : Formula 0 n) (r : Fin n → Ft_rep_m
 
 include hω hV
 
-theorem ft_holds_or_l {n : Nat} (φ ψ : Formula 0 n) (hφ : φ.FreeClosed) (hψ : ψ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_or_l .. (φ ψ hφ) (hψ : ψ.FreeClosed)
+    (r o) :
     Ft_holds_d hZF (.disj φ ψ) r o ↔ Ft_holds_d hZF φ r o ∨ Ft_holds_d hZF ψ r o := by
   have dm (P Q : Prop) : (P ∨ Q) ↔ ¬ (¬ P ∧ ¬ Q) :=
     ⟨fun h hn => h.elim hn.1 hn.2, fun h => Classical.byContradiction
@@ -175,8 +173,7 @@ theorem ft_holds_or_l {n : Nat} (φ ψ : Formula 0 n) (hφ : φ.FreeClosed) (hψ
     ft_holds_neg_l hZF hω hV carrier order generic ψ hψ]
   exact (dm _ _).symm
 
-theorem ft_holds_imp_l {n : Nat} (φ ψ : Formula 0 n) (hφ : φ.FreeClosed) (hψ : ψ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_imp_l .. (φ ψ hφ hψ r o) :
     Ft_holds_d hZF (.imp φ ψ) r o ↔ (Ft_holds_d hZF φ r o → Ft_holds_d hZF ψ r o) := by
   have dm (P Q : Prop) : (P → Q) ↔ ¬ (P ∧ ¬ Q) :=
     ⟨fun h hn => hn.2 (h hn.1), fun h hp => Classical.byContradiction (fun hn => h ⟨hp, hn⟩)⟩
@@ -186,8 +183,7 @@ theorem ft_holds_imp_l {n : Nat} (φ ψ : Formula 0 n) (hφ : φ.FreeClosed) (h�
     ft_holds_neg_l hZF hω hV carrier order generic ψ hψ]
   exact (dm _ _).symm
 
-theorem ft_holds_iff_l {n : Nat} (φ ψ : Formula 0 n) (hφ : φ.FreeClosed) (hψ : ψ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_iff_l .. (φ ψ hφ hψ r o) :
     Ft_holds_d hZF (.iff φ ψ) r o ↔ (Ft_holds_d hZF φ r o ↔ Ft_holds_d hZF ψ r o) := by
   rw [ft_holds_equiv_l hZF (.iff φ ψ) (.conj (.imp φ ψ) (.imp ψ φ)) r o
     (fun _ => ⟨fun h => ⟨h.mp, h.mpr⟩, fun h => ⟨h.1, h.2⟩⟩), ft_holds_and_l hZF order generic,
@@ -195,8 +191,7 @@ theorem ft_holds_iff_l {n : Nat} (φ ψ : Formula 0 n) (hφ : φ.FreeClosed) (h�
     ft_holds_imp_l hZF hω hV carrier order generic ψ φ hψ hφ]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
 
-theorem ft_holds_all_l (hZFC : M.Models ZFC) {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (r : Fin n → Ft_rep_m I G) (o : M.Domain) :
+theoremₛ ft_holds_all_l (hZFC) .. (φ hφ r o) :
     Ft_holds_d hZF (.forallE φ) r o ↔ ∀ s : Ft_rep_m I G, Ft_holds_d hZF φ (Fin.cases s r) o := by
   have same (w : Fin n → M.Domain) :
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) (.forallE φ) ↔
@@ -209,7 +204,7 @@ theorem ft_holds_all_l (hZFC : M.Models ZFC) {n : Nat} (φ : Formula 0 (n+1)) (h
   simp only [not_exists, ft_holds_neg_l hZF hω hV carrier order generic φ hφ, Classical.not_not]
 
 omit hω hV carrier in
-theorem ft_holds_mem_l {n : Nat} (r : Fin n → Ft_rep_m I G) (o : M.Domain) (i j : Fin n) :
+theoremₛ ft_holds_mem_l .. (r o) (i j : Fin n) :
     Ft_holds_d hZF (.mem (.bound i) (.bound j)) r o ↔ Ft_mem_d I (r i) (r j) := by
   constructor
   · rintro ⟨a, ha, cover, truth⟩

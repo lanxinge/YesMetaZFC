@@ -21,7 +21,7 @@ set_predicate Ra_sw_run_d / ra_sw_run_m (ω A C L T H) in M using k, k.1, (kp_pa
     (∀ i j B E, KP.succ0_sat_l(j,i) → rd_entry0_sat_l(i,B,Q) → rd_entry0_sat_l(j,E,Q) →
       ∀ y ∈ E, y ∈ B ∨ Ra_sw_value_d(ω,A,C,L,B,y)) ∧ Cc_union_d(Q,H)⟫
 
-theorem Ra_sw_hull_d.run_l (Z : M.Models ZF) {ω A C L T H β : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_sw_hull_d.run_l (Z : M.Models ZF) {ω A C L T H β} (hw : M.IsOmega ω)
     (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) :
     Ra_sw_run_d (ZF.modelsKP Z) ω A C L T H := by
@@ -42,8 +42,8 @@ local_alias "J" => kp_pair_l l
 include k W ei full
 
 /-- 只由产生记录即可在目标模型中证明最小性；源模型只需 KP。 -/
-theorem Ra_sw_run_d.minimal_l {ω A C L T H : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (h : Ra_sw_run_d k ω A C L T H)
+theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
+    (hw) (hw' : N.IsOmega (e ω)) (h : Ra_sw_run_d k ω A C L T H)
     (B : N.Domain) (hTB : N.MemberSubset (e T) B) (hB : Ra_sw_closed_d l (e ω) (e A) (e C) (e L) B) :
     N.MemberSubset (e H) B := by
   obtain_dep ⟨P, Q, hQ, zero, step, un⟩ := h
@@ -63,7 +63,7 @@ theorem Ra_sw_run_d.minimal_l {ω A C L T H : M.Domain}
       obtain_dep ⟨y, hy, rfl⟩ := (full D x).mp hx
       exact mem.mpr ((un y).mpr ⟨j, D, hj, hy⟩)
   have zero' z (hz : ∀ x, ¬ N.mem x z) : N.PairMember J z (e T) (e Q) := by
-    obtain_dep ⟨a, ha⟩ := KP.exists_empty k
+    obtainₛ a, ha := ⟪∅[M]⟫
     have eq : e a = z := W.1.eq_of_same_members _ _ (fun x =>
       iff_of_false (fun hx => ((full a x).mp hx).elim fun y hy => ha y hy.1) (hz x))
     exact eq ▸ up (zero a ha)
@@ -97,7 +97,7 @@ local_alias "I" => kp_pair_l k
 local_alias "J" => kp_pair_l l
 include Z W ei full
 
-theorem ra_sw_value_image_l {ω A C L H : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (x : N.Domain) :
+theoremₛ ra_sw_value_image_l {ω A C L H} (hw) (hw' : N.IsOmega (e ω)) (x : N.Domain) :
     Ra_sw_value_d l (e ω) (e A) (e C) (e L) (e H) x ↔
     ∃ y, Ra_sw_value_d k ω A C L H y ∧ e y = x := by
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
@@ -115,9 +115,8 @@ theorem ra_sw_value_image_l {ω A C L H : M.Domain} (hw : M.IsOmega ω) (hw' : N
     exact ⟨e u, mem.mpr hu, e a, e n, e F, e r, by balance [image_ss1_formula_l] ,
       e i, mem.mpr hi, e b, mem.mpr hb, e s, by balance [KP.kp_function_from_to_image_l] , mem.mpr hy, val.mp hₓ⟩
 
-theorem Ra_sw_hull_d.transitive_image_l {ω A β C L T H : M.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
-    (h : Ra_sw_hull_d k ω A C L T H) : Ra_sw_hull_d l (e ω) (e A) (e C) (e L) (e T) (e H) := by
+theoremₛ Ra_sw_hull_d.transitive_image_l {ω A β C L T H}
+    (hw hw' ob ord h) : Ra_sw_hull_d l (e ω) (e A) (e C) (e L) (e T) (e H) := by
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   refine ⟨KP.kp_sub_image_l e full h.1, ⟨KP.kp_sub_image_l e full h.2.1.1, ?_⟩, ?_⟩
   · intro u hu a n F r hF i hi b hb s fs x hx hₓ

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 原层可形成「函数值属于谓词」的精确指标集。 -/
-theorem ja_predicate_trace_l (Z : M.Models ZF) {U a X D f : M.Domain}
+theoremₛ ja_predicate_trace_l (Z : M.Models ZF) {U a X D f}
     (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD : M.mem D X) (hf : M.mem f X) :
     ∃ B, M.mem B X ∧ ∀ i, M.mem i B ↔ M.mem i D ∧ ∃ y, M.mem y U ∧ Rd_entry_d i y f := by
   let k := ZF.modelsKP Z
@@ -35,7 +35,7 @@ theorem ja_predicate_trace_l (Z : M.Models ZF) {U a X D f : M.Domain}
 set_predicate Dj_mark_rep_d / dj_mark_rep_m (U f) in M :=
   ⟪∃ A ∈ U, ∀ i ∈ A, ∃ x ∈ U, rd_entry0_sat_l(i, x, f)⟫
 
-theorem dj_mark_eq_l {D X U f g : M.Domain} (hU : Base_d D U)
+theoremₛ dj_mark_eq_l {D X U f g : M.Domain} (hU : Base_d D U)
     (fn : Fn0_d D X f) (he : Rp_eq_d X U f g) (hf : Dj_mark_rep_d U f) :
     Dj_mark_rep_d U g := by
   obtain_dep ⟨A, hA, same⟩ := he
@@ -50,7 +50,7 @@ theorem dj_mark_eq_l {D X U f g : M.Domain} (hU : Base_d D U)
 set_predicate Dj_mark_class_d / dj_mark_class_m (U p B) in M :=
   ⟪∃ f, rd_entry0_sat_l(f, B, p) ∧ Dj_mark_rep_d(U, f)⟫
 
-theorem dj_mark_class_rep_l (Z : M.Models ZF) {D X U G p C f B : M.Domain} (hU : Base_d D U)
+theoremₛ dj_mark_class_rep_l (Z) {D X U G p C f B} (hU)
     (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) (hp : Rd_entry_d f B p) :
     Dj_mark_class_d U p B ↔ Dj_mark_rep_d U f := by
   refine ⟨?_, fun hf => ⟨f, hp, hf⟩⟩
@@ -58,8 +58,8 @@ theorem dj_mark_class_rep_l (Z : M.Models ZF) {D X U G p C f B : M.Domain} (hU :
   have he := (rp_kernel_l (kp_pair_l (ZF.modelsKP Z)) Z.1 hU h hg hp).mp rfl
   balance [dj_mark_eq_l, h.functions, h.projection.input_mem_of_pairMember]
 
-theorem dj_mark_const_l (Z : M.Models ZF) {D X U G p C x B : M.Domain}
-    (hU : Sf_ultra_d X D U) (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
+theoremₛ dj_mark_const_l (Z) {D X U G p C x B}
+    (hU : Sf_ultra_d X D U) (h)
     (hx : M.mem x X) (hb : Dj_const_class_d D p x B) : Dj_mark_class_d U p B ↔ M.mem x U := by
   obtain_dep ⟨f, hf, val⟩ := hb
   have fn := h.functions f (h.projection.input_mem_of_pairMember hf)
@@ -75,31 +75,19 @@ theorem dj_mark_const_l (Z : M.Models ZF) {D X U G p C x B : M.Domain}
 set_predicate Dj_lift_pred_d / dj_lift_pred_m (U p C P) in M :=
   ⟪∀ B, B ∈ P ↔ B ∈ C ∧ Dj_mark_class_d(U, p, B)⟫
 
-theorem dj_lift_pred_exists_l (Z : M.Models ZF) (U p C : M.Domain) : ∃ P, Dj_lift_pred_d U p C P := by
-  let ρ : Env M 2 := ⟨Fin.cases p (fun _ => U), fun _ => C⟩
-  let φ : UnarySchema 2 := { code := closedₛ dj_mark_class_m (.bound 2) (.bound 1) .newest }
-  have sat B : φ.denote ρ B ↔ Dj_mark_class_d U p B := by
-    simp only [schema_read, φ, dj_mark_class_sat_l Z.1]
-    rfl
-  obtain_dep ⟨P, hP⟩ := ZF.separation_exists_d Z φ ρ C
-  exact ⟨P, fun B => (hP B).trans (and_congr_right fun _ => sat B)⟩
+theoremₛ dj_lift_pred_exists_l (Z) (U p C : M.Domain) : ∃ P, Dj_lift_pred_d U p C P := by
+  obtainₛ P, hP := ⟪B ∈ C | Dj_mark_class_d(U, p, B)⟫
+  exact ⟨P, hP⟩
 
 set_predicate Dj_collapse_pred_d / dj_collapse_pred_m (U p F Y V) in M :=
   ⟪∀ y, y ∈ V ↔ y ∈ Y ∧ ∃ q, rd_entry0_sat_l(q, y, F) ∧ Dj_mark_class_d(U, p, q)⟫
 
-theorem dj_collapse_pred_exists_l (Z : M.Models ZF) (U p F Y : M.Domain) :
+theoremₛ dj_collapse_pred_exists_l (Z) (U p F Y : M.Domain) :
     ∃ V, Dj_collapse_pred_d U p F Y V := by
-  let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases p (fun _ => U)), fun _ => Y⟩
-  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
-    (rd_entry0_m .newest (.bound 1) (.bound 2)) (dj_mark_class_m (.bound 4) (.bound 3) .newest)) }
-  have sat y : φ.denote ρ y ↔ ∃ q, Rd_entry_d q y F ∧ Dj_mark_class_d U p q := by
-    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1, dj_mark_class_sat_l Z.1]
-    rfl
-  obtain_dep ⟨V, hV⟩ := ZF.separation_exists_d Z φ ρ Y
-  exact ⟨V, fun y => (hV y).trans (and_congr_right fun _ => sat y)⟩
+  obtainₛ V, hV := ⟪y ∈ Y | ∃ q, rd_entry0_sat_l(q, y, F) ∧ Dj_mark_class_d(U, p, q)⟫
+  exact ⟨V, hV⟩
 
-theorem dj_collapse_mark_l {U p F Y V C T q y : M.Domain}
+theoremₛ dj_collapse_mark_l {U p F Y V C T q y}
     (hF : Wc_iso_d C T Y F) (mark : Dj_collapse_pred_d U p F Y V) (hq : Rd_entry_d q y F) :
     M.mem y V ↔ Dj_mark_class_d U p q := by
   have hy := (hF.function.bound_l hq).2

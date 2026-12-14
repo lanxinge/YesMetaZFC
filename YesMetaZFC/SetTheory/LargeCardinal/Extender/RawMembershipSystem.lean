@@ -15,7 +15,7 @@ section Coordinates
 variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
 
-theorem er_coord_mem_l {ω c X R κ L z m n q a b D E t : M.Domain}
+theoremₛ er_coord_mem_l {ω c X R κ L z m n q a b D E t}
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (hκ : M.mem κ X) (hL : M.mem L X)
     (zs : ∀ s x, Rd_entry_d s x z ↔ M.mem s ω ∧ s = x)
     (hm : M.mem m ω) (hn : M.mem n ω) (fq : Fn0_d m n q) (fb : Fn0_d n L b)
@@ -66,7 +66,7 @@ theorem er_coord_mem_l {ω c X R κ L z m n q a b D E t : M.Domain}
 end Coordinates
 
 /-- 坐标拉回的逐值方程就是同一实际投影图上的复合。 -/
-theorem Ep_pull_d.graph_l (ext : Extensional M) {κ Y m n q D E t f g : M.Domain}
+theoremₛ Ep_pull_d.graph_l (ext : Extensional M) {κ Y m n q D E t f g}
     (h : Ep_pull_d κ Y m n q f g) (ds : Ep_space_d κ m D) (es : Ep_space_d κ n E)
     (ft : Fn0_d E D t) (ts : ∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r) :
     Cp0_d E D Y t f g := by
@@ -80,7 +80,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意支撑过渡均由原源内的一张坐标投影实现，并逐代表保持旧箭头关系。 -/
-theorem er_arrow_mem_l {ω c X R κ L z w Y m n q a b : M.Domain}
+theoremₛ er_arrow_mem_l {ω c X R κ L z w Y m n q a b}
     (hω : M.IsOmega ω) (fs : Fs_read_d ω X) (mx : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (hκ : M.mem κ X) (hL : M.mem L X)
     (numbers : Rr_layer_d I ω X R w z)
@@ -127,8 +127,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_graph_d.mem_system_l
-    {ω c X R d Y S κ K L F w z Γ k J O Z A p V W : M.Domain}
+theoremₛ Er_graph_d.mem_system_l
+    {ω c X R d Y S κ K L F w z Γ k J O Z A p V W}
     (graph : Er_graph_d I ω L X R κ L F z Y S k J O Z A p V W)
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (theory : Sc_theory_d I ω X R) (parent : Ep_source_d I ω κ K Y S)
@@ -303,7 +303,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V : M.Domain}
+theoremₛ Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V}
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (source : Ep_source_d I ω κ K Y S) (my : Smem_d I d Y S)
     (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X)

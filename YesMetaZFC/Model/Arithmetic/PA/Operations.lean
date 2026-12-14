@@ -14,10 +14,10 @@ set_option autoImplicit false
 universe u
 
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
-theorem q_models_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) : Theory.Models ℳ Logic.Arithmetic.Q.theory_m :=
+theoremₛ q_models_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) : Theory.Models ℳ Logic.Arithmetic.Q.theory_m :=
   fun φ h => hPA φ (Logic.Arithmetic.PA.extends_q_m h)
 
-theorem qf_models_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m :=
+theoremₛ qf_models_m (hPA) : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m :=
   Fragment.of_pa_m hPA
 
 variable (hO : Theory.Models ℳ Logic.Arithmetic.Fragment.qf_m)
@@ -32,54 +32,54 @@ private noncomputable def v₁ {Δ : SortContext signature_m} : Term signature_m
 private noncomputable def v₂ {Δ : SortContext signature_m} :
     Term signature_m [] (.num :: .num :: .num :: Δ) .num := .fvar (.there (.there .here))
 
-theorem zero_add_m (n : num_l ℳ) : add_l (zero_l ℳ) n = n :=
+theoremₛ zero_add_m (n : num_l ℳ) : add_l (zero_l ℳ) n = n :=
   (Logic.Arithmetic.PA.zero_add_m (fun h => h) (Γ := []) (Δ := [.num]) v₀).sound hO
     (Env.empty.pushFree n) (by intro φ h; cases h)
 
-theorem succ_add_m (m n : num_l ℳ) : add_l (succ_l m) n = succ_l (add_l m n) :=
+theoremₛ succ_add_m (m n : num_l ℳ) : add_l (succ_l m) n = succ_l (add_l m n) :=
   (Logic.Arithmetic.PA.succ_add_m (fun h => h) (Γ := []) (Δ := [.num, .num]) v₁ v₀).sound hO
     ((Env.empty.pushFree m).pushFree n) (by intro φ h; cases h)
 
-theorem add_comm_m (m n : num_l ℳ) : add_l m n = add_l n m :=
+theoremₛ add_comm_m (m n) : add_l m n = add_l n m :=
   (Logic.Arithmetic.PA.add_comm_m (fun h => h) (Γ := []) (Δ := [.num, .num]) v₁ v₀).sound hO
     ((Env.empty.pushFree m).pushFree n) (by intro φ h; cases h)
 
-theorem add_assoc_m (m n p : num_l ℳ) : add_l (add_l m n) p = add_l m (add_l n p) :=
+theoremₛ add_assoc_m (m n p : num_l ℳ) : add_l (add_l m n) p = add_l m (add_l n p) :=
   (Logic.Arithmetic.PA.add_assoc_m (fun h => h)
     (Γ := []) (Δ := [.num, .num, .num]) v₂ v₁ v₀).sound hO
     (((Env.empty.pushFree m).pushFree n).pushFree p) (by intro φ h; cases h)
 
-theorem zero_mul_m (n : num_l ℳ) : mul_l (zero_l ℳ) n = zero_l ℳ :=
+theoremₛ zero_mul_m (n) : mul_l (zero_l ℳ) n = zero_l ℳ :=
   (Logic.Arithmetic.PA.zero_mul_m (fun h => h) (Γ := []) (Δ := [.num]) v₀).sound hO
     (Env.empty.pushFree n) (by intro φ h; cases h)
 
-theorem mul_one_m (n : num_l ℳ) : mul_l n (succ_l (zero_l ℳ)) = n :=
+theoremₛ mul_one_m (n) : mul_l n (succ_l (zero_l ℳ)) = n :=
   (Logic.Arithmetic.PA.mul_one_m (fun h => h) (Γ := []) (Δ := [.num]) v₀).sound hO
     (Env.empty.pushFree n) (by intro φ h; cases h)
 
-theorem one_mul_m (n : num_l ℳ) : mul_l (succ_l (zero_l ℳ)) n = n :=
+theoremₛ one_mul_m (n) : mul_l (succ_l (zero_l ℳ)) n = n :=
   (Logic.Arithmetic.PA.one_mul_m (fun h => h) (Γ := []) (Δ := [.num]) v₀).sound hO
     (Env.empty.pushFree n) (by intro φ h; cases h)
 
-theorem succ_mul_m (m n : num_l ℳ) : mul_l (succ_l m) n = add_l (mul_l m n) n :=
+theoremₛ succ_mul_m (m n) : mul_l (succ_l m) n = add_l (mul_l m n) n :=
   (Logic.Arithmetic.PA.succ_mul_m (fun h => h) (Γ := []) (Δ := [.num, .num]) v₁ v₀).sound hO
     ((Env.empty.pushFree m).pushFree n) (by intro φ h; cases h)
 
-theorem mul_comm_m (m n : num_l ℳ) : mul_l m n = mul_l n m :=
+theoremₛ mul_comm_m (m n) : mul_l m n = mul_l n m :=
   (Logic.Arithmetic.PA.mul_comm_m (fun h => h) (Γ := []) (Δ := [.num, .num]) v₁ v₀).sound hO
     ((Env.empty.pushFree m).pushFree n) (by intro φ h; cases h)
 
-theorem mul_add_m (m n p : num_l ℳ) : mul_l m (add_l n p) = add_l (mul_l m n) (mul_l m p) :=
+theoremₛ mul_add_m (m n p) : mul_l m (add_l n p) = add_l (mul_l m n) (mul_l m p) :=
   (Logic.Arithmetic.PA.mul_add_m (fun h => h)
     (Γ := []) (Δ := [.num, .num, .num]) v₂ v₁ v₀).sound hO
     (((Env.empty.pushFree m).pushFree n).pushFree p) (by intro φ h; cases h)
 
-theorem add_mul_m (m n p : num_l ℳ) : mul_l (add_l m n) p = add_l (mul_l m p) (mul_l n p) :=
+theoremₛ add_mul_m (m n p) : mul_l (add_l m n) p = add_l (mul_l m p) (mul_l n p) :=
   (Logic.Arithmetic.PA.add_mul_m (fun h => h)
     (Γ := []) (Δ := [.num, .num, .num]) v₂ v₁ v₀).sound hO
     (((Env.empty.pushFree m).pushFree n).pushFree p) (by intro φ h; cases h)
 
-theorem mul_assoc_m (m n p : num_l ℳ) : mul_l (mul_l m n) p = mul_l m (mul_l n p) :=
+theoremₛ mul_assoc_m (m n p) : mul_l (mul_l m n) p = mul_l m (mul_l n p) :=
   (Logic.Arithmetic.PA.mul_assoc_m (fun h => h)
     (Γ := []) (Δ := [.num, .num, .num]) v₂ v₁ v₀).sound hO
     (((Env.empty.pushFree m).pushFree n).pushFree p) (by intro φ h; cases h)

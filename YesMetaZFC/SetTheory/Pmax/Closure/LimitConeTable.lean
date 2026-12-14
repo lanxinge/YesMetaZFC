@@ -35,7 +35,7 @@ structure Cl_stage_columns_d (ω Ω z α T Qs Gs H As L E : M.Domain) : Prop whe
     Rd_entry_d t a As → Rd_entry_d s b As → Rd_entry_d a b g
 
 /-- 从同一实际阶段表恢复任意一列的内部模型和原理想。 -/
-theorem Cl_stage_columns_d.stage_row_l {ω Ω z α T Qs Gs H As L E t i Q c X R δ a F N J W : M.Domain}
+theoremₛ Cl_stage_columns_d.stage_row_l {ω Ω z α T Qs Gs H As L E t i Q c X R δ a F N J W}
     (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
     (table : Cl_limit_row_table_d CM ω Ω z δ a E F N J W)
     (stage : ∀ i Q, Rd_entry_d i Q Qs → ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d t c Q ∧ Smem_d I c Y R)
@@ -53,7 +53,7 @@ theorem Cl_stage_columns_d.stage_row_l {ω Ω z α T Qs Gs H As L E t i Q c X R 
   exact_pack ⟨U,iy,iu,work.transitive,sm,work.limit.1,work.kappa_mem⟩
 
 /-- 普通根腿把条件参数送到当前行中的实际末参数，仍为当前高度的子集。 -/
-theorem Cl_row_core_d.parameter_l {ω Ω z δ a E F N J X i Y L : M.Domain}
+theoremₛ Cl_row_core_d.parameter_l {ω Ω z δ a E F N J X i Y L}
     (h : Cl_row_core_d CM ω Ω z δ a E F N J X) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) : M.mem a Y ∧ M.MemberSubset a δ := by
   obtain_dep ⟨p,P,_,w,_,_,_,record,y,_⟩ := h.row i Y L iy il
@@ -83,9 +83,8 @@ structure Cl_limit_cones_d (kp : M.Models KP) (ω α Qs Gs C : M.Domain) : Prop 
 
 /-- 在背景模型内把所有传递极限连同整张腿图收集成一张实际函数。
     每列的存在性来自较晚列的档案解码和原条件可迭代性。 -/
-theorem Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E : M.Domain}
-    (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E}
+    (h wf hw) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α) (αΩ : α = Ω ∨ M.mem α Ω)
     (lin : ∀ t s, M.mem s α → M.mem t s → Rd_entry_d t s T)
     (hh : M.IsSetFunction I H) (dom : M.IsDomainOf I α H)
@@ -131,10 +130,10 @@ theorem Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E : M.Domain}
   exact ⟨v,tag,tr,src,eq ▸ eq' ▸ cone⟩
 
 /-- 任意两列的传递极限腿在同一旧阶段上相容，并保留旧载体的成员关系。 -/
-theorem Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' G' c X R F d Y S F' : M.Domain}
-    (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E) (hw : M.IsOmega ω)
-    (ne : ∃ t, M.mem t α) (lin : ∀ t s, M.mem s α → M.mem t s → Rd_entry_d t s T)
-    (il : M.mem i l) (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
+theoremₛ Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' G' c X R F d Y S F'}
+    (h hw)
+    (ne : ∃ t, M.mem t α) (lin)
+    (il : M.mem i l) (iq) (ig : Rd_entry_d i G Gs)
     (lq : Rd_entry_d l Q' Qs) (lg : Rd_entry_d l G' Gs)
     (sc : It_cone_d I ω α Q G c X R F) (lc : It_cone_d I ω α Q' G' d Y S F')
     (sx : Smem_d I c X R) (sy : Smem_d I d Y S) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) :
@@ -164,11 +163,8 @@ theorem Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' G' 
   exact ⟨xy,fun t b V S f tb sm tf => images t V f (mark t b V S tb sm) tf,agree⟩
 
 /-- 每列传递极限内的临界点由同一张旧高度图确定。 -/
-theorem Cl_stage_columns_d.height_l {ω Ω z α T Qs Gs H As L E i Q G c X R P : M.Domain}
-    (h : Cl_stage_columns_d CM ω Ω z α T Qs Gs H As L E) (hw : M.IsOmega ω)
-    (ne : ∃ t, M.mem t α) (lin : ∀ t s, M.mem s α → M.mem t s → Rd_entry_d t s T)
-    (hh : M.IsSetFunction I H) (dom : M.IsDomainOf I α H)
-    (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs) (cone : It_cone_d I ω α Q G c X R P)
+theoremₛ Cl_stage_columns_d.height_l {ω Ω z α T Qs Gs H As L E i Q G c X R P}
+    (h hw ne lin hh dom iq ig) (cone : It_cone_d I ω α Q G c X R P)
     (sm : Smem_d I c X R) (tr : M.TransitiveSet X) :
     ∃ β, M.IsOrdinal β ∧ (∀ x, M.mem x β ↔ ∃ t k, Rd_entry_d t k H ∧ M.mem x k) ∧
       (∀ t k f, Rd_entry_d t k H → Rd_entry_d t f P → Rd_entry_d k β f) ∧

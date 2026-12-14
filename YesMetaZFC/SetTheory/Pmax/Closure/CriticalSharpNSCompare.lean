@@ -8,7 +8,7 @@ section Cut
 variable {M N : Structure.{u}}
 
 /-- 两个传递截口如果逐点实现同一外部良基成员关系，就在原始目标中相等。 -/
-theorem cl_cut_eq_l (ext : Extensional N) (wf : WellFounded M.mem) {γ : M.Domain}
+theoremₛ cl_cut_eq_l (ext : Extensional N) (wf : WellFounded M.mem) {γ : M.Domain}
     {a b : N.Domain} (ta : N.TransitiveSet a) (tb : N.TransitiveSet b)
     {F G : M.Domain → N.Domain → Prop}
     (fa : ∀ q, N.mem q a ↔ ∃ x, M.mem x γ ∧ F x q)
@@ -63,7 +63,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_pred_models_zfc_l
 local_alias "im" => Nu_pred_image_d I hU
 
 /-- 同一个内部函数的常值像保留每一个标准有限坐标。 -/
-private theorem cl_ns_seq_const_l {m : Nat} {n V t : M.Domain} {n' V' t' : (N).Domain}
+private theoremₛ cl_ns_seq_const_l {m : Nat} {n V t : M.Domain} {n' V' t' : (N).Domain}
     {p : Fin m → M.Domain} {p' : Fin m → (N).Domain}
     (nn : Num_d m n) (seq : Wt_seq_d I p t) (pV : ∀ i, M.mem (p i) V)
     (in₀ : im n n') (iV : im V V') (it : im t t') (ip : ∀ i, im (p i) (p' i)) : Wt_seq_d J p' t' := by
@@ -85,9 +85,9 @@ private theorem cl_ns_seq_const_l {m : Nat} {n V t : M.Domain} {n' V' t' : (N).D
   obtain_dep ⟨i,hi⟩ := (wt_num_members_l (NZ).1 nf k).mp (ff.bound_l ky).1
   exact ⟨i,hi,(fn0_function_l NK ff).1.2 k _ _ (row i hi) ky⟩
 
-private theorem cl_ns_wsk_const_l {ω c X B a i t x : M.Domain} {w d Y A a' i' t' x' : (N).Domain}
+private theoremₛ cl_ns_wsk_const_l {ω c X B a i t x : M.Domain} {w d Y A a' i' t' x' : (N).Domain}
     (iw : im ω w) (id : im c d) (iY : im X Y) (iA : im B A) (ia : im a a') (ii : im i i')
-    (it : im t t') (ix : im x x') : Wsk_value_d J w d Y A a' i' t' x' ↔ Wsk_value_d I ω c X B a i t x := by
+    (it) (ix : im x x') : Wsk_value_d J w d Y A a' i' t' x' ↔ Wsk_value_d I ω c X B a i t x := by
   let ρ : Env M 8 := ⟨Fin.cases ω (Fin.cases c (Fin.cases X (Fin.cases B
     (Fin.cases a (Fin.cases i (Fin.cases t fun _ => x)))))),fun _ => ω⟩
   let τ : Env N 8 := ⟨Fin.cases w (Fin.cases d (Fin.cases Y (Fin.cases A
@@ -99,8 +99,8 @@ private theorem cl_ns_wsk_const_l {ω c X B a i t x : M.Domain} {w d Y A a' i' t
     (Fin.cases iw (Fin.cases id (Fin.cases iY (Fin.cases iA (Fin.cases ia (Fin.cases ii (Fin.cases it fun _ => ix)))))))).trans
     (wsk_value_sat_l I Z.1 ρ ..))
 
-private theorem cl_ns_formula_const_l {ω a l F k : M.Domain} {w q : (N).Domain}
-    (iw : im ω w) (aq : im a q) (form : Sformula_d I ω a l F k) :
+private theoremₛ cl_ns_formula_const_l {ω a l F k : M.Domain} {w q : (N).Domain}
+    (iw) (aq : im a q) (form : Sformula_d I ω a l F k) :
     ∃ l' F' k', Sformula_d J w q l' F' k' := by
   obtain_dep ⟨l',il⟩ := nu_pred_image_total_l I hU Z l
   obtain_dep ⟨F',iF⟩ := nu_pred_image_total_l I hU Z F
@@ -115,7 +115,7 @@ private theorem cl_ns_formula_const_l {ω a l F k : M.Domain} {w q : (N).Domain}
 
 /-- 同一内部源内的两个递增赋值给出相同的项成员关系。
     两张真实序数图把该比较送到 γ 和后继代表的全部前驱。 -/
-theorem cl_ns_em_cut_l {ω B κ j θ ℓ γ : M.Domain} {s f : Nu_rep_m I Ω}
+theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
     (std : Omega_std_d ω) (ℓκ : M.mem ℓ κ)
     (chart : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f) :
     ∃ L : M.Domain → (N).Domain → Prop,

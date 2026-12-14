@@ -10,8 +10,8 @@ local_alias "I" => kp_pair_l k
 
 /-- 任取一个足够晚的共同旧行，两边的极限腿就会对同一实际代表给同样的隶属读值。
     两边的满覆盖与传递性因此识别实际目标及每条末腿。 -/
-theorem il_limit_transitive_unique_l
-    {ω α α' T T' Q Q' G G' β c X R d Y S : M.Domain}
+theoremₛ il_limit_transitive_unique_l
+    {ω α α' T T' Q Q' G G' β c X R d Y S}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (a : It_diagram_d I ω α T Q G) (b : It_diagram_d I ω α' T' Q' G')
     (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)

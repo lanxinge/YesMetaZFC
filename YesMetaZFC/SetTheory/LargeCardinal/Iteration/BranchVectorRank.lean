@@ -26,7 +26,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- ω 上严格沿树序递增的实际序列生成同一棵树的共尾枝。 -/
-theorem it_cofinal_trace_l {ω T f : M.Domain} (hw : M.IsOmega ω) (tree : It_order_d ω T)
+theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω T)
     (ff : M.IsSetFunctionFromTo I f ω ω)
     (step : ∀ i j a b, M.SuccessorOf j i → Rd_entry_d i a f → Rd_entry_d j b f → M.mem a b ∧ Rd_entry_d a b T) :
     (∀ i, M.mem i ω → ∃ j a, Rd_entry_d j a f ∧ M.mem i a) ∧
@@ -58,15 +58,9 @@ theorem it_cofinal_trace_l {ω T f : M.Domain} (hw : M.IsOmega ω) (tree : It_or
       · exact (no ⟨j,a,ja,gt⟩).elim
     exact ZF.omega_not_le_finite_l I Z hw l hlo
       ⟨f,fn0_function_l (ZF.modelsKP Z) ((fn0_of_function_l (ZF.modelsKP Z) ff).retarget_l small),inject⟩
-  let φ₁ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj
-    (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 3)))) }
-  let η : Env M 2 := ⟨Fin.cases T (fun _ => f),fun _ => T⟩
-  have reads x : φ₁.denote η x ↔ ∃ i a, Rd_entry_d i a f ∧ Rd_entry_d x a T := by
-    simp only [φ₁,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨B,bs⟩ := ZF.separation_exists_d Z φ₁ η ω
+  obtainₛ B, bs := ⟪x ∈ ω | ∃ i a, rd_entry0_sat_l(i, a, f) ∧ rd_entry0_sat_l(x, a, T)⟫
   have read x : M.mem x B ↔ ∃ i a, Rd_entry_d i a f ∧ Rd_entry_d x a T := by
-    exact (bs x).trans ⟨fun h => (reads x).mp h.2,fun ⟨i,a,ia,xa⟩ => ⟨(tree.bound x a xa).1,(reads x).mpr ⟨i,a,ia,xa⟩⟩⟩
+    exact (bs x).trans ⟨fun h => h.2,fun ⟨i,a,ia,xa⟩ => ⟨(tree.bound x a xa).1,⟨i,a,ia,xa⟩⟩⟩
   have include₀ i a (ia : Rd_entry_d i a f) := (read a).mpr ⟨i,a,ia,tree.refl a (ff.output_mem_of_pairMember ia)⟩
   refine ⟨above,B,⟨fun x hx => ((bs x).mp hx).1,?_,?_,?_⟩,include₀⟩
   · intro x y hx hy
@@ -86,56 +80,47 @@ theorem it_cofinal_trace_l {ω T f : M.Domain} (hw : M.IsOmega ω) (tree : It_or
 
 /-- Neeman 2.12 的实际良基关系。所有共尾枝组成一个集合，节点保存经过指定
     树节点的枝到同一序数的函数，边在后继节点的全部枝上逐点严格下降。 -/
-theorem it_branch_vector_rank_l {ω T γ B : M.Domain} (hw : M.IsOmega ω) (tree : It_order_d ω T)
+theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
     (dc : Dc_d I ω) (branches : ∀ b, M.mem b B ↔ It_branch_d ω T b) :
     ∃ C R θ F, (∀ u, M.mem u C ↔ It_vector_d ω γ B u) ∧
       M.IsSetRelationOn I R C ∧
       (∀ u v, Rd_entry_d u v R ↔ M.mem u C ∧ M.mem v C ∧ It_vector_lt_d T B u v) ∧
       Wf_rel_d C R ∧ M.IsOrdinal θ ∧ M.IsSetFunctionFromTo I F C θ ∧
       M.IsSetSurjectiveOnto I F C θ ∧ Wr_d I C R F := by
-  obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I B γ
-  obtain_dep ⟨K,pk⟩ := ZF.exists_powerSet Z D
-  obtain_dep ⟨L,letters⟩ := ZF.exists_cartesianProduct Z I ω K
-  let η : Env M 3 := ⟨Fin.cases B (Fin.cases γ (fun _ => ω)),fun _ => B⟩
-  let χ : UnarySchema 3 := { code := closedₛ it_vector_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨C,cs⟩ := ZF.separation_exists_d Z χ η L
+  obtainₛ D, pair := ⟪B × γ⟫ using I
+  obtainₛ K, pk := ⟪𝒫(D)⟫
+  obtainₛ L, letters := ⟪ω × K⟫ using I
+  obtainₛ C, cs := ⟪u ∈ L | It_vector_d(ω, γ, B, u)⟫
   have carrier u : M.mem u C ↔ It_vector_d ω γ B u := by
-    have sat : χ.denote η u ↔ It_vector_d ω γ B u := readₛ it_vector_sat_l Z.1 (η.push u) ..
-    refine (cs u).trans ⟨fun h => sat.mp h.2,fun h => ⟨?_,sat.mpr h⟩⟩
+    refine (cs u).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,f,D',p,hi,fn,vs⟩ := h
     refine (letters u).mpr ⟨i,hi,f,(pk f).mpr ?_,p⟩
     intro z hz
     obtain_dep ⟨a,ha,b,hb,p⟩ := fn.1 z hz
     exact (pair z).mpr ⟨a,((vs a).mp ha).1,b,hb,p⟩
-  let σ : Env M 2 := ⟨Fin.cases B (fun _ => T),fun _ => B⟩
-  let φ : BinarySchema 2 := { code := closedₛ it_vector_lt_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨R,rC,rs⟩ := ZF.exists_setRelationOn_of_denote Z I φ σ C
-  have rel u v : Rd_entry_d u v R ↔ M.mem u C ∧ M.mem v C ∧ It_vector_lt_d T B u v :=
-    (rs u v).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ it_vector_lt_sat_l Z.1 ((σ.push u).push v) ..)
+  obtainₛ R, rC, rel := ⟪u, v ∈ C | It_vector_lt_d(T, B, u, v)⟫ using I
   have wf : Wf_rel_d C R := by
     apply wf_of_no_desc_l Z dc
     intro f ff desc
-    let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-    let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
-      (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) (.bound 2) .newest))) }
-    have sat i a : φ.denote ρ i a ↔ ∃ u g, Rd_entry_d i u f ∧ KPair_d M u a g := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
     have uniq i u v (iu : Rd_entry_d i u f) (iv : Rd_entry_d i v f) :=
       (fn0_function_l (ZF.modelsKP Z) ff).1.2 i u v iu iv
-    obtain_dep ⟨g,gf,gs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω)
-      (fun i hi => by
-        obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
-        obtain_dep ⟨a,h,D,uh,ha,_,_⟩ := (carrier u).mp hu
-        exact ⟨a,(sat i a).mpr ⟨u,h,iu,uh⟩⟩)
-      (fun i _ a b ha hb => by
-        obtain_dep ⟨u,h,iu,uh⟩ := (sat i a).mp ha
-        obtain_dep ⟨v,k,iv,vk⟩ := (sat i b).mp hb
-        exact (kpair_injective_l M (uniq i u v iu iv ▸ uh) vk).1)
-      (fun i a _ ha => by
-        obtain_dep ⟨u,h,iu,uh⟩ := (sat i a).mp ha
-        obtain_dep ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
-        exact (kpair_injective_l M uk uh).1 ▸ hb)
-    have gr i a (ia : Rd_entry_d i a g) := (sat i a).mp ((gs i a).mp ia).2
+    obtainₛ g, gf, gs := ⟪i ∈ ω ↦ a ∈ ω | ∃ u g, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, g)⟫ using I
+    case total =>
+      intro i hi
+      obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
+      obtain_dep ⟨a,h,D,uh,ha,_,_⟩ := (carrier u).mp hu
+      exact ⟨a,⟨u,h,iu,uh⟩⟩
+    case unique =>
+      intro i _ a b ha hb
+      obtain_dep ⟨u,h,iu,uh⟩ := ha
+      obtain_dep ⟨v,k,iv,vk⟩ := hb
+      exact (kpair_injective_l M (uniq i u v iu iv ▸ uh) vk).1
+    case bound =>
+      intro i a _ ha
+      obtain_dep ⟨u,h,iu,uh⟩ := ha
+      obtain_dep ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
+      exact (kpair_injective_l M uk uh).1 ▸ hb
+    have gr i a (ia : Rd_entry_d i a g) := ((gs i a).mp ia).2
     have edge i j a b (su : M.SuccessorOf j i) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) :
         M.mem a b ∧ Rd_entry_d a b T := by
       obtain_dep ⟨u,h,iu,uh⟩ := gr i a ia
@@ -147,43 +132,41 @@ theorem it_branch_vector_rank_l {ω T γ B : M.Domain} (hw : M.IsOmega ω) (tree
     obtain_dep ⟨_,b,br,on⟩ := it_cofinal_trace_l Z hw tree gf edge
     have bB := (branches b).mpr br
     -- 沿同一条真实枝取值，把原下降列变成序数中的实际下降列。
-    let τ : Env M 2 := ⟨Fin.cases b (fun _ => f),fun _ => b⟩
-    let θ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.existsE (.conj
-      (rd_entry0_m (.bound 4) (.bound 2) (.bound 6)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (rd_entry0_m (.bound 5) (.bound 3) .newest))))) }
-    have ev i x : θ.denote τ i x ↔ ∃ u a h, Rd_entry_d i u f ∧ KPair_d M u a h ∧ Rd_entry_d b x h := by
-      simp only [θ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
     have row {i u a h} (iu : Rd_entry_d i u f) (uh : KPair_d M u a h) : ∃ D, Fn0_d D γ h ∧ M.mem b D := by
       obtain_dep ⟨j,k,D,uk,hj,fn,vs⟩ := (carrier u).mp (ff.bound_l iu).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M uk uh
-      have ij := (gs i j).mpr ⟨(ff.bound_l iu).1,(sat i j).mpr ⟨u,k,iu,uh⟩⟩
+      have ij := (gs i j).mpr ⟨(ff.bound_l iu).1,⟨u,k,iu,uh⟩⟩
       exact ⟨D,fn,(vs b).mpr ⟨bB,on i j ij⟩⟩
-    obtain_dep ⟨v,vf,vs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I θ τ (source := ω) (target := γ)
-      (fun i hi => by
-        obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
-        obtain_dep ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
-        obtain_dep ⟨D,fn,bd⟩ := row iu uh
-        obtain_dep ⟨x,_,hx⟩ := fn.2.1 b bd
-        exact ⟨x,(ev i x).mpr ⟨u,a,h,iu,uh,hx⟩⟩)
-      (fun i _ x y hx hy => by
-        obtain_dep ⟨u,a,h,iu,uh,bx⟩ := (ev i x).mp hx
-        obtain_dep ⟨w,a',h',iw,wh,by'⟩ := (ev i y).mp hy
-        have eq := uniq i u w iu iw
-        subst w
-        obtain ⟨rfl,rfl⟩ := kpair_injective_l M wh uh
-        obtain_dep ⟨D,fn,_⟩ := row iu uh
-        exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 b x y bx by')
-      (fun i x _ hx => by
-        obtain_dep ⟨u,a,h,iu,uh,bx⟩ := (ev i x).mp hx
-        obtain_dep ⟨D,fn,_⟩ := row iu uh
-        exact (fn.bound_l bx).2)
+    obtainₛ v, vf, vs := ⟪i ∈ ω ↦ x ∈ γ |
+      ∃ u a h, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, h) ∧ Rd_entry_d(b, x, h)⟫ using I
+    case total =>
+      intro i hi
+      obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
+      obtain_dep ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
+      obtain_dep ⟨D,fn,bd⟩ := row iu uh
+      obtain_dep ⟨x,_,hx⟩ := fn.2.1 b bd
+      exact ⟨x,⟨u,a,h,iu,uh,hx⟩⟩
+    case unique =>
+      intro i _ x y hx hy
+      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := hx
+      obtain_dep ⟨w,a',h',iw,wh,by'⟩ := hy
+      have eq := uniq i u w iu iw
+      subst w
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M wh uh
+      obtain_dep ⟨D,fn,_⟩ := row iu uh
+      exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 b x y bx by'
+    case bound =>
+      intro i x _ hx
+      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := hx
+      obtain_dep ⟨D,fn,_⟩ := row iu uh
+      exact (fn.bound_l bx).2
     obtain_dep ⟨S,ws,ss⟩ := wf_membership_l Z γ
     exact wf_no_desc_l Z hw ws (fn0_of_function_l (ZF.modelsKP Z) vf) (by
       intro i j x y su ix jy
-      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := (ev i x).mp ((vs i x).mp ix).2
-      obtain_dep ⟨w,a',h',jw,wh,by'⟩ := (ev j y).mp ((vs j y).mp jy).2
+      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := ((vs i x).mp ix).2
+      obtain_dep ⟨w,a',h',jw,wh,by'⟩ := ((vs j y).mp jy).2
       obtain_dep ⟨a₁,k,a₀,l,wk,ul,_,_,lt⟩ := ((rel w u).mp (desc i j u w su iu jw)).2.2
-      have ja := (gs j a').mpr ⟨(ff.bound_l jw).1,(sat j a').mpr ⟨w,h',jw,wh⟩⟩
+      have ja := (gs j a').mpr ⟨(ff.bound_l jw).1,⟨w,h',jw,wh⟩⟩
       obtain_dep ⟨ea,eh⟩ := kpair_injective_l M wk wh
       have eq := (kpair_injective_l M ul uh).2
       have yx := lt b bB (ea.symm ▸ on j a' ja) y x (eh.symm ▸ by') (eq.symm ▸ bx)

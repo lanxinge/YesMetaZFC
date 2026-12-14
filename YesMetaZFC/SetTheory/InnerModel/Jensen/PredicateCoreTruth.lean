@@ -13,7 +13,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Ra_c1_d.fixed_rud_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
+theoremₛ Ra_c1_d.fixed_rud_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet ρ)
     (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
@@ -34,10 +34,9 @@ theorem Ra_c1_d.fixed_rud_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.
   exact (inv x x).mpr (e.symm ▸ xy)
 
 /-- 换成标准参数的坍塌原像后，投影下任何原生 Σ₁ 查询在第一核中真值相同。 -/
-theorem Ra_c1_d.truth_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ)
-    (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
+theoremₛ Ra_c1_d.truth_l (Z) ..
+    (hw oa hC hs) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ)
+    (h) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ u d S, Spred_d I d B D S ∧ M.PairMember I u p j ∧
       ∀ {x a n F r i e s}, M.mem x ρ → Ss1_formula_d I ω a n F r → M.mem i ω → M.mem e ω →
@@ -61,10 +60,8 @@ theorem Ra_c1_d.truth_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Doma
     (fixed x xT) pu (fixed a aT) (fixed i iT) (fixed s sT) ha iw
 
 /-- 第一核用坍塌参数读出的整张主码就是原主码，包括全部非标准有限赋值。 -/
-theorem Ra_c1_d.master_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b Q : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ)
-    (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) (hQ : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q) :
+theoremₛ Ra_c1_d.master_l (Z) {ω A α c C R ρ p H B D j b Q}
+    (hw oa hC hs hρ h) (hQ : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ u d S, Spred_d I d B D S ∧ M.PairMember I u p j ∧ Ra_mc_d (ZF.modelsKP Z) ω d B ρ u Q := by
   obtain_dep ⟨u, d, S, hS, up, read⟩ := h.truth_l Z hw oa hC hs hρ

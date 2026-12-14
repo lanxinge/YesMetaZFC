@@ -9,25 +9,25 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 对一个字母表上的逐项映射，实际有限前缀图及其字面像都计算同一复合。 -/
-theorem kq_letter_prefix_l {ω F f : M.Domain} (space : Fseq_space_d I ω ω F)
+theoremₛ kq_letter_prefix_l {ω F f} (space : Fseq_space_d I ω ω F)
     (ff : M.IsSetFunctionFromTo I f ω ω) :
     ∃ g, Pf_map_d I ω F g ∧
       ∀ (E : Structure.{v}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
         (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) →
         ∀ x y, Fseq_recode_d (kp_pair_l (ZF.modelsKP ZE)) (e f) x y → Pf_eval_d (e g) x y := by
-  let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let φ : BinarySchema 1 := {code := closedₛ fseq_recode_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest}
-  have sat s t : φ.denote ρ s t ↔ Fseq_recode_d I f s t := readₛ fseq_recode_sat_l I ..
-  obtain_dep ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
-    (fun s sF => by
-      obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
-      obtain_dep ⟨t,ft,h⟩ := ZF.fseq_compose_l I Z ff fs
-      exact ⟨t,(sat s t).mpr h⟩)
-    (fun s _ t t' h h' => ((sat s t).mp h).unique_l I Z.1 ((sat s t').mp h'))
-    (fun s t sF h => by
-      obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
-      exact (space t).mpr ⟨n,nw,((sat s t).mp h).function_l I Z ff fs⟩)
-  have law {s t} (st : Rd_entry_d s t g) := (sat s t).mp ((read s t).mp st).2
+  let I₀ := I
+  obtainₛ g, fg, read := ⟪s ∈ F ↦ t ∈ F | Fseq_recode_d(f, s, t)⟫ using I₀
+  case total =>
+    intro s sF
+    obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
+    obtain_dep ⟨t,ft,h⟩ := ZF.fseq_compose_l I Z ff fs
+    exact ⟨t,h⟩
+  case unique => exact fun s _ t t' h h' => h.unique_l I Z.1 h'
+  case bound =>
+    intro s t sF h
+    obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
+    exact (space t).mpr ⟨n,nw,h.function_l I Z ff fs⟩
+  have law {s t} (st : Rd_entry_d s t g) := ((read s t).mp st).2
   refine ⟨g,⟨fg,fun s t n st _ fs => fn0_of_function_l K ((law st).function_l I Z ff (fn0_function_l K fs)),
     fun s t u v st uv su => (law st).mono_l I (law uv) su⟩,?_⟩
   intro E ZE e ei ef x y rec u v uv ux
@@ -35,10 +35,10 @@ theorem kq_letter_prefix_l {ω F f : M.Domain} (space : Fseq_space_d I ω ω F)
   obtain_dep ⟨n,_,fs⟩ := (space s).mp (fg.input_mem_of_pairMember st)
   exact (image_fseq_recode_l Z ZE e ei ef ff fs (law st)).mono_l (kp_pair_l (ZF.modelsKP ZE)) rec ux
 
-private theorem kq_digit_columns_l {ω N : M.Domain} (digits : Npair_d I ω N) :
+private theoremₛ kq_digit_columns_l {ω N} (digits : Npair_d I ω N) :
     ∃ f g, M.IsSetFunctionFromTo I f ω ω ∧ M.IsSetFunctionFromTo I g ω ω ∧
       ∀ a b k, Np_d I N a b k → Rd_entry_d k a f ∧ Rd_entry_d k b g := by
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ P, prod := ⟪ω × ω⟫ using I
   obtain_dep ⟨d,fd,read⟩ := np_decode_function_l Z digits prod
   obtain_dep ⟨l,r,fl,fr,cols⟩ := cl_pair_maps_l Z prod
   obtain_dep ⟨f,ff,hf⟩ := ZF.fseq_compose_l I Z fl fd
@@ -50,10 +50,10 @@ private theorem kq_digit_columns_l {ω N : M.Domain} (digits : Npair_d I ω N) :
   obtain_dep ⟨la,rb⟩ := cols p a b (fd.output_mem_of_pairMember kp) tag
   exact ⟨(hf.2 k a).mpr ⟨p,kp,la⟩,(hg.2 k b).mpr ⟨p,kp,rb⟩⟩
 
-private theorem kq_digit_columns_image_l {E : Structure.{v}} (ZE : E.Models ZF)
+private theoremₛ kq_digit_columns_image_l {E : Structure.{v}} (ZE : E.Models ZF)
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {ω N f g : M.Domain} (digits : Npair_d I ω N)
+    {ω N f g : M.Domain} (digits)
     (read : ∀ a b k, Np_d I N a b k → Rd_entry_d k a f ∧ Rd_entry_d k b g) :
     ∀ a b k, Np_d (kp_pair_l (ZF.modelsKP ZE)) (e N) a b k →
       Rd_entry_d k a (e f) ∧ Rd_entry_d k b (e g) := by
@@ -70,8 +70,7 @@ private theorem kq_digit_columns_image_l {E : Structure.{v}} (ZE : E.Models ZF)
   exact ⟨(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 k₀ a₀ f).mp r.1,
     (image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 k₀ b₀ g).mp r.2⟩
 
-private theorem kq_columns_recode_l {ω N f g x y r : M.Domain} (digits : Npair_d I ω N)
-    (ff : M.IsSetFunctionFromTo I f ω ω) (fg : M.IsSetFunctionFromTo I g ω ω)
+private theoremₛ kq_columns_recode_l {ω N f g x y r} (digits ff) (fg : M.IsSetFunctionFromTo I g ω ω)
     (table : ∀ a b k, Np_d I N a b k → Rd_entry_d k a f ∧ Rd_entry_d k b g)
     (fx : Fn0_d ω ω x) (fy : Fn0_d ω ω y) (rp : Rp_d I N x y r) :
     Fseq_recode_d I f r x ∧ Fseq_recode_d I g r y := by
@@ -93,7 +92,7 @@ private theorem kq_columns_recode_l {ω N f g x y r : M.Domain} (digits : Npair_
     exact fg.1.2 c b' b (table a b' c ab).2 cb ▸ ib
 
 /-- 选槽是 ℕ 上的实际逐项函数，其字面像直接读取任意新参数列的指定实数。 -/
-theorem kq_slot_l {ω N : M.Domain} (digits : Npair_d I ω N) {n : Nat} (i : Fin n) :
+theoremₛ kq_slot_l .. (digits) {n} (i : Fin n) :
     ∃ f, M.IsSetFunctionFromTo I f ω ω ∧
       ∀ (E : Structure.{v}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
         (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) →

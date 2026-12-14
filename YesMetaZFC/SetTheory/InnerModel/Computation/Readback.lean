@@ -15,7 +15,7 @@ noncomputable def cs_classify_s {n} (b : Bool) (p : Cs_code (n + 2)) : S1_binary
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj ((cs_graph_s p).matrix.delta0.bind_l _)
       (by cases b; exact .forallMem _ .falsum; exact .existsMem _ .truth))) }
 
-theorem cs_classify_sat_l (hKP : M.Models KP) {n} (b : Bool) (p : Cs_code (n + 2)) (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cs_classify_sat_l (hKP : M.Models KP) {n} (b : Bool) (p : Cs_code (n + 2)) (ρ : Env M n) (x y : M.Domain) :
     (cs_classify_s b p).schema.denote ρ x y ↔
       ∃ v, Cs_eval_d p ((ρ.push x).push y) v ∧ (if b then ∃ t, M.mem t v else ∀ t, ¬ M.mem t v) := by
   have htest {k} (η : Env M k) (t : Term k) :
@@ -38,7 +38,7 @@ theorem cs_classify_sat_l (hKP : M.Models KP) {n} (b : Bool) (p : Cs_code (n + 2
 
 noncomputable def cs_pair_l {n} (p : Cs_code (n + 2)) : D1_pair n := ⟨cs_classify_s true p, cs_classify_s false p⟩
 
-theorem cs_pair_compl_l (hM : M.Models KPi) {n} (p : Cs_code (n + 2))
+theoremₛ cs_pair_compl_l (hM : M.Models KPi) .. (p)
     (ht : ∀ (ρ : Env M n) x y, ∃ v, Cs_eval_d p ((ρ.push x).push y) v) : D1_compl_d (M := M) (cs_pair_l p) := by
   let hKP := (KPi.models_iff_l.mp hM).1
   intro ρ x y
@@ -51,12 +51,12 @@ theorem cs_pair_compl_l (hM : M.Models KPi) {n} (p : Cs_code (n + 2))
     obtain_dep ⟨v, hv⟩ := ht ρ x y
     exact ⟨v, hv, Classical.byContradiction (fun he => hn ⟨v, hv, fun z hz => he ⟨z, hz⟩⟩)⟩
 
-theorem cd_roundtrip_compl_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) {n}
+theoremₛ cd_roundtrip_compl_l (hM) (hVL : M.SatisfiesSentence Axioms.vl_axiom) {n}
     (d : D1_pair n) (hc : D1_compl_d (M := M) d) : D1_compl_d (M := M) (cs_pair_l (cd_compile_l d)) :=
   cs_pair_compl_l hM _ (fun ρ x y => cd_eval_total_l hM hVL d ρ x y (hc ρ x y))
 
-theorem cd_roundtrip_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) {n}
-    (d : D1_pair n) (ρ : Env M n) (x y : M.Domain)
+theoremₛ cd_roundtrip_l (hM hVL) ..
+    (d ρ x y)
     (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) :
     (cs_pair_l (cd_compile_l d)).pos.schema.denote ρ x y ↔ d.pos.schema.denote ρ x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
@@ -67,7 +67,7 @@ theorem cd_roundtrip_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_
     exact ((cd_eval_sound_l hKP d ρ x y hc hv t).mp ht).2
   · intro hp
     obtain_dep ⟨v, hv⟩ := cd_eval_total_l hM hVL d ρ x y hc
-    obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
+    obtainₛ e, he := ⟪∅[M]⟫
     exact ⟨v, hv, e, (cd_eval_sound_l hKP d ρ x y hc hv e).mpr ⟨he, hp⟩⟩
 
 noncomputable def D1_defined_d {n} (R : Env M n → M.Domain → M.Domain → Prop) : Prop :=
@@ -78,7 +78,7 @@ noncomputable def Cs_computable_d {n} (R : Env M n → M.Domain → M.Domain →
     ∀ v, Cs_eval_d p ((ρ.push x).push y) v → Cp_bit_d (R ρ x y) v
 
 /-- Δ₁ 定义恰好对应此内部搜索语言的总布尔计算。 -/
-theorem cd_equiv_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) {n}
+theoremₛ cd_equiv_l (hM hVL) {n}
     (R : Env M n → M.Domain → M.Domain → Prop) : D1_defined_d R ↔ Cs_computable_d R := by
   let hKP := (KPi.models_iff_l.mp hM).1
   constructor
@@ -94,7 +94,7 @@ theorem cd_equiv_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axio
       exact (((ht ρ x y).2 v hv t).mp htv).2
     · intro hR
       obtain_dep ⟨v, hv⟩ := (ht ρ x y).1
-      obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
+      obtainₛ e, he := ⟪∅[M]⟫
       exact ⟨v, hv, e, ((ht ρ x y).2 v hv e).mpr ⟨he, hR⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

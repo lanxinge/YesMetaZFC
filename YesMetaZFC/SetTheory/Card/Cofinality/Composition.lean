@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.Basic
 import YesMetaZFC.SetTheory.Card.CantorBernstein
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
+import YesMetaZFC.Tactic.Witness.Maps
 /-!
 # 共尾序列的复合
 本层证明严格或非递减共尾序列可由模型内部函数复合，并由此得到共尾度的幂等性。
@@ -11,7 +12,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinal
 /-- 两个基数之间存在模型内部单射时，源基数不大于目标基数。 -/
-theorem eq_or_mem_of_cardinalLessOrEqual
+theoremₛ eq_or_mem_of_cardinalLessOrEqual
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {κ μ : ℳ.Domain} (hκ : ℳ.IsCardinal 𝕀 κ) (hμ : ℳ.IsCardinal 𝕀 μ) (hLessOrEqual : ℳ.CardinalLessOrEqual 𝕀 κ μ) :
@@ -21,8 +22,7 @@ theorem eq_or_mem_of_cardinalLessOrEqual
   · exact Or.inl <| hSame
   · exact Or.inr hκμ
   · rcases hLessOrEqual with ⟨forward, hForward⟩
-    rcases ZF.exists_inclusionInjection hZF 𝕀 (hκ.1.transitive μ hμκ) with
-      ⟨reverse, hReverse⟩
+    obtainₛ reverse, hReverse := ⟪μ ↪ κ⟫ using 𝕀 via (hκ.1.transitive μ hμκ)
     have hEquinumerous :=
       ZF.equinumerous_of_injections hZF 𝕀 hForward hReverse
     exact False.elim <|
@@ -30,7 +30,7 @@ theorem eq_or_mem_of_cardinalLessOrEqual
 end Structure.IsCardinal
 namespace Structure.IsCofinalOrdinalSequence
 /-- 共尾序列给出从其长度到目标序数的模型内部函数。 -/
-theorem isSetFunctionFromTo
+theoremₛ isSetFunctionFromTo
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
@@ -46,11 +46,10 @@ theorem isSetFunctionFromTo
     ⟨value, hValue⟩
   exact ⟨value, hCofinal.value_mem hIndex hValue, hValue⟩
 /-- 严格递增共尾序列的函数图在其定义域上单射。 -/
-theorem isSetInjectionFromTo
+theoremₛ isSetInjectionFromTo
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sequence length α : ℳ.Domain} (hCofinal :
-      ℳ.IsCofinalOrdinalSequence 𝕀 sequence length α) :
+    {sequence length α : ℳ.Domain} (hCofinal) :
     ℳ.IsSetInjectionFromTo 𝕀 sequence length α := by
   have hFunction := hCofinal.isSetFunctionFromTo
   refine ⟨hFunction, ?_⟩
@@ -88,10 +87,10 @@ theorem isSetInjectionFromTo
 若 `inner` 在 `length` 中共尾，而 `outer` 在 `α` 中共尾，则函数复合
 `outer ∘ inner` 仍在 `α` 中共尾。
 -/
-theorem isCofinal_composition_l
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {outer inner outerLength innerLength α composition : ℳ.Domain} (hOuter :
+theoremₛ isCofinal_composition_l
+    .. (hZF)
+    {𝒞} (𝕀)
+    {outer inner outerLength innerLength α composition} (hOuter :
       ℳ.IsCofinalOrdinalSequence 𝕀
         outer outerLength α) (hInner :
       ℳ.IsCofinalOrdinalSequence 𝕀
@@ -129,10 +128,7 @@ theorem isCofinal_composition_l
         hRightValue with
       ⟨_, rightMiddle, hRightMiddle, hRightOuter⟩
     balance [hOuter.isIncreasing.2, hInner.isIncreasing.2, hInner.value_mem]
-  rcases ZF.exists_range_of_setFunction hZF 𝕀
-      hCompositionFunction.1
-      hCompositionFunction.2.1 with
-    ⟨compositionRange, hCompositionRange⟩
+  obtainₛ compositionRange, hCompositionRange := ⟪ranₛ(composition)⟫
   rcases hOuter.isLimit.2.2 with
     ⟨outerRange, hOuterRange, hOuterUnion⟩
   rcases hInner.isLimit.2.2 with
@@ -201,15 +197,11 @@ theorem isCofinal_composition_l
   balance [hCompositionFunction.output_mem_of_pairMember]
 
 /-- 构造严格递增共尾列的内部复合。 -/
-theorem exists_composition
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {outer inner outerLength innerLength α : ℳ.Domain}
-    (hOuter : ℳ.IsCofinalOrdinalSequence 𝕀 outer outerLength α)
-    (hInner : ℳ.IsCofinalOrdinalSequence 𝕀 inner innerLength outerLength) :
+theoremₛ exists_composition
+    .. (hZF) (𝕀)
+    (hOuter hInner) :
     ∃ composition, ℳ.IsCofinalOrdinalSequence 𝕀 composition innerLength α := by
-  obtain ⟨composition, hFunction, hPairs⟩ := ZF.exists_compositionFunction hZF 𝕀
-    hInner.isSetFunctionFromTo hOuter.isSetFunctionFromTo
+  obtainₛ composition, hFunction, hPairs := ⟪outer ∘ inner⟫ via hInner.isSetFunctionFromTo, hOuter.isSetFunctionFromTo
   exact ⟨composition, by balance [hOuter.isCofinal_composition_l]⟩
 end Structure.IsCofinalOrdinalSequence
 namespace Structure.IsCofinalNondecreasingOrdinalSequence
@@ -217,7 +209,7 @@ namespace Structure.IsCofinalNondecreasingOrdinalSequence
 若 `inner` 在 `outerLength` 中严格共尾，而 `outer` 在 `α` 中非递减共尾，
 则函数复合 `outer ∘ inner` 仍在 `α` 中非递减共尾。
 -/
-theorem exists_composition
+theoremₛ exists_composition
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {outer inner outerLength innerLength α : ℳ.Domain} (hOuter :
@@ -230,9 +222,7 @@ theorem exists_composition
         composition innerLength α := by
   have hOuterFunction := hOuter.isSetFunctionFromTo
   have hInnerFunction := hInner.isSetFunctionFromTo
-  rcases ZF.exists_compositionFunction hZF 𝕀
-      hInnerFunction hOuterFunction with
-    ⟨composition, hCompositionFunction, hCompositionPairs⟩
+  obtainₛ composition, hCompositionFunction, hCompositionPairs := ⟪outer ∘ inner⟫
   have hInnerLengthOrdinal :=
     hInner.isIncreasing.1.1.1
   have hCompositionSequence :
@@ -258,10 +248,7 @@ theorem exists_composition
     rcases (hCompositionPairs right rightValue).mp hRightValue with
       ⟨_, rightMiddle, hRightMiddle, hRightOuter⟩
     balance [hOuter.isNondecreasing.2, hInner.isIncreasing.2, hInner.value_mem]
-  rcases ZF.exists_range_of_setFunction hZF 𝕀
-      hCompositionFunction.1
-      hCompositionFunction.2.1 with
-    ⟨compositionRange, hCompositionRange⟩
+  obtainₛ compositionRange, hCompositionRange := ⟪ranₛ(composition)⟫
   rcases hOuter.isLimit.2.2 with
     ⟨outerRange, hOuterRange, hOuterUnion⟩
   rcases hInner.isLimit.2.2 with
@@ -325,7 +312,7 @@ theorem exists_composition
 end Structure.IsCofinalNondecreasingOrdinalSequence
 namespace Structure.IsCofinality
 /-- 引理 3.6：若 `κ = cf(α)` 且 `μ = cf(κ)`，则 `μ = κ`。 -/
-theorem idempotent
+theoremₛ idempotent
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {α κ μ : ℳ.Domain} (hκ : ℳ.IsCofinality 𝕀 κ α) (hμ : ℳ.IsCofinality 𝕀 μ κ) :

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.NameHomData
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.ProjectReflection
 
 section _merged_0_NameHomSyntax
@@ -22,7 +22,7 @@ set_predicate Nh_formula_d / nh_m (B R z b p Q T w 𝒟 τ K S e C L V d F) in M
     Formula.satisfies_isFunctionFromTo_iff(F, K, L) ∧ (∀ U, ∀ X, entry_sat_l(U, X, F) →
     ∃ W, bv_hit_sat_l(B, R, z, b, τ, U, W) ∧ (∀ q, q ∈ X ↔ (q ∈ W ∧ q ∈ C)))⟫
 
-theorem nh_sat_l {n} (ρ : Env M n) (B R z b p Q T w 𝒟 τ K S e C L V d F : Term n) :
+theoremₛ nh_sat_l {n} (ρ : Env M n) (B R z b p Q T w 𝒟 τ K S e C L V d F : Term n) :
     Formula.satisfies ρ (nh_m B R z b p Q T w 𝒟 τ K S e C L V d F) ↔
       Nh_d hZF (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (p.eval ρ) (Q.eval ρ) (T.eval ρ) (w.eval ρ)
         (𝒟.eval ρ) (τ.eval ρ) (K.eval ρ) (S.eval ρ) (e.eval ρ) (C.eval ρ) (L.eval ρ) (V.eval ρ) (d.eval ρ) (F.eval ρ) := by
@@ -58,8 +58,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 variable {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
 
-theorem Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
-    {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hp : G p) :
+theoremₛ Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
+    {G} (generic : Generic_d M B R z G) (hp : G p) :
     ∃ H : M.Domain → Prop, Generic_d M Q T w H ∧
       (∀ q, H q ↔ ∃ a, Check_d M b q a ∧ ∃ r, G r ∧ Mem_force_d M B R z r a τ) ∧
       ∀ U X, Entry_d M U X F → ((∃ q, G q ∧ M.mem q X) ↔ ∃ q, H q ∧ M.mem q U) := by
@@ -81,8 +81,8 @@ theorem Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
     exact (truth.value_l hZF h.big generic hb value j full checks).trans
       (exists_congr fun q => and_comm)
 
-theorem Nh_d.meet_values_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
-    {X Y Z : M.Domain} (hx : M.mem X L) (hy : M.mem Y L) (meet : BooleanZF.Meet_d I L V X Y Z) :
+theoremₛ Nh_d.meet_values_l (h)
+    {X Y Z} (hx : M.mem X L) (hy : M.mem Y L) (meet : BooleanZF.Meet_d I L V X Y Z) :
     ∀ q, M.mem q Z ↔ M.mem q X ∧ M.mem q Y := by
   obtain_dep ⟨W,regular,values⟩ := ropen_inter_l hZF ((h.localFamily X).mp hx).1 ((h.localFamily Y).mp hy).1
   have hw := (h.localFamily W).mpr ⟨regular,fun q hq => ((h.localFamily X).mp hx).2 q ((values q).mp hq).1⟩
@@ -93,8 +93,8 @@ theorem Nh_d.meet_values_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F
     (h.localOrder Z Y meet.1 hy).mp bounds.2 q hq⟩,
     fun hq => (h.localOrder W Z hw meet.1).mp wz q ((values q).mpr hq)⟩
 
-theorem Nh_d.test_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
-    (f : Nat → M.Domain) (onto : Function.Surjective f) {X Y : M.Domain} (hx : M.mem X L) (hy : M.mem Y L) :
+theoremₛ Nh_d.test_l (h)
+    (f : Nat → M.Domain) (onto : Function.Surjective f) .. (hx hy) :
     Entry_d M X Y V ↔ ∀ G, Generic_d M B R z G → G p →
       (∃ q, G q ∧ M.mem q X) → ∃ q, G q ∧ M.mem q Y := by
   apply (h.localOrder X Y hx hy).trans
@@ -102,8 +102,7 @@ theorem Nh_d.test_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
   exact ropen_countable_le_l hZF h.big f onto h.positive.1 h.positive.2 h.point h.minimal
     ((h.localFamily X).mp hx).1 ((h.localFamily Y).mp hy).1 ((h.localFamily X).mp hx).2 test
 
-theorem Nh_d.countable_complete_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
-    (f : Nat → M.Domain) (onto : Function.Surjective f) : BooleanZF.Cbh_d I K S e L V d F := by
+theoremₛ Nh_d.countable_complete_l (h f onto) : BooleanZF.Cbh_d I K S e L V d F := by
   have out {U X} (ux : Entry_d M U X F) := h.function.output_mem_of_pairMember ux
   have inp {U X} (ux : Entry_d M U X F) := h.function.input_mem_of_pairMember ux
   have test {X Y} (hx : M.mem X L) (hy : M.mem Y L) := h.test_l hZF f onto hx hy
@@ -187,7 +186,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Nh_d.complete_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
+theoremₛ Nh_d.complete_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
     (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F) : BooleanZF.Cbh_d I K S e L V d F := by
   let α : Formula 1 18 := nh_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
   let β : Formula 1 18 := BooleanZF.cbh_m kpair_convention_l
@@ -203,7 +202,7 @@ theorem Nh_d.complete_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
   balance [Iff.mp _ result, BooleanZF.cbh_sat_l, hZF.1]
 
 /-- 从原名字的实际小泛型值出发，自动取得局部条件和完全同态；旧幂集在内部构造。 -/
-theorem gn_value_complete_l {B R z b Q T w τ : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ gn_value_complete_l {B R z b Q T w τ : M.Domain} (O : Cond_order_d M B R z)
     (smallOrder : Cond_order_d M Q T w) {G : M.Domain → Prop} (generic : Generic_d M B R z G) (hb : G b)
     {Y : (extension_l M hZF B R z G).Domain} (value : Qval_d M B R z G τ Y)
     (j : M.Domain → (extension_l M hZF B R z G).Domain) (inj : Function.Injective j)
@@ -213,13 +212,13 @@ theorem gn_value_complete_l {B R z b Q T w τ : M.Domain} (O : Cond_order_d M B 
     (bound : ∀ y, (extension_l M hZF B R z G).mem y Y → (extension_l M hZF B R z G).mem y (j Q)) :
     ∃ p 𝒟 K S e C L V d F, G p ∧ Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F ∧
       BooleanZF.Cbh_d I K S e L V d F := by
-  obtain ⟨𝒟,power⟩ := ZF.exists_powerSet hZF Q
+  obtainₛ 𝒟, power := ⟪𝒫(Q)⟫
   obtain_dep ⟨p,hp,pb,name⟩ := gn_of_value_l hZF (𝒟 := 𝒟) O generic hb value j inj full checks small bound
   obtain_dep ⟨K,S,e,C,L,V,d,F,data⟩ := nh_exists_l hZF O smallOrder (generic.proper b hb).1
     (generic.proper p hp).1 (generic.proper p hp).2 pb power name
   exact_pack ⟨p,𝒟,K,S,e,C,L,V,d,F,hp,data,data.complete_l hZF⟩
 
-theorem gn_complete_kernel_l {B R z b p Q T w 𝒟 τ : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ gn_complete_kernel_l {B R z b p Q T w 𝒟 τ} (O)
     (small : Cond_order_d M Q T w) (hb : M.mem b B) (hp : M.mem p B) (hz : p ≠ z)
     (pb : Entry_d M p b R) (power : M.IsPowerSetOf 𝒟 Q) (name : Gn_d B R z b Q T w 𝒟 τ p) :
     ∃ K S e C L V d F N k u A J,

@@ -17,7 +17,7 @@ universe u v
 noncomputable def Cv_supp_d (M : Structure.{u}) (P : M.Domain → Prop) (S : M.Domain) : Prop :=
   ∀ t, M.mem t S → ∀ z, M.mem z t → ∃ s p, KPair_d M z s p ∧ M.mem s S ∧ P p
 
-theorem cv_supp_image_l {M : Structure.{u}} {N : Structure.{v}} (K : M.Models KP) (E : Extensional N)
+theoremₛ cv_supp_image_l {M : Structure.{u}} {N : Structure.{v}} (K : M.Models KP) (E : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ x y, N.mem y (e x) ↔ ∃ t, M.mem t x ∧ e t = y)
     {P : M.Domain → Prop} {Q : N.Domain → Prop} (h : ∀ p, P p ↔ Q (e p)) (S : M.Domain) :
@@ -57,9 +57,9 @@ structure Cv_model_d {V : Mv_bg_m.{u}} (K L : V.world_m) (P H F : V.model.Domain
       K.native_l.mem t S ∧ t.val = a ∧ V.model.PairMember V.pair_l t.val x F) ∧
     ∀ z, V.model.mem z f.val → ∃ a x, KPair_d V.model z a x
 
-theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
+theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
     (tr : V.model.TransitiveSet K.carrier) (sm : Smem_d V.pair_l K.code K.carrier K.rel)
-    {P H : V.model.Domain} (pK : V.model.MemberSubset P K.carrier)
+    {P H} (pK : V.model.MemberSubset P K.carrier)
     (hP : V.model.MemberSubset H P) (hH : ∃ b, V.model.mem b H)
     {n} (χ : UnarySchema n) (η : Env K.native_l n)
     (cond : ∀ p : K.native_l.Domain, χ.denote η p ↔ V.model.mem p.val P) :
@@ -96,7 +96,7 @@ theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
       exact ⟨u,b,p,hu,sub b hb⟩)⟩
   obtain ⟨b₀,hb₀⟩ := hH
   let b : K.native_l.Domain := ⟨b₀,pK _ (hP _ hb₀)⟩
-  obtain ⟨B₀,single⟩ := KP.exists_singleton KP₁ b
+  obtainₛ B₀, single := ⟪{b}⟫
   have bB := (single b).mpr rfl
   have Bsub x (h : K.native_l.mem x B₀) : V.model.mem x.val P :=
     ((single x).mp h).symm ▸ hP _ hb₀
@@ -129,7 +129,7 @@ theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
       exact ⟨s.val,sA,(edges.read _ _).mpr ⟨sA,(ev.function.bound_l tx).1,a.val,aH,(edge s a t).mp sa⟩,sy⟩
   have ck_name (b a t : K.native_l.Domain) (bh : V.model.mem b.val H) (ct : Check_d K.native_l b a t) :
       V.model.mem t.val A := by
-    obtain_dep ⟨B,single⟩ := KP.exists_singleton KP₁ b
+    obtainₛ B, single := ⟪{b}⟫
     exact from_set (fun x hx => ((single x).mp hx).symm ▸ hP _ bh)
       (check_name_l K.native_l (check_range_l K.native_l Z) ((single b).mpr rfl) ct)
   -- 对地对象作观察者内部的成员归纳。规范名字图把每个前驱送到对应的子名字。
@@ -180,10 +180,10 @@ theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
     exact ⟨⟨t,src t ht⟩,(name ⟨t,src t ht⟩).mp ht,tx⟩
   · intro S hS
     -- 在地面中收集该支撑实际用到的条件，另纳入一个已接受条件。
-    obtain ⟨Y₁,h₁⟩ := KP.exists_union KP₁ S
-    obtain ⟨Y₂,h₂⟩ := KP.exists_union KP₁ Y₁
-    obtain ⟨Y₃,h₃⟩ := KP.exists_union KP₁ Y₂
-    obtain_dep ⟨Y,hY⟩ := KP.exists_unionOfTwo KP₁ B₀ Y₃
+    obtainₛ Y₁, h₁ := ⟪⋃S⟫
+    obtainₛ Y₂, h₂ := ⟪⋃Y₁⟫
+    obtainₛ Y₃, h₃ := ⟪⋃Y₂⟫
+    obtainₛ Y, hY := ⟪B₀ ∪ Y₃⟫
     obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z χ η Y
     have bD := (hD b).mpr ⟨(hY b).mpr (.inl bB),(cond b).mpr (hP _ hb₀)⟩
     have dP x (h : K.native_l.mem x D) := (cond x).mp ((hD x).mp h).2
@@ -195,15 +195,9 @@ theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
       have v₂ := (h₂ v).mpr ⟨q,q₁,(qv v).mpr (.inr rfl)⟩
       have p₃ := (h₃ p).mpr ⟨v,v₂,(vp p).mpr (.inr rfl)⟩
       exact ⟨s,p,⟨a,v,hs₀,vp,qv⟩,sS,(hD p).mpr ⟨(hY p).mpr (.inr p₃),(cond p).mpr pP⟩⟩
-    let η₀ : Env K.native_l 0 := ⟨Fin.elim0,fun _ => S⟩
-    have id x y : BinarySchema.identityValue.denote η₀ x y ↔ x = y :=
-      Formula.denote_identityValue_iff Z.1 η₀ x y
-    obtain_dep ⟨j,hj,je⟩ := ZF.exists_setFunctionFromTo_of_denote Z I BinarySchema.identityValue η₀
-      (source := S) (target := S) (fun x _ => ⟨x,(id x x).mpr rfl⟩)
-      (fun x _ y z hy hz => ((id x y).mp hy).symm.trans ((id x z).mp hz))
-      (fun x y hx hy => (id x y).mp hy ▸ hx)
+    obtainₛ j, hj, je := ⟪x ∈ S ↦ y ∈ S | x = y⟫ using I
     have jrow x y : Entry_d K.native_l x y j ↔ K.native_l.mem x S ∧ x = y :=
-      (je x y).trans (and_congr_right fun _ => id x y)
+      je x y
     have jname x y (xy : Entry_d K.native_l x y j) : Name_d K.native_l D y := by
       obtain_dep ⟨hx,eq⟩ := (jrow x y).mp xy
       exact ⟨S,eq ▸ hx,ds⟩

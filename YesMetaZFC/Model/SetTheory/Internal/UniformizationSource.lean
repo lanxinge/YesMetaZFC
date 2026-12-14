@@ -13,20 +13,20 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 任意原公式在源中的相对分离；全部模型内量词保留，尚不作绝对性假设。 -/
-theorem sc_separate_relative_l (hZF : M.Models ZF) {ω c X R D}
+theoremₛ sc_separate_relative_l (hZF : M.Models ZF) {ω c X R D}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hn : Nonempty {x : M.Domain // M.mem x X}) {p} (φ : UnarySchema p)
     (ρ : Env (rt_model_l X hn) p) (hD : M.mem D X) :
     ∃ A, M.mem A X ∧ M.MemberSubset A D ∧ ∀ x : (rt_model_l X hn).Domain,
       M.mem x.val A ↔ M.mem x.val D ∧ φ.denote ρ x := by
   obtain_dep ⟨z, hz⟩ := hm.1.2.1
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   let ψ := spred_core_l (source_core_l φ.code.erase)
   have closed := spred_core_closed_l (source_core_l φ.code.erase) (source_core_closed_l φ.code.erase φ.code.closed)
   obtain_dep ⟨a, n, F, r, v, hF, hv, hc⟩ := source_compile_l I hZF hω ψ closed
   have hinj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
   have hωv i := num_mem_l hZF.1 hω (hv i)
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   obtain_dep ⟨f, hf, hp⟩ := senv_params_l I hZF hE hm.1.2.1 v
     (fun i => ((ρ.push ⟨z, hz⟩).bound i).val) hinj hωv (fun i => ((ρ.push ⟨z, hz⟩).bound i).property)
   have read (x : (rt_model_l X hn).Domain) g (hu : Senv_update_d I f (v 0) x.val g) :
@@ -44,10 +44,9 @@ theorem sc_separate_relative_l (hZF : M.Models ZF) {ω c X R D}
   obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (hωv 0) x.property
   exact ⟨g, hu, (read x g hu).mpr ht⟩
 
-theorem sc_separate_source_l (hZF : M.Models ZF) {ω c X R D}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    {p} (φ : UnarySchema p) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p)
-    (hρ : ∀ i, M.mem (ρ.bound i) X) (hD : M.mem D X) :
+theoremₛ sc_separate_source_l (hZF) ..
+    (hω hX hm theory) (φ) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p)
+    (hρ : ∀ i, M.mem (ρ.bound i) X) (hD) :
     ∃ A, M.mem A X ∧ ∀ x, M.mem x A ↔ M.mem x D ∧ φ.denote ρ x := by
   obtain_dep ⟨z, hz⟩ := hm.1.2.1
   let hn : Nonempty {x // M.mem x X} := ⟨⟨z, hz⟩⟩
@@ -75,7 +74,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
+theoremₛ sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     {p} (φ : BinarySchema p) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p) (hρ : ∀ i, M.mem (ρ.bound i) X)
     (hD : M.mem D X) (hC : M.mem C X) : ∃ Q, M.mem Q X ∧ M.IsSetRelation I Q ∧
@@ -111,9 +110,7 @@ theorem sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
       (sat q).mpr ⟨x, hx, y, hy, hq, hxy⟩⟩⟩
 
 /-- 恒等图直接分离于已有乘积，不调用源内选择。 -/
-theorem sc_identity_l {ω c X R D : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (hD : M.mem D X) : ∃ f, M.mem f X ∧ Fn0_d D D f ∧
+theoremₛ sc_identity_l .. (hω hX hm theory hD) : ∃ f, M.mem f X ∧ Fn0_d D D f ∧
       ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ x = y := by
   let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => D⟩
@@ -129,10 +126,7 @@ theorem sc_identity_l {ω c X R D : M.Domain} (hω : M.IsOmega ω)
       fun ⟨y, h⟩ => ((graph x y).mp h).1⟩
   · exact fun x hx => ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩
 
-theorem sc_uniform_source_l {ω c X R D C} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    {p} (φ : BinarySchema p) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p) (hρ : ∀ i, M.mem (ρ.bound i) X)
-    (hD : M.mem D X) (hC : M.mem C X) (ht : ∀ x, M.mem x D → ∃ y, M.mem y C ∧ φ.denote ρ x y) :
+theoremₛ sc_uniform_source_l .. (hω hX hm theory) (φ hd ρ hρ hD hC) (ht : ∀ x, M.mem x D → ∃ y, M.mem y C ∧ φ.denote ρ x y) :
     ∃ B, M.mem B X ∧ Fn0_d D C B ∧ ∀ x y, Rd_entry_d x y B → φ.denote ρ x y := by
   obtain_dep ⟨Q, hQ, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory φ hd ρ hρ hD hC
   obtain_dep ⟨B, hB, hf, sub⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).choice D C Q hD hC hQ (fun x hx => by
@@ -141,8 +135,7 @@ theorem sc_uniform_source_l {ω c X R D C} (hω : M.IsOmega ω)
   exact ⟨B, hB, hf, fun x y ⟨q, code, hq⟩ => ((spec x y).mp ⟨q, code, sub q hq⟩).2.2⟩
 
 /-- 两次并给出的坐标界内可以分离精确值域；关系无需单值。 -/
-theorem sc_range_source_l {ω c X R F : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
+theoremₛ sc_range_source_l {ω c X R F} (hω hX hm theory)
     (hF : M.mem F X) : ∃ C, M.mem C X ∧ M.IsRangeOf I C F := by
   obtain_dep ⟨P, hP, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => P), fun _ => F⟩
@@ -155,9 +148,7 @@ theorem sc_range_source_l {ω c X R F : M.Domain} (hω : M.IsOmega ω)
     ⟨fun ⟨_, a, _, h⟩ => ⟨a, h⟩, fun ⟨a, h⟩ => ⟨(coords a b h).2, a, (coords a b h).1, h⟩⟩)⟩
 
 /-- 每个源对象都有实际源内常值代表，并保留源内值域界。 -/
-theorem sc_constant_l {ω c X R D x} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (hD : M.mem D X) (hx : M.mem x X) : ∃ g C, M.mem g X ∧ M.mem C X ∧ Fn0_d D C g ∧
+theoremₛ sc_constant_l {ω c X R D x} (hω hX hm theory hD) (hx : M.mem x X) : ∃ g C, M.mem g X ∧ M.mem C X ∧ Fn0_d D C g ∧
       ∀ a y, Rd_entry_d a y g ↔ M.mem a D ∧ y = x := by
   let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
@@ -173,15 +164,13 @@ theorem sc_constant_l {ω c X R D x} (hω : M.IsOmega ω)
   exact (sat a y).mp (hs a y hy) ▸ hy
 
 /-- 已在源中的函数图也有源内值域界，因而属于代码化函数域。 -/
-theorem sc_function_domain_l {X D F : M.Domain} (algebra : Sc_algebra_d X)
-    (hF : M.mem F X) (hf : Fn0_d D X F) : Sfun_d X D F := by
+theoremₛ sc_function_domain_l {X D F} (algebra : Sc_algebra_d X)
+    (hF) (hf : Fn0_d D X F) : Sfun_d X D F := by
   obtain_dep ⟨C, hC, bound⟩ := algebra.envelope_l hF
   exact ⟨hF, C, hC, hf.retarget_l (fun a b hab => (bound a b hab).2)⟩
 
 /-- 逐项读取源内函数图的首坐标，再分离出精确的定义域。 -/
-theorem sc_function_domain_mem_l {ω c X R A B F : M.Domain} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    (hF : M.mem F X) (hf : Fn0_d A B F) : M.mem A X := by
+theoremₛ sc_function_domain_mem_l {ω c X R A B F} (hω hX hm theory hF) (hf : Fn0_d A B F) : M.mem A X := by
   obtain_dep ⟨C, hCX, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
   have bound a (ha : M.mem a A) : M.mem a C := by
     obtain_dep ⟨b, _, hab⟩ := hf.2.1 a ha

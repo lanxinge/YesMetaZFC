@@ -26,7 +26,7 @@ noncomputable def DefinesSatisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free 
   ∀ φ, (F φ).satisfies env ↔ φ.satisfies env
 
 /-- 否定固定点使相应真值等价式可被理论反驳，无一致性前提。 -/
-theorem liar_refutes_m {free : SortContext σ} {Γ : Context σ free}
+theoremₛ liar_refutes_m {free : SortContext σ} {Γ : Context σ free}
     {φ ψ : OpenFormula σ free} (h : Derives T Γ (.iff φ (.neg ψ))) :
     Derives T Γ (.neg (.iff ψ φ)) := by
   apply Derives.neg_intro
@@ -41,27 +41,26 @@ theorem liar_refutes_m {free : SortContext σ} {Γ : Context σ free}
     (Derives.iff_elim_right (Derives.assumption List.mem_cons_self)
       (Derives.iff_elim_right h.context_weaken_cons h₁)) h₁
 
-theorem biconditional_unprovable_m {free : SortContext σ} {Γ : Context σ free}
-    {φ ψ : OpenFormula σ free} (h : Derives T Γ (.iff φ (.neg ψ)))
+theoremₛ biconditional_unprovable_m .. (h)
     (hT : Derives.Consistent T Γ) : ¬ Derives T Γ (.iff ψ φ) :=
   fun h₁ => hT (Derives.neg_elim h₁ (liar_refutes_m h))
 
-theorem not_truth_schema_m {free : SortContext σ}
+theoremₛ not_truth_schema_m {free : SortContext σ}
     {F : OpenFormula σ free → OpenFormula σ free} {φ : OpenFormula σ free}
     (h : Derives T [] (.iff φ (.neg (F φ))))
     (hT : Derives.Consistent T ([] : Context σ free)) : ¬ TruthSchema_m T F :=
   fun h₁ => biconditional_unprovable_m h hT (h₁ φ)
 
 /-- 模型可靠性直接排除真值对应，不另外假定理论一致或模型标准。 -/
-theorem not_defines_truth_m {ℳ : Structure.{u, v, w, x} σ}
+theoremₛ not_defines_truth_m {ℳ : Structure.{u, v, w, x} σ}
     (hℳ : Theory.Models ℳ T) {F : Sentence σ → Sentence σ} {φ : Sentence σ}
     (h : Derives T [] (.iff φ (.neg (F φ)))) : ¬ DefinesTruth_m ℳ F :=
   fun h₁ => (liar_refutes_m h).semantically_entails ℳ hℳ (h₁ φ)
 
-theorem not_defines_satisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (hℳ : Theory.Models ℳ T) (env : Env ℳ [] free)
+theoremₛ not_defines_satisfaction_m {ℳ : Structure.{u, v, w, x} σ} {free : SortContext σ}
+    (hℳ) (env : Env ℳ [] free)
     {F : OpenFormula σ free → OpenFormula σ free} {φ : OpenFormula σ free}
-    (h : Derives T [] (.iff φ (.neg (F φ)))) : ¬ DefinesSatisfaction_m env F :=
+    (h) : ¬ DefinesSatisfaction_m env F :=
   fun h₁ => (liar_refutes_m h).sound hℳ env (by intro ψ hψ; cases hψ) (h₁ φ)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.Tarski

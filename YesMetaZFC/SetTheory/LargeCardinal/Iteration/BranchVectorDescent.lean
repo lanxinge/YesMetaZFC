@@ -18,8 +18,8 @@ private set_predicate It_vec_bound_d / it_vec_bound_m (o G H i a) in M using Z.1
 
 /-- 先在每个实际结点用其函数图的秩给一个值域界，再沿根边的序数共尾性
     回到原正规高度。只有 ω 个根序数需要取共同上界。 -/
-theorem It_desc_vectors_d.bound_l (CM : M.Models ZFC)
-    {ω T Q G B θ H C o z W R η : M.Domain}
+theoremₛ It_desc_vectors_d.bound_l (CM : M.Models ZFC)
+    {ω T Q G B θ H C o z W R η}
     (vectors : It_desc_vectors_d Z ω T Q G B θ H C)
     (diagram : It_diagram_d I ω ω T Q G) (hw : M.IsOmega ω)
     (zero : ∀ x, ¬ M.mem x o) (oz : Rd_entry_d o z Q) (mW : Smem_d I z W R)
@@ -56,7 +56,7 @@ theorem It_desc_vectors_d.bound_l (CM : M.Models ZFC)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
     have xV := (rd_entry_transitive_l (vr.transitive_l tr hV) fV bx).2
     balance [ot.transitive, vr.ordinal_height_l, (vals b x bx).1])
-  obtain_dep ⟨A,rA⟩ := ZF.exists_range_of_setFunction Z I ff.1 ff.2.1
+  obtainₛ A, rA := ⟪ranₛ(F)⟫
   obtain_dep ⟨β,βη,upper⟩ := (reg.range_bounded_of_domain_mem Z I wη ff rA).exists_bound
   obtain_dep ⟨γ,γη,βγ⟩ := reg.isLimitOrdinal.2.2 β βη
   have ord := reg.isCardinal.1.mem γη
@@ -99,16 +99,16 @@ private set_predicate It_vstrict_d / it_vstrict_m (C R θ F) in M :=
   ⟪∀ u ∈ C, ∀ v ∈ C, ∀ a ∈ θ, ∀ b ∈ θ,
     rd_entry0_sat_l(u,v,R) → rd_entry0_sat_l(u,a,F) → rd_entry0_sat_l(v,b,F) → a ∈ b⟫
 
-private theorem it_vnode_delta_l {n} (ω γ B u i f D : Term n) : (it_vnode_m ω γ B u i f D).IsDelta0 :=
+private theoremₛ it_vnode_delta_l {n} (ω γ B u i f D : Term n) : (it_vnode_m ω γ B u i f D).IsDelta0 :=
   .conj (kpair0_delta_l ..) (.conj (.mem ..) (.conj (fn0_delta_l ..)
     (.conj (.forallMem _ (.conj (.mem ..) (.mem ..))) (.forallMem _ (.imp (.mem ..) (.mem ..))))))
 
-private theorem it_vedge_delta_l {n} (T B γ u v i j f g : Term n) : (it_vedge_m T B γ u v i j f g).IsDelta0 :=
+private theoremₛ it_vedge_delta_l {n} (T B γ u v i j f g : Term n) : (it_vedge_m T B γ u v i j f g).IsDelta0 :=
   .conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (.mem ..) (.conj (rd_entry0_delta_l ..)
     (.forallMem _ (.imp (.mem ..) (.forallMem _ (.forallMem _
       (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.mem ..))))))))))
 
-private theorem it_vstrict_delta_l {n} (C R θ F : Term n) : (it_vstrict_m C R θ F).IsDelta0 :=
+private theoremₛ it_vstrict_delta_l {n} (C R θ F : Term n) : (it_vstrict_m C R θ F).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
     (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.mem ..)))))))
 
@@ -135,8 +135,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 根中的全载体定律和严格秩，经原复制图在目标中仍可逐项使用。
     只有外层全称作相对化；用于读图与严格比较的矩阵是 Δ₀。 -/
-theorem it_vector_image_l
-    {ω c d X S Y V j T B γ C R θ F T' B' γ' C' R' θ' F' : M.Domain}
+theoremₛ it_vector_image_l
+    {ω c d X S Y V j T B γ C R θ F T' B' γ' C' R' θ' F'}
     (hw : M.IsOmega ω) (hx : M.TransitiveSet X) (hy : M.TransitiveSet Y)
     (mx : Smem_d I c X S) (my : Smem_d I d Y V) (map : Smap_d I ω c d X Y j)
     (wX : M.mem ω X)
@@ -147,7 +147,7 @@ theorem it_vector_image_l
     (fn : Fn0_d C θ F)
     (strict : ∀ u v a b, Rd_entry_d u v R → Rd_entry_d u a F → Rd_entry_d v b F → M.mem a b) :
     It_vlocal_d Y ω T' B' γ' C' R' θ' F' := by
-  obtain_dep ⟨z,hz⟩ := KP.exists_empty (ZF.modelsKP Z)
+  obtainₛ z, hz := ⟪∅[M]⟫
   have hwj := map.omega_l I Z hw hx hy mx my wX
   let nx : Nonempty {a // M.mem a X} := ⟨⟨ω,wX⟩⟩
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨ω,map.1.1.output_mem_of_pairMember hwj⟩⟩
@@ -229,8 +229,8 @@ private set_predicate It_vvalue_d / it_vvalue_m (o G H F i a) in M using Z.1 :=
     kpair0_sat_l(v,i,f) ∧ rd_entry0_sat_l(F,E,k) ∧ rd_entry0_sat_l(v,a,E)⟫
 
 /-- 同一根秩函数在每个实际复制结点求值，得到一张内部 `ω` 长的严格下降序数图。 -/
-theorem it_vector_descent_l (CM : M.Models ZFC)
-    {ω T Q G B δ H A o z W S τ P K γ C R θ F : M.Domain}
+theoremₛ it_vector_descent_l (CM : M.Models ZFC)
+    {ω T Q G B δ H A o z W S τ P K γ C R θ F}
     (vectors : It_desc_vectors_d Z ω T Q G B δ H A) (diagram : It_diagram_d I ω ω T Q G)
     (root : Ep_source_d I ω ω K W S) (mW : Smem_d I z W S) (oz : Rd_entry_d o z Q)
     (cl : Ec_closed_d τ W) (power : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ)

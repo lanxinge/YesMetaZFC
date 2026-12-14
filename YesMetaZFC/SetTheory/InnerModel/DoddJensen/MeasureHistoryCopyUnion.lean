@@ -11,8 +11,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_copy_record_union_l (Z : M.Models ZF)
-    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β init : M.Domain}
+theoremₛ dj_copy_record_union_l (Z : M.Models ZF)
+    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β init}
     (s : Dj_history_d (ZF.modelsKP Z) D₀ X₀ V₀ α L₀ Q₀ G₀ K₀ U₀)
     (t : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U) (lim : M.IsLimitOrdinal β)
     (old : ∀ γ, M.mem γ β → ∃ J, Dj_copy_record_d (ZF.modelsKP Z) γ Q₀ G₀ K₀ U₀ Q G K U init J) :
@@ -25,12 +25,12 @@ theorem dj_copy_record_union_l (Z : M.Models ZF)
     (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest)}
   have sat γ J : φ.denote ρ γ J ↔ Record γ J := by
     simp only [φ,schema_read,dj_copy_record_sat_l k]; rfl
-  obtain_dep ⟨C,cC⟩ := ZF.exists_functionalImageOn Z φ ρ β
-    (fun γ hg => (old γ hg).imp fun J h => (sat γ J).mpr h)
-    (fun γ hg J J' h h' => Dj_copy_record_d.unique_l Z s t (lim.1.mem hg) ((sat γ J).mp h) ((sat γ J').mp h'))
-  obtain_dep ⟨J,hJ⟩ := KP.exists_union k C
+  obtainₛ C, cC := ⟪γ ∈ β ↦ J | sat(γ, J)⟫
+  case total => exact old
+  case unique => exact fun γ hg J J' h h' => Dj_copy_record_d.unique_l Z s t (lim.1.mem hg) h h'
+  obtainₛ J, hJ := ⟪⋃C⟫
   have record F : M.mem F C ↔ ∃ γ, M.mem γ β ∧ Record γ F :=
-    (cC F).trans (exists_congr fun γ => and_congr_right fun _ => sat γ F)
+    cC F
   have spec {i f} : Rd_entry_d i f J ↔ ∃ γ F, M.mem γ β ∧ Record γ F ∧ Rd_entry_d i f F := by
     constructor
     · rintro ⟨p,ip,pJ⟩

@@ -11,7 +11,7 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 从同一末端档案读出真实根腿。新参数沿这条腿运输原见证实数，再由包含上传到工作条件。 -/
-theorem Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
+theoremₛ Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
     {ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V : W[P.src,P.R].Domain}
     (h : Cl_native_terminal_d CM P ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V)
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
@@ -54,11 +54,8 @@ theorem Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : Co_
   exact ⟨⟨x.val,hx⟩,pw ▸ out⟩
 
 /-- 末端参数满足原条件的相对构造条款，可以用同一载体及同一理想生成新的条件码。 -/
-theorem Cl_native_terminal_d.condition_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
-    {ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V : W[P.src,P.R].Domain}
-    (h : Cl_native_terminal_d CM P ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V)
-    (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (chain : M.IsSetFunction I E.val) (domain : M.IsDomainOf I ω E.val)
+theoremₛ Cl_native_terminal_d.condition_l ..
+    (h wω zz wf hw chain) (domain : M.IsDomainOf I ω E.val)
     (roots : ∀ i p, Rd_entry_d i p E.val → Nonempty (Co_pmax_condition_d Z ω Ω z p)) :
     ∃ q', ∃ P' : Co_pmax_condition_d Z ω Ω z q',
       P'.D = P.D ∧ P'.k.val = P.k.val ∧ P'.J.val = P.J.val ∧ P'.a.val = b.val := by

@@ -21,7 +21,7 @@ set_predicate Cr_force_cover_fields_d / cr_force_cover_fields_m (P Q w Y F T S) 
     check_sat_l(b,T,τ[3]) ∧ check_sat_l(b,S,τ[4]) ∧
       force_at_anchor_sat_l(τ,P,Q,P,b,b))⟫
 
-theorem cr_force_cover_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P Q w Y F T S : Term n) :
+theoremₛ cr_force_cover_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P Q w Y F T S : Term n) :
     Formula.satisfies ρ (cr_force_cover_fields_m P Q w Y F T S) ↔
       Cr_force_cover_d (P.eval ρ) (Q.eval ρ) (w.eval ρ) (Y.eval ρ) (F.eval ρ) (T.eval ρ) (S.eval ρ) := by
   rw [cr_force_cover_read_l hE,Cr_force_cover_fields_d,Cr_force_cover_d]
@@ -37,7 +37,7 @@ theorem cr_force_cover_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P Q w Y F 
 noncomputable def cr_force_cover_m : Formula 1 7 :=
   cr_force_cover_fields_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
 
-theorem cr_force_cover_closed_l : cr_force_cover_m.FreeClosed := by
+theoremₛ cr_force_cover_closed_l : cr_force_cover_m.FreeClosed := by
   balance [cr_force_cover_fields_m_freeClosed, Eq.refl]
 
 /-! ## 可数反射保留指定传递源中的原力迫覆盖 -/
@@ -59,10 +59,10 @@ private noncomputable def cr_rank_cover_args_l : Fin 7 → Fin 11 := fun i => [4
 private noncomputable def cr_rank_cover_m : Formula 1 11 :=
   lr_rel_m cr_force_cover_m (.bound 0) (fun i => .bound (cr_rank_cover_args_l i))
 
-private theorem cr_rank_cover_closed_l : cr_rank_cover_m.FreeClosed :=
+private theoremₛ cr_rank_cover_closed_l : cr_rank_cover_m.FreeClosed :=
   lr_rel_closed_l _ cr_force_cover_closed_l _ _ rfl fun _ => rfl
 
-private theorem cr_rank_cover_sat_l (ρ : Env M 11)
+private theoremₛ cr_rank_cover_sat_l (ρ : Env M 11)
     (src : Smem_d I (ρ.bound 1) (ρ.bound 0) (ρ.bound 2)) (tr : M.TransitiveSet (ρ.bound 0))
     (a : Fin 7 → (smdl_structure_l I (R := ρ.bound 2) src.1.2.1).Domain)
     (eq : ∀ i, (a i).val = ρ.bound (cr_rank_cover_args_l i))
@@ -82,7 +82,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两棵低秩树的覆盖由实际外部 ZFC 背景下传到含它们的传递 ZFC 源。
     外部可达性只涉及该源，反射后仍沿子结构成员关系保持。 -/
-theorem Cr_force_cover_d.pull_l {X c R : M.Domain}
+theoremₛ Cr_force_cover_d.pull_l {X c R}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (w P Q H Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (hw : M.IsOmega w.val) (cert : Zc_model_d I w.val c X R)
@@ -200,7 +200,7 @@ noncomputable def Cr_generic_source_d {ω : M.Domain} (hw : M.IsOmega ω) (c W P
 
 /-- 同一可数传递源保留原互补树的覆盖力迫、Woodin 性与原坍缩偏序。
     小坍缩的滤子在地面用这个源的实际可数枚举生成，供后续全部实数任务共用。 -/
-theorem Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ : M.Domain}
+theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
     (rank : Cr_rank_cover_d CM κ W c R ω P Q H Y F T S)
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (hζ : M.mem ζ W)
     (wd : Woodin_d I ζ) (wη : M.mem ω η) (ηζ : M.mem η ζ)
@@ -301,7 +301,7 @@ theorem Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ : M.Domain}
     ((move (.mem (.bound 1) (.bound 2)) (by simp [Definitional.Formula.FreeClosed])).mpr
       ((Formula.satisfies_mem_iff τ (.bound 1) (.bound 2)).mpr ((@image_member_l K M Subtype.val ki kf b k).mp ηζ)))
   let H₀ : K.Domain := ⟨H,rank.witness_mem⟩
-  obtain ⟨Y₀,pair₀⟩ := ZF.exists_cartesianProduct ZK J' w H₀
+  obtainₛ Y₀, pair₀ := ⟪w × H₀⟫ using J'
   have ip := image_product_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) Subtype.val ki kf pair₀
   have ey : Y₀ = y := ki (Z.1.eq_of_same_members Y₀.val Y (fun v => (ip v).trans (pair v).symm))
   have pairK : K.IsCartesianProduct J' y w H₀ := ey ▸ pair₀

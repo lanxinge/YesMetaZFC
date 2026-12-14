@@ -11,7 +11,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_stage_directed_l (Z : M.Models ZF) {D Y F U b : M.Domain}
+theoremₛ dj_stage_directed_l (Z : M.Models ZF) {D Y F U b}
     (ob : M.IsOrdinal b) (lev : Ja_value_d F b Y) (dY : M.mem D Y) (cut : Ra_cut_d F Y U)
     (cover : ∀ x y, M.mem x Y → M.mem y Y → ∃ X W,
       Dj_stage_d D X W ∧ Ra_cut_d F X W ∧ M.MemberSubset X Y ∧ M.mem x X ∧ M.mem y X) :
@@ -56,8 +56,8 @@ theorem dj_stage_directed_l (Z : M.Models ZF) {D Y F U b : M.Domain}
     exact ⟨A, out trace sub ha, all⟩
 
 /-- 同一谓词上实际可迭代层的非空集，在层号的并处给出前鼠模型。 -/
-theorem dj_stage_sup_l (Z : M.Models ZF) {D F I b Y : M.Domain}
-    (hne : ∃ a, M.mem a I) (hb : M.IsUnionOf b I) (lev : Ja_value_d F b Y)
+theoremₛ dj_stage_sup_l (Z) {D F I b Y}
+    (hne : ∃ a, M.mem a I) (hb : M.IsUnionOf b I) (lev)
     (rows : ∀ a, M.mem a I → M.IsOrdinal a ∧ ∃ X W,
       Ja_value_d F a X ∧ Ra_cut_d F X W ∧ Dj_iterable_d (ZF.modelsKP Z) D X W) :
     ∃ U, Ra_cut_d F Y U ∧ Dj_stage_d D Y U ∧

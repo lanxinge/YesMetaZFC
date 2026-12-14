@@ -9,7 +9,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在实际共同常值图上，成员关系直接由同一个商关系与坍塌读出。 -/
-theorem cl_common_member_l {δ X U R G c P C T V e j x y a b : M.Domain}
+theoremₛ cl_common_member_l {δ X U R G c P C T V e j x y a b}
     (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R) (model : Rp_model_d I δ X U R c G P C T)
     (iso : Wc_iso_d C T V e)
     (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
@@ -26,12 +26,12 @@ local_alias "K₀" => ZF.modelsKP Z₀
 local_alias "I₀" => kp_pair_l K₀
 
 /-- 用同一张共同常值图读取每行，所得后继载体正是原始行的传递像。 -/
-theorem Cl_limit_row_table_d.row_image_l
-    {ω Ω z δ a E F N J X U G P C T D k b B V e j i Y Y' A : M.Domain}
+theoremₛ Cl_limit_row_table_d.row_image_l
+    {ω Ω z δ a E F N J X U G P C T D k b B V e j i Y Y' A}
     (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (map : Rp_map_d I₀ δ X U G P C) (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B)
-    (iso : Wc_iso_d C T V e) (fn : M.IsSetFunctionFromTo I₀ j X V)
-    (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
+    (iso) (fn : M.IsSetFunctionFromTo I₀ j X V)
+    (read)
     (iy : Rd_entry_d i Y N) (iy' : Rd_entry_d i Y' D) (ya : Rd_entry_d Y A j) :
     ∃ σ, Wc_iso_d Y' T A σ ∧ ∀ x y, Rd_entry_d x y σ ↔ M.mem x Y' ∧ Rd_entry_d x y e := by
   obtain_dep ⟨f,p,A',σ,fp,fc,pa,localIso,keep⟩ := raw.collapsed_row_l hw h iso iy iy'
@@ -42,15 +42,12 @@ theorem Cl_limit_row_table_d.row_image_l
 
 /-- 同时后继的全部载体及理想以背景中的两张实际函数图收集。
     同一坍塌保持行间理想迹及上行中的计数单射，新并模型等于整个共同商的传递像。 -/
-theorem Cl_limit_row_table_d.row_images_l
-    {ω Ω z δ a E F N J X U R G c P C T D k b B β V e j : M.Domain}
-    (hw : M.IsOmega ω) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (u : Sf_ultra_d X δ U) (rel : Rd_fun_d .mem X X X R)
+theoremₛ Cl_limit_row_table_d.row_images_l
+    {ω Ω z δ a E F N J X U R G c P C T D k b B β V e j}
+    (hw h u rel)
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
     (model : Rp_model_d I₀ δ X U R c G P C T)
-    (raw : Cl_raw_row_table_d CM ω δ N C T P G D k b B)
-    (iso : Wc_iso_d C T V e) (fn : M.IsSetFunctionFromTo I₀ j X V)
-    (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
+    (raw iso fn read)
     (κβ : Rd_entry_d δ β j) (count : M.CardinalLessOrEqual I₀ β ω) :
     ∃ N' J', M.IsSetFunctionFromTo I₀ N' ω V ∧ M.IsSetFunctionFromTo I₀ J' ω V ∧
       (∀ i A, Rd_entry_d i A N' ↔ ∃ Y, Rd_entry_d i Y N ∧ Rd_entry_d Y A j) ∧
@@ -74,8 +71,8 @@ theorem Cl_limit_row_table_d.row_images_l
     obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
     obtain_dep ⟨_,_,_,src,_⟩ := h.theory i Y L iy il
     exact ⟨L,(h.union L).mpr ⟨i,iw,Y,iy,src.ideal_mem⟩,il⟩
-  obtain_dep ⟨N',n',nn⟩ := ZF.exists_compositionFunction Z₀ I₀ source fn
-  obtain_dep ⟨J',j',jj⟩ := ZF.exists_compositionFunction Z₀ I₀ ideals fn
+  obtainₛ N', n', nn := ⟪j ∘ N⟫ via source, fn
+  obtainₛ J', j', jj := ⟪j ∘ J⟫ via ideals, fn
   have carrier i A : Rd_entry_d i A N' ↔ ∃ Y, Rd_entry_d i Y N ∧ Rd_entry_d Y A j :=
     (nn i A).trans (and_iff_right_of_imp fun ⟨_,iy,_⟩ => source.input_mem_of_pairMember iy)
   have ideal i L : Rd_entry_d i L J' ↔ ∃ J₀, Rd_entry_d i J₀ J ∧ Rd_entry_d J₀ L j :=

@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_graph_d.application_l {ω c' Y S Γ H k N T z L J O Z A p V W r c₂ C W' j α : M.Domain}
+theoremₛ Er_graph_d.application_l {ω c' Y S Γ H k N T z L J O Z A p V W r c₂ C W' j α}
     (hω : M.IsOmega ω) (model : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S) (collection : Sc_collection_d I ω Y S)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)

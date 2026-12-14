@@ -23,7 +23,7 @@ noncomputable def ClosedRows (rules : List Rule) (rows : List Nat) : Prop :=
 noncomputable def Acceptance (rules : List Rule) (root : Nat) : Prop :=
   ∃ rows, root ∈ rows ∧ ClosedRows rules rows
 
-theorem ClosedRows.flatten {rules : List Rule} (rows : List (List Nat))
+theoremₛ ClosedRows.flatten {rules} (rows : List (List Nat))
     (hRows : ∀ part, part ∈ rows → ClosedRows rules part) : ClosedRows rules rows.flatten := by
   intro root hRoot
   obtain_dep ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
@@ -31,7 +31,7 @@ theorem ClosedRows.flatten {rules : List Rule} (rows : List (List Nat))
   exact_pack ⟨rule, hRule, values, hBound, hHead, hGuards,
     fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, by balance [hPremises]⟩⟩
 
-theorem Acceptance.of_rule {rules : List Rule} (rule : Rule) (hRule : rule ∈ rules)
+theoremₛ Acceptance.of_rule {rules} (rule : Rule) (hRule : rule ∈ rules)
     (values : Fin rule.arity → Nat)
     (hBound : ∀ i, values i ≤ rule.head.eval values)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
@@ -98,7 +98,7 @@ inductive Rejection (rules : List Rule) : Nat → Prop where
       (childRejections : ∀ child, children child → Rejection rules child) :
       Rejection rules root
 
-theorem Rejection.of_rule {rules : List Rule} (root : Nat)
+theoremₛ Rejection.of_rule {rules} (root : Nat)
     (reject : ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ root) → root = rule.head.eval values →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
@@ -106,10 +106,10 @@ theorem Rejection.of_rule {rules : List Rule} (root : Nat)
     Rejection rules root :=
   .intro root (Rejection rules) reject (fun _ h => h)
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (rules : List Rule) (root : Nat) (rows : List Nat)
+    (rules : List Rule) (root) (rows : List Nat)
     (hRoot : root ∈ rows) (hRows : ClosedRows rules rows) :
     Derives T [] (condition rules (numₘ(root) : Code)) := by
   apply ObjectTrace.positive S hPower (step rules) ωₘ (numₘ(root))
@@ -128,9 +128,9 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
       ⟨premise.eval values, hPremises premise hPremise, rfl⟩)
 
 /-- 拒绝证书在任意上下文、任意对象轨迹处排除根行。 -/
-theorem Rejection.not_member {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    {rules : List Rule} {root : Nat} (rejection : Rejection rules root)
-    {free : SetContext} {Γ : Context signature free} (trace : SetOpenTerm free)
+theoremₛ Rejection.not_member .. (C) (A : ArithmeticSupport T)
+    {rules} {root} (rejection : Rejection rules root)
+    {free} {Γ} (trace : SetOpenTerm free)
     (hClosed : Derives T Γ (ObjectTrace.closed (step rules) trace)) :
     Derives T Γ (¬ₘ ((numₘ(root)) ∈ₘ trace)) := by
   induction rejection with
@@ -151,20 +151,19 @@ theorem Rejection.not_member {T : SetTheory} (C : CertificateCore T) (A : Arithm
         (FirstOrder.Derives.assumption List.mem_cons_self))
       (FirstOrder.Derives.context_weaken_cons hStepNeg)
 
-theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    {rules : List Rule} {root : Nat} (rejection : Rejection rules root) :
+theoremₛ negative .. (C A) (rejection) :
     Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) :=
   ObjectTrace.negative (step rules) ωₘ root
     (fun _ trace hClosed => rejection.not_member C A trace hClosed)
 
 /-- 有良基下降的失败分支可直接组装拒绝证书；rank 仅用于元层终止证明。 -/
-theorem Rejection.of_rank (rules : List Rule) (bad : Nat → Prop) (rank : Nat → Nat)
+theoremₛ Rejection.of_rank (rules) (bad : Nat → Prop) (rank : Nat → Nat)
     (hStep : ∀ root, bad root → ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ root) → root = rule.head.eval values →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
       ∃ premise, premise ∈ rule.premises ∧ bad (premise.eval values) ∧
         rank (premise.eval values) < rank root)
-    (root : Nat) (hBad : bad root) : Rejection rules root := by
+    (root) (hBad : bad root) : Rejection rules root := by
   apply Rejection.intro root (fun child => bad child ∧ rank child < rank root)
   · exact hStep root hBad
   · intro child hChild

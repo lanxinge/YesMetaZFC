@@ -21,7 +21,7 @@ set_predicate Il_history_bad0_d / il_history_bad0_m (S ω L C α T Q G z κ J H 
     It_map0_d(G,z,i,j) ∧ rd_entry0_sat_l(a,b,j) ∧ rd_entry0_sat_l(i,c,Q) ∧ Smdl0_d(c,X,R) ∧
     Il_descent0_d(ω,X,R,b,f)⟫
 
-theorem il_history_bad0_delta_l {n} (S ω L C α T Q G z κ J H D W A U B i a b f : Term n) :
+theoremₛ il_history_bad0_delta_l {n} (S ω L C α T Q G z κ J H D W A U B i a b f : Term n) :
     (il_history_bad0_m S ω L C α T Q G z κ J H D W A U B i a b f).IsDelta0 := by
   refine .conj (il_history0_delta_l ..) (.conj (.mem _ _) ?_)
   iterate 4 apply Formula.IsDelta0.existsMem
@@ -33,7 +33,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在已检验的历史上，窗口由指定地面元素和原根箭头给定。任何被接受的下降码都属于该窗口。 -/
-theorem Il_history0_d.bad_code_l {S ω L C α T Q G z κ J H D W A U B i a b f j c X R : M.Domain}
+theoremₛ Il_history0_d.bad_code_l {S ω L C α T Q G z κ J H D W A U B i a b f j c X R}
     (hist : Il_history0_d kp S ω L C α T Q G z κ J H D W A U B)
     (iα : M.mem i α) (ji : It_map_d G z i j) (ab : Rd_entry_d a b j)
     (ic : Rd_entry_d i c Q) (m : Smdl_d I c X R) :
@@ -59,10 +59,8 @@ theorem Il_history0_d.bad_code_l {S ω L C α T Q G z κ J H D W A U B i a b f j
       it_map0_iff_l.mpr ji,ab,ic,(smdl0_iff_l kp).mpr m,descent⟩
 
 /-- 对原编码窗口，实际坏子集与同一整条历史上接受的下降档案等价。 -/
-theorem Il_history0_d.bad_window_l {S ω L C α T Q G z κ J H D W A U B i a b j c X R : M.Domain}
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (hist : Il_history0_d kp S ω L C α T Q G z κ J H D W A U B)
-    (iα : M.mem i α) (ji : It_map_d G z i j) (ab : Rd_entry_d a b j)
-    (ic : Rd_entry_d i c Q) (m : Smdl_d I c X R) :
+theoremₛ Il_history0_d.bad_window_l ..
+    (hw : M.IsOmega ω) (dc : Dc_d I ω) (hist iα ji ab ic m) :
     ∃ E, (∀ x, M.mem x E ↔ M.mem x X ∧ Rd_entry_d x b R) ∧
       (¬ Wf_rel_d E R ↔ ∃ f, Il_history_bad0_d kp S ω L C α T Q G z κ J H D W A U B i a b f) := by
   obtain_dep ⟨E,cut,desc⟩ := il_window_descent0_l Z hw dc (X := X) (R := R) (b := b)
@@ -88,17 +86,17 @@ private noncomputable def il_bad_root_m : Formula 1 23 :=
   .conj (rt_tuple0_m (fun i : Fin 22 => .bound i.castSucc) (.bound (Fin.last 22)))
     (il_bad_cols_m (fun i => .bound i.castSucc))
 
-theorem il_bad_cols_delta_l {n} (w : Fin 22 → Term n) : (il_bad_cols_m w).IsDelta0 :=
+theoremₛ il_bad_cols_delta_l {n} (w : Fin 22 → Term n) : (il_bad_cols_m w).IsDelta0 :=
   .conj (.mem _ _) (.conj (.forallMem _ .falsum)
     (.conj (rd_entry0_delta_l ..) (.conj (KP.succ0_delta_l ..) (il_history_bad0_delta_l ..))))
 
-private theorem il_bad_root_delta_l : il_bad_root_m.IsDelta0 :=
+private theoremₛ il_bad_root_delta_l : il_bad_root_m.IsDelta0 :=
   .conj (rt_tuple0_delta_l ..) (il_bad_cols_delta_l _)
 
-private theorem il_bad_root_closed_l : il_bad_root_m.FreeClosed :=
+private theoremₛ il_bad_root_closed_l : il_bad_root_m.FreeClosed :=
   ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,il_bad_cols_m_freeClosed _ (fun _ => rfl)⟩
 
-private theorem il_bad_root_sat_l (kp : M.Models KP) (ρ : Env M 23) :
+private theoremₛ il_bad_root_sat_l (kp : M.Models KP) (ρ : Env M 23) :
     Formula.satisfies ρ il_bad_root_m ↔
       Rt_tuple_d (fun i : Fin 22 => ρ.bound i.castSucc) (ρ.bound (Fin.last 22)) ∧
       Il_bad_cols_d kp (fun i => ρ.bound i.castSucc) := by
@@ -116,8 +114,8 @@ noncomputable def Il_bad_number_d (I : kpair_convention_l.Interpretation M) (D R
 noncomputable def il_bad_query_m : Nr_formula 23 :=
   nr_compile_m il_bad_root_m il_bad_root_closed_l
 
-theorem il_bad_query_l (I : kpair_convention_l.Interpretation M)
-    {ω D R o : M.Domain} {v : Fin 22 → M.Domain} (sub : M.MemberSubset D ω) :
+theoremₛ il_bad_query_l (I : kpair_convention_l.Interpretation M)
+    {ω D R o} {v} (sub : M.MemberSubset D ω) :
     il_bad_query_m.denote (fun x => M.mem x ω) (fun x => M.mem x D)
       (fun x y => M.PairMember I x y R) (Fin.lastCases o v) ↔ Il_bad_number_d I D R o v := by
   balance [nr_compile_sat_l]
@@ -131,11 +129,11 @@ noncomputable def Il_bad_real_d (I : kpair_convention_l.Interpretation M) (ω b 
 noncomputable def il_bad_number_m {n} (D R o : Term n) (v : Fin 22 → Term n) : Formula 1 n :=
   rr_rel0_m il_bad_root_m D R (Fin.lastCases o v)
 
-theorem il_bad_number_delta_l {n} (D R o : Term n) (v : Fin 22 → Term n) :
+theoremₛ il_bad_number_delta_l {n} (D R o : Term n) (v : Fin 22 → Term n) :
     (il_bad_number_m D R o v).IsDelta0 :=
   rr_rel0_delta_l ..
 
-theorem il_bad_number_closed_l {n} (D R o : Term n) (v : Fin 22 → Term n)
+theoremₛ il_bad_number_closed_l .. (D R o v)
     (d0 : D.freeSupport = []) (r0 : R.freeSupport = []) (o0 : o.freeSupport = [])
     (v0 : ∀ i, (v i).freeSupport = []) : (il_bad_number_m D R o v).FreeClosed := by
   refine rr_rel0_closed_l _ il_bad_root_closed_l D R (Fin.lastCases o v) d0 r0 ?_
@@ -145,8 +143,8 @@ theorem il_bad_number_closed_l {n} (D R o : Term n) (v : Fin 22 → Term n)
   · simpa only [Fin.lastCases_last] using o0
   · simpa only [Fin.lastCases_castSucc] using v0 j
 
-theorem il_bad_number_sat_l (ext : Extensional M) (I : kpair_convention_l.Interpretation M)
-    {n} (ρ : Env M n) (D R o : Term n) (v : Fin 22 → Term n) :
+theoremₛ il_bad_number_sat_l (ext : Extensional M) (I)
+    .. (ρ : Env M n) (D R o v) :
     Formula.satisfies ρ (il_bad_number_m D R o v) ↔
       Il_bad_number_d I (D.eval ρ) (R.eval ρ) (o.eval ρ) (fun i => (v i).eval ρ) := by
   let t : Fin 23 → Term n := Fin.lastCases o v
@@ -161,8 +159,8 @@ theorem il_bad_number_sat_l (ext : Extensional M) (I : kpair_convention_l.Interp
 
 /-- 在固定数字载体和边图上，成员满映射双向保持同一根检验。
     两侧只用外延性和实际 Kuratowski 配对。 -/
-theorem il_bad_number_image_l {N : Structure.{u}} (ext : Extensional M) (ext' : Extensional N)
-    (I : kpair_convention_l.Interpretation M) (J : kpair_convention_l.Interpretation N)
+theoremₛ il_bad_number_image_l {N : Structure.{u}} (ext) (ext' : Extensional N)
+    (I) (J : kpair_convention_l.Interpretation N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ x y, N.mem y (e x) ↔ ∃ z, M.mem z x ∧ e z = y)
     (D R o : M.Domain) (v : Fin 22 → M.Domain) :
@@ -178,7 +176,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 给定原根及确切的末阶段，实际坏窗口的下降图进入同一份待编码的根记录。 -/
-theorem Il_history0_d.bad_cols_l {S ω L C α T Q G z κ J H D W A U B i a b j c X R c₀ : M.Domain}
+theoremₛ Il_history0_d.bad_cols_l {S ω L C α T Q G z κ J H D W A U B i a b j c X R c₀}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (hist : Il_history0_d kp S ω L C α T Q G z κ J H D W A U B)
     (zα : M.mem z α) (zero : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c₀ Q) (last : M.SuccessorOf α i)
     (ji : LargeCardinal.It_map_d G z i j) (ab : Rd_entry_d a b j) (ic : Rd_entry_d i c Q) (m : Smdl_d I c X R) :
@@ -190,7 +188,7 @@ theorem Il_history0_d.bad_cols_l {S ω L C α T Q G z κ J H D W A U B i a b j c
 
 /-- 一旦给出了实际传递同构，数字检验恰好读出同一根记录与其中的坏历史。
     读法不对原迭代的模型成员关系附加良基性。 -/
-theorem il_bad_real_check_l (k : M.Models KP) {D R B F o p : M.Domain} {v w : Fin 22 → M.Domain}
+theoremₛ il_bad_real_check_l (k : M.Models KP) {D R B F o p : M.Domain} {v w : Fin 22 → M.Domain}
     (oD : M.mem o D)
     (iso : Wc_iso_d D R B F) (root : Rd_entry_d o p F) (edge : ∀ i, Rd_entry_d (v i) (w i) F) :
     Il_bad_number_d (kp_pair_l k) D R o v ↔ Rt_tuple_d w p ∧ Il_bad_cols_d k w := by
@@ -211,7 +209,7 @@ local_alias "I'" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 从通过统一检验的实际历史构造单一实数。固定传递参数逐点保留，其他档案先取可数副本，
     再与所有列一起编码；同一个实数的数字关系检验成功。 -/
-theorem il_bad_history_real_l {ω A U p₀ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_bad_history_real_l {ω A U p₀ : M.Domain} (hw)
     (trU : M.TransitiveSet U) (trA : M.TransitiveSet A) (sizeA : M.CardinalLessOrEqual I' A ω)
     (aU : M.MemberSubset A U) {v : Fin 22 → M.Domain} (vU : ∀ i, M.mem (v i) U)
     (pU : M.mem p₀ U) (tuple : Rt_tuple_d v p₀) (hist : Il_bad_cols_d kp' v) :

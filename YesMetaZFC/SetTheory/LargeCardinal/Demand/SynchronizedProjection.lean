@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem td_sync_bit_iff_l {J K D ω a b c d e q i : M.Domain}
+private theoremₛ td_sync_bit_iff_l {J K D ω a b c d e q i}
     (inj : M.IsSetInjectionFromTo I J D ω) (tuple : Rt_tuple_d (fun v : Fin 5 => [a,b,c,d,e].get v) q)
     (qi : Rd_entry_d q i J) : Td_sync_bit_d J K a b c d e ↔ M.mem i K := by
   refine ⟨?_,fun h => ⟨q,i,tuple,qi,h⟩⟩
@@ -17,7 +17,7 @@ private theorem td_sync_bit_iff_l {J K D ω a b c d e q i : M.Domain}
   obtain rfl := rt_tuple_unique_l Z.1 tuple tuple'
   exact inj.1.1.2 q i' i qi' qi ▸ h
 
-private theorem td_sync_mark_bound_l {ω F L A B T h n u p i : M.Domain}
+private theoremₛ td_sync_mark_bound_l {ω F L A B T h n u p i}
     (t : Td_mark_tree_d Z ω F L A B T) (fh : M.IsSetFunctionFromTo I h ω A)
     (nu : Rd_entry_d n u h) (up : KPair_d M u p i) : M.mem p F ∧ M.mem i ω := by
   obtain_dep ⟨q,qF,j,jw,uq⟩ := (t.alphabet u).mp (fh.output_mem_of_pairMember nu)
@@ -25,12 +25,12 @@ private theorem td_sync_mark_bound_l {ω F L A B T h n u p i : M.Domain}
   exact ⟨qF,jw⟩
 
 /-- 节点位恰好读取该标记阶段的原节点，包括编号的实际原像及全部有限实数位。 -/
-theorem Td_sync_tables_d.node_iff_l {ω o A S C V ν c X T Q G E B f w x h k n a u l p i : M.Domain}
-    {μ : Td_mark_context_m M} {b : Td_sync_tables_m M}
+theoremₛ Td_sync_tables_d.node_iff_l {ω o A S C V ν c X T Q G E B f w x h k n a u l p i}
+    {μ} {b}
     (tables : Td_sync_tables_d Z ω o A S C ν b) (hw : M.IsOmega ω)
     (pool : Td_mark_pool_d Z ω o c X C V μ) (objects : M.IsSetInjectionFromTo I ν V ω)
     (trace : Td_mark_trace_d Z ω μ.L h f B T Q G E)
-    (col : Td_sync_columns_d Z ω μ.Y w x h k) (row : Td_sync_at_d w n a u l) (up : KPair_d M u p i) :
+    (col : Td_sync_columns_d Z ω μ.Y w x h k) (row : Td_sync_at_d w n a u l) (up) :
     Td_sync_node_d ω μ.L b.ζ b.τ b.J b.N w n u l ↔
       ∃ y v, Rd_entry_d y l ν ∧ KPair_d M v i y ∧ It_prefix_test_d Z ω o Q G B A S x n v := by
   obtain_dep ⟨na,nu,nl⟩ := (col.rows n a u l).mp row
@@ -68,13 +68,12 @@ theorem Td_sync_tables_d.node_iff_l {ω o A S C V ν c X T Q G E B f w x h k n a
     exact_pack ⟨p,i,s,σ,x₀,d,up,ps,sσ,by balance [Iff.mpr, col.real_iff_l] ,xd,bit.mpr ((test yl yv).mpr good)⟩
 
 /-- 过渡位只用较晚历史读取原嵌入。早晚两个代表均使用同一对象单射。 -/
-theorem Td_sync_tables_d.edge_iff_l {ω o A S C V ν c X T Q G E B f h n m u v p q i j k l y z a b : M.Domain}
-    {μ : Td_mark_context_m M} {e : Td_sync_tables_m M}
+theoremₛ Td_sync_tables_d.edge_iff_l {ω o A S C V ν c X T Q G E B f h n m u v p q i j k l y z a b}
+    {μ} {e}
     (tables : Td_sync_tables_d Z ω o A S C ν e)
-    (pool : Td_mark_pool_d Z ω o c X C V μ) (objects : M.IsSetInjectionFromTo I ν V ω)
-    (trace : Td_mark_trace_d Z ω μ.L h f B T Q G E)
-    (fh : M.IsSetFunctionFromTo I h ω μ.Y) (nu : Rd_entry_d n u h) (mv : Rd_entry_d m v h)
-    (up : KPair_d M u p i) (vq : KPair_d M v q j) (yk : Rd_entry_d y k ν) (zl : Rd_entry_d z l ν)
+    (pool objects trace)
+    (fh : M.IsSetFunctionFromTo I h ω μ.Y) (nu) (mv : Rd_entry_d m v h)
+    (up) (vq : KPair_d M v q j) (yk : Rd_entry_d y k ν) (zl : Rd_entry_d z l ν)
     (ay : KPair_d M a i y) (bz : KPair_d M b j z) :
     Td_sync_edge_d μ.L e.ζ e.J e.E u v k l ↔ It_prefix_link_d Z Q G a b := by
   have ht := pool.time ▸ pool.tree
@@ -119,37 +118,37 @@ private structure Td_sync_numbering_d (ω h k D J : M.Domain) : Prop where
   function : M.IsSetFunctionFromTo I J ω D
   read : ∀ n v, Rd_entry_d n v J ↔ Td_sync_number_d h k n v
 
-private theorem td_sync_numbering_l {ω F H h k : M.Domain} (letters : M.IsCartesianProduct I H F ω)
+private theoremₛ td_sync_numbering_l {ω F H h k} (letters : M.IsCartesianProduct I H F ω)
     (fh : M.IsSetFunctionFromTo I h ω H) (fk : M.IsSetFunctionFromTo I k ω ω) :
     ∃ D J, Td_sync_numbering_d Z ω h k D J := by
-  obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I ω ω
-  let ρ : Env M 2 := ⟨Fin.cases h (fun _ => k),fun _ => h⟩
-  let φ : BinarySchema 2 := { code := closedₛ td_sync_number_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat n v : φ.denote ρ n v ↔ Td_sync_number_d h k n v := readₛ td_sync_number_sat_l Z ..
-  obtain_dep ⟨J,fJ,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := D)
-    (fun n nw => by
-      obtain_dep ⟨u,uH,nu⟩ := fh.2.2 n nw
-      obtain_dep ⟨l,_,nl⟩ := fk.2.2 n nw
-      obtain_dep ⟨p,_,i,_,up⟩ := (letters u).mp uH
-      obtain_dep ⟨v,vi⟩ := (I).total i l
-      exact ⟨v,(sat n v).mpr ⟨u,l,p,i,nu,nl,up,vi⟩⟩)
-    (fun n _ v v' hv hv' => by
-      obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := (sat n v).mp hv
-      obtain_dep ⟨u',l',p',i',nu',nl',up',vi'⟩ := (sat n v').mp hv'
-      obtain rfl := fh.1.2 n u u' nu nu'
-      obtain rfl := fk.1.2 n l l' nl nl'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M up up'
-      balance [kpair_unique_l, Z.1])
-    (fun n v _ hv => by
-      obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := (sat n v).mp hv
-      obtain_dep ⟨p',_,i',iw,up'⟩ := (letters u).mp (fh.output_mem_of_pairMember nu)
-      exact (pair v).mpr ⟨i,(kpair_injective_l M up' up).2 ▸ iw,l,fk.output_mem_of_pairMember nl,vi⟩)
-  refine ⟨D,J,pair,fJ,fun n v => (read n v).trans ((and_congr_right fun _ => sat n v).trans ?_)⟩
+  obtainₛ D, pair := ⟪ω × ω⟫ using I
+  obtainₛ J, fJ, read := ⟪n ∈ ω ↦ v ∈ D | Td_sync_number_d(h, k, n, v)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨u,uH,nu⟩ := fh.2.2 n nw
+    obtain_dep ⟨l,_,nl⟩ := fk.2.2 n nw
+    obtain_dep ⟨p,_,i,_,up⟩ := (letters u).mp uH
+    obtain_dep ⟨v,vi⟩ := (I).total i l
+    exact ⟨v,⟨u,l,p,i,nu,nl,up,vi⟩⟩
+  case unique =>
+    intro n _ v v' hv hv'
+    obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
+    obtain_dep ⟨u',l',p',i',nu',nl',up',vi'⟩ := hv'
+    obtain rfl := fh.1.2 n u u' nu nu'
+    obtain rfl := fk.1.2 n l l' nl nl'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M up up'
+    balance [kpair_unique_l, Z.1]
+  case bound =>
+    intro n v _ hv
+    obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
+    obtain_dep ⟨p',_,i',iw,up'⟩ := (letters u).mp (fh.output_mem_of_pairMember nu)
+    exact (pair v).mpr ⟨i,(kpair_injective_l M up' up).2 ▸ iw,l,fk.output_mem_of_pairMember nl,vi⟩
+  refine ⟨D,J,pair,fJ,fun n v => (read n v).trans (?_)⟩
   exact ⟨And.right,fun h => ⟨h.elim fun _ h => let ⟨_,_,_,nu,_⟩ := h; fh.input_mem_of_pairMember nu,h⟩⟩
 
 /-- 在指定原运行和指定枝上，整棵同步树恰好检查同一份代表图。 -/
-private theorem td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U w x h k D J : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
+private theoremₛ td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U w x h k D J}
+    {μ} {p}
     (t : Td_sync_tree_d Z ω μ p H Y F U) (tables : Td_sync_tables_d Z ω o A S C ν p)
     (hw : M.IsOmega ω) (pool : Td_mark_pool_d Z ω o c X C V μ) (objects : M.IsSetInjectionFromTo I ν V ω)
     (trace : Td_mark_trace_d Z ω μ.L h f B T Q G E) (fw : M.IsSetFunctionFromTo I w ω Y)
@@ -217,10 +216,9 @@ noncomputable def Td_sync_path_d (ω Y F U T Q G E B x h f : M.Domain) (μ : Td_
     Td_sync_columns_d Z ω μ.Y w x h k ∧ Td_mark_trace_d Z ω μ.L h f B T Q G E
 
 /-- 通过的同步枝可直接提取原代表图，反向不需要原对局或额外的对象覆盖。 -/
-theorem Td_sync_tree_d.tests_l (CM : M.Models ZFC) {ω o A S C V ν c X T Q G E B H Y F U x h f : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
-    (t : Td_sync_tree_d Z ω μ p H Y F U) (tables : Td_sync_tables_d Z ω o A S C ν p)
-    (hw : M.IsOmega ω) (pool : Td_mark_pool_d Z ω o c X C V μ) (objects : M.IsSetInjectionFromTo I ν V ω)
+theoremₛ Td_sync_tree_d.tests_l (CM : M.Models ZFC) {ω o A S C V ν c X T Q G E B H Y F U x h f}
+    {μ} {p}
+    (t tables hw pool objects)
     (path : Td_sync_path_d Z ω Y F U T Q G E B x h f μ) :
     ∃ D J, It_prefix_tests_d Z ω o Q G B A S x D J := by
   obtain_dep ⟨w,k,fw,branch,col,trace⟩ := path
@@ -229,10 +227,9 @@ theorem Td_sync_tree_d.tests_l (CM : M.Models ZFC) {ω o A S C V ν c X T Q G E 
   exact ((td_sync_branch_iff_l Z t tables hw pool objects trace fw col mh numbers).mp branch).tests_l Z CM objects
 
 /-- 用指定原运行和代表图构造同步枝，供同一运行的共用复制读取。 -/
-theorem Td_sync_tree_d.path_of_run_l {ω o A S C V ν c X B H Y F U x f R D J : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M} {V₀ : Fin 6 → M.Domain}
-    (t : Td_sync_tree_d Z ω μ p H Y F U) (tables : Td_sync_tables_d Z ω o A S C ν p)
-    (hw : M.IsOmega ω) (pool : Td_mark_pool_d Z ω o c X C V μ) (objects : M.IsSetInjectionFromTo I ν V ω)
+theoremₛ Td_sync_tree_d.path_of_run_l {ω o A S C V ν c X B H Y F U x f R D J}
+    {μ} {p} {V₀}
+    (t tables hw pool objects)
     (ff : M.IsSetFunctionFromTo I f (μ.g 0) μ.A)
     (run : Td_run_d Z μ.g μ.X μ.K μ.r μ.a f R) (union : Td_union_d Z μ.g R V₀)
     (b : It_branch_d ω (V₀ 0) B) (fx : M.IsSetFunctionFromTo I x ω ω)
@@ -259,11 +256,11 @@ theorem Td_sync_tree_d.path_of_run_l {ω o A S C V ν c X B H Y F U x f R D J : 
   exact_pack ⟨h,w,k,fw,by balance [Iff.mpr, td_sync_branch_iff_l] ,col,trace⟩
 
 /-- 任一同步枝可独立恢复一棵真实可复制的迭代树及该枝上的原投影检验。 -/
-theorem Td_sync_tree_d.restore_l (CM : M.Models ZFC) {ω o A S C V ν c X H Y F U w : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
+theoremₛ Td_sync_tree_d.restore_l (CM) {ω o A S C V ν c X H Y F U w}
+    {μ} {p}
     (t : Td_sync_tree_d (ZFC.models_zf_l CM) ω μ p H Y F U)
     (tables : Td_sync_tables_d (ZFC.models_zf_l CM) ω o A S C ν p)
-    (hw : M.IsOmega ω) (pool : Td_mark_pool_d (ZFC.models_zf_l CM) ω o c X C V μ)
+    (hw) (pool : Td_mark_pool_d (ZFC.models_zf_l CM) ω o c X C V μ)
     (objects : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ν V ω)
     (empty : ∀ x, ¬ M.mem x o)
     (fw : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) w ω Y) (path : Branch_d F U w) :

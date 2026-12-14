@@ -16,7 +16,7 @@ set_option autoImplicit false
 variable {S : (Nat → Bool) → Prop} (hI : Ideal_d S)
 local_alias "𝒩" => ideal_l hI
 
-theorem scott_wkl_iff_m : Scott_d S ↔ Theory.Models 𝒩 Logic.Arithmetic.WKL0.theory_m := by
+theoremₛ scott_wkl_iff_m : Scott_d S ↔ Theory.Models 𝒩 Logic.Arithmetic.WKL0.theory_m := by
   constructor
   · intro hS
     apply Theory.models_insert.mpr
@@ -81,10 +81,10 @@ private noncomputable def join_form_m : OpenFormula τ [N,S,S] :=
     (.conj (.equal d (n.weakenBound N)) (Logic.Arithmetic.Z2.mem_m k (.fvar (.there .here))))
     (.conj (.equal (Logic.Arithmetic.Z2.succ_m d) (n.weakenBound N)) (Logic.Arithmetic.Z2.mem_m k (.fvar (.there (.there .here))))))
 
-private theorem join_bound_m : Bounded_m join_form_m :=
+private theoremₛ join_bound_m : Bounded_m join_form_m :=
   .ex _ (.disj (.conj (.eq _ _) (.mem _ _)) (.conj (.eq _ _) (.mem _ _)))
 
-theorem join_set_m (hR : Theory.Models 𝒩 theory_m) {X Y : Nat → Bool} (A B : Z2.set_l 𝒩)
+theoremₛ join_set_m (hR : Theory.Models 𝒩 theory_m) {X Y} (A B : Z2.set_l 𝒩)
     (hA : ∀ i, A.val i ↔ X i = true) (hB : ∀ i, B.val i ↔ Y i = true) : C (fun i => join_l X Y i = true) := by
   let η := ((Env.empty (M := 𝒩)).pushFree B).pushFree A
   have e (n : Nat) : join_form_m.satisfies (η.pushFree (show Z2.num_l 𝒩 from n)) ↔ join_l X Y n = true := by
@@ -106,7 +106,7 @@ theorem join_set_m (hR : Theory.Models 𝒩 theory_m) {X Y : Nat → Bool} (A B 
 variable {F : (Nat → Bool) → Prop}
 
 /-- 无需预设可计算闭包或可数性，RCA₀ 的 ω 模型恰为图灵理想。 -/
-theorem omega_rca_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m ↔ Ideal_d F := by
+theoremₛ omega_rca_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m ↔ Ideal_d F := by
   refine ⟨fun hR => ?_, ideal_models_m⟩
   let asSet := real_set_l hF
   refine ⟨hF, fun X Y hx hy => (family_real_m _).mp ?_, fun X Y hx h => (family_real_m _).mp ?_⟩
@@ -114,7 +114,7 @@ theorem omega_rca_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m 
   · exact reduction_set_m hR (asSet X hx) (fun _ => Iff.rfl) h
 
 /-- 同一非空实数族满足 WKL₀，当且仅当它是 Scott 集。 -/
-theorem omega_wkl_iff_m (hF : ∃ X, F X) :
+theoremₛ omega_wkl_iff_m (hF) :
     Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ↔ PA.Scott.Scott_d F := by
   constructor
   · intro hW

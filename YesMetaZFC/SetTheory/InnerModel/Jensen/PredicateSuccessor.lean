@@ -19,18 +19,18 @@ private noncomputable def pr_micro_m {n} (x y : Term n) : Formula 1 n :=
       (.conj (pr_cut_m (.bound 2) .newest)
         (pr_base_m (ra_extend_m .newest (.bound 2) (.bound 1) y.weaken.weaken.weaken)))))))
 
-@[simp] private theorem pr_micro_closed_l {n} (x y : Term n) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
+@[simp] private theoremₛ pr_micro_closed_l {n} (x y : Term n) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     (pr_micro_m x y).FreeClosed := by
   simp -implicitDefEqProofs [pr_micro_m, Definitional.Formula.FreeClosed, hx, hy]
 
-private theorem pr_micro_sigma1_l {n} (x y : Term n) : Pr_sigma1_d (pr_micro_m x y) :=
+private theoremₛ pr_micro_sigma1_l .. (x y) : Pr_sigma1_d (pr_micro_m x y) :=
   .existsE (.existsE (.existsE (.bounded (.conj (.pure (KP.succ0_delta_l ..))
     (.conj (.pure (rd_step_delta_l ..)) (.conj (.cut ..) (.pure (ra_extend_delta_l ..))))))))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_micro_cert_l (h : M.Models KP) {c C A R : M.Domain}
+private theoremₛ pr_micro_cert_l (h : M.Models KP) {c C A R}
     (hs : Spred_d I c C A R) (hc : M.TransitiveSet C)
-    {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x y : Term n) :
+    {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x y) :
     Formula.satisfies ρ (pr_micro_m x y) ↔
       ∃ S V B : {x // M.mem x C}, M.SuccessorOf S.val (x.eval ρ).val ∧
         Rd_step_d S.val V.val ∧ Ra_cut_d A S.val B.val ∧ Ra_extend_d B.val S.val V.val (y.eval ρ).val := by
@@ -51,18 +51,16 @@ private theorem pr_micro_cert_l (h : M.Models KP) {c C A R : M.Domain}
     pr_cut_term_sat_l I h hs hc, Definitional.Term.eval_weaken]
   rfl
 
-private theorem pr_micro_sound_l (h : M.Models KP) {c C A R : M.Domain}
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C)
-    {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x y : Term n)
+private theoremₛ pr_micro_sound_l (h) ..
+    (hs hc) (ρ x y)
     (tx : M.TransitiveSet (x.eval ρ).val) (sat : Formula.satisfies ρ (pr_micro_m x y)) :
     Ra_micro_d A (x.eval ρ).val (y.eval ρ).val := by
   obtain_dep ⟨S,V,B,hs',hv,hb,hy⟩ := (pr_micro_cert_l I h hs hc ρ x y).mp sat
   exact ⟨S.val,V.val,hs',hv,(ra_extend_trace_l h (ra_succ_trans_l h.1 tx hs') hb).mpr hy⟩
 
-private theorem pr_micro_sat_l (h : M.Models KP) {c C A R : M.Domain}
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
-    {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x y : Term n)
-    (tx : M.TransitiveSet (x.eval ρ).val) : Formula.satisfies ρ (pr_micro_m x y) ↔ Ra_micro_d A (x.eval ρ).val (y.eval ρ).val := by
+private theoremₛ pr_micro_sat_l (h) ..
+    (hs hc) (closed : Ra_closed_d A C)
+    {n} (ρ x y tx) : Formula.satisfies ρ (pr_micro_m x y) ↔ Ra_micro_d A (x.eval ρ).val (y.eval ρ).val := by
   refine ⟨by balance [pr_micro_sound_l] , ?_⟩
   rintro ⟨S,V,hs',hv,hy⟩
   have hS := rd_succ_closed_l h closed.1 (x.eval ρ).property hs'
@@ -73,7 +71,7 @@ private theorem pr_micro_sat_l (h : M.Models KP) {c C A R : M.Domain}
       hs',hv,hb,(ra_extend_trace_l h ts hb).mp hy⟩
 
 /-- 微后继的三个局部见证已经属于源层，有界初等性即可搬运。 -/
-theorem Spred_s0map_d.micro_l (k : M.Models KP) {c d X A R Y B S j x u y v : M.Domain}
+theoremₛ Spred_s0map_d.micro_l (k : M.Models KP) {c d X A R Y B S j x u y v}
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Ra_closed_d A X)
     (hx : M.TransitiveSet x) (xu : M.PairMember I x u j) (yv : M.PairMember I y v j)
@@ -103,10 +101,10 @@ private set_predicate Ra_route_d / ra_route_m (X t n P F) in M using h.1 :=
 
 end
 
-private theorem ra_arc_delta_l {n} (F i j U V : Term n) : (ra_arc_m F i j U V).IsDelta0 :=
+private theoremₛ ra_arc_delta_l {n} (F i j U V : Term n) : (ra_arc_m F i j U V).IsDelta0 :=
   .conj (KP.succ0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
-private theorem ra_route_delta_l {n} (X t k P F : Term n) : (ra_route_m X t k P F).IsDelta0 :=
+private theoremₛ ra_route_delta_l {n} (X t k P F : Term n) : (ra_route_m X t k P F).IsDelta0 :=
   .conj (KP.n0_delta_l _) (.conj (fn0_delta_l ..) (.conj (.forallMem _ (Formula.isTransitive_delta0 _))
     (.conj (.existsMem _ (.conj (.forallMem _ .falsum) (rd_entry0_delta_l ..)))
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _)))))))
@@ -116,7 +114,7 @@ private noncomputable def pr_route_steps_m {n} (k P F : Term n) : Formula 1 n :=
     (.imp (pr_base_m (ra_arc_m F.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) (.bound 1) .newest))
       (pr_micro_m (.bound 1) .newest)))))
 
-@[simp] private theorem pr_route_steps_closed_l {n} (k P F : Term n)
+@[simp] private theoremₛ pr_route_steps_closed_l {n} (k P F)
     (hk : k.freeSupport = []) (hP : P.freeSupport = []) (hF : F.freeSupport = []) : (pr_route_steps_m k P F).FreeClosed := by
   refine pr_all_closed_l _ _ hk (pr_all_closed_l _ _ (by simpa using hk)
     (pr_all_closed_l _ _ (by simpa using hP) (pr_all_closed_l _ _ (by simpa using hP) ?_)))
@@ -128,9 +126,9 @@ private def Ra_route_steps_d (A n P F : M.Domain) : Prop :=
     ∀ U, M.mem U P → ∀ V, M.mem V P → Rd_entry_d i U F → Rd_entry_d j V F → Ra_micro_d A U V
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_route_steps_sat_l (h : M.Models KP) {c C A R : M.Domain}
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
-    {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (k P F : Term n)
+private theoremₛ pr_route_steps_sat_l (h) ..
+    (hs hc closed)
+    {n} (ρ k P F)
     (tr : ∀ U, M.mem U (P.eval ρ).val → M.TransitiveSet U) :
     Formula.satisfies ρ (pr_route_steps_m k P F) ↔ Ra_route_steps_d A (k.eval ρ).val (P.eval ρ).val (F.eval ρ).val := by
   have arc (η : Env (smdl_structure_l I (R := R) hs.1.2.1) (n+4)) (F i j U V : Term (n+4)) :
@@ -156,14 +154,14 @@ private noncomputable def pr_generated_m {n} (x t : Term n) : Formula 1 n :=
     (pr_base_m (ra_route_m x.weaken.weaken.weaken t.weaken.weaken.weaken (.bound 2) .newest (.bound 1)))
     (pr_route_steps_m (.bound 2) .newest (.bound 1)))))
 
-@[simp] private theorem pr_generated_closed_l {n} (x t : Term n) (hx : x.freeSupport = []) (ht : t.freeSupport = []) :
+@[simp] private theoremₛ pr_generated_closed_l {n} (x t hx) (ht : t.freeSupport = []) :
     (pr_generated_m x t).FreeClosed := by
   simp -implicitDefEqProofs [pr_generated_m, Definitional.Formula.FreeClosed, hx, ht]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_generated_sat_l (h : M.Models KP) {c C A R : M.Domain}
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
-    {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x t : Term n) :
+private theoremₛ pr_generated_sat_l (h) ..
+    (hs hc closed)
+    {n} (ρ x t) :
     Formula.satisfies ρ (pr_generated_m x t) ↔ ∃ k F P, M.mem k C ∧ M.mem F C ∧ M.mem P C ∧
       Ra_route_d (x.eval ρ).val (t.eval ρ).val k P F ∧ Ra_route_steps_d A k P F := by
   have route (η : Env (smdl_structure_l I (R := R) hs.1.2.1) (n+3)) (x t k P F : Term (n+3)) :
@@ -181,16 +179,16 @@ private theorem pr_generated_sat_l (h : M.Models KP) {c C A R : M.Domain}
       (pr_route_steps_sat_l I h hs hc closed (((ρ.push ⟨k, hk⟩).push ⟨F, hF⟩).push ⟨P, hP⟩)
         (.bound 2) .newest (.bound 1) hr.2.2.1).mpr hsteps⟩
 
-private theorem ra_generated_sound_l (Z : M.Models ZF) {ω A X Y t k P F : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (hy : Ja_step_d A X Y)
+private theoremₛ ra_generated_sound_l (Z : M.Models ZF) {ω A X Y t k P F}
+    (hw : M.IsOmega ω) (tx) (hy : Ja_step_d A X Y)
     (hr : Ra_route_d X t k P F) (hs : Ra_route_steps_d A k P F) : M.mem t Y := by
   obtain_dep ⟨Q, G, hg, zero, succ, _, _, union⟩ := ja_step_finite_l Z hw tx hy
   obtain_dep ⟨e, _, he, hX⟩ := hr.2.2.2.1
   obtain_dep ⟨i, _, U, _, hU, htU⟩ := hr.2.2.2.2
   exact (union t).mpr ⟨i, U, ra_finite_agree_l Z hw hr.1 hr.2.1 ⟨e, he, hX⟩ hs hg zero succ i U hU, htU⟩
 
-private theorem ra_generated_in_l (Z : M.Models ZF) {ω A X Y t : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (hy : Ja_step_d A X Y) (ht : M.mem t Y) :
+private theoremₛ ra_generated_in_l (Z) {ω A X Y t}
+    (hw tx hy) (ht : M.mem t Y) :
     ∃ k F P, M.mem k Y ∧ M.mem F Y ∧ M.mem P Y ∧ Ra_route_d X t k P F ∧ Ra_route_steps_d A k P F := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -221,8 +219,8 @@ private noncomputable def pr_successor_m : Formula 1 0 :=
   .existsE (.conj (pr_level_m .newest) (.forallE (pr_generated_m (.bound 1) .newest)))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem pr_successor_sat_l (Z : M.Models ZF) {ω c C A R : M.Domain} (hw : M.IsOmega ω)
-    (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
+private theoremₛ pr_successor_sat_l (Z) {ω c C A R} (hw)
+    (hs : Spred_d I c C A R) (hc closed)
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 0) : Formula.satisfies ρ pr_successor_m ↔
       ∃ X, Ra_level_d A X ∧ Ja_step_d A X C := by
   let h := ZF.modelsKP Z
@@ -245,8 +243,8 @@ private theorem pr_successor_sat_l (Z : M.Models ZF) {ω c C A R : M.Domain} (hw
       ra_generated_in_l Z hw (ja_value_trans_l K hx) hy t.property⟩
 
 /-- 后继 Jensen 层的初等逆像由某一层作同一个宏后继取得。 -/
-theorem spred_successor_condensation_l (Z : M.Models ZF) {ω A B C D a b j : M.Domain}
-    (hw : M.IsOmega ω) (hc : M.TransitiveSet C) (ob : M.IsOrdinal b) (hb : M.SuccessorOf a b)
+theoremₛ spred_successor_condensation_l (Z) {ω A B C D a b j}
+    (hw hc) (ob : M.IsOrdinal b) (hb : M.SuccessorOf a b)
     (hd : Ja_value_d B a D) (ed : Spred_emb_d I ω C A D B j) :
     ∃ s i, M.IsOrdinal s ∧ M.SuccessorOf s i ∧ Ja_value_d A s C := by
   let h := ZF.modelsKP Z
@@ -272,9 +270,9 @@ theorem spred_successor_condensation_l (Z : M.Models ZF) {ω A B C D a b j : M.D
   exact ⟨s, i, os, hsi, e ▸ hW⟩
 
 /-- 带谓词弱凝聚的完整初等版本。 -/
-theorem spred_condensation_l (Z : M.Models ZF) {ω A B C D a j : M.Domain}
-    (hw : M.IsOmega ω) (hc : M.TransitiveSet C) (oa : M.IsOrdinal a)
-    (hd : Ja_value_d B a D) (ed : Spred_emb_d I ω C A D B j) : Ra_level_d A C := by
+theoremₛ spred_condensation_l (Z) ..
+    (hw hc) (oa : M.IsOrdinal a)
+    (hd ed) : Ra_level_d A C := by
   balance [spred_sigma1_condensation_l, spred_s1_of_emb_l]
 
 end YesMetaZFC.SetTheory.InnerModel

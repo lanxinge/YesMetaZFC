@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Card.CountableUnion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部可数多值闭包
 
@@ -18,7 +18,7 @@ noncomputable def Cc_closed_d (F N : M.Domain) : Prop :=
 set_predicate cc_closed_native_d / cc_closed_m[𝒞] (F N) in M using I satisfies cc_closed_native_sat_l :=
   ⟪∀ x2 ∈ N,  ∀ x3, Formula.satisfies_orderedPairMem_iff(x2, x3, F) → x3 ⊆ N⟫
 
-theorem cc_closed_sat_l {n} (ρ : Env M n) (F N : Term n) :
+theoremₛ cc_closed_sat_l {n} (ρ : Env M n) (F N : Term n) :
     Formula.satisfies ρ (cc_closed_m 𝒞 F N) ↔ Cc_closed_d I (F.eval ρ) (N.eval ρ) := by
   simp only [cc_closed_m, Cc_closed_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff,
@@ -36,7 +36,7 @@ include hZFC hω hP hF hval
 
 omit hP in
 /-- 一步闭包保持内部可数性。 -/
-theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A ω)
+theoremₛ cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A ω)
     (hC : Cc_step_d I F A C) : M.CardinalLessOrEqual I C ω := by
   let hZF := models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
@@ -50,9 +50,9 @@ theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLess
   refine_balance [countable_cover_l]
   · intro x hx D hD
     obtain_dep ⟨Y, _, hxy⟩ := hF.2.2 x (hA x hx)
-    obtain_dep ⟨T, hT⟩ := KP.exists_insert (ZF.modelsKP hZF) Y x
+    obtainₛ T, hT := ⟪Y ∪ {x}⟫
     obtain_dep ⟨f, hf⟩ := ZF.countable_insert_l I hZF hω (hval x Y hxy) hT
-    obtain ⟨g, hg⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset D T from fun y hy => by
+    obtainₛ g, hg := ⟪D ↪ T⟫ using I via (fun y hy => by
       rcases (hφ x y).mp ((hD y).mp hy).2 with he | ⟨Z, hxz, hyz⟩
       · exact (hT y).mpr (Or.inr he)
       · exact (hT y).mpr (Or.inl (hF.1.2 x Z Y hxz hxy ▸ hyz)))
@@ -63,26 +63,16 @@ theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLess
     · exact ⟨x, hx, (hφ x y).mpr (Or.inr ⟨Y, hxy, hyY⟩)⟩
 
 /-- 内部可数多值函数的可数闭包真实存在；种子与闭包都是原模型中的集合。 -/
-theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A ω) : ∃ N,
+theoremₛ cc_hull_l .. (hA ha) : ∃ N,
     M.MemberSubset A N ∧ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω ∧ Cc_closed_d I F N := by
   let hZF := models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := { code := closedₛ cc_step_m 𝒞 (.bound 2) (.bound 1) .newest }
   have hφ C D : φ.denote ρ C D ↔ Cc_step_d I F C D := readₛ cc_step_sat_l I _ _ _ _
   have total C (hCP : M.mem C P) : ∃ D, φ.denote ρ C D := by
-    let η := ρ.push C
-    let ψ : UnarySchema 2 := {
-      code := closedₛ .disj (.mem .newest (.bound 1)) (.existsE (.existsE
-        (.conj (.mem (.bound 1) (.bound 3)) (.conj
-          (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem (.bound 2) .newest))))) }
-    obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η X
-    refine ⟨D, (hφ C D).mpr (fun y => ?_)⟩
-    rw [hD y]
-    simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
-    change (M.mem y X ∧ (M.mem y C ∨ ∃ x Y, M.mem x C ∧ M.PairMember I x Y F ∧ M.mem y Y)) ↔ _
-    exact ⟨And.right, fun h => ⟨h.elim ((hP C).mp hCP y)
-      (fun ⟨x, Y, _, hxy, hy⟩ => (hP Y).mp (hF.output_mem_of_pairMember hxy) y hy), h⟩⟩
+    obtainₛ D, hD := ⟪y ∈ X | y ∈ C ∨ ∃ x Y, x ∈ C ∧ ⟨x, Y⟩[_] ∈ F ∧ y ∈ Y⟫ using I
+    refine ⟨D, (hφ C D).mpr fun y => (hD y).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
+    exact h.elim ((hP C).mp hCP y) (fun ⟨x, Y, _, hxy, hy⟩ => (hP Y).mp (hF.output_mem_of_pairMember hxy) y hy)
   obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P) total
     (fun C _ D E hD hE => hZF.1.eq_of_same_members D E (fun y => ((hφ C D).mp hD y).trans ((hφ C E).mp hE y).symm))
     (fun C D hC hD => (hP D).mpr (fun y hy => ((hφ C D).mp hD y).mp hy |>.elim ((hP C).mp hC y)
@@ -90,25 +80,18 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
   obtain_dep ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hG ((hP A).mpr hA)
   have step {i j C D} (hji : M.SuccessorOf j i) (hi : M.PairMember I i C Q) (hj : M.PairMember I j D Q) : Cc_step_d I F C D :=
     (hφ C D).mp ((hg C D).mp (hs i j C D hji hi hj)).2
-  let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push ω
-  let ψ : UnarySchema 2 := {
-    code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
-      (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 2))) }
-  have hψ i : ψ.denote η i ↔ ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω := by
-    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
-    rfl
   have count : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω := by
     apply hω.induction (fun i => ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω)
-    · obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η ω
-      exact ⟨D, fun i => (hD i).trans (and_congr_right fun _ => hψ i)⟩
+    · obtainₛ D, hD := ⟪i ∈ ω |
+        ∀ C, ⟨i, C⟩[_] ∈ Q → Formula.satisfies_cardinalLessOrEqual_iff(C, ω)⟫ using I
+      exact ⟨D, hD⟩
     · intro e he C hC
       exact hQ.1.2 e A C (hz e he) hC ▸ ha
     · intro i hi ih j hji D hj
       obtain_dep ⟨C, hC, hiC⟩ := hQ.2.2 i hi
       exact cc_step_countable_l I hZFC hω hF hval ((hP C).mp hC) (ih C hiC) (step hji hiC hj)
-  obtain_dep ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I hQ.1 hQ.2.1
-  obtain_dep ⟨N, hN⟩ := KP.exists_union (ZF.modelsKP hZF) Y
+  obtainₛ Y, hY := ⟪ranₛ(Q)⟫
+  obtainₛ N, hN := ⟪⋃Y⟫
   have hQY : M.IsSetFunctionFromTo I Q ω Y := ⟨hQ.1, hQ.2.1, fun i hi => by
     obtain_dep ⟨C, _, hC⟩ := hQ.2.2 i hi
     exact ⟨C, (hY C).mpr ⟨i, hC⟩, hC⟩⟩

@@ -18,7 +18,7 @@ universe u
 variable {H : Structure.{u}} {I : kpair_convention_l.Interpretation H}
   {M N : Mv_code_m I} {B R z : M.native_l.Domain} {G : H.Domain}
 
-theorem mv_set_iso_l (Z : M.native_l.Models ZF) (O : Cond_order_d M.native_l B R z)
+theoremₛ mv_set_iso_l (Z : M.native_l.Models ZF) (O : Cond_order_d M.native_l B R z)
     (h : Mv_set_extension_d M N B R z G) :
     Mv_iso_d (extension_l M.native_l Z B R z (fun p => H.mem p.val G)) N.native_l := by
   obtain_dep ⟨g, _, q, v⟩ := h
@@ -43,13 +43,13 @@ theorem mv_set_iso_l (Z : M.native_l.Models ZF) (O : Cond_order_d M.native_l B R
   obtain_dep ⟨x, tx⟩ := name_value_l (R := R) (z := z) (U := U) t.property
   exact ⟨x, (atoms (hj x) (show read x y from ⟨t, tx, ty⟩)).1.mpr rfl⟩
 
-theorem gm_coded_step_l (m : M.native_l.Models ZFC) (n : N.native_l.Models ZFC)
-    (O : Cond_order_d M.native_l B R z) (h : Mv_set_extension_d M N B R z G) :
+theoremₛ gm_coded_step_l (m : M.native_l.Models ZFC) (n : N.native_l.Models ZFC)
+    (O h) :
     Gm_step_d ⟨M.native_l, m⟩ ⟨N.native_l, n⟩ :=
   ⟨B, R, z, _, O, h.1, mv_set_iso_l (ZFC.models_zf_l m) O h⟩
 
 /-- 将传递集合世界上已有的背景名字商直接构造成一个扩张世界码。 -/
-theorem mv_transitive_extension_l (Z : H.Models ZF) {W : Mv_code_m (kp_pair_l (ZF.modelsKP Z))}
+theoremₛ mv_transitive_extension_l (Z : H.Models ZF) {W : Mv_code_m (kp_pair_l (ZF.modelsKP Z))}
     (src : Smem_d (kp_pair_l (ZF.modelsKP Z)) W.code W.carrier W.rel) (tr : H.TransitiveSet W.carrier)
     (T : W.native_l.Models ZF) {D L o : W.native_l.Domain} {G : H.Domain}
     (O : Cond_order_d W.native_l D L o) (hg : Gset_d D.val L.val o.val W.carrier G) :
@@ -97,10 +97,10 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal Model.Small
 universe u
 
 /-- 稠密集族是地模型中的一个集合。直接在观察者内枚举它，并构造实际名字商。 -/
-theorem gh_set_inside_l (V : Mv_bg_m.{u}) (dc : Dc_d V.pair_l V.omega)
+theoremₛ gh_set_inside_l (V : Mv_bg_m.{u}) (dc : Dc_d V.pair_l V.omega)
     (K : V.world_m) (Z : K.native_l.Models ZF) (count : K.countable_d V.omega)
     (tr : V.model.TransitiveSet K.carrier) (sm : Smem_d V.pair_l K.code K.carrier K.rel)
-    {D R z p : K.native_l.Domain} (O : Cond_order_d K.native_l D R z)
+    {D R z p} (O : Cond_order_d K.native_l D R z)
     (hp : K.native_l.mem p D) (hn : p ≠ z) :
     ∃ (G : V.model.Domain) (Q : V.world_m), Mv_set_extension_d K Q D R z G := by
   let J := V.pair_l
@@ -108,14 +108,14 @@ theorem gh_set_inside_l (V : Mv_bg_m.{u}) (dc : Dc_d V.pair_l V.omega)
   have i : Function.Injective (Subtype.val : K.native_l.Domain → V.model.Domain) :=
     fun _ _ h => Subtype.ext h
   have full := smem_full_l J sm tr
-  obtain_dep ⟨w,hw⟩ := ZF.exists_omega Z
+  obtainₛ w, hw := ⟪ωₛ[K.native_l]⟫
   have om := image_omega_kp_l Subtype.val i full Z KP₀ hw
   have ew : w.val = V.omega := om.eq_l V.zf.1 V.natural
   obtain_dep ⟨A,ha⟩ := dense_family_l Z D R z
   have sa : V.model.MemberSubset A.val K.carrier := fun y hy => tr _ A.property y hy
-  obtain_dep ⟨a,ia⟩ := ZF.exists_inclusionInjection V.zf J sa
+  obtainₛ a, ia := ⟪A.val ↪ K.carrier⟫ using J via V.zf, sa
   obtain_dep ⟨b,ib⟩ := count
-  obtain_dep ⟨f,hf⟩ := ZF.exists_compositionInjection V.zf J ia ib
+  obtainₛ f, hf := ⟪b ∘ a⟫ via V.zf, ia, ib
   obtain_dep ⟨G,_,sub,g⟩ := gg_countable_dense_l (ZF.modelsKP Z) V.zf Subtype.val i full O ha om
     (ew.symm ▸ dc) ⟨f,ew.symm ▸ hf⟩ hp hn
   obtain_dep ⟨Q,h⟩ := mv_transitive_extension_l V.zf sm tr Z O
@@ -123,7 +123,7 @@ theorem gh_set_inside_l (V : Mv_bg_m.{u}) (dc : Dc_d V.pair_l V.omega)
   exact ⟨G,Q,h⟩
 
 /-- 在可数传递副本上形成扩张，再沿同构读出原世界的滤子和名字商。 -/
-theorem gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (D R z : M.native_l.Domain) (O : Cond_order_d M.native_l D R z)
     (pos : ∃ p, M.native_l.mem p D ∧ p ≠ z) :
@@ -132,7 +132,7 @@ theorem gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let B := gh_sg_m hw
   obtain_dep ⟨cM,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l cM
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   obtain_dep ⟨K,KZ,Kc,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V Z sat count
   obtain ⟨d,rfl⟩ := eo D

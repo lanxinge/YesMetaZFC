@@ -29,7 +29,7 @@ set_predicate Dj_succ_copy_d / dj_succ_copy_m (d Y B Y' D X U X' j q) in M using
       Dj_real_rep_d(p₀,F₀,f,x) ∧ rd_entry0_sat_l(f,g,j) ∧ Dj_real_rep_d(p,F,g,y))⟫
 
 /-- 代表方程唯一确定后继复制，可直接作为递归中的函数值条件。 -/
-theorem Dj_succ_copy_d.unique_l (Z : M.Models ZF) {d Y B Y' D X U X' j q q' : M.Domain}
+theoremₛ Dj_succ_copy_d.unique_l (Z : M.Models ZF) {d Y B Y' D X U X' j q q' : M.Domain}
     (s : Dj_succ_copy_d d Y B Y' D X U X' j q) (t : Dj_succ_copy_d d Y B Y' D X U X' j q') : q = q' := by
   let k := ZF.modelsKP Z
   have rep {d X U Y p F q H : M.Domain} (a : Dj_succ_rep_d d X U Y p F) (b : Dj_succ_rep_d d X U Y q H) :
@@ -46,14 +46,14 @@ theorem Dj_succ_copy_d.unique_l (Z : M.Models ZF) {d Y B Y' D X U X' j q q' : M.
     (fun x y => (es x y).trans (et x y).symm)
 
 /-- 把商之间的复制单射沿两张规范坍塌图送到传递载体。 -/
-theorem dj_collapse_copy_l (Z : M.Models ZF) {C₀ R₀ Y F₀ C R X F p : M.Domain}
+theoremₛ dj_collapse_copy_l (Z) {C₀ R₀ Y F₀ C R X F p}
     (iso₀ : Wc_iso_d C₀ R₀ Y F₀) (iso : Wc_iso_d C R X F)
     (copy : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) p C₀ C) :
     ∃ q, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) q Y X ∧
       ∀ x y, Rd_entry_d x y q ↔ ∃ u v, Rd_entry_d u x F₀ ∧ Rd_entry_d u v p ∧ Rd_entry_d v y F := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨E,inv,readE⟩ := ZF.exists_inverseBijectionWithPairs Z I (iso₀.bijection_l k)
+  obtainₛ E, inv, readE := ⟪invₛ(F₀)⟫ via (iso₀.bijection_l k)
   have fnE := fn0_of_function_l k inv.1.1
   have fnp := fn0_of_function_l k copy.1
   obtain_dep ⟨J,cJ⟩ := cp0_exists_l k fnE fnp
@@ -74,8 +74,8 @@ theorem dj_collapse_copy_l (Z : M.Models ZF) {C₀ R₀ Y F₀ C R X F p : M.Dom
   exact (fn0_function_l k iso₀.function).1.2 s _ _ (eu ▸ ux) sy
 
 /-- 复制嵌入保持后继临界序数，并与两边的规范常值图交换。 -/
-theorem Dj_succ_d.copy_l (Z : M.Models ZF)
-    {d Y B e P V δ Y' B' i₀ D X U c A R Δ X' U' i j e' V' c' R' : M.Domain}
+theoremₛ Dj_succ_d.copy_l (Z)
+    {d Y B e P V δ Y' B' i₀ D X U c A R Δ X' U' i j e' V' c' R'}
     (h₀ : Dj_stage_d d Y B) (h : Dj_stage_d D X U)
     (next₀ : Dj_succ_d d Y B δ Y' B' i₀) (next : Dj_succ_d D X U Δ X' U' i)
     (sy : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y B e P V)
@@ -191,13 +191,9 @@ theorem Dj_succ_d.copy_l (Z : M.Models ZF)
   exact left.trans ((pure dψ cψ ρ' η' (Fin.cases qv rep)).trans right.symm)
 
 /-- 沿真实目标后继得到源后继及下一张复制图，而其良基性由原商复制推出。 -/
-theorem Dj_stage_d.copy_successor_l (Z : M.Models ZF)
-    {d Y B e P V D X U c A R Δ X' U' i j : M.Domain}
-    (h₀ : Dj_stage_d d Y B) (h : Dj_stage_d D X U) (next : Dj_succ_d D X U Δ X' U' i)
-    (sy : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y B e P V)
-    (sx : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
-    (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) e V c R j sy.2.1 sx.2.1)
-    (dd : Rd_entry_d d D j) :
+theoremₛ Dj_stage_d.copy_successor_l (Z)
+    ..
+    (h₀ h next sy sx g dd) :
     let k := ZF.modelsKP Z
     ∃ δ Y' B' i₀ e' V' c' R' q, Dj_succ_d d Y B δ Y' B' i₀ ∧ Dj_stage_d δ Y' B' ∧
       ∃ sy' : Dj_stage_model_d (kp_pair_l k) Y' B' e' B' V',

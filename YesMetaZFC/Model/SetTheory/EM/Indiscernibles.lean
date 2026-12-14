@@ -32,7 +32,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 真实正规完备测度对全部公式与全部基集有限参数同时产生不可分辨元。 -/
-theorem mc_indiscernibles_l {ω κ U μ : M.Domain}
+theoremₛ mc_indiscernibles_l {ω κ U μ}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (normal : Nm_normal_d κ U) (complete : Ed_complete_d κ κ U)
     (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal I ω μ)
@@ -57,10 +57,8 @@ theorem mc_indiscernibles_l {ω κ U μ : M.Domain}
   · exact ⟨fun h => (neg s hs his h).elim, fun h => (neg t ht hit h).elim⟩
 
 /-- 同一个大集给出实际完整赋值；两张图先于公式码构造，统一保持所有真值。 -/
-theorem mc_indiscernibles_env_l {ω κ U μ c X B u : M.Domain}
-    (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-    (normal : Nm_normal_d κ U) (complete : Ed_complete_d κ κ U)
-    (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal I ω μ) (bound : M.CardinalLessOrEqual I B μ)
+theoremₛ mc_indiscernibles_env_l {ω κ U μ c X B u}
+    (hω hκ hU normal complete hμκ hμ) (bound : M.CardinalLessOrEqual I B μ)
     (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X) (hu : M.mem u X) :
     ∃ H, M.mem H U ∧ Mc_indiscernible_d I ω c X B u H ∧
       ∀ n m p s t, M.mem n ω → M.mem m ω → Fn0_d m B p → Fn0_d n H s → Fn0_d n H t →
@@ -90,7 +88,7 @@ variable {M : Structure.{u}} (hM : M.Models ZFDC)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
 
 /-- 原可测性经实际正规化，给出同一个正规完备非主测度及全公式不可分辨集。 -/
-theorem mc_measurable_indiscernibles_l {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M)
+theoremₛ mc_measurable_indiscernibles_l {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M)
     {ω κ μ : M.Domain} (hω : M.IsOmega ω) (hm : Measurable_d J κ)
     (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal I ω μ)
     (c X B u : M.Domain) (bound : M.CardinalLessOrEqual I B μ) :

@@ -19,8 +19,8 @@ set_predicate Ja_order_least_d / ja_order_least_m (p:assign[n] S s x) in M using
 end
 
 /-- 先在含有实际候选的相对宏层分离候选，再用该层的实际良序取最小元。 -/
-theorem ja_order_least_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
-    {s S O : M.Domain} (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
+theoremₛ ja_order_least_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)
+    {s S O} (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O S) (kind : Rw_bound_d S O)
     {n} (φ : UnarySchema n) (ρ : Env M n) (yes : ∃ x, La_d S x ∧ φ.denote ρ x) :
     ∃ x, Ja_order_least_d φ ρ S s x := by
@@ -37,9 +37,8 @@ theorem ja_order_least_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_
   · exact hR.linear.2.1.1 y yU (hR.linear.2.1.2 y yU z zU y yU yz zy)
 
 /-- 任意两个见证层都是同一良序的初段，因此最小候选与所用层的选择无关。 -/
-theorem ja_order_least_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {s S O x y : M.Domain}
-    (seed : KPair_d M s S O) (tr : M.TransitiveSet S)
-    (wo : M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp K).1) O S) (kind : Rw_bound_d S O)
+theoremₛ ja_order_least_unique_l (K wf) {s S O x y : M.Domain}
+    (seed tr wo kind)
     {n} {φ : UnarySchema n} {p : Env M n}
     (hx : Ja_order_least_d φ p S s x) (hy : Ja_order_least_d φ p S s y) : x = y := by
   let kp := (KPi.models_iff_l.mp K).1
@@ -75,14 +74,14 @@ variable (k : M.Models KP) (l : N.Models KP)
 
 include ei ef
 
-private theorem ja_order_s1_image_l {n} (φ : S1_binary n) (ρ : Env M n) {a p : M.Domain}
+private theoremₛ ja_order_s1_image_l .. (φ : S1_binary n) (ρ) {a p}
     (h : φ.schema.denote ρ a p) : φ.schema.denote (image_env_l e ρ) (e a) (e p) := by
   obtain_dep ⟨w,hw⟩ := (φ.sat_l ρ a p).mp h
   refine (φ.sat_l (image_env_l e ρ) (e a) (e p)).mpr ⟨e w,(UnarySchema.denote_iff φ.matrix.toUnarySchema _ _).mpr ?_⟩
   have hw' := (UnarySchema.denote_iff φ.matrix.toUnarySchema _ w).mp hw
   simpa only [image_env_push_l] using (delta0_image_l e ei ef φ.matrix.delta0 (((ρ.push a).push p).push w)).mp hw'
 
-theorem ja_order_value_image_l {s a U R : M.Domain} (h : Ja_order_value_d s a U R) :
+theoremₛ ja_order_value_image_l {s a U R} (h : Ja_order_value_d s a U R) :
     Ja_order_value_d (e s) (e a) (e U) (e R) := by
   obtain_dep ⟨p,hp,tag⟩ := h
   exact ⟨e p,ja_order_s1_image_l e ei ef (rc_value_s ja_order_op_s) (ja_env_l s) hp,
@@ -90,7 +89,7 @@ theorem ja_order_value_image_l {s a U R : M.Domain} (h : Ja_order_value_d s a U 
 
 include k l in
 /-- 完整层证书逐项上传。有界候选判据在共同背景中保持也反映。 -/
-theorem ja_order_least_image_l {n} (φ : Delta0UnarySchema n) {p : Env M n} {S s x : M.Domain}
+theoremₛ ja_order_least_image_l {n} (φ : Delta0UnarySchema n) {p} {S s x}
     (h : Ja_order_least_d φ.toUnarySchema p S s x) :
     Ja_order_least_d φ.toUnarySchema (image_env_l e p) (e S) (e s) (e x) := by
   have sat y : φ.toUnarySchema.denote p y ↔ φ.toUnarySchema.denote (image_env_l e p) (e y) := by
@@ -116,8 +115,8 @@ local_alias "E" => la_model_l S K
 
 /-- 若参数和有序种子都在相对类中，最小选择的两份层证书也可以在相对类内重造。
     背景中的全分离只用于最初取最小元，比较该见证时仅需有界绝对性。 -/
-theorem ja_order_least_in_la_l (wf : WellFounded M.mem) (tr : M.TransitiveSet S) {n}
-    (φ : Delta0UnarySchema n) (ρ : Env E n) (s : (E).Domain) {x : M.Domain}
+theoremₛ ja_order_least_in_la_l (wf : WellFounded M.mem) (tr : M.TransitiveSet S) {n}
+    (φ : Delta0UnarySchema n) (ρ : Env E n) (s : (E).Domain) {x}
     (h : Ja_order_least_d φ.toUnarySchema (image_env_l (M := E) (N := M) Subtype.val ρ) S s.val x) :
     ∃ y : (E).Domain, y.val = x ∧ Ja_order_least_d φ.toUnarySchema ρ ⟨S,la_seed_l S K⟩ s y := by
   let kp := (KPi.models_iff_l.mp K).1

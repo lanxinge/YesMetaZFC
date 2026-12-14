@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Check.Syntax
 import YesMetaZFC.SetTheory.Collection
 import YesMetaZFC.SetTheory.KP.Kuratowski
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+import YesMetaZFC.Tactic.Witness
 
 /-! # KP 中的规范名称递归证书 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -42,38 +43,38 @@ private set_predicate Ck_weight_d / ck_weight_m (b F L y p) in M using hE :=
 
 end
 
-private theorem ck_step_box_delta_l {n} (b F L x t : Term n) : (ck_step_box_m b F L x t).IsDelta0 :=
+private theoremₛ ck_step_box_delta_l {n} (b F L x t : Term n) : (ck_step_box_m b F L x t).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
     (.conj (.forallMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))))
       (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (kpair0_delta_l ..))))))
 
-private theorem ck_box_delta_l {n} (b F L : Term n) : (ck_box_m b F L).IsDelta0 :=
+private theoremₛ ck_box_delta_l .. (b F L) : (ck_box_m b F L).IsDelta0 :=
   .conj (.forallMem _ (.forallMem _ (.forallMem _ (.mem ..))))
     (.conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
       (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (ck_step_box_delta_l ..)))))
 
-private theorem ck_bundle_delta_l {n} (b y p : Term n) : (ck_bundle_m b y p).IsDelta0 :=
+private theoremₛ ck_bundle_delta_l {n} (b y p : Term n) : (ck_bundle_m b y p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (ck_box_delta_l ..) (.existsMem _ (rd_entry0_delta_l ..)))))))
 
-private theorem ck_weight_delta_l {n} (b F L y p : Term n) : (ck_weight_m b F L y p).IsDelta0 :=
+private theoremₛ ck_weight_delta_l .. (b F L y p) : (ck_weight_m b F L y p).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))
 
-private theorem ck_coordinates_l {F L p a b : M.Domain}
+private theoremₛ ck_coordinates_l {F L p a b}
     (cover : ∀ q, M.mem q F → ∀ V, M.mem V q → ∀ x, M.mem x V → M.mem x L)
     (hp : M.mem p F) (ab : KPair_d M p a b) : M.mem a L ∧ M.mem b L := by
   obtain_dep ⟨U,up,au⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
   obtain_dep ⟨V,vp,bv⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
   exact ⟨by balance [cover] ,by balance [cover]⟩
 
-private theorem ck_double_union_l (kp : M.Models KP) (F : M.Domain) :
+private theoremₛ ck_double_union_l (kp : M.Models KP) (F : M.Domain) :
     ∃ L, ∀ x, M.mem x L ↔ ∃ p, M.mem p F ∧ ∃ V, M.mem V p ∧ M.mem x V := by
-  obtain_dep ⟨U,hU⟩ := KP.exists_union kp F
-  obtain_dep ⟨L,hL⟩ := KP.exists_union kp U
+  obtainₛ U, hU := ⟪⋃F⟫
+  obtainₛ L, hL := ⟪⋃U⟫
   exact ⟨L,fun x => (hL x).trans ⟨fun ⟨V,vU,xV⟩ => ((hU V).mp vU).imp fun p hp => ⟨hp.1,V,hp.2,xV⟩,
     fun ⟨p,pF,V,Vp,xV⟩ => ⟨V,(hU V).mpr ⟨p,pF,Vp⟩,xV⟩⟩⟩
 
-private theorem ck_box_graph_l (kp : M.Models KP) {b F L : M.Domain}
+private theoremₛ ck_box_graph_l (kp : M.Models KP) {b F L}
     (cover : ∀ p, M.mem p F → ∀ V, M.mem V p → ∀ x, M.mem x V → M.mem x L) :
     Ck_box_d b F L ↔ Check_graph_d M b F := by
   constructor
@@ -107,66 +108,43 @@ private theorem ck_box_graph_l (kp : M.Models KP) {b F L : M.Domain}
         exact ⟨p,(law p).mpr ⟨y,s,hy,ys,c⟩,c⟩
 
 /-- 收集带坐标界的实际部分图，图与坐标界合成一个对象见证。 -/
-theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M where
+theoremₛ ck_ops_weak_l (kp) (sep : Sep_schema_d M) : Check_ops_d M where
   pair := KP.exists_pair kp
   union := KP.exists_union kp
   collect b x h := by
-    let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-    let φ : Delta0BinarySchema 1 := {
-      code := closedₛ ck_bundle_m (.bound 2) (.bound 1) .newest
-      delta0 := deltaₛ ck_bundle_delta_l .. }
-    have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_bundle_d b y p := by
-      simp only [schema_eval, φ]
-      balance [ck_bundle_sat_l, kp.1]
-    obtain ⟨C,hC⟩ := KP.collection_exists_d kp φ ρ x (fun y hy => by
+    obtainₛ C, hC := ⟪∀ y ∈ x, ∃ p ∈ C, ck_bundle_sat_l(b, y, p)⟫
+    case total =>
+      intro y hy
       obtain_dep ⟨F,hF,t,r,rt,rF⟩ := h y hy
       obtain_dep ⟨L,l⟩ := ck_double_union_l kp F
       have box := (ck_box_graph_l kp (fun p hp V vp a av => (l a).mpr ⟨p,hp,V,vp,av⟩)).mpr hF
       obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total F L
       obtain_dep ⟨U,up,fu⟩ := (kpair_union_l M c F).mpr (.inl rfl)
       obtain_dep ⟨V,vp,lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
-      exact ⟨p,(sat y p).mpr ⟨U,up,F,fu,V,vp,L,lv,c,box,t,(ck_coordinates_l box.1 rF rt).2,r,rt,rF⟩⟩)
+      exact ⟨p,⟨U,up,F,fu,V,vp,L,lv,c,box,t,(ck_coordinates_l box.1 rF rt).2,r,rt,rF⟩⟩
     obtain_dep ⟨D,hD⟩ := ck_double_union_l kp C
-    let ψ : UnarySchema 1 := { code := closedₛ check_graph_m (.bound 1) .newest }
-    obtain_dep ⟨A,hA⟩ := sep ψ ρ D
-    have read F : M.mem F A ↔ M.mem F D ∧ Check_graph_d M b F :=
-      by
-        rw [hA F]
-        simp only [schema_eval, ψ, check_graph_sat_l M kp.1]
-        rfl
+    obtainₛ A, read := ⟪F ∈ D | Check_graph_d(b, F)⟫ via sep
     refine ⟨A,fun F hF => ((read F).mp hF).2,fun y hy => ?_⟩
     obtain_dep ⟨p,pC,e⟩ := hC y hy
-    obtain_dep ⟨U,up,F,fu,_,_,L,_,_,box,t,_,yt⟩ := (sat y p).mp e
+    obtain_dep ⟨U,up,F,fu,_,_,L,_,_,box,t,_,yt⟩ := e
     exact ⟨F,t,(read F).mpr ⟨(hD F).mpr ⟨p,pC,U,up,fu⟩,(ck_box_graph_l kp box.1).mp box⟩,yt⟩
   image b F x h unique := by
     obtain_dep ⟨L,l⟩ := ck_double_union_l kp F
-    let ρ : Env M 3 := ⟨fun i => [b,F,L].get i,fun _ => b⟩
-    let φ : Delta0BinarySchema 3 := {
-      code := closedₛ ck_weight_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-      delta0 := deltaₛ ck_weight_delta_l .. }
-    have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_weight_d b F L y p := by
-      simp only [schema_eval, φ]
-      balance [ck_weight_sat_l, kp.1]
-    obtain ⟨C,hC⟩ := KP.collection_exists_d kp φ ρ x (fun y hy => by
+    obtainₛ C, hC := ⟪∀ y ∈ x, ∃ p ∈ C, ck_weight_sat_l(b, F, L, y, p)⟫
+    case total =>
+      intro y hy
       obtain_dep ⟨s,r,rs,rF⟩ := h y hy
       obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
       have sl := (ck_coordinates_l (fun p hp V vp a av => (l a).mpr ⟨p,hp,V,vp,av⟩) rF rs).2
-      exact ⟨p,(sat y p).mpr ⟨s,sl,⟨r,rs,rF⟩,c⟩⟩)
-    let η : Env M 4 := ⟨fun i => [b,F,L,x].get i,fun _ => b⟩
-    let ψ : UnarySchema 4 := {
-      code := closedₛ Formula.existsMem (.bound 4) (ck_weight_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)) }
-    obtain_dep ⟨t,ht⟩ := sep ψ η C
-    have read p : M.mem p t ↔ M.mem p C ∧ ∃ y, M.mem y x ∧ Ck_weight_d b F L y p := by
-      refine (ht p).trans (and_congr_right fun _ => ?_)
-      simp only [schema_eval, ψ,Formula.satisfies_existsMem_iff,ck_weight_sat_l kp.1]
-      rfl
+      exact ⟨p,⟨s,sl,⟨r,rs,rF⟩,c⟩⟩
+    obtainₛ t, read := ⟪p ∈ C | ∃ y ∈ x, Ck_weight_d(b, F, L, y, p)⟫ via sep
     refine ⟨t,fun p => ⟨?_,?_⟩⟩
     · intro hp
       obtain_dep ⟨_,y,hy,s,_,e,c⟩ := (read p).mp hp
       exact ⟨y,s,hy,e,c⟩
     · rintro ⟨y,s,hy,e,c⟩
       obtain_dep ⟨q,hq,hq'⟩ := hC y hy
-      obtain_dep ⟨r,rl,yr,qr⟩ := (sat y q).mp hq'
+      obtain_dep ⟨r,rl,yr,qr⟩ := hq'
       have eq := kpair_unique_l M kp.1 ((unique y hy s r e yr) ▸ c) qr
       subst q
       exact (read p).mpr ⟨hq,y,hy,r,rl,yr,qr⟩

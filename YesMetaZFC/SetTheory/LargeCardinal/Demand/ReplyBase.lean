@@ -23,7 +23,7 @@ set_predicate Td_reply_base_d / td_reply_base_m (ω A e k q n m pp pb ph) in M u
 
 end
 
-theorem Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph V W : M.Domain}
+theoremₛ Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph V W}
     (base : Td_reply_base_d I ω A e k q n m pp pb ph) (pool : Tt_pool_d I ω m V W)
     (hw : M.mem ω V) (hA : M.mem A V) (hk : M.mem k V) :
     Td_pending_query_d I ω A e m q V W k pp ∧
@@ -39,13 +39,13 @@ theorem Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph V W
   exact ⟨by balance [pending.scope_l] ,by balance [bound.scope_l] ,
     by balance [height.scope_l]⟩
 
-theorem td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m : M.Domain}
+theoremₛ td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m}
     (hw : M.IsOmega ω) (hm : M.mem m ω) (he : M.mem e m) (hq : M.mem q m) (hn : M.mem n m) :
     ∃ pp pb ph, Td_reply_base_d (kp_pair_l (ZF.modelsKP hZF)) ω A e k q n m pp pb ph := by
   let J := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨B,pair⟩ := KP.exists_pair (ZF.modelsKP hZF) ω A
-  obtain ⟨C,pair'⟩ := KP.exists_pair (ZF.modelsKP hZF) k k
-  obtain ⟨U,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) B C
+  obtainₛ B, pair := ⟪{ω, A}⟫
+  obtainₛ C, pair' := ⟪{k, k}⟫
+  obtainₛ U, union := ⟪B ∪ C⟫
   have basis x : M.mem x U ↔ x = ω ∨ x = A ∨ x = k ∨ x = k := by
     simpa only [or_assoc] using (union x).trans (or_congr (pair x) (pair' x))
   obtain ⟨D,pool⟩ := tt_pool_exists_l J hZF hw m U
@@ -56,11 +56,11 @@ theorem td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m : M.Domain}
   obtain ⟨ph,height⟩ := tt_height_query_l hZF hw hn pool
   exact_pack ⟨pp,pb,ph,U,D,basis,pool,pending,bound,height⟩
 
-theorem Td_reply_base_d.rank_l (hZF : M.Models ZF) {ω A e k q n m pp pb ph β Z : M.Domain}
+theoremₛ Td_reply_base_d.rank_l (hZF) {ω A e k q n m pp pb ph β Z}
     (base : Td_reply_base_d (kp_pair_l (ZF.modelsKP hZF)) ω A e k q n m pp pb ph)
-    (hw : M.IsOmega ω) (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) β Z)
+    (hw) (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) β Z)
     (limit : M.IsLimitOrdinal β) (hwZ : M.mem ω Z) (hA : M.mem A Z) (hk : M.mem k Z)
-    (hm : M.mem m ω) : M.mem pp Z ∧ M.mem pb Z ∧ M.mem ph Z := by
+    (hm) : M.mem pp Z ∧ M.mem pb Z ∧ M.mem ph Z := by
   let J := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨U,D,basis,pool,pending,bound,height⟩ := base
   obtain_dep ⟨B,hB,pair⟩ := sc_v_pair_l (ZF.modelsKP hZF) limit rank ω A hwZ hA

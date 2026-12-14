@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_digits_d.append_l {ω c b n m A h t z y : M.Domain}
+theoremₛ Tg_digits_d.append_l {ω c b n m A h t z y}
     (hw : M.IsOmega ω) (hc : M.IsOrdinal c) (hn : M.mem n ω) (succ : M.SuccessorOf m n)
     (digits : Tg_digits_d hZF c b n A h z) (sub : M.MemberSubset h t) (ft : M.IsSetFunction I t)
     (hy : M.mem y A) (event : Tg_event_d I c n b t y) :
@@ -51,7 +51,7 @@ open Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ E : M.Domain) :
+theoremₛ tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ E : M.Domain) :
     Defined_d M (Tg_dense_hit_d hZF p ℓ s t k N β g a₀ b₀ E) := by
   let ρ : Env M 22 := ⟨fun i => [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q,
     ℓ, s, t, k, N, β, g, a₀, b₀, E].get i, fun _ => p.ω⟩
@@ -71,9 +71,9 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.generic_meet_l {p : Tg_params_d M.Domain}
-    {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x F Q E : M.Domain}
-    {q₀ : Tg_reply_queries_d M} {G : M.Domain → Prop}
+theoremₛ Tg_setup_d.generic_meet_l {p}
+    {X ℓ a₀ ℓ₀ t₀ κ₀ u₀ b₀ j k N τ B U D w η Y c R r g β s t g' x F Q E}
+    {q₀} {G}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (hℓ : M.mem ℓ p.ω)
     (oldMove : Tg_aux_data_d a₀ ℓ₀ t₀ κ₀ u₀) (oldAnswer : KPair_d M b₀ τ w)
     (ft₀ : Fn0_d j p.ω t₀) (hk : M.SuccessorOf k j) (hN : M.SuccessorOf N k)
@@ -111,7 +111,7 @@ universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem Tg_aux_data_d.domain_bound_l {a ℓ t τ u κ C : M.Domain}
+theoremₛ Tg_aux_data_d.domain_bound_l {a ℓ t τ u κ C}
     (data : Tg_aux_data_d a ℓ t τ u) (hC : V_d I κ C) (hτ : M.IsOrdinal τ) (ha : M.mem a C) : M.mem τ κ := by
   obtain_dep ⟨b, ⟨d, pair₀, pair₁⟩, pair₂⟩ := data
   have tr := v_transitive_l I hC
@@ -119,7 +119,7 @@ theorem Tg_aux_data_d.domain_bound_l {a ℓ t τ u κ C : M.Domain}
     (KPair_d.mem_l M pair₂ tr (KPair_d.mem_l M pair₀ tr (KPair_d.mem_l M pair₁ tr ha).2).2).1]
 
 /-- 原逐步检查给出实际可追加历史，不把“合法请求”当作额外判定器。 -/
-theorem Tg_histories_d.admit_l {p : Tg_params_d M.Domain} {X F L i n h a : M.Domain}
+theoremₛ Tg_histories_d.admit_l {p} {X F L i n h a}
     (histories : Tg_histories_d hM p X F L) (hw : M.IsOmega p.ω) (hi : M.mem i p.ω)
     (hn : M.mem n p.ω) (fn : Fn0_d i X h) (div : M.IsOrdinalDivision I i p.c n p.e)
     (ha : M.mem a X) (aux : Tg_aux_d hM p n h a) : Cg_admit_d hM p.ω L h a := by
@@ -138,11 +138,11 @@ local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
 /-- 6.6 的捕获步骤：首次不低于 i 的选择只能等于 i。此前只需最后一次选择的界。 -/
-theorem Tg_generic_target_d.capture_l {p : Tg_params_d M.Domain}
-    {X F L ℓ s t k m β g a₀ b₀ κ C a u q d i n z h r j a' ℓ' t' τ u' : M.Domain}
-    {f v w : N.Domain}
+theoremₛ Tg_generic_target_d.capture_l ..
+    {X F L ℓ s t k m β g a₀ b₀ κ C a u q d i n z h r j a' ℓ' t' τ u'}
+    {f v w}
     (target : Tg_generic_target_d hM p ℓ s t k m β g a₀ b₀ κ C a u)
-    (hw : M.IsOmega p.ω) (hw' : N.IsOmega (e p.ω)) (histories : Tg_histories_d hM p X F L)
+    (hw) (hw' : N.IsOmega (e p.ω)) (histories)
     (fq : Fn0_d d X q) (dw : M.mem d p.ω) (ia : Rd_entry_d i a q) (iw : M.mem i p.ω)
     (before : ∀ j y, M.mem j i → Rd_entry_d j y q → M.mem y C)
     (ff : N.IsSetFunction J f) (kept : ∀ j y, Rd_entry_d j y q → Rd_entry_d (e j) (e y) f)
@@ -150,7 +150,7 @@ theorem Tg_generic_target_d.capture_l {p : Tg_params_d M.Domain}
     (lastIndex : Rd_entry_d w (e a') f) (below : N.mem w (e i))
     (old : Tg_aux_data_d a' ℓ' t' τ u') (oτ : M.IsOrdinal τ)
     (succ : M.SuccessorOf n j) (oldEvent : Tg_event_d I p.c j p.e h a')
-    (hn : M.mem n p.ω) (hr : M.mem r p.ω) (fn : Fn0_d r X h)
+    (hn) (hr : M.mem r p.ω) (fn : Fn0_d r X h)
     (div : M.IsOrdinalDivision I r p.c n p.e)
     (digits : Tg_digits_d hM p.c p.b n p.A h z) (real : M.IsRestrictionOf I s z k)
     (hℓ : M.mem ℓ n) (event₀ : Tg_event_d I p.c ℓ p.e h a₀) (event₁ : Tg_event_d I p.c ℓ p.a h b₀) :
@@ -184,7 +184,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.reset_move_l {p : Tg_params_d M.Domain} {X χ : M.Domain}
+theoremₛ Tg_setup_d.reset_move_l {p} {X χ}
     (setup : Tg_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S) (hχ : M.mem χ p.δ) :
     ∃ κ C a u, M.mem χ κ ∧ M.mem κ p.δ ∧ V_d I κ C ∧ M.mem a X ∧ Tg_aux_data_d a p.e p.e κ u ∧
       ∀ n h z, Tg_digits_d hZF p.c p.b n p.A h z →
@@ -276,7 +276,7 @@ set_predicate Tg_ready_native_d / tg_ready_m (ω e c b δ A X n h) in M using I,
     (esp_eq(n, e) ∨ (∃ j a ℓ t κ u, ee_test_succ(n, j) ∧
     Tg_event_d(c, j, e, h, a) ∧ Tg_aux_data_d(a, ℓ, t, κ, u) ∧ κ ∈ δ)))⟫
 
-theorem tg_ready_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X n h : Term d) :
+theoremₛ tg_ready_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X n h : Term d) :
     Formula.satisfies ρ (tg_ready_m p.ω p.e p.c p.b p.δ p.A X n h) ↔
       Tg_ready_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (n.eval ρ) (h.eval ρ) := by
   simp only [tg_ready_read_l hZF, Tg_ready_native_d, Tg_ready_d]
@@ -286,7 +286,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
-theorem Tg_setup_d.ready_empty_l {p : Tg_params_d M.Domain} {X : M.Domain}
+theoremₛ Tg_setup_d.ready_empty_l {p} {X}
     (setup : Tg_setup_d hZFC p X) : Tg_ready_d hZ p X p.e p.e := by
   have he := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
   have oe := setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.e he
@@ -301,8 +301,8 @@ theorem Tg_setup_d.ready_empty_l {p : Tg_params_d M.Domain} {X : M.Domain}
     ⟨empty p.A, fun i _ hi => (setup.empty i hi).elim⟩, Or.inl rfl⟩
 
 /-- 可继续性来自原重置类型工厂，包括零轮的字母表秩界和后继轮的参数域增长。 -/
-theorem Tg_setup_d.ready_move_l {p : Tg_params_d M.Domain} {X n h : M.Domain}
-    (setup : Tg_setup_d hZFC p X) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
+theoremₛ Tg_setup_d.ready_move_l .. {X n h}
+    (setup) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
     (ready : Tg_ready_d hZ p X n h) : ∃ a, M.mem a X ∧ Tg_aux_d hZ p n h a := by
   obtain_dep ⟨_, i, z, _, _, _, digits, old⟩ := ready
   have heω := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)

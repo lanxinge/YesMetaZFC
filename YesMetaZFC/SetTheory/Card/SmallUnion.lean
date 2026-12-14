@@ -14,7 +14,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
+theoremₛ small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
     (hκ : M.IsRegularCardinal I κ) (hωκ : M.mem ω κ) (hμ : M.mem μ κ)
     (hA : M.CardinalLessOrEqual I A μ) (hU : M.IsUnionOf U A)
     (ha : ∀ a, M.mem a A → ∃ ξ, M.mem ξ κ ∧ M.CardinalLessOrEqual I a ξ) :
@@ -28,7 +28,7 @@ theorem small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
     intro a haA
     obtain_dep ⟨ξ, hξ, haξ⟩ := ha a haA
     exact ⟨ξ, hξ, (hφ a ξ).mpr haξ⟩)
-  obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction hZF I hF.1 hF.2.1
+  obtainₛ R, hR := ⟪ranₛ(F)⟫
   have hFR : M.IsSetFunctionFromTo I F A R := ⟨hF.1, hF.2.1, fun a ha => by
     obtain_dep ⟨ξ, _, hξ⟩ := hF.2.2 a ha
     exact ⟨ξ, (hR ξ).mpr ⟨a, hξ⟩, hξ⟩⟩
@@ -40,7 +40,7 @@ theorem small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
   obtain ⟨G, hG⟩ := hA
   obtain ⟨J, hJ⟩ := hμν
   have hAν := ZF.exists_compositionInjection hZF I hG hJ
-  obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I ν ν
+  obtainₛ W, hW := ⟪ν × ν⟫ using I
   obtain ⟨K, hK⟩ := union_bound_l I hZFC hAν hU (fun a haA => by
     obtain_dep ⟨ξ, _, haξ⟩ := hF.2.2 a haA
     have hξγ : M.MemberSubset ξ γ := by
@@ -48,9 +48,9 @@ theorem small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
       · exact he ▸ (fun _ h => h)
       · exact (hκ.isCardinal.1.mem hγ).transitive.memberSubset hξγ
     obtain ⟨P, hP⟩ := (hφ a ξ).mp (hf a ξ haξ)
-    obtain ⟨Q, hQ⟩ := ZF.exists_inclusionInjection hZF I hξγ
+    obtainₛ Q, hQ := ⟪ξ ↪ γ⟫ using I via hξγ
     obtain ⟨D, hD⟩ := hγν
-    obtain ⟨E, hE⟩ := ZF.exists_compositionInjection hZF I hP hQ
+    obtainₛ E, hE := ⟪Q ∘ P⟫ via hP, hQ
     balance [ZF.exists_compositionInjection]) hW
   obtain ⟨L, hL⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW

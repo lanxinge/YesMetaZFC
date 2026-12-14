@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Demand.InputIteration
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.RelationChain
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 最小编号驱动的三步响应表
 
@@ -21,7 +21,7 @@ set_predicate Cg_scan_step_d / cg_scan_step_m (ω X F J σ g K h x t) in M using
     rd_entry0_sat_l(h₂, y, σ)) ∨ (¬ n ∈ J ∧ Formula.satisfies_extensionalEq_iff_eq(y, x))) ∧ t ∈ F ∧
     fseq_end_sat_l(ω, t, h₂, y)⟫
 
-theorem Cg_scan_step_d.unique_l {ω X F J σ g K h x t u : M.Domain}
+theoremₛ Cg_scan_step_d.unique_l {ω X F J σ g K h x t u}
     (fk : M.IsSetFunction I K) (fg : M.IsSetFunction I g) (fs : M.IsSetFunction I σ)
     (left : Cg_scan_step_d hZF ω X F J σ g K h x t) (right : Cg_scan_step_d hZF ω X F J σ g K h x u) : t = u := by
   obtain_dep ⟨i, a, h₁, w, h₂, n, y, ki, ga, _, e₁, sw, _, e₂, fn, own, _, et⟩ := left
@@ -40,7 +40,7 @@ theorem Cg_scan_step_d.unique_l {ω X F J σ g K h x t u : M.Domain}
     · exact hy.trans hy'.symm
   exact fseq_end_rebuild_l I hZF.1 et (eq.symm ▸ eu)
 
-theorem cg_scan_step_exists_l {ω X F J σ g K h x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cg_scan_step_exists_l {ω X F J σ g K h x} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (fk : Fn0_d F ω K) (fg : Fn0_d ω X g) (fs : Fn0_d F X σ)
     (hh : M.mem h F) (hx : M.mem x X) : ∃ t, Cg_scan_step_d hZF ω X F J σ g K h x t := by
   classical
@@ -75,11 +75,11 @@ structure Cg_scanner_d (ω A X F L J σ g K D T : M.Domain) : Prop where
   step : ∀ h x p t, (I).Codes p h x → Rd_entry_d p t T → Cg_scan_step_d hZF ω X F J σ g K h x t
 
 /-- 一次构造最小编号表与实际三步响应函数，后续对局递归不再选择。 -/
-theorem cg_scan_table_l {ω e A X F L J σ g : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
-    (space : Fseq_space_d I ω X F) (fg : Fn0_d ω X g) (fs : Fn0_d F X σ) (sub : M.MemberSubset A X) :
+theoremₛ cg_scan_table_l {ω e A X F L J σ g} (hw) (he : ∀ x, ¬ M.mem x e)
+    (space) (fg : Fn0_d ω X g) (fs : Fn0_d F X σ) (sub : M.MemberSubset A X) :
     ∃ K D T, Cg_scanner_d hZF ω A X F L J σ g K D T := by
   obtain_dep ⟨K, fk, least⟩ := cg_selector_l hZF (F := F) (L := L) (g := g) hw he
-  obtain_dep ⟨D, prod⟩ := ZF.exists_cartesianProduct hZF I F A
+  obtainₛ D, prod := ⟪F × A⟫ using I
   let ρ : Env M 7 := ⟨fun i => [ω, X, F, J, σ, g, K].get i, fun _ => ω⟩
   let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ h x, ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, h, x) ∧
     ⌜cg_scan_step_m⌝ₚ(⌜(.bound 2 : Term 9)⌝ₛ, ⌜(.bound 3 : Term 9)⌝ₛ, ⌜(.bound 4 : Term 9)⌝ₛ,
@@ -88,23 +88,26 @@ theorem cg_scan_table_l {ω e A X F L J σ g : M.Domain} (hw : M.IsOmega ω) (he
   have sat p t : φ.denote ρ p t ↔ ∃ h x, (I).Codes p h x ∧ Cg_scan_step_d hZF ω X F J σ g K h x t := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, cg_scan_step_sat_l hZF, Definitional.Term.eval_weaken]; rfl
-  obtain_dep ⟨T, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := F) (by
+  obtainₛ T, fn, graph := ⟪p ∈ D ↦ t ∈ F | sat(p, t)⟫ using I
+  case total =>
     intro p hp
     obtain_dep ⟨h, hh, x, hx, pair⟩ := (prod p).mp hp
     obtain_dep ⟨t, step⟩ := cg_scan_step_exists_l hZF hw space fk fg fs hh (sub x hx)
-    exact ⟨t, (sat p t).mpr ⟨h, x, pair, step⟩⟩) (by
+    exact ⟨t, ⟨h, x, pair, step⟩⟩
+  case unique =>
     intro p _ t u ht hu
-    obtain_dep ⟨h, x, pair, step⟩ := (sat p t).mp ht
-    obtain_dep ⟨h', x', pair', step'⟩ := (sat p u).mp hu
+    obtain_dep ⟨h, x, pair, step⟩ := ht
+    obtain_dep ⟨h', x', pair', step'⟩ := hu
     obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
     exact step.unique_l hZF (fn0_function_l (ZF.modelsKP hZF) fk).1
-      (fn0_function_l (ZF.modelsKP hZF) fg).1 (fn0_function_l (ZF.modelsKP hZF) fs).1 step') (by
+      (fn0_function_l (ZF.modelsKP hZF) fg).1 (fn0_function_l (ZF.modelsKP hZF) fs).1 step'
+  case bound =>
     intro p t _ ht
-    obtain_dep ⟨_, _, _, step⟩ := (sat p t).mp ht
+    obtain_dep ⟨_, _, _, step⟩ := ht
     obtain_dep ⟨i, a, h₁, w, h₂, n, y, _, _, _, _, _, _, _, _, _, mem, _⟩ := step
-    exact mem)
+    exact mem
   refine_pack ⟨K, D, T, space, fg, fs, sub, fk, prod, by balance [fn0_of_function_l] , least, fun h x p t pair pt => ?_⟩
-  obtain_dep ⟨h', x', pair', step⟩ := (sat p t).mp ((graph p t).mp pt).2
+  obtain_dep ⟨h', x', pair', step⟩ := ((graph p t).mp pt).2
   obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
   exact step
 
@@ -127,7 +130,7 @@ set_predicate Cg_scan_answer_d / cg_scan_answer_m (ω A F T e a s y) in M using 
     v) ∧ ((v ∈ A ∧ Formula.satisfies_extensionalEq_iff_eq(y, v)) ∨ (¬ v ∈ A ∧
     Formula.satisfies_extensionalEq_iff_eq(y, a)))⟫
 
-theorem Cg_scanner_d.answer_l {ω A X F L J σ g K D T e a s n : M.Domain}
+theoremₛ Cg_scanner_d.answer_l {ω A X F L J σ g K D T e a s n}
     (c : Cg_scanner_d hZF ω A X F L J σ g K D T) (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
     (ha : M.mem a A) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n A) :
     ∃ y, Cg_scan_answer_d hZF ω A F T e a s y := by
@@ -142,7 +145,7 @@ theorem Cg_scanner_d.answer_l {ω A X F L J σ g K D T e a s n : M.Domain}
   · exact_pack ⟨v, n, H, h, p, t, h₂, v, fs.2.1, run, nh, pair, pt, endt, Or.inl ⟨hv, rfl⟩⟩
   · exact_pack ⟨a, n, H, h, p, t, h₂, v, fs.2.1, run, nh, pair, pt, endt, Or.inr ⟨hv, rfl⟩⟩
 
-theorem cg_scan_answer_unique_l {ω A F T e a s x y : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cg_scan_answer_unique_l {ω A F T e a s x y} (hw)
     (ft : M.IsSetFunction I T) (fs : M.IsSetFunction I s)
     (hx : Cg_scan_answer_d hZF ω A F T e a s x) (hy : Cg_scan_answer_d hZF ω A F T e a s y) : x = y := by
   obtain_dep ⟨n, H, h, p, t, z, v, dom, run, nh, pair, pt, endt, output⟩ := hx
@@ -159,30 +162,29 @@ theorem cg_scan_answer_unique_l {ω A F T e a s x y : M.Domain} (hw : M.IsOmega 
   · exact (hv hv').elim
   · exact eq.trans eq'.symm
 
-theorem Cg_scanner_d.strategy_l {ω A X F L J σ g K D T e a S : M.Domain}
-    (c : Cg_scanner_d hZF ω A X F L J σ g K D T) (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
-    (ha : M.mem a A) (space : Fseq_space_d I ω A S) : ∃ τ, Fn0_d S A τ ∧
+theoremₛ Cg_scanner_d.strategy_l {ω A X F L J σ g K D T e a S}
+    (c hw he ha) (space : Fseq_space_d I ω A S) : ∃ τ, Fn0_d S A τ ∧
       ∀ s y, Rd_entry_d s y τ ↔ M.mem s S ∧ Cg_scan_answer_d hZF ω A F T e a s y := by
-  let ρ : Env M 6 := ⟨fun i => [ω, A, F, T, e, a].get i, fun _ => ω⟩
-  let φ : BinarySchema 6 := { code := closedₛ cg_scan_answer_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat s y : φ.denote ρ s y ↔ Cg_scan_answer_d hZF ω A F T e a s y := readₛ cg_scan_answer_sat_l hZF ..
-  obtain_dep ⟨τ, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := A) (by
+  obtainₛ τ, fn, graph := ⟪s ∈ S ↦ y ∈ A | Cg_scan_answer_d(ω, A, F, T, e, a, s, y)⟫ using I
+  case total =>
     intro s hs
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
     obtain_dep ⟨y, hy⟩ := c.answer_l hZF hw he ha hn fs
-    exact ⟨y, (sat s y).mpr hy⟩) (by
+    exact ⟨y, hy⟩
+  case unique =>
     intro s hs x y hx hy
     obtain_dep ⟨_, _, fs⟩ := (space s).mp hs
     exact cg_scan_answer_unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) c.response).1 fs.1
-      ((sat s x).mp hx) ((sat s y).mp hy)) (by
+      hx hy
+  case bound =>
     intro s y _ hy
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := (sat s y).mp hy
-    exact output.elim (fun h => h.2.symm ▸ h.1) (fun h => h.2.symm ▸ ha))
-  exact ⟨τ, by balance [fn0_of_function_l] , fun s y => (graph s y).trans (and_congr_right fun _ => sat s y)⟩
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := hy
+    exact output.elim (fun h => h.2.symm ▸ h.1) (fun h => h.2.symm ▸ ha)
+  exact ⟨τ, by balance [fn0_of_function_l] , graph⟩
 
 /-- 完整对局与其有限前缀生成同一当前状态，策略值就是原三步响应的末项。 -/
-theorem cg_scan_answer_prefix_l {ω A F T e a s f H n h p t z v y : M.Domain}
-    (hw : M.IsOmega ω) (ft : M.IsSetFunction I T) (ff : M.IsSetFunction I f) (fd : M.IsDomainOf I ω f)
+theoremₛ cg_scan_answer_prefix_l {ω A F T e a s f H n h p t z v y}
+    (hw ft) (ff : M.IsSetFunction I f) (fd : M.IsDomainOf I ω f)
     (run : Gi_d hZF false ω F T e a f H) (cut : M.IsRestrictionOf I s f n)
     (nh : Rd_entry_d n h H) (pair : (I).Codes p h a) (pt : Rd_entry_d p t T)
     (endt : Fseq_end_d I ω t z v) (hv : M.mem v A) (answer : Cg_scan_answer_d hZF ω A F T e a s y) : y = v := by
@@ -196,8 +198,8 @@ theorem cg_scan_answer_prefix_l {ω A F T e a s f H n h p t z v y : M.Domain}
   exact output.elim And.right (fun h => (h.1 hv).elim)
 
 /-- 三步响应只追加历史，故任何较早轮的全部事件都保留到以后。 -/
-theorem Cg_scanner_d.history_mono_l {b : Bool} {ω A X F L O σ g K D T r a f H : M.Domain}
-    (c : Cg_scanner_d hZF ω A X F L O σ g K D T) (hw : M.IsOmega ω)
+theoremₛ Cg_scanner_d.history_mono_l {b} {ω A X F L O σ g K D T r a f H}
+    (c : Cg_scanner_d hZF ω A X F L O σ g K D T) (hw)
     (run : Gi_d hZF b ω F T r a f H) :
     ∀ n m h t, (M.mem n m ∨ n = m) → Rd_entry_d n h H → Rd_entry_d m t H → M.MemberSubset h t := by
   let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }

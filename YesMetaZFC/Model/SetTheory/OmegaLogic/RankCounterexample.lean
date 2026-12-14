@@ -12,12 +12,12 @@ variable {M : Structure.{u}}
 noncomputable def ol_cut_body_m : Formula 1 4 :=
   lr_rel_m (ol_counterexample_m (.bound 2) (.bound 1) .newest) (.bound 3) (fun i => .bound (Fin.castSucc i))
 
-theorem ol_cut_body_closed_l : ol_cut_body_m.FreeClosed := by
+theoremₛ ol_cut_body_closed_l : ol_cut_body_m.FreeClosed := by
   balance [lr_rel_closed_l, ol_counterexample_m_freeClosed, Eq.refl]
 
 noncomputable def ol_cut_env_l (X ω T a : M.Domain) : Env M 4 := ⟨fun i => [a,T,ω,X].get i,fun _ => a⟩
 
-private theorem ol_native_ordinal_l (Z : M.Models ZF) {c X R : M.Domain}
+private theoremₛ ol_native_ordinal_l (Z : M.Models ZF) {c X R}
     (s : Smem_d (kp_pair_l (ZF.modelsKP Z)) c X R) (tr : M.TransitiveSet X)
     (a : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) s.1.2.1).Domain) :
     (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) s.1.2.1).IsOrdinal a ↔ M.IsOrdinal a.val := by
@@ -34,7 +34,7 @@ local_alias "Z" => ZFC.models_zf_l C
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 小偏序的实际反例可在地面不可达初段中用同一滤子读取。 -/
-theorem ol_local_counterexample_l {ω κ X T a α B R z : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ol_local_counterexample_l {ω κ X T a α B R z} (hw : M.IsOmega ω)
     (above : M.mem ω κ) (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ)
     (rank : V_d I κ X) (tX : M.mem T X) (aX : M.mem a X) (αX : M.mem α X)
     (bX : M.mem B X) (rX : M.mem R X) (zX : M.mem z X) (oα : M.IsOrdinal α)
@@ -72,10 +72,8 @@ theorem ol_local_counterexample_l {ω κ X T a α B R z : M.Domain} (hw : M.IsOm
   exact (ol_counterexample_sat_l ZN.1 Γ (.bound 2) (.bound 1) .newest).mpr (ol_counterexample_of_generic_l ZN hbad)
 
 /-- 在可数背景中由秩段的见证指定正条件，取背景泛型并读取同一个反例。 -/
-theorem ol_local_counterexample_up_l (d : Nat → M.Domain) (onto : Function.Surjective d)
-    {ω κ X T a : M.Domain} (hw : M.IsOmega ω) (above : M.mem ω κ)
-    (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ) (rank : V_d I κ X)
-    (tX : M.mem T X) (aX : M.mem a X) (h : Formula.satisfies (ol_cut_env_l X ω T a) ol_cut_body_m) :
+theoremₛ ol_local_counterexample_up_l (d : Nat → M.Domain) (onto : Function.Surjective d)
+    .. (hw above reg strong rank tX aX) (h : Formula.satisfies (ol_cut_env_l X ω T a) ol_cut_body_m) :
     Ol_bad_generic_d Z ω T a := by
   obtain_dep ⟨c,S,s,zc⟩ := zc_inaccessible_l C hw above reg strong rank
   let N := smdl_structure_l I (R := S) s.1.2.1

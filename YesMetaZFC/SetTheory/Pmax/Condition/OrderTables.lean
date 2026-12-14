@@ -9,7 +9,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 逐项已有的原函数值可用有界判据收集成同一个实际函数图。 -/
-private theorem co_bounded_table_inside_l {c E R D F : M.Domain}
+private theoremₛ co_bounded_table_inside_l {c E R D F}
     (tr : M.TransitiveSet E) (src : Smem_d I c E R)
     (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (dE : M.mem D E) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I D F)
@@ -57,22 +57,21 @@ private theorem co_bounded_table_inside_l {c E R D F : M.Domain}
 private set_predicate Co_tail_row0_d / co_tail_row0_m (J B i X f) in M using (Extensional M) :=
   ⟪∃ p ∈ B, ∃ d ∈ B, ∃ R ∈ B, rd_entry0_sat_l(i,p,J) ∧ kpair0_sat_l(p,d,f) ∧ kpair0_sat_l(d,X,R)⟫
 
-private theorem co_tail_row0_delta_l {n} (J B i X f : Term n) :
+private theoremₛ co_tail_row0_delta_l {n} (J B i X f : Term n) :
     (co_tail_row0_m J B i X f).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..) (kpair0_delta_l ..)))))
 
 /-- 联合表的三层坐标都可在加强模型内用同一个集合界住。 -/
-private theorem co_tail_support_l {J c E R : M.Domain} (tr : M.TransitiveSet E) (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (jE : M.mem J E) :
+private theoremₛ co_tail_support_l {J c E R} (tr src k) (jE : M.mem J E) :
     ∃ B, M.mem B E ∧ ∀ i p d f X R, Rd_entry_d i p J → KPair_d M p d f → KPair_d M d X R →
       M.mem X B ∧ M.mem f B ∧ Co_tail_row0_d J B i X f := by
   have close := il_kp_rudimentary_l Z src tr k
   have twice {U} (uE : M.mem U E) :
       ∃ V, M.mem V E ∧ ∀ p x y, M.mem p U → KPair_d M p x y → M.mem x V ∧ M.mem y V := by
-    obtain_dep ⟨D,un⟩ := KP.exists_union kp U
+    obtainₛ D, un := ⟪⋃U⟫
     have dE := close .union U U U uE uE uE D un
-    obtain_dep ⟨V,un'⟩ := KP.exists_union kp D
+    obtainₛ V, un' := ⟪⋃D⟫
     have vE := close .union D D D dE dE dE V un'
     refine ⟨V,vE,fun p x y pu pair => ?_⟩
     have part q (hq : q = x ∨ q = y) : M.mem q V := by
@@ -81,9 +80,9 @@ private theorem co_tail_support_l {J c E R : M.Domain} (tr : M.TransitiveSet E) 
     exact ⟨part x (.inl rfl),part y (.inr rfl)⟩
   have join {U V} (uE : M.mem U E) (vE : M.mem V E) :
       ∃ B, M.mem B E ∧ M.MemberSubset U B ∧ M.MemberSubset V B := by
-    obtain_dep ⟨D,d⟩ := KP.exists_pair kp U V
+    obtainₛ D, d := ⟪{U, V}⟫
     have dE := close .pair U V U uE vE uE D d
-    obtain_dep ⟨B,un⟩ := KP.exists_union kp D
+    obtainₛ B, un := ⟪⋃D⟫
     exact ⟨B,close .union D D D dE dE dE B un,
       fun x xu => (un x).mpr ⟨U,(d U).mpr (.inl rfl),xu⟩,
       fun x xv => (un x).mpr ⟨V,(d V).mpr (.inr rfl),xv⟩⟩
@@ -100,11 +99,10 @@ private theorem co_tail_support_l {J c E R : M.Domain} (tr : M.TransitiveSet E) 
   exact_pack ⟨wb X xw,db f (vd f fv),p,db p (ud p pu),d,db d (vd d dv),R,wb R rw,ip,pf,dr⟩
 
 /-- 用同一内部界读取联合表，实际模型和末腿仍由原迭代确定。 -/
-private theorem co_tail_rows_l {ω α T N G l J c E R : M.Domain}
+private theoremₛ co_tail_rows_l {ω α T N G l J c E R}
     (diag : It_diagram_d I ω α T N G) (hα : M.SuccessorOf α l)
     (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
-    (tr : M.TransitiveSet E) (src : Smem_d I c E R) (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (jE : M.mem J E)
+    (tr src k jE)
     (read : ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
       M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f) :
     ∃ B, M.mem B E ∧
@@ -136,7 +134,7 @@ private set_predicate Co_edge_read0_d / co_edge_read0_m (α W J B r g) in M usin
       ∀ x ∈ X, ∀ y ∈ Y, rd_entry0_sat_l(x,y,g) ↔ ∃ z ∈ W,
         rd_entry0_sat_l(x,z,f) ∧ rd_entry0_sat_l(y,z,h)⟫
 
-private theorem co_edge_read0_delta_l {n} (α W J B r g : Term n) :
+private theoremₛ co_edge_read0_delta_l {n} (α W J B r g : Term n) :
     (co_edge_read0_m α W J B r g).IsDelta0 := by
   refine .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) ?_))
   refine .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ ?_)))
@@ -145,14 +143,11 @@ private theorem co_edge_read0_delta_l {n} (α W J B r g : Term n) :
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
 
 /-- 从末腿联合表收集整张原过渡图，包括恒等边和任意极限腿。 -/
-theorem co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R : M.Domain}
-    (diag : It_diagram_d I ω α T N G) (hα : M.SuccessorOf α l)
-    (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
+theoremₛ co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R}
+    (diag hα linear)
     (lb : Rd_entry_d l b N) (last : Smdl_d I b W S)
-    (tr : M.TransitiveSet E) (src : Smem_d I c E R) (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (aE : M.mem α E) (tE : M.mem T E) (wE : M.mem W E) (jE : M.mem J E)
-    (read : ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
-      M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f) : M.mem G E := by
+    (tr src k)
+    (aE : M.mem α E) (tE : M.mem T E) (wE : M.mem W E) (jE read) : M.mem G E := by
   obtain_dep ⟨B,bE,rows,decode⟩ := co_tail_rows_l Z diag hα linear tr src k jE read
   let φ : Delta0BinarySchema 4 := {
     code := closedₛ co_edge_read0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
@@ -191,7 +186,7 @@ theorem co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R : M.Domain
 private set_predicate Co_filter_values0_d / co_filter_values0_m (W X a r U) in M using (Extensional M) :=
   ⟪U ⊆ X ∧ ∀ x ∈ X, x ∈ U ↔ x ⊆ a ∧ ∃ y ∈ W, rd_entry0_sat_l(x,y,r) ∧ a ∈ y⟫
 
-private theorem co_filter_values0_delta_l {n} (W X a r U : Term n) :
+private theoremₛ co_filter_values0_delta_l {n} (W X a r U : Term n) :
     (co_filter_values0_m W X a r U).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..)
     (.conj (.atom ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))))
@@ -200,7 +195,7 @@ private set_predicate Co_filter_read0_d / co_filter_read0_m (W Θ A J B i U) in 
   ⟪∃ k ∈ i, KP.succ0_sat_l(i,k) ∧ ∃ X ∈ B, ∃ r ∈ B, Co_tail_row0_d(J,B,k,X,r) ∧
     ∃ a ∈ Θ, (∀ x ∈ Θ, x ∈ a ↔ rd_entry0_sat_l(k,x,A)) ∧ Co_filter_values0_d(W,X,a,r,U)⟫
 
-private theorem co_filter_read0_delta_l {n} (W Θ A J B i U : Term n) :
+private theoremₛ co_filter_read0_delta_l {n} (W Θ A J B i U : Term n) :
     (co_filter_read0_m W Θ A J B i U).IsDelta0 := by
   refine .existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _ ?_)))
   exact .conj (co_tail_row0_delta_l ..) (.existsMem _ (.conj
@@ -208,7 +203,7 @@ private theorem co_filter_read0_delta_l {n} (W Θ A J B i U : Term n) :
 
 /-- 泛型表恰定义在后继阶段上。各行的旧临界点由末像表截取，
     再由原末腿在源模型中所有临界点子集上读取同一个滤子。 -/
-theorem co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R κ K P H e E L j : M.Domain}
+theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R κ K P H e E L j}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T N G) (hα : M.SuccessorOf α l)
     (linear : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T)
     (zero : ∀ x, ¬ M.mem x z) (zc : Rd_entry_d z c N) (root : Co_row_d Z ω c X R κ K P)

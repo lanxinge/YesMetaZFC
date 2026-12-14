@@ -20,8 +20,8 @@ structure Rc_shell_d (o c d e b : M.Domain) (s : Fin 6 → M.Domain) : Prop wher
 variable (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
-theorem rc_anchor_mem_l {V o c d e : M.Domain} (oV : M.mem o V) (cV : M.mem c V)
-    (dV : M.mem d V) (eV : M.mem e V) (i : Fin 5) {x : M.Domain}
+theoremₛ rc_anchor_mem_l {V o c d e} (oV : M.mem o V) (cV : M.mem c V)
+    (dV : M.mem d V) (eV : M.mem e V) (i : Fin 5) {x}
     (h : rc_anchor_l (M := M) o c d e i = some x) : M.mem x V := by
   refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)))) i h
   · exact fun h => Option.some.inj h ▸ eV
@@ -30,7 +30,7 @@ theorem rc_anchor_mem_l {V o c d e : M.Domain} (oV : M.mem o V) (cV : M.mem c V)
   · exact fun h => Option.some.inj h ▸ dV
   · exact fun h => Option.some.inj h ▸ oV
 
-theorem rc_real_rank_l {ω V b : M.Domain} (hw : M.IsOmega ω) (r : V_d I ω V)
+theoremₛ rc_real_rank_l {ω V b} (hw : M.IsOmega ω) (r : V_d I ω V)
     (f : Fn0_d ω ω b) : M.MemberSubset b V ∧ ¬ M.mem b V := by
   let kp := ZF.modelsKP z
   let ord := hw.isOrdinal kp
@@ -52,9 +52,9 @@ theorem rc_real_rank_l {ω V b : M.Domain} (hw : M.IsOmega ω) (r : V_d I ω V)
     balance [KP.mem_irrefl_d, ZF.v_ordinal_height_l, ord.mem]
 
 /-- 对同一固定内层对，六个新节点各不相同且均不属于 Vω。 -/
-theorem rc_shell_exists_l {ω V o c d e b : M.Domain} (hw : M.IsOmega ω) (r : V_d I ω V)
-    (ow : M.mem o ω) (cV : M.mem c V) (hd : M.IsSingletonOf d o) (he : M.IsSingletonOf e c)
-    (f : Fn0_d ω ω b) :
+theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
+    (ow : M.mem o ω) (cV) (hd : M.IsSingletonOf d o) (he : M.IsSingletonOf e c)
+    (f) :
     ∃ (s : Fin 6 → M.Domain) (p T : M.Domain), Rc_shell_d (M := M) o c d e b s ∧
       (∃ v, M.IsSingletonOf p v ∧ KPair_d M v o b) ∧ KPair_d M (s 0) c p ∧
       Function.Injective s ∧ (∀ i, ¬ M.mem (s i) V) ∧ M.TransitiveSet T ∧
@@ -69,11 +69,11 @@ theorem rc_shell_exists_l {ω V o c d e b : M.Domain} (hw : M.IsOmega ω) (r : V
     fun a => (h a).trans ⟨Or.inl,fun h => h.elim id id⟩
   have dV := ZF.v_doubleton_mem_l z I lim r oV oV (sing hd)
   have eV := ZF.v_doubleton_mem_l z I lim r cV cV (sing he)
-  obtain_dep ⟨t,ht⟩ := KP.exists_pair kp o b
-  obtain_dep ⟨v,hv⟩ := KP.exists_pair kp d t
-  obtain_dep ⟨p,hp⟩ := KP.exists_singleton kp v
-  obtain_dep ⟨w,hW⟩ := KP.exists_pair kp c p
-  obtain_dep ⟨j,hj⟩ := KP.exists_pair kp e w
+  obtainₛ t, ht := ⟪{o, b}⟫
+  obtainₛ v, hv := ⟪{d, t}⟫
+  obtainₛ p, hp := ⟪{v}⟫
+  obtainₛ w, hW := ⟪{c, p}⟫
+  obtainₛ j, hj := ⟪{e, w}⟫
   let s : Fin 6 → M.Domain :=
     Fin.cases j (Fin.cases w (Fin.cases p (Fin.cases v (Fin.cases t (fun _ => b)))))
   have h : Rc_shell_d (M := M) o c d e b s := by
@@ -111,7 +111,7 @@ theorem rc_shell_exists_l {ω V o c d e b : M.Domain} (hw : M.IsOmega ω) (r : V
     · exact Fin.ext e
     · exact (KP.mem_irrefl_d kp (a i) (eq.symm ▸ down gt i.isLt)).elim
   obtain_dep ⟨S,set⟩ := wt_set_l kp s
-  obtain_dep ⟨T,union⟩ := KP.exists_unionOfTwo kp V S
+  obtainₛ T, union := ⟪V ∪ S⟫
   have cover x := (union x).trans (or_congr_right (set x))
   refine_pack ⟨s,p,T,h,⟨v,hp,d,t,hd,ht,hv⟩,⟨e,w,he,hW,hj⟩,inj,outside,?_,cover⟩
   intro a aT x xa

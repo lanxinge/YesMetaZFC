@@ -18,7 +18,7 @@ private set_predicate al_below_d / al_below_m (ω i) in M using I :=
   ⟪∃ a, Formula.satisfies_isAlephNumber_iff(ω, i, a) ∧ a ∈ i⟫
 
 /-- 严格递增的 Aleph 枚举从不落在指标以下。 -/
-theorem ZF.aleph_index_le_l (Z : M.Models ZF) {ω i a} (wc : M.IsCardinal I ω)
+theoremₛ ZF.aleph_index_le_l (Z : M.Models ZF) {ω i a} (wc : M.IsCardinal I ω)
     (io : M.IsOrdinal i) (aleph : M.IsAlephNumber I ω i a) : i = a ∨ M.mem i a := by
   let K := ZF.modelsKP Z
   have ac := ZF.aleph_isCardinal Z I wc io aleph
@@ -35,7 +35,7 @@ theorem ZF.aleph_index_le_l (Z : M.Models ZF) {ω i a} (wc : M.IsCardinal I ω)
     exact min b bj ((sat b).mpr ⟨c, bc, by balance [ZF.aleph_isIncreasingOnOrdinals, jo.mem]⟩)
 
 /-- 取首个达到目标基数的 Aleph。连续性排除极限跳跃，基数后继排除后继跳跃。 -/
-theorem ZF.aleph_index_below_l (Z : M.Models ZF) {ω μ γ ℓ} (wc : M.IsCardinal I ω)
+theoremₛ ZF.aleph_index_below_l (Z) {ω μ γ ℓ} (wc)
     (mc : M.IsCardinal I μ) (wm : ω = μ ∨ M.mem ω μ) (go : M.IsOrdinal γ)
     (aleph : M.IsAlephNumber I ω γ ℓ) (below : M.mem μ ℓ) :
     ∃ i, M.mem i γ ∧ M.IsAlephNumber I ω i μ := by
@@ -75,8 +75,8 @@ theorem ZF.aleph_index_below_l (Z : M.Models ZF) {ω μ γ ℓ} (wc : M.IsCardin
   · exact (first γ gt ((sat γ).mpr ⟨ℓ, aleph, Or.inr below⟩)).elim
 
 /-- 极限指标处，较小的基数在 Aleph 值中共尾。 -/
-theorem ZF.aleph_limit_cardinal_l (Z : M.Models ZF) {ω i a} (wc : M.IsCardinal I ω)
-    (lim : M.IsLimitOrdinal i) (aleph : M.IsAlephNumber I ω i a) : M.IsLimitCardinal I a := by
+theoremₛ ZF.aleph_limit_cardinal_l (Z) {ω i a} (wc)
+    (lim : M.IsLimitOrdinal i) (aleph) : M.IsLimitCardinal I a := by
   obtain ⟨R, rr, un⟩ := (ZF.aleph_limit_iff Z I lim).mp aleph
   have normal := ZF.aleph_isIncreasingOnOrdinals Z I wc
   refine ⟨ZF.aleph_isCardinal Z I wc lim.1 aleph, fun x xa => ?_⟩

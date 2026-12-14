@@ -13,13 +13,13 @@ set_option autoImplicit false
 private noncomputable def first_d (v : Nat → Nat) (s : Nat) : Prop :=
   v s = 1 ∧ ∀ u < snd_l s, v (pair_l (fst_l s) u) ≠ 1
 
-private theorem first_test_m {X : Nat → Bool} {v : Nat → Nat} (hv : Prim X v) : Test_d X (first_d v) := by
+private theoremₛ first_test_m {X} {v} (hv : Prim X v) : Test_d X (first_d v) := by
   have acc : Test_d X (fun s => v s = 1) := ⟨v, hv, fun _ => Iff.rfl⟩
   have prev := acc.pre_m (Prim.pure (.pair (primitive_l.fst_m .left) .right))
   apply (acc.and_m (prev.not_m.all_m primitive_l.right)).congr_m
   intro s; simp only [first_d, fst_pair_l, snd_pair_l]
 
-private theorem first_unique_m {v : Nat → Nat} {s t : Nat} (hs : first_d v s) (ht : first_d v t)
+private theoremₛ first_unique_m {v} {s t} (hs : first_d v s) (ht : first_d v t)
     (coord : fst_l s = fst_l t) : s = t := by
   have lt {a b : Nat} (ha : first_d v a) (hb : first_d v b) (e : fst_l a = fst_l b) : ¬snd_l a < snd_l b := by
     intro h
@@ -32,7 +32,7 @@ private theorem first_unique_m {v : Nat → Nat} {s t : Nat} (hs : first_d v s) 
     _ = pair_l (fst_l t) (snd_l t) := by rw [coord, same]
     _ = t := pair_unpair_l t
 
-private theorem first_exists_m (v : Nat → Nat) {n t : Nat} (h : v (pair_l n t)=1) :
+private theoremₛ first_exists_m (v : Nat → Nat) {n t} (h : v (pair_l n t)=1) :
     ∃ u, first_d v (pair_l n u) := by
   induction t using Nat.strongRecOn with
   | ind t ih =>
@@ -40,7 +40,7 @@ private theorem first_exists_m (v : Nat → Nat) {n t : Nat} (h : v (pair_l n t)
     · obtain_dep ⟨j, lt, hj⟩ := e; exact ih j lt hj
     · exact ⟨t, h, by simpa only [fst_pair_l, snd_pair_l, not_exists, not_and] using e⟩
 
-theorem Ce_d.injective_range_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X P) :
+theoremₛ Ce_d.injective_range_m {X} {P} (h : Ce_d X P) :
     ∃ f : Nat → Nat, Prim X f ∧ Function.Injective f ∧ ∀ n, P n ↔ ∃ s, f s = n+n := by
   obtain_dep ⟨v, hv, ev⟩ := h
   obtain_dep ⟨c, hc, ec⟩ := first_test_m hv

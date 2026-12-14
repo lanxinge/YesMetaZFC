@@ -14,7 +14,7 @@ set_option maxRecDepth 4096
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem packet_decrease (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ packet_decrease (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     RankedDecrease 𝒩 ObjectPacket.rules ObjectPacketRanking.plan := by
   intro rule hr values hv _ hGuards hPremises premise hp
   simp only [ObjectPacket.rules, List.mem_cons, List.not_mem_nil, or_false] at hr
@@ -42,7 +42,7 @@ theorem packet_decrease (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
   intro he
   exact empty_spec h𝒩 _ (he ▸ hPositive)
 
-theorem packet_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ packet_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectPacket.rules) root) : HornProv 𝒩 ObjectPacket.rules root := by
   balance [horn_ranked_positive, packet_decrease, ObjectPacketRanking.shapes]

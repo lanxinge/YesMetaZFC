@@ -11,10 +11,10 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原力迫公式已经在源模型内成立时，沿同一 Woodin 嵌入运输其全部参数。 -/
-theorem co_woodin_force_l {ω δ L X R A V N S B i δ' : M.Domain}
+theoremₛ co_woodin_force_l {ω δ L X R A V N S B i δ'}
     (hw : M.IsOmega ω) (strong : Wd_closed_strength_d Z ω δ L X R A V N S B i δ')
     (nx : Nonempty {a // M.mem a X}) (ny : Nonempty {a // M.mem a N})
-    {P T z p : (rt_model_l X nx).Domain} {Q U w q : (rt_model_l N ny).Domain}
+    {P T z p} {Q U w q}
     (eP : Rd_entry_d P.val Q.val i) (eT : Rd_entry_d T.val U.val i)
     (ez : Rd_entry_d z.val w.val i) (ep : Rd_entry_d p.val q.val i)
     {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
@@ -26,9 +26,9 @@ theorem co_woodin_force_l {ω δ L X R A V N S B i δ' : M.Domain}
     (Fin.cases ep (Fin.cases ez (Fin.cases eT (Fin.cases eP entries))))
 
 /-- 两边都按真实传递模型读取原子力迫。源内的两个实际名称及其隶属力迫随同一张嵌入图搬运。 -/
-theorem co_woodin_mem_force_l {ω δ L X R A V N S B i δ' : M.Domain}
-    (hw : M.IsOmega ω) (trans : M.TransitiveSet X)
-    (strong : Wd_closed_strength_d Z ω δ L X R A V N S B i δ')
+theoremₛ co_woodin_mem_force_l ..
+    (hw) (trans : M.TransitiveSet X)
+    (strong)
     (v w : Fin 5 → M.Domain) (edges : ∀ k, Rd_entry_d (v k) (w k) i)
     (ns : Name_d M (v 0) (v 3)) (nt : Name_d M (v 0) (v 4))
     (force : Mem_force_d M (v 0) (v 1) (v 0) (v 2) (v 3) (v 4)) :
@@ -75,9 +75,9 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 传递模型只需回收可数子集及其编号图，便与背景计算同一个坍缩。 -/
-private theorem co_rt_lcoll_l {X : M.Domain} (tr : M.TransitiveSet X)
+private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
     (nx : Nonempty {a // M.mem a X}) (ZX : (rt_model_l X nx).Models ZF)
-    {w k a B R : (rt_model_l X nx).Domain}
+    {w k a B R}
     (small : ∀ p, M.MemberSubset p X → M.CardinalLessOrEqual I p w.val →
       M.mem p X ∧ ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo I f p w.val) :
     Lcoll_on_d (kp_pair_l (ZF.modelsKP ZX)) w k a B R ↔ Lcoll_on_d I w.val k.val a.val B.val R.val := by
@@ -87,7 +87,7 @@ private theorem co_rt_lcoll_l {X : M.Domain} (tr : M.TransitiveSet X)
     ⟨fun h => ⟨⟨y,tr _ x.property y h⟩,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   have pair x y (xX : M.mem x X) (yX : M.mem y X) :
       ∃ p, M.mem p X ∧ Pair_d M p x y := by
-    obtain_dep ⟨p,hp⟩ := KP.exists_pair (ZF.modelsKP ZX) ⟨x,xX⟩ ⟨y,yX⟩
+    obtainₛ p, hp := ⟪{(⟨x,xX⟩ : N.Domain), ⟨y,yX⟩}⟫
     exact ⟨p.val,p.property,image_pair_l (M := N) (N := M) Subtype.val full hp⟩
   have kp (p x y : N.Domain) : KPair_d N p x y ↔ KPair_d M p.val x.val y.val := by
     balance [rt_kpair_l, (KP.exists_pair K), Z.1]
@@ -151,14 +151,14 @@ private theorem co_rt_lcoll_l {X : M.Domain} (tr : M.TransitiveSet X)
 
 /-- 同一强目标中的坍缩与背景的实际坍缩逐条件、逐加强关系相等。
     源端凭不可达秩界回收编号图，目标端凭同一强超幂的可数闭性回收。 -/
-theorem co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R : M.Domain}
+theoremₛ co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R}
     (CM : M.Models ZFC) (hw : M.IsOmega ω) (wκ : M.mem ω κ) (κδ : M.mem κ δ)
     (δη : M.mem δ η) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) η)
     (lim : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) η)
     (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) η X)
     (strong : Wd_closed_strength_d (ZFC.models_zf_l CM) ω δ L X T A V N S F i δ')
     (col : Lcoll_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω κ δ B R)
-    (ny : Nonempty {a // M.mem a N}) {C Q : (rt_model_l N ny).Domain}
+    (ny : Nonempty {a // M.mem a N}) {C Q}
     (eC : Rd_entry_d B C.val i) (eQ : Rd_entry_d R Q.val i) :
     Lcoll_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω κ δ' C.val Q.val ∧
     ∃ ZN : (rt_model_l N ny).Models ZF,

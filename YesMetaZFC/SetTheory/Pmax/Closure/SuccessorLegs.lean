@@ -13,14 +13,14 @@ private set_predicate Cl_last_leg0_d / cl_last_leg0_m (G k e R B t f) in M using
   ⟪∃ g ∈ R, it_map0_sat_l(G,t,k,g) ∧ it_comp0_sat_l(B,g,e,f)⟫
 
 /-- 旧整列的值域提供统一坐标界。KP 可一次收集从任意旧前段到新末端的实际复合图。 -/
-theorem cl_last_legs_kp_l {α T G k e : M.Domain}
+theoremₛ cl_last_legs_kp_l {α T G k e}
     (ord : It_order_d α T) (kf : M.IsSetFunction I G) (kd : M.IsDomainOf I T G)
     (toLast : ∀ t, M.mem t α → Rd_entry_d t k T) :
     ∃ D, M.IsSetFunction I D ∧ M.IsDomainOf I α D ∧
       ∀ t f, Rd_entry_d t f D ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g e f := by
   obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range G G G
-  obtain_dep ⟨U,un⟩ := KP.exists_union K R
-  obtain_dep ⟨P,pairset⟩ := KP.exists_unionOfTwo K U e
+  obtainₛ U, un := ⟪⋃R⟫
+  obtainₛ P, pairset := ⟪U ∪ e⟫
   obtain_dep ⟨B,bound⟩ := it_pair_bound_l K P
   have be {x y} (xy : Rd_entry_d x y e) : M.mem x B ∧ M.mem y B := by
     obtain_dep ⟨p,tag,pe⟩ := xy
@@ -79,8 +79,8 @@ theorem cl_last_legs_kp_l {α T G k e : M.Domain}
     exact (ord.bound t k ⟨p,tag,(kd p).mpr ⟨g,pg⟩⟩).1
 
 /-- 每条复合入腿保持全部内部公式，并与旧图的每个三角形交换。 -/
-theorem cl_last_fan_kp_l {ω α T Q G k c Y R d A S e : M.Domain}
-    (diag : It_diagram_d I ω α T Q G) (toLast : ∀ t, M.mem t α → Rd_entry_d t k T)
+theoremₛ cl_last_fan_kp_l {ω α T Q G k c Y R d A S e}
+    (diag : It_diagram_d I ω α T Q G) (toLast)
     (kc : Rd_entry_d k c Q) (src : Smdl_d I c Y R) (dst : Smdl_d I d A S) (em : Smap_d I ω c d Y A e) :
     ∃ P, It_embedding_d I ω α Q G d A S P ∧
       ∀ t f, Rd_entry_d t f P ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g e f := by

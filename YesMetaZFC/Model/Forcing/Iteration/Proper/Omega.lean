@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_omega_l {ω δ F G b U χ H N w v D V F' G'}
+theoremₛ row_pr_omega_l {ω δ F G b U χ H N w v D V F' G'}
     (h : Row_system_d I δ F G b) (hU : Row_pr_family_d I δ F G b U)
     (hN : Hsub_d I ω χ H N) (hLift : Hlift_d M ω δ F G b χ H N w v)
     (hFN : M.mem F N) (hGN : M.mem G N) (hUN : M.mem U N) (hωN : M.mem ω N)
@@ -50,7 +50,7 @@ theorem row_pr_omega_l {ω δ F G b U χ H N w v D V F' G'}
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ω (hαω ω hωα)).elim
 
 /-- 从原公式 proper 规则、实际可数支撑迭代与种子，自动取得 ω 终点的完整区间结论。 -/
-theorem row_iteration_pr_omega_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b A}
+theoremₛ row_iteration_pr_omega_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b A}
     (hω : M.IsOmega ω) (hRule : Row_rule_d I true ω φ ρ) (hPr : Row_pr_rule_d I φ ρ)
     (h : Row_iteration_d I true ω b φ ρ δ F G) (hωδ : M.mem ω δ) (ha : M.CardinalLessOrEqual I A ω) :
     ∃ χ H N, Hsub_d I ω χ H N ∧ M.MemberSubset A N ∧ Row_pil_stage_d I F G b N ω := by

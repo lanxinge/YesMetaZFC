@@ -44,7 +44,7 @@ variable {Γ Δ : SortContext τ}
 noncomputable abbrev Sigma1_m (φ : Formula τ Γ Δ) := Prefix_m true φ
 noncomputable abbrev Pi1_m (φ : Formula τ Γ Δ) := Prefix_m false φ
 
-theorem Bounded_m.arith {φ : Formula τ Γ Δ} (h : Bounded_m φ) : ACA0.arith_m φ := by
+theoremₛ Bounded_m.arith {φ : Formula τ Γ Δ} (h : Bounded_m φ) : ACA0.arith_m φ := by
   induction h with
   | falsum | truth | eq | lt | le | mem => rfl
   | neg _ ih => exact ih
@@ -52,7 +52,7 @@ theorem Bounded_m.arith {φ : Formula τ Γ Δ} (h : Bounded_m φ) : ACA0.arith_
     exact Bool.and_eq_true_iff.mpr ⟨hp, hq⟩
   | all _ _ ih | ex _ _ ih => exact Bool.and_eq_true_iff.mpr ⟨rfl, ih⟩
 
-theorem Prefix_m.arith {q : Bool} {φ : Formula τ Γ Δ} (h : Prefix_m q φ) : ACA0.arith_m φ := by
+theoremₛ Prefix_m.arith {q : Bool} {φ : Formula τ Γ Δ} (h : Prefix_m q φ) : ACA0.arith_m φ := by
   induction h with
   | bounded h => exact h.arith
   | ex _ ih | all _ ih => exact ih
@@ -71,10 +71,10 @@ inductive axiom_m : Sentence τ → Prop where
 noncomputable def theory_m : Theory τ := axiom_m
 
 /-- 对集合成员这个有界原子取归纳，即得到原先的集合归纳闭句。 -/
-theorem set_induction_derives_m : Provable theory_m Z2.set_induction_m :=
+theoremₛ set_induction_derives_m : Provable theory_m Z2.set_induction_m :=
   Provable.theory_axiom (axiom_m.induction (Δ := [.set]) (Z2.mem_m (.fvar .here) (.fvar (.there .here))) (.bounded (.mem _ _)))
 
-theorem aca_axiom_m {φ : Sentence τ} (h : theory_m φ) : Provable ACA0.theory_m φ := by
+theoremₛ aca_axiom_m {φ} (h : theory_m φ) : Provable ACA0.theory_m φ := by
   cases h with
   | number k => exact Provable.theory_axiom (.number k)
   | extensionality => exact Provable.theory_axiom .extensionality

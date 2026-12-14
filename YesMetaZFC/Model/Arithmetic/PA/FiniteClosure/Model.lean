@@ -15,25 +15,25 @@ noncomputable def pair (a b : num_l A) : num_l A := add_l (mul_l (add_l a b) (ad
 noncomputable def pair_m {Δ : SortContext signature_m} (a b : Term signature_m [] Δ .num) :
     Term signature_m [] Δ .num := add_m (mul_m (add_m a b) (add_m a b)) a
 
-theorem pair_eval {Δ : SortContext signature_m} (η : Env A [] Δ) (a b : Term signature_m [] Δ .num) :
+theoremₛ pair_eval {Δ} (η : Env A [] Δ) (a b : Term signature_m [] Δ .num) :
     (pair_m a b).eval η = pair (a.eval η) (b.eval η) := rfl
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
 
-theorem pair_right (a b : num_l A) : le_l b (pair a b) := by
+theoremₛ pair_right (a b : num_l A) : le_l b (pair a b) := by
   have hb : le_l b (add_l a b) := ⟨a,add_comm_m (PA.qf_models_m h) b a⟩
   exact le_trans_m (PA.qf_models_m h) hb (le_trans_m (PA.qf_models_m h) (self_le_square_m (PA.qf_models_m h) _) ⟨a,rfl⟩)
 
-theorem pair_left (a b : num_l A) : le_l a (pair a b) :=
+theoremₛ pair_left (a b) : le_l a (pair a b) :=
   le_trans_m (PA.qf_models_m h) ⟨b,rfl⟩ (le_trans_m (PA.qf_models_m h) (self_le_square_m (PA.qf_models_m h) _) ⟨a,rfl⟩)
 
-private theorem interval (a b : num_l A) : lt_l (pair a b) (mul_l (succ_l (add_l a b)) (succ_l (add_l a b))) := by
+private theoremₛ interval (a b) : lt_l (pair a b) (mul_l (succ_l (add_l a b)) (succ_l (add_l a b))) := by
   rw [square_succ_m (PA.qf_models_m h)]
   apply (lt_succ_m (PA.qf_models_m h)).mpr
   exact le_trans_m (PA.qf_models_m h) (add_le_add_left_m (PA.qf_models_m h) _ (show le_l a (add_l a b) from ⟨b,rfl⟩)) ⟨_,rfl⟩
 
-theorem pair_inj {a b c d : num_l A} (e : pair a b = pair c d) : a = c ∧ b = d := by
+theoremₛ pair_inj {a b c d : num_l A} (e : pair a b = pair c d) : a = c ∧ b = d := by
   have no (x y u v : num_l A) (eq : pair x y = pair u v) : ¬ lt_l (add_l x y) (add_l u v) := by
     intro t
     have lt := lt_le_trans_m (PA.qf_models_m h) (interval h x y) (le_trans_m (PA.qf_models_m h) (square_le_square_m (PA.qf_models_m h) t)
@@ -68,7 +68,7 @@ noncomputable def app₂ (φ : F [s,s]) (x y : T Δ) : F Δ := φ.substituteFree
   | here => exact x
   | there v => cases v with | here => exact y | there v => cases v)
 
-theorem app₁_sat (φ : F [s]) (x : T Δ) (η : Env A [] Δ) :
+theoremₛ app₁_sat (φ : F [s]) (x : T Δ) (η : Env A [] Δ) :
     (app₁ φ x).satisfies η ↔ φ.satisfies (Env.empty.pushFree (x.eval η)) := by
   unfold app₁
   rw [Formula.satisfies_substituteFree]
@@ -78,7 +78,7 @@ theorem app₁_sat (φ : F [s]) (x : T Δ) (η : Env A [] Δ) :
   · intro _ v; cases v
   · intro _ v; cases v with | here => rfl | there v => cases v
 
-theorem app₂_sat (φ : F [s,s]) (x y : T Δ) (η : Env A [] Δ) :
+theoremₛ app₂_sat (φ : F [s,s]) (x y : T Δ) (η) :
     (app₂ φ x y).satisfies η ↔ φ.satisfies ((Env.empty.pushFree (y.eval η)).pushFree (x.eval η)) := by
   unfold app₂
   rw [Formula.satisfies_substituteFree]
@@ -108,7 +108,7 @@ noncomputable def sat (P : num_l A → Prop) : {Δ : SortContext σ} → Rule Δ
   | _, .ex p, η => ∃ a : num_l A, sat P p (η.pushFree a)
   | _, .allLt n p, η => ∀ a : num_l A, lt_l a (n.eval η) → sat P p (η.pushFree a)
 
-theorem mono {P Q : num_l A → Prop} (h : ∀ x, P x → Q x) (p : Rule Δ) (η : Env A [] Δ) :
+theoremₛ mono {P Q} (h : ∀ x, P x → Q x) (p : Rule Δ) (η) :
     p.sat P η → p.sat Q η := by
   induction p with
   | atom => exact id
@@ -132,13 +132,13 @@ noncomputable def read (R : F [s,s]) (b x : num_l A) : Prop := R.satisfies ((Env
 private noncomputable def pull (η : Env A [] Θ) (r : VariableRenaming Δ Θ) : Env A [] Δ :=
   η.pullbackRenaming (.map VariableRenaming.id r)
 
-private theorem pull_lift (η : Env A [] Θ) (r : VariableRenaming Δ Θ) (a : num_l A) :
+private theoremₛ pull_lift (η : Env A [] Θ) (r : VariableRenaming Δ Θ) (a : num_l A) :
     pull (η.pushFree a) (VariableRenaming.lift r) = (pull η r).pushFree a := by
   apply Env.ext
   · intro t v; cases v
   · intro t v; cases v <;> rfl
 
-theorem form_sat (R : F [s,s]) (p : Rule Δ) (r : VariableRenaming Δ Θ) (b : T Θ) (η : Env A [] Θ) :
+theoremₛ form_sat (R : F [s,s]) (p r) (b : T Θ) (η) :
     (p.form R r b).satisfies η ↔ p.sat (read R (b.eval η)) (pull η r) := by
   induction p generalizing Θ with
   | atom φ =>
@@ -162,9 +162,9 @@ theorem form_sat (R : F [s,s]) (p : Rule Δ) (r : VariableRenaming Δ Θ) (b : T
     exact imp_congr (ht.trans (Iff.of_eq (congrArg (lt_l a) e))) (by rw [hp, Term.eval_weakenFree, pull_lift])
 
 /-- 一条规则所需的证书可以统一放到一个内部界下。 -/
-theorem support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R : F [s,s])
+theoremₛ support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R)
     (up : ∀ ⦃b c : num_l A⦄, le_l b c → ∀ x : num_l A, read R b x → read R c x)
-    (p : Rule Δ) (η : Env A [] Δ) :
+    (p) (η : Env A [] Δ) :
     p.sat (fun x => ∃ b, read R b x) η → ∃ b, p.sat (read R b) η := by
   induction p with
   | atom => exact fun t => ⟨zero_l A,t⟩
@@ -231,7 +231,7 @@ private noncomputable def mem_m : F [s,s] :=
 private noncomputable def mem (t x : num_l A) : Prop :=
   ∃ b c d : num_l A, t = pair b (pair c d) ∧ lt_l x d ∧ Beta.graph_l b c x (succ_l (zero_l A))
 
-private theorem mem_sat (t x : num_l A) : Rule.read mem_m t x ↔ mem t x := by
+private theoremₛ mem_sat (t x : num_l A) : Rule.read mem_m t x ↔ mem t x := by
   simp only [Rule.read, mem_m, Formula.satisfies_existsFreeTop, Formula.satisfies,
     lt_sat_m, Beta.graph_sat_m, pair_eval]
   rfl
@@ -239,7 +239,7 @@ private theorem mem_sat (t x : num_l A) : Rule.read mem_m t x ↔ mem t x := by
 private noncomputable def valid_m (r : Rule [s]) : F [s] :=
   (Formula.imp (app₂ mem_m v₀ v₁) (r.form mem_m keep v₁)).forallFreeTop s
 
-private theorem valid_sat (r : Rule [s]) (t : num_l A) : (valid_m r).satisfies (point t) ↔
+private theoremₛ valid_sat (r : Rule [s]) (t) : (valid_m r).satisfies (point t) ↔
     ∀ x, mem t x → r.sat (mem t) (point x) := by
   simp only [valid_m, Formula.satisfies_forallFreeTop, Formula.satisfies, app₂_sat, Rule.form_sat]
   have e : Rule.read mem_m t = mem t := funext fun x => propext (mem_sat t x)
@@ -256,7 +256,7 @@ noncomputable def eval_m (r : Rule [s]) : F [s] :=
 
 noncomputable def Eval (r : Rule [s]) (x : num_l A) : Prop := (eval_m r).satisfies (point x)
 
-private theorem eval_sat (r : Rule [s]) (x : num_l A) : Eval r x ↔
+private theoremₛ eval_sat (r x) : Eval r x ↔
     ∃ t, (valid_m r).satisfies (point t) ∧ mem t x := by
   simp only [Eval, eval_m, Formula.satisfies_existsFreeTop, Formula.satisfies, app₁_sat, app₂_sat]
   exact exists_congr (fun t => and_congr Iff.rfl (mem_sat t x))
@@ -264,12 +264,12 @@ private theorem eval_sat (r : Rule [s]) (x : num_l A) : Eval r x ↔
 private noncomputable def union_m (r : Rule [s]) : F [s,s] :=
   (Formula.conj (lt_m v₀ v₂) (.conj (app₁ (valid_m r) v₀) (app₂ mem_m v₁ v₀))).existsFreeTop s
 
-private theorem union_sat (r : Rule [s]) (b x : num_l A) : Rule.read (union_m r) b x ↔
+private theoremₛ union_sat (r) (b x : num_l A) : Rule.read (union_m r) b x ↔
     ∃ t, lt_l t b ∧ (valid_m r).satisfies (point t) ∧ mem t x := by
   simp only [Rule.read, union_m, Formula.satisfies_existsFreeTop, Formula.satisfies, lt_sat_m, app₁_sat, app₂_sat]
   exact exists_congr (fun t => and_congr Iff.rfl (and_congr Iff.rfl (mem_sat t x)))
 
-private theorem mem_pack (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (b c d x : num_l A) :
+private theoremₛ mem_pack (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (b c d x : num_l A) :
     mem (pair b (pair c d)) x ↔ lt_l x d ∧ Beta.graph_l b c x (succ_l (zero_l A)) := by
   constructor
   · rintro ⟨a,k,l,e,hx,hβ⟩
@@ -280,7 +280,7 @@ private theorem mem_pack (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (b c
     exact_pack ⟨b,c,d,rfl,hx,hβ⟩
 
 /-- 可行的局部规则与真正存在内部证书等价。有界全称所需的子证书统一收集后取并。 -/
-theorem eval_iff (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (r : Rule [s]) (x : num_l A) :
+theoremₛ eval_iff (h r x) :
     Eval r x ↔ r.sat (Eval r) (point x) := by
   constructor
   · intro hx

@@ -42,7 +42,7 @@ namespace StructuralSequenceCodeSupport
 /-! ## 理论包含传递 -/
 
 /-- 结构码支撑沿理论包含直接提升。 -/
-theorem theory_weaken
+theoremₛ theory_weaken
     {T U : SetTheory}
     (S : StructuralSequenceCodeSupport T)
     (hTU : Theory.Extends U T) :
@@ -57,24 +57,24 @@ theorem theory_weaken
     hTU (S.contains_natural_addition_bound hSentence)
 
 /-- 把直接结构码支撑投影为已有的有限算术求值支撑。 -/
-theorem toArithmeticEvaluationSupport
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T) :
+theoremₛ toArithmeticEvaluationSupport
+    .. (S) :
     ArithmeticEvaluationSupport T where
   toFiniteSequenceEvaluationSupport :=
     S.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport
   contains_infinity := S.contains_infinity
   contains_godel_pairing_core := S.contains_godel_pairing_core
 
-theorem finite_numeral_mem_omega
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ finite_numeral_mem_omega
+    .. (S)
+    {free} {Γ}
     (number : Nat) :
     Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ :=
   S.toArithmeticEvaluationSupport.finite_numeral_mem_omega number
 
-theorem successor_mem_omega
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ successor_mem_omega
+    .. (S)
+    {free} {Γ}
     (number : SetOpenTerm free)
     (hNumber : Γ ⊢ₘ[T] number ∈ₘ ωₘ) :
     Γ ⊢ₘ[T] Sₘ(number) ∈ₘ ωₘ := by
@@ -87,9 +87,9 @@ theorem successor_mem_omega
   simpa [infinity_condition] using!
     FirstOrder.Derives.imp_elim hInstance hNumber
 
-theorem pairing_mem_omega
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ pairing_mem_omega
+    .. (S)
+    {free} {Γ}
     (left right : SetOpenTerm free)
     (hLeft : Γ ⊢ₘ[T] left ∈ₘ ωₘ)
     (hRight : Γ ⊢ₘ[T] right ∈ₘ ωₘ) :
@@ -99,12 +99,10 @@ theorem pairing_mem_omega
       intro sentence hSentence; apply S.contains_natural_addition_bound; theory_inclusion)
     left right hLeft hRight
 
-theorem pairing_coordinates_lt
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
-    (hLeft : Γ ⊢ₘ[T] left ∈ₘ ωₘ)
-    (hRight : Γ ⊢ₘ[T] right ∈ₘ ωₘ) :
+theoremₛ pairing_coordinates_lt
+    .. (S)
+    {free} {Γ}
+    (left right hLeft hRight) :
     Γ ⊢ₘ[T]
       (left ∈ₘ Sₘ(godel_pairₘ(left, right))) ∧ₘ
         (right ∈ₘ Sₘ(godel_pairₘ(left, right))) := by
@@ -114,9 +112,9 @@ theorem pairing_coordinates_lt
     (natural_godel_pairing_coordinate_bound_instance_derives left right)
   balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.conj_intro]
 
-theorem natural_mem_trans
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ natural_mem_trans
+    .. (S)
+    {free} {Γ}
     (point middle upper : SetOpenTerm free)
     (hMiddleOmega : Γ ⊢ₘ[T] middle ∈ₘ ωₘ)
     (hUpperOmega : Γ ⊢ₘ[T] upper ∈ₘ ωₘ)
@@ -132,9 +130,9 @@ theorem natural_mem_trans
       FirstOrder.Derives.conj_intro hUpperOmega <|
         FirstOrder.Derives.conj_intro hLe hLt
 
-theorem member_successor_self
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ member_successor_self
+    .. (S)
+    {free} {Γ}
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[T] source ∈ₘ Sₘ(source) := by
   exact FirstOrder.Derives.theory_weaken
@@ -142,9 +140,9 @@ theorem member_successor_self
     (fun hSentence => S.toArithmeticSupport.contains_successor hSentence)
     (mem_successor_self (Γ := Γ) source)
 
-theorem member_successor_of_member
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ member_successor_of_member
+    .. (S)
+    {free} {Γ}
     (source element : SetOpenTerm free)
     (hMember : Γ ⊢ₘ[T] element ∈ₘ source) :
     Γ ⊢ₘ[T] element ∈ₘ Sₘ(source) := by
@@ -152,12 +150,10 @@ theorem member_successor_of_member
     FirstOrder.Derives.theory_weaken S.toArithmeticSupport.contains_successor,
     mem_successor_of_mem (Γ := Γ) source element]
 
-theorem natural_mem_successor_trans
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (point middle upper : SetOpenTerm free)
-    (hMiddleOmega : Γ ⊢ₘ[T] middle ∈ₘ ωₘ)
-    (hUpperOmega : Γ ⊢ₘ[T] upper ∈ₘ ωₘ)
+theoremₛ natural_mem_successor_trans
+    .. (S)
+    {free} {Γ}
+    (point middle upper hMiddleOmega hUpperOmega)
     (hPointLe : Γ ⊢ₘ[T] point ∈ₘ Sₘ(middle))
     (hMiddleLe : Γ ⊢ₘ[T] middle ∈ₘ Sₘ(upper)) :
     Γ ⊢ₘ[T] point ∈ₘ Sₘ(upper) := by
@@ -188,9 +184,9 @@ theorem natural_mem_successor_trans
 
 end StructuralSequenceCodeSupport
 
-theorem omega_nonempty_of_numeral_member
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ omega_nonempty_of_numeral_member
+    {T} (S : StructuralSequenceCodeSupport T)
+    {free} {Γ}
     (number : Nat)
     (hNumber : Γ ⊢ₘ[T] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ) :
     Γ ⊢ₘ[T] ωₘ ≠ₘ ∅ₘ := by
@@ -205,8 +201,8 @@ theorem omega_nonempty_of_numeral_member
         (ωₘ : SetOpenTerm free))
   balance [FirstOrder.Derives.imp_elim]
 
-private theorem structural_sequence_code_row_condition_instantiateTop
-    {free : SetContext}
+private theoremₛ structural_sequence_code_row_condition_instantiateTop
+    {free}
     (sequence trace code : SetOpenTerm free)
     (index : Nat) :
     Formula.instantiateTop (numₘ(index))
@@ -222,9 +218,9 @@ private theorem structural_sequence_code_row_condition_instantiateTop
     Formula.substitute, Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped,
     VariableSubstitution.instantiateTop]
 
-private theorem structural_sequence_code_trace_body_instantiateTop
-    {free : SetContext}
-    (sequence code trace : SetOpenTerm free) :
+private theoremₛ structural_sequence_code_trace_body_instantiateTop
+    ..
+    (sequence code trace) :
     Formula.instantiateTop trace
         (object_sequence_code_trace_body
           (sequence.weakenBound SetSort.set)
@@ -277,8 +273,8 @@ noncomputable def object_sequence_code_trace {free : SetContext}
   object_sequence_code_trace_from (numₘ(0)) elements
 
 /-- 对象项编码的原递归就是列表折叠，不展开对象项的语法。 -/
-theorem object_sequence_code_from_eq_foldl
-    {free : SetContext} (seed : SetOpenTerm free)
+theoremₛ object_sequence_code_from_eq_foldl
+    {free} (seed : SetOpenTerm free)
     (elements : List (SetOpenTerm free)) :
     object_sequence_code_from seed elements =
       elements.foldl object_sequence_code_step seed := by
@@ -287,9 +283,8 @@ theorem object_sequence_code_from_eq_foldl
   | cons head tail ih => exact ih _
 
 /-- 自然数与对象项轨迹共用列表扫描的结构定理。 -/
-theorem object_sequence_code_trace_from_eq_scanl
-    {free : SetContext} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free)) :
+theoremₛ object_sequence_code_trace_from_eq_scanl
+    .. (seed elements) :
     object_sequence_code_trace_from seed elements =
       elements.scanl object_sequence_code_step seed := by
   induction elements generalizing seed with
@@ -297,13 +292,13 @@ theorem object_sequence_code_trace_from_eq_scanl
   | cons head tail ih =>
       simp only [object_sequence_code_trace_from, List.scanl_cons, ih]
 
-@[simp] theorem object_sequence_code_from_nil
-    {free : SetContext} (seed : SetOpenTerm free) :
+@[simp] theoremₛ object_sequence_code_from_nil
+    .. (seed) :
     object_sequence_code_from seed [] = seed :=
   rfl
 
-@[simp] theorem object_sequence_code_from_cons
-    {free : SetContext} (seed : SetOpenTerm free)
+@[simp] theoremₛ object_sequence_code_from_cons
+    .. (seed)
     (element : SetOpenTerm free)
     (rest : List (SetOpenTerm free)) :
     object_sequence_code_from seed (element :: rest) =
@@ -311,63 +306,56 @@ theorem object_sequence_code_trace_from_eq_scanl
         (object_sequence_code_step seed element) rest :=
   rfl
 
-@[simp] theorem object_sequence_code_value_nil
-    {free : SetContext} :
+@[simp] theoremₛ object_sequence_code_value_nil
+    {free} :
     object_sequence_code_value ([] : List (SetOpenTerm free)) =
       godel_pairₘ(numₘ(0), numₘ(0)) :=
   rfl
 
-@[simp] theorem object_sequence_code_from_append_singleton
-    {free : SetContext} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
-    (element : SetOpenTerm free) :
+@[simp] theoremₛ object_sequence_code_from_append_singleton
+    .. (seed elements element) :
     object_sequence_code_from seed (elements ++ [element]) =
       object_sequence_code_step
         (object_sequence_code_from seed elements) element := by
   simp only [object_sequence_code_from_eq_foldl, List.foldl_append,
     List.foldl_cons, List.foldl_nil]
 
-@[simp] theorem object_sequence_code_trace_from_length
-    {free : SetContext} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free)) :
+@[simp] theoremₛ object_sequence_code_trace_from_length
+    .. (seed elements) :
     (object_sequence_code_trace_from seed elements).length =
       elements.length + 1 := by
   rw [object_sequence_code_trace_from_eq_scanl, List.length_scanl]
 
-@[simp] theorem object_sequence_code_trace_length
-    {free : SetContext} (elements : List (SetOpenTerm free)) :
+@[simp] theoremₛ object_sequence_code_trace_length
+    .. (elements) :
     (object_sequence_code_trace elements).length =
       elements.length + 1 := by
   simp [object_sequence_code_trace]
 
-theorem object_sequence_code_trace_from_getElem?
-    {free : SetContext} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free)) (index : Nat)
+theoremₛ object_sequence_code_trace_from_getElem?
+    .. (seed elements index)
     (hIndex : index ≤ elements.length) :
     (object_sequence_code_trace_from seed elements)[index]? =
       some (object_sequence_code_from seed (elements.take index)) := by
   simp only [object_sequence_code_trace_from_eq_scanl, List.getElem?_scanl,
     hIndex, ite_true, object_sequence_code_from_eq_foldl]
 
-theorem object_sequence_code_trace_from_last
-    {free : SetContext} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free)) :
+theoremₛ object_sequence_code_trace_from_last
+    .. (seed elements) :
     (object_sequence_code_trace_from seed elements)[elements.length]? =
       some (object_sequence_code_from seed elements) := by
   simpa using object_sequence_code_trace_from_getElem?
     seed elements elements.length (by omega)
 
-theorem object_sequence_code_trace_last
-    {free : SetContext} (elements : List (SetOpenTerm free)) :
+theoremₛ object_sequence_code_trace_last
+    .. (elements) :
     (object_sequence_code_trace elements)[elements.length]? =
       some (object_sequence_code_from (numₘ(0)) elements) := by
   simpa [object_sequence_code_trace] using
     object_sequence_code_trace_from_last (numₘ(0)) elements
 
-theorem object_sequence_code_trace_from_step
-    {free : SetContext} (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free)) (index : Nat)
-    (element : SetOpenTerm free)
+theoremₛ object_sequence_code_trace_from_step
+    .. (seed elements index element)
     (hElement : elements[index]? = some element) :
     (object_sequence_code_trace_from seed elements)[index + 1]? =
       some (object_sequence_code_step
@@ -381,11 +369,10 @@ theorem object_sequence_code_trace_from_step
 
 /-! ## 对象层递归不变量 -/
 
-theorem object_sequence_code_from_mem_omega
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
+theoremₛ object_sequence_code_from_mem_omega
+    .. (S)
+    {free} {Γ}
+    (seed elements)
     (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
     (hElements : ∀ element, element ∈ elements →
       Γ ⊢ₘ[T] element ∈ₘ ωₘ) :
@@ -396,15 +383,11 @@ theorem object_sequence_code_from_mem_omega
   intro value hValue element hElement
   balance [S.successor_mem_omega, S.pairing_mem_omega, hElements]
 
-theorem object_sequence_code_trace_from_mem_omega
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
-    (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ)
-    {value : SetOpenTerm free}
+theoremₛ object_sequence_code_trace_from_mem_omega
+    .. (S)
+    {free} {Γ}
+    (seed elements hSeed hElements)
+    {value}
     (hValue : value ∈ object_sequence_code_trace_from seed elements) :
     Γ ⊢ₘ[T] value ∈ₘ ωₘ := by
   rcases List.mem_iff_getElem?.mp hValue with ⟨index, hGet⟩
@@ -418,20 +401,18 @@ theorem object_sequence_code_trace_from_mem_omega
     (fun element hElement => hElements element (List.mem_of_mem_take hElement))
 
 /-- 拼接只延续已有折叠状态。 -/
-theorem object_sequence_code_from_append
-    {free : SetContext} (seed : SetOpenTerm free)
+theoremₛ object_sequence_code_from_append
+    .. (seed)
     (left right : List (SetOpenTerm free)) :
     object_sequence_code_from seed (left ++ right) =
       object_sequence_code_from (object_sequence_code_from seed left) right := by
   simp only [object_sequence_code_from_eq_foldl, List.foldl_append]
 
 /-- 同时保持自然数域与初值下界；后续前缀证明只消费这个折叠不变量。 -/
-theorem object_sequence_code_seed_mem_successor
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free) (elements : List (SetOpenTerm free))
-    (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
-    (hElements : ∀ element, element ∈ elements → Γ ⊢ₘ[T] element ∈ₘ ωₘ) :
+theoremₛ object_sequence_code_seed_mem_successor
+    .. (S)
+    {free} {Γ}
+    (seed elements hSeed hElements) :
     Γ ⊢ₘ[T] seed ∈ₘ Sₘ(object_sequence_code_from seed elements) := by
   have hInvariant := List.foldlRecOn
     (motive := fun value => (Γ ⊢ₘ[T] value ∈ₘ ωₘ) ∧ (Γ ⊢ₘ[T] seed ∈ₘ Sₘ(value)))
@@ -445,15 +426,12 @@ theorem object_sequence_code_seed_mem_successor
           FirstOrder.Derives.conj_elim_left, S.pairing_coordinates_lt]⟩)
   simpa only [object_sequence_code_from_eq_foldl] using hInvariant.2
 
-theorem object_sequence_code_point_mem_successor_from
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
+theoremₛ object_sequence_code_point_mem_successor_from
+    .. (S)
+    {free} {Γ}
+    (seed elements)
     (point : SetOpenTerm free)
-    (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ)
+    (hSeed hElements)
     (hPoint : Γ ⊢ₘ[T] point ∈ₘ seed) :
     Γ ⊢ₘ[T]
       point ∈ₘ Sₘ(object_sequence_code_from seed elements) := by
@@ -462,16 +440,10 @@ theorem object_sequence_code_point_mem_successor_from
     (S.member_successor_of_member seed point hPoint)
     (object_sequence_code_seed_mem_successor S seed elements hSeed hElements)
 
-theorem object_sequence_code_element_mem_successor
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
-    (index : Nat) (element : SetOpenTerm free)
-    (hElement : elements[index]? = some element)
-    (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ) :
+theoremₛ object_sequence_code_element_mem_successor
+    .. (S)
+    {free} {Γ}
+    (seed elements index element hElement hSeed hElements) :
     Γ ⊢ₘ[T]
       element ∈ₘ Sₘ(object_sequence_code_from seed elements) := by
   induction elements generalizing seed index element with
@@ -519,15 +491,10 @@ theorem object_sequence_code_element_mem_successor
                 intro value hValue
                 exact hElements value (by simp [hValue]))
 
-theorem object_sequence_code_prefix_mem_successor
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
-    (index : Nat) (hIndex : index ≤ elements.length)
-    (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ) :
+theoremₛ object_sequence_code_prefix_mem_successor
+    .. (S)
+    {free} {Γ}
+    (seed elements index hIndex hSeed hElements) :
     Γ ⊢ₘ[T]
       object_sequence_code_from seed (elements.take index) ∈ₘ
         Sₘ(object_sequence_code_from seed elements) := by
@@ -541,12 +508,10 @@ theorem object_sequence_code_prefix_mem_successor
     ← object_sequence_code_from_append, List.take_append_drop] at hBound
   exact hBound
 
-theorem object_sequence_code_terminal_mem_omega
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ) :
+theoremₛ object_sequence_code_terminal_mem_omega
+    .. (S)
+    {free} {Γ}
+    (elements hElements) :
     Γ ⊢ₘ[T]
       object_sequence_code_value elements ∈ₘ ωₘ := by
   simpa [object_sequence_code_value] using
@@ -557,12 +522,10 @@ theorem object_sequence_code_terminal_mem_omega
         (numₘ(0)) elements (S.finite_numeral_mem_omega 0) hElements)
       (S.finite_numeral_mem_omega elements.length)
 
-theorem object_sequence_code_terminal_domain_bound
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ) :
+theoremₛ object_sequence_code_terminal_domain_bound
+    .. (S)
+    {free} {Γ}
+    (elements hElements) :
     Γ ⊢ₘ[T]
       (numₘ(elements.length) : SetOpenTerm free) ∈ₘ
         Sₘ(object_sequence_code_value elements) := by
@@ -575,15 +538,10 @@ theorem object_sequence_code_terminal_domain_bound
   simpa [object_sequence_code_value] using
     FirstOrder.Derives.conj_elim_right hCoordinates
 
-theorem object_sequence_code_point_mem_terminal
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (seed : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
-    (point : SetOpenTerm free)
-    (hSeed : Γ ⊢ₘ[T] seed ∈ₘ ωₘ)
-    (hElements : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ ωₘ)
+theoremₛ object_sequence_code_point_mem_terminal
+    .. (S)
+    {free} {Γ}
+    (seed elements point hSeed hElements)
     (hPoint : Γ ⊢ₘ[T]
       point ∈ₘ Sₘ(object_sequence_code_from seed elements)) :
     Γ ⊢ₘ[T]
@@ -612,20 +570,18 @@ theorem object_sequence_code_point_mem_terminal
         (numₘ(elements.length)) hFinalOmega hLengthOmega
   balance [StructuralSequenceCodeSupport.natural_mem_successor_trans]
 
-theorem standard_object_sequence_value
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (index : Nat) (hIndex : index < elements.length) :
+theoremₛ standard_object_sequence_value
+    {T} (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (elements index) (hIndex : index < elements.length) :
     Γ ⊢ₘ[T]
       (standard_sequence elements ·ₘ numₘ(index)) ≐ₘ (elements[index]'hIndex) := by
   exact standard_sequence_getElem?_value S (List.getElem?_eq_getElem hIndex)
 
-theorem standard_object_sequence_trace_value
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (index : Nat) (hIndex : index ≤ elements.length) :
+theoremₛ standard_object_sequence_trace_value
+    {T} (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (elements index) (hIndex : index ≤ elements.length) :
     Γ ⊢ₘ[T]
       (standard_sequence (object_sequence_code_trace elements) ·ₘ
         numₘ(index)) ≐ₘ
@@ -633,11 +589,10 @@ theorem standard_object_sequence_trace_value
   exact standard_sequence_getElem?_value S
     (object_sequence_code_trace_from_getElem? (numₘ(0)) elements index hIndex)
 
-theorem standard_object_sequence_trace_step
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (elements : List (SetOpenTerm free))
-    (index : Nat) (hIndex : index < elements.length) :
+theoremₛ standard_object_sequence_trace_step
+    {T} (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (elements index) (hIndex : index < elements.length) :
     Γ ⊢ₘ[T]
       (standard_sequence (object_sequence_code_trace elements) ·ₘ
         Sₘ(numₘ(index))) ≐ₘ
@@ -650,11 +605,11 @@ theorem standard_object_sequence_trace_step
         (List.getElem?_eq_getElem hIndex)))
 
 /-- 标准对象项列表直接满足结构码有限序列条件。 -/
-theorem object_sequence_code_condition_intro_standard
-    {T : SetTheory} (S : StructuralSequenceCodeSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ object_sequence_code_condition_intro_standard
+    {T} (S : StructuralSequenceCodeSupport T)
+    {free} {Γ}
     (source : SetOpenTerm free)
-    (elements : List (SetOpenTerm free))
+    (elements)
     (hSourceNonempty : Γ ⊢ₘ[T] source ≠ₘ ∅ₘ)
     (hElementMember : ∀ element, element ∈ elements →
       Γ ⊢ₘ[T] element ∈ₘ source)

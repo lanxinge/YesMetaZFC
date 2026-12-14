@@ -22,7 +22,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include O
 
 /-- 可数性只用于元层反射模型的泛型判据，所有 N、条件和名称仍是对象模型中的集合。 -/
-theorem two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Surjective e)
+theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Surjective e)
     {ω E x p s} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
     (hE : M.CardinalLessOrEqual I E ω) (h : Two_step_d M B R z b A T W C S)
     (hW : Name_pool_d M B A t W) (L : Cond_order_d M C S C) (hT : Name_d M B T)
@@ -34,10 +34,10 @@ theorem two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Surjec
   have hsN : Name_d M B s := ⟨W, hs, h.closed⟩
   have hA : Name_d M B A := ⟨W, h.root, h.closed⟩
   -- 把两个偏序参数和旧第二坐标加入同一可数种子。
-  obtain ⟨E₁, h₁⟩ := KP.exists_insert (ZF.modelsKP hZF) E B
-  obtain ⟨E₂, h₂⟩ := KP.exists_insert (ZF.modelsKP hZF) E₁ R
-  obtain ⟨E₃, h₃⟩ := KP.exists_insert (ZF.modelsKP hZF) E₂ z
-  obtain ⟨E₄, h₄⟩ := KP.exists_insert (ZF.modelsKP hZF) E₃ s
+  obtainₛ E₁, h₁ := ⟪E ∪ {B}⟫
+  obtainₛ E₂, h₂ := ⟪E₁ ∪ {R}⟫
+  obtainₛ E₃, h₃ := ⟪E₂ ∪ {z}⟫
+  obtainₛ E₄, h₄ := ⟪E₃ ∪ {s}⟫
   have hc := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
     (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hE h₁) h₂) h₃) h₄
   obtain_dep ⟨χ, H, c, J, N, d, K, q, hχ, hωχ, hH, hJ, hSub, hElem, hEN, hN, hqp, hm, hg⟩ :=
@@ -96,7 +96,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T t W C S : M.Domain}
 
 /-- 给定可数种子和任意二步条件，自动构造包含种子的可数 N 及二步 N 主加强。 -/
-theorem two_step_master_extension_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
+theoremₛ two_step_master_extension_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     {ω E x} (hω : M.IsOmega ω)
     (hP : Proper_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)

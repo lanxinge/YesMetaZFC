@@ -10,7 +10,7 @@ variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 公式程序的实际内部定义域有限，所有指令也在同一 Vω 中。 -/
-theorem sformula_finite_rank_l {ω V a n F k : M.Domain} (hw : M.IsOmega ω)
+theoremₛ sformula_finite_rank_l {ω V a n F k} (hw : M.IsOmega ω)
     (rank : V_d I ω V) (ha : Sformula_d I ω a n F k) : M.mem a V := by
   let kp := ZF.modelsKP z
   have ow := hw.isOrdinal kp
@@ -18,8 +18,8 @@ theorem sformula_finite_rank_l {ω V a n F k : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
     exact ⟨j,jw,s.predecessor_mem⟩⟩
   have num {i} (iw : M.mem i ω) : M.mem i V := ZF.v_ordinal_mem_l I z rank iw
-  obtain ⟨P,pair⟩ := ZF.exists_cartesianProduct z I ω ω
-  obtain ⟨Q,triple⟩ := ZF.exists_cartesianProduct z I ω P
+  obtainₛ P, pair := ⟪ω × ω⟫ using I
+  obtainₛ Q, triple := ⟪ω × P⟫ using I
   have sub q (hq : M.mem q Q) : M.mem q V := by
     obtain_dep ⟨i,iw,p,hp,ip⟩ := (triple q).mp hq
     obtain_dep ⟨j,jw,l,lw,jl⟩ := (pair p).mp hp

@@ -8,12 +8,12 @@ set_option autoImplicit false
 
 noncomputable def path_l (r : Nat → Bool) (n : Nat) : List Bool := List.ofFn (fun i : Fin n => r i)
 
-@[simp] theorem path_length (r : Nat → Bool) (n : Nat) : (path_l r n).length = n := by simp [path_l]
+@[simp] theoremₛ path_length (r : Nat → Bool) (n : Nat) : (path_l r n).length = n := by simp [path_l]
 
-@[simp] theorem path_bit (r : Nat → Bool) {n i : Nat} (hi : i < (path_l r n).length) :
+@[simp] theoremₛ path_bit (r) {n i} (hi : i < (path_l r n).length) :
     (path_l r n)[i] = r i := by simp [path_l]
 
-theorem path_take (r : Nat → Bool) {k n : Nat} (h : k ≤ n) : (path_l r n).take k = path_l r k := by
+theoremₛ path_take (r) {k n} (h : k ≤ n) : (path_l r n).take k = path_l r k := by
   apply List.ext_getElem
   · simp [Nat.min_eq_left h]
   · intro i _ _; simp [List.getElem_take]
@@ -25,7 +25,7 @@ noncomputable def bits_code_l (l : List Bool) : Nat :=
 noncomputable def bits_read_l (n : Nat) : List Bool :=
   path_l (fun i => decide (entry_l (snd_l n) i = 1)) (fst_l n)
 
-@[simp] theorem bits_roundtrip_m (l : List Bool) : bits_read_l (bits_code_l l) = l := by
+@[simp] theoremₛ bits_roundtrip_m (l : List Bool) : bits_read_l (bits_code_l l) = l := by
   simp only [bits_read_l,bits_code_l,fst_pair_l,snd_pair_l]
   apply List.ext_getElem
   · exact path_length _ _

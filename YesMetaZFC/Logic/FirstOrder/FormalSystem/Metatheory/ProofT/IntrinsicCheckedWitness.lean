@@ -28,11 +28,11 @@ open StructuredCertificateCondition
 set_option autoImplicit false
 
 /-- 总证明码 body 的直接结构见证。 -/
-theorem witness_sequences_of_code_body
-    {T : SetTheory}
+theoremₛ witness_sequences_of_code_body
+    {T}
     (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (verifier : CheckedVerifier)
     (number : Nat)
     (sequence certificates formulaCode certificateCode : SetOpenTerm free)
@@ -87,11 +87,11 @@ theorem witness_sequences_of_code_body
 重复对齐 `code_condition` 的依赖上下文。`result` 不得依赖新引入的见证变量，
 因此正好符合 Hilbert 存在消去的最弱调用形态。
 -/
-theorem code_condition_outer_elim
+theoremₛ code_condition_outer_elim
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (verifier : CheckedVerifier)
+    (verifier)
     (proofCode conclusion : SetOpenTerm free)
     (result : SetOpenFormula free)
     (hCode : Γ ⊢ₘ[T] verifier.code_condition proofCode conclusion)
@@ -161,14 +161,9 @@ theorem code_condition_outer_elim
 第二层使用 `openBoundLast` 保留第一层的 bound 槽，并把当前 `ω` 见证转入规范
 free 槽；因此后续证明只需处理两个 checked 见证假设，不再复制替换组合细节。
 -/
-theorem code_condition_two_outer_elim
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (proofCode conclusion : SetOpenTerm free)
-    (result : SetOpenFormula free)
-    (hCode : Γ ⊢ₘ[T] verifier.code_condition proofCode conclusion)
+theoremₛ code_condition_two_outer_elim
+    ..
+    (verifier proofCode conclusion result hCode)
     (hCase :
       let proofCodeOne : SetTerm [SetSort.set] free :=
         proofCode.weakenBound SetSort.set
@@ -259,14 +254,9 @@ theorem code_condition_two_outer_elim
 这里把序列、证书序列、公式码和证书码一次性打开；所有依赖界项都沿
 `openBoundLast` 进入对应的 free 槽位，因此下游只处理实际四个见证假设。
 -/
-theorem code_condition_four_outer_elim
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (proofCode conclusion : SetOpenTerm free)
-    (result : SetOpenFormula free)
-    (hCode : Γ ⊢ₘ[T] verifier.code_condition proofCode conclusion)
+theoremₛ code_condition_four_outer_elim
+    ..
+    (verifier proofCode conclusion result hCode)
     (hCase :
       let proofCodeOne : SetTerm [SetSort.set] free :=
         proofCode.weakenBound SetSort.set
@@ -428,30 +418,14 @@ theorem code_condition_four_outer_elim
 
 /-! ## 证明行公式码承载 -/
 
-theorem witness_row_formula_mem_of_code_body
-    {T : SetTheory}
-    (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (number : Nat)
-    (sequence certificates formulaCode certificateCode : SetOpenTerm free)
+theoremₛ witness_row_formula_mem_of_code_body
+    ..
+    (P)
+    (verifier number sequence certificates formulaCode certificateCode)
     (index : Nat)
     (hIndex : index <
       (proof_sequence_decode (godel_unpair_value number).1).length)
-    (hBody :
-      Γ ⊢ₘ[T]
-        (((verifier.sequence_condition sequence certificates ∧ₘ
-            proof_sequence_code_condition sequence formulaCode) ∧ₘ
-          nat_sequence_code_condition certificates certificateCode) ∧ₘ
-        ((proof_code_component_bound
-            (numₘ(number)) formulaCode ∧ₘ
-          proof_code_component_bound
-            (numₘ(number)) certificateCode) ∧ₘ
-          ((numₘ(number) ≐ₘ
-              godel_pairₘ(formulaCode, certificateCode)) ∧ₘ
-            proof_sequence_terminal_condition
-              sequence (numₘ(number)))))) :
+    (hBody) :
     Γ ⊢ₘ[T]
       nat_sequence_graph_term
         ((proof_sequence_decode (godel_unpair_value number).1)[index]'hIndex) ∈ₘ
@@ -483,27 +457,11 @@ theorem witness_row_formula_mem_of_code_body
       P.row_support rows index hIndex hCanonicalPositive)
 
 /-- 总证明码 body 的终端条件可直接归一到规范证明序列。 -/
-theorem witness_terminal_of_code_body
-    {T : SetTheory}
-    (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (number : Nat)
-    (sequence certificates formulaCode certificateCode conclusion : SetOpenTerm free)
-    (hBody :
-      Γ ⊢ₘ[T]
-        (((verifier.sequence_condition sequence certificates ∧ₘ
-            proof_sequence_code_condition sequence formulaCode) ∧ₘ
-          nat_sequence_code_condition certificates certificateCode) ∧ₘ
-        ((proof_code_component_bound
-            (numₘ(number)) formulaCode ∧ₘ
-          proof_code_component_bound
-            (numₘ(number)) certificateCode) ∧ₘ
-          ((numₘ(number) ≐ₘ
-              godel_pairₘ(formulaCode, certificateCode)) ∧ₘ
-            proof_sequence_terminal_condition
-              sequence (numₘ(number))))))
+theoremₛ witness_terminal_of_code_body
+    ..
+    (P)
+    (verifier number)
+    (sequence certificates formulaCode certificateCode conclusion hBody)
     (hConclusion :
       Γ ⊢ₘ[T] numₘ(number) ≐ₘ conclusion) :
     Γ ⊢ₘ[T]
@@ -523,29 +481,12 @@ theorem witness_terminal_of_code_body
     proof_sequence_graph_term, proof_sequence_decode]
 
 /-- 总证明码的终端不匹配直接推出对象层矛盾。 -/
-theorem code_body_falsum_of_terminal_mismatch
-    {T : SetTheory}
-    (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (number : Nat)
-    (sequence certificates formulaCode certificateCode conclusion : SetOpenTerm free)
-    (hBody :
-      Γ ⊢ₘ[T]
-        (((verifier.sequence_condition sequence certificates ∧ₘ
-            proof_sequence_code_condition sequence formulaCode) ∧ₘ
-          nat_sequence_code_condition certificates certificateCode) ∧ₘ
-        ((proof_code_component_bound
-            (numₘ(number)) formulaCode ∧ₘ
-          proof_code_component_bound
-            (numₘ(number)) certificateCode) ∧ₘ
-          ((numₘ(number) ≐ₘ
-              godel_pairₘ(formulaCode, certificateCode)) ∧ₘ
-            proof_sequence_terminal_condition
-              sequence (numₘ(number))))))
-    (hConclusion :
-      Γ ⊢ₘ[T] numₘ(number) ≐ₘ conclusion)
+theoremₛ code_body_falsum_of_terminal_mismatch
+    ..
+    (P)
+    (verifier number)
+    (sequence certificates formulaCode certificateCode conclusion hBody)
+    (hConclusion)
     (hMismatch :
       ∀ index,
         index < (proof_sequence_decode (godel_unpair_value number).1).length →
@@ -581,29 +522,12 @@ theorem code_body_falsum_of_terminal_mismatch
     (hMismatch index hIndex hLast)
 
 /-- 总证明码的终端行值不匹配直接推出对象层矛盾。 -/
-theorem code_body_falsum_of_row_mismatch
-    {T : SetTheory}
-    (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (number : Nat)
-    (sequence certificates formulaCode certificateCode conclusion : SetOpenTerm free)
-    (hBody :
-      Γ ⊢ₘ[T]
-        (((verifier.sequence_condition sequence certificates ∧ₘ
-            proof_sequence_code_condition sequence formulaCode) ∧ₘ
-          nat_sequence_code_condition certificates certificateCode) ∧ₘ
-        ((proof_code_component_bound
-            (numₘ(number)) formulaCode ∧ₘ
-          proof_code_component_bound
-            (numₘ(number)) certificateCode) ∧ₘ
-          ((numₘ(number) ≐ₘ
-              godel_pairₘ(formulaCode, certificateCode)) ∧ₘ
-            proof_sequence_terminal_condition
-              sequence (numₘ(number))))))
-    (hConclusion :
-      Γ ⊢ₘ[T] numₘ(number) ≐ₘ conclusion)
+theoremₛ code_body_falsum_of_row_mismatch
+    ..
+    (P)
+    (verifier number)
+    (sequence certificates formulaCode certificateCode conclusion hBody)
+    (hConclusion)
     (hMismatch :
       ∀ (index : Nat)
         (hIndex : index < (proof_sequence_decode (godel_unpair_value number).1).length),
@@ -638,30 +562,13 @@ theorem code_body_falsum_of_row_mismatch
   simpa [rows] using (hMismatch index hIndex hLast)
 
 /-- 总证明码的目标行列表不匹配直接推出对象层矛盾。 -/
-theorem code_body_falsum_of_row_list_mismatch
-    {T : SetTheory}
-    (P : IntrinsicProofSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (verifier : CheckedVerifier)
-    (number : Nat)
-    (sequence certificates formulaCode certificateCode conclusion : SetOpenTerm free)
+theoremₛ code_body_falsum_of_row_list_mismatch
+    ..
+    (P)
+    (verifier number)
+    (sequence certificates formulaCode certificateCode conclusion)
     (targetRow : List Nat)
-    (hBody :
-      Γ ⊢ₘ[T]
-        (((verifier.sequence_condition sequence certificates ∧ₘ
-            proof_sequence_code_condition sequence formulaCode) ∧ₘ
-          nat_sequence_code_condition certificates certificateCode) ∧ₘ
-        ((proof_code_component_bound
-            (numₘ(number)) formulaCode ∧ₘ
-          proof_code_component_bound
-            (numₘ(number)) certificateCode) ∧ₘ
-          ((numₘ(number) ≐ₘ
-              godel_pairₘ(formulaCode, certificateCode)) ∧ₘ
-            proof_sequence_terminal_condition
-              sequence (numₘ(number))))))
-    (hConclusion :
-      Γ ⊢ₘ[T] numₘ(number) ≐ₘ conclusion)
+    (hBody hConclusion)
     (hTargetConclusion :
       Γ ⊢ₘ[T]
         conclusion ≐ₘ nat_sequence_graph_term targetRow)

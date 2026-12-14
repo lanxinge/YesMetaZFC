@@ -15,7 +15,7 @@ namespace Derives
 universe u v w
 
 /-- 等词自反性。 -/
-theorem eq_refl {σ : Signature.{u, v, w}}
+theoremₛ eq_refl {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {sort : σ.SortSymbol}
     (term : OpenTerm σ free sort) :
@@ -23,7 +23,7 @@ theorem eq_refl {σ : Signature.{u, v, w}}
   logical_axiom (.equality_reflexivity term)
 
 /-- Leibniz 替换的蕴含形式。 -/
-theorem eq_subst_imp {σ : Signature.{u, v, w}}
+theoremₛ eq_subst_imp {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {sort : σ.SortSymbol}
     (left right : OpenTerm σ free sort)
@@ -35,7 +35,7 @@ theorem eq_subst_imp {σ : Signature.{u, v, w}}
   logical_axiom (.equality_substitution sort left right body)
 
 /-- Leibniz 替换的直接消去形式。 -/
-theorem eq_subst {σ : Signature.{u, v, w}}
+theoremₛ eq_subst {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {sort : σ.SortSymbol}
     {left right : OpenTerm σ free sort}
@@ -46,11 +46,8 @@ theorem eq_subst {σ : Signature.{u, v, w}}
   imp_elim (imp_elim (eq_subst_imp left right body) hEquality) hBody
 
 /-- 等词对称性；替换模板的排序与作用域由索引直接保证。 -/
-theorem eq_symm {σ : Signature.{u, v, w}}
-    {T : Theory σ} {free : SortContext σ}
-    {Γ : Context σ free} {sort : σ.SortSymbol}
-    {left right : OpenTerm σ free sort}
-    (hEquality : Derives T Γ (.equal left right)) :
+theoremₛ eq_symm ..
+    (hEquality) :
     Derives T Γ (.equal right left) := by
   let body : Formula σ [sort] free :=
     .equal (.bvar .here) (left.weakenBound sort)
@@ -63,7 +60,7 @@ theorem eq_symm {σ : Signature.{u, v, w}}
   simpa [body] using hSubstituted
 
 /-- 等词传递性；中间项只在一个内在类型正确的位置被替换。 -/
-theorem eq_trans {σ : Signature.{u, v, w}}
+theoremₛ eq_trans {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {sort : σ.SortSymbol}
     {left middle right : OpenTerm σ free sort}

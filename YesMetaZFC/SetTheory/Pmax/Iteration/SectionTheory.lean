@@ -26,7 +26,7 @@ noncomputable def co_section_sentence_l (s : Sentence) : Sentence :=
     (lr_rel_m s.formula .newest Fin.elim0)))),⟨co_regular_section_m_freeClosed _ _ _ rfl rfl rfl,
       lr_rel_closed_l _ s.freeClosed .newest Fin.elim0 rfl (fun i => Fin.elim0 i)⟩⟩
 
-theorem co_section_sentence_sat_l (kp : M.Models KP) (s : Sentence) (ρ : Env M 0) :
+theoremₛ co_section_sentence_sat_l (kp : M.Models KP) (s : Sentence) (ρ : Env M 0) :
     Formula.satisfies ρ (co_section_sentence_l s).formula ↔
       ∀ w χ D, Co_regular_section_d kp w χ D →
         Formula.satisfies (((ρ.push w).push χ).push D) (lr_rel_m s.formula .newest Fin.elim0) := by
@@ -36,8 +36,8 @@ theorem co_section_sentence_sat_l (kp : M.Models KP) (s : Sentence) (ρ : Env M 
   rfl
 
 /-- 原集合模型直接解码候选根所满足的句子，根的参数都是迫后对象。 -/
-theorem co_section_decode_l (kp : M.Models KP) (s : Sentence)
-    (sat : M.SatisfiesSentence (co_section_sentence_l s)) {w χ D : M.Domain}
+theoremₛ co_section_decode_l (kp s)
+    (sat : M.SatisfiesSentence (co_section_sentence_l s)) {w χ D}
     (hw : M.IsOmega w) (wχ : M.mem w χ) (reg : M.IsRegularCardinal (kp_pair_l kp) χ) (hered : H_d (kp_pair_l kp) χ D)
     (tr : M.TransitiveSet D) (nd : Nonempty {x // M.mem x D}) : (rt_model_l D nd).SatisfiesSentence s := by
   refine (Structure.satisfiesSentence_iff _ s).mpr fun g => ?_
@@ -57,7 +57,7 @@ inductive Il_cut_axiom_d : Sentence → Prop
   | algebra : Il_cut_axiom_d ⟨sc_algebra_m,sc_algebra_closed_l⟩
 
 /-- 把任意实际截面的原语言理论还原为迭代所用的完整内部理论。 -/
-theorem il_cut_theory_l (wf : WellFounded M.mem) {ω D c R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_cut_theory_l (wf : WellFounded M.mem) {ω D c R} (hw : M.IsOmega ω)
     (cut : Smem_d I c D R) (trD : M.TransitiveSet D)
     (theory : (smdl_structure_l I (R := R) cut.1.2.1).Models Il_cut_axiom_d) :
     (smdl_structure_l I (R := R) cut.1.2.1).Models KP ∧ Sc_theory_d I ω D R ∧
@@ -84,7 +84,7 @@ theorem il_cut_theory_l (wf : WellFounded M.mem) {ω D c R : M.Domain} (hw : M.I
     (co_ordinal_uniform_decode_l theory.1 ord (fun φ => theory.2 _ (.uniform φ)))
 
 /-- 将实际根所满足的候选句读回母背景中的同一个截面，成员赋值逐点固定。 -/
-theorem il_section_theory_l (wf : WellFounded M.mem) {ω c N R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_section_theory_l (wf) {ω c N R} (hw)
     (src : Smem_d I c N R) (tr : M.TransitiveSet N)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (valid : ∀ s, Il_cut_axiom_d s →

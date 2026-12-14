@@ -10,7 +10,7 @@ set_predicate Mh_match_d / mh_match_m (n ω Q x q) in M :=
   ⟪∀ i ∈ n, ∀ a ∈ ω, rd_entry0_sat_l(i,a,x) →
     ∃ p ∈ Q, rd_entry0_sat_l(i,p,q) ∧ ∃ s ∈ p, ∃ b ∈ s, kpair0_sat_l(p,a,b)⟫
 
-theorem mh_match_delta_l {n} (l ω Q x q : Term n) : (mh_match_m l ω Q x q).IsDelta0 :=
+theoremₛ mh_match_delta_l {n} (l ω Q x q : Term n) : (mh_match_m l ω Q x q).IsDelta0 :=
   .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))))))
 
@@ -19,7 +19,7 @@ set_predicate Mh_branch_d / mh_branch_m (ω Q T x q) in M :=
   ⟪Fn0_d(ω,Q,q) ∧ Fn0_d(ω,ω,x) ∧ Mh_match_d(ω,ω,Q,x,q) ∧
     ∀ n ∈ ω, ∃ s ∈ T, Fn0_d(n,Q,s) ∧ s ⊆ q⟫
 
-theorem mh_branch_delta_l {n} (ω Q T x q : Term n) : (mh_branch_m ω Q T x q).IsDelta0 := by
+theoremₛ mh_branch_delta_l {n} (ω Q T x q : Term n) : (mh_branch_m ω Q T x q).IsDelta0 := by
   exact .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (mh_match_delta_l ..)
     (.forallMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.atom _ _ _))))))
 
@@ -27,7 +27,7 @@ theorem mh_branch_delta_l {n} (ω Q T x q : Term n) : (mh_branch_m ω Q T x q).I
 noncomputable def mh_projection_m {n} (ω Q T x : Term n) : Formula 1 n :=
   .existsE (mh_branch_m ω.weaken Q.weaken T.weaken x.weaken .newest)
 
-theorem mh_projection_closed_l {n} (ω Q T x : Term n) (hw : ω.freeSupport = [])
+theoremₛ mh_projection_closed_l .. (ω Q T x) (hw : ω.freeSupport = [])
     (hq : Q.freeSupport = []) (ht : T.freeSupport = []) (hx : x.freeSupport = []) :
     (mh_projection_m ω Q T x).FreeClosed := by
   simp -implicitDefEqProofs [mh_projection_m, Definitional.Formula.FreeClosed, hw, hq, ht, hx]
@@ -36,7 +36,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 有界检查精确读取原投影的同一条分支。 -/
-theorem mh_branch_iff_l {ω Q F T x q : M.Domain} (hw : M.IsOmega ω) (space : Fseq_space_d I ω Q F) :
+theoremₛ mh_branch_iff_l {ω Q F T x q} (hw : M.IsOmega ω) (space : Fseq_space_d I ω Q F) :
     Mh_branch_d ω Q T x q ↔ M.IsSetFunctionFromTo I q ω Q ∧ Branch_d F T q ∧
       M.IsLeftFunctionProjection I x q ω ω := by
   let kp := ZF.modelsKP Z
@@ -66,7 +66,7 @@ theorem mh_branch_iff_l {ω Q F T x q : M.Domain} (hw : M.IsOmega ω) (space : F
       have fs := rs.isSetFunctionFromTo fq (hw.transitive kp n hn)
       exact ⟨s,st,fn0_of_function_l kp fs,(ds_restrict_iff_l I fs fq.1).mp rs⟩
 
-theorem mh_projection_sat_l {n} (ρ : Env M n) (ω Q T x : Term n) {F : M.Domain}
+theoremₛ mh_projection_sat_l .. (ρ : Env M n) (ω Q T x) {F}
     (hw : M.IsOmega (ω.eval ρ)) (space : Fseq_space_d I (ω.eval ρ) (Q.eval ρ) F) :
     Formula.satisfies ρ (mh_projection_m ω Q T x) ↔
       Tp_projection_d I (ω.eval ρ) (ω.eval ρ) (Q.eval ρ) F (T.eval ρ) (x.eval ρ) := by
@@ -75,7 +75,7 @@ theorem mh_projection_sat_l {n} (ρ : Env M n) (ω Q T x : Term n) {F : M.Domain
   exact exists_congr fun _ => mh_branch_iff_l Z hw space
 
 /-- 枝的每条边出现在某个树节点中。因此控制树的传递闭包已经足够。 -/
-theorem Mh_branch_d.hmem_l {ω θ K Q T x q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Mh_branch_d.hmem_l {ω θ K Q T x q} (hw)
     (lim : M.IsLimitOrdinal θ) (rank : H_d I θ K) (tK : M.mem T K)
     (h : Mh_branch_d ω Q T x q) : M.mem q K := by
   let kp := ZF.modelsKP Z
@@ -90,8 +90,7 @@ theorem Mh_branch_d.hmem_l {ω θ K Q T x q : M.Domain} (hw : M.IsOmega ω)
   have rp := kpair_unique_l M Z.1 (eq ▸ rb) pa
   exact tc.1 s (tc.1 T tc.2.1 s st) p (rp ▸ rs)
 
-theorem mh_projection_hmem_l {ω θ K Q F T x : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (rank : H_d I θ K) (tK : M.mem T K) (space : Fseq_space_d I ω Q F) :
+theoremₛ mh_projection_hmem_l {ω θ K Q F T x} (hw lim rank tK space) :
     (∃ q, M.mem q K ∧ Mh_branch_d ω Q T x q) ↔ Tp_projection_d I ω ω Q F T x := by
   refine ⟨fun ⟨q,_,h⟩ => ⟨q,(mh_branch_iff_l Z hw space).mp h⟩, ?_⟩
   rintro ⟨q,h⟩

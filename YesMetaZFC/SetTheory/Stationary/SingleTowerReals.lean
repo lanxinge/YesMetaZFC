@@ -21,7 +21,7 @@ local_alias "E" => extension_l M (ZFC.models_zf_l zC) P R P G
 
 include hw woodin rank carrier in
 /-- 同一传递坍塌固定全部内部自然数，并逐个实现原扩张内任意实数的实际函数图。 -/
-theorem ct_reals_l
+theoremₛ ct_reals_l
     (e : M.Domain → (E).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a)) :
@@ -139,8 +139,8 @@ theorem ct_reals_l
     · rintro ⟨g,fn,rfl⟩
       rw [← omega]
       balance [Iff.mp, fe_fn_image_l, ZN.1, ZE.1]
-  obtain_dep ⟨B,b⟩ := ZF.exists_functionSpace ZN (kp_pair_l (ZF.modelsKP ZN)) u u
-  obtain_dep ⟨C,c⟩ := ZF.exists_functionSpace ZE (kp_pair_l (ZF.modelsKP ZE)) (e ω) (e ω)
+  obtainₛ B, b := ⟪u ⟶ u⟫ using (kp_pair_l (ZF.modelsKP ZN))
+  obtainₛ C, c := ⟪(e ω) ⟶ (e ω)⟫ using (kp_pair_l (ZF.modelsKP ZE))
   refine_pack ⟨π,pi,pf,copies,u,iu,ωN,omega,fixed,reals,B,C,b,c,ZE.1.eq_of_same_members _ _ ?_⟩
   intro x
   exact (pf B x).trans ((exists_congr fun g => and_congr_left fun _ =>

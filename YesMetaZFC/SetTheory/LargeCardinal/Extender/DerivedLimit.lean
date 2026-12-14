@@ -18,7 +18,7 @@ noncomputable def Ep_derived_limit_d (hZF : M.Models ZF) (ω κ L X R F j Y : M.
   Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O A p T S ∧ Ep_collapse_d hZF ω X R q c C V ∧
   Ee_factor_d hZF j Y q C V ∧ Ep_length_d hZF ω κ L X R j Y q c C V
 
-theorem Ep_limit_d.factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F : M.Domain}
+theoremₛ Ep_limit_d.factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j) (hY : M.TransitiveSet Y)
@@ -36,7 +36,7 @@ theorem Ep_limit_d.factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F 
       (fun _ hα => ee_ordinal_node_l hZF source.omega hV hδ h hY hc hL hS hSY hF system limit hα)⟩
 
 /-- 同一个标准短扩展器自动给出 Vδ 源、全部分量、完整初等极限、坍塌和原目标因子。 -/
-theorem woodin_extender_l (hZFC : M.Models ZFC) {δ : M.Domain}
+theoremₛ woodin_extender_l (hZFC : M.Models ZFC) {δ}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) :
     let hZF := ZFC.models_zf_l hZFC
     let I := kp_pair_l (ZF.modelsKP hZF)

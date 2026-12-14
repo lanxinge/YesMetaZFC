@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : M.mem x B)
+theoremₛ ce_prefix_l {ω B e m x} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : M.mem x B)
     (fn : M.IsSetFunctionFromTo I e ω B) (onto : M.IsSetSurjectiveOnto I e ω B) :
     ∃ f, M.IsSetFunctionFromTo I f ω B ∧
       (∀ i, M.mem i m → M.PairMember I i x f) ∧

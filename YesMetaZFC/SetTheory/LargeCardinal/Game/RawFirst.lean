@@ -18,9 +18,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_request_d.reset_l
-    {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k D r q c₀ n m T Q G E Λ d o f x : M.Domain}
-    {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.reset_l
+    {ω S₀ X₀ R₀ w₀ γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k D r q c₀ n m T Q G E Λ d o f x}
+    {v}
     (request : Tg_raw_request_d I ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ z k D r q ⟨o,n,Q,G,Λ⟩ v)
     (root : Zc_model_d I ω c₀ X₀ R₀)
     (cut : Tg_root_cut_d I c₀ X₀ R₀ w₀ γ₀ B₀ A₀ D₀ A)
@@ -100,9 +100,9 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_raw_request_d.first_l
-    {ω S₀ Xᵣ Rᵣ wr γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k H r q c₀ n m T Q G E Λ c o : M.Domain}
-    {v : Fin 46 → M.Domain}
+theoremₛ Tg_raw_request_d.first_l
+    {ω S₀ Xᵣ Rᵣ wr γ₀ B₀ D₀ C₀ A₀ A N R w η C χ z k H r q c₀ n m T Q G E Λ c o}
+    {v}
     (request : Tg_raw_request_d I ω S₀ Xᵣ Rᵣ γ₀ D₀ C₀ A₀ N R w η C χ z k H r q ⟨o,n,Q,G,Λ⟩ v)
     (root : Zc_model_d I ω c₀ Xᵣ Rᵣ)
     (cut : Tg_root_cut_d I c₀ Xᵣ Rᵣ wr γ₀ B₀ A₀ D₀ A)

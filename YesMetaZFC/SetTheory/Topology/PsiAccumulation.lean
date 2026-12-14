@@ -27,7 +27,7 @@ private set_predicate Psi_refine_d / psi_refine_m (ω τ L G) in M using I :=
 private set_predicate Psi_collar_d / psi_collar_m (a V) in M :=
   ⟪∀ x, x ∈ V ↔ Formula.satisfies_extensionalEq_iff_eq(x, a) ∨ x ∈ a⟫
 
-private theorem psi_finite_refine_l (Z : M.Models ZF) {ω A X τ L G} (hω : M.IsOmega ω)
+private theoremₛ psi_finite_refine_l (Z : M.Models ZF) {ω A X τ L G} (hω : M.IsOmega ω)
     (hΨ : Psi_space_d I ω A X τ) (hL : M.MemberSubset L A) (hg : Finite_d I ω G) :
     Psi_refine_d I ω τ L G := by
   let K := ZF.modelsKP Z
@@ -44,8 +44,8 @@ private theorem psi_finite_refine_l (Z : M.Models ZF) {ω A X τ L G} (hω : M.I
     obtain ⟨S, E, hs, hSL, he, hold⟩ := (read B).mp ih (fun V hV => h V ((hD V).mpr (Or.inl hV)))
     obtain ⟨hV, a, ha, haV⟩ := h V ((hD V).mpr (Or.inr rfl))
     obtain ⟨D', hd, h⟩ := ((hΨ.2 V).mp hV).2 a (hL a ha) haV
-    obtain ⟨S', hS'⟩ := KP.exists_insert K S a
-    obtain ⟨E', hE'⟩ := KP.exists_unionOfTwo K E D'
+    obtainₛ S', hS' := ⟪S ∪ {a}⟫
+    obtainₛ E', hE' := ⟪E ∪ D'⟫
     refine ⟨S', E', ZF.finite_insert_l I Z hω hs hS', fun x hx => ((hS' x).mp hx).elim (hSL x) (fun e => e.symm ▸ ha),
       by balance [ZF.finite_union_l] , fun U hU => ?_⟩
     rcases (hD U).mp hU with hU | rfl
@@ -54,54 +54,49 @@ private theorem psi_finite_refine_l (Z : M.Models ZF) {ω A X τ L G} (hω : M.I
     · exact ⟨a, (hS' a).mpr (Or.inr rfl), haV, fun x hx hx' =>
         (h x hx).resolve_right (fun hd => hx' ((hE' x).mpr (Or.inr hd)))⟩
 
-theorem psi_block_mem_l (Z : M.Models ZF) {ω A X τ H P C} (hA : Fe_ad_d I ω A)
-    (hΨ : Psi_space_d I ω A X τ) (hH : Vt_space_d X τ H) (hC : Bl_seq_d I ω P C) :
+theoremₛ psi_block_mem_l (Z) {ω A X τ H P C} (hA : Fe_ad_d I ω A)
+    (hΨ) (hH : Vt_space_d X τ H) (hC : Bl_seq_d I ω P C) :
     ∀ i B, M.PairMember I i B C → M.mem B H := by
   intro i B hB
   obtain ⟨h, hf, hne⟩ := hC.2.1 i B hB
   exact (hH B).mpr ⟨by balance [psi_closed_finite_l] , hne⟩
 
 /-- 论文引理 2.1 的合并上方条件形式。 -/
-theorem psi_trace_acc_iff_l (Z : M.Models ZF) {ω A X τ H σ P C L} (hω : M.IsOmega ω)
-    (hA : Fe_ad_d I ω A) (hΨ : Psi_space_d I ω A X τ) (hH : Vt_space_d X τ H)
-    (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U) (hC : Bl_seq_d I ω P C)
-    (hL : M.MemberSubset L A) (hne : ∃ a, M.mem a L) : Tp_acc_d I ω σ C L ↔ Psi_trace_acc_d I ω C L := by
+theoremₛ psi_trace_acc_iff_l (Z) {ω A X τ H σ P C L} (hω hA hΨ hH)
+    (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U) (hC hL) (hne : ∃ a, M.mem a L) : Tp_acc_d I ω σ C L ↔ Psi_trace_acc_d I ω C L := by
   let K := ZF.modelsKP Z
   have hLH := (hH L).mpr ⟨by balance [psi_closed_ad_l] , hne.imp (fun _ h => ⟨h, h⟩)⟩
   rw [vt_acc_iff_basic_l I Z hσ (psi_block_mem_l I Z hA hΨ hH hC) hLH]
   constructor
   · intro h G hg hG Y hY hy k hk
-    obtain ⟨O, hO⟩ := KP.exists_unionOfTwo K L Y
+    obtainₛ O, hO := ⟪L ∪ Y⟫
     have ho := psi_mix_open_l I Z hA hΨ hL hY hO hy
-    let φ : BinarySchema 0 := {code := closedₛ psi_collar_m (.bound 1) .newest}
-    let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-    have read a V : φ.denote ρ a V ↔ Psi_collar_d a V := readₛ psi_collar_sat_l Z.1 _ _ _
-    have tot a (ha : M.mem a G) : ∃ V, φ.denote ρ a V := by
+    have tot a (ha : M.mem a G) : ∃ V, Psi_collar_d a V := by
       obtain ⟨V, _, _, h⟩ := psi_ad_clopen_l I Z hω hA hΨ (hL a (hG a ha))
-      exact ⟨V, (read a V).mpr h⟩
-    have unique a (_ : M.mem a G) V W (h : φ.denote ρ a V) (g : φ.denote ρ a W) : V = W :=
-      Z.1.eq_of_same_members V W (fun x => (((read a V).mp h) x).trans (((read a W).mp g) x).symm)
-    obtain ⟨D, hD⟩ := ZF.exists_functionalImageOn Z φ ρ G tot unique
-    have hd := ZF.finite_defined_image_l I Z hω hg φ ρ tot unique hD
-    have openV a V (ha : M.mem a G) (hv : φ.denote ρ a V) : M.mem V τ := by
+      exact ⟨V, h⟩
+    obtainₛ D, hD, f, fn, edge := ⟪a ∈ G ↦ V | psi_collar_sat_l(a, V)⟫ using I
+    case unique => exact fun _ _ V W h g => Z.1.eq_of_same_members V W fun x => (h x).trans (g x).symm
+    have hd := ZF.finite_image_l I Z hω hg fn
+      (fun V hv => ((hD V).mp hv).imp fun a h => ⟨h.1, (edge a V).mpr h⟩)
+    have openV a V (ha : M.mem a G) (hv : Psi_collar_d a V) : M.mem V τ := by
       obtain ⟨W, hw, _, h⟩ := psi_ad_clopen_l I Z hω hA hΨ (hL a (hG a ha))
-      exact (unique a ha W V ((read a W).mpr h) hv) ▸ hw
+      exact (fn.1.2 a W V ((edge a W).mpr ⟨ha,h⟩) ((edge a V).mpr ⟨ha,hv⟩)) ▸ hw
     have hDτ : M.MemberSubset D τ := fun V hv => ((hD V).mp hv).elim (fun a ha => openV a V ha.1 ha.2)
     have basic : Vt_test_d O D L := ⟨fun x hx => (hO x).mpr (Or.inl hx), fun V hv => by
       obtain ⟨a, ha, hp⟩ := (hD V).mp hv
-      exact ⟨a, hG a ha, ((read a V).mp hp a).mpr (Or.inl rfl)⟩⟩
+      exact ⟨a, hG a ha, (hp a).mpr (Or.inl rfl)⟩⟩
     obtain ⟨i, hi, hk', B, hiB, hb⟩ := h O ho D hd hDτ basic k hk
     have hn := (hC.2.1 i B hiB).1
     refine ⟨i, hi, hk', B, hiB, fun x hx => ((hO x).mp (hb.1 x hx)).resolve_left
       (fun h => psi_ad_not_nat_l I Z hA (hL x h) (hn x hx)), fun a ha => ?_⟩
     obtain ⟨V, hv⟩ := tot a ha
     obtain ⟨x, hx, hxV⟩ := hb.2 V ((hD V).mpr ⟨a, ha, hv⟩)
-    exact ⟨x, hx, (((read a V).mp hv x).mp hxV).resolve_left
+    exact ⟨x, hx, ((hv x).mp hxV).resolve_left
       (fun e => psi_ad_not_nat_l I Z hA (hL a (hG a ha)) (e ▸ hn x hx))⟩
   · intro h O ho G hg hG htest k hk
     obtain ⟨S, E, hS, hSL, hE, ref⟩ := psi_finite_refine_l I Z hω hΨ hL hg
       (fun U hu => ⟨hG U hu, htest.2 U hu⟩)
-    obtain ⟨Y, hY⟩ := KP.intersection_exists_d K O ω
+    obtainₛ Y, hY := ⟪z ∈ O | z ∈ ω⟫
     have hy a (ha : M.mem a L) : Fe_subset_d I ω a Y := by
       obtain ⟨F, hF, hf⟩ := ((hΨ.2 O).mp ho).2 a (hL a ha) (htest.1 a ha)
       exact ⟨F, hF, fun x hx => (hf x hx).imp_left

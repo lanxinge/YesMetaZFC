@@ -18,7 +18,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U : M.Domain}
+theoremₛ Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U}
     (stage : Fp_prefix_d hZF ω A n C S) (next : Fp_prefix_d hZF ω A m D V)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
     (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A)
@@ -44,22 +44,23 @@ theorem Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U : M.Domain}
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,fseq_end_sat_l I hZF.1]
     rfl
-  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := J)
-    (fun t ht => by
-      obtain_dep ⟨q,s,_,_,ending⟩ := split t ht
-      obtain_dep ⟨v,pair⟩ := (I).total q s
-      exact ⟨v,(sat t v).mpr ⟨q,s,pair,ending⟩⟩)
-    (fun t _ v w hv hw => by
-      obtain_dep ⟨q,s,pair,ending⟩ := (sat t v).mp hv
-      obtain_dep ⟨q',s',pair',ending'⟩ := (sat t w).mp hw
-      obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending ending'
-      subst q' s'
-      exact (I).unique pair pair')
-    (fun t v ht tv => by
-      obtain_dep ⟨q,s,pair,ending⟩ := (sat t v).mp tv
-      exact (product.pair v).mpr ⟨q,(typed ht ending).1,s,(typed ht ending).2,pair⟩)
-  have edges t v : Entry_d M t v F ↔ M.mem t D ∧ ∃ q s, KPair_d M v q s ∧ Fseq_end_d I ω t q s :=
-    (graph t v).trans (and_congr_right fun _ => sat t v)
+  obtainₛ F, fn, edges := ⟪t ∈ D ↦ v ∈ J | sat(t, v)⟫ using I
+  case total =>
+    intro t ht
+    obtain_dep ⟨q,s,_,_,ending⟩ := split t ht
+    obtain_dep ⟨v,pair⟩ := (I).total q s
+    exact ⟨v,⟨q,s,pair,ending⟩⟩
+  case unique =>
+    intro t _ v w hv hw
+    obtain_dep ⟨q,s,pair,ending⟩ := hv
+    obtain_dep ⟨q',s',pair',ending'⟩ := hw
+    obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending ending'
+    subst q' s'
+    exact (I).unique pair pair'
+  case bound =>
+    intro t v ht tv
+    obtain_dep ⟨q,s,pair,ending⟩ := tv
+    exact (product.pair v).mpr ⟨q,(typed ht ending).1,s,(typed ht ending).2,pair⟩
   have bij : M.IsSetBijectionFromTo I F D J := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro t u v tv uv
@@ -121,18 +122,18 @@ noncomputable def Fp_follow_d {C S b : M.Domain} {H : M.Domain → Prop} (ω D :
     (K : (extension_l M hZF C S b H).Domain → Prop) (t : M.Domain) : Prop :=
   M.mem t D ∧ ∃ q s, Fseq_end_d I ω t q s ∧ H q ∧ K (e s)
 
-theorem Fp_prefix_d.successor_generic_l {ω A n m C S D V κ B U W a : M.Domain}
+theoremₛ Fp_prefix_d.successor_generic_l {ω A n m C S D V κ B U W a}
     (stage : Fp_prefix_d hZF ω A n C S) (next : Fp_prefix_d hZF ω A m D V)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
     (fa : M.IsSetFunctionFromTo I A ω W) (alphabet : Entry_d M n κ A)
     (space : Fseq_space_d I ω κ B) (L : Cond_order_d M B U B)
     (order : ∀ s t, Entry_d M s t U ↔ M.mem s B ∧ M.mem t B ∧ M.MemberSubset t s)
-    {H : M.Domain → Prop} (small : Generic_d M C S C H) (ha : H a)
+    {H} (small : Generic_d M C S C H) (ha : H a)
     (e : M.Domain → (extension_l M hZF C S C H).Domain)
     (ei : Function.Injective e)
     (ef : ∀ x y, (extension_l M hZF C S C H).mem y (e x) ↔ ∃ z, M.mem z x ∧ e z = y)
     (checks : ∀ x t, Check_d M a x t → Qval_d M C S C H t (e x))
-    {K : (extension_l M hZF C S C H).Domain → Prop}
+    {K}
     (big : Generic_d (extension_l M hZF C S C H) (e B) (e U) (e B) K) :
     Generic_d M D V D (Fp_follow_d hZF ω D e K) ∧
       Miso_over_d (extension_l M hZF D V D (Fp_follow_d hZF ω D e K))
@@ -191,7 +192,7 @@ local_alias "H" => (fun q : N.Domain => N.mem q C ∧ Fp_ready_d J (k n) F (k q)
 local_alias "E" => extension_l N hN C S C H
 include ki kf
 
-theorem fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_prefix_d hN ω A m D V)
+theoremₛ fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_prefix_d hN ω A m D V)
     (hw : N.IsOmega ω) (hn : N.mem n ω) (hm : N.mem m ω) (succ : N.SuccessorOf m n)
     (fa : N.IsSetFunctionFromTo I A ω W) (alphabet : Entry_d N n κ A)
     (space : Fseq_space_d I ω κ B) (L : Cond_order_d N B U B)

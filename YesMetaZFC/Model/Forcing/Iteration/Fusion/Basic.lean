@@ -12,7 +12,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 可数共尾前缀族有唯一融合条件，精确保留全部前缀并低于每个前缀条件。 -/
-theorem row_fusion_l (hZFC : M.Models ZFC) {δ F H e ω D V J Q}
+theoremₛ row_fusion_l (hZFC : M.Models ZFC) {δ F H e ω D V J Q}
     (h : Row_system_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) δ F H e)
     (hω : M.IsOmega ω)
@@ -31,8 +31,8 @@ theorem row_fusion_l (hZFC : M.Models ZFC) {δ F H e ω D V J Q}
       (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) p r α) → r = q := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨X, hX⟩ := ZF.exists_range_of_setFunction hZF I hf.function hf.domain
-  obtain ⟨q, hq⟩ := KP.exists_union (ZF.modelsKP hZF) X
+  obtainₛ X, hX := ⟪ranₛ(Q)⟫ via hf.function, hf.domain
+  obtainₛ q, hq := ⟪⋃X⟫
   have mem v : M.mem v q ↔ ∃ α p, Entry_d M α p Q ∧ M.mem v p := by
     rw [hq v]
     exact ⟨fun ⟨p, hp, hv⟩ => (hX p).mp hp |>.elim fun α hα => ⟨α, p, hα, hv⟩,

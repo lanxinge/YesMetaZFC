@@ -23,18 +23,18 @@ noncomputable def encode (proof : ClosedProofCertificate ReducedAxioms.axiomPres
 
 noncomputable def checked (code : Nat) (formula : SetSentence) : Bool := ProofTreeCode.checked decoder code formula
 
-theorem checked_sound {code : Nat} {formula : SetSentence} (h : checked code formula = true) :
+theoremₛ checked_sound {code} {formula} (h : checked code formula = true) :
     Derives intrinsic_zfc_theory [] formula :=
   ReducedAxioms.derives_iff.mp (ProofTreeCode.checked_sound decoder h)
 
-theorem checked_encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) :
+theoremₛ checked_encode (proof : ClosedProofCertificate ReducedAxioms.axiomPresentation) :
     checked (encode proof) proof.conclusion = true := ProofTreeCode.checked_encode codec proof
 
-theorem checked_complete {formula : SetSentence} (h : Derives intrinsic_zfc_theory [] formula) :
+theoremₛ checked_complete {formula : SetSentence} (h : Derives intrinsic_zfc_theory [] formula) :
     ∃ code, checked code formula = true :=
   ProofTreeCode.checked_complete codec (ReducedAxioms.derives_iff.mpr h)
 
-theorem derives_iff (formula : SetSentence) :
+theoremₛ derives_iff (formula : SetSentence) :
     Derives intrinsic_zfc_theory [] formula ↔ ∃ code, checked code formula = true :=
   ⟨checked_complete, fun ⟨_, h⟩ => checked_sound h⟩
 

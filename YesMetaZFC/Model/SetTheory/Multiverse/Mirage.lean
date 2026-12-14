@@ -11,20 +11,21 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project InnerModel Internal LargeCardinal Model.Forcing.Internal Model.SmallGraph
 universe u
 
-theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (cM : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code) :
     (gh_sg_m hw).observes_d M M cM (fun V K => K.ill_omega_d V.omega) := by
   let B := gh_sg_m hw
   obtain_dep ⟨_,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
-  obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
+  obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   let J := V.pair_l
+  have VZ := V.zf
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω Ms
   obtain_dep ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
   let Z := ZFC.models_zf_l KZ
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨d,hd⟩ := ZF.exists_omega Z
+  obtainₛ d, hd := ⟪ωₛ[K.native_l]⟫
   obtain_dep ⟨U,hU,tail⟩ := FilterZF.uf_omega_l KZ hd
   obtain_dep ⟨Q,p,hp,key⟩ := gh_nu_copy_l V K Z tr sm d U hU.1
   obtain_dep ⟨f,g,QZ,pe,fc,gi,go,gm,_⟩ := gh_nu_point_l V MZ ns Mc K Q KZ hU hp d
@@ -57,10 +58,11 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff J,Formula.satisfies_forallMem_iff]
     rfl
-  have row (x : K.native_l.Domain) y : φ.denote ρ x.val y ↔ y = (f x).val := by
+  have row (x : K.native_l.Domain) y : (V.model.mem y Q.carrier ∧ ∃ t, V.model.PairMember J t y p ∧
+      ∀ n, V.model.mem n d.val → V.model.PairMember J n x.val t) ↔ y = (f x).val := by
     constructor
     · intro h
-      obtain_dep ⟨hy,t,ty,ct⟩ := (read _ _).mp h
+      obtain_dep ⟨hy,t,ty,ct⟩ := h
       obtain ⟨s,rfl⟩ := key t y ty
       have h₁ : Nu_const_d I x s := fun n hn => (pair n x s.graph).mpr (ct n.val (mem.mpr hn))
       obtain_dep ⟨r,h₂,rx⟩ := fc x
@@ -68,15 +70,13 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       exact congrArg Subtype.val ((hp.atoms s r ⟨y,hy⟩ (f x) ty rx).1.mpr eq)
     · rintro rfl
       obtain_dep ⟨s,hs,h⟩ := fc x
-      refine (read _ _).mpr ⟨(f x).property,s.graph.val,h,?_⟩
+      refine ⟨(f x).property,s.graph.val,h,?_⟩
       intro n hn
       obtain ⟨r,hr,rfl⟩ := (full d n).mp hn
       balance [Iff.mp, pair, s.graph, hs]
-  obtain_dep ⟨C,_,Cpair⟩ := ZF.exists_setFunctionFromTo_of_denote V.zf J φ ρ
-    (source := K.carrier) (target := Q.carrier)
-    (fun x hx => ⟨(f ⟨x,hx⟩).val,(row ⟨x,hx⟩ _).mpr rfl⟩)
-    (fun x hx y z hy hz => ((row ⟨x,hx⟩ _).mp hy).trans ((row ⟨x,hx⟩ _).mp hz).symm)
-    (fun x y _ h => ((read x y).mp h).1)
+  obtainₛ C, _fn, Cpair := ⟪x ∈ K.carrier ↦ y ∈ Q.carrier | read(x, y)⟫ using J
+  case total => exact fun x hx => ⟨(f ⟨x,hx⟩).val,(row ⟨x,hx⟩ _).mpr rfl⟩
+  case unique => exact fun x hx y z hy hz => ((row ⟨x,hx⟩ _).mp hy).trans ((row ⟨x,hx⟩ _).mp hz).symm
   have Cread (x : K.native_l.Domain) (y : Q.native_l.Domain) :
       V.model.PairMember J x.val y.val C ↔ y = f x :=
     (Cpair _ _).trans ((and_iff_right x.property).trans ((row x y.val).trans ⟨Subtype.ext,congrArg Subtype.val⟩))
@@ -106,26 +106,17 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       obtain ⟨r,hr,rfl⟩ := (full d n).mp hn
       exact ⟨(f r).val,(f r).property,(Cread r _).mpr rfl,h r hr⟩
   -- 恒等函数类在该上段中。每个给定的 n 都用 n 之后的尾段作见证。
-  let ρ₀ : Env K.native_l 0 := ⟨Fin.elim0,fun _ => d⟩
-  have eq x y : BinarySchema.identityValue.denote ρ₀ x y ↔ x = y :=
-    Formula.denote_identityValue_iff Z.1 ρ₀ x y
-  obtain_dep ⟨t,it,tread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I BinarySchema.identityValue ρ₀
-    (source := d) (target := d) (fun x _ => ⟨x,(eq x x).mpr rfl⟩)
-    (fun x _ y s hy hs => ((eq x y).mp hy).symm.trans ((eq x s).mp hs))
-    (fun x y hx h => (eq x y).mp h ▸ hx)
+  obtainₛ t, it, tread := ⟪x ∈ d ↦ y ∈ d | x = y⟫ using I
   let idn : Nu_rep_m I d := ⟨t,it.1,it.2.1⟩
   obtain_dep ⟨x,hx⟩ := hp.total idn
-  have ii n hn : K.native_l.PairMember I n n idn.graph := (tread n n).mpr ⟨hn,(eq n n).mpr rfl⟩
+  have ii n hn : K.native_l.PairMember I n n idn.graph := (tread n n).mpr ⟨hn,rfl⟩
   have seed : Above x := by
     refine ⟨?_,?_⟩
     · obtain_dep ⟨s,hs,ds⟩ := fc d
       exact (hp.atoms idn s x (f d) hx ds).2.mpr
         ⟨d,hU.1.2.1,fun n hn => ⟨n,d,ii n hn,hs n hn,hn⟩⟩
     · intro n hn
-      let τ : Env K.native_l 1 := ⟨fun _ => n,fun _ => n⟩
-      let χ : UnarySchema 1 := {code := closedₛ .mem (.bound 1) .newest}
-      obtain_dep ⟨a,ha⟩ := ZF.separation_exists_d Z χ τ d
-      have read a₀ : K.native_l.mem a₀ a ↔ K.native_l.mem a₀ d ∧ K.native_l.mem n a₀ := ha a₀
+      obtainₛ a, read := ⟪a₀ ∈ d | n ∈ a₀⟫
       have la : K.native_l.mem a U := tail a (fun i hi => ((read i).mp hi).1)
         ⟨n,hn,fun i hi ni => (read i).mpr ⟨hi,ni⟩⟩
       obtain_dep ⟨s,hs,ns⟩ := fc n
@@ -143,14 +134,7 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     rcases (ys (f b)).mp (xx.2 b bd) with by' | by'
     · exact ((wQ.isOrdinal (ZF.modelsKP W)).mem hy).transitive (f b) by' (f a) (step ba).predecessor_mem
     · exact QZ.1.eq_of_same_members _ _ by' ▸ (step ba).predecessor_mem
-  let θ : BinarySchema 1 := {
-    code := closedₛ Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2) }
-  let σ : Env V.model 1 := ⟨fun _ => Q.rel,fun _ => Q.rel⟩
-  obtain_dep ⟨R,_,edge⟩ := ZF.exists_setRelationOn_of_denote V.zf J θ σ X
-  have rel a b : V.model.PairMember J a b R ↔ V.model.mem a X ∧ V.model.mem b X ∧
-      V.model.PairMember J b a Q.rel := by
-    refine (edge a b).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)
-    exact readₛ Formula.satisfies_orderedPairMem_iff J ..
+  obtainₛ R, _rel, rel := ⟪a, b ∈ X | ⟨b, a⟩[_] ∈ ⌜Q.rel⌝ₛ⟫ using J
   have sub : V.model.MemberSubset X Q.carrier := fun a h => ((hX a).mp h).1
   obtain ⟨l,chain⟩ := ZFC.dc_l J MZ hω X R x.val ((above x).mpr seed) (fun a ha => by
     obtain_dep ⟨y,hy,ya⟩ := pred ⟨a,sub a ha⟩ ((above ⟨a,sub a ha⟩).mp ha)

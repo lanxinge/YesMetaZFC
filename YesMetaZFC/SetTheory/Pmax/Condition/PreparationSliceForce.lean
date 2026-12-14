@@ -17,7 +17,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原片段的全分离和成员归纳足以构造检查名称。名称和检查图沿实际成员包含读回背景。 -/
-theorem co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
     (src : Smem_d I c H S) {B b : (smdl_structure_l I (R := S) src.1.2.1).Domain}
     (hb : M.mem b.val B.val) (x : (smdl_structure_l I (R := S) src.1.2.1).Domain) :
@@ -54,11 +54,9 @@ theorem co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
 
 /-- 遗传片段的名字借背景商求值，量词恰好遍历该片段的名字值。
     原子力迫由遗传小支撑反射，全公式真值只消费片段自身的分离。 -/
-theorem co_slice_eval_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal χ) (wχ : M.mem ω χ) (hH : H_d I χ H)
-    (src : Smem_d I c H S) {B R z : (smdl_structure_l I (R := S) src.1.2.1).Domain}
-    (O : Cond_order_d M B.val R.val z.val) {U : M.Domain → Prop} (g : Generic_d M B.val R.val z.val U)
-    {Y : (extension_l M Z B.val R.val z.val U).Domain}
+theoremₛ co_slice_eval_l .. (hw lim wχ hH src) {B R z}
+    (O : Cond_order_d M B.val R.val z.val) {U} (g : Generic_d M B.val R.val z.val U)
+    {Y}
     (get : ∀ x, (extension_l M Z B.val R.val z.val U).mem x Y ↔ Ng_mem_d M B.val R.val z.val U H x)
     (ny : Nonempty {x // (extension_l M Z B.val R.val z.val U).mem x Y})
     {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
@@ -136,12 +134,12 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在外部可枚举的背景下，每个条件以下都能实际检验片段的原力迫。
     反例加强后，在同一背景泛型中比较相对化真值与片段的名称求值。 -/
-theorem co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function.Surjective enum)
-    {ω χ H c S : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
+theoremₛ co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function.Surjective enum)
+    {ω χ H c S} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
     (wχ : M.mem ω χ) (hH : H_d I χ H) (src : Smem_d I c H S)
-    {B R z p : (smdl_structure_l I (R := S) src.1.2.1).Domain}
+    {B R z p}
     (O : Cond_order_d M B.val R.val z.val) (hp : M.mem p.val B.val) (hz : p.val ≠ z.val)
-    {μ : M.Domain} (name : Ng_name_d M B.val H μ) {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+    {μ} (name : Ng_name_d M B.val H μ) {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env (smdl_structure_l I (R := S) src.1.2.1) n)
     (names : ∀ t : Term n, Name_d M B.val (t.eval ρ).val)
     (force : Forces_d M B.val R.val z.val (lr_rel_m φ (.bound 0) (fun i => .bound i.succ))
@@ -194,15 +192,10 @@ theorem co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function.Su
 
 /-- 任意背景中，把对整份遗传名称值域的相对化力迫写成原片段自身的力迫。
     可数反射只用于检验该力迫公式，反射后仍使用对应的整份背景名称值域。 -/
-theorem co_slice_force_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal χ) (wχ : M.mem ω χ) (hH : H_d I χ H) (src : Smem_d I c H S)
-    {B R z p : (smdl_structure_l I (R := S) src.1.2.1).Domain}
-    (O : Cond_order_d M B.val R.val z.val) (hp : M.mem p.val B.val) (hz : p.val ≠ z.val)
-    {μ : M.Domain} (name : Ng_name_d M B.val H μ) {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (ρ : Env (smdl_structure_l I (R := S) src.1.2.1) n)
+theoremₛ co_slice_force_l .. (hw lim wχ hH src)
+    (O hp hz) (name) (φ closed ρ)
     (names : ∀ i, Name_d M B.val (ρ.bound i).val)
-    (force : Forces_d M B.val R.val z.val (lr_rel_m φ (.bound 0) (fun i => .bound i.succ))
-      ⟨Fin.cases μ (fun i => (ρ.bound i).val),fun _ => μ⟩ p.val) :
+    (force) :
     Forces_d (smdl_structure_l I (R := S) src.1.2.1) B R z φ ρ p := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let a (i : Fin 8) : Term (8+n) := .bound (i.castAdd n)
@@ -295,7 +288,7 @@ theorem co_slice_force_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
   let h : L'.Domain := ⟨p',pH⟩
   have ww : N.mem w χ' := by balance [entry, Eq.refl]
   have k' := mh_h_kp_l nn wO lχ ww hχ src'
-  obtain_dep ⟨e,he⟩ := KP.exists_empty k'
+  obtainₛ e, he := ⟪∅[L']⟫
   have en := (smem_name_l nn wO lχ ww hχ src'.1 src'.2 q e).mp
     (name_empty_l L' (KP.exists_pair k') q e he)
   let σ : Env L' n := ⟨fun i => ⟨(b i).eval η,

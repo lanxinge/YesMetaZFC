@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_pool_d.realize_l
-    {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ B D Q P G U V : M.Domain}
+theoremₛ Eb_pool_d.realize_l
+    {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ B D Q P G U V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
     (common : ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f N))
     (hB : M.mem B X) (family : Em_source_d ω κ L X F)
@@ -30,7 +30,7 @@ theorem Eb_pool_d.realize_l
       ∀ u v x y, Rd_entry_d u x e → Rd_entry_d v y e → (Rd_entry_d u v Q ↔ M.mem x y) := by
   obtain_dep ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
     ff constant fv range membership edges
-  obtain_dep ⟨t, tf, ts⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) vf) bij.1.1
+  obtainₛ t, tf, ts := ⟪g ∘ v⟫ via (fn0_function_l (ZF.modelsKP hZF) vf), bij.1.1
   have evaluation u x : Rd_entry_d u x t ↔ M.mem u D ∧ ∃ a f, KPair_d M u a f ∧ Ep_value_d q g a f x := by
     refine (ts u x).trans ⟨?_, ?_⟩
     · rintro ⟨hu, E, huE, hEx⟩
@@ -57,15 +57,11 @@ theorem Eb_pool_d.realize_l
       fun ⟨w, _, hwu, hwy⟩ => (member w u y x hwy hux).mp hwu⟩⟩, evaluation, member⟩
 
 /-- 同一有界函数族上的所属塌缩恢复任意指定常值像及其完整求值图。 -/
-theorem Eb_collapse_d.realize_l
-    {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ β B D Q e : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
+theoremₛ Eb_collapse_d.realize_l
+    {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ β B D Q e}
+    (source owner)
     (common : ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D β f → (M.mem f X ↔ M.mem f N))
-    (hβ : M.mem β X) (family : Em_source_d ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    (wc : Wc_graph_d C W g) (bij : M.IsSetBijectionFromTo I g C Y)
-    (ff : Fn0_d D₀ X f₀) (constant : Rs_const_d D₀ β f₀) (fv : Ep_repr_d q a₀ f₀ H)
-    (hHΓ : Rd_entry_d H Γ g) (hΓ : M.TransitiveSet Γ) (collapse : Eb_collapse_d ω κ L K₀ N β F D Q B e) :
+    (hβ : M.mem β X) (family system limit wc bij ff) (constant : Rs_const_d D₀ β f₀) (fv hHΓ hΓ) (collapse : Eb_collapse_d ω κ L K₀ N β F D Q B e) :
     B = Γ ∧ ∀ u x, Rd_entry_d u x e ↔ M.mem u D ∧ ∃ a f, KPair_d M u a f ∧ Ep_value_d q g a f x := by
   obtain_dep ⟨J₀, P, G, U, V, pool, indices, _, _, _, _, range, membership, _, edges, map, _⟩ := collapse
   have eq := hZF.1.eq_of_same_members J₀ J (fun a => (indices a).trans (system.indices a).symm)
@@ -75,14 +71,10 @@ theorem Eb_collapse_d.realize_l
   exact ⟨map.unique_l hZF map', map.graph_unique_l hZF map' ▸ evaluation⟩
 
 /-- 小节点集在所属源中塌缩，直接回收原施加超幂的临界点像，无需构造所属源的完整超幂。 -/
-theorem eb_owned_value_l
-    {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ V : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
-    (agree : Ea_agree_d ω κ X N) (family : Em_source_d ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    (wc : Wc_graph_d C W g) (bij : M.IsSetBijectionFromTo I g C Y)
-    (ff : Fn0_d D₀ X f₀) (constant : Rs_const_d D₀ κ f₀) (fv : Ep_repr_d q a₀ f₀ H)
-    (hHΓ : Rd_entry_d H Γ g) (hΓ : M.TransitiveSet Γ)
+theoremₛ eb_owned_value_l
+    {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W Y g D₀ a₀ f₀ H Γ V}
+    (source owner)
+    (agree : Ea_agree_d ω κ X N) (family system limit wc bij ff) (constant : Rs_const_d D₀ κ f₀) (fv hHΓ hΓ)
     (power : Sc_power_d N) (hL : M.mem L N) (hF : M.mem F N)
     (hl : M.IsLimitOrdinal L) (level : Er_level_d N L V) (hκ : M.mem κ V) :
     M.mem Γ N ∧ ∃ D Q e, Eb_collapse_d ω κ L K₀ N κ F D Q Γ e ∧

@@ -7,12 +7,12 @@ open Definitional.Project Descriptive InnerModel
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem nr_list_arg_image_l (j : M.Domain → N.Domain)
+theoremₛ nr_list_arg_image_l (j : M.Domain → N.Domain)
     (l : List M.Domain) (i : Fin l.length) :
     j (l.get i) = (l.map j).get (i.cast (List.length_map ..).symm) := by
   exact (List.getElem_map j).symm
 
-theorem Nr_tpl.rule_image_l (j : M.Domain → N.Domain) {n m r}
+theoremₛ Nr_tpl.rule_image_l (j) {n m r}
     (g : Nr_tpl n m r) (A k : M.Domain) (a : Fin m → M.Domain) :
     (g.rule_m A k a).image_m j = g.rule_m (j A) (j k) (j ∘ a) := by
   have args : j ∘ (Fin.cases A (Fin.cases k a)) =
@@ -20,8 +20,8 @@ theorem Nr_tpl.rule_image_l (j : M.Domain → N.Domain) {n m r}
     funext fun i => Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) i
   simp only [Nr_tpl.rule_m,Af_rule.image_m,args]
 
-private theorem nr_gate_image_l (j : M.Domain → N.Domain) {m} (A k one : M.Domain)
-    (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain)
+private theoremₛ nr_gate_image_l (j) .. (A k one : M.Domain)
+    (tags : Fin 3 → M.Domain) (a)
     (g : Nr_gate) (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0) :
     (nr_gate_rule_m A k one tags a g φ hc hd).image_m j =
       nr_gate_rule_m (j A) (j k) (j one) (j ∘ tags) (j ∘ a) g φ hc hd := by
@@ -41,12 +41,12 @@ private theorem nr_gate_image_l (j : M.Domain → N.Domain) {m} (A k one : M.Dom
   · intro i
     simp only [Fin.addCases_right,Function.comp_apply]
 
-private theorem nr_same_image_l (j : M.Domain → N.Domain) (A k one X : M.Domain)
-    (tags : Fin 3 → M.Domain) (g : Nr_gate) :
+private theoremₛ nr_same_image_l (j) (A k one X : M.Domain)
+    (tags g) :
     (nr_same_rule_m A k one X tags g).image_m j =
       nr_same_rule_m (j A) (j k) (j one) (j X) (j ∘ tags) g := by balance [nr_gate_image_l]
 
-private theorem nr_atom_image_l (j : M.Domain → N.Domain) (ω A k one X t s : M.Domain)
+private theoremₛ nr_atom_image_l (j) (ω A k one X t s : M.Domain)
     {n} (b : Nr_atom n) :
     (nr_atom_rule_m ω A k one X t s b).image_m j =
       nr_atom_rule_m (j ω) (j A) (j k) (j one) (j X) (j t) (j s) b := by
@@ -57,7 +57,7 @@ private theorem nr_atom_image_l (j : M.Domain → N.Domain) (ω A k one X t s : 
   · funext i
     balance [nr_list_arg_image_l]
 
-private theorem nr_exists_image_l (j : M.Domain → N.Domain) (ω A X Y k t w s one : M.Domain) :
+private theoremₛ nr_exists_image_l (j) (ω A X Y k t w s one : M.Domain) :
     (nr_exists_rule_m ω A X Y k t w s one).image_m j =
       nr_exists_rule_m (j ω) (j A) (j X) (j Y) (j k) (j t) (j w) (j s) (j one) := by
   have args : j ∘ (fun i : Fin 9 => [ω,A,X,Y,k,t,w,s,one].get i) =
@@ -73,8 +73,8 @@ noncomputable def Nr_trace.image_m (j : M.Domain → N.Domain) :
   | _, .bin _ φ ψ, c => ((j c.1.1,Nr_trace.image_m j φ c.1.2),(j c.2.1,Nr_trace.image_m j ψ c.2.2))
   | _, .ex φ, c => ((j c.1.1,Nr_trace.image_m j φ c.1.2),j c.2)
 
-theorem Nr_trace.tags_image_l (j : M.Domain → N.Domain) {n} (φ : Nr_formula n)
-    (t : M.Domain) (c : Nr_trace M φ) :
+theoremₛ Nr_trace.tags_image_l (j) {n} (φ : Nr_formula n)
+    (t) (c : Nr_trace M φ) :
     (nr_tags_l M φ t c).map j = nr_tags_l N φ (j t) (Nr_trace.image_m j φ c) := by
   induction φ generalizing t with
   | bot | dom | edge => rfl
@@ -88,8 +88,8 @@ theorem Nr_trace.tags_image_l (j : M.Domain → N.Domain) {n} (φ : Nr_formula n
     obtain_dep ⟨⟨s,c⟩,w⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,ih]
 
-theorem nr_program_image_l (j : M.Domain → N.Domain) (ω A k one dt rt : M.Domain)
-    (X : Nat → M.Domain) {n} (φ : Nr_formula n) (t : M.Domain) (c : Nr_trace M φ) :
+theoremₛ nr_program_image_l (j) (ω A k one dt rt : M.Domain)
+    (X : Nat → M.Domain) {n} (φ t c) :
     (nr_program_m ω A k one dt rt X φ t c).map (Af_rule.image_m j) =
       nr_program_m (j ω) (j A) (j k) (j one) (j dt) (j rt) (j ∘ X) φ (j t) (Nr_trace.image_m j φ c) := by
   induction φ generalizing t with

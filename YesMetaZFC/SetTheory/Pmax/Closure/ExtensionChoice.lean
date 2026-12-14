@@ -13,7 +13,7 @@ local_alias "LR" => InnerModel.Relative.lr_model_l Z
 local_alias "W" => InnerModel.Relative.lr_model_zf_l Z
 
 /-- (E9) 第一不可数幂集的实际良序给相对构造的传递起层一个良序。 -/
-theorem co_pmax_zfc_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
+theoremₛ co_pmax_zfc_lr_l {ω Ω Λ m B₀ K₀ z}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
@@ -33,7 +33,7 @@ theorem co_pmax_zfc_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   obtain_dep ⟨ZE,j,P,S,μ,f,_,_,_,gv,ωE,hκE,reals,pow,seed,oμ,inj,_,all⟩ := powerset G gen
   let K := ZF.modelsKP ZE
   let J := kp_pair_l K
-  obtain_dep ⟨D,insert⟩ := KP.exists_insert K P P
+  obtainₛ D, insert := ⟪P ∪ {P}⟫
   have trans : E.TransitiveSet D := by
     intro x hx y hy
     refine (insert y).mpr (Or.inl ?_)

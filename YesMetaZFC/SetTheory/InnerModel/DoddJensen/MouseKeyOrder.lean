@@ -11,14 +11,14 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem rd_triple_injective_l {s a ρ p b σ q : M.Domain}
+theoremₛ rd_triple_injective_l {s a ρ p b σ q : M.Domain}
     (x : Rd_triple_d s a ρ p) (y : Rd_triple_d s b σ q) : a = b ∧ ρ = σ ∧ p = q := by
   obtain_dep ⟨u,up,su⟩ := x
   obtain_dep ⟨v,vq,sv⟩ := y
   obtain ⟨ab,rfl⟩ := kpair_injective_l M su sv
   exact ⟨ab,kpair_injective_l M up vq⟩
 
-theorem rd_triple_mem_l {s a ρ p T : M.Domain} (h : Rd_triple_d s a ρ p)
+theoremₛ rd_triple_mem_l {s a ρ p T} (h : Rd_triple_d s a ρ p)
     (tr : M.TransitiveSet T) (hs : M.mem s T) : M.mem a T ∧ M.mem ρ T ∧ M.mem p T := by
   obtain_dep ⟨u,up,su⟩ := h
   obtain ⟨ha,hu⟩ := su.mem_l M tr hs
@@ -33,22 +33,22 @@ variable (e : Extensional M) in
 set_predicate Dj_tuple_lt_d / dj_tuple_lt_m (s t) in M using e :=
   ⟪∃ a ρ p b σ q, Rd_triple_d(s,a,ρ,p) ∧ Rd_triple_d(t,b,σ,q) ∧ Dj_key_lt_d(a,ρ,p,b,σ,q)⟫
 
-theorem dj_tuple_lt_read_l {s t a ρ p b σ q : M.Domain}
-    (x : Rd_triple_d s a ρ p) (y : Rd_triple_d t b σ q) : Dj_tuple_lt_d s t ↔ Dj_key_lt_d a ρ p b σ q := by
+theoremₛ dj_tuple_lt_read_l {s t a ρ p b σ q}
+    (x) (y : Rd_triple_d t b σ q) : Dj_tuple_lt_d s t ↔ Dj_key_lt_d a ρ p b σ q := by
   refine ⟨?_,fun h => ⟨a,ρ,p,b,σ,q,x,y,h⟩⟩
   rintro ⟨a',ρ',p',b',σ',q',x',y',h⟩
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l x x'
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l y y'
   exact h
 
-theorem Dj_tuple_lt_d.irrefl_l (k : M.Models KP) {s : M.Domain} : ¬ Dj_tuple_lt_d s s := by
+theoremₛ Dj_tuple_lt_d.irrefl_l (k : M.Models KP) {s : M.Domain} : ¬ Dj_tuple_lt_d s s := by
   rintro ⟨a,ρ,p,b,σ,q,x,y,h⟩
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l x y
   rcases h with h | ⟨_,h⟩
   · balance [KP.mem_irrefl_d]
   · exact h.elim (KP.mem_irrefl_d k ρ) (fun h => Op_lt_d.irrefl_l h.2)
 
-theorem Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u : M.Domain}
+theoremₛ Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u}
     (ht : Dj_key_tuple_d (ZF.modelsKP Z) ω t) (hu : Dj_key_tuple_d (ZF.modelsKP Z) ω u)
     (st : Dj_tuple_lt_d s t) (tu : Dj_tuple_lt_d t u) : Dj_tuple_lt_d s u := by
   let k := ZF.modelsKP Z
@@ -68,7 +68,7 @@ theorem Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u : M.Domain}
   rcases h with lt | ⟨rfl,h⟩
   · exact .inl lt
   refine .inr ⟨rfl,?_⟩
-  obtain_dep ⟨B,hB⟩ := KP.exists_pair k q r
+  obtainₛ B, hB := ⟪{q, r}⟫
   obtain_dep ⟨T,tr,bT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) B
   obtain_dep ⟨δ,od,hδ⟩ := KP.ordinal_part_l k tr
   have qT := tr B bT q ((hB q).mpr (.inl rfl))
@@ -86,7 +86,7 @@ private set_predicate Dj_parameter_in_d / dj_parameter_in_m (C a ρ p) in M :=
   ⟪∃ s ∈ C, Rd_triple_d(s,a,ρ,p)⟫
 
 /-- 任意非空的实际比较数据族都有最小元。 -/
-theorem dj_tuple_least_l (Z : M.Models ZF) {ω C : M.Domain} (hw : M.IsOmega ω)
+theoremₛ dj_tuple_least_l (Z) {ω C} (hw : M.IsOmega ω)
     (hne : ∃ s, M.mem s C) (fam : ∀ s, M.mem s C → Dj_key_tuple_d (ZF.modelsKP Z) ω s) :
     ∃ s, M.mem s C ∧ ∀ t, M.mem t C → s = t ∨ Dj_tuple_lt_d s t := by
   let k := ZF.modelsKP Z
@@ -99,34 +99,27 @@ theorem dj_tuple_least_l (Z : M.Models ZF) {ω C : M.Domain} (hw : M.IsOmega ω)
     obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l x y
     obtain ⟨aT,ρT,pT⟩ := rd_triple_mem_l x tr (tr C cT s sC)
     exact ⟨(hδ a).mpr ⟨aT,ob⟩,(hδ ρ).mpr ⟨ρT,oσ⟩,pT,f,fun x xp => (hδ x).mpr ⟨tr p pT x xp,o x xp⟩⟩
-  let φ : UnarySchema 1 := {code := closedₛ dj_height_in_m (.bound 1) .newest}
   let ρ₀ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  have sφ a : φ.denote ρ₀ a ↔ Dj_height_in_d C a := readₛ dj_height_in_sat_l Z.1 ..
-  obtain_dep ⟨A,hA⟩ := ZF.separation_exists_d Z φ ρ₀ δ
+  obtainₛ A, hA := ⟪a ∈ δ | Dj_height_in_d(C, a)⟫
   have aA a : M.mem a A ↔ Dj_height_in_d C a :=
-    ((hA a).trans (and_congr_right fun _ => sφ a)).trans ⟨And.right,fun h =>
+    (hA a).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,_,_,x⟩ => (inside sC x).1,h⟩⟩
   obtain_dep ⟨u,uC⟩ := hne
   obtain_dep ⟨b,σ,q,x,_,_,_,_⟩ := fam u uC
   obtain_dep ⟨a,ha,leastA⟩ := od.least_eq_l Z.1 (fun b hb => ((hA b).mp hb).1)
     ⟨b,(aA b).mpr ⟨u,uC,σ,q,x⟩⟩
   obtain_dep ⟨v,vC,ν,r,y⟩ := (aA a).mp ha
-  let ψ : UnarySchema 2 := {code := closedₛ dj_projectum_in_m (.bound 2) (.bound 1) .newest}
   let η := ρ₀.push a
-  have sψ ρ : ψ.denote η ρ ↔ Dj_projectum_in_d C a ρ := readₛ dj_projectum_in_sat_l Z.1 ..
-  obtain_dep ⟨B,hB⟩ := ZF.separation_exists_d Z ψ η δ
+  obtainₛ B, hB := ⟪ρ ∈ δ | Dj_projectum_in_d(C, a, ρ)⟫
   have bB ρ : M.mem ρ B ↔ Dj_projectum_in_d C a ρ :=
-    ((hB ρ).trans (and_congr_right fun _ => sψ ρ)).trans ⟨And.right,fun h =>
+    (hB ρ).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,_,x⟩ => (inside sC x).2.1,h⟩⟩
   obtain_dep ⟨ρ,hρ,leastB⟩ := od.least_eq_l Z.1 (fun b hb => ((hB b).mp hb).1)
     ⟨ν,(bB ν).mpr ⟨v,vC,r,y⟩⟩
   obtain_dep ⟨w,wC,q',z⟩ := (bB ρ).mp hρ
-  let χ : UnarySchema 3 := {code := closedₛ dj_parameter_in_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  let θ := η.push ρ
-  have sχ p : χ.denote θ p ↔ Dj_parameter_in_d C a ρ p := readₛ dj_parameter_in_sat_l Z.1 ..
-  obtain_dep ⟨P,hP⟩ := ZF.separation_exists_d Z χ θ T
+  obtainₛ P, hP := ⟪p ∈ T | Dj_parameter_in_d(C, a, ρ, p)⟫
   have pP p : M.mem p P ↔ Dj_parameter_in_d C a ρ p :=
-    ((hP p).trans (and_congr_right fun _ => sχ p)).trans ⟨And.right,fun h =>
+    (hP p).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,x⟩ => (inside sC x).2.2.1,h⟩⟩
   obtain_dep ⟨p,hp,leastP⟩ := op_least_l Z I hw od ⟨q',(pP q').mpr ⟨w,wC,z⟩⟩ (fun q hq => by
     obtain_dep ⟨s,sC,t⟩ := (pP q).mp hq
@@ -142,10 +135,10 @@ theorem dj_tuple_least_l (Z : M.Models ZF) {ω C : M.Domain} (hw : M.IsOmega ω)
     · exact .inr ((dj_tuple_lt_read_l sx tx).mpr (.inr ⟨rfl,.inl lt⟩))
   · exact .inr ((dj_tuple_lt_read_l sx tx).mpr (.inl lt))
 
-theorem dj_tuple_compare_l (Z : M.Models ZF) {ω s t : M.Domain} (hw : M.IsOmega ω)
-    (hs : Dj_key_tuple_d (ZF.modelsKP Z) ω s) (ht : Dj_key_tuple_d (ZF.modelsKP Z) ω t) :
+theoremₛ dj_tuple_compare_l (Z) {ω s t} (hw)
+    (hs : Dj_key_tuple_d (ZF.modelsKP Z) ω s) (ht) :
     s = t ∨ Dj_tuple_lt_d s t ∨ Dj_tuple_lt_d t s := by
-  obtain_dep ⟨B,hB⟩ := KP.exists_pair (ZF.modelsKP Z) s t
+  obtainₛ B, hB := ⟪{s, t}⟫
   have sB := (hB s).mpr (.inl rfl)
   have tB := (hB t).mpr (.inr rfl)
   obtain_dep ⟨v,vB,least⟩ := dj_tuple_least_l Z hw ⟨s,sB⟩ (fun u hu => ((hB u).mp hu).elim

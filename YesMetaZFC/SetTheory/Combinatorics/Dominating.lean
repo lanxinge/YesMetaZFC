@@ -18,12 +18,12 @@ set_predicate Ev_dom_size_d / ev_dom_size_m (ω N κ) in M using I :=
 set_predicate Ev_d_d / ev_d_m (ω N κ) in M using I :=
   ⟪Ev_dom_size_d(ω, N, κ) ∧ ∀ α ∈ κ, ¬ Ev_dom_size_d(ω, N, α)⟫
 
-theorem ev_le_refl_l {ω f} (hω : M.IsOmega ω) (hf : M.IsSetFunction I f) : Ev_le_d I ω f f := by
+theoremₛ ev_le_refl_l {ω f} (hω : M.IsOmega ω) (hf : M.IsSetFunction I f) : Ev_le_d I ω f f := by
   obtain ⟨z, _, zw⟩ := hω.1.1
   exact ⟨z, zw, fun i _ _ a b ia ib => Or.inr (hf.2 i a b ia ib)⟩
 
 /-- 已知的支配族提供最小序数搜索的起点，所得最小序数为基数。 -/
-theorem ev_d_exists_l (Z : M.Models ZFC) {ω N} (hω : M.IsOmega ω)
+theoremₛ ev_d_exists_l (Z : M.Models ZFC) {ω N} (hω)
     (hN : M.IsFunctionSpace I N ω ω) : ∃ κ, M.IsCardinal I κ ∧ Ev_d_d I ω N κ := by
   let h := ZFC.models_zf_l Z
   obtain ⟨α, f, ao, hf, onto⟩ := ZFC.ordinal_enum_l Z I N
@@ -40,21 +40,21 @@ theorem ev_d_exists_l (Z : M.Models ZFC) {ω N} (hω : M.IsOmega ω)
   exact hd.2 a ha ⟨F, dom, ZF.exists_compositionInjection h I hg hv.1⟩
 
 /-- 最小支配数给出按该基数编号的实际支配族。 -/
-theorem ev_dom_enum_l (h : M.Models ZF) {ω N d} (hN : M.IsFunctionSpace I N ω ω)
+theoremₛ ev_dom_enum_l (h : M.Models ZF) {ω N d} (hN)
     (hd : Ev_d_d I ω N d) : ∃ F e, Ev_dom_d I ω N F ∧ M.IsSetFunctionFromTo I e d F ∧ M.IsSetSurjectiveOnto I e d F := by
   obtain ⟨F, dom, f, hf⟩ := hd.1
-  obtain ⟨x, hx⟩ := ZF.exists_identityBijection h I ω
+  obtainₛ x, hx := ⟪idₛ(ω)⟫ using I
   obtain ⟨g, hg, _⟩ := dom.2 x ((hN x).mpr hx.1.1)
   obtain ⟨e, he, back⟩ := ZF.injection_retract_l I h hf (fun _ h => h) hg
   exact ⟨F, e, dom, he, fun a ha => (hf.1.2.2 a ha).imp fun i hi => ⟨hi.1, back a i hi.2⟩⟩
 
-theorem ev_d_gt_omega_l (h : M.Models ZF) {ω N d} (hω : M.IsOmega ω) (hN : M.IsFunctionSpace I N ω ω)
-    (dc : M.IsCardinal I d) (hd : Ev_d_d I ω N d) : M.mem ω d := by
+theoremₛ ev_d_gt_omega_l (h) .. (hω hN)
+    (dc : M.IsCardinal I d) (hd) : M.mem ω d := by
   let K := ZF.modelsKP h
   let o := hω.isOrdinal K
   have uncountable (sub : M.MemberSubset d ω) : False := by
     obtain ⟨F, dom, f, hf⟩ := hd.1
-    obtain ⟨g, hg⟩ := ZF.exists_inclusionInjection h I sub
+    obtainₛ g, hg := ⟪d ↪ ω⟫ using I via sub
     obtain ⟨u, hu, bound⟩ := ev_countable_bound_l I h hω hN dom.1 (ZF.exists_compositionInjection h I hf hg)
     exact ev_space_unbound_l I h hω hN ⟨u, hu, fun x hx => by
       obtain ⟨v, hv, xv⟩ := dom.2 x hx
@@ -65,14 +65,13 @@ theorem ev_d_gt_omega_l (h : M.Models ZF) {ω N d} (hω : M.IsOmega ω) (hN : M.
   · exact (uncountable (o.transitive d lt)).elim
 
 /-- 自然数函数图由可数积的子集编码。 -/
-theorem ev_space_le_power_l (h : M.Models ZF) {ω N P} (hω : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (hP : M.IsPowerSetOf P ω) : M.CardinalLessOrEqual I N P := by
-  obtain ⟨X, hX⟩ := ZF.exists_cartesianProduct h I ω ω
-  obtain ⟨Q, hQ⟩ := ZF.exists_powerSet h X
+theoremₛ ev_space_le_power_l (h) {ω N P} (hω hN) (hP : M.IsPowerSetOf P ω) : M.CardinalLessOrEqual I N P := by
+  obtainₛ X, hX := ⟪ω × ω⟫ using I
+  obtainₛ Q, hQ := ⟪𝒫(X)⟫
   have ww : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection h I (fun _ h => h)
   obtain ⟨k, hk⟩ := ZF.countable_product_l I h hω ww ww hX
   obtain ⟨g, hg⟩ := ZF.power_injection_l I h hQ hP hk
-  obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection h I (source := N) (target := Q) (fun f hf => (hQ f).mpr (by
+  obtainₛ f, hf := ⟪N ↪ Q⟫ using I via (fun f hf => (hQ f).mpr (by
     let ff := (hN f).mp hf
     intro p hp
     obtain ⟨i, j, ij⟩ := ff.1.1 p hp
@@ -80,9 +79,8 @@ theorem ev_space_le_power_l (h : M.Models ZF) {ω N P} (hω : M.IsOmega ω)
     exact (hX p).mpr ⟨i, ff.input_mem_of_pairMember pair, j, ff.output_mem_of_pairMember pair, ij⟩))
   balance [ZF.exists_compositionInjection]
 
-theorem ev_d_le_continuum_l (h : M.Models ZF) {ω N d P c} (hω : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (hP : M.IsPowerSetOf P ω) (hc : M.IsCardinalOf I c P)
-    (dc : M.IsCardinal I d) (hd : Ev_d_d I ω N d) : M.CardinalLessOrEqual I d c := by
+theoremₛ ev_d_le_continuum_l (h) {ω N d P c} (hω hN hP) (hc : M.IsCardinalOf I c P)
+    (dc hd) : M.CardinalLessOrEqual I d c := by
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP h) dc.1 hc.1.1 with eq | lt | lt
   · exact ZF.exists_inclusionInjection h I (eq ▸ fun _ h => h)
   · balance [ZF.exists_inclusionInjection, hc.1.1.transitive]
@@ -91,7 +89,7 @@ theorem ev_d_le_continuum_l (h : M.Models ZF) {ω N d P c} (hω : M.IsOmega ω)
     exact (hd.2 c lt ⟨N, ⟨fun _ h => h, fun f hf => ⟨f, hf, ev_le_refl_l I hω ((hN f).mp hf).1⟩⟩,
       ZF.exists_compositionInjection h I hf hg.1⟩).elim
 
-theorem ev_not_dominating_l {ω N d F α} (hd : Ev_d_d I ω N d) (ha : M.mem α d)
+theoremₛ ev_not_dominating_l {ω N d F α} (hd) (ha : M.mem α d)
     (sub : M.MemberSubset F N) (size : M.CardinalLessOrEqual I F α) :
     ∃ f, M.mem f N ∧ ∀ g, M.mem g F → ¬ Ev_le_d I ω f g := by
   apply Classical.byContradiction
@@ -100,9 +98,8 @@ theorem ev_not_dominating_l {ω N d F α} (hd : Ev_d_d I ω N d) (ha : M.mem α 
     fun g hg h => he ⟨g, hg, h⟩⟩)⟩, size⟩
 
 /-- 支配族若有公共上界，该上界就支配整个函数空间。 -/
-theorem ev_b_le_d_l (h : M.Models ZF) {ω N b d} (hw : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (bc : M.IsCardinal I b) (dc : M.IsCardinal I d)
-    (hb : Ev_b_d I ω N b) (hd : Ev_d_d I ω N d) : b = d ∨ M.mem b d := by
+theoremₛ ev_b_le_d_l (h) {ω N b d} (hw hN) (bc : M.IsCardinal I b) (dc)
+    (hb : Ev_b_d I ω N b) (hd) : b = d ∨ M.mem b d := by
   let K := ZF.modelsKP h
   rcases KP.ordinal_trichotomy_l K bc.1 dc.1 with eq | lt | lt
   · exact Or.inl eq

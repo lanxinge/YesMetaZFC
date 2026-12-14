@@ -11,39 +11,39 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem code_conj_l {n} (C D : Formula 1 (n + 4)) (ρ : Env M n) (p : M.Domain) :
+theoremₛ code_conj_l {n} (C D : Formula 1 (n + 4)) (ρ : Env M n) (p : M.Domain) :
     Code_d M B R z (.conj C D) ρ p ↔ Code_d M B R z C ρ p ∧ Code_d M B R z D ρ p := Formula.satisfies_conj_iff _ C D
 
-theorem forces_mem_l (hE : Extensional M) {a n} (s t : Term n) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_mem_l (hE : Extensional M) {a n} (s t : Term n) (ρ p) :
     Forces_d M B R z (.mem s t : Formula a n) ρ p ↔ Mem_force_d M B R z p (s.eval ρ) (t.eval ρ) := by
   balance [code_mem_l]
 
-theorem forces_neg_l (hE : Extensional M) {a n} (φ : Formula a n) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_neg_l (hE) {a n} (φ : Formula a n) (ρ p) :
     Forces_d M B R z (.neg φ) ρ p ↔ Neg_d M B R z (Forces_d M B R z φ ρ) p := by balance [code_neg_l]
 
-theorem forces_conj_l {a n} (φ ψ : Formula a n) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_conj_l {a n} (φ ψ : Formula a n) (ρ p) :
     Forces_d M B R z (.conj φ ψ) ρ p ↔ Forces_d M B R z φ ρ p ∧ Forces_d M B R z ψ ρ p := code_conj_l _ _ ρ p
 
-theorem forces_imp_l (hE : Extensional M) {a n} (φ ψ : Formula a n) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_imp_l (hE) .. (φ ψ ρ p) :
     Forces_d M B R z (.imp φ ψ) ρ p ↔
       Neg_d M B R z (fun q => Forces_d M B R z φ ρ q ∧ Neg_d M B R z (Forces_d M B R z ψ ρ) q) p := by
   simp only [Forces_d, force_code_m, imp_code_m, code_neg_l M hE, Neg_d, code_conj_l]
 
-theorem forces_all_l (hE : Extensional M) {a n} (φ : Formula a (n + 1)) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_all_l (hE) {a n} (φ : Formula a (n + 1)) (ρ p) :
     Forces_d M B R z (.forallE φ) ρ p ↔ ∀ t, Name_d M B t → Forces_d M B R z φ (ρ.push t) p := by
   balance [code_all_l]
 
-theorem forces_disj_l {a n} (φ ψ : Formula a n) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_disj_l .. (φ ψ ρ p) :
     Forces_d M B R z (.disj φ ψ) ρ p ↔ Forces_d M B R z (.neg (.conj (.neg φ) (.neg ψ))) ρ p := Iff.rfl
 
-theorem forces_iff_l {a n} (φ ψ : Formula a n) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_iff_l .. (φ ψ ρ p) :
     Forces_d M B R z (.iff φ ψ) ρ p ↔ Forces_d M B R z (.conj (.imp φ ψ) (.imp ψ φ)) ρ p := Iff.rfl
 
-theorem forces_exists_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n) (p : M.Domain) :
+theoremₛ forces_exists_l .. (φ ρ p) :
     Forces_d M B R z (.existsE φ) ρ p ↔ Forces_d M B R z (.neg (.forallE (.neg φ))) ρ p := Iff.rfl
 
 /-- 存在引入只消费给定名称见证的向下闭性。 -/
-theorem forces_exists_intro_l (O : Cond_order_d M B R z) (hE : Extensional M) {a n}
+theoremₛ forces_exists_intro_l (O : Cond_order_d M B R z) (hE) {a n}
     {φ : Formula a (n + 1)} {ρ : Env M n} {p t} (ht : Name_d M B t)
     (hLower : Lower_d M B R z (Forces_d M B R z φ (ρ.push t)))
     (hp : M.mem p B) (hφ : Forces_d M B R z φ (ρ.push t) p) :
@@ -55,7 +55,7 @@ theorem forces_exists_intro_l (O : Cond_order_d M B R z) (hE : Extensional M) {a
     (hLower p q hp hq hφ)
 
 /-- 存在力迫的见证在条件以下稠密出现，不预设最大值原理或名称选择函数。 -/
-theorem forces_exists_dense_l (hE : Extensional M) {a n} {φ : Formula a (n + 1)} {ρ : Env M n} {p}
+theoremₛ forces_exists_dense_l (hE) {a n} {φ : Formula a (n + 1)} {ρ : Env M n} {p}
     (h : Forces_d M B R z (.existsE φ) ρ p) :
     Dense_d M B R z (fun q => ∃ t, Name_d M B t ∧ Forces_d M B R z φ (ρ.push t) q) p := by
   rw [forces_exists_l, forces_neg_l hE] at h
@@ -69,8 +69,8 @@ theorem forces_exists_dense_l (hE : Extensional M) {a n} {φ : Formula a (n + 1)
   exact fun r hr hφ => hn ⟨r, hr, t, ht, hφ⟩
 
 /-- 任意有限变量代入与力迫翻译交换；参数仍使用原公式与原环境。 -/
-theorem forces_bind_l (hE : Extensional M) {a n} (φ : Formula a n) {m}
-    (e : Fin n → Term m) (ρ : Env M m) (p : M.Domain) :
+theoremₛ forces_bind_l (hE) .. (φ) {m}
+    (e : Fin n → Term m) (ρ : Env M m) (p) :
     Forces_d M B R z (φ.bind e) ρ p ↔ Forces_d M B R z φ (Definitional.Env.substitute ρ e) p := by
   induction φ generalizing m p with
   | falsum => simp only [Forces_d, Definitional.Formula.bind, force_code_m, Code_d, Formula.satisfies_falsum_iff]
@@ -102,8 +102,8 @@ theorem forces_bind_l (hE : Extensional M) {a n} (φ : Formula a n) {m}
       Neg_d, ih, Definitional.Semantics.substitute_lift]
 
 /-- 有限参数 schema 的实际实例化与力迫翻译交换。 -/
-theorem forces_pred_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env M n)
-    (e : Fin k → Term n) (s : Term n) (p : M.Domain) :
+theoremₛ forces_pred_l (hE) {k n} (φ : UnarySchema k) (ρ)
+    (e : Fin k → Term n) (s p) :
     Forces_d M B R z (pred_m φ e s) ρ p ↔
       Forces_d M B R z φ.code.erase ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (s.eval ρ)) p := by
   rw [pred_m, forces_bind_l hE]
@@ -114,8 +114,8 @@ theorem forces_pred_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env 
   rw [he]
 
 /-- 自由闭合公式只依赖有限参数，不依赖默认自由赋值。 -/
-theorem forces_env_l (hE : Extensional M) {a n} (φ : Formula a n) (hφ : φ.FreeClosed)
-    (ρ η : Env M n) (he : ∀ i, ρ.bound i = η.bound i) (p : M.Domain) :
+theoremₛ forces_env_l (hE) {a n} (φ) (hφ : φ.FreeClosed)
+    (ρ η : Env M n) (he : ∀ i, ρ.bound i = η.bound i) (p) :
     Forces_d M B R z φ ρ p ↔ Forces_d M B R z φ η p := by
   have ht {n} {ρ η : Env M n} (h : ∀ i, ρ.bound i = η.bound i) (t : Term n)
       (hc : t.freeSupport = []) : t.eval ρ = t.eval η := by
@@ -150,7 +150,7 @@ theorem forces_env_l (hE : Extensional M) {a n} (φ : Formula a n) (hφ : φ.Fre
     exact forall_congr' fun q => imp_congr_right fun _ => not_congr (forall_congr' fun s =>
       imp_congr_right fun _ => forall_congr' fun r => imp_congr_right fun _ => not_congr (ih hφ _ _ (hp he s) r))
 
-private theorem regular_all_l {P : M.Domain → M.Domain → Prop}
+private theoremₛ regular_all_l {P : M.Domain → M.Domain → Prop}
     (h : ∀ t, Name_d M B t → Regular_d M B R z (P t)) :
     Regular_d M B R z (fun p => ∀ t, Name_d M B t → P t p) :=
   ⟨fun p q hp hq hP t ht => (h t ht).1 p q hp hq (hP t ht),
@@ -158,8 +158,8 @@ private theorem regular_all_l {P : M.Domain → M.Domain → Prop}
       (hd q hq).elim fun r hr => ⟨r, hr.1, hr.2 t ht⟩)⟩
 
 /-- 闭正文的力迫只读取有限坐标；自由赋值可取任一实际项的值。 -/
-theorem force_at_anchor_sat_l (hE : Extensional M) {n m} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (ρ : Env M m) (e : Fin n → Term m) (B R z p a : Term m) :
+theoremₛ force_at_anchor_sat_l (hE) {n m} (φ : Formula 1 n) (closed : φ.FreeClosed)
+    (ρ e) (B R z p a : Term m) :
     Formula.satisfies ρ (force_at_m φ e B R z p) ↔
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨fun i => (e i).eval ρ, fun _ => a.eval ρ⟩ (p.eval ρ) :=
   (force_at_sat_l φ ρ e B R z p).trans
@@ -167,8 +167,8 @@ theorem force_at_anchor_sat_l (hE : Extensional M) {n m} (φ : Formula 1 n) (clo
       ⟨fun i => (e i).eval ρ, fun _ => a.eval ρ⟩ (fun _ => rfl) (p.eval ρ))
 
 /-- 闭正文的全局力迫只读取实际行参数；自由赋值锚定于条件集。 -/
-theorem force_all_anchor_sat_l (hE : Extensional M) {n m}
-    (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M m) (e : Fin n → Term m) (B R z : Term m) :
+theoremₛ force_all_anchor_sat_l (hE) {n m}
+    (φ : {body : Formula 1 n // body.FreeClosed}) (ρ e) (B R z : Term m) :
     Formula.satisfies ρ (force_all_m φ.val e B R z) ↔ ∀ p, M.mem p (B.eval ρ) → p ≠ z.eval ρ →
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.val ⟨fun i => (e i).eval ρ, fun _ => B.eval ρ⟩ p := by
   rw [force_all_sat_l hE]
@@ -180,7 +180,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 任意名称赋值的力迫真值为正则向下闭集，不要求已有泛型。 -/
-theorem forces_regular_l {a n} (φ : Formula a n) (ρ : Env M n)
+theoremₛ forces_regular_l {a n} (φ ρ)
     (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Regular_d M B R z (Forces_d M B R z φ ρ) := by
   have hn {P : M.Domain → Prop} (h : Regular_d M B R z P) := regular_neg_l O h.1
   have ha {n} {ρ : Env M n} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ))
@@ -225,10 +225,10 @@ theorem forces_regular_l {a n} (φ : Formula a n) (ρ : Env M n)
 
 omit O hZF in
 /-- 正则后件的局部蕴涵消去；前件只需向下闭性。 -/
-theorem forces_mp_l (hE : Extensional M) {a n} {φ ψ : Formula a n} {ρ : Env M n} {p}
+theoremₛ forces_mp_l (hE) {a n} {φ ψ : Formula a n} {ρ : Env M n} {p}
     (hφ : Lower_d M B R z (Forces_d M B R z φ ρ))
     (hψ : Regular_d M B R z (Forces_d M B R z ψ ρ))
-    (hp : M.mem p B) (hz : p ≠ z)
+    (hp) (hz : p ≠ z)
     (h : Forces_d M B R z (.imp φ ψ) ρ p) (k : Forces_d M B R z φ ρ p) :
     Forces_d M B R z ψ ρ p := by
   apply hψ.2 p hp hz
@@ -254,7 +254,7 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-private theorem mem_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
+private theoremₛ mem_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
     (ha : Name_d M B a) (hb : Name_d M B b)
     (h : Eq_force_d M B R z p s a) (k : Eq_force_d M B R z p t b) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B R z p a b :=
@@ -262,9 +262,7 @@ private theorem mem_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
     fun hm => mem_force_right_l O hZF hs hb ht (eq_force_symm_l hZF ht hb k)
       (mem_force_left_l O hZF ha hs hb (eq_force_symm_l hZF hs ha h) hm)⟩
 
-private theorem eq_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
-    (ha : Name_d M B a) (hb : Name_d M B b)
-    (h : Eq_force_d M B R z p s a) (k : Eq_force_d M B R z p t b) :
+private theoremₛ eq_congr_l .. (hs ht ha hb h k) :
     Eq_force_d M B R z p s t ↔ Eq_force_d M B R z p a b :=
   ⟨fun he => eq_force_trans_l O hZF ha hs hb (eq_force_symm_l hZF hs ha h)
       (eq_force_trans_l O hZF hs ht hb he k),
@@ -272,7 +270,7 @@ private theorem eq_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
       (eq_force_trans_l O hZF ha hb ht he (eq_force_symm_l hZF ht hb k))⟩
 
 /-- 在 p 下，逐参数等号力迫允许替换任意原公式的名称赋值。 -/
-theorem forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
+theoremₛ forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
     (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) (hη : ∀ t : Term n, Name_d M B (t.eval η))
     (hp : M.mem p B) (he : ∀ t : Term n, Eq_force_d M B R z p (t.eval ρ) (t.eval η)) :
     ∀ q, Below_d M B R z q p → (Forces_d M B R z φ ρ q ↔ Forces_d M B R z φ η q) := by
@@ -347,9 +345,8 @@ theorem forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
     simpa only [forces_exists_l, forces_neg_l hZF.1, forces_all_l hZF.1, Neg_d] using hn hall
 
 /-- 隶属于 A 的任意名称见证可在加强后改用 A 的内部支撑中的代表。 -/
-theorem bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n)
-    (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) {W A p t}
-    (hA : M.mem A W) (hW : Supp_d M B W) (ht : Name_d M B t)
+theoremₛ bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ hρ) {W A p t}
+    (hA : M.mem A W) (hW : Supp_d M B W) (ht)
     (hm : Mem_force_d M B R z p t A) (hφ : Forces_d M B R z φ (ρ.push t) p) :
     Dense_d M B R z (fun q => ∃ s, M.mem s W ∧ Mem_force_d M B R z q s A ∧
       Forces_d M B R z φ (ρ.push s) q) p := by
@@ -372,9 +369,8 @@ theorem bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n)
     (hc r (below_refl_l O hr.1 hr.2.1)).mp hφr⟩
 
 /-- 固定有限参数时，在原公式中替换一个被迫相等的名称；自由默认值无需名称假设。 -/
-theorem forces_name_congr_l {n p s t} (φ : UnarySchema n) (ρ : Env M n)
-    (hρ : ∀ i, Name_d M B (ρ.bound i)) (hs : Name_d M B s) (ht : Name_d M B t)
-    (hp : M.mem p B) (hz : p ≠ z) (he : Eq_force_d M B R z p s t) :
+theoremₛ forces_name_congr_l .. (φ : UnarySchema n) (ρ)
+    (hρ : ∀ i, Name_d M B (ρ.bound i)) (hs ht hp) (hz : p ≠ z) (he : Eq_force_d M B R z p s t) :
     Forces_d M B R z φ.code.erase (ρ.push s) p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p := by
   let η : Env M n := ⟨ρ.bound, fun _ => s⟩
   have push a (ha : Name_d M B a) : ∀ v : Term (n+1), Name_d M B (v.eval (η.push a)) := by
@@ -392,9 +388,9 @@ theorem forces_name_congr_l {n p s t} (φ : UnarySchema n) (ρ : Env M n)
       (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
 
 /-- 有界存在公式的全部见证密度由模型内名称支撑自动提供。 -/
-theorem bounded_exists_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n) (t : Term n)
+theoremₛ bounded_exists_l {a n} (φ : Formula a (n + 1)) (ρ) (t : Term n)
     (hρ : ∀ v : Term n, Name_d M B (v.eval ρ)) {W p}
-    (hW : Supp_d M B W) (ht : M.mem (t.eval ρ) W)
+    (hW) (ht : M.mem (t.eval ρ) W)
     (h : Forces_d M B R z (.existsE (.conj (.mem .newest t.weaken) φ)) ρ p) :
     Dense_d M B R z (fun q => ∃ s, M.mem s W ∧ Mem_force_d M B R z q s (t.eval ρ) ∧
       Forces_d M B R z φ (ρ.push s) q) p := by
@@ -422,12 +418,12 @@ variable {M : SetTheory.Structure.{u}} {B R S z : M.Domain}
 variable (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
 include hR
 
-theorem below_order_l {p q} (hp : M.mem p B) :
+theoremₛ below_order_l {p q} (hp : M.mem p B) :
     Below_d M B R z q p ↔ Below_d M B S z q p :=
   and_congr_right fun hq => and_congr_right fun _ => hR q p hq hp
 
 /-- 泛型性只依赖条件域内的关系边，两个方向均无需集合论公理。 -/
-theorem generic_order_l (U : M.Domain → Prop) : Generic_d M B R z U ↔ Generic_d M B S z U := by
+theoremₛ generic_order_l (U : M.Domain → Prop) : Generic_d M B R z U ↔ Generic_d M B S z U := by
   have tr {R S} (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
       (hU : Generic_d M B R z U) : Generic_d M B S z U := by
     refine ⟨hU.proper, hU.inhabited, ?_, ?_, ?_⟩
@@ -448,7 +444,7 @@ variable (hZF : M.Models ZF)
 include hZF
 
 /-- 闭支撑上的最大双模拟可沿逐边对应直接搬运，无须外部良基归纳。 -/
-theorem eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
+theoremₛ eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
     Eq_force_d M B R z p s t ↔ Eq_force_d M B S z p s t := by
   have tr {R S} (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
       (he : Eq_force_d M B R z p s t) : Eq_force_d M B S z p s t := by
@@ -474,7 +470,7 @@ theorem eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
     exact ⟨hm false ha hb hh.1, hm true hb ha hh.2⟩
   exact ⟨tr hR, tr (fun p q hp hq => (hR p q hp hq).symm)⟩
 
-theorem mem_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
+theoremₛ mem_force_order_l {s t p} (hs ht) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B S z p s t := by
   have tr {R S} (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
       (he : Mem_force_d M B R z p s t) : Mem_force_d M B S z p s t := by
@@ -486,14 +482,14 @@ theorem mem_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
   exact ⟨tr hR, tr (fun p q hp hq => (hR p q hp hq).symm)⟩
 
 omit hZF in
-private theorem neg_order_l {P Q : M.Domain → Prop}
-    (h : ∀ p, M.mem p B → (P p ↔ Q p)) {p} (hp : M.mem p B) :
+private theoremₛ neg_order_l {P Q}
+    (h : ∀ p, M.mem p B → (P p ↔ Q p)) {p} (hp) :
     Neg_d M B R z P p ↔ Neg_d M B S z Q p :=
   ⟨fun hn q hq hQ => hn q ((below_order_l hR hp).mpr hq) ((h q hq.1).mpr hQ),
     fun hn q hq hP => hn q ((below_order_l hR hp).mp hq) ((h q hq.1).mp hP)⟩
 
 /-- 任意原公式的名称力迫在删除、加入或改写域外关系条目后保持不变。 -/
-theorem forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
+theoremₛ forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
     (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) :
     ∀ p, M.mem p B → (Forces_d M B R z φ ρ p ↔ Forces_d M B S z φ ρ p) := by
   have hn := @neg_order_l M B R S z hR

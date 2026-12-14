@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在内部全称闭包中冻结一个坐标。其余参数可取目标中任意新值。 -/
-private theorem il_marked_valid_l {ω c X R d Y S J μ μ' v F n r E K : M.Domain}
+private theoremₛ il_marked_valid_l {ω c X R d Y S J μ μ' v F n r E K}
     (hw : M.IsOmega ω) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S) (h : Smap_d I ω c d X Y J)
     (row : Rd_entry_d μ μ' J) (vw : M.mem v ω) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hE : M.IsFunctionSpace I E ω X) (hK : M.IsFunctionSpace I K ω Y)
@@ -17,7 +17,7 @@ private theorem il_marked_valid_l {ω c X R d Y S J μ μ' v F n r E K : M.Domai
       Senv_agree_d I v f g → (Ssat_d I Y S K F n r f ↔ Ssat_d I Y S K F n r g))
     (valid : ∀ f, M.mem f E → Rd_entry_d v μ f → Ssat_d I X R E F n r f) :
     ∀ g, M.mem g K → Rd_entry_d v μ' g → Ssat_d I Y S K F n r g := by
-  obtain_dep ⟨f,ff,constant⟩ := ZF.exists_constantFunction Z I (source := ω) (h.1.1.input_mem_of_pairMember row)
+  obtainₛ f, ff, constant := ⟪ω ↦ μ⟫ using I via (h.1.1.input_mem_of_pairMember row)
   obtain_dep ⟨g,gg,fg⟩ := smap_assign_exists_l I Z h.1.1 ff
   have fe := (hE f).mpr ff
   have gk := (hK g).mpr gg
@@ -35,10 +35,10 @@ private theorem il_marked_valid_l {ω c X R d Y S J μ μ' v F n r E K : M.Domai
   exact (stays a b ha bk av bv agree).mpr ((close Y S K g hK gk).mp gtrue b bk tail)
 
 /-- 统一见证原则沿初等图传给未经坍塌的关系模型。定义域只需包含于所标记集合。 -/
-theorem il_uniform_image_l {ω c X R d Y S J κ κ' : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
+theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
+    (hw src dst)
     (ex : Rf_ext_d I X R) (ey : Rf_ext_d I Y S)
-    (h : Smap_d I ω c d X Y J) (kk : Rd_entry_d κ κ' J)
+    (h) (kk : Rd_entry_d κ κ' J)
     (uniform : Sc_uniform_d I ω X R κ) : Sc_uniform_d I ω Y S κ' := by
   intro _ E₁ F n r i j g A hE₁ hF hr hi hj hij hg aY sub total
   obtain_dep ⟨s,hs,hb,his,hjs⟩ := sbound_above_l I Z hw hF hi hj
@@ -91,7 +91,7 @@ theorem il_uniform_image_l {ω c X R d Y S J κ κ' : M.Domain}
       choose Z₀ T E c f model A (ext.native_l I model.2.1) space fe sa]
     exact imp_congr (Formula.satisfies_subset_iff ξ (.bound 1) .newest)
       (imp_congr (forall_congr' fun x => imp_congr_right fun _ => exists_congr fun y => early) Iff.rfl)
-  obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace Z I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   let xκ := h.1.1.input_mem_of_pairMember kk
   let yκ := h.1.1.output_mem_of_pairMember kk
   have valid (f : M.Domain) (fe : M.mem f E) (vf : Rd_entry_d v κ f) : Ssat_d I X R E H m k f := by

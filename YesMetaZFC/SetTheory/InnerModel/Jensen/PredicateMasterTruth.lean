@@ -20,14 +20,14 @@ private set_predicate Ra_mt_row_d / ra_mt_row_m (q ρ x t j s a i m v:19) in M u
     Formula.satisfies_isTransitive_iff(v[16]) ∧ v[11] ∈ v[16] ∧
     Ss1_roots0_d(v[16],v[11],v[10],v[17],v[18]) ∧ v[12] ∈ v[18]⟫
 
-private theorem ra_mt_row_delta_l {d} (q ρ x t j s a i m : Term d) (v : Fin 19 → Term d) :
+private theoremₛ ra_mt_row_delta_l {d} (q ρ x t j s a i m : Term d) (v : Fin 19 → Term d) :
     (ra_mt_row_m q ρ x t j s a i m v).IsDelta0 :=
   .conj (.mem ..) <| .conj (kpair0_delta_l ..) <| .conj (kpair0_delta_l ..) <|
     .conj (KP.n0_delta_l _) <| .conj (fn0_delta_l ..) <| .conj (ra_ix_delta_l ..) <|
     .conj (Formula.isTransitive_delta0 _) <| .conj (.mem ..) (.conj (ss1_roots0_delta_l ..) (.mem ..))
 
 /-- 投影界本身可作参数时，一条统一的 Σ₁ 式恰好读出整张主码。 -/
-theorem Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q : M.Domain}
+theoremₛ Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R) (ρY : M.mem ρ Y) (uY : M.mem u Y)
     (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q) :

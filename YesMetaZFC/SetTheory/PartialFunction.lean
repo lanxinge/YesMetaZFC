@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Finite
 import YesMetaZFC.SetTheory.Card.CountableUnion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部有限部分函数
 
@@ -23,13 +23,13 @@ set_predicate Agree_d / agree_m[𝒞] (p q) in M using I :=
   ⟪∀ x y z, Formula.satisfies_orderedPairMem_iff(x, y, p) → Formula.satisfies_orderedPairMem_iff(x, z, q) →
     Formula.satisfies_extensionalEq_iff_eq(y, z)⟫
 
-theorem pfn_subset_l {X Y p q} (hp : Pfn_d I X Y p) (hq : M.MemberSubset q p) : Pfn_d I X Y q := by
+theoremₛ pfn_subset_l {X Y p q} (hp : Pfn_d I X Y p) (hq : M.MemberSubset q p) : Pfn_d I X Y q := by
   have he {x y} (h : M.PairMember I x y q) : M.PairMember I x y p := h.elim fun a ha => ⟨a, ha.1, hq a ha.2⟩
   exact ⟨⟨fun a ha => hp.1.1 a (hq a ha), fun x y z hy hz => hp.1.2 x y z (he hy) (he hz)⟩,
     fun x y h => hp.2 x y (he h)⟩
 
 /-- 两张函数图具有同一条目，删去该条目后的一致性可还原。 -/
-theorem agree_restore_l {p q r s a x y} (ha : I.Codes a x y)
+theoremₛ agree_restore_l {p q r s a x y} (ha : I.Codes a x y)
     (hp : M.IsSetFunction I p) (hq : M.IsSetFunction I q) (hap : M.mem a p) (haq : M.mem a q)
     (hr : ∀ v, M.mem v r ↔ M.mem v p ∧ v ≠ a)
     (hs : ∀ v, M.mem v s ↔ M.mem v q ∧ v ≠ a) (h : Agree_d I r s) : Agree_d I p q := by
@@ -47,29 +47,24 @@ namespace ZF
 variable (hZF : M.Models ZF)
 include hZF
 
-theorem fn_set_l (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Fn_d I ω X Y p := by
-  obtain_dep ⟨P, hP⟩ := exists_cartesianProduct hZF I X Y
-  obtain_dep ⟨K, hK⟩ := exists_powerSet hZF P
-  let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := { code := closedₛ fn_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨B, hB⟩ := separation_exists_d hZF φ ρ K
-  refine ⟨B, fun p => (hB p).trans ?_⟩
-  simp only [schema_read, φ, fn_sat_l I hZF.1]
-  refine ⟨And.right, fun h => ⟨(hK p).mpr ?_, h⟩⟩
+theoremₛ fn_set_l (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Fn_d I ω X Y p := by
+  obtainₛ P, hP := ⟪X × Y⟫ using I
+  obtainₛ B, hB := ⟪p ∈ 𝒫(P) | Fn_d(ω, X, Y, p)⟫ using I
+  refine ⟨B, fun p => (hB p).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   intro a ha
   obtain_dep ⟨x, y, hxy⟩ := h.1.1.1 a ha
   have hb := h.1.2 x y ⟨a, hxy, ha⟩
   exact (hP a).mpr ⟨x, hb.1, y, hb.2, hxy⟩
 
-theorem fn_empty_l {ω X Y e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) : Fn_d I ω X Y e :=
+theoremₛ fn_empty_l {ω X Y e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) : Fn_d I ω X Y e :=
   ⟨⟨⟨fun x hx => False.elim (he x hx), fun _ _ _ h => False.elim (h.elim fun p hp => he p hp.2)⟩,
     fun _ _ h => False.elim (h.elim fun p hp => he p hp.2)⟩, finite_empty_l I hZF hω he⟩
 
-theorem pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.mem y Y)
+theoremₛ pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.mem y Y)
     (hn : ¬ ∃ z, M.PairMember I x z p) : ∃ q a, I.Codes a x y ∧
       (∀ v, M.mem v q ↔ M.mem v p ∨ v = a) ∧ Pfn_d I X Y q ∧ M.PairMember I x y q := by
   obtain_dep ⟨a, ha⟩ := I.total x y
-  obtain_dep ⟨q, hq⟩ := KP.exists_insert (ZF.modelsKP hZF) p a
+  obtainₛ q, hq := ⟪p ∪ {a}⟫
   have he i j : M.PairMember I i j q ↔ M.PairMember I i j p ∨ (i = x ∧ j = y) := by
     constructor
     · rintro ⟨v, hv, hvq⟩
@@ -95,15 +90,15 @@ theorem pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.m
     · balance [hp.2]
     · exact ⟨hx, hy⟩
 
-theorem fn_insert_l {ω X Y p x y} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p)
-    (hx : M.mem x X) (hy : M.mem y Y) (hn : ¬ ∃ z, M.PairMember I x z p) :
+theoremₛ fn_insert_l .. (hω) (hp : Fn_d I ω X Y p)
+    (hx hy hn) :
     ∃ q, Fn_d I ω X Y q ∧ M.MemberSubset p q ∧ M.PairMember I x y q := by
   obtain_dep ⟨q, a, _, hq, hpq, hxy⟩ := pfn_insert_l I hZF hp.1 hx hy hn
   exact ⟨q, ⟨hpq, finite_insert_l I hZF hω hp.2 hq⟩, fun v hv => (hq v).mpr (Or.inl hv), hxy⟩
 
-theorem fn_union_l {ω X Y p q} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p) (hq : Fn_d I ω X Y q)
+theoremₛ fn_union_l {ω X Y p q} (hω) (hp : Fn_d I ω X Y p) (hq : Fn_d I ω X Y q)
     (ha : Agree_d I p q) : ∃ r, Fn_d I ω X Y r ∧ M.MemberSubset p r ∧ M.MemberSubset q r := by
-  obtain_dep ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p q
+  obtainₛ r, hr := ⟪p ∪ q⟫
   have he x y : M.PairMember I x y r ↔ M.PairMember I x y p ∨ M.PairMember I x y q := by
     constructor
     · rintro ⟨v, hv, hvr⟩
@@ -129,7 +124,7 @@ end ZF
 namespace ZFC
 
 /-- 有限集不能命中每个自然数的互异纤维；一次返回未被有限支撑占用的指标。 -/
-theorem finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS : Finite_d I ω S)
+theoremₛ finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS : Finite_d I ω S)
     {n} (φ : BinarySchema n) (ρ : Env M n)
     (hu : ∀ i j s, M.mem i ω → M.mem j ω → M.mem s S →
       φ.denote ρ i s → φ.denote ρ j s → i = j) :

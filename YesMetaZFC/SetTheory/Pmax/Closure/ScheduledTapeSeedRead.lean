@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 后继滤子由原递归的相应值读出，并沿原限制运输到全长图。 -/
-theorem cl_tape_successor_seed_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L k r s : M.Domain}
+theoremₛ cl_tape_successor_seed_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L k r s : M.Domain}
     {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
     (lim : M.IsLimitOrdinal Ω) (run : M.IsRecursiveSequence (kp_pair_l kp) (Cl_tape_next_d kp ω Ω z E S) F Ω)
     (ord : It_order_d Ω T) (keys : M.IsDomainOf (kp_pair_l kp) T L)
@@ -47,10 +47,9 @@ theorem cl_tape_successor_seed_l (kp : M.Models KP) {ω Ω z E S F T Q G H As L 
   exact request A ⟨ax,sub,pos,i,n,p,B,c,t,A₀,f,pt,pB,kB,(cut.2 i c).mpr ⟨iη,ic⟩,
     v₁,u₁,w₁,slot,en,(old i k f kv).mp ⟨q,qtag,qf⟩,fa⟩
 
-theorem Cl_scheduled_endpoint_d.successor_seed_l {ω Ω z E P S F T Q G H As L a F' N J X R D C
-    k r s : M.Domain} {v : Fin 7 → M.Domain} {u : Fin 4 → M.Domain} {w : Fin 6 → M.Domain}
+theoremₛ Cl_scheduled_endpoint_d.successor_seed_l {ω Ω z E P S F T Q G H As L a F' N J X R D C k r s} {v} {u} {w}
     (h : Cl_scheduled_endpoint_d CM ω Ω z E P S F T Q G H As L a F' N J X R D C)
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal Ω) (kr : Rd_entry_d k r F) (slots : Cl_tape_slots_d r s v u w) :
+    (hw : M.IsOmega ω) (lim kr slots) :
     ∃ η g U, M.mem η Ω ∧ M.SuccessorOf η k ∧ It_map_d L k η g ∧
       (∀ l V, Rd_entry_d l V (w 4) → ∀ A, M.mem A V → ¬ M.mem A U) ∧
       (∀ A, Cl_tape_request_d S F L k (w 0) (w 5) (w 4) A → M.mem A U) ∧

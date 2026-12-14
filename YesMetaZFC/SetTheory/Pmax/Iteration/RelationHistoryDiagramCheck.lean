@@ -11,11 +11,11 @@ set_predicate Il_linear0_d / il_linear0_m (α T) in M using hE :=
   ⟪KP.ord0_sat_l(α) ∧ (∀ p ∈ T, ∃ i ∈ α, ∃ j ∈ α, kpair0_sat_l(p,i,j)) ∧
     ∀ i ∈ α, ∀ j ∈ α, rd_entry0_sat_l(i,j,T) ↔ Formula.satisfies_extensionalEq_iff_eq(i,j) ∨ i ∈ j⟫
 
-theorem il_linear0_delta_l {n} (α T : Term n) : (il_linear0_m α T).IsDelta0 :=
+theoremₛ il_linear0_delta_l {n} (α T : Term n) : (il_linear0_m α T).IsDelta0 :=
   .conj (KP.ord0_delta_l ..) (.conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (.disj (.atom _ _ _) (.mem _ _))))))
 
-theorem il_linear0_iff_l (hE : Extensional M) {α T : M.Domain} : Il_linear0_d α T ↔
+theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
     It_order_d α T ∧ (∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T) := by
   constructor
   · rintro ⟨ord,pairs,linear⟩
@@ -82,7 +82,7 @@ set_predicate Il_history_core0_d / il_history_core0_m (S α T Q G) in M using ex
       It_map0_d(G,i,j,f) → It_map0_d(G,j,k,g) → It_map0_d(G,i,k,h) →
       ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, rd_entry0_sat_l(x,y,f) → rd_entry0_sat_l(y,z,g) → rd_entry0_sat_l(x,z,h))⟫
 
-theorem il_history_core0_delta_l {n} (S α T Q G : Term n) : (il_history_core0_m S α T Q G).IsDelta0 := by
+theoremₛ il_history_core0_delta_l {n} (S α T Q G : Term n) : (il_history_core0_m S α T Q G).IsDelta0 := by
   refine .conj (il_linear0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) ?_))
   refine .conj (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.existsMem _ (.existsMem _ (smdl0_delta_l ..)))))) ?_
@@ -97,7 +97,7 @@ variable (kp : M.Models KP) in
 set_predicate Il_history_diagram0_d / il_history_diagram0_m (S ω L C α T Q G W A) in M using kp, kp.1 :=
   ⟪Il_history_core0_d(S,α,T,Q,G) ∧ Il_history_arrows0_d(S,ω,L,C,α,T,Q,G,W,A)⟫
 
-theorem il_history_diagram0_delta_l {n} (S ω L C α T Q G W A : Term n) :
+theoremₛ il_history_diagram0_delta_l {n} (S ω L C α T Q G W A : Term n) :
     (il_history_diagram0_m S ω L C α T Q G W A).IsDelta0 :=
   .conj (il_history_core0_delta_l ..) (il_history_arrows0_delta_l ..)
 
@@ -106,7 +106,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原表的有界校验和实际初等图一起读出线性整图。 -/
-theorem Il_history_core0_d.read_l {S ω α T Q G : M.Domain}
+theoremₛ Il_history_core0_d.read_l {S ω α T Q G}
     (tr : M.TransitiveSet S) (gS : M.mem G S) (core : Il_history_core0_d S α T Q G)
     (arrows : ∀ i j f c X R d Y V, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
       Smdl_d I c X R → Smdl_d I d Y V → Smap_d I ω c d X Y f) :
@@ -137,8 +137,8 @@ theorem Il_history_core0_d.read_l {S ω α T Q G : M.Domain}
     exact comp i b.1 j b.2 k (order.bound j k (ht jk)).2 f (js ij) g (js jk) h (js ik)
       (it_map0_iff_l.mpr ij) (it_map0_iff_l.mpr jk) (it_map0_iff_l.mpr ik) x xys.1 y xys.2 z yzs.2 xy yz
 
-theorem il_history_core0_archive_l {S ω α T Q G : M.Domain}
-    (tr : M.TransitiveSet S) (qS : M.mem Q S) (gS : M.mem G S)
+theoremₛ il_history_core0_archive_l {S ω α T Q G}
+    (tr) (qS : M.mem Q S) (gS)
     (diag : It_diagram_d I ω α T Q G) (lin : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T) :
     Il_history_core0_d S α T Q G := by
   have target {B F : M.Domain} (hF : M.mem F S) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I B F) :
@@ -156,8 +156,8 @@ theorem il_history_core0_archive_l {S ω α T Q G : M.Domain}
       diag.comp i j k f g h (it_map0_iff_l.mp ij) (it_map0_iff_l.mp jk) (it_map0_iff_l.mp ik) x y z xy yz
 
 /-- 在包含原表的共同传递支撑上，有界验证恢复原图的所有初等性、恒等式及复合律。 -/
-theorem il_history_diagram0_iff_l {S ω L C P α T Q G W A : M.Domain}
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet S) (qS : M.mem Q S) (gS : M.mem G S)
+theoremₛ il_history_diagram0_iff_l {S ω L C P α T Q G W A}
+    (hw : M.IsOmega ω) (tr qS gS)
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C) :
     Il_history_diagram0_d kp S ω L C α T Q G W A ↔
       It_diagram_d I ω α T Q G ∧ (∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T) ∧

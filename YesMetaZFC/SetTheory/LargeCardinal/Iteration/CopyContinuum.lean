@@ -16,8 +16,8 @@ private set_predicate Ic_continuum_step_d / ic_continuum_step_m (H G τ ω i) in
 
 /-- 对原模型的内部自然数作强归纳。活动步同时使用所属结点与施加前驱的闭性，
     空操作读取同一行。两个前驱都严格低于后继编号。 -/
-theorem Ic_history_d.continuum_l (CM : M.Models ZFC)
-    {ω c T Q G E L H Q' G' o X₀ A₀ π₀ z₀ W₀ α₀ τ P : M.Domain}
+theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
+    {ω c T Q G E L H Q' G' o X₀ A₀ π₀ z₀ W₀ α₀ τ P}
     (tree : It_tree_d Z ω c ω T Q G E)
     (hist : Ic_history_d Z ω T Q G E L ω H T Q' G')
     (empty : ∀ a, ¬ M.mem a o) (root : Ic_at_d H o X₀ A₀ π₀ z₀ W₀ α₀)

@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Axioms.ZF
 import YesMetaZFC.SetTheory.Definitional.Project.Derivation
-import Lean.Elab.Term
+import YesMetaZFC.Tactic.DSL.Reify
 import Lean.Data.Json
 
 /-! # 原 ZF 证明的范围分析输入
@@ -10,25 +10,6 @@ JSON 供候选范围求解器使用，求解结果本身不是语义证明。
 namespace YesMetaZFC.Model.Zermelo
 open Logic Logic.FirstOrder SetTheory SetTheory.Definitional Lean
 attribute [local implicit_reducible] SetTheory.signature
-open Lean Meta in
-partial def rs_head (e : Expr) : MetaM Expr := withTransparency .all do
-  let e ← whnf e
-  let .const n us := e.getAppFn | return e
-  match ← getConstInfo n with
-  | .thmInfo d => rs_head (mkAppN (d.value.instantiateLevelParams d.levelParams us) e.getAppArgs)
-  | .recInfo d =>
-    let a := e.getAppArgs
-    let j := d.getMajorIdx
-    if h : j < a.size then
-      let v ← rs_head a[j]
-      if v != a[j] then return ← rs_head (mkAppN e.getAppFn (a.set j v))
-    return e
-  | _ => return e
-open Lean Elab Term in
-elab "rs_reify " t:term : term => do
-  let e ← rs_head (← elabTerm t none)
-  unless e.getAppFn.isConstOf ``Nonempty.intro do throwError "未得到原核证明树"
-  return e.getAppArgs.back!
 
 private def rs_j (xs : List Json) : Json := .arr xs.toArray
 private def rs_tm {b f s} : FirstOrder.Term ℒ b f s → Json

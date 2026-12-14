@@ -20,13 +20,13 @@ noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem inductive_value (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
+theoremₛ inductive_value (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
     (E hℳ).relation .isInductiveSet (.cons source .nil) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsInductive source :=
   ((PureCompletedStage.realizes hℳ).relation .isInductiveSet (.cons source .nil)).symm.trans
     (PureStageSemantics.inductive_correct hℳ source)
 
-theorem core_semantics (𝒩 : Structure.{0,0,0,x} S) (source candidate : 𝒩.Carrier s) :
+theoremₛ core_semantics (𝒩 : Structure.{0,0,0,x} S) (source candidate : 𝒩.Carrier s) :
     (inductive_core_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons candidate (.cons source .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, Mem 𝒩 element candidate ↔ Mem 𝒩 element source ∧
@@ -36,7 +36,7 @@ theorem core_semantics (𝒩 : Structure.{0,0,0,x} S) (source candidate : 𝒩.C
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem inductive_core (hℳ : Theory.Models ℳ theory) :
+theoremₛ inductive_core (hℳ) :
     inductive_core_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried (body := inductive_core_definition_instance
     (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set]) (.fvar .here))
@@ -53,7 +53,7 @@ theorem inductive_core (hℳ : Theory.Models ℳ theory) :
   intro inductiveSet
   exact imp_congr (inductive_value hℳ inductiveSet).symm Iff.rfl
 
-theorem omega (hℳ : Theory.Models ℳ theory) :
+theoremₛ omega (hℳ) :
     omega_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro candidate
@@ -66,7 +66,7 @@ theorem omega (hℳ : Theory.Models ℳ theory) :
     ((PureRoundOneSpecifications.omega_core_spec hℳ candidate _ hCore).trans
       (and_congr (inductive_value hℳ candidate).symm Iff.rfl))
 
-theorem infinity_semantics (𝒩 : Structure.{0,0,0,x} S) :
+theoremₛ infinity_semantics (𝒩) :
     infinity_axiom.satisfies (Env.empty : Env 𝒩 [] []) ↔
       ∃ source, Mem 𝒩 (𝒩.funcInterp .emptySet .nil) source ∧
         ∀ input, Mem 𝒩 input source →
@@ -75,7 +75,7 @@ theorem infinity_semantics (𝒩 : Structure.{0,0,0,x} S) :
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem infinity (hℳ : Theory.Models ℳ theory) :
+theoremₛ infinity (hℳ) :
     infinity_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (infinity_semantics (E hℳ).model).mpr
   refine ⟨PureNaturalInduction.omega hℳ, ?_, ?_⟩

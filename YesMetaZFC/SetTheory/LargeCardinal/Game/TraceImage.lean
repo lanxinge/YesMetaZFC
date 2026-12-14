@@ -44,8 +44,8 @@ noncomputable def Tg_archive_trace_d {M : Structure.{u}} (I : kpair_convention_l
 variable {M : Structure.{u}}
 
 /-- 原边事件搬运与共同图更新共用实际坐标像；新历史无需重新选择档案视图。 -/
-theorem Tg_trace_image_d.archive_l (hKP : M.Models KP)
-    {X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z' : M.Domain}
+theoremₛ Tg_trace_image_d.archive_l (hKP : M.Models KP)
+    {X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z'}
     (move : Tg_trace_image_d (kp_pair_l hKP) X R w C c e a b h Y S w' C' c' e' a' b' h' j z z')
     (copy : Ic_archive_image_d (kp_pair_l hKP) X R B σ Y S D τ j κ) :
     Tg_archive_trace_d (kp_pair_l hKP) X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z' := by
@@ -61,9 +61,9 @@ theorem Tg_trace_image_d.archive_l (hKP : M.Models KP)
     s',(square (v 40) s s' is).mpr is',keep_play H hH keepH⟩
 
 /-- 整列的严格界由实际复制行及统一历史界给出，再逐行调用同一次原边搬运。 -/
-theorem Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     (Ω γ Bγ Cᵣ : M.Domain)
-    {d X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j z z' u U β : M.Domain}
+    {d X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j z z' u U β}
     (f : Tg_archive_frame_d M.Domain) (mx : Smdl_d I d X R)
     (hX : (smdl_structure_l I (R := R) mx.2.1).Models KP)
     (row : Ic_at_d f.H f.n X B σ u U β) (node : Rd_entry_d f.n d f.Q)
@@ -107,8 +107,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 每个旧事件的四个像自动产生；目标只需 KP，历史包含直接使用其原关系。 -/
-theorem Tg_context_d.trace_image_l
-    {Ω X R d₀ Y S d j w C w' η' C' c₀ e₀ a₀ b₀ h₀ z z' : M.Domain}
+theoremₛ Tg_context_d.trace_image_l
+    {Ω X R d₀ Y S d j w C w' η' C' c₀ e₀ a₀ b₀ h₀ z z'}
     (context : Tg_context_d I w' Y S η' C') (hΩ : M.IsOmega Ω)
     (mx : Smdl_d I d₀ X R) (my : Smdl_d I d Y S) (map : Smap_d I Ω d₀ d X Y j)
     (hY : (smdl_structure_l I (R := S) my.2.1).Models KP)

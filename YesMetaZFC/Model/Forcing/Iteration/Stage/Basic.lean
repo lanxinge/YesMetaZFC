@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Stage.Next
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Projection
 import YesMetaZFC.Model.Forcing.TwoStep.Embedding
 import YesMetaZFC.Model.Forcing.Stage.Composition
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 具有共同顶条件的内部坐标阶段
 
@@ -24,7 +24,7 @@ variable {M : SetTheory.Structure.{u}} in
 set_predicate Row_stage_formula_d / row_stage_m (α B R e) in M satisfies row_stage_formula_l :=
   ⟪cond_order_sat_l(B, R, B) ∧ e ∈ B ∧ (∀ x, x ∈ B → entry_sat_l(x, e, R)) ∧ (∀ x, x ∈ B → row_sat_l(α, x))⟫
 
-theorem row_stage_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
+theoremₛ row_stage_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (α B R e : Term n) : Formula.satisfies ρ (row_stage_m α B R e) ↔
       Row_stage_d M (α.eval ρ) (B.eval ρ) (R.eval ρ) (e.eval ρ) := by
   simp only [row_stage_m, Formula.satisfies_conj_iff, cond_order_sat_l hE, Formula.satisfies_mem_iff,
@@ -33,12 +33,12 @@ theorem row_stage_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (
   exact ⟨fun hh => ⟨hh.1, hh.2.1, hh.2.2.1, hh.2.2.2⟩, fun hh => ⟨hh.order, hh.base, hh.top, hh.rows⟩⟩
 
 /-- 实际零阶段只有空函数；两种支撑大小都由原模型中的空定义域验证。 -/
-theorem row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e B R,
+theoremₛ row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e B R,
     (∀ x, ¬ M.mem x e) ∧ Row_stage_d M e B R e ∧
       ∀ {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) k ω, M.IsOmega ω →
         ∀ p, M.mem p B → Row_supp_d I k ω p := by
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
-  obtain_dep ⟨B, hB⟩ := KP.exists_pair (ZF.modelsKP hZF) e e
+  obtainₛ e, he := ⟪∅[M]⟫
+  obtainₛ B, hB := ⟪{e, e}⟫
   have eq {p} (hp : M.mem p B) : p = e := ((hB p).mp hp).elim id id
   have hb := (hB e).mpr (Or.inl rfl)
   obtain_dep ⟨R, hR, O, _⟩ := subset_order_l M hZF B
@@ -55,8 +55,8 @@ theorem row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e B R
     balance [row_supp_empty_l]
 
 /-- 任意名称预序的真实后继，返回限制投影、保留尾部的加强和两类支撑保持。 -/
-theorem row_successor_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
-    {α β B R e A T t : M.Domain} (h : Row_stage_d M α B R e) (hβ : M.SuccessorOf β α)
+theoremₛ row_successor_l {M} (hZF)
+    {α β B R e A T t} (h : Row_stage_d M α B R e) (hβ : M.SuccessorOf β α)
     (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d M B t)
     (hP : Forces_d M B R B (preord_m .newest (.bound 1)) (ord_env_l M A T) e)
     (hTop : Forces_d M B R B (top_m (.bound 1) (.bound 2) .newest) (top_env_l A T t) e) :

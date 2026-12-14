@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_pool_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W D₀ a₀ f₀ H B D Q P G U V : M.Domain}
+theoremₛ Eb_pool_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W D₀ a₀ f₀ H B D Q P G U V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀)
     (common : ∀ n D f, M.mem n ω → Ep_space_d κ n D → Fn0_d D B f → (M.mem f X ↔ M.mem f N))
     (hB : M.mem B X) (family : Em_source_d ω κ L X F)

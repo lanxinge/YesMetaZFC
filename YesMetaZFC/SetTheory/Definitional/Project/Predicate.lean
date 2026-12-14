@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
+import YesMetaZFC.Tactic.DSL.Schema
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
 
 /-! # 有限参数原公式的统一实例化

@@ -41,7 +41,7 @@ noncomputable def oneFiber (𝒞 : OrderedPairConvention) : UnarySchema 2 where
 end UnarySchema
 namespace Formula
 /-- 单点特征值关系的纸面解释。 -/
-theorem denote_characteristicValue_iff
+theoremₛ denote_characteristicValue_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 3) (input output : ℳ.Domain) :
     BinarySchema.characteristicValue.denote env input output ↔ (ℳ.mem input (env.bound 0) ∧ output = env.bound 2) ∨
       (¬ ℳ.mem input (env.bound 0) ∧ output = env.bound 1) := by
@@ -54,8 +54,8 @@ theorem denote_characteristicValue_iff
     Term.eval_bound_four_push]
   rfl
 /-- 整体特征函数模式的纸面解释。 -/
-theorem denote_characteristicFunction_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 4) (subset function : ℳ.Domain) :
+theoremₛ denote_characteristicFunction_iff
+    .. {𝒞} (𝕀 : 𝒞.Interpretation ℳ) (hExt) (env : Env ℳ 4) (subset function : ℳ.Domain) :
     (BinarySchema.characteristicFunction 𝒞).denote
         env subset function ↔
       ℳ.IsCharacteristicFunctionOf 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) subset function := by
@@ -73,8 +73,8 @@ theorem denote_characteristicFunction_iff
     Term.eval_bound_six_push, Term.eval_bound_seven_push]
   rfl
 /-- `one`-纤维模式的纸面解释。 -/
-theorem satisfies_oneFiber_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input : ℳ.Domain) :
+theoremₛ satisfies_oneFiber_iff
+    .. (𝕀) (env : Env ℳ 2) (input) :
     (UnarySchema.oneFiber 𝒞).denote env input ↔
       ℳ.PairMember 𝕀 input (env.bound 1) (env.bound 0) := by
   simp only [schema_read, UnarySchema.oneFiber,
@@ -87,7 +87,7 @@ end Project
 end Definitional
 namespace ZF
 /-- 幂集与相应的 `{zero, one}` 值函数集等势。 -/
-theorem equinumerous_powerSet_functionSpace
+theoremₛ equinumerous_powerSet_functionSpace
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {source power two zero one space : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) (hTwo : ∀ value, ℳ.mem value two ↔
@@ -186,12 +186,7 @@ theorem equinumerous_powerSet_functionSpace
       · exact False.elim <| hDistinct hInputFirst.2.symm
   · intro function hFunctionSpace
     have hFunction := (hSpace function).mp hFunctionSpace
-    let fiberEnv : Env ℳ 2 := {
-      bound := Fin.cases function <| Fin.cases one Fin.elim0
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases separation_exists_d hZF (Definitional.Project.UnarySchema.oneFiber 𝒞) fiberEnv source with
-      ⟨subset, hSubset⟩
+    obtainₛ subset, hSubset := ⟪x ∈ source | ⟨x, one⟩[_] ∈ function⟫ using 𝕀
     have hSubsetPower : ℳ.mem subset power := by
       apply (hPower subset).mpr
       intro input hInput
@@ -209,18 +204,15 @@ theorem equinumerous_powerSet_functionSpace
         hOutputZero | hOutputOne
       · refine ⟨hInputSource, Or.inr ⟨?_, hOutputZero⟩⟩
         intro hInputSubset
-        have hOnePair := (Definitional.Project.Formula.satisfies_oneFiber_iff
-            𝕀 fiberEnv input).mp <| ((hSubset input).mp hInputSubset).2
+        have hOnePair := ((hSubset input).mp hInputSubset).2
         have hEq := hFunction.1.2 input output one hPair hOnePair
         exact hDistinct <| hOutputZero.symm.trans hEq
       · refine ⟨hInputSource, Or.inl ⟨?_, hOutputOne⟩⟩
         apply (hSubset input).mpr
-        exact ⟨hInputSource, (Definitional.Project.Formula.satisfies_oneFiber_iff
-            𝕀 fiberEnv input).mpr <| by simpa [hOutputOne] using! hPair⟩
+        exact ⟨hInputSource, by simpa [hOutputOne] using! hPair⟩
     · rintro ⟨hInputSource, hValue⟩
       rcases hValue with hInputSubset | hInputNotSubset
-      · have hOnePair := (Definitional.Project.Formula.satisfies_oneFiber_iff
-            𝕀 fiberEnv input).mp <| ((hSubset input).mp hInputSubset.1).2
+      · have hOnePair := ((hSubset input).mp hInputSubset.1).2
         simpa [hInputSubset.2] using! hOnePair
       · rcases hFunction.2.2 input hInputSource with
           ⟨selected, hSelectedTwo, hSelectedPair⟩
@@ -228,23 +220,21 @@ theorem equinumerous_powerSet_functionSpace
           hSelectedZero | hSelectedOne
         · simpa [hInputNotSubset.2, hSelectedZero] using! hSelectedPair
         · exact False.elim <| hInputNotSubset.1 <| (hSubset input).mpr
-              ⟨hInputSource, (Definitional.Project.Formula.satisfies_oneFiber_iff
-                  𝕀 fiberEnv input).mpr <| by
+              ⟨hInputSource, by
                     simpa [hSelectedOne] using! hSelectedPair⟩
 /-- 二元基数指数是相应幂集的基数。 -/
-theorem twoExponentiation_isCardinalOf_powerSet
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source power κ two twoSet zero one result : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) (hκ : ℳ.IsCardinalOf 𝕀 κ source)
+theoremₛ twoExponentiation_isCardinalOf_powerSet
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source power κ two twoSet zero one result} (hPower) (hκ : ℳ.IsCardinalOf 𝕀 κ source)
     (hTwoCardinal : ℳ.IsCardinalOf 𝕀 two twoSet) (hTwo : ∀ value, ℳ.mem value twoSet ↔
-      value = zero ∨ value = one) (hDistinct : zero ≠ one) (hExponentiation :
+      value = zero ∨ value = one) (hDistinct) (hExponentiation :
       ℳ.IsCardinalExponentiation 𝕀 result two κ) :
     ℳ.IsCardinalOf 𝕀 result power := by
   rcases hExponentiation with
     ⟨baseSet, exponentSet, space,
       hBase, hExponent, hSpace, hResult⟩
-  rcases exists_functionSpace hZF 𝕀 source twoSet with
-    ⟨normalizedSpace, hNormalizedSpace⟩
+  obtainₛ normalizedSpace, hNormalizedSpace := ⟪source ⟶ twoSet⟫ using 𝕀
   have hExponentEquinumerous :
       ℳ.Equinumerous 𝕀 exponentSet source :=
     hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2
@@ -263,13 +253,11 @@ theorem twoExponentiation_isCardinalOf_powerSet
       hSpaceEquinumerous.trans hZF 𝕀 <|
         hCharacteristic.symm hZF 𝕀⟩
 /-- 引理 3.3：`κ < 2^κ`。 -/
-theorem cardinalLess_twoExponentiation
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source power κ two twoSet zero one result : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) (hκ : ℳ.IsCardinalOf 𝕀 κ source)
-    (hTwoCardinal : ℳ.IsCardinalOf 𝕀 two twoSet) (hTwo : ∀ value, ℳ.mem value twoSet ↔
-      value = zero ∨ value = one) (hDistinct : zero ≠ one) (hExponentiation :
-      ℳ.IsCardinalExponentiation 𝕀 result two κ) :
+theoremₛ cardinalLess_twoExponentiation
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source power κ two twoSet zero one result} (hPower hκ hTwoCardinal) (hTwo : ∀ value, ℳ.mem value twoSet ↔
+      value = zero ∨ value = one) (hDistinct hExponentiation) :
     ℳ.CardinalLess 𝕀 κ result := by
   have hResultPower :=
     twoExponentiation_isCardinalOf_powerSet hZF 𝕀

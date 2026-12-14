@@ -10,14 +10,14 @@ namespace YesMetaZFC.Model.Boolean
 open Logic Logic.FirstOrder
 universe u v w x y
 
-theorem prop_sup_iff {ι : Sort y} (p : ι → Prop) : prop_algebra.iSup p ↔ ∃ i, p i :=
+theoremₛ prop_sup_iff {ι : Sort y} (p : ι → Prop) : prop_algebra.iSup p ↔ ∃ i, p i :=
   ⟨(prop_algebra.iSup_le_iff p _).mpr (fun i h => ⟨i, h⟩), fun ⟨i, h⟩ => prop_algebra.le_iSup p i h⟩
 
-theorem prop_inf_iff {ι : Sort y} (p : ι → Prop) : prop_algebra.iInf p ↔ ∀ i, p i :=
+theoremₛ prop_inf_iff .. (p) : prop_algebra.iInf p ↔ ∀ i, p i :=
   ⟨fun h i => prop_algebra.iInf_le p i h,
     (prop_algebra.le_iInf_iff p _).mpr (fun i h => h i)⟩
 
-theorem prop_join_iff (p q : Prop) : prop_algebra.join p q ↔ p ∨ q := by
+theoremₛ prop_join_iff (p q : Prop) : prop_algebra.join p q ↔ p ∨ q := by
   classical
   change (¬ (¬ p ∧ ¬ q)) ↔ p ∨ q
   constructor
@@ -37,7 +37,7 @@ noncomputable def native_map : Fn_map ℳ (BV_str.top_structure prop_algebra.toB
 
 attribute [local implicit_reducible] native_str native_map
 
-theorem native_value {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
+theoremₛ native_value {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
     BV_str.value prop_algebra (native_str ℳ) φ (ρ.map (native_map ℳ).map) ↔ φ.satisfies ρ := by
   induction φ with
   | falsum => rfl
@@ -63,7 +63,7 @@ theorem native_value {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
     rw [BV_str.value_ex, prop_sup_iff]
     exact exists_congr (fun a => by simpa only [Env.map_pushBound, native_map, id] using ih (ρ.pushBound a))
 
-theorem native_models (T : Theory σ) :
+theoremₛ native_models (T : Theory σ) :
     (BV_str.model prop_algebra (native_str ℳ)).models T ↔ Theory.Models ℳ T := by
   constructor
   · intro h φ hφ

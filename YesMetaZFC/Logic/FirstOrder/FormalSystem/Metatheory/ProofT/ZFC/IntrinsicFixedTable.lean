@@ -54,7 +54,7 @@ noncomputable def fixed_rows_from :
       (godel_pair_value 3 index, project_sentence_code sentence) ::
         fixed_rows_from (index + 1) sentences
 
-@[simp] theorem fixed_rows_from_length
+@[simp] theoremₛ fixed_rows_from_length
     (index : Nat)
     (sentences : List _root_.YesMetaZFC.SetTheory.Definitional.Project.Sentence) :
     (fixed_rows_from index sentences).length = sentences.length := by
@@ -67,7 +67,7 @@ noncomputable def fixed_rows_from :
 noncomputable def fixed_table : FixedAxiomTable where
   rows := fixed_rows_from 0 fixed_sentences
 
-@[simp] theorem fixed_table_rows :
+@[simp] theoremₛ fixed_table_rows :
     fixed_table.rows = fixed_rows_from 0 fixed_sentences :=
   rfl
 
@@ -79,19 +79,19 @@ noncomputable def fixed_formula_sequence : closed_term :=
 noncomputable def fixed_certificate_sequence : closed_term :=
   fixed_table.certificate_sequence
 
-@[simp] theorem fixed_formula_elements_eq :
+@[simp] theoremₛ fixed_formula_elements_eq :
     fixed_table.formula_elements =
       fixed_sentences.map project_sentence_code := by
   rfl
 
-@[simp] theorem fixed_sequence_lengths_eq :
+@[simp] theoremₛ fixed_sequence_lengths_eq :
     fixed_table.formula_elements.length =
       fixed_table.certificate_elements.length := by
   simp [fixed_table, FixedAxiomTable.formula_elements,
     FixedAxiomTable.certificate_elements, fixed_rows_from_length]
 
-theorem fixed_formula_element_mem
-    {element : closed_term}
+theoremₛ fixed_formula_element_mem
+    {element}
     (hElement : element ∈ fixed_table.formula_elements) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       element ∈ₘ syntax_formula_code_set_term := by
@@ -104,9 +104,9 @@ theorem fixed_formula_element_mem
         intrinsic_proof_row_theory_subset_intrinsic_proof_theory
         (intrinsic_proof_row_quote_formula_mem (project_sentence sentence))))
 
-theorem fixed_formula_element_code_at
-    {element : closed_term}
-    (hElement : element ∈ fixed_table.formula_elements) :
+theoremₛ fixed_formula_element_code_at
+    ..
+    (hElement) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       formula_code_atₘ(numₘ(0), element) := by
   rw [fixed_formula_elements_eq] at hElement
@@ -119,8 +119,8 @@ theorem fixed_formula_element_code_at
         (intrinsic_proof_row_quote_formula_code_at
           (project_sentence sentence))))
 
-theorem fixed_certificate_element_mem
-    {element : closed_term}
+theoremₛ fixed_certificate_element_mem
+    {element}
     (hElement : element ∈ fixed_table.certificate_elements) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       element ∈ₘ ωₘ := by
@@ -134,7 +134,7 @@ theorem fixed_certificate_element_mem
       (ProofCode.godel_pair_value 1 row.1)
   balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
-theorem fixed_formula_sequence_mem :
+theoremₛ fixed_formula_sequence_mem :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       fixed_formula_sequence ∈ₘ seq₊_spaceₘ(syntax_formula_code_set_term) := by
   change ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -150,7 +150,7 @@ theorem fixed_formula_sequence_mem :
   · simp [fixed_table, FixedAxiomTable.formula_elements,
       fixed_rows_from, fixed_sentences]
 
-theorem fixed_certificate_sequence_mem :
+theoremₛ fixed_certificate_sequence_mem :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       fixed_certificate_sequence ∈ₘ seq₊_spaceₘ(ωₘ) := by
   change ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]

@@ -9,7 +9,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 源同构把给定坐标送到目标的全部成员码。一个原成员码可以有多个坐标。 -/
-theorem il_coordinate_map_l {ω c X R d Y S π κ ζ E D t : M.Domain}
+theoremₛ il_coordinate_map_l {ω c X R d Y S π κ ζ E D t}
     (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (πe : Smap_d I ω c d X Y π) (πb : M.IsSetBijectionFromTo I π X Y) (k : Rd_entry_d κ ζ π)
     (ft : M.IsSetFunctionFromTo I t E X) (bound : ∀ s x, Rd_entry_d s x t → Rd_entry_d x κ R)
@@ -17,7 +17,7 @@ theorem il_coordinate_map_l {ω c X R d Y S π κ ζ E D t : M.Domain}
     (coords : ∀ y, M.mem y D ↔ Rd_entry_d y ζ S) :
     ∃ b, M.IsSetFunctionFromTo I b E D ∧ (∀ y, M.mem y D → ∃ s, M.mem s E ∧ Rd_entry_d s y b) ∧
       ∀ s x y, Rd_entry_d s x t → Rd_entry_d s y b → Rd_entry_d x y π := by
-  obtain_dep ⟨b,fn,spec⟩ := ZF.exists_compositionFunction Z I ft πb.1.1
+  obtainₛ b, fn, spec := ⟪π ∘ t⟫ via ft, πb.1.1
   have small : M.IsSetFunctionFromTo I b E D := ⟨fn.1,fn.2.1,fun x hx => by
     obtain_dep ⟨y,_,xy⟩ := fn.2.2 x hx
     obtain_dep ⟨_,a,xa,ay⟩ := (spec x y).mp xy
@@ -37,11 +37,9 @@ noncomputable def Il_filter_recode_d (b U V : M.Domain) : Prop :=
   ∀ B, M.mem B V → ∃ A, M.mem A U ∧ ∀ s t, Rd_entry_d s t b → (M.mem s A ↔ M.mem t B)
 
 /-- 在精确的坐标与滤子换码下，两个实际原关系商同构，并交换给定的常值箭头。 -/
-theorem il_rel_ult_iso_l
-    {ω c X R d Y S π κ ζ E D t u b U V a F p B T j a' F' p' B' T' j' : M.Domain}
-    (hw : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
-    (πe : Smap_d I ω c d X Y π) (πb : M.IsSetBijectionFromTo I π X Y)
-    (k : Rd_entry_d κ ζ π) (ext : Rf_ext_d I X R)
+theoremₛ il_rel_ult_iso_l
+    {ω c X R d Y S π κ ζ E D t u b U V a F p B T j a' F' p' B' T' j'}
+    (hw mx my πe πb k) (ext : Rf_ext_d I X R)
     (ft : Fn0_d E X t) (fu : Fn0_d D Y u)
     (dt : ∀ s x, Rd_entry_d s x t → Rd_entry_d x κ R)
     (du : ∀ s x, Rd_entry_d s x u → Rd_entry_d x ζ S)

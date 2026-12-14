@@ -19,11 +19,11 @@ noncomputable def Cl_ns_lt_d (U : M.Domain → Prop) (f g : M.Domain) : Prop :=
   ∃ A, U A ∧ ∀ i, M.mem i A → ∃ a b, Rd_entry_d i a f ∧ Rd_entry_d i b g ∧ M.mem a b
 
 /-- 原 NS 泛型包含每一个实在的地面俱乐部。 -/
-theorem cl_ns_club_l (kp : M.Models KP) {Ω J Q R C : M.Domain} {U : M.Domain → Prop}
+theoremₛ cl_ns_club_l (kp : M.Models KP) {Ω J Q R C} {U}
     (id : Id_ideal_d Ω J) (ns : Ns_ideal_d Ω J) (pos : Id_pos_carrier_d Ω J Q)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
     (gen : Generic_d M Q R Q U) (club : Oc_club_d Ω C) : U C := by
-  obtain_dep ⟨B,comp⟩ := KP.difference_exists_d kp C Ω
+  obtainₛ B, comp := ⟪z ∈ Ω | z ∉ C⟫
   have bJ := (ns B).mpr ⟨fun i hi => ((comp i).mp hi).1,C,club,fun i hi => ((comp i).mp hi).2⟩
   exact (id_generic_decides_l kp id pos order gen club.1.1 comp).mpr
     (fun bu => ((pos B).mp (gen.proper B bu).1).2 bJ)
@@ -34,7 +34,7 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 规范函数及每一取值的实际序型图。Hartogs 性只用于确认取值可数。 -/
-theorem cl_ns_canonical_graph_l {ω Ω γ π : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cl_ns_canonical_graph_l {ω Ω γ π} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (oγ : M.IsOrdinal γ) (pf : M.IsSetFunction I π) :
     ∃ f, Fn0_d Ω Ω f ∧ ∀ i a, Rd_entry_d i a f ↔ M.mem i Ω ∧ Cl_otp_d i γ π a := by
   obtain_dep ⟨f,fn,read⟩ := cl_canonical_exists_l K (ZF.separates_l Z) (κ := Ω) (p := π) oγ
@@ -49,12 +49,9 @@ theorem cl_ns_canonical_graph_l {ω Ω γ π : M.Domain} (hw : M.IsOmega ω)
 
 /-- 原 NS 泛型商中，规范代表的严格序与地面序数一致。任一落在最高规范代表以下的
     Ω 值代表，都在该泛型上等同于某个较小序数的规范代表。 -/
-theorem cl_ns_canonical_cut_l {ω Ω γ π J Q R : M.Domain} {U : M.Domain → Prop}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω) (wΩ : M.mem ω Ω)
-    (oγ : M.IsOrdinal γ) (p : M.IsSetBijectionFromTo I π Ω γ) (ns : Ns_ideal_d Ω J)
-    (pos : Id_pos_carrier_d Ω J Q)
-    (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
-    (gen : Generic_d M Q R Q U) :
+theoremₛ cl_ns_canonical_cut_l {ω Ω γ π J Q R} {U}
+    (hw hΩ) (reg : M.IsRegularCardinal I Ω) (wΩ : M.mem ω Ω)
+    (oγ) (p : M.IsSetBijectionFromTo I π Ω γ) (ns pos order gen) :
     ∃ g, Fn0_d Ω Ω g ∧ Cl_canonical_d γ π g ∧
       (∀ β δ f h, M.IsOrdinal β → M.IsOrdinal δ → (δ = γ ∨ M.mem δ γ) → (β = γ ∨ M.mem β γ) →
         Fn0_d Ω Ω f → Fn0_d Ω Ω h → Cl_canonical_d β π f → Cl_canonical_d δ π h →
@@ -140,7 +137,7 @@ local_alias "K" => ZF.modelsKP (ZFC.models_zf_l CM)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 定义原始商的地面超滤条件直接来自实际 NS 泛型。 -/
-theorem cl_ns_filter_l {Ω J Q R : M.Domain} {U : M.Domain → Prop}
+theoremₛ cl_ns_filter_l {Ω J Q R} {U}
     (kp : M.Models KP) (lim : M.IsLimitOrdinal Ω) (id : Id_ideal_d Ω J) (ns : Ns_ideal_d Ω J)
     (pos : Id_pos_carrier_d Ω J Q)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
@@ -160,7 +157,7 @@ theorem cl_ns_filter_l {Ω J Q R : M.Domain} {U : M.Domain → Prop}
     · exact .inl ((id_generic_decides_l kp id pos order gen asub comp).mpr hb)
 
 /-- 在原始商中，同值证书和代表等价完全一致。 -/
-theorem cl_ns_rep_eq_l {Ω : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d Ω U) (f g : Nu_rep_m I Ω) :
+theoremₛ cl_ns_rep_eq_l {Ω} {U} (hU : Nu_filter_d Ω U) (f g : Nu_rep_m I Ω) :
     Cl_ns_eq_d U f.graph g.graph ↔ nu_pred_class_l I hU f = nu_pred_class_l I hU g := by
   apply Iff.trans ?_ (nu_pred_class_eq_l I hU f g).symm
   refine ⟨?_,?_⟩
@@ -171,12 +168,9 @@ theorem cl_ns_rep_eq_l {Ω : M.Domain} {U : M.Domain → Prop} (hU : Nu_filter_d
 
 /-- 对 Ω 编号的实际地面集合，取其逐点编号初段作为一条原超幂代表。
     此代表的全部直接成员精确是地面成员的常值类。 -/
-theorem cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → Prop}
-    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω) (ns : Ns_ideal_d Ω J)
-    (pos : Id_pos_carrier_d Ω J Q)
-    (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
-    (gen : Generic_d M Q R Q U) (en : M.IsSetInjectionFromTo I e X Ω) (sub : M.MemberSubset A X)
-    {s : Nu_rep_m I Ω} (seed : Nu_seed_d Z A e s) (f : Nu_rep_m I Ω) :
+theoremₛ cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → Prop}
+    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω) (ns pos order gen) (en : M.IsSetInjectionFromTo I e X Ω) (sub : M.MemberSubset A X)
+    {s : Nu_rep_m I Ω} (seed : Nu_seed_d Z A e s) (f) :
     Cl_ns_lt_d U f.graph s.graph ↔ ∃ x, M.mem x A ∧ ∃ c : Nu_rep_m I Ω,
       Nu_const_d I x c ∧ Cl_ns_eq_d U f.graph c.graph := by
   have id := ns_is_ideal_l I Z hw wΩ reg ns
@@ -188,11 +182,11 @@ theorem cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → Pro
       obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
       obtain_dep ⟨ha,β,aβ,βi⟩ := (seed i b ib a).mp ab
       exact_pack ⟨a,β,ia,ha,aβ,βi⟩
-    obtain_dep ⟨v,vr⟩ := ZF.exists_restriction Z I f.graph D
+    obtainₛ v, vr := ⟪f.graph ↾ D⟫ using I
     have vd := vr.isDomainOf f.domain (uΩ D hD)
     have vf : M.IsSetFunctionFromTo I v D X := ⟨vr.isSetFunction f.function,vd,fun i hi =>
       (small i hi).elim fun a ⟨β,ia,ha,aβ,_⟩ => ⟨a,sub a ha,(vr.2 i a).mpr ⟨hi,ia⟩⟩⟩
-    obtain_dep ⟨r,rf,rs⟩ := ZF.exists_compositionFunction Z I vf en.1
+    obtainₛ r, rf, rs := ⟪e ∘ v⟫ via vf, en.1
     have back i β (iβ : Rd_entry_d i β r) : M.mem i D ∧ ∃ a, Rd_entry_d i a f.graph ∧ Rd_entry_d a β e := by
       obtain_dep ⟨hi,a,ia,aβ⟩ := (rs i β).mp iβ
       exact ⟨hi,a,((vr.2 i a).mp ia).2,aβ⟩
@@ -225,34 +219,24 @@ theorem cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → Pro
     exact ⟨a,b,eq ▸ ix,ib,(seed i b ib a).mpr ⟨aA,β,aβ,βi⟩⟩
 
 /-- 地面的任意 Ω 子集在原泛型超幂里都有一个逐点可读的截面。 -/
-theorem cl_ns_subset_seed_l {ω Ω J Q R A : M.Domain} {U : M.Domain → Prop}
-    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω) (ns : Ns_ideal_d Ω J)
-    (pos : Id_pos_carrier_d Ω J Q)
-    (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
-    (gen : Generic_d M Q R Q U) (sub : M.MemberSubset A Ω) :
+theoremₛ cl_ns_subset_seed_l {ω Ω J Q R A} {U}
+    (hw wΩ reg ns pos order gen) (sub : M.MemberSubset A Ω) :
     ∃ s : Nu_rep_m I Ω, ∀ f : Nu_rep_m I Ω,
       Cl_ns_lt_d U f.graph s.graph ↔ ∃ x, M.mem x A ∧ ∃ c : Nu_rep_m I Ω,
         Nu_const_d I x c ∧ Cl_ns_eq_d U f.graph c.graph := by
-  obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I Ω
+  obtainₛ e, id := ⟪idₛ(Ω)⟫ using I
   obtain_dep ⟨s,seed⟩ := nu_seed_rep_l Z (κ := Ω) (A := A) (e := e)
   exact ⟨s,by balance [cl_ns_seed_member_l, id.1]⟩
 
 /-- 以实际恒等函数作种子，原始超幂的序数 Ω 以下恰有原 Ω 的常值类。 -/
-theorem cl_ns_id_seed_l {ω Ω J Q R : M.Domain} {U : M.Domain → Prop}
-    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω) (ns : Ns_ideal_d Ω J)
-    (pos : Id_pos_carrier_d Ω J Q)
-    (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
-    (gen : Generic_d M Q R Q U) :
+theoremₛ cl_ns_id_seed_l ..
+    (hw wΩ reg ns pos order gen) :
     ∃ s : Nu_rep_m I Ω, (∀ i, M.mem i Ω → Rd_entry_d i i s.graph) ∧ ∀ f : Nu_rep_m I Ω,
       Cl_ns_lt_d U f.graph s.graph ↔ ∃ x, M.mem x Ω ∧ ∃ c : Nu_rep_m I Ω,
         Nu_const_d I x c ∧ Cl_ns_eq_d U f.graph c.graph := by
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Ω⟩
-  have sat i a : BinarySchema.identityValue.denote ρ i a ↔ i = a := Formula.denote_identityValue_iff Z.1 ..
-  obtain_dep ⟨e,ef,raw⟩ := ZF.exists_setFunctionFromTo_of_denote Z I BinarySchema.identityValue ρ
-    (source := Ω) (target := Ω) (fun i _ => ⟨i,(sat i i).mpr rfl⟩)
-    (fun i _ x y hx hy => ((sat i x).mp hx).symm.trans ((sat i y).mp hy)) (fun i a hi ha => (sat i a).mp ha ▸ hi)
+  obtainₛ e, ef, raw := ⟪i ∈ Ω ↦ a ∈ Ω | i = a⟫ using I
   let s : Nu_rep_m I Ω := ⟨e,ef.1,ef.2.1⟩
-  have read i a : Rd_entry_d i a s.graph ↔ M.mem i Ω ∧ i = a := (raw i a).trans (and_congr_right fun _ => sat i a)
+  have read i a : Rd_entry_d i a s.graph ↔ M.mem i Ω ∧ i = a := raw i a
   have inj : M.IsSetInjectionFromTo I e Ω Ω := ⟨ef,fun x y a hx hy =>
     ((read x a).mp hx).2.trans ((read y a).mp hy).2.symm⟩
   have diag i (hi : M.mem i Ω) : Rd_entry_d i i s.graph := (read i i).mpr ⟨hi,rfl⟩
@@ -270,11 +254,8 @@ theorem cl_ns_id_seed_l {ω Ω J Q R : M.Domain} {U : M.Domain → Prop}
 
 /-- 在同一个原始 NS 商中，恒等类的全成员是 Ω 的原常值像。每个地面 Ω 子集由
     它的常值像和恒等类的交恢复，并且交的全部成员逐点对应。 -/
-theorem cl_ns_raw_subsets_l {ω Ω J Q R : M.Domain} {U : M.Domain → Prop}
-    (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (reg : M.IsRegularCardinal I Ω) (ns : Ns_ideal_d Ω J)
-    (pos : Id_pos_carrier_d Ω J Q)
-    (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
-    (gen : Generic_d M Q R Q U) :
+theoremₛ cl_ns_raw_subsets_l ..
+    (hw wΩ reg ns pos order gen) :
     ∃ hU : Nu_filter_d Ω U,
       let N := nu_pred_structure_l I hU Z
       N.Models ZFC ∧ ∃ s : Nu_rep_m I Ω,
@@ -297,7 +278,7 @@ theorem cl_ns_raw_subsets_l {ω Ω J Q R : M.Domain} {U : M.Domain → Prop}
   refine_pack ⟨hU,model,s,diag,below,?_⟩
   intro A sub
   obtain_dep ⟨p,hp⟩ := nu_pred_image_total_l I hU Z A
-  obtain_dep ⟨t,inter⟩ := KP.intersection_exists_d (ZF.modelsKP (ZFC.models_zf_l model)) d p
+  obtainₛ t, inter := ⟪z ∈ d | z ∈ p⟫
   refine ⟨p,t,hp,inter,fun q => (inter q).trans ⟨?_,?_⟩⟩
   · rintro ⟨qd,qp⟩
     obtain_dep ⟨x,_,hx⟩ := (below q).mp qd

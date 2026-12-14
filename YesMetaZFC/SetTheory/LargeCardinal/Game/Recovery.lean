@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem tg_realize_assemble_l (kernel : Tg_kernel_d M)
+theoremₛ tg_realize_assemble_l (kernel : Tg_kernel_d M)
     (ρ : Env M 54) (χ : Env M 12) (θ : Env M 17) (W : M.Domain)
     (old : Formula.satisfies ρ tg_round0_m) (candidate : Formula.satisfies χ tg_candidate0_m)
     (subtype : Formula.satisfies θ tg_subtype0_m)
@@ -118,7 +118,7 @@ variable {ω X η C : M.Domain} (nc : Nonempty {a // M.mem a C})
 local_alias "N" => rt_model_l C nc
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
-theorem Tg_context_d.realize_l {μ K R n κ τ m U t u b z : M.Domain} {σ : Fin 7 → M.Domain}
+theoremₛ Tg_context_d.realize_l {μ K R n κ τ m U t u b z} {σ}
     (context : Tg_context_d I ω X R η C) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K X R)
     (old : Formula.satisfies ρ tg_round0_m) (candidate : Formula.satisfies χ tg_candidate0_m)
     (hn : p 24 = n) (hκ : p 15 = κ) (hU : p 13 = U) (ht : p 11 = t)
@@ -195,7 +195,7 @@ local_alias "N" => rt_model_l C nc
 local_alias "p" => (fun i => Subtype.val (Env.bound ρ i))
 
 include hK in
-theorem tg_recover_read_l {U W u ν : M.Domain}
+theoremₛ tg_recover_read_l {U W u ν}
     (hω : M.IsOmega ω) (fs : Fs_read_d ω C) (kernel : Tg_kernel_d N)
     (old : Formula.satisfies ρ tg_round0_m) (queries : Formula.satisfies ψ tg_query_row0_m)
     (ωψ : (ψ.bound 0).val = ω) (eψ : (ψ.bound 1).val = p 17) (lψ : (ψ.bound 2).val = p 24)

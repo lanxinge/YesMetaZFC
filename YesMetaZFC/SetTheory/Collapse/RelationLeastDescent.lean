@@ -20,48 +20,32 @@ private set_predicate Wld_step_d / wld_step_m (z a Y R ν L ω G n x) in M using
 
 /-- 从实际无极小元子集取下降链。每步选原序数枚举中最早的前驱，
     全部有限递归图由原 ω×C 的实际幂集界住。无需收集任意值域或应用依赖选择。 -/
-theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
+theoremₛ wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     (pair : ∀ a b, ∃ c, Pair_d M c a b)
     (union : ∀ F : M.Domain, ∃ G, ∀ p, M.mem p G ↔ ∃ H, M.mem H F ∧ M.mem p H)
     (insert : ∀ F p : M.Domain, ∃ H, ∀ q, M.mem q H ↔ M.mem q F ∨ q = p)
-    {ω W C R ν L P Q z : M.Domain}
+    {ω W C R ν L P Q z}
     (oω : M.IsOrdinal ω) (oz : ∀ x, ¬ M.mem x z)
     (pred : ∀ n, M.mem n ω → n = z ∨ ∃ i, M.mem i ω ∧ M.SuccessorOf n i)
     (ord : ∀ i j, Rd_entry_d i j W ↔ M.mem i ω ∧ M.mem j ω ∧ M.mem i j)
     (oν : M.IsOrdinal ν) (en : Fn0_d ν C L)
     (onto : ∀ x, M.mem x C → ∃ i, M.mem i ν ∧ Rd_entry_d i x L)
     (prod : M.IsCartesianProduct (kpair_interpretation_l M ext pair) P ω C) (power : M.IsPowerSetOf Q P)
-    {Y a : M.Domain} (sub : M.MemberSubset Y C) (aY : M.mem a Y)
+    {Y a} (sub : M.MemberSubset Y C) (aY : M.mem a Y)
     (down : ∀ b, M.mem b Y → ∃ x, M.mem x Y ∧ Rd_entry_d x b R) :
     ∃ f, Fn0_d ω Y f ∧ Wf_desc_d R f := by
   let I := kpair_interpretation_l M ext pair
   -- 限制旧矩形和它的实际幂集，可以在整个 Y 上作有界递归。
-  let δ : Env M 2 := ⟨Fin.cases ω (fun _ => Y),fun _ => a⟩
-  let ψ : UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
-  have read p : ψ.denote δ p ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x Y ∧ KPair_d M p i x := by
-    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l ext]; rfl
-  obtain_dep ⟨P',hP'⟩ := sep ψ δ P
+  obtainₛ P', hP' := ⟪p ∈ P | ∃ i ∈ ω, ∃ x ∈ Y, KPair_d(p, i, x)⟫ via sep
   have product : M.IsCartesianProduct I P' ω Y := fun p => (hP' p).trans
-    ((and_congr_right fun _ => read p).trans ⟨And.right,fun ⟨i,iw,x,xY,c⟩ =>
+    (⟨And.right,fun ⟨i,iw,x,xY,c⟩ =>
       ⟨(prod p).mpr ⟨i,iw,x,sub x xY,c⟩,i,iw,x,xY,c⟩⟩)
-  let η : Env M 1 := ⟨fun _ => P',fun _ => P'⟩
-  let χ : UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1)}
-  obtain_dep ⟨Q',hQ'⟩ := sep χ η Q
+  obtainₛ Q', hQ' := ⟪H ∈ Q | H ⊆ P'⟫ via sep
   have pow : M.IsPowerSetOf Q' P' := fun H => (hQ' H).trans
-    ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff (η.push H) .newest (.bound 1)).trans
-      ⟨And.right,fun h => ⟨(power H).mpr (fun p hp => ((hP' p).mp (h p hp)).1),h⟩⟩)
+    ⟨And.right,fun h => ⟨(power H).mpr (fun p hp => ((hP' p).mp (h p hp)).1),h⟩⟩
   -- 每个值的选取只依赖给定前驱以及同一张旧枚举。
   have pick b (bY : M.mem b Y) : ∃ x, Wld_pick_d Y R ν L b x := by
-    let ρ : Env M 4 := ⟨fun i => [Y,R,L,b].get i,fun _ => b⟩
-    let ψ : UnarySchema 4 := {
-      code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 4))
-        (rd_entry0_m .newest (.bound 5) (.bound 3))) }
-    have sat i : ψ.denote ρ i ↔ ∃ x, M.mem x Y ∧ Rd_entry_d i x L ∧ Rd_entry_d x b R := by
-      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ext]; rfl
-    obtain_dep ⟨D,hD⟩ := sep ψ ρ ν
-    have d i : M.mem i D ↔ M.mem i ν ∧ ∃ x, M.mem x Y ∧ Rd_entry_d i x L ∧ Rd_entry_d x b R :=
-      (hD i).trans (and_congr_right fun _ => sat i)
+    obtainₛ D, d := ⟪i ∈ ν | ∃ x ∈ Y, Rd_entry_d(i, x, L) ∧ Rd_entry_d(x, b, R)⟫ via sep
     obtain_dep ⟨x,xY,xb⟩ := down b bY
     obtain_dep ⟨i,iv,ix⟩ := onto x (sub x xY)
     obtain_dep ⟨j,jD,min⟩ := oν.wellOrder.least D (fun k hk => ((d k).mp hk).1) ⟨i,(d i).mpr ⟨iv,x,xY,ix,xb⟩⟩

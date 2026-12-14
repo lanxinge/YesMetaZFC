@@ -10,7 +10,7 @@ import YesMetaZFC.SetTheory.HereditaryCover
 import YesMetaZFC.SetTheory.HereditarySequences
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 有限支撑代表的函数空间与拉回方程
 
@@ -27,7 +27,7 @@ set_predicate Ep_space_d / ep_space_m (κ n D) in M :=
 
 set_predicate Ep_fun_d / ep_fun_m (κ X n f) in M :=
   ⟪∃ D, Ep_space_d(κ, n, D) ∧ jf_fn(D, X, f)⟫
-theorem Ep_fun_d.at_l (hE : Extensional M) {κ X n f D : M.Domain}
+theoremₛ Ep_fun_d.at_l (hE : Extensional M) {κ X n f D : M.Domain}
     (hf : Ep_fun_d κ X n f) (hD : Ep_space_d κ n D) : Fn0_d D X f := by
   obtain_dep ⟨E, hE', hf⟩ := hf
   exact hE.eq_of_same_members E D (fun s => (hE' s).trans (hD s).symm) ▸ hf
@@ -35,13 +35,13 @@ theorem Ep_fun_d.at_l (hE : Extensional M) {κ X n f D : M.Domain}
 set_predicate Ep_pull_d / ep_pull_m (κ X m n q f g) in M :=
   ⟪Ep_fun_d(κ, X, m, f) ∧ Ep_fun_d(κ, X, n, g) ∧
     ∀ s r, jf_fn(n, κ, s) → jf_comp(m, n, κ, q, s, r) → ∀ x, jf_entry(s, x, g) ↔ jf_entry(r, x, f)⟫
-theorem ep_pull_of_comp_l {κ X m n q D E t f g : M.Domain}
+theoremₛ ep_pull_of_comp_l {κ X m n q D E t f g}
     (hD : Ep_space_d κ m D) (hE' : Ep_space_d κ n E) (ht : Fn0_d E D t) (hf : Fn0_d D X f)
     (spec : ∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r)
     (h : Cp0_d E D X t f g) : Ep_pull_d κ X m n q f g :=
   ⟨⟨D, hD, hf⟩, ⟨E, hE', h.1⟩, fun s r hs hr _ => h.value_l ht hf ((spec s r).mpr ⟨(hE' s).mpr hs, hr⟩)⟩
 
-theorem ep_pull_comp_l (hKP : M.Models KP) {κ X m n l q r t f g h : M.Domain}
+theoremₛ ep_pull_comp_l (hKP : M.Models KP) {κ X m n l q r t f g h : M.Domain}
     (hq : Fn0_d m n q) (hr : Fn0_d n l r) (ht : Cp0_d m n l q r t)
     (hfg : Ep_pull_d κ X m n q f g) (hgh : Ep_pull_d κ X n l r g h) : Ep_pull_d κ X m l t f h := by
   refine ⟨hfg.1, hgh.2.1, fun s u hs hu x => ?_⟩
@@ -51,7 +51,7 @@ theorem ep_pull_comp_l (hKP : M.Models KP) {κ X m n l q r t f g h : M.Domain}
   subst w
   exact (hgh.2.2 s v hs hv x).trans (hfg.2.2 v u hv.1 hw x)
 
-theorem ep_pull_id_l (hE : Extensional M) {κ X n q f : M.Domain} (hf : Ep_fun_d κ X n f)
+theoremₛ ep_pull_id_l (hE) {κ X n q f} (hf)
     (idq : ∀ i j, Rd_entry_d i j q → i = j) : Ep_pull_d κ X n n q f f := by
   refine ⟨hf, hf, fun s r hs hr x => ?_⟩
   have e : r = s := hr.1.ext_l hE hs fun i hi => by
@@ -59,7 +59,7 @@ theorem ep_pull_id_l (hE : Extensional M) {κ X n q f : M.Domain} (hf : Ep_fun_d
     exact ⟨y, hiy, (idq i j hij).symm ▸ hjy⟩
   exact e ▸ Iff.rfl
 
-theorem ep_pull_unique_l (hKP : M.Models KP) {κ X Y m n q f g h : M.Domain} (hq : Fn0_d m n q)
+theoremₛ ep_pull_unique_l (hKP) {κ X Y m n q f g h} (hq)
     (hg : Ep_pull_d κ X m n q f g) (hh : Ep_pull_d κ Y m n q f h) : g = h := by
   obtain_dep ⟨E, he, hge⟩ := hg.2.1
   have hhe := hh.2.1.at_l hKP.1 he
@@ -70,7 +70,7 @@ theorem ep_pull_unique_l (hKP : M.Models KP) {κ X Y m n q f g h : M.Domain} (hq
   exact ⟨x, hsx, (hh.2.2 s r ((he s).mp hs) hr x).mpr ((hg.2.2 s r ((he s).mp hs) hr x).mp hsx)⟩
 
 /-- 扩大代表的值域界不改变坐标拉回方程。 -/
-theorem Ep_pull_d.mono_l {κ X Y m n q f g : M.Domain} (h : Ep_pull_d κ X m n q f g)
+theoremₛ Ep_pull_d.mono_l {κ X Y m n q f g} (h : Ep_pull_d κ X m n q f g)
     (sub : M.MemberSubset X Y) : Ep_pull_d κ Y m n q f g :=
   ⟨h.1.imp fun _ hh => ⟨hh.1, hh.2.mono_target_l sub⟩,
     h.2.1.imp fun _ hh => ⟨hh.1, hh.2.mono_target_l sub⟩, h.2.2⟩
@@ -90,10 +90,10 @@ variable {M : Structure.{u}}
 set_predicate Eb_space_d / eb_space_m (κ K n D) in M :=
   ⟪D ⊆ K ∧ ∀ s ∈ K, s ∈ D ↔ jf_fn(n, κ, s)⟫
 
-theorem eb_space_delta_l {d} (κ K n D : Term d) : (eb_space_m κ K n D).IsDelta0 :=
+theoremₛ eb_space_delta_l {d} (κ K n D : Term d) : (eb_space_m κ K n D).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (fn0_delta_l ..)))
 
-theorem eb_space_iff_l (hKP : M.Models KP) {ω κ K n D : M.Domain}
+theoremₛ eb_space_iff_l (hKP : M.Models KP) {ω κ K n D}
     (hK : Fseq_space_d (kp_pair_l hKP) ω κ K) (hn : M.mem n ω) : Eb_space_d κ K n D ↔ Ep_space_d κ n D := by
   have mem s (hs : Fn0_d n κ s) : M.mem s K := (hK s).mpr ⟨n, hn, fn0_function_l hKP hs⟩
   exact ⟨fun h s => ⟨fun hs => (h.2 s (h.1 s hs)).mp hs, fun hs => (h.2 s (mem s hs)).mpr hs⟩,
@@ -105,7 +105,7 @@ set_predicate Eb_node_d / eb_node_m (ω κ L K B J G P u) in M :=
   ⟪∃ a ∈ J, ∃ f ∈ G, eb_pair(u, a, f) ∧
     ∃ n ∈ ω, ∃ D ∈ P, jf_fn(n, L, a) ∧ Eb_space_d(κ, K, n, D) ∧ jf_fn(D, B, f)⟫
 
-theorem eb_node_delta_l {d} (ω κ L K B J G P u : Term d) : (eb_node_m ω κ L K B J G P u).IsDelta0 :=
+theoremₛ eb_node_delta_l {d} (ω κ L K B J G P u : Term d) : (eb_node_m ω κ L K B J G P u).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
     (.conj (fn0_delta_l ..) (.conj (eb_space_delta_l ..) (fn0_delta_l ..)))))))
 
@@ -114,7 +114,7 @@ set_predicate Eb_point_d / eb_point_m (κ B K R m n l r t f g s) in M :=
     jf_comp(m, l, κ, r, s, u) ∧ jf_comp(n, l, κ, t, s, v) ∧
     esp_entry(u, x, f) ∧ esp_entry(v, y, g) ∧ esp_entry(x, y, R)⟫
 
-theorem eb_point_delta_l {d} (κ B K R m n l r t f g s : Term d) : (eb_point_m κ B K R m n l r t f g s).IsDelta0 :=
+theoremₛ eb_point_delta_l {d} (κ B K R m n l r t f g s : Term d) : (eb_point_m κ B K R m n l r t f g s).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (cp0_delta_l ..)
     (.conj (cp0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))
 
@@ -124,7 +124,7 @@ set_predicate Eb_constraint_d / eb_constraint_m (ω κ L B K R a f b g c E) in M
     jf_comp(m, l, L, r, c, a) ∧ jf_comp(n, l, L, t, c, b) ∧
     ∀ s ∈ E, Eb_point_d(κ, B, K, R, m, n, l, r, t, f, g, s)⟫
 
-theorem eb_constraint_delta_l {d} (ω κ L B K R a f b g c E : Term d) : (eb_constraint_m ω κ L B K R a f b g c E).IsDelta0 :=
+theoremₛ eb_constraint_delta_l {d} (ω κ L B K R a f b g c E : Term d) : (eb_constraint_m ω κ L B K R a f b g c E).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (fn0_delta_l ..)
     (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (cp0_delta_l ..)
       (.conj (cp0_delta_l ..) (.forallMem _ (eb_point_delta_l ..)))))))))))
@@ -132,14 +132,14 @@ theorem eb_constraint_delta_l {d} (ω κ L B K R a f b g c E : Term d) : (eb_con
 set_predicate Eb_edge_d / eb_edge_m (ω κ L B J K V R F a f b g) in M :=
   ⟪∃ c ∈ J, ∃ U ∈ V, esp_entry(c, U, F) ∧ ∃ E ∈ U, Eb_constraint_d(ω, κ, L, B, K, R, a, f, b, g, c, E)⟫
 
-theorem eb_edge_delta_l {d} (ω κ L B J K V R F a f b g : Term d) : (eb_edge_m ω κ L B J K V R F a f b g).IsDelta0 :=
+theoremₛ eb_edge_delta_l {d} (ω κ L B J K V R F a f b g : Term d) : (eb_edge_m ω κ L B J K V R F a f b g).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (eb_constraint_delta_l ..))))
 
 set_predicate Eb_link_d / eb_link_m (ω κ L B J K V R F G u v) in M :=
   ⟪∃ a ∈ J, ∃ f ∈ G, ∃ b ∈ J, ∃ g ∈ G,
     eb_pair(u, a, f) ∧ eb_pair(v, b, g) ∧ Eb_edge_d(ω, κ, L, B, J, K, V, R, F, a, f, b, g)⟫
 
-theorem eb_link_delta_l {d} (ω κ L B J K V R F G u v : Term d) : (eb_link_m ω κ L B J K V R F G u v).IsDelta0 :=
+theoremₛ eb_link_delta_l {d} (ω κ L B J K V R F G u v : Term d) : (eb_link_m ω κ L B J K V R F G u v).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (eb_edge_delta_l ..))))))
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -155,7 +155,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-private theorem er_omega_closed_l : (Formula.isOmega (.newest : Term 1)).FreeClosed := by
+private theoremₛ er_omega_closed_l : (Formula.isOmega (.newest : Term 1)).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isOmega, Formula.isInductive, Definitional.Formula.FreeClosed]
 
 structure Er_source_d (Ω w κ K X R : M.Domain) : Prop where
@@ -169,13 +169,13 @@ structure Er_source_d (Ω w κ K X R : M.Domain) : Prop where
   collapse : Sc_collapse_d I X R
 
 /-- 任意新的原关系小字母表，直接使用同一全称序列句子。 -/
-theorem Er_source_d.rebase_l {Ω w κ K X R μ : M.Domain} (h : Er_source_d I Ω w κ K X R)
+theoremₛ Er_source_d.rebase_l {Ω w κ K X R μ} (h : Er_source_d I Ω w κ K X R)
     (small : Rf_small_d I X R μ) : ∃ K', Er_source_d I Ω w μ K' X R := by
   obtain_dep ⟨K', finite⟩ := h.sequences.space_l I small.mem_l
   exact_pack ⟨K', h.ext, h.natural, small, finite, h.theory, h.collection, h.sequences, h.collapse⟩
 
 /-- 原关系源沿实际全初等图回拉；新有限空间由全称序列句子自动给出。 -/
-theorem Er_source_d.pull_l (hZF : M.Models ZF) {Ω w v κ μ K c d X R Y S j : M.Domain}
+theoremₛ Er_source_d.pull_l (hZF : M.Models ZF) {Ω w v κ μ K c d X R Y S j}
     (hΩ : M.IsOmega Ω) (h : Er_source_d I Ω v μ K Y S)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (map : Smap_d I Ω c d X Y j)
     (hw : M.PairMember I w v j) (hκ : M.PairMember I κ μ j) : ∃ L, Er_source_d I Ω w κ L X R := by
@@ -206,7 +206,7 @@ theorem Er_source_d.pull_l (hZF : M.Models ZF) {Ω w v κ μ K c d X R Y S j : M
     seq, by balance [Iff.mpr, sc_collapse_iff_l, h.collapse]⟩
 
 /-- 传递隶属实例中的自然数解释由实际背景 ω 给出。 -/
-theorem Er_source_d.of_mem_l (hE : Extensional M) {ω c κ K X R : M.Domain}
+theoremₛ Er_source_d.of_mem_l (hE : Extensional M) {ω c κ K X R}
     (hω : M.IsOmega ω) (trans : M.TransitiveSet X) (model : Smem_d I c X R) (hw : M.mem ω X)
     (small : Rf_small_d I X R κ) (finite : Sc_fseq_d I ω κ K X R) (theory : Sc_theory_d I ω X R)
     (collection : Sc_collection_d I ω X R) (sequences : Sc_sequences_d I ω X R) (collapse : Sc_collapse_d I X R) :
@@ -219,26 +219,26 @@ theorem Er_source_d.of_mem_l (hE : Extensional M) {ω c κ K X R : M.Domain}
     ((Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l trans nx hE ⟨ω, hw⟩ hω))
 
 /-- 完整自然数坐标确定后继源的真实自然数对象。 -/
-theorem Er_source_d.of_layer_l (hKP : M.Models KP) {Ω w κ K X R z : M.Domain} (hΩ : M.IsOmega Ω)
+theoremₛ Er_source_d.of_layer_l (hKP : M.Models KP) {Ω w κ K X R z} (hΩ)
     (ext : Rf_ext_d I X R) (numbers : Rr_layer_d I Ω X R w z)
-    (small : Rf_small_d I X R κ) (finite : Sc_fseq_d I w κ K X R) (theory : Sc_theory_d I Ω X R)
-    (collection : Sc_collection_d I Ω X R) (sequences : Sc_sequences_d I w X R) (collapse : Sc_collapse_d I X R) :
+    (small) (finite : Sc_fseq_d I w κ K X R) (theory : Sc_theory_d I Ω X R)
+    (collection : Sc_collection_d I Ω X R) (sequences : Sc_sequences_d I w X R) (collapse) :
     Er_source_d I Ω w κ K X R := by
   refine_pack ⟨ext, ?_, small, finite, theory, collection, sequences, collapse⟩
   let nx : ∃ x, M.mem x X := ⟨w, numbers.member⟩
   apply (rr_truth_native_l I nx (Formula.isOmega .newest) er_omega_closed_l (fun _ => ⟨w, numbers.member⟩)).mpr
   balance [Iff.mpr, Formula.satisfies_isOmega_iff, numbers.omega_l, ext.native_l]
 
-private theorem ep_closure_closed_l : (Definitional.Formula.conj sc_algebra_m sc_collapse_m).FreeClosed :=
+private theoremₛ ep_closure_closed_l : (Definitional.Formula.conj sc_algebra_m sc_collapse_m).FreeClosed :=
   ⟨sc_algebra_closed_l, sc_collapse_closed_l⟩
 
 set_predicate Ep_closure_native_d / ep_closure_m (X R) in M using I :=
   ⟪rr_rel_anchor_sat_l[⟨.conj sc_algebra_m sc_collapse_m,ep_closure_closed_l⟩] (X,R,rowₛ[])⟫
 
-@[simp] theorem ep_closure_free_closed_l {d} (X R : Term d) (hx : X.freeSupport = []) (hr : R.freeSupport = []) :
+@[simp] theoremₛ ep_closure_free_closed_l {d} (X R : Term d) (hx : X.freeSupport = []) (hr : R.freeSupport = []) :
     (ep_closure_m X R).FreeClosed := rr_rel_closed_l _ _ ep_closure_closed_l X R Fin.elim0 hx hr (fun i => Fin.elim0 i)
 
-private theorem er_closure_sat_l {d} (ρ : Env M d) (X R : Term d) (nx : ∃ x, M.mem x (X.eval ρ)) :
+private theoremₛ er_closure_sat_l .. (ρ : Env M d) (X R) (nx : ∃ x, M.mem x (X.eval ρ)) :
     Formula.satisfies ρ (ep_closure_m X R) ↔
       (∀ ny : ∃ x, M.mem x (X.eval ρ), ∀ η : Env (smdl_structure_l I (R := R.eval ρ) ny) 0,
         Formula.satisfies η sc_algebra_m) ∧ Sc_collapse_d I (X.eval ρ) (R.eval ρ) := by
@@ -255,8 +255,8 @@ private theorem er_closure_sat_l {d} (ρ : Env M d) (X R : Term d) (nx : ∃ x, 
 set_predicate Er_natural_d / er_natural_m (X R w) in M using I, er_omega_closed_l :=
   ⟪rr_truth_sat_l(X, R, constₛ(1, w))⟫
 
-@[simp] theorem er_natural_closed_l {d} (X R w : Term d)
-    (hx : X.freeSupport = []) (hr : R.freeSupport = []) (hw : w.freeSupport = []) :
+@[simp] theoremₛ er_natural_closed_l .. (X R w : Term d)
+    (hx hr) (hw : w.freeSupport = []) :
     (er_natural_m X R w).FreeClosed := by balance [er_natural_m_freeClosed]
 
 set_predicate Er_source_native_d / er_source_m (Ω w κ K X R) in M using I satisfies er_source_native_read_l :=
@@ -265,7 +265,7 @@ set_predicate Er_source_native_d / er_source_m (Ω w κ K X R) in M using I sati
     sc_sequences0_sat_l(w,X,R)⟫
 
 /-- 原关系源整体可进入有限历史；两种自然数参数分别保存。 -/
-theorem er_source_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Ω w κ K X R : Term d) :
+theoremₛ er_source_sat_l (hE) .. (ρ) (Ω w κ K X R : Term d) :
     Formula.satisfies ρ (er_source_m Ω w κ K X R) ↔
       Er_source_d I (Ω.eval ρ) (w.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
   have natural : Formula.satisfies ρ (er_natural_m X R w) ↔
@@ -306,27 +306,27 @@ structure Ep_source_d (I : kpair_convention_l.Interpretation M) (ω κ K X R : M
   cardinal_mem : M.mem κ X
   code : ∃ c, Smem_d I c X R
 
-theorem Ep_source_d.algebra_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
+theoremₛ Ep_source_d.algebra_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
     {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) : Sc_algebra_d X := by
   obtain_dep ⟨c, model⟩ := h.code
   balance [h.theory.algebra_l, h.transitive]
 
 /-- 字面大小界仅在实际传递隶属实例中读取。 -/
-theorem Ep_source_d.cardinal_small_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
-    {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) : Sc_small_d X κ := by
+theoremₛ Ep_source_d.cardinal_small_l (hKP) {I}
+    {ω κ K X R} (h) : Sc_small_d X κ := by
   obtain_dep ⟨c, model⟩ := h.code
   balance [Iff.mp, rf_small_mem_l, h.transitive, h.cardinal_mem, h.cardinal_small]
 
 /-- 指定有限空间通过实际隶属实例读取；完整性来自有限图闭包。 -/
-theorem Ep_source_d.finite_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
-    {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) : Fseq_space_d (kp_pair_l hKP) ω κ K := by
+theoremₛ Ep_source_d.finite_l (hKP) {I}
+    {ω κ K X R} (h) : Fseq_space_d (kp_pair_l hKP) ω κ K := by
   obtain_dep ⟨c, model⟩ := h.code
   have a := h.algebra_l hKP
   exact (sc_fseq_mem_l I hKP h.omega h.transitive model h.omega_mem h.cardinal_mem h.finite.mem_l a.pair a.union).mp h.finite
 
 /-- 传递隶属实例把原关系中的有限列句子读为实际空间与编号。 -/
-theorem Ep_source_d.sequences_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
-    {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) :
+theoremₛ Ep_source_d.sequences_l (hKP) {I}
+    {ω κ K X R} (h) :
     (∀ A, M.mem A X → ∃ K, M.mem K X ∧ Fseq_space_d (kp_pair_l hKP) ω A K) ∧
     (∀ A K μ e, M.mem A X → M.mem K X → M.mem μ X → M.mem e X →
       Fseq_space_d (kp_pair_l hKP) ω A K → M.MemberSubset ω μ → Sc_index_d μ A e →
@@ -336,14 +336,14 @@ theorem Ep_source_d.sequences_l (hKP : M.Models KP) {I : kpair_convention_l.Inte
   exact (sc_sequences_mem_l I hKP h.omega h.transitive model h.omega_mem a.pair a.union).mp h.sequences
 
 /-- 新字母表的小性由源内实际单射给出。 -/
-theorem Ep_source_d.rebase_l {I : kpair_convention_l.Interpretation M} {ω κ K X R μ : M.Domain}
-    (h : Ep_source_d I ω κ K X R) (hμ : M.mem μ X) (hωμ : M.MemberSubset ω μ) (small : Rf_small_d I X R μ) :
+theoremₛ Ep_source_d.rebase_l {I} {ω κ K X R μ}
+    (h) (hμ : M.mem μ X) (hωμ : M.MemberSubset ω μ) (small : Rf_small_d I X R μ) :
     ∃ K', Ep_source_d I ω μ K' X R := by
   obtain_dep ⟨K', core⟩ := h.toEr_source_d.rebase_l I small
   exact_pack ⟨K', core, h.omega, hωμ, h.transitive, h.omega_mem, hμ, h.code⟩
 
 /-- 全部内部有限 κ 列具有源内的同一 κ 编号。 -/
-theorem Ep_source_d.finite_index_l (hZF : M.Models ZF) {ω κ K X R : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+theoremₛ Ep_source_d.finite_index_l (hZF : M.Models ZF) {ω κ K X R} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hκ : M.IsOrdinal κ) : ∃ e, M.mem e X ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) e K κ := by
   obtain_dep ⟨c, hc⟩ := source.code
   obtain_dep ⟨f, hf, fn, graph⟩ := sc_identity_l hZF source.omega source.transitive hc source.theory source.cardinal_mem
@@ -353,7 +353,7 @@ theorem Ep_source_d.finite_index_l (hZF : M.Models ZF) {ω κ K X R : M.Domain} 
   obtain_dep ⟨e, he, index⟩ := (source.sequences_l (ZF.modelsKP hZF)).2 κ K κ f source.cardinal_mem source.finite.mem_l source.cardinal_mem hf (source.finite_l (ZF.modelsKP hZF)) source.below idx
   balance [index.restrict_l, source.omega, source.transitive, source.theory, source.finite.mem_l, source.cardinal_mem]
 
-theorem Ep_source_d.space_l (hZF : M.Models ZF) {ω κ K X R n : M.Domain}
+theoremₛ Ep_source_d.space_l (hZF) {ω κ K X R n}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) : ∃ D, M.mem D X ∧ Ep_space_d κ n D := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨c, hm⟩ := h.code
@@ -366,25 +366,25 @@ theorem Ep_source_d.space_l (hZF : M.Models ZF) {ω κ K X R n : M.Domain}
   exact (and_congr_right fun _ => sat).trans ⟨And.right, fun hs =>
     ⟨((h.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, by balance [fn0_function_l]⟩, hs⟩⟩
 
-theorem Ep_source_d.space_mem_l (hZF : M.Models ZF) {ω κ K X R n D : M.Domain}
-    (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D) : M.mem D X := by
+theoremₛ Ep_source_d.space_mem_l (hZF) {ω κ K X R n D}
+    (h hn) (hD : Ep_space_d κ n D) : M.mem D X := by
   obtain_dep ⟨E, he, hs⟩ := h.space_l hZF hn
   exact hZF.1.eq_of_same_members E D (fun s => (hs s).trans (hD s).symm) ▸ he
 
-theorem Ep_source_d.uniform_l (hZF : M.Models ZF) {ω κ K X R n D : M.Domain}
-    (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D) :
+theoremₛ Ep_source_d.uniform_l (hZF) ..
+    (h hn hD) :
     Sc_uniform_d (kp_pair_l (ZF.modelsKP hZF)) ω X R D := by
   obtain_dep ⟨c, hc⟩ := h.code
   exact (sc_collection_mem_l _ (ZF.modelsKP hZF) h.transitive hc).mp h.collection D (h.space_mem_l hZF hn hD)
     ((h.sequences.small_l hZF h.omega h.transitive hc h.theory h.omega_mem h.cardinal_mem h.finite.mem_l (h.finite_l (ZF.modelsKP hZF)) (h.cardinal_small_l (ZF.modelsKP hZF))).mono_l
       (fun s hs => ((h.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hs)⟩))
 
-theorem Ep_source_d.function_l (hZF : M.Models ZF) {ω κ K X R D f : M.Domain}
-    (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hf : M.mem f X)
+theoremₛ Ep_source_d.function_l (hZF) {ω κ K X R D f}
+    (h) (hf : M.mem f X)
     (hF : Fn0_d D X f) : Sfun_d X D f := sc_function_domain_l (h.algebra_l (ZF.modelsKP hZF)) hf hF
 
-theorem Ep_source_d.projection_l (hZF : M.Models ZF) {ω κ K X R m n q D E : M.Domain}
-    (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hm : M.mem m ω) (hn : M.mem n ω)
+theoremₛ Ep_source_d.projection_l (hZF) {ω κ K X R m n q D E}
+    (h) (hm : M.mem m ω) (hn)
     (hq : Fn0_d m n q) (hD : Ep_space_d κ m D) (hE : Ep_space_d κ n E) :
     ∃ t, M.mem t X ∧ Fn0_d E D t ∧ ∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r := by
   obtain_dep ⟨c, hM⟩ := h.code
@@ -394,9 +394,8 @@ theorem Ep_source_d.projection_l (hZF : M.Models ZF) {ω κ K X R m n q D E : M.
     (h.transitive ω h.omega_mem m hm) (h.transitive ω h.omega_mem n hn) h.cardinal_mem hqX
     (h.space_mem_l hZF hn hE) hq hD hE
 
-theorem Ep_source_d.family_l (hZF : M.Models ZF) {ω κ K X R m n q D E F G : M.Domain}
-    (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hm : M.mem m ω) (hn : M.mem n ω)
-    (hq : Fn0_d m n q) (hD : Ep_space_d κ m D) (hE : Ep_space_d κ n E)
+theoremₛ Ep_source_d.family_l (hZF) {ω κ K X R m n q D E F G}
+    (h hm hn hq) (hD : Ep_space_d κ m D) (hE)
     (hF : ∀ f, M.mem f F ↔ M.mem f X ∧ Fn0_d D X f) (hG : ∀ g, M.mem g G ↔ M.mem g X ∧ Fn0_d E X g) :
     ∃ t P, M.mem t X ∧ Fn0_d E D t ∧
       (∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r) ∧
@@ -408,9 +407,8 @@ theorem Ep_source_d.family_l (hZF : M.Models ZF) {ω κ K X R m n q D E F G : M.
     (h.space_mem_l hZF hn hE) (h.space_mem_l hZF hm hD) htX ht hF hG
   exact_pack ⟨t, P, htX, ht, spec, hp, hs⟩
 
-theorem Ep_source_d.model_l (hZF : M.Models ZF) {ω κ K X R n D U : M.Domain}
-    (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω)
-    (hD : Ep_space_d κ n D) (hU : FilterZF.Base_d (ℳ := M) D U) (S : M.Domain) : ∃ G c p C T,
+theoremₛ Ep_source_d.model_l (hZF) {ω κ K X R n D U}
+    (h hn hD) (hU : FilterZF.Base_d (ℳ := M) D U) (S : M.Domain) : ∃ G c p C T,
       (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f) ∧
       Rp_model_d (kp_pair_l (ZF.modelsKP hZF)) D X U S c G p C T := by
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -420,7 +418,7 @@ theorem Ep_source_d.model_l (hZF : M.Models ZF) {ω κ K X R n D U : M.Domain}
   exact rp_family_model_l I hZF hU hfX (hf.mono_target_l (h.transitive A hAX)) S
 
 /-- 正则 Hχ 给出初始源理论及全部字母表的实际有限序列空间。 -/
-theorem ep_source_of_h_l (hZFC : M.Models ZFC) {ω κ K χ X : M.Domain}
+theoremₛ ep_source_of_h_l (hZFC : M.Models ZFC) {ω κ K χ X}
     (hω : M.IsOmega ω) (hωκ : M.MemberSubset ω κ)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)
     (hX : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ X) (hωX : M.mem ω X) (hκX : M.mem κ X)
@@ -440,8 +438,8 @@ theorem ep_source_of_h_l (hZFC : M.Models ZFC) {ω κ K χ X : M.Domain}
   exact_pack ⟨R, core, hω, hωκ, ht, hωX, hκX, c, hc, hr⟩
 
 /-- 传递初等后继在任意源内小参数 κ′ 上重新成为源；无需 κ′ 在旧嵌入的像中。 -/
-theorem Ep_source_d.successor_l (hZF : M.Models ZF) {ω κ K X R c d N W j κ' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+theoremₛ Ep_source_d.successor_l (hZF) {ω κ K X R c d N W j κ'}
+    (source)
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N W) (hN : M.TransitiveSet N)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X N j)
@@ -459,16 +457,16 @@ theorem Ep_source_d.successor_l (hZF : M.Models ZF) {ω κ K X R c d N W j κ' :
   exact_pack ⟨K', core, source.omega, hωκ, hN, hωN, hκ, d, hn⟩
 
 /-- 自动覆盖指定参数，并包含有限 κ 幂的全部子集；可分别用作所属模型与施加源。 -/
-theorem ep_source_exists_l (hZFC : M.Models ZFC) (A : M.Domain) {ω κ : M.Domain}
-    (hω : M.IsOmega ω) (hωκ : M.MemberSubset ω κ) :
+theoremₛ ep_source_exists_l (hZFC) (A : M.Domain) {ω κ}
+    (hω hωκ) :
     ∃ K X R, Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R ∧ M.mem A X ∧
       ∀ n D B, M.mem n ω → Ep_space_d κ n D → M.MemberSubset B D → M.mem B X := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain_dep ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) κ K
-  obtain_dep ⟨B, hB⟩ := KP.exists_pair (ZF.modelsKP hZF) ω A
-  obtain_dep ⟨Q, hQ⟩ := KP.exists_pair (ZF.modelsKP hZF) B P
+  obtainₛ P, hP := ⟪{κ, K}⟫
+  obtainₛ B, hB := ⟪{ω, A}⟫
+  obtainₛ Q, hQ := ⟪{B, P}⟫
   obtain_dep ⟨χ, X, hχ, hωχ, hX, hQX⟩ := ZFC.h_cover_l I hZFC hω Q
   have ht := ZF.h_transitive_l I hZF hX
   have hBX := ht Q hQX B ((hQ B).mpr (Or.inl rfl))
@@ -505,7 +503,7 @@ structure Eb_pool_d (ω κ L X B J K P G A : M.Domain) : Prop where
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_indices_mem_l {ω κ K X R L J : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
+theoremₛ ep_indices_mem_l {ω κ K X R L J} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (hL : M.mem L X) (indices : ∀ a, M.mem a J ↔ Ei_d ω L a) : M.mem J X := by
   obtain_dep ⟨S, hS, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
   obtain_dep ⟨c, code⟩ := source.code
@@ -522,9 +520,9 @@ theorem ep_indices_mem_l {ω κ K X R L J : M.Domain} (source : Ep_source_d (kp_
       ⟨n, hn.1, by balance [fn0_function_l, hn.2.1]⟩), h⟩⟩)
   exact eq ▸ hJ'
 
-theorem eb_pool_l {ω κ K X R L J B : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (power : Sc_power_d X) (hL : M.mem L X) (hB : M.mem B X)
-    (indices : ∀ a, M.mem a J ↔ Ei_d ω L a) : ∃ P G A, Eb_pool_d ω κ L X B J K P G A := by
+theoremₛ eb_pool_l {ω κ K X R L J B} (source)
+    (power : Sc_power_d X) (hL) (hB : M.mem B X)
+    (indices) : ∃ P G A, Eb_pool_d ω κ L X B J K P G A := by
   obtain_dep ⟨c, code⟩ := source.code
   have hJ := ep_indices_mem_l hZF source hL indices
   obtain_dep ⟨P, hP, subsets⟩ := power K source.finite.mem_l
@@ -545,7 +543,7 @@ theorem eb_pool_l {ω κ K X R L J B : M.Domain} (source : Ep_source_d (kp_pair_
   exact (spec u).trans ((and_congr_right fun _ => readₛ eb_node_sat_l hZF.1 ..).trans
     ⟨And.right, fun h => ⟨h.elim (fun a ha => ha.2.elim (fun f hf => (pair u).mpr ⟨a, ha.1, f, hf.1, hf.2.1⟩)), h⟩⟩)
 
-theorem Eb_pool_d.read_l (hKP : M.Models KP) {ω κ K X L B J P G A u : M.Domain}
+theoremₛ Eb_pool_d.read_l (hKP : M.Models KP) {ω κ K X L B J P G A u}
     (finite : Fseq_space_d (kp_pair_l hKP) ω κ K)
     (pool : Eb_pool_d ω κ L X B J K P G A) (hu : M.mem u A) : ∃ n a D f,
       M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ M.mem f X ∧ Fn0_d D B f ∧ KPair_d M u a f := by
@@ -553,9 +551,8 @@ theorem Eb_pool_d.read_l (hKP : M.Models KP) {ω κ K X L B J P G A u : M.Domain
   exact_pack ⟨n, a, D, f, hn, ha, hna, by balance [Iff.mp, eb_space_iff_l] ,
     ((pool.graphs f).mp hf).1, fn, pair⟩
 
-theorem Eb_pool_d.node_l (hKP : M.Models KP) {ω κ K X L B J P G A n a D f u : M.Domain}
-    (finite : Fseq_space_d (kp_pair_l hKP) ω κ K)
-    (pool : Eb_pool_d ω κ L X B J K P G A) (hn : M.mem n ω) (ha : M.mem a J) (fn : Fn0_d n L a)
+theoremₛ Eb_pool_d.node_l (hKP) {ω κ K X L B J P G A n a D f u}
+    (finite pool) (hn : M.mem n ω) (ha : M.mem a J) (fn : Fn0_d n L a)
     (space : Ep_space_d κ n D) (hD : M.mem D X) (hf : M.mem f X) (ff : Fn0_d D B f) (hu : KPair_d M u a f) : M.mem u A := by
   have dk s (hs : M.mem s D) : M.mem s K := (finite s).mpr ⟨n, hn, fn0_function_l hKP ((space s).mp hs)⟩
   exact (pool.nodes u).mpr ⟨a, ha, f, (pool.graphs f).mpr ⟨hf, fun p hp =>
@@ -576,7 +573,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 测度图的支撑与有限 κ 列给出统一秩界，故整张扩展器属于原极限秩层。 -/
-theorem Em_family_d.rank_mem_l (hZF : M.Models ZF) {ω κ L F δ X : M.Domain}
+theoremₛ Em_family_d.rank_mem_l (hZF : M.Models ZF) {ω κ L F δ X}
     (family : Em_family_d ω κ L F) (graph : M.IsSetRelation (kp_pair_l (ZF.modelsKP hZF)) F)
     (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (hωX : M.mem ω X) (hκX : M.mem κ X) (hLX : M.mem L X) : M.mem F X := by
@@ -585,8 +582,8 @@ theorem Em_family_d.rank_mem_l (hZF : M.Models ZF) {ω κ L F δ X : M.Domain}
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω L
   have hKX := ZF.v_fseq_mem_l I hZF hX hδ hω hωX hκX hK
   have hSX := ZF.v_fseq_mem_l I hZF hX hδ hω hωX hLX hS
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF K
-  obtain_dep ⟨Q, hQ⟩ := ZF.exists_powerSet hZF P
+  obtainₛ P, hP := ⟪𝒫(K)⟫
+  obtainₛ Q, hQ := ⟪𝒫(P)⟫
   have hQX := v_power_mem_l I hX hδ (v_power_mem_l I hX hδ hKX hP) hQ
   obtain_dep ⟨B, hB, hSB, hQB⟩ := v_joint_bound_l I hX hSX hQX
   apply v_relation_mem_l I hX hδ hB
@@ -598,8 +595,8 @@ theorem Em_family_d.rank_mem_l (hZF : M.Models ZF) {ω κ L F δ X : M.Domain}
   exact (hP A).mpr (fun s hs => (hK s).mpr ⟨n, hn,
     fn0_function_l (ZF.modelsKP hZF) ((hd s).mp (hu.1.1 A hA s hs))⟩)
 
-theorem ep_regular_source_l (hZFC : M.Models ZFC) {ω δ V κ K : M.Domain}
-    (hω : M.IsOmega ω) (hωδ : M.mem ω δ)
+theoremₛ ep_regular_source_l (hZFC : M.Models ZFC) {ω δ V κ K}
+    (hω) (hωδ : M.mem ω δ)
     (hr : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hV : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ V)
     (hκ : M.mem κ δ) (hωκ : M.MemberSubset ω κ)
@@ -639,7 +636,7 @@ set_predicate Ep_source_native_d / ep_source_m (ω κ K X R) in M using hKP, hKP
     ω ⊆ κ ∧ (∃ c, Smem_d(c, X, R)) ∧
     er_source_sat_l(ω, ω, κ, K, X, R)⟫
 
-theorem ep_source_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
+theoremₛ ep_source_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
     Formula.satisfies ρ (ep_source_m ω κ K X R) ↔ Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
   rw [ep_source_read_l hKP]
   exact ⟨fun ⟨hw, ht, hω, hκ, below, model, core⟩ => ⟨core, hw, below, ht, hω, hκ, model⟩,
@@ -668,7 +665,7 @@ noncomputable def Eb_trace_d (ω κ L K X F m D E a f Z : M.Domain) : Prop := �
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem eb_trace_l {ω κ K L X R F J m D E a f : M.Domain}
+theoremₛ eb_trace_l {ω κ K L X R F J m D E a f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hL : M.mem L X) (hF : M.mem F X)
     (indices : ∀ s, M.mem s J ↔ Ei_d ω L s) (ha : M.mem a J)
     (hm : M.mem m ω) (hE : Ep_space_d κ m E) (hfX : M.mem f X) (ff : Fn0_d D X f) :

@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Parameters
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Relative
 /-! # OD[A] 与 OD(A) 的统一内部参数域
@@ -17,7 +17,7 @@ variable {M : Structure.{u}}
 set_predicate Oa_seq_d / oa_seq_m (A s) in M :=
   ⟪∃ ω n, Formula.satisfies_isOmega_iff(ω) ∧ n ∈ ω ∧ fn0_sat_l(n, A, s)⟫
 
-theorem oa_seq_decode_l (hZF : M.Models ZF) {ω A s} (hω : M.IsOmega ω) : Oa_seq_d A s ↔
+theoremₛ oa_seq_decode_l (hZF : M.Models ZF) {ω A s} (hω : M.IsOmega ω) : Oa_seq_d A s ↔
     ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) s n A := by
   constructor
   · rintro ⟨v, n, hv, hn, hf⟩
@@ -29,41 +29,41 @@ set_predicate Oa_param_d / oa_param_m (A p) in M using hE :=
   ⟪if k then (∃ s, Oa_seq_d(A, s) ∧ kpair_sat_l(p, A, s))
     else Formula.satisfies_extensionalEq_iff_eq(p, A)⟫
 
-@[simp] theorem oa_param_closed_l {d} (k : Bool) (A p : Term d) (hA : A.freeSupport = []) (hp : p.freeSupport = []) :
+@[simp] theoremₛ oa_param_closed_l {d} (k : Bool) (A p : Term d) (hA : A.freeSupport = []) (hp : p.freeSupport = []) :
     (oa_param_m k A p).FreeClosed := by cases k <;> simp -implicitDefEqProofs [oa_param_m, Definitional.Formula.FreeClosed, hA, hp]
 
 variable (hE : Extensional M) (k : Bool) in
 set_predicate Oa_d / oa_m (A x) in M using hE :=
   ⟪∃ p, Oa_param_d[k] (A, p) ∧ ob_sat_l(p, x)⟫
 
-@[simp] theorem oa_closed_l {d} (k : Bool) (A x : Term d) (hA : A.freeSupport = []) (hx : x.freeSupport = []) :
+@[simp] theoremₛ oa_closed_l .. (k) (A x : Term d) (hA) (hx : x.freeSupport = []) :
     (oa_m k A x).FreeClosed := by simp -implicitDefEqProofs [oa_m, Definitional.Formula.FreeClosed, hA, hx]
 
-theorem oa_bracket_l {A x : M.Domain} : Oa_d false A x ↔ Ob_d A x :=
+theoremₛ oa_bracket_l {A x : M.Domain} : Oa_d false A x ↔ Ob_d A x :=
   ⟨fun ⟨p, hp, h⟩ => (show p = A from hp) ▸ h, fun h => ⟨A, rfl, h⟩⟩
 
 /-- 圆括号的陈述：整个 A 加一条内部有限 A 参数列。 -/
 noncomputable abbrev Op_d (A x : M.Domain) := Oa_d true A x
-theorem op_statement_l (hZF : M.Models ZF) {ω A x} (hω : M.IsOmega ω) : Op_d A x ↔
+theoremₛ op_statement_l (hZF) {ω A x} (hω) : Op_d A x ↔
     ∃ n s p, M.mem n ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) s n A ∧
       KPair_d M p A s ∧ Ob_d p x := by
   exact ⟨fun ⟨p, ⟨s, hs, hp⟩, hx⟩ => ((oa_seq_decode_l hZF hω).mp hs).elim fun n hn =>
       ⟨n, s, p, hn.1, hn.2, hp, hx⟩,
     fun ⟨n, s, p, hn, hs, hp, hx⟩ => ⟨p, ⟨s, (oa_seq_decode_l hZF hω).mpr ⟨n, hn, hs⟩, hp⟩, hx⟩⟩
 
-theorem oa_seed_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) :
+theoremₛ oa_seed_l (hZF k) (A : M.Domain) :
     ∃ p, Oa_param_d k A p ∧ Ob_d p A := by
   cases k with
   | false => exact ⟨A, rfl, ob_parameter_l hZF A⟩
   | true =>
-    obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+    obtainₛ ω, hω := ⟪ωₛ[M]⟫
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
     obtain_dep ⟨p, hp⟩ := (kp_pair_l (ZF.modelsKP hZF)).total A e
     have hs : Oa_seq_d A e := ⟨ω, e, hω, heω,
       (fun z hz => (he z hz).elim), (fun z hz => (he z hz).elim), (fun z hz => (he z hz).elim)⟩
     exact ⟨p, ⟨e, hs, hp⟩, (ob_pair_components_l hZF p (ob_parameter_l hZF p) hp).1⟩
 
-theorem oa_of_ob_l (hZF : M.Models ZF) (k : Bool) {A x : M.Domain} (h : Ob_d A x) : Oa_d k A x := by
+theoremₛ oa_of_ob_l (hZF k) {A x : M.Domain} (h : Ob_d A x) : Oa_d k A x := by
   obtain_dep ⟨p, hp, ha⟩ := oa_seed_l hZF k A
   exact ⟨p, hp, ob_trans_l hZF ha h⟩
 
@@ -77,7 +77,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
+theoremₛ oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
     (hp : Oa_param_d k A p) (hq : Oa_param_d k A q) :
     ∃ r, Oa_param_d k A r ∧ Ob_d r p ∧ Ob_d r q := by
   cases k with
@@ -88,7 +88,7 @@ theorem oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
   | true =>
     obtain_dep ⟨s, hs, hp⟩ := hp
     obtain_dep ⟨t, ht, hq⟩ := hq
-    obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+    obtainₛ ω, hω := ⟪ωₛ[M]⟫
     let I := kp_pair_l (ZF.modelsKP hZF)
     obtain_dep ⟨n, hn, hs⟩ := (oa_seq_decode_l hZF hω).mp hs
     obtain_dep ⟨m, hm, ht⟩ := (oa_seq_decode_l hZF hω).mp ht
@@ -114,7 +114,7 @@ theorem oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
     exact ⟨r, ⟨F, (oa_seq_decode_l hZF hω).mpr ⟨l, hl, hF⟩, hr⟩,
       by balance [ob_pair_l] , by balance [ob_pair_l]⟩
 
-theorem oa_finite_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (v : Fin n → M.Domain)
+theoremₛ oa_finite_l (hZF k) (A : M.Domain) {n} (v : Fin n → M.Domain)
     (hv : ∀ i, Oa_d k A (v i)) : ∃ p, Oa_param_d k A p ∧ ∀ i, Ob_d p (v i) := by
   induction n with
   | zero =>
@@ -126,24 +126,24 @@ theorem oa_finite_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (v : Fin n
     obtain_dep ⟨r, hr, hrp, hrq⟩ := oa_common_l hZF k hp hq
     exact ⟨r, hr, Fin.cases (ob_trans_l hZF hrp h0) (fun i => ob_trans_l hZF hrq (h i))⟩
 
-theorem oa_unique_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (φ : UnarySchema n)
+theoremₛ oa_unique_l (hZF k A) {n} (φ : UnarySchema n)
     (ρ : Env M n) (hρ : ∀ i, Oa_d k A (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Oa_d k A x := by
   obtain_dep ⟨p, hp, h⟩ := oa_finite_l hZF k A ρ.bound hρ
   exact ⟨p, hp, by balance [ob_closed_l]⟩
 
-theorem oa_parameter_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : Oa_d k A A :=
+theoremₛ oa_parameter_l (hZF k A) : Oa_d k A A :=
   oa_of_ob_l hZF k (ob_parameter_l hZF A)
 
-theorem oa_ordinal_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {x} (hx : M.IsOrdinal x) : Oa_d k A x := by
+theoremₛ oa_ordinal_l (hZF k A) {x} (hx : M.IsOrdinal x) : Oa_d k A x := by
   balance [oa_of_ob_l, ob_ordinal_l]
 
 /-- A 的每个成员都能作为圆括号参数：用实际单项序列保存它。 -/
-theorem op_member_l (hZF : M.Models ZF) {A a : M.Domain} (ha : M.mem a A) : Op_d A a := by
+theoremₛ op_member_l (hZF) {A a} (ha : M.mem a A) : Op_d A a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+  obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨e, he, heω⟩ := hω.1.1
   obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 e heω
-  obtain_dep ⟨f, hf, hF⟩ := ZF.exists_constantFunction hZF I (source := n) ha
+  obtainₛ f, hf, hF := ⟪n ↦ a⟫ using I via ha
   obtain_dep ⟨p, hp⟩ := I.total A f
   have hfO := (ob_pair_components_l hZF p (ob_parameter_l hZF p) hp).2
   let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 1) }

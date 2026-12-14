@@ -10,14 +10,14 @@ open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem ol_failure_body_closed_l : (Definitional.Formula.neg ol_sentence_body_m).FreeClosed := ol_sentence_body_closed_l
+private theoremₛ ol_failure_body_closed_l : (Definitional.Formula.neg ol_sentence_body_m).FreeClosed := ol_sentence_body_closed_l
 
-private theorem ol_force_failure_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α a : Term n) :
+private theoremₛ ol_force_failure_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω α a : Term n) :
     Formula.satisfies ρ (ol_force_m (.neg ol_sentence_body_m) B R z p ω α a) ↔
       Ol_force_d (.neg ol_sentence_body_m) (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ)
         (ω.eval ρ) (α.eval ρ) (a.eval ρ) := by balance [ol_force_sat_l, ol_failure_body_closed_l]
 
-@[simp] private theorem ol_force_failure_closed_l {n} (B R z p ω α a : Term n)
+@[simp] private theoremₛ ol_force_failure_closed_l .. (B R z p ω α a)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hp : p.freeSupport = [])
     (hw : ω.freeSupport = []) (hα : α.freeSupport = []) (ha : a.freeSupport = []) :
     (ol_force_m (.neg ol_sentence_body_m) B R z p ω α a).FreeClosed := by
@@ -37,7 +37,7 @@ noncomputable def Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Prop 
     ∃ α, M.IsOrdinal α ∧ Ol_rank_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j α) (j T) ∧
       ¬ Ol_sentence_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j α) (j a)
 
-theorem ol_counterexample_of_generic_l (Z : M.Models ZF) {ω T a : M.Domain}
+theoremₛ ol_counterexample_of_generic_l (Z : M.Models ZF) {ω T a}
     (bad : Ol_bad_generic_d Z ω T a) : Ol_counterexample_d ω T a := by
   obtain_dep ⟨B,R,z,O,G,g,b,gb,j,c,α,o,hT,ha⟩ := bad
   let E := preserves_zf_l O Z g
@@ -50,7 +50,7 @@ theorem ol_counterexample_of_generic_l (Z : M.Models ZF) {ω T a : M.Domain}
   exact_pack ⟨B,R,z,p,q,r,α,O,o,(g.proper r gr).1,(g.proper r gr).2,
     (g.proper p gp).1,(g.proper q gq).1,rp,rq,fp,fq⟩
 
-theorem ol_counterexample_read_l (Z : M.Models ZF) {ω T a α B R z : M.Domain}
+theoremₛ ol_counterexample_read_l (Z) {ω T a α B R z}
     (O : Cond_order_d M B R z) {G} (g : Generic_d M B R z G) {b} (gb : G b)
     (j : M.Domain → (extension_l M Z B R z G).Domain)
     (c : ∀ x t, Check_d M b x t → Qval_d M B R z G t (j x))
@@ -65,8 +65,8 @@ theorem ol_counterexample_read_l (Z : M.Models ZF) {ω T a α B R z : M.Domain}
   exact ⟨by balance [Iff.mp, ol_rank_sat_l, E.1] ,
     fun h => (Formula.satisfies_neg_iff _ _).mp ha ((ol_sentence_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mpr h)⟩
 
-theorem ol_invalid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
-    {ω T a : M.Domain} (bad : ¬ Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a) : Ol_bad_generic_d Z ω T a := by
+theoremₛ ol_invalid_generic_l (Z) (d : Nat → M.Domain) (onto : Function.Surjective d)
+    {ω T a} (bad : ¬ Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a) : Ol_bad_generic_d Z ω T a := by
   apply Classical.byContradiction
   intro h
   apply bad

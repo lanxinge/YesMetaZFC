@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 比较同一阶段的各行理想。归属可以在包含该集合的任一行中检验。 -/
-theorem cl_row_ideal_reflect_l {ω Ω z δ a E F N J X i Y U A : M.Domain}
+theoremₛ cl_row_ideal_reflect_l {ω Ω z δ a E F N J X i Y U A}
     (hw : M.IsOmega ω) (h : Cl_row_core_d CM ω Ω z δ a E F N J X)
     (iy : Rd_entry_d i Y N) (iu : Rd_entry_d i U J) (ay : M.mem A Y) :
     (∃ l V, Rd_entry_d l V J ∧ M.mem A V) ↔ M.mem A U := by
@@ -26,12 +26,12 @@ theorem cl_row_ideal_reflect_l {ω Ω z δ a E F N J X i Y U A : M.Domain}
   · exact ((h.link li lw lv iy iu).2.1.1 A av).2
 
 /-- 使用同一原行的极限锥从末端读回元素。两次交换律把种子检验精确运输到末端。 -/
-theorem Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a F' N J X R D C : M.Domain}
+theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a F' N J X R D C}
     (h : Cl_scheduled_endpoint_d CM ω Ω z E P S F T Q G H As L a F' N J X R D C)
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) {J₀ : M.Domain}
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) {J₀}
     (ideal : Id_ideal_d Ω J₀) (bounded : Id_bounded_d Ω J₀) (normal : Id_normal_d Ω J₀)
     (positive : ∀ p W, Rd_entry_d p W S → Id_pos_d Ω J₀ W)
-    {l Y V : M.Domain} (ly : Rd_entry_d l Y N) (lv : Rd_entry_d l V J) : Co_ns_trace0_d V Y J₀ := by
+    {l Y V} (ly : Rd_entry_d l Y N) (lv : Rd_entry_d l V J) : Co_ns_trace0_d V Y J₀ := by
   classical
   have lim := co_hartogs_omega_limit_l K hw hΩ
   have lω := (h.core.models.2 l).mpr ⟨Y,ly⟩
@@ -119,7 +119,7 @@ theorem Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a F'
     exact test.mpr (request A₁ ⟨(rows₁.union A₁).mpr ⟨l,lω,Y₁,lY₁,A₁Y⟩,subset,
       fun l₁ V₂ lv₂ v₂A => bv (reflect.mp ((cl_row_ideal_reflect_l CM hw rows₁.toCl_row_core_d lY₁ lV₁ A₁Y).mp ⟨l₁,V₂,lv₂,v₂A⟩)),
       i,n,p,W,t,s,A,j,pt,pW,wW,it,v,u,w,pack,nA,ikj,((read A A₁).mp AA₁).2⟩)
-  obtain ⟨C₀,comp⟩ := KP.difference_exists_d K C Ω
+  obtainₛ C₀, comp := ⟪z ∈ Ω | z ∉ C⟫
   have cJ := cl_club_complement_ideal_l K lim ideal.1 bounded normal h.club comp
   have tail {i a b : M.Domain} (ia : Rd_entry_d i a H)
       (bC : M.mem b C) (s : M.mem a b) : ∃ k, M.mem i k ∧ Rd_entry_d k b H := by
@@ -185,11 +185,10 @@ theorem Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a F'
       exact (both b).mpr (.inl ((read it pack ij if' AB sub ik kb).2 n p W nA pt pW bW nb))
 
 /-- 背景非平稳理想是上述实际理想对齐的一个实例。 -/
-theorem Cl_scheduled_endpoint_d.ns_trace_l {ω Ω z E P S F T Q G H As L a F' N J X R D C : M.Domain}
-    (h : Cl_scheduled_endpoint_d CM ω Ω z E P S F T Q G H As L a F' N J X R D C)
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) {NS : M.Domain} (ns : Ns_ideal_d Ω NS)
-    {l Y V : M.Domain} (ly : Rd_entry_d l Y N) (lv : Rd_entry_d l V J) : Co_ns_trace0_d V Y NS := by
-  obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I ω
+theoremₛ Cl_scheduled_endpoint_d.ns_trace_l {ω Ω z E P S F T Q G H As L a F' N J X R D C}
+    (h hw hΩ) {NS} (ns : Ns_ideal_d Ω NS)
+    {l Y V} (ly lv) : Co_ns_trace0_d V Y NS := by
+  obtainₛ e, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,id.1⟩ hΩ
   exact h.ideal_trace_l CM hw hΩ (ns_is_ideal_l I Z hw wΩ reg ns)

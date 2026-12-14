@@ -17,7 +17,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP native)
 include trans native
 
 /-- 初等性比较覆盖全部内部公式及赋值，而非只覆盖外部标准公式。 -/
-theorem bh_elem_native_l (w U Z : (𝒩).Domain) (hω : M.IsOmega w.val) :
+theoremₛ bh_elem_native_l (w U Z : (𝒩).Domain) (hω : M.IsOmega w.val) :
     Bh_elem_d J w U Z ↔ Bh_elem_d I w.val U.val Z.val := by
   have full (a : (𝒩).Domain) y : M.mem y a.val ↔ ∃ b : (𝒩).Domain, (𝒩).mem b a ∧ b.val = y :=
     ⟨fun h => ⟨⟨y,trans a.val a.property y h⟩,h,rfl⟩,fun ⟨b,h,eq⟩ => eq ▸ h⟩
@@ -39,8 +39,8 @@ variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)
 include limit rank cover
 
 /-- 实际可数初等捕获端延伸在同一窗口中双向存在。 -/
-theorem bh_extension_native_l (w k K U E Z : (𝒩).Domain)
-    (hω : M.IsOmega w.val) (hwV : M.mem w.val V) (hk : M.IsOrdinal k.val)
+theoremₛ bh_extension_native_l (w k K U E Z : (𝒩).Domain)
+    (hω) (hwV : M.mem w.val V) (hk : M.IsOrdinal k.val)
     (hkV : M.mem k.val V) (hUV : M.mem U.val V) :
     Bh_extension_d J w k K U E Z ↔ Bh_extension_d I w.val k.val K.val U.val E.val Z.val := by
   have count (Y : (𝒩).Domain) (yu : M.MemberSubset Y.val U.val) :
@@ -78,9 +78,7 @@ theorem bh_extension_native_l (w k K U E Z : (𝒩).Domain)
       (capture ⟨Y,hY⟩).mpr cap,⟨β,hβN⟩,⟨P,hPN⟩,hβ,(lowRank _ _ hβ).mpr hP,(endTrace _ _).mpr ending⟩
 
 /-- 完整坏壳判据的绝对性，不把“不存在扩壳”误作向下绝对。 -/
-theorem bh_bad_native_l (w k K U E Z : (𝒩).Domain)
-    (hω : M.IsOmega w.val) (hwV : M.mem w.val V) (hk : M.IsOrdinal k.val)
-    (hkV : M.mem k.val V) (hUV : M.mem U.val V) :
+theoremₛ bh_bad_native_l (w k K U E Z hω hwV hk hkV hUV) :
     Bh_bad_d J w k K U E Z ↔ Bh_bad_d I w.val k.val K.val U.val E.val Z.val := by
   unfold Bh_bad_d
   rw [bh_elem_native_l hZF trans nn native w U Z hω,
@@ -95,9 +93,8 @@ theorem bh_bad_native_l (w k K U E Z : (𝒩).Domain)
       (v_subset_mem_l I rank hUV (elem.subset_l I)) hwV)
 
 /-- 原坏壳集合的全部成员相同；目标之外也没有漏掉的候选小壳。 -/
-theorem bh_badset_native_l (w k K U E A : (𝒩).Domain)
-    (hω : M.IsOmega w.val) (hwV : M.mem w.val V) (hk : M.IsOrdinal k.val)
-    (hkV : M.mem k.val V) (hUV : M.mem U.val V) :
+theoremₛ bh_badset_native_l (w k K U E A : (𝒩).Domain)
+    (hω hwV hk hkV hUV) :
     Bh_badset_d J w k K U E A ↔ Bh_badset_d I w.val k.val K.val U.val E.val A.val := by
   have read (Z : (𝒩).Domain) :=
     bh_bad_native_l hZF trans nn native limit rank cover w k K U E Z hω hwV hk hkV hUV

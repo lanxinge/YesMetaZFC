@@ -29,7 +29,7 @@ noncomputable def eval (r : Nat → Nat) (e : Nat) : Prog → Nat
     let v := eval r e p
     if v = 0 then 0 else if v = 1 then eval r e no else eval r e yes
 
-theorem eval_rec (p : Prog) {g a e : Nat → Nat} (hg : Rec_d g) (ha : Rec_d a) (he : Rec_d e) :
+theoremₛ eval_rec (p : Prog) {g a e} (hg : Rec_d g) (ha : Rec_d a) (he : Rec_d e) :
     Rec_d (fun x => p.eval (fun j => g (pair_l (a x) j)) (e x)) := by
   induction p generalizing e with
   | base f hf => exact (hf.comp_m he).add_m (.const_m 1)
@@ -49,7 +49,7 @@ theorem eval_rec (p : Prog) {g a e : Nat → Nat} (hg : Rec_d g) (ha : Rec_d a) 
     have v := hp he
     exact Rec_d.if_eq_m v (.const_m 0) (.const_m 0) (Rec_d.if_eq_m v (.const_m 1) (hr he) (hq he))
 
-private theorem eval_pos (p : Prog) (r : Nat → Nat) (hr : ∀ x, r x ≠ 0) (e : Nat) : p.eval r e ≠ 0 := by
+private theoremₛ eval_pos (p) (r : Nat → Nat) (hr : ∀ x, r x ≠ 0) (e : Nat) : p.eval r e ≠ 0 := by
   induction p generalizing e with
   | base => simp [eval]
   | call p ih => simp [eval,ih,hr]
@@ -57,11 +57,11 @@ private theorem eval_pos (p : Prog) (r : Nat → Nat) (hr : ∀ x, r x ≠ 0) (e
   | bin f hf p q hp hq => simp [eval,hp,hq]
   | branch p q r hp hq hr => simp [eval,hp]; split <;> simp_all
 
-private theorem append_agree {l m : List Nat} {P : Nat → Prop} (hl : ∀ j ∈ l, P j) (hm : ∀ j ∈ m, P j) :
+private theoremₛ append_agree {l m : List Nat} {P : Nat → Prop} (hl : ∀ j ∈ l, P j) (hm : ∀ j ∈ m, P j) :
     ∀ j ∈ l ++ m, P j := fun j h => (List.mem_append.mp h).elim (hl j) (hm j)
 
 /-- 成功的计算只有有限个实际调用，每次调用都有可用的返回值。 -/
-theorem eval_support (p : Prog) (r : Nat → Nat) (e : Nat) (h : p.eval r e ≠ 0) :
+theoremₛ eval_support (p r e) (h : p.eval r e ≠ 0) :
     ∃ l : List Nat, (∀ j ∈ l, r j ≠ 0) ∧
       ∀ s : Nat → Nat, (∀ j ∈ l, s j = r j) → p.eval s e = p.eval r e := by
   induction p generalizing e with
@@ -108,7 +108,7 @@ noncomputable def run_l (p : Prog) : Nat → Nat → Nat
   | 0, _ => 1
   | k+1, x => p.eval (run_l p k) (pair_l x 0)
 
-private theorem run_pos (p : Prog) (k x : Nat) : p.run_l k x ≠ 0 := by
+private theoremₛ run_pos (p) (k x : Nat) : p.run_l k x ≠ 0 := by
   induction k generalizing x with
   | zero => exact Nat.one_ne_zero
   | succ k h => balance [eval_pos]
@@ -119,7 +119,7 @@ private noncomputable def step (p : Prog) (z : Nat) :=
 
 private noncomputable def table (p : Prog) (b k : Nat) := rounds_l (step p) 1 b b k
 
-private theorem table_rec (p : Prog) {b k : Nat → Nat} (hb : Rec_d b) (hk : Rec_d k) :
+private theoremₛ table_rec (p) {b k} (hb : Rec_d b) (hk : Rec_d k) :
     Rec_d (fun x => table p (b x) (k x)) := by
   have l : Rec_d fst_l := .prim_m .left
   have r : Rec_d snd_l := .prim_m .right
@@ -132,12 +132,12 @@ private theorem table_rec (p : Prog) {b k : Nat → Nat} (hb : Rec_d b) (hk : Re
     simpa only [fst_pair_l,snd_pair_l] using p.eval_rec hl a e
   balance [Rec_d.rounds_m]
 
-private theorem table_next (p : Prog) (b k x : Nat) (h : x < b) :
+private theoremₛ table_next (p) (b k x : Nat) (h : x < b) :
     lookup b (table p b (k+1)) x = p.eval (lookup b (table p b k)) (pair_l x 0) := by
   rw [lookup,ite_eq_left h]
   simp [table,rounds_entry_m _ _ _ _ _ _ h,step]
 
-private theorem table_sound (p : Prog) (b k x : Nat) (h : lookup b (table p b k) x ≠ 0) :
+private theoremₛ table_sound (p b k x) (h : lookup b (table p b k) x ≠ 0) :
     lookup b (table p b k) x = run_l p k x := by
   have mem {t x : Nat} (h : lookup b t x ≠ 0) : x < b := Classical.byContradiction (fun e => h (by simp [lookup,e]))
   induction k generalizing x with
@@ -150,7 +150,7 @@ private theorem table_sound (p : Prog) (b k x : Nat) (h : lookup b (table p b k)
     obtain_dep ⟨l,hl,he⟩ := eval_support p _ _ h
     exact (he (run_l p k) (fun j hj => (ih j (hl j hj)).symm)).symm
 
-private theorem table_complete (p : Prog) (k x : Nat) :
+private theoremₛ table_complete (p k x) :
     ∃ b, ∀ c ≥ b, lookup c (table p c k) x = run_l p k x := by
   induction k generalizing x with
   | zero =>
@@ -175,7 +175,7 @@ private theorem table_complete (p : Prog) (k x : Nat) :
     exact he (lookup c (table p c k)) (hb c (Nat.le_trans (Nat.le_max_left _ _) h))
 
 /-- 有限表的接受证书编译带燃料的递归，即使子调用会改变参数。 -/
-theorem rec_m (p : Prog) : Rec_d (fun z => p.run_l (fst_l z) (snd_l z)) := by
+theoremₛ rec_m (p) : Rec_d (fun z => p.run_l (fst_l z) (snd_l z)) := by
   let k (z : Nat) := fst_l (fst_l (fst_l z))
   let x (z : Nat) := snd_l (fst_l (fst_l z))
   let t (z : Nat) := lookup (snd_l z) (table p (snd_l z) (k z)) (x z)
@@ -209,16 +209,16 @@ noncomputable def value (r : Nat → Nat) (e : Nat) : Prog → Nat
   | .bin f _ p q => f (pair_l (value r e p) (value r e q))
   | .branch p yes no => if value r e p = 0 then value r e no else value r e yes
 
-private theorem total_eval (p : Prog) (r : Nat → Nat) (e : Nat) :
+private theoremₛ total_eval (p r e) :
     p.eval (fun x => r x+1) e = p.value r e+1 := by
   induction p generalizing e <;> simp_all [eval,value]
   split <;> rfl
 
 noncomputable def compute (p : Prog) (k x : Nat) : Nat := p.run_l k x-1
 
-@[simp] theorem compute_zero (p : Prog) (x : Nat) : p.compute 0 x = 0 := rfl
+@[simp] theoremₛ compute_zero (p x) : p.compute 0 x = 0 := rfl
 
-theorem compute_step (p : Prog) (k x : Nat) :
+theoremₛ compute_step (p k x) :
     p.compute (k+1) x = p.value (p.compute k) (pair_l x 0) := by
   have e (j : Nat) : p.run_l k j = p.compute k j + 1 := by
     have := run_pos p k j
@@ -227,7 +227,7 @@ theorem compute_step (p : Prog) (k x : Nat) :
   rw [show p.run_l k = (fun j => p.compute k j+1) from funext e,total_eval]
   simp
 
-theorem compute_rec (p : Prog) {k x : Nat → Nat} (hk : Rec_d k) (hx : Rec_d x) :
+theoremₛ compute_rec (p) {k x} (hk) (hx : Rec_d x) :
     Rec_d (fun j => p.compute (k j) (x j)) := by
   simpa only [compute,fst_pair_l,snd_pair_l] using (p.rec_m.comp_m (hk.pair_m hx)).sub_m (.const_m 1)
 
@@ -243,25 +243,25 @@ noncomputable def eq (p q : Prog) : Prog := .bin (fun x => if fst_l x = snd_l x 
 noncomputable def lt (p q : Prog) : Prog := .bin (fun x => if fst_l x < snd_l x then 1 else 0) (.prim_m (primitive_l.lt_test_m .left .right)) p q
 noncomputable def field (p q : Prog) : Prog := .bin (fun x => entry_l (fst_l x) (snd_l x)) (.prim_m (primitive_l.entry_m .left .right)) p q
 
-@[simp] theorem value_lit (r : Nat → Nat) (e n : Nat) : (lit n).value r e = n := rfl
-@[simp] theorem value_var (r : Nat → Nat) (e i : Nat) : (var i).value r e = entry_l e i := rfl
-@[simp] theorem value_app (r : Nat → Nat) (e : Nat) (p : Prog) (f : Nat → Nat) (h : Rec_d f) :
+@[simp] theoremₛ value_lit (r) (e n : Nat) : (lit n).value r e = n := rfl
+@[simp] theoremₛ value_var (r) (e i : Nat) : (var i).value r e = entry_l e i := rfl
+@[simp] theoremₛ value_app (r e p) (f : Nat → Nat) (h : Rec_d f) :
     (p.app f h).value r e = f (p.value r e) := by simp [app,value]
-@[simp] theorem value_pair (r : Nat → Nat) (e : Nat) (p q : Prog) :
+@[simp] theoremₛ value_pair (r e) (p q : Prog) :
     (p.pair q).value r e = pair_l (p.value r e) (q.value r e) := by simp [pair,value]
-@[simp] theorem value_left (r : Nat → Nat) (e : Nat) (p : Prog) :
+@[simp] theoremₛ value_left (r e p) :
     p.left.value r e = fst_l (p.value r e) := by simp [left]
-@[simp] theorem value_right (r : Nat → Nat) (e : Nat) (p : Prog) :
+@[simp] theoremₛ value_right (r e p) :
     p.right.value r e = snd_l (p.value r e) := by simp [right]
-@[simp] theorem value_add (r : Nat → Nat) (e : Nat) (p q : Prog) :
+@[simp] theoremₛ value_add (r e p q) :
     (p.add q).value r e = p.value r e + q.value r e := by simp [add,value]
-@[simp] theorem value_sub (r : Nat → Nat) (e : Nat) (p q : Prog) :
+@[simp] theoremₛ value_sub (r e p q) :
     (p.sub q).value r e = p.value r e - q.value r e := by simp [sub,value]
-@[simp] theorem value_eq (r : Nat → Nat) (e : Nat) (p q : Prog) :
+@[simp] theoremₛ value_eq (r e p q) :
     (p.eq q).value r e = if p.value r e = q.value r e then 1 else 0 := by simp [eq,value]
-@[simp] theorem value_lt (r : Nat → Nat) (e : Nat) (p q : Prog) :
+@[simp] theoremₛ value_lt (r e p q) :
     (p.lt q).value r e = if p.value r e < q.value r e then 1 else 0 := by simp [lt,value]
-@[simp] theorem value_field (r : Nat → Nat) (e : Nat) (p q : Prog) :
+@[simp] theoremₛ value_field (r e p q) :
     (p.field q).value r e = entry_l (p.value r e) (q.value r e) := by simp [field,value]
 
 noncomputable def switch (p : Prog) (l : List Prog) : Prog :=
@@ -269,7 +269,7 @@ noncomputable def switch (p : Prog) (l : List Prog) : Prog :=
   | [] => lit 0
   | q::l => .branch (p.eq (lit 0)) q (switch (p.sub (lit 1)) l)
 
-@[simp] theorem value_switch (r : Nat → Nat) (e : Nat) (p : Prog) (l : List Prog) :
+@[simp] theoremₛ value_switch (r e p) (l : List Prog) :
     (switch p l).value r e = ((l[p.value r e]?).getD (lit 0)).value r e := by
   induction l generalizing p with
   | nil => rfl

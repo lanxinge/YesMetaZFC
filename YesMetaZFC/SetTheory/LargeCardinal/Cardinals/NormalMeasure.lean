@@ -29,7 +29,7 @@ set_predicate Nm_normal_native_d / nm_normal_m (κ U) in M satisfies nm_normal_r
     (∀ x ∈ A, ∀ y, esp_entry(x, y, f) → y ∈ x) →
     (∃ b ∈ κ, ∃ B ∈ U, ∀ x, x ∈ B ↔ x ∈ A ∧ esp_entry(x, b, f))⟫
 
-theorem nm_normal_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term d) :
+theoremₛ nm_normal_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term d) :
     Formula.satisfies σ (nm_normal_m κ U) ↔ Nm_normal_d (κ.eval σ) (U.eval σ) := by
   simp (disch := assumption) only [nm_normal_read_l, Nm_normal_native_d, Nm_normal_d]
   exact ⟨fun h A f hA hf reg => by
@@ -41,13 +41,13 @@ theorem nm_normal_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term d) 
 set_predicate Nm_measure_native_d / nm_measure_m (κ U) in M satisfies nm_measure_read_l :=
   ⟪FilterZF.maximal_sat_d(κ, U) ∧ Ed_nonprincipal_d(U) ∧ Ed_complete_d(κ, κ, U) ∧ nm_normal_sat_l(κ, U)⟫
 
-theorem nm_measure_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term d) :
+theoremₛ nm_measure_sat_l (hE) .. (σ κ U) :
     Formula.satisfies σ (nm_measure_m κ U) ↔ Nm_measure_d (κ.eval σ) (U.eval σ) := by
   rw [nm_measure_read_l hE]
   exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.ultra,h.nonprincipal,h.complete,h.normal⟩⟩
 
 /-- 临界点派生测度的每个回归函数都有一个实际的测度一常值纤维。 -/
-theorem ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U : M.Domain}
+theoremₛ ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U}
     (hω : M.IsOmega ω) (hV : V_d I δ X) (hδ : M.IsLimitOrdinal δ)
     (h : Spred_emb_d I ω X C Y E j) (hY : M.TransitiveSet Y)
     (hc : Wd_crit_d I X j κ k) (hU : Ed_filter_d I j κ κ U) : Nm_normal_d κ U := by
@@ -76,7 +76,7 @@ theorem ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U : M.Dom
     rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at tr
   -- 回归性给 β=j(f)(κ)<κ；临界点以下的 β 因而被 j 固定。
   have hβκ : M.mem β κ := tr.mp (fun x hx y _ hxy => regressive x y hx hxy) κ hκA β hβk hκβ
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ P, hP := ⟪𝒫(κ)⟫
   have hPX := hX P (v_power_mem_l I hV hδ hc.source hP)
   let ψ : Delta0UnarySchema 3 := {
     code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2))
@@ -92,10 +92,8 @@ theorem ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U : M.Dom
     fun x => (spec x).trans ⟨And.right, fun hx => ⟨hAκ x hx.1, hx⟩⟩⟩
 
 /-- 同一个临界点种子同时给出非主、极大、κ 完备与正规性。 -/
-theorem ed_critical_normal_measure_l (hZF : M.Models ZF) {ω δ X C Y E j κ k P : M.Domain}
-    (hω : M.IsOmega ω) (hV : V_d I δ X) (hδ : M.IsLimitOrdinal δ)
-    (h : Spred_emb_d I ω X C Y E j) (hY : M.TransitiveSet Y)
-    (hc : Wd_crit_d I X j κ k) (hκk : M.mem κ k) (hP : M.IsPowerSetOf P κ) :
+theoremₛ ed_critical_normal_measure_l (hZF) {ω δ X C Y E j κ k P}
+    (hω hV hδ h hY hc) (hκk : M.mem κ k) (hP : M.IsPowerSetOf P κ) :
     ∃ U, Ed_filter_d I j κ κ U ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
   obtain_dep ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h (v_transitive_l I hV) hY hc hκk hP
@@ -104,7 +102,7 @@ theorem ed_critical_normal_measure_l (hZF : M.Models ZF) {ω δ X C Y E j κ k P
     by balance [ed_critical_normal_l]⟩
 
 /-- 武丁性提供任意指定界以上的实际正规非主完备测度，所有性质属于同一个 U。 -/
-theorem wd_normal_ultrafilter_l (hZF : M.Models ZF) {δ α : M.Domain}
+theoremₛ wd_normal_ultrafilter_l (hZF) {δ α}
     (hd : Woodin_d I δ) (hα : M.mem α δ) :
     ∃ ω κ U, M.IsOmega ω ∧ M.mem ω κ ∧ M.mem α κ ∧ M.mem κ δ ∧
       M.IsCardinal I κ ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
@@ -135,7 +133,7 @@ theorem wd_normal_ultrafilter_l (hZF : M.Models ZF) {δ α : M.Domain}
     exact Structure.IsOrdinal.mem_of_properSubset hZF.1 hc.ordinal hc.ordinal_image
       ⟨hs, fun he => hc.moved (hZF.1.eq_of_same_members κ k he)⟩
       (KP.difference_exists_d (ZF.modelsKP hZF) κ k)
-  obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
+  obtainₛ P, hP := ⟪𝒫(κ)⟫
   obtain_dep ⟨U, hU, hu, hp, complete, normal⟩ :=
     ed_critical_normal_measure_l I hZF hω hV hl hj hN hc hκk hP
   exact_pack ⟨ω, κ, U, hω, by balance [ed_critical_omega_l, v_transitive_l] ,

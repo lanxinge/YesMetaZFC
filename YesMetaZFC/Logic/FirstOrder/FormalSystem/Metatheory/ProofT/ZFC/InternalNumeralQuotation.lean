@@ -17,17 +17,17 @@ variable {𝒩 : Structure.{0,0,0,x} signature}
 noncomputable def ClosedTerm (𝒩 : Structure.{0,0,0,x} signature) (output : 𝒩.Carrier .set) : Prop :=
   TermGraph ObjectFormulaSyntax.rules (z 𝒩) (z 𝒩) output
 
-theorem closedTerm_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ closedTerm_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (output : SetTerm bound free) :
     (ObjectNumeralSyntax.closedTermCondition output).satisfies env ↔ ClosedTerm 𝒩 (output.eval env) := by
   simp only [ObjectNumeralSyntax.closedTermCondition, ObjectHorn.condition, ObjectTrace.condition_satisfies,
     node_eval, List.map_cons, List.map_nil, numeral_eval]
   rfl
 
-private theorem syntax_support : Supports ObjectFormulaSyntax.rules :=
+private theoremₛ syntax_support : Supports ObjectFormulaSyntax.rules :=
   fun _ h => List.mem_append_left _ h
 
-theorem zero_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ zero_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩)) :
     TermGraph ObjectFormulaSyntax.rules bound free (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by
   have h := application h𝒩 syntax_support hBound hFree
@@ -42,8 +42,8 @@ theorem zero_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [hCode] at h
   exact h
 
-theorem successor_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {bound free : 𝒩.Carrier .set} (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
+theoremₛ successor_term (h𝒩)
+    {bound free : 𝒩.Carrier .set} (hBound hFree)
     {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) (hTerm : TermGraph ObjectFormulaSyntax.rules bound free output) :
     TermGraph ObjectFormulaSyntax.rules bound free (next 𝒩 output) := by
   have hArgs := arguments_list h𝒩 syntax_support hBound hFree
@@ -56,20 +56,20 @@ theorem successor_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [hSymbol] at h
   exact h
 
-theorem zero_closedTerm (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ zero_closedTerm (h𝒩) :
     ClosedTerm 𝒩 (numeral 𝒩 ObjectNumeralSyntax.zeroCode) := by balance [zero_term, (omega_closed h𝒩).1]
 
-theorem successor_closedTerm (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) (hTerm : ClosedTerm 𝒩 output) :
+theoremₛ successor_closedTerm (h𝒩)
+    .. (hOutput) (hTerm : ClosedTerm 𝒩 output) :
     ClosedTerm 𝒩 (next 𝒩 output) := by balance [successor_term, (omega_closed h𝒩).1]
 
-theorem closedTerm_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {output : 𝒩.Carrier .set} (hOutput : mem 𝒩 output (w 𝒩)) :
+theoremₛ closedTerm_agrees (h𝒩)
+    .. (hOutput) :
     ClosedTerm 𝒩 output ↔ ClosedTerm (canonical h𝒩) output := by
   have h := term_agrees h𝒩 ObjectFormulaSyntax.rules (omega_closed h𝒩).1 (omega_closed h𝒩).1 hOutput
   simpa only [ClosedTerm, empty_agrees h𝒩] using! h
 
-theorem wellFormedAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ wellFormedAt_satisfies .. (env)
     (input b f : SetTerm bound free) :
     (ObjectNumeralSyntax.wellFormedAtCondition input b f).satisfies env ↔
       ∀ output, mem 𝒩 output (w 𝒩) → Graph 𝒩 (input.eval env) output →
@@ -78,8 +78,7 @@ theorem wellFormedAt_satisfies {bound free : SetContext} (env : Env 𝒩 bound f
     Formula.satisfies, satisfies, term_satisfies, Term.eval_weakenFree, and_imp]
   rfl
 
-theorem wellFormed_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
-    (input : SetTerm bound free) :
+theoremₛ wellFormed_satisfies .. (env input) :
     (ObjectNumeralSyntax.wellFormedCondition input).satisfies env ↔
       ∀ output, mem 𝒩 output (w 𝒩) → Graph 𝒩 (input.eval env) output → ClosedTerm 𝒩 output := by
   simp only [ObjectNumeralSyntax.wellFormedCondition, Formula.satisfies_forallFreeTop,
@@ -87,10 +86,10 @@ theorem wellFormed_satisfies {bound free : SetContext} (env : Env 𝒩 bound fre
   rfl
 
 /-- 用带上下文参数的实际对象公式归纳，数码在所有内部上下文长度下均合法。 -/
-theorem graph_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ graph_term (h𝒩)
     {bound free input output : 𝒩.Carrier .set}
-    (hBound : mem 𝒩 bound (w 𝒩)) (hFree : mem 𝒩 free (w 𝒩))
-    (hInput : mem 𝒩 input (w 𝒩)) (hOutput : mem 𝒩 output (w 𝒩)) (hGraph : Graph 𝒩 input output) :
+    (hBound hFree)
+    (hInput : mem 𝒩 input (w 𝒩)) (hOutput) (hGraph : Graph 𝒩 input output) :
     TermGraph ObjectFormulaSyntax.rules bound free output := by
   have hAll := PureSourceInduction.induction h𝒩
     (ObjectNumeralSyntax.wellFormedAtCondition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))))
@@ -116,12 +115,11 @@ theorem graph_term (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact (wellFormedAt_satisfies _ _ _ _).mp (hAll input hInput) output hOutput hGraph
 
 /-- 数码图的所有自然数输出均通过实际闭项语法检查，包括非标准输出。 -/
-theorem graph_closedTerm (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input output : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩))
-    (hOutput : mem 𝒩 output (w 𝒩)) (hGraph : Graph 𝒩 input output) : ClosedTerm 𝒩 output := by
+theoremₛ graph_closedTerm (h𝒩)
+    .. (hInput hOutput hGraph) : ClosedTerm 𝒩 output := by
   balance [graph_term, (omega_closed h𝒩).1]
 
-theorem wellFormed_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax.wellFormed := by
+theoremₛ wellFormed_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax.wellFormed := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
   simp only [ObjectNumeralSyntax.wellFormed, Formula.TrueIn, Formula.satisfies_forallFreeTop,
@@ -130,8 +128,8 @@ theorem wellFormed_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax
   exact (wellFormed_satisfies _ _).mpr (fun _ hOutput hGraph => graph_closedTerm h𝒩 hInput hOutput hGraph)
 
 /-- 为后续内部证明构造提供同一个唯一数码及其闭项证书。 -/
-theorem quotation_exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
+theoremₛ quotation_exists_unique (h𝒩)
+    .. (hInput) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output ∧ ClosedTerm 𝒩 output ∧
       ∀ other, mem 𝒩 other (w 𝒩) → Graph 𝒩 input other → other = output := by
   obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := exists_unique h𝒩 hInput

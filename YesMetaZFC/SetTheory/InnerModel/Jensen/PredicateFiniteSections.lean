@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem Ra_fs_append_d.unique_l (e : Extensional M) {n s a t u : M.Domain}
+theoremₛ Ra_fs_append_d.unique_l (e : Extensional M) {n s a t u : M.Domain}
     (h : Ra_fs_append_d n s t a) (g : Ra_fs_append_d n s u a) : t = u := by
   obtain ⟨p, _, hp, _⟩ := h.2
   exact e.eq_of_same_members t u fun x => (h.mem_l hp e x).trans (g.mem_l hp e x).symm
@@ -20,18 +20,18 @@ theorem Ra_fs_append_d.unique_l (e : Extensional M) {n s a t u : M.Domain}
 set_predicate Ra_last_row_d / ra_last_row_m (κ A R n s) in M :=
   ⟪∀ a ∈ κ, a ∈ A ↔ ∃ t ∈ R, Ra_fs_append_d(n,s,t,a)⟫
 
-theorem ra_last_row_delta_l {d} (κ A R n s : Term d) : (ra_last_row_m κ A R n s).IsDelta0 :=
+theoremₛ ra_last_row_delta_l {d} (κ A R n s : Term d) : (ra_last_row_m κ A R n s).IsDelta0 :=
   .forallMem _ (.iff (.mem ..) (.existsMem _ (ra_fs_append_delta_l ..)))
 
 set_predicate Ra_last_table_d / ra_last_table_m (κ n P R W Q B) in M :=
   ⟪B ⊆ P ∧ ∀ s ∈ P, ∃ A ∈ W, A ⊆ κ ∧ Ra_last_row_d(κ,A,R,n,s) ∧ (s ∈ B ↔ A ∈ Q)⟫
 
-theorem ra_last_table_delta_l {d} (κ n P R W Q B : Term d) :
+theoremₛ ra_last_table_delta_l {d} (κ n P R W Q B : Term d) :
     (ra_last_table_m κ n P R W Q B).IsDelta0 :=
   .conj (.atom ..) <| .forallMem _ <| .existsMem _ <| .conj (.atom ..) <| .conj
     (ra_last_row_delta_l ..) (.iff (.mem ..) (.mem ..))
 
-theorem ja_last_table_l (Z : M.Models ZF) {U α X κ n P R : M.Domain}
+theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
     (oa : M.IsOrdinal α) (lev : Ja_value_d U α X) (hk : M.mem κ X) (hn : M.mem n X)
     (hp : M.mem P X) (hr : M.mem R X) :
     ∃ W Q B, M.mem W X ∧ M.mem Q X ∧ M.mem B X ∧ Ra_cut_d U W Q ∧ Ra_last_table_d κ n P R W Q B := by

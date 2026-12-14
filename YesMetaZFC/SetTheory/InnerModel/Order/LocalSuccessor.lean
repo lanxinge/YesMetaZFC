@@ -14,10 +14,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rw_rel_enclosed_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
+theoremₛ rw_rel_enclosed_l (hKP : M.Models KP) {C} (hC : Rd_closed_d C) (hc : M.TransitiveSet C)
     {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
     (hρ : ∀ i, ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem (ρ.bound i) T)
-    {X S : M.Domain} (hX : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem X T)
+    {X S} (hX : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem X T)
     (hs : Rw_rel_d (φ.toBinarySchema.denote ρ) X S) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem S T := by
   obtain_dep ⟨A, hAC, ha, hXA⟩ := hX
@@ -47,7 +47,7 @@ theorem rw_rel_enclosed_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C
     (fun p hpS => ht P (bt P hPB) p ((hy p).mp hpS).1)
   exact ⟨V, hVC, hv, hSV⟩
 
-theorem rw_domain_closed_l (hKP : M.Models KP) {C U P : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rw_domain_closed_l (hKP) {C U P} (hC)
     (hU : M.mem U C) (hp : Rw_domain_d U P) : M.mem P C := by
   obtain_dep ⟨A, hAC, ha⟩ := hC.exists_l hKP .prod hU hU hU
   obtain_dep ⟨B, hBC, hb⟩ := hC.exists_l hKP .prod hU hAC hU
@@ -62,8 +62,7 @@ theorem rw_domain_closed_l (hKP : M.Models KP) {C U P : M.Domain} (hC : Rd_close
       exact ⟨a, q, haU, (ha q).mpr ⟨b, c, hbU, hcU, hq⟩, hpq⟩
   exact he ▸ hBC
 
-theorem rw_image_enclosed_l (hKP : M.Models KP) {C U P Y : M.Domain} (hC : Rd_closed_d C)
-    (hU : M.mem U C) (hu : M.TransitiveSet U) (k : Rd_sym) (hp : Rw_domain_d U P) (hy : Rw_image_d k U P Y) :
+theoremₛ rw_image_enclosed_l (hKP) {C U P Y} (hC hU) (hu : M.TransitiveSet U) (k : Rd_sym) (hp) (hy : Rw_image_d k U P Y) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Y T := by
   obtain_dep ⟨A, hAC, ha⟩ := rd_family_image_l hKP hC hU hu k
   have values x : (∃ p, M.mem p P ∧ Rw_fun_d k U p x) ↔
@@ -99,7 +98,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rw_add_local_l (hKP : M.Models KP) {C U R P V S W T : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rw_add_local_l (hKP : M.Models KP) {C U R P V S W T} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U) {k} (hp : Rw_domain_d U P)
     (hR : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem R A)
     (hV : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem V A)
@@ -128,11 +127,7 @@ theorem rw_add_local_l (hKP : M.Models KP) {C U R P V S W T : M.Domain} (hC : Rd
     · have he : x = Q := List.mem_singleton.mp hx; exact he ▸ hQ)
   exact_pack ⟨B, hBC, hbT, ⟨Y, hb Y (by simp), Q, hb Q (by simp), hy, hq, hw, ht⟩, hW, hT⟩
 
-theorem rw_fold_local_l (hKP : M.Models KP) {C U R P V S W T : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U) (L : List Rd_sym) (hp : Rw_domain_d U P)
-    (hR : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem R A)
-    (hV : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem V A)
-    (hS : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem S A) (h : Rw_fold_d L U R P V S W T) :
+theoremₛ rw_fold_local_l (hKP) {C U R P V S W T} (hC hc hU hu) (L : List Rd_sym) (hp hR hV hS) (h : Rw_fold_d L U R P V S W T) :
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ Rw_fold_cert_d L B U R P V S W T ∧
       (∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem W A) ∧
       (∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem T A) := by
@@ -168,7 +163,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rw_adjoin_local_l (hKP : M.Models KP) {C U R A Q : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rw_adjoin_local_l (hKP : M.Models KP) {C U R A Q} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U)
     (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T) (h : Rw_adjoin_d U R A Q) :
     M.mem A C ∧ M.TransitiveSet A ∧ (∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Q T) := by
@@ -188,9 +183,7 @@ theorem rw_adjoin_local_l (hKP : M.Models KP) {C U R A Q : M.Domain} (hC : Rd_cl
     (Fin.cases ⟨Z, hZC, hz, hUZ⟩ (Fin.cases hR (fun _ => ⟨F, hFC, hf, hEF⟩))) ⟨X, hXC, hx, hAX⟩
     (hq.congr_l fun x y => (rw_append_sat_l hKP.1 ρ x y).symm)⟩
 
-theorem rw_successor_local_l (hKP : M.Models KP) {C U R V S : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U)
-    (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T) (h : Rw_successor_d U R V S) :
+theoremₛ rw_successor_local_l (hKP) {C U R V S} (hC hc hU hu hR) (h : Rw_successor_d U R V S) :
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ Rw_successor_cert_d B U R V S ∧
       (∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem V T) ∧
       (∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem S T) := by
@@ -222,8 +215,7 @@ theorem rw_successor_local_l (hKP : M.Models KP) {C U R V S : M.Domain} (hC : Rd
     rw_fold_cert_mono_l hd (hbT D (hb D (by simp)))⟩, hV, hS⟩
 
 /-- 微后继的同一 Σ₁ 公式可在非可容许的传递 rud 闭包内解释。 -/
-theorem rw_successor_absolute_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 2)
+theoremₛ rw_successor_absolute_l (hKP) .. (hC hc) (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 2)
     (U V : (rt_model_l C hn).Domain) (hu : M.TransitiveSet U.val)
     (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem (ρ.bound 0).val T) :
     rw_successor_s.schema.denote ρ U V ↔ Rw_successor_d U.val (ρ.bound 0).val V.val (ρ.bound 1).val := by

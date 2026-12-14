@@ -19,7 +19,7 @@ local_alias "I" => kpair_interpretation_l M (And.left Z) (KP.exists_pair (ZF.mod
 variable {ω X Y o l B R A : M.Domain}
 
 /-- 任一只使用地参数、整个行族及有限条行的唯一值，若为 Cohen 行，就必在参数行中。 -/
-theorem cr_unique_row_l (O : Cond_order_d M B R B)
+theoremₛ cr_unique_row_l (O : Cond_order_d M B R B)
     (hω : M.IsOmega ω) (ho : ∀ a, ¬ M.mem a o) (ol : o ≠ l)
     (hX : M.IsCartesianProduct I X ω ω) (hY : Pair_d M Y o l)
     (hB : ∀ p, M.mem p B ↔ Fn_d I ω X Y p)
@@ -30,7 +30,7 @@ theorem cr_unique_row_l (O : Cond_order_d M B R B)
     {n} (φ : BinarySchema n) (ρ : Env M n) (L : List M.Domain)
     (params : ∀ k, (∃ a, Check_d M o a (ρ.bound k)) ∨
       ∃ i ∈ L, Cr_name_d M B o ω l i (ρ.bound k))
-    {i s p : M.Domain} (hi : M.mem i ω) (hs : Cr_name_d M B o ω l i s) (hp : M.mem p B)
+    {i s p} (hi : M.mem i ω) (hs : Cr_name_d M B o ω l i s) (hp : M.mem p B)
     (h : Forces_d M B R B (od_unique_s φ).code.erase ((ρ.push A).push s) p) : i ∈ L := by
   classical
   apply Classical.byContradiction
@@ -96,7 +96,7 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-private theorem cr_conj_closed_l {d} (L : List (Formula 1 d))
+private theoremₛ cr_conj_closed_l {d} (L : List (Formula 1 d))
     (h : ∀ f ∈ L, f.FreeClosed) : (Formula.conjunction L).FreeClosed := by
   induction L with
   | nil => exact trivial
@@ -106,7 +106,7 @@ private theorem cr_conj_closed_l {d} (L : List (Formula 1 d))
     | cons g L =>
       exact ⟨h f (List.mem_cons_self ..), ih (fun f hf => h f (List.mem_cons_of_mem _ hf))⟩
 
-private theorem cr_conj_sat_l {d} (ρ : Env M d) (L : List (Formula 1 d)) :
+private theoremₛ cr_conj_sat_l .. (ρ : Env M d) (L) :
     Formula.satisfies ρ (Formula.conjunction L) ↔ ∀ f ∈ L, Formula.satisfies ρ f := by
   induction L with
   | nil => simp [Formula.conjunction, Formula.satisfies_truth_iff]
@@ -122,7 +122,7 @@ private noncomputable def cr_seq_m {d k} (v : Fin k → Term d) (A s : Term d) :
     (Formula.conjunction (List.ofFn fun i : Fin k =>
       .existsE (.conj (num_m i.val .newest) (entry_m .newest (v i).weaken s.weaken))))
 
-private theorem cr_seq_closed_l {d k} (v : Fin k → Term d) (A s : Term d)
+private theoremₛ cr_seq_closed_l {d k} (v : Fin k → Term d) (A s : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hA : A.freeSupport = []) (hs : s.freeSupport = []) :
     (cr_seq_m v A s).FreeClosed := by
   refine ⟨⟨num_closed_l _ _ rfl, fn0_m_freeClosed _ _ _ rfl (by simpa using hA) (by simpa using hs)⟩, ?_⟩
@@ -131,8 +131,7 @@ private theorem cr_seq_closed_l {d k} (v : Fin k → Term d) (A s : Term d)
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hf
   exact ⟨num_closed_l _ _ rfl, entry_m_freeClosed _ _ _ rfl (by simpa using hv i) (by simpa using hs)⟩
 
-private theorem cr_seq_sat_l (Z : M.Models ZF) {d k} (ρ : Env M d)
-    (v : Fin k → Term d) (A s : Term d) :
+private theoremₛ cr_seq_sat_l (Z : M.Models ZF) .. (ρ v A s) :
     Formula.satisfies ρ (cr_seq_m v A s) ↔
       (∃ a, Num_d k a ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) (s.eval ρ) a (A.eval ρ)) ∧
       ∀ i, ∃ b, Num_d i.val b ∧ Entry_d M b ((v i).eval ρ) (s.eval ρ) := by
@@ -160,7 +159,7 @@ noncomputable def cr_read_s (k : Nat) : BinarySchema (k+2) where
     (.conj (kpair_m .newest (.bound 4) (.bound 1)) (ob_eval_m (.bound 6) .newest (.bound 2))))))
     (entry_m (.bound 3) (.bound 1) .newest))
 
-private theorem cr_read_sat_l (Z : M.Models ZF) {k}
+private theoremₛ cr_read_sat_l (Z) {k}
     (v : Fin k → M.Domain) (q ξ A x : M.Domain) :
     (cr_read_s k).denote ((⟨v, fun _ => A⟩ : Env M k).push q |>.push ξ) A x ↔
       ∃ f s p, ((∃ a, Num_d k a ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s a A) ∧
@@ -173,7 +172,7 @@ private theorem cr_read_sat_l (Z : M.Models ZF) {k}
     fun ⟨s, p, h, k, g, e⟩ => ⟨⟨s, p, h, k, g⟩, e⟩⟩
 
 /-- 标准自然数域中，从圆括号相对 OD 函数读出的唯一值只使用两项序数与有限个集合参数。 -/
-theorem cr_op_read_l (Z : M.Models ZF) {ω A f : M.Domain}
+theoremₛ cr_op_read_l (Z) {ω A f}
     (hω : M.IsOmega ω) (standard : Omega_std_d ω)
     (hf : Op_d A f) (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) f) :
     ∃ k, ∃ v : Fin k → M.Domain, ∃ q, M.IsOrdinal q ∧ (∀ i, M.mem (v i) A) ∧

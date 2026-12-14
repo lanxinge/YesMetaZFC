@@ -18,7 +18,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 noncomputable def Suniform_d (X R E F n r i j f D C B : M.Domain) : Prop := Fn0_d D C B ∧
   ∀ x y, Rd_entry_d x y B → Sbin_d I X R E F n r i j f x y
 
-theorem sfm_uniform_l (hZF : M.Models ZF) {ω n F r i j s t u σ b} (hω : M.IsOmega ω)
+theoremₛ sfm_uniform_l (hZF : M.Models ZF) {ω n F r i j s t u σ b} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hσ : M.mem σ ω)
     (hi : M.mem i σ) (hj : M.mem j σ) (hs : M.mem s σ) (ht : M.mem t σ) (hu : M.mem u σ)
     (hij : i ≠ j) (hsi : s ≠ i) (hti : t ≠ i) (htj : t ≠ j) (hst : s ≠ t) (hus : u ≠ s) (hut : u ≠ t)
@@ -61,7 +61,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D} (hω : M.IsOmega ω)
+theoremₛ h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H) (hD : M.mem D H)
     (hh : Scollect_d I H R E F n r i j f D H) : ∃ C q, M.mem C H ∧ M.IsSetFunctionFromTo I q D C ∧
       ∀ x y, M.PairMember I x y q → Sbin_d I H R E F n r i j f x y := by
@@ -74,7 +74,7 @@ theorem h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D} (
   have sat x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
   obtain_dep ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := H)
     (fun x hx => (hh x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  obtain_dep ⟨C, hC⟩ := ZF.exists_range_of_setFunction hZF I hq.1 hq.2.1
+  obtainₛ C, hC := ⟪ranₛ(q)⟫
   have range : M.IsSetFunctionFromTo I q D C := ⟨hq.1, hq.2.1, fun x hx => by
     obtain_dep ⟨y, _, hxy⟩ := hq.2.2 x hx
     exact ⟨y, (hC y).mpr ⟨x, hxy⟩, hxy⟩⟩
@@ -86,8 +86,8 @@ theorem h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D} (
     fun x y hxy => (sat x y).mp (select x y hxy)⟩
 
 /-- 收集所得集合属于传递源，背景见证函数没有被当成源中的函数。 -/
-theorem smap_collection_l (hZFC : M.Models ZFC) {ω χ c d X R H S q E F n r i j f D}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
+theoremₛ smap_collection_l (hZFC) {ω χ c d X R H S q E F n r i j f D}
+    (hω hχ hωχ hH)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (hn : Smem_d I d H S) (hq : Smap_d I ω c d X H q)
     (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hj : M.mem j ω) (hf : M.mem f E) (hD : M.mem D X)
@@ -102,7 +102,7 @@ theorem smap_collection_l (hZFC : M.Models ZFC) {ω χ c d X R H S q E F n r i j
   have source := (total X R E c f' D hX hm hE hf' hsD).mpr
     ((scollect_agree_l I hZF hF hb hr hi hj hE hf hf' (hu.agree_l I hsb) (hX D hD) (fun _ h => h)).mp hh)
   obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hq.1.1 hfu
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω H
+  obtainₛ K, hK := ⟪ω ⟶ H⟫ using I
   obtain_dep ⟨D', hDH, hDD⟩ := hq.1.1.2.2 D hD
   have hsD' := hfg s hs D D' hsD hDD
   have hHt := ZF.h_transitive_l I hZF hH
@@ -131,12 +131,12 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem h_uniform_l {ω χ H R E F n r i j f D} (hω : M.IsOmega ω)
+theoremₛ h_uniform_l {ω χ H R E F n r i j f D} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H) (hD : M.mem D H)
     (hh : Scollect_d I H R E F n r i j f D H) :
     ∃ B C, M.mem B H ∧ M.mem C H ∧ Suniform_d I H R E F n r i j f D C B := by
   obtain_dep ⟨C, B, hC, hB, select⟩ := h_collect_function_l I hZFC hω hχ hωχ hH hD hh
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I D C
+  obtainₛ P, hP := ⟪D × C⟫ using I
   have hb := fn0_of_function_l (ZF.modelsKP hZF) hB
   have hBH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hD hC hP) B
     (fun p hp => (hP p).mpr (hb.1 p hp))

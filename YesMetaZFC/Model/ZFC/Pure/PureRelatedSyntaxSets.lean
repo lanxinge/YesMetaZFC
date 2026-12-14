@@ -38,7 +38,7 @@ noncomputable def specification (kind : Kind) : Formula S [] [s,s] :=
   | .term => FormalSystem.related_term_set_spec (.fvar (.there .here)) (.fvar .here)
   | .formula => FormalSystem.related_formula_set_spec (.fvar (.there .here)) (.fvar .here)
 
-theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols code : Carrier ℳ)
+theoremₛ member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols code : Carrier ℳ)
     (hMember : (member kind).satisfies (templateEnv (.cons code (.cons symbols .nil)))) :
     membership ℳ code (omega hℳ) := by
   have hSource := (openFormula_correct (E hℳ) (PureRelatedSyntaxStage.realizes hℳ) (memberSource kind) (.cons code (.cons symbols .nil))).mp hMember
@@ -54,12 +54,12 @@ theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols 
     exact (PureRelatedSyntaxOperator.condition_bounded hℳ .formula
       ((PureRelatedSyntaxFixedPoint.equation hℳ .formula symbols depth (zero hℳ) code).mp hDepth)).2.2
 
-theorem functional (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols : Carrier ℳ) :
+theoremₛ functional (hℳ kind symbols) :
     ∃ output, (graph kind).satisfies (templateEnv (.cons output (.cons symbols .nil))) ∧
       ∀ other, (graph kind).satisfies (templateEnv (.cons other (.cons symbols .nil))) → other = output := by
   balance [PureSeparation.bounded_functional, member_bounded]
 
-theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols output : Carrier ℳ) :
+theoremₛ graph_correct (hℳ kind) (symbols output : Carrier ℳ) :
     (graph kind).satisfies (templateEnv (.cons output (.cons symbols .nil))) ↔
       (specification kind).satisfies (templateEnv (.cons output (.cons symbols .nil)) : Env (E hℳ).model [] [s,s]) := by
   apply (PureFunctionDefinitions.comprehension_correct (member kind) (.cons symbols .nil) output).trans
@@ -69,7 +69,7 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols o
   · exact openFormula_correct (E hℳ) (PureRelatedSyntaxStage.realizes hℳ) (memberSource .term) (.cons code (.cons symbols .nil))
   · exact openFormula_correct (E hℳ) (PureRelatedSyntaxStage.realizes hℳ) (memberSource .formula) (.cons code (.cons symbols .nil))
 
-theorem dependencies_covered (kind : Kind) :
+theoremₛ dependencies_covered (kind) :
     formulaCovered PureRelatedSyntaxStage.functionCovered PureRelatedSyntaxStage.relationCovered (memberSource kind) = true := by cases kind <;> rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRelatedSyntaxSets

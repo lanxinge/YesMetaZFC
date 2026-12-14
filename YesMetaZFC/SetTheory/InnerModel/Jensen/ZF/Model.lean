@@ -12,13 +12,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem jl_trace_l (hZF : M.Models ZF) (B : M.Domain) :
+theoremₛ jl_trace_l (hZF : M.Models ZF) (B : M.Domain) :
     ∃ D, ∀ x, M.mem x D ↔ M.mem x B ∧ L_d x := by
-  let φ : UnarySchema 0 := { code := closedₛ l_m .newest }
-  obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF φ (jh_env_l B) B
-  exact ⟨D, fun x => (hd x).trans (and_congr_right fun _ => readₛ l_sat_l (ZF.modelsKP hZF) _ _)⟩
+  obtainₛ D, hd := ⟪x ∈ B | l_sat_l(x)⟫
+  exact ⟨D, hd⟩
 
-theorem l_model_full_collection_l (hZF : M.Models ZF) {n} (φ : BinarySchema n)
+theoremₛ l_model_full_collection_l (hZF) {n} (φ : BinarySchema n)
     (ρ : Env (l_model_l (ZF.models_kpi_l hZF)) n)
     (X : (l_model_l (ZF.models_kpi_l hZF)).Domain)
     (ht : ∀ x, (l_model_l (ZF.models_kpi_l hZF)).mem x X → ∃ y, φ.denote ρ x y) :
@@ -66,7 +65,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem l_model_power_l (hZF : M.Models ZF)
+theoremₛ l_model_power_l (hZF : M.Models ZF)
     (X : (l_model_l (ZF.models_kpi_l hZF)).Domain) :
     ∃ P : (l_model_l (ZF.models_kpi_l hZF)).Domain,
       (l_model_l (ZF.models_kpi_l hZF)).IsPowerSetOf P X := by
@@ -74,7 +73,7 @@ theorem l_model_power_l (hZF : M.Models ZF)
   let N := l_model_l hM
   have sub (x : N.Domain) : N.MemberSubset x X ↔ M.MemberSubset x.val X.val :=
     ⟨fun h y hy => h ⟨y, l_transitive_l hM x.property hy⟩ hy, fun h y hy => h y.val hy⟩
-  obtain ⟨P, hp⟩ := ZF.exists_powerSet hZF X.val
+  obtainₛ P, hp := ⟪𝒫(X.val)⟫
   obtain ⟨D, hd⟩ := jl_trace_l hZF P
   obtain_dep ⟨a, U, ha, hu⟩ := l_bound_l hM (fun x hx => ((hd x).mp hx).2)
   let W : N.Domain := ⟨U, l_layer_l hM ha⟩
@@ -101,7 +100,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem l_model_zf_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZF := by
+theoremₛ l_model_zf_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZF := by
   have hKP := l_model_kp_l (ZF.models_kpi_l hZF)
   refine ⟨hKP.1, fun s hs => ?_⟩
   cases hs with
@@ -128,7 +127,7 @@ theorem l_model_zf_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Mod
     balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, l_model_full_collection_l]
 
 /-- 模型允许外部非标准、非良基；序数、量词和构造历史仍由各自模型内部解释。 -/
-theorem l_model_zfl_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZFL := by
+theoremₛ l_model_zfl_l (hZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZFL := by
   refine ⟨(l_model_zf_l hZF).1, fun s hs => ?_⟩
   cases hs with
   | zf hs => exact (l_model_zf_l hZF).2 s hs

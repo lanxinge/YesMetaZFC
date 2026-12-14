@@ -20,7 +20,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 极限行已有的下降列在一个共同较早行中产生同一串下降边。
     取每个值出现的最小阶段。ZF 收集实际序数值函数，再用内部共尾度界住其值域。 -/
-theorem il_limit_descent_pull_l {ω α T Q G δ μ b Y S f : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega ω)
     (cof : M.IsCofinality I μ δ) (wμ : M.mem ω μ)
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ j k, M.mem k α → M.mem j k → Rd_entry_d j k T)
     (limits : Il_input_limits_d Z α Q G) (db : Rd_entry_d δ b Q) (dst : Smdl_d I b Y S)
@@ -44,42 +44,36 @@ theorem il_limit_descent_pull_l {ω α T Q G δ μ b Y S f : M.Domain} (hw : M.I
       exact ⟨k,(sat i k).mpr ⟨kδ,y,p,x,iy,leg,xy⟩⟩)
     (fun i k _ h => ((sat i k).mp h).1)
   have fn := fn0_function_l kp fn₀
-  obtain_dep ⟨A,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ A, ran := ⟪ranₛ(F)⟫
   obtain_dep ⟨k,kδ,bound⟩ := (cof.range_bounded_of_domain_mem Z I wμ fn ran).exists_bound
   have kα := diag.order.ordinal.transitive δ δα k kδ
   obtain_dep ⟨c,X,R,kc,src⟩ := diag.model_l Z kα
   obtain ⟨p,kp₀⟩ := diag.map_l Z (linear k δ δα kδ)
   have mp := diag.elementary k δ p c X R b Y S kp₀ kc db src dst
-  let η : Env M 2 := ⟨Fin.cases f (fun _ => p),fun _ => δ⟩
-  let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-    (rd_entry0_m (.bound 1) .newest (.bound 4)))}
-  have spec i x : ψ.denote η i x ↔ ∃ y, Rd_entry_d i y f ∧ Rd_entry_d x y p := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨g,gg,vals⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := ω) (target := X)
-    (fun i iw => by
-      obtain_dep ⟨j,jδ,ij⟩ := fn.2.2 i iw
-      have jα := diag.order.ordinal.transitive δ δα j jδ
-      have jk := (bound j ((ran j).mpr ⟨i,ij⟩)).elim (fun e => e.symm ▸ diag.order.refl k kα) (linear j k kα)
-      obtain_dep ⟨y,p₀,x,iy,jp,xy⟩ := ((sat i j).mp (read i j ij)).2
-      obtain_dep ⟨a,A,U,ja,pre⟩ := diag.model_l Z jα
-      obtain_dep ⟨l,jl⟩ := diag.map_l Z jk
-      have old := diag.elementary j δ p₀ a A U b Y S jp ja db pre dst
-      have move := diag.elementary j k l a A U c X R jl ja kc pre src
-      obtain_dep ⟨x',_,xx⟩ := move.1.1.2.2 x (old.1.1.input_mem_of_pairMember xy)
-      have x'y : Rd_entry_d x' y p := by
-        obtain_dep ⟨y',_,x'y'⟩ := mp.1.1.2.2 x' (move.1.1.output_mem_of_pairMember xx)
-        have e := old.1.1.1.2 x y' y (diag.comp j k δ l p p₀ jl kp₀ jp x x' y' xx x'y') xy
-        exact e ▸ x'y'
-      exact ⟨x',(spec i x').mpr ⟨y,iy,x'y⟩⟩)
-    (fun i _ x x' hx hx' => by
-      obtain_dep ⟨y,iy,xy⟩ := (spec i x).mp hx
-      obtain_dep ⟨y',iy',xy'⟩ := (spec i x').mp hx'
-      have e := (fn0_function_l kp down.1).1.2 i y y' iy iy'
-      exact mp.1.2 x x' y xy (e.symm ▸ xy'))
-    (fun i x _ h => ((spec i x).mp h).elim fun _ read => mp.1.1.input_mem_of_pairMember read.2)
-  have exactVals i x : Rd_entry_d i x g ↔ M.mem i ω ∧ ∃ y, Rd_entry_d i y f ∧ Rd_entry_d x y p :=
-    (vals i x).trans (and_congr_right fun _ => spec i x)
+  obtainₛ g, gg, exactVals := ⟪i ∈ ω ↦ x ∈ X | ∃ y, Rd_entry_d(i, y, f) ∧ Rd_entry_d(x, y, p)⟫ using I
+  case total =>
+    intro i iw
+    obtain_dep ⟨j,jδ,ij⟩ := fn.2.2 i iw
+    have jα := diag.order.ordinal.transitive δ δα j jδ
+    have jk := (bound j ((ran j).mpr ⟨i,ij⟩)).elim (fun e => e.symm ▸ diag.order.refl k kα) (linear j k kα)
+    obtain_dep ⟨y,p₀,x,iy,jp,xy⟩ := ((sat i j).mp (read i j ij)).2
+    obtain_dep ⟨a,A,U,ja,pre⟩ := diag.model_l Z jα
+    obtain_dep ⟨l,jl⟩ := diag.map_l Z jk
+    have old := diag.elementary j δ p₀ a A U b Y S jp ja db pre dst
+    have move := diag.elementary j k l a A U c X R jl ja kc pre src
+    obtain_dep ⟨x',_,xx⟩ := move.1.1.2.2 x (old.1.1.input_mem_of_pairMember xy)
+    have x'y : Rd_entry_d x' y p := by
+      obtain_dep ⟨y',_,x'y'⟩ := mp.1.1.2.2 x' (move.1.1.output_mem_of_pairMember xx)
+      have e := old.1.1.1.2 x y' y (diag.comp j k δ l p p₀ jl kp₀ jp x x' y' xx x'y') xy
+      exact e ▸ x'y'
+    exact ⟨x',⟨y,iy,x'y⟩⟩
+  case unique =>
+    intro i _ x x' hx hx'
+    obtain_dep ⟨y,iy,xy⟩ := hx
+    obtain_dep ⟨y',iy',xy'⟩ := hx'
+    have e := (fn0_function_l kp down.1).1.2 i y y' iy iy'
+    exact mp.1.2 x x' y xy (e.symm ▸ xy')
+  case bound => exact fun i x _ h => h.elim fun _ read => mp.1.1.input_mem_of_pairMember read.2
   refine_pack ⟨k,c,X,R,p,g,kδ,kc,src,kp₀,⟨fn0_of_function_l kp gg,?_⟩,exactVals⟩
   intro i iw j jw ij x _ y _ ix jy
   obtain_dep ⟨_,a,ia,xa⟩ := (exactVals i x).mp ix
@@ -95,7 +89,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 共尾度大于 ω 时，良基的各较早行保证整个极限行良基。 -/
-theorem il_limit_diagram_wf_l {ω α T Q G δ μ b Y S : M.Domain}
+theoremₛ il_limit_diagram_wf_l {ω α T Q G δ μ b Y S}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (cof : M.IsCofinality I μ δ) (wμ : M.mem ω μ)
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ j k, M.mem k α → M.mem j k → Rd_entry_d j k T)
     (limits : Il_input_limits_d Z α Q G) (db : Rd_entry_d δ b Q) (dst : Smdl_d I b Y S)

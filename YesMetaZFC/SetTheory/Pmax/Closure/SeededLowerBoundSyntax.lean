@@ -9,7 +9,7 @@ variable {M : Structure.{u}}
 private noncomputable def cl_saved_slot_m {d} (i : Fin 19) : Term (d+19) :=
   .bound (i.castAdd d |>.cast (Nat.add_comm _ _))
 
-private theorem cl_saved_slot_eval_l {d} (ρ : Env M d) (v : Fin 19 → M.Domain) (i : Fin 19) :
+private theoremₛ cl_saved_slot_eval_l {d} (ρ : Env M d) (v : Fin 19 → M.Domain) (i : Fin 19) :
     (cl_saved_slot_m i).eval (rt_push_d ρ 19 v) = v i := rt_push_new_l ρ v i
 
 private noncomputable def cl_saved_with_m {d} (D ω z κ a J p : Term d) (test : Formula 1 (d+19)) : Formula 1 d :=
@@ -18,14 +18,14 @@ private noncomputable def cl_saved_with_m {d} (D ω z κ a J p : Term d) (test :
       (rt_lift_m 19 p) cl_saved_slot_m)
     (.conj (Formula.extensionalEq (cl_saved_slot_m 18) (rt_lift_m 19 J)) test))
 
-private theorem cl_saved_with_delta_l {d} (D ω z κ a J p : Term d) {test : Formula 1 (d+19)}
+private theoremₛ cl_saved_with_delta_l {d} (D ω z κ a J p : Term d) {test}
     (h : test.IsDelta0) : (cl_saved_with_m D ω z κ a J p test).IsDelta0 :=
   rt_bexists_delta_l D (.conj (cl_record0_delta_l ..) (.conj (.atom ..) h))
 
-private theorem cl_lift_closed_l {d} (n : Nat) {t : Term d} (h : t.freeSupport = []) :
+private theoremₛ cl_lift_closed_l {d} (n : Nat) {t : Term d} (h : t.freeSupport = []) :
     (rt_lift_m n t).freeSupport = [] := by simpa [rt_lift_m] using h
 
-private theorem cl_saved_with_closed_l {d} (D ω z κ a J p : Term d) (test : Formula 1 (d+19))
+private theoremₛ cl_saved_with_closed_l .. (D ω z κ a J p) (test : Formula 1 (d+19))
     (hD : D.freeSupport = []) (hω : ω.freeSupport = []) (hz : z.freeSupport = [])
     (hκ : κ.freeSupport = []) (ha : a.freeSupport = []) (hJ : J.freeSupport = []) (hp : p.freeSupport = [])
     (h : test.FreeClosed) : (cl_saved_with_m D ω z κ a J p test).FreeClosed := by
@@ -34,8 +34,7 @@ private theorem cl_saved_with_closed_l {d} (D ω z κ a J p : Term d) (test : Fo
     (cl_lift_closed_l 19 hκ) (cl_lift_closed_l 19 ha) (cl_lift_closed_l 19 hp) (fun _ => rfl),
     (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,cl_lift_closed_l 19 hJ⟩,h⟩
 
-private theorem cl_saved_with_sat_l (K : M.Models KP) {d} (ρ : Env M d)
-    (D ω z κ a J p : Term d) (test : Formula 1 (d+19)) :
+private theoremₛ cl_saved_with_sat_l (K : M.Models KP) .. (ρ D ω z κ a J p test) :
     Formula.satisfies ρ (cl_saved_with_m D ω z κ a J p test) ↔
       ∃ v : Fin 19 → M.Domain, (∀ i, M.mem (v i) (D.eval ρ)) ∧
         Cl_limit_record_d (ω.eval ρ) (z.eval ρ) (κ.eval ρ) (a.eval ρ) (p.eval ρ) v ∧
@@ -59,17 +58,16 @@ private theorem cl_saved_with_sat_l (K : M.Models KP) {d} (ρ : Env M d)
 private noncomputable def cl_limit_counted_m {d} (D ω p : Term d) : Formula 1 d :=
   .existsMem D (.existsMem D.weaken (kc_cover_m ω.weaken.weaken (.bound 1) .newest p.weaken.weaken))
 
-private theorem cl_limit_counted_delta_l {d} (D ω p : Term d) :
+private theoremₛ cl_limit_counted_delta_l .. (D ω p) :
     (cl_limit_counted_m D ω p).IsDelta0 :=
   .existsMem _ (.existsMem _ (kc_cover_delta_l ..))
 
-private theorem cl_limit_counted_closed_l {d} (D ω p : Term d)
-    (hD : D.freeSupport = []) (hω : ω.freeSupport = []) (hp : p.freeSupport = []) :
+private theoremₛ cl_limit_counted_closed_l .. (D ω p hD hω hp) :
     (cl_limit_counted_m D ω p).FreeClosed :=
   ⟨⟨rfl,by simpa using hD⟩,⟨rfl,by simpa using hD⟩,
     kc_cover_m_freeClosed _ _ _ _ (by simpa using hω) rfl rfl (by simpa using hp)⟩
 
-private theorem cl_limit_counted_sat_l (ext : Extensional M) {d} (ρ : Env M d) (D ω p : Term d) :
+private theoremₛ cl_limit_counted_sat_l (ext : Extensional M) .. (ρ D ω p) :
     Formula.satisfies ρ (cl_limit_counted_m D ω p) ↔ Kh_counted_in_d (D.eval ρ) (ω.eval ρ) (p.eval ρ) := by
   simp only [cl_limit_counted_m,Formula.satisfies_existsMem_iff,kc_cover_sat_l ext,
     Definitional.Term.eval_weaken,Definitional.Term.eval_newest,Term.eval_bound_one_push,Term.eval_bound_zero_push]
@@ -81,14 +79,12 @@ private noncomputable def cl_limit_archive_table_m {d} (D ω z κ a J E : Term d
       (cl_saved_with_m D.weaken.weaken ω.weaken.weaken z.weaken.weaken κ.weaken.weaken
         a.weaken.weaken J.weaken.weaken .newest .truth))))
 
-private theorem cl_limit_archive_table_delta_l {d} (D ω z κ a J E : Term d) :
+private theoremₛ cl_limit_archive_table_delta_l {d} (D ω z κ a J E : Term d) :
     (cl_limit_archive_table_m D ω z κ a J E).IsDelta0 :=
   .forallMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
     (.conj (cl_limit_counted_delta_l ..) (cl_saved_with_delta_l _ _ _ _ _ _ _ .truth))))
 
-private theorem cl_limit_archive_table_closed_l {d} (D ω z κ a J E : Term d)
-    (hD : D.freeSupport = []) (hω : ω.freeSupport = []) (hz : z.freeSupport = [])
-    (hκ : κ.freeSupport = []) (ha : a.freeSupport = []) (hJ : J.freeSupport = []) (hE : E.freeSupport = []) :
+private theoremₛ cl_limit_archive_table_closed_l .. (D ω z κ a J E hD hω hz hκ ha hJ) (hE : E.freeSupport = []) :
     (cl_limit_archive_table_m D ω z κ a J E).FreeClosed := by
   refine ⟨⟨rfl,by simpa using hω⟩,⟨rfl,by simpa using hD⟩,
     rd_entry0_m_freeClosed _ _ _ rfl rfl (by simpa using hE),
@@ -96,7 +92,7 @@ private theorem cl_limit_archive_table_closed_l {d} (D ω z κ a J E : Term d)
     cl_saved_with_closed_l _ _ _ _ _ _ _ _ (by simpa using hD) (by simpa using hω) (by simpa using hz)
       (by simpa using hκ) (by simpa using ha) (by simpa using hJ) rfl trivial⟩
 
-private theorem cl_limit_archive_table_sat_l (K : M.Models KP) {d} (ρ : Env M d) (D ω z κ a J E : Term d) :
+private theoremₛ cl_limit_archive_table_sat_l (K) .. (ρ D ω z κ a J E) :
     Formula.satisfies ρ (cl_limit_archive_table_m D ω z κ a J E) ↔
       ∀ i, M.mem i (ω.eval ρ) → ∃ p, M.mem p (D.eval ρ) ∧ Rd_entry_d i p (E.eval ρ) ∧
         Kh_counted_in_d (D.eval ρ) (ω.eval ρ) p ∧
@@ -117,16 +113,13 @@ private noncomputable def cl_limit_seed_m {d} (D ω z κ a J p δ A j : Term d) 
               (rt_lift_m 19 δ.weaken).weaken (rt_lift_m 19 j.weaken).weaken)
             (rd_entry0_m (cl_saved_slot_m 7).weaken (rt_lift_m 19 δ.weaken).weaken (rt_lift_m 19 j.weaken).weaken))))))))
 
-private theorem cl_limit_seed_delta_l {d} (D ω z κ a J p δ A j : Term d) :
+private theoremₛ cl_limit_seed_delta_l {d} (D ω z κ a J p δ A j : Term d) :
     (cl_limit_seed_m D ω z κ a J p δ A j).IsDelta0 :=
   .existsMem _ (.conj (KP.succ0_delta_l ..) (cl_saved_with_delta_l _ _ _ _ _ _ _
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (.mem ..)
       (.conj (.mem ..) (.conj (it_map0_delta_l ..) (rd_entry0_delta_l ..))))))))
 
-private theorem cl_limit_seed_closed_l {d} (D ω z κ a J p δ A j : Term d)
-    (hD : D.freeSupport = []) (hω : ω.freeSupport = []) (hz : z.freeSupport = [])
-    (hκ : κ.freeSupport = []) (ha : a.freeSupport = []) (hJ : J.freeSupport = [])
-    (hp : p.freeSupport = []) (hδ : δ.freeSupport = []) (hA : A.freeSupport = []) (hj : j.freeSupport = []) :
+private theoremₛ cl_limit_seed_closed_l .. (D ω z κ a J p δ A j hD hω hz hκ ha hJ hp) (hδ : δ.freeSupport = []) (hA : A.freeSupport = []) (hj : j.freeSupport = []) :
     (cl_limit_seed_m D ω z κ a J p δ A j).FreeClosed := by
   refine ⟨⟨rfl,by simpa using hκ⟩,KP.succ0_m_freeClosed _ _ rfl (by simpa using hδ),
     cl_saved_with_closed_l _ _ _ _ _ _ _ _ (by simpa using hD) (by simpa using hω) (by simpa using hz)
@@ -142,7 +135,7 @@ private theorem cl_limit_seed_closed_l {d} (D ω z κ a J p δ A j : Term d)
     it_map0_m_freeClosed _ _ _ _ rfl (by simpa using zz) (by simpa using dd) (by simpa using jj),
     rd_entry0_m_freeClosed _ _ _ rfl (by simpa using dd) (by simpa using jj)⟩
 
-private theorem cl_limit_seed_sat_l (K : M.Models KP) {d} (ρ : Env M d) (D ω z κ a J p δ A j : Term d) :
+private theoremₛ cl_limit_seed_sat_l (K) .. (ρ D ω z κ a J p δ A j) :
     Formula.satisfies ρ (cl_limit_seed_m D ω z κ a J p δ A j) ↔
       ∃ s, M.mem s (κ.eval ρ) ∧ M.SuccessorOf s (δ.eval ρ) ∧
         ∃ v : Fin 19 → M.Domain, (∀ i, M.mem (v i) (D.eval ρ)) ∧
@@ -161,17 +154,14 @@ noncomputable def cl_limit_step_data_m {d} (ω z ξ E p δ A j q D J a κ : Term
     (.conj (cl_upper_height_m D ω κ) (.conj (.mem ξ κ)
       (.conj (cl_limit_archive_table_m D ω z κ a J E) (cl_limit_seed_m D ω z κ a J p δ A j))))
 
-theorem cl_limit_step_data_delta_l {d} (ω z ξ E p δ A j q D J a κ : Term d) :
+theoremₛ cl_limit_step_data_delta_l {d} (ω z ξ E p δ A j q D J a κ : Term d) :
     (cl_limit_step_data_m ω z ξ E p δ A j q D J a κ).IsDelta0 :=
   .conj (rt_tuple0_delta_l ..) (.conj (cl_height0_delta_l ..) (.conj (.mem ..)
     (.conj (cl_limit_archive_table_delta_l ..) (cl_limit_seed_delta_l ..))))
 
-theorem cl_limit_step_data_closed_l {d} (ω z ξ E p δ A j q D J a κ : Term d)
-    (hω : ω.freeSupport = []) (hz : z.freeSupport = []) (hξ : ξ.freeSupport = [])
-    (hE : E.freeSupport = []) (hp : p.freeSupport = []) (hδ : δ.freeSupport = []) (hA : A.freeSupport = [])
-    (hj : j.freeSupport = [])
-    (hq : q.freeSupport = []) (hD : D.freeSupport = []) (hJ : J.freeSupport = []) (ha : a.freeSupport = [])
-    (hκ : κ.freeSupport = []) : (cl_limit_step_data_m ω z ξ E p δ A j q D J a κ).FreeClosed :=
+theoremₛ cl_limit_step_data_closed_l .. (ω z ξ E p δ A j q D J a κ hω hz) (hξ : ξ.freeSupport = [])
+    (hE hp hδ hA hj)
+    (hq : q.freeSupport = []) (hD hJ ha hκ) : (cl_limit_step_data_m ω z ξ E p δ A j q D J a κ).FreeClosed :=
   ⟨rt_tuple0_closed_l _ _ (Fin.cases hD (Fin.cases hJ (Fin.cases ha (fun i => i.elim0)))) hq,
     cl_upper_height_m_freeClosed _ _ _ hD hω hκ,⟨hξ,hκ⟩,
     cl_limit_archive_table_closed_l _ _ _ _ _ _ _ hD hω hz hκ ha hJ hE,
@@ -187,7 +177,7 @@ noncomputable def Cl_limit_step_data_d (ω z ξ E p δ A j q D J a κ : M.Domain
     ∃ U, M.mem U D ∧ Rd_entry_d s U (v 5) ∧ M.mem A U ∧
       M.mem j D ∧ It_map_d (v 4) z δ j ∧ Rd_entry_d (v 7) δ j
 
-theorem cl_limit_step_data_sat_l (K : M.Models KP) {d} (ρ : Env M d) (ω z ξ E p δ A j q D J a κ : Term d) :
+theoremₛ cl_limit_step_data_sat_l (K) .. (ρ ω z ξ E p δ A j q D J a κ) :
     Formula.satisfies ρ (cl_limit_step_data_m ω z ξ E p δ A j q D J a κ) ↔
       Cl_limit_step_data_d (ω.eval ρ) (z.eval ρ) (ξ.eval ρ) (E.eval ρ) (p.eval ρ) (δ.eval ρ)
         (A.eval ρ) (j.eval ρ) (q.eval ρ) (D.eval ρ) (J.eval ρ) (a.eval ρ) (κ.eval ρ) := by

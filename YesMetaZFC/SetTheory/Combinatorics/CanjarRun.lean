@@ -8,7 +8,7 @@ open Definitional.Project FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ev_mod_le_mono_l {ω p q f g} (sub : M.MemberSubset p q)
+theoremₛ ev_mod_le_mono_l {ω p q f g} (sub : M.MemberSubset p q)
     (le : Ev_mod_le_d I ω p f g) : Ev_mod_le_d I ω q f g :=
   le.imp fun T ⟨ht, cmp⟩ => ⟨sub T ht, cmp⟩
 
@@ -18,7 +18,7 @@ private set_predicate Ev_cof_marked_d / ev_cof_marked_m (ω N e Seed U L F r) in
       Formula.satisfies_orderedPairMem_iff(i, t, L) → Ev_avoid_projection_d(ω, U, t, p)⟫
 
 /-- Canjar 和 Mildenberger 共用同一条支配递归；后者在加入比较集之前分离指定投影。 -/
-private theorem ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U L} (hw : M.IsOmega ω)
+private theoremₛ ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U L} (hw : M.IsOmega ω)
     (hN : M.IsFunctionSpace I N ω ω) (dc : M.IsCardinal I d) (hd : Ev_d_d I ω N d)
     (en : M.IsSetFunctionFromTo I e d N) (init : IsFilter_d ω Seed) (proper : Proper_d Seed)
     (free : Ev_free_d I ω Seed) (basis : Ev_filter_basis_d Seed B₀) (bs : M.CardinalLessOrEqual I B₀ ω)
@@ -47,13 +47,13 @@ private theorem ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U L} 
     obtain ⟨P, C, hP, fp, pp', cb, cs, avoid⟩ := prepare i μ p B id μd μi hp pp pf
       (fun T ht => (un T).mpr (Or.inl ht)) hb size
     obtain ⟨v, hv, vr⟩ := ev_cof_functions_l I h (read seq)
-    obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction h I hv.1 hv.2.1
+    obtainₛ Y, hY := ⟪ranₛ(v)⟫
     have vy : M.IsSetFunctionFromTo I v i Y := ⟨hv.1, hv.2.1, fun j hj =>
       (hv.2.2 j hj).imp fun g hg => ⟨(hY g).mpr ⟨j, hg.2⟩, hg.2⟩⟩
     have ys := ZF.ordinal_image_bound_l I h μi.1.1 im vy (fun g hg => ((hY g).mp hg).imp fun j jg =>
       ⟨hv.input_mem_of_pairMember jg, jg⟩)
     obtain ⟨f, fn, ef⟩ := en.2.2 i id
-    obtain ⟨H, hH⟩ := KP.exists_insert K Y f
+    obtainₛ H, hH := ⟪Y ∪ {f}⟫
     have hn : M.MemberSubset H N := fun g hg => ((hH g).mp hg).elim
       (fun hg => ((hY g).mp hg).elim fun _ jg => hv.output_mem_of_pairMember jg) (fun e => e.symm ▸ fn)
     obtain ⟨q, B', g, hq, proper, qf, lb, ls, pq, gn, inc, dom⟩ :=
@@ -82,24 +82,19 @@ private theorem ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U L} 
   exact ((sat G r).mp next).2 i p B g t (hg.isDomainOf full.1.2.2 (dc.1.transitive i id)) data it
 
 /-- 支配族和旧阶段函数同时进入下一阶段的比较集。 -/
-theorem ev_cof_run_l (Z : M.Models ZFC) {ω N d e Seed B₀} (hw : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (dc : M.IsCardinal I d) (hd : Ev_d_d I ω N d)
-    (en : M.IsSetFunctionFromTo I e d N) (init : IsFilter_d ω Seed) (proper : Proper_d Seed)
-    (free : Ev_free_d I ω Seed) (basis : Ev_filter_basis_d Seed B₀) (bs : M.CardinalLessOrEqual I B₀ ω) :
+theoremₛ ev_cof_run_l (Z) .. (hw hN dc hd en init proper free basis bs) :
     ∃ F, M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F d := by
-  obtain ⟨O, hO⟩ := KP.exists_empty (ZF.modelsKP (ZFC.models_zf_l Z))
+  obtainₛ O, hO := ⟪∅[M]⟫
   exact (ev_cof_marked_run_l I Z hw hN dc hd en init proper free basis bs (U := Seed) (L := O)
     (fun _ _ p B _ _ _ hp _ pf _ hb bs => ⟨p, B, hp, pf, fun _ h => h, hb, bs,
       fun _ ⟨r, _, hr⟩ => (hO r hr).elim⟩)).imp fun _ h => h.1
 
 /-- 在每个指定的有限对一函数上分离固定超滤子的投影。 -/
-theorem ev_mildenberger_run_l (Z : M.Models ZFC) {ω N d δ e Seed B₀ U H L} (hw : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (dc : M.IsCardinal I d) (hd : Ev_d_d I ω N d)
-    (δd : M.mem δ d) (en : M.IsSetFunctionFromTo I e d N)
+theoremₛ ev_mildenberger_run_l (Z) {ω N d δ e Seed B₀ U H L} (hw hN dc hd)
+    (δd : M.mem δ d) (en)
     (hu : Maximal_d ω U) (uf : Ev_free_d I ω U) (dom : Ev_mod_dom_d I ω N U H) (hs : M.CardinalLessOrEqual I H δ)
     (lf : M.IsSetFunction I L) (typed : ∀ i f, M.PairMember I i f L → M.IsSetFunctionFromTo I f ω ω ∧ Fi_finite_to_one_d I ω f)
-    (init : IsFilter_d ω Seed) (proper : Proper_d Seed) (free : Ev_free_d I ω Seed)
-    (basis : Ev_filter_basis_d Seed B₀) (bs : M.CardinalLessOrEqual I B₀ ω)
+    (init proper free basis bs)
     (tails : ∀ T, M.MemberSubset T ω → (∃ n, M.mem n ω ∧ ∀ i, M.mem i ω → M.mem n i → M.mem i T) → M.mem T Seed) :
     ∃ F, M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F d ∧
       ∀ i p B g t, Ev_cof_at_d I F i p B g → M.PairMember I i t L → Ev_avoid_projection_d I ω U t p := by
@@ -116,11 +111,10 @@ theorem ev_mildenberger_run_l (Z : M.Models ZFC) {ω N d δ e Seed B₀ U H L} (
   · exact ⟨p, B, hp, free, fun _ h => h, basis', bs', fun t it => (visit ⟨t, it⟩).elim⟩
 
 /-- 只读出 d 的共尾子列，就得到大小至多 cf(d) 的模超滤子支配族。 -/
-theorem ev_cof_finish_l (Z : M.Models ZFC) {ω P N d δ e D Seed F} (hw : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (cf : M.IsCofinality I δ d)
+theoremₛ ev_cof_finish_l (Z) {ω P N d δ e D Seed F} (hw)
+    (hP : M.IsPowerSetOf P ω) (hN) (cf : M.IsCofinality I δ d)
     (dom : Ev_dom_d I ω N D) (en : M.IsSetSurjectiveOnto I e d D)
-    (init : IsFilter_d ω Seed) (proper : Proper_d Seed) (free : Ev_free_d I ω Seed)
-    (tails : ∀ T, M.MemberSubset T ω → (∃ n, M.mem n ω ∧ ∀ i, M.mem i ω → M.mem n i → M.mem i T) → M.mem T Seed)
+    (init proper free tails)
     (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F d) :
     ∃ p H, Maximal_d ω p ∧ Ev_free_d I ω p ∧ Ev_mod_dom_d I ω N p H ∧ M.CardinalLessOrEqual I H δ ∧
       ∀ i q B g, Ev_cof_at_d I F i q B g → M.MemberSubset q p := by
@@ -132,7 +126,7 @@ theorem ev_cof_finish_l (Z : M.Models ZFC) {ω P N d δ e D Seed F} (hw : M.IsOm
     intro T tf tp
     have tw := hp.1.1 T tp
     obtain ⟨n, nw, bound⟩ := (fe_fin_iff_bound_l I h hw tw).mp tf
-    obtain ⟨B, hB⟩ := KP.difference_exists_d K T ω
+    obtainₛ B, hB := ⟪z ∈ ω | z ∉ T⟫
     have bs := tails B (fun i hi => ((hB i).mp hi).1) ⟨n, nw, fun i iw ni => (hB i).mpr
       ⟨iw, fun it => KP.mem_irrefl_d K n (((hw.isOrdinal K).mem nw).transitive i (bound i it) n ni)⟩⟩
     have bp := sub B ((un B).mpr (Or.inl bs))
@@ -144,11 +138,11 @@ theorem ev_cof_finish_l (Z : M.Models ZFC) {ω P N d δ e D Seed F} (hw : M.IsOm
   obtain ⟨L, l⟩ := cf.hasCofinalSequence
   have lfn : M.IsSetFunctionFromTo I L δ d := ⟨l.isIncreasing.1.1.2.1, l.isIncreasing.1.1.2.2, fun k hk =>
     ((l.isIncreasing.1.1.2.2 k).mp hk).imp fun j kj => ⟨l.value_mem hk kj, kj⟩⟩
-  obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction h I lfn.1 lfn.2.1
+  obtainₛ R, hR := ⟪ranₛ(L)⟫
   have cofinal := l.range_isCofinalSubset h.1 hR
   obtain ⟨v, hv, read⟩ := ev_cof_functions_l I h seq
-  obtain ⟨u, hu, comp⟩ := ZF.exists_compositionFunction h I lfn hv
-  obtain ⟨H, hH⟩ := ZF.exists_range_of_setFunction h I hu.1 hu.2.1
+  obtainₛ u, hu, comp := ⟪v ∘ L⟫ via lfn, hv
+  obtainₛ H, hH := ⟪ranₛ(u)⟫
   have uh : M.IsSetFunctionFromTo I u δ H := ⟨hu.1, hu.2.1, fun k hk =>
     (hu.2.2 k hk).imp fun g hg => ⟨(hH g).mpr ⟨k, hg.2⟩, hg.2⟩⟩
   have size := ZF.ordinal_image_bound_l I h cf.isCardinal.1 (ZF.exists_inclusionInjection h I (fun _ h => h)) uh
@@ -172,9 +166,7 @@ theorem ev_cof_finish_l (Z : M.Models ZFC) {ω P N d δ e D Seed F} (hw : M.IsOm
     ev_mod_le_trans_l I h hw hp.1 ((hN b).mp row.func) fa ab ((hN a).mp (ev_cof_read_l I h seq ir).func).1⟩
 
 /-- Canjar 构造给出一个模超滤子支配族，其大小不超过 cf(d)。 -/
-theorem ev_canjar_exists_l (Z : M.Models ZFC) {ω P N d δ} (hw : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω) (dc : M.IsCardinal I d)
-    (hd : Ev_d_d I ω N d) (cf : M.IsCofinality I δ d) :
+theoremₛ ev_canjar_exists_l (Z) {ω P N d δ} (hw hP hN dc hd cf) :
     ∃ p H, Maximal_d ω p ∧ Ev_free_d I ω p ∧ Ev_mod_dom_d I ω N p H ∧ M.CardinalLessOrEqual I H δ := by
   let h := ZFC.models_zf_l Z
   obtain ⟨D, e, dom, en, onto⟩ := ev_dom_enum_l I h hN hd

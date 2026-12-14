@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rs_full_projection_l {ω c X R D₀ D₁ Q₀ Q₁ U V t o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁ K j : M.Domain}
+theoremₛ rs_full_projection_l {ω c X R D₀ D₁ Q₀ Q₁ U V t o₀ o₁ G₀ G₁ p₀ p₁ C₀ C₁ T₀ T₁ K j}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (u₀ : Sc_uniform_d I ω X R D₀) (u₁ : Sc_uniform_d I ω X R D₁)
     (hD₀ : M.mem D₀ X) (hD₁ : M.mem D₁ X) (htX : M.mem t X)

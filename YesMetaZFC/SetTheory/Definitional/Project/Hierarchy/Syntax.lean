@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Project.Syntax
-import YesMetaZFC.SetTheory.Definitional.ClosedFormula
+import YesMetaZFC.Tactic.DSL.Closed
 
 /-!
 # 项目公式层级与 schema 的纯语法层
@@ -47,11 +47,6 @@ theorem IsDelta0.of_open_l {d} {p : Formula 1 d} (h : IsDelta0 p) (c : p.FreeClo
   (ClosedFormula.erase_of_open p c).symm ▸ h
 
 end Formula
-
-/-- 从证书目标读出原正文，再在原正文上核验有界性。 -/
-macro "deltaₛ " h:term : term => `(by
-  apply Formula.IsDelta0.of_open_l
-  exact $h)
 
 /-- 一元项目公式模式；index `0` 是元素，后续 index 是参数。 -/
 structure UnarySchema (parameterCount : Nat) where

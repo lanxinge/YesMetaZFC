@@ -25,11 +25,11 @@ private set_predicate Wre_next_d / wre_next_m (C R μ L d F i x) in M using ext 
 
 /-- 关系表 `K` 的各截面覆盖实际子集。任一预算下标若都取到新元素，
     对角子集便与其自身的编号截面矛盾。因而整张移除图给出下降秩。 -/
-theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
+theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
     (pair : ∀ a b, ∃ c, Pair_d M c a b) (sep : Sep_schema_d M)
     (union : ∀ F : M.Domain, ∃ G, ∀ p, M.mem p G ↔ ∃ H, M.mem H F ∧ M.mem p H)
     (insert : ∀ F p : M.Domain, ∃ H, ∀ q, M.mem q H ↔ M.mem q F ∨ q = p)
-    {C R A ν D P H μ L K d : M.Domain} (well : Wf_rel_d C R)
+    {C R A ν D P H μ L K d} (well : Wf_rel_d C R)
     (nu : M.IsOrdinal ν) (mu : M.IsOrdinal μ)
     (enum : Fn0_d μ C L) (onto : ∀ x, M.mem x C → ∃ i, M.mem i μ ∧ Rd_entry_d i x L)
     (dom : ∀ x, M.mem x A ↔ M.mem x C ∨ x = d) (out : ¬ M.mem d C)
@@ -56,11 +56,8 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
   have sat F i x : φ.denote (ρ.push F) i x ↔ Wre_next_d C R μ L d F i x :=
     readₛ wre_next_sat_l ext (((ρ.push F).push i).push x) ..
   have live (F i : M.Domain) : ∃ Y, ∀ x, M.mem x Y ↔ Wre_live_d C F i x := by
-    let η : Env M 3 := ⟨fun j => [C,F,i].get j,fun _ => d⟩
-    let ψ : UnarySchema 3 := {code := closedₛ wre_live_m (.bound 1) (.bound 2) (.bound 3) .newest}
-    have rd x : ψ.denote η x ↔ Wre_live_d C F i x := readₛ wre_live_sat_l ext (η.push x) ..
-    obtain_dep ⟨Y,hY⟩ := sep ψ η C
-    exact ⟨Y,fun x => ((hY x).trans (and_congr_right fun _ => rd x)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩⟩
+    obtainₛ Y, hY := ⟪x ∈ C | Wre_live_d(C, F, i, x)⟫ via sep
+    exact ⟨Y,fun x => (hY x).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩⟩
   have total F i : ∃ x, M.mem x A ∧ φ.denote (ρ.push F) i x := by
     by_cases h : ∃ x, Wre_live_d C F i x
     · obtain_dep ⟨Y,hY⟩ := live F i
@@ -115,22 +112,14 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
       rcases step e with ⟨_,_,_,m,_⟩ | ⟨_,bad⟩
       · exact m.1.1
       · exact (bad x hx ⟨hx,fun j ji je => no ⟨j,nu.transitive i (fn.input_mem_of_pairMember e) j ji,je⟩⟩).elim
-    let η : Env M 3 := ⟨fun j => [ν,F,K].get j,fun _ => d⟩
-    let ψ : UnarySchema 3 := {
-      code := closedₛ Formula.existsMem (.bound 1)
-        (.conj (rd_entry0_m .newest (.bound 1) (.bound 3)) (.neg (rd_entry0_m .newest (.bound 1) (.bound 4)))) }
-    have rd y : ψ.denote η y ↔ ∃ i, M.mem i ν ∧ Rd_entry_d i y F ∧ ¬ Rd_entry_d i y K := by
-      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-        Formula.satisfies_neg_iff,rd_entry0_sat_l ext]
-      rfl
-    obtain_dep ⟨Y,hY⟩ := sep ψ η C
+    obtainₛ Y, hY := ⟪y ∈ C | ∃ i ∈ ν, rd_entry0_sat_l(i, y, F) ∧ ¬ rd_entry0_sat_l(i, y, K)⟫ via sep
     obtain_dep ⟨i,hi,read⟩ := sl Y (fun y hy => ((hY y).mp hy).1)
     obtain_dep ⟨y,_,e⟩ := fn.2.2 i hi
     have eq := read y (inC e)
     by_cases k : Rd_entry_d i y K
-    · obtain_dep ⟨j,_,ej,nj⟩ := (rd y).mp ((hY y).mp (eq.mp k)).2
+    · obtain_dep ⟨j,_,ej,nj⟩ := ((hY y).mp (eq.mp k)).2
       exact nj (same (inC e) e ej ▸ k)
-    · exact k (eq.mpr ((hY y).mpr ⟨inC e,(rd y).mpr ⟨i,hi,e,k⟩⟩))
+    · exact k (eq.mpr ((hY y).mpr ⟨inC e,⟨i,hi,e,k⟩⟩))
   refine ⟨F,⟨?_,fn.2.2,fun i _ x _ y _ ex ey => fn.1.2 i x y ex ey⟩,all,fun _ _ _ => same,?_⟩
   · intro p hp
     obtain_dep ⟨i,x,c⟩ := fn.1.1 p hp

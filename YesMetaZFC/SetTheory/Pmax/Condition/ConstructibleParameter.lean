@@ -14,19 +14,19 @@ set_predicate Co_parameter_seed0_d / co_parameter_seed0_m (κ a x S) in M using 
     ∀ y ∈ S, y ∈ κ ∨ Formula.satisfies_extensionalEq_iff_eq(y,κ) ∨
       Formula.satisfies_extensionalEq_iff_eq(y,a) ∨ Formula.satisfies_extensionalEq_iff_eq(y,x)⟫
 
-theorem co_parameter_seed0_delta_l {n} (κ a x S : Term n) :
+theoremₛ co_parameter_seed0_delta_l {n} (κ a x S : Term n) :
     (co_parameter_seed0_m κ a x S).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (.atom ..)
     (.forallMem _ (.disj (.mem ..) (.disj (.atom ..) (.disj (.atom ..) (.atom ..))))))))
 
-theorem co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
+theoremₛ co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
     ∃ S, Co_parameter_seed0_d κ a x S := by
-  obtain_dep ⟨p,hp⟩ := KP.exists_pair kp κ a
-  obtain_dep ⟨q,hq⟩ := KP.exists_pair kp x x
-  obtain_dep ⟨r,hr⟩ := KP.exists_pair kp p q
-  obtain_dep ⟨D,hD⟩ := KP.exists_union kp r
-  obtain_dep ⟨e,he⟩ := KP.exists_pair kp κ D
-  obtain_dep ⟨S,hS⟩ := KP.exists_union kp e
+  obtainₛ p, hp := ⟪{κ, a}⟫
+  obtainₛ q, hq := ⟪{x, x}⟫
+  obtainₛ r, hr := ⟪{p, q}⟫
+  obtainₛ D, hD := ⟪⋃r⟫
+  obtainₛ e, he := ⟪{κ, D}⟫
+  obtainₛ S, hS := ⟪⋃e⟫
   have readD y : M.mem y D ↔ y = κ ∨ y = a ∨ y = x := by
     constructor
     · rintro hy
@@ -54,10 +54,10 @@ set_predicate Co_constructible_omega_d / co_constructible_omega_m (S ω κ) in M
 
 /-- 共同传递种子下上传已有的构造层及其中的计数图。
     目标模型的 Hartogs 判据给出相对构造类计数图的上界。 -/
-theorem co_constructible_omega_image_l (kp : M.Models KP) (kn : N.Models KP)
+theoremₛ co_constructible_omega_image_l (kp) (kn : N.Models KP)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {S ω κ : M.Domain} (h : Co_constructible_omega_d kp S ω κ)
+    {S ω κ} (h : Co_constructible_omega_d kp S ω κ)
     (height : N.IsHartogsNumber (kp_pair_l kn) (e κ) (e ω)) :
     Co_constructible_omega_d kn (e S) (e ω) (e κ) := by
   refine ⟨height.1,fun α oα => ⟨?_,?_⟩⟩
@@ -75,11 +75,9 @@ set_predicate Co_parameter_witness_d / co_parameter_witness_m (ω κ a x) in M u
   ⟪a ⊆ κ ∧ x ⊆ ω ∧
     ∃ S, Co_parameter_seed0_d(κ,a,x,S) ∧ Co_constructible_omega_d(S,ω,κ)⟫
 
-theorem co_parameter_witness_image_l (kp : M.Models KP) (kn : N.Models KP)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {ω κ a x : M.Domain} (h : Co_parameter_witness_d kp ω κ a x)
-    (height : N.IsHartogsNumber (kp_pair_l kn) (e κ) (e ω)) :
+theoremₛ co_parameter_witness_image_l (kp kn e ei ef)
+    {ω κ a x} (h : Co_parameter_witness_d kp ω κ a x)
+    (height) :
     Co_parameter_witness_d kn (e ω) (e κ) (e a) (e x) := by
   have subset {s t : M.Domain} (hs : M.MemberSubset s t) : N.MemberSubset (e s) (e t) := by
     intro y hy
@@ -98,7 +96,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原条件的同一实数见证，经原史末箭头和实际传递包含进入准备模型。
     中间模型只需由原箭头得到 KP，无需准备模型对整个末模型初等。 -/
-theorem co_parameter_stage_l {ω κ κ' a b x X c R Y d S T e U j : M.Domain}
+theoremₛ co_parameter_stage_l {ω κ κ' a b x X c R Y d S T e U j}
     (hw : M.IsOmega ω) (wX : M.mem ω X) (xX : M.mem x X)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y) (trT : M.TransitiveSet T)
     (src : Smem_d I c X R) (last : Smem_d I d Y S) (dst : Smem_d I e T U)

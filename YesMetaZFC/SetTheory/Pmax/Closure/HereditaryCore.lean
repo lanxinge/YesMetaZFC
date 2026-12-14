@@ -24,7 +24,7 @@ structure Cl_hc_core_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
     ∀ a x, Rd_entry_d a x f → Rd_entry_d a x e
 
 /-- 把所有已知可坍塌的成员初段一次拼合。只用背景分离与原始行外延性。 -/
-theorem cl_hc_core_l {W R : M.Domain} (ne : ∃ x, M.mem x W)
+theoremₛ cl_hc_core_l {W R} (ne : ∃ x, M.mem x W)
     (ext : Extensional (smdl_structure_l I (R := R) ne))
     (ω : (smdl_structure_l I (R := R) ne).Domain)
     (small : ∀ A : (smdl_structure_l I (R := R) ne).Domain,
@@ -72,7 +72,7 @@ theorem cl_hc_core_l {W R : M.Domain} (ne : ∃ x, M.mem x W)
   exact xy.symm ▸ ay
 
 /-- 同一初段内的任意参数共同解码。有界证书在原始行与背景实际集合间双向保持。 -/
-theorem cl_initial_collapse_delta_l {H W R Y e : M.Domain} (ne : ∃ x, M.mem x W)
+theoremₛ cl_initial_collapse_delta_l {H W R Y e} (ne)
     (nh : ∃ x, M.mem x H) (init : Cl_initial_d H W R) (iso : Wc_iso_d H R Y e)
     {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (delta : φ.IsDelta0)
     (ρ : Env (smdl_structure_l I (R := R) ne) n) (η : Env M n)

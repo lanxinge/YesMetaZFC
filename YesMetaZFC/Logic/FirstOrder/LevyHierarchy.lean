@@ -30,7 +30,7 @@ noncomputable def membership {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
   .rel ℬ.relation
     (ℬ.domains.symm ▸ (.cons element (.cons set .nil)))
 
-theorem pair_arguments_substituteMapped
+theoremₛ pair_arguments_substituteMapped
     {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {domain : List σ.SortSymbol} {sort : σ.SortSymbol}
@@ -54,13 +54,10 @@ theorem pair_arguments_substituteMapped
   cases hDomain
   rfl
 
-@[simp] theorem membership_substituteMapped
+@[simp] theoremₛ membership_substituteMapped
     {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
-    (boundSubstitution : VariableSubstitution σ sourceBound
-      targetBound targetFree)
-    (freeSubstitution : VariableSubstitution σ sourceFree
-      targetBound targetFree)
+    (boundSubstitution freeSubstitution)
     (element set : Term σ sourceBound sourceFree ℬ.sort) :
     (ℬ.membership element set).substituteMapped
         boundSubstitution freeSubstitution =
@@ -86,9 +83,9 @@ theorem pair_arguments_substituteMapped
       boundSubstitution freeSubstitution element set)
 
 /-- 有界关系原子沿 free 上下文弱化逐项作用。 -/
-@[simp] theorem membership_weakenFree
-    {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
-    {bound free : SortContext σ}
+@[simp] theoremₛ membership_weakenFree
+    .. (ℬ)
+    {bound free}
     (introduced : σ.SortSymbol)
     (element set : Term σ bound free ℬ.sort) :
     (ℬ.membership element set).weakenFree introduced =
@@ -116,9 +113,9 @@ noncomputable def boundedForall {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
 界项由外层最新 bound 变量承载时，顶部实例化直接恢复普通有界全称。
 该等式把定义域运输压缩为一次根节点归约，避免下游展开量词体。
 -/
-@[simp] theorem boundedForall_instantiateTop_bvar
-    {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
-    {bound free : SortContext σ}
+@[simp] theoremₛ boundedForall_instantiateTop_bvar
+    .. (ℬ)
+    {bound free}
     (replacement : Term σ bound free ℬ.sort)
     (body : Formula σ (ℬ.sort :: bound) free) :
     (ℬ.boundedForall
@@ -206,7 +203,7 @@ inductive IsDelta0 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ) :
 namespace MembershipGuard
 
 /-- 类型化替换保持正位置成员 guard。 -/
-theorem substituteMapped
+theoremₛ substituteMapped
     {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {set : Term σ sourceBound sourceFree ℬ.sort}
@@ -245,7 +242,7 @@ end MembershipGuard
 namespace IsDelta0
 
 /-- 类型化替换保持 `Delta0`，包括成员 guard 形式的有界存在式。 -/
-theorem substituteMapped
+theoremₛ substituteMapped
     {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     {formula : Formula σ sourceBound sourceFree}
@@ -320,8 +317,8 @@ noncomputable def flip : LevyPolarity → LevyPolarity
   | .sigma => .pi
   | .pi => .sigma
 
-@[simp] theorem flip_sigma : flip .sigma = .pi := rfl
-@[simp] theorem flip_pi : flip .pi = .sigma := rfl
+@[simp] theoremₛ flip_sigma : flip .sigma = .pi := rfl
+@[simp] theoremₛ flip_pi : flip .pi = .sigma := rfl
 
 end LevyPolarity
 
@@ -373,15 +370,14 @@ noncomputable abbrev IsPi1 {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
 namespace IsDelta0
 
 /-- `Delta0` 公式可直接提升为 `Sigma1`。 -/
-theorem to_sigma1 {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
+theoremₛ to_sigma1 {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
     {bound free : SortContext σ} {formula : Formula σ bound free}
     (hFormula : IsDelta0 ℬ formula) : IsSigma1 ℬ formula :=
   IsLevel1.delta0 hFormula
 
 /-- `Delta0` 公式可直接提升为 `Pi1`。 -/
-theorem to_pi1 {σ : Signature.{u, v, w}} {ℬ : LevyBound σ}
-    {bound free : SortContext σ} {formula : Formula σ bound free}
-    (hFormula : IsDelta0 ℬ formula) : IsPi1 ℬ formula :=
+theoremₛ to_pi1 ..
+    (hFormula) : IsPi1 ℬ formula :=
   IsLevel1.delta0 hFormula
 
 end IsDelta0

@@ -13,13 +13,13 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在 KP 内把原图与差集上的常值图并起来，随后由子集闭性取回原图。 -/
-private theorem il_pad_function_l (kp : M.Models KP) {w k D F : M.Domain}
+private theoremₛ il_pad_function_l (kp : M.Models KP) {w k D F}
     (sub : M.MemberSubset w k) (wd : M.mem w D) (fn : Fn0_d w D F) :
     ∃ G, Fn0_d k D G ∧ M.MemberSubset F G := by
-  obtain_dep ⟨A,da⟩ := KP.difference_exists_d kp w k
-  obtain_dep ⟨W,sw⟩ := KP.exists_singleton kp w
-  obtain_dep ⟨C,prod⟩ := KP.kprod_exists_l kp A W
-  obtain_dep ⟨G,uni⟩ := KP.exists_unionOfTwo kp F C
+  obtainₛ A, da := ⟪z ∈ k | z ∉ w⟫
+  obtainₛ W, sw := ⟪{w}⟫
+  obtainₛ C, prod := ⟪A ×ₖ W⟫
+  obtainₛ G, uni := ⟪F ∪ C⟫
   have inc : M.MemberSubset F G := fun p h => (uni p).mpr (.inl h)
   have law x y : Rd_entry_d x y G ↔ Rd_entry_d x y F ∨ M.mem x k ∧ ¬ M.mem x w ∧ y = w := by
     constructor
@@ -56,7 +56,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同一实际成员截面的内部 precipitousness 等价。只消费 KP、已有预算和 ω 包含于 κ。 -/
-theorem il_cut_precipitous_l {c N R d D S m ω κ J P : M.Domain}
+theoremₛ il_cut_precipitous_l {c N R d D S m ω κ J P}
     (s : Ssub_d I c d N R D S) (mN : M.mem m N) (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R)
     (wD : M.mem ω D) (kD : M.mem κ D) (jD : M.mem J D) (pN : M.mem P N)
     (kpD : (smdl_structure_l I (R := S) s.target.2.1).Models KP)
@@ -107,7 +107,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原关系初等箭头搬运源内的分割判据。 -/
-theorem il_native_precipitous_image_l {ω N d R C b T q κ J w k j : M.Domain}
+theoremₛ il_native_precipitous_image_l {ω N d R C b T q κ J w k j}
     (hw : M.IsOmega ω) (src : Smdl_d I d N R) (dst : Smdl_d I b C T)
     (map : Smap_d I ω d b N C q) (kpN : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (ww : Rd_entry_d ω w q) (kk : Rd_entry_d κ k q) (jj : Rd_entry_d J j q)
@@ -130,8 +130,8 @@ theorem il_native_precipitous_image_l {ω N d R C b T q κ J w k j : M.Domain}
   exact (id_precipitous_sat_l kpC.1 η ..).mp (tr.mp ((id_precipitous_sat_l kpN.1 ρ ..).mpr prec))
 
 /-- 根小模型的分割判据经成员截面转移到大根，再沿实际根箭头传到任意大行。 -/
-theorem il_lifted_precipitous_l {ω z κ J V c m D d N R S P i q b C T w k j : M.Domain}
-    {v : Fin 8 → M.Domain} (hw : M.IsOmega ω) (h : Il_lifted_d Z ω z κ J V c m D v)
+theoremₛ il_lifted_precipitous_l {ω z κ J V c m D d N R S P i q b C T w k j : M.Domain}
+    {v : Fin 8 → M.Domain} (hw) (h : Il_lifted_d Z ω z κ J V c m D v)
     (sub : Ssub_d I c d N R D S) (mN : M.mem m N) (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R)
     (wD : M.mem ω D) (kD : M.mem κ D) (jD : M.mem J D) (pN : M.mem P N)
     (kpD : (smdl_structure_l I (R := S) sub.target.2.1).Models KP)
@@ -141,8 +141,8 @@ theorem il_lifted_precipitous_l {ω z κ J V c m D d N R S P i q b C T w k j : M
     (wm : (smdl_structure_l I (R := S) sub.target.2.1).IsOmega ⟨ω,wD⟩)
     (wk : (smdl_structure_l I (R := S) sub.target.2.1).MemberSubset ⟨ω,wD⟩ ⟨κ,kD⟩)
     (prec : Id_precipitous_d (M := smdl_structure_l I (R := S) sub.target.2.1) ⟨ω,wD⟩ ⟨κ,kD⟩ ⟨J,jD⟩)
-    (bi : Rd_entry_d i b (v 4)) (dst : Smdl_d I b C T)
-    (zi : It_map_d (v 5) z i q) (ww : Rd_entry_d ω w q) (kk : Rd_entry_d κ k q) (jj : Rd_entry_d J j q) :
+    (bi : Rd_entry_d i b (v 4)) (dst)
+    (zi : It_map_d (v 5) z i q) (ww kk jj) :
     let map := h.1.elementary z i q c N R b C T zi h.2.2.1.1 bi sub.source dst
     Id_precipitous_d (M := smdl_structure_l I (R := T) dst.2.1)
       ⟨w,map.1.1.output_mem_of_pairMember ww⟩ ⟨k,map.1.1.output_mem_of_pairMember kk⟩
@@ -162,7 +162,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem il_row_wf_l {c N R b C T : M.Domain}
+private theoremₛ il_row_wf_l {c N R b C T}
     (src : Smdl_d I c N R) (dst : Smdl_d I b C T) (eq : b = c)
     (wf : _root_.WellFounded (smdl_structure_l I (R := R) src.2.1).mem) :
     _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem := by
@@ -170,19 +170,19 @@ private theorem il_row_wf_l {c N R b C T : M.Domain}
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I dst src
   exact wf
 
-private theorem il_archived_successor_wf_l {ω c N R κ J n X S q ζ J' L b C T l : M.Domain}
-    (hw : M.IsOmega ω) (src : Smdl_d I c N R)
+private theoremₛ il_archived_successor_wf_l {ω c N R κ J n X S q ζ J' L b C T l}
+    (hw : M.IsOmega ω) (src)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (weak : Mh_weak_ground_d kp) (th : Sc_theory_d I ω N R)
     (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1))
-    {wN : M.mem ω N} {kN : M.mem κ N} {jN : M.mem J N}
+    {wN} {kN} {jN}
     (wω : (smdl_structure_l I (R := R) src.2.1).IsOmega ⟨ω,wN⟩)
     (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.2.1) ⟨κ,kN⟩ ⟨J,jN⟩)
     (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.2.1) ⟨ω,wN⟩ ⟨κ,kN⟩ ⟨J,jN⟩)
     (pre : Smdl_d I n X S) (mq : Smap_d I ω c n N X q)
     (kζ : Rd_entry_d κ ζ q) (jJ : Rd_entry_d J J' q)
     (archive : Il_succ_d I ω n X S ζ J' L b C T l)
-    (dst : Smdl_d I b C T) (wf : _root_.WellFounded (smdl_structure_l I (R := S) pre.2.1).mem) :
+    (dst) (wf : _root_.WellFounded (smdl_structure_l I (R := S) pre.2.1).mem) :
     _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem := by
   have kX := mq.native_models_l Z hw src pre kp
   have ground := mh_weak_ground_image_l Z hw src pre mq kp weak
@@ -204,20 +204,16 @@ private theorem il_archived_successor_wf_l {ω c N R κ J n X S q ζ J' L b C T 
       exact ⟨A,r.1,r.2.1⟩)
 
 /-- 从原史提取实际后继商及前驱的根箭头，再在该前驱内取得所有所需公理和局部秩。 -/
-theorem il_lifted_successor_wf_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 → M.Domain}
-    (hw : M.IsOmega ω) (h : Il_lifted_d Z ω z κ J V c m D v)
-    (src : Smdl_d I c N R) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (weak : Mh_weak_ground_d kp) (th : Sc_theory_d I ω N R)
-    (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1))
+theoremₛ il_lifted_successor_wf_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 → M.Domain}
+    (hw) (h : Il_lifted_d Z ω z κ J V c m D v)
+    (src kp weak th rank)
     {wN : M.mem ω N} {kN : M.mem κ N} {jN : M.mem J N}
-    (wω : (smdl_structure_l I (R := R) src.2.1).IsOmega ⟨ω,wN⟩)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.2.1) ⟨κ,kN⟩ ⟨J,jN⟩)
-    (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.2.1) ⟨ω,wN⟩ ⟨κ,kN⟩ ⟨J,jN⟩)
+    (wω ideal prec)
     {i k b C T : M.Domain}
     (ik : M.SuccessorOf i k)
     (before : ∀ n X S, Rd_entry_d k n (v 4) → ∀ pre : Smdl_d I n X S,
       _root_.WellFounded (smdl_structure_l I (R := S) pre.2.1).mem)
-    (ib : Rd_entry_d i b (v 4)) (dst : Smdl_d I b C T) :
+    (ib : Rd_entry_d i b (v 4)) (dst) :
     _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem := by
   have hi := (h.1.model_domain i).mpr ⟨b,ib⟩
   obtain_dep ⟨H,n,X,S,q,ζ,J',f,L,b',C',T',l,_,kn,pre,zq,kζ,jJ,_,_,ib',_,archive⟩ := h.2.2.2.1 i k hi ik
@@ -229,18 +225,13 @@ theorem il_lifted_successor_wf_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 �
   balance [il_row_wf_l, eb.symm]
 
 /-- 一旦某大行是首个外部不良基行，它在原序数史中只能位于极限。 -/
-theorem il_lifted_first_bad_limit_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 → M.Domain}
-    (hw : M.IsOmega ω) (h : Il_lifted_d Z ω z κ J V c m D v)
-    (src : Smdl_d I c N R) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (weak : Mh_weak_ground_d kp) (th : Sc_theory_d I ω N R)
-    (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1))
-    {wN : M.mem ω N} {kN : M.mem κ N} {jN : M.mem J N}
-    (wω : (smdl_structure_l I (R := R) src.2.1).IsOmega ⟨ω,wN⟩)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.2.1) ⟨κ,kN⟩ ⟨J,jN⟩)
-    (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.2.1) ⟨ω,wN⟩ ⟨κ,kN⟩ ⟨J,jN⟩)
-    {i b C T : M.Domain} (hz : ∀ x, ¬ M.mem x z)
+theoremₛ il_lifted_first_bad_limit_l {ω z κ J V c m D N R} {v}
+    (hw h src kp weak th rank)
+    {wN} {kN} {jN}
+    (wω ideal prec)
+    {i b C T} (hz : ∀ x, ¬ M.mem x z)
     (root : _root_.WellFounded (smdl_structure_l I (R := R) src.2.1).mem)
-    (ib : Rd_entry_d i b (v 4)) (dst : Smdl_d I b C T)
+    (ib dst)
     (earlier : ∀ k, M.mem k i → ∀ n X S, Rd_entry_d k n (v 4) → ∀ pre : Smdl_d I n X S,
       _root_.WellFounded (smdl_structure_l I (R := S) pre.2.1).mem)
     (bad : ¬ _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem) : M.IsLimitOrdinal i := by
@@ -254,18 +245,11 @@ theorem il_lifted_first_bad_limit_l {ω z κ J V c m D N R : M.Domain} {v : Fin 
   · exact lim
 
 /-- 从任一实际坏行选出最早的外部坏行。所选行位于该行或更早处，且必为极限。 -/
-theorem il_lifted_select_bad_limit_l {ω z κ J V c m D N R : M.Domain} {v : Fin 8 → M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (h : Il_lifted_d Z ω z κ J V c m D v)
-    (src : Smdl_d I c N R) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (weak : Mh_weak_ground_d kp) (th : Sc_theory_d I ω N R)
-    (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1))
-    {wN : M.mem ω N} {kN : M.mem κ N} {jN : M.mem J N}
-    (wω : (smdl_structure_l I (R := R) src.2.1).IsOmega ⟨ω,wN⟩)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.2.1) ⟨κ,kN⟩ ⟨J,jN⟩)
-    (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.2.1) ⟨ω,wN⟩ ⟨κ,kN⟩ ⟨J,jN⟩)
-    (hz : ∀ x, ¬ M.mem x z) (root : WellFounded (smdl_structure_l I (R := R) src.2.1).mem)
-    {i b C T : M.Domain} (ib : Rd_entry_d i b (v 4)) (dst : Smdl_d I b C T)
-    (bad : ¬ WellFounded (smdl_structure_l I (R := T) dst.2.1).mem) :
+theoremₛ il_lifted_select_bad_limit_l {ω z κ J V c m D N R} {v}
+    (wf : WellFounded M.mem) (hw h src kp weak th rank)
+    {wN} {kN} {jN}
+    (wω ideal prec hz root)
+    {i b C T} (ib dst bad) :
     ∃ j a B S, ∃ ms : Smdl_d I a B S,
       (j = i ∨ M.mem j i) ∧ Rd_entry_d j a (v 4) ∧ M.IsLimitOrdinal j ∧
       ¬ WellFounded (smdl_structure_l I (R := S) ms.2.1).mem ∧

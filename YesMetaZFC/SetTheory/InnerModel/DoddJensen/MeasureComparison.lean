@@ -21,7 +21,7 @@ set_predicate Dj_initial_d / dj_initial_m (X U Y W) in M using k, k.1 :=
   ⟪∃ a b, KP.ord0_sat_l(a) ∧ KP.ord0_sat_l(b) ∧ a ⊆ b ∧
     Ja_value_d(W, a, X) ∧ Ja_value_d(W, b, Y) ∧ Ra_cut_d(W, X, U)⟫
 
-private theorem dj_level_compare_l (Z : M.Models ZF) {X U Y V : M.Domain}
+private theoremₛ dj_level_compare_l (Z : M.Models ZF) {X U Y V}
     (hx : Ra_level_d U X) (hy : Ra_level_d V Y) (ux : M.MemberSubset U X) (vy : M.MemberSubset V Y)
     (agree : ∀ t, M.mem t X → M.mem t Y → (M.mem t U ↔ M.mem t V)) :
     Dj_initial_d X U Y V ∨ Dj_initial_d Y V X U := by
@@ -29,7 +29,7 @@ private theorem dj_level_compare_l (Z : M.Models ZF) {X U Y V : M.Domain}
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨a, oa, ha⟩ := hx
   obtain_dep ⟨b, ob, hb⟩ := hy
-  obtain_dep ⟨P, hp⟩ := KP.exists_unionOfTwo k U V
+  obtainₛ P, hp := ⟪U ∪ V⟫
   have xP := ja_value_congr_l K oa ha fun t ht =>
     ⟨fun hu => (hp t).mpr (.inl hu), fun hP =>
       ((hp t).mp hP).elim id (fun hv => (agree t ht (vy t hv)).mpr hv)⟩
@@ -50,7 +50,7 @@ private theorem dj_level_compare_l (Z : M.Models ZF) {X U Y V : M.Domain}
   · exact .inr (incl ob oa (oa.transitive b gt) hb ha yP xP vy (fun t hy hx => (agree t hx hy).symm))
 
 /-- 两个可迭代单测度 Jensen 层，在任意下界之上的同步阶段可作带谓词初段比较。 -/
-theorem dj_compare_l (Z : M.Models ZF) {D X U E Y W a : M.Domain} (oa : M.IsOrdinal a)
+theoremₛ dj_compare_l (Z) {D X U E Y W a} (oa : M.IsOrdinal a)
     (left : Dj_iterable_d (ZF.modelsKP Z) D X U) (right : Dj_iterable_d (ZF.modelsKP Z) E Y W) :
     let k := ZF.modelsKP Z
     ∃ δ X' U' Y' W', M.mem a δ ∧ M.IsLimitOrdinal δ ∧

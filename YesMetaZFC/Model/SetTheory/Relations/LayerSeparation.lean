@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g : M.Domain}
+theoremₛ rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g}
     (hω : M.IsOmega ω) (fk : M.IsSetInjectionFromTo I k Γ Y)
     (image : ∀ y, Rd_entry_d y H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k)
     (atoms : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k →
@@ -25,14 +25,14 @@ theorem rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g : M.Domain}
     (hf : M.mem f E) (hg : M.mem g D) (guard : Rd_entry_d b H g)
     (params : ∀ i x y, M.mem i b → Rd_entry_d i x f → Rd_entry_d x y k → Rd_entry_d i y g) :
     Ssat_d I Γ R E F n r f ↔ Ssat_d I Y S D G m u g := by
-  obtain_dep ⟨A, range⟩ := ZF.exists_range_of_setFunction hZF I fk.1.1 fk.1.2.1
+  obtainₛ A, range := ⟪ranₛ(k)⟫
   have fn : M.IsSetFunctionFromTo I k Γ A :=
     ⟨fk.1.1, fk.1.2.1, fun x hx =>
       (fk.1.2.2 x hx).imp fun y hy => ⟨(range y).mpr ⟨x, hy.2⟩, hy.2⟩⟩
   have bij : M.IsSetBijectionFromTo I k Γ A :=
     ⟨⟨fn, fk.2⟩, fun y hy => ((range y).mp hy).elim fun x hx =>
       ⟨x, fn.input_mem_of_pairMember hx, hx⟩⟩
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω A
+  obtainₛ K, hK := ⟪ω ⟶ A⟫ using I
   obtain_dep ⟨v, fv, map⟩ := smap_assign_exists_l I hZF fn ((hE f).mp hf)
   have context : Sr_context_d I ω A S Y S H K D := by
     refine ⟨fun x hx => ((range x).mp hx).elim fun a ha => fk.1.output_mem_of_pairMember ha,
@@ -66,7 +66,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D : M.Domain}
+theoremₛ rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (my : Smdl_d I c' Y S) (map : Smap_d I ω c c' X Y q)
     (hH : M.mem H Y) (fk : M.IsSetInjectionFromTo I k Γ Y)
@@ -80,7 +80,7 @@ theorem rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D : M.Domain}
   obtain_dep ⟨b, hb, bound, hib, _⟩ := sbound_above_l I hZF hω hF hi hi
   obtain_dep ⟨m, G, V, state⟩ := sr_compile_at_l I hZF hω hF hb
   obtain_dep ⟨u, hu, hru⟩ := state.map.2.2 r hr
-  obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y
+  obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   obtain_dep ⟨g, fg, assign⟩ := smap_assign_exists_l I hZF fk.1 ((hE f).mp hf)
   obtain_dep ⟨h, gh, fh⟩ := senv_update_exists_l I hZF fg hb hH
   have hbg := (gh.2 b H).mpr (Or.inl ⟨rfl, rfl⟩)

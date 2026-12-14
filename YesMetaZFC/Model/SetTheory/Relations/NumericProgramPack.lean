@@ -7,7 +7,7 @@ open InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem nr_stores_root_l {A k f one t T : M.Domain} {X : Nat → M.Domain}
+theoremₛ nr_stores_root_l {A k f one t T : M.Domain} {X : Nat → M.Domain}
     {n} (φ : Nr_formula n) {l c : Nr_trace M φ} (h : nr_stores_d A k f one X φ t l T c) :
     Nr_bits_read_d A k f one (X n) t T := by
   cases φ with
@@ -15,15 +15,15 @@ theorem nr_stores_root_l {A k f one t T : M.Domain} {X : Nat → M.Domain}
   | neg | bin | ex => exact h.1
 
 /-- 同一实数精确记录已有证书时，各规则均接受原子列和子式列。 -/
-theorem nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k f one dt rt D R : M.Domain} {X Y : Nat → M.Domain}
+theoremₛ nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A E S k f one dt rt D R} {X Y}
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
-    (ff : Fn0_d ω ω f) (grid : Nr_grid_d ω X Y) {d : Nat} (hd : 1 ≤ d)
+    (ff : Fn0_d ω ω f) (grid : Nr_grid_d ω X Y) {d} (hd : 1 ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (dtw : M.mem dt ω) (rtw : M.mem rt ω)
     (dom : Nr_bits_read_d A k f one ω dt D) (edge : Nr_bits_read_d A k f one (X 1) rt R)
-    {n} (φ : Nr_formula n) (t : M.Domain) (l : Nr_trace M φ) (T : M.Domain) (c : Nr_trace M φ)
+    {n} (φ) (t : M.Domain) (l : Nr_trace M φ) (T : M.Domain) (c : Nr_trace M φ)
     (height : n + φ.height_l ≤ d) (tw : ∀ s ∈ nr_tags_l M φ t l, M.mem s ω)
     (check : c.check_d ω D R X φ T) (store : nr_stores_d A k f one X φ t l T c) :
     ∀ r ∈ nr_program_m ω A k one dt rt X φ t l, ¬ r.reject_d f := by
@@ -144,14 +144,14 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 从实际原子图和逐子式证书构造单一全长实数。该实数逐列精确读回，并通过整个程序。 -/
-theorem nr_program_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ nr_program_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω z A E S k one dt rt D R P Q : M.Domain} {X Y : Nat → M.Domain}
+    {ω z A E S k one dt rt D R P Q} {X Y}
     (ord : M.IsOrdinal ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
     (prodA : ∀ p, M.mem p P ↔ ∃ a, M.mem a A ∧ ∃ x, M.mem x ω ∧ KPair_d M p a x)
     (prodω : ∀ p, M.mem p Q ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (hd : 1 ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (hd : 1 ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     {n} (φ : Nr_formula n) (t : M.Domain) (l : Nr_trace M φ) (T : M.Domain) (c : Nr_trace M φ)

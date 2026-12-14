@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
+theoremₛ sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R)
     (hA : M.mem A X) (hB : M.mem B X) (htX : M.mem t X) (hfX : M.mem f X)
@@ -38,25 +38,16 @@ theorem sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
   obtain_dep ⟨w, hw, hvw, hwx⟩ := (sat v x).mp (hs v x hvx)
   exact_pack ⟨w, hw, x, hX C hC x hx, hvw, hwx, hvx⟩
 
-theorem rs_pullback_family_l {ω c X R A B t F G} (hω : M.IsOmega ω)
-    (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
-    (theory : Sc_theory_d I ω X R)
-    (hA : M.mem A X) (hB : M.mem B X) (htX : M.mem t X) (ht : Fn0_d A B t)
+theoremₛ rs_pullback_family_l {ω c X R A B t F G} (hω hX hm theory hA hB htX ht)
     (hF : ∀ f, M.mem f F ↔ M.mem f X ∧ Fn0_d B X f)
     (hG : ∀ g, M.mem g G ↔ M.mem g X ∧ Fn0_d A X g) : ∃ K, M.IsSetFunctionFromTo I K F G ∧
       ∀ f g, M.PairMember I f g K ↔ M.mem f F ∧ M.mem g G ∧ Cp0_d A B X t f g := by
-  let ρ : Env M 5 := ⟨Fin.cases G (Fin.cases t (Fin.cases X (Fin.cases B (fun _ => A)))), fun _ => A⟩
-  let φ : BinarySchema 5 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (cp0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
-  have sat f g : φ.denote ρ f g ↔ M.mem g G ∧ Cp0_d A B X t f g := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
-    (fun f hf => by
-      obtain_dep ⟨g, hg, hc⟩ := sc_compose_l hZF hω hX hm theory hA hB htX ((hF f).mp hf).1 ht ((hF f).mp hf).2
-      exact ⟨g, (sat f g).mpr ⟨(hG g).mpr ⟨hg.1, hc.1⟩, hc⟩⟩)
-    (fun f hf g k hg hk => cp0_unique_l hZF.1 ht ((hF f).mp hf).2 ((sat f g).mp hg).2 ((sat f k).mp hk).2)
-    (fun f g _ hg => ((sat f g).mp hg).1)
-  exact ⟨K, hK, fun f g => (spec f g).trans (and_congr_right fun _ => sat f g)⟩
+  obtainₛ K, hK, spec := ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(A, B, X, t, f, g)⟫ using I
+  case total =>
+    intro f hf
+    obtain_dep ⟨g, hg, hc⟩ := sc_compose_l hZF hω hX hm theory hA hB htX ((hF f).mp hf).1 ht ((hF f).mp hf).2
+    exact ⟨g, ⟨(hG g).mpr ⟨hg.1, hc.1⟩, hc⟩⟩
+  case unique => exact fun f hf g k hg hk => cp0_unique_l hZF.1 ht ((hF f).mp hf).2 hg.2 hk.2
+  exact ⟨K, hK, spec⟩
 
 end YesMetaZFC.SetTheory.Internal

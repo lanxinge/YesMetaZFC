@@ -36,27 +36,27 @@ def imp {d} (p q : Sb_src d) : Sb_src d := (neg p).disj q
 def iff {d} (p q : Sb_src d) : Sb_src d := (p.imp q).conj (q.imp p)
 def all {d} (i : Fin d) (p : Sb_src (d+1)) : Sb_src d := .neg (.ex i (.neg p))
 
-theorem conj_read_l {d} (p q : Sb_src d) (A : M.Domain) (v : Fin d → M.Domain) :
+theoremₛ conj_read_l {d} (p q : Sb_src d) (A : M.Domain) (v : Fin d → M.Domain) :
     (p.conj q).read A v ↔ p.read A v ∧ q.read A v := by
   classical
   simp only [conj, read, not_or, Classical.not_not]
 
-theorem disj_read_l {d} (p q : Sb_src d) (A : M.Domain) (v : Fin d → M.Domain) :
+theoremₛ disj_read_l .. (p q A v) :
     (p.disj q).read A v ↔ p.read A v ∨ q.read A v := Classical.not_not
 
-theorem imp_read_l {d} (p q : Sb_src d) (A : M.Domain) (v : Fin d → M.Domain) :
+theoremₛ imp_read_l .. (p q A v) :
     (p.imp q).read A v ↔ (p.read A v → q.read A v) := by
   classical
   rw [imp, disj_read_l, read]
   exact ⟨fun h hp => h.elim (fun hn => (hn hp).elim) id,
     fun h => (Classical.em (p.read A v)).elim (fun hp => .inr (h hp)) Or.inl⟩
 
-theorem iff_read_l {d} (p q : Sb_src d) (A : M.Domain) (v : Fin d → M.Domain) :
+theoremₛ iff_read_l .. (p q A v) :
     (p.iff q).read A v ↔ (p.read A v ↔ q.read A v) := by
   rw [iff, conj_read_l, imp_read_l, imp_read_l]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
 
-theorem all_read_l {d} (i : Fin d) (p : Sb_src (d+1)) (A : M.Domain) (v : Fin d → M.Domain) :
+theoremₛ all_read_l .. (i : Fin d) (p : Sb_src (d+1)) (A v) :
     (all i p).read A v ↔ ∀ x, M.mem x (v i) → p.read A (Fin.cases x v) := by
   classical
   simp only [all, read, not_exists, not_and, Classical.not_not]
@@ -68,7 +68,7 @@ def Sb_compile_d {d} (ω n F r : M.Domain) (v : Fin d → M.Domain) (p : Sb_src 
     (Ssat_d I X R E F n r f ↔ p.read A y)
 
 /-- 对任意已有程序追加一个有界源码，真值等价对全部传递谓词结构成立。 -/
-theorem sb_src_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
+theoremₛ sb_src_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
     (p : Sb_src d) {σ n F T} (v : Fin d → M.Domain) (hσ : M.mem σ ω)
     (hv : ∀ i, M.mem (v i) σ) (hF : Sfm_d I ω n F) (hT : Sb_roots_d I F n T) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧

@@ -11,11 +11,11 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 对完整有限公式归纳，唯一的量词工作是回收地面见证。 -/
-theorem kh_truth_restrict_l {A A' : M.Domain} {P Q : M.Domain → Prop}
+theoremₛ kh_truth_restrict_l {A A'} {P Q}
     (sub : ∀ x, P x → Q x) (trace : ∀ x, P x → (M.mem x A' ↔ M.mem x A))
     (recover : ∀ {n : Nat} (φ : Kh_form_m (n+1)) (v : Fin n → M.Domain), (∀ i, P (v i)) →
       Kh_truth_d A Q (.existsE φ) v → ∃ x, P x ∧ Kh_truth_d A Q φ (Fin.cases x v))
-    {n : Nat} (φ : Kh_form_m n) (v : Fin n → M.Domain) (pv : ∀ i, P (v i)) :
+    {n} (φ : Kh_form_m n) (v : Fin n → M.Domain) (pv : ∀ i, P (v i)) :
     Kh_truth_d A' P φ v ↔ Kh_truth_d A Q φ v := by
   induction φ with
   | falsum => rfl
@@ -37,7 +37,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 准备后真实迭代行的 HC 保持带 A 公式。编码、坍塌和量词见证都在同一行内构造。 -/
-theorem kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J : M.Domain}
+theoremₛ kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (dc : Dc_d I ω)
     (ba : Baire_d I ω B) (subA : M.MemberSubset A B)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
@@ -52,7 +52,7 @@ theorem kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J : M.Domain}
     (realsX : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x))
     (trace : ∀ x, M.mem x Y → (M.mem x A' ↔ M.mem x A))
     (charts : ∀ n (φ : Rt_form_m n), Nonempty (Kq_stage_template_d I ω A B Y l j φ))
-    {n : Nat} (φ : Kh_form_m n) (v : Fin n → M.Domain) (hv : ∀ i, Kh_counted_in_d Y ω (v i)) :
+    {n} (φ v) (hv : ∀ i, Kh_counted_in_d Y ω (v i)) :
     Kh_truth_d A' (Kh_counted_in_d Y ω) φ v ↔ Kh_truth_d A (Kh_counted_d ω) φ v := by
   classical
   have Breal r := (ba.2 r).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩

@@ -19,23 +19,23 @@ set_predicate Kq_expected_d / kq_expected_m (ω V H G F a b d) in M :=
   ⟪Kq_old_link_d(V,H,a,b) ∨ ∃ p ∈ G, ∃ f ∈ F, ∃ i ∈ ω, ∃ v ∈ ω,
     kpair0_sat_l(p,b,f) ∧ Kq_address_d(V,H,a,i,v) ∧ rd_entry0_sat_l(d,v,f)⟫
 
-theorem kq_sample_delta_l {n} (ω V H o a k : Term n) : (kq_sample_m ω V H o a k).IsDelta0 :=
+theoremₛ kq_sample_delta_l {n} (ω V H o a k : Term n) : (kq_sample_m ω V H o a k).IsDelta0 :=
   .disj (.existsMem _ (kq_address_delta_l ..))
     (.conj (.atom ..) (.forallMem _ (.forallMem _ (.neg (kq_address_delta_l ..)))))
 
-theorem kq_expected_delta_l {n} (ω V H G F a b d : Term n) : (kq_expected_m ω V H G F a b d).IsDelta0 :=
+theoremₛ kq_expected_delta_l {n} (ω V H G F a b d : Term n) : (kq_expected_m ω V H G F a b d).IsDelta0 :=
   .disj (kq_old_link_delta_l ..) (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (kq_address_delta_l ..) (rd_entry0_delta_l ..)))))))
 
 omit Z in
-theorem kq_sample_exists_l {ω V H o a : M.Domain} (ow : M.mem o ω) :
+theoremₛ kq_sample_exists_l {ω V H o a} (ow : M.mem o ω) :
     ∃ k, M.mem k ω ∧ Kq_sample_d ω V H o a k := by
   rcases Classical.em (∃ i, M.mem i ω ∧ ∃ b, M.mem b ω ∧ Kq_address_d V H a i b) with
     ⟨i,iw,h⟩ | h
   · exact ⟨i,iw,.inl h⟩
   · exact ⟨o,ow,.inr ⟨rfl,fun i iw b bw bad => h ⟨i,iw,b,bw,bad⟩⟩⟩
 
-theorem kq_sample_eq_l {ω V H o a k i b : M.Domain}
+theoremₛ kq_sample_eq_l {ω V H o a k i b}
     (fn : M.IsSetFunction I H) (sample : Kq_sample_d ω V H o a k)
     (iw : M.mem i ω) (bw : M.mem b ω) (h : Kq_address_d V H a i b) : k = i := by
   rcases sample with ⟨d,dw,p,pV,ap,pd⟩ | ⟨_,no⟩
@@ -44,8 +44,8 @@ theorem kq_sample_eq_l {ω V H o a k i b : M.Domain}
   · exact (no i iw b bw h).elim
 
 /-- 槽图的有限列表作为实际集合，给每个参数编号绑定同一张逐项读图。 -/
-theorem kq_query_tables_l {ω N : M.Domain} (hw : M.IsOmega ω) (digits : Npair_d I ω N)
-    {n : Nat} (t : Fin n → M.Domain) :
+theoremₛ kq_query_tables_l {ω N} (hw : M.IsOmega ω) (digits : Npair_d I ω N)
+    {n} (t : Fin n → M.Domain) :
     ∃ G F, ∀ (E : Structure.{v}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
       (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) →
       ∃ f : Fin n → E.Domain, (∀ i, E.mem (f i) (e F)) ∧
@@ -76,13 +76,13 @@ theorem kq_query_tables_l {ω N : M.Domain} (hw : M.IsOmega ω) (digits : Npair_
     exact ⟨e (q i),(image_member_l e ei ef).mpr ((g _).mpr ⟨i,rfl⟩),image_kpair_l e ef (code i)⟩
 
 /-- 每条边统一读取指定位置。旧边不依赖该字母，槽边从两张实际表读取。 -/
-theorem kq_expected_read_l {ω V H G F x a b k d o : M.Domain} {n : Nat}
+theoremₛ kq_expected_read_l {ω V H G F x a b k d o : M.Domain} {n : Nat}
     {t r f : Fin n → M.Domain}
-    (fn : M.IsSetFunction I H) (fx : Fn0_d ω ω x) (fr : ∀ i, Fn0_d ω ω (r i))
+    (fn) (fx : Fn0_d ω ω x) (fr : ∀ i, Fn0_d ω ω (r i))
     (frc : ∀ i, Fseq_recode_d I (f i) x (r i))
     (fin : ∀ i, M.mem (f i) F)
     (chart : ∀ b g, (∃ p, M.mem p G ∧ KPair_d M p b g) ↔ ∃ i, b = t i ∧ g = f i)
-    (sample : Kq_sample_d ω V H o a k) (kd : Rd_entry_d k d x) :
+    (sample) (kd : Rd_entry_d k d x) :
     Kq_expected_d ω V H G F a b d ↔
       Kq_old_link_d V H a b ∨ ∃ i, b = t i ∧ Kq_slot_link_d V H (r i) a := by
   refine or_congr Iff.rfl ⟨?_,?_⟩
@@ -139,14 +139,14 @@ noncomputable def kq_root_rule_m (ω A H t q one : M.Domain) : Af_rule M where
   bounded := .conj (nr_tag_coord_delta_l ..) (.neg (.atom ..))
   queries := [(0,1)]
 
-theorem kq_domain_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (ω A H t D one : M.Domain) :
+theoremₛ kq_domain_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (ω A H t D one : M.Domain) :
     (kq_domain_rule_m ω A H t D one).image_m e = kq_domain_rule_m (e ω) (e A) (e H) (e t) (e D) (e one) := by
   have args : e ∘ (fun i : Fin 5 => [A,H,t,D,one].get i) = fun i => [e A,e H,e t,e D,e one].get i :=
     funext fun i => nr_list_arg_image_l e [A,H,t,D,one] i
   simp only [Af_rule.image_m,kq_domain_rule_m,args]
   rfl
 
-theorem kq_root_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (ω A H t q one : M.Domain) :
+theoremₛ kq_root_rule_image_l {N : Structure.{v}} (e) (ω A H t q one : M.Domain) :
     (kq_root_rule_m ω A H t q one).image_m e = kq_root_rule_m (e ω) (e A) (e H) (e t) (e q) (e one) := by
   have args : e ∘ (fun i : Fin 5 => [A,H,t,q,one].get i) = fun i => [e A,e H,e t,e q,e one].get i :=
     funext fun i => nr_list_arg_image_l e [A,H,t,q,one] i
@@ -155,7 +155,7 @@ theorem kq_root_rule_image_l {N : Structure.{v}} (e : M.Domain → N.Domain) (ω
 
 include Z in
 /-- 固定标签的每个合法键都有真实读数；它与一号值的等式等价于真值位。 -/
-theorem kq_tag_read_l {ω A H E S t q f one : M.Domain}
+theoremₛ kq_tag_read_l {ω A H E S t q f one}
     (num : M.MemberSubset E ω) (iso : Wc_iso_d E S A H) (ff : Fn0_d ω ω f)
     (key : ∀ r, KPair_d M r t q → M.mem r A) :
     ∃ j b, M.mem j ω ∧ M.mem b ω ∧ Nr_tag_coord_d A H t q j ∧ Rd_entry_d j b f ∧
@@ -165,8 +165,8 @@ theorem kq_tag_read_l {ω A H E S t q f one : M.Domain}
   exact_pack ⟨j,b,jw,bw,c,jb,⟨fun h => ⟨j,c,h ▸ jb⟩,fun h => nr_tag_value_unique_l Z.1 iso ff ⟨j,c,jb⟩ h⟩⟩
 
 include Z in
-theorem kq_domain_rule_test_l {ω A H t D f one E S : M.Domain}
-    (num : M.MemberSubset E ω) (iso : Wc_iso_d E S A H) (ff : Fn0_d ω ω f)
+theoremₛ kq_domain_rule_test_l {ω A H t D f one E S}
+    (num iso ff)
     (keys : ∀ a r, M.mem a ω → KPair_d M r t a → M.mem r A) :
     ¬ (kq_domain_rule_m ω A H t D one).reject_d f ↔ Nr_bits_read_d A H f one ω t D := by
   have read (v : Fin 3 → M.Domain) :
@@ -191,9 +191,8 @@ theorem kq_domain_rule_test_l {ω A H t D f one E S : M.Domain}
       (pass _ (hv (0 : Fin 3))))
 
 include Z in
-theorem kq_root_rule_test_l {ω A H t q f one E S : M.Domain}
-    (num : M.MemberSubset E ω) (iso : Wc_iso_d E S A H) (ff : Fn0_d ω ω f)
-    (key : ∀ r, KPair_d M r t q → M.mem r A) :
+theoremₛ kq_root_rule_test_l {ω A H t q f one E S}
+    (num iso ff key) :
     ¬ (kq_root_rule_m ω A H t q one).reject_d f ↔ Nr_tag_value_d A H f t q one := by
   have read (v : Fin 2 → M.Domain) :
       Formula.satisfies (⟨Fin.addCases v (fun i : Fin 5 => [A,H,t,q,one].get i),fun _ => ω⟩ : Env M (2+5))
@@ -249,7 +248,7 @@ noncomputable def kq_edge_rule_m (ω D V H G F L N t o one : M.Domain) : Af_rule
       (.conj (kq_pair_delta_l ..) (.neg (.iff (.atom ..) (kq_expected_delta_l ..))))))))
   queries := [(2,3),(4,5)]
 
-theorem kq_edge_rule_image_l {E : Structure.{v}} (e : M.Domain → E.Domain) (ω D V H G F L N t o one : M.Domain) :
+theoremₛ kq_edge_rule_image_l {E : Structure.{v}} (e : M.Domain → E.Domain) (ω D V H G F L N t o one : M.Domain) :
     (kq_edge_rule_m ω D V H G F L N t o one).image_m e =
       kq_edge_rule_m (e ω) (e D) (e V) (e H) (e G) (e F) (e L) (e N) (e t) (e o) (e one) := by
   have args : e ∘ (fun i : Fin 11 => [ω,D,V,H,G,F,L,N,t,o,one].get i) =
@@ -258,7 +257,7 @@ theorem kq_edge_rule_image_l {E : Structure.{v}} (e : M.Domain → E.Domain) (ω
   simp only [Af_rule.image_m,kq_edge_rule_m,args]
   rfl
 
-theorem kq_edge_rule_test_l {ω D V H G F L N t o one E S x f p : M.Domain}
+theoremₛ kq_edge_rule_test_l {ω D V H G F L N t o one E S x f p}
     (sub : M.MemberSubset D ω)
     (prod : M.IsCartesianProduct I L ω ω) (digits : Npair_d I ω N)
     (num : M.MemberSubset E ω) (iso : Wc_iso_d E S V H)

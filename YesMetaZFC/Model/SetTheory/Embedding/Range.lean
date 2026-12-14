@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem smap_comp_of_graph_l {ω c d e X Y Z j k l : M.Domain}
+private theoremₛ smap_comp_of_graph_l {ω c d e X Y Z j k l}
     (h : Smap_d I ω c d X Y j) (g : Smap_d I ω d e Y Z k) (hl : M.IsSetFunctionFromTo I l X Z)
     (spec : ∀ x z, M.PairMember I x z l ↔ ∃ y, M.PairMember I x y j ∧ M.PairMember I y z k)
     (lift : ∀ f, M.IsSetFunctionFromTo I f ω X →
@@ -33,17 +33,17 @@ private theorem smap_comp_of_graph_l {ω c d e X Y Z j k l : M.Domain}
     exact hfu i hi x z hix ((spec x z).mpr ⟨y, eq ▸ hxy, hyz⟩)
   exact (read a f v ha hf hv assign).trans (next a v u ((hD a).mpr ((hC a).mp ha)) hv hu compose)
 
-theorem smap_comp_l (hZF : M.Models ZF) {ω c d e X Y Z j k : M.Domain}
-    (h : Smap_d I ω c d X Y j) (g : Smap_d I ω d e Y Z k) : ∃ l, Smap_d I ω c e X Z l ∧
+theoremₛ smap_comp_l (hZF : M.Models ZF) ..
+    (h g) : ∃ l, Smap_d I ω c e X Z l ∧
       ∀ x z, M.PairMember I x z l ↔ M.mem x X ∧ ∃ y, M.PairMember I x y j ∧ M.PairMember I y z k := by
-  obtain_dep ⟨l,hl,spec⟩ := ZF.exists_compositionFunction hZF I h.1.1 g.1.1
+  obtainₛ l, hl, spec := ⟪k ∘ j⟫ via h.1.1, g.1.1
   refine ⟨l,smap_comp_of_graph_l I h g hl (fun x z => (spec x z).trans ⟨And.right,?_⟩)
     (fun _ hf => smap_assign_exists_l I hZF h.1.1 hf),spec⟩
   rintro ⟨y,xy,yz⟩
   exact ⟨h.1.1.input_mem_of_pairMember xy,y,xy,yz⟩
 
 /-- KP 的函数复合也给出完整初等复合。中间赋值是原赋值和第一根箭头的实际复合。 -/
-theorem smap_comp_kp_l (K : M.Models KP) {ω c d e X Y Z j k : M.Domain}
+theoremₛ smap_comp_kp_l (K : M.Models KP) {ω c d e X Y Z j k}
     (h : Smap_d (kp_pair_l K) ω c d X Y j) (g : Smap_d (kp_pair_l K) ω d e Y Z k) :
     ∃ l, Smap_d (kp_pair_l K) ω c e X Z l ∧
       ∀ x z, Rd_entry_d x z l ↔ ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z k := by
@@ -58,7 +58,7 @@ theorem smap_comp_kp_l (K : M.Models KP) {ω c d e X Y Z j k : M.Domain}
   exact ⟨v,fn0_function_l K hv.1,fun i _ x y ix xy => (hv.entry_l ff hj).mpr ⟨x,ix,xy⟩⟩
 
 /-- 交换三角形中，两个到共同目标的初等图决定中间函数的完整初等性。 -/
-theorem smap_factor_l (hZF : M.Models ZF) {ω c d e X Y Z f g j : M.Domain}
+theoremₛ smap_factor_l (hZF) {ω c d e X Y Z f g j}
     (hg : Smap_d I ω c e X Z g) (hj : Smap_d I ω d e Y Z j) (hf : M.IsSetFunctionFromTo I f X Y)
     (comm : ∀ x y z, M.PairMember I x y f → M.PairMember I y z j → M.PairMember I x z g) :
     Smap_d I ω c d X Y f := by
@@ -89,7 +89,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem smap_same_range_l {ω X C N Y b c d R S f i g k : M.Domain}
+theoremₛ smap_same_range_l {ω X C N Y b c d R S f i g k}
     (hω : M.IsOmega ω) (hf : Smap_d I ω b c X C f) (hi : M.IsSetFunctionFromTo I i X N)
     (hg : M.IsSetInjectionFromTo I g C Y) (hk : M.IsSetInjectionFromTo I k N Y)
     (hc : Smdl_d I c C R) (hd : Smdl_d I d N S)
@@ -98,23 +98,18 @@ theorem smap_same_range_l {ω X C N Y b c d R S f i g k : M.Domain}
       (Rd_entry_d E H R ↔ Rd_entry_d z w S))
     (comm : ∀ x E z y, Rd_entry_d x E f → Rd_entry_d x z i → Rd_entry_d E y g → Rd_entry_d z y k) :
     Smap_d I ω b d X N i := by
-  let ρ := (⟨fun _ => g, fun _ => g⟩ : Env M 1).push k
-  let φ : BinarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4)) (rd_entry_m (.bound 1) .newest (.bound 3))) }
-  have sat E z : φ.denote ρ E z ↔ ∃ y, Rd_entry_d E y g ∧ Rd_entry_d z y k := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := N)
-    (fun E hE => by
-      obtain_dep ⟨y, _, hEy⟩ := hg.1.2.2 E hE
-      obtain_dep ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
-      exact ⟨z, (sat E z).mpr ⟨y, hEy, hzy⟩⟩)
-    (fun E _ z w hz hw => by
-      obtain_dep ⟨y, hEy, hzy⟩ := (sat E z).mp hz
-      obtain_dep ⟨y', hEy', hwy⟩ := (sat E w).mp hw
-      exact hk.2 z w y hzy (hg.1.1.2 E y' y hEy' hEy ▸ hwy))
-    (fun E z _ hz => ((sat E z).mp hz).elim fun _ hy => hk.1.input_mem_of_pairMember hy.2)
-  have spec E z := (es E z).trans (and_congr_right fun _ => sat E z)
+  obtainₛ e, he, spec := ⟪E ∈ C ↦ z ∈ N | ∃ y, Rd_entry_d(E, y, g) ∧ Rd_entry_d(z, y, k)⟫ using I
+  case total =>
+    intro E hE
+    obtain_dep ⟨y, _, hEy⟩ := hg.1.2.2 E hE
+    obtain_dep ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
+    exact ⟨z, ⟨y, hEy, hzy⟩⟩
+  case unique =>
+    intro E _ z w hz hw
+    obtain_dep ⟨y, hEy, hzy⟩ := hz
+    obtain_dep ⟨y', hEy', hwy⟩ := hw
+    exact hk.2 z w y hzy (hg.1.1.2 E y' y hEy' hEy ▸ hwy)
+  case bound => exact fun E z _ hz => hz.elim fun _ hy => hk.1.input_mem_of_pairMember hy.2
   have bij : M.IsSetBijectionFromTo I e C N := by
     refine ⟨⟨he, fun E H z hE hH => ?_⟩, fun z hz => ?_⟩
     · obtain_dep ⟨_, y, hEy, hzy⟩ := (spec E z).mp hE

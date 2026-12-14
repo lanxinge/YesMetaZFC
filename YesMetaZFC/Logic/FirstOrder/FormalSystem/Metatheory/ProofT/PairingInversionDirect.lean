@@ -23,7 +23,7 @@ open ProofCode
 
 set_option autoImplicit false
 
-private theorem lift_closed
+private theoremₛ lift_closed
     {T : SetTheory} {free : SetContext}
     {formula : SetSentence}
     (hFormula :
@@ -38,7 +38,7 @@ private theorem lift_closed
       (ρ := (VariableRenaming.empty : VariableRenaming [] free))
       hFormula
 
-private theorem pair_formula_rename_empty
+private theoremₛ pair_formula_rename_empty
     {free : SetContext} (tag value : Nat) :
     Formula.renameFree
         (VariableRenaming.empty : VariableRenaming [] free)
@@ -54,7 +54,7 @@ private theorem pair_formula_rename_empty
     Formula.renameMapped, Term.renameMapped, Arguments.renameMapped,
     finite_numeral_term_renameMapped]
 
-private theorem neg_numeral_equality_rename_empty
+private theoremₛ neg_numeral_equality_rename_empty
     {free : SetContext} (left right : Nat) :
     Formula.renameFree
         (VariableRenaming.empty : VariableRenaming [] free)
@@ -84,11 +84,11 @@ private noncomputable def pair_right_context_of_left {free : SetContext}
     (.bvar .here)
 
 /-- 固定左坐标时，等式可穿过 Gödel 配对项。 -/
-theorem tagged_code_congr
+theoremₛ tagged_code_congr
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
-    (tag : Nat) (payload : SetTerm [] free) (value : Nat)
+    (tag) (payload : SetTerm [] free) (value)
     (hEquality :
       Γ ⊢ₘ[T]
         payload ≐ₘ numₘ(value)) :
@@ -108,7 +108,7 @@ theorem tagged_code_congr
     Term.instantiateTop_bvar_here] using! hCong
 
 /-- 两个坐标的等式可同时穿过 Gödel 配对项。 -/
-theorem pair_congr_of_equalities
+theoremₛ pair_congr_of_equalities
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -153,11 +153,11 @@ theorem pair_congr_of_equalities
   balance [Metatheory.Derives.equality_trans]
 
 /-- 无效的标准配对值直接给出对象层矛盾。 -/
-theorem falsum_of_tagged_code
-    {T : SetTheory}
+theoremₛ falsum_of_tagged_code
+    {T}
     (C : ProofT.CertificateCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (tag value raw : Nat)
     (certificateCode payload : SetTerm [] free)
     (hCertificateAt :
@@ -215,13 +215,12 @@ theorem falsum_of_tagged_code
       exact hNumeralContext)
 
 /-- 地面配对等式唯一锁定右坐标。 -/
-theorem pair_right_unique
-    {T : SetTheory}
-    (C : ProofT.CertificateCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (raw tag : Nat)
-    (payload : SetTerm [] free)
+theoremₛ pair_right_unique
+    ..
+    (C)
+    {free}
+    {Γ}
+    (raw tag payload)
     (hPayloadBound :
       Γ ⊢ₘ[T]
         payload ∈ₘ Sₘ(numₘ(raw)))
@@ -277,12 +276,12 @@ theorem pair_right_unique
     exact FirstOrder.Derives.falsum_elim hFalse
 
 /-- 地面配对等式唯一锁定左坐标。 -/
-theorem pair_left_unique
-    {T : SetTheory}
-    (C : ProofT.CertificateCore T)
-    {free : SetContext}
-    {Γ : Context signature free}
-    (raw : Nat)
+theoremₛ pair_left_unique
+    ..
+    (C)
+    {free}
+    {Γ}
+    (raw)
     (left right : SetTerm [] free)
     (hLeftBound :
       Γ ⊢ₘ[T]

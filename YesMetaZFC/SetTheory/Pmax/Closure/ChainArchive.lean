@@ -33,9 +33,9 @@ local_alias "K₀" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K₀
 
 /-- 背景只读取工作行中实际存在的计数图，因而识别工作行自己的 Hartogs 高度。 -/
-theorem cl_native_height_l {D c R : M.Domain} (src : Smem_d I c D R) (tr : M.TransitiveSet D)
+theoremₛ cl_native_height_l {D c R} (src : Smem_d I c D R) (tr : M.TransitiveSet D)
     (K : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    {w k : (smdl_structure_l I (R := R) src.1.2.1).Domain}
+    {w k}
     (height : (smdl_structure_l I (R := R) src.1.2.1).IsHartogsNumber (kp_pair_l K) k w) :
     Cl_upper_height_d D w.val k.val := by
   let L := smdl_structure_l I (R := R) src.1.2.1
@@ -50,13 +50,13 @@ theorem cl_native_height_l {D c R : M.Domain} (src : Smem_d I c D R) (tr : M.Tra
   · rintro ⟨f,fD,hf⟩
     exact ⟨⟨f,fD⟩,(co_injection_inside_l Z src tr K iD w.property fD).mpr ((co_inj0_iff_l K₀).mp hf)⟩
 
-theorem cl_condition_height_l {ω Ω z p : M.Domain} (P : Co_pmax_condition_d Z ω Ω z p) :
+theoremₛ cl_condition_height_l {ω Ω z p} (P : Co_pmax_condition_d Z ω Ω z p) :
     Cl_upper_height_d P.D ω P.k.val := by
   simpa only [P.omega_eq] using cl_native_height_l Z P.src P.transitive P.kpD P.height
 
 /-- 第一不可数序数及自然数集的原生判据经同一条初等末腿保持。 -/
-theorem cl_condition_native_height_l {ω Ω z p b W U f δ : M.Domain} (hw : M.IsOmega ω)
-    (P : Co_pmax_condition_d Z ω Ω z p) (tr : M.TransitiveSet W) (src : Smem_d I b W U)
+theoremₛ cl_condition_native_height_l {ω Ω z p b W U f δ} (hw : M.IsOmega ω)
+    (P) (tr : M.TransitiveSet W) (src : Smem_d I b W U)
     (map : Smap_d I ω P.c b P.D W f) (kk : Rd_entry_d P.k.val δ f)
     (K : (smdl_structure_l I (R := U) src.1.2.1).Models KP) :
     let N := smdl_structure_l I (R := U) src.1.2.1
@@ -80,15 +80,13 @@ theorem cl_condition_native_height_l {ω Ω z p b W U f δ : M.Domain} (hw : M.I
       ((move (hartogs_m kpair_convention_l (.bound 1) (.bound 0)) (hartogs_m_freeClosed _ _ _ rfl rfl)).mp
         ((hartogs_sat_l (kp_pair_l P.kpD) P.kpD.1 ρ (.bound 1) (.bound 0)).mpr P.height))⟩
 
-theorem cl_condition_height_image_l {ω Ω z p b W U f δ : M.Domain} (hw : M.IsOmega ω)
-    (P : Co_pmax_condition_d Z ω Ω z p) (tr : M.TransitiveSet W) (src : Smem_d I b W U)
-    (map : Smap_d I ω P.c b P.D W f) (kk : Rd_entry_d P.k.val δ f) : Cl_upper_height_d W ω δ := by
+theoremₛ cl_condition_height_image_l {ω Ω z p b W U f δ} (hw P tr src map kk) : Cl_upper_height_d W ω δ := by
   let K := map.native_models_l Z hw P.src.1 src.1 P.kpD
   obtain_dep ⟨_,_,height⟩ := cl_condition_native_height_l Z hw P tr src map kk K
   balance [cl_native_height_l]
 
 include Z in
-theorem cl_upper_height_unique_l {D ω k l : M.Domain}
+theoremₛ cl_upper_height_unique_l {D ω k l : M.Domain}
     (a : Cl_upper_height_d D ω k) (b : Cl_upper_height_d D ω l) : k = l := by
   rcases a.2.2.1.trichotomy Z.1 b.2.2.1 (KP.difference_exists_d K₀)
     (KP.intersection_exists_d K₀ k l) with eq | kl | lk
@@ -97,14 +95,14 @@ theorem cl_upper_height_unique_l {D ω k l : M.Domain}
   · exact (KP.mem_irrefl_d K₀ l ((b.2.2.2 l b.1 b.2.2.1).mpr ((a.2.2.2 l b.1 b.2.2.1).mp lk))).elim
 
 /-- 同一原条件码确定加强关系实际读取的全部坐标。 -/
-private theorem cl_condition_coords_l {ω Ω z p : M.Domain} (P Q : Co_pmax_condition_d Z ω Ω z p) :
+private theoremₛ cl_condition_coords_l {ω Ω z p} (P Q : Co_pmax_condition_d Z ω Ω z p) :
     P.D = Q.D ∧ P.c = Q.c ∧ P.k.val = Q.k.val ∧ P.J.val = Q.J.val ∧ P.a.val = Q.a.val := by
   have eq := rt_tuple_inj_l P.code Q.code
   have d : P.D = Q.D := congrFun eq 0
   have c := (smem_unique_l I Z.1 (d ▸ P.src) Q.src).1
   exact ⟨d,c,cl_upper_height_unique_l Z (d ▸ cl_condition_height_l Z P) (cl_condition_height_l Z Q),congrFun eq 1,congrFun eq 2⟩
 
-theorem cl_strength_code_iff_l {ω Ω z p q : M.Domain}
+theoremₛ cl_strength_code_iff_l {ω Ω z p q}
     (P P' : Co_pmax_condition_d Z ω Ω z p) (Q Q' : Co_pmax_condition_d Z ω Ω z q) :
     Co_pmax_lt_d Z P Q ↔ Co_pmax_lt_d Z P' Q' := by
   obtain_dep ⟨_,c,k,J,a⟩ := cl_condition_coords_l Z P P'
@@ -118,9 +116,9 @@ noncomputable def Cl_chain_archive_d (ω z c κ J a q : M.Domain) (v : Fin 19 �
     (∀ i, M.mem (v i) D) ∧ Co_strength_check0_d v ∧ Cl_archive_shape_d D ω z c κ J a v
 
 /-- 将档案中的有界检查读回为原历史及真实末箭头。 -/
-theorem cl_chain_archive_read_l {ω Ω z p q P₀ : M.Domain}
-    (hw : M.IsOmega ω) (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
-    (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀) {v : Fin 19 → M.Domain}
+theoremₛ cl_chain_archive_read_l {ω Ω z p q P₀}
+    (hw P) (Q : Co_pmax_condition_d Z ω Ω z q)
+    (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀) {v}
     (a : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v) :
     (∀ i, M.mem (v i) Q.D) ∧ v 10 = Q.k.val ∧ v 17 = Q.a.val ∧ v 18 = Q.J.val ∧
       Co_trans_history_d Z ω z P.c P.k.val P.J.val (v 1) (v 2) (v 3) (v 4) (v 5) ∧
@@ -153,11 +151,11 @@ theorem cl_chain_archive_read_l {ω Ω z p q P₀ : M.Domain}
     tr,target,hz ▸ hi ▸ it_map0_iff_l.mp arrow,hi ▸ kj,ha ▸ hb ▸ param⟩
 
 /-- 实际严格加强的指定箭头等于同一加强的标准档案末箭头。 -/
-theorem cl_chain_archive_arrow_l {ω Ω z p q j P₀ : M.Domain}
-    (CM : M.Models ZFC) (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_chain_archive_arrow_l {ω Ω z p q j P₀}
+    (CM : M.Models ZFC) (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p) (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
     (root : Co_row_d (ZFC.models_zf_l CM) ω P.c P.D P.R P.k.val P.J.val P₀)
-    (at₀ : Co_strength_at_d (ZFC.models_zf_l CM) P Q j) {t : Fin 19 → M.Domain}
+    (at₀ : Co_strength_at_d (ZFC.models_zf_l CM) P Q j) {t}
     (arc : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q t) : t 14 = j := by
   let Z := ZFC.models_zf_l CM
   obtain_dep ⟨α,T,N,G,H,i,d,Y,S,J',end₁,diag,line,zc,succ,lim,id,tr,model,zj,_,_,aj,jJ,trace⟩ := at₀
@@ -169,10 +167,10 @@ theorem cl_chain_archive_arrow_l {ω Ω z p q j P₀ : M.Domain}
   exact (co_history_unique_l Z wf hw zero P root hist actual end₀ end₁ tip id' sm model tr₀ tr zt zj' kt kj at₁ aj).2.2.2.2.2.2.2.2.2
 
 /-- 同一实际加强档案也可按原根码及末高度、末参数读取。 -/
-theorem cl_chain_archive_limit_record_l {ω Ω z p q P₀ : M.Domain}
-    (hw : M.IsOmega ω) (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
-    (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
-    {v : Fin 19 → M.Domain} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v) :
+theoremₛ cl_chain_archive_limit_record_l {ω Ω z p q P₀}
+    (hw P) (Q : Co_pmax_condition_d Z ω Ω z q)
+    (root)
+    {v} (archive : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v) :
     (∀ i, M.mem (v i) Q.D) ∧ Cl_limit_record_d ω z Q.k.val Q.a.val p v ∧ v 18 = Q.J.val := by
   obtain_dep ⟨own,ek,ea,eJ,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l Z hw P Q root archive
   obtain_dep ⟨_,_,_,check,hz,hk,hJ,hc,ha,_,kk⟩ := archive
@@ -182,8 +180,8 @@ theorem cl_chain_archive_limit_record_l {ω Ω z p q P₀ : M.Domain}
     hk.symm ▸ cl_condition_height_l Z P⟩,eJ⟩
 
 /-- 从实际加强给出有界档案，并在上方行内把末载体注入该行的第一不可数序数。 -/
-theorem cl_strength_archive_l (CM : M.Models ZFC) {ω Ω z p q : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_strength_archive_l (CM) {ω Ω z p q}
+    (wf hw zero)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
     (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q) :
@@ -247,7 +245,7 @@ private noncomputable def cl_archive_column_m {d} (ω z c κ J a q y : Term d) (
     .conj (cl_archive_shape_m (rt_lift_m 19 .newest) (lift ω) (lift z) (lift c) (lift κ) (lift J) (lift a) v)
       (Formula.extensionalEq (v k) (lift y))
 
-private theorem cl_archive_column_sat_l (kp : M.Models KP) {d} (ρ : Env M d)
+private theoremₛ cl_archive_column_sat_l (kp : M.Models KP) {d} (ρ : Env M d)
     (ω z c κ J a q y : Term d) (k : Fin 19) :
     Formula.satisfies ρ (cl_archive_column_m ω z c κ J a q y k) ↔
       ∃ v, Cl_chain_archive_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (κ.eval ρ) (J.eval ρ) (a.eval ρ) (q.eval ρ) v ∧ v k = y.eval ρ := by
@@ -293,7 +291,7 @@ noncomputable def cl_chain_archive_schema_l (k : Fin 19) : BinarySchema 6 where
       (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))] cl_archive_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest k
 
-theorem cl_chain_archive_schema_sat_l (kp : M.Models KP) (k : Fin 19) (ρ : Env M 6) (q y : M.Domain) :
+theoremₛ cl_chain_archive_schema_sat_l (kp k) (ρ : Env M 6) (q y : M.Domain) :
     (cl_chain_archive_schema_l k).denote ρ q y ↔ ∃ v,
       Cl_chain_archive_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) q v ∧ v k = y := by
   apply (BinarySchema.read_open _ _ ρ q y).trans
@@ -301,8 +299,8 @@ theorem cl_chain_archive_schema_sat_l (kp : M.Models KP) (k : Fin 19) (ρ : Env 
     (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest k
 
 /-- 在档案的实际存在性和该列唯一性下，ZF 收集整张原函数图。 -/
-theorem cl_chain_archive_collect_l {ω z c κ J a A : M.Domain}
-    (k : Fin 19)
+theoremₛ cl_chain_archive_collect_l {ω z c κ J a A}
+    (k)
     (exists_ : ∀ q, M.mem q A → ∃ v, Cl_chain_archive_d ω z c κ J a q v)
     (unique : ∀ q, M.mem q A → ∀ {v w}, Cl_chain_archive_d ω z c κ J a q v →
       Cl_chain_archive_d ω z c κ J a q w → v k = w k) :
@@ -313,28 +311,30 @@ theorem cl_chain_archive_collect_l {ω z c κ J a A : M.Domain}
   let ρ : Env M 6 := ⟨fun i => [ω,z,c,κ,J,a].get i,fun _ => A⟩
   have sat q y : φ.denote ρ q y ↔ ∃ v, Cl_chain_archive_d ω z c κ J a q v ∧ v k = y :=
     cl_chain_archive_schema_sat_l K₀ k ρ q y
-  obtain_dep ⟨F,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := B)
-    (fun q qa => by
-      obtain_dep ⟨v,av⟩ := exists_ q qa
-      exact ⟨v k,(sat q (v k)).mpr ⟨v,av,rfl⟩⟩)
-    (fun q qa x y hx hy => by
-      obtain_dep ⟨v,av,ex⟩ := (sat q x).mp hx
-      obtain_dep ⟨w,aw,ey⟩ := (sat q y).mp hy
-      balance [ex.symm.trans, Eq.trans, unique])
-    (fun q y qa h => by
-      obtain_dep ⟨v,⟨D,code,own,_,_⟩,eq⟩ := (sat q y).mp h
-      have dB : M.mem D B := Rt_tuple_d.members_l code trB (trB A aB q qa) 0
-      exact eq ▸ trB D dB (v k) (own k))
-  exact ⟨F,fn.1,fn.2.1,fun q y => (read q y).trans (and_congr_right fun _ => sat q y)⟩
+  obtainₛ F, fn, read := ⟪q ∈ A ↦ y ∈ B | sat(q, y)⟫ using I
+  case total =>
+    intro q qa
+    obtain_dep ⟨v,av⟩ := exists_ q qa
+    exact ⟨v k,⟨v,av,rfl⟩⟩
+  case unique =>
+    intro q qa x y hx hy
+    obtain_dep ⟨v,av,ex⟩ := hx
+    obtain_dep ⟨w,aw,ey⟩ := hy
+    balance [ex.symm.trans, Eq.trans, unique]
+  case bound =>
+    intro q y qa h
+    obtain_dep ⟨v,⟨D,code,own,_,_⟩,eq⟩ := h
+    have dB : M.mem D B := Rt_tuple_d.members_l code trB (trB A aB q qa) 0
+    exact eq ▸ trB D dB (v k) (own k)
+  exact ⟨F,fn.1,fn.2.1,read⟩
 
 /-- 同一加强码的核验档案确定三个历史图及末高度。 -/
-theorem cl_chain_archive_column_unique_l {ω Ω z p q P₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q)
-    (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
-    {v w : Fin 19 → M.Domain} (a : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v)
+theoremₛ cl_chain_archive_column_unique_l {ω Ω z p q P₀}
+    (wf hw zero P) (Q : Co_pmax_condition_d Z ω Ω z q)
+    (root)
+    {v w} (a)
     (b : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q w)
-    (k : Fin 19) (hk : k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 10) : v k = w k := by
+    (k) (hk : k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 10) : v k = w k := by
   obtain_dep ⟨_,v10,_,_,av,hv,lv,tv,sv,zv,kv,pv⟩ := cl_chain_archive_read_l Z hw P Q root a
   obtain_dep ⟨_,w10,_,_,aw,hw',lw,tw,sw,zw,kw,pw⟩ := cl_chain_archive_read_l Z hw P Q root b
   obtain_dep ⟨_,_,_,e3,e4,e5,_⟩ := co_history_unique_l Z wf hw zero P root av aw hv hw'
@@ -346,12 +346,12 @@ theorem cl_chain_archive_column_unique_l {ω Ω z p q P₀ : M.Domain}
   · exact eq.symm ▸ v10.trans w10.symm
 
 /-- 统一收集原下降链中各份档案的模型表、箭头表、滤子表和末临界高度。 -/
-theorem cl_chain_archive_column_l (CM : M.Models ZFC) {ω Ω z p A : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_chain_archive_column_l (CM) {ω Ω z p A}
+    (wf hw zero)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (upper : ∀ q, M.mem q A → ∃ Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q,
       Co_pmax_lt_d (ZFC.models_zf_l CM) P Q)
-    (k : Fin 19) (hk : k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 10) :
+    (k hk) :
     let Z := ZFC.models_zf_l CM
     ∃ F, M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) F ∧ M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) A F ∧
       ∀ q y, Rd_entry_d q y F ↔ M.mem q A ∧ ∃ v,
@@ -367,8 +367,8 @@ theorem cl_chain_archive_column_l (CM : M.Models ZFC) {ω Ω z p A : M.Domain}
       balance [cl_chain_archive_column_unique_l])
 
 /-- 比较有界档案和原加强复合给出的记录。末高度和末参数固定时，逐阶段确定原表。 -/
-theorem cl_chain_archive_identify_l (CM : M.Models ZFC) {ω Ω z p q P₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_chain_archive_identify_l (CM) {ω Ω z p q P₀ : M.Domain}
+    (wf hw zero)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
     (root : Co_row_d (ZFC.models_zf_l CM) ω P.c P.D P.R P.k.val P.J.val P₀)
@@ -389,14 +389,14 @@ theorem cl_chain_archive_identify_l (CM : M.Models ZFC) {ω Ω z p q P₀ : M.Do
   exact ⟨ha,h⟩
 
 /-- 任意实际旧档案都与实际更强条件的档案一致到旧末行。 -/
-theorem cl_chain_archive_prefix_l (CM : M.Models ZFC) {ω Ω z p q r P₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_chain_archive_prefix_l (CM) {ω Ω z p q r P₀}
+    (wf hw zero)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
     (R : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z r)
     (root : Co_row_d (ZFC.models_zf_l CM) ω P.c P.D P.R P.k.val P.J.val P₀)
-    (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q) (qr : Co_pmax_lt_d (ZFC.models_zf_l CM) Q R)
-    {v w : Fin 19 → M.Domain} (a : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v)
+    (pq) (qr : Co_pmax_lt_d (ZFC.models_zf_l CM) Q R)
+    {v w} (a : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v)
     (b : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val r w) :
     ∀ i, M.mem i (v 1) → Co_history_stage_same_d i (v 3) (w 3) (v 4) (w 4) (v 5) (w 5) := by
   obtain_dep ⟨v',w',_,_,_,_,_,cv,cw,_,av,aw,vi,wi,vj,vk,va,wj,wk,wa,_,_,_,_,_,_,_,_,pre,_,_⟩ :=
@@ -406,15 +406,15 @@ theorem cl_chain_archive_prefix_l (CM : M.Models ZFC) {ω Ω z p q r P₀ : M.Do
   simpa only [v1,v3,v4,v5,w3,w4,w5] using pre
 
 /-- 三份规范档案的末腿精确交换，上方根腿对整份旧档案给出实际坐标像。 -/
-theorem cl_chain_archive_join_l (CM : M.Models ZFC) {ω Ω z p q r P₀ Q₀ : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ cl_chain_archive_join_l (CM) {ω Ω z p q r P₀ Q₀}
+    (wf hw zero)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
-    (R : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z r)
+    (R)
     (root : Co_row_d (ZFC.models_zf_l CM) ω P.c P.D P.R P.k.val P.J.val P₀)
     (qroot : Co_row_d (ZFC.models_zf_l CM) ω Q.c Q.D Q.R Q.k.val Q.J.val Q₀)
-    (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q) (qr : Co_pmax_lt_d (ZFC.models_zf_l CM) Q R)
-    {v u w : Fin 19 → M.Domain}
+    (pq qr)
+    {v u w}
     (a : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q v)
     (b : Cl_chain_archive_d ω z Q.c Q.k.val Q.J.val Q.a.val r u)
     (c : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val r w) :

@@ -24,7 +24,7 @@ local_alias "kp" => ZF.modelsKP (ZFC.models_zf_l ZC)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 沿原阶段图选出一张实际档案表。定义域恰为原后继阶段，只有后继的源行需要可数。 -/
-theorem il_history_records_collect_l {ω L C P α T Q G z c X R κ J H : M.Domain}
+theoremₛ il_history_records_collect_l {ω L C P α T Q G z c X R κ J H}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z)
@@ -41,21 +41,10 @@ theorem il_history_records_collect_l {ω L C P α T Q G z c X R κ J H : M.Domai
       ∀ i p, Rd_entry_d i p A → Il_history_record_d kp S ω L C Q G z κ J H i p := by
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kX.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun s => eq s.val s.property))
-  let σ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  let succ : UnarySchema 0 := {code := closedₛ .existsE (KP.succ0_m (.bound 1) .newest)}
-  obtain_dep ⟨D,dom⟩ := ZF.separation_exists_d Z succ σ α
-  have read i : M.mem i D ↔ M.mem i α ∧ ∃ k, M.SuccessorOf i k :=
-    (dom i).trans (and_congr_right fun _ => by
-      simp only [schema_read, succ, Formula.satisfies_exists_iff, KP.succ0_sat_l Z.1]
-      rfl)
-  let ρ : Env M 9 := ⟨fun i => [ω,L,C,Q,G,z,κ,J,H].get i,fun _ => z⟩
-  let φ : BinarySchema 9 := {
-    code := closedₛ .existsE (il_history_record_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 2) (.bound 1)) }
-  have spec i p : φ.denote ρ i p ↔ ∃ S, Il_history_record_d kp S ω L C Q G z κ J H i p := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_history_record_sat_l kp]
-    rfl
-  have pick i (iD : M.mem i D) : ∃ p, φ.denote ρ i p := by
+  obtainₛ D, read := ⟪i ∈ α | ∃ k, Formula.satisfies_isSuccessor_iff(i, k)⟫
+  obtainₛ L₀, collect := ⟪∀ i ∈ D, ∃ p ∈ L₀, ∃ S, Il_history_record_d(S, ω, L, C, Q, G, z, κ, J, H, i, p)⟫
+  case total =>
+    intro i iD
     obtain_dep ⟨iα,k,sk⟩ := (read i).mp iD
     have ki := sk.predecessor_mem
     have kα := diag.order.ordinal.transitive i iα k ki
@@ -73,14 +62,17 @@ theorem il_history_records_collect_l {ω L C P α T Q G z c X R κ J H : M.Domai
     have un := il_uniform_image_l Z hw src ma ext (mp.extensional_l Z hw src ma ext) mp κd uniform
     obtain_dep ⟨p,pack⟩ := il_succ_record0_exists_l Z hw ma dA kA th un prod ops codes
       (count i k a A R' iα sk ka ma) step
-    obtain_dep ⟨s,sing⟩ := KP.exists_singleton kp p
+    obtainₛ s, sing := ⟪{p}⟫
     obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z s
     have sp := tc.1 s tc.2.1 p ((sing p).mpr rfl)
-    exact ⟨p,(spec i p).mpr ⟨S,k,g,j,d,J',a,A,R',b,B,T',f,sk,ig,zj,κd,JJ,ka,
+    exact ⟨p,⟨S,k,g,j,d,J',a,A,R',b,B,T',f,sk,ig,zj,κd,JJ,ka,
       (smdl0_iff_l kp).mpr ma,ib,kf,pack S tc.1 sp⟩⟩
-  obtain ⟨L₀,collect⟩ := ZF.collection_exists_d Z φ ρ D pick
-  obtain_dep ⟨A,fn,selected⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := D) (Y := L₀) collect
-  obtain_dep ⟨W,ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ V₀, uv₀ := ⟪D ∪ L₀⟫
+  obtainₛ R₀, _rel, pair₀ := ⟪i, p ∈ V₀ | ∃ S, Il_history_record_d(S, ω, L, C, Q, G, z, κ, J, H, i, p)⟫ using I
+  obtain_dep ⟨A, fn, sel₀⟩ := ZFC.uniformize_l I ZC (R := R₀) (Y := L₀) (X := D) (fun i hi =>
+    (collect i hi).imp fun d h => ⟨h.1, (pair₀ i d).mpr ⟨(uv₀ i).mpr (.inl hi), (uv₀ d).mpr (.inr h.1), h.2⟩⟩)
+  have selected i d h := ((pair₀ i d).mp (sel₀ i d h)).2.2
+  obtainₛ W, ran := ⟪ranₛ(A)⟫
   have fs : M.IsSetFunctionFromTo I A D W := ⟨fn.1,fn.2.1,fun i iD => by
     obtain_dep ⟨p,_,ip⟩ := fn.2.2 i iD
     exact ⟨p,(ran p).mpr ⟨i,ip⟩,ip⟩⟩
@@ -88,22 +80,16 @@ theorem il_history_records_collect_l {ω L C P α T Q G z c X R κ J H : M.Domai
   have inc : M.MemberSubset W S := fun p hp => tc.1 W tc.2.1 p hp
   refine_pack ⟨D,W,A,S,read,fs,ran,tc.1,inc,fun i p ip => ?_⟩
   obtain_dep ⟨U,k,g,j,d,J',a,A',R',b,B,T',f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,w,_,proof⟩ :=
-    (spec i p).mp (selected i p ip)
+    (selected i p ip)
   have tuple : Rt_tuple_d w p := proof.1
   exact_pack ⟨k,g,j,d,J',a,A',R',b,B,T',f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,
     w,Rt_tuple_d.members_l (k := 19) (v := w) tuple tc.1 (inc p ((ran p).mpr ⟨i,ip⟩)),proof⟩
 
 /-- 可数长度和可数根给出可数档案值域。 -/
-theorem il_history_records_l {ω L C P α T Q G z c X R κ J H : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
-    (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z)
-    (root : Rd_entry_d z c Q) (src : Smdl_d I c X R) (κX : M.mem κ X) (JX : M.mem J X)
-    (kX : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (theory : Sc_theory_d I ω X R) (uniform : Sc_uniform_d I ω X R κ)
-    (steps : Il_input_successors_d Z ω α Q G z κ J H) (limits : Il_input_limits_d Z α Q G)
+theoremₛ il_history_records_l ..
+    (hw diag linear hz empty root src κX JX kX theory uniform steps) (limits : Il_input_limits_d Z α Q G)
     (sizeα : M.CardinalLessOrEqual I α ω) (sizeX : M.CardinalLessOrEqual I X ω)
-    (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C) :
+    (prod ops codes) :
     ∃ D W A S, (∀ i, M.mem i D ↔ M.mem i α ∧ ∃ k, M.SuccessorOf i k) ∧
       M.IsSetFunctionFromTo I A D W ∧ M.IsRangeOf I W A ∧ M.CardinalLessOrEqual I W ω ∧
       M.TransitiveSet S ∧ M.MemberSubset W S ∧
@@ -112,7 +98,7 @@ theorem il_history_records_l {ω L C P α T Q G z c X R κ J H : M.Domain}
   obtain_dep ⟨D,W,A,S,dom,fs,ran,tr,inside,check⟩ := il_history_records_collect_l ZC hw diag linear hz empty root src
     κX JX kX theory uniform steps (fun i k a Y R iα sk => count k a Y R
       (diag.order.ordinal.transitive i iα k sk.predecessor_mem)) prod ops codes
-  obtain_dep ⟨a,da⟩ := ZF.exists_inclusionInjection Z I (fun i id => ((dom i).mp id).1)
+  obtainₛ a, da := ⟪D ↪ α⟫ using I via (fun i id => ((dom i).mp id).1)
   obtain_dep ⟨b,ab⟩ := sizeα
   have countW := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
     (ZF.exists_compositionInjection Z I da ab) fs
@@ -138,7 +124,7 @@ set_predicate Il_history_record0_d / il_history_record0_m (S ω L C Q G z κ J H
     rd_entry0_sat_l(k,a,Q) ∧ Smdl0_d(a,X,R) ∧ rd_entry0_sat_l(i,b,Q) ∧
     It_map0_d(G,k,i,f) ∧ Il_succ_record0_d(S,p,ω,L,C,X,R,d,I₀,g,b,Y,T,f)⟫
 
-theorem il_history_record0_delta_l {n} (S ω L C Q G z κ J H i p : Term n) :
+theoremₛ il_history_record0_delta_l {n} (S ω L C Q G z κ J H i p : Term n) :
     (il_history_record0_m S ω L C Q G z κ J H i p).IsDelta0 := by
   iterate 12 apply Formula.IsDelta0.existsMem
   exact .conj (KP.succ0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (it_map0_delta_l ..)
@@ -152,13 +138,13 @@ set_predicate Il_history_successors0_d / il_history_successors0_m
   ⟪D ⊆ α ∧ (∀ i ∈ α, i ∈ D ↔ ∃ k ∈ i, KP.succ0_sat_l(i,k)) ∧ Fn0_d(D,W,A) ∧ W ⊆ S ∧
     ∀ i ∈ D, ∀ p ∈ W, rd_entry0_sat_l(i,p,A) → Il_history_record0_d(S,ω,L,C,Q,G,z,κ,J,H,i,p)⟫
 
-theorem il_history_successors0_delta_l {n} (S ω L C α Q G z κ J H D W A : Term n) :
+theoremₛ il_history_successors0_delta_l {n} (S ω L C α Q G z κ J H D W A : Term n) :
     (il_history_successors0_m S ω L C α Q G z κ J H D W A).IsDelta0 :=
   .conj (.atom _ _ _) (.conj (.forallMem _ (.iff (.mem _ _) (.existsMem _ (KP.succ0_delta_l ..))))
     (.conj (fn0_delta_l ..) (.conj (.atom _ _ _) (.forallMem _ (.forallMem _
       (.imp (rd_entry0_delta_l ..) (il_history_record0_delta_l ..)))))))
 
-theorem Il_history_record_d.bounded_l (kp : M.Models KP) {S U ω L C Q G z κ J H i p : M.Domain}
+theoremₛ Il_history_record_d.bounded_l (kp : M.Models KP) {S U ω L C Q G z κ J H i p}
     (tr : M.TransitiveSet S) (QS : M.mem Q S) (GS : M.mem G S) (HS : M.mem H S) (pS : M.mem p S)
     (h : Il_history_record_d kp U ω L C Q G z κ J H i p) :
     Il_history_record0_d kp S ω L C Q G z κ J H i p := by
@@ -188,7 +174,7 @@ local_alias "kp" => ZF.modelsKP (ZFC.models_zf_l ZC)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 对原图的后继档案一起施加有界检验。归入同一支撑的都是原资料及实际选出的档案。 -/
-theorem il_history_successors0_l {ω L C P α T Q G z c X R κ J H : M.Domain}
+theoremₛ il_history_successors0_l {ω L C P α T Q G z c X R κ J H}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z)
@@ -216,9 +202,9 @@ local_alias "I₀" => kp_pair_l (ZF.modelsKP Z₀)
 
 /-- 有界检验通过的档案恢复同一原迭代图的后继律。源和末行由原模型表唯一确定，
     根箭头和后继箭头由原过渡表唯一确定，故恢复的是指定后继。 -/
-theorem Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c X R : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I₀ ω α T Q G)
-    (root : Rd_entry_d z c Q) (src : Smdl_d I₀ c X R)
+theoremₛ Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c X R}
+    (hw) (diag : It_diagram_d I₀ ω α T Q G)
+    (root) (src : Smdl_d I₀ c X R)
     (kX : (smdl_structure_l I₀ (R := R) src.2.1).Models KP)
     (fn : M.IsSetFunction I₀ H) (prod : M.IsCartesianProduct I₀ P ω ω)
     (ops : M.IsCartesianProduct I₀ L ω P) (codes : Scode_d I₀ ω C)

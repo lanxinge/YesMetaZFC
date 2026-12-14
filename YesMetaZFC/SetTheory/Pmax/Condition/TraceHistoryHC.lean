@@ -15,8 +15,8 @@ local_alias "I" => kp_pair_l K
 
 /-- 当原历史已经给出传递末行，准备条件的坍塌腿就在该行计算。
     这把整条历史的参数迹落实到原文中用于搬运见证的指定箭头。 -/
-theorem Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R j : M.Domain}
-    {v : Fin 29 → M.Domain} (q : Co_prepared_q_d CM ω Ω A z X p s x v) (hw : M.IsOmega ω)
+theoremₛ Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R j}
+    {v} (q : Co_prepared_q_d CM ω Ω A z X p s x v) (hw : M.IsOmega ω)
     (bound : ∀ u, M.mem u α → u = Ω ∨ M.mem u Ω)
     (diag : It_diagram_d I ω α T N G)
     (lin : ∀ k l, M.mem l α → M.mem k l → Rd_entry_d k l T)
@@ -67,11 +67,11 @@ private noncomputable def co_tr_guard_m : Formula 1 (9+29) :=
   .conj (co_c1_cert0_m (fun i => .bound (co_tr_slot_l i))) (rb_conj_m fun i =>
     Formula.extensionalEq (.bound (co_tr_slot_l (co_trace_slots_l i))) (.bound (co_tr_old_l (i.castAdd 1))))
 
-private theorem co_tr_guard_closed_l : co_tr_guard_m.FreeClosed :=
+private theoremₛ co_tr_guard_closed_l : co_tr_guard_m.FreeClosed :=
   ⟨co_c1_cert0_m_freeClosed _ (fun _ => rfl),
     (rb_conj_closed_l _).mpr fun _ => (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩
 
-private theorem co_tr_guard_delta_l : co_tr_guard_m.IsDelta0 := by
+private theoremₛ co_tr_guard_delta_l : co_tr_guard_m.IsDelta0 := by
   have finite {n} (φ : Fin n → Formula 1 (9+29)) (δ : ∀ i, (φ i).IsDelta0) :
       (rb_conj_m φ).IsDelta0 := by
     induction n with
@@ -100,7 +100,7 @@ noncomputable def co_trace_hc_m : Kh_form_m 9 :=
 variable (K : M.Models KP)
 
 /-- 解析该有限句子的语义。其对参数谓词的访问只在原档案指定的末模型中。 -/
-theorem co_trace_hc_truth_l {A : M.Domain} {P : M.Domain → Prop}
+theoremₛ co_trace_hc_truth_l {A} {P}
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (a : Fin 9 → M.Domain) (own : ∀ i, P (a i)) :
     Kh_truth_d A P co_trace_hc_m a ↔
       ∀ v : Fin 29 → M.Domain, (∀ i, P (v i)) → Co_c1_cert0_d K v →
@@ -184,8 +184,8 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "J" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际准备条件满足有限迹检验。对任意合格档案，直接使用原末腿上的迹，免去反射完整 C3 模式。 -/
-theorem Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C : M.Domain}
-    {w : Fin 29 → M.Domain} (q : Co_prepared_q_d CM ω Ω A z X p s x w)
+theoremₛ Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C}
+    {w} (q : Co_prepared_q_d CM ω Ω A z X p s x w)
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber J Ω ω)
     (prod : M.IsCartesianProduct J P ω ω) (ops : M.IsCartesianProduct J L ω P)
     (codes : Scode_d J ω C) :
@@ -218,12 +218,10 @@ theorem Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C : M.Domain}
 
 /-- 用同一背景的实际再次准备来兑现已反射的迹检验。
     末端用的箭头就是新准备档案中的原箭头。 -/
-theorem Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀ : M.Domain}
-    (Q : Co_pmax_condition_d Z ω Ω z p) {v : Fin 29 → M.Domain}
+theoremₛ Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀}
+    (Q : Co_pmax_condition_d Z ω Ω z p) {v}
     (q : Co_prepared_q_d CM ω Ω A z Q.D p s x v)
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber J Ω ω)
-    (prod : M.IsCartesianProduct J P ω ω) (ops : M.IsCartesianProduct J L ω P)
-    (codes : Scode_d J ω C)
+    (hw hΩ prod ops codes)
     (hz : v 8 = z) (hk : v 9 = Q.k.val) (hJ : v 10 = Q.J.val) (hc : v 25 = Q.c) :
     let a : Fin 9 → M.Domain := fun i => [ω,P,L,C,z,Q.k.val,Q.J.val,Q.c,A₀].get i
     (∀ i, Hmem_d J Ω (a i)) → Kh_truth_d A (Hmem_d J Ω) co_trace_hc_m a →
@@ -231,7 +229,7 @@ theorem Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀ : M.Domain}
         ∀ t, M.mem t B ↔ M.mem t A ∧ M.mem t (v 21) := by
   intro a own truth
   let K := ZF.modelsKP Z
-  obtain_dep ⟨e,ee⟩ := ZF.exists_identityBijection Z J ω
+  obtainₛ e, ee := ⟪idₛ(ω)⟫ using J
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,ee.1⟩
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J Z (hΩ.isCardinal Z J)
   have tr t (ht : Hmem_d J Ω t) y (hy : M.mem y t) :

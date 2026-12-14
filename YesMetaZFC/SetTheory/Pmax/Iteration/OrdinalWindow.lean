@@ -23,7 +23,7 @@ set_predicate Il_local_rank_d / il_local_rank_m () in M using kp, kp.1 :=
 
 end
 
-theorem il_rank_window_delta_l {n} (x A β F : Term n) : (il_rank_window_m x A β F).IsDelta0 := by
+theoremₛ il_rank_window_delta_l {n} (x A β F : Term n) : (il_rank_window_m x A β F).IsDelta0 := by
   refine .conj (.mem ..) (.conj (Formula.isTransitive_delta0 _) (.conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..) ?_)))
   refine .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ ?_)))
   exact .imp (.mem ..) (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.mem ..)))
@@ -32,7 +32,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在常用的遗传片段内构造真正的局部秩。其图落在传递闭包与一个小序数的乘积中。 -/
-theorem il_h_local_rank_l {ω θ X c R : M.Domain}
+theoremₛ il_h_local_rank_l {ω θ X c R}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (card : M.IsCardinal I θ) (wθ : M.mem ω θ)
     (hs : H_d I θ X) (src : Smem_d I c X R)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) :
@@ -50,7 +50,7 @@ theorem il_h_local_rank_l {ω θ X c R : M.Domain}
   obtain_dep ⟨ξ,F,oξ,fn,onto,read⟩ := ZF.rk_image_l I Z tc.1
   have fn' : Fn0_d A β F := (fn0_of_function_l (ZF.modelsKP Z) fn).retarget_l
     (fun a b ab => ZF.rk_member_l I Z ((read a b).mp ab).2 hβ ((read a b).mp ab).1)
-  obtain_dep ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I A β
+  obtainₛ P, prod := ⟪A × β⟫ using I
   have px := ZF.h_product_limit_l Z hw lim wθ hs ax βx prod
   have fx := ZF.h_subsets_l I Z lim hs px F (fun p hp => (prod p).mpr (fn'.1 p hp))
   let a : K.Domain := ⟨A,ax⟩
@@ -70,7 +70,7 @@ theorem il_h_local_rank_l {ω θ X c R : M.Domain}
   exact ⟨a,b,f,cert⟩
 
 /-- 局部秩的原句沿实际初等图双向传递，包括坍塌与未判良基的行。 -/
-theorem il_local_rank_iff_l {ω c X R a Y S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ il_local_rank_iff_l {ω c X R a Y S j} (hw)
     (src : Smdl_d I c X R) (dst : Smdl_d I a Y S) (map : Smap_d I ω c a X Y j)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP) :
     Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1) ↔

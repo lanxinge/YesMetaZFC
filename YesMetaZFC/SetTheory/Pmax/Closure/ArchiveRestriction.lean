@@ -7,20 +7,16 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 由原检查在同一模型内切出任意严格前段，并在缩小后的量词界上验证完整有界证书。 -/
-theorem cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J : M.Domain}
+theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
     (cert : Co_history_eval0_d B α T N G H z κ J) (βα : M.mem β α) :
     ∃ b t n g h, Cl_archive_cut_d β B T N G H b t n g h ∧ Co_history_eval0_d b β t n g h z κ J := by
   obtain_dep ⟨t,ct⟩ := res0_exists_l K T β β
   obtain_dep ⟨n,cn⟩ := res0_exists_l K N β B
   obtain_dep ⟨g,cg⟩ := res0_exists_l K G t B
   obtain_dep ⟨h,ch⟩ := res0_exists_l K H β B
-  let φ : Delta0UnarySchema 6 := {
-    code := closedₛ cl_restrict_bound0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := deltaₛ cl_restrict_bound0_delta_l .. }
-  let ρ : Env M 6 := ⟨fun i => [β,B,t,N,G,H].get i,fun _ => B⟩
-  obtain_dep ⟨b,cb⟩ := KP.separation_exists_d K φ ρ B
+  obtainₛ b, cb := ⟪x ∈ B | Cl_restrict_bound0_d(β, B, t, N, G, H, x)⟫ via₀ K
   have bound x : M.mem x b ↔ M.mem x B ∧ Cl_restrict_bound0_d β B t N G H x :=
-    (cb x).trans (and_congr_right fun _ => readₛ cl_restrict_bound0_sat_l K.1 ..)
+    cb x
   have oβ := cert.1.1.1.mem βα
   have inside := cert.1.1.1.transitive β βα
   have nt {i c} : Rd_entry_d i c n ↔ M.mem i β ∧ Rd_entry_d i c N :=

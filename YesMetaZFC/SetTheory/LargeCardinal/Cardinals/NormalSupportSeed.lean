@@ -13,7 +13,7 @@ set_predicate Nm_point_term_d / nm_point_term_m (a t) in M :=
     ∀ p x y, esp_entry(a,x,p) → Nm_eval_d(p,t,y) → esp_eq(y,x)⟫
 
 /-- 单点支撑项在任何覆盖该点的赋值下，返回该点上的值。 -/
-theorem nm_seed_term_l {ω κ ℓ S G X a : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_seed_term_l {ω κ ℓ S G X a} (hw : M.IsOmega ω)
     (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (ha : M.mem a ℓ)
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (subX : M.MemberSubset κ X) :
     ∃ t, Nm_term_d Z ω ℓ G t ∧ Nm_point_term_d a t := by
@@ -21,7 +21,7 @@ theorem nm_seed_term_l {ω κ ℓ S G X a : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain_dep ⟨n,succ,hn⟩ := hw.1.2 o ho
   obtain_dep ⟨f,ff,first⟩ := nm_first_coordinate_l Z space subX (hκ.transitive ω wκ o ho)
-  obtain_dep ⟨s,fs,rows⟩ := ZF.exists_constantFunction Z I (source := n) ha
+  obtainₛ s, fs, rows := ⟪n ↦ a⟫ using I via ha
   obtain_dep ⟨t,ts⟩ := (I).total f s
   have one i (hi : M.mem i n) : i = o := by
     rcases (succ i).mp hi with h | h
@@ -42,12 +42,12 @@ theorem nm_seed_term_l {ω κ ℓ S G X a : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨_,_,fb⟩ := (space b).mp (ff.input_mem_of_pairMember by₀)
     exact ((first b y).mp by₀).2.elim (fun oy => fb.1.2 o y x oy ox) (fun h => (h.1 ⟨x,ox⟩).elim)
 
-theorem Nm_point_term_d.support_l {a t f s : M.Domain} (h : Nm_point_term_d a t)
-    (ts : KPair_d M t f s) {i b : M.Domain} (ib : Rd_entry_d i b s) : b = a := by balance [h.2.1]
+theoremₛ Nm_point_term_d.support_l {a t f s} (h : Nm_point_term_d a t)
+    (ts : KPair_d M t f s) {i b} (ib : Rd_entry_d i b s) : b = a := by balance [h.2.1]
 
 /-- 同一坐标的两个投影项在原正规测度商中相等。 -/
-theorem nm_point_compare_l {ω κ ℓ S G X U D a t u : M.Domain}
-    (funs : M.IsFunctionSpace I G S X)
+theoremₛ nm_point_compare_l {ω κ ℓ S G X U D a t u}
+    (funs)
     (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
     (top : M.mem κ U) (tt : Nm_term_d Z ω ℓ G t)
     (ht : Nm_point_term_d a t) (hu : Nm_point_term_d a u) : Nm_cmp_d Z U D t u := by
@@ -67,11 +67,10 @@ set_predicate Nm_ground_term_d / nm_ground_term_m (S x t) in M :=
   ⟪∃ f s, kpair0_sat_l(t,f,s) ∧ Rs_const_d(S,x,f) ∧ ∀ i a, ¬ esp_entry(i,a,s)⟫
 
 /-- 每个原对象用一个空支撑常值项表示。 -/
-theorem nm_ground_term_l {ω ℓ S G X x : M.Domain} (hw : M.IsOmega ω)
-    (funs : M.IsFunctionSpace I G S X) (hx : M.mem x X) :
+theoremₛ nm_ground_term_l {ω ℓ S G X x} (hw funs) (hx : M.mem x X) :
     ∃ t, Nm_term_d Z ω ℓ G t ∧ Nm_ground_term_d S x t := by
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨f,ff,read⟩ := ZF.exists_constantFunction Z I (source := S) hx
+  obtainₛ f, ff, read := ⟪S ↦ x⟫ using I via hx
   obtain_dep ⟨t,tf⟩ := (I).total f o
   have fn : Fn0_d o ℓ o := ⟨fun p hp => (empty p hp).elim,fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
   have inc : M.IsIncreasingOrdinalSequence I o o := ⟨⟨Structure.IsSequenceOfLength.empty I empty,
@@ -79,13 +78,13 @@ theorem nm_ground_term_l {ω ℓ S G X x : M.Domain} (hw : M.IsOmega ω)
   exact_pack ⟨t,⟨f,o,o,tf,(funs f).mpr ff,ho,fn,inc⟩,f,o,tf,fun b hb => (read b x).mpr ⟨hb,rfl⟩,
     fun _ _ h => empty _ h.choose_spec.2⟩
 
-theorem Nm_ground_term_d.supports_l {S x t A : M.Domain} (h : Nm_ground_term_d S x t) : Nm_supported_d A t := by
+theoremₛ Nm_ground_term_d.supports_l {S x t A : M.Domain} (h : Nm_ground_term_d S x t) : Nm_supported_d A t := by
   obtain_dep ⟨f,s,ts,_,empty⟩ := h
   exact ⟨f,s,ts,fun i a ia => (empty i a ia).elim⟩
 
 /-- 空前缀的任意项都在唯一空自变量处取原模型中的一个值。 -/
-theorem nm_empty_ground_l {ω κ S G X o t : M.Domain}
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
+theoremₛ nm_empty_ground_l {ω κ S G X o t}
+    (space funs)
     (empty : ∀ x, ¬ M.mem x o) (term : Nm_term_d Z ω o G t) :
     ∃ x, M.mem x X ∧ ∀ p, Nm_eval_d p t x := by
   obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
@@ -98,8 +97,8 @@ theorem nm_empty_ground_l {ω κ S G X o t : M.Domain}
   exact ⟨x,hx,fun p => ⟨f,s,o,ts,ox,fun i y => iff_of_false (fun h => empty _ h.choose_spec.2)
     (fun ⟨a,ia,_⟩ => none i a ia)⟩⟩
 
-theorem nm_component_ground_l {κ S G X A e D t x f : M.Domain}
-    (funs : M.IsFunctionSpace I G S X) (h : Nm_ground_term_d S x t)
+theoremₛ nm_component_ground_l {κ S G X A e D t x f}
+    (funs h)
     (term : ∃ g s, KPair_d M t g s ∧ M.mem g G)
     (ff : M.IsSetFunctionFromTo I f D X)
     (rep : ∀ z y, Rd_entry_d z y f ↔ M.mem z D ∧ Nm_component_d κ A e t z y) : Rs_const_d D x f := by
@@ -115,8 +114,8 @@ theorem nm_component_ground_l {κ S G X A e D t x f : M.Domain}
   exact eq ▸ zy
 
 /-- 常值项的完整坐标代表仍为同一个常值函数。 -/
-theorem nm_component_ground_rep_l {ω κ ℓ S G X A n e D t x : M.Domain}
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (ht : Nm_term_d Z ω ℓ G t)
+theoremₛ nm_component_ground_rep_l {ω κ ℓ S G X A n e D t x}
+    (space funs) (ht : Nm_term_d Z ω ℓ G t)
     (be : M.IsSetBijectionFromTo I e n A) (full : ∀ z, M.mem z D ↔ Fn0_d n κ z)
     (gt : Nm_ground_term_d S x t) : ∃ f, M.IsSetFunctionFromTo I f D X ∧ Rs_const_d D x f ∧
       ∀ z y, Rd_entry_d z y f ↔ M.mem z D ∧ Nm_component_d κ A e t z y := by
@@ -126,8 +125,8 @@ theorem nm_component_ground_rep_l {ω κ ℓ S G X A n e D t x : M.Domain}
   exact ⟨f,ff,nm_component_ground_l Z funs gt (by obtain_dep ⟨g,s,_,ts,hg,_⟩ := ht; exact ⟨g,s,ts,hg⟩) ff read,read⟩
 
 /-- 在追加标签的坐标图上，固定种子项恰为末坐标投影。 -/
-theorem nm_component_last_rep_l {ω κ β S G X B n m v D r α : M.Domain}
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
+theoremₛ nm_component_last_rep_l {ω κ β S G X B n m v D r α}
+    (space funs)
     (rt : Nm_term_d Z ω β G r) (bv : M.IsSetBijectionFromTo I v m B) (full : ∀ z, M.mem z D ↔ Fn0_d m κ z)
     (nv : Rd_entry_d n α v)
     (support : ∀ f s, KPair_d M r f s → ∀ i b, Rd_entry_d i b s → b = α)
@@ -145,9 +144,9 @@ theorem nm_component_last_rep_l {ω κ β S G X B n m v D r α : M.Domain}
   exact value p x y ((rows n α x nv).mp nx) ev ▸ zy
 
 /-- 旧项沿忘去末坐标的实际投影复合，所得函数是同一项在新图上的代表。 -/
-theorem nm_component_expand_last_l {ω κ β S G X A B n m e v P Q u f a : M.Domain}
-    (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (term : Nm_term_d Z ω β G u)
-    (hm : M.SuccessorOf m n) (be : M.IsSetBijectionFromTo I e n A) (bv : M.IsSetBijectionFromTo I v m B)
+theoremₛ nm_component_expand_last_l {ω κ β S G X A B n m e v P Q u f a}
+    (space funs) (term : Nm_term_d Z ω β G u)
+    (hm : M.SuccessorOf m n) (be bv)
     (ab : M.MemberSubset A B) (bβ : M.MemberSubset B β) (append : Nm_append_d Z n e a v)
     (fp : ∀ s, M.mem s P ↔ Fn0_d n κ s) (fq : ∀ z, M.mem z Q ↔ Fn0_d m κ z)
     (ff : Fn0_d P X f) (hs : Nm_supported_d A u)

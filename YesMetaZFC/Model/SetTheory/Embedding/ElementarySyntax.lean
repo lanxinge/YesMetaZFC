@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.TarskiVaughtSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部子结构与完整初等性
 
@@ -22,7 +22,7 @@ set_predicate Ssub_formula_d / ssub_m (c d X R N S) in M using I satisfies ssub_
   ⟪smdl_sat_l(c, X, R) ∧ smdl_sat_l(d, N, S) ∧ N ⊆ X ∧ (∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, S) ↔
     x ∈ N ∧ y ∈ N ∧ Formula.satisfies_orderedPairMem_iff(x, y, R))⟫
 
-theorem ssub_sat_l {n} (ρ : Env M n) (c d X R N S : Term n) :
+theoremₛ ssub_sat_l {n} (ρ : Env M n) (c d X R N S : Term n) :
     Formula.satisfies ρ (ssub_m (𝒞 := 𝒞) c d X R N S) ↔
       Ssub_d I (c.eval ρ) (d.eval ρ) (X.eval ρ) (R.eval ρ) (N.eval ρ) (S.eval ρ) := by
   simp only [ssub_m, Formula.satisfies_conj_iff, smdl_sat_l I, Formula.satisfies_subset_iff,
@@ -31,7 +31,7 @@ theorem ssub_sat_l {n} (ρ : Env M n) (c d X R N S : Term n) :
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.source, h.target, h.subset, h.relation⟩⟩
 
 /-- 任意非空内部子集的诱导结构都有实际结构码。 -/
-theorem smdl_substructure_l (hZF : M.Models ZF) {c X R N} (hM : Smdl_d I c X R)
+theoremₛ smdl_substructure_l (hZF : M.Models ZF) {c X R N} (hM : Smdl_d I c X R)
     (hN : M.MemberSubset N X) (hne : ∃ x, M.mem x N) : ∃ d S, Ssub_d I c d X R N S := by
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   let φ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
@@ -49,7 +49,7 @@ set_predicate Selem_check_d / selem_m (ω c d) in M using I satisfies selem_read
     satisfies_sat_l(ω, d, a, f)))⟫
 
 
-theorem selem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω c d : Term n) :
+theoremₛ selem_sat_l (hE : Extensional M) .. (ρ) (ω c d : Term n) :
     Formula.satisfies ρ (selem_m (𝒞 := 𝒞) ω c d) ↔ Selem_d I (ω.eval ρ) (c.eval ρ) (d.eval ρ) := by
   rw [selem_read_l I hE]
   exact exists_congr fun X => exists_congr fun R => exists_congr fun N => exists_congr fun S =>
@@ -57,7 +57,7 @@ theorem selem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω c d : Term n) :
       ⟨fun h a f ha hf => h a ha f hf, fun h a ha f hf => h a f ha hf⟩)
 
 /-- 初等性不依赖码内存在量化见证的选择，恢复到指定的两份实际结构。 -/
-theorem selem_decode_l (hE : Extensional M) {ω c d X R N S C}
+theoremₛ selem_decode_l (hE) {ω c d X R N S C}
     (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) :
     Selem_d I ω c d ↔ ∀ a f, M.mem a C → M.IsSetFunctionFromTo I f ω N →
       (Satisfies_d I ω c a f ↔ Satisfies_d I ω d a f) := by

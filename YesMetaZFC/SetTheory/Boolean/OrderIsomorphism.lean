@@ -6,7 +6,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Cba_d.order_iso_l {B R z C S w F : M.Domain} (source : Cba_d I B R z)
+theoremₛ Cba_d.order_iso_l {B R z C S w F} (source : Cba_d I B R z)
     (target : Boolean_d I C S w) (bij : M.IsSetBijectionFromTo I F B C)
     (order : ∀ a b x y, M.PairMember I a x F → M.PairMember I b y F →
       (M.PairMember I x y S ↔ M.PairMember I a b R)) : Cbh_d I B R z C S w F := by

@@ -15,7 +15,7 @@ set_option autoImplicit false
 local_alias "σ" => PA.Scott.lang Nat
 
 /-- 任意给定的 X 都可放进一个可数 Scott 集，其全部实数均可由 X 的同一个跳跃计算。 -/
-theorem bounded_scott_m {X J : Nat → Bool} (jump : ∀ i, Jump.jump_d X i ↔ J i=true) :
+theoremₛ bounded_scott_m {X J} (jump : ∀ i, Jump.jump_d X i ↔ J i=true) :
     ∃ F, Scott_d F ∧ countable_d F ∧ F X ∧ ∀ Y, F Y → Rec_d J (bit_l Y) := by
   let Y := join_l X (fun _ => true)
   let V₀ (i : Nat) := Y (snd_l i)
@@ -59,7 +59,7 @@ theorem bounded_scott_m {X J : Nat → Bool} (jump : ∀ i, Jump.jump_d X i ↔ 
   exact e ▸ (query_m r (bit_code_m nat_sym (fun _ => rfl) p j)).trans_m hr
 
 /-- 有上述界的 Scott 集遗漏界实数本身。 -/
-theorem omits_bound_m {F : (Nat → Bool) → Prop} {J : Nat → Bool} (hS : Scott_d F)
+theoremₛ omits_bound_m {F} {J} (hS : Scott_d F)
     (upper : ∀ Y, F Y → Rec_d J (bit_l Y)) : ¬ F J := by
   intro hj
   obtain_dep ⟨Y, hy, _, no⟩ := scott_above_m hS hj

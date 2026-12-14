@@ -15,7 +15,7 @@ local_alias "k" => ZF.modelsKP z
 local_alias "I" => kp_pair_l k
 
 /-- 取壳后的层号不能下降，因此紧邻后继本身也有 κ 大小界。 -/
-theorem Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
+theoremₛ Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F)
     (top : Dj_club_top_d k κ F b B W) :
     ∃ s Y, M.SuccessorOf s b ∧ M.IsOrdinal s ∧ Ja_value_d F s Y ∧ M.CardinalLessOrEqual I Y κ := by
@@ -42,30 +42,26 @@ theorem Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   subst a
   exact ⟨s, X, bs, os, lx, small⟩
 
-theorem Dj_club_top_d.cardinal_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
-    (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F)
-    (top : Dj_club_top_d k κ F b B W) : M.IsCardinalOf I κ B := by
+theoremₛ Dj_club_top_d.cardinal_l (hw wk reg club top) : M.IsCardinalOf I κ B := by
   let K := ZF.models_kpi_l z
   obtain_dep ⟨s, X, bs, os, lx, _, inj⟩ := top.successor_bound_l Z hw wk reg club
   obtain ⟨_, lb, _, ib, _⟩ := top
   have kb := (ib.stage_l z).index
-  obtain_dep ⟨_, bx⟩ := ZF.exists_inclusionInjection z I
-    (ja_value_mono_l K (os.transitive b bs.predecessor_mem) lb lx)
+  obtainₛ _, bx := ⟪B ↪ X⟫ using I via (ja_value_mono_l K (os.transitive b bs.predecessor_mem) lb lx)
   exact ⟨reg.isCardinal, ZF.equinumerous_of_cardinalLessOrEqual z I
     (ZF.exists_inclusionInjection z I (ja_value_trans_l K lb κ kb)) (ZF.exists_compositionInjection z I bx inj)⟩
 
 /-- 这里的等势在背景宇宙中计算，低部成员的判定没有使用内部幂集公理。 -/
-theorem Dj_club_top_d.hereditary_cardinal_l {H : M.Domain}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (club : Oc_club_filter_d κ F) (top : Dj_club_top_d k κ F b B W) (hh : H_d I κ H) :
+theoremₛ Dj_club_top_d.hereditary_cardinal_l {H}
+    (hw wk reg club top) (hh : H_d I κ H) :
     ∃ T, M.IsCardinalOf I κ T ∧ ∀ x, M.mem x T ↔ Hmem_d I κ x ∧ Dj_lower_d k x := by
-  obtain_dep ⟨T, cut⟩ := KP.intersection_exists_d k H B
+  obtainₛ T, cut := ⟪z ∈ H | z ∈ B⟫
   have read x : M.mem x T ↔ Hmem_d I κ x ∧ Dj_lower_d k x :=
     (cut x).trans ((and_congr (hh x) Iff.rfl).trans (and_congr_right fun hx =>
       top.hereditary_l Z hw wk reg club hx))
   have sub : M.MemberSubset κ T := fun x xk => (read x).mpr
     ⟨(hh x).mp (ZF.h_ordinal_l I z reg.isLimitOrdinal hh xk), dj_lower_ordinal_l z (reg.isCardinal.1.mem xk)⟩
-  obtain_dep ⟨_, tb⟩ := ZF.exists_inclusionInjection z I (source := T) (target := B) (fun x hx => ((cut x).mp hx).2)
+  obtainₛ _, tb := ⟪T ↪ B⟫ using I via (fun x hx => ((cut x).mp hx).2)
   obtain_dep ⟨_, bk⟩ := (top.cardinal_l Z hw wk reg club).2.symm z I
   exact ⟨T, ⟨reg.isCardinal, ZF.equinumerous_of_cardinalLessOrEqual z I
     (ZF.exists_inclusionInjection z I sub) (ZF.exists_compositionInjection z I tb bk.1)⟩, read⟩

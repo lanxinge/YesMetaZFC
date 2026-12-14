@@ -13,7 +13,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-private theorem countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjective e)
+private theoremₛ countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjective e)
     {ω δ F G b A} (hω : M.IsOmega ω) (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G)
     (ha : M.CardinalLessOrEqual I A ω) : ∃ χ X N w v,
       Hsub_d I ω χ X N ∧ M.MemberSubset A N ∧ M.mem F N ∧ M.mem G N ∧ M.mem δ N ∧ M.mem b N ∧
@@ -54,8 +54,7 @@ private theorem countable_hlift_l (e : Nat → M.Domain) (he : Function.Surjecti
     heχ ▸ hH', hn', c', T', d', S', hM', hSub', hElem'⟩
 
 /-- 一次取得共同 N 及其每个成员阶段、每个主条件的内部 H(χ) 提升力迫证书。 -/
-theorem ng_family_forcing_l {ω δ F G b A} (hω : M.IsOmega ω)
-    (hF : M.IsSetFunction I F) (hG : M.IsSetFunction I G) (ha : M.CardinalLessOrEqual I A ω) :
+theoremₛ ng_family_forcing_l {ω δ F G b A} (hω hF hG ha) :
     ∃ χ X N w v, Hsub_d I ω χ X N ∧ M.MemberSubset A N ∧
       M.mem F N ∧ M.mem G N ∧ M.mem δ N ∧ M.mem b N ∧ Hlift_d M ω δ F G b χ X N w v := by
   let ρ : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push δ).push F).push G).push b).push A

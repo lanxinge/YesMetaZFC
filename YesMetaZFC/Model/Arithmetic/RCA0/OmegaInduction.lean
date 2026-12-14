@@ -11,7 +11,7 @@ set_option autoImplicit false
 local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
 /-- 数域与标准算术同构时，每个带参数数归纳实例都由自然数归纳给出。 -/
-theorem standard_induction_m {L : Structure.{0,0,0,0} τ} (e : Str_iso standard_m (Z2.reduct_m L)) :
+theoremₛ standard_induction_m {L : Structure.{0,0,0,0} τ} (e : Str_iso standard_m (Z2.reduct_m L)) :
     Theory.Models L ParamInd.theory_m := by
   intro θ h
   cases h with
@@ -33,7 +33,7 @@ theorem standard_induction_m {L : Structure.{0,0,0,0} τ} (e : Str_iso standard_
       have s : e.map .num (k+1) = Z2.succ_l (e.map .num k) := e.function_eq .succ (.cons k .nil)
       exact s.symm ▸ hi.2 _ ih
 
-theorem omega_induction_m (C : (Nat → Prop) → Prop) (hC : Nonempty {P // C P}) :
+theoremₛ omega_induction_m (C : (Nat → Prop) → Prop) (hC : Nonempty {P // C P}) :
     Theory.Models (Z2.set_structure_l standard_m C hC) ParamInd.theory_m :=
   standard_induction_m (Z2.set_reduct_iso_l standard_m)
 

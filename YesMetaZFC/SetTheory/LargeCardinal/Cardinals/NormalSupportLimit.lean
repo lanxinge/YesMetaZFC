@@ -14,7 +14,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 每次递增赋值都取序数的项，在同一商的传递坍塌中也取实际序数。 -/
-theorem nm_ordinal_image_l {ω κ ℓ U S G X A R Y f t y : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nm_ordinal_image_l {ω κ ℓ U S G X A R Y f t y} (hw : M.IsOmega ω)
     (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t)
@@ -52,12 +52,7 @@ theorem nm_ordinal_image_l {ω κ ℓ U S G X A R Y f t y : M.Domain} (hw : M.Is
   intro a ay
   apply Classical.byContradiction
   intro no
-  let φ : UnarySchema 0 := {code := closedₛ .neg (KP.ord0_m .newest)}
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ ⟨Fin.elim0,fun _ => y⟩ y
-  have mark b : M.mem b A ↔ M.mem b y ∧ ¬ M.IsOrdinal b := by
-    refine (sep b).trans (and_congr_right fun _ => ?_)
-    simp only [φ,schema_eval,Formula.satisfies_neg_iff,KP.ord0_sat_l kp]
-    rfl
+  obtainₛ A, mark := ⟪b ∈ y | ¬ Ord(b)⟫
   obtain_dep ⟨b,hb,min⟩ := KP.mem_minimal_exists_d kp ⟨a,(mark a).mpr ⟨ay,no⟩⟩
   obtain ⟨by₀,nb⟩ := (mark b).mp hb
   exact nb (KP.ordinal_of_transitive_l kp (sub b by₀) (fun c cb => Classical.byContradiction
@@ -65,8 +60,7 @@ theorem nm_ordinal_image_l {ω κ ℓ U S G X A R Y f t y : M.Domain} (hw : M.Is
 
 /-- 越界的不是外加秩函数的值域，而是同一有限支撑商传递坍塌后
 载体中实际存在的序数。 -/
-theorem nm_support_collapse_height_l {ω κ ℓ U X : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hℓ : M.IsOrdinal ℓ) (measure : Nm_measure_d κ U)
+theoremₛ nm_support_collapse_height_l {ω κ ℓ U X} (hw hκ wκ hℓ measure)
     (xt : M.TransitiveSet X) (height : Nm_support_height_d hZFC ω κ ℓ U X) :
     ∃ S G A R D E q C T Y f,
       Fseq_space_d I ω κ S ∧ M.IsFunctionSpace I G S X ∧
@@ -81,7 +75,7 @@ theorem nm_support_collapse_height_l {ω κ ℓ U X : M.Domain} (hw : M.IsOmega 
   obtain_dep ⟨S,G,A,R,e,_,_,space,funs,terms,edge,wf,ef,_,_,_,inc,ord,_⟩ := height
   obtain_dep ⟨D,E,q,C,T,diag,eqv,quot⟩ := nm_quotient_l Z hw hκ wκ hℓ measure space funs terms edge wf
   obtain_dep ⟨Y,f,yt,bj,atom⟩ := nm_quotient_collapse_l hZFC hw hκ wκ hℓ measure space funs xt terms edge diag eqv quot
-  obtain_dep ⟨g,fg,graph⟩ := ZF.exists_compositionFunction Z I (fn0_function_l kp quot.projection.function) bj.1.1
+  obtainₛ g, fg, graph := ⟪f ∘ q⟫ via (fn0_function_l kp quot.projection.function), bj.1.1
   have onto : M.IsSetSurjectiveOnto I g A Y := by
     intro y hy
     obtain_dep ⟨c,hc,cy⟩ := bj.2 y hy
@@ -117,13 +111,13 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem nm_term_mono_l {ω i j G t : M.Domain} (term : Nm_term_d Z ω i G t)
+theoremₛ nm_term_mono_l {ω i j G t} (term : Nm_term_d Z ω i G t)
     (sub : M.MemberSubset i j) : Nm_term_d Z ω j G t := by
   obtain_dep ⟨f,s,n,ts,hf,hn,fs,inc⟩ := term
   exact_pack ⟨f,s,n,ts,hf,hn,fs.mono_target_l sub,inc⟩
 
 /-- 在非零极限处，每个原项的全部支撑已落在某个真前缀。 -/
-theorem nm_term_bound_l {ω ℓ G t : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ)
+theoremₛ nm_term_bound_l {ω ℓ G t} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ)
     (term : Nm_term_d Z ω ℓ G t) : ∃ i, M.mem i ℓ ∧ Nm_term_d Z ω i G t := by
   have ⟨f,s,n,ts,hf,hn,fs,inc⟩ := term
   obtain_dep ⟨D,fd,dℓ,ran⟩ := nm_term_support_l Z hw term ts
@@ -140,7 +134,7 @@ private set_predicate Nm_tag_d / nm_tag_m (ω G q ℓ C a) in M using Z :=
 
 /-- 原项直接给出前缀商到后续商的单射。同一项在中间阶段与在末阶段
 的代表一致，且图的像恰为末阶段的对应前缀。 -/
-theorem nm_prefix_transport_l {ω i j G U D A R E q C T A' R' E' q' C' T' : M.Domain}
+theoremₛ nm_prefix_transport_l {ω i j G U D A R E q C T A' R' E' q' C' T'}
     (le : M.MemberSubset i j)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω i G t)
     (terms' : ∀ t, M.mem t A' ↔ Nm_term_d Z ω j G t)
@@ -163,7 +157,7 @@ theorem nm_prefix_transport_l {ω i j G U D A R E q C T A' R' E' q' C' T' : M.Do
   have mem s t (hs : M.mem s A) (ht : M.mem t A) : Rd_entry_d s t R ↔ Rd_entry_d s t R' :=
     (edge s t).trans ⟨fun h => (edge' s t).mpr ⟨sub s hs,sub t ht,h.2.2⟩,
       fun h => ⟨hs,ht,((edge' s t).mp h).2.2⟩⟩
-  obtain_dep ⟨g,cut⟩ := ZF.exists_restriction Z I q' A
+  obtainₛ g, cut := ⟪q' ↾ A⟫ using I
   have fg := cut.isSetFunctionFromTo (fn0_function_l kp h'.projection.function) sub
   obtain_dep ⟨f,fn,commute,_⟩ := qt_descend_l Z h.projection.function (fun x hx => (h.projection.range x).mp hx)
     (fn0_of_function_l kp fg) (by
@@ -203,7 +197,7 @@ theorem nm_prefix_transport_l {ω i j G U D A R E q C T A' R' E' q' C' T' : M.Do
 
 /-- 极限商本身就是此前缀图的直接极限。各阶段用同一个原商投影的像
 表示，序数标签和所有过渡箭头都保留在集合图中。 -/
-theorem nm_support_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ)
+theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
     (terms : ∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) (quot : Nm_quotient_d Z A R E q C T) :
     ∃ L D p F V e,
       Di_system_d ℓ L D p F V ∧ Di_limit_d D p F V e C T ∧
@@ -220,43 +214,39 @@ theorem nm_support_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOmega ω)
       exact ⟨j,hj,eq.symm ▸ ord.refl j hj,ord.refl j hj⟩
     · exact ⟨j,hj,(order i j).mpr ⟨hi,hj,Or.inr lt⟩,ord.refl j hj⟩
     · exact ⟨i,hi,ord.refl i hi,(order j i).mpr ⟨hj,hi,Or.inr gt⟩⟩⟩
-  obtain_dep ⟨U,prod⟩ := ZF.exists_cartesianProduct Z I ℓ C
-  let ρ : Env M 5 := ⟨fun k => [ω,G,q,ℓ,C].get k,fun _ => ℓ⟩
-  let φ : UnarySchema 5 := {code := closedₛ (nm_tag_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)}
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ U
+  obtainₛ U, prod := ⟪ℓ × C⟫ using I
+  obtainₛ D, sep := ⟪a ∈ U | Nm_tag_d(ω, G, q, ℓ, C, a)⟫
   have codes a : M.mem a D ↔ Nm_tag_d Z ω G q ℓ C a := by
-    have sat : φ.denote ρ a ↔ Nm_tag_d Z ω G q ℓ C a := readₛ nm_tag_sat_l Z Z.1 ..
-    refine (sep a).trans ⟨fun h => sat.mp h.2,fun h => ⟨?_,sat.mpr h⟩⟩
+    refine (sep a).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,hi,x,hx,ax,_⟩ := h
     exact (prod a).mpr ⟨i,hi,x,hx,ax⟩
-  let first : BinarySchema 0 := {code := closedₛ .existsE (kpair0_m (.bound 2) (.bound 1) .newest)}
-  let second : BinarySchema 0 := {code := closedₛ .existsE (kpair0_m (.bound 2) .newest (.bound 1))}
-  let ξ : Env M 0 := ⟨Fin.elim0,fun _ => ℓ⟩
-  have sat₁ a i : first.denote ξ a i ↔ ∃ x, KPair_d M a i x := by
-    simp only [first,schema_eval,Formula.satisfies_exists_iff,kpair0_sat_l Z.1]; rfl
-  have sat₂ a x : second.denote ξ a x ↔ ∃ i, KPair_d M a i x := by
-    simp only [second,schema_eval,Formula.satisfies_exists_iff,kpair0_sat_l Z.1]; rfl
-  obtain_dep ⟨p,fp,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I first ξ (source := D) (target := ℓ) (by
+  obtainₛ p, fp, graph := ⟪a ∈ D ↦ i ∈ ℓ | ∃ x, KPair_d(a, i, x)⟫ using I
+  case total =>
     intro a ha
     obtain_dep ⟨i,_,x,_,ax,_⟩ := (codes a).mp ha
-    exact ⟨i,(sat₁ a i).mpr ⟨x,ax⟩⟩) (by
+    exact ⟨i,⟨x,ax⟩⟩
+  case unique =>
     intro a _ i j hi hj
-    exact (kpair_injective_l M ((sat₁ a i).mp hi).choose_spec ((sat₁ a j).mp hj).choose_spec).1) (by
+    exact (kpair_injective_l M hi.choose_spec hj.choose_spec).1
+  case bound =>
     intro a i ha hi
     obtain_dep ⟨j,hj,x,hx,ax,_⟩ := (codes a).mp ha
-    exact (kpair_injective_l M ax ((sat₁ a i).mp hi).choose_spec).1 ▸ hj)
-  obtain_dep ⟨e,fe,graph'⟩ := ZF.exists_setFunctionFromTo_of_denote Z I second ξ (source := D) (target := C) (by
+    exact (kpair_injective_l M ax hi.choose_spec).1 ▸ hj
+  obtainₛ e, fe, graph' := ⟪a ∈ D ↦ x ∈ C | ∃ i, KPair_d(a, i, x)⟫ using I
+  case total =>
     intro a ha
     obtain_dep ⟨i,_,x,_,ax,_⟩ := (codes a).mp ha
-    exact ⟨x,(sat₂ a x).mpr ⟨i,ax⟩⟩) (by
+    exact ⟨x,⟨i,ax⟩⟩
+  case unique =>
     intro a _ x y hx hy
-    exact (kpair_injective_l M ((sat₂ a x).mp hx).choose_spec ((sat₂ a y).mp hy).choose_spec).2) (by
+    exact (kpair_injective_l M hx.choose_spec hy.choose_spec).2
+  case bound =>
     intro a x ha hx
     obtain_dep ⟨i,_,y,hy,ay,_⟩ := (codes a).mp ha
-    exact (kpair_injective_l M ay ((sat₂ a x).mp hx).choose_spec).2 ▸ hy)
+    exact (kpair_injective_l M ay hx.choose_spec).2 ▸ hy
   have read {a i x : M.Domain} (ai : Rd_entry_d a i p) (ax : Rd_entry_d a x e) : KPair_d M a i x := by
-    obtain_dep ⟨y,ay⟩ := (sat₁ a i).mp ((graph a i).mp ai).2
-    obtain_dep ⟨j,ax⟩ := (sat₂ a x).mp ((graph' a x).mp ax).2
+    obtain_dep ⟨y,ay⟩ := ((graph a i).mp ai).2
+    obtain_dep ⟨j,ax⟩ := ((graph' a x).mp ax).2
     exact (kpair_injective_l M ay ax).2 ▸ ay
   have stage i x : (∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e) ↔ M.mem i ℓ ∧ Nm_prefix_d Z ω G q i x := by
     constructor
@@ -267,7 +257,7 @@ theorem nm_support_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOmega ω)
     · rintro ⟨hi,t,ht,tx⟩
       obtain_dep ⟨a,ax⟩ := (I).total i x
       have ha := (codes a).mpr ⟨i,hi,x,(quot.projection.function.bound_l tx).2,ax,t,ht,tx⟩
-      exact ⟨a,(graph a i).mpr ⟨ha,(sat₁ a i).mpr ⟨x,ax⟩⟩,(graph' a x).mpr ⟨ha,(sat₂ a x).mpr ⟨i,ax⟩⟩⟩
+      exact ⟨a,(graph a i).mpr ⟨ha,⟨x,ax⟩⟩,(graph' a x).mpr ⟨ha,⟨i,ax⟩⟩⟩
   obtain_dep ⟨F,V,sys,move,rel⟩ := di_cone_system_l (V := T) Z ho (fn0_of_function_l kp fp) (fn0_of_function_l kp fe)
     (fun a b i x ai bi ax bx => kpair_unique_l M Z.1 (read ai ax) (read bi bx)) (by
       intro a i j x ai ij ax
@@ -308,8 +298,8 @@ noncomputable def Nm_trans_limit_d (ω κ ℓ U X : M.Domain) : Prop :=
 
 /-- 同一带序数标签的前缀图既以原商为极限，也以其传递坍塌为极限。
 坍塌载体实际包含给定长度以下的全部序数。 -/
-theorem nm_support_trans_limit_l (hZFC : M.Models ZFC) {ω κ ℓ U X c R₀ : M.Domain}
-    (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (lim : M.IsLimitOrdinal ℓ)
+theoremₛ nm_support_trans_limit_l (hZFC : M.Models ZFC) {ω κ ℓ U X c R₀}
+    (hw) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (lim)
     (measure : Nm_measure_d κ U) (xt : M.TransitiveSet X)
     (source : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R₀)
     (height : Nm_support_height_d hZFC ω κ ℓ U X) : Nm_trans_limit_d (ZFC.models_zf_l hZFC) ω κ ℓ U X := by
@@ -319,10 +309,8 @@ theorem nm_support_trans_limit_l (hZFC : M.Models ZFC) {ω κ ℓ U X c R₀ : M
   obtain_dep ⟨S,G,A,R,D,E,q,C,T,Y,f,space,funs,terms,edge,diag,eqv,quot,yt,bij,atom,high⟩ :=
     nm_support_collapse_height_l hZFC hw hκ wκ lim.1 measure xt height
   obtain_dep ⟨L,B,p,F,V,e,sys,limit,ord,stage,step⟩ := nm_support_limit_l Z₀ hw lim terms quot
-  let φ : BinarySchema 0 := {code := .mem 1 0}
-  obtain_dep ⟨K,rel,mem⟩ := ZF.exists_setRelationOn_of_denote Z₀ J φ ⟨Fin.elim0,fun _ => Y⟩ Y
-  have mem' x y : Rd_entry_d x y K ↔ M.mem x Y ∧ M.mem y Y ∧ M.mem x y := mem x y
-  obtain_dep ⟨g,fn,graph⟩ := ZF.exists_compositionFunction Z₀ J (fn0_function_l kp limit.projection) bij.1.1
+  obtainₛ K, rel, mem' := ⟪x, y ∈ Y | x ∈ y⟫ using J
+  obtainₛ g, fn, graph := ⟪f ∘ e⟫ via (fn0_function_l kp limit.projection), bij.1.1
   have lim' := di_limit_iso_l kp limit bij (fn0_of_function_l kp fn) graph rel (fun a b x y ax by₀ =>
     (atom a b x y ax by₀).trans ⟨fun xy => (mem' x y).mpr ⟨bij.1.1.output_mem_of_pairMember ax,
       bij.1.1.output_mem_of_pairMember by₀,xy⟩,fun h => ((mem' x y).mp h).2.2⟩)

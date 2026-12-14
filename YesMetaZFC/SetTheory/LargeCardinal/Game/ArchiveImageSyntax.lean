@@ -16,13 +16,13 @@ set_predicate Tg_archive_image_native_d / tg_archive_image_m (D P m i v:5) in M 
     tg_saved_code_sat_l(q[2] , q[3] , q[4] , q[8] , q[9] , selectₛ(q, fun (i : Fin 54) => Fin.natAdd 13 (i.castAdd 2))) ∧ esp_entry(i, q[68] , P) ∧
     ⋀ᶠ a : 5, esp_entry(q[⌜Fin.natAdd 13 (([22,19,40,41,42].get a : Fin 54).castAdd 2)⌝ₛ] , v[a] , q[68])⟫
 
-@[simp] theorem tg_archive_image_closed_l {d} (D P m i : Term d) (v : Fin 5 → Term d)
+@[simp] theoremₛ tg_archive_image_closed_l {d} (D P m i : Term d) (v : Fin 5 → Term d)
     (hD : D.freeSupport = []) (hP : P.freeSupport = []) (hm : m.freeSupport = [])
     (hi : i.freeSupport = []) (hv : ∀ a, (v a).freeSupport = []) : (tg_archive_image_m D P m i v).FreeClosed := by
   simp -implicitDefEqProofs [hD, hP, hm, hi, hv]
 
-theorem tg_archive_image_sat_l (hE : Extensional M) {d} (ρ : Env M d)
-    (D P m i : Term d) (v : Fin 5 → Term d) :
+theoremₛ tg_archive_image_sat_l (hE : Extensional M) .. (ρ : Env M d)
+    (D P m i v) :
     Formula.satisfies ρ (tg_archive_image_m D P m i v) ↔
       Tg_archive_image_d (D.eval ρ) (P.eval ρ) (m.eval ρ) (i.eval ρ) (fun a => (v a).eval ρ) := by
   rw [tg_archive_image_read_l hE]
@@ -50,8 +50,8 @@ theorem tg_archive_image_sat_l (hE : Extensional M) {d} (ρ : Env M d)
 set_predicate Tg_archive_row_image_d / tg_archive_row_image_m (D P i r) in M :=
   ⟪∃ m, ∃ v : 5, tg_archive_image_sat_l(D, P, m, i, v) ∧ rt_tuple_sat_l(v, r)⟫
 
-@[simp] theorem tg_archive_row_image_closed_l {d} (D P i r : Term d)
-    (hD : D.freeSupport = []) (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
+@[simp] theoremₛ tg_archive_row_image_closed_l .. (D P i r : Term d)
+    (hD hP hi) (hr : r.freeSupport = []) :
     (tg_archive_row_image_m D P i r).FreeClosed := by
   simp -implicitDefEqProofs [hD, hP, hi, hr]
 

@@ -26,7 +26,7 @@ set_predicate Dj_p1_d / dj_p1_m (ω c X ρ p) in M using k, k.1 :=
     ∀ q, Dj_p1_candidate_d(ω, c, X, ρ, q) → (Formula.satisfies_extensionalEq_iff_eq(p, q) ∨ Op_lt_d(p, q))⟫
 
 /-- 在第一投影以下的序数可以自由用作实参时，最小有限序数参数仍由原定义取到。 -/
-theorem ja_dj_p1_exists_l (Z : M.Models ZF) {ω A B α C c R : M.Domain}
+theoremₛ ja_dj_p1_exists_l (Z : M.Models ZF) {ω A B α C c R}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) :
@@ -43,20 +43,15 @@ theorem ja_dj_p1_exists_l (Z : M.Models ZF) {ω A B α C c R : M.Domain}
   have fe : M.IsSetFunctionFromTo I e e ρ := ⟨emp.2.1, emp.2.2, fun j hj => (he j hj).elim⟩
   have witness : Dj_p1_candidate_d k ω c C ρ p := ⟨pC, fin, ord, D, no, a, n, F, r, i, iw, e, ew, e, ha, fe, spec⟩
   obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
-  let φ : UnarySchema 4 := { code := closedₛ dj_p1_candidate_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let σ : Env M 4 := ⟨fun i => [ρ, C, c, ω].get i, fun _ => C⟩
-  have sat q : φ.denote σ q ↔ Dj_p1_candidate_d k ω c C ρ q := by
-    simp only [φ, schema_read]
-    exact dj_p1_candidate_sat_l k k.1 ..
-  obtain_dep ⟨Q, hQ⟩ := ZF.separation_exists_d Z φ σ C
+  obtainₛ Q, hQ := ⟪q ∈ C | Dj_p1_candidate_d(ω, c, C, ρ, q)⟫
   have mem q : M.mem q Q ↔ Dj_p1_candidate_d k ω c C ρ q :=
-    ((hQ q).trans (and_congr_right fun _ => sat q)).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
+    (hQ q).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
   obtain_dep ⟨p₁, pQ, least⟩ := op_least_l Z I hw od ⟨p, (mem p).mpr witness⟩ (fun q hq => by
     have w := (mem q).mp hq
     exact ⟨w.2.1, fun y hy => (memδ y).mpr ⟨tr q w.1 y hy, w.2.2.1 y hy⟩⟩)
   exact ⟨ρ, p₁, ⟨pr, (mem p₁).mp pQ, fun q hq => least q ((mem q).mpr hq)⟩, sub⟩
 
-theorem Dj_p1_d.unique_l (Z : M.Models ZF) {ω c C ρ σ p q : M.Domain} (tr : M.TransitiveSet C)
+theoremₛ Dj_p1_d.unique_l (Z) {ω c C ρ σ p q} (tr : M.TransitiveSet C)
     (h : Dj_p1_d (ZF.modelsKP Z) ω c C ρ p) (g : Dj_p1_d (ZF.modelsKP Z) ω c C σ q) :
     ρ = σ ∧ p = q := by
   let k := ZF.modelsKP Z
@@ -73,7 +68,7 @@ theorem Dj_p1_d.unique_l (Z : M.Models ZF) {ω c C ρ σ p q : M.Domain} (tr : M
   exact (Op_lt_d.irrefl_l (pq.trans_l k od (sub g.2.1) (sub h.2.1) qp)).elim
 
 /-- 直接从实际单测度阶段取得它的第一投影、第一标准参数和结构码。 -/
-theorem Dj_stage_d.p1_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmega ω) (h : Dj_stage_d D X U) :
+theoremₛ Dj_stage_d.p1_l (Z) {ω D X U} (hw) (h : Dj_stage_d D X U) :
     ∃ c A R ρ p, Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧
       Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧ M.MemberSubset ρ X := by
   obtain_dep ⟨α, oa, hX⟩ := h.level
@@ -82,9 +77,9 @@ theorem Dj_stage_d.p1_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmega 
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
   exact ⟨c, A, R, ρ, p, model, hp, sub⟩
 
-theorem Dj_p1_d.master_l (Z : M.Models ZF) {ω A α c C ρ p : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
-    (h : Dj_p1_d (ZF.modelsKP Z) ω c C ρ p) :
+theoremₛ Dj_p1_d.master_l (Z) {ω A α c C ρ p}
+    (hw oa hC) (sub : M.MemberSubset ρ C)
+    (h) :
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q ∧ ¬ M.mem Q C := by
   obtain_dep ⟨Q, hQ⟩ := ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
   refine ⟨Q, hQ, fun qC => ?_⟩
@@ -92,7 +87,7 @@ theorem Dj_p1_d.master_l (Z : M.Models ZF) {ω A α c C ρ p : M.Domain}
   balance [no, hQ.subset_mem_l]
 
 /-- 实际单测度阶段的第一主码及其缺失性。 -/
-theorem Dj_stage_d.master_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmega ω) (h : Dj_stage_d D X U) :
+theoremₛ Dj_stage_d.master_l (Z) {ω D X U} (hw h) :
     ∃ c A R ρ p Q, Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧
       Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧ M.MemberSubset ρ X ∧
       Ra_mc_d (ZF.modelsKP Z) ω c X ρ p Q ∧ ¬ M.mem Q X := by
@@ -102,7 +97,7 @@ theorem Dj_stage_d.master_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOm
   exact ⟨c, A, R, ρ, p, Q, model, hp, sub, hQ, no⟩
 
 /-- 单测度阶段沿自身的谓词迹生成并坍塌第一规范 Skolem 壳。 -/
-theorem Dj_stage_d.core_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmega ω) (h : Dj_stage_d D X U) :
+theoremₛ Dj_stage_d.core_l (Z) {ω D X U} (hw h) :
     ∃ α c A R ρ p H B E j b, M.IsOrdinal α ∧ Ja_value_d A α X ∧
       Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧ Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧
       Ra_c1_d (ZF.modelsKP Z) ω A α X ρ p H B E j b := by
@@ -114,7 +109,7 @@ theorem Dj_stage_d.core_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmeg
   exact ⟨α, c, A, R, ρ, p, H, B, E, j, b, oa, hX', model, hp, core⟩
 
 /-- 由同一实际单测度阶段取得第一主码结构，载体的序数高度恰为第一投影。 -/
-theorem Dj_stage_d.reduct_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmega ω) (h : Dj_stage_d D X U) :
+theoremₛ Dj_stage_d.reduct_l (Z) {ω D X U} (hw h) :
     ∃ α c A R ρ p β B Q d S, M.IsOrdinal α ∧ Ja_value_d A α X ∧
       Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧ Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧
       Ra_r1_d (ZF.modelsKP Z) ω A α c X ρ p β B Q d S ∧ ¬ M.mem Q X := by
@@ -127,8 +122,8 @@ theorem Dj_stage_d.reduct_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOm
   exact ⟨α, c, A, R, ρ, p, β, B, Q, d, S, oa, hX', model, hp, hR, no⟩
 
 /-- 可接受的单测度阶段自身给出第一主码、归约载体和向下延拓所需的列截面。 -/
-theorem Dj_stage_d.acceptable_reduct_l (Z : M.Models ZF) {ω D X U a : M.Domain}
-    (hw : M.IsOmega ω) (h : Dj_stage_d D X U) (oa : M.IsOrdinal a) (hX : Ja_value_d U a X)
+theoremₛ Dj_stage_d.acceptable_reduct_l (Z) {ω D X U a}
+    (hw h) (oa : M.IsOrdinal a) (hX : Ja_value_d U a X)
     (acc : Ra_acceptable_d (ZF.modelsKP Z) U a) :
     let k := ZF.modelsKP Z
     ∃ c A R ρ p β B Q d S, Ja_value_d A a X ∧ Dj_stage_model_d (kp_pair_l k) X U c A R ∧
@@ -149,8 +144,8 @@ theorem Dj_stage_d.acceptable_reduct_l (Z : M.Models ZF) {ω D X U a : M.Domain}
     red.column_amen_l Z hw oa hA model.2 hp.1 accA hp.2.1.1⟩
 
 /-- 允许投影下的有限序数实参时，同一个缺失子集仍强制纯 J 的第一核逐点固定。 -/
-theorem Dj_p1_d.empty_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Dj_p1_d.empty_sound_l (Z) {ω A α c C R ρ p H B D j b}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A)
     (hp : Dj_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
     b = α ∧ B = C ∧ D = A ∧ H = C ∧ (∀ x, M.mem x C → Rd_entry_d x x j) := by
@@ -177,9 +172,8 @@ theorem Dj_p1_d.empty_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : 
   exact ⟨be, rfl, rfl, by balance [h.self_sound_l, hp.1]⟩
 
 /-- 纯层直接由 Mitchell 的第一标准参数生成，无需另给投影或壳。 -/
-theorem ja_dj_empty_sound_l (Z : M.Models ZF) {ω A α c C R : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A) :
+theoremₛ ja_dj_empty_sound_l (Z) {ω A α c C R}
+    (hw oa hC hs empty) :
     ∃ ρ p j, Dj_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)

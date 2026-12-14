@@ -7,7 +7,7 @@ import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.SetTheory.InnerModel.OD.Separation
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.InnerModel.HOD.Presentation
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 弱齐性与地参数判定的一致性
 
@@ -29,7 +29,7 @@ set_predicate Whom_check_d / whom_m (B R z) in M satisfies whom_read_l :=
     cmp_sat_l(B, R, z, s, q))⟫
 
 
-theorem whom_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
+theoremₛ whom_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
     Formula.satisfies ρ (whom_m B R z) ↔ Whom_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
   simp (disch := assumption) only [whom_read_l (M := M), Whom_check_d, Whom_d]
   exact ⟨fun h p q hp hz hq hqz => h p hp q hq hz hqz, fun h p hp q hq hz hqz => h p q hp hz hq hqz⟩
@@ -42,8 +42,8 @@ noncomputable def Gforce_d {n} (B R z : M.Domain) (φ : Formula 1 n) (v : Fin n 
 variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem gforce_change_base_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (v : Fin n → M.Domain) (ρ : Env M n) {b p} (hb : M.mem b B)
+theoremₛ gforce_change_base_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (v : Fin n → M.Domain) (ρ) {b p} (hb : M.mem b B)
     (hρ : ∀ i, Check_d M b (v i) (ρ.bound i)) (hp : Below_d M B R z p b)
     (hf : Forces_d M B R z φ ρ p) : Gforce_d M B R z φ v := by
   obtain_dep ⟨η, hη, _⟩ := check_env_l hZF hp.1 v
@@ -51,8 +51,7 @@ theorem gforce_change_base_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     by balance [Iff.mp, check_forces_bases_l, hp.1, O.refl]⟩
 
 /-- 弱齐性排除同一地参数正文的相反判定，包括没有最大条件的偏序。 -/
-theorem whom_consistent_l (hH : Whom_d M B R z) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (v : Fin n → M.Domain) (h : Gforce_d M B R z φ v) : ¬ Gforce_d M B R z (.neg φ) v := by
+theoremₛ whom_consistent_l (hH : Whom_d M B R z) .. (φ hφ v) (h : Gforce_d M B R z φ v) : ¬ Gforce_d M B R z (.neg φ) v := by
   rintro ⟨q, η, hq, hqz, hη, hn⟩
   obtain_dep ⟨p, ρ, hp, hpz, hρ, hf⟩ := h
   obtain_dep ⟨F, s, hF, hps, r, hrs, hrq⟩ := hH p q hp hpz hq hqz
@@ -86,13 +85,13 @@ set_predicate gforce_native_d / gforce_m (B R z e:n) in M using hc satisfies gfo
 
 end
 
-@[simp] theorem gforce_closed_l {n d} (φ : Formula 1 n) (B R z : Term d) (e : Fin n → Term d)
+@[simp] theoremₛ gforce_closed_l {n d} (φ : Formula 1 n) (B R z : Term d) (e : Fin n → Term d)
     (hφ : φ.FreeClosed) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) : (gforce_m φ B R z e).FreeClosed := by
   apply gforce_m_freeClosed <;> assumption
 
-theorem gforce_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
-    (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ : Env M d) (B R z : Term d) (e : Fin n → Term d) :
+theoremₛ gforce_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
+    (φ hφ) (ρ : Env M d) (B R z e) :
     Formula.satisfies ρ (gforce_m φ B R z e) ↔
       Gforce_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ (fun i => (e i).eval ρ) := by
   rw [gforce_shape_l (hc := hφ) (hExt := hE)]
@@ -122,7 +121,7 @@ variable {b : M.Domain} (hb : U b) (e : M.Domain → (extension_l M hZF B R z U)
 local_alias "E" => extension_l M hZF B R z U
 include O hU hb hv
 
-theorem gforce_of_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+theoremₛ gforce_of_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (v : Fin n → M.Domain) (η : Env E n) (hη : ∀ i, e (v i) = η.bound i)
     (ht : Formula.satisfies η φ) : Gforce_d M B R z φ v := by
   have hbB := (hU.proper b hb).1
@@ -138,8 +137,7 @@ theorem gforce_of_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     ((forces_regular_l O hZF φ ρ hn).1 p q (hU.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ hf)
 
 /-- 右侧是泛型扩张真值，左侧是完全不含泛型参数的地模型原公式。 -/
-theorem whom_ground_truth_l (hH : Whom_d M B R z) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (v : Fin n → M.Domain) (η : Env E n) (hη : ∀ i, e (v i) = η.bound i) :
+theoremₛ whom_ground_truth_l (hH : Whom_d M B R z) .. (φ hφ v η hη) :
     Gforce_d M B R z φ v ↔ Formula.satisfies η φ := by
   refine ⟨fun h => ?_, by balance [gforce_of_truth_l]⟩
   apply Classical.byContradiction
@@ -168,11 +166,11 @@ local_alias "E" => extension_l M hZF B R z U
 include O hU hb hv he
 
 /-- 更一般的恢复：旧集合中、由旧参数定义的子集在弱齐性扩张中仍是旧集合。 -/
-theorem whom_definable_subset_l (hH : Whom_d M B R z) {A D}
+theoremₛ whom_definable_subset_l (hH : Whom_d M B R z) {A D}
     (hB : Ob_d A B) (hR : Ob_d A R) (hz : Ob_d A z) (hD : Ob_d A D)
     {n} (φ : UnarySchema n) (ρ : Env M n) (η : Env E n)
     (hρ : ∀ i, Ob_d A (ρ.bound i)) (hη : ∀ i, e (ρ.bound i) = η.bound i)
-    {X : (E).Domain} (hX : (E).MemberSubset X (e D))
+    {X} (hX : (E).MemberSubset X (e D))
     (hφ : ∀ y, φ.denote η y ↔ y ∈ X) : ∃ Y, Ob_d A Y ∧ e Y = X := by
   let δ := ((ρ.push B).push R).push z
   let ψ : UnarySchema (n+3) := {
@@ -209,7 +207,7 @@ noncomputable def od_member_s {n} (φ : UnarySchema n) : UnarySchema n := {
     (.mem (.bound 1) .newest)) }
 
 omit O hU hb e hv he in
-theorem od_member_sat_l {N : SetTheory.Structure.{u}} {n} (φ : UnarySchema n) (η : Env N n)
+theoremₛ od_member_sat_l {N : SetTheory.Structure.{u}} {n} (φ) (η : Env N n)
     {X} (h : ∀ y, φ.denote η y ↔ y = X) (x : N.Domain) :
     (od_member_s φ).denote η x ↔ N.mem x X := by
   simp only [od_member_s, schema_read, Formula.satisfies_exists_iff,
@@ -237,12 +235,12 @@ local_alias "E" => extension_l M hZF B R z U
 include O hU hb hv he hi
 
 /-- 扩张中的任意序数集合都包含于一个旧序数，不预先要求给出界。 -/
-theorem ordinal_set_ground_bound_l (X : (E).Domain) (hX : ∀ x, x ∈ X → (E).IsOrdinal x) :
+theoremₛ ordinal_set_ground_bound_l (X : (E).Domain) (hX : ∀ x, x ∈ X → (E).IsOrdinal x) :
     ∃ α, M.IsOrdinal α ∧ (E).MemberSubset X (e α) := by
   let hE := preserves_zf_l O hZF hU
-  obtain_dep ⟨T, hT⟩ := KP.exists_union (ZF.modelsKP hE) X
+  obtainₛ T, hT := ⟪⋃X⟫
   have hTo := Structure.IsOrdinal.of_union (ZF.modelsKP hE) hT hX
-  obtain_dep ⟨D, hD⟩ := KP.exists_successor (ZF.modelsKP hE) T
+  obtainₛ D, hD := ⟪succₛ(T)⟫
   have hDo := KP.successor_isOrdinal (ZF.modelsKP hE) hTo hD
   obtain_dep ⟨α, hα, hαD⟩ := no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi hDo
   refine ⟨α, hα, fun x hx => ?_⟩
@@ -253,9 +251,9 @@ theorem ordinal_set_ground_bound_l (X : (E).Domain) (hX : ∀ x, x ∈ X → (E)
   · exact (hD x).mpr (Or.inl hh)
 
 /-- 任意 OD[A] 旧集合的 OD[e(A)] 子集均能恢复，包括序数代码的有序对关系。 -/
-theorem whom_ob_old_subset_l (hH : Whom_d M B R z) {A D}
+theoremₛ whom_ob_old_subset_l (hH : Whom_d M B R z) {A D}
     (hB : Ob_d A B) (hR : Ob_d A R) (hz : Ob_d A z) (hD : Ob_d A D)
-    {X : (E).Domain} (hX : Ob_d (e A) X) (hsub : (E).MemberSubset X (e D)) :
+    {X} (hX : Ob_d (e A) X) (hsub : (E).MemberSubset X (e D)) :
     ∃ Y, Ob_d A Y ∧ e Y = X := by
   let hE := preserves_zf_l O hZF hU
   obtain_dep ⟨n, φ, η, hη, hdef⟩ := (ob_iff_external_l hE).mp hX
@@ -270,20 +268,20 @@ theorem whom_ob_old_subset_l (hH : Whom_d M B R z) {A D}
     (Fin.cases rfl (fun i => (hv' i).2)) hsub (od_member_sat_l ψ _ hψ)
 
 /-- 弱齐性、OD[A] 呈现的扩张中，每个 OD[e(A)] 序数子集来自地模型 OD[A]。 -/
-theorem whom_ob_ordinal_subset_l (hH : Whom_d M B R z) {A}
-    (hB : Ob_d A B) (hR : Ob_d A R) (hz : Ob_d A z)
-    {X : (E).Domain} (hX : Ob_d (e A) X) (hOrd : ∀ x, x ∈ X → (E).IsOrdinal x) :
+theoremₛ whom_ob_ordinal_subset_l (hH) ..
+    (hB hR hz)
+    {X} (hX : Ob_d (e A) X) (hOrd : ∀ x, x ∈ X → (E).IsOrdinal x) :
     ∃ Y, Ob_d A Y ∧ e Y = X := by
   obtain_dep ⟨α, hα, hXα⟩ := ordinal_set_ground_bound_l O hZF hU hb e hv he hi X hOrd
   balance [whom_ob_old_subset_l, ob_ordinal_l]
 
 /-- 无参数版本：OD 弱齐性力迫不增加 OD 序数子集，且原像仍是地模型中的 OD 集。 -/
-theorem whom_od_ordinal_subset_l (hH : Whom_d M B R z)
+theoremₛ whom_od_ordinal_subset_l (hH)
     (hB : Od_d B) (hR : Od_d R) (hz : Od_d z)
-    {X : (E).Domain} (hX : Od_d X) (hOrd : ∀ x, x ∈ X → (E).IsOrdinal x) :
+    .. (hX : Od_d X) (hOrd) :
     ∃ Y, Od_d Y ∧ e Y = X := by
   let hE := preserves_zf_l O hZF hU
-  obtain_dep ⟨A, hA⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ A, hA := ⟪∅[M]⟫
   obtain_dep ⟨Y, hY, hYX⟩ := whom_ob_ordinal_subset_l O hZF hU hb e hv he hi hH
     (ob_of_od_l hZF A hB) (ob_of_od_l hZF A hR) (ob_of_od_l hZF A hz) (ob_of_od_l hE (e A) hX) hOrd
   exact ⟨Y, (ob_ordinal_parameter_l hZF (Structure.IsOrdinal.of_no_members hA)).mp hY, hYX⟩
@@ -309,9 +307,9 @@ local_alias "E" => extension_l M hZF B R z U
 include O hU hb hv he hi
 
 /-- 固定参数比较：HOD[e(A)] 的每个对象来自地模型 HOD[A]。 -/
-theorem whom_hb_l (hH : Whom_d M B R z) {A}
+theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
     (hB : Ob_d A B) (hR : Ob_d A R) (hz : Ob_d A z)
-    {x : (E).Domain} (hx : Hb_d (e A) x) : ∃ y, Hb_d A y ∧ e y = x := by
+    {x} (hx : Hb_d (e A) x) : ∃ y, Hb_d A y ∧ e y = x := by
   let hE := preserves_zf_l O hZF hU
   -- 先把整个遗传容器的隶属关系呈现在有界序数码上。
   obtain_dep ⟨κ, C, S, T, F, hκ, hCκ, hS, hoC, hoS, fn, hg, hx⟩ := hb_presentation_l hE hx
@@ -321,7 +319,7 @@ theorem whom_hb_l (hH : Whom_d M B R z) {A}
   obtain_dep ⟨C₀, hoC₀, eqC⟩ := whom_ob_old_subset_l O hZF hU hb e hv he hi hH hB hR hz
     (ob_ordinal_l hZF A hα) hoC hCκ
   subst C
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF (kp_pair_l (ZF.modelsKP hZF)) α α
+  obtainₛ P, hP := ⟪α × α⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have hp := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hP
   have hs : (E).MemberSubset S (e P) := by
     intro p hpS
@@ -335,9 +333,9 @@ theorem whom_hb_l (hH : Whom_d M B R z) {A}
     (hα.mem ((image_member_l e hi he).mp (hCκ (e a) ((he C₀ (e a)).mpr ⟨a, ha, rfl⟩))))) fn hg hx
 
 /-- 无参数比较：完整力迫呈现为 OD 时，HOD 的包含方向从扩张指向地模型。 -/
-theorem whom_hod_l (hH : Whom_d M B R z) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z)
-    {x : (E).Domain} (hx : Hod_d x) : ∃ y, Hod_d y ∧ e y = x := by
-  obtain_dep ⟨A, hA⟩ := KP.exists_empty (ZF.modelsKP hZF)
+theoremₛ whom_hod_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z)
+    {x} (hx : Hod_d x) : ∃ y, Hod_d y ∧ e y = x := by
+  obtainₛ A, hA := ⟪∅[M]⟫
   obtain_dep ⟨y, hy, hyx⟩ := whom_hb_l O hZF hU hb e hv he hi hH
     (ob_of_od_l hZF A hB) (ob_of_od_l hZF A hR) (ob_of_od_l hZF A hz)
     (hb_of_hod_l (preserves_zf_l O hZF hU) (e A) hx)
@@ -345,7 +343,7 @@ theorem whom_hod_l (hH : Whom_d M B R z) (hB : Od_d B) (hR : Od_d R) (hz : Od_d 
 
 omit hb e hv he hi in
 /-- 固定参数版本同样自动构造嵌入，呈现只需属于 OD[A]。 -/
-theorem whom_hb_comparison_l (hH : Whom_d M B R z) {A}
+theoremₛ whom_hb_comparison_l (hH) {A}
     (hB : Ob_d A B) (hR : Ob_d A R) (hz : Ob_d A z) :
     ∃ e : M.Domain → (E).Domain, Function.Injective e ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧
@@ -357,7 +355,7 @@ theorem whom_hb_comparison_l (hH : Whom_d M B R z) {A}
 
 omit hb e hv he hi in
 /-- 自动构造地嵌入，并同时给出序数相同及 HOD 比较；无额外坍塌或编码前提。 -/
-theorem whom_hod_comparison_l (hH : Whom_d M B R z) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z) :
+theoremₛ whom_hod_comparison_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z) :
     ∃ e : M.Domain → (E).Domain, Function.Injective e ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧
       (∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧

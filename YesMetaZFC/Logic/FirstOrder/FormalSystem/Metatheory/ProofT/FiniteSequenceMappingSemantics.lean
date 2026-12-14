@@ -19,7 +19,7 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private theorem standard_sequence_pair_condition_value_mem
+private theoremₛ standard_sequence_pair_condition_value_mem
     {T : SetTheory}
     {free : SetContext} {Γ : Context signature free}
     (start : Nat) {elements : List (SetOpenTerm free)}
@@ -77,13 +77,11 @@ private theorem standard_sequence_pair_condition_value_mem
             (initial := [tailCase, source]))
           (FirstOrder.Derives.assumption List.mem_cons_self)
 
-private theorem standard_sequence_from_graph_value_mem
-    {T : SetTheory} (S : FiniteSequenceGraphSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
-    (target index value : SetOpenTerm free)
-    (hTargetMember : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ target)
+private theoremₛ standard_sequence_from_graph_value_mem
+    .. (S : FiniteSequenceGraphSupport T)
+    {free} {Γ}
+    (start) {elements}
+    (target index value hTargetMember)
     (hGraph : Γ ⊢ₘ[T]
       ⟨index, value⟩ₘ ∈ₘ standard_sequence_from start elements) :
     Γ ⊢ₘ[T] value ∈ₘ target := by
@@ -93,13 +91,11 @@ private theorem standard_sequence_from_graph_value_mem
     hGraph
   balance [FirstOrder.Derives.imp_elim, standard_sequence_pair_condition_value_mem]
 
-theorem standard_sequence_from_range_subset
-    {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
-    (target : SetOpenTerm free)
-    (hTargetMember : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ target) :
+theoremₛ standard_sequence_from_range_subset
+    .. (S : FiniteSequenceEvaluationSupport T)
+    {free} {Γ}
+    (start) {elements}
+    (target hTargetMember) :
     Γ ⊢ₘ[T] ranₘ(standard_sequence_from start elements) ⊆ₘ target := by
   let sequence : SetOpenTerm free :=
     standard_sequence_from start elements
@@ -266,15 +262,14 @@ theorem standard_sequence_from_range_subset
       (FirstOrder.Derives.conj_elim_right hPairBody)
   balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
-theorem standard_sequence_from_is_mapping
+theoremₛ standard_sequence_from_is_mapping
     {T : SetTheory} (S : FiniteSequenceEvaluationSupport T)
     {free : SetContext} {Γ : Context signature free}
-    (start : Nat) {elements : List (SetOpenTerm free)}
+    (start) {elements : List (SetOpenTerm free)}
     (source target : SetOpenTerm free)
     (hDomainEquality : Γ ⊢ₘ[T]
       source ≐ₘ domₘ(standard_sequence_from start elements))
-    (hTargetMember : ∀ element, element ∈ elements →
-      Γ ⊢ₘ[T] element ∈ₘ target) :
+    (hTargetMember) :
     Γ ⊢ₘ[T]
       is_mapping_formula (standard_sequence_from start elements)
         source target := by

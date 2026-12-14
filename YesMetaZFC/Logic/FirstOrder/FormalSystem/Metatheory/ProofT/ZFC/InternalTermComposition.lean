@@ -35,7 +35,7 @@ noncomputable def BinaryEvaluates (𝒩 : Structure.{0,0,0,x} signature) (operat
       mem 𝒩 result (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (binaryValue 𝒩 operation left right) result →
         ProvableCode 𝒩 (evaluationCode 𝒩 operation first second result)
 
-theorem termAt_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
+theoremₛ termAt_code {free} (values : Nat → 𝒩.Carrier .set)
     (operation : BinaryTerm) (left right : SetOpenTerm free) :
     term 𝒩 values (ObjectNumeralEvaluation.termAt operation left right) =
       term 𝒩 (ObjectCodeInstantiation.prepend (term 𝒩 values left) (fun _ => term 𝒩 values right)) operation := by
@@ -48,7 +48,7 @@ theorem termAt_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
       | here => rfl
       | there entry => cases entry
 
-theorem evaluationCode_eq (operation : BinaryTerm) (first second result : 𝒩.Carrier .set) :
+theoremₛ evaluationCode_eq (operation) (first second result : 𝒩.Carrier .set) :
     evaluationCode 𝒩 operation first second result =
       node 𝒩 3 [term 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) operation, result] := by
   change node 𝒩 3 [ObjectCodeInstantiation.term _ (ObjectCodeInstantiation.prepend result _)
@@ -58,8 +58,7 @@ theorem evaluationCode_eq (operation : BinaryTerm) (first second result : 𝒩.C
 noncomputable def liftThree {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: .set :: free) :=
   ((input.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set
 
-theorem liftThree_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
-    (first second result : 𝒩.Carrier .set) (input : SetOpenTerm free) :
+theoremₛ liftThree_code {free} (values first second result) (input : SetOpenTerm free) :
     term 𝒩 (ObjectCodeInstantiation.prepend result (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)))
       (liftThree input) = term 𝒩 values input := by
   simp only [liftThree, term, ObjectCodeInstantiation.term_weakenFree]
@@ -73,7 +72,7 @@ noncomputable def compositionOperation {free : SetContext} (operation : BinaryTe
 noncomputable def compositionResult {free : SetContext} (operation : BinaryTerm) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: .set :: free) :=
   ObjectNumeralEvaluation.termAt operation (liftThree left) (liftThree right) ≐ₘ (.fvar .here)
 
-theorem composition_derives {free : SetContext} (operation : BinaryTerm) (left right : SetOpenTerm free) :
+theoremₛ composition_derives .. (operation left right) :
     Derives intrinsic_zfc_theory []
       (.imp (compositionLeft left) (.imp (compositionRight right)
         (.imp (compositionOperation (free := free) operation) (compositionResult operation left right)))) := by
@@ -84,9 +83,9 @@ theorem composition_derives {free : SetContext} (operation : BinaryTerm) (left r
   rw [hl, hr]
   exact hp
 
-theorem compose_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (operation : BinaryTerm) (left right : SetOpenTerm free)
+theoremₛ compose_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    {free : SetContext} (env : Env 𝒩 [] free) (values) (hv : NumeralValues 𝒩 values)
+    (operation left right)
     (hl : mem 𝒩 (left.eval env) (w 𝒩)) (hr : mem 𝒩 (right.eval env) (w 𝒩))
     (hout : mem 𝒩 (binaryValue 𝒩 operation (left.eval env) (right.eval env)) (w 𝒩))
     {first second result : 𝒩.Carrier .set}
@@ -122,10 +121,9 @@ theorem compose_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rwa [hC] at h
 
 /-- 一个运算的数码求值接口可作用于任意已求值的复合子项。 -/
-theorem binary_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (operation : BinaryTerm) (hop : BinaryEvaluates 𝒩 operation)
-    {left right : SetOpenTerm free} (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
+theoremₛ binary_term_evaluation (h𝒩)
+    .. (env values hv operation) (hop : BinaryEvaluates 𝒩 operation)
+    {left right} (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
     TermEvaluates env values (ObjectNumeralEvaluation.termAt operation left right) := by
   have hp := hop (left.eval env) (right.eval env) hl.1 hr.1
   constructor

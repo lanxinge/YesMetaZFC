@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G' : M.Domain}
+theoremₛ Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G'}
     (tree : It_tree_d hZF ω c θ T Q G E)
     (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
     (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')

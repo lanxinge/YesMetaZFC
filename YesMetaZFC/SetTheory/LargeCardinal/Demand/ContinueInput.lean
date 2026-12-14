@@ -23,7 +23,7 @@ set_predicate Td_max_program_d / td_max_program0_m (ω e z) bound in M using I s
     Formula.satisfies_isFunctionFromTo_iff(f,ω,X) → rd_entry0_sat_l(e,α,f) →
     (sc_sat_formula_l(ω,c,z,f) ↔ Formula.satisfies_isSuccessor_iff(ν,α)))⟫
 
-theorem td_max_program0_closed_l : td_max_program0_m.FreeClosed := td_max_program0_m_freeClosed
+theoremₛ td_max_program0_closed_l : td_max_program0_m.FreeClosed := td_max_program0_m_freeClosed
 
 noncomputable def Td_max_code_d (e l z p : M.Domain) : Prop :=
   ∃ C, KPair_d M p z C ∧ Rd_entry_d e l C
@@ -31,7 +31,7 @@ noncomputable def Td_max_code_d (e l z p : M.Domain) : Prop :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_max_program_l {ω e : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
+theoremₛ td_max_program_l {ω e} (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
     ∃ z, Td_max_program_d I ω e z := by
   obtain_dep ⟨z,_,_,program⟩ := tt_program_l hZF hw (sv_max_m .newest) (by simp -implicitDefEqProofs)
   refine ⟨z,program.natural,fun ν X c R f α rank model fn value => ?_⟩
@@ -52,8 +52,8 @@ theorem td_max_program_l {ω e : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, ¬ M
   exact ((succ b.val).mp (ZF.v_ordinal_height_l hZF rank ob b.property)).elim
     (fun lt => oa.transitive b.val lt x.val hx) (fun eq => (eq x.val).mp hx)
 
-theorem Td_max_program_d.query_l {ω e z l n U D p : M.Domain}
-    (hw : M.IsOmega ω) (program : Td_max_program_d I ω e z)
+theoremₛ Td_max_program_d.query_l {ω e z l n U D p}
+    (hw) (program : Td_max_program_d I ω e z)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D)
     (code : Td_max_code_d e l z p) : Tg_max_query_d I ω l n U D p := by
   obtain_dep ⟨C,pair,entry⟩ := code
@@ -74,8 +74,7 @@ theorem Td_max_program_d.query_l {ω e z l n U D p : M.Domain}
     ((tt_query_decode_l I (ZF.modelsKP hZF) pair hz hb column.2.1 assign fill).trans
       (program.2 ν X c R f α rank model ff value)))
 
-theorem td_max_query_program_l {ω e l n U D : M.Domain} (hw : M.IsOmega ω)
-    (he : ∀ x, ¬ M.mem x e) (hl : M.mem l n) (pool : Tt_pool_d I ω n U D) :
+theoremₛ td_max_query_program_l {ω e l n U D} (hw he) (hl : M.mem l n) (pool) :
     ∃ z p, Td_max_program_d I ω e z ∧ Td_max_code_d e l z p ∧ Tg_max_query_d I ω l n U D p := by
   obtain_dep ⟨z,program⟩ := td_max_program_l hZF hw he
   obtain_dep ⟨p,hp,N,C,b,_,_,_,pair,entries⟩ := tt_code_l hZF hw pool program.1
@@ -83,7 +82,7 @@ theorem td_max_query_program_l {ω e l n U D : M.Domain} (hw : M.IsOmega ω)
   have code : Td_max_code_d e l z p := ⟨C,pair,entries 0 e he⟩
   exact ⟨z,p,program,code,by balance [program.query_l]⟩
 
-theorem td_max_code_image_l (J : kpair_convention_l.Interpretation M) {N R P S Γ t : M.Domain}
+theoremₛ td_max_code_image_l (J : kpair_convention_l.Interpretation M) {N R P S Γ t}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
     (hN : (smdl_structure_l J (R := R) nx).Models KP)
     (hP : (smdl_structure_l J (R := S) ny).Models KP)
@@ -134,13 +133,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem td_continue_input_l
+theoremₛ td_continue_input_l
     (ι : Env M 47) (issued : Formula.satisfies ι td_issued0_m)
     (ne : ι.bound 23 ≠ ι.bound 1)
     (θ : Env M 10) (language : Formula.satisfies θ ee_language0_m)
     (sameω : θ.bound 0 = ι.bound 0) (w χ : M.Domain)
     (elastic : Ee_elastic_d ⟨θ.bound 6,θ.bound 7,θ.bound 8,θ.bound 9⟩ w)
-    {a b ℓ j κ u d q n : M.Domain}
+    {a b ℓ j κ u d q n}
     (request : Tg_event_d I (ι.bound 4) (ι.bound 22) (ι.bound 1) (ι.bound 20) a)
     (move : Td_move_d a ℓ j κ u)
     (answer : Tg_event_d I (ι.bound 4) (ι.bound 22) (ι.bound 2) (ι.bound 20) b)

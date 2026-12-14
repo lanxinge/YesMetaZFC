@@ -15,17 +15,17 @@ private noncomputable def cl_prefix_seed_body_l : Formula 1 8 :=
       (rt_lift_m 19 (.bound 5)) (rt_lift_m 19 (.bound 6)) cl_prefix_seed_slot_m)
       (rd_entry0_m (rt_lift_m 19 (.bound 7)) (rt_lift_m 19 (.bound 0)) (cl_prefix_seed_slot_m 14)))
 
-private theorem cl_prefix_seed_closed_l : cl_prefix_seed_body_l.FreeClosed :=
+private theoremₛ cl_prefix_seed_closed_l : cl_prefix_seed_body_l.FreeClosed :=
   rt_bexists_closed_l _ _ rfl ⟨cl_record0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl (fun _ => rfl),
     rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
 
-private theorem cl_prefix_seed_delta_l : cl_prefix_seed_body_l.IsDelta0 :=
+private theoremₛ cl_prefix_seed_delta_l : cl_prefix_seed_body_l.IsDelta0 :=
   rt_bexists_delta_l _ (.conj (cl_record0_delta_l ..) (rd_entry0_delta_l ..))
 
 private noncomputable def cl_prefix_seed_form_l : Kh_form_m 6 :=
   .existsE (.existsE (Kh_form_m.of_formula_l cl_prefix_seed_body_l cl_prefix_seed_closed_l))
 
-private theorem cl_prefix_seed_truth_l (k : M.Models KP) {P : M.Domain → Prop} (A : M.Domain)
+private theoremₛ cl_prefix_seed_truth_l (k : M.Models KP) {P} (A : M.Domain)
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (v : Fin 6 → M.Domain) (own : ∀ j, P (v j)) :
     Kh_truth_d A P cl_prefix_seed_form_l v ↔
       ∃ T, P T ∧ ∃ S, P S ∧ ∃ w : Fin 19 → M.Domain, (∀ j, M.mem (w j) T) ∧
@@ -54,8 +54,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 旧根中的正集沿实际原根腿送到极限行。C3 找到同一个像及其行内可数证书。 -/
-theorem Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V i p Y L B : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V i p Y L B}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
     (rows : Cl_limit_row_table_d CM ω Ω z δ a E F N J V)
@@ -119,21 +119,19 @@ theorem Co_prepared_q_d.name_limit_seed_l {ω Ω A z X p₀ u x H δ a E F N J V
 
 /-- 原准备行从指定旧根中的正集完成整个极限步。
     对初段每个旧根都保存末档案，且到期旧正集在实际末腿下的像包含共同高度。 -/
-theorem Co_prepared_q_d.name_prefix_step_l
-    {ω Ω Λ m B₀ K₀ z A H t f g B R X p₀ u x β C i p S₀ : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
+theoremₛ Co_prepared_q_d.name_prefix_step_l
+    {ω Ω Λ m B₀ K₀ z A H t f g B R X p₀ u x β C i p S₀}
+    {v₀} (Q wf hw zero hΩ) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (sub : M.MemberSubset A B₀) (hH : H_d I Ω H) (zw : M.mem z ω) (tw : M.mem t ω)
+    (sub : M.MemberSubset A B₀) (hH) (zw : M.mem z ω) (tw : M.mem t ω)
     (index : Kc_index_d I ω f g) (ord : Co_pmax_poset_d Z ω Ω z B R)
     (codes : ∀ r s, Rd_entry_d r s R ↔ ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b r s t)
     (limβ : M.IsLimitOrdinal β) (βκ : M.mem β Q.k.val)
     (cH : Kh_counted_in_d Q.D ω C) (cf : M.IsSetFunction I C) (cd : M.IsDomainOf I β C)
     (desc : ∀ {i j p q}, M.mem i j → Rd_entry_d i p C → Rd_entry_d j q C →
       p ≠ q ∧ Rd_entry_d q p R)
-    (ip : Rd_entry_d i p C) (P : Co_pmax_condition_d Z ω Ω z p)
+    (ip : Rd_entry_d i p C) (P)
     (sD : M.mem S₀ P.D) (pos : Id_pos_d P.k.val P.J.val S₀) :
     ∃ δ q, ∃ U : Co_pmax_condition_d Z ω Ω z q, Kh_counted_in_d Q.D ω q ∧
       M.IsLimitOrdinal δ ∧ M.mem δ Q.k.val ∧ M.mem β U.k.val ∧

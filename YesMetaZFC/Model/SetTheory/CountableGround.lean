@@ -5,7 +5,7 @@ import YesMetaZFC.Model.SmallGraph.ZFC
 
 namespace YesMetaZFC.SetTheory
 /-- 原小图 ZFC 模型的可数初等子模型，保留其外部良基性。 -/
-theorem countable_ground_l : ∃ M : SetTheory.Structure.{1}, M.Models ZFC ∧
+theoremₛ countable_ground_l : ∃ M : SetTheory.Structure.{1}, M.Models ZFC ∧
     _root_.WellFounded M.mem ∧ ∃ e : Nat → M.Domain, Function.Surjective e := by
   obtain ⟨a⟩ := (Model.SmallGraph.sg_model.{0}).nonempty .set
   obtain_dep ⟨A, hA, _, e, he⟩ := countable_elementary_l Model.SmallGraph.sg_model.{0} (fun _ => a)

@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include hE
 
-theorem tg_answer_build_l (p : Tg_params_d M.Domain)
+theoremₛ tg_answer_build_l (p : Tg_params_d M.Domain)
     {n h v a ℓ t κ u τ w k l N B U D C V W r m q f j b z : M.Domain}
     {e : Ee_queries_d M} {σ : Fin 7 → M.Domain}
     (event : Tg_event_d I p.c n p.e h a) (move : Tg_aux_data_d a ℓ t κ u) (pair : KPair_d M v τ w)
@@ -58,8 +58,8 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include hE
 
-theorem tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issued0_m)
-    {τ w B U D r m b f q : M.Domain}
+theoremₛ tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issued0_m)
+    {τ w B U D r m b f q}
     (below : M.mem τ (ρ.bound 5))
     (request : Formula.satisfies (⟨fun i => [ρ.bound 0, τ, ρ.bound 26, ρ.bound 1, ρ.bound 1].get i,
       fun _ => ρ.bound 0⟩ : Env M 5) tg_query_request0_m)
@@ -116,10 +116,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hKP : M.Models KP)
 
-theorem tg_answer_advance_l {ω C : M.Domain} (fs : Fs_read_d ω C)
+theoremₛ tg_answer_advance_l {ω C} (fs : Fs_read_d ω C)
     (nc : Nonempty {x // M.mem x C}) (θ : Env (rt_model_l C nc) 46)
     (issued : Formula.satisfies θ tg_issued0_m)
-    {τ w B U D r m b f q : (rt_model_l C nc).Domain}
+    {τ w B U D r m b f q}
     (below : M.mem τ.val (θ.bound 5).val)
     (request : Formula.satisfies (⟨fun i => [θ.bound 0, τ, θ.bound 26, θ.bound 1, θ.bound 1].get i,
       fun _ => θ.bound 0⟩ : Env (rt_model_l C nc) 5) tg_query_request0_m)

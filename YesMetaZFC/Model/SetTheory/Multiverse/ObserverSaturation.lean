@@ -16,8 +16,8 @@ open Arithmetic.PrimitiveRecursive (primitive_l)
 universe u
 
 /-- 直接复用原模型的算术图。两个 Kuratowski 解释给出同一对码关系。 -/
-theorem primitive_graph_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
-    {f : Nat → Nat} (pf : primitive_l f) :
+theoremₛ primitive_graph_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
+    {f} (pf : primitive_l f) :
     ∃ G, B.model.IsSetFunctionFromTo B.pair_l G B.omega B.omega ∧
       ∀ i x y, Num_d i x → Num_d (f i) y → B.model.PairMember B.pair_l x y G := by
   let h := FirstOrderSemantics.model_models_l Z
@@ -44,7 +44,7 @@ theorem primitive_graph_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   rw [ex, ey]
   exact edge
 
-theorem decode_exists_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) {v : Nat → B.model.Domain}
+theoremₛ decode_exists_l (B Z) {v}
     (num : ∀ n, Num_d n (v n)) : ∃ g, Decode_d B.pair_l g v := by
   have pr (i : Fin 4) : primitive_l (column_l i) := by
     have cases_i : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
@@ -78,34 +78,23 @@ set_predicate Prefix_d / prefix_m (g:4 X R E z a b G d) in H using I :=
   ⟪∃ x ∈ X, ∃ f ∈ E, cons_sat_l(z,x,a,f) ∧
     ∀ i ∈ d, ∀ j, Formula.satisfies_orderedPairMem_iff(i,j,G) → True_d(g,X,R,E,z,f,j,b)⟫
 
-private theorem prefix_overflow_l (Z : H.Models ZF) {g : Fin 4 → H.Domain} {X R E z a b G ω : H.Domain}
+private theoremₛ prefix_overflow_l (Z : H.Models ZF) {g : Fin 4 → H.Domain} {X R E z a b G ω : H.Domain}
     (hw : H.IsOmega ω) (hn : ¬ Omega_std_d ω)
     (std : ∀ d, Std_d d → Prefix_d I g X R E z a b G d) :
     ∃ d, H.mem d ω ∧ ¬ Std_d d ∧ Prefix_d I g X R E z a b G d := by
-  let ρ : SetTheory.Env H 11 := ⟨fun i => [g 0,g 1,g 2,g 3,X,R,E,z,a,b,G].get i, fun _ => ω⟩
   let t : Fin 4 → Term 12 := fun i => .bound ⟨i.val+1, by omega⟩
   let F := prefix_m (𝒞 := 𝒞) t (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10)
     (.bound 11) .newest
   have hF : F.FreeClosed := by
     apply prefix_m_freeClosed
     all_goals first | rfl | intro j; rfl
-  let S : UnarySchema 11 := { code := closedₛ[hF] F }
-  obtain_dep ⟨K, sep⟩ := ZF.separation_exists_d Z S ρ ω
-  have read x : S.denote ρ x ↔ Prefix_d I g X R E z a b G x := by
-    have gg : (fun j => (t j).eval (ρ.push x)) = g := by
-      funext j
-      have cases_j : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
-      rcases cases_j with rfl | rfl | rfl | rfl <;> rfl
-    have e := prefix_sat_l I Z.1 (ρ.push x) t (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-      (.bound 9) (.bound 10) (.bound 11) .newest
-    rw [gg] at e
-    exact (UnarySchema.read_open F hF ρ x).trans e
+  obtainₛ K, sep := ⟪x ∈ ω | Prefix_d(g, X, R, E, z, a, b, G, x)⟫ using I
   obtain_dep ⟨d, hd, nd⟩ := std_overspill_l Z.1 hw hn (fun d h => (sep d).mpr
-    ⟨h.elim fun i ni => num_mem_l Z.1 hw ni, (read d).mpr (std d h)⟩)
-  exact ⟨d, ((sep d).mp hd).1, nd, (read d).mp ((sep d).mp hd).2⟩
+    ⟨h.elim fun i ni => num_mem_l Z.1 hw ni, (std d h)⟩)
+  exact ⟨d, ((sep d).mp hd).1, nd, ((sep d).mp hd).2⟩
 
 /-- 只要求被编码结构非空。外部可数性和模型公理均不参与型实现。 -/
-theorem observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
+theoremₛ observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     (hn : ¬ Omega_std_d B.omega) (M : B.world_m) :
     Mv_saturated_d (native_l M) := by
   classical

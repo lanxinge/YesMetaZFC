@@ -16,7 +16,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- N 中的每个实际 club 都包含 N 与其底集的交；所有可数性均在原模型内部。 -/
-theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
+theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hM : Smem_d I c H T) (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d)
     (hωN : M.mem ω N) (hCN : M.mem C N) (hN : M.CardinalLessOrEqual I N ω)
@@ -26,13 +26,13 @@ theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
   let Q := smdl_structure_l I (R := S) hS.target.2.1
   let c' : L.Domain := ⟨C, hS.subset C hCN⟩
   have cmem (a : L.Domain) : L.mem a c' ↔ M.mem a.val C := smem_member_l I hS.source hM.2 a c'
-  obtain_dep ⟨A, hA⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) C N
+  obtainₛ A, hA := ⟪z ∈ C | z ∈ N⟫
   have ha a : M.mem a A ↔ M.mem a C ∧ M.mem a N := hA a
-  obtain_dep ⟨F, hF⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset A N from fun a ha' => ((ha a).mp ha').2)
+  obtainₛ F, hF := ⟪A ↪ N⟫ using I via (fun a ha' => ((ha a).mp ha').2)
   obtain_dep ⟨G, hG⟩ := hN
   have hAc := ZF.exists_compositionInjection hZF I hF hG
   have hAn : ∃ a, M.mem a A := by
-    obtain_dep ⟨E, hE⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ E, hE := ⟪∅[M]⟫
     obtain_dep ⟨a, haC, _⟩ := hC.unbounded E (fun x hx => (hE x hx).elim)
       (ZF.exists_inclusionInjection hZF I (fun x hx => (hE x hx).elim))
     let φ : UnarySchema 1 := { code := .mem 0 1 }
@@ -47,7 +47,7 @@ theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
       ∃ v, M.mem v A ∧ M.MemberSubset a v ∧ M.MemberSubset b v := by
     obtain_dep ⟨haC, haN⟩ := (ha a).mp haA
     obtain_dep ⟨hbC, hbN⟩ := (ha b).mp hbA
-    obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) a b
+    obtainₛ U, hU := ⟪a ∪ b⟫
     obtain_dep ⟨v, hvC, hUv⟩ := hC.unbounded U
       (fun x hx => ((hU x).mp hx).elim ((hC.members a haC).1 x) ((hC.members b hbC).1 x))
       (ZF.countable_union_two_l I hZF hω (hC.members a haC).2 (hC.members b hbC).2 hU)
@@ -69,8 +69,8 @@ theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     constructor
     · intro hx
       obtain_dep ⟨hxN, hxX⟩ := (hK x).mp hx
-      obtain_dep ⟨E, hE⟩ := KP.exists_empty (ZF.modelsKP hZF)
-      obtain_dep ⟨Y, hY⟩ := KP.exists_insert (ZF.modelsKP hZF) E x
+      obtainₛ E, hE := ⟪∅[M]⟫
+      obtainₛ Y, hY := ⟪E ∪ {x}⟫
       obtain_dep ⟨v, hvC, hYv⟩ := hC.unbounded Y
         (fun y hy => ((hY y).mp hy).elim (fun hy => (hE y hy).elim) (fun hy => hy.symm ▸ hxX))
         (ZF.countable_insert_l I hZF hω (ZF.exists_inclusionInjection hZF I (fun y hy => (hE y hy).elim)) hY)

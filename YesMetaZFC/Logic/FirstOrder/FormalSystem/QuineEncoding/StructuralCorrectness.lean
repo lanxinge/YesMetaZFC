@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 private derive_theory_subset infinity_theory ⊆ formal_language_encoding_theory
 
-private theorem godel_pairing_core_subset_formal_language_encoding_theory
+private theoremₛ godel_pairing_core_subset_formal_language_encoding_theory
     {sentence : SetSentence}
     (hSentence : godel_pairing_core_theory sentence) :
     formal_language_encoding_theory sentence :=
@@ -32,8 +32,8 @@ private theorem godel_pairing_core_subset_formal_language_encoding_theory
     (natural_exponentiation_bound_theory_subset_addition_bound_theory
       (godel_pairing_core_theory_subset_bound_theory hSentence))
 
-theorem finite_numeral_mem_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ finite_numeral_mem_formal_language_encoding_theory
+    {free} {Γ}
     (number : Nat) :
     Γ ⊢ₘ[formal_language_encoding_theory]
       (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ := by
@@ -45,9 +45,9 @@ theorem finite_numeral_mem_formal_language_encoding_theory
       balance [infinity_theory_subset_formal_language_encoding_theory])
     (infinity_finite_numeral_mem_omega number)
 
-theorem finite_numeral_mem_of_lt_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
-    {left right : Nat} (hLt : left < right) :
+theoremₛ finite_numeral_mem_of_lt_formal_language_encoding_theory
+    {free} {Γ}
+    {left right} (hLt : left < right) :
     Γ ⊢ₘ[formal_language_encoding_theory]
       (numₘ(left) : SetOpenTerm free) ∈ₘ numₘ(right) := by
   exact FirstOrder.Derives.theory_weaken
@@ -56,8 +56,8 @@ theorem finite_numeral_mem_of_lt_formal_language_encoding_theory
     successor_operator_theory_subset_formal_language_encoding_theory
     (finite_numeral_mem_of_lt hLt)
 
-theorem successor_mem_omega_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ successor_mem_omega_formal_language_encoding_theory
+    {free} {Γ}
     (number : SetOpenTerm free)
     (hNumber : Γ ⊢ₘ[formal_language_encoding_theory] number ∈ₘ ωₘ) :
     Γ ⊢ₘ[formal_language_encoding_theory] Sₘ(number) ∈ₘ ωₘ := by
@@ -75,8 +75,8 @@ theorem successor_mem_omega_formal_language_encoding_theory
   simpa [infinity_condition] using!
     FirstOrder.Derives.imp_elim hInstance hNumber
 
-theorem godel_pair_mem_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ godel_pair_mem_formal_language_encoding_theory
+    {free} {Γ}
     (left right : SetOpenTerm free)
     (hLeft : Γ ⊢ₘ[formal_language_encoding_theory] left ∈ₘ ωₘ)
     (hRight : Γ ⊢ₘ[formal_language_encoding_theory] right ∈ₘ ωₘ) :
@@ -95,8 +95,8 @@ theorem godel_pair_mem_formal_language_encoding_theory
   balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left hIff,
     Metatheory.Derives.equality_refl]
 
-theorem structural_raw_node_mem_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ structural_raw_node_mem_formal_language_encoding_theory
+    {free} {Γ}
     (tag : StructuralCodeTag) (payload : SetOpenTerm free)
     (hPayload : Γ ⊢ₘ[formal_language_encoding_theory] payload ∈ₘ ωₘ) :
     Γ ⊢ₘ[formal_language_encoding_theory]
@@ -106,8 +106,8 @@ theorem structural_raw_node_mem_formal_language_encoding_theory
   balance [successor_mem_omega_formal_language_encoding_theory,
     godel_pair_mem_formal_language_encoding_theory]
 
-theorem structural_list_code_mem_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ structural_list_code_mem_formal_language_encoding_theory
+    {free} {Γ}
     (fields : List (SetOpenTerm free))
     (hFields : ∀ field, field ∈ fields →
       Γ ⊢ₘ[formal_language_encoding_theory] field ∈ₘ ωₘ) :
@@ -127,18 +127,16 @@ theorem structural_list_code_mem_formal_language_encoding_theory
           exact hFields field (by simp [hField])))
       balance [structural_raw_node_mem_formal_language_encoding_theory]
 
-theorem structural_node_code_mem_formal_language_encoding_theory
-    {free : SetContext} {Γ : Context signature free}
-    (tag : StructuralCodeTag) (fields : List (SetOpenTerm free))
-    (hFields : ∀ field, field ∈ fields →
-      Γ ⊢ₘ[formal_language_encoding_theory] field ∈ₘ ωₘ) :
+theoremₛ structural_node_code_mem_formal_language_encoding_theory
+    ..
+    (tag fields hFields) :
     Γ ⊢ₘ[formal_language_encoding_theory]
       structural_node_code_term tag fields ∈ₘ ωₘ :=
   structural_raw_node_mem_formal_language_encoding_theory tag
     (structural_list_code_term fields)
     (structural_list_code_mem_formal_language_encoding_theory fields hFields)
 
-private theorem free_variable_code_condition_derives
+private theoremₛ free_variable_code_condition_derives
     (index : Nat) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_free_variable_condition
@@ -150,7 +148,7 @@ private theorem free_variable_code_condition_derives
     (Metatheory.Derives.equality_refl
       (free_var_codeₘ(numₘ(index)) : SetOpenTerm []))
 
-private theorem term_code_at_of_free_variable_branch
+private theoremₛ term_code_at_of_free_variable_branch
     (depth code : SetOpenTerm [])
     (hDepth : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       depth ∈ₘ ωₘ)
@@ -166,12 +164,8 @@ private theorem term_code_at_of_free_variable_branch
   refine_balance [FirstOrder.Derives.conj_intro]
   · balance [FirstOrder.Derives.disj_intro_left]
 
-private theorem term_code_at_of_constant_branch
-    (depth code : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      depth ∈ₘ ωₘ)
-    (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      code ∈ₘ ωₘ)
+private theoremₛ term_code_at_of_constant_branch
+    (depth code hDepth hCode)
     (hBranch : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_constant_condition code) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -184,7 +178,7 @@ private theorem term_code_at_of_constant_branch
     apply FirstOrder.Derives.disj_intro_right
     balance [FirstOrder.Derives.disj_intro_left]
 
-private theorem constant_code_condition_derives
+private theoremₛ constant_code_condition_derives
     (symbol : Nat) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_constant_condition
@@ -197,7 +191,7 @@ private theorem constant_code_condition_derives
     (Metatheory.Derives.equality_refl
       (const_codeₘ(numₘ(symbol)) : SetOpenTerm []))
 
-private theorem bound_variable_code_condition_derives
+private theoremₛ bound_variable_code_condition_derives
     (depth index : Nat) (hIndex : index < depth) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_bound_variable_condition
@@ -223,12 +217,8 @@ private theorem bound_variable_code_condition_derives
     (Metatheory.Derives.equality_refl
       (bound_var_codeₘ(numₘ(index)) : SetOpenTerm []))
 
-private theorem term_code_at_of_bound_variable_branch
-    (depth code : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      depth ∈ₘ ωₘ)
-    (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      code ∈ₘ ωₘ)
+private theoremₛ term_code_at_of_bound_variable_branch
+    (depth code hDepth hCode)
     (hBranch : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_bound_variable_condition depth code) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -240,12 +230,8 @@ private theorem term_code_at_of_bound_variable_branch
   · apply FirstOrder.Derives.disj_intro_right
     balance [FirstOrder.Derives.disj_intro_left]
 
-private theorem term_code_at_of_application_branch
-    (depth code : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      depth ∈ₘ ωₘ)
-    (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      code ∈ₘ ωₘ)
+private theoremₛ term_code_at_of_application_branch
+    (depth code hDepth hCode)
     (hBranch : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_application_condition depth code) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -258,8 +244,8 @@ private theorem term_code_at_of_application_branch
     apply FirstOrder.Derives.disj_intro_right
     balance [FirstOrder.Derives.disj_intro_right]
 
-theorem term_code_at_code_mem_of_derives
-    (depth code : SetOpenTerm [])
+theoremₛ term_code_at_code_mem_of_derives
+    (depth code)
     (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_atₘ(depth, code)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -270,7 +256,7 @@ theorem term_code_at_code_mem_of_derives
     hCode
   balance [FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.conj_elim_left]
 
-theorem term_list_code_at_code_mem_of_derives
+theoremₛ term_list_code_at_code_mem_of_derives
     (depth length code : SetOpenTerm [])
     (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_list_code_atₘ(depth, length, code)) :
@@ -282,7 +268,7 @@ theorem term_list_code_at_code_mem_of_derives
     hCode
   balance [FirstOrder.Derives.conj_elim_right, FirstOrder.Derives.conj_elim_left]
 
-private theorem term_list_code_cons_condition_intro
+private theoremₛ term_list_code_cons_condition_intro
     (depth length code previousLength head tail : SetOpenTerm [])
     (hPreviousLength :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -314,7 +300,7 @@ private theorem term_list_code_cons_condition_intro
       (FirstOrder.Derives.conj_intro
         (FirstOrder.Derives.conj_intro hHead hTail) hCode)
 
-private theorem term_code_application_condition_intro
+private theoremₛ term_code_application_condition_intro
     (depth code arity symbol arguments : SetOpenTerm [])
     (hArity :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -348,10 +334,9 @@ private theorem term_code_application_condition_intro
       (FirstOrder.Derives.conj_intro hArity hSymbol)
       (FirstOrder.Derives.conj_intro hArguments hCode)
 
-private theorem term_list_code_at_of_nil_branch
+private theoremₛ term_list_code_at_of_nil_branch
     (depth length code : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      depth ∈ₘ ωₘ)
+    (hDepth)
     (hLength : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       length ∈ₘ ωₘ)
     (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -369,12 +354,9 @@ private theorem term_list_code_at_of_nil_branch
   · balance [FirstOrder.Derives.conj_intro]
   · balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.conj_intro]
 
-private theorem term_list_code_at_of_cons_branch
+private theoremₛ term_list_code_at_of_cons_branch
     (depth length code : SetOpenTerm [])
-    (hDepth : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      depth ∈ₘ ωₘ)
-    (hLength : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
-      length ∈ₘ ωₘ)
+    (hDepth hLength)
     (hCode : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       code ∈ₘ ωₘ)
     (hBranch : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
@@ -388,7 +370,7 @@ private theorem term_list_code_at_of_cons_branch
   · balance [FirstOrder.Derives.conj_intro]
   · balance [FirstOrder.Derives.disj_intro_right]
 
-theorem quote_free_variable_term_code_at
+theoremₛ quote_free_variable_term_code_at
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (entry : Variable free sort) :
@@ -428,9 +410,9 @@ theorem quote_free_variable_term_code_at
     (free_variable_code_condition_derives entry.index)
   simpa [quote_term] using hInstance
 
-theorem quote_constant_term_code_at
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {function : σ.FuncSymbol}
+theoremₛ quote_constant_term_code_at
+    {σ} [QuotationNumbering σ]
+    {bound free} {function}
     (hDomain : σ.funcDomain function = []) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_atₘ(
@@ -459,7 +441,7 @@ theorem quote_constant_term_code_at
       (QuotationNumbering.function_number function))
   simpa [quote_term, hDomain] using hInstance
 
-theorem quote_bound_variable_term_code_at
+theoremₛ quote_bound_variable_term_code_at
     {σ : Signature} [QuotationNumbering σ]
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (entry : Variable bound sort) :
@@ -495,10 +477,10 @@ theorem quote_bound_variable_term_code_at
 mutual
 
 /-- 类型化项在不小于其 bound 上下文长度的任意外部深度下都满足项码递归谓词。 -/
-theorem quote_term_code_at_of_depth
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (term : Term σ bound free sort) (depth : Nat)
+theoremₛ quote_term_code_at_of_depth
+    {σ} [QuotationNumbering σ]
+    {bound free} {sort}
+    (term : Term σ bound free sort) (depth)
     (hBound : bound.length ≤ depth) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_atₘ(
@@ -645,20 +627,19 @@ theorem quote_term_code_at_of_depth
           simpa [quote_term, hDomain] using hInstance
 
 /-- 当前深度的识别直接复用任意合法深度定理。 -/
-theorem quote_term_code_at
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (term : Term σ bound free sort) :
+theoremₛ quote_term_code_at
+    {σ} [QuotationNumbering σ]
+    {bound free} {sort}
+    (term) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_code_atₘ(
         numₘ(bound.length),
         (quote_term term : SetOpenTerm [])) := by balance [quote_term_code_at_of_depth, Nat.le_refl]
 
-theorem quote_arguments_term_list_code_at_of_depth
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ bound free sorts) (depth : Nat)
-    (hBound : bound.length ≤ depth) :
+theoremₛ quote_arguments_term_list_code_at_of_depth
+    {σ} [QuotationNumbering σ]
+    {bound free} {sorts}
+    (arguments : Arguments σ bound free sorts) (depth hBound) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_list_code_atₘ(
         numₘ(depth),
@@ -748,10 +729,10 @@ theorem quote_arguments_term_list_code_at_of_depth
 
 end
 
-theorem quote_arguments_term_list_code_at
-    {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ bound free sorts) :
+theoremₛ quote_arguments_term_list_code_at
+    {σ} [QuotationNumbering σ]
+    {bound free} {sorts}
+    (arguments) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       term_list_code_atₘ(
         numₘ(bound.length),

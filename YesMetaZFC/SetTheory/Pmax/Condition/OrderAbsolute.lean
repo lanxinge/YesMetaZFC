@@ -16,12 +16,12 @@ include ei ef
 
 -- 高度检验只在原载体中查找计数单射。
 omit ei ef in
-private theorem co_height_delta_l {n} (D ω k : Term n) : (cl_upper_height_m D ω k).IsDelta0 :=
+private theoremₛ co_height_delta_l {n} (D ω k : Term n) : (cl_upper_height_m D ω k).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (.conj (KP.ord0_delta_l ..) (.forallMem _
     (.imp (KP.ord0_delta_l ..) (.iff (.mem _ _) (.existsMem _ (co_inj0_delta_l ..)))))))
 
 /-- 两侧实际条件的原码决定同一载体、关系码、理想、参数和内部高度。 -/
-theorem co_condition_coords_image_l {ω Ω z p : N.Domain}
+theoremₛ co_condition_coords_image_l {ω Ω z p}
     (P : Co_pmax_condition_d W ω Ω z p)
     (P' : Co_pmax_condition_d Z (e ω) (e Ω) (e z) (e p)) :
     e P.D = P'.D ∧ e P.c = P'.c ∧ e P.R = P'.R ∧
@@ -51,11 +51,11 @@ theorem co_condition_coords_image_l {ω Ω z p : N.Domain}
 
 /-- 对同一对条件码，原严格加强双向保持。
     向内使用原上方条件所含的规范档案，向外使用原历史的完整像。 -/
-theorem co_strength_absolute_l {ω Ω z p q : N.Domain}
+theoremₛ co_strength_absolute_l {ω Ω z p q}
     (wf : WellFounded M.mem) (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
     (zero : ∀ a, ¬ N.mem a z)
-    (P : Co_pmax_condition_d W ω Ω z p) (Q : Co_pmax_condition_d W ω Ω z q)
-    (P' : Co_pmax_condition_d Z (e ω) (e Ω) (e z) (e p))
+    (P) (Q : Co_pmax_condition_d W ω Ω z q)
+    (P')
     (Q' : Co_pmax_condition_d Z (e ω) (e Ω) (e z) (e q)) :
     Co_pmax_lt_d W P Q ↔ Co_pmax_lt_d Z P' Q' := by
   obtain_dep ⟨_,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'

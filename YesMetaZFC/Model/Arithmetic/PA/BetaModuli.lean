@@ -20,7 +20,7 @@ local notation "𝟙" => succ_l (zero_l ℳ)
 
 noncomputable def inverse_l (a m : num_l ℳ) : Prop := ∃ u k, a *ₐ u = 𝟙 +ₐ k *ₐ m
 
-theorem inverse_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ inverse_sat_m {Γ Δ} (η : Env ℳ Γ Δ)
     (a m : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.Modular.inverse_m a m).satisfies η ↔ inverse_l (a.eval η) (m.eval η) := by
   simp only [Logic.Arithmetic.Modular.inverse_m, Formula.satisfies,
@@ -30,17 +30,17 @@ theorem inverse_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-private theorem add_left_comm_m (a b c : num_l ℳ) : a +ₐ (b +ₐ c) = b +ₐ (a +ₐ c) := by
+private theoremₛ add_left_comm_m (a b c : num_l ℳ) : a +ₐ (b +ₐ c) = b +ₐ (a +ₐ c) := by
   rw [← add_assoc_m (PA.qf_models_m hPA), add_comm_m (PA.qf_models_m hPA) a b, add_assoc_m (PA.qf_models_m hPA)]
 
-private theorem mul_left_comm_m (a b c : num_l ℳ) : a *ₐ (b *ₐ c) = b *ₐ (a *ₐ c) := by
+private theoremₛ mul_left_comm_m (a b c) : a *ₐ (b *ₐ c) = b *ₐ (a *ₐ c) := by
   rw [← mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA) a b, mul_assoc_m (PA.qf_models_m hPA)]
 
-theorem one_m (m : num_l ℳ) : inverse_l 𝟙 m := by
+theoremₛ one_m (m : num_l ℳ) : inverse_l 𝟙 m := by
   refine ⟨𝟙, zero_l ℳ, ?_⟩
   rw [one_mul_m (PA.qf_models_m hPA), zero_mul_m (PA.qf_models_m hPA), Q.add_zero_m (q_models_m hPA)]
 
-theorem mul_m {a b m : num_l ℳ} (ha : inverse_l a m) (hb : inverse_l b m) :
+theoremₛ mul_m {a b m : num_l ℳ} (ha : inverse_l a m) (hb : inverse_l b m) :
     inverse_l (a *ₐ b) m := by
   obtain_dep ⟨u, k, hu⟩ := ha
   obtain_dep ⟨v, l, hv⟩ := hb
@@ -55,7 +55,7 @@ theorem mul_m {a b m : num_l ℳ} (ha : inverse_l a m) (hb : inverse_l b m) :
         mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA), mul_left_comm_m hPA]
 
 /-- 从 A*a+1=D*m 构造正逆；m>1 保证所需差值存在。 -/
-theorem of_bezout_m {a A D m : num_l ℳ}
+theoremₛ of_bezout_m {a A D m}
     (h : A *ₐ a +ₐ 𝟙 = D *ₐ m) (hD : lt_l (zero_l ℳ) D) (hm : lt_l 𝟙 m) :
     inverse_l a m := by
   have hQ := q_models_m hPA
@@ -86,7 +86,7 @@ theorem of_bezout_m {a A D m : num_l ℳ}
     _ = 𝟙 +ₐ k *ₐ m := by rw [← hs, mul_add_m (PA.qf_models_m hPA), mul_one_m (PA.qf_models_m hPA), add_assoc_m (PA.qf_models_m hPA)]
 
 /-- q=p+d 且 c=d*e 时，特殊模数之间的无减法贝祖恒等式。 -/
-theorem modulus_identity_m (p d e : num_l ℳ) :
+theoremₛ modulus_identity_m (p d e : num_l ℳ) :
     ((p +ₐ d) *ₐ (p +ₐ d) *ₐ e) *ₐ (𝟙 +ₐ p *ₐ (d *ₐ e)) +ₐ 𝟙 =
       (p *ₐ (p +ₐ d) *ₐ e +ₐ 𝟙) *ₐ (𝟙 +ₐ (p +ₐ d) *ₐ (d *ₐ e)) := by
   simp only [mul_add_m (PA.qf_models_m hPA), add_mul_m (PA.qf_models_m hPA), one_mul_m (PA.qf_models_m hPA), mul_one_m (PA.qf_models_m hPA),
@@ -94,8 +94,8 @@ theorem modulus_identity_m (p d e : num_l ℳ) :
     mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA), mul_left_comm_m hPA]
 
 /-- 可逆增量允许指定一个新余数；旧模数若整除 M，则其余数保持不变。 -/
-theorem adjust_m {M m : num_l ℳ} (hM : inverse_l M m) (hm : lt_l (zero_l ℳ) m)
-    (b a : num_l ℳ) : ∃ t q, q *ₐ m +ₐ a = b +ₐ M *ₐ t := by
+theoremₛ adjust_m {M m} (hM : inverse_l M m) (hm : lt_l (zero_l ℳ) m)
+    (b a) : ∃ t q, q *ₐ m +ₐ a = b +ₐ M *ₐ t := by
   obtain_dep ⟨u, k, hu⟩ := hM
   obtain_dep ⟨s, hs⟩ := hm
   rcases le_total_m (PA.delta_models_m hPA) b a with hba | hab
@@ -135,12 +135,12 @@ variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
 /-- 每个模数严格超过参数 c，包括 c=0。 -/
-theorem parameter_lt_m (c i : num_l ℳ) : lt_l c (modulus_l c i) := by
+theoremₛ parameter_lt_m (c i : num_l ℳ) : lt_l c (modulus_l c i) := by
   apply (lt_succ_m (PA.qf_models_m hPA)).mpr
   have h := mul_le_mul_right_m (PA.qf_models_m hPA) c ((succ_le_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) i))
   simpa only [one_mul_m (PA.qf_models_m hPA)] using h
 
-theorem inverse_m {n c i j : num_l ℳ} (hc : common_l n c)
+theoremₛ inverse_m {n c i j : num_l ℳ} (hc : common_l n c)
     (hij : lt_l i j) (hjn : le_l j n) : Modular.inverse_l (modulus_l c i) (modulus_l c j) := by
   have hQ := q_models_m hPA
   obtain_dep ⟨d, hd⟩ := lt_le_m (PA.qf_models_m hPA) hij

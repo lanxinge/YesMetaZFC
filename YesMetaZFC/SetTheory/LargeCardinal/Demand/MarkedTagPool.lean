@@ -28,7 +28,7 @@ structure Td_tag_measure_pool_d (ω o L A B P T F U₀ K G U_t : M.Domain) : Pro
   row : ∀ k V, Rd_entry_d k V G → Td_tag_push_row_d o L A B P F U₀ k V
 
 /-- 原池的一行及其零维情况都提供真实载体和同一完备界。 -/
-theorem Td_measure_pool_d.source_l {ω χ o L A J B γ S F U₀ Uₚ n s U : M.Domain}
+theoremₛ Td_measure_pool_d.source_l {ω χ o L A J B γ S F U₀ Uₚ n s U}
     (pool : Td_measure_pool_d Z ω χ o L A J B γ S F U₀ Uₚ)
     (fs : Fn0_d n A s) (src : Td_tag_source_d o F U₀ n s U) :
     ∃ X, M.IsFunctionSpace I X n B ∧ FilterZF.Maximal_d (ℳ := M) X U ∧ Ed_complete_d χ X U := by
@@ -40,7 +40,7 @@ theorem Td_measure_pool_d.source_l {ω χ o L A J B γ S F U₀ Uₚ n s U : M.D
     exact ⟨X,eq ▸ hX,ultra,complete⟩
 
 /-- 取出实际推前行时同时读得原池的完备界；载体按长度唯一。 -/
-theorem Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k V : M.Domain}
+theoremₛ Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k V}
     (r : Td_tag_push_row_d o L A B P F U₀ k V)
     (pool : Td_measure_pool_d Z ω χ o L' L J B γ S F U₀ Uₚ) :
     ∃ n s t X Y U f, Td_tag_index_d n L A k s t ∧
@@ -64,8 +64,8 @@ theorem Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k V :
 
 /-- 所有合法标记与同长标签组成实际可数索引集。零维使用原主超滤，
     正长度使用本次固定复制所得的前缀测度。 -/
-theorem td_tag_measure_pool_l (CM : M.Models ZFC)
-    {ω χ o L A B P T J H γ C G₀ F U₀ Uₚ S L' : M.Domain}
+theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
+    {ω χ o L A B P T J H γ C G₀ F U₀ Uₚ S L'}
     (hw : M.IsOmega ω) (small : M.CardinalLessOrEqual I T ω) (tag : M.CardinalLessOrEqual I A ω)
     (pair : M.IsCartesianProduct I P A B)
     (fib : Td_fiber_table_d Z o L J B H γ T F U₀ C G₀)
@@ -73,28 +73,17 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
     ∃ K G U_t, Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨U,words⟩ := ZF.fseq_space_exists_l I Z hw A
-  obtain_dep ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I T U
+  obtainₛ Q, prod := ⟪T × U⟫ using I
   have qsmall := ZF.countable_product_l I Z hw small (ZF.countable_fseq_l I Z hw tag words) prod
-  let ρ : Env M 4 := ⟨fun i => [T,A,L,ω].get i,fun _ => ω⟩
-  let ψ : UnarySchema 4 := {code := closedₛ Formula.existsMem (.bound 4) (.existsMem (.bound 2) (.existsE
-    (td_tag_index_m (.bound 2) (.bound 6) (.bound 5) (.bound 3) (.bound 1) .newest)))}
-  have sat k : ψ.denote ρ k ↔ ∃ n s t, M.mem n ω ∧ M.mem s T ∧ Td_tag_index_d n L A k s t := by
-    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
-      td_tag_index_sat_l Z.1]
-    constructor
-    · rintro ⟨n,nw,s,sT,t,h⟩
-      exact_pack ⟨n,s,t,nw,sT,h⟩
-    · rintro ⟨n,s,t,nw,sT,h⟩
-      exact_pack ⟨n,nw,s,sT,t,h⟩
-  obtain_dep ⟨K,sep⟩ := ZF.separation_exists_d Z ψ ρ Q
+  obtainₛ K, sep := ⟪k ∈ Q | ∃ n s t, n ∈ ω ∧ s ∈ T ∧ Td_tag_index_d(n, L, A, k, s, t)⟫
   have domain k : M.mem k K ↔ ∃ n s t, M.mem n ω ∧ M.mem s T ∧ Td_tag_index_d n L A k s t := by
-    refine (sep k).trans ⟨fun h => (sat k).mp h.2,?_⟩
+    refine (sep k).trans ⟨fun h => h.2,?_⟩
     rintro ⟨n,s,t,nw,sT,h⟩
     exact ⟨(prod k).mpr ⟨s,sT,t,(words t).mpr ⟨n,nw,fn0_function_l kp h.2.2⟩,h.1⟩,
-      (sat k).mpr ⟨n,s,t,nw,sT,h⟩⟩
-  obtain_dep ⟨e,ei⟩ := ZF.exists_inclusionInjection Z I (source := K) (target := Q) (fun k hk => ((sep k).mp hk).1)
+      ⟨n,s,t,nw,sT,h⟩⟩
+  obtainₛ e, ei := ⟪K ↪ Q⟫ using I via (fun k hk => ((sep k).mp hk).1)
   obtain_dep ⟨j,ji⟩ := qsmall
-  obtain_dep ⟨l,ksmall⟩ := ZF.exists_compositionInjection Z I ei ji
+  obtainₛ l, ksmall := ⟪j ∘ e⟫ via ei, ji
   let η : Env M 7 := ⟨fun i => [U₀,F,P,B,A,L,o].get i,fun _ => o⟩
   let φ : BinarySchema 7 := {code := closedₛ (td_tag_push_row_m (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -115,13 +104,13 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
         · exact ⟨U,.inr sU⟩
     obtain_dep ⟨U,src⟩ := source
     obtain_dep ⟨X,hX,ultra,_⟩ := pool.source_l Z index.2.1 src
-    obtain_dep ⟨Y,hY⟩ := ZF.exists_functionSpace Z I n P
+    obtainₛ Y, hY := ⟪n ⟶ P⟫ using I
     obtain_dep ⟨f,map⟩ := td_tag_map_l Z pair index.2.2 hX hY
     obtain_dep ⟨V,push,_⟩ := ed_push_measure_l Z ultra map.2
     exact ⟨V,(read k V).mpr ⟨n,s,t,X,Y,U,f,index,
       fun x => (hX x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun x => (hY x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,src,map,push⟩⟩)
-  obtain_dep ⟨U_t,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ U_t, range := ⟪ranₛ(G)⟫
   have f : M.IsSetFunctionFromTo I G K U_t :=
     ⟨fn.1,fn.2.1,fun k hk => (fn.2.2 k hk).imp fun V h => ⟨(range V).mpr ⟨k,h.2⟩,h.2⟩⟩
   have sur : M.IsSetSurjectiveOnto I G K U_t := fun V hV =>
@@ -131,8 +120,8 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
     fun k V h => (read k V).mp (graph k V h)⟩
 
 /-- 池中每个元素都是在其真实有限维数上的实际超滤子，并继承原完备界。 -/
-theorem Td_tag_measure_pool_d.members_l
-    {ω χ o L A B P T F U₀ K G U_t L' J γ S Uₚ V : M.Domain}
+theoremₛ Td_tag_measure_pool_d.members_l
+    {ω χ o L A B P T F U₀ K G U_t L' J γ S Uₚ V}
     (tab : Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t)
     (old : Td_measure_pool_d Z ω χ o L' L J B γ S F U₀ Uₚ) (hV : M.mem V U_t) :
     ∃ n Y, M.mem n ω ∧ M.IsFunctionSpace I Y n P ∧
@@ -146,11 +135,11 @@ theorem Td_tag_measure_pool_d.members_l
   have e := (fn0_function_l kp i.2.1).2.1.eq Z.1 (fn0_function_l kp j.2.1).2.1
   exact_pack ⟨n,Y,e.symm ▸ mw,y,ultra,complete⟩
 
-private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U V X Y : M.Domain}
-    (pool : Td_measure_pool_d Z ω χ o L A J B γ S F U₀ Uₚ)
-    (empty : ∀ x, ¬ M.mem x o) (fs : Fn0_d n A s) (ft : Fn0_d m A t)
+private theoremₛ td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U V X Y}
+    (pool)
+    (empty : ∀ x, ¬ M.mem x o) (fs) (ft : Fn0_d m A t)
     (sub : M.MemberSubset s t)
-    (src : Td_tag_source_d o F U₀ n s U) (dst : Td_tag_source_d o F U₀ m t V)
+    (src) (dst : Td_tag_source_d o F U₀ m t V)
     (words : M.IsFunctionSpace I X n B) (later : M.IsFunctionSpace I Y m B)
     (u : FilterZF.Maximal_d (ℳ := M) X U) (v : FilterZF.Maximal_d (ℳ := M) Y V) :
     ∀ D, M.MemberSubset D X → ∃ E,
@@ -167,13 +156,7 @@ private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U
       obtain_dep ⟨i,b,pr⟩ := ((words x).mp hx).1.1 p hp
       exact empty i (((words x).mp hx).input_mem_of_pairMember ⟨p,pr,hp⟩)
     intro D dx
-    let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-    let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
-    obtain_dep ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ Y
-    have law a : M.mem a E ↔ M.mem a Y ∧ ∃ b, M.mem b D ∧ M.MemberSubset b a := by
-      apply (sep a).trans
-      simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
-      rfl
+    obtainₛ E, law := ⟪a ∈ Y | ∃ b ∈ D, b ⊆ a⟫
     refine ⟨E,law,⟨?_,?_⟩⟩
     · intro dU
       obtain_dep ⟨b,bD⟩ := u.2.1 D dU
@@ -198,11 +181,11 @@ private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U
       sub n m X Y fs ft words later
 
 /-- 相容标记和标签的实际测度行满足同长前缀投影，包含从零维投影。 -/
-theorem Td_tag_measure_pool_d.project_l
-    {ω χ o L A B P T F U₀ K G U_t L' J γ S Uₚ n m k l s t a b V W : M.Domain}
-    (tab : Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t)
+theoremₛ Td_tag_measure_pool_d.project_l
+    {ω χ o L A B P T F U₀ K G U_t L' J γ S Uₚ n m k l s t a b V W}
+    (tab)
     (pool : Td_measure_pool_d Z ω χ o L' L J B γ S F U₀ Uₚ)
-    (empty : ∀ x, ¬ M.mem x o) (i : Td_tag_index_d n L A k s a) (j : Td_tag_index_d m L A l t b)
+    (empty) (i : Td_tag_index_d n L A k s a) (j : Td_tag_index_d m L A l t b)
     (st : M.MemberSubset s t) (ab : M.MemberSubset a b)
     (kV : Rd_entry_d k V G) (lW : Rd_entry_d l W G) :
     ∃ X Y, M.IsFunctionSpace I X n P ∧ M.IsFunctionSpace I Y m P ∧

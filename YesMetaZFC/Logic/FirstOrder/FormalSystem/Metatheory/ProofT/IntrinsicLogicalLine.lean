@@ -22,7 +22,7 @@ open StructuredCertificateCondition
 set_option autoImplicit false
 
 /-- 已验证的逻辑证书载荷直接生成 checked 行。 -/
-theorem line_instance_intro
+theoremₛ line_instance_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}

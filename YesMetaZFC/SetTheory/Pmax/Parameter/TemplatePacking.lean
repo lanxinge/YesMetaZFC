@@ -11,7 +11,7 @@ variable {M : Structure.{u}}
 set_predicate Kq_pair_d / kq_pair_m (L J a b k) in M :=
   ⟪∃ p ∈ L, kpair0_sat_l(p,a,b) ∧ rd_entry0_sat_l(p,k,J)⟫
 
-theorem kq_pair_delta_l {n} (L J a b k : Term n) : (kq_pair_m L J a b k).IsDelta0 :=
+theoremₛ kq_pair_delta_l {n} (L J a b k : Term n) : (kq_pair_m L J a b k).IsDelta0 :=
   .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))
 
 variable (hE : Extensional M) in
@@ -22,7 +22,7 @@ set_predicate Kq_pack_d / kq_pack_m (ω B L J n s b) in M using hE :=
       ∃ i ∈ n, ∃ r ∈ B, ∃ j ∈ ω, ∃ y ∈ ω, ∃ l ∈ ω,
         rd_entry0_sat_l(i,r,s) ∧ rd_entry0_sat_l(j,y,r) ∧ Kq_pair_d(L,J,j,y,l) ∧ Kq_pair_d(L,J,i,l,k))⟫
 
-theorem kq_pack_delta_l {n} (ω B L J k s b : Term n) : (kq_pack_m ω B L J k s b).IsDelta0 := by
+theoremₛ kq_pack_delta_l {n} (ω B L J k s b : Term n) : (kq_pack_m ω B L J k s b).IsDelta0 := by
   refine .conj (bc_binary_delta_l ..) (.forallMem _ (.iff ?_ ?_))
   · exact .existsMem _ (.conj (KP.succ0_delta_l ..) (rd_entry0_delta_l ..))
   · refine .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ ?_))))
@@ -33,45 +33,41 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 固定算术表的图和每个条目都是原模型中的实际集合。 -/
-theorem kq_pair_table_l {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ kq_pair_table_l {ω} (hw : M.IsOmega ω) :
     ∃ L J, M.IsCartesianProduct I L ω ω ∧ M.IsSetFunctionFromTo I J L ω ∧
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
-  obtain_dep ⟨L,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  let φ : BinarySchema 0 := {code := closedₛ .existsE (.existsE (.conj
-    (kpair0_m (.bound 3) (.bound 1) .newest) (oc_pair_m (𝒞 := kpair_convention_l) (.bound 1) .newest (.bound 2))))}
-  have sat p k : φ.denote ρ p k ↔ ∃ a b, KPair_d M p a b ∧ Oc_pair_d I a b k := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,
-      oc_pair_sat_l I Z.1]
-    rfl
-  obtain_dep ⟨J,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := L) (target := ω)
-    (fun p hp => by
-      obtain_dep ⟨a,ha,b,hb,ab⟩ := (prod p).mp hp
-      obtain_dep ⟨k,hk⟩ := oc_pair_exists_l I Z ((hw.isOrdinal kp).mem ha) ((hw.isOrdinal kp).mem hb)
-      exact ⟨k,(sat p k).mpr ⟨a,b,ab,hk⟩⟩)
-    (fun p _ k k' h h' => by
-      obtain_dep ⟨a,b,pab,ab⟩ := (sat p k).mp h
-      obtain_dep ⟨c,d,pcd,cd⟩ := (sat p k').mp h'
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-      balance [oc_pair_unique_l])
-    (fun p k hp h => by
-      obtain_dep ⟨a,b,pab,ab⟩ := (sat p k).mp h
-      obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp hp
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-      balance [oc_pair_natural_l])
+  obtainₛ L, prod := ⟪ω × ω⟫ using I
+  obtainₛ J, fn, read := ⟪p ∈ L ↦ k ∈ ω | ∃ a b, KPair_d(p, a, b) ∧ Oc_pair_d(a, b, k)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨a,ha,b,hb,ab⟩ := (prod p).mp hp
+    obtain_dep ⟨k,hk⟩ := oc_pair_exists_l I Z ((hw.isOrdinal kp).mem ha) ((hw.isOrdinal kp).mem hb)
+    exact ⟨k,⟨a,b,ab,hk⟩⟩
+  case unique =>
+    intro p _ k k' h h'
+    obtain_dep ⟨a,b,pab,ab⟩ := h
+    obtain_dep ⟨c,d,pcd,cd⟩ := h'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
+    balance [oc_pair_unique_l]
+  case bound =>
+    intro p k hp h
+    obtain_dep ⟨a,b,pab,ab⟩ := h
+    obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp hp
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
+    balance [oc_pair_natural_l]
   refine ⟨L,J,prod,fn,fun a b k => ⟨?_,?_⟩⟩
   · rintro ⟨p,pl,pab,pk⟩
     obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp pl
-    obtain_dep ⟨e,f,pef,ef⟩ := (sat p k).mp ((read p k).mp pk).2
+    obtain_dep ⟨e,f,pef,ef⟩ := ((read p k).mp pk).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pef
     exact ⟨hc,hd,ef⟩
   · rintro ⟨ha,hb,ab⟩
     obtain_dep ⟨p,pab⟩ := (I).total a b
     have pl := (prod p).mpr ⟨a,ha,b,hb,pab⟩
-    exact ⟨p,pl,pab,(read p k).mpr ⟨pl,(sat p k).mpr ⟨a,b,pab,ab⟩⟩⟩
+    exact ⟨p,pl,pab,(read p k).mpr ⟨pl,⟨a,b,pab,ab⟩⟩⟩
 
-theorem kq_pack_iff_l {ω B L J n s b : M.Domain}
+theoremₛ kq_pack_iff_l {ω B L J n s b}
     (table : ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k)
     (fn : M.IsSetFunctionFromTo I s n B) (reals : ∀ r, M.mem r B → Fn0_d ω ω r) :
     Kq_pack_d ω B L J n s b ↔ Rs_pack_d I ω s b := by
@@ -104,8 +100,8 @@ theorem kq_pack_iff_l {ω B L J n s b : M.Domain}
         exact ⟨v,(bin.1.bound_l entry).2,succ,entry⟩⟩⟩
 
 /-- 任一在源中实际存在的自然数表由初等图逐点固定。 -/
-theorem kq_pair_fixed_l {ω X c R Y d S j L J : M.Domain}
-    (hw : M.IsOmega ω) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
+theoremₛ kq_pair_fixed_l {ω X c R Y d S j L J}
+    (hw) (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (wX : M.mem ω X) (lX : M.mem L X) (jX : M.mem J X)
     (prod : M.IsCartesianProduct I L ω ω) (fn : M.IsSetFunctionFromTo I J L ω) :

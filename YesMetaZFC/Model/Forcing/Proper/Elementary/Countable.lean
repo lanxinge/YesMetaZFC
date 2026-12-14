@@ -18,12 +18,12 @@ variable {c X R : M.Domain} (hM : Smdl_d I c X R)
 local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR hX
 
-theorem smem_subset_l (a b : (L).Domain) : (L).MemberSubset a b ↔ M.MemberSubset a.val b.val := by
+theoremₛ smem_subset_l (a b : (L).Domain) : (L).MemberSubset a b ↔ M.MemberSubset a.val b.val := by
   refine ⟨fun h x hx => ?_, fun h x hx => (smem_member_l I hM hR x b).mpr (h x.val ((smem_member_l I hM hR x a).mp hx))⟩
   let x' : (L).Domain := ⟨x, hX a.val a.property x hx⟩
   balance [Iff.mp, smem_member_l, (h x' ((smem_member_l I hM hR x' a).mpr hx))]
 
-theorem smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
+theoremₛ smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
     (L).SuccessorOf s a ↔ M.SuccessorOf s.val a.val := by
   have hEL := smem_ext_l I hM hR hX hE
   constructor
@@ -45,7 +45,7 @@ theorem smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
       fun he => (congrArg Subtype.val (hEL.eq_of_same_members x a he)) ▸ fun _ => Iff.rfl⟩
 
 /-- 传递集合中的函数图绝对；源与目标只需要各自实际的 Kuratowski 配对。 -/
-theorem smem_function_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
+theoremₛ smem_function_l (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b)
     (hL : ∀ a b : (L).Domain, ∃ p, Pair_d L p a b) (F A B : (L).Domain) :
     (L).IsSetFunctionFromTo (kpair_interpretation_l L (smem_ext_l I hM hR hX hE) hL) F A B ↔
       M.IsSetFunctionFromTo (kpair_interpretation_l M hE hP) F.val A.val B.val := by
@@ -80,8 +80,7 @@ theorem smem_function_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
     exact ⟨⟨b, hX B.val B.property b hb⟩, (smem_member_l I hM hR _ B).mpr hb,
       (smem_entry_l I hM hR hX a _ F).mpr hab⟩
 
-theorem smem_injection_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
-    (hL : ∀ a b : (L).Domain, ∃ p, Pair_d L p a b) (F A B : (L).Domain) :
+theoremₛ smem_injection_l (hE hP hL F A B) :
     (L).IsSetInjectionFromTo (kpair_interpretation_l L (smem_ext_l I hM hR hX hE) hL) F A B ↔
       M.IsSetInjectionFromTo (kpair_interpretation_l M hE hP) F.val A.val B.val := by
   constructor
@@ -99,7 +98,7 @@ theorem smem_injection_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a
 
 omit hM in
 /-- N 包含内部 ω 时，它包含全部内部自然数，包括外部看来非标准的自然数。 -/
-theorem selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega ω)
+theoremₛ selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega ω)
     (hS : Ssub_d I c d X R N S) (he : Selem_d I ω c d) (hωN : M.mem ω N) : M.MemberSubset ω N := by
   let A := smdl_structure_l I (R := R) hS.source.2.1
   let K := smdl_structure_l I (R := S) hS.target.2.1
@@ -141,14 +140,14 @@ theorem selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega ω)
 
 omit hM hX in
 /-- 初等 N 中的内部可数集合 A 包含于 N；小单射图在 H(χ) 中实际存在。 -/
-theorem selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
-    (hω : M.IsOmega ω)
+theoremₛ selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
+    (hω)
     (hχ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ)
     (hωχ : M.mem ω χ)
     (hH : H_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ X)
-    (hS : Ssub_d I c d X R N S) (he : Selem_d I ω c d) (hωN : M.mem ω N) (hAN : M.mem A N)
+    (hS he hωN) (hAN : M.mem A N)
     (hA : M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) A ω) : M.MemberSubset A N := by
   let hZF := ZFC.models_zf_l hZFC
@@ -159,7 +158,7 @@ theorem selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
   have hEL := smem_ext_l I hS.source hR hX hZF.1
   have hPL : ∀ a b : Q.Domain, ∃ p, Pair_d Q p a b := by
     intro a b
-    obtain_dep ⟨p, hp⟩ := KP.exists_pair (ZF.modelsKP hZF) a.val b.val
+    obtainₛ p, hp := ⟪{a.val, b.val}⟫
     exact ⟨⟨p, ZFC.h_pair_l hZFC hω hχ hωχ hH hp a.property b.property⟩,
       (smem_pair_l I hS.source hR hX _ a b).mpr hp⟩
   let JL := kpair_interpretation_l Q hEL hPL
@@ -171,7 +170,7 @@ theorem selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
     exact (Formula.satisfies_isInjectionFromTo_iff JL hEL _ _ _ _).trans
       (smem_injection_l I hS.source hR hX hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hPL f _ _)
   obtain_dep ⟨F, hF⟩ := hA
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF J A ω
+  obtainₛ P, hP := ⟪A × ω⟫ using J
   have hPH := ZFC.h_product_l hZFC hω hχ hωχ hH (hS.subset A hAN) (hS.subset ω hωN) hP
   have hFH := ZF.h_subsets_l J hZF hχ.isLimitOrdinal hH hPH F (fun v hv => by
     obtain_dep ⟨a, b, hv⟩ := hF.1.1.1 v hv
@@ -188,8 +187,7 @@ theorem selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
 
 omit hM in
 /-- N 中后继序数的前驱仍属于 N；只需传递环境中的内部初等性。 -/
-theorem selem_predecessor_l (hZF : M.Models ZF) {ω d N S α β} (hω : M.IsOmega ω)
-    (hS : Ssub_d I c d X R N S) (he : Selem_d I ω c d) (hβN : M.mem β N)
+theoremₛ selem_predecessor_l (hZF) {ω d N S α β} (hω hS he) (hβN : M.mem β N)
     (hα : M.IsOrdinal α) (hs : M.SuccessorOf β α) : M.mem α N := by
   let A := smdl_structure_l I (R := R) hS.source.2.1
   let Q := smdl_structure_l I (R := S) hS.target.2.1

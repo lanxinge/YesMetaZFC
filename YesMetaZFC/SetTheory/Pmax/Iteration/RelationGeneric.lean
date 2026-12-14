@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原关系成员码上构造小模型原偏序。同一个实际小泛型遇到大模型的稠密集，
     并在两套代表所用的实际子集迹上给出相对超滤。 -/
-theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
+theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
     (sub : Ssub_d I c d N R D S) (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R)
     (mN : M.mem m N) (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D)
     (kpD : (smdl_structure_l I (R := S) sub.target.2.1).Models KP)
@@ -50,9 +50,7 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
   let k : K.Domain := ⟨κ,sub.subset κ κD⟩
   let p : K.Domain := ⟨P,sub.subset P pD⟩
   let j : K.Domain := ⟨J,sub.subset J jD⟩
-  let φ : Delta0UnarySchema 1 := {code := .neg (.mem 0 1),delta0 := .neg (.mem ..)}
-  obtain_dep ⟨q,sep⟩ := KP.separation_exists_d kpN φ ⟨fun _ => j,fun _ => j⟩ p
-  have posA x : K.mem x q ↔ K.mem x p ∧ ¬ K.mem x j := sep x
+  obtainₛ q, posA := ⟪x ∈ p | x ∉ j⟫ via₀ kpN
   have positive : Id_pos_carrier_d k j q := fun x => (posA x).trans (and_congr (budget.2.2.2.1 x) Iff.rfl)
   have qD := (cut q.val).mpr (budget.2.2.2.2.1 p ((cut P).mp pD) q (fun x hx => ((posA x).mp hx).1))
   let e := il_cut_map_l Z sub
@@ -94,10 +92,7 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
   have test x y : ψ.denote ρ x y ↔ ∀ z, M.mem z E → Rd_entry_d z x R → Rd_entry_d z y R := by
     simp only [ψ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨T,_,order⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ Q
-  have ord x y : Entry_d M x y T ↔ M.mem x Q ∧ M.mem y Q ∧
-      ∀ z, M.mem z E → Rd_entry_d z x R → Rd_entry_d z y R :=
-    (order x y).trans (and_congr_right fun _ => and_congr_right fun _ => test x y)
+  obtainₛ T, _rel, ord := ⟪x, y ∈ Q | ∀ z ∈ E, Rd_entry_d(z, x, R) → Rd_entry_d(z, y, R)⟫ using I
   have O : Cond_order_d M Q T Q := ⟨fun x hx => (ord x x).mpr ⟨hx,hx,fun _ _ h => h⟩,
     fun x y z hx _ hz xy yz => (ord x z).mpr ⟨hx,hz,fun a ha ax => ((ord y z).mp yz).2.2 a ha (((ord x y).mp xy).2.2 a ha ax)⟩,
     fun x _ xQ => False.elim (KP.mem_irrefl_d (ZF.modelsKP Z) Q ((ord x Q).mp xQ).2.1)⟩
@@ -206,7 +201,7 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
       obtain_dep ⟨z,hz,zx,zy⟩ := g.directed x.val y.val hx hy
       exact ⟨⟨z,qN (gp hz)⟩,hz,(edge _ x).mpr zx,(edge _ y).mpr zy⟩
     · intro x hx F dense
-      obtain_dep ⟨B,inter⟩ := KP.intersection_exists_d kpN F q
+      obtainₛ B, inter := ⟪z ∈ F | z ∈ q⟫
       have bD := (cut B.val).mpr (budget.2.2.2.2.1 q ((cut q.val).mp qD) B (fun z hz => ((inter z).mp hz).2))
       have dense' : Dense_d M Q T Q (fun z => Rd_entry_d z B.val R) x.val := by
         intro z hz
@@ -219,17 +214,11 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
         obtain_dep ⟨w,hw,wb⟩ := dense' z hz
         exact ⟨w,hw,(vals tc w hw.1).mpr wb⟩)
       exact ⟨⟨r,qN (gp hr)⟩,hr,((inter ⟨r,qN (gp hr)⟩).mp ((vals tc r (gp hr)).mp rc)).1⟩
-  let ξ : Env M 4 := ⟨fun i => [E,t,R,H].get i, fun _ => H⟩
-  let χ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 4)
-    (rt_trace_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)))}
-  have test' B : χ.denote ξ B ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x B := by
-    simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,rt_trace_sat_l I]
-    rfl
-  obtain_dep ⟨W,power⟩ := ZF.exists_powerSet Z E
-  obtain_dep ⟨U,sep⟩ := ZF.separation_exists_d Z χ ξ W
+  obtainₛ W, power := ⟪𝒫(E)⟫
+  obtainₛ U, sep := ⟪B ∈ W | ∃ x ∈ H, Rt_trace_d(E, t, R, x, B)⟫ using I
   have values B : M.mem B U ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x B :=
-    (sep B).trans ⟨fun h => (test' B).mp h.2,fun ⟨x,hx,h⟩ =>
-      ⟨(power B).mpr (fun a ha => ((h a).mp ha).1),(test' B).mpr ⟨x,hx,h⟩⟩⟩
+    (sep B).trans ⟨fun h => h.2,fun ⟨x,hx,h⟩ =>
+      ⟨(power B).mpr (fun a ha => ((h a).mp ha).1),⟨x,hx,h⟩⟩⟩
   have bnd a (ha : U₀ a) := ((positive a).mp (G.proper a ha).1).1
   have top : U₀ k := by
     obtain_dep ⟨a,ha⟩ := G.inhabited

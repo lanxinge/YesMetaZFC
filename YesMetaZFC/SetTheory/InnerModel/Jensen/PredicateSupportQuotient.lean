@@ -18,7 +18,7 @@ private set_predicate Ra_nq_edge_d / ra_nq_edge_m (N q B Q X Y v:7 w:7) in M usi
       Formula.satisfies_extensionalEq_iff_eq(X,Y) ∧ Ra_nr_d[true] (B,Q,P,P,rowₛ[w[0],w[1],w[2],w[3],w[4],w[5],w[6]]))⟫
 
 /-- 有定义的名字由第一主码的对角查询分离。 -/
-theorem ra_nq_domain_l (Z : M.Models ZF) (ω ρ B Q : M.Domain) (v : Fin 7 → M.Domain) :
+theoremₛ ra_nq_domain_l (Z : M.Models ZF) (ω ρ B Q : M.Domain) (v : Fin 7 → M.Domain) :
     ∃ N, ∀ P, M.mem P N ↔ M.mem P B ∧ Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P ∧ M.MemberSubset P ρ ∧
       Ra_nr_d (ZF.modelsKP Z) true B Q P P v := by
   let k := ZF.modelsKP Z
@@ -30,32 +30,28 @@ theorem ra_nq_domain_l (Z : M.Models ZF) (ω ρ B Q : M.Domain) (v : Fin 7 → M
   have read P : φ.denote ν P ↔ Finite_d I ω P ∧ M.MemberSubset P ρ ∧ Ra_nr_d k true B Q P P v := by
     simp only [φ,schema_read,Formula.satisfies_conj_iff,finite_sat_l I Z.1,Formula.satisfies_subset_iff,ra_nr_sat_l k true]
     rfl
-  obtain_dep ⟨N,spec⟩ := ZF.separation_exists_d Z φ ν B
-  exact ⟨N,fun P => (spec P).trans (and_congr_right fun _ => read P)⟩
+  obtainₛ N, spec := ⟪P ∈ B | read(P)⟫
+  exact ⟨N,spec⟩
 
-theorem ra_nq_equal_l (Z : M.Models ZF) (B Q N : M.Domain) (v : Fin 7 → M.Domain) :
+theoremₛ ra_nq_equal_l (Z) (B Q N : M.Domain) (v) :
     ∃ E, ∀ P O, Rd_entry_d P O E ↔ M.mem P N ∧ M.mem O N ∧ Ra_nr_d (ZF.modelsKP Z) true B Q P O v := by
   let k := ZF.modelsKP Z
   let η : Env M 9 := ⟨fun j => [B,Q,v 0,v 1,v 2,v 3,v 4,v 5,v 6].get j,fun _ => B⟩
   let ψ : BinarySchema 9 := {code := closedₛ (ra_nr_m true (.bound 2) (.bound 3) (.bound 1) .newest
     (fun j => .bound ⟨4+j.val,by omega⟩))}
   have read P O : ψ.denote η P O ↔ Ra_nr_d k true B Q P O v := readₛ ra_nr_sat_l k true ..
-  obtain_dep ⟨E,_,spec⟩ := ZF.exists_setRelationOn_of_denote Z (kp_pair_l k) ψ η N
-  exact ⟨E,fun P O => (spec P O).trans (and_congr_right fun _ => and_congr_right fun _ => read P O)⟩
+  obtainₛ E, _rel, spec := ⟪P, O ∈ N | read(P, O)⟫ using (kp_pair_l k)
+  exact ⟨E,spec⟩
 
 /-- 从代表元上的隶属与谓词查询构造商的实际关系图。 -/
-theorem ra_nq_edges_l (Z : M.Models ZF) (N q B Q X : M.Domain) (v w : Fin 7 → M.Domain) :
+theoremₛ ra_nq_edges_l (Z) (N q B Q X : M.Domain) (v w : Fin 7 → M.Domain) :
     ∃ S, M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) S X ∧
       ∀ U V, Rd_entry_d U V S ↔ M.mem U X ∧ M.mem V X ∧ ∃ P, M.mem P N ∧ ∃ O,
         M.mem O N ∧ Rd_entry_d P U q ∧ Rd_entry_d O V q ∧
         (Ra_nr_d (ZF.modelsKP Z) true B Q P O v ∨ U = V ∧ Ra_nr_d (ZF.modelsKP Z) true B Q P P w) := by
   let k := ZF.modelsKP Z
-  let ξ : Env M 18 := ⟨fun j => [N,q,B,Q,v 0,v 1,v 2,v 3,v 4,v 5,v 6,w 0,w 1,w 2,w 3,w 4,w 5,w 6].get j,fun _ => N⟩
-  let χ : BinarySchema 18 := {code := closedₛ (ra_nq_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1)
-    .newest (fun l => .bound ⟨6+l.val,by omega⟩) (fun l => .bound ⟨13+l.val,by omega⟩))}
-  have read U V : χ.denote ξ U V ↔ Ra_nq_edge_d k N q B Q U V v w := readₛ ra_nq_edge_sat_l k ..
-  obtain_dep ⟨S,rel,spec⟩ := ZF.exists_setRelationOn_of_denote Z (kp_pair_l k) χ ξ X
-  exact ⟨S,rel,fun U V => (spec U V).trans (and_congr_right fun _ => and_congr_right fun _ => read U V)⟩
+  obtainₛ S, rel, spec := ⟪U, V ∈ X | Ra_nq_edge_d(N, q, B, Q, U, V, v, w)⟫ using (kp_pair_l k)
+  exact ⟨S,rel,spec⟩
 
 structure Ra_nq_d (k : M.Models KP) (ω B Q ρ N E q X c S j H A : M.Domain)
     (v : Pr_name_atom → Fin 7 → M.Domain) : Prop where
@@ -77,7 +73,7 @@ structure Ra_nq_d (k : M.Models KP) (ω B Q ρ N E q X c S j H A : M.Domain)
   atoms : ∀ {U V x y}, Rd_entry_d U x j → Rd_entry_d V y j → (Rd_entry_d U V S ↔ M.mem x y ∨ x = y ∧ M.mem x A)
 
 /-- 用实际第一主码构造名字商。商上的两种原子由原层壳的取值双向保持。 -/
-theorem Ra_r1_d.support_quotient_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d S T γ L H : M.Domain}
+theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L H}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
@@ -122,13 +118,12 @@ theorem Ra_r1_d.support_quotient_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q 
   let ζ : Env M 4 := ⟨fun j => [A,C,L,p].get j,fun _ => C⟩
   let θ : BinarySchema 4 := {code := closedₛ (ra_nv_val_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)}
   have rθ P x : θ.denote ζ P x ↔ Val P x := readₛ ra_nv_val_sat_l k ..
-  obtain_dep ⟨f,ff,fread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I θ ζ (source := N) (target := H)
-    (fun P pn => (dom pn).imp fun x hx => (rθ P x).mpr hx)
-    (fun P _ x y hx hy => ((rθ P x).mp hx).unique_l Z hw wo ((rθ P y).mp hy))
-    (fun P x pn hx => by
-      obtain_dep ⟨pb,pf,pr,_⟩ := (names P).mp pn
-      exact (range x).mpr ⟨P,pb,pf,pr,(rθ P x).mp hx⟩)
-  have value P x := (fread P x).trans (and_congr_right fun _ => rθ P x)
+  obtainₛ f, ff, value := ⟪P ∈ N ↦ x ∈ H | rθ(P, x)⟫ using I
+  case unique => exact fun P _ x y hx hy => hx.unique_l Z hw wo hy
+  case bound =>
+    intro P x pn hx
+    obtain_dep ⟨pb,pf,pr,_⟩ := (names P).mp pn
+    exact (range x).mpr ⟨P,pb,pf,pr,hx⟩
   have onto x (hx : M.mem x H) : ∃ P, Rd_entry_d P x f := by
     obtain_dep ⟨P,pb,pf,pr,vx⟩ := (range x).mp hx
     exact ⟨P,(value P x).mpr ⟨name_mem pb pf pr vx,vx⟩⟩
@@ -212,10 +207,8 @@ theorem Ra_r1_d.support_quotient_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q 
         (fun ⟨e,m⟩ => .inr ⟨same.mpr e,(atom px px .mark).mpr m⟩)⟩
 
 /-- 第一主码构造的商与规范核同构，包括原生内部公式的满足关系。 -/
-theorem Ra_c1_d.master_quotient_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d S H Y D j b : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
+theoremₛ Ra_c1_d.master_quotient_l (Z) {ω A α c C R ρ p β B Q d S H Y D j b}
+    (hw oa hC hs hρ h)
     (core : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H Y D j b) :
     let k := ZF.modelsKP Z
     let I := kp_pair_l k
@@ -229,7 +222,7 @@ theorem Ra_c1_d.master_quotient_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d
   obtain_dep ⟨e',W,_,_,hs',_,_⟩ := core.embedding
   let ff := quot.values
   let fg := iso.bijection_l k
-  obtain_dep ⟨g,fn,spec⟩ := ZF.exists_compositionFunction Z I ff.1.1 fg.1.1
+  obtainₛ g, fn, spec := ⟪F ∘ f⟫ via ff.1.1, fg.1.1
   have bij : M.IsSetBijectionFromTo I g X Y := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro U V y uy vy

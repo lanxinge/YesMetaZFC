@@ -16,10 +16,10 @@ private noncomputable def pr_nv_check_m : Formula 1 31 :=
     (.conj (ra_ns_m (.bound 24) (.bound 27) (.bound 20) (.bound 19) (.bound 18))
       (ra_ns_m (.bound 25) (.bound 28) (.bound 23) (.bound 22) (.bound 21))))
 
-private theorem pr_nv_check_delta_l : Pr_delta_d pr_nv_check_m :=
+private theoremₛ pr_nv_check_delta_l : Pr_delta_d pr_nv_check_m :=
   .pure (.conj (ra_np_delta_l ..) (.conj (ra_ns_delta_l ..) (ra_ns_delta_l ..)))
 
-private theorem pr_nv_check_closed_l : pr_nv_check_m.FreeClosed :=
+private theoremₛ pr_nv_check_closed_l : pr_nv_check_m.FreeClosed :=
   pr_base_closed_l _ ⟨ra_np_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
     ra_ns_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,ra_ns_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩
 
@@ -29,16 +29,16 @@ private def pr_nv_payload_t (j : Fin 25) : Term 31 :=
 noncomputable def pr_nv_body_m (o : Pr_name_atom) : Formula 1 31 :=
   .conj pr_nv_check_m (pr_name_pair_body_m o pr_nv_payload_t)
 
-theorem pr_nv_body_delta_l (o : Pr_name_atom) : Pr_delta_d (pr_nv_body_m o) :=
+theoremₛ pr_nv_body_delta_l (o : Pr_name_atom) : Pr_delta_d (pr_nv_body_m o) :=
   .conj pr_nv_check_delta_l (pr_name_pair_body_delta_l ..)
 
-theorem pr_nv_body_closed_l (o : Pr_name_atom) : (pr_nv_body_m o).FreeClosed :=
+theoremₛ pr_nv_body_closed_l (o) : (pr_nv_body_m o).FreeClosed :=
   ⟨pr_nv_check_closed_l,pr_name_pair_body_closed_l o _ (fun _ => rfl)⟩
 
 private def pr_nv_env_l {S : Structure.{u}} (ρ : Env S 2) (a : Fin 11 → S.Domain) : Env S 7 :=
   ⟨Fin.lastCases (ρ.bound 1) (fun i => a ⟨i.val,by omega⟩),ρ.free⟩
 
-private theorem pr_nv_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
+private theoremₛ pr_nv_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
     (a : Fin 11 → S.Domain) (b : Fin 18 → S.Domain) (j : Fin 25) :
     (pr_nv_payload_t j).eval (rt_push_d (rt_push_d ρ 11 a) 18 b) =
       (Term.bound j).eval (rt_push_d (pr_nv_env_l ρ a) 18 b) := by
@@ -68,11 +68,11 @@ private theorem pr_nv_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
         (rt_push_new_l ρ a ⟨l.val,by omega⟩)
 
 /-- 实际配对支持读回两个独立的 Skolem 名字及其原子关系。 -/
-theorem pr_nv_body_read_l (Z : M.Models ZF) {ω A α c C R L γ P Q S U : M.Domain}
+theoremₛ pr_nv_body_read_l (Z : M.Models ZF) {ω A α c C R L γ P Q S U}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 2) (param : (ρ.bound 0).val = S)
-    (pC : M.mem P C) (qC : M.mem Q C) (uC : M.mem U C) (pair : Ra_np_d U P Q S) (o : Pr_name_atom) :
+    (pC : M.mem P C) (qC : M.mem Q C) (uC : M.mem U C) (pair : Ra_np_d U P Q S) (o) :
     Formula.satisfies ρ (rt_exists_m 29 (pr_nv_body_m o)) ↔
       ∃ x y, Ra_nv_val_d (ZF.modelsKP Z) A C L (ρ.bound 1).val P x ∧
         Ra_nv_val_d (ZF.modelsKP Z) A C L (ρ.bound 1).val Q y ∧ o.read_d A x y := by

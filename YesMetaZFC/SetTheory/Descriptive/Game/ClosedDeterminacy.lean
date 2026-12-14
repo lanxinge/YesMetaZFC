@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.SetTheory.Ord.Recursion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 首次违规者输的闭收益集合
 
@@ -28,38 +28,21 @@ set_predicate Cg_safe_d / cg_safe_m (F D T) in M :=
 set_predicate Cg_payoff_d / cg_payoff_m (ω A F L J B W) in M :=
   ⟪∃ D T, Cg_bad_d(ω, A, F, L, J, D) ∧ Cg_safe_d(F, D, T) ∧ Body_d(F, B, T, W)⟫
 /-- 收益集和其开补集都由对象模型的分离构造，参数不含外部历史列表。 -/
-theorem cg_payoff_l (hZF : M.Models ZF) (ω A S L J B : M.Domain) :
+theoremₛ cg_payoff_l (hZF : M.Models ZF) (ω A S L J B : M.Domain) :
     ∃ W O, Cg_payoff_d ω A S L J B W ∧
       (∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W) ∧ Open_d S B O := by
-  let ρ : Env M 5 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push S).push L).push J)
-  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∃ i ∈ ⌜(.bound 1 : Term 6)⌝ₛ,
-    ⌜cg_first_m⌝ₚ(⌜(.bound 5 : Term 6)⌝ₛ, ⌜(.bound 4 : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ,
-      ⌜(.bound 2 : Term 6)⌝ₛ, i, ⌜(.newest : Term 6)⌝ₛ)⟫ }
-  obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ S
-  have bad : Cg_bad_d ω A S L J D := by
-    intro p
-    refine (sep p).trans (and_congr Iff.rfl ?_)
-    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, cg_first_sat_l hZF.1, Definitional.Term.eval_weaken]
-    rfl
-  let η : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-  let ψ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ q ∈ ⌜(.bound 1 : Term 2)⌝ₛ, ¬ (q ⊆ ⌜(.newest : Term 2)⌝ₛ)⟫ }
-  obtain_dep ⟨T, cut⟩ := ZF.separation_exists_d hZF ψ η S
-  have safe : Cg_safe_d S D T := by
-    intro p
-    refine (cut p).trans (and_congr Iff.rfl ?_)
-    simp only [schema_read, ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
-    rfl
+  obtainₛ D, bad := ⟪p ∈ S | ∃ i ∈ J, Cg_first_d(ω, A, S, L, i, p)⟫
+  obtainₛ T, safe := ⟪p ∈ S | ∀ q ∈ D, ¬ (q ⊆ p)⟫
   obtain_dep ⟨W, body⟩ := tree_body_exists_l (ZF.modelsKP hZF) S B T
   obtain_dep ⟨O, complement, opened⟩ := tree_body_closed_l (ZF.modelsKP hZF) body
   exact ⟨W, O, ⟨D, T, bad, safe, body⟩, complement, opened⟩
 
-theorem Cg_safe_d.tree_l {S D T : M.Domain} (safe : Cg_safe_d (M := M) S D T) : Tree_d S T := by
+theoremₛ Cg_safe_d.tree_l {S D T} (safe : Cg_safe_d (M := M) S D T) : Tree_d S T := by
   refine ⟨fun p hp => ((safe p).mp hp).1, fun p hp q hq sub => ?_⟩
   exact (safe q).mpr ⟨hq, fun b hb bs => ((safe p).mp hp).2 b hb (fun x hx => sub x (bs x hx))⟩
 
 /-- 玩家 I 的败局恰由有限的首次违规证据见证；否则对局属于闭收益集。 -/
-theorem Cg_payoff_d.read_l {ω A S L J B W f : M.Domain}
+theoremₛ Cg_payoff_d.read_l {ω A S L J B W f}
     (payoff : Cg_payoff_d (M := M) ω A S L J B W) (hf : M.mem f B) :
     ¬ M.mem f W ↔ ∃ p i, M.mem p S ∧ M.MemberSubset p f ∧ M.mem i J ∧ Cg_first_d ω A S L i p := by
   classical
@@ -82,8 +65,8 @@ theorem Cg_payoff_d.read_l {ω A S L J B W f : M.Domain}
     have pt := ((body f).mp win).2 p hp sub
     exact ((safe p).mp pt).2 p ((bad p).mpr ⟨hp, i, hi, first⟩) (fun _ h => h)
 
-theorem Cg_payoff_d.all_legal_l {ω A S L J B W f : M.Domain}
-    (payoff : Cg_payoff_d (M := M) ω A S L J B W) (hf : M.mem f B)
+theoremₛ Cg_payoff_d.all_legal_l ..
+    (payoff hf)
     (legal : ∀ p, M.mem p S → M.MemberSubset p f → M.mem p L) : M.mem f W := by
   apply Classical.byContradiction
   intro no
@@ -102,7 +85,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem cg_first_unique_l (hKP : M.Models KP) {ω A S L i j p q f : M.Domain}
+theoremₛ cg_first_unique_l (hKP : M.Models KP) {ω A S L i j p q f}
     (hω : M.IsOrdinal ω) (hf : M.IsSetFunction (kp_pair_l hKP) f)
     (hp : M.mem p S) (hq : M.mem q S) (pf : M.MemberSubset p f) (qf : M.MemberSubset q f)
     (first : Cg_first_d ω A S L i p) (second : Cg_first_d ω A S L j q) : p = q ∧ i = j := by
@@ -121,10 +104,8 @@ theorem cg_first_unique_l (hKP : M.Models KP) {ω A S L i j p q f : M.Domain}
   subst n
   exact ⟨rfl, Structure.SuccessorOf.predecessor_eq hKP.1 ((hω.mem hm).mem sm.predecessor_mem) sm sn⟩
 
-theorem Cg_payoff_d.ii_first_l (hKP : M.Models KP) {ω A S L J B W f p i : M.Domain}
-    (payoff : Cg_payoff_d (M := M) ω A S L J B W) (hω : M.IsOrdinal ω)
-    (hf : M.IsSetFunction (kp_pair_l hKP) f) (hfB : M.mem f B) (hp : M.mem p S)
-    (pf : M.MemberSubset p f) (first : Cg_first_d ω A S L i p) (turn : ¬ M.mem i J) : M.mem f W := by
+theoremₛ Cg_payoff_d.ii_first_l (hKP) {ω A S L J B W f p i}
+    (payoff : Cg_payoff_d (M := M) ω A S L J B W) (hω hf) (hfB : M.mem f B) (hp pf first) (turn : ¬ M.mem i J) : M.mem f W := by
   apply Classical.byContradiction
   intro no
   obtain_dep ⟨q, j, hq, qf, hj, second⟩ := (payoff.read_l hfB).mp no
@@ -157,26 +138,15 @@ variable {M : Structure.{u}}
 set_predicate Cg_legal_d / cg_legal_m (F L G) in M :=
   ⟪∀ h, h ∈ G ↔ h ∈ F ∧ (∀ q ∈ F, q ⊆ h → q ∈ L)⟫
 
-theorem cg_legal_l (hKP : M.Models KP) (F L : M.Domain) : ∃ G, Cg_legal_d (M := M) F L G ∧ Tree_d F G := by
-  let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push L
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ set[3] ⟪∀ q ∈ ⌜(.bound 2 : Term 3)⌝ₛ, q ⊆ ⌜(.newest : Term 3)⌝ₛ → q ∈ ⌜(.bound 1 : Term 3)⌝ₛ⟫
-    delta0 := deltaₛ .forallMem _ (.imp (.atom _ _ _) (.mem _ _)) }
-  obtain_dep ⟨G, sep⟩ := KP.separation_exists_d hKP φ ρ F
-  have legal : Cg_legal_d F L G := by
-    intro h
-    refine (sep h).trans (and_congr Iff.rfl ?_)
-    simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
-      Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
-    rfl
+theoremₛ cg_legal_l (hKP : M.Models KP) (F L : M.Domain) : ∃ G, Cg_legal_d (M := M) F L G ∧ Tree_d F G := by
+  obtainₛ G, legal := ⟪h ∈ F | ∀ q ∈ F, q ⊆ h → q ∈ L⟫ via₀ hKP
   exact ⟨G, legal, fun h hh => ((legal h).mp hh).1, fun h hh q hq sub =>
     (legal q).mpr ⟨hq, fun t ht tq => ((legal h).mp hh).2 t ht (fun x hx => sub x (tq x hx))⟩⟩
 
-theorem Cg_legal_d.current_l {F L G h : M.Domain} (legal : Cg_legal_d (M := M) F L G) (hh : M.mem h G) : M.mem h L :=
+theoremₛ Cg_legal_d.current_l {F L G h} (legal : Cg_legal_d (M := M) F L G) (hh : M.mem h G) : M.mem h L :=
   ((legal h).mp hh).2 h ((legal h).mp hh).1 (fun _ hx => hx)
 
-theorem Cg_legal_d.prefix_l {F L G h q : M.Domain} (legal : Cg_legal_d (M := M) F L G)
-    (hh : M.mem h G) (hq : M.mem q F) (sub : M.MemberSubset q h) : M.mem q G :=
+theoremₛ Cg_legal_d.prefix_l {F L G h q} (legal hh) (hq : M.mem q F) (sub : M.MemberSubset q h) : M.mem q G :=
   (legal q).mpr ⟨hq, fun t ht tq => ((legal h).mp hh).2 t ht (fun x hx => sub x (tq x hx))⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -199,22 +169,21 @@ set_predicate Cg_scan_d / cg_scan_m (ω L g h i) in M using hZF, hZF.1 :=
   ⟪i ∈ ω ∧ (∃ a, rd_entry0_sat_l(i, a, g) ∧ Cg_admit_d(ω, L, h, a)) ∧ (∀ j a, j ∈ i → rd_entry0_sat_l(j, a,
     g) → ¬ Cg_admit_d(ω, L, h, a))⟫
 
-theorem Cg_scan_d.le_l {ω L g h i j a : M.Domain} (hw : M.IsOmega ω) (scan : Cg_scan_d hZF ω L g h i)
+theoremₛ Cg_scan_d.le_l {ω L g h i j a} (hw : M.IsOmega ω) (scan : Cg_scan_d hZF ω L g h i)
     (hj : M.mem j ω) (ja : Rd_entry_d j a g) (legal : Cg_admit_d hZF ω L h a) : M.mem i j ∨ i = j := by
   rcases (hw.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 scan.1 hj with eq | lt | gt
   · exact Or.inr eq
   · exact Or.inl lt
   · exact (scan.2.2 j a gt ja legal).elim
 
-theorem Cg_scan_d.unique_l {ω L g h i j : M.Domain} (hw : M.IsOmega ω)
-    (scan : Cg_scan_d hZF ω L g h i) (other : Cg_scan_d hZF ω L g h j) : i = j := by
+theoremₛ Cg_scan_d.unique_l {ω L g h i j} (hw scan) (other : Cg_scan_d hZF ω L g h j) : i = j := by
   obtain_dep ⟨a, ja, legal⟩ := other.2.1
   rcases scan.le_l hZF hw other.1 ja legal with lt | eq
   · obtain_dep ⟨b, ib, legal⟩ := scan.2.1
     exact (other.2.2 i b lt ib legal).elim
   · exact eq
 
-theorem cg_scan_exists_l {ω L g h : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cg_scan_exists_l {ω L g h} (hw)
     (hit : ∃ i a, M.mem i ω ∧ Rd_entry_d i a g ∧ Cg_admit_d hZF ω L h a) :
     ∃ i, Cg_scan_d hZF ω L g h i := by
   let ρ : Env M 4 := ⟨fun i => [ω, L, g, h].get i, fun _ => ω⟩
@@ -232,7 +201,7 @@ theorem cg_scan_exists_l {ω L g h : M.Domain} (hw : M.IsOmega ω)
     ((sat k).mpr ⟨hw.transitive (ZF.modelsKP hZF) j hj.1 k hk, a, ka, legal⟩)⟩
 
 /-- 对全部有限历史一次构造最小编号表；不要求每个历史都存在合法后继。 -/
-theorem cg_selector_l {ω e F L g : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
+theoremₛ cg_selector_l {ω e F L g} (hw) (he : ∀ x, ¬ M.mem x e) :
     ∃ K, Fn0_d F ω K ∧ ∀ h i, Rd_entry_d h i K →
       (∃ j a, M.mem j ω ∧ Rd_entry_d j a g ∧ Cg_admit_d hZF ω L h a) → Cg_scan_d hZF ω L g h i := by
   classical
@@ -251,22 +220,25 @@ theorem cg_selector_l {ω e F L g : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, �
       cg_admit_sat_l hZF, Definitional.Term.eval_weaken]; rfl
   have seen h i (scan : Cg_scan_d hZF ω L g h i) : hit h :=
     scan.2.1.elim fun a ha => ⟨i, a, scan.1, ha⟩
-  obtain_dep ⟨K, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := ω) (by
+  obtainₛ K, fn, graph := ⟪h ∈ F ↦ i ∈ ω | sat(h, i)⟫ using I
+  case total =>
     intro h _
     by_cases yes : hit h
     · obtain_dep ⟨i, scan⟩ := cg_scan_exists_l hZF hw yes
-      exact ⟨i, (sat h i).mpr (Or.inl scan)⟩
-    · exact ⟨e, (sat h e).mpr (Or.inr ⟨rfl, yes⟩)⟩) (by
+      exact ⟨i, (Or.inl scan)⟩
+    · exact ⟨e, (Or.inr ⟨rfl, yes⟩)⟩
+  case unique =>
     intro h _ i j hi hj
-    rcases (sat h i).mp hi with si | ⟨ie, no⟩ <;> rcases (sat h j).mp hj with sj | ⟨je, no'⟩
+    rcases hi with si | ⟨ie, no⟩ <;> rcases hj with sj | ⟨je, no'⟩
     · balance [si.unique_l]
     · exact (no' (seen h i si)).elim
     · exact (no (seen h j sj)).elim
-    · exact ie.trans je.symm) (by
+    · exact ie.trans je.symm
+  case bound =>
     intro h i _ hi
-    exact ((sat h i).mp hi).elim And.left (fun h => h.1.symm ▸ num_mem_l hZF.1 hw (show Num_d 0 e from he)))
+    exact hi.elim And.left (fun h => h.1.symm ▸ num_mem_l hZF.1 hw (show Num_d 0 e from he))
   exact ⟨K, by balance [fn0_of_function_l] , fun h i hi yes =>
-    ((sat h i).mp ((graph h i).mp hi).2).elim id (fun no => (no.2 yes).elim)⟩
+    (((graph h i).mp hi).2).elim id (fun no => (no.2 yes).elim)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -285,12 +257,12 @@ set_predicate Ds_end_bounds_d / ds_end_bound_m (ω X t h a) in M satisfies ds_en
   ⟪∃ n ∈ ω, ∃ m ∈ ω, Fn0_d(n, X, h) ∧ Fn0_d(m, X, t) ∧ KP.succ0_sat_l(m, n) ∧
     h ⊆ t ∧ rd_entry0_sat_l(n, a, t)⟫
 
-theorem ds_end_bound_delta_l {d} (ω X t h a : Term d) : (ds_end_bound_m ω X t h a).IsDelta0 :=
+theoremₛ ds_end_bound_delta_l {d} (ω X t h a : Term d) : (ds_end_bound_m ω X t h a).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..)
     (.conj (KP.succ0_delta_l ..) (.conj (.atom _ (by decide) _) (rd_entry0_delta_l ..))))))
 
-theorem ds_end_bound_sat_l {d} (ρ : Env M d) (ω X t h a : Term d)
-    (hw : M.IsOmega (ω.eval ρ)) {F : M.Domain} (space : Fseq_space_d I (ω.eval ρ) (X.eval ρ) F)
+theoremₛ ds_end_bound_sat_l .. (ρ : Env M d) (ω X t h a)
+    (hw : M.IsOmega (ω.eval ρ)) {F} (space : Fseq_space_d I (ω.eval ρ) (X.eval ρ) F)
     (ht : M.mem (t.eval ρ) F) (hh : M.mem (h.eval ρ) F) :
     Formula.satisfies ρ (ds_end_bound_m ω X t h a) ↔ Fseq_end_d I (ω.eval ρ) (t.eval ρ) (h.eval ρ) (a.eval ρ) := by
   rw [ds_end_bound_read_l hZF.1, Ds_end_bounds_d]
@@ -312,12 +284,11 @@ theorem ds_end_bound_sat_l {d} (ρ : Env M d) (ω X t h a : Term d)
 set_predicate Cg_admit_bounds_d / cg_admit_bound_m (ω X L h a) in M satisfies cg_admit_bound_read_l :=
   ⟪∃ t ∈ L, Ds_end_bounds_d(ω, X, t, h, a)⟫
 
-theorem cg_admit_bound_delta_l {d} (ω X L h a : Term d) : (cg_admit_bound_m ω X L h a).IsDelta0 :=
+theoremₛ cg_admit_bound_delta_l {d} (ω X L h a : Term d) : (cg_admit_bound_m ω X L h a).IsDelta0 :=
   .existsMem _ (ds_end_bound_delta_l ..)
 
-theorem cg_admit_bound_sat_l {d} (ρ : Env M d) (ω X L h a : Term d)
-    (hw : M.IsOmega (ω.eval ρ)) {F : M.Domain} (space : Fseq_space_d I (ω.eval ρ) (X.eval ρ) F)
-    (legal : M.MemberSubset (L.eval ρ) F) (hh : M.mem (h.eval ρ) F) :
+theoremₛ cg_admit_bound_sat_l .. (ρ ω X L h a hw) (space)
+    (legal : M.MemberSubset (L.eval ρ) F) (hh) :
     Formula.satisfies ρ (cg_admit_bound_m ω X L h a) ↔ Cg_admit_d hZF (ω.eval ρ) (L.eval ρ) (h.eval ρ) (a.eval ρ) := by
   rw [cg_admit_bound_read_l hZF.1, Cg_admit_bounds_d, Cg_admit_d]
   refine exists_congr fun t => and_congr_right fun ht => ?_
@@ -350,14 +321,14 @@ variable (hE : Extensional M) (p : Bool) in
 set_predicate Cg_win_d / cg_win_m (ω X F J B W σ) in M using I, hE :=
   ⟪Fn0_d(F, X, σ) ∧ (∀ f ∈ B, Cg_follows_d[p] (ω, J, σ, f) → (if p then f ∈ W else f ∉ W))⟫
 
-@[simp] theorem cg_follows_closed_l (p : Bool) {d} (ω J σ f : Term d)
+@[simp] theoremₛ cg_follows_closed_l (p : Bool) {d} (ω J σ f : Term d)
     (hw : ω.freeSupport = []) (hj : J.freeSupport = []) (hs : σ.freeSupport = []) (hf : f.freeSupport = []) :
     (cg_follows_m p ω J σ f).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_follows_m, Definitional.Formula.FreeClosed, hw, hj, hs, hf]
 
-@[simp] theorem cg_win_closed_l (p : Bool) {d} (ω X F J B W σ : Term d)
-    (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj : J.freeSupport = [])
-    (hb : B.freeSupport = []) (ha : W.freeSupport = []) (hs : σ.freeSupport = []) :
+@[simp] theoremₛ cg_win_closed_l (p) .. (ω X F J B W σ : Term d)
+    (hw) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj)
+    (hb : B.freeSupport = []) (ha : W.freeSupport = []) (hs) :
     (cg_win_m p ω X F J B W σ).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_win_m, Definitional.Formula.FreeClosed, hw, hx, hf, hj, hb, ha, hs]
 
@@ -379,7 +350,7 @@ set_predicate Cg_tail_follows_d / cg_tail_follows_m (ω J s σ f) in M using I, 
     (∀ h, Formula.satisfies_isRestriction_iff(h, f, i) → s ⊆ h →
       (∀ v, rd_entry0_sat_l(i, v, f) → rd_entry0_sat_l(h, v, σ)))⟫
 
-@[simp] theorem cg_tail_follows_closed_l (p : Bool) {d} (ω J s σ f : Term d)
+@[simp] theoremₛ cg_tail_follows_closed_l (p : Bool) {d} (ω J s σ f : Term d)
     (hw : ω.freeSupport = []) (hj : J.freeSupport = []) (hs : s.freeSupport = [])
     (hσ : σ.freeSupport = []) (hf : f.freeSupport = []) :
     (cg_tail_follows_m p ω J s σ f).FreeClosed := by
@@ -390,13 +361,13 @@ set_predicate Cg_tail_win_d / cg_tail_win_m (ω X F J B W s σ) in M using I, hE
   ⟪Fn0_d(F, X, σ) ∧
     (∀ f ∈ B, s ⊆ f → Cg_tail_follows_d[p] (ω, J, s, σ, f) → (if p then f ∈ W else f ∉ W))⟫
 
-@[simp] theorem cg_tail_win_closed_l (p : Bool) {d} (ω X F J B W s σ : Term d)
-    (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj : J.freeSupport = [])
-    (hb : B.freeSupport = []) (ha : W.freeSupport = []) (hs : s.freeSupport = []) (hσ : σ.freeSupport = []) :
+@[simp] theoremₛ cg_tail_win_closed_l (p) .. (ω X F J B W s σ : Term d)
+    (hw) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj)
+    (hb : B.freeSupport = []) (ha : W.freeSupport = []) (hs hσ) :
     (cg_tail_win_m p ω X F J B W s σ).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_tail_win_m, Definitional.Formula.FreeClosed, hw, hx, hf, hj, hb, ha, hs, hσ]
 
-theorem Cg_tail_win_d.root_l {p ω X F J B W e σ}
+theoremₛ Cg_tail_win_d.root_l {p ω X F J B W e σ}
     (win : Cg_tail_win_d I p ω X F J B W e σ) (he : ∀ x, ¬ M.mem x e) : Cg_win_d I p ω X F J B W σ :=
   ⟨win.1, fun f hf follows => win.2 f hf (fun x hx => (he x hx).elim)
     (fun i hi turn h hr _ v hv => follows i hi turn h hr v hv)⟩
@@ -404,14 +375,9 @@ theorem Cg_tail_win_d.root_l {p ω X F J B W e σ}
 noncomputable def Cg_ii_d (ω X F J B W Q : M.Domain) : Prop := ∀ s,
   M.mem s Q ↔ M.mem s F ∧ ∃ σ, Cg_tail_win_d I false ω X F J B W s σ
 
-theorem cg_ii_l (hZF : M.Models ZF) (ω X F J B W : M.Domain) : ∃ Q, Cg_ii_d I ω X F J B W Q := by
-  let ρ : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push F).push J).push B).push W
-  let φ : UnarySchema 6 := { code := closedₛ .existsE (cg_tail_win_m false
-      (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
-  obtain_dep ⟨Q, sep⟩ := ZF.separation_exists_d hZF φ ρ F
-  refine ⟨Q, fun s => (sep s).trans (and_congr Iff.rfl ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, cg_tail_win_sat_l I hZF.1]
-  rfl
+theoremₛ cg_ii_l (hZF : M.Models ZF) (ω X F J B W : M.Domain) : ∃ Q, Cg_ii_d I ω X F J B W Q := by
+  obtainₛ Q, sep := ⟪s ∈ F | ∃ y, Cg_tail_win_d[false] (ω, X, F, J, B, W, s, y)⟫ using I
+  exact ⟨Q, sep⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -426,7 +392,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_tail_play_l {ι : Bool} {ω X F J σ n s a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (strategy : Fn0_d F X σ)
     (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧ M.MemberSubset s f ∧ Cg_tail_follows_d I ι ω J s σ f := by
@@ -532,7 +498,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_battle_l {ω X F J σ τ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (hs : Fn0_d F X σ) (ht : Fn0_d F X τ) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧
       Cg_follows_d I true ω J σ f ∧ Cg_follows_d I false ω J τ f := by
@@ -597,7 +563,7 @@ theorem cg_battle_l {ω X F J σ τ : M.Domain} (hw : M.IsOmega ω)
     · exact cut'.eq hZF.1 cut ▸ value
 
 /-- 同一无限图的相邻限制恰为一次实际末项追加。 -/
-theorem ds_cut_end_l {ω V h n m s t z : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ds_cut_end_l {ω V h n m s t z} (hw)
     (hf : M.IsSetFunctionFromTo I h ω V) (hn : M.mem n ω) (succ : M.SuccessorOf m n)
     (left : M.IsRestrictionOf I s h n) (right : M.IsRestrictionOf I t h m)
     (point : Rd_entry_d n z h) : Fseq_end_d I ω t s z := by
@@ -634,14 +600,11 @@ set_predicate Cg_splice_d / cg_splice_m (n a K h v) in M :=
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_splice_l {ω X F Z n a K : M.Domain} (space : Fseq_space_d I ω X F)
+theoremₛ cg_splice_l {ω X F Z n a K} (space : Fseq_space_d I ω X F)
     (strategies : M.IsFunctionSpace I Z F X) (ha : M.mem a X) (table : M.IsSetFunctionFromTo I K X Z) :
     ∃ σ, M.IsSetFunctionFromTo I σ F X ∧
       ∀ h v, Rd_entry_d h v σ ↔ M.mem h F ∧ Cg_splice_d n a K h v := by
   classical
-  let ρ : Env M 3 := ((⟨fun _ => n, fun _ => n⟩ : Env M 1).push a).push K
-  let φ : BinarySchema 3 := { code := closedₛ cg_splice_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat h v : φ.denote ρ h v ↔ Cg_splice_d n a K h v := readₛ cg_splice_sat_l hZF.1 _ _ _ _ _ _
   have total h (hh : M.mem h F) : ∃ v, Cg_splice_d n a K h v := by
     by_cases read : ∃ x, Rd_entry_d n x h
     · obtain_dep ⟨x, hx⟩ := read
@@ -661,14 +624,13 @@ theorem cg_splice_l {ω X F Z n a K : M.Domain} (space : Fseq_space_d I ω X F)
         have e := table.1.2 x σ τ hσ hτ
         subst τ
         exact ((strategies σ).mp (table.output_mem_of_pairMember hσ)).1.2 h v w hv hw
-  obtain_dep ⟨σ, fn, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (fun h hh => (total h hh).imp fun v hv => (sat h v).mpr hv)
-    (fun h hh v w hv hw => unique h hh v w ((sat h v).mp hv) ((sat h w).mp hw)) (by
-      intro h v _ hv
-      rcases (sat h v).mp hv with ⟨_, rfl⟩ | ⟨_, τ, _, hτ, hv⟩
-      · exact ha
-      · exact ((strategies τ).mp (table.output_mem_of_pairMember hτ)).output_mem_of_pairMember hv)
-  exact ⟨σ, fn, fun h v => (read h v).trans (and_congr Iff.rfl (sat h v))⟩
+  obtainₛ σ, fn, read := ⟪h ∈ F ↦ v ∈ X | Cg_splice_d(n, a, K, h, v)⟫ using I
+  case bound =>
+    intro h v _ hv
+    rcases hv with ⟨_, rfl⟩ | ⟨_, τ, _, hτ, hv⟩
+    · exact ha
+    · exact ((strategies τ).mp (table.output_mem_of_pairMember hτ)).output_mem_of_pairMember hv
+  exact ⟨σ, fn, read⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -683,7 +645,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_glue_l {ω X F J B W Z s n a K : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_glue_l {ω X F J B W Z s n a K} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (runs : M.IsFunctionSpace I B ω X)
     (strategies : M.IsFunctionSpace I Z F X) (hn : M.mem n ω)
     (hs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X) (table : M.IsSetFunctionFromTo I K X Z)
@@ -736,7 +698,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_ii_all_l {ω X F J B W Z Q s n a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_ii_all_l {ω X F J B W Z Q s n a} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (runs : M.IsFunctionSpace I B ω X)
     (strategies : M.IsFunctionSpace I Z F X) (positions : Cg_ii_d I ω X F J B W Q)
     (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X)
@@ -765,14 +727,13 @@ end Choice
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_ii_some_l {ω X F J B W Z Q s n a t : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_ii_some_l {ω X F J B W Z Q s n a t} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (runs : M.IsFunctionSpace I B ω X)
     (strategies : M.IsFunctionSpace I Z F X) (positions : Cg_ii_d I ω X F J B W Q)
     (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X)
     (turn : ¬ M.mem n J) (endt : Fseq_end_d I ω t s a) (ht : M.mem t Q) : M.mem s Q := by
   obtain_dep ⟨_, τ, win⟩ := (positions t).mp ht
-  obtain_dep ⟨K, table, read⟩ := ZF.exists_constantFunction hZF I (source := X)
-    ((strategies τ).mpr (fn0_function_l (ZF.modelsKP hZF) win.1))
+  obtainₛ K, table, read := ⟪X ↦ τ⟫ using I via ((strategies τ).mpr (fn0_function_l (ZF.modelsKP hZF) win.1))
   refine (positions s).mpr ⟨(space s).mpr ⟨n, hn, hs⟩, ?_⟩
   refine_balance [cg_glue_l]
   intro x _ head υ hυ u endu
@@ -783,9 +744,9 @@ theorem cg_ii_some_l {ω X F J B W Z Q s n a t : M.Domain} (hω : M.IsOmega ω)
   exact fseq_end_rebuild_l I hZF.1 endt endu ▸ win
 
 /-- 不在收益树中的有限证据使 II 立即获胜；常值图就是所需的真实策略。 -/
-theorem cg_ii_bad_l {ω X F J B W Q T s a : M.Domain} (positions : Cg_ii_d I ω X F J B W Q)
-    (body : Body_d F B T W) (hs : M.mem s F) (bad : ¬ M.mem s T) (ha : M.mem a X) : M.mem s Q := by
-  obtain_dep ⟨σ, fn, _⟩ := ZF.exists_constantFunction hZF I (source := F) ha
+theoremₛ cg_ii_bad_l {ω X F J B W Q T s a} (positions)
+    (body : Body_d F B T W) (hs : M.mem s F) (bad : ¬ M.mem s T) (ha) : M.mem s Q := by
+  obtainₛ σ, fn, _ := ⟪F ↦ a⟫ using I via ha
   exact (positions s).mpr ⟨hs, σ, by balance [fn0_of_function_l] ,
     fun f _ sf _ win => bad (((body f).mp win).2 s hs sf)⟩
 
@@ -808,7 +769,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_avoid_l {ω X F J B W Z Q a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_avoid_l {ω X F J B W Z Q a} (hω : M.IsOmega ω)
     (space : Fseq_space_d K ω X F) (runs : M.IsFunctionSpace K B ω X)
     (strategies : M.IsFunctionSpace K Z F X) (positions : Cg_ii_d K ω X F J B W Q) (ha : M.mem a X) :
     ∃ σ, Fn0_d F X σ ∧ ∀ s x, Rd_entry_d s x σ → Cg_avoid_d K ω X J Q s x := by
@@ -850,7 +811,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cg_avoid_run_l {ω X F J B W Z Q e σ f : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_avoid_run_l {ω X F J B W Z Q e σ f} (hω : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (runs : M.IsFunctionSpace I B ω X)
     (strategies : M.IsFunctionSpace I Z F X) (positions : Cg_ii_d I ω X F J B W Q)
     (he : ∀ x, ¬ M.mem x e) (root : ¬ M.mem e Q)
@@ -917,11 +878,11 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全部内部有限历史中的树体作为 I 收益时，至少一方有实际内部获胜策略。 -/
-theorem cg_tree_det_l {ω X F J B W T a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ cg_tree_det_l {ω X F J B W T a} (hω : M.IsOmega ω)
     (space : Fseq_space_d K ω X F) (runs : M.IsFunctionSpace K B ω X)
     (body : Body_d F B T W) (ha : M.mem a X) : Cg_det_d K ω X F J B W := by
   classical
-  obtain_dep ⟨Z, strategies⟩ := ZF.exists_functionSpace hZF K F X
+  obtainₛ Z, strategies := ⟪F ⟶ X⟫ using K
   obtain_dep ⟨Q, positions⟩ := cg_ii_l K hZF ω X F J B W
   obtain_dep ⟨e, he, _⟩ := hω.1.1
   by_cases root : M.mem e Q
@@ -935,8 +896,7 @@ theorem cg_tree_det_l {ω X F J B W T a : M.Domain} (hω : M.IsOmega ω)
       (cg_ii_bad_l hZF positions body hs bad ha)
 
 /-- 相对补集开放的收益集合均决定；前缀树由闭集本身自动构造。 -/
-theorem cg_closed_det_l {ω X F J B W O a : M.Domain} (hω : M.IsOmega ω)
-    (space : Fseq_space_d K ω X F) (runs : M.IsFunctionSpace K B ω X) (ha : M.mem a X)
+theoremₛ cg_closed_det_l {ω X F J B W O a} (hω space runs ha)
     (sub : M.MemberSubset W B) (complement : ∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W)
     (opened : Open_d F B O) : Cg_det_d K ω X F J B W := by
   obtain_dep ⟨T, _, _, body⟩ := tree_of_closed_l (ZF.modelsKP hZF) sub complement opened

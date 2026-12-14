@@ -39,7 +39,7 @@ private noncomputable def machine_p : Prog :=
 
 noncomputable def sim_l (k e x : Nat) : Nat := machine_p.compute k (pair_l e x)
 
-theorem sim_rec_m {k e x : Nat → Nat} (hk : Rec_d k) (he : Rec_d e) (hx : Rec_d x) :
+theoremₛ sim_rec_m {k e x} (hk : Rec_d k) (he : Rec_d e) (hx : Rec_d x) :
     Rec_d (fun i => sim_l (k i) (e i) (x i)) := machine_p.compute_rec hk (he.pair_m hx)
 
 private noncomputable def layer_l (r : Nat → Nat → Nat) : code_m → Nat → Nat
@@ -57,13 +57,13 @@ private noncomputable def layer_l (r : Nat → Nat → Nat) : code_m → Nat →
       bind_l (r (index_l (.prec p q)) (pair_l a (n-1))) (fun v =>
         r (index_l q) (pair_l a (pair_l (n-1) v)))
 
-private theorem instruction_m (r : Nat → Nat) (c : code_m) (x : Nat) :
+private theoremₛ instruction_m (r : Nat → Nat) (c : code_m) (x : Nat) :
     machine_p.value r (pair_l (pair_l (index_l c) x) 0) =
       layer_l (fun e a => r (pair_l e a)) c x := by
   have h (z : Nat) : entry_l (pair_l z 0) 0 = z := fst_pair_l _ _
   cases c <;> simp [machine_p, call_p, bind_p, bind_l, index_l, layer_l, Prog.value, h] <;> rfl
 
-private theorem layer_m (k : Nat) (c : code_m) (x : Nat) :
+private theoremₛ layer_m (k : Nat) (c x) :
     sim_l (k+1) (index_l c) x = layer_l (sim_l k) c x :=
   (Prog.compute_step _ _ _).trans (instruction_m (machine_p.compute k) c x)
 
@@ -71,10 +71,10 @@ private theorem layer_m (k : Nat) (c : code_m) (x : Nat) :
 private noncomputable def Stable_d (f : Nat → Nat) (a : Nat) : Prop :=
   (∀ k, f k = 0 ∨ f k = a+1) ∧ ∃ b, ∀ k, b ≤ k → f k = a+1
 
-private theorem pure_m (a : Nat) : Stable_d (fun _ => a+1) a :=
+private theoremₛ pure_m (a : Nat) : Stable_d (fun _ => a+1) a :=
   ⟨fun _ => .inr rfl, 0, fun _ _ => rfl⟩
 
-private theorem bind_m {f : Nat → Nat} {g : Nat → Nat → Nat} {a b : Nat}
+private theoremₛ bind_m {f : Nat → Nat} {g : Nat → Nat → Nat} {a b : Nat}
     (h : Stable_d f a) (j : Stable_d (fun k => g k a) b) :
     Stable_d (fun k => bind_l (f k) (g k)) b := by
   constructor
@@ -87,7 +87,7 @@ private theorem bind_m {f : Nat → Nat} {g : Nat → Nat → Nat} {a b : Nat}
     exact ⟨max m n, fun k hk => by simp [bind_l, hm k (Nat.le_trans (Nat.le_max_left _ _) hk),
       hn k (Nat.le_trans (Nat.le_max_right _ _) hk)]⟩
 
-private theorem delay_m (c : code_m) (x a : Nat)
+private theoremₛ delay_m (c x a)
     (h : Stable_d (fun k => layer_l (sim_l k) c x) a) :
     Stable_d (fun k => sim_l k (index_l c) x) a := by
   constructor
@@ -102,7 +102,7 @@ private theorem delay_m (c : code_m) (x a : Nat)
     | zero => omega
     | succ k => exact (layer_m k c x).trans (hb k (Nat.le_of_succ_le_succ hk))
 
-private theorem stable_m (c : code_m) (x : Nat) :
+private theoremₛ stable_m (c x) :
     Stable_d (fun k => sim_l k (index_l c) x) (eval_l c x) := by
   induction c generalizing x with
   | zero | succ | left | right => balance [delay_m, pure_m]
@@ -127,10 +127,10 @@ private theorem stable_m (c : code_m) (x : Nat) :
         exact bind_m ih (hq _)
     simpa only [a, pair_unpair_l, eval_l] using step (snd_l x)
 
-theorem sound_m (k : Nat) (c : code_m) (x : Nat) (h : sim_l k (index_l c) x ≠ 0) :
+theoremₛ sound_m (k c x) (h : sim_l k (index_l c) x ≠ 0) :
     sim_l k (index_l c) x = eval_l c x+1 := ((stable_m c x).1 k).resolve_left h
 
-theorem complete_m (c : code_m) (x : Nat) :
+theoremₛ complete_m (c x) :
     ∃ b, ∀ k, b ≤ k → sim_l k (index_l c) x = eval_l c x+1 := (stable_m c x).2
 
 end YesMetaZFC.Logic.Arithmetic.Recursive.Universal

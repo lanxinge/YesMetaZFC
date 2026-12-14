@@ -15,7 +15,7 @@ open Definitional.Project Internal LargeCardinal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} {ω κ X U : M.Domain}
 
-theorem Dj_stage_d.sample_succ_l (C : M.Models ZFC) (hw : M.IsOmega ω)
+theoremₛ Dj_stage_d.sample_succ_l (C : M.Models ZFC) (hw : M.IsOmega ω)
     (st : Dj_stage_d κ X U) (sample : Nm_sample_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) ω κ U) :
     ∃ d Y W j, Dj_succ_d κ X U d Y W j := by
   let Z := ZFC.models_zf_l C
@@ -37,7 +37,7 @@ theorem Dj_stage_d.sample_succ_l (C : M.Models ZFC) (hw : M.IsOmega ω)
 private set_predicate Dj_diag_d / dj_diag_m (n B E a) in M :=
   ⟪∀ s ∈ B, Fn0_d(n,a,s) → ∃ t ∈ E, Ra_fs_append_d(n,s,t,a)⟫
 
-private theorem dj_diag_delta_l {n} (d B E a : Term n) : (dj_diag_m d B E a).IsDelta0 :=
+private theoremₛ dj_diag_delta_l {n} (d B E a : Term n) : (dj_diag_m d B E a).IsDelta0 :=
   .forallMem _ (.imp (fn0_delta_l ..) (.existsMem _ (ra_fs_append_delta_l ..)))
 
 section
@@ -47,8 +47,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 include Z in
-private theorem Dj_succ_d.diag_l {b Y V f n B E : M.Domain} (hw : M.IsOmega ω)
-    (st : Dj_stage_d κ X U) (next : Dj_succ_d κ X U b Y V f) (hn : M.mem n ω)
+private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ X U b Y V f) (hn : M.mem n ω)
     (bx : M.mem B X) (ex : M.mem E X)
     (rows : ∀ s, M.mem s B → ∃ A, M.mem A X ∧ M.MemberSubset A κ ∧ M.mem A U ∧ Ra_last_row_d κ A E n s) :
     ∃ D, M.mem D U ∧ ∀ i, M.mem i D → Dj_diag_d n B E i := by
@@ -107,9 +106,8 @@ private theorem Dj_succ_d.diag_l {b Y V f n B E : M.Domain} (hw : M.IsOmega ω)
     fun i hi => (read B E i).mp ((sep i).mp hi).2⟩
 
 /-- 末截面大且好前缀在某个大集上齐次，则原集在一个大集上齐次。 -/
-theorem Ra_last_table_d.extend_l {b Y V f n m P E H J B : M.Domain}
-    (hw : M.IsOmega ω) (st : Dj_stage_d κ X U) (next : Dj_succ_d κ X U b Y V f)
-    (hn : M.mem n ω) (nm : M.SuccessorOf m n) (bx : M.mem B X) (ex : M.mem E X)
+theoremₛ Ra_last_table_d.extend_l {b Y V f n m P E H J B}
+    (hw st next hn) (nm : M.SuccessorOf m n) (bx ex)
     (sub : M.MemberSubset H X) (cut : Ra_cut_d U H J)
     (tab : Ra_last_table_d κ n P E H J B) (large : Nm_large_d Z n B U) : Nm_large_d Z m E U := by
   obtain_dep ⟨D, du, all⟩ := next.diag_l Z hw st hn bx ex (by
@@ -133,8 +131,8 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 反向只用源层的正则性、尾集和二元交。 -/
-theorem Ra_last_table_d.measure_l {n m P E H J B : M.Domain}
-    (hw : M.IsOmega ω) (st : Dj_stage_d κ X U) (sample : Nm_sample_d I ω κ U)
+theoremₛ Ra_last_table_d.measure_l {n m P E H J B}
+    (hw st sample)
     (hn : M.mem n ω) (nm : M.SuccessorOf m n) (space : M.IsFunctionSpace I P n κ)
     (bx : M.mem B X) (ex : M.mem E X) (sub : M.MemberSubset H X) (cut : Ra_cut_d U H J)
     (tab : Ra_last_table_d κ n P E H J B) : Nm_large_d Z m E U ↔ Nm_large_d Z n B U := by

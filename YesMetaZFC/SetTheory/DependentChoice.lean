@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.SetTheory.Ord.Natural
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 集合关系的内部选择与依赖递归
 
@@ -14,57 +14,42 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 每个全定义集合关系包含一个同定义域的集合编码函数。 -/
-theorem uniformize_l (hZFC : M.Models ZFC) {X Y R : M.Domain}
+theoremₛ uniformize_l (hZFC : M.Models ZFC) {X Y R}
     (ht : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ M.PairMember I x y R) :
     ∃ F, M.IsSetFunctionFromTo I F X Y ∧
       ∀ x y, M.PairMember I x y F → M.PairMember I x y R := by
   let hZF := models_zf_l hZFC
   obtain_dep ⟨C, hC⟩ := selector_l hZFC I Y
-  let ρ : Env M 3 := ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push Y).push C
-  let φ : BinarySchema 3 := {
-    code := closedₛ .existsE (.conj (.forallE (.iff (.mem .newest (.bound 1))
-      (.conj (.mem .newest (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 6)))))
-      (.conj (.mem (.bound 1) .newest) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3)))) }
-  have hφ x y : φ.denote ρ x y ↔ ∃ T,
-      (∀ z, M.mem z T ↔ M.mem z Y ∧ M.PairMember I x z R) ∧
-        M.mem y T ∧ M.PairMember I T y C := by
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_orderedPairMem_iff I]
-    rfl
-  have htotal x (hx : M.mem x X) : ∃ y, φ.denote ρ x y := by
-    let ψ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
-    obtain_dep ⟨T, hT⟩ := ZF.separation_exists_d hZF ψ
-      ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push x) Y
-    have hT z : M.mem z T ↔ M.mem z Y ∧ M.PairMember I x z R := by
-      rw [hT z]
-      simp only [schema_read, ψ, Formula.satisfies_orderedPairMem_iff I]
-      rfl
+  obtainₛ F, hF, he := ⟪x ∈ X ↦ y ∈ Y | ∃ T, (∀ z, z ∈ T ↔ z ∈ Y ∧ ⟨x, z⟩[_] ∈ R) ∧ y ∈ T ∧ ⟨T, y⟩[_] ∈ C⟫ using I
+  case total =>
+    intro x hx
+    obtainₛ T, hT := ⟪z ∈ Y | ⟨x, z⟩[_] ∈ R⟫ using I
     obtain_dep ⟨y, hy, hc, _⟩ := hC T (fun z hz => ((hT z).mp hz).1)
       ((ht x hx).elim fun y hy => ⟨y, (hT y).mpr hy⟩)
-    exact ⟨y, (hφ x y).mpr ⟨T, hT, hy, hc⟩⟩
-  obtain_dep ⟨F, hF, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ htotal (by
+    exact ⟨y, ⟨T, hT, hy, hc⟩⟩
+  case unique =>
     intro x hx y z hy hz
-    obtain_dep ⟨T, hT, hy, hcy⟩ := (hφ x y).mp hy
-    obtain_dep ⟨V, hV, hz, hcz⟩ := (hφ x z).mp hz
+    obtain_dep ⟨T, hT, hy, hcy⟩ := hy
+    obtain_dep ⟨V, hV, hz, hcz⟩ := hz
     have he := hZFC.1.eq_of_same_members V T (fun w => (hV w).trans (hT w).symm)
     subst V
     obtain_dep ⟨a, _, _, hu⟩ := hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩
-    balance [Eq.trans, hu, (hu z hz hcz).symm]) (by
+    balance [Eq.trans, hu, (hu z hz hcz).symm]
+  case bound =>
     intro x y _ hy
-    obtain_dep ⟨T, hT, hy, _⟩ := (hφ x y).mp hy
-    exact ((hT y).mp hy).1)
+    obtain_dep ⟨T, hT, hy, _⟩ := hy
+    exact ((hT y).mp hy).1
   refine ⟨F, hF, fun x y hxy => ?_⟩
-  obtain_dep ⟨T, hT, hy, _⟩ := (hφ x y).mp ((he x y).mp hxy).2
+  obtain_dep ⟨T, hT, hy, _⟩ := ((he x y).mp hxy).2
   exact ((hT y).mp hy).2
 
 /-- 对实际二元公式直接构造内部选择函数，目标界由调用处给出的集合承载。 -/
-theorem uniformize_formula_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
-    {X Y : M.Domain} (ht : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.denote ρ x y) :
+theoremₛ uniformize_formula_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
+    {X Y} (ht : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.denote ρ x y) :
     ∃ F, M.IsSetFunctionFromTo I F X Y ∧ ∀ x y, M.PairMember I x y F → φ.denote ρ x y := by
   let hZF := models_zf_l hZFC
-  obtain_dep ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) X Y
-  obtain_dep ⟨W, hW⟩ := KP.exists_union (ZF.modelsKP hZF) P
+  obtainₛ P, hP := ⟪{X, Y}⟫
+  obtainₛ W, hW := ⟪⋃P⟫
   have hx x (hx : M.mem x X) : M.mem x W := (hW x).mpr ⟨X, (hP X).mpr (Or.inl rfl), hx⟩
   have hy y (hy : M.mem y Y) : M.mem y W := (hW y).mpr ⟨Y, (hP Y).mpr (Or.inr rfl), hy⟩
   obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
@@ -84,7 +69,7 @@ noncomputable def iter_m (𝒞 : OrderedPairConvention) : BinarySchema 2 where
         (next_m 𝒞 (.bound 4) (.bound 3) .newest (.bound 1))))
       (Formula.isLimitLengthSequenceWithUnion 𝒞 (.bound 1) .newest))
 
-theorem iter_sat_l (hE : Extensional M) (ρ : Env M 2) (s x : M.Domain) :
+theoremₛ iter_sat_l (hE : Extensional M) (ρ : Env M 2) (s x : M.Domain) :
     (iter_m 𝒞).denote ρ s x ↔ M.IsZeroSuccessorLimitStep I
       (fun x => x = ρ.bound 0) (Next_d I (ρ.bound 1) (ρ.bound 0)) s x := by
   simp only [iter_m, schema_eval, Structure.IsZeroSuccessorLimitStep, next_m, Next_d,
@@ -96,7 +81,7 @@ theorem iter_sat_l (hE : Extensional M) (ρ : Env M 2) (s x : M.Domain) :
   rfl
 
 /-- 内部自映射从任意初值出发，产生沿模型自身 ω 迭代的函数图。 -/
-theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
+theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
     (hF : M.IsSetFunctionFromTo I F X X) (ha : M.mem a X) :
     ∃ g, M.IsSetFunctionFromTo I g ω X ∧
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e a g) ∧
@@ -143,16 +128,8 @@ theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
     · exact False.elim (hsl.not_limitLength hZF.1 hy)
   have htarget : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x g → M.mem x X := by
     apply hω.induction (fun i => ∀ x, M.PairMember I i x g → M.mem x X)
-    · let φ : UnarySchema 2 := {
-        code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-          (.mem .newest (.bound 3))) }
-      obtain_dep ⟨T, hT⟩ := ZF.separation_exists_d hZF φ
-        ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push g) ω
-      refine ⟨T, fun i => ?_⟩
-      rw [hT i]
-      simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-        Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
-      rfl
+    · obtainₛ T, hT := ⟪i ∈ ω | ∀ y, ⟨i, y⟩[_] ∈ g → y ∈ X⟫ using I
+      exact ⟨T, hT⟩
     · intro e he x hx
       exact hz e he x hx ▸ ha
     · intro i hi ih j hij y hy
@@ -171,8 +148,8 @@ theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
     exact hs i j x y hij hx hy (htarget i ((hg.1.2.2 i).mpr ⟨x, hx⟩) x hx)
 
 /-- 原 ZFC 对任意内部全定义关系证明依赖选择，不需要额外 DC 合同。 -/
-theorem dependent_choice_l (hZFC : M.Models ZFC) {ω X R a : M.Domain}
-    (hω : M.IsOmega ω) (ha : M.mem a X)
+theoremₛ dependent_choice_l (hZFC) {ω X R a}
+    (hω ha)
     (ht : ∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.PairMember I x y R) :
     ∃ g, M.IsSetFunctionFromTo I g ω X ∧
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e a g) ∧
@@ -183,7 +160,7 @@ theorem dependent_choice_l (hZFC : M.Models ZFC) {ω X R a : M.Domain}
   exact ⟨g, hg, hz, fun i j x y hij hx hy => hFR x y (hs i j x y hij hx hy)⟩
 
 /-- 内部满射的纤维选择给出反向基数不等式。 -/
-theorem surjection_bound_l (hZFC : M.Models ZFC) {F X Y}
+theoremₛ surjection_bound_l (hZFC) {F X Y}
     (hf : M.IsSetFunctionFromTo I F X Y) (hs : M.IsSetSurjectiveOnto I F X Y) : M.CardinalLessOrEqual I Y X := by
   let φ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩

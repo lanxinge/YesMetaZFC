@@ -21,7 +21,7 @@ local_alias "𝒩" => rt_model_l N nn
 include limit rank
 
 /-- 两个低秩坐标集上的每一张函数图都属于同一窗口。 -/
-theorem cw_function_rank_l {A B f : M.Domain} (hA : M.mem A V) (hB : M.mem B V)
+theoremₛ cw_function_rank_l {A B f} (hA : M.mem A V) (hB : M.mem B V)
     (fn : M.IsSetFunctionFromTo I f A B) : M.mem f V := by
   obtain_dep ⟨C,hC,ac,bc⟩ := v_joint_bound_l I rank hA hB
   exact v_relation_mem_l I rank limit hC (fun p hp => by
@@ -32,7 +32,7 @@ theorem cw_function_rank_l {A B f : M.Domain} (hA : M.mem A V) (hB : M.mem B V)
 include cover trans
 
 /-- 可数性的见证图由窗口回收；反向只用传递性读取原图。 -/
-theorem cw_countable_absolute_l {d} (ρ : Env 𝒩 d) (a w : Term d)
+theoremₛ cw_countable_absolute_l {d} (ρ : Env 𝒩 d) (a w : Term d)
     (ha : M.mem (a.eval ρ).val V) (hw : M.mem (w.eval ρ).val V) :
     Formula.satisfies ρ (Formula.cardinalLessOrEqual kpair_convention_l a w) ↔
       M.CardinalLessOrEqual I (a.eval ρ).val (w.eval ρ).val := by
@@ -42,8 +42,8 @@ theorem cw_countable_absolute_l {d} (ρ : Env 𝒩 d) (a w : Term d)
     ⟨⟨f,by balance [cover, cw_function_rank_l, hf.1]⟩,hf⟩⟩
 
 /-- 完整有限列空间的定义在覆盖窗口的目标中保持，不截断内部 ω。 -/
-theorem cw_fseq_absolute_l {ω : M.Domain} (hwV : M.mem ω V)
-    {d} (ρ : Env 𝒩 d) (w x s : Term d) (hw : (w.eval ρ).val = ω)
+theoremₛ cw_fseq_absolute_l {ω} (hwV : M.mem ω V)
+    {d} (ρ) (w x s : Term d) (hw : (w.eval ρ).val = ω)
     (hx : M.mem (x.eval ρ).val V) :
     Formula.satisfies ρ (fseq_space_m (𝒞 := kpair_convention_l) w x s) ↔
       Fseq_space_d I ω (x.eval ρ).val (s.eval ρ).val := by
@@ -65,9 +65,9 @@ theorem cw_fseq_absolute_l {ω : M.Domain} (hwV : M.mem ω V)
       fun ⟨n,hn,fn⟩ => (h f.val).mpr ⟨n.val,hn,fn⟩⟩
 
 /-- 原 club 闭性公式的每个有限输入都实际属于目标。 -/
-theorem cw_closed_absolute_l {ω : M.Domain} (hwV : M.mem ω V)
-    {d} (ρ : Env 𝒩 d) (w f a : Term d) (hw : (w.eval ρ).val = ω)
-    (ha : M.mem (a.eval ρ).val V) :
+theoremₛ cw_closed_absolute_l .. (hwV)
+    {d} (ρ) (w f a : Term d) (hw : (w.eval ρ).val = ω)
+    (ha) :
     Formula.satisfies ρ (fs_closed_m (𝒞 := kpair_convention_l) w f a) ↔
       Fs_closed_d I ω (f.eval ρ).val (a.eval ρ).val := by
   simp only [fs_closed_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
@@ -86,9 +86,8 @@ theorem cw_closed_absolute_l {ω : M.Domain} (hwV : M.mem ω V)
   · exact fun closed n s x hn fn edge => closed n.val s.val x.val hn fn edge
 
 /-- 所有 club 函数图均落在窗口中，故原平稳公式的全称检验没有遗漏。 -/
-theorem cw_stationary_absolute_l {ω : M.Domain} (hω : M.IsOmega ω) (hwV : M.mem ω V)
-    {d} (ρ : Env 𝒩 d) (w x s a : Term d) (hw : (w.eval ρ).val = ω)
-    (hx : M.mem (x.eval ρ).val V) :
+theoremₛ cw_stationary_absolute_l .. (hω : M.IsOmega ω) (hwV) (ρ w x s a) (hw : (w.eval ρ).val = ω)
+    (hx) :
     Formula.satisfies ρ (fs_stationary_m (𝒞 := kpair_convention_l) w x s a) ↔
       Fs_stationary_d I ω (x.eval ρ).val (s.eval ρ).val (a.eval ρ).val := by
   have subset {k} (η : Env 𝒩 k) (p q : Term k) :=
@@ -121,9 +120,8 @@ theorem cw_stationary_absolute_l {ω : M.Domain} (hω : M.IsOmega ω) (hwV : M.m
       exact ⟨t, hz, (close F t (h.2.1 z hz)).mpr closed⟩
 
 /-- 可数点平稳性的完整双向绝对性，同时覆盖 club 图和各点的计数图。 -/
-theorem cw_countable_stationary_l {ω : M.Domain} (hω : M.IsOmega ω) (hwV : M.mem ω V)
-    {d} (ρ : Env 𝒩 d) (w x s a : Term d) (hw : (w.eval ρ).val = ω)
-    (hx : M.mem (x.eval ρ).val V) :
+theoremₛ cw_countable_stationary_l .. (hω hwV) (ρ w x s a) (hw : (w.eval ρ).val = ω)
+    (hx) :
     Formula.satisfies ρ (cs_stationary_m (𝒞 := kpair_convention_l) w x s a) ↔
       Cs_stationary_d I ω (x.eval ρ).val (s.eval ρ).val (a.eval ρ).val := by
   rw [cs_stationary_m,Formula.satisfies_conj_iff,
@@ -145,7 +143,7 @@ theorem cw_countable_stationary_l {ω : M.Domain} (hω : M.IsOmega ω) (hwV : M.
     exact (count z hz).mpr (h z.val hz)
 
 /-- 窗口以下的实际秩历史与目标内部的相对历史精确一致。 -/
-theorem cw_rank_absolute_l {d} (ρ : Env 𝒩 d) (a b : Term d)
+theoremₛ cw_rank_absolute_l .. (ρ) (a b : Term d)
     (ha : M.mem (a.eval ρ).val ℓ) :
     Formula.satisfies ρ (v_sigma_m a b) ↔ V_d I (a.eval ρ).val (b.eval ρ).val := by
   rw [vr_sat_l (ZF.modelsKP hZF) trans nn]

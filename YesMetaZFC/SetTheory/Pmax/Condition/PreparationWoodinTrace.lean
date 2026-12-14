@@ -17,7 +17,7 @@ private set_predicate Co_trace_dense_d / co_trace_dense_m (B R z b κ k s D) in 
   ⟪∀ p, p ∈ D ↔ p ∈ B ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(p,z) ∧
     Co_trace_decides_d(B,R,z,b,κ,k,s,p)⟫
 
-private theorem co_trace_dense_l (Z : M.Models ZF) {B R z b κ k s D : M.Domain}
+private theoremₛ co_trace_dense_l (Z : M.Models ZF) {B R z b κ k s D}
     (O : Cond_order_d M B R z) (ck : Check_d M b κ k)
     (read : Co_trace_dense_d B R z b κ k s D) : Dense_set_d M B R z D := by
   classical
@@ -47,8 +47,8 @@ noncomputable def Co_trace_shell_d (ZM : M.Models ZF) (X κ B R z b : M.Domain) 
 
 /-- 一个地面俱乐部同时对序数检查名、名称的判定稠密集及被决定的序数闭合。
     因此外层主条件在每个接受它的泛型中都把名称池的旧序数值压回原壳。 -/
-theorem co_trace_club_l {ω κ B R z b k K C : M.Domain}
-    (hw : M.IsOmega ω) (O : Cond_order_d M B R z) (bB : M.mem b B) (ck : Check_d M b κ k)
+theoremₛ co_trace_club_l {ω κ B R z b k K C}
+    (hw : M.IsOmega ω) (O) (bB : M.mem b B) (ck)
     (κK : M.MemberSubset κ K) (sets : ∀ D, M.MemberSubset D B → M.mem D K)
     (checkK : ∀ β t, M.mem β κ → Check_d M b β t → M.mem t K)
     (club : Cc_club_d I ω K C) :
@@ -84,20 +84,7 @@ theorem co_trace_club_l {ω κ B R z b k K C : M.Domain}
     obtain_dep ⟨u,uX,bu⟩ := (h₃ X XC).2 β β βX βX ⟨t,checkK β t βκ bt,(check β t).mpr bt⟩
     exact ⟨u,uX,(check β u).mp bu⟩
   · intro p master G g pg E e ei ef ev β s βκ sX vs
-    let σ₀ := ρ.push s
-    let φ₀ : UnarySchema 7 :=
-      {code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
-        (co_trace_decides_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-          (.bound 6) (.bound 7) (.bound 1) .newest)}
-    obtain_dep ⟨D,d⟩ := ZF.separation_exists_d Z φ₀ σ₀ B
-    have cert : Co_trace_dense_d B R z b κ k s D := fun a => (d a).trans
-      (and_congr_right fun _ => by
-        apply (UnarySchema.read_open _ _ σ₀ a).trans
-        exact (Formula.satisfies_conj_iff (σ₀.push a) (.neg (Formula.extensionalEq .newest (.bound 4))) _).trans
-          (and_congr ((Formula.satisfies_neg_iff ..).trans
-            (not_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..)))
-            (co_trace_decides_sat_l Z.1 _ (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-              (.bound 6) (.bound 7) (.bound 1) .newest)))
+    obtainₛ D, cert := ⟪a ∈ B | a ≠ z ∧ Co_trace_decides_d(B, R, z, b, κ, k, s, a)⟫
     obtain_dep ⟨U,uX,u⟩ := (h₁ X x₁).2 s s sX sX
       ⟨D,sets D (fun a aD => ((cert a).mp aD).1),(read s D).mpr cert⟩
     obtain_dep ⟨q,qX,qU,qg⟩ := mstr_generic_l Z g pg master uX
@@ -117,16 +104,16 @@ theorem co_trace_club_l {ω κ B R z b k K C : M.Domain}
 
 /-- 同一目标泛型中的两份实际名称池具有同一精确迹。下界使用固定的低秩检查名，
     上界通过名称商的成员满嵌入回到原主条件。 -/
-theorem co_woodin_trace_value_l
-    {ω δ η L A R B V N S F i δ' W H X X₀ : M.Domain}
-    (hw : M.IsOmega ω)
+theoremₛ co_woodin_trace_value_l
+    {ω δ η L A R B V N S F i δ' W H X X₀}
+    (hw)
     (rank : V_d I η A) (lim : M.IsLimitOrdinal η)
     (rankL : V_d I L V) (limL : M.IsLimitOrdinal L) (δL : M.mem δ L)
     (rδ : M.IsRegularCardinal I δ)
     (rankδ : V_d I δ W) (WH : M.MemberSubset W H)
     (strong : Wd_closed_strength_d Z ω δ L A R B V N S F i δ')
     (ny : Nonempty {x // M.mem x N}) (ZE : (rt_model_l N ny).Models ZF)
-    {C U t k a X' Y : (rt_model_l N ny).Domain}
+    {C U t k a X' Y}
     (empty : ∀ x, ¬ M.mem x t.val)
     (κδ : M.mem k.val δ) (aκ : M.mem a.val k.val)
     (image : Rd_entry_d X₀ X'.val i) (sub : (rt_model_l N ny).MemberSubset X' Y)
@@ -135,7 +122,7 @@ theorem co_woodin_trace_value_l
     (trace : ∀ β, M.mem β k.val → (M.mem β X ↔ M.mem β a.val))
     (checks : ∀ β, M.mem β X → M.mem β k.val → ∃ s, M.mem s X ∧ Check_d M t.val β s)
     (O : Cond_order_d M C.val U.val C.val)
-    {G : M.Domain → Prop} (g : Generic_d M C.val U.val C.val G) (tg : G t.val)
+    {G} (g : Generic_d M C.val U.val C.val G) (tg : G t.val)
     (upper :
       let D := extension_l M Z C.val U.val C.val G
       ∀ e : M.Domain → D.Domain, Function.Injective e →

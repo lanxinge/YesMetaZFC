@@ -41,14 +41,14 @@ noncomputable instance pure_set_quotation_numbering : QuotationNumbering ℒ whe
     rfl
 
 @[simp]
-theorem pure_set_relation_kind :
+theoremₛ pure_set_relation_kind :
     pure_set_quotation_numbering.relation_kind
         SetTheory.RelationSymbol.membership =
       QuotationRelationKind.membership :=
   rfl
 
 @[simp]
-theorem pure_set_relation_number :
+theoremₛ pure_set_relation_number :
     pure_set_quotation_numbering.relation_number
         SetTheory.RelationSymbol.membership = 0 :=
   rfl

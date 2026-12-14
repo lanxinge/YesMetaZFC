@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.CCC.Basic
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.SetTheory.KP.Kuratowski
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 可数链条件的基数界反射
 
@@ -28,15 +28,15 @@ set_predicate Collision_d / collision_m (B R z b f X Y p) in M :=
 variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z)
 include O
 
-theorem value_lower_l (b f x y : M.Domain) : Lower_d M B R z (fun p => Value_d M B R z b f p x y) := by
+theoremₛ value_lower_l (b f x y : M.Domain) : Lower_d M B R z (fun p => Value_d M B R z b f p x y) := by
   rintro p q hp hq ⟨a, s, ha, hs, hmem⟩
   exact ⟨a, s, ha, hs, (regular_mem_l O s f).1 p q hp hq hmem⟩
 
-theorem value_truth_l (hZF : M.Models ZF) {U : M.Domain → Prop} (hU : Generic_d M B R z U)
+theoremₛ value_truth_l (hZF : M.Models ZF) {U} (hU : Generic_d M B R z U)
     {b f} (hb : U b) (e : M.Domain → (extension_l M hZF B R z U).Domain)
     (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    {F} (hf : Qval_d M B R z U f F) (x y : M.Domain) :
+    {F} (hf : Qval_d M B R z U f F) (x y) :
     (∃ p, U p ∧ Value_d M B R z b f p x y) ↔
       Entry_d (extension_l M hZF B R z U) (e x) (e y) F := by
   let E := extension_l M hZF B R z U
@@ -51,10 +51,10 @@ theorem value_truth_l (hZF : M.Models ZF) {U : M.Domain → Prop} (hU : Generic_
     exact_pack ⟨p, hp, a, s, ha, hs, hmem⟩
 
 /-- 在实际良基弱源上，从规范有序对名直接读取真实求值图的条目。 -/
-theorem value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (wf : _root_.WellFounded M.mem)
-    {U : M.Domain → Prop} (g : Generic_d M B R z U) {b t : M.Domain} (gb : U b)
-    {A : SmallGraph.SG_set.{u}} (val : Val_d M B U t A) (x y : M.Domain) :
+    {U} (g : Generic_d M B R z U) {b t} (gb : U b)
+    {A} (val : Val_d M B U t A) (x y) :
     (∃ p, U p ∧ Value_d M B R z b t p x y) ↔
       Entry_d SmallGraph.sg_structure (ground_map_l M wf x) (ground_map_l M wf y) A := by
   let i := ground_map_l M wf
@@ -78,7 +78,7 @@ theorem value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact_pack ⟨p,hp,d,s,dc,check,hp'⟩
 
 /-- 排除碰撞的一个条件下，每个旧值的可能原像集合在地模型内可数。 -/
-theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
+theoremₛ ccc_fiber_l (hZFC : M.Models ZFC) {ω}
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
     {b f p X Y x D} (hp : M.mem p B) (hx : M.mem x X)
     (hn : Neg_d M B R z (Collision_d M B R z b f X Y) p)
@@ -112,7 +112,7 @@ theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
       ((hD v).mp (hg.input_mem_of_pairMember hv)).1, hyv,
       value_lower_l O b f y x q w hqp.1 hwq (hgq hy).2,
       value_lower_l O b f v x r w hrp.1 ⟨hwq.1, hwq.2.1, hwr⟩ (hgq hv).2⟩
-  obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hg.1 hg.2.1
+  obtainₛ A, hA := ⟪ranₛ(g)⟫
   have hanti : Antichain_d M B R z A := by
     refine ⟨fun q hq => ?_, fun q r hq hr hqr => ?_⟩
     · obtain_dep ⟨y, hy⟩ := (hA q).mp hq
@@ -137,8 +137,8 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include hZFC hU
 
 /-- 反链大小有界时，旧集合的新小子集有实际地模型覆盖；界允许超过内部 ω。 -/
-theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
-    (hc : Ccc_d M I μ B R z) (hb : U b) (hμκ : M.CardinalLessOrEqual I μ κ)
+theoremₛ ccc_set_cover_l {μ κ X A W b} {T}
+    (hc : Ccc_d M I μ B R z) (hb) (hμκ : M.CardinalLessOrEqual I μ κ)
     (hA : M.CardinalLessOrEqual I A κ) (hW : M.IsCartesianProduct I W κ κ)
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
@@ -173,9 +173,7 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, binary_pred_sat_l]
     rfl
-  obtain_dep ⟨Y, hY'⟩ := ZF.separation_exists_d hZF ψ (δ.push A) X
-  have hY y : M.mem y Y ↔ M.mem y X ∧ ∃ x, M.mem x A ∧ φ.denote δ x y :=
-    (hY' y).trans (and_congr_right fun _ => hψ y)
+  obtainₛ Y, hY := ⟪y ∈ X | hψ(y)⟫
   have hbound : M.CardinalLessOrEqual I Y W := by
     apply ZFC.cover_bound_l I hZFC φ δ hA hW
     · intro x hx D hD
@@ -198,32 +196,26 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
     value_lower_l O b f x a q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hqv⟩⟩, rfl⟩
 
 /-- 扩张中的旧集合单射给出地模型内的 κ² 基数界。 -/
-theorem ccc_injection_bound_l {ω κ X Y W b}
-    (hc : Ccc_d M I ω B R z) (hb : U b) (hωκ : M.CardinalLessOrEqual I ω κ)
-    (hX : M.CardinalLessOrEqual I X κ) (hW : M.IsCartesianProduct I W κ κ)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
+theoremₛ ccc_injection_bound_l {ω κ X Y W b}
+    (hc hb) (hωκ : M.CardinalLessOrEqual I ω κ)
+    (hX : M.CardinalLessOrEqual I X κ) (hW e hi he hv)
     {F} (hf : (E).IsSetInjectionFromTo J F (e Y) (e X)) : M.CardinalLessOrEqual I Y W := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨A, _, hA, hYA⟩ := ccc_set_cover_l O hZFC hU hc hb hωκ hX hW e hi he hv
     (show (E).MemberSubset (e Y) (e Y) from fun _ h => h) ⟨F, hf⟩
-  obtain_dep ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset Y A from
+  obtainₛ G, hG := ⟪Y ↪ A⟫ using I via (show M.MemberSubset Y A from
     fun y hy => (image_member_l e hi he).mp (hYA (e y) ((image_member_l e hi he).mpr hy)))
   obtain_dep ⟨K, hK⟩ := hA
   balance [ZF.exists_compositionInjection]
 
 /-- 可数链条件反射到任意旧无限基数的基数上界。 -/
-theorem ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc : Ccc_d M I ω B R z)
-    (hκ : M.IsInfiniteCardinal I ω κ) (hb : U b)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
+theoremₛ ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc)
+    (hκ : M.IsInfiniteCardinal I ω κ) (hb e hi he hv)
     (h : (E).CardinalLessOrEqual J (e Y) (e κ)) : M.CardinalLessOrEqual I Y κ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I κ κ
+  obtainₛ W, hW := ⟪κ × κ⟫ using I
   obtain_dep ⟨F, hF⟩ := h
-  obtain ⟨i, hiκ⟩ := ZF.exists_identityBijection hZF I κ
+  obtainₛ i, hiκ := ⟪idₛ(κ)⟫ using I
   obtain_dep ⟨g, hg⟩ := ccc_injection_bound_l O hZFC hU hc hb hκ.2 ⟨i, hiκ.1⟩ hW e hi he hv hF
   obtain_dep ⟨k, hk⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hκ.1, Structure.Equinumerous.refl hZF I κ⟩ hW
@@ -231,11 +223,7 @@ theorem ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc : Ccc_d M I 
   balance [ZF.exists_compositionInjection]
 
 /-- 保持每个旧无限基数；有限候选由扩张自己的 ω 基数性排除。 -/
-theorem ccc_infinite_cardinal_l {ω κ b} (hω : M.IsOmega ω) (hc : Ccc_d M I ω B R z)
-    (hκ : M.IsInfiniteCardinal I ω κ) (hb : U b)
-    (e : M.Domain → (E).Domain) (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) :
+theoremₛ ccc_infinite_cardinal_l {ω κ b} (hω hc hκ hb e hi he hv) :
     (E).IsInfiniteCardinal J (e ω) (e κ) := by
   let hZF := ZFC.models_zf_l hZFC
   have hE := preserves_zf_l O hZF hU

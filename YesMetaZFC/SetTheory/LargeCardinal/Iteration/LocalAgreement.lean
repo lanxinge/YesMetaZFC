@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F P : M.Domain}
+theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F P}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
@@ -59,7 +59,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_local_apply_agree_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F : M.Domain}
+theoremₛ it_local_apply_agree_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)

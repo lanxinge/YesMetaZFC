@@ -19,16 +19,14 @@ private set_predicate Sp_cap_out_d / sp_cap_out_m (ω D n b) in M using I :=
   ⟪b ∈ ω ∧ Sp_cap_min_d(D, n, b)⟫
 
 /-- 由有限初段的全部包产生单调且严格高于自身的右端点。 -/
-private theorem sp_cap_l (Z : M.Models ZF) {ω P D} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
+private theoremₛ sp_cap_l (Z : M.Models ZF) {ω P D} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf P ω)
     (hD : M.IsSetFunctionFromTo I D ω P) (fin : ∀ i T, M.PairMember I i T D → Finite_d I ω T) :
     ∃ f, M.IsSetFunctionFromTo I f ω ω ∧ Ev_nondec_d I f ∧
       ∀ i b, M.PairMember I i b f → Sp_cap_d I D i b := by
   let K := ZF.modelsKP Z
   let o := hω.isOrdinal K
-  let φ : BinarySchema 2 := {code := closedₛ (sp_cap_out_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push D
-  have read i b : φ.denote ρ i b ↔ Sp_cap_out_d I ω D i b := readₛ sp_cap_out_sat_l I Z.1 ..
-  obtain ⟨f, hf, ff⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω) (by
+  obtainₛ f, hf, ff := ⟪i ∈ ω ↦ b ∈ ω | Sp_cap_out_d(ω, D, i, b)⟫ using I
+  case total =>
     intro i hi
     obtain ⟨j, hj, hjw⟩ := hω.1.2 i hi
     obtain ⟨S, hs, h⟩ := fe_prefix_range_l I Z hω hjw hD
@@ -59,15 +57,17 @@ private theorem sp_cap_l (Z : M.Models ZF) {ω P D} (hω : M.IsOmega ω) (hP : M
       · exact e.symm ▸ hc
       · balance [o.transitive]
       · exact (min c h' ((sat c).mpr h)).elim
-    exact ⟨d, (read i d).mpr ⟨hdw, (sat d).mp hd, fun k hk h => min k hk ((sat k).mpr h)⟩⟩) (by
+    exact ⟨d, ⟨hdw, (sat d).mp hd, fun k hk h => min k hk ((sat k).mpr h)⟩⟩
+  case unique =>
     intro i _ b c hb hc
-    have bdata := (read i b).mp hb
-    have cdata := (read i c).mp hc
+    have bdata := hb
+    have cdata := hc
     rcases o.compare_eq_l Z.1 bdata.1 cdata.1 with e | h | h
     · exact e
     · exact (cdata.2.2 b h bdata.2.1).elim
-    · exact (bdata.2.2 c h cdata.2.1).elim) (fun i b _ h => ((read i b).mp h).1)
-  have cap i b (h : M.PairMember I i b f) := ((read i b).mp ((ff i b).mp h).2).2
+    · exact (bdata.2.2 c h cdata.2.1).elim
+  case bound => exact fun i b _ h => h.1
+  have cap i b (h : M.PairMember I i b f) := (((ff i b).mp h).2).2
   refine ⟨f, hf, fun i j b c hij hi hj => ?_, fun i b hi => (cap i b hi).1⟩
   have hc := (cap j c hj).1
   have hbw := hf.output_mem_of_pairMember hi
@@ -101,7 +101,7 @@ private set_predicate Sp_indexed_cut_d / sp_indexed_cut_m (ω p U) in M using I 
 
 
 /-- 严格递增的内部 ω 函数在每个坐标至少达到该坐标。 -/
-private theorem sp_incr_ge_l (Z : M.Models ZF) {ω q i a} (hω : M.IsOmega ω)
+private theoremₛ sp_incr_ge_l (Z) {ω q i a} (hω)
     (hq : M.IsSetFunctionFromTo I q ω ω) (inc : Ev_incr_d I q) (hia : M.PairMember I i a q) :
     Ev_ord_le_d i a := by
   let K := ZF.modelsKP Z
@@ -109,7 +109,7 @@ private theorem sp_incr_ge_l (Z : M.Models ZF) {ω q i a} (hω : M.IsOmega ω)
   have hi := hq.input_mem_of_pairMember hia
   have ha := hq.output_mem_of_pairMember hia
   refine (o.compare_eq_l Z.1 hi ha).elim Or.inr (fun h => Or.inl (h.resolve_right (fun h => ?_)))
-  obtain ⟨r, hr⟩ := ZF.exists_restriction Z I q i
+  obtainₛ r, hr := ⟪q ↾ i⟫ using I
   have rf := hr.isSetFunctionFromTo hq (o.transitive i hi)
   have inj : M.IsSetInjective I r := by
     intro x y b hx hy
@@ -124,8 +124,7 @@ private theorem sp_incr_ge_l (Z : M.Models ZF) {ω q i a} (hω : M.IsOmega ω)
       ⟨inc j i b a hj ((hr.2 j b).mp hb.2).2 hia, hb.2⟩⟩, inj⟩
 
 /-- 同一严格递增函数的不同半开区间没有公共点。 -/
-private theorem sp_window_unique_l (Z : M.Models ZF) {ω q i j a b c d x} (hω : M.IsOmega ω)
-    (hq : M.IsSetFunctionFromTo I q ω ω) (inc : Ev_incr_d I q)
+private theoremₛ sp_window_unique_l (Z) {ω q i j a b c d x} (hω hq inc)
     (h : Sp_window_d I q i a b) (g : Sp_window_d I q j c d)
     (hx : Ev_ord_le_d a x) (hxb : M.mem x b) (hy : Ev_ord_le_d c x) (hxd : M.mem x d) : i = j := by
   let K := ZF.modelsKP Z
@@ -149,8 +148,7 @@ private theorem sp_window_unique_l (Z : M.Models ZF) {ω q i j a b c d x} (hω :
     (fun hl => (hl.elim (fun h' => gap h' h g hxb hy) (fun h' => gap h' g h hxd hx)).elim)
 
 /-- 无界的递增函数族中有一条函数，其无穷多个相邻区间各含一个完整包。 -/
-private theorem sp_good_intervals_l (Z : M.Models ZFC) {ω W P J E D N H} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
+private theoremₛ sp_good_intervals_l (Z : M.Models ZFC) {ω W P J E D N H} (hω hP) (hN : M.IsFunctionSpace I N ω ω)
     (hH : M.MemberSubset H N) (unb : ¬ Ev_bound_d I ω N H) (pack : Sp_spread_d I ω W P J E D) :
     ∃ q G, M.mem q H ∧ ¬ Finite_d I ω G ∧ ∀ i, M.mem i G ↔ M.mem i ω ∧ Sp_good_d I q D i := by
   let z := ZFC.models_zf_l Z
@@ -162,11 +160,7 @@ private theorem sp_good_intervals_l (Z : M.Models ZFC) {ω W P J E D N H} (hω :
   intro no
   refine unb ⟨g, hg, fun q hq => dom q (hH q hq) ?_⟩
   have qf := (hN q).mp (hH q hq)
-  let φ : UnarySchema 2 := {code := closedₛ (sp_good_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => q, fun _ => q⟩ : Env M 1).push D
-  obtain ⟨G, hG⟩ := ZF.separation_exists_d z φ ρ ω
-  have gg i : M.mem i G ↔ M.mem i ω ∧ Sp_good_d I q D i :=
-    (hG i).trans (and_congr_right fun _ => by exact readₛ sp_good_sat_l I z.1 ..)
+  obtainₛ G, gg := ⟪i ∈ ω | Sp_good_d(q, D, i)⟫ using I
   have fin : Finite_d I ω G := Classical.byContradiction (fun h => no ⟨q, G, hq, h, gg⟩)
   obtain ⟨t, ht, bound⟩ := (fe_fin_iff_bound_l I z hω (fun i hi => ((gg i).mp hi).1)).mp fin
   refine ⟨t, ht, fun i hi hit j a b c hj hia hjb hac => ?_⟩
@@ -188,9 +182,7 @@ private theorem sp_good_intervals_l (Z : M.Models ZFC) {ω W P J E D N H} (hω :
   · exact h
 
 /-- 无限多个区间拾到的包在包列中有无界指标。 -/
-private theorem sp_good_positive_l (Z : M.Models ZF) {ω W P J E D q S X} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (qf : M.IsSetFunctionFromTo I q ω ω) (inc : Ev_incr_d I q)
-    (pack : Sp_spread_d I ω W P J E D) (hX : M.MemberSubset X W)
+private theoremₛ sp_good_positive_l (Z : M.Models ZF) {ω W P J E D q S X} (hω hP) (qf : M.IsSetFunctionFromTo I q ω ω) (inc pack) (hX : M.MemberSubset X W)
     (hS : M.MemberSubset S ω) (inf : ¬ Finite_d I ω S)
     (hits : ∀ i a b n T, M.mem i S → Sp_window_d I q i a b →
       M.PairMember I n T D → Sp_interval_d a b T → M.MemberSubset T X)
@@ -230,8 +222,7 @@ private theorem sp_good_positive_l (Z : M.Models ZF) {ω W P J E D q S X} (hω :
 
 
 /-- 引理 4.3：同一个至多 κ 大小的割集族，对两种理想及任意旧 AD 族都能正分裂。 -/
-theorem sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
+theoremₛ sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω hP hN)
     (bOrd : M.IsOrdinal b) (hb : Ev_b_d I ω N b) (hs : Sp_s_d I ω P s)
     (hκ : M.IsInfiniteCardinal I ω κ) (hbκ : M.CardinalLessOrEqual I b κ) (hsκ : M.CardinalLessOrEqual I s κ) :
     ∃ H, M.MemberSubset H P ∧ M.CardinalLessOrEqual I H κ ∧
@@ -246,26 +237,26 @@ theorem sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω : M.I
   let o := hω.isOrdinal K
   obtain ⟨Q, hQN, unb, hQb, inc⟩ := ev_incr_unbounded_l I Z hω hN bOrd hb
   obtain ⟨S, _, split, hSs⟩ := hs.1
-  obtain ⟨Ω, hΩ⟩ := ZF.exists_cartesianProduct z I Q S
-  let φ : BinarySchema 1 := {code := closedₛ (sp_indexed_cut_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  have read p U : φ.denote ρ p U ↔ Sp_indexed_cut_d I ω p U := readₛ sp_indexed_cut_sat_l I z.1 ..
-  obtain ⟨g, hg, map⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := Ω) (target := P) (by
+  obtainₛ Ω, hΩ := ⟪Q × S⟫ using I
+  obtainₛ g, hg, map := ⟪p ∈ Ω ↦ U ∈ P | Sp_indexed_cut_d(ω, p, U)⟫ using I
+  case total =>
     intro p hp
     obtain ⟨q, _, A, _, h⟩ := (hΩ p).mp hp
     let ψ : UnarySchema 2 := {code := closedₛ (sp_cut_point_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
     let η := (⟨fun _ => q, fun _ => q⟩ : Env M 1).push A
     obtain ⟨U, hu⟩ := ZF.separation_exists_d z ψ η ω
-    exact ⟨U, (read p U).mpr ⟨q, A, h, fun x => (hu x).trans
-      (and_congr_right fun _ => by exact readₛ sp_cut_point_sat_l I z.1 ..)⟩⟩) (by
+    exact ⟨U, ⟨q, A, h, fun x => (hu x).trans
+      (and_congr_right fun _ => by exact readₛ sp_cut_point_sat_l I z.1 ..)⟩⟩
+  case unique =>
     intro p _ U V hU hV
-    obtain ⟨q, A, hp, hU⟩ := (read p U).mp hU
-    obtain ⟨q', A', hp', hV⟩ := (read p V).mp hV
+    obtain ⟨q, A, hp, hU⟩ := hU
+    obtain ⟨q', A', hp', hV⟩ := hV
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
-    exact z.1.eq_of_same_members U V (fun x => (hU x).trans (hV x).symm))
-    (fun p U _ h => (hP U).mpr (fun x hx => h.elim fun q h => h.elim fun A h =>
-      ((h.2 x).mp hx).1))
-  obtain ⟨H, hH⟩ := ZF.exists_range_of_setFunction z I hg.1 hg.2.1
+    exact z.1.eq_of_same_members U V (fun x => (hU x).trans (hV x).symm)
+  case bound =>
+    exact fun p U _ h => (hP U).mpr (fun x hx => h.elim fun q h => h.elim fun A h =>
+      ((h.2 x).mp hx).1)
+  obtainₛ H, hH := ⟪ranₛ(g)⟫
   have gr : M.IsSetFunctionFromTo I g Ω H := ⟨hg.1, hg.2.1, fun p hp =>
     (hg.2.2 p hp).imp fun U h => ⟨(hH U).mpr ⟨p, h.2⟩, h.2⟩⟩
   obtain ⟨_, fQ⟩ := hQb
@@ -284,14 +275,14 @@ theorem sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω : M.I
   obtain ⟨A, hA, splitA⟩ := split G hGω hG
   obtain ⟨p, hp⟩ := I.total q A
   obtain ⟨T, _, hpT⟩ := hg.2.2 p ((hΩ p).mpr ⟨q, hq, A, hA, hp⟩)
-  obtain ⟨q', A', hp', cut⟩ := (read p T).mp ((map p T).mp hpT).2
+  obtain ⟨q', A', hp', cut⟩ := ((map p T).mp hpT).2
   obtain ⟨eq, eq'⟩ := I.injective hp' hp
   subst q'
   subst A'
-  obtain ⟨X, hX⟩ := KP.intersection_exists_d K Y T
-  obtain ⟨U, hU⟩ := KP.difference_exists_d K T Y
-  obtain ⟨G₁, g₁⟩ := KP.intersection_exists_d K G A
-  obtain ⟨G₀, g₀⟩ := KP.difference_exists_d K A G
+  obtainₛ X, hX := ⟪z ∈ Y | z ∈ T⟫
+  obtainₛ U, hU := ⟪z ∈ Y | z ∉ T⟫
+  obtainₛ G₁, g₁ := ⟪z ∈ G | z ∈ A⟫
+  obtainₛ G₀, g₀ := ⟪z ∈ G | z ∉ A⟫
   have f := (hN q).mp (hQN q hq)
   refine ⟨T, X, U, (hH T).mpr ⟨p, hpT⟩, hX, hU, ?_, ?_⟩
   · refine sp_good_positive_l I z hω hP f (inc q hq) pack (fun x hx => hY x ((hX x).mp hx).1)

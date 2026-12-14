@@ -17,7 +17,7 @@ variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
 include ei ef
 
 /-- 共同 HC 给出全部实际条件。两侧的条件集和原加强关系图逐成员相等。 -/
-theorem co_pmax_poset_image_l {ω Ω z : N.Domain} {B' R' : M.Domain}
+theoremₛ co_pmax_poset_image_l {ω Ω z} {B' R'}
     (wf : WellFounded M.mem) (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
     (hΩ : N.IsHartogsNumber J Ω ω) (hΩ' : M.IsHartogsNumber I (e Ω) (e ω))
     (cover : ∀ x, Hmem_d I (e Ω) x → ∃ a, e a = x) (zero : ∀ a, ¬ N.mem a z)
@@ -26,7 +26,7 @@ theorem co_pmax_poset_image_l {ω Ω z : N.Domain} {B' R' : M.Domain}
   have wfn : WellFounded N.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
   obtain_dep ⟨B,R,carrier,rel,edges⟩ := co_pmax_relation_l W wfn hw hΩ (z := z)
   have qualify (p : N.Domain) := co_condition_absolute_l W e ei ef CM (p := p) wf hw hw' hΩ' cover zero
-  obtain ⟨f,idω⟩ := ZF.exists_identityBijection Z I (e ω)
+  obtainₛ f, idω := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ'.2 (e ω) (hw'.isOrdinal K)).mpr ⟨f,idω.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw' ⟨ZF.omega_cardinal_l I Z hw',f,idω.1⟩ hΩ'
   obtain_dep ⟨HC,hc⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -77,7 +77,7 @@ theorem co_pmax_poset_image_l {ω Ω z : N.Domain} {B' R' : M.Domain}
 
 include W CM in
 /-- 内层的下降链送入外层，所得下界从同一个偏序载体逐点回收。 -/
-private theorem co_closed_reflect_l {ω B R : N.Domain}
+private theoremₛ co_closed_reflect_l {ω B R}
     (h : Closed_d I (e B) (e R) (e B) (e ω)) : Closed_d J B R B ω := by
   intro f hf
   have entry := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
@@ -105,7 +105,7 @@ private theorem co_closed_reflect_l {ω B R : N.Domain}
 
 include W CM in
 /-- 共同偏序上，内层的原稠密开族在外层仍逐行稠密且向下闭合。 -/
-private theorem co_distributive_reflect_l {ω B R : N.Domain}
+private theoremₛ co_distributive_reflect_l {ω B R}
     (h : Distributive_d (M := M) (e B) (e R) (e B) (e ω)) :
     Distributive_d (M := N) B R B ω := by
   intro F p dense lower pB np
@@ -138,7 +138,7 @@ local_alias "LZ" => InnerModel.Relative.lr_model_zf_l Z
 local_alias "LI" => kp_pair_l (ZF.modelsKP LZ)
 
 /-- 由共同实数层识别 L(ℝ) 的实际 Pmax，载体和加强图的字面值就是母背景的原对象。 -/
-theorem co_pmax_lr_l {ω Ω z : M.Domain} (wf : WellFounded M.mem)
+theoremₛ co_pmax_lr_l {ω Ω z} (wf : WellFounded M.mem)
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) :
     ∃ w k z₀ B R : (LR).Domain, w.val = ω ∧ k.val = Ω ∧ z₀.val = z ∧ (LR).IsOmega w ∧
       (LR).IsHartogsNumber LI k w ∧ Co_pmax_poset_d LZ w k z₀ B R ∧
@@ -169,9 +169,8 @@ theorem co_pmax_lr_l {ω Ω z : M.Domain} (wf : WellFounded M.mem)
   exact P
 
 /-- 原 Pmax 在 L(ℝ) 内可数闭、可数分配，普通泛型扩张的实数都来自旧规范名称。 -/
-theorem co_pmax_forcing_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
+theoremₛ co_pmax_forcing_lr_l {ω Ω Λ m B₀ K₀ z}
+    (wf hw zero hΩ) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀) :
     ∃ w k z₀ B R : (LR).Domain, w.val = ω ∧ k.val = Ω ∧ z₀.val = z ∧ (LR).IsOmega w ∧

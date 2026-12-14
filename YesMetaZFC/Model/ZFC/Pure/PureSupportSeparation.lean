@@ -21,21 +21,21 @@ noncomputable abbrev s := SetSort.set
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 自由元素槽与原谓词的唯一 bound 槽具有相同语义。 -/
-theorem atNewest_correct {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
+theoremₛ atNewest_correct {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
     (predicate : SetPredicate free) (env : Env 𝒩 [] free) (element : 𝒩.Carrier s) :
     predicate.atNewest.satisfies (env.pushFree element) ↔
       predicate.body.satisfies (env.pushBound element) := by
   rw [SetPredicate.atNewest, Formula.satisfies_instantiateTop]
   balance [Formula.satisfies_weakenFree]
 
-theorem weakened_body {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
-    (predicate : SetPredicate free) (env : Env 𝒩 [] free) (value element : 𝒩.Carrier s) :
+theoremₛ weakened_body ..
+    (predicate env) (value element : 𝒩.Carrier s) :
     predicate.weakenFree.body.satisfies ((env.pushFree value).pushBound element) ↔
       predicate.body.satisfies (env.pushBound element) := by balance [Formula.satisfies_weakenFree]
 
 /-- 只在抽象源模型展开分离外壳，保持实际解释图不透明。 -/
-theorem open_correct {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
-    (predicate : SetPredicate free) (env : Env 𝒩 [] free) :
+theoremₛ open_correct ..
+    (predicate env) :
     predicate.separation_open_axiom.satisfies env ↔
       ∀ source, ∃ output, ∀ element,
         𝒩.relInterp .membership (.cons element (.cons output .nil)) ↔
@@ -49,8 +49,8 @@ theorem open_correct {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
 
 noncomputable abbrev E (hℳ : Theory.Models ℳ theory) := PureCompletedStage.expansion hℳ
 
-theorem open_axiom (hℳ : Theory.Models ℳ theory) {free : SortContext S}
-    (predicate : SetPredicate free) (args : Values (E hℳ).model.Carrier free) :
+theoremₛ open_axiom (hℳ : Theory.Models ℳ theory) ..
+    (predicate) (args : Values (E hℳ).model.Carrier free) :
     predicate.separation_open_axiom.satisfies (templateEnv args : Env (E hℳ).model [] free) := by
   apply (open_correct predicate (templateEnv args)).mpr
   intro source
@@ -64,12 +64,12 @@ theorem open_axiom (hℳ : Theory.Models ℳ theory) {free : SortContext S}
   have hMeaning := hBody.trans (atNewest_correct predicate (templateEnv args) element)
   exact (hOutput element).trans (and_congr Iff.rfl hMeaning)
 
-theorem separation_axiom (hℳ : Theory.Models ℳ theory) {free : SortContext S}
-    (predicate : SetPredicate free) :
+theoremₛ separation_axiom (hℳ) ..
+    (predicate) :
     predicate.separation_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   balance [close_of_values, open_axiom]
 
-theorem parameter_template (hℳ : Theory.Models ℳ theory) (kind : SupportParameters.Kind) :
+theoremₛ parameter_template (hℳ) (kind : SupportParameters.Kind) :
     (SupportAssembly.closedTemplate kind).satisfies (Env.empty : Env (E hℳ).model [] []) := by
   balance [separation_axiom]
 

@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 /-- 每个实际条件族有可数子族，在所有能与原族相容的条件处预稠密。 -/
-theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
+theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
     (hA : ∀ p, M.mem p A → M.mem p B ∧ p ≠ z) : ∃ D,
@@ -56,7 +56,7 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
         O.trans t r p htr.1 hrp.1 (hA p (hF.output_mem_of_pairMember hip)).1 htr.2.2 hrp.2.2⟩)
     · exact False.elim (hi j hji q hjq ⟨t, htr,
         O.trans t s q htr.1 hsq.1 (hA q (hF.output_mem_of_pairMember hjq)).1 hts hsq.2.2⟩)
-  obtain_dep ⟨X, hX⟩ := ZF.exists_range_of_setFunction hZF I hG.1 hG.2.1
+  obtainₛ X, hX := ⟪ranₛ(G)⟫
   have hGX : M.IsSetInjectionFromTo I G J X := by
     refine ⟨⟨hG.1, hG.2.1, fun i hi => ?_⟩, fun i j r hi hj => ?_⟩
     · obtain_dep ⟨r, _, hr⟩ := hG.2.2 i hi
@@ -73,7 +73,7 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
       exact hG.1.2 i r s hi (unique hi hj hrs ▸ hj)
   obtain ⟨g, hgω⟩ := hc X hanti
   have hJω := ZF.exists_compositionInjection hZF I hGX hgω
-  obtain_dep ⟨K, hK⟩ := ZF.exists_restriction hZF I F J
+  obtainₛ K, hK := ⟪F ↾ J⟫ using I
   have hKF : M.IsSetFunction I K ∧ (∀ i, M.mem i J ↔ ∃ p, M.PairMember I i p K) := ⟨⟨hK.1, fun i p q hp hq =>
     hF.1.2 i p q ((hK.2 i p).mp hp).2 ((hK.2 i q).mp hq).2⟩, fun i => by
     constructor
@@ -82,7 +82,7 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
       exact ⟨p, (hK.2 i p).mpr ⟨hi, hp⟩⟩
     · rintro ⟨p, hp⟩
       exact ((hK.2 i p).mp hp).1⟩
-  obtain_dep ⟨D, hD⟩ := ZF.exists_range_of_setFunction hZF I hKF.1 hKF.2
+  obtainₛ D, hD := ⟪ranₛ(K)⟫ using I via hKF.1, hKF.2
   have hKD : M.IsSetFunctionFromTo I K J D := ⟨hKF.1, hKF.2, fun i hi => by
     obtain_dep ⟨p, hp⟩ := (hKF.2 i).mp hi
     exact ⟨p, (hD p).mpr ⟨i, hp⟩, hp⟩⟩
@@ -93,15 +93,7 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
   refine ⟨D, fun p hp => (hD p).mp hp |>.elim fun i hi =>
     hF.output_mem_of_pairMember ((hK.2 i p).mp hi).2,
     ZF.exists_compositionInjection hZF I hg hf, fun p hp hpa => ?_⟩
-  let η : Env M 5 := ρ.push p
-  let ψ : UnarySchema 5 := { code := closedₛ .existsE (.conj (entry_m (.bound 1) .newest (.bound 3))
-    (cmp_m (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)) }
-  obtain_dep ⟨T, hT'⟩ := ZF.separation_exists_d hZF ψ η κ
-  have hT i : M.mem i T ↔ M.mem i κ ∧ ∃ q, Entry_d M i q F ∧ Cmp_d M B R z p q := by
-    rw [hT' i]
-    simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      entry_sat_l M hZF.1, cmp_sat_l M hZF.1]
-    rfl
+  obtainₛ T, hT := ⟪i ∈ κ | ∃ q, entry_sat_l(i, q, F) ∧ Cmp_d(B, R, z, p, q)⟫
   obtain_dep ⟨a, ha, hpa⟩ := hpa
   obtain_dep ⟨i, hi, hia⟩ := honto a ha
   have hiT := (hT i).mpr ⟨hi, a, hia, hpa⟩
@@ -120,9 +112,8 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
   exact ⟨q, (hD q).mpr ⟨j, (hK.2 j q).mpr ⟨hjJ, hjq⟩⟩, r, hrp, hrq⟩
 
 /-- 对实际函数族取可数个原始代表；允许投影图有任意重复值。 -/
-theorem ccc_family_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A K}
-    (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
+theoremₛ ccc_family_l (O hZFC) {ω A K}
+    (hc)
     (hK : M.IsSetFunctionFromTo (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) K A B)
     (hz : ∀ p a, Entry_d M p a K → a ≠ z) : ∃ J,
@@ -131,7 +122,7 @@ theorem ccc_family_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A K}
     ∀ q, M.mem q A → ∃ p a b, M.mem p J ∧ Entry_d M q a K ∧ Entry_d M p b K ∧ Cmp_d M B R z a b := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨X, hX⟩ := ZF.exists_range_of_setFunction hZF I hK.1 hK.2.1
+  obtainₛ X, hX := ⟪ranₛ(K)⟫
   obtain_dep ⟨D, hdX, hdω, hcover⟩ := ccc_predense_l O hZFC hc (fun a ha => by
     obtain_dep ⟨p, hp⟩ := (hX a).mp ha
     exact ⟨hK.output_mem_of_pairMember hp, hz p a hp⟩)
@@ -142,7 +133,7 @@ theorem ccc_family_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A K}
     intro a ha
     obtain_dep ⟨p, hp⟩ := (hX a).mp (hdX a ha)
     exact ⟨p, hK.input_mem_of_pairMember hp, (hφ a p).mpr hp⟩)
-  obtain_dep ⟨J, hJ⟩ := ZF.exists_range_of_setFunction hZF I hG.1 hG.2.1
+  obtainₛ J, hJ := ⟪ranₛ(G)⟫
   have hGJ : M.IsSetFunctionFromTo I G D J := ⟨hG.1, hG.2.1, fun a ha => by
     obtain_dep ⟨p, _, hp⟩ := hG.2.2 a ha
     exact ⟨p, (hJ p).mpr ⟨a, hp⟩, hp⟩⟩

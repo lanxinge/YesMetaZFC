@@ -17,7 +17,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (k : M.Models KP) (l : N.Models
   (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include k l ei full
 
-private theorem dj_restr_image_l {G D g : M.Domain} (h : Dj_restr_d G D g) : Dj_restr_d (e G) (e D) (e g) := by
+private theoremₛ dj_restr_image_l {G D g} (h : Dj_restr_d G D g) : Dj_restr_d (e G) (e D) (e g) := by
   have read {a b F : M.Domain} : Rd_entry_d a b F ↔ Rd_entry_d (e a) (e b) (e F) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b F
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
@@ -34,7 +34,7 @@ private theorem dj_restr_image_l {G D g : M.Domain} (h : Dj_restr_d G D g) : Dj_
     obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     exact read.mp ((h.2 a b).mpr ⟨mem.mp hx, ab⟩)
 
-private theorem dj_prefix_image_l {β L Q G K U t q g a u : M.Domain}
+private theoremₛ dj_prefix_image_l {β L Q G K U t q g a u}
     (p : Dj_prefix_d β L Q G K U t q g a u) :
     Dj_prefix_d (e β) (e L) (e Q) (e G) (e K) (e U) (e t) (e q) (e g) (e a) (e u) := by
   have read {a b F : M.Domain} : Rd_entry_d a b F ↔ Rd_entry_d (e a) (e b) (e F) :=
@@ -56,7 +56,7 @@ private theorem dj_prefix_image_l {β L Q G K U t q g a u : M.Domain}
       obtain_dep ⟨x, y, xy, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ij
       exact read.mp ((p.2.1 x y).mpr ⟨mem.mp hi, mem.mp hj, xy⟩)
 
-theorem dj_at_pull_l {Q K V : M.Domain} {i a X U c R : N.Domain}
+theoremₛ dj_at_pull_l {Q K V} {i a X U c R}
     (at' : Dj_at_d (e Q) (e K) (e V) i a X U c R) : ∃ i₀ a₀ X₀ U₀ c₀ R₀,
     Dj_at_d Q K V i₀ a₀ X₀ U₀ c₀ R₀ ∧ e i₀ = i ∧ e a₀ = a ∧ e X₀ = X ∧ e U₀ = U ∧ e c₀ = c ∧ e R₀ = R := by
   obtain_dep ⟨ia, iU, ic, model⟩ := at'
@@ -72,7 +72,7 @@ theorem dj_at_pull_l {Q K V : M.Domain} {i a X U c R : N.Domain}
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b F
   exact ⟨i₀, a₀, X₀, U₀, c₀, R₀, ⟨ia₀, (read i₀ U₀ V).mpr iU, (read i₀ c₀ Q).mpr ic, m⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-private theorem dj_stage_model_image_l {X U c A R : M.Domain}
+private theoremₛ dj_stage_model_image_l {X U c A R}
     (h : Dj_stage_model_d (kp_pair_l k) X U c A R) : Dj_stage_model_d (kp_pair_l l) (e X) (e U) (e c) (e A) (e R) := by
   let ρ : Env M 3 := ⟨fun j => [U, X, A].get j, fun _ => X⟩
   have cut : Ra_cut_d (e U) (e X) (e A) :=
@@ -81,7 +81,7 @@ private theorem dj_stage_model_image_l {X U c A R : M.Domain}
         ((ra_cut_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).mpr h.1))
   exact ⟨cut, image_spred_l e ei full k l h.2⟩
 
-theorem Dj_history_d.image_l {D X U α L Q G K V : M.Domain} (h : Dj_history_d k D X U α L Q G K V) :
+theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U α L Q G K V) :
     Dj_history_d l (e D) (e X) (e U) (e α) (e L) (e Q) (e G) (e K) (e V) := by
   have read {a b F : M.Domain} : Rd_entry_d a b F ↔ Rd_entry_d (e a) (e b) (e F) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b F
@@ -129,7 +129,7 @@ theorem Dj_history_d.image_l {D X U α L Q G K V : M.Domain} (h : Dj_history_d k
       obtain_dep ⟨_, _, f₀, _, _, _, rfl⟩ := it_map_pull_l k l e ei full ij
       exact read.mp ((leg i₀ f₀).mpr ⟨mem.mp hi, map.mpr ij⟩)
 
-theorem Dj_history_stop_d.image_l {α L Q G K V : M.Domain} (h : Dj_history_stop_d α L Q G K V) :
+theoremₛ Dj_history_stop_d.image_l {α L Q G K V} (h : Dj_history_stop_d α L Q G K V) :
     Dj_history_stop_d (e α) (e L) (e Q) (e G) (e K) (e V) := by
   rcases h with ⟨i, a, X, U, c, R, suc, at', bad⟩ | ⟨lim, bad⟩
   · have read {a b F : M.Domain} : Rd_entry_d a b F ↔ Rd_entry_d (e a) (e b) (e F) :=
@@ -141,7 +141,7 @@ theorem Dj_history_stop_d.image_l {α L Q G K V : M.Domain} (h : Dj_history_stop
   · exact .inr ⟨by balance [Iff.mp, KP.kp_limit_image_l] , by balance [bad.image_l]⟩
 
 omit k l in
-theorem Dj_iterable_d.reflect_l (Z : M.Models ZF) (W : N.Models ZF) {D X U : M.Domain}
+theoremₛ Dj_iterable_d.reflect_l (Z : M.Models ZF) (W : N.Models ZF) {D X U}
     (stage : Dj_stage_d D X U) (h : Dj_iterable_d (ZF.modelsKP W) (e D) (e X) (e U)) :
     Dj_iterable_d (ZF.modelsKP Z) D X U := by
   let k := ZF.modelsKP Z

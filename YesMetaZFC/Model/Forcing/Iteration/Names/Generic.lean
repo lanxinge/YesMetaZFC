@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Functions.Generic
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际泛型滤子的内部名称
 
@@ -16,7 +16,7 @@ set_predicate Gname_d / gname_m (B b γ) in M :=
   ⟪name_sat_l(B, γ) ∧ (∀ t p, entry_sat_l(t, p, γ) ↔ p ∈ B ∧ check_sat_l(b, p, t))⟫
 
 
-theorem gname_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) : ∃ γ, Gname_d (M := M) B b γ := by
+theoremₛ gname_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) : ∃ γ, Gname_d (M := M) B b γ := by
   obtain_dep ⟨S, hS, hn⟩ := check_image_l hZF hb B
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) .newest (.bound 1) }
@@ -25,22 +25,22 @@ theorem gname_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) : ∃ γ, Gnam
   exact ⟨γ, hγ, fun t p => (he t p).trans ⟨fun h => ⟨h.2.1, (hφ t p).mp h.2.2⟩,
     fun h => ⟨(hS t).mpr ⟨p, h.1, h.2⟩, h.1, (hφ t p).mpr h.2⟩⟩⟩
 
-theorem gname_unique_l (hE : Extensional M) {B b γ δ}
+theoremₛ gname_unique_l (hE : Extensional M) {B b γ δ}
     (hγ : Gname_d (M := M) B b γ) (hδ : Gname_d (M := M) B b δ) : γ = δ := by
   have rel {t} (ht : Name_d M B t) : ∀ v, M.mem v t → ∃ a b, KPair_d M v a b := by
     obtain_dep ⟨S, ht, hS⟩ := ht
     exact fun v hv => (hS t ht v hv).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
   exact entry_ext_l M hE (rel hγ.1) (rel hδ.1) (fun t p => (hγ.2 t p).trans (hδ.2 t p).symm)
 
-theorem gname_check_l (hZF : M.Models ZF) {B R z b γ p a t}
-    (O : Cond_order_d M B R z) (hb : M.mem b B) (hγ : Gname_d (M := M) B b γ)
+theoremₛ gname_check_l (hZF) {B R z b γ p a t}
+    (O : Cond_order_d M B R z) (hb hγ)
     (ha : M.mem a B) (ht : Check_d M b a t) (hp : M.mem p B) (hpa : Entry_d M p a R) :
     Mem_force_d M B R z p t γ := mem_force_entry_l O hZF hp
       (check_name_l M (check_range_l M hZF) hb ht) ha ((hγ.2 t a).mpr ⟨ha, ht⟩) hpa
 
 /-- 名称值精确等于泛型所接受的旧条件的规范像。 -/
-theorem gname_value_l (hZF : M.Models ZF) {B R z b γ U}
-    (O : Cond_order_d M B R z) (hU : Generic_d M B R z U) (hγ : Gname_d (M := M) B b γ)
+theoremₛ gname_value_l (hZF) {B R z b γ U}
+    (O) (hU : Generic_d M B R z U) (hγ)
     {Y : (extension_l M hZF B R z U).Domain} (hY : Qval_d M B R z U γ Y)
     (e : M.Domain → (extension_l M hZF B R z U).Domain)
     (he : ∀ a t, Check_d M b a t → Qval_d M B R z U t (e a))

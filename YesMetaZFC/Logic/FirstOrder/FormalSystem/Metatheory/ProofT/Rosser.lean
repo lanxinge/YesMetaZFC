@@ -80,7 +80,7 @@ noncomputable def predicate_of
     (formula : SetSentence) : SetSentence :=
   R.predicate (IntrinsicQuotation.quote formula)
 
-private theorem positive_internalization
+private theoremₛ positive_internalization
     (R : RosserPresentation Traw Thilbert)
     (hConsistent :
       Derives.Consistent Thilbert
@@ -117,11 +117,8 @@ private theorem positive_internalization
     hPositive' hNoSmaller
   exact hComparison.theory_weaken R.raw_subset
 
-private theorem negative_internalization
-    (R : RosserPresentation Traw Thilbert)
-    (hConsistent :
-      Derives.Consistent Thilbert
-        ([] : Context signature []))
+private theoremₛ negative_internalization
+    (R hConsistent)
     {formula : SetSentence}
     (hFormula : Derives Thilbert [] (Formula.neg formula)) :
     Derives Thilbert []
@@ -158,15 +155,13 @@ private theorem negative_internalization
     hComparison.theory_weaken R.raw_subset
 
 /-! 固定点合同是本层唯一的对角输入。 -/
-theorem independent_of_fixed_point
-    (R : RosserPresentation Traw Thilbert)
+theoremₛ independent_of_fixed_point
+    (R)
     {fixedPoint : SetSentence}
     (hFixedPoint :
       Derives Thilbert []
         (fixedPoint ↔ₘ ¬ₘ R.predicate_of fixedPoint))
-    (hConsistent :
-      Derives.Consistent Thilbert
-        ([] : Context signature [])) :
+    (hConsistent) :
     (¬ Derives Thilbert [] fixedPoint) ∧
       (¬ Derives Thilbert [] (Formula.neg fixedPoint)) := by
   constructor
@@ -184,7 +179,7 @@ theorem independent_of_fixed_point
 
 end RosserPresentation
 
-theorem rosser_incompleteness
+theoremₛ rosser_incompleteness
     {Traw Thilbert : SetTheory}
     (R : RosserPresentation Traw Thilbert)
     {fixedPoint : SetSentence}

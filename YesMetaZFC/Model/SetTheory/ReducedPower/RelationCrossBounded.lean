@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_cross_functions_l {N T Γ Y S H k D t G : M.Domain}
+theoremₛ rr_cross_functions_l {N T Γ Y S H k D t G}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y Y)
     (hN : (smdl_structure_l I (R := T) nx).Models KP)
     (ey : Extensional (smdl_structure_l I (R := S) ny))

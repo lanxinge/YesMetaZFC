@@ -63,9 +63,9 @@ noncomputable def specialization_row_certificate_code
       (quote_term row.replacement : SetOpenTerm [])
       (quote (specialization_row_result row) : SetOpenTerm []))
 
-theorem intrinsic_zfc_specialization_formula_code_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_specialization_formula_code_member
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (body : Formula σ [sort] free)
     (replacement : Term σ [] free sort) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -76,11 +76,10 @@ theorem intrinsic_zfc_specialization_formula_code_member
   exact intrinsic_zfc_quote_formula_mem
     (.imp (.forallE sort body) (Formula.instantiateTop replacement body))
 
-theorem intrinsic_zfc_specialization_branch_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (body : Formula σ [sort] free)
-    (replacement : Term σ [] free sort) :
+theoremₛ intrinsic_zfc_specialization_branch_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (body replacement) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       specialization_certificate_code_term
         (quote body : SetOpenTerm [])
@@ -98,11 +97,10 @@ theorem intrinsic_zfc_specialization_branch_certificate_member
       · balance [intrinsic_zfc_quote_term_mem_omega]
       · balance [intrinsic_zfc_quote_formula_mem_omega]
 
-theorem intrinsic_zfc_specialization_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (body : Formula σ [sort] free)
-    (replacement : Term σ [] free sort) :
+theoremₛ intrinsic_zfc_specialization_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (body replacement) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_certificate_code
         (specialization_certificate_code_term
@@ -113,13 +111,12 @@ theorem intrinsic_zfc_specialization_certificate_member
   balance [intrinsic_zfc_logical_certificate_mem_omega,
     intrinsic_zfc_specialization_branch_certificate_member]
 
-theorem intrinsic_zfc_specialization_row_instance
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    {Γ : Context signature []}
+theoremₛ intrinsic_zfc_specialization_row_instance
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    {Γ}
     (sequence certificates : SetOpenTerm [])
-    (body : Formula σ [sort] free)
-    (replacement : Term σ [] free sort)
+    (body replacement)
     (index : Nat)
     (hBranchBound : Γ ⊢ₘ[intrinsic_zfc_theory]
       specialization_certificate_code_term
@@ -158,10 +155,10 @@ theorem intrinsic_zfc_specialization_row_instance
     (formula_condition_of_equality checked_verifier _ _
       (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
 
-theorem intrinsic_zfc_specialization_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ intrinsic_zfc_specialization_transcript_condition
+    {σ} [QuotationNumbering σ]
+    {sort}
+    {free}
     (rows : List (SpecializationRow σ sort free))
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -181,12 +178,11 @@ theorem intrinsic_zfc_specialization_transcript_condition
       (intrinsic_zfc_specialization_branch_certificate_member row.body row.replacement)
       hCertificate hCurrent
 
-theorem intrinsic_zfc_singleton_specialization_sequence_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
-    (body : Formula σ [sort] free)
-    (replacement : Term σ [] free sort) :
+theoremₛ intrinsic_zfc_singleton_specialization_sequence_condition
+    .. [QuotationNumbering σ]
+    {sort}
+    {free}
+    (body replacement) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       checked_verifier.sequence_condition
         (standard_sequence
@@ -226,9 +222,9 @@ noncomputable def forall_distribution_row_certificate_code
       (quote row.antecedent : SetOpenTerm [])
       (quote row.consequent : SetOpenTerm []))
 
-theorem intrinsic_zfc_forall_distribution_formula_code_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_forall_distribution_formula_code_member
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (antecedent consequent : Formula σ [sort] free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       quantifier_distribution_axiom_code_term
@@ -239,10 +235,10 @@ theorem intrinsic_zfc_forall_distribution_formula_code_member
     (.imp (.forallE sort (.imp antecedent consequent))
       (.imp (.forallE sort antecedent) (.forallE sort consequent)))
 
-theorem intrinsic_zfc_forall_distribution_branch_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (antecedent consequent : Formula σ [sort] free) :
+theoremₛ intrinsic_zfc_forall_distribution_branch_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (antecedent consequent) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       forall_distribution_certificate_code_term
         (quote antecedent : SetOpenTerm [])
@@ -255,10 +251,10 @@ theorem intrinsic_zfc_forall_distribution_branch_certificate_member
     · balance [intrinsic_zfc_quote_formula_mem_omega]
     · balance [intrinsic_zfc_quote_formula_mem_omega]
 
-theorem intrinsic_zfc_forall_distribution_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (antecedent consequent : Formula σ [sort] free) :
+theoremₛ intrinsic_zfc_forall_distribution_certificate_member
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (antecedent consequent) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_certificate_code
         (forall_distribution_certificate_code_term
@@ -267,13 +263,11 @@ theorem intrinsic_zfc_forall_distribution_certificate_member
   balance [intrinsic_zfc_logical_certificate_mem_omega,
     intrinsic_zfc_forall_distribution_branch_certificate_member]
 
-theorem intrinsic_zfc_forall_distribution_row_instance
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    {Γ : Context signature []}
-    (sequence certificates : SetOpenTerm [])
-    (antecedent consequent : Formula σ [sort] free)
-    (index : Nat)
+theoremₛ intrinsic_zfc_forall_distribution_row_instance
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    {Γ}
+    (sequence certificates antecedent consequent index)
     (hBranchBound : Γ ⊢ₘ[intrinsic_zfc_theory]
       forall_distribution_certificate_code_term
         (quote antecedent : SetOpenTerm [])
@@ -309,10 +303,10 @@ theorem intrinsic_zfc_forall_distribution_row_instance
     (formula_condition_of_equality checked_verifier _ _
       (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
 
-theorem intrinsic_zfc_forall_distribution_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ intrinsic_zfc_forall_distribution_transcript_condition
+    {σ} [QuotationNumbering σ]
+    {sort}
+    {free}
     (rows : List (ForallDistributionRow σ sort free))
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -356,9 +350,9 @@ noncomputable def vacuous_forall_row_certificate_code
     (row : VacuousForallRow σ sort free) : SetOpenTerm [] :=
   logical_certificate_code (vacuous_forall_row_branch_code row)
 
-theorem intrinsic_zfc_vacuous_forall_formula_code_member
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ}
+theoremₛ intrinsic_zfc_vacuous_forall_formula_code_member
+    {σ} [QuotationNumbering σ]
+    {free}
     (body : Formula σ [] free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       intrinsic_vacuous_forall_axiom_code_term
@@ -385,10 +379,10 @@ theorem intrinsic_zfc_vacuous_forall_formula_code_member
       (related_formula_implication_code_at_intro (numₘ(0)) code (all_codeₘ(code))
         hZeroCarrier (related_quote_formula_code_at body) hAllRelated hBodyBound hAllBound))
 
-theorem intrinsic_zfc_vacuous_forall_branch_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ}
-    (body : Formula σ [] free) :
+theoremₛ intrinsic_zfc_vacuous_forall_branch_certificate_member
+    {σ} [QuotationNumbering σ]
+    {free}
+    (body) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       vacuous_forall_certificate_code_term
         (quote body : SetOpenTerm []) ∈ₘ ωₘ := by
@@ -397,10 +391,10 @@ theorem intrinsic_zfc_vacuous_forall_branch_certificate_member
   · exact intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega 9
   · exact intrinsic_zfc_quote_formula_mem_omega body
 
-theorem intrinsic_zfc_vacuous_forall_certificate_member
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ}
-    (body : Formula σ [] free) :
+theoremₛ intrinsic_zfc_vacuous_forall_certificate_member
+    {σ} [QuotationNumbering σ]
+    {free}
+    (body) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_certificate_code
         (vacuous_forall_certificate_code_term
@@ -408,13 +402,13 @@ theorem intrinsic_zfc_vacuous_forall_certificate_member
   balance [intrinsic_zfc_logical_certificate_mem_omega,
     intrinsic_zfc_vacuous_forall_branch_certificate_member]
 
-theorem intrinsic_zfc_vacuous_forall_row_instance
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    {Γ : Context signature []}
-    (sequence certificates : SetOpenTerm [])
+theoremₛ intrinsic_zfc_vacuous_forall_row_instance
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
+    {Γ}
+    (sequence certificates)
     (row : VacuousForallRow σ sort free)
-    (index : Nat)
+    (index)
     (hBranchBound : Γ ⊢ₘ[intrinsic_zfc_theory]
       vacuous_forall_row_branch_code row ∈ₘ ωₘ)
     (hLogicalCertificate : Γ ⊢ₘ[intrinsic_zfc_theory]

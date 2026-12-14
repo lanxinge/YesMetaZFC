@@ -30,7 +30,7 @@ set_predicate Ag_match_d / ag_match_m (ω T H x e s) in M using I :=
 
 end
 
-theorem Ag_match_d.restrict_l {I : kpair_convention_l.Interpretation M} {ω T H x e s t : M.Domain}
+theoremₛ Ag_match_d.restrict_l {I} {ω T H x e s t}
     (h : Ag_match_d I ω T H x e s) (sub : M.MemberSubset t s) : Ag_match_d I ω T H x e t :=
   fun k n a y q hk add na pair => h k n a y q hk add
     (na.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩) pair
@@ -38,7 +38,7 @@ theorem Ag_match_d.restrict_l {I : kpair_convention_l.Interpretation M} {ω T H 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_match_d.append_l {ω A T H x e s t n a : M.Domain}
+theoremₛ Ag_match_d.append_l {ω A T H x e s t n a}
     (h : Ag_match_d I ω T H x e s) (fs : M.IsSetFunctionFromTo I s n A)
     (end' : Fseq_end_d I ω t s a)
     (move : ∀ k y q, M.mem k ω → M.IsOrdinalAddition I n k k → KPair_d M a y q →
@@ -50,12 +50,12 @@ theorem Ag_match_d.append_l {ω A T H x e s t n a : M.Domain}
   · balance [move]
 
 /-- 泛型条件 b 可以与原历史的上次条件同时加强，再命中尚未向下闭合的旧稠密集。 -/
-theorem Ag_game_d.filter_move_l {ω X Q T D P A F R H x e n s b : M.Domain}
+theoremₛ Ag_game_d.filter_move_l {ω X Q T D P A F R H x e n s b}
     (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω)
     (O : Cond_order_d M Q T Q) (filter : Gset_d Q T Q D H)
     (hits : ∀ E, M.mem E D → ∀ p, M.mem p H → ∃ q, M.mem q H ∧ M.mem q E ∧ Entry_d M q p T)
     (match' : Ag_match_d I ω T H x e s) (hb : M.mem b H)
-    (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n A) (hs : M.mem s R)
+    (hn : M.mem n ω) (fs) (hs : M.mem s R)
     (even : Gm_even_d I ω n) : ∃ q, M.mem q H ∧ Entry_d M q b T ∧ Ag_hit_d T s n q := by
   classical
   by_cases empty : ∀ i, ¬ M.mem i n
@@ -106,29 +106,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ : M.Domain}
+theoremₛ Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ}
     (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (O : Cond_order_d M Q T Q) (filter : Gset_d Q T Q D H)
     (hits : ∀ E, M.mem E D → ∀ p, M.mem p H → ∃ q, M.mem q H ∧ M.mem q E ∧ Entry_d M q p T)
     (fx : Fn0_d ω X x) (fe : Fn0_d ω Q e) (second : Gt_strategy_d hZF false ω A R τ) :
     ∃ f, Fn0_d ω A f ∧ Branch_d F R f ∧ Gm_follows_d I false ω τ f ∧ Ag_match_d I ω T H x e f := by
   classical
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨J,readJ⟩ := ZF.separation_exists_d hZF φ ρ ω
-  have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (readJ n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 ..)
-  let η : Env M 7 := ⟨fun i => [ω,T,H,x,e,J,τ].get i,fun _ => ω⟩
-  let ψ : UnarySchema 7 := {
-    code := closedₛ .conj
-      (ag_match_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)
-      (cg_follows_m false (.bound 1) (.bound 6) (.bound 7) .newest) }
-  obtain_dep ⟨U,cutU⟩ := ZF.separation_exists_d hZF ψ η R
-  have sat s : ψ.denote η s ↔ Ag_match_d I ω T H x e s ∧ Cg_follows_d I false ω J τ s := by
-    simp only [schema_eval,ψ,Formula.satisfies_conj_iff,ag_match_sat_l I hZF.1,
-      cg_follows_sat_l I hZF.1]
-    rfl
-  have read s := (cutU s).trans (and_congr_right fun _ => sat s)
+  obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
+  obtainₛ U, read := ⟪s ∈ R | Ag_match_d(ω, T, H, x, e, s) ∧ Cg_follows_d[false] (ω, J, τ, s)⟫ using I
   have tree : Tree_d F U := by
     refine ⟨fun s hs => (game.tree_l hZF).1 s ((read s).mp hs).1,?_⟩
     intro s hs t ht sub
@@ -214,7 +200,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ : M.Domain}
+theoremₛ Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ}
     (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (O : Cond_order_d M Q T Q) (filter : Gset_d Q T Q D H)
     (hits : ∀ E, M.mem E D → ∀ p, M.mem p H → ∃ q, M.mem q H ∧ M.mem q E ∧ Entry_d M q p T)
@@ -276,7 +262,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (dc : Dc_d I Ω)
+theoremₛ Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (dc : Dc_d I Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}

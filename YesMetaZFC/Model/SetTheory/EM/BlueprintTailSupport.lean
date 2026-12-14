@@ -12,7 +12,7 @@ variable {M : Structure.{u}}
 
 /-- 标准项的尾部支撑跨过极限指标时，若实际项值低于分隔点，就能把整个尾部
     移到分隔点之前。头部、基集常元、标签及实际值全都保持。 -/
-theorem st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K : M.Domain}
+theoremₛ st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (lim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
     (src : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R) (tr : M.TransitiveSet X)
     (sub : M.MemberSubset κ X) (base : M.MemberSubset B X)
@@ -21,14 +21,14 @@ theorem st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K : M.
     (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) ω c X B u H)
     (enum : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
     (step : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ) (cut : Rd_entry_d β cβ e)
-    {r n m : Nat} (i : Fin r → M.Domain) (j : Fin (n+1) → M.Domain)
+    {r n m} (i : Fin r → M.Domain) (j : Fin (n+1) → M.Domain)
     (h : Fin r → M.Domain) (b : Fin (n+1) → M.Domain) (p : Fin m → M.Domain)
     (hi : ∀ k, M.mem (i k) β) (oi : ∀ k l, k < l → M.mem (i k) (i l))
     (nj : ∀ k, ¬ M.mem (j k) β) (oj : ∀ k l, k < l → M.mem (j k) (j l))
     (eh : ∀ k, Rd_entry_d (i k) (h k) e) (eb : ∀ k, Rd_entry_d (j k) (b k) e)
     (hp : ∀ i, M.mem (p i) B)
     (s : Wt_term_m (Fin (n+1+(r+m+1))) (St_label_m (kp_pair_l (ZF.modelsKP z)) ω T))
-    {x : M.Domain} (below : M.mem x cβ)
+    {x} (below : M.mem x cβ)
     (eval : Wt_eval_d (kp_pair_l (ZF.modelsKP z)) K (Fin.addCases b (Pr_values_l h p u))
       (St_realize_m (kp_pair_l (ZF.modelsKP z)) s) x) :
     ∃ a : Fin (n+1) → M.Domain, (∀ k, ∃ ξ, M.mem ξ β ∧ Rd_entry_d ξ (a k) e) ∧
@@ -92,7 +92,7 @@ open Definitional.Project InnerModel LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private theorem bs_split_l {κ c : M.Domain} (ord : M.IsOrdinal c)
+private theoremₛ bs_split_l {κ c} (ord : M.IsOrdinal c)
     (b : List {x // M.mem x κ}) (inc : b.Pairwise (fun x y => M.mem x.val y.val)) :
     ∃ h t, b = h ++ t ∧ (∀ x ∈ h, M.mem x.val c) ∧ ∀ x ∈ t, ¬ M.mem x.val c := by
   induction b with
@@ -112,7 +112,7 @@ private theorem bs_split_l {κ c : M.Domain} (ord : M.IsOrdinal c)
       · exact xc yc
       · balance [xc, ord.transitive, y.val, x.val, xb]
 
-private theorem bs_order_l (z : M.Models ZF) {κ H e i j x y : M.Domain} (ord : M.IsOrdinal κ)
+private theoremₛ bs_order_l (z : M.Models ZF) {κ H e i j x y} (ord : M.IsOrdinal κ)
     (sub : M.MemberSubset H κ)
     (enum : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
     (step : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
@@ -132,7 +132,7 @@ private noncomputable def bs_slots_l {r n m : Nat} : Fin (r+n+m) → Fin (n+(r+m
   Fin.addCases (Fin.addCases (fun i => (i.castAdd m).castSucc.natAdd n) (fun i => i.castAdd (r+m+1)))
     (fun i => (i.natAdd r).castSucc.natAdd n)
 
-private theorem bs_slots_read_l {r n m : Nat} (h : Fin r → M.Domain) (a : Fin n → M.Domain)
+private theoremₛ bs_slots_read_l {r n m} (h : Fin r → M.Domain) (a : Fin n → M.Domain)
     (p : Fin m → M.Domain) (u : M.Domain) :
     Fin.addCases a (Pr_values_l h p u) ∘ bs_slots_l = Fin.addCases (Fin.addCases h a) p := by
   funext i
@@ -144,7 +144,7 @@ private theorem bs_slots_read_l {r n m : Nat} (h : Fin r → M.Domain) (a : Fin 
 
 /-- SH30 的标准项版。任意原蓝图标准项若低于极限指标的不可分辨元，其同一取值
     由原相对层中的一个实际标准项实现，序数支撑全部属于更早的真实初段。 -/
-theorem bp_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K L : M.Domain}
+theoremₛ bp_sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (lim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
     (src : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R) (tr : M.TransitiveSet X)
     (sub : M.MemberSubset κ X) (base : M.MemberSubset B X)
@@ -152,10 +152,10 @@ theorem bp_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K L : 
     (measure : Nm_measure_d κ U) (hH : M.mem H U)
     (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) ω c X B u H)
     (enum : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
-    (step : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ) (cut : Rd_entry_d β cβ e)
+    (step) (cut : Rd_entry_d β cβ e)
     (early : Bp_initial_d (kp_pair_l (ZF.modelsKP z)) e β L)
     (s : Bp_term_m (kp_pair_l (ZF.modelsKP z)) ω B κ T) (hs : Bp_supported_d (kp_pair_l (ZF.modelsKP z)) H s)
-    {x : M.Domain} (below : M.mem x cβ)
+    {x} (below : M.mem x cβ)
     (eval : Wt_eval_d (kp_pair_l (ZF.modelsKP z)) K bp_seed_l (St_realize_m (kp_pair_l (ZF.modelsKP z)) s) x) :
     ∃ t : Bp_term_m (kp_pair_l (ZF.modelsKP z)) ω B κ T,
       Bp_supported_d (kp_pair_l (ZF.modelsKP z)) L t ∧
@@ -260,19 +260,14 @@ theorem bp_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K L : 
     exact new ▸ (st_eval_rename_l I z.1 weak.graph.1 f (Fin.addCases a (Pr_values_l A Q u)) p x).mp va
 
 /-- 在共同的实际取值商中，任何低于分隔点的标准类已属于更早初段的项像。 -/
-theorem Bq_image_d.sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K L : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (lim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
-    (src : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R) (tr : M.TransitiveSet X)
-    (sub : M.MemberSubset κ X) (base : M.MemberSubset B X)
-    (weak : Wsk_d (kp_pair_l (ZF.modelsKP z)) ω c X u C P T D K)
-    (measure : Nm_measure_d κ U) (hH : M.mem H U)
-    (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) ω c X B u H)
+theoremₛ Bq_image_d.sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L : M.Domain}
+    (hw) (ord : M.IsOrdinal κ) (lim hβ src tr)
+    (sub : M.MemberSubset κ X) (base weak measure hH ind)
     (enum : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
-    (step : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ) (cut : Rd_entry_d β cβ e)
-    (early : Bp_initial_d (kp_pair_l (ZF.modelsKP z)) e β L)
+    (step cut early)
     {q : Wt_carrier_l (kp_pair_l (ZF.modelsKP z)) (T := T) K (bp_seed_l (B := B) (κ := κ))}
     (std : Bq_image_d (kp_pair_l (ZF.modelsKP z)) (ω := ω) (L := H) K q)
-    {x : M.Domain} (below : M.mem x cβ) (value : Wt_value_d (kp_pair_l (ZF.modelsKP z)) K bp_seed_l q x) :
+    {x : M.Domain} (below) (value : Wt_value_d (kp_pair_l (ZF.modelsKP z)) K bp_seed_l q x) :
     Bq_image_d (kp_pair_l (ZF.modelsKP z)) (ω := ω) (L := L) K q := by
   let I := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨s,eq⟩ := std

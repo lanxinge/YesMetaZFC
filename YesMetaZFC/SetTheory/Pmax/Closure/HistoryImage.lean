@@ -15,7 +15,7 @@ variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
 include ei ef
 
 /-- 旧传递史的原行、实际后继、极限覆盖及滤子索引同时进入真实扩张。 -/
-theorem co_trans_history_image_l {ω z c κ U D S α T Q G H : N.Domain}
+theoremₛ co_trans_history_image_l {ω z c κ U D S α T Q G H}
     (hw : N.IsOmega ω) (hw' : M.IsOmega (e ω))
     (src : Smem_d J c D S) (ext : Extensional (smdl_structure_l J (R := S) src.1.2.1))
     (hist : Co_trans_history_d W ω z c κ U α T Q G H) :
@@ -36,7 +36,7 @@ theorem co_trans_history_image_l {ω z c κ U D S α T Q G H : N.Domain}
 
 include W Z in
 /-- 指定旧腿随完整图运输，反向同样保留精确见证。 -/
-theorem co_history_leg_iff_l {G i j f : N.Domain} :
+theoremₛ co_history_leg_iff_l {G i j f} :
     It_map_d G i j f ↔ It_map_d (e G) (e i) (e j) (e f) := by
   let ρ : Env N 4 := ⟨fun k => [G,i,j,f].get k,fun _ => G⟩
   exact it_map0_iff_l.symm.trans
@@ -47,7 +47,7 @@ theorem co_history_leg_iff_l {G i j f : N.Domain} :
 
 include Z in
 /-- 阶段相容性经原图的逐点包含双向保持，包括入腿的全部定义域。 -/
-theorem co_history_stage_image_l {ω z c κ U α T Q G H β S Q' G' H' i : N.Domain}
+theoremₛ co_history_stage_image_l {ω z c κ U α T Q G H β S Q' G' H' i}
     (A : Co_trans_history_d W ω z c κ U α T Q G H)
     (B : Co_trans_history_d W ω z c κ U β S Q' G' H') :
     Co_history_stage_same_d i Q Q' G G' H H' ↔

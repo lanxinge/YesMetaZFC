@@ -21,7 +21,7 @@ noncomputable abbrev canonical (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   (PureCompletedStage.expansion (PureZFCModels.reduct_models h𝒩)).model
 
 /-- 原空集定义约束任意源模型中的空集常量。 -/
-theorem empty_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ empty_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     ∀ element, ¬ mem 𝒩 element (z 𝒩) := by
   have hProof : Derives intrinsic_zfc_theory [] (empty_set_spec (∅ₘ : SetTerm [] [])) :=
     Derives.theory_weaken intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_empty_set
@@ -33,7 +33,7 @@ theorem empty_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
   exact fun element hMember => (h element).mp hMember
 
 /-- 后继成员规格由原规范后继推导取得，无额外模型约束。 -/
-theorem successor_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ successor_spec (h𝒩)
     (input element : 𝒩.Carrier .set) :
     mem 𝒩 element (suc 𝒩 input) ↔ mem 𝒩 element input ∨ element = input := by
   have hProof := Derives.theory_weaken
@@ -45,19 +45,18 @@ theorem successor_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   change (mem 𝒩 element (suc 𝒩 input) ↔ element = input ∨ mem 𝒩 element input) at h
   exact h.trans or_comm
 
-theorem empty_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ empty_agrees (h𝒩) :
     z 𝒩 = z (canonical h𝒩) :=
   (PureFinalBasic.empty_value (PureZFCModels.reduct_models h𝒩) (z 𝒩)).mpr (empty_spec h𝒩)
 
-theorem successor_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (input : 𝒩.Carrier .set) : suc 𝒩 input = suc (canonical h𝒩) input := by
+theoremₛ successor_agrees (h𝒩 input) : suc 𝒩 input = suc (canonical h𝒩) input := by
   apply PureModel.extensionality (PureZFCModels.reduct_models h𝒩)
   intro element
   exact (successor_spec h𝒩 input element).trans
     (PureFinalBasic.successor_value (PureZFCModels.reduct_models h𝒩) input element).symm
 
 /-- 任意标准 numeral 的值在约化再规范扩张后保持。 -/
-theorem numeral_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number : Nat) :
+theoremₛ numeral_agrees (h𝒩) (number : Nat) :
     (numₘ(number) : SetTerm [] []).eval (Env.empty : Env 𝒩 [] []) =
       (numₘ(number) : SetTerm [] []).eval (Env.empty : Env (canonical h𝒩) [] []) := by
   induction number with
@@ -68,7 +67,7 @@ theorem numeral_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number
     rw [successor_agrees h𝒩, ih]
 
 /-- 任意当前 quotation 的值对应归约到标准 numeral；不展开巨大数值。 -/
-theorem quotation_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
+theoremₛ quotation_agrees (h𝒩) (formula : SetSentence) :
     (IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] []) =
       (IntrinsicQuotation.quote formula).eval (Env.empty : Env (canonical h𝒩) [] []) := by
   have hCode := IntrinsicQuotation.quote_evaluate intrinsic_zfc_certificate_core formula
@@ -78,8 +77,7 @@ theorem quotation_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (form
         (PureZFCModels.models (PureZFCModels.reduct_models h𝒩))).symm)
 
 /-- 全部标准证明码上的正负表示足以给出该实例在两模型中的真值一致。 -/
-theorem proof_numeral_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (number : Nat) (formula : SetSentence) :
+theoremₛ proof_numeral_agrees (h𝒩 number formula) :
     (ReducedNaturalProofPresentation.presentation.code number formula).TrueIn 𝒩 ↔
       (ReducedNaturalProofPresentation.presentation.code number formula).TrueIn (canonical h𝒩) := by
   balance [_root_.YesMetaZFC.Automation.NaturalProofPresentation.models_agree, PureZFCModels.models]

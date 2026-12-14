@@ -21,7 +21,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.raw_reduced_l {ω c X R c' Y S q Γ H k N T z L n a : M.Domain}
+theoremₛ It_local_d.raw_reduced_l {ω c X R c' Y S q Γ H k N T z L n a}
     (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (mx : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (collection : Sc_collection_d I ω X R)
     (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
@@ -113,12 +113,12 @@ noncomputable def er_space_m {n} (N T ξ m d : Term n) : Formula 1 n :=
   rr_truth_m (𝒞 := kpair_convention_l) (n := 2) (ep_space_m (.bound 2) (.bound 1) .newest) N T
     (Fin.cases d (Fin.cases m (fun _ => ξ)))
 
-@[simp] theorem er_space_closed_l {n} (N T ξ m d : Term n)
+@[simp] theoremₛ er_space_closed_l {n} (N T ξ m d : Term n)
     (hN : N.freeSupport = []) (hT : T.freeSupport = []) (hξ : ξ.freeSupport = [])
     (hm : m.freeSupport = []) (hd : d.freeSupport = []) : (er_space_m N T ξ m d).FreeClosed :=
   rr_truth_closed_l _ (by simp -implicitDefEqProofs) _ _ _ hN hT (Fin.cases hd (Fin.cases hm (fun _ => hξ)))
 
-theorem er_space_sat_l {n} (ρ : Env M n) (N T ξ m d : Term n) :
+theoremₛ er_space_sat_l .. (ρ : Env M n) (N T ξ m d) :
     Formula.satisfies ρ (er_space_m N T ξ m d) ↔ Er_space_d I (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (m.eval ρ) (d.eval ρ) := by
   unfold er_space_m
   rw [rr_truth_sat_l I _ _ (by simp -implicitDefEqProofs)]
@@ -128,7 +128,7 @@ theorem er_space_sat_l {n} (ρ : Env M n) (N T ξ m d : Term n) :
   rw [row]
   rfl
 
-theorem er_space_native_l {N T : M.Domain} (nx : ∃ x, M.mem x N)
+theoremₛ er_space_native_l {N T} (nx : ∃ x, M.mem x N)
     (ext : Extensional (smdl_structure_l I (R := T) nx))
     (ξ m d : (smdl_structure_l I (R := T) nx).Domain) :
     Er_space_d I N T ξ.val m.val d.val ↔ Ep_space_d ξ m d := by
@@ -146,8 +146,8 @@ theorem er_space_native_l {N T : M.Domain} (nx : ∃ x, M.mem x N)
     exact ⟨hv, (ep_space_sat_l ext ρ (.bound 2) (.bound 1) .newest).mpr h⟩
 
 /-- 两端由同一有限幂公式确定的对象，必是给定原初等图下的实际像。 -/
-theorem Er_space_d.image_unique_l (hZF : M.Models ZF)
-    {ω c N T c' N' T' σ ξ m d ξ' m' d' : M.Domain}
+theoremₛ Er_space_d.image_unique_l (hZF : M.Models ZF)
+    {ω c N T c' N' T' σ ξ m d ξ' m' d'}
     (hω : M.IsOmega ω) (mx : Smdl_d I c N T) (my : Smdl_d I c' N' T')
     (map : Smap_d I ω c c' N N' σ)
     (ext : Extensional (smdl_structure_l I (R := T') my.2.1))
@@ -204,7 +204,7 @@ set_predicate Er_agree_native_d / er_agree_m (ω X R κ z Γ Y S k) in M using I
     (∀ B, B ∈ Y → (∀ y ∈ Y, esp_pair(y, B, S) → esp_pair(y, e, S)) →
     ∃ A, esp_pair(A, B, k)))⟫
 
-theorem er_agree_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω X R κ z Γ Y S k : Term d) :
+theoremₛ er_agree_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω X R κ z Γ Y S k : Term d) :
     Formula.satisfies ρ (er_agree_m ω X R κ z Γ Y S k) ↔
       Er_agree_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (κ.eval ρ) (z.eval ρ)
         (Γ.eval ρ) (Y.eval ρ) (S.eval ρ) (k.eval ρ) := by
@@ -213,7 +213,7 @@ theorem er_agree_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω X R κ z Γ 
     fun h => ⟨h.domain, h.downward, h.injection, h.predecessors, h.critical, h.powers⟩⟩
 
 /-- 现有共同秩段自动提供每个内部有限幂的全部子集对应。 -/
-theorem er_agree_layer_l {ω X R z Γ Y S H k : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ er_agree_layer_l {ω X R z Γ Y S H k} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (w U κ : (smdl_structure_l I (R := R) nx).Domain)
     (numbers : Rr_layer_d I ω X R w.val z) (finite : Fs_read_d w U)
@@ -243,7 +243,7 @@ theorem er_agree_layer_l {ω X R z Γ Y S H k : M.Domain} (nx : ∃ x, M.mem x X
     exact ⟨A, hAB⟩
 
 /-- 后继中的任意子集都对应原有限幂的同一个原关系子集。 -/
-theorem Er_agree_d.subsets_l {ω X R κ z Γ Y S k n m d : M.Domain}
+theoremₛ Er_agree_d.subsets_l {ω X R κ z Γ Y S k n m d}
     (h : Er_agree_d I ω X R κ z Γ Y S k) (hn : M.mem n ω)
     (hnm : M.PairMember I n m z) (space : Er_space_d I X R κ m d) :
     ∃ e, M.PairMember I d e k ∧
@@ -266,13 +266,13 @@ theorem Er_agree_d.subsets_l {ω X R κ z Γ Y S k n m d : M.Domain}
       ⟨x, sub x (h.domain x (h.injection.1.input_mem_of_pairMember hxy)) hxA, hxy⟩
 
 /-- 两侧实际子集族相同，原测度直接成为父模型真值族上的相对超滤。 -/
-theorem Er_agree_d.measure_l (hZF : M.Models ZF)
-    {ω c N T Γ Y S k z n D i t y V : M.Domain}
+theoremₛ Er_agree_d.measure_l (hZF : M.Models ZF)
+    {ω c N T Γ Y S k z n D i t y V}
     (hω : M.IsOmega ω) (model : Smdl_d I c Y S) (theory : Sc_theory_d I ω Y S)
     (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l I (R := T) nx).Models KP)
     (ξ m d u : (smdl_structure_l I (R := T) nx).Domain)
     (h : Er_agree_d I ω N T ξ.val z Γ Y S k)
-    (hn : M.mem n ω) (hnm : M.PairMember I n m.val z) (space : Er_space_d I N T ξ.val m.val d.val)
+    (hn) (hnm : M.PairMember I n m.val z) (space : Er_space_d I N T ξ.val m.val d.val)
     (dc : ∀ x, M.mem x D ↔ M.mem x N ∧ M.PairMember I x d.val T)
     (fi : M.IsSetFunctionFromTo I i D N)
     (id : ∀ x v, M.PairMember I x v i ↔ M.mem x D ∧ x = v)
@@ -316,9 +316,8 @@ theorem Er_agree_d.measure_l (hZF : M.Models ZF)
   exact ⟨P, ft, source, target, by balance [rt_ultra_l]⟩
 
 /-- 已实现的共同小层给出所需有限幂定义域的大小界。 -/
-theorem er_domain_small_l {ω N T ξ z Γ Y S H k : M.Domain}
-    (fk : M.IsSetInjectionFromTo I k Γ Y)
-    (image : ∀ y, M.PairMember I y H S ↔ ∃ x, M.mem x Γ ∧ M.PairMember I x y k)
+theoremₛ er_domain_small_l {ω N T ξ z Γ Y S H k}
+    (fk image)
     (small : Rr_small_d I Y S H) :
     ∀ n m d y, M.mem n ω → M.PairMember I n m z → Er_space_d I N T ξ m d →
       M.PairMember I d y k → Rf_small_d I Y S y :=
@@ -366,8 +365,7 @@ section Construction
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_frame_d.unique_l {ω L N T w z Y S k a c c' n m b d u D i t y V G p C W
-    n' m' b' d' u' D' i' t' y' V' G' p' C' W' : M.Domain}
+theoremₛ Er_frame_d.unique_l {ω L N T w z Y S k a c c' n m b d u D i t y V G p C W n' m' b' d' u' D' i' t' y' V' G' p' C' W'}
     (numbers : Rr_layer_d Kp ω N T w z)
     (ext : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
     (ξ f : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
@@ -420,12 +418,8 @@ theorem Er_frame_d.unique_l {ω L N T w z Y S k a c c' n m b d u D i t y V G p C
   exact_pack ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 同一支撑的实际分量证书唯一，因而其规范结构码唯一。 -/
-theorem Er_code_d.unique_l {ω L N T w z Y S k a c c' : M.Domain}
-    (numbers : Rr_layer_d Kp ω N T w z)
-    (ext : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
-    (ξ f : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
-    (function : ∀ b u v, Rd_entry_d b u f → Rd_entry_d b v f → u = v)
-    (fk : M.IsSetFunction Kp k)
+theoremₛ Er_code_d.unique_l {ω L N T w z Y S k a c c'}
+    (numbers ext ξ f function fk)
     (h : Er_code_d Kp ω L N T ξ.val f.val z Y S k a c)
     (h' : Er_code_d Kp ω L N T ξ.val f.val z Y S k a c') : c = c' := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, frame⟩ := h
@@ -433,7 +427,7 @@ theorem Er_code_d.unique_l {ω L N T w z Y S k a c c' : M.Domain}
   exact (frame.unique_l hZF numbers ext ξ f function fk frame').1
 
 /-- 原测度迹直接给出商的滤基；读取所属证书只需配对解释和外延性。 -/
-theorem Er_code_d.base_l {ω L N T z Y S k a o : M.Domain}
+theoremₛ Er_code_d.base_l {ω L N T z Y S k a o}
     (nx : ∃ x, M.mem x N) (J : kpair_convention_l.Interpretation (smdl_structure_l Kp (R := T) nx))
     (ext : Extensional (smdl_structure_l Kp (R := T) nx))
     (w ξ ℓ f : (smdl_structure_l Kp (R := T) nx).Domain)
@@ -461,12 +455,12 @@ theorem Er_code_d.base_l {ω L N T z Y S k a o : M.Domain}
     by balance [rt_base_l, fn0_function_l, (actual.measures.at_l ext hbu fb ds).1.base_l]⟩
 
 /-- 从规范码恢复同一个原测度及两侧完整可测族，保留原商的全部对象。 -/
-theorem Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
+theoremₛ Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o}
     (hω : M.IsOmega ω) (mx : Smdl_d Kp c X R)
     (theory : Sc_theory_d Kp ω X R) (model : Smdl_d Kp c' Y S) (hq : Smap_d Kp ω c c' X Y q)
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l Kp (R := T) nx).Models KP)
+    (nx) (hN : (smdl_structure_l Kp (R := T) nx).Models KP)
     (U w ξ ℓ f : (smdl_structure_l Kp (R := T) nx).Domain)
-    (numbers : Rr_layer_d Kp ω N T w.val z) (finite : Fs_read_d w U)
+    (numbers) (finite : Fs_read_d w U)
     (powers : ∀ m d : (smdl_structure_l Kp (R := T) nx).Domain,
       (smdl_structure_l Kp (R := T) nx).mem m w → Ep_space_d ξ m d →
         ∃ p, (smdl_structure_l Kp (R := T) nx).IsPowerSetOf p d)
@@ -475,9 +469,7 @@ theorem Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
     (image : ∀ y, Rd_entry_d y H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k)
     (pred : ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y S ↔ ∃ s, Rd_entry_d s x T ∧ Rd_entry_d s v k)
     (closed : Rr_closed_d Kp Y S H) (hξ : (smdl_structure_l Kp (R := T) nx).mem ξ U)
-    (length : ∀ x, M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T)
-    (loc : It_local_d Kp w.val N T ξ.val ℓ.val f.val)
-    (code : Er_code_d Kp ω L N T ξ.val f.val z Y S k a o) :
+    (length loc code) :
     ∃ n, ∃ m b d u : (smdl_structure_l Kp (R := T) nx).Domain,
       M.mem n ω ∧ Fn0_d n L a ∧ Rd_entry_d n m.val z ∧ Rf_fun_d Kp N T m.val b.val ∧
       Rc_graph_d Kp N T z b.val a ∧ Fn0_d m ℓ b ∧ Ep_space_d ξ m d ∧
@@ -515,25 +507,11 @@ theorem Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
     by balance [fn0_of_function_l] , hdy, source, target, ultra, measure, family, quotient⟩
 
 /-- 原分量码直接给出当前源的常值初等嵌入，所有代表仍来自原代表族。 -/
-theorem Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
-    (hω : M.IsOmega ω) (ex : Rf_ext_d Kp X R) (mx : Smdl_d Kp c X R)
-    (theory : Sc_theory_d Kp ω X R) (collection : Sc_collection_d Kp ω X R)
-    (model : Smdl_d Kp c' Y S) (hq : Smap_d Kp ω c c' X Y q)
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l Kp (R := T) nx).Models KP)
-    (U w ξ ℓ f : (smdl_structure_l Kp (R := T) nx).Domain)
-    (numbers : Rr_layer_d Kp ω N T w.val z) (finite : Fs_read_d w U)
-    (powers : ∀ m d : (smdl_structure_l Kp (R := T) nx).Domain,
-      (smdl_structure_l Kp (R := T) nx).mem m w → Ep_space_d ξ m d →
-        ∃ p, (smdl_structure_l Kp (R := T) nx).IsPowerSetOf p d)
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x U.val T)
-    (ownerClosed : Rr_closed_d Kp N T U.val) (fk : M.IsSetInjectionFromTo Kp k Γ Y)
-    (image : ∀ y, Rd_entry_d y H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k)
-    (pred : ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y S ↔ ∃ s, Rd_entry_d s x T ∧ Rd_entry_d s v k)
-    (closed : Rr_closed_d Kp Y S H) (small : Rr_small_d Kp Y S H)
-    (hξ : (smdl_structure_l Kp (R := T) nx).mem ξ U)
-    (length : ∀ x, M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T)
-    (loc : It_local_d Kp w.val N T ξ.val ℓ.val f.val)
-    (code : Er_code_d Kp ω L N T ξ.val f.val z Y S k a o) :
+theoremₛ Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o}
+    (hω) (ex : Rf_ext_d Kp X R) (mx theory) (collection : Sc_collection_d Kp ω X R)
+    (model hq nx hN U w ξ ℓ f numbers finite powers carrier ownerClosed) (fk : M.IsSetInjectionFromTo Kp k Γ Y)
+    (image pred closed) (small : Rr_small_d Kp Y S H)
+    (hξ length loc code) :
     ∃ C W j D, Smdl_d Kp o C W ∧ Smap_d Kp ω c' o Y C j ∧
       ∀ x B, Rd_entry_d x B j ↔ M.mem x Y ∧ M.mem B C ∧
         ∃ g, Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g := by
@@ -563,58 +541,33 @@ theorem Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
     exact (constants x B).mpr ⟨hx, g, quotient.map.projection.input_mem_of_pairMember gp, constant, gp⟩
 
 /-- 全部不重复有限支撑共用规范模型表；每个条目由实际后继构造并证明唯一。 -/
-theorem It_local_d.code_table_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
-    (hω : M.IsOmega ω) (ex : Rf_ext_d Kp X R) (mx : Smdl_d Kp c X R)
-    (theory : Sc_theory_d Kp ω X R) (collection : Sc_collection_d Kp ω X R)
-    (model : Smdl_d Kp c' Y S) (hq : Smap_d Kp ω c c' X Y q)
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l Kp (R := T) nx).Models KP)
-    (U w ξ ℓ f : (smdl_structure_l Kp (R := T) nx).Domain)
-    (numbers : Rr_layer_d Kp ω N T w.val z) (finite : Fs_read_d w U)
-    (powers : ∀ m d : (smdl_structure_l Kp (R := T) nx).Domain,
-      (smdl_structure_l Kp (R := T) nx).mem m w → Ep_space_d ξ m d →
-        ∃ p, (smdl_structure_l Kp (R := T) nx).IsPowerSetOf p d)
-    (carrier : ∀ x, M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x U.val T)
-    (ownerClosed : Rr_closed_d Kp N T U.val) (fk : M.IsSetInjectionFromTo Kp k Γ Y)
-    (image : ∀ y, Rd_entry_d y H S ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k)
-    (pred : ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y S ↔ ∃ s, Rd_entry_d s x T ∧ Rd_entry_d s v k)
-    (closed : Rr_closed_d Kp Y S H) (small : Rr_small_d Kp Y S H)
-    (hξ : (smdl_structure_l Kp (R := T) nx).mem ξ U)
-    (loc : It_local_d Kp w.val N T ξ.val ℓ.val f.val) :
+theoremₛ It_local_d.code_table_l ..
+    (hω ex mx theory collection model hq nx hN U w ξ ℓ f numbers finite)
+    (powers carrier ownerClosed) (fk : M.IsSetInjectionFromTo Kp k Γ Y)
+    (image pred closed small hξ loc) :
     ∃ L J O Z Q, (∀ x, M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T) ∧
       (∀ a, M.mem a J ↔ Ei_d ω L a) ∧ Di_order_d J O ∧
       (∀ a b, Rd_entry_d a b O ↔ M.mem a J ∧ M.mem b J ∧ ∃ r, Ei_map_d ω L a b r) ∧
       Fn0_d J Q Z ∧ ∀ a o, Rd_entry_d a o Z ↔ M.mem a J ∧ Er_code_d Kp ω L N T ξ.val f.val z Y S k a o := by
-  let η₀ : Env M 2 := ⟨Fin.cases ℓ.val (fun _ => T), fun _ => N⟩
-  let ψ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨L, ls⟩ := ZF.separation_exists_d hZF ψ η₀ N
-  have length x : M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T :=
-    (ls x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ L, length := ⟪x ∈ N | rd_entry0_sat_l(x, ⌜ℓ.val⌝ₛ, T)⟫
   obtain_dep ⟨J, O, indices, order, os⟩ := ei_order_l (L := L) hZF hω
   let N₀ := smdl_structure_l Kp (R := T) nx
   have actual := loc.read_l Kp _ (kp_pair_l hN) hN.1 w ξ ℓ f
-  let η : Env M 10 := ⟨Fin.cases k (Fin.cases S (Fin.cases Y (Fin.cases z (Fin.cases f.val
-    (Fin.cases ξ.val (Fin.cases T (Fin.cases N (Fin.cases L (fun _ => ω))))))))), fun _ => ω⟩
-  let φ : BinarySchema 10 := {
-    code := closedₛ er_code_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-      (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat a o : φ.denote η a o ↔ Er_code_d Kp ω L N T ξ.val f.val z Y S k a o := readₛ er_code_sat_l Kp hZF.1 ..
-  have total a (ha : M.mem a J) : ∃ o, φ.denote η a o := by
+  obtainₛ Q, qs, Z, fZ, graph := ⟪a ∈ J ↦ o | Er_code_d(ω, L, N, T, ⌜ξ.val⌝ₛ, ⌜f.val⌝ₛ, z, Y, S, k, a, o)⟫ using Kp
+  case total =>
+    intro a ha
     obtain_dep ⟨n, hn, fa, _⟩ := (indices a).mp ha
     obtain_dep ⟨m, b, d, u, hnm, fn, graph, _, space, _, hbu,
       D, i, t, y, P, V, G, o, p, C, W, j, q', dc, fi, id, rt, _, hdy, _, _, _, _, measure, family, quotient, _⟩ :=
       loc.raw_reduced_l hZF hω ex mx theory collection model hq nx hN U w ξ ℓ f numbers finite powers
         carrier ownerClosed fk image pred closed small hξ length hn fa
-    exact ⟨o, (sat a o).mpr ⟨n, m.val, b.val, d.val, u.val, D, i, t, y, V, G, p, C, W,
+    exact ⟨o, ⟨n, m.val, b.val, d.val, u.val, D, i, t, y, V, G, p, C, W,
       hn, fa, hnm, fn, graph, (er_space_native_l Kp nx hN.1 ξ m d).mpr space,
       (rf_val_native_l Kp nx hN.1 b u f).mpr hbu, dc, by balance [fn0_of_function_l] ,
       id, rt, hdy, measure, family, quotient⟩⟩
-  have unique a (_ : M.mem a J) o o' (ho : φ.denote η a o) (ho' : φ.denote η a o') : o = o' :=
-    ((sat a o).mp ho).unique_l hZF numbers hN.1 ξ f actual.measures.function fk.1.1 ((sat a o').mp ho')
-  obtain_dep ⟨Q, qs⟩ := ZF.exists_functionalImageOn hZF φ η J total unique
-  obtain_dep ⟨Z, fZ, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ η total unique
-    (fun a o ha ho => (qs o).mpr ⟨a, ha, ho⟩)
+  case unique => exact fun a _ o o' ho ho' => ho.unique_l hZF numbers hN.1 ξ f actual.measures.function fk.1.1 ho'
   exact_pack ⟨L, J, O, Z, Q, length, indices, order, os, by balance [fn0_of_function_l] ,
-    fun a o => (graph a o).trans (and_congr Iff.rfl (sat a o))⟩
+    graph⟩
 
 end Construction
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -649,7 +602,7 @@ private noncomputable def er_project_m {n} (N T ξ L a b d e p : Term n) : Formu
     (er_native_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) N T
     (Fin.cases p (Fin.cases e (Fin.cases d (Fin.cases b (Fin.cases a (Fin.cases L (fun _ => ξ)))))))
 
-@[simp] private theorem er_project_closed_l {n} (N T ξ L a b d e p : Term n)
+@[simp] private theoremₛ er_project_closed_l {n} (N T ξ L a b d e p : Term n)
     (hN : N.freeSupport = []) (hT : T.freeSupport = []) (hξ : ξ.freeSupport = [])
     (hL : L.freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = [])
     (hd : d.freeSupport = []) (he : e.freeSupport = []) (hp : p.freeSupport = []) :
@@ -657,7 +610,7 @@ private noncomputable def er_project_m {n} (N T ξ L a b d e p : Term n) : Formu
   rr_truth_closed_l _ (by simp -implicitDefEqProofs) _ _ _ hN hT
     (Fin.cases hp (Fin.cases he (Fin.cases hd (Fin.cases hb (Fin.cases ha (Fin.cases hL (fun _ => hξ)))))))
 
-private theorem er_project_sat_l {n} (ρ : Env M n) (N T ξ L a b d e p : Term n) :
+private theoremₛ er_project_sat_l .. (ρ : Env M n) (N T ξ L a b d e p) :
     Formula.satisfies ρ (er_project_m N T ξ L a b d e p) ↔
       er_project_d I (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (L.eval ρ) (a.eval ρ) (b.eval ρ)
         (d.eval ρ) (e.eval ρ) (p.eval ρ) := by
@@ -671,7 +624,7 @@ private theorem er_project_sat_l {n} (ρ : Env M n) (N T ξ L a b d e p : Term n
   rw [row]
   rfl
 
-private theorem er_project_native_l {N T : M.Domain} (nx : ∃ x, M.mem x N)
+private theoremₛ er_project_native_l {N T} (nx : ∃ x, M.mem x N)
     (ext : Extensional (smdl_structure_l I (R := T) nx))
     (ξ L a b d e p : (smdl_structure_l I (R := T) nx).Domain) :
     er_project_d I N T ξ.val L.val a.val b.val d.val e.val p.val ↔ Er_native_d ξ L a b d e p := by
@@ -710,7 +663,7 @@ set_predicate Er_coord_native_d / er_coord_m (ω L N T ξ ℓ z a b D E t) in M 
     (∀ s ∈ N, ∀ q ∈ N, esp_entry(s, q, t) ↔
     er_frame_rf_val(N, T, s, q, p))⟫
 
-theorem er_coord_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T ξ ℓ z a b D E t : Term n) :
+theoremₛ er_coord_sat_l (ext : Extensional M) .. (ρ) (ω L N T ξ ℓ z a b D E t : Term n) :
     Formula.satisfies ρ (er_coord_m ω L N T ξ ℓ z a b D E t) ↔
       Er_coord_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (ℓ.eval ρ)
         (z.eval ρ) (a.eval ρ) (b.eval ρ) (D.eval ρ) (E.eval ρ) (t.eval ρ) := by
@@ -720,8 +673,8 @@ theorem er_coord_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T ξ ℓ
     fun ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, gr⟩ =>
     ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, fun s hs q hq => gr s q hs hq⟩⟩
 
-theorem Er_coord_d.of_native_l {ω L N T z a b D E t : M.Domain}
-    (nx : ∃ x, M.mem x N) (ext : Extensional (smdl_structure_l I (R := T) nx))
+theoremₛ Er_coord_d.of_native_l {ω L N T z a b D E t}
+    (nx) (ext : Extensional (smdl_structure_l I (R := T) nx))
     (ξ ℓ u v d e p : (smdl_structure_l I (R := T) nx).Domain)
     (ha : Rr_finite_d I ω L N T z a u.val) (hb : Rr_finite_d I ω L N T z b v.val)
     (native : Er_native_d ξ ℓ u v d e p)
@@ -732,9 +685,9 @@ theorem Er_coord_d.of_native_l {ω L N T z a b D E t : M.Domain}
   ⟨u.val, v.val, d.val, e.val, p.val, ha, hb, (er_project_native_l I nx ext ..).mpr native,
     dc, ec, ft, fun s q hs hq => (graph ⟨s, hs⟩ ⟨q, hq⟩).trans (rf_val_native_l I nx ext ..).symm⟩
 
-theorem Er_coord_d.read_l {ω L N T z a b D E t : M.Domain}
-    (nx : ∃ x, M.mem x N) (ext : Extensional (smdl_structure_l I (R := T) nx))
-    (ξ ℓ : (smdl_structure_l I (R := T) nx).Domain)
+theoremₛ Er_coord_d.read_l {ω L N T z a b D E t}
+    (nx) (ext : Extensional (smdl_structure_l I (R := T) nx))
+    (ξ ℓ)
     (h : Er_coord_d I ω L N T ξ.val ℓ.val z a b D E t) :
     ∃ u v d e p : (smdl_structure_l I (R := T) nx).Domain,
       Rr_finite_d I ω L N T z a u.val ∧ Rr_finite_d I ω L N T z b v.val ∧ Er_native_d ξ ℓ u v d e p ∧
@@ -756,7 +709,7 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 规范性同时固定两侧对象码载体及展开图，不选择支撑排列。 -/
-theorem Er_coord_d.unique_l {ω L N T z a b D E t D' E' t' w : M.Domain}
+theoremₛ Er_coord_d.unique_l {ω L N T z a b D E t D' E' t' w}
     (numbers : Rr_layer_d Kp ω N T w z)
     (ext : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
     (ξ ℓ : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
@@ -813,7 +766,7 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意坐标见证都可按给定的两个原支撑及其有限幂规范化。 -/
-theorem Er_coord_d.native_l {ω L N T w z A B D E t : M.Domain}
+theoremₛ Er_coord_d.native_l {ω L N T w z A B D E t}
     (numbers : Rr_layer_d Kp ω N T w z)
     (ext : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
     (ξ ℓ m n a b d e : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
@@ -849,8 +802,8 @@ section Laws
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_coord_d.refl_l {ω L N T z a D : M.Domain}
-    (nx : ∃ x, M.mem x N) (hN : (smdl_structure_l Kp (R := T) nx).Models KP)
+theoremₛ Er_coord_d.refl_l {ω L N T z a D}
+    (nx) (hN : (smdl_structure_l Kp (R := T) nx).Models KP)
     (ξ ℓ m u d : (smdl_structure_l Kp (R := T) nx).Domain)
     (ha : Rr_finite_d Kp ω L N T z a u.val) (fa : Fn0_d m ℓ u) (ds : Ep_space_d ξ m d)
     (dc : ∀ x, M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T) :
@@ -871,7 +824,7 @@ theorem Er_coord_d.refl_l {ω L N T z a D : M.Domain}
     smdl_graph_identity_l Kp nx d p dc ft graph (cp0_projection_id_l (fun x hx => (ds x).mp hx) fp ir ps)⟩
 
 /-- 两次实际重排生成第三个实际重排；只在共同中间支撑处识别对象。 -/
-theorem Er_coord_d.comp_l {ω L N T z a b c D E E' F t s w : M.Domain}
+theoremₛ Er_coord_d.comp_l {ω L N T z a b c D E E' F t s w}
     (numbers : Rr_layer_d Kp ω N T w z)
     (hN : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Models KP)
     (ξ ℓ : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain)
@@ -934,8 +887,8 @@ variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 合法原支撑的逐点复制仍是合法目标索引，所有点来自给定所属图。 -/
-theorem Er_class_d.support_l
-    {ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B' : M.Domain}
+theoremₛ Er_class_d.support_l
+    {ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B'}
     (inside : M.MemberSubset L N) (map : M.IsSetInjectionFromTo Kp σ N N')
     (index : Ei_d ω L a)
     (h : Er_class_d Kp ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B') : Ei_d ω L' a' := by
@@ -958,9 +911,9 @@ theorem Er_class_d.support_l
   exact inj i j x hix (map.2 v x y (ev ▸ hvv) (ex ▸ hxx) ▸ hjv)
 
 /-- 给定原支撑与所属图后，类公式中的目标支撑等于实际逐点像。 -/
-theorem Er_class_d.support_eq_l
-    {ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' a'' B B' n : M.Domain}
-    (inside : M.MemberSubset L N) (map : M.IsSetFunctionFromTo Kp σ N N')
+theoremₛ Er_class_d.support_eq_l
+    {ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' a'' B B' n}
+    (inside) (map : M.IsSetFunctionFromTo Kp σ N N')
     (fa : Fn0_d n L a) (fa' : Fn0_d n L' a') (assign : Smap_assign_d Kp n σ a a')
     (h : Er_class_d Kp ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a'' B B') : a'' = a' := by
   obtain_dep ⟨_, _, n₀, _, _, _, _, _, _, _, _, _, _, _, _, _,
@@ -974,9 +927,8 @@ theorem Er_class_d.support_eq_l
   exact ⟨y, assign₀ i hi x y hix hxy, assign i hi x y hix hxy⟩
 
 /-- 任意分量见证均归一到同一实际商，统一类公式准确读取原复制。 -/
-theorem Er_class_d.read_l
-    {ω L N T w z X R k L' N' T' w' z' Y S k' π σ a a' B B' o o' n m b d u D i t y V G p C W
-      m' b' d' u' E i' t' y' V' H q C' W' : M.Domain}
+theoremₛ Er_class_d.read_l
+    {ω L N T w z X R k L' N' T' w' z' Y S k' π σ a a' B B' o o' n m b d u D i t y V G p C W m' b' d' u' E i' t' y' V' H q C' W'}
     (numbers : Rr_layer_d Kp ω N T w z) (numbers' : Rr_layer_d Kp ω N' T' w' z')
     (ex : Extensional (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩))
     (ey : Extensional (smdl_structure_l Kp (R := T') ⟨w', numbers'.member⟩))

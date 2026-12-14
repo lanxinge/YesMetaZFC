@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 /-- 弱辅助扩张中任意实际有限禁止词集给出两侧共用的检验树。
     外层通过检验的数字表可能不在弱扩张中，但弱扩张已有自己通过同一检验的表。 -/
-theorem il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
+theoremₛ il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
     (sepF : Sep0_schema_d F) (pairF : ∀ x y, ∃ p, Pair_d F p x y)
     (foundF : ∀ X, (∃ x, F.mem x X) → ∃ x, F.mem x X ∧ ∀ y, F.mem y X → ¬ F.mem y x)
     (kp : M.Models KP) (sep : Sep_schema_d M) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
@@ -37,7 +37,7 @@ theorem il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
   obtain_dep ⟨b,gb⟩ := g.inhabited
   have extE := ext_extensional_l Q U
   have empty : ∃ t, Name_d M B t := by
-    obtain_dep ⟨z,hz⟩ := KP.exists_empty kp
+    obtainₛ z, hz := ⟪∅[M]⟫
     exact ⟨z,name_empty_l M (KP.exists_pair kp) B z hz⟩
   have pairE := val_pair_l kp wf (ground_setlike_l M) empty g
   have sepE : Sep0_schema_d E :=
@@ -52,9 +52,9 @@ theorem il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
   have ordF := image_ordinal_l (k ∘ e) (ki.comp ei) fullF kp.1 foundF (hw.isOrdinal kp)
   have wordsE := image_fseq_weak_l kp extE wf e ei full hw space
   have wordsF := image_fseq_weak_l kp extF wf (k ∘ e) (ki.comp ei) fullF hw space
-  obtain_dep ⟨A,prodA⟩ := KP.kprod_exists_l kp ω ω
-  obtain_dep ⟨C,prodC⟩ := KP.kprod_exists_l kp ω L
-  obtain_dep ⟨D,prodD⟩ := KP.kprod_exists_l kp L L
+  obtainₛ A, prodA := ⟪ω ×ₖ ω⟫
+  obtainₛ C, prodC := ⟪ω ×ₖ L⟫
+  obtainₛ D, prodD := ⟪L ×ₖ L⟫
   have prodE {P X Y} (p : M.IsCartesianProduct (kp_pair_l kp) P X Y) :=
     image_product_l (hEN := extE) (hPN := pairE) e ei full p
   have prodF {P X Y} (p : M.IsCartesianProduct (kp_pair_l kp) P X Y) :=
@@ -86,15 +86,15 @@ variable {M N : Structure.{u}}
 
 /-- 外层原滤子拉回弱地面。每个弱扩张中的值由同一个实际名字的像进入外层扩张，
     因此两份数字关系、两张回译图和全部有限数字词在同一成员宇宙中保持原值。 -/
-theorem il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_schema_d M)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (wf : _root_.WellFounded M.mem)
     (wn : _root_.WellFounded N.mem) (j : M.Domain → N.Domain) (ji : Function.Injective j)
     (jf : ∀ a x, N.mem x (j a) ↔ ∃ y, M.mem y a ∧ j y = x)
-    {ω θ A X B R : M.Domain} (hw : M.IsOmega ω) (oθ : M.IsOrdinal θ) (trA : M.TransitiveSet A)
+    {ω θ A X B R} (hw : M.IsOmega ω) (oθ : M.IsOrdinal θ) (trA : M.TransitiveSet A)
     (θX : M.MemberSubset θ X) (aX : M.MemberSubset A X) (inh : ∃ x, M.mem x X)
     (space : Fseq_space_d (kp_pair_l kp) ω X B) (O : Cond_order_d M B R B)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
-    {G : N.Domain → Prop} (g : Generic_d N (j B) (j R) (j B) G) :
+    {G} (g : Generic_d N (j B) (j R) (j B) G) :
     let E := ext_structure_l (il_weak_names_l kp wf B) (G ∘ j)
     let F := ext_structure_l (il_weak_names_l kn wn (j B)) G
     ∃ (e : M.Domain → E.Domain) (k : E.Domain → F.Domain) (L : M.Domain) (D S h D' S' h' : E.Domain),
@@ -123,7 +123,7 @@ theorem il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_schema_
   obtain_dep ⟨e,D,S,h,D',S',h',emap,ei,ef,ωE,θE,dω,iso,dω',iso'⟩ :=
     il_aux_references_l kp sep wf hw oθ trA θX aX inh space O order small
   have empty {L : Structure.{u}} (k : L.Models KP) (P : L.Domain) : ∃ t, Name_d L P t := by
-    obtain_dep ⟨o,ho⟩ := KP.exists_empty k
+    obtainₛ o, ho := ⟪∅[L]⟫
     exact ⟨o,name_empty_l L (KP.exists_pair k) P o ho⟩
   obtain_dep ⟨k,ki,kf,kval⟩ := il_weak_extension_image_l kp kn wf wn j ji jf B G
   have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x := by

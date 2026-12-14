@@ -24,7 +24,7 @@ private set_predicate Dj_next_label_d / dj_next_label_m (ω κ X K j b f p B t) 
     ∀ a ∈ b, ∀ x u, Rd_entry_d(a,x,g) → Ra_fs_append_d(n,s,u,a) → Rd_entry_d(u,x,F')⟫
 
 include Z in
-private theorem Ra_fs_append_d.fn_l {n m b s a t : M.Domain} (on : M.IsOrdinal n)
+private theoremₛ Ra_fs_append_d.fn_l {n m b s a t} (on : M.IsOrdinal n)
     (hm : M.SuccessorOf m n) (fs : Fn0_d n b s) (ab : M.mem a b) (app : Ra_fs_append_d n s t a) :
     Fn0_d m b t := by
   obtain_dep ⟨u, add, fu⟩ := nm_append_full_l Z on hm fs ab
@@ -32,8 +32,8 @@ private theorem Ra_fs_append_d.fn_l {n m b s a t : M.Domain} (on : M.IsOrdinal n
   exact same ▸ fu
 
 include Z in
-private theorem Cp0_d.append_l {n m l r b q e s q' e' s' a : M.Domain} (on : M.IsOrdinal n)
-    (nm : M.SuccessorOf m n) (lr : M.SuccessorOf r l) (ab : M.mem a b)
+private theoremₛ Cp0_d.append_l {n m l r b q e s q' e' s' a} (on)
+    (nm : M.SuccessorOf m n) (lr : M.SuccessorOf r l) (ab)
     (c : Cp0_d n l b q e s) (cq : Ra_fs_append_d n q q' l)
     (ce : Ra_fs_append_d l e e' a) (cs : Ra_fs_append_d n s s' a) :
     Cp0_d m r b q' e' s' := by
@@ -46,8 +46,8 @@ private theorem Cp0_d.append_l {n m l r b q e s q' e' s' a : M.Domain} (on : M.I
     exact ⟨l, lr.predecessor_mem, a, ab, (cq.entry_l Z.1).mpr (.inr ⟨eq, rfl⟩),
       (ce.entry_l Z.1).mpr (.inr ⟨rfl, rfl⟩), (cs.entry_l Z.1).mpr (.inr ⟨eq, rfl⟩)⟩
 
-private theorem Dj_history_d.next_label_l
-    {ω κ X U α L Q G K V o c R j b Y W d S f p B g : M.Domain}
+private theoremₛ Dj_history_d.next_label_l
+    {ω κ X U α L Q G K V o c R j b Y W d S f p B g}
     (h : Dj_history_d k κ X U α L Q G K V) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x o)
     (so : Dj_at_d Q K V o κ X U c R) (sj : Dj_at_d Q K V j b Y W d S) (oj : It_map_d G o j f)
     (gb : Rd_entry_d g B p) (gy : M.mem g Y) (fg : Fn0_d b Y g) :
@@ -71,7 +71,7 @@ private theorem Dj_history_d.next_label_l
   have fg' := fg.retarget_l fun _ _ ax => (rd_entry_transitive_l th' gh ax).2
   have ps := (h.tuple_space_l Z oj so sj hw hn sp pp s).mpr (fn0_function_l k seeds.1)
   have on := hw.members_areOrdinals k n hn
-  obtain_dep ⟨r, br⟩ := KP.exists_successor k b
+  obtainₛ r, br := ⟪succₛ(b)⟫
   have fs := seeds.1.mono_target_l (fun i hi => (br i).mpr (.inl hi))
   obtain_dep ⟨v, app, _⟩ := nm_append_full_l Z on hm fs br.predecessor_mem
   obtain_dep ⟨t, tag⟩ := I.total J v
@@ -89,8 +89,8 @@ local_alias "z" => ZFC.models_zf_l Z
 local_alias "k" => ZF.modelsKP z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_history_d.sample_successor_wf_l
-    {ω κ X U α L Q G K V o c R j b Y W d S f R' c' G' p A T : M.Domain}
+theoremₛ Dj_history_d.sample_successor_wf_l
+    {ω κ X U α L Q G K V o c R j b Y W d S f R' c' G' p A T}
     (h : Dj_history_d k κ X U α L Q G K V)
     (hw : M.IsOmega ω) (sample : Nm_sample_d I ω κ U) (zero : ∀ x, ¬ M.mem x o)
     (so : Dj_at_d Q K V o κ X U c R) (sj : Dj_at_d Q K V j b Y W d S) (oj : It_map_d G o j f)

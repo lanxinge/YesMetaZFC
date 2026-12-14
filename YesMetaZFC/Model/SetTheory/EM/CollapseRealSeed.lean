@@ -10,7 +10,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 只用已证明的初等性把唯一值拉入实际嵌入的像。 -/
-private theorem er_unique_l (z : M.Models ZF) {C X k : M.Domain}
+private theoremₛ er_unique_l (z : M.Models ZF) {C X k : M.Domain}
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     (kf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
@@ -33,15 +33,14 @@ private theorem er_unique_l (z : M.Models ZF) {C X k : M.Domain}
 
 /-- 实数生成元、其函数图和自然数成分全在同一个取值像中。因而坍塌逐点固定 TC({B})，
     也固定这个传递种子集合本身。 -/
-theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
+theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     (tc : Tc_d B S) (hw : M.IsOmega ω) (realFn : ∀ x, M.mem x B → Fn0_d ω ω x)
     (tr : M.TransitiveSet X) (trC : M.TransitiveSet C) (ωX : M.mem ω X) (BX : M.mem B X)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
     (zX : (rt_model_l X nx).Models ZF)
     (kf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
-    (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
-      (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
+    (elem)
     (standard : Omega_std_d ω)
     (reals : ∀ x, M.mem x B → ∃ a, Rd_entry_d a x k) (base : ∃ a, Rd_entry_d a B k)
     (nonempty : ∃ x, M.mem x B) :
@@ -109,25 +108,20 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
     (fun _ => b) (fun _ => base) s (fun y => by
       simp only [schema_read]
       exact (tc_sat_l ..).trans ⟨fun h => tc_unique_l zX.1 h ts,fun e => e.symm ▸ ts⟩)
-  obtain ⟨T,insert⟩ := KP.exists_insert (ZF.modelsKP z) S S
+  obtainₛ T, insert := ⟪S ∪ {S}⟫
   have tT : M.TransitiveSet T := fun x hx y hy => (insert y).mpr (Or.inl (((insert x).mp hx).elim
     (fun h => tc.1 x h y hy) (fun eq => eq ▸ hy)))
   have fixed := (mem_embedding_fixed_l z trC kf km tT (fun x hx => ((insert x).mp hx).elim (all x)
     (fun eq => eq.symm ▸ lead))).2
   exact ⟨fixed S ((insert S).mpr (Or.inr rfl)),fun x hx => fixed x ((insert x).mpr (Or.inl hx))⟩
 
-theorem er_real_seed_l (z : M.Models ZF) {ω B S C X k : M.Domain}
-    (tc : Tc_d B S) (hw : M.IsOmega ω) (realFn : ∀ x, M.mem x B → Fn0_d ω ω x)
-    (tr : M.TransitiveSet X) (trC : M.TransitiveSet C) (ωX : M.mem ω X) (BX : M.mem B X)
+theoremₛ er_real_seed_l (z) {ω B S C X k : M.Domain}
+    (tc hw realFn tr trC ωX BX)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
-    (zX : (rt_model_l X nx).Models ZF)
+    (zX)
     (space : Baire_d (kp_pair_l (ZF.modelsKP zX)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,BX⟩)
     (kf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
-    (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
-    (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
-      (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
-    (standard : Omega_std_d ω)
-    (reals : ∀ x, M.mem x B → ∃ a, Rd_entry_d a x k) :
+    (km elem standard reals) :
     Rd_entry_d S S k ∧ ∀ x, M.mem x S → Rd_entry_d x x k := by
   let N := rt_model_l X nx
   let w : N.Domain := ⟨ω,ωX⟩
@@ -143,21 +137,18 @@ theorem er_real_seed_l (z : M.Models ZF) {ω B S C X k : M.Domain}
       simp only [schema_read]
       exact (Formula.satisfies_isFunctionSpace_iff J zX.1 ..).trans ⟨fun h => zX.1.eq_of_same_members y b
           (fun x => (h x).trans (space.2 x).symm),fun e => e.symm ▸ space.2⟩)
-  obtain ⟨r,hr⟩ := ZF.exists_identityBijection zX J w
+  obtainₛ r, hr := ⟪idₛ(w)⟫ using J
   exact er_real_seed_value_l z tc hw realFn tr trC ωX BX zX kf km elem standard reals base
     ⟨r.val,(space.2 r).mpr hr.1.1⟩
 
 /-- 单点基集由原实数生成元唯一恢复，再固定整个原传递种子。 -/
-theorem er_singleton_seed_l (z : M.Models ZF) {ω x B S C X k : M.Domain}
-    (tc : Tc_d B S) (hw : M.IsOmega ω) (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x)
-    (tr : M.TransitiveSet X) (trC : M.TransitiveSet C) (ωX : M.mem ω X) (BX : M.mem B X)
+theoremₛ er_singleton_seed_l (z) {ω x B S C X k : M.Domain}
+    (tc hw) (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x)
+    (tr trC ωX BX)
     {nc : Nonempty {x // M.mem x C}} {nx : Nonempty {x // M.mem x X}}
-    (zX : (rt_model_l X nx).Models ZF)
+    (zX)
     (kf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP z)) k C X)
-    (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
-    (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
-      (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
-    (standard : Omega_std_d ω) (value : ∃ a, Rd_entry_d a x k) :
+    (km elem standard) (value : ∃ a, Rd_entry_d a x k) :
     Rd_entry_d S S k ∧ ∀ x, M.mem x S → Rd_entry_d x x k := by
   let N := rt_model_l X nx
   have xB := (single x).mpr rfl

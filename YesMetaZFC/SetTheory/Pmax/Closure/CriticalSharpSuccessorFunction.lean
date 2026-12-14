@@ -16,36 +16,33 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
 /-- 实际的后继点函数图。该读法只使用原俱乐部和有界量词。 -/
-theorem cl_ind_next_graph_l {Ω C : M.Domain} (o : M.IsOrdinal Ω) (club : Oc_club_d Ω C) :
+theoremₛ cl_ind_next_graph_l {Ω C} (o : M.IsOrdinal Ω) (club : Oc_club_d Ω C) :
     ∃ f, Fn0_d Ω Ω f ∧ ∀ a b, Rd_entry_d a b f ↔ M.mem a Ω ∧ Cl_ind_next_d C a b := by
-  let φ : BinarySchema 1 := {code := closedₛ cl_ind_next_m (.bound 2) (.bound 1) .newest}
-  let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  have sat a b : φ.denote ρ a b ↔ Cl_ind_next_d C a b := readₛ cl_ind_next_sat_l ((ρ.push a).push b) ..
   have unique a b c (b₀ : Cl_ind_next_d C a b) (c₀ : Cl_ind_next_d C a c) : b = c := by
     rcases o.wellOrder.linear.compare b (club.1.1 b b₀.1) c (club.1.1 c c₀.1) with eq | bc | cb
     · exact Z.1.eq_of_same_members b c eq
     · exact (c₀.2.2 b bc b₀.1 b₀.2.1).elim
     · exact (b₀.2.2 c cb c₀.1 c₀.2.1).elim
-  obtain_dep ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := Ω) (target := Ω)
-    (fun a ha => by
-      let ψ : Delta0UnarySchema 1 := {code := .mem 1 0,delta0 := .mem ..}
-      obtain_dep ⟨D,hd⟩ := KP.separation_exists_d K ψ ⟨fun _ => a,fun _ => a⟩ C
-      have test b : M.mem b D ↔ M.mem b C ∧ M.mem a b := hd b
-      obtain_dep ⟨c,hc,ac⟩ := club.2 a ha
-      obtain_dep ⟨b,hb,least⟩ := o.wellOrder.least D (fun b hb => club.1.1 b ((test b).mp hb).1)
-        ⟨c,(test c).mpr ⟨hc,ac⟩⟩
-      obtain_dep ⟨bC,ab⟩ := (test b).mp hb
-      refine ⟨b,(sat a b).mpr ⟨bC,ab,fun c cb cC ac => ?_⟩⟩
-      rcases least c ((test c).mpr ⟨cC,ac⟩) with eq | bc
-      · exact KP.mem_irrefl_d K b ((Z.1.eq_of_same_members b c eq).symm ▸ cb)
-      · exact KP.mem_irrefl_d K b ((o.mem (club.1.1 b bC)).transitive c cb b bc))
-    (fun a _ b c hb hc => unique a b c ((sat a b).mp hb) ((sat a c).mp hc))
-    (fun a b _ hb => club.1.1 b ((sat a b).mp hb).1)
-  exact ⟨f,fn0_of_function_l K ff,fun a b => (read a b).trans (and_congr_right fun _ => sat a b)⟩
+  obtainₛ f, ff, read := ⟪a ∈ Ω ↦ b ∈ Ω | Cl_ind_next_d(C, a, b)⟫ using I
+  case total =>
+    intro a ha
+    let ψ : Delta0UnarySchema 1 := {code := .mem 1 0,delta0 := .mem ..}
+    obtain_dep ⟨D,hd⟩ := KP.separation_exists_d K ψ ⟨fun _ => a,fun _ => a⟩ C
+    have test b : M.mem b D ↔ M.mem b C ∧ M.mem a b := hd b
+    obtain_dep ⟨c,hc,ac⟩ := club.2 a ha
+    obtain_dep ⟨b,hb,least⟩ := o.wellOrder.least D (fun b hb => club.1.1 b ((test b).mp hb).1)
+      ⟨c,(test c).mpr ⟨hc,ac⟩⟩
+    obtain_dep ⟨bC,ab⟩ := (test b).mp hb
+    refine ⟨b,⟨bC,ab,fun c cb cC ac => ?_⟩⟩
+    rcases least c ((test c).mpr ⟨cC,ac⟩) with eq | bc
+    · exact KP.mem_irrefl_d K b ((Z.1.eq_of_same_members b c eq).symm ▸ cb)
+    · exact KP.mem_irrefl_d K b ((o.mem (club.1.1 b bC)).transitive c cb b bc)
+  case bound => exact fun a b _ hb => club.1.1 b hb.1
+  exact ⟨f,fn0_of_function_l K ff,read⟩
 
 /-- 后继函数的非零闭点恰是原不可分辨元的累积点。闭点与它们的后一不可分辨元互斥。 -/
-theorem cl_ind_schedule_club_l {ω Ω C f : M.Domain} (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
-    (reg : M.IsRegularCardinal I Ω) (club : Oc_club_d Ω C) (fn : Fn0_d Ω Ω f)
+theoremₛ cl_ind_schedule_club_l {ω Ω C f} (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
+    (reg : M.IsRegularCardinal I Ω) (club) (fn : Fn0_d Ω Ω f)
     (read : ∀ a b, Rd_entry_d a b f → Cl_ind_next_d C a b) :
     ∃ D, Oc_club_d Ω D ∧ (∀ a, M.mem a D ↔ M.mem a Ω ∧ Oc_acc_d C a) ∧
       (∀ a, M.mem a D → M.mem a C) ∧ ∀ a b, M.mem a D → Rd_entry_d a b f → ¬ M.mem b D := by
@@ -53,7 +50,7 @@ theorem cl_ind_schedule_club_l {ω Ω C f : M.Domain} (hw : M.IsOmega ω) (wΩ :
   have bound {α g} (aΩ : M.mem α Ω) (gf : Fn0_d α Ω g) :
       ∃ β, M.mem β Ω ∧ ∀ i y, Rd_entry_d i y g → M.mem y β := by
     let F := fn0_function_l K gf
-    obtain_dep ⟨A,ran⟩ := ZF.exists_range_of_setFunction Z I F.1 F.2.1
+    obtainₛ A, ran := ⟪ranₛ(g)⟫
     obtain_dep ⟨β,bΩ,bnd⟩ := (reg.range_bounded_of_domain_mem Z I aΩ F ran).exists_bound
     obtain_dep ⟨d,dΩ,bd⟩ := lim.2.2 β bΩ
     exact ⟨d,dΩ,fun i y iy => (bnd y ((ran y).mpr ⟨i,iy⟩)).elim (fun e => e.symm ▸ bd)

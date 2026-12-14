@@ -20,11 +20,9 @@ variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "D" => dj_core_model_l Z ω
 
-theorem dj_lower_power_l (κ : M.Domain) : ∃ P, Dj_lower_power_d k κ P := by
-  let φ : UnarySchema 0 := ⟨closedₛ dj_lower_m .newest⟩
-  obtain_dep ⟨T, power⟩ := ZF.exists_powerSet Z κ
-  obtain_dep ⟨P, sep⟩ := ZF.separation_exists_d Z φ ⟨Fin.elim0, fun _ => κ⟩ T
-  exact ⟨P, fun x => (sep x).trans (and_congr (power x) (by exact readₛ dj_lower_sat_l k ..))⟩
+theoremₛ dj_lower_power_l (κ : M.Domain) : ∃ P, Dj_lower_power_d k κ P := by
+  obtainₛ P, sep := ⟪x ∈ 𝒫(κ) | Dj_lower_d(x)⟫
+  exact ⟨P, sep⟩
 
 variable (hw : M.IsOmega ω)
 local_alias "W" => dj_core_zf_l Z hw
@@ -32,11 +30,11 @@ local_alias "l" => ZF.modelsKP W
 local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw
 
-theorem dj_lower_power_core_l {d P : D.Domain} (od : D.IsOrdinal d)
+theoremₛ dj_lower_power_core_l {d P} (od : D.IsOrdinal d)
     (power : Dj_lower_power_d l d P) : Dj_lower_power_d k d.val P.val := by
   have im := dj_core_inner_l Z ω
   have ok := (KP.kp_ord_image_l l k e im.inj im.full).mp od
-  obtain_dep ⟨w, wo⟩ := ZF.exists_omega W
+  obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have wo' : M.IsOmega w.val := eq.symm ▸ hw
   intro x

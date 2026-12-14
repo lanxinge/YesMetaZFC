@@ -16,7 +16,7 @@ def Im_measurable_d (Z : M.Models ZF) : Prop :=
   ∃ (P : Structure.{u}) (e : P.Domain → M.Domain) (C : P.Models ZFC),
     Im_class_d (N := P) Z e ∧ ∃ d, Measurable_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) d
 
-theorem Im_measurable_d.up_l {Z : M.Models ZF} {W : N.Models ZF} {e : N.Domain → M.Domain}
+theoremₛ Im_measurable_d.up_l {Z : M.Models ZF} {W : N.Models ZF} {e : N.Domain → M.Domain}
     (h : Im_class_d (N := N) Z e) (m : Im_measurable_d W) : Im_measurable_d Z := by
   obtain_dep ⟨P, f, C, g, d, meas⟩ := m
   exact ⟨P, e ∘ f, C, h.comp_l g (ZFC.models_zf_l C), d, meas⟩

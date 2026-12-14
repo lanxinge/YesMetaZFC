@@ -10,7 +10,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 相对超滤只读取给定子集代数里的集合，在传递载体中逐项绝对。 -/
-private theorem nm_relative_abs_l {X : M.Domain} (tr : M.TransitiveSet X)
+private theoremₛ nm_relative_abs_l {X} (tr : M.TransitiveSet X)
     (nx : Nonempty {x // M.mem x X}) (D P U : (rt_model_l X nx).Domain) :
     FilterZF.Rel_ultra_d D P U ↔ FilterZF.Rel_ultra_d D.val P.val U.val := by
   let N := rt_model_l X nx
@@ -70,7 +70,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 源只使用其内部幂集。返回图把这个幂集和测度对应到包含全部子集的目标层。 -/
-private theorem nm_relative_return_l {ω c d X R Y S π k κ u U : M.Domain}
+private theoremₛ nm_relative_return_l {ω c d X R Y S π k κ u U}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (j : Smap_d I ω c d X Y π)
     (kk : Rd_entry_d k κ π) (uu : Rd_entry_d u U π) (power : Sc_power_d X)
@@ -106,13 +106,10 @@ private theorem nm_relative_return_l {ω c d X R Y S π k κ u U : M.Domain}
 /-- 沿返回图复制两边各自拥有的正规超幂代表。目标商的良基性来自原测度的
 可数完备性，源商的良基性则沿实际复制图回拉。两个常值嵌入与返回图交换，
 源的临界点严格上升且其下的秩段逐点固定。 -/
-theorem nm_copy_step_l {ω c d X R Y S π k κ u U : M.Domain}
-    (hw : M.IsOmega ω) (wκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
-    (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (j : Smap_d I ω c d X Y π)
-    (kk : Rd_entry_d k κ π) (uu : Rd_entry_d u U π)
-    (theory : Sc_theory_d I ω X R) (collect : Sc_collection_d I ω X R) (power : Sc_power_d X)
-    (subsets : ∀ A, M.MemberSubset A κ → M.mem A Y) (measure : Nm_measure_d κ U) :
+theoremₛ nm_copy_step_l ..
+    (hw) (wκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
+    (xt yt mx my j kk uu)
+    (theory : Sc_theory_d I ω X R) (collect : Sc_collection_d I ω X R) (power subsets) (measure : Nm_measure_d κ U) :
     ∃ a X₁ R₁ b Y₁ S₁ i j₁ π₁,
       ∃ mx₁ : Smem_d I a X₁ R₁, M.TransitiveSet X₁ ∧ Smem_d I b Y₁ S₁ ∧ M.TransitiveSet Y₁ ∧
       Smap_d I ω c a X X₁ i ∧ Smap_d I ω d b Y Y₁ j₁ ∧ Smap_d I ω a b X₁ Y₁ π₁ ∧

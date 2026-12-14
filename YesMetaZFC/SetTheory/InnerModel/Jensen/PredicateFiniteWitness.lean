@@ -19,14 +19,14 @@ set_predicate Ra_fw_local_d / ra_fw_local_m (W U R u a i s x) in M using k, k.1 
     ∃ L ∈ W, ∃ F ∈ W, ∃ E ∈ W, ∃ D ∈ W, ∃ H ∈ W, ∃ t ∈ W, ∃ r ∈ W, ∃ m ∈ W, ∃ P ∈ W, ∃ G ∈ W,
       Ra_fs_cert_d(U, b, E, m, P, G) ∧ Fw_cert_d(v, U, R, E, u, a, i, s, x, n, b, l, L, F, E, D, H, t, r)⟫
 
-theorem ra_fw_local_delta_l {d} (W U R u a i s x : Term d) : (ra_fw_local_m W U R u a i s x).IsDelta0 :=
+theoremₛ ra_fw_local_delta_l {d} (W U R u a i s x : Term d) : (ra_fw_local_m W U R u a i s x).IsDelta0 :=
   .existsMem _ <| .conj (KP.n0_delta_l _) <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (ra_fs_cert_delta_l ..) (fw_cert_delta_l ..)
 
 /-- 有界证书恢复原 Skolem 见证，函数空间的完备性由证书本身给出。 -/
-theorem Ra_fw_local_d.witness_l (Z : M.Models ZF) {ω W c U R u a i s x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_fw_local_d.witness_l (Z : M.Models ZF) {ω W c U R u a i s x} (hw : M.IsOmega ω)
     (hm : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c U R) (hu : M.mem u U) (hi : M.mem i ω) (hx : M.mem x U)
     (h : Ra_fw_local_d (ZF.modelsKP Z) W U R u a i s x) :
     Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c U u a i s x := by
@@ -44,9 +44,9 @@ theorem Ra_fw_local_d.witness_l (Z : M.Models ZF) {ω W c U R u a i s x : M.Doma
   balance [valid.witness_l]
 
 /-- 对原层中一个给定载体上的真见证，全部有界核验证据都在原相对层。 -/
-theorem ja_fw_local_l (Z : M.Models ZF) {ω A α C c U R u a i s x : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hU : M.mem U C) (hR : M.mem R C) (ha : M.mem a C)
-    (hm : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c U R) (hu : M.mem u U) (hi : M.mem i ω) (hx : M.mem x U)
+    (hm hu hi hx)
     (p : Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c U u a i s x) :
     ∃ W, M.mem W C ∧ Ra_fw_local_d (ZF.modelsKP Z) W U R u a i s x := by
   let k := ZF.modelsKP Z
@@ -74,8 +74,8 @@ theorem ja_fw_local_l (Z : M.Models ZF) {ω A α C c U R u a i s x : M.Domain} (
   have program := fb_program_of_l k hF bw bound pf
   obtain_dep ⟨E, D, H, eC, dC, hH, space, eval⟩ := ja_fv_eval_l Z hw oa hC hU hR program
   obtain_dep ⟨m, P, G, mC, pC, gC, cert⟩ := ja_finite_space_cert_l Z hw oa hC hU bw space
-  obtain_dep ⟨E₀, space₀⟩ := ZF.exists_functionSpace Z I ω U
-  obtain_dep ⟨t, cut⟩ := ZF.exists_restriction Z I g b
+  obtainₛ E₀, space₀ := ⟪ω ⟶ U⟫ using I
+  obtainₛ t, cut := ⟪g ↾ b⟫ using I
   have bsub := ow.transitive b bw
   have tf := cut.isSetFunctionFromTo gn bsub
   have tC := rd_finite_seq_mem_l Z hw cl hU bw (tf.mono_target_l I (tr U hU))

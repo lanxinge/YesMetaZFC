@@ -21,7 +21,7 @@ noncomputable def positive_order_l : PO_ord (Pos_l 𝔹) where
   le_antisymm h k := Subtype.ext (𝔹.le_antisymm h k)
 
 /-- 非零条件域非空恰要求代数非平凡，序论构造本身无需这一假设。 -/
-theorem positive_nonempty_l : Nonempty (Pos_l 𝔹) ↔ 𝔹.bot ≠ 𝔹.top := by
+theoremₛ positive_nonempty_l : Nonempty (Pos_l 𝔹) ↔ 𝔹.bot ≠ 𝔹.top := by
   constructor
   · rintro ⟨p⟩ h
     have hp := 𝔹.le_top p.1
@@ -30,7 +30,7 @@ theorem positive_nonempty_l : Nonempty (Pos_l 𝔹) ↔ 𝔹.bot ≠ 𝔹.top :=
   · intro h
     exact ⟨⟨𝔹.top, fun k => h k.symm⟩⟩
 
-@[simp] theorem positive_cmp_l (p q : Pos_l 𝔹) :
+@[simp] theoremₛ positive_cmp_l (p q : Pos_l 𝔹) :
     (positive_order_l 𝔹).toPO_pre.Cmp_l p q ↔ 𝔹.meet p.1 q.1 ≠ 𝔹.bot := by
   constructor
   · rintro ⟨r, h, k⟩ e
@@ -41,7 +41,7 @@ theorem positive_nonempty_l : Nonempty (Pos_l 𝔹) ↔ 𝔹.bot ≠ 𝔹.top :=
     exact ⟨⟨𝔹.meet p.1 q.1, h⟩, 𝔹.meet_le_left _ _, 𝔹.meet_le_right _ _⟩
 
 /-- 不满足 `p ≤ q` 时，差 `p ∧ ¬q` 直接给出非零的不相容加强。 -/
-theorem positive_separative_l : (positive_order_l 𝔹).toPO_pre.Separative_l := by
+theoremₛ positive_separative_l : (positive_order_l 𝔹).toPO_pre.Separative_l := by
   intro p q h
   have hz : 𝔹.meet p.1 (𝔹.neg q.1) ≠ 𝔹.bot := by
     intro k

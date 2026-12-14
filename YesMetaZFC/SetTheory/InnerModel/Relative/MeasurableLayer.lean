@@ -12,7 +12,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 从不可达秩段取得相对构造层，保留完整序数截口及内部的相对构造性。 -/
-theorem ja_inaccessible_layer_l {ω B S κ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_inaccessible_layer_l {ω B S κ} (hw : M.IsOmega ω)
     (tc : Tc_d B S) (reals : ∀ x, M.mem x B → Fn0_d ω ω x) (wκ : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ) :
     ∃ X, Ja_value_d S κ X ∧
@@ -22,7 +22,7 @@ theorem ja_inaccessible_layer_l {ω B S κ : M.Domain} (hw : M.IsOmega ω)
   let oκ := reg.isCardinal.1
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z oκ
   have wV := ZF.v_ordinal_mem_l I Z rank wκ
-  obtain_dep ⟨A,space⟩ := ZF.exists_functionSpace Z I ω ω
+  obtainₛ A, space := ⟪ω ⟶ ω⟫ using I
   have AV := ZF.v_function_space_mem_l I Z rank reg.isLimitOrdinal wV (fun _ h => h) space
   have BV := v_subset_mem_l I rank AV (fun x hx => (space x).mpr (fn0_function_l (ZF.modelsKP Z) (reals x hx)))
   obtain_dep ⟨β,U,βκ,rU,sub⟩ := (ZF.v_unfold_l I Z rank B).mp BV

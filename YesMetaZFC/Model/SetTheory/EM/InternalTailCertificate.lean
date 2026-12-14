@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.EM.InternalTailHomogeneity
 import YesMetaZFC.Model.SetTheory.EM.BlueprintComparison
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部尾部齐性的单一一阶证书 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -16,7 +16,7 @@ private set_predicate Ep_alphabet_formula_d / ep_alphabet_m (ω B A o p) in M sa
   ⟪¬ Formula.satisfies_extensionalEq_iff_eq(o, p) ∧ (∀ a, a ∈ A ↔
     (∃ b ∈ B, kpair0_sat_l(a, o, b)) ∨ (∃ j ∈ ω, kpair0_sat_l(a, p, j)))⟫
 
-private theorem ep_alphabet_sat_l (hE : Extensional M) {d} (σ : Env M d) (ω B A o p : Term d) :
+private theoremₛ ep_alphabet_sat_l (hE : Extensional M) {d} (σ : Env M d) (ω B A o p : Term d) :
     Formula.satisfies σ (ep_alphabet_m ω B A o p) ↔ Ep_alphabet_d (ω.eval σ) (B.eval σ)
       (A.eval σ) (o.eval σ) (p.eval σ) := by
   simp only [ep_alphabet_m,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
@@ -37,8 +37,8 @@ private set_predicate Ep_homogeneous_formula_d / ep_homogeneous_m (ω κ c X u o
     ep_eq_sat_l(ω, κ, c, X, u, o, p, l, w, h, n, k, t))))⟫
 
 
-private theorem ep_homogeneous_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {d}
-    (σ : Env M d) (ω κ c X u o p T W H : Term d) :
+private theoremₛ ep_homogeneous_sat_l (I : kpair_convention_l.Interpretation M) (hE) ..
+    (σ) (ω κ c X u o p T W H : Term d) :
     Formula.satisfies σ (ep_homogeneous_m ω κ c X u o p T W H) ↔ Ep_homogeneous_d I
       (ω.eval σ) (κ.eval σ) (c.eval σ) (X.eval σ) (u.eval σ) (o.eval σ) (p.eval σ) (T.eval σ) (W.eval σ) (H.eval σ) := by
   simp only [ep_homogeneous_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
@@ -55,7 +55,7 @@ set_predicate Ep_ready_d / ep_ready_m (ω κ c X B u H) in M using I :=
 
 
 /-- 原可测见证产生实际蓝图及内部尾部齐化。细化原测度一集时，保持原蓝图集合。 -/
-theorem bp_measurable_ready_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConvention}
+theoremₛ bp_measurable_ready_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConvention}
     (K : 𝒞.Interpretation M) {ω κ μ c X B u : M.Domain} (hw : M.IsOmega ω)
     (meas : Measurable_d K κ) (hμκ : M.mem μ κ)
     (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) ω μ)

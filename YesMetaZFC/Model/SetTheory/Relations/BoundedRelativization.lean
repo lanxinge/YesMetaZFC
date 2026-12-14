@@ -27,7 +27,7 @@ noncomputable def rr0_rel_m : {n d : Nat} → Formula 1 n → Term d → Term d 
   | _, _, .forallE φ, X, R, e => Formula.forallMem X
       (rr0_rel_m φ X.weaken R.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
-theorem rr0_rel_delta_l {n d} (φ : Formula 1 n) (X R : Term d) (e : Fin n → Term d) :
+theoremₛ rr0_rel_delta_l {n d} (φ : Formula 1 n) (X R : Term d) (e : Fin n → Term d) :
     (rr0_rel_m φ X R e).IsDelta0 := by
   induction φ generalizing d with
   | falsum => exact .falsum
@@ -45,8 +45,8 @@ theorem rr0_rel_delta_l {n d} (φ : Formula 1 n) (X R : Term d) (e : Fin n → T
   | existsE _ ih => exact .existsMem _ (ih ..)
   | forallE _ ih => exact .forallMem _ (ih ..)
 
-@[simp] theorem rr0_rel_closed_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (X R : Term d) (e : Fin n → Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
+@[simp] theoremₛ rr0_rel_closed_l .. (φ) (hφ : φ.FreeClosed)
+    (X R e) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (he : ∀ i, (e i).freeSupport = []) : (rr0_rel_m φ X R e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case falsum | truth => trivial
@@ -70,7 +70,7 @@ local_alias "I" => kp_pair_l kp
 
 include kp in
 /-- 有界编译与原关系解释逐公式相同。 -/
-theorem rr0_rel_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (X R : Term d) (e : Fin n → Term d) :
+theoremₛ rr0_rel_sat_l .. (φ) (ρ : Env M d) (X R e) :
     Formula.satisfies ρ (rr0_rel_m φ X R e) ↔ Formula.satisfies ρ (rr_rel_m kpair_convention_l φ X R e) := by
   induction φ generalizing d with
   | falsum | truth => rfl
@@ -91,8 +91,7 @@ theorem rr0_rel_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (X R : Term d) (e 
     simp only [rr0_rel_m,rr_rel_m,Formula.satisfies_forallMem_iff]
     exact forall_congr' fun x => imp_congr_right fun _ => ih (ρ.push x) ..
 
-theorem rr0_rel_anchor_sat_l {n d} (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
-    (X R : Term d) (e : Fin n → Term d) :
+theoremₛ rr0_rel_anchor_sat_l .. (φ : {body : Formula 1 n // body.FreeClosed}) (ρ X R e) :
     Formula.satisfies ρ (rr0_rel_m φ.val X R e) ↔
       Rr_denote_d I (X.eval ρ) (R.eval ρ) φ.val (fun i => (e i).eval ρ) :=
   (rr0_rel_sat_l kp φ.val ρ X R e).trans (rr_rel_anchor_sat_l I φ ρ X R e)
@@ -107,18 +106,18 @@ set_predicate Rf_val0_d / rf_val0_m (X R p x f) in M using kp :=
     rr0_rel_anchor_sat_l[⟨rd_entry0_m .newest (.bound 1) (.bound 2), rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩]
       (X,R,rowₛ[p,x,f])⟫
 
-theorem rf_fun0_delta_l {n} (X R D f : Term n) : (rf_fun0_m X R D f).IsDelta0 :=
+theoremₛ rf_fun0_delta_l {n} (X R D f : Term n) : (rf_fun0_m X R D f).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (.existsMem _ (rr0_rel_delta_l ..)))
 
-theorem rf_val0_delta_l {n} (X R p x f : Term n) : (rf_val0_m X R p x f).IsDelta0 :=
+theoremₛ rf_val0_delta_l {n} (X R p x f : Term n) : (rf_val0_m X R p x f).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (.conj (.mem _ _) (rr0_rel_delta_l ..)))
 
-theorem rf_fun0_iff_l {X R D f : M.Domain} : Rf_fun0_d kp X R D f ↔ Rf_fun_d I X R D f := by
+theoremₛ rf_fun0_iff_l {X R D f} : Rf_fun0_d kp X R D f ↔ Rf_fun_d I X R D f := by
   let ρ : Env M 4 := ⟨fun i => [X,R,D,f].get i,fun _ => X⟩
   exact (rf_fun_read_l I ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
     (rf_fun_sat_l I ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
 
-theorem rf_val0_iff_l {X R p x f : M.Domain} : Rf_val0_d kp X R p x f ↔ Rf_val_d I X R p x f := by
+theoremₛ rf_val0_iff_l {X R p x f} : Rf_val0_d kp X R p x f ↔ Rf_val_d I X R p x f := by
   let ρ : Env M 5 := ⟨fun i => [X,R,p,x,f].get i,fun _ => X⟩
   exact (rf_val_read_l I ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
     (rf_val_sat_l I ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))

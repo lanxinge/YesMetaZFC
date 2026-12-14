@@ -13,7 +13,7 @@ noncomputable def kh_exists_n_m {d} : (n : Nat) → Kh_form_m (d+n) → Kh_form_
   | 0, φ => φ
   | n+1, φ => kh_exists_n_m n (.existsE φ)
 
-theorem kh_exists_n_truth_l {d n} {A : M.Domain} {P : M.Domain → Prop}
+theoremₛ kh_exists_n_truth_l {d n} {A} {P}
     (ρ : Env M d) (φ : Kh_form_m (d+n)) :
     Kh_truth_d A P (kh_exists_n_m n φ) ρ.bound ↔
       ∃ v : Fin n → M.Domain, (∀ i, P (v i)) ∧ Kh_truth_d A P φ (rt_push_d ρ n v).bound := by
@@ -40,7 +40,7 @@ noncomputable def kh_rename_m : {n m : Nat} → Kh_form_m n → (Fin n → Fin m
   | _, _, .conj φ ψ, f => .conj (kh_rename_m φ f) (kh_rename_m ψ f)
   | _, _, .existsE φ, f => .existsE (kh_rename_m φ (Fin.cases 0 fun i => (f i).succ))
 
-theorem kh_rename_truth_l {m n} {A : M.Domain} {P : M.Domain → Prop}
+theoremₛ kh_rename_truth_l {m n} {A} {P}
     (φ : Kh_form_m n) (f : Fin n → Fin m) (v : Fin m → M.Domain) :
     Kh_truth_d A P (kh_rename_m φ f) v ↔ Kh_truth_d A P φ (v ∘ f) := by
   induction φ generalizing m with
@@ -59,7 +59,7 @@ private noncomputable def kh_bound_l {n} (t : Term n) (closed : t.freeSupport = 
   | .bound i => i
   | .free _ => nomatch closed
 
-private theorem kh_bound_eval_l {n} (t : Term n) (hc : t.freeSupport = []) (ρ : Env M n) :
+private theoremₛ kh_bound_eval_l {n} (t : Term n) (hc : t.freeSupport = []) (ρ : Env M n) :
     ρ.bound (kh_bound_l t hc) = t.eval ρ := by
   cases t with
   | bound _ => rfl
@@ -88,7 +88,7 @@ private noncomputable def kh_restrict_l (P : M.Domain → Prop) (ex : Nonempty {
   mem a b := M.mem a.val b.val
   nonempty := ex
 
-private theorem kh_restrict_ext_l (ext : Extensional M) {P : M.Domain → Prop}
+private theoremₛ kh_restrict_ext_l (ext : Extensional M) {P}
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (ex : Nonempty {x // P x}) :
     Extensional (kh_restrict_l P ex) := by
   refine ⟨fun a b h => ?_⟩
@@ -99,9 +99,8 @@ private theorem kh_restrict_ext_l (ext : Extensional M) {P : M.Domain → Prop}
     fun yb => (h ⟨y,tr b.val b.property y yb⟩).mpr yb⟩
 
 /-- 原公式的展开在同一传递限制上逐公式等价。 -/
-private theorem kh_source_truth_l (A : M.Domain) {P : M.Domain → Prop}
-    (ext : Extensional M) (tr : ∀ x, P x → ∀ y, M.mem y x → P y)
-    (ex : Nonempty {x // P x}) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
+private theoremₛ kh_source_truth_l (A : M.Domain) {P}
+    (ext tr ex) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (ρ : Env (kh_restrict_l P ex) n) :
     Kh_truth_d A P (Kh_form_m.of_formula_l φ hc) (fun i => (ρ.bound i).val) ↔ Formula.satisfies ρ φ := by
   classical
@@ -153,9 +152,9 @@ private theorem kh_source_truth_l (A : M.Domain) {P : M.Domain → Prop}
       fun h ⟨x,hx,no⟩ => no ((slots ρ x hx).symm ▸ (ih hc (ρ.push ⟨x,hx⟩)).mpr (h ⟨x,hx⟩))⟩
 
 /-- 在实际成员图上读取纯公式的 HC 编译，任意量词都保留在同一个遗传载体中。 -/
-theorem kh_smem_truth_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (ext : Extensional M) (A : M.Domain) {X c R : M.Domain} (src : Smem_d I c X R)
-    (tr : M.TransitiveSet X) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
+theoremₛ kh_smem_truth_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+    (ext A) {X c R : M.Domain} (src : Smem_d I c X R)
+    (tr : M.TransitiveSet X) {n} (φ hc)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) :
     Kh_truth_d A (fun x => M.mem x X) (Kh_form_m.of_formula_l φ hc) (fun i => (ρ.bound i).val) ↔
       Formula.satisfies ρ φ := by
@@ -165,8 +164,8 @@ theorem kh_smem_truth_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
   exact (kh_source_truth_l A ext tr ne φ hc η).trans (smem_formula_l I src ne φ η)
 
 /-- 有界公式可在实际 HC 载体上直接用背景满足关系读取。 -/
-theorem kh_delta0_truth_l (ext : Extensional M) (A : M.Domain) {P : M.Domain → Prop}
-    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
+theoremₛ kh_delta0_truth_l (ext A) {P}
+    (tr) {n} (φ hc)
     (δ : φ.IsDelta0) (v : Fin n → M.Domain) (own : ∀ i, P (v i)) {a} (ha : P a) :
     Kh_truth_d A P (Kh_form_m.of_formula_l φ hc) v ↔
       Formula.satisfies (⟨v,fun _ => a⟩ : Env M n) φ := by

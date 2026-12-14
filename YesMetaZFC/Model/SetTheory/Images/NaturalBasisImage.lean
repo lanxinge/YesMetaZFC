@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.NaturalBasis
 import YesMetaZFC.Model.SetTheory.ProjectBounded
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 规范常零及后继图的有界读取与成员满保持
 
@@ -21,17 +21,17 @@ set_predicate Mc_basis_check_d / mc_basis_m (ω z c s) in M satisfies mc_basis_r
   ⟪(∀ i ∈ z, ⊥) ∧ fn0_sat_l(ω, ω, c) ∧ fn0_sat_l(ω, ω, s) ∧
     (∀ i ∈ ω, rd_entry0_sat_l(i, z, c)) ∧ (∀ i ∈ ω, ∀ y ∈ ω, KP.succ0_sat_l(y, i) → rd_entry0_sat_l(i, y, s))⟫
 
-theorem mc_basis_delta_l {n} (ω z c s : Term n) : (mc_basis_m ω z c s).IsDelta0 :=
+theoremₛ mc_basis_delta_l {n} (ω z c s : Term n) : (mc_basis_m ω z c s).IsDelta0 :=
   .conj (.forallMem _ .falsum) (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..)
     (.conj (.forallMem _ (rd_entry0_delta_l ..)) (.forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..) (rd_entry0_delta_l ..)))))))
 
-theorem mc_basis_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n) :
+theoremₛ mc_basis_sat_l (hE : Extensional M) .. (ρ : Env M n) (ω z c s) :
     Formula.satisfies ρ (mc_basis_m ω z c s) ↔ Mc_basis_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (s.eval ρ) := by
   simp only [mc_basis_read_l hE, Mc_basis_check_d, Mc_basis_d]
   exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,fun i y hi hy => e i hi y hy⟩,
     fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,fun i hi y hy => e i y hi hy⟩⟩
 
-theorem mc_basis_iff_l (hE : Extensional M) {ω z c s : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ mc_basis_iff_l (hE) {ω z c s} (hw : M.IsOmega ω) :
     Mc_basis_d ω z c s ↔ Mc_nat_d ω z c s := by
   constructor
   · rintro ⟨empty,fc,fs,zero,succ⟩
@@ -53,7 +53,7 @@ theorem mc_basis_iff_l (hE : Extensional M) {ω z c s : M.Domain} (hw : M.IsOmeg
   · exact fun h => ⟨h.empty,h.constant,h.successor,fun i hi => (h.constant_entry i z).mpr ⟨hi,rfl⟩,
       fun i y hi _ sy => (h.successor_entry i y).mpr ⟨hi,sy⟩⟩
 
-theorem Mc_nat_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
+theoremₛ Mc_nat_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {ω z c s : M.Domain} (basis : Mc_nat_d ω z c s) (hw : N.IsOmega (e ω)) :

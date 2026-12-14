@@ -10,7 +10,7 @@ noncomputable abbrev co_large_power_s : Sentence := ⟨sc_power_m,
   by simp -implicitDefEqProofs [sc_power_m,Definitional.Formula.FreeClosed]⟩
 
 /-- 由实际迫后背景重新验证各项理论。替换先取遗传小的收集界，再取精确像集。 -/
-theorem co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y : E.Domain}
+theoremₛ co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y}
     (hw : E.IsOmega w) (wθ : E.mem w θ) (lim : E.IsLimitOrdinal θ)
     (strong : E.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) θ)
     (layer : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) θ Y)
@@ -40,7 +40,7 @@ theorem co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y
       ((hD x).trans (and_congr (smem_member_l I p.1 p.2 x A) sat.symm))
   · refine (Structure.satisfiesSentence_iff L co_large_power_s).mpr fun f => (sc_power_sat_l tr ny ⟨Fin.elim0,f⟩).mpr ?_
     intro A aY
-    obtain_dep ⟨P,pow⟩ := ZF.exists_powerSet Z A
+    obtainₛ P, pow := ⟪𝒫(A)⟫
     have pY := mh_power_hmem_l Z lim strong layer aY pow
     exact ⟨P,pY,fun x => ⟨fun h => ⟨tr P pY x h,(pow x).mp h⟩,fun h => (pow x).mpr h.2⟩⟩
 
@@ -49,7 +49,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大壳中取得幂集公理的力迫句，参数只沿已登记的实际偏序。 -/
-theorem co_large_slice_power_force_l {ω μ σ θ H c S : M.Domain}
+theoremₛ co_large_slice_power_force_l {ω μ σ θ H c S : M.Domain}
     (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
     (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ)
     (layer : H_d I θ H) (src : Smem_d I c H S)
@@ -60,9 +60,8 @@ theorem co_large_slice_power_force_l {ω μ σ θ H c S : M.Domain}
     (fun E CE _ _ _ hw wθ lim strong layer ny => (co_large_native_theory_l E CE hw wθ lim strong layer ny).2.2.2)
 
 /-- 大壳的同一个实际泛型同时验证 KP、所有原生分离和 Σ₁ 替换实例，以及幂集。 -/
-theorem co_large_slice_theory_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
-    (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
-    (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ) (layer : H_d I θ H)
+theoremₛ co_large_slice_theory_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
+    (hw wσ μσ strong cf layer)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H j)
     {Q R z b : (smdl_structure_l I (R := T) src.1.2.1).Domain}
     {Q' R' z' b' : (smdl_structure_l I (R := S) dst.1.2.1).Domain}

@@ -13,8 +13,8 @@ local_alias "I" => kp_pair_l K
 
 /-- 从实际的双行阶段图和其中一份原档案得到较早行的良基直极限。
     较晚极限先只解码临界初段和 HC，再用原条件可迭代性处理整个较早行。 -/
-theorem cl_paired_limit_archive_l
-    {ω Ω z α T N G N' G' A F H t δ a E F₀ N₀ J₀ X₀ i l Y L W J d S : M.Domain}
+theoremₛ cl_paired_limit_archive_l
+    {ω Ω z α T N G N' G' A F H t δ a E F₀ N₀ J₀ X₀ i l Y L W J d S}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α) (αΩ : α = Ω ∨ M.mem α Ω)
     (small : It_diagram_d I ω α T N G) (large : It_diagram_d I ω α T N' G')
@@ -100,7 +100,7 @@ theorem cl_paired_limit_archive_l
     exact ⟨fun ax => (eq a.val ((readC a.val).mpr (wy ▸ trans (inV x xc) (inside x xc) a ax))).mp ax,
       fun ay => (eq a.val ((readC a.val).mpr (wy ▸ trans (inV y yc) (inside y yc) a ay))).mpr ay⟩
   obtain_dep ⟨Y',e',collapse⟩ := wc_iso_exists_l K (ZF.separates_l Z) (cl_wf_rel_of_well_l well) ext
-  obtain_dep ⟨s,sf,sread⟩ := ZF.exists_compositionFunction Z I bij.1.1 (fn0_function_l K collapse.function)
+  obtainₛ s, sf, sread := ⟪e' ∘ r⟫ via bij.1.1, (fn0_function_l K collapse.function)
   have read x a : Rd_entry_d x a s ↔ ∃ u, Rd_entry_d x u r ∧ Rd_entry_d u a e' :=
     (sread x a).trans (and_iff_right_of_imp fun ⟨_,xu,_⟩ => bij.1.1.input_mem_of_pairMember xu)
   have iso : Wc_iso_d X R Y' s := by
@@ -158,12 +158,9 @@ theorem cl_paired_limit_archive_l
 
 /-- 各阶段的真实行表和两列的共同过渡箭头已给出时，直接取得该行的良基极限和完整普通历史。
     内部计数、源理论和较晚行所存档案均从阶段行表读取。 -/
-theorem cl_limit_row_from_tables_l
-    {ω Ω z α T N G N' G' J H E i l : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α) (αΩ : α = Ω ∨ M.mem α Ω)
-    (small : It_diagram_d I ω α T N G) (large : It_diagram_d I ω α T N' G')
-    (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
+theoremₛ cl_limit_row_from_tables_l
+    {ω Ω z α T N G N' G' J H E i l}
+    (wf hw zero hΩ lim αΩ small large lin)
     (common : ∀ t s f g, It_map_d G t s f → It_map_d G' t s g → ∃ j, It_map_d J t s j ∧
       ∀ c X R d Y S, Rd_entry_d t c N → Rd_entry_d t d N' →
         Smdl_d I c X R → Smdl_d I d Y S →
@@ -171,12 +168,7 @@ theorem cl_limit_row_from_tables_l
         (∀ x y, Rd_entry_d x y g ↔ M.mem x Y ∧ Rd_entry_d x y j))
     (images : ∀ t s j c X R d Y S, It_map_d J t s j → Rd_entry_d t c N → Rd_entry_d s d N →
       Smdl_d I c X R → Smdl_d I d Y S → Rd_entry_d X Y j)
-    (hh : M.IsSetFunction I H) (dom : M.IsDomainOf I α H)
-    (smallHeight : ∀ i k, Rd_entry_d i k H → M.mem k Ω)
-    (strict : ∀ i l k h, M.mem i l → Rd_entry_d i k H → Rd_entry_d l h H → M.mem k h)
-    (move : ∀ i l g k h, It_map_d G' i l g → Rd_entry_d i k H → Rd_entry_d l h H → Rd_entry_d k h g)
-    (fix : ∀ i l g k, It_map_d G' i l g → Rd_entry_d i k H → ∀ x, M.mem x k → Rd_entry_d x x g)
-    (ef : M.IsSetFunction I E) (il : M.mem i l)
+    (hh dom smallHeight strict move fix ef il)
     (stage : ∀ t, M.mem t α → ∃ δ a F₀ N₀ J₀ X₀, Cl_limit_row_table_d CM ω Ω z δ a E F₀ N₀ J₀ X₀ ∧
       Rd_entry_d t δ H ∧ ∃ Y L W J₀' c R d S, Rd_entry_d i Y N₀ ∧ Rd_entry_d i L J₀ ∧
       Rd_entry_d l W N₀ ∧ Rd_entry_d l J₀' J₀ ∧

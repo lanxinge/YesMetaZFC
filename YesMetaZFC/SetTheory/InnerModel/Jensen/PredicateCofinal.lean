@@ -21,7 +21,7 @@ set_predicate Ra_cofinal_d / ra_cofinal_m (Y j) in M using Z.1 :=
 namespace Ra_fin_map_d
 variable {X A Y B j : M.Domain}
 
-theorem cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X) (ly : Ra_level_d B Y)
+theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X) (ly : Ra_level_d B Y)
     (co : Ra_cofinal_d Y j) (L : List M.Domain) (hL : ∀ y ∈ L, M.mem y Y) (ne : ∃ y, M.mem y Y) :
     ∃ U V, Rd_entry_d U V j ∧ M.TransitiveSet U ∧ M.TransitiveSet V ∧ ∀ y ∈ L, M.mem y V := by
   obtain_dep ⟨_, _, hx⟩ := lx
@@ -36,8 +36,7 @@ theorem cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X) (ly : Ra_le
   have tv := f.transitive uv tu
   exact ⟨U, V, uv, tu, tv, fun t ht => tv D (tv z ((f.member xz uv).mp xu) D dz) t (all t ht)⟩
 
-theorem sigma1_l {c R d S : M.Domain} (f : Ra_fin_map_d k X A Y B j)
-    (lx : Ra_level_d A X) (ly : Ra_level_d B Y) (co : Ra_cofinal_d Y j)
+theoremₛ sigma1_l {c R d S} (f lx ly co)
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) :
     Spred_s1map_d I c R d S j sx.1 sy.1 := by
   obtain_dep ⟨a, oa, hx⟩ := lx

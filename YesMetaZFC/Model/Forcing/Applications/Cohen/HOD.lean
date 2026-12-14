@@ -14,20 +14,13 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
+theoremₛ fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
     (hB : ∀ p, M.mem p B ↔ Fn_d I ω X Y p)
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) : Whom_d M B R B := by
   intro p q hp _ hq _
   have hpf := (hB p).mp hp
   have hqf := (hB q).mp hq
-  let ρ : Env M 2 := (⟨fun _ => p, fun _ => p⟩ : Env M 1).push q
-  let φ : UnarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 4))
-      (.conj (entry_m (.bound 2) .newest (.bound 3)) (.neg (Formula.extensionalEq (.bound 1) .newest))))) }
-  obtain_dep ⟨S, hS⟩ := ZF.separation_exists_d hZF φ ρ X
-  have hs a : M.mem a S ↔ M.mem a X ∧ ∃ b c, Entry_d M a b p ∧ Entry_d M a c q ∧ b ≠ c := by
-    simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-      entry_sat_l M hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hS a
+  obtainₛ S, hs := ⟪a ∈ X | ∃ b c, entry_sat_l(a, b, p) ∧ entry_sat_l(a, c, q) ∧ b ≠ c⟫
   obtain_dep ⟨F, hF, hf⟩ := fn_flip_l hZF hY hB hR S
   obtain_dep ⟨s, hsf, hsn⟩ := cflip_exists_l hZF hY hpf S
   have hps := (hf p s).mpr ⟨hp, hsf⟩
@@ -57,12 +50,12 @@ theorem fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
     ⟨hrB, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hrB),
       (hR r s).mpr ⟨hrB, (hB s).mpr hsn, hrs⟩⟩, (hR r q).mpr ⟨hrB, hq, hrq⟩⟩
 
-theorem cohen_whom_l {κ B R} (h : Cohen_spec_d I κ B R) : Whom_d M B R B := by
+theoremₛ cohen_whom_l {κ B R} (h : Cohen_spec_d I κ B R) : Whom_d M B R B := by
   obtain_dep ⟨_, _, _, _, _, hω, _, _, hY, _, hB, _, hR⟩ := h
   balance [fn_whom_l]
 
 /-- Cohen 呈现直接给出内部条件序；载体自身充当不在载体中的零标记。 -/
-theorem cohen_cond_order_l {κ B R} (h : Cohen_spec_d I κ B R) : Cond_order_d M B R B := by
+theoremₛ cohen_cond_order_l .. (h) : Cond_order_d M B R B := by
   have hp := (cohen_spec_top_l I hZF h).1
   refine ⟨hp.1, hp.2, fun p _ hpb => ?_⟩
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, hR⟩ := h
@@ -84,7 +77,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem cohen_presentation_od_l {κ B R} (hκ : M.IsOrdinal κ) (h : Cohen_spec_d I κ B R) :
+theoremₛ cohen_presentation_od_l {κ B R} (hκ : M.IsOrdinal κ) (h : Cohen_spec_d I κ B R) :
     Od_d B ∧ Od_d R := by
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   let φ : UnarySchema 1 := { code := closedₛ .existsE (cohen_m (.bound 2) (.bound 1) .newest) }
@@ -98,8 +91,8 @@ theorem cohen_presentation_od_l {κ B R} (hκ : M.IsOrdinal κ) (h : Cohen_spec_
   exact ⟨od_of_unique_l hZF φ ρ (fun _ => hκ) hφ, od_of_unique_l hZF ψ ρ (fun _ => hκ) hψ⟩
 
 /-- 从实际 Cohen 呈现与泛型出发，不另要求自同构、OD 证书或地嵌入。 -/
-theorem cohen_od_recovery_l {κ B R} {U : M.Domain → Prop}
-    (hκ : M.IsOrdinal κ) (h : Cohen_spec_d I κ B R) (hU : Generic_d M B R B U) :
+theoremₛ cohen_od_recovery_l .. {U}
+    (hκ h) (hU : Generic_d M B R B U) :
     ∃ e : M.Domain → (extension_l M hZF B R B U).Domain, Function.Injective e ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧
       (∀ x, (extension_l M hZF B R B U).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
@@ -129,7 +122,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem cohen_hod_comparison_l {κ B R} {U : M.Domain → Prop}
+theoremₛ cohen_hod_comparison_l {κ B R} {U}
     (hκ : M.IsOrdinal κ) (h : Cohen_spec_d I κ B R) (hU : Generic_d M B R B U) :
     ∃ e : M.Domain → (extension_l M hZF B R B U).Domain, Function.Injective e ∧
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧

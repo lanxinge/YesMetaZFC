@@ -57,7 +57,7 @@ private noncomputable def forest? (input : SyntaxCoding.TermCode) : Option (List
 termination_by sizeOf input
 end
 
-private theorem numeral_roundtrip (n : Nat) : numeral? (SyntaxCoding.term_code (numₘ(n) : Code)) = some n := by
+private theoremₛ numeral_roundtrip (n : Nat) : numeral? (SyntaxCoding.term_code (numₘ(n) : Code)) = some n := by
   induction n with
   | zero => rw [numeral?.eq_def]; rfl
   | succ n ih =>
@@ -67,7 +67,7 @@ private theorem numeral_roundtrip (n : Nat) : numeral? (SyntaxCoding.term_code (
       rfl
 
 mutual
-private theorem tree_roundtrip (input : Tree) : tree? (SyntaxCoding.term_code (tree input)) = some input := by
+private theoremₛ tree_roundtrip (input : Tree) : tree? (SyntaxCoding.term_code (tree input)) = some input := by
   cases input with
   | node tag children =>
       rw [tree?.eq_def]
@@ -79,7 +79,7 @@ private theorem tree_roundtrip (input : Tree) : tree? (SyntaxCoding.term_code (t
         (fun ts => some (Tree.node tag ts)) = some (Tree.node tag children)
       rw [forest_roundtrip]
       rfl
-private theorem forest_roundtrip (input : List Tree) :
+private theoremₛ forest_roundtrip (input : List Tree) :
     forest? (SyntaxCoding.term_code (structural_list_code_term (forest input))) = some input := by
   cases input with
   | nil =>
@@ -109,13 +109,13 @@ noncomputable def quote {bound free : SetContext} (formula : SetFormula bound fr
 noncomputable def unquote (bound free : SetContext) (code : Code) : Option (SetFormula bound free) := do
   SyntaxDecode.formula bound free (← tree? (SyntaxCoding.term_code code))
 
-@[simp] theorem unquote_quote {bound free : SetContext} (formula : SetFormula bound free) :
+@[simp] theoremₛ unquote_quote {bound free} (formula : SetFormula bound free) :
     unquote bound free (quote formula) = some formula := by
   unfold unquote quote
   rw [tree_roundtrip]
   balance [SyntaxEncode.formula_roundtrip]
 
-theorem quote_injective {bound free : SetContext} :
+theoremₛ quote_injective {bound free} :
     Function.Injective (@quote bound free) := by
   intro left right h
   have hDecoded := congrArg (unquote bound free) h
@@ -125,7 +125,7 @@ theorem quote_injective {bound free : SetContext} :
 noncomputable def negation {bound free : SetContext} (code : SetTerm bound free) : SetTerm bound free :=
   node 4 [code]
 
-@[simp] theorem quote_negation {bound free : SetContext} (formula : SetFormula bound free) :
+@[simp] theoremₛ quote_negation .. (formula) :
     quote (.neg formula) = negation (quote formula) := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.IntrinsicQuotation

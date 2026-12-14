@@ -15,7 +15,7 @@ private set_predicate Kc_relation_pair_d / kc_relation_pair_m (ω f g b e) in M 
   ⟪∃ i ∈ ω, ∃ j ∈ ω, kpair0_sat_l(e,i,j) ∧ Kc_edge_d(f,g,b,i,j)⟫
 
 /-- 模型在原 ω 和 ω×ω 上有界分离，得到与母背景逐个端点相同的关系。 -/
-private theorem kc_relation_native_l {X c R ω L f g b : M.Domain}
+private theoremₛ kc_relation_native_l {X c R ω L f g b}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
     (wX : M.mem ω X) (lX : M.mem L X) (fX : M.mem f X) (gX : M.mem g X) (bX : M.mem b X)
@@ -60,11 +60,11 @@ private theorem kc_relation_native_l {X c R ω L f g b : M.Domain}
       (hs e).mpr ⟨i,iw,j,jw,code,h⟩⟩⟩
 
 /-- 给定实际关系的良基、外延和根证书，在弱模型内构造整张坍塌图。 -/
-private theorem kc_collapse_decoded_native_l {X c R ω o f g b D S : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
+    (src tr)
     (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (ow : M.mem o ω) (wX : M.mem ω X) (fX : M.mem f X) (gX : M.mem g X) (bX : M.mem b X)
+    (sep)
+    (ow : M.mem o ω) (wX fX gX bX)
     (dX : M.mem D X) (sX : M.mem S X) (sub : M.MemberSubset D ω)
     (decode : Kc_rel_d f g b D S) (good : Kc_valid_d o D S) :
     ∃ T F x, M.mem T X ∧ M.mem F X ∧ M.mem x X ∧ Kc_iso_d ω o f g b D T F x := by
@@ -123,13 +123,9 @@ private theorem kc_collapse_decoded_native_l {X c R ω o f g b D S : M.Domain}
   exact_pack ⟨T.val,F.val,x.val,T.property,F.property,x.property,actual⟩
 
 /-- 合法码的良基性和外延性下传到真实关系，实际 KP 与分离产生全坍塌图。 -/
-theorem kc_collapse_native_l {X c R ω L o A B f g b : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (hw : M.IsOmega ω) (dc : Dc_d I ω) (hz : ∀ x, ¬ M.mem x o) (ow : M.mem o ω)
-    (wX : M.mem ω X) (lX : M.mem L X) (fX : M.mem f X) (gX : M.mem g X) (bX : M.mem b X)
-    (prod : M.IsCartesianProduct I L ω ω) (ff : Fn0_d ω ω f) (fg : Fn0_d ω ω g)
+theoremₛ kc_collapse_native_l {X c R ω L o A B f g b}
+    (src tr kpX sep)
+    (hw : M.IsOmega ω) (dc : Dc_d I ω) (hz : ∀ x, ¬ M.mem x o) (ow wX lX fX gX bX prod ff fg)
     (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
     (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ D T F x, M.mem D X ∧ M.mem T X ∧ M.mem F X ∧ M.mem x X ∧ Kc_iso_d ω o f g b D T F x := by
@@ -139,7 +135,7 @@ theorem kc_collapse_native_l {X c R ω L o A B f g b : M.Domain}
   exact_pack ⟨D,T,F,x,dX,tX,FX,xX,iso⟩
 
 /-- 同一实数的两份实际坍塌逐值一致，特别是根值一致。 -/
-theorem Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)
+theoremₛ Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)
     {ω z f g b D T F x D' T' G y : M.Domain}
     (h : Kc_iso_d ω z f g b D T F x) (k : Kc_iso_d ω z f g b D' T' G y) : x = y := by
   have same i : M.mem i D ↔ M.mem i D' :=
@@ -165,13 +161,9 @@ theorem Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)
 
 /-- 已有背景坍塌的实数，只需弱模型内部读码、KP 和全分离即可恢复原根。
     背景已有的同构直接见证良基性，此处无需依赖选择或实数空间的真值判据。 -/
-theorem Kc_iso_d.decode_owned_l {X c R ω L z f g b D T F x : M.Domain}
-    (cert : Kc_iso_d ω z f g b D T F x) (wf : WellFounded M.mem)
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (zw : M.mem z ω) (wX : M.mem ω X) (lX : M.mem L X) (fX : M.mem f X) (gX : M.mem g X)
-    (bX : M.mem b X) (prod : M.IsCartesianProduct I L ω ω) (ff : Fn0_d ω ω f) (fg : Fn0_d ω ω g) :
+theoremₛ Kc_iso_d.decode_owned_l {X c R ω L z f g b D T F x}
+    (cert : Kc_iso_d ω z f g b D T F x) (wf src tr kpX sep)
+    (zw : M.mem z ω) (wX lX fX gX bX prod ff fg) :
     ∃ U G, M.mem D X ∧ M.mem U X ∧ M.mem G X ∧ M.mem x X ∧ Kc_iso_d ω z f g b D U G x := by
   obtain_dep ⟨B,S,bD,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
   have eq : B = D := Z.1.eq_of_same_members B D fun i =>
@@ -208,11 +200,9 @@ private noncomputable def kc_column_m {n} (right : Bool) (ω L J p : Term n) : F
        else kq_pair_m (lift L) (lift J) (.bound 1) .newest (.bound 2)))))
 
 /-- 两个逆配对坐标由工作模型自己的自然数表有界分离，原回嵌仅用于原表的取得。 -/
-theorem kc_index_native_l {X c R ω L J : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (hw : M.IsOmega ω) (wX : M.mem ω X) (lX : M.mem L X) (jX : M.mem J X)
-    (prod : M.IsCartesianProduct I L ω ω)
+theoremₛ kc_index_native_l {X c R ω L J}
+    (src tr sep hw wX lX) (jX : M.mem J X)
+    (prod)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k) :
     ∃ f g, M.mem f X ∧ M.mem g X ∧ Kc_index_d I ω f g := by
   obtain_dep ⟨f,g,index⟩ := kc_index_exists_l Z hw
@@ -262,11 +252,8 @@ theorem kc_index_native_l {X c R ω L J : M.Domain}
       exact ((index.read k b a).mpr ((table b a k).mp h)).2
 
 /-- 把背景的规范自然数配对表读回同一个弱传递模型。两个逆坐标图由逐项唯一性识别。 -/
-theorem Kc_index_d.owned_l {X c R ω f g : M.Domain} (index : Kc_index_d I ω f g)
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kpX : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    (hw : M.IsOmega ω) (wX : M.mem ω X) (native : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wX⟩) :
+theoremₛ Kc_index_d.owned_l {X c R ω f g} (index : Kc_index_d I ω f g)
+    (src tr kpX sep hw wX) (native : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wX⟩) :
     ∃ L, M.mem L X ∧ M.IsCartesianProduct I L ω ω ∧ M.mem f X ∧ M.mem g X := by
   let W := smdl_structure_l I (R := R) src.1.2.1
   let e : W.Domain → M.Domain := Subtype.val

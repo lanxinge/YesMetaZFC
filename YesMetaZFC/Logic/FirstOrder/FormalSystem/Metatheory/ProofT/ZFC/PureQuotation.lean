@@ -12,7 +12,7 @@ open _root_.YesMetaZFC.Automation IntrinsicQuotation ObjectHorn NatPacket
 set_option autoImplicit false
 attribute [local implicit_reducible] _root_.YesMetaZFC.SetTheory.signature PureCompletedStage.interpretation
 
-theorem variable_index_m {parameters : SetContext} {s : _root_.YesMetaZFC.SetTheory.SetSort}
+theoremₛ variable_index_m {parameters : SetContext} {s : _root_.YesMetaZFC.SetTheory.SetSort}
     (v : Variable (pureContext_m parameters) s) : (sourceVariable_m v).index = v.index := by
   induction parameters with
   | nil => cases v
@@ -93,9 +93,9 @@ noncomputable def numeralStep_m : Expr 2 :=
   .node (.literal 10) [.node (.literal 5) [.var 1, .literal successorCode_m]]
 noncomputable def numeralCode_m := ObjectExpressionIteration.value_m zeroCode_m numeralStep_m
 
-theorem numeralStep_variable_m : 1 ∈ numeralStep_m.variables := by decide
+theoremₛ numeralStep_variable_m : 1 ∈ numeralStep_m.variables := by decide
 
-theorem numeral_code_m {bound free : SetContext} (n : Nat) :
+theoremₛ numeral_code_m {bound free} (n : Nat) :
     code_m (numeral_m (bound := bound) (free := free) n) = numeralCode_m n := by
   induction n generalizing bound with
   | zero => rfl
@@ -112,8 +112,8 @@ noncomputable def specialize_m {free : SetContext}
 
 noncomputable def diagonalValue_m (n : Nat) := nodeValue 10 [nodeValue 5 [numeralCode_m n, n]]
 
-theorem specialize_code_m {free : SetContext}
-    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n : Nat) :
+theoremₛ specialize_code_m {free}
+    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) (n) :
     code_m (bound := []) (free := free) (specialize_m body n) = nodeValue 10 [nodeValue 5 [numeralCode_m n, code_m body]] := by
   simp only [specialize_m, code_m, tree_m,
     treeValue_node, List.map_cons, List.map_nil]
@@ -121,8 +121,8 @@ theorem specialize_code_m {free : SetContext}
     from numeral_code_m n]
 
 /-- 真正的自编码恒等式：右侧编码的就是最终生成的纯公式。 -/
-theorem self_code_m {free : SetContext}
-    (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) :
+theoremₛ self_code_m ..
+    (body) :
     code_m (bound := []) (free := free) (specialize_m body (code_m body)) = diagonalValue_m (code_m body) := by
   balance [specialize_code_m]
 

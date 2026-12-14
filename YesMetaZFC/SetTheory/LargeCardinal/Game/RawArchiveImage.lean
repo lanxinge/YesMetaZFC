@@ -18,7 +18,7 @@ noncomputable def Tg_raw_archive_image_d (D P m i : M.Domain) (v : Fin 5 → M.D
       ∃ j, Rd_entry_d i j P ∧ ∀ a, Rd_entry_d (w ([22,19,40,41,42].get a)) (v a) j
 
 /-- 给定实际行和完整存档码时，像关系读回同一条锥腿及五个坐标。 -/
-theorem Tg_raw_archive_image_d.read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ Tg_raw_archive_image_d.read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {D P m i r : M.Domain} {v : Fin 5 → M.Domain} {row : Tg_raw_archive_row_d M.Domain}
     {w : Fin 54 → M.Domain} (h : Tg_raw_archive_image_d D P m i v)
     (archive : ∀ x y z, Rd_entry_d x y D → Rd_entry_d x z D → y = z)
@@ -35,9 +35,9 @@ theorem Tg_raw_archive_image_d.read_l (I : kpair_convention_l.Interpretation M) 
   exact ⟨index,j,index.symm ▸ leg,images⟩
 
 /-- 同一档案索引的像节点唯一；只用实际档案、锥及锥腿的函数性。 -/
-theorem Tg_raw_archive_image_d.unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {D P m i k : M.Domain} {v w : Fin 5 → M.Domain}
-    (archive : ∀ x y z, Rd_entry_d x y D → Rd_entry_d x z D → y = z)
+theoremₛ Tg_raw_archive_image_d.unique_l (I hE)
+    {D P m i k} {v w}
+    (archive)
     (pf : ∀ x y z, Rd_entry_d x y P → Rd_entry_d x z P → y = z)
     (legs : ∀ i j, Rd_entry_d i j P → ∀ x y z, Rd_entry_d x y j → Rd_entry_d x z j → y = z)
     (hv : Tg_raw_archive_image_d D P m i v) (hw : Tg_raw_archive_image_d D P m k w) : i = k ∧ v = w := by
@@ -53,11 +53,11 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H : M.Domain}
 
 /-- 同一行的原模型、数字、名字和根切片均从它实际所在的有限阶段进入并档案。 -/
-theorem Tg_raw_iteration_run_d.archive_read_l
+theoremₛ Tg_raw_iteration_run_d.archive_read_l
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
-    {m r : M.Domain} (row : Tg_raw_archive_row_d M.Domain)
-    (entry : Rd_entry_d m r (U 5)) (tuple : Rt_tuple_d row.values_d r) :
+    {U} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
+    {m r} (row : Tg_raw_archive_row_d M.Domain)
+    (entry : Rd_entry_d m r (U 5)) (tuple) :
     Rd_entry_d row.i row.c (U 1) ∧ Smdl_d I row.c row.X row.R ∧
       Tg_saved_d I row.w row.X row.R row.η row.C row.L row.U row.q ∧
       (∃ z, Rr_layer_d I ω row.X row.R row.w z) ∧
@@ -79,13 +79,12 @@ theorem Tg_raw_iteration_run_d.archive_read_l
     ⟨l,lp,(u.columns 4 l).mpr ⟨v,k,s,hs,pack,hl⟩⟩⟩
 
 /-- 原档案沿指定锥实际生成有限目标节点；不要求原模型有隶属呈示。 -/
-theorem Tg_raw_iteration_run_d.archive_images_l
+theoremₛ Tg_raw_iteration_run_d.archive_images_l
     (h : Tg_raw_iteration_run_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H)
-    {U : Fin 6 → M.Domain} (u : Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U)
-    {b d N W P m r : M.Domain} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
+    {U} (u)
+    {b d N W P m r} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b (U 1) (U 2) d N W P)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
-    (row : Tg_raw_archive_row_d M.Domain) (entry : Rd_entry_d m r (U 5))
-    (tuple : Rt_tuple_d row.values_d r) (hi : M.mem row.i b) :
+    (row entry tuple) (hi : M.mem row.i b) :
     ∃ v : Fin 5 → M.Domain, M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧
       Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) ∧ Tg_raw_archive_image_d (U 5) P m row.i v := by
   obtain_dep ⟨node,model,saved,⟨z,numbers⟩,_⟩ := h.archive_read_l hZF u row entry tuple

@@ -18,11 +18,11 @@ set_predicate Ec_ok0_d / ec_ok0_m (ω κ L K a c E s) in M :=
   ⟪∀ m ∈ ω, ∀ n ∈ ω, ∀ q ∈ K, esp_fn(m, n, q) → esp_fn(n, L, c) →
     esp_comp(m, n, L, q, c, a) → ∃ r ∈ E, esp_comp(m, n, κ, q, s, r)⟫
 
-theorem ec_ok0_delta_l {d} (ω κ L K a c E s : Term d) : Formula.IsDelta0 (ec_ok0_m ω κ L K a c E s) :=
+theoremₛ ec_ok0_delta_l {d} (ω κ L K a c E s : Term d) : Formula.IsDelta0 (ec_ok0_m ω κ L K a c E s) :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (fn0_delta_l ..)
     (.imp (fn0_delta_l ..) (.imp (cp0_delta_l ..) (.existsMem _ (cp0_delta_l ..)))))))
 
-theorem ec_ok0_iff_l (hKP : M.Models KP) {ω κ L K m n a c E s : M.Domain}
+theoremₛ ec_ok0_iff_l (hKP : M.Models KP) {ω κ L K m n a c E s}
     (hω : M.TransitiveSet ω) (below : M.MemberSubset ω κ) (seq : Fseq_space_d (kp_pair_l hKP) ω κ K)
     (hm : M.mem m ω) (hn : M.mem n ω) (ha : Fn0_d m L a) (hc : Fn0_d n L c) :
     Ec_ok0_d ω κ L K a c E s ↔ Ec_ok_d κ L a c E s := by
@@ -36,13 +36,13 @@ set_predicate Ec_all0_d / ec_all0_m (ω κ L K S P A B n c s) in M :=
   ⟪∀ i ∈ n, ∀ a ∈ S, ∀ E ∈ P, esp_entry(i, a, A) → esp_entry(i, E, B) →
     Ec_ok0_d(ω, κ, L, K, a, c, E, s)⟫
 
-theorem ec_all0_delta_l {d} (ω κ L K S P A B n c s : Term d) : Formula.IsDelta0 (ec_all0_m ω κ L K S P A B n c s) :=
+theoremₛ ec_all0_delta_l {d} (ω κ L K S P A B n c s : Term d) : Formula.IsDelta0 (ec_all0_m ω κ L K S P A B n c s) :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (ec_ok0_delta_l ..)))))
 
-theorem ec_all0_iff_l (hKP : M.Models KP) {ω κ L K S P A B n c s : M.Domain}
-    (hω : M.TransitiveSet ω) (below : M.MemberSubset ω κ) (seq : Fseq_space_d (kp_pair_l hKP) ω κ K)
+theoremₛ ec_all0_iff_l (hKP) {ω κ L K S P A B n c s}
+    (hω below seq)
     (supports : Fseq_space_d (kp_pair_l hKP) ω L S) (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
-    (hn : M.mem n ω) (hc : Fn0_d n L c) : Ec_all0_d ω κ L K S P A B n c s ↔ Ec_all_d κ L A B n c s := by
+    (hn hc) : Ec_all0_d ω κ L K S P A B n c s ↔ Ec_all_d κ L A B n c s := by
   constructor
   · intro h i a E hi hia hiE
     obtain_dep ⟨m, hm, ha⟩ := (supports a).mp (fa.bound_l hia).2
@@ -55,12 +55,11 @@ theorem ec_all0_iff_l (hKP : M.Models KP) {ω κ L K S P A B n c s : M.Domain}
 set_predicate Ec_level_at_d / ec_level_at_m (ω κ L K S P A B f n s) in M :=
   ⟪esp_fn(n, κ, s) ∧ ∀ c ∈ S, esp_fn(n, L, c) → c ⊆ f → Ec_all0_d(ω, κ, L, K, S, P, A, B, n, c, s)⟫
 
-theorem ec_level_at_delta_l {d} (ω κ L K S P A B f n s : Term d) : Formula.IsDelta0 (ec_level_at_m ω κ L K S P A B f n s) :=
+theoremₛ ec_level_at_delta_l {d} (ω κ L K S P A B f n s : Term d) : Formula.IsDelta0 (ec_level_at_m ω κ L K S P A B f n s) :=
   .conj (fn0_delta_l ..) (.forallMem _ (.imp (fn0_delta_l ..) (.imp (.atom ..) (ec_all0_delta_l ..))))
 
-theorem ec_level_at_iff_l (hKP : M.Models KP) {ω κ L K S P A B f n s : M.Domain}
-    (hω : M.TransitiveSet ω) (below : M.MemberSubset ω κ) (seq : Fseq_space_d (kp_pair_l hKP) ω κ K)
-    (supports : Fseq_space_d (kp_pair_l hKP) ω L S) (fa : Fn0_d ω S A) (fb : Fn0_d ω P B) (hn : M.mem n ω) :
+theoremₛ ec_level_at_iff_l (hKP) {ω κ L K S P A B f n s}
+    (hω below seq supports fa fb hn) :
     Ec_level_at_d ω κ L K S P A B f n s ↔ Fn0_d n κ s ∧ ∀ c, Fn0_d n L c → M.MemberSubset c f → Ec_all_d κ L A B n c s :=
   and_congr_right fun _ => ⟨fun h c hc sub => (ec_all0_iff_l hKP hω below seq supports fa fb hn hc).mp
     (h c ((supports c).mpr ⟨n, hn, fn0_function_l hKP hc⟩) hc sub),
@@ -79,7 +78,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ec_source_test_l {ω κ L X F m n a c U V E D : M.Domain}
+theoremₛ ec_source_test_l {ω κ L X F m n a c U V E D}
     (hco : Ec_source_d I ω κ L X F) (hEX : M.mem E X)
     (hm : M.mem m ω) (hn : M.mem n ω) (ha : Fn0_d m L a) (hc : Fn0_d n L c)
     (hinj : ∀ i j x, Rd_entry_d i x c → Rd_entry_d j x c → i = j)
@@ -102,15 +101,14 @@ theorem ec_source_test_l {ω κ L X F m n a c U V E D : M.Domain}
     exact (refines ⟨q, hq, hqa⟩).elim
 
 /-- 前 n 个可读取约束的交属于当前测度，并且是源中的实际集合。 -/
-theorem ec_source_meet_l {ω κ K X R L F S P A B n c U D : M.Domain}
+theoremₛ ec_source_meet_l {ω κ K X R L F S P A B n c U D}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (hL : M.mem L X) (hP : M.mem P X)
     (hAX : M.mem A X) (hBX : M.mem B X) (seq : Fseq_space_d I ω L S)
     (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
     (large : ∀ i a E V, Rd_entry_d i a A → Rd_entry_d i E B → Rd_entry_d a V F → M.mem E V)
-    (hn : M.mem n ω) (hc : Fn0_d n L c)
-    (hinj : ∀ i j x, Rd_entry_d i x c → Rd_entry_d j x c → i = j)
-    (hU : Rd_entry_d c U F) (hD : Ep_space_d κ n D) :
+    (hn hc hinj)
+    (hU : Rd_entry_d c U F) (hD) :
     ∃ C, M.mem C X ∧ M.mem C U ∧ ∀ s, M.mem s C ↔ M.mem s D ∧ Ec_all_d κ L A B n c s := by
   obtain_dep ⟨code, model⟩ := source.code
   obtain_dep ⟨S', hS', seq'⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
@@ -180,7 +178,7 @@ theorem ec_source_meet_l {ω κ K X R L F S P A B n c U D : M.Domain}
   exact ((row i Z a E hiZ hia hiE s).mp (meet i Z hi hiZ s hs)).2
 
 /-- 同一源内函数图收集全部层；每层满足原共同纤维接口。 -/
-theorem ec_source_levels_l {ω κ K X R L F S P A B f : M.Domain}
+theoremₛ ec_source_levels_l {ω κ K X R L F S P A B f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (hL : M.mem L X) (hP : M.mem P X)
     (hAX : M.mem A X) (hBX : M.mem B X) (hfX : M.mem f X) (seq : Fseq_space_d I ω L S)
@@ -242,7 +240,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem es_source_joint_fiber_l {ω κ K X R K' Y R' L F V S P A B : M.Domain}
+theoremₛ es_source_joint_fiber_l {ω κ K X R K' Y R' L F V S P A B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (branches : Sc_branch_d ω Y) (loc : It_local_d I ω Y R' κ L F)

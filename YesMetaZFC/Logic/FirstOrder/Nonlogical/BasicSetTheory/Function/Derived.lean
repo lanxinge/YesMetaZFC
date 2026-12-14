@@ -36,8 +36,8 @@ derive_theory_subset left_projection_operator_theory ⊆ function_application_th
 
 /-! ## 闭定义公理实例化 -/
 
-theorem is_equivalence_relation_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_equivalence_relation_definition_instance_derives
+    {free} {Γ}
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[equivalence_relation_theory]
       is_equivalence_relation_definition_instance relation := by
@@ -53,8 +53,8 @@ theorem is_equivalence_relation_definition_instance_derives
     relation_symmetric_on_domain_condition,
     relation_transitive_on_domain_condition, set_has_member] using hInstance
 
-theorem is_function_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_function_definition_instance_derives
+    {free} {Γ}
     (function : SetOpenTerm free) :
     Γ ⊢ₘ[function_predicate_theory]
       is_function_definition_instance function := by
@@ -69,8 +69,8 @@ theorem is_function_definition_instance_derives
     function_single_valued_at_input, function_single_valued_at_left,
     function_single_valued_at_values] using hInstance
 
-theorem is_mapping_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_mapping_definition_instance_derives
+    {free} {Γ}
     (function source target : SetOpenTerm free) :
     Γ ⊢ₘ[mapping_predicate_theory]
       is_mapping_definition_instance function source target := by
@@ -88,8 +88,8 @@ theorem is_mapping_definition_instance_derives
   simpa only [subst_free, is_mapping_definition_instance,
     is_mapping_condition] using hInstance
 
-theorem function_application_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ function_application_definition_instance_derives
+    {free} {Γ}
     (function argument value : SetOpenTerm free) :
     Γ ⊢ₘ[function_application_theory]
       function_application_definition_instance function argument value := by
@@ -109,32 +109,32 @@ theorem function_application_definition_instance_derives
 
 /-! ## 公开定义合同 -/
 
-theorem is_equivalence_relation_iff_condition
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_equivalence_relation_iff_condition
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[equivalence_relation_theory]
       is_equivalence_relation_formula relation ↔ₘ
         is_equivalence_relation_condition relation := by
   balance [is_equivalence_relation_definition_instance_derives]
 
-theorem is_function_iff_condition
-    {free : SetContext} {Γ : Context signature free}
-    (function : SetOpenTerm free) :
+theoremₛ is_function_iff_condition
+    .. {Γ}
+    (function) :
     Γ ⊢ₘ[function_predicate_theory]
       is_function_formula function ↔ₘ is_function_condition function := by
   balance [is_function_definition_instance_derives]
 
-theorem is_mapping_iff_condition
-    {free : SetContext} {Γ : Context signature free}
-    (function source target : SetOpenTerm free) :
+theoremₛ is_mapping_iff_condition
+    .. {Γ}
+    (function source target) :
     Γ ⊢ₘ[mapping_predicate_theory]
       is_mapping_formula function source target ↔ₘ
         is_mapping_condition function source target := by
   balance [is_mapping_definition_instance_derives]
 
-theorem function_application_eq_iff_graph
-    {free : SetContext} {Γ : Context signature free}
-    (function argument value : SetOpenTerm free) :
+theoremₛ function_application_eq_iff_graph
+    .. {Γ}
+    (function argument value) :
     Γ ⊢ₘ[function_application_theory]
       (is_function_formula function ∧ₘ
         (argument ∈ₘ domₘ(function))) ⟶ₘ
@@ -143,9 +143,9 @@ theorem function_application_eq_iff_graph
   balance [function_application_definition_instance_derives]
 
 /-- 函数谓词蕴含关系性。 -/
-theorem is_function_implies_is_relation
-    {free : SetContext} {Γ : Context signature free}
-    (function : SetOpenTerm free) :
+theoremₛ is_function_implies_is_relation
+    .. {Γ}
+    (function) :
     Γ ⊢ₘ[function_predicate_theory]
       is_function_formula function ⟶ₘ is_relation_formula function := by
   apply FirstOrder.Derives.imp_intro
@@ -156,9 +156,9 @@ theorem is_function_implies_is_relation
     FirstOrder.Derives.assumption List.mem_cons_self]
 
 /-- 映射谓词蕴含其定义条件。 -/
-theorem is_mapping_implies_condition
-    {free : SetContext} {Γ : Context signature free}
-    (function source target : SetOpenTerm free) :
+theoremₛ is_mapping_implies_condition
+    .. {Γ}
+    (function source target) :
     Γ ⊢ₘ[mapping_predicate_theory]
       is_mapping_formula function source target ⟶ₘ
         is_mapping_condition function source target := by
@@ -171,8 +171,8 @@ theorem is_mapping_implies_condition
 /-! ## 关系成员的坐标合同 -/
 
 /-- 关系图成员的第一坐标属于关系定义域。 -/
-theorem relation_member_left_coordinate_mem_domain
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ relation_member_left_coordinate_mem_domain
+    {free} {Γ}
     (relation input value : SetOpenTerm free) :
     Γ ⊢ₘ[function_predicate_theory]
       is_relation_formula relation ⟶ₘ
@@ -254,9 +254,9 @@ theorem relation_member_left_coordinate_mem_domain
   simpa [Δ, pair, membership, relationFormula] using hAt
 
 /-- 关系图成员的第二坐标属于关系值域。 -/
-theorem relation_member_right_coordinate_mem_range
-    {free : SetContext} {Γ : Context signature free}
-    (relation input value : SetOpenTerm free) :
+theoremₛ relation_member_right_coordinate_mem_range
+    .. {Γ}
+    (relation input value) :
     Γ ⊢ₘ[function_predicate_theory]
       is_relation_formula relation ⟶ₘ
         ((⟨input, value⟩ₘ ∈ₘ relation) ⟶ₘ
@@ -341,8 +341,8 @@ theorem relation_member_right_coordinate_mem_range
 
 
 /-- 函数图在同一输入处的两个值相等。 -/
-theorem is_function_single_valued
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_function_single_valued
+    {free} {Γ}
     (function input left right : SetOpenTerm free) :
     Γ ⊢ₘ[function_predicate_theory]
       is_function_formula function ⟶ₘ
@@ -400,9 +400,9 @@ theorem is_function_single_valued
       (FirstOrder.Derives.assumption (by simp)))
 
 /-- 函数在定义域参数处的规范求值有序对属于其图。 -/
-theorem function_application_graph_mem
-    {free : SetContext} {Γ : Context signature free}
-    (function argument : SetOpenTerm free) :
+theoremₛ function_application_graph_mem
+    .. {Γ}
+    (function argument) :
     Γ ⊢ₘ[function_application_theory]
       is_function_formula function ⟶ₘ
         (argument ∈ₘ domₘ(function)) ⟶ₘ
@@ -431,9 +431,9 @@ theorem function_application_graph_mem
 /-! ## 图成员的函数值合同 -/
 
 /-- 在函数与定义域 guard 下，图成员给出规范函数值。 -/
-theorem function_application_eq_of_graph
-    {free : SetContext} {Γ : Context signature free}
-    (function argument value : SetOpenTerm free) :
+theoremₛ function_application_eq_of_graph
+    .. {Γ}
+    (function argument value) :
     Γ ⊢ₘ[function_application_theory]
       (is_function_formula function ∧ₘ
         (argument ∈ₘ domₘ(function))) ⟶ₘ
@@ -461,9 +461,9 @@ theorem function_application_eq_of_graph
     (FirstOrder.Derives.iff_elim_right hContract hMembership)
 
 /-- 映射在定义域内的规范函数值落入目标集。 -/
-theorem is_mapping_application_mem_target
-    {free : SetContext} {Γ : Context signature free}
-    (function source target argument : SetOpenTerm free) :
+theoremₛ is_mapping_application_mem_target
+    .. {Γ}
+    (function source target argument) :
     Γ ⊢ₘ[function_application_theory]
       is_mapping_formula function source target ⟶ₘ
         ((argument ∈ₘ domₘ(function)) ⟶ₘ
@@ -553,8 +553,8 @@ theorem is_mapping_application_mem_target
   simpa [mapping, domainMembership, Δ] using hTarget
 
 /-- 函数成员的规范坐标刻画。 -/
-theorem is_function_member_iff_coordinates
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_function_member_iff_coordinates
+    {free} {Γ}
     (function member : SetOpenTerm free) :
     Γ ⊢ₘ[function_application_theory]
       is_function_formula function ⟶ₘ

@@ -23,16 +23,16 @@ noncomputable def queryTest : ObjectProofNode.Kind → ObjectCheckedTrace.LocalT
 noncomputable def Holds (condition : FormulaTemplate.Unary) (value : 𝒩.Carrier .set) : Prop :=
   condition.body.satisfies (templateEnv (.cons value .nil))
 
-theorem syntax_satisfies (row : 𝒩.Carrier .set) :
+theoremₛ syntax_satisfies (row : 𝒩.Carrier .set) :
     Holds (queryTest .syntax).condition row ↔ Witness (ObjectHorn.step ObjectFormulaSyntax.rules) row := by
   balance [ObjectTrace.condition_satisfies]
 
-theorem transform_satisfies (row : 𝒩.Carrier .set) :
+theoremₛ transform_satisfies (row) :
     Holds (queryTest .transform).condition row ↔ Witness (ObjectHorn.step ObjectSyntaxTransform.rules) row := by
   balance [ObjectTrace.condition_satisfies]
 
 /-- 当前六类节点的局部语义，固定原支撑实例供所有内部构造复用。 -/
-theorem node_local_satisfies (row : 𝒩.Carrier .set) :
+theoremₛ node_local_satisfies (row) :
     Holds ReducedProofPresentation.nodeTest.condition row ↔
       ∃ shape ∈ ObjectProofNode.shapes, ∃ values : Fin shape.arity → 𝒩.Carrier .set,
         (∀ i, mem 𝒩 (values i) (suc 𝒩 row)) ∧ row = exprValue 𝒩 values shape.head ∧
@@ -45,24 +45,24 @@ theorem node_local_satisfies (row : 𝒩.Carrier .set) :
 noncomputable def quoteValue (𝒩 : Structure.{0,0,0,x} signature) (formula : SetSentence) : 𝒩.Carrier .set :=
   (IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])
 
-theorem quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
+theoremₛ quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
     quoteValue 𝒩 formula = numeral 𝒩 (IntrinsicQuotation.value formula) :=
   (IntrinsicQuotation.quote_evaluate intrinsic_zfc_certificate_core formula).semantically_entails 𝒩 h𝒩
 
-theorem quote_imp (φ ψ : SetSentence) :
+theoremₛ quote_imp (φ ψ : SetSentence) :
     quoteValue 𝒩 (Formula.imp φ ψ) = node 𝒩 7 [quoteValue 𝒩 φ, quoteValue 𝒩 ψ] := by balance [node_eval]
 
-theorem node_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat) (fields : List Nat) :
+theoremₛ node_numerals (h𝒩) (tag : Nat) (fields : List Nat) :
     node 𝒩 tag (fields.map (numeral 𝒩)) = numeral 𝒩 (ObjectHorn.nodeValue tag fields) := by
   balance [PureSourceHornConstruction.node_numerals]
 
-theorem test_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ test_positive (h𝒩)
     (test : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory) (number : Nat)
     (hChecked : test.checked number = true) : Holds test.condition (numeral 𝒩 number) :=
   (unary_satisfies test.condition (Env.empty : Env 𝒩 [] []) (numₘ(number))).mp
     ((test.positive number hChecked).semantically_entails 𝒩 h𝒩)
 
-theorem syntax_query (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
+theoremₛ syntax_query (h𝒩 formula) :
     Holds (queryTest .syntax).condition (node 𝒩 4 [z 𝒩, z 𝒩, quoteValue 𝒩 formula]) := by
   rw [quote_numeral h𝒩 formula]
   have hNode := node_numerals h𝒩 4 [0,0,IntrinsicQuotation.value formula]
@@ -70,12 +70,12 @@ theorem syntax_query (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula 
   rw [hNode]
   exact test_positive h𝒩 (queryTest .syntax) _ (ObjectFormulaSyntax.checked_encode formula)
 
-theorem projection_of_witness {row : 𝒩.Carrier .set}
+theoremₛ projection_of_witness {row : 𝒩.Carrier .set}
     (h : Witness (ObjectHorn.step ObjectProjection.rules) row) :
     Holds (queryTest .projection).condition row := by
   balance [Iff.mpr _ h, ObjectTrace.condition_satisfies, templateEnv]
 
-theorem header_projection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ header_projection (h𝒩)
     {code conclusion : 𝒩.Carrier .set} (hConclusion : mem 𝒩 conclusion (w 𝒩))
     (hHeader : Header code conclusion) :
     Holds (queryTest .projection).condition (node 𝒩 2 [code, z 𝒩, z 𝒩]) ∧
@@ -99,24 +99,22 @@ noncomputable def mpCode (𝒩 : Structure.{0,0,0,x} signature) (premise implica
     (conclusion : SetSentence) : 𝒩.Carrier .set :=
   mpCodeOf 𝒩 premise implication (quoteValue 𝒩 conclusion)
 
-theorem mp_natural_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ mp_natural_code (h𝒩)
     {premise implication conclusion : 𝒩.Carrier .set} (hp : mem 𝒩 premise (w 𝒩))
     (hi : mem 𝒩 implication (w 𝒩)) (hc : mem 𝒩 conclusion (w 𝒩)) :
     mem 𝒩 (mpCodeOf 𝒩 premise implication conclusion) (w 𝒩) :=
   node_natural h𝒩 2 (by simp [(omega_closed h𝒩).1, hc, hp, hi])
 
-theorem mp_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {premise implication : 𝒩.Carrier .set} (hp : mem 𝒩 premise (w 𝒩))
-    (hi : mem 𝒩 implication (w 𝒩)) (ψ : SetSentence) : mem 𝒩 (mpCode 𝒩 premise implication ψ) (w 𝒩) := by
+theoremₛ mp_natural (h𝒩)
+    .. (hp hi ψ) : mem 𝒩 (mpCode 𝒩 premise implication ψ) (w 𝒩) := by
   balance [mp_natural_code, quotation_natural]
 
 /-- 六个局部查询均由真实语法或投影轨迹满足。 -/
-theorem mp_local_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ mp_local_code (h𝒩)
     {φ ψ : 𝒩.Carrier .set} (hφ : mem 𝒩 φ (w 𝒩)) (hψ : mem 𝒩 ψ (w 𝒩))
     (hSyntaxφ : Holds (queryTest .syntax).condition (node 𝒩 4 [z 𝒩, z 𝒩, φ]))
     (hSyntaxψ : Holds (queryTest .syntax).condition (node 𝒩 4 [z 𝒩, z 𝒩, ψ]))
-    {premise implication : 𝒩.Carrier .set} (hp : mem 𝒩 premise (w 𝒩))
-    (hi : mem 𝒩 implication (w 𝒩))
+    {premise implication : 𝒩.Carrier .set} (hp hi)
     (hPremise : Header premise φ)
     (hImplication : Header implication (node 𝒩 7 [φ, ψ]))
     (hPremiseBound : mem 𝒩 φ (suc 𝒩 premise)) :
@@ -162,9 +160,8 @@ theorem mp_local_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   · simpa [values, expr_node, exprValue] using! hiQueries.2
 
 /-- 标准闭句的旧入口通过通用内部公式码构造实现。 -/
-theorem mp_local (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (φ ψ : SetSentence)
-    {premise implication : 𝒩.Carrier .set} (hp : mem 𝒩 premise (w 𝒩))
-    (hi : mem 𝒩 implication (w 𝒩))
+theoremₛ mp_local (h𝒩 φ ψ)
+    .. (hp hi)
     (hPremise : Header premise (quoteValue 𝒩 φ))
     (hImplication : Header implication (quoteValue 𝒩 (Formula.imp φ ψ)))
     (hPremiseBound : mem 𝒩 (quoteValue 𝒩 φ) (suc 𝒩 premise)) :

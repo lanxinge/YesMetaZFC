@@ -8,7 +8,7 @@ namespace YesMetaZFC.Logic.FirstOrder.Formula
 set_option autoImplicit false
 universe u v w x
 
-theorem satisfies_weakenBound_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
+theoremₛ satisfies_weakenBound_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (env : Env ℳ bound free) (value : ℳ.Carrier introduced) (φ : Formula σ bound free) :
     (φ.weakenBound introduced).satisfies (env.pushBound value) ↔ φ.satisfies env := by
@@ -20,21 +20,20 @@ theorem satisfies_weakenBound_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w
   rwa [he] at h
 
 /-- 大公式的语义外壳在抽象参数上核验，避免内核展开具体正文。 -/
-theorem satisfies_exists_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
-    {bound free : SortContext σ} {s : σ.SortSymbol} (env : Env ℳ bound free)
+theoremₛ satisfies_exists_m .. {ℳ}
+    {bound free} {s} (env)
     (p : Formula σ (s :: bound) free) :
     (Formula.existsE s p).satisfies env ↔ ∃ a, p.satisfies (env.pushBound a) := Iff.rfl
 
-theorem satisfies_conj_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
-    {bound free : SortContext σ} (env : Env ℳ bound free) (p q : Formula σ bound free) :
+theoremₛ satisfies_conj_m .. (env) (p q : Formula σ bound free) :
     (Formula.conj p q).satisfies env ↔ p.satisfies env ∧ q.satisfies env := Iff.rfl
 
-theorem satisfies_neg_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
-    {bound free : SortContext σ} (env : Env ℳ bound free) (p : Formula σ bound free) :
+theoremₛ satisfies_neg_m {σ} {ℳ}
+    {bound free} (env p) :
     (Formula.neg p).satisfies env ↔ ¬ p.satisfies env := Iff.rfl
 
-theorem satisfies_iff_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
-    {bound free : SortContext σ} (env : Env ℳ bound free) (p q : Formula σ bound free) :
+theoremₛ satisfies_iff_m {σ} {ℳ}
+    {bound free} (env p q) :
     (Formula.iff p q).satisfies env ↔ (p.satisfies env ↔ q.satisfies env) := Iff.rfl
 
 end YesMetaZFC.Logic.FirstOrder.Formula

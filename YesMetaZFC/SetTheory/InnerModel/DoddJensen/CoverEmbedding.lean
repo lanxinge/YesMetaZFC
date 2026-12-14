@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreRegion
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPrior
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.GapHull
 
@@ -32,8 +33,11 @@ structure Dj_lift_d (k : M.Models KP) (ω μ δ κ τ η B j A : M.Domain) (Φ :
   image : Rd_entry_d η τ j
   small : ∀ a, M.mem a η → Dj_hit_d k ω μ j a
   large : ¬ Dj_hit_d k ω μ j η
+  region : ∃ S H, Rd_entry_d S H j ∧ Dj_core_d k ω H ∧ Dj_region_d k ω τ H
+  slice : ∃ T V, Rd_entry_d A T j ∧ V_d (kp_pair_l k) τ V ∧ M.IsLimitOrdinal τ ∧ M.mem δ τ ∧
+    ∀ x, M.mem x V → (M.mem x T ↔ Dj_core_d k ω x)
 
-theorem Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ X)
+theoremₛ Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ X)
     (g : Dj_hull_map_d k ω μ δ κ B j Φ) (et : Rd_entry_d η τ j)
     (om : M.IsOrdinal μ) (cover : ∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) :
     (∀ a, M.mem a η → Dj_hit_d k ω μ j a) ∧ ¬ Dj_hit_d k ω μ j η := by
@@ -45,9 +49,9 @@ theorem Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ X)
     obtain_dep ⟨b, mv⟩ := m.value_l ab
     have bt := (m.mem_l Z hw mv et).mp ae
     obtain_dep ⟨_, _, _, _, _, _, _, _, map, _⟩ := m.graph
-    obtain_dep ⟨f, part⟩ := ZF.exists_restriction Z I j a
+    obtainₛ f, part := ⟪j ↾ a⟫ using I
     have fn := part.isSetFunctionFromTo map.1.1 (m.trans a ab)
-    obtain_dep ⟨R, ran⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+    obtainₛ R, ran := ⟪ranₛ(f)⟫
     have read y : M.mem y R ↔ ∃ x, M.mem x a ∧ Rd_entry_d x y j :=
       (ran y).trans (exists_congr fun x => part.2 x y)
     have rb : M.MemberSubset R b := by
@@ -56,7 +60,7 @@ theorem Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ X)
       balance [Iff.mp, m.mem_l]
     have funR : M.IsSetFunctionFromTo I f a R :=
       ⟨fn.1, fn.2.1, fun x hx => ((fn.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
-    obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection Z I (m.trans a ab)
+    obtainₛ _, inc := ⟪a ↪ B⟫ using I via (m.trans a ab)
     obtain_dep ⟨_, inj⟩ := g.size
     have size := ZF.ordinal_image_bound_l I Z om (ZF.exists_compositionInjection Z I inc inj) funR
       (fun y hy => ((ran y).mp hy).imp fun x r => ⟨fn.input_mem_of_pairMember r, r⟩)
@@ -69,7 +73,7 @@ theorem Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ X)
     obtain_dep ⟨x, xy⟩ := cover y yx
     exact inc x ((m.mem_l Z hw xy et).mpr (h.sub y yx)) y xy
 
-theorem Dj_failure_d.hull_l (C : M.Models ZFC) {E : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
     (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) ω μ)
     (hd : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) δ μ)
     (h : Dj_failure_d (ZF.modelsKP (ZFC.models_zf_l C)) ω μ τ X)
@@ -80,23 +84,33 @@ theorem Dj_failure_d.hull_l (C : M.Models ZFC) {E : M.Domain} (hw : M.IsOmega ω
   let z := ZFC.models_zf_l C
   let l := ZF.modelsKP z
   let J := kp_pair_l l
-  obtain_dep ⟨r, V, rank, tv⟩ := ZF.v_cover_l J z τ
+  obtain_dep ⟨r, or', sr⟩ := KP.ordinal_successor_l l h.ordinal
+  obtain_dep ⟨P, rank'⟩ := ZF.v_exists_l J z h.ordinal
+  obtain_dep ⟨V, rank⟩ := ZF.v_exists_l J z or'
+  have tv := ZF.v_ordinal_mem_l J z rank sr.predecessor_mem
+  have big := ZF.v_mono_l J z rank' rank (or'.transitive _ sr.predecessor_mem)
   obtain_dep ⟨T, ht, read⟩ := dj_core_rank_l z hw rank
+  have slice x xp := (read x).trans (and_iff_right (big x xp))
   have tt := (read τ).mpr ⟨tv, dj_core_ordinal_l z τ h.ordinal⟩
   have tr : M.TransitiveSet T := by
     intro a ha b hb
     obtain ⟨av, ac⟩ := (read a).mp ha
     exact (read b).mpr ⟨by balance [v_transitive_l] , ac.transitive_l z hb⟩
-  obtain_dep ⟨F, merge⟩ := KP.exists_unionOfTwo l X E
+  obtainₛ F, merge := ⟪X ∪ E⟫
   have fm := ZF.infinite_union_two_l J z hw inf h.size extra merge
-  obtain_dep ⟨Y, add⟩ := KP.exists_insert l F T
-  obtain_dep ⟨W, add'⟩ := KP.exists_insert l Y τ
-  have size := ZF.infinite_insert_l J z hw inf (ZF.infinite_insert_l J z hw inf fm add) add'
+  obtain_dep ⟨H, ch, hh⟩ := dj_region_exists_l z hw (h.cardinal_l z hw inf.1.1)
+  obtainₛ M₀, add₀ := ⟪F ∪ {H}⟫
+  have sm := ZF.infinite_insert_l J z hw inf fm add₀
+  obtainₛ Y, add := ⟪M₀ ∪ {T}⟫
+  obtainₛ W, add' := ⟪Y ∪ {τ}⟫
+  have size := ZF.infinite_insert_l J z hw inf (ZF.infinite_insert_l J z hw inf sm add) add'
   obtain_dep ⟨B, j, κ, g, hit⟩ := dj_cover_hull_l C hw inf hd size Φ
   have m := g.toLr_map_d
   obtain_dep ⟨η, et⟩ := hit τ ((add' τ).mpr (.inr rfl))
   obtain_dep ⟨A, at'⟩ := hit T ((add' T).mpr (.inl ((add T).mpr (.inr rfl))))
-  have both y (yf : M.mem y F) := hit y ((add' y).mpr (.inl ((add y).mpr (.inl yf))))
+  have part y (ym : M.mem y M₀) := hit y ((add' y).mpr (.inl ((add y).mpr (.inl ym))))
+  obtain_dep ⟨S, sh⟩ := part H ((add₀ H).mpr (.inr rfl))
+  have both y (yf : M.mem y F) := part y ((add₀ y).mpr (.inl yf))
   have cover y (yx : M.mem y X) := both y ((merge y).mpr (.inl yx))
   have incl := m.trans A (m.src_l at')
   have ta : M.TransitiveSet A := by
@@ -107,7 +121,8 @@ theorem Dj_failure_d.hull_l (C : M.Models ZFC) {E : M.Domain} (hw : M.IsOmega ω
   have oe := (m.limit_l z hw et).mpr (h.limit_l z hw inf)
   have low := h.range_l z hw g et inf.1.1 cover
   refine ⟨κ, η, B, j, A, ⟨g, g.pull A T at' ht, ta, incl, ?_, oe.1, (m.mem_l z hw et at').mpr tt,
-    by balance [Iff.mpr, m.mem_l, g.move, h.successor_below_l] , et, low.1, low.2⟩, cover,
+    by balance [Iff.mpr, m.mem_l, g.move, h.successor_below_l] , et, low.1, low.2, ⟨S, H, sh, ch, hh⟩, T, P, at', rank', h.limit_l z hw inf,
+    h.successor_below_l C hw inf hd, slice⟩, cover,
     fun y ye => both y ((merge y).mpr (.inr ye))⟩
   exact fun x y xa xy => ht.transitive_l z ((m.mem_l z hw xy at').mp xa)
 

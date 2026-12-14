@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
+theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
     (ht : ∀ F, ∃ y, φ.schema.denote ρ F y)
     (hu : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
     (x : M.Domain) : ∃ y, Rc_value_d φ ρ x y := by
@@ -28,7 +28,7 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
   apply (hψ x).mpr
   obtain_dep ⟨B, hB⟩ := KP.s1_collection_l hKP (rc_value_s φ) ρ x (fun a ha =>
     ((hψ a).mp (ih a ha)).imp (fun y hy => (rc_value_sat_l hKP.1 φ ρ a y).mpr hy))
-  obtain_dep ⟨C, hC⟩ := KP.exists_union hKP B
+  obtainₛ C, hC := ⟪⋃B⟫
   let η := ρ.push B
   let χ : Delta0UnarySchema (n + 1) := {
     code := closedₛ[by simp -implicitDefEqProofs] Formula.existsMem (.bound 1) (Formula.existsMem .newest
@@ -42,7 +42,7 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
     rw [hP' F, hχ F]
     exact ⟨fun ⟨_, T, hT, A, _, h⟩ => ⟨T, hT, A, h⟩,
       fun ⟨T, hT, A, h⟩ => ⟨(hC F).mpr ⟨T, hT, h.graph⟩, T, hT, A, h.domain, h⟩⟩
-  obtain_dep ⟨G, hG⟩ := KP.exists_union hKP P
+  obtainₛ G, hG := ⟪⋃P⟫
   have entry a b : Rd_entry_d a b G ↔ ∃ F, M.mem F P ∧ Rd_entry_d a b F := by
     constructor
     · rintro ⟨p, hp, hpg⟩
@@ -58,17 +58,9 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
   have bound a b (h : Rd_entry_d a b G) : M.mem a H ∧ M.mem b H := by
     obtain_dep ⟨F, hF, hf⟩ := (entry a b).mp h
     balance [rd_entry_transitive_l, hH]
-  let δ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ν : Env M 2 := (⟨fun _ => G, fun _ => G⟩ : Env M 1).push H
-  obtain_dep ⟨D, hD'⟩ := KP.separation_exists_d hKP δ ν H
+  obtainₛ D, hD' := ⟪a ∈ H | ∃ b ∈ H, rd_entry0_sat_l(a, b, G)⟫ via₀ hKP
   have hD a : M.mem a D ↔ ∃ b, Rd_entry_d a b G := by
     rw [hD' a]
-    have hd : δ.toUnarySchema.denote ν a ↔ ∃ b, M.mem b H ∧ Rd_entry_d a b G := by
-      simp only [schema_read, δ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
-      rfl
-    rw [hd]
     exact ⟨fun ⟨_, b, _, h⟩ => ⟨b, h⟩, fun ⟨b, h⟩ => ⟨(bound a b h).1, b, (bound a b h).2, h⟩⟩
   have fn : Fn0_d D H G := by
     refine ⟨?_, fun a ha => ?_, fun a _ b _ c _ hb hc => rc_value_unique_l hM φ ρ hu (value a b hb) (value a c hc)⟩
@@ -115,9 +107,9 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
     have hRG := res0_restriction_l hKP fn hR
     obtain_dep ⟨y, hy⟩ := ht R
     obtain_dep ⟨p, hp⟩ := I.total x y
-    obtain_dep ⟨F, hF⟩ := KP.exists_insert hKP G p
-    obtain_dep ⟨A, hA⟩ := KP.exists_insert hKP D x
-    obtain_dep ⟨T, hT⟩ := KP.exists_insert hKP H y
+    obtainₛ F, hF := ⟪G ∪ {p}⟫
+    obtainₛ A, hA := ⟪D ∪ {x}⟫
+    obtainₛ T, hT := ⟪H ∪ {y}⟫
     have entries a b : Rd_entry_d a b F ↔ Rd_entry_d a b G ∨ (a = x ∧ b = y) := by
       constructor
       · rintro ⟨q, hq, hqF⟩
@@ -165,9 +157,8 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
     exact_pack ⟨y, U, A, F, hU, (hA x).mpr (Or.inr rfl), (entries x y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
 
 /-- 递归值的前段是实际集合图，且其条目恰好是同一递归关系的前值。 -/
-theorem rc_value_equation_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
-    (hu : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
-    {a Y : M.Domain} (hy : Rc_value_d φ ρ a Y) : ∃ G,
+theoremₛ rc_value_equation_l (hM) .. (φ ρ hu)
+    {a Y} (hy : Rc_value_d φ ρ a Y) : ∃ G,
       M.IsSetRelation (kp_pair_l (KPi.models_iff_l.mp hM).1) G ∧ φ.schema.denote ρ G Y ∧
         ∀ b v, Rd_entry_d b v G ↔ M.mem b a ∧ Rc_value_d φ ρ b v := by
   let hKP := (KPi.models_iff_l.mp hM).1

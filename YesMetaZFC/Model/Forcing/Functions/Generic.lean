@@ -12,18 +12,19 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
-theorem check_image_l (hZF : M.Models ZF) {b} (hb : M.mem b B) (A : M.Domain) :
+theoremₛ check_image_l (hZF : M.Models ZF) {b} (hb : M.mem b B) (A : M.Domain) :
     ∃ S, (∀ t, M.mem t S ↔ ∃ a, M.mem a A ∧ Check_d M b a t) ∧
       ∀ t, M.mem t S → Name_d M B t := by
-  let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) (.bound 1) .newest }
-  have hφ a t : φ.denote ρ a t ↔ Check_d M b a t := readₛ check_sat_l M hZF.1 ((ρ.push a).push t) (.bound 2) (.bound 1) .newest
-  obtain ⟨S, hS⟩ := ZF.exists_functionalImageOn hZF φ ρ A (fun a _ => by
+  obtainₛ S, hS := ⟪a ∈ A ↦ t | Check_d(b, a, t)⟫
+  case total =>
+    intro a _
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF hb a
-    exact ⟨t, (hφ a t).mpr ht⟩) (fun a _ s t hs ht =>
-      check_unique_l M hZF.1 (check_ind_l M hZF) b a s t ((hφ a s).mp hs) ((hφ a t).mp ht))
+    exact ⟨t, ht⟩
+  case unique =>
+    exact fun a _ s t hs ht =>
+      check_unique_l M hZF.1 (check_ind_l M hZF) b a s t hs ht
   have hs t : M.mem t S ↔ ∃ a, M.mem a A ∧ Check_d M b a t :=
-    (hS t).trans (exists_congr fun a => and_congr_right fun _ => hφ a t)
+    hS t
   refine ⟨S, hs, fun t ht => ?_⟩
   obtain_dep ⟨a, _, hat⟩ := (hs t).mp ht
   obtain_dep ⟨s, has, hsn, _⟩ := zf_check_l M hZF hb a
@@ -36,7 +37,7 @@ variable {hEN : Extensional (extension_l M hZF B R z U)}
 include O hZF hU hEN hPN
 
 /-- 泛型并图自动成为扩张内的集合函数，并给出每个有序对的精确来源。 -/
-theorem generic_function_l {X Y b} (hb : U b)
+theoremₛ generic_function_l {X Y b} (hb : U b)
     (hp : ∀ {p}, U p → Pfn_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) X Y p)
     (hR : ∀ p q, Entry_d M p q R → M.MemberSubset q p)
     (input : ∀ a, M.mem a X → ∃ p, U p ∧ ∃ c, Entry_d M a c p)
@@ -46,7 +47,7 @@ theorem generic_function_l {X Y b} (hb : U b)
     ∃ F : (E).Domain, (E).IsSetFunctionFromTo (kpair_interpretation_l E hEN hPN) F (e X) (e Y) ∧
       ∀ x y, Entry_d E x y F ↔ ∃ p, U p ∧ ∃ a c, Entry_d M a c p ∧ e a = x ∧ e c = y := by
   let J := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF J X Y
+  obtainₛ P, hP := ⟪X × Y⟫ using J
   obtain_dep ⟨S, hS, hs⟩ := check_image_l hZF (hU.proper b hb).1 P
   let φ : BinarySchema 1 := {
     code := closedₛ .existsE (.conj (check_m (.bound 3) .newest (.bound 2)) (.mem .newest (.bound 1))) }

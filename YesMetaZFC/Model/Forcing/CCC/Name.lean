@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-theorem inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f X Y}
+theoremₛ inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f X Y}
     (hb : M.mem b B) (h : Inj_name_d M B R z b t w f) :
     Neg_d M B R z (Collision_d M B R z b f X Y) b := by
   intro p hp hc
@@ -50,8 +50,8 @@ theorem inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {
   exact (Formula.satisfies_falsum_iff ρ).mp bad
 
 /-- 被单射名称覆盖的旧对象有一个实际旧目标值及相应原模型条件。 -/
-theorem inj_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f X p x s}
-    (hb : M.mem b B) (h : Inj_name_d M B R z b t w f) (hX : Check_d M b X w)
+theoremₛ inj_name_value_l (O hZF) {b t w f X p x s}
+    (hb h) (hX : Check_d M b X w)
     (hp : Below_d M B R z p b) (hx : Check_d M b x s) (hs : Mem_force_d M B R z p s t) :
     ∃ y, M.mem y X ∧ ∃ q, Below_d M B R z q b ∧ Value_d M B R z b f q x y := by
   let ρ : Env M 11 := ((((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push t).push w).push f).push X).push p).push x).push s
@@ -108,11 +108,11 @@ theorem inj_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f
     value_lower_l L _ _ _ _ q r (hU.proper q hq).1 ⟨hrpos.1, hrpos.2, hrq⟩ hqy⟩
 
 /-- CCC 下，能成为同一可数名称成员的全部旧对象构成可数集。 -/
-theorem ccc_name_cover_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω b t w f Y}
-    (hω : M.IsOmega ω) (hb : M.mem b B)
+theoremₛ ccc_name_cover_l (O) (hZFC : M.Models ZFC) {ω b t w f Y}
+    (hω : M.IsOmega ω) (hb)
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
-    (h : Inj_name_d M B R z b t w f) (hw : Check_d M b ω w)
+    (h) (hw : Check_d M b ω w)
     (hy : ∀ x, M.mem x Y → ∃ p s, Below_d M B R z p b ∧ Check_d M b x s ∧ Mem_force_d M B R z p s t) :
     M.CardinalLessOrEqual (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) Y ω := by
@@ -125,7 +125,7 @@ theorem ccc_name_cover_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω b 
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
-  obtain ⟨g, hg⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ g, hg := ⟪idₛ(ω)⟫ using I
   apply ZFC.countable_cover_l I hZFC hω φ ρ ⟨g, hg.1⟩
   · intro n hn D hD
     exact ccc_fiber_l O hZFC hc hb hn (inj_name_no_collision_l O hZF hb h)

@@ -11,13 +11,13 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在可枚举的良基母背景中，满足局部闭性的大根的原理想历史在根内各阶段真实良基。 -/
-theorem il_external_history_wf_l {ω N c R α T Q G H z i b B S : M.Domain}
+theoremₛ il_external_history_wf_l {ω N c R α T Q G H z i b B S}
     (wf : WellFounded M.mem) (enumerate : Nat → M.Domain) (onto : Function.Surjective enumerate)
     (hw : M.IsOmega ω) (src : Smem_d I c N R) (trN : M.TransitiveSet N)
     (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
     (weak : Mh_weak_ground_d kp) (rank : Il_local_rank_d (M := smdl_structure_l I (R := R) src.1.2.1))
     (covers : Il_window_covers_d kp) (theory : Il_section_theory_d Z ω src kp)
-    (thN : Sc_theory_d I ω N R) {wN : M.mem ω N}
+    (thN : Sc_theory_d I ω N R) {wN}
     (wω : (smdl_structure_l I (R := R) src.1.2.1).IsOmega ⟨ω,wN⟩)
     (κ J : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (oκ : (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal κ)

@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 沿第一个不可数指标限制原枚举。它的非零极限闭点固定于原枚举。 -/
-private theorem cl_ind_fixed_club_l (Z : M.Models ZF) {ω Ω κ K₀ j : M.Domain}
+private theoremₛ cl_ind_fixed_club_l (Z : M.Models ZF) {ω Ω κ K₀ j}
     (hw : M.IsOmega ω) (wΩ : M.mem ω Ω)
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP Z)) Ω) (oκ : M.IsOrdinal κ) (Ωκ : M.mem Ω κ)
     (jb : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) j κ K₀)
@@ -16,14 +16,14 @@ private theorem cl_ind_fixed_club_l (Z : M.Models ZF) {ω Ω κ K₀ j : M.Domai
     ∃ D, Oc_club_d Ω D ∧ ∀ i, M.mem i D → Rd_entry_d i i j := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtain_dep ⟨F,fs⟩ := ZF.exists_restriction Z I j Ω
+  obtainₛ F, fs := ⟪j ↾ Ω⟫ using I
   have ff := fs.isSetFunctionFromTo jb.1.1 (oκ.transitive Ω Ωκ)
   have Fn : Fn0_d Ω Ω F := fn0_of_function_l K ⟨ff.1,ff.2.1,fun i hi =>
     (ff.2.2 i hi).imp fun a ha => ⟨small i a hi ((fs.2 i a).mp ha.2).2,ha.2⟩⟩
   have bound {α q : M.Domain} (aΩ : M.mem α Ω) (qf : Fn0_d α Ω q) :
       ∃ β, M.mem β Ω ∧ ∀ i a, Rd_entry_d i a q → M.mem a β := by
     let F := fn0_function_l K qf
-    obtain_dep ⟨A,ran⟩ := ZF.exists_range_of_setFunction Z I F.1 F.2.1
+    obtainₛ A, ran := ⟪ranₛ(q)⟫
     obtain_dep ⟨β,bΩ,bnd⟩ := (reg.range_bounded_of_domain_mem Z I aΩ F ran).exists_bound
     obtain_dep ⟨d,dΩ,bd⟩ := reg.isLimitOrdinal.2.2 β bΩ
     exact ⟨d,dΩ,fun i a ia => (bnd a ((ran a).mpr ⟨i,ia⟩)).elim
@@ -108,11 +108,11 @@ noncomputable def Cl_ns_em_pair_d {Ω : M.Domain} {U : M.Domain → Prop} (hU : 
 
 /-- 正规泛型包含原枚举的极限不动点俱乐部。先识别下一点的实际指标，再将同源
     全内部项截口沿 Łoś 送入已有的原始商。 -/
-theorem cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R : M.Domain} {U : M.Domain → Prop}
-    (hU : Nu_filter_d Ω U) {s f : Nu_rep_m I Ω}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I Ω) (wΩ : M.mem ω Ω) (oκ : M.IsOrdinal κ) (Ωκ : M.mem Ω κ)
+theoremₛ cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R} {U}
+    (hU : Nu_filter_d Ω U) {s f}
+    (hw) (reg : M.IsRegularCardinal I Ω) (wΩ oκ Ωκ)
     (jb : M.IsSetBijectionFromTo I j κ K₀) (normal : M.IsNormalOrdinalSequence I j κ)
-    (small : ∀ i a, M.mem i Ω → Rd_entry_d i a j → M.mem a Ω)
+    (small)
     (Cread : ∀ a, M.mem a C ↔ M.mem a K₀ ∧ M.mem a Ω)
     (diag : ∀ i, M.mem i Ω → Rd_entry_d i i s.graph)
     (fr : ∀ i b, Rd_entry_d i b f.graph ↔ M.mem i Ω ∧ Cl_ind_next_d C i b)

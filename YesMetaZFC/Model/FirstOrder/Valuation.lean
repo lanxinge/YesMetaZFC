@@ -30,10 +30,10 @@ open Logic Logic.FirstOrder RelationalTranslation
 universe u v w x
 variable {σ : Signature.{u, v, w}} {ℳ : Structure.{u, v, w, x} σ}
 
-theorem templateEnv_nil : templateEnv (Values.nil : Values ℳ.Carrier []) = Env.empty := by
+theoremₛ templateEnv_nil : templateEnv (Values.nil : Values ℳ.Carrier []) = Env.empty := by
   apply Env.ext <;> intro sort entry <;> cases entry
 
-theorem templateEnv_cons {free : SortContext σ} {sort : σ.SortSymbol}
+theoremₛ templateEnv_cons {free : SortContext σ} {sort : σ.SortSymbol}
     (args : Values ℳ.Carrier free) (value : ℳ.Carrier sort) :
     templateEnv (.cons value args) = (templateEnv args).pushFree value := by
   apply Env.ext
@@ -46,21 +46,21 @@ noncomputable def valuesOfAssignment : {free : SortContext σ} → Assignment �
   | .cons _ _, assignment => .cons (assignment .here)
       (valuesOfAssignment (fun entry => assignment (.there entry)))
 
-theorem assignment_values {free : SortContext σ} (assignment : Assignment ℳ free)
-    {sort : σ.SortSymbol} (entry : Variable free sort) :
+theoremₛ assignment_values {free} (assignment : Assignment ℳ free)
+    {sort} (entry : Variable free sort) :
     valuesAssignment (valuesOfAssignment assignment) entry = assignment entry := by
   induction entry with
   | here => rfl
   | there previous ih => exact ih _
 
 /-- 从值列读取赋值再装配，仍得到原值列。 -/
-theorem values_assignment {free : SortContext σ} (a : Values ℳ.Carrier free) :
+theoremₛ values_assignment {free : SortContext σ} (a : Values ℳ.Carrier free) :
     valuesOfAssignment (valuesAssignment a) = a := by
   induction a with
   | nil => rfl
   | cons a as h => exact congrArg (Values.cons a) h
 
-theorem template_of_env {free : SortContext σ} (env : Env ℳ [] free) :
+theoremₛ template_of_env {free} (env : Env ℳ [] free) :
     templateEnv (valuesOfAssignment env.freeVal) = env := by
   apply Env.ext
   · intro sort entry; cases entry

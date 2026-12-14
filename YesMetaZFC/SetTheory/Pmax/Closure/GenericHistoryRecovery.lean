@@ -15,7 +15,7 @@ noncomputable def Cl_end_certificate_d (ω Ω z p μ A NS : E.Domain) : Prop :=
     Rt_tuple_d v r ∧ Cl_record0_d ω z Ω A p (Fin.lastCases NS v)
 
 include Z in
-private theorem cl_checked_code_image_l {ω Ω z p : M.Domain} {j : M.Domain → E.Domain}
+private theoremₛ cl_checked_code_image_l {ω Ω z p} {j}
     (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
     (P : Co_pmax_condition_d W ω Ω z p) :
     Rt_tuple_d (fun i : Fin 3 => [j P.D,j P.J.val,j P.a.val].get i) (j p) := by
@@ -24,13 +24,13 @@ private theorem cl_checked_code_image_l {ω Ω z p : M.Domain} {j : M.Domain →
   exact names ▸ (cl_tuple_image_l Z.1 W.1 j ji jf).mp P.code
 
 /-- 原三元组及其根坐标共用一个实际的可数传递覆盖。 -/
-private theorem cl_checked_root_cover_l {ω Ω z p : M.Domain} {j : M.Domain → E.Domain}
-    (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
+private theoremₛ cl_checked_root_cover_l ..
+    (ji jf)
     (hw : E.IsOmega (j ω)) (hΩ : E.IsHartogsNumber I (j Ω) (j ω)) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d W ω Ω z p) :
+    (P) :
     ∃ b T f, Rt_tuple_d (fun i : Fin 6 => [j p,j z,j P.k.val,j P.J.val,j P.c,j P.a.val].get i) b ∧
       Kc_cover_d (j ω) T f b := by
-  obtain ⟨g,idω⟩ := ZF.exists_identityBijection Z I (j ω)
+  obtainₛ g, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (hw.isOrdinal K)).mpr ⟨g,idω.1⟩
   have lim := co_hartogs_omega_limit_l K hw hΩ
   obtain_dep ⟨C,layer⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
@@ -43,7 +43,7 @@ private theorem cl_checked_root_cover_l {ω Ω z p : M.Domain} {j : M.Domain →
   have kC := tr _ dC _ (copy.mpr P.k.property)
   have jC := tr _ dC _ (copy.mpr P.J.property)
   have aC := tr _ dC _ (copy.mpr P.a.property)
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I (j P.D) (j P.D)
+  obtainₛ D, prod := ⟪(j P.D) × (j P.D)⟫ using I
   have sm := image_smem_l j ji jf L K P.src
   have rC := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wΩ layer dC dC prod) (j P.R) (fun p hp => by
     obtain_dep ⟨x,y,tag⟩ := sm.1.2.2.1 p hp
@@ -63,16 +63,16 @@ private theorem cl_checked_root_cover_l {ω Ω z p : M.Domain} {j : M.Domain →
     (Fin.cases pC (Fin.cases zC (Fin.cases kC (Fin.cases jC (Fin.cases cC (Fin.cases aC fun i => Fin.elim0 i))))))
   obtain_dep ⟨T,ν,tc,νΩ,⟨f,ff⟩⟩ := (layer b).mp bC
   obtain_dep ⟨g,gg⟩ := (hΩ.2 ν (hΩ.1.mem νΩ)).mp νΩ
-  obtain_dep ⟨t,tt⟩ := ZF.exists_compositionInjection Z I ff gg
+  obtainₛ t, tt := ⟪g ∘ f⟫ via ff, gg
   have inj := (co_inj0_iff_l K).mpr tt
   exact_pack ⟨b,T,t,pack,tc.1,tc.2.1,inj.1,inj.2⟩
 
 /-- (E7) 反向。原档案和可数根覆盖一起经 V12 进入同一末行。 -/
-theorem cl_end_certificate_strength_l {ω Ω z p : M.Domain} {j : M.Domain → E.Domain} {G : M.Domain → Prop}
-    {μ C A NS : E.Domain}
-    (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (ow : E.IsOmega (j ω)) (hΩ : E.IsHartogsNumber I (j Ω) (j ω))
+theoremₛ cl_end_certificate_strength_l .. {j} {G}
+    {μ C A NS}
+    (ji jf)
+    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero)
+    (ow : E.IsOmega (j ω)) (hΩ)
     (lim : E.IsLimitOrdinal μ) (Ωμ : E.mem (j Ω) μ) (layer : H_d I μ C)
     (capture : ∀ x, Hmem_d I μ x →
       ∃ q, G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, ∃ (a : M.Domain) (T N F H u Y : E.Domain),
@@ -80,7 +80,7 @@ theorem cl_end_certificate_strength_l {ω Ω z p : M.Domain} {j : M.Domain → E
     (trace : ∀ q, G q → ∀ (Q : Co_pmax_condition_d W ω Ω z q) T N F H u Y,
       Co_generic_root_d W Z j G A Q T N F H u Y →
       ∃ J, Rd_entry_d (j Q.J.val) J u ∧ Co_ns_trace0_d J Y NS)
-    (P : Co_pmax_condition_d W ω Ω z p)
+    (P)
     (history : Cl_end_certificate_d Z (j ω) (j Ω) (j z) (j p) μ A NS) :
     ∃ q, G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, Co_pmax_lt_d W P Q := by
   obtain_dep ⟨r,rμ,v,tag,record⟩ := history
@@ -95,7 +95,7 @@ theorem cl_end_certificate_strength_l {ω Ω z p : M.Domain} {j : M.Domain → E
   have hk : v 7 = j P.k.val := cl_upper_height_unique_l Z (dD ▸ height)
     ((cl_height0_image_l K L j ji jf).mp (cl_condition_height_l W P))
   obtain_dep ⟨b,T,f,base,count⟩ := cl_checked_root_cover_l W Z ji jf ow hΩ zero P
-  obtain ⟨g,idω⟩ := ZF.exists_identityBijection Z I (j ω)
+  obtainₛ g, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (ow.isOrdinal K)).mpr ⟨g,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   have trC := ZF.h_transitive_l I Z layer
@@ -165,22 +165,13 @@ theorem cl_end_certificate_strength_l {ω Ω z p : M.Domain} {j : M.Domain → E
     (pins ha (fix _ (coord 5))) ep (ej ▸ read.2.2.2.2.2.2.2.2)⟩
 
 /-- (E7) 的双向识别在同一实际泛型模型中使用同一份 Ω⁺ 遗传层。 -/
-theorem cl_end_certificate_iff_l {ω Ω z p B R : M.Domain} {j : M.Domain → E.Domain} {G : M.Domain → Prop}
-    {μ C g A NS : E.Domain}
-    (ji : Function.Injective j) (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (ow : E.IsOmega (j ω)) (hΩ : E.IsHartogsNumber I (j Ω) (j ω))
-    (lim : E.IsLimitOrdinal μ) (Ωμ : E.mem (j Ω) μ) (layer : H_d I μ C)
+theoremₛ cl_end_certificate_iff_l {ω Ω z p B R} {j} {G}
+    {μ C g A NS}
+    (ji jf wf) (hw : M.IsOmega ω) (zero ow hΩ lim Ωμ layer)
     (num : E.IsSetInjectionFromTo I g C μ)
     (ord : Co_pmax_poset_d W ω Ω z B R) (gen : Generic_d M B R B G)
     (roots : ∀ q, G q → ∀ Q : Co_pmax_condition_d W ω Ω z q, ∃ T N F H u Y, Co_generic_root_d W Z j G A Q T N F H u Y)
-    (capture : ∀ x, Hmem_d I μ x →
-      ∃ q, G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, ∃ (a : M.Domain) (T N F H u Y : E.Domain),
-        Co_generic_root_d W Z j G A Q T N F H u Y ∧ Rd_entry_d (j a) x u)
-    (trace : ∀ q, G q → ∀ (Q : Co_pmax_condition_d W ω Ω z q) T N F H u Y,
-      Co_generic_root_d W Z j G A Q T N F H u Y →
-      ∃ J, Rd_entry_d (j Q.J.val) J u ∧ Co_ns_trace0_d J Y NS)
-    (P : Co_pmax_condition_d W ω Ω z p) :
+    (capture trace P) :
     G p ↔ Cl_end_certificate_d Z (j ω) (j Ω) (j z) (j p) μ A NS := by
   constructor
   · intro gp

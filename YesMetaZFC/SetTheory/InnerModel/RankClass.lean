@@ -24,14 +24,14 @@ def rc_model_l (Z : M.Models ZF) (P : M.Domain → Prop)
     (ord : ∀ a, M.IsOrdinal a → P a) : Structure.{u} where
   Domain := {x : M.Domain // P x}
   nonempty := by
-    obtain_dep ⟨o, empty⟩ := KP.exists_empty (ZF.modelsKP Z)
+    obtainₛ o, empty := ⟪∅[M]⟫
     exact ⟨⟨o, ord o (Structure.IsOrdinal.of_no_members empty)⟩⟩
   mem x y := M.mem x.val y.val
 
 def ja_model_l (Z : M.Models ZF) (F : M.Domain) : Structure.{u} :=
   rc_model_l Z (Ja_member_d F) (fun _ => ja_member_ordinal_l Z F)
 
-theorem ja_rank_class_l (Z : M.Models ZF) (F : M.Domain) :
+theoremₛ ja_rank_class_l (Z : M.Models ZF) (F : M.Domain) :
     ∃ χ, Rc_def_d (N := ja_model_l Z F) Z Subtype.val F χ := by
   let χ : UnarySchema 1 := ⟨closedₛ ja_member_m (.bound 1) .newest⟩
   refine ⟨χ, fun _ _ eq => Subtype.ext eq, ?_, ?_, ?_⟩
@@ -49,13 +49,13 @@ variable {Z : M.Models ZF} {e : N.Domain → M.Domain} {A : M.Domain} {χ : Unar
   (h : Rc_def_d Z e A χ)
 include h
 
-private theorem guard_l {d} (ρ : Env M d) (a : Term d) (ha : a.eval ρ = A) (x : M.Domain) :
+private theoremₛ guard_l {d} (ρ : Env M d) (a : Term d) (ha : a.eval ρ = A) (x : M.Domain) :
     Formula.satisfies (ρ.push x) (pred_m χ (fun _ => a.weaken) .newest) ↔ ∃ y, e y = x := by
   rw [pred_anchor_l χ _ _ _ a.weaken]
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, ha]
   exact h.member x
 
-private theorem atomic_l {n d} (p : Formula 1 n) (cp : p.FreeClosed) (dp : p.IsDelta0)
+private theoremₛ atomic_l {n d} (p : Formula 1 n) (cp : p.FreeClosed) (dp : p.IsDelta0)
     (w : Fin n → Term d) (cw : ∀ i, (w i).freeSupport = []) :
     ∃ q : Formula 1 d, q.FreeClosed ∧ ∀ (ρ : Env M d) (η : Env N n),
       (∀ i, (w i).eval ρ = e (η.bound i)) → (Formula.satisfies ρ q ↔ Formula.satisfies η p) := by
@@ -65,8 +65,7 @@ private theorem atomic_l {n d} (p : Formula 1 n) (cp : p.FreeClosed) (dp : p.IsD
   exact (lr_env_congr_l p cp _ (image_env_l e η) he).trans (delta0_image_l e h.inj h.full dp η).symm
 
 /-- 对每个原公式构造带类参数的背景公式，量词只搜索像中的对象。 -/
-theorem relative_l {n d} (p : Formula 1 n) (cp : p.FreeClosed) (a : Term d)
-    (w : Fin n → Term d) (ca : a.freeSupport = []) (cw : ∀ i, (w i).freeSupport = []) :
+theoremₛ relative_l .. (p cp a w) (ca : a.freeSupport = []) (cw) :
     ∃ q : Formula 1 d, q.FreeClosed ∧ ∀ (ρ : Env M d) (η : Env N n), a.eval ρ = A →
       (∀ i, (w i).eval ρ = e (η.bound i)) → (Formula.satisfies ρ q ↔ Formula.satisfies η p) := by
   induction p generalizing d with
@@ -108,7 +107,7 @@ theorem relative_l {n d} (p : Formula 1 n) (cp : p.FreeClosed) (a : Term d)
       exact ⟨fun all x => (step ρ η ha he x).mp (all _ ⟨x, rfl⟩),
         fun all y hy => hy.elim fun x eq => eq ▸ (step ρ η ha he x).mpr (all x)⟩
 
-private theorem queries_l (Φ : Lr_family) :
+private theoremₛ queries_l (Φ : Lr_family) :
     ∃ Ψ : Lr_family, ∀ (V : M.Domain) (U : N.Domain), M.mem A V →
       (∀ x, N.mem x U ↔ M.mem (e x) V) → Lr_step_d Ψ V V → Lr_step_d Φ U U := by
   induction Φ with
@@ -139,11 +138,11 @@ private theorem queries_l (Φ : Lr_family) :
     · exact lift V U av cut (fun q hq => close q (List.mem_cons_of_mem _ hq)) p hp
 
 /-- 含给定参数的实际传递集合，满足指定的全部有限见证查询。 -/
-theorem reflection_l (Φ : Lr_family) {n} (v : Fin n → N.Domain) :
+theoremₛ reflection_l (Φ) {n} (v : Fin n → N.Domain) :
     ∃ U, N.TransitiveSet U ∧ (∀ i, N.mem (v i) U) ∧ Lr_step_d Φ U U := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨ω, hw⟩ := ZF.exists_omega Z
+  obtainₛ ω, hw := ⟪ωₛ[M]⟫
   obtain ⟨Ψ, lift⟩ := h.queries_l Φ
   obtain_dep ⟨P, all⟩ := kp_finite_cover_l k (A :: List.ofFn (fun i => e (v i)))
   obtain_dep ⟨r, V, rank, _, pv, close⟩ := ZF.lr_closed_layer_l I Z hw Ψ P
@@ -154,7 +153,7 @@ theorem reflection_l (Φ : Lr_family) {n} (v : Fin n → N.Domain) :
     fun i => (cut _).mpr (tr P pv _ (all _ ?_).2), by balance [lift]⟩
   exact List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
 
-theorem collection_l {n} (φ : BinarySchema n) (ρ : Env N n) (X : N.Domain)
+theoremₛ collection_l {n} (φ : BinarySchema n) (ρ : Env N n) (X : N.Domain)
     (total : ∀ x, N.mem x X → ∃ y, φ.denote ρ x y) :
     ∃ Y, ∀ x, N.mem x X → ∃ y, N.mem y Y ∧ φ.denote ρ x y := by
   let η := (image_env_l e ρ).push A

@@ -13,7 +13,7 @@ variable {M : Structure.{u}} {E : Structure.{v}}
 private set_predicate ct_hit_table_native_d / ct_hit_table_m (H C F x) in M satisfies ct_hit_table_native_sat_l :=
   ⟪∃ p ∈ H, p ∈ C ∧ rd_entry0_sat_l(x, p, F)⟫
 
-private theorem ct_hit_table_sat_l (z : Extensional E) {n} (ρ : Env E n) (H C F x : Term n) :
+private theoremₛ ct_hit_table_sat_l (z : Extensional E) {n} (ρ : Env E n) (H C F x : Term n) :
     Formula.satisfies ρ (ct_hit_table_m H C F x) ↔
       ∃ p, E.mem p (H.eval ρ) ∧ E.mem p (C.eval ρ) ∧ Rd_entry_d (x.eval ρ) p (F.eval ρ) := by
   simp only [ct_hit_table_m,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
@@ -21,21 +21,17 @@ private theorem ct_hit_table_sat_l (z : Extensional E) {n} (ρ : Env E n) (H C F
   rfl
 
 /-- 在任意含同一泛型迹的背景模型中，逐表解释规范地面子集名。 -/
-theorem ct_table_value_l (z : M.Models ZF) (zE : E.Models ZF)
+theoremₛ ct_table_value_l (z : M.Models ZF) (zE : E.Models ZF)
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {G : M.Domain → Prop} {H : E.Domain} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
     (B C F : M.Domain) :
     ∃ Y, E.MemberSubset Y (e B) ∧ ∀ x, E.mem (e x) Y ↔
       M.mem x B ∧ ∃ p, (M.mem p C ∧ G p) ∧ Rd_entry_d x p F := by
-  let φ : UnarySchema 3 := { code := closedₛ ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
-  let ρ : Env E 3 := ⟨fun i => [H,e C,e F].get i,fun _ => H⟩
-  obtain_dep ⟨Y,sep⟩ := ZF.separation_exists_d zE φ ρ (e B)
+  obtainₛ Y, sep := ⟪x ∈ (e B) | ct_hit_table_sat_l(H, ⌜e C⌝ₛ, ⌜e F⌝ₛ, x)⟫
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have em {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   refine ⟨Y,fun x hx => ((sep x).mp hx).1,fun x => (sep (e x)).trans (and_congr em ?_)⟩
-  apply (UnarySchema.read_open _ _ ρ (e x)).trans
-  apply (ct_hit_table_sat_l zE.1 ..).trans
   constructor
   · rintro ⟨p,hp,hc,v⟩
     obtain ⟨q,hq,rfl⟩ := (hit p).mp hp
@@ -46,7 +42,7 @@ theorem ct_table_value_l (z : M.Models ZF) (zE : E.Models ZF)
 private set_predicate ct_eval_table_native_d / ct_eval_table_m (H B C F Y) in M satisfies ct_eval_table_native_sat_l :=
   ⟪∀ x ∈ B, x ∈ Y ↔ ct_hit_table_sat_l(H, C, F, x)⟫
 
-private theorem ct_eval_table_sat_l (z : Extensional E) {n} (ρ : Env E n) (H B C F Y : Term n) :
+private theoremₛ ct_eval_table_sat_l (z : Extensional E) .. (ρ) (H B C F Y : Term n) :
     Formula.satisfies ρ (ct_eval_table_m H B C F Y) ↔
       ∀ x, E.mem x (B.eval ρ) → (E.mem x (Y.eval ρ) ↔
         ∃ p, E.mem p (H.eval ρ) ∧ E.mem p (C.eval ρ) ∧ Rd_entry_d x p (F.eval ρ)) := by
@@ -54,47 +50,36 @@ private theorem ct_eval_table_sat_l (z : Extensional E) {n} (ρ : Env E n) (H B 
     Formula.satisfies_mem_iff,ct_hit_table_sat_l z,Definitional.Term.eval_weaken]
   rfl
 
-private theorem ct_eval_array_l (z : E.Models ZF) {H B C N : E.Domain} :
+private theoremₛ ct_eval_array_l (z : E.Models ZF) {H B C N} :
     ∃ Y F, E.IsPowerSetOf Y B ∧ E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) F N Y ∧
       ∀ t x, Rd_entry_d t x F → ∀ a, E.mem a x ↔
         E.mem a B ∧ ∃ p, E.mem p H ∧ E.mem p C ∧ Rd_entry_d a p t := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨Y,pow⟩ := ZF.exists_powerSet z B
-  let φ : BinarySchema 3 := {
-    code := closedₛ .conj (Formula.subset .newest (.bound 3)) (ct_eval_table_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) }
-  let ρ : Env E 3 := ⟨fun i => [H,B,C].get i,fun _ => H⟩
-  have sat t x : φ.denote ρ t x ↔ ∀ a, E.mem a x ↔
-      E.mem a B ∧ ∃ p, E.mem p H ∧ E.mem p C ∧ Rd_entry_d a p t := by
-    have iff₀ : φ.denote ρ t x ↔ E.MemberSubset x B ∧
-        ∀ a, E.mem a B → (E.mem a x ↔ ∃ p, E.mem p H ∧ E.mem p C ∧ Rd_entry_d a p t) := by
-      simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,ct_eval_table_sat_l z.1]
-      rfl
-    exact iff₀.trans ⟨fun ⟨sub,read⟩ a => ⟨fun ha => ⟨sub a ha,(read a (sub a ha)).mp ha⟩,
-      fun ⟨ha,h⟩ => (read a ha).mpr h⟩,fun read => ⟨fun a ha => ((read a).mp ha).1,
-      fun a ha => (read a).trans (and_iff_right ha)⟩⟩
-  obtain_dep ⟨F,funF,law⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := N) (target := Y) (by
+  obtainₛ Y, pow := ⟪𝒫(B)⟫
+  obtainₛ F, funF, law := ⟪t ∈ N ↦ x ∈ Y | ∀ a, a ∈ x ↔ a ∈ B ∧ ∃ p ∈ H, p ∈ C ∧ Rd_entry_d(a, p, t)⟫ using I
+  case total =>
     intro t _
     let ψ : UnarySchema 3 := { code := closedₛ ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
     let σ : Env E 3 := ⟨fun i => [H,C,t].get i,fun _ => H⟩
     obtain_dep ⟨x,sep⟩ := ZF.separation_exists_d z ψ σ B
-    exact ⟨x,(sat t x).mpr fun a => (sep a).trans (and_congr_right fun _ => readₛ ct_hit_table_sat_l z.1 ..)⟩)
-    (fun t _ x y hx hy => z.1.eq_of_same_members x y (fun a => ((sat t x).mp hx a).trans (((sat t y).mp hy a).symm)))
-    (fun t x _ hx => (pow x).mpr (fun a ha => (((sat t x).mp hx a).mp ha).1))
-  exact ⟨Y,F,pow,funF,fun t x tx => (sat t x).mp ((law t x).mp tx).2⟩
+    exact ⟨x,fun a => (sep a).trans (and_congr_right fun _ => readₛ ct_hit_table_sat_l z.1 ..)⟩
+  case unique => exact fun t _ x y hx hy => z.1.eq_of_same_members x y (fun a => (hx a).trans ((hy a).symm))
+  case bound => exact fun t x _ hx => (pow x).mpr (fun a ha => ((hx a).mp ha).1)
+  exact ⟨Y,F,pow,funF,fun t x tx => ((law t x).mp tx).2⟩
 
 /-- 两层地面滤子相容时，较低扩张中的旧载体子集都由同一份地面接受表读取。 -/
-theorem ct_subsets_lift_l (z : M.Models ZF) (zE : E.Models ZF)
-    {Q R b B : M.Domain} (O : Cond_order_d M Q R b)
-    {G : M.Domain → Prop} (g : Generic_d M Q R b G)
+theoremₛ ct_subsets_lift_l (z : M.Models ZF) (zE : E.Models ZF)
+    {Q R b B} (O : Cond_order_d M Q R b)
+    {G} (g : Generic_d M Q R b G)
     (j : M.Domain → (extension_l M z Q R b G).Domain)
     (gnd : ∀ a, Gval_d M Q R b G a (j a))
     (e : M.Domain → E.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {H : E.Domain} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
-    {x : (extension_l M z Q R b G).Domain}
+    {H} (hit : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
+    {x}
     (hx : (extension_l M z Q R b G).MemberSubset x (j B)) :
     ∃ y, E.MemberSubset y (e B) ∧ ∀ a, E.mem (e a) y ↔ (extension_l M z Q R b G).mem (j a) x := by
-  obtain_dep ⟨C,prod⟩ := ZF.exists_cartesianProduct z (kp_pair_l (ZF.modelsKP z)) B Q
+  obtainₛ C, prod := ⟪B × Q⟫ using (kp_pair_l (ZF.modelsKP z))
   obtain_dep ⟨T,_,read⟩ := (ct_subset_tables_l z prod (fun _ h => h) O g j gnd).1 x hx
   obtain_dep ⟨y,sub,law⟩ := ct_table_value_l z zE e ei ef hit B Q T
   refine ⟨y,sub,fun a => (law a).trans ?_⟩
@@ -104,19 +89,19 @@ theorem ct_subsets_lift_l (z : M.Models ZF) (zE : E.Models ZF)
       exact ⟨ha,p,⟨(g.proper p gp).1,gp⟩,ap⟩⟩
 
 /-- 只枚举规范子集接受表。所生成的实际滤子命中低扩张中的全部稠密集。 -/
-theorem ct_countable_tables_generic_l (z : M.Models ZF) (zE : E.Models ZF)
-    {ω Q R b B T D N : M.Domain} (O : Cond_order_d M Q R b) (O' : Cond_order_d M B T B)
+theoremₛ ct_countable_tables_generic_l (z : M.Models ZF) (zE)
+    {ω Q R b B T D N} (O) (O' : Cond_order_d M B T B)
     (prod : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP z)) D B Q) (pow : M.IsPowerSetOf N D)
-    {G₀ : M.Domain → Prop} (g : Generic_d M Q R b G₀)
+    {G₀} (g : Generic_d M Q R b G₀)
     (j : M.Domain → (extension_l M z Q R b G₀).Domain) (ji : Function.Injective j)
     (jf : ∀ a x, (extension_l M z Q R b G₀).mem x (j a) ↔ ∃ c, M.mem c a ∧ j c = x)
     (gnd : ∀ a, Gval_d M Q R b G₀ a (j a))
-    (e : M.Domain → E.Domain) (ei : Function.Injective e)
+    (e ei)
     (ef : ∀ a x, E.mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
-    {H : E.Domain} (hit : ∀ x, E.mem x H ↔ ∃ p, G₀ p ∧ e p = x)
+    {H} (hit : ∀ x, E.mem x H ↔ ∃ p, G₀ p ∧ e p = x)
     (hw : E.IsOmega (e ω)) (dc : Dc_d (kp_pair_l (ZF.modelsKP zE)) (e ω))
     (count : E.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP zE)) (e N) (e ω))
-    {c : M.Domain} (hc : M.mem c B) :
+    {c} (hc : M.mem c B) :
     ∃ K, E.MemberSubset K (e B) ∧ E.mem (e c) K ∧
       Generic_d (extension_l M z Q R b G₀) (j B) (j T) (j B)
         (Em_generic_d j (fun p => E.mem (e p) K)) := by
@@ -128,14 +113,14 @@ theorem ct_countable_tables_generic_l (z : M.Models ZF) (zE : E.Models ZF)
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have je := image_entry_iff_l j ji jf (KP.exists_pair (ZF.modelsKP z)) zV.1
   obtain_dep ⟨Y,L,_,fn,law⟩ := ct_eval_array_l zE (H := H) (B := e B) (C := e Q) (N := e N)
-  obtain_dep ⟨d,empty⟩ := KP.exists_empty (ZF.modelsKP z)
+  obtainₛ d, empty := ⟪∅[M]⟫
   have dN := eM.mpr ((pow d).mpr (fun x hx => (empty x hx).elim))
   obtain_dep ⟨i,ii⟩ := count
   obtain_dep ⟨F,ff,onto⟩ := ZF.injection_retract_l J zE ii (fun _ h => h) dN
-  obtain_dep ⟨A,fa,comp⟩ := ZF.exists_compositionFunction zE J ff fn
+  obtainₛ A, fa, comp := ⟪L ∘ F⟫ via ff, fn
   obtain_dep ⟨C,dense⟩ := dense_family_l zE (e B) (e T) (e B)
-  obtain ⟨D₀,range⟩ := ZF.exists_range_of_setFunction zE J fa.1 fa.2.1
-  obtain ⟨C₀,cut⟩ := KP.intersection_exists_d (ZF.modelsKP zE) C D₀
+  obtainₛ D₀, range := ⟪ranₛ(A)⟫
+  obtainₛ C₀, cut := ⟪z ∈ C | z ∈ D₀⟫
   let OE := image_cond_order_l (ZF.modelsKP z) zE.1 e ei ef O'
   obtain_dep ⟨s,fs,zero,step⟩ := countable_run_l zE OE hw dc fa (eM.mpr hc)
   obtain_dep ⟨K,members,gK,_⟩ := sequence_filter_l zE OE hw (D := C₀) fs (by
@@ -192,19 +177,19 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 variable (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
 
 include h in
-theorem ct_low_size_l (s : Cr_stage_m Z ω η) : M.CardinalLessOrEqual I s.conditions s.height := by
+theoremₛ ct_low_size_l (s : Cr_stage_m Z ω η) : M.CardinalLessOrEqual I s.conditions s.height := by
   obtain_dep ⟨w,_,hw,above,reg,strong,_,_⟩ := h.woodin _ _ s.edge
   have eq := hw.eq_l Z.1 h.omega
   obtain_dep ⟨f,bf⟩ := ZFC.inaccessible_enumeration_l I hZFC h.omega (eq ▸ above) reg strong s.rank
-  obtain_dep ⟨g,hg⟩ := ZF.exists_inverseBijection Z I bf
-  obtain_dep ⟨j,fj⟩ := ZF.exists_inclusionInjection Z I (fun c hc => ((s.carrier c).mp hc).1.1)
+  obtainₛ g, hg := ⟪invₛ(f)⟫ via bf
+  obtainₛ j, fj := ⟪s.conditions ↪ s.set⟫ using I via (fun c hc => ((s.carrier c).mp hc).1.1)
   exact ZF.exists_compositionInjection Z I fj hg.1
 
 include h in
 /-- 较高塔只需把规范名字的地面大小界坍为可数，便能在其实际扩张中生成较低扩张的泛型。 -/
-theorem ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
+theoremₛ ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
     (ht : M.mem κ t.height) (hs : M.MemberSubset s.height κ) (inf : M.IsInfiniteCardinal I ω κ)
-    (size : M.CardinalLessOrEqual I B κ) (O : Cond_order_d M B T B) (hc : M.mem c B)
+    (size : M.CardinalLessOrEqual I B κ) (O : Cond_order_d M B T B) (hc)
     (j : M.Domain → (extension_l M Z s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p)).Domain)
     (ji : Function.Injective j)
     (jf : ∀ a x, (extension_l M Z s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p)).mem x (j a) ↔
@@ -237,10 +222,10 @@ theorem ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
     exact Structure.IsOrdinal.mem_of_properSubset Z.1 (v_ordinal_l I s.rank) reg.1.1 ⟨sub,fun eq => nsub (fun x hx => (eq x).mpr hx)⟩ (KP.difference_exists_d (ZF.modelsKP Z) s.height t.height)
   have carrier : M.MemberSubset s.conditions t.conditions := Ct_carrier_d.mono_l I s.carrier t.carrier
     (ZF.v_mono_l I Z s.rank t.rank (reg.1.1.transitive s.height st))
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I B s.conditions
-  obtain_dep ⟨N,pow⟩ := ZF.exists_powerSet Z D
+  obtainₛ D, prod := ⟪B × s.conditions⟫ using I
+  obtainₛ N, pow := ⟪𝒫(D)⟫
   obtain_dep ⟨f,fs⟩ := ct_low_size_l hZFC h s
-  obtain_dep ⟨g,fg⟩ := ZF.exists_inclusionInjection Z I hs
+  obtainₛ g, fg := ⟪s.height ↪ κ⟫ using I via hs
   have sSize := ZF.exists_compositionInjection Z I fs fg
   have bound := ZF.infinite_product_l I Z h.omega inf size sSize prod
   obtain_dep ⟨ν,hν,f,hf⟩ := ZF.strong_power_bound_l I Z strong ht bound pow
@@ -248,7 +233,7 @@ theorem ct_higher_generic_l {s t : Cr_stage_m Z ω η} {κ B T c : M.Domain}
   have count := ZF.exists_compositionInjection zE (kp_pair_l (ZF.modelsKP zE)) (image_injection_l e ei ef hf) ii
   have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP zE) h.omega
   obtain_dep ⟨H₀,hit,_⟩ := gt.value_set_l Z ot e eg
-  obtain_dep ⟨H,int⟩ := KP.intersection_exists_d (ZF.modelsKP zE) H₀ (e s.conditions)
+  obtainₛ H, int := ⟪z ∈ H₀ | z ∈ ⌜(e s.conditions)⌝ₛ⟫
   have read y : E.mem y H ↔ ∃ p, (M.mem p s.conditions ∧ G p) ∧ e p = y := by
     constructor
     · intro hy

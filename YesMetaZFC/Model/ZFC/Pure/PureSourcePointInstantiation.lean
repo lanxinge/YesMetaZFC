@@ -14,7 +14,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem unary_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ unary_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (input : SetOpenFormula [.set]) {value : 𝒩.Carrier .set} (hValue : mem 𝒩 value (w 𝒩)) :
     Graph 3 (numeral 𝒩 2) (z 𝒩) value
       ((IntrinsicQuotation.quote input.abstractFreeTop).eval (Env.empty : Env 𝒩 [] []))

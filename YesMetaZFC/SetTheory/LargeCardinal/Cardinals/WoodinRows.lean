@@ -11,26 +11,15 @@ universe u
 variable {M : Structure.{u}}
 
 -- 标签 t 的第 n 截面编码任务图在 n 处的值，即使该值本身不在 Vδ 中。
-theorem wd_rows_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
+theoremₛ wd_rows_exists_l (hZF : M.Models ZF) {δ X t F}
     (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (limit : M.IsLimitOrdinal δ)
     (ht : M.mem t X) :
     let I := kp_pair_l (ZF.modelsKP hZF)
     ∃ G, M.MemberSubset G X ∧ ∀ n b, M.mem n X →
       (Wd_budget_d G t n b ↔ M.mem b X ∧ ∃ D, M.PairMember I n D F ∧ M.mem b D) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.existsE (.existsE
-      (.conj (kpair0_m (.bound 4) (.bound 6) (.bound 3))
-        (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
-          (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 5))
-            (.mem (.bound 1) .newest))))))) }
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => t),fun _ => t⟩
-  obtain ⟨G,sep⟩ := ZF.separation_exists_d hZF φ ρ X
-  have read p : M.mem p G ↔ M.mem p X ∧ ∃ q n b D,
-      KPair_d M p t q ∧ KPair_d M q n b ∧ M.PairMember I n D F ∧ M.mem b D := by
-    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, kpair0_sat_l hZF.1, Formula.satisfies_orderedPairMem_iff I] at sep
-    exact sep p
+  obtainₛ G, read := ⟪p ∈ X |
+    ∃ q n b D, KPair_d(p, t, q) ∧ KPair_d(q, n, b) ∧ ⟨n, D⟩[_] ∈ F ∧ b ∈ D⟫ using I
   refine ⟨G,fun p hp => ((read p).mp hp).1,fun n b hn => ?_⟩
   constructor
   · rintro ⟨p,q,hp,hpq,hqb⟩
@@ -51,12 +40,12 @@ theorem wd_rows_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
 noncomputable def wd_pure_m {n} (φ : Formula 1 n) : Formula 1 n :=
   spred_core_l (source_core_l φ)
 
-theorem wd_pure_closed_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) :
+theoremₛ wd_pure_closed_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) :
     (wd_pure_m φ).FreeClosed := spred_core_closed_l _ (source_core_closed_l _ hφ)
 
-theorem wd_pure_sat_l (hZF : M.Models ZF) {X A c R : M.Domain}
+theoremₛ wd_pure_sat_l (hZF) {X A c R}
     (h : Spred_d (kp_pair_l (ZF.modelsKP hZF)) c X A R)
-    (nn : Nonempty {x // M.mem x X}) {n} (φ : Formula 1 n)
+    (nn : Nonempty {x // M.mem x X}) {n} (φ)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) h.1.2.1) n) :
     Formula.satisfies ρ (wd_pure_m φ) ↔ Formula.satisfies
       (⟨ρ.bound, ρ.free⟩ : Env (rt_model_l X nn) n) φ :=
@@ -64,7 +53,7 @@ theorem wd_pure_sat_l (hZF : M.Models ZF) {X A c R : M.Domain}
   (spred_core_sat_l _ (ZF.modelsKP hZF) h nn _ η).trans (source_core_sat_l φ η)
 
 /-- 第二标签定义的交迹沿谓词嵌入运输到所有目标坐标。 -/
-theorem wd_row_image_l (hZF : M.Models ZF) {ω X A N B i t n K K' E E' : M.Domain}
+theoremₛ wd_row_image_l (hZF) {ω X A N B i t n K K' E E'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hN : M.TransitiveSet N)
     (emb : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A N B i)
     (it : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) t t i)
@@ -100,7 +89,7 @@ theorem wd_row_image_l (hZF : M.Models ZF) {ω X A N B i t n K K' E E' : M.Domai
   · rintro ⟨hK,hB⟩
     exact (target ⟨y,hN K' (j.1.1.output_mem_of_pairMember ik) y hK⟩).mpr ⟨hK,hB⟩
 
-theorem wd_row_read_l (hZF : M.Models ZF) {A F X z t n b : M.Domain}
+theoremₛ wd_row_read_l (hZF) {A F X z t n b}
     (other : ∀ p, (¬ ∃ q, KPair_d M p z q) → (M.mem p A ↔ M.mem p X ∧ M.mem p F))
     (hF : M.MemberSubset F X) (hne : t ≠ z) :
     Wd_budget_d A t n b ↔ Wd_budget_d F t n b := by

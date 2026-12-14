@@ -11,7 +11,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem td_round_real_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
+theoremₛ td_round_real_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
     M.IsOmega (ρ.bound 19) ∧ (∀ x, ¬ M.mem x (ρ.bound 20)) ∧
       M.mem (ρ.bound 25) (ρ.bound 19) ∧ Fn0_d (ρ.bound 25) (ρ.bound 50) (ρ.bound 44) := by
   let I := kp_pair_l hKP
@@ -34,12 +34,12 @@ theorem td_round_real_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.sat
   exact ⟨hw,empty,eq ▸ hn,fn0_of_function_l hKP ⟨fs.1,fs.2,
     fun i hi => ((fs.2 i).mp hi).imp fun x ix => ⟨bound i x ix,ix⟩⟩⟩
 
-theorem td_round_real_mem_l (hZF : M.Models ZF) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m)
-    {κ V : M.Domain} (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) κ V) (limit : M.IsLimitOrdinal κ)
+theoremₛ td_round_real_mem_l (hZF : M.Models ZF) (ρ round)
+    {κ V} (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) κ V) (limit : M.IsLimitOrdinal κ)
     (hw : M.mem (ρ.bound 19) V) (hA : M.mem (ρ.bound 50) V) : M.mem (ρ.bound 44) V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨_,_,hk,fn⟩ := td_round_real_l (ZF.modelsKP hZF) ρ round
-  obtain_dep ⟨P,product⟩ := ZF.exists_cartesianProduct hZF I (ρ.bound 25) (ρ.bound 50)
+  obtainₛ P, product := ⟪(ρ.bound 25) × (ρ.bound 50)⟫ using I
   have hp := ZF.v_product_mem_l I hZF rank limit ((v_transitive_l I rank) _ hw _ hk) hA product
   apply v_subset_mem_l I rank hp
   intro p hp
@@ -47,7 +47,7 @@ theorem td_round_real_mem_l (hZF : M.Models ZF) (ρ : Env M 62) (round : Formula
   have bounds := fn.bound_l (show Rd_entry_d i x (ρ.bound 44) from ⟨p,pair,hp⟩)
   exact (product p).mpr ⟨i,bounds.1,x,bounds.2,pair⟩
 
-theorem td_round_real_empty_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m)
+theoremₛ td_round_real_empty_l (hKP ρ round)
     (zero : ρ.bound 25 = ρ.bound 20) : ρ.bound 44 = ρ.bound 20 := by
   obtain_dep ⟨_,empty,_,fn⟩ := td_round_real_l hKP ρ round
   apply hKP.1.eq_of_same_members
@@ -58,7 +58,7 @@ theorem td_round_real_empty_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formu
   exact empty i (zero ▸ (fn.bound_l (show Rd_entry_d i x (ρ.bound 44) from ⟨p,pair,hp⟩)).1)
 
 /-- 原语言的 ω 位于新回合秩层内，因而所有数字都能通过档案共同层。 -/
-theorem td_round_omega_low_l (hZF : M.Models ZF) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
+theoremₛ td_round_omega_low_l (hZF ρ round) :
     M.mem (ρ.bound 19) (ρ.bound 1) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have seed := ((td_round0_sat_l ρ).mp round).1

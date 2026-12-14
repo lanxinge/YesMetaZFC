@@ -27,7 +27,7 @@ variable (left : ∀ x, ∃ y, H x y) (right : ∀ y, ∃ x, H x y)
 include left right mem
 
 /-- 两边的实际有限参数逐项相关，即保持并反映任意自由闭合原公式。 -/
-theorem pc_formula_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+theoremₛ pc_formula_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (ρ : Env M n) (η : Env N n) (related : ∀ i, H (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let S := pc_span_l H left
@@ -49,7 +49,7 @@ theorem pc_formula_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     (hl.symm.trans (hr.trans (Formula.closed_env_l φ closed rfl)))
 
 /-- 封闭句子的双向传输不要求选择任何全域对象函数。 -/
-theorem pc_sentence_l (φ : Sentence) : M.SatisfiesSentence φ ↔ N.SatisfiesSentence φ := by
+theoremₛ pc_sentence_l (φ : Sentence) : M.SatisfiesSentence φ ↔ N.SatisfiesSentence φ := by
   obtain ⟨x⟩ := M.nonempty
   obtain ⟨y⟩ := N.nonempty
   rw [Structure.satisfiesSentence_iff, Structure.satisfiesSentence_iff]
@@ -62,7 +62,7 @@ theorem pc_sentence_l (φ : Sentence) : M.SatisfiesSentence φ ↔ N.SatisfiesSe
       ⟨Fin.elim0, f⟩ ⟨Fin.elim0, fun _ => y⟩ (fun i => Fin.elim0 i)).mpr (h _)
 
 /-- 右向单值性足以将源结构的宿主外延性传到目标。 -/
-theorem pc_extensional_l (unique : ∀ {x a b}, H x a → H x b → a = b)
+theoremₛ pc_extensional_l (unique : ∀ {x a b}, H x a → H x b → a = b)
     (ext : Extensional M) : Extensional N := by
   refine ⟨fun a b same => ?_⟩
   obtain ⟨x, hx⟩ := right a
@@ -73,8 +73,8 @@ theorem pc_extensional_l (unique : ∀ {x a b}, H x a → H x b → a = b)
   exact unique hx (eq ▸ hy)
 
 /-- 任意原理论的真实模型性沿实际关系对应传输，包括外延性。 -/
-theorem pc_models_l (unique : ∀ {x a b}, H x a → H x b → a = b)
-    {T : Theory} (model : M.Models T) : N.Models T :=
+theoremₛ pc_models_l (unique)
+    {T} (model : M.Models T) : N.Models T :=
   ⟨pc_extensional_l H left right mem unique model.1,
     fun φ hφ => (pc_sentence_l H left right mem φ).mp (model.2 φ hφ)⟩
 

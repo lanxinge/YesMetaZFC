@@ -10,7 +10,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Vr_d.absolute_l (hKP : M.Models KP) {Z α V : M.Domain}
+theoremₛ Vr_d.absolute_l (hKP : M.Models KP) {Z α V}
     (trans : M.TransitiveSet Z) (member : M.mem V Z)
     (closed : ∀ A B, M.mem A Z → M.MemberSubset B A → M.mem B Z)
     (rank : Vr_d Z α V) : V_d (kp_pair_l hKP) α V := by

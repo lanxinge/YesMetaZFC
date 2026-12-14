@@ -27,7 +27,7 @@ structure Il_rel_ult_d (ω E t U : M.Domain) {c X R κ : M.Domain}
       ∃ f, M.mem f K ∧ Pe_assign_d I ω κ X R s f x ∧ Satisfies_d I ω c z f)
 
 /-- 未知良基性的大小源仍能提升原理想的小泛型。小商精确等于大商中内部小模型的成员结构。 -/
-theorem il_relation_successor_l {ω c N R d D S m κ P J : M.Domain}
+theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
     (hw : M.IsOmega ω) (sub : Ssub_d I c d N R D S)
     (cut : ∀ x, M.mem x D ↔ Rd_entry_d x m R)
     (mN : M.mem m N) (κD : M.mem κ D) (pD : M.mem P D) (jD : M.mem J D)

@@ -40,13 +40,13 @@ noncomputable def proj_m {Γ Δ : SortContext ℒ} : FirstOrder.Formula ℒ Γ �
   | .existsE .set p => .existsE (proj_m p)
 termination_by structural p => p
 
-private theorem proj_term_closed_l {Γ Δ : SortContext ℒ} (t : FirstOrder.Term ℒ Γ Δ s) (h : Δ = []) :
+private theoremₛ proj_term_closed_l {Γ Δ} (t : FirstOrder.Term ℒ Γ Δ s) (h : Δ = []) :
     (proj_term_m t).freeSupport = [] := by
   subst Δ
   match t with
   | .bvar _ => rfl
 
-theorem proj_closed_l {Γ Δ : SortContext ℒ} (φ : FirstOrder.Formula ℒ Γ Δ) (h : Δ = []) :
+theoremₛ proj_closed_l {Γ Δ} (φ : FirstOrder.Formula ℒ Γ Δ) (h) :
     (proj_m φ).FreeClosed := by
   induction φ with
   | falsum | truth => trivial
@@ -64,7 +64,7 @@ theorem proj_closed_l {Γ Δ : SortContext ℒ} (φ : FirstOrder.Formula ℒ Γ 
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh => exact ⟨ih h,jh h⟩
   | forallE a _ ih | existsE a _ ih => cases a; exact ih h
 
-private theorem proj_sat_l {M : SetTheory.Structure.{u}} (h : Extensional M)
+private theoremₛ proj_sat_l {M : SetTheory.Structure.{u}} (h : Extensional M)
     {Γ Δ : SortContext ℒ} (p : FirstOrder.Formula ℒ Γ Δ)
     (e : FirstOrder.Env (model_l M) Γ Δ) (ρ : SetTheory.Env M Γ.length)
     (he : ∀ (i : Variable Γ s), ρ.bound i.position = e.boundVal i)
@@ -103,12 +103,12 @@ private theorem proj_sat_l {M : SetTheory.Structure.{u}} (h : Extensional M)
       ih (e.pushBound x) (ρ.push x) (fun i => match i with | .here => rfl | .there i => he i) hf
     first | exact forall_congr' push | exact exists_congr push
 
-theorem proj_sentence_l {M : SetTheory.Structure.{u}} (h : Extensional M)
+theoremₛ proj_sentence_l {M} (h)
     (φ : FirstOrder.Sentence ℒ) (ρ : SetTheory.Env M 0) :
     Formula.satisfies ρ (proj_m φ) ↔ φ.TrueIn (model_l M) :=
   proj_sat_l h φ FirstOrder.Env.empty ρ (fun i => nomatch i) (fun i => nomatch i)
 
-private theorem proj_one_l {M : SetTheory.Structure.{u}} (E : Extensional M) (a : M.Domain)
+private theoremₛ proj_one_l {M : SetTheory.Structure.{u}} (E : Extensional M) (a : M.Domain)
     (φ : OpenFormula ℒ [s]) :
     Formula.satisfies (⟨fun _ => a,fun _ => a⟩ : SetTheory.Env M 1) (proj_m φ.abstractFreeTop) ↔
       φ.satisfies ((FirstOrder.Env.empty (M := model_l M)).pushFree a) := by
@@ -118,8 +118,8 @@ private theorem proj_one_l {M : SetTheory.Structure.{u}} (E : Extensional M) (a 
     (FirstOrder.Formula.satisfies_abstractFreeTop (sort := s) η a φ)
 
 /-- 初等映射给出反向嵌入所需的单参数完整型匹配。 -/
-theorem gh_pe_point_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
-    (hM : Extensional M) (hN : Extensional N) {e : M.Domain → N.Domain} (he : Pe_d e) (a : M.Domain) :
+theoremₛ gh_pe_point_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (hM : Extensional M) (hN : Extensional N) {e : M.Domain → N.Domain} (he : Pe_d e) (a) :
     Gh_agree_d (gh_env_m Prod.fst [(a,e a)]) (gh_env_m Prod.snd [(a,e a)]) := by
   intro φ
   let ψ := φ.abstractFreeTop
@@ -127,7 +127,7 @@ theorem gh_pe_point_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}
   exact (proj_one_l hM a φ).symm.trans
     ((he (proj_m ψ) (proj_closed_l ψ rfl) ρ).trans (proj_one_l hN (e a) φ))
 
-private theorem gh_rank_finite_l (B : Mv_bg_m.{u}) (a : B.model.Domain) (L : List (FirstOrder.Sentence ℒ)) :
+private theoremₛ gh_rank_finite_l (B : Mv_bg_m.{u}) (a : B.model.Domain) (L : List (FirstOrder.Sentence ℒ)) :
     ∃ (α : B.model.Domain) (N : B.world_m), V_d B.pair_l α N.carrier ∧ B.model.mem a N.carrier ∧
       Smem_d B.pair_l N.code N.carrier N.rel ∧
       ∀ φ ∈ L, φ.TrueIn (native_l N) ↔ φ.TrueIn (model_l B.model) := by
@@ -151,7 +151,7 @@ set_predicate RankPrefix_d / rank_prefix_m (g:4 w z a A d) in H using I :=
     ∀ i ∈ d, i ∈ a → True_d(g,X,R,E,z,b,i,b)⟫
 
 /-- 原模型的完整标准理论在其自身的一个实际秩段中成立。 -/
-theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
+theoremₛ gh_rank_theory_l (B) (Z : B.model.Models ZFC)
     (S : Mv_saturated_d (model_l B.model)) (A : B.model.Domain) :
     ∃ (α : B.model.Domain) (N : B.world_m), V_d B.pair_l α N.carrier ∧ B.model.mem A N.carrier ∧
       Smem_d B.pair_l N.code N.carrier N.rel ∧ N.native_l.Models ZFC ∧
@@ -181,26 +181,16 @@ theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     rw [ni]
     exact (truth_read_l (M := N) B.zf D B.natural space hb hb FirstOrder.Env.empty
       (fun j => nomatch j) (fun j => nomatch j) φ).mpr ((ref φ inL).mpr sat)
-  let ρ : SetTheory.Env B.model 8 := ⟨fun i => [g 0,g 1,g 2,g 3,B.omega,v 0,a,A].get i, fun _ => A⟩
   let t : Fin 4 → Term 9 := fun i => .bound ⟨i.val+1, by omega⟩
   let F := rank_prefix_m t (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
   have hF : F.FreeClosed := by
     apply rank_prefix_m_freeClosed
     all_goals first | rfl | intro j; rfl
-  let P : UnarySchema 8 := { code := closedₛ[hF] F }
-  obtain ⟨C, sep⟩ := ZF.separation_exists_d B.zf P ρ B.omega
-  have read d : P.denote ρ d ↔ RankPrefix_d I g B.omega (v 0) a A d := by
-    have eg : (fun j => (t j).eval (ρ.push d)) = g := by
-      funext j
-      have h : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
-      rcases h with rfl | rfl | rfl | rfl <;> rfl
-    have eq := rank_prefix_sat_l I B.zf.1 (ρ.push d) t (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
-    rw [eg] at eq
-    exact (UnarySchema.read_open F hF ρ d).trans eq
+  obtainₛ C, sep := ⟪d ∈ B.omega | RankPrefix_d(g, ⌜B.omega⌝ₛ, ⌜v 0⌝ₛ, a, A, d)⟫ via B.zf using I
   have ns := gh_nonstandard_l K B.natural S
   obtain_dep ⟨d, dc, nd⟩ := std_overspill_l B.zf.1 B.natural ns (fun d h =>
-    (sep d).mpr ⟨h.elim (fun k nk => num_mem_l B.zf.1 B.natural nk), (read d).mpr (standard d h)⟩)
-  obtain_dep ⟨α,X,c,R,E,b,V,cover,mem,space,hb,truth⟩ := (read d).mp ((sep d).mp dc).2
+    (sep d).mpr ⟨h.elim (fun k nk => num_mem_l B.zf.1 B.natural nk), (standard d h)⟩)
+  obtain_dep ⟨α,X,c,R,E,b,V,cover,mem,space,hb,truth⟩ := ((sep d).mp dc).2
   let N : B.world_m := ⟨c,X,R,mem.1⟩
   have keep (φ : FirstOrder.Sentence ℒ) (h : φ.TrueIn (model_l B.model)) : φ.TrueIn (native_l N) := by
     have ini := ns_above_l K B.natural ((sep d).mp dc).1 nd ⟨_,num (enc φ)⟩
@@ -217,7 +207,7 @@ theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   exact_pack ⟨α,N,V,cover,mem,Z',same⟩
 
 /-- 以非标准有限幂集为种子取内部可数初等壳，经坍塌得到原模型的传递副本。 -/
-theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_saturated_d (model_l B.model))
+theoremₛ gh_countable_copy_l (B Z S)
     (C : ∃ e : Nat → B.model.Domain, Function.Surjective e) :
     ∃ N : B.world_m, N.native_l.Models ZFC ∧ N.countable_d B.omega ∧ B.model.TransitiveSet N.carrier ∧
       Smem_d B.pair_l N.code N.carrier N.rel ∧
@@ -228,7 +218,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
   let K := ZF.modelsKP B.zf
   have ns := gh_nonstandard_l K B.natural S
   obtain_dep ⟨⟨b,bw⟩,bn⟩ := omega_nonstd_l ns
-  obtain ⟨A,pow⟩ := ZF.exists_powerSet B.zf b
+  obtainₛ A, pow := ⟪𝒫(b)⟫ via B.zf
   have finite : Finite_d I B.omega b := ⟨b,bw,ZF.exists_inclusionInjection B.zf I (fun _ h => h)⟩
   have small := ZF.finite_countable_l I B.zf B.natural (ZF.finite_power_l B.zf I B.natural finite pow)
   obtain_dep ⟨_,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
@@ -292,7 +282,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
   have sys (P : Nat → Prop) : Mv_ssy_d N.native_l P ↔ Mv_ssy_d B.model P := by
     refine ⟨fun ⟨a,h⟩ => ⟨a.val,fun i => (trace a i).symm.trans (h i)⟩, ?_⟩
     rintro ⟨a,h⟩
-    obtain ⟨x,hx⟩ := KP.intersection_exists_d K a b
+    obtainₛ x, hx := ⟪z ∈ a | z ∈ b⟫
     let y : N.native_l.Domain := ⟨x,seed x ((pow x).mpr fun t ht => ((hx t).mp ht).2)⟩
     refine ⟨y,fun i => (trace y i).trans (Iff.trans ?_ (h i))⟩
     exact ⟨fun ⟨t,nt,tx⟩ => ⟨t,nt,((hx t).mp tx).1⟩,
@@ -307,7 +297,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
     change (if h : B.model.mem (e i) Y then (⟨e i,h⟩ : N.native_l.Domain) else ⟨q,hq⟩) = y
     rw [dite_eq_left hy]
     exact Subtype.ext hi
-  obtain ⟨w,hw⟩ := ZF.exists_omega (ZFC.models_zf_l NZ)
+  obtainₛ w, hw := ⟪ωₛ[N.native_l]⟫
   obtain_dep ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
     sys ⟨r,onto⟩ ⟨e,he⟩ th
   obtain_dep ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem

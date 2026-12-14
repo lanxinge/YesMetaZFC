@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable def rec_model_l : Structure.{0,0,0,0} Logic.Arithmetic.Z2.signature_m :=
   Z2.set_structure_l standard_m RecSet_d RecSet_d.nonempty_m
 
-theorem rec_models_m : Theory.Models rec_model_l theory_m :=
+theoremₛ rec_models_m : Theory.Models rec_model_l theory_m :=
   family_models_m Oracle.recursive_ideal_m Oracle.recursive_family_m
 
 end YesMetaZFC.Model.Arithmetic.RCA0

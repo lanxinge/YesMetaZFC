@@ -16,7 +16,7 @@ private noncomputable abbrev src (l : Tup A) := l.map Prod.fst
 private noncomputable abbrev tgt (l : Tup A) := l.map Prod.snd
 private noncomputable def good (B : num_l A) (l : Tup A) := Tr_d B (src l) (tgt l) ∧ ∀ p ∈ l, lt_l p.2 B
 
-private theorem slot_m (l : Tup A) (p : num_l A × num_l A) (hp : p ∈ l) :
+private theoremₛ slot_m (l : Tup A) (p : num_l A × num_l A) (hp : p ∈ l) :
     ∃ i, p.1 = read (src l) i ∧ p.2 = read (tgt l) i := by
   induction l with
   | nil => exact (List.not_mem_nil hp).elim
@@ -26,7 +26,7 @@ private theorem slot_m (l : Tup A) (p : num_l A × num_l A) (hp : p ∈ l) :
     · obtain_dep ⟨i,eu,ev⟩ := ih hp
       exact ⟨i+1,eu,ev⟩
 
-private theorem sat_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+private theoremₛ sat_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) (p : Expr) : p.Sat (read u) ↔ p.Sat (read v) := by
   have forward (p : Expr) (hp : p.Sat (read u)) : p.Sat (read v) := by
     have r (x : num_l A) (l : List (num_l A)) : (p.rename Nat.succ).Sat (read (x::l)) ↔ p.Sat (read l) := by
@@ -38,14 +38,14 @@ private theorem sat_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   exact ⟨forward p, fun hp => Classical.byContradiction fun hn =>
     (Expr.not_sat h _ _).mp (forward p.not ((Expr.not_sat h _ _).mpr hn)) hp⟩
 
-private theorem eq_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) {p q : Expr} {a b x y : num_l A}
+private theoremₛ eq_iff_m (h)
+    {B : num_l A} {u v : List (num_l A)} (H) {p q : Expr} {a b x y : num_l A}
     (ha : p.value (read u) a) (hb : q.value (read u) b)
     (hx : p.value (read v) x) (hy : q.value (read v) y) : a=b ↔ x=y :=
   (Expr.eq_sat h ha hb).symm.trans ((sat_iff_m h H _).trans (Expr.eq_sat h hx hy))
 
-private theorem step_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) {B : num_l A} (x y : num_l A) (l : Tup A) (H : good B l) :
+private theoremₛ step_m (h)
+    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) {B} (x y : num_l A) (l) (H : good B l) :
     ∃ k : Tup A, good B k ∧ (∀ p ∈ l, p ∈ k) ∧ (∃ t, (x,t) ∈ k) ∧
       ((∃ p ∈ l, lt_l y p.2) → ∃ a, (a,y) ∈ k) := by
   classical
@@ -64,15 +64,14 @@ private theorem step_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     · exact fun _ => ⟨a,List.mem_cons_self⟩
   · exact ⟨k,hk,fun _ hp => List.mem_cons_of_mem _ hp,⟨t,List.mem_cons_self⟩,fun hc => (e hc).elim⟩
 
-private theorem pair_le_m (n i : Nat) : n ≤ pair_l n i := by
+private theoremₛ pair_le_m (n i : Nat) : n ≤ pair_l n i := by
   have a := Nat.le_mul_self (n := n)
   have b := Nat.le_mul_self (n := i)
   unfold pair_l
   split <;> omega
 
 /-- 可数非标准 PA 模型同构于自身的一段真初段，且像有一个统一的严格上界。 -/
-theorem friedman_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (non : ∃ b : num_l A, ¬ Numeral.Std_d b) (e : Nat → num_l A) (he : Function.Surjective e) :
+theoremₛ friedman_m (h non) (e : Nat → num_l A) (he : Function.Surjective e) :
     ∃ (j : Str_emb A A) (B : num_l A), (∀ x, lt_l (j.map sort_m.num x) B) ∧
       ∀ x y, lt_l y (j.map sort_m.num x) → ∃ z, j.map sort_m.num z = y := by
   classical

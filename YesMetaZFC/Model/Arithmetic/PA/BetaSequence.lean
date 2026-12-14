@@ -23,7 +23,7 @@ noncomputable def prefix_l (H : num_l ℳ → num_l ℳ → Prop) (n c j : num_l
 variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
-private theorem remainder_add_m {d M b a : num_l ℳ} (hD : dvd_l d M)
+private theoremₛ remainder_add_m {d M b a} (hD : dvd_l d M)
     (hR : ∃ q, add_l (mul_l q d) a = b) (t : num_l ℳ) :
     ∃ q, add_l (mul_l q d) a = add_l b (mul_l M t) := by
   obtain ⟨r, hr⟩ := hD
@@ -35,14 +35,14 @@ private theorem remainder_add_m {d M b a : num_l ℳ} (hD : dvd_l d M)
   rw [mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA) t d, ← mul_assoc_m (PA.qf_models_m hPA),
     mul_comm_m (PA.qf_models_m hPA) r d, hr]
 
-theorem prefix_zero_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ) :
+theoremₛ prefix_zero_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ) :
     prefix_l H n c (zero_l ℳ) := by
   refine ⟨zero_l ℳ, succ_l (zero_l ℳ), ?_, ?_, ?_⟩
   · exact fun i hi => False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
   · exact fun l _ _ => Modular.one_m hPA (modulus_l c l)
   · exact fun i hi => False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
 
-theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
+theoremₛ prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
     (hc : common_l n c) (hj : lt_l j n)
     (hH : ∃ a, H j a ∧ ∀ d, H j d → d = a) (hp : prefix_l H n c j) :
     prefix_l H n c (succ_l j) := by
@@ -65,8 +65,7 @@ theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
     · balance [remainder_add_m, hA, hC]
 
 /-- 数论部分共用；hI 必须由 PA 或 Z₂ 的实际公式归纳填满。 -/
-theorem sequence_rule_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ)
-    (hc : common_l n c)
+theoremₛ sequence_rule_m (H n c hc)
     (hH : ∀ i, lt_l i n → ∃ a, H i a ∧ ∀ d, H i d → d = a)
     (hB : ∀ i a, lt_l i n → H i a → lt_l a c)
     (hI : (le_l (zero_l ℳ) n → prefix_l H n c (zero_l ℳ)) →
@@ -99,7 +98,7 @@ set_option autoImplicit false
 universe u
 variable {ℳ : Structure.{0, 0, 0, u} signature_m}
 
-theorem remainder_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
+theoremₛ remainder_sat_m {Γ Δ} (η : Env ℳ Γ Δ)
     (b c i a : Term signature_m Γ Δ .num) :
     (Logic.Arithmetic.Beta.remainder_m b c i a).satisfies η ↔
       ∃ q, add_l (mul_l q (modulus_l (c.eval η) (i.eval η))) (a.eval η) = b.eval η := by
@@ -107,7 +106,7 @@ theorem remainder_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     add_m, mul_m, Term.eval, Arguments.eval, Term.eval_weakenBound, modulus_eval_m]
   rfl
 
-theorem invariant_sat_m {Δ : SortContext signature_m}
+theoremₛ invariant_sat_m {Δ : SortContext signature_m}
     (φ : OpenFormula signature_m (.num :: .num :: Δ)) (η : Env ℳ [] Δ) (n c j : num_l ℳ) :
     (Logic.Arithmetic.Beta.invariant_m φ).satisfies (((η.pushFree c).pushFree n).pushFree j) ↔
       (le_l j n → prefix_l (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) n c j) := by
@@ -125,9 +124,8 @@ theorem invariant_sat_m {Δ : SortContext signature_m}
     (fun _ _ _ _ => by rw [Arithmetic.Divisibility.dvd_sat_m, modulus_eval_m])
     (fun _ _ _ _ => by rw [Modular.inverse_sat_m, modulus_eval_m]) remainder_sat_m
 
-theorem sequence_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-    {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: .num :: Δ))
-    (η : Env ℳ [] Δ) (n : num_l ℳ)
+theoremₛ sequence_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+    {Δ} (φ η n)
     (hφ : ∀ i, lt_l i n → ∃ a, φ.satisfies ((η.pushFree i).pushFree a) ∧
       ∀ d, φ.satisfies ((η.pushFree i).pushFree d) → d = a) :
     ∃ b c, ∀ i, lt_l i n → ∀ a, graph_l b c i a ↔ φ.satisfies ((η.pushFree i).pushFree a) := by

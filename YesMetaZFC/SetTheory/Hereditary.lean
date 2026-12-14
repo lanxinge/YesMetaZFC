@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.SetTheory.RankImage
 import YesMetaZFC.SetTheory.Card.Finite
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 内部遗传大小与 H(κ)
 
@@ -20,49 +20,43 @@ set_predicate Hmem_d / hmem_m (κ x) in M using I :=
 set_predicate H_d / h_m (κ H) in M using I :=
   ⟪∀ x, x ∈ H ↔ Hmem_d(κ, x)⟫
 
-theorem h_unique_l (hE : Extensional M) {κ H K} (h : H_d I κ H) (k : H_d I κ K) : H = K :=
+theoremₛ h_unique_l (hE : Extensional M) {κ H K} (h : H_d I κ H) (k : H_d I κ K) : H = K :=
   hE.eq_of_same_members H K (fun x => (h x).trans (k x).symm)
 
 namespace ZF
 
-theorem hmem_size_l (hZF : M.Models ZF) {κ x} (hx : Hmem_d I κ x) :
+theoremₛ hmem_size_l (hZF : M.Models ZF) {κ x} (hx : Hmem_d I κ x) :
     ∃ μ, M.mem μ κ ∧ M.CardinalLessOrEqual I x μ := by
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := hx
-  obtain ⟨F, hF⟩ := exists_inclusionInjection hZF I (hT.1 x hT.2.1)
+  obtainₛ F, hF := ⟪x ↪ T⟫ using I via (hT.1 x hT.2.1)
   obtain ⟨G, hG⟩ := ht
   exact ⟨μ, hμ, exists_compositionInjection hZF I hF hG⟩
 
-theorem hmem_of_transitive_l (hZF : M.Models ZF) {κ x T μ} (hT : M.TransitiveSet T)
+theoremₛ hmem_of_transitive_l (hZF) {κ x T μ} (hT : M.TransitiveSet T)
     (hx : M.mem x T) (hμ : M.mem μ κ) (ht : M.CardinalLessOrEqual I T μ) : Hmem_d I κ x := by
   obtain ⟨S, hS⟩ := tc_exists_l I hZF x
-  obtain ⟨F, hF⟩ := exists_inclusionInjection hZF I (hS.2.2 T hT hx)
+  obtainₛ F, hF := ⟪S ↪ T⟫ using I via (hS.2.2 T hT hx)
   obtain ⟨G, hG⟩ := ht
   exact ⟨S, μ, hS, hμ, exists_compositionInjection hZF I hF hG⟩
 
 /-- 原 ZF 中实际构造 H(κ)，并证明没有遗漏 Vκ 以外的遗传小对象。 -/
-theorem h_exists_l (hZF : M.Models ZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H_d I κ H := by
+theoremₛ h_exists_l (hZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H_d I κ H := by
   obtain ⟨V, hV⟩ := v_exists_l I hZF hκ.1
-  let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  let φ : UnarySchema 1 := { code := closedₛ hmem_m (𝒞 := 𝒞) (.bound 1) .newest }
-  obtain ⟨H, hH⟩ := separation_exists_d hZF φ ρ V
+  obtainₛ H, hH := ⟪x ∈ V | Hmem_d(κ, x)⟫ using I
   refine ⟨H, fun x => (hH x).trans ?_⟩
-  have hx : φ.denote ρ x ↔ Hmem_d I κ x := readₛ hmem_sat_l I hZF.1 _ _ _
-  change (M.mem x V ∧ φ.denote ρ x) ↔ _
-  rw [hx]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := h
   balance [rk_transitive_bound_l, hT.1, hT.2.1]
 
-theorem h_transitive_l (hZF : M.Models ZF) {κ H} (hH : H_d I κ H) : M.TransitiveSet H := by
+theoremₛ h_transitive_l (hZF) {κ H} (hH : H_d I κ H) : M.TransitiveSet H := by
   intro x hx y hy
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := (hH x).mp hx
   balance [Iff.mpr, hH, hmem_of_transitive_l, hT.1, hT.2.1]
 
 /-- 小传递集合的任意子集也遗传小；追加该子集只增加一个基数槽位。 -/
-theorem hmem_of_subset_l (hZF : M.Models ZF) {κ T μ D} (hκ : M.IsLimitOrdinal κ)
-    (hT : M.TransitiveSet T) (hDT : M.MemberSubset D T) (hμ : M.mem μ κ)
-    (ht : M.CardinalLessOrEqual I T μ) : Hmem_d I κ D := by
-  obtain ⟨S, hS⟩ := KP.exists_insert (modelsKP hZF) T D
+theoremₛ hmem_of_subset_l (hZF) {κ T μ D} (hκ : M.IsLimitOrdinal κ)
+    (hT) (hDT : M.MemberSubset D T) (hμ ht) : Hmem_d I κ D := by
+  obtainₛ S, hS := ⟪T ∪ {D}⟫
   have hSt : M.TransitiveSet S := by
     intro x hx y hy
     apply (hS y).mpr
@@ -70,26 +64,26 @@ theorem hmem_of_subset_l (hZF : M.Models ZF) {κ T μ D} (hκ : M.IsLimitOrdinal
     · exact Or.inl (hT x hx y hy)
     · exact Or.inl (hDT y hy)
   obtain_dep ⟨ν, hν, hμν⟩ := hκ.2.2 μ hμ
-  obtain ⟨σ, hσ⟩ := KP.exists_successor (modelsKP hZF) μ
+  obtainₛ σ, hσ := ⟪succₛ(μ)⟫
   obtain ⟨F, hF⟩ := insert_bound_l I hZF hσ ht hS
   have hσν : M.MemberSubset σ ν := by
     intro i hi
     rcases (hσ i).mp hi with hi | hi
     · exact (hκ.1.mem hν).transitive μ hμν i hi
     · exact (hZF.1.eq_of_same_members i μ hi).symm ▸ hμν
-  obtain ⟨G, hG⟩ := exists_inclusionInjection hZF I hσν
+  obtainₛ G, hG := ⟪σ ↪ ν⟫ using I via hσν
   balance [hmem_of_transitive_l, ((hS D).mpr (Or.inr rfl)), exists_compositionInjection]
 
 /-- 极限指标下 H(κ) 对其元素的全部实际子集封闭；不要求强极限性。 -/
-theorem h_subsets_l (hZF : M.Models ZF) {κ H B} (hκ : M.IsLimitOrdinal κ)
-    (hH : H_d I κ H) (hB : M.mem B H) : ∀ D, M.MemberSubset D B → M.mem D H := by
+theoremₛ h_subsets_l (hZF) {κ H B} (hκ : M.IsLimitOrdinal κ)
+    (hH) (hB : M.mem B H) : ∀ D, M.MemberSubset D B → M.mem D H := by
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := (hH B).mp hB
   exact fun D hDB => (hH D).mpr (hmem_of_subset_l I hZF hκ hT.1
     (fun x hx => hT.1 B hT.2.1 x (hDB x hx)) hμ ht)
 
 /-- 极限指标以下的每个序数都属于相应的遗传小集合。 -/
-theorem h_ordinal_l (hZF : M.Models ZF) {κ H α} (hκ : M.IsLimitOrdinal κ)
-    (hH : H_d I κ H) (hα : M.mem α κ) : M.mem α H :=
+theoremₛ h_ordinal_l (hZF) {κ H α} (hκ : M.IsLimitOrdinal κ)
+    (hH) (hα : M.mem α κ) : M.mem α H :=
   (hH α).mpr (hmem_of_subset_l I hZF hκ (hκ.1.mem hα).transitive (fun _ h => h) hα
     (exists_inclusionInjection hZF I (fun _ h => h)))
 

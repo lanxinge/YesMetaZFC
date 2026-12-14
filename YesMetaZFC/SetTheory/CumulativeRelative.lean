@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 noncomputable def Vr_d (Z α V : M.Domain) : Prop := ∃ B F, M.mem B Z ∧ M.mem F Z ∧ ∀ t, M.mem t Z → Vc_d α V B F t
 
-theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
+theoremₛ vr_source_l (hZF : M.Models ZF) {δ X α V}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (hδ : M.IsLimitOrdinal δ)
     (hα : M.mem α δ) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) α V) :
     ∃ B F, M.mem B X ∧ M.mem F X ∧ (∀ t, Vc_d α V B F t) ∧
@@ -26,8 +26,8 @@ theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
   have fn : M.IsSetFunctionFromTo I F α V := ⟨hf.1.2.1, hf.1.2.2, fun β hβ => by
     obtain ⟨W, hw⟩ := (hf.1.2.2 β).mp hβ
     exact ⟨W, by balance [ZF.v_mem_l, hf.recursionValue_of_pairMember] , hw⟩⟩
-  obtain ⟨B, hb⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF V
+  obtainₛ B, hb := ⟪ranₛ(F)⟫
+  obtainₛ P, hP := ⟪𝒫(V)⟫
   have hBX : M.mem B X := ht P (v_power_mem_l I hX hδ hVX hP) B
     ((hP B).mpr fun w hw => ((hb w).mp hw).elim fun _ hp => fn.output_mem_of_pairMember hp)
   obtain_dep ⟨Z, hZX, hαZ, hVZ⟩ := v_joint_bound_l I hX (ZF.v_ordinal_mem_l I hZF hX hα) hVX
@@ -49,9 +49,9 @@ theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
       fun ⟨β, _, W, _, hw, ht⟩ => ⟨β, W, hw, ht⟩⟩
 
 /-- 已覆盖的秩层可同任意更长相对历史比较；不要求截断历史自身属于载体。 -/
-theorem vr_compare_l (hZF : M.Models ZF) {Z η B F α V W : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ vr_compare_l (hZF) {Z η B F α V W} (hZ : M.TransitiveSet Z)
     (hBZ : M.MemberSubset B Z) (fn : Fn0_d η B F) (hαη : M.MemberSubset α η)
-    (hWZ : M.mem W Z) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) α V) (hVZ : M.MemberSubset V Z)
+    (hWZ : M.mem W Z) (hV) (hVZ : M.MemberSubset V Z)
     (history : ∀ β, M.mem β α → ∀ H, Rd_entry_d β H F → ∀ t, M.mem t Z → Vc_step_d β B F H t)
     (root : ∀ t, M.mem t Z → Vc_step_d α B F W t) : W = V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -87,8 +87,7 @@ theorem vr_compare_l (hZF : M.Models ZF) {Z η B F α V W : M.Domain} (hZ : M.Tr
     root all) hV
 
 /-- 在已覆盖的秩层内，相对幂集递归没有遗漏真实子集。 -/
-theorem vr_agree_l (hZF : M.Models ZF) {Z α V W : M.Domain} (hZ : M.TransitiveSet Z)
-    (hWZ : M.mem W Z) (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) α V) (hVZ : M.MemberSubset V Z)
+theoremₛ vr_agree_l (hZF) .. (hZ hWZ hV hVZ)
     (hW : Vr_d Z α W) : W = V := by
   obtain_dep ⟨B, F, hBZ, _, cert⟩ := hW
   have fn := (cert W hWZ).2.1

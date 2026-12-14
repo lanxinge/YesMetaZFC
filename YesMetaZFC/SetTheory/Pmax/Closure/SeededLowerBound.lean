@@ -12,7 +12,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 由实际滤子和其对应的临界点读出正规种子，随后固定该点直到末行。 -/
-theorem cl_limit_record_seed_image_l {ω Ω z p β b δ s U A f : M.Domain}
+theoremₛ cl_limit_record_seed_image_l {ω Ω z p β b δ s U A f : M.Domain}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) {v : Fin 19 → M.Domain}
     (record : Cl_limit_record_d ω z β b p v)
@@ -57,10 +57,10 @@ theorem cl_limit_record_seed_image_l {ω Ω z p β b δ s U A f : M.Domain}
 
 /-- 含带种子实码的任一实际工作条件从该表启动全长调度。
     严格下界有实际保存档案，且种子出现在该下界的对应普通历史中。 -/
-theorem Cl_limit_row_table_d.seeded_lower_bound_code_l
-    {ω Ω z δ a E F N J X i Y L A : M.Domain}
+theoremₛ Cl_limit_row_table_d.seeded_lower_bound_code_l
+    {ω Ω z δ a E F N J X i Y L A}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+    (wf hw zero)
     (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (iy : Rd_entry_d i Y N) (iL : Rd_entry_d i L J) (ay : M.mem A Y) (pos : Id_pos_d δ L A) :
     ∃ r, Bc_binary_d ω r ∧
@@ -122,15 +122,12 @@ theorem Cl_limit_row_table_d.seeded_lower_bound_code_l
     ((keep i p iw ip u w early late δ δβ).arrows z forward (v_old 14)).mp zf,r₇ ▸ kf⟩
 
 /-- 在原准备背景中，每张实际可数行表的指定正集可保留到同一条链的严格下界。 -/
-theorem Cl_limit_row_table_d.seeded_lower_bound_lr_l
-    {ω Ω Λ m B₀ K₀ z δ a E F N J X i Y L A α : M.Domain}
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
+theoremₛ Cl_limit_row_table_d.seeded_lower_bound_lr_l
+    {ω Ω Λ m B₀ K₀ z δ a E F N J X i Y L A α}
+    (h wf hw zero hΩ) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
-    (iy : Rd_entry_d i Y N) (iL : Rd_entry_d i L J) (ay : M.mem A Y) (pos : Id_pos_d δ L A) (aΩ : M.mem α Ω) :
+    (chain dom iy iL ay pos) (aΩ : M.mem α Ω) :
     ∃ q, ∃ P : Co_pmax_condition_d Z ω Ω z q, M.mem α P.k.val ∧
       (∀ j p, Rd_entry_d j p E → ∀ Q : Co_pmax_condition_d Z ω Ω z p,
         Co_pmax_lt_d Z Q P ∧ Cl_saved_archive_d P.D ω z P.k.val P.a.val P.J.val p) ∧
@@ -157,16 +154,9 @@ theorem Cl_limit_row_table_d.seeded_lower_bound_lr_l
   exact ⟨q',P',eK.symm ▸ high,lower,seed⟩
 
 /-- 实际带种子的严格下界直接提供有限反射公式的全部证书。 -/
-theorem Cl_limit_row_table_d.limit_step_data_lr_l
+theoremₛ Cl_limit_row_table_d.limit_step_data_lr_l
     {ω Ω Λ m B₀ K₀ z δ a E F N J X i Y L A α p : M.Domain}
-    (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
-    (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
-    (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
-    (iy : Rd_entry_d i Y N) (iL : Rd_entry_d i L J) (ay : M.mem A Y) (pos : Id_pos_d δ L A)
-    (aΩ : M.mem α Ω) (ip : Rd_entry_d i p E) {v : Fin 19 → M.Domain} (prior : Cl_limit_record_d ω z δ a p v) :
+    (h wf hw zero hΩ hΛ wΛ cof Λm meas baire tc chain dom iy iL ay pos aΩ) (ip : Rd_entry_d i p E) {v : Fin 19 → M.Domain} (prior : Cl_limit_record_d ω z δ a p v) :
     ∃ q, ∃ P : Co_pmax_condition_d Z ω Ω z q,
       Cl_limit_step_data_d ω z α E p δ A (v 14) q P.D P.J.val P.a.val P.k.val := by
   obtain_dep ⟨q,P,high,lower,seed⟩ := h.seeded_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas

@@ -31,14 +31,14 @@ noncomputable def SameBoundStack {σ : Signature.{u, v, w}}
 namespace SameBoundStack
 
 /-- bound 环境一致性的自反性。 -/
-theorem refl {σ : Signature.{u, v, w}}
+theoremₛ refl {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (env : Env M bound free) :
     SameBoundStack env env :=
   fun _ => rfl
 
 /-- bound 环境一致性的对称性。 -/
-theorem symm {σ : Signature.{u, v, w}}
+theoremₛ symm {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {left right : Env M bound free}
     (hBound : SameBoundStack left right) :
@@ -46,7 +46,7 @@ theorem symm {σ : Signature.{u, v, w}}
   fun entry => (hBound entry).symm
 
 /-- bound 环境一致性的传递性。 -/
-theorem trans {σ : Signature.{u, v, w}}
+theoremₛ trans {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {left middle right : Env M bound free}
     (hLeft : SameBoundStack left middle)
@@ -55,11 +55,11 @@ theorem trans {σ : Signature.{u, v, w}}
   fun entry => (hLeft entry).trans (hRight entry)
 
 /-- 两侧压入同一个 bound 值后仍逐点一致。 -/
-theorem pushBound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    {left right : Env M bound free}
-    (hBound : SameBoundStack left right) (value : M.Carrier sort) :
+theoremₛ pushBound ..
+    {M}
+    {bound free} {sort}
+    {left right}
+    (hBound) (value : M.Carrier sort) :
     SameBoundStack (left.pushBound value) (right.pushBound value) := by
   intro target entry
   cases entry with
@@ -87,7 +87,7 @@ noncomputable def AgreesOn {σ : Signature.{u, v, w}}
 namespace AgreesOn
 
 /-- 环境在任意支持上与自身一致。 -/
-theorem refl {σ : Signature.{u, v, w}}
+theoremₛ refl {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (support : FreeSupport σ free) (env : Env M bound free) :
@@ -95,7 +95,7 @@ theorem refl {σ : Signature.{u, v, w}}
   ⟨SameBoundStack.refl env, fun _ _ => rfl⟩
 
 /-- 支持上一致性是对称的。 -/
-theorem symm {σ : Signature.{u, v, w}}
+theoremₛ symm {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     {support : FreeSupport σ free} {left right : Env M bound free}
@@ -105,7 +105,7 @@ theorem symm {σ : Signature.{u, v, w}}
     fun entry hMem => (hEnv.2 entry hMem).symm⟩
 
 /-- 支持上一致性是传递的。 -/
-theorem trans {σ : Signature.{u, v, w}}
+theoremₛ trans {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     {support : FreeSupport σ free}
@@ -117,7 +117,7 @@ theorem trans {σ : Signature.{u, v, w}}
     fun entry hMem => (hLeft.2 entry hMem).trans (hRight.2 entry hMem)⟩
 
 /-- 在大支持上一致可限制到任意子支持。 -/
-theorem mono {σ : Signature.{u, v, w}}
+theoremₛ mono {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     {small large : FreeSupport σ free}
@@ -128,12 +128,12 @@ theorem mono {σ : Signature.{u, v, w}}
   ⟨hEnv.1, fun entry hMem => hEnv.2 entry (hSubset entry.position hMem)⟩
 
 /-- 两侧压入同一个 bound 值后，free 支持上一致性保持。 -/
-theorem pushBound {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    {support : FreeSupport σ free}
-    {left right : Env M bound free}
-    (hEnv : AgreesOn support left right) (value : M.Carrier sort) :
+theoremₛ pushBound {σ}
+    {M}
+    {bound free} {sort}
+    {support}
+    {left right}
+    (hEnv) (value : M.Carrier sort) :
     AgreesOn support (left.pushBound value) (right.pushBound value) :=
   ⟨Env.SameBoundStack.pushBound hEnv.1 value,
     fun entry hMem => hEnv.2 entry hMem⟩
@@ -144,7 +144,7 @@ end Env
 mutual
 
 /-- 项解释只依赖其自由变量支持和完整 bound 赋值。 -/
-theorem Term.eval_eq_of_agreesOn {σ : Signature.{u, v, w}}
+theoremₛ Term.eval_eq_of_agreesOn {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     {left right : Env M bound free} (term : Term σ bound free sort)
@@ -160,7 +160,7 @@ theorem Term.eval_eq_of_agreesOn {σ : Signature.{u, v, w}}
         (Arguments.eval_eq_of_agreesOn arguments hEnv)
 
 /-- 异质参数列的解释只依赖其自由变量支持。 -/
-theorem Arguments.eval_eq_of_agreesOn {σ : Signature.{u, v, w}}
+theoremₛ Arguments.eval_eq_of_agreesOn {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sorts : List σ.SortSymbol}
     {left right : Env M bound free}
@@ -187,7 +187,7 @@ end
 namespace Formula
 
 /-- 公式满足性只依赖其自由变量支持和完整 bound 赋值。 -/
-theorem satisfies_iff_of_agreesOn {σ : Signature.{u, v, w}}
+theoremₛ satisfies_iff_of_agreesOn {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     {left right : Env M bound free} (φ : Formula σ bound free)
@@ -290,7 +290,7 @@ noncomputable def overlay {σ : Signature.{u, v, w}}
     | false => base.freeVal entry
 
 /-- overlay 在覆盖支持上投影回源环境。 -/
-theorem overlay_agreesOn_source {σ : Signature.{u, v, w}}
+theoremₛ overlay_agreesOn_source {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     {support : FreeSupport σ free}
@@ -307,7 +307,7 @@ theorem overlay_agreesOn_source {σ : Signature.{u, v, w}}
     rw [hMem]
 
 /-- 若局部支持与覆盖支持不交，overlay 在局部支持上投影回基环境。 -/
-theorem overlay_agreesOn_base_of_disjoint {σ : Signature.{u, v, w}}
+theoremₛ overlay_agreesOn_base_of_disjoint {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     {overlaySupport support : FreeSupport σ free}
@@ -339,7 +339,7 @@ noncomputable def merge {σ : Signature.{u, v, w}}
   | entry :: rest => overlay entry.support entry.env (merge base rest)
 
 /-- 合并环境保留基环境的完整 bound 赋值。 -/
-theorem merge_sameBoundStack {σ : Signature.{u, v, w}}
+theoremₛ merge_sameBoundStack {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
     (base : Env M bound free) (entries : List (Supported M bound free)) :
@@ -351,11 +351,11 @@ theorem merge_sameBoundStack {σ : Signature.{u, v, w}}
       exact ih
 
 /-- 若没有条目负责某个位置，合并环境保留基环境的值。 -/
-theorem merge_freeVal_of_not_mem {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (base : Env M bound free) (entries : List (Supported M bound free))
-    {sort : σ.SortSymbol} (freeEntry : Variable free sort)
+theoremₛ merge_freeVal_of_not_mem ..
+    {M}
+    {bound free}
+    (base entries)
+    {sort} (freeEntry : Variable free sort)
     (hMissing : ∀ entry, entry ∈ entries →
       ¬ entry.support.Contains freeEntry.position) :
     (merge base entries).freeVal freeEntry = base.freeVal freeEntry := by
@@ -380,7 +380,7 @@ theorem merge_freeVal_of_not_mem {σ : Signature.{u, v, w}}
       | true =>
           exact False.elim (hHead hValue)
 
-private theorem agreesOn_merge_cons_of_disjoint
+private theoremₛ agreesOn_merge_cons_of_disjoint
     {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ}
@@ -411,10 +411,8 @@ private theorem agreesOn_merge_cons_of_disjoint
 两两不交且共享 bound 赋值的有限环境族可同时合并。
 结果在每个条目的支持上都与该条目的源环境一致。
 -/
-theorem merge_agreesOn {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ}
-    {bound free : SortContext σ}
-    (base : Env M bound free) (entries : List (Supported M bound free))
+theoremₛ merge_agreesOn ..
+    (base entries)
     (hDisjoint : Supported.PairwiseDisjoint entries)
     (hBound : Supported.AllSameBoundStack base entries) :
     ∀ entry, entry ∈ entries →

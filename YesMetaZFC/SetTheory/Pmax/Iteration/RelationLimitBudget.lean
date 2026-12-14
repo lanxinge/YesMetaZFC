@@ -11,9 +11,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从任何一行的初等腿把共同源幂集、真理想和全内部见证统一化送到极限。
     小极限经比较图换到大行的精确截面，两个临界参数的像因此是同一个实际值。 -/
-theorem il_pair_limit_budget_l
-    {ω B Q G Q' G' P P' F c X R d Y S e D V f i u v g
-     c₀ X₀ R₀ d₀ Y₀ S₀ a m κ₀ κ J H : M.Domain}
+theoremₛ il_pair_limit_budget_l
+    {ω B Q G Q' G' P P' F c X R d Y S e D V f i u v g c₀ X₀ R₀ d₀ Y₀ S₀ a m κ₀ κ J H}
     (hw : M.IsOmega ω) (cp : It_cone_d I ω B Q G c X R P) (cq : It_cone_d I ω B Q' G' d Y S P')
     (sub : Ssub_d I d e Y S D V) (cut : ∀ y, M.mem y D ↔ Rd_entry_d y m S) (iso : Smap_d I ω c e X D f)
     (vals : ∀ x y, Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y)

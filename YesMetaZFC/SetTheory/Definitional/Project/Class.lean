@@ -31,9 +31,9 @@ noncomputable def ofSet (ℳ : Structure.{u}) (set : ℳ.Domain) : Class ℳ.Dom
 noncomputable def sUnion (ℳ : Structure.{u}) (collection : Class ℳ.Domain) :
     Class ℳ.Domain :=
   fun value => ∃ set, ℳ.mem value set ∧ collection set
-theorem ext {α : Type u} {left right : Class α} (hEqual : Equal left right) : left = right :=
+theoremₛ ext {α : Type u} {left right : Class α} (hEqual : Equal left right) : left = right :=
   funext fun value => propext (hEqual value)
-theorem equal_iff {α : Type u} {left right : Class α} :
+theoremₛ equal_iff {α : Type u} {left right : Class α} :
     Equal left right ↔ left = right := by
   constructor
   · exact ext
@@ -47,35 +47,35 @@ namespace DefinableClass
 noncomputable def denote {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (collection : DefinableClass depth) :
     Class ℳ.Domain :=
   fun value => Formula.satisfies (env.push value) collection
-theorem denote_universal {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) :
+theoremₛ denote_universal {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) :
     denote env (universal : DefinableClass depth) = Class.universal := by
   funext value
   apply propext
   simp only [denote, universal, Class.universal]
   rw [Formula.satisfies_extensionalEq_iff]
   simp
-theorem denote_inter {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : DefinableClass depth) :
+theoremₛ denote_inter .. (env) (left right : DefinableClass depth) :
     denote env (inter left right) =
       Class.inter (denote env left) (denote env right) := by
   funext value
   apply propext
   simp only [denote, inter, Class.inter]
   deep_rfl
-theorem denote_union {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : DefinableClass depth) :
+theoremₛ denote_union .. (env left right) :
     denote env (union left right) =
       Class.union (denote env left) (denote env right) := by
   funext value
   apply propext
   simp only [denote, union, Class.union]
   deep_rfl
-theorem denote_diff {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : DefinableClass depth) :
+theoremₛ denote_diff .. (env left right) :
     denote env (diff left right) =
       Class.diff (denote env left) (denote env right) := by
   funext value
   apply propext
   simp only [denote, diff, Class.diff]
   deep_rfl
-theorem denote_ofSet {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (set : Term depth) :
+theoremₛ denote_ofSet .. (env) (set : Term depth) :
     denote env (ofSet set) =
       Class.ofSet ℳ (Definitional.Term.eval env set) := by
   funext value
@@ -85,12 +85,12 @@ theorem denote_ofSet {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (
     ℳ.mem value (Definitional.Term.eval env set)
   rw [Definitional.Term.eval_weaken]
   rfl
-theorem satisfies_equal_iff {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : DefinableClass depth) :
+theoremₛ satisfies_equal_iff .. (env left right) :
     Formula.satisfies env (equal left right) ↔
       Class.Equal (denote env left) (denote env right) := by
   simp only [equal, Class.Equal, denote]
   deep_rfl
-theorem satisfies_subset_iff {ℳ : Structure.{u}} {depth : Nat} (env : Env ℳ depth) (left right : DefinableClass depth) :
+theoremₛ satisfies_subset_iff .. (env left right) :
     Formula.satisfies env (subset left right) ↔
       Class.Subset (denote env left) (denote env right) := by
   simp only [subset, Class.Subset, denote]

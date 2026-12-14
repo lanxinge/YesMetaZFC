@@ -23,22 +23,22 @@ structure Tg_record_d (I : kpair_convention_l.Interpretation M) (w X R η C κ �
     (∃ v : Fin 56 → M.Domain, Rf_record_d I X R tg_saved_record0_m C r ∧ Rf_tuple_d I X R v r ∧
       v 0 = w ∧ v 17 = κ ∧ v 20 = δ)
 
-theorem Tg_record_d.issued_l (I : kpair_convention_l.Interpretation M)
+theoremₛ Tg_record_d.issued_l (I : kpair_convention_l.Interpretation M)
     {X R η C r : M.Domain} {v : Fin 46 → M.Domain}
     (context : Tg_context_d I (v 0) X R η C)
     (record : Rf_record_d I X R tg_issued0_m C r) (tuple : Rf_tuple_d I X R v r) :
     Tg_record_d I (v 0) X R η C (v 24) (v 5) r :=
   ⟨context, Or.inl ⟨v, record, tuple, rfl, rfl, rfl⟩⟩
 
-theorem Tg_saved_d.control_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {w X R η C L V r : M.Domain} {v : Fin 54 → M.Domain}
+theoremₛ Tg_saved_d.control_l (I) (hE : Extensional M)
+    {w X R η C L V r} {v}
     (saved : Tg_saved_d I w X R η C L V r) (code : Tg_saved_code_d X R w V r v) :
     Tg_record_d I w X R η C (v 15) (v 18) r :=
   ⟨saved.context, Or.inr ⟨Fin.cases w (Fin.cases V v), saved.record,
     ((tg_saved_code_read_l I hE).mp code).2, rfl, rfl, rfl⟩⟩
 
 /-- 完整原请求给出候选的严格界与控制参数 δ 的原生正则性。 -/
-theorem tg_issued_control_l (hKP : M.Models KP) {w η C : M.Domain}
+theoremₛ tg_issued_control_l (hKP : M.Models KP) {w η C}
     (rank : V_d (kp_pair_l hKP) η C) (limit : M.IsLimitOrdinal η)
     (fs : Fs_read_d w C) (nc : Nonempty {x // M.mem x C})
     (ρ : Env (rt_model_l C nc) 46) (valid : Formula.satisfies ρ tg_issued0_m) :
@@ -53,9 +53,8 @@ theorem tg_issued_control_l (hKP : M.Models KP) {w η C : M.Domain}
   exact ⟨state.bound, by balance [ti_woodin_regular_l, rules.2.2.2.2.2.1]⟩
 
 /-- 实际完整回答给出新域的严格界与 δ 的原生正则性。 -/
-theorem tg_round_control_l (hKP : M.Models KP) {w η C : M.Domain}
-    (rank : V_d (kp_pair_l hKP) η C) (limit : M.IsLimitOrdinal η)
-    (fs : Fs_read_d w C) (nc : Nonempty {x // M.mem x C})
+theoremₛ tg_round_control_l (hKP) ..
+    (rank limit fs nc)
     (ρ : Env (rt_model_l C nc) 54) (valid : Formula.satisfies ρ tg_round0_m) :
     M.mem (ρ.bound 15).val (ρ.bound 18).val ∧ M.IsRegularCardinal (kp_pair_l hKP) (ρ.bound 18).val := by
   obtain_dep ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp valid
@@ -63,9 +62,8 @@ theorem tg_round_control_l (hKP : M.Models KP) {w η C : M.Domain}
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
   exact ⟨data.2.2.1, by balance [ti_woodin_regular_l, seed.2.2.2.1]⟩
 
-private theorem tgr_saved_l (hKP : M.Models KP) {w η C : M.Domain}
-    (rank : V_d (kp_pair_l hKP) η C) (limit : M.IsLimitOrdinal η)
-    (fs : Fs_read_d w C) (nc : Nonempty {x // M.mem x C})
+private theoremₛ tgr_saved_l (hKP) ..
+    (rank limit fs nc)
     (ρ : Env (rt_model_l C nc) 56) (valid : Formula.satisfies ρ tg_saved_record0_m) :
     M.mem (ρ.bound 17).val (ρ.bound 20).val ∧ M.IsRegularCardinal (kp_pair_l hKP) (ρ.bound 20).val :=
   tg_round_control_l hKP rank limit fs nc (ρ.reindex (fun i : Fin 54 => i.succ.succ))
@@ -75,8 +73,8 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 完整原记录与候选一起搬运；原生秩层给出 δ 的正则性及历史界的合法参数位置。 -/
-theorem Tg_record_d.map_l
-    {Ω w X R η C κ δ r c d Y S j κ' χ : M.Domain}
+theoremₛ Tg_record_d.map_l
+    {Ω w X R η C κ δ r c d Y S j κ' χ}
     (h : Tg_record_d I w X R η C κ δ r) (hΩ : M.IsOmega Ω)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S)
     (hY : (smdl_structure_l I (R := S) my.2.1).Models KP)

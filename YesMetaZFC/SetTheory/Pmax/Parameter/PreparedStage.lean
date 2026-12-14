@@ -15,7 +15,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 小行的实际迹和完整 HC 初等性使用同一个大迭代图及同一个小模型像。 -/
-theorem kc_hc_small_stage_l {ω ν X a R Y e U l j D₀ D₁ A A₁ B C C' L J : M.Domain}
+theoremₛ kc_hc_small_stage_l {ω ν X a R Y e U l j D₀ D₁ A A₁ B C C' L J}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (dc : Dc_d I ω)
     (hν : M.IsHartogsNumber I ν ω) (wν : M.mem ω ν)
     (ba : Baire_d I ω B) (subA : M.MemberSubset A B)
@@ -31,7 +31,7 @@ theorem kc_hc_small_stage_l {ω ν X a R Y e U l j D₀ D₁ A A₁ B C C' L J :
     (realsX : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x))
     (trace : ∀ x, M.mem x D₁ → (M.mem x A₁ ↔ M.mem x A))
     (charts : ∀ n (φ : Rt_form_m n), Nonempty (Kq_stage_template_d I ω A B Y l j φ))
-    {n : Nat} (φ : Kh_form_m n) (v : Fin n → M.Domain) (hv : ∀ i, Kh_counted_in_d D₁ ω (v i)) :
+    {n} (φ : Kh_form_m n) (v : Fin n → M.Domain) (hv : ∀ i, Kh_counted_in_d D₁ ω (v i)) :
     Kh_truth_d A₁ (Kh_counted_in_d D₁ ω) φ v ↔ Kh_truth_d A (Hmem_d I ν) φ v := by
   have counted x := kh_small_counted_l Z (x := x) hw trX trY src dst iterate wX dj closed
   have small : Kh_truth_d A₁ (Kh_counted_in_d D₁ ω) φ v ↔ Kh_truth_d A (Kh_counted_in_d Y ω) φ v :=
@@ -56,8 +56,8 @@ local_alias "I" => kp_pair_l kp
 
 /-- 准备后正树的实际投影给出原参数迹。大行坍塌把两个迭代箭头对齐，
     并在同一个小目标中计算参数迹的像。 -/
-theorem ka_iteration_trace_l
-    {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E P L U W T₁ T₂ A₀ : M.Domain}
+theoremₛ ka_iteration_trace_l
+    {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E P L U W T₁ T₂ A₀}
     (hw : M.IsOmega ω) (small : It_diagram_d I ω α T Q G)
     (linear : ∀ k j, M.mem j α → M.mem k j → Rd_entry_d k j T) (hz : ∀ x, ¬ M.mem x z)
     (zd : Rd_entry_d z d Q) (srcD : Smem_d I d D S) (trD : M.TransitiveSet D)
@@ -129,9 +129,8 @@ local_alias "I" => kp_pair_l kp
 
 /-- 沿同一实际良基提升坍塌大小模型。源和目标的 A 迹及全部带参数 HC 真值
     使用同一个小模型及同一对迭代箭头。 -/
-theorem kc_prepared_iteration_stage_l
-    {ω ν α T Q G Q' G' H F z κ J V c N R d D S i b Y E
-      A B C L J₀ N₀ W Q₀ F₀ Q₁ F₁ H₁ g l J₁ Tpos Tneg : M.Domain}
+theoremₛ kc_prepared_iteration_stage_l
+    {ω ν α T Q G Q' G' H F z κ J V c N R d D S i b Y E A B C L J₀ N₀ W Q₀ F₀ Q₁ F₁ H₁ g l J₁ Tpos Tneg}
     (hw : M.IsOmega ω) (well : WellFounded M.mem) (dc : Dc_d I ω)
     (hν : M.IsHartogsNumber I ν ω) (wν : M.mem ω ν) (ba : Baire_d I ω B)
     (small : It_diagram_d I ω α T Q G)

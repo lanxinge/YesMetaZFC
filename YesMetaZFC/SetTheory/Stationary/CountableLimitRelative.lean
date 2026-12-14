@@ -16,7 +16,7 @@ local_alias "N" => cr_structure_l hZFC h
 local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
-private theorem cr_image_subset_l {A B : M.Domain} {p q : (N).Domain}
+private theoremₛ cr_image_subset_l {A B} {p q}
     (ip : Cr_image_d hZFC h A p) (iq : Cr_image_d hZFC h B q) (sub : M.MemberSubset A B) : (N).MemberSubset p q := by
   let σ : Env M 2 := ⟨Fin.cases A (fun _ => B),fun _ => B⟩
   let τ : Env (N) 2 := ⟨Fin.cases p (fun _ => q),fun _ => q⟩
@@ -25,12 +25,12 @@ private theorem cr_image_subset_l {A B : M.Domain} {p q : (N).Domain}
       σ τ (Fin.cases ip (fun _ => iq))).mp ((Formula.satisfies_subset_iff σ (.bound 0) (.bound 1)).mpr sub))
 
 /-- 收集序数集和枚举图的全部成员，得到同序型 e(m) 的实际递增枚举。 -/
-theorem cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
+theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ b y, E.mem y (e b) ↔ ∃ x, M.mem x b ∧ e x = y)
-    (meas : Measurable_d I m) {A q C S V f C₀ S₀ j D F : E.Domain}
+    (meas : Measurable_d I m) {A q C S V f C₀ S₀ j D F}
     (quot : Fe_quotient_d Z (G := G) e W A q C S) (iso : Wc_iso_d C S V f)
     (lo : Wc_iso_d C₀ S₀ D F) (map : E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hE)) j C₀ C)
-    {b t H g : (N).Domain} {B F₀ : M.Domain}
+    {b t H g} {B F₀}
     (ib : Cr_image_d hZFC h W b) (it : Cr_image_d hZFC h m t)
     (rel : Cr_rank_iso_d hZFC h e q j F D b)
     (iH : Cr_image_d hZFC h B H) (ig : Cr_image_d hZFC h F₀ g)
@@ -64,7 +64,7 @@ theorem cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) (in
         exact ⟨β,hβ,iβ,(ht.mem hβ).transitive i iβ k gt⟩
     obtain_dep ⟨β,hβ,iβ,kβ⟩ := upper
     obtain_dep ⟨Y,rY⟩ := ZF.v_exists_l I Z (ht.mem hβ)
-    obtain_dep ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I Y Y
+    obtainₛ Q, prod := ⟪Y × Y⟫ using I
     have hQ := ZF.v_product_mem_l I Z h.rank lim (ZF.v_mem_l I Z rY h.rank hβ) (ZF.v_mem_l I Z rY h.rank hβ) prod
     exact (v_transitive_l I h.rank) Q hQ z ((prod z).mpr
       ⟨i,ZF.v_ordinal_mem_l I Z rY iβ,k,ZF.v_ordinal_mem_l I Z rY kβ,pair⟩)
@@ -162,8 +162,8 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
 /-- 相对层级的每个严格低层都在有界模型中实际构造；整个顶层由两边同样的层方程识别。 -/
-theorem cr_rank_relative_l (hE : E.Models ZF)
-    {e : M.Domain → E.Domain} {q j f D : E.Domain} {b t s X : (N).Domain} {S α : E.Domain}
+theoremₛ cr_rank_relative_l (hE : E.Models ZF)
+    {e} {q j f D} {b t s X} {S α}
     (rel : Cr_rank_iso_d hZFC h e q j f D b) (rank : V_d I₁ t b) (td : E.TransitiveSet D)
     (nb : Nonempty {p // (N).mem p b}) (nd : Nonempty {x // E.mem x D})
     (zb : (rt_model_l b nb).Models ZF) (zd : (rt_model_l D nd).Models ZF)

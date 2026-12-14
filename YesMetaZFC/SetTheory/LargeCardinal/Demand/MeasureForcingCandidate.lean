@@ -26,8 +26,8 @@ structure Rq_pool_alignment_d (κ θ U_t L : M.Domain) (V_t K π : N.Domain) : P
 
 include Z ZN ei ef in
 /-- 同一张实际提升表按新测度编号，可直接用于扩张中的候选树证明。 -/
-theorem rq_reindex_charts_l (CN : N.Models ZFC)
-    {ω P κ θ U_t C L : M.Domain} {A F V_t π : N.Domain}
+theoremₛ rq_reindex_charts_l (CN : N.Models ZFC)
+    {ω P κ θ U_t C L} {A F V_t π}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (old : Rq_pool_quotients_d Z ω P θ U_t C L)
     (lifted : Rq_lifted_pool_d ZN (e κ) (e θ) (e U_t) (e L) A F)
@@ -99,10 +99,10 @@ theorem rq_reindex_charts_l (CN : N.Models ZFC)
 
 include Z ZN ei ef in
 /-- 扩张中所有提升候选词沿字母双射继承原词编号。 -/
-theorem rq_reindex_words_l {ω U_t L i : M.Domain} {V_t π : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+theoremₛ rq_reindex_words_l {ω U_t L i} {V_t π}
+    (hw hw')
     (words : Fseq_space_d I ω U_t L) (ii : M.IsSetInjectionFromTo I i L ω)
-    (bij : N.IsSetBijectionFromTo J π (e U_t) V_t) :
+    (bij) :
     ∃ L' i', Fseq_space_d J (e ω) V_t L' ∧ N.IsSetInjectionFromTo J i' L' (e ω) ∧
       ∀ t' j, Rd_entry_d t' j i' ↔ ∃ t k, Rd_entry_d t k i ∧ e k = j ∧ Fseq_recode_d J π (e t) t' := by
   let kp := ZF.modelsKP Z
@@ -110,7 +110,7 @@ theorem rq_reindex_words_l {ω U_t L i : M.Domain} {V_t π : N.Domain}
   obtain_dep ⟨L',words'⟩ := ZF.fseq_space_exists_l J ZN hw' V_t
   have es := image_fseq_l Z ZN e ei ef hw hw' words
   obtain_dep ⟨F,fb,law,_⟩ := ZF.fseq_recode_l J ZN hw' es words' bij
-  obtain_dep ⟨G,gb,inv⟩ := ZF.exists_inverseBijectionWithPairs ZN J fb
+  obtainₛ G, gb, inv := ⟪invₛ(F)⟫ via fb
   have ei' := image_injection_l (hEN := ZN.1) (hPN := KP.exists_pair kn) e ei ef ii
   obtain_dep ⟨i',fn,comp⟩ := ZF.exists_compositionFunction ZN J gb.1.1 ei'.1
   refine ⟨L',i',words',⟨fn,?_⟩,fun t' j => ?_⟩
@@ -144,7 +144,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include Z ZN ei ef in
-private theorem rq_sections_image_l {ω P Q T s t n U l X : M.Domain} {t' U' : N.Domain}
+private theoremₛ rq_sections_image_l {ω P Q T s t n U l X} {t' U'}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (nw : M.mem n ω) (lw : M.mem l ω)
     (xx : Rq_words_d l P X)
     (u : FilterZF.Maximal_d (ℳ := M) X U) (v : FilterZF.Maximal_d (ℳ := N) (e X) U')
@@ -190,8 +190,8 @@ private theorem rq_sections_image_l {ω P Q T s t n U l X : M.Domain} {t' U' : N
 
 include Z ZN ei ef in
 /-- 每个原候选有限词的集中性和全前缀协调在实际提升中双向保持。 -/
-theorem rq_candidate_image_l {ω P Q T s ℓ t κ θ U_t C L : M.Domain} {t' V_t K π : N.Domain}
-    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (lw : M.mem ℓ ω) (ft : Fn0_d ℓ U_t t)
+theoremₛ rq_candidate_image_l {ω P Q T s ℓ t κ θ U_t C L} {t' V_t K π}
+    (hw hw') (lw : M.mem ℓ ω) (ft : Fn0_d ℓ U_t t)
     (old : Rq_pool_quotients_d Z ω P θ U_t C L)
     (lifted : Rq_pool_alignment_d ZN e κ θ U_t L V_t K π)
     (recode : Fseq_recode_d J π (e t) t') :

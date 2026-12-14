@@ -8,7 +8,7 @@ open Definitional.Project InnerModel Ideal Model.Forcing Model.Forcing.Internal
 universe u v
 
 /-- 弱地面的实际名称解释对任意迫后元素都构造出完整的内部幂集。 -/
-theorem co_weak_extension_power_l {M : Structure.{u}} (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ co_weak_extension_power_l {M : Structure.{u}} (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ X, ∃ P, M.IsPowerSetOf P X) (wf : _root_.WellFounded M.mem)
     {Q R z b : M.Domain} (O : Cond_order_d M Q R z) {G : M.Domain → Prop}
     (g : Generic_d M Q R z G) (bg : G b) :
@@ -17,7 +17,7 @@ theorem co_weak_extension_power_l {M : Structure.{u}} (kp : M.Models KP) (sep : 
   let L := il_weak_names_l kp wf Q
   let E := ext_structure_l L G
   have empty : ∃ t, Name_d M Q t := by
-    obtain ⟨t,ht⟩ := KP.exists_empty kp
+    obtainₛ t, ht := ⟪∅[M]⟫
     exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
   let eval := ext_iff_l M wf (ground_setlike_l M) Q empty G
   change ∀ a : E.Domain, ∃ P, E.IsPowerSetOf P a
@@ -31,7 +31,7 @@ theorem co_weak_extension_power_l {M : Structure.{u}} (kp : M.Models KP) (sep : 
     exact ⟨(eval X.val).mp X.property,fun x hx => h ⟨x,ext_transitive_l L G X.property hx⟩ hx⟩
 
 /-- 只要大扩张的全部小集合子集能拉回，任意实际小幂集的同一个对象也是大幂集。 -/
-theorem co_common_power_l {E : Structure.{u}} {F : Structure.{v}}
+theoremₛ co_common_power_l {E : Structure.{u}} {F : Structure.{v}}
     (k : E.Domain → F.Domain) (ki : Function.Injective k)
     (kf : ∀ a x, F.mem x (k a) ↔ ∃ b, E.mem b a ∧ k b = x)
     {a p : E.Domain} (pow : E.IsPowerSetOf p a)
@@ -46,9 +46,8 @@ theorem co_common_power_l {E : Structure.{u}} {F : Structure.{v}}
     exact (image_member_l k ki kf).mpr ((pow Y).mpr ((image_subset_iff_l k ki kf).mp h))
 
 /-- 代表函数只要定义域和值域各落在一个小壳集合中，其图就受同一份双幂集界控制。 -/
-theorem co_bounded_representatives_l {E : Structure.{u}} {F : Structure.{v}}
-    (k : E.Domain → F.Domain) (ki : Function.Injective k)
-    (kf : ∀ a x, F.mem x (k a) ↔ ∃ b, E.mem b a ∧ k b = x)
+theoremₛ co_bounded_representatives_l ..
+    (k ki kf)
     (cover : ∀ a X, F.MemberSubset X (k a) → ∃ Y, k Y = X)
     (pair : ∀ x y, ∃ A, Pair_d E A x y)
     (union : ∀ A, ∃ B, E.IsUnionOf B A) (power : ∀ A, ∃ P, E.IsPowerSetOf P A)

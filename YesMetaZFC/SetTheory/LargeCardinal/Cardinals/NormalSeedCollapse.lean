@@ -11,7 +11,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原子真值集由旧模型分离，集合像在种子处的真假给出实际商上的原子。 -/
-private theorem nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z : M.Domain}
+private theoremₛ nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (theory : Sc_theory_d I ω X R)
     (map : Smap_d I ω c d X Y j) (dd : Rd_entry_d D D' j) (ha : M.mem a D') (trace : Ed_filter_d I j a D U)
@@ -85,18 +85,16 @@ private theorem nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z : M.Domain}
 
 /-- 若同一后继的种子求值覆盖目标，旧模型拥有的代表组成的超幂坍塌到该目标。
 常值类的坍塌取值等于原后继映射。 -/
-theorem nm_seed_collapse_l {ω c d X R Y S j D D' a U : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (theory : Sc_theory_d I ω X R)
-    (map : Smap_d I ω c d X Y j) (dd : Rd_entry_d D D' j) (ha : M.mem a D') (base : FilterZF.Base_d D U)
-    (trace : Ed_filter_d I j a D U)
+theoremₛ nm_seed_collapse_l ..
+    (hw tx ty src dst theory map dd ha) (base : FilterZF.Base_d D U)
+    (trace)
     (generate : ∀ y, M.mem y Y → ∃ f, M.mem f X ∧ Fn0_d D X f ∧ Ee_value_d j a f y) :
     ∃ F c₀ p C T k, (∀ f, M.mem f F ↔ M.mem f X ∧ Fn0_d D X f) ∧ Rp_model_d I D X U R c₀ F p C T ∧
       Wc_iso_d C T Y k ∧ Wf_rel_d C T ∧ Smap_d I ω c₀ d C Y k ∧
       (∀ b y, Rd_entry_d b y k ↔ M.mem b C ∧ ∃ f, Rd_entry_d f b p ∧ Ee_value_d j a f y) ∧
       ∀ x f b y, Rs_const_d D x f → Rd_entry_d f b p → Rd_entry_d b y k → Rd_entry_d x y j := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
+  obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω X o Y o j :=
     ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   obtain_dep ⟨y,hy⟩ := dst.1.2.1
@@ -110,26 +108,22 @@ theorem nm_seed_collapse_l {ω c d X R Y S j D D' a U : M.Domain}
   have eval f b (fb : Rd_entry_d f b p) := ed_evaluation_l Z hw emb tx ty dd ha (sf f b fb)
   have atoms {f g b e y z} (fb : Rd_entry_d f b p) (ge : Rd_entry_d g e p) (fy : Ee_value_d j a f y)
       (gz : Ee_value_d j a g z) := nm_seed_atoms_l Z hw tx ty src dst theory map dd ha trace (sf f b fb) (sf g e ge) fy gz
-  let ρ : Env M 3 := ⟨Fin.cases a (Fin.cases j (fun _ => p)),fun _ => p⟩
-  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 5))
-    (ee_value_m (.bound 4) (.bound 3) .newest (.bound 1))) }
-  have sat b y : φ.denote ρ b y ↔ ∃ f, Rd_entry_d f b p ∧ Ee_value_d j a f y := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,ee_value_sat_l Z.1]
-    rfl
-  obtain_dep ⟨k,fk,ks⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := C) (target := Y) (by
+  obtainₛ k, fk, graph := ⟪b ∈ C ↦ y ∈ Y | ∃ f, Rd_entry_d(f, b, p) ∧ Ee_value_d(j, a, f, y)⟫ using I
+  case total =>
     intro b hb
     obtain_dep ⟨f,fb⟩ := (model.map.range b).mp hb
     obtain_dep ⟨y,_,fy,_⟩ := eval f b fb
-    exact ⟨y,(sat b y).mpr ⟨f,fb,fy⟩⟩) (by
+    exact ⟨y,⟨f,fb,fy⟩⟩
+  case unique =>
     intro b _ y z by₀ bz
-    obtain_dep ⟨f,fb,fy⟩ := (sat b y).mp by₀
-    obtain_dep ⟨g,gb,gz⟩ := (sat b z).mp bz
-    exact (atoms fb gb fy gz).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)) (by
+    obtain_dep ⟨f,fb,fy⟩ := by₀
+    obtain_dep ⟨g,gb,gz⟩ := bz
+    exact (atoms fb gb fy gz).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
+  case bound =>
     intro b y _ h
-    obtain_dep ⟨f,fb,fy⟩ := (sat b y).mp h
+    obtain_dep ⟨f,fb,fy⟩ := h
     obtain_dep ⟨z,hz,_,uniq⟩ := eval f b fb
-    exact uniq y fy ▸ hz)
-  have graph b y := (ks b y).trans (and_congr_right fun _ => sat b y)
+    exact uniq y fy ▸ hz
   have iso : Wc_iso_d C T Y k := by
     refine ⟨ty,fn0_of_function_l kp fk,?_,?_,?_⟩
     · intro y hy

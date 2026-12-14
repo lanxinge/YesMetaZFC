@@ -18,7 +18,7 @@ namespace BasicSetTheory
 open scoped Symbols
 
 /-- 第一存在性：存在一个等于自身的集合。 -/
-theorem first_existence :
+theoremₛ first_existence :
     ([] : Context signature []) ⊢ₘ[(Theory.empty : SetTheory)]
       ((Term.newestFree (σ := signature) (bound := []) (free := [])
           SetSort.set ≐ₘ
@@ -28,7 +28,7 @@ theorem first_existence :
     Metatheory.Derives.equality_refl]
 
 /-- 相等集合具有完全相同的元素。 -/
-theorem equality_implies_membership_agreement
+theoremₛ equality_implies_membership_agreement
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[T] equality_to_agreement left right := by
@@ -54,7 +54,7 @@ theorem equality_implies_membership_agreement
   simpa [membership_agreement, element, body] using! hAgreement
 
 /-- 容器等式可运输任意固定项的成员关系。 -/
-theorem membership_right_iff_of_equality
+theoremₛ membership_right_iff_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (element left right : SetOpenTerm free)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
@@ -66,10 +66,10 @@ theorem membership_right_iff_of_equality
       (T := T) (Γ := Γ) body hEquality)
 
 /-- 元素等式可运输其在任意固定容器中的成员关系。 -/
-theorem membership_left_iff_of_equality
-    {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ membership_left_iff_of_equality
+    ..
     (left right set : SetOpenTerm free)
-    (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
+    (hEquality) :
     Γ ⊢ₘ[T] (left ∈ₘ set) ↔ₘ (right ∈ₘ set) := by
   let body : Formula signature [SetSort.set] free :=
     (.bvar .here) ∈ₘ set.weakenBound SetSort.set
@@ -78,10 +78,9 @@ theorem membership_left_iff_of_equality
       (T := T) (Γ := Γ) body hEquality)
 
 /-- 左端集合等式可运输子集关系。 -/
-theorem subset_left_iff_of_equality
-    {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right set : SetOpenTerm free)
-    (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
+theoremₛ subset_left_iff_of_equality
+    ..
+    (left right set hEquality) :
     Γ ⊢ₘ[T] (left ⊆ₘ set) ↔ₘ (right ⊆ₘ set) := by
   let body : Formula signature [SetSort.set] free :=
     (.bvar .here) ⊆ₘ set.weakenBound SetSort.set
@@ -90,9 +89,9 @@ theorem subset_left_iff_of_equality
       (T := T) (Γ := Γ) body hEquality)
 
 /-- 外延理论可在任意两个集合项处实例化外延公理。 -/
-theorem extensionality_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ extensionality_instance_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[extensionality_theory]
       extensionality_instance left right := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -116,7 +115,7 @@ noncomputable def membership_specification {bound free : SetContext}
     |>.forallFreeTop SetSort.set
 
 /-- 通用成员规格与 free 重命名自然交换。 -/
-@[simp] theorem membership_specification_renameMapped
+@[simp] theoremₛ membership_specification_renameMapped
     {bound sourceFree targetFree : SetContext}
     (ρ : VariableRenaming sourceFree targetFree)
     (candidate : SetTerm bound sourceFree)
@@ -134,8 +133,8 @@ noncomputable def membership_specification {bound free : SetContext}
   rfl
 
 /-- 通用成员规格与 bound 顶部实例化自然交换。 -/
-@[simp] theorem membership_specification_instantiateTop
-    {bound free : SetContext}
+@[simp] theoremₛ membership_specification_instantiateTop
+    {bound free}
     (replacement : SetTerm bound free)
     (candidate : SetTerm (SetSort.set :: bound) free)
     (condition : SetFormula (SetSort.set :: bound)
@@ -157,7 +156,7 @@ noncomputable def membership_specification {bound free : SetContext}
       (introduced := SetSort.set) replacement candidate)
 
 /-- 通用成员规格与自由变量替换自然交换。 -/
-@[subst_free] theorem membership_specification_substFree_m
+@[subst_free] theoremₛ membership_specification_substFree_m
     {bound sourceFree targetFree : SetContext}
     (τ : VariableSubstitution signature sourceFree bound targetFree)
     (s : SetTerm bound sourceFree)
@@ -169,9 +168,9 @@ noncomputable def membership_specification {bound free : SetContext}
   simp only [subst_free, membership_formula]
 
 /-- 两个集合满足同一个成员规格时相等。 -/
-theorem membership_specification_unique
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+theoremₛ membership_specification_unique
+    .. {Γ}
+    (left right)
     (condition : SetOpenFormula (SetSort.set :: free)) :
     Γ ⊢ₘ[extensionality_theory]
       membership_specification left condition ⟶ₘ
@@ -205,9 +204,9 @@ theorem membership_specification_unique
   balance [FirstOrder.Derives.imp_elim, extensionality_instance_derives]
 
 /-- 子集理论可在任意两个集合项处实例化子集定义公理。 -/
-theorem subset_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+theoremₛ subset_definition_instance_derives
+    .. {Γ}
+    (left right) :
     Γ ⊢ₘ[subset_theory] subset_definition_instance left right := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
     (T := subset_theory) (Γ := Γ)
@@ -220,11 +219,11 @@ theorem subset_definition_instance_derives
     hInstance
 
 /-- 在包含子集定义的任意理论中，由规范 fresh 元素上的点态蕴含引入子集关系。 -/
-theorem subset_intro
+theoremₛ subset_intro
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (hSubsetTheory : ∀ {sentence : SetSentence},
       subset_theory sentence → T sentence)
-    (left right : SetOpenTerm free)
+    (left right)
     (hPoint : FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
       (FreshVariable.newest
           (σ := signature) (free := free) SetSort.set ∈ₘ
@@ -240,11 +239,9 @@ theorem subset_intro
     subset_definition_instance_derives]
 
 /-- 子集关系可在任意元素处消去为成员蕴含。 -/
-theorem subset_membership
-    {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (hSubsetTheory : ∀ {sentence : SetSentence},
-      subset_theory sentence → T sentence)
-    (left right element : SetOpenTerm free)
+theoremₛ subset_membership
+    .. {free} {Γ}
+    (hSubsetTheory left right element)
     (hSubset : Γ ⊢ₘ[T] left ⊆ₘ right)
     (hMember : Γ ⊢ₘ[T] element ∈ₘ left) :
     Γ ⊢ₘ[T] element ∈ₘ right := by
@@ -257,10 +254,10 @@ theorem subset_membership
     (by simpa [subset_condition] using! hAt) hMember
 
 /-- 成员规格由母集成员条件合取给出时，候选集合包含于母集。 -/
-theorem membership_specification_subset_source
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ membership_specification_subset_source
+    {free} {Γ}
     (candidate source : SetOpenTerm free)
-    (condition : SetOpenFormula (SetSort.set :: free)) :
+    (condition) :
     let element : SetOpenTerm (SetSort.set :: free) :=
       Term.newestFree (σ := signature) (bound := []) (free := free)
         SetSort.set

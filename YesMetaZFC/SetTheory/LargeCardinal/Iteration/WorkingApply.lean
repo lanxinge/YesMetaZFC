@@ -20,7 +20,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_working_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' L F : M.Domain}
+theoremₛ it_working_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' L F}
     (tree : It_pnice_d hZF ω c₀ α T Q G E H) (succ : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (owner : Ic_model_d hZF ω κ K X R) (source : Ic_model_d hZF ω κ K' Y S)
@@ -67,7 +67,7 @@ theorem it_working_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' L F : 
     payload, move, support, target, ready, critical, bound, hW, common, level, sizes', exactness, agreement⟩
 
 /-- 原生秩段选出的扩展器实际加入工作 nice 树，并保留临界点及共同秩段。 -/
-theorem it_working_copy_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S μ κ K K' L F a N T₀ σ z : M.Domain}
+theoremₛ it_working_copy_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S μ κ K K' L F a N T₀ σ z}
     (tree : It_pnice_d hZF ω c₀ α T Q G E H) (succ : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (owner : Ic_model_d hZF ω μ K X R) (source : Ic_model_d hZF ω κ K' Y S)
@@ -95,11 +95,9 @@ theorem it_working_copy_apply_l {ω c₀ α ξ T Q G E H k c d X R Y S μ κ K K
   balance [it_working_apply_l]
 
 /-- 共同极限秩段上的原小超幂像，逐项就是新增完整树边的像。 -/
-theorem it_working_image_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' δ A L F
-    K₁ R₁ a a' B S₁ f ζ V : M.Domain}
-    (tree : It_pnice_d hZF ω c₀ α T Q G E H) (succ : M.SuccessorOf α ξ)
-    (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
-    (owner : Ic_model_d hZF ω κ K X R) (source : Ic_model_d hZF ω κ K' Y S)
+theoremₛ it_working_image_l {ω c₀ α ξ T Q G E H k c d X R Y S κ K K' δ A L F K₁ R₁ a a' B S₁ f ζ V}
+    (tree succ hc hd mx my)
+    (owner : Ic_model_d hZF ω κ K X R) (source)
     (hA : M.mem A X) (cut : Vr_d X δ A) (hδ : M.IsLimitOrdinal δ)
     (small : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₁ A R₁) (ma : Smem_d I a A R₁) (mb : Smem_d I a' B S₁)
     (smallUltra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F a a' f)

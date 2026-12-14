@@ -31,9 +31,9 @@ structure Tg_request_state_d (Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r : M
   below : M.PairMember I χ (v 24) R
 
 /-- 原记录直接恢复请求和同一个外部索引；所属模型只需外延性。 -/
-theorem Tg_request_state_d.read_l (hKP : M.Models KP)
-    {Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r : M.Domain} {v : Fin 46 → M.Domain}
-    {f : Tg_archive_frame_d M.Domain}
+theoremₛ Tg_request_state_d.read_l (hKP : M.Models KP)
+    {Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r} {v}
+    {f}
     (h : Tg_request_state_d I Ω γ Bγ C₀ S₀ X R w η C A σ χ z k D r f v)
     (ext : Extensional (smdl_structure_l I (R := R) ⟨w,h.context.omega_mem⟩)) :
     let N := smdl_structure_l I (R := R) ⟨w,h.context.omega_mem⟩

@@ -34,12 +34,12 @@ noncomputable def expr {n : Nat} : Template n → Expr n
   | .binary tag left right => .node (.literal tag) [left.expr, right.expr]
 
 /-- 固定模板的结构求值与实际填槽逐节点交换。 -/
-theorem value_plug {n : Nat} (shape : Template n) (inputs : Fin n → Tree) :
+theoremₛ value_plug {n} (shape : Template n) (inputs : Fin n → Tree) :
     IntrinsicQuotation.treeValue (shape.plug inputs) =
       shape.expr.eval (fun i => IntrinsicQuotation.treeValue (inputs i)) := by
   induction shape <;> simp_all [plug, expr, Expr.eval]
 
-theorem term_plug {n : Nat} (shape : Template n) (inputs : Fin n → Tree) :
+theoremₛ term_plug .. (shape inputs) :
     shape.expr.term (fun i => IntrinsicQuotation.tree (inputs i)) =
       IntrinsicQuotation.tree (shape.plug inputs) := by
   induction shape <;> simp_all [plug, expr, Expr.term,
@@ -49,15 +49,15 @@ noncomputable def condition {n : Nat} (shape : Template n) {bound free : SetCont
     (inputs : Fin n → SetTerm bound free) (output : SetTerm bound free) : SetFormula bound free :=
   shape.expr.term inputs ≐ₘ output
 
-theorem positive {T : SetTheory} (C : CertificateCore T) {n : Nat}
-    (shape : Template n) (inputs : Fin n → Nat) (output : Nat)
+theoremₛ positive {T} (C : CertificateCore T) {n}
+    (shape) (inputs : Fin n → Nat) (output : Nat)
     (h : shape.expr.eval inputs = output) :
     Derives T [] (shape.condition (fun i => numₘ(inputs i)) (numₘ(output) : Code)) := by
   rw [← h]
   balance [shape.expr.evaluate]
 
-theorem negative {T : SetTheory} (C : CertificateCore T) {n : Nat}
-    (shape : Template n) (inputs : Fin n → Nat) (output : Nat)
+theoremₛ negative .. (C)
+    (shape inputs output)
     (h : shape.expr.eval inputs ≠ output) :
     Derives T [] (¬ₘ shape.condition (fun i => numₘ(inputs i)) (numₘ(output) : Code)) := by
   apply FirstOrder.Derives.neg_intro
@@ -68,8 +68,8 @@ theorem negative {T : SetTheory} (C : CertificateCore T) {n : Nat}
       (FirstOrder.Derives.context_weaken_cons (shape.expr.evaluate C inputs))) hEq
   balance [FirstOrder.Derives.neg_elim, (FirstOrder.Derives.context_weaken_cons (C.numeral_ne h))]
 
-theorem positive_at_tree {T : SetTheory} {n : Nat}
-    (shape : Template n) (inputs : Fin n → Tree) (output : Tree)
+theoremₛ positive_at_tree {T : SetTheory} {n : Nat}
+    (shape inputs) (output : Tree)
     (h : shape.plug inputs = output) :
     Derives T [] (shape.condition (fun i => IntrinsicQuotation.tree (inputs i))
       (IntrinsicQuotation.tree output)) := by
@@ -77,8 +77,8 @@ theorem positive_at_tree {T : SetTheory} {n : Nat}
   rw [term_plug, h]
   exact Metatheory.Derives.equality_refl _
 
-theorem negative_at_tree {T : SetTheory} (C : CertificateCore T) {n : Nat}
-    (shape : Template n) (inputs : Fin n → Tree) (output : Tree)
+theoremₛ negative_at_tree .. (C)
+    (shape inputs output)
     (h : shape.plug inputs ≠ output) :
     Derives T [] (¬ₘ shape.condition (fun i => IntrinsicQuotation.tree (inputs i))
       (IntrinsicQuotation.tree output)) := by
@@ -103,14 +103,14 @@ noncomputable def graph {n : Nat} (program : List (Nat × Template n)) {bound fr
     (output : SetTerm bound free) : SetFormula bound free :=
   anyOf (program.map (fun entry => (tag ≐ₘ numₘ(entry.1)) ∧ₘ entry.2.condition inputs output))
 
-theorem graph_delta0 {n : Nat} (program : List (Nat × Template n)) {bound free : SetContext}
+theoremₛ graph_delta0 {n} (program : List (Nat × Template n)) {bound free}
     (tag : SetTerm bound free) (inputs : Fin n → SetTerm bound free) (output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (graph program tag inputs output) := by
   induction program with
   | nil => exact .falsum
   | cons entry rest ih => exact .disj (.conj (.equal _ _) (.equal _ _)) ih
 
-@[simp] theorem graph_substituteMapped {n : Nat} (program : List (Nat × Template n))
+@[simp] theoremₛ graph_substituteMapped {n : Nat} (program)
     {sb sf tb tf : SetContext} (tag : SetTerm sb sf) (inputs : Fin n → SetTerm sb sf)
     (output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature sf tb tf) :
@@ -128,13 +128,13 @@ theorem graph_delta0 {n : Nat} (program : List (Nat × Template n)) {bound free 
             (entry.2.expr.term_substituteMapped inputs bs fs)))) ih
 
 /-- 用列表成员证据直接传递映射，不经过成员等价式。 -/
-private theorem map_member_intro {α : Type _} {β : Type _} (f : α → β)
+private theoremₛ map_member_intro {α : Type _} {β : Type _} (f : α → β)
     {a : α} {l : List α} (h : a ∈ l) : f a ∈ l.map f := by
   induction h with
   | head => exact .head _
   | tail _ _ ih => exact .tail _ ih
 
-private theorem map_member_elim {α : Type _} {β : Type _} (f : α → β)
+private theoremₛ map_member_elim {α : Type _} {β : Type _} (f)
     {l : List α} {b : β} (h : b ∈ l.map f) : ∃ a, a ∈ l ∧ f a = b := by
   induction l with
   | nil => cases h
@@ -145,7 +145,7 @@ private theorem map_member_elim {α : Type _} {β : Type _} (f : α → β)
           obtain_dep ⟨a', ha', hEq⟩ := ih h
           exact ⟨a', .tail _ ha', hEq⟩
 
-theorem graph_positive {T : SetTheory} {n : Nat} (program : List (Nat × Template n))
+theoremₛ graph_positive {T : SetTheory} {n : Nat} (program)
     (tag : Nat) (inputs : Fin n → Code) (output : Code) (shape : Template n)
     (hEntry : (tag, shape) ∈ program) (h : Derives T [] (shape.condition inputs output)) :
     Derives T [] (graph program (numₘ(tag)) inputs output) := by
@@ -153,8 +153,8 @@ theorem graph_positive {T : SetTheory} {n : Nat} (program : List (Nat × Templat
   balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
 
 /-- 负向覆盖所有匹配分支；未知标签不需要关于正文的任何假设。 -/
-theorem graph_negative {T : SetTheory} (C : CertificateCore T) {n : Nat}
-    (program : List (Nat × Template n)) (tag : Nat) (inputs : Fin n → Code) (output : Code)
+theoremₛ graph_negative {T} (C : CertificateCore T) {n}
+    (program tag inputs output)
     (h : ∀ entry, entry ∈ program → tag = entry.1 →
       Derives T [] (¬ₘ entry.2.condition inputs output)) :
     Derives T [] (¬ₘ graph program (numₘ(tag)) inputs output) := by

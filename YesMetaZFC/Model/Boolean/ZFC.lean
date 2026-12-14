@@ -22,7 +22,7 @@ noncomputable def omega : BV_graph.{u, u} B where
 
 noncomputable abbrev omega_piece (a : List PUnit.{u+1}) := (omega 𝔹).at_node (some a)
 
-theorem omega_piece_mem (a : List PUnit.{u+1}) (G : BV_graph.{u, u} B) :
+theoremₛ omega_piece_mem (a : List PUnit.{u+1}) (G : BV_graph.{u, u} B) :
     bv_mem 𝔹 G (omega_piece 𝔹 a) =
       𝔹.iSup (fun b : {b : List PUnit.{u+1} // b.length < a.length} => bv_eq 𝔹 G (omega_piece 𝔹 b.1)) := by
   apply 𝔹.le_antisymm
@@ -39,7 +39,7 @@ theorem omega_piece_mem (a : List PUnit.{u+1}) (G : BV_graph.{u, u} B) :
     exact 𝔹.le_trans (𝔹.le_meet (𝔹.le_top _) (𝔹.le_refl _))
       (mem_intro 𝔹 G (omega_piece 𝔹 a) ⟨some b.1, b.2⟩)
 
-theorem omega_piece_step (a : List PUnit.{u+1}) (G : BV_graph.{u, u} B) :
+theoremₛ omega_piece_step (a G) :
     bv_mem 𝔹 G (omega_piece 𝔹 (.unit :: a)) =
       𝔹.join (bv_mem 𝔹 G (omega_piece 𝔹 a)) (bv_eq 𝔹 G (omega_piece 𝔹 a)) := by
   let v (n : Nat) (b : {b : List PUnit.{u+1} // b.length < n}) := bv_eq 𝔹 G (omega_piece 𝔹 b.1)
@@ -61,18 +61,18 @@ theorem omega_piece_step (a : List PUnit.{u+1}) (G : BV_graph.{u, u} B) :
       exact 𝔹.le_iSup (v (a.length + 1)) ⟨b.1, by have := b.2; omega⟩
     · exact 𝔹.le_iSup (v (a.length + 1)) ⟨a, by simp⟩
 
-theorem omega_piece_root (a : List PUnit.{u+1}) : bv_mem 𝔹 (omega_piece 𝔹 a) (omega 𝔹) = 𝔹.top :=
+theoremₛ omega_piece_root (a) : bv_mem 𝔹 (omega_piece 𝔹 a) (omega 𝔹) = 𝔹.top :=
   (𝔹.top_le_iff _).mp (mem_root 𝔹 (omega 𝔹) ⟨some a, trivial⟩)
 
 noncomputable def successor_value (G S : BV_graph.{u, u} B) : B := 𝔹.iInf (fun H : BV_graph.{u, u} B =>
   𝔹.iff (bv_mem 𝔹 H S) (𝔹.join (bv_mem 𝔹 H G) (bv_eq 𝔹 H G)))
 
-theorem successor_stable (S : BV_graph.{u, u} B) : Stable 𝔹 (fun G => successor_value 𝔹 G S) :=
+theoremₛ successor_stable (S : BV_graph.{u, u} B) : Stable 𝔹 (fun G => successor_value 𝔹 G S) :=
   stable_inf 𝔹 _ (fun H => stable_iff 𝔹 (stable_const 𝔹 _)
     (stable_join 𝔹 (stable_set 𝔹 H) (stable_eq 𝔹 H)))
 
 /-- ω 包含空集并在完整布尔语义下对后继封闭。 -/
-theorem infinity :
+theoremₛ infinity :
     (∃ E : BV_graph.{u, u} B, (∀ H : BV_graph.{u, u} B, bv_mem 𝔹 H E = 𝔹.bot) ∧
       bv_mem 𝔹 E (omega 𝔹) = 𝔹.top) ∧
     𝔹.le 𝔹.top (𝔹.iInf (fun G : BV_graph.{u, u} B => 𝔹.imp (bv_mem 𝔹 G (omega 𝔹))
@@ -110,7 +110,7 @@ variable {B : Type u} (𝔹 : CB_alg B)
 
 attribute [local implicit_reducible] name_structure Project.FirstOrderSemantics.reduct SetTheory.signature
 
-theorem separation_core {n} (φ : Project.UnarySchema n) (ρ : Env 𝔹 n) :
+theoremₛ separation_core {n} (φ : Project.UnarySchema n) (ρ : Env 𝔹 n) :
     𝔹.le 𝔹.top (value 𝔹 (Axioms.Schema.separationCore φ) ρ) := by
   simp only [Axioms.Schema.separationCore, value, value_rename, SetTheory.Env.reindex_push_unaryUnderTwo]
   change 𝔹.le 𝔹.top (𝔹.iInf (fun G : BV_graph.{u, u} B => 𝔹.iSup (fun C : BV_graph.{u, u} B =>
@@ -124,7 +124,7 @@ theorem separation_core {n} (φ : Project.UnarySchema n) (ρ : Env 𝔹 n) :
   exact (𝔹.le_iInf_iff _ _).mpr (fun H => (𝔹.valid_iff_iff _ _).mpr
     (sep_mem 𝔹 G p (value_stable 𝔹 φ.code.erase ρ) H))
 
-theorem collection_core {n} (φ : Project.BinarySchema n) (ρ : Env 𝔹 n) :
+theoremₛ collection_core .. (φ : Project.BinarySchema n) (ρ) :
     𝔹.le 𝔹.top (value 𝔹 (Axioms.Schema.collectionCore φ) ρ) := by
   simp only [Axioms.Schema.collectionCore, Project.Formula.forallMem, Project.Formula.existsMem,
     value, value_rename, SetTheory.Env.reindex_push_binaryUnderOne, SetTheory.Env.reindex_push_binaryUnderTwo]
@@ -167,7 +167,7 @@ local_alias "N" => BV_name B
 attribute [local implicit_reducible] name_structure Project.FirstOrderSemantics.reduct SetTheory.signature
 
 /-- 原 Project ZFC 的每个公理及带参数模式均取顶值。 -/
-theorem project_zfc (s : Project.Sentence) (hs : SetTheory.ZFC s) (ρ : BV_project.Env 𝔹 0) :
+theoremₛ project_zfc (s : Project.Sentence) (hs : SetTheory.ZFC s) (ρ : BV_project.Env 𝔹 0) :
     𝔹.le 𝔹.top (BV_project.value 𝔹 s.formula ρ) := by
   cases hs with
   | zf hs =>
@@ -252,7 +252,7 @@ theorem project_zfc (s : Project.Sentence) (hs : SetTheory.ZFC s) (ρ : BV_proje
       𝔹.iInf (fun H : N => 𝔹.imp (bv_mem 𝔹 H G) (selects 𝔹 C H))) C)
 
 /-- 任意完备布尔代数的全部小名称实际满足原纯语言 ZFC 理论。 -/
-theorem bv_models_zfc : (name_model 𝔹).models PureModel.theory := by
+theoremₛ bv_models_zfc : (name_model 𝔹).models PureModel.theory := by
   intro φ ⟨s, hs, he⟩ ρ
   subst φ
   change 𝔹.le 𝔹.top (BV_str.value 𝔹 (name_structure 𝔹) (Project.fo_formula s.formula s.freeClosed) ρ)
@@ -260,7 +260,7 @@ theorem bv_models_zfc : (name_model 𝔹).models PureModel.theory := by
   balance [project_zfc]
 
 /-- 在实际命题布尔代数中实例化，直接由原 Hilbert 可靠性给出裸 ZFC 一致性。 -/
-theorem zfc_consistent : Logic.FirstOrder.Derives.Consistent PureModel.theory
+theoremₛ zfc_consistent : Logic.FirstOrder.Derives.Consistent PureModel.theory
     ([] : Logic.FirstOrder.Context ℒ []) :=
   (name_rules prop_algebra).consistent_of_models
     (fun h => h Logic.FirstOrder.Env.empty (fun h => h)) (bv_models_zfc prop_algebra)

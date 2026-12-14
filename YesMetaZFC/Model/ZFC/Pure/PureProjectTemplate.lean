@@ -24,7 +24,7 @@ noncomputable def parameterEnv {ℳ : Structure.{0, 0, 0, x} ℒ} {count : Nat}
   bound entry := (templateEnv args).freeVal (Project.fo_bound_variable entry)
   free := fun _ => default
 
-theorem correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
+theoremₛ correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {count : Nat} (body : Project.Formula 1 count) (hClosed : body.FreeClosed)
     (args : Values ℳ.Carrier (Project.fo_bound_context count)) (default : Carrier ℳ) :
     (toPure body hClosed).satisfies (templateEnv args) ↔
@@ -36,8 +36,8 @@ theorem correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ the
     ((templateEnv args).pullback (Substitution.map (fun entry => .fvar entry) VariableSubstitution.empty))
     (fun _ => default))
 
-theorem parameterEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {count : Nat}
-    (args : Values ℳ.Carrier (Project.fo_bound_context count)) (element default : Carrier ℳ) :
+theoremₛ parameterEnv_cons ..
+    (args) (element default : Carrier ℳ) :
     parameterEnv (ℳ := ℳ) (count := count + 1) (.cons element args) default = (parameterEnv args default).push element := by
   rw [_root_.YesMetaZFC.SetTheory.Env.mk.injEq]
   constructor
@@ -49,9 +49,8 @@ noncomputable def setGraph {count : Nat} (schema : Project.UnarySchema count) :
     Formula ℒ [] (Project.fo_bound_context (count + 1)) :=
   PureFunctionDefinitions.comprehension (toPure schema.code.erase schema.code.closed)
 
-theorem setGraph_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {count : Nat} (schema : Project.UnarySchema count)
-    (args : Values ℳ.Carrier (Project.fo_bound_context count)) (output default : Carrier ℳ) :
+theoremₛ setGraph_correct .. (hℳ) (schema : Project.UnarySchema count)
+    (args) (output default : Carrier ℳ) :
     (setGraph schema).satisfies (templateEnv (.cons output args)) ↔
       ∀ element, membership ℳ element output ↔
         schema.denote (parameterEnv args default) element := by
@@ -64,9 +63,7 @@ theorem setGraph_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Model
     (Project.UnarySchema.denote_iff schema (parameterEnv args default) element).symm)
 
 /-- 任意 Project 分离条件只需证明落入一个集合，即得到实际纯图的唯一输出。 -/
-theorem bounded_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {count : Nat} (schema : Project.UnarySchema count)
-    (args : Values ℳ.Carrier (Project.fo_bound_context count)) (default ambient : Carrier ℳ)
+theoremₛ bounded_functional .. (hℳ) (schema args) (default ambient : Carrier ℳ)
     (hBound : ∀ element, schema.denote (parameterEnv args default) element →
       membership ℳ element ambient) :
     ∃ output, (setGraph schema).satisfies (templateEnv (.cons output args)) ∧

@@ -103,16 +103,16 @@ noncomputable def rules : List Rule :=
 /-- 查表按表码下降；语法递归按输入码下降，参数码为查表转移提供余量。 -/
 noncomputable def rank (code : Nat) : Nat := if tag code = 0 then field code 0 else field code 2 + field code 3
 
-@[simp] theorem rank_lookup (table index output : Nat) : rank (nodeValue 0 [table, index, output]) = table := by
+@[simp] theoremₛ rank_lookup (table index output : Nat) : rank (nodeValue 0 [table, index, output]) = table := by
   simp [rank]
-@[simp] theorem rank_term (mode depth parameter input output : Nat) :
+@[simp] theoremₛ rank_term (mode depth parameter input output : Nat) :
     rank (nodeValue 1 [mode, depth, parameter, input, output]) = parameter + input := by simp [rank]
-@[simp] theorem rank_arguments (mode depth parameter input output : Nat) :
+@[simp] theoremₛ rank_arguments (mode depth parameter input output) :
     rank (nodeValue 2 [mode, depth, parameter, input, output]) = parameter + input := by simp [rank]
-@[simp] theorem rank_formula (mode depth parameter input output : Nat) :
+@[simp] theoremₛ rank_formula (mode depth parameter input output) :
     rank (nodeValue 3 [mode, depth, parameter, input, output]) = parameter + input := by simp [rank]
 
-theorem descending : Descending rules rank := by
+theoremₛ descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -142,7 +142,7 @@ noncomputable def condition {bound free : SetContext} (mode depth parameter inpu
     SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 3 [mode, depth, parameter, input, output])
 
-@[simp] theorem condition_substituteMapped {sb sf tb tf : SetContext}
+@[simp] theoremₛ condition_substituteMapped {sb sf tb tf : SetContext}
     (mode depth parameter input output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition mode depth parameter input output).substituteMapped bs fs =
@@ -150,21 +150,21 @@ noncomputable def condition {bound free : SetContext} (mode depth parameter inpu
         (parameter.substituteMapped bs fs) (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [condition]
 
-theorem delta0 {bound free : SetContext} (mode depth parameter input output : SetTerm bound free) :
+theoremₛ delta0 {bound free} (mode depth parameter input output : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound (condition mode depth parameter input output) :=
   ObjectHorn.condition_delta0 _ _
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (mode depth parameter input output : Nat) (h : checked mode depth parameter input output = true) :
+    (mode depth parameter input output) (h : checked mode depth parameter input output = true) :
     Derives T [] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
     (node_evaluate C 3 [mode, depth, parameter, input, output]))
     (check_positive C S hPower hInfinity rules rank descending _ h)
 
-theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (mode depth parameter input output : Nat) (h : checked mode depth parameter input output = false) :
+theoremₛ negative {T} (C) (A : ArithmeticSupport T)
+    (mode depth parameter input output) (h : checked mode depth parameter input output = false) :
     Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
     (node_evaluate C 3 [mode, depth, parameter, input, output]))

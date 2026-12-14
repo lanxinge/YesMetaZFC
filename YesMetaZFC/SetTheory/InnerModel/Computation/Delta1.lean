@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 noncomputable def cp_filter_l {n} (p : Cp_code n) (q : Cp_code (n + 1)) : Cp_code n :=
   .bunion p (.bunion q (cp_pair_l (.var 1) (.var 1)))
 
-theorem cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code (n + 1)} {ρ : Env M n}
+theoremₛ cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code (n + 1)} {ρ : Env M n}
     {X : M.Domain} {P : M.Domain → Prop} (hp : Cp_eval_d p ρ X)
     (hq : ∀ z, M.mem z X → Cp_decides_d q (ρ.push z) (P z)) (y : M.Domain) :
     Cp_eval_d (cp_filter_l p q) ρ y ↔ ∀ t, M.mem t y ↔ M.mem t X ∧ P t := by
@@ -28,8 +28,8 @@ theorem cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code (n 
     · rintro ⟨a, ha, v, hv, ht⟩
       exact ⟨((hq z hz B hB a).mp ha).2, (((hs a v).mp hv t).mp ht).elim id id⟩
     · rintro ⟨hzP, ht⟩
-      obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
-      obtain_dep ⟨v, hv⟩ := KP.exists_pair hKP z z
+      obtainₛ e, he := ⟪∅[M]⟫
+      obtainₛ v, hv := ⟪{z, z}⟫
       exact ⟨e, (hq z hz B hB e).mpr ⟨he, hzP⟩, v, (hs e v).mpr hv, (hv t).mpr (Or.inl ht)⟩
   rw [cp_filter_l, cp_bunion_iff_l hKP _ hp]
   apply forall_congr'; intro t
@@ -56,8 +56,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem cs_scan_exists_l (hM : M.Models KPi) {n} (p : Cp_code (n + 2)) (ρ : Env M n) (x : M.Domain)
-    {a y : M.Domain} (ha : M.IsOrdinal a) (hy : Cs_stage_d p (ρ.push x) a y) (hn : ∃ t, M.mem t y) :
+theoremₛ cs_scan_exists_l (hM : M.Models KPi) {n} (p : Cp_code (n + 2)) (ρ : Env M n) (x : M.Domain)
+    {a y} (ha : M.IsOrdinal a) (hy : Cs_stage_d p (ρ.push x) a y) (hn : ∃ t, M.mem t y) :
     ∃ v, Cs_scan_d p (ρ.push x) v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ψ : UnarySchema (n + 1) := {
@@ -79,18 +79,17 @@ theorem cs_scan_exists_l (hM : M.Models KPi) {n} (p : Cp_code (n + 2)) (ρ : Env
   by_cases hl : ∃ c, M.mem c b ∧ ∃ w, Cs_stage_d p (ρ.push x) c w ∧ ∃ t, M.mem t w
   · obtain_dep ⟨c, hc, w, hw, ht⟩ := hl
     exact (hψ c).mp (ih c hc) ⟨hb.mem hc, w, hw, ht⟩
-  · obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
+  · obtainₛ e, he := ⟪∅[M]⟫
     refine_pack ⟨v, b, e, hb, he, hv, hn, fun c hc => ?_⟩
     obtain_dep ⟨w, hw⟩ := cs_stage_total_l hM p (ρ.push x) c
     have hwe : w = e := hKP.1.eq_of_same_members w e
       (fun t => iff_of_false (fun ht => hl ⟨c, hc, w, hw, t, ht⟩) (he t))
     exact hwe ▸ hw
 
-theorem cs_eval_exists_l (hM : M.Models KPi) {n} (p : Cs_code (n + 1)) (ρ : Env M n) (x : M.Domain)
-    {a y : M.Domain} (ha : M.IsOrdinal a) (hy : Cs_stage_d p.step (ρ.push x) a y) (hn : ∃ t, M.mem t y) :
+theoremₛ cs_eval_exists_l (hM) .. (p : Cs_code (n + 1)) (ρ x) (ha) (hy : Cs_stage_d p.step (ρ.push x) a y) (hn) :
     ∃ v, Cs_eval_d p (ρ.push x) v := by
   obtain_dep ⟨z, hz⟩ := cs_scan_exists_l hM p.step ρ x ha hy hn
-  obtain_dep ⟨v, hv⟩ := KP.exists_union (KPi.models_iff_l.mp hM).1 z
+  obtainₛ v, hv := ⟪⋃z⟫ via (KPi.models_iff_l.mp hM).1
   exact ⟨v, z, hz, hv⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -117,7 +116,7 @@ noncomputable def D1_compl_d {n} (d : D1_pair n) : Prop :=
 
 noncomputable def cd_basic_l {n} (p : Cp_code (n + 1)) : D1_pair n := ⟨cp_graph_s p, cp_negative_s p⟩
 
-theorem cd_basic_compl_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) : D1_compl_d (M := M) (cd_basic_l p) := by
+theoremₛ cd_basic_compl_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) : D1_compl_d (M := M) (cd_basic_l p) := by
   intro ρ x y
   change (cp_graph_s p).schema.denote ρ x y ↔ ¬ (cp_negative_s p).schema.denote ρ x y
   rw [cp_graph_sat_l hKP, cp_negative_sat_l hKP]
@@ -134,7 +133,7 @@ noncomputable def cd_test_s {n} (d : D1_pair n) : Delta0UnarySchema (n + 3) wher
   delta0 := deltaₛ .disj (.conj (.existsMem _ .truth) (.existsMem _ (d.pos.matrix.delta0.bind_l _)))
     (.conj (.forallMem _ .falsum) (.existsMem _ (d.neg.matrix.delta0.bind_l _)))
 
-theorem cd_test_sat_l {n} (d : D1_pair n) (ρ : Env M n) (x y A t : M.Domain) :
+theoremₛ cd_test_sat_l {n} (d : D1_pair n) (ρ : Env M n) (x y A t : M.Domain) :
     (cd_test_s d).toUnarySchema.denote (((ρ.push x).push y).push A) t ↔
       ((∃ z, M.mem z t) ∧ Cd_seen_d d.pos ρ x y A) ∨ ((∀ z, ¬ M.mem z t) ∧ Cd_seen_d d.neg ρ x y A) := by
   simp only [schema_read, cd_test_s, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
@@ -145,16 +144,16 @@ theorem cd_test_sat_l {n} (d : D1_pair n) (ρ : Env M n) (x y A t : M.Domain) :
 noncomputable def cd_compile_l {n} (d : D1_pair n) : Cs_code (n + 2) :=
   ⟨cp_filter_l (cp_pair_l .zero cp_one_l) (cp_delta_l (cd_test_s d))⟩
 
-theorem cd_step_spec_l (hKP : M.Models KP) {n} (d : D1_pair n) (ρ : Env M n) (x y A B : M.Domain)
+theoremₛ cd_step_spec_l (hKP) .. (d ρ) (x y A B : M.Domain)
     (hB : Cp_eval_d (cd_compile_l d).step (((ρ.push x).push y).push A) B) :
     ∃ e o, (∀ t, ¬ M.mem t e) ∧ (∀ t, M.mem t o ↔ t = e) ∧
       ∀ t, M.mem t B ↔ (t = o ∧ Cd_seen_d d.pos ρ x y A) ∨ (t = e ∧ Cd_seen_d d.neg ρ x y A) := by
   let η := ((ρ.push x).push y).push A
-  obtain_dep ⟨e, he⟩ := KP.exists_empty hKP
-  obtain_dep ⟨o, ho⟩ := KP.exists_pair hKP e e
+  obtainₛ e, he := ⟪∅[M]⟫
+  obtainₛ o, ho := ⟪{e, e}⟫
   have hz : Cp_eval_d .zero η e := he
   have hOne : Cp_eval_d cp_one_l η o := (cp_pair_iff_l hKP hz hz o).mpr ho
-  obtain_dep ⟨D, hD⟩ := KP.exists_pair hKP e o
+  obtainₛ D, hD := ⟪{e, o}⟫
   have hs := (cp_pair_iff_l hKP hz hOne D).mpr hD
   have hb := (cp_filter_iff_l hKP hs (fun t _ v hv => cp_delta_correct_l hKP (cd_test_s d) η t v |>.mp hv) B).mp hB
   have hn : ∃ t, M.mem t o := ⟨e, (ho e).mpr (Or.inl rfl)⟩
@@ -168,8 +167,8 @@ theorem cd_step_spec_l (hKP : M.Models KP) {n} (d : D1_pair n) (ρ : Env M n) (x
     · exact ⟨Or.inr ht, Or.inl ⟨ht.symm ▸ hn, hp⟩⟩
     · exact ⟨Or.inl ht, Or.inr ⟨ht.symm ▸ he, hq⟩⟩
 
-theorem cd_eval_sound_l (hKP : M.Models KP) {n} (d : D1_pair n) (ρ : Env M n) (x y : M.Domain)
-    (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) {v : M.Domain}
+theoremₛ cd_eval_sound_l (hKP) .. (d ρ x y)
+    (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) {v}
     (hv : Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v) : Cp_bit_d (d.pos.schema.denote ρ x y) v := by
   obtain_dep ⟨B, ⟨a, _, _, _, ⟨A, _, hA⟩, hn, _⟩, hv⟩ := hv
   obtain_dep ⟨e, o, he, ho, hB⟩ := cd_step_spec_l hKP d ρ x y A B hA
@@ -191,9 +190,8 @@ theorem cd_eval_sound_l (hKP : M.Models KP) {n} (d : D1_pair n) (ρ : Env M n) (
     exact ⟨o, (hB o).mpr (Or.inl ⟨rfl, hpos⟩), (ho t).mpr
       (hKP.1.eq_of_same_members t e (fun z => iff_of_false (ht z) (he z)))⟩
 
-theorem cd_eval_total_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) {n}
-    (d : D1_pair n) (ρ : Env M n) (x y : M.Domain)
-    (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) :
+theoremₛ cd_eval_total_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) ..
+    (d ρ x y hc) :
     ∃ v, Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [Structure.satisfiesSentence_iff] at hVL
@@ -214,9 +212,8 @@ theorem cd_eval_total_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl
     (fun hq => ⟨e, (hb e).mpr (Or.inr ⟨rfl, w, hwA, hq⟩)⟩)
 
 /-- Δ₁ 的正反见证编译为总判定；正确性含所有输出的反向刻画。 -/
-theorem cd_eval_iff_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axiom) {n}
-    (d : D1_pair n) (ρ : Env M n) (x y : M.Domain)
-    (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) (v : M.Domain) :
+theoremₛ cd_eval_iff_l (hM hVL) ..
+    (d ρ x y hc) (v : M.Domain) :
     Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v ↔ Cp_bit_d (d.pos.schema.denote ρ x y) v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   refine ⟨by balance [cd_eval_sound_l] , fun hv => ?_⟩
@@ -224,7 +221,7 @@ theorem cd_eval_iff_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_a
   exact hKP.1.eq_of_same_members z v (fun t => (cd_eval_sound_l hKP d ρ x y hc hz t).trans (hv t).symm) ▸ hz
 
 /-- 已构造的 Jensen 模型与基础程序图给出无需额外接口假设的实例。 -/
-theorem cd_basic_in_j_l (hM : M.Models KPi) {n} (p : Cp_code (n + 1)) (ρ : Env (l_model_l hM) n)
+theoremₛ cd_basic_in_j_l (hM) .. (p) (ρ : Env (l_model_l hM) n)
     (x y v : (l_model_l hM).Domain) :
     Cs_eval_d (cd_compile_l (cd_basic_l p)) ((ρ.push x).push y) v ↔ Cp_bit_d (Cp_eval_d p (ρ.push x) y) v := by
   have h := cd_eval_iff_l (l_model_kpi_l hM) (l_model_vl_l hM) (cd_basic_l p) ρ x y

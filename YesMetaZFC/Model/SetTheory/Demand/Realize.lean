@@ -2,7 +2,7 @@ import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.Model.SetTheory.Demand.Reply
 import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.Model.SetTheory.Demand.NodeScope
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 指定待回应标签的实际后继秩界
 
@@ -17,8 +17,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两次实际幂层已容纳指定标签对；不需要第三个后继。 -/
-theorem Td_alphabet_d.pending_rank_two_l
-    {ω α β γ Z W S U₁ U₂ k z p : M.Domain}
+theoremₛ Td_alphabet_d.pending_rank_two_l
+    {ω α β γ Z W S U₁ U₂ k z p}
     (alphabet : Td_alphabet_d S U₁ U₂) (rank : V_d I α Z) (hS : M.mem S Z)
     (above : M.MemberSubset ω α) (hk : M.mem k ω) (hz : M.mem z U₁)
     (first : M.SuccessorOf β α) (second : M.SuccessorOf γ β)
@@ -37,12 +37,10 @@ theorem Td_alphabet_d.pending_rank_two_l
     ((hp y).mp hy).elim (fun eq => eq.symm ▸ ha₁) (fun eq => eq.symm ▸ hb₁))
 
 /-- 三后继读取直接使用同一两后继所属证明。 -/
-theorem Td_alphabet_d.pending_rank_l
-    {ω α β γ η Z W S U₁ U₂ k z p : M.Domain}
-    (alphabet : Td_alphabet_d S U₁ U₂) (rank : V_d I α Z) (hS : M.mem S Z)
-    (above : M.MemberSubset ω α) (hk : M.mem k ω) (hz : M.mem z U₁)
-    (first : M.SuccessorOf β α) (second : M.SuccessorOf γ β) (third : M.SuccessorOf η γ)
-    (target : V_d I η W) (pair : KPair_d M p k z) : M.mem p W := by
+theoremₛ Td_alphabet_d.pending_rank_l
+    {ω α β γ η Z W S U₁ U₂ k z p}
+    (alphabet rank hS above hk hz first second) (third : M.SuccessorOf η γ)
+    (target : V_d I η W) (pair) : M.mem p W := by
   have oβ := KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I rank) first
   have oγ := KP.successor_isOrdinal (ZF.modelsKP hZF) oβ second
   obtain ⟨Z₂,r₂⟩ := ZF.v_exists_l I hZF oγ
@@ -50,21 +48,16 @@ theorem Td_alphabet_d.pending_rank_l
   exact ZF.v_mono_l I hZF r₂ target (fun x hx => (third x).mpr (Or.inl hx)) p hp₂
 
 /-- 指定字母实际产生位于第二后继层的同一 pending 对。 -/
-theorem Td_alphabet_d.pending_pair_two_l
-    {ω α β γ Z W S U₁ U₂ k z : M.Domain}
-    (alphabet : Td_alphabet_d S U₁ U₂) (rank : V_d I α Z) (hS : M.mem S Z)
-    (above : M.MemberSubset ω α) (hk : M.mem k ω) (hz : M.mem z U₁)
-    (first : M.SuccessorOf β α) (second : M.SuccessorOf γ β)
-    (target : V_d I γ W) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
+theoremₛ Td_alphabet_d.pending_pair_two_l
+    {ω α β γ Z W S U₁ U₂ k z}
+    (alphabet rank hS above hk hz first second target) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
   obtain_dep ⟨p,pair⟩ := (I).total k z
   exact ⟨p,by balance [alphabet.pending_rank_two_l] ,pair⟩
 
 /-- 原指定字母实际生成 pending 对及其所属证明，供完整旧类型工厂直接使用。 -/
-theorem Td_alphabet_d.pending_pair_l
-    {ω α β γ η Z W S U₁ U₂ k z : M.Domain}
-    (alphabet : Td_alphabet_d S U₁ U₂) (rank : V_d I α Z) (hS : M.mem S Z)
-    (above : M.MemberSubset ω α) (hk : M.mem k ω) (hz : M.mem z U₁)
-    (first : M.SuccessorOf β α) (second : M.SuccessorOf γ β) (third : M.SuccessorOf η γ)
+theoremₛ Td_alphabet_d.pending_pair_l
+    {ω α β γ η Z W S U₁ U₂ k z}
+    (alphabet rank hS above hk hz first second third)
     (target : V_d I η W) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
   obtain_dep ⟨p,pair⟩ := (I).total k z
   exact ⟨p,by balance [alphabet.pending_rank_l] ,pair⟩
@@ -92,7 +85,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 全部旧标签的实际列：树在首位，之后恰为两张图的奇、偶值集合。 -/
-theorem td_tuple_prefix_l {ω e k X S a b A B : M.Domain}
+theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hk : M.mem k ω)
     (fa : M.IsSetFunctionFromTo I a k A) (fb : M.IsSetFunctionFromTo I b k B)
     (hS : M.mem S X) (ha : M.MemberSubset a X) (hb : M.MemberSubset b X) :
@@ -114,7 +107,7 @@ theorem td_tuple_prefix_l {ω e k X S a b A B : M.Domain}
         intro _
         have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
         obtain_dep ⟨q,sq,hq⟩ := hw.1.2 e he
-        obtain_dep ⟨r,fr,points⟩ := ZF.exists_constantFunction hZF I (source := q) hS
+        obtainₛ r, fr, points := ⟪q ↦ S⟫ using I via hS
         have cut f : M.IsRestrictionOf I e f e := ⟨(tg_graph_empty_l I empty).1.1,
           fun i x => iff_of_false (fun ⟨p,_,hp⟩ => empty p hp) (fun h => empty i h.1)⟩
         have groups : Td_groups_d I ω e q r e e := by
@@ -129,8 +122,8 @@ theorem td_tuple_prefix_l {ω e k X S a b A B : M.Domain}
         intro jk
         have ik : M.MemberSubset i k := fun x hx => jk x ((succ x).mpr (Or.inl hx))
         obtain_dep ⟨d,q,r,a₀,b₀,add,sq,hq,fr,root,ra,rb,groups⟩ := (sat i).mp ih ik
-        obtain ⟨a₁,ra₁⟩ := ZF.exists_restriction hZF I a j
-        obtain ⟨b₁,rb₁⟩ := ZF.exists_restriction hZF I b j
+        obtainₛ a₁, ra₁ := ⟪a ↾ j⟫ using I
+        obtainₛ b₁, rb₁ := ⟪b ↾ j⟫ using I
         obtain_dep ⟨x,_,pa,pairA,paA⟩ := fa.2.2 i (jk i succ.predecessor_mem)
         obtain_dep ⟨y,_,pb,pairB,pbB⟩ := fb.2.2 i (jk i succ.predecessor_mem)
         obtain_dep ⟨q₁,sq₁,hq₁⟩ := hw.1.2 q hq
@@ -163,10 +156,8 @@ theorem td_tuple_prefix_l {ω e k X S a b A B : M.Domain}
   exact_pack ⟨d,q,r,add,sq,hq,fr,root,groups⟩
 
 /-- 从同一两图实际造出全部旧标签、指定 pending 与高度，不预设元组。 -/
-theorem td_tuple_pending_l {ω e k X S a b A B p α : M.Domain}
-    (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hk : M.mem k ω)
-    (fa : M.IsSetFunctionFromTo I a k A) (fb : M.IsSetFunctionFromTo I b k B)
-    (hS : M.mem S X) (ha : M.MemberSubset a X) (hb : M.MemberSubset b X)
+theoremₛ td_tuple_pending_l {ω e k X S a b A B p α}
+    (hw empty hk fa fb hS ha hb)
     (hp : M.mem p X) (hα : M.mem α X) :
     ∃ d q h m r, Td_record_d I ω e k X S a b p α d q h m r := by
   obtain_dep ⟨d,q,r₀,add,sq,hq,fr₀,root,groups⟩ := td_tuple_prefix_l hZF hw empty hk fa fb hS ha hb
@@ -174,12 +165,12 @@ theorem td_tuple_pending_l {ω e k X S a b A B p α : M.Domain}
   exact_pack ⟨d,q,h,m,r,record⟩
 
 /-- 同一实际记录立即产生完整类型及完整 pending 查询成员。 -/
-theorem tt_demand_tuple_realize_l
-    {ω e k U ν X c R δ S s a b p z α U₁ U₂ A P Y F : M.Domain}
-    (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hk : M.mem k ω)
+theoremₛ tt_demand_tuple_realize_l
+    {ω e k U ν X c R δ S s a b p z α U₁ U₂ A P Y F}
+    (hw empty hk)
     (rank : V_d I ν X) (model : Smem_d I c X R)
     (fa : M.IsSetFunctionFromTo I a k U₁) (fb : M.IsSetFunctionFromTo I b k U₂)
-    (hS : M.mem S X) (ha : M.mem a X) (hb : M.mem b X) (hp : M.mem p X) (hα : M.mem α X)
+    (hS) (ha : M.mem a X) (hb : M.mem b X) (hp hα)
     (point : M.mem δ X) (constants : M.MemberSubset U X)
     (hwU : M.mem ω U) (hAU : M.mem A U) (hkU : M.mem k U) (hsU : M.mem s U)
     (node : Tg_node_d I k S s a b)
@@ -217,8 +208,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 不额外输入图或 pending 的秩所属证明；它们全部来自同一 S∈Vβ。 -/
-theorem td_reply_realize_l
-    {ω e k U η Y c R δ S s a b z β U₁ U₂ A P X F : M.Domain}
+theoremₛ td_reply_realize_l
+    {ω e k U η Y c R δ S s a b z β U₁ U₂ A P X F}
     (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x e) (hk : M.mem k ω)
     (bound : Tg_bound_d I δ S β) (height : Tg_height_d β η)
     (rank : V_d I η Y) (model : Smem_d I c Y R) (above : M.MemberSubset ω β)

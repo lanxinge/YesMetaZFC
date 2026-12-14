@@ -35,7 +35,7 @@ noncomputable def pureEnv {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
       simpa [Project.fo_bound_context] using entry.index_lt_length⟩)
   freeVal := by intro sort entry; cases entry
 
-theorem pureEnv_variable {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
+theoremₛ pureEnv_variable {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
     (env : Env 𝒩 (project_bound_context depth) []) (entry : Fin depth) :
     (pureEnv env).boundVal (Project.fo_bound_variable entry) = env.boundVal (project_bound_variable entry) := by
   have hIndex : (Project.fo_bound_variable entry).index = entry.val := by
@@ -49,8 +49,8 @@ theorem pureEnv_variable {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
           exact congrArg (· + 1) (ih previous)
   simp only [pureEnv, hIndex]
 
-theorem pureEnv_push {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
-    (env : Env 𝒩 (project_bound_context depth) []) (value : 𝒩.Carrier s) :
+theoremₛ pureEnv_push ..
+    (env) (value : 𝒩.Carrier s) :
     pureEnv (depth := depth + 1) (env.pushBound value) =
       (pureEnv env).pushBound (sort := PureModel.setSort) value := by
   apply Env.ext
@@ -61,17 +61,16 @@ theorem pureEnv_push {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
     | there previous => rfl
   · intro sort entry; cases entry
 
-theorem term_correct {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
+theoremₛ term_correct ..
     (term : Project.Term depth) (hClosed : term.freeSupport = [])
-    (env : Env 𝒩 (project_bound_context depth) []) :
+    (env) :
     (Project.fo_term term hClosed).eval (pureEnv env) = (project_term term hClosed).eval env := by
   cases term with
   | bound entry => balance [pureEnv_variable]
   | free id => cases hClosed
 
-theorem weakened_term_correct {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
-    (term : Project.Term depth) (hClosed : term.freeSupport = [])
-    (env : Env 𝒩 (project_bound_context depth) []) (value : 𝒩.Carrier s) :
+theoremₛ weakened_term_correct ..
+    (term hClosed env value) :
     ((Project.fo_term term hClosed).weakenBound PureModel.setSort).eval ((pureEnv env).pushBound value) =
       (project_term term hClosed).eval env := by
   cases term with
@@ -79,12 +78,12 @@ theorem weakened_term_correct {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
   | free id => cases hClosed
 
 /-- 任意自由闭合 Project 公式在两种实际嵌入下等价。 -/
-theorem formula_correct {𝒩 : Structure.{0,0,0,x} S}
+theoremₛ formula_correct ..
     (hSubset : ∀ left right, 𝒩.relInterp .subset (.cons left (.cons right .nil)) ↔
       ∀ element, 𝒩.relInterp .membership (.cons element (.cons left .nil)) →
         𝒩.relInterp .membership (.cons element (.cons right .nil)))
-    {stage depth : Nat} (formula : Project.Formula stage depth) (hClosed : formula.FreeClosed)
-    (env : Env 𝒩 (project_bound_context depth) []) :
+    {stage depth} (formula : Project.Formula stage depth) (hClosed : formula.FreeClosed)
+    (env) :
     (Project.fo_formula formula hClosed).satisfies (pureEnv env) ↔
       (project_formula formula hClosed).satisfies env := by
   induction formula with
@@ -136,10 +135,8 @@ theorem formula_correct {𝒩 : Structure.{0,0,0,x} S}
       intro value
       exact (pureEnv_push env value) ▸ ih hClosed (env.pushBound value)
 
-theorem sentence_correct {𝒩 : Structure.{0,0,0,x} S}
-    (hSubset : ∀ left right, 𝒩.relInterp .subset (.cons left (.cons right .nil)) ↔
-      ∀ element, 𝒩.relInterp .membership (.cons element (.cons left .nil)) →
-        𝒩.relInterp .membership (.cons element (.cons right .nil)))
+theoremₛ sentence_correct ..
+    (hSubset)
     (sentence : Project.Sentence) :
     (Project.fo_sentence sentence).TrueIn (reduct 𝒩) ↔ (project_sentence sentence).TrueIn 𝒩 := by
   have hEnv : pureEnv (depth := 0) (Env.empty : Env 𝒩 [] []) = (Env.empty : Env (reduct 𝒩) [] []) := by

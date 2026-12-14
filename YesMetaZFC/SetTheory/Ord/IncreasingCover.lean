@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
+theoremₛ increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s}
     (hw : M.IsOmega ω) (stages : Fn0_d ω V F)
     (cover : ∀ x, M.mem x Z → ∃ n, M.mem n ω ∧ ∃ Y, Rd_entry_d n Y F ∧ M.mem x Y)
     (mono : ∀ n m Y T, M.mem n ω → M.mem m ω → M.MemberSubset n m →

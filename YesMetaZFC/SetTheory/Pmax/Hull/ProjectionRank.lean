@@ -16,7 +16,7 @@ variable {M : Structure.{u}}
 set_predicate Mh_tree_d / mh_tree_m (ω Q T) in M :=
   ⟪∀ s ∈ T, ∃ n ∈ ω, Fn0_d(n,Q,s) ∧ ∀ m ∈ n, ∃ t ∈ T, Fn0_d(m,Q,t) ∧ t ⊆ s⟫
 
-theorem mh_tree_delta_l {n} (ω Q T : Term n) : (mh_tree_m ω Q T).IsDelta0 :=
+theoremₛ mh_tree_delta_l {n} (ω Q T : Term n) : (mh_tree_m ω Q T).IsDelta0 :=
   .forallMem _ (.existsMem _ (.conj (fn0_delta_l ..)
     (.forallMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.atom ..))))))
 
@@ -24,20 +24,20 @@ theorem mh_tree_delta_l {n} (ω Q T : Term n) : (mh_tree_m ω Q T).IsDelta0 :=
 set_predicate Mh_path_d / mh_path_m (ω Q T q) in M :=
   ⟪Fn0_d(ω,Q,q) ∧ ∀ n ∈ ω, ∃ s ∈ T, Fn0_d(n,Q,s) ∧ s ⊆ q⟫
 
-theorem mh_path_delta_l {n} (ω Q T q : Term n) : (mh_path_m ω Q T q).IsDelta0 :=
+theoremₛ mh_path_delta_l {n} (ω Q T q : Term n) : (mh_path_m ω Q T q).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.atom ..))))
 
 set_predicate Mh_section_d / mh_section_m (ω Q T x C) in M :=
   ⟪C ⊆ T ∧ ∀ s ∈ T, s ∈ C ↔ ∃ n ∈ ω, Fn0_d(n,Q,s) ∧ Mh_match_d(n,ω,Q,x,s)⟫
 
-theorem mh_section_delta_l {n} (ω Q T x C : Term n) : (mh_section_m ω Q T x C).IsDelta0 :=
+theoremₛ mh_section_delta_l {n} (ω Q T x C : Term n) : (mh_section_m ω Q T x C).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.existsMem _ (.conj (fn0_delta_l ..) (mh_match_delta_l ..)))))
 
 variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-theorem mh_path_iff_l {ω Q T F q : M.Domain} (hw : M.IsOmega ω) (space : Fseq_space_d I ω Q F) :
+theoremₛ mh_path_iff_l {ω Q T F q} (hw : M.IsOmega ω) (space : Fseq_space_d I ω Q F) :
     Mh_path_d ω Q T q ↔ M.IsSetFunctionFromTo I q ω Q ∧ Branch_d F T q := by
   constructor
   · rintro ⟨fn,pre⟩
@@ -51,7 +51,7 @@ theorem mh_path_iff_l {ω Q T F q : M.Domain} (hw : M.IsOmega ω) (space : Fseq_
     have fs := cut.isSetFunctionFromTo fq (hw.transitive kp n hn)
     exact ⟨s,st,fn0_of_function_l kp fs,(ds_restrict_iff_l I fs fq.1).mp cut⟩
 
-theorem mh_tree_iff_l {ω Q F T : M.Domain} (hw : M.IsOmega ω) (space : Fseq_space_d I ω Q F) :
+theoremₛ mh_tree_iff_l {ω Q F T} (hw space) :
     Mh_tree_d ω Q T ↔ Tree_d F T := by
   constructor
   · intro tr
@@ -78,14 +78,14 @@ theorem mh_tree_iff_l {ω Q F T : M.Domain} (hw : M.IsOmega ω) (space : Fseq_sp
   · intro tree s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp (tree.1 s hs)
     refine ⟨n,hn,fn0_of_function_l kp fs,fun m mn => ?_⟩
-    obtain_dep ⟨t,cut⟩ := ZF.exists_restriction Z I s m
+    obtainₛ t, cut := ⟪s ↾ m⟫ using I
     have ft := cut.isSetFunctionFromTo fs ((hw.members_areOrdinals kp n hn).transitive.memberSubset mn)
     have sub := (ds_restrict_iff_l I ft fs.1).mp cut
     exact ⟨t,tree.2 s hs t ((space t).mpr ⟨m,hw.transitive kp n hn m mn,ft⟩) sub,fn0_of_function_l kp ft,sub⟩
 
 include Z in
 /-- 缩短函数图只保留已有坐标，读出的首坐标不变。 -/
-private theorem mh_match_restrict_l {ω Q x n m s t : M.Domain}
+private theoremₛ mh_match_restrict_l {ω Q x n m s t}
     (ft : Fn0_d m Q t) (fs : Fn0_d n Q s) (sub : M.MemberSubset t s)
     (mch : Mh_match_d n ω Q x s) : Mh_match_d m ω Q x t := by
   intro i im a aw ia
@@ -94,21 +94,13 @@ private theorem mh_match_restrict_l {ω Q x n m s t : M.Domain}
   obtain_dep ⟨p,pQ,ip,u,up,v,vu,pair⟩ := mch i (fs.bound_l is).1 a aw ia
   exact_pack ⟨p,pQ,(fn0_function_l kp fs).1.2 i b p is ip ▸ ib,u,up,v,vu,pair⟩
 
-theorem mh_section_exists_l (ext : Extensional M) (sep : Sep_schema_d M)
+theoremₛ mh_section_exists_l (ext : Extensional M) (sep : Sep_schema_d M)
     (ω Q T x : M.Domain) : ∃ C, Mh_section_d ω Q T x C := by
-  let ρ : Env M 3 := ⟨fun i => [ω,Q,x].get i,fun _ => ω⟩
-  let φ : UnarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 1) (.conj (fn0_m .newest (.bound 3) (.bound 1))
-      (mh_match_m .newest (.bound 2) (.bound 3) (.bound 4) (.bound 1))) }
-  obtain_dep ⟨C,h⟩ := sep φ ρ T
-  have read s : φ.denote ρ s ↔ ∃ n, M.mem n ω ∧ Fn0_d n Q s ∧ Mh_match_d n ω Q x s := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      fn0_sat_l ext,mh_match_sat_l ext]
-    rfl
-  exact ⟨C,fun s hs => ((h s).mp hs).1,fun s st => (h s).trans ((and_iff_right st).trans (read s))⟩
+  obtainₛ C, h := ⟪s ∈ T | ∃ n ∈ ω, Fn0_d(n, Q, s) ∧ Mh_match_d(n, ω, Q, x, s)⟫ via sep
+  exact ⟨C,fun s hs => ((h s).mp hs).1,fun s st => (h s).trans (and_iff_right st)⟩
 
-theorem Mh_section_d.tree_l {ω Q F T x C : M.Domain}
-    (space : Fseq_space_d I ω Q F) (tree : Tree_d F T) (sec : Mh_section_d ω Q T x C) :
+theoremₛ Mh_section_d.tree_l {ω Q F T x C}
+    (space) (tree : Tree_d F T) (sec : Mh_section_d ω Q T x C) :
     Tree_d F C := by
   refine ⟨fun s hs => tree.1 s (sec.1 s hs),fun s hs t ht sub => ?_⟩
   have st := sec.1 s hs
@@ -119,8 +111,7 @@ theorem Mh_section_d.tree_l {ω Q F T x C : M.Domain}
   exact (sec.2 t tt).mpr ⟨m,hm,ft₀,mh_match_restrict_l Z ft₀ fs sub hs⟩
 
 /-- 截面树上的整枝正好是原树中首坐标为 x 的同一函数图。 -/
-theorem Mh_section_d.branch_l {ω Q F T x C q : M.Domain} (hw : M.IsOmega ω)
-    (space : Fseq_space_d I ω Q F) (sec : Mh_section_d ω Q T x C)
+theoremₛ Mh_section_d.branch_l {ω Q F T x C q} (hw space sec)
     (fq : M.IsSetFunctionFromTo I q ω Q) (fx : Fn0_d ω ω x) :
     Branch_d F C q ↔ Mh_branch_d ω Q T x q := by
   have fq₀ := fn0_of_function_l kp fq
@@ -164,7 +155,7 @@ private noncomputable def mh_branch_rank_m : Formula 1 3 :=
     (.disj (.existsE (mh_path_m (.bound 1) (.bound 2) (.bound 3) .newest))
       (.existsE (.existsE (cg_rank0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest))))
 
-private theorem mh_branch_rank_closed_l : mh_branch_rank_m.FreeClosed :=
+private theoremₛ mh_branch_rank_closed_l : mh_branch_rank_m.FreeClosed :=
   ⟨⟨Formula.isOmega_freeClosed _ rfl,mh_tree_m_freeClosed _ _ _ rfl rfl rfl⟩,
     mh_path_m_freeClosed _ _ _ _ rfl rfl rfl rfl,cg_rank0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩
 
@@ -175,7 +166,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 include Z in
-private theorem mh_branch_rank_relative_l {K : M.Domain} (tr : M.TransitiveSet K)
+private theoremₛ mh_branch_rank_relative_l {K} (tr : M.TransitiveSet K)
     (ne : Nonempty {a : M.Domain // M.mem a K}) (ρ : Env (rt_model_l K ne) 3) :
     let L := rt_model_l K ne
     let w := (ρ.bound 0).val
@@ -203,7 +194,7 @@ private theorem mh_branch_rank_relative_l {K : M.Domain} (tr : M.TransitiveSet K
   rfl
 
 /-- 规范下降秩满到其序数界，因此树有枝或有一份遗传大小受节点集控制的秩。 -/
-theorem mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K} (hw : M.IsOmega ω)
     (wθ : M.mem ω θ) (lim : M.IsLimitOrdinal θ) (card : M.IsCardinal I θ) (layer : H_d I θ K)
     (ne : Nonempty {x : M.Domain // M.mem x K}) :
     (rt_model_l K ne).SatisfiesSentence mh_branch_rank_s := by
@@ -236,7 +227,7 @@ theorem mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K : M.Domain} (hw : M.
         rcases rank.ordinal.trichotomy Z.1 lim.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp a θ) with e | h | h
         · exact (ZF.cardinal_not_le_member_l I Z card μθ ⟨g,Z.1.eq_of_same_members a θ e ▸ gg⟩).elim
         · exact h
-        · obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection Z I (rank.ordinal.transitive.memberSubset h)
+        · obtainₛ j, hj := ⟪θ ↪ a⟫ using I via (rank.ordinal.transitive.memberSubset h)
           exact (ZF.cardinal_not_le_member_l I Z card μθ (ZF.exists_compositionInjection Z I hj gg)).elim
       have aK := ZF.h_ordinal_l I Z lim layer aθ
       have rK := kq_function_hmem_l Z hw lim wθ layer T.property aK fn
@@ -244,8 +235,8 @@ theorem mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K : M.Domain} (hw : M.
   exact eq.symm ▸ branch_or_rank
 
 /-- 母背景的整枝排除内部下降秩，因此工作模型能给出属于自己的某一条真实枝。 -/
-theorem mh_branch_rank_capture_l {K c S ω Q F T : M.Domain}
-    (src : Smem_d I c K S) (tr : M.TransitiveSet K) (hw : M.IsOmega ω)
+theoremₛ mh_branch_rank_capture_l {K c S ω Q F T}
+    (src : Smem_d I c K S) (tr hw)
     (sat : (smdl_structure_l I (R := S) src.1.2.1).SatisfiesSentence mh_branch_rank_s)
     (wK : M.mem ω K) (qK : M.mem Q K) (tK : M.mem T K)
     (space : Fseq_space_d I ω Q F) (tree : Tree_d F T)
@@ -265,12 +256,11 @@ theorem mh_branch_rank_capture_l {K c S ω Q F T : M.Domain}
     exact (rk.no_branch_l Z hw space tree fq b).elim
 
 /-- 在同一个工作模型内分离固定实数截面，再用整树二择句回收见证。 -/
-theorem mh_projection_rank_capture_l {K c S ω Q F T x : M.Domain}
-    (src : Smem_d I c K S) (tr : M.TransitiveSet K) (hw : M.IsOmega ω)
+theoremₛ mh_projection_rank_capture_l {K c S ω Q F T x}
+    (src tr hw)
     (sep : Sep_schema_d (smdl_structure_l I (R := S) src.1.2.1))
-    (sat : (smdl_structure_l I (R := S) src.1.2.1).SatisfiesSentence mh_branch_rank_s)
-    (wK : M.mem ω K) (qK : M.mem Q K) (tK : M.mem T K) (xK : M.mem x K)
-    (space : Fseq_space_d I ω Q F) (tree : Tree_d F T)
+    (sat wK qK tK) (xK : M.mem x K)
+    (space tree)
     (has : Tp_projection_d I ω ω Q F T x) : ∃ q, M.mem q K ∧ Mh_branch_d ω Q T x q := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   have ext := smem_ext_l I src.1 src.2 tr Z.1

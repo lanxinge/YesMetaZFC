@@ -17,8 +17,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 取一次准备行自己的 Ulam 表。每格保留行内平稳性，行外读取的同一实际表也逐格不交。 -/
-theorem Co_prepared_q_d.name_ulam_l {ω Ω A z X p₀ u x : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_ulam_l {ω Ω A z X p₀ u x}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (hw : M.IsOmega ω) :
     let W := smdl_structure_l I (R := Q.R) Q.src.1.2.1
     ∃ L T S : W.Domain, M.IsCartesianProduct I L.val Q.k.val ω ∧ Fn0_d L T S ∧
@@ -49,10 +49,10 @@ set_predicate Cl_name_enum_d / cl_name_enum_m (ω D κ J P e) in M :=
 private noncomputable def cl_name_enum_body_l : Formula 1 6 :=
   cl_name_enum_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
 
-private theorem cl_name_enum_closed_l : cl_name_enum_body_l.FreeClosed := by
+private theoremₛ cl_name_enum_closed_l : cl_name_enum_body_l.FreeClosed := by
   balance [cl_name_enum_m_freeClosed, Eq.refl]
 
-theorem cl_name_enum_delta_l {n} (ω D κ J P e : Term n) :
+theoremₛ cl_name_enum_delta_l {n} (ω D κ J P e : Term n) :
     (cl_name_enum_m ω D κ J P e).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (.atom ..) (.conj (.forallMem _ (.iff (.mem ..) (id_pos_delta_l ..)))
     (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))))
@@ -60,7 +60,7 @@ theorem cl_name_enum_delta_l {n} (ω D κ J P e : Term n) :
 private noncomputable def cl_name_enum_form_l : Kh_form_m 4 :=
   .existsE (.existsE (Kh_form_m.of_formula_l cl_name_enum_body_l cl_name_enum_closed_l))
 
-private theorem cl_name_enum_truth_l (ext : Extensional M) {P : M.Domain → Prop} (A : M.Domain)
+private theoremₛ cl_name_enum_truth_l (ext : Extensional M) {P} (A : M.Domain)
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (v : Fin 4 → M.Domain) (own : ∀ j, P (v j)) :
     Kh_truth_d A P cl_name_enum_form_l v ↔
       ∃ T, P T ∧ ∃ e, P e ∧ Cl_name_enum_d (v 0) (v 1) (v 2) (v 3) T e := by
@@ -74,15 +74,15 @@ private theorem cl_name_enum_truth_l (ext : Extensional M) {P : M.Domain → Pro
       (cl_name_enum_sat_l ext ρ (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)
 
 /-- 同一准备行给每个已有的内部可数条件选出真实全正集枚举，枚举图本身也有行内计数图。 -/
-theorem Co_prepared_q_d.name_positive_enum_l {ω Ω A z X p₀ u x p H : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ Co_prepared_q_d.name_positive_enum_l {ω Ω A z X p₀ u x p H}
+    {v₀} (Q)
+    (wf : WellFounded M.mem) (hw) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
     (P : Co_pmax_condition_d Z ω Ω z p) (pH : Kh_counted_in_d Q.D ω p) :
     ∃ e T, Kh_counted_in_d Q.D ω e ∧ Kh_counted_in_d Q.D ω T ∧
       Cl_name_enum_d ω P.D P.k.val P.J.val T e := by
   obtain_dep ⟨U,row⟩ := P.row_l Z wf hw
-  obtain_dep ⟨T,sep⟩ := KP.difference_exists_d K P.J.val U
+  obtainₛ T, sep := ⟪z ∈ U | z ∉ ⌜P.J.val⌝ₛ⟫
   have bounds a : M.mem a T ↔ M.mem a P.D ∧ Id_pos_d P.k.val P.J.val a :=
     (sep a).trans ⟨fun h => ⟨((row.power a).mp h.1).1,((row.power a).mp h.1).2,h.2⟩,
       fun ⟨aD,sub,pos⟩ => ⟨(row.power a).mpr ⟨aD,sub⟩,pos⟩⟩
@@ -125,7 +125,7 @@ theorem Co_prepared_q_d.name_positive_enum_l {ω Ω A z X p₀ u x p H : M.Domai
   exact ⟨e,T,eH,tH,cert⟩
 
 /-- 枚举的实际值域是该条件内全部原正集。 -/
-theorem Cl_name_enum_d.range_l {ω D κ J T e : M.Domain} (h : Cl_name_enum_d ω D κ J T e) (a : M.Domain) :
+theoremₛ Cl_name_enum_d.range_l {ω D κ J T e} (h : Cl_name_enum_d ω D κ J T e) (a : M.Domain) :
     (∃ n, Rd_entry_d n a e) ↔ M.mem a D ∧ Id_pos_d κ J a := by
   obtain_dep ⟨fn,sub,read,onto⟩ := h
   refine ⟨fun ⟨n,na⟩ => ?_,fun ⟨aD,pos⟩ => ?_⟩
@@ -135,14 +135,12 @@ theorem Cl_name_enum_d.range_l {ω D κ J T e : M.Domain} (h : Cl_name_enum_d ω
     exact ⟨n,na⟩
 
 /-- 一次极限步使用既定的 Ulam 表。到期时兑现唯一旧正集，无任务时使用旧根的整个临界序数。 -/
-theorem Co_prepared_q_d.name_scheduled_limit_l
-    {ω Ω Λ m B₀ K₀ z A H t f g B R X p₀ u x β C E S : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
+theoremₛ Co_prepared_q_d.name_scheduled_limit_l
+    {ω Ω Λ m B₀ K₀ z A H t f g B R X p₀ u x β C E S}
+    {v₀} (Q wf hw zero hΩ) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)
     (cof : ∀ a, M.mem a Λ → ∃ c, M.mem c Λ ∧ M.mem a c ∧ Woodin_d I c)
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (baire : Baire_d I ω B₀) (tc : Tc_d B₀ K₀)
-    (sub : M.MemberSubset A B₀) (hH : H_d I Ω H) (zw : M.mem z ω) (tw : M.mem t ω)
+    (sub : M.MemberSubset A B₀) (hH) (zw : M.mem z ω) (tw : M.mem t ω)
     (index : Kc_index_d I ω f g) (ord : Co_pmax_poset_d Z ω Ω z B R)
     (codes : ∀ r s, Rd_entry_d r s R ↔ ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b r s t)
     (limβ : M.IsLimitOrdinal β) (βκ : M.mem β Q.k.val)

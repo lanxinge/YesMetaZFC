@@ -13,10 +13,10 @@ open Definitional.Project InnerModel Descriptive
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem det_image_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ det_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω B T A : M.Domain} (space : Baire_d (kp_pair_l (ZF.modelsKP hM)) ω B)
+    {ω B T A} (space : Baire_d (kp_pair_l (ZF.modelsKP hM)) ω B)
     (finite : Fseq_space_d (kp_pair_l (ZF.modelsKP hM)) ω ω T)
     (target : Baire_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e B)) :
     Det_d (kp_pair_l (ZF.modelsKP hM)) ω B T A ↔
@@ -48,7 +48,7 @@ open Definitional.Project InnerModel Descriptive Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}}
 
-theorem gs_det_parity_l {ω B T E V W A : M.Domain}
+theoremₛ gs_det_parity_l {ω B T E V W A}
     (parity : ∀ n, M.mem n ω → (M.mem n V ↔ M.mem n W)) :
     Gs_det_d ω B T E V A ↔ Gs_det_d ω B T E W A := by
   have follows p r x : Gs_follows_d p ω T E V r x ↔ Gs_follows_d p ω T E W r x := by
@@ -65,7 +65,7 @@ theorem gs_det_parity_l {ω B T E V W A : M.Domain}
   exact or_congr (exists_congr fun r => and_congr_right fun _ => win true r)
     (exists_congr fun r => and_congr_right fun _ => win false r)
 
-theorem det_canonical_image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ det_canonical_image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {ω B T A : M.Domain} (space : Baire_d (kp_pair_l (ZF.modelsKP hM)) ω B)

@@ -9,11 +9,11 @@ universe u v
 variable {M : Structure.{u}} {W : Structure.{v}}
 
 /-- 每个阶段模型的计数图由该阶段原载体并的计数图限制得到。 -/
-theorem cl_native_chart_count_l (k : W.Models KP) {ω κ z E α T Qs Gs H As L i Q G : W.Domain}
+theoremₛ cl_native_chart_count_l (k : W.Models KP) {ω κ z E α T Qs Gs H As L i Q G}
     (h : Cl_stage_view_d k (fun δ a F N J X => Cl_countable_rows_native_d k ω z δ a E F N J X)
       ω κ α T Qs Gs H As L)
     (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
-    {t c Y R : W.Domain} (tc : Rd_entry_d t c Q) (sm : Smdl_d (kp_pair_l k) c Y R) :
+    {t c Y R} (tc : Rd_entry_d t c Q) (sm : Smdl_d (kp_pair_l k) c Y R) :
     W.CardinalLessOrEqual (kp_pair_l k) Y ω := by
   have d := h.diagram i Q G iq ig
   obtain_dep ⟨δ,a,F,N,J,X,rows,_,_,charts⟩ := h.stage t ((d.model_domain t).mpr ⟨c,tc⟩)
@@ -29,9 +29,9 @@ theorem cl_native_chart_count_l (k : W.Models KP) {ω κ z E α T Qs Gs H As L i
 
 /-- 从旧阶段实际计数图构造逐行完整赋值空间，因而把整个同时运行原样送入背景。
     模型、箭头、高度、参数和阶段证书都来自原条件中的同一运行。 -/
-theorem cl_stage_run_image_l (CM : M.Models ZFC) (k : W.Models KP) (e : W.Domain → M.Domain)
+theoremₛ cl_stage_run_image_l (CM : M.Models ZFC) (k) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
-    {ω κ z E α T Qs Gs H As L P B : W.Domain} {Ω : M.Domain}
+    {ω κ z E α T Qs Gs H As L P B} {Ω}
     (wf : WellFounded M.mem) (hw : W.IsOmega ω) (nw : M.IsOmega (e ω)) (sep : Sep_schema_d W)
     (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (sub : W.MemberSubset ω κ)
     (power : W.IsPowerSetOf B κ) (upper : M.MemberSubset (e κ) Ω)

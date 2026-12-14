@@ -9,11 +9,11 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 实数域缩小后，正存在句及反例的统一回收足以保持所有原模板的真值。 -/
-private theorem kq_truth_restrict_l {A A' B C : M.Domain}
+private theoremₛ kq_truth_restrict_l {A A' B C}
     (sub : M.MemberSubset C B) (trace : ∀ x, M.mem x C → (M.mem x A' ↔ M.mem x A))
     (witness : ∀ {n : Nat} (φ : Rt_form_m (n+1)) (v : Fin n → M.Domain), (∀ i, M.mem (v i) C) →
       Rt_truth_d A B (.existsR φ) v → ∃ y, M.mem y C ∧ Rt_truth_d A B φ (Fin.cases y v))
-    {n : Nat} (φ : Rt_form_m n) (v : Fin n → M.Domain) (vC : ∀ i, M.mem (v i) C) :
+    {n} (φ : Rt_form_m n) (v : Fin n → M.Domain) (vC : ∀ i, M.mem (v i) C) :
     Rt_truth_d A' C φ v ↔ Rt_truth_d A B φ v := by
   induction φ with
   | falsum => rfl
@@ -41,7 +41,7 @@ private theorem kq_truth_restrict_l {A A' B C : M.Domain}
       balance [Iff.mpr, ih, Fin.cases, (yes y (sub y yC))]
 
 /-- 准备后实际迭代保留任意有限实数量词模板。存在句沿子树回收见证，全称句沿否定子树回收反例。 -/
-theorem kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J : M.Domain}
+theoremₛ kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J}
     (hw : M.IsOmega ω) (wf : WellFounded M.mem) (ba : Baire_d I ω B)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I e Y U)
@@ -55,7 +55,7 @@ theorem kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J : M.Domain}
     (realsX : ∀ x, M.mem x X → (M.mem x C ↔ Fn0_d ω ω x))
     (trace : ∀ x, M.mem x Y → (M.mem x A' ↔ M.mem x A))
     (charts : ∀ n (φ : Rt_form_m n), Nonempty (Kq_stage_template_d I ω A B Y l j φ))
-    {n : Nat} (φ : Rt_form_m n) (v : Fin n → M.Domain) (vC : ∀ i, M.mem (v i) C') :
+    {n} (φ v) (vC : ∀ i, M.mem (v i) C') :
     let N := smdl_structure_l I (R := U) dst.1.2.1
     let cY := iterate.1.1.output_mem_of_pairMember cc
     let vN (i : Fin n) : N.Domain := ⟨v i,trY C' cY (v i) (vC i)⟩

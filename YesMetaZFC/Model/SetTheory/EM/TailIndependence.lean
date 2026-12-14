@@ -14,15 +14,15 @@ private noncomputable def ti_args_m {r n m k : Nat} (h : Fin r → Fin k) (v : F
     (Fin.lastCases (Fin.last (k+m)).succ (Fin.addCases
       (fun j => ((h j).castAdd m).castSucc.succ) (fun j => (j.natAdd k).castSucc.succ)))) i)
 
-private theorem ti_args_closed_l {r n m k : Nat} (h : Fin r → Fin k) (v : Fin n → Fin k)
+private theoremₛ ti_args_closed_l {r n m k} (h : Fin r → Fin k) (v : Fin n → Fin k)
     (i : Fin (n+(r+m+1)+1)) : ((ti_args_m (m := m) h v i).freeSupport = []) := rfl
 
-private theorem ti_slot_l {n : Nat} (ρ : Env M n) (y : M.Domain) (i : Fin n) :
+private theoremₛ ti_slot_l {n} (ρ : Env M n) (y : M.Domain) (i : Fin n) :
     (Definitional.Term.eval (ρ.push y) (.bound i.succ)) = ρ.bound i := rfl
 
-private theorem ti_read_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {X R : M.Domain}
+private theoremₛ ti_read_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {X R : M.Domain}
     (non : ∃ x, M.mem x X) {r n m k : Nat} (φ : Formula 1 (n+(r+m+1)+1)) (cl : φ.FreeClosed)
-    (h : Fin r → Fin k) (v : Fin n → Fin k) (a : Fin k → M.Domain) (b : Fin m → M.Domain) (u : M.Domain)
+    (h v) (a : Fin k → M.Domain) (b : Fin m → M.Domain) (u : M.Domain)
     (y : (smdl_structure_l I (R := R) non).Domain)
     (ax : ∀ i, M.mem (a i) X) (bx : ∀ i, M.mem (b i) X) (ux : M.mem u X)
     (h₀ : Fin r → M.Domain) (v₀ : Fin n → M.Domain)
@@ -57,7 +57,7 @@ private theorem ti_read_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
             (((j.natAdd r).castSucc).natAdd n).castSucc
           simp only [Pr_values_l,Fin.lastCases_castSucc,Fin.addCases_right]
 
-private theorem ti_inc_join_l {r n : Nat} {h : Fin r → M.Domain} {a : Fin n → M.Domain}
+private theoremₛ ti_inc_join_l {r n : Nat} {h : Fin r → M.Domain} {a : Fin n → M.Domain}
     (ih : ∀ i j, i < j → M.mem (h i) (h j)) (ia : ∀ i j, i < j → M.mem (a i) (a j))
     (cross : ∀ i j, M.mem (h i) (a j)) :
     ∀ i j, i < j → M.mem (Fin.addCases h a i) (Fin.addCases h a j) := by
@@ -72,7 +72,7 @@ private theorem ti_inc_join_l {r n : Nat} {h : Fin r → M.Domain} {a : Fin n �
     · have lt : r + i.val < r + j.val := e
       simpa only [Fin.addCases_right] using ia i j (show i.val < j.val by omega)
 
-private theorem ti_head_bound_l {r : Nat} {κ : M.Domain} (h : Fin r → M.Domain)
+private theoremₛ ti_head_bound_l {r} {κ} (h : Fin r → M.Domain)
     (hh : ∀ i, M.mem (h i) κ) (inc : ∀ i j, i < j → M.mem (h i) (h j))
     (non : ∃ x, M.mem x κ) : ∃ δ, M.mem δ κ ∧ ∀ i, h i = δ ∨ M.mem (h i) δ := by
   cases r with
@@ -91,18 +91,18 @@ private theorem ti_head_bound_l {r : Nat} {κ : M.Domain} (h : Fin r → M.Domai
 
 /-- 在同一实际源层中，若一个尾列的值严格低于首点，则任何相隔的同形尾列
     都可以使用该值。头部坐标和全部基集常元逐字固定。 -/
-theorem st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u : M.Domain}
+theoremₛ st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ)
     (src : Smem_d (kp_pair_l (ZF.modelsKP z)) c X R) (tr : M.TransitiveSet X)
-    (sub : M.MemberSubset κ X) (base : M.MemberSubset B X) (ux : M.mem u X)
+    (sub : M.MemberSubset κ X) (base : M.MemberSubset B X) (ux)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (nc : Ed_nonprincipal_d U)
     (cp : Ed_complete_d κ κ U) (nm : Nm_normal_d κ U) (hH : M.mem H U)
     (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP z)) ω c X B u H)
-    {r n m : Nat} (φ : Formula 1 (n+1+(r+m+1)+1)) (cl : φ.FreeClosed)
-    (h : Fin r → M.Domain) (a b : Fin (n+1) → M.Domain) (p : Fin m → M.Domain)
+    {r n m} (φ : Formula 1 (n+1+(r+m+1)+1)) (cl : φ.FreeClosed)
+    (h) (a b : Fin (n+1) → M.Domain) (p : Fin m → M.Domain)
     (hh : ∀ i, M.mem (h i) H) (ha : ∀ i, M.mem (a i) H) (hb : ∀ i, M.mem (b i) H)
     (hp : ∀ i, M.mem (p i) B)
-    (ih : ∀ i j, i < j → M.mem (h i) (h j)) (ia : ∀ i j, i < j → M.mem (a i) (a j))
+    (ih) (ia : ∀ i j, i < j → M.mem (a i) (a j))
     (ib : ∀ i j, i < j → M.mem (b i) (b j))
     (hₐ : ∀ i j, M.mem (h i) (a j)) (aᵦ : ∀ i j, M.mem (a i) (b j)) :
     let I := kp_pair_l (ZF.modelsKP z)
@@ -173,7 +173,7 @@ theorem st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u : M.Domain}
     reg.elim (move a v ha hv ia iv hₐ cross) (move b v hb hv ib iv hb₀ cross)
   obtain_dep ⟨δ,hδ,bd⟩ := ti_head_bound_l h (fun i => HK _ (hh i)) ih ⟨a 0,HK _ (ha 0)⟩
   obtain_dep ⟨J,hJ,tail⟩ := nu_tail_l z ord hU nc cp hδ
-  obtain_dep ⟨L,inter⟩ := KP.intersection_exists_d k H J
+  obtainₛ L, inter := ⟪z ∈ H | z ∈ J⟫
   have hL := FilterZF.inter_mem_d hU.1 hH hJ inter
   have LH x (hx : M.mem x L) := ((inter x).mp hx).1
   have above (v : Fin (n+1) → M.Domain) (hv : ∀ i, M.mem (v i) L) i j : M.mem (h i) (v j) := by
@@ -230,11 +230,11 @@ theorem st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u : M.Domain}
   exact (εread a b ha hb).mp (compare.mp ((εread v w vh wh).mpr ⟨⟨y,sub _ hy⟩,vval,wval⟩))
 
 /-- 在极限指标以下，把整个有限尾列放到已用的头部指标之后。 -/
-theorem ti_earlier_tuple_l (z : M.Models ZF) {κ H e β : M.Domain} (ord : M.IsOrdinal κ)
+theoremₛ ti_earlier_tuple_l (z) {κ H e β} (ord)
     (lim : M.IsLimitOrdinal β) (hβ : M.mem β κ)
     (enum : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) e κ H)
     (step : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e κ)
-    {r n : Nat} (i : Fin r → M.Domain) (j : Fin (n+1) → M.Domain) (h : Fin r → M.Domain) (b : Fin (n+1) → M.Domain)
+    {r n} (i : Fin r → M.Domain) (j : Fin (n+1) → M.Domain) (h b)
     (hi : ∀ k, M.mem (i k) β) (oi : ∀ k l, k < l → M.mem (i k) (i l))
     (nj : ∀ k, ¬ M.mem (j k) β)
     (eh : ∀ k, Rd_entry_d (i k) (h k) e) (eb : ∀ k, Rd_entry_d (j k) (b k) e) :

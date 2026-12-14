@@ -15,8 +15,8 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
-private theorem finite_numeral_not_mem_expression
-    {left right : Nat} (h : ¬ left < right) :
+private theoremₛ finite_numeral_not_mem_expression
+    {left right} (h : ¬ left < right) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       ¬ₘ ((numₘ(left) : SetOpenTerm []) ∈ₘ numₘ(right)) :=
   ProofT.numeral_not_mem_of_not_lt
@@ -29,7 +29,7 @@ private theorem finite_numeral_not_mem_expression
         (successor_operator_theory_subset_formal_language_encoding_theory
           hFormula)) h
 
-private theorem term_weaken_bound_scope
+private theoremₛ term_weaken_bound_scope
     (depth variableIndex source target : SetOpenTerm [])
     (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       variableIndex ∈ₘ Sₘ(depth))
@@ -44,10 +44,8 @@ private theorem term_weaken_bound_scope
         depth variableIndex (numₘ(0)) source target := by
   derive_prop
 
-private theorem formula_weaken_bound_scope
-    (depth variableIndex source target : SetOpenTerm [])
-    (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      variableIndex ∈ₘ Sₘ(depth))
+private theoremₛ formula_weaken_bound_scope
+    (depth variableIndex source target hVariable)
     (hSource : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       formula_code_atₘ(depth, source))
     (hTarget : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -59,12 +57,11 @@ private theorem formula_weaken_bound_scope
         depth variableIndex (numₘ(0)) source target := by
   derive_prop
 
-private theorem term_list_weaken_bound_scope
+private theoremₛ term_list_weaken_bound_scope
     (depth length variableIndex source target : SetOpenTerm [])
     (hLength : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       length ∈ₘ ωₘ)
-    (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      variableIndex ∈ₘ Sₘ(depth))
+    (hVariable)
     (hSource : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_list_code_atₘ(depth, length, source))
     (hTarget : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -88,8 +85,8 @@ private theorem term_list_weaken_bound_scope
   derive_prop
 
 
-private theorem term_weaken_bound_free_shape
-    (depth variableIndex : SetOpenTerm []) (index : Nat) :
+private theoremₛ term_weaken_bound_free_shape
+    (depth variableIndex) (index : Nat) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
         (syntax_code_kind_term .term)
@@ -113,8 +110,8 @@ private theorem term_weaken_bound_free_shape
     derive_prop
 
 
-private theorem term_weaken_bound_preserve_shape
-    (depth variableIndex : SetOpenTerm []) (index : Nat)
+private theoremₛ term_weaken_bound_preserve_shape
+    (depth variableIndex index)
     (hIndexDepth : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       (numₘ(index) : SetOpenTerm []) ∈ₘ depth)
     (hIndexVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -140,10 +137,8 @@ private theorem term_weaken_bound_preserve_shape
     derive_prop
 
 
-private theorem term_weaken_bound_shift_shape
-    (depth variableIndex : SetOpenTerm []) (index : Nat)
-    (hIndexDepth : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      (numₘ(index) : SetOpenTerm []) ∈ₘ depth)
+private theoremₛ term_weaken_bound_shift_shape
+    (depth variableIndex index hIndexDepth)
     (hIndexNotVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       ¬ₘ ((numₘ(index) : SetOpenTerm []) ∈ₘ variableIndex)) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -168,7 +163,7 @@ private theorem term_weaken_bound_shift_shape
     derive_prop
 
 
-private theorem bound_variable_weaken_bound_shape
+private theoremₛ bound_variable_weaken_bound_shape
     {σ : Signature} [QuotationNumbering σ]
     {prefixContext rest : SortContext σ}
     {introduced resultSort : σ.SortSymbol}
@@ -210,10 +205,10 @@ private theorem bound_variable_weaken_bound_shape
 
 /-! ## 结构递归 -/
 
-private theorem quote_term_weaken_bound_at_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced resultSort : σ.SortSymbol}
+private theoremₛ quote_term_weaken_bound_at_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced resultSort}
     (term : Term σ (prefixContext ++ rest) free resultSort)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -266,10 +261,10 @@ private theorem quote_term_weaken_bound_at_of_shape
   · balance [term_weaken_bound_scope]
   · exact hShape
 
-private theorem quote_arguments_weaken_bound_at_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol} {sorts : List σ.SortSymbol}
+private theoremₛ quote_arguments_weaken_bound_at_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced} {sorts}
     (arguments : Arguments σ (prefixContext ++ rest) free sorts)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -322,11 +317,11 @@ private theorem quote_arguments_weaken_bound_at_of_shape
   · balance [term_list_weaken_bound_scope, finite_numeral_mem_expression, sorts.length]
   · exact hShape
 
-private theorem quote_bound_variable_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced resultSort : σ.SortSymbol}
-    (entry : Variable (prefixContext ++ rest) resultSort) :
+private theoremₛ quote_bound_variable_weaken_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced resultSort}
+    (entry) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -345,7 +340,7 @@ private theorem quote_bound_variable_weaken_bound_at
     VariableRenaming.weakenAt, Variable.index] using
     bound_variable_weaken_bound_shape (introduced := introduced) entry
 
-private theorem quote_free_variable_weaken_bound_at
+private theoremₛ quote_free_variable_weaken_bound_at
     {σ : Signature} [QuotationNumbering σ]
     {free prefixContext rest : SortContext σ}
     {introduced resultSort : σ.SortSymbol}
@@ -371,11 +366,11 @@ private theorem quote_free_variable_weaken_bound_at
 
 mutual
 
-theorem quote_term_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced resultSort : σ.SortSymbol}
-    (term : Term σ (prefixContext ++ rest) free resultSort) :
+theoremₛ quote_term_weaken_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced resultSort}
+    (term) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -424,11 +419,11 @@ theorem quote_term_weaken_bound_at
                 (QuotationNumbering.function_number function))
               ih
 
-theorem quote_arguments_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol} {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ (prefixContext ++ rest) free sorts) :
+theoremₛ quote_arguments_weaken_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced} {sorts}
+    (arguments) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .termList,
@@ -468,10 +463,10 @@ theorem quote_arguments_weaken_bound_at
 
 end
 
-private theorem quote_hilbert_weaken_bound_at_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol}
+private theoremₛ quote_hilbert_weaken_bound_at_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced}
     (formula : Formula σ (prefixContext ++ rest) free)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -524,10 +519,10 @@ private theorem quote_hilbert_weaken_bound_at_of_shape
   · balance [formula_weaken_bound_scope]
   · exact hShape
 
-private theorem quote_hilbert_neg_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol}
+private theoremₛ quote_hilbert_neg_weaken_bound_at
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced}
     (body : Formula σ (prefixContext ++ rest) free)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -559,10 +554,10 @@ private theorem quote_hilbert_neg_weaken_bound_at
         (Formula.weakenBoundAt (introduced := introduced)
           prefixContext body) : SetOpenTerm []) hBody
 
-private theorem quote_hilbert_imp_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol}
+private theoremₛ quote_hilbert_imp_weaken_bound_at
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced}
     (left right : Formula σ (prefixContext ++ rest) free)
     (hLeft : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -608,7 +603,7 @@ private theorem quote_hilbert_imp_weaken_bound_at
         (Formula.weakenBoundAt (introduced := introduced)
           prefixContext right) : SetOpenTerm []) hLeft hRight
 
-private theorem quote_hilbert_all_weaken_bound_at
+private theoremₛ quote_hilbert_all_weaken_bound_at
     {σ : Signature} [QuotationNumbering σ]
     {free prefixContext rest : SortContext σ}
     {introduced quantified : σ.SortSymbol}
@@ -646,10 +641,10 @@ private theorem quote_hilbert_all_weaken_bound_at
         (Formula.weakenBoundAt (introduced := introduced)
           (quantified :: prefixContext) body) : SetOpenTerm []) hBody
 
-private theorem quote_hilbert_equality_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced sort : σ.SortSymbol}
+private theoremₛ quote_hilbert_equality_weaken_bound_at
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced sort}
     (left right : Term σ (prefixContext ++ rest) free sort) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -678,11 +673,11 @@ private theorem quote_hilbert_equality_weaken_bound_at
       (quote_term_weaken_bound_at left)
       (quote_term_weaken_bound_at right)
 
-private theorem arguments_weaken_bound_at_cast
-    {σ : Signature}
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol}
-    {sourceSorts targetSorts : List σ.SortSymbol}
+private theoremₛ arguments_weaken_bound_at_cast
+    {σ}
+    {free prefixContext rest}
+    {introduced}
+    {sourceSorts targetSorts}
     (hSorts : sourceSorts = targetSorts)
     (arguments : Arguments σ (prefixContext ++ rest) free sourceSorts) :
     Arguments.weakenBoundAt (introduced := introduced) prefixContext
@@ -692,10 +687,10 @@ private theorem arguments_weaken_bound_at_cast
   cases hSorts
   rfl
 
-private theorem quote_hilbert_relation_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol}
+private theoremₛ quote_hilbert_relation_weaken_bound_at
+    {σ} [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced}
     (relation : σ.RelSymbol)
     (arguments : Arguments σ (prefixContext ++ rest) free
       (σ.relDomain relation)) :
@@ -821,11 +816,11 @@ private theorem quote_hilbert_relation_weaken_bound_at
           (QuotationNumbering.relation_number relation))
         (quote_arguments_weaken_bound_at arguments)
 
-theorem quote_hilbert_formula_weaken_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext rest : SortContext σ}
-    {introduced : σ.SortSymbol}
-    (formula : Formula σ (prefixContext ++ rest) free) :
+theoremₛ quote_hilbert_formula_weaken_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext rest}
+    {introduced}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,

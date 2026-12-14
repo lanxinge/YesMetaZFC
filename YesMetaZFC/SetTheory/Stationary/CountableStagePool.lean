@@ -27,7 +27,7 @@ private set_predicate ct_pool_native_d / ct_pool_m (w C T F B H x) in M satisfie
     rd_entry0_sat_l(i, Q, T) ∧ (∃ D ∈ F,
     ∀ d ∈ B, d ∈ x ↔ (∃ p ∈ H, p ∈ Q ∧ rd_entry0_sat_l(d, p, D))))⟫
 
-private theorem ct_pool_sat_l (z : Extensional E) {n} (σ : Env E n) (w C T F B H x : Term n) :
+private theoremₛ ct_pool_sat_l (z : Extensional E) {n} (σ : Env E n) (w C T F B H x : Term n) :
     Formula.satisfies σ (ct_pool_m w C T F B H x) ↔
       Ct_pool_d (w.eval σ) (C.eval σ) (T.eval σ) (F.eval σ) (B.eval σ) (H.eval σ) (x.eval σ) := by
   simp only [ct_pool_m,Ct_pool_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
@@ -35,25 +35,22 @@ private theorem ct_pool_sat_l (z : Extensional E) {n} (σ : Env E n) (w C T F B 
     rd_entry0_sat_l z,Definitional.Term.eval_weaken]
   rfl
 
-private theorem ct_pool_choose_l (z : E.Models ZF) (w C T F B H : E.Domain) :
+private theoremₛ ct_pool_choose_l (z : E.Models ZF) (w C T F B H : E.Domain) :
     ∃ Y, ∀ x, E.mem x Y ↔ Ct_pool_d w C T F B H x := by
-  obtain_dep ⟨X,pow⟩ := ZF.exists_powerSet z B
-  let φ : UnarySchema 6 := { code := closedₛ ct_pool_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
-  let σ : Env E 6 := ⟨fun i => [w,C,T,F,B,H].get i,fun _ => B⟩
-  obtain_dep ⟨Y,law⟩ := ZF.separation_exists_d z φ σ X
-  have sat x : φ.denote σ x ↔ Ct_pool_d w C T F B H x := readₛ ct_pool_sat_l z.1 ..
-  exact ⟨Y,fun x => (law x).trans ⟨fun h => (sat x).mp h.2,fun h => ⟨(pow x).mpr h.1,(sat x).mpr h⟩⟩⟩
+  obtainₛ X, pow := ⟪𝒫(B)⟫
+  obtainₛ Y, law := ⟪x ∈ X | ct_pool_sat_l(w, C, T, F, B, H, x)⟫
+  exact ⟨Y,fun x => (law x).trans ⟨fun h => h.2,fun h => ⟨(pow x).mpr h.1,h⟩⟩⟩
 variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
 
 /-- 接受表与实际低塔子集逐项双向对应。 -/
-theorem cr_subset_table_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
+theoremₛ cr_subset_table_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {H : E.Domain} (readH : ∀ x, E.mem x H ↔ ∃ p, M.mem p K ∧ G p ∧ e p = x)
-    {B C T P₀ F : M.Domain} (powK : M.IsPowerSetOf C K) (tt : M.IsSetFunctionFromTo I T ω C)
+    {H} (readH : ∀ x, E.mem x H ↔ ∃ p, M.mem p K ∧ G p ∧ e p = x)
+    {B C T P₀ F} (powK : M.IsPowerSetOf C K) (tt : M.IsSetFunctionFromTo I T ω C)
     (readT : ∀ i Q, Rd_entry_d i Q T ↔ ∃ δ V, Rd_entry_d i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q)
     (prod : M.IsCartesianProduct I P₀ B K) (powF : M.IsPowerSetOf F P₀) :
     ∀ x, Ct_pool_d (e ω) (e C) (e T) (e F) (e B) H x ↔
@@ -108,15 +105,14 @@ theorem cr_subset_table_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     exact (readY d₀).trans ((read d₀).trans ((and_iff_right hd₀).trans (readValue _ _ d₀ ((powK _).mp (tt.output_mem_of_pairMember (tableAt s)))).symm))
 
 /-- 单一旧幂集提供全部低塔的名字界，用实际原泛型逐表求值。 -/
-theorem cr_subset_pool_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {H : E.Domain} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (B : M.Domain) :
+theoremₛ cr_subset_pool_l (h)
+    (z : E.Models ZF) (e inj full)
+    {H} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (B : M.Domain) :
     ∃ Y, ∀ x, E.mem x Y ↔ ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B x := by
   obtain_dep ⟨D,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
-  obtain ⟨P₀,prod⟩ := ZF.exists_cartesianProduct Z I B K
-  obtain_dep ⟨F,powF⟩ := ZF.exists_powerSet Z P₀
-  obtain ⟨H₀,inter⟩ := KP.intersection_exists_d (ZF.modelsKP z) H (e K)
+  obtainₛ P₀, prod := ⟪B × K⟫ using I
+  obtainₛ F, powF := ⟪𝒫(P₀)⟫
+  obtainₛ H₀, inter := ⟪z ∈ H | z ∈ ⌜(e K)⌝ₛ⟫
   have hit x : E.mem x H₀ ↔ ∃ p, M.mem p K ∧ G p ∧ e p = x := by
     constructor
     · intro hx
@@ -128,8 +124,8 @@ theorem cr_subset_pool_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   exact ⟨Y,fun x => (read x).trans (cr_subset_table_l hZFC h z e inj full hit powK tt readT prod powF x)⟩
 
 /-- 用 O11 的受限迹在 P 内形成同一低塔子集池。 -/
-theorem cr_subset_pool_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (ei : Function.Injective e)
+theoremₛ cr_subset_pool_in_p_l (h)
+    (z : E.Models ZF) (e) (ei : Function.Injective e)
     (ef : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {B : M.Domain} (wW : M.mem ω W) (bW : M.mem B W) (lim : M.IsLimitOrdinal m)
     {V : E.Domain} (tr : E.TransitiveSet V) (fixed : E.MemberSubset (e W) V)
@@ -144,12 +140,12 @@ theorem cr_subset_pool_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   have ev := image_entry_iff_l v vi vf (KP.exists_pair (ZF.modelsKP zV)) z.1
   let put (a : M.Domain) (ha : M.mem a W) : S.Domain := ⟨e a,fixed _ ((image_member_l e ei ef).mpr ha)⟩
   obtain_dep ⟨C,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
-  obtain ⟨P₀,prod⟩ := ZF.exists_cartesianProduct Z I B K
-  obtain_dep ⟨F,powF⟩ := ZF.exists_powerSet Z P₀
+  obtainₛ P₀, prod := ⟪B × K⟫ using I
+  obtainₛ F, powF := ⟪𝒫(P₀)⟫
   have kW := ZF.v_mem_l I Z h.boundRank h.rank h.below
   have cW := v_power_mem_l I h.rank lim kW powK
   have fW := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim bW kW prod) powF
-  obtain_dep ⟨A,prodT⟩ := ZF.exists_cartesianProduct Z I ω C
+  obtainₛ A, prodT := ⟪ω × C⟫ using I
   have tW := v_subset_mem_l I h.rank (ZF.v_product_mem_l I Z h.rank lim wW cW prodT)
     (fun a ha => by
       obtain_dep ⟨i,Q,pair⟩ := tt.1.1 a ha
@@ -183,15 +179,8 @@ theorem cr_subset_pool_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       let i₀ : S.Domain := ⟨i,tr (e ω) w.property i iw⟩
       let Q₀ : S.Domain := ⟨Q,tr (e C) c.property Q Qc⟩
       let D₀ : S.Domain := ⟨D,tr (e F) f.property D Df⟩
-      let φ : UnarySchema 3 := {
-        code := closedₛ Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))) }
-      let σ : Env S 3 := ⟨fun i => [H₀,Q₀,D₀].get i,fun _ => H₀⟩
-      have sat d : φ.denote σ d ↔ ∃ p, S.mem p H₀ ∧ S.mem p Q₀ ∧ Rd_entry_d d p D₀ := by
-        simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-          Formula.satisfies_mem_iff,rd_entry0_sat_l zV.1]
-        rfl
-      obtain ⟨x₀,sep⟩ := ZF.separation_exists_d zV φ σ b
-      have value d := (sep d).trans (and_congr_right fun _ => (sat d).trans (lookup d Q₀ D₀))
+      obtainₛ x₀, sep := ⟪d ∈ b | ∃ p ∈ H₀, p ∈ Q₀ ∧ rd_entry0_sat_l(d, p, D₀)⟫
+      have value d := (sep d).trans (and_congr_right fun _ => lookup d Q₀ D₀)
       have same : v x₀ = x := z.1.eq_of_same_members _ _ fun d => by
         constructor
         · intro hd
@@ -202,12 +191,12 @@ theorem cr_subset_pool_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
           let d₀ : S.Domain := ⟨d,tr (e B) b.property d (sub d hd)⟩
           exact (value d₀).mpr ⟨sub d hd,(readX d (sub d hd)).mp hd⟩
       have hx : S.mem x₀ Y := (read x₀).mpr ⟨fun d hd => ((value d).mp hd).1,i₀,iw,Q₀,Qc,(ev i₀ Q₀ t).mpr iq,
-        D₀,Df,fun d hd => (sep d).trans ((and_iff_right hd).trans (sat d))⟩
+        D₀,Df,fun d hd => (sep d).trans (and_iff_right hd)⟩
       exact same ▸ hx
   exact ⟨v Y,Y.property,fun x => (law x).trans (cr_subset_table_l hZFC h z e ei ef hit powK tt readT prod powF x)⟩
 
 /-- 原低塔子集的接受表在更高的实际低塔中解释出逐成员相同的集合。 -/
-theorem Ct_subset_at_d.raise_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
+theoremₛ Ct_subset_at_d.raise_l (h)
     {e : M.Domain → E.Domain} {s t : Cr_stage_m Z ω η} {B : M.Domain} {x : E.Domain}
     (hx : Ct_subset_at_d Z e G s B x) (st : M.mem s.height t.height) :
     Ct_subset_at_d Z e G t B x := by
@@ -221,9 +210,9 @@ theorem Ct_subset_at_d.raise_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G
   let ot := ct_order_l Z t.carrier t.order
   let gs := h.low_generic_l hZFC s
   let gt := h.low_generic_l hZFC t
-  obtain_dep ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I B s.conditions
+  obtainₛ D, prod := ⟪B × s.conditions⟫ using I
   obtain_dep ⟨F,hF,old⟩ := (ct_subset_tables_l Z prod (fun _ h => h) os gs j gnd).1 y ys
-  obtain_dep ⟨C,pr⟩ := ZF.exists_cartesianProduct Z I B t.conditions
+  obtainₛ C, pr := ⟪B × t.conditions⟫ using I
   obtain_dep ⟨b,hb⟩ := gt.inhabited
   obtain_dep ⟨k,checks,_,_⟩ := check_map_l ot Z gt hb
   have base d := (gval_check_map_l ot Z gt hb k checks d (k d)).mpr rfl

@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 在同一普通历史中，源零集的末像避开每个拥有原后继步的源临界点。
     证明用原后继滤子的正性和同一条末腿的种子读取式。 -/
-theorem cl_history_terminal_null_l {ω z c X R k J P α T N G H β κ p f Jβ A B : M.Domain}
+theoremₛ cl_history_terminal_null_l {ω z c X R k J P α T N G H β κ p f Jβ A B}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R k J P)
     (h : Co_trans_history_d Z ω z c k J α T N G H) (kα : M.mem κ α)
     (lim : M.IsLimitOrdinal κ) (βκ : M.mem β κ)
@@ -19,7 +19,7 @@ theorem cl_history_terminal_null_l {ω z c X R k J P α T N G H β κ p f Jβ A 
     (pj : Rd_entry_d J Jβ p) (bf : It_map_d G β κ f) (AB : Rd_entry_d A B f)
     (AJ : M.mem A Jβ) :
     ¬ M.mem β B := by
-  obtain_dep ⟨s,ss⟩ := KP.exists_successor K β
+  obtainₛ s, ss := ⟪succₛ(β)⟫
   have sκ : M.mem s κ := by
     obtain_dep ⟨t,tκ,βt⟩ := lim.2.2 β βκ
     have st : M.MemberSubset s t := fun x xs =>

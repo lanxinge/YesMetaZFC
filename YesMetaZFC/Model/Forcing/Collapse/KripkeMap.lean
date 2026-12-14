@@ -9,7 +9,7 @@ import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Descriptive.Tree.RetractionFixed
 import YesMetaZFC.SetTheory.Descriptive.Topology.Topology
 import YesMetaZFC.Model.Forcing.Boolean.DenseMap
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 坍缩名字的内部判值反链
 
@@ -32,18 +32,11 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 include hZFC O
 
-theorem old_value_antichain_l (name : Fn_name_d M B R z a T w f)
+theoremₛ old_value_antichain_l (name : Fn_name_d M B R z a T w f)
     (hb : M.mem b B) (ha : Below_d M B R z a b) (hT : Check_d M b D T) (hw : Check_d M b X w)
-    {p i : M.Domain} (hp : Below_d M B R z p a) (hi : M.mem i D) :
+    {p i} (hp : Below_d M B R z p a) (hi : M.mem i D) :
     ∃ A, Ac_decide_d B R z b f p X i A := by
-  let ρ : Env M 7 := ⟨fun j => [B,R,z,b,f,i,X].get j,fun _ => b⟩
-  let φ : UnarySchema 7 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 8))
-    (old_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) (.bound 7) .newest)) }
-  obtain_dep ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ B
-  have member q : M.mem q E ↔ M.mem q B ∧ ∃ x, M.mem x X ∧ Old_value_d M B R z b f q i x := by
-    apply (members q).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,old_value_sat_l hZFC.1]
-    rfl
+  obtainₛ E, member := ⟪q ∈ B | ∃ x ∈ X, Old_value_d(B, R, z, b, f, q, i, x)⟫
   have dense := old_value_dense_l O hZF name hb ha hT hw hi
   obtain_dep ⟨A,antichain,bound,maximal⟩ := antichain_dense_l hZFC O hp.1 (D := E) (by
     intro q hq
@@ -51,12 +44,11 @@ theorem old_value_antichain_l (name : Fn_name_d M B R z a T w f)
     exact ⟨r,hr,(member r).mpr ⟨hr.1,value⟩⟩)
   exact ⟨A,antichain,(fun q hq => ⟨(bound q hq).2,((member q).mp (bound q hq).1).2⟩),maximal⟩
 
-theorem old_value_antichains_l (name : Fn_name_d M B R z a T w f)
-    (hb : M.mem b B) (ha : Below_d M B R z a b) (hT : Check_d M b D T) (hw : Check_d M b X w)
-    {p : M.Domain} (hp : Below_d M B R z p a) :
+theoremₛ old_value_antichains_l (name hb ha hT hw)
+    .. (hp) :
     ∃ P H, M.IsPowerSetOf P B ∧ M.IsSetFunctionFromTo I H D P ∧
       ∀ i A, Entry_d M i A H → Ac_decide_d B R z b f p X i A := by
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet hZF B
+  obtainₛ P, power := ⟪𝒫(B)⟫
   let ρ : Env M 7 := ⟨fun j => [B,R,z,b,f,p,X].get j,fun _ => b⟩
   let φ : BinarySchema 7 := {
     code := closedₛ ac_decide_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
@@ -80,7 +72,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF) {B R z a b T w f D X : M.Domain
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 include O
 
-theorem Ac_decide_d.label_l {p i A : M.Domain} (row : Ac_decide_d B R z b f p X i A)
+theoremₛ Ac_decide_d.label_l {p i A} (row : Ac_decide_d B R z b f p X i A)
     (name : Fn_name_d M B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hp : Below_d M B R z p a) : ∃ F, M.IsSetFunctionFromTo I F A X ∧
       (∀ q x, Entry_d M q x F ↔ M.mem q A ∧ M.mem x X ∧ Old_value_d M B R z b f q i x) ∧
@@ -92,15 +84,13 @@ theorem Ac_decide_d.label_l {p i A : M.Domain} (row : Ac_decide_d B R z b f p X 
   have sat q x : φ.denote ρ q x ↔ M.mem x X ∧ Old_value_d M B R z b f q i x := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,old_value_sat_l hZF.1]
     rfl
-  obtain_dep ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := X)
-    (fun q hq => ((row.2.1 q hq).2).imp fun x hx => (sat q x).mpr hx)
-    (fun q hq x y hx hy => old_value_unique_l O hZF name ha.1 hb
+  obtainₛ F, fn, graph := ⟪q ∈ A ↦ x ∈ X | sat(q, x)⟫ using I
+  case total => exact fun q hq => (row.2.1 q hq).2
+  case unique =>
+    exact fun q hq x y hx hy => old_value_unique_l O hZF name ha.1 hb
       (below_trans_l O ha.1 (row.2.1 q hq).1 hp)
       (below_trans_l O hb (below_trans_l O ha.1 (row.2.1 q hq).1 hp) ha)
-      ((sat q x).mp hx).2 ((sat q y).mp hy).2)
-    (fun q x _ hx => ((sat q x).mp hx).1)
-  have graph q x : Entry_d M q x F ↔ M.mem q A ∧ M.mem x X ∧ Old_value_d M B R z b f q i x :=
-    (values q x).trans (and_congr_right fun _ => sat q x)
+      hx.2 hy.2
   refine ⟨F,fn,graph,fun q x hq value => ?_⟩
   obtain_dep ⟨r,hr,s,hs,sr⟩ := row.2.2 q hq
   obtain_dep ⟨y,hy,ry⟩ := fn.2.2 r hr
@@ -115,9 +105,9 @@ variable (hZFC : M.Models ZFC)
 include hZFC
 
 /-- 源集与每行反链均不超过 μ 时，被迫满射的旧目标也不超过 μ。 -/
-theorem onto_antichains_bound_l {ω μ p P H : M.Domain} (hω : M.IsOmega ω) (hμ : M.IsInfiniteCardinal I ω μ)
-    (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
-    (hT : Check_d M b D T) (hw : Check_d M b X w) (hp : Below_d M B R z p a)
+theoremₛ onto_antichains_bound_l {ω μ p P H} (hω : M.IsOmega ω) (hμ : M.IsInfiniteCardinal I ω μ)
+    (name : Onto_name_d B R z a T w f) (hb ha)
+    (hT : Check_d M b D T) (hw : Check_d M b X w) (hp)
     (source : M.CardinalLessOrEqual I D μ) (rows : M.IsSetFunctionFromTo I H D P)
     (decide : ∀ i A, Entry_d M i A H → Ac_decide_d B R z b f p X i A)
     (sizes : ∀ i A, Entry_d M i A H → M.CardinalLessOrEqual I A μ) : M.CardinalLessOrEqual I X μ := by
@@ -130,7 +120,7 @@ theorem onto_antichains_bound_l {ω μ p P H : M.Domain} (hω : M.IsOmega ω) (h
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       below_sat_l M hZF.1,old_value_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨W,product⟩ := ZF.exists_cartesianProduct hZF I μ μ
+  obtainₛ W, product := ⟪μ × μ⟫ using I
   have bound : M.CardinalLessOrEqual I X W := ZFC.cover_bound_l I hZFC φ ρ source product (by
     intro i hi Y member
     obtain_dep ⟨A,_,ia⟩ := rows.2.2 i hi
@@ -148,16 +138,14 @@ theorem onto_antichains_bound_l {ω μ p P H : M.Domain} (hω : M.IsOmega ω) (h
     intro x hx
     obtain_dep ⟨q,hq,i,hi,value⟩ := onto_old_dense_l O hZF name hb ha hT hw hx p hp
     exact ⟨i,hi,(sat i x).mpr ⟨q,hq,value⟩⟩)
-  obtain_dep ⟨id,hid⟩ := ZF.exists_identityBijection hZF I μ
+  obtainₛ id, hid := ⟪idₛ(μ)⟫ using I
   obtain_dep ⟨j,hj⟩ := ZF.infinite_product_l I hZF hω hμ ⟨id,hid.1⟩ ⟨id,hid.1⟩ product
   obtain_dep ⟨k,hk⟩ := bound
   balance [ZF.exists_compositionInjection]
 
 /-- 真正坍缩的每个正锥都有超出任意固定较小无限基数界的实际内部反链。 -/
-theorem onto_antichain_unbounded_l {ω μ p : M.Domain} (hω : M.IsOmega ω) (hμ : M.IsInfiniteCardinal I ω μ)
-    (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
-    (hT : Check_d M b D T) (hw : Check_d M b X w) (hp : Below_d M B R z p a)
-    (source : M.CardinalLessOrEqual I D μ) (large : ¬ M.CardinalLessOrEqual I X μ) :
+theoremₛ onto_antichain_unbounded_l .. (hω hμ)
+    (name : Onto_name_d B R z a T w f) (hb ha hT hw hp source) (large : ¬ M.CardinalLessOrEqual I X μ) :
     ∃ A, Antichain_d M B R z A ∧ (∀ q, M.mem q A → Below_d M B R z q p) ∧ ¬ M.CardinalLessOrEqual I A μ := by
   classical
   obtain_dep ⟨P,H,_,rows,decide⟩ := old_value_antichains_l hZFC O name.1 hb ha hT hw hp
@@ -185,7 +173,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ collapse_antichain_l {B R z a b T w f ω κ p} (O : Cond_order_d M B R z)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
     (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w) (hp : Below_d M B R z p a) :
@@ -209,7 +197,7 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
   · obtain_dep ⟨i,A,ia,large⟩ := big
     exact finish (decide i A ia).1 (fun q hq => ((decide i A ia).2.1 q hq).1) large
   have noBig i A (ia : Entry_d M i A H) : ¬ M.CardinalLessOrEqual I κ A := fun large => big ⟨i,A,ia,large⟩
-  obtain_dep ⟨id,hid⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
   have infω : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I hZF hω,id,hid.1⟩
   obtain_dep ⟨S,antiS,belowS,uncountable⟩ := onto_antichain_unbounded_l hZF O hZFC hω infω name hb ha hT hw hp
     ⟨id,hid.1⟩ (ZF.cardinal_not_le_member_l I hZF hκ.1 hκ.2)
@@ -241,8 +229,8 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
     have mc := (ZF.bounded_compare_l I hZF hκ.1.1 μκ' (small antiC)).resolve_right largeC
     exact ⟨C,(power C).mpr (fun r hr => (antiC.1 r hr).1),(sat i C).mpr ⟨q,A,iq,ia,antiC,belowC,trans am mc⟩⟩)
   have block i C (ic : Entry_d M i C G) := (sat i C).mp (block i C ic)
-  obtain_dep ⟨U,range⟩ := ZF.exists_range_of_setFunction hZF I blocks.1 blocks.2.1
-  obtain_dep ⟨A,union⟩ := KP.exists_union (ZF.modelsKP hZF) U
+  obtainₛ U, range := ⟪ranₛ(G)⟫
+  obtainₛ A, union := ⟪⋃U⟫
   have member q : M.mem q A ↔ ∃ i C, Entry_d M i C G ∧ M.mem q C := by
     apply (union q).trans
     exact ⟨fun ⟨C,hC,qC⟩ => ((range C).mp hC).elim fun i ic => ⟨i,C,ic,qC⟩,
@@ -284,10 +272,7 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
   exact trans dc (trans (ZF.exists_inclusionInjection hZF I (fun q qc => (member q).mpr ⟨i,C,ic,qc⟩)) am)
 
 /-- 任意指定的局部稠密集都含有 κ 个元素的极大反链，而非仅仅任意大的反链。 -/
-theorem collapse_dense_antichain_l {B R z a b T w f ω κ p D : M.Domain} (O : Cond_order_d M B R z)
-    (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
-    (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
-    (hT : Check_d M b ω T) (hw : Check_d M b κ w) (hp : Below_d M B R z p a)
+theoremₛ collapse_dense_antichain_l {B R z a b T w f ω κ p D} (O hω hκ size name hb ha hT hw hp)
     (dense : Dense_d M B R z (fun q => M.mem q D) p) : ∃ C F,
       Antichain_d M B R z C ∧ (∀ c, M.mem c C → M.mem c D ∧ Below_d M B R z c p) ∧
       (∀ q, Below_d M B R z q p → ∃ c, M.mem c C ∧ Cmp_d M B R z q c) ∧
@@ -295,7 +280,7 @@ theorem collapse_dense_antichain_l {B R z a b T w f ω κ p D : M.Domain} (O : C
   obtain_dep ⟨A,J,anti,below,bij⟩ := collapse_antichain_l hZFC O hω hκ size name hb ha hT hw hp
   obtain_dep ⟨C,G,antiC,bound,maximal,inj,_⟩ := antichain_refine_l hZFC O hp.1 dense anti below
   have lower := ZF.exists_compositionInjection hZF I bij.1 inj
-  obtain_dep ⟨K,inc⟩ := ZF.exists_inclusionInjection hZF I (fun c hc => (antiC.1 c hc).1)
+  obtainₛ K, inc := ⟪C ↪ B⟫ using I via (fun c hc => (antiC.1 c hc).1)
   obtain_dep ⟨L,lim⟩ := size
   have upper := ZF.exists_compositionInjection hZF I inc lim
   obtain_dep ⟨F,bijection⟩ := ZF.equinumerous_of_cardinalLessOrEqual hZF I lower upper
@@ -323,19 +308,14 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 include O
 
-theorem kr_step_l (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
+theoremₛ kr_step_l (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
     (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w) (enum : M.IsSetFunctionFromTo I E κ B)
-    {p n : M.Domain} (hp : Below_d M B R z p a) (hn : M.mem n ω) : ∃ A F,
+    {p n} (hp : Below_d M B R z p a) (hn : M.mem n ω) : ∃ A F,
       Antichain_d M B R z A ∧ (∀ c, M.mem c A → Below_d M B R z c p ∧ Kr_decide_d B R z b f E n c) ∧
       (∀ q, Below_d M B R z q p → ∃ c, M.mem c A ∧ Cmp_d M B R z q c) ∧ M.IsSetBijectionFromTo I F κ A := by
   classical
-  let ρ : Env M 7 := ⟨fun i => [B,R,z,b,f,E,n].get i,fun _ => p⟩
-  let φ : UnarySchema 7 := {
-    code := closedₛ kr_decide_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
-  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
-  have member c : M.mem c D ↔ M.mem c B ∧ Kr_decide_d B R z b f E n c :=
-    (members c).trans (and_congr_right fun _ => readₛ kr_decide_sat_l hZFC.1 ..)
+  obtainₛ D, member := ⟪c ∈ B | Kr_decide_d(B, R, z, b, f, E, n, c)⟫
   have dense : Dense_d M B R z (fun c => M.mem c D) p := by
     intro q hq
     obtain_dep ⟨r,hr,α,hα,value⟩ := old_value_dense_l O hZF name.1 hb ha hT hw hn q (below_trans_l O ha.1 hq hp)
@@ -373,7 +353,7 @@ set_predicate Kr_branch_formula_d / kr_branch_m (B R z b f E κ n p F) in M usin
     cmp_sat_l(B, R, z, q, r) → Formula.satisfies_extensionalEq_iff_eq(α, β)) ∧
     (∀ r, below_sat_l(B, R, z, r, p) → ∃ α q, entry_sat_l(α, q, F) ∧ cmp_sat_l(B, R, z, r, q))⟫
 
-theorem kr_branch_sat_l {d} (ρ : Env M d) (B R z b f E κ n p F : Term d) :
+theoremₛ kr_branch_sat_l {d} (ρ : Env M d) (B R z b f E κ n p F : Term d) :
     Formula.satisfies ρ (kr_branch_m B R z b f E κ n p F) ↔
       Kr_branch_d hZF (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (E.eval ρ)
         (κ.eval ρ) (n.eval ρ) (p.eval ρ) (F.eval ρ) := by
@@ -383,21 +363,19 @@ theorem kr_branch_sat_l {d} (ρ : Env M d) (B R z b f E κ n p F : Term d) :
     Formula.satisfies_isFunctionFromTo_iff I hZF.1,Definitional.Term.eval_weaken]
   exact ⟨fun h => ⟨h.1,h.2.1,h.2.2.1,h.2.2.2⟩,fun h => ⟨h.function,h.below,h.separate,h.maximal⟩⟩
 
-theorem kr_factory_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ kr_factory_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Cond_order_d M B R z)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
     (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w) (enum : M.IsSetFunctionFromTo I E κ B) :
     ∃ C S P H, (∀ p, M.mem p C ↔ Below_d M B R z p a) ∧ M.IsCartesianProduct I S ω C ∧
       M.IsSetFunctionFromTo I H S P ∧ ∀ s F n p, Entry_d M s F H → (I).Codes s n p →
         Kr_branch_d hZF B R z b f E κ n p F := by
-  let ρ₀ : Env M 4 := ⟨fun i => [B,R,z,a].get i,fun _ => a⟩
-  let ψ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain_dep ⟨C,members⟩ := ZF.separation_exists_d hZF ψ ρ₀ B
+  obtainₛ C, members := ⟪p ∈ B | Below_d(B, R, z, p, a)⟫
   have cone p : M.mem p C ↔ Below_d M B R z p a :=
-    ((members p).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
-  obtain_dep ⟨S,states⟩ := ZF.exists_cartesianProduct hZF I ω C
-  obtain_dep ⟨W,product⟩ := ZF.exists_cartesianProduct hZF I κ B
-  obtain_dep ⟨P,power⟩ := ZF.exists_powerSet hZF W
+    (members p).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+  obtainₛ S, states := ⟪ω × C⟫ using I
+  obtainₛ W, product := ⟪κ × B⟫ using I
+  obtainₛ P, power := ⟪𝒫(W)⟫
   let ρ : Env M 7 := ⟨fun i => [B,R,z,b,f,E,κ].get i,fun _ => b⟩
   let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ n p,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ,n,p) ∧
@@ -453,13 +431,13 @@ set_predicate Kr_next_d / kr_next_m (H s α t) in M :=
 variable (hZF : M.Models ZF) {B R z a b f E ω κ C S P H : M.Domain}
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem a B)
+theoremₛ kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem a B)
     (cone : ∀ p, M.mem p C ↔ Below_d M B R z p a) (states : M.IsCartesianProduct I S ω C)
     (factory : M.IsSetFunctionFromTo I H S P)
     (branches : ∀ s F n p, Entry_d M s F H → (I).Codes s n p → Kr_branch_d hZF B R z b f E κ n p F) :
     ∃ D K, M.IsCartesianProduct I D S κ ∧ M.IsSetFunctionFromTo I K D S ∧
       ∀ v t, Entry_d M v t K ↔ M.mem v D ∧ ∃ s α, (I).Codes v s α ∧ Kr_next_d H s α t := by
-  obtain_dep ⟨D,inputs⟩ := ZF.exists_cartesianProduct hZF I S κ
+  obtainₛ D, inputs := ⟪S × κ⟫ using I
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
   let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ s α,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,s,α) ∧ ⌜kr_next_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,s,α,⌜(.newest : Term 3)⌝ₛ)⟫ }
@@ -475,7 +453,8 @@ theorem kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem
     have hm : M.mem m ω := succ'.eq hZF.1 succ ▸ hm
     have qa := below_trans_l O ha ((branches s F n p sF pair).below α q αq).1 ((cone p).mp hp)
     exact (states t).mpr ⟨m,hm,q,(cone q).mpr qa,out⟩
-  obtain_dep ⟨K,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := S) (by
+  obtainₛ K, fn, values := ⟪v ∈ D ↦ t ∈ S | sat(v, t)⟫ using I
+  case total =>
     intro v hv
     obtain_dep ⟨s,hs,α,hα,input⟩ := (inputs v).mp hv
     obtain_dep ⟨n,hn,p,_,pair⟩ := (states s).mp hs
@@ -483,10 +462,11 @@ theorem kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem
     obtain_dep ⟨q,_,αq⟩ := (branches s F n p sF pair).function.2.2 α hα
     obtain_dep ⟨m,succ,_⟩ := hω.1.2 n hn
     obtain_dep ⟨t,out⟩ := (I).total m q
-    exact ⟨t,(sat v t).mpr ⟨s,α,input,n,p,m,F,q,pair,succ,sF,αq,out⟩⟩) (by
+    exact ⟨t,⟨s,α,input,n,p,m,F,q,pair,succ,sF,αq,out⟩⟩
+  case unique =>
     intro v _ t u ht hu
-    obtain_dep ⟨s,α,input,n,p,m,F,q,pair,succ,sF,αq,out⟩ := (sat v t).mp ht
-    obtain_dep ⟨s',α',input',n',p',m',F',q',pair',succ',sF',αq',out'⟩ := (sat v u).mp hu
+    obtain_dep ⟨s,α,input,n,p,m,F,q,pair,succ,sF,αq,out⟩ := ht
+    obtain_dep ⟨s',α',input',n',p',m',F',q',pair',succ',sF',αq',out'⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective input input'
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have mm := succ.eq hZF.1 succ'
@@ -495,19 +475,18 @@ theorem kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem
     subst F'
     have qq := (branches s F n p sF pair).function.1.2 α q q' αq αq'
     subst q'
-    exact (I).unique out out') (by
+    exact (I).unique out out'
+  case bound =>
     intro v t hv ht
-    obtain_dep ⟨s,α,input,step⟩ := (sat v t).mp ht
+    obtain_dep ⟨s,α,input,step⟩ := ht
     obtain_dep ⟨s',hs,α',_,input'⟩ := (inputs v).mp hv
     obtain ⟨rfl,rfl⟩ := (I).injective input input'
-    balance [typed])
-  exact ⟨D,K,inputs,fn,fun v t => (values v t).trans (and_congr_right fun _ => sat v t)⟩
+    balance [typed]
+  exact ⟨D,K,inputs,fn,values⟩
 
 /-- 由一个实际工厂直接收集全部内部有限历史的状态求值表。 -/
-theorem kr_history_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem a B) (hz : a ≠ z)
-    (hk : ∃ α, M.mem α κ) (cone : ∀ p, M.mem p C ↔ Below_d M B R z p a)
-    (states : M.IsCartesianProduct I S ω C) (factory : M.IsSetFunctionFromTo I H S P)
-    (branches : ∀ s F n p, Entry_d M s F H → (I).Codes s n p → Kr_branch_d hZF B R z b f E κ n p F) :
+theoremₛ kr_history_l (O hω ha) (hz : a ≠ z)
+    (hk : ∃ α, M.mem α κ) (cone states factory branches) :
     ∃ D K F o r π, M.IsCartesianProduct I D S κ ∧ M.IsSetFunctionFromTo I K D S ∧
       (∀ v t, Entry_d M v t K ↔ M.mem v D ∧ ∃ s α, (I).Codes v s α ∧ Kr_next_d H s α t) ∧
       Fseq_space_d I ω κ F ∧ (∀ x, ¬ M.mem x o) ∧ (I).Codes r o a ∧
@@ -533,21 +512,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem kr_run_index_l {ω S H D K o r f G : M.Domain} (hω : M.IsOmega ω)
-    (empty : ∀ x, ¬ M.mem x o) {a : M.Domain} (initial : (I).Codes r o a)
+theoremₛ kr_run_index_l {ω S H D K o r f G} (hω : M.IsOmega ω)
+    (empty : ∀ x, ¬ M.mem x o) {a} (initial : (I).Codes r o a)
     (edges : ∀ v t, Entry_d M v t K ↔ M.mem v D ∧ ∃ s α, (I).Codes v s α ∧ Kr_next_d H s α t)
     (run : Hr_run_d ω S K r f G) : ∀ n, M.mem n ω → ∀ t, Entry_d M n t G → ∃ q, (I).Codes t n q := by
-  let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
-  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ t,
-    ⌜entry_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,t,⌜(.bound 1 : Term 2)⌝ₛ) →
-      ∃ q, ⌜kpair_m⌝ₚ(t,⌜(.newest : Term 2)⌝ₛ,q)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ t, Entry_d M n t G → ∃ q, (I).Codes t n q := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_exists_iff,entry_sat_l M hZF.1,kpair_sat_l M hZF.1,Definitional.Term.eval_weaken]
-    rfl
   apply hω.induction
-  · obtain_dep ⟨A,member⟩ := ZF.separation_exists_d hZF φ ρ ω
-    exact ⟨A,fun n => (member n).trans (and_congr_right fun _ => sat n)⟩
+  · obtainₛ A, member := ⟪n ∈ ω | ∀ t, entry_sat_l(n, t, G) → ∃ q, KPair_d(t, n, q)⟫
+    exact ⟨A,member⟩
   · intro e he t et
     have eo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (empty x))
     have tr := (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 e t r et (run.2.1 e he)
@@ -561,9 +532,7 @@ theorem kr_run_index_l {ω S H D K o r f G : M.Domain} (hω : M.IsOmega ω)
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     exact ⟨u,(next.eq hZF.1 succ) ▸ output⟩
 
-theorem Hr_eval_d.kr_index_l {ω κ S H D K o r s t a : M.Domain} (hω : M.IsOmega ω)
-    (empty : ∀ x, ¬ M.mem x o) (initial : (I).Codes r o a)
-    (edges : ∀ v t, Entry_d M v t K ↔ M.mem v D ∧ ∃ s α, (I).Codes v s α ∧ Kr_next_d H s α t)
+theoremₛ Hr_eval_d.kr_index_l {ω κ S H D K o r s t a} (hω empty initial edges)
     (eval : Hr_eval_d hZF ω κ S K r s t) : ∃ n q, M.mem n ω ∧ M.IsDomainOf I n s ∧ (I).Codes t n q := by
   obtain_dep ⟨n,f,G,hn,fn,cut,run,nt⟩ := eval
   obtain_dep ⟨q,pair⟩ := kr_run_index_l hZF hω empty initial edges run n hn t nt
@@ -592,7 +561,7 @@ structure Kr_tree_d (B R z a b f E ω κ F Γ : M.Domain) : Prop where
     Kr_branch_d hZF B R z b f E κ n q J ∧ ∀ t α r, M.mem t F → Fseq_end_d I ω t s α →
       (Entry_d M t r Γ ↔ Entry_d M α r J)
 
-theorem kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Cond_order_d M B R z)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
     (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w) (enum : M.IsSetFunctionFromTo I E κ B) :
@@ -612,21 +581,24 @@ theorem kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E : M.Domain} (O 
     obtain_dep ⟨n',_,q',hq,pair'⟩ := (states t).mp (fn.output_mem_of_pairMember st)
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     exact hq
-  obtain_dep ⟨Γ,map,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := B) (by
+  obtainₛ Γ, map, graph := ⟪s ∈ F ↦ q ∈ B | sat(s, q)⟫ using I
+  case total =>
     intro s hs
     obtain_dep ⟨t,ht,st⟩ := fn.2.2 s hs
     obtain_dep ⟨n,_,q,_,pair⟩ := (states t).mp ht
-    exact ⟨q,(sat s q).mpr ⟨t,n,st,pair⟩⟩) (by
+    exact ⟨q,⟨t,n,st,pair⟩⟩
+  case unique =>
     intro s _ p q hp hq
-    obtain_dep ⟨t,n,st,pair⟩ := (sat s p).mp hp
-    obtain_dep ⟨u,m,su,pair'⟩ := (sat s q).mp hq
+    obtain_dep ⟨t,n,st,pair⟩ := hp
+    obtain_dep ⟨u,m,su,pair'⟩ := hq
     have eq := fn.1.2 s t u st su
-    exact ((I).injective pair (eq.symm ▸ pair')).2) (by
+    exact ((I).injective pair (eq.symm ▸ pair')).2
+  case bound =>
     intro s q _ hq
-    obtain_dep ⟨t,n,st,pair⟩ := (sat s q).mp hq
-    exact ((cone q).mp (bound st pair)).1)
+    obtain_dep ⟨t,n,st,pair⟩ := hq
+    exact ((cone q).mp (bound st pair)).1
   have graph s q : Entry_d M s q Γ ↔ M.mem s F ∧ ∃ t n, Entry_d M s t π ∧ (I).Codes t n q :=
-    (graph s q).trans (and_congr_right fun _ => sat s q)
+    graph s q
   refine_pack ⟨F,Γ,space,map,?_,?_,?_⟩
   · intro s q sq
     obtain_dep ⟨_,t,n,st,pair⟩ := (graph s q).mp sq
@@ -677,23 +649,14 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 variable {B R z a b f E ω κ F Γ : M.Domain} (O : Cond_order_d M B R z) (hω : M.IsOmega ω)
 include O hω
 
-theorem Kr_tree_d.level_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ) :
+theoremₛ Kr_tree_d.level_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ) :
     ∀ n, M.mem n ω → ∀ q, Below_d M B R z q a → ∃ s c,
       M.IsSetFunctionFromTo I s n κ ∧ Entry_d M s c Γ ∧ Cmp_d M B R z q c := by
-  let ρ : Env M 6 := ⟨fun i => [B,R,z,a,κ,Γ].get i,fun _ => a⟩
-  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪∀ q,
-    ⌜below_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ,⌜(.bound 2 : Term 7)⌝ₛ,⌜(.bound 3 : Term 7)⌝ₛ,q,⌜(.bound 4 : Term 7)⌝ₛ) → ∃ s c,
-    ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(s,⌜(.newest : Term 7)⌝ₛ,⌜(.bound 5 : Term 7)⌝ₛ) ∧
-    ⌜entry_m⌝ₚ(s,c,⌜(.bound 6 : Term 7)⌝ₛ) ∧ ⌜cmp_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ,⌜(.bound 2 : Term 7)⌝ₛ,⌜(.bound 3 : Term 7)⌝ₛ,q,c)⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ q, Below_d M B R z q a → ∃ s c,
-      M.IsSetFunctionFromTo I s n κ ∧ Entry_d M s c Γ ∧ Cmp_d M B R z q c := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,below_sat_l M hZF.1,entry_sat_l M hZF.1,
-      cmp_sat_l M hZF.1,Formula.satisfies_isFunctionFromTo_iff I hZF.1,Definitional.Term.eval_weaken]
-    rfl
   apply hω.induction
-  · obtain_dep ⟨A,member⟩ := ZF.separation_exists_d hZF φ ρ ω
-    exact ⟨A,fun n => (member n).trans (and_congr_right fun _ => sat n)⟩
+  · obtainₛ A, member := ⟪n ∈ ω |
+      ∀ q, Below_d(B, R, z, q, a) → ∃ s c, s :[_] n ⟶ κ ∧
+        entry_sat_l(s, c, Γ) ∧ Cmp_d(B, R, z, q, c)⟫ using I
+    exact ⟨A,member⟩
   · intro e empty q hq
     exact_pack ⟨e,a,ds_empty_fun_l I empty,tree.root e empty,q,below_refl_l O hq.1 hq.2.1,hq.2.2⟩
   · intro n hn ih m succ q hq
@@ -712,13 +675,13 @@ theorem Kr_tree_d.level_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ) :
       v,below_trans_l O hq.1 vu uq,vd⟩
 
 omit O in
-theorem Kr_tree_d.decision_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
-    {s c n m : M.Domain} (sc : Entry_d M s c Γ) (sn : M.IsSetFunctionFromTo I s m κ)
+theoremₛ Kr_tree_d.decision_l (tree)
+    {s c n m} (sc : Entry_d M s c Γ) (sn : M.IsSetFunctionFromTo I s m κ)
     (hn : M.mem n ω) (succ : M.SuccessorOf m n) : Kr_decide_d B R z b f E n c := by
   obtain_dep ⟨m',hm,sm⟩ := (tree.space s).mp (tree.function.input_mem_of_pairMember sc)
   have eq := sm.2.1.eq hZF.1 sn.2.1
   subst m'
-  obtain_dep ⟨t,cut⟩ := ZF.exists_restriction hZF I s n
+  obtainₛ t, cut := ⟪s ↾ n⟫ using I
   have tn := cut.isSetFunctionFromTo sn (fun i hi => (succ i).mpr (Or.inl hi))
   obtain_dep ⟨α,hα,nα⟩ := sn.2.2 n succ.predecessor_mem
   have end' : Fseq_end_d I ω s t α := ⟨m,n,⟨hm,hω.members_areOrdinals (ZF.modelsKP hZF) m hm,sn.1,sn.2.1⟩,
@@ -727,8 +690,8 @@ theorem Kr_tree_d.decision_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
   obtain_dep ⟨J,branch,children⟩ := tree.children t q n tq tn
   exact (branch.below α c ((children s α c (tree.function.input_mem_of_pairMember sc) end').mp sc)).2
 
-theorem Kr_tree_d.dense_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
-    {T w : M.Domain} (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
+theoremₛ Kr_tree_d.dense_l (tree)
+    {T w} (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w)
     (enum : M.IsSetFunctionFromTo I E κ B) (onto : M.IsSetSurjectiveOnto I E κ B) :
     ∀ q, Below_d M B R z q a → ∃ s c, Entry_d M s c Γ ∧ Below_d M B R z c q := by
@@ -764,7 +727,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 variable {B R z a b f E ω κ F Γ : M.Domain} (O : Cond_order_d M B R z) (hω : M.IsOmega ω)
 include hω
 
-private theorem prefix_end_l (space : Fseq_space_d I ω κ F) {s t u α : M.Domain}
+private theoremₛ prefix_end_l (space : Fseq_space_d I ω κ F) {s t u α}
     (hs : M.mem s F) (ht : M.mem t F) (hu : M.mem u F) (end' : Fseq_end_d I ω u t α)
     (su : M.MemberSubset s u) : M.MemberSubset s t ∨ s = u := by
   obtain_dep ⟨n,hn,sn⟩ := (space s).mp hs
@@ -788,8 +751,8 @@ private theorem prefix_end_l (space : Fseq_space_d I ω κ F) {s t u α : M.Doma
 
 include O
 
-theorem Kr_tree_d.mono_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
-    {s t q r : M.Domain} (sq : Entry_d M s q Γ) (tr : Entry_d M t r Γ) (sub : M.MemberSubset s t) : Entry_d M r q R := by
+theoremₛ Kr_tree_d.mono_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
+    {s t q r} (sq : Entry_d M s q Γ) (tr : Entry_d M t r Γ) (sub : M.MemberSubset s t) : Entry_d M r q R := by
   let ρ : Env M 3 := ⟨fun i => [F,Γ,R].get i,fun _ => a⟩
   let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∀ s ∈ ⌜(.bound 1 : Term 4)⌝ₛ,
     s ⊆ ⌜(.newest : Term 4)⌝ₛ → ∀ q r,
@@ -819,24 +782,14 @@ theorem Kr_tree_d.mono_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
       exact qr.symm ▸ O.refl r (tree.below u r ur).1)
   exact (sat t).mp (all t (tree.function.input_mem_of_pairMember tr)) s (tree.function.input_mem_of_pairMember sq) sub q r sq tr
 
-theorem Kr_tree_d.level_injective_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ) :
+theoremₛ Kr_tree_d.level_injective_l (tree) :
     ∀ n, M.mem n ω → ∀ s t q r, M.IsSetFunctionFromTo I s n κ → M.IsSetFunctionFromTo I t n κ →
       Entry_d M s q Γ → Entry_d M t r Γ → Cmp_d M B R z q r → s = t := by
-  let ρ : Env M 5 := ⟨fun i => [κ,Γ,B,R,z].get i,fun _ => a⟩
-  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∀ s t q r,
-    ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(s,⌜(.newest : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ) →
-    ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(t,⌜(.newest : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ) →
-    ⌜entry_m⌝ₚ(s,q,⌜(.bound 2 : Term 6)⌝ₛ) → ⌜entry_m⌝ₚ(t,r,⌜(.bound 2 : Term 6)⌝ₛ) →
-    ⌜cmp_m⌝ₚ(⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,⌜(.bound 5 : Term 6)⌝ₛ,q,r) → s = t⟫ }
-  have sat n : φ.denote ρ n ↔ ∀ s t q r, M.IsSetFunctionFromTo I s n κ → M.IsSetFunctionFromTo I t n κ →
-      Entry_d M s q Γ → Entry_d M t r Γ → Cmp_d M B R z q r → s = t := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_isFunctionFromTo_iff I hZF.1,entry_sat_l M hZF.1,cmp_sat_l M hZF.1,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
-    rfl
   apply hω.induction
-  · obtain_dep ⟨A,member⟩ := ZF.separation_exists_d hZF φ ρ ω
-    exact ⟨A,fun n => (member n).trans (and_congr_right fun _ => sat n)⟩
+  · obtainₛ A, member := ⟪n ∈ ω |
+      ∀ s t q r, s :[_] n ⟶ κ → t :[_] n ⟶ κ → entry_sat_l(s, q, Γ) →
+        entry_sat_l(t, r, Γ) → Cmp_d(B, R, z, q, r) → s = t⟫ using I
+    exact ⟨A,member⟩
   · intro o empty s t _ _ fs ft _ _ _
     have no {s} (fs : M.IsSetFunctionFromTo I s o κ) x (hx : M.mem x s) : False := by
       obtain_dep ⟨i,y,pair⟩ := fs.1.1 x hx
@@ -847,7 +800,7 @@ theorem Kr_tree_d.level_injective_l (tree : Kr_tree_d hZF B R z a b f E ω κ F 
     have hm : M.mem m ω := succ'.eq hZF.1 succ ▸ hm
     have split {s} (fs : M.IsSetFunctionFromTo I s m κ) : ∃ u α,
         M.IsSetFunctionFromTo I u n κ ∧ Fseq_end_d I ω s u α := by
-      obtain_dep ⟨u,cut⟩ := ZF.exists_restriction hZF I s n
+      obtainₛ u, cut := ⟪s ↾ n⟫ using I
       have un := cut.isSetFunctionFromTo fs (fun i hi => (succ i).mpr (Or.inl hi))
       obtain_dep ⟨α,_,nα⟩ := fs.2.2 n succ.predecessor_mem
       exact_pack ⟨u,α,un,m,n,⟨hm,hω.members_areOrdinals (ZF.modelsKP hZF) m hm,fs.1,fs.2.1⟩,
@@ -871,15 +824,15 @@ theorem Kr_tree_d.level_injective_l (tree : Kr_tree_d hZF B R z a b f E ω κ F 
       ((children t β r (tree.function.input_mem_of_pairMember tr) tv).mp tr) ⟨w,wq,wr⟩
     exact fseq_end_rebuild_l I hZF.1 su (αβ.symm ▸ tv)
 
-theorem Kr_tree_d.compat_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
-    {s t q r : M.Domain} (sq : Entry_d M s q Γ) (tr : Entry_d M t r Γ) :
+theoremₛ Kr_tree_d.compat_l (tree)
+    .. (sq tr) :
     Cmp_d M B R z q r ↔ M.MemberSubset s t ∨ M.MemberSubset t s := by
   obtain_dep ⟨n,hn,sn⟩ := (tree.space s).mp (tree.function.input_mem_of_pairMember sq)
   obtain_dep ⟨m,hm,tm⟩ := (tree.space t).mp (tree.function.input_mem_of_pairMember tr)
   have short {s t q r n m} (sn : M.IsSetFunctionFromTo I s n κ) (tm : M.IsSetFunctionFromTo I t m κ)
       (hn : M.mem n ω) (sq : Entry_d M s q Γ) (tr : Entry_d M t r Γ)
       (nm : M.MemberSubset n m) (compat : Cmp_d M B R z q r) : M.MemberSubset s t := by
-    obtain_dep ⟨u,cut⟩ := ZF.exists_restriction hZF I t n
+    obtainₛ u, cut := ⟪t ↾ n⟫ using I
     have un := cut.isSetFunctionFromTo tm nm
     obtain_dep ⟨c,_,uc⟩ := tree.function.2.2 u ((tree.space u).mpr ⟨n,hn,un⟩)
     have ut := (ds_restrict_iff_l I un tm.1).mp cut
@@ -912,7 +865,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem kripke_map_l {B R z a b T w f ω κ : M.Domain} (O : Cond_order_d M B R z)
+theoremₛ kripke_map_l {B R z a b T w f ω κ} (O : Cond_order_d M B R z)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (size : M.CardinalLessOrEqual I B κ)
     (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w) : ∃ C F S Γ,
@@ -927,11 +880,9 @@ theorem kripke_map_l {B R z a b T w f ω κ : M.Domain} (O : Cond_order_d M B R 
     exact ⟨α,hα,retract q α qα⟩
   obtain_dep ⟨F,Γ,tree⟩ := kr_tree_l hZF hZFC O hω hκ ⟨J,inj⟩ name hb ha hT hw enum
   obtain_dep ⟨S,order,source,_⟩ := subset_order_l M hZF F
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,a].get i,fun _ => a⟩
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain_dep ⟨C,members⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtainₛ C, members := ⟪p ∈ B | Below_d(B, R, z, p, a)⟫
   have cone p : M.mem p C ↔ Below_d M B R z p a :=
-    ((members p).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+    (members p).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   have target : Cond_order_d M C R z := {
     refl := fun p hp => O.refl p ((cone p).mp hp).1
     trans := fun p q r hp hq hr pq qr => O.trans p q r ((cone p).mp hp).1 ((cone q).mp hq).1 ((cone r).mp hr).1 pq qr

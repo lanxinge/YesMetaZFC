@@ -19,7 +19,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 两个原程序的更新槽位由同一个有限原语言赋值表示。
     选择图只由原生成员模型的统一化模式产生。 -/
-theorem sc_uniform_of_schema_l (wf : WellFounded M.mem) {ω c X R D : M.Domain} (hw : M.IsOmega ω)
+theoremₛ sc_uniform_of_schema_l (wf : WellFounded M.mem) {ω c X R D} (hw : M.IsOmega ω)
     (src : Smem_d I c X R) (tr : M.TransitiveSet X) (dX : M.mem D X)
     (un : Sc_uniform_schema_d (smdl_structure_l I (R := R) src.1.2.1) ⟨D,dX⟩) : Sc_uniform_d I ω X R D := by
   let L := smdl_structure_l I (R := R) src.1.2.1

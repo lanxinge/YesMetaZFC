@@ -16,12 +16,12 @@ universe x
 noncomputable abbrev S := Nonlogical.BasicSetTheory.signature
 variable {ℳ : Structure.{0,0,0,x} ℒ}
 
-theorem ordered_value (hℳ : Theory.Models ℳ theory) (a b output : Carrier ℳ) :
+theoremₛ ordered_value (hℳ : Theory.Models ℳ theory) (a b output : Carrier ℳ) :
     output = F hℳ .orderedPair (.cons a (.cons b .nil)) ↔ PureKuratowski.Code ℳ output a b :=
   ((PureCompletedStage.realizes hℳ).function .orderedPair (.cons a (.cons b .nil)) output).symm.trans
     (PureRelationDefinitions.orderedPair_correct output a b)
 
-theorem pair_member (hℳ : Theory.Models ℳ theory) (a b relation : Carrier ℳ) :
+theoremₛ pair_member (hℳ) (a b relation : Carrier ℳ) :
     membership ℳ (F hℳ .orderedPair (.cons a (.cons b .nil))) relation ↔
       PureKuratowski.PairMember ℳ a b relation := by
   constructor
@@ -29,25 +29,25 @@ theorem pair_member (hℳ : Theory.Models ℳ theory) (a b relation : Carrier �
   · rintro ⟨output, hCode, h⟩
     exact (ordered_value hℳ a b output).mpr hCode ▸ h
 
-theorem ordered_predicate (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ ordered_predicate (hℳ a) :
     (E hℳ).relation .isOrderedPair (.cons a .nil) ↔ ∃ left right, PureKuratowski.Code ℳ a left right := by
   have h := PureRelationDefinitions.isOrderedPair_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) (.fvar .here)
   rw [PureRelationDefinitions.isOrderedPair, applyTemplate_satisfies] at h
   exact ((PureCompletedStage.realizes hℳ).relation .isOrderedPair (.cons a .nil)).symm.trans h
 
-theorem relation_predicate (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ relation_predicate (hℳ a) :
     (E hℳ).relation .isRelation (.cons a .nil) ↔ PureKuratowski.IsRelation ℳ a := by
   have h := PureRelationDefinitions.isRelation_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) (.fvar .here)
   rw [PureRelationDefinitions.isRelation, applyTemplate_satisfies] at h
   exact ((PureCompletedStage.realizes hℳ).relation .isRelation (.cons a .nil)).symm.trans h
 
-theorem function_predicate (hℳ : Theory.Models ℳ theory) (a : Carrier ℳ) :
+theoremₛ function_predicate (hℳ a) :
     (E hℳ).relation .isFunction (.cons a .nil) ↔ PureKuratowski.IsFunction ℳ a := by
   have h := PureRelationDefinitions.isFunction_satisfies (templateEnv (.cons a .nil) : Env ℳ [] [setSort]) (.fvar .here)
   rw [PureRelationDefinitions.isFunction, applyTemplate_satisfies] at h
   exact ((PureCompletedStage.realizes hℳ).relation .isFunction (.cons a .nil)).symm.trans h
 
-theorem ordered_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
+theoremₛ ordered_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Carrier s) :
     (ordered_pair_spec (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons b (.cons a .nil))) : Env 𝒩 [] [s,s,s]) ↔
       ∀ element, Mem 𝒩 element output ↔
@@ -57,21 +57,21 @@ theorem ordered_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem ordered_condition_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ ordered_condition_semantics (𝒩 a) :
     (is_ordered_pair_condition (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∃ left right, a = 𝒩.funcInterp .orderedPair (.cons left (.cons right .nil)) := by
   simp only [is_ordered_pair_condition, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem relation_condition_semantics (𝒩 : Structure.{0,0,0,x} S) (a : 𝒩.Carrier s) :
+theoremₛ relation_condition_semantics (𝒩 a) :
     (is_relation_condition (.fvar .here)).satisfies
       (templateEnv (.cons a .nil) : Env 𝒩 [] [s]) ↔
       ∀ element, Mem 𝒩 element a → 𝒩.relInterp .isOrderedPair (.cons element .nil) := by
   simp only [is_relation_condition, Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem left_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carrier s) :
+theoremₛ left_spec_semantics (𝒩 a output) :
     (left_projection_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∀ element, (∀ member, Mem 𝒩 member a → Mem 𝒩 element member) ↔ element = output := by
@@ -79,14 +79,14 @@ theorem left_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carr
     Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
-theorem right_spec_semantics (𝒩 : Structure.{0,0,0,x} S) (a output : 𝒩.Carrier s) :
+theoremₛ right_spec_semantics (𝒩 a output) :
     (right_projection_spec (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons output (.cons a .nil)) : Env 𝒩 [] [s,s]) ↔
       ∃ left, a = 𝒩.funcInterp .orderedPair (.cons left (.cons output .nil)) := by
   simp only [right_projection_spec, Formula.satisfies_existsFreeTop, Formula.satisfies]
   rfl
 
-theorem ordered_pair (hℳ : Theory.Models ℳ theory) :
+theoremₛ ordered_pair (hℳ) :
     ordered_pair_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output b a
@@ -101,7 +101,7 @@ theorem ordered_pair (hℳ : Theory.Models ℳ theory) :
   · intro h
     exact ⟨_, _, singleton_value hℳ a, (pair_value hℳ a b _).mp rfl, h⟩
 
-theorem is_ordered_pair (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_ordered_pair (hℳ) :
     is_ordered_pair_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
@@ -109,7 +109,7 @@ theorem is_ordered_pair (hℳ : Theory.Models ℳ theory) :
   apply Iff.trans ?_ (ordered_condition_semantics (E hℳ).model a).symm
   exact exists_congr (fun left => exists_congr (fun right => (ordered_value hℳ left right a).symm))
 
-theorem is_relation (hℳ : Theory.Models ℳ theory) :
+theoremₛ is_relation (hℳ) :
     is_relation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro a
@@ -117,7 +117,7 @@ theorem is_relation (hℳ : Theory.Models ℳ theory) :
   apply Iff.trans ?_ (relation_condition_semantics (E hℳ).model a).symm
   exact forall_congr' (fun element => imp_congr Iff.rfl (ordered_predicate hℳ element).symm)
 
-theorem left_projection (hℳ : Theory.Models ℳ theory) :
+theoremₛ left_projection (hℳ) :
     left_projection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output a
@@ -127,7 +127,7 @@ theorem left_projection (hℳ : Theory.Models ℳ theory) :
   exact (eq_comm.trans hGraph).trans ((PureRelationFunctions.left_spec hCode output).trans
     (left_spec_semantics (E hℳ).model a output).symm)
 
-theorem right_projection (hℳ : Theory.Models ℳ theory) :
+theoremₛ right_projection (hℳ) :
     right_projection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output a
@@ -140,7 +140,7 @@ theorem right_projection (hℳ : Theory.Models ℳ theory) :
     (right_spec_semantics (E hℳ).model a output).symm
 
 /-- 无 guard 反转定义：任意输入都交换实际总投影，再组成有序对。 -/
-theorem reverse (hℳ : Theory.Models ℳ theory) :
+theoremₛ reverse (hℳ) :
     ordered_pair_reverse_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro output input

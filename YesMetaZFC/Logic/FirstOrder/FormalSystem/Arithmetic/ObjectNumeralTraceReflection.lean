@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable def template : ProofT.FormulaTemplate.Binary :=
   ⟨ObjectNumeralSyntax.condition (.fvar .here) (.fvar (.there .here))⟩
 
-theorem template_apply {bound free : SetContext} (input output : SetTerm bound free) :
+theoremₛ template_apply {bound free} (input output : SetTerm bound free) :
     template input output = ObjectNumeralSyntax.condition input output := by
   unfold template ProofT.FormulaTemplate.apply_two ProofT.FormulaTemplate.instantiate
   dsimp only

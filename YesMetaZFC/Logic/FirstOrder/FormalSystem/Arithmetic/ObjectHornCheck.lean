@@ -23,7 +23,7 @@ noncomputable def environments (bound : Nat) : (arity : Nat) → List (Fin arity
   | n + 1 => (List.range (bound + 1)).flatMap fun head =>
       (environments bound n).map fun tail => consValues head tail
 
-theorem mem_environments (bound arity : Nat) (values : Fin arity → Nat) :
+theoremₛ mem_environments (bound arity : Nat) (values : Fin arity → Nat) :
     values ∈ environments bound arity ↔ ∀ i, values i ≤ bound := by
   induction arity with
   | zero =>
@@ -62,7 +62,7 @@ noncomputable def check (rules : List Rule) (rank : Nat → Nat) (root : Nat) : 
       else false)
 termination_by rank root
 
-theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
+theoremₛ check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
     (descending : Descending rules rank) (root : Nat) :
     check rules rank root = true ↔
       ∃ rule, rule ∈ rules ∧ ∃ values : Fin rule.arity → Nat,
@@ -89,8 +89,7 @@ theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
     simp only [dite_eq_left hRank]
     balance [hPremises]
 
-theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (root : Nat)
+theoremₛ check_acceptance (rules rank descending root)
     (h : check rules rank root = true) : Acceptance rules root := by
   obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
     (check_eq_true_iff rules rank descending root).mp h
@@ -104,8 +103,7 @@ theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)
 termination_by rank root
 decreasing_by assumption
 
-theorem acceptance_check (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (root : Nat)
+theoremₛ acceptance_check (rules rank descending root)
     (h : Acceptance rules root) : check rules rank root = true := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := h
   obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows root hRoot
@@ -123,7 +121,7 @@ decreasing_by assumption
 universe u
 
 /-- 对有限布尔检查表结构归纳，从非全真取得实际失败项。 -/
-theorem exists_check_failure {α : Type u} (items : List α) (checked : α → Bool)
+theoremₛ exists_check_failure {α : Type u} (items : List α) (checked : α → Bool)
     (hFailure : ¬ ∀ item, item ∈ items → checked item = true) :
     ∃ item, item ∈ items ∧ checked item = false := by
   induction items with
@@ -141,8 +139,7 @@ theorem exists_check_failure {α : Type u} (items : List α) (checked : α → B
         | tail _ hValue => exact hAll value hValue)
       exact ⟨failed, List.mem_cons_of_mem _ hMember, hFalse⟩
 
-theorem check_rejection (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (root : Nat)
+theoremₛ check_rejection (rules rank descending root)
     (h : check rules rank root = false) : Rejection rules root := by
   apply Rejection.of_rank rules (fun n => check rules rank n = false) rank ?_ root h
   intro root hFalse rule hRule values hBound hHead hGuards
@@ -159,14 +156,13 @@ theorem check_rejection (rules : List Rule) (rank : Nat → Nat)
   exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
 
 /-- 可靠性可按单步规则证明，再沿有限秩传播到整个已接受证明树。 -/
-theorem check_sound (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (meaning : Nat → Prop)
+theoremₛ check_sound (rules rank descending) (meaning : Nat → Prop)
     (sound : ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
       (∀ i, values i ≤ rule.head.eval values) →
       (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
       (∀ premise, premise ∈ rule.premises → meaning (premise.eval values)) →
       meaning (rule.head.eval values))
-    (root : Nat) (h : check rules rank root = true) : meaning root := by
+    (root) (h : check rules rank root = true) : meaning root := by
   obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
     (check_eq_true_iff rules rank descending root).mp h
   rw [hHead]
@@ -179,18 +175,16 @@ theorem check_sound (rules : List Rule) (rank : Nat → Nat)
 termination_by rank root
 decreasing_by assumption
 
-theorem check_positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ check_positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (rules : List Rule) (rank : Nat → Nat) (descending : Descending rules rank)
-    (root : Nat) (h : check rules rank root = true) :
+    (rules rank descending root) (h : check rules rank root = true) :
     Derives T [] (condition rules (numₘ(root) : Code)) := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := check_acceptance rules rank descending root h
   balance [positive]
 
-theorem check_negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (rules : List Rule) (rank : Nat → Nat) (descending : Descending rules rank)
-    (root : Nat) (h : check rules rank root = false) :
+theoremₛ check_negative .. (C) (A : ArithmeticSupport T)
+    (rules rank descending root) (h : check rules rank root = false) :
     Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) := by balance [negative, check_rejection]
 
 end YesMetaZFC.Automation.ObjectHorn

@@ -12,9 +12,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 对原来选定的低层返回枝执行完整高层复制。高层极限的低秩段
 和返回图都与该轮原吸收的低层极限相同，正规测度随同一高层图进入极限。 -/
-theorem nm_measured_round_l
-    {ω a X R o T Q G E B d N W P v V W₀ η j π
-      e U S₀ α l X₀ R₀ τ κ μ : M.Domain}
+theoremₛ nm_measured_round_l
+    {ω a X R o T Q G E B d N W P v V W₀ η j π e U S₀ α l X₀ R₀ τ κ μ}
     (tree : It_tree_d Z ω a ω T Q G E) (copy : It_copyable_d Z ω a T Q G E)
     (root : Zc_model_d I ω a X R) (mx : Smem_d I a X R) (xt : M.TransitiveSet X)
     (ho : ∀ x, ¬ M.mem x o) (branch : It_branch_d ω T B) (cone : It_cone_d I ω B Q G d N W P)
@@ -135,8 +134,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 推进原队列并同步复制它实际选中的返回枝。新帧、旧滤子前缀和
 原根嵌入都是原队列后继的见证，高层后继的秩段及返回图逐字等于该新帧。 -/
-theorem Ab_queue_d.measured_step_l
-    {Ω cV V W κ t E e B k D m d x cU U S α μ cP P R τ : M.Domain} {v : Fin 14 → M.Domain}
+theoremₛ Ab_queue_d.measured_step_l
+    {Ω cV V W κ t E e B k D m d x cU U S α μ cP P R τ} {v}
     (h : Ab_queue_d I Ω cV V v t E e B k D m d) (hΩ : M.IsOmega Ω)
     (target : Smem_d I cV V W) (rankV : V_d I κ V) (fx : Fn0_d Ω Ω x)
     (mt : Smem_d I cU U S) (rankU : V_d I α U) (regU : M.IsRegularCardinal I α)

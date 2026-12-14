@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任意后继支撑项的单坐标截面都是原真目标拥有的函数。
 因此把截面作为取值，可在同一个实际旧支撑上构造前驱项。 -/
-theorem nm_support_sections_l {ω κ θ X S G α β t : M.Domain}
+theoremₛ nm_support_sections_l {ω κ θ X S G α β t}
     (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     (regular : M.IsRegularCardinal I θ) (rank : V_d I θ X) (κX : M.mem κ X)
     (oa : M.IsOrdinal α) (succ : M.SuccessorOf β α)
@@ -29,15 +29,15 @@ theorem nm_support_sections_l {ω κ θ X S G α β t : M.Domain}
   let kp := ZF.modelsKP Z
   obtain_dep ⟨A,B,n,m,e,v,aα,hn,hm,bs,ae,app,bv,ei,vi,cover⟩ :=
     nm_support_successor_chart_l Z hw oa succ (fun _ : Fin 1 => t) (fun _ => term)
-  obtain_dep ⟨D,hd⟩ := ZF.exists_functionSpace Z I n κ
-  obtain_dep ⟨E,he⟩ := ZF.exists_functionSpace Z I m κ
+  obtainₛ D, hd := ⟪n ⟶ κ⟫ using I
+  obtainₛ E, he := ⟪m ⟶ κ⟫ using I
   have fd s := (hd s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have fe z := (he z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   obtain_dep ⟨f,ff,tf⟩ := nm_component_rep_l Z space funs term bv fe (cover 0)
-  obtain_dep ⟨H,hh⟩ := ZF.exists_functionSpace Z I κ X
+  obtainₛ H, hh := ⟪κ ⟶ X⟫ using I
   obtain_dep ⟨g,fg,split⟩ := nm_curry_l Z (hw.members_areOrdinals kp n hn) hm fd fe (fn0_of_function_l kp ff) hh
   have κθ := ZF.v_ordinal_height_l Z rank hκ κX
-  obtain_dep ⟨_,id⟩ := ZF.exists_identityBijection Z I κ
+  obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
   have owned h (hm : M.mem h H) : M.mem h X :=
     (ZF.v_small_function_l Z regular κθ ⟨_,id.1⟩ κX rank ((hh h).mp hm)).choose_spec.2.2
   have gx := fg.mono_target_l I owned

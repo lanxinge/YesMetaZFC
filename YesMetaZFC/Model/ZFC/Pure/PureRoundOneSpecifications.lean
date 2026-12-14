@@ -15,7 +15,7 @@ universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
 /-- 原关系逆规格中的母集与逐对反转。 -/
-theorem converse_spec (hℳ : Theory.Models ℳ theory) (output relation domain range product : Carrier ℳ)
+theoremₛ converse_spec (hℳ : Theory.Models ℳ theory) (output relation domain range product : Carrier ℳ)
     (hRelation : PureKuratowski.IsRelation ℳ relation)
     (hDomain : ∀ input, membership ℳ input domain ↔ ∃ value, PureKuratowski.PairMember ℳ input value relation)
     (hRange : ∀ value, membership ℳ value range ↔ ∃ input, PureKuratowski.PairMember ℳ input value relation)
@@ -41,7 +41,7 @@ theorem converse_spec (hℳ : Theory.Models ℳ theory) (output relation domain 
       original, hCode, hOriginal⟩
 
 /-- 原复合规格中的母集与两投影；函数槽遵循 `second ∘ first`。 -/
-theorem composition_spec (hℳ : Theory.Models ℳ theory) (output first second domain range product : Carrier ℳ)
+theoremₛ composition_spec (hℳ) (output first second domain range product : Carrier ℳ)
     (hDomain : ∀ input, membership ℳ input domain ↔ ∃ value, PureKuratowski.PairMember ℳ input value first)
     (hRange : ∀ value, membership ℳ value range ↔ ∃ input, PureKuratowski.PairMember ℳ input value second)
     (hProduct : ∀ pair, membership ℳ pair product ↔
@@ -69,7 +69,7 @@ theorem composition_spec (hℳ : Theory.Models ℳ theory) (output first second 
     exact_pack ⟨left, right, middle, hCode, hFirst, hSecond⟩
 
 /-- 隶属关系保留原规格的源集平方母集。 -/
-theorem membership_spec (hℳ : Theory.Models ℳ theory) (output source product : Carrier ℳ)
+theoremₛ membership_spec (hℳ) (output source product : Carrier ℳ)
     (hProduct : ∀ pair, membership ℳ pair product ↔
       ∃ left, membership ℳ left source ∧ ∃ right, membership ℳ right source ∧ PureKuratowski.Code ℳ pair left right) :
     membershipRelationGraph.satisfies (templateEnv (.cons output (.cons source .nil))) ↔
@@ -88,7 +88,7 @@ theorem membership_spec (hℳ : Theory.Models ℳ theory) (output source product
     exact_pack ⟨left, right, hLeft, hRight, hActual, hMember⟩
 
 /-- 原像集公理中任意目标集的母集限制由映射与子集条件推出。 -/
-theorem image_spec (hℳ : Theory.Models ℳ theory) (output function source target subset : Carrier ℳ)
+theoremₛ image_spec (hℳ) (output function source target subset : Carrier ℳ)
     (hMapping : PureMappingDefinitions.IsMapping ℳ function source target)
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input source) :
     imageGraph.satisfies (templateEnv (.cons output (.cons function (.cons subset .nil)))) ↔
@@ -103,7 +103,7 @@ theorem image_spec (hℳ : Theory.Models ℳ theory) (output function source tar
     fun h element => (h element).trans ⟨And.right, fun h => ⟨hBound element h, h⟩⟩⟩
 
 /-- 原 ω 规格正是“归纳且归纳核不变”。 -/
-theorem omega_core_spec (hℳ : Theory.Models ℳ theory) (candidate core : Carrier ℳ)
+theoremₛ omega_core_spec (hℳ) (candidate core : Carrier ℳ)
     (hCore : inductiveCoreGraph.satisfies (templateEnv (.cons core (.cons candidate .nil)))) :
     PureOmegaAndReverse.omegaGraph.satisfies (templateEnv (.cons candidate .nil)) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsInductive candidate ∧ core = candidate := by
@@ -118,7 +118,7 @@ theorem omega_core_spec (hℳ : Theory.Models ℳ theory) (candidate core : Carr
     exact ⟨hInductive, fun inductiveSet hSet element hElement => ((hCoreSpec element).mp hElement).2 inductiveSet hSet⟩
 
 /-- 对称差原规格中的二元并母集由成员条件推出。 -/
-theorem symmetric_difference_spec (hℳ : Theory.Models ℳ theory) (output left right union : Carrier ℳ)
+theoremₛ symmetric_difference_spec (hℳ) (output left right union : Carrier ℳ)
     (hUnion : ∀ element, membership ℳ element union ↔ membership ℳ element left ∨ membership ℳ element right) :
     symmetricDifferenceGraph.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       ∀ element, membership ℳ element output ↔ membership ℳ element union ∧
@@ -131,7 +131,7 @@ theorem symmetric_difference_spec (hℳ : Theory.Models ℳ theory) (output left
     fun h element => (h element).trans ⟨And.right, fun h => ⟨hBound element h, h⟩⟩⟩
 
 /-- 具体扩张对任意候选对象满足原语言的 ω 定义实例。 -/
-theorem omega_definition_correct (hℳ : Theory.Models ℳ theory) (candidate : Carrier ℳ) :
+theoremₛ omega_definition_correct (hℳ candidate) :
     (Nonlogical.BasicSetTheory.omega_definition_instance (.fvar .here)).satisfies
       (templateEnv (.cons candidate .nil) : Env (PureStageSemantics.expansion hℳ).model []
         [Nonlogical.BasicSetTheory.SetSort.set]) := by

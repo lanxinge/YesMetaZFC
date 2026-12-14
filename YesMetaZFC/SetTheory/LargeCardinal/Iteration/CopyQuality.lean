@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 set_predicate It_strength_native_d / it_strength_m (ω κ L X F) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies it_strength_fields_read_l :=
   ⟪∃ K H, Fseq_space_d(ω,κ,K) ∧ Fseq_space_d(ω,L,H) ∧ Ex_strength0_fields_d(ω,κ,L,X,F,K,H)⟫
 
-theorem it_strength_sat_l {d} (η : Env M d) (ω κ L X F : Term d) (hω : M.IsOmega (ω.eval η)) :
+theoremₛ it_strength_sat_l {d} (η : Env M d) (ω κ L X F : Term d) (hω : M.IsOmega (ω.eval η)) :
     Formula.satisfies η (it_strength_m ω κ L X F) ↔
       Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (κ.eval η) (L.eval η) (X.eval η) (F.eval η) := by
   have read K H (sk : Fseq_space_d I (ω.eval η) (κ.eval η) K) (sl : Fseq_space_d I (ω.eval η) (L.eval η) H) :
@@ -43,13 +43,13 @@ noncomputable def it_inaccessible_m {d} (ω X R κ : Term d) : Formula 1 d :=
   rr_truth_m (𝒞 := kpair_convention_l) (sc_inaccessible_m (.bound 1) (.newest : Term 2)) X R
     (Fin.cases κ (fun _ => ω))
 
-@[simp] theorem it_inaccessible_closed_l {d} (ω X R κ : Term d)
+@[simp] theoremₛ it_inaccessible_closed_l {d} (ω X R κ : Term d)
     (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hr : R.freeSupport = []) (hk : κ.freeSupport = []) :
     (it_inaccessible_m ω X R κ).FreeClosed :=
   rr_truth_closed_l _ (sc_inaccessible_m_freeClosed _ _ rfl rfl) X R _ hx hr (Fin.cases hk (fun _ => hw))
 
-private theorem it_inaccessible_sat_l (J : kpair_convention_l.Interpretation M) {c d}
-    (ρ : Env M d) (ω X R κ : Term d) (model : Smem_d J c (X.eval ρ) (R.eval ρ)) :
+private theoremₛ it_inaccessible_sat_l (J : kpair_convention_l.Interpretation M) {c d}
+    (ρ : Env M d) (ω X R κ) (model : Smem_d J c (X.eval ρ) (R.eval ρ)) :
     Formula.satisfies ρ (it_inaccessible_m ω X R κ) ↔ Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (κ.eval ρ) := by
   let φ := sc_inaccessible_m (.bound 1) (.newest : Term 2)
   have closed : φ.FreeClosed := sc_inaccessible_m_freeClosed _ _ rfl rfl
@@ -82,7 +82,7 @@ set_predicate It_pnice_native_d / it_pnice_m (ω c α T Q G E L) in M using I, h
     sb_transitive(X) ∧ It_strength_native_d(ω, κ, ρ, X, F) ∧ rr_truth_sat_l(X, R, consₛ(ρ, constₛ(1, ω)))) ∧
     (∀ i j ρ φ, esp_entry(i, ρ, L) → esp_entry(j, φ, L) → i ∈ j → ρ ∈ φ)⟫
 
-theorem it_pnice_sat_l {d} (η : Env M d) (ω c α T Q G E L : Term d) :
+theoremₛ it_pnice_sat_l .. (η) (ω c α T Q G E L : Term d) :
     Formula.satisfies η (it_pnice_m ω c α T Q G E L) ↔
       It_pnice_d hZF (ω.eval η) (c.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) := by
   simp only [it_pnice_m, Formula.satisfies_conj_iff, it_tree_sat_l hZF, Formula.satisfies_isFunction_iff I hZF.1,
@@ -130,7 +130,7 @@ set_predicate Ic_quality_fields_d / ic_quality_m (ω κ L F u U) in M
   ⟪∃ R, Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isTransitive_iff(U) ∧ Smem_d(u,U,R) ∧
     it_local_sat_l(ω,U,R,κ,L,F) ∧ It_strength_native_d(ω,κ,L,U,F) ∧ Ex_inaccessible_fields_d(ω,U,L)⟫
 
-theorem ic_quality_sat_l {d} (η : Env M d) (ω κ L F u U : Term d) :
+theoremₛ ic_quality_sat_l {d} (η : Env M d) (ω κ L F u U : Term d) :
     Formula.satisfies η (ic_quality_m ω κ L F u U) ↔
       Ic_quality_d hZF (ω.eval η) (κ.eval η) (L.eval η) (F.eval η) (u.eval η) (U.eval η) := by
   simp only [ic_quality_m, Ic_quality_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,

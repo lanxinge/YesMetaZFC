@@ -10,7 +10,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem KP.transitive_induction_l (hKP : M.Models KP) {Γ : M.Domain} (trans : M.TransitiveSet Γ)
+theoremₛ KP.transitive_induction_l (hKP : M.Models KP) {Γ} (trans : M.TransitiveSet Γ)
     {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
     (step : ∀ x, M.mem x Γ → (∀ y, M.mem y x → φ.toUnarySchema.denote ρ y) → φ.toUnarySchema.denote ρ x) :
     ∀ x, M.mem x Γ → φ.toUnarySchema.denote ρ x := by

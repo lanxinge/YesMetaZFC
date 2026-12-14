@@ -20,7 +20,7 @@ variable {M : Structure.{u}} (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal δ) (rank : V_d I δ V) (wv : M.mem ω V)
     (carrier : Ft_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d a b)
@@ -40,7 +40,7 @@ theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
             (extension_l E (preserves_zf_l O Z h) D S D K)
             (Gval_d M P R P G) (fun x => Gval_d E D S D K (j x)) := by
   obtain_dep ⟨D,family⟩ := dense_family_l Z Q T w
-  obtain ⟨Q₀,power⟩ := ZF.exists_powerSet Z Q
+  obtainₛ Q₀, power := ⟪𝒫(Q)⟫
   have dv := v_subset_mem_l I rank (v_power_mem_l I rank lim qv power) (B := D)
     (fun E hE => (power E).mpr (fun p hp => (((family E).mp hE).1 p hp).1))
   obtain_dep ⟨Y,yv,dy,wy⟩ := v_joint_bound_l I rank dv wv
@@ -49,7 +49,7 @@ theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
   have wx : M.MemberSubset ω X := fun x hx => yx x (wy x hx)
   obtain_dep ⟨S,A,_,stat⟩ := cs_all_exists_l I C hw X
   obtain_dep ⟨a,stationary,fine⟩ := fs_countable_fine_l Z hw stat.1 wx kx small
-  obtain_dep ⟨B,pow⟩ := ZF.exists_powerSet Z X
+  obtainₛ B, pow := ⟪𝒫(X)⟫
   have av := v_subset_mem_l I rank (v_power_mem_l I rank lim xv pow)
     (fun x (hx : M.mem x a) => (pow x).mpr (stationary.2.1 x hx))
   have union := stationary.union_l I Z hw
@@ -67,7 +67,7 @@ theorem ft_absorb_l {ω δ V P R Q T w K : M.Domain} (hw : M.IsOmega ω)
   have hwN := image_omega_kp_l e inj full Z (ZF.modelsKP ZN) hw
   obtain_dep ⟨i,hi⟩ := ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
     (fun x hx => stat.2 x ((fine x).mp hx).1) e inj full ground
-  obtain ⟨k,hk⟩ := ZF.exists_inclusionInjection ZN J (source := e D) (target := e X) (by
+  obtainₛ k, hk := ⟪(e D) ↪ (e X)⟫ using J via (by
     intro y hy
     obtain ⟨x,hx,rfl⟩ := (full D y).mp hy
     exact (full X _).mpr ⟨x,dx x hx,rfl⟩)

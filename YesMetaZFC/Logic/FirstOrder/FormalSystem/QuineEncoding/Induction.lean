@@ -31,7 +31,7 @@ structure FormulaClosure (σ : Signature.{u, v, w}) [QuotationNumbering σ]
   universal : ∀ depth body, P (depth + 1) body → P depth (all_codeₘ(body))
 
 /-- 真公式的码使用一个新 bound 变量，其合法深度由后继给出。 -/
-theorem FormulaClosure.truth
+theoremₛ FormulaClosure.truth
     {σ : Signature.{u, v, w}} [QuotationNumbering σ] {P : Nat → Code → Prop}
     (C : FormulaClosure σ P) (depth : Nat) :
     P depth (quote_hilbert (.truth : Formula σ [] [])) := by
@@ -41,10 +41,10 @@ theorem FormulaClosure.truth
       (.bvar .here) (depth + 1) (Nat.succ_le_succ (Nat.zero_le depth)))
 
 /-- 识别与伴随不变量共用这一归纳，无须为每个目标复制整棵公式递归。 -/
-theorem FormulaClosure.quote_hilbert
+theoremₛ FormulaClosure.quote_hilbert
     {σ : Signature.{u, v, w}} [QuotationNumbering σ] {P : Nat → Code → Prop}
     (C : FormulaClosure σ P) {bound free : SortContext σ}
-    (formula : Formula σ bound free) (depth : Nat) (hBound : bound.length ≤ depth) :
+    (formula : Formula σ bound free) (depth) (hBound : bound.length ≤ depth) :
     P depth (QuineEncoding.quote_hilbert formula) := by
   induction formula generalizing depth with
   | falsum => balance [C.negation, C.truth]

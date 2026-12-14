@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 从同一个携带正规测度的可数壳启动原反例的吸收列。返回的高层图
 在每个后继和最终极限上都限制为同一低层返回图。 -/
-theorem nm_counterexample_run_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
     (seq : Wd_sequence_d I Ω A) (bound : M.IsSetFunctionFromTo I A Ω κ)
     (meas : Measurable_d I κ) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
     ∃ x : Fin 18 → M.Domain, ∃ U Y d a X T b V W j, Smem_d I b V W ∧ V_d I κ V ∧
@@ -103,9 +103,9 @@ theorem nm_counterexample_run_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
   let B := y 2
   have fx := old.machine.queue.frame.real
   have hx : M.mem (v 13) B := (reals _).mpr ⟨subX _ (ev₁ ▸ old.real_inside),fx⟩
-  obtain_dep ⟨f,jf⟩ := ZF.exists_inclusionInjection Z I (fun t h => ((reals t).mp h).1)
+  obtainₛ f, jf := ⟪B ↪ P₀⟫ using I via (fun t h => ((reals t).mp h).1)
   obtain_dep ⟨l,jl⟩ := test.count
-  obtain_dep ⟨g,jg⟩ := ZF.exists_compositionInjection Z I jf jl
+  obtainₛ g, jg := ⟪l ∘ f⟫ via jf, jl
   obtain_dep ⟨E',fe,onto⟩ := countable_surjection_zf_l Z ⟨g,jg⟩ ⟨v 13,hx⟩
   have succ : M.SuccessorOf (v 7) i := vi ▸ old.machine.queue.stage
   obtain_dep ⟨E,enum,first,tail⟩ := ce_prefix_l Z hw old.machine.queue.frame.index hx fe onto

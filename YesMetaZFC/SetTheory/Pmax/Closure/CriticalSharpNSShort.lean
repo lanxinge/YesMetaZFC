@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 一次原泛型取商同时回收整个短 EM 层和两个序数。层中的 Ω 是恒等类，层中的 γ
     是原规范函数类。后继函数类保留在同一商中，读作原俱乐部常值像的下一点。 -/
-theorem cl_ns_short_read_l {ω Ω x B S κ J Q R : M.Domain} {U : M.Domain → Prop}
+theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x) (tc : Tc_d B S) (meas : Measurable_d I κ)
     (ns : Ns_ideal_d Ω J) (pos : Id_pos_carrier_d Ω J Q)

@@ -12,7 +12,7 @@ open Nonlogical.BasicSetTheory NatPacket
 set_option autoImplicit false
 
 /-- 重命名后代入只复合变量像，避免重新展开参数项的语法树。 -/
-theorem term_rename_substitute {sb sf mb mf tb tf : SetContext}
+theoremₛ term_rename_substitute {sb sf mb mf tb tf : SetContext}
     (br : VariableRenaming sb mb) (fr : VariableRenaming sf mf)
     (bs : VariableSubstitution signature mb tb tf) (fs : VariableSubstitution signature mf tb tf) :
     {sort : SetSort} → (input : Term signature sb sf sort) →
@@ -22,9 +22,8 @@ theorem term_rename_substitute {sb sf mb mf tb tf : SetContext}
   rw [Term.renameMapped_eq_substituteMapped, Term.substituteMapped_comp]
   rfl
 
-theorem arguments_rename_substitute {sb sf mb mf tb tf : SetContext}
-    (br : VariableRenaming sb mb) (fr : VariableRenaming sf mf)
-    (bs : VariableSubstitution signature mb tb tf) (fs : VariableSubstitution signature mf tb tf) :
+theoremₛ arguments_rename_substitute ..
+    (br fr bs fs) :
     {sorts : SetContext} → (args : Arguments signature sb sf sorts) →
     (args.renameMapped br fr).substituteMapped bs fs =
       args.substituteMapped (fun entry => bs (br entry)) (fun entry => fs (fr entry)) := by
@@ -34,7 +33,7 @@ theorem arguments_rename_substitute {sb sf mb mf tb tf : SetContext}
 
 
 /-- 无论束缚变量如何代入，跨过新增自由槽只需跳过替换表的首项。 -/
-theorem term_weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
+theoremₛ term_weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
     (bs : VariableSubstitution signature sb tb tf)
     (fs : VariableSubstitution signature (introduced :: sf) tb tf) :
     {sort : SetSort} → (input : Term signature sb sf sort) →
@@ -43,9 +42,7 @@ theorem term_weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetS
   intro sort input
   balance [Term.substituteMapped_weakenFree_tail]
 
-theorem arguments_weakenFree_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
-    (bs : VariableSubstitution signature sb tb tf)
-    (fs : VariableSubstitution signature (introduced :: sf) tb tf) :
+theoremₛ arguments_weakenFree_substitute {sb sf tb tf} (introduced bs fs) :
     {sorts : SetContext} → (args : Arguments signature sb sf sorts) →
     (args.weakenFree introduced).substituteMapped bs fs =
       args.substituteMapped bs (fun entry => fs (.there entry)) := by
@@ -55,7 +52,7 @@ theorem arguments_weakenFree_substitute {sb sf tb tf : SetContext} (introduced :
 
 mutual
 /-- 原项没有束缚变量时，任意束缚变量替换都不起作用。 -/
-theorem closed_term_substitute {sf tb tf : SetContext}
+theoremₛ closed_term_substitute {sf tb tf : SetContext}
     (bs : VariableSubstitution signature [] tb tf) (ρ : VariableRenaming sf tf) :
     {sort : SetSort} → (input : Term signature [] sf sort) →
     input.substituteMapped bs (fun entry => .fvar (ρ entry)) = (input.renameFree ρ).embedBoundClosed tb
@@ -67,8 +64,8 @@ theorem closed_term_substitute {sf tb tf : SetContext}
     rw [closed_arguments_substitute bs ρ args]
     rfl
 
-theorem closed_arguments_substitute {sf tb tf : SetContext}
-    (bs : VariableSubstitution signature [] tb tf) (ρ : VariableRenaming sf tf) :
+theoremₛ closed_arguments_substitute {sf tb tf : SetContext}
+    (bs ρ) :
     {sorts : SetContext} → (args : Arguments signature [] sf sorts) →
     args.substituteMapped bs (fun entry => .fvar (ρ entry)) = (args.renameFree ρ).embedBoundClosed tb
   | _, .nil => by simp [Arguments.substituteMapped, Arguments.renameFree, Arguments.rename, Renaming.free,
@@ -80,7 +77,7 @@ theorem closed_arguments_substitute {sf tb tf : SetContext}
     rfl
 end
 
-theorem term_weakenBound_substitute {sb sf tb tf : SetContext} (introduced : SetSort)
+theoremₛ term_weakenBound_substitute {sb sf tb tf : SetContext} (introduced)
     (bs : VariableSubstitution signature (introduced :: sb) tb tf)
     (fs : VariableSubstitution signature sf tb tf) {sort : SetSort}
     (input : Term signature sb sf sort) :
@@ -88,7 +85,7 @@ theorem term_weakenBound_substitute {sb sf tb tf : SetContext} (introduced : Set
       input.substituteMapped (fun entry => bs (.there entry)) fs := by
   balance [Term.substituteMapped_weakenBound_tail]
 
-theorem closed_term_substitute_id {free bound : SetContext}
+theoremₛ closed_term_substitute_id {free bound : SetContext}
     (bs : VariableSubstitution signature [] bound free) {sort : SetSort}
     (input : Term signature [] free sort) :
     input.substituteMapped bs (fun entry => .fvar entry) = input.embedBoundClosed bound := by
@@ -119,8 +116,8 @@ noncomputable def terms (bound free : Nat → Tree) : List Tree → List Tree
 end
 
 mutual
-theorem term_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
+theoremₛ term_substitute {sb sf tb tf} (b f : Nat → Tree)
+    (bs fs)
     (hb : ∀ {sort} (entry : Variable sb sort), b entry.index = SyntaxEncode.term (bs entry))
     (hf : ∀ {sort} (entry : Variable sf sort), f entry.index = SyntaxEncode.term (fs entry)) :
     {sort : SetSort} → (input : Term signature sb sf sort) →
@@ -131,10 +128,7 @@ theorem term_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
       simp only [SyntaxEncode.term_app, term, Term.substituteMapped]
       rw [arguments_substitute b f bs fs hb hf args]
 
-theorem arguments_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), b entry.index = SyntaxEncode.term (bs entry))
-    (hf : ∀ {sort} (entry : Variable sf sort), f entry.index = SyntaxEncode.term (fs entry)) :
+theoremₛ arguments_substitute {sb sf tb tf} (b f bs fs hb hf) :
     {sorts : SetContext} → (args : Arguments signature sb sf sorts) →
     terms b f (SyntaxEncode.argumentsList args) = SyntaxEncode.argumentsList (args.substituteMapped bs fs)
   | _, .nil => rfl
@@ -145,7 +139,7 @@ end
 
 noncomputable def shift (input : Tree) : Tree := term (fun i => bvar (i + 1)) fvar input
 
-theorem shift_encode {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) :
+theoremₛ shift_encode {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) :
     shift (SyntaxEncode.term input) = SyntaxEncode.term (input.weakenBound SetSort.set) := by
   have h := term_substitute (fun i => bvar (i + 1)) fvar
     (VariableSubstitution.of_bound_renaming (VariableRenaming.weaken SetSort.set))
@@ -189,10 +183,7 @@ noncomputable def formula (bound free : Nat → Tree) : Tree → Tree
   | input => input
 termination_by structural input => input
 
-theorem formula_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), b entry.index = SyntaxEncode.term (bs entry))
-    (hf : ∀ {sort} (entry : Variable sf sort), f entry.index = SyntaxEncode.term (fs entry))
+theoremₛ formula_substitute {sb sf tb tf} (b f bs fs hb hf)
     (input : SetFormula sb sf) :
     formula b f (SyntaxEncode.formula input) = SyntaxEncode.formula (input.substituteMapped bs fs) := by
   induction input generalizing tb tf b f with
@@ -221,7 +212,7 @@ theorem formula_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
 noncomputable def abstractTop (input : Tree) : Tree :=
   formula (fun i => bvar (i + 1)) (fun i => match i with | 0 => bvar 0 | j + 1 => fvar j) input
 
-theorem abstractTop_encode {bound free : SetContext} (input : SetFormula bound (SetSort.set :: free)) :
+theoremₛ abstractTop_encode {bound free : SetContext} (input : SetFormula bound (SetSort.set :: free)) :
     abstractTop (SyntaxEncode.formula input) = SyntaxEncode.formula input.abstractFreeTop := by
   unfold abstractTop Formula.abstractFreeTop Formula.substitute Substitution.abstractFreeTop
   apply formula_substitute
@@ -235,7 +226,7 @@ noncomputable def close : Nat → Tree → Tree
   | 0, input => input
   | n + 1, input => close n (.node 9 [abstractTop input])
 
-theorem close_encode {free : SetContext} (input : SetOpenFormula free) :
+theoremₛ close_encode {free} (input : SetOpenFormula free) :
     close free.length (SyntaxEncode.formula input) = SyntaxEncode.formula (Metatheory.Formula.forall_close input) := by
   induction free with
   | nil => rfl

@@ -14,7 +14,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 /-- 原存在与唯一性公式在所有正条件成立时，自动产生唯一的规范见证名称。 -/
-theorem unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
+theoremₛ unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
     (φ : UnarySchema n) (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i))
     (hEx : ∀ p, M.mem p B → p ≠ z → Forces_d M B R z (.existsE φ.code.erase) ρ p)
     (hUn : ∀ p, M.mem p B → p ≠ z → Forces_d M B R z (unique_m φ) ρ p) :
@@ -23,7 +23,7 @@ theorem unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
       ∀ u, Name_d M B u →
         Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z u u →
         (∀ p, M.mem p B → p ≠ z → Forces_d M B R z φ.code.erase (ρ.push u) p) → u = t := by
-  obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ e, he := ⟪∅[M]⟫
   have hen := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he
   let η : Env M n := ⟨ρ.bound, fun _ => e⟩
   have push s (hs : Name_d M B s) : ∀ v : Term (n+1), Name_d M B (v.eval (η.push s)) := by

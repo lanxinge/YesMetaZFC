@@ -13,8 +13,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 可数共同纤维实际生成所需良基性，调用者无需提供超幂或后继模型。 -/
-theorem it_short_apply_l (hZFC : M.Models ZFC)
-    {ω c₀ α ξ T Q G E k c d X R Y S κ L F : M.Domain}
+theoremₛ it_short_apply_l (hZFC : M.Models ZFC)
+    {ω c₀ α ξ T Q G E k c d X R Y S κ L F}
     (tree : It_tree_d (ZFC.models_zf_l hZFC) ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q)
     (owner : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
@@ -55,8 +55,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem it_ultra_agree_l (hZFC : M.Models ZFC)
-    {ω κ L F K K' X R Y S c c' d d' j j' N V N' V' : M.Domain}
+theoremₛ it_ultra_agree_l (hZFC : M.Models ZFC)
+    {ω κ L F K K' X R Y S c c' d d' j j' N V N' V'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (source' : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S) (agree : Ea_agree_d ω κ X Y)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
@@ -87,14 +87,14 @@ theorem it_ultra_agree_l (hZFC : M.Models ZFC)
     fun ⟨_, hx⟩ => bij'.1.1.output_mem_of_pairMember hx⟩
   balance [ep_successor_agree_l]
 
-theorem it_short_apply_agree_l (hZFC : M.Models ZFC)
-    {ω c₀ α ξ T Q G E k c d X R Y S κ L F : M.Domain}
+theoremₛ it_short_apply_agree_l (hZFC)
+    {ω c₀ α ξ T Q G E k c d X R Y S κ L F}
     (tree : It_tree_d (ZFC.models_zf_l hZFC) ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q)
     (owner : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (parent : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d Y S)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (agree : Ea_agree_d ω κ X Y) (hκY : M.mem κ Y)
+    (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (agree) (hκY : M.mem κ Y)
     (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F) :
     ∃ β U Q' G' E' b j b' j' N V N' V', It_tree_d (ZFC.models_zf_l hZFC) ω c₀ β U Q' G' E' ∧
       It_extension_d α ξ k T Q G E β U Q' G' E' ∧ Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧
@@ -148,7 +148,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c : M.Domain}
+theoremₛ it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (code : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F) :

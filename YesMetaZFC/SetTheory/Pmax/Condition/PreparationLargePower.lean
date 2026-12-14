@@ -15,16 +15,16 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 固定小偏序保持大遗传片段的指标与共尾度。逆向名称通过真实正则截面取得，
     因而大指标可为奇异基数。 -/
-theorem co_large_slice_generic_l {ω μ σ θ H c S Q R z b : M.Domain}
+theoremₛ co_large_slice_generic_l {ω μ σ θ H c S Q R z b}
     (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
     (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ)
     (layer : H_d I θ H) (src : Smem_d I c H S) (qH : M.mem Q H)
     (size : M.CardinalLessOrEqual I Q μ)
-    {G : M.Domain → Prop} (O : Cond_order_d M Q R z) (g : Generic_d M Q R z G) (bg : G b)
+    {G} (O : Cond_order_d M Q R z) (g : Generic_d M Q R z G) (bg : G b)
     (e : M.Domain → (extension_l M Z Q R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a x, (extension_l M Z Q R z G).mem x (e a) ↔ ∃ y, M.mem y a ∧ e y = x)
     (ev : ∀ a s, Check_d M b a s → Qval_d M Q R z G s (e a))
-    {Y : (extension_l M Z Q R z G).Domain}
+    {Y}
     (get : ∀ x, (extension_l M Z Q R z G).mem x Y ↔ Ng_mem_d M Q R z G H x) :
     let E := extension_l M Z Q R z G
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
@@ -74,13 +74,13 @@ private noncomputable def co_large_args_m {d : Nat} : {n : Nat} → (Fin n → F
   | 0, _ => .neg .falsum
   | _ + 1, f => .conj (f 0) (co_large_args_m (fun i => f i.succ))
 
-private theorem co_large_args_closed_l {d n : Nat} (f : Fin n → Formula 1 d)
+private theoremₛ co_large_args_closed_l {d n} (f : Fin n → Formula 1 d)
     (h : ∀ i, (f i).FreeClosed) : (co_large_args_m f).FreeClosed := by
   induction n with
   | zero => trivial
   | succ n ih => exact ⟨h 0,ih _ (fun i => h i.succ)⟩
 
-private theorem co_large_args_sat_l {d n : Nat} (ρ : Env M d) (f : Fin n → Formula 1 d) :
+private theoremₛ co_large_args_sat_l .. (ρ : Env M d) (f) :
     Formula.satisfies ρ (co_large_args_m f) ↔ ∀ i, Formula.satisfies ρ (f i) := by
   induction n with
   | zero => simp [co_large_args_m,Formula.satisfies_neg_iff,Formula.satisfies_falsum_iff,Fin.forall_fin_zero]
@@ -109,13 +109,13 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在地面片段内反射任意有限个旧序数检查参数的力迫，保留实际名称。 -/
-theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
+theoremₛ co_large_slice_formula_force_l {ω μ σ θ H c S}
     (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
     (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ)
     (layer : H_d I θ H) (src : Smem_d I c H S)
-    {Q R z b : (smdl_structure_l I (R := S) src.1.2.1).Domain}
+    {Q R z b}
     (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
-    (size : M.CardinalLessOrEqual I Q.val μ) {n : Nat}
+    (size : M.CardinalLessOrEqual I Q.val μ) {n}
     (v : Fin n → (smdl_structure_l I (R := S) src.1.2.1).Domain) (small : ∀ i, M.mem (v i).val σ)
     (ψ : Formula 1 n) (ψc : ψ.FreeClosed) (valid_s : Co_large_formula_d.{u} ψ) :
     ∃ s, (∀ i, Check_d _ b (v i) (s i)) ∧ Forces_d _ Q R z ψ ⟨s,fun _ => Q⟩ b := by
@@ -209,13 +209,9 @@ theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
   exact ⟨s,fun i => (hs i).1,co_slice_force_l CM hw lim wθ layer src O bQ bz ht ψ ψc ρ₀ (fun i => (hs i).2.2) f₁⟩
 
 /-- 无检查参数时直接反射原句子。 -/
-theorem co_large_slice_sentence_force_l {ω μ σ θ H c S : M.Domain}
-    (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
-    (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ)
-    (layer : H_d I θ H) (src : Smem_d I c H S)
-    {Q R z b : (smdl_structure_l I (R := S) src.1.2.1).Domain}
-    (O : Cond_order_d M Q.val R.val z.val) (bQ : M.mem b.val Q.val) (bz : b.val ≠ z.val)
-    (size : M.CardinalLessOrEqual I Q.val μ) (s : Sentence) (valid_s : Co_large_sentence_d.{u} s) :
+theoremₛ co_large_slice_sentence_force_l ..
+    (hw wσ μσ strong cf layer src)
+    (O bQ bz size) (s : Sentence) (valid_s : Co_large_sentence_d.{u} s) :
     Forces_d _ Q R z s.formula ⟨Fin.elim0,fun _ => Q⟩ b := by
   have ok : Co_large_formula_d.{u} s.formula := by
     intro E CE w σ θ Y hw wθ lim cf strong layer ny ρ _
@@ -231,9 +227,8 @@ theorem co_large_slice_sentence_force_l {ω μ σ θ H c S : M.Domain}
   exact (forces_env_l kp.1 s.formula s.freeClosed _ _ (fun i => Fin.elim0 i) b).mp forced
 
 /-- 沿实际大壳回嵌反射原句子，再在档案所用的泛型下求值。 -/
-theorem co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
-    (hw : M.IsOmega ω) (wσ : M.mem ω σ) (μσ : M.mem μ σ)
-    (strong : M.IsStrongLimitCardinal I θ) (cf : M.IsCofinality I σ θ) (layer : H_d I θ H)
+theoremₛ co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
+    (hw wσ μσ strong cf layer)
     (src : Smem_d I d N T) (dst : Smem_d I c H S) (map : Smap_d I ω d c N H j)
     {Q R z b : (smdl_structure_l I (R := T) src.1.2.1).Domain}
     {Q' R' z' b' : (smdl_structure_l I (R := S) dst.1.2.1).Domain}
@@ -247,7 +242,7 @@ theorem co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Domain
     (O : Cond_order_d (smdl_structure_l I (R := T) src.1.2.1) Q R z)
     {G : (smdl_structure_l I (R := T) src.1.2.1).Domain → Prop}
     (g : Generic_d (smdl_structure_l I (R := T) src.1.2.1) Q R z G) (bg : G b)
-    (s : Sentence) (valid_s : Co_large_sentence_d.{u} s) :
+    (s valid_s) :
     (ext_structure_l (il_weak_names_l kp wf Q) G).SatisfiesSentence s := by
   obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal

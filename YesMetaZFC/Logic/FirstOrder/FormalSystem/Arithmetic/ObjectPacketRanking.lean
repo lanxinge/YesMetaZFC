@@ -22,7 +22,7 @@ noncomputable def plan : Plan where
     | 3 | 4 => 2
     | _ => 3
 
-theorem shapes : Shapes plan ObjectPacket.rules := checkShapes_sound _ _ (by decide +kernel)
+theoremₛ shapes : Shapes plan ObjectPacket.rules := checkShapes_sound _ _ (by decide +kernel)
 
 noncomputable def affineBounds {bound free : SetContext} (tail : SetTerm bound free) : SetFormula bound free :=
   let t := (tail.weakenFree SetSort.set).weakenFree SetSort.set

@@ -12,7 +12,7 @@ open Definitional.Project Internal LargeCardinal Ideal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-private theorem dj_stationary_complement_l {κ F A B : M.Domain} (club : Oc_club_filter_d κ F)
+private theoremₛ dj_stationary_complement_l {κ F A B} (club : Oc_club_filter_d κ F)
     (ak : M.MemberSubset A κ) (diff : ∀ x, M.mem x B ↔ M.mem x κ ∧ ¬ M.mem x A) :
     Oc_stationary_d κ A ↔ ¬ M.mem B F := by
   classical
@@ -26,8 +26,8 @@ private theorem dj_stationary_complement_l {κ F A B : M.Domain} (club : Oc_club
       ⟨fun x hx => ((diff x).mp hx).1, C, hc, fun x xc => ?_⟩)⟩
     exact (diff x).mpr ⟨hc.1.1 x xc, fun xa => miss ⟨x, xa, xc⟩⟩
 
-theorem Dj_stage_d.stationary_l (Z : M.Models ZF) {κ F X U A : M.Domain}
-    (club : Oc_club_filter_d κ F) (cut : Ra_cut_d F X U) (st : Dj_stage_d κ X U)
+theoremₛ Dj_stage_d.stationary_l (Z : M.Models ZF) {κ F X U A}
+    (club) (cut : Ra_cut_d F X U) (st : Dj_stage_d κ X U)
     (ax : M.mem A X) (stat : Oc_stationary_d κ A) : M.mem A F := by
   obtain_dep ⟨a, oa, lev⟩ := st.level
   obtain_dep ⟨B, bx, diff⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1.exists_l
@@ -42,9 +42,9 @@ local_alias "k" => ZF.modelsKP z
 local_alias "I" => kp_pair_l k
 
 /-- 只要该层还没有平稳分裂，原 club 迹就给出任意长度的迭代。 -/
-theorem dj_club_of_stationary_l {ω κ F a X U : M.Domain}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ) (club : Oc_club_filter_d κ F)
-    (oa : M.IsOrdinal a) (lev : Ja_value_d F a X) (kx : M.mem κ X) (cut : Ra_cut_d F X U)
+theoremₛ dj_club_of_stationary_l {ω κ F a X U}
+    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ) (club)
+    (oa : M.IsOrdinal a) (lev : Ja_value_d F a X) (kx : M.mem κ X) (cut)
     (dec : ∀ A, M.mem A X → Oc_stationary_d κ A → M.mem A F) : Dj_iterable_d k κ X U := by
   classical
   let K := ZF.models_kpi_l z
@@ -84,7 +84,7 @@ theorem dj_club_of_stationary_l {ω κ F a X U : M.Domain}
     have ak := (fact au).1
     obtain_dep ⟨J, ns⟩ := ns_ideal_exists_l z κ
     have pos := (ns_pos_iff_stationary_l ns A).mpr ⟨ak, fun _ hc => meet au hc⟩
-    obtain_dep ⟨g, res⟩ := ZF.exists_restriction z I f A
+    obtainₛ g, res := ⟪f ↾ A⟫ using I
     have fg := fn0_of_function_l k (res.isSetFunctionFromTo (fn0_function_l k fn) ak)
     have fg' := fg.retarget_l (C := κ) fun i y iy =>
       reg.isCardinal.1.transitive i (ak i (fg.bound_l iy).1) y (down i y (fg.bound_l iy).1 ((res.2 i y).mp iy).2)
@@ -106,9 +106,8 @@ theorem dj_club_of_stationary_l {ω κ F a X U : M.Domain}
     exact ⟨B, cut.2 B bx ((club B).mpr ⟨hc.1.1, B, hc, fun _ h => h⟩), fun i hi => ((tail i).mp hi).2⟩
 
 /-- 最大层的相对 rudimentary 后继第一次分裂 κ 上的闭无界滤子。 -/
-theorem Dj_club_top_d.split_l {ω κ F b B W : M.Domain}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (club : Oc_club_filter_d κ F) (top : Dj_club_top_d k κ F b B W) :
+theoremₛ Dj_club_top_d.split_l {ω κ F b B W}
+    (hw wk reg club) (top : Dj_club_top_d k κ F b B W) :
     ∃ Y A D, Ja_step_d F B Y ∧ M.mem A Y ∧ ¬ M.mem A B ∧ M.mem D Y ∧ ¬ M.mem D B ∧
       (∀ x, M.mem x D ↔ M.mem x κ ∧ ¬ M.mem x A) ∧ Oc_stationary_d κ A ∧ Oc_stationary_d κ D := by
   classical

@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rt_definable_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
+theoremₛ rt_definable_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     (hU : M.mem U C) (hUC : M.MemberSubset U C) (hu : M.TransitiveSet U)
     (hn : Nonempty {x : M.Domain // M.mem x U}) {n} (φ : UnarySchema n) (ρ : Env (rt_model_l U hn) n) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ ∃ hx : M.mem x U, φ.denote ρ ⟨x, hx⟩ := by

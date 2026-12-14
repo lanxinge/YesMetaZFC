@@ -15,16 +15,16 @@ set_predicate Dj_restr_d / dj_restr_m (T D R) in M :=
   ⟪(∀ p ∈ R, ∃ x y, kpair_sat_l(p, x, y)) ∧
     (∀ x y, rd_entry0_sat_l(x, y, R) ↔ x ∈ D ∧ rd_entry0_sat_l(x, y, T))⟫
 
-theorem Dj_restr_d.unique_l (k : M.Models KP) {T D R S : M.Domain}
+theoremₛ Dj_restr_d.unique_l (k : M.Models KP) {T D R S : M.Domain}
     (h : Dj_restr_d T D R) (g : Dj_restr_d T D S) : R = S :=
   Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := kp_pair_l k) k.1 h.1 g.1
     (fun x y => (h.2 x y).trans (g.2 x y).symm)
 
-theorem Dj_restr_d.function_l (k : M.Models KP) {T D R : M.Domain} (h : Dj_restr_d T D R)
+theoremₛ Dj_restr_d.function_l (k) .. (h)
     (hf : M.IsSetFunction (kp_pair_l k) T) : M.IsSetFunction (kp_pair_l k) R :=
   ⟨h.1, fun x y z hy hz => hf.2 x y z ((h.2 x y).mp hy).2 ((h.2 x z).mp hz).2⟩
 
-theorem Dj_restr_d.domain_l (k : M.Models KP) {T D R E : M.Domain} (h : Dj_restr_d T D R)
+theoremₛ Dj_restr_d.domain_l (k) {T D R E} (h)
     (ht : M.IsDomainOf (kp_pair_l k) E T) (sub : M.MemberSubset D E) : M.IsDomainOf (kp_pair_l k) D R := by
   intro x
   exact ⟨fun hx => ((ht x).mp (sub x hx)).imp fun y hy => (h.2 x y).mpr ⟨hx, hy⟩,
@@ -35,17 +35,17 @@ set_predicate Dj_prefix_d / dj_prefix_m (β L Q G K U l q g a u) in M :=
     (∀ i j, rd_entry0_sat_l(i, j, l) ↔ i ∈ β ∧ j ∈ β ∧ rd_entry0_sat_l(i, j, L)) ∧
     Dj_restr_d(Q, β, q) ∧ Dj_restr_d(G, l, g) ∧ Dj_restr_d(K, β, a) ∧ Dj_restr_d(U, β, u)⟫
 
-theorem dj_prefix_exists_l (Z : M.Models ZF) (β L Q G K U : M.Domain) : ∃ l q g a u, Dj_prefix_d β L Q G K U l q g a u := by
+theoremₛ dj_prefix_exists_l (Z : M.Models ZF) (β L Q G K U : M.Domain) : ∃ l q g a u, Dj_prefix_d β L Q G K U l q g a u := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
     delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain_dep ⟨l, hl⟩ := rw_rel_exists_l k φ ⟨fun _ => L, fun _ => L⟩ β
-  obtain_dep ⟨q, hq⟩ := ZF.exists_restriction Z I Q β
-  obtain_dep ⟨g, hg⟩ := ZF.exists_restriction Z I G l
-  obtain_dep ⟨a, ha⟩ := ZF.exists_restriction Z I K β
-  obtain_dep ⟨u, hu⟩ := ZF.exists_restriction Z I U β
+  obtainₛ q, hq := ⟪Q ↾ β⟫ using I
+  obtainₛ g, hg := ⟪G ↾ l⟫ using I
+  obtainₛ a, ha := ⟪K ↾ β⟫ using I
+  obtainₛ u, hu := ⟪U ↾ β⟫ using I
   refine ⟨l, q, g, a, u, ?_, ?_, hq, hg, ha, hu⟩
   · intro p hp
     obtain_dep ⟨i, _, j, _, pair, _⟩ := (hl p).mp hp
@@ -54,15 +54,15 @@ theorem dj_prefix_exists_l (Z : M.Models ZF) (β L Q G K U : M.Domain) : ∃ l q
     exact (hl.entry_l k).trans (and_congr_right fun _ => and_congr_right fun _ => by
       simp only [φ, schema_read, rd_entry0_sat_l k.1]; rfl)
 
-theorem Dj_prefix_d.order_subset_l (k : M.Models KP) {β L Q G K U l q g a u : M.Domain}
+theoremₛ Dj_prefix_d.order_subset_l (k) {β L Q G K U l q g a u}
     (p : Dj_prefix_d β L Q G K U l q g a u) : M.MemberSubset l L := by
   intro r hr
   obtain_dep ⟨i, j, ij⟩ := p.1 r hr
   obtain_dep ⟨s, sj, hs⟩ := ((p.2.1 i j).mp ⟨r, ij, hr⟩).2.2
   exact kpair_unique_l M k.1 sj ij ▸ hs
 
-theorem Dj_prefix_d.map_l (k : M.Models KP) {β L Q G K U l q g a u i j f : M.Domain}
-    (p : Dj_prefix_d β L Q G K U l q g a u) (hg : M.IsDomainOf (kp_pair_l k) L G) :
+theoremₛ Dj_prefix_d.map_l (k) {β L Q G K U l q g a u i j f}
+    (p) (hg : M.IsDomainOf (kp_pair_l k) L G) :
     It_map_d g i j f ↔ M.mem i β ∧ M.mem j β ∧ It_map_d G i j f := by
   constructor
   · rintro ⟨r, ij, rf⟩
@@ -73,8 +73,8 @@ theorem Dj_prefix_d.map_l (k : M.Models KP) {β L Q G K U l q g a u i j f : M.Do
     obtain_dep ⟨s, sj, hs⟩ := (p.2.1 i j).mpr ⟨hi, hj, r, ij, (hg r).mpr ⟨f, rf⟩⟩
     exact ⟨r, ij, (p.2.2.2.1.2 r f).mpr ⟨kpair_unique_l M k.1 sj ij ▸ hs, rf⟩⟩
 
-theorem Dj_prefix_d.unique_l (k : M.Models KP) {β L Q G K U l q g a u l' q' g' a' u' : M.Domain}
-    (p : Dj_prefix_d β L Q G K U l q g a u) (p' : Dj_prefix_d β L Q G K U l' q' g' a' u') :
+theoremₛ Dj_prefix_d.unique_l (k) {β L Q G K U l q g a u l' q' g' a' u'}
+    (p) (p' : Dj_prefix_d β L Q G K U l' q' g' a' u') :
     l = l' ∧ q = q' ∧ g = g' ∧ a = a' ∧ u = u' := by
   have eq : l = l' := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := kp_pair_l k) k.1 p.1 p'.1
     fun i j => (p.2.1 i j).trans (p'.2.1 i j).symm
@@ -82,8 +82,8 @@ theorem Dj_prefix_d.unique_l (k : M.Models KP) {β L Q G K U l q g a u l' q' g' 
   exact ⟨rfl, p.2.2.1.unique_l k p'.2.2.1, p.2.2.2.1.unique_l k p'.2.2.2.1,
     p.2.2.2.2.1.unique_l k p'.2.2.2.2.1, p.2.2.2.2.2.unique_l k p'.2.2.2.2.2⟩
 
-theorem Dj_prefix_d.factor_l (k : M.Models KP) {β γ L Q G K U l q g a u l' q' g' a' u' : M.Domain}
-    (p : Dj_prefix_d β L Q G K U l q g a u) (p' : Dj_prefix_d γ L Q G K U l' q' g' a' u')
+theoremₛ Dj_prefix_d.factor_l (k) {β γ L Q G K U l q g a u l' q' g' a' u'}
+    (p) (p' : Dj_prefix_d γ L Q G K U l' q' g' a' u')
     (sub : M.MemberSubset γ β) : Dj_prefix_d γ l q g a u l' q' g' a' u' := by
   have order i j : Rd_entry_d i j l' ↔ M.mem i γ ∧ M.mem j γ ∧ Rd_entry_d i j l :=
     (p'.2.1 i j).trans (and_congr_right fun hi => and_congr_right fun hj =>
@@ -98,8 +98,8 @@ theorem Dj_prefix_d.factor_l (k : M.Models KP) {β γ L Q G K U l q g a u l' q' 
   exact ⟨p'.1, order, restrict p.2.2.1 p'.2.2.1 sub, restrict p.2.2.2.1 p'.2.2.2.1 incl,
     restrict p.2.2.2.2.1 p'.2.2.2.2.1 sub, restrict p.2.2.2.2.2 p'.2.2.2.2.2 sub⟩
 
-theorem Dj_prefix_d.rel_diagram_l (k : M.Models KP) {α β L Q G K U l q g a u : M.Domain}
-    (p : Dj_prefix_d β L Q G K U l q g a u) (h : It_rel_diagram_d (kp_pair_l k) α L Q G)
+theoremₛ Dj_prefix_d.rel_diagram_l (k) {α β L Q G K U l q g a u}
+    (p) (h : It_rel_diagram_d (kp_pair_l k) α L Q G)
     (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L)
     (ob : M.IsOrdinal β) (sub : M.MemberSubset β α) :
     It_rel_diagram_d (kp_pair_l k) β l q g ∧ (∀ i j, M.mem i β → M.mem j β → Rd_entry_d i j l ∨ Rd_entry_d j i l) := by

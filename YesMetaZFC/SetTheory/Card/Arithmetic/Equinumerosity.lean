@@ -69,7 +69,7 @@ noncomputable def associateTaggedUnionValue (𝒞 : OrderedPairConvention) : Bin
 end BinarySchema
 namespace Formula
 /-- 不交并分片值关系的纸面解释。 -/
-theorem denote_disjointUnionValue_iff
+theoremₛ denote_disjointUnionValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 4) (input output : ℳ.Domain) :
     (BinarySchema.disjointUnionValue 𝒞).denote env input output ↔ (ℳ.mem input (env.bound 2) ∧
         ℳ.PairMember 𝕀 input output (env.bound 0)) ∨ (ℳ.mem input (env.bound 3) ∧
@@ -83,8 +83,8 @@ theorem denote_disjointUnionValue_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push]
   rfl
 /-- 笛卡尔积逐坐标值关系的纸面解释。 -/
-theorem denote_cartesianProductValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_cartesianProductValue_iff
+    .. (𝕀) (env : Env ℳ 2) (input output) :
     (BinarySchema.cartesianProductValue 𝒞).denote env input output ↔
       ∃ sourceLeft sourceRight targetLeft targetRight,
         𝕀.Codes input sourceLeft sourceRight ∧
@@ -101,8 +101,8 @@ theorem denote_cartesianProductValue_iff
     Term.eval_bound_six_push, Term.eval_bound_seven_push]
   rfl
 /-- 序数乘法坐标值关系的纸面解释。 -/
-theorem denote_ordinalMultiplicationValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
+theoremₛ denote_ordinalMultiplicationValue_iff
+    .. (𝕀) (hExt : Extensional ℳ) (env : Env ℳ 1) (input output) :
     (BinarySchema.ordinalMultiplicationValue 𝒞).denote
         env input output ↔
       ∃ left right block,
@@ -120,8 +120,8 @@ theorem denote_ordinalMultiplicationValue_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push]
   rfl
 /-- 后继吸收值关系的纸面解释。 -/
-theorem denote_successorAbsorptionValue_iff
-    {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 3) (input output : ℳ.Domain) :
+theoremₛ denote_successorAbsorptionValue_iff
+    .. (hExt) (env : Env ℳ 3) (input output) :
     BinarySchema.successorAbsorptionValue.denote env input output ↔ (input = env.bound 0 ∧ output = env.bound 2) ∨ (ℳ.mem input (env.bound 1) ∧
         ℳ.SuccessorOf output input) ∨ (input ≠ env.bound 0 ∧
         ¬ ℳ.mem input (env.bound 1) ∧ output = input) := by
@@ -136,8 +136,8 @@ theorem denote_successorAbsorptionValue_iff
         ¬ ℳ.mem input (env.bound 1) ∧ output = input)) ↔ _
   rfl
 /-- 笛卡尔积交换坐标值关系的纸面解释。 -/
-theorem denote_swappedCartesianProductValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_swappedCartesianProductValue_iff
+    .. (𝕀 env input output) :
     (BinarySchema.swappedCartesianProductValue 𝒞).denote env input output ↔
       ∃ sourceLeft sourceRight targetLeft targetRight,
         𝕀.Codes input sourceLeft sourceRight ∧
@@ -155,8 +155,8 @@ theorem denote_swappedCartesianProductValue_iff
     Term.eval_bound_six_push, Term.eval_bound_seven_push]
   rfl
 /-- 笛卡尔积重括号值关系的纸面解释。 -/
-theorem denote_associateCartesianProductValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 0) (input output : ℳ.Domain) :
+theoremₛ denote_associateCartesianProductValue_iff
+    .. (𝕀) (env : Env ℳ 0) (input output) :
     (BinarySchema.associateCartesianProductValue 𝒞).denote
         env input output ↔
       ∃ left middle right leftPair rightPair,
@@ -173,8 +173,8 @@ theorem denote_associateCartesianProductValue_iff
     Term.eval_bound_four_push, Term.eval_bound_five_push,
     Term.eval_bound_six_push]
 /-- 带标签不交并重括号值关系的纸面解释。 -/
-theorem denote_associateTaggedUnionValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input output : ℳ.Domain) :
+theoremₛ denote_associateTaggedUnionValue_iff
+    .. (𝕀 env input output) :
     (BinarySchema.associateTaggedUnionValue 𝒞).denote
         env input output ↔ (∃ inner value,
         𝕀.Codes input (env.bound 0) inner ∧
@@ -203,7 +203,7 @@ namespace ZF
 /--
 两个分量上的双射可逐段拼成两个不交并之间的双射。
 -/
-theorem equinumerous_unionOfTwo
+theoremₛ equinumerous_unionOfTwo
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {source target sourceLeft sourceRight targetLeft targetRight
@@ -286,10 +286,10 @@ theorem equinumerous_unionOfTwo
           𝕀 env input output).mpr <|
           Or.inr ⟨hInput, hPair⟩⟩
 /-- 固定标签的有序对行与原集合等势。 -/
-theorem equinumerous_cartesianRow
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {tag set row : ℳ.Domain} (hRow : ∀ pair, ℳ.mem pair row ↔
+theoremₛ equinumerous_cartesianRow
+    .. (hZF)
+    {𝒞} (𝕀)
+    {tag set row} (hRow : ∀ pair, ℳ.mem pair row ↔
       ∃ value, ℳ.mem value set ∧
         𝕀.Codes pair tag value) :
     ℳ.Equinumerous 𝕀 set row := by
@@ -319,13 +319,10 @@ theorem equinumerous_cartesianRow
 /--
 任意不交并可沿分量等势正规化为带标签不交并。
 -/
-theorem equinumerous_unionToTaggedUnion
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source sourceLeft sourceRight target
-      leftTag rightTag targetLeft targetRight : ℳ.Domain} (hSourceUnion :
-      ℳ.IsUnionOfTwo source sourceLeft sourceRight) (hSourceDisjoint :
-      ℳ.IsDisjoint sourceLeft sourceRight) (hTarget :
+theoremₛ equinumerous_unionToTaggedUnion
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source sourceLeft sourceRight target leftTag rightTag targetLeft targetRight} (hSourceUnion hSourceDisjoint) (hTarget :
       ℳ.IsTaggedUnion 𝕀
         target leftTag rightTag targetLeft targetRight) (hLeft :
       ℳ.Equinumerous 𝕀 sourceLeft targetLeft) (hRight :
@@ -345,11 +342,10 @@ theorem equinumerous_unionToTaggedUnion
   rcases hRightCopy with ⟨rightFunction, hRightFunction⟩
   balance [equinumerous_unionOfTwo]
 /-- 两个坐标上的单射逐点诱导笛卡尔积之间的单射。 -/
-theorem exists_cartesianProductInjection
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target sourceLeft sourceRight targetLeft targetRight
-      leftFunction rightFunction : ℳ.Domain} (hSourceProduct :
+theoremₛ exists_cartesianProductInjection
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target sourceLeft sourceRight targetLeft targetRight leftFunction rightFunction} (hSourceProduct :
       ℳ.IsCartesianProduct 𝕀 source sourceLeft sourceRight) (hTargetProduct :
       ℳ.IsCartesianProduct 𝕀 target targetLeft targetRight) (hLeft :
       ℳ.IsSetInjectionFromTo 𝕀
@@ -444,13 +440,10 @@ theorem exists_cartesianProductInjection
 /--
 两个坐标上的双射逐点诱导笛卡尔积之间的双射。
 -/
-theorem equinumerous_cartesianProduct
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target sourceLeft sourceRight targetLeft targetRight
-      leftFunction rightFunction : ℳ.Domain} (hSourceProduct :
-      ℳ.IsCartesianProduct 𝕀 source sourceLeft sourceRight) (hTargetProduct :
-      ℳ.IsCartesianProduct 𝕀 target targetLeft targetRight) (hLeft :
+theoremₛ equinumerous_cartesianProduct
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target sourceLeft sourceRight targetLeft targetRight leftFunction rightFunction} (hSourceProduct hTargetProduct) (hLeft :
       ℳ.IsSetBijectionFromTo 𝕀
         leftFunction sourceLeft targetLeft) (hRight :
       ℳ.IsSetBijectionFromTo 𝕀
@@ -559,10 +552,10 @@ theorem equinumerous_cartesianProduct
 序数乘法的递归值与对应笛卡尔积等势。
 函数图由序数乘法块及块内加法余项的对象语言关系收集，因而得到真正的模型内部双射。
 -/
-theorem equinumerous_cartesianProduct_ordinalMultiplication
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left right cartesian product : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hCartesian :
+theoremₛ equinumerous_cartesianProduct_ordinalMultiplication
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left right cartesian product} (hLeft : ℳ.IsOrdinal left) (hRight : ℳ.IsOrdinal right) (hCartesian :
       ℳ.IsCartesianProduct 𝕀 cartesian left right) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     ℳ.Equinumerous 𝕀 cartesian product := by
@@ -680,10 +673,10 @@ theorem equinumerous_cartesianProduct_ordinalMultiplication
 正向单射把新点送到零、把自然数后移一位，并在 `set \ ω` 上保持恒等；反向单射取
 后继中的自然包含。
 -/
-theorem equinumerous_successor_of_omegaSubset
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {ω set successor : ℳ.Domain} (hω : ℳ.IsOmega ω) (hOmegaSubset : ℳ.MemberSubset ω set) (hSuccessor : ℳ.SuccessorOf successor set) :
+theoremₛ equinumerous_successor_of_omegaSubset
+    .. (hZF)
+    {𝒞} (𝕀)
+    {ω set successor} (hω : ℳ.IsOmega ω) (hOmegaSubset : ℳ.MemberSubset ω set) (hSuccessor : ℳ.SuccessorOf successor set) :
     ℳ.Equinumerous 𝕀 successor set := by
   rcases hω.1.1 with
     ⟨zero, hZero, hZeroOmega⟩
@@ -805,11 +798,10 @@ theorem equinumerous_successor_of_omegaSubset
 /--
 笛卡尔积在右坐标的带标签不交并上分配到两个分量。
 -/
-theorem equinumerous_productOverTaggedUnion
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left rightLeft rightRight rightUnion source
-      leftProduct rightProduct target leftTag rightTag : ℳ.Domain} (hRightUnion :
+theoremₛ equinumerous_productOverTaggedUnion
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left rightLeft rightRight rightUnion source leftProduct rightProduct target leftTag rightTag} (hRightUnion :
       ℳ.IsTaggedUnion 𝕀
         rightUnion leftTag rightTag rightLeft rightRight) (hSource :
       ℳ.IsCartesianProduct 𝕀 source left rightUnion) (hLeftProduct :
@@ -822,10 +814,8 @@ theorem equinumerous_productOverTaggedUnion
     ⟨rightLeftCopy, rightRightCopy,
       hRightLeftCopy, hRightRightCopy,
       hRightDisjoint, hRightUnion⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀 left rightLeftCopy with
-    ⟨sourceLeft, hSourceLeft⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀 left rightRightCopy with
-    ⟨sourceRight, hSourceRight⟩
+  obtainₛ sourceLeft, hSourceLeft := ⟪left × rightLeftCopy⟫ using 𝕀
+  obtainₛ sourceRight, hSourceRight := ⟪left × rightRightCopy⟫ using 𝕀
   have hSourceUnion :=
     hSource.union_right hSourceLeft hSourceRight hRightUnion
   have hSourceDisjoint :=
@@ -844,13 +834,10 @@ theorem equinumerous_productOverTaggedUnion
 /--
 交换两个坐标，并在交换后的对应坐标上应用双射。
 -/
-theorem equinumerous_swappedCartesianProduct
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source target sourceLeft sourceRight targetLeft targetRight
-      leftFunction rightFunction : ℳ.Domain} (hSourceProduct :
-      ℳ.IsCartesianProduct 𝕀 source sourceLeft sourceRight) (hTargetProduct :
-      ℳ.IsCartesianProduct 𝕀 target targetLeft targetRight) (hLeft :
+theoremₛ equinumerous_swappedCartesianProduct
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source target sourceLeft sourceRight targetLeft targetRight leftFunction rightFunction} (hSourceProduct hTargetProduct) (hLeft :
       ℳ.IsSetBijectionFromTo 𝕀
         leftFunction sourceLeft targetRight) (hRight :
       ℳ.IsSetBijectionFromTo 𝕀
@@ -959,11 +946,10 @@ theorem equinumerous_swappedCartesianProduct
 /--
 定义域与值域分别等势时，相应的函数集等势。
 -/
-theorem equinumerous_functionSpace
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sourceSpace targetSpace sourceDomain sourceBase
-      targetDomain targetBase : ℳ.Domain} (hSourceSpace :
+theoremₛ equinumerous_functionSpace
+    .. (hZF)
+    {𝒞} (𝕀)
+    {sourceSpace targetSpace sourceDomain sourceBase targetDomain targetBase} (hSourceSpace :
       ℳ.IsFunctionSpace 𝕀 sourceSpace sourceDomain sourceBase) (hTargetSpace :
       ℳ.IsFunctionSpace 𝕀 targetSpace targetDomain targetBase) (hDomain :
       ℳ.Equinumerous 𝕀 sourceDomain targetDomain) (hBase :
@@ -983,10 +969,10 @@ theorem equinumerous_functionSpace
     ⟨reverse, hReverse⟩
   balance [equinumerous_of_injections]
 /-- 笛卡尔积的重括号双射及其实际逐项条目。 -/
-theorem exists_associatedCartesianProduct_l
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {A B C L P R Q : ℳ.Domain}
+theoremₛ exists_associatedCartesianProduct_l
+    .. (hZF)
+    {𝒞} (𝕀)
+    {A B C L P R Q}
     (left : ℳ.IsCartesianProduct 𝕀 L A B) (src : ℳ.IsCartesianProduct 𝕀 P L C)
     (right : ℳ.IsCartesianProduct 𝕀 R B C) (dst : ℳ.IsCartesianProduct 𝕀 Q A R) :
     ∃ f, ℳ.IsSetBijectionFromTo 𝕀 f P Q ∧
@@ -997,28 +983,28 @@ theorem exists_associatedCartesianProduct_l
   have sat p q : φ.denote ρ p q ↔ ∃ a b c l r,
       𝕀.Codes l a b ∧ 𝕀.Codes p l c ∧ 𝕀.Codes r b c ∧ 𝕀.Codes q a r :=
     Definitional.Project.Formula.denote_associateCartesianProductValue_iff 𝕀 ρ p q
-  have unique {p q q'} (pq : φ.denote ρ p q) (pq' : φ.denote ρ p q') : q = q' := by
-    obtain_dep ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
-    obtain_dep ⟨a',b',c',l',r',ab',lc',bc',ar'⟩ := (sat ..).mp pq'
+  have unique {p q q'} (pq : ∃ a b c l r, 𝕀.Codes l a b ∧ 𝕀.Codes p l c ∧ 𝕀.Codes r b c ∧ 𝕀.Codes q a r) (pq' : ∃ a b c l r, 𝕀.Codes l a b ∧ 𝕀.Codes p l c ∧ 𝕀.Codes r b c ∧ 𝕀.Codes q' a r) : q = q' := by
+    obtain_dep ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := pq
+    obtain_dep ⟨a',b',c',l',r',ab',lc',bc',ar'⟩ := pq'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
     exact 𝕀.unique ar (𝕀.unique bc bc' ▸ ar')
-  obtain_dep ⟨f,fn,read⟩ := exists_setFunctionFromTo_of_denote hZF 𝕀 φ ρ (source := P) (target := Q)
-    (fun p hp => by
-      obtain_dep ⟨l,hl,c,hc,lc⟩ := (src p).mp hp
-      obtain_dep ⟨a,ha,b,hb,ab⟩ := (left l).mp hl
-      obtain_dep ⟨r,bc⟩ := 𝕀.total b c
-      obtain_dep ⟨q,ar⟩ := 𝕀.total a r
-      exact ⟨q,(sat ..).mpr ⟨a,b,c,l,r,ab,lc,bc,ar⟩⟩)
-    (fun _ _ _ _ h k => unique h k)
-    (fun p q hp pq => by
-      obtain_dep ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
-      obtain_dep ⟨l',hl,c',hc,lc'⟩ := (src p).mp hp
-      obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
-      obtain_dep ⟨a',ha,b',hb,ab'⟩ := (left l).mp hl
-      obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
-      exact (dst q).mpr ⟨a,ha,r,(right r).mpr ⟨b,hb,c,hc,bc⟩,ar⟩)
-  have law p q := (read p q).trans (and_congr_right fun _ => sat p q)
+  obtainₛ f, fn, law := ⟪p ∈ P ↦ q ∈ Q | sat(p, q)⟫ using 𝕀
+  case total =>
+    intro p hp
+    obtain_dep ⟨l,hl,c,hc,lc⟩ := (src p).mp hp
+    obtain_dep ⟨a,ha,b,hb,ab⟩ := (left l).mp hl
+    obtain_dep ⟨r,bc⟩ := 𝕀.total b c
+    obtain_dep ⟨q,ar⟩ := 𝕀.total a r
+    exact ⟨q,⟨a,b,c,l,r,ab,lc,bc,ar⟩⟩
+  case bound =>
+    intro p q hp pq
+    obtain_dep ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := pq
+    obtain_dep ⟨l',hl,c',hc,lc'⟩ := (src p).mp hp
+    obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
+    obtain_dep ⟨a',ha,b',hb,ab'⟩ := (left l).mp hl
+    obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
+    exact (dst q).mpr ⟨a,ha,r,(right r).mpr ⟨b,hb,c,hc,bc⟩,ar⟩
   refine ⟨f,⟨⟨fn,?_⟩,?_⟩,law⟩
   · intro p p' q pq pq'
     obtain_dep ⟨_,a,b,c,l,r,ab,lc,bc,ar⟩ := (law ..).mp pq
@@ -1035,10 +1021,10 @@ theorem exists_associatedCartesianProduct_l
     exact ⟨p,hp,(law ..).mpr ⟨hp,a,b,c,l,r,ab,lc,bc,ar⟩⟩
 
 /-- 笛卡尔积满足标准重括号等势。 -/
-theorem equinumerous_associatedCartesianProduct
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left middle right leftProduct source rightProduct target : ℳ.Domain}
+theoremₛ equinumerous_associatedCartesianProduct
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left middle right leftProduct source rightProduct target}
     (hLeftProduct : ℳ.IsCartesianProduct 𝕀 leftProduct left middle)
     (hSource : ℳ.IsCartesianProduct 𝕀 source leftProduct right)
     (hRightProduct : ℳ.IsCartesianProduct 𝕀 rightProduct middle right)
@@ -1048,11 +1034,10 @@ theorem equinumerous_associatedCartesianProduct
   exact ⟨f,h⟩
 
 /-- 带标签不交并满足标准重括号等势。 -/
-theorem equinumerous_associatedTaggedUnion
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {leftTag rightTag left middle right
-      leftMiddle source middleRight target : ℳ.Domain} (hTags : leftTag ≠ rightTag) (hLeftMiddle :
+theoremₛ equinumerous_associatedTaggedUnion
+    .. (hZF)
+    {𝒞} (𝕀)
+    {leftTag rightTag left middle right leftMiddle source middleRight target} (hTags : leftTag ≠ rightTag) (hLeftMiddle :
       ℳ.IsTaggedUnion 𝕀
         leftMiddle leftTag rightTag left middle) (hSource :
       ℳ.IsTaggedUnion 𝕀

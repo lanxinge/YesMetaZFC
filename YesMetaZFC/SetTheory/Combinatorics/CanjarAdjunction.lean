@@ -22,7 +22,7 @@ private set_predicate Ev_compare_witness_d / ev_compare_witness_m (ω H g T f) i
   ⟪f ∈ H ∧ Ev_compare_set_d(ω, f, g, T)⟫
 
 /-- 对小滤基和小函数族，加入全部比较集后仍有小滤基，并保存自由性。 -/
-theorem ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOmega ω)
+theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOmega ω)
     (hN : M.IsFunctionSpace I N ω ω) (hd : Ev_d_d I ω N d) (μd : M.mem μ d)
     (μi : M.IsInfiniteCardinal I ω μ) (hp : IsFilter_d ω p) (free : Ev_free_d I ω p)
     (basis : Ev_filter_basis_d p Bases) (bs : M.CardinalLessOrEqual I Bases μ)
@@ -35,31 +35,26 @@ theorem ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOm
   obtain ⟨Max, maxN, maxs, sup⟩ := ev_fin_sup_family_l I Z hw hN hn μi hs
   obtain ⟨g, gn, inc, large⟩ := ev_canjar_step_l I Z hw hN hd μd μi bs maxs
     (fun b hb => ⟨hp.1 b (basis.1 b hb), fun bf => free b bf (basis.1 b hb)⟩) maxN
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h ω
-  let φ : UnarySchema 3 := {code := closedₛ (ev_comparisons_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  obtainₛ P, hP := ⟪𝒫(ω)⟫
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push H |>.push g
-  obtain ⟨X, hX⟩ := ZF.separation_exists_d h φ ρ P
+  obtainₛ X, hX := ⟪T ∈ P | Ev_comparisons_d(ω, H, g, T)⟫ using I
   have cmp T : M.mem T X ↔ Ev_comparisons_d I ω H g T := by
-    have read : φ.denote ρ T ↔ Ev_comparisons_d I ω H g T := readₛ ev_comparisons_sat_l I h.1 ..
-    exact (hX T).trans ((and_congr_right fun _ => read).trans ⟨And.right, fun ⟨f, hf, ht⟩ =>
-      ⟨(hP T).mpr (fun i hi => ((ht i).mp hi).1), f, hf, ht⟩⟩)
-  let ψ : BinarySchema 2 := {code := closedₛ (ev_compare_set_m (𝒞 := 𝒞) (.bound 3) (.bound 1) (.bound 2) .newest)}
-  let η := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push g
-  have sat f T : ψ.denote η f T ↔ Ev_compare_set_d I ω f g T := readₛ ev_compare_set_sat_l I h.1 ..
-  obtain ⟨v, hv, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I ψ η (source := H) (target := X)
-    (fun f _ => (ev_compare_set_l I h ω f g).imp fun T ht => (sat f T).mpr ht)
-    (fun f _ T U ht hu => h.1.eq_of_same_members T U (fun i => ((sat f T).mp ht i).trans ((sat f U).mp hu i).symm))
-    (fun f T hf ht => (cmp T).mpr ⟨f, hf, (sat f T).mp ht⟩)
+    exact (hX T).trans ⟨And.right, fun ⟨f, hf, ht⟩ =>
+      ⟨(hP T).mpr (fun i hi => ((ht i).mp hi).1), f, hf, ht⟩⟩
+  obtainₛ v, hv, read := ⟪f ∈ H ↦ T ∈ X | Ev_compare_set_d(ω, f, g, T)⟫ using I
+  case total => exact fun f _ => ev_compare_set_l I h ω f g
+  case unique => exact fun f _ T U ht hu => h.1.eq_of_same_members T U (fun i => (ht i).trans (hu i).symm)
+  case bound => exact fun f T hf ht => (cmp T).mpr ⟨f, hf, ht⟩
   have xs := ZF.ordinal_image_bound_l I h μi.1.1 hs hv (fun T ht =>
-    ((cmp T).mp ht).imp fun f ⟨hf, compare⟩ => ⟨hf, (read f T).mpr ⟨hf, (sat f T).mpr compare⟩⟩)
-  obtain ⟨S, hS⟩ := KP.exists_unionOfTwo K Bases X
+    ((cmp T).mp ht).imp fun f ⟨hf, compare⟩ => ⟨hf, (read f T).mpr ⟨hf, compare⟩⟩)
+  obtainₛ S, hS := ⟪Bases ∪ X⟫
   have ss := ZF.infinite_union_two_l I h hw μi bs xs hS
   have sw T (ht : M.mem T S) : M.MemberSubset T ω := ((hS T).mp ht).elim
     (fun hb => hp.1 T (basis.1 T hb)) (fun hx => (hP T).mp ((hX T).mp hx).1)
   have center : Fi_free_centered_d I ω ω S := by
     rintro U ⟨J, js, jf, meet⟩ uf
-    obtain ⟨Old, hOld⟩ := KP.intersection_exists_d K J Bases
-    obtain ⟨New, hNew⟩ := KP.intersection_exists_d K J X
+    obtainₛ Old, hOld := ⟪z ∈ J | z ∈ Bases⟫
+    obtainₛ New, hNew := ⟪z ∈ J | z ∈ X⟫
     obtain ⟨T, ht⟩ := fi_meet_l h ω Old
     have tp := fi_filter_finite_meet_l I h hw hp (ZF.finite_subset_l I h jf (fun x hx => ((hOld x).mp hx).1))
       (fun T ht => basis.1 T ((hOld T).mp ht).2) ht
@@ -70,7 +65,7 @@ theorem ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOm
     obtain ⟨_, a, ha, rr⟩ := ZFC.collect_choice_l I Z θ ρ New (fun T ht => by
       obtain ⟨f, fh, hf⟩ := (cmp T).mp ((hNew T).mp ht).2
       exact ⟨f, (rd T f).mpr ⟨fh, hf⟩⟩)
-    obtain ⟨L, hL⟩ := ZF.exists_range_of_setFunction h I ha.1 ha.2.1
+    obtainₛ L, hL := ⟪ranₛ(a)⟫
     have aL : M.IsSetFunctionFromTo I a New L := ⟨ha.1, ha.2.1, fun T ht =>
       (ha.2.2 T ht).imp fun f hf => ⟨(hL f).mpr ⟨T, hf.2⟩, hf.2⟩⟩
     have lf := ZF.finite_image_l I h hw (ZF.finite_subset_l I h jf (fun x hx => ((hNew x).mp hx).1)) aL
@@ -108,6 +103,6 @@ theorem ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOm
     exact hq.2.2.1 b T (incl b ((hS b).mpr (Or.inl hb))) bt (hp.1 T ht)
   · intro f fh
     obtain ⟨T, ht, ft⟩ := hv.2.2 f fh
-    exact ⟨T, incl T ((hS T).mpr (Or.inr ht)), (sat f T).mp ((read f T).mp ft).2⟩
+    exact ⟨T, incl T ((hS T).mpr (Or.inr ht)), ((read f T).mp ft).2⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

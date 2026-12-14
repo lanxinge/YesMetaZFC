@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rs_formula_l {ω c X R D P U o G p C T f g B H : M.Domain}
+theoremₛ rs_formula_l {ω c X R D P U o G p C T f g B H}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
     (theory : Sc_theory_d I ω X R) (uniform : Sc_uniform_d I ω X R D)
     (hD : M.mem D X) (hP : FilterZF.Source_d X D P) (hU : FilterZF.Rel_ultra_d D P U)
@@ -36,7 +36,7 @@ theorem rs_formula_l {ω c X R D P U o G p C T f g B H : M.Domain}
   let a : Fin 2 → M.Domain := Fin.cases g (fun _ => f)
   have ha i : M.mem (a i) G := Fin.cases (model.map.projection.input_mem_of_pairMember hg)
     (fun _ => model.map.projection.input_mem_of_pairMember hf) i
-  obtain ⟨E₀, he₀⟩ := ZF.exists_functionSpace hZF I ω G
+  obtainₛ E₀, he₀ := ⟪ω ⟶ G⟫ using I
   obtain_dep ⟨t, ht, tk⟩ := senv_params_l I hZF he₀ ⟨f, model.map.projection.input_mem_of_pairMember hf⟩ k a ki kω ha
   obtain_dep ⟨E, e, A, he, ee, ev, ac, los⟩ := rs_los_assignment_l hZF hω hX hm theory uniform hD hP hU hG model ((he₀ t).mp ht)
   have tf : M.IsSetFunctionFromTo I t ω X := ((he₀ t).mp ht).mono_target_l I (fun u hu => ((hG u).mp hu).1)
@@ -47,7 +47,7 @@ theorem rs_formula_l {ω c X R D P U o G p C T f g B H : M.Domain}
     obtain_dep ⟨u, V, hku, _, huV, hkV⟩ := ev (k i) (kω i)
     have eu := tf.1.2 (k i) u (a i) hku (tk i)
     exact model.map.projection.1.2 (a i) V (b i) (eu ▸ huV) (ab i) ▸ hkV
-  obtain ⟨E₁, he₁⟩ := ZF.exists_functionSpace hZF I ω C
+  obtainₛ E₁, he₁ := ⟪ω ⟶ C⟫ using I
   have de := (satisfies_decode_l I hZF.1 model.code code he₁).trans
     (read C T model.code.2.1 E₁ he₁ e ((he₁ e).mpr ee)
       (sr_pair_env_l (N := L) ⟨B, model.map.projection.output_mem_of_pairMember hf⟩
@@ -84,12 +84,9 @@ theorem rs_formula_l {ω c X R D P U o G p C T f g B H : M.Domain}
     exact ⟨u, hu, eval, by balance [Iff.mpr, point]⟩
 
 /-- 原测度可能含源外集合；用否定公式及共同细化消去对源内测度限制的依赖。 -/
-theorem rs_formula_relation_l {ω c X R D U o G p C T Q f g B H : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d I c X R)
-    (theory : Sc_theory_d I ω X R) (uniform : Sc_uniform_d I ω X R D)
-    (hD : M.mem D X) (hU : FilterZF.Sf_ultra_d X D U)
-    (hG : ∀ g, M.mem g G ↔ M.mem g X ∧ Fn0_d D X g) (model : Rp_model_d I D X U R o G p C T)
-    (hf : Rd_entry_d f B p) (hg : Rd_entry_d g H p) (φ : Formula 1 2) (hc : φ.FreeClosed)
+theoremₛ rs_formula_relation_l {ω c X R D U o G p C T Q f g B H}
+    (hω hX hm theory uniform hD) (hU : FilterZF.Sf_ultra_d X D U)
+    (hG model hf hg φ hc)
     (rel : ∀ x y : (smdl_structure_l I (R := R) hm.1.2.1).Domain, Rd_entry_d x.val y.val Q ↔
       Formula.satisfies (sr_pair_env_l (N := smdl_structure_l I (R := R) hm.1.2.1) x y) φ) :
     Formula.satisfies (sr_pair_env_l (N := smdl_structure_l I (R := T) model.code.2.1)

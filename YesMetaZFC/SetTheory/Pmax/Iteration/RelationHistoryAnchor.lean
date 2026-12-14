@@ -11,7 +11,7 @@ set_predicate Il_anchor0_d / il_anchor0_m (E S D R F) in M :=
   ⟪Fn0_d(E,D,F) ∧ ∀ i ∈ E, ∀ x ∈ D, rd_entry0_sat_l(i,x,F) → ∀ y ∈ D,
     rd_entry0_sat_l(y,x,R) ↔ ∃ j ∈ E, rd_entry0_sat_l(j,i,S) ∧ rd_entry0_sat_l(j,y,F)⟫
 
-theorem il_anchor0_delta_l {n} (E S D R F : Term n) : (il_anchor0_m E S D R F).IsDelta0 :=
+theoremₛ il_anchor0_delta_l {n} (E S D R F : Term n) : (il_anchor0_m E S D R F).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.forallMem _
     (.iff (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))
 
@@ -19,7 +19,7 @@ variable (kp : M.Models KP)
 include kp
 
 /-- 在档案的传递值域内固定参数逐点保留时，由两张实际编号图算出相容坐标。 -/
-theorem il_anchor_exists_l {E S A j D R B k : M.Domain}
+theoremₛ il_anchor_exists_l {E S A j D R B k}
     (ref : Wc_iso_d E S A j) (code : Wc_iso_d D R B k) (sub : M.MemberSubset A B) :
     ∃ F, Il_anchor0_d E S D R F ∧ Cp0_d E D B F k j := by
   obtain_dep ⟨g,fn,inv⟩ := fn0_inverse_l kp code.function (code.bijection_l kp).1.2
@@ -50,8 +50,8 @@ theorem il_anchor_exists_l {E S A j D R B k : M.Domain}
     exact_pack ⟨x,xD,a,sub a aA,ix,xa,ia⟩
 
 /-- 从数字检验读回固定参数。任何合格档案的坍塌都与固定传递参数的值逐点相等。 -/
-theorem Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F : M.Domain}
-    (h : Il_anchor0_d E S D R F) (ref : Wc_iso_d E S A j) (code : Wc_iso_d D R B k) :
+theoremₛ Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F}
+    (h : Il_anchor0_d E S D R F) (ref code) :
     ∀ i x a b, Rd_entry_d i x F → Rd_entry_d i a j → Rd_entry_d x b k → b = a := by
   obtain_dep ⟨g,cp⟩ := cp0_exists_l kp h.1 code.function
   have graph : Wc_graph_d E S g := by
@@ -78,8 +78,8 @@ theorem Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F : M.Domain
     ⟨g,graph,(cp.value_l h.1 code.function ix).mpr xb⟩ ⟨j,ref.graph_l,ia⟩
 
 /-- 用数字秩和参数匹配直接读回坏历史；固定槽位的坍塌值由原参数副本决定。 -/
-theorem il_bad_root_numbered_read_l (sep : Sep_schema_d M)
-    {D R o E S θ h j E₀ S₀ A k F : M.Domain} {v : Fin 22 → M.Domain}
+theoremₛ il_bad_root_numbered_read_l (sep)
+    {D R o E S θ h j E₀ S₀ A k F} {v}
     (oD : M.mem o D) (typed : ∀ i, M.mem (v i) D)
     (test : Il_bad_number_d (kp_pair_l kp) D R o v) (ext : Wc_ext_d D R)
     (ord : Wc_iso_d E S θ j) (rank : Il_rank_num_d D R E S h)
@@ -95,11 +95,10 @@ theorem il_bad_root_numbered_read_l (sep : Sep_schema_d M)
     anchor.read_l kp sep ref iso n (v i) a (w i) nv na (edges i)⟩
 
 /-- 输入还给出实际二值实码时，根值由同一实码读取。 -/
-theorem Il_bad_real_d.numbered_read_l (sep : Sep_schema_d M)
-    {ω b D R o E S θ h j E₀ S₀ A k F : M.Domain} {v : Fin 22 → M.Domain}
-    (test : Il_bad_real_d (kp_pair_l kp) ω b D R o v) (ext : Wc_ext_d D R)
-    (ord : Wc_iso_d E S θ j) (rank : Il_rank_num_d D R E S h)
-    (ref : Wc_iso_d E₀ S₀ A k) (anchor : Il_anchor0_d E₀ S₀ D R F) :
+theoremₛ Il_bad_real_d.numbered_read_l (sep)
+    {ω b D R o E S θ h j E₀ S₀ A k F} {v}
+    (test : Il_bad_real_d (kp_pair_l kp) ω b D R o v) (ext ord rank)
+    (ref : Wc_iso_d E₀ S₀ A k) (anchor) :
     ∃ (B K p : M.Domain) (w : Fin 22 → M.Domain),
       Wc_iso_d D R B K ∧ Rd_entry_d o p K ∧ (∀ i, Rd_entry_d (v i) (w i) K) ∧
       Rc_read_d (kp_pair_l kp) ω b p ∧ Rt_tuple_d w p ∧ Il_bad_cols_d kp w ∧

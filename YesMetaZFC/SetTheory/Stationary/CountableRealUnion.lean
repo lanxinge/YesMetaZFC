@@ -23,7 +23,7 @@ local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 local_alias "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
 /-- 种子在原始低塔秩段形成的传递副本，经扩张内部成员递归识别为字面的检查像。 -/
-theorem cr_rank_ground_identity_l (hE : E.Models ZF)
+theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (lim : M.IsLimitOrdinal m) {A q C S j D f : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
@@ -120,14 +120,11 @@ theorem cr_rank_ground_identity_l (hE : E.Models ZF)
   · exact fun a z x ha zx cp => id (e a) x ((readH a ha x).mpr ⟨z,zx,cp⟩)
 
 /-- 同一个低塔坍塌同时包含地面传递窗口和这扇窗口内的真实泛型限制。 -/
-theorem cr_rank_ground_generic_l (hE : E.Models ZF)
-    (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (lim : M.IsLimitOrdinal m) {A q C S j D f : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b t : (N).Domain} (ib : Cr_image_d hZFC h W b) (rank : V_d I₁ t b)
+theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
+    {b t} (ib) (rank : V_d I₁ t b)
     (nb : Nonempty {p // (N).mem p b}) (model : (rt_model_l b nb).Models ZFC)
-    (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j f D b)
-    (s : Cr_stage_m Z ω η) {T Q : M.Domain} (hT : M.mem T s.set) (tr : M.TransitiveSet T)
+    (td rel)
+    (s : Cr_stage_m Z ω η) {T Q} (hT : M.mem T s.set) (tr)
     (hQ : M.mem Q T) (conditions : M.MemberSubset Q P) :
     E.MemberSubset (e T) D ∧ ∃ H, E.mem H D ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a Q ∧ G a ∧ e a = y := by
   obtain_dep ⟨p,B,F,g,r,hp,hB,hF,hg,seed,eq,trans,mc,read⟩ :=
@@ -174,20 +171,20 @@ local_alias "N" => cr_structure_l hZFC h
 local_alias "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
 /-- 在后继低塔覆盖的窗口中，原强迫扩张的每条实数图由同一个坍塌直接求值。 -/
-theorem cr_rank_stage_real_l (hE : E.Models ZF)
+theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (lim : M.IsLimitOrdinal m)
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
-    {A q C S j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b μ : (N).Domain} (ib : Cr_image_d hZFC h W b) (rank : V_d I₁ μ b)
+    {A q C S j D F} (quot : Fe_quotient_d Z (G := G) e W A q C S)
+    {b μ} (ib : Cr_image_d hZFC h W b) (rank : V_d I₁ μ b)
     (nb : Nonempty {p // (N).mem p b}) (model : (rt_model_l b nb).Models ZFC)
     (td : E.TransitiveSet D) (rel : Cr_rank_iso_d hZFC h e q j F D b)
     (nd : Nonempty {x // E.mem x D}) (modelD : (rt_model_l D nd).Models ZFC)
     (s : Cr_stage_m Z ω η)
     (j₀ : M.Domain → (extension_l M Z s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a)).Domain)
     (ground : ∀ a, Gval_d M s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a) a (j₀ a))
-    {y : (extension_l M Z s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a)).Domain}
+    {y}
     (fy : Fn0_d (j₀ ω) (j₀ ω) y) :
     ∃ x, E.mem x D ∧ Fn0_d (e ω) (e ω) x ∧ Fn_read_d e j₀ y x := by
   let k := ZF.modelsKP Z
@@ -209,9 +206,9 @@ theorem cr_rank_stage_real_l (hE : E.Models ZF)
   have wV := ZF.v_ordinal_mem_l I Z t.rank (ew ▸ hwδ)
   have sV := ZF.v_mem_l I Z s.rank t.rank ht
   have QV := v_subset_mem_l I t.rank sV (fun a ha => ((s.carrier a).mp ha).1.1)
-  obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
+  obtainₛ B, prod := ⟪ω × ω⟫ using I
   have BV := ZF.v_product_mem_l I Z t.rank regular.isLimitOrdinal wV wV prod
-  obtain ⟨P₀,pp⟩ := ZF.exists_cartesianProduct Z I B s.conditions
+  obtainₛ P₀, pp := ⟪B × s.conditions⟫ using I
   have P₀V := ZF.v_product_mem_l I Z t.rank regular.isLimitOrdinal BV QV pp
   obtain ⟨T₀,pool⟩ := ck_pool_exists_l Z hc.1 B
   obtain_dep ⟨β,cb,_,_⟩ := zf_check_l M Z hc.1 B
@@ -315,15 +312,9 @@ theorem cr_rank_stage_real_l (hE : E.Models ZF)
       ((image_member_l l li lf).mp (fy.bound_l ij).2)).mpr ij
 
 /-- 左边为真实坍塌实数集，右边使用原低塔强迫扩张内的实际实数和完整图方程。 -/
-theorem cr_rank_real_union_l (hE : E.Models ZF)
-    (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
+theoremₛ cr_rank_real_union_l (hE e inj full inc)
     (above : M.mem ω m) (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    {A q C S j D F : E.Domain} (quot : Fe_quotient_d Z (G := G) e W A q C S)
-    {b : (N).Domain} (ib : Cr_image_d hZFC h W b) (td : E.TransitiveSet D)
-    (rel : Cr_rank_iso_d hZFC h e q j F D b)
-    (nd : Nonempty {x // E.mem x D}) (modelD : (rt_model_l D nd).Models ZFC) :
+    .. (quot) (ib td rel nd modelD) :
     ∃ A, (∀ x, E.mem x A ↔ E.mem x D ∧ Fn0_d (e ω) (e ω) x) ∧
       ∀ x, E.mem x A ↔ Fn0_d (e ω) (e ω) x ∧ ∃ s : Cr_stage_m Z ω η, ∃ τ,
         Fn_value_d Z e s.conditions s.relation s.conditions ω τ (fun a => M.mem a s.conditions ∧ G a) x := by

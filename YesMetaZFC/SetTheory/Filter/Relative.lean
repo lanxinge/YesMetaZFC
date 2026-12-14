@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Extension
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 容许子集代数上的滤子
 
@@ -19,7 +19,7 @@ structure Base_d (D U : ℳ.Domain) : Prop where
 set_predicate base_native_d / base_m (D U) in ℳ satisfies base_native_sat_l :=
   ⟪(∀ x2 ∈ U, x2 ⊆ D) ∧ D ∈ U ∧ ∀ x3 ∈ U,  ∀ x4 ∈ U,  ∃ x5 ∈ U, x5 ⊆ x3 ∧ x5 ⊆ x4⟫
 
-theorem base_sat_l {n} (ρ : Env ℳ n) (D U : Term n) :
+theoremₛ base_sat_l {n} (ρ : Env ℳ n) (D U : Term n) :
     Formula.satisfies ρ (base_m D U) ↔ Base_d (D.eval ρ) (U.eval ρ) := by
   simp only [base_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff,
@@ -27,7 +27,7 @@ theorem base_sat_l {n} (ρ : Env ℳ n) (D U : Term n) :
   exact ⟨fun h => ⟨h.1, h.2.1, fun A B hA hB => h.2.2 A hA B hB⟩,
     fun h => ⟨h.bounds, h.top, fun A hA B hB => h.meet A B hA hB⟩⟩
 
-theorem IsFilter_d.base_l {D U : ℳ.Domain} (h : IsFilter_d (ℳ := ℳ) D U) : Base_d D U :=
+theoremₛ IsFilter_d.base_l {D U} (h : IsFilter_d (ℳ := ℳ) D U) : Base_d D U :=
   ⟨h.1, h.2.1, h.2.2.2⟩
 
 structure Field_d (D B : ℳ.Domain) : Prop where
@@ -40,7 +40,7 @@ set_predicate field_native_d / field_m (D B) in ℳ satisfies field_native_sat_l
   ⟪(∀ x2 ∈ B, x2 ⊆ D) ∧ D ∈ B ∧ (∀ x3 ∈ B,  ∃ x4 ∈ B,  ∀ x5, x5 ∈ x4 ↔ x5 ∈ D ∧ ¬ x5 ∈ x3) ∧ ∀ x6 ∈ B,  ∀ x7 ∈ B, 
     ∃ x8 ∈ B,  ∀ x9, x9 ∈ x8 ↔ x9 ∈ x6 ∧ x9 ∈ x7⟫
 
-theorem field_sat_l {n} (ρ : Env ℳ n) (D B : Term n) :
+theoremₛ field_sat_l .. (ρ) (D B : Term n) :
     Formula.satisfies ρ (field_m D B) ↔ Field_d (D.eval ρ) (B.eval ρ) := by
   simp only [field_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff,
@@ -48,13 +48,13 @@ theorem field_sat_l {n} (ρ : Env ℳ n) (D B : Term n) :
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, fun A C hA hC => h.2.2.2 A hA C hC⟩,
     fun h => ⟨h.bounds, h.top, h.diff, fun A hA C hC => h.inter A C hA hC⟩⟩
 
-theorem field_power_l (hKP : ℳ.Models KP) {D B} (hB : ℳ.IsPowerSetOf B D) : Field_d D B := by
+theoremₛ field_power_l (hKP : ℳ.Models KP) {D B} (hB : ℳ.IsPowerSetOf B D) : Field_d D B := by
   refine ⟨fun A hA => (hB A).mp hA, (hB D).mpr (fun _ h => h), ?_, ?_⟩
   · intro A _
-    obtain_dep ⟨C, hC⟩ := KP.difference_exists_d hKP A D
+    obtainₛ C, hC := ⟪z ∈ D | z ∉ A⟫
     exact ⟨C, (hB C).mpr (fun x hx => ((hC x).mp hx).1), hC⟩
   · intro A C hA _
-    obtain_dep ⟨E, hE⟩ := KP.intersection_exists_d hKP A C
+    obtainₛ E, hE := ⟪z ∈ A | z ∈ C⟫
     exact ⟨E, (hB E).mpr (fun x hx => (hB A).mp hA x ((hE x).mp hx).1), hE⟩
 
 structure Rel_ultra_d (D B U : ℳ.Domain) : Prop where
@@ -70,7 +70,7 @@ set_predicate rel_ultra_native_d / rel_ultra_m (D B U) in ℳ satisfies rel_ultr
   ⟪field_sat_l(D, B) ∧ base_sat_l(D, U) ∧ U ⊆ B ∧ (∀ x3 ∈ U,  ∀ x4 ∈ B, x3 ⊆ x4 → x4 ∈ U) ∧ Proper_d(U) ∧
     ∀ x5 ∈ B,  ∀ x6 ∈ B, (∀ x7, x7 ∈ x6 ↔ x7 ∈ D ∧ ¬ x7 ∈ x5) → x5 ∈ U ∨ x6 ∈ U⟫
 
-theorem rel_ultra_sat_l {n} (ρ : Env ℳ n) (D B U : Term n) :
+theoremₛ rel_ultra_sat_l .. (ρ D B U) :
     Formula.satisfies ρ (rel_ultra_m D B U) ↔ Rel_ultra_d (D.eval ρ) (B.eval ρ) (U.eval ρ) := by
   simp only [rel_ultra_m, Formula.satisfies_conj_iff, field_sat_l, base_sat_l,
     Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
@@ -82,20 +82,20 @@ theorem rel_ultra_sat_l {n} (ρ : Env ℳ n) (D B U : Term n) :
       fun A hA C hC => h.decides A C hA hC⟩⟩
 
 /-- 容许域为完整幂集时，相对超滤精确恢复原集合超滤接口。 -/
-theorem Rel_ultra_d.full_l (hKP : ℳ.Models KP) {D B U} (h : Rel_ultra_d (ℳ := ℳ) D B U)
-    (hB : ℳ.IsPowerSetOf B D) : Maximal_d (ℳ := ℳ) D U := by
+theoremₛ Rel_ultra_d.full_l (hKP) {D B U} (h : Rel_ultra_d (ℳ := ℳ) D B U)
+    (hB) : Maximal_d (ℳ := ℳ) D U := by
   have hf : IsFilter_d (ℳ := ℳ) D U := ⟨h.base.bounds, h.base.top,
     fun A C hA hAC hC => h.upward A C hA ((hB C).mpr hC) hAC, h.base.meet⟩
   exact maximal_of_decides_d hKP hf h.proper fun A C hA hC =>
     h.decides A C ((hB A).mpr hA) ((hB C).mpr fun x hx => ((hC x).mp hx).1) hC
 
-theorem maximal_relative_l (hKP : ℳ.Models KP) {D B U} (h : Maximal_d (ℳ := ℳ) D U)
-    (hB : ℳ.IsPowerSetOf B D) : Rel_ultra_d D B U := by
+theoremₛ maximal_relative_l (hKP) {D B U} (h : Maximal_d (ℳ := ℳ) D U)
+    (hB) : Rel_ultra_d D B U := by
   refine_pack ⟨field_power_l hKP hB, h.1.base_l, fun A hA => (hB A).mpr (h.1.1 A hA), ?_, h.2.1, ?_⟩
   · exact fun A C hA hC hAC => h.1.2.2.1 A C hA hAC ((hB C).mp hC)
   · exact fun A C hA _ hC => maximal_decides_d hKP hB h ((hB A).mp hA) hC
 
-theorem Rel_ultra_d.complement_l {D B U A C} (h : Rel_ultra_d (ℳ := ℳ) D B U)
+theoremₛ Rel_ultra_d.complement_l {D B U A C} (h : Rel_ultra_d (ℳ := ℳ) D B U)
     (hA : ℳ.mem A B) (hC : ℳ.mem C B) (hc : ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ ℳ.mem x A) :
     ℳ.mem C U ↔ ¬ ℳ.mem A U := by
   have disjoint (ha : ℳ.mem A U) (hb : ℳ.mem C U) : False := by
@@ -105,7 +105,7 @@ theorem Rel_ultra_d.complement_l {D B U A C} (h : Rel_ultra_d (ℳ := ℳ) D B U
   exact ⟨fun hC hA => disjoint hA hC, fun hn => (h.decides A C hA hC hc).elim (fun ha => (hn ha).elim) id⟩
 
 /-- 三个实际容许集合满足或非方程时，其超滤成员资格满足同一方程。 -/
-theorem Rel_ultra_d.nor_l {D P U A B C} (h : Rel_ultra_d (ℳ := ℳ) D P U)
+theoremₛ Rel_ultra_d.nor_l {D P U A B C} (h : Rel_ultra_d (ℳ := ℳ) D P U)
     (ha : ℳ.mem A P) (hb : ℳ.mem B P) (hc : ℳ.mem C P)
     (hs : ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ (ℳ.mem x A ∨ ℳ.mem x B)) :
     ℳ.mem C U ↔ ¬ (ℳ.mem A U ∨ ℳ.mem B U) := by

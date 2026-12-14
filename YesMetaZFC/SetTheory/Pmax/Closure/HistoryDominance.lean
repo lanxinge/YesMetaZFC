@@ -12,8 +12,8 @@ local_alias "I" => kp_pair_l K
 
 /-- 在同一个工作模型截取共同 club 的尾段。临界点处的末函数值
     小于下一临界点，而后者严格低于当前行的规范序型。 -/
-theorem cl_history_club_dominance_l
-    {ω Ω z q P α T Q G H l b W V j e E L β p C h g : M.Domain}
+theoremₛ cl_history_club_dominance_l
+    {ω Ω z q P α T Q G H l b W V j e E L β p C h g}
     (wf : _root_.WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (Q₀ : Co_pmax_condition_d Z ω Ω z q)
     (root : Co_row_d Z ω Q₀.c Q₀.D Q₀.R Q₀.k.val Q₀.J.val P)

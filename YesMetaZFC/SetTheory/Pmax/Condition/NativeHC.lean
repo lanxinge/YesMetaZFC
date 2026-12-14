@@ -33,7 +33,7 @@ local_alias "I" => kp_pair_l K
 
 /-- 传递容器的实际成员图和有限列属于同一遗传层。
     精确读取容器内的二元值，完整赋值空间只在背景中用于语义比较。 -/
-theorem co_value_hc_iff_l {ω χ U c Q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_value_hc_iff_l {ω χ U c Q} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
     (src : Smem_d I c U Q) (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
     (w L n F r i j f P x T : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
@@ -69,7 +69,7 @@ theorem co_value_hc_iff_l {ω χ U c Q : M.Domain} (hw : M.IsOmega ω)
   · rintro ⟨t,xT,pT,y,yT,b,R,J,code,seq,yes⟩
     have t' := trans.mp t
     have pT' := sub.mp pT
-    obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace Z I ω T.val
+    obtainₛ E, space := ⟪ω ⟶ T.val⟫ using I
     exact_pack ⟨t',(mem x T).mp xT,pT',y.val,(mem y T).mp yT,b.val,R.val,E,
       ((co_member0_iff_l K).mp ((chart b R).mp code)).2,space,(space _).mpr (ff.mono_target_l I pT'),
       (query R J y ((words J).mp seq) space pT' ((mem x T).mp xT) ((mem y T).mp yT)).mp yes⟩
@@ -89,11 +89,9 @@ theorem co_value_hc_iff_l {ω χ U c Q : M.Domain} (hw : M.IsOmega ω)
 
 /-- 同一传递容器、同一参数图及原收集见证逐项对应。
     由原容器判据恢复全部 KP 收集实例时，不需反射完整的函数空间。 -/
-theorem co_collect_hc_iff_l {ω χ U c Q P₀ : M.Domain} (hw : M.IsOmega ω)
-    (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
-    (src : Smem_d I c U Q) (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
+theoremₛ co_collect_hc_iff_l {ω χ U c Q P₀} (hw reg wχ layer src K₀)
     (w X L : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
-    (we : w.val = ω) (pair : M.IsCartesianProduct I P₀ ω ω) (letters : M.IsCartesianProduct I L.val ω P₀) :
+    (we) (pair : M.IsCartesianProduct I P₀ ω ω) (letters : M.IsCartesianProduct I L.val ω P₀) :
     Co_collect_hc_d K₀ w X L ↔ Sc_rel_collect_d Z ω X.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
@@ -172,7 +170,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 同一有限检验等价于原全分离代码。所有可用内部程序、任意参数列和全部分离输入均被检验。 -/
-theorem co_sep_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_sep_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
     (src : Smem_d I c U Q) (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
     (w X R J L : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
@@ -220,7 +218,7 @@ theorem co_sep_hc_iff_l {ω χ U c Q P : M.Domain} (hw : M.IsOmega ω)
     have hr' := (mem r n).mp hr
     have hi' : M.mem i.val ω := we ▸ (mem i w).mp hi
     have fn : Fn0_d ω X.val f.val := we ▸ (kh_function_iff_l CM src tr K₀ w X f).mp ff
-    obtain ⟨E₀,space⟩ := ZF.exists_functionSpace Z I ω X.val
+    obtainₛ E₀, space := ⟪ω ⟶ X.val⟫ using I
     have f₀ := (space f.val).mpr (fn0_function_l K fn)
     obtain_dep ⟨A,aX,read⟩ := h E₀ F.val n.val r.val i.val f.val D.val space pg hr' hi' f₀ ((mem D X).mp dX)
     let A₁ : N.Domain := ⟨A,tr _ X.property A aX⟩
@@ -258,7 +256,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 遗传片段对原小模型的成员呈示是满同构。固定有限公式的所有量词在同一载体上求值。 -/
-theorem kh_rr_truth_iff_l {U d Q : M.Domain} (src : Smem_d I d U Q) (tr : M.TransitiveSet U)
+theoremₛ kh_rr_truth_iff_l {U d Q} (src : Smem_d I d U Q) (tr : M.TransitiveSet U)
     (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
     (X R : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
     {n} (φ : Formula 1 (n+1)) (v : Fin (n+1) → (smdl_structure_l I (R := Q) src.1.2.1).Domain) :
@@ -285,9 +283,9 @@ theorem kh_rr_truth_iff_l {U d Q : M.Domain} (src : Smem_d I d U Q) (tr : M.Tran
   exact ⟨fun ⟨h,t⟩ => ⟨fun i => (mem (v i) X).mp (h i),(read h).mp t⟩,
     fun ⟨h,t⟩ => ⟨fun i => (mem (v i) X).mpr (h i),(read (fun i => (mem (v i) X).mpr (h i))).mpr t⟩⟩
 
-theorem co_native_hc_iff_l {ω χ U d Q P : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
     (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ U)
-    (src : Smem_d I d U Q) (K₀ : (smdl_structure_l I (R := Q) src.1.2.1).Models KP)
+    (src K₀)
     (w p X J a c R k L : (smdl_structure_l I (R := Q) src.1.2.1).Domain)
     (we : w.val = ω) (pair : M.IsCartesianProduct I P ω ω) (letters : M.IsCartesianProduct I L.val ω P) :
     Co_native_hc_d K₀ w p X J a c R k L ↔ Co_condition_base_d Z ω p.val X.val J.val a.val c.val R.val k.val := by
@@ -360,7 +358,7 @@ theorem co_native_hc_iff_l {ω χ U d Q P : M.Domain} (hw : M.IsOmega ω)
     let f₁ : N.Domain := ⟨f,fU⟩
     obtain_dep ⟨D,dU,words⟩ := ZFC.h_fseq_l CM hw reg wχ layer X.property
     let D₁ : N.Domain := ⟨D,dU⟩
-    obtain_dep ⟨E,pr⟩ := ZF.exists_cartesianProduct Z I X.val X.val
+    obtainₛ E, pr := ⟪X.val × X.val⟫ using I
     let E₁ : N.Domain := ⟨E,by balance [ZFC.h_product_l, X.property]⟩
     exact_pack ⟨tag.mpr tp,root.mpr ch,⟨f₁,(inj f₁).mpr fi⟩,(mem w X).mpr (we.symm ▸ wX),
       (mem k X).mpr kX,(mem J X).mpr jX,(mem a X).mpr aX,fixed.mpr fx,trans.mpr tc,cover.mpr col,
@@ -372,20 +370,20 @@ private noncomputable def co_base_hc_body_m : Formula 1 9 :=
   co_native_hc_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8)
 
-private theorem co_base_hc_closed_l : co_base_hc_body_m.FreeClosed := by
+private theoremₛ co_base_hc_closed_l : co_base_hc_body_m.FreeClosed := by
   balance [co_native_hc_m_freeClosed, Eq.refl]
 
 /-- 原三元组、成员图、根高度与固定语法字母域是同一有限句子的自由参数。 -/
 noncomputable def co_base_hc_m : Kh_form_m 9 := Kh_form_m.of_formula_l co_base_hc_body_m co_base_hc_closed_l
 
-theorem co_base_hc_truth_l {ω Ω A p X J a c R k P L : M.Domain} (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (pair : M.IsCartesianProduct I P ω ω)
+theoremₛ co_base_hc_truth_l {ω Ω A p X J a c R k P L} (hw)
+    (hΩ : M.IsHartogsNumber I Ω ω) (pair)
     (letters : M.IsCartesianProduct I L ω P) :
     let v : Fin 9 → M.Domain := fun i => [ω,p,X,J,a,c,R,k,L].get i
     (∀ i, Hmem_d I Ω (v i)) →
     (Kh_truth_d A (Hmem_d I Ω) co_base_hc_m v ↔ Co_condition_base_d Z ω p X J a c R k) := by
   intro v own
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -406,10 +404,8 @@ theorem co_base_hc_truth_l {ω Ω A p X J a c R k P L : M.Domain} (hw : M.IsOmeg
     rfl pair letters
 
 /-- 局部资格自身提供可数坏史检验所需的根 KP、分离和统一化。 -/
-theorem co_base_iter_hc_l {ω Ω A z p X J a c R k P L C : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
-    (hΩ : M.IsHartogsNumber I Ω ω) (zero : ∀ y, ¬ M.mem y z)
-    (base : Co_condition_base_d Z ω p X J a c R k) (pair : M.IsCartesianProduct I P ω ω)
-    (letters : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C) :
+theoremₛ co_base_iter_hc_l {ω Ω A z p X J a c R k P L C} (wf : WellFounded M.mem) (hw hΩ) (zero : ∀ y, ¬ M.mem y z)
+    (base : Co_condition_base_d Z ω p X J a c R k) (pair letters) (codes : Scode_d I ω C) :
     let v : Fin 7 → M.Domain := fun i => [ω,L,C,z,k,J,c].get i
     Kh_truth_d A (Hmem_d I Ω) co_iterable_hc_m v ↔ Co_iterable_d Z ω Ω z c k J := by
   obtain_dep ⟨_,chart,⟨f,fi⟩,wX,kX,jX,aX,circle,cover,collect,fields,_⟩ := base
@@ -426,7 +422,7 @@ theorem co_base_iter_hc_l {ω Ω A z p X J a c R k P L C : M.Domain} (wf : WellF
     ((co_circle_code_iff_l Z wf hw src tr kX (kp_pair_l K₀)).mp circle)
   obtain_dep ⟨_,read⟩ := co_iterable_hc_truth_l CM (A := A) wf hw hΩ zero src tr
     ⟨f,(co_inj0_iff_l K).mp fi⟩ kX jX K₀ th un pair letters codes
-  obtain_dep ⟨id,ii⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have P₀ : Kh_counted_d ω = Hmem_d I Ω := funext fun x => propext (kc_cover_hmem_l Z (x := x) hΩ wΩ)
   exact P₀ ▸ read

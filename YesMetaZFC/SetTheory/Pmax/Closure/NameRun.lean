@@ -12,9 +12,9 @@ local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left
 
 /-- 从原名称的准备行出发，以同一条原生公式取得长度恰为该行 Hartogs 高度的运行。
     后继阶段与极限阶段共享同一对条件和全正集枚举。 -/
-theorem Co_prepared_q_d.name_run_l
-    {ω Ω Λ m B₀ K₀ z A H o t f g B R V U X p₀ u x : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_run_l
+    {ω Ω Λ m B₀ K₀ z A H o t f g B R V U X p₀ u x}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (P₀ : Co_pmax_condition_d Z ω Ω z p₀)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (hΛ : M.IsOrdinal Λ) (wΛ : M.mem ω Λ)

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Coding.SequenceCons
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 无约束首项的树
 
@@ -15,20 +15,14 @@ set_predicate Tr_shift_d / tr_shift_m (z F T S) in M using I :=
   ⟪∀ t, t ∈ S ↔ t ∈ F ∧ (Formula.satisfies_extensionalEq_iff_eq(t, z) ∨ (∃ a s, s ∈ T ∧ cons_sat_l(z, a, s,
     t)))⟫
 
-theorem tr_shift_exists_l (hZF : M.Models ZF) (z F T : M.Domain) : ∃ S, Tr_shift_d I z F T S := by
-  let ρ : Env M 2 := ⟨fun i => [z, T].get i, fun _ => z⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
-      (.existsE (.existsE (.conj (.mem .newest (.bound 4)) (cons_m (𝒞 := 𝒞) (.bound 3) (.bound 1) .newest (.bound 2))))) }
-  obtain ⟨S, hs⟩ := ZF.separation_exists_d hZF φ ρ F
-  refine ⟨S, fun t => (hs t).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cons_sat_l I hZF.1]; rfl
+theoremₛ tr_shift_exists_l (hZF : M.Models ZF) (z F T : M.Domain) : ∃ S, Tr_shift_d I z F T S := by
+  obtainₛ S, hs := ⟪t ∈ F | t = z ∨ ∃ y, ∃ x ∈ T, Cons_d(z, y, x, t)⟫ using I
+  exact ⟨S, hs⟩
 
 variable (hZF : M.Models ZF)
 include hZF
 
-theorem Tr_shift_d.tree_l {ω X z F T S : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
+theoremₛ Tr_shift_d.tree_l {ω X z F T S} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (space : Fseq_space_d I ω X F) (tree : Tree_d F T) (shift : Tr_shift_d I z F T S) : Tree_d F S := by
   refine ⟨fun t ht => ((shift t).mp ht).1, fun t ht q hq sub => (shift q).mpr ⟨hq, ?_⟩⟩
   rcases ((shift t).mp ht).2 with rfl | ⟨a, s, hs, cs⟩
@@ -39,9 +33,9 @@ theorem Tr_shift_d.tree_l {ω X z F T S : M.Domain} (hw : M.IsOmega ω) (hz : �
       have rs := ((cons_subset_l I hZF hw hz hn fr cr cs).mp sub).2
       exact Or.inr ⟨b, r, tree.2 s hs r hr rs, cr⟩
 
-theorem Tr_shift_d.branch_l {ω X z F T S a f g : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
-    (ha : M.mem a X) (space : Fseq_space_d I ω X F) (subT : M.MemberSubset T F)
-    (shift : Tr_shift_d I z F T S) (cons : Cons_d I z a f g) : Branch_d F S g ↔ Branch_d F T f := by
+theoremₛ Tr_shift_d.branch_l {ω X z F T S a f g} (hw hz)
+    (ha : M.mem a X) (space) (subT : M.MemberSubset T F)
+    (shift) (cons : Cons_d I z a f g) : Branch_d F S g ↔ Branch_d F T f := by
   constructor
   · intro branch s hs sf
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs

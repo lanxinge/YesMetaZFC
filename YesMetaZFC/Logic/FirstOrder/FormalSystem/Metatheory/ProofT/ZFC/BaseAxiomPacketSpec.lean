@@ -16,7 +16,7 @@ noncomputable def checked (packet : Nat) (formula : SetSentence) : Bool :=
   | none => false
   | some certificate => intrinsic_zfc_base_axiom_presentation.check certificate formula
 
-theorem checked_eq_true_iff (packet : Nat) (formula : SetSentence) :
+theoremₛ checked_eq_true_iff (packet : Nat) (formula : SetSentence) :
     checked packet formula = true ↔ ∃ certificate,
       decode packet = some certificate ∧ project_sentence certificate.sentence = formula := by
   unfold checked
@@ -24,7 +24,7 @@ theorem checked_eq_true_iff (packet : Nat) (formula : SetSentence) :
   | none => simp
   | some certificate => simp [AxiomPresentation.check_eq_true_iff, intrinsic_zfc_base_axiom_presentation]
 
-theorem checked_run (packet : Nat) (formula : SetSentence) :
+theoremₛ checked_run (packet formula) :
     checked packet formula = true ↔ run packet = some (SyntaxEncode.formula formula) := by
   rw [checked_eq_true_iff]
   simp only [run, Option.map_eq_some_iff]
@@ -36,22 +36,22 @@ theorem checked_run (packet : Nat) (formula : SetSentence) :
     have hDecoded := congrArg (SyntaxDecode.formula [] []) hCode
     simpa only [conclusion, SyntaxEncode.formula_roundtrip, Option.some.injEq] using hDecoded
 
-theorem checked_sound {packet : Nat} {formula : SetSentence} (h : checked packet formula = true) :
+theoremₛ checked_sound {packet} {formula} (h : checked packet formula = true) :
     intrinsic_zfc_axiom_theory formula := by
   obtain ⟨certificate, _, rfl⟩ := (checked_eq_true_iff packet formula).mp h
   balance [intrinsic_zfc_base_axiom_presentation.sound]
 
-theorem checked_complete {formula : SetSentence} (h : intrinsic_zfc_axiom_theory formula) :
+theoremₛ checked_complete {formula : SetSentence} (h : intrinsic_zfc_axiom_theory formula) :
     ∃ packet, checked packet formula = true := by
   obtain ⟨certificate, hCertificate⟩ := intrinsic_zfc_base_axiom_presentation.complete h
   refine ⟨NatPacket.encode (zfc_base_axiom_encode certificate), ?_⟩
   exact (checked_eq_true_iff _ _).mpr ⟨certificate, decode_encode certificate, hCertificate⟩
 
-theorem checked_positive {packet : Nat} {formula : SetSentence} (h : checked packet formula = true) :
+theoremₛ checked_positive {packet} {formula} (h : checked packet formula = true) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) := by
   balance [positive_at_tree, Iff.mp, checked_run]
 
-theorem checked_negative {packet : Nat} {formula : SetSentence} (h : checked packet formula = false) :
+theoremₛ checked_negative {packet} {formula} (h : checked packet formula = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) :=
   negative_at_tree packet (SyntaxEncode.formula formula) (by
     intro hRun

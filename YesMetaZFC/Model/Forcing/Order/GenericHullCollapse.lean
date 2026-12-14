@@ -7,7 +7,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Collapse
 import YesMetaZFC.Model.SetTheory.Reflection.ZfcTransfer
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 对原司寇伦图及给定泛型的见证同时闭合的可数壳
 
@@ -28,7 +28,7 @@ noncomputable def Gh_closed_d (Q T H N : M.Domain) : Prop := ∀ p a, M.mem p N 
   ∃ q, M.mem q N ∧ Gh_step_d Q T H p a q
 
 /-- 真泛型中的共同加强和原稠密命中，实际提供这一个公式的见证。 -/
-theorem gh_step_exists_l (hM : M.Models KP) {c X R H : M.Domain}
+theoremₛ gh_step_exists_l (hM : M.Models KP) {c X R H}
     (source : Smem_d (kp_pair_l hM) c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l (kp_pair_l hM) (R := R) source.1.2.1).Models ZF)
     (Q T : (smdl_structure_l (kp_pair_l hM) (R := R) source.1.2.1).Domain)
@@ -61,8 +61,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定的原司寇伦图和原泛型共同决定实际可数初等壳，包含任意给定可数种子。 -/
-theorem gh_hull_l {ω c X R u C S T D K H B : M.Domain}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ gh_hull_l {ω c X R u C S T D K H B}
+    (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (skolem : Ssk_d I ω c X u C S T D K)
     (Q V : (smdl_structure_l I (R := R) source.1.2.1).Domain)
@@ -71,7 +71,7 @@ theorem gh_hull_l {ω c X R u C S T D K H B : M.Domain}
     (sub : M.MemberSubset B X) (count : M.CardinalLessOrEqual I B ω) :
     ∃ N d R', M.MemberSubset B N ∧ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω ∧
       Fc_closed_d I ω T K N ∧ Ssub_d I c d X R N R' ∧ Selem_d I ω c d ∧ Gh_closed_d Q.val V.val H N := by
-  obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
   have countT := ZF.countable_product_l I hZF hw (scode_countable_l I hZF hw skolem.codes) ⟨id,identity.1⟩ skolem.labels
   obtain_dep ⟨C₀,all,_⟩ := ZFC.cc_all_l I hZFC hw X
   obtain_dep ⟨C₁,closed,read⟩ := ZFC.fc_club_refine_l I hZFC hw skolem.params skolem.domain skolem.graph countT all
@@ -113,7 +113,7 @@ structure Gh_model_d (ω c X R N d S Q T H : M.Domain) : Prop where
   generic : Generic_d (smdl_structure_l I (R := S) submodel.target.2.1)
     ⟨Q,conditions_mem⟩ ⟨T,order_mem⟩ ⟨Q,conditions_mem⟩ (fun q => M.mem q.val H)
 
-theorem gh_model_l {ω c X R N d S H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ gh_model_l {ω c X R N d S H} (hw : M.IsOmega ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     (model : Ssub_d I c d X R N S) (elem : Selem_d I ω c d)
@@ -221,7 +221,7 @@ structure Gh_collapse_d (ω c X N d Q T H B F j e V P U G : M.Domain) : Prop whe
   generic : Gset_d P U P B G
   members : ∀ x, M.mem x G ↔ M.mem x B ∧ ∃ p, Rd_entry_d p x F ∧ M.mem p H
 
-theorem Gh_model_d.collapse_l {ω c X R N d S Q T H : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Gh_model_d.collapse_l {ω c X R N d S Q T H} (hw : M.IsOmega ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X) (certificate : Zc_model_d I ω c X R)
     (h : Gh_model_d hZF ω c X R N d S Q T H) (count : M.CardinalLessOrEqual I N ω) :
     ∃ B F j e V P U G, Gh_collapse_d hZF ω c X N d Q T H B F j e V P U G := by
@@ -242,15 +242,7 @@ theorem Gh_model_d.collapse_l {ω c X R N d S Q T H : M.Domain} (hw : M.IsOmega 
     exact ⟨x₀,Subtype.ext (forward.1.1.1.2 _ _ _ (values x₀) xy)⟩
   let p : A.Domain := ⟨Q,h.conditions_mem⟩
   let t : A.Domain := ⟨T,h.order_mem⟩
-  let ρ : Env M 2 := ⟨fun i => [F,H].get i,fun _ => F⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 1) (.bound 2)) (.mem .newest (.bound 3))) }
-  have read x : φ.denote ρ x ↔ ∃ a, Rd_entry_d a x F ∧ M.mem a H := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1,Formula.satisfies_mem_iff]
-    rfl
-  obtain_dep ⟨G,sep⟩ := ZF.separation_exists_d hZF φ ρ B
-  have members x := (sep x).trans (and_congr_right fun _ => read x)
+  obtainₛ G, members := ⟪x ∈ B | ∃ a, rd_entry0_sat_l(a, x, F) ∧ a ∈ H⟫
   have same : (fun x : C.Domain => M.mem x.val G) = Em_generic_d f (fun a => M.mem a.val H) := by
     funext x
     apply propext
@@ -275,7 +267,7 @@ theorem Gh_model_d.collapse_l {ω c X R N d S Q T H : M.Domain} (hw : M.IsOmega 
     (model.generic_code_l I hZF.1 bt (ZF.modelsKP native) (f p) (f t) (f p) G).mpr ⟨sub,generic⟩,members⟩
 
 /-- 原壳里的每个条件与其坍塌值属于同一个泛型，不另换泛型。 -/
-theorem Gh_collapse_d.accepted_l {ω c X N d Q T H B F j e V P U G p x : M.Domain}
+theoremₛ Gh_collapse_d.accepted_l {ω c X N d Q T H B F j e V P U G p x}
     (h : Gh_collapse_d hZF ω c X N d Q T H B F j e V P U G) (px : Rd_entry_d p x F) :
     M.mem p H ↔ M.mem x G := by
   constructor
@@ -285,9 +277,8 @@ theorem Gh_collapse_d.accepted_l {ω c X N d Q T H B F j e V P U G p x : M.Domai
     exact h.collapse.injective q p x qx px ▸ hq
 
 /-- 传递坍塌自动含有真实 ω；返回图和坍塌图逐点固定全部内部自然数。 -/
-theorem Gh_collapse_d.numbers_l {ω c X R N d Q T H B F j e V P U G : M.Domain}
-    (hw : M.IsOmega ω) (source : Smem_d I c X R) (trans : M.TransitiveSet X)
-    (h : Gh_collapse_d hZF ω c X N d Q T H B F j e V P U G) :
+theoremₛ Gh_collapse_d.numbers_l {ω c X R N d Q T H B F j e V P U G}
+    (hw source trans h) :
     ∃ hwB : M.mem ω B, (smdl_structure_l I (R := V) h.model.1.2.1).IsOmega ⟨ω,hwB⟩ ∧
       Rd_entry_d ω ω F ∧ ∀ n, M.mem n ω → Rd_entry_d n n F := by
   let C := smdl_structure_l I (R := V) h.model.1.2.1

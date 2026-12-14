@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-@[simp] theorem tg_division_closed_l (𝒞 : OrderedPairConvention) {d} (i c n r : Term d)
+@[simp] theoremₛ tg_division_closed_l (𝒞 : OrderedPairConvention) {d} (i c n r : Term d)
     (hi : i.freeSupport = []) (hc : c.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
     (Formula.isOrdinalDivision 𝒞 i c n r).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isOrdinalDivision, Definitional.Formula.FreeClosed, hi, hc, hn, hr]
@@ -29,7 +29,7 @@ set_predicate Tg_event_d / tg_event_m (c n r h v) in M using J :=
 
 end
 
-theorem tg_index_unique_l {c n r i j : M.Domain} (hc : M.IsOrdinal c)
+theoremₛ tg_index_unique_l {c n r i j} (hc : M.IsOrdinal c)
     (hi : M.IsOrdinalDivision I i c n r) (hj : M.IsOrdinalDivision I j c n r) : i = j := by
   obtain_dep ⟨hn, hr, p, hp, ai⟩ := hi
   obtain_dep ⟨_, _, q, hq, aj⟩ := hj
@@ -46,34 +46,33 @@ set_predicate Tg_index_native_d / tg_index_m (c) in M using J, hE satisfies tg_i
     Formula.satisfies_isOrdinalDivision_iff(i, c, n, r) →
     Formula.satisfies_isOrdinalDivision_iff(j, c, n, r) → std_eq(i, j)⟫
 
-theorem tg_index_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (c : Term d) : Formula.satisfies ρ (tg_index_m c) ↔
+theoremₛ tg_index_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    .. (ρ : Env M d) (c) : Formula.satisfies ρ (tg_index_m c) ↔
       ∀ n r i j, M.IsOrdinalDivision J i (c.eval ρ) n r →
         M.IsOrdinalDivision J j (c.eval ρ) n r → i = j := by balance [tg_index_read_l]
 
 /-- 追加任意一种走法都保留此前事件，包含非标准内部轮号。 -/
-theorem Tg_event_d.end_l {J : kpair_convention_l.Interpretation M} {ω c n r h t v a : M.Domain}
+theoremₛ Tg_event_d.end_l {J : kpair_convention_l.Interpretation M} {ω c n r h t v a : M.Domain}
     (event : Tg_event_d J c n r h v) (step : Fseq_end_d J ω t h a) : Tg_event_d J c n r t v := by
   obtain_dep ⟨i, clock, p, pair, hp⟩ := event
   exact ⟨i, clock, p, pair, step.subset_l J p hp⟩
 
-theorem Tg_event_d.unique_l {c n r h v w : M.Domain} (hc : M.IsOrdinal c) (fn : M.IsSetFunction I h)
+theoremₛ Tg_event_d.unique_l {c n r h v w} (hc) (fn : M.IsSetFunction I h)
     (a : Tg_event_d I c n r h v) (b : Tg_event_d I c n r h w) : v = w := by
   obtain_dep ⟨i, hi, vi⟩ := a
   obtain_dep ⟨j, hj, wj⟩ := b
   exact fn.2 i v w vi ((tg_index_unique_l hZF hc hi hj).symm ▸ wj)
 
 /-- 同一轮内推进一个阶段；所有计数均为模型自身的序数。 -/
-theorem tg_division_next_l {c n r s i j : M.Domain} (hc : M.IsOrdinal c)
+theoremₛ tg_division_next_l {c n r s i j} (hc)
     (div : M.IsOrdinalDivision I i c n r) (next : M.SuccessorOf s r)
     (step : M.SuccessorOf j i) (hs : M.mem s c) : M.IsOrdinalDivision I j c n s := by
   obtain_dep ⟨hn, hr, p, mul, add⟩ := div
   exact ⟨hn, hs, p, mul, (ZF.ordinalAddition_successor_iff hZF I (hc.mem hr) next).mpr ⟨i, add, step⟩⟩
 
 /-- 最后一阶段后进入下一轮，不依赖内部自然数的外部标准性。 -/
-theorem tg_division_cycle_l {c n n' r i j e : M.Domain} (hc : M.IsOrdinal c)
-    (div : M.IsOrdinalDivision I i c n r) (last : M.SuccessorOf c r)
-    (next : M.SuccessorOf n' n) (step : M.SuccessorOf j i) (empty : ∀ x, ¬ M.mem x e) :
+theoremₛ tg_division_cycle_l {c n n' r i j e} (hc div) (last : M.SuccessorOf c r)
+    (next : M.SuccessorOf n' n) (step) (empty : ∀ x, ¬ M.mem x e) :
     M.IsOrdinalDivision I j c n' e := by
   obtain_dep ⟨hn, hr, p, mul, add⟩ := div
   have sum := (ZF.ordinalAddition_successor_iff hZF I (hc.mem hr) last).mpr ⟨i, add, step⟩
@@ -85,22 +84,14 @@ theorem tg_division_cycle_l {c n n' r i j e : M.Domain} (hc : M.IsOrdinal c)
 noncomputable def Tg_owner_d (ω c a b J : M.Domain) : Prop := ∀ i,
   M.mem i J ↔ M.mem i ω ∧ ∃ n r, M.mem n ω ∧ M.IsOrdinalDivision I i c n r ∧ (r = a ∨ r = b ∧ Gm_even_d I ω n)
 
-theorem tg_owner_l (ω c a b : M.Domain) : ∃ J, Tg_owner_d hZF ω c a b J := by
-  let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push a).push b
-  let φ : UnarySchema 4 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 5)) (.existsE (.conj
-    (Formula.isOrdinalDivision kpair_convention_l (.bound 2) (.bound 5) (.bound 1) .newest)
-    (.disj (Formula.extensionalEq .newest (.bound 4)) (.conj (Formula.extensionalEq .newest (.bound 3))
-      (gm_even_m (𝒞 := kpair_convention_l) (.bound 6) (.bound 1))))))) }
-  obtain_dep ⟨J, sep⟩ := ZF.separation_exists_d hZF φ ρ ω
-  refine ⟨J, fun i => (sep i).trans (and_congr Iff.rfl ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_isOrdinalDivision_iff I hZF.1, gm_even_sat_l I hZF.1]
-  exact ⟨fun ⟨n, hn, r, div, own⟩ => ⟨n, r, hn, div, own⟩, fun ⟨n, r, hn, div, own⟩ => ⟨n, hn, r, div, own⟩⟩
+theoremₛ tg_owner_l (ω c a b : M.Domain) : ∃ J, Tg_owner_d hZF ω c a b J := by
+  obtainₛ J, sep := ⟪i ∈ ω | ∃ n r, n ∈ ω ∧
+    Formula.satisfies_isOrdinalDivision_iff(i, c, n, r) ∧ (r = a ∨ r = b ∧ Gm_even_d(ω, n))⟫ using I
+  exact ⟨J, sep⟩
 
-theorem Tg_owner_d.read_l {ω c a b J i n r : M.Domain} (owner : Tg_owner_d hZF ω c a b J)
-    (hω : M.IsOrdinal ω) (hc : M.IsOrdinal c) (nonzero : ∃ x, M.mem x c) (hi : M.mem i ω)
-    (hn : M.mem n ω) (div : M.IsOrdinalDivision I i c n r) :
+theoremₛ Tg_owner_d.read_l {ω c a b J i n r} (owner : Tg_owner_d hZF ω c a b J)
+    (hω : M.IsOrdinal ω) (hc) (nonzero : ∃ x, M.mem x c) (hi : M.mem i ω)
+    (hn : M.mem n ω) (div) :
     M.mem i J ↔ r = a ∨ r = b ∧ Gm_even_d I ω n := by
   obtain_dep ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hω.mem hi) hc nonzero
   obtain_dep ⟨en, er⟩ := unique n r div
@@ -110,8 +101,8 @@ theorem Tg_owner_d.read_l {ω c a b J i n r : M.Domain} (owner : Tg_owner_d hZF 
   exact (en'.trans en.symm) ▸ (er'.trans er.symm) ▸ own
 
 /-- 每个内部时刻都有唯一商余分解，余数恰为原三阶段之一。 -/
-theorem tg_clock_l {ω e a b c i : M.Domain} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
-    (ha : M.SuccessorOf a e) (hb : M.SuccessorOf b a) (hc : M.SuccessorOf c b) (hi : M.mem i ω) :
+theoremₛ tg_clock_l {ω e a b c i} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)
+    (ha : M.SuccessorOf a e) (hb : M.SuccessorOf b a) (hc : M.SuccessorOf c b) (hi) :
     M.mem c ω ∧ ∃ n r, M.mem n ω ∧ M.IsOrdinalDivision I i c n r ∧ (r = e ∨ r = a ∨ r = b) ∧
       ∀ n' r', M.IsOrdinalDivision I i c n' r' → n' = n ∧ r' = r := by
   have next {x y : M.Domain} (hx : M.mem x ω) (hy : M.SuccessorOf y x) : M.mem y ω := by
@@ -133,20 +124,17 @@ set_predicate Tg_digits_d / tg_digits_m (c r n A h x) in M using hZF, hZF.1, I :
   ⟪Fn0_d(n, A, x) ∧
     (∀ i v, i ∈ n → (ssk_entry(i, v, x) ↔ Tg_event_d(c, i, r, h, v)))⟫
 
-theorem tg_digits_exists_l {c r n A h : M.Domain} (hc : M.IsOrdinal c) (fn : M.IsSetFunction I h)
+theoremₛ tg_digits_exists_l {c r n A h} (hc fn)
     (values : ∀ i, M.mem i n → ∃ v, M.mem v A ∧ Tg_event_d I c i r h v) :
     ∃ x, Tg_digits_d hZF c r n A h x := by
-  let ρ : Env M 3 := ((⟨fun _ => c, fun _ => c⟩ : Env M 1).push r).push h
-  let φ : BinarySchema 3 := { code := closedₛ tg_event_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
-  have sat i v : φ.denote ρ i v ↔ Tg_event_d I c i r h v := readₛ tg_event_sat_l I hZF.1 ..
-  obtain_dep ⟨x, fx, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := A)
-    (fun i hi => (values i hi).imp fun v hv => (sat i v).mpr hv.2)
-    (fun i _ v w hv hw => ((sat i v).mp hv).unique_l hZF hc fn ((sat i w).mp hw))
-    (fun i v hi hv => by
-      obtain_dep ⟨w, hw, event⟩ := values i hi
-      exact (event.unique_l hZF hc fn ((sat i v).mp hv)) ▸ hw)
+  obtainₛ x, fx, graph := ⟪i ∈ n ↦ v ∈ A | Tg_event_d(c, i, r, h, v)⟫ using I
+  case unique => exact fun i _ v w hv hw => hv.unique_l hZF hc fn hw
+  case bound =>
+    intro i v hi hv
+    obtain_dep ⟨w, hw, event⟩ := values i hi
+    exact (event.unique_l hZF hc fn hv) ▸ hw
   exact ⟨x, by balance [fn0_of_function_l] , fun i v hi =>
-    (graph i v).trans ((and_iff_right hi).trans (sat i v))⟩
+    (graph i v).trans (and_iff_right hi)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -161,7 +149,7 @@ universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
-theorem Tg_digits_d.unique_l {c b n A h z t : M.Domain}
+theoremₛ Tg_digits_d.unique_l {c b n A h z t}
     (left : Tg_digits_d hM c b n A h z) (right : Tg_digits_d hM c b n A h t) : z = t := by
   have fz := fn0_function_l (ZF.modelsKP hM) left.1
   have ft := fn0_function_l (ZF.modelsKP hM) right.1
@@ -174,7 +162,7 @@ variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
 local_alias "J" => kp_pair_l (ZF.modelsKP hN)
 include hi he
 
-theorem Tg_digits_d.image_l {ω c b n A h z r : M.Domain} (hw : M.IsOmega ω) (hc : M.mem c ω) (hn : M.mem n ω)
+theoremₛ Tg_digits_d.image_l {ω c b n A h z r} (hw : M.IsOmega ω) (hc : M.mem c ω) (hn : M.mem n ω)
     (fh : M.IsSequenceOfLength I h r) (digits : Tg_digits_d hM c b n A h z) :
     Tg_digits_d hN (e c) (e b) (e n) (e A) (e h) (e z) := by
   have fz := fn0_of_function_l (ZF.modelsKP hN)

@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 /-! ## 函数图外延 -/
 
-private theorem term_substituteMapped_weakenFree_cons
+private theoremₛ term_substituteMapped_weakenFree_cons
       {bound free : SetContext}
       (replacement : SetTerm bound (SetSort.set :: free))
       (term : SetTerm bound free) :
@@ -32,9 +32,9 @@ private theorem term_substituteMapped_weakenFree_cons
     Term.rename, Arguments.rename, Renaming.weakenFree, Renaming.free] using
     Term.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) term
 
-private theorem arguments_substituteMapped_weakenFree_cons
-      {bound free : SetContext} {sorts : List signature.SortSymbol}
-      (replacement : SetTerm bound (SetSort.set :: free))
+private theoremₛ arguments_substituteMapped_weakenFree_cons
+      .. {sorts}
+      (replacement)
       (arguments : Arguments signature bound free sorts) :
       (arguments.weakenFree SetSort.set).substituteMapped
           VariableSubstitution.boundId
@@ -47,11 +47,11 @@ private theorem arguments_substituteMapped_weakenFree_cons
     Term.rename, Arguments.rename, Renaming.weakenFree, Renaming.free] using
     Arguments.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) arguments
 
-theorem function_equality_of_extensional_agreement
-    {T : SetTheory}
+theoremₛ function_equality_of_extensional_agreement
+    {T}
     (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext}
-    {Γ : Context signature free}
+    {free}
+    {Γ}
     (left right : SetOpenTerm free)
     (hLeftFunction : Γ ⊢ₘ[T] is_function_formula left)
     (hRightFunction : Γ ⊢ₘ[T] is_function_formula right)
@@ -181,9 +181,9 @@ theorem function_equality_of_extensional_agreement
     FirstOrder.Derives.imp_elim hExtensionality hMembershipAgreement
 
 /-- 任意同域函数只需给出标准位置的值，即等于该值列的规范有限图。 -/
-theorem function_equality_of_finite_values
-    {T : SetTheory} (C : FiniteCore T) (S : FiniteSequenceEvaluationSupport T)
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ function_equality_of_finite_values
+    .. (C : FiniteCore T) (S)
+    {free} {Γ}
     (sequence : SetOpenTerm free) (elements : List (SetOpenTerm free))
     (hFunction : Γ ⊢ₘ[T] is_function_formula sequence)
     (hDomain : Γ ⊢ₘ[T] domₘ(sequence) ≐ₘ numₘ(elements.length))

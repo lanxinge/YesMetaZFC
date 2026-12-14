@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.answer_member_l {p : Tg_params_d M.Domain} {X n h v : M.Domain}
+theoremₛ Tg_setup_d.answer_member_l {p} {X n h v}
     (setup : Tg_setup_d hZFC p X) (answer : Tg_answer_d hZF p n h v) : M.mem v X := by
   obtain_dep ⟨a, ℓ, t, κ, u, τ, w, k, l, N, B, U, D, g₀, g₁, g₂, g₃, C, V, W, r, m, q, f, j, b, z,
     s₀, s₁, s₂, s₃, s₄, s₅, s₆, _, _, pair, _, _, _, _, below, request, query, _, reply⟩ := answer
@@ -27,11 +27,11 @@ theorem Tg_setup_d.answer_member_l {p : Tg_params_d M.Domain} {X n h v : M.Domai
     (ZF.v_ordinal_mem_l I hZF setup.rank below) hw
   exact kpair_unique_l M hZF.1 pair' pair ▸ hv
 
-theorem Tg_rules_d.answer_l {p : Tg_params_d M.Domain} {X F L G J σ R i n h v : M.Domain}
-    (setup : Tg_setup_d hZFC p X) (rules : Tg_rules_d hZF p X F L J)
+theoremₛ Tg_rules_d.answer_l .. {X F L G J σ R i n h v}
+    (setup) (rules : Tg_rules_d hZF p X F L J)
     (control : Cg_control_d I false p.ω p.e X F L G J σ R)
     (hi : M.mem i p.ω) (hn : M.mem n p.ω) (hh : M.mem h R) (fh : Fn0_d i X h)
-    (div : M.IsOrdinalDivision I i p.c n p.a) (answer : Tg_answer_d hZF p n h v) :
+    (div : M.IsOrdinalDivision I i p.c n p.a) (answer) :
     ∃ t j, Fseq_end_d I p.ω t h v ∧ M.mem j p.ω ∧ M.SuccessorOf j i ∧ Fn0_d j X t ∧ M.mem t R ∧
       M.IsOrdinalDivision I j p.c n p.b ∧ Tg_event_d I p.c n p.a t v := by
   have hv := setup.answer_member_l hZFC answer
@@ -62,12 +62,12 @@ set_predicate Tg_answer_control_fields_d / tg_answer_control_fields_m (p:12 X R)
 noncomputable def tg_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term d) : Formula 1 d :=
   tg_answer_control_fields_m p.values_l X R
 
-@[simp] theorem tg_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
+@[simp] theoremₛ tg_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_answer_control_m p X R).FreeClosed := by
   balance [tg_answer_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem tg_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ tg_answer_control_l .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     (setup : Tg_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))
     (rules : Tg_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d I false (p.ω.eval ρ) (p.e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ)
@@ -98,7 +98,7 @@ noncomputable def Tg_digit_end_d (p : Tg_params_d M.Domain) (X R i n h v : M.Dom
     M.SuccessorOf m n ∧ Fn0_d j X t ∧ M.mem t R ∧ M.IsOrdinalDivision I j p.c m p.e ∧
     Tg_event_d I p.c n p.b t v
 
-theorem Tg_rules_d.digit_l {p : Tg_params_d M.Domain} {X F L G J σ R i n h v : M.Domain}
+theoremₛ Tg_rules_d.digit_l {p} {X F L G J σ R i n h v}
     (rules : Tg_rules_d hZF p X F L J) (control : Cg_control_d I false p.ω p.e X F L G J σ R)
     (hi : M.mem i p.ω) (hn : M.mem n p.ω) (hh : M.mem h R) (fh : Fn0_d i X h)
     (div : M.IsOrdinalDivision I i p.c n p.b) (even : Gm_even_d I p.ω n) (hv : M.mem v p.A) :
@@ -121,10 +121,8 @@ theorem Tg_rules_d.digit_l {p : Tg_params_d M.Domain} {X F L G J σ R i n h v : 
   exact_pack ⟨t, j, m, endt, hj, hm, succ, next, fn, control.step i h v t hi hh hvX fh endt (Or.inl ⟨turn, legal⟩),
     tg_division_cycle_l hZF oc div rules.three next succ rules.empty, i, div, ei ▸ d.last_value⟩
 
-theorem Tg_rules_d.digit_strategy_l {p : Tg_params_d M.Domain} {X F L G J σ R i n h : M.Domain}
-    (rules : Tg_rules_d hZF p X F L J) (control : Cg_control_d I false p.ω p.e X F L G J σ R)
-    (hi : M.mem i p.ω) (hn : M.mem n p.ω) (hh : M.mem h R) (fh : Fn0_d i X h)
-    (div : M.IsOrdinalDivision I i p.c n p.b) (odd : ¬ Gm_even_d I p.ω n) :
+theoremₛ Tg_rules_d.digit_strategy_l ..
+    (rules control hi hn hh fh div) (odd : ¬ Gm_even_d I p.ω n) :
     ∃ v, M.mem v p.A ∧ Rd_entry_d h v σ ∧ Tg_digit_end_d hZF p X R i n h v := by
   obtain_dep ⟨hc, _⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
   have oc := rules.omega.members_areOrdinals (ZF.modelsKP hZF) p.c hc
@@ -163,12 +161,12 @@ set_predicate Tg_digit_control_fields_d / tg_digit_control_fields_m (p:12 X σ R
 noncomputable def tg_digit_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   tg_digit_control_fields_m p.values_l X σ R
 
-@[simp] theorem tg_digit_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
+@[simp] theoremₛ tg_digit_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_digit_control_m p X σ R).FreeClosed := by
   balance [tg_digit_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem tg_digit_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ tg_digit_control_l .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     (rules : Tg_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d I false (p.ω.eval ρ) (p.e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ)
       (J.eval ρ) (σ.eval ρ) (R.eval ρ)) : Formula.satisfies ρ (tg_digit_control_m p X σ R) := by
@@ -196,7 +194,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_setup_d.reset_input_l {p : Tg_params_d M.Domain} {X n h a ℓ κ u : M.Domain}
+theoremₛ Tg_setup_d.reset_input_l {p} {X n h a ℓ κ u}
     (setup : Tg_setup_d hZFC p X) (woodin : Woodin_d I p.δ) (root : M.mem p.e p.S)
     (aux : Tg_aux_d hZF p n h a) (data : Tg_aux_data_d a ℓ p.e κ u) :
     ∃ v : Fin 38 → M.Domain,
@@ -284,18 +282,18 @@ set_predicate Tg_reset_body_d / tg_reset_body_m (v:48) in M using tg_seed0_close
 
 noncomputable def tg_reset_body0_m : Formula 1 48 := tg_reset_body_m Term.bound
 
-theorem tg_reset_body0_closed_l : tg_reset_body0_m.FreeClosed :=
+theoremₛ tg_reset_body0_closed_l : tg_reset_body0_m.FreeClosed :=
   tg_reset_body_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def tg_reset_result0_m : Formula 1 10 := rt_exists_m 38 tg_reset_body0_m
 
-theorem tg_reset_result0_closed_l : tg_reset_result0_m.FreeClosed :=
+theoremₛ tg_reset_result0_closed_l : tg_reset_result0_m.FreeClosed :=
   (rt_exists_closed_l _).mpr tg_reset_body0_closed_l
 
 noncomputable def tg_reset_result_m {d} (ω e δ S ν E P a n A : Term d) : Formula 1 d :=
   tg_reset_result0_m.bind (fun i => [ω, e, δ, S, ν, E, P, a, n, A].get i)
 
-@[simp] theorem tg_reset_result_closed_l {d} (ω e δ S ν E P a n A : Term d)
+@[simp] theoremₛ tg_reset_result_closed_l {d} (ω e δ S ν E P a n A : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = []) (hS : S.freeSupport = [])
     (hν : ν.freeSupport = []) (hE : E.freeSupport = []) (hP : P.freeSupport = [])
     (ha : a.freeSupport = []) (hn : n.freeSupport = [])
@@ -304,7 +302,7 @@ noncomputable def tg_reset_result_m {d} (ω e δ S ν E P a n A : Term d) : Form
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, he, hd, hS, hν, hE, hP, ha, hn, hA, fun i => Fin.elim0 i⟩
 
-theorem Tg_setup_d.reset_result_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X n h a ℓ κ u : M.Domain}
+theoremₛ Tg_setup_d.reset_result_l (hZFC : M.Models ZFC) {p} {X n h a ℓ κ u}
     (setup : Tg_setup_d hZFC p X) (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.δ)
     (root : M.mem p.e p.S) (aux : Tg_aux_d (ZFC.models_zf_l hZFC) p n h a) (data : Tg_aux_data_d a ℓ p.e κ u) :
     Formula.satisfies (⟨fun i => [p.ω, p.e, p.δ, p.S, p.ν, p.E, p.P, a, n, p.A].get i, fun _ => p.ω⟩ : Env M 10)
@@ -334,11 +332,11 @@ set_predicate Tg_reset_control_fields_d / tg_reset_control_fields_m (p:12 ) in M
 noncomputable def tg_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
   tg_reset_control_fields_m p.values_l
 
-theorem tg_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
+theoremₛ tg_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (tg_reset_control_m p).FreeClosed := by
   balance [tg_reset_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem tg_reset_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) {X : M.Domain}
+theoremₛ tg_reset_control_l (hZFC) .. (ρ : Env M d) (p) {X}
     (setup : Tg_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (p.δ.eval ρ))
     (root : M.mem (p.e.eval ρ) (p.S.eval ρ)) : Formula.satisfies ρ (tg_reset_control_m p) := by
@@ -370,7 +368,7 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-theorem Tg_rules_d.aux_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G J σ R i n h : M.Domain}
+theoremₛ Tg_rules_d.aux_l (hZF : M.Models ZF) {p} {X F L G J σ R i n h}
     (rules : Tg_rules_d hZF p X F L J) (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false p.ω p.e X F L G J σ R)
     (hi : M.mem i p.ω) (hn : M.mem n p.ω) (hh : M.mem h R) (fh : Fn0_d i X h)
     (div : M.IsOrdinalDivision (kp_pair_l (ZF.modelsKP hZF)) i p.c n p.e) :
@@ -415,12 +413,12 @@ set_predicate Tg_aux_control_fields_d / tg_aux_control_fields_m (p:12 X σ R) in
 noncomputable def tg_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   tg_aux_control_fields_m p.values_l X σ R
 
-@[simp] theorem tg_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
+@[simp] theoremₛ tg_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (tg_aux_control_m p X σ R).FreeClosed := by
   balance [tg_aux_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem tg_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ tg_aux_control_l (hZF) .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     (rules : Tg_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false (p.ω.eval ρ) (p.e.eval ρ)
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ)) :
@@ -435,8 +433,8 @@ theorem tg_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d
   balance [rules.aux_l]
 
 /-- 零轮不可能引用较早轮，因此原策略的首个合法辅助走法必为重置。 -/
-theorem Tg_rules_d.start_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G J σ R : M.Domain}
-    (rules : Tg_rules_d hZF p X F L J) (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false p.ω p.e X F L G J σ R) :
+theoremₛ Tg_rules_d.start_l (hZF) ..
+    (rules control) :
     ∃ a h j, M.mem a X ∧ Rd_entry_d p.e a σ ∧ Fseq_end_d (kp_pair_l (ZF.modelsKP hZF)) p.ω h p.e a ∧
       M.mem j p.ω ∧ M.SuccessorOf j p.e ∧ Fn0_d j X h ∧ M.mem h R ∧
       M.IsOrdinalDivision (kp_pair_l (ZF.modelsKP hZF)) j p.c p.e p.a ∧ Tg_aux_d hZF p p.e p.e a ∧
@@ -476,12 +474,11 @@ set_predicate Tg_start_control_fields_d / tg_start_control_fields_m (p:12 X σ R
 noncomputable def tg_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
   tg_start_control_fields_m p.values_l X σ R
 
-theorem tg_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
-    (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
+theoremₛ tg_start_control_closed_l .. (p X σ R hp hX hσ hR) :
     (tg_start_control_m p X σ R).FreeClosed := by
   balance [tg_start_control_fields_m_freeClosed, p.values_closed_l]
 
-theorem tg_start_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
+theoremₛ tg_start_control_l (hZFC : M.Models ZFC) .. (ρ p X F L G J σ R)
     (setup : Tg_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))
     (rules : Tg_rules_d (ZFC.models_zf_l hZFC) (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) false (p.ω.eval ρ) (p.e.eval ρ)
@@ -528,18 +525,18 @@ end
 /-- 十九项控制记录的前十二个位置给出游戏参数。 -/
 noncomputable def tg_control_params_l : Tg_params_d (Term 19) := ⟨.bound 0, .bound 1, .bound 2, .bound 3, .bound 4, .bound 5, .bound 6, .bound 7, .bound 8, .bound 9, .bound 10, .bound 11⟩
 
-theorem tg_control_prefix_l :
+theoremₛ tg_control_prefix_l :
     (fun i : Fin 12 => (Term.bound (i.castAdd 7) : Term 19)) = tg_control_params_l.values_l := by
   funext i
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))))))))))) i
 
 noncomputable def tg_control0_m : Formula 1 19 := tg_control_fields_m Term.bound
 
-theorem tg_control0_closed_l : tg_control0_m.FreeClosed :=
+theoremₛ tg_control0_closed_l : tg_control0_m.FreeClosed :=
   tg_control_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem Tg_game_d.control_l (hZFC : M.Models ZFC)
-    {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ : M.Domain}
+theoremₛ Tg_game_d.control_l (hZFC)
+    {p} {X F L G J B W O Z g σ}
     (game : Tg_game_d hZFC p X F L G J B W O Z g)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.δ) (root : M.mem p.e p.S)
     (win : Cg_win_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) false p.ω X F J B W σ) :
@@ -602,7 +599,7 @@ universe u
 variable {M : Structure.{u}} (hE : Extensional M)
 include hE
 
-theorem tg_control_query_l (ρ : Env M 19) (ε : Env M 5)
+theoremₛ tg_control_query_l (ρ : Env M 19) (ε : Env M 5)
     (valid : Formula.satisfies ρ tg_control0_m) (hw : ε.bound 0 = ρ.bound 0)
     (hk : M.mem (ε.bound 1) (ρ.bound 5)) (request : Formula.satisfies ε tg_query_request0_m) :
     ∃ B U D r m b h q l n,
@@ -669,7 +666,7 @@ set_predicate Tg_issued_aux_d / tg_issued_aux_m (v:46) in M
 
 noncomputable def tg_issued_aux0_m : Formula 1 46 := tg_issued_aux_m Term.bound
 
-theorem tg_issued_aux0_closed_l : tg_issued_aux0_m.FreeClosed :=
+theoremₛ tg_issued_aux0_closed_l : tg_issued_aux0_m.FreeClosed :=
   tg_issued_aux_m_freeClosed _ (fun _ => rfl)
 
 structure Tg_issued_d (I : kpair_convention_l.Interpretation M) (v : Fin 46 → M.Domain) : Prop where
@@ -707,10 +704,10 @@ set_predicate Tg_issued_fields_d / tg_issued_fields_m (v:46) in M
 
 noncomputable def tg_issued0_m : Formula 1 46 := tg_issued_fields_m Term.bound
 
-@[simp] theorem tg_issued0_closed_l : tg_issued0_m.FreeClosed :=
+@[simp] theoremₛ tg_issued0_closed_l : tg_issued0_m.FreeClosed :=
   tg_issued_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem tg_issued_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 46) :
+theoremₛ tg_issued_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 46) :
     Formula.satisfies ρ tg_issued0_m ↔ Tg_issued_d I ρ.bound := by
   rw [tg_issued0_m, tg_issued_fields_sat_l I hE]
   unfold Tg_issued_fields_d
@@ -733,7 +730,7 @@ noncomputable def tg_issued_start_env_d (ρ : Env M 19) (ε : Env M 38) (a h ℓ
     ε.bound 27, ε.bound 28, ε.bound 29, ε.bound 30, ε.bound 20, ε.bound 22,
     ε.bound 31, ε.bound 32, ε.bound 33, ε.bound 34, ε.bound 35, ε.bound 36, ε.bound 37, j].get i) i, ρ.free⟩
 
-theorem tg_issued_start_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ tg_issued_start_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     (ρ : Env M 19) (ε : Env M 38) (a h ℓ j : M.Domain)
     (control : Formula.satisfies ρ tg_control0_m) (time : M.mem j (ρ.bound 0))
     (history : Fn0_d j (ρ.bound 12) h) (position : M.mem h (ρ.bound 18))
@@ -793,7 +790,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include hE
 
-theorem tg_control_start_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_control0_m) :
+theoremₛ tg_control_start_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_control0_m) :
     ∃ a h j, M.mem a (ρ.bound 12) ∧ Rd_entry_d (ρ.bound 1) a (ρ.bound 17) ∧
       Fseq_end_d I (ρ.bound 0) h (ρ.bound 1) a ∧ M.mem j (ρ.bound 0) ∧
       M.SuccessorOf j (ρ.bound 1) ∧ Fn0_d j (ρ.bound 12) h ∧ M.mem h (ρ.bound 18) ∧
@@ -880,11 +877,11 @@ end
 
 noncomputable def tg_position0_m (r : Fin 3) : Formula 1 22 := tg_position_fields_m r Term.bound
 
-theorem tg_position0_closed_l (r : Fin 3) : (tg_position0_m r).FreeClosed :=
+theoremₛ tg_position0_closed_l (r : Fin 3) : (tg_position0_m r).FreeClosed :=
   tg_position_fields_m_freeClosed r _ (fun _ => rfl)
 
-theorem tg_position_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (r : Fin 3) (ρ : Env M 22) : Formula.satisfies ρ (tg_position0_m r) ↔ Tg_position_d I r ρ.bound := by
+theoremₛ tg_position_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    (r) (ρ : Env M 22) : Formula.satisfies ρ (tg_position0_m r) ↔ Tg_position_d I r ρ.bound := by
   simp only [tg_position0_m, tg_position_fields_m, Formula.satisfies_conj_iff, Formula.satisfies_bind,
     Formula.satisfies_mem_iff, fn0_sat_l hE, Formula.satisfies_isOrdinalDivision_iff I hE]
   have head := Formula.closed_env_l tg_control0_m tg_control0_closed_l
@@ -894,8 +891,7 @@ theorem tg_position_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extens
     fun h => ⟨head.mpr h.control, h.round, h.time, h.history, h.position, h.clock⟩⟩
 
 /-- 换入新的轮号、历史和时刻，保留同一整份控制参数。 -/
-theorem tg_position_build_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (r : Fin 3) (ρ : Env M 19) (n h i : M.Domain) (control : Formula.satisfies ρ tg_control0_m)
+theoremₛ tg_position_build_l (I hE r) (ρ : Env M 19) (n h i : M.Domain) (control : Formula.satisfies ρ tg_control0_m)
     (round : M.mem n (ρ.bound 0)) (time : M.mem i (ρ.bound 0)) (history : Fn0_d i (ρ.bound 12) h)
     (position : M.mem h (ρ.bound 18))
     (clock : M.IsOrdinalDivision I i (ρ.bound 4) n (ρ.bound ([1, 2, 3].get r))) :
@@ -925,7 +921,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include I hE
 
-theorem tg_position_issue_l (ρ : Env M 22) (valid : Formula.satisfies ρ (tg_position0_m 0)) :
+theoremₛ tg_position_issue_l (ρ : Env M 22) (valid : Formula.satisfies ρ (tg_position0_m 0)) :
     ∃ θ : Env M 46, (∀ i : Fin 19, θ.bound (i.castAdd 27) = ρ.bound (i.castAdd 3)) ∧
       θ.bound 19 = ρ.bound 19 ∧ Formula.satisfies θ tg_issued0_m ∧
       Rd_entry_d (ρ.bound 20) (θ.bound 21) (ρ.bound 17) ∧
@@ -998,8 +994,8 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 include I hE
 
-theorem tg_position_digit_event_l (ρ : Env M 22) (valid : Formula.satisfies ρ (tg_position0_m 2))
-    {t h v a : M.Domain} (digit : Fseq_end_d I (ρ.bound 0) t (ρ.bound 20) v)
+theoremₛ tg_position_digit_event_l (ρ : Env M 22) (valid : Formula.satisfies ρ (tg_position0_m 2))
+    {t h v a} (digit : Fseq_end_d I (ρ.bound 0) t (ρ.bound 20) v)
     (aux : Fseq_end_d I (ρ.bound 0) h t a) : Tg_event_d I (ρ.bound 4) (ρ.bound 19) (ρ.bound 3) h v := by
   have state := (tg_position_sat_l I hE 2 ρ).mp valid
   obtain_dep ⟨n,m,endt⟩ := digit
@@ -1016,7 +1012,7 @@ theorem tg_position_digit_event_l (ρ : Env M 22) (valid : Formula.satisfies ρ 
   exact (show Tg_event_d I (ρ.bound 4) (ρ.bound 19) (ρ.bound 3) t v from
     ⟨ρ.bound 21,state.clock,eq ▸ (ent ..).mp endt.last_value⟩).end_l aux
 
-theorem tg_position_next_l (ρ : Env M 22) (valid : Formula.satisfies ρ (tg_position0_m 2))
+theoremₛ tg_position_next_l (ρ valid)
     (x : M.Domain) (hx : M.mem x (ρ.bound 6)) :
     ∃ v t j n, M.mem v (ρ.bound 6) ∧
       (Formula.satisfies ρ (gm_even_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 19)) → v = x) ∧
@@ -1093,7 +1089,7 @@ variable {C : M.Domain} (trans : M.TransitiveSet C) (nc : Nonempty {x // M.mem x
 include trans
 
 include hKP in
-theorem tg_control_rank_l (valid : Formula.satisfies ρ tg_control0_m) :
+theoremₛ tg_control_rank_l (valid : Formula.satisfies ρ tg_control0_m) :
     ∃ α F, M.mem α C ∧ M.mem F C ∧ Cg_rank_d (ρ.bound 0).val (ρ.bound 12).val (ρ.bound 18).val α F := by
   simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at valid
   have rank := valid.2.2.2.2.2.2.2.2.1
@@ -1104,8 +1100,8 @@ theorem tg_control_rank_l (valid : Formula.satisfies ρ tg_control0_m) :
 
 include hZF in
 /-- 传递目标中的原控制树不能含背景内部的无限合法延长链。 -/
-theorem tg_control_no_chain_l {ω H : M.Domain} (hω : M.IsOmega ω)
-    (hw : (ρ.bound 0).val = ω) (valid : Formula.satisfies ρ tg_control0_m)
+theoremₛ tg_control_no_chain_l {ω H} (hω : M.IsOmega ω)
+    (hw : (ρ.bound 0).val = ω) (valid)
     (fn : Fn0_d ω (ρ.bound 18).val H) :
     ¬ (∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H →
       Tb_step_d ω (ρ.bound 12).val s t) := by

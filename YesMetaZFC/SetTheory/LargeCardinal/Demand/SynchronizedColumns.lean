@@ -13,7 +13,7 @@ structure Td_sync_columns_d (ω A w x h k : M.Domain) : Prop where
   number : M.IsSetFunctionFromTo I k ω ω
   rows : ∀ n a u l, Td_sync_at_d w n a u l ↔ Rd_entry_d n a x ∧ Rd_entry_d n u h ∧ Rd_entry_d n l k
 
-private theorem td_sync_columns_l {ω A H Y w x q h k d e c b : M.Domain}
+private theoremₛ td_sync_columns_l {ω A H Y w x q h k d e c b}
     (aux : M.IsCartesianProduct I H A ω) (letters : M.IsCartesianProduct I Y ω H)
     (fw : M.IsSetFunctionFromTo I w ω Y)
     (fx : M.IsSetFunctionFromTo I x ω ω) (fq : M.IsSetFunctionFromTo I q ω H)
@@ -43,9 +43,9 @@ private theorem td_sync_columns_l {ω A H Y w x q h k d e c b : M.Domain}
     exact ⟨p,v,np,pv,vl⟩
 
 /-- 从实际同步图取三列，所有读取都由原配对图唯一决定。 -/
-theorem Td_sync_tree_d.split_l {ω H Y F T w : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
-    (t : Td_sync_tree_d Z ω μ p H Y F T) (fw : M.IsSetFunctionFromTo I w ω Y) :
+theoremₛ Td_sync_tree_d.split_l {ω H Y F T w}
+    {μ} {p}
+    (t : Td_sync_tree_d Z ω μ p H Y F T) (fw) :
     ∃ x h k, Td_sync_columns_d Z ω μ.Y w x h k := by
   obtain_dep ⟨d,e,fd,fe,rw⟩ := cl_pair_maps_l Z t.alphabet
   obtain_dep ⟨c,b,fc,fb,rq⟩ := cl_pair_maps_l Z t.aux
@@ -56,10 +56,10 @@ theorem Td_sync_tree_d.split_l {ω H Y F T w : M.Domain}
   exact ⟨x,h,k,td_sync_columns_l Z t.aux t.alphabet fw fx fq fh fk rw rq dx eq ch bk⟩
 
 /-- 逆向把同长的三列配成一张实际图。 -/
-theorem Td_sync_tree_d.join_l {ω H Y F T x h k : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
-    (t : Td_sync_tree_d Z ω μ p H Y F T) (fx : M.IsSetFunctionFromTo I x ω ω)
-    (fh : M.IsSetFunctionFromTo I h ω μ.Y) (fk : M.IsSetFunctionFromTo I k ω ω) :
+theoremₛ Td_sync_tree_d.join_l {ω H Y F T x h k}
+    {μ} {p}
+    (t fx)
+    (fh : M.IsSetFunctionFromTo I h ω μ.Y) (fk) :
     ∃ w, M.IsSetFunctionFromTo I w ω Y ∧ Td_sync_columns_d Z ω μ.Y w x h k := by
   obtain_dep ⟨c,b,fc,fb,rq⟩ := cl_pair_maps_l Z t.aux
   obtain_dep ⟨d,e,fd,fe,rw⟩ := cl_pair_maps_l Z t.alphabet
@@ -69,7 +69,7 @@ theorem Td_sync_tree_d.join_l {ω H Y F T x h k : M.Domain}
   exact ⟨w,fw,td_sync_columns_l Z t.aux t.alphabet fw fx fq fh fk rw rq dx eq ch bk⟩
 
 /-- 任何同步整枝的第二列都是原标记历史树的整枝。 -/
-theorem Td_sync_columns_d.mark_branch_l {ω A F L B T w x h k ζ τ J N E : M.Domain}
+theoremₛ Td_sync_columns_d.mark_branch_l {ω A F L B T w x h k ζ τ J N E}
     (c : Td_sync_columns_d Z ω A w x h k) (t : Td_mark_tree_d Z ω F L A B T)
     (hw : M.IsOmega ω) (path : Td_sync_word_d Z ω L ζ τ J N E w) : Branch_d B T h := by
   have row {n u} (nu : Rd_entry_d n u h) : ∃ a l, Td_sync_at_d w n a u l := by
@@ -87,9 +87,9 @@ theorem Td_sync_columns_d.mark_branch_l {ω A F L B T w x h k ζ τ J N E : M.Do
     exact (path.2 n m a b u v k l nm h g).1
 
 /-- 同步查询使用的实词，恰是第一列在 n+1 上的限制。 -/
-theorem Td_sync_columns_d.real_iff_l {ω A w x h k n y m : M.Domain}
-    (c : Td_sync_columns_d Z ω A w x h k) (su : M.SuccessorOf m n) (mw : M.mem m ω)
-    (hw : M.IsOmega ω) :
+theoremₛ Td_sync_columns_d.real_iff_l {ω A w x h k n y m}
+    (c) (su : M.SuccessorOf m n) (mw : M.mem m ω)
+    (hw) :
     Td_sync_real_d ω w n y ↔ M.IsRestrictionOf I y x m := by
   constructor
   · rintro ⟨m',su',fy,read⟩

@@ -15,7 +15,7 @@ variable (k : M.Models KP) in
 set_predicate Ra_nv_val_d / ra_nv_val_m (A C L p P x) in M using k :=
   ⟪∃ W ∈ C, ∃ a i s, Ra_ns_d(W,P,a,i,s) ∧ Ra_sw_val_d(A,C,L,p,a,i,s,x)⟫
 
-theorem Ra_nv_val_d.unique_l (Z : M.Models ZF) {ω A C L p P x y : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Ra_nv_val_d.unique_l (Z : M.Models ZF) {ω A C L p P x y} (hw : M.IsOmega ω)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (ZF.modelsKP Z)) L C) (h : Ra_nv_val_d (ZF.modelsKP Z) A C L p P x)
     (g : Ra_nv_val_d (ZF.modelsKP Z) A C L p P y) : x = y := by
   obtain_dep ⟨W,_,a,i,s,src,hx⟩ := h
@@ -23,14 +23,14 @@ theorem Ra_nv_val_d.unique_l (Z : M.Models ZF) {ω A C L p P x y : M.Domain} (hw
   obtain ⟨rfl,rfl,rfl⟩ := src.unique_l Z hw dst
   balance [hx.unique_l]
 
-theorem Ra_nv_val_d.mem_l {k : M.Models KP} {A C L p P x : M.Domain}
+theoremₛ Ra_nv_val_d.mem_l {k} {A C L p P x}
     (tr : M.TransitiveSet C) (h : Ra_nv_val_d k A C L p P x) : M.mem x C := by
   obtain_dep ⟨_,_,_,_,_,_,w,wC,_,_,_,_,_,tag⟩ := h
   exact (tag.2.mem_l M tr wC).1
 
 /-- 所有内部有限的原生序数名字都能在同一投影下取值。 -/
-theorem Ra_r1_d.hull_support_l (Z : M.Models ZF) {ω A α c C S ρ p β B Q d R T γ L H : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.hull_support_l (Z) {ω A α c C S ρ p β B Q d R T γ L H}
+    (hw) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A S)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
     (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)

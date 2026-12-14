@@ -20,7 +20,7 @@ private set_predicate Mh_letter_d / mh_letter_m (J h v p) in M using Jp :=
       OrderedPairConvention.Interpretation.satisfies_code_iff(p,a,ξ)⟫
 
 /-- 把 ω×Γ 的实际字母收回到内部自然数。允许枚举重复，分支逆向只选择一个实际名字。 -/
-theorem mh_countable_projection_l {ω Γ Y F T B A J h : M.Domain}
+theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Y ω Γ)
     (words : Fseq_space_d I ω Y F) (hB : Baire_d I ω B) (hA : Fseq_space_d I ω ω A)
     (cA : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
@@ -118,7 +118,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 一份固定的余解析对角集已经足够作为高度检验。 -/
-theorem mh_height_test_exists_l {ω B A J : M.Domain} (hB : Baire_d I ω B)
+theoremₛ mh_height_test_exists_l {ω B A J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (cA : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
     ∃ D, Coan_d I ω A B J D ∧ ¬ An_d I ω A B J D := by
   obtain_dep ⟨o,⟨z,hz,zo⟩,oω⟩ := hB.1.exists_ordinalOne_mem
@@ -127,11 +127,11 @@ theorem mh_height_test_exists_l {ω B A J : M.Domain} (hB : Baire_d I ω B)
 
 /-- 若传递大壳遗漏一个背景可数序数，由壳内序数界住大小的标号集就有自然数枚举。
     精确投影就有解析码，与同一个实际集合的非解析性矛盾。 -/
-theorem mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (trN : M.TransitiveSet N) (γN : M.mem γ N) (oγ : M.IsOrdinal γ)
     (small : M.CardinalLessOrEqual I Γ γ)
     (pair : M.IsCartesianProduct I Y ω Γ) (words : Fseq_space_d I ω Y F)
-    (hB : Baire_d I ω B) (hA : Fseq_space_d I ω ω A) (cA : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
+    (hB hA cA hJ)
     (exactProjection : ∀ x, M.mem x D ↔ Tp_projection_d I ω ω Y F T x) (no : ¬ An_d I ω A B J D) :
     M.MemberSubset Ω N := by
   intro ξ ξΩ
@@ -144,10 +144,10 @@ theorem mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D : M.Domain} (hw : M
     · exact oξ.transitive γ lt
     · exact (ξN (trN γ γN ξ gt)).elim
   obtain_dep ⟨d,dd⟩ := small
-  obtain_dep ⟨e,inj⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ e, inj := ⟪γ ↪ ξ⟫ using I via sub
   obtain_dep ⟨f,ff⟩ := (hΩ.2 ξ oξ).mp ξΩ
-  obtain_dep ⟨k,kk⟩ := ZF.exists_compositionInjection Z I dd inj
-  obtain_dep ⟨g,gg⟩ := ZF.exists_compositionInjection Z I kk ff
+  obtainₛ k, kk := ⟪e ∘ d⟫ via dd, inj
+  obtainₛ g, gg := ⟪f ∘ k⟫ via kk, ff
   apply no
   by_cases ne : ∃ y, M.mem y Γ
   · obtain ⟨y₀,yΓ⟩ := ne
@@ -176,7 +176,7 @@ theorem mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D : M.Domain} (hw : M
     obtain_dep ⟨L,E,body,pr,an⟩ := an_tree_l I Z (B := B) (J := J) hw hA cA z
     have noE x (xe : M.mem x E) : False := by
       obtain_dep ⟨_,y,u,_,ub,_,uL⟩ := (pr x).mp xe
-      obtain_dep ⟨v,rv⟩ := ZF.exists_restriction Z I u z
+      obtainₛ v, rv := ⟪u ↾ z⟫ using I
       have fv := rv.isSetFunctionFromTo ((hB.2 u).mp ub) (hw.transitive K z zω)
       exact hz v (((body u).mp uL).2 v ((hA v).mpr ⟨z,zω,fv⟩) ((ds_restrict_iff_l I fv ((hB.2 u).mp ub).1).mp rv))
     have noD x (xd : M.mem x D) : False := by

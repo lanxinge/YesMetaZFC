@@ -12,7 +12,7 @@ local notation "I" => kp_pair_l K
 local notation "W[" src "," R₀ "]" => smdl_structure_l I (R := R₀) (And.left (And.right (And.left src)))
 
 /-- 正性、补俱乐部和理想闭包均在原条件中检验，末端的成员真值沿同一列的两次交换读取。 -/
-theorem Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
+theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pmax_condition_d Z ω Ω z q}
     {ω₀ z₀ E S F T Qs Gs H As L U C D B b A N J V A₀ : W[P.src,P.R].Domain}
     (h : Cl_native_terminal_d CM P ω₀ z₀ E F T Qs Gs H As L U C D B b A N J V)
     (wω : ω₀.val = ω) (zz : z₀.val = z) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
@@ -153,7 +153,7 @@ theorem Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pmax_c
     intro r' s' v' u' w' n q D ir slot nA qtag qD δD hB
     exact seedRead.mpr (req A₁ ⟨lift₁ A₁ A₁X,aSub,fun l' U' lu au => hB (aU.mp (reflect A₁ A₁X l' U' lu au)),
       i,n,q,D,r',s',A,p,qtag,qD,eq.symm ▸ δD,ir,v',u',w',slot,nA,ip,aa⟩)
-  obtain ⟨C₀,cut⟩ := KP.difference_exists_d k B P.k
+  obtainₛ C₀, cut := ⟪z ∈ P.k | z ∉ B⟫
   have small : Id_bounded_d P.k P.J := fun i hi => mem.mp (P.bounded (e i) (mem.mpr hi))
   have cJ := cl_club_complement_ideal_l k lim P.ideal.1 small P.normal h.club cut
   have exceptions {i a : W.Domain} (ia : Rd_entry_d i a H) :

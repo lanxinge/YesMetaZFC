@@ -19,17 +19,17 @@ variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion PureNaturalRelations.interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (PureNaturalRelations.functional hℳ)
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
   balance [expansion_realizes]
 
 /-- 第二轮新增关系不会改变第一轮关系的原正文。 -/
-theorem inherited_definition_correct (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
+theoremₛ inherited_definition_correct (hℳ)
+    {symbol} (primitive : PureRoundOneRelations.Primitive symbol)
     (args : Values (expansion hℳ).model.Carrier (Nonlogical.BasicSetTheory.signature.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
   balance [realizes_definition, realizes, PureNaturalRelations.inherited_graph_equation]
 
-theorem minimum_of_wellOrder (hℳ : Theory.Models ℳ theory)
+theoremₛ minimum_of_wellOrder (hℳ)
     (relation carrier subset output : Carrier ℳ)
     (hOrder : (expansion hℳ).relation .isWellOrder (.cons relation (.cons carrier .nil)))
     (hSubset : ∀ element, Mem (expansion hℳ).model element subset → Mem (expansion hℳ).model element carrier)
@@ -40,22 +40,18 @@ theorem minimum_of_wellOrder (hℳ : Theory.Models ℳ theory)
   exact (PureOrderExtrema.minimum_spec_of_wellOrder hℳ relation carrier subset output hOrder hSubset hNonempty).trans
     (specification_correct (PureStageSemantics.expansion hℳ).model .minimum output relation subset)
 
-theorem minimum_of_naturalOrder (hℳ : Theory.Models ℳ theory)
-    (relation carrier subset output : Carrier ℳ)
+theoremₛ minimum_of_naturalOrder (hℳ relation carrier subset output)
     (hOrder : (expansion hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil)))
-    (hSubset : ∀ element, Mem (expansion hℳ).model element subset → Mem (expansion hℳ).model element carrier)
-    (hNonempty : subset ≠ (expansion hℳ).function .emptySet .nil) :
+    (hSubset hNonempty) :
     output = (expansion hℳ).function .minimum (.cons relation (.cons subset .nil)) ↔
       Extreme (expansion hℳ).model .minimum relation subset output := by
   apply ((realizes hℳ).function .minimum (.cons relation (.cons subset .nil)) output).symm.trans
   exact (PureOrderExtrema.spec_of_naturalOrder hℳ .minimum relation carrier subset output hOrder hSubset hNonempty).trans
     (specification_correct (PureStageSemantics.expansion hℳ).model .minimum output relation subset)
 
-theorem maximum_of_naturalOrder (hℳ : Theory.Models ℳ theory)
-    (relation carrier subset output : Carrier ℳ)
+theoremₛ maximum_of_naturalOrder (hℳ relation carrier subset output)
     (hOrder : (expansion hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil)))
-    (hSubset : ∀ element, Mem (expansion hℳ).model element subset → Mem (expansion hℳ).model element carrier)
-    (hNonempty : subset ≠ (expansion hℳ).function .emptySet .nil) :
+    (hSubset hNonempty) :
     output = (expansion hℳ).function .maximum (.cons relation (.cons subset .nil)) ↔
       Extreme (expansion hℳ).model .maximum relation subset output := by
   apply ((realizes hℳ).function .maximum (.cons relation (.cons subset .nil)) output).symm.trans
@@ -64,8 +60,7 @@ theorem maximum_of_naturalOrder (hℳ : Theory.Models ℳ theory)
 
 
 /-- 统一扩张满足原良序最小元的每一个定义实例。 -/
-theorem minimum_definition_correct (hℳ : Theory.Models ℳ theory)
-    (relation carrier subset output : Carrier ℳ) :
+theoremₛ minimum_definition_correct (hℳ relation carrier subset output) :
     (Nonlogical.BasicSetTheory.minimum_linear_order_definition_instance
       (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -77,8 +72,7 @@ theorem minimum_definition_correct (hℳ : Theory.Models ℳ theory)
     (specification_correct (expansion hℳ).model .minimum output relation subset).symm
 
 /-- 自然离散序的两个原极值定义分别由相应存在性给出。 -/
-theorem minimum_natural_definition_correct (hℳ : Theory.Models ℳ theory)
-    (relation carrier subset output : Carrier ℳ) :
+theoremₛ minimum_natural_definition_correct (hℳ relation carrier subset output) :
     (Nonlogical.BasicSetTheory.minimum_natural_order_definition_instance
       (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -89,8 +83,7 @@ theorem minimum_natural_definition_correct (hℳ : Theory.Models ℳ theory)
   exact (minimum_of_naturalOrder hℳ relation carrier subset output h.1 h.2.1 h.2.2).trans
     (specification_correct (expansion hℳ).model .minimum output relation subset).symm
 
-theorem maximum_natural_definition_correct (hℳ : Theory.Models ℳ theory)
-    (relation carrier subset output : Carrier ℳ) :
+theoremₛ maximum_natural_definition_correct (hℳ relation carrier subset output) :
     (Nonlogical.BasicSetTheory.maximum_natural_order_definition_instance
       (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here)))
       (.fvar (.there .here)) (.fvar .here)).satisfies

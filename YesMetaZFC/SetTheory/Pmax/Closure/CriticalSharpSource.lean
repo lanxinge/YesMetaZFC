@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 用一个实际可测基数构造单个实数的全长度良基蓝图，并在原源的每个种子子集上
     同时得到实际解释和全公式初等性。原尾部齐化保留在同一张决定表上。 -/
-theorem cl_real_measured_l {ω x B S κ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cl_real_measured_l {ω x B S κ} (hw : M.IsOmega ω)
     (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x) (tc : Tc_d B S)
     (meas : Measurable_d I κ) :
     ∃ X, Ja_value_d S κ X ∧ (∀ a, M.mem a κ ↔ M.mem a X ∧ M.IsOrdinal a) ∧
@@ -54,17 +54,17 @@ theorem cl_real_measured_l {ω x B S κ : M.Domain} (hw : M.IsOmega ω)
   have cover := ja_rt_singleton_ob_l Z hw real single tc tr zX (below ω wκ) bx s sS all
   obtain_dep ⟨c,R,p,mem⟩ := smdl_membership_l I Z ⟨B,bx⟩
   let src : Smem_d I c X R := ⟨p,mem⟩
-  obtain_dep ⟨f,fi⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ f, fi := ⟪idₛ(ω)⟫ using I
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,fi.1⟩⟩
   obtain_dep ⟨a,ha,haω⟩ := hw.1.1
-  obtain_dep ⟨q,hq,spec⟩ := ZF.exists_constantFunction Z I (source := B) haω
+  obtainₛ q, hq, spec := ⟪B ↦ a⟫ using I via haω
   have small : M.CardinalLessOrEqual I B ω := ⟨q,hq,fun u v _ uv vv =>
     ((single u).mp (hq.input_mem_of_pairMember uv)).trans ((single v).mp (hq.input_mem_of_pairMember vv)).symm⟩
   obtain_dep ⟨U,H₀,_,Cf,Q,S₀,P,Tf,J,A,F,Δ,measure,large₀,_,_,ind₀,family,bp₀,ready₀⟩ :=
     bp_measurable_ready_l (ZFC.models_zfdc_l CM) I hw meas wκ (c := c) (X := X) (u := B) inf small
   obtain_dep ⟨Y,largeY,points,_⟩ := nm_inaccessible_reflect_l CM hw wκ reg strong measure.ultra
     measure.nonprincipal measure.complete measure.normal
-  obtain_dep ⟨H,hH⟩ := KP.intersection_exists_d kp H₀ Y
+  obtainₛ H, hH := ⟪z ∈ H₀ | z ∈ Y⟫
   have large := FilterZF.inter_mem_d measure.ultra.1 large₀ largeY hH
   have mono : M.MemberSubset H H₀ := fun y hy => ((hH y).mp hy).1
   have ind : Mc_indiscernible_d I ω c X B B H := by

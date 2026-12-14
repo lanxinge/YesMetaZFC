@@ -12,12 +12,12 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 保留原前缀的表项，把实际新值写在唯一新阶段。 -/
-theorem co_table_append_l {α H U : M.Domain} (hf : M.IsSetFunction I H) :
+theoremₛ co_table_append_l {α H U} (hf : M.IsSetFunction I H) :
     ∃ V, M.IsSetFunction I V ∧ ∀ i u, Rd_entry_d i u V ↔
       (M.mem i α ∧ Rd_entry_d i u H) ∨ (i = α ∧ u = U) := by
-  obtain_dep ⟨A,cut⟩ := ZF.exists_restriction Z I H α
+  obtainₛ A, cut := ⟪H ↾ α⟫ using I
   obtain_dep ⟨p,pair⟩ := (I).total α U
-  obtain_dep ⟨V,add⟩ := KP.exists_insert kp A p
+  obtainₛ V, add := ⟪A ∪ {p}⟫
   have read i u : Rd_entry_d i u V ↔ (M.mem i α ∧ Rd_entry_d i u H) ∨ (i = α ∧ u = U) := by
     constructor
     · rintro ⟨q,qu,qV⟩
@@ -42,7 +42,7 @@ theorem co_table_append_l {α H U : M.Domain} (hf : M.IsSetFunction I H) :
       · rfl
 
 /-- 将带种子的原超幂直接写入可迭代性量化的同一套模型图、过渡图和滤子表。 -/
-theorem co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X R d Y S U j : M.Domain}
+theoremₛ co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X R d Y S U j}
     (hw : M.IsOmega ω) (hα : M.SuccessorOf α ξ)
     (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T)
@@ -138,7 +138,7 @@ noncomputable def Co_iterable_d (ω Ω z c₀ κ₀ J₀ : M.Domain) : Prop :=
     ∀ i b B S, Rd_entry_d i b Q → ∀ dst : Smdl_d I b B S,
       WellFounded (smdl_structure_l I (R := S) dst.2.1).mem
 
-theorem co_internal_wf_l {b B S : M.Domain} (dst : Smdl_d I b B S)
+theoremₛ co_internal_wf_l {b B S} (dst : Smdl_d I b B S)
     (wf : WellFounded (smdl_structure_l I (R := S) dst.2.1).mem) : Wf_rel_d B S := by
   classical
   intro A sub ne
@@ -156,8 +156,8 @@ theorem co_internal_wf_l {b B S : M.Domain} (dst : Smdl_d I b B S)
   exact minimum ⟨x,sub x xA⟩ xA
 
 /-- 用原始后继延长见证触发普通可迭代性，再用同一滤子和坍塌箭头产生传递前缀。 -/
-theorem co_history_seed_successor_l
-    {ω Ω α ξ T Q G z c₀ κ₀ J₀ H p κ J D c R P A : M.Domain}
+theoremₛ co_history_seed_successor_l
+    {ω Ω α ξ T Q G z c₀ κ₀ J₀ H p κ J D c R P A}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (oΩ : M.IsOrdinal Ω) (αΩ : M.mem α Ω)
     (iterable : Co_iterable_d Z ω Ω z c₀ κ₀ J₀)
     (hα : M.SuccessorOf α ξ) (diag : It_diagram_d I ω α T Q G)

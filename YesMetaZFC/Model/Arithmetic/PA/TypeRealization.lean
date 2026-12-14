@@ -17,7 +17,7 @@ noncomputable abbrev Unary_m := OpenFormula σ [N]
 private noncomputable def named_m (p : Unary_m) : Sentence (fin_l 1) :=
   (base_l.fm p).instantiateFreeTop (const_tm (0 : Fin 1))
 
-private theorem named_sat_m (B : Structure.{0,0,0,u} (fin_l 1)) (p : Unary_m) :
+private theoremₛ named_sat_m (B : Structure.{0,0,0,u} (fin_l 1)) (p : Unary_m) :
     (named_m p).TrueIn B ↔ p.satisfies ((Env.empty (M := base_l.red B)).pushFree (const_val B (0 : Fin 1))) := by
   rw [Formula.TrueIn, named_m, Formula.satisfies_instantiateFreeTop]
   let a : num_l (base_l.red B) := const_val B (0 : Fin 1)
@@ -30,7 +30,7 @@ private theorem named_sat_m (B : Structure.{0,0,0,u} (fin_l 1)) (p : Unary_m) :
   rw [←eq]
   exact (base_l (K := Fin 1)).sat_m ρ p
 
-private theorem named_expand_m (M : Structure.{0,0,0,u} σ) (a : num_l M) (p : Unary_m) :
+private theoremₛ named_expand_m (M : Structure.{0,0,0,u} σ) (a : num_l M) (p) :
     (named_m p).TrueIn (base_expand_l M (fun _ : Fin 1 => a)) ↔ p.satisfies (Env.empty.pushFree a) := by
   apply (named_sat_m _ _).trans
   let B := base_expand_l M (fun _ : Fin 1 => a)
@@ -47,7 +47,7 @@ noncomputable def Finite_d : Prop :=
   ∀ l : List Unary_m, (∀ p ∈ l, P p) → ∃ a : num_l M, ∀ p ∈ l, p.satisfies (Env.empty.pushFree a)
 
 /-- 自然数编号的类型只需实现每个有限初段。 -/
-theorem finite_instances_m (p : Nat → Unary_m) (hit : ∀ k, ∃ a : num_l M,
+theoremₛ finite_instances_m (p : Nat → Unary_m) (hit : ∀ k, ∃ a : num_l M,
     ∀ i < k, (p i).satisfies (Env.empty.pushFree a)) : Finite_d M (fun φ => ∃ i, φ = p i) := by
   intro l hl
   have bound : ∃ k, ∀ φ ∈ l, ∃ i < k, φ = p i := by
@@ -71,7 +71,7 @@ private noncomputable def base_d (θ : Sentence (fin_l 1)) : Prop :=
 private noncomputable def theory_d (θ : Sentence (fin_l 1)) : Prop := base_d M θ ∨ ∃ p, P p ∧ named_m p = θ
 
 /-- 从有限公理支撑中分离有限多个类型要求，保留原语言真句。 -/
-private theorem requests_m (l : List (Sentence (fin_l 1))) (h : ∀ θ ∈ l, theory_d M P θ) :
+private theoremₛ requests_m (l : List (Sentence (fin_l 1))) (h : ∀ θ ∈ l, theory_d M P θ) :
     ∃ q : List Unary_m, (∀ p ∈ q, P p) ∧ ∀ θ ∈ l, base_d M θ ∨ ∃ p ∈ q, named_m p = θ := by
   induction l with
   | nil => exact ⟨([] : List Unary_m), by simp, by simp⟩
@@ -87,7 +87,7 @@ private theorem requests_m (l : List (Sentence (fin_l 1))) (h : ∀ θ ∈ l, th
       · exact .inr ⟨p, List.mem_cons_self, ep⟩
       · exact (cover φ e).imp_right (fun ⟨t, ht, et⟩ => ⟨t, List.mem_cons_of_mem _ ht, et⟩)
 
-theorem realize_m (hf : Finite_d M P) :
+theoremₛ realize_m (hf : Finite_d M P) :
     ∃ B : Structure.{0,0,0,0} σ, (∃ E : Nat → num_l B, Function.Surjective E) ∧
       (∀ φ : Sentence σ, φ.TrueIn B ↔ φ.TrueIn M) ∧
       ∃ b : num_l B, ∀ p, P p → p.satisfies (Env.empty.pushFree b) := by

@@ -13,12 +13,12 @@ local_alias "I" => kp_pair_l K
 private noncomputable def Cl_large_d (U : M.Domain) (p : M.Domain → Prop) : Prop :=
   ∃ A, M.mem A U ∧ ∀ i, M.mem i A → p i
 
-private theorem cl_large_congr_l {δ U : M.Domain} (base : Base_d δ U) {p q : M.Domain → Prop}
+private theoremₛ cl_large_congr_l {δ U} (base : Base_d δ U) {p q}
     (eq : ∀ i, M.mem i δ → (p i ↔ q i)) : Cl_large_d U p ↔ Cl_large_d U q :=
   ⟨fun ⟨A,hA,h⟩ => ⟨A,hA,fun i hi => (eq i (base.bounds A hA i hi)).mp (h i hi)⟩,
     fun ⟨A,hA,h⟩ => ⟨A,hA,fun i hi => (eq i (base.bounds A hA i hi)).mpr (h i hi)⟩⟩
 
-private theorem cl_large_and_l {δ U : M.Domain} (base : Base_d δ U) (p q : M.Domain → Prop) :
+private theoremₛ cl_large_and_l .. (base) (p q : M.Domain → Prop) :
     Cl_large_d U (fun i => p i ∧ q i) ↔ Cl_large_d U p ∧ Cl_large_d U q := by
   constructor
   · rintro ⟨A,au,h⟩
@@ -27,8 +27,8 @@ private theorem cl_large_and_l {δ U : M.Domain} (base : Base_d δ U) (p q : M.D
     obtain_dep ⟨C,cu,ca,cb⟩ := base.meet A B au bu
     exact ⟨C,cu,fun i hi => ⟨h i (ca i hi),g i (cb i hi)⟩⟩
 
-private theorem cl_large_not_l {X δ U A B : M.Domain} (u : Sf_ultra_d X δ U) (aX : M.mem A X) (bX : M.mem B X)
-    {p : M.Domain → Prop} (a : ∀ i, M.mem i A ↔ M.mem i δ ∧ p i)
+private theoremₛ cl_large_not_l {X δ U A B} (u : Sf_ultra_d X δ U) (aX : M.mem A X) (bX : M.mem B X)
+    {p} (a : ∀ i, M.mem i A ↔ M.mem i δ ∧ p i)
     (b : ∀ i, M.mem i B ↔ M.mem i δ ∧ ¬ p i) : Cl_large_d U (fun i => ¬ p i) ↔ ¬ Cl_large_d U p := by
   have ac i : M.mem i B ↔ M.mem i δ ∧ ¬ M.mem i A := (b i).trans (and_congr_right fun hi =>
     ⟨fun hp ha => hp ((a i).mp ha).2,fun ha hp => ha ((a i).mpr ⟨hi,hp⟩)⟩)
@@ -42,9 +42,9 @@ private theorem cl_large_not_l {X δ U A B : M.Domain} (u : Sf_ultra_d X δ U) (
     · exact (hn ⟨A,au,fun i hi => ((a i).mp hi).2⟩).elim
     · exact ⟨B,bu,fun i hi => ((b i).mp hi).2⟩
 
-private theorem cl_point_eval_l {δ Y R : M.Domain} (ne : ∃ x, M.mem x Y) {n m} {f : Fin n → M.Domain}
+private theoremₛ cl_point_eval_l {δ Y R} (ne : ∃ x, M.mem x Y) {n m} {f}
     (fn : ∀ i, Fn0_d δ Y (f i)) (φ : Formula 1 (n+m)) (closed : φ.FreeClosed)
-    (a : Fin m → (smdl_structure_l I (R := R) ne).Domain) {s : M.Domain}
+    (a : Fin m → (smdl_structure_l I (R := R) ne).Domain) {s}
     (v : Fin n → (smdl_structure_l I (R := R) ne).Domain) (vv : ∀ i, Rd_entry_d s (v i).val (f i))
     (g : Nat → (smdl_structure_l I (R := R) ne).Domain) :
     Cl_point_truth_d Z ne φ f a s ↔ Formula.satisfies ⟨Fin.addCases v a,g⟩ φ := by
@@ -58,10 +58,9 @@ private theorem cl_point_eval_l {δ Y R : M.Domain} (ne : ∃ x, M.mem x Y) {n m
 
 private noncomputable def cl_none_l {α : Sort _} : Fin 0 → α := fun i => i.elim0
 
-private theorem cl_row_point_l {δ Y R : M.Domain} (ne : ∃ x, M.mem x Y) {n} {f : Fin n → M.Domain}
-    (fn : ∀ i, Fn0_d δ Y (f i)) (φ : Formula 1 n) (closed : φ.FreeClosed) {s : M.Domain}
-    (v : Fin n → (smdl_structure_l I (R := R) ne).Domain) (vv : ∀ i, Rd_entry_d s (v i).val (f i))
-    (g : Nat → (smdl_structure_l I (R := R) ne).Domain) :
+private theoremₛ cl_row_point_l .. (ne) {n} {f}
+    (fn) (φ : Formula 1 n) (closed : φ.FreeClosed) {s}
+    (v vv g) :
     Cl_point_truth_d Z (R := R) ne (n := n) (m := 0) φ f cl_none_l s ↔ Formula.satisfies ⟨v,g⟩ φ := by
   let D := (smdl_structure_l I (R := R) ne).Domain
   have eq : Fin.addCases (motive := fun _ => D) v (cl_none_l : Fin 0 → D) = v := by
@@ -71,10 +70,10 @@ private theorem cl_row_point_l {δ Y R : M.Domain} (ne : ∃ x, M.mem x Y) {n} {
 
 private noncomputable def cl_witness_places_l (n : Nat) : Fin (n+1) → Fin (n+1) := Fin.cases (Fin.last n) Fin.castSucc
 
-private theorem cl_witness_point_l {δ Y R : M.Domain} (ne : ∃ x, M.mem x Y) {n} {f : Fin n → M.Domain}
-    (fn : ∀ i, Fn0_d δ Y (f i)) (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) {s : M.Domain}
-    (v : Fin n → (smdl_structure_l I (R := R) ne).Domain) (vv : ∀ i, Rd_entry_d s (v i).val (f i))
-    (x : (smdl_structure_l I (R := R) ne).Domain) (g : Nat → (smdl_structure_l I (R := R) ne).Domain) :
+private theoremₛ cl_witness_point_l .. (ne) {n} {f}
+    (fn) (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) {s}
+    (v vv)
+    (x : (smdl_structure_l I (R := R) ne).Domain) (g) :
     Cl_point_truth_d Z ne (φ.rename (cl_witness_places_l n)) f (fun _ => x) s ↔
       Formula.satisfies ⟨Fin.cases x v,g⟩ φ := by
   refine (cl_point_eval_l Z ne fn _ (Definitional.Formula.freeClosed_rename .. |>.mpr closed)
@@ -107,7 +106,7 @@ private noncomputable def cl_los_normal_m : {n : Nat} → Formula 0 n → Formul
   | _, .existsE φ => .existsE (cl_los_normal_m φ)
   | _, .forallE φ => .neg (.existsE (.neg (cl_los_normal_m φ)))
 
-private theorem cl_los_normal_sat_l {n} (φ : Formula 0 n) (ρ : Env M n) :
+private theoremₛ cl_los_normal_sat_l {n} (φ : Formula 0 n) (ρ : Env M n) :
     Formula.satisfies ρ (cl_los_normal_m φ) ↔ Formula.satisfies ρ (pure_raise_m φ) := by
   classical
   induction φ <;> simp only [cl_los_normal_m,pure_raise_m,Formula.satisfies_neg_iff,Formula.satisfies_conj_iff,
@@ -121,14 +120,14 @@ private theorem cl_los_normal_sat_l {n} (φ : Formula 0 n) (ρ : Env M n) :
   case forallE => simp only [not_exists,Classical.not_not]
 
 /-- 同一共同商的整行语义使用跨行代表。见证选择在更晚工作行完成，仍取旧载体中的值。 -/
-theorem cl_common_los_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.IsOmega ω)
+theoremₛ cl_common_los_l {ω δ X Y S c U R G o P C T W} (hw : M.IsOmega ω)
     (cover : Cl_work_cover_d Z ω δ X) (src : Smem_d I c Y S) (tr : M.TransitiveSet Y)
-    (yX : M.mem Y X) (dX : M.mem δ X) (u : Sf_ultra_d X δ U)
+    (yX : M.mem Y X) (dX : M.mem δ X) (u)
     (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
     (model : Rp_model_d I δ X U R o G P C T)
     (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
-    (ne : ∃ x, M.mem x W) {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (f : Fin n → M.Domain) (fg : ∀ i, M.mem (f i) G) (fn : ∀ i, Fn0_d δ Y (f i))
+    (ne : ∃ x, M.mem x W) {n} (φ closed)
+    (f : Fin n → M.Domain) (fg : ∀ i, M.mem (f i) G) (fn)
     (η : Env (smdl_structure_l I (R := T) ne) n) (edge : ∀ i, Rd_entry_d (f i) (η.bound i).val P) :
     Formula.satisfies η φ ↔ ∃ A, M.mem A U ∧ ∀ s, M.mem s A →
       Cl_point_truth_d Z (R := S) src.1.2.1 (m := 0) φ f cl_none_l s := by
@@ -299,17 +298,10 @@ theorem cl_common_los_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.IsOme
   exact (eval fn _ c' ev).trans ((sem ⟨v,γ⟩).trans (eval fn φ closed ev).symm)
 
 /-- 常值实参在整行商中保留全部原生公式的真值。 -/
-theorem cl_common_constant_truth_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.IsOmega ω)
-    (cover : Cl_work_cover_d Z ω δ X) (src : Smem_d I c Y S) (tr : M.TransitiveSet Y)
-    (yX : M.mem Y X) (dX : M.mem δ X) (u : Sf_ultra_d X δ U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I δ X U R o G P C T)
-    (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
-    (ne : ∃ x, M.mem x W) {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
+theoremₛ cl_common_constant_truth_l {ω δ X Y S c U R G o P C T W} (hw cover src tr yX dX u rel pool model row)
+    (ne : ∃ x, M.mem x W) {n} (φ : Formula 1 n) (closed)
     (ρ : Env (smdl_structure_l I (R := S) src.1.2.1) n)
-    (η : Env (smdl_structure_l I (R := T) ne) n) (f : Fin n → M.Domain)
-    (fg : ∀ i, M.mem (f i) G) (fn : ∀ i, Fn0_d δ Y (f i))
-    (edge : ∀ i, Rd_entry_d (f i) (η.bound i).val P)
+    (η f fg fn edge)
     (const : ∀ i s, M.mem s δ → Rd_entry_d s (ρ.bound i).val (f i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   have read := cl_common_los_l Z hw cover src tr yX dX u rel pool model row ne φ closed f fg fn η edge
@@ -322,12 +314,7 @@ theorem cl_common_constant_truth_l {ω δ X Y S c U R G o P C T W : M.Domain} (h
     exact (cl_row_point_l Z src.1.2.1 fn φ closed ρ.bound (fun i => const i s (u.base.bounds A au s sa)) ρ.free).mp (h s sa)
 
 /-- 原始商行的外延性由源中的实际相等真值集与原商核直接给出。 -/
-theorem cl_common_extensional_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.IsOmega ω)
-    (cover : Cl_work_cover_d Z ω δ X) (src : Smem_d I c Y S) (tr : M.TransitiveSet Y)
-    (yX : M.mem Y X) (dX : M.mem δ X) (u : Sf_ultra_d X δ U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I δ X U R o G P C T)
-    (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
+theoremₛ cl_common_extensional_l {ω δ X Y S c U R G o P C T W} (hw cover src tr yX dX u rel pool model row)
     (ne : ∃ x, M.mem x W) : Extensional (smdl_structure_l I (R := T) ne) := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let N := smdl_structure_l I (R := T) ne
@@ -356,13 +343,8 @@ theorem cl_common_extensional_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw :
   exact ⟨(v 0).val,(((pool f).mp fg).2.bound_l e).2,e,eq.symm ▸ ev 1⟩
 
 /-- 同一个常值图保持原生理论。此处固定公式是原 Project AST。 -/
-theorem cl_common_models_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.IsOmega ω)
-    (cover : Cl_work_cover_d Z ω δ X) (src : Smem_d I c Y S) (tr : M.TransitiveSet Y)
-    (yX : M.mem Y X) (dX : M.mem δ X) (u : Sf_ultra_d X δ U)
-    (rel : Rd_fun_d .mem X X X R) (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
-    (model : Rp_model_d I δ X U R o G P C T)
-    (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
-    (ne : ∃ x, M.mem x W) {𝒯 : Theory} (h : (smdl_structure_l I (R := S) src.1.2.1).Models 𝒯) :
+theoremₛ cl_common_models_l {ω δ X Y S c U R G o P C T W} (hw cover src tr yX dX u rel pool model row)
+    (ne : ∃ x, M.mem x W) {𝒯} (h : (smdl_structure_l I (R := S) src.1.2.1).Models 𝒯) :
     (smdl_structure_l I (R := T) ne).Models 𝒯 := by
   refine ⟨by balance [cl_common_extensional_l] ,fun φ hφ => ?_⟩
   obtain_dep ⟨a,ha⟩ := src.1.2.1
@@ -374,9 +356,8 @@ theorem cl_common_models_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.Is
     ((Structure.satisfiesSentence_iff ..).mp (h.2 φ hφ) ρ.free)
 
 /-- 常值图在实际工作行内生成，并在同一个整行代表池中投影。 -/
-theorem cl_common_constant_class_l {ω δ X Y U G P C a : M.Domain} (hw : M.IsOmega ω)
-    (cover : Cl_work_cover_d Z ω δ X) (yX : M.mem Y X) (dX : M.mem δ X) (ay : M.mem a Y)
-    (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f) (map : Rp_map_d I δ X U G P C) :
+theoremₛ cl_common_constant_class_l {ω δ X Y U G P C a} (hw cover yX dX) (ay : M.mem a Y)
+    (pool) (map : Rp_map_d I δ X U G P C) :
     ∃ g b, M.mem g G ∧ Fn0_d δ Y g ∧ Rd_entry_d g b P ∧
       ∀ n y, Rd_entry_d n y g ↔ M.mem n δ ∧ y = a := by
   obtain_dep ⟨V,d,T,J,Q,sub,own,work⟩ := cover [Y,δ] (by simpa using ⟨yX,dX⟩)

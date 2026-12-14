@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
-private theorem fsp_common_size_l {ω κ X Y : M.Domain} (reg : M.IsRegularCardinal I κ)
+private theoremₛ fsp_common_size_l {ω κ X Y} (reg : M.IsRegularCardinal I κ)
     (wκ : M.mem ω κ) (smallX : Fsp_small_d I κ X) (smallY : Fsp_small_d I κ Y) :
     ∃ μ, M.mem μ κ ∧ M.IsInfiniteCardinal I ω μ ∧
       M.CardinalLessOrEqual I X μ ∧ M.CardinalLessOrEqual I Y μ := by
@@ -36,14 +36,14 @@ variable {ω χ H c R X d S : M.Domain}
 include hω regular above hH model sub elem
 
 /-- 读取一个真实避免 club，推进当前小壳并保留全部旧低秩交迹。 -/
-theorem fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
-    (regularK : M.IsRegularCardinal I κ) (wκ : M.mem ω κ) (rank : V_d I κ K) (power : M.IsPowerSetOf U K)
+theoremₛ fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
+    (regularK : M.IsRegularCardinal I κ) (wκ) (rank : V_d I κ K) (power : M.IsPowerSetOf U K)
     (low : Smem_d I c₀ U R₀) (skolem : Ssk_d I ω c₀ U u C Q L D G)
     (fn : M.IsSetFunctionFromTo I F T₀ U) (subE : M.MemberSubset E K)
     (good : ∀ Z, Bh_elem_d I ω U Z → Fsp_small_d I κ Z → M.mem κ Z → M.mem E Z →
       Fs_closed_d I ω F Z → Fsp_extend_d I ω κ K U E Z)
     (hwX : M.mem ω X) (hκX : M.mem κ X) (hKX : M.mem K X) (hEX : M.mem E X)
-    (hFX : M.mem F X) (hLX : M.mem L X) (hGX : M.mem G X) (smallX : Fsp_small_d I κ X) :
+    (hFX : M.mem F X) (hLX : M.mem L X) (hGX : M.mem G X) (smallX) :
     ∃ Y e T, Ssub_d I c e H R Y T ∧ Selem_d I ω c e ∧ M.MemberSubset X Y ∧
       Fsp_small_d I κ Y ∧ Ch_capture_d E Y ∧
       ∀ a, M.mem a K → M.mem a X → ∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X) := by
@@ -53,11 +53,11 @@ theorem fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
   have limit := regularK.isLimitOrdinal
   have sizeX := smallX
   obtain_dep ⟨α,hα,j,ji⟩ := smallX
-  obtain_dep ⟨k,ki⟩ := ZF.exists_inclusionInjection Z₀ I zx
+  obtainₛ k, ki := ⟪Z ↪ X⟫ using I via zx
   have smallZ : Fsp_small_d I κ Z := ⟨α,hα,ZF.exists_compositionInjection Z₀ I ki ji⟩
   have closedX := ch_skolem_closed_l hZFC hω regular above hH model sub elem hwX
     hLX hGX (by
-      obtain_dep ⟨id,identity⟩ := ZF.exists_identityBijection Z₀ I ω
+      obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
       exact ZF.countable_product_l I Z₀ hω (scode_countable_l I Z₀ hω skolem.codes) ⟨id,identity.1⟩ skolem.labels)
     (fn0_of_function_l (ZF.modelsKP Z₀) skolem.graph)
   have closedZ : Fc_closed_d I ω L G Z := by
@@ -126,7 +126,7 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
 /-- 从真实 club 表作超限端延伸，捕获并壳遇到的全部临界点以下任务。 -/
-theorem fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S G : M.Domain}
+theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S G}
     (hw : M.IsOmega ω) (regκ : M.IsRegularCardinal I κ) (wκ : M.mem ω κ)
     (rank : V_d I κ K) (pow : M.IsPowerSetOf U K)
     (low : Smem_d I c₀ U R₀) (skolem : Ssk_d I ω c₀ U u C Q L S G)
@@ -216,8 +216,8 @@ theorem fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S G :
         have eq := r.1.2.1.2 j W X kw jx
         subst W
         balance [cap]
-    · obtain_dep ⟨A,range⟩ := ZF.exists_range_of_setFunction Z I r.1.2.1 r.1.2.2
-      obtain_dep ⟨Y,union⟩ := KP.exists_union kp A
+    · obtainₛ A, range := ⟪ranₛ(f)⟫ via r.1.2
+      obtainₛ Y, union := ⟪⋃A⟫
       have memY x : M.mem x Y ↔ ∃ j X, Rd_entry_d j X f ∧ M.mem x X := by
         refine (union x).trans ⟨?_,?_⟩
         · rintro ⟨X,hX,hx⟩

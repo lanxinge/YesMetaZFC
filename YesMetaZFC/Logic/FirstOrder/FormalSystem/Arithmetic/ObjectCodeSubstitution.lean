@@ -13,7 +13,7 @@ universe u
 variable {α : Type u}
 
 mutual
-theorem term_mapped (node : Nat → List α → α) (source target : Nat → α)
+theoremₛ term_mapped (node : Nat → List α → α) (source target : Nat → α)
     {sb sf tb tf : SetContext} (b : VariableSubstitution signature sb tb tf) (f : VariableSubstitution signature sf tb tf)
     (hb : ∀ {sort} (entry : Variable sb sort), term node target (b entry) = node 0 [node entry.index []])
     (hf : ∀ {sort} (entry : Variable sf sort), term node target (f entry) = source entry.index)
@@ -25,10 +25,8 @@ theorem term_mapped (node : Nat → List α → α) (source target : Nat → α)
     change node 2 (node symbol.ctorIdx [] :: arguments node target (args.substituteMapped b f)) = _
     rw [arguments_mapped node source target b f hb hf args]; rfl
 
-theorem arguments_mapped (node : Nat → List α → α) (source target : Nat → α)
-    {sb sf tb tf sorts : SetContext} (b : VariableSubstitution signature sb tb tf) (f : VariableSubstitution signature sf tb tf)
-    (hb : ∀ {sort} (entry : Variable sb sort), term node target (b entry) = node 0 [node entry.index []])
-    (hf : ∀ {sort} (entry : Variable sf sort), term node target (f entry) = source entry.index) :
+theoremₛ arguments_mapped (node source target)
+    {sb sf tb tf sorts : SetContext} (b f hb hf) :
     (input : Arguments signature sb sf sorts) →
       arguments node target (input.substituteMapped b f) = arguments node source input
   | .nil => rfl
@@ -37,16 +35,16 @@ theorem arguments_mapped (node : Nat → List α → α) (source target : Nat �
     rw [term_mapped node source target b f hb hf head, arguments_mapped node source target b f hb hf tail]; rfl
 end
 
-theorem term_embedBoundClosed (node : Nat → List α → α) (values : Nat → α)
-    {free : SetContext} (bound : SetContext) (input : SetOpenTerm free) :
+theoremₛ term_embedBoundClosed (node) (values : Nat → α)
+    {free} (bound : SetContext) (input : SetOpenTerm free) :
     term node values (input.embedBoundClosed bound) = term node values input := by
   rw [← ProofT.SyntaxSubstitution.closed_term_substitute_id VariableSubstitution.empty input]
   exact term_mapped node values values VariableSubstitution.empty VariableSubstitution.freeId
     (by intro sort entry; cases entry) (fun _ => rfl) input
 
 /-- 变量像的合同覆盖全部 binder 深度，公式仅作一次结构遍历。 -/
-theorem formula_mapped_of_depth (node : Nat → List α → α) (source target : Nat → α)
-    {sb sf tb tf : SetContext} (b : VariableSubstitution signature sb tb tf) (f : VariableSubstitution signature sf tb tf)
+theoremₛ formula_mapped_of_depth (node source target)
+    .. (b f)
     (hb : ∀ depth {sort} (entry : Variable (ProofT.SyntaxTransform.extend sb depth) sort),
       term node target (ProofT.SyntaxTransform.boundLift b depth entry) = node 0 [node entry.index []])
     (hf : ∀ depth {sort} (entry : Variable sf sort),
@@ -74,7 +72,7 @@ termination_by sizeOf (ProofT.SyntaxEncode.formula input)
 decreasing_by all_goals simp_all [ProofT.SyntaxEncode.formula]; all_goals omega
 
 /-- 无自由 bound 槽的替换项穿过量词后，参数化码保持不变。 -/
-theorem formula_substituteFree (node : Nat → List α → α) (source target : Nat → α)
+theoremₛ formula_substituteFree (node source target)
     {sf tf : SetContext} (f : VariableSubstitution signature sf [] tf)
     (hf : ∀ {sort} (entry : Variable sf sort), term node target (f entry) = source entry.index)
     (input : SetOpenFormula sf) :
@@ -94,8 +92,8 @@ theorem formula_substituteFree (node : Nat → List α → α) (source target : 
   rw [he, term_embedBoundClosed]
   balance [hf]
 
-theorem binary_template (node : Nat → List α → α) (values : Nat → α)
-    (template : ProofT.FormulaTemplate.Binary) {free : SetContext} (left right : SetOpenTerm free) :
+theoremₛ binary_template (node values)
+    (template : ProofT.FormulaTemplate.Binary) {free} (left right : SetOpenTerm free) :
     formula node values (template left right) =
       formula node (prepend (term node values left) (fun _ => term node values right)) template.body := by
   have he : (fun {sort} (entry : Variable [] sort) => (VariableSubstitution.empty entry : Term signature [] free sort)) =
@@ -115,16 +113,16 @@ theorem binary_template (node : Nat → List α → α) (values : Nat → α)
     | here => rfl
     | there entry => cases entry
 
-theorem term_weakenFree (node : Nat → List α → α) (values : Nat → α) (first : α)
-    {bound free : SetContext} (input : SetTerm bound free) :
+theoremₛ term_weakenFree (node values) (first : α)
+    {bound free} (input : SetTerm bound free) :
     term node (prepend first values) (input.weakenFree SetSort.set) = term node values input := by
   have h := term_mapped node values (prepend first values) VariableSubstitution.boundId
     (VariableSubstitution.of_renaming (VariableRenaming.weaken SetSort.set))
     (fun _ => rfl) (fun _ => rfl) input
   simpa only [Term.substituteMapped_of_renaming] using! h
 
-theorem term_weakenBound (node : Nat → List α → α) (values : Nat → α)
-    {free : SetContext} (input : SetOpenTerm free) :
+theoremₛ term_weakenBound (node values)
+    {free} (input) :
     term node values (input.weakenBound SetSort.set) = term node values input := by
   have h := term_mapped node values values
     (VariableSubstitution.of_bound_renaming (VariableRenaming.weaken SetSort.set)) VariableSubstitution.freeId
@@ -132,7 +130,7 @@ theorem term_weakenBound (node : Nat → List α → α) (values : Nat → α)
   simpa only [Term.substituteMapped_of_bound_renaming] using! h
 
 /-- 自由重命名只改变数码环境；bound 编号保持不变。 -/
-theorem formula_renamed (node : Nat → List α → α) (source target : Nat → α)
+theoremₛ formula_renamed (node source target)
     {bound sf tf : SetContext} (f : VariableRenaming sf tf)
     (hf : ∀ {sort} (entry : Variable sf sort), target (f entry).index = source entry.index)
     (input : SetFormula bound sf) :
@@ -152,8 +150,8 @@ theorem formula_renamed (node : Nat → List α → α) (source target : Nat →
       balance [hf]) 0 input
   simpa only [ProofT.SyntaxTransform.boundLift, ProofT.SyntaxTransform.freeLift, Formula.substituteMapped_of_renaming] using! h
 
-theorem formula_weakenFree (node : Nat → List α → α) (values : Nat → α) (first : α)
-    {bound free : SetContext} (input : SetFormula bound free) :
+theoremₛ formula_weakenFree (node values first)
+    {bound free} (input : SetFormula bound free) :
     formula node (prepend first values) (input.weakenFree SetSort.set) = formula node values input :=
   formula_renamed node values (prepend first values)
     (VariableRenaming.weaken SetSort.set) (fun _ => rfl) input

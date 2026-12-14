@@ -13,7 +13,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ra_s1_assign_l (Z : M.Models ZF) {ω H : M.Domain} (hw : M.IsOmega ω) {d}
+theoremₛ ra_s1_assign_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω) {d}
     (v x : Fin d → M.Domain) (num : ∀ j, Num_d j.val (v j)) (inside : ∀ j, M.mem (x j) H) :
     ∃ b s, Num_d d b ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b H ∧
       ∀ j, M.PairMember (kp_pair_l (ZF.modelsKP Z)) (v j) (x j) s := by
@@ -21,22 +21,22 @@ theorem ra_s1_assign_l (Z : M.Models ZF) {ω H : M.Domain} (hw : M.IsOmega ω) {
   let I := kp_pair_l k
   induction d with
   | zero =>
-    obtain_dep ⟨e, he⟩ := KP.exists_empty k
+    obtainₛ e, he := ⟪∅[M]⟫
     have h := Structure.IsSequenceOfLength.empty I he
     exact ⟨e, e, he, ⟨h.2.1, h.2.2, fun j hj => (he j hj).elim⟩, fun j => j.elim0⟩
   | succ d ih =>
     obtain_dep ⟨b, s, nb, hs, h⟩ := ih (fun j => v j.castSucc) (fun j => x j.castSucc)
       (fun j => num j.castSucc) (fun j => inside j.castSucc)
-    obtain_dep ⟨c, hc⟩ := KP.exists_successor k b
+    obtainₛ c, hc := ⟪succₛ(b)⟫
     have ob := hw.members_areOrdinals k b (num_mem_l Z.1 hw nb)
     obtain_dep ⟨t, ht, rows⟩ := Combinatorics.tr_append_l I k ob hc hs (inside (Fin.last d))
     refine ⟨c, t, ⟨b, nb, hc⟩, ht, fun j => ?_⟩
     refine Fin.lastCases ((rows _ _).mpr (.inr ⟨num_unique_l Z.1 (num (Fin.last d)) nb, rfl⟩))
       (fun j => (rows _ _).mpr (.inl (h j))) j
 
-theorem pr_s1_query_l (Z : M.Models ZF) {ω c C A R H u : M.Domain}
-    (hw : M.IsOmega ω) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet C)
-    (sub : M.MemberSubset H C) (hu : M.mem u H) {d} {p : Formula 1 (d+1)}
+theoremₛ pr_s1_query_l (Z) {ω c C A R H u}
+    (hw) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet C)
+    (sub : M.MemberSubset H C) (hu : M.mem u H) {d} {p}
     (hp : Pr_sigma1_d p) (cp : p.FreeClosed)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) d)
     (inside : ∀ j, M.mem (ρ.bound j).val H) :
@@ -65,8 +65,8 @@ theorem pr_s1_query_l (Z : M.Models ZF) {ω c C A R H u : M.Domain}
     exact (upd.2 _ _).mpr (.inr ⟨ne, hf⟩)
   exact (ssk_wit_decode_l I Z.1 bw ff fill upd).trans (compile.sat_l I Z ha.1 hs tr hg (ρ.push y) args)
 
-theorem Pr_compile_d.default_read_l (Z : M.Models ZF) {ω c C A R u a n F r b s : M.Domain}
-    (hw : M.IsOmega ω) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet C)
+theoremₛ Pr_compile_d.default_read_l (Z) {ω c C A R u a n F r b s : M.Domain}
+    (hw hs tr)
     (hu : M.mem u C) {d} {p : Formula 1 (d+2)} {v : Fin (d+2) → M.Domain}
     (compile : Pr_compile_d (kp_pair_l (ZF.modelsKP Z)) ω n F r v p)
     (ha : Sformula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) (num : ∀ j, Num_d j.val (v j))
@@ -98,12 +98,11 @@ theorem Pr_compile_d.default_read_l (Z : M.Models ZF) {ω c C A R u a n F r b s 
   exact (ssk_wit_decode_l I Z.1 bw fn fill upd).trans (compile.sat_l I Z ha hs tr gg (ρ.push y) args)
 
 /-- 最后一个参数由默认值提供，因而实际参数列只包含低序数和查询槽。 -/
-theorem pr_s1_default_query_l (Z : M.Models ZF) {ω c C A R H u e : M.Domain}
-    (hw : M.IsOmega ω) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (tr : M.TransitiveSet C)
-    (sub : M.MemberSubset H C) (hu : M.mem u C) (he : M.mem e H) {d} {p : Formula 1 (d+2)}
+theoremₛ pr_s1_default_query_l (Z) {ω c C A R H u e : M.Domain}
+    (hw hs tr sub) (hu : M.mem u C) (he : M.mem e H) {d} {p : Formula 1 (d+2)}
     (hp : Pr_sigma1_d p) (cp : p.FreeClosed)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) (d+1))
-    (inside : ∀ j : Fin d, M.mem (ρ.bound j.castSucc).val H) (last : (ρ.bound (Fin.last d)).val = u) :
+    (inside : ∀ j : Fin d, M.mem (ρ.bound j.castSucc).val H) (last) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ a n F r i b s, Ss1_formula_d I ω a n F r ∧ M.mem i ω ∧ M.mem b ω ∧ M.IsSetFunctionFromTo I s b H ∧
       ∀ x : {y // M.mem y C}, Ssk_wit_d I ω c C u a i s x.val ↔ Formula.satisfies (ρ.push x) p := by

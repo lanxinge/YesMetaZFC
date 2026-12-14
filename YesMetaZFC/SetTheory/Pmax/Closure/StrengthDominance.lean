@@ -16,8 +16,8 @@ local_alias "I" => kp_pair_l K₀
 
 /-- 由指定原历史的早期可数行覆盖整个末端序数高度。
     满射、规范函数和所有逐函数支配 club 都在实际加强模型内。 -/
-theorem cl_history_canonical_cut_l
-    {ω Ω z p P₀ α T N G H l b W V j c E R : M.Domain}
+theoremₛ cl_history_canonical_cut_l
+    {ω Ω z p P₀ α T N G H l b W V j c E R}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p)
     (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
@@ -104,7 +104,7 @@ theorem cl_history_canonical_cut_l
 end
 
 /-- 直接消费严格加强。末行沿用原历史和原理想迹，其序数高度满射随同支配证明返回。 -/
-theorem co_strength_canonical_dominance_l (CM : M.Models ZFC) {ω Ω z p q : M.Domain}
+theoremₛ co_strength_canonical_dominance_l (CM : M.Models ZFC) {ω Ω z p q}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
     (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
@@ -128,11 +128,8 @@ theorem co_strength_canonical_dominance_l (CM : M.Models ZFC) {ω Ω z p q : M.D
   exact_pack ⟨W,J,β,π,g,wQ,trW,trace,height,cut,dom⟩
 
 /-- 实际严格加强给出的规范函数在共同商中支配原末行的全部临界长序数函数。 -/
-theorem co_strength_measure_dominance_l (CM : M.Models ZFC) {ω Ω z p q X U : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (P : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z p)
-    (Q : Co_pmax_condition_d (ZFC.models_zf_l CM) ω Ω z q)
-    (pq : Co_pmax_lt_d (ZFC.models_zf_l CM) P Q)
+theoremₛ co_strength_measure_dominance_l (CM) {ω Ω z p q X U}
+    (wf hw zero P Q pq)
     (sub : M.MemberSubset Q.D X) (ultra : Sf_ultra_d X Q.k.val U)
     (avoid : ∀ A, M.mem A Q.J.val → ¬ M.mem A U) :
     ∃ W J β π g, M.mem W Q.D ∧ M.TransitiveSet W ∧ Co_ns_trace0_d J W Q.J.val ∧

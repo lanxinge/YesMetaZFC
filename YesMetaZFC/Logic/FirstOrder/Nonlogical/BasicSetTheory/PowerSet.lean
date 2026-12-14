@@ -58,8 +58,8 @@ noncomputable def power_set_operator_theory : SetTheory :=
   Theory.insert power_set_definition_axiom power_set_theory
 
 /-- 幂集存在公理可在任意集合项处实例化。 -/
-theorem power_set_exists_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ power_set_exists_derives
+    {free} {Γ}
     (source : SetOpenTerm free) :
     Γ ⊢ₘ[power_set_theory] power_set_exists source := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -72,9 +72,9 @@ theorem power_set_exists_derives
   simpa only [subst_free, power_set_exists, power_set_spec] using hInstance
 
 /-- 幂集函数符号定义公理可在任意集合项处实例化。 -/
-theorem power_set_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ power_set_definition_instance_derives
+    .. {Γ}
+    (source) :
     Γ ⊢ₘ[power_set_operator_theory]
       power_set_definition_instance source := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -88,17 +88,17 @@ theorem power_set_definition_instance_derives
     hInstance
 
 /-- 规范幂集项满足幂集规格。 -/
-theorem power_set_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (source : SetOpenTerm free) :
+theoremₛ power_set_term_spec_derives
+    .. {Γ}
+    (source) :
     Γ ⊢ₘ[power_set_operator_theory]
       power_set_spec source (𝒫ₘ(source)) := by
   simpa [power_set_definition_instance] using
     (power_set_definition_instance_derives (Γ := Γ) source)
 
 /-- 规范幂集项的成员关系等价于子集关系。 -/
-theorem mem_power_set_term_iff_subset
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ mem_power_set_term_iff_subset
+    {free} {Γ}
     (source element : SetOpenTerm free) :
     Γ ⊢ₘ[power_set_operator_theory]
       (element ∈ₘ 𝒫ₘ(source)) ↔ₘ (element ⊆ₘ source) := by
@@ -108,8 +108,8 @@ theorem mem_power_set_term_iff_subset
   simpa [power_set_spec, membership_specification] using! hAt
 
 /-- 同一集合的两个幂集候选必相等。 -/
-theorem power_set_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ power_set_unique
+    {free} {Γ}
     (source left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       power_set_spec source left ⟶ₘ
@@ -121,8 +121,8 @@ theorem power_set_unique
     (membership_specification_unique (Γ := Γ) left right subset)
 
 /-- 一个集合等于规范幂集项，当且仅当它满足幂集规格。 -/
-theorem power_set_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ power_set_eq_iff_spec
+    {free} {Γ}
     (source candidate : SetOpenTerm free) :
     Γ ⊢ₘ[power_set_operator_theory]
       (candidate ≐ₘ 𝒫ₘ(source)) ↔ₘ power_set_spec source candidate := by
@@ -176,9 +176,9 @@ theorem power_set_eq_iff_spec
     balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)]
 
 /-- 已证明的集合等式可直接提升为幂集函数项等式。 -/
-theorem power_set_term_congr_of_equality
+theoremₛ power_set_term_congr_of_equality
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+    (left right)
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right) :
     Γ ⊢ₘ[T] 𝒫ₘ(left) ≐ₘ 𝒫ₘ(right) := by
   let termContext : SetTerm [SetSort.set] free :=
@@ -188,18 +188,18 @@ theorem power_set_term_congr_of_equality
       (T := T) (Γ := Γ) termContext hEquality)
 
 /-- 幂集项合同的蕴含形式。 -/
-theorem power_set_term_congr
+theoremₛ power_set_term_congr
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free) :
+    (left right) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ (𝒫ₘ(left) ≐ₘ 𝒫ₘ(right)) := by
   balance [FirstOrder.Derives.imp_intro, power_set_term_congr_of_equality,
     FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 等价的源集合可运输同一个候选对象的幂集等式。 -/
-theorem power_set_eq_transport
+theoremₛ power_set_eq_transport
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (left right candidate : SetOpenTerm free) :
+    (left right candidate) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ
         ((candidate ≐ₘ 𝒫ₘ(left)) ⟶ₘ

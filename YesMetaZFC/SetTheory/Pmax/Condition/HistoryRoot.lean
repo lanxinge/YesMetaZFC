@@ -9,7 +9,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 长度一的真实历史固定原结构和原参数，滤子表为空。 -/
-theorem co_history_root_l {ω c D R κ J : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_history_root_l {ω c D R κ J} (hw : M.IsOmega ω)
     (src : Smdl_d I c D R) (kD : M.mem κ D) (jD : M.mem J D) :
     ∃ z α T Q G H p, (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf α z ∧
       It_diagram_d I ω α T Q G ∧ (∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T) ∧
@@ -19,7 +19,7 @@ theorem co_history_root_l {ω c D R κ J : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨α,ha,aw⟩ := hw.1.2 z zw
   obtain_dep ⟨T,order,linear,_⟩ := it_linear_order_l kp (hw.members_areOrdinals kp α aw)
   obtain_dep ⟨Q,G,p,diag,models,arrows,read⟩ := it_constant_diagram_l Z hw order src
-  obtain ⟨H,empty⟩ := KP.exists_empty kp
+  obtainₛ H, empty := ⟪∅[M]⟫
   have one i (iα : M.mem i α) : i = z :=
     ((ha i).mp iα).elim (fun h => (hz i h).elim) (Z.1.eq_of_same_members i z)
   have steps : Il_input_successors_d Z ω α Q G z κ J H := by

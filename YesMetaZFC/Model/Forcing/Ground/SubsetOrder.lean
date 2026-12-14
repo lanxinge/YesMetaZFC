@@ -7,10 +7,10 @@ open SetTheory
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_subset_order_l (hM : M.Models KP) (hN : Extensional N)
+theoremₛ image_subset_order_l (hM : M.Models KP) (hN : Extensional N)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R : M.Domain}
+    {B R}
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) :
     ∀ p q, Entry_d N p q (e R) ↔ N.mem p (e B) ∧ N.mem q (e B) ∧ N.MemberSubset q p := by
   intro p q

@@ -14,19 +14,12 @@ variable {M : SetTheory.Structure.{u}} {P R z Q S w F : M.Domain}
 noncomputable def Pull_generic_d (M : SetTheory.Structure.{u}) (F : M.Domain) (V : M.Domain → Prop) (p : M.Domain) : Prop :=
   ∃ q, Entry_d M p q F ∧ V q
 
-theorem image_down_set_l (hZF : M.Models ZF) (F Q S D : M.Domain) : ∃ E, ∀ x,
+theoremₛ image_down_set_l (hZF : M.Models ZF) (F Q S D : M.Domain) : ∃ E, ∀ x,
     M.mem x E ↔ M.mem x Q ∧ ∃ p y, M.mem p D ∧ Entry_d M p y F ∧ Entry_d M x y S := by
-  let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push S).push D
-  let φ : UnarySchema 3 := {
-    code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
-      (.conj (entry_m (.bound 1) .newest (.bound 5)) (entry_m (.bound 2) .newest (.bound 4))))) }
-  obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ Q
-  refine ⟨E, fun x => (hE x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
-  rfl
+  obtainₛ E, hE := ⟪x ∈ Q | ∃ y z, y ∈ D ∧ entry_sat_l(y, z, F) ∧ entry_sat_l(x, z, S)⟫
+  exact ⟨E, hE⟩
 
-private theorem image_down_dense_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
+private theoremₛ image_down_dense_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (h : Reg_map_d M P R z Q S w F) {p q D E} (hpq : Entry_d M p q F)
     (hE : ∀ x, M.mem x E ↔ M.mem x Q ∧ ∃ a b, M.mem a D ∧ Entry_d M a b F ∧ Entry_d M x b S)
     (hd : Dense_d M P R z (fun a => M.mem a D) p) : Dense_d M Q S w (fun x => M.mem x E) q := by
@@ -38,9 +31,9 @@ private theorem image_down_dense_l (O : Cond_order_d M P R z) (L : Cond_order_d 
   exact ⟨y, hy, (hE y).mpr ⟨hy.1, a, b, haD, hab, hyb⟩⟩
 
 /-- 完全嵌入的像被任意目标泛型命中。 -/
-theorem Reg_embed_d.pull_inhabited_l (h : Reg_embed_d M P R z Q S w F)
-    (O : Cond_order_d M P R z) (hZF : M.Models ZF)
-    {V : M.Domain → Prop} (generic : Generic_d M Q S w V) : ∃ p, Pull_generic_d M F V p := by
+theoremₛ Reg_embed_d.pull_inhabited_l (h : Reg_embed_d M P R z Q S w F)
+    (O hZF)
+    {V} (generic : Generic_d M Q S w V) : ∃ p, Pull_generic_d M F V p := by
   obtain ⟨x,hx⟩ := generic.inhabited
   obtain ⟨E,members⟩ := image_down_set_l hZF F Q S P
   obtain_dep ⟨y,hy,yE⟩ := generic.meets x hx E (by
@@ -53,9 +46,8 @@ theorem Reg_embed_d.pull_inhabited_l (h : Reg_embed_d M P R z Q S w F)
   exact ⟨p,q,pq,generic.upward y q hy (h.domain p q pq).2.2.1 yq⟩
 
 /-- 命中局部映射的目标泛型回拉为源泛型，满足全部内部稠密要求。 -/
-theorem reg_generic_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
-    (hZF : M.Models ZF) (h : Reg_map_d M P R z Q S w F)
-    {V : M.Domain → Prop} (hV : Generic_d M Q S w V) (inhabited : ∃ p, Pull_generic_d M F V p) :
+theoremₛ reg_generic_l (O L hZF) (h : Reg_map_d M P R z Q S w F)
+    {V} (hV : Generic_d M Q S w V) (inhabited : ∃ p, Pull_generic_d M F V p) :
     Generic_d M P R z (Pull_generic_d M F V) := by
   have accept {x D E} (hx : V x)
       (hE : ∀ x, M.mem x E ↔ M.mem x Q ∧ ∃ p y, M.mem p D ∧ Entry_d M p y F ∧ Entry_d M x y S)
@@ -73,15 +65,9 @@ theorem reg_generic_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     exact ⟨y, hqy, by balance [hV.upward, (h.domain q y hqy).2.2.1, h.mono]⟩
   · rintro p q ⟨x, hpx, hx⟩ ⟨y, hqy, hy⟩
     obtain_dep ⟨u, hu, hux, huy⟩ := hV.directed x y hx hy
-    let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push z).push p).push q
-    let φ : UnarySchema 5 := {
-      code := closedₛ .conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2))
-        (entry_m .newest (.bound 1) (.bound 4)) }
-    obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ P
-    have hD r : M.mem r D ↔ Below_d M P R z r p ∧ Entry_d M r q R := by
-      refine (hD' r).trans ?_
-      simp only [schema_read, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, entry_sat_l M hZF.1]
-      exact ⟨fun h => h.2, fun h => ⟨h.1.1, h⟩⟩
+    obtainₛ D, hD' := ⟪r ∈ P | Below_d(P, R, z, r, p) ∧ entry_sat_l(r, q, R)⟫
+    have hD r : M.mem r D ↔ Below_d M P R z r p ∧ Entry_d M r q R :=
+      (hD' r).trans ⟨And.right, fun h => ⟨h.1.1, h⟩⟩
     obtain ⟨E, hE⟩ := image_down_set_l hZF F Q S D
     obtain_dep ⟨r, hr, hrD⟩ := accept hu hE (by
       intro v hv

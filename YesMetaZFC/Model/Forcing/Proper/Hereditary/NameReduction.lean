@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Hereditary.NameBound
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_NameChoice
 /-! # 按旧索引与条件选择小子名称
@@ -20,7 +20,7 @@ set_predicate Hchild_d[M] / hchild_m (B R z b f t p i q s) in M :=
 
 
 /-- 选择图来自对象模型的选择公理，值域确实包含于 H，且每个值都是名称。 -/
-theorem hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
+theoremₛ hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
     (hu : M.mem u H) (huN : Name_d M B u)
     (hD : M.IsCartesianProduct (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) D μ B) :
@@ -57,7 +57,7 @@ theorem hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
     · obtain_dep ⟨s, hs, h⟩ := h
       exact ⟨s, hs, (hφ k s).mpr ⟨i, q, hk, Or.inl h⟩⟩
     · exact ⟨u, hu, (hφ k u).mpr ⟨i, q, hk, Or.inr ⟨h, rfl⟩⟩⟩)
-  obtain_dep ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hG.1 hG.2.1
+  obtainₛ A, hA := ⟪ranₛ(G)⟫
   have hAS : M.MemberSubset A H := fun s hs => by
     obtain_dep ⟨k, hk⟩ := (hA s).mp hs
     exact hG.output_mem_of_pairMember hk
@@ -98,7 +98,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 正则 χ 以下，被迫属于小传递容器的任意名称在原条件上有 H(χ) 中的等价名称。 -/
-theorem h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
+theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (hB : M.mem B H) (hμ : M.mem μ χ) (hb : M.mem b B)
     (h : Inj_name_d M B R z b T w f) (hw : Check_d M b μ w)
@@ -121,10 +121,10 @@ theorem h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     rfl
   have hall := entry_ind_l (check_ind_l M hZF) φ ρ (fun t ih => (hφ t).mpr (by
     rintro ht p ⟨hp, htT⟩
-    obtain_dep ⟨u, hu⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ u, hu := ⟪∅[M]⟫
     have huH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hB u (fun x hx => (hu x hx).elim)
     have huN := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B u hu
-    obtain_dep ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I μ B
+    obtainₛ D, hD := ⟪μ × B⟫ using I
     have hDH := ZFC.h_product_l hZFC hω hχ hωχ hH (ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hμ) hB hD
     obtain_dep ⟨G, A, hG, hGA, hAH, hAN, hg⟩ := hchild_choice_l (B := B) (R := R) (z := z)
       (b := b) (f := f) (t := t) (p := p) hZFC huH huN hD

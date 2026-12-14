@@ -16,7 +16,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只读取已进入历史的实际后继，不要求历史已经具有长度 ω。 -/
-theorem Ic_history_d.quality_l {ω T Q G E L m H S Q' G' i j p κ ρ F X A π z Z α : M.Domain}
+theoremₛ Ic_history_d.quality_l {ω T Q G E L m H S Q' G' i j p κ ρ F X A π z Z α}
     (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
     (here : Ic_at_d H i X A π z Z α) (hp : Rd_entry_d i p E) (pay : It_payload_d p κ ρ F)
     (hj : M.mem j m) (succ : M.SuccessorOf j i) (step : It_step_d hZF ω T Q G E i j) :
@@ -35,7 +35,7 @@ theorem Ic_history_d.quality_l {ω T Q G E L m H S Q' G' i j p κ ρ F X A π z 
   exact_pack ⟨κ',ρ',F',hκ,hρ,hF,good⟩
 
 /-- 工作环境中的真实不可达性经秩限制和同一复制图返回原模型。 -/
-theorem Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ : M.Domain}
+theoremₛ Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ}
     (row : Ic_row_d hZF ω c X A π z Z α) (mx : Smdl_d I c X R)
     (numbers : Rr_layer_d I ω X R w s) (ext : Rf_ext_d I X R)
     (image : Rd_entry_d L φ π) (card : Sc_inaccessible_d ω Z φ) :
@@ -84,7 +84,7 @@ set_predicate Ic_move_d / ic_move_m (H E i q) in M :=
 set_predicate Ic_operation_d / ic_operation_m (H E i q) in M :=
   ⟪(esp_entry(i, q, E) ∧ (∀ x, ¬ x ∈ q)) ∨ Ic_move_d(H, E, i, q)⟫
 
-theorem Ic_operation_d.active_l {H E i q κ ρ F : M.Domain}
+theoremₛ Ic_operation_d.active_l {H E i q κ ρ F : M.Domain}
     (h : Ic_operation_d H E i q) (pay : It_payload_d q κ ρ F) : Ic_move_d H E i q := by
   rcases h with ⟨_, empty⟩ | h
   · obtain_dep ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := pay
@@ -94,7 +94,7 @@ theorem Ic_operation_d.active_l {H E i q κ ρ F : M.Domain}
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α₀ : M.Domain}
+theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α₀}
     (original : It_tree_d hZF ω c ω T Q G E)
     (levels₀ : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G')
@@ -159,22 +159,13 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
     obtain_dep ⟨_, _, _, row⟩ := hist.row_l hZF here
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hπ⟩ := row
     exact code_unique hp' (hπ.1.1.1.2 κ _ κ' hκ' hκ ▸ hπ.1.1.1.2 ρ _ ρ' hρ' hρ ▸ hπ.1.1.1.2 F _ F' hF' hF ▸ hq')
-  let η : Env M 2 := ⟨Fin.cases E (fun _ => H), fun _ => H⟩
-  let φ : BinarySchema 2 := { code := closedₛ ic_operation_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat i p : φ.denote η i p ↔ Ic_operation_d H E i p := readₛ ic_operation_sat_l hZF.1 ..
-  obtain_dep ⟨B, bs⟩ := ZF.exists_functionalImage hZF φ η ω
-    (fun i hi => (total i hi).imp fun p hp => (sat i p).mpr hp)
-    (fun i p q hp hq => unique i p q ((sat i p).mp hp) ((sat i q).mp hq))
-  obtain_dep ⟨E', ef, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η
-    (fun i hi => (total i hi).imp fun p hp => (sat i p).mpr hp)
-    (fun i _ p q hp hq => unique i p q ((sat i p).mp hp) ((sat i q).mp hq))
-    (fun i p hi hp => (bs p).mpr ⟨i, hi, hp⟩)
+  obtainₛ B, bs, E', ef, es := ⟪i ∈ ω ↦ p | Ic_operation_d(H, E, i, p)⟫ using I
   have moves i p : Rd_entry_d i p E' ↔ Ic_operation_d H E i p := (es i p).trans
-    ⟨fun h => (sat i p).mp h.2, fun h => ⟨by
+    ⟨fun h => h.2, fun h => ⟨by
       rcases h with ⟨hp, _⟩ | ⟨_, _, _, _, _, _, p, _, _, _, _, _, _, _, hp, _⟩
       all_goals
         obtain_dep ⟨j, hj, succ⟩ := (original.move_domain i).mp ⟨_, hp⟩
-        exact hω.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem, (sat i p).mpr h⟩⟩
+        exact hω.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem, h⟩⟩
   have roots q (hq : ∀ x, ¬ M.mem x q) : Rd_entry_d q c' Q' := by
     have eq := hZF.1.eq_of_same_members q o (fun x => iff_of_false (hq x) (ho x))
     obtain_dep ⟨_, _, hz, _⟩ := hist.row_l hZF initial
@@ -266,34 +257,17 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
       obtain_dep ⟨i, hi, succ⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hδ limit.2.1
       exact (it_successor_not_limit_l hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) succ limit).elim
   -- 支撑列按新操作码读取；函数性由实际三元组唯一性保证。
-  let ρ : Env M 1 := ⟨fun _ => E', fun _ => E'⟩
-  let ψ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ p κ F,
-    ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 3)⌝ₛ, p, ⌜(Term.bound 2 : Term 3)⌝ₛ) ∧
-    ⌜it_payload_m⌝ₚ(p, κ, ⌜(Term.newest : Term 3)⌝ₛ, F)⟫ }
-  have ls i a : ψ.denote ρ i a ↔ ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F := by
-    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, it_payload_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
-  let χ : UnarySchema 1 := { code := .existsE ψ.code }
-  have χs i : χ.denote ρ i ↔ ∃ a, ψ.denote ρ i a := Iff.rfl
-  obtain ⟨D, ds₀⟩ := ZF.separation_exists_d hZF χ ρ ω
-  have ds i : M.mem i D ↔ ∃ a, ψ.denote ρ i a := by
-    refine (ds₀ i).trans ?_
-    change (M.mem i ω ∧ χ.denote ρ i) ↔ _
-    rw [χs]
-    exact ⟨And.right, fun h => ⟨by
-      obtain_dep ⟨a, ha⟩ := h
-      obtain_dep ⟨p, _, _, hp, _⟩ := (ls i a).mp ha
-      exact ef.input_mem_of_pairMember hp, h⟩⟩
-  have lt i (hi : M.mem i D) : ∃ a, ψ.denote ρ i a := (ds i).mp hi
-  have lu i a b (ha : ψ.denote ρ i a) (hb : ψ.denote ρ i b) : a = b := by
-    obtain_dep ⟨p, κ, F, hp, pay⟩ := (ls i a).mp ha
-    obtain_dep ⟨q, μ, G, hq, pay'⟩ := (ls i b).mp hb
+  obtainₛ D, ds := ⟪i ∈ ω | ∃ a p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫
+  obtainₛ C, _cs, L', lf, level := ⟪i ∈ D ↦ a | ∃ p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ using I
+  case unique =>
+    intro i _ a b ha hb
+    obtain_dep ⟨p, κ, F, hp, pay⟩ := ha
+    obtain_dep ⟨q, μ, G, hq, pay'⟩ := hb
     exact (pay.unique_l (ef.1.2 i q p hq hp ▸ pay')).2.1
-  obtain_dep ⟨C, cs⟩ := ZF.exists_functionalImage hZF ψ ρ D lt lu
-  obtain_dep ⟨L', lf, ls'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ lt (fun i _ => lu i)
-    (fun i a hi ha => (cs a).mpr ⟨i, hi, ha⟩)
-  have levels i a : Rd_entry_d i a L' ↔ ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F := (ls' i a).trans
-    ⟨fun h => (ls i a).mp h.2, fun h => ⟨(ds i).mpr ⟨a, (ls i a).mpr h⟩, (ls i a).mpr h⟩⟩
+  have levels i a : Rd_entry_d i a L' ↔ ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F := by
+    refine (level i a).trans ⟨And.right, fun h => ⟨(ds i).mpr ⟨?_, a, h⟩, h⟩⟩
+    obtain_dep ⟨p, _, _, hp, _⟩ := h
+    exact ef.input_mem_of_pairMember hp
   refine ⟨E', L', ⟨tree, lf.1, levels, ?_, ?_⟩, moves⟩
   · intro i q κ' ρ' F' hq pq
     obtain_dep ⟨X, A, π, z, Z, α, p, κ, ρ, F, k, r, f, here, hp, pay, hκ, hρ, hF, pay'⟩ := ((moves i q).mp hq).active_l pq

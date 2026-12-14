@@ -17,7 +17,7 @@ local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 /-- 一次组合两阶段泛型，并精确恢复首阶段与第二阶段输入。 -/
-theorem two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hb : U b) {Q D : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
     {H : (E).Domain → Prop} (hH : Generic_d E Q D Q H) :
     Generic_d M C S C (Compose_generic_d M B R z C U H) ∧

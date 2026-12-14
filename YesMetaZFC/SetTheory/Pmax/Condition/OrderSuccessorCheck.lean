@@ -9,7 +9,7 @@ variable {M : Structure.{u}}
 set_predicate Co_succ_eval0_d / co_succ_eval0_m (D Y κ j f y) in M using (Extensional M) :=
   ⟪Sfun_d(D,κ,f) ∧ y ∈ Y ∧ ∃ F ∈ Y, rd_entry0_sat_l(f,F,j) ∧ rd_entry0_sat_l(κ,y,F)⟫
 
-theorem co_succ_eval0_delta_l {n} (D Y κ j f y : Term n) :
+theoremₛ co_succ_eval0_delta_l {n} (D Y κ j f y : Term n) :
     (co_succ_eval0_m D Y κ j f y).IsDelta0 :=
   .conj (.conj (.mem ..) (.existsMem _ (fn0_delta_l ..)))
     (.conj (.mem ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
@@ -19,7 +19,7 @@ set_predicate Co_succ_values0_d / co_succ_values0_m (D R H f g x y) in M using (
     (x ∈ y ↔ ∃ A ∈ H, ∀ i ∈ A, ∃ v ∈ D, ∃ w ∈ D,
       rd_entry0_sat_l(i,v,f) ∧ rd_entry0_sat_l(i,w,g) ∧ rd_entry0_sat_l(v,w,R))⟫
 
-theorem co_succ_values0_delta_l {n} (D R H f g x y : Term n) :
+theoremₛ co_succ_values0_delta_l {n} (D R H f g x y : Term n) :
     (co_succ_values0_m D R H f g x y).IsDelta0 :=
   .conj (.iff (.atom ..) (rp_eq_delta_l ..)) (.iff (.mem ..) (.existsMem _ (.forallMem _
     (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
@@ -35,7 +35,7 @@ set_predicate Co_succ_graph0_d / co_succ_graph0_m (D R Y κ H j) in M using (Ext
     ∀ x ∈ D, ∀ f ∈ D, ∀ y ∈ Y, Sfun_d(D,κ,f) → (∀ i ∈ κ, rd_entry0_sat_l(i,x,f)) →
       rd_entry0_sat_l(x,y,j) → Co_succ_eval0_d(D,Y,κ,j,f,y)⟫
 
-theorem co_succ_graph0_delta_l {n} (D R Y κ H j : Term n) :
+theoremₛ co_succ_graph0_delta_l .. (D R Y κ H j) :
     (co_succ_graph0_m D R Y κ H j).IsDelta0 := by
   refine .conj (fn0_delta_l ..) (.conj (.forallMem _ (.imp ?_ (.existsMem _ (co_succ_eval0_delta_l ..)))) ?_)
   · exact .conj (.mem ..) (.existsMem _ (fn0_delta_l ..))
@@ -52,7 +52,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 从固定源上的实际原泛型及有界求值检查构造完整后继。
     商投影后的降图是满的关系同构，初等性与常值图均由实际商给出。 -/
-theorem co_succ_graph_read_l {ω D c R κ J P H q Y d S j : M.Domain}
+theoremₛ co_succ_graph_read_l {ω D c R κ J P H q Y d S j}
     (hw : M.IsOmega ω) (row : Co_row_d Z ω c D R κ J P) (dst : Smem_d I d Y S)
     (raw : Il_pos_generic_d D R κ J q H) (cert : Co_succ_graph0_d D R Y κ H j) :
     Il_succ_d I ω c D R κ J H d Y S j := by
@@ -70,35 +70,30 @@ theorem co_succ_graph_read_l {ω D c R κ J P H q Y d S j : M.Domain}
   have cmp {f g x y} (fx : Co_succ_eval0_d D Y κ j f x) (gy : Co_succ_eval0_d D Y κ j g y) :
       (x = y ↔ Rp_eq_d D H f g) ∧ (M.mem x y ↔ Rp_rel_d I D H R f g) :=
     compare f fx.1.1 g gy.1.1 x fx.2.1 y gy.2.1 fx gy
-  let ρ : Env M 6 := ⟨fun i => [F,π,D,Y,κ,j].get i,fun _ => j⟩
-  let φ : BinarySchema 6 := {
-    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
-      (co_succ_eval0_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 1))) }
-  have sat b y : φ.denote ρ b y ↔ ∃ f, M.mem f F ∧ Rd_entry_d f b π ∧ Co_succ_eval0_d D Y κ j f y := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1,co_succ_eval0_sat_l Z.1]
-    rfl
   have kernel {f g b v} (fb : Rd_entry_d f b π) (gv : Rd_entry_d g v π) :=
     rp_kernel_l I Z.1 ultra.base model.map fb gv
-  obtain_dep ⟨ν,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := Y)
-    (fun b bB => by
-      obtain_dep ⟨f,fb⟩ := (model.map.range b).mp bB
-      have fF := model.map.projection.input_mem_of_pairMember fb
-      have sf := (pool f).mp fF
-      obtain_dep ⟨y,_,fy⟩ := total f sf.1 sf
-      exact ⟨y,(sat b y).mpr ⟨f,fF,fb,fy⟩⟩)
-    (fun b _ x y bx by₀ => by
-      obtain_dep ⟨f,_,fb,fx⟩ := (sat b x).mp bx
-      obtain_dep ⟨g,_,gb,gy⟩ := (sat b y).mp by₀
-      exact (cmp fx gy).1.mpr ((kernel fb gb).mp rfl))
-    (fun b y _ by₀ => by
-      obtain_dep ⟨f,_,_,fy⟩ := (sat b y).mp by₀
-      exact fy.2.1)
+  obtainₛ ν, fn, read := ⟪b ∈ B ↦ y ∈ Y | ∃ f ∈ F, Rd_entry_d(f, b, π) ∧ Co_succ_eval0_d(D, Y, κ, j, f, y)⟫ using I
+  case total =>
+    intro b bB
+    obtain_dep ⟨f,fb⟩ := (model.map.range b).mp bB
+    have fF := model.map.projection.input_mem_of_pairMember fb
+    have sf := (pool f).mp fF
+    obtain_dep ⟨y,_,fy⟩ := total f sf.1 sf
+    exact ⟨y,⟨f,fF,fb,fy⟩⟩
+  case unique =>
+    intro b _ x y bx by₀
+    obtain_dep ⟨f,_,fb,fx⟩ := bx
+    obtain_dep ⟨g,_,gb,gy⟩ := by₀
+    exact (cmp fx gy).1.mpr ((kernel fb gb).mp rfl)
+  case bound =>
+    intro b y _ by₀
+    obtain_dep ⟨f,_,_,fy⟩ := by₀
+    exact fy.2.1
   have leg {f b y} (fb : Rd_entry_d f b π) (fy : Co_succ_eval0_d D Y κ j f y) : Rd_entry_d b y ν :=
     (read b y).mpr ⟨model.map.projection.output_mem_of_pairMember fb,
-      (sat b y).mpr ⟨f,model.map.projection.input_mem_of_pairMember fb,fb,fy⟩⟩
+      ⟨f,model.map.projection.input_mem_of_pairMember fb,fb,fy⟩⟩
   have get {b y} (by₀ : Rd_entry_d b y ν) : ∃ f, Rd_entry_d f b π ∧ Co_succ_eval0_d D Y κ j f y := by
-    obtain_dep ⟨f,_,fb,fy⟩ := (sat b y).mp ((read b y).mp by₀).2
+    obtain_dep ⟨f,_,fb,fy⟩ := ((read b y).mp by₀).2
     exact ⟨f,fb,fy⟩
   have bij : M.IsSetBijectionFromTo I ν B Y := by
     refine ⟨⟨fn,?_⟩,?_⟩
@@ -134,8 +129,8 @@ theorem co_succ_graph_read_l {ω D c R κ J P H q Y d S j : M.Domain}
 
 /-- 任意坐标呈示的真实后继都满足同一个有界求值检查。
     任意坐标图的恒等类进入旧临界点，商的核及隶属沿该图逐点读回。 -/
-theorem co_succ_graph_of_step_l {ω D c R κ J P H Y d S j : M.Domain}
-    (hw : M.IsOmega ω) (row : Co_row_d Z ω c D R κ J P) (trY : M.TransitiveSet Y) (dst : Smem_d I d Y S)
+theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
+    (hw row) (trY : M.TransitiveSet Y) (dst)
     (step : Il_succ_d I ω c D R κ J H d Y S j) :
     (∃ q, M.mem q D ∧ Il_pos_generic_d D R κ J q H) ∧ Co_succ_graph0_d D R Y κ H j := by
   have jm := (step.arrow_l Z).2

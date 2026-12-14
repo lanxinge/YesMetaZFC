@@ -12,7 +12,7 @@ open Definitional.Project Internal FirstOrderSemantics Model.SmallGraph Surface 
 open Logic FirstOrder
 universe u
 
-private theorem mv_read_fun_l {B : Mv_bg_m.{u}} (N M : B.world_m)
+private theoremₛ mv_read_fun_l {B : Mv_bg_m.{u}} (N M : B.world_m)
     {J : kpair_convention_l.Interpretation N.native_l} (K : Mv_code_m J)
     (h : N.reads_d J K M) :
     ∃ e : K.native_l.Domain → M.native_l.Domain, Function.Injective e ∧ Function.Surjective e ∧
@@ -29,7 +29,7 @@ private theorem mv_read_fun_l {B : Mv_bg_m.{u}} (N M : B.world_m)
   obtain ⟨t,rfl,ht⟩ := (hX a).mp ha
   exact ⟨⟨t,ht⟩,Subtype.ext (b.1.1.1.2 _ _ _ (he ⟨t,ht⟩) k)⟩
 
-theorem mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
+theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     ∃ (N : (gh_sg_m hw).world_m) (z : N.zfc_d w), Gh_family_d (gh_sg_m hw) N.code ∧
       Mm_observes_d (gh_sg_m hw) (Gh_fixed_d (gh_sg_m hw) N) N z := by
   let B := gh_sg_m hw
@@ -84,14 +84,14 @@ theorem mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     · intro hM
       obtain_dep ⟨c,s,n⟩ := gh_family_code_l M hM.1
       let P := ZF.modelsKP (ZFC.models_zf_l (B.models_l c))
-      obtain ⟨u,hu⟩ := ZF.exists_omega (ZFC.models_zf_l (B.models_l c))
+      obtainₛ u, hu := ⟪ωₛ[M.native_l]⟫ via (B.models_l c)
       have t := gh_type_ssy_l P hu s (FirstOrder.Env.empty (M := native_l M))
       obtain ⟨a,ha⟩ := (gh_fixed_code_l N M hM _).mp t
       have finite := gh_sg_observer_finite_l hw V p q pnt hp M hM.1
       obtain_dep ⟨K,hK,hT⟩ := gh_observer_theory_l V NZ ns q a M.native_l ha finite
       have KZ := V.models_l (cert K hK)
       have W := ZF.modelsKP (ZFC.models_zf_l KZ)
-      obtain ⟨v,hv⟩ := ZF.exists_omega (ZFC.models_zf_l KZ)
+      obtainₛ v, hv := ⟪ωₛ[K.native_l]⟫
       obtain_dep ⟨e,⟨i,o⟩,m⟩ := gh_iso_l W P hv hu (satK K) s
         (fun Q => (gh_coded_ssy_l V ns K W Q).trans (gh_fixed_code_l N M hM Q).symm)
         (countK K) n hT
@@ -107,10 +107,10 @@ theorem mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
         (gh_coded_ssy_l V ns K (ZF.modelsKP (ZFC.models_zf_l Z)) P)⟩
 
 /-- Gitman–Hamkins 复宇宙可组成复复宇宙。内外均满足原八条公理。 -/
-theorem mm_model_exists_l :
+theoremₛ mm_model_exists_l :
     ∃ (w : SG_set.{u}) (hw : sg_structure.IsOmega w)
       (F : (SG_set.{u} → Prop) → Prop), Mm_axioms_d (gh_sg_m hw) F := by
-  obtain ⟨w,hw⟩ := ZF.exists_omega (ZFC.models_zf_l sg_project_zfc)
+  obtainₛ w, hw := ⟪ωₛ[sg_structure.{u}]⟫ via sg_project_zfc.{u}
   obtain_dep ⟨N,z,hN,h⟩ := mm_sg_observed_l hw
   let B := gh_sg_m hw
   let C := Gh_fixed_d B N

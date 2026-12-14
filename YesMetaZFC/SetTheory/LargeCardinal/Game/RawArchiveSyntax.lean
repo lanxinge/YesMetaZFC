@@ -15,13 +15,13 @@ variable {M : Structure.{u}}
 noncomputable def Tg_raw_archive_row_d.from_values_d {α : Type u} (v : Fin 11 → α) : Tg_raw_archive_row_d α :=
   ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,v 8,v 9,v 10⟩
 
-@[simp] theorem Tg_raw_archive_row_d.values_from_l {α : Type u} (v : Fin 11 → α) :
+@[simp] theoremₛ Tg_raw_archive_row_d.values_from_l {α : Type u} (v : Fin 11 → α) :
     (Tg_raw_archive_row_d.from_values_d v).values_d = v :=
   funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (fun i => Fin.elim0 i))))))))))))
 
-theorem Tg_raw_archive_row_d.from_values_l {α : Type u} (s : Tg_raw_archive_row_d α) :
+theoremₛ Tg_raw_archive_row_d.from_values_l {α : Type u} (s : Tg_raw_archive_row_d α) :
     Tg_raw_archive_row_d.from_values_d s.values_d = s := by cases s; rfl
 
 -- X,R,w,U,q,g,N,S,w',C,c,e,a,b,z,m,h；v 是原五十四项码。
@@ -33,16 +33,16 @@ set_predicate existing Tg_raw_saved_view_d / tg_raw_saved_view0_m (X R w U q g N
     tg_trace_sat_l(N,S,w',C,c,e,a,n,h,t,κ,u) ∧
     (∃ s, esp_pair(v[40] ,s,g) ∧ tg_play_sat_l(N,S,C,c,b,h,s))⟫
 
-theorem tg_raw_saved_view0_closed_l : tg_raw_saved_view0_m.FreeClosed := tg_raw_saved_view0_m_freeClosed
+theoremₛ tg_raw_saved_view0_closed_l : tg_raw_saved_view0_m.FreeClosed := tg_raw_saved_view0_m_freeClosed
 
 noncomputable def tg_raw_saved_view_m {d} (r : Fin 17 → Term d) : Formula 1 d := tg_raw_saved_view0_m.bind r
 
-@[simp] theorem tg_raw_saved_view_closed_l {d} (r : Fin 17 → Term d)
+@[simp] theoremₛ tg_raw_saved_view_closed_l {d} (r : Fin 17 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_saved_view_m r).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ hr _).mpr tg_raw_saved_view0_closed_l
 
-theorem tg_raw_saved_view_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
-    (r : Fin 17 → Term d) : Formula.satisfies ρ (tg_raw_saved_view_m r) ↔
+theoremₛ tg_raw_saved_view_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ : Env M d)
+    (r) : Formula.satisfies ρ (tg_raw_saved_view_m r) ↔
       Tg_raw_saved_view_d I ((r 0).eval ρ) ((r 1).eval ρ) ((r 2).eval ρ) ((r 3).eval ρ) ((r 4).eval ρ)
         ((r 5).eval ρ) ((r 6).eval ρ) ((r 7).eval ρ) ((r 8).eval ρ) ((r 9).eval ρ) ((r 10).eval ρ)
         ((r 11).eval ρ) ((r 12).eval ρ) ((r 13).eval ρ) ((r 14).eval ρ) ((r 15).eval ρ) ((r 16).eval ρ) := by
@@ -65,11 +65,11 @@ set_predicate Tg_raw_archive_entry_native_d / tg_raw_archive_entry_m (r:21) in M
 
 end
 
-@[simp] theorem tg_raw_archive_entry_closed_l {d} (r : Fin 21 → Term d)
+@[simp] theoremₛ tg_raw_archive_entry_closed_l {d} (r : Fin 21 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_archive_entry_m r).FreeClosed := by
   simp -implicitDefEqProofs [hr]
 
-theorem tg_raw_archive_entry_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (r : Fin 21 → Term d) :
+theoremₛ tg_raw_archive_entry_sat_l (hKP : M.Models KP) .. (ρ r) :
     Formula.satisfies ρ (tg_raw_archive_entry_m r) ↔
       Tg_raw_archive_entry_d (kp_pair_l hKP) ((r 0).eval ρ) ((r 1).eval ρ) ((r 2).eval ρ) ((r 3).eval ρ)
         ((r 4).eval ρ) ((r 5).eval ρ) ((r 6).eval ρ) ((r 7).eval ρ) ((r 8).eval ρ) ((r 9).eval ρ)
@@ -93,12 +93,12 @@ set_predicate Tg_raw_archive_links_native_d / tg_raw_archive_links_m (r:6) in M 
 
 end
 
-@[simp] theorem tg_raw_archive_links_closed_l {d} (r : Fin 6 → Term d)
+@[simp] theoremₛ tg_raw_archive_links_closed_l {d} (r : Fin 6 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_archive_links_m r).FreeClosed := by
   simp -implicitDefEqProofs [hr]
 
-theorem tg_raw_archive_links_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (r : Fin 6 → Term d) : Formula.satisfies ρ (tg_raw_archive_links_m r) ↔
+theoremₛ tg_raw_archive_links_sat_l (I) (hE : Extensional M)
+    .. (ρ r) : Formula.satisfies ρ (tg_raw_archive_links_m r) ↔
       Tg_raw_archive_links_d I ⟨(r 1).eval ρ,(r 2).eval ρ,(r 3).eval ρ,(r 4).eval ρ,(r 5).eval ρ⟩ ((r 0).eval ρ) := by
   rw [tg_raw_archive_links_read_l I hE]
   constructor
@@ -121,11 +121,11 @@ set_predicate Tg_raw_archive_views_native_d / tg_raw_archive_views_m (r:20) in M
 
 end
 
-@[simp] theorem tg_raw_archive_views_closed_l {d} (r : Fin 20 → Term d)
+@[simp] theoremₛ tg_raw_archive_views_closed_l {d} (r : Fin 20 → Term d)
     (hr : ∀ i, (r i).freeSupport = []) : (tg_raw_archive_views_m r).FreeClosed := by
   simp -implicitDefEqProofs [tg_raw_archive_views_m,Definitional.Formula.FreeClosed,hr]
 
-theorem tg_raw_archive_views_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (r : Fin 20 → Term d) :
+theoremₛ tg_raw_archive_views_sat_l (hKP) .. (ρ r) :
     Formula.satisfies ρ (tg_raw_archive_views_m r) ↔
       Tg_raw_archive_views_d (kp_pair_l hKP) ((r 0).eval ρ) ((r 1).eval ρ) ((r 2).eval ρ) ((r 3).eval ρ)
         ((r 4).eval ρ) ((r 5).eval ρ) ((r 6).eval ρ) ((r 7).eval ρ) ((r 8).eval ρ) ((r 9).eval ρ)

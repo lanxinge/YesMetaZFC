@@ -16,15 +16,15 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem variable_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ variable_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (entry : Variable free .set) (hi : mem 𝒩 (env.freeVal entry) (w 𝒩))
     (hg : PureSourceNumeralSyntax.Graph 𝒩 (env.freeVal entry) (values entry.index)) :
     TermEvaluates env values (.fvar entry) :=
   ⟨hi, fun _ hn hNamed => equal h𝒩 hi (numeralValues_natural hv entry.index) hn hg hNamed rfl⟩
 
-theorem zero_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) :
+theoremₛ zero_evaluation (h𝒩)
+    .. (env values hv) :
     TermEvaluates env values (∅ₘ : SetOpenTerm free) := by
   refine ⟨(omega_closed h𝒩).1, ?_⟩
   intro named hn hg
@@ -38,7 +38,7 @@ theorem zero_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
 
 noncomputable def successorOperation : BinaryTerm := Sₘ(.fvar .here)
 
-theorem successor_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
+theoremₛ successor_binary_evaluation (h𝒩) :
     BinaryEvaluates 𝒩 successorOperation := by
   intro left right hl _
   refine ⟨(omega_closed h𝒩).2 left hl, ?_⟩
@@ -48,19 +48,19 @@ theorem successor_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
   change ProvableCode 𝒩 (node 𝒩 3 [(node 𝒩 2 [(node 𝒩 FunctionSymbol.successor.ctorIdx []), first]), result])
   rwa [successor_symbol h𝒩]
 
-theorem successor_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {input : SetOpenTerm free} (hi : TermEvaluates env values input) : TermEvaluates env values Sₘ(input) := by
+theoremₛ successor_term_evaluation (h𝒩)
+    .. (env values hv)
+    {input} (hi : TermEvaluates env values input) : TermEvaluates env values Sₘ(input) := by
   balance [binary_term_evaluation, successor_binary_evaluation]
 
-theorem numeral_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values) (n : Nat) :
+theoremₛ numeral_term_evaluation (h𝒩)
+    .. (env values hv) (n : Nat) :
     TermEvaluates env values (numₘ(n) : SetOpenTerm free) := by
   induction n with
   | zero => balance [zero_evaluation]
   | succ n ih => balance [successor_term_evaluation]
 
-theorem arithmetic_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation) :
+theoremₛ arithmetic_binary_evaluation (h𝒩) (operation : ArithmeticOperation) :
     BinaryEvaluates 𝒩 (operationTerm operation) := by
   intro left right hl hr
   constructor
@@ -69,9 +69,8 @@ theorem arithmetic_binary_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_t
     rw [operation_value] at hResult
     balance [arithmetic_evaluation]
 
-theorem arithmetic_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (operation : ArithmeticOperation) {left right : SetOpenTerm free}
+theoremₛ arithmetic_term_evaluation (h𝒩)
+    .. (env values hv operation) {left right}
     (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
     TermEvaluates env values (ObjectNumeralEvaluation.termAt (operationTerm operation) left right) := by
   balance [binary_term_evaluation, arithmetic_binary_evaluation]
@@ -103,7 +102,7 @@ noncomputable def pairingPolynomial (lower : Bool) : BinaryTerm :=
 
 noncomputable def pairingGuard (lower : Bool) : SetOpenFormula [.set,.set] := if lower then orderBody else .neg orderBody
 
-theorem pairing_polynomial_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (lower : Bool)
+theoremₛ pairing_polynomial_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (lower : Bool)
     {left right : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
     (hGuard : if lower then mem 𝒩 left right else ¬ mem 𝒩 left right) :
     pair 𝒩 left right = binaryValue 𝒩 (pairingPolynomial lower) left right := by
@@ -120,7 +119,7 @@ theorem pairing_polynomial_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
 noncomputable def pairingLeftNatural : SetOpenFormula [.set,.set,.set] := (.fvar (.there .here)) ∈ₘ ωₘ
 noncomputable def pairingRightNatural : SetOpenFormula [.set,.set,.set] := (.fvar (.there (.there .here))) ∈ₘ ωₘ
 
-theorem pairing_branch_derives (lower : Bool) : Derives intrinsic_zfc_theory []
+theoremₛ pairing_branch_derives (lower) : Derives intrinsic_zfc_theory []
     (.imp pairingLeftNatural (.imp pairingRightNatural (.imp ((pairingGuard lower).weakenFree SetSort.set)
       (.imp (ObjectNumeralEvaluation.body (pairingPolynomial lower)) (ObjectNumeralEvaluation.body pairingOperation))))) := by
   apply source_complete
@@ -129,8 +128,8 @@ theorem pairing_branch_derives (lower : Bool) : Derives intrinsic_zfc_theory []
   cases lower <;> exact (h hg).trans hp
 
 /-- 多项式的复合项求值复用一般同余组合，而非重新建立算术归纳。 -/
-theorem pairing_polynomial_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (lower : Bool)
-    {left right first second : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
+theoremₛ pairing_polynomial_evaluation (h𝒩 lower)
+    {left right first second : 𝒩.Carrier .set} (hl hr)
     (hf : mem 𝒩 first (w 𝒩)) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
     (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second) :
     TermEvaluates (templateEnv (.cons left (.cons right .nil)) : Env 𝒩 [] [.set,.set])
@@ -168,7 +167,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation ReducedProof
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem pairing_branch_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (lower : Bool)
+theoremₛ pairing_branch_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (lower : Bool)
     {left right first second result : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩))
     (hf : mem 𝒩 first (w 𝒩)) (hFirst : PureSourceNumeralSyntax.Graph 𝒩 left first)
     (hs : mem 𝒩 second (w 𝒩)) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 right second)
@@ -198,7 +197,7 @@ theorem pairing_branch_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
           (specialize_values h𝒩 _ (pairing_branch_derives lower) hv))))
 
 /-- 包括相等坐标在内的全部内部自然数配对求值。 -/
-theorem pairing_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : BinaryEvaluates 𝒩 pairingOperation := by
+theoremₛ pairing_evaluation (h𝒩) : BinaryEvaluates 𝒩 pairingOperation := by
   intro left right hl hr
   refine ⟨(pairing_spec h𝒩 hl hr).1, ?_⟩
   intro first second result hf hFirst hs hSecond ho hResult
@@ -207,13 +206,13 @@ theorem pairing_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : B
   · exact pairing_branch_evaluation h𝒩 true hl hr hf hFirst hs hSecond ho hResult h
   · exact pairing_branch_evaluation h𝒩 false hl hr hf hFirst hs hSecond ho hResult h
 
-theorem pairing_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ pairing_term_evaluation (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {left right : SetOpenTerm free} (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
     TermEvaluates env values (godel_pairing_term left right) := by
   balance [binary_term_evaluation, pairing_evaluation]
 
-theorem pairing_evaluation_derives : Derives intrinsic_zfc_theory []
+theoremₛ pairing_evaluation_derives : Derives intrinsic_zfc_theory []
     (ObjectNumeralReflection.forallNatural
       (ObjectNumeralEvaluation.atRight ReducedProofPresentation.presentation.graph pairingOperation (.fvar .here)) : SetSentence) := by
   apply Completeness.strong_completeness PureRosserSchedule.source

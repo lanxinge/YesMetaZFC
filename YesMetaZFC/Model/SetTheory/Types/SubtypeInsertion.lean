@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
+theoremₛ ts_at_insert_l {ω ν A c R l n m r s δ U D w β x}
     (hω : M.IsOmega ω) (hn : M.SuccessorOf n l) (hm : M.SuccessorOf m n)
     (hA : V_d I ν A) (model : Smem_d I c A R) (type : Tt_realized_d I ω c A R m s δ U D w)
     (old : Tg_graph_d I n r) (kept : ∀ i y, M.mem i l → (Rd_entry_d i y r ↔ Rd_entry_d i y s))
@@ -55,11 +55,9 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     by_cases hl : i = l
     · simp [hl, f]
     · by_cases hn : i = n <;> simp [f, hl, hn, ne.symm]
-  obtain_dep ⟨π, fp, entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := m) (target := m)
-    (fun i _ => ⟨f i, (sat i (f i)).mpr rfl⟩)
-    (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
-    (fun i j hi hj => ((sat i j).mp hj).symm ▸ fm i hi)
-  have pe i j : Rd_entry_d i j π ↔ M.mem i m ∧ j = f i := (entries i j).trans (and_congr_right fun _ => sat i j)
+  obtainₛ π, fp, entries := ⟪i ∈ m ↦ j ∈ m | sat(i, j)⟫ using I
+  case bound => exact fun i j hi hj => hj.symm ▸ fm i hi
+  have pe i j : Rd_entry_d i j π ↔ M.mem i m ∧ j = f i := entries i j
   have bij : M.IsSetBijectionFromTo I π m m := ⟨⟨fp, fun i j y hi hj =>
     (inv i).symm.trans ((congrArg f (((pe i y).mp hi).2.symm.trans ((pe j y).mp hj).2)).trans (inv j))⟩,
     fun y hy => ⟨f y, fm y hy, (pe (f y) y).mpr ⟨fm y hy, (inv y).symm⟩⟩⟩

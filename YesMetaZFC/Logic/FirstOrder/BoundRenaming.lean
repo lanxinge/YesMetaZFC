@@ -44,7 +44,7 @@ noncomputable def swapAt {S : Type u} (prefixContext : List S) {rest : List S}
       | .here => .here
       | .there previous => .there (swapAt tail previous)
 
-theorem weakenAt_cons_eq {S : Type u} (head : S)
+theoremₛ weakenAt_cons_eq {S : Type u} (head : S)
     {prefixContext rest : List S} {introduced : S} :
     (weakenAt (head :: prefixContext) :
       VariableRenaming ((head :: prefixContext) ++ rest)
@@ -55,7 +55,7 @@ theorem weakenAt_cons_eq {S : Type u} (head : S)
   funext resultSort entry
   cases entry <;> rfl
 
-@[simp] theorem weakenAt_index {S : Type u} (prefixContext : List S)
+@[simp] theoremₛ weakenAt_index {S : Type u} (prefixContext : List S)
     {rest : List S} {introduced s : S}
     (entry : Variable (prefixContext ++ rest) s) :
     (weakenAt (introduced := introduced) prefixContext entry).index =
@@ -73,8 +73,8 @@ theorem weakenAt_cons_eq {S : Type u} (head : S)
           · simp [weakenAt, Variable.index, ih, hIndex]
           · simp [weakenAt, Variable.index, ih, hIndex]
 
-theorem swapAt_cons_eq {S : Type u} (head : S)
-    {prefixContext rest : List S} {first second : S} :
+theoremₛ swapAt_cons_eq .. (head)
+    {prefixContext rest} {first second} :
     (swapAt (head :: prefixContext) :
       VariableRenaming ((head :: prefixContext) ++ first :: second :: rest)
         ((head :: prefixContext) ++ second :: first :: rest)) =
@@ -149,7 +149,7 @@ noncomputable def swapBoundAt {σ : Signature.{u, v, w}}
   formula.renameMapped (VariableRenaming.swapAt prefixContext)
     VariableRenaming.id
 
-@[simp] theorem swapBoundAt_forallE
+@[simp] theoremₛ swapBoundAt_forallE
     {σ : Signature.{u, v, w}}
     {prefixContext rest free : SortContext σ}
     {first second introduced : σ.SortSymbol}
@@ -170,12 +170,9 @@ noncomputable def swapBoundAt {σ : Signature.{u, v, w}}
           VariableRenaming.id)
   rw [VariableRenaming.swapAt_cons_eq introduced]
 
-@[simp] theorem swapBoundAt_existsE
-    {σ : Signature.{u, v, w}}
-    {prefixContext rest free : SortContext σ}
-    {first second introduced : σ.SortSymbol}
-    (body : Formula σ
-      (introduced :: (prefixContext ++ first :: second :: rest)) free) :
+@[simp] theoremₛ swapBoundAt_existsE
+    ..
+    (body) :
     (Formula.existsE introduced body).swapBoundAt prefixContext =
       .existsE introduced (body.swapBoundAt (introduced :: prefixContext)) := by
   change Formula.existsE introduced
@@ -212,7 +209,7 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
     Formula σ (second :: first :: bound) free :=
   formula.renameMapped VariableRenaming.swapTop VariableRenaming.id
 
-@[simp] theorem Term.swapBoundTop_bvar
+@[simp] theoremₛ Term.swapBoundTop_bvar
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second sort : σ.SortSymbol}
     (entry : Variable (first :: second :: bound) sort) :
@@ -220,7 +217,7 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .bvar (VariableRenaming.swapTop entry) :=
   rfl
 
-@[simp] theorem Term.swapBoundTop_fvar
+@[simp] theoremₛ Term.swapBoundTop_fvar
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second sort : σ.SortSymbol}
     (entry : Variable free sort) :
@@ -228,7 +225,7 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .fvar entry :=
   rfl
 
-@[simp] theorem Term.swapBoundTop_app
+@[simp] theoremₛ Term.swapBoundTop_app
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol}
     (function : σ.FuncSymbol)
@@ -238,14 +235,14 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .app function arguments.swapBoundTop :=
   rfl
 
-@[simp] theorem Arguments.swapBoundTop_nil
+@[simp] theoremₛ Arguments.swapBoundTop_nil
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol} :
     (Arguments.nil : Arguments σ (first :: second :: bound) free []).swapBoundTop =
       .nil :=
   rfl
 
-@[simp] theorem Arguments.swapBoundTop_cons
+@[simp] theoremₛ Arguments.swapBoundTop_cons
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second sort : σ.SortSymbol}
     {sorts : List σ.SortSymbol}
@@ -255,21 +252,21 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .cons head.swapBoundTop tail.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_falsum
+@[simp] theoremₛ Formula.swapBoundTop_falsum
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol} :
     (Formula.falsum : Formula σ (first :: second :: bound) free).swapBoundTop =
       .falsum :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_truth
+@[simp] theoremₛ Formula.swapBoundTop_truth
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol} :
     (Formula.truth : Formula σ (first :: second :: bound) free).swapBoundTop =
       .truth :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_rel
+@[simp] theoremₛ Formula.swapBoundTop_rel
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol}
     (relation : σ.RelSymbol)
@@ -279,7 +276,7 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .rel relation arguments.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_equal
+@[simp] theoremₛ Formula.swapBoundTop_equal
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second sort : σ.SortSymbol}
     (left right : Term σ (first :: second :: bound) free sort) :
@@ -287,7 +284,7 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .equal left.swapBoundTop right.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_neg
+@[simp] theoremₛ Formula.swapBoundTop_neg
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol}
     (body : Formula σ (first :: second :: bound) free) :
@@ -295,7 +292,7 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .neg body.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_conj
+@[simp] theoremₛ Formula.swapBoundTop_conj
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second : σ.SortSymbol}
     (left right : Formula σ (first :: second :: bound) free) :
@@ -303,31 +300,31 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
       .conj left.swapBoundTop right.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_disj
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {first second : σ.SortSymbol}
-    (left right : Formula σ (first :: second :: bound) free) :
+@[simp] theoremₛ Formula.swapBoundTop_disj
+    {σ}
+    {bound free} {first second}
+    (left right) :
     (Formula.disj left right).swapBoundTop =
       .disj left.swapBoundTop right.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_imp
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {first second : σ.SortSymbol}
-    (left right : Formula σ (first :: second :: bound) free) :
+@[simp] theoremₛ Formula.swapBoundTop_imp
+    {σ}
+    {bound free} {first second}
+    (left right) :
     (Formula.imp left right).swapBoundTop =
       .imp left.swapBoundTop right.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_iff
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {first second : σ.SortSymbol}
-    (left right : Formula σ (first :: second :: bound) free) :
+@[simp] theoremₛ Formula.swapBoundTop_iff
+    {σ}
+    {bound free} {first second}
+    (left right) :
     (Formula.iff left right).swapBoundTop =
       .iff left.swapBoundTop right.swapBoundTop :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_forallE
+@[simp] theoremₛ Formula.swapBoundTop_forallE
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {first second introduced : σ.SortSymbol}
     (body : Formula σ (introduced :: first :: second :: bound) free) :
@@ -338,10 +335,10 @@ noncomputable def Formula.swapBoundTop {σ : Signature.{u, v, w}}
           VariableRenaming.id) :=
   rfl
 
-@[simp] theorem Formula.swapBoundTop_existsE
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {first second introduced : σ.SortSymbol}
-    (body : Formula σ (introduced :: first :: second :: bound) free) :
+@[simp] theoremₛ Formula.swapBoundTop_existsE
+    ..
+    {bound free} {first second introduced}
+    (body) :
     (Formula.existsE introduced body).swapBoundTop =
       .existsE introduced
         (body.renameMapped

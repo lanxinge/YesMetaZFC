@@ -11,7 +11,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 同一批实际枚举和极限腿给出 ω₁×ω 到末行载体的满射。 -/
-theorem co_terminal_size_l {ω Ω γ T Q G H E z c₀ κ₀ J₀ S d Y R : M.Domain}
+theoremₛ co_terminal_size_l {ω Ω γ T Q G H E z c₀ κ₀ J₀ S d Y R}
     (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω Ω) (lim : M.IsLimitOrdinal Ω)
     (Ωγ : M.mem Ω γ) (hist : Co_history_d Z ω Ω z c₀ κ₀ J₀ S γ T Q G H E)
     (Ωd : Rd_entry_d Ω d Q) (dst : Smdl_d I d Y R) : M.CardinalLessOrEqual I Y Ω := by
@@ -53,7 +53,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 受保护的 Hχ 包含同一完整实际历史的序、模型、映射、滤子和枚举表，以及末行载体。 -/
-theorem co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d Y R χ K : M.Domain}
+theoremₛ co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d Y R χ K}
     (hw : M.IsOmega ω) (wΩ : M.mem ω Ω) (lim : M.IsLimitOrdinal Ω) (inf : M.IsInfiniteCardinal I ω Ω)
     (hγ : M.SuccessorOf γ Ω) (reg : M.IsRegularCardinal I χ) (Ωχ : M.mem Ω χ) (layer : H_d I χ K)
     (hist : Co_history_d Z ω Ω z c₀ κ₀ J₀ S γ T Q G H E)
@@ -134,22 +134,16 @@ theorem co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d Y 
     have eq := steps.1.2 i u U iu iU
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,pos,_⟩ := cert p a J c X R d Y W f zp ka jJ jc src.1 id dst.1 jf
     exact ZF.h_subsets_l I Z kl layer (carrier j c X R jc src) U (eq ▸ pos.2.1)
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  have hf i : φ.denote ρ i ↔ ∃ u, Rd_entry_d i u H := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨D,dr⟩ := ZF.separation_exists_d Z φ ρ γ
-  have dom : M.IsDomainOf I D H := fun i => (dr i).trans ((and_congr_right fun _ => hf i).trans
-    ⟨And.right,fun ⟨u,iu⟩ => ⟨(hb i u iu).1,u,iu⟩⟩)
+  obtainₛ D, dr := ⟪i ∈ γ | ∃ u, rd_entry0_sat_l(i, u, H)⟫
+  have dom : M.IsDomainOf I D H := fun i => (dr i).trans (⟨And.right,fun ⟨u,iu⟩ => ⟨(hb i u iu).1,u,iu⟩⟩)
   have DK := ZF.h_subsets_l I Z kl layer γK D (fun i hi => ((dr i).mp hi).1)
   have HK := ZFC.h_function_l CM hw reg wχ layer DK (F := H) ⟨steps.1,dom,fun i hi => by
     obtain_dep ⟨U,iu⟩ := (dom i).mp hi
     exact ⟨U,filterK i U iu,iu⟩⟩
   exact_pack ⟨γK,TK,QK,GK,HK,EK,YK⟩
 
-theorem co_hchi_tuple_l {ω χ K : M.Domain} (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
-    (wχ : M.mem ω χ) (layer : H_d I χ K) {n : Nat} {v : Fin (n + 1) → M.Domain} {r : M.Domain}
+theoremₛ co_hchi_tuple_l {ω χ K : M.Domain} (hw reg)
+    (wχ : M.mem ω χ) (layer) {n : Nat} {v : Fin (n + 1) → M.Domain} {r : M.Domain}
     (code : Rt_tuple_d v r) (slots : ∀ i, M.mem (v i) K) : M.mem r K := by
   induction n generalizing r with
   | zero => exact code.symm ▸ slots 0
@@ -158,9 +152,8 @@ theorem co_hchi_tuple_l {ω χ K : M.Domain} (hw : M.IsOmega ω) (reg : M.IsRegu
     balance [ZFC.h_kpair_l, slots, ih]
 
 /-- 每个递归记录的四张表是末记录各表的子集，故整个实际递归图同样属于 Hχ。 -/
-theorem co_history_run_hchi_l {ω Ω z c κ J S γ F T Q G H E r χ K : M.Domain}
-    (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
-    (hγ : M.SuccessorOf γ Ω) (run : M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F γ)
+theoremₛ co_history_run_hchi_l {ω Ω z c κ J S γ F T Q G H E r χ K}
+    (hw reg wχ layer hγ) (run : M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F γ)
     (last : Rd_entry_d Ω r F) (code : Rt_tuple_d (fun i : Fin 6 => [γ,T,Q,G,H,E].get i) r)
     (γK : M.mem γ K) (TK : M.mem T K) (QK : M.mem Q K) (GK : M.mem G K) (HK : M.mem H K) (EK : M.mem E K) : M.mem F K := by
   let w : Fin 6 → M.Domain := fun i => [γ,T,Q,G,H,E].get i
@@ -200,11 +193,11 @@ theorem co_history_run_hchi_l {ω Ω z c κ J S γ F T Q G H E r χ K : M.Domain
       (Fin.cases GK (Fin.cases HK (Fin.cases EK (fun i => Fin.elim0 i)))))))
 
 /-- 用一份位于受保护 Hχ 内的实际元组交付 NS 正确历史，供参数壳纳入初始对象。 -/
-theorem co_condition_hchi_archive_l {ω Ω z c X R κ J P NS χ K : M.Domain}
-    (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω NS)
-    (zero : ∀ x, ¬ M.mem x z) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
+theoremₛ co_condition_hchi_archive_l {ω Ω z c X R κ J P NS χ K}
+    (hw) (hΩ : M.IsHartogsNumber I Ω ω) (ns : Ns_ideal_d Ω NS)
+    (zero) (root : Co_row_d Z ω c X R κ J P) (count : M.CardinalLessOrEqual I X ω)
     (iterable : Co_iterable_d Z ω Ω z c κ J)
-    (reg : M.IsRegularCardinal I χ) (Ωχ : M.mem Ω χ) (layer : H_d I χ K) :
+    (reg Ωχ layer) :
     ∃ a S γ F T Q G H E d Y W r J' C, M.mem a K ∧
       Rt_tuple_d (fun i : Fin 14 => [S,γ,F,T,Q,G,H,E,d,Y,W,r,J',C].get i) a ∧
       M.SuccessorOf γ Ω ∧ M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F γ ∧
@@ -213,7 +206,7 @@ theorem co_condition_hchi_archive_l {ω Ω z c X R κ J P NS χ K : M.Domain}
       ∀ B, M.mem B J' ↔ M.mem B Y ∧ M.mem B NS := by
   obtain_dep ⟨S,γ,F,T,Q,G,H,E,d,Y,W,r,J',C,hγ,run,hist,⟨L,B,prod,power,sf⟩,⟨s,Ωs,code⟩,
     Ωd,tr,dst,zr,kΩ,jJ,club,trace⟩ := co_condition_align_ns_l CM hw hΩ ns zero root count iterable
-  obtain_dep ⟨e,ei⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨e,ei.1⟩
   have regΩ := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ hΩ
   have inf : M.IsInfiniteCardinal I ω Ω := ⟨regΩ.isCardinal,ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω wΩ)⟩

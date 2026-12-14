@@ -10,10 +10,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 沿真实初段限制取得成员满嵌入。它逐点同步地面检查名与全部初段名称，
     并在同一个嵌入上保留 κ 上的平稳性。 -/
-theorem co_lcoll_factor_over_l {ω κ δ γ B R C S : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_lcoll_factor_over_l {ω κ δ γ B R C S} (hw : M.IsOmega ω)
     (hκ : M.IsHartogsNumber I κ ω) (sub : M.MemberSubset δ γ)
     (early : Lcoll_d I ω κ δ B R) (whole : Lcoll_d I ω κ γ C S)
-    {G : M.Domain → Prop} (g : Generic_d M C S C G) :
+    {G} (g : Generic_d M C S C G) :
     let F := extension_l M Z C S C G
     ∃ (U : M.Domain → Prop) (_ : Generic_d M B R B U),
       let E := extension_l M Z B R B U

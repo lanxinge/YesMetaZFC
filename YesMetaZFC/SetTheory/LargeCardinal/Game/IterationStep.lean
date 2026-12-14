@@ -16,10 +16,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_answer_step_d.input_l
-    {c X R t g j q₀ χ w η C Y S s A π A' π' κ Ω z γ Bγ Cᵣ S₀ k D b L x s₀ : M.Domain}
-    {r₀ : Tg_archive_row_d M.Domain} {f f' : Tg_archive_frame_d M.Domain}
-    {v : Fin 46 → M.Domain} {p : Fin 22 → M.Domain}
+theoremₛ Tg_answer_step_d.input_l
+    {c X R t g j q₀ χ w η C Y S s A π A' π' κ Ω z γ Bγ Cᵣ S₀ k D b L x s₀}
+    {r₀} {f f'}
+    {v} {p}
     (h : Tg_answer_step_d I c X R t g j q₀ χ w η C Y S s A π A' π' κ Ω z γ Bγ Cᵣ S₀ r₀ f f' v p)
     (index : M.PairMember I k (v 19) z) (seq : M.IsSequenceOfLength I D k)
     (bound : Ic_bound_d I f.H f.Q Y S π f.n b) (below : M.PairMember I b κ S)
@@ -202,11 +202,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 实际回答的任意原字母输入同时保存下一次构造所需的全部对象。 -/
-theorem Tg_iteration_d.finish_l
-    {ω c₀ o C₀ S₀ γ Bγ A x : M.Domain} {v : Fin 29 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_iteration_d.finish_l
+    {ω c₀ o C₀ S₀ γ Bγ A x} {v} {a}
     (h : Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A v a)
-    {k n m T₁ Q₁ G₁ E₁ T₂ Q₂ G₂ E₂ Λ₂ H₂ ST₂ QT₂ GT₂ X R B σ u U β c χ j t g κ s : M.Domain}
-    {row : Tg_archive_row_d M.Domain} {p : Fin 22 → M.Domain} {a' : Fin 46 → M.Domain}
+    {k n m T₁ Q₁ G₁ E₁ T₂ Q₂ G₂ E₂ Λ₂ H₂ ST₂ QT₂ GT₂ X R B σ u U β c χ j t g κ s}
+    {row} {p} {a'}
     (mid : It_tree_d hZF ω c₀ n T₁ Q₁ G₁ E₁)
     (first : It_extension_d (v 6) (v 7) k (v 8) (v 9) (v 10) (v 11) n T₁ Q₁ G₁ E₁)
     (tree : It_tree_d hZF ω c₀ m T₂ Q₂ G₂ E₂)

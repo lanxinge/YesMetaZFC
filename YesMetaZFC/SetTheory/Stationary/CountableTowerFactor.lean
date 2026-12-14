@@ -28,11 +28,11 @@ noncomputable def ct_factor_l : Ft_raw_m hZF lowOrder low → Ft_raw_m hZF highO
     obtain_dep ⟨a,ha,hr,hs,eq⟩ := h
     exact (ft_class_eq_l hZF highOrder high ..).mpr ⟨a,ha.2,hr,hs,eq⟩)
 
-theorem ct_factor_class_l (r : Ft_rep_m I (fun a => M.mem a Q ∧ G a)) :
+theoremₛ ct_factor_class_l (r : Ft_rep_m I (fun a => M.mem a Q ∧ G a)) :
     ct_factor_l hZF lowOrder low highOrder high (ft_class_l hZF lowOrder low r) =
       ft_class_l hZF highOrder high (ct_factor_rep_l hZF r) := rfl
 
-theorem ct_factor_image_l {x : M.Domain} {q : Ft_raw_m hZF lowOrder low}
+theoremₛ ct_factor_image_l {x} {q}
     (image : Ft_image_d hZF lowOrder low x q) :
     Ft_image_d hZF highOrder high x (ct_factor_l hZF lowOrder low highOrder high q) := by
   obtain_dep ⟨r,constant,eq⟩ := image
@@ -45,7 +45,7 @@ variable {ω δ V W : M.Domain} (hω : M.IsOmega ω)
 
 include hω rank carrier full lowOrder low highOrder high in
 /-- 若高塔真而低塔的二择给出否定，同一高泛型中的共同加强会在实际点上同时满足正反。 -/
-theorem ct_factor_holds_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
+theoremₛ ct_factor_holds_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
     (r : Fin n → Ft_rep_m I (fun a => M.mem a Q ∧ G a)) (o : M.Domain) :
     Ft_holds_d hZF φ r o ↔ Ft_holds_d hZF φ (fun i => ct_factor_rep_l hZF (r i)) o := by
   let s : Fin n → Ft_rep_m I G := fun i => ct_factor_rep_l hZF (r i)
@@ -69,7 +69,7 @@ theorem ct_factor_holds_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
       have neg := ft_point_refine_l hZF (.neg φ) s o cc hdc notPoint z hz
       exact ((ft_point_neg_l hZF φ s o (fun i => ft_le_trans_l hZF.1 hdc (cc i)) hz).mp neg pos).elim
 
-private theorem ct_holds_eq_l {T : M.Domain → Prop} (r s : Ft_rep_m I T) (o : M.Domain) :
+private theoremₛ ct_holds_eq_l {T} (r s : Ft_rep_m I T) (o) :
     Ft_holds_d hZF (st_eq_m (.bound 0) (.bound 1) : Formula 0 2)
       (Fin.cases r (Fin.cases s Fin.elim0)) o ↔ Ft_eq_d I r s := by
   constructor
@@ -86,7 +86,7 @@ private theorem ct_holds_eq_l {T : M.Domain → Prop} (r s : Ft_rep_m I T) (o : 
       by balance [Iff.mpr, st_eq_sat_l, hZF.1]⟩
 
 include hω rank carrier full lowOrder low highOrder high in
-theorem ct_factor_injective_l :
+theoremₛ ct_factor_injective_l :
     Function.Injective (ct_factor_l hZF lowOrder low highOrder high) := by
   intro q p
   induction q using Quotient.inductionOn with
@@ -107,7 +107,7 @@ theorem ct_factor_injective_l :
       balance [Iff.mpr, ft_class_eq_l, Iff.mp, ct_holds_eq_l]
 
 include hω rank carrier full lowOrder low highOrder high in
-theorem ct_factor_member_l (q p : Ft_raw_m hZF lowOrder low) :
+theoremₛ ct_factor_member_l (q p : Ft_raw_m hZF lowOrder low) :
     ft_member_d hZF highOrder high (ct_factor_l hZF lowOrder low highOrder high q)
       (ct_factor_l hZF lowOrder low highOrder high p) ↔ ft_member_d hZF lowOrder low q p := by
   induction q using Quotient.inductionOn with
@@ -147,7 +147,7 @@ local_alias "k" => ct_factor_l (ZFC.models_zf_l hZFC) lowOrder low highOrder hig
 include hω rank upper carrier full lowOrder low highOrder high
 
 /-- 目标中的见证可改用低塔条件上的真实地面函数图。 -/
-theorem ct_factor_witness_l {n : Nat} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
+theoremₛ ct_factor_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
     (ρ : Env (L) n) (η : Env (N) n) (map : ∀ i, η.bound i = (k) (ρ.bound i))
     (truth : ∃ x, Definitional.Semantics.satisfies Semantics.interpretation (η.push x) φ) :
     ∃ y, Definitional.Semantics.satisfies Semantics.interpretation (η.push ((k) y)) φ := by
@@ -176,8 +176,8 @@ theorem ct_factor_witness_l {n : Nat} (φ : Formula 0 (n+1)) (closed : φ.FreeCl
       (η.push (ft_class_l Z highOrder high (ct_factor_rep_l Z w))) (Fin.cases rfl img) o).mpr lifted⟩
 
 /-- 因子反射与保持全部有限参数纯公式。 -/
-theorem ct_factor_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
-    (ρ : Env (L) n) (η : Env (N) n) (map : ∀ i, η.bound i = (k) (ρ.bound i)) :
+theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
+    (ρ η map) :
     Definitional.Semantics.satisfies Semantics.interpretation η φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation ρ φ := by
   induction φ <;> simp only [Definitional.Formula.FreeClosed] at closed
@@ -228,8 +228,8 @@ theorem ct_factor_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClo
       exact hy ((ih closed (ρ.push y) (η.push ((k) y)) (Fin.cases rfl map)).mpr (truth y))
 
 /-- 项目原公式先纯展开，再沿同一实际因子传递。 -/
-theorem ct_factor_project_elementary_l {n : Nat} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (ρ : Env (L) n) (η : Env (N) n) (map : ∀ i, η.bound i = (k) (ρ.bound i)) :
+theoremₛ ct_factor_project_elementary_l .. (φ : Formula 1 n) (closed : φ.FreeClosed)
+    (ρ η map) :
     Formula.satisfies η φ ↔ Formula.satisfies ρ φ :=
   (source_core_sat_l φ η).symm.trans
     ((ct_factor_elementary_l hZFC hω rank upper carrier full lowOrder low highOrder high

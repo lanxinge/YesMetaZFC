@@ -83,7 +83,7 @@ noncomputable def check {T : SetTheory} (presentation : AxiomPresentation T)
     (certificate : presentation.Certificate) (formula : SetSentence) : Bool :=
   decide (formula_code (presentation.sentence certificate) = formula_code formula)
 
-@[simp] theorem check_eq_true_iff {T : SetTheory}
+@[simp] theoremₛ check_eq_true_iff {T : SetTheory}
     (presentation : AxiomPresentation T)
     (certificate : presentation.Certificate) (formula : SetSentence) :
     presentation.check certificate formula = true ↔
@@ -92,22 +92,21 @@ noncomputable def check {T : SetTheory} (presentation : AxiomPresentation T)
   exact ⟨fun hCode => formula_code_injective hCode,
     fun hFormula => congrArg formula_code hFormula⟩
 
-theorem check_sound {T : SetTheory} (presentation : AxiomPresentation T)
-    {certificate : presentation.Certificate} {formula : SetSentence}
+theoremₛ check_sound .. (presentation)
+    {certificate} {formula}
     (hChecked : presentation.check certificate formula = true) : T formula := by
   rw [← (presentation.check_eq_true_iff certificate formula).mp hChecked]
   balance [presentation.sound]
 
-theorem check_complete {T : SetTheory} (presentation : AxiomPresentation T)
+theoremₛ check_complete {T : SetTheory} (presentation)
     {formula : SetSentence} (hFormula : T formula) :
     ∃ certificate, presentation.check certificate formula = true := by
   obtain ⟨certificate, hCertificate⟩ := presentation.complete hFormula
   exact ⟨certificate, by balance [Iff.mpr, presentation.check_eq_true_iff]⟩
 
 /-- 通过公理检查的闭句直接进入既有推导核。 -/
-theorem check_derives {T : SetTheory} (presentation : AxiomPresentation T)
-    {certificate : presentation.Certificate} {formula : SetSentence}
-    (hChecked : presentation.check certificate formula = true) :
+theoremₛ check_derives .. (presentation)
+    (hChecked) :
     Derives T [] formula := by balance [Derives.theory_axiom, presentation.check_sound]
 
 end AxiomPresentation

@@ -17,19 +17,19 @@ universe x
 noncomputable def numeralGraph_m : FormulaTemplate.Binary where
   body := ObjectExpressionIteration.condition_m zeroCode_m numeralStep_m (.fvar .here) (.fvar (.there .here))
 
-@[simp] theorem numeralGraph_apply_m {bound free : SetContext} (input output : SetTerm bound free) :
+@[simp] theoremₛ numeralGraph_apply_m {bound free} (input output : SetTerm bound free) :
     numeralGraph_m input output = ObjectExpressionIteration.condition_m zeroCode_m numeralStep_m input output := by
   simp [numeralGraph_m, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-theorem numeral_positive_m (n : Nat) :
+theoremₛ numeral_positive_m (n : Nat) :
     Derives intrinsic_zfc_theory [] (numeralGraph_m (numₘ(n)) (numₘ(numeralCode_m n) : SetTerm [] [])) := by
   rw [numeralGraph_apply_m]
   exact ObjectExpressionIteration.positive_m ReducedRosser.diagonalSupport.certificate
     ReducedRosser.diagonalSupport.sequences ReducedRosser.diagonalSupport.power
     ReducedRosser.diagonalSupport.infinity zeroCode_m numeralStep_m numeralStep_variable_m n
 
-theorem numeral_negative_m (n k : Nat) (h : numeralCode_m n ≠ k) :
+theoremₛ numeral_negative_m (n k : Nat) (h : numeralCode_m n ≠ k) :
     Derives intrinsic_zfc_theory [] (.neg (numeralGraph_m (numₘ(n)) (numₘ(k) : SetTerm [] []))) := by
   rw [numeralGraph_apply_m]
   exact ObjectExpressionIteration.negative_m ReducedRosser.diagonalSupport.certificate
@@ -44,7 +44,7 @@ noncomputable def condition_m {bound free : SetContext} (input output : SetTerm 
     (.equal (output.weakenBound SetSort.set)
       (outputExpr_m.term (fun i : Fin 2 => [input.weakenBound SetSort.set, .bvar .here][i]))))
 
-@[simp] theorem condition_substituteMapped_m {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
+@[simp] theoremₛ condition_substituteMapped_m {sb sf tb tf : SetContext} (input output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition_m input output).substituteMapped bs fs =
       condition_m (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
@@ -60,12 +60,12 @@ noncomputable def condition_m {bound free : SetContext} (input output : SetTerm 
 noncomputable def graph_m : FormulaTemplate.Binary where
   body := condition_m (.fvar .here) (.fvar (.there .here))
 
-@[simp] theorem graph_apply_m {bound free : SetContext} (input output : SetTerm bound free) :
+@[simp] theoremₛ graph_apply_m {bound free} (input output) :
     graph_m input output = condition_m input output := by
   simp [graph_m, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-private theorem expression_value_m {𝒩 : Structure.{0,0,0,x} signature}
+private theoremₛ expression_value_m {𝒩 : Structure.{0,0,0,x} signature}
     (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {bound free : SetContext}
     (env : Env 𝒩 bound free) {arity : Nat} (e : Expr arity)
     (terms : Fin arity → SetTerm bound free) (values : Fin arity → Nat)
@@ -79,9 +79,9 @@ private theorem expression_value_m {𝒩 : Structure.{0,0,0,x} signature}
     (Env.empty : Env 𝒩 [] []) (by intro φ hφ; cases hφ)
   simpa only [Formula.satisfies, ObjectHornSemantics.expr_eval] using h
 
-theorem source_satisfies_m {𝒩 : Structure.{0,0,0,x} signature}
-    (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {bound free : SetContext}
-    (env : Env 𝒩 bound free) (input output : SetTerm bound free) (n : Nat)
+theoremₛ source_satisfies_m {𝒩}
+    (h𝒩) {bound free}
+    (env input output n)
     (hi : input.eval env = ObjectMinimumSemantics.number_m 𝒩 n) :
     (graph_m input output).satisfies env ↔
       output.eval env = ObjectMinimumSemantics.number_m 𝒩 (diagonalValue_m n) := by
@@ -115,9 +115,9 @@ noncomputable def apply_m {bound free : SortContext ℒ}
     (input output : Term ℒ bound free PureModel.setSort) : Formula ℒ bound free :=
   applyTemplate pureGraph_m (.cons input (.cons output .nil))
 
-theorem satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
+theoremₛ satisfies_m {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ PureModel.theory)
     {bound free : SortContext ℒ} (env : Env ℳ bound free)
-    (input output : Term ℒ bound free PureModel.setSort) (n : Nat)
+    (input output : Term ℒ bound free PureModel.setSort) (n)
     (hi : input.eval env = number_m hℳ n) :
     (apply_m input output).satisfies env ↔ output.eval env = number_m hℳ (diagonalValue_m n) := by
   rw [apply_m, applyTemplate_satisfies, pureGraph_m, translate_satisfies_m hℳ]

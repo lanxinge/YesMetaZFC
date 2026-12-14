@@ -21,7 +21,7 @@ noncomputable def Expr.rename (f : Nat → Nat) : Expr → Expr
   | .bin o p q => .bin o (p.rename f) (q.rename f)
   | .ex b p => .ex (b.rename f) (p.rename (lift f))
 
-theorem Expr.rename_val (p : Expr) (f : Nat → Nat) (ρ : Nat → num_l A) (y : num_l A) :
+theoremₛ Expr.rename_val (p : Expr) (f : Nat → Nat) (ρ : Nat → num_l A) (y : num_l A) :
     (p.rename f).value ρ y ↔ p.value (ρ ∘ f) y := by
   induction p generalizing f ρ y with
   | zero => rfl
@@ -44,9 +44,9 @@ noncomputable def Expr.ors : List Expr → Expr := List.foldr (.bin .or) .zero
 
 variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 include h
-private theorem nz : O ≠ Z := Q.nonzero_m (q_models_m h) Z
+private theoremₛ nz : O ≠ Z := Q.nonzero_m (q_models_m h) Z
 
-theorem Expr.eq_sat {x y : Expr} {a b : num_l A} {ρ : Nat → num_l A}
+theoremₛ Expr.eq_sat {x y : Expr} {a b : num_l A} {ρ : Nat → num_l A}
     (ha : x.value ρ a) (hb : y.value ρ b) : (.bin .eq x y : Expr).Sat ρ ↔ a=b := by
   constructor
   · rintro ⟨u,v,hu,hv,⟨e,_⟩|⟨_,e⟩⟩
@@ -54,7 +54,7 @@ theorem Expr.eq_sat {x y : Expr} {a b : num_l A} {ρ : Nat → num_l A}
     · exact (nz h e).elim
   · exact fun e => ⟨a,b,ha,hb,.inl ⟨e,rfl⟩⟩
 
-theorem Expr.not_sat (p : Expr) (ρ : Nat → num_l A) : p.not.Sat ρ ↔ ¬ p.Sat ρ := by
+theoremₛ Expr.not_sat (p ρ) : p.not.Sat ρ ↔ ¬ p.Sat ρ := by
   classical
   obtain_dep ⟨x,hx⟩ := p.total ρ
   let q := Expr.bin .eq p (.succ .zero)
@@ -68,7 +68,7 @@ theorem Expr.not_sat (p : Expr) (ρ : Nat → num_l A) : p.not.Sat ρ ↔ ¬ p.S
     have np : ¬ p.Sat ρ := fun hp => e (p.unique ρ hx hp)
     simp [Expr.eq_sat h hv hz,np]
 
-theorem Expr.ex_sat (b p : Expr) {n : num_l A} {ρ : Nat → num_l A} (hb : b.value ρ n) :
+theoremₛ Expr.ex_sat (b p : Expr) {n : num_l A} {ρ : Nat → num_l A} (hb : b.value ρ n) :
     (.ex b p : Expr).Sat ρ ↔ ∃ x, lt_l x n ∧ p.Sat (push ρ x) := by
   constructor
   · rintro ⟨k,hk,⟨e,_⟩|⟨_,e⟩⟩
@@ -76,19 +76,19 @@ theorem Expr.ex_sat (b p : Expr) {n : num_l A} {ρ : Nat → num_l A} (hb : b.va
     · exact (nz h e).elim
   · exact fun e => ⟨n,hb,.inl ⟨e,rfl⟩⟩
 
-theorem Expr.all_sat (b p : Expr) {n : num_l A} {ρ : Nat → num_l A} (hb : b.value ρ n) :
+theoremₛ Expr.all_sat (b p) {n} {ρ} (hb) :
     (b.all p).Sat ρ ↔ ∀ x, lt_l x n → p.Sat (push ρ x) := by
   classical
   simp [Expr.all,Expr.not_sat h,Expr.ex_sat h b p.not hb,not_and]
 
-private theorem and_sat (p q : Expr) (ρ : Nat → num_l A) :
+private theoremₛ and_sat (p q : Expr) (ρ) :
     (.bin .and p q : Expr).Sat ρ ↔ p.Sat ρ ∧ q.Sat ρ := by
   refine ⟨?_,fun ⟨hp,hq⟩ => ⟨O,O,hp,hq,.inl ⟨⟨rfl,rfl⟩,rfl⟩⟩⟩
   rintro ⟨x,y,hx,hy,⟨⟨rfl,rfl⟩,_⟩|⟨_,e⟩⟩
   · exact ⟨hx,hy⟩
   · exact (nz h e).elim
 
-private theorem or_sat (p q : Expr) (ρ : Nat → num_l A) :
+private theoremₛ or_sat (p q ρ) :
     (.bin .or p q : Expr).Sat ρ ↔ p.Sat ρ ∨ q.Sat ρ := by
   constructor
   · rintro ⟨x,y,hx,hy,⟨rfl|rfl,_⟩|⟨_,e⟩⟩
@@ -101,7 +101,7 @@ private theorem or_sat (p q : Expr) (ρ : Nat → num_l A) :
     · obtain_dep ⟨x,hx⟩ := p.total ρ
       exact ⟨x,O,hx,hq,.inl ⟨.inr rfl,rfl⟩⟩
 
-theorem Expr.ands_sat (l : List Expr) (ρ : Nat → num_l A) :
+theoremₛ Expr.ands_sat (l : List Expr) (ρ) :
     (Expr.ands l).Sat ρ ↔ ∀ p ∈ l, p.Sat ρ := by
   induction l with
   | nil => simp [Expr.ands,Expr.value]
@@ -109,7 +109,7 @@ theorem Expr.ands_sat (l : List Expr) (ρ : Nat → num_l A) :
     change (.bin .and p (Expr.ands l) : Expr).Sat ρ ↔ _
     simp only [and_sat h,ih,List.forall_mem_cons]
 
-theorem Expr.ors_sat (l : List Expr) (ρ : Nat → num_l A) :
+theoremₛ Expr.ors_sat (l ρ) :
     (Expr.ors l).Sat ρ ↔ ∃ p ∈ l, p.Sat ρ := by
   induction l with
   | nil => simp [Expr.ors,Expr.value,nz h]

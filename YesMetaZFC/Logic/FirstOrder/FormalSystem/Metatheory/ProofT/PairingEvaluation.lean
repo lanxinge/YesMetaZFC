@@ -20,8 +20,8 @@ open scoped Symbols
 
 set_option autoImplicit false
 
-private theorem finite_exponentiation_addition_value
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
+private theoremₛ finite_exponentiation_addition_value
+    {T} (S : ArithmeticEvaluationSupport T)
     (base exponent addend : Nat) :
     ([] : Context signature []) ⊢ₘ[T]
       ((numₘ(base) ^ₘ numₘ(exponent)) +ₘ numₘ(addend)) ≐ₘ
@@ -46,8 +46,8 @@ private theorem finite_exponentiation_addition_value
   balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm,
     standard_sequence_finite_numeral_addition]
 
-private theorem finite_nested_square_add_value
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
+private theoremₛ finite_nested_square_add_value
+    .. (S)
     (left right : Nat) :
     ([] : Context signature []) ⊢ₘ[T]
       (((numₘ(left) ^ₘ numₘ(2)) +ₘ numₘ(left)) +ₘ numₘ(right)) ≐ₘ
@@ -70,9 +70,8 @@ private theorem finite_nested_square_add_value
   balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm,
     standard_sequence_finite_numeral_addition]
 
-private theorem finite_numeral_not_mem_of_not_lt
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (left right : Nat) (hNotLt : ¬ left < right) :
+private theoremₛ finite_numeral_not_mem_of_not_lt
+    .. (S left right) (hNotLt : ¬ left < right) :
     ([] : Context signature []) ⊢ₘ[T]
       ¬ₘ ((numₘ(left) : SetOpenTerm []) ∈ₘ numₘ(right)) := by
   let member : SetOpenFormula [] :=
@@ -100,9 +99,8 @@ private theorem finite_numeral_not_mem_of_not_lt
       (by simp [Δ]) hNotEquality
   balance [FirstOrder.Derives.neg_elim]
 
-private theorem finite_natural_leq_not_of_gt
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (right left : Nat) (hLt : left < right) :
+private theoremₛ finite_natural_leq_not_of_gt
+    .. (S right left) (hLt : left < right) :
     ([] : Context signature []) ⊢ₘ[T]
       ¬ₘ (natural_leq_condition
         (numₘ(right) : SetOpenTerm []) (numₘ(left) : SetOpenTerm [])) := by
@@ -141,9 +139,8 @@ private theorem finite_natural_leq_not_of_gt
         (Δ := member :: [condition]) (by simp)]
 
 /-- 两个标准 numeral 的 Gödel 配数值在对象层可直接计算。 -/
-theorem finite_numeral_godel_pair_value
-    {T : SetTheory} (S : ArithmeticEvaluationSupport T)
-    (left right : Nat) :
+theoremₛ finite_numeral_godel_pair_value
+    .. (S left right) :
     ([] : Context signature []) ⊢ₘ[T]
       godel_pairₘ(numₘ(left), numₘ(right)) ≐ₘ
         numₘ(ProofCode.godel_pair_value left right) := by

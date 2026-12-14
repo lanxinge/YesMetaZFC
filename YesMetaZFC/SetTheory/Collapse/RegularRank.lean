@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.Card.Aleph.Recursion
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 良基关系的正则基数值下降秩
 
@@ -24,7 +24,7 @@ set_predicate rr_native_d / rr_m (A R η F) in M using I satisfies rr_native_sat
     (∀ a κ, rd_entry0_sat_l(a, κ, F) → Formula.satisfies_isRegularCardinal_iff(κ) ∧ η ∈ κ) ∧
     (∀ a b κ ζ, rd_entry0_sat_l(a, b, R) → rd_entry0_sat_l(a, κ, F) → rd_entry0_sat_l(b, ζ, F) → κ ∈ ζ)⟫
 
-theorem rr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A R η F : Term d) :
+theoremₛ rr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A R η F : Term d) :
     Formula.satisfies ρ (rr_m A R η F) ↔ Rr_d I (A.eval ρ) (R.eval ρ) (η.eval ρ) (F.eval ρ) := by
   simp only [rr_m, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
     Formula.satisfies_isDomain_iff I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -35,14 +35,14 @@ theorem rr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A R η F : Term d) :
 private set_predicate rr_hartogs_native_d / rr_hartogs_m (κ X) in M using I satisfies rr_hartogs_native_sat_l :=
   ⟪Formula.satisfies_isOrdinal_iff(κ) ∧ (∀ α, Formula.satisfies_isOrdinal_iff(α) → (α ∈ κ ↔ ∃ f, Formula.satisfies_isInjectionFromTo_iff(f, α, X)))⟫
 
-private theorem rr_hartogs_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ X : Term d) :
+private theoremₛ rr_hartogs_sat_l (hE) .. (ρ) (κ X : Term d) :
     Formula.satisfies ρ (rr_hartogs_m κ X) ↔ M.IsHartogsNumber I (κ.eval ρ) (X.eval ρ) := by
   simp only [rr_hartogs_m, Structure.IsHartogsNumber, Structure.CardinalLessOrEqual, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinal_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_isInjectionFromTo_iff I hE, Definitional.Term.eval_weaken]; rfl
 
-theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsOmega ω)
+theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
     (ho : M.IsOrdinal η) (rank : Wr_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) A R F) :
     ∃ H, Rr_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) A R η H := by
   have hZF := ZFC.models_zf_l hZFC
@@ -66,14 +66,17 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_isAlephNumber_iff I hZF.1, rr_hartogs_sat_l I hZF.1,
       Definitional.Term.eval_weaken]; rfl
-  have total a (ha : M.mem a A) : ∃ κ, φ.denote ρ a κ := by
+  obtainₛ D, hd, H, hf, hs := ⟪a ∈ A ↦ κ | sat(a, κ)⟫ using I
+  case total =>
+    intro a ha
     obtain ⟨β, hβ⟩ := (rank.2.1 a).mp ha
     obtain_dep ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ν
-    exact ⟨κ, (sat a κ).mpr ⟨β, ν, hβ, hν, hκ⟩⟩
-  have unique a κ μ (hk : φ.denote ρ a κ) (hm : φ.denote ρ a μ) : κ = μ := by
-    obtain_dep ⟨β, ν, hβ, hν, hk⟩ := (sat a κ).mp hk
-    obtain_dep ⟨γ, ξ, hγ, hξ, hm⟩ := (sat a μ).mp hm
+    exact ⟨κ, ⟨β, ν, hβ, hν, hκ⟩⟩
+  case unique =>
+    intro a _ κ μ hk hm
+    obtain_dep ⟨β, ν, hβ, hν, hk⟩ := hk
+    obtain_dep ⟨γ, ξ, hγ, hξ, hm⟩ := hm
     have eq := rank.1.2 a γ β hγ hβ
     subst γ
     obtain_dep ⟨_, _, least⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
@@ -83,13 +86,10 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
     intro x
     exact ⟨fun hx => (hm.2 x (hk.1.mem hx)).mpr ((hk.2 x (hk.1.mem hx)).mp hx),
       fun hx => (hk.2 x (hm.1.mem hx)).mpr ((hm.2 x (hm.1.mem hx)).mp hx)⟩
-  obtain_dep ⟨D, hd⟩ := ZF.exists_functionalImage hZF φ ρ A total unique
-  obtain_dep ⟨H, hf, hs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun a _ => unique a)
-    (fun a κ ha hκ => (hd κ).mpr ⟨a, ha, hκ⟩)
-  have read a κ (hκ : Rd_entry_d a κ H) := (sat a κ).mp ((hs a κ).mp hκ).2
+  have read a κ (hκ : Rd_entry_d a κ H) := ((hs a κ).mp hκ).2
   have inf β ν (hβ : M.IsOrdinal β) (hν : M.IsAlephNumber I ζ β ν) : M.IsInfiniteCardinal I ω ν := by
     have hn := ZF.aleph_isInfiniteCardinal hZF I card hβ hν
-    obtain_dep ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (card.1.transitive.memberSubset uncountable)
+    obtainₛ e, he := ⟪ω ↪ ζ⟫ using I via (card.1.transitive.memberSubset uncountable)
     obtain_dep ⟨f, hf⟩ := hn.2
     exact ⟨hn.1, ZF.exists_compositionInjection hZF I he hf⟩
   have below ν κ (hn : M.IsOrdinal ν) (hk : M.IsHartogsNumber I κ ν) : M.mem ν κ :=

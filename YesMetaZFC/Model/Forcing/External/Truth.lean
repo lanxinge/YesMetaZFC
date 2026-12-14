@@ -34,24 +34,24 @@ noncomputable def name_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.D
   eq_dense_l 𝔹 (G.at_node a) (H.at_node b) p ∧
   eq_dense_l 𝔹 (H.at_node b) (G.at_node a) p
 
-theorem name_dense_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain) :
+theoremₛ name_dense_dense_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Dense_l (name_dense_l 𝔹 G H a b) := by
   let R := (positive_order_l 𝔹.toBA_alg).toPO_pre
   balance [R.dense_inter_l, sup_dense_dense_l, sup_dense_lower_l]
 
-theorem name_dense_lower_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain) :
+theoremₛ name_dense_lower_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Domain) :
     (positive_order_l 𝔹.toBA_alg).toPO_pre.Lower_l (name_dense_l 𝔹 G H a b) :=
   fun h k => ⟨sup_dense_lower_l 𝔹 _ h k.1, sup_dense_lower_l 𝔹 _ h k.2.1,
     sup_dense_lower_l 𝔹 _ h k.2.2.1, sup_dense_lower_l 𝔹 _ h k.2.2.2⟩
 
-theorem name_generic_of_meets_l (U : Filter_l 𝔹.toBA_alg) (G H : BV_graph.{u, v} B)
+theoremₛ name_generic_of_meets_l (U : Filter_l 𝔹.toBA_alg) (G H : BV_graph.{u, v} B)
     (h : ∀ a b, BF_meets_l U (name_dense_l 𝔹 G H a b)) : Name_generic_l 𝔹 U G H := by
   intro a b
   obtain_dep ⟨p, hp, h₁, h₂, h₃, h₄⟩ := h a b
   exact ⟨⟨p, hp, h₁⟩, ⟨p, hp, h₂⟩, ⟨p, hp, h₃⟩, ⟨p, hp, h₄⟩⟩
 
 /-- 节点已有可数枚举时，从任意非零条件得到所需的真实泛型滤子。 -/
-theorem name_generic_countable_l (G H : BV_graph.{u, v} B)
+theoremₛ name_generic_countable_l (G H : BV_graph.{u, v} B)
     (g : Nat → G.Domain) (hg : ∀ a, ∃ n, g n = a)
     (f : Nat → H.Domain) (hf : ∀ b, ∃ n, f n = b) (p : Pos_l 𝔹.toBA_alg) :
     ∃ U : Filter_l 𝔹.toBA_alg, U.Maximal_l ∧ U.mem p.1 ∧ Name_generic_l 𝔹 U G H := by
@@ -64,7 +64,7 @@ theorem name_generic_countable_l (G H : BV_graph.{u, v} B)
   obtain ⟨j, rfl⟩ := hf b
   exact hu i j
 
-private theorem mem_truth_step_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Proper_l)
+private theoremₛ mem_truth_step_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Proper_l)
     (G H : BV_graph.{u, v} B) (h : BF_meets_l U (mem_dense_l 𝔹 G H))
     (ih : ∀ c : H.Child H.root,
       U.mem (bv_eq 𝔹 G (H.at_node c)) ↔ val_l U.mem G = val_l U.mem (H.at_node c)) :
@@ -73,7 +73,7 @@ private theorem mem_truth_step_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Proper_l)
   exact exists_congr fun c => (meet_mem_iff_l U _ _).trans (and_congr_right fun _ => ih c)
 
 /-- 对左图作良基归纳，双向成员匹配同时下降到左右子节点。 -/
-theorem val_eq_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
+theoremₛ val_eq_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
     (G H : BV_graph.{u, v} B) (h : Name_generic_l 𝔹 U G H) :
     U.mem (bv_eq 𝔹 G H) ↔ val_l U.mem G = val_l U.mem H := by
   have he (a : G.Domain) : ∀ b : H.Domain,
@@ -119,7 +119,7 @@ theorem val_eq_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
           exact (val_mem_l _ _ _).mpr ⟨d, hd, rfl⟩
   balance [he]
 
-theorem val_mem_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
+theoremₛ val_mem_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
     (G H : BV_graph.{u, v} B) (h : Name_generic_l 𝔹 U G H) :
     U.mem (bv_mem 𝔹 G H) ↔ val_l U.mem G ∈ val_l U.mem H :=
   mem_truth_step_l 𝔹 U hU.1 G H (h G.root H.root).1

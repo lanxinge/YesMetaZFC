@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_saved_d.node_l {ω Y R η C L V q c : M.Domain} {v : Fin 54 → M.Domain}
+theoremₛ Tg_saved_d.node_l {ω Y R η C L V q c} {v}
     (h : Tg_saved_d I ω Y R η C L V q) (hω : M.IsOmega ω)
     (model : Smem_d I c Y R) (trans : M.TransitiveSet Y) (cv : Tg_saved_code_d Y R ω V q v) :
     M.mem (v 22) ω ∧ (∀ i, M.mem (v i) Y) ∧ Tg_node_d I (v 22) (v 19) (v 40) (v 41) (v 42) := by
@@ -27,8 +27,8 @@ theorem Tg_saved_d.node_l {ω Y R η C L V q c : M.Domain} {v : Fin 54 → M.Dom
   exact ⟨same 22 ▸ finite, cv.values_l I hZF.1,
     same 22 ▸ same 19 ▸ same 40 ▸ same 41 ▸ same 42 ▸ node⟩
 
-theorem Tg_sequence_d.archive_l {ω c o C γ Z A D f : M.Domain} {U : Fin 6 → M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω)
+theoremₛ Tg_sequence_d.archive_l {ω c o C γ Z A D f : M.Domain} {U : Fin 6 → M.Domain}
+    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw)
     (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x) :
     M.IsDomainOf I ω (U 5) ∧ Tg_past_links_d I (U 5) (U 1) ∧
       ∀ m i Y R μ K η C L V q, Tg_past_at_d (U 5) m i Y R μ K η C L V q →
@@ -61,9 +61,8 @@ theorem Tg_sequence_d.archive_l {ω c o C γ Z A D f : M.Domain} {U : Fin 6 → 
     exact hw.transitive (ZF.modelsKP hZF) n hn i (num ▸ (run.past.sequence.2.2 i).mpr ⟨r, p, pair, hp⟩)
 
 /-- 较晚轮的奇数结点是前一有限树的高度，严格高于该树中所有旧存档结点。 -/
-theorem Tg_sequence_d.archive_order_l {ω c o C γ Z A D f m n r s i j t u : M.Domain} {U : Fin 6 → M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω)
-    (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
+theoremₛ Tg_sequence_d.archive_order_l {ω c o C γ Z A D f m n r s i j t u} {U}
+    (h hw columns)
     (archive : M.IsSetFunction I (U 5)) (hr : Rd_entry_d m r (U 5)) (hs : Rd_entry_d n s (U 5))
     (ri : KPair_d M r i t) (sj : KPair_d M s j u) (lt : M.mem m n) : M.mem i j := by
   have hn := ((h.archive_l hZF hw columns).1 n).mpr ⟨s, hs⟩
@@ -95,11 +94,8 @@ theorem Tg_sequence_d.archive_order_l {ω c o C γ Z A D f m n r s i j t u : M.D
   exact eq ▸ hi
 
 /-- 原轮号的严格保序性保证一个奇数结点只有一份完整存档。 -/
-theorem Tg_sequence_d.archive_unique_l {ω c o C γ Z A D f m n r s i t u : M.Domain} {U : Fin 6 → M.Domain}
-    (h : Tg_sequence_d hZF ω c o C γ Z A D f) (hw : M.IsOmega ω)
-    (columns : ∀ a x, M.mem x (U a) ↔ Tg_run_value_d (n := 63) ⟨8+a.val, by omega⟩ f x)
-    (archive : M.IsSetFunction I (U 5)) (hr : Rd_entry_d m r (U 5)) (hs : Rd_entry_d n s (U 5))
-    (ri : KPair_d M r i t) (si : KPair_d M s i u) : m = n ∧ r = s := by
+theoremₛ Tg_sequence_d.archive_unique_l {ω c o C γ Z A D f m n r s i t u} {U}
+    (h hw columns archive hr hs ri) (si : KPair_d M s i u) : m = n ∧ r = s := by
   have domain := (h.archive_l hZF hw columns).1
   have hm := (domain m).mpr ⟨r, hr⟩
   have hn := (domain n).mpr ⟨s, hs⟩
@@ -130,7 +126,7 @@ noncomputable def Tg_odd_compatible_d (ω H G π P : M.Domain) : Prop := ∀ ξ 
       ∀ (i : Fin 3) a b p q x y, Rd_entry_d a ([s₀,t₀,g₀].get i) π → Rd_entry_d b ([s,t,g].get i) π →
         Rd_entry_d k p P → Rd_entry_d α q P → Rd_entry_d a x p → Rd_entry_d b y q → M.MemberSubset x y
 
-theorem It_pull_subset_d.odd_l (hZF : M.Models ZF) {ω H T Q G π P : M.Domain}
+theoremₛ It_pull_subset_d.odd_l (hZF : M.Models ZF) {ω H T Q G π P}
     (h : It_pull_subset_d G π P) (hw : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
     (links : Tg_past_links_d (kp_pair_l (ZF.modelsKP hZF)) H Q)
     (saved : ∀ m i Y R μ K η C L V q, Tg_past_at_d H m i Y R μ K η C L V q →
@@ -161,14 +157,12 @@ theorem It_pull_subset_d.odd_l (hZF : M.Models ZF) {ω H T Q G π P : M.Domain}
     · exact h k α j x g₀ y g a p q u v hj hx hy hga (fun z hz => (graph z).mpr (Or.inl hz)) hp hq hu hv
 
 /-- 原存档的恒等解释直接沿同一个极限锥保持奇数历史；只读取两份实际存档。 -/
-theorem It_embedding_d.odd_l (hZF : M.Models ZF) {ω H T Q G π P b d N W : M.Domain}
-    (hw : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
+theoremₛ It_embedding_d.odd_l (hZF) {ω H T Q G π P b d N W}
+    (hw diagram)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω b Q G d N W P)
     (mn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N W) (nt : M.TransitiveSet N)
     (identity : ∀ x y, Rd_entry_d x y π → x = y)
-    (links : Tg_past_links_d (kp_pair_l (ZF.modelsKP hZF)) H Q)
-    (saved : ∀ m i Y R μ K η C L V q, Tg_past_at_d H m i Y R μ K η C L V q →
-      M.TransitiveSet Y ∧ Tg_saved_d (kp_pair_l (ZF.modelsKP hZF)) ω Y R η C L V q) :
+    (links saved) :
     Tg_odd_compatible_d ω H G π P := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro ξ α k e t ℓ Sₑ S n s g present odd
@@ -234,7 +228,7 @@ noncomputable def Tg_return_node_d (ω H π P m i n S s t g : M.Domain) : Prop :
       Rd_entry_d a S j ∧ Rd_entry_d b s j ∧ Rd_entry_d c t j ∧ Rd_entry_d d g j
 
 /-- 按同一轮号读取恢复图；归档函数性排除另选记录。 -/
-theorem Tg_return_node_d.graphs_l (hZF : M.Models ZF) {ω H π P m i n S s t g Y R μ K η C L V q S' n' s' t' g' : M.Domain}
+theoremₛ Tg_return_node_d.graphs_l (hZF : M.Models ZF) {ω H π P m i n S s t g Y R μ K η C L V q S' n' s' t' g'}
     (h : Tg_return_node_d ω H π P m i n S s t g) (hf : M.IsSetFunction (kp_pair_l (ZF.modelsKP hZF)) H)
     (row : Tg_past_at_d H m i Y R μ K η C L V q) (br : Tg_saved_branch_d Y R ω V q S' n' s' t' g') :
     n = n' ∧ ∀ a : Fin 3, ∃ x j, Rd_entry_d x ([s',t',g'].get a) π ∧
@@ -301,7 +295,7 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 非重置奇数边在同一个锥中严格增加长度，并延长全部恢复图。 -/
-theorem Tg_odd_compatible_d.growth_l {ω T G b H π N P : M.Domain}
+theoremₛ Tg_odd_compatible_d.growth_l {ω T G b H π N P}
     (growth : Tg_odd_compatible_d ω H G π P) (hw : M.IsOmega ω) (order : It_order_d ω T)
     (branch : It_branch_d ω T b) (archive : M.IsSetFunction I H)
     (nodes : ∀ m i r t₀, M.mem i b → Rd_entry_d m r H → KPair_d M r i t₀ → ∃ n S s t g,
@@ -348,9 +342,9 @@ set_predicate Tg_return_node_native_d / tg_return_node0_m (ω H π P m i n S s t
     esp_entry(u[12] , v[42] , π) ∧ esp_entry(i, u[13] , P) ∧
     esp_entry(u[9] , S, u[13]) ∧ esp_entry(u[10] , s, u[13]) ∧ esp_entry(u[11] , t, u[13]) ∧ esp_entry(u[12] , g, u[13])⟫
 
-theorem tg_return_node0_closed_l : tg_return_node0_m.FreeClosed := tg_return_node0_m_freeClosed
+theoremₛ tg_return_node0_closed_l : tg_return_node0_m.FreeClosed := tg_return_node0_m_freeClosed
 
-theorem tg_return_node0_sat_l (hE : Extensional M) (ρ : Env M 11) :
+theoremₛ tg_return_node0_sat_l (hE : Extensional M) (ρ : Env M 11) :
     Formula.satisfies ρ tg_return_node0_m ↔ Tg_return_node_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2)
       (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8) (ρ.bound 9) (ρ.bound 10) := by
   rw [tg_return_node0_read_l hE]
@@ -363,10 +357,10 @@ theorem tg_return_node0_sat_l (hE : Extensional M) (ρ : Env M 11) :
 noncomputable def tg_return_node_m {d} (ω H π P m i n S s t g : Term d) : Formula 1 d :=
   tg_return_node0_m.bind (fun j => [ω,H,π,P,m,i,n,S,s,t,g].get j)
 
-@[simp] theorem tg_return_node_closed_l {d} (v : Fin 11 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
+@[simp] theoremₛ tg_return_node_closed_l {d} (v : Fin 11 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (tg_return_node0_m.bind v).FreeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed _ hv _).mpr tg_return_node0_closed_l
 
-theorem tg_return_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω H π P m i n S s t g : Term d) :
+theoremₛ tg_return_node_sat_l (hE) {d} (ρ : Env M d) (ω H π P m i n S s t g : Term d) :
     Formula.satisfies ρ (tg_return_node_m ω H π P m i n S s t g) ↔
       Tg_return_node_d (ω.eval ρ) (H.eval ρ) (π.eval ρ) (P.eval ρ) (m.eval ρ) (i.eval ρ)
         (n.eval ρ) (S.eval ρ) (s.eval ρ) (t.eval ρ) (g.eval ρ) := by

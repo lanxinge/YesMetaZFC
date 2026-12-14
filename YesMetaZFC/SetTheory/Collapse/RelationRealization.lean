@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Domain → Prop}
+theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Domain → Prop}
     (left : M.Domain → M.Domain → Prop)
     (fe : Fn0_d A B e) (onto : ∀ x, M.mem x B → ∃ u, M.mem u A ∧ Rd_entry_d u x e)
     (leftExt : ∀ x, M.mem x B → ∀ y, M.mem y B → (∀ z, M.mem z B → (left z x ↔ left z y)) → x = y)
@@ -50,24 +50,20 @@ theorem rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Domain
         exact (exact t w z y htz hy).mp ((relation t w P E htP hH).mpr
           ((relation t u P E htP hE).mp ((exact t u z x htz hx).mpr hz)))
       exact ⟨by balance [forward] , by balance [forward]⟩
-  let ρ : Env M 3 := ⟨Fin.cases v (Fin.cases e (fun _ => A)), fun _ => A⟩
-  let φ : BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 4)
-      (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
-  have sat x E : φ.denote ρ x E ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x e ∧ Rd_entry_d u E v := by
-    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨k, fk, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := C)
-    (fun x hx => by
-      obtain_dep ⟨u, hu, hux⟩ := onto x hx
-      obtain_dep ⟨E, _, huE⟩ := fv.2.1 u hu
-      exact ⟨E, (sat x E).mpr ⟨u, hu, hux, huE⟩⟩)
-    (fun x _ E H he hh => by
-      obtain_dep ⟨u, _, hux, huE⟩ := (sat x E).mp he
-      obtain_dep ⟨w, _, hwx, hwH⟩ := (sat x H).mp hh
-      balance [Iff.mp, kernel, Eq.refl])
-    (fun x E _ he => ((sat x E).mp he).elim fun _ h => (fv.bound_l h.2.2).2)
+  obtainₛ k, fk, spec := ⟪x ∈ B ↦ E ∈ C | ∃ u ∈ A, Rd_entry_d(u, x, e) ∧ Rd_entry_d(u, E, v)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨u, hu, hux⟩ := onto x hx
+    obtain_dep ⟨E, _, huE⟩ := fv.2.1 u hu
+    exact ⟨E, ⟨u, hu, hux, huE⟩⟩
+  case unique =>
+    intro x _ E H he hh
+    obtain_dep ⟨u, _, hux, huE⟩ := he
+    obtain_dep ⟨w, _, hwx, hwH⟩ := hh
+    balance [Iff.mp, kernel, Eq.refl]
+  case bound => exact fun x E _ he => he.elim fun _ h => (fv.bound_l h.2.2).2
   have read x E : Rd_entry_d x E k ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x e ∧ Rd_entry_d u E v :=
-    (spec x E).trans ((and_congr_right fun _ => sat x E).trans
+    (spec x E).trans (
       ⟨And.right, fun h => ⟨h.elim fun _ h => (fe.bound_l h.2.1).2, h⟩⟩)
   have member x y E H (hx : Rd_entry_d x E k) (hy : Rd_entry_d y H k) : left x y ↔ Rd_entry_d E H W := by
     obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx

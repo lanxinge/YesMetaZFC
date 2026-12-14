@@ -10,7 +10,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 𝒟 : OrderedPairConvention}
   (I : 𝒞.Interpretation M) (J : 𝒟.Interpretation M)
 
-theorem v_pairing_unique_l (hZF : M.Models ZF) {α A B : M.Domain}
+theoremₛ v_pairing_unique_l (hZF : M.Models ZF) {α A B}
     (hA : V_d I α A) (hB : V_d J α B) : A = B := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => α⟩
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.imp
@@ -35,7 +35,7 @@ theorem v_pairing_unique_l (hZF : M.Models ZF) {α A B : M.Domain}
     obtain ⟨U, hu⟩ := ZF.v_exists_l I hZF ((v_ordinal_l J hb).mem hγ)
     exact (ZF.v_unfold_l I hZF ha x).mpr ⟨γ, U, hγ, hu, ((read γ).mp (ih γ hγ) U W hu hw).symm ▸ sub⟩
 
-theorem v_pairing_l (hZF : M.Models ZF) {α A : M.Domain} : V_d I α A ↔ V_d J α A := by
+theoremₛ v_pairing_l (hZF) {α A} : V_d I α A ↔ V_d J α A := by
   constructor
   · intro h
     obtain ⟨B, hb⟩ := ZF.v_exists_l J hZF (v_ordinal_l I h)

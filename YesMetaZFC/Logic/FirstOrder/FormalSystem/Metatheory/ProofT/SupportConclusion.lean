@@ -29,25 +29,25 @@ noncomputable abbrev theory (k : Kind) := (branch k).1
 noncomputable def actual (k : Kind) (t : Tree) :=
   (branch k).2.raw.read (.node 0 [t])
 
-theorem actual_eq_decode (k : Kind) (t : Tree) :
+theoremₛ actual_eq_decode (k : Kind) (t : Tree) :
     actual k t = (SyntaxParameters.decode k.arity t).map (sentence k) := by
   refine Eq.trans ?_ (parameter_read k t)
   cases k <;> exact Ax_code.read_left _ _ _
 
-theorem actual_encode (k : Kind) (a : SyntaxParameters.Parameters k.arity) :
+theoremₛ actual_encode (k) (a : SyntaxParameters.Parameters k.arity) :
     actual k (SyntaxParameters.encode a) = some (sentence k a) := by
   rw [actual_eq_decode, SyntaxParameters.decode_encode]
   rfl
 
-theorem actual_sound (k : Kind) (t : Tree) (φ : SetSentence) (h : actual k t = some φ) : theory k φ := by
+theoremₛ actual_sound (k t) (φ : SetSentence) (h : actual k t = some φ) : theory k φ := by
   obtain ⟨c, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact (branch k).2.raw.presentation.sound c
 
-theorem sentence_sound (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
+theoremₛ sentence_sound (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
     theory kind (sentence kind parameters) := by balance [actual_sound, actual_encode]
 
 /-- 装配所得闭句在原族理论中有普通 Hilbert 推导。 -/
-theorem sentence_derives (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
+theoremₛ sentence_derives (kind parameters) :
     Derives (theory kind) [] (sentence kind parameters) := by
   balance [FirstOrder.Derives.theory_axiom, sentence_sound]
 
@@ -58,7 +58,7 @@ namespace SupportParameters
 noncomputable def actual (k : Kind) (t : Tree) : Bool :=
   ((SupportConclusion.branch k).2.raw.decode (.node 0 [t])).isSome
 
-theorem actual_eq_decode (k : Kind) (t : Tree) :
+theoremₛ actual_eq_decode (k : Kind) (t : Tree) :
     actual k t = (SyntaxParameters.decode k.arity t).isSome := by
   have h := congrArg Option.isSome (SupportConclusion.actual_eq_decode k t)
   simpa only [actual, SupportConclusion.actual, Ax_code.read, Option.isSome_map] using h

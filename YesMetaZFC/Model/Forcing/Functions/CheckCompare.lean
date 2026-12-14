@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Ck_bound_d.value_l (hZF : M.Models ZF) {B R z b D τ : M.Domain}
+theoremₛ Ck_bound_d.value_l (hZF : M.Models ZF) {B R z b D τ : M.Domain}
     (bound : Ck_bound_d B b D τ) (O : Cond_order_d M B R z)
     {G : M.Domain → Prop} (g : Generic_d M B R z G)
     (j : M.Domain → (extension_l M hZF B R z G).Domain)
@@ -31,12 +31,11 @@ theorem Ck_bound_d.value_l (hZF : M.Models ZF) {B R z b D τ : M.Domain}
     exact (qval_mem_l O hZF g value).mpr ⟨s,p,entry,hp,checks d s check⟩
 
 /-- 同一原名字的两个值逐成员对应；目标成员均来自原地集合 D。 -/
-theorem Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B R z b D τ : M.Domain} (bound : Ck_bound_d B b D τ)
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop} {H : N.Domain → Prop}
-    (g : Generic_d M B R z G) (h : Generic_d N (e B) (e R) (e z) H)
+    {B R z b D τ : M.Domain} (bound O) {G : M.Domain → Prop} {H : N.Domain → Prop}
+    (g) (h : Generic_d N (e B) (e R) (e z) H)
     (same : ∀ p, G p ↔ H (e p))
     (j : M.Domain → (extension_l M hM B R z G).Domain)
     (k : N.Domain → (extension_l N hN (e B) (e R) (e z) H).Domain)
@@ -87,7 +86,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u v w
 
-private theorem ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : Structure.{w}}
+private theoremₛ ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : Structure.{w}}
     (hM : M.Models KP) (hE : E.Models KP) (hF : F.Models KP)
     (j : M.Domain → E.Domain) (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ d, M.mem d a ∧ j d = y)
@@ -131,7 +130,7 @@ private theorem ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : Str
 
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem Ck_bound_d.real_compare_l (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Ck_bound_d.real_compare_l (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {B R z b D ω τ : M.Domain} (bound : Ck_bound_d B b D τ)

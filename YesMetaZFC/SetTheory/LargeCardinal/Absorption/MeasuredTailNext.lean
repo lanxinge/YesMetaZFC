@@ -23,7 +23,7 @@ structure Nm_tail_frame_d (ω κ ℓ U c Y L B p F V g W R A d J : M.Domain) : P
 
 /-- 一号节点的规范传递模型和原吸收首步的实际目标相同。
 用零号节点的像识别同一首步函数，再读取二号节点的正规超幂。 -/
-theorem nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i : M.Domain}
+theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ) (xκ : M.mem κ X)
     (src : Smem_d I c X Rₓ) (tx : M.TransitiveSet X)
     (mx : Smem_d I d Y S) (ty : M.TransitiveSet Y) (first : Smap_d I ω c d X Y i)
@@ -38,7 +38,7 @@ theorem nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i : M.Domain}
   let kp := ZF.modelsKP Z
   obtain_dep ⟨L,B,p,F,V,g,W,R,o,n,j,Aₛ,frame,elem,fa,iter,inc,_,empty,_,ho,hn,ij,atom,range,zero⟩ := chart
   have ⟨S₀,G,A₀,Q,E₀,E,q,C,T,f,g₀,space,funs,terms,edge,diag,eqv,quot,tw,bf,_,_,sys,_,limit,mem,order,row,move,cone,_⟩ := frame
-  obtain_dep ⟨m,ms⟩ := KP.exists_successor kp n
+  obtainₛ m, ms := ⟪succₛ(n)⟫
   obtain_dep ⟨v,hv,nv⟩ := lim.2.2 n hn
   have hm : M.mem m ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem hn) ms) lim.1
     (fun x hx => ((ms x).mp hx).elim (fun h => (lim.1.mem hv).transitive n nv x h)
@@ -82,7 +82,7 @@ theorem nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i : M.Domain}
       have bA := (s₀.2.1 b).mpr ⟨(sys.index.bound_l bn).1,bn⟩
       obtain_dep ⟨x,hx,xb⟩ := bh.2 b bA
       exact ⟨x,(hs x v).mpr ⟨hx,b,xb,(ls b v).mpr ⟨bA,bv⟩⟩⟩
-  obtain_dep ⟨H,rr⟩ := ZF.exists_range_of_setFunction Z I ij.1.1 ij.1.2.1
+  obtainₛ H, rr := ⟪ranₛ(j)⟫
   have ⟨eY,ehj⟩ := nm_range_return_unique_l Z hw mx m₀ mW ty t₀ eb₂ eh₂ rr
     (fun x => (rr x).trans ((range x).trans (hRange x).symm))
   subst Y₀ h₂
@@ -104,7 +104,7 @@ theorem nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i : M.Domain}
         exact ⟨x,(ps' x v).mpr ⟨ej.1.1.input_mem_of_pairMember xy,y,xy,
           (hs y v).mpr ⟨eh.1.1.input_mem_of_pairMember yb,b,yb,(ls b v).mpr ⟨bA,bv⟩⟩⟩⟩
     exact p₀.trans ((zero v).trans ((root o v ho empty).symm.trans p₁.symm))
-  obtain_dep ⟨Q,qr⟩ := ZF.exists_range_of_setFunction Z I ep.1.1.1 ep.1.1.2.1
+  obtainₛ Q, qr := ⟪ranₛ(P)⟫ via ep.1.1
   have eP := (nm_range_return_unique_l Z hw src src mW tx tx ep ep' qr
     (fun x => (qr x).trans (same x))).2
   have eJ : J = i := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
@@ -136,10 +136,10 @@ noncomputable def Nm_tail_next_d (ω κ ℓ U d₀ Y c X R d Y₁ π k μ : M.Do
     ∀ x y, Rd_entry_d x y i ↔ M.mem x X ∧ ∃ f D, M.mem f G ∧ Rs_const_d k x f ∧ Rd_entry_d f D q ∧ Rd_entry_d D y s
 
 /-- 对已经完成的原吸收首步，沿其真正的返回腿复制同一序数图的第二步。 -/
-theorem nm_tail_next_l {ω κ ℓ U Y d₀ R₀ c X R d Y₁ S π j k μ k₁ μ₁ : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ) (oκ : M.IsOrdinal κ) (xκ : M.mem κ Y)
+theoremₛ nm_tail_next_l {ω κ ℓ U Y d₀ R₀ c X R d Y₁ S π j k μ k₁ μ₁}
+    (hw lim) (oκ : M.IsOrdinal κ) (xκ : M.mem κ Y)
     (src₀ : Smem_d I d₀ Y R₀) (t₀ : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (tx : M.TransitiveSet X) (dst : Smem_d I d Y₁ S) (ty : M.TransitiveSet Y₁)
+    (src : Smem_d I c X R) (tx) (dst : Smem_d I d Y₁ S) (ty : M.TransitiveSet Y₁)
     (first : Smap_d I ω d₀ d Y Y₁ j) (ret : Smap_d I ω c d X Y₁ π)
     (kk : Rd_entry_d k k₁ π) (uu : Rd_entry_d μ μ₁ π)
     (κk : Rd_entry_d κ k₁ j) (Uu : Rd_entry_d U μ₁ j)

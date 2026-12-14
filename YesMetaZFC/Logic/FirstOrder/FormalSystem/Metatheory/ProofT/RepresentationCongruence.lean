@@ -13,7 +13,7 @@ open Nonlogical.BasicSetTheory QuineEncoding
 set_option autoImplicit false
 
 /-- 同一 quotation 上的两个不同检查结果不能在一致理论中同时表示。 -/
-theorem inconsistent_of_quote_collision
+theoremₛ inconsistent_of_quote_collision
     {T : SetTheory} (condition : FormulaTemplate.Binary)
     {code : Nat} {left right : SetSentence}
     (hQuote : quote left = quote right)
@@ -25,8 +25,8 @@ theorem inconsistent_of_quote_collision
   exact hConsistent (Derives.neg_elim hPositive hNegative)
 
 /-- 任意统一 quotation 上的正负表示都必须满足同码同值。 -/
-theorem checked_congr_of_representation
-    {T : SetTheory} (condition : FormulaTemplate.Binary)
+theoremₛ checked_congr_of_representation
+    {T : SetTheory} (condition)
     (quotation : SetSentence → Code) (checked : Nat → SetSentence → Bool)
     (positive : ∀ n φ, checked n φ = true →
       Derives T [] (condition (finite_numeral_term n) (quotation φ)))
@@ -48,7 +48,7 @@ theorem checked_congr_of_representation
   · rfl
 
 /-- Hilbert 化不改变旧 `QuineEncoding.quote`；新 `IntrinsicQuotation.quote` 不具此性质。 -/
-@[simp] theorem quote_hilbertize (formula : SetSentence) :
+@[simp] theoremₛ quote_hilbertize (formula : SetSentence) :
     quote (Formula.hilbertize SetSort.set formula) = quote formula := by
   simp only [quote, Formula.hilbertize_idempotent]
 

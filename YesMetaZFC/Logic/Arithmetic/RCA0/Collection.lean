@@ -36,7 +36,7 @@ noncomputable def cap_m (φ : Matrix_m Δ) : OpenFormula τ (N :: N :: Δ) :=
   .existsE N (all_lt_m (.fvar .here) (.imp (Z2.lt_m (.bvar .here) (.fvar (.there .here)))
     (ex_lt_m (.bvar (.there .here)) (lift_m (fun v => .there (.there v)) φ))))
 
-theorem cap_sigma_m {φ : Matrix_m Δ} (h : Bounded_m φ) : Sigma1_m (cap_m φ) :=
+theoremₛ cap_sigma_m {φ : Matrix_m Δ} (h : Bounded_m φ) : Sigma1_m (cap_m φ) :=
   .ex (.bounded (.all _ (.imp (.lt _ _) (.ex _ (h.subst_m _ _)))))
 
 end YesMetaZFC.Logic.Arithmetic.RCA0.Collection

@@ -31,7 +31,7 @@ noncomputable def il_slot_rule_m {n} (i : Fin (n+1)) (fixed : Bool) (ω A k P s 
 
 /-- 同一个查读格式检验两种槽位要求。载体检验读候选编号的位，
     固定参数检验在给定原编号上读匹配值。 -/
-theorem il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω A k P I J s z t a one f j p : M.Domain} {n} {e : Rt_env ω n}
     (i : Fin (n+1)) (fixed : Bool)
     (ref : Wc_iso_d I J A k) (iw : M.MemberSubset I ω) (ωA : M.MemberSubset ω A)
@@ -122,8 +122,8 @@ noncomputable def il_root_rules_m (A k P s z t one : M.Domain) : List (Af_rule M
     il_root_false_tpl_m.rule_m A k (fun i => [P,k,s,z,t,one].get i)]
 
 /-- 指针必须读到共同编号中的一行，且该行通过根公式。 -/
-theorem il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A k I J P s z t one f : M.Domain}
+theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A k I J P s z t one f}
     (ref : Wc_iso_d I J A k) (iw : M.MemberSubset I ω) (ωA : M.MemberSubset ω A)
     (rows : M.MemberSubset P A) (ff : Fn0_d ω ω f)
     (key : ∀ r, KPair_d M r s z → M.mem r A)
@@ -239,7 +239,7 @@ noncomputable def il_archive_rules_m (ω A k I J E S z one : M.Domain) (X : Nat 
     (fixed : List (Fin 22 × {j : M.Domain // M.mem j E})) : List (Af_rule M) :=
   il_archive_rules_for_m ω A k I J E S z one X b fixed
 
-theorem il_archive_layout_l (ext : Extensional M) {ω : M.Domain}
+theoremₛ il_archive_layout_l (ext : Extensional M) {ω}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) :
     ∃ b : Il_archive_layout M il_bad_query_m, b.tags_m.Nodup ∧ ∀ s ∈ b.tags_m, M.mem s ω := by
   obtain_dep ⟨dt,rt,t,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord il_bad_query_m 5
@@ -270,16 +270,16 @@ structure Il_archive_data_d (ω P I J E S D R H : M.Domain) (φ : Nr_formula 23)
   matching : Il_anchor0_d E S D R H
   slots : ∀ q ∈ fixed, Rd_entry_d q.2.val (e q.1.castSucc.castSucc).val H
 
-theorem il_archive_scan_l (ext : Extensional M) (sep : Sep0_schema_d M)
+theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, Pair_d M p x y)
-    {φ : Nr_formula 23} {ω z one A E S k I J L P Q : M.Domain} {X Y : Nat → M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
+    {φ} {ω z one A E S k I J L P Q} {X Y}
+    (hw ord) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
     (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
     (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
     (iw : M.MemberSubset I ω)
     (prodA : ∀ p, M.mem p P ↔ ∃ a, M.mem a A ∧ ∃ x, M.mem x ω ∧ KPair_d M p a x)
     (prodω : ∀ p, M.mem p Q ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + φ.height_l ≤ d)
+    (grid : Nr_grid_d ω X Y) {d} (depth : 23 + φ.height_l ≤ d)
     (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
     (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
     (fixed : List (Fin 22 × {j : M.Domain // M.mem j E}))
@@ -435,19 +435,10 @@ theorem il_archive_scan_l (ext : Extensional M) (sep : Sep0_schema_d M)
           (km _ · jw)).mp (fixSlots q hq)))
 
 /-- 给定共同编号和有限拒绝语义，从同一实数双向读出全部候选数据。 -/
-theorem il_bad_archive_checks_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    (pair : ∀ x y, ∃ p, Pair_d M p x y)
-    {ω z one A E S k I J L P Q B : M.Domain} {X Y : Nat → M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (zw : M.mem z ω) (ow : M.mem one ω) (ne : z ≠ one)
-    (words : ∀ u, M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u)
-    (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k) (ωA : M.MemberSubset ω A)
-    (iw : M.MemberSubset I ω)
-    (prodA : ∀ p, M.mem p P ↔ ∃ a, M.mem a A ∧ ∃ x, M.mem x ω ∧ KPair_d M p a x)
-    (prodω : ∀ p, M.mem p Q ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x ω ∧ KPair_d M p i x)
-    (grid : Nr_grid_d ω X Y) {d : Nat} (depth : 23 + il_bad_query_m.height_l ≤ d)
-    (rows : ∀ n, n ≤ d → M.MemberSubset (X n) A)
-    (keys : ∀ n, n ≤ d → ∀ t p r, M.mem t ω → M.mem p (X n) → KPair_d M r t p → M.mem r A)
-    (fixed : List (Fin 22 × {j : M.Domain // M.mem j E}))
+theoremₛ il_bad_archive_checks_l (ext sep pair)
+    {ω z one A E S k I J L P Q B} {X Y}
+    (hw ord zw ow ne words ew ref ωA iw prodA prodω grid) {d} (depth : 23 + il_bad_query_m.height_l ≤ d)
+    (rows keys fixed)
     (b : Il_archive_layout M il_bad_query_m) (distinct : b.tags_m.Nodup) (tagω : ∀ s ∈ b.tags_m, M.mem s ω)
     (spec : ∀ u, M.mem u B ↔ M.mem u L ∧ ∃ r ∈ il_archive_rules_m ω A k I J E S z one X b fixed, r.reject_d u) :
     Il_bad_archive_d (kpair_interpretation_l M ext pair) ω (X 1) I J E S fixed ↔

@@ -13,8 +13,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_value_support_l (hZF : M.Models ZF)
-    {ω κ K L X R F J O Z A p T V q c C W d N S e n D a f ν : M.Domain}
+theoremₛ ep_value_support_l (hZF : M.Models ZF)
+    {ω κ K L X R F J O Z A p T V q c C W d N S e n D a f ν}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
     (model : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C W)
@@ -53,15 +53,15 @@ theorem ep_value_support_l (hZF : M.Models ZF)
     (fixed α E ⟨l, s₁, i₁, D₁, u₁, hs₁, hi₁, hD₁, hu₁, uh₁⟩) hHν).mp rel)).2.2
 
 /-- 从实际极限自动选取一个分量，证明支撑端点 L 本身属于传递后继。 -/
-theorem ep_support_mem_l (hZFC : M.Models ZFC)
-    {ω κ K L X R F J O Z A p T V q c C W d N S e : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)
+theoremₛ ep_support_mem_l (hZFC : M.Models ZFC)
+    {ω κ K L X R F J O Z A p T V q c C W d N S e}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family)
     (coherent : Ec_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X F)
-    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
+    (h : Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V) (limit)
     (model : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W)
     (hN : M.TransitiveSet N) (target : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N S)
     (he : Smap_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω c d C N e)
-    (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
+    (fixed)
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L) : M.mem L N := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨H, hHC⟩ := model.2.1
@@ -90,7 +90,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_ultra_d.support_l {ω κ K L X R F c d N S j Γ : M.Domain}
+theoremₛ It_ultra_d.support_l {ω κ K L X R F c d N S j Γ}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (family : Em_source_d ω κ L X F)
     (coherent : Ec_source_d I ω κ L X F) (atoms : Ea_atoms_d ω κ L F) (normal : En_source_d ω κ L X F)
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)

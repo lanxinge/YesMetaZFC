@@ -17,18 +17,18 @@ variable (k : M.Models KP) in
 set_predicate Ra_pc_local_d / ra_pc_local_m (ω A C c x) in M using k, k.1, (kp_pair_l k) :=
   ⟪∃ T ∈ C, ∃ F ∈ T, ∃ h ∈ T, ra_pc_cert_sat_l(A, F, T) ∧ Finite_d(ω, F) ∧ Pc_at_d(F, h, c, x)⟫
 
-theorem Ra_pc_local_d.mono_l {k : M.Models KP} {ω A C D c x : M.Domain}
+theoremₛ Ra_pc_local_d.mono_l {k} {ω A C D c x}
     (h : Ra_pc_local_d k ω A C c x) (le : M.MemberSubset C D) : Ra_pc_local_d k ω A D c x := by
   obtain_dep ⟨T, hT, F, hf, n, hn, hr, finite, hx⟩ := h
   exact ⟨T, le T hT, F, hf, n, hn, hr, finite, hx⟩
 
-theorem Ra_pc_local_d.inside_l {k : M.Models KP} {ω A C c x : M.Domain}
-    (h : Ra_pc_local_d k ω A C c x) (tr : M.TransitiveSet C) : M.mem c C ∧ M.mem x C := by
+theoremₛ Ra_pc_local_d.inside_l {k} {ω A C c x}
+    (h) (tr : M.TransitiveSet C) : M.mem c C ∧ M.mem x C := by
   obtain_dep ⟨T, hT, F, _, n, _, r, _, hx⟩ := h
   obtain_dep ⟨_, hc, hv, _, _⟩ := r.at_l hx
   exact ⟨tr T hT c hc, tr T hT x hv⟩
 
-private theorem ra_pc_row_l {A F G T U p : M.Domain} (h : Ra_pc_cert_d A F T)
+private theoremₛ ra_pc_row_l {A F G T U p} (h : Ra_pc_cert_d A F T)
     (t : M.MemberSubset T U) (f : M.MemberSubset F G) (hp : M.mem p F) :
     ∃ n, M.mem n U ∧ ∃ c, M.mem c U ∧ ∃ x, M.mem x U ∧
       Rd_triple_d p n c x ∧ KP.N0_d n ∧ Ra_pc_step_d A U G n c x := by
@@ -36,9 +36,9 @@ private theorem ra_pc_row_l {A F G T U p : M.Domain} (h : Ra_pc_cert_d A F T)
   exact ⟨n, t n hn, c, t c hc, x, t x hx, tag, on, s.mono_l t f⟩
 
 /-- 两张行表在原层内合并，原有行的高度、码及值均保持原样。 -/
-private theorem ra_pc_union_l (Z : M.Models ZF) {ω A a C F G T U : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ ra_pc_union_l (Z : M.Models ZF) {ω A a C F G T U} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (ht : M.mem T C) (hu : M.mem U C)
-    (h : Ra_pc_cert_d A F T) (g : Ra_pc_cert_d A G U)
+    (h) (g : Ra_pc_cert_d A G U)
     (ff : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω F) (fg : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω G) :
     ∃ V H, M.mem V C ∧ Ra_pc_cert_d A H V ∧ Finite_d (kp_pair_l (ZF.modelsKP Z)) ω H ∧
       M.MemberSubset F H ∧ M.MemberSubset G H := by
@@ -60,9 +60,7 @@ private theorem ra_pc_union_l (Z : M.Models ZF) {ω A a C F G T U : M.Domain} (h
     (ra_pc_row_l h tv' f) (ra_pc_row_l g uv e)⟩, by balance [ZF.finite_union_l] , f, e⟩
 
 /-- 在原层里增加一行。新增规则可读取旧表中严格较低的行。 -/
-private theorem ra_pc_append_l (Z : M.Models ZF) {ω A a C F T n c x : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (ht : M.mem T C)
-    (h : Ra_pc_cert_d A F T) (ff : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω F)
+private theoremₛ ra_pc_append_l (Z) {ω A a C F T n c x} (hw oa hC ht h ff)
     (on : KP.N0_d n) (hc : M.mem c C) (hx : M.mem x C)
     (L : List M.Domain) (hL : ∀ p ∈ L, M.mem p C)
     (step : ∀ V G, M.MemberSubset T V → M.MemberSubset F G →
@@ -97,8 +95,7 @@ private theorem ra_pc_append_l (Z : M.Models ZF) {ω A a C F T n c x : M.Domain}
   exact ⟨V, hv, G, hGV, n, hnV, cert, by balance [ZF.finite_insert_l] ,
     r, (insert r).mpr (.inr rfl), hr⟩
 
-theorem ra_pc_leaf_local_l (Z : M.Models ZF) {ω A a C b X : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (ob : M.IsOrdinal b) (hX : Ja_value_d A b X)
+theoremₛ ra_pc_leaf_local_l (Z) {ω A a C b X} (hw oa hC) (ob : M.IsOrdinal b) (hX : Ja_value_d A b X)
     (xC : M.mem X C) : ∃ c, Ra_pc_local_d (ZF.modelsKP Z) ω A C c X := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -123,8 +120,7 @@ theorem ra_pc_leaf_local_l (Z : M.Models ZF) {ω A a C b X : M.Domain} (hw : M.I
   · intro V _ _ _ inside
     exact .inl ⟨b, inside b (by simp), H, inside H (by simp), ⟨e, inside e (by simp), he, hc⟩, hHist⟩
 
-theorem ra_pc_cut_local_l (Z : M.Models ZF) {ω A a C c x y : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (h : Ra_pc_local_d (ZF.modelsKP Z) ω A C c x)
+theoremₛ ra_pc_cut_local_l (Z) {ω A a C c x y} (hw oa hC) (h : Ra_pc_local_d (ZF.modelsKP Z) ω A C c x)
     (cut : Ra_cut_d A x y) : ∃ d, Ra_pc_local_d (ZF.modelsKP Z) ω A C d y := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
@@ -132,7 +128,7 @@ theorem ra_pc_cut_local_l (Z : M.Models ZF) {ω A a C c x y : M.Domain} (hw : M.
   have ⟨cC, xC⟩ := h.inside_l (ja_value_trans_l K hC)
   have yC := cl.2 x xC y cut
   obtain_dep ⟨T, hT, F, _, n, nT, hf, ff, hx⟩ := h
-  obtain_dep ⟨z, hz⟩ := KP.exists_successor k n
+  obtainₛ z, hz := ⟪succₛ(n)⟫
   obtain_dep ⟨t, ht⟩ := num_exists_l k 14
   have tC := ja_natural_mem_l Z hC xC (num_natural_l k.1 ht)
   obtain_dep ⟨d, hd⟩ := (kp_pair_l k).total t c
@@ -143,8 +139,7 @@ theorem ra_pc_cut_local_l (Z : M.Models ZF) {ω A a C c x y : M.Domain} (hw : M.
         (show Pc_read_d F z c x from ⟨n, hz.predecessor_mem, hx⟩).mono_l fg, cut⟩))⟩
 
 /-- 原有限基的一个运算在同一层内合并三个子推导。 -/
-theorem ra_pc_apply_local_l (Z : M.Models ZF) {ω A a C c d e u v w x : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (f : Rd_sym)
+theoremₛ ra_pc_apply_local_l (Z) {ω A a C c d e u v w x} (hw oa hC) (f : Rd_sym)
     (h : Ra_pc_local_d (ZF.modelsKP Z) ω A C c u) (g : Ra_pc_local_d (ZF.modelsKP Z) ω A C d v)
     (j : Ra_pc_local_d (ZF.modelsKP Z) ω A C e w) (val : Rd_fun_d f u v w x) :
     ∃ p, Ra_pc_local_d (ZF.modelsKP Z) ω A C p x := by

@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ n D f f' : M.Domain}
+theoremₛ Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ n D f f'}
     (maps : Ea_maps_d ω κ X π σ) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (hY : M.TransitiveSet Y) (hN' : M.TransitiveSet N')
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
@@ -62,15 +62,10 @@ theorem Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' �
   exact eq.symm ▸ hff''
 
 /-- 两图搬运相同的成员编码，故在有限 κ 幂子集值函数上也相同。 -/
-theorem Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ n m D E f f' : M.Domain}
-    (maps : Ea_maps_d ω κ X π σ) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (hY : M.TransitiveSet Y) (hN' : M.TransitiveSet N')
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
-    (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁) (hσ : Smap_d I ω b b' N N' σ)
-    (hκπ : Rd_entry_d κ κ' π) (hκσ : Rd_entry_d κ κ' σ)
-    (hnω : M.mem n ω) (hmω : M.mem m ω) (hd : Ep_space_d κ n D) (he : Ep_space_d κ m E)
-    (hfX : M.mem f X) (fn : Fn0_d D X f) (bound : ∀ t B, Rd_entry_d t B f → M.MemberSubset B E)
-    (hff : Rd_entry_d f f' π) : Rd_entry_d f f' σ := by
+theoremₛ Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' π σ n m D E f f'}
+    (maps source owner hY hN' hm hn hπ h₀ h₁ hσ hκπ hκσ hnω) (hmω : M.mem m ω) (hd : Ep_space_d κ n D) (he : Ep_space_d κ m E)
+    (hfX) (fn : Fn0_d D X f) (bound : ∀ t B, Rd_entry_d t B f → M.MemberSubset B E)
+    (hff) : Rd_entry_d f f' σ := by
   have sub : Ea_subset_d ω κ X N := by
     intro n D A hn hd bound hA
     obtain_dep ⟨A', _, hAA⟩ := hπ.1.1.2.2 A hA

@@ -12,8 +12,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_reset_native_d.iteration_l
-    {ω c₀ X₀ R₀ o C₀ S₀ γ Bγ A x : M.Domain} {v : Fin 29 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_reset_native_d.iteration_l
+    {ω c₀ X₀ R₀ o C₀ S₀ γ Bγ A x} {v} {a}
     (h : Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A v a)
     (hN : (smdl_structure_l I (R := v 1) h.model.2.1).Models KP)
     (nc : Nonempty {x : (smdl_structure_l I (R := v 1) h.model.2.1).Domain //

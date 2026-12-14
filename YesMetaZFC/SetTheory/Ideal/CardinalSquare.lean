@@ -23,7 +23,7 @@ set_predicate Oc_card_square_d / oc_card_square_m (ℓ ν F) in M using I :=
       ∃ D, Formula.satisfies_orderedPairMem_iff(β, D, F) ∧ ∀ x, x ∈ D ↔ x ∈ C ∧ x ∈ β⟫
 
 /-- 正则基数上的闭无界集具有该基数的序型。 -/
-theorem oc_club_rank_l (h : M.Models ZF) {ν D} (vr : M.IsRegularCardinal I ν) (dd : Oc_club_d ν D) :
+theoremₛ oc_club_rank_l (h : M.Models ZF) {ν D} (vr : M.IsRegularCardinal I ν) (dd : Oc_club_d ν D) :
     ∃ r, Or_subset_rank_d I D ν r := by
   let vo := vr.isCardinal.1
   obtain ⟨θ, r, rank⟩ := or_subset_rank_l I h vo dd.1.1
@@ -37,13 +37,13 @@ theorem oc_club_rank_l (h : M.Models ZF) {ν D} (vr : M.IsRegularCardinal I ν) 
   · exact (KP.mem_irrefl_d (ZF.modelsKP h) ν (sub ν gt)).elim
 
 /-- 闭无界集的非零极限秩恰落在一个积点上。 -/
-theorem oc_club_rank_acc_l (h : M.Models ZF) {ν D r β η} (vo : M.IsOrdinal ν)
-    (dd : Oc_club_d ν D) (rank : Or_subset_rank_d I D ν r) (be : M.PairMember I β η r)
+theoremₛ oc_club_rank_acc_l (h) {ν D r β η} (vo : M.IsOrdinal ν)
+    (dd) (rank : Or_subset_rank_d I D ν r) (be : M.PairMember I β η r)
     (lim : M.IsLimitOrdinal η) : Oc_acc_d D β := by
   let K := ZF.modelsKP h
   let rf := rank.2.1.1.1
   have bo := vo.mem (dd.1.1 β (rf.input_mem_of_pairMember be))
-  obtain ⟨R, rr⟩ := KP.intersection_exists_d K D β
+  obtainₛ R, rr := ⟪z ∈ D | z ∈ β⟫
   have later x (xr : M.mem x R) : ∃ y, M.mem y R ∧ M.mem x y := by
     obtain ⟨xd, xb⟩ := (rr x).mp xr
     obtain ⟨i, iv, xi⟩ := rf.2.2 x xd
@@ -51,7 +51,7 @@ theorem oc_club_rank_acc_l (h : M.Models ZF) {ν D r β η} (vo : M.IsOrdinal ν
     obtain ⟨y, yd, yb, yj⟩ := (rank.2.2 β η be j).mp je
     obtain ⟨x', _, x'y, x'i⟩ := (rank.2.2 y j yj i).mp ij
     exact ⟨y, (rr y).mpr ⟨yd, yb⟩, rank.2.1.1.2 x' x i x'i xi ▸ x'y⟩
-  obtain ⟨U, uu⟩ := KP.exists_union K R
+  obtainₛ U, uu := ⟪⋃R⟫
   have uβ : M.MemberSubset U β := fun x xu =>
     ((uu x).mp xu).elim fun y ⟨yr, xy⟩ => bo.transitive y ((rr y).mp yr).2 x xy
   have uo := bo.of_transitive_subset uβ (fun y yu x xy => by
@@ -73,7 +73,7 @@ theorem oc_club_rank_acc_l (h : M.Models ZF) {ν D r β η} (vo : M.IsOrdinal ν
   · exact (KP.mem_irrefl_d K β (uβ β bu)).elim
 
 /-- 即使外部宇宙增加了闭无界集，保持真实后继基数的短平方序列仍不可能获得贯穿。 -/
-theorem oc_card_square_no_thread_l (Z : M.Models ZFC) {ω ℓ ν F D} (hw : M.IsOmega ω)
+theoremₛ oc_card_square_no_thread_l (Z : M.Models ZFC) {ω ℓ ν F D} (hw : M.IsOmega ω)
     (li : M.IsInfiniteCardinal I ω ℓ) (sc : M.IsCardinalSuccessor I ν ℓ)
     (short : ∀ β C, M.PairMember I β C F → ∃ θ r, M.MemberSubset θ ℓ ∧ Or_subset_rank_d I C θ r) :
     ¬ Oc_square_thread_d I ν F D := by

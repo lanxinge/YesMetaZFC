@@ -18,7 +18,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 自动选取同一个 N，同时支持地阶段主条件和所有泛型中的后继主条件选择。 -/
-theorem ng_next_master_l {ω A Q T p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
+theoremₛ ng_next_master_l {ω A Q T p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)
     (hA : M.CardinalLessOrEqual I A ω) (hp : M.mem p B) (hpz : p ≠ z)
     (hQ : Name_d M B Q) (hT : Name_d M B T)
     (hNext : Forces_d M B R z (proper_exists_m .newest (.bound 1)) (ord_env_l M Q T) p) :
@@ -32,8 +32,8 @@ theorem ng_next_master_l {ω A Q T p} (hω : M.IsOmega ω) (hP : Proper_d I ω B
           Qval_d M B R z U Q D ∧ Qval_d M B R z U T V ∧
           ∀ r, r ∈ Z → r ∈ D → ∃ s, Below_d E D V D s r ∧ Mstr_d E D V D Z s := by
   obtain_dep ⟨w, X, C, hNames⟩ := pr_name_exists_l O hZFC hQ hT hp hpz hNext
-  obtain ⟨A₁, hA₁⟩ := KP.exists_insert (ZF.modelsKP hZF) A w
-  obtain ⟨A₂, hA₂⟩ := KP.exists_insert (ZF.modelsKP hZF) A₁ C
+  obtainₛ A₁, hA₁ := ⟪A ∪ {w}⟫
+  obtainₛ A₂, hA₂ := ⟪A₁ ∪ {C}⟫
   have hA₂c := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hA hA₁) hA₂
   obtain_dep ⟨χ, H, c, S, N, d, L, q, hχ, hωχ, hH, hM, hS, hEl, ha, hn, hqp, hm, hg⟩ :=
     ng_hchi_hull_l O hZFC hω hP hA₂c hp hpz

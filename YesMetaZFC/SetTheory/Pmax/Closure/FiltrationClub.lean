@@ -12,22 +12,22 @@ variable {M : Structure.{u}}
 set_predicate Cl_image_slice_d / cl_image_slice_m (X j θ A) in M using (Extensional M) :=
   ⟪A ⊆ θ ∧ ∀ y ∈ θ, y ∈ A ↔ ∃ x ∈ X, rd_entry0_sat_l(x,y,j)⟫
 
-theorem cl_image_slice_delta_l {n} (X j θ A : Term n) : (cl_image_slice_m X j θ A).IsDelta0 :=
+theoremₛ cl_image_slice_delta_l {n} (X j θ A : Term n) : (cl_image_slice_m X j θ A).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))
 
-theorem Cl_image_slice_d.mem_l {X j θ A : M.Domain} (h : Cl_image_slice_d X j θ A) (y : M.Domain) :
+theoremₛ Cl_image_slice_d.mem_l {X j θ A} (h : Cl_image_slice_d X j θ A) (y : M.Domain) :
     M.mem y A ↔ M.mem y θ ∧ ∃ x, M.mem x X ∧ Rd_entry_d x y j :=
   ⟨fun hy => ⟨h.1 y hy,(h.2 y (h.1 y hy)).mp hy⟩,fun ⟨hy,hx⟩ => (h.2 y hy).mpr hx⟩
 
 private set_predicate Cl_filtration_row_d / cl_filtration_row_m (D L Q G θ i A) in M using (Extensional M) :=
   ⟪∃ X ∈ D, ∃ j ∈ L, rd_entry0_sat_l(i,X,Q) ∧ rd_entry0_sat_l(i,j,G) ∧ Cl_image_slice_d(X,j,θ,A)⟫
 
-private theorem cl_filtration_row_delta_l {n} (D L Q G θ i A : Term n) :
+private theoremₛ cl_filtration_row_delta_l {n} (D L Q G θ i A : Term n) :
     (cl_filtration_row_m D L Q G θ i A).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (cl_image_slice_delta_l ..))))
 
 /-- 在原 KP 中一次收集末端像。源行的载体表、原末腿表和末端序数片段都作为实际集合。 -/
-theorem cl_filtration_images_l (K : M.Models KP) {α D L Q G θ : M.Domain}
+theoremₛ cl_filtration_images_l (K : M.Models KP) {α D L Q G θ}
     (rows : Fn0_d α D Q) (legs : Fn0_d α L G) :
     ∃ U F, Fn0_d α U F ∧
       ∀ i A, Rd_entry_d i A F ↔ M.mem i α ∧
@@ -43,16 +43,9 @@ theorem cl_filtration_images_l (K : M.Models KP) {α D L Q G θ : M.Domain}
   have total i (h : M.mem i α) : ∃ A, ψ.schema.denote ρ i A := by
     obtain_dep ⟨X,xD,ix⟩ := rows.2.1 i h
     obtain_dep ⟨j,jL,ij⟩ := legs.2.1 i h
-    let δ : Delta0UnarySchema 2 := {
-      code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-      delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-    let η : Env M 2 := ⟨Fin.cases X (fun _ => j),fun _ => θ⟩
-    obtain_dep ⟨A,cut⟩ := KP.separation_exists_d K δ η θ
-    have read y : δ.toUnarySchema.denote η y ↔ ∃ x, M.mem x X ∧ Rd_entry_d x y j := by
-      simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
-      rfl
+    obtainₛ A, cut := ⟪y ∈ θ | ∃ x ∈ X, rd_entry0_sat_l(x, y, j)⟫ via₀ K
     refine ⟨A,(sat i A).mpr ⟨X,xD,j,jL,ix,ij,fun y hy => ((cut y).mp hy).1,fun y hy => ?_⟩⟩
-    exact (cut y).trans ((and_iff_right hy).trans (read y))
+    exact (cut y).trans (and_iff_right hy)
   have unique i (_ : M.mem i α) A B (hA : ψ.schema.denote ρ i A) (hB : ψ.schema.denote ρ i B) : A = B := by
     obtain_dep ⟨X,_,j,_,ix,ij,a⟩ := (sat i A).mp hA
     obtain_dep ⟨Y,_,k,_,iy,ik,b⟩ := (sat i B).mp hB
@@ -64,14 +57,14 @@ theorem cl_filtration_images_l (K : M.Models KP) {α D L Q G θ : M.Domain}
   exact ⟨U,F,funF,fun i A => (read i A).trans (and_congr_right fun _ => sat i A)⟩
 
 /-- 满射的全部初段像也在原 KP 工作模型中形成一张实际表。 -/
-theorem cl_filtration_prefix_l (K : M.Models KP) (α θ p : M.Domain) :
+theoremₛ cl_filtration_prefix_l (K) (α θ p : M.Domain) :
     ∃ U F, Fn0_d α U F ∧ ∀ i A, Rd_entry_d i A F ↔ M.mem i α ∧ Cl_image_slice_d i p θ A := by
   let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => p⟩
   have id i y : φ.toBinarySchema.denote ρ i y ↔ i = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain_dep ⟨Q,qf,qread⟩ := co_bounded_graph_l K φ ρ (A := α) (B := α)
     (fun i hi => ⟨i,hi,(id i i).mpr rfl⟩) (fun i _ a b ha hb => ((id i a).mp ha).symm.trans ((id i b).mp hb))
-  obtain_dep ⟨L,hL⟩ := KP.exists_singleton K p
+  obtainₛ L, hL := ⟪{p}⟫
   let ψ : Delta0BinarySchema 1 := {code := closedₛ Formula.extensionalEq (.bound 2) .newest,delta0 := deltaₛ .atom ..}
   let η : Env M 1 := ⟨fun _ => p,fun _ => p⟩
   have const i y : ψ.toBinarySchema.denote η i y ↔ p = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
@@ -92,11 +85,11 @@ theorem cl_filtration_prefix_l (K : M.Models KP) (α θ p : M.Domain) :
 private set_predicate Cl_range_slice_d / cl_range_slice_m (R θ i A) in M :=
   ⟪A ⊆ θ ∧ ∀ y ∈ θ, y ∈ A ↔ rd_entry0_sat_l(i,y,R)⟫
 
-private theorem cl_range_slice_delta_l {n} (R θ i A : Term n) : (cl_range_slice_m R θ i A).IsDelta0 :=
+private theoremₛ cl_range_slice_delta_l {n} (R θ i A : Term n) : (cl_range_slice_m R θ i A).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rd_entry0_delta_l ..)))
 
 /-- 已收集的末腿像关系可直接切出所有序数截面，无须另建阶段载体和箭头表。 -/
-theorem cl_filtration_restrict_l (K : M.Models KP) (α θ R : M.Domain) :
+theoremₛ cl_filtration_restrict_l (K) (α θ R : M.Domain) :
     ∃ U F, Fn0_d α U F ∧ ∀ i A, Rd_entry_d i A F ↔ M.mem i α ∧
       ∀ y, M.mem y A ↔ M.mem y θ ∧ Rd_entry_d i y R := by
   let φ : Delta0BinarySchema 2 := {
@@ -111,12 +104,8 @@ theorem cl_filtration_restrict_l (K : M.Models KP) (α θ R : M.Domain) :
     exact ⟨fun h y => ⟨fun hy => ⟨h.1 y hy,(h.2 y (h.1 y hy)).mp hy⟩,fun hy => (h.2 y hy.1).mpr hy.2⟩,
       fun h => ⟨fun y hy => ((h y).mp hy).1,fun y hy => (h y).trans (and_iff_right hy)⟩⟩
   have total i (_ : M.mem i α) : ∃ A, ψ.schema.denote ρ i A := by
-    let δ : Delta0UnarySchema 2 := {
-      code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
-      delta0 := deltaₛ rd_entry0_delta_l .. }
-    let η : Env M 2 := ⟨Fin.cases i (fun _ => R),fun _ => R⟩
-    obtain_dep ⟨A,cut⟩ := KP.separation_exists_d K δ η θ
-    exact ⟨A,(sat i A).mpr fun y => (cut y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ..)⟩
+    obtainₛ A, cut := ⟪y ∈ θ | rd_entry0_sat_l(i, y, R)⟫ via₀ K
+    exact ⟨A,(sat i A).mpr cut⟩
   have unique i (_ : M.mem i α) A B (hA : ψ.schema.denote ρ i A) (hB : ψ.schema.denote ρ i B) : A = B :=
     K.1.eq_of_same_members A B (fun y => ((sat i A).mp hA y).trans ((sat i B).mp hB y).symm)
   obtain_dep ⟨U,hU⟩ := KP.s1_image_l K ψ ρ α total unique
@@ -143,7 +132,7 @@ structure Cl_filtration_d (K : M.Models KP) (ω κ θ U F : M.Domain) : Prop whe
   cover : ∀ y, M.mem y θ ↔ ∃ i A, Rd_entry_d i A F ∧ M.mem y A
 
 /-- 满射的初段像在原模型内是连续可数滤过。可数性由旧初段的实际注入传给其像。 -/
-theorem cl_prefix_filtration_l (K : M.Models KP) {ω κ θ p : M.Domain}
+theoremₛ cl_prefix_filtration_l (K : M.Models KP) {ω κ θ p}
     (ow : M.IsOrdinal ω) (lim : M.IsLimitOrdinal κ) (height : M.IsHartogsNumber (kp_pair_l K) κ ω)
     (fn : Fn0_d κ θ p) (onto : ∀ y, M.mem y θ → ∃ i, Rd_entry_d i y p) :
     ∃ U F, Cl_filtration_d K ω κ θ U F ∧
@@ -176,12 +165,12 @@ theorem cl_prefix_filtration_l (K : M.Models KP) {ω κ θ p : M.Domain}
 private set_predicate Cl_stage_contains_d / cl_stage_contains_m (U T y j) in M :=
   ⟪∃ B ∈ U, rd_entry0_sat_l(j,B,T) ∧ y ∈ B⟫
 
-private theorem cl_stage_contains_delta_l {n} (U T y j : Term n) :
+private theoremₛ cl_stage_contains_delta_l {n} (U T y j : Term n) :
     (cl_stage_contains_m U T y j).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))
 
 /-- 对一行的每个元素取另一张表中的首个出现位置，再严格界住这份可数索引图。 -/
-private theorem cl_filtration_capture_l (K : M.Models KP) {ω κ θ U T A : M.Domain}
+private theoremₛ cl_filtration_capture_l (K) {ω κ θ U T A}
     (ord : M.IsOrdinal κ) (wκ : M.mem ω κ)
     (bounded : ∀ {f}, Fn0_d ω κ f → ∃ β, M.mem β κ ∧ ∀ i y, Rd_entry_d i y f → M.mem y β)
     (d : Cl_filtration_d K ω κ θ U T) (sub : M.MemberSubset A θ)
@@ -210,7 +199,7 @@ private set_predicate Cl_stage_compare_d / cl_stage_compare_m (U V F G D κ i j)
       rd_entry0_sat_l(i,A,F) ∧ rd_entry0_sat_l(i,B,G) ∧ rd_entry0_sat_l(j,C,F) ∧
       rd_entry0_sat_l(j,E,G) ∧ A ⊆ E ∧ B ⊆ C⟫
 
-private theorem cl_stage_compare_delta_l {n} (U V F G D κ i j : Term n) :
+private theoremₛ cl_stage_compare_delta_l {n} (U V F G D κ i j : Term n) :
     (cl_stage_compare_m U V F G D κ i j).IsDelta0 :=
   .conj (.mem ..) <| .conj (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..))) <|
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
@@ -219,8 +208,8 @@ private theorem cl_stage_compare_delta_l {n} (U V F G D κ i j : Term n) :
 
 /-- 同时压住两张表的互相捕获索引和指定的序数值表。
     在所得实际 club 上，两套滤过逐行相等，序数值表也封闭于该点。 -/
-theorem cl_filtration_club_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {ω κ θ U V F G D : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ) (lim : M.IsLimitOrdinal κ)
+theoremₛ cl_filtration_club_l (K) (sep : Sep_schema_d M)
+    {ω κ θ U V F G D} (hw : M.IsOmega ω) (wκ lim)
     (bounded : ∀ {α f}, M.mem α κ → Fn0_d α κ f →
       ∃ β, M.mem β κ ∧ ∀ i y, Rd_entry_d i y f → M.mem y β)
     (a : Cl_filtration_d K ω κ θ U F) (b : Cl_filtration_d K ω κ θ V G) (d : Fn0_d κ κ D) :

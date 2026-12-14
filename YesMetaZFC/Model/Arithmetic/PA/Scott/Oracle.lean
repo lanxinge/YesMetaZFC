@@ -19,7 +19,7 @@ noncomputable def ssy_d (A : Structure.{0,0,0,u} signature_m) (X : Nat → Bool)
   ∃ a : num_l A, ∀ i, StdBit.bit_d a i ↔ X i = true
 
 /-- 奇数位全部取一的模型数无法等于任何标准数码。 -/
-theorem marked_nonstd_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) {a : num_l A} {X : Nat → Bool}
+theoremₛ marked_nonstd_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) {a : num_l A} {X : Nat → Bool}
     (bits : ∀ i, StdBit.bit_d a i ↔ Oracle.join_l X (fun _ => true) i=true) : ¬Numeral.Std_d a := by
   rintro ⟨n, rfl⟩
   let j := 2*n+1
@@ -45,7 +45,7 @@ variable (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
 
 include h in
 /-- 相对程序在模型内复用配对、复合与 β 历史。实际查询读取固定参数的位。 -/
-private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X f) :
+private theoremₛ prim_m {X} {f} (hf : Oracle.Prim X f) :
     ∃ (G : B) (R : Rel A), sat_d G R ∧ fun_d R ∧
       ∀ a : num_l A, (∀ i, StdBit.bit_d a i ↔ X i = true) → ∀ i, R a (N i) (N (f i)) := by
   induction hf with
@@ -139,7 +139,7 @@ private noncomputable def cert_m (G : B) (j : Nat) {Γ Δ : SortContext signatur
 private noncomputable def cert_d (R : Rel A) (a x t : num_l A) (j : Nat) : Prop :=
   ∃ p q, Pairing.graph_l x (N j) p ∧ Pairing.graph_l p t q ∧ R a q (N 1)
 
-private theorem cert_sat (G : B) (R : Rel A) (hg : sat_d G R) {Γ Δ : SortContext signature_m}
+private theoremₛ cert_sat (G : B) (R : Rel A) (hg : sat_d G R) {Γ Δ : SortContext signature_m}
     (ρ : Env A Γ (s::s::Δ)) (x t : Term signature_m Γ (s::s::Δ) s) (j : Nat) :
     (cert_m G j x t).satisfies ρ ↔ cert_d R (ρ.freeVal (.there .here)) (x.eval ρ) (t.eval ρ) j := by
   unfold sat_d at hg
@@ -148,7 +148,7 @@ private theorem cert_sat (G : B) (R : Rel A) (hg : sat_d G R) {Γ Δ : SortConte
 
 include h in
 /-- 用较早的正反证书决定标准输入，随后将这个带参数的迹重新编码成一个模型数。 -/
-theorem ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y : Nat → Bool}
+theoremₛ ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y}
     (hx : ssy_d A X) (hy : Oracle.Rec_d X (Oracle.bit_l Y)) : ssy_d A Y := by
   obtain_dep ⟨a,ha⟩ := hx
   obtain_dep ⟨v,hv,ev⟩ := hy

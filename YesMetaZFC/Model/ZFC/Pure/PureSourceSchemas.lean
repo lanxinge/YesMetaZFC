@@ -17,7 +17,7 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory}
 variable {bound free : SetContext}
 
-theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free}
+theoremₛ pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free}
     (hf : Natural h𝒩 first) (hs : Natural h𝒩 second) : Natural h𝒩 (shape.term first second) := by
   induction shape with
   | literal n => exact numeral n
@@ -26,7 +26,7 @@ theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free
   | successor body ih => exact successor ih
   | pairing left right ihl ihr => balance [pairing]
 
-theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
+theoremₛ treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
     (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
     Stable h𝒩 (ObjectFiniteTable.condition entries input output) := by
   apply anyOf
@@ -55,18 +55,18 @@ theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTe
   rw [source, target]
   exact ⟨PureSourceCoding.numeral_natural h𝒩 _, numeral_agrees h𝒩 _⟩
 
-theorem treeTemplate {n : Nat} (program : List (Nat × ObjectTreeTemplate.Template n))
-    {tag output : SetTerm bound free} {inputs : Fin n → SetTerm bound free}
-    (ht : Natural h𝒩 tag) (hi : ∀ i, Natural h𝒩 (inputs i)) (ho : Natural h𝒩 output) :
+theoremₛ treeTemplate {n} (program : List (Nat × ObjectTreeTemplate.Template n))
+    {tag output} {inputs}
+    (ht : Natural h𝒩 tag) (hi : ∀ i, Natural h𝒩 (inputs i)) (ho) :
     Stable h𝒩 (ObjectTreeTemplate.graph program tag inputs output) := by
   apply anyOf
   intro formula hf
   obtain ⟨entry, _, rfl⟩ := List.mem_map.mp hf
   balance [conj, equal, numeral, expression, entry.2.expr]
 
-theorem joinMatrix (kind : SchemaTemplate.Kind) {env : Fin 7 → SetTerm bound free}
-    {n input output : SetTerm bound free} (he : ∀ i, Natural h𝒩 (env i))
-    (hn : Natural h𝒩 n) (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ joinMatrix (kind : SchemaTemplate.Kind) {env}
+    {n input output} (he : ∀ i, Natural h𝒩 (env i))
+    (hn : Natural h𝒩 n) (hi ho) :
     Stable h𝒩 (SchemaJoin.matrix kind env n input output) := by
   apply allOf
   intro formula hf
@@ -84,8 +84,8 @@ theorem joinMatrix (kind : SchemaTemplate.Kind) {env : Fin 7 → SetTerm bound f
     simp only [List.forall_mem_cons]
     exact ⟨numeral 9, hn, he _, ho, fun _ h => nomatch h⟩
 
-theorem join {tag n input output : SetTerm bound free}
-    (ht : Natural h𝒩 tag) (hn : Natural h𝒩 n) (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ join {tag n input output}
+    (ht hn hi ho) :
     Stable h𝒩 (SchemaJoin.condition tag n input output) := by
   apply anyOf
   intro formula hf
@@ -96,22 +96,22 @@ theorem join {tag n input output : SetTerm bound free}
     (natural_cons (successor (pairing (tableBound hn) ho))
       (natural_cons hn (natural_cons hi (natural_cons ho natural_empty))))
 
-theorem kernelMatrix (kind : SchemaTemplate.Kind) {middle n input output : SetTerm bound free}
-    (hm : Natural h𝒩 middle) (hn : Natural h𝒩 n) (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ kernelMatrix (kind) {middle n input output}
+    (hm : Natural h𝒩 middle) (hn hi ho) :
     Stable h𝒩 (SchemaKernelJoin.matrix kind middle n input output) := by
   apply conj (join (numeral _) hn hi hm) (horn _ (node 0 ?_))
   simp only [List.forall_mem_cons]
   exact ⟨hm, ho, fun _ h => nomatch h⟩
 
-theorem kernel (kind : SchemaTemplate.Kind) {n input output : SetTerm bound free}
-    (hn : Natural h𝒩 n) (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ kernel (kind) {n input output}
+    (hn hi ho) :
     Stable h𝒩 (SchemaKernelJoin.condition kind n input output) :=
   ternary (SchemaKernelJoin.template kind)
     (quantify 1 (successor (fvar _)) (kernelMatrix kind (bvar _) (fvar _) (fvar _) (fvar _))) hn hi ho
 
-theorem packetMatrix (tag : Nat) (kind : SchemaTemplate.Kind) {env : Fin 3 → SetTerm bound free}
-    {packet output : SetTerm bound free} (he : ∀ i, Natural h𝒩 (env i))
-    (hp : Natural h𝒩 packet) (ho : Natural h𝒩 output) :
+theoremₛ packetMatrix (tag : Nat) (kind) {env}
+    {packet output} (he : ∀ i, Natural h𝒩 (env i))
+    (hp : Natural h𝒩 packet) (ho) :
     Stable h𝒩 (SchemaPacket.matrix tag kind env packet output) := by
   apply allOf
   intro formula hf
@@ -123,7 +123,7 @@ theorem packetMatrix (tag : Nat) (kind : SchemaTemplate.Kind) {env : Fin 3 → S
   · balance [equal, he, pattern]
   · balance [kernel, he]
 
-theorem packet {input output : SetTerm bound free} (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ packet {input output} (hi ho) :
     Stable h𝒩 (SchemaPacket.condition input output) := by
   apply anyOf
   intro formula hf
@@ -132,7 +132,7 @@ theorem packet {input output : SetTerm bound free} (hi : Natural h𝒩 input) (h
     (quantify 3 (fvar _) (packetMatrix entry.1 entry.2 (fun _ => bvar _) (fvar _) (fvar _)))
     (successor (tableBound hi)) hi ho
 
-theorem baseAxiom {input output : SetTerm bound free} (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ baseAxiom {input output} (hi ho) :
     Stable h𝒩 (BaseAxiomPacket.condition input output) := by
   apply anyOf
   intro formula hf
@@ -141,10 +141,10 @@ theorem baseAxiom {input output : SetTerm bound free} (hi : Natural h𝒩 input)
   · balance [treeTable]
   · balance [packet]
 
-theorem axiomCondition {input output : SetTerm bound free} (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
+theoremₛ axiomCondition {input output} (hi ho) :
     Stable h𝒩 (ReducedAxiomNumber.condition input output) := by balance [disj, baseAxiom, treeTable]
 
-theorem axiomTest : PureSourceHorn.UnaryAgreement h𝒩 ReducedAxiomNumber.localTest.condition := by
+theoremₛ axiomTest : PureSourceHorn.UnaryAgreement h𝒩 ReducedAxiomNumber.localTest.condition := by
   balance [binaryTest, axiomCondition, fvar, intrinsic_zfc_arithmetic_support.contains_successor]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceSchemas

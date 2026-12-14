@@ -9,7 +9,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 任意有限参数的检查名力迫证书沿实际回嵌反射，包括名称的存在量词。 -/
-theorem co_checked_force_collapse_l (Z : M.Models ZF) {ω K H c d R S f : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_checked_force_collapse_l (Z : M.Models ZF) {ω K H c d R S f : M.Domain} (hw : M.IsOmega ω)
     {I : kpair_convention_l.Interpretation M} (src : Smem_d I c K R) (dst : Smem_d I d H S)
     (map : Smap_d I ω c d K H f)
     (eL : Extensional (smdl_structure_l I (R := R) src.1.2.1))
@@ -47,11 +47,11 @@ theorem co_checked_force_collapse_l (Z : M.Models ZF) {ω K H c d R S f : M.Doma
   exact read
 
 /-- 旧参数沿同一个弱地面泛型求值，使用原外部良基名称语义。 -/
-theorem co_checked_force_eval_l {L : Structure.{u}} (kp : L.Models KP) (sep : Sep_schema_d L)
+theoremₛ co_checked_force_eval_l {L : Structure.{u}} (kp : L.Models KP) (sep : Sep_schema_d L)
  (wf : _root_.WellFounded L.mem)
     {Q T z p : L.Domain} (O : Cond_order_d L Q T z)
     {U : L.Domain → Prop} (g : Generic_d L Q T z U) (pg : U p)
-    {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (v : Fin n → L.Domain)
+    {n} (φ closed) (v : Fin n → L.Domain)
     (force : ∃ t : Fin n → L.Domain, (∀ i, Check_d L p (v i) (t i)) ∧ Forces_d L Q T z φ ⟨t,fun _ => Q⟩ p)
     (a : L.Domain) :
     let E := ext_structure_l (il_weak_names_l kp wf Q) U

@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.FiniteSupport.DirectUnion
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.CCC.Predense
 import YesMetaZFC.Model.Forcing.Iteration.Fusion.Countable
 
@@ -47,7 +47,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- 前缀相容且尾部坐标不交的两个有限支撑条件相容；只需原 ZF。 -/
-theorem row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
+theoremₛ row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e)
     (hω : M.IsOmega ω)
     (hS : Row_system_supp_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) false ω F)
@@ -57,16 +57,12 @@ theorem row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
     (hcmp : Row_cmp_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R p q) :
     Cmp_d M D V D p q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 5 := ((((⟨fun _ => α, fun _ => α⟩ : Env M 1).push B).push R).push F).push H
-  let φ : UnarySchema 5 := { code := closedₛ row_amalgam_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ γ : φ.denote ρ γ ↔ Row_amalgam_d I α B R F H γ := readₛ row_amalgam_sat_l I hZF.1 _ _ _ _ _ _ _
-  have all : ∀ γ, M.mem γ δ → φ.denote ρ γ := by
+  have all : ∀ γ, M.mem γ δ → Row_amalgam_d I α B R F H γ := by
     intro θ hθ
-    apply (h.conditions.1.mem hθ).induction (fun γ => φ.denote ρ γ)
-    · obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ.neg ρ θ
-      exact ⟨C, fun γ => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC γ⟩
+    refine (h.conditions.1.mem hθ).induction (Row_amalgam_d I α B R F H) ?_ ?_
+    · obtainₛ C, hC := ⟪γ ∈ θ | ¬ Row_amalgam_d(α, B, R, F, H, γ)⟫ using I
+      exact ⟨C, hC⟩
     · intro γ hγo ih
-      apply (hφ γ).mpr
       intro D V p q hD hV hp hq hαγ hdis hcmp
       have hs := h.stages γ D V hD hV
       have hγ := (h.conditions.2.2 γ).mpr ⟨D, hD⟩
@@ -75,7 +71,7 @@ theorem row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
         ⟨hr.graph, fun i s => ⟨fun hh => ⟨hr.domain i s hh, hh⟩, And.right⟩⟩
       obtain_dep ⟨P, hP, hPf⟩ := hS γ D hD p hp
       obtain_dep ⟨Q, hQ, hQf⟩ := hS γ D hD q hq
-      obtain_dep ⟨T, hT⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) P Q
+      obtainₛ T, hT := ⟪P ∪ Q⟫
       have hTf := ZF.finite_union_l I hZF hω hPf hQf hT
       have hTγ : M.MemberSubset T γ := fun i hi => ((hT i).mp hi).elim
         (fun hi => (hP i).mp hi |>.elim fun s hs' => (hs.rows p hp).domain i s hs')
@@ -132,7 +128,7 @@ theorem row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
           obtain_dep ⟨b', hbE, hbb⟩ := link.restrict b hb
           obtain_dep ⟨a₀, b₀, ha₀, hb₀, hc₀⟩ := hc
           have hc' : Row_cmp_d I α B R a b' := ⟨a₀, b₀, ha₀, hbb.trans hb₀ hαm, hc₀⟩
-          obtain_dep ⟨r, hra, hrb⟩ := (hφ m).mp (ih m hmγ) E W a b' hE hW haE hbE hαm
+          obtain_dep ⟨r, hra, hrb⟩ := ih m hmγ E W a b' hE hW haE hbE hαm
             (fun i s t hi hj => hd i s t hi ((hbb.2 i t).mp hj).2) hc'
           obtain_dep ⟨s, hsp⟩ := row_splice_exists_l M hZF m r b
           obtain_dep ⟨hsD, hsb, hsr⟩ := link.splice b b' r s hb hbb hra.1 hrb hsp
@@ -154,7 +150,7 @@ theorem row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
         · exact join hp hq
             (lower (fun i s hi => (hT i).mpr (Or.inl ((hP i).mpr ⟨s, hi⟩)))
               (fun s hs => hpm ⟨s, hs⟩)) hdis hcmp
-  exact (hφ β).mp (all β ((h.conditions.2.2 β).mpr ⟨D, hD⟩)) D V p q hD hV hp hq hαβ hdis hcmp
+  exact all β ((h.conditions.2.2 β).mpr ⟨D, hD⟩) D V p q hD hV hp hq hαβ hdis hcmp
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Amalgamation
@@ -180,13 +176,13 @@ set_predicate Row_tail_bound_d / row_tail_bound_m (α p k) in M using I :=
   ⟪∃ D, row_tail_sat_l(α, p, D) ∧ Formula.satisfies_cardinalLessOrEqual_iff(D, k)⟫
 
 
-theorem row_tail_exists_l (hZF : M.Models ZF) (α p : M.Domain) : ∃ D, Row_tail_d α p D := by
+theoremₛ row_tail_exists_l (hZF : M.Models ZF) (α p : M.Domain) : ∃ D, Row_tail_d α p D := by
   obtain_dep ⟨S, hS⟩ := coord_exists_l M hZF p
-  obtain_dep ⟨D, hD⟩ := KP.difference_exists_d (ZF.modelsKP hZF) α S
+  obtainₛ D, hD := ⟪z ∈ S | z ∉ α⟫
   exact ⟨D, fun i => (hD i).trans (and_congr_left fun _ => hS i)⟩
 
 /-- 把一个已有尾坐标移入新前缀，尾支撑大小严格减少一个。 -/
-theorem row_tail_delete_l (hZF : M.Models ZF) {α β p n s i}
+theoremₛ row_tail_delete_l (hZF) {α β p n s i}
     (hs : M.SuccessorOf s n) (hαβ : M.MemberSubset α β) (hiβ : M.mem i β) (hiα : ¬ M.mem i α)
     (hi : ∃ v, Entry_d M i v p)
     (hp : Row_tail_bound_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α p s) :
@@ -196,7 +192,7 @@ theorem row_tail_delete_l (hZF : M.Models ZF) {α β p n s i}
   obtain_dep ⟨E, hE⟩ := ZF.erase_set_l hZF i D
   obtain_dep ⟨f, hf⟩ := ZF.delete_bound_l I hZF hs hd ((hD i).mpr ⟨hi, hiα⟩) hE
   obtain_dep ⟨T, hT⟩ := row_tail_exists_l hZF β p
-  obtain ⟨g, hg⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset T E from fun j hj => by
+  obtainₛ g, hg := ⟪T ↪ E⟫ using I via (fun j hj => by
     obtain ⟨hj, hjβ⟩ := (hT j).mp hj
     exact (hE j).mpr ⟨(hD j).mpr ⟨hj, fun hjα => hjβ (hαβ j hjα)⟩, fun he => hjβ (he ▸ hiβ)⟩)
   exact ⟨T, hT, ZF.exists_compositionInjection hZF I hg hf⟩

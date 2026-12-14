@@ -10,7 +10,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 实际条件从同一原链实数生成零值，经本身的 Ulam 调度和共同坍塌，
     在原载体内将第一个完整后继值写回原递归图。 -/
-theorem cl_descending_initial_tape_l {ω Ω z E : M.Domain}
+theoremₛ cl_descending_initial_tape_l {ω Ω z E}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →

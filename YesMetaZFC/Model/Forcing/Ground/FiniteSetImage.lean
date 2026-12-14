@@ -12,9 +12,9 @@ open SetTheory SetTheory.InnerModel
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-theorem image_finite_set_iff_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain → N.Domain)
+theoremₛ image_finite_set_iff_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {ω X : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) :
+    {ω X} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) :
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω X ↔ Finite_d (kp_pair_l (ZF.modelsKP W)) (e ω) (e X) := by
   let k := ZF.modelsKP Z
   let l := ZF.modelsKP W

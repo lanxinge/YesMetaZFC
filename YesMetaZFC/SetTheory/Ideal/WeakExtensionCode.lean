@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 包含传递地面与接受集的背景模型能求出全部地面名字的实际值。
     名字域由地面相对化公式分离，递归图逐点读回外部弱扩张。 -/
-theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
+theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
     (trans : M.TransitiveSet N) (wf : _root_.WellFounded M.mem)
     (kN : (smdl_structure_l I (R := R) ground.1.2.1).Models KP)
     (Q : (smdl_structure_l I (R := R) ground.1.2.1).Domain) :
@@ -77,7 +77,7 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
         have e := (edges.read a.val t.val).mpr ⟨ha,ht,b.val,hb,(pair a b t).mp ab⟩
         exact ⟨v,((ev.graph_l.2 _ _ ty).2.2 v).mpr ⟨a.val,ha,e,av⟩,by balance [ih, entry_descent_l]⟩
   have empty : ∃ t, Name_d L Q t := by
-    obtain_dep ⟨t,ht⟩ := KP.exists_empty kN
+    obtainₛ t, ht := ⟪∅[L]⟫
     exact ⟨t,name_empty_l L (KP.exists_pair kN) Q t ht⟩
   have read := ext_iff_l L wL (ground_setlike_l L) Q empty G
   have hall (x : E.Domain) : ∃ y, M.mem y D ∧ ground_map_l M wf y = x.val := by
@@ -101,7 +101,7 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
   obtain ⟨x⟩ := E.nonempty
   obtain_dep ⟨c₀,R₀,model,rel⟩ := smdl_membership_l I Z (X := D) ⟨j x,(spec x).1⟩
   have size ν (on : M.IsOrdinal ν) (h : M.CardinalLessOrEqual I N ν) : M.CardinalLessOrEqual I D ν := by
-    obtain_dep ⟨i,inj⟩ := ZF.exists_inclusionInjection Z I inside
+    obtainₛ i, inj := ⟪S ↪ N⟫ using I via inside
     obtain_dep ⟨g,gg⟩ := h
     exact ZF.ordinal_image_bound_l I Z on (ZF.exists_compositionInjection Z I inj gg)
       (fn0_function_l (ZF.modelsKP Z) ev.function) ev.onto

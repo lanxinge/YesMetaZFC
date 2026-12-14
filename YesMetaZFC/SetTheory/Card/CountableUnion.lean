@@ -14,14 +14,14 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- κ 个大小不超过 κ 的集合，其并可单射到 κ×κ；不预设 κ 为基数。 -/
-theorem union_bound_l (hZFC : M.Models ZFC) {κ A U W : M.Domain}
+theoremₛ union_bound_l (hZFC : M.Models ZFC) {κ A U W}
     (hA : M.CardinalLessOrEqual I A κ) (hU : M.IsUnionOf U A)
     (hc : ∀ T, M.mem T A → M.CardinalLessOrEqual I T κ)
     (hW : M.IsCartesianProduct I W κ κ) : M.CardinalLessOrEqual I U W := by
   obtain ⟨f, hf⟩ := hA
   let hZF := models_zf_l hZFC
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I U κ
-  obtain ⟨K, hK⟩ := ZF.exists_powerSet hZF P
+  obtainₛ P, hP := ⟪U × κ⟫ using I
+  obtainₛ K, hK := ⟪𝒫(P)⟫
   let φ : BinarySchema 1 := { code := closedₛ Formula.isInjectionFromTo 𝒞 .newest (.bound 1) (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have hφ T j : φ.denote ρ T j ↔ M.IsSetInjectionFromTo I j T κ :=
@@ -68,12 +68,11 @@ theorem union_bound_l (hZFC : M.Models ZFC) {κ A U W : M.Domain}
   exact ⟨H, hinj⟩
 
 /-- κ 小集合族的成员均为 κ 小时，其并仍为 κ 小。 -/
-theorem infinite_union_l (hZFC : M.Models ZFC) {ω κ A U : M.Domain} (hω : M.IsOmega ω)
+theoremₛ infinite_union_l (hZFC) {ω κ A U} (hω : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal I ω κ)
-    (hA : M.CardinalLessOrEqual I A κ) (hU : M.IsUnionOf U A)
-    (hc : ∀ T, M.mem T A → M.CardinalLessOrEqual I T κ) : M.CardinalLessOrEqual I U κ := by
+    (hA hU hc) : M.CardinalLessOrEqual I U κ := by
   let hZF := models_zf_l hZFC
-  obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I κ κ
+  obtainₛ W, hW := ⟪κ × κ⟫ using I
   obtain ⟨F, hF⟩ := union_bound_l I hZFC hA hU hc hW
   have hωc := ZF.omega_cardinal_l I hZF hω
   obtain ⟨J, hJ⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
@@ -81,22 +80,22 @@ theorem infinite_union_l (hZFC : M.Models ZFC) {ω κ A U : M.Domain} (hω : M.I
   balance [ZF.exists_compositionInjection]
 
 /-- 可数集合族的可数并是 κ=ω 的实例。 -/
-theorem countable_union_l (hZFC : M.Models ZFC) {ω A U : M.Domain} (hω : M.IsOmega ω)
-    (hA : M.CardinalLessOrEqual I A ω) (hU : M.IsUnionOf U A)
+theoremₛ countable_union_l (hZFC) .. (hω)
+    (hA : M.CardinalLessOrEqual I A ω) (hU)
     (hc : ∀ T, M.mem T A → M.CardinalLessOrEqual I T ω) : M.CardinalLessOrEqual I U ω := by
   let hZF := models_zf_l hZFC
-  obtain ⟨F, hF⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ F, hF := ⟪idₛ(ω)⟫ using I
   exact infinite_union_l I hZFC hω ⟨ZF.omega_cardinal_l I hZF hω, F, hF.1⟩ hA hU hc
 
 /-- 可定义小纤维覆盖的基数界：纤维集合及其编号函数自动由分离与替换构造。 -/
-theorem cover_bound_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
-    {J X κ W} (hJ : M.CardinalLessOrEqual I J κ) (hW : M.IsCartesianProduct I W κ κ)
+theoremₛ cover_bound_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
+    {J X κ W} (hJ : M.CardinalLessOrEqual I J κ) (hW)
     (hc : ∀ i, M.mem i J → ∀ D, (∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x) →
       M.CardinalLessOrEqual I D κ)
     (ht : ∀ x, M.mem x X → ∃ i, M.mem i J ∧ φ.denote ρ i x) : M.CardinalLessOrEqual I X W := by
   let hZF := models_zf_l hZFC
   obtain_dep ⟨P, _, f, hf, he⟩ := ZF.fiber_function_l I hZF φ ρ J X
-  obtain ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hf.1 hf.2.1
+  obtainₛ A, hA := ⟪ranₛ(f)⟫
   have hfun : M.IsSetFunctionFromTo I f J A := ⟨hf.1, hf.2.1, fun i hi => by
     obtain_dep ⟨D, _, hiD⟩ := hf.2.2 i hi
     exact ⟨D, (hA D).mpr ⟨i, hiD⟩, hiD⟩⟩
@@ -119,16 +118,16 @@ theorem cover_bound_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ : Env 
   · obtain ⟨i, hiD⟩ := (hA D).mp hD
     balance [hc, hf.input_mem_of_pairMember, hs]
 
-theorem countable_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω)
-    {n} (φ : BinarySchema n) (ρ : Env M n) {J X}
+theoremₛ countable_cover_l (hZFC) .. (hω)
+    {n} (φ ρ) {J X}
     (hJ : M.CardinalLessOrEqual I J ω)
     (hc : ∀ i, M.mem i J → ∀ D, (∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x) →
       M.CardinalLessOrEqual I D ω)
-    (ht : ∀ x, M.mem x X → ∃ i, M.mem i J ∧ φ.denote ρ i x) : M.CardinalLessOrEqual I X ω := by
+    (ht) : M.CardinalLessOrEqual I X ω := by
   let hZF := models_zf_l hZFC
-  obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I ω ω
+  obtainₛ W, hW := ⟪ω × ω⟫ using I
   obtain ⟨F, hF⟩ := cover_bound_l I hZFC φ ρ hJ hW hc ht
-  obtain ⟨G, hG⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ G, hG := ⟪idₛ(ω)⟫ using I
   obtain ⟨H, hH⟩ := ZF.countable_product_l I hZF hω ⟨G, hG.1⟩ ⟨G, hG.1⟩ hW
   balance [ZF.exists_compositionInjection]
 

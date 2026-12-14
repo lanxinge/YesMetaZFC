@@ -21,7 +21,7 @@ private noncomputable def nr_layout_m (M : Structure.{u}) (g : Nat → M.Domain)
       (g (b+1+φ.width_l),nr_layout_m M g ψ (b+1+φ.width_l)))
   | _, .ex φ, b => ((g (b+2),nr_layout_m M g φ (b+2)),g (b+1))
 
-private theorem nr_layout_tags_l (g : Nat → M.Domain) {n} (φ : Nr_formula n) (b : Nat) :
+private theoremₛ nr_layout_tags_l (g : Nat → M.Domain) {n} (φ : Nr_formula n) (b : Nat) :
     nr_tags_l M φ (g b) (nr_layout_m M g φ b) = (List.range' b φ.width_l).map g := by
   induction φ generalizing b with
   | bot | dom | edge => rfl
@@ -35,8 +35,8 @@ private theorem nr_layout_tags_l (g : Nat → M.Domain) {n} (φ : Nr_formula n) 
       show φ.width_l+2 = φ.width_l+1+1 from rfl,List.range'_succ,List.map_cons]
 
 /-- 两个原子列、全部子式和证人列，以及指定数量的附加列使用互异的内部自然数。 -/
-theorem nr_layout_exists_l (ext : Extensional M) {ω : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
-    {n} (φ : Nr_formula n) (m : Nat) :
+theoremₛ nr_layout_exists_l (ext : Extensional M) {ω} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
+    {n} (φ) (m : Nat) :
     ∃ (dt rt t : M.Domain) (c : Nr_trace M φ) (extra : List M.Domain), extra.length = m ∧
       (dt :: rt :: (nr_tags_l M φ t c ++ extra)).Nodup ∧
       ∀ s ∈ dt :: rt :: (nr_tags_l M φ t c ++ extra), M.mem s ω := by

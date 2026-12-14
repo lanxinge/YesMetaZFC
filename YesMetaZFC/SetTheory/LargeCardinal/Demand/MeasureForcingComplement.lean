@@ -16,11 +16,11 @@ local_alias "E" => extension_l M Z B R B G
 
 /-- 一次提升完整可数池，使任意使用该池的实际地面树都保有其表示。
     互补树、字母表和节点取原地面的规范名称像。 -/
-theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
-    (hb : G b) {e : M.Domain → (E).Domain} (ei : Function.Injective e)
+theoremₛ rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
+    (hb : G b) {e} (ei : Function.Injective e)
     (ef : ∀ a x, (E).mem x (e a) ↔ ∃ d, M.mem d a ∧ e d = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
-    {ω P S U_t κ θ C J L i Λ H R₀ μ W : M.Domain}
+    {ω P S U_t κ θ C J L i Λ H R₀ μ W}
     (hw : M.IsOmega ω) (oκ : M.IsOrdinal κ) (wκ : M.mem ω κ)
     (hμ : M.mem μ κ)
     (names : M.IsCartesianProduct I S ω B) (power : M.IsPowerSetOf W S)
@@ -69,13 +69,13 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   obtain_dep ⟨D,F,V_t,π,lift,bij,graph,meas⟩ := rq_force_pool_l CM O gen hb ei ef ec hw hμ size pool chart
   obtain_dep ⟨A,J',charts,align⟩ := rq_reindex_charts_l Z ZE e ei ef CE hw hw' chart lift bij graph
   obtain_dep ⟨L',i',words',index',number⟩ := rq_reindex_words_l Z ZE e ei ef hw hw' words index bij
-  obtain_dep ⟨inv,ib,_⟩ := ZF.exists_inverseBijectionWithPairs ZE K bij
+  obtainₛ inv, ib, _ := ⟪invₛ(π)⟫ via bij
   obtain_dep ⟨h,hi⟩ := small
   have sc := ZF.exists_compositionInjection ZE K ib.1 (einj hi)
   -- 同一对配对词域经字母双射重编，故原规模界仍严格低于保持的 θ。
   obtain_dep ⟨A₀,H₀,β,pr,ws,βθ,βle⟩ := budget.words
-  obtain ⟨A₁,pr'⟩ := ZF.exists_cartesianProduct ZE K V_t (e P)
-  obtain_dep ⟨rP,idP⟩ := ZF.exists_identityBijection ZE K (e P)
+  obtainₛ A₁, pr' := ⟪V_t × (e P)⟫ using K
+  obtainₛ rP, idP := ⟪idₛ(e P)⟫ using K
   obtain_dep ⟨u,ui⟩ := ZF.exists_cartesianProductInjection ZE K pr' (epair pr) ib.1 idP.1
   obtain_dep ⟨v,vi⟩ := ZF.exists_cartesianProductInjection ZE K (epair pr) pr' bij.1 idP.1
   obtain_dep ⟨c,cb⟩ := ZF.equinumerous_of_cardinalLessOrEqual ZE K ⟨u,ui⟩ ⟨v,vi⟩
@@ -84,7 +84,7 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   obtain_dep ⟨j,jf⟩ := βle
   have size' : ¬ XE.CardinalLessOrEqual K (e θ) H₁ := by
     rintro ⟨a,af⟩
-    obtain_dep ⟨t,td⟩ := ZF.exists_compositionInjection ZE K af db.1
+    obtainₛ t, td := ⟪d ∘ a⟫ via af, db.1
     exact ZF.cardinal_not_le_member_l K ZE card (mem.mpr βθ) (ZF.exists_compositionInjection ZE K td (einj jf))
   have label V a (h : Rq_label_bound_d J' V a) : XE.mem a (e Λ) := by
     obtain_dep ⟨d,X,A,δ,q,vd,cd,ad⟩ := h

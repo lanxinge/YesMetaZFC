@@ -14,7 +14,7 @@ local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 由原大扩张中实际读出的滤子构造中间商。商的稠密集来自原大偏序的正条件，
     两次扩张与原大扩张的同构逐个固定地面参数。 -/
-theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
+theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
     (O : Cond_order_d M P R P) (OQ : Cond_order_d M Q T Q)
     (oκ : M.IsOrdinal κ) (size : M.CardinalLessOrEqual I P κ)
     {G : M.Domain → Prop} (g : Generic_d M P R P G) (gb : G b)
@@ -77,7 +77,7 @@ theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
     ⟨fun a ha => O.refl a (subC ha),fun a b c ha hb hc => O.trans a b c (subC ha) (subC hb) (subC hc)⟩
   obtain_dep ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := quotient_basis_l z ZE k ki kf OC fn D
   have map := basis₀.map_l z ZE ki kf O nh.cone nh.localFamily nh.localOrder fn basis old edge mapFn tr
-  obtain ⟨A₀,ran⟩ := ZF.exists_range_of_setFunction ZE J₀ mapFn.1 mapFn.2.1
+  obtainₛ A₀, ran := ⟪ranₛ(F₀)⟫
   have sub : E.MemberSubset A₀ D := fun a ha => by
     obtain_dep ⟨q,qa⟩ := (ran a).mp ha
     exact mapFn.output_mem_of_pairMember qa
@@ -102,14 +102,14 @@ local_alias "J" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在原大扩张内读取小泛型后，SH11 比较两边实际顶条件的真值。
     同一实际中间商及检查嵌入同时比较任意高度和全部查询码，包含第一步新增的实参数。 -/
-theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
+theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
     (hw : M.IsOmega ω) (height : M.IsSetFunctionFromTo J η ω W)
     (empty : ∀ x, ¬ M.mem x o) (row : Entry_d M o κ η)
     (card : M.IsUncountableCardinal J ω κ) (p : Fp_product_d Z ω η B S)
-    (O : Cond_order_d M P R P) (OQ : Cond_order_d M Q T Q)
+    (O OQ)
     (size : M.CardinalLessOrEqual J P κ)
     (hμ : M.mem μ κ) (qsize : M.CardinalLessOrEqual J Q μ)
-    {G : M.Domain → Prop} (g : Generic_d M P R P G) (gb : G b)
+    {G : M.Domain → Prop} (g gb)
     (i : M.Domain → (ext M Z P R P G).Domain)
     (ii : Function.Injective i)
     (ifull : ∀ a x, (ext M Z P R P G).mem x (i a) ↔ ∃ s, M.mem s a ∧ i s = x)

@@ -29,7 +29,7 @@ variable {ω κ X U α L Q G K V o c R j b Y W d S f : M.Domain}
 include h hw sample zero so sj oj
 
 /-- 原商中的最后一次测度量化由第 j 层直接读取。 -/
-theorem measure_probe_l {m E E' : M.Domain} (hm : M.mem m ω) (ee : Rd_entry_d E E' f)
+theoremₛ measure_probe_l {m E E'} (hm : M.mem m ω) (ee : Rd_entry_d E E' f)
     (probe : Dj_probe_d z K j b W m (fun t => M.mem t E')) : Nm_large_d z m E U := by
   rcases probe with ⟨t, seeds, te⟩ | ⟨n, s, A, succ, seeds, aw, test⟩
   · balance [Iff.mp, h.measure_seed_l, sj.1]
@@ -63,7 +63,7 @@ theorem measure_probe_l {m E E' : M.Domain} (hm : M.mem m ω) (ee : Rd_entry_d E
     ((h.measure_seed_l Z hw sample zero hn sj.1 oj bb seeds).mp sb)
 
 /-- 任一固定有界式若通过种子检验，在原层就有一个统一的测度一见证。 -/
-theorem measure_test_l {m : M.Domain} (hm : M.mem m ω) {r} (φ : Delta0UnarySchema r)
+theoremₛ measure_test_l .. (hm) {r} (φ : Delta0UnarySchema r)
     (ρ η : Env M r) (params : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) f)
     (probe : Dj_probe_d z K j b W m (fun t => Fn0_d m b t → φ.toUnarySchema.denote η t)) :
     ∃ H, M.mem H U ∧ ∀ t, Fn0_d m H t → M.IsIncreasingOrdinalSequence I t m →

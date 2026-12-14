@@ -6,8 +6,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-private theorem nr_pair_bound_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
-    {A : M.Domain} (tr : M.TransitiveSet A) :
+private theoremₛ nr_pair_bound_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
+    {A} (tr : M.TransitiveSet A) :
     ∃ B, M.TransitiveSet B ∧ M.MemberSubset A B ∧
       ∀ x y p, M.mem x A → M.mem y A → KPair_d M p x y → M.mem p B := by
   have power_tr {V P : M.Domain} (h : M.TransitiveSet V) (p : M.IsPowerSetOf P V) :
@@ -38,14 +38,14 @@ noncomputable def nr_pair_tower_m {d} (n : Nat) (ω A : Term d) : Formula 1 d :=
   | 0 => Formula.subset ω A
   | k+1 => .existsE (.conj (nr_pair_tower_m k ω.weaken .newest) (nr_pair_cover_m .newest A.weaken))
 
-theorem nr_pair_tower_closed_l {d} (n : Nat) (ω A : Term d) (w : ω.freeSupport = []) (a : A.freeSupport = []) :
+theoremₛ nr_pair_tower_closed_l {d} (n : Nat) (ω A : Term d) (w : ω.freeSupport = []) (a : A.freeSupport = []) :
     (nr_pair_tower_m n ω A).FreeClosed := by
   induction n generalizing d with
   | zero => exact (Formula.subset_freeClosed_iff ..).mpr ⟨w,a⟩
   | succ n ih =>
     exact ⟨ih _ _ (by simpa using w) rfl,nr_pair_cover_m_freeClosed _ _ rfl (by simpa using a)⟩
 
-theorem nr_pair_tower_sat_l (ext : Extensional M) {d} (n : Nat) (ρ : Env M d) (ω A : Term d) :
+theoremₛ nr_pair_tower_sat_l (ext : Extensional M) .. (n) (ρ : Env M d) (ω A) :
     Formula.satisfies ρ (nr_pair_tower_m n ω A) ↔ Nr_pair_tower_d (ω.eval ρ) n (A.eval ρ) := by
   induction n generalizing d with
   | zero => exact Formula.satisfies_subset_iff ..
@@ -59,12 +59,12 @@ theorem nr_pair_tower_sat_l (ext : Extensional M) {d} (n : Nat) (ρ : Env M d) (
           nr_pair_cover_sat_l ext (ρ.push X) .newest A.weaken)))
 
 /-- 在 KP 加幂集的同一地面中，有限次扩张构造实际锚。 -/
-theorem nr_pair_tower_exists_l (kp : M.Models KP) (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
-    {A ω : M.Domain} (trA : M.TransitiveSet A) (trω : M.TransitiveSet ω) (d : Nat) :
+theoremₛ nr_pair_tower_exists_l (kp : M.Models KP) (power)
+    {A ω} (trA : M.TransitiveSet A) (trω : M.TransitiveSet ω) (d : Nat) :
     ∃ B, M.TransitiveSet B ∧ M.MemberSubset A B ∧ Nr_pair_tower_d ω d B := by
   induction d with
   | zero =>
-    obtain ⟨B,hB⟩ := KP.exists_unionOfTwo kp A ω
+    obtainₛ B, hB := ⟪A ∪ ω⟫
     refine ⟨B,?_,fun a ha => (hB a).mpr (.inl ha),fun a ha => (hB a).mpr (.inr ha)⟩
     intro a ha b hb
     exact (hB b).mpr (((hB a).mp ha).elim (fun h => .inl (trA a h b hb)) (fun h => .inr (trω a h b hb)))
@@ -75,8 +75,8 @@ theorem nr_pair_tower_exists_l (kp : M.Models KP) (power : ∀ A, ∃ P, M.IsPow
 
 /-- 前 d 层覆盖所有实际赋值；再两层覆盖证人矩形和逐节点的键。
     证明适用于任何通过同一公式检验的锚。 -/
-theorem Nr_grid_d.key_bound_l {A ω : M.Domain} {X Y : Nat → M.Domain} (g : Nr_grid_d ω X Y)
-    {d : Nat} (h : Nr_pair_tower_d ω (d+2) A) :
+theoremₛ Nr_grid_d.key_bound_l {A ω} {X Y} (g : Nr_grid_d ω X Y)
+    {d} (h : Nr_pair_tower_d ω (d+2) A) :
     M.MemberSubset ω A ∧
       ∀ n, n ≤ d → M.MemberSubset (X n) A ∧ M.MemberSubset (Y n) A ∧
         ∀ t p r, M.mem t ω → (M.mem p (X n) ∨ M.mem p (Y n)) → KPair_d M r t p → M.mem r A := by

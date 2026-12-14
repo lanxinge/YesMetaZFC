@@ -12,7 +12,7 @@ variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem archive_arrow_rank_l {S ω L C α Q G r p ν V : M.Domain}
+private theoremₛ archive_arrow_rank_l {S ω L C α Q G r p ν V}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
     (wV : M.mem ω V) (cV : M.mem C V) (aV : M.mem α V) (qV : M.mem Q V) (gV : M.mem G V)
     (h : Il_history_arrow0_d kp S ω L C α Q G r p) : M.mem p V := by
@@ -29,9 +29,8 @@ private theorem archive_arrow_rank_l {S ω L C α Q G r p ν V : M.Domain}
   refine Fin.cases jV (Fin.cases kV (Fin.cases fV (Fin.cases uV ?_)))
   exact fun k : Fin 0 => Fin.elim0 k
 
-private theorem archive_successor_rank_l {S ω L C Q G z κ J H i p ν V : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
-    (wV : M.mem ω V) (cV : M.mem C V) (qV : M.mem Q V)
+private theoremₛ archive_successor_rank_l {S ω L C Q G z κ J H i p ν V}
+    (hw lim rank wV cV qV)
     (h : Il_history_record0_d kp S ω L C Q G z κ J H i p) : M.mem p V := by
   obtain_dep ⟨k,_,g,_,j,_,d,_,J',_,a,_,X,_,R,_,b,_,Y,_,T,_,f,_,_,_,_,_,_,ka,src,ib,_,rec⟩ := h
   have tr := v_transitive_l I rank
@@ -48,7 +47,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 若原数据处于较低极限层，则全部实际档案记录都在该层内。
     大一层的极限秩统一界定两个档案表，并直接作为检验的传递支撑。 -/
-theorem il_history0_rank_l {ω L C P α T Q G z c X R κ J H ν μ V U₀ : M.Domain}
+theoremₛ il_history0_rank_l {ω L C P α T Q G z c X R κ J H ν μ V U₀}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (linear : ∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T)
     (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z)

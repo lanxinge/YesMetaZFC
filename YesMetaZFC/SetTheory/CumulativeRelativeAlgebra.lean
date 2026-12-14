@@ -13,12 +13,12 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 omit hZF in
-theorem Vr_d.ordinal_l {Z α V : M.Domain} (h : Vr_d Z α V) (hV : M.mem V Z) : M.IsOrdinal α := by
+theoremₛ Vr_d.ordinal_l {Z α V} (h : Vr_d Z α V) (hV : M.mem V Z) : M.IsOrdinal α := by
   obtain_dep ⟨_, _, _, _, cert⟩ := h
   exact (cert V hV).1
 
 omit hZF in
-theorem vc_transitive_l {Z α V B F : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
+theoremₛ vc_transitive_l {Z α V B F} (hZ : M.TransitiveSet Z) (hV)
     (hB : M.mem B Z) (cert : ∀ t, M.mem t Z → Vc_d α V B F t) :
     M.TransitiveSet V ∧ ∀ β, M.mem β α → ∀ W, Rd_entry_d β W F → M.TransitiveSet W := by
   have ho := (cert V hV).1
@@ -36,14 +36,12 @@ theorem vc_transitive_l {Z α V B F : M.Domain} (hZ : M.TransitiveSet Z) (hV : M
       (hZ B hB W (hf.bound_l hw).2) (fun t ht => (cert t ht).2.2.1 β hβ W (hf.bound_l hw).2 hw)⟩
 
 omit hZF in
-theorem Vr_d.transitive_l {Z α V : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (h : Vr_d Z α V) : M.TransitiveSet V := by
+theoremₛ Vr_d.transitive_l .. (hZ hV h) : M.TransitiveSet V := by
   obtain_dep ⟨_, _, hB, _, cert⟩ := h
   exact (vc_transitive_l hZ hV hB cert).1
 
 /-- 相对 Vα 仍包含 α 的全部序数；这里只用给定历史，不要求载体满足 ZF。 -/
-theorem Vr_d.ordinal_subset_l {Z α V : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (h : Vr_d Z α V) : M.MemberSubset α V := by
+theoremₛ Vr_d.ordinal_subset_l .. (hZ hV h) : M.MemberSubset α V := by
   obtain_dep ⟨B, F, _, hF, cert⟩ := h
   have ho := (cert V hV).1
   have hf := (cert V hV).2.1
@@ -71,7 +69,7 @@ theorem Vr_d.ordinal_subset_l {Z α V : M.Domain} (hZ : M.TransitiveSet Z) (hV :
 
 /-- 传递载体计算的累积层包含于背景的同序数累积层。
     内部幂集可能只读到部分子集，向上的包含仍逐层成立。 -/
-theorem Vr_d.subset_l {Z α U V : M.Domain} (tr : M.TransitiveSet Z) (uZ : M.mem U Z)
+theoremₛ Vr_d.subset_l {Z α U V} (tr : M.TransitiveSet Z) (uZ : M.mem U Z)
     (rel : Vr_d Z α U) (rank : V_d I α V) : M.MemberSubset U V := by
   obtain_dep ⟨B,F,bZ,_,cert⟩ := rel
   have fn := (cert U uZ).2.1
@@ -99,7 +97,7 @@ theorem Vr_d.subset_l {Z α U V : M.Domain} (tr : M.TransitiveSet Z) (uZ : M.mem
   exact step rank uZ (fun t ht => (cert t ht).2.2.2) (fun γ hγ => (sat γ).mp (all γ) hγ)
 
 /-- 两份递归的前段已经相同，则当前幂集并也相同；历史本身不必属于比较载体。 -/
-theorem vc_step_eq_l {Z α β δ B C F G U U' : M.Domain} (hZ : M.TransitiveSet Z)
+theoremₛ vc_step_eq_l {Z α β δ B C F G U U'} (hZ)
     (hf : Fn0_d α B F) (hg : Fn0_d β C G) (sub : M.MemberSubset δ α) (sm : M.MemberSubset δ β)
     (hU : M.mem U Z) (hU' : M.mem U' Z)
     (hu : ∀ t, M.mem t Z → Vc_step_d δ B F U t)
@@ -118,8 +116,7 @@ theorem vc_step_eq_l {Z α β δ B C F G U U' : M.Domain} (hZ : M.TransitiveSet 
     exact (hu x (hZ U' hU' x hx)).mpr ⟨γ, hγ, A, hA, hγA, (prev γ hγ A A' hγA hγA').symm ▸ hxA'⟩
 
 /-- 只比较载体内的实际层值，因而也适用于两个模型共有的秩段。 -/
-theorem vc_history_eq_l {Z α β B C F G : M.Domain} (hZ : M.TransitiveSet Z)
-    (hf : Fn0_d α B F) (hg : Fn0_d β C G) (ho : M.IsOrdinal β) (sub : M.MemberSubset β α)
+theoremₛ vc_history_eq_l .. (hZ hf hg) (ho : M.IsOrdinal β) (sub : M.MemberSubset β α)
     (left : ∀ δ, M.mem δ β → ∀ U, Rd_entry_d δ U F →
       M.mem U Z ∧ ∀ t, M.mem t Z → Vc_step_d δ B F U t)
     (right : ∀ δ, M.mem δ β → ∀ U, Rd_entry_d δ U G →
@@ -142,9 +139,8 @@ theorem vc_history_eq_l {Z α β B C F G : M.Domain} (hZ : M.TransitiveSet Z)
     (left δ hδ U hu).2 (right δ hδ U' hv).2
     (fun γ hγ => (sat γ).mp (ih γ hγ) (ho.transitive δ hδ γ hγ))
 
-theorem Vr_d.compare_l {Z α β V W : M.Domain} (hZ : M.TransitiveSet Z)
-    (hV : M.mem V Z) (hW : M.mem W Z) (h : Vr_d Z α V) (k : Vr_d Z β W)
-    (sub : M.MemberSubset β α) : M.MemberSubset W V ∧ (M.mem β α → M.mem W V) := by
+theoremₛ Vr_d.compare_l {Z α β V W} (hZ hV) (hW : M.mem W Z) (h) (k : Vr_d Z β W)
+    (sub) : M.MemberSubset W V ∧ (M.mem β α → M.mem W V) := by
   obtain_dep ⟨B, F, hB, _, hc⟩ := h
   obtain_dep ⟨C, G, hC, _, kc⟩ := k
   have hf := (hc V hV).2.1
@@ -165,14 +161,12 @@ theorem Vr_d.compare_l {Z α β V W : M.Domain} (hZ : M.TransitiveSet Z)
     (fun x hx => (hc x hx).2.2.1 β hβ P hP hβP) (fun x hx => (kc x hx).2.2.2) all
   exact ((hc W hW).2.2.2).mpr ⟨β, hβ, P, hP, hβP, fun x hx => eq.symm ▸ hx⟩
 
-theorem Vr_d.unique_l {Z α V W : M.Domain} (hZ : M.TransitiveSet Z)
-    (hV : M.mem V Z) (hW : M.mem W Z) (h : Vr_d Z α V) (k : Vr_d Z α W) : V = W :=
+theoremₛ Vr_d.unique_l .. (hZ hV hW h) (k : Vr_d Z α W) : V = W :=
   hZF.1.eq_of_same_members V W (fun x => ⟨(k.compare_l hZF hZ hW hV h (fun _ h => h)).1 x,
     (h.compare_l hZF hZ hV hW k (fun _ h => h)).1 x⟩)
 
 /-- 极限相对秩层包含源中已有的配对；只提高有限个层号。 -/
-theorem Vr_d.pair_mem_l {Z α V x y p : M.Domain} (hZ : M.TransitiveSet Z)
-    (hV : M.mem V Z) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α)
+theoremₛ Vr_d.pair_mem_l {Z α V x y p} (hZ hV) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α)
     (hx : M.mem x V) (hy : M.mem y V) (hpZ : M.mem p Z) (hp : Pair_d M p x y) : M.mem p V := by
   obtain_dep ⟨B, F, _, _, cert⟩ := hv
   have fn := (cert V hV).2.1
@@ -195,9 +189,7 @@ theorem Vr_d.pair_mem_l {Z α V x y p : M.Domain} (hZ : M.TransitiveSet Z)
   exact ((cert p hpZ).2.2.2).mpr ⟨δ, hδ, U, hU, hδU,
     fun t ht => ((hp t).mp ht).elim (fun eq => eq ▸ hxU) (fun eq => eq ▸ hyU)⟩
 
-theorem Vr_d.kpair_mem_l {Z α V x y p : M.Domain} (hZ : M.TransitiveSet Z)
-    (hV : M.mem V Z) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α)
-    (hx : M.mem x V) (hy : M.mem y V) (hpZ : M.mem p Z) (hp : KPair_d M p x y) : M.mem p V := by
+theoremₛ Vr_d.kpair_mem_l {Z α V x y p} (hZ hV hv hα hx hy hpZ) (hp : KPair_d M p x y) : M.mem p V := by
   obtain_dep ⟨s, t, hs, ht, hp⟩ := hp
   have hsZ := hZ p hpZ s ((hp s).mpr (Or.inl rfl))
   have htZ := hZ p hpZ t ((hp t).mpr (Or.inr rfl))

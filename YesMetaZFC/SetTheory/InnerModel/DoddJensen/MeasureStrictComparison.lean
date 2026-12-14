@@ -19,8 +19,8 @@ variable (k : M.Models KP) in
 private set_predicate Dj_ord_progress_d / dj_ord_progress_m (f a) in M using k, k.1 :=
   ⟪∀ b, rd_entry0_sat_l(a,b,f) → KP.ord0_sat_l(a) → esp_eq(a,b) ∨ a ∈ b⟫
 
-theorem Spred_s0map_d.ordinal_progress_l (Z : M.Models ZF)
-    {X A c R Y B d S f a b : M.Domain}
+theoremₛ Spred_s0map_d.ordinal_progress_l (Z : M.Models ZF)
+    {X A c R Y B d S f a b}
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
     (g : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S f sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (oa : M.IsOrdinal a) (ab : Rd_entry_d a b f) :
@@ -45,8 +45,8 @@ theorem Spred_s0map_d.ordinal_progress_l (Z : M.Models ZF)
     · exact (KP.mem_irrefl_d k y (oy.transitive v vy y yv')).elim
 
 /-- 对同一个测度序数上的严格初段，两条实际迭代在各阶段仍有严格高度差。 -/
-theorem dj_initial_strict_iterates_l (Z : M.Models ZF)
-    {D Y B X U α L₀ Q₀ G₀ K₀ V₀ L Q G K V i a Y' B' c' R' b X' U' d' S' : M.Domain}
+theoremₛ dj_initial_strict_iterates_l (Z)
+    {D Y B X U α L₀ Q₀ G₀ K₀ V₀ L Q G K V i a Y' B' c' R' b X' U' d' S'}
     (h₀ : Dj_history_d (ZF.modelsKP Z) D Y B α L₀ Q₀ G₀ K₀ V₀)
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
     (init : Dj_initial_d Y B X U) (ne : Y ≠ X)
@@ -64,7 +64,7 @@ theorem dj_initial_strict_iterates_l (Z : M.Models ZF)
   have ty := ja_value_trans_l Kp hY
   have tx := ja_value_trans_l Kp hX
   have hi := (h.index_domain i).mpr ⟨b,ti.1⟩
-  obtain_dep ⟨z,zero⟩ := KP.exists_empty k
+  obtainₛ z, zero := ⟪∅[M]⟫
   have hz := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i,hi⟩ zero
   obtain_dep ⟨a₀,Y₀,B₀,c,R,s₀⟩ := h₀.at_l hz
   obtain_dep ⟨b₀,X₀,U₀,d,S,t₀⟩ := h.at_l hz

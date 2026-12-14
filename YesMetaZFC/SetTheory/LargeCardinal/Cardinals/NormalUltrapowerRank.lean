@@ -15,21 +15,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 noncomputable def Nu_identity_d {κ : M.Domain} (f : Nu_rep_m I κ) : Prop :=
   ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ f.graph
 
-theorem nu_identity_exists_l (κ : M.Domain) : ∃ f : Nu_rep_m I κ, Nu_identity_d hZF f := by
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
-  obtain_dep ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I BinarySchema.identityValue ρ
-    (source := κ) (target := κ)
-    (fun ξ _ => ⟨ξ, (Formula.denote_identityValue_iff hZF.1 ρ ξ ξ).mpr rfl⟩)
-    (fun ξ _ y z hy hz => ((Formula.denote_identityValue_iff hZF.1 ρ ξ y).mp hy).symm.trans
-      ((Formula.denote_identityValue_iff hZF.1 ρ ξ z).mp hz))
-    (fun ξ y hξ h => (Formula.denote_identityValue_iff hZF.1 ρ ξ y).mp h ▸ hξ)
-  exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ hξ => (graph ξ ξ).mpr
-    ⟨hξ, (Formula.denote_identityValue_iff hZF.1 ρ ξ ξ).mpr rfl⟩⟩
+theoremₛ nu_identity_exists_l (κ : M.Domain) : ∃ f : Nu_rep_m I κ, Nu_identity_d hZF f := by
+  obtainₛ f, hf, graph := ⟪x ∈ κ ↦ y ∈ κ | x = y⟫ using I
+  exact ⟨⟨f, hf.1, hf.2.1⟩, fun ξ hξ => (graph ξ ξ).mpr ⟨hξ, rfl⟩⟩
 
-theorem nu_identity_seed_l {κ U : M.Domain} (hκ : M.IsOrdinal κ)
+theoremₛ nu_identity_seed_l {κ U} (hκ : M.IsOrdinal κ)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (hn : Ed_nonprincipal_d U)
     (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
-    {s : Nu_rep_m I κ} (id : Nu_identity_d hZF s) : ∀ q : Nu_raw_m I hU.1,
+    {s} (id : Nu_identity_d hZF s) : ∀ q : Nu_raw_m I hU.1,
       nu_member_d I hU.1 q (nu_class_l I hU.1 s) ↔ ∃ x, M.mem x κ ∧ Nu_image_d I hU.1 x q := by
   have same ξ x (h : Rd_entry_d ξ x s.graph) : x = ξ :=
     s.function.2 ξ x ξ h (id ξ ((s.domain ξ).mpr ⟨x, h⟩))
@@ -49,9 +42,9 @@ theorem nu_identity_seed_l {κ U : M.Domain} (hκ : M.IsOrdinal κ)
   exact ⟨fun ⟨x, hx, c, hc, eq⟩ => ⟨x, hx, c, hc, ((nu_class_eq_l I hU.1 f c).mpr eq).symm⟩,
     fun ⟨x, hx, c, hc, eq⟩ => ⟨x, hx, c, hc, (nu_class_eq_l I hU.1 f c).mp eq.symm⟩⟩
 
-theorem nu_seed_measure_l {κ U C : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-    (sub : M.MemberSubset C κ) {s : Nu_rep_m I κ} (id : Nu_identity_d hZF s)
-    {q : Nu_raw_m I hU.1} (image : Nu_image_d I hU.1 C q) :
+theoremₛ nu_seed_measure_l {κ U C} (hU)
+    (sub : M.MemberSubset C κ) {s} (id)
+    {q} (image : Nu_image_d I hU.1 C q) :
     nu_member_d I hU.1 (nu_class_l I hU.1 s) q ↔ M.mem C U := by
   obtain ⟨c, hc, rfl⟩ := image
   constructor
@@ -75,10 +68,10 @@ variable {κ U : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
 local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
 
 /-- 全部原公式、任意有限参数的真实反射集合与同一 U 的精确判定。 -/
-theorem nu_reflect_l {n : Nat} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
+theoremₛ nu_reflect_l {n} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
     (ρ : Env M n) (η : Env (N) n)
     (images : ∀ i, Nu_image_d I hU.1 (ρ.bound i) (η.bound i))
-    {s : Nu_rep_m I κ} (id : Nu_identity_d Z s) : ∃ C,
+    {s} (id : Nu_identity_d Z s) : ∃ C,
       (∀ ξ, M.mem ξ C ↔ M.mem ξ κ ∧ Formula.satisfies (ρ.push ξ) φ) ∧
       (Formula.satisfies (η.push (nu_class_l I hU.1 s)) φ ↔ M.mem C U) := by
   obtain_dep ⟨C, cut⟩ := ZF.separation_exists_d Z (⟨closedₛ[hφ] φ⟩ : UnarySchema n) ρ κ
@@ -107,14 +100,14 @@ theorem nu_reflect_l {n : Nat} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
     exact ⟨C, hC, fun ξ hξ => (point ξ ((sep ξ).mp hξ).1).mpr ((sep ξ).mp hξ).2⟩
 
 /-- 自然数对象沿同一个常值关系像实际保持。 -/
-theorem nu_image_omega_l {ω : M.Domain} (hω : M.IsOmega ω)
+theoremₛ nu_image_omega_l {ω : M.Domain} (hω : M.IsOmega ω)
     {w : (N).Domain} (image : Nu_image_d I hU.1 ω w) : (N).IsOmega w := by
   let φ : Formula 1 1 := Formula.isOmega .newest
   have tr := nu_project_elementary_l hZFC hU φ (by simp -implicitDefEqProofs [φ])
     (⟨fun _ => ω, fun _ => ω⟩ : Env M 1) (⟨fun _ => w, fun _ => w⟩ : Env (N) 1) (fun _ => image)
   exact (Formula.satisfies_isOmega_iff ..).mp (tr.mpr ((Formula.satisfies_isOmega_iff ..).mpr hω))
 
-theorem nu_identity_ordinal_l (hκ : M.IsOrdinal κ) {s : Nu_rep_m I κ} (id : Nu_identity_d Z s) :
+theoremₛ nu_identity_ordinal_l (hκ : M.IsOrdinal κ) .. (id) :
     (N).IsOrdinal (nu_class_l I hU.1 s) := by
   let φ : Formula 1 1 := Formula.isOrdinal .newest
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
@@ -125,9 +118,9 @@ theorem nu_identity_ordinal_l (hκ : M.IsOrdinal κ) {s : Nu_rep_m I κ} (id : N
     ⟨hξ, (Formula.satisfies_isOrdinal_iff ..).mpr (hκ.mem hξ)⟩) (fun ξ hξ => ((sep ξ).mp hξ).1)
 
 /-- 源极限序数的恒等种子仍为极限；证据逐个由全部前驱方程产生。 -/
-theorem nu_identity_limit_l (hκ : M.IsLimitOrdinal κ) (hn : Ed_nonprincipal_d U)
+theoremₛ nu_identity_limit_l (hκ : M.IsLimitOrdinal κ) (hn : Ed_nonprincipal_d U)
     (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U)
-    {s : Nu_rep_m I κ} (id : Nu_identity_d Z s) : (N).IsLimitOrdinal (nu_class_l I hU.1 s) := by
+    .. (id) : (N).IsLimitOrdinal (nu_class_l I hU.1 s) := by
   have seed := nu_identity_seed_l Z hκ.1 hU hn complete normal id
   refine ⟨nu_identity_ordinal_l hZFC hU hκ.1 id, ?_, ?_⟩
   · obtain ⟨α, hα⟩ := hκ.2.1
@@ -139,10 +132,9 @@ theorem nu_identity_limit_l (hκ : M.IsLimitOrdinal κ) (hn : Ed_nonprincipal_d 
     obtain_dep ⟨b, image'⟩ := nu_image_total_l I hU.1 Z β
     exact ⟨b, (seed b).mpr ⟨β, hβ, image'⟩, by balance [Iff.mpr, nu_image_member_l, hU.1, hU.2.1]⟩
 
-theorem nu_identity_omega_above_l {ω : M.Domain} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
-    (hκ : M.IsOrdinal κ) (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U)
-    (normal : Nm_normal_d κ U) {s : Nu_rep_m I κ} (id : Nu_identity_d Z s)
-    {w : (N).Domain} (image : Nu_image_d I hU.1 ω w) :
+theoremₛ nu_identity_omega_above_l .. (hω) (hωκ : M.mem ω κ)
+    (hκ : M.IsOrdinal κ) (hn complete normal) {s} (id)
+    {w} (image) :
     (N).IsOmega w ∧ (N).mem w (nu_class_l I hU.1 s) :=
   ⟨nu_image_omega_l hZFC hU hω image, (nu_identity_seed_l Z hκ hU hn complete normal id w).mpr ⟨ω, hωκ, image⟩⟩
 
@@ -168,12 +160,12 @@ local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (nu_models_zfc_l hZF
 
 noncomputable def Nu_level_d (f : Nu_rep_m I κ) : Prop := ∀ ξ y, Rd_entry_d ξ y f.graph → V_d I ξ y
 
-theorem nu_level_exists_l (rank : V_d I κ V) : ∃ f : Nu_rep_m I κ, Nu_level_d hZFC f := by
+theoremₛ nu_level_exists_l (rank : V_d I κ V) : ∃ f : Nu_rep_m I κ, Nu_level_d hZFC f := by
   obtain_dep ⟨F, hf, _⟩ := rank
   exact ⟨⟨F, hf.1.2.1, hf.1.2.2⟩, fun ξ y h =>
     hf.recursionValue_of_pairMember (((hf.1.2.2 ξ).mpr ⟨y, h⟩)) h⟩
 
-theorem nu_level_rank_l {s r : Nu_rep_m I κ} (id : Nu_identity_d Z s) (levels : Nu_level_d hZFC r) :
+theoremₛ nu_level_rank_l {s r} (id : Nu_identity_d Z s) (levels : Nu_level_d hZFC r) :
     V_d NI (nu_class_l I hU.1 s) (nu_class_l I hU.1 r) := by
   let φ : Formula 1 2 := v_m kpair_convention_l (.bound 1) (.bound 0)
   let η : Env (N) 2 := ⟨Fin.cases (nu_class_l I hU.1 r) (fun _ => nu_class_l I hU.1 s), fun _ => nu_class_l I hU.1 s⟩
@@ -193,7 +185,7 @@ variable (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ)
   (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ V)
 include hU hω hωκ hκ hn complete normal rank
 
-theorem nu_level_member_l {r : Nu_rep_m I κ} (levels : Nu_level_d hZFC r) (f : Nu_rep_m I κ) :
+theoremₛ nu_level_member_l .. (levels) (f : Nu_rep_m I κ) :
     Nu_mem_d I U f r ↔ ∃ x, M.mem x V ∧ ∃ c : Nu_rep_m I κ,
       Nu_const_d I x c ∧ Nu_eq_d I U f c := by
   have measurable : Measurable_d I κ :=
@@ -205,40 +197,33 @@ theorem nu_level_member_l {r : Nu_rep_m I κ} (levels : Nu_level_d hZFC r) (f : 
       obtain_dep ⟨x, y, hx, hy, hxy⟩ := all ξ hξ
       obtain ⟨α, ha⟩ := ZF.rk_exists_l I Z x
       exact ⟨x, α, hx, ha, (ZF.rk_mem_l I Z ha (levels ξ y hy)).mp hxy⟩
-    let φ : BinarySchema 2 := {
-      code := closedₛ .disj
-        (.conj (.mem (.bound 1) (.bound 3)) (.existsE (.conj
-          (rd_entry0_m (.bound 2) .newest (.bound 3)) (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1)))))
-        (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 1))) }
-    let ρ : Env M 2 := ⟨Fin.cases f.graph (fun _ => A), fun _ => κ⟩
-    have read ξ α : φ.denote ρ ξ α ↔
-        (M.mem ξ A ∧ ∃ x, Rd_entry_d ξ x f.graph ∧ Rk_d I x α) ∨ (¬M.mem ξ A ∧ α = ξ) := by
-      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-        Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l Z.1,
-        rk_sat_l I Z.1, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq Z.1]
-      rfl
-    obtain_dep ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := κ) (target := κ)
-      (fun ξ _ => by
-        by_cases hξ : M.mem ξ A
-        · obtain_dep ⟨x, α, hx, ha, _⟩ := total ξ hξ
-          exact ⟨α, (read ξ α).mpr (.inl ⟨hξ, x, hx, ha⟩)⟩
-        · exact ⟨ξ, (read ξ ξ).mpr (.inr ⟨hξ, rfl⟩)⟩)
-      (fun ξ _ α β ha hb => by
-        rcases (read ξ α).mp ha with ⟨_, x, hx, rx⟩ | ⟨out, eq⟩ <;>
-          rcases (read ξ β).mp hb with ⟨_, y, hy, ry⟩ | ⟨out', eq'⟩
-        · exact rk_unique_l I Z.1 rx ((f.function.2 ξ y x hy hx) ▸ ry)
-        · contradiction
-        · contradiction
-        · exact eq.trans eq'.symm)
-      (fun ξ α hξ ha => by
-        rcases (read ξ α).mp ha with ⟨hξA, x, hx, rx⟩ | ⟨_, eq⟩
-        · obtain_dep ⟨y, β, hy, ry, hβξ⟩ := total ξ hξA
-          have eq := rk_unique_l I Z.1 ((f.function.2 ξ x y hx hy) ▸ rx) ry
-          exact eq.symm ▸ hκ.transitive ξ hξ β hβξ
-        · exact eq.symm ▸ hξ)
+    let I₀ := I
+    obtainₛ g, hg, graph := ⟪ξ ∈ κ ↦ α ∈ κ |
+      (ξ ∈ A ∧ ∃ x, Rd_entry_d(ξ, x, ⌜f.graph⌝ₛ) ∧ Rk_d(x, α)) ∨ (ξ ∉ A ∧ α = ξ)⟫ using I₀
+    case total =>
+      intro ξ _
+      by_cases hξ : M.mem ξ A
+      · obtain_dep ⟨x, α, hx, ha, _⟩ := total ξ hξ
+        exact ⟨α, (.inl ⟨hξ, x, hx, ha⟩)⟩
+      · exact ⟨ξ, (.inr ⟨hξ, rfl⟩)⟩
+    case unique =>
+      intro ξ _ α β ha hb
+      rcases ha with ⟨_, x, hx, rx⟩ | ⟨out, eq⟩ <;>
+        rcases hb with ⟨_, y, hy, ry⟩ | ⟨out', eq'⟩
+      · exact rk_unique_l I Z.1 rx ((f.function.2 ξ y x hy hx) ▸ ry)
+      · contradiction
+      · contradiction
+      · exact eq.trans eq'.symm
+    case bound =>
+      intro ξ α hξ ha
+      rcases ha with ⟨hξA, x, hx, rx⟩ | ⟨_, eq⟩
+      · obtain_dep ⟨y, β, hy, ry, hβξ⟩ := total ξ hξA
+        have eq := rk_unique_l I Z.1 ((f.function.2 ξ x y hx hy) ▸ rx) ry
+        exact eq.symm ▸ hκ.transitive ξ hξ β hβξ
+      · exact eq.symm ▸ hξ
     have back ξ α (hξ : M.mem ξ A) (h : Rd_entry_d ξ α g) :
         ∃ x, Rd_entry_d ξ x f.graph ∧ Rk_d I x α :=
-      ((read ξ α).mp ((graph ξ α).mp h).2).elim And.right (fun h => (h.1 hξ).elim)
+      (((graph ξ α).mp h).2).elim And.right (fun h => (h.1 hξ).elim)
     obtain_dep ⟨α, C, hα, hC, fiber⟩ := normal A g hA (fn0_of_function_l (ZF.modelsKP Z) hg)
       (fun ξ β hξ hb => by
         obtain_dep ⟨x, hx, rx⟩ := back ξ β hξ hb
@@ -266,7 +251,7 @@ theorem nu_level_member_l {r : Nu_rep_m I κ} (levels : Nu_level_d hZFC r) (f : 
       exact ⟨x, y, constant ξ hξκ, hy, (ZF.rk_mem_l I Z ha (levels ξ y hy)).mpr hαξ⟩
     exact member.left_l I hU.1 (eq.symm_l I)
 
-theorem nu_level_copy_l {r : Nu_rep_m I κ} (levels : Nu_level_d hZFC r) :
+theoremₛ nu_level_copy_l .. (levels) :
     Nu_copy_d hZFC hU V (nu_class_l I hU.1 r) := by
   intro q
   refine Quotient.inductionOn q (fun f => ?_)
@@ -276,8 +261,8 @@ theorem nu_level_copy_l {r : Nu_rep_m I κ} (levels : Nu_level_d hZFC r) :
     fun ⟨x, hx, c, hc, eq⟩ => ⟨x, hx, c, hc, (nu_class_eq_l I hU.1 f c).mp eq.symm⟩⟩
 
 /-- 已构造的任何 Vκ 副本，确实是目标在恒等种子处的累积层。 -/
-theorem nu_rank_identify_l {s : Nu_rep_m I κ} (id : Nu_identity_d Z s)
-    {B : (N).Domain} (copy : Nu_copy_d hZFC hU V B) : V_d NI (nu_class_l I hU.1 s) B := by
+theoremₛ nu_rank_identify_l .. (id)
+    {B} (copy : Nu_copy_d hZFC hU V B) : V_d NI (nu_class_l I hU.1 s) B := by
   obtain_dep ⟨r, levels⟩ := nu_level_exists_l hZFC rank
   have eq := (nu_level_copy_l hZFC hU hω hωκ hκ hn complete normal rank levels).unique_l hZFC hU copy
   exact eq ▸ nu_level_rank_l hZFC hU id levels

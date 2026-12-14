@@ -6,15 +6,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem Pull_d.value_l {D E t A B s x : M.Domain} (h : Pull_d E t A B)
+theoremₛ Pull_d.value_l {D E t A B s x} (h : Pull_d E t A B)
     (ft : Fn0_d E D t) (sx : Rd_entry_d s x t) : M.mem s B ↔ M.mem x A := by
   refine (h s).trans ⟨?_,fun hx => ⟨(ft.bound_l sx).1,x,hx,sx⟩⟩
   rintro ⟨se,y,ya,sy⟩
   exact ft.2.2 s se y (ft.bound_l sy).2 x (ft.bound_l sx).2 sy sx ▸ ya
 
 /-- 两个实际容许域在满坐标图上互为精确逆像时，原超滤传到较小坐标域。 -/
-theorem rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t : M.Domain}
-    (ft : Fn0_d E D t) (onto : ∀ x, M.mem x D → ∃ s, Rd_entry_d s x t)
+theoremₛ rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t}
+    (ft) (onto : ∀ x, M.mem x D → ∃ s, Rd_entry_d s x t)
     (bounds : ∀ A, M.mem A P → M.MemberSubset A D)
     (images : ∀ B, M.mem B Q → ∃ A, M.mem A P ∧ Pull_d E t A B)
     (pulls : ∀ A, M.mem A P → ∃ B, M.mem B Q ∧ Pull_d E t A B)

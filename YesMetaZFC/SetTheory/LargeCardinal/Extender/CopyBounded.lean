@@ -16,9 +16,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 任意常值代表的复制与原源嵌入交换，且与两侧原有常值支撑的选择无关。 -/
-theorem ep_copy_constant_l
-    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F'
-      J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' τ D₀ a₀ f₀ H D₁ a₁ f₁ H' x x' : M.Domain}
+theoremₛ ep_copy_constant_l
+    {ω κ κ' K K' L L' X R Y S N R₀ N' R₁ c d b b' π σ F F' J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' τ D₀ a₀ f₀ H D₁ a₁ f₁ H' x x'}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π) (hκπ : Rd_entry_d κ κ' π)
     (hN : M.TransitiveSet N) (hN' : M.TransitiveSet N') (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁)
@@ -47,26 +46,22 @@ theorem ep_copy_constant_l
   have eq := ep_repr_constant_l hZF target family' system' limit' fn' ff' fc' constant' ev fv'
   exact ep_copy_repr_l limit.projection copy haa hff fv (eq ▸ ev)
 
-theorem ep_copy_bounded_l
-    {ω κ κ' K K' K₀ K₁ L L' X R Y S X' R' N R₀ N' R₁ c d b b' π σ F F'
-      J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' P P' g g' k
-      D₀ a₀ f₀ H D₁ a₁ f₁ H' Γ Γ' Θ D Q e : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' X' R')
+theoremₛ ep_copy_bounded_l
+    {ω κ κ' K K' K₀ K₁ L L' X R Y S X' R' N R₀ N' R₁ c d b b' π σ F F' J O Z A p T V q C W J' O' Z' A' p' T' V' q' C' W' P P' g g' k D₀ a₀ f₀ H D₁ a₁ f₁ H' Γ Γ' Θ D Q e}
+    (source) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' X' R')
     (hY : M.TransitiveSet Y)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (owner' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₁ N' R₁)
     (agree : Ea_agree_d ω κ X N) (agree' : Ea_agree_d ω κ' X' N')
-    (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
-    (h₀ : Smem_d I b N R₀) (h₁ : Smem_d I b' N' R₁) (hσ : Smap_d I ω b b' N N' σ)
-    (hκπ : Rd_entry_d κ κ' π) (hκσ : Rd_entry_d κ κ' σ) (hLσ : Rd_entry_d L L' σ) (hFσ : Rd_entry_d F F' σ)
-    (maps : Ea_maps_d ω κ X π σ) (family : Em_source_d ω κ L X F) (family' : Em_source_d ω κ' L' X' F')
-    (system : Ep_system_d I ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
-    (system' : Ep_system_d I ω κ' L' X' R' F' J' O' Z' A' p' T' V') (limit' : Di_limit_d A' p' T' V' q' C' W')
+    (hm hn hπ h₀ h₁ hσ hκπ) (hκσ : Rd_entry_d κ κ' σ) (hLσ hFσ)
+    (maps : Ea_maps_d ω κ X π σ) (family) (family' : Em_source_d ω κ' L' X' F')
+    (system limit)
+    (system' : Ep_system_d I ω κ' L' X' R' F' J' O' Z' A' p' T' V') (limit')
     (wc : Wc_graph_d C W g) (bij : M.IsSetBijectionFromTo I g C P)
     (wc' : Wc_graph_d C' W' g') (bij' : M.IsSetBijectionFromTo I g' C' P')
     (copied : ∀ a a' f f' x y, Rd_entry_d a a' σ → Rd_entry_d f f' π →
       Ep_value_d q g a f x → Ep_value_d q' g' a' f' y → Rd_entry_d x y k)
-    (ff : Fn0_d D₀ X f₀) (constant : Rs_const_d D₀ κ f₀) (fv : Ep_repr_d q a₀ f₀ H) (hHΓ : Rd_entry_d H Γ g)
-    (ff' : Fn0_d D₁ X' f₁) (constant' : Rs_const_d D₁ κ' f₁) (fv' : Ep_repr_d q' a₁ f₁ H') (hHΓ' : Rd_entry_d H' Γ' g')
+    (ff) (constant : Rs_const_d D₀ κ f₀) (fv) (hHΓ : Rd_entry_d H Γ g)
+    (ff' : Fn0_d D₁ X' f₁) (constant' : Rs_const_d D₁ κ' f₁) (fv') (hHΓ' : Rd_entry_d H' Γ' g')
     (hΓ' : M.TransitiveSet Γ') (hΓσ : Rd_entry_d Γ Θ σ) (collapse : Eb_collapse_d ω κ L K₀ N κ F D Q Γ e) :
     Θ = Γ' ∧ ∀ x x', M.mem x Γ → Rd_entry_d x x' σ → Rd_entry_d x x' k := by
   have data := collapse

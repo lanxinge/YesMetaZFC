@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两侧真实传递呈示中的共同层图及端点具有相同背景对象。 -/
-theorem Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d : M.Domain}
+theoremₛ Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d}
     (h : Ic_common_d I X R Y S L l U V D t)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) : L = l := by
@@ -50,7 +50,7 @@ theorem Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d : M.Domain}
     exact ((fixed a x).mp ax).2.symm ▸ ((mx.2 a L).mp ha).2.2
 
 /-- 当前活动点之前，每行已传递规范化，或仍是最后一个 padding 尾段的同一模型。 -/
-theorem It_pnice_d.active_prefix_l {ω c T Q G E L n ρ : M.Domain}
+theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
     (nice : It_pnice_d hZF ω c ω T Q G E L) (hn : M.mem n ω) (active : Rd_entry_d n ρ L) :
     ∀ i a, (i = n ∨ M.mem i n) → Rd_entry_d i a Q →
       ∃ X R, Smem_d I a X R ∧ M.TransitiveSet X := by
@@ -114,8 +114,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 真实活动行自动提供历史最大界及严格支撑比较，不把比较另作假设。 -/
-theorem Ic_history_d.fixed_bound_l
-    {ω c₀ T Q G E L m H ST QT GT n N R B σ u U β c ρ : M.Domain}
+theoremₛ Ic_history_d.fixed_bound_l
+    {ω c₀ T Q G E L m H ST QT GT n N R B σ u U β c ρ}
     (nice : It_pnice_d hZF ω c₀ ω T Q G E L)
     (hist : Ic_history_d hZF ω T Q G E L m H ST QT GT)
     (top : Ic_at_d H n N B σ u U β) (hn : M.mem n ω)

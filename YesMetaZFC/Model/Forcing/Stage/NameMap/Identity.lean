@@ -12,18 +12,13 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z F : M.Domain}
 
 /-- 保留全部标签的恒等图逐对象固定名称；闭支撑上的对角图就是递归证书。 -/
-theorem nmap_identity_l (hZF : M.Models ZF)
+theoremₛ nmap_identity_l (hZF : M.Models ZF)
     (hF : ∀ b c, Entry_d M b c F ↔ M.mem b B ∧ c = b) {x} (hx : Name_d M B x) : Nmap_d M F x x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨S, hx, hS⟩ := hx
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  obtain_dep ⟨H, hH, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ S
-  have he s t : Entry_d M s t H ↔ M.mem s S ∧ t = s := by
-    refine (hH' s t).trans ?_
-    have hφ : φ.denote ρ s t ↔ t = s := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-    rw [hφ]
-    exact ⟨fun h => ⟨h.1, h.2.2⟩, fun ⟨hs, ht⟩ => ⟨hs, ht.symm ▸ hs, ht⟩⟩
+  obtainₛ H, hH, edge := ⟪s, t ∈ S | t = s⟫ using I
+  have he s t : Entry_d M s t H ↔ M.mem s S ∧ t = s :=
+    (edge s t).trans ⟨fun h => ⟨h.1, h.2.2⟩, fun ⟨hs, ht⟩ => ⟨hs, ht.symm ▸ hs, ht⟩⟩
   refine ⟨H, ⟨hH.1, fun s t hst => ?_⟩, (he x x).mpr ⟨hx, rfl⟩⟩
   obtain ⟨hs, hts⟩ := (he s t).mp hst
   subst t
@@ -40,11 +35,11 @@ theorem nmap_identity_l (hZF : M.Models ZF)
     exact kpair_unique_l M hZF.1 hw hv ▸ hws
 
 /-- 将每个标签替换为其下方的内部预稠密族，保持全部名称的力迫值。 -/
-theorem nmap_refine_below_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b₀ : M.Domain} (hb₀ : M.mem b₀ B)
+theoremₛ nmap_refine_below_l (O : Cond_order_d M B R z) (hZF) {b₀} (hb₀ : M.mem b₀ B)
     (bound : ∀ b c, Entry_d M b c F → M.mem b B ∧ Below_d M B R z c b)
     (dense : ∀ b, M.mem b B → b ≠ z → ∀ r, Below_d M B R z r b → Below_d M B R z r b₀ →
       ∃ c v, Entry_d M b c F ∧ Below_d M B R z v r ∧ Entry_d M v c R)
-    {x t p} (hx : Name_d M B x) (ht : Nmap_d M F x t) (hp : M.mem p B) (pb : Entry_d M p b₀ R) :
+    {x t p} (hx) (ht : Nmap_d M F x t) (hp : M.mem p B) (pb : Entry_d M p b₀ R) :
     Eq_force_d M B R z p x t := by
   let hI : Mem_ind_d M := check_ind_l M hZF
   let hP := KP.exists_pair (ZF.modelsKP hZF)
@@ -77,17 +72,16 @@ theorem nmap_refine_below_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b₀
       (hk r c a).mpr ⟨hr.1, (supp_entry_l M hS hs hcd).1, (supp_entry_l M hS hu hab).1,
         by balance [O.trans, hr.1, hr.2.2] ,hca⟩⟩
 
-theorem nmap_refine_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    (bound : ∀ b c, Entry_d M b c F → M.mem b B ∧ Below_d M B R z c b)
+theoremₛ nmap_refine_force_l (O hZF bound)
     (dense : ∀ b, M.mem b B → b ≠ z → ∀ r, Below_d M B R z r b →
       ∃ c v, Entry_d M b c F ∧ Below_d M B R z v r ∧ Entry_d M v c R)
-    {x t p} (hx : Name_d M B x) (ht : Nmap_d M F x t) (hp : M.mem p B) :
+    .. (hx ht hp) :
     Eq_force_d M B R z p x t :=
   nmap_refine_below_l O hZF hp bound (fun b hb hz r hr _ => dense b hb hz r hr) hx ht hp (O.refl p hp)
 
-theorem nmap_id_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ nmap_id_force_l (O hZF)
     (hF : ∀ b c, Entry_d M b c F ↔ M.mem b B ∧ b ≠ z ∧ c = b)
-    {x t p} (hx : Name_d M B x) (ht : Nmap_d M F x t) (hp : M.mem p B) :
+    .. (hx ht hp) :
     Eq_force_d M B R z p x t :=
   nmap_refine_force_l O hZF (fun b c bc => by
     obtain ⟨hb,hz,rfl⟩ := (hF b c).mp bc

@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 local_alias "J" => kp_pair_l (ZF.modelsKP z')
 
 include z z' ei ef in
-theorem pf_map_image_l {ω F g : M.Domain} (r : Pf_map_d I ω F g) : Pf_map_d J (e ω) (e F) (e g) := by
+theoremₛ pf_map_image_l {ω F g} (r : Pf_map_d I ω F g) : Pf_map_d J (e ω) (e F) (e g) := by
   refine ⟨image_function_l (hEN := z'.1) (hPN := KP.exists_pair (ZF.modelsKP z')) e ei ef r.function,?_,?_⟩
   · intro s t n st nw fs
     obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
@@ -27,7 +27,7 @@ theorem pf_map_image_l {ω F g : M.Domain} (r : Pf_map_d I ω F g) : Pf_map_d J 
 include z z' ei ef in
 /-- 拉回树的像仍由原有限表的像定义。任意有限标签词都有地面原像，
     因而新背景中的节点检验不会增加额外见证。 -/
-theorem Tp_prefix_pull_d.image_l {ω P Q F K g T R : M.Domain} (pull : Tp_prefix_pull_d ω P Q F g T R)
+theoremₛ Tp_prefix_pull_d.image_l {ω P Q F K g T R} (pull : Tp_prefix_pull_d ω P Q F g T R)
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (map : Pf_map_d I ω K g) (space : Fseq_space_d I ω Q F) :
     Tp_prefix_pull_d (e ω) (e P) (e Q) (e F) (e g) (e T) (e R) := by
   let kp := ZF.modelsKP z

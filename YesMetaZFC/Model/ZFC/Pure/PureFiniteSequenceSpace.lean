@@ -23,10 +23,10 @@ noncomputable def condition : Nonlogical.BasicSetTheory.SetFormula [] [s,s] :=
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalRelations.interpretation condition
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := PureFunctionDefinitions.comprehension body
 
-theorem dependencies_covered :
+theoremₛ dependencies_covered :
     formulaCovered PureStageTwoBase.functionCovered PureNaturalRelations.relationCovered condition = true := rfl
 
-theorem condition_correct (hℳ : Theory.Models ℳ theory) (sequence source : Carrier ℳ) :
+theoremₛ condition_correct (hℳ : Theory.Models ℳ theory) (sequence source : Carrier ℳ) :
     condition.satisfies
         (templateEnv (.cons sequence (.cons source .nil)) : Env (PureStageTwoSemantics.expansion hℳ).model [] [s,s]) ↔
       ∃ length, membership ℳ length ((PureStageTwoSemantics.expansion hℳ).function .omega .nil) ∧
@@ -37,13 +37,13 @@ theorem condition_correct (hℳ : Theory.Models ℳ theory) (sequence source : C
   intro length
   exact and_congr Iff.rfl (PureMappingDefinitions.isMapping_correct sequence length source)
 
-theorem omega_project (hℳ : Theory.Models ℳ theory) :
+theoremₛ omega_project (hℳ) :
     (Project.FirstOrderSemantics.reduct ℳ).IsOmega ((PureStageTwoSemantics.expansion hℳ).function .omega .nil) :=
   (PureOmegaAndReverse.omega_correct hℳ _).mp
     (((PureStageTwoSemantics.realizes hℳ).function .omega .nil _).mpr rfl)
 
 /-- 域属于 ω 的映射，其每个序对都落在 ω 与目标集的积内。 -/
-theorem mapping_bounded (hℳ : Theory.Models ℳ theory) (sequence length source product : Carrier ℳ)
+theoremₛ mapping_bounded (hℳ) (sequence length source product : Carrier ℳ)
     (hLength : membership ℳ length ((PureStageTwoSemantics.expansion hℳ).function .omega .nil))
     (hMapping : PureMappingDefinitions.IsMapping ℳ sequence length source)
     (hProduct : (PureMappingDefinitions.graph .cartesianProduct).satisfies
@@ -60,7 +60,7 @@ theorem mapping_bounded (hℳ : Theory.Models ℳ theory) (sequence length sourc
   exact ((PureMappingDefinitions.cartesian_correct _ _ _).mp hProduct pair).mpr
     ⟨input, hOmegaInput, output, hOutput, hCode⟩
 
-theorem graph_correct (hℳ : Theory.Models ℳ theory) (output source : Carrier ℳ) :
+theoremₛ graph_correct (hℳ) (output source : Carrier ℳ) :
     graph.satisfies (templateEnv (.cons output (.cons source .nil))) ↔
       (Nonlogical.BasicSetTheory.finite_sequence_space_spec (.fvar (.there .here)) (.fvar .here)).satisfies
         (templateEnv (.cons output (.cons source .nil)) : Env (PureStageTwoSemantics.expansion hℳ).model [] [s,s]) := by
@@ -71,7 +71,7 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) (output source : Carrier
   exact iff_congr Iff.rfl (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
     (PureStageTwoSemantics.realizes hℳ) condition (.cons element (.cons source .nil)))
 
-theorem functional (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
+theoremₛ functional (hℳ source) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
   let omega := (PureStageTwoSemantics.expansion hℳ).function .omega .nil

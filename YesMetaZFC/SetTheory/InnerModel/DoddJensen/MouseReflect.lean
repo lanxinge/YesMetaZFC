@@ -16,7 +16,7 @@ local_alias "K" => ZF.models_kpi_l Z
 variable {ω B j : M.Domain} {Φ : List Lr_formula} (hw : M.IsOmega ω) (h : Lr_map_d k ω B j Φ)
 include hw h
 
-theorem dj_lr_iterable_l {D X U b Y V : M.Domain} (sx : Dj_stage_d D X U)
+theoremₛ dj_lr_iterable_l {D X U b Y V} (sx : Dj_stage_d D X U)
     (ux : M.MemberSubset U X) (it : Dj_iterable_d k b Y V) (vy : M.MemberSubset V Y)
     (db : Rd_entry_d D b j) (xy : Rd_entry_d X Y j) (uv : Rd_entry_d U V j) :
     Dj_iterable_d k D X U := by
@@ -24,7 +24,7 @@ theorem dj_lr_iterable_l {D X U b Y V : M.Domain} (sx : Dj_stage_d D X U)
   obtain_dep ⟨c, R, mx⟩ := spred_exists_l I Z ⟨D, sx.index⟩ ux
   obtain_dep ⟨d, S, my⟩ := spred_exists_l I Z ⟨b, sy.index⟩ vy
   obtain_dep ⟨p, G, q, W, T, tw, src, dst, map, _⟩ := h.graph
-  obtain_dep ⟨z, empty⟩ := KP.exists_empty k
+  obtainₛ z, empty := ⟪∅[M]⟫
   have m : Spred_s0map_d I p G q T j src.1 dst.1 :=
     ⟨map.1, fun φ hc _ => smap_source_l I Z hw src.1 dst.1 map φ hc⟩
   obtain_dep ⟨_, _, lx⟩ := sx.level
@@ -35,8 +35,8 @@ theorem dj_lr_iterable_l {D X U b Y V : M.Domain} (sx : Dj_stage_d D X U)
   have ty : Dj_stage_model_d I Y V d V S := ⟨⟨fun x hx => ⟨vy x hx, hx⟩, fun _ _ hx => hx⟩, my⟩
   balance [it.pullback_l, (s1.s0_l I), ((res.2 D b).mpr ⟨sx.index, db⟩)]
 
-theorem dj_lr_mouse_l {s t D X U : M.Domain} (code : Rd_triple_d s D X U)
-    (sx : Dj_stage_d D X U) (ux : M.MemberSubset U X) (st : Rd_entry_d s t j)
+theoremₛ dj_lr_mouse_l {s t D X U} (code : Rd_triple_d s D X U)
+    (sx ux) (st : Rd_entry_d s t j)
     (mouse : Dj_mouse_code_d k ω t) : Dj_iterable_d k D X U := by
   have src := rd_triple_mem_l code h.trans (h.src_l st)
   obtain_dep ⟨b, db⟩ := h.value_l src.1
@@ -57,9 +57,9 @@ local_alias "N" => rt_model_l B h.ne_l
 local_alias "l" => (KPi.models_iff_l.mp h.native).1
 local_alias "e" => (Subtype.val : N.Domain → M.Domain)
 
-theorem Dj_short_run_d.read_l {θ s : N.Domain} {t : M.Domain}
+theoremₛ Dj_short_run_d.read_l {θ s : N.Domain} {t : M.Domain}
     (run : Dj_short_run_d l ⟨ω, h.omega⟩ θ s) (st : Rd_entry_d s.val t j)
-    (mouse : Dj_mouse_code_d k ω t) : Dj_short_d k ω θ.val s.val := by
+    (mouse) : Dj_short_d k ω θ.val s.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l h.trans h.ne_l
   obtain_dep ⟨D, X, U, γ, ρ, p, ⟨z, xu, dz⟩, stg, sub, rt, step, rd, ⟨n, nw, f, inj⟩, op, run⟩ := run

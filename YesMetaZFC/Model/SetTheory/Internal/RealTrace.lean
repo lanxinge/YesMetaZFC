@@ -9,7 +9,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem smem_full_l {c X R : M.Domain} (model : Smem_d I c X R) (trans : M.TransitiveSet X)
+theoremₛ smem_full_l {c X R} (model : Smem_d I c X R) (trans : M.TransitiveSet X)
     (a : (smdl_structure_l I (R := R) model.1.2.1).Domain) (y : M.Domain) :
     M.mem y a.val ↔ ∃ x : (smdl_structure_l I (R := R) model.1.2.1).Domain,
       (smdl_structure_l I (R := R) model.1.2.1).mem x a ∧ x.val = y := by
@@ -31,8 +31,8 @@ open Definitional.Project InnerModel Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem smem_fn0_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
+theoremₛ smem_fn0_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+    {c P R} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
     (A B f : (smdl_structure_l I (R := R) model.1.2.1).Domain) :
     Fn0_d A B f ↔ Fn0_d A.val B.val f.val := by
   let N := smdl_structure_l I (R := R) model.1.2.1
@@ -44,17 +44,14 @@ theorem smem_fn0_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M
 noncomputable def Rb_reals_d (P ω B : M.Domain) : Prop :=
   ∀ x, M.mem x B ↔ M.mem x P ∧ Fn0_d ω ω x
 
-theorem rb_reals_l (hZF : M.Models ZF) (P ω : M.Domain) : ∃ B, Rb_reals_d P ω B := by
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { code := closedₛ fn0_m (.bound 1) (.bound 1) .newest }
-  obtain ⟨B,sep⟩ := ZF.separation_exists_d hZF φ ρ P
-  refine ⟨B,fun x => (sep x).trans (and_congr_right fun _ => ?_)⟩
-  exact fn0_sat_l hZF.1 (ρ.push x) (.bound 1) (.bound 1) .newest
+theoremₛ rb_reals_l (hZF : M.Models ZF) (P ω : M.Domain) : ∃ B, Rb_reals_d P ω B := by
+  obtainₛ B, sep := ⟪x ∈ P | Fn0_d(ω, ω, x)⟫
+  exact ⟨B, sep⟩
 
-theorem Smem_d.real_trace_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
+theoremₛ Smem_d.real_trace_l (I hE)
+    .. (model trans)
     (native : (smdl_structure_l I (R := R) model.1.2.1).Models KP)
-    {ω B : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+    {ω B}
     (space : Baire_d (kp_pair_l native) ω B) : Rb_reals_d P ω.val B.val := by
   let N := smdl_structure_l I (R := R) model.1.2.1
   have real := smem_fn0_l I hE model trans ω ω

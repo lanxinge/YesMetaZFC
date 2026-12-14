@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原泛型的实际坐标滤子列与全部有限前缀
 
@@ -22,7 +22,7 @@ set_predicate Fp_coord_check_d / fp_coord_m (X P G i K) in M satisfies fp_coord_
   ⟪∀ a, a ∈ K ↔ a ∈ X ∧ (∃ q ∈ P, rd_entry0_sat_l(i, a, q)) ∧ (∃ p ∈ G, ∃ b, rd_entry0_sat_l(i, b, p) ∧ a ⊆ b)⟫
 
 
-theorem fp_coord_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X P G i K : Term d) :
+theoremₛ fp_coord_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X P G i K : Term d) :
     Formula.satisfies ρ (fp_coord_m X P G i K) ↔
       Fp_coord_d (X.eval ρ) (P.eval ρ) (G.eval ρ) (i.eval ρ) (K.eval ρ) := by
   simp (disch := assumption) only [fp_coord_read_l (M := M), Fp_coord_check_d, Fp_coord_d]
@@ -33,23 +33,16 @@ variable (hM : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 
 /-- 坐标滤子同时集合化；唯一成员方程使所有有限限制共用同一列。 -/
-theorem fp_coords_l (X P G : M.Domain) {n : M.Domain} (on : M.IsOrdinal n) :
+theoremₛ fp_coords_l (X P G : M.Domain) {n} (on : M.IsOrdinal n) :
     ∃ F, M.IsSequenceOfLength I F n ∧
       ∀ i K, Rd_entry_d i K F ↔ M.mem i n ∧ Fp_coord_d X P G i K := by
   let ρ : Env M 3 := ⟨fun k => [X,P,G].get k,fun _ => X⟩
   let φ : BinarySchema 3 := { code := closedₛ fp_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
   have read i K : φ.denote ρ i K ↔ Fp_coord_d X P G i K := readₛ fp_coord_sat_l hM.1 ..
   have total i : ∃ K, φ.denote ρ i K := by
-    let η : Env M 3 := ⟨fun k => [P,G,i].get k,fun _ => i⟩
-    let ψ : UnarySchema 3 := { code := closedₛ set[4] ⟪
-      (∃ q ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,q)) ∧
-      (∃ p ∈ ⌜(.bound 2 : Term 4)⌝ₛ, ∃ b, ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,b,p) ∧ ⌜(.newest : Term 4)⌝ₛ ⊆ b)⟫ }
-    obtain_dep ⟨K,members⟩ := ZF.separation_exists_d hM ψ η X
-    refine ⟨K,(read i K).mpr (fun a => (members a).trans (and_congr_right fun _ => ?_))⟩
-    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
-      Formula.satisfies_exists_iff,rd_entry0_sat_l hM.1,Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
-    exact and_congr_right fun _ =>
-      ⟨fun ⟨p,hp,b,edge,sub⟩ => ⟨p,b,hp,edge,sub⟩,fun ⟨p,b,hp,edge,sub⟩ => ⟨p,hp,b,edge,sub⟩⟩
+    obtainₛ K, members := ⟪a ∈ X | (∃ q ∈ P, rd_entry0_sat_l(i, a, q)) ∧
+      ∃ p b, p ∈ G ∧ rd_entry0_sat_l(i, b, p) ∧ a ⊆ b⟫
+    exact ⟨K, (read i K).mpr members⟩
   have unique i K L (hK : φ.denote ρ i K) (hL : φ.denote ρ i L) : K = L :=
     hM.1.eq_of_same_members K L (fun a => ((read i K).mp hK a).trans ((read i L).mp hL a).symm)
   obtain_dep ⟨W,range⟩ := ZF.exists_functionalImage hM φ ρ n (fun i _ => total i) unique
@@ -63,8 +56,8 @@ variable {c X R : M.Domain} (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R)
 include trans
 
 /-- 原全泛型的一个背景坐标列，同时产生所有原有限前缀及其实际泛型证书。 -/
-theorem Smem_d.product_coordinates_l
-    {ω A P T W : (smdl_structure_l I (R := R) source.1.2.1).Domain} {G : M.Domain}
+theoremₛ Smem_d.product_coordinates_l
+    {ω A P T W} {G}
     (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω)
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W)
     (product : Fp_product_d native ω A P T) (generic : Gset_d P.val T.val P.val X G) :
@@ -92,7 +85,7 @@ theorem Smem_d.product_coordinates_l
   refine ⟨F,seq,rows,?_⟩
   -- 所有有限列均取同一 F 的原限制，而非逐次选择互不相关的坐标泛型。
   intro n C S hn stage
-  obtain_dep ⟨f,cut⟩ := ZF.exists_restriction hM I F n.val
+  obtainₛ f, cut := ⟪F ↾ n.val⟫ using I
   have small : M.MemberSubset n.val ω.val :=
     (ordinal (hw.isOrdinal (ZF.modelsKP native))).transitive n.val (member.mp hn)
   have ff : M.IsSetFunction I f := ⟨cut.1,fun i a b ia ib =>

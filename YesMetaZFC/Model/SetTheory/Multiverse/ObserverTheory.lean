@@ -18,7 +18,7 @@ set_predicate Mv_finite_witness_d[φ] / mv_finite_witness_m[φ] (ω p) in H usin
   ⟪∃ c X R, zc_model_sat_l(ω,c,X,R) ∧ Mv_family_formula_d(p,c) ∧
     Mv_rel_formula_d[⟨proj_m φ,proj_closed_l φ rfl⟩] (X,R,rowₛ[])⟫
 
-theorem mv_finite_witness_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain) (φ : FirstOrder.Sentence ℒ) :
+theoremₛ mv_finite_witness_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain) (φ : FirstOrder.Sentence ℒ) :
     Mv_finite_witness_d B.pair_l φ B.omega p ↔
       ∃ K : B.world_m, Mv_family_formula_d B.pair_l p K.code ∧ K.zfc_d B.omega ∧ φ.TrueIn (native_l K) := by
   have truth (K : B.world_m) (z : K.zfc_d B.omega) :
@@ -33,7 +33,7 @@ theorem mv_finite_witness_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain) (φ : Fi
   exact ⟨fun ⟨c,X,R,z,h,t⟩ => ⟨⟨c,X,R,z.model⟩,h,z,(truth ⟨c,X,R,z.model⟩ z).mp t⟩,
     fun ⟨K,h,z,t⟩ => ⟨K.code,K.carrier,K.rel,z,h,(truth K z).mpr t⟩⟩
 
-private theorem gh_finite_conj_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} (L : List (FirstOrder.Sentence ℒ)) :
+private theoremₛ gh_finite_conj_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} (L : List (FirstOrder.Sentence ℒ)) :
     (L.foldr FirstOrder.Formula.conj .truth).TrueIn M ↔ ∀ φ ∈ L, φ.TrueIn M := by
   induction L with
   | nil =>
@@ -49,13 +49,13 @@ private theorem gh_finite_conj_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} (L : L
     exact ⟨fun ⟨h,k⟩ a m => (List.mem_cons.mp m).elim (· ▸ h) (k a),
       fun h => ⟨h φ List.mem_cons_self,fun a m => h a (List.mem_cons_of_mem _ m)⟩⟩
 
-theorem gh_sg_observer_finite_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theoremₛ gh_sg_observer_finite_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (V : Mv_bg_m.{u+1}) (p : SG_set.{u}) (q : V.model.Domain)
     (point : Gh_points_d sg_structure V.model (sp_cons p (sp_cons w Fin.elim0))
       (sp_cons q (sp_cons V.omega Fin.elim0)))
     (hp : ∀ a, Mv_family_formula_d (gh_sg_m hw).pair_l p a ↔ Gh_family_d (gh_sg_m hw) a)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
-    (L : List (FirstOrder.Sentence ℒ)) (t : ∀ φ ∈ L, φ.TrueIn (native_l M)) :
+    (L) (t : ∀ φ ∈ L, φ.TrueIn (native_l M)) :
     ∃ K : V.world_m, Mv_family_formula_d V.pair_l q K.code ∧ ∀ φ ∈ L, φ.TrueIn (native_l K) := by
   let φ := L.foldr FirstOrder.Formula.conj .truth
   have h := (mv_finite_witness_read_l (gh_sg_m hw) p φ).mpr
@@ -74,7 +74,7 @@ set_predicate Mv_family_prefix_d / mv_family_prefix_m (g:4 w z p a d) in H using
     Formula.satisfies_isFunctionSpace_iff(F,w,X) ∧ b ∈ F ∧
     ∀ i ∈ d, i ∈ a → True_d(g,X,R,F,z,b,i,b)⟫
 
-theorem gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬ Omega_std_d V.omega)
+theoremₛ gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬ Omega_std_d V.omega)
     (p a : V.model.Domain) (M : SetTheory.Structure.{u})
     (t : ∀ n, Mv_trace_d a n ↔ Mv_type_d (FirstOrder.Env.empty (M := model_l M)) n)
     (finite : ∀ L : List (FirstOrder.Sentence ℒ), (∀ φ ∈ L, φ.TrueIn (model_l M)) →
@@ -109,25 +109,15 @@ theorem gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬
     have r : i = v (enc φ) := num_unique_l V.zf.1 (e.symm ▸ ki) (hv (enc φ))
     rw [r]
     balance [Iff.mpr, num, h]
-  let ρ : SetTheory.Env V.model 8 := ⟨fun i => [g 0,g 1,g 2,g 3,V.omega,v 0,p,a].get i,fun _ => a⟩
   let s : Fin 4 → Term 9 := fun i => .bound ⟨i.val+1,by omega⟩
   let F := mv_family_prefix_m s (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
   have cl : F.FreeClosed := by
     apply mv_family_prefix_m_freeClosed
     all_goals first | rfl | intro j; rfl
-  let ψ : UnarySchema 8 := { code := closedₛ[cl] F }
-  have read d : ψ.denote ρ d ↔ Mv_family_prefix_d I g V.omega (v 0) p a d := by
-    have e : (fun j => (s j).eval (ρ.push d)) = g := by
-      funext j
-      have h : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
-      rcases h with rfl | rfl | rfl | rfl <;> rfl
-    have r := mv_family_prefix_sat_l I V.zf.1 (ρ.push d) s (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
-    rw [e] at r
-    exact (UnarySchema.read_open F cl ρ d).trans r
-  obtain_dep ⟨S,hS⟩ := ZF.separation_exists_d V.zf ψ ρ V.omega
+  obtainₛ S, hS := ⟪d ∈ V.omega | Mv_family_prefix_d(g, ⌜V.omega⌝ₛ, ⌜v 0⌝ₛ, p, a, d)⟫ via V.zf using I
   obtain_dep ⟨d,hd,nd⟩ := std_overspill_l V.zf.1 V.natural ns (fun i h =>
-    (hS i).mpr ⟨h.elim (fun n hn => num_mem_l V.zf.1 V.natural hn),(read i).mpr (standard i h)⟩)
-  obtain_dep ⟨c,X,R,F,b,k,hK,s,hb,r⟩ := (read d).mp ((hS d).mp hd).2
+    (hS i).mpr ⟨h.elim (fun n hn => num_mem_l V.zf.1 V.natural hn),(standard i h)⟩)
+  obtain_dep ⟨c,X,R,F,b,k,hK,s,hb,r⟩ := ((hS d).mp hd).2
   let K : V.world_m := ⟨c,X,R,k⟩
   have keep (φ : FirstOrder.Sentence ℒ) (h : φ.TrueIn (model_l M)) : φ.TrueIn (native_l K) := by
     obtain_dep ⟨i,ni,ia⟩ := (t (enc φ)).mpr ⟨φ,rfl,h⟩

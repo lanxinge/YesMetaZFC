@@ -14,7 +14,7 @@ private set_predicate Cc_prefix_code_d / cc_prefix_code_m (w a n x) in M using h
   ⟪∃ C S b D y z, fp_stage_sat_l(w, a, n, C, S, b) ∧ Formula.satisfies_isPowerSet_iff(D, C) ∧
     kpair0_sat_l(x, n, y) ∧ kpair0_sat_l(y, C, z) ∧ kpair0_sat_l(z, S, D)⟫
 
-private theorem cc_prefix_chart_l (z : M.Models ZF) {ω η P R L : M.Domain}
+private theoremₛ cc_prefix_chart_l (z : M.Models ZF) {ω η P R L}
     (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) η ω L)
     (product : Fp_product_d z ω η P R) :
     ∃ J, ∀ x, M.mem x J ↔ ∃ n C S b D y t, M.mem n ω ∧ Fp_stage_d z ω η n C S b ∧
@@ -27,29 +27,31 @@ private theorem cc_prefix_chart_l (z : M.Models ZF) {ω η P R L : M.Domain}
     simp only [φ,cc_prefix_code_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       fp_stage_sat_l z,Formula.satisfies_isPowerSet_iff,kpair0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
-  obtain ⟨J,read⟩ := ZF.exists_functionalImageOn z φ σ ω (by
+  obtainₛ J, read := ⟪n ∈ ω ↦ x | sat(n, x)⟫
+  case total =>
     intro n hn
     obtain_dep ⟨C,S,b,stage⟩ := product.stage_l z hw hn fa
-    obtain_dep ⟨D,power⟩ := ZF.exists_powerSet z C
+    obtainₛ D, power := ⟪𝒫(C)⟫
     obtain ⟨t,p₀⟩ := I.total S D
     obtain ⟨y,p₁⟩ := I.total C t
     obtain ⟨x,p₂⟩ := I.total n y
-    exact ⟨x,(sat n x).mpr ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩⟩) (by
-      intro n _ x x' hx hx'
-      obtain_dep ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩ := (sat n x).mp hx
-      obtain_dep ⟨C',S',b',D',y',t',stage',power',q₂,q₁,q₀⟩ := (sat n x').mp hx'
-      obtain ⟨rfl,rfl,rfl⟩ := stage.unique_l z stage'
-      have eq := z.1.eq_of_same_members D D' (fun a => (power a).trans (power' a).symm)
-      subst D'
-      obtain rfl := I.unique p₀ q₀
-      obtain rfl := I.unique p₁ q₁
-      exact I.unique p₂ q₂)
+    exact ⟨x,⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩⟩
+  case unique =>
+    intro n _ x x' hx hx'
+    obtain_dep ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩ := hx
+    obtain_dep ⟨C',S',b',D',y',t',stage',power',q₂,q₁,q₀⟩ := hx'
+    obtain ⟨rfl,rfl,rfl⟩ := stage.unique_l z stage'
+    have eq := z.1.eq_of_same_members D D' (fun a => (power a).trans (power' a).symm)
+    subst D'
+    obtain rfl := I.unique p₀ q₀
+    obtain rfl := I.unique p₁ q₁
+    exact I.unique p₂ q₂
   refine ⟨J,fun x => (read x).trans ⟨?_,?_⟩⟩
   · rintro ⟨n,hn,hx⟩
-    obtain_dep ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩ := (sat n x).mp hx
+    obtain_dep ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩ := hx
     exact_pack ⟨n,C,S,b,D,y,t,hn,stage,power,p₂,p₁,p₀⟩
   · rintro ⟨n,C,S,b,D,y,t,hn,stage,power,p₂,p₁,p₀⟩
-    exact ⟨n,hn,(sat n x).mpr ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩⟩
+    exact ⟨n,hn,⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩⟩
 
 private set_predicate Cc_accept_d / cc_accept_m (J x) in M :=
   ⟪∃ v ∈ J, ∃ n h y C t S D, kpair0_sat_l(x, n, h) ∧ kpair0_sat_l(v, n, y) ∧
@@ -67,20 +69,18 @@ noncomputable def Cc_cond_d (e : M.Domain → E.Domain) (G : M.Domain → Prop) 
     M.mem n ω ∧ Fp_stage_d Z ω η n C S b ∧ M.IsPowerSetOf D C ∧ KPair_d E x (e n) H ∧
       Gset_d (e C) (e S) (e C) (e D) H ∧ ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B H
 
-theorem cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
+theoremₛ cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {H : E.Domain} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
-    {B T : M.Domain} (product : Fp_product_d Z ω η B T) :
+    {H} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
+    {B T} (product : Fp_product_d Z ω η B T) :
     ∃ J S, (∀ v, E.mem v J ↔ ∃ (n C S b D : M.Domain) (y t : E.Domain),
       M.mem n ω ∧ Fp_stage_d Z ω η n C S b ∧ M.IsPowerSetOf D C ∧
         KPair_d E v (e n) y ∧ KPair_d E y (e C) t ∧ KPair_d E t (e S) (e D)) ∧
       ∀ x, E.mem x S ↔ Cc_cond_d hZFC e G ω η B x := by
   obtain_dep ⟨J,old⟩ := cc_prefix_chart_l Z h.omega h.heights product
   obtain_dep ⟨Y,vals⟩ := cr_subset_pool_l hZFC h z e inj full readH B
-  obtain_dep ⟨Q,pairs⟩ := ZF.exists_cartesianProduct z (kp_pair_l (ZF.modelsKP z)) (e ω) Y
-  let σ : Env E 1 := ⟨fun _ => e J,fun _ => e J⟩
-  let φ : UnarySchema 1 := { code := closedₛ cc_accept_m (.bound 1) .newest }
+  obtainₛ Q, pairs := ⟪(e ω) × Y⟫ using (kp_pair_l (ZF.modelsKP z))
   have chart v : E.mem v (e J) ↔ ∃ (n C S b D : M.Domain) (y t : E.Domain),
       M.mem n ω ∧ Fp_stage_d Z ω η n C S b ∧ M.IsPowerSetOf D C ∧
         KPair_d E v (e n) y ∧ KPair_d E y (e C) t ∧ KPair_d E t (e S) (e D) := by
@@ -97,16 +97,11 @@ theorem cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       obtain rfl := kpair_unique_l E z.1 p₁ (image_kpair_l e full q₁)
       obtain rfl := kpair_unique_l E z.1 p₂ (image_kpair_l e full q₂)
       balance [Iff.mpr, image_member_l, ((old v₀).mpr ⟨n,C,S,b,D,y₀,t₀,hn,hs,hD,q₂,q₁,q₀⟩)]
-  have sat x : φ.denote σ x ↔ ∃ v, E.mem v (e J) ∧ ∃ n H y C t S D,
-      KPair_d E x n H ∧ KPair_d E v n y ∧ KPair_d E y C t ∧ KPair_d E t S D ∧ Gset_d C S C D H := by
-    simp only [φ,cc_accept_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
-      Formula.satisfies_conj_iff,kpair0_sat_l z.1,gset_sat_l z.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z φ σ Q
+  obtainₛ S, sep := ⟪x ∈ Q | Cc_accept_d(⌜e J⌝ₛ, x)⟫
   refine ⟨e J,S,chart,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain_dep ⟨_,_,H₀,hH₀,pair⟩ := (pairs x).mp ((sep x).mp hx).1
-    obtain_dep ⟨v,hv,n,H,y,C,t,S,D,pair',p₂,p₁,p₀,g⟩ := (sat x).mp ((sep x).mp hx).2
+    obtain_dep ⟨v,hv,n,H,y,C,t,S,D,pair',p₂,p₁,p₀,g⟩ := ((sep x).mp hx).2
     obtain ⟨_,rfl⟩ := kpair_injective_l E pair pair'
     obtain_dep ⟨n₀,C₀,S₀,b,D₀,y₀,t₀,hn,stage,power,q₂,q₁,q₀⟩ := (chart v).mp hv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E p₂ q₂
@@ -119,13 +114,13 @@ theorem cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     obtain ⟨y,p₁⟩ := j.total (e C) t
     obtain ⟨v,p₂⟩ := j.total (e n) y
     exact (sep x).mpr ⟨(pairs x).mpr ⟨e n,(image_member_l e inj full).mpr hn,H,(vals _).mpr low,pair⟩,
-      (sat x).mpr ⟨v,(chart v).mpr ⟨n,C,S,b,D,y,t,hn,stage,power,p₂,p₁,p₀⟩,e n,H,y,e C,t,e S,e D,pair,p₂,p₁,p₀,g⟩⟩
+      ⟨v,(chart v).mpr ⟨n,C,S,b,D,y,t,hn,stage,power,p₂,p₁,p₀⟩,e n,H,y,e C,t,e S,e D,pair,p₂,p₁,p₀,g⟩⟩
 
 private set_predicate Cc_order_d / cc_order_m (J T p q) in M :=
   ⟪∃ m K n H, kpair0_sat_l(p, m, K) ∧ kpair0_sat_l(q, n, H) ∧ n ⊆ m ∧
     (∃ v ∈ J, ∃ y C t, kpair0_sat_l(v, n, y) ∧ kpair0_sat_l(y, C, t) ∧ fp_filter_project_sat_l(C, T, K, H))⟫
 
-private theorem cc_gset_reflect_l {P : Structure} (zP : P.Models ZF) (z : E.Models ZF)
+private theoremₛ cc_gset_reflect_l {P : Structure} (zP : P.Models ZF) (z : E.Models ZF)
     (v : P.Domain → E.Domain) (vi : Function.Injective v)
     (vf : ∀ a x, E.mem x (v a) ↔ ∃ b, P.mem b a ∧ v b = x) {B R b D H : P.Domain}
     (g : Gset_d (v B) (v R) (v b) (v D) (v H)) : Gset_d B R b D H := by
@@ -162,10 +157,10 @@ structure Cc_poset_d (e : M.Domain → E.Domain) (G : M.Domain → Prop)
   relation : ∀ p, E.mem p V → ∃ a b, KPair_d E p a b
 
 /-- 用有界名字池和旧前缀图在 P 中重建共同偏序，载体及加强图与外层逐字相同。 -/
-theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (ei : Function.Injective e)
+theoremₛ cc_poset_in_p_l (h)
+    (z : E.Models ZF) (e) (ei : Function.Injective e)
     (ef : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B T : M.Domain} (product : Fp_product_d Z ω η B T)
+    {B T : M.Domain} (product)
     (wW : M.mem ω W) (bW : M.mem B W) (tW : M.mem T W) (lim : M.IsLimitOrdinal m)
     {V S O : E.Domain} (poset : Cc_poset_d hZFC e G ω η B T S O)
     (tr : E.TransitiveSet V) (fixed : E.MemberSubset (e W) V)
@@ -185,13 +180,13 @@ theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   let put (x : M.Domain) (hx : M.mem x W) : P₀.Domain := ⟨e x,fixed _ (eM.mpr hx)⟩
   obtain_dep ⟨Y,YV,ys⟩ := cr_subset_pool_in_p_l hZFC h z e ei ef wW bW lim tr fixed zV trace
   obtain_dep ⟨J,chart⟩ := cc_prefix_chart_l Z h.omega h.heights product
-  obtain_dep ⟨D,pow⟩ := ZF.exists_powerSet Z B
-  obtain ⟨T₀,prod₀⟩ := ZF.exists_cartesianProduct Z I B B
-  obtain ⟨T₁,pow₁⟩ := ZF.exists_powerSet Z T₀
-  obtain ⟨D₀,pow₀⟩ := ZF.exists_powerSet Z D
-  obtain_dep ⟨X,prodX⟩ := ZF.exists_cartesianProduct Z I T₁ D₀
-  obtain ⟨Z₀,prodZ⟩ := ZF.exists_cartesianProduct Z I D X
-  obtain ⟨J₀,prodJ⟩ := ZF.exists_cartesianProduct Z I ω Z₀
+  obtainₛ D, pow := ⟪𝒫(B)⟫
+  obtainₛ T₀, prod₀ := ⟪B × B⟫ using I
+  obtainₛ T₁, pow₁ := ⟪𝒫(T₀)⟫
+  obtainₛ D₀, pow₀ := ⟪𝒫(D)⟫
+  obtainₛ X, prodX := ⟪T₁ × D₀⟫ using I
+  obtainₛ Z₀, prodZ := ⟪D × X⟫ using I
+  obtainₛ J₀, prodJ := ⟪ω × Z₀⟫ using I
   have dW := v_power_mem_l I h.rank lim bW pow
   have hT := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim bW bW prod₀) pow₁
   have hX := ZF.v_product_mem_l I Z h.rank lim hT (v_power_mem_l I h.rank lim dW pow₀) prodX
@@ -233,22 +228,15 @@ theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       obtain rfl := kpair_unique_l E z.1 xc (image_kpair_l e ef hx)
       obtain rfl := kpair_unique_l E z.1 pn (image_kpair_l e ef hp)
       exact eM.mpr ((chart p').mpr ⟨n,C,R,b,D,x',t',hn,stage,pow,hp,hx,ht⟩)
-  obtain ⟨X₀,px⟩ := ZF.exists_cartesianProduct zV I₀ w y
-  let φ : UnarySchema 1 := { code := closedₛ cc_accept_m (.bound 1) .newest }
-  let σ : Env P₀ 1 := ⟨fun _ => j,fun _ => j⟩
-  have sat p : φ.denote σ p ↔ ∃ u : P₀.Domain, P₀.mem u j ∧ ∃ (n H x C t R D : P₀.Domain),
-      KPair_d P₀ p n H ∧ KPair_d P₀ u n x ∧ KPair_d P₀ x C t ∧ KPair_d P₀ t R D ∧ Gset_d C R C D H := by
-    simp only [φ,cc_accept_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
-      Formula.satisfies_conj_iff,kpair0_sat_l zV.1,gset_sat_l zV.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨S',ss⟩ := ZF.separation_exists_d zV φ σ X₀
+  obtainₛ X₀, px := ⟪w × y⟫ using I₀
+  obtainₛ S', ss := ⟪p ∈ X₀ | Cc_accept_d(j, p)⟫
   have pxE := image_product_l (hEN := z.1) (hPN := KP.exists_pair (ZF.modelsKP z)) v vi vf px
   have sEq : v S' = S := z.1.eq_of_same_members _ _ fun p => by
     constructor
     · intro hp
       let p₀ : P₀.Domain := ⟨p,tr _ S'.property p hp⟩
       obtain ⟨pX,hpφ⟩ := (ss p₀).mp hp
-      obtain_dep ⟨u,hu,n,H,x,C,t,R,D,pn,un,xc,td,g⟩ := (sat p₀).mp hpφ
+      obtain_dep ⟨u,hu,n,H,x,C,t,R,D,pn,un,xc,td,g⟩ := hpφ
       obtain_dep ⟨_,_,H',hy,ph⟩ := (px p₀).mp pX
       obtain ⟨_,rfl⟩ := kpair_injective_l P₀ pn ph
       obtain_dep ⟨n',C',R',b,D',x',t',hn,stage,pow,u',x'',t''⟩ := (old (v u)).mp hu
@@ -269,9 +257,9 @@ theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       have pX := (pxE p).mpr ⟨e n,eM.mpr hn,H,Hy,pn⟩
       let p₀ : P₀.Domain := ⟨p,tr _ X₀.property p pX⟩
       let H₀ : P₀.Domain := ⟨H,tr _ YV H Hy⟩
-      have inner := (sat p₀).mpr ⟨⟨u,tr _ j.property u uj⟩,uj,⟨e n,nV⟩,H₀,⟨x,xV⟩,⟨e C,cV⟩,⟨t,tV⟩,
+      refine (ss p₀).mpr ⟨pX, ?_⟩
+      exact ⟨⟨u,tr _ j.property u uj⟩,uj,⟨e n,nV⟩,H₀,⟨x,xV⟩,⟨e C,cV⟩,⟨t,tV⟩,
         ⟨e R,rV⟩,⟨e D,dV⟩,ep.mpr pn,ep.mpr un,ep.mpr xc,ep.mpr td,cc_gset_reflect_l zV z v vi vf g⟩
-      exact (ss p₀).mpr ⟨pX,inner⟩
   have sV : E.mem S V := sEq ▸ (show E.mem (v S') V from S'.property)
   -- 加强图的见证只来自已编码的前缀和两项条件的分量。
   let ψ : BinarySchema 2 := { code := closedₛ cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
@@ -355,11 +343,10 @@ theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   exact same ▸ O'.property
 
 /-- 加强由真实滤子的前缀投影计算。用原全乘积顺序定义投影，因而可跨不同长度。 -/
-theorem cc_order_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {H : E.Domain} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x)
-    {B T : M.Domain} (product : Fp_product_d Z ω η B T) :
+theoremₛ cc_order_l (h)
+    (z : E.Models ZF) (e inj full)
+    .. (readH)
+    {B T} (product) :
     ∃ S V, Cc_poset_d hZFC e G ω η B T S V := by
   obtain_dep ⟨J,S,chart,memS⟩ := cc_carrier_l hZFC h z e inj full readH product
   let σ : Env E 2 := ⟨fun i => [J,e T].get i,fun _ => J⟩
@@ -464,15 +451,14 @@ theorem cc_order_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     exact False.elim (KP.mem_irrefl_d (ZF.modelsKP z) S ((order p S).mp le).2.1)
 
 /-- 零长度滤子来自地面，因此实际偏序已有最大条件。 -/
-theorem cc_top_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
-    (z : E.Models ZF) (e : M.Domain → E.Domain) (inj : Function.Injective e)
-    (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B T : M.Domain} (product : Fp_product_d Z ω η B T) {S V : E.Domain}
+theoremₛ cc_top_l (h)
+    (z : E.Models ZF) (e inj full)
+    {B T} (product) {S V}
     (poset : Cc_poset_d hZFC e G ω η B T S V) :
     ∃ q, E.mem q S ∧ ∀ p, E.mem p S → Entry_d E p q V := by
   obtain_dep ⟨o,empty,ho⟩ := h.omega.1.1
   obtain_dep ⟨C,R₀,b,stage⟩ := product.stage_l Z h.omega ho h.heights
-  obtain_dep ⟨D,pow⟩ := ZF.exists_powerSet Z C
+  obtainₛ D, pow := ⟪𝒫(C)⟫
   have noEntries {x d : M.Domain} (hx : M.mem x C) (hd : M.mem d x) : False := by
     have fx := (stage.stage.conditions x).mp hx
     obtain_dep ⟨i,s,is⟩ := fx.function.1 d hd
@@ -521,12 +507,12 @@ theorem cc_top_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     ((product.order y₀ x₀).mpr ⟨yB,subC x₀ hx₀,le⟩)⟩
 
 /-- 在真实上方塔强迫扩张中，原高度图同时给出全乘积和共同强迫本身。 -/
-theorem cr_common_forcing_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
+theoremₛ cr_common_forcing_l (h)
     (e : M.Domain → (extension_l M Z P R P G).Domain)
     (inj : Function.Injective e)
     (full : ∀ a y, (extension_l M Z P R P G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a))
-    (lim : M.IsLimitOrdinal m) (wW : M.mem ω W) :
+    (lim wW) :
     let E := extension_l M Z P R P G
     ∃ B T S V, Fp_product_d Z ω η B T ∧ M.mem B W ∧ M.mem T W ∧ Cc_poset_d hZFC e G ω η B T S V ∧
       ∃ p, E.mem p S ∧ ∀ q, E.mem q S → Entry_d E q p V := by
@@ -536,11 +522,8 @@ theorem cr_common_forcing_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   obtain_dep ⟨B,_,prod⟩ := fp_product_l Z h.omega h.heights
   have bW := prod.rank_mem_l Z h.omega h.rank lim wW (ZF.v_ordinal_mem_l I Z h.rank h.below)
     (fun i κ edge => (v_ordinal_l I h.boundRank).transitive.memberSubset (h.bound i κ edge))
-  let σ : Env M 0 := ⟨Fin.elim0,fun _ => B⟩
-  let φ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  obtain_dep ⟨T,rel,law⟩ := ZF.exists_setRelationOn_of_denote Z I φ σ B
-  have product : Fp_product_d Z ω η B T := ⟨prod.conditions,fun p q => (law p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
+  obtainₛ T, rel, law := ⟪p, q ∈ B | Fp_le_d(p, q)⟫ using I
+  have product : Fp_product_d Z ω η B T := ⟨prod.conditions,law⟩
   have tW := v_relation_mem_l I h.rank lim bW (fun d hd => by
     obtain_dep ⟨p,q,pq⟩ := rel.1 d hd
     obtain_dep ⟨hp,hq⟩ := rel.2 p q ⟨d,pq,hd⟩
@@ -552,10 +535,10 @@ private set_predicate Cc_union_d / cc_union_m (L T x) in M :=
   ⟪∃ p ∈ L, ∃ n H, kpair0_sat_l(p, n, H) ∧ (∃ r ∈ H, rd_entry0_sat_l(r, x, T))⟫
 
 /-- 在 T 内用同一个 L 读取实际的全乘积并，得到原 H 本身。 -/
-theorem Cc_poset_d.union_in_model_l (z : E.Models ZF) {e : M.Domain → E.Domain}
-    (ei : Function.Injective e) (ef : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B T : M.Domain} {S V : E.Domain} (poset : Cc_poset_d hZFC e G ω η B T S V)
-    {g : E.Domain → Prop} (gen : Generic_d E S V S g)
+theoremₛ Cc_poset_d.union_in_model_l (z) {e}
+    (ei ef)
+    {B T} {S V} (poset)
+    {g} (gen : Generic_d E S V S g)
     (j : E.Domain → (extension_l E z S V S g).Domain) (ji : Function.Injective j)
     (jf : ∀ a x, (extension_l E z S V S g).mem x (j a) ↔ ∃ b, E.mem b a ∧ j b = x) :
     let F := extension_l E z S V S g
@@ -576,14 +559,7 @@ theorem Cc_poset_d.union_in_model_l (z : E.Models ZF) {e : M.Domain → E.Domain
   let L₀ : N.Domain := ⟨L,lX⟩
   let B₀ : N.Domain := ⟨j (e B),bX⟩
   let T₀ : N.Domain := ⟨j (e T),tX⟩
-  let φ : UnarySchema 2 := { code := closedₛ cc_union_m (.bound 1) (.bound 2) .newest }
-  let σ : Env N 2 := ⟨fun i => [L₀,T₀].get i,fun _ => L₀⟩
-  have sat x : φ.denote σ x ↔ ∃ p, N.mem p L₀ ∧ ∃ n h,
-      KPair_d N p n h ∧ ∃ r, N.mem r h ∧ Entry_d N r x T₀ := by
-    simp only [φ,cc_union_m,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff,kpair0_sat_l zX.1,rd_entry0_sat_l zX.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨Y,sep⟩ := ZF.separation_exists_d zX φ σ B₀
+  obtainₛ Y, sep := ⟪x ∈ B₀ | ∃ p ∈ L₀, ∃ n h, KPair_d(p, n, h) ∧ ∃ r ∈ h, entry_sat_l(r, x, T₀)⟫
   have ev := image_entry_iff_l v vi vf (KP.exists_pair (ZF.modelsKP zX)) zF.1
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) z.1
   have je := image_entry_iff_l j ji jf (KP.exists_pair (ZF.modelsKP z)) zF.1
@@ -593,7 +569,7 @@ theorem Cc_poset_d.union_in_model_l (z : E.Models ZF) {e : M.Domain → E.Domain
     · intro hx
       let x₀ : N.Domain := ⟨x,tr _ Y.property x hx⟩
       obtain ⟨xB,xφ⟩ := (sep x₀).mp hx
-      obtain_dep ⟨p,hp,n,h,pair,r,hr,rx⟩ := (sat x₀).mp xφ
+      obtain_dep ⟨p,hp,n,h,pair,r,hr,rx⟩ := xφ
       obtain_dep ⟨a,ha,ex⟩ := (jf (e B) x).mp xB
       obtain_dep ⟨b,_,ab⟩ := (ef B a).mp ha
       have bx : j (e b) = x := (congrArg j ab).trans ex
@@ -625,16 +601,16 @@ theorem Cc_poset_d.union_in_model_l (z : E.Models ZF) {e : M.Domain → E.Domain
       let x₀ : N.Domain := ⟨x,tr _ bX x xB⟩
       have pp₀ : KPair_d N p₀ n₀ h₀ := (image_kpair_iff_l (ZF.modelsKP zX) zF.1 v vi vf).mpr pp
       have ra' : Entry_d F (j (e r)) x (j (e T)) := bx ▸ (je _ _ _).mp ((ee _ _ _).mp ra)
-      exact (sep x₀).mpr ⟨xB,(sat x₀).mpr ⟨p₀,pL,n₀,h₀,pp₀,r₀,rh,
+      exact (sep x₀).mpr ⟨xB,⟨p₀,pL,n₀,h₀,pp₀,r₀,rh,
         (ev r₀ x₀ T₀).mpr ra'⟩⟩
   exact eq ▸ (show F.mem (v Y) X from Y.property)
 
 /-- 外层泛型给出一个实际的全乘积条件集；在每个已接受的长度上精确恢复原滤子。 -/
-theorem Cc_poset_d.union_l (z : E.Models ZF) {e : M.Domain → E.Domain}
-    (inj : Function.Injective e) (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B T : M.Domain} (product : Fp_product_d Z ω η B T) {S V : E.Domain}
-    (poset : Cc_poset_d hZFC e G ω η B T S V) {g : E.Domain → Prop}
-    (gen : Generic_d E S V S g) :
+theoremₛ Cc_poset_d.union_l (z) {e}
+    (inj full)
+    {B T} (product) {S V}
+    (poset) {g}
+    (gen) :
     let F := extension_l E z S V S g
     ∃ j : E.Domain → F.Domain, Function.Injective j ∧
       (∀ a x, F.mem x (j a) ↔ ∃ y, E.mem y a ∧ j y = x) ∧
@@ -650,21 +626,15 @@ theorem Cc_poset_d.union_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have ground a := (gval_check_map_l poset.order z gen hs j jc a (j a)).mpr rfl
   obtain_dep ⟨L,lmem,_⟩ := gen.value_set_l z poset.order j ground
   have zF := preserves_zf_l poset.order z gen
-  let σ : Env F 2 := ⟨fun i => [L,j (e T)].get i,fun _ => L⟩
-  let φ : UnarySchema 2 := { code := closedₛ cc_union_m (.bound 1) (.bound 2) .newest }
-  have sat x : φ.denote σ x ↔ ∃ p, F.mem p L ∧ ∃ n h,
-      KPair_d F p n h ∧ ∃ r, F.mem r h ∧ Entry_d F r x (j (e T)) := by
-    simp only [φ,cc_union_m,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff,kpair0_sat_l zF.1,rd_entry0_sat_l zF.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain_dep ⟨H,sep⟩ := ZF.separation_exists_d zF φ σ (j (e B))
+  obtainₛ H, sep := ⟪x ∈ (j (e B)) |
+    ∃ p ∈ L, ∃ n h, KPair_d(p, n, h) ∧ ∃ r ∈ h, entry_sat_l(r, x, ⌜j (e T)⌝ₛ)⟫
   have je := image_entry_iff_l j ji jf (KP.exists_pair (ZF.modelsKP z)) zF.1
   have ee := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) z.1
   have read a : F.mem (j (e a)) H ↔ ∃ (p h : E.Domain) (n r : M.Domain),
       g p ∧ KPair_d E p (e n) h ∧ E.mem (e r) h ∧ Entry_d M r a T := by
     constructor
     · intro ha
-      obtain_dep ⟨p,hp,n,h,ph,r,hr,ra⟩ := (sat _).mp ((sep _).mp ha).2
+      obtain_dep ⟨p,hp,n,h,ph,r,hr,ra⟩ := ((sep _).mp ha).2
       obtain ⟨p₀,hp₀,rfl⟩ := (lmem p).mp hp
       obtain_dep ⟨n₀,C,R₀,b,D,h₀,_,stage,_,pair,gen₀,_⟩ :=
         (poset.conditions p₀).mp (gen.proper p₀ hp₀).1
@@ -675,7 +645,7 @@ theorem Cc_poset_d.union_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     · rintro ⟨p,h,n,r,hp,pair,hr,ra⟩
       have aB := ((product.order r a).mp ra).2.1
       exact (sep _).mpr ⟨by balance [Iff.mpr, image_member_l] ,
-        (sat _).mpr ⟨j p,(lmem _).mpr ⟨p,hp,rfl⟩,j (e n),j h,image_kpair_l j jf pair,
+        ⟨j p,(lmem _).mpr ⟨p,hp,rfl⟩,j (e n),j h,image_kpair_l j jf pair,
           j (e r),(image_member_l j ji jf).mpr hr,by balance [Iff.mp, je, e, ee]⟩⟩
   refine_pack ⟨j,ji,jf,ground,H,fun x hx => ((sep x).mp hx).1,read,?_⟩
   intro p h n C R₀ b hp php stage x hx
@@ -710,11 +680,11 @@ theorem Cc_poset_d.union_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     exact_pack ⟨p,h,n,a,hp,php,hx,(product.order_l Z).refl a aB⟩
 
 /-- 两个原乘积条件的见证可一起送进同一个已接受前缀，随后在该实际滤子内取共同加强。 -/
-theorem Cc_poset_d.union_filter_l (z : E.Models ZF) {e : M.Domain → E.Domain}
-    (inj : Function.Injective e) (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {B T : M.Domain} (product : Fp_product_d Z ω η B T) {S V : E.Domain}
-    (poset : Cc_poset_d hZFC e G ω η B T S V) {g : E.Domain → Prop}
-    (gen : Generic_d E S V S g) :
+theoremₛ Cc_poset_d.union_filter_l (z) {e}
+    (inj full)
+    {B T} (product) {S V}
+    (poset) {g}
+    (gen) :
     let F := extension_l E z S V S g
     ∃ j : E.Domain → F.Domain, Function.Injective j ∧
       (∀ a x, F.mem x (j a) ↔ ∃ y, E.mem y a ∧ j y = x) ∧

@@ -10,8 +10,8 @@ open Logic Logic.FirstOrder
 set_option autoImplicit false
 variable {σ : Signature.{0,0,0}} [DecidableEq σ.SortSymbol]
 
-theorem derives_open_m {T : Theory σ} (schedule : Completeness.Henkin.Schedule σ)
-    {free : SortContext σ} {φ : OpenFormula σ free}
+theoremₛ derives_open_m {T} (schedule : Completeness.Henkin.Schedule σ)
+    {free} {φ}
     (h : ∀ (ℳ : Structure.{0,0,0,0} σ), Theory.Models ℳ T →
       ∀ env : Env ℳ [] free, φ.satisfies env) : Derives T [] φ := by
   have hClosed : Derives T [] (Metatheory.Formula.forall_close φ) := by
@@ -22,7 +22,7 @@ theorem derives_open_m {T : Theory σ} (schedule : Completeness.Henkin.Schedule 
   simpa [Formula.fromSentence, Renaming.emptyFree] using hClosed
 
 /-- 通过模型非空性保留开放上下文一致性，纯关系语言也适用。 -/
-theorem consistent_open_m {T : Theory σ} (schedule : Completeness.Henkin.Schedule σ)
+theoremₛ consistent_open_m {T} (schedule)
     (hT : Derives.Consistent T ([] : Context σ [])) (free : SortContext σ) :
     Derives.Consistent T ([] : Context σ free) := by
   obtain ⟨ℳ, hℳ⟩ := (Completeness.consistent_iff_exists_model schedule).mp hT

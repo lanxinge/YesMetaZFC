@@ -22,7 +22,7 @@ noncomputable def IsStronglyInaccessibleCardinal {ℳ : Structure.{u}}
       ℳ.IsStrongLimitCardinal 𝕀 κ
 namespace IsWeaklyInaccessibleCardinal
 /-- 弱不可达基数是不可数基数。 -/
-theorem isUncountable {ℳ : Structure.{u}}
+theoremₛ isUncountable {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω κ : ℳ.Domain} (hInaccessible :
@@ -30,25 +30,23 @@ theorem isUncountable {ℳ : Structure.{u}}
     ℳ.IsUncountableCardinal 𝕀 ω κ :=
   hInaccessible.1
 /-- 弱不可达基数是正则基数。 -/
-theorem isRegular {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω κ : ℳ.Domain} (hInaccessible :
-      ℳ.IsWeaklyInaccessibleCardinal 𝕀 ω κ) :
+theoremₛ isRegular ..
+    {𝒞}
+    {𝕀}
+    {ω κ} (hInaccessible) :
     ℳ.IsRegularCardinal 𝕀 κ :=
   hInaccessible.2.1
 /-- 弱不可达基数是极限基数。 -/
-theorem isLimitCardinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω κ : ℳ.Domain} (hInaccessible :
-      ℳ.IsWeaklyInaccessibleCardinal 𝕀 ω κ) :
+theoremₛ isLimitCardinal ..
+    {𝒞}
+    {𝕀}
+    {ω κ} (hInaccessible) :
     ℳ.IsLimitCardinal 𝕀 κ :=
   hInaccessible.2.2
 end IsWeaklyInaccessibleCardinal
 namespace IsStronglyInaccessibleCardinal
 /-- 强不可达基数是不可数基数。 -/
-theorem isUncountable {ℳ : Structure.{u}}
+theoremₛ isUncountable {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {ω κ : ℳ.Domain} (hInaccessible :
@@ -56,19 +54,17 @@ theorem isUncountable {ℳ : Structure.{u}}
     ℳ.IsUncountableCardinal 𝕀 ω κ :=
   hInaccessible.1
 /-- 强不可达基数是正则基数。 -/
-theorem isRegular {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω κ : ℳ.Domain} (hInaccessible :
-      ℳ.IsStronglyInaccessibleCardinal 𝕀 ω κ) :
+theoremₛ isRegular ..
+    {𝒞}
+    {𝕀}
+    {ω κ} (hInaccessible) :
     ℳ.IsRegularCardinal 𝕀 κ :=
   hInaccessible.2.1
 /-- 强不可达基数是强极限基数。 -/
-theorem isStrongLimit {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω κ : ℳ.Domain} (hInaccessible :
-      ℳ.IsStronglyInaccessibleCardinal 𝕀 ω κ) :
+theoremₛ isStrongLimit ..
+    {𝒞}
+    {𝕀}
+    {ω κ} (hInaccessible) :
     ℳ.IsStrongLimitCardinal 𝕀 κ :=
   hInaccessible.2.2
 end IsStronglyInaccessibleCardinal
@@ -78,7 +74,7 @@ namespace Project
 namespace Formula
 /-- 弱不可达基数公式与三个定义分量的合取语义一致。 -/
 
-theorem satisfies_isWeaklyInaccessibleCardinal_iff
+theoremₛ satisfies_isWeaklyInaccessibleCardinal_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (ω κ : Term depth) :
     satisfies env (isWeaklyInaccessibleCardinal 𝒞 ω κ) ↔
@@ -91,9 +87,8 @@ theorem satisfies_isWeaklyInaccessibleCardinal_iff
     satisfies_isLimitCardinal_iff 𝕀 hExt]
 /-- 强不可达基数公式与三个定义分量的合取语义一致。 -/
 
-theorem satisfies_isStronglyInaccessibleCardinal_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (ω κ : Term depth) :
+theoremₛ satisfies_isStronglyInaccessibleCardinal_iff
+    .. (𝕀 hExt) (env ω κ) :
     satisfies env (isStronglyInaccessibleCardinal 𝒞 ω κ) ↔
       ℳ.IsStronglyInaccessibleCardinal 𝕀 (ω.eval env) (κ.eval env) := by
   simp only [isStronglyInaccessibleCardinal,

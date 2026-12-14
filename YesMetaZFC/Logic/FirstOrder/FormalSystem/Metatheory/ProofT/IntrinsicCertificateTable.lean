@@ -52,7 +52,7 @@ noncomputable def condition_template
       (fixed_condition_template table).body ∨ₘ
       (schema_condition_template branches).body
 
-theorem condition_template_body
+theoremₛ condition_template_body
     (table : FixedAxiomTable)
     (branches : List (BoundedBinaryBranch binary_free)) :
     (condition_template table branches).body =
@@ -72,29 +72,22 @@ noncomputable def checked_verifier
   condition := condition_template table branches
   logical_condition := logicalCondition
 
-@[simp] theorem checked_verifier_formula_condition
-    (table : FixedAxiomTable)
-    (branches : List (BoundedBinaryBranch binary_free))
+@[simp] theoremₛ checked_verifier_formula_condition
+    (table branches)
     (formulaCondition : FormulaTemplate.Unary)
     (logicalCondition : LogicalCondition) :
     (checked_verifier table branches formulaCondition logicalCondition).formula_condition =
       formulaCondition :=
   rfl
 
-@[simp] theorem checked_verifier_condition
-    (table : FixedAxiomTable)
-    (branches : List (BoundedBinaryBranch binary_free))
-    (formulaCondition : FormulaTemplate.Unary)
-    (logicalCondition : LogicalCondition) :
+@[simp] theoremₛ checked_verifier_condition
+    (table branches formulaCondition logicalCondition) :
     (checked_verifier table branches formulaCondition logicalCondition).condition =
       condition_template table branches :=
   rfl
 
-@[simp] theorem checked_verifier_logical_condition
-    (table : FixedAxiomTable)
-    (branches : List (BoundedBinaryBranch binary_free))
-    (formulaCondition : FormulaTemplate.Unary)
-    (logicalCondition : LogicalCondition) :
+@[simp] theoremₛ checked_verifier_logical_condition
+    (table branches formulaCondition logicalCondition) :
     (checked_verifier table branches formulaCondition logicalCondition).logical_condition =
       logicalCondition :=
   rfl

@@ -13,7 +13,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem mstr_map_l {ω χ H c J d N K P R Q S F p q} (hω : M.IsOmega ω)
+theoremₛ mstr_map_l {ω χ H c J d N K P R Q S F p q} (hω : M.IsOmega ω)
     (hχ : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     (hJ : ∀ x y, M.PairMember I x y J ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hSub : Ssub_d I c d H J N K) (hElem : Selem_d I ω c d)

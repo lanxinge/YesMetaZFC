@@ -20,7 +20,7 @@ end
 
 /-- 在同一吸收枝上从积滤子生成大坍缩的实际滤子。
     单一坍缩商的背景传递呈示固定所有地面对象，指定名字仍取值为原实数。 -/
-theorem Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -65,15 +65,7 @@ theorem Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
   have gU : Generic_d N (r.w 5) (r.w 6) (r.w 5) U := eqU ▸ cg
   obtain_dep ⟨D,dense,g,iso⟩ := fseq_product_extension_l r.native r.frame.omega nw ninf nsub ps qs rp rq prod O L gU
   -- 在背景按同一张实际稠密图取滤子的逆像。
-  let ξ₀ : Env M 2 := ⟨Fin.cases D.val (fun _ => F),fun _ => F⟩
-  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ q ∈ ⌜(.bound 2 : Term 3)⌝ₛ,
-    ⌜entry_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,q,⌜(.bound 1 : Term 3)⌝ₛ)⟫ }
-  obtain_dep ⟨H',hH⟩ := ZF.separation_exists_d Z φ ξ₀ (r.w 3).val
-  have sat₀ a : φ.denote ξ₀ a ↔ ∃ q, M.mem q F ∧ Entry_d M a q D.val := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,entry_sat_l M Z.1,Definitional.Term.eval_weaken]
-    rfl
-  have pull q : M.mem q H' ↔ M.mem q (r.w 3).val ∧ ∃ t, M.mem t F ∧ Entry_d M q t D.val :=
-    (hH q).trans (and_congr_right fun _ => sat₀ q)
+  obtainₛ H', pull := ⟪q ∈ (r.w 3).val | ∃ t ∈ F, entry_sat_l(q, t, ⌜D.val⌝ₛ)⟫
   have member q : M.mem q.val H' ↔ Pull_generic_d N D U q := by
     have entry (p t : N.Domain) := image_entry_iff_l Subtype.val injN fullN (KP.exists_pair (ZF.modelsKP r.native)) Z.1 p t D
     constructor

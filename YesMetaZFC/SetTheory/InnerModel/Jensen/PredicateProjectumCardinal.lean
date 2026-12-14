@@ -21,15 +21,15 @@ private noncomputable def pr_swi_body_m : Formula 1 11 :=
 
 private noncomputable def pr_swi_m : Formula 1 6 := rt_exists_m 5 pr_swi_body_m
 
-private theorem pr_swi_closed_l : pr_swi_m.FreeClosed :=
+private theoremₛ pr_swi_closed_l : pr_swi_m.FreeClosed :=
   (rt_exists_closed_l _).mpr ⟨pr_swc_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
     pr_base_closed_l _ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)⟩
 
-private theorem pr_swi_sigma1_l : Pr_sigma1_d pr_swi_m :=
+private theoremₛ pr_swi_sigma1_l : Pr_sigma1_d pr_swi_m :=
   .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .bounded (.conj (pr_swc_delta_l ..) (.pure (rd_entry0_delta_l ..)))
 
-private theorem pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r : M.Domain}
+private theoremₛ pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 6)
@@ -64,9 +64,8 @@ private theorem pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r : M.Domai
     exact ⟨x, U, D, S, W, cert, pair⟩
 
 /-- 第一投影无法在原层内单射到任何严格较小的序数。 -/
-theorem Ra_pr1_d.no_small_injection_l (Z : M.Models ZF) {ω A B α c C R ρ κ f : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
+    (hw oa hC hs same)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (lt : M.mem κ ρ) (fC : M.mem f C) :
     ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f ρ κ := by
   let k := ZF.modelsKP Z
@@ -120,10 +119,10 @@ theorem Ra_pr1_d.no_small_injection_l (Z : M.Models ZF) {ω A B α c C R ρ κ f
   exact no (eq ▸ hU)
 
 /-- 可接受性把投影以下的序数子集从原层降到第一归约的载体。 -/
-theorem Ra_r1_d.small_subset_mem_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d S ξ D : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.small_subset_mem_l (Z) {ω A α c C R ρ p β B Q d S ξ D}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (acc : Ra_acceptable_d (ZF.modelsKP Z) A α)
+    (hρ) (acc : Ra_acceptable_d (ZF.modelsKP Z) A α)
     (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
     (lt : M.mem ξ ρ) (dC : M.mem D C) (sub : M.MemberSubset D ξ) : M.mem D B := by
   let k := ZF.modelsKP Z
@@ -139,13 +138,12 @@ theorem Ra_r1_d.small_subset_mem_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q 
   · exact (KP.mem_irrefl_d k α (h.index.2.1 α ab)).elim
 
 /-- 主码的任一合法列在严格小于投影的截面上可在低层取迹。 -/
-theorem Ra_r1_d.section_trace_l (Z : M.Models ZF)
-    {ω A α c C R ρ p β B Q d S ξ W T t j s m z i a n F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.section_trace_l (Z)
+    {ω A α c C R ρ p β B Q d S ξ W T t j s m z i a n F r}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (acc : Ra_acceptable_d (ZF.modelsKP Z) A α)
-    (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pC : M.mem p C)
-    (lt : M.mem ξ ρ) (mw : M.mem m ω)
+    (hρ acc h) (pC : M.mem p C)
+    (lt) (mw : M.mem m ω)
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s m ρ)
     (iw : M.mem i ω) (idx : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) z i j)
     (num : Sc_num_d (kp_pair_l (ZF.modelsKP Z)) ω a z)
@@ -179,11 +177,10 @@ theorem Ra_r1_d.section_trace_l (Z : M.Models ZF)
     exact ⟨x,y,(read x).mpr ⟨xξ,truth⟩,yt,tag⟩
 
 /-- 可接受原层的第一主码在每个投影以下的列截面上都有层内迹。 -/
-theorem Ra_r1_d.column_amen_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d S : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ Ra_r1_d.column_amen_l (Z) {ω A α c C R ρ p β B Q d S}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (acc : Ra_acceptable_d (ZF.modelsKP Z) A α)
-    (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pC : M.mem p C) :
+    (hρ acc h pC) :
     Ra_column_amen_d B Q ρ := by
   classical
   intro ξ lt t _ U W pair prod V cut

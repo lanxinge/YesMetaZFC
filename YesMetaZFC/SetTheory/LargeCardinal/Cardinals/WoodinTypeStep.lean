@@ -32,12 +32,12 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Measurable_d.regular_l (hZF : M.Models ZF) {κ : M.Domain} (h : Measurable_d I κ) : M.IsRegularCardinal I κ := by
+theoremₛ Measurable_d.regular_l (hZF : M.Models ZF) {κ} (h : Measurable_d I κ) : M.IsRegularCardinal I κ := by
   obtain_dep ⟨card, ω, U, hω, hωκ, hU, hn, hc⟩ := h
   have limit := ZF.infiniteCardinal_isLimitOrdinal hZF I hω (ZF.omega_cardinal_l I hZF hω)
     ⟨card, ZF.exists_inclusionInjection hZF I (card.1.transitive ω hωκ)⟩
   have tail α (hα : M.mem α κ) : ∃ r, M.mem r U ∧ ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ M.mem x α := by
-    obtain_dep ⟨f, ff⟩ := ZF.exists_identityBijection hZF I α
+    obtainₛ f, ff := ⟪idₛ(α)⟫ using I
     obtain_dep ⟨r, hr, rs⟩ := ed_range_complement_l I hZF hU hn hc hα (ff.1.1.mono_target_l I (card.1.transitive α hα))
     exact ⟨r, hr, fun x => (rs x).trans (and_congr_right fun _ => not_congr
       ⟨fun ⟨_, _, hx⟩ => ff.1.1.output_mem_of_pairMember hx, fun hx => ff.2 x hx⟩)⟩
@@ -48,25 +48,19 @@ theorem Measurable_d.regular_l (hZF : M.Models ZF) {κ : M.Domain} (h : Measurab
   · exact Or.inr lt
   apply False.elim
   have fn := seq.isSetFunctionFromTo
-  let ρ : Env M 2 := ⟨Fin.cases f (fun _ => κ), fun _ => κ⟩
-  let φ : BinarySchema 2 := {
-    code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
-      (.neg (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4)) (.mem (.bound 1) .newest)))))) }
-  have read i r : φ.denote ρ i r ↔ ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ ∃ α, M.PairMember I i α f ∧ M.mem x α := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-  have total i (hi : M.mem i μ) : ∃ r, φ.denote ρ i r ∧ M.mem r U := by
+  have total i (hi : M.mem i μ) : ∃ r, (∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ ∃ α, M.PairMember I i α f ∧ M.mem x α) ∧ M.mem r U := by
     obtain_dep ⟨α, hα, hiα⟩ := fn.2.2 i hi
     obtain_dep ⟨r, hr, rs⟩ := tail α hα
-    exact ⟨r, (read i r).mpr (fun x => (rs x).trans (and_congr_right fun _ => not_congr
+    exact ⟨r, (fun x => (rs x).trans (and_congr_right fun _ => not_congr
       ⟨fun hx => ⟨α, hiα, hx⟩, fun ⟨β, hiβ, hx⟩ => fn.1.2 i β α hiβ hiα ▸ hx⟩)), hr⟩
-  have unique i r s (hr : φ.denote ρ i r) (hs : φ.denote ρ i s) : r = s :=
-    hZF.1.eq_of_same_members r s (fun x => ((read i r).mp hr x).trans ((read i s).mp hs x).symm)
-  obtain_dep ⟨g, gf, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ
-    (fun i hi => (total i hi).imp fun _ hr => hr.1) (fun i _ => unique i) (fun i r hi hr => by
-      obtain_dep ⟨s, hs, hsU⟩ := total i hi
-      exact unique i s r hs hr ▸ hsU)
+  have unique i r s (hr : ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ ∃ α, M.PairMember I i α f ∧ M.mem x α) (hs : ∀ x, M.mem x s ↔ M.mem x κ ∧ ¬ ∃ α, M.PairMember I i α f ∧ M.mem x α) : r = s :=
+    hZF.1.eq_of_same_members r s (fun x => (hr x).trans (hs x).symm)
+  obtainₛ g, gf, gs := ⟪i ∈ μ ↦ r ∈ U |
+    ∀ x, x ∈ r ↔ x ∈ κ ∧ ¬ ∃ α, ⟨i, α⟩[_] ∈ f ∧ x ∈ α⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  case bound =>
+    intro i r hi hr
+    obtain_dep ⟨s, hs, hsU⟩ := total i hi
+    exact unique i s r hs hr ▸ hsU
   obtain_dep ⟨r, hr, rs⟩ := hc μ small g (fn0_of_function_l (ZF.modelsKP hZF) gf)
   obtain_dep ⟨x, hx⟩ := hU.2.1 r hr
   obtain ⟨hxκ, all⟩ := (rs x).mp hx
@@ -75,7 +69,7 @@ theorem Measurable_d.regular_l (hZF : M.Models ZF) {κ : M.Domain} (h : Measurab
   obtain ⟨i, hiα⟩ := (range α).mp hα
   have hi := fn.input_mem_of_pairMember hiα
   obtain_dep ⟨s, hs, his⟩ := gf.2.2 i hi
-  exact (((read i s).mp ((gs i s).mp his).2 x).mp (all i hi s hs his)).2 ⟨α, hiα, hxα⟩
+  exact ((((gs i s).mp his).2 x).mp (all i hi s hs his)).2 ⟨α, hiα, hxα⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -89,14 +83,14 @@ open Definitional.Project Internal InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Measurable_d.strong_limit_l (hZFC : M.Models ZFC) {κ : M.Domain}
+theoremₛ Measurable_d.strong_limit_l (hZFC : M.Models ZFC) {κ}
     (h : Measurable_d I κ) : M.IsStrongLimitCardinal I κ := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨card, _, U, _, _, hU, hn, hc⟩ := h
   refine ⟨card, fun α hα P power => ?_⟩
   have no := ed_power_injection_l I hZF hU hn hc hα power
   obtain_dep ⟨δ, F, hδ, ff, onto⟩ := ZFC.ordinal_enum_l hZFC I P
-  obtain_dep ⟨id, ii⟩ := ZF.exists_identityBijection hZF I δ
+  obtainₛ id, ii := ⟪idₛ(δ)⟫ using I
   have bound := ZF.ordinal_image_bound_l I hZF hδ ⟨id, ii.1⟩ ff onto
   obtain ⟨χ, hχ⟩ := ZF.exists_hartogsNumber hZF I δ
   obtain_dep ⟨ν, g, _, νcard, bij⟩ := ZF.small_enumeration_l I hZF (hχ.isCardinal hZF I)
@@ -106,15 +100,15 @@ theorem Measurable_d.strong_limit_l (hZFC : M.Models ZFC) {κ : M.Domain}
         (KP.intersection_exists_d (ZF.modelsKP hZF) ν κ) with eq | lt | gt
     · exact (no ⟨g, hZF.1.eq_of_same_members ν κ eq ▸ bij.1⟩).elim
     · exact lt
-    · obtain_dep ⟨r, ri⟩ := ZF.exists_inclusionInjection hZF I (νcard.1.transitive κ gt)
+    · obtainₛ r, ri := ⟪κ ↪ ν⟫ using I via (νcard.1.transitive κ gt)
       exact (no (ZF.exists_compositionInjection hZF I ri bij.1)).elim
-  obtain_dep ⟨r, rb⟩ := ZF.exists_inverseBijection hZF I bij
-  obtain_dep ⟨s, si⟩ := ZF.exists_inclusionInjection hZF I (card.1.transitive ν lt)
+  obtainₛ r, rb := ⟪invₛ(g)⟫ via bij
+  obtainₛ s, si := ⟪ν ↪ κ⟫ using I via (card.1.transitive ν lt)
   exact ⟨ZF.exists_compositionInjection hZF I rb.1 si, fun eq =>
     (eq.symm hZF I).elim fun f hf => no ⟨f, hf.1⟩⟩
 
 /-- 长度由原武丁强嵌入产生的非主完备测度选择，正则和强极限均已实际证明。 -/
-theorem woodin_inaccessible_above_l (hZFC : M.Models ZFC) {ω δ α : M.Domain}
+theoremₛ woodin_inaccessible_above_l (hZFC) {ω δ α}
     (hω : M.IsOmega ω) (hd : Woodin_d I δ) (hα : M.mem α δ) :
     ∃ κ, M.mem α κ ∧ M.mem κ δ ∧ M.mem ω κ ∧ M.IsRegularCardinal I κ ∧ M.IsStrongLimitCardinal I κ := by
   let hZF := ZFC.models_zf_l hZFC
@@ -150,7 +144,7 @@ noncomputable def Ep_strong_limit_d (hZF : M.Models ZF) (ω κ L X R A V F j Y :
     It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F ∧ M.MemberSubset Y X
 
 /-- 从已构造的强性证书自动得到严格正则秩截断的源与全部扩展器证书。 -/
-theorem Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y α U : M.Domain}
+theoremₛ Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y α U}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hU : M.mem U X) (rank : Vr_d X α U)
     (hα : M.IsLimitOrdinal α) (regular : Sc_regular_d X α) (hL : M.mem L U) (hF : M.mem F U)
     (h : Ep_strong_limit_d hZF ω κ L X R A V F j Y) : ∃ S,
@@ -174,7 +168,7 @@ theorem Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y α
     inaccessible.rank_l hZF source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair hU rank hα hL,
     locality.rank_l hZF source hU rank hα hκ hL hF ⟨c, hm⟩⟩
 
-theorem woodin_rank_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
+theoremₛ woodin_rank_strength_l (hZFC : M.Models ZFC) {δ}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) :
     let hZF := ZFC.models_zf_l hZFC
     let I := kp_pair_l (ZF.modelsKP hZF)
@@ -241,8 +235,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 在强度以下只有一个序数标记时，该标记严格低于临界点。 -/
-theorem Ep_strength_d.above_l (hZF : M.Models ZF)
-    {ω δ κ L X R A V j Y q c C W α : M.Domain}
+theoremₛ Ep_strength_d.above_l (hZF : M.Models ZF)
+    {ω δ κ L X R A V j Y q c C W α}
     (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X)
     (hL : M.IsOrdinal L) (hLX : M.mem L X) (hα : M.mem α L) (hαV : M.mem α V)
     (marker : ∀ x, M.mem x L → (M.mem x A ↔ x = α))
@@ -253,7 +247,7 @@ theorem Ep_strength_d.above_l (hZF : M.Models ZF)
   have hαX := ht L hLX α hα
   obtain_dep ⟨a, _, ha⟩ := hi.1.1.2.2 α hαX
   obtain_dep ⟨D, _, hD⟩ := hi.1.1.2.2 L hLX
-  obtain_dep ⟨t, pair⟩ := KP.exists_pair (ZF.modelsKP hZF) α α
+  obtainₛ t, pair := ⟪{α, α}⟫
   have singleton x : M.mem x t ↔ x = α := (pair x).trans ⟨fun hh => hh.elim id id, Or.inl⟩
   have htX := v_subset_mem_l I hX hLX (fun x hx => (singleton x).mp hx ▸ hα)
   obtain_dep ⟨t', _, htt⟩ := hi.1.1.2.2 t htX
@@ -281,7 +275,7 @@ theorem Ep_strength_d.above_l (hZF : M.Models ZF)
 
 /-- 任意关系码谓词都可加标记；所得强扩展器的临界点超过给定 α。
     C 的完整定义及原强度证书一同返回，类型截面随后可直接消费它们。 -/
-theorem woodin_marked_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
+theoremₛ woodin_marked_strength_l (hZFC : M.Models ZFC) {δ}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ) :
     let hZF := ZFC.models_zf_l hZFC
     let I := kp_pair_l (ZF.modelsKP hZF)
@@ -294,15 +288,9 @@ theorem woodin_marked_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
   refine ⟨ω, X, hω, hX, fun A hA rel α hα => ?_⟩
-  let φ : UnarySchema 2 := { code := closedₛ .disj (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)) }
-  let ρ : Env M 2 := ⟨Fin.cases α (fun _ => A), fun _ => A⟩
-  obtain_dep ⟨C, sep⟩ := ZF.separation_exists_d hZF φ ρ X
+  obtainₛ C, sep := ⟪p ∈ X | p ∈ A ∨ p = α⟫
   have spec p : M.mem p C ↔ M.mem p A ∨ p = α := by
-    have eq : φ.denote ρ p ↔ M.mem p A ∨ p = α := by
-      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-        Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-    exact (sep p).trans ((and_congr_right fun _ => eq).trans
-      ⟨And.right, fun hp => ⟨hp.elim (hA p) (fun he => he ▸ ZF.v_ordinal_mem_l I hZF hX hα), hp⟩⟩)
+    exact (sep p).trans ⟨And.right, fun hp => ⟨hp.elim (hA p) (fun he => he ▸ ZF.v_ordinal_mem_l I hZF hX hα), hp⟩⟩
   obtain_dep ⟨κ, hκ, family⟩ := all C (fun p hp => ((sep p).mp hp).1)
   obtain_dep ⟨L, K, F, R, V, Y, j, hL, _, hαL, _, rL, _, hV, _, _, strong⟩ := family α hα
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, strength, _⟩ := strong
@@ -328,8 +316,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 源内任意查询域的类型，经指定强扩展器后在强度以下仍读取原实现的真值。 -/
-theorem Ep_strong_limit_d.type_image_l (hZF : M.Models ZF)
-    {ω θ κ L X R A C V F j Y α c n s δ U D : M.Domain}
+theoremₛ Ep_strong_limit_d.type_image_l (hZF : M.Models ZF)
+    {ω θ κ L X R A C V F j Y α c n s δ U D}
     (hω : M.IsOmega ω) (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) θ X)
     (hα : M.IsOrdinal α) (hVX : M.MemberSubset V X)
     (truth : Tt_truth_d (kp_pair_l (ZF.modelsKP hZF)) ω c n s δ X A)
@@ -378,7 +366,7 @@ theorem Ep_strong_limit_d.type_image_l (hZF : M.Models ZF)
 
 /-- 任意内部有限元组都有无界多个 κ；同时给出 V(η+1) 中的完整类型及其 Vη 前驱。
     原公式识别全部前驱及伸展候选；每个 τ<θ 的伸展保留同一元组及指定常量 θ。 -/
-theorem woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η : M.Domain}
+theoremₛ woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) θ)
     (hη : M.IsOrdinal η) (hθη : M.mem θ η) :
     let hZF := ZFC.models_zf_l hZFC
@@ -419,7 +407,7 @@ theorem woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η : M.Domain}
   have hθZ := ZF.v_ordinal_mem_l I hZF hZ hθη
   have hXZ := ZF.v_mono_l I hZF hX hZ (hη.transitive θ hθη)
   obtain_dep ⟨c, Q, code⟩ := smdl_membership_l I hZF ⟨θ, hθZ⟩
-  obtain ⟨μ, hμ⟩ := KP.exists_successor (ZF.modelsKP hZF) η
+  obtainₛ μ, hμ := ⟪succₛ(η)⟫
   obtain_dep ⟨W, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hη hμ)
   have hZW := ZF.v_mono_l I hZF hZ hW (fun x hx => (hμ x).mpr (Or.inl hx))
   obtain_dep ⟨d, S, upper⟩ := smdl_membership_l I hZF ⟨θ, hZW θ hθZ⟩
@@ -495,9 +483,8 @@ theorem woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η : M.Domain}
 
 /-- Neeman 3.22：任意内部有限元组在 V(η+1) 的完整 κ 型，对无界多个 κ 弹性。
     四查询及其统一读取证书一并给出；原类型和前驱类型使用同一编译语言。 -/
-theorem woodin_elastic_l (hZFC : M.Models ZFC) {θ η : M.Domain}
-    (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) θ)
-    (hη : M.IsOrdinal η) (hθη : M.mem θ η) :
+theoremₛ woodin_elastic_l (hZFC) ..
+    (hd hη hθη) :
     let hZF := ZFC.models_zf_l hZFC
     let I := kp_pair_l (ZF.modelsKP hZF)
     ∃ ω X Z μ W c Q d S, M.IsOmega ω ∧ V_d I θ X ∧ V_d I η Z ∧
@@ -551,7 +538,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem woodin_game_type_l (hZFC : M.Models ZFC) {δ η : M.Domain}
+theoremₛ woodin_game_type_l (hZFC : M.Models ZFC) {δ η}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hη : M.IsOrdinal η) (hδη : M.mem δ η) :
     let hZF := ZFC.models_zf_l hZFC
@@ -589,7 +576,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem woodin_game_reset_l (hZFC : M.Models ZFC) {δ η B S e : M.Domain}
+theoremₛ woodin_game_reset_l (hZFC : M.Models ZFC) {δ η B S e}
     (hd : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
     (hB : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) η B) (hδη : M.mem δ η)
     (hS : M.mem S B) (he : ∀ x, ¬ M.mem x e) (root : M.mem e S) :
@@ -648,7 +635,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 在任意给定 α<δ 之上构造两个弹性类型及其一步伸展，保持原元组。 -/
-theorem woodin_elastic_step_l {δ η : M.Domain} (hd : Woodin_d I δ)
+theoremₛ woodin_elastic_step_l {δ η} (hd : Woodin_d I δ)
     (hη : M.IsOrdinal η) (hδη : M.mem δ η) :
     ∃ ω Z η₁ η₂ η₃ Y₁ Y₃ c₁ R₁ c₃ R₃,
       M.IsOmega ω ∧ V_d I η Z ∧ M.SuccessorOf η₁ η ∧ M.SuccessorOf η₂ η₁ ∧ M.SuccessorOf η₃ η₂ ∧

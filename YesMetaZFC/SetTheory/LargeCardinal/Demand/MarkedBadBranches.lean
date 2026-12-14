@@ -25,7 +25,7 @@ private set_predicate Td_bad_mark_d / td_bad_mark_m (ω L B₀ T₀ h) in M usin
   ⟪branch_sat_l(B₀,T₀,h) ∧ ∃ T Q G B, td_copy_union_sat_l(L,h,T,Q,G,B) ∧
     ¬ it_wf_branch_sat_l(ω,ω,T,Q,G,B)⟫
 
-private theorem Td_copy_letter_d.unique_l {L h n i d S Q G i' d' S' Q' G' : M.Domain}
+private theoremₛ Td_copy_letter_d.unique_l {L h n i d S Q G i' d' S' Q' G'}
     (hf : M.IsSetFunction I h) (lf : M.IsSetFunction I L)
     (a : Td_copy_letter_d L h n i d S Q G) (b : Td_copy_letter_d L h n i' d' S' Q' G') :
     i = i' ∧ d = d' ∧ S = S' ∧ Q = Q' ∧ G = G' := by
@@ -41,7 +41,7 @@ private theorem Td_copy_letter_d.unique_l {L h n i d S Q G i' d' S' Q' G' : M.Do
   exact ⟨rfl,rfl,rfl,rfl,rfl⟩
 
 /-- 四个并完全由标记及共用复制表确定。其定义只检验实际有限行。 -/
-private theorem td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domain}
+private theoremₛ td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domain}
     {μ : Td_mark_context_m M} (hw : M.IsOmega ω)
     (tree : Td_mark_tree_d Z ω μ.F L μ.Y μ.B μ.T) (fh : M.IsSetFunctionFromTo I h ω μ.Y)
     (path : Branch_d μ.B μ.T h) (lf : M.IsSetFunction I L')
@@ -108,7 +108,7 @@ private theorem td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domain}
     obtain_dep ⟨u,p,_,_,_,_,_,nu,ui,_⟩ := row
     exact (trace.closure k).mpr ⟨n,u,p,i,nu,ui,(old k i id).mpr ki⟩
 
-private theorem Td_copy_union_d.unique_l (e : Extensional M) {L h T Q G B T' Q' G' B' : M.Domain}
+private theoremₛ Td_copy_union_d.unique_l (e : Extensional M) {L h T Q G B T' Q' G' B' : M.Domain}
     (a : Td_copy_union_d L h T Q G B) (b : Td_copy_union_d L h T' Q' G' B') :
     T = T' ∧ Q = Q' ∧ G = G' ∧ B = B' :=
   ⟨e.eq_of_same_members _ _ (fun r => (a.1 r).trans (b.1 r).symm),
@@ -124,15 +124,12 @@ structure Td_bad_marks_d (ω L' D : M.Domain) (μ : Td_mark_context_m M) : Prop 
     It_diagram_d I ω ω T Q' G' → (M.mem h D ↔ ¬ It_wf_branch_d Z ω ω T Q' G' B)
 
 /-- 直接从全部函数列分离真实坏标记枝。定义只读取标记所指向的有限复制。 -/
-theorem td_bad_mark_set_l {ω L' : M.Domain} {μ : Td_mark_context_m M}
-    (hw : M.IsOmega ω) (tree : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T)
-    (lf : M.IsSetFunction I L') : ∃ D, Td_bad_marks_d Z ω L' D μ := by
-  obtain_dep ⟨A,space⟩ := ZF.exists_functionSpace Z I ω μ.Y
-  let ρ : Env M 4 := ⟨fun i => [μ.T,μ.B,L',ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { code := closedₛ td_bad_mark_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat h : φ.denote ρ h ↔ Td_bad_mark_d Z ω L' μ.B μ.T h := readₛ td_bad_mark_sat_l Z ..
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ A
-  have mem h := (sep h).trans (and_congr (space h) (sat h))
+theoremₛ td_bad_mark_set_l {ω L'} {μ}
+    (hw) (tree : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T)
+    (lf) : ∃ D, Td_bad_marks_d Z ω L' D μ := by
+  obtainₛ A, space := ⟪ω ⟶ μ.Y⟫ using I
+  obtainₛ D, sep := ⟪h ∈ A | Td_bad_mark_d(ω, L', ⌜μ.B⌝ₛ, ⌜μ.T⌝ₛ, h)⟫
+  have mem h := (sep h).trans (and_congr (space h) Iff.rfl)
   refine ⟨D,⟨fun h hh => ⟨((mem h).mp hh).1,((mem h).mp hh).2.1⟩,?_⟩⟩
   intro h f B T Q G E H Q' G' fh path trace work diagram
   have data := td_copy_union_read_l Z hw tree fh path lf trace work diagram
@@ -156,10 +153,10 @@ structure Td_bad_descents_d (ω L' D A F θ : M.Domain) (μ : Td_mark_context_m 
     It_ordinal_desc_d B Q' G' a ∧ ∀ i x, Rd_entry_d i x a → M.mem x θ
 
 /-- 对所有运行只作一次集合选择。每个见证仍沿共用复制的真实边下降。 -/
-theorem Td_bad_marks_d.descents_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D η : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_bad_marks_d.descents_l (CM : M.Models ZFC)
+    {ω o c X C V A π z W α t L' D η} {μ}
     (bad : Td_bad_marks_d Z ω L' D μ)
-    (p : Td_mark_pool_d Z ω o c X C V μ) (hw : M.IsOmega ω)
+    (p : Td_mark_pool_d Z ω o c X C V μ) (hw)
     (work : Td_work_pool_d Z μ o X A π z W α t L') (empty : ∀ x, ¬ M.mem x o)
     (reg : M.IsRegularCardinal I η) (wη : M.mem ω η) (rank : V_d I η W) :
     ∃ A' F θ, Td_bad_descents_d Z ω L' D A' F θ μ := by
@@ -187,14 +184,14 @@ theorem Td_bad_marks_d.descents_l (CM : M.Models ZFC)
   exact ⟨desc,fun i x ix => ZF.v_ordinal_height_l Z rV (desc.2.1 i x ix).1 (rd_entry_transitive_l tr aV' ix).2⟩
 
 /-- 给坏标记枝图取实际自然数子集编号。所有有限纤维使用同一份编号。 -/
-theorem Td_bad_marks_d.real_codes_l {ω L' D P : M.Domain} {μ : Td_mark_context_m M}
-    (bad : Td_bad_marks_d Z ω L' D μ) (hw : M.IsOmega ω) (count : M.CardinalLessOrEqual I μ.Y ω)
+theoremₛ Td_bad_marks_d.real_codes_l {ω L' D P} {μ}
+    (bad hw) (count : M.CardinalLessOrEqual I μ.Y ω)
     (power : M.IsPowerSetOf P ω) : M.CardinalLessOrEqual I D P := by
-  obtain_dep ⟨K,pk⟩ := ZF.exists_cartesianProduct Z I ω μ.Y
-  obtain_dep ⟨U,pu⟩ := ZF.exists_powerSet Z K
-  obtain_dep ⟨e,ei⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ K, pk := ⟪ω × μ.Y⟫ using I
+  obtainₛ U, pu := ⟪𝒫(K)⟫
+  obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
   have kk := ZF.infinite_product_l I Z hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ ⟨e,ei.1⟩ count pk
-  obtain ⟨a,ai⟩ := ZF.exists_inclusionInjection Z I (fun h hh => (pu h).mpr (by
+  obtainₛ a, ai := ⟪D ↪ U⟫ using I via (fun h hh => (pu h).mpr (by
     have hf := (bad.path h hh).1
     intro r hr
     obtain_dep ⟨i,x,ix⟩ := hf.1.1 r hr
@@ -218,17 +215,14 @@ structure Td_root_bound_d (ω o L' F γ X A π z W α : M.Domain) (μ : Td_mark_
     ∃ g t, It_map_d G' o i g ∧ Rd_entry_d γ t g ∧ M.IsOrdinal t ∧ M.mem x t
 
 /-- 在坏枝与内部阶段的积上选取根序数。共同根秩的正则性只消费其连续统大小。 -/
-theorem Td_bad_descents_d.root_bound_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D A' F θ η τ : M.Domain} {μ : Td_mark_context_m M}
-    (d : Td_bad_descents_d Z ω L' D A' F θ μ) (bad : Td_bad_marks_d Z ω L' D μ)
-    (p : Td_mark_pool_d Z ω o c X C V μ) (hw : M.IsOmega ω)
-    (work : Td_work_pool_d Z μ o X A π z W α t L') (empty : ∀ x, ¬ M.mem x o)
-    (reg : M.IsRegularCardinal I η) (wη : M.mem ω η) (rank : V_d I η W)
+theoremₛ Td_bad_descents_d.root_bound_l (CM)
+    {ω o c X C V A π z W α t L' D A' F θ η τ} {μ}
+    (d : Td_bad_descents_d Z ω L' D A' F θ μ) (bad p hw work empty reg wη rank)
     (τη : M.mem τ η) (size : M.CardinalLessOrEqual I D τ) :
     ∃ γ, M.mem γ η ∧ Td_root_bound_d Z ω o L' F γ X A π z W α μ := by
   classical
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
-  obtain_dep ⟨K,pk⟩ := ZF.exists_cartesianProduct Z I D ω
+  obtainₛ K, pk := ⟪D × ω⟫ using I
   let ρ : Env M 3 := ⟨fun i => [o,F,L'].get i,fun _ => o⟩
   let φ : BinarySchema 3 := { code := closedₛ td_mark_root_test_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat u a : φ.denote ρ u a ↔ Td_mark_root_test_d L' F o u a := readₛ td_mark_root_test_sat_l Z Z ..
@@ -260,7 +254,7 @@ theorem Td_bad_descents_d.root_bound_l (CM : M.Models ZFC)
   obtain_dep ⟨a,ai⟩ := size
   obtain_dep ⟨b,bi⟩ := τν
   have kν := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I ai bi) wν pk
-  obtain_dep ⟨R,rR⟩ := ZF.exists_range_of_setFunction Z I hH.1 hH.2.1
+  obtainₛ R, rR := ⟪ranₛ(H)⟫
   have sub : M.MemberSubset R η := fun a ha => by
     obtain_dep ⟨i,ia⟩ := (rR a).mp ha
     exact hH.output_mem_of_pairMember ia

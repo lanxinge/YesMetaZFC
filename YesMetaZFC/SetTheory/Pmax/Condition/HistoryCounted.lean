@@ -10,14 +10,14 @@ variable {M : Structure.{u}}
 private set_predicate Co_succ_count0_d / co_succ_count0_m (p X Y κ j) in M using (Extensional M) :=
   ⟪∃ f ∈ X, ∃ y ∈ Y, kpair0_sat_l(p,f,y) ∧ Co_succ_eval0_d(X,Y,κ,j,f,y)⟫
 
-private theorem co_succ_count0_delta_l {n} (p X Y κ j : Term n) : (co_succ_count0_m p X Y κ j).IsDelta0 :=
+private theoremₛ co_succ_count0_delta_l {n} (p X Y κ j : Term n) : (co_succ_count0_m p X Y κ j).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (co_succ_eval0_delta_l ..)))
 
 private set_predicate Co_row_inj0_d / co_row_inj0_m (B N ω i e) in M using (Extensional M) :=
   ⟪∃ c ∈ B, ∃ X ∈ B, ∃ R ∈ B,
     rd_entry0_sat_l(i,c,N) ∧ kpair0_sat_l(c,X,R) ∧ Co_inj0_d(X,ω,e)⟫
 
-private theorem co_row_inj0_delta_l {n} (B N ω i e : Term n) : (co_row_inj0_m B N ω i e).IsDelta0 :=
+private theoremₛ co_row_inj0_delta_l {n} (B N ω i e : Term n) : (co_row_inj0_m B N ω i e).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
     (.conj (kpair0_delta_l ..) (co_inj0_delta_l ..)))))
 
@@ -25,7 +25,7 @@ set_predicate Co_history_counted0_d / co_history_counted0_m (B N ω δ) in M usi
   ⟪∀ i ∈ δ, ∃ e, Co_row_inj0_d(B,N,ω,i,e)⟫
 
 /-- 从原模型表读取指定行的计数图。 -/
-theorem Co_history_counted0_d.read_l (K : M.Models KP) {B N ω δ α i c X R : M.Domain}
+theoremₛ Co_history_counted0_d.read_l (K : M.Models KP) {B N ω δ α i c X R}
     (h : Co_history_counted0_d B N ω δ) (fn : Fn0_d α B N)
     (hi : M.mem i δ) (ic : Rd_entry_d i c N) (chart : KPair_d M c X R) :
     ∃ e, Co_inj0_d X ω e := by
@@ -38,7 +38,7 @@ theorem Co_history_counted0_d.read_l (K : M.Models KP) {B N ω δ α i c X R : M
 private set_predicate Co_row_pick0_d / co_row_pick0_m (p i V B N ω) in M using (Extensional M) :=
   ⟪∃ k ∈ i, ∃ e ∈ V, kpair0_sat_l(p,k,e) ∧ Co_row_inj0_d(B,N,ω,k,e)⟫
 
-private theorem co_row_pick0_delta_l {n} (p i V B N ω : Term n) : (co_row_pick0_m p i V B N ω).IsDelta0 :=
+private theoremₛ co_row_pick0_delta_l {n} (p i V B N ω : Term n) : (co_row_pick0_m p i V B N ω).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (co_row_inj0_delta_l ..)))
 
 private set_predicate Co_limit_count0_d / co_limit_count0_m (p Y i ν U B V G g H) in M using (Extensional M) :=
@@ -47,7 +47,7 @@ private set_predicate Co_limit_count0_d / co_limit_count0_m (p Y i ν U B V G g 
       kpair0_sat_l(n,a,b) ∧ rd_entry0_sat_l(k,a,g) ∧ rd_entry0_sat_l(k,e,H) ∧
       It_map0_d(G,k,i,f) ∧ rd_entry0_sat_l(x,b,e) ∧ rd_entry0_sat_l(x,y,f)⟫
 
-private theorem co_limit_count0_delta_l {n} (p Y i ν U B V G g H : Term n) :
+private theoremₛ co_limit_count0_delta_l {n} (p Y i ν U B V G g H : Term n) :
     (co_limit_count0_m p Y i ν U B V G g H).IsDelta0 := by
   refine .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) ?_))
   iterate 6 apply Formula.IsDelta0.existsMem
@@ -59,7 +59,7 @@ local_alias "K₀" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K₀
 
 /-- 后继计数只用实际代表的满覆盖。原行的计数图和求值图都在加强模型内。 -/
-private theorem co_succ_count_inside_l {c E L ω X Y κ j H R e : M.Domain}
+private theoremₛ co_succ_count_inside_l {c E L ω X Y κ j H R e}
     (src : Smem_d I c E L) (tr : M.TransitiveSet E)
     (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP) (ord : M.IsOrdinal ω)
     (wE : M.mem ω E) (xE : M.mem X E) (yE : M.mem Y E) (kE : M.mem κ E) (jE : M.mem j E)
@@ -96,13 +96,13 @@ private theorem co_succ_count_inside_l {c E L ω X Y κ j H R e : M.Domain}
   exact (eq z fz).mpr ((eq y fy).mp rfl)
 
 /-- 极限计数使用同一模型内收集的旧计数图。先逐阶段选图，再把阶段编号与行内编号配对。 -/
-theorem co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g : M.Domain}
-    (src : Smem_d I c E L) (tr : M.TransitiveSet E)
+theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
+    (src tr)
     (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP) (alg : Sc_algebra_d E)
-    (ord : M.IsOrdinal ν) (wE : M.mem ω E) (vE : M.mem ν E) (wν : M.MemberSubset ω ν)
+    (ord : M.IsOrdinal ν) (wE) (vE : M.mem ν E) (wν : M.MemberSubset ω ν)
     (uE : M.mem U E) (cE : M.mem C E)
     (prod : M.IsCartesianProduct I U ν ν) (num : M.IsSetInjectionFromTo I C U ν)
-    (iE : M.mem i E) (nE : M.mem N E) (gE : M.mem G E) (bE : M.mem B E) (yE : M.mem Y E)
+    (iE : M.mem i E) (nE : M.mem N E) (gE : M.mem G E) (bE : M.mem B E) (yE)
     (g₀E : M.mem g E) (small : M.IsSetInjectionFromTo I g i ν)
     (diag : It_diagram_d I ω α T N G) (nBound : Fn0_d α B N) (fBound : Fn0_d T B G)
     (members : Co_history_members0_d B α N)
@@ -207,16 +207,14 @@ theorem co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g : M.Domain
     exact (diag.elementary k i t a' X S d Y R (it_map0_iff_l.mp kt) ka' id sm dst.1).1.1.1.2 x y z xy xz
 
 /-- 完整历史档案在同一个传递模型内时，任何可数阶段的行都在该模型内可数。 -/
-theorem co_history_rows_counted_l {c E L ω U C α T N G H B z κ J c₀ X₀ R₀ e Θ : M.Domain}
+theoremₛ co_history_rows_counted_l {c E L ω U C α T N G H B z κ J c₀ X₀ R₀ e Θ}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (src : Smem_d I c E L) (tr : M.TransitiveSet E)
-    (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP) (alg : Sc_algebra_d E)
-    (wE : M.mem ω E) (uE : M.mem U E) (cE : M.mem C E)
+    (src tr)
+    (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP) (alg wE uE cE)
     (prod : M.IsCartesianProduct I U ω ω) (num : M.IsSetInjectionFromTo I C U ω)
-    (aE : M.mem α E) (nE : M.mem N E) (gE : M.mem G E) (bE : M.mem B E)
-    (diag : It_diagram_d I ω α T N G) (cert : Co_history_eval0_d B α T N G H z κ J)
+    (aE : M.mem α E) (nE gE bE diag) (cert : Co_history_eval0_d B α T N G H z κ J)
     (zc : Rd_entry_d z c₀ N) (root : Smdl_d I c₀ X₀ R₀)
-    (eE : M.mem e E) (count : M.IsSetInjectionFromTo I e X₀ ω)
+    (eE) (count : M.IsSetInjectionFromTo I e X₀ ω)
     (oΘ : M.IsOrdinal Θ)
     (small : ∀ i, M.mem i Θ → ∃ g, M.mem g E ∧ M.IsSetInjectionFromTo I g i ω) :
     ∀ i d Y R, M.mem i α → M.mem i Θ → Rd_entry_d i d N → Smdl_d I d Y R →
@@ -252,9 +250,9 @@ theorem co_history_rows_counted_l {c E L ω U C α T N G H B z κ J c₀ X₀ R�
         (fun k a X S ki => prior k ki a X S (diag.order.ordinal.transitive i iα k ki) (oΘ.transitive i iΘ k ki))
 
 /-- 将实际行内计数图写成一条原生断言。目标可据同一张模型表逐行读取。 -/
-theorem co_history_counted_native_l {c E L B N ω δ : M.Domain} (src : Smem_d I c E L) (tr : M.TransitiveSet E)
+theoremₛ co_history_counted_native_l {c E L B N ω δ} (src tr)
     (K : (smdl_structure_l I (R := L) src.1.2.1).Models KP)
-    (bE : M.mem B E) (nE : M.mem N E) (wE : M.mem ω E) (dE : M.mem δ E)
+    (bE nE wE) (dE : M.mem δ E)
     (counts : ∀ i, M.mem i δ → ∃ e c X R, M.mem e E ∧ M.mem c B ∧ M.mem X B ∧ M.mem R B ∧
       Rd_entry_d i c N ∧ KPair_d M c X R ∧ M.IsSetInjectionFromTo I e X ω) :
     Co_history_counted0_d (M := smdl_structure_l I (R := L) src.1.2.1) ⟨B,bE⟩ ⟨N,nE⟩ ⟨ω,wE⟩ ⟨δ,dE⟩ := by

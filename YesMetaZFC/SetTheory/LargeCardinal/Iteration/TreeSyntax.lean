@@ -26,7 +26,7 @@ set_predicate It_tree_core_native_d / it_tree_core_m (ω c α T Q G E) in M usin
     eb_pair(a, X, R) → ∀ y ∈ X, ∃ i, i ∈ δ ∧ esp_entry(i, δ, T) ∧
     (∃ f, It_map_d(G, i, δ, f) ∧ (∃ x, esp_entry(x, y, f))))⟫
 
-theorem it_tree_core_sat_l {d} (η : Env M d) (ω c α T Q G E : Term d) :
+theoremₛ it_tree_core_sat_l {d} (η : Env M d) (ω c α T Q G E : Term d) :
     Formula.satisfies η (it_tree_core_m ω c α T Q G E) ↔
       It_tree_core_d hZF (ω.eval η) (c.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) := by
   rw [it_tree_core_read_l hZF]
@@ -48,7 +48,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 set_predicate It_tree_sources_native_d / it_tree_sources_m (ω Q) in M using hZF, hZF.1 satisfies it_tree_sources_read_l :=
   ⟪∀ i a, esp_entry(i, a, Q) → it_source_sat_l(ω, a)⟫
 
-theorem it_tree_sources_sat_l {d} (η : Env M d) (ω Q : Term d) :
+theoremₛ it_tree_sources_sat_l {d} (η : Env M d) (ω Q : Term d) :
     Formula.satisfies η (it_tree_sources_m ω Q) ↔
       ∀ i c, Rd_entry_d i c (Q.eval η) → It_source_d hZF (ω.eval η) c := by
   rw [it_tree_sources_read_l hZF]
@@ -57,7 +57,7 @@ theorem it_tree_sources_sat_l {d} (η : Env M d) (ω Q : Term d) :
 set_predicate It_tree_native_d / it_tree_m (ω c α T Q G E) in M using hZF satisfies it_tree_read_l :=
   ⟪it_tree_core_sat_l(ω, c, α, T, Q, G, E) ∧ it_tree_sources_sat_l(ω, Q)⟫
 
-theorem it_tree_sat_l {d} (η : Env M d) (ω c α T Q G E : Term d) :
+theoremₛ it_tree_sat_l .. (η) (ω c α T Q G E : Term d) :
     Formula.satisfies η (it_tree_m ω c α T Q G E) ↔
       It_tree_d hZF (ω.eval η) (c.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) := by
   rw [it_tree_read_l hZF]
@@ -72,7 +72,7 @@ set_predicate It_extension_native_d / it_extension_m (α ξ k T Q G E β U Q' G'
     (∀ i a, esp_entry(i, a, E) → esp_entry(i, a, E')) ∧
     (∀ i a, ¬ esp_eq(i, ξ) → (esp_entry(i, a, E') ↔ esp_entry(i, a, E)))⟫
 
-theorem it_extension_sat_l (hE : Extensional M) {d} (η : Env M d) (α ξ k T Q G E β U Q' G' E' : Term d) :
+theoremₛ it_extension_sat_l (hE : Extensional M) .. (η) (α ξ k T Q G E β U Q' G' E' : Term d) :
     Formula.satisfies η (it_extension_m α ξ k T Q G E β U Q' G' E') ↔
       It_extension_d (α.eval η) (ξ.eval η) (k.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η)
         (β.eval η) (U.eval η) (Q'.eval η) (G'.eval η) (E'.eval η) := by

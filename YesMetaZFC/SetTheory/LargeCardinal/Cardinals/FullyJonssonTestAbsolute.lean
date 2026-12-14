@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem fj_fseq_space_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
+theoremₛ fj_fseq_space_absolute_l {ω κ V P} (hω : M.IsOmega ω)
     (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V) (power : M.IsPowerSetOf P V)
     (np : Nonempty {x // M.mem x P}) {d} (ρ : Env (rt_model_l P np) d) (wt xt st : Term d)
     (hw : (wt.eval ρ).val = ω) :
@@ -46,8 +46,7 @@ theorem fj_fseq_space_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
       fun ⟨n, hn, fn⟩ => (h s.val).mpr ⟨n.val, hn, fn⟩⟩
 
 /-- 完整有限列空间本身是 Vκ 的子集，因而其闭包函数图都在共同幂集中。 -/
-theorem fj_fseq_subset_l {ω κ V X S : M.Domain} (hω : M.IsOmega ω)
-    (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V)
+theoremₛ fj_fseq_subset_l {ω κ V X S} (hω limit above rank)
     (sub : M.MemberSubset X V) (space : Fseq_space_d I ω X S) : M.MemberSubset S V := by
   intro s hs
   obtain_dep ⟨n, hn, fn⟩ := (space s).mp hs
@@ -56,10 +55,8 @@ theorem fj_fseq_subset_l {ω κ V X S : M.Domain} (hω : M.IsOmega ω)
   exact hsV
 
 /-- 原全平稳公式的函数量词涵盖所有背景闭包图。 -/
-theorem fj_stationary_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
-    (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V) (power : M.IsPowerSetOf P V)
-    (np : Nonempty {x // M.mem x P}) {d} (ρ : Env (rt_model_l P np) d) (wt xt st atm : Term d)
-    (hw : (wt.eval ρ).val = ω) :
+theoremₛ fj_stationary_absolute_l .. (hω limit above rank power np) (ρ) (wt xt st atm : Term d)
+    (hw) :
     Formula.satisfies ρ (fs_stationary_m (𝒞 := kpair_convention_l) wt xt st atm) ↔
       Fs_stationary_d I ω (xt.eval ρ).val (st.eval ρ).val (atm.eval ρ).val := by
   have trans := fj_power_transitive_l (v_transitive_l I rank) power
@@ -98,11 +95,10 @@ theorem fj_stationary_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha, closed⟩
 
 /-- Jónsson 的单一闭包检验直接在共同幂集层解释，不量化高秩大点集。 -/
-theorem fj_test_absolute_l {ω κ V P T : M.Domain} (hω : M.IsOmega ω)
-    (limit : M.IsLimitOrdinal κ) (above : M.mem ω κ) (rank : V_d I κ V) (power : M.IsPowerSetOf P V)
-    (space : Fseq_space_d I ω V T) (np : Nonempty {x // M.mem x P})
-    {d} (ρ : Env (rt_model_l P np) d) (wt kt vt xt atm tt : Term d)
-    (hw : (wt.eval ρ).val = ω) (hk : (kt.eval ρ).val = κ)
+theoremₛ fj_test_absolute_l {ω κ V P T} (hω limit above rank power)
+    (space : Fseq_space_d I ω V T) (np)
+    {d} (ρ) (wt kt vt xt atm tt : Term d)
+    (hw) (hk : (kt.eval ρ).val = κ)
     (hv : (vt.eval ρ).val = V) (ht : (tt.eval ρ).val = T) :
     Formula.satisfies ρ (fj_test_m (𝒞 := kpair_convention_l) wt kt vt xt atm tt) ↔
       Fj_test_d I ω κ V (xt.eval ρ).val (atm.eval ρ).val T := by

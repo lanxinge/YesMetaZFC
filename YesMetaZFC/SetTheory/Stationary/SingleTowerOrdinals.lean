@@ -21,7 +21,7 @@ local_alias "E" => extension_l M (ZFC.models_zf_l zC) P R P G
 
 include hw woodin rank carrier in
 /-- 在扩张内的真实常值图上作序数最小反例，得到坍塌像的序数共尾性。 -/
-theorem ct_ordinal_dominates_l
+theoremₛ ct_ordinal_dominates_l
     (e : M.Domain → (E).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ground : ∀ a, Gval_d M P R P G a (e a))
@@ -76,23 +76,16 @@ theorem ct_ordinal_dominates_l
     obtain_dep ⟨d,t,_,rfl,it,rfl⟩ := trace b w bw
     have cd := (image_member_l e ei ef).mp ab
     balance [Iff.mpr, image_member_l, ft_image_member_l]
-  let η : Env (E) 1 := ⟨fun _ => H,fun _ => H⟩
-  let ψ : Formula 1 2 := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
-    (.neg (Formula.subset (.bound 1) .newest)))
-  let φ : UnarySchema 1 := { code := closedₛ[by decide] ψ }
-  have law a : φ.denote η a ↔ ∃ y, Rd_entry_d a y H ∧ ¬ (E).MemberSubset a y := by
-    simp only [φ,ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l ZE.1,Formula.satisfies_neg_iff,Formula.satisfies_subset_iff]; rfl
-  obtain_dep ⟨F,sep⟩ := ZF.separation_exists_d ZE φ η (e β)
+  obtainₛ F, sep := ⟪a ∈ (e β) | ∃ y, rd_entry0_sat_l(a, y, H) ∧ ¬ a ⊆ y⟫
   have bound (a y : (E).Domain) (ay : Rd_entry_d a y H) : (E).MemberSubset a y := by
     classical
     by_cases bad : (E).MemberSubset a y
     · exact bad
     exfalso
-    have aF := (sep a).mpr ⟨(h.bound_l ay).1,(law a).mpr ⟨y,ay,bad⟩⟩
+    have aF := (sep a).mpr ⟨(h.bound_l ay).1,⟨y,ay,bad⟩⟩
     obtain_dep ⟨b,bF,min⟩ := KP.mem_minimal_exists_d k ⟨a,aF⟩
     obtain_dep ⟨hb,fail⟩ := (sep b).mp bF
-    obtain_dep ⟨w,bw,no⟩ := (law b).mp fail
+    obtain_dep ⟨w,bw,no⟩ := fail
     apply no
     intro c cb
     have hc := (oE β oβ).transitive b hb c cb
@@ -100,7 +93,7 @@ theorem ct_ordinal_dominates_l
     have cv' : (E).MemberSubset c v := by
       by_cases hcv : (E).MemberSubset c v
       · exact hcv
-      exact False.elim (min c ((sep c).mpr ⟨hc,(law c).mpr ⟨v,cv,hcv⟩⟩) cb)
+      exact False.elim (min c ((sep c).mpr ⟨hc,⟨v,cv,hcv⟩⟩) cb)
     exact (ordinal_subset_cases_l k ((oE β oβ).mem hc) (oVal cv) cv').elim
       (fun h => h.symm ▸ mono cv bw cb)
       (fun h => (oVal bw).transitive v (mono cv bw cb) c h)
@@ -114,14 +107,9 @@ theorem ct_ordinal_dominates_l
 
 include hw woodin rank carrier in
 /-- 原扩张中的每个序数都在同一个传递像内。 -/
-theorem ct_ordinals_l
-    (e : M.Domain → (E).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a))
-    (π : (N).Domain → (E).Domain) (pi : Function.Injective π)
-    (pf : ∀ a y, (E).mem y (π a) ↔ ∃ b, (N).mem b a ∧ π b = y)
-    (copies : ∀ p, Ct_copy_d zC order generic e p (π p))
-    {x : (E).Domain} (ox : (E).IsOrdinal x) : ∃ p, (N).IsOrdinal p ∧ π p = x := by
+theoremₛ ct_ordinals_l
+    (e ei ef ground π pi pf copies)
+    {x} (ox : (E).IsOrdinal x) : ∃ p, (N).IsOrdinal p ∧ π p = x := by
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z generic
   obtain_dep ⟨d,gd⟩ := generic.inhabited
@@ -140,14 +128,9 @@ theorem ct_ordinals_l
 include hw woodin rank carrier in
 /-- 若地面秩层的大小严格小于正则高度，则该层中常值序数的全部塔像
     都低于原扩张中的检查高度。塔偏序也由同一个大小界控制。 -/
-theorem ct_rank_height_bound_l
-    (e : M.Domain → (E).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (E).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (ground : ∀ a, Gval_d M P R P G a (e a))
-    (π : (N).Domain → (E).Domain) (pi : Function.Injective π)
-    (pf : ∀ a y, (E).mem y (π a) ↔ ∃ b, (N).mem b a ∧ π b = y)
-    (copies : ∀ p, Ct_copy_d zC order generic e p (π p))
-    {θ W κ μ : M.Domain} (dθ : M.mem δ θ) (reg : M.IsRegularCardinal I θ)
+theoremₛ ct_rank_height_bound_l
+    (e ei ef ground π pi pf copies)
+    {θ W κ μ} (dθ : M.mem δ θ) (reg : M.IsRegularCardinal I θ)
     (rW : V_d I θ W) (wκ : M.mem ω κ) (regκ : M.IsRegularCardinal I κ)
     (μκ : M.mem μ κ) (smallW : M.CardinalLessOrEqual I W μ) :
     let ZE := preserves_zf_l (ct_order_l Z carrier order) Z generic
@@ -165,7 +148,7 @@ theorem ct_rank_height_bound_l
   have ck a t (at₀ : Check_d M b a t) : Qval_d M P R P G t (e a) := by
     have eq := ((gval_check_map_l O Z generic gb k₀ checks a (k₀ a)).mpr rfl).unique_l O Z generic (ground a)
     exact eq ▸ checks a t at₀
-  obtain_dep ⟨j,jinj⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ j, jinj := ⟪P ↪ W⟫ using I via sub
   obtain_dep ⟨h,hinj⟩ := smallW
   have eReg := small_regular_l O zC generic hw wκ μκ (ZF.exists_compositionInjection Z I jinj hinj)
     gb e ei ef ck regκ
@@ -177,12 +160,12 @@ theorem ct_rank_height_bound_l
   have sA : (E).MemberSubset A (e W) := fun x hx => by
     obtain ⟨r,hr,rfl⟩ := (qu.representatives x).mp hx
     exact (image_member_l e ei ef).mpr hr.1
-  obtain_dep ⟨v,vi⟩ := ZF.exists_inclusionInjection ZE J sA
+  obtainₛ v, vi := ⟪A ↪ (e W)⟫ using J via sA
   obtain_dep ⟨j',ji⟩ := ZFC.surjection_bound_l J CE (fn0_function_l k qu.function)
     (fun x hx => ((qu.range x).mp hx).imp fun a ax => ⟨(qu.function.bound_l ax).1,ax⟩)
   obtain_dep ⟨f',fi⟩ := ZFC.surjection_bound_l J CE (fn0_function_l k is.function) is.onto
-  obtain_dep ⟨l,li⟩ := ZF.exists_compositionInjection ZE J fi ji
-  obtain_dep ⟨l',li'⟩ := ZF.exists_compositionInjection ZE J li vi
+  obtainₛ l, li := ⟪j' ∘ f'⟫ via fi, ji
+  obtainₛ l', li' := ⟪v ∘ l⟫ via li, vi
   obtain_dep ⟨m,mi⟩ := ZF.exists_compositionInjection ZE J li' hE
   have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
     obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
@@ -196,7 +179,7 @@ theorem ct_rank_height_bound_l
     ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fun r hr => (fw r hr).imp fun _ h => h.2,bk,pv⟩
   have hsub : (E).MemberSubset (π p) U := fun x hx => is.transitive v vU x (eq ▸ hx)
   have bound : (E).CardinalLessOrEqual J (π p) (e μ) := by
-    obtain_dep ⟨p',ip'⟩ := ZF.exists_inclusionInjection ZE J hsub
+    obtainₛ p', ip' := ⟪(π p) ↪ U⟫ using J via hsub
     balance [ZF.exists_compositionInjection]
   have μeκ := (image_member_l e ei ef).mpr μκ
   rcases eReg.isCardinal.1.trichotomy ZE.1 ord (KP.difference_exists_d k)
@@ -204,7 +187,7 @@ theorem ct_rank_height_bound_l
   · have eq := ZE.1.eq_of_same_members _ _ same
     exact (eReg.isCardinal.2 (e μ) μeκ (ZF.equinumerous_of_cardinalLessOrEqual ZE J
       (ZF.exists_inclusionInjection ZE J (eReg.isCardinal.1.transitive.memberSubset μeκ)) (eq.symm ▸ bound))).elim
-  · obtain_dep ⟨s,si⟩ := ZF.exists_inclusionInjection ZE J (ord.transitive.memberSubset small)
+  · obtainₛ s, si := ⟪(e κ) ↪ (π p)⟫ using J via (ord.transitive.memberSubset small)
     obtain_dep ⟨i,ii⟩ := bound
     exact (eReg.isCardinal.2 (e μ) μeκ (ZF.equinumerous_of_cardinalLessOrEqual ZE J
       (ZF.exists_inclusionInjection ZE J (eReg.isCardinal.1.transitive.memberSubset μeκ))

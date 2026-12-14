@@ -20,7 +20,7 @@ variable {M : Structure.{u}}
 set_predicate It_payload_d / it_payload_m (p κ L F) in M :=
   ⟪∃ r, eb_pair(p, κ, r) ∧ eb_pair(r, L, F)⟫
 
-theorem It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
+theoremₛ It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
     (h : It_payload_d p κ L F) (g : It_payload_d p κ' L' F') : κ = κ' ∧ L = L' ∧ F = F' := by
   obtain_dep ⟨r, hp, hr⟩ := h
   obtain_dep ⟨s, gp, gs⟩ := g
@@ -47,7 +47,7 @@ set_predicate It_active_d / it_active_m (ω c a b j p) in M using hZF, hZF.1, (Z
 end
 
 /-- 只在已有实际传递隶属呈示时，将同一活动边的所属判断还原到背景 ω。 -/
-theorem It_active_d.local_mem_l (hZF : M.Models ZF) {ω c d b j p X R κ L F : M.Domain}
+theoremₛ It_active_d.local_mem_l (hZF : M.Models ZF) {ω c d b j p X R κ L F}
     (hω : M.IsOmega ω) (trans : M.TransitiveSet X)
     (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (payload : It_payload_d p κ L F) (h : It_active_d hZF ω c d b j p) :
@@ -71,7 +71,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_ultra_d.active_l {ω c X R d Y S κ K L F b j : M.Domain}
+theoremₛ It_ultra_d.active_l {ω c X R d Y S κ K L F b j}
     (fs : Fs_read_d ω X) (mx : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (source : Ep_source_d I ω κ K Y S) (my : Smem_d I d Y S)
     (loc : It_local_d I ω X R κ L F) (agree : Ea_agree_d ω κ X Y)
@@ -129,7 +129,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原常值代表确实属于同一分量的源内函数族，无需另给测度族或幂集假设。 -/
-theorem Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j : M.Domain}
+theoremₛ Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j}
     (source : Ep_source_d I ω κ K Y S) (system : Ep_system_d I ω κ L Y S F J O Z A p V W)
     (limit : Di_limit_d A p V W r N T) (constants : Er_constants_d Y r j) : Ep_constants_d Y r j := by
   intro x E hxE
@@ -147,7 +147,7 @@ theorem Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j : M.Domain}
   exact_pack ⟨u,a,B,f,D,source.space_mem_l hZF hn space,source.function_l hZF own.1 own.2,fc,hf,pair,huE⟩
 
 /-- 原后继只需其给定关系码；先读取同一系统及原常值嵌入，不预设后继良基。 -/
-theorem It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K' : M.Domain}
+theoremₛ It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K'}
     (owner : Ep_source_d I ω ω K X R) (parent : Ep_source_d I ω ω K' Y S)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (payload : It_payload_d p κ ℓ F) (active : It_active_d hZF ω c d b j p) :
@@ -190,10 +190,9 @@ theorem It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K' : M.Domain}
   exact_pack ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩
 
 /-- 只读取已有的三个实际呈示；恒等坍塌保留原目标与同一条常值嵌入。 -/
-theorem It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K' : M.Domain}
-    (owner : Ep_source_d I ω ω K X R) (parent : Ep_source_d I ω ω K' Y S)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (mt : Smem_d I b Z T)
-    (zt : M.TransitiveSet Z) (payload : It_payload_d p κ ℓ F) (active : It_active_d hZF ω c d b j p) :
+theoremₛ It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K'}
+    (owner parent mx my) (mt : Smem_d I b Z T)
+    (zt : M.TransitiveSet Z) (payload active) :
     It_local_d I ω X R κ ℓ F ∧ Ea_agree_d ω κ X Y ∧ It_ultra_d I ω κ ℓ F d b j := by
   obtain_dep ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩ :=
     active.system_l hZF owner parent mx my payload

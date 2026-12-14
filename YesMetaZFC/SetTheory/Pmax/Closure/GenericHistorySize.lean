@@ -10,8 +10,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 末入腿的值域大小至多 Ω，所有腿均为同一小乘积的子集。 -/
-theorem Co_generic_root_d.terminal_tables_small_l {ω Ω z p : M.Domain} {j : M.Domain → E.Domain} {G : M.Domain → Prop}
-    {A T Q F H u Y μ C g : E.Domain} (ji : Function.Injective j)
+theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
+    {A T Q F H u Y μ C g} (ji : Function.Injective j)
     (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
     (hw : E.IsOmega (j ω)) (hΩ : E.IsHartogsNumber I (j Ω) (j ω)) (lim : E.IsLimitOrdinal μ) (Ωμ : E.mem (j Ω) μ)
     (layer : H_d I μ C) (num : E.IsSetInjectionFromTo I g C μ)
@@ -23,7 +23,7 @@ theorem Co_generic_root_d.terminal_tables_small_l {ω Ω z p : M.Domain} {j : M.
       (∀ i : Fin 10, E.mem ([β,T',Q',F',H,d,Y,R,L,u].get i) C) := by
   obtain_dep ⟨_,_,_,hC,yC,uC,D,dC,trD,old⟩ := root.early_tables_small_l W Z ji jf hw hΩ lim Ωμ layer num P
   obtain_dep ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,_,ku,into,agree,_⟩ := root.terminal
-  obtain ⟨b,idω⟩ := ZF.exists_identityBijection Z I (j ω)
+  obtainₛ b, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (hw.isOrdinal K)).mpr ⟨b,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   have ΩC := ZF.h_ordinal_l I Z lim layer Ωμ
@@ -41,23 +41,23 @@ theorem Co_generic_root_d.terminal_tables_small_l {ω Ω z p : M.Domain} {j : M.
     have map := cone.elementary i f c X S edge ic src.1
     obtain_dep ⟨x,hx,y,hy,tag⟩ := (fn0_of_function_l K map.1.1).1 s sf
     exact ⟨x,chart iΩ ic src.1 x hx,y,hy,tag⟩
-  obtain_dep ⟨U,pU⟩ := ZF.exists_cartesianProduct Z I D Y
+  obtainₛ U, pU := ⟪D × Y⟫ using I
   have uC' := ZF.h_product_limit_l Z hw lim wμ layer dC yC pU
-  obtain_dep ⟨Lr,ran⟩ := ZF.exists_range_of_setFunction Z I cone.function cone.domain
+  obtainₛ Lr, ran := ⟪ranₛ(L)⟫ via cone.function, cone.domain
   have lf : E.IsSetFunctionFromTo I L (j Ω) Lr := ⟨cone.function,cone.domain,fun i hi => by
     obtain_dep ⟨f,edge⟩ := (cone.domain i).mp hi
     exact ⟨f,(ran f).mpr ⟨i,edge⟩,edge⟩⟩
-  obtain ⟨f₀,idΩ⟩ := ZF.exists_identityBijection Z I (j Ω)
+  obtainₛ f₀, idΩ := ⟪idₛ(j Ω)⟫ using I
   have rl := ZF.ordinal_image_bound_l I Z hΩ.1 ⟨f₀,idΩ.1⟩ lf (fun f fr => by
     obtain_dep ⟨i,edge⟩ := (ran f).mp fr
     exact ⟨i,(cone.domain i).mpr ⟨f,edge⟩,edge⟩)
   have rC := ZF.h_subsets_family_limit_l Z hw lim wμ layer uC' Ωμ rl (fun f fr => by
     obtain_dep ⟨i,edge⟩ := (ran f).mp fr
     exact fun s hs => (pU s).mpr (legs edge hs))
-  obtain_dep ⟨V,pV⟩ := ZF.exists_cartesianProduct Z I (j Ω) Lr
+  obtainₛ V, pV := ⟪(j Ω) × Lr⟫ using I
   have lC := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wμ layer ΩC rC pV) L
     (fun s hs => (pV s).mpr ((fn0_of_function_l K lf).1 s hs))
-  obtain_dep ⟨VY,pYY⟩ := ZF.exists_cartesianProduct Z I Y Y
+  obtainₛ VY, pYY := ⟪Y × Y⟫ using I
   have yyC := ZF.h_product_limit_l Z hw lim wμ layer yC yC pYY
   have rc := ZF.h_subsets_l I Z lim layer yyC R (fun p hp => by
     obtain_dep ⟨x,y,tag⟩ := sm.1.2.2.1 p hp
@@ -71,20 +71,20 @@ theorem Co_generic_root_d.terminal_tables_small_l {ω Ω z p : M.Domain} {j : M.
   have ec := ZF.h_subsets_l I Z lim layer yyC e (fun p hp => (pYY p).mpr ((fn0_of_function_l K em.1.1).1 p hp))
   have insert {B x} (bC : E.mem B C) (xC : E.mem x C) :
       ∃ A, E.mem A C ∧ ∀ y, E.mem y A ↔ E.mem y B ∨ y = x := by
-    obtain_dep ⟨S,ss⟩ := KP.exists_pair K x x
-    obtain_dep ⟨A,aa⟩ := KP.exists_unionOfTwo K B S
+    obtainₛ S, ss := ⟪{x, x}⟫
+    obtainₛ A, aa := ⟪B ∪ S⟫
     exact ⟨A,ZF.h_union_two_limit_l Z hw lim wμ layer bC (ZF.h_pair_limit_l Z hw lim wμ layer xC xC ss) aa,
       fun y => (aa y).trans (or_congr Iff.rfl ((ss y).trans ⟨fun h => h.elim id id,Or.inl⟩))⟩
   obtain_dep ⟨D',d'C,rd⟩ := insert dC dc
-  obtain_dep ⟨J,jn⟩ := KP.exists_unionOfTwo K D Lr
+  obtainₛ J, jn := ⟪D ∪ Lr⟫
   obtain_dep ⟨J',j'C,rj⟩ := insert (ZF.h_union_two_limit_l Z hw lim wμ layer dC rC jn) ec
-  obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct Z I β β
+  obtainₛ B, prod := ⟪β × β⟫ using I
   have bc := ZF.h_product_limit_l Z hw lim wμ layer βC βC prod
   have tc := ZF.h_subsets_l I Z lim layer bc T' (fun p hp => by
     obtain_dep ⟨i,k,tag⟩ := a.order.relation p hp
     obtain_dep ⟨hi,hk⟩ := a.order.bound i k ⟨p,tag,hp⟩
     exact (prod p).mpr ⟨i,hi,k,hk,tag⟩)
-  obtain ⟨B₀,pB₀⟩ := ZF.exists_cartesianProduct Z I β D'
+  obtainₛ B₀, pB₀ := ⟪β × D'⟫ using I
   have qc := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wμ layer βC d'C pB₀) Q' (fun p hp => by
     obtain_dep ⟨i,c,tag⟩ := a.model_function.1 p hp
     have ic : Rd_entry_d i c Q' := ⟨p,tag,hp⟩
@@ -93,7 +93,7 @@ theorem Co_generic_root_d.terminal_tables_small_l {ω Ω z p : M.Domain} {j : M.
     rcases split i ii with iΩ | rfl
     · exact .inl ((old i iΩ).1 c (((agree i iΩ).model c).mpr ic))
     · exact .inr (a.model_function.2 _ _ _ ic tip))
-  obtain ⟨B₁,pB₁⟩ := ZF.exists_cartesianProduct Z I B J'
+  obtainₛ B₁, pB₁ := ⟪B × J'⟫ using I
   have gc := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wμ layer bc j'C pB₁) F' (fun p hp => by
     obtain_dep ⟨s,f,tag⟩ := a.map_function.1 p hp
     have sf : Rd_entry_d s f F' := ⟨p,tag,hp⟩
@@ -113,8 +113,8 @@ theorem Co_generic_root_d.terminal_tables_small_l {ω Ω z p : M.Domain} {j : M.
       (Fin.cases yC (Fin.cases rc (Fin.cases lC (Fin.cases uC fun i => Fin.elim0 i)))))))))⟩
 
 omit W in
-theorem cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim : E.IsLimitOrdinal μ)
-    (wμ : E.mem ω μ) (layer : H_d I μ C) {n : Nat} {v : Fin (n+1) → E.Domain} {r : E.Domain}
+theoremₛ cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim)
+    (wμ : E.mem ω μ) (layer) {n : Nat} {v : Fin (n+1) → E.Domain} {r : E.Domain}
     (code : Rt_tuple_d v r) (mem : ∀ i, E.mem (v i) C) : E.mem r C := by
   induction n generalizing r with
   | zero => exact code.symm ▸ mem 0
@@ -123,13 +123,10 @@ theorem cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim : E.IsL
     exact ZF.h_kpair_limit_l Z hw lim wμ layer (mem 0) (ih tail (fun i => mem i.succ)) pair
 
 /-- (E6) 的实际有界档案。真实 NS 作为外部比较参数，档案只携带它在末行上的迹。 -/
-theorem Co_generic_root_d.history_certificate_l {ω Ω z p : M.Domain} {j : M.Domain → E.Domain} {G : M.Domain → Prop}
-    {A T Q F H u Y μ C g J NS : E.Domain} (ji : Function.Injective j)
-    (jf : ∀ a y, E.mem y (j a) ↔ ∃ b, M.mem b a ∧ j b = y)
+theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
+    {A T Q F H u Y μ C g J NS} (ji jf)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x z)
-    (ow : E.IsOmega (j ω)) (hΩ : E.IsHartogsNumber I (j Ω) (j ω)) (lim : E.IsLimitOrdinal μ) (Ωμ : E.mem (j Ω) μ)
-    (layer : H_d I μ C) (num : E.IsSetInjectionFromTo I g C μ)
-    (P : Co_pmax_condition_d W ω Ω z p) (root : Co_generic_root_d W Z j G A P T Q F H u Y)
+    (ow : E.IsOmega (j ω)) (hΩ lim Ωμ layer num P root)
     (jJ : Rd_entry_d (j P.J.val) J u) (trace : Co_ns_trace0_d J Y NS) :
     ∃ r, E.mem r C ∧ ∃ v : Fin 18 → E.Domain,
       Rt_tuple_d v r ∧ Co_strength_check0_d (Fin.lastCases NS v) ∧
@@ -141,7 +138,7 @@ theorem Co_generic_root_d.history_certificate_l {ω Ω z p : M.Domain} {j : M.Do
   have row := cl_root_row_image_l W Z j ji jf hw ow row₀
   have trC := ZF.h_transitive_l I Z layer
   have kC := ZF.h_ordinal_l I Z lim layer Ωμ
-  obtain ⟨e,idω⟩ := ZF.exists_identityBijection Z I (j ω)
+  obtainₛ e, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (ow.isOrdinal K)).mpr ⟨e,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   have zero x (xz : E.mem x (j z)) : False := ((jf z x).mp xz).elim fun a h => empty a h.1

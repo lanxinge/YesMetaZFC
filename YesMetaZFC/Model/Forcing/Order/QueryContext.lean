@@ -19,7 +19,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.branch_l {φ : Formula 1 4} 
+theoremₛ Qs_tree_d.branch_l {φ : Formula 1 4} 
     {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S σ a₀ S' q x h t z s u v w e f : M.Domain}
     {base : Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S}
     (tree : Qs_tree_d hZF φ base σ a₀ S') (hw : M.IsOmega ω)
@@ -76,9 +76,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq H x : M.Domain}
+theoremₛ Qs_tree_d.complete_l {φ} (hc : φ.FreeClosed) 
+    {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq H x}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω P V σ a₀ p₀ b₀ τ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
@@ -132,14 +131,13 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq : M.Domain}
+theoremₛ Qs_tree_d.extension_complete_l {φ} (hc : φ.FreeClosed) 
+    {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω P V σ a₀ p₀ b₀ τ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) P V P)
-    {H : M.Domain → Prop} (generic : Generic_d M P.val V.val P.val H)
+    {H} (generic : Generic_d M P.val V.val P.val H)
     (j : M.Domain → (extension_l M hZF P.val V.val P.val H).Domain) (ji : Function.Injective j)
     (jf : ∀ z y, y ∈ j z ↔ ∃ t, M.mem t z ∧ j t = y)
     (ground : ∀ z, Gval_d M P.val V.val P.val H z (j z))
@@ -149,7 +147,7 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
     (tree : Qs_tree_d hZF φ link.tree σ.val a₀.val Aq)
     (params : Jt_params_d ω.val X P.val V.val C) (hp₀ : H p₀.val) (hb : H b₀.val)
-    {x : (extension_l M hZF P.val V.val P.val H).Domain} (real : Fn0_d (j ω.val) (j ω.val) x)
+    {x} (real : Fn0_d (j ω.val) (j ω.val) x)
     (named : Fn_value_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) (j ∘ Subtype.val)
       P V P ω τ (H ∘ Subtype.val) x)
     (name : Name_d (smdl_structure_l I (R := R) source.1.2.1) P σ)
@@ -214,8 +212,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    {c X R N d H B π j cB RB P' V' G e f x u v w : M.Domain}
+theoremₛ qs_value_l {φ} (hc : φ.FreeClosed) 
+    {c X R N d H B π j cB RB P' V' G e f x u v w}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : Extensional (smdl_structure_l I (R := R) source.1.2.1))
     (ω P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain) (hw : M.IsOmega ω.val)
@@ -276,9 +274,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
-    {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
-      de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq q' : M.Domain}
+theoremₛ Qs_tree_d.sound_l {φ} (hc : φ.FreeClosed) 
+    {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq q'}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (ω P V σ a₀ : (smdl_structure_l I (R := R) source.1.2.1).Domain)
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R)
@@ -342,7 +339,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_context_l {φ : Bool → Formula 1 4} (hc : ∀ s, (φ s).FreeClosed)
+theoremₛ qs_context_l {φ : Bool → Formula 1 4} (hc : ∀ s, (φ s).FreeClosed)
     {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag P V B A₀ σ a₀ : M.Domain}
     (hw : M.IsOmega ω) (sh : Sh_tree_d hZF ω c X R u S L T E K Wₛ D J Ys ds hs Fs As)
     (gn : Gn_tree_d hZF ω X P V Zg Yg dg hg lg rg Fg Ag)

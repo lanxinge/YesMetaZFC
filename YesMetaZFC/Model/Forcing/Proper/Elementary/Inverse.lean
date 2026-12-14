@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
 import YesMetaZFC.Model.Forcing.Reflection.Transitive
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # H(χ) 内关系图反向与初等闭包
 
@@ -14,7 +14,7 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 /-- N 中实际有序对的两个坐标都在 N 中；只需传递环境中的内部初等性。 -/
-theorem selem_kpair_coords_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
+theoremₛ selem_kpair_coords_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
     {ω H c T d N S p a b} (hω : M.IsOmega ω) (hH : M.TransitiveSet H)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d) (hp : M.mem p N)
@@ -37,9 +37,9 @@ set_predicate Inv_graph_d[M] / inv_graph_m (D F) in M :=
   ⟪(∀ v ∈ F, ∃ a b, kpair_sat_l(v, a, b)) ∧ (∀ a b, entry_sat_l(a, b, F) ↔ entry_sat_l(b, a, D))⟫
 
 
-theorem smem_inv_graph_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+theoremₛ smem_inv_graph_l .. (I)
     {c H T} (hM : Smdl_d I c H T)
-    (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y) (hH : M.TransitiveSet H)
+    (hT hH)
     (D F : (smdl_structure_l I (R := T) hM.2.1).Domain) :
     Inv_graph_d (smdl_structure_l I (R := T) hM.2.1) D F ↔ Inv_graph_d M D.val F.val := by
   let L := smdl_structure_l I (R := T) hM.2.1
@@ -72,17 +72,15 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem h_inverse_l {ω χ H D} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
+theoremₛ h_inverse_l {ω χ H D} (hω) (hχ : M.IsRegularCardinal I χ)
     (hωχ : M.mem ω χ) (hH : H_d I χ H) (hD : M.mem D H) : ∃ F, M.mem F H ∧ Inv_graph_d M D F := by
   obtain_dep ⟨T, μ, hT, hμ, hTc⟩ := (hH D).mp hD
   have hTH := (hH T).mpr (ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal hT.1 (fun _ h => h) hμ hTc)
-  let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨F, hF, hf⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ T
-  have he a b : Entry_d M a b F ↔ Entry_d M b a D := by
-    have h := (hf a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l M hZF.1 _ _ _ _)
-    exact h.trans ⟨And.right ∘ And.right, fun h => ⟨(trans_entry_l hT.1 hT.2.1 h).2, (trans_entry_l hT.1 hT.2.1 h).1, h⟩⟩
-  obtain_dep ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I T T
+  obtainₛ F, hF, hf := ⟪a, b ∈ T | Entry_d(b, a, D)⟫ using I
+  have he a b : Entry_d M a b F ↔ Entry_d M b a D :=
+    (hf a b).trans ⟨And.right ∘ And.right, fun h =>
+      ⟨(trans_entry_l hT.1 hT.2.1 h).2, (trans_entry_l hT.1 hT.2.1 h).1, h⟩⟩
+  obtainₛ P, hP := ⟪T × T⟫ using I
   have hFP : M.MemberSubset F P := by
     intro v hv
     obtain_dep ⟨a, b, hab⟩ := hF.1 v hv
@@ -90,8 +88,7 @@ theorem h_inverse_l {ω χ H D} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal 
     exact (hP v).mpr ⟨a, ht.1, b, ht.2, hab⟩
   exact ⟨F, ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hTH hTH hP) F hFP, hF.1, he⟩
 
-theorem selem_inverse_l {ω χ H c T d N S D} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
-    (hωχ : M.mem ω χ) (hH : H_d I χ H)
+theoremₛ selem_inverse_l {ω χ H c T d N S D} (hω hχ hωχ) (hH : H_d I χ H)
     (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
     (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d) (hD : M.mem D N) : ∃ F, M.mem F N ∧ Inv_graph_d M D F := by
   let L := smdl_structure_l I (R := T) hS.source.2.1
@@ -107,10 +104,8 @@ theorem selem_inverse_l {ω χ H c T d N S D} (hω : M.IsOmega ω) (hχ : M.IsRe
   obtain_dep ⟨F', hF'⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
   exact ⟨F'.val, F'.property, (hφ _).mp hF'⟩
 
-theorem selem_kpair_closed_l {ω χ H c T d N S p a b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ)
-    (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (hT : ∀ x y, M.PairMember I x y T ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y)
-    (hS : Ssub_d I c d H T N S) (he : Selem_d I ω c d) (ha : M.mem a N) (hb : M.mem b N)
+theoremₛ selem_kpair_closed_l {ω χ H c T d N S p a b} (hω hχ hωχ) (hH : H_d I χ H)
+    (hT hS he) (ha : M.mem a N) (hb : M.mem b N)
     (hp : KPair_d M p a b) : M.mem p N := by
   let L := smdl_structure_l I (R := T) hS.source.2.1
   let Q := smdl_structure_l I (R := S) hS.target.2.1

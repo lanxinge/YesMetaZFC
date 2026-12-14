@@ -14,12 +14,12 @@ variable (e : L.Domain → K.Domain) (ei : Function.Injective e)
 include src pair ext ei full
 
 omit src pair ext in
-private theorem il_pos_image_l (k j a : L.Domain) :
+private theoremₛ il_pos_image_l (k j a : L.Domain) :
     Id_pos_d (e k) (e j) (e a) ↔ Id_pos_d k j a :=
   and_congr (image_subset_iff_l e ei full) (not_congr (image_member_l e ei full))
 
 omit src pair ext in
-private theorem il_partition_image_l {k j p : L.Domain}
+private theoremₛ il_partition_image_l {k j p}
     (pow : K.IsPowerSetOf (e p) (e k)) (s w : L.Domain) :
     Id_part_d (e k) (e j) (e s) (e w) ↔ Id_part_d k j s w := by
   have pos := il_pos_image_l e ei full k j
@@ -59,7 +59,7 @@ private noncomputable def Il_omega_graph_d {N : Structure} (w F : N.Domain) : Pr
   ∀ n A B, Rd_entry_d n A F → Rd_entry_d n B F → A = B
 
 omit pair in
-private theorem il_kpair_pull_l {p : L.Domain} {x y : K.Domain} (h : KPair_d K (e p) x y) :
+private theoremₛ il_kpair_pull_l {p} {x y} (h : KPair_d K (e p) x y) :
     ∃ a b, KPair_d L p a b ∧ e a = x ∧ e b = y := by
   have code := h
   obtain_dep ⟨_,t,_,xy,st⟩ := code
@@ -72,7 +72,7 @@ private theorem il_kpair_pull_l {p : L.Domain} {x y : K.Domain} (h : KPair_d K (
       ((kpair0_sat_l ext (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr h)),rfl,rfl⟩
 
 omit pair in
-private theorem il_entry_pull_l {D : L.Domain} {x y : K.Domain} (h : Entry_d K x y (e D)) :
+private theoremₛ il_entry_pull_l {D} {x y} (h : Entry_d K x y (e D)) :
     ∃ a b, Entry_d L a b D ∧ e a = x ∧ e b = y := by
   obtain_dep ⟨p,pr,pD⟩ := h
   obtain ⟨q,qD,rfl⟩ := (full D p).mp pD
@@ -80,13 +80,13 @@ private theorem il_entry_pull_l {D : L.Domain} {x y : K.Domain} (h : Entry_d K x
   exact ⟨a,b,⟨q,qr,qD⟩,ea,eb⟩
 
 omit pair in
-private theorem il_successor_image_l {a b : L.Domain} : L.SuccessorOf a b ↔ K.SuccessorOf (e a) (e b) := by
+private theoremₛ il_successor_image_l {a b} : L.SuccessorOf a b ↔ K.SuccessorOf (e a) (e b) := by
   let ρ : Env L 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
   exact (KP.succ0_sat_l src ρ (.bound 0) (.bound 1)).symm.trans
     ((delta0_image_l e ei full (KP.succ0_delta_l ..) ρ).trans
       (KP.succ0_sat_l ext (image_env_l e ρ) (.bound 0) (.bound 1)))
 
-private theorem il_omega_graph_image_l (w F : L.Domain) :
+private theoremₛ il_omega_graph_image_l (w F : L.Domain) :
     Il_omega_graph_d (e w) (e F) ↔ Il_omega_graph_d w F := by
   have entry := image_entry_iff_l e ei full pair ext
   constructor
@@ -115,7 +115,7 @@ private theorem il_omega_graph_image_l (w F : L.Domain) :
       obtain_dep ⟨j,b,jb,ij,rfl⟩ := il_entry_pull_l src ext e ei full nb
       exact congrArg e (one i a b ia (ei ij ▸ jb))
 
-private theorem il_part_seq_image_l {w k j p : L.Domain} (pow : K.IsPowerSetOf (e p) (e k)) (s F : L.Domain) :
+private theoremₛ il_part_seq_image_l {w k j p} (pow s F) :
     Id_part_seq_d (e w) (e k) (e j) (e s) (e F) ↔ Id_part_seq_d w k j s F := by
   have entry := image_entry_iff_l e ei full pair ext
   have pos := il_pos_image_l e ei full k j s
@@ -147,7 +147,7 @@ private theorem il_part_seq_image_l {w k j p : L.Domain} (pow : K.IsPowerSetOf (
         ((il_successor_image_l src ext e ei full).mpr sn) ia jb xb'
       exact ⟨e y,(image_member_l e ei full).mpr ya,(image_subset_iff_l e ei full).mpr xy⟩
 
-private theorem il_part_branch_image_l {w F B : L.Domain} (ne : ∃ n, L.mem n w) :
+private theoremₛ il_part_branch_image_l {w F B} (ne : ∃ n, L.mem n w) :
     Id_part_branch_d (e w) (e F) (e B) ↔ Id_part_branch_d w F B := by
   have entry := image_entry_iff_l e ei full pair ext
   have graph := il_omega_graph_image_l src pair ext e ei full w B
@@ -183,8 +183,8 @@ private theorem il_part_branch_image_l {w F B : L.Domain} (ne : ∃ n, L.mem n w
       balance [Iff.mpr, image_member_l, (meet j c ((image_member_l e ei full).mp iw) jc)]
 
 /-- 转移分割判据。两个量词方向各自产生实际分割列或实际分支的原像。 -/
-theorem il_precipitous_image_l {w k j p : L.Domain} {d : K.Domain}
-    (hw : L.IsOmega w) (pow : K.IsPowerSetOf (e p) (e k))
+theoremₛ il_precipitous_image_l {w k j p} {d}
+    (hw : L.IsOmega w) (pow)
     (bound : K.MemberSubset (e p) d)
     (closed : ∀ W, K.MemberSubset W (e p) → K.mem W d)
     (sequences : ∀ F, Fn0_d (e w) d F → ∃ f, e f = F) :

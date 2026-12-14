@@ -7,7 +7,7 @@ universe u
 variable {M : Structure.{u}} {F : M.Domain}
 
 /-- 单个标签的确定像就足以搬运 check 递归；不需要条件序或全图双射。 -/
-theorem nmap_check_l (hZF : M.Models ZF) {b c : M.Domain}
+theoremₛ nmap_check_l (hZF : M.Models ZF) {b c}
     (hf : ∀ d, Entry_d M b d F ↔ d = c) {x s t}
     (hs : Check_d M b x s) (ht : Check_d M c x t) : Nmap_d M F s t := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push b).push c

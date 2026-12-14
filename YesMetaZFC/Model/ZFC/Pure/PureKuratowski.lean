@@ -21,22 +21,22 @@ noncomputable def Pair (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : C
 noncomputable def Code (ℳ : Structure.{0, 0, 0, x} ℒ) (output left right : Carrier ℳ) : Prop :=
   ∃ single pair, Single ℳ single left ∧ Pair ℳ pair left right ∧ Pair ℳ output single pair
 
-theorem single_unique (hℳ : Theory.Models ℳ theory) {first second element : Carrier ℳ}
+theoremₛ single_unique (hℳ : Theory.Models ℳ theory) {first second element}
     (hFirst : Single ℳ first element) (hSecond : Single ℳ second element) : first = second :=
   extensionality hℳ first second (fun member => (hFirst member).trans (hSecond member).symm)
 
-theorem pair_unique (hℳ : Theory.Models ℳ theory) {first second left right : Carrier ℳ}
+theoremₛ pair_unique (hℳ) {first second left right}
     (hFirst : Pair ℳ first left right) (hSecond : Pair ℳ second left right) : first = second :=
   extensionality hℳ first second (fun member => (hFirst member).trans (hSecond member).symm)
 
-theorem exists_code (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) :
+theoremₛ exists_code (hℳ) (left right : Carrier ℳ) :
     ∃ output, Code ℳ output left right := by
   obtain ⟨single, hSingle⟩ := singleton hℳ left
   obtain ⟨pair, hPair⟩ := PureModel.pair hℳ left right
   obtain ⟨output, hOutput⟩ := PureModel.pair hℳ single pair
   exact_pack ⟨output, single, pair, hSingle, hPair, hOutput⟩
 
-theorem code_unique (hℳ : Theory.Models ℳ theory) {first second left right : Carrier ℳ}
+theoremₛ code_unique (hℳ) {first second left right}
     (hFirst : Code ℳ first left right) (hSecond : Code ℳ second left right) : first = second := by
   obtain_dep ⟨single, pair, hSingle, hPair, hFirst⟩ := hFirst
   obtain_dep ⟨single', pair', hSingle', hPair', hSecond⟩ := hSecond
@@ -47,7 +47,7 @@ theorem code_unique (hℳ : Theory.Models ℳ theory) {first second left right :
   balance [pair_unique]
 
 /-- 有序对各成员的交恰好是左坐标的单元素集。 -/
-theorem code_intersection {output left right : Carrier ℳ} (hCode : Code ℳ output left right)
+theoremₛ code_intersection {output left right} (hCode : Code ℳ output left right)
     (element : Carrier ℳ) :
     (∀ member, membership ℳ member output → membership ℳ element member) ↔ element = left := by
   obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
@@ -59,8 +59,7 @@ theorem code_intersection {output left right : Carrier ℳ} (hCode : Code ℳ ou
     · balance [Iff.mpr, hSingle]
     · exact (hPair element).mpr (Or.inl h)
 
-theorem code_union {output left right : Carrier ℳ} (hCode : Code ℳ output left right)
-    (element : Carrier ℳ) :
+theoremₛ code_union .. (hCode element) :
     (∃ member, membership ℳ member output ∧ membership ℳ element member) ↔
       element = left ∨ element = right := by
   obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
@@ -72,7 +71,7 @@ theorem code_union {output left right : Carrier ℳ} (hCode : Code ℳ output le
   · intro h
     exact ⟨pair, (hOutput pair).mpr (Or.inr rfl), (hPair element).mpr h⟩
 
-theorem code_injective {output left right left' right' : Carrier ℳ}
+theoremₛ code_injective {output left right left' right'}
     (hFirst : Code ℳ output left right) (hSecond : Code ℳ output left' right') :
     left = left' ∧ right = right' := by
   have hLeft : left = left' :=
@@ -91,13 +90,13 @@ noncomputable def Left (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier
 noncomputable def Right (ℳ : Structure.{0, 0, 0, x} ℒ) (output pair : Carrier ℳ) : Prop :=
   ∃ left, Code ℳ pair left output
 
-theorem left_unique {first second pair : Carrier ℳ}
+theoremₛ left_unique {first second pair}
     (hFirst : Left ℳ first pair) (hSecond : Left ℳ second pair) : first = second := by
   obtain ⟨right, hFirst⟩ := hFirst
   obtain ⟨right', hSecond⟩ := hSecond
   exact (code_injective hFirst hSecond).1
 
-theorem right_unique {first second pair : Carrier ℳ}
+theoremₛ right_unique {first second pair}
     (hFirst : Right ℳ first pair) (hSecond : Right ℳ second pair) : first = second := by
   obtain ⟨left, hFirst⟩ := hFirst
   obtain ⟨left', hSecond⟩ := hSecond
@@ -116,7 +115,7 @@ noncomputable def IsFunction (ℳ : Structure.{0, 0, 0, x} ℒ) (function : Carr
 noncomputable def Application (ℳ : Structure.{0, 0, 0, x} ℒ) (output function input : Carrier ℳ) : Prop :=
   IsFunction ℳ function ∧ PairMember ℳ input output function
 
-theorem application_unique {first second function input : Carrier ℳ}
+theoremₛ application_unique {first second function input}
     (hFirst : Application ℳ first function input) (hSecond : Application ℳ second function input) :
     first = second := by balance [hFirst.1.2, hFirst.2, hSecond.2]
 

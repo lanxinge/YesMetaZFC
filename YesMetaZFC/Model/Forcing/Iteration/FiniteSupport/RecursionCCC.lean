@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem row_next_ccc_l (hZFC : M.Models ZFC) {ω α β B R e A T t D V}
+theoremₛ row_next_ccc_l (hZFC : M.Models ZFC) {ω α β B R e A T t D V}
     (hω : M.IsOmega ω) (hs : Row_stage_d M α B R e) (hβ : M.SuccessorOf β α)
     (hc : Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R B)
@@ -59,7 +59,7 @@ noncomputable def Row_ccc_next_d (α B R e D V : M.Domain) : Prop := ∃ A T t,
   Row_next_d M α B R e A T t D V
 
 /-- 每个名称后继被迫 CCC 的有限支撑系统，其所有内部阶段都满足 CCC。 -/
-theorem row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
+theoremₛ row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
     (h : Row_system_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) γ F H e)
     (hω : M.IsOmega ω)
@@ -71,21 +71,13 @@ theorem row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push H).push ω
-  let φ : UnarySchema 3 := {
-    code := closedₛ .forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) (.bound 5))
-      (.imp (entry_m (.bound 2) .newest (.bound 4)) (ccc_m kpair_convention_l (.bound 3) (.bound 1) .newest (.bound 1))))) }
-  have hφ δ : φ.denote ρ δ ↔ ∀ D V, Entry_d M δ D F → Entry_d M δ V H → Ccc_d M I ω D V D := by
-    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      entry_sat_l M hZF.1, ccc_sat_l I hZF.1]
-    rfl
+  let stage β := ∀ D V, Entry_d M β D F → Entry_d M β V H → Ccc_d M I ω D V D
   intro δ D V hD hV
-  apply (hφ δ).mp ?_ D V hD hV
-  apply (h.conditions.1.mem ((h.conditions.2.2 δ).mpr ⟨D, hD⟩)).induction (fun β => φ.denote ρ β)
-  · obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ.neg ρ δ
-    exact ⟨C, fun β => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC β⟩
+  refine (h.conditions.1.mem ((h.conditions.2.2 δ).mpr ⟨D, hD⟩)).induction stage ?_ ?_ D V hD hV
+  · obtainₛ C, hC := ⟪β ∈ δ |
+      ¬ ∀ D V, entry_sat_l(β, D, F) → entry_sat_l(β, V, H) → ccc_sat_l(ω, D, V, D)⟫ using I
+    exact ⟨C, hC⟩
   · intro β hβ ih
-    apply (hφ β).mpr
     intro D V hD hV
     rcases Structure.IsOrdinal.classify hZF.1 hβ with hz | hs | hl
     · intro A ha
@@ -102,9 +94,9 @@ theorem row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
     · obtain_dep ⟨α, _, hs⟩ := hs
       obtain_dep ⟨B, R, hB, hR, A, T, t, hT, hP, hC, hn⟩ := hNext α β D V hs hD hV
       exact row_next_ccc_l hZFC hω (h.stages α B R hB hR) hs
-        ((hφ α).mp (ih α hs.predecessor_mem) B R hB hR) hT hP hC hn
+        (ih α hs.predecessor_mem B R hB hR) hT hP hC hn
     · exact row_stage_ccc_l hZFC h hω hl hS hD hV
-        (fun α B R hα hB hR => (hφ α).mp (ih α hα) B R hB hR)
+        (fun α B R hα hB hR => ih α hα B R hB hR)
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_SystemCCC
@@ -127,7 +119,7 @@ noncomputable def Row_ccc_rule_d (I : kpair_convention_l.Interpretation M) {n}
     φ.denote (row_rule_env_l ρ δ F H e) D V →
     ∃ α B R, M.SuccessorOf δ α ∧ Entry_d M α B F ∧ Entry_d M α R H ∧ Row_ccc_next_d α B R e D V
 
-theorem row_iteration_ccc_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {γ ω e F H}
+theoremₛ row_iteration_ccc_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {γ ω e F H}
     (hω : M.IsOmega ω)
     (hRule : Row_rule_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) false ω φ ρ)
@@ -151,12 +143,9 @@ theorem row_iteration_ccc_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema (n+4)} 
   · exact False.elim (successor_not_union_l hα hβ hl.sup)
 
 /-- 给定已实现的原公式 CCC 后继规则，一次构造整个有限支撑迭代及全部阶段 CCC。 -/
-theorem row_iteration_ccc_exists_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {γ ω e}
-    (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hγ : M.IsOrdinal γ)
-    (hRule : Row_rule_d (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) false ω φ ρ)
-    (hC : Row_ccc_rule_d (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) φ ρ) : ∃ F H,
+theoremₛ row_iteration_ccc_exists_l (hZFC) .. {φ} {ρ} {γ ω e}
+    (hω) (he : ∀ x, ¬ M.mem x e) (hγ : M.IsOrdinal γ)
+    (hRule hC) : ∃ F H,
     Row_iteration_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) false ω e φ ρ γ F H ∧
     ∀ δ D V, Entry_d M δ D F → Entry_d M δ V H → Ccc_d M (kpair_interpretation_l M hZFC.1

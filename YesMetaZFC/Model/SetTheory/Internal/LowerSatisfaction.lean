@@ -27,7 +27,7 @@ noncomputable def lp_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
   | _, _, .forallE φ, X, e => .forallE (.imp (Formula.subset .newest X.weaken)
       (lp_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken))))
 
-@[simp] theorem lp_rel_closed_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X : Term d) (e : Fin n → Term d)
+@[simp] theoremₛ lp_rel_closed_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X : Term d) (e : Fin n → Term d)
     (hX : X.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) : (lp_rel_m φ X e).FreeClosed := by
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hφ
   case falsum | truth => simp only [lp_rel_m, Definitional.Formula.FreeClosed]
@@ -43,9 +43,9 @@ noncomputable def lp_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
       ih hφ X.weaken _ (by simpa using hX) (Fin.cases rfl (fun i => by simpa using he i))⟩
 
 /-- 在实际幂集模型中读取原公式；幂集载体只出现在证明中，不进入生成的公式。 -/
-theorem lp_rel_model_l {P : M.Domain} (hp : M.TransitiveSet P) (np : Nonempty {x // M.mem x P})
-    {n d} (φ : Formula 1 n) (hc : φ.FreeClosed) (η : Env (rt_model_l P np) n)
-    (ρ : Env M d) (X : Term d) (e : Fin n → Term d) (power : M.IsPowerSetOf P (X.eval ρ))
+theoremₛ lp_rel_model_l {P} (hp : M.TransitiveSet P) (np : Nonempty {x // M.mem x P})
+    {n d} (φ) (hc : φ.FreeClosed) (η : Env (rt_model_l P np) n)
+    (ρ : Env M d) (X e) (power : M.IsPowerSetOf P (X.eval ρ))
     (he : ∀ i, (e i).eval ρ = (η.bound i).val) :
     Formula.satisfies ρ (lp_rel_m φ X e) ↔ Formula.satisfies η φ := by
   have atom {n d} (φ : Formula 1 n) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
@@ -75,8 +75,8 @@ theorem lp_rel_model_l {P : M.Domain} (hp : M.TransitiveSet P) (np : Nonempty {x
     | exact ⟨fun h x => (step x).mp (h x.val ((power x.val).mp x.property)),
         fun h x hx => (step ⟨x, (power x).mpr hx⟩).mpr (h _)⟩
 /-- 只需当前传递源拥有 X 的全部子集；该条件在每个包含 X 的秩层中自动成立。 -/
-theorem lp_rel_absolute_l {Y : M.Domain} (hY : M.TransitiveSet Y) (ny : Nonempty {x // M.mem x Y})
-    {n d} (φ : Formula 1 n) (ρ : Env (rt_model_l Y ny) d) (X : Term d) (e : Fin n → Term d)
+theoremₛ lp_rel_absolute_l {Y} (hY : M.TransitiveSet Y) (ny : Nonempty {x // M.mem x Y})
+    {n d} (φ) (ρ : Env (rt_model_l Y ny) d) (X e)
     (closed : ∀ x, M.MemberSubset x (X.eval ρ).val → M.mem x Y) :
     Formula.satisfies ρ (lp_rel_m φ X e) ↔
       Formula.satisfies (image_env_l (M := rt_model_l Y ny) (N := M) Subtype.val ρ) (lp_rel_m φ X e) := by
@@ -128,7 +128,7 @@ noncomputable def ft_lower_m {d} (X ω F n r f : Term d) : Formula 1 d :=
   lp_rel_m (ft_prev_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) X
     (Fin.cases f (Fin.cases r (Fin.cases n (Fin.cases F (fun _ => ω)))))
 
-@[simp] theorem ft_lower_closed_l {d} (X ω F n r f : Term d)
+@[simp] theoremₛ ft_lower_closed_l {d} (X ω F n r f : Term d)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hF : F.freeSupport = [])
     (hn : n.freeSupport = []) (hr : r.freeSupport = []) (hf : f.freeSupport = []) :
     (ft_lower_m X ω F n r f).FreeClosed :=
@@ -139,12 +139,12 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-theorem ft_lower_rank_l {d} (ρ : Env M d) (X ω F n r f : Term d) {ν c R a : M.Domain}
+theoremₛ ft_lower_rank_l .. (ρ : Env M d) (X ω F n r f) {ν c R a}
     (hω : M.IsOmega (ω.eval ρ)) (hV : V_d I ν (X.eval ρ)) (hων : M.MemberSubset (ω.eval ρ) ν)
     (hm : Smem_d K c (X.eval ρ) R) (ha : Sformula_d K (ω.eval ρ) a (n.eval ρ) (F.eval ρ) (r.eval ρ))
     (hf : M.IsSetFunctionFromTo K (f.eval ρ) (ω.eval ρ) (X.eval ρ)) :
     Formula.satisfies ρ (ft_lower_m X ω F n r f) ↔ Satisfies_d K (ω.eval ρ) c a (f.eval ρ) := by
-  obtain ⟨μ, hs⟩ := KP.exists_successor (ZF.modelsKP hZF) ν
+  obtainₛ μ, hs := ⟪succₛ(ν)⟫
   obtain_dep ⟨Y, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hV) hs)
   have power := ZF.v_successor_l I hZF hV hW hs
   have nat : M.MemberSubset (ω.eval ρ) (X.eval ρ) := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
@@ -168,8 +168,8 @@ theorem ft_lower_rank_l {d} (ρ : Env M d) (X ω F n r f : Term d) {ν c R a : M
         (ft_prev_source_l I hZF hω hV hW hs hων hw G l k g hm ha hf))
 
 /-- 外层仅需是一个包含 Vν 的秩层；其高度既可极限，也可恰为 ν+1。 -/
-theorem ft_lower_source_l {Y η : M.Domain} (hY : V_d I η Y) (ny : Nonempty {x // M.mem x Y})
-    {d} (ρ : Env (rt_model_l Y ny) d) (X ω F n r f : Term d) {ν c R a : M.Domain}
+theoremₛ ft_lower_source_l {Y η} (hY : V_d I η Y) (ny : Nonempty {x // M.mem x Y})
+    {d} (ρ : Env (rt_model_l Y ny) d) (X ω F n r f) {ν c R a}
     (hω : M.IsOmega (ω.eval ρ).val) (hV : V_d I ν (X.eval ρ).val) (hων : M.MemberSubset (ω.eval ρ).val ν)
     (hm : Smem_d K c (X.eval ρ).val R)
     (ha : Sformula_d K (ω.eval ρ).val a (n.eval ρ).val (F.eval ρ).val (r.eval ρ).val)

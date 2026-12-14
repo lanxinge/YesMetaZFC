@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 函数图包含等价于在小函数定义域上的精确限制。 -/
-theorem ds_restrict_iff_l {s f n X : M.Domain} (hs : M.IsSetFunctionFromTo I s n X)
+theoremₛ ds_restrict_iff_l {s f n X} (hs : M.IsSetFunctionFromTo I s n X)
     (hf : M.IsSetFunction I f) : M.IsRestrictionOf I s f n ↔ M.MemberSubset s f := by
   constructor
   · intro h p hp
@@ -28,17 +28,16 @@ theorem ds_restrict_iff_l {s f n X : M.Domain} (hs : M.IsSetFunctionFromTo I s n
       exact hf.2 i y x hyf hx ▸ hy
 
 /-- 每个内部自然数长度的前缀存在且唯一，并仍在原字母表内。 -/
-theorem ds_prefix_l (hZF : M.Models ZF) {ω X f n} (hω : M.IsOmega ω)
+theoremₛ ds_prefix_l (hZF : M.Models ZF) {ω X f n} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I f ω X) (hn : M.mem n ω) :
     ∃ s, M.IsSetFunctionFromTo I s n X ∧ M.IsRestrictionOf I s f n ∧
       ∀ t, M.IsRestrictionOf I t f n → t = s := by
-  obtain ⟨s, hs⟩ := ZF.exists_restriction hZF I f n
+  obtainₛ s, hs := ⟪f ↾ n⟫ using I
   exact ⟨s, hs.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) n hn), hs,
     fun t ht => ht.eq hZF.1 hs⟩
 
 /-- 把有限列延拓为无限列；第一处新坐标可指定为任意字母。 -/
-theorem ds_extend_l (hZF : M.Models ZF) {ω X s n a} (hω : M.IsOmega ω)
-    (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X) :
+theoremₛ ds_extend_l (hZF) {ω X s n a} (hω hn hs) (ha : M.mem a X) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧ M.IsRestrictionOf I s f n ∧ M.PairMember I n a f := by
   obtain_dep ⟨f, he, hf⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hs ha
   have hr : M.IsRestrictionOf I s f n := by
@@ -49,7 +48,7 @@ theorem ds_extend_l (hZF : M.Models ZF) {ω X s n a} (hω : M.IsOmega ω)
   exact ⟨f, hf, hr, (he.2 n a).mpr ⟨hn, Or.inr ⟨KP.mem_irrefl_d (ZF.modelsKP hZF) n, rfl⟩⟩⟩
 
 /-- 两个不同的同域函数在某个内部坐标有不同值。 -/
-theorem ds_differ_l (hE : Extensional M) {D X f g : M.Domain}
+theoremₛ ds_differ_l (hE : Extensional M) {D X f g}
     (hf : M.IsSetFunctionFromTo I f D X) (hg : M.IsSetFunctionFromTo I g D X) (hne : f ≠ g) :
     ∃ i x y, M.mem i D ∧ M.PairMember I i x f ∧ M.PairMember I i y g ∧ x ≠ y := by
   apply Classical.byContradiction
@@ -70,15 +69,13 @@ theorem ds_differ_l (hE : Extensional M) {D X f g : M.Domain}
     exact e ▸ hy
 
 /-- 同一无限列的较短前缀包含于较长前缀。 -/
-theorem ds_prefix_mono_l {f s t n m X : M.Domain} (hs : M.IsSetFunctionFromTo I s n X)
+theoremₛ ds_prefix_mono_l {f s t n m X} (hs)
     (ht : M.IsSetFunction I t) (hsf : M.IsRestrictionOf I s f n)
     (htf : M.IsRestrictionOf I t f m) (hnm : M.MemberSubset n m) : M.MemberSubset s t :=
   (ds_restrict_iff_l I hs ht).mp (htf.trans hsf hnm)
 
 /-- 两个字母已足以使任意有限前缀具有两个不同的无限延拓。 -/
-theorem ds_split_l (hZF : M.Models ZF) {ω X s n a b} (hω : M.IsOmega ω)
-    (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X)
-    (ha : M.mem a X) (hb : M.mem b X) (hab : a ≠ b) :
+theoremₛ ds_split_l (hZF) {ω X s n a b} (hω hn hs ha) (hb : M.mem b X) (hab : a ≠ b) :
     ∃ f g, M.IsSetFunctionFromTo I f ω X ∧ M.IsSetFunctionFromTo I g ω X ∧
       M.MemberSubset s f ∧ M.MemberSubset s g ∧ f ≠ g := by
   obtain_dep ⟨f, hf, hsf, hfa⟩ := ds_extend_l I hZF hω hn hs ha

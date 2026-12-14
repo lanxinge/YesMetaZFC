@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_context_d.continue_native_l {N R w η C : M.Domain}
+theoremₛ Tg_context_d.continue_native_l {N R w η C}
     (context : Tg_context_d I w N R η C) (nx : ∃ x, M.mem x N)
     (ground : (smdl_structure_l I (R := R) nx).Models ZF)
     (nc : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain //

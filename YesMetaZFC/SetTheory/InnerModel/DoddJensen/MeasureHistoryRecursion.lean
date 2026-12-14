@@ -21,7 +21,7 @@ set_predicate Dj_history_stop_d / dj_history_stop_m (α L Q G K V) in M using k,
     (Formula.satisfies_isLimitOrdinal_iff(α) ∧ Dj_limit_fail_d(α, L, Q, G))⟫
 
 /-- 由实际历史读出的不良基商阻止任何包含该阶段的规范历史。 -/
-theorem Dj_history_d.stop_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a u : M.Domain}
+theoremₛ Dj_history_d.stop_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a u}
     (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V)
     (fail : Dj_history_stop_d α L Q G K V) (hb : M.mem α β)
     (long : Dj_history_d (ZF.modelsKP Z) D X U β l q g a u) : False := by
@@ -40,8 +40,8 @@ theorem Dj_history_d.stop_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a u :
     balance [dj_limit_disjoint_l]
 
 /-- 同一源层的停点唯一，且停点处的五张前缀表逐项相同。 -/
-theorem Dj_history_d.stop_unique_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a u : M.Domain}
-    (h : Dj_history_d (ZF.modelsKP Z) D X U α L Q G K V) (ha : Dj_history_stop_d α L Q G K V)
+theoremₛ Dj_history_d.stop_unique_l (Z) {D X U α L Q G K V β l q g a u}
+    (h) (ha : Dj_history_stop_d α L Q G K V)
     (p : Dj_history_d (ZF.modelsKP Z) D X U β l q g a u) (hb : Dj_history_stop_d β l q g a u) :
     α = β ∧ L = l ∧ Q = q ∧ G = g ∧ K = a ∧ V = u := by
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP Z) h.diagram.order.ordinal p.diagram.order.ordinal with rfl | lt | gt
@@ -50,7 +50,7 @@ theorem Dj_history_d.stop_unique_l (Z : M.Models ZF) {D X U α L Q G K V β l q 
   · exact (p.stop_l Z hb gt h).elim
 
 /-- 给定请求长度，构造该长度历史，或读出首个不良基阶段的规范前缀与商。 -/
-theorem dj_history_recursion_l (Z : M.Models ZF) {D X U α : M.Domain} (oα : M.IsOrdinal α)
+theoremₛ dj_history_recursion_l (Z) {D X U α} (oα : M.IsOrdinal α)
     (stage : Dj_stage_d D X U) :
     let k := ZF.modelsKP Z
     (∃ L Q G K V, Dj_history_d k D X U α L Q G K V) ∨
@@ -111,7 +111,7 @@ set_predicate Dj_iterable_d / dj_iterable_m (D X U) in M using k :=
   ⟪∀ α, KP.ord0_sat_l(α) → Dj_has_history0_d(D, X, U, α)⟫
 
 /-- 一个实际源层可迭代，当且仅当它没有不良基停点。 -/
-theorem dj_iterable_iff_l (Z : M.Models ZF) {D X U : M.Domain} (stage : Dj_stage_d D X U) :
+theoremₛ dj_iterable_iff_l (Z) .. (stage) :
     let k := ZF.modelsKP Z
     Dj_iterable_d k D X U ↔
       ¬ ∃ α L Q G K V, Dj_history_d k D X U α L Q G K V ∧ Dj_history_stop_d α L Q G K V := by

@@ -22,13 +22,13 @@ set_predicate Dj_lim_copy_map_d / dj_lim_copy_map_m (P₀ J P f) in M using e :=
     (∀ x y, rd_entry0_sat_l(x,y,f) ↔ Dj_lim_copy_entry_d(P₀,J,P,x,y))⟫
 
 /-- 同一阶段列与两列规范投影唯一确定极限复制。 -/
-theorem Dj_lim_copy_map_d.unique_l (k : M.Models KP) {P₀ J P f g : M.Domain}
+theoremₛ Dj_lim_copy_map_d.unique_l (k : M.Models KP) {P₀ J P f g : M.Domain}
     (s : Dj_lim_copy_map_d P₀ J P f) (t : Dj_lim_copy_map_d P₀ J P g) : f = g :=
   (show M.IsSetRelation (kp_pair_l k) f from s.1).eq_of_pairMember_iff k.1 t.1
     (fun x y => (s.2 x y).trans (t.2 x y).symm)
 
 /-- 真实目标极限给出源极限和有界初等复制，复制图由任一阶段的投影读取。 -/
-theorem dj_limit_copy_l (Z : M.Models ZF) {α L Q₀ G₀ K₀ Q G K J b Y V P : M.Domain}
+theoremₛ dj_limit_copy_l (Z : M.Models ZF) {α L Q₀ G₀ K₀ Q G K J b Y V P}
     (s : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q₀ G₀ K₀)
     (t : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K)
     (copy : Dj_lim_copy_d (ZF.modelsKP Z) α Q₀ G₀ K₀ Q G K J)

@@ -11,11 +11,11 @@ local_alias "I" => kp_pair_l K
 
 /-- 对反射得到的条件进行真实再次准备。先搬运同一原档案及末箭头，
     再用反射所得的参数迹检验和两次理想迹给出指定输入的见证。 -/
-theorem co_witness_ground_prepare_l {ω Ω Λ A z p x P₀ L C : M.Domain} (d : Co_family_budget_d CM ω Ω Λ A)
+theoremₛ co_witness_ground_prepare_l {ω Ω Λ A z p x P₀ L C} (d : Co_family_budget_d CM ω Ω Λ A)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω)
     (zero : ∀ y, ¬ M.mem y z) (P : Co_pmax_condition_d Z ω Ω z p) (xP : M.mem x P.D)
     (pair : M.IsCartesianProduct I P₀ ω ω) (ops : M.IsCartesianProduct I L ω P₀) (codes : Scode_d I ω C)
-    (ψ : Co_matrix_m 2) {w : Fin 49 → M.Domain}
+    (ψ : Co_matrix_m 2) {w}
     (data : Co_rw_payload_d CM ω Ω A ψ (co_rw_source_l ω z p x P.c P.k.val P.J.val P.a.val P₀ L C) w) :
     ∃ (q s a : M.Domain) (v : Fin 29 → M.Domain) (X p₀ : M.Domain)
       (Q : Co_prepared_q_d CM ω Ω A z X p₀ s a v),

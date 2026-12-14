@@ -12,7 +12,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem generic_name_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) :
+theoremₛ generic_name_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) :
     ∃ τ, Name_d M B τ ∧ ∀ s p, Entry_d M s p τ ↔ M.mem p B ∧ Check_d M b p s := by
   obtain_dep ⟨S,members,names⟩ := check_image_l hZF hb B
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
@@ -23,8 +23,8 @@ theorem generic_name_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) :
   exact ⟨fun h => ⟨h.2.1,(read s p).mp h.2.2⟩,
     fun ⟨hp,check⟩ => ⟨(members s).mpr ⟨p,hp,check⟩,hp,(read s p).mpr check⟩⟩
 
-theorem Generic_d.value_set_l (hZF : M.Models ZF) {B R z : M.Domain}
-    (O : Cond_order_d M B R z) {G : M.Domain → Prop} (generic : Generic_d M B R z G)
+theoremₛ Generic_d.value_set_l (hZF) {B R z}
+    (O : Cond_order_d M B R z) {G} (generic : Generic_d M B R z G)
     (j : M.Domain → (extension_l M hZF B R z G).Domain)
     (ground : ∀ a, Gval_d M B R z G a (j a)) :
     ∃ H : (extension_l M hZF B R z G).Domain,

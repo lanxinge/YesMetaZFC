@@ -14,15 +14,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
 
 omit hZF in
-theorem Vr_d.subset_mem_l {Z α V A B : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
+theoremₛ Vr_d.subset_mem_l {Z α V A B} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
     (hv : Vr_d Z α V) (hA : M.mem A V) (hB : M.mem B Z) (sub : M.MemberSubset B A) : M.mem B V := by
   obtain_dep ⟨C, F, _, _, cert⟩ := hv
   obtain_dep ⟨β, hβ, U, hU, hβU, haU⟩ := ((cert A (hZ V hV A hA)).2.2.2).mp hA
   exact ((cert B hB).2.2.2).mpr ⟨β, hβ, U, hU, hβU, fun x hx => haU x (sub x hx)⟩
 
 omit hZF in
-theorem Vr_d.joint_bound_l {Z α V A B : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hA : M.mem A V) (hB : M.mem B V) :
+theoremₛ Vr_d.joint_bound_l {Z α V A B} (hZ hV hv hA) (hB : M.mem B V) :
     ∃ U, M.mem U V ∧ M.MemberSubset A U ∧ M.MemberSubset B U := by
   obtain_dep ⟨C, F, hC, _, cert⟩ := hv
   have ho := (cert V hV).1
@@ -44,8 +43,7 @@ theorem Vr_d.joint_bound_l {Z α V A B : M.Domain} (hZ : M.TransitiveSet Z) (hV 
 
 omit hZF in
 /-- 一个较早层同时容纳所有源内有界关系图。 -/
-theorem Vr_d.relation_cover_l {Z α V A B : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) (hA : M.mem A V) (hB : M.mem B V) :
+theoremₛ Vr_d.relation_cover_l {Z α V A B} (hZ hV hv) (hα : M.IsLimitOrdinal α) (hA) (hB : M.mem B V) :
     ∃ W, M.mem W V ∧ ∀ F, M.mem F Z →
       (∀ p, M.mem p F → ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y) → M.mem F W := by
   obtain_dep ⟨U, hU, au, bu⟩ := hv.joint_bound_l hZ hV hA hB
@@ -72,22 +70,19 @@ theorem Vr_d.relation_cover_l {Z α V A B : M.Domain} (hZ : M.TransitiveSet Z) (
     fun z hz => ((pair z).mp hz).elim (fun eq => eq ▸ hsQ) (fun eq => eq ▸ htQ)⟩
 
 omit hZF in
-theorem Vr_d.relation_mem_l {Z α V A B F : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) (hA : M.mem A V) (hB : M.mem B V) (hF : M.mem F Z)
+theoremₛ Vr_d.relation_mem_l {Z α V A B F} (hZ hV hv hα hA) (hB : M.mem B V) (hF : M.mem F Z)
     (bound : ∀ p, M.mem p F → ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y) : M.mem F V := by
   obtain_dep ⟨W, hW, cover⟩ := hv.relation_cover_l hZ hV hα hA hB
   balance [hv.transitive_l, cover]
 
 omit hZF in
-theorem Vr_d.relations_mem_l {Z α V A B J : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) (hA : M.mem A V) (hB : M.mem B V) (hJ : M.mem J Z)
+theoremₛ Vr_d.relations_mem_l {Z α V A B J} (hZ hV hv hα hA) (hB : M.mem B V) (hJ : M.mem J Z)
     (bound : ∀ F, M.mem F J → ∀ p, M.mem p F → ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y) : M.mem J V := by
   obtain_dep ⟨W, hW, cover⟩ := hv.relation_cover_l hZ hV hα hA hB
   exact hv.subset_mem_l hZ hV hW hJ (fun F hF => cover F (hZ J hJ F hF) (bound F hF))
 
 /-- 原历史中的每层都有正确的序数高度；这里只使用模型内成员归纳。 -/
-theorem Vr_d.ordinal_height_l {Z α V γ : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hγ : M.IsOrdinal γ) (hγV : M.mem γ V) : M.mem γ α := by
+theoremₛ Vr_d.ordinal_height_l {Z α V γ} (hZ hV hv) (hγ : M.IsOrdinal γ) (hγV : M.mem γ V) : M.mem γ α := by
   obtain_dep ⟨B, F, hB, _, cert⟩ := hv
   have ho := (cert V hV).1
   have fn := (cert V hV).2.1
@@ -114,7 +109,7 @@ theorem Vr_d.ordinal_height_l {Z α V γ : M.Domain} (hZ : M.TransitiveSet Z) (h
   exact step α V ho hV (fun t ht => (cert t ht).2.2.2) all γ hγ hγV
 
 /-- 同一个实际秩段在不同传递模型中具有同一高度。 -/
-theorem Vr_d.height_unique_l {X Y α β V : M.Domain}
+theoremₛ Vr_d.height_unique_l {X Y α β V}
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hV : M.mem V X) (hV' : M.mem V Y)
     (h : Vr_d X α V) (g : Vr_d Y β V) : α = β := by
   have ho : M.IsOrdinal α := by obtain_dep ⟨_, _, _, _, cert⟩ := h; exact (cert V hV).1
@@ -125,8 +120,8 @@ theorem Vr_d.height_unique_l {X Y α β V : M.Domain}
 
 omit hZF in
 /-- 并集不提高先前见证层；使用同一历史中已经证明的传递性。 -/
-theorem Vr_d.union_mem_l {Z α V A U : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hA : M.mem A V) (hU : M.mem U Z) (hu : M.IsUnionOf U A) : M.mem U V := by
+theoremₛ Vr_d.union_mem_l {Z α V A U} (hZ) (hV : M.mem V Z)
+    (hv hA) (hU : M.mem U Z) (hu : M.IsUnionOf U A) : M.mem U V := by
   obtain_dep ⟨B, F, hB, _, cert⟩ := hv
   obtain_dep ⟨β, hβ, W, hW, hβW, aw⟩ := ((cert A (hZ V hV A hA)).2.2.2).mp hA
   have ht := (vc_transitive_l hZ hV hB cert).2 β hβ W hβW
@@ -135,8 +130,7 @@ theorem Vr_d.union_mem_l {Z α V A U : M.Domain} (hZ : M.TransitiveSet Z) (hV : 
 
 omit hZF in
 /-- 源内已有的有界子集族属于相对极限层。 -/
-theorem Vr_d.subsets_mem_l {Z α V A P : M.Domain} (hZ : M.TransitiveSet Z) (hV : M.mem V Z)
-    (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) (hA : M.mem A V) (hP : M.mem P Z)
+theoremₛ Vr_d.subsets_mem_l {Z α V A P} (hZ hV hv hα hA) (hP : M.mem P Z)
     (bound : ∀ x, M.mem x P → M.MemberSubset x A) : M.mem P V := by
   obtain_dep ⟨B, F, _, _, cert⟩ := hv
   obtain_dep ⟨β, hβ, W, hW, hβW, aw⟩ := ((cert A (hZ V hV A hA)).2.2.2).mp hA

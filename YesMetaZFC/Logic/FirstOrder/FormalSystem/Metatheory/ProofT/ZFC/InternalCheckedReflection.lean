@@ -23,23 +23,21 @@ noncomputable def CheckedProv (𝒩 : Structure.{0,0,0,x} signature) (rules : Li
   ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 root named →
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (ObjectCheckedReflection.template rules localCondition).body)
 
-theorem checked_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule)
+theoremₛ checked_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule)
     (localCondition : FormulaTemplate.Unary) (root : SetTerm bound free) :
     (ObjectCheckedTrace.condition rules localCondition root).satisfies env ↔ Witness (ObjectCheckedTrace.step rules localCondition) (root.eval env) := by
   rw [ObjectCheckedTrace.condition, ObjectTrace.condition_satisfies]
   rfl
 
-theorem checkedAt_satisfies {bound : SetContext} (env : Env 𝒩 bound free) (rules : List ObjectHorn.Rule)
-    (localCondition : FormulaTemplate.Unary) (root : SetTerm bound free) :
+theoremₛ checkedAt_satisfies .. (env rules localCondition root) :
     (ObjectCheckedReflection.atRow ReducedProofPresentation.presentation.graph rules localCondition root).satisfies env ↔
       CheckedProv 𝒩 rules localCondition (root.eval env) := by
   simp only [ObjectCheckedReflection.atRow, forallNumeral_satisfies, provableCode_satisfies, formula_eval]
   rfl
 
-theorem checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (rules : List ObjectHorn.Rule)
-    (localCondition : FormulaTemplate.Unary) (root : SetOpenTerm free) (hr : TermEvaluates env values root) :
+    (rules localCondition) (root : SetOpenTerm free) (hr : TermEvaluates env values root) :
     ProvableCode 𝒩 (formula 𝒩 values (ObjectCheckedTrace.condition rules localCondition root)) ↔
       CheckedProv 𝒩 rules localCondition (root.eval env) := by
   have hc (named : 𝒩.Carrier .set) : ObjectCodeInstantiation.prepend named (fun _ => named) = (fun _ => named) := by
@@ -55,7 +53,7 @@ theorem checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (by simpa only [polarity, ite_true, hc] using! hp named hn hg)
     simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! h
 
-theorem checked_rule_bounded_derives (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ checked_rule_bounded_derives (rules localCondition)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
     (inputs : Fin rule.arity → SetOpenTerm free) :
     Derives intrinsic_zfc_theory []
@@ -84,12 +82,9 @@ theorem checked_rule_bounded_derives (rules : List ObjectHorn.Rule) (localCondit
     have h := hPremises _ (List.mem_map.mpr ⟨premise, hp, rfl⟩)
     simpa only [checked_satisfies, ObjectHornSemantics.expr_eval] using! h
 
-theorem checked_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ checked_rule_bounded_terms (h𝒩 env values hv rules localCondition)
     (hPositive : InternalPositiveFormula.Positive 𝒩 localCondition.body)
-    (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
-    (inputs : Fin rule.arity → SetOpenTerm free)
+    (rule hRule inputs)
     (hInputs : ∀ i, TermEvaluates env values (inputs i))
     (hBounds : ∀ i, mem 𝒩 ((inputs i).eval env) (suc 𝒩 ((rule.head.term inputs).eval env)))
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 ((guard.1.term inputs).eval env) ((guard.2.term inputs).eval env))
@@ -125,10 +120,7 @@ theorem checked_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_the
 
 /-- 固定规则的全部参数由公共数码总性命名，局部条件和前提在同一环境中装配。 -/
 
-theorem checked_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
-    (hPositive : InternalPositiveFormula.Positive 𝒩 localCondition.body)
-    (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
+theoremₛ checked_rule_bounded_values (h𝒩 rules localCondition hPositive rule hRule)
     (values : Fin rule.arity → 𝒩.Carrier .set)
     (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
     (hBounds : ∀ i, mem 𝒩 (values i) (suc 𝒩 (ObjectHornSemantics.exprValue 𝒩 values rule.head)))
@@ -169,8 +161,7 @@ theorem checked_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
     (fun premise hPremise => by rw [hExpr]; exact hp premise hPremise)
   rwa [hExpr] at h
 
-theorem checkedProv_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
+theoremₛ checkedProv_agrees (h𝒩 rules localCondition)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) :
     CheckedProv 𝒩 rules localCondition root ↔ CheckedProv (PureSourceNumerals.canonical h𝒩) rules localCondition root := by
   unfold CheckedProv

@@ -17,7 +17,7 @@ noncomputable def ra_cut_s : Delta0BinarySchema 1 where
   code := closedₛ ra_cut_m (.bound 2) (.bound 1) .newest
   delta0 := deltaₛ ra_cut_delta_l ..
 
-theorem ra_cut_schema_l (ρ : Env M 1) (x y : M.Domain) :
+theoremₛ ra_cut_schema_l (ρ : Env M 1) (x y : M.Domain) :
     ra_cut_s.toBinarySchema.denote ρ x y ↔ Ra_cut_d (ρ.bound 0) x y := by
   simp only [schema_eval, ra_cut_s]
   rw [ra_cut_sat_l]
@@ -28,7 +28,7 @@ def Ra_order_step_d (A U R W T : M.Domain) : Prop :=
     (∀ y, M.mem y Y ↔ Ra_value_d A D y) ∧ Rw_rel_d (Rw_fiber_cmp_d (Ra_cut_d A) D P) Y Q ∧
     M.IsUnionOfTwo W V Y ∧ Rw_rel_d (Rw_append_d V S Q) W T
 
-theorem ra_order_step_exists_l (K : M.Models KP) (A U R : M.Domain) : ∃ W T, Ra_order_step_d A U R W T := by
+theoremₛ ra_order_step_exists_l (K : M.Models KP) (A U R : M.Domain) : ∃ W T, Ra_order_step_d A U R W T := by
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   obtain_dep ⟨D, P, ha⟩ := rw_adjoin_exists_l K U R
   obtain_dep ⟨V, S, hv⟩ := rw_step_exists_l K D P
@@ -42,7 +42,7 @@ theorem ra_order_step_exists_l (K : M.Models KP) (A U R : M.Domain) : ∃ W T, R
   exact ⟨W, T, D, P, V, S, Y, Q, ha, hv, fun y => (hy y).trans
     (exists_congr fun x => and_congr_right fun _ => ra_cut_schema_l ρ x y), hq, hw, ht⟩
 
-theorem ra_order_step_unique_l (K : M.Models KP) {A U R W T W' T' : M.Domain}
+theoremₛ ra_order_step_unique_l (K) {A U R W T W' T' : M.Domain}
     (h : Ra_order_step_d A U R W T) (h' : Ra_order_step_d A U R W' T') : W = W' ∧ T = T' := by
   obtain_dep ⟨D, P, V, S, Y, Q, ha, hv, hy, hq, hw, ht⟩ := h
   obtain_dep ⟨D', P', V', S', Y', Q', ha', hv', hy', hq', hw', ht'⟩ := h'
@@ -56,8 +56,8 @@ theorem ra_order_step_unique_l (K : M.Models KP) {A U R W T W' T' : M.Domain}
   subst W'
   exact ⟨rfl, ht.unique_l K.1 ht'⟩
 
-theorem ra_order_step_correct_l (K : M.Models KP) {A U R W T : M.Domain}
-    (wo : M.IsSetCodedWellOrder (kp_pair_l K) R U) (h : Ra_order_step_d A U R W T) :
+theoremₛ ra_order_step_correct_l (K) ..
+    (wo : M.IsSetCodedWellOrder (kp_pair_l K) R U) (h) :
     Ra_micro_d A U W ∧ M.IsSetCodedWellOrder (kp_pair_l K) T W ∧ Rw_bound_d W T ∧ Rw_end_d U R W T := by
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   obtain_dep ⟨D, P, V, S, Y, Q, ha, hv, hy, hq, hw, ht⟩ := h

@@ -9,7 +9,7 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (rules : List ObjectHorn.Rule) {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step rules) root) :
     ∃ rule ∈ rules, ∃ values : Fin rule.arity → 𝒩.Carrier .set,
@@ -23,9 +23,7 @@ theorem rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact_pack ⟨rule, hRule, values, (fun i => member_natural h𝒩 ((omega_closed h𝒩).2 root hr) (hBounds i)),
     hHead, (fun i => hHead ▸ hBounds i), hGuards, fun premise hp => ⟨trace, hTrace, hPremises premise hp, hClosed⟩⟩
 
-theorem rule_cases (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (rules : List ObjectHorn.Rule) {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
-    (hg : Witness (ObjectHorn.step rules) root) :
+theoremₛ rule_cases (h𝒩 rules) .. (hr hg) :
     ∃ rule ∈ rules, ∃ values : Fin rule.arity → 𝒩.Carrier .set,
       (∀ i, mem 𝒩 (values i) (w 𝒩)) ∧ root = exprValue 𝒩 values rule.head ∧
       (∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2)) ∧
@@ -33,7 +31,7 @@ theorem rule_cases (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨rule, hRule, values, hv, he, _, hg, hp⟩ := rule_cases_bounds h𝒩 rules hr hg
   exact_pack ⟨rule, hRule, values, hv, he, hg, hp⟩
 
-theorem node_head_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ node_head_injective (h𝒩)
     {n tag other : Nat} (values : Fin n → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))
     {fields : List (𝒩.Carrier .set)} {expressions : List (ObjectHorn.Expr n)}
     (hf : ∀ value ∈ fields, mem 𝒩 value (w 𝒩))

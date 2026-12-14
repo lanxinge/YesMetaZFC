@@ -13,13 +13,13 @@ variable {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hO
 
-theorem succ_le_succ_m {s t : Term signature_m [] Δ .num}
+theoremₛ succ_le_succ_m {s t}
     (h : Derives T Γ (le_m s t)) : Derives T Γ (le_m (succ_m s) (succ_m t)) := by
   apply le_elim_m h
   rw [le_weaken_m]
   balance [le_intro_m, Derives.eq_trans, succ_add_m, succ_congr_m, Derives.assumption, List.mem_cons_self]
 
-theorem le_of_succ_le_succ_m {s t : Term signature_m [] Δ .num}
+theoremₛ le_of_succ_le_succ_m {s t}
     (h : Derives T Γ (le_m (succ_m s) (succ_m t))) : Derives T Γ (le_m s t) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   apply le_elim_m h
@@ -29,15 +29,15 @@ theorem le_of_succ_le_succ_m {s t : Term signature_m [] Δ .num}
   exact Derives.eq_trans (Derives.eq_symm (succ_add_m hO _ _))
     (Derives.assumption List.mem_cons_self)
 
-theorem lt_le_m {s t : Term signature_m [] Δ .num}
+theoremₛ lt_le_m {s t}
     (h : Derives T Γ (lt_m s t)) : Derives T Γ (le_m s t) :=
   le_trans_m hO (Q.le_succ_m (fun h => hO (Fragment.extends_q_m _ h)) s) h
 
-theorem lt_trans_m {s t u : Term signature_m [] Δ .num}
+theoremₛ lt_trans_m {s t u}
     (h₁ : Derives T Γ (lt_m s t)) (h₂ : Derives T Γ (lt_m t u)) :
     Derives T Γ (lt_m s u) := le_trans_m hO h₁ (lt_le_m hO h₂)
 
-theorem lt_irrefl_m (t : Term signature_m [] Δ .num) : Derives T Γ (.neg (lt_m t t)) := by
+theoremₛ lt_irrefl_m (t : Term signature_m [] Δ .num) : Derives T Γ (.neg (lt_m t t)) := by
   have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   apply Derives.neg_intro
   apply le_elim_m (s := succ_m t) (t := t) (Derives.assumption List.mem_cons_self)

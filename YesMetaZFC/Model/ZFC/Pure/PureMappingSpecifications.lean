@@ -13,8 +13,8 @@ universe x
 variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 
 /-- 同域映射若逐点有共同取值，则两个函数图相等。 -/
-theorem mapping_ext (hℳ : Theory.Models ℳ theory)
-    {first second source target : Carrier ℳ}
+theoremₛ mapping_ext (hℳ : Theory.Models ℳ theory)
+    {first second source target}
     (hFirst : IsMapping ℳ first source target)
     (hSecond : IsMapping ℳ second source target)
     (hValues : ∀ input, membership ℳ input source → ∃ value,
@@ -41,7 +41,7 @@ theorem mapping_ext (hℳ : Theory.Models ℳ theory)
         exact ⟨value, hSecondValue, hFirstValue⟩) pair⟩)
 
 /-- 坐标落在同一母集内时，其 Kuratowski 编码属于母集的二重幂集。 -/
-theorem code_mem_double_power (ambient power doublePower pair left right : Carrier ℳ)
+theoremₛ code_mem_double_power (ambient power doublePower pair left right : Carrier ℳ)
     (hPower : ∀ subset, membership ℳ subset power ↔
       ∀ element, membership ℳ element subset → membership ℳ element ambient)
     (hDoublePower : ∀ subset, membership ℳ subset doublePower ↔
@@ -62,13 +62,12 @@ theorem code_mem_double_power (ambient power doublePower pair left right : Carri
     · exact hRight
 
 /-- 纯笛卡尔积图与原公理的二重幂集受限成员规格一致。 -/
-theorem cartesian_spec (output left right union power doublePower : Carrier ℳ)
+theoremₛ cartesian_spec (output left right union power doublePower : Carrier ℳ)
     (hUnion : ∀ element, membership ℳ element union ↔
       membership ℳ element left ∨ membership ℳ element right)
     (hPower : ∀ subset, membership ℳ subset power ↔
       ∀ element, membership ℳ element subset → membership ℳ element union)
-    (hDoublePower : ∀ subset, membership ℳ subset doublePower ↔
-      ∀ element, membership ℳ element subset → membership ℳ element power) :
+    (hDoublePower) :
     (graph .cartesianProduct).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       ∀ pair, membership ℳ pair output ↔ membership ℳ pair doublePower ∧
         ∃ leftValue, membership ℳ leftValue left ∧
@@ -87,7 +86,7 @@ theorem cartesian_spec (output left right union power doublePower : Carrier ℳ)
     exact (hOutput pair).trans ⟨And.right, fun h => ⟨hBound pair h, h⟩⟩
 
 /-- 从源集到目标集的整个函数图包含于相应笛卡尔积。 -/
-theorem mapping_subset_product (function source target product : Carrier ℳ)
+theoremₛ mapping_subset_product (function source target product : Carrier ℳ)
     (hProduct : (graph .cartesianProduct).satisfies
       (templateEnv (.cons product (.cons source (.cons target .nil)))))
     (hMapping : IsMapping ℳ function source target) :
@@ -102,9 +101,7 @@ theorem mapping_subset_product (function source target product : Carrier ℳ)
     ⟨input, hInput, output, hOutput, hCode⟩
 
 /-- 纯映射收集图与原公理的笛卡尔积幂集受限成员规格一致。 -/
-theorem mappingCollection_spec (output source target product power : Carrier ℳ)
-    (hProduct : (graph .cartesianProduct).satisfies
-      (templateEnv (.cons product (.cons source (.cons target .nil)))))
+theoremₛ mappingCollection_spec (output source target product power hProduct)
     (hPower : ∀ subset, membership ℳ subset power ↔
       ∀ element, membership ℳ element subset → membership ℳ element product) :
     (graph .mappingCollection).satisfies (templateEnv (.cons output (.cons source (.cons target .nil)))) ↔

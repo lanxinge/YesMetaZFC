@@ -32,13 +32,10 @@ local_alias "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZF
 include hω rank carrier order generic hE inj full quot iso
 
 /-- 任意地面低秩集合上的泛型迹都是 P 的实际元素；不要求它本身由条件组成。 -/
-theorem fe_inacc_bounded_generic_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
-    (strong : M.IsStrongLimitCardinal I m) {D : M.Domain} (hD : M.mem D V) :
+theoremₛ fe_inacc_bounded_generic_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) {D} (hD : M.mem D V) :
     ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y := by
-  let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
-  let φ : UnarySchema 1 := {code := .mem 0 1}
-  obtain ⟨D₀,readD⟩ := ZF.separation_exists_d Z φ ρ D
-  have readD : ∀ a, M.mem a D₀ ↔ M.mem a D ∧ M.mem a P := readD
+  obtainₛ D₀, readD := ⟪a ∈ D | a ∈ P⟫
   have hD₀ := v_subset_mem_l I rank hD (fun a ha => ((readD a).mp ha).1)
   have limit := regular.isLimitOrdinal
   obtain_dep ⟨α,B₀,hα,rank₀,sub₀⟩ := (ZF.v_unfold_l I Z rank D₀).mp hD₀
@@ -77,13 +74,13 @@ theorem fe_inacc_bounded_generic_l (above : M.mem ω m) (regular : M.IsRegularCa
 
 include measurable
 
-theorem fe_bounded_generic_l {D : M.Domain} (hD : M.mem D V) :
+theoremₛ fe_bounded_generic_l .. (hD) :
     ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y := by
   have fj := measurable_fully_jonsson_l hZFC hω measurable
   balance [fe_inacc_bounded_generic_l, fj.2.1, fj.2.2.1, fj.2.2.2.1]
 
 /-- O11：每个 θ<m 的实际地面秩层都给出属于同一个 P 的 G∩Vθ。 -/
-theorem fe_rank_generic_l {θ D : M.Domain} (hθ : M.mem θ m) (rankD : V_d I θ D) :
+theoremₛ fe_rank_generic_l {θ D} (hθ : M.mem θ m) (rankD : V_d I θ D) :
     ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y := by
   balance [fe_bounded_generic_l, (ZF.v_mem_l I Z rankD rank hθ)]
 

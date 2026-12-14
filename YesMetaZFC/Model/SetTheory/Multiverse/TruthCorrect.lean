@@ -17,7 +17,7 @@ noncomputable def Assigned_d (M : Mv_code_m I) (v : Nat → H.Domain) {Γ : Sort
     (a : Assignment (native_l M) Γ) (b : H.Domain) : Prop :=
   ∀ {s} (i : Variable Γ s), H.PairMember I (v i.index) (a i).val b
 
-theorem assign_push_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
+theoremₛ assign_push_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
     {v : Nat → H.Domain} (num : ∀ k, Num_d k (v k)) {M : Mv_code_m I}
     {Γ : SortContext ℒ} {s} {a : Assignment (native_l M) Γ} {b g : H.Domain}
     (h : Assigned_d M v a b) (c : (native_l M).Carrier s)
@@ -31,14 +31,14 @@ theorem assign_push_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
     subst n
     exact (Cons_d.successor_l I Z hw (num 0) (num_mem_l Z.1 hw (num j.index)) succ cons).mpr (h j)
 
-theorem assign_exists_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
-    {v : Nat → H.Domain} (num : ∀ k, Num_d k (v k)) {M : Mv_code_m I} {E : H.Domain}
+theoremₛ assign_exists_l (Z) {ω : H.Domain} (hw)
+    {v : Nat → H.Domain} (num) {M : Mv_code_m I} {E : H.Domain}
     (space : H.IsFunctionSpace I E ω M.carrier) {Γ : SortContext ℒ}
     (a : Assignment (native_l M) Γ) : ∃ f, H.mem f E ∧ Assigned_d M v a f := by
   induction Γ with
   | nil =>
     obtain_dep ⟨x, hx⟩ := M.spec.2.1
-    obtain_dep ⟨f, ff, _⟩ := ZF.exists_constantFunction Z I (source := ω) hx
+    obtainₛ f, ff, _ := ⟪ω ↦ x⟫ using I via hx
     exact ⟨f, (space f).mpr ff, fun i => nomatch i⟩
   | cons s Γ ih =>
     obtain_dep ⟨b, hb, read⟩ := ih (fun i => a (.there i))
@@ -51,7 +51,7 @@ theorem assign_exists_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
     | here => exact more .here
     | there j => balance [more]
 
-private theorem var_slot_l (Z : H.Models ZF) {v g} (D : Decode_d I g v) (j i : Nat) (f b x : H.Domain) :
+private theoremₛ var_slot_l (Z) {v g} (D : Decode_d I g v) (j i : Nat) (f b x : H.Domain) :
     Var_d I g f b (v (FirstOrder.NatPairing.pair j i)) x ↔
       (j = 0 ∧ H.PairMember I (v i) x b) ∨ (j = 1 ∧ H.PairMember I (v i) x f) := by
   have k : ∀ o, H.PairMember I (v (FirstOrder.NatPairing.pair j i)) o (g 0) ↔ o = v j := by
@@ -75,11 +75,11 @@ private theorem var_slot_l (Z : H.Models ZF) {v g} (D : Decode_d I g v) (j i : N
       h.elim (fun t => .inl ⟨(num 0).mpr t.1, t.2⟩) (fun t => .inr ⟨(num 1).mpr t.1, t.2⟩)⟩
 
 /-- 标准项没有函数分支，原始变量位置按绑定列和自由列读出。 -/
-theorem term_read_l (Z : H.Models ZF) {v g} (D : Decode_d I g v) {ω E : H.Domain}
-    {M : Mv_code_m I} (space : H.IsFunctionSpace I E ω M.carrier)
+theoremₛ term_read_l (Z) {v g} (D) {ω E : H.Domain}
+    {M : Mv_code_m I} (space)
     {Γ Δ : SortContext ℒ} (a : FirstOrder.Env (native_l M) Γ Δ) {f b : H.Domain}
     (hf : H.mem f E) (hb : H.mem b E) (fr : Assigned_d M v a.freeVal f) (br : Assigned_d M v a.boundVal b)
-    {s : SetSort} (t : FirstOrder.Term ℒ Γ Δ s) (x : H.Domain) :
+    {s : SetSort} (t : FirstOrder.Term ℒ Γ Δ s) (x) :
     Var_d I g f b (v (GhSyntax.rest (term_encode pure_symbols_l t))) x ↔ x = (t.eval a).val := by
   match t with
   | .app c _ => exact nomatch c
@@ -125,7 +125,7 @@ private noncomputable def Tracks_d {Γ Δ : SortContext ℒ} (p : Assignment N �
   ∀ S, row (v (enc φ)) S → ∀ b, H.mem b E → ∀ a : Assignment N Γ, Assigned_d M v a b →
     (H.mem b S ↔ φ.satisfies ⟨a, p⟩)
 
-private theorem tracks_step_l (Z : H.Models ZF) (D : Decode_d I g v)
+private theoremₛ tracks_step_l (Z : H.Models ZF) (D : Decode_d I g v)
     {Γ Δ : SortContext ℒ} {p : Assignment N Δ} {φ : FirstOrder.Formula ℒ Γ Δ} {k : Nat}
     (tag : GhSyntax.tag (enc φ) = k) (hk : k < 11)
     (child : ∃ A B, k < 4 ∨ row (v (GhSyntax.left (enc φ))) A ∧ row (v (GhSyntax.right (enc φ))) B)
@@ -139,18 +139,18 @@ private theorem tracks_step_l (Z : H.Models ZF) (D : Decode_d I g v)
   obtain_dep ⟨A, B, child, eq⟩ := (row_step_l Z D tag hk).mp hs
   exact (eq b hb).trans (read A B child b hb a ab)
 
-private theorem tracks_leaf_l (Z : H.Models ZF) (D : Decode_d I g v)
+private theoremₛ tracks_leaf_l (Z D)
     {Γ Δ : SortContext ℒ} {p : Assignment N Δ} {φ : FirstOrder.Formula ℒ Γ Δ} {k : Nat}
-    (tag : GhSyntax.tag (enc φ) = k) (hk : k < 4)
+    (tag) (hk : k < 4)
     (read : ∀ A B b, H.mem b E → ∀ a : Assignment N Γ, Assigned_d M v a b →
         (Test_d I k g M.carrier M.rel E (v 0) f (v (GhSyntax.left (enc φ)))
           (v (GhSyntax.right (enc φ))) A B b ↔ φ.satisfies ⟨a, p⟩)) :
     Tracks_d (g := g) (v := v) (E := E) (f := f) p φ :=
   tracks_step_l Z D tag (by omega) ⟨E, E, .inl hk⟩ (fun A B _ => read A B)
 
-private theorem tracks_bool_l (Z : H.Models ZF) (D : Decode_d I g v)
+private theoremₛ tracks_bool_l (Z D)
     {Γ Δ : SortContext ℒ} {p : Assignment N Δ} {φ α β : FirstOrder.Formula ℒ Γ Δ} {k : Nat}
-    (tag : GhSyntax.tag (enc φ) = k) (hk : k < 11) (hn : ¬ k < 4)
+    (tag) (hk : k < 11) (hn : ¬ k < 4)
     (lh : GhSyntax.left (enc φ) = enc α) (rh : GhSyntax.right (enc φ) = enc β)
     (a : Tracks_d (g := g) (v := v) (E := E) (f := f) p α)
     (b : Tracks_d (g := g) (v := v) (E := E) (f := f) p β)
@@ -172,7 +172,7 @@ private theorem tracks_bool_l (Z : H.Models ZF) (D : Decode_d I g v)
 local macro "decode_code" : tactic =>
   `(tactic| simp [formula_encode, arguments_encode, pure_symbols_l, GhSyntax.left, GhSyntax.right])
 
-theorem formula_rows_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω)
+theoremₛ formula_rows_l (Z D) (hw : H.IsOmega ω)
     (space : H.IsFunctionSpace I E ω M.carrier) (hf : H.mem f E)
     {Γ Δ : SortContext ℒ} {p : Assignment N Δ} (fr : Assigned_d M v p f)
     (φ : FirstOrder.Formula ℒ Γ Δ) : Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := by
@@ -275,10 +275,9 @@ theorem formula_rows_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω
       have ce := (space c).mpr fc
       exact_pack ⟨x.val, x.property, c, ce, hc, by balance [Iff.mpr, hφ.2, assign_push_l, D.numeral]⟩
 
-theorem truth_read_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω)
-    (space : H.IsFunctionSpace I E ω M.carrier) {b : H.Domain} (hb : H.mem b E) (hf : H.mem f E)
-    {Γ Δ : SortContext ℒ} (a : FirstOrder.Env N Γ Δ) (br : Assigned_d M v a.boundVal b)
-    (fr : Assigned_d M v a.freeVal f) (φ : FirstOrder.Formula ℒ Γ Δ) :
+theoremₛ truth_read_l (Z D hw space) {b} (hb : H.mem b E) (hf)
+    {Γ Δ} (a : FirstOrder.Env N Γ Δ) (br : Assigned_d M v a.boundVal b)
+    (fr : Assigned_d M v a.freeVal f) (φ) :
     True_d I g M.carrier M.rel E (v 0) f (v (enc φ)) b ↔ φ.satisfies a := by
   have rows := formula_rows_l Z D hw space hf fr φ
   constructor

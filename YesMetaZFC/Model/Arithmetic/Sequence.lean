@@ -9,7 +9,7 @@ universe u v w z
 variable {σ : Signature.{u, v, w}} {s : σ.SortSymbol} {Δ : SortContext σ}
 variable {ℳ : Structure.{u, v, w, z} σ}
 
-theorem code_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ) (n : ℳ.Carrier s)
+theoremₛ code_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ) (n : ℳ.Carrier s)
     (L : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (G : ∀ {Θ}, Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → Term σ [] Θ s → OpenFormula σ Θ)
     (l : ℳ.Carrier s → ℳ.Carrier s → Prop)

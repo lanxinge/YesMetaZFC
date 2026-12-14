@@ -10,7 +10,7 @@ set_option autoImplicit false
 universe u
 variable {A : Structure.{0,0,0,u} signature_m}
 
-private theorem insert_sat_m {Δ : SortContext signature_m}
+private theoremₛ insert_sat_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ) (a x : num_l A) :
     (φ.renameFree (VariableRenaming.lift (VariableRenaming.weaken sort_m.num))).satisfies
       ((ρ.pushFree a).pushFree x) ↔ φ.satisfies (ρ.pushFree x) := by
@@ -22,9 +22,8 @@ private theorem insert_sat_m {Δ : SortContext signature_m}
   · intro s v; cases v
   · intro s v; cases v <;> rfl
 
-private theorem min_above_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ)
-    (a : num_l A) : Min_d lt_l (fun x => lt_l a x ∧ φ.satisfies (ρ.pushFree x)) := by
+private theoremₛ min_above_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+    .. (φ ρ a) : Min_d lt_l (fun x => lt_l a x ∧ φ.satisfies (ρ.pushFree x)) := by
   let ψ : Formula signature_m [] (.num :: .num :: Δ) :=
     .conj (lt_m (.fvar (.there .here)) (.fvar .here))
       (φ.renameFree (VariableRenaming.lift (VariableRenaming.weaken sort_m.num)))
@@ -32,8 +31,8 @@ private theorem min_above_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   simp only [ψ, Formula.satisfies, lt_sat_m, Term.eval, insert_sat_m]
   rfl
 
-private theorem min_stop_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ)
+private theoremₛ min_stop_m (h)
+    .. (φ ρ)
     (b : num_l A) : Min_d lt_l (fun a => ∀ x, lt_l a x → lt_l x b → ¬ φ.satisfies (ρ.pushFree x)) := by
   -- 自由变量依次是见证、候选极小点和上界，其余参数来自 ρ。
   let ι : VariableRenaming Δ (.num :: Δ) := VariableRenaming.weaken sort_m.num
@@ -48,10 +47,10 @@ private theorem min_stop_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   rfl
 
 /-- 任意外部真截面上的共尾性与共初性等价，公式参数遍历整个数域。 -/
-theorem cut_spill_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    {I : num_l A → Prop} (down : ∀ ⦃a b⦄, lt_l a b → I b → I a)
+theoremₛ cut_spill_iff_m (h)
+    {I} (down : ∀ ⦃a b⦄, lt_l a b → I b → I a)
     (zero : I (zero_l A)) (succ : ∀ a, I a → I (succ_l a)) (proper : ∃ b, ¬ I b)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ) :
+    {Δ} (φ ρ) :
     Cof_d lt_l I (fun a => φ.satisfies (ρ.pushFree a)) ↔
       Coi_d lt_l I (fun a => φ.satisfies (ρ.pushFree a)) := by
   have cross ⦃a b⦄ (ha : I a) (hb : ¬ I b) : lt_l a b :=
@@ -65,9 +64,9 @@ theorem cut_spill_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     Cut.underspill_l cross proper (fun a _ => min_above_m h φ ρ a)⟩
 
 /-- 外部有限数码组成上述真截面的标准实例。 -/
-theorem std_spill_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ std_spill_iff_m (h)
     (proper : ∃ b : num_l A, ¬ Numeral.Std_d b)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ) :
+    .. (φ ρ) :
     Cof_d lt_l Numeral.Std_d (fun a => φ.satisfies (ρ.pushFree a)) ↔
       Coi_d lt_l Numeral.Std_d (fun a => φ.satisfies (ρ.pushFree a)) := by
   refine cut_spill_iff_m h (I := Numeral.Std_d) ?_ ⟨0, rfl⟩ ?_ proper φ ρ
@@ -78,26 +77,24 @@ theorem std_spill_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     exact ⟨k+1, rfl⟩
 
 /-- 全部标准数满足公式时，公式在一个延入非标准侧的初段上处处成立。 -/
-theorem std_overspill_initial_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (proper : ∃ b : num_l A, ¬ Numeral.Std_d b)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ)
+theoremₛ std_overspill_initial_m (h proper)
+    .. (φ ρ)
     (hs : ∀ k, φ.satisfies (ρ.pushFree (Numeral.value_l k))) :
     ∃ b : num_l A, ¬ Numeral.Std_d b ∧ ∀ a, lt_l a b → φ.satisfies (ρ.pushFree a) :=
   Cut.initial_l (std_spill_iff_m h proper (.neg φ) ρ).mpr
     ⟨zero_l A, 0, rfl⟩ (fun _ ⟨k, e⟩ => e.symm ▸ hs k)
 
 /-- 全部非标准数满足公式时，公式已在某个标准数之上的整段成立。 -/
-theorem std_underspill_final_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (proper : ∃ b : num_l A, ¬ Numeral.Std_d b)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ)
+theoremₛ std_underspill_final_m (h proper)
+    .. (φ ρ)
     (hs : ∀ b : num_l A, ¬ Numeral.Std_d b → φ.satisfies (ρ.pushFree b)) :
     ∃ a : num_l A, Numeral.Std_d a ∧ ∀ b, lt_l a b → φ.satisfies (ρ.pushFree b) :=
   Cut.final_l (std_spill_iff_m h proper (.neg φ) ρ).mp proper hs
 
 /-- 全部标准数满足公式时，强溢流给出非标准见证。 -/
-theorem overspill_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
+theoremₛ overspill_m (h)
     (hn : ∃ a : num_l A, ∀ k, a ≠ Numeral.value_l k)
-    {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (ρ : Env A [] Δ)
+    .. (φ ρ)
     (hs : ∀ k, φ.satisfies (ρ.pushFree (Numeral.value_l k))) :
     ∃ a : num_l A, (∀ k, a ≠ Numeral.value_l k) ∧ φ.satisfies (ρ.pushFree a) := by
   obtain ⟨b, hb⟩ := hn

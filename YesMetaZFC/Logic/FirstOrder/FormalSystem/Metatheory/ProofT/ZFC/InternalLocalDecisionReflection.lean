@@ -15,7 +15,7 @@ variable {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Models 𝒩 intr
 variable {T : SetTheory} {bound free : SetContext}
 include h𝒩
 
-theorem localMatrix (rule : ObjectLocalDecision.Rule T)
+theoremₛ localMatrix (rule : ObjectLocalDecision.Rule T)
     (hQueries : ∀ query ∈ rule.queries, Positive 𝒩 query.1.condition.body)
     {inputs : Fin rule.arity → SetTerm bound free} {root : SetTerm bound free}
     (hi : ∀ i, Evaluates 𝒩 (inputs i)) (hr : Evaluates 𝒩 root) :
@@ -26,14 +26,13 @@ theorem localMatrix (rule : ObjectLocalDecision.Rule T)
   obtain ⟨query, hq, rfl⟩ := List.mem_map.mp hf
   balance [unary, hQueries, expression]
 
-theorem localRule (rule : ObjectLocalDecision.Rule T)
-    (hQueries : ∀ query ∈ rule.queries, Positive 𝒩 query.1.condition.body) :
+theoremₛ localRule (rule hQueries) :
     Positive 𝒩 rule.template.body :=
   quantify h𝒩 rule.arity (successor h𝒩 (fvar _))
     (localMatrix h𝒩 rule hQueries (fun _ => bvar _) (fvar _))
 
 /-- 先证明任意规则，再对原有限规则表作析取，不展开或重写领域规则。 -/
-theorem localTest (C : CertificateCore T)
+theoremₛ localTest (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (rules : List (ObjectLocalDecision.Rule T))
     (hQueries : ∀ rule ∈ rules, ∀ query ∈ rule.queries, Positive 𝒩 query.1.condition.body) :

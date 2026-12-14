@@ -7,7 +7,7 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem allOf_negative_of_member {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ allOf_negative_of_member {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
     (hMem : φ ∈ formulas) (hNeg : Derives T Γ (¬ₘ φ)) : Derives T Γ (¬ₘ allOf formulas) := by
   apply FirstOrder.Derives.neg_intro
@@ -15,7 +15,7 @@ theorem allOf_negative_of_member {T : SetTheory} {free : SetContext} {Γ : Conte
     (allOf_elim (FirstOrder.Derives.assumption List.mem_cons_self) hMem)
     (FirstOrder.Derives.context_weaken_cons hNeg)
 
-@[simp] theorem node_substituteMapped {sb sf tb tf : SetContext} (tag : Nat) (fields : List (SetTerm sb sf))
+@[simp] theoremₛ node_substituteMapped {sb sf tb tf : SetContext} (tag : Nat) (fields : List (SetTerm sb sf))
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (IntrinsicQuotation.node tag fields).substituteMapped bs fs =
       IntrinsicQuotation.node tag (fields.map (fun t => t.substituteMapped bs fs)) := by
@@ -23,8 +23,8 @@ theorem allOf_negative_of_member {T : SetTheory} {free : SetContext} {Γ : Conte
     (finite_numeral_term_substituteMapped bs fs tag))
     (structural_list_code_term_substituteMapped bs fs fields)
 
-@[simp] theorem condition_substituteMapped (rules : List Rule) {sb sf tb tf : SetContext} (row : SetTerm sb sf)
-    (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+@[simp] theoremₛ condition_substituteMapped (rules : List Rule) .. (row : SetTerm sb sf)
+    (bs fs) :
     (condition rules row).substituteMapped bs fs = condition rules (row.substituteMapped bs fs) := by
   balance [ObjectTrace.condition_substituteMapped]
 

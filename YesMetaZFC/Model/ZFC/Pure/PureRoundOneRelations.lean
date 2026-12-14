@@ -96,7 +96,7 @@ private noncomputable def definitions : List (RelBlock Nonlogical.BasicSetTheory
 noncomputable def relationCovered : Nonlogical.BasicSetTheory.RelationSymbol → Bool :=
   RelBlock.cover (σ := Nonlogical.BasicSetTheory.signature) PureStageBase.relationCovered definitions
 
-theorem dependencies_covered {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol) :
+theoremₛ dependencies_covered {symbol} (primitive : Primitive symbol) :
     formulaCovered PureStageBase.functionCovered relationCovered (condition primitive) = true := by
   cases primitive <;> rfl
 
@@ -108,16 +108,16 @@ noncomputable def graph {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (_ :
   interpretation.relation symbol
 
 /-- 后续步骤没有改变正文所用的前置定义，因此最终解释仍精确展开原正文。 -/
-theorem graph_equation {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol) :
+theoremₛ graph_equation .. (primitive) :
     interpretation.relation symbol = openFormula interpretation (condition primitive) := by
   cases primitive <;> rfl
 
-theorem functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
+theoremₛ functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory) :
     Functional interpretation ℳ := by
   exact PureStageBase.functional hℳ
 
-theorem definition_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
-    {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : Primitive symbol)
+theoremₛ definition_correct .. (hℳ)
+    {symbol} (primitive)
     (args : Values (expansion (functional hℳ)).model.Carrier (Nonlogical.BasicSetTheory.signature.relDomain symbol)) :
     (expansion (functional hℳ)).relation symbol args ↔ (condition primitive).satisfies (templateEnv args) := by
   balance [realizes_definition, expansion, expansion_realizes, condition, graph_equation]

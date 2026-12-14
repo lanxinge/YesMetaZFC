@@ -14,7 +14,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem er_joint_l {L a b : M.Domain} (ho : M.IsOrdinal L) (ha : M.mem a L) (hb : M.mem b L) :
+private theoremₛ er_joint_l {L a b} (ho : M.IsOrdinal L) (ha : M.mem a L) (hb : M.mem b L) :
     ∃ ν, M.mem ν L ∧ M.MemberSubset a ν ∧ M.MemberSubset b ν := by
   rcases ho.wellOrder.linear.compare a ha b hb with eq | lt | gt
   · exact ⟨b, hb, fun x hx => (eq x).mp hx, fun _ h => h⟩
@@ -24,7 +24,7 @@ private theorem er_joint_l {L a b : M.Domain} (ho : M.IsOrdinal L) (ha : M.mem a
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ea_rank_cover_l {ω L K X R K' Y S V : M.Domain}
+theoremₛ ea_rank_cover_l {ω L K X R K' Y S V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K' Y S)
     (limit : M.IsLimitOrdinal L) (hωL : M.mem ω L) (sizes : Sc_rank_size_d I X L)
     (forward : ∀ ν, M.mem ν L → Ea_subset_d ω ν X Y) (hV : M.mem V X) (rank : Vr_d X L V) :
@@ -50,11 +50,10 @@ theorem ea_rank_cover_l {ω L K X R K' Y S V : M.Domain}
   exact_pack ⟨μ, W, f, hμ, hW, hWY, hf, hfY, ht, hxW, bf⟩
 
 /-- 只需一个源的实际小秩层枚举，两侧逐层有限幂一致性便识别整个支撑秩段。 -/
-theorem ea_rank_agree_l {ω L K X R K' Y S V W : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K' Y S)
-    (limit : M.IsLimitOrdinal L) (hωL : M.mem ω L) (sizes : Sc_rank_size_d I X L)
+theoremₛ ea_rank_agree_l {ω L K X R K' Y S V W}
+    (source target limit hωL sizes)
     (agree : ∀ ν, M.mem ν L → Ea_agree_d ω ν X Y)
-    (hV : M.mem V X) (rank : Vr_d X L V) (hW : M.mem W Y) (rank' : Vr_d Y L W) : V = W := by
+    (hV rank) (hW : M.mem W Y) (rank' : Vr_d Y L W) : V = W := by
   have cover := ea_rank_cover_l hZF source target limit hωL sizes (fun ν hν => (agree ν hν).subset_l) hV rank
   obtain_dep ⟨c, hc⟩ := source.code
   obtain_dep ⟨d, hd⟩ := target.code
@@ -65,7 +64,7 @@ theorem ea_rank_agree_l {ω L K X R K' Y S V W : M.Domain}
   refine_balance [vr_cross_l, source.transitive, target.transitive]
   intro A hA t ht sub
   obtain_dep ⟨μ, B, f, hμ, hB, hBY, hf, hfY, trans, hAB, bf⟩ := cover A hA
-  obtain_dep ⟨g, bg, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bf
+  obtainₛ g, bg, inverse := ⟪invₛ(f)⟫ via bf
   have gf := fn0_of_function_l (ZF.modelsKP hZF) bg.1.1
   have hg := sc_inverse_mem_l hZF source.omega source.transitive hc source.theory
     (source.transitive L source.cardinal_mem μ hμ) hB hf gf inverse
@@ -92,7 +91,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private theorem er_enumeration_l {ω L K X R W : M.Domain}
+private theoremₛ er_enumeration_l {ω L K X R W}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (power : Sc_power_d X)
     (limit : M.IsLimitOrdinal L) (hW : M.mem W X) (rank : Vr_d X L W)
     (lower : ∀ β, M.mem β L → ∃ U μ f, M.mem U X ∧ Vr_d X β U ∧ M.mem μ L ∧
@@ -203,10 +202,10 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
     ⟨fn0_function_l (ZF.modelsKP hZF) fi, fun a b x ha hb =>
       ((eqs a x).mp (is a x ha)).trans ((eqs b x).mp (is b x hb)).symm⟩ inj
 
-theorem ea_rank_size_l {ω L K X R Y W : M.Domain}
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (power : Sc_power_d X) (hierarchy : Sc_hierarchy_d X)
-    (hY : M.TransitiveSet Y) (limit : M.IsLimitOrdinal L) (hWX : M.mem W X) (hWY : M.mem W Y)
-    (rank : Vr_d X L W) (rank' : Vr_d Y L W) (sizes : Sc_rank_size_d I Y L) : Sc_rank_size_d I X L := by
+theoremₛ ea_rank_size_l {ω L K X R Y W}
+    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω L K X R) (power) (hierarchy : Sc_hierarchy_d X)
+    (hY : M.TransitiveSet Y) (limit) (hWX : M.mem W X) (hWY : M.mem W Y)
+    (rank) (rank' : Vr_d Y L W) (sizes : Sc_rank_size_d I Y L) : Sc_rank_size_d I X L := by
   have lower β (hβ : M.mem β L) : ∃ U μ f, M.mem U X ∧ Vr_d X β U ∧ M.mem μ L ∧
       M.mem f X ∧ M.IsSetBijectionFromTo I f μ U := by
     obtain_dep ⟨U, μ, f, hU, hu, hμ, hf, bij⟩ := sizes.lower β hβ

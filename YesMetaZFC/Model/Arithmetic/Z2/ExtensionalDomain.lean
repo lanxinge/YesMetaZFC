@@ -18,7 +18,7 @@ noncomputable def Family_d (P : num_l L → Prop) : Prop := ∃ X : set_l L, ∀
 
 noncomputable def predicate_l (X : set_l L) : {P // Family_d L P} := ⟨fun n => mem_l n X, X, fun _ => Iff.rfl⟩
 
-theorem inhabited_m : Nonempty {P // Family_d L P} := by
+theoremₛ inhabited_m : Nonempty {P // Family_d L P} := by
   obtain ⟨X⟩ := L.nonempty S
   exact ⟨predicate_l L X⟩
 
@@ -33,7 +33,7 @@ noncomputable def embedding_l (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L
   function_eq
     | .zero, .nil | .succ, .cons _ .nil | .add, .cons _ (.cons _ .nil) | .mul, .cons _ (.cons _ .nil) => rfl
 
-theorem surjective_m (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) :
+theoremₛ surjective_m (h : Logic.Arithmetic.Z2.extensionality_m.TrueIn L) :
     ∀ s, Function.Surjective ((embedding_l L h).map s)
   | .num => fun n => ⟨n, rfl⟩
   | .set => fun X => by

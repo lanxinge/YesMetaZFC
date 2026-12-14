@@ -13,7 +13,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 常值像以下的整个原商窗口由同一个源内函数集合覆盖。
     商关系在每个有界代表上读作同一个原理想泛型的点态关系。 -/
-theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M.Domain}
+theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M.Domain}
     (src : Smdl_d I c X R) (k : M.mem κ X) (hj : M.mem J X)
     (h : Il_rel_ultra_d I ω c X R κ H E t A U a F p B T j)
     (g : Il_pos_generic_d X R κ J q H) (hw : M.IsOmega ω)
@@ -44,7 +44,7 @@ theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M
   have rep := (rc_family_native_l I src.2.1 kp.1 d ft).mp family
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kp.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => eq z.val z.property))
-  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp d η
+  obtainₛ P, hP := ⟪d ×ₖ η⟫
   obtain_dep ⟨V,hV⟩ := power P
   obtain_dep ⟨C,hC⟩ := rp_family_exists_l kp d η V
   have spec f : N.mem f C ↔ Fn0_d d η f := by
@@ -112,18 +112,12 @@ theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M
   balance [transfer, r_wf.apply]
 
 /-- 原后继指定的换码把每个常值窗口的外部良基性送到输入史的实际目标。 -/
-theorem il_succ_window_wf_l {ω c X R κ J H a B T j : M.Domain}
-    (src : Smdl_d I c X R) (dst : Smdl_d I a B T)
-    (h : Il_succ_d I ω c X R κ J H a B T j) (hw : M.IsOmega ω)
-    (k : M.mem κ X) (hj : M.mem J X) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (th : Sc_theory_d I ω X R) (sep : Sep_schema_d (smdl_structure_l I (R := R) src.2.1))
-    (power : ∀ A : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ P, (smdl_structure_l I (R := R) src.2.1).IsPowerSetOf P A)
-    (wf : _root_.WellFounded (smdl_structure_l I (R := R) src.2.1).mem) {w : (smdl_structure_l I (R := R) src.2.1).Domain} (wω : (smdl_structure_l I (R := R) src.2.1).IsOmega w)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.2.1) ⟨κ,k⟩ ⟨J,hj⟩)
-    (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.2.1) w ⟨κ,k⟩ ⟨J,hj⟩)
+theoremₛ il_succ_window_wf_l {ω c X R κ J H a B T j}
+    (src) (dst : Smdl_d I a B T)
+    (h : Il_succ_d I ω c X R κ J H a B T j) (hw k hj kp th sep power wf) {w} (wω ideal prec)
     (en : ∀ A : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ ν L, (smdl_structure_l I (R := R) src.2.1).IsOrdinal ν ∧
       (smdl_structure_l I (R := R) src.2.1).IsSetFunctionFromTo (kp_pair_l kp) L ν A ∧ (smdl_structure_l I (R := R) src.2.1).IsSetSurjectiveOnto (kp_pair_l kp) L ν A)
-    {η : (smdl_structure_l I (R := R) src.2.1).Domain} {β : M.Domain} (ηβ : Rd_entry_d η.val β j) :
+    {η} {β} (ηβ) :
     _root_.WellFounded (fun (x y : {v // Rd_entry_d v β T}) => Rd_entry_d x.val y.val T) := by
   obtain_dep ⟨q,E,t,A,U,b,F,p,C,S,g,ν,generic,raw,_,bij,rec,comp⟩ := h
   obtain_dep ⟨α,ηα,αβ⟩ := (comp.2 η.val β).mp ηβ
@@ -148,17 +142,8 @@ theorem il_succ_window_wf_l {ω c X R κ J H a B T j : M.Domain}
   balance [acc, old.apply]
 
 /-- 若源行中每个对象有传递容器，则实际后继的整个成员关系外部良基。 -/
-theorem il_succ_external_wf_l {ω c X R κ J H a B T j : M.Domain}
-    (src : Smdl_d I c X R) (dst : Smdl_d I a B T)
-    (h : Il_succ_d I ω c X R κ J H a B T j) (hw : M.IsOmega ω)
-    (k : M.mem κ X) (hj : M.mem J X) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
-    (th : Sc_theory_d I ω X R) (sep : Sep_schema_d (smdl_structure_l I (R := R) src.2.1))
-    (power : ∀ A : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ P, (smdl_structure_l I (R := R) src.2.1).IsPowerSetOf P A)
-    (wf : _root_.WellFounded (smdl_structure_l I (R := R) src.2.1).mem) {w : (smdl_structure_l I (R := R) src.2.1).Domain} (wω : (smdl_structure_l I (R := R) src.2.1).IsOmega w)
-    (ideal : Id_ideal_d (M := smdl_structure_l I (R := R) src.2.1) ⟨κ,k⟩ ⟨J,hj⟩)
-    (prec : Id_precipitous_d (M := smdl_structure_l I (R := R) src.2.1) w ⟨κ,k⟩ ⟨J,hj⟩)
-    (en : ∀ A : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ ν L, (smdl_structure_l I (R := R) src.2.1).IsOrdinal ν ∧
-      (smdl_structure_l I (R := R) src.2.1).IsSetFunctionFromTo (kp_pair_l kp) L ν A ∧ (smdl_structure_l I (R := R) src.2.1).IsSetSurjectiveOnto (kp_pair_l kp) L ν A)
+theoremₛ il_succ_external_wf_l {ω c X R κ J H a B T j}
+    (src dst h hw k hj kp th sep power wf) {w} (wω ideal prec en)
     (trans : ∀ x : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ A, (smdl_structure_l I (R := R) src.2.1).mem x A ∧ (smdl_structure_l I (R := R) src.2.1).TransitiveSet A) :
     _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem := by
   let L₀ := smdl_structure_l I (R := R) src.2.1

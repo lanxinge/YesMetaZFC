@@ -12,18 +12,18 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-theorem trans_kpair_l {X p a b : M.Domain} (hX : M.TransitiveSet X) (hp : M.mem p X)
+theoremₛ trans_kpair_l {X p a b} (hX : M.TransitiveSet X) (hp : M.mem p X)
     (h : KPair_d M p a b) : M.mem a X ∧ M.mem b X := by
   have hc x (hx : x = a ∨ x = b) : M.mem x X := by
     obtain_dep ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
     balance [hX, (hX p hp v hvp)]
   exact ⟨hc a (Or.inl rfl), hc b (Or.inr rfl)⟩
 
-theorem trans_entry_l {X F a b : M.Domain} (hX : M.TransitiveSet X) (hF : M.mem F X)
+theoremₛ trans_entry_l {X F a b} (hX) (hF : M.mem F X)
     (h : Entry_d M a b F) : M.mem a X ∧ M.mem b X :=
   h.elim fun p hp => trans_kpair_l hX (hX F hF p hp.2) hp.1
 
-theorem trans_rel_l {X F p s t : M.Domain} (hX : M.TransitiveSet X) (hF : M.mem F X)
+theoremₛ trans_rel_l {X F p s t} (hX hF)
     (h : Rel_d M F p s t) : M.mem p X ∧ M.mem s X ∧ M.mem t X := by
   obtain_dep ⟨q, ⟨a, ha, hq⟩, hqF⟩ := h
   have hc := trans_kpair_l hX (hX F hF q hqF) hq
@@ -36,7 +36,7 @@ variable {c X T : M.Domain} (hM : Smdl_d I c X T)
 local_alias "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
 include hT hX
 
-theorem smem_triple_l (q p s t : (L).Domain) : Triple_d L q p s t ↔ Triple_d M q.val p.val s.val t.val := by
+theoremₛ smem_triple_l (q p s t : (L).Domain) : Triple_d L q p s t ↔ Triple_d M q.val p.val s.val t.val := by
   constructor
   · rintro ⟨a, ha, hq⟩
     exact ⟨a.val, by balance [Iff.mp, smem_kpair_l] , by balance [Iff.mp, smem_kpair_l]⟩
@@ -44,7 +44,7 @@ theorem smem_triple_l (q p s t : (L).Domain) : Triple_d L q p s t ↔ Triple_d M
     let a' : (L).Domain := ⟨a, (trans_kpair_l hX q.property hq).2⟩
     exact ⟨a', by balance [Iff.mpr, smem_kpair_l] , by balance [Iff.mpr, smem_kpair_l]⟩
 
-theorem smem_rel_l (F p s t : (L).Domain) : Rel_d L F p s t ↔ Rel_d M F.val p.val s.val t.val := by
+theoremₛ smem_rel_l (F p s t : (L).Domain) : Rel_d L F p s t ↔ Rel_d M F.val p.val s.val t.val := by
   constructor
   · rintro ⟨q, hq, hqF⟩
     exact ⟨q.val, by balance [Iff.mp, smem_triple_l] , (smem_member_l I hM hT q F).mp hqF⟩
@@ -52,11 +52,11 @@ theorem smem_rel_l (F p s t : (L).Domain) : Rel_d L F p s t ↔ Rel_d M F.val p.
     let q' : (L).Domain := ⟨q, hX F.val F.property q hqF⟩
     exact ⟨q', by balance [Iff.mpr, smem_triple_l] , by balance [Iff.mpr, smem_member_l]⟩
 
-theorem smem_below_l (B R z q p : (L).Domain) : Below_d L B R z q p ↔ Below_d M B.val R.val z.val q.val p.val :=
+theoremₛ smem_below_l (B R z q p : (L).Domain) : Below_d L B R z q p ↔ Below_d M B.val R.val z.val q.val p.val :=
   and_congr (smem_member_l I hM hT q B) (and_congr
     (not_congr ⟨congrArg Subtype.val, Subtype.ext⟩) (smem_entry_l I hM hT hX q p R))
 
-theorem smem_match_wit_l (k : Bool) (B R z F q a t : (L).Domain) :
+theoremₛ smem_match_wit_l (k : Bool) (B R z F q a t : (L).Domain) :
     Match_wit_d L k B R z F q a t ↔ Match_wit_d M k B.val R.val z.val F.val q.val a.val t.val := by
   have hrel (r d : (L).Domain) :
       (if k then Rel_d L F r d a else Rel_d L F r a d) ↔
@@ -75,7 +75,7 @@ theorem smem_match_wit_l (k : Bool) (B R z F q a t : (L).Domain) :
     exact_pack ⟨r', d', c', by balance [Iff.mpr, smem_below_l] ,
       by balance [Iff.mpr, smem_entry_l] , by balance [Iff.mpr, smem_entry_l] , (hrel r' d').mpr hrel'⟩
 
-theorem smem_match_l (k : Bool) (B R z F p s t : (L).Domain) :
+theoremₛ smem_match_l (k B R z F p s t) :
     Match_d L k B R z F p s t ↔ Match_d M k B.val R.val z.val F.val p.val s.val t.val := by
   constructor
   · intro h a b hab q hq hqb
@@ -90,7 +90,7 @@ theorem smem_match_l (k : Bool) (B R z F p s t : (L).Domain) :
       (h a.val b.val ((smem_entry_l I hM hT hX a b s).mp hab) q.val
         ((smem_below_l I hM hT hX B R z q p).mp hq) ((smem_entry_l I hM hT hX q b R).mp hqb))
 
-theorem smem_bisim_l (B R z F : (L).Domain) : Bisim_d L B R z F ↔ Bisim_d M B.val R.val z.val F.val := by
+theoremₛ smem_bisim_l (B R z F) : Bisim_d L B R z F ↔ Bisim_d M B.val R.val z.val F.val := by
   constructor
   · intro h p s t hpst
     have hc := trans_rel_l hX F.property hpst
@@ -105,7 +105,7 @@ theorem smem_bisim_l (B R z F : (L).Domain) : Bisim_d L B R z F ↔ Bisim_d M B.
     exact ⟨by balance [Iff.mpr, smem_match_l, hh.1] ,
       by balance [Iff.mpr, smem_match_l, hh.2]⟩
 
-theorem smem_supp_l (B S : (L).Domain) : Supp_d L B S ↔ Supp_d M B.val S.val := by
+theoremₛ smem_supp_l (B S : (L).Domain) : Supp_d L B S ↔ Supp_d M B.val S.val := by
   constructor
   · intro h t ht p hp
     let t' : (L).Domain := ⟨t, hX S.val S.property t ht⟩

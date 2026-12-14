@@ -38,7 +38,7 @@ noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
   boundVal entry := (bs entry).eval env
   freeVal entry := (fs entry).eval env
 
-@[simp] theorem sourceEnv_weaken {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+@[simp] theoremₛ sourceEnv_weaken {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     (E : Expansion I M) {sb sf : SortContext σ} {bound free sorts : SortContext τ}
     (env : Env M bound free) (values : Values M.Carrier sorts)
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free) :
@@ -50,9 +50,9 @@ noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
   · intro sort entry
     exact weakenTerm_eval env values (fs entry)
 
-@[simp] theorem sourceEnv_lift {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) {sb sf : SortContext σ} {bound free : SortContext τ}
-    (env : Env M bound free) (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
+@[simp] theoremₛ sourceEnv_lift ..
+    (E)
+    (env bs fs)
     (sort : σ.SortSymbol) (value : M.Carrier (I.sort sort)) :
     sourceEnv E (env.pushBound value) (liftAssignment I sort bs) (weakenAssignment I [I.sort sort] fs) =
       (sourceEnv E env bs fs).pushBound value := by
@@ -66,10 +66,10 @@ noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
 
 mutual
 /-- 项图成立当且仅当输出等于源项的实际值。 -/
-theorem term_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) (hE : Realizes E) {sb sf : SortContext σ} {bound free : SortContext τ}
-    (env : Env M bound free) (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
-    {sort : σ.SortSymbol} (input : Term σ sb sf sort) (output : Term τ bound free (I.sort sort)) :
+theoremₛ term_correct .. {M}
+    (E) (hE : Realizes E) {sb sf} {bound free}
+    (env bs fs)
+    {sort} (input : Term σ sb sf sort) (output : Term τ bound free (I.sort sort)) :
     (term I bs fs input output).satisfies env ↔ output.eval env = input.eval (sourceEnv E env bs fs) := by
   cases input with
   | bvar entry => rfl
@@ -94,9 +94,9 @@ theorem term_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
         balance [Iff.mpr, hE.function]
 
 /-- 参数图成立当且仅当整列参数值精确相等。 -/
-theorem arguments_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) (hE : Realizes E) {sb sf : SortContext σ} {bound free : SortContext τ}
-    (env : Env M bound free) (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
+theoremₛ arguments_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
+    (E hE) {sb sf : SortContext σ} {bound free : SortContext τ}
+    (env bs fs)
     {sorts : SortContext σ} (input : Arguments σ sb sf sorts) (output : Arguments τ bound free (sorts.map I.sort)) :
     (arguments I bs fs input output).satisfies env ↔ output.eval env = mapValues I (input.eval (sourceEnv E env bs fs)) := by
   cases input with
@@ -114,9 +114,9 @@ theorem arguments_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x}
 end
 
 /-- 完整公式翻译的满足关系等价，包含任意嵌套量词及否定。 -/
-theorem formula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) (hE : Realizes E) {sb sf : SortContext σ} {bound free : SortContext τ}
-    (env : Env M bound free) (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free)
+theoremₛ formula_correct .. {M}
+    (E hE) {sb sf} {bound free}
+    (env bs fs)
     (input : Formula σ sb sf) :
     (formula I bs fs input).satisfies env ↔ input.satisfies (sourceEnv E env bs fs) := by
   induction input generalizing bound free with
@@ -167,8 +167,8 @@ theorem formula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} �
     rfl
 
 /-- 闭句在扩张模型和目标模型中的真值完全一致。 -/
-theorem sentence_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) (hE : Realizes E) (input : Sentence σ) :
+theoremₛ sentence_correct ..
+    (E hE) (input : Sentence σ) :
     (sentence I input).TrueIn M ↔ input.TrueIn E.model := by
   unfold Formula.TrueIn sentence
   rw [formula_correct E hE]

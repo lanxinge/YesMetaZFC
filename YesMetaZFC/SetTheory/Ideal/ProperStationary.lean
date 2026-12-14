@@ -16,7 +16,7 @@ open Definitional.Project Model.Forcing.Internal
 universe u v
 
 /-- 成员满单射保持普通序数 club（纯结构层，不需集合论公理）。 -/
-theorem oc_image_club_l {M : Structure.{u}} {N : Structure.{v}}
+theoremₛ oc_image_club_l {M : Structure.{u}} {N : Structure.{v}}
     (e : M.Domain → N.Domain) (hi : Function.Injective e)
     (hf : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {κ C : M.Domain} (hC : Oc_club_d κ C) : Oc_club_d (e κ) (e C) := by
@@ -39,10 +39,9 @@ theorem oc_image_club_l {M : Structure.{u}} {N : Structure.{v}}
     exact ⟨e α, hmem.mp hαC, hmem.mp hβα⟩
 
 /-- 成员满单射将目标的平稳性反向反射回原结构。 -/
-theorem oc_stationary_reflect_l {M : Structure.{u}} {N : Structure.{v}}
-    (e : M.Domain → N.Domain) (hi : Function.Injective e)
-    (hf : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {κ S : M.Domain} (hst : Oc_stationary_d (e κ) (e S)) : Oc_stationary_d κ S := by
+theoremₛ oc_stationary_reflect_l .. {N}
+    (e hi hf)
+    {κ S} (hst : Oc_stationary_d (e κ) (e S)) : Oc_stationary_d κ S := by
   have hmem {a b} : M.mem a b ↔ N.mem (e a) (e b) :=
     ⟨fun h => (hf b (e a)).mpr ⟨a, h, rfl⟩,
      fun h => let ⟨x, hx, he⟩ := (hf b (e a)).mp h; hi he ▸ hx⟩
@@ -76,7 +75,7 @@ private set_predicate ps_beta_native_d / ps_beta_m (B R z b κ τ ξ t) in M sat
 
 end
 
-private theorem ps_beta_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ ps_beta_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
     (B R z b κ τ ξ t : Term d) :
     Formula.satisfies ρ (ps_beta_m B R z b κ τ ξ t) ↔
       ∃ s, Below_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) s (t.eval ρ) ∧
@@ -86,12 +85,12 @@ private theorem ps_beta_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ :
     below_sat_l M hE, ps_wit_sat_l hE, Definitional.Term.eval_weaken,
     Definitional.Term.eval_newest]
 
-private theorem eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 8))
+private theoremₛ eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 8))
     (v : M.Domain) :
     Definitional.Term.eval (ρ.push v) (.bound 8) = Definitional.Term.eval ρ (.bound 7) := rfl
 
-private theorem eval_bound_nine_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 9))
-    (v : M.Domain) :
+private theoremₛ eval_bound_nine_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 9))
+    (v) :
     Definitional.Term.eval (ρ.push v) (.bound 9) = Definitional.Term.eval ρ (.bound 8) := rfl
 
 private noncomputable def ps_alpha_club_m : Formula 1 2 := oc_club_m (.bound 1) .newest
@@ -105,7 +104,7 @@ private set_predicate Ps_alpha_valid_fields_d / ps_alpha_valid_m (B R z b p₀ �
     force_at_anchor_sat_l(rowₛ[τ,cκ], B, R, z, p₀, τ) ∧ δ ∈ κ ∧ Formula.satisfies_isLimitOrdinal_iff(δ) ∧
     (∀ ξ ∈ N, ξ ∈ κ → ξ ∈ δ) ∧ ps_cover_sat_l(B, R, z, b, p₀, κ, τ, N, δ) ∧ mstr_sat_l(B, R, z, N, q)⟫
 
-private theorem ps_alpha_valid_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
+private theoremₛ ps_alpha_valid_sat_l .. (hE) {d} (ρ)
     (B R z b p₀ κ cκ δ cδ τ q N : Term d) :
     Formula.satisfies ρ (ps_alpha_valid_m B R z b p₀ κ cκ δ cδ τ q N) ↔
       M.mem (b.eval ρ) (B.eval ρ) ∧
@@ -137,7 +136,7 @@ private set_predicate ps_ed_d / ps_ed_m (R N D u) in M :=
   ⟪∃ s, s ∈ D ∧ s ∈ N ∧ entry_sat_l(u, s, R)⟫
 
 /-- Shelah 定理：任意 proper 强迫在 ω₁ = h(ω) 上精确保持与反射平稳性。 -/
-theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
+theoremₛ proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
     (hU : Generic_d M B R z U) {ω κ b : M.Domain} (hω : M.IsOmega ω)
     (hκ : M.IsHartogsNumber (kpair_interpretation_l M hZFC.1
@@ -290,28 +289,17 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       exact ⟨s, by balance [below_trans_l] , hst.1, hst.2.1,
         Or.inr ⟨below_trans_l O hp₀B hst ⟨htr'.1, htr'.2.1, htp₀⟩, η, hηκ, hξη, cη, hcη, hf⟩⟩
     · exact ⟨r, below_refl_l O hrB hrz, hrB, hrz, Or.inl hcmp⟩
-  obtain_dep ⟨PB, hPB⟩ := ZF.exists_powerSet hZF B
-  let φER : UnarySchema 7 := {
-    code := closedₛ ps_er_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-      (.bound 1) .newest }
-  let ρER : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
-    b).push p₀).push S).push τ
-  obtain_dep ⟨ER, hER⟩ := ZF.separation_exists_d hZF φER ρER B
-  have specER r : M.mem r ER ↔ M.mem r B ∧ ps_er_d B R z b p₀ S τ r := by
-    refine (hER r).trans (and_congr_right fun _ => ?_)
-    simp only [schema_read, φER, ρER, ps_er_sat_l hZF.1, Definitional.Term.eval_newest,
-      Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
-      Term.eval_bound_six_push, Term.eval_bound_seven_push]
+  obtainₛ PB, hPB := ⟪𝒫(B)⟫
+  obtainₛ ER, specER := ⟪r ∈ B | ps_er_d(B, R, z, b, p₀, S, τ, r)⟫
   have hDenseER : Dense_d M B R z (fun r => M.mem r ER) p₀ := by
     intro p hp
-    obtain ⟨X₀, hX₀⟩ := KP.exists_unionOfTwo hKP B PB
-    obtain_dep ⟨X, hX⟩ := KP.exists_unionOfTwo hKP X₀ κ
+    obtainₛ X₀, hX₀ := ⟪B ∪ PB⟫
+    obtainₛ X, hX := ⟪X₀ ∪ κ⟫
     have hBX : M.MemberSubset B X := fun x hx => (hX x).mpr (Or.inl ((hX₀ x).mpr (Or.inl hx)))
     have hPBX : M.MemberSubset PB X := fun x hx => (hX x).mpr (Or.inl ((hX₀ x).mpr (Or.inr hx)))
     have hκX : M.MemberSubset κ X := fun x hx => (hX x).mpr (Or.inr hx)
     obtain_dep ⟨K₀, hK₀, hMaster⟩ := hPr X hBX
-    obtain_dep ⟨sp, hsp⟩ := KP.exists_singleton hKP p
+    obtainₛ sp, hsp := ⟪{p}⟫
     have hspX : M.MemberSubset sp X := fun x hx =>
       ((hsp x).mp hx).symm ▸ hBX p hp.1
     obtain_dep ⟨z₀, _, hz₀ω⟩ := hω.1.1
@@ -371,19 +359,7 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       intro ξ hξδ
       have hξκ := hκ.1.transitive δ hδκ ξ hξδ
       have hξN : M.mem ξ N := by balance [Iff.mpr, htrace]
-      let ρD : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
-        b).push p₀).push κ).push τ
-      let φD : UnarySchema 8 := {
-        code := closedₛ ps_dense_elem_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-          (.bound 2) (.bound 1) .newest }
-      obtain ⟨Dξ, hDξ⟩ := ZF.separation_exists_d hZF φD (ρD.push ξ) B
-      have specDξ s : M.mem s Dξ ↔ M.mem s B ∧ ps_dense_elem_d B R z b p₀ κ τ ξ s := by
-        refine (hDξ s).trans (and_congr_right fun _ => ?_)
-        simp only [schema_read, φD, ρD, ps_dense_elem_sat_l hZF.1,
-          Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
-          Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
-          Term.eval_bound_five_push, Term.eval_bound_six_push, Term.eval_bound_seven_push,
-          eval_bound_eight_push]
+      obtainₛ Dξ, specDξ := ⟪s ∈ B | ps_dense_elem_d(B, R, z, b, p₀, κ, τ, ξ, s)⟫
       have hDξPB : M.mem Dξ PB := (hPB Dξ).mpr (fun s hs => ((specDξ s).mp hs).1)
       have hDξdef : ps_dense_def_d B R z b p₀ κ τ ξ Dξ := fun s =>
         (specDξ s).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
@@ -478,16 +454,7 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
           refine Oc_club_d.mem_of_limit_subset_l hDc' he'δLim he'δκ (fun y hy => ?_)
           obtain ⟨ξ', hξ'δ, rfl⟩ := (he' (η.bound 4) y).mp hy
           obtain_dep ⟨D'', hD''N, hDenseD'', hstep⟩ := hcov' ξ' hξ'δ
-          let ρED : Env N' 3 := ((⟨Fin.elim0, fun _ => η.bound 10⟩ : Env N' 0).push
-            (η.bound 10)).push (η.bound 0) |>.push D''
-          let φED : UnarySchema 3 := { code := closedₛ ps_ed_m (.bound 3) (.bound 2) (.bound 1) .newest }
-          obtain_dep ⟨ED, hED⟩ := ZF.separation_exists_d hN' φED ρED (η.bound 11)
-          have specED u : N'.mem u ED ↔ N'.mem u (η.bound 11) ∧
-              ps_ed_d (η.bound 10) (η.bound 0) D'' u := by
-            refine (hED u).trans (and_congr_right fun _ => ?_)
-            simp only [schema_read, φED, ρED, ps_ed_sat_l hN'.1, Definitional.Term.eval_newest,
-              Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
-              Term.eval_bound_three_push]
+          obtainₛ ED, specED := ⟪u ∈ (η.bound 11) | ps_ed_d(⌜η.bound 10⌝ₛ, ⌜η.bound 0⌝ₛ, D'', u)⟫
           have hDenseED : Dense_d N' (η.bound 11) (η.bound 10) (η.bound 9)
               (fun u => N'.mem u ED) (η.bound 1) := by
             intro r hr
@@ -528,21 +495,12 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     (qval_mem_forcing_l O hZF hU (hv δ cδ hcδ) hτval).mp ⟨r, hrU, hqf⟩⟩
 
 /-- proper 强迫精确保持非平稳理想的地面迹：e(A) ∈ NS(e(ω₁)) ↔ A ∈ NS(ω₁)。 -/
-theorem proper_ns_trace_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
-    (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
-    (hU : Generic_d M B R z U) {ω κ b J_M : M.Domain} (hω : M.IsOmega ω)
-    (hκ : M.IsHartogsNumber (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ ω)
-    (hPr : Proper_d (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R z)
-    (hb : U b)
-    (e : M.Domain → (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain)
-    (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
-    {J_E : (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain}
+theoremₛ proper_ns_trace_l .. {B R z}
+    (O hZFC) {U}
+    (hU) {ω κ b J_M} (hω hκ hPr hb e hi he hv)
+    {J_E}
     (hJM : Ns_ideal_d κ J_M) (hJE : Ns_ideal_d (e κ) J_E)
-    {A : M.Domain} (hA : M.MemberSubset A κ) :
+    {A} (hA : M.MemberSubset A κ) :
     (extension_l M (ZFC.models_zf_l hZFC) B R z U).mem (e A) J_E ↔ M.mem A J_M := by
   let hZF := ZFC.models_zf_l hZFC
   let E := extension_l M hZF B R z U
@@ -563,18 +521,12 @@ theorem proper_ns_trace_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       (hst.mp ((ns_pos_iff_stationary_l hJE (e A)).mp ⟨hAE, hn⟩))).2 hAJM
 
 /-- 可数闭强迫在 ω₁ = h(ω) 上精确保持与反射平稳性。 -/
-theorem closed_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
-    (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {U : M.Domain → Prop}
-    (hU : Generic_d M B R z U) {ω κ b : M.Domain} (hω : M.IsOmega ω)
-    (hκ : M.IsHartogsNumber (kpair_interpretation_l M hZFC.1
-      (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ ω)
+theoremₛ closed_stationary_l ..
+    (O hZFC)
+    (hU) (hω hκ)
     (hc : Closed_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R z ω)
-    (hb : U b)
-    (e : M.Domain → (extension_l M (ZFC.models_zf_l hZFC) B R z U).Domain)
-    (hi : Function.Injective e)
-    (he : ∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y)
-    (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) (S : M.Domain) :
+    (hb e hi he hv S) :
     Oc_stationary_d (e κ) (e S) ↔ Oc_stationary_d κ S := by
   balance [proper_stationary_l, (closed_proper_l ⟨O.refl, O.trans⟩ hZFC hω hc)]
 

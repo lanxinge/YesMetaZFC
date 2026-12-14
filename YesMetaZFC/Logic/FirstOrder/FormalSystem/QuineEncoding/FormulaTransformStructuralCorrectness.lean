@@ -19,7 +19,7 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
-private theorem ftsc_node_substFree
+private theoremₛ ftsc_node_substFree
     {sFree tFree : SetContext}
     (τ : VariableSubstitution signature sFree [] tFree)
     (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)) :
@@ -27,27 +27,27 @@ private theorem ftsc_node_substFree
       structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
   structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
 
-private theorem ftsc_kind_substFree
-    {sFree tFree : SetContext}
-    (τ : VariableSubstitution signature sFree [] tFree) (k : SyntaxCodeKind) :
+private theoremₛ ftsc_kind_substFree
+    ..
+    (τ) (k : SyntaxCodeKind) :
     (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
       syntax_code_kind_term k := by
   dsimp [syntax_code_kind_term]
   balance [finite_numeral_term_substituteMapped]
 
-private theorem ftsc_op_substFree
-    {sFree tFree : SetContext}
-    (τ : VariableSubstitution signature sFree [] tFree)
+private theoremₛ ftsc_op_substFree
+    ..
+    (τ)
     (op : SyntaxTransformOperation) :
     (syntax_transform_operation_term op : SetOpenTerm sFree).substituteFree τ =
       syntax_transform_operation_term op := by
   dsimp [syntax_transform_operation_term]
   balance [finite_numeral_term_substituteMapped]
 
-theorem formula_transform_binary_shape
+theoremₛ formula_transform_binary_shape
     (operation : SyntaxTransformOperation)
     (variableIndex replacement : SetOpenTerm [])
-    (tag : StructuralCodeTag)
+    (tag)
     (hTag : tag = .equality ∨ tag = .membership)
     (depth sourceLeft sourceRight targetLeft targetRight : SetOpenTerm [])
     (hLeft : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -96,9 +96,8 @@ theorem formula_transform_binary_shape
     · balance [FirstOrder.Derives.disj_intro_left]
     · balance [FirstOrder.Derives.disj_intro_right, FirstOrder.Derives.disj_intro_left]
 
-theorem formula_transform_predicate_shape
-    (operation : SyntaxTransformOperation)
-    (variableIndex replacement : SetOpenTerm [])
+theoremₛ formula_transform_predicate_shape
+    (operation variableIndex replacement)
     (depth arity symbol sourceArguments targetArguments : SetOpenTerm [])
     (hArity : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       arity ∈ₘ ωₘ)
@@ -146,9 +145,8 @@ theorem formula_transform_predicate_shape
       (FirstOrder.Derives.disj_intro_right
         (FirstOrder.Derives.disj_intro_left hBranch)))
 
-theorem formula_transform_negation_shape
-    (operation : SyntaxTransformOperation)
-    (variableIndex replacement : SetOpenTerm [])
+theoremₛ formula_transform_negation_shape
+    (operation variableIndex replacement)
     (depth sourceBody targetBody : SetOpenTerm [])
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -189,10 +187,9 @@ theorem formula_transform_negation_shape
         (FirstOrder.Derives.disj_intro_right
           (FirstOrder.Derives.disj_intro_left hBranch))))
 
-theorem formula_transform_implication_shape
-    (operation : SyntaxTransformOperation)
-    (variableIndex replacement : SetOpenTerm [])
-    (depth sourceLeft sourceRight targetLeft targetRight : SetOpenTerm [])
+theoremₛ formula_transform_implication_shape
+    (operation variableIndex replacement)
+    (depth sourceLeft sourceRight targetLeft targetRight)
     (hLeft : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,
@@ -240,13 +237,12 @@ theorem formula_transform_implication_shape
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_left hBranch)))))
 
-theorem formula_transform_universal_preserve_shape
-    (operation : SyntaxTransformOperation)
+theoremₛ formula_transform_universal_preserve_shape
+    (operation)
     (hOperation : operation = .substituteFree ∨
       operation = .closeFree ∨ operation = .openBound ∨
         operation = .abstractFreeTop)
-    (variableIndex replacement : SetOpenTerm [])
-    (depth sourceBody targetBody : SetOpenTerm [])
+    (variableIndex replacement depth sourceBody targetBody)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,
@@ -305,9 +301,8 @@ theorem formula_transform_universal_preserve_shape
   balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl,
     FirstOrder.Derives.disj_intro_right]
 
-theorem formula_transform_universal_weaken_shape
-    (variableIndex replacement : SetOpenTerm [])
-    (depth sourceBody targetBody : SetOpenTerm [])
+theoremₛ formula_transform_universal_weaken_shape
+    (variableIndex replacement depth sourceBody targetBody)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,
@@ -352,9 +347,8 @@ theorem formula_transform_universal_weaken_shape
   balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl,
     FirstOrder.Derives.disj_intro_right]
 
-theorem formula_transform_universal_swap_shape
-    (variableIndex replacement : SetOpenTerm [])
-    (depth sourceBody targetBody : SetOpenTerm [])
+theoremₛ formula_transform_universal_swap_shape
+    (variableIndex replacement depth sourceBody targetBody)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,

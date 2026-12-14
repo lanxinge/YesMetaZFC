@@ -10,7 +10,7 @@ variable {M : Structure.{u}} (z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 /-- 坍塌同一个全内部项商。坍塌后的嵌入是实际集合图，其像精确等于平坦项值域。 -/
-theorem bq_collapse_def_l
+theoremₛ bq_collapse_def_l
     {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L V C₀ T₀ P₀ D₀ f₀ E q Q₀ v R₀ : M.Domain} {W : Theory}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d I c X R)
     (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
@@ -88,8 +88,8 @@ theorem bq_collapse_def_l
     obtain_dep ⟨a,ha,min⟩ := KP.mem_minimal_exists_d kp hn
     exact ⟨a,ha,fun b hb ba => min b hb ((source.2 b a).mp ba).2.2⟩
   obtain_dep ⟨C,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP z) (ZF.separates_l z) (quo.wf_l z wf) eq
-  obtain_dep ⟨g,gf,gspec⟩ := ZF.exists_inverseBijectionWithPairs z I (iso.bijection_l kp)
-  obtain_dep ⟨k,kf,ks⟩ := ZF.exists_compositionFunction z I gf.1.1 (fn0_function_l kp quo.values)
+  obtainₛ g, gf, gspec := ⟪invₛ(f)⟫ via (iso.bijection_l kp)
+  obtainₛ k, kf, ks := ⟪v ∘ g⟫ via gf.1.1, (fn0_function_l kp quo.values)
   have chart a x : Rd_entry_d a x k ↔ ∃ q, Rd_entry_d q a f ∧ Rd_entry_d q x v :=
     (ks a x).trans ⟨fun ⟨_,q,aq,qx⟩ => ⟨q,(gspec a q).mp aq,qx⟩,
       fun ⟨q,qa,qx⟩ => ⟨(iso.function.bound_l qa).2,q,(gspec a q).mpr qa,qx⟩⟩
@@ -135,19 +135,12 @@ theorem bq_collapse_def_l
     exact (pc_formula_l V lV rV (fun {_ _ _ _} => mV) φ closed σ ρ (fun i => (ha i).1)).symm.trans
       ((pc_formula_l J left right (fun {_ _ _ _} => mem) φ closed η σ hs).symm.trans (elem.2 φ closed η τ values))
 
-theorem bq_collapse_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L V C₀ T₀ P₀ D₀ f₀ E q Q₀ v R₀ : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
-    (weak : Wsk_d I ω c X B Cw Sw T Dw K)
-    (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S P Tf J A F)
-    (bp : Bp_set_d I ω c X B B H J D) (ind : Mc_indiscernible_d I ω c X B B H)
-    (sub : M.MemberSubset L H) (lκ : M.MemberSubset L κ)
+theoremₛ bq_collapse_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L V C₀ T₀ P₀ D₀ f₀ E q Q₀ v R₀ : M.Domain}
+    (hw ord source tr hκX hBX weak family bp ind sub lκ)
     (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
     (space : Baire_d (kp_pair_l (ZF.modelsKP native)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
     (cover : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x)
-    (standard : Omega_std_d ω)
-    (flat : Et_flat_d I ω c X B V C₀ T₀ P₀ D₀ f₀) (seeds : ∀ x, M.mem x V ↔ M.mem x B ∨ M.mem x L)
-    (quo : Et_quotient_d D₀ f₀ X R E q Q₀ v R₀) :
+    (standard flat seeds quo) :
     ∃ C f k, Wc_iso_d Q₀ R₀ C f ∧
       M.IsSetInjectionFromTo I k C X ∧
       (∀ a x, Rd_entry_d a x k ↔ ∃ q, Rd_entry_d q a f ∧ Rd_entry_d q x v) ∧
@@ -163,19 +156,12 @@ theorem bq_collapse_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L V C₀
       (fun x hx => (seeds x).mpr (Or.inr hx)) ωX native space s sx).imp (fun _ h => h.1)) standard flat seeds quo
 
 /-- 单实数情形坍塌原全内部项商，实际像与同一蓝图的标准项像完全相同。 -/
-theorem bq_singleton_collapse_l
+theoremₛ bq_singleton_collapse_l
     {ω κ c X R x B H J D Cw Sw T Dw K Cf Q S P Tf A F L V C₀ T₀ P₀ D₀ f₀ E q Q₀ v R₀ : M.Domain}
-    (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (source : Smem_d I c X R)
-    (tr : M.TransitiveSet X) (hκX : M.MemberSubset κ X) (hBX : M.MemberSubset B X)
-    (weak : Wsk_d I ω c X B Cw Sw T Dw K)
-    (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S P Tf J A F)
-    (bp : Bp_set_d I ω c X B B H J D) (ind : Mc_indiscernible_d I ω c X B B H)
-    (sub : M.MemberSubset L H) (lκ : M.MemberSubset L κ) (single : ∀ y, M.mem y B ↔ y = x)
-    {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
+    (hw ord source tr hκX hBX weak family bp ind sub lκ) (single : ∀ y, M.mem y B ↔ y = x)
+    {nx : Nonempty {x // M.mem x X}} (native)
     (cover : ∀ y : (rt_model_l X nx).Domain, Ob_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) y)
-    (standard : Omega_std_d ω)
-    (flat : Et_flat_d I ω c X B V C₀ T₀ P₀ D₀ f₀) (seeds : ∀ x, M.mem x V ↔ M.mem x B ∨ M.mem x L)
-    (quo : Et_quotient_d D₀ f₀ X R E q Q₀ v R₀) :
+    (standard flat seeds quo) :
     ∃ C f k, Wc_iso_d Q₀ R₀ C f ∧
       M.IsSetInjectionFromTo I k C X ∧
       (∀ a x, Rd_entry_d a x k ↔ ∃ q, Rd_entry_d q a f ∧ Rd_entry_d q x v) ∧

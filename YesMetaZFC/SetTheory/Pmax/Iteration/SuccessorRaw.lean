@@ -11,36 +11,23 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 把值不属于 A 的行换成同一个元素。图在 κ×A 内由 Δ₀ 分离给出。 -/
-theorem il_bound_function_l (kp : M.Models KP) {κ X A f z : M.Domain}
+theoremₛ il_bound_function_l (kp : M.Models KP) {κ X A f z}
     (hf : Fn0_d κ X f) (zA : M.mem z A) :
     ∃ g, Fn0_d κ A g ∧ ∀ i y, M.mem y A → Rd_entry_d i y f → Rd_entry_d i y g := by
-  obtain_dep ⟨P,prod⟩ := KP.kprod_exists_l kp κ A
-  let ρ : Env M 4 := ⟨fun j => [z,f,A,κ].get j,fun _ => κ⟩
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (.disj (rd_entry0_m (.bound 1) .newest (.bound 4))
-          (.conj (.neg (Formula.existsMem (.bound 5) (rd_entry0_m (.bound 2) .newest (.bound 5))))
-            (Formula.extensionalEq .newest (.bound 3))))))
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.disj (rd_entry0_delta_l ..) (.conj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.atom _ _ _))))) }
+  obtainₛ P, prod := ⟪κ ×ₖ A⟫
   let good (i y : M.Domain) := Rd_entry_d i y f ∨ (¬ (∃ a, M.mem a A ∧ Rd_entry_d i a f) ∧ y = z)
-  have read p : φ.toUnarySchema.denote ρ p ↔
-      ∃ i, M.mem i κ ∧ ∃ y, M.mem y A ∧ KPair_d M p i y ∧ good i y := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1,
-      Formula.satisfies_extensionalEq_iff_eq kp.1]
-    rfl
-  obtain_dep ⟨g,sep⟩ := KP.separation_exists_d kp φ ρ P
+  obtainₛ g, sep := ⟪p ∈ P |
+    ∃ y ∈ κ, ∃ x ∈ A, kpair0_sat_l(p, y, x) ∧ (rd_entry0_sat_l(y, x,
+      f) ∨ ¬ (∃ a ∈ A, rd_entry0_sat_l(y, a, f)) ∧ x = z)⟫ via₀ kp
   have graph i y : Rd_entry_d i y g ↔ M.mem i κ ∧ M.mem y A ∧ good i y := by
     constructor
     · rintro ⟨p,hp,hg⟩
-      obtain_dep ⟨a,ha,b,hb,pair,h⟩ := (read p).mp ((sep p).mp hg).2
+      obtain_dep ⟨a,ha,b,hb,pair,h⟩ := ((sep p).mp hg).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair hp
       exact ⟨ha,hb,h⟩
     · rintro ⟨hi,hy,h⟩
       obtain_dep ⟨p,hp⟩ := (kp_pair_l kp).total i y
-      exact ⟨p,hp,(sep p).mpr ⟨(prod p).mpr ⟨i,hi,y,hy,hp⟩,(read p).mpr ⟨i,hi,y,hy,hp,h⟩⟩⟩
+      exact ⟨p,hp,(sep p).mpr ⟨(prod p).mpr ⟨i,hi,y,hy,hp⟩,⟨i,hi,y,hy,hp,h⟩⟩⟩
   refine ⟨g,⟨?_,?_,?_⟩,fun i y hy iy => (graph i y).mpr ⟨(hf.bound_l iy).1,hy,.inl iy⟩⟩
   · intro p hp
     exact (prod p).mp ((sep p).mp hp).1
@@ -66,7 +53,7 @@ variable {c N R : M.Domain} (src : Smem_d (kp_pair_l (ZF.modelsKP Z)) c N R) (tr
 include Z src tr
 local notation "L[" z "," h "]" => smdl_structure_l (kp_pair_l (ZF.modelsKP z)) (R := R) (And.left (And.right (And.left h)))
 
-private theorem il_function_image_l (κ A f : (L[Z,src]).Domain) :
+private theoremₛ il_function_image_l (κ A f : (L[Z,src]).Domain) :
     Fn0_d κ A f ↔ Fn0_d κ.val A.val f.val := by
   let ρ : Env L[Z,src] 3 := ⟨fun j => [κ,A,f].get j,fun _ => f⟩
   let a : Term 3 := .bound 0
@@ -75,7 +62,7 @@ private theorem il_function_image_l (κ A f : (L[Z,src]).Domain) :
   exact (fn0_sat_l (smem_ext_l I src.1 src.2 tr Z.1) ρ a b g).symm.trans
     ((smem_delta_image_l I src tr (fn0_delta_l a b g) ρ).trans (fn0_sat_l Z.1 _ a b g))
 
-private theorem il_entry_image_l (x y f : (L[Z,src]).Domain) :
+private theoremₛ il_entry_image_l (x y f : (L[Z,src]).Domain) :
     Rd_entry_d x y f ↔ Rd_entry_d x.val y.val f.val := by
   let ρ : Env L[Z,src] 3 := ⟨fun j => [x,y,f].get j,fun _ => f⟩
   let a : Term 3 := .bound 0
@@ -85,17 +72,17 @@ private theorem il_entry_image_l (x y f : (L[Z,src]).Domain) :
     ((smem_delta_image_l I src tr (rd_entry0_delta_l a b g) ρ).trans (rd_entry0_sat_l Z.1 _ a b g))
 
 /-- 有界替换的实际图属于大模型，且保持原来已落在小模型的全部行。 -/
-theorem il_bound_member_l (kp : (L[Z,src]).Models KP) {κ A f z : M.Domain}
+theoremₛ il_bound_member_l (kp : (L[Z,src]).Models KP) {κ A f z}
     (kN : M.mem κ N) (aN : M.mem A N) (fN : M.mem f N)
-    (hf : Fn0_d κ N f) (zA : M.mem z A) :
+    (hf : Fn0_d κ N f) (zA) :
     ∃ g, M.mem g N ∧ Fn0_d κ A g ∧ ∀ i y, M.mem y A → Rd_entry_d i y f → Rd_entry_d i y g := by
   let k : (L[Z,src]).Domain := ⟨κ,kN⟩
   let a : (L[Z,src]).Domain := ⟨A,aN⟩
   let F : (L[Z,src]).Domain := ⟨f,fN⟩
   let v : (L[Z,src]).Domain := ⟨z,tr A aN z zA⟩
   -- 实际值域由两次并集界定，故它本身有大模型内部的有界容器。
-  obtain_dep ⟨B,ub⟩ := KP.exists_union kp F
-  obtain_dep ⟨C,uc⟩ := KP.exists_union kp B
+  obtainₛ B, ub := ⟪⋃F⟫
+  obtainₛ C, uc := ⟪⋃B⟫
   have fC : Fn0_d κ C.val f := hf.retarget_l (fun i y iy => by
     have yN := (hf.bound_l iy).2
     obtain_dep ⟨p,hp,pf⟩ := iy
@@ -118,13 +105,13 @@ theorem il_bound_member_l (kp : (L[Z,src]).Models KP) {κ A f z : M.Domain}
     (agree i' y' ((smem_member_l I src.1 src.2 y' a).mpr hy) ((il_entry_image_l Z src tr i' y' F).mpr iy))
 
 /-- 常值代表在原传递源内部由 κ 与一元集的积给出。 -/
-theorem il_const_member_l (kp : (L[Z,src]).Models KP) {κ x A : M.Domain}
-    (kN : M.mem κ N) (xN : M.mem x N) (xA : M.mem x A) :
+theoremₛ il_const_member_l (kp) {κ x A}
+    (kN) (xN : M.mem x N) (xA : M.mem x A) :
     ∃ f, M.mem f N ∧ Fn0_d κ A f ∧ ∀ i, M.mem i κ → Rd_entry_d i x f := by
   let k : (L[Z,src]).Domain := ⟨κ,kN⟩
   let a : (L[Z,src]).Domain := ⟨x,xN⟩
-  obtain_dep ⟨s,sing⟩ := KP.exists_singleton kp a
-  obtain_dep ⟨f,prod⟩ := KP.kprod_exists_l kp k s
+  obtainₛ s, sing := ⟪{a}⟫
+  obtainₛ f, prod := ⟪k ×ₖ s⟫
   have row i : (L[Z,src]).mem i k → Rd_entry_d i a f := by
     intro hi
     obtain_dep ⟨p,hp⟩ := (kp_pair_l kp).total i a
@@ -155,7 +142,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 每个大模型稠密集先与实际条件域求交。同一个小模型滤子已经命中这个交集。 -/
-theorem il_generic_l {D N d S Q T U : M.Domain}
+theoremₛ il_generic_l {D N d S Q T U}
     (trN : M.TransitiveSet N) (dN : M.mem D N) (qD : M.mem Q D)
     (dst : Smem_d I d N S) (kpN : (smdl_structure_l I (R := S) dst.1.2.1).Models KP)
     (subsets : ∀ A, M.mem A N → M.MemberSubset A Q → M.mem A D)
@@ -166,7 +153,7 @@ theorem il_generic_l {D N d S Q T U : M.Domain}
   refine ⟨g.proper,g.inhabited,g.upward,g.directed,?_⟩
   intro p pu A aN dense
   let a : L.Domain := ⟨A,aN⟩
-  obtain_dep ⟨B,hB⟩ := KP.intersection_exists_d kpN a q
+  obtainₛ B, hB := ⟪z ∈ a | z ∈ q⟫
   have cut x : M.mem x B.val ↔ M.mem x A ∧ M.mem x Q := by
     constructor
     · intro h
@@ -183,10 +170,10 @@ theorem il_generic_l {D N d S Q T U : M.Domain}
   exact ⟨r,ru,((cut r).mp rb).1⟩
 
 /-- 以实际包含为序的泛型集直接提供约化幂所需的滤基。 -/
-theorem il_filter_base_l {κ Q T U D : M.Domain} (κQ : M.mem κ Q)
+theoremₛ il_filter_base_l {κ Q T U D} (κQ : M.mem κ Q)
     (bound : ∀ p, M.mem p Q → M.MemberSubset p κ)
     (order : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (g : Gset_d Q T Q D U) : FilterZF.Base_d (ℳ := M) κ U := by
+    (g) : FilterZF.Base_d (ℳ := M) κ U := by
   have up p hp := bound p (g.proper p hp).1
   obtain ⟨p₀,hp₀⟩ := g.inhabited
   have top := g.upward p₀ κ hp₀ κQ ((order p₀ κ).mpr ⟨(g.proper p₀ hp₀).1,κQ,up p₀ hp₀⟩)
@@ -196,17 +183,13 @@ theorem il_filter_base_l {κ Q T U D : M.Domain} (κQ : M.mem κ Q)
 
 /-- 用同一滤子构造两份实际函数商。保留代表图的单射，满到大商中
     小模型常值类的全部前驱。原始商无需预先良基。 -/
-theorem il_successor_raw_l {κ D N c R d S Q T U : M.Domain}
-    (trD : M.TransitiveSet D) (trN : M.TransitiveSet N) (dN : M.mem D N) (κD : M.mem κ D)
-    (src : Smem_d I c D R) (dst : Smem_d I d N S)
+theoremₛ il_successor_raw_l {κ D N c R d S Q T U}
+    (trD : M.TransitiveSet D) (trN dN) (κD : M.mem κ D)
+    (src : Smem_d I c D R) (dst)
     (kpD : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (kpN : (smdl_structure_l I (R := S) dst.1.2.1).Models KP)
+    (kpN)
     (closed : ∀ f, M.mem f N → M.IsSetFunctionFromTo I f κ D → M.mem f D)
-    (qD : M.mem Q D) (κQ : M.mem κ Q)
-    (subsets : ∀ A, M.mem A N → M.MemberSubset A Q → M.mem A D)
-    (bound : ∀ p, M.mem p Q → M.MemberSubset p κ)
-    (order : ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    (g : Gset_d Q T Q D U) :
+    (qD κQ subsets bound order g) :
     Gset_d Q T Q N U ∧ ∃ F G a b p q B C R₀ S₀ j m,
       (∀ f, M.mem f F ↔ M.mem f D ∧ Fn0_d κ D f) ∧
       (∀ f, M.mem f G ↔ M.mem f N ∧ Fn0_d κ N f) ∧
@@ -230,24 +213,19 @@ theorem il_successor_raw_l {κ D N c R d S Q T U : M.Domain}
   have incl : M.MemberSubset F G := fun f hf => by
     obtain_dep ⟨h,ff⟩ := (small f).mp hf
     exact (large f).mpr ⟨sub f h,ff.mono_target_l sub⟩
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
-  let φ : BinarySchema 0 := BinarySchema.identityValue
-  have read x y : φ.denote ρ x y ↔ x = y := Formula.denote_identityValue_iff Z.1 ρ x y
-  obtain_dep ⟨e,ef,es⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := G)
-    (fun x _ => ⟨x,(read x x).mpr rfl⟩)
-    (fun x _ y z hy hz => ((read x y).mp hy).symm.trans ((read x z).mp hz))
-    (fun x y hx hy => ((read x y).mp hy) ▸ incl x hx)
+  obtainₛ e, ef, es := ⟪x ∈ F ↦ y ∈ G | x = y⟫ using I
+  case bound => exact fun x y hx hy => hy ▸ incl x hx
   have eq {f g} (hf : M.mem f F) : Rp_eq_d D U f g ↔ Rp_eq_d N U f g := by
     refine exists_congr fun A => and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun _ => ?_
     exact ⟨fun ⟨x,hx,hf,hg⟩ => ⟨x,sub x hx,hf,hg⟩,
       fun ⟨x,_,h,hg⟩ => ⟨x,((rp.map.functions f hf).bound_l h).2,h,hg⟩⟩
   obtain_dep ⟨j,ji,lift⟩ := rp_lift_exists_l I Z base base rp.map rq.map ef (fun f g f' g' u v => by
-    have a := (read f f').mp ((es f f').mp u).2
-    have b := (read g g').mp ((es g g').mp v).2
+    have a := ((es f f').mp u).2
+    have b := ((es g g').mp v).2
     subst f'; subst g'
     exact eq (ef.input_mem_of_pairMember u))
   have row f x y (fx : Rd_entry_d f x p) (fy : Rd_entry_d f y q) : Rd_entry_d x y j :=
-    lift f f x y ((es f f).mpr ⟨rp.map.projection.input_mem_of_pairMember fx,(read f f).mpr rfl⟩) fx fy
+    lift f f x y ((es f f).mpr ⟨rp.map.projection.input_mem_of_pairMember fx,rfl⟩) fx fy
   have rep x x' (xx : Rd_entry_d x x' j) : ∃ f, Rd_entry_d f x p ∧ Rd_entry_d f x' q := by
     obtain_dep ⟨f,fx⟩ := (rp.map.range x).mp (ji.1.input_mem_of_pairMember xx)
     obtain_dep ⟨y,_,fy⟩ := rq.map.projection.2.2 f (incl f (rp.map.projection.input_mem_of_pairMember fx))

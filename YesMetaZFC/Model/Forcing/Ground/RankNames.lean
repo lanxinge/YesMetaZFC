@@ -13,15 +13,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 /-- 不可达秩内的全部扩张集合由地面同秩名字给出。
     在扩张内部选取每个成员的最小代表秩，正则性使这些秩有界。
     规范化使用这个实际有界名字池，因而也得到低秩地面代表。 -/
-theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
+theoremₛ rank_name_cover_l {ω δ X B R z b}
     (hw : M.IsOmega ω) (above : M.mem ω δ)
     (reg : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ)
     (ground : V_d I δ X) (low : M.mem B X) (O : Cond_order_d M B R z)
-    {G : M.Domain → Prop} (g : Generic_d M B R z G) (gb : G b)
+    {G} (g : Generic_d M B R z G) (gb : G b)
     (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z B R z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R z G t (e a))
-    {Y : (extension_l M Z B R z G).Domain}
+    {Y}
     (rank : V_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (e δ) Y) :
     ∀ x, (extension_l M Z B R z G).mem x Y →
       ∃ τ, M.mem τ X ∧ Qval_d M B R z G τ x := by
@@ -35,11 +35,8 @@ theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
   obtain_dep ⟨rL,sL⟩ := small_inaccessible_l CM hw above small μδ reg strong O g gb e ei ef ec
   have wL := (image_member_l e ei ef).mpr above
   have hwE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
-  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
   let ξ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
-  obtain_dep ⟨K,ks⟩ := ZF.separation_exists_d Z φ ξ X
-  have km t : M.mem t K ↔ M.mem t X ∧ Name_d M B t :=
-    (ks t).trans (and_congr_right fun _ => readₛ name_sat_l M Z.1 ..)
+  obtainₛ K, km := ⟪t ∈ X | Name_d(B, t)⟫
   have kS : Supp_d M B K := by
     intro t ht p hp
     obtain_dep ⟨S,tS,sS⟩ := ((km t).mp ht).2
@@ -109,10 +106,10 @@ theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
     obtain_dep ⟨β,βL,bound⟩ := ZF.ord_range_bound_l J ZE rL μL small hf
     obtain ⟨ν,νL,rfl⟩ := (ef δ β).mp βL
     obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z (reg.isCardinal.1.mem νL)
-    obtain_dep ⟨L,ls⟩ := KP.intersection_exists_d (ZF.modelsKP Z) K V
-    obtain_dep ⟨H,hs⟩ := KP.exists_singleton (ZF.modelsKP Z) b
-    obtain_dep ⟨T,ts⟩ := ZF.exists_cartesianProduct Z I L H
-    obtain_dep ⟨S,ss⟩ := KP.exists_insert (ZF.modelsKP Z) K T
+    obtainₛ L, ls := ⟪z ∈ K | z ∈ V⟫
+    obtainₛ H, hs := ⟪{b}⟫
+    obtainₛ T, ts := ⟪L × H⟫ using I
+    obtainₛ S, ss := ⟪K ∪ {T}⟫
     have tS : M.mem T S := (ss T).mpr (.inr rfl)
     have sS : Supp_d M B S := by
       intro σ hσ p hp
@@ -132,7 +129,7 @@ theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
       exact (qval_mem_l O Z g tv).mpr
         ⟨t,b,⟨p,pair,(ts p).mpr ⟨t,(ls t).mpr ⟨tk,tV⟩,b,(hs b).mpr rfl,pair⟩⟩,gb,ty⟩
     obtain_dep ⟨q,nq,_,source,qx⟩ := normalize_name_l O Z g sS tS sx tv sub
-    obtain_dep ⟨P,products⟩ := ZF.exists_cartesianProduct Z I V B
+    obtainₛ P, products := ⟪V × B⟫ using I
     have vX := ZF.v_mem_l I Z rV ground νL
     have pX := ZF.v_product_mem_l I Z ground reg.isLimitOrdinal vX low products
     obtain_dep ⟨U,qu,su⟩ := nq
@@ -142,12 +139,7 @@ theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
       obtain_dep ⟨t,tl,d',_,pair''⟩ := (ts p').mp hp'
       exact (products p).mpr ⟨a,(kpair_injective_l M pair' pair'').1.symm ▸ ((ls t).mp tl).2,c,hc,pair⟩)
     exact ⟨q,(km q).mpr ⟨qX,U,qu,su⟩,qx⟩
-  let α : UnarySchema 2 := {code := closedₛ .neg (.existsE (rd_entry0_m .newest (.bound 1) (.bound 2)))}
-  obtain_dep ⟨U,us⟩ := ZF.separation_exists_d ZE α ρ Y
-  have missing x : E.mem x U ↔ E.mem x Y ∧ ¬ ∃ t, Entry_d E t x D := by
-    rw [us x]
-    simp only [schema_read, α,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,rd_entry0_sat_l ZE.1]
-    rfl
+  obtainₛ U, missing := ⟪x ∈ Y | ¬ ∃ t, entry_sat_l(t, x, D)⟫
   intro x hx
   apply Classical.byContradiction
   intro no

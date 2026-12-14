@@ -22,7 +22,7 @@ structure Dj_column_d (I : kpair_convention_l.Interpretation M) (α Q G K b Y d 
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z v → Rd_entry_d x z u
   critical : ∀ i a f, Rd_entry_d i a K → Rd_entry_d i f P → Rd_entry_d a b f
 
-theorem dj_linear_order_read_l (k : M.Models KP) {α L i j : M.Domain} (h : It_order_d α L)
+theoremₛ dj_linear_order_read_l (k : M.Models KP) {α L i j} (h : It_order_d α L)
     (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L) :
     Rd_entry_d i j L ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) := by
   refine ⟨fun ij => ⟨(h.bound i j ij).1, (h.bound i j ij).2, h.forward i j ij⟩, ?_⟩
@@ -34,12 +34,12 @@ theorem dj_linear_order_read_l (k : M.Models KP) {α L i j : M.Domain} (h : It_o
       · exact (KP.mem_irrefl_d k _ ij).elim
       · exact (KP.mem_irrefl_d k _ ((h.ordinal.mem hi).transitive j ji' i ij)).elim
 
-theorem dj_diagram_order_l {I : kpair_convention_l.Interpretation M} (k : M.Models KP) {α L Q G K i j : M.Domain}
+theoremₛ dj_diagram_order_l {I} (k) {α L Q G K i j}
     (a : Dj_lim_diagram_d I α L Q G K) :
     Rd_entry_d i j L ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) :=
   dj_linear_order_read_l k a.relation.order a.linear
 
-theorem dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P : M.Domain}
+theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
     (old : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K)
     (next : Dj_stage_d b Y V) (cut : Ra_cut_d V Y B) (target : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)
     (col : Dj_column_d (kp_pair_l (ZF.modelsKP Z)) α Q G K b Y d S P target.1) :
@@ -154,8 +154,8 @@ theorem dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P : M.Doma
     · exact Or.inr ((lin j i).mpr ⟨hj, hi, Or.inr ji⟩)
   exact ⟨β, U, Q', G', K', e, hβ, ⟨rel, linear, kf.2.1, kf.2.2, source, typed, critical⟩, qs, ks, gs, es⟩
 
-theorem dj_limit_column_l (Z : M.Models ZF) {α L Q G K b Y V P : M.Domain}
-    (old : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K) (ne : ∃ i, M.mem i α)
+theoremₛ dj_limit_column_l (Z) {α L Q G K b Y V P}
+    (old) (ne : ∃ i, M.mem i α)
     (succ : Dj_limit_succ_d α L Q G K b Y V P) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ d W, ∃ target : Spred_d I d Y V W, Dj_stage_d b Y V ∧ Dj_column_d I α Q G K b Y d W P target.1 := by

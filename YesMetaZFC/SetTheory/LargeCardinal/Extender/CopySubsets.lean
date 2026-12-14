@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a a' f f' Z Z' : M.Domain}
+theoremₛ Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a a' f f' Z Z'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hσ : Smap_d I ω c d X Y σ)
     (theory : Sc_theory_d I ω Y S) (hωX : M.mem ω X) (hmω : M.mem m ω)
@@ -85,9 +85,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_copy_subsets_l
-    {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S X' R' N R₀ N' R₁ c d b b' π σ F F'
-      J O Z A p T V q c₀ C W J' O' Z' A' p' T' V' q' c₁ C' W' P Rₚ o P' Rₚ' o' B₁ R₁' b₁ g g' k : M.Domain}
+theoremₛ ep_copy_subsets_l
+    {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S X' R' N R₀ N' R₁ c d b b' π σ F F' J O Z A p T V q c₀ C W J' O' Z' A' p' T' V' q' c₁ C' W' P Rₚ o P' Rₚ' o' B₁ R₁' b₁ g g' k}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K' Y S)
     (ambient : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₂ X' R') (inside : M.MemberSubset Y X')
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K₀ N R₀) (owner' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' K₁ N' R₁)

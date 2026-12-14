@@ -132,21 +132,21 @@ derive_theory_subset natural_exponentiation_bound_theory ⊆ natural_addition_bo
 
 /-! ## 配数坐标严格下降合同 -/
 
-private theorem natural_godel_pairing_coordinate_bound_axiom_derives :
+private theoremₛ natural_godel_pairing_coordinate_bound_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_addition_bound_theory]
       Formula.fromSentence natural_godel_pairing_coordinate_bound_axiom :=
   FirstOrder.Derives.theory_axiom (by
     exact Or.inr (Or.inr (Or.inr (Or.inl rfl))))
 
-private theorem natural_le_lt_transitivity_axiom_derives :
+private theoremₛ natural_le_lt_transitivity_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_addition_bound_theory]
       Formula.fromSentence natural_le_lt_transitivity_axiom :=
   FirstOrder.Derives.theory_axiom (by
     exact Or.inr (Or.inr (Or.inl rfl)))
 
 /-- 自然数的“后继内成员 + 严格成员”传递律可在开放上下文中直接实例化。 -/
-theorem natural_le_lt_transitivity_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ natural_le_lt_transitivity_instance_derives
+    {free} {Γ}
     (point middle upper : SetOpenTerm free) :
     Γ ⊢ₘ[natural_addition_bound_theory]
       natural_le_lt_transitivity_instance point middle upper := by
@@ -162,8 +162,8 @@ theorem natural_le_lt_transitivity_instance_derives
     hInstance
 
 /-- 配数坐标界可在任意开放上下文中直接实例化。 -/
-theorem natural_godel_pairing_coordinate_bound_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ natural_godel_pairing_coordinate_bound_instance_derives
+    {free} {Γ}
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[natural_addition_bound_theory]
       natural_godel_pairing_coordinate_bound_instance left right := by
@@ -178,9 +178,9 @@ theorem natural_godel_pairing_coordinate_bound_instance_derives
     natural_godel_pairing_coordinate_bound_instance] using hInstance
 
 /-- 两个自然数坐标都严格小于带后继外壳的配数节点。 -/
-theorem natural_godel_pairing_coordinates_lt_node
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+theoremₛ natural_godel_pairing_coordinates_lt_node
+    .. {Γ}
+    (left right)
     (hLeft : Γ ⊢ₘ[natural_addition_bound_theory] left ∈ₘ ωₘ)
     (hRight : Γ ⊢ₘ[natural_addition_bound_theory] right ∈ₘ ωₘ) :
     Γ ⊢ₘ[natural_addition_bound_theory]

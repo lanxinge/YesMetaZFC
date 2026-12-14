@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.PartialFunction
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意坐标集上有限部分函数的可数链条件
 
@@ -22,7 +22,7 @@ set_predicate fn_antichain_native_d / fn_antichain_m[𝒞] (A) in M using I sati
 noncomputable def Fn_bounded_d (X Y n A : M.Domain) : Prop :=
   (∀ p, M.mem p A → Pfn_d I X Y p ∧ M.CardinalLessOrEqual I p n) ∧ Fn_antichain_d I A
 
-theorem fn_antichain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A : Term n) :
+theoremₛ fn_antichain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A : Term n) :
     Formula.satisfies ρ (fn_antichain_m 𝒞 A) ↔ Fn_antichain_d I (A.eval ρ) := by
   simp only [fn_antichain_m, Fn_antichain_d, Formula.satisfies_forallMem_iff,
     Formula.satisfies_imp_iff, agree_sat_l I hE, Formula.satisfies_extensionalEq_iff_eq hE,
@@ -33,7 +33,7 @@ set_predicate fn_bounded_native_d / fn_bounded_m[𝒞] (X Y k A) in M using I sa
   ⟪(∀ x4 ∈ A, Pfn_d(X, Y, x4) ∧ Formula.satisfies_cardinalLessOrEqual_iff(x4, k)) ∧
     fn_antichain_sat_l(A)⟫
 
-theorem fn_bounded_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X Y k A : Term n) :
+theoremₛ fn_bounded_sat_l (hE) .. (ρ) (X Y k A : Term n) :
     Formula.satisfies ρ (fn_bounded_m 𝒞 X Y k A) ↔ Fn_bounded_d I (X.eval ρ) (Y.eval ρ) (k.eval ρ) (A.eval ρ) := by
   simp only [fn_bounded_m, Fn_bounded_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     pfn_sat_l I hE, Formula.satisfies_cardinalLessOrEqual_iff I hE, fn_antichain_sat_l I hE,
@@ -43,33 +43,20 @@ namespace ZFC
 variable (hZFC : M.Models ZFC) {ω X Y : M.Domain} (hω : M.IsOmega ω)
 include hZFC hω
 
-private theorem subsingleton_countable_l {A} (hA : ∀ p q, M.mem p A → M.mem q A → p = q) :
+private theoremₛ subsingleton_countable_l {A} (hA : ∀ p q, M.mem p A → M.mem q A → p = q) :
     M.CardinalLessOrEqual I A ω := by
-  let hZF := models_zf_l hZFC
   obtain_dep ⟨e, _, he⟩ := hω.1.1
-  let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
-  apply ZF.exists_setInjectionFromTo_of_denote hZF I BinarySchema.constantValue ρ
-  · exact fun _ _ => ⟨e, (Formula.denote_constantValue_iff hZF.1 ρ _ _).mpr rfl⟩
-  · exact fun x _ y z hy hz => ((Formula.denote_constantValue_iff hZF.1 ρ x y).mp hy).trans
-      ((Formula.denote_constantValue_iff hZF.1 ρ x z).mp hz).symm
-  · exact fun x y _ hy => (Formula.denote_constantValue_iff hZF.1 ρ x y).mp hy ▸ he
-  · exact fun p q _ hp hq _ _ => hA p q hp hq
+  obtainₛ f, hf, _edge := ⟪x ∈ A ↦ y ∈ ω | y = e⟫ using I
+  exact ⟨f, hf, fun p q _ h k => hA p q (hf.input_mem_of_pairMember h) (hf.input_mem_of_pairMember k)⟩
 
 /-- 固定内部有限大小界的部分函数反链可数。 -/
-theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
+theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
     ∀ n, M.mem n ω → ∀ A, Fn_bounded_d I X Y n A → M.CardinalLessOrEqual I A ω := by
   let hZF := models_zf_l hZFC
-  let ρ : Env M 3 := ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push Y).push ω
-  let φ : UnarySchema 3 := {
-    code := closedₛ .forallE (.imp (fn_bounded_m 𝒞 (.bound 4) (.bound 3) (.bound 1) .newest)
-      (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 2))) }
-  have hφ n : φ.denote ρ n ↔ ∀ A, Fn_bounded_d I X Y n A → M.CardinalLessOrEqual I A ω := by
-    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      fn_bounded_sat_l I hZF.1, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
-    rfl
   apply hω.induction (fun n => ∀ A, Fn_bounded_d I X Y n A → M.CardinalLessOrEqual I A ω)
-  · obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ ω
-    exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => hφ n)⟩
+  · obtainₛ D, hD := ⟪n ∈ ω |
+      ∀ y, fn_bounded_sat_l(X, Y, n, y) → Formula.satisfies_cardinalLessOrEqual_iff(y, ω)⟫ using I
+    exact ⟨D, hD⟩
   · intro n hn A hA
     have he p (hp : M.mem p A) : ∀ x, ¬ M.mem x p := by
       obtain_dep ⟨f, hf⟩ := (hA.1 p hp).2
@@ -86,7 +73,7 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
       · obtain_dep ⟨s', hs', hsω⟩ := hω.1.2 n hn
         have hsω : M.mem s ω := (Structure.SuccessorOf.eq hZF.1 hs hs').symm ▸ hsω
         have hpω := ZF.finite_countable_l I hZF hω ⟨s, hsω, (hA p hp).2⟩
-        obtain_dep ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I p Y
+        obtainₛ J, hJ := ⟪p × Y⟫ using I
         have hj := ZF.countable_product_l I hZF hω hpω hY hJ
         let ψ : BinarySchema 0 := {
           code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
@@ -161,14 +148,14 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
     · exact subsingleton_countable_l I hZFC hω (fun p _ hp _ => False.elim (hA0 ⟨p, hp⟩))
 
 /-- 任意坐标集、可数值集的有限部分函数满足模型内部可数链条件。 -/
-theorem fn_ccc_l (hY : M.CardinalLessOrEqual I Y ω) {A}
+theoremₛ fn_ccc_l (hY) {A}
     (hA : ∀ p, M.mem p A → Fn_d I ω X Y p) (ha : Fn_antichain_d I A) : M.CardinalLessOrEqual I A ω := by
   let hZF := models_zf_l hZFC
   let φ : BinarySchema 0 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
   have hφ n p : φ.denote ρ n p ↔ M.CardinalLessOrEqual I p n :=
     readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 ((ρ.push n).push p) .newest (.bound 1)
-  obtain_dep ⟨f, hf⟩ := ZF.exists_identityBijection hZF I ω
+  obtainₛ f, hf := ⟪idₛ(ω)⟫ using I
   apply countable_cover_l I hZFC hω φ ρ ⟨f, hf.1⟩
   · intro n hn D hD
     apply fn_bounded_countable_l I hZFC hω hY n hn D

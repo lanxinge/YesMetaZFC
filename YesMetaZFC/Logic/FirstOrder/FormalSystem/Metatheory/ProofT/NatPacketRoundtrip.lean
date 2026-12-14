@@ -6,12 +6,12 @@ namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket
 
 noncomputable def packBytes (bytes : List Nat) : Nat := bytes.foldr (fun byte rest => byte + 256 * rest) 1
 
-theorem packBytes_pos (bytes : List Nat) : 0 < packBytes bytes := by
+theoremₛ packBytes_pos (bytes : List Nat) : 0 < packBytes bytes := by
   induction bytes with
   | nil => decide
   | cons byte tail ih => simp only [packBytes, List.foldr_cons] at *; omega
 
-theorem readBytes_pack (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256) (acc : List Nat) :
+theoremₛ readBytes_pack (bytes) (hBytes : ∀ b ∈ bytes, b < 256) (acc : List Nat) :
     readBytes (packBytes bytes) acc = some (acc.reverse ++ bytes) := by
   induction bytes generalizing acc with
   | nil =>
@@ -30,7 +30,7 @@ theorem readBytes_pack (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256) (a
       rw [ih (fun b h => hBytes b (by simp [h]))]
       simp
 
-theorem varint_bytes (n : Nat) : ∀ b ∈ varint n, b < 256 := by
+theoremₛ varint_bytes (n : Nat) : ∀ b ∈ varint n, b < 256 := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
       rw [varint]
@@ -43,7 +43,7 @@ theorem varint_bytes (n : Nat) : ∀ b ∈ varint n, b < 256 := by
         · have := Nat.mod_lt n (by decide : 0 < 128); omega
         · exact ih (n / 128) (Nat.div_lt_self (by omega) (by decide)) b hb
 
-theorem readTokens_varint (n : Nat) (rest : List Nat) (value scale : Nat) (acc : List Nat)
+theoremₛ readTokens_varint (n) (rest : List Nat) (value scale : Nat) (acc)
     (hCanonical : scale ≠ 1 → n ≠ 0) :
     readTokens (varint n ++ rest) value scale acc =
       readTokens rest 0 1 ((value + n * scale) :: acc) := by
@@ -73,7 +73,7 @@ theorem readTokens_varint (n : Nat) (rest : List Nat) (value scale : Nat) (acc :
             _ = _ := by rw [hn]
         rw [he]
 
-theorem readTokens_flatMap (tokens : List Nat) (acc : List Nat) :
+theoremₛ readTokens_flatMap (tokens : List Nat) (acc) :
     readTokens (tokens.flatMap varint) 0 1 acc = some (acc.reverse ++ tokens) := by
   induction tokens generalizing acc with
   | nil =>
@@ -86,11 +86,11 @@ theorem readTokens_flatMap (tokens : List Nat) (acc : List Nat) :
       rw [ih]
       simp
 
-theorem weight_pos (tree : Tree) : 0 < tree.weight := by
+theoremₛ weight_pos (tree : Tree) : 0 < tree.weight := by
   cases tree; simp only [Tree.weight]; omega
 
 mutual
- theorem treeTokens_length (tree : Tree) : (treeTokens tree).length = 2 * tree.weight := by
+ theoremₛ treeTokens_length (tree) : (treeTokens tree).length = 2 * tree.weight := by
   cases tree with
   | node tag children =>
       rw [treeTokens]
@@ -98,7 +98,7 @@ mutual
       omega
  termination_by structural tree
 
- theorem forestTokens_length (trees : List Tree) :
+ theoremₛ forestTokens_length (trees : List Tree) :
      (trees.flatMap treeTokens).length = 2 * (trees.map Tree.weight).sum := by
   cases trees with
   | nil => rfl
@@ -110,7 +110,7 @@ mutual
 end
 
 mutual
- theorem readTree_treeTokens (tree : Tree) (rest : List Nat) (fuel : Nat)
+ theoremₛ readTree_treeTokens (tree rest) (fuel : Nat)
      (hFuel : 2 * tree.weight ≤ fuel) :
      readTree fuel (treeTokens tree ++ rest) = some (tree, rest) := by
   cases tree with
@@ -124,7 +124,7 @@ mutual
           rfl
  termination_by structural tree
 
- theorem readForest_treeTokens (trees : List Tree) (rest : List Nat) (fuel : Nat)
+ theoremₛ readForest_treeTokens (trees rest fuel)
      (hFuel : 2 * (trees.map Tree.weight).sum + 1 ≤ fuel) :
      readForest fuel trees.length (trees.flatMap treeTokens ++ rest) = some (trees, rest) := by
   cases trees with
@@ -144,7 +144,7 @@ mutual
 end
 
 /-- 任意有限原始树均能从其自然数编码完整恢复。 -/
-@[simp] theorem decode_encode (tree : Tree) : decode (encode tree) = some tree := by
+@[simp] theoremₛ decode_encode (tree) : decode (encode tree) = some tree := by
   unfold decode encode
   change (do
     let bytes ← readBytes (packBytes ((1 :: treeTokens tree).flatMap varint)) []

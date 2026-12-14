@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.EM.Indiscernibles
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.LargeMeasureOrder
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 
 /-! # 从实际不可分辨集构造源公式蓝图
 
@@ -25,22 +25,18 @@ set_predicate Bp_set_d / bp_set_m (ω c X B u H J D) in M using I :=
   ⟪∀ j, j ∈ D ↔ j ∈ J ∧ bp_truth_sat_l(ω, c, X, B, u, H, j)⟫
 
 
-theorem bp_exists_l (hZF : M.Models ZF) (ω c X B u H J : M.Domain) :
+theoremₛ bp_exists_l (hZF : M.Models ZF) (ω c X B u H J : M.Domain) :
     ∃ D, Bp_set_d I ω c X B u H J D := by
-  let ρ : Env M 6 := ⟨Fin.cases H (Fin.cases u (Fin.cases B (Fin.cases X
-    (Fin.cases c (fun _ => ω))))), fun _ => ω⟩
-  let φ : UnarySchema 6 := {
-    code := closedₛ bp_truth_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ J
-  exact ⟨D, fun j => (hD j).trans (and_congr_right fun _ => readₛ bp_truth_sat_l I hZF.1 ..)⟩
+  obtainₛ D, hD := ⟪j ∈ J | Bp_truth_d(ω, c, X, B, u, H, j)⟫ using I
+  exact ⟨D, hD⟩
 
-theorem Bp_set_d.unique_l (hE : Extensional M) {ω c X B u H J D E : M.Domain}
+theoremₛ Bp_set_d.unique_l (hE : Extensional M) {ω c X B u H J D E}
     (h : Bp_set_d I ω c X B u H J D) (g : Bp_set_d I ω c X B u H J E) : D = E :=
   hE.eq_of_same_members D E fun j => (h j).trans (g j).symm
 
 /-- 一个实际递增元组就完整读取蓝图；没有假设项等号或成员关系已经正确。 -/
-theorem Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s : M.Domain}
-    (h : Bp_set_d I ω c X B u H J D) (ind : Mc_indiscernible_d I ω c X B u H)
+theoremₛ Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s}
+    (h) (ind : Mc_indiscernible_d I ω c X B u H)
     (hj : M.mem j J) (task : Mc_task_d I j a n p) (ha : Sformula_d I ω a l F r)
     (hn : M.mem n ω) (hm : M.mem m ω) (hp : Fn0_d m B p)
     (hs : Fn0_d n H s) (hi : M.IsIncreasingOrdinalSequence I s n) :
@@ -55,12 +51,9 @@ theorem Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s : M.Domain}
     balance [Iff.mp _ truth, ind]
 
 /-- 蓝图在任意实际拼接完整赋值上读取源语言真值，取值图 K 不出现在结论中。 -/
-theorem Bp_set_d.assignment_l (hZF : M.Models ZF)
-    {ω c X B u H J D j a n p l F r m s k q f : M.Domain}
-    (hω : M.IsOmega ω) (h : Bp_set_d I ω c X B u H J D)
-    (ind : Mc_indiscernible_d I ω c X B u H) (hj : M.mem j J) (task : Mc_task_d I j a n p)
-    (ha : Sformula_d I ω a l F r) (hn : M.mem n ω) (hm : M.mem m ω)
-    (hp : Fn0_d m B p) (hs : Fn0_d n H s) (hi : M.IsIncreasingOrdinalSequence I s n)
+theoremₛ Bp_set_d.assignment_l (hZF)
+    {ω c X B u H J D j a n p l F r m s k q f}
+    (hω : M.IsOmega ω) (h ind hj task ha hn hm hp hs hi)
     (hk : M.mem k ω) (hadd : M.IsOrdinalAddition I k n m)
     (hq : M.IsSetFunctionFromTo I q k X) (hpre : M.IsRestrictionOf I s q n)
     (tail : Fs_tail_d I n m q p) (fill : Senv_fill_d I ω u k q f)
@@ -78,7 +71,7 @@ variable {M : Structure.{u}} (hM : M.Models ZFDC)
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))
 
 /-- 原可测见证实际产生规范公式任务域、不可分辨集及其蓝图集合。 -/
-theorem bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Interpretation M)
+theoremₛ bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Interpretation M)
     {ω κ μ : M.Domain} (hω : M.IsOmega ω) (hm : Measurable_d K κ)
     (hμκ : M.mem μ κ) (hμ : M.IsInfiniteCardinal I ω μ)
     (c X B u : M.Domain) (bound : M.CardinalLessOrEqual I B μ) :

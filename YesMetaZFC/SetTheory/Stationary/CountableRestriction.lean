@@ -24,7 +24,7 @@ variable {ω η V W Q P R : M.Domain} {G : M.Domain → Prop}
 include hω limit rank small large sub order generic
 
 /-- 共同加强由低支撑的真实平稳交迹产生，而非假设低塔继承有向性。 -/
-theorem ct_restriction_common_l {a b : M.Domain} (ha : M.mem a Q) (hb : M.mem b Q)
+theoremₛ ct_restriction_common_l {a b} (ha : M.mem a Q) (hb : M.mem b Q)
     (ga : G a) (gb : G b) : ∃ c, M.mem c Q ∧ G c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
   obtain_dep ⟨d,gd,da,db⟩ := ft_generic_common_l order generic ga gb
   obtain_dep ⟨c,hc,dc,ca,cb⟩ := ct_common_refine_l I hZF hω limit rank ((small a).mp ha) ((small b).mp hb)
@@ -57,7 +57,7 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 include hω rank carrier order generic measurable hE inj full quot iso
 
 /-- 真实低塔及其实际限制迹在同一个 P 中取得，保留全部滤子运算。 -/
-theorem fe_countable_trace_l {η W : M.Domain} (hη : M.mem η m) (limit : M.IsLimitOrdinal η)
+theoremₛ fe_countable_trace_l {η W} (hη : M.mem η m) (limit : M.IsLimitOrdinal η)
     (rankW : V_d I η W) : ∃ Q S,
     Ct_carrier_d I ω W Q ∧
     (∀ a b, Entry_d M a b S ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) ∧

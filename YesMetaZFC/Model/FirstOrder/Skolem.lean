@@ -55,14 +55,14 @@ noncomputable def rules_m (F : Skolem_m ℳ) : RuleFamily_l ℳ.Carrier (SkolemI
 noncomputable def Closed_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Prop :=
   F.rules_m.Closed_l A
 
-private theorem values_mem_m {A : ∀ s, ℳ.Carrier s → Prop} {ss}
+private theoremₛ values_mem_m {A : ∀ s, ℳ.Carrier s → Prop} {ss}
     (ts : Values (fun s => {a // A s a}) ss) {s} (i : Variable ss s) :
     A s (valuesAssignment (M := ℳ) (ts.map (fun _ a => a.val)) i) := by
   induction i with
   | here => cases ts with | cons a _ => exact a.property
   | there i ih => cases ts with | cons _ ts => exact ih ts
 
-theorem witness_mem_m (F : Skolem_m ℳ) {A : ∀ s, ℳ.Carrier s → Prop}
+theoremₛ witness_mem_m (F : Skolem_m ℳ) {A}
     (hA : F.Closed_m A) {b f s} (φ : Formula σ (s :: b) f) (ρ : Env ℳ b f)
     (hρ : (∀ {t} (i : Variable b t), A t (ρ.boundVal i)) ∧
       (∀ {t} (i : Variable f t), A t (ρ.freeVal i)))
@@ -70,8 +70,8 @@ theorem witness_mem_m (F : Skolem_m ℳ) {A : ∀ s, ℳ.Carrier s → Prop}
   hA (.witness φ ρ h) (fun | .inl i => hρ.1 i.2 | .inr i => hρ.2 i.2)
 
 /-- 真公式的指定见证使每个排序非空；只在 Prop 中消去原结构的非空证书。 -/
-theorem nonempty_m (F : Skolem_m ℳ) {A : ∀ s, ℳ.Carrier s → Prop}
-    (hA : F.Closed_m A) (s : σ.SortSymbol) : ∃ a, A s a := by
+theoremₛ nonempty_m (F) ..
+    (hA) (s : σ.SortSymbol) : ∃ a, A s a := by
   have h : ∃ a : ℳ.Carrier s, Formula.satisfies (Env.empty.pushBound a)
       (Formula.truth : Formula σ [s] []) := by
     obtain ⟨a⟩ := ℳ.nonempty s
@@ -89,52 +89,51 @@ noncomputable def substructure_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s �
     intro i
     exact values_mem_m ts i.2
 
-theorem witness_closed_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop)
-    (hA : F.Closed_m A) : (F.substructure_m A hA).WitnessClosed_m :=
+theoremₛ witness_closed_m (F) (A : ∀ s, ℳ.Carrier s → Prop)
+    (hA) : (F.substructure_m A hA).WitnessClosed_m :=
   fun φ ρ hρ h => ⟨F.witness φ ρ h, F.witness_mem_m hA φ ρ hρ h, F.satisfies φ ρ h⟩
 
-theorem elementary_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop)
-    (hA : F.Closed_m A) : (F.substructure_m A hA).Elementary_m :=
+theoremₛ elementary_m (F A hA) : (F.substructure_m A hA).Elementary_m :=
   (F.substructure_m A hA).tarski_vaught_m.mpr (F.witness_closed_m A hA)
 
 /-- 对任意生成子集构造实际 Skolem 壳，包含空生成集。 -/
 noncomputable def hull_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) : Substructure_m ℳ :=
   F.substructure_m (F.rules_m.Closure_l A) (F.rules_m.closed_l A)
 
-theorem seed_mem_m (F : Skolem_m ℳ) {A : ∀ s, ℳ.Carrier s → Prop} {s a}
+theoremₛ seed_mem_m (F) {A} {s a}
     (h : A s a) : (F.hull_m A).carrier s a := .seed h
 
-theorem hull_closed_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) :
+theoremₛ hull_closed_m (F A) :
     F.Closed_m (F.hull_m A).carrier := F.rules_m.closed_l A
 
-theorem hull_le_m (F : Skolem_m ℳ) {A B : ∀ s, ℳ.Carrier s → Prop}
+theoremₛ hull_le_m (F) {A B}
     (h : ∀ s a, A s a → B s a) (hB : F.Closed_m B) {s a}
     (ha : (F.hull_m A).carrier s a) : B s a := F.rules_m.least_l h hB ha
 
-theorem hull_mono_m (F : Skolem_m ℳ) {A B : ∀ s, ℳ.Carrier s → Prop}
-    (h : ∀ s a, A s a → B s a) {s a}
-    (ha : (F.hull_m A).carrier s a) : (F.hull_m B).carrier s a := F.rules_m.mono_l h ha
+theoremₛ hull_mono_m (F) {A B}
+    (h) {s a}
+    (ha) : (F.hull_m B).carrier s a := F.rules_m.mono_l h ha
 
-theorem hull_idem_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) {s a} :
+theoremₛ hull_idem_m (F A) {s a} :
     (F.hull_m (F.hull_m A).carrier).carrier s a ↔ (F.hull_m A).carrier s a :=
   F.rules_m.idempotent_l A
 
-theorem hull_elementary_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) :
+theoremₛ hull_elementary_m (F A) :
     (F.hull_m A).Elementary_m := F.elementary_m _ (F.rules_m.closed_l A)
 
-theorem hull_models_iff_m (F : Skolem_m ℳ) (A : ∀ s, ℳ.Carrier s → Prop) (T : Theory σ) :
+theoremₛ hull_models_iff_m (F A) (T : Theory σ) :
     Theory.Models (F.hull_m A).structure_m T ↔ Theory.Models ℳ T :=
   (F.hull_m A).models_iff_m (F.hull_elementary_m A) T
 
 /-- 生成集包含诱导实际初等包含映射，不需为满射选择右逆。 -/
-theorem hull_inclusion_m (F : Skolem_m ℳ) {A B : ∀ s, ℳ.Carrier s → Prop}
-    (h : ∀ s a, A s a → B s a) :
+theoremₛ hull_inclusion_m (F) {A B}
+    (h) :
     ((F.hull_m A).inclusion_m (F.hull_m B) (fun _ _ => F.hull_mono_m h)).Elementary_m :=
   (F.hull_m A).elementary_inclusion_m (F.hull_m B) _
     (F.hull_elementary_m A) (F.hull_elementary_m B)
 
 /-- 任意指标的生成族；不要求指标可数、非空或具有可判定相等。 -/
-theorem hull_union_iff_m (F : Skolem_m ℳ) {I : Type y}
+theoremₛ hull_union_iff_m (F) {I : Type y}
     (A : I → ∀ s, ℳ.Carrier s → Prop) {s a} :
     (F.hull_m (fun s a => ∃ i, (F.hull_m (A i)).carrier s a)).carrier s a ↔
       (F.hull_m (fun s a => ∃ i, A i s a)).carrier s a := F.rules_m.closure_union_iff_l A
@@ -146,18 +145,18 @@ noncomputable def hull_with_m (F : Skolem_m ℳ) {I : Type y}
   F.substructure_m ((F.rules_m.sum_l G).Closure_l A)
     ((F.rules_m.sum_closed_iff_l G _).mp ((F.rules_m.sum_l G).closed_l A)).1
 
-theorem hull_with_closed_m (F : Skolem_m ℳ) {I : Type y}
-    (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I) (A : ∀ s, ℳ.Carrier s → Prop) :
+theoremₛ hull_with_closed_m (F) {I}
+    (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I) (A) :
     F.Closed_m (F.hull_with_m G A).carrier ∧ G.Closed_l (F.hull_with_m G A).carrier :=
   (F.rules_m.sum_closed_iff_l G _).mp ((F.rules_m.sum_l G).closed_l A)
 
-theorem hull_with_le_m (F : Skolem_m ℳ) {I : Type y}
-    (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I) {A B : ∀ s, ℳ.Carrier s → Prop}
+theoremₛ hull_with_le_m (F : Skolem_m ℳ) {I}
+    (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I) {A B}
     (h : ∀ s a, A s a → B s a) (hF : F.Closed_m B) (hG : G.Closed_l B) {s a}
     (ha : (F.hull_with_m G A).carrier s a) : B s a :=
   (F.rules_m.sum_l G).least_l h ((F.rules_m.sum_closed_iff_l G B).mpr ⟨hF, hG⟩) ha
 
-theorem hull_with_elementary_m (F : Skolem_m ℳ) {I : Type y}
+theoremₛ hull_with_elementary_m (F : Skolem_m ℳ) {I}
     (G : RuleFamily_l.{u, max u x, y, z} ℳ.Carrier I) (A : ∀ s, ℳ.Carrier s → Prop) :
     (F.hull_with_m G A).Elementary_m := F.elementary_m _ (F.hull_with_closed_m G A).1
 

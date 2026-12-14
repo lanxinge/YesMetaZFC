@@ -18,7 +18,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include O
 
 /-- 任意下降链的给定共同首前缀，原样提升为整条二步链的下界。 -/
-theorem two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
+theoremₛ two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
     (hW : Name_pool_d M B A a W) (hT : Name_d M B T) (L : Cond_order_d M C S C)
     {ω w f p} (hω : M.IsOmega ω) (hw : Check_d M b ω w) (hf : Chain_d I C S C ω f)
     (hp : Below_d M B R z p b)
@@ -62,10 +62,9 @@ theorem two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
   exact (two_step_le_l h hy hx hyp hxq).mpr ⟨⟨hp.1, hp.2.1, by balance [hpf]⟩, hst⟩
 
 /-- 首阶段可数闭且迫使后继可数闭，则实际混合闭库二步偏序可数闭。 -/
-theorem two_step_closed_l (h : Two_step_d M B R z b A T W C S)
-    (hW : Name_pool_d M B A a W) (hT : Name_d M B T)
+theoremₛ two_step_closed_l (h hW hT)
     (hP : Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) b)
-    {ω w} (hω : M.IsOmega ω) (hw : Check_d M b ω w) (hB : Closed_d I B R z ω)
+    .. (hω hw) (hB : Closed_d I B R z ω)
     (hc : Forces_d M B R z (closed_m (.bound 1) .newest (.bound 1) (.bound 2))
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b) : Closed_d I C S C ω := by
   intro f hf

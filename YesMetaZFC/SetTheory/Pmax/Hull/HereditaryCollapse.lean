@@ -8,13 +8,13 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem mh_tc_mem_l {θ K x T : M.Domain} (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
+private theoremₛ mh_tc_mem_l {θ K x T} (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
     (xK : M.mem x K) (tc : Tc_d x T) : M.mem T K := by
   obtain_dep ⟨U,μ,tu,μθ,uμ⟩ := (hK x).mp xK
   exact (tc_unique_l Z.1 tu tc) ▸ (hK U).mpr (ZF.hmem_of_subset_l I Z lim tu.1 (fun _ h => h) μθ uμ)
 
 /-- 最小传递容器可以在源遗传片段中检验，原来的 TC 本身就是内部比较对象。 -/
-private theorem mh_tc_absolute_l {θ K : M.Domain} (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
+private theoremₛ mh_tc_absolute_l .. (lim hK)
     (nK : Nonempty {x // M.mem x K}) {n} (ρ : Env (rt_model_l K nK) n) (x T : Term n) :
     Formula.satisfies ρ (tc_m x T) ↔ Tc_d (x.eval ρ).val (T.eval ρ).val := by
   let tr := ZF.h_transitive_l I Z hK
@@ -44,9 +44,8 @@ private theorem mh_tc_absolute_l {θ K : M.Domain} (lim : M.IsLimitOrdinal θ) (
     exact ⟨h.1,h.2.1,fun v trV xV => h.2.2 v.val trV xV⟩
 
 /-- 实际 TC 和注入图都属于源片段，所以原 `hmem_m` 在其中精确计算遗传大小。 -/
-theorem mh_hmem_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (nK : Nonempty {x // M.mem x K}) {n} (ρ : Env (rt_model_l K nK) n) (χ x : Term n) :
+theoremₛ mh_hmem_absolute_l {ω θ K} (hw : M.IsOmega ω)
+    (lim) (wθ : M.mem ω θ) (hK nK) {n} (ρ) (χ x : Term n) :
     Formula.satisfies ρ (hmem_m (𝒞 := kpair_convention_l) χ x) ↔ Hmem_d I (χ.eval ρ).val (x.eval ρ).val := by
   let tr := ZF.h_transitive_l I Z hK
   let kp := ZF.modelsKP Z
@@ -60,7 +59,7 @@ theorem mh_hmem_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
   · rintro ⟨T,μ,tc,μχ,g,gi⟩
     have tK := mh_tc_mem_l Z lim hK (x.eval ρ).property tc
     have μK := tr (χ.eval ρ).val (χ.eval ρ).property μ μχ
-    obtain_dep ⟨P,pr⟩ := ZF.exists_cartesianProduct Z I T μ
+    obtainₛ P, pr := ⟪T × μ⟫ using I
     have pK := ZF.h_product_limit_l Z hw lim wθ hK tK μK pr
     have f := fn0_of_function_l kp gi.1
     have gK := ZF.h_subsets_l I Z lim hK pK g (fun p hp => (pr p).mpr (f.1 p hp))
@@ -68,9 +67,7 @@ theorem mh_hmem_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
 
 /-- 对外层指标以下的 χ，原生 Hχ 的反向读取覆盖背景中的全部遗传小对象。
     这些对象的同一传递闭包和注入图已见证它们属于整个外层遗传片段。 -/
-theorem mh_h_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (nK : Nonempty {x // M.mem x K}) {n} (ρ : Env (rt_model_l K nK) n) (χ A : Term n)
+theoremₛ mh_h_absolute_l .. (hw lim wθ hK nK) (ρ) (χ A : Term n)
     (χθ : M.mem (χ.eval ρ).val θ) :
     Formula.satisfies ρ (h_m (𝒞 := kpair_convention_l) χ A) ↔ H_d I (χ.eval ρ).val (A.eval ρ).val := by
   have tr := ZF.h_transitive_l I Z hK
@@ -91,9 +88,7 @@ theorem mh_h_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
 
 /-- 遗传片段完整读取其内部序数的正则性。
     双射、共尾图及其值域都由片段中的两个原序数给出的乘积和子集界控制。 -/
-theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
-    (nK : Nonempty {x // M.mem x K}) (χ : (rt_model_l K nK).Domain) :
+theoremₛ mh_h_regular_absolute_l .. (hw lim wθ hK nK) (χ : (rt_model_l K nK).Domain) :
     Formula.satisfies (⟨fun _ => χ,fun _ => χ⟩ : Env (rt_model_l K nK) 1)
       (Formula.isRegularCardinal kpair_convention_l .newest) ↔ M.IsRegularCardinal I χ.val := by
   let kp := ZF.modelsKP Z
@@ -102,7 +97,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
   let ρ : Env L 1 := ⟨fun _ => χ,fun _ => χ⟩
   have graph {A B f : M.Domain} (aK : M.mem A K) (bK : M.mem B K)
       (fn : M.IsSetFunctionFromTo I f A B) : M.mem f K := by
-    obtain_dep ⟨P,p⟩ := KP.kprod_exists_l kp A B
+    obtainₛ P, p := ⟪A ×ₖ B⟫
     exact ZF.h_subsets_l I Z lim hK (ZF.h_product_limit_l Z hw lim wθ hK aK bK p) f
       (fun x hx => (p x).mpr ((fn0_of_function_l kp fn).1 x hx))
   have card : Formula.satisfies ρ (Formula.isCardinal kpair_convention_l .newest) ↔
@@ -156,8 +151,8 @@ noncomputable def Mh_hereditary_d {c N R : M.Domain} (src : Smem_d I c N R)
       Env (smdl_structure_l I (R := R) src.1.2.1) 2) (h_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1))
 
 /-- 原生遗传根的定义沿大模型初等图保持，并精确指向该根的原像边。 -/
-theorem mh_hereditary_image_l {ω N c R K d S j χ A χ' A' : M.Domain}
-    (hw : M.IsOmega ω) (src : Smem_d I c N R) (dst : Smem_d I d K S)
+theoremₛ mh_hereditary_image_l {ω N c R K d S j χ A χ' A'}
+    (hw) (src : Smem_d I c N R) (dst : Smem_d I d K S)
     (map : Smap_d I ω c d N K j) (χj : Rd_entry_d χ χ' j) (Aj : Rd_entry_d A A' j)
     (h : Mh_hereditary_d Z src χ A) : Mh_hereditary_d Z dst χ' A' := by
   obtain_dep ⟨hχ,hA,root⟩ := h
@@ -167,7 +162,7 @@ theorem mh_hereditary_image_l {ω N c R K d S j χ A χ' A' : M.Domain}
     (Fin.cases χj (Fin.cases Aj (fun i => i.elim0)))).mp root
 
 /-- 原生遗传定义确定唯一的实际集合。 -/
-theorem mh_hereditary_unique_l {N c R χ A B : M.Domain} (model : Smem_d I c N R)
+theoremₛ mh_hereditary_unique_l {N c R χ A B} (model : Smem_d I c N R)
     (kp : (smdl_structure_l I (R := R) model.1.2.1).Models KP)
     (a : Mh_hereditary_d Z model χ A) (b : Mh_hereditary_d Z model χ B) : A = B := by
   obtain_dep ⟨hχ,hA,ha⟩ := a
@@ -178,8 +173,8 @@ theorem mh_hereditary_unique_l {N c R χ A B : M.Domain} (model : Smem_d I c N R
   exact congrArg Subtype.val (h_unique_l (kp_pair_l kp) kp.1 ((read ⟨A,hA⟩).mp ha) ((read ⟨B,hB⟩).mp hb))
 
 /-- 大坍塌对 χ 与 Hχ 的实际取值满足原生 H 公式。 -/
-theorem mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
+theoremₛ mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A}
+    (hw lim wθ hK)
     (hC : H_d I χ C) (dst : Smem_d I c K R) (src : Smem_d I d N S)
     (map : Smap_d I ω d c N K j) (hj : Rd_entry_d χ' χ j) (cj : Rd_entry_d A C j) :
     Mh_hereditary_d Z src χ' A := by
@@ -202,10 +197,10 @@ theorem mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A : M.Domain}
       ((smem_formula_l I dst nK φ ρ).mp valid)⟩
 
 /-- 小模型的每个集合在两模型中具有同样的实际子集，因而也具有同样的候选稠密集。 -/
-theorem mh_hereditary_subsets_l {ω χ K c R N d S j C A : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ) (hC : H_d I χ C)
+theoremₛ mh_hereditary_subsets_l {ω χ K c R N d S j C A}
+    (hw) (lim : M.IsLimitOrdinal χ) (hC)
     (dst : Smem_d I c K R) (trK : M.TransitiveSet K) (src : Smem_d I d N S) (trN : M.TransitiveSet N)
-    (map : Smap_d I ω d c N K j) (cj : Rd_entry_d A C j) :
+    (map : Smap_d I ω d c N K j) (cj) :
     ∀ Q, M.mem Q A → ∀ X, M.mem X N → M.MemberSubset X Q → M.mem X A := by
   intro Q hQ X hX sub
   obtain_dep ⟨q,_,qj⟩ := map.1.1.2.2 Q (trN A (map.1.1.input_mem_of_pairMember cj) Q hQ)

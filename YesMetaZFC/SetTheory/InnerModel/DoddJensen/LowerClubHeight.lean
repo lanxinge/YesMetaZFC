@@ -23,7 +23,7 @@ set_predicate Dj_club_class_d / dj_club_class_m (κ F U) in M using k, k.1 :=
     ∀ a Y, KP.ord0_sat_l(a) → (Ja_value_d(F,a,Y) ↔ Ja_value_d(U,a,Y)) ∧
       (Ja_value_d(F,a,Y) → κ ∈ Y → U ∈ Y → Dj_iterable_d(κ,Y,U))⟫
 
-theorem dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U : M.Domain}
+theoremₛ dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U}
     (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (club : Oc_club_filter_d κ F) (it : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U) :
@@ -39,13 +39,10 @@ theorem dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U : M.Domain}
   by_cases bound : ∃ δ, ∀ a, Dj_club_wit_d k κ F κ a → M.mem a δ
   · left
     obtain_dep ⟨δ, all⟩ := bound
-    let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => F), fun _ => F⟩
-    let φ : UnarySchema 2 := ⟨closedₛ dj_club_wit_m (.bound 1) (.bound 2) (.bound 1) .newest⟩
-    obtain_dep ⟨J, sep⟩ := ZF.separation_exists_d z φ ρ δ
-    have row a : M.mem a J ↔ Dj_club_wit_d k κ F κ a := by
-      have sat : φ.denote ρ a ↔ Dj_club_wit_d k κ F κ a := readₛ dj_club_wit_sat_l k ..
-      exact (sep a).trans ⟨fun h => sat.mp h.2, fun h => ⟨all a h, sat.mpr h⟩⟩
-    obtain_dep ⟨b, un⟩ := KP.exists_union k J
+    obtainₛ J, sep := ⟪a ∈ δ | Dj_club_wit_d(κ, F, κ, a)⟫
+    have row a : M.mem a J ↔ Dj_club_wit_d k κ F κ a :=
+      (sep a).trans ⟨And.right, fun h => ⟨all a h, h⟩⟩
+    obtainₛ b, un := ⟪⋃J⟫
     have ob := Structure.IsOrdinal.of_union k un (fun a ha => ((row a).mp ha).1)
     obtain_dep ⟨B, lev⟩ := ja_value_exists_l K F b
     obtain_dep ⟨W, cut, st, _⟩ := dj_stage_sup_l z (D := κ) ⟨a₀, (row a₀).mpr first⟩ un lev (by
@@ -64,7 +61,7 @@ theorem dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U : M.Domain}
     obtain_dep ⟨b, wit, ab⟩ : ∃ b, Dj_club_wit_d k κ F κ b ∧ M.mem a b := by
       apply Classical.byContradiction
       intro no
-      obtain_dep ⟨s, succ⟩ := KP.exists_successor k a
+      obtainₛ s, succ := ⟪succₛ(a)⟫
       apply bound
       refine ⟨s, fun b hb => (succ b).mpr ?_⟩
       rcases KP.ordinal_trichotomy_l k hb.1 oa with rfl | ba | ab
@@ -75,14 +72,14 @@ theorem dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U : M.Domain}
     exact ib.initial_l z (dj_initial_of_cut_l z oa ob (ob.transitive a ab) lev lb cut cb) ky
 
 /-- 每个可迭代的同谓词层都是最大层的初段。 -/
-theorem Dj_club_top_d.initial_l (Z : M.Models ZF) {κ F b B W a A U : M.Domain}
+theoremₛ Dj_club_top_d.initial_l (Z : M.Models ZF) {κ F b B W a A U}
     (top : Dj_club_top_d (ZF.modelsKP Z) κ F b B W) (oa : M.IsOrdinal a)
     (lev : Ja_value_d F a A) (cut : Ra_cut_d F A U) (it : Dj_iterable_d (ZF.modelsKP Z) κ A U) :
     Dj_initial_d A U B W := by
   obtain_dep ⟨ob, lb, cb, _, all⟩ := top
   exact dj_initial_of_cut_l Z oa ob (all a ⟨oa, A, U, it, cut, lev, (it.stage_l Z).index⟩) lev lb cut cb
 
-theorem Dj_club_top_d.unique_l (Z : M.Models ZF) {κ F b B W a A U : M.Domain}
+theoremₛ Dj_club_top_d.unique_l (Z) {κ F b B W a A U}
     (p : Dj_club_top_d (ZF.modelsKP Z) κ F b B W) (q : Dj_club_top_d (ZF.modelsKP Z) κ F a A U) :
     b = a ∧ B = A ∧ W = U := by
   obtain_dep ⟨ob, lb, cb, ib, top⟩ := p
@@ -95,10 +92,8 @@ theorem Dj_club_top_d.unique_l (Z : M.Models ZF) {κ F b B W a A U : M.Domain}
   exact ⟨rfl, rfl, ra_cut_unique_l Z.1 cb ca⟩
 
 /-- 最大层自动包含 κ 以下全部遗传小的低部对象。 -/
-theorem Dj_club_top_d.hereditary_l (Z : M.Models ZFC) {ω κ F b B W x : M.Domain}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ)
-    (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
-    (club : Oc_club_filter_d κ F) (top : Dj_club_top_d (ZF.modelsKP (ZFC.models_zf_l Z)) κ F b B W)
+theoremₛ Dj_club_top_d.hereditary_l (Z) {ω κ F b B W x}
+    (hw wk reg club) (top : Dj_club_top_d (ZF.modelsKP (ZFC.models_zf_l Z)) κ F b B W)
     (hx : Hmem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ x) :
     M.mem x B ↔ Dj_lower_d (ZF.modelsKP (ZFC.models_zf_l Z)) x := by
   let z := ZFC.models_zf_l Z

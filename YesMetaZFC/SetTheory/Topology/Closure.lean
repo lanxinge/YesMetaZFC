@@ -14,19 +14,11 @@ private set_predicate Tp_disjoint_d / tp_disjoint_m (E U) in M :=
   ⟪∀ y ∈ E, ¬ y ∈ U⟫
 
 /-- 闭包以邻域命中刻画，同时证明它是内部闭集。 -/
-theorem tp_closure_l (Z : M.Models ZF) {X τ E} (hτ : Top_d X τ) (hE : M.MemberSubset E X) :
+theoremₛ tp_closure_l (Z : M.Models ZF) {X τ E} (hτ : Top_d X τ) (hE : M.MemberSubset E X) :
     ∃ L, Tp_closed_d X τ L ∧ M.MemberSubset E L ∧
       ∀ x, M.mem x L ↔ M.mem x X ∧ Tp_closure_point_d τ E x := by
-  let φ : UnarySchema 2 := {code := closedₛ tp_closure_point_m (.bound 2) (.bound 1) .newest}
-  let ρ := (⟨fun _ => τ, fun _ => τ⟩ : Env M 1).push E
-  obtain ⟨L, hL⟩ := ZF.separation_exists_d Z φ ρ X
-  have l x : M.mem x L ↔ M.mem x X ∧ Tp_closure_point_d τ E x :=
-    (hL x).trans (and_congr_right fun _ => by exact readₛ tp_closure_point_sat_l _ _ _ _)
-  let ψ : UnarySchema 1 := {code := closedₛ tp_disjoint_m (.bound 1) .newest}
-  let η : Env M 1 := ⟨fun _ => E, fun _ => E⟩
-  obtain ⟨G, hG⟩ := ZF.separation_exists_d Z ψ η τ
-  have g U : M.mem U G ↔ M.mem U τ ∧ Tp_disjoint_d E U :=
-    (hG U).trans (and_congr_right fun _ => by exact readₛ tp_disjoint_sat_l _ _ _)
+  obtainₛ L, l := ⟪x ∈ X | Tp_closure_point_d(τ, E, x)⟫
+  obtainₛ G, g := ⟪U ∈ τ | Tp_disjoint_d(E, U)⟫
   obtain ⟨O, hO, ho⟩ := hτ.2.2.2.2 G (fun U hu => ((g U).mp hu).1)
   refine ⟨L, ⟨fun x hx => ((l x).mp hx).1, O, ho, fun x => ?_⟩,
     fun x hx => (l x).mpr ⟨hE x hx, fun U _ hu => ⟨x, hx, hu⟩⟩, l⟩
@@ -43,7 +35,7 @@ theorem tp_closure_l (Z : M.Models ZF) {X τ E} (hτ : Top_d X τ) (hE : M.Membe
         ⟨U, (g U).mpr ⟨hu, fun y hy hyU => h' ⟨y, hy, hyU⟩⟩, hxU⟩))⟩))
 
 /-- 两个内部闭集的并仍闭。 -/
-theorem tp_closed_union_l {X τ F G U : M.Domain} (hτ : Top_d X τ)
+theoremₛ tp_closed_union_l {X τ F G U} (hτ)
     (hF : Tp_closed_d X τ F) (hG : Tp_closed_d X τ G) (hU : M.IsUnionOfTwo U F G) : Tp_closed_d X τ U := by
   obtain ⟨hf, O, ho, hO⟩ := hF
   obtain ⟨hg, V, hv, hV⟩ := hG

@@ -31,29 +31,29 @@ noncomputable def checked (sentences : List SetSentence) (key : Nat → Nat) (pa
   (List.finRange sentences.length).any (fun i =>
     decide (packet = key i.val) && (AxiomPresentation.singleton sentences[i]).check () φ)
 
-theorem checked_eq_true_iff (sentences : List SetSentence) (key : Nat → Nat) (packet : Nat) (φ : SetSentence) :
+theoremₛ checked_eq_true_iff (sentences : List SetSentence) (key : Nat → Nat) (packet : Nat) (φ : SetSentence) :
     checked sentences key packet φ = true ↔
       ∃ i : Fin sentences.length, packet = key i.val ∧ sentences[i] = φ := by
   simp [checked, List.any_eq_true, AxiomPresentation.check_eq_true_iff, AxiomPresentation.singleton]
 
-theorem checked_sound {sentences : List SetSentence} {key : Nat → Nat} {packet : Nat} {φ : SetSentence}
+theoremₛ checked_sound {sentences} {key} {packet} {φ}
     (h : checked sentences key packet φ = true) : axioms sentences φ := by
   obtain ⟨i, _, rfl⟩ := (checked_eq_true_iff sentences key packet φ).mp h
   exact List.getElem_mem i.isLt
 
-theorem checked_complete (sentences : List SetSentence) (key : Nat → Nat) {φ : SetSentence}
+theoremₛ checked_complete (sentences key) {φ : SetSentence}
     (h : axioms sentences φ) : ∃ packet, checked sentences key packet φ = true := by
   obtain_dep ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
   exact ⟨key i, (checked_eq_true_iff sentences key (key i) φ).mpr ⟨⟨i, hi⟩, rfl, hφ⟩⟩
 
-theorem positive {T : SetTheory} (sentences : List SetSentence) (key : Nat → Nat)
+theoremₛ positive {T : SetTheory} (sentences key)
     {packet : Nat} {φ : SetSentence} (h : checked sentences key packet φ = true) :
     Derives T [] (ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
   obtain ⟨i, rfl, rfl⟩ := (checked_eq_true_iff sentences key packet φ).mp h
   exact ObjectFiniteTable.positive_at_tree _ _ (List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩)
 
-theorem negative {T : SetTheory} (C : CertificateCore T) (sentences : List SetSentence) (key : Nat → Nat)
-    {packet : Nat} {φ : SetSentence} (h : checked sentences key packet φ = false) :
+theoremₛ negative {T} (C : CertificateCore T) (sentences key)
+    {packet} {φ} (h : checked sentences key packet φ = false) :
     Derives T [] (¬ₘ ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
   apply anyOf_negative
   intro branch hBranch

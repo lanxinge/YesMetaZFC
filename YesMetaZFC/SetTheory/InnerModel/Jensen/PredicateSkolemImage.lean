@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 从实际值域取界，使函数图的定义域和全部边可以作有界传递。 -/
-theorem Spred_s0map_d.function_image_l (k : M.Models KP)
-    {c X A R d Y B S j m m' s t : M.Domain}
+theoremₛ Spred_s0map_d.function_image_l (k : M.Models KP)
+    {c X A R d Y B S j m m' s t}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cl : Rd_closed_d X)
@@ -34,8 +34,8 @@ theorem Spred_s0map_d.function_image_l (k : M.Models KP)
   exact fn0_function_l k (((read m' D t).mp (law.mp ((read m E s).mpr cert))).mono_target_l (ty D dY))
 
 /-- 同一规范选值在图的两侧相符，而且目标的每个这样的返回值都有原像。 -/
-theorem Spred_s1map_d.sw_graph_l (Z : M.Models ZF)
-    {α β γ δ A X L c R B Y P d S j u u' a a' i i' s s' : M.Domain}
+theoremₛ Spred_s1map_d.sw_graph_l (Z : M.Models ZF)
+    {α β γ δ A X L c R B Y P d S j u u' a a' i i' s s'}
     (oa : M.IsOrdinal α) (hx : Ja_value_d A α X) (ob : M.IsOrdinal β) (hy : Ja_value_d B β Y)
     (og : M.IsOrdinal γ) (hl : Ra_order_value_d A γ X L) (od : M.IsOrdinal δ) (hp : Ra_order_value_d B δ Y P)
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S)

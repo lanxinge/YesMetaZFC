@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.HOD.Models
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.SetTheory.Axioms.ZFC
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # HOD[A] 的选择公理与完整 ZFC 模型
 
@@ -16,7 +16,7 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 set_predicate Hb_pick_d / hb_pick_m (A X x) in M using I :=
   ⟪x ∈ X ∧ (∃ q, ob_eval_sat_l(q, A, x) ∧ (∀ r ∈ q, ∀ y ∈ X, ¬ ob_eval_sat_l(r, A, y)))⟫
 
-theorem hb_pick_exists_l (hZF : M.Models ZF) {A X : M.Domain} (hn : ∃ x, M.mem x X ∧ Ob_d A x) :
+theoremₛ hb_pick_exists_l (hZF : M.Models ZF) {A X} (hn : ∃ x, M.mem x X ∧ Ob_d A x) :
     ∃ x, Hb_pick_d I A X x := by
   obtain_dep ⟨x, hx, ho⟩ := hn
   obtain_dep ⟨q, hq⟩ := (ob_code_l I hZF).mp ho
@@ -30,7 +30,7 @@ theorem hb_pick_exists_l (hZF : M.Models ZF) {A X : M.Domain} (hn : ∃ x, M.mem
   obtain_dep ⟨y, hy, he⟩ := (sat r).mp hr
   exact ⟨y, hy, r, he, fun s hs z hz hh => hm s hs ((sat s).mpr ⟨z, hz, hh⟩)⟩
 
-theorem hb_pick_unique_l (hZF : M.Models ZF) {A X x y}
+theoremₛ hb_pick_unique_l (hZF) {A X x y}
     (h : Hb_pick_d I A X x) (g : Hb_pick_d I A X y) : x = y := by
   obtain_dep ⟨hx, q, hq, hm⟩ := h
   obtain_dep ⟨hy, r, hr, hn⟩ := g
@@ -42,7 +42,7 @@ theorem hb_pick_unique_l (hZF : M.Models ZF) {A X x y}
   · exact (hn q hqr x hx hq).elim
   · exact (hm r hrq y hy hr).elim
 
-theorem hb_choice_set_l (hZF : M.Models ZF) {A X : M.Domain} (hX : Hb_d A X)
+theoremₛ hb_choice_set_l (hZF) {A X} (hX : Hb_d A X)
     (hn : ∀ a, M.mem a X → ∃ x, M.mem x a)
     (hd : ∀ a, M.mem a X → ∀ b, M.mem b X → a ≠ b → ¬ ∃ x, M.mem x a ∧ M.mem x b) :
     ∃ C, Hb_d A C ∧ ∀ a, M.mem a X → ∃ x, (M.mem x C ∧ M.mem x a) ∧
@@ -69,7 +69,7 @@ theorem hb_choice_set_l (hZF : M.Models ZF) {A X : M.Domain} (hX : Hb_d A X)
   subst b
   balance [hb_pick_unique_l]
 
-theorem hb_model_choice_l (hZF : M.Models ZF) (A : M.Domain) : (hb_model_l hZF A).SatisfiesSentence Axioms.choice := by
+theoremₛ hb_model_choice_l (hZF) (A : M.Domain) : (hb_model_l hZF A).SatisfiesSentence Axioms.choice := by
   rw [Structure.satisfiesSentence_iff]
   intro f
   simp only [Axioms.choice, Sentence.ofFormula, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
@@ -91,7 +91,7 @@ theorem hb_model_choice_l (hZF : M.Models ZF) (A : M.Domain) : (hb_model_l hZF A
   exact ⟨⟨x, ha_trans_l a.property hx.2⟩, hx, fun y hy => Subtype.ext (hm y.val hy)⟩
 
 /-- 任意背景 ZF 模型与任意内部集合 A，HOD[A] 都是实际 ZFC 模型。 -/
-theorem hb_model_zfc_l (hZF : M.Models ZF) (A : M.Domain) : (hb_model_l hZF A).Models ZFC := by
+theoremₛ hb_model_zfc_l (hZF A) : (hb_model_l hZF A).Models ZFC := by
   refine ⟨(hb_model_zf_l hZF A).1, fun s hs => ?_⟩
   cases hs with
   | zf hs => exact (hb_model_zf_l hZF A).2 s hs

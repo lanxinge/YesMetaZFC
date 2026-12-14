@@ -27,12 +27,12 @@ private noncomputable def cr_pred_congr_m : Formula 1 4 :=
           (.conj (name_m (.bound 6) (.bound 3)) (name_m (.bound 6) (.bound 2))))))))
     (wd_budget_m (.bound 7) (.bound 2) .newest)))))
 
-private theorem cr_pred_congr_closed_l : cr_pred_congr_m.FreeClosed := by
+private theoremₛ cr_pred_congr_closed_l : cr_pred_congr_m.FreeClosed := by
   exact ⟨⟨wd_budget_m_freeClosed _ _ _ rfl rfl rfl,spred_core_closed_l _ (source_core_closed_l _
     ⟨by balance [below_m_freeClosed, Eq.refl] ,by balance [eq_force_m_freeClosed, Eq.refl] ,
       name_m_freeClosed _ _ rfl rfl,name_m_freeClosed _ _ rfl rfl⟩)⟩,wd_budget_m_freeClosed _ _ _ rfl rfl rfl⟩
 
-private theorem cr_pred_congr_sat_l (ZF₀ : M.Models ZF) {X A c R : M.Domain} (xt : M.TransitiveSet X)
+private theoremₛ cr_pred_congr_sat_l (ZF₀ : M.Models ZF) {X A c R} (xt : M.TransitiveSet X)
     (s : Spred_d (kp_pair_l (ZF.modelsKP ZF₀)) c X A R)
     (ω Q T z : (smdl_structure_l (kp_pair_l (ZF.modelsKP ZF₀)) (R := R) s.1.2.1).Domain) :
     let N := rt_model_l X ⟨ω⟩
@@ -55,15 +55,15 @@ private theorem cr_pred_congr_sat_l (ZF₀ : M.Models ZF) {X A c R : M.Domain} (
 /-- 同一泛型给出实际强目标、完整窗口和两边的原名字求值图。
     地面强嵌入提升为扩张内部的函数图，保留临界点、纯隶属初等性、
     像上的谓词真值及整个窗口中的谓词一致性。 -/
-theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
+theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     (hw : M.IsOmega ω) (wd : Woodin_d I δ) (rank : V_d I δ X)
     (θδ : M.mem θ δ) (r₀ : V_d I θ V₀)
     (q₀ : M.mem Q V₀) (t₀ : M.mem T V₀) (z₀ : M.mem z V₀) (O : Cond_order_d M Q T z)
-    {G : M.Domain → Prop} (g : Generic_d M Q T z G) (gb : G b)
+    {G} (g : Generic_d M Q T z G) (gb : G b)
     (e : M.Domain → (extension_l M Z Q T z G).Domain) (ei : Function.Injective e)
     (ef : ∀ a y, (extension_l M Z Q T z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     (ec : ∀ a t, Check_d M b a t → Qval_d M Q T z G t (e a))
-    {A : (extension_l M Z Q T z G).Domain} :
+    {A} :
     let E := extension_l M Z Q T z G
     let ZE := preserves_zf_l O Z g
     let J := kp_pair_l (ZF.modelsKP ZE)
@@ -151,15 +151,8 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
     obtain_dep ⟨y,ty⟩ := name_value_l (R := T') (z := z') (U := G ∘ Subtype.val) nt
     have ct' := image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 ct
     exact (jY _).mpr ⟨y,by balance [qval_unique_l, vals, ec, t.val]⟩
-  let ρ : Env E 4 := ⟨fun a => [e ω,H,e B,F].get a,fun _ => F⟩
-  let φ : UnarySchema 4 := { code := closedₛ cr_target_hit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) }
-  obtain_dep ⟨U,us⟩ := ZF.separation_exists_d ZE φ ρ Y
-  have spec x : E.mem x U ↔ E.mem x Y ∧ ∃ t p a d, E.mem p H ∧ E.mem a (e B) ∧
-      KPair_d E a (e ω) d ∧ KPair_d E d t p ∧ Entry_d E t x F := by
-    rw [us x]
-    simp only [schema_read, φ,cr_target_hit_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,kpair0_sat_l ZE.1,rd_entry0_sat_l ZE.1]
-    rfl
+  obtainₛ U, spec := ⟪x ∈ Y | ∃ t p a d, p ∈ H ∧ a ∈ ⌜e B⌝ₛ ∧
+    KPair_d(a, ⌜e ω⌝ₛ, d) ∧ KPair_d(d, t, p) ∧ entry_sat_l(t, x, F)⟫
   have uspec x : E.mem x U ↔ E.mem x Y ∧ ∃ t p, Entry_d E (e t) x F ∧ G p ∧ Wd_budget_d B ω t p := by
     rw [spec]
     apply and_congr_right

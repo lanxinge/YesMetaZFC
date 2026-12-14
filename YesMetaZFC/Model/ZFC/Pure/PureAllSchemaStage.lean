@@ -43,11 +43,11 @@ noncomputable def functionCovered : FunctionSymbol → Bool
 noncomputable def relationCovered := PureTransformStage.relationCovered
 
 /-- 当前扩张保留上一完整阶段的覆盖与实际图。 -/
-theorem prior_extension : CoveredExtension PureTransformStage.interpretation interpretation.function interpretation.relation
+theoremₛ prior_extension : CoveredExtension PureTransformStage.interpretation interpretation.function interpretation.relation
     PureTransformStage.functionCovered PureTransformStage.relationCovered functionCovered relationCovered := by
   apply extend_m <;> rfl
 
-theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
+theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretation ℳ := by
   refine update_m SyntaxEncode.function_roundtrip
     [.specializationAxiomSet, .vacuousQuantifierAxiomSet, .equalitySubstitutionAxiomSet]
     (PureTransformStage.functional hℳ) ?_ ?_
@@ -59,50 +59,50 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
+theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
   | .specialization => (expansion hℳ).function .specializationAxiomSet .nil
   | .vacuousQuantifier => (expansion hℳ).function .vacuousQuantifierAxiomSet .nil
   | .equalitySubstitution => (expansion hℳ).function .equalitySubstitutionAxiomSet .nil
 
-theorem value_graph (hℳ : Theory.Models ℳ theory) (kind : Kind) :
+theoremₛ value_graph (hℳ) (kind : Kind) :
     (graph kind).satisfies (templateEnv (.cons (value hℳ kind) .nil)) := by
   cases kind
   case specialization => exact ((realizes hℳ).function .specializationAxiomSet .nil _).mpr rfl
   case vacuousQuantifier => exact ((realizes hℳ).function .vacuousQuantifierAxiomSet .nil _).mpr rfl
   case equalitySubstitution => exact ((realizes hℳ).function .equalitySubstitutionAxiomSet .nil _).mpr rfl
 
-theorem transform_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transform_transfer (hℳ) {parameters} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureTransformStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
     body.satisfies (templateEnv args : Env (PureTransformStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureTransformStage.realizes hℳ, realizes hℳ]
 
-theorem transform_translation {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ transform_translation .. (body)
     (hCovered : formulaCovered PureTransformStage.functionCovered PureTransformStage.relationCovered body = true) :
     openFormula interpretation body = openFormula PureTransformStage.interpretation body := by
   balance [prior_extension.translation]
 
 /-- 本批三种模式的精确成员规格在同一个实际扩张中成立。 -/
-theorem membership_specification (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ) :
+theoremₛ membership_specification (hℳ kind) (code : Carrier ℳ) :
     membership ℳ code (value hℳ kind) ↔
       (condition kind).satisfies (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) :=
   ((graph_correct hℳ kind _).mp (value_graph hℳ kind) code).trans
     (transform_transfer hℳ (condition kind) (transform_translation _ (PureDependentSchemaSets.dependencies_covered kind)) (.cons code .nil))
 
-theorem dependencies_covered (kind : Kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
+theoremₛ dependencies_covered (kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
 
-theorem old_translation {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ old_translation .. (body)
     (hCovered : formulaCovered PureLogicalSchemaStage.functionCovered PureLogicalSchemaStage.relationCovered body = true) :
     openFormula interpretation body = openFormula PureLogicalSchemaStage.interpretation body :=
   (PureTransformStage.prior_extension.trans prior_extension).translation body hCovered
 
 /-- 第一批九个模式的规格和整个闭句传入当前统一模型。 -/
-theorem old_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
+theoremₛ old_transfer (hℳ) .. (body)
     (hTranslate : openFormula interpretation body = openFormula PureLogicalSchemaStage.interpretation body)
-    (args : Values (expansion hℳ).model.Carrier parameters) :
+    (args) :
     body.satisfies (templateEnv args : Env (PureLogicalSchemaStage.expansion hℳ).model [] parameters) ↔
       body.satisfies (templateEnv args : Env (expansion hℳ).model [] parameters) := by
   balance [transfer_regraph, PureLogicalSchemaStage.realizes hℳ, realizes hℳ]
@@ -121,7 +121,7 @@ noncomputable def oldTerm {bound free : SortContext S} : PureLogicalSchemaSets.K
 noncomputable def oldValue (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSchemaSets.Kind) : Carrier ℳ :=
   (oldTerm kind).eval (templateEnv .nil : Env (expansion hℳ).model [] [])
 
-theorem old_membership (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSchemaSets.Kind) (code : Carrier ℳ) :
+theoremₛ old_membership (hℳ) (kind : PureLogicalSchemaSets.Kind) (code) :
     membership ℳ code (oldValue hℳ kind) ↔
       (PureLogicalSchemaSets.condition kind).satisfies (templateEnv (.cons code .nil) : Env (expansion hℳ).model [] [s]) := by
   have hOld : (Formula.iff (membership_formula (.fvar .here) (oldTerm kind)) (PureLogicalSchemaSets.condition kind)).satisfies
@@ -139,20 +139,20 @@ theorem old_membership (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSche
   have h := (old_transfer hℳ _ (old_translation _ (by cases kind <;> rfl)) (.cons code .nil)).mp hOld
   cases kind <;> exact h
 
-theorem quantifier_axioms (hℳ : Theory.Models ℳ theory) :
+theoremₛ quantifier_axioms (hℳ) :
     FormalSystem.quantifier_axiom_schema_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   rw [templateEnv_nil]
   refine close_of_curried (σ := S) (free := [s]) _ fun code => ?_
   exact ⟨membership_specification hℳ .specialization code,
     old_membership hℳ .quantifierDistribution code,membership_specification hℳ .vacuousQuantifier code⟩
 
-theorem equality_axioms (hℳ : Theory.Models ℳ theory) :
+theoremₛ equality_axioms (hℳ) :
     FormalSystem.equality_axiom_schema_definition_axiom.satisfies (templateEnv .nil : Env (expansion hℳ).model [] []) := by
   rw [templateEnv_nil]
   refine close_of_curried (σ := S) (free := [s]) _ fun code => ?_
   exact ⟨membership_specification hℳ .equalitySubstitution code,old_membership hℳ .equalityReflexivity code⟩
 
-theorem old_value_graph (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSchemaSets.Kind) :
+theoremₛ old_value_graph (hℳ kind) :
     (PureLogicalSchemaSets.graph kind).satisfies (templateEnv (.cons (oldValue hℳ kind) .nil)) := by
   cases kind
   case implicationDistribution => exact ((realizes hℳ).function .implicationDistributionAxiomSet .nil _).mpr rfl
@@ -165,17 +165,17 @@ theorem old_value_graph (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSch
   case quantifierDistribution => exact ((realizes hℳ).function .quantifierDistributionAxiomSet .nil _).mpr rfl
   case equalityReflexivity => exact ((realizes hℳ).function .equalityReflexivityAxiomSet .nil _).mpr rfl
 
-theorem omega_eq (hℳ : Theory.Models ℳ theory) :
+theoremₛ omega_eq (hℳ) :
     (expansion hℳ).function .omega .nil = PureNaturalInduction.omega hℳ := by
   have h := ((realizes hℳ).function .omega .nil _).mpr rfl
   exact (((PureSyntaxStage.realizes hℳ).function .omega .nil _).mp h).trans (PureSyntaxOperator.omega_eq hℳ)
 
-theorem old_member_bounded (hℳ : Theory.Models ℳ theory) (kind : PureLogicalSchemaSets.Kind) (code : Carrier ℳ)
+theoremₛ old_member_bounded (hℳ kind code)
     (h : membership ℳ code (oldValue hℳ kind)) : membership ℳ code (PureNaturalInduction.omega hℳ) :=
   PureLogicalSchemaSets.member_bounded hℳ kind code
     (((PureFunctionDefinitions.comprehension_correct (PureLogicalSchemaSets.member kind) .nil _).mp (old_value_graph hℳ kind) code).mp h)
 
-theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)
+theoremₛ member_bounded (hℳ kind code)
     (h : membership ℳ code (value hℳ kind)) : membership ℳ code (PureNaturalInduction.omega hℳ) := by
   have hBound := PureDependentSchemaSets.member_bounded hℳ kind code
     (((PureFunctionDefinitions.comprehension_correct (PureDependentSchemaSets.member kind) .nil _).mp (value_graph hℳ kind) code).mp h)

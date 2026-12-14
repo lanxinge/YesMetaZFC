@@ -30,8 +30,8 @@ set_predicate Dj_class_copy_d / dj_class_copy_m (q₀ J q B D) in M :=
   ⟪∃ i a b f u v, rd_entry_sat_l(i,f,J) ∧ rd_entry_sat_l(a,b,f) ∧ kpair_sat_l(u,i,a) ∧
     kpair_sat_l(v,i,b) ∧ rd_entry_sat_l(u,B,q₀) ∧ rd_entry_sat_l(v,D,q)⟫
 
-private theorem dj_copy_tags_l (Z : M.Models ZF)
-    {α L Q₀ G₀ K₀ Q G K J A₀ p₀ H₀ R₀ A p H R : M.Domain}
+private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
+    {α L Q₀ G₀ K₀ Q G K J A₀ p₀ H₀ R₀ A p H R}
     (s : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q₀ G₀ K₀)
     (t : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K)
     (h : Dj_lim_copy_d (ZF.modelsKP Z) α Q₀ G₀ K₀ Q G K J)
@@ -62,29 +62,27 @@ private theorem dj_copy_tags_l (Z : M.Models ZF)
     obtain_dep ⟨_,_,_,d,Y,S,_,id',_,mY,inj,_⟩ := stage hf
     exact (s₁.tags.nodes v).mpr ⟨i,b,(h.domain i).mpr ⟨f,hf⟩,vf,d,Y,S,id',mY.1,
       inj.1.output_mem_of_pairMember ab⟩
-  let ψ : BinarySchema 1 := {code := closedₛ dj_tag_copy_m (.bound 2) (.bound 1) .newest}
-  let ρ : Env M 1 := ⟨fun _ => J, fun _ => J⟩
-  have sat u v : ψ.denote ρ u v ↔ Dj_tag_copy_d J u v := by
-    simp only [ψ,schema_read,dj_tag_copy_sat_l k.1]; rfl
-  obtain_dep ⟨F,hF,edges⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (source := A₀) (target := A)
-    (fun u hu => by
-      obtain_dep ⟨i,a,hi,ua,at'⟩ := (s₀.tags.nodes u).mp hu
-      obtain_dep ⟨f,hf⟩ := (h.domain i).mp hi
-      obtain_dep ⟨c,_,_,_,_,_,ic,_,mX,_,inj,_⟩ := stage hf
-      obtain_dep ⟨b,_,ab⟩ := inj.1.2.2 a ((ep_at_read_l hQ₀ ic mX.1).mp at')
-      obtain ⟨v,vb⟩ := I.total i b
-      exact ⟨v,(sat u v).mpr ⟨i,a,b,f,ua,vb,hf,ab⟩⟩)
-    (fun u _ v w hv hw => by
-      obtain_dep ⟨i,a,b,f,ua,vb,if',ab⟩ := (sat u v).mp hv
-      obtain_dep ⟨j,x,y,g,ux,wy,jg,xy⟩ := (sat u w).mp hw
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ua ux
-      obtain rfl := h.function.2 i f g if' jg
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage if'
-      exact I.unique (inj.1.1.2 a b y ab xy ▸ vb) wy)
-    (fun u v _ hv => by
-      obtain_dep ⟨_,_,_,_,_,vb,hf,ab⟩ := (sat u v).mp hv
-      balance [bound])
-  have read u v := (edges u v).trans (and_congr_right fun _ => sat u v)
+  obtainₛ F, hF, read := ⟪u ∈ A₀ ↦ v ∈ A | Dj_tag_copy_d(J, u, v)⟫ using I
+  case total =>
+    intro u hu
+    obtain_dep ⟨i,a,hi,ua,at'⟩ := (s₀.tags.nodes u).mp hu
+    obtain_dep ⟨f,hf⟩ := (h.domain i).mp hi
+    obtain_dep ⟨c,_,_,_,_,_,ic,_,mX,_,inj,_⟩ := stage hf
+    obtain_dep ⟨b,_,ab⟩ := inj.1.2.2 a ((ep_at_read_l hQ₀ ic mX.1).mp at')
+    obtain ⟨v,vb⟩ := I.total i b
+    exact ⟨v,⟨i,a,b,f,ua,vb,hf,ab⟩⟩
+  case unique =>
+    intro u _ v w hv hw
+    obtain_dep ⟨i,a,b,f,ua,vb,if',ab⟩ := hv
+    obtain_dep ⟨j,x,y,g,ux,wy,jg,xy⟩ := hw
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ua ux
+    obtain rfl := h.function.2 i f g if' jg
+    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage if'
+    exact I.unique (inj.1.1.2 a b y ab xy ▸ vb) wy
+  case bound =>
+    intro u v _ hv
+    obtain_dep ⟨_,_,_,_,_,vb,hf,ab⟩ := hv
+    balance [bound]
   have label {u v i} (ui : Rd_entry_d u i p₀) (uv : Rd_entry_d u v F) :
       ∃ a b f, KPair_d M u i a ∧ KPair_d M v i b ∧ Rd_entry_d i f J ∧ Rd_entry_d a b f := by
     obtain_dep ⟨hu,j,a,b,f,ua,vb,jf,ab⟩ := (read u v).mp uv
@@ -126,10 +124,9 @@ private theorem dj_copy_tags_l (Z : M.Models ZF)
       ((atom a a' b b' ab ab').trans (dj_tag_rel_l s₁.tags hQ id' mY.1 ub vb ui vi).symm)
 
 /-- 迭代复制在两边的规范商上给出实图，故可以回拉目标商的良基性。 -/
-theorem Dj_limit_raw_d.copy_l (Z : M.Models ZF)
-    {α L Q₀ G₀ K₀ Q G K J A₀ p₀ H₀ R₀ q₀ c₀ C₀ S₀ E₀ A p H R q c C S E : M.Domain}
-    (s : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q₀ G₀ K₀)
-    (t : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K)
+theoremₛ Dj_limit_raw_d.copy_l (Z)
+    {α L Q₀ G₀ K₀ Q G K J A₀ p₀ H₀ R₀ q₀ c₀ C₀ S₀ E₀ A p H R q c C S E}
+    (s t)
     (copy : Dj_lim_copy_d (ZF.modelsKP Z) α Q₀ G₀ K₀ Q G K J)
     (raw₀ : Dj_limit_raw_d α L Q₀ G₀ A₀ p₀ H₀ R₀ q₀ c₀ C₀ S₀ E₀)
     (raw : Dj_limit_raw_d α L Q G A p H R q c C S E) :

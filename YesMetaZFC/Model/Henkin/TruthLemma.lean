@@ -26,7 +26,7 @@ variable {T : Theory (HSignature σ)} {background : Background T}
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 关系原子的满足关系由参数逐项等词合同直接还原为候选成员关系。 -/
-private theorem rel_truth (result : Result background)
+private theoremₛ rel_truth (result : Result background)
     (relation : (HSignature σ).RelSymbol)
     (arguments : Arguments (HSignature σ) [] []
       ((HSignature σ).relDomain relation)) :
@@ -38,7 +38,7 @@ private theorem rel_truth (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 等词原子的语义相等恰好是闭项商中的候选等价。 -/
-private theorem equal_truth (result : Result background)
+private theoremₛ equal_truth (result)
     {sort : σ.SortSymbol}
     (left right : OpenTerm (HSignature σ) [] sort) :
     Formula.satisfies (canonical_env result) (.equal left right) ↔
@@ -53,7 +53,7 @@ private theorem equal_truth (result : Result background)
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 典范模型满足一个闭句，当且仅当该闭句属于完成候选。 -/
-theorem truth_lemma (result : Result background)
+theoremₛ truth_lemma (result)
     (formula : Sentence (HSignature σ)) :
     Formula.satisfies (canonical_env result) formula ↔
       result.candidate formula := by

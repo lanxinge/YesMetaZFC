@@ -14,7 +14,7 @@ variable {C : (Nat → Prop) → Prop} {hC : Nonempty {X // C X}}
 local_alias "𝒩" => Z2.set_structure_l standard_m C hC
 local_alias "M" => Z2.reduct_m 𝒩
 
-private theorem word_walk_m (E : Nat → Nat → Nat → Prop) (f : Nat → Bool) (n : Nat)
+private theoremₛ word_walk_m (E : Nat → Nat → Nat → Prop) (f : Nat → Bool) (n : Nat)
     (h : ∀ i < n, E i (word_l f i) (word_l f (i+1))) :
     PA.Walk.walk_l (ℳ := M) E (1 : Nat) n (word_l f n) := by
   have hPA := PA.Walk.standard_pa_m (C := C) (hC := hC)
@@ -22,7 +22,7 @@ private theorem word_walk_m (E : Nat → Nat → Nat → Prop) (f : Nat → Bool
   | zero => exact PA.History.zero_m _ _ hPA rfl
   | succ n ih => exact PA.History.step_m _ _ hPA (ih (fun i hi => h i (by omega))) (h n (by omega))
 
-private theorem word_edge_m (T : Z2.set_l 𝒩) (f : Nat → Bool) (i : Nat)
+private theoremₛ word_edge_m (T : Z2.set_l 𝒩) (f) (i : Nat)
     (ht : T.val (word_l f (i+1))) : Edge_d T (word_l f i) (word_l f (i+1)) := by
   refine ⟨ht, ?_⟩
   cases e : f i
@@ -33,7 +33,7 @@ private theorem word_edge_m (T : Z2.set_l 𝒩) (f : Nat → Bool) (i : Nat)
     change word_l f (i+1) = word_l f i + word_l f i + 1
     simp [word_l, e]
 
-theorem omega_inf_m (T : Z2.set_l 𝒩) : Inf_d T (root_l 𝒩) ↔
+theoremₛ omega_inf_m (T) : Inf_d T (root_l 𝒩) ↔
     ∀ n, ∃ f : Nat → Bool, ∀ k ≤ n, T.val (word_l f k) := by
   have hPA := PA.Walk.standard_pa_m (C := C) (hC := hC)
   constructor
@@ -71,7 +71,7 @@ theorem omega_inf_m (T : Z2.set_l 𝒩) : Inf_d T (root_l 𝒩) ↔
     obtain_dep ⟨g, hg⟩ := h n
     exact ⟨word_l g n, word_walk_m _ g n (fun i hi => word_edge_m T g i (hg (i+1) hi))⟩
 
-theorem omega_path_m (T B : Z2.set_l 𝒩) (f : Nat → Bool) (hf : ∀ i, B.val i ↔ f i = true) :
+theoremₛ omega_path_m (T B : Z2.set_l 𝒩) (f) (hf : ∀ i, B.val i ↔ f i = true) :
     Path_d T B ↔ ∀ n, T.val (word_l f n) := by
   have hPA := PA.Walk.standard_pa_m (C := C) (hC := hC)
   constructor

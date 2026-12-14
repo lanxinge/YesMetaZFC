@@ -22,14 +22,14 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) : Carrier ℳ :=
   Classical.choose (PureLeastFixedPoint.functional hℳ body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) (ambient hℳ carrier) (body_bounded hℳ carrier interpretation symbols assignment))
-theorem state_graph (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) :
+theoremₛ state_graph (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) :
     (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons (state hℳ carrier interpretation symbols assignment) (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) (ambient hℳ carrier) (body_bounded hℳ carrier interpretation symbols assignment))).1
-theorem state_unique (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment : Carrier ℳ) {other : Carrier ℳ}
+theoremₛ state_unique (hℳ carrier interpretation symbols assignment) {other : Carrier ℳ}
     (h : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons other (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil))))))) : other = state hℳ carrier interpretation symbols assignment :=
   (Classical.choose_spec (PureLeastFixedPoint.functional hℳ body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) (ambient hℳ carrier) (body_bounded hℳ carrier interpretation symbols assignment))).2 other h
 
-theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
+theoremₛ equation (hℳ) (kind : Kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
     membership ℳ (tuple hℳ kind length code result) (state hℳ carrier interpretation symbols assignment) ↔
       Condition hℳ (state hℳ carrier interpretation symbols assignment) kind carrier interpretation symbols assignment length code result := by
   apply ((PureLeastFixedPoint.fixed hℳ body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) (ambient hℳ carrier) (body_bounded hℳ carrier interpretation symbols assignment)
@@ -46,7 +46,7 @@ noncomputable def termQuerySource : Formula S [] [s,s,s] :=
   membership_formula (PureSyntaxOperator.tupleTerm .term empty_set_term (.fvar (.there .here)) (.fvar (.there (.there .here)))) (.fvar .here)
 noncomputable def termQuery : Formula ℒ [] [setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation termQuerySource
 
-theorem term_query_correct (hℳ : Theory.Models ℳ theory) (candidate code result : Carrier ℳ) :
+theoremₛ term_query_correct (hℳ) (candidate code result : Carrier ℳ) :
     termQuery.satisfies (templateEnv (.cons candidate (.cons code (.cons result .nil)))) ↔ membership ℳ (tuple hℳ .term (zero hℳ) code result) candidate := by
   apply (openFormula_correct (E hℳ) (PureValueOperator.realizes hℳ) termQuerySource (.cons candidate (.cons code (.cons result .nil)))).trans
   change membership ℳ ((PureSyntaxOperator.tupleTerm .term empty_set_term (.fvar (.there .here)) (.fvar (.there (.there .here)))).eval
@@ -60,7 +60,7 @@ noncomputable def termGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,se
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil))))))
     (applyTemplate termQuery (.cons (.bvar .here) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) .nil))))
 
-theorem term_graph_correct (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment code result : Carrier ℳ) :
+theoremₛ term_graph_correct (hℳ carrier interpretation symbols assignment code result) :
     termGraph.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons code (.cons result .nil))))))) ↔ membership ℳ (tuple hℳ .term (zero hℳ) code result) (state hℳ carrier interpretation symbols assignment) := by
   change (∃ candidate, _ ∧ _) ↔ _
   constructor
@@ -77,7 +77,7 @@ noncomputable def listQuerySource : Formula S [] [s,s,s,s] :=
   membership_formula (PureSyntaxOperator.tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))) (.fvar .here)
 noncomputable def listQuery : Formula ℒ [] [setSort,setSort,setSort,setSort] := openFormula PureRelatedStage.interpretation listQuerySource
 
-theorem list_query_correct (hℳ : Theory.Models ℳ theory) (candidate length code result : Carrier ℳ) :
+theoremₛ list_query_correct (hℳ candidate length code result) :
     listQuery.satisfies (templateEnv (.cons candidate (.cons length (.cons code (.cons result .nil))))) ↔ membership ℳ (tuple hℳ .termList length code result) candidate := by
   apply (openFormula_correct (E hℳ) (PureValueOperator.realizes hℳ) listQuerySource (.cons candidate (.cons length (.cons code (.cons result .nil))))).trans
   change membership ℳ ((PureSyntaxOperator.tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))).eval
@@ -90,7 +90,7 @@ noncomputable def listGraph : Formula ℒ [] [setSort,setSort,setSort,setSort,se
     (applyTemplate (PureLeastFixedPoint.graph body) (.cons (.bvar .here) (.cons (.fvar .here) (.cons (.fvar (.there .here)) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there (.there (.there .here)))) .nil))))))
     (applyTemplate listQuery (.cons (.bvar .here) (.cons (.fvar (.there (.there (.there (.there .here))))) (.cons (.fvar (.there (.there (.there (.there (.there .here)))))) (.cons (.fvar (.there (.there (.there (.there (.there (.there .here))))))) .nil)))))
 
-theorem list_graph_correct (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
+theoremₛ list_graph_correct (hℳ carrier interpretation symbols assignment length code result) :
     listGraph.satisfies (templateEnv (.cons carrier (.cons interpretation (.cons symbols (.cons assignment (.cons length (.cons code (.cons result .nil)))))))) ↔ membership ℳ (tuple hℳ .termList length code result) (state hℳ carrier interpretation symbols assignment) := by
   change (∃ candidate, _ ∧ _) ↔ _
   constructor

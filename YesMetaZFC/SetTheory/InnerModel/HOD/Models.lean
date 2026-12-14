@@ -9,7 +9,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_model_l hZF k A).Models ZF := by
+theoremₛ ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_model_l hZF k A).Models ZF := by
   let N := ha_model_l hZF k A
   have hE := ha_model_ext_l hZF k A
   have same (x y : N.Domain) : N.SameMembers x y ↔ x.val = y.val :=
@@ -25,7 +25,7 @@ theorem ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_model_
       Formula.satisfies_extensionalEq_iff_eq hE]
     exact hE.eq_of_same_members
   | emptySet =>
-    obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ e, he := ⟪∅[M]⟫
     exact (Axioms.satisfies_emptySet_iff f).mpr
       ⟨⟨e, ha_ordinal_l hZF k A (Structure.IsOrdinal.of_no_members he)⟩, fun z => he z.val⟩
   | pairing =>
@@ -48,7 +48,7 @@ theorem ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_model_
       ⟨fun y hy => h ⟨y, ha_trans_l z.property hy⟩ hy, z.property⟩⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
-    obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
+    obtainₛ ω, hω := ⟪ωₛ[M]⟫
     have hH := ha_ordinal_l hZF k A (hω.isOrdinal (ZF.modelsKP hZF))
     refine ⟨⟨ω, hH⟩, ?_, fun x hx => ?_⟩
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
@@ -74,7 +74,7 @@ theorem ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_model_
 noncomputable abbrev hb_model_l (hZF : M.Models ZF) (A : M.Domain) := ha_model_l hZF false A
 noncomputable abbrev hp_model_l (hZF : M.Models ZF) (A : M.Domain) := ha_model_l hZF true A
 
-theorem hb_model_zf_l (hZF : M.Models ZF) (A : M.Domain) : (hb_model_l hZF A).Models ZF := ha_model_zf_l hZF false A
-theorem hp_model_zf_l (hZF : M.Models ZF) (A : M.Domain) : (hp_model_l hZF A).Models ZF := ha_model_zf_l hZF true A
+theoremₛ hb_model_zf_l (hZF A) : (hb_model_l hZF A).Models ZF := ha_model_zf_l hZF false A
+theoremₛ hp_model_zf_l (hZF A) : (hp_model_l hZF A).Models ZF := ha_model_zf_l hZF true A
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -8,7 +8,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 同长原历史若在每个阶段读数相同，四张实际表相等。 -/
-theorem co_history_tables_eq_l {ω z c κ J α T T' Q Q' G G' H H' : M.Domain}
+theoremₛ co_history_tables_eq_l {ω z c κ J α T T' Q Q' G G' H H'}
     (a : Co_trans_history_d Z ω z c κ J α T Q G H)
     (a' : Co_trans_history_d Z ω z c κ J α T' Q' G' H')
     (same : ∀ i, M.mem i α → Co_history_stage_same_d i Q Q' G G' H H') :
@@ -56,8 +56,8 @@ theorem co_history_tables_eq_l {ω z c κ J α T T' Q Q' G G' H H' : M.Domain}
 
 /-- 共同前缀逐行相同，较短的末行若是真初段便会使另一条历史的末高度严格增加。
     因而长度、模型表、箭头表、滤子表及两个指定末箭头全部相同。 -/
-theorem co_history_unique_l
-    {ω Ω z p P₀ α α' T T' Q Q' G G' H H' l l' d E V d' E' V' j j' κ₁ b : M.Domain}
+theoremₛ co_history_unique_l
+    {ω Ω z p P₀ α α' T T' Q Q' G G' H H' l l' d E V d' E' V' j j' κ₁ b}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (P : Co_pmax_condition_d Z ω Ω z p) (root : Co_row_d Z ω P.c P.D P.R P.k.val P.J.val P₀)
     (a : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T Q G H)

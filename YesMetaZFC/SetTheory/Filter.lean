@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.Balance
+import YesMetaZFC.Tactic.Core
 /-!
 # 宿主层滤子
 
@@ -55,7 +55,7 @@ namespace Filter
 
 /-- 滤子的相等由其成员子集完全确定。 -/
 @[ext]
-theorem ext_l {α : Type u} {F G : Filter α}
+theoremₛ ext_l {α : Type u} {F G : Filter α}
     (h : ∀ s, F.sets s ↔ G.sets s) : F = G := by
   cases F with
   | mk fs fu fw fi =>
@@ -77,12 +77,12 @@ noncomputable def Frequently {α : Type u} (F : Filter α) (p : α → Prop) : P
   ¬ F.sets (Complement p)
 
 /-- 最终成立的谓词在逐点蕴含下保持。 -/
-theorem Eventually.mono_l {α : Type u} {F : Filter α} {p q : α → Prop}
+theoremₛ Eventually.mono_l {α : Type u} {F : Filter α} {p q : α → Prop}
     (hp : Eventually F p) (hpq : Subset p q) : Eventually F q := F.upward hp hpq
 
 /-- 两个最终成立的谓词最终同时成立。 -/
-theorem Eventually.and_l {α : Type u} {F : Filter α} {p q : α → Prop}
-    (hp : Eventually F p) (hq : Eventually F q) : Eventually F (Inter p q) :=
+theoremₛ Eventually.and_l .. {F} {p q}
+    (hp) (hq : Eventually F q) : Eventually F (Inter p q) :=
   F.inter_mem hp hq
 
 /-- 由 `base` 生成的主滤子，即所有包含 `base` 的子集。 -/
@@ -112,7 +112,7 @@ noncomputable def map {α : Type u} {β : Type v} (f : α → β) (F : Filter α
     balance [F.inter_mem]
 
 /-- 映射保持真滤子，因为空集的原像仍为空集。 -/
-theorem map_proper_of_proper_l {α : Type u} {β : Type v} {f : α → β} {F : Filter α}
+theoremₛ map_proper_of_proper_l {α : Type u} {β : Type v} {f : α → β} {F : Filter α}
     (hF : Proper F) : Proper (map f F) := by
   intro h
   exact hF h
@@ -138,7 +138,7 @@ noncomputable def comap {α : Type u} {β : Type v} (f : α → β) (G : Filter 
     exact ⟨hsubS hx.1, hsubT hx.2⟩
 
 /-- 真滤子沿满射拉回仍为真滤子。 -/
-theorem comap_proper_of_surjective_l {α : Type u} {β : Type v} {f : α → β} {G : Filter β}
+theoremₛ comap_proper_of_surjective_l {α : Type u} {β : Type v} {f : α → β} {G : Filter β}
     (hG : Proper G) (hf : Function.Surjective f) : Proper (comap f G) := by
   intro hEmpty
   rcases hEmpty with ⟨t, ht, hsub⟩
@@ -153,18 +153,18 @@ noncomputable def Tendsto {α : Type u} {β : Type v} (f : α → β) (F : Filte
   ∀ s, G.sets s → F.sets (fun x => s (f x))
 
 /-- `f` 收敛到 `G`，当且仅当 `f` 的像滤子包含 `G` 的每个大集。 -/
-theorem tendsto_iff_map_l {α : Type u} {β : Type v} {f : α → β} {F : Filter α} {G : Filter β} :
+theoremₛ tendsto_iff_map_l {α : Type u} {β : Type v} {f : α → β} {F : Filter α} {G : Filter β} :
     Tendsto f F G ↔ ∀ s, G.sets s → (map f F).sets s := Iff.rfl
 
 /-- 非空基生成的主滤子是真滤子。 -/
-theorem proper_principal_of_nonempty_l {α : Type u} {s : α → Prop}
+theoremₛ proper_principal_of_nonempty_l {α : Type u} {s : α → Prop}
     (h : ∃ x, s x) : Proper (principal s) := by
   intro hEmpty
   rcases h with ⟨x, hx⟩
   exact hEmpty hx
 
 /-- 主滤子为真至少保证其基非空的双重否定；此方向不消去双重否定。 -/
-theorem not_not_nonempty_of_proper_principal_l {α : Type u} {s : α → Prop}
+theoremₛ not_not_nonempty_of_proper_principal_l {α : Type u} {s : α → Prop}
     (h : Proper (principal s)) : ¬¬ ∃ x, s x := by
   intro hn
   apply h
@@ -177,7 +177,7 @@ noncomputable def finiteInter {α : Type u} : List (α → Prop) → α → Prop
   | s :: ss => Inter s (finiteInter ss)
 
 /-- 有限交与列表拼接相容。 -/
-theorem finiteInter_append_l {α : Type u} (xs ys : List (α → Prop)) :
+theoremₛ finiteInter_append_l {α : Type u} (xs ys : List (α → Prop)) :
     ∀ x, finiteInter (xs ++ ys) x ↔ Inter (finiteInter xs) (finiteInter ys) x := by
   induction xs with
   | nil =>
@@ -227,7 +227,7 @@ noncomputable def generated {α : Type u} (base : Filter.SetFamily α) : Filter 
       exact ⟨hsubS hxy.1, hsubT hxy.2⟩
 
 /-- 基中的每个子集都属于其生成滤子。 -/
-theorem base_mem_generated_l {α : Type u} {base : Filter.SetFamily α}
+theoremₛ base_mem_generated_l {α : Type u} {base : Filter.SetFamily α}
     {s : α → Prop} (hs : base s) : (generated base).sets s := by
   refine ⟨[s], ?_, ?_⟩
   · intro t ht
@@ -237,8 +237,8 @@ theorem base_mem_generated_l {α : Type u} {base : Filter.SetFamily α}
     exact hx.1
 
 /-- 若滤子包含基中的每个子集，则也包含基中任意有限个子集的交。 -/
-theorem finiteInter_mem_l {α : Type u} {base : Filter.SetFamily α} (F : Filter α)
-    (hbase : ∀ s, base s → F.sets s) (xs : List (α → Prop))
+theoremₛ finiteInter_mem_l {α : Type u} {base : Filter.SetFamily α} (F : Filter α)
+    (hbase : ∀ s, base s → F.sets s) (xs)
     (hxs : ∀ s, s ∈ xs → base s) : F.sets (finiteInter xs) := by
   induction xs with
   | nil => exact F.univ_mem
@@ -249,15 +249,14 @@ theorem finiteInter_mem_l {α : Type u} {base : Filter.SetFamily α} (F : Filter
       balance [F.inter_mem, hbase, hxs, List.mem_cons_self, ih]
 
 /-- 生成滤子包含于每个包含该基的滤子。 -/
-theorem generated_le_of_base_l {α : Type u} {base : Filter.SetFamily α} (F : Filter α)
-    (hbase : ∀ s, base s → F.sets s) :
+theoremₛ generated_le_of_base_l .. (F hbase) :
     ∀ s, (generated base).sets s → F.sets s := by
   intro s hs
   rcases hs with ⟨xs, hxs, hsub⟩
   balance [F.upward, finiteInter_mem_l]
 
 /-- 具有有限交性质的子集族生成真滤子。 -/
-theorem generated_proper_of_fip_l {α : Type u} {base : Filter.SetFamily α}
+theoremₛ generated_proper_of_fip_l {α : Type u} {base : Filter.SetFamily α}
     (hbase : HasFiniteIntersectionProperty base) : Proper (generated base) := by
   intro hempty
   rcases hempty with ⟨xs, hxs, hsub⟩
@@ -265,8 +264,8 @@ theorem generated_proper_of_fip_l {α : Type u} {base : Filter.SetFamily α}
   exact hsub hx
 
 /-- 真滤子不能同时包含一个集合及其补集。 -/
-theorem not_complement_mem_of_proper_l {α : Type u} {F : Filter α}
-    (hF : Proper F) {s : α → Prop} (hs : F.sets s) :
+theoremₛ not_complement_mem_of_proper_l .. {F}
+    (hF) {s} (hs : F.sets s) :
     ¬ F.sets (Complement s) := by
   intro hcomp
   apply hF
@@ -287,7 +286,7 @@ noncomputable abbrev IsUltrafilter {α : Type u} (F : Filter α) : Prop := IsMax
 
 /-- 极大真滤子对任意集合或其补集的成员析取满足双重否定形式。
 证明只将原滤子与给定集合生成的扩张写出，不调用选择公理或排中律。 -/
-theorem ultrafilter_double_neg_mem_or_complement_l {α : Type u} {F : Filter α}
+theoremₛ ultrafilter_double_neg_mem_or_complement_l {α : Type u} {F : Filter α}
     (hF : IsUltrafilter F) (s : α → Prop) :
     ¬¬ (F.sets s ∨ F.sets (Complement s)) := by
   intro hNo
@@ -330,8 +329,8 @@ theorem ultrafilter_double_neg_mem_or_complement_l {α : Type u} {F : Filter α}
   exact hNo (Or.inl (hF.2 G hFG hGProper s hsG))
 
 /-- 经典逻辑中的完整二择性质；经典性仅用于命题证明，不生成选择数据。 -/
-theorem ultrafilter_decides_l {α : Type u} {F : Filter α} (hF : IsUltrafilter F)
-    (s : α → Prop) : F.sets s ∨ F.sets (Complement s) :=
+theoremₛ ultrafilter_decides_l .. {F} (hF : IsUltrafilter F)
+    (s) : F.sets s ∨ F.sets (Complement s) :=
   Classical.not_not.mp (ultrafilter_double_neg_mem_or_complement_l hF s)
 
 end Filter

@@ -31,8 +31,8 @@ structure Cl_stage_prefix_d (α T Qs Gs H As L U A B H' As' L' : M.Domain) : Pro
     ∀ t s f, M.mem s α → (It_map_d G' t s f ↔ It_map_d G t s f)
 
 /-- 经实际中间列复合两次前段保留。只读取中间列在每个旧行号处的值。 -/
-theorem Cl_stage_prefix_d.trans_kp_l (k : M.Models KP)
-    {ω α T Q G H A L β U P R K₀ B J V W S K₁ C F : M.Domain}
+theoremₛ Cl_stage_prefix_d.trans_kp_l (k : M.Models KP)
+    {ω α T Q G H A L β U P R K₀ B J V W S K₁ C F}
     (f : Cl_stage_prefix_d α T Q G H A L U P R K₀ B J)
     (g : Cl_stage_prefix_d β U P R K₀ B J V W S K₁ C F)
     (into : M.MemberSubset α β) (qd : M.IsDomainOf (kp_pair_l k) ω Q)
@@ -52,7 +52,7 @@ theorem Cl_stage_prefix_d.trans_kp_l (k : M.Models KP)
     fun t u p hu => (p₁.2 t u p (into u hu)).trans (p₀.2 t u p hu)⟩
 
 /-- 写入新阶段而保持旧历史，临界点图仍可用于后继和极限构造。 -/
-theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C D : M.Domain}
+theoremₛ Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C D}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (new : Cl_limit_row_table_d CM ω Ω z β b E F' N' J' X')
     (βΩ : M.mem β Ω) (higher : ∀ t k, Rd_entry_d t k H → M.mem k β)
@@ -104,9 +104,8 @@ theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C 
   · exact tf
 
 /-- 可数极限从实际同一份阶段史取极限并写回整行和入腿。 -/
-theorem Cl_stage_run_d.limit_append_l {ω Ω z α T Qs Gs H As L E : M.Domain}
-    (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
+theoremₛ Cl_stage_run_d.limit_append_l ..
+    (h wf hw) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (lim : M.IsLimitOrdinal α) (αΩ : M.mem α Ω)
     (ef : M.IsSetFunction I E) :
     ∃ η U A B H' As' L' β b F N J X D, M.SuccessorOf η α ∧ Cl_stage_run_d CM ω Ω z η U A B H' As' L' E ∧

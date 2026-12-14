@@ -15,7 +15,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.at_elementary_l {ω κ V Z W A R B S e n p Q J K : M.Domain}
+theoremₛ Ep_source_d.at_elementary_l {ω κ V Z W A R B S e n p Q J K}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ V Z W) (hA : M.mem A Z) (hR : M.mem R Z)
     (hB : M.mem B Z) (hS : M.mem S Z) (hn : M.mem n ω)
     (hQ : Fseq_space_d I ω ω Q) (hJ : Fseq_space_d I ω A J) (hK : Fseq_space_d I ω B K) :
@@ -51,9 +51,8 @@ theorem Ep_source_d.at_elementary_l {ω κ V Z W A R B S e n p Q J K : M.Domain}
       ((h b l F E D q s t program.1 hF bound hE hD hq hs ht r hr).trans
         (ev'.truth_l hZF source.omega program hD hr).symm)
 
-theorem Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ V Z W) (hA : M.mem A Z) (hR : M.mem R Z)
-    (hB : M.mem B Z) (hS : M.mem S Z) (he : M.mem e Z) (hτ : M.mem τ Z) :
+theoremₛ Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ}
+    (source hA hR hB hS) (he : M.mem e Z) (hτ : M.mem τ Z) :
     ∃ K T, M.mem K Z ∧ M.mem T Z ∧ Fseq_space_d I ω B K ∧ Tree_d K T ∧
       ∀ p, M.mem p T ↔ ∃ n, At_node_d I ω A R B S e τ n p := by
   obtain_dep ⟨Q, hQZ, hQ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 ω source.omega_mem
@@ -90,9 +89,8 @@ theorem Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ : M.Domain}
   exact (nodes s).mpr ⟨m, by balance [hn.prefix_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 /-- 完整初等嵌入给出外部枝，再取得源内枝的每个合法有限尝试。 -/
-theorem Ep_source_d.at_branch_l {ω κ V Z W c d A R B S e τ j : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ V Z W) (branches : Sc_branch_d ω Z) (hA : M.mem A Z) (hR : M.mem R Z)
-    (hB : M.mem B Z) (hS : M.mem S Z) (heZ : M.mem e Z) (hτ : M.mem τ Z)
+theoremₛ Ep_source_d.at_branch_l {ω κ V Z W c d A R B S e τ j}
+    (source) (branches : Sc_branch_d ω Z) (hA hR hB hS) (heZ : M.mem e Z) (hτ)
     (hm : Smdl_d I c A R) (hn : Smdl_d I d B S) (hj : Smap_d I ω c d A B j)
     (he : Fn0_d ω A e) (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j) :
     ∃ g, M.mem g Z ∧ Fn0_d ω B g ∧ ∀ n, M.mem n ω →
@@ -128,7 +126,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ep_source_d.countable_enum_l {ω κ K Z W A ι : M.Domain}
+theoremₛ Ep_source_d.countable_enum_l {ω κ K Z W A ι}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (hA : M.mem A Z) (hιZ : M.mem ι Z)
     (hι : M.IsSetInjectionFromTo I ι A ω) (hne : ∃ a, M.mem a A) :
     ∃ e, M.mem e Z ∧ Fn0_d ω A e ∧ ∀ x i, Rd_entry_d x i ι → Rd_entry_d i x e := by
@@ -162,10 +160,10 @@ theorem Ep_source_d.countable_enum_l {ω κ K Z W A ι : M.Domain}
   · exact (hy.1 ⟨x, hι.1.input_mem_of_pairMember hxi, hxi⟩).elim
 
 /-- 外部完整初等嵌入在源内可数域上的回收；指定图、嵌入图与其可数性都有实际集合见证。 -/
-theorem Ep_source_d.countable_embedding_l {ω κ K Z W c d A R B S τ ι j : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (branches : Sc_branch_d ω Z) (hA : M.mem A Z) (hR : M.mem R Z)
-    (hB : M.mem B Z) (hS : M.mem S Z) (hτ : M.mem τ Z) (hιZ : M.mem ι Z)
-    (hm : Smdl_d I c A R) (hn : Smdl_d I d B S) (hι : M.IsSetInjectionFromTo I ι A ω)
+theoremₛ Ep_source_d.countable_embedding_l {ω κ K Z W c d A R B S τ ι j}
+    (source) (branches : Sc_branch_d ω Z) (hA) (hR : M.mem R Z)
+    (hB : M.mem B Z) (hS : M.mem S Z) (hτ : M.mem τ Z) (hιZ)
+    (hm : Smdl_d I c A R) (hn : Smdl_d I d B S) (hι)
     (hj : Smap_d I ω c d A B j) (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j) :
     ∃ k η, M.mem k Z ∧ M.mem η Z ∧ Smap_d I ω c d A B k ∧ M.IsSetInjectionFromTo I η k ω ∧
       ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y k := by
@@ -183,11 +181,9 @@ theorem Ep_source_d.countable_embedding_l {ω κ K Z W c d A R B S τ ι j : M.D
     (hj.1.1.input_mem_of_pairMember (hτj x y h)) (hj.1.1.output_mem_of_pairMember (hτj x y h)) h⟩
 
 /-- 集合隶属结构的直接入口，关系码的源内性自动构造。 -/
-theorem Ep_source_d.countable_membership_l {ω κ K Z W c d A R B S τ ι j : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (branches : Sc_branch_d ω Z) (hA : M.mem A Z) (hB : M.mem B Z)
-    (hτ : M.mem τ Z) (hιZ : M.mem ι Z) (hm : Smem_d I c A R) (hn : Smem_d I d B S)
-    (hι : M.IsSetInjectionFromTo I ι A ω) (hj : Smap_d I ω c d A B j)
-    (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j) :
+theoremₛ Ep_source_d.countable_membership_l {ω κ K Z W c d A R B S τ ι j}
+    (source branches hA hB hτ hιZ) (hm : Smem_d I c A R) (hn : Smem_d I d B S)
+    (hι hj hτj) :
     ∃ k η, M.mem k Z ∧ M.mem η Z ∧ Smap_d I ω c d A B k ∧ M.IsSetInjectionFromTo I η k ω ∧
       ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y k := by
   balance [source.countable_embedding_l, source.membership_relation_l, hm.1, hn.1]

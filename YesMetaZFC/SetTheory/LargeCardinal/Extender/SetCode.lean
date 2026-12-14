@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ep_function_code_l {ω κ K X R n D f : M.Domain}
+theoremₛ ep_function_code_l {ω κ K X R n D f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D)
     (hfX : M.mem f X) (hf : Fn0_d D κ f) :
     ∃ m E A, M.mem m ω ∧ M.SuccessorOf m n ∧ Ep_space_d κ m E ∧ M.mem A X ∧ M.MemberSubset A E ∧
@@ -65,10 +65,9 @@ theorem ep_function_code_l {ω κ K X R n D f : M.Domain}
     exact et ▸ hs.1.2 n y x hny hnx ▸ hvy
 
 /-- 一致性直接搬运代表函数本身，不要求其定义域上的背景函数全都属于任一源。 -/
-theorem Ea_subset_d.function_l {ω κ K X R K' Y S n D f : M.Domain}
-    (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hn : M.mem n ω) (hD : Ep_space_d κ n D)
-    (hfX : M.mem f X) (hf : Fn0_d D κ f) : M.mem f Y := by
+theoremₛ Ea_subset_d.function_l {ω κ K X R K' Y S n D f}
+    (subsets : Ea_subset_d ω κ X Y) (source)
+    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hn hD hfX hf) : M.mem f Y := by
   obtain_dep ⟨m, E, A, hm, _, hE, hAX, sub, read⟩ := ep_function_code_l hZF source hn hD hfX hf
   have hAY := subsets m E A hm hE sub hAX
   obtain_dep ⟨c, code⟩ := target.code
@@ -107,30 +106,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem ep_tuple_l (hZF : M.Models ZF) {ω κ n m : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ep_tuple_l (hZF : M.Models ZF) {ω κ n m} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hm : M.mem m ω) : ∃ l q r, M.mem l ω ∧ Fn0_d n l q ∧ Fn0_d m l r ∧
       ∀ s t, Fn0_d n κ s → Fn0_d m κ t → ∃ u, Fn0_d l κ u ∧ Cp0_d n l κ q u s ∧ Cp0_d m l κ r u t := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have mo := hω.members_areOrdinals (ZF.modelsKP hZF) m hm
   obtain_dep ⟨l, hl, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n mo
   have hlω := ZF.ordinalAddition_mem_omega hZF I hω hn hm hl
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have idread i j := Formula.denote_identityValue_iff hZF.1 ρ i j
-  obtain_dep ⟨q, hq, qs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I BinarySchema.identityValue ρ (source := n) (target := l)
-    (fun i _ => ⟨i, (idread i i).mpr rfl⟩) (fun i _ j k hj hk => ((idread i j).mp hj).symm.trans ((idread i k).mp hk))
-    (fun i j hi hij => (idread i j).mp hij ▸ (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inl hi))
-  have qread i j : Rd_entry_d i j q ↔ M.mem i n ∧ i = j := (qs i j).trans (and_congr_right fun _ => idread i j)
-  let η : Env M 1 := ⟨fun _ => n, fun _ => n⟩
-  let φ : BinarySchema 1 := { code := closedₛ Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1) }
-  have sat i j : φ.denote η i j ↔ M.IsOrdinalAddition I j n i := readₛ Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..
-  obtain_dep ⟨r, hr, rs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η (source := m) (target := l)
-    (fun i hi => (ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)).imp fun j hj => (sat i j).mpr hj.1)
-    (fun i hi j k hj hk => by
-      obtain_dep ⟨v, _, uniq⟩ := ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)
-      exact (uniq j ((sat i j).mp hj)).trans (uniq k ((sat i k).mp hk)).symm)
-    (fun i j hi hj => (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inr ⟨i, hi, (sat i j).mp hj⟩))
-  have rread i j : Rd_entry_d i j r ↔ M.mem i m ∧ M.IsOrdinalAddition I j n i :=
-    (rs i j).trans (and_congr_right fun _ => sat i j)
+  obtainₛ q, hq, qs := ⟪i ∈ n ↦ j ∈ l | i = j⟫ using I
+  case bound => exact fun i j hi hij => hij ▸ (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inl hi)
+  have qread i j : Rd_entry_d i j q ↔ M.mem i n ∧ i = j := qs i j
+  obtainₛ r, hr, rread := ⟪i ∈ m ↦ j ∈ l | Formula.satisfies_isOrdinalAddition_iff(j, n, i)⟫ using I
+  case total => exact fun i hi => (ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)).imp fun j hj => hj.1
+  case unique =>
+    intro i hi j k hj hk
+    obtain_dep ⟨v, _, uniq⟩ := ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)
+    exact (uniq j hj).trans (uniq k hk).symm
+  case bound => exact fun i j hi hj => (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inr ⟨i, hi, hj⟩)
   refine_pack ⟨l, q, r, hlω, by balance [fn0_of_function_l] , by balance [fn0_of_function_l] , fun s t hs ht => ?_⟩
   obtain_dep ⟨l', u, _, hl', hu, head, tail⟩ := ZF.fseq_join_l I hZF hω hn hm
     (fn0_function_l (ZF.modelsKP hZF) hs) (fn0_function_l (ZF.modelsKP hZF) ht)
@@ -161,17 +153,17 @@ variable {M : Structure.{u}}
 set_predicate Ep_pair_at_native_d / ep_pair_at_m (κ n m l q r A t x) in M satisfies ep_pair_at_read_l :=
   ⟪∃ s ∈ A, Cp0_d(n, l, κ, q, s, t) ∧ Cp0_d(m, l, κ, r, s, x)⟫
 
-theorem ep_pair_at_delta_l {d} (κ n m l q r A t x : Term d) : (ep_pair_at_m κ n m l q r A t x).IsDelta0 :=
+theoremₛ ep_pair_at_delta_l {d} (κ n m l q r A t x : Term d) : (ep_pair_at_m κ n m l q r A t x).IsDelta0 :=
   .existsMem _ (.conj (cp0_delta_l ..) (cp0_delta_l ..))
 
-theorem ep_pair_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ n m l q r A t x : Term d) :
+theoremₛ ep_pair_at_sat_l (hE : Extensional M) .. (ρ : Env M d) (κ n m l q r A t x) :
     Formula.satisfies ρ (ep_pair_at_m κ n m l q r A t x) ↔ ∃ s, M.mem s (A.eval ρ) ∧
       Cp0_d (n.eval ρ) (l.eval ρ) (κ.eval ρ) (q.eval ρ) s (t.eval ρ) ∧
       Cp0_d (m.eval ρ) (l.eval ρ) (κ.eval ρ) (r.eval ρ) s (x.eval ρ) := by
   simp (disch := assumption) only [ep_pair_at_read_l, Ep_pair_at_native_d]
 
 /-- 两段有限坐标编码集合值函数，解码只使用有界量词。 -/
-theorem ep_set_function_code_l (hZF : M.Models ZF) {ω κ K X R n m D E f : M.Domain}
+theoremₛ ep_set_function_code_l (hZF : M.Models ZF) {ω κ K X R n m D E f}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hm : M.mem m ω)
     (hD : Ep_space_d κ n D) (hE : Ep_space_d κ m E) (hfX : M.mem f X) (hf : Fn0_d D X f)
     (bound : ∀ t B, Rd_entry_d t B f → M.MemberSubset B E) :
@@ -221,11 +213,9 @@ theorem ep_set_function_code_l (hZF : M.Models ZF) {ω κ K X R n m D E f : M.Do
       exact eB ▸ cp0_unique_l hZF.1 hr ((hH s).mp hsH) hrs' hrs ▸ hx'
   exact_pack ⟨l, q, r, H, A, hl, hq, hr, hH, hAX, fun s hs => ((read s).mp hs).1, decode⟩
 
-theorem Ea_subset_d.set_function_l (hZF : M.Models ZF) {ω κ K X R K' Y S n m D E f : M.Domain}
-    (subsets : Ea_subset_d ω κ X Y) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
-    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hn : M.mem n ω) (hm : M.mem m ω)
-    (hD : Ep_space_d κ n D) (hE : Ep_space_d κ m E) (hfX : M.mem f X) (hf : Fn0_d D X f)
-    (bound : ∀ t B, Rd_entry_d t B f → M.MemberSubset B E) : M.mem f Y := by
+theoremₛ Ea_subset_d.set_function_l (hZF) {ω κ K X R K' Y S n m D E f}
+    (subsets : Ea_subset_d ω κ X Y) (source)
+    (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y S) (hn hm hD) (hE : Ep_space_d κ m E) (hfX hf bound) : M.mem f Y := by
   obtain_dep ⟨l, q, r, H, A, hl, hq, hr, hH, hAX, sub, decode⟩ :=
     ep_set_function_code_l hZF source hn hm hD hE hfX hf bound
   have lκ := fun i hi => source.below i (source.omega.transitive (ZF.modelsKP hZF) l hl i hi)

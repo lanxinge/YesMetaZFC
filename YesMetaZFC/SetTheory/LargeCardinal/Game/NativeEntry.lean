@@ -12,7 +12,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem Tg_prefix_d.event_l {X R k A z p f : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Tg_prefix_d.event_l {X R k A z p f} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (ct : (smdl_structure_l I (R := R) nx).TransitiveSet C)
@@ -20,7 +20,7 @@ theorem Tg_prefix_d.event_l {X R k A z p f : M.Domain} (nx : ∃ x, M.mem x X)
       (smdl_structure_l I (R := R) nx).mem x C})
     (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h : (rt_model_l C nc).Domain)
     (prior : Tg_prefix_d I k A X R C.val c.val.val b.val.val h.val.val z p f)
-    {i x : M.Domain} (value : Rd_entry_d i x f) :
+    {i x} (value : Rd_entry_d i x f) :
     ∃ n y : (rt_model_l C nc).Domain, M.PairMember I i n.val.val z ∧
       M.PairMember I x y.val.val p ∧ Tg_event_d J c n b h y := by
   obtain_dep ⟨fn,s,play,graph⟩ := prior
@@ -41,7 +41,7 @@ theorem Tg_prefix_d.event_l {X R k A z p f : M.Domain} (nx : ∃ x, M.mem x X)
 variable (hZF : M.Models ZF)
 local_alias "K" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Tg_prefix_d.append_l {Ω X R k m A z p f g y₀ : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ Tg_prefix_d.append_l {Ω X R k m A z p f g y₀} (nx)
     (ext : Extensional (smdl_structure_l K (R := R) nx))
     (C : (smdl_structure_l K (R := R) nx).Domain)
     (ct : (smdl_structure_l K (R := R) nx).TransitiveSet C)
@@ -113,7 +113,7 @@ universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
 /-- 同一原历史的两个原生求值给出同一个字母对象码。 -/
-theorem Tg_play_d.native_entry_eq_l {X R s t i x y : M.Domain}
+theoremₛ Tg_play_d.native_entry_eq_l {X R s t i x y}
     (nx : ∃ x, M.mem x X) (ext : Extensional (smdl_structure_l I (R := R) nx))
     (C : (smdl_structure_l I (R := R) nx).Domain)
     (ct : (smdl_structure_l I (R := R) nx).TransitiveSet C)

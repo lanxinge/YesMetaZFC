@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 noncomputable def Sr_sep_d (X R E F n r i f D A : M.Domain) : Prop := ∀ x, M.mem x X →
   (M.PairMember I x A R ↔ M.PairMember I x D R ∧ ∃ g, Senv_update_d I f i x g ∧ Ssat_d I X R E F n r g)
 
-theorem sr_sep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
+theoremₛ sr_sep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
     (hF : Sfm_d I ω n F) (hb : Sbound_d I F b) (hr : M.mem r n) (hi : M.mem i ω)
     (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) (hg : M.mem g E) (ha : Senv_agree_d I b f g) :
     Sr_sep_d I X R E F n r i f D A ↔ Sr_sep_d I X R E F n r i g D A := by
@@ -29,8 +29,8 @@ theorem sr_sep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
   exact forall_congr' fun x => imp_congr_right fun hx => iff_congr Iff.rfl (and_congr Iff.rfl
     ⟨transfer hf hg ha x hx, by balance [transfer, ha.symm_l]⟩)
 
-theorem sfm_sep_test_raw_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hs : M.mem s ω) (ht : M.mem t ω)
+theoremₛ sfm_sep_test_raw_l (hZF) {ω n F r i s t} (hω : M.IsOmega ω)
+    (hF hr hi) (hs : M.mem s ω) (ht : M.mem t ω)
     (hsi : s ≠ i) (hti : t ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E f D A,
       M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f → M.PairMember I t A f →
       (Ssat_d I X R E G m k f ↔ Sr_sep_d I X R E F n r i f D A) := by
@@ -58,9 +58,7 @@ theorem sfm_sep_test_raw_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega
     balance [Iff.mp, read, h]
   · exact fun h x v hx hv => (read x v hx hv).mpr (h x hx)
 
-theorem sfm_sep_raw_l (hZF : M.Models ZF) {ω n F r i s t b} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hs : M.mem s ω) (ht : M.mem t ω)
-    (hsi : s ≠ i) (hti : t ≠ i) (hst : s ≠ t) (hb : Sbound_d I F b) (htb : ¬ M.mem t b) :
+theoremₛ sfm_sep_raw_l (hZF) {ω n F r i s t b} (hω hF hr hi hs ht hsi hti) (hst : s ≠ t) (hb) (htb : ¬ M.mem t b) :
     ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E f D,
       M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I s D f →
       (Ssat_d I X R E G m k f ↔ ∃ A, M.mem A X ∧ Sr_sep_d I X R E F n r i f D A) := by

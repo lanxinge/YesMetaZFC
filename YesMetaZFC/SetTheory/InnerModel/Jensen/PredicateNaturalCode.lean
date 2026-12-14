@@ -15,7 +15,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 include Z in
-theorem rd_nat_square_mem_l {ω C t X η P : M.Domain} (hw : M.IsOmega ω) (tr : M.TransitiveSet C)
+theoremₛ rd_nat_square_mem_l {ω C t X η P} (hw : M.IsOmega ω) (tr : M.TransitiveSet C)
     (cl : Rd_closed_d C) (nt : M.MemberSubset ω C) (tw : M.mem t ω) (sq : Oc_square_d t X η P) :
     M.mem X C ∧ M.mem η C ∧ M.mem P C := by
   let k := ZF.modelsKP Z
@@ -46,7 +46,7 @@ theorem rd_nat_square_mem_l {ω C t X η P : M.Domain} (hw : M.IsOmega ω) (tr :
   exact ⟨xC, ηC, rd_finite_mem_l Z hw cl tc finiteP (fun p hp => tr V vC p (sub p hp))⟩
 
 /-- 局部证书的所有存在见证都可在原层取到。 -/
-theorem ja_nat_seq_cert_l {ω A α C n s c : M.Domain} (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
+theoremₛ ja_nat_seq_cert_l {ω A α C n s c} (hw) (oa : M.IsOrdinal α)
     (hC : Ja_value_d A α C) (hc : M.mem c C) (hf : M.IsSetFunctionFromTo I s n ω)
     (hn : M.mem n ω) (code : Oc_seq_d I ω s c) :
     ∃ t X η P H, M.mem t C ∧ M.mem X C ∧ M.mem η C ∧ M.mem P C ∧ M.mem H C ∧ Oc_nat_seq_d t X η P H s c := by
@@ -68,14 +68,13 @@ private noncomputable def pr_nat_seq_m : Formula 1 2 :=
   .existsE (.existsE (.existsE (.existsE (.existsE (pr_base_m
     (oc_nat_seq_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest (.bound 5) (.bound 6)))))))
 
-private theorem pr_nat_seq_closed_l : pr_nat_seq_m.FreeClosed :=
+private theoremₛ pr_nat_seq_closed_l : pr_nat_seq_m.FreeClosed :=
   pr_base_closed_l _ (oc_nat_seq_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl)
 
-private theorem pr_nat_seq_s1_l : Pr_sigma1_d pr_nat_seq_m :=
+private theoremₛ pr_nat_seq_s1_l : Pr_sigma1_d pr_nat_seq_m :=
   .existsE (.existsE (.existsE (.existsE (.existsE (.bounded (.pure (oc_nat_seq_delta_l ..)))))))
 
-private theorem pr_nat_seq_sat_l {ω A B α C R e : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hs : Spred_d I e C B R)
+private theoremₛ pr_nat_seq_sat_l {ω A B α C R e} (hw oa hC) (hs : Spred_d I e C B R)
     (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2) :
     Formula.satisfies ρ pr_nat_seq_m ↔ Oc_seq_d I ω (ρ.bound 0).val (ρ.bound 1).val ∧
       ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo I (ρ.bound 0).val n ω := by
@@ -103,7 +102,7 @@ private theorem pr_nat_seq_sat_l {ω A B α C R e : M.Domain} (hw : M.IsOmega ω
     exact ⟨⟨t, ht⟩, ⟨X, hx⟩, ⟨η, he⟩, ⟨P, hp⟩, ⟨H, hh⟩, (read _ _ _ _ _).mpr cert⟩
 
 /-- 一个实际的内部 Σ₁ 公式读回自然数列。唯一性为原有限列编码的单射性。 -/
-theorem ja_nat_seq_internal_l {ω : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ ja_nat_seq_internal_l .. (hw) :
     ∃ a n F r u v, Ss1_formula_d I ω a n F r ∧ Num_d 0 u ∧ Num_d 1 v ∧
       ∀ {e α C A B R f b x}, M.IsOrdinal α → Ja_value_d A α C → Spred_d I e C B R →
         M.IsSetFunctionFromTo I f ω C → M.PairMember I v b f → M.PairMember I u x f →

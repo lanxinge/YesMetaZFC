@@ -28,8 +28,8 @@ private set_predicate Dj_cone_val_d / dj_cone_val_m (P u y) in M using e :=
   ⟪∃ i x f, kpair_sat_l(u,i,x) ∧ rd_entry0_sat_l(i,f,P) ∧ rd_entry0_sat_l(x,y,f)⟫
 
 /-- 规范直极限的实际坍塌由任意覆盖锥确定。 -/
-theorem Dj_limit_raw_d.readback_l (Z : M.Models ZF)
-    {α L Q G A p H R q c C S E Y V d W P : M.Domain}
+theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
+    {α L Q G A p H R q c C S E Y V d W P}
     (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
     (raw : Dj_limit_raw_d α L Q G A p H R q c C S E)
     (cone : Dj_cover_cone_d (kp_pair_l (ZF.modelsKP Z)) α Q G Y W P)
@@ -48,29 +48,27 @@ theorem Dj_limit_raw_d.readback_l (Z : M.Models ZF)
       M.IsSetInjectionFromTo I f X Y := by
     obtain_dep ⟨c,X,R,ic,m⟩ := stage i ((cone.domain i).mpr ⟨f,if'⟩)
     exact ⟨c,X,R,ic,m,(cone.projection i f c X R if' ic m).1⟩
-  let φ : BinarySchema 1 := { code := closedₛ dj_cone_val_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
-  have sat u y : φ.denote ρ u y ↔ Dj_cone_val_d P u y := readₛ dj_cone_val_sat_l Z.1 ..
-  obtain_dep ⟨e,ef,ee⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := Y)
-    (fun u uA => by
-      obtain_dep ⟨i,x,hi,ux,hx⟩ := (sys.tags.nodes u).mp uA
-      obtain_dep ⟨f,if'⟩ := (cone.domain i).mp hi
-      obtain_dep ⟨c,X,R,ic,m,j⟩ := leg if'
-      obtain_dep ⟨y,_,xy⟩ := j.1.2.2 x ((ep_at_read_l hQ ic m.1).mp hx)
-      exact ⟨y,(sat u y).mpr ⟨i,x,f,ux,if',xy⟩⟩)
-    (fun u _ y z uy uz => by
-      obtain_dep ⟨i,x,f,ux,if',xy⟩ := (sat u y).mp uy
-      obtain_dep ⟨j,w,g,uw,jg,wz⟩ := (sat u z).mp uz
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ux uw
-      obtain rfl := cone.function.2 i f g if' jg
-      obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
-      balance [m.1.1.2])
-    (fun u y _ uy => by
-      obtain_dep ⟨i,x,f,ux,if',xy⟩ := (sat u y).mp uy
-      obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
-      exact m.1.output_mem_of_pairMember xy)
-  have read u y : Rd_entry_d u y e ↔ M.mem u A ∧ Dj_cone_val_d P u y :=
-    (ee u y).trans (and_congr_right fun _ => sat u y)
+  obtainₛ e, ef, read := ⟪u ∈ A ↦ y ∈ Y | Dj_cone_val_d(P, u, y)⟫ using I
+  case total =>
+    intro u uA
+    obtain_dep ⟨i,x,hi,ux,hx⟩ := (sys.tags.nodes u).mp uA
+    obtain_dep ⟨f,if'⟩ := (cone.domain i).mp hi
+    obtain_dep ⟨c,X,R,ic,m,j⟩ := leg if'
+    obtain_dep ⟨y,_,xy⟩ := j.1.2.2 x ((ep_at_read_l hQ ic m.1).mp hx)
+    exact ⟨y,⟨i,x,f,ux,if',xy⟩⟩
+  case unique =>
+    intro u _ y z uy uz
+    obtain_dep ⟨i,x,f,ux,if',xy⟩ := uy
+    obtain_dep ⟨j,w,g,uw,jg,wz⟩ := uz
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ux uw
+    obtain rfl := cone.function.2 i f g if' jg
+    obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
+    balance [m.1.1.2]
+  case bound =>
+    intro u y _ uy
+    obtain_dep ⟨i,x,f,ux,if',xy⟩ := uy
+    obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
+    exact m.1.output_mem_of_pairMember xy
   have respects {u v y z} (uv : Rd_entry_d u v H) (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) : y = z := by
     obtain_dep ⟨_,i,x,f,ux,if',xy⟩ := (read u y).mp uy
     obtain_dep ⟨_,j,w,g,vw,jg,wz⟩ := (read v z).mp vz

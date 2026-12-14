@@ -18,7 +18,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_setup_d.reset_move_l {p : Tg_params_d M.Domain} {X χ : M.Domain}
+theoremₛ Td_setup_d.reset_move_l {p} {X χ}
     (setup : Td_setup_d hZFC p X) (hd : Woodin_d I p.δ) (root : M.mem p.e p.S) (hχ : M.mem χ p.δ) :
     ∃ κ C a u, M.mem χ κ ∧ M.mem κ p.δ ∧ V_d I κ C ∧ M.mem a X ∧ Td_move_d a p.e p.e κ u ∧
       ∀ n h z, Tg_digits_d hZF p.c p.b n p.A h z →
@@ -128,14 +128,14 @@ set_predicate Td_ready_native_d / td_ready_m (ω e c b δ A X n h) in M using I,
     (esp_eq(n, e) ∨ (∃ j a ℓ k κ u, ee_test_succ(n, j) ∧
     Tg_event_d(c, j, e, h, a) ∧ td_move_sat_l(a, ℓ, k, κ, u) ∧ κ ∈ δ)))⟫
 
-theorem td_ready_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X n h : Term d) :
+theoremₛ td_ready_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X n h : Term d) :
     Formula.satisfies ρ (td_ready_m p.ω p.e p.c p.b p.δ p.A X n h) ↔
       Td_ready_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (n.eval ρ) (h.eval ρ) := by
   simp only [td_ready_read_l hZF, Td_ready_native_d, Td_ready_d]
   rfl
 
 /-- 逐步检查实际构造可追加历史，不依赖泛型捕获层或额外合法性判定器。 -/
-theorem Td_histories_d.admit_l {p : Tg_params_d M.Domain} {X F L i n h a : M.Domain}
+theoremₛ Td_histories_d.admit_l {p} {X F L i n h a}
     (histories : Td_histories_d hZF p X F L) (hw : M.IsOmega p.ω) (hi : M.mem i p.ω)
     (hn : M.mem n p.ω) (fn : Fn0_d i X h) (div : M.IsOrdinalDivision I i p.c n p.e)
     (ha : M.mem a X) (aux : Td_aux_d hZF p n h a) : Cg_admit_d hZF p.ω L h a := by
@@ -152,7 +152,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
-theorem Td_setup_d.ready_empty_l {p : Tg_params_d M.Domain} {X : M.Domain}
+theoremₛ Td_setup_d.ready_empty_l {p} {X}
     (setup : Td_setup_d hZFC p X) : Td_ready_d hZ p X p.e p.e := by
   have he := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
   have oe := setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.e he
@@ -167,8 +167,8 @@ theorem Td_setup_d.ready_empty_l {p : Tg_params_d M.Domain} {X : M.Domain}
     ⟨empty p.A, fun i _ hi => (setup.empty i hi).elim⟩, Or.inl rfl⟩
 
 /-- 可继续性来自原重置类型工厂，包括零轮的字母表秩界和后继轮的参数域增长。 -/
-theorem Td_setup_d.ready_move_l {p : Tg_params_d M.Domain} {X n h : M.Domain}
-    (setup : Td_setup_d hZFC p X) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
+theoremₛ Td_setup_d.ready_move_l .. {X n h}
+    (setup) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
     (ready : Td_ready_d hZ p X n h) : ∃ a, M.mem a X ∧ Td_aux_d hZ p n h a := by
   obtain_dep ⟨_, i, z, _, _, _, digits, old⟩ := ready
   have heω := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
@@ -205,7 +205,7 @@ variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
 local_alias "K" => kp_pair_l (ZF.modelsKP hZ)
 
-theorem Td_ready_d.advance_l {p : Tg_params_d M.Domain} {X F L G J σ R n m h h₁ h₂ t a w y : M.Domain}
+theoremₛ Td_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
     (setup : Td_setup_d hZFC p X) (histories : Td_histories_d hZ p X F L)
     (owner : Tg_owner_d hZ p.ω p.c p.a p.b J) (control : Cg_control_d K true p.ω p.e X F L G J σ R)
     (ready : Td_ready_d hZ p X n h) (hh : M.mem h R) (succ : M.SuccessorOf m n)

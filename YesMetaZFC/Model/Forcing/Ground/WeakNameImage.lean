@@ -13,7 +13,7 @@ include kp ext wf wn ei full
 
 /-- 沿成员满映射搬运实际名称，再用同一滤子读值。
     较大模型对旧名字的每条边都回到原支持，因此求值在同一小图宇宙逐点相等。 -/
-theorem weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u}}
+theoremₛ weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u}}
     (val : Val_d M B (G ∘ e) t x) : Val_d N (e B) G (e t) x := by
   have lift {t : M.Domain} (h : Name_d M B t) : Name_d N (e B) (e t) := by
     obtain_dep ⟨S,tS,hS⟩ := h
@@ -48,7 +48,7 @@ theorem weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u
 
 omit kp ext ei in
 /-- 两个地面的真成员坍塌经过原满成员嵌入后逐点相等。 -/
-theorem weak_ground_value_image_l (a : M.Domain) : ground_map_l M wf a = ground_map_l N wn (e a) := by
+theoremₛ weak_ground_value_image_l (a : M.Domain) : ground_map_l M wf a = ground_map_l N wn (e a) := by
   induction a using wf.induction with
   | h a ih =>
     apply SG_set.ext

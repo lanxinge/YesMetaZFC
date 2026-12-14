@@ -5,7 +5,7 @@ import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 import YesMetaZFC.Model.Forcing.Maximum.Bounded
 import YesMetaZFC.Model.SmallGraph.ZFC
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 实际地模型泛型滤子实例
 
@@ -21,13 +21,13 @@ noncomputable def two_code_l : Bool → WF_graph.{0}
   | false => WF_graph.empty
   | true => WF_graph.root_sum (fun _ : PUnit => WF_graph.empty)
 
-theorem two_ne_l : SG_set.mk (two_code_l true) ≠ SG_set.mk (two_code_l false) := by
+theoremₛ two_ne_l : SG_set.mk (two_code_l true) ≠ SG_set.mk (two_code_l false) := by
   intro h
   have hm : SG_set.empty ∈ SG_set.mk (two_code_l true) :=
     (SG_set.mem_sum _ _).mpr ⟨PUnit.unit, rfl⟩
   exact SG_set.not_mem_empty _ (h ▸ hm)
 
-theorem two_code_injective_l : Function.Injective (fun b => SG_set.mk (two_code_l b)) := by
+theoremₛ two_code_injective_l : Function.Injective (fun b => SG_set.mk (two_code_l b)) := by
   intro a b h
   cases a <;> cases b
   · rfl
@@ -45,7 +45,7 @@ noncomputable def two_relation_l : SG_set.{0} := order_set_l two_order_l.le two_
 noncomputable def two_zero_l : SG_set.{0} := SG_set.mk (two_code_l false)
 noncomputable def two_one_l : SG_set.{0} := SG_set.mk (two_code_l true)
 
-theorem two_cond_order_l : Cond_order_d sg_structure two_conditions_l two_relation_l two_zero_l where
+theoremₛ two_cond_order_l : Cond_order_d sg_structure two_conditions_l two_relation_l two_zero_l where
   refl p hp := by
     obtain ⟨a, rfl⟩ := (SG_set.mem_sum two_code_l p).mp hp
     exact (order_mem_l two_order_l.le two_code_l two_code_injective_l a a).mpr (two_order_l.le_refl a)
@@ -65,7 +65,7 @@ theorem two_cond_order_l : Cond_order_d sg_structure two_conditions_l two_relati
 noncomputable def two_filter_l (p : SG_set.{0}) : Prop :=
   p ∈ two_conditions_l ∧ Entry_d sg_structure two_one_l p two_relation_l
 
-theorem two_generic_l : Generic_d sg_structure two_conditions_l two_relation_l two_zero_l two_filter_l := by
+theoremₛ two_generic_l : Generic_d sg_structure two_conditions_l two_relation_l two_zero_l two_filter_l := by
   apply generic_atom_l two_cond_order_l
     (a := two_one_l) ((SG_set.mem_sum two_code_l _).mpr ⟨true, rfl⟩) two_ne_l
   intro p hp
@@ -92,7 +92,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
-theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).Domain)
+theoremₛ internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).Domain)
     (h : ∀ x : (E).Domain, x ∈ A → ∃ y : (E).Domain,
       φ.denote η x y) :
     ∃ C : (E).Domain, ∀ x : (E).Domain, x ∈ A → ∃ y : (E).Domain,
@@ -103,8 +103,8 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
   obtain_dep ⟨t, ht, hA⟩ := value_name_l A
   obtain_dep ⟨S, htS, hS⟩ := ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨K, hK⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  obtainₛ K, hK := ⟪S × B⟫ using I
+  obtainₛ e, he := ⟪∅[M]⟫
   have hen := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he
   let δ := ((ρ.push B).push R).push z
   let es : Fin n → Term (n + 7) := fun i => .bound ⟨i.val + 7, by omega⟩
@@ -130,11 +130,7 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
     · obtain_dep ⟨v, hv, hφ⟩ := h
       exact ⟨v, (hψ k v).mpr ⟨a, p, hk, hv, fun _ _ _ => hφ⟩⟩
     · exact ⟨e, (hψ k e).mpr ⟨a, p, hk, hen, fun v hv hφ => False.elim (h ⟨v, hv, hφ⟩)⟩⟩)
-  let ρB : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let ν : UnarySchema 1 := { code := closedₛ name_m (.bound 1) (.bound 0) }
-  obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF ν ρB T
-  have hf v : M.mem v F ↔ M.mem v T ∧ Name_d M B v :=
-    (hF v).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 (ρB.push v) (.bound 1) (.bound 0))
+  obtainₛ F, hf := ⟪v ∈ T | Name_d(B, v)⟫
   obtain_dep ⟨b, hb⟩ := hU.inhabited
   let ρb : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   obtain_dep ⟨q, hq, _, hqE⟩ := name_comp_l M hZF BinarySchema.constantValue ρb B F
@@ -179,7 +175,7 @@ set_predicate Sub_name_d / sub_name_m (R t s) in M :=
   ⟪∀ a b, entry_sat_l(a, b, s) → source_sat_l(R, t, a, b)⟫
 
 
-theorem sub_name_val_l {M : SetTheory.Structure.{u}} {B R z} {U : M.Domain → Prop}
+theoremₛ sub_name_val_l {M : SetTheory.Structure.{u}} {B R z} {U : M.Domain → Prop}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
     {s t} {x y : Name_quot_l M B R z U} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y)
     (h : Sub_name_d M R t s) : ∀ w, w ∈ x → w ∈ y := by
@@ -193,8 +189,8 @@ variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 include O hZF hU
 
 /-- 子集名称只使用原支撑中的子名称；每个系数加强某个原成员系数。 -/
-theorem normalize_name_l {S s t} (hS : Supp_d M B S) (htS : M.mem t S)
-    {x y : Name_quot_l M B R z U} (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y)
+theoremₛ normalize_name_l {S s t} (hS : Supp_d M B S) (htS : M.mem t S)
+    {x y} (hs ht)
     (hxy : ∀ w, w ∈ x → w ∈ y) :
     ∃ q, Name_d M B q ∧
       (∀ p, M.mem p q → ∃ a b, M.mem a S ∧ M.mem b B ∧ KPair_d M p a b) ∧
@@ -232,13 +228,13 @@ theorem normalize_name_l {S s t} (hS : Supp_d M B S) (htS : M.mem t S)
 
 local_alias "E" => extension_l M hZF B R z U
 
-theorem internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Domain,
+theoremₛ internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Domain,
     X ∈ P ↔ ∀ Y : (E).Domain, Y ∈ X → Y ∈ A := by
   obtain_dep ⟨t, ht, hA⟩ := value_name_l A
   obtain_dep ⟨S, htS, hS⟩ := ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain_dep ⟨K, hK⟩ := ZF.exists_powerSet hZF T
+  obtainₛ T, hT := ⟪S × B⟫ using I
+  obtainₛ K, hK := ⟪𝒫(T)⟫
   have hk s (hs : M.mem s K) : Name_d M B s := by
     refine_balance [name_adjoin_l, KP.exists_pair, ZF.modelsKP, KP.exists_union]
     intro p hp
@@ -286,7 +282,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
-theorem internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).Domain) :
+theoremₛ internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).Domain) :
     ∃ C : (E).Domain, ∀ x : (E).Domain,
       x ∈ C ↔ x ∈ A ∧ φ.denote η x := by
   obtain ⟨ρ, hρ⟩ := lift_env_l hZF η
@@ -347,7 +343,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z 
 local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
-theorem internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
+theoremₛ internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
     x ∈ Q ↔ x = A ∨ x = C := by
   obtain_dep ⟨s, hs, hA⟩ := value_name_l A
   obtain_dep ⟨t, ht, hC⟩ := value_name_l C
@@ -355,7 +351,7 @@ theorem internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Dom
   obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF hs ht hq)
   exact ⟨Q, by balance [npair_val_l]⟩
 
-theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
+theoremₛ internal_union_l (A) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
     x ∈ Q ↔ ∃ y : (E).Domain, y ∈ A ∧ x ∈ y := by
   obtain_dep ⟨t, ht, hA⟩ := value_name_l A
   obtain_dep ⟨S, htS, hS⟩ := ht
@@ -385,7 +381,7 @@ theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Doma
     exact (qval_mem_l O hZF hU hQ).mpr ⟨s, p, (he s p).mpr
       ⟨hsS, (hU.proper p hp).1, (hφ s p).mpr ⟨a, ⟨c, ha, hpc⟩, ⟨d, hs, hpd⟩⟩⟩, hp, hsv⟩
 
-theorem check_val_mem_l {b a t} {x y : Name_quot_l M B R z U}
+theoremₛ check_val_mem_l {b a t} {x y}
     (hc : Check_d M b a t) (hv : Qval_d M B R z U t x) (hb : U b) :
     y ∈ x ↔ ∃ c s, M.mem c a ∧ Check_d M b c s ∧ Qval_d M B R z U s y := by
   constructor
@@ -398,7 +394,7 @@ theorem check_val_mem_l {b a t} {x y : Name_quot_l M B R z U}
     exact (qval_mem_l O hZF hU hv).mpr ⟨s, b, (check_entry_l M hZF.1 (check_ind_l M hZF)
       (KP.exists_pair (ZF.modelsKP hZF)) hc s b).mpr ⟨rfl, c, hca, hcs⟩, hb, hsy⟩
 
-theorem internal_infinity_l : ∃ W : (E).Domain,
+theoremₛ internal_infinity_l : ∃ W : (E).Domain,
     (∃ e : (E).Domain, (∀ x : (E).Domain, ¬ x ∈ e) ∧ e ∈ W) ∧
     ∀ x : (E).Domain, x ∈ W → ∃ s : (E).Domain,
       (∀ y : (E).Domain, y ∈ s ↔ y ∈ x ∨ y = x) ∧ s ∈ W := by
@@ -454,7 +450,7 @@ attribute [local simp] Formula.satisfies_mem_iff Formula.satisfies_neg_iff
   Formula.satisfies_subset_iff
 
 /-- 给出原 ZF 模型性，包括任意有限参数的原分离、收集模式。 -/
-theorem preserves_zf_l : (E).Models ZF := by
+theoremₛ preserves_zf_l : (E).Models ZF := by
   refine ⟨extension_ext_l O hZF hU, fun s hs => ?_⟩
   cases hs with
   | extensionality =>
@@ -466,7 +462,7 @@ theorem preserves_zf_l : (E).Models ZF := by
   | emptySet =>
     rw [SetTheory.Structure.satisfiesSentence_iff]
     intro f
-    obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
+    obtainₛ e, he := ⟪∅[M]⟫
     obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U)
       (name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he)
     have h : ∃ x : (E).Domain, ∀ y, ¬ (E).mem y x := ⟨x, fun y hy => by
@@ -529,7 +525,7 @@ open SetTheory
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theorem extension_countable_l {B R z : M.Domain} {G : M.Domain → Prop}
+theoremₛ extension_countable_l {B R z} {G}
     (s : Nat → M.Domain) (onto : Function.Surjective s) :
     ∃ e : Nat → (extension_l M hZF B R z G).Domain, Function.Surjective e := by
   let E := extension_l M hZF B R z G
@@ -563,7 +559,7 @@ variable (O : Cond_order_d M B R z) (h : M.Models ZFC) (hU : Generic_d M B R z U
 local_alias "E" => extension_l M (ZFC.models_zf_l h) B R z U
 include O h hU
 
-theorem internal_choice_l (A : (E).Domain)
+theoremₛ internal_choice_l (A : (E).Domain)
     (hn : ∀ a : (E).Domain, a ∈ A → ∃ x : (E).Domain, x ∈ a)
     (hd : ∀ a : (E).Domain, a ∈ A → ∀ b : (E).Domain, b ∈ A →
       a ≠ b → ¬ ∃ x : (E).Domain, x ∈ a ∧ x ∈ b) :
@@ -616,7 +612,7 @@ theorem internal_choice_l (A : (E).Domain)
   subst a'
   exact min_mem_unique_l O hZF hU hκ hf hq hr hvy hsx hwa hta hmw hmr
 
-theorem internal_choice_axiom_l : (E).SatisfiesSentence Axioms.choice := by
+theoremₛ internal_choice_axiom_l : (E).SatisfiesSentence Axioms.choice := by
   rw [SetTheory.Structure.satisfiesSentence_iff]
   intro f
   simp only [Axioms.choice, Sentence.ofFormula, Formula.satisfies_forall_iff,
@@ -628,7 +624,7 @@ theorem internal_choice_axiom_l : (E).SatisfiesSentence Axioms.choice := by
   balance [internal_choice_l]
 
 /-- 一次调用获得内部泛型扩张的全部原 ZFC 公理与模式；名称域非空性自动构造。 -/
-theorem preserves_zfc_l : (extension_l M (ZFC.models_zf_l h) B R z U).Models ZFC := by
+theoremₛ preserves_zfc_l : (extension_l M (ZFC.models_zf_l h) B R z U).Models ZFC := by
   have hE := preserves_zf_l O (ZFC.models_zf_l h) hU
   refine ⟨hE.1, fun s hs => ?_⟩
   cases hs with
@@ -637,7 +633,7 @@ theorem preserves_zfc_l : (extension_l M (ZFC.models_zf_l h) B R z U).Models ZFC
 
 omit O h hU in
 /-- 实际小图地模型和二元布尔主泛型滤子，直接实例化完整 ZFC 保持端点。 -/
-theorem two_extension_zfc_l :
+theoremₛ two_extension_zfc_l :
     (extension_l SmallGraph.sg_structure (ZFC.models_zf_l SmallGraph.sg_project_zfc)
       two_conditions_l two_relation_l two_zero_l two_filter_l).Models ZFC :=
   preserves_zfc_l two_cond_order_l SmallGraph.sg_project_zfc two_generic_l

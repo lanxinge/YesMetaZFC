@@ -18,14 +18,14 @@ structure Td_seed_sequence_d (Y J h G j l U a : M.Domain) : Prop where
   function : Fn0_d l U a
   coordinate : ∀ n y, Rd_entry_d n y a ↔ M.mem n l ∧ Td_seed_coordinate_d Y J h G j n y
 
-private theorem td_seed_arrow_function_l {ω T Q G i j g : M.Domain}
+private theoremₛ td_seed_arrow_function_l {ω T Q G i j g}
     (d : It_diagram_d I ω ω T Q G) (ig : It_map_d G i j g) : M.IsSetFunction I g := by
   obtain_dep ⟨iw,jw⟩ := d.order.bound i j (d.map_bound_l Z ig)
   obtain_dep ⟨c,X,R,ic,mx⟩ := d.model_l Z iw
   obtain_dep ⟨e,Y,S,je,my⟩ := d.model_l Z jw
   exact (d.elementary i j g c X R e Y S ig ic je mx my).1.1.1
 
-theorem Td_seed_coordinate_d.unique_l {ω Y D A J h T Q G j n x y : M.Domain}
+theoremₛ Td_seed_coordinate_d.unique_l {ω Y D A J h T Q G j n x y}
     (fh : M.IsSetFunction I h)
     (table : M.IsSetFunctionFromTo I J D A) (diag : It_diagram_d I ω ω T Q G)
     (x₀ : Td_seed_coordinate_d Y J h G j n x) (y₀ : Td_seed_coordinate_d Y J h G j n y) : x = y := by
@@ -44,9 +44,9 @@ theorem Td_seed_coordinate_d.unique_l {ω Y D A J h T Q G j n x y : M.Domain}
   exact (td_seed_arrow_function_l Z diag ig).2 f x y fx fy
 
 /-- 相容有限标记的严格先后在实际阶段编号上也严格。 -/
-theorem Td_mark_work_d.seed_edge_l {ω L h H Q' G' T Q G E n m u v a b i j : M.Domain}
+theoremₛ Td_mark_work_d.seed_edge_l {ω L h H Q' G' T Q G E n m u v a b i j}
     (cut : Td_mark_work_d L h H Q' G' T Q G E) (order : It_order_d ω T)
-    (fh : M.IsSetFunction I h) (nu : Rd_entry_d n u h) (mv : Rd_entry_d m v h)
+    (fh) (nu : Rd_entry_d n u h) (mv : Rd_entry_d m v h)
     (ui : KPair_d M u a i) (vj : KPair_d M v b j) (jw : M.mem j ω)
     (nm : n = m ∨ M.mem n m) : Rd_entry_d i j T := by
   rcases nm with rfl | lt
@@ -57,9 +57,8 @@ theorem Td_mark_work_d.seed_edge_l {ω L h H Q' G' T Q G E n m u v a b i j : M.D
   · exact (cut.edges n m u v a b i j lt nu mv ui vj).2
 
 /-- 用同一个集合递归读取全部内部有限坐标，并由末标记模型的连续统闭性收进整列。 -/
-theorem Td_seed_table_d.sequence_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D F θ e P τ γ S A₀ J Y Y₀ s w h
-      T Q G E Λ H Q' G' : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.sequence_l (CM : M.Models ZFC)
+    {ω o c X C V A π z W α t L' D F θ e P τ γ S A₀ J Y Y₀ s w h T Q G E Λ H Q' G'} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A₀ J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y Y₀)
     (bad : Td_bad_marks_d Z ω L' D μ)
     (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
@@ -69,7 +68,7 @@ theorem Td_seed_table_d.sequence_l (CM : M.Models ZFC)
     (bound : Td_root_bound_d Z ω o L' F γ X A π z W α μ)
     (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E Λ ω H T Q' G')
     (root : Ic_at_d H o X A π z W α) (cut : Td_mark_work_d L' h H Q' G' T Q G E)
-    (fh : M.IsSetFunction I h)
+    (fh)
     (sh : M.MemberSubset s h) (sw : Rd_entry_d s w J) :
     ∃ m l v q j X₁ A₁ π₁ z₁ W₁ α₁ g U a,
       M.SuccessorOf l m ∧ Fn0_d l μ.Y s ∧ Rd_entry_d m v s ∧ KPair_d M v q j ∧
@@ -127,7 +126,7 @@ theorem Td_seed_table_d.sequence_l (CM : M.Models ZFC)
       have kl : M.MemberSubset k l := fun x hx => ((ns x).mp hx).elim
         (fun xn => ((hw.isOrdinal kp).mem lw).transitive n hn x xn)
         (fun e => (Z.1.eq_of_same_members x n e).symm ▸ hn)
-      obtain_dep ⟨r,rh⟩ := ZF.exists_restriction Z I s k
+      obtainₛ r, rh := ⟪s ↾ k⟫ using I
       have fr := rh.isSetFunctionFromTo sf kl
       have rs := (ds_restrict_iff_l I fr sf.1).mp rh
       have rT := marks.tree.2 s sT r ((marks.words r).mpr ⟨k,kw,fr⟩) rs
@@ -154,10 +153,10 @@ theorem Td_seed_table_d.sequence_l (CM : M.Models ZFC)
     (fun n _ x y hx hy => Td_seed_coordinate_d.unique_l Z fh seeds.function d
       ((sat n x).mp hx) ((sat n y).mp hy))
     (fun n y hn => into n y hn)
-  obtain_dep ⟨b,bi⟩ := ZF.exists_inclusionInjection Z I (hw.transitive kp l lw)
+  obtainₛ b, bi := ⟪l ↪ ω⟫ using I via (hw.transitive kp l lw)
   obtain_dep ⟨c',ci⟩ := ZF.exists_singletonInjectionToPowerSet Z I power
   obtain_dep ⟨r,ri⟩ := card.2.symm Z I
-  obtain_dep ⟨h',hi⟩ := ZF.exists_compositionInjection Z I bi ci
+  obtainₛ h', hi := ⟪c' ∘ b⟫ via bi, ci
   have size := ZF.exists_compositionInjection Z I hi ri.1
   have closed := (hist.continuum_l Z CM tree empty root closed₀ power card j X₁ A₁ π₁ z₁ W₁ α₁ jw first).1
   have fn := fn0_of_function_l kp fa
@@ -170,19 +169,10 @@ theorem Td_seed_table_d.sequence_l (CM : M.Models ZFC)
     fun n y => (rows n y).trans (and_congr_right (fun _ => sat n y))⟩
 
 /-- 读回坐标所用的原纤维函数及其工作结点。 -/
-theorem Td_seed_coordinate_d.capture_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D F θ e P τ γ S A₀ J Y Y₀ h
-      T Q G E Λ H Q' G' j n y : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_coordinate_d.capture_l (CM)
+    {ω o c X C V A π z W α t L' D F θ e P τ γ S A₀ J Y Y₀ h T Q G E Λ H Q' G' j n y} {μ}
     (coord : Td_seed_coordinate_d μ.Y J h G' j n y) (nw : M.mem n ω)
-    (seeds : Td_seed_table_d Z D e F θ S A₀ J μ) (letters : Td_seed_alphabet_d Z ω J γ W Y Y₀)
-    (bad : Td_bad_marks_d Z ω L' D μ)
-    (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
-    (empty : ∀ x, ¬ M.mem x o) (code : M.IsSetInjectionFromTo I e D P)
-    (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P)
-    (closed₀ : Ec_closed_d τ W) (γW : M.mem γ W)
-    (bound : Td_root_bound_d Z ω o L' F γ X A π z W α μ)
-    (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E Λ ω H T Q' G')
-    (root : Ic_at_d H o X A π z W α) (cut : Td_mark_work_d L' h H Q' G' T Q G E) :
+    (seeds letters bad p work empty code power card closed₀ γW bound tree) (hist root cut) :
     ∃ k r w B f u a i g X₀ A₁ π₀ z₀ V₀ α₀ b β,
       M.SuccessorOf k n ∧ Fn0_d k μ.Y r ∧ M.MemberSubset r h ∧ Rd_entry_d r w J ∧ KPair_d M w B f ∧
       Td_seed_fiber_d D e F θ r n B f ∧ Rd_entry_d n u r ∧ KPair_d M u a i ∧
@@ -204,10 +194,9 @@ theorem Td_seed_coordinate_d.capture_l (CM : M.Models ZFC)
 
 /-- 比较共用表中两个相容有限词的种子，即使它们由不同的完整标记枝读取。
     前一列沿真实边的像恰是后一列的前缀。 -/
-theorem Td_seed_sequence_d.prefix_l
-    {ω Y J D A L h₀ h₁ s₀ s₁ l₀ l₁ m₀ m₁ u₀ u₁ a₀ a₁ i j U₀ U₁ v₀ v₁ c₀ c₁ W₀ W₁ R₀ R₁
-      T₀ Q₀ G₀ E₀ H₀ Q₀' G₀' T₁ Q₁ G₁ E₁ H₁ Q₁' G₁' : M.Domain}
-    (hw : M.IsOmega ω) (lf : M.IsSetFunction I L) (table : M.IsSetFunctionFromTo I J D A)
+theoremₛ Td_seed_sequence_d.prefix_l
+    {ω Y J D A L h₀ h₁ s₀ s₁ l₀ l₁ m₀ m₁ u₀ u₁ a₀ a₁ i j U₀ U₁ v₀ v₁ c₀ c₁ W₀ W₁ R₀ R₁ T₀ Q₀ G₀ E₀ H₀ Q₀' G₀' T₁ Q₁ G₁ E₁ H₁ Q₁' G₁'}
+    (hw : M.IsOmega ω) (lf : M.IsSetFunction I L) (table)
     (d₁ : It_diagram_d I ω ω T₁ Q₁' G₁')
     (cut₀ : Td_mark_work_d L h₀ H₀ Q₀' G₀' T₀ Q₀ G₀ E₀)
     (cut₁ : Td_mark_work_d L h₁ H₁ Q₁' G₁' T₁ Q₁ G₁ E₁)

@@ -21,7 +21,7 @@ private set_predicate Gc_pick_d / gc_pick_m (G k s c) in M using I :=
     Gc_free_d(G, n, s, c) ∧ ∀ d ∈ c, ¬ Gc_free_d(G, n, s, d)⟫
 
 /-- 每个顶点有至多 m 个在前邻点时，沿内部 ω 递归取最小可用颜色。 -/
-theorem gc_greedy_l (Z : M.Models ZF) {ω m k G} (hω : M.IsOmega ω)
+theoremₛ gc_greedy_l (Z : M.Models ZF) {ω m k G} (hω : M.IsOmega ω)
     (hm : M.mem m ω) (hk : M.SuccessorOf k m)
     (degree : ∀ n, M.mem n ω → ∃ A, M.CardinalLessOrEqual I A m ∧
       ∀ i, M.mem i A ↔ M.mem i n ∧ M.PairMember I i n G) :
@@ -41,7 +41,7 @@ theorem gc_greedy_l (Z : M.Models ZF) {ω m k G} (hω : M.IsOmega ω)
     have free : ∃ c, M.mem c k ∧ Gc_free_d I G n s c := by
       apply Classical.byContradiction
       intro no
-      obtain ⟨r, hr⟩ := ZF.exists_restriction Z I s A
+      obtainₛ r, hr := ⟪s ↾ A⟫ using I
       have rf := hr.isSetFunctionFromTo hs (fun i hi => ((h i).mp hi).1)
       have onto c (hc : M.mem c k) : ∃ i, M.mem i A ∧ M.PairMember I i c r := by
         apply Classical.byContradiction
@@ -49,13 +49,7 @@ theorem gc_greedy_l (Z : M.Models ZF) {ω m k G} (hω : M.IsOmega ω)
         exact no ⟨c, hc, fun i hi hiG hic => nh
           ⟨i, (h i).mpr ⟨hi, hiG⟩, (hr.2 i c).mpr ⟨(h i).mpr ⟨hi, hiG⟩, hic⟩⟩⟩
       balance [ZF.finite_ordinal_not_le_l, ZF.ordinal_image_bound_l, o.mem, hk.predecessor_mem]
-    let ψ : UnarySchema 3 := {code := closedₛ (gc_free_m (𝒞 := 𝒞)
-      (.bound 3) (.bound 2) (.bound 1) .newest)}
-    let η := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push n).push s
-    have read c : ψ.denote η c ↔ Gc_free_d I G n s c := readₛ gc_free_sat_l I ..
-    obtain ⟨D, hD⟩ := ZF.separation_exists_d Z ψ η k
-    have dd c : M.mem c D ↔ M.mem c k ∧ Gc_free_d I G n s c :=
-      (hD c).trans (and_congr_right fun _ => read c)
+    obtainₛ D, dd := ⟪c ∈ k | Gc_free_d(G, n, s, c)⟫ using I
     obtain ⟨c, hc, hmin⟩ := KP.mem_minimal_exists_d K (free.imp fun c h => (dd c).mpr h)
     obtain ⟨hck, hc⟩ := (dd c).mp hc
     have min d (hd : M.mem d c) (hf : Gc_free_d I G n s d) :=

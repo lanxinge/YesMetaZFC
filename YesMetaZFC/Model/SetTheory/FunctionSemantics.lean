@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Project.Order
-import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
+import YesMetaZFC.Tactic.DSL.Schema
 import YesMetaZFC.SetTheory.Extension
 import YesMetaZFC.Model.SetTheory.OrderSemantics
 import YesMetaZFC.Tactic.ObtainDep

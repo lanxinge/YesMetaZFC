@@ -23,7 +23,7 @@ set_predicate Ra_acceptable_d / ra_acceptable_m (P a) in M using k, k.1, (kp_pai
   ⟪∀ β ∈ a, ∀ X Y, Ja_value_d(P, β, X) → ja_step_sat_l(P, X, Y) → Ra_accept_step_d(X, Y)⟫
 
 /-- 可接受性只依赖最高层载体上的谓词迹。 -/
-theorem Ra_acceptable_d.congr_l (Z : M.Models ZF) {A B a C : M.Domain}
+theoremₛ Ra_acceptable_d.congr_l (Z : M.Models ZF) {A B a C}
     (oa : M.IsOrdinal a) (hC : Ja_value_d A a C) (h : Ra_acceptable_d (ZF.modelsKP Z) A a)
     (same : ∀ x, M.mem x C → (M.mem x A ↔ M.mem x B)) : Ra_acceptable_d (ZF.modelsKP Z) B a := by
   let K := ZF.models_kpi_l Z
@@ -45,8 +45,8 @@ private set_predicate Ra_pair_box_d / ra_pair_box_m (x D E) in M using e :=
   ⟪∃ s ∈ D, ∃ t ∈ E, kpair0_sat_l(x, s, t)⟫
 
 /-- 在原层内把实际单射限制到属于该层的较小定义域。 -/
-theorem ja_restrict_injection_l (Z : M.Models ZF) {P a X f D E B : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d P a X) (hf : M.mem f X) (hb : M.mem B X) (he : M.mem E X)
+theoremₛ ja_restrict_injection_l (Z) {P a X f D E B}
+    (oa) (h : Ja_value_d P a X) (hf : M.mem f X) (hb : M.mem B X) (he : M.mem E X)
     (fn : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f D E) (sub : M.MemberSubset B D) :
     ∃ g, M.mem g X ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) g B E := by
   let k := ZF.modelsKP Z
@@ -80,8 +80,8 @@ theorem ja_restrict_injection_l (Z : M.Models ZF) {P a X f D E B : M.Domain}
     fun s t u su tu => fn.2 s t u ((entry s u).mp su).2.2 ((entry t u).mp tu).2.2⟩
 
 /-- 在可接受层中，κ 的子集在第一个已容纳大定义域的层内出现。 -/
-theorem ra_acceptable_initial_subset_l (Z : M.Models ZF) {P a X κ τ T B C : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d P a X) (acc : Ra_acceptable_d (ZF.modelsKP Z) P a)
+theoremₛ ra_acceptable_initial_subset_l (Z) {P a X κ τ T B C}
+    (oa h) (acc : Ra_acceptable_d (ZF.modelsKP Z) P a)
     (ta : M.mem τ a) (ht : Ja_value_d P τ T) (oκ : M.IsOrdinal κ) (kt : M.mem κ T)
     (bX : M.mem B X) (bT : M.MemberSubset B T)
     (large : ∀ f, M.mem f X → ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f B κ)
@@ -89,12 +89,7 @@ theorem ra_acceptable_initial_subset_l (Z : M.Models ZF) {P a X κ τ T B C : M.
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
-  let φ : UnarySchema 2 := {code := closedₛ ra_birth_m (.bound 1) (.bound 2) .newest}
-  let ρ : Env M 2 := ⟨fun i => [P, C].get i, fun _ => a⟩
-  have sat β : φ.denote ρ β ↔ Ra_birth_d P C β := by
-    simp only [φ, schema_eval, ra_birth_sat_l k]; rfl
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ ρ a
-  have read β : M.mem β D ↔ M.mem β a ∧ Ra_birth_d P C β := (hd β).trans (and_congr_right fun _ => sat β)
+  obtainₛ D, read := ⟪β ∈ a | Ra_birth_d(P, C, β)⟫
   obtain_dep ⟨β₀, ba, U, hu, V, hv, cv⟩ := (ja_value_equation_l K h C).mp hx
   obtain_dep ⟨β, bd, least⟩ := KP.mem_minimal_exists_d k ⟨β₀, (read β₀).mpr ⟨ba, U, V, hu, hv, cv⟩⟩
   obtain_dep ⟨hβ, U, V, hu, hv, cV⟩ := (read β).mp bd
@@ -117,20 +112,17 @@ theorem ra_acceptable_initial_subset_l (Z : M.Models ZF) {P a X κ τ T B C : M.
   · exact (impossible ((oa.mem hβ).transitive τ tb)).elim
 
 /-- 在可接受层中，所有 κ 的子集在下一个不能单射进 κ 的序数层之前出现。 -/
-theorem ra_acceptable_subset_l (Z : M.Models ZF) {P a X κ τ T C : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d P a X) (acc : Ra_acceptable_d (ZF.modelsKP Z) P a)
-    (ta : M.mem τ a) (kt : M.mem κ τ) (ht : Ja_value_d P τ T)
+theoremₛ ra_acceptable_subset_l (Z) {P a X κ τ T C}
+    (oa h acc ta) (kt : M.mem κ τ) (ht)
     (large : ∀ f, M.mem f X → ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f τ κ)
-    (hx : M.mem C X) (sub : M.MemberSubset C κ) : M.mem C T := by
+    (hx sub) : M.mem C T := by
   let K := ZF.models_kpi_l Z
   have ot := oa.mem ta
   balance [ra_acceptable_initial_subset_l, ot.mem, ja_value_ordinals_l]
 
 /-- 可接受层的内部幂集可由下层实际分离出来。 -/
-theorem ra_acceptable_power_l (Z : M.Models ZF) {P a X κ τ : M.Domain}
-    (oa : M.IsOrdinal a) (h : Ja_value_d P a X) (acc : Ra_acceptable_d (ZF.modelsKP Z) P a)
-    (ta : M.mem τ a) (kt : M.mem κ τ)
-    (large : ∀ f, M.mem f X → ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f τ κ) :
+theoremₛ ra_acceptable_power_l (Z) {P a X κ τ}
+    (oa h acc ta kt large) :
     ∃ B, M.mem B X ∧ ∀ C, M.mem C B ↔ M.mem C X ∧ M.MemberSubset C κ := by
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨T, ht⟩ := ja_value_exists_l K P τ
@@ -150,7 +142,7 @@ theorem ra_acceptable_power_l (Z : M.Models ZF) {P a X κ τ : M.Domain}
     exact ⟨by balance [ra_acceptable_subset_l] , sub⟩
 
 /-- 稳定极限处的每个宏后继都可以回读到同一个已有的可接受阶段。 -/
-theorem Ra_liminf_d.acceptable_l (Z : M.Models ZF) {θ F δ Y P : M.Domain}
+theoremₛ Ra_liminf_d.acceptable_l (Z) {θ F δ Y P}
     (h : Ra_liminf_d θ F δ Y P) (lim : M.IsLimitOrdinal δ)
     (rows : ∀ i, M.mem i θ → ∀ p (v : Fin 3 → M.Domain), Rd_entry_d i p F → Rt_tuple_d v p →
       Ra_acceptable_d (ZF.modelsKP Z) (v 2) (v 0)) :

@@ -12,7 +12,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem mh_finite_closure_l {ω χ c d H R X S : M.Domain}
+theoremₛ mh_finite_closure_l {ω χ c d H R X S}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d) :
     ∀ n, M.mem n ω → M.mem n X ∧ ∀ f, Fn0_d n X f → M.mem f X := by
@@ -44,7 +44,7 @@ theorem mh_finite_closure_l {ω χ c d H R X S : M.Domain}
     obtain_dep ⟨m', hm'X, hm'⟩ := mh_insert_l hZFC hω hχ hωχ hH model sub elem hnX hnX
     have eqm := hZF.1.eq_of_same_members m' m fun x => (hm' x).trans (succ x).symm
     refine (read m).mpr ⟨eqm ▸ hm'X, fun f hf => ?_⟩
-    obtain_dep ⟨t, cut⟩ := ZF.exists_restriction hZF I f n
+    obtainₛ t, cut := ⟪f ↾ n⟫ using I
     have ht := fn0_of_function_l (ZF.modelsKP hZF)
       (cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf) (fun i hi => (hs i).mpr (Or.inl hi)))
     obtain_dep ⟨a, haX, hna⟩ := hf.2.1 n hs.predecessor_mem
@@ -66,15 +66,12 @@ theorem mh_finite_closure_l {ω χ c d H R X S : M.Domain}
           exact Or.inr (kpair_unique_l M hZF.1 (eqx ▸ pair) hp)
     exact eq ▸ hgX
 
-theorem mh_natural_mem_l {ω χ c d H R X S n : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
+theoremₛ mh_natural_mem_l {ω χ c d H R X S n}
+    (hω hχ hωχ hH model sub elem)
     (hn : M.mem n ω) : M.mem n X := (mh_finite_closure_l hZFC hω hχ hωχ hH model sub elem n hn).1
 
-theorem mh_finite_mem_l {ω χ c d H R X S n f : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
-    (hn : M.mem n ω) (hf : Fn0_d n X f) : M.mem f X :=
+theoremₛ mh_finite_mem_l {ω χ c d H R X S n f}
+    (hω hχ hωχ hH model sub elem hn) (hf : Fn0_d n X f) : M.mem f X :=
   (mh_finite_closure_l hZFC hω hχ hωχ hH model sub elem n hn).2 f hf
 
 end YesMetaZFC.SetTheory.LargeCardinal

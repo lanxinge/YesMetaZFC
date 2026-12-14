@@ -52,10 +52,10 @@ noncomputable def cp_test_formula_l : {n : Nat} → Cp_test n → Formula 1 n
   | _, .all i p => Formula.forallMem (.bound i) (cp_test_formula_l p)
   | _, .any i p => Formula.existsMem (.bound i) (cp_test_formula_l p)
 
-theorem cp_test_closed_l {n} (p : Cp_test n) : (cp_test_formula_l p).FreeClosed := by
+theoremₛ cp_test_closed_l {n} (p : Cp_test n) : (cp_test_formula_l p).FreeClosed := by
   induction p <;> simp_all -implicitDefEqProofs [cp_test_formula_l, Definitional.Formula.FreeClosed]
 
-theorem cp_test_delta_l {n} (p : Cp_test n) : (cp_test_formula_l p).IsDelta0 := by
+theoremₛ cp_test_delta_l .. (p) : (cp_test_formula_l p).IsDelta0 := by
   induction p with
   | falsum => exact .falsum
   | truth => exact .truth
@@ -96,7 +96,7 @@ noncomputable def cp_unlift_l {n} : Term (n + 1) → Option (Fin n)
   | .bound ⟨i + 1, h⟩ => some ⟨i, Nat.lt_of_succ_lt_succ h⟩
   | .free _ => none
 
-@[simp] theorem cp_unlift_bound_l {n} (i : Fin n) : cp_unlift_l (Term.bound i).weaken = some i := rfl
+@[simp] theoremₛ cp_unlift_bound_l {n} (i : Fin n) : cp_unlift_l (Term.bound i).weaken = some i := rfl
 
 noncomputable def cp_parse_l : {n : Nat} → Formula 1 n → Option (Cp_test n)
   | _, .falsum => some .falsum
@@ -119,13 +119,13 @@ noncomputable def cp_parse_l : {n : Nat} → Formula 1 n → Option (Cp_test n)
       return .any i (← cp_parse_l φ)
   | _, .forallE _ | _, .existsE _ => none
 
-theorem cp_term_correct_l {n} (t : Term n) (ht : t.freeSupport = []) :
+theoremₛ cp_term_correct_l {n} (t : Term n) (ht : t.freeSupport = []) :
     ∃ p, cp_term_l t = some p ∧ ∀ (M : Structure.{u}) (ρ : Env M n), Cp_eval_d (.var p) ρ (t.eval ρ) := by
   cases t with
   | bound i => exact ⟨i, rfl, fun _ _ => rfl⟩
   | free i => cases ht
 
-theorem cp_parse_correct_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
+theoremₛ cp_parse_correct_l {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     ∃ p, cp_parse_l φ = some p ∧ ∀ (M : Structure.{u}), M.Models KP → ∀ ρ : Env M n,
       Cp_decides_d (cp_test_code_l p) ρ (Formula.satisfies ρ φ) := by
   induction hd with
@@ -205,7 +205,7 @@ theorem cp_parse_correct_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.Fr
           (Formula.satisfies_existsMem_iff ρ (.bound i) _).symm⟩
 
 /-- 判定指令经公式后端再解析，逐项恢复原指令。 -/
-theorem cp_parse_test_l {n} (p : Cp_test n) : cp_parse_l (cp_test_formula_l p) = some p := by
+theoremₛ cp_parse_test_l {n} (p : Cp_test n) : cp_parse_l (cp_test_formula_l p) = some p := by
   induction p with
   | falsum | truth | mem i j => rfl
   | eq i j | subset i j => rfl
@@ -220,7 +220,7 @@ theorem cp_parse_test_l {n} (p : Cp_test n) : cp_parse_l (cp_test_formula_l p) =
     simp [ih]
 
 /-- 解析总性只作语法归纳，不消费集合论公理或模型存在性。 -/
-theorem cp_parse_some_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed) : (cp_parse_l φ).isSome := by
+theoremₛ cp_parse_some_l .. (hd hc) : (cp_parse_l φ).isSome := by
   induction hd with
   | falsum | truth => rfl
   | mem s t =>
@@ -262,7 +262,7 @@ theorem cp_parse_some_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeC
 noncomputable def cp_delta_l {n} (φ : Delta0UnarySchema n) : Cp_code (n + 1) :=
   cp_test_code_l ((cp_parse_l φ.code.erase).get (cp_parse_some_l φ.delta0 φ.code.closed))
 
-theorem cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
+theoremₛ cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
     (x y : M.Domain) : Cp_eval_d (cp_delta_l φ) (ρ.push x) y ↔ Cp_bit_d (φ.toUnarySchema.denote ρ x) y := by
   obtain_dep ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.code.closed
   have he : cp_delta_l φ = cp_test_code_l p := by simp [cp_delta_l, hp]
@@ -270,11 +270,10 @@ theorem cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ : Del
   balance [cp_decide_iff_l, h]
 
 /-- Δ₀ 反向编译的往返性质是程序语法的相等，而不只是外延等价。 -/
-theorem cp_delta_roundtrip_l {n} (p : Cp_test (n + 1)) : cp_delta_l (cp_test_schema_l p) = cp_test_code_l p := by
+theoremₛ cp_delta_roundtrip_l {n} (p : Cp_test (n + 1)) : cp_delta_l (cp_test_schema_l p) = cp_test_code_l p := by
   simp only [cp_delta_l, cp_test_schema_l, Definitional.ClosedFormula.erase_of_open, cp_parse_test_l, Option.get_some]
 
-theorem cp_test_sat_l {M : Structure.{u}} (hKP : M.Models KP) {n} (p : Cp_test (n + 1))
-    (ρ : Env M n) (x y : M.Domain) :
+theoremₛ cp_test_sat_l .. (hKP) (p ρ x y) :
     Cp_eval_d (cp_test_code_l p) (ρ.push x) y ↔ Cp_bit_d ((cp_test_schema_l p).toUnarySchema.denote ρ x) y := by
   rw [← cp_delta_roundtrip_l p]
   balance [cp_delta_correct_l]

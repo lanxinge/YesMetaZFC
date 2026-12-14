@@ -17,7 +17,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rc_copy_equalizer_l {ω c a X R Y S π d e f f' g g' : M.Domain}
+theoremₛ rc_copy_equalizer_l {ω c a X R Y S π d e f f' g g'}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I a Y S)
     (map : Smap_d I ω c a X Y π) (ext : Rf_ext_d I X R) (theory : Sc_theory_d I ω X R)
     (hd : Rd_entry_d d e π) (hf : Rd_entry_d f f' π) (hg : Rd_entry_d g g' π) :
@@ -72,10 +72,8 @@ theorem rc_copy_equalizer_l {ω c a X R Y S π d e f f' g g' : M.Domain}
     fun x hx => (next ⟨x, hx⟩).trans (and_congr_right fun _ => read my.2.1 ey ⟨x, hx⟩ F' G')⟩
 
 /-- 只用滤基及容许迹上的向上封闭，将真实测度对应读成商核保持。 -/
-theorem rc_copy_kernel_l {ω c a X R Y S π D E d e t u P Q U V f f' g g' : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I a Y S)
-    (map : Smap_d I ω c a X Y π) (ext : Rf_ext_d I X R) (theory : Sc_theory_d I ω X R)
-    (hd : Rd_entry_d d e π) (ft : Fn0_d D X t) (fu : Fn0_d E Y u)
+theoremₛ rc_copy_kernel_l {ω c a X R Y S π D E d e t u P Q U V f f' g g'}
+    (hω mx my map ext theory hd) (ft : Fn0_d D X t) (fu : Fn0_d E Y u)
     (dt : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d R)
     (du : ∀ s x, Rd_entry_d s x u → Rd_entry_d x e S)
     (hP : Rt_source_d I X R D t P) (hQ : Rt_source_d I Y S E u Q)
@@ -122,21 +120,12 @@ theorem rc_copy_kernel_l {ω c a X R Y S π D E d e t u P Q U V f f' g g' : M.Do
     (copied.trans (large hV vp hBQ (read fu du tr' next gf' gg')))
 
 /-- 实际生成代表复制图及其商上的单射，不把商核保持作为待证参数。 -/
-theorem rc_copy_lift_l {ω c a X R Y S π D E d e t u P Q U V G H p q C N : M.Domain}
-    (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I a Y S)
-    (map : Smap_d I ω c a X Y π) (ext : Rf_ext_d I X R) (theory : Sc_theory_d I ω X R)
-    (hd : Rd_entry_d d e π) (ft : Fn0_d D X t) (fu : Fn0_d E Y u)
+theoremₛ rc_copy_lift_l {ω c a X R Y S π D E d e t u P Q U V G H p q C N}
+    (hω mx my map ext theory hd ft fu)
     (onto : ∀ x, Rd_entry_d x d R → ∃ s, Rd_entry_d s x t)
-    (dt : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d R)
-    (du : ∀ s x, Rd_entry_d s x u → Rd_entry_d x e S)
+    (dt du)
     (source : Rc_family_d I X R D d t G) (target : Rc_family_d I Y S E e u H)
-    (hP : Rt_source_d I X R D t P) (hQ : Rt_source_d I Y S E u Q)
-    (hU : Base_d D U) (hV : Base_d E V)
-    (up : ∀ A B, M.mem A U → M.mem B P → M.MemberSubset A B → M.mem B U)
-    (vp : ∀ A B, M.mem A V → M.mem B Q → M.MemberSubset A B → M.mem B V)
-    (measure : ∀ A A' B B', M.mem A X →
-      (∀ x, M.mem x X → Rd_entry_d x A R → Rd_entry_d x d R) → Rd_entry_d A A' π →
-      Rt_trace_d I D t R A B → Rt_trace_d I E u S A' B' → (M.mem B U ↔ M.mem B' V))
+    (hP hQ hU hV up vp measure)
     (hp : Rp_map_d I D X U G p C) (hq : Rp_map_d I E Y V H q N) :
     ∃ K j, M.IsSetFunctionFromTo I K G H ∧
       (∀ f g, Rd_entry_d f g K ↔ M.mem f G ∧ M.mem g H ∧ Rc_copy_d I X R d t Y S u π f g) ∧
@@ -161,7 +150,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 唯一值替换恢复实际代表的函数码，不使用可数选择。 -/
-theorem rc_code_map_l {X R D d t G : M.Domain} (nx : ∃ x, M.mem x X)
+theoremₛ rc_code_map_l {X R D d t G} (nx : ∃ x, M.mem x X)
     (ext : Rf_ext_d I X R) (onto : ∀ x, Rd_entry_d x d R → ∃ s, Rd_entry_d s x t)
     (family : Rc_family_d I X R D d t G) :
     ∃ L, M.IsSetFunctionFromTo I L G X ∧ ∀ g f, Rd_entry_d g f L ↔
@@ -172,22 +161,24 @@ theorem rc_code_map_l {X R D d t G : M.Domain} (nx : ∃ x, M.mem x X)
       (rc_graph_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 5) .newest (.bound 1)) }
   have read g f : φ.denote ρ g f ↔ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, rf_fun_sat_l I, rc_graph_sat_l I hZF.1]; rfl
-  obtain_dep ⟨L, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := G) (target := X)
-    (fun g hg => by
-      obtain_dep ⟨_, f, ff, code⟩ := (family g).mp hg
-      exact ⟨f, (read g f).mpr ⟨ff, code⟩⟩)
-    (fun g _ f f' hf hf' => ((read g f).mp hf).2.code_unique_l I nx ext onto
-      ((read g f).mp hf).1 ((read g f').mp hf').1 ((read g f').mp hf').2)
-    (fun g f _ hf => ((read g f).mp hf).1.mem_l I)
-  exact ⟨L, fn, fun g f => (graph g f).trans (and_congr_right fun _ => read g f)⟩
+  obtainₛ L, fn, graph := ⟪g ∈ G ↦ f ∈ X | read(g, f)⟫ using I
+  case total =>
+    intro g hg
+    obtain_dep ⟨_, f, ff, code⟩ := (family g).mp hg
+    exact ⟨f, ⟨ff, code⟩⟩
+  case unique =>
+    exact fun g _ f f' hf hf' => hf.2.code_unique_l I nx ext onto
+      hf.1 hf'.1 hf'.2
+  case bound => exact fun g f _ hf => hf.1.mem_l I
+  exact ⟨L, fn, graph⟩
 
 /-- 在真实测度对应下，原关系代表复制直接下降为全部内部公式的初等图。 -/
-theorem rc_copy_embedding_l {ω c a X R Y S π D E d e t u P Q U V o₀ o₁ G H p q C N T W : M.Domain}
+theoremₛ rc_copy_embedding_l {ω c a X R Y S π D E d e t u P Q U V o₀ o₁ G H p q C N T W}
     (hω : M.IsOmega ω) (mx : Smdl_d I c X R) (my : Smdl_d I a Y S)
-    (map : Smap_d I ω c a X Y π) (ext : Rf_ext_d I X R) (theory : Sc_theory_d I ω X R)
+    (map : Smap_d I ω c a X Y π) (ext) (theory : Sc_theory_d I ω X R)
     (uniform₀ : Sc_uniform_d I ω X R d) (uniform₁ : Sc_uniform_d I ω Y S e)
     (hd : Rd_entry_d d e π) (ft : Fn0_d D X t) (fu : Fn0_d E Y u)
-    (onto : ∀ x, Rd_entry_d x d R → ∃ s, Rd_entry_d s x t)
+    (onto)
     (dt : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d R)
     (du : ∀ s x, Rd_entry_d s x u → Rd_entry_d x e S)
     (source : Rc_family_d I X R D d t G) (target : Rc_family_d I Y S E e u H)
@@ -210,10 +201,10 @@ theorem rc_copy_embedding_l {ω c a X R Y S π D E d e t u P Q U V o₀ o₁ G H
     source target hP hQ hU.base hV.base hU.upward hV.upward measure model₀.map model₁.map
   obtain_dep ⟨L, hL, codes⟩ := rc_code_map_l hZF mx.2.1 ext onto source
   obtain_dep ⟨Z, hZ⟩ := scode_exists_l I hZF hω
-  obtain ⟨A₀, hA₀⟩ := ZF.exists_functionSpace hZF I ω X
-  obtain ⟨A₁, hA₁⟩ := ZF.exists_functionSpace hZF I ω Y
-  obtain ⟨Q₀, hQ₀⟩ := ZF.exists_functionSpace hZF I ω C
-  obtain ⟨Q₁, hQ₁⟩ := ZF.exists_functionSpace hZF I ω N
+  obtainₛ A₀, hA₀ := ⟪ω ⟶ X⟫ using I
+  obtainₛ A₁, hA₁ := ⟪ω ⟶ Y⟫ using I
+  obtainₛ Q₀, hQ₀ := ⟪ω ⟶ C⟫ using I
+  obtainₛ Q₁, hQ₁ := ⟪ω ⟶ N⟫ using I
   have context₀ := sc_pe_context_l I mx ext (theory.algebra mx.2.1) d₀.property hA₀
   have context₁ := sc_pe_context_l I my ext' (theory'.algebra my.2.1) d₁.property hA₁
   refine_pack ⟨K, j, hK, spec, ⟨hj, Z, hZ, fun z v₀ v₁ hz hv₀ hv₁ image => ?_⟩, lift⟩
@@ -222,7 +213,7 @@ theorem rc_copy_embedding_l {ω c a X R Y S π D E d e t u P Q U V o₀ o₁ G H
   have bω := hω.transitive (ZF.modelsKP hZF) b hb
   -- 只在本公式的内部有限支撑上提升代表；其余坐标由一个实际代表填充。
   obtain_dep ⟨v, hv, finite⟩ := rp_finite_representatives_l I hZF hω hb model₀.map hv₀
-  obtain_dep ⟨a₀, ha₀, compose⟩ := ZF.exists_compositionFunction hZF I hv hL
+  obtainₛ a₀, ha₀, compose := ⟪L ∘ v⟫ via hv, hL
   obtain_dep ⟨a₁, ha₁, assign⟩ := smap_assign_exists_l I hZF map.1.1 ha₀
   have eval₀ : Rc_eval_d I b d X R t p a₀ v₀ := by
     intro i hi
@@ -278,7 +269,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p₀ p₁ C₀ C₁ T₀ T₁ : M.Domain}
+theoremₛ rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p₀ p₁ C₀ C₁ T₀ T₁}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hπ : Smap_d I ω c d X Y π)
     (source : Sc_theory_d I ω X R)

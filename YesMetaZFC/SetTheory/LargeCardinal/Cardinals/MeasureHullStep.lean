@@ -18,7 +18,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem mh_rank_evaluation_l {ω χ c d H R X S κ U ρ V μ j : M.Domain}
+theoremₛ mh_rank_evaluation_l {ω χ c d H R X S κ U ρ V μ j}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hκX : M.mem κ X) (hUX : M.mem U X) (hVX : M.mem V X)
@@ -52,7 +52,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
-theorem mh_rank_growth_l {ω χ c d H R X S κ U ρ V μ j : M.Domain}
+theoremₛ mh_rank_growth_l {ω χ c d H R X S κ U ρ V μ j}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hκX : M.mem κ X) (hUX : M.mem U X) (hVX : M.mem V X)
@@ -77,13 +77,9 @@ theorem mh_rank_growth_l {ω χ c d H R X S κ U ρ V μ j : M.Domain}
       (fun hξβ => (hκ.mem hα).transitive β hβα ξ hξβ), low⟩
 
 /-- 完整初等、保持低片段且严格增加旧序数迹的实际后继，供长链直接调用。 -/
-theorem mh_rank_extension_l {ω χ c d H R X S κ U ρ V μ j : M.Domain}
-    (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal I χ) (hωχ : M.mem ω χ) (hH : H_d I χ H)
-    (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
-    (hκX : M.mem κ X) (hUX : M.mem U X) (hVX : M.mem V X)
-    (hωκ : M.mem ω κ) (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
-    (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U)
-    (hρ : M.mem ρ κ) (rank : V_d I ρ V) (hμ : M.mem μ κ) (smallX : M.IsSetInjectionFromTo I j X μ) :
+theoremₛ mh_rank_extension_l ..
+    (hω hχ hωχ hH model sub elem hκX hUX hVX hωκ hκ hU nonprincipal complete)
+    (hρ rank hμ smallX) :
     ∃ Y d' S' α, Ssub_d I c d' H R Y S' ∧ Selem_d I ω c d' ∧
       M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y μ ∧ M.mem α κ ∧ M.mem α Y ∧
       (∀ ξ, M.mem ξ X → M.mem ξ κ → M.mem ξ α) ∧

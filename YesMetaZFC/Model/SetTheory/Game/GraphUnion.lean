@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tg_graph_union_l {ω N L G : M.Domain} (hw : M.IsOmega ω) (nt : M.TransitiveSet N)
+theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet N)
     (length : Fn0_d ω ω L) (graphs : Fn0_d ω N G)
     (finite : ∀ i n g, Rd_entry_d i n L → Rd_entry_d i g G → Tg_graph_d I n g)
     (step : ∀ i j n m, M.SuccessorOf j i → Rd_entry_d i n L → Rd_entry_d j m L → M.SuccessorOf m n)
@@ -23,16 +23,10 @@ theorem tg_graph_union_l {ω N L G : M.Domain} (hw : M.IsOmega ω) (nt : M.Trans
   have gf := fn0_function_l (ZF.modelsKP hZF) graphs
   have ord := hw.isOrdinal (ZF.modelsKP hZF)
   have inc := ZF.cc_increasing_of_successor_l I hZF hw gf grow
-  let ρ : Env M 1 := ⟨fun _ => L, fun _ => L⟩
-  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
-    (Formula.subset (.bound 1) .newest)) }
-  have sat i : φ.denote ρ i ↔ ∀ n, Rd_entry_d i n L → M.MemberSubset i n := by
-    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
   have lower i (hi : M.mem i ω) : ∀ n, Rd_entry_d i n L → M.MemberSubset i n := by
     apply hw.induction (fun i => ∀ n, Rd_entry_d i n L → M.MemberSubset i n) ?_ ?_ ?_ i hi
-    · obtain_dep ⟨C, cs⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨C, fun i => (cs i).trans (and_congr_right fun _ => sat i)⟩
+    · obtainₛ C, cs := ⟪i ∈ ω | ∀ n, rd_entry0_sat_l(i, n, L) → i ⊆ n⟫
+      exact ⟨C, cs⟩
     · exact fun e empty _ _ x hx => (empty x hx).elim
     · intro i hi ih j succ m hm
       obtain_dep ⟨n, hn, hiL⟩ := length.2.1 i hi
@@ -48,8 +42,8 @@ theorem tg_graph_union_l {ω N L G : M.Domain} (hw : M.IsOmega ω) (nt : M.Trans
       · have eq := hZF.1.eq_of_same_members x i eq
         subst x
         exact below.elim (fun eq => eq.symm ▸ next.predecessor_mem) (fun lt => (next i).mpr (Or.inl lt))
-  obtain_dep ⟨R, rs⟩ := ZF.exists_range_of_setFunction hZF I gf.1 gf.2.1
-  obtain_dep ⟨f, fs⟩ := KP.exists_union (ZF.modelsKP hZF) R
+  obtainₛ R, rs := ⟪ranₛ(G)⟫
+  obtainₛ f, fs := ⟪⋃R⟫
   have union : Cc_union_d I G f := fun p => (fs p).trans ⟨fun ⟨g, hg, hp⟩ => by
     obtain_dep ⟨i, hi⟩ := (rs g).mp hg
     exact ⟨i, g, hi, hp⟩, fun ⟨i, g, hi, hp⟩ => ⟨g, (rs g).mpr ⟨i, hi⟩, hp⟩⟩

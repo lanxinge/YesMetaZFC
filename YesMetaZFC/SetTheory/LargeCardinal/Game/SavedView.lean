@@ -26,10 +26,10 @@ noncomputable def Tg_saved_view_d (I : kpair_convention_l.Interpretation M)
 variable (I : kpair_convention_l.Interpretation M)
 
 /-- 原码唯一性与实际复制方块确定同一视图，不要求两次选择的共同图字面相同。 -/
-theorem Tg_saved_view_d.read_l (hE : Extensional M)
-    {X R w U q γ g N S w' C c e a b z m h A π B σ L l φ V Γ l' φ' V' Γ' s n t κ u : M.Domain}
+theoremₛ Tg_saved_view_d.read_l (hE : Extensional M)
+    {X R w U q γ g N S w' C c e a b z m h A π B σ L l φ V Γ l' φ' V' Γ' s n t κ u}
     (view : Tg_saved_view_d I X R w U q γ g N S w' C c e a b z m h)
-    {v : Fin 54 → M.Domain} (code : Tg_saved_code_d X R w U q v)
+    {v} (code : Tg_saved_code_d X R w U q v)
     (old : Ic_agree_d I X R A π N S B σ L l φ U V Γ g)
     (now : Ic_agree_d I X R A π N S B σ L l' φ' U V' Γ' s)
     (left : M.IsSetFunctionFromTo I π X A) (right : M.IsSetInjectionFromTo I σ N B)

@@ -8,7 +8,7 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofCode
 open ObjectHorn
 set_option autoImplicit false
 
-theorem pair_mono {a b c d : Nat} (ha : a ≤ c) (hb : b ≤ d) :
+theoremₛ pair_mono {a b c d} (ha : a ≤ c) (hb : b ≤ d) :
     godel_pair_value a b ≤ godel_pair_value c d := by
   by_cases hShell : max a b < max c d
   · exact Nat.le_trans (Nat.le_of_lt (godel_pair_value_lt_max_succ_square a b))
@@ -36,13 +36,13 @@ inductive CoordinateLe : List Nat → List Nat → Prop where
   | cons {a b : Nat} {as bs : List Nat} (head : a ≤ b) (tail : CoordinateLe as bs) :
       CoordinateLe (a :: as) (b :: bs)
 
-theorem list_mono {left right : List Nat} (h : CoordinateLe left right) :
+theoremₛ list_mono {left right} (h : CoordinateLe left right) :
     listValue left ≤ listValue right := by
   induction h with
   | nil => exact Nat.le_refl _
   | cons hHead _ ih => balance [Nat.add_le_add_right, pair_mono, Nat.le_refl]
 
-theorem node_mono (tag : Nat) {left right : List Nat} (h : CoordinateLe left right) :
+theoremₛ node_mono (tag : Nat) .. (h) :
     nodeValue tag left ≤ nodeValue tag right :=
   Nat.add_le_add_right (pair_mono (Nat.le_refl tag) (list_mono h)) 1
 
@@ -56,13 +56,13 @@ open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket Intri
 open ObjectHorn ObjectCodeBounds
 set_option autoImplicit false
 
-private theorem cons_tail (head tail : Nat) :
+private theoremₛ cons_tail (head tail : Nat) :
     tail < godel_pair_value 1 (godel_pair_value head tail) + 1 := by
   have h1 := right_le_godel_pair_value head tail
   have h2 := right_le_godel_pair_value 1 (godel_pair_value head tail)
   omega
 
-private theorem atom_le (tag : Nat) (children : List Tree) :
+private theoremₛ atom_le (tag : Nat) (children : List Tree) :
     treeValue (.node tag children) ≤ treeValue (atom tag children) := by
   by_cases h2 : tag = 2
   · subst tag
@@ -86,7 +86,7 @@ private theorem atom_le (tag : Nat) (children : List Tree) :
           (Nat.le_trans (max_square_le_godel_pair_value 2 next) (Nat.le_succ _)))
     · simp [atom, h2, h11]
 
-theorem run_le (input : Tree) : ∀ output, run input = some output → treeValue input ≤ treeValue output := by
+theoremₛ run_le (input : Tree) : ∀ output, run input = some output → treeValue input ≤ treeValue output := by
   refine run_induct (fun p x => treeValue p ≤ treeValue x) ?_ ?_ ?_ ?_ input
   · exact fun _ _ => Nat.le_refl _
   · exact fun k xs _ => atom_le k xs

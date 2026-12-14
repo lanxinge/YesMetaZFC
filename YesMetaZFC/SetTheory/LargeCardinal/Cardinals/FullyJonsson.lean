@@ -22,7 +22,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 同一个非主 κ 完备超滤足以产生全部完全 Jónsson 闭点，不要求正规性。 -/
-theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
+theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
     (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) : FullyJonsson_d I ω κ := by
   have measurable : Measurable_d I κ :=
@@ -35,9 +35,9 @@ theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.
   obtain_dep ⟨ρ, W, hρ, rankW, subXW⟩ := (ZF.v_unfold_l I hZF rankL X).mp hXL
   obtain_dep ⟨ν, hν, sizeW⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular strong hρ rankW
   obtain_dep ⟨μ, hμ, infiniteμ, sizeν, _⟩ := ZF.common_cardinal_l I hZF hκ hωκ hν hν
-  obtain_dep ⟨i, hi⟩ := ZF.exists_inclusionInjection hZF I subXW
+  obtainₛ i, hi := ⟪X ↪ W⟫ using I via subXW
   obtain_dep ⟨j, hj⟩ := sizeW
-  obtain_dep ⟨e, he⟩ := ZF.exists_compositionInjection hZF I hi hj
+  obtainₛ e, he := ⟪j ∘ i⟫ via hi, hj
   obtain_dep ⟨k, hk⟩ := sizeν
   have sizeX := ZF.exists_compositionInjection hZF I he hk
   obtain_dep ⟨T, space⟩ := ZF.fseq_space_exists_l I hZF hω L
@@ -53,7 +53,7 @@ theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.
   have model : Smem_d I c H R := ⟨mdl, member⟩
   obtain_dep ⟨X₀, d₀, S₀, sub₀, elem₀, subB₀, size₀, a, ha, cap₀⟩ :=
     mh_stationary_initial_l I hZFC hω infiniteμ model.1 subBH sizeB subXH (fun a ha => by
-      obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I (stationary.2.1 a ha)
+      obtainₛ f, hf := ⟪a ↪ X⟫ using I via (stationary.2.1 a ha)
       obtain_dep ⟨g,hg⟩ := sizeX
       balance [ZF.exists_compositionInjection hZF]) stationary
   have base : Mc_hull_d I ω κ c H R W X₀ X₀ :=
@@ -62,7 +62,7 @@ theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.
   obtain_dep ⟨_, _, N, d, Q, _, subN, elemN, sub₀N, low, q, capκ, sizeq⟩ :=
     mc_chain_exists_l hZFC hω hχ hωχ hH model (subB₀ κ hκB) (subB₀ U hUB) (subB₀ W hWB)
       hωκ hκ hU nonprincipal complete hρ rankW base
-  obtain_dep ⟨Z, capZ⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N L
+  obtainₛ Z, capZ := ⟪z ∈ N | z ∈ L⟫
   have subZ : M.MemberSubset Z L := fun x hx => ((capZ x).mp hx).2
   have trace : Sp_inter_d X Z a := by
     intro x
@@ -82,8 +82,8 @@ theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.
   exact ⟨Z, ⟨subZ, a, q, trace, ha, ordinals, sizeq⟩, closed⟩
 
 /-- 原始可测性定义的直接实例；内部 ω 由其最小性唯一对齐。 -/
-theorem measurable_fully_jonsson_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretation M} {ω κ : M.Domain}
-    (hω : M.IsOmega ω) (measurable : Measurable_d J κ) : FullyJonsson_d I ω κ := by
+theoremₛ measurable_fully_jonsson_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretation M} {ω κ : M.Domain}
+    (hω) (measurable : Measurable_d J κ) : FullyJonsson_d I ω κ := by
   obtain_dep ⟨card, ω', U, hω', above, hU, nonprincipal, complete⟩ := measurable
   have eq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
@@ -107,7 +107,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 /-- 已给定正规测度时，长链与反射消费同一测度，不再另选超滤。 -/
-theorem nm_fully_jonsson_reflect_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω κ)
+theoremₛ nm_fully_jonsson_reflect_l {ω κ U} (hω : M.IsOmega ω) (above : M.mem ω κ)
     (hκ : M.IsOrdinal κ) (hU : FilterZF.Maximal_d (ℳ := M) κ U)
     (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (normal : Nm_normal_d κ U) :
     FullyJonsson_d I ω κ ∧ ∃ C, M.mem C U ∧
@@ -117,8 +117,8 @@ theorem nm_fully_jonsson_reflect_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (ab
   exact ⟨full, by balance [fully_jonsson_reflect_l]⟩
 
 /-- 原可测性实际产生完全 Jónsson 性及正规测度一、严格无界的反射集合。 -/
-theorem measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M)
-    {ω κ : M.Domain} (hω : M.IsOmega ω) (measurable : Measurable_d J κ) :
+theoremₛ measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M)
+    {ω κ : M.Domain} (hω) (measurable : Measurable_d J κ) :
     FullyJonsson_d I ω κ ∧ ∃ U C, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem C U ∧
       (∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α) ∧

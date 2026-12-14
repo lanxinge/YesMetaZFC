@@ -41,17 +41,17 @@ noncomputable def IsStrongLimitCardinal {ℳ : Structure.{u}}
         ℳ.CardinalLess 𝕀 power κ
 namespace IsRegularCardinal
 /-- 正则基数首先是基数。 -/
-theorem isCardinal {ℳ : Structure.{u}}
+theoremₛ isCardinal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {κ : ℳ.Domain} (hRegular : ℳ.IsRegularCardinal 𝕀 κ) :
     ℳ.IsCardinal 𝕀 κ :=
   hRegular.1
 /-- 正则基数在当前共尾度定义下是极限序数。 -/
-theorem isLimitOrdinal {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {κ : ℳ.Domain} (hRegular : ℳ.IsRegularCardinal 𝕀 κ) :
+theoremₛ isLimitOrdinal ..
+    {𝒞}
+    {𝕀}
+    {κ} (hRegular) :
     ℳ.IsLimitOrdinal κ := by
   rcases hRegular.hasCofinalSequence with
     ⟨sequence, hSequence⟩
@@ -59,7 +59,7 @@ theorem isLimitOrdinal {ℳ : Structure.{u}}
 end IsRegularCardinal
 namespace IsSingularCardinal
 /-- 奇异基数不可能同时正则。 -/
-theorem not_regular {ℳ : Structure.{u}}
+theoremₛ not_regular {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {κ : ℳ.Domain} (hSingular : ℳ.IsSingularCardinal 𝕀 κ) :
@@ -76,7 +76,7 @@ namespace Project
 namespace Formula
 /-- 不可数基数公式与相对 `ω` 的严格序数比较语义一致。 -/
 
-theorem satisfies_isUncountableCardinal_iff
+theoremₛ satisfies_isUncountableCardinal_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (ω κ : Term depth) :
     satisfies env (isUncountableCardinal 𝒞 ω κ) ↔
@@ -87,9 +87,8 @@ theorem satisfies_isUncountableCardinal_iff
     satisfies_isCardinal_iff 𝕀 hExt]
 /-- 极限基数公式与较小基数无上界的模型内部语义一致。 -/
 
-theorem satisfies_isLimitCardinal_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (κ : Term depth) :
+theoremₛ satisfies_isLimitCardinal_iff
+    .. (𝕀 hExt) (env κ) :
     satisfies env (isLimitCardinal 𝒞 κ) ↔
       ℳ.IsLimitCardinal 𝕀 (κ.eval env) := by
   simp only [isLimitCardinal, Structure.IsLimitCardinal,
@@ -100,18 +99,16 @@ theorem satisfies_isLimitCardinal_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 正则基数公式与 `cf(κ) = κ` 的模型内部语义一致。 -/
 
-theorem satisfies_isRegularCardinal_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (κ : Term depth) :
+theoremₛ satisfies_isRegularCardinal_iff
+    .. (𝕀 hExt) (env κ) :
     satisfies env (isRegularCardinal 𝒞 κ) ↔
       ℳ.IsRegularCardinal 𝕀 (κ.eval env) := by
   simp only [isRegularCardinal, Structure.IsRegularCardinal,
     satisfies_isCofinality_iff 𝕀 hExt]
 /-- 奇异基数公式与“小于自身的共尾度”语义一致。 -/
 
-theorem satisfies_isSingularCardinal_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (κ : Term depth) :
+theoremₛ satisfies_isSingularCardinal_iff
+    .. (𝕀 hExt) (env κ) :
     satisfies env (isSingularCardinal 𝒞 κ) ↔
       ℳ.IsSingularCardinal 𝕀 (κ.eval env) := by
   simp only [isSingularCardinal, Structure.IsSingularCardinal,
@@ -121,9 +118,8 @@ theorem satisfies_isSingularCardinal_iff
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 强极限基数公式与所有较小幂集的基数界语义一致。 -/
 
-theorem satisfies_isStrongLimitCardinal_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (κ : Term depth) :
+theoremₛ satisfies_isStrongLimitCardinal_iff
+    .. (𝕀 hExt) (env κ) :
     satisfies env (isStrongLimitCardinal 𝒞 κ) ↔
       ℳ.IsStrongLimitCardinal 𝕀 (κ.eval env) := by
   simp only [isStrongLimitCardinal,

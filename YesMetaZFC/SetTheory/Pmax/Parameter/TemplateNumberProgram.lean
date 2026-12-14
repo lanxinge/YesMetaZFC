@@ -39,7 +39,7 @@ structure Kq_num_program_d (ω A E k : M.Domain) {n : Nat} (φ : Nr_formula n) w
   tag_mem : ∀ s ∈ dt :: rt :: nr_tags_l M φ root tags, M.mem s ω
   tag_nodup : (dt :: rt :: nr_tags_l M φ root tags).Nodup
 
-theorem kq_num_program_l {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
+theoremₛ kq_num_program_l {ω} {n} (c : Kq_num_domain_d Z ω n)
     (hw : M.IsOmega ω) (φ : Nr_formula n) :
     Nonempty (Kq_num_program_d ω c.V c.B c.H φ) := by
   have ord := hw.isOrdinal K
@@ -68,8 +68,8 @@ theorem kq_num_program_l {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
       intro p hp
       obtain_dep ⟨s,sw,t,tx,st⟩ := (g.step j p).mp hp
       balance [pairU, ih, natV]
-  obtain_dep ⟨P,prodA⟩ := KP.kprod_exists_l K c.V ω
-  obtain ⟨Q,prodω⟩ := KP.kprod_exists_l K ω ω
+  obtainₛ P, prodA := ⟪c.V ×ₖ ω⟫
+  obtainₛ Q, prodω := ⟪ω ×ₖ ω⟫
   obtain_dep ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
   have eq := List.length_eq_zero_iff.mp hl
   subst l
@@ -137,9 +137,9 @@ noncomputable def Kq_num_program_d.rules_m {ω A E k : M.Domain} {n : Nat} {φ :
 
 include Z in
 /-- 直接从实际边图与数字公式真值生成整份全长证书，载体、边和根行使用同一标签表。 -/
-theorem Kq_num_program_d.cert_l {ω A E k D R : M.Domain} {n : Nat} {φ : Nr_formula n}
-    (p : Kq_num_program_d ω A E k φ) (hw : M.IsOmega ω)
-    (w : Rt_env ω n) {row : M.Domain} (rowX : M.mem row (p.X n)) (wr : Rt_tuple_d (fun i => (w i).val) row)
+theoremₛ Kq_num_program_d.cert_l {ω A E k D R} {n} {φ}
+    (p : Kq_num_program_d ω A E k φ) (hw)
+    (w : Rt_env ω n) {row} (rowX : M.mem row (p.X n)) (wr : Rt_tuple_d (fun i => (w i).val) row)
     (truth : nr_eval_d ω D R φ w) :
     ∃ f, Fn0_d ω ω f ∧ (∀ a ∈ p.rules_m, ¬ a.reject_d f) ∧ Nr_tag_value_d A k f p.root row p.one ∧
       Nr_bits_read_d A k f p.one ω p.dt D ∧ Nr_bits_read_d A k f p.one (p.X 1) p.rt R := by
@@ -156,9 +156,9 @@ theorem Kq_num_program_d.cert_l {ω A E k D R : M.Domain} {n : Nat} {φ : Nr_for
 
 include Z in
 /-- 原程序的任何全长接受证书产生真实载体与边图，并严格解释根位。 -/
-theorem Kq_num_program_d.read_l {ω A E k f : M.Domain} {n : Nat} {φ : Nr_formula n}
-    (p : Kq_num_program_d ω A E k φ) (ff : Fn0_d ω ω f) (pass : ∀ a ∈ p.rules_m, ¬ a.reject_d f)
-    (w : Rt_env ω n) {row : M.Domain} (wr : Rt_tuple_d (fun i => (w i).val) row) :
+theoremₛ Kq_num_program_d.read_l {ω A E k f} {n} {φ}
+    (p) (ff : Fn0_d ω ω f) (pass : ∀ a ∈ p.rules_m, ¬ a.reject_d f)
+    (w) {row} (wr) :
     ∃ D R, M.MemberSubset D ω ∧ Nr_bits_read_d A k f p.one ω p.dt D ∧
       Nr_bits_read_d A k f p.one (p.X 1) p.rt R ∧ (Nr_tag_value_d A k f p.root row p.one ↔ nr_eval_d ω D R φ w) := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)

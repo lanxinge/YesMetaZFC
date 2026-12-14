@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Demand.NodeScope
 import YesMetaZFC.Model.SetTheory.Demand.Reply
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 完整双图回合记录的一阶表示
 
@@ -21,7 +21,7 @@ set_predicate Td_record_formula_d / td_record_m (ω e k X S a b p α d q h m r) 
     Formula.satisfies_extensionalEq_iff_eq(v, p)) ↔ ∃ i, i ∈ h ∧
     ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧ Formula.satisfies_orderedPairMem_iff(i, v, r))⟫
 
-theorem td_record_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
+theoremₛ td_record_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {l} (ρ : Env M l) (ω e k X S a b p α d q h m r : Term l) :
     Formula.satisfies ρ (td_record_m ω e k X S a b p α d q h m r) ↔
       Td_record_d I (ω.eval ρ) (e.eval ρ) (k.eval ρ) (X.eval ρ) (S.eval ρ)

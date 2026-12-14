@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
+theoremₛ rc_atom_trace_l {ω c X R c' Y S q D t P f g}
     (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (hm : Smdl_d I c X R)
     (theory : Sc_theory_d I ω X R) (model : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
     (d F G : (smdl_structure_l I (R := S) model.2.1).Domain)
@@ -60,12 +60,11 @@ theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
     exact (read s ⟨x, hx⟩ hsx).mp ((sep ⟨x, hx⟩).mp (eq ▸ hy)).2
   · exact ⟨x, hsx, (sep ⟨x, hx⟩).mpr ⟨domain s x hsx, (read s ⟨x, hx⟩ hsx).mpr ha⟩⟩
 
-theorem rc_restrict_model_l {ω c X R c' Y S q D t P U V o G p C T : M.Domain}
-    (hω : M.IsOmega ω) (ex : Rf_ext_d I X R) (hm : Smdl_d I c X R)
-    (theory : Sc_theory_d I ω X R) (source : Smdl_d I c' Y S) (hq : Smap_d I ω c c' X Y q)
+theoremₛ rc_restrict_model_l {ω c X R c' Y S q D t P U V o G p C T}
+    (hω ex hm theory) (source : Smdl_d I c' Y S) (hq)
     (d : (smdl_structure_l I (R := S) source.2.1).Domain)
-    (ft : Fn0_d D Y t) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
-    (hP : Rt_source_d I Y S D t P) (hU : Base_d D U)
+    (ft) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
+    (hP) (hU : Base_d D U)
     (upward : ∀ A B, M.mem A U → M.mem B P → M.MemberSubset A B → M.mem B U)
     (hv : ∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U)
     (hG : ∀ g, M.mem g G → ∃ f : (smdl_structure_l I (R := S) source.2.1).Domain,

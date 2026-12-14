@@ -13,7 +13,7 @@ private noncomputable def cl_raw_value_m : Formula 1 6 :=
   .conj (it_map0_m (.bound 0) (.bound 1) (.bound 2) (.bound 5))
     (rd_entry0_m (.bound 3) (.bound 4) (.bound 5))
 
-private theorem cl_raw_value_closed_l : cl_raw_value_m.FreeClosed :=
+private theoremₛ cl_raw_value_closed_l : cl_raw_value_m.FreeClosed :=
   ⟨it_map0_m_freeClosed _ _ _ _ rfl rfl rfl rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
 
 private noncomputable def cl_raw_value_terms_l : Fin 6 → Term 13 :=
@@ -32,7 +32,7 @@ private noncomputable def cl_tag_eval_l : BinarySchema 6 := {
           .conj (rd_entry0_m .newest (.bound 3) (.bound 7))
             (rr_rel_m kpair_convention_l cl_raw_value_m (.bound 8) (.bound 9) cl_raw_value_terms_l) }
 
-private theorem cl_tag_eval_sat_l {W R e C : M.Domain} (ne : ∃ x, M.mem x W)
+private theoremₛ cl_tag_eval_sat_l {W R e C} (ne : ∃ x, M.mem x W)
     (kp : (smdl_structure_l I (R := R) ne).Models KP)
     (G b : (smdl_structure_l I (R := R) ne).Domain) (cw : M.MemberSubset C W)
     (u y : M.Domain) :
@@ -76,10 +76,10 @@ structure Cl_terminal_table_d {W R : M.Domain} (ne : ∃ x, M.mem x W)
         Rd_entry_d i d N ∧ M.TransitiveSet A ∧ Smem_d I d A T ∧ Cl_terminal_leg_d Z ne e A C f g
 
 /-- 在所有早期行的实际带标签并上统一收集原末腿的值，再按原阶段读取函数表。 -/
-theorem Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G H C : M.Domain}
+theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G H C : M.Domain}
     {ne : ∃ x, M.mem x W} {w : Fin 19 → (smdl_structure_l I (R := R) ne).Domain}
     (scope : Cl_prefix_scope_d Z (B := B) ne w D V e)
-    (kp : (smdl_structure_l I (R := R) ne).Models KP) (cert : Co_strength_check0_d w)
+    (kp) (cert : Co_strength_check0_d w)
     (hist : Co_trans_history_d Z ω z c κ J β T N G H) (pre : Cl_prefix_tables_d Z ne w e N G H)
     (carrier : ∀ y, M.mem y C ↔ M.mem y W ∧ Rd_entry_d y (w 12).val R) :
     ∃ F, Cl_terminal_table_d Z ne w e β N C F := by

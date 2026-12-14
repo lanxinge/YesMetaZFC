@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.Model.Forcing.Order.NameLetters
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 查询实数与原联合枝的实际名字树
 
@@ -29,22 +29,15 @@ structure Nr_tree_d (ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S : 
   tree : Tree_d F S
   nodes : ∀ q, M.mem q S ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q
 
-theorem nr_tree_l {ω X Q T A F₀ A₀ de df : M.Domain} (hw : M.IsOmega ω)
+theoremₛ nr_tree_l {ω X Q T A F₀ A₀ de df} (hw : M.IsOmega ω)
     (fe : M.IsSetFunctionFromTo I de A X) (ff : M.IsSetFunctionFromTo I df A Q)
     (space₀ : Fseq_space_d I ω A F₀) (tree₀ : Tree_d F₀ A₀) :
     ∃ Z W H a b c d l r Y dx dh F S, Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S := by
   obtain_dep ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,letters⟩ := nr_letters_l hZF ω A
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
-  let ρ : Env M 16 := ⟨fun i => [ω,X,Q,T,Y,A₀,de,df,a,b,c,d,l,r,dx,dh].get i,fun _ => ω⟩
-  let φ : UnarySchema 16 := {
-    code := closedₛ nr_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-      (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) .newest }
-  have sat q : φ.denote ρ q ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := readₛ nr_word_sat_l hZF ..
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d hZF φ ρ F
+  obtainₛ S, sep := ⟪q ∈ F | Nr_word_d(ω, X, Q, T, Y, A₀, de, df, a, b, c, d, l, r, dx, dh, q)⟫
   have nodes q : M.mem q S ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := by
     rw [sep q]
-    change (M.mem q F ∧ φ.denote ρ q) ↔ _
-    rw [sat q]
     refine ⟨And.right,fun h => ?_⟩
     obtain_dep ⟨n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩ := h
     exact_pack ⟨(space q).mpr ⟨n,hn,by balance [fn0_function_l]⟩,

@@ -17,7 +17,7 @@ private set_predicate Mh_height_diag_d / mh_height_diag_m (A B J E z x) in M usi
 
 /-- 在 L(ℝ) 中选择前缀编号和自然数配对。
     负对角仅查看实数及其有限前缀，因而在背景中仍是同一通用解析关系的负对角。 -/
-theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc : Tc_d B S) :
+theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B S) :
     ∃ A J D, Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧
       La_d S D ∧ M.MemberSubset D B ∧ ¬ An_d I ω A B J D := by
   let hM := ZF.models_kpi_l Z
@@ -35,8 +35,8 @@ theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc 
   have wval : e w = ω := ew
   have bval : e b = B := eb
   have ba' : M.IsOmega (e w) := wval.symm ▸ ba.1
-  have id := ZF.exists_identityBijection zL I₀ w
-  obtain_dep ⟨A,space,E,enum⟩ := ZF.fseq_countable_space_l I₀ zL hw (id.elim fun f hf => ⟨f,hf.1⟩)
+  obtainₛ f₀, id := ⟪idₛ(w)⟫ using I₀
+  obtain_dep ⟨A,space,E,enum⟩ := ZF.fseq_countable_space_l I₀ zL hw ⟨f₀, id.1⟩
   have fs : Fseq_space_d I (e w) (e w) (e A) := by balance [image_fseq_l]
   have fe := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef enum
   have ed (x y f : L.Domain) : Entry_d L x y f ↔ Entry_d M (e x) (e y) (e f) := by
@@ -106,13 +106,7 @@ theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc 
       have qB := (bb q₀).mpr fq
       have eq := rp_unique_l I Z.1 r (rp xb ab qB r₀)
       exact_pack ⟨a,ab,q₀,qB,r₀,(uv x q₀).mpr (eq ▸ u)⟩
-  let ρ : Env L 5 := ⟨fun i => [A,b,J,E,z].get i,fun _ => z⟩
-  let φ : UnarySchema 5 := { code := closedₛ .neg (mh_height_diag_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest) }
-  obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d zL φ ρ b
-  have inside x : L.mem x D ↔ L.mem x b ∧ ¬ Mh_height_diag_d I₀ A b J E z x := by
-    apply (hD x).trans
-    exact and_congr_right fun _ => (Formula.satisfies_neg_iff ..).trans
-      (not_congr (mh_height_diag_sat_l I₀ (ρ.push x) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest))
+  obtainₛ D, inside := ⟪x ∈ b | ¬ Mh_height_diag_d(A, b, J, E, z, x)⟫ using I₀
   have read x : M.mem x (e D) ↔ M.mem x B ∧ ¬ Mh_height_diag_d I (e A) B (e J) (e E) (e z) x := by
     constructor
     · intro hx

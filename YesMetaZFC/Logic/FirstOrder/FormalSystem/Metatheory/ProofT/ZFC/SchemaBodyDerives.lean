@@ -7,7 +7,7 @@ open _root_.YesMetaZFC.Automation ObjectHorn
 open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
-theorem positive (depth : Nat) (input : Tree) (h : SchemaBody.check depth input = true) :
+theoremₛ positive (depth : Nat) (input : Tree) (h : SchemaBody.check depth input = true) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := check_accept depth input h
   have hGraph := ObjectHorn.positive intrinsic_zfc_certificate_core
@@ -19,20 +19,20 @@ theorem positive (depth : Nat) (input : Tree) (h : SchemaBody.check depth input 
   exact ObjectHorn.transport rules
     (FirstOrder.Derives.eq_symm (node_evaluate intrinsic_zfc_certificate_core 1 [depth, treeValue input])) hGraph
 
-theorem negative (depth : Nat) (input : Tree) (h : SchemaBody.check depth input = false) :
+theoremₛ negative (depth input) (h : SchemaBody.check depth input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
   have hGraph := ObjectHorn.negative intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toArithmeticSupport (check_reject depth input h)
   exact ObjectHorn.transport_negative rules
     (FirstOrder.Derives.eq_symm (node_evaluate intrinsic_zfc_certificate_core 1 [depth, treeValue input])) hGraph
 
-theorem positive_at_tree (depth : Nat) (input : Tree) (h : SchemaBody.check depth input = true) :
+theoremₛ positive_at_tree (depth input) (h : SchemaBody.check depth input = true) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(depth)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 1 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core input)) .nil)))
     (positive depth input h)
 
-theorem negative_at_tree (depth : Nat) (input : Tree) (h : SchemaBody.check depth input = false) :
+theoremₛ negative_at_tree (depth input) (h : SchemaBody.check depth input = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(depth)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 1 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate intrinsic_zfc_certificate_core input)) .nil)))

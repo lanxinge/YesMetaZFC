@@ -21,8 +21,8 @@ set_predicate Dj_key_d / dj_key_m (ω κ F D X U β ρ r) in M using k, k.1, (kp
       Dj_at_d(Q,K,V,κ,κ,Y,W,c,R) ∧ rd_entry0_sat_l(p,r,f) ∧ Ra_cut_d(F,Y,W) ∧ Ja_value_d(F,β,Y)⟫
 
 /-- 两个参数沿同一初等图搬运时，降序字典比较保持并反射。 -/
-theorem Spred_s0map_d.parameter_order_l (k : M.Models KP)
-    {X A c R Y B d S f p q r t : M.Domain}
+theoremₛ Spred_s0map_d.parameter_order_l (k : M.Models KP)
+    {X A c R Y B d S f p q r t}
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (g : Spred_s0map_d (kp_pair_l k) c R d S f sx.1 sy.1)
     (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (pr : Rd_entry_d p r f) (qt : Rd_entry_d q t f) :
@@ -34,7 +34,7 @@ theorem Spred_s0map_d.parameter_order_l (k : M.Models KP)
   exact (sat p q).symm.trans ((g.base_l (kp_pair_l k) k sx sy tx ty bd (op_lt_m_freeClosed _ _ rfl rfl)
     (ρ p q) (ρ r t) (Fin.cases pr (fun _ => qt))).trans (sat r t))
 
-theorem Dj_history_d.root_at_l {k : M.Models KP} {D X U α L Q G K V z : M.Domain}
+theoremₛ Dj_history_d.root_at_l {k} {D X U α L Q G K V z}
     (h : Dj_history_d k D X U α L Q G K V) (ne : ∃ i, M.mem i α) (hz : ∀ x, ¬ M.mem x z) :
     ∃ c R, Dj_at_d Q K V z D X U c R := by
   obtain_dep ⟨a,Y,W,c,R,s⟩ := h.at_l (h.diagram.order.ordinal.empty_mem_of_nonempty k ne hz)
@@ -42,7 +42,7 @@ theorem Dj_history_d.root_at_l {k : M.Models KP} {D X U α L Q G K V z : M.Domai
   exact ⟨c,R,s⟩
 
 /-- 阶段的临界点已由实际历史确定时，读取比较数据只用 ZF。 -/
-theorem Dj_mouse1_d.fixed_key_l (zf : M.Models ZF) {ω κ F D X U : M.Domain}
+theoremₛ Dj_mouse1_d.fixed_key_l (zf : M.Models ZF) {ω κ F D X U}
     (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP zf)) κ)
     (Fcl : Oc_club_filter_d κ F) (m : Dj_mouse1_d (ZF.modelsKP zf) ω D X U)
     (fixed : Dj_index_value_d (ZF.modelsKP zf) D X U κ κ) :
@@ -53,7 +53,7 @@ theorem Dj_mouse1_d.fixed_key_l (zf : M.Models ZF) {ω κ F D X U : M.Domain}
   obtain_dep ⟨α,L,Q,G,K,V,s,h⟩ := m.2.1.at_l reg.isCardinal.1
   have kk := (h.index_value_iff_l zf s.predecessor_mem).mp fixed
   obtain_dep ⟨Y,W,c,R,sκ⟩ := h.at_index_l kk
-  obtain_dep ⟨z,zero⟩ := KP.exists_empty k
+  obtainₛ z, zero := ⟪∅[M]⟫
   obtain_dep ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
   have st := (h.stages κ κ Y W c R sκ).1
   have zκ := st.ordinal.empty_mem_of_nonempty k st.limit_l.2.1 zero
@@ -64,15 +64,15 @@ theorem Dj_mouse1_d.fixed_key_l (zf : M.Models ZF) {ω κ F D X U : M.Domain}
   have level := ja_value_congr_l Kp oβ hY (fun x hx => ⟨fun h => (cut.1 x h).2,cut.2 x hx⟩)
   exact ⟨β,ρ,r,oβ,fin,ord,p,α,L,Q,G,K,V,z,f,Y,W,c,R,std,s,(dj_history0_iff_l k).mpr h,zero,j,sκ,pr,cut,level⟩
 
-theorem Dj_mouse1_d.regular_key_l (Z : M.Models ZFC) {ω κ F D X U μ : M.Domain}
-    (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
+theoremₛ Dj_mouse1_d.regular_key_l (Z : M.Models ZFC) {ω κ F D X U μ}
+    (hw wκ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (μκ : M.mem μ κ) (size : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) X μ)
-    (Fcl : Oc_club_filter_d κ F) (m : Dj_mouse1_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω D X U) :
+    (Fcl) (m : Dj_mouse1_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω D X U) :
     ∃ β ρ r, Dj_key_d (ZF.modelsKP (ZFC.models_zf_l Z)) ω κ F D X U β ρ r := by
-  balance [m.fixed_key_l, ZFC.models_zf_l, m.2.1.regular_fixed_l]
+  balance [m.fixed_key_l, ZFC.models_zf_l, m.2.1.cardinal_fixed_l, reg.isCardinal]
 
 /-- 同一阶段与滤子下，鼠模型只有一份排序数据。 -/
-theorem Dj_key_d.unique_l (Z : M.Models ZF) {ω κ F D X U β γ ρ σ r t : M.Domain}
+theoremₛ Dj_key_d.unique_l (Z : M.Models ZF) {ω κ F D X U β γ ρ σ r t}
     (x : Dj_key_d (ZF.modelsKP Z) ω κ F D X U β ρ r)
     (y : Dj_key_d (ZF.modelsKP Z) ω κ F D X U γ σ t) : β = γ ∧ ρ = σ ∧ r = t := by
   let k := ZF.modelsKP Z
@@ -100,9 +100,9 @@ theorem Dj_key_d.unique_l (Z : M.Models ZF) {ω κ F D X U β γ ρ σ r t : M.D
   exact ⟨eβ,rfl,(h.arrow_function_l ij s₀ sκ).1.2 p r t pr qt⟩
 
 /-- 同一比较阶段的相同排序数据确定同一个鼠模型。 -/
-theorem dj_key_injective_l (Z : M.Models ZF) {ω κ F D X U E Y V β ρ r : M.Domain}
-    (hw : M.IsOmega ω) (subU : M.MemberSubset U X) (subV : M.MemberSubset V Y)
-    (x : Dj_key_d (ZF.modelsKP Z) ω κ F D X U β ρ r)
+theoremₛ dj_key_injective_l (Z) {ω κ F D X U E Y V β ρ r}
+    (hw) (subU : M.MemberSubset U X) (subV : M.MemberSubset V Y)
+    (x)
     (y : Dj_key_d (ZF.modelsKP Z) ω κ F E Y V β ρ r) : D = E ∧ X = Y ∧ U = V := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨_,_,_,p,α,L,Q,G,K,W,z,f,A,B,c,R,std,s,rec,zero,ij,sa,pr,cut,ha⟩ := x

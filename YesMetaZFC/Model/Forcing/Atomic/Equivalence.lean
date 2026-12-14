@@ -12,7 +12,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 /-- 两次有序对分离把实际三元公式实现为模型内的有界关系。 -/
-theorem rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n + 1))
+theoremₛ rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n + 1))
     (ρ : Env M n) (B S : M.Domain) : ∃ F,
       (∀ v, M.mem v F → ∃ p s t, M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Triple_d M v p s t) ∧
       ∀ p s t, Rel_d M F p s t ↔
@@ -39,8 +39,7 @@ theorem rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n + 1
     exact (Formula.satisfies_relationMember_iff I χ ρ q).mpr ⟨p, a, hq, (hc p a).mpr ⟨s, t, ha, hφ⟩⟩
 
 /-- 不需要显式载体界时，直接读取同一分离图的条目方程。 -/
-theorem rel_separation_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n + 1))
-    (ρ : Env M n) (B S : M.Domain) : ∃ F, ∀ p s t, Rel_d M F p s t ↔
+theoremₛ rel_separation_l (hZF) .. (φ ρ) (B S : M.Domain) : ∃ F, ∀ p s t, Rel_d M F p s t ↔
       M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ φ.denote (ρ.push p) s t := by
   obtain_dep ⟨F, _, hF⟩ := rel_separation_bound_l hZF φ ρ B S
   exact ⟨F, hF⟩
@@ -49,7 +48,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 对角关系在闭支撑内形成双模拟。 -/
-theorem eq_force_refl_l {p s} (hp : M.mem p B) (hs : Name_d M B s) :
+theoremₛ eq_force_refl_l {p s} (hp : M.mem p B) (hs : Name_d M B s) :
     Eq_force_d M B R z p s s := by
   obtain_dep ⟨S, hs, hS⟩ := hs
   let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0) }
@@ -68,7 +67,7 @@ theorem eq_force_refl_l {p s} (hp : M.mem p B) (hs : Name_d M B s) :
 
 omit O in
 /-- 交换关系的两个名称端点，同时交换双向匹配。 -/
-theorem eq_force_symm_l {p s t} (hs : Name_d M B s) (ht : Name_d M B t)
+theoremₛ eq_force_symm_l {p s t} (hs) (ht : Name_d M B t)
     (h : Eq_force_d M B R z p s t) : Eq_force_d M B R z p t s := by
   obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
@@ -94,8 +93,8 @@ theorem eq_force_symm_l {p s t} (hs : Name_d M B s) (ht : Name_d M B t)
       ⟨hr.1, (supp_entry_l M hS hs hd).1, (supp_entry_l M hS ht hab).1, heq⟩⟩
 
 /-- 复合双模拟逐次加强条件；中间名称不需要外部秩。 -/
-theorem eq_force_trans_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
-    (hv : Name_d M B v) (h : Eq_force_d M B R z p s t) (k : Eq_force_d M B R z p t v) :
+theoremₛ eq_force_trans_l {p s t v} (hs ht)
+    (hv : Name_d M B v) (h) (k : Eq_force_d M B R z p t v) :
     Eq_force_d M B R z p s v := by
   obtain_dep ⟨S, hsS, hvS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hs hv
@@ -135,8 +134,7 @@ theorem eq_force_trans_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
         eq_force_lower_l O hZF hdN haN r w hr.1 hw hda⟩⟩
 
 /-- 等同名称可替换隶属式的左项。 -/
-theorem mem_force_left_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
-    (hv : Name_d M B v) (h : Eq_force_d M B R z p s t) (k : Mem_force_d M B R z p s v) :
+theoremₛ mem_force_left_l .. (hs ht hv h) (k : Mem_force_d M B R z p s v) :
     Mem_force_d M B R z p t v := by
   refine ⟨k.1, fun q hq => ?_⟩
   obtain_dep ⟨r, a, b, hr, ha, hrb, he⟩ := k.2 q hq
@@ -145,8 +143,7 @@ theorem mem_force_left_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
     balance [eq_force_trans_l, (name_entry_l M hv ha).1, eq_force_symm_l]⟩
 
 /-- 等同名称可替换隶属式的右项。 -/
-theorem mem_force_right_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
-    (hv : Name_d M B v) (h : Eq_force_d M B R z p t v) (k : Mem_force_d M B R z p s t) :
+theoremₛ mem_force_right_l {p s t v} (hs ht hv) (h : Eq_force_d M B R z p t v) (k : Mem_force_d M B R z p s t) :
     Mem_force_d M B R z p s v := by
   obtain_dep ⟨hp, hl, _⟩ := (eq_force_unfold_l M hZF ht hv).mp h
   refine ⟨hp, fun q hq => ?_⟩
@@ -158,7 +155,7 @@ theorem mem_force_right_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
       (eq_force_lower_l O hZF hs haN r w hr.1 hw he) had⟩
 
 /-- 一个名称条目在其系数以下直接力迫隶属。 -/
-theorem mem_force_entry_l {p s t b} (hp : M.mem p B) (hs : Name_d M B s)
+theoremₛ mem_force_entry_l {p s t b} (hp hs)
     (hb : M.mem b B) (h : Entry_d M s b t) (hpb : Entry_d M p b R) :
     Mem_force_d M B R z p s t :=
   ⟨hp, fun q hq => ⟨q, s, b, below_refl_l O hq.1 hq.2.1, h,

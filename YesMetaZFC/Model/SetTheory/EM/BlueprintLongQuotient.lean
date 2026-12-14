@@ -10,13 +10,13 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 
 set_option maxHeartbeats 400000 in
 /-- 在覆盖各自支撑的同一个实际递增赋值上，原蓝图的成员任务给出真实成员关系。 -/
-theorem bl_code_edge_l {ω α B H κ c X R C S T D K J Δ o p a b l w k v Cf Q S₀ P Tf A Ff : M.Domain}
+theoremₛ bl_code_edge_l {ω α B H κ c X R C S T D K J Δ o p a b l w k v Cf Q S₀ P Tf A Ff}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal κ) (oa : M.IsOrdinal α) (source : Smem_d I c X R) (tr : M.TransitiveSet X)
     (weak : Wsk_d I ω c X B C S T D K)
     (subB : M.MemberSubset B X) (subH : M.MemberSubset H X) (cap : M.MemberSubset H κ)
     (family : Mc_family_d (ZF.modelsKP z) ω κ c X B B Cf Q S₀ P Tf J A Ff)
     (bp : Bp_set_d I ω c X B B H J Δ) (ind : Mc_indiscernible_d I ω c X B B H)
-    (ne : o ≠ p) {s t : Bp_term_m I ω B α T}
+    (ne : o ≠ p) {s t}
     (as : KPair_d M a l w) (bt : KPair_d M b k v)
     (cs : Bl_code_d z o p l w s) (ct : Bl_code_d z o p k v t)
     (atom : Bp_mem_d I ω B α T Δ s t) :
@@ -47,14 +47,14 @@ variable (zC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l zC
 
 /-- 原蓝图 Γ 的每个成员原子在任意实际序数长度上严格降低同一实际秩图。 -/
-theorem bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P Tf A Ff : M.Domain}
-    (hw : M.IsOmega ω) (card : M.IsCardinal (kp_pair_l (ZF.modelsKP Z)) κ)
-    (above : M.mem ω κ) (oa : M.IsOrdinal α)
+theoremₛ bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P Tf A Ff}
+    (hw) (card : M.IsCardinal (kp_pair_l (ZF.modelsKP Z)) κ)
+    (above : M.mem ω κ) (oa)
     (en : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) e κ H)
     (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP Z)) e κ)
-    (source : Smem_d (kp_pair_l (ZF.modelsKP Z)) c X R) (tr : M.TransitiveSet X)
+    (source : Smem_d (kp_pair_l (ZF.modelsKP Z)) c X R) (tr)
     (weak : Wsk_d (kp_pair_l (ZF.modelsKP Z)) ω c X B C S T D K)
-    (subB : M.MemberSubset B X) (subH : M.MemberSubset H X) (cap : M.MemberSubset H κ)
+    (subB subH cap)
     (family : Mc_family_d (ZF.modelsKP Z) ω κ c X B B Cf Q S₀ P Tf J A Ff)
     (bp : Bp_set_d (kp_pair_l (ZF.modelsKP Z)) ω c X B B H J Δ)
     (ind : Mc_indiscernible_d (kp_pair_l (ZF.modelsKP Z)) ω c X B B H) :
@@ -62,7 +62,7 @@ theorem bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P Tf 
       ∀ s t, Bp_mem_d (kp_pair_l (ZF.modelsKP Z)) ω B α T Δ s t → M.mem (r s).val (r t).val := by
   classical
   let kp := ZF.modelsKP Z
-  obtain ⟨B₀,hB₀⟩ := KP.exists_insert kp B B
+  obtainₛ B₀, hB₀ := ⟪B ∪ {B}⟫
   have b₀ := (hB₀ B).mpr (Or.inr rfl)
   have bb : M.MemberSubset B B₀ := fun x hx => (hB₀ x).mpr (Or.inl hx)
   have bx : M.MemberSubset B₀ X := fun x hx => ((hB₀ x).mp hx).elim (subB x) (fun h => h.symm ▸ weak.point)
@@ -108,14 +108,14 @@ noncomputable def Bl_wf_d (ω B α T : M.Domain) (P : M.Domain → Prop) : Prop 
     ∃ mem : Quotient R → Quotient R → Prop, _root_.WellFounded mem ∧
       ∀ s t, mem (Quotient.mk R s) (Quotient.mk R t) ↔ Bp_atom_on_d I ω B α T P true s t
 
-theorem Bl_types_d.congr_l {ω B α T : M.Domain} {P Q : M.Domain → Prop}
+theoremₛ Bl_types_d.congr_l {ω B α T} {P Q}
     (h : Bl_types_d z ω B α T P) (eq : ∀ j, P j ↔ Q j) : Bl_types_d z ω B α T Q := by
   obtain_dep ⟨R,a,mem,b⟩ := h
   exact ⟨R,fun s t => (a s t).trans (bp_atom_on_congr_l I eq),mem,
     fun s t => (b s t).trans (bp_atom_on_congr_l I eq)⟩
 
-theorem Bl_types_d.wf_l {ω B α T : M.Domain} {P : M.Domain → Prop}
-    (h : Bl_types_d z ω B α T P)
+theoremₛ Bl_types_d.wf_l ..
+    (h)
     (wf : _root_.WellFounded (Bp_atom_on_d I ω B α T P true)) :
     Bl_wf_d z ω B α T P := by
   obtain_dep ⟨R,a,mem,b⟩ := h
@@ -139,7 +139,7 @@ local_alias "Γ" => Bp_term_m I ω B α T
 local_alias "G" => ({x // M.mem x B} ⊕ {x // M.mem x α})
 
 include hw ord oa src tr weak BX HX cap family bp ind in
-private theorem bl_finite_l {e : M.Domain} (above : M.mem ω κ)
+private theoremₛ bl_finite_l {e} (above : M.mem ω κ)
     (en : M.IsSetFunctionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ)
     (L : List Γ) : ∃ f : Γ → M.Domain, ∀ s t, s ∈ L → t ∈ L → ∀ m,
       Bp_atom_d I ω B α T Δ m s t ↔ if m then M.PairMember I (f s) (f t) R else f s = f t := by
@@ -199,8 +199,7 @@ private theorem bl_finite_l {e : M.Domain} (above : M.mem ω κ)
 
 include hw ord oa src tr weak BX HX cap family bp ind in
 /-- 等号等价与成员商相容只需同时比较至多四项；每次使用同一实际递增赋值。 -/
-theorem bl_types_l {e : M.Domain} (above : M.mem ω κ)
-    (en : M.IsSetFunctionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ) :
+theoremₛ bl_types_l .. (above en inc) :
     Bl_types_d z ω B α T (fun j => M.mem j Δ) := by
   let cmp := bl_finite_l z hw ord oa src tr weak BX HX cap family bp ind above en inc
   have sim {a b c d : Γ} (ab : Bp_eq_d I ω B α T Δ a b) (cd : Bp_eq_d I ω B α T Δ c d) :

@@ -10,8 +10,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-theorem ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
-    {D κ : M.Domain} (hκ : M.IsOrdinal κ)
+theoremₛ ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
+    {D κ} (hκ : M.IsOrdinal κ)
     (total : ∀ s, M.mem s D → ∃ x, φ.denote ρ s x)
     (bound : ∀ s x, M.mem s D → φ.denote ρ s x → M.mem x κ) :
     ∃ f, Fn0_d D κ f ∧ ∀ s x, Rd_entry_d s x f → φ.denote ρ s x := by
@@ -24,20 +24,21 @@ theorem ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
   have sat s x : ψ.denote ρ s x ↔ φ.denote ρ s x ∧ ∀ y, M.mem y x → ¬ φ.denote ρ s y := by
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_rename, eq]; rfl
-  obtain_dep ⟨f, hf, spec⟩ := exists_setFunctionFromTo_of_denote hZF (kp_pair_l (modelsKP hZF)) ψ ρ
-    (source := D) (target := κ) (fun s hs => by
-      obtain ⟨x, hx⟩ := total s hs
-      let θ : UnarySchema (n + 1) := { code := φ.code }
-      obtain_dep ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
-      exact ⟨y, (sat s y).mpr ⟨hy, least⟩⟩)
-    (fun s hs x y hx hy => by
-      obtain ⟨hx, leastx⟩ := (sat s x).mp hx
-      obtain ⟨hy, leasty⟩ := (sat s y).mp hy
-      rcases hκ.wellOrder.linear.compare x (bound s x hs hx) y (bound s y hs hy) with he | hxy | hyx
-      · exact hZF.1.eq_of_same_members x y he
-      · exact (leasty x hxy hx).elim
-      · exact (leastx y hyx hy).elim)
-    (fun s x hs hx => bound s x hs ((sat s x).mp hx).1)
-  exact ⟨f, by balance [fn0_of_function_l] , fun s x hx => ((sat s x).mp ((spec s x).mp hx).2).1⟩
+  obtainₛ f, hf, spec := ⟪s ∈ D ↦ x ∈ κ | sat(s, x)⟫ using (kp_pair_l (modelsKP hZF))
+  case total =>
+    intro s hs
+    obtain ⟨x, hx⟩ := total s hs
+    let θ : UnarySchema (n + 1) := { code := φ.code }
+    obtain_dep ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
+    exact ⟨y, ⟨hy, least⟩⟩
+  case unique =>
+    intro s hs x y hx hy
+    obtain ⟨hx, leastx⟩ := hx
+    obtain ⟨hy, leasty⟩ := hy
+    rcases hκ.wellOrder.linear.compare x (bound s x hs hx) y (bound s y hs hy) with he | hxy | hyx
+    · exact hZF.1.eq_of_same_members x y he
+    · exact (leasty x hxy hx).elim
+    · exact (leastx y hyx hy).elim
+  exact ⟨f, by balance [fn0_of_function_l] , fun s x hx => (((spec s x).mp hx).2).1⟩
 
 end YesMetaZFC.SetTheory.ZF

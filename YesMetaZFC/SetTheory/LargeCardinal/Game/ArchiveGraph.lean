@@ -15,9 +15,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定真实共同图的每一条边，都与两侧根图在低层上交换。 -/
-theorem Tg_iteration_d.archive_low_l
-    {ω c₀ o C₀ S₀ γ Bγ A X₀ R₀ m r l φ V Γ j : M.Domain}
-    {v : Fin 29 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_iteration_d.archive_low_l
+    {ω c₀ o C₀ S₀ γ Bγ A X₀ R₀ m r l φ V Γ j}
+    {v} {a}
     (state : Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A v a)
     (root : Zc_model_d I ω c₀ X₀ R₀) (row : Tg_archive_row_d M.Domain)
     (entry : Rd_entry_d m r (v 13)) (tuple : Rt_tuple_d row.values_d r)
@@ -102,9 +102,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原档案的实际求值沿已指定的共同图进入同一当前历史。 -/
-theorem Tg_iteration_d.archive_transport_l
-    {Ω c o C₀ S₀ γ Bγ A X₀ R₀ m r l φ V Γ j q s z i n x : M.Domain}
-    {v : Fin 29 → M.Domain} {a : Fin 46 → M.Domain}
+theoremₛ Tg_iteration_d.archive_transport_l
+    {Ω c o C₀ S₀ γ Bγ A X₀ R₀ m r l φ V Γ j q s z i n x}
+    {v} {a}
     (state : Tg_iteration_d hZF Ω c o C₀ S₀ γ Bγ A v a)
     (root : Zc_model_d I Ω c X₀ R₀) (row : Tg_archive_row_d M.Domain)
     (entry : Rd_entry_d m r (v 13)) (tuple : Rt_tuple_d row.values_d r)

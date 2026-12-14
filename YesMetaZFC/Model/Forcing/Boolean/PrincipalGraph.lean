@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.RegularGeneric
 import YesMetaZFC.Model.Forcing.Boolean.DenseExtension
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 主正则开集的实际函数图
 
@@ -19,16 +19,14 @@ set_predicate Rpr_d / rpr_m (B R z p A) in M using hZF :=
 
 include hZF
 
-theorem Rpr_d.unique_l {B R z p A D : M.Domain} (h : Rpr_d B R z p A) (k : Rpr_d B R z p D) : A = D :=
+theoremₛ Rpr_d.unique_l {B R z p A D : M.Domain} (h : Rpr_d B R z p A) (k : Rpr_d B R z p D) : A = D :=
   hZF.1.eq_of_same_members A D (fun q => ⟨h.2.2 D k.1 k.2.1 q,k.2.2 A h.1 h.2.1 q⟩)
 
-theorem Rpr_d.dense_l {B R z p A q : M.Domain} (O : Cond_order_d M B R z)
-    (h : Rpr_d B R z p A) (hq : M.mem q A) : Dense_d M B R z (fun r => Entry_d M r p R) q := by
-  let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
-  obtain_dep ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
+theoremₛ Rpr_d.dense_l {B R z p A q} (O : Cond_order_d M B R z)
+    (h) (hq : M.mem q A) : Dense_d M B R z (fun r => Entry_d M r p R) q := by
+  obtainₛ D, members := ⟪r ∈ B | Below_d(B, R, z, r, p)⟫
   have read r : M.mem r D ↔ Below_d M B R z r p :=
-    ((members r).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun hr => ⟨hr.1,hr⟩⟩
+    (members r).trans ⟨And.right,fun hr => ⟨hr.1,hr⟩⟩
   obtain_dep ⟨U,regular,values⟩ := ropen_closure_l hZF O D
   have hp := h.1.1 p h.2.1
   have pu := (values p).mpr ⟨hp.1,hp.2,fun r hr => ⟨r,below_refl_l O hr.1 hr.2.1,(read r).mpr hr⟩⟩
@@ -36,20 +34,17 @@ theorem Rpr_d.dense_l {B R z p A q : M.Domain} (O : Cond_order_d M B R z)
     ⟨hs.1,((read s).mp hs.2).2.2⟩
 
 omit hZF in
-theorem Rpr_d.mono_l {B R z p q A D : M.Domain} (h : Rpr_d B R z p A) (k : Rpr_d B R z q D)
+theoremₛ Rpr_d.mono_l {B R z p q A D} (h) (k : Rpr_d B R z q D)
     (pq : Below_d M B R z p q) : M.MemberSubset A D :=
   h.2.2 D k.1 (k.1.2.1 q p (k.1.1 q k.2.1).1 pq k.2.1)
 
-theorem rpr_graph_l {B R z C K : M.Domain} (O : Cond_order_d M B R z) (cone : Ropen_d B R z C)
+theoremₛ rpr_graph_l {B R z C K} (O) (cone : Ropen_d B R z C)
     (family : ∀ A, M.mem A K ↔ Ropen_d B R z A ∧ M.MemberSubset A C) :
     ∃ F, M.IsSetFunctionFromTo I F C K ∧ ∀ p A, Entry_d M p A F ↔ M.mem p C ∧ Rpr_d B R z p A := by
-  let ρ : Env M 3 := ⟨fun i => [B,R,z].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := { code := closedₛ rpr_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat p A : φ.denote ρ p A ↔ Rpr_d B R z p A := readₛ rpr_sat_l hZF ..
-  obtain_dep ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := K)
-    (fun p hp => (ropen_condition_l hZF O (cone.1 p hp).1 (cone.1 p hp).2).imp fun A hA => (sat p A).mpr hA)
-    (fun _ _ _ _ ha hb => ((sat _ _).mp ha).unique_l hZF ((sat _ _).mp hb))
-    (fun p A hp hA => (family A).mpr ⟨((sat p A).mp hA).1,((sat p A).mp hA).2.2 C cone hp⟩)
-  exact ⟨F,fn,fun p A => (graph p A).trans (and_congr_right fun _ => sat p A)⟩
+  obtainₛ F, fn, graph := ⟪p ∈ C ↦ A ∈ K | Rpr_d(B, R, z, p, A)⟫ using I
+  case total => exact fun p hp => ropen_condition_l hZF O (cone.1 p hp).1 (cone.1 p hp).2
+  case unique => exact fun _ _ _ _ ha hb => ha.unique_l hZF hb
+  case bound => exact fun p A hp hA => (family A).mpr ⟨hA.1,hA.2.2 C cone hp⟩
+  exact ⟨F,fn,graph⟩
 
 end YesMetaZFC.Model.Forcing.Internal

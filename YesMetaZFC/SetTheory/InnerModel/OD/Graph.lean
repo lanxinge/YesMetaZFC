@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Definition
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 序数可定义的实际偏函数图
 
@@ -16,7 +16,7 @@ noncomputable def od_unique_s {n} (φ : BinarySchema n) : BinarySchema n where
     (binary_pred_m φ (fun i => .bound ⟨i.val+3, by omega⟩) (.bound 2) .newest)
     (Formula.extensionalEq .newest (.bound 1))))
 
-theorem od_unique_sat_l (hE : Extensional M) {n} (φ : BinarySchema n) (ρ : Env M n) (a x : M.Domain) :
+theoremₛ od_unique_sat_l (hE : Extensional M) {n} (φ : BinarySchema n) (ρ : Env M n) (a x : M.Domain) :
     (od_unique_s φ).denote ρ a x ↔ φ.denote ρ a x ∧ ∀ y, φ.denote ρ a y → y = x := by
   simp only [od_unique_s, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, binary_pred_sat_l, Formula.satisfies_extensionalEq_iff_eq hE]
@@ -27,7 +27,7 @@ set_predicate Od_graph_d / od_graph_m (e:assign[n] V F) in M using I, φ :=
   ⟪Formula.satisfies_isRelation_iff(F) ∧
     (∀ a x, Formula.satisfies_orderedPairMem_iff(a, x, F) ↔ a ∈ V ∧ x ∈ V ∧ binary_pred_sat_l(e, a, x))⟫
 
-@[simp] theorem od_graph_closed_l {n d} (φ : BinarySchema n) (e : Fin n → Term d) (V F : Term d)
+@[simp] theoremₛ od_graph_closed_l {n d} (φ) (e : Fin n → Term d) (V F : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hV : V.freeSupport = []) (hF : F.freeSupport = []) :
     (od_graph_m φ e V F).FreeClosed := by balance [od_graph_m_freeClosed]
 
@@ -35,19 +35,19 @@ noncomputable def od_graph_s {n} (φ : BinarySchema n) : UnarySchema (n+1) := {
   code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest)
     (od_graph_m φ (fun i => .bound ⟨i.val+3, by omega⟩) .newest (.bound 1))) }
 
-theorem od_graph_schema_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (φ : BinarySchema n) (ρ : Env M n) (a F : M.Domain) :
+theoremₛ od_graph_schema_l (I : kpair_convention_l.Interpretation M) (hE) ..
+    (φ ρ) (a F : M.Domain) :
     (od_graph_s φ).denote (ρ.push a) F ↔ ∃ V, V_d I a V ∧ Od_graph_d I φ ρ V F := by
   simp only [od_graph_s, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     v_sat_l I hE, od_graph_sat_l I]
   rfl
 
 /-- 只要某行唯一指定 x，就有一个 OD 偏函数在该行取值 x。 -/
-theorem od_graph_exists_l (hZF : M.Models ZF) (I : kpair_convention_l.Interpretation M)
-    {n} (φ : BinarySchema n) (ρ : Env M n) (hρ : ∀ i, M.IsOrdinal (ρ.bound i))
-    {A x : M.Domain} (hx : ∀ y, φ.denote ρ A y ↔ y = x) :
+theoremₛ od_graph_exists_l (hZF : M.Models ZF) (I)
+    .. (φ ρ) (hρ : ∀ i, M.IsOrdinal (ρ.bound i))
+    {A x} (hx : ∀ y, φ.denote ρ A y ↔ y = x) :
     ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
-  obtain ⟨P, hP⟩ := KP.exists_pair (ZF.modelsKP hZF) A x
+  obtainₛ P, hP := ⟪{A, x}⟫
   obtain_dep ⟨a, V, hv, hp⟩ := ZF.v_cover_l I hZF P
   have ht := v_transitive_l I hv
   let ψ := od_unique_s φ

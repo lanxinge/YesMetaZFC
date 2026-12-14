@@ -13,13 +13,13 @@ open Logic Logic.FirstOrder SetTheory SetTheory.Definitional
 universe u
 attribute [local implicit_reducible] SetTheory.signature
 
-private theorem sc_tf {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) (d : V.{u}) :
+private theoremₛ sc_tf {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f) (d : V.{u}) :
     (t.weakenFree SetSort.set).eval (ρ.pushFree d) = t.eval ρ :=
   tm_rename t _ _ _ _ (fun _ => rfl) (fun _ => rfl)
 
 /-- 原模式的代入律：固定范围，仅改变公式原有的变量。 -/
-theorem sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
-    (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = []) (d : V.{u})
+theoremₛ sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
+    (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = []) (d)
     (ρ : Env.{u} (Project.fo_bound_context m) []) (τ : Env.{u} (Project.fo_bound_context n) [])
     (h : ∀ i, (Project.fo_term (θ i) (ht i)).eval ρ = τ.boundVal (Project.fo_bound_variable i)) :
     sc_sat (Project.fo_formula (φ.bind θ)
@@ -100,8 +100,8 @@ noncomputable def sc_input {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f)
   | _ => exact z
 
 /-- 只扩大存在见证的范围，关系正文及其参数保持原样。 -/
-theorem sc_witness_up {b f} (φ : FirstOrder.Formula ℒ b f) (r w v : V.{u})
-    (h : V.sub w v) (ρ : Env.{u} b f) :
+theoremₛ sc_witness_up {b f} (φ : FirstOrder.Formula ℒ b f) (r w v : V.{u})
+    (h : V.sub w v) (ρ) :
     sat (sc_witness φ) ((ρ.pushFree r).pushFree w) →
       sat (sc_witness φ) ((ρ.pushFree r).pushFree v) := by
   have k := (sat_weaken (s := SetSort.set) (gl_form φ) (ρ.pushFree r) w).trans
@@ -114,20 +114,20 @@ theorem sc_witness_up {b f} (φ : FirstOrder.Formula ℒ b f) (r w v : V.{u})
         ((sat_weaken (s := SetSort.set) (gl_form p) ((ρ.pushBound y).pushFree r) w).mp hp)⟩)
   | _ => exact k.mp
 
-private theorem sc_extra {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) (a c d : V.{u}) :
+private theoremₛ sc_extra {b f} (φ ρ) (a c d : V.{u}) :
     sat (((φ.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set)
       (((ρ.pushFree a).pushFree c).pushFree d) ↔ sat φ ρ :=
   (sat_weaken ((φ.weakenFree SetSort.set).weakenFree SetSort.set) ((ρ.pushFree a).pushFree c) d).trans
     ((sat_weaken (φ.weakenFree SetSort.set) (ρ.pushFree a) c).trans (sat_weaken φ ρ a))
 
-private theorem sc_four {b f} (φ : FirstOrder.Formula ℒ b f) (ρ : Env.{u} b f) (a c d e : V.{u}) :
+private theoremₛ sc_four {b f} (φ ρ) (a c d e : V.{u}) :
     sat ((((φ.weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set).weakenFree SetSort.set)
       ((((ρ.pushFree a).pushFree c).pushFree d).pushFree e) ↔ sat φ ρ :=
   (sc_extra (φ.weakenFree SetSort.set) (ρ.pushFree a) c d e).trans (sat_weaken φ ρ a)
 
 /-- 两个输入范围和正文范围固定时，扩大候选范围保持整个收集前件或结论。 -/
-theorem sc_input_up {b f} (post : Bool) (φ : FirstOrder.Formula ℒ b f) (r i j w v e : V.{u})
-    (h : V.sub w v) (ρ : Env.{u} b f) :
+theoremₛ sc_input_up {b f} (post : Bool) (φ) (r i j w v e : V.{u})
+    (h ρ) :
     sat (sc_input post φ) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e) →
       sat (sc_input post φ) (((((ρ.pushFree r).pushFree v).pushFree i).pushFree j).pushFree e) := by
   have k := (sc_four (gl_form φ) (ρ.pushFree r) w i j e).trans
@@ -190,7 +190,7 @@ noncomputable def sc_collect {n} (φ : Project.BinarySchema n) (r i w : V.{u})
   V.sep w (fun y => ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
     sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y))
 
-theorem sc_collect_mem {n} (φ : Project.BinarySchema n) (r i w : V.{u})
+theoremₛ sc_collect_mem {n} (φ : Project.BinarySchema n) (r i w)
     (ρ : Env.{u} (Project.fo_bound_context n) []) (a y : V.{u}) :
     y ∈ sc_collect φ r i w ρ a ↔ y ∈ w ∧ ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
       sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
@@ -201,14 +201,12 @@ theorem sc_collect_mem {n} (φ : Project.BinarySchema n) (r i w : V.{u})
       ⟨(fun j => match j with | .here => e | .there _ => V.eq_refl _),
         fun _ => V.eq_refl _⟩).mp hr⟩))
 
-theorem sc_collect_bound {n} (φ : Project.BinarySchema n) (r i w : V.{u})
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) :
+theoremₛ sc_collect_bound {n} (φ r i w ρ a) :
     sc_collect φ r i w ρ a ∈ V.power w :=
   (V.power_mem _ _).mpr (fun y hy => ((sc_collect_mem φ r i w ρ a y).mp hy).1)
 
 /-- 交付同一个已构造的池中的见证，不在使用处重新建立整个收集对象。 -/
-theorem sc_collect_use {n} (φ : Project.BinarySchema n) (r i w : V.{u})
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (a x : V.{u}) (hx : x ∈ i) (ha : x ∈ a)
+theoremₛ sc_collect_use {n} (φ r i w ρ) (a x : V.{u}) (hx : x ∈ i) (ha : x ∈ a)
     (h : ¬¬∃ y, y ∈ w ∧ sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y)) :
     ¬¬∃ y, y ∈ w ∧ y ∈ sc_collect φ r i w ρ a ∧
       sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
@@ -216,8 +214,8 @@ theorem sc_collect_use {n} (φ : Project.BinarySchema n) (r i w : V.{u})
     (sc_collect_mem φ r i w ρ a y).mpr ⟨hy, nn_in ⟨x, hx, ha, hp⟩⟩, hp⟩)
 
 /-- 输入和候选池可以扩张；正文范围 R 与全部源参数固定时，旧候选不会丢失。 -/
-theorem sc_collect_mono {n} (φ : Project.BinarySchema n) (r i w i' w' : V.{u})
-    (hi : V.sub i i') (hw : V.sub w w') (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) :
+theoremₛ sc_collect_mono {n} (φ) (r i w i' w' : V.{u})
+    (hi : V.sub i i') (hw : V.sub w w') (ρ a) :
     V.sub (sc_collect φ r i w ρ a) (sc_collect φ r i' w' ρ a) := by
   intro y hy
   have k := (sc_collect_mem φ r i w ρ a y).mp hy
@@ -229,9 +227,9 @@ noncomputable abbrev Sc_cover (i j : V.{u}) : Prop := ∀ a, a ∈ i → ∀ x, 
 
 set_option maxHeartbeats 500000 in
 /-- 不要求 I⊆W 或 J⊆W；成员 guard 提供前后输入范围之间的实际交接。 -/
-theorem sc_collection_valid {n} (φ : Project.BinarySchema n) (r i j w e : V.{u})
+theoremₛ sc_collection_valid {n} (φ r i j w e)
     (hi : Sc_cover i j) (he : V.sub (V.power w) e)
-    (ρ : Env.{u} (Project.fo_bound_context n) []) :
+    (ρ) :
     sat (sc_collection φ) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e) := by
   intro a ha h
   let c := sc_collect φ r i w ρ a
@@ -270,7 +268,7 @@ noncomputable def sc_prefix : Nat → {b f : SortContext ℒ} → FirstOrder.For
         (.rel .membership (.cons (.bvar .here) (.cons (.fvar .here) .nil))) (sc_prefix n p))
     | _ => exact z
 
-private theorem sc_close {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed) (k : Nat) (r i j w e : V.{u})
+private theoremₛ sc_close {s n} (φ hc) (k : Nat) (r i j w e)
     (h : ∀ ρ : Env.{u} (Project.fo_bound_context n) [],
       sat (sc_prefix k (Project.fo_formula φ hc)) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e)) :
     sat (sc_prefix (n+k) (Project.fo_formula (Definitional.Formula.forallClosure n φ)
@@ -283,8 +281,7 @@ private theorem sc_close {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed) (
     simpa only [Nat.add_succ, Nat.succ_add, Definitional.Formula.forallClosure] using e
 
 /-- 直接接收原收集公理的闭句翻译，含全部参数闭合量词。 -/
-theorem sc_collection_closed {n} (φ : Project.BinarySchema n) (r i j w e : V.{u})
-    (hi : Sc_cover i j) (he : V.sub (V.power w) e) :
+theoremₛ sc_collection_closed {n} (φ r i j w e hi he) :
     sat (sc_prefix n (Project.fo_sentence (Axioms.Schema.collection φ)))
       (((((FirstOrder.Env.empty.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e) :=
   sc_close (Axioms.Schema.collectionCore φ) (Axioms.Schema.collection_core_closed φ) 0 r i j w e

@@ -18,8 +18,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀ r χ : M.Domain}
-    {σ : Fin 7 → M.Domain} {q : Ee_queries_d M}
+theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀ r χ}
+    {σ} {q}
     (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (prog : Ts_program_d hZF ω n b σ a z) (language : Ee_language_d hZF ω κ n B U D q)
     (hA : V_d I η A) (model : Smem_d I c₀ A R₀) (type : Tt_realized_d I ω c₀ A R₀ n r δ U D u)
@@ -85,7 +85,7 @@ set_predicate Tc_image_d / tc_image_m (ω κ δ n U D u τ m w b z χ σ:7) in M
     χ ∈ L ∧ Tt_pool_d(ω, n, U', D') ∧ ts_subtype_sat_l(ω, n, κ', τ, m, U', w, b, z, u', σ)⟫
 
 /-- 一次读取完整继续证书，后续原生实例不展开其具体程序。 -/
-theorem tc_image_sat_l (hKP : M.Models KP) {s} (ρ : Env M s)
+theoremₛ tc_image_sat_l (hKP : M.Models KP) {s} (ρ : Env M s)
     (ω κ δ n U D u τ m w b z χ : Term s) (σ : Fin 7 → Term s) :
     let I := kp_pair_l hKP
     let v := fun t : Term s => t.eval ρ
@@ -131,18 +131,18 @@ end
 
 noncomputable def tc_result0_m : Formula 1 29 := tc_result_fields_m Term.bound
 
-@[simp] theorem tc_seed0_closed_l : tc_seed0_m.FreeClosed :=
+@[simp] theoremₛ tc_seed0_closed_l : tc_seed0_m.FreeClosed :=
   tc_seed_fields_m_freeClosed _ (fun _ => rfl)
-@[simp] theorem tc_result0_closed_l : tc_result0_m.FreeClosed :=
+@[simp] theoremₛ tc_result0_closed_l : tc_result0_m.FreeClosed :=
   tc_result_fields_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def tc_transfer_m : Formula 1 0 := Formula.forallClosure 29 (.imp tc_seed0_m tc_result0_m)
 
-theorem tc_transfer_closed_l : tc_transfer_m.FreeClosed :=
+theoremₛ tc_transfer_closed_l : tc_transfer_m.FreeClosed :=
   (Definitional.Formula.freeClosed_forallClosure _).mpr ⟨tc_seed0_closed_l, tc_result0_closed_l⟩
 
 /-- 超过关系中的真实上层实现调用已证的一步伸展，不另设实现参数。 -/
-theorem tc_transfer_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
+theoremₛ tc_transfer_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) tc_transfer_m := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -176,9 +176,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ee_one_step_d.dcp_image_l
-    {ω κ δ q n m u v τ w b a z B U D P η A c₀ R₀ r χ : M.Domain}
-    {σ : Fin 7 → M.Domain} {queries : Ee_queries_d M}
+theoremₛ Ee_one_step_d.dcp_image_l
+    {ω κ δ q n m u v τ w b a z B U D P η A c₀ R₀ r χ}
+    {σ} {queries}
     (hw : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (prog : Ts_program_d hZF ω q b σ a z) (language : Ee_language_d hZF ω κ q B U D queries)
     (rank : V_d I η A) (model : Smem_d I c₀ A R₀)

@@ -19,8 +19,8 @@ open scoped Symbols
 /-! ## 参数化分离实例 -/
 
 /-- 关系逆分离 schema 可直接消费任意关系项与母集项。 -/
-theorem relation_converse_separation_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ relation_converse_separation_instance_derives
+    {free} {Γ}
     (relation source : SetOpenTerm free) :
     Γ ⊢ₘ[relation_converse_theory]
       relation_converse_separation_exists relation source := by
@@ -45,8 +45,8 @@ theorem relation_converse_separation_instance_derives
     FreshVariable.newest] using! hLifted
 
 /-- 关系复合分离 schema 可直接消费任意两个关系项与母集项。 -/
-theorem relation_composition_separation_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ relation_composition_separation_instance_derives
+    {free} {Γ}
     (first second source : SetOpenTerm free) :
     Γ ⊢ₘ[relation_composition_theory]
       relation_composition_separation_exists first second source := by
@@ -75,9 +75,9 @@ theorem relation_composition_separation_instance_derives
 /-! ## 存在性与闭定义公理实例化 -/
 
 /-- 任意集合都有按标准母集分离得到的关系逆候选。 -/
-theorem relation_converse_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ relation_converse_exists_derives
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_converse_theory]
       relation_converse_exists relation := by
   simpa [relation_converse_exists,
@@ -88,9 +88,9 @@ theorem relation_converse_exists_derives
       (Γ := Γ) relation (relation_converse_bound_term relation))
 
 /-- 任意两个集合都有按标准母集分离得到的关系复合候选。 -/
-theorem relation_composition_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (first second : SetOpenTerm free) :
+theoremₛ relation_composition_exists_derives
+    .. {Γ}
+    (first second) :
     Γ ⊢ₘ[relation_composition_theory]
       relation_composition_exists first second := by
   simpa [relation_composition_exists,
@@ -102,8 +102,8 @@ theorem relation_composition_exists_derives
       (relation_composition_bound_term first second))
 
 /-- 关系逆函数符号定义公理可在任意两个集合项处实例化。 -/
-theorem relation_converse_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ relation_converse_definition_instance_derives
+    {free} {Γ}
     (relation candidate : SetOpenTerm free) :
     Γ ⊢ₘ[relation_converse_operator_theory]
       relation_converse_definition_instance relation candidate := by
@@ -121,9 +121,9 @@ theorem relation_converse_definition_instance_derives
     relation_converse_graph_condition] using hInstance
 
 /-- 关系复合函数符号定义公理可在任意三个集合项处实例化。 -/
-theorem relation_composition_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (first second candidate : SetOpenTerm free) :
+theoremₛ relation_composition_definition_instance_derives
+    .. {Γ}
+    (first second candidate) :
     Γ ⊢ₘ[relation_composition_operator_theory]
       relation_composition_definition_instance first second candidate := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -144,7 +144,7 @@ theorem relation_composition_definition_instance_derives
 /-! ## 点态规格与唯一性 -/
 
 /-- 关系逆规格在任意元素处给出精确成员条件。 -/
-theorem relation_converse_spec_membership_iff
+theoremₛ relation_converse_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (relation candidate element : SetOpenTerm free)
     (hSpec : Γ ⊢ₘ[T] relation_converse_spec relation candidate) :
@@ -157,9 +157,9 @@ theorem relation_converse_spec_membership_iff
     relation_converse_graph_condition] using hAt
 
 /-- 关系复合规格在任意元素处给出精确成员条件。 -/
-theorem relation_composition_spec_membership_iff
+theoremₛ relation_composition_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (first second candidate element : SetOpenTerm free)
+    (first second candidate element)
     (hSpec : Γ ⊢ₘ[T]
       relation_composition_spec first second candidate) :
     Γ ⊢ₘ[T]
@@ -171,9 +171,9 @@ theorem relation_composition_spec_membership_iff
     relation_composition_graph_condition] using hAt
 
 /-- 同一关系的两个关系逆候选必相等。 -/
-theorem relation_converse_unique
-    {free : SetContext} {Γ : Context signature free}
-    (relation first second : SetOpenTerm free) :
+theoremₛ relation_converse_unique
+    .. {Γ}
+    (relation first second) :
     Γ ⊢ₘ[extensionality_theory]
       relation_converse_spec relation first ⟶ₘ
         relation_converse_spec relation second ⟶ₘ
@@ -187,8 +187,8 @@ theorem relation_converse_unique
       (Γ := Γ) first second condition)
 
 /-- 同一对参数的两个关系复合候选必相等。 -/
-theorem relation_composition_unique
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ relation_composition_unique
+    {free} {Γ}
     (first second left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       relation_composition_spec first second left ⟶ₘ
@@ -206,9 +206,9 @@ theorem relation_composition_unique
 /-! ## 规范函数项 -/
 
 /-- 在关系谓词背景下，规范关系逆项满足关系逆规格。 -/
-theorem is_relation_converse_term_spec
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_converse_term_spec
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_converse_operator_theory]
       is_relation_formula relation ⟶ₘ
         relation_converse_spec relation (converseₘ(relation)) := by
@@ -227,9 +227,9 @@ theorem is_relation_converse_term_spec
     FirstOrder.Derives.imp_elim]
 
 /-- 在两个关系谓词背景下，规范复合项满足关系复合规格。 -/
-theorem are_relations_composition_term_spec
-    {free : SetContext} {Γ : Context signature free}
-    (first second : SetOpenTerm free) :
+theoremₛ are_relations_composition_term_spec
+    .. {Γ}
+    (first second) :
     Γ ⊢ₘ[relation_composition_operator_theory]
       (is_relation_formula first ∧ₘ is_relation_formula second) ⟶ₘ
         relation_composition_spec first second (second ∘ₘ first) := by
@@ -250,9 +250,9 @@ theorem are_relations_composition_term_spec
 /-! ## 关系闭包 -/
 
 /-- 关系逆规格中的候选包含于值域与定义域的笛卡尔积。 -/
-theorem relation_converse_spec_subset_product
-    {free : SetContext} {Γ : Context signature free}
-    (relation candidate : SetOpenTerm free) :
+theoremₛ relation_converse_spec_subset_product
+    .. {Γ}
+    (relation candidate) :
     Γ ⊢ₘ[relation_converse_theory]
       relation_converse_spec relation candidate ⟶ₘ
         (candidate ⊆ₘ relation_converse_bound_term relation) := by
@@ -274,9 +274,9 @@ theorem relation_converse_spec_subset_product
         using! hSubset)
 
 /-- 关系复合规格中的候选包含于定义域与值域的笛卡尔积。 -/
-theorem relation_composition_spec_subset_product
-    {free : SetContext} {Γ : Context signature free}
-    (first second candidate : SetOpenTerm free) :
+theoremₛ relation_composition_spec_subset_product
+    .. {Γ}
+    (first second candidate) :
     Γ ⊢ₘ[relation_composition_theory]
       relation_composition_spec first second candidate ⟶ₘ
         (candidate ⊆ₘ
@@ -301,9 +301,9 @@ theorem relation_composition_spec_subset_product
         using! hSubset)
 
 /-- 任意满足关系逆规格的候选都是关系。 -/
-theorem relation_converse_spec_is_relation
-    {free : SetContext} {Γ : Context signature free}
-    (relation candidate : SetOpenTerm free) :
+theoremₛ relation_converse_spec_is_relation
+    .. {Γ}
+    (relation candidate) :
     Γ ⊢ₘ[relation_converse_theory]
       relation_converse_spec relation candidate ⟶ₘ
         is_relation_formula candidate := by
@@ -320,9 +320,9 @@ theorem relation_converse_spec_is_relation
     subset_cartesian_product_is_relation]
 
 /-- 任意满足关系复合规格的候选都是关系。 -/
-theorem relation_composition_spec_is_relation
-    {free : SetContext} {Γ : Context signature free}
-    (first second candidate : SetOpenTerm free) :
+theoremₛ relation_composition_spec_is_relation
+    .. {Γ}
+    (first second candidate) :
     Γ ⊢ₘ[relation_composition_theory]
       relation_composition_spec first second candidate ⟶ₘ
         is_relation_formula candidate := by
@@ -339,9 +339,9 @@ theorem relation_composition_spec_is_relation
     subset_cartesian_product_is_relation]
 
 /-- 关系的规范逆项仍是关系。 -/
-theorem is_relation_converse_is_relation
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_converse_is_relation
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_converse_operator_theory]
       is_relation_formula relation ⟶ₘ
         is_relation_formula (converseₘ(relation)) := by
@@ -359,9 +359,9 @@ theorem is_relation_converse_is_relation
     relation_converse_spec_is_relation]
 
 /-- 两个关系的规范复合项仍是关系。 -/
-theorem are_relations_composition_is_relation
-    {free : SetContext} {Γ : Context signature free}
-    (first second : SetOpenTerm free) :
+theoremₛ are_relations_composition_is_relation
+    .. {Γ}
+    (first second) :
     Γ ⊢ₘ[relation_composition_operator_theory]
       (is_relation_formula first ∧ₘ is_relation_formula second) ⟶ₘ
         is_relation_formula (second ∘ₘ first) := by

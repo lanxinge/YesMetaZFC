@@ -20,21 +20,21 @@ noncomputable def predicate_m (P : ObjectDiagonal.ParameterFormula_m parameters)
 noncomputable def liarFormula_m (P : ObjectDiagonal.ParameterFormula_m parameters) : SetOpenFormula parameters :=
   ObjectTarski.Parameters.liarFormula_m intrinsic_zfc_core.code_domain P
 
-theorem liar_fixed_point_m (P : ObjectDiagonal.ParameterFormula_m parameters) :
+theoremₛ liar_fixed_point_m (P : ObjectDiagonal.ParameterFormula_m parameters) :
     Derives intrinsic_zfc_theory [] (liarFormula_m P ↔ₘ ¬ₘ predicate_m P (liarFormula_m P)) :=
   ObjectTarski.Parameters.liar_fixed_point_m ReducedRosser.diagonalSupport P
 
-theorem liar_refutes_m (P : ObjectDiagonal.ParameterFormula_m parameters) :
+theoremₛ liar_refutes_m (P) :
     Derives intrinsic_zfc_theory [] (¬ₘ (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P)) :=
   Tarski.liar_refutes_m (liar_fixed_point_m P)
 
 /-- 对任意参数赋值的反例，在理论中统一全称闭合。 -/
-theorem liar_refutes_closed_m (P : ObjectDiagonal.ParameterFormula_m parameters) :
+theoremₛ liar_refutes_closed_m (P) :
     Derives intrinsic_zfc_theory [] (Metatheory.Formula.forall_close
       (¬ₘ (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P))) :=
   Metatheory.Derives.forall_close_of_derives (liar_refutes_m P)
 
-private theorem consistent_open_m
+private theoremₛ consistent_open_m
     (hT : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
     Derives.Consistent intrinsic_zfc_theory ([] : Context signature parameters) := by
   intro h
@@ -45,37 +45,36 @@ private theorem consistent_open_m
     Substitution.free_map, Formula.substituteMapped, List.map_nil] using
     Derives.free_substitution τ h
 
-theorem biconditional_unprovable_m (P : ObjectDiagonal.ParameterFormula_m parameters)
-    (hT : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
+theoremₛ biconditional_unprovable_m (P hT) :
     ¬ Derives intrinsic_zfc_theory [] (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P) :=
   Tarski.biconditional_unprovable_m (liar_fixed_point_m P) (consistent_open_m hT)
 
-theorem undefinable_syntax_m (parameters : SetContext)
-    (hT : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
+theoremₛ undefinable_syntax_m (parameters : SetContext)
+    (hT) :
     ¬ ∃ P : ObjectDiagonal.ParameterFormula_m parameters,
       Tarski.TruthSchema_m intrinsic_zfc_theory (predicate_m P) := by
   rintro ⟨P, h⟩
   balance [Tarski.not_truth_schema_m, liar_fixed_point_m, consistent_open_m]
 
 /-- 同一个实际反例在每一组参数取值下否定候选真值等价式。 -/
-theorem liar_fails_at_m {ℳ : Structure.{0,0,0,x} signature}
+theoremₛ liar_fails_at_m {ℳ : Structure.{0,0,0,x} signature}
     (hℳ : Theory.Models ℳ intrinsic_zfc_theory) (env : Env ℳ [] parameters)
-    (P : ObjectDiagonal.ParameterFormula_m parameters) :
+    (P) :
     ¬ ((predicate_m P (liarFormula_m P)).satisfies env ↔
       (liarFormula_m P).satisfies env) :=
   (liar_refutes_m P).sound hℳ env (by intro φ h; cases h)
 
 /-- 固定任意参数赋值，均不存在正确判定全部相应开放公式的候选谓词。 -/
-theorem undefinable_at_m {ℳ : Structure.{0,0,0,x} signature}
-    (hℳ : Theory.Models ℳ intrinsic_zfc_theory) (env : Env ℳ [] parameters) :
+theoremₛ undefinable_at_m ..
+    (hℳ env) :
     ¬ ∃ P : ObjectDiagonal.ParameterFormula_m parameters,
       Tarski.DefinesSatisfaction_m env (predicate_m P) := by
   rintro ⟨P, h⟩
   balance [Tarski.not_defines_satisfaction_m, liar_fixed_point_m]
 
 /-- 同时排除任意有限参数数目、参数取值及候选公式。 -/
-theorem undefinable_parameters_m {ℳ : Structure.{0,0,0,x} signature}
-    (hℳ : Theory.Models ℳ intrinsic_zfc_theory) :
+theoremₛ undefinable_parameters_m ..
+    (hℳ) :
     ¬ ∃ (parameters : SetContext) (env : Env ℳ [] parameters)
       (P : ObjectDiagonal.ParameterFormula_m parameters),
       Tarski.DefinesSatisfaction_m env (predicate_m P) := by

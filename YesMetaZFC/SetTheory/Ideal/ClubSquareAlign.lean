@@ -28,7 +28,7 @@ private set_predicate Oc_shelah_align_row_d / oc_shelah_align_row_m (ω κ ν T 
     Oc_shelah_ready_d(ω,κ,ν,T,G,β,E) ∧ ∀ i ∈ E, Oc_shelah_align_d(G,α,β,i)⟫
 
 /-- 对一个已完成的初段，同时保留其证书、过滤一致性和该初段的端点。 -/
-theorem oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
+theoremₛ oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (no : M.IsOrdinal ν) (αν : M.mem α ν) (βα : M.mem β α)
     (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F)
@@ -58,10 +58,9 @@ theorem oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
   exact ⟨by balance [u.2.2.2.1, ((kr l).mp lk).2] ,by balance [agree]⟩
 
 /-- 对长度小于 λ 的初段列，同时保留归纳所得的闭集并对齐过滤。 -/
-theorem oc_shelah_alignment_l (Z : M.Models ZFC) {ω κ ν η T G α R z f}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (no : M.IsOrdinal ν) (αν : M.mem α ν) (hk : M.mem η κ)
-    (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F)
+theoremₛ oc_shelah_alignment_l (Z) {ω κ ν η T G α R z f}
+    (hw wk reg no αν) (hk : M.mem η κ)
+    (gf gd)
     (ff : M.IsSetFunctionFromTo I f η α)
     (ready : ∀ j β, M.PairMember I j β f → ∃ E, Oc_shelah_ready_d I ω κ ν T G β E) :
     ∃ C, Oc_club_d κ C ∧ ∀ i j β, M.mem i C → M.PairMember I j β f →
@@ -94,12 +93,10 @@ theorem oc_shelah_alignment_l (Z : M.Models ZFC) {ω κ ν η T G α R z f}
   exact ⟨align i ie,er.2 i ie⟩
 
 /-- 对 λ 长的初段列取对角交，每一层同所有较早初段对齐。 -/
-theorem oc_shelah_diagonal_l (Z : M.Models ZFC) {ω κ ν T G α R z f}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
-    (no : M.IsOrdinal ν) (αν : M.mem α ν)
-    (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F)
+theoremₛ oc_shelah_diagonal_l (Z) {ω κ ν T G α R z f}
+    (hw wk reg no αν gf gd)
     (ff : M.IsSetFunctionFromTo I f κ α)
-    (ready : ∀ j β, M.PairMember I j β f → ∃ E, Oc_shelah_ready_d I ω κ ν T G β E) :
+    (ready) :
     ∃ C, Oc_club_d κ C ∧ ∀ i j β, M.mem i C → M.mem j i → M.PairMember I j β f →
       Oc_shelah_align_d I G α β i ∧
       ∀ χ, M.mem ω χ → M.IsCofinality I χ i → ∀ H, Oc_shelah_candidate_d I ω χ ν T G i H →
@@ -135,8 +132,8 @@ private set_predicate Oc_shelah_bounds_d / oc_shelah_bounds_m (b S f j k) in M u
     ∀ x ∈ A, x ∈ b → x ∈ y⟫
 
 /-- 在闭点 i，截到 b 的过滤列已落在正规列的第 i 个值以下。 -/
-theorem oc_shelah_diagonal_bound_l (Z : M.Models ZF) {ω κ α b S f}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
+theoremₛ oc_shelah_diagonal_bound_l (Z : M.Models ZF) {ω κ α b S f}
+    (hw wk reg)
     (sf : Oc_filtration_d I κ α S) (cf : M.IsCofinality I κ b)
     (fc : M.IsCofinalOrdinalSequence I f κ b) :
     ∃ E, Oc_club_d κ E ∧ ∀ i A y, M.mem i E → M.PairMember I i A S → M.PairMember I i y f →
@@ -145,7 +142,7 @@ theorem oc_shelah_diagonal_bound_l (Z : M.Models ZF) {ω κ α b S f}
   let ko := reg.isCardinal.1
   let bo := fc.isLimitOrdinal.1
   let ff := fc.isSetFunctionFromTo
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I ff.1 ff.2.1
+  obtainₛ R, rr := ⟪ranₛ(f)⟫
   let φ : BinarySchema 3 := {code := closedₛ (oc_shelah_bounds_m (𝒞 := 𝒞)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => b,fun _ => b⟩ : Env M 1).push S |>.push f
@@ -154,8 +151,8 @@ theorem oc_shelah_diagonal_bound_l (Z : M.Models ZF) {ω κ α b S f}
     intro j jk
     obtain ⟨A,jA⟩ := (sf.2.1 j).mp jk
     obtain ⟨_,a,ak,asize⟩ := sf.2.2.1 j A jA
-    obtain ⟨V,vv⟩ := KP.intersection_exists_d kp A b
-    obtain ⟨h,hi⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((vv x).mp hx).1)
+    obtainₛ V, vv := ⟪z ∈ A | z ∈ b⟫
+    obtainₛ h, hi := ⟪V ↪ A⟫ using I via (fun x hx => ((vv x).mp hx).1)
     obtain ⟨g,gi⟩ := asize
     obtain ⟨η,e,ηκ,ηc,eb⟩ := ZF.small_enumeration_l I Z reg.isCardinal ak (ZF.exists_compositionInjection Z I hi gi)
     have eb' : M.IsSetFunctionFromTo I e η b :=

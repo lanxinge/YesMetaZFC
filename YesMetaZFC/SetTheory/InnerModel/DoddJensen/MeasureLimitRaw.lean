@@ -18,7 +18,7 @@ set_predicate Dj_limit_raw_d / dj_limit_raw_m (α L Q G A p H R q c C S E) in M 
   ⟪it_system_sat_l(α, L, Q, G, A, p, H, R) ∧ di_limit_sat_l(A, p, H, R, q, C, S) ∧ Di_classes_d(A, H, q) ∧
     Smdl0_d(c, C, S) ∧ Di_mem_d(C, S, E) ∧ wc_ext_sat_l(C, E)⟫
 
-theorem Dj_limit_raw_d.unique_l (k : M.Models KP) {α L Q G A p H R q c C S E A' p' H' R' q' c' C' S' E' : M.Domain}
+theoremₛ Dj_limit_raw_d.unique_l (k : M.Models KP) {α L Q G A p H R q c C S E A' p' H' R' q' c' C' S' E' : M.Domain}
     (a : Dj_limit_raw_d α L Q G A p H R q c C S E) (b : Dj_limit_raw_d α L Q G A' p' H' R' q' c' C' S' E') :
     A = A' ∧ p = p' ∧ q = q' ∧ c = c' ∧ C = C' ∧ S = S' ∧ E = E' := by
   obtain ⟨rfl, rfl, es, er⟩ := a.1.same_l k b.1
@@ -29,17 +29,17 @@ theorem Dj_limit_raw_d.unique_l (k : M.Models KP) {α L Q G A p H R q c C S E A'
   have cb := ((smdl0_iff_l k).mp b.2.2.2.1).1
   exact ⟨rfl, rfl, rfl, kpair_unique_l M k.1 ca cb, rfl, rfl, a.2.2.2.2.1.unique_l k b.2.2.2.2.1⟩
 
-theorem dj_tag_rel_l {α Q A p R D i c X S u v x y : M.Domain}
+theoremₛ dj_tag_rel_l {α Q A p R D i c X S u v x y}
     (tags : It_tag_d α Q A p R) (hq : Fn0_d α D Q) (ic : Rd_entry_d i c Q) (pair : KPair_d M c X S)
     (ux : KPair_d M u i x) (vy : KPair_d M v i y) (ui : Rd_entry_d u i p) (vi : Rd_entry_d v i p) :
     Rd_entry_d u v R ↔ Rd_entry_d x y S :=
   (tags.relation_l ux vy).trans (((and_iff_right (tags.projection.bound_l ui).1).trans
     (and_iff_right (tags.projection.bound_l vi).1)).trans (ep_rel_read_l hq ic pair))
 
-theorem dj_tag_mem_l (k : M.Models KP) {α Q A p R D i c X S V u v x y : M.Domain}
-    (tags : It_tag_d α Q A p R) (hq : Fn0_d α D Q) (ic : Rd_entry_d i c Q)
+theoremₛ dj_tag_mem_l (k) {α Q A p R D i c X S V u v x y}
+    (tags hq ic)
     (stage : Spred_d (kp_pair_l k) c X V S)
-    (ux : KPair_d M u i x) (vy : KPair_d M v i y) (ui : Rd_entry_d u i p) (vi : Rd_entry_d v i p) :
+    (ux vy ui vi) :
     (Rd_entry_d u v R ∧ u ≠ v) ↔ M.mem x y := by
   have sep : u ≠ v ↔ x ≠ y := not_congr ⟨fun e => (kpair_injective_l M (e ▸ ux) vy).2,
     fun e => kpair_unique_l M k.1 (e ▸ ux) vy⟩
@@ -48,7 +48,7 @@ theorem dj_tag_mem_l (k : M.Models KP) {α Q A p R D i c X S V u v x y : M.Domai
   exact (and_congr (dj_tag_rel_l tags hq ic stage.1.1 ux vy ui vi) sep).trans
     ((spred_read_l (kp_pair_l k) k stage x y).2.trans ((and_iff_right hx).trans (and_iff_right hy)))
 
-theorem dj_limit_raw_l (Z : M.Models ZF) {α L Q G : M.Domain}
+theoremₛ dj_limit_raw_l (Z : M.Models ZF) {α L Q G}
     (h : It_rel_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G)
     (ne : ∃ i, M.mem i α) (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L)
     (stages : ∀ i c X S, Rd_entry_d i c Q → Smdl_d (kp_pair_l (ZF.modelsKP Z)) c X S →

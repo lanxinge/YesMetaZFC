@@ -13,7 +13,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem Ra_liminf_d.predicate_subset_l (Z : M.Models ZF) {θ F δ Y P : M.Domain}
+theoremₛ Ra_liminf_d.predicate_subset_l (Z : M.Models ZF) {θ F δ Y P}
     (h : Ra_liminf_d θ F δ Y P) : M.MemberSubset P Y := by
   intro x hx
   obtain_dep ⟨β, X, A, stable, hxA⟩ := (h.2.2.2 x).mp hx
@@ -24,8 +24,8 @@ private set_predicate Ra_prior_level_d / ra_prior_level_m (P δ X) in M :=
   ⟪∃ β ∈ δ, Ja_value_d(P, β, X)⟫
 
 /-- 合法内部有限参数给出同一个赋值图。极限中为真的 Σ₁ 公式恰在某个稳定初段中为真。 -/
-theorem Ra_liminf_d.sigma1_l (Z : M.Models ZF) {θ F δ Y P ω a n G r m s u f : M.Domain}
-    (h : Ra_liminf_d θ F δ Y P) (lim : M.IsLimitOrdinal δ) (hw : M.IsOmega ω)
+theoremₛ Ra_liminf_d.sigma1_l (Z) {θ F δ Y P ω a n G r m s u f}
+    (h) (lim : M.IsLimitOrdinal δ) (hw : M.IsOmega ω)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n G r) (hm : M.mem m ω)
     (hs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s m Y) (hu : M.mem u Y)
     (hf : Senv_fill_d (kp_pair_l (ZF.modelsKP Z)) ω u m s f) :
@@ -37,13 +37,9 @@ theorem Ra_liminf_d.sigma1_l (Z : M.Models ZF) {θ F δ Y P ω a n G r m s u f :
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   obtain_dep ⟨c, R, hc⟩ := spred_exists_l I Z ⟨u, hu⟩ (h.predicate_subset_l Z)
-  let φ : UnarySchema 2 := { code := closedₛ ra_prior_level_m (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 2 := ⟨fun i => [δ, P].get i, fun _ => Y⟩
-  have sat X : φ.denote ρ X ↔ Ra_prior_level_d P δ X := by
-    simp only [φ, schema_read, ra_prior_level_sat_l]; rfl
-  obtain_dep ⟨D, hD⟩ := ZF.separation_exists_d Z φ ρ Y
+  obtainₛ D, hD := ⟪X ∈ Y | Ra_prior_level_d(P, δ, X)⟫
   have fam X : M.mem X D ↔ ∃ β, M.mem β δ ∧ Ja_value_d P β X :=
-    ((hD X).trans (and_congr_right fun _ => sat X)).trans ⟨And.right,
+    (hD X).trans ⟨And.right,
       fun ⟨β, hb, hX⟩ => ⟨ja_value_mem_l K hb hX h.2.1, β, hb, hX⟩⟩
   have union : M.IsUnionOf Y D := by
     intro x

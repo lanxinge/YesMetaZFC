@@ -21,7 +21,7 @@ noncomputable def openFormula (I : Interpretation σ τ) {free : SortContext σ}
     Formula τ [] (free.map I.sort) :=
   formula I (fun {sort} (entry : Variable [] sort) => nomatch entry) (fun entry => .fvar (mapVariable I entry)) body
 
-theorem mapVariable_value {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E : Expansion I M)
+theoremₛ mapVariable_value {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ} (E : Expansion I M)
     {sorts : SortContext σ} (args : Values E.model.Carrier sorts)
     {sort : σ.SortSymbol} (entry : Variable sorts sort) :
     (templateEnv (mapValues I args)).freeVal (mapVariable I entry) = (templateEnv args).freeVal entry := by
@@ -31,8 +31,8 @@ theorem mapVariable_value {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x}
     | here => rfl
     | there previous => balance [ih]
 
-theorem openFormula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) (hE : Realizes E) {free : SortContext σ}
+theoremₛ openFormula_correct .. {M}
+    (E) (hE : Realizes E) {free}
     (body : Formula σ [] free) (args : Values E.model.Carrier free) :
     (openFormula I body).satisfies (templateEnv (mapValues I args)) ↔ body.satisfies (templateEnv args) := by
   unfold openFormula
@@ -47,8 +47,8 @@ theorem openFormula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
   rw [hEnv]
 
 /-- 关系图方程给出原定义的任意参数语义，不假定原定义公理本身。 -/
-theorem realizes_definition {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
-    (E : Expansion I M) (hE : Realizes E) (symbol : σ.RelSymbol)
+theoremₛ realizes_definition ..
+    (E hE) (symbol : σ.RelSymbol)
     (body : Formula σ [] (σ.relDomain symbol))
     (hGraph : I.relation symbol = openFormula I body) (args : Values E.model.Carrier (σ.relDomain symbol)) :
     E.relation symbol args ↔ body.satisfies (templateEnv args) := by

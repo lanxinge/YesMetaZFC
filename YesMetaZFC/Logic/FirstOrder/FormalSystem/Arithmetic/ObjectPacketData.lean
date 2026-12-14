@@ -12,30 +12,30 @@ noncomputable def token (n tail : Nat) : Nat := bytes (varint n) tail
 noncomputable def tree (input : Tree) (tail : Nat) : Nat := bytes ((treeTokens input).flatMap varint) tail
 noncomputable def forest (input : List Tree) (tail : Nat) : Nat := bytes ((input.flatMap treeTokens).flatMap varint) tail
 
-theorem bytes_append (left right : List Nat) (tail : Nat) :
+theoremₛ bytes_append (left right : List Nat) (tail : Nat) :
     bytes (left ++ right) tail = bytes left (bytes right tail) := by
   induction left with
   | nil => rfl
   | cons byte rest ih =>
       exact congrArg (fun value => byte + 256 * value) ih
 
-theorem bytes_tail_le (input : List Nat) (tail : Nat) : tail ≤ bytes input tail := by
+theoremₛ bytes_tail_le (input : List Nat) (tail) : tail ≤ bytes input tail := by
   induction input with
   | nil => exact Nat.le_refl _
   | cons head rest ih => change tail ≤ head + 256 * bytes rest tail; omega
 
-theorem token_small (n tail : Nat) (h : n < 128) : token n tail = n + 256 * tail := by
+theoremₛ token_small (n tail : Nat) (h : n < 128) : token n tail = n + 256 * tail := by
   rw [token, varint_small n h]
   rfl
 
-theorem token_large (digit rest tail : Nat) (hDigit : digit < 128) (hRest : 0 < rest) :
+theoremₛ token_large (digit rest tail : Nat) (hDigit : digit < 128) (hRest : 0 < rest) :
     token (digit + 128 * rest) tail = digit + 128 + 256 * token rest tail := by
   rw [token, varint_large digit rest hDigit hRest]
   rfl
 
-theorem token_tail_le (n tail : Nat) : tail ≤ token n tail := bytes_tail_le _ _
+theoremₛ token_tail_le (n tail) : tail ≤ token n tail := bytes_tail_le _ _
 
-theorem token_number_le (n tail : Nat) : n ≤ token n tail := by
+theoremₛ token_number_le (n tail) : n ≤ token n tail := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     by_cases h : n < 128
@@ -50,25 +50,25 @@ theorem token_number_le (n tail : Nat) : n ≤ token n tail := by
       have := Nat.mod_add_div n 128
       omega
 
-theorem tree_node (tag : Nat) (children : List Tree) (tail : Nat) :
+theoremₛ tree_node (tag : Nat) (children : List Tree) (tail) :
     tree (.node tag children) tail = token tag (token children.length (forest children tail)) := by
   simp only [tree, treeTokens, List.flatMap_cons, bytes_append]
   rfl
 
-theorem forest_nil (tail : Nat) : forest [] tail = tail := rfl
-theorem forest_cons (head : Tree) (rest : List Tree) (tail : Nat) :
+theoremₛ forest_nil (tail) : forest [] tail = tail := rfl
+theoremₛ forest_cons (head : Tree) (rest : List Tree) (tail) :
     forest (head :: rest) tail = tree head (forest rest tail) := by
   simp [forest, List.flatMap_cons, List.flatMap_append, bytes_append, tree]
 
-theorem tree_tail_le (input : Tree) (tail : Nat) : tail ≤ tree input tail := bytes_tail_le _ _
-theorem forest_tail_le (input : List Tree) (tail : Nat) : tail ≤ forest input tail := bytes_tail_le _ _
+theoremₛ tree_tail_le (input : Tree) (tail) : tail ≤ tree input tail := bytes_tail_le _ _
+theoremₛ forest_tail_le (input : List Tree) (tail) : tail ≤ forest input tail := bytes_tail_le _ _
 
-theorem encode_eq (input : Tree) : NatPacket.encode input = 1 + 256 * tree input 1 := by
+theoremₛ encode_eq (input) : NatPacket.encode input = 1 + 256 * tree input 1 := by
   simp only [NatPacket.encode, List.flatMap_cons, varint_small 1 (by decide),
     List.singleton_append, List.foldr_cons]
   rfl
 
-theorem list_field_le {head : Nat} {fields : List Nat} (h : head ∈ fields) : head ≤ listValue fields := by
+theoremₛ list_field_le {head} {fields} (h : head ∈ fields) : head ≤ listValue fields := by
   induction fields with
   | nil => cases h
   | cons first rest ih =>
@@ -78,7 +78,7 @@ theorem list_field_le {head : Nat} {fields : List Nat} (h : head ∈ fields) : h
     · exact Nat.le_trans (ih h) (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _)
         (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _) (Nat.le_succ _)))
 
-theorem field_le (tag : Nat) {field : Nat} {fields : List Nat} (h : field ∈ fields) :
+theoremₛ field_le (tag) {field} {fields} (h : field ∈ fields) :
     field ≤ nodeValue tag fields := by
   balance [Nat.le_trans, (list_field_le h), ProofCode.right_le_godel_pair_value, Nat.le_succ]
 
@@ -86,11 +86,11 @@ noncomputable def Expr.addConst {n : Nat} : Nat → Expr n → Expr n
   | 0, input => input
   | k + 1, input => .succ (Expr.addConst k input)
 
-@[simp] theorem Expr.addConst_eval {n : Nat} (k : Nat) (input : Expr n) (values : Fin n → Nat) :
+@[simp] theoremₛ Expr.addConst_eval {n} (k : Nat) (input : Expr n) (values : Fin n → Nat) :
     (Expr.addConst k input).eval values = input.eval values + k := by
   induction k <;> simp_all [Expr.addConst, Expr.eval, Nat.add_assoc]
 
-@[simp] theorem Expr.addConst_variables {n : Nat} (k : Nat) (input : Expr n) :
+@[simp] theoremₛ Expr.addConst_variables {n} (k input) :
     (Expr.addConst k input).variables = input.variables := by
   induction k <;> simp_all [Expr.addConst, Expr.variables]
 

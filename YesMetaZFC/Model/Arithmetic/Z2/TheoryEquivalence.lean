@@ -7,7 +7,7 @@ open Logic FirstOrder
 set_option autoImplicit false
 local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 
-theorem derives_iff_models_m {U V : Theory τ} (eq : ∀ L : Structure.{0,0,0,0} τ, Theory.Models L U ↔ Theory.Models L V)
+theoremₛ derives_iff_models_m {U V : Theory τ} (eq : ∀ L : Structure.{0,0,0,0} τ, Theory.Models L U ↔ Theory.Models L V)
     {Δ : SortContext τ} {Γ : Context τ Δ} {φ : OpenFormula τ Δ} : Derives U Γ φ ↔ Derives V Γ φ := by
   have transfer {S T : Theory τ} (inc : ∀ L : Structure.{0,0,0,0} τ, Theory.Models L T → Theory.Models L S)
       (h : Derives S Γ φ) : Derives T Γ φ := by

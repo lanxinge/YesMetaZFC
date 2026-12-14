@@ -11,13 +11,13 @@ set_predicate It_comp0_d / it_comp0_m (B f g h) in M using (Extensional M) :=
     ∀ x ∈ B, ∀ z ∈ B, rd_entry0_sat_l(x,z,h) ↔
       ∃ y ∈ B, rd_entry0_sat_l(x,y,f) ∧ rd_entry0_sat_l(y,z,g)⟫
 
-theorem it_comp0_delta_l {n} (B f g h : Term n) : (it_comp0_m B f g h).IsDelta0 :=
+theoremₛ it_comp0_delta_l {n} (B f g h : Term n) : (it_comp0_m B f g h).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
 
 /-- 同一实际集合界定两张旧图的坐标时，有界检验精确等价于原复合谓词。 -/
-theorem it_comp0_iff_l {B f g h : M.Domain}
+theoremₛ it_comp0_iff_l {B f g h}
     (bf : ∀ {x y}, Rd_entry_d x y f → M.mem x B ∧ M.mem y B)
     (bg : ∀ {x y}, Rd_entry_d x y g → M.mem x B ∧ M.mem y B) :
     It_comp0_d B f g h ↔ It_comp_d f g h := by
@@ -42,10 +42,10 @@ theorem it_comp0_iff_l {B f g h : M.Domain}
     · exact ⟨fun h => ⟨(bf h.1).2,h⟩,And.right⟩
 
 /-- 一组有序对的全部坐标落在该集合的二重并中。 -/
-theorem it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
+theoremₛ it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
     ∃ B, ∀ {p x z : M.Domain}, M.mem p P → KPair_d M p x z → M.mem x B ∧ M.mem z B := by
-  obtain ⟨U,un⟩ := KP.exists_union K P
-  obtain ⟨B,b⟩ := KP.exists_union K U
+  obtainₛ U, un := ⟪⋃P⟫
+  obtainₛ B, b := ⟪⋃U⟫
   refine ⟨B,fun {p x z} hp tag => ?_⟩
   have bound a (ha : a = x ∨ a = z) : M.mem a B := by
     obtain_dep ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
@@ -53,9 +53,8 @@ theorem it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
   exact ⟨bound x (.inl rfl),bound z (.inr rfl)⟩
 
 /-- 复合关系由实际乘积上的有界分离得到。 -/
-theorem it_comp_exists_kp_l (K : M.Models KP) {B f g : M.Domain}
-    (bf : ∀ {x y}, Rd_entry_d x y f → M.mem x B ∧ M.mem y B)
-    (bg : ∀ {x y}, Rd_entry_d x y g → M.mem x B ∧ M.mem y B) : ∃ h, It_comp_d f g h := by
+theoremₛ it_comp_exists_kp_l (K) ..
+    (bf bg) : ∃ h, It_comp_d f g h := by
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 3) <| .conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (rd_entry0_m .newest (.bound 1) (.bound 5))

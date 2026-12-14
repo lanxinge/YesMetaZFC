@@ -11,7 +11,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 有界 Woodin 序列的初始乘积参数全部属于同一个不可达秩段。 -/
-theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
+theoremₛ wd_bounded_rank_l {Ω A θ a} (hw : M.IsOmega Ω)
     (seq : Wd_sequence_d I Ω A) (bound : M.IsSetFunctionFromTo I A Ω θ)
     (reg : M.IsRegularCardinal I θ) (binary : Bc_binary_d Ω a) :
     ∃ o K VK Y μ, (∀ x, ¬ M.mem x o) ∧ Rd_entry_d o K A ∧ Woodin_d I K ∧
@@ -27,7 +27,7 @@ theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
   have wθ := reg.isCardinal.1.transitive K (bound.output_mem_of_pairMember first) Ω card.2
   obtain_dep ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
   have wY := ZF.v_ordinal_mem_l I hZF rank wθ
-  obtain_dep ⟨id,bj⟩ := ZF.exists_identityBijection hZF I Ω
+  obtainₛ id, bj := ⟪idₛ(Ω)⟫ using I
   obtain_dep ⟨_,_,_,hAY⟩ := ZF.v_small_function_l hZF reg wθ ⟨id,bj.1⟩ wY rank
     (bound.mono_target_l I (fun _ h => ZF.v_ordinal_mem_l I hZF rank h))
   obtain_dep ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A] (by
@@ -37,7 +37,7 @@ theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
     obtain_dep ⟨δ,hδ,edge⟩ := bound.2.2 i hi
     exact ⟨δ,ZF.v_ordinal_height_l hZF rU (reg.isCardinal.1.mem hδ)
       (rd_entry_transitive_l (v_transitive_l I rU) (vA A (by simp)) edge).2,edge⟩⟩
-  obtain_dep ⟨B,fB⟩ := ZF.exists_functionSpace hZF I Ω Ω
+  obtainₛ B, fB := ⟪Ω ⟶ Ω⟫ using I
   have hB := ZF.v_function_space_mem_l I hZF rank reg.isLimitOrdinal wY (fun _ h => h) fB
   have ha := v_transitive_l I rank B hB a
     ((fB _).mpr (fn0_function_l (ZF.modelsKP hZF) binary.1))
@@ -45,9 +45,7 @@ theorem wd_bounded_rank_l {Ω A θ a : M.Domain} (hw : M.IsOmega Ω)
 
 /-- 用序列上方的不可达秩层作返回目标。原乘积吸收测试壳的全部实数，
 且每个由原实数参数与序数码呈示的派生收益已经决定。 -/
-theorem wd_inaccessible_limit_l {Ω A θ : M.Domain} (hw : M.IsOmega Ω)
-    (seq : Wd_sequence_d I Ω A) (bound : M.IsSetFunctionFromTo I A Ω θ)
-    (reg : M.IsRegularCardinal I θ) (strong : M.IsStrongLimitCardinal I θ)
+theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLimitCardinal I θ)
     (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
     ∃ T₀ α V₀ d₀ W₀ P b₀ R₀ π₀, ∃ z : Fin 23 → M.Domain,
       Rf_hull_d hZF Ω T₀ (ab_test_queries_l lr_ad_m lr_ad_closed_l) z α V₀ d₀ W₀ P b₀ R₀ π₀ ∧

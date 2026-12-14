@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem td_tuple_space_l {ω A : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ td_tuple_space_l {ω A} (hw : M.IsOmega ω)
     (count : M.CardinalLessOrEqual I A ω) (n : Nat) : ∃ D, M.CardinalLessOrEqual I D ω ∧
       ∀ p, M.mem p D ↔ ∃ v : Fin (n+1) → M.Domain, Rt_tuple_d v p ∧ ∀ i, M.mem (v i) A := by
   induction n with
@@ -17,7 +17,7 @@ private theorem td_tuple_space_l {ω A : M.Domain} (hw : M.IsOmega ω)
       (show p = v 0 from h).symm ▸ hv 0⟩⟩
   | succ n ih =>
     obtain_dep ⟨B,cb,read⟩ := ih
-    obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I A B
+    obtainₛ D, pair := ⟪A × B⟫ using I
     refine ⟨D,by balance [ZF.countable_product_l] ,fun p => (pair p).trans ⟨?_,?_⟩⟩
     · rintro ⟨a,ha,b,hb,ab⟩
       obtain_dep ⟨v,hv,va⟩ := (read b).mp hb
@@ -61,37 +61,29 @@ structure Td_finite_tables_d (ω o A C ν : M.Domain) : Prop where
       ∀ p k, Rd_entry_d p k h → (M.mem k N ↔ Td_node_query_d Z ω o A S₀ ζ ν τ p)
 
 /-- 只用共用历史池的可数性，在地面分离两份查询实表。 -/
-theorem td_finite_tables_l {ω o A C ν : M.Domain} (hw : M.IsOmega ω)
+theoremₛ td_finite_tables_l {ω o A C ν} (hw)
     (c : M.CardinalLessOrEqual I C ω) : Td_finite_tables_d Z ω o A C ν := by
   obtain ⟨ζ,cζ⟩ := c
-  obtain_dep ⟨id,ident⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, ident := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨F,space,τ,fτ⟩ := ZF.fseq_countable_space_l I Z hw ⟨id,ident.1⟩
   obtain_dep ⟨D,⟨h,inj⟩,words⟩ := td_tuple_space_l Z hw ⟨id,ident.1⟩ 4
-  let η : Env M 4 := ⟨fun i => [ζ,ν,D,h].get i,fun _ => ω⟩
-  let ψ : UnarySchema 4 := { code := closedₛ td_link_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  have read k : ψ.denote η k ↔ Td_link_bit_d Z ζ ν D h k := readₛ td_link_bit_sat_l Z ..
-  obtain_dep ⟨E,es⟩ := ZF.separation_exists_d Z ψ η ω
+  obtainₛ E, es := ⟪k ∈ ω | Td_link_bit_d(ζ, ν, D, h, k)⟫
   refine_pack ⟨ζ,F,τ,D,h,E,cζ,space,fτ,words,inj,fun k hk => ((es k).mp hk).1,?_,?_⟩
   · intro p k pk
-    refine (es k).trans ⟨?_,fun q => ⟨inj.1.output_mem_of_pairMember pk,(read k).mpr
-      ⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩
+    refine (es k).trans ⟨?_,fun q => ⟨inj.1.output_mem_of_pairMember pk,⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩
     intro h
-    obtain_dep ⟨p',_,p'k,q⟩ := (read k).mp h.2
+    obtain_dep ⟨p',_,p'k,q⟩ := h.2
     exact inj.2 p' p k p'k pk ▸ q
   · intro S₀
-    let ρ : Env M 9 := ⟨fun i => [ω,o,A,S₀,ζ,ν,τ,D,h].get i,fun _ => ω⟩
-    let φ : UnarySchema 9 := { code := closedₛ (td_node_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest) }
-    have sat k : φ.denote ρ k ↔ Td_node_bit_d Z ω o A S₀ ζ ν τ D h k := readₛ td_node_bit_sat_l Z ..
-    obtain_dep ⟨N,ns⟩ := ZF.separation_exists_d Z φ ρ ω
+    obtainₛ N, ns := ⟪k ∈ ω | Td_node_bit_d(ω, o, A, S₀, ζ, ν, τ, D, h, k)⟫
     refine ⟨N,fun k hk => ((ns k).mp hk).1,fun p k pk => (ns k).trans ⟨?_,fun q =>
-      ⟨inj.1.output_mem_of_pairMember pk,(sat k).mpr ⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩⟩
+      ⟨inj.1.output_mem_of_pairMember pk,⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩⟩
     intro h
-    obtain_dep ⟨p',_,p'k,q⟩ := (sat k).mp h.2
+    obtain_dep ⟨p',_,p'k,q⟩ := h.2
     exact inj.2 p' p k p'k pk ▸ q
 
 /-- 较长运行的节点检验只依赖含该阶段的有界历史及长度 n+1 的实词。 -/
-theorem td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ s y T Q G E B : M.Domain}
+theoremₛ td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ s y T Q G E B : M.Domain}
     {v : Fin 66 → M.Domain}
     (states : M.IsSetInjectionFromTo I ζ C ω) (objects : M.IsSetInjectionFromTo I ν V ω)
     (words : M.IsSetInjectionFromTo I τ F ω)
@@ -137,13 +129,12 @@ theorem td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ s y
       (it_prefix_check_iff_l Z ..).mpr test₀⟩
 
 /-- 较长运行的边检验只读取包含目标阶段的有界历史。 -/
-theorem td_link_query_iff_l {ω C V ζ ν p u w σ i j k l s a b T Q G E : M.Domain}
-    {v : Fin 66 → M.Domain}
-    (states : M.IsSetInjectionFromTo I ζ C ω) (objects : M.IsSetInjectionFromTo I ν V ω)
-    (pack : Rt_tuple_d (fun h : Fin 5 => [σ,i,j,k,l].get h) p) (tv : Rt_tuple_d v s)
-    (history : Rd_entry_d s σ ζ) (av : Rd_entry_d a k ν) (bv : Rd_entry_d b l ν)
+theoremₛ td_link_query_iff_l {ω C V ζ ν p u w σ i j k l s a b T Q G E}
+    {v}
+    (states objects)
+    (pack : Rt_tuple_d (fun h : Fin 5 => [σ,i,j,k,l].get h) p) (tv history) (av : Rd_entry_d a k ν) (bv : Rd_entry_d b l ν)
     (uo : KPair_d M u i a) (wo : KPair_d M w j b) (hj : M.mem j (v 6))
-    (cut : Td_history_cut_d T Q G E v) : Td_link_query_d Z ζ ν p ↔ It_prefix_link_d Z Q G u w := by
+    (cut) : Td_link_query_d Z ζ ν p ↔ It_prefix_link_d Z Q G u w := by
   have step (Q₀ G₀ Q₁ G₁ : M.Domain) (hq : ∀ c, Rd_entry_d j c Q₀ → Rd_entry_d j c Q₁)
       (hg : ∀ f, It_map_d G₀ i j f → It_map_d G₁ i j f) (link : It_prefix_link_d Z Q₀ G₀ u w) :
       It_prefix_link_d Z Q₁ G₁ u w := by

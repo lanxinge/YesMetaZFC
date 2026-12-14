@@ -19,12 +19,12 @@ variable {L : Structure.{0,0,0,u} τ} {Γ Δ : SortContext τ}
 local_alias "M" => Z2.reduct_m L
 local_alias "D" => Z2.num_l L
 
-private theorem set_slot_m {k} (t : Term τ (slots_m k) Δ S) : ∃ i : Variable Δ S, t = .fvar i := by
+private theoremₛ set_slot_m {k} (t : Term τ (slots_m k) Δ S) : ∃ i : Variable Δ S, t = .fvar i := by
   match t with
   | .bvar v => exact (no_set_m k v).elim
   | .fvar v => exact ⟨v, rfl⟩
 
-private theorem subst_arith_m {Γ Δ A B : SortContext τ} (φ : Formula τ Γ Δ) (ok : arith_m φ)
+private theoremₛ subst_arith_m {Γ Δ A B} (φ : Formula τ Γ Δ) (ok : arith_m φ)
     (b : VariableSubstitution τ Γ A B) (f : VariableSubstitution τ Δ A B) : arith_m (φ.substituteMapped b f) := by
   induction φ generalizing A B with
   | falsum | truth | rel | equal => rfl
@@ -37,7 +37,7 @@ private theorem subst_arith_m {Γ Δ A B : SortContext τ} (φ : Formula τ Γ �
 variable (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m)
 include h
 
-private theorem truth_set_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) (ok : arith_m φ) :
+private theoremₛ truth_set_m {Γ Δ} (φ ok) :
     ∀ (k : Nat) (e : Γ = slots_m k) (η : Env L [] Δ),
       Represents_d (fun a : Assignment L (slots_m k) => (e ▸ φ).satisfies ⟨a, η.freeVal⟩) := by
   induction φ with
@@ -89,7 +89,7 @@ private theorem truth_set_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) (ok
       intro a
       exact Classical.not_exists_not
 
-theorem comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η : Env L [] Δ) :
+theoremₛ comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η : Env L [] Δ) :
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n) := by
   obtain_dep ⟨Y, hy⟩ := truth_set_m h φ.abstractFreeTop (subst_arith_m φ ok _ _) 1 rfl η
   let p : OpenFormula τ [N,S] := .existsE N (.conj
@@ -112,7 +112,7 @@ theorem comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η : 
 
 omit h in
 /-- 加入 Σ⁰₁ 理解后，每个模型都满足全部算术理解及集合归纳。 -/
-theorem models_iff_m : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m ↔ Theory.Models L Logic.Arithmetic.ACA0.theory_m := by
+theoremₛ models_iff_m : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m ↔ Theory.Models L Logic.Arithmetic.ACA0.theory_m := by
   constructor
   · intro hs θ ht
     cases ht with
@@ -128,7 +128,7 @@ theorem models_iff_m : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m 
     exact (Logic.Arithmetic.RCA0.SigmaComp.aca_derives_m ht).sound ha Env.empty
 
 omit h in
-theorem derives_iff_m {Γ : Context τ Δ} {φ : OpenFormula τ Δ} :
+theoremₛ derives_iff_m {Γ : Context τ Δ} {φ : OpenFormula τ Δ} :
     Derives Logic.Arithmetic.RCA0.SigmaComp.theory_m Γ φ ↔ Derives Logic.Arithmetic.ACA0.theory_m Γ φ :=
   Z2.derives_iff_models_m (fun _ => models_iff_m)
 

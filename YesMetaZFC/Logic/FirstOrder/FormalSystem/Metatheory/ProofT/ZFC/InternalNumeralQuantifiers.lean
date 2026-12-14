@@ -9,11 +9,11 @@ set_option autoImplicit false
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem membership_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ membership_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (left right : SetTerm bound free) :
     (Formula.rel RelationSymbol.membership (.cons left (.cons right .nil))).satisfies env ↔ mem 𝒩 (left.eval env) (right.eval env) := Iff.rfl
 
-theorem signed_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ signed_satisfies .. (env)
     (truth : SetFormula bound free) (code : SetTerm bound free) :
     (ObjectNumeralReflection.signed ReducedProofPresentation.presentation.graph truth code).satisfies env ↔
       (truth.satisfies env → ReducedProofCodeSemantics.ProvableCode 𝒩 (code.eval env)) ∧
@@ -21,7 +21,7 @@ theorem signed_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
   simp only [ObjectNumeralReflection.signed, Formula.satisfies, ReducedProofCodeSemantics.provableCode_satisfies,
     PureSourceCoding.node_eval, List.map_cons, List.map_nil]
 
-theorem forallNumeral_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ forallNumeral_satisfies .. (env)
     (input : SetTerm bound free) (body : SetFormula bound (.set :: free)) :
     (ObjectNumeralReflection.forallNumeral input body).satisfies env ↔
       ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) named →
@@ -30,15 +30,14 @@ theorem forallNumeral_satisfies {bound free : SetContext} (env : Env 𝒩 bound 
     Formula.satisfies, PureSourceNumeralSyntax.satisfies, Term.eval_weakenFree, and_imp]
   rfl
 
-theorem forallNatural_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
-    (body : SetFormula bound (.set :: free)) :
+theoremₛ forallNatural_satisfies .. (env body) :
     (ObjectNumeralReflection.forallNatural body).satisfies env ↔
       ∀ input, mem 𝒩 input (w 𝒩) → body.satisfies (env.pushFree input) := by
   simp only [ObjectNumeralReflection.forallNatural, Formula.satisfies_forallFreeTop, Formula.satisfies]
   rfl
 
 /-- 对任意有限自由上下文统一关闭并重新开放，不按元数重复全称消去。 -/
-theorem source_complete {free : SetContext} (body : SetOpenFormula free)
+theoremₛ source_complete {free} (body : SetOpenFormula free)
     (h : ∀ (𝒩 : Structure.{0,0,0,0} signature), Theory.Models 𝒩 intrinsic_zfc_theory →
       ∀ env : Env 𝒩 [] free, body.satisfies env) : Derives intrinsic_zfc_theory [] body := by
   apply Metatheory.Derives.forall_close_open

@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.KP.Kuratowski
 import YesMetaZFC.SetTheory.KP.Natural
-import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Types.Embedding
@@ -22,17 +22,17 @@ set_predicate Tr_tag_check_d / tr_tag_m (i p) in M satisfies tr_tag_read_l :=
   ⟪∃ a ∈ p, ∃ x ∈ a, kpair0_sat_l(p, i, x)⟫
 
 
-theorem tr_tag_delta_l {d} (i p : Term d) : (tr_tag_m i p).IsDelta0 :=
+theoremₛ tr_tag_delta_l {d} (i p : Term d) : (tr_tag_m i p).IsDelta0 :=
   .existsMem _ (.existsMem _ (kpair0_delta_l ..))
 
-theorem tr_tag_sat_l (hE : Extensional M) {d} (ρ : Env M d) (i p : Term d) :
+theoremₛ tr_tag_sat_l (hE : Extensional M) .. (ρ : Env M d) (i p) :
     Formula.satisfies ρ (tr_tag_m i p) ↔ Tr_tag_d (i.eval ρ) (p.eval ρ) := by
   simp (disch := assumption) only [tr_tag_read_l (M := M), Tr_tag_check_d]
   exact ⟨fun ⟨_, _, x, _, h⟩ => ⟨x, h⟩, fun ⟨x, h⟩ => by
     obtain_dep ⟨a, ha, hx⟩ := (kpair_union_l M h x).mpr (Or.inr rfl)
     exact ⟨a, ha, x, hx, h⟩⟩
 
-theorem Tr_tag_d.unique_l {i j p : M.Domain} (h : Tr_tag_d i p) (g : Tr_tag_d j p) : i = j := by
+theoremₛ Tr_tag_d.unique_l {i j p : M.Domain} (h : Tr_tag_d i p) (g : Tr_tag_d j p) : i = j := by
   obtain_dep ⟨x, hx⟩ := h
   obtain_dep ⟨y, hy⟩ := g
   exact (kpair_injective_l M hx hy).1
@@ -48,21 +48,21 @@ set_predicate Tr_step_check_d / tr_step_m (p q) in M satisfies tr_step_read_l :=
   ⟪∃ a ∈ p, ∃ i ∈ a, ∃ b ∈ q, ∃ j ∈ b, tr_tag_sat_l(i, p) ∧ tr_tag_sat_l(j, q) ∧ KP.succ0_sat_l(j, i)⟫
 
 
-theorem tr_zero_delta_l {d} (p : Term d) : (tr_zero_m p).IsDelta0 :=
+theoremₛ tr_zero_delta_l .. (p) : (tr_zero_m p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (.forallMem _ .falsum) (tr_tag_delta_l ..)))
 
-theorem tr_step_delta_l {d} (p q : Term d) : (tr_step_m p q).IsDelta0 :=
+theoremₛ tr_step_delta_l {d} (p q : Term d) : (tr_step_m p q).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (tr_tag_delta_l ..) (.conj (tr_tag_delta_l ..) (KP.succ0_delta_l ..))))))
 
-theorem tr_zero_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Term d) :
+theoremₛ tr_zero_sat_l (hE) .. (ρ p) :
     Formula.satisfies ρ (tr_zero_m p) ↔ Tr_zero_d (p.eval ρ) := by
   simp (disch := assumption) only [tr_zero_read_l (M := M), Tr_zero_check_d]
   exact ⟨fun ⟨_, _, i, _, hi, hp⟩ => ⟨i, hi, hp⟩, fun ⟨i, hi, x, hp⟩ => by
     obtain_dep ⟨a, ha, hx⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
     exact ⟨a, ha, i, hx, hi, x, hp⟩⟩
 
-theorem tr_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p q : Term d) :
+theoremₛ tr_step_sat_l (hE) .. (ρ p q) :
     Formula.satisfies ρ (tr_step_m p q) ↔ Tr_step_d (p.eval ρ) (q.eval ρ) := by
   simp (disch := assumption) only [tr_step_read_l (M := M), Tr_step_check_d]
   exact ⟨fun ⟨_, _, i, _, _, _, j, _, hp, hq, hs⟩ => ⟨i, j, hp, hq, hs⟩,
@@ -71,12 +71,12 @@ theorem tr_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p q : Term d) :
       obtain_dep ⟨b, hb, hj⟩ := (kpair_union_l M hq j).mpr (Or.inl rfl)
       exact ⟨a, ha, i, hi, b, hb, j, hj, ⟨x, hp⟩, ⟨y, hq⟩, hs⟩⟩
 
-theorem tr_zero_iff_l (hE : Extensional M) {e p} (he : ∀ x, ¬ M.mem x e) :
+theoremₛ tr_zero_iff_l (hE) {e p} (he : ∀ x, ¬ M.mem x e) :
     Tr_zero_d p ↔ Tr_tag_d e p := by
   refine ⟨fun ⟨i, hi, hp⟩ => ?_, fun h => ⟨e, he, h⟩⟩
   exact hE.eq_of_same_members i e (fun x => iff_of_false (hi x) (he x)) ▸ hp
 
-theorem tr_step_iff_l (hE : Extensional M) {i j p q} (hp : Tr_tag_d i p) (hs : M.SuccessorOf j i) :
+theoremₛ tr_step_iff_l (hE) {i j p q} (hp : Tr_tag_d i p) (hs : M.SuccessorOf j i) :
     Tr_step_d p q ↔ Tr_tag_d j q := by
   refine ⟨fun ⟨a, b, ha, hb, ht⟩ => ?_, fun hq => ⟨i, j, hp, hq, hs⟩⟩
   have eq := ha.unique_l hp; subst a
@@ -91,12 +91,12 @@ set_predicate Tr_roles_check_d / tr_roles_m (k f) in M using I satisfies tr_role
   ⟪∀ i ∈ k, ∀ j p, KP.succ0_sat_l(j, i) → Formula.satisfies_orderedPairMem_iff(j, p, f) → tr_tag_sat_l(i, p)⟫
 
 
-theorem tr_roles_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k f : Term d) :
+theoremₛ tr_roles_sat_l (hE) .. (ρ) (k f : Term d) :
     Formula.satisfies ρ (tr_roles_m (𝒞 := 𝒞) k f) ↔ Tr_roles_d I (k.eval ρ) (f.eval ρ) := by
   simp (disch := assumption) only [tr_roles_read_l (M := M) (I := I), Tr_roles_check_d, Tr_roles_d]
   exact ⟨fun h i j p hi => h i hi j p, fun h i hi j p => h i j p hi⟩
 
-theorem tr_roles_last_l (hE : Extensional M) {k l f q} (hs : M.SuccessorOf l k)
+theoremₛ tr_roles_last_l (hE) {k l f q} (hs : M.SuccessorOf l k)
     (hf : M.IsSetFunction I f) (hq : M.PairMember I l q f) :
     Tr_roles_d I l f ↔ Tr_roles_d I k f ∧ Tr_tag_d k q := by
   constructor
@@ -131,7 +131,7 @@ set_predicate Tr_prog_d / tr_prog_m (ω k m G u) in M using I :=
   ⟪∀ c X R E f, str_mdl(c, X, R) → str_trans(X) → str_space(E, ω, X) → f ∈ E →
     (str_sat(X, R, E, G, m, u, f) ↔ str_roles(k, f))⟫
 
-theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega ω) (hk : M.mem k ω) :
+theoremₛ tr_roles_build_l (hZF : M.Models ZF) {ω k} (hω : M.IsOmega ω) (hk : M.mem k ω) :
     ∃ a m G u, Sformula_d I ω a m G u ∧ ∀ c X R f,
       Smem_d I c X R → M.TransitiveSet X → M.IsSetFunctionFromTo I f ω X →
         (Satisfies_d I ω c a f ↔ Tr_roles_d I k f) := by
@@ -199,7 +199,7 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
   obtain_dep ⟨a, ha⟩ := I.total G u
   have form : Sformula_d I ω a m G u := ⟨ha, hG, hu⟩
   refine_pack ⟨a, m, G, u, form, fun c X R f model trans fn => ?_⟩
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   exact (satisfies_decode_l I hZF.1 model.1 form hE).trans (all c X R E f model trans hE ((hE f).mpr fn))
 
 end YesMetaZFC.SetTheory.Internal
@@ -215,20 +215,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tt_roles_query_l {ω n k U D : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
+theoremₛ tt_roles_query_l {ω n k U D} (hω : M.IsOmega ω) (hn : M.mem n ω)
     (hk : M.mem k n) (pool : Tt_pool_d I ω n U D) : ∃ p, M.mem p D ∧
       ∀ c X R s δ t, Smem_d I c X R → M.TransitiveSet X →
         Tt_realized_d I ω c X R n s δ U D t → (M.mem p t ↔ Tr_roles_d I k s) := by
   -- 恒等名字列把原元组直接作为参数，不向常量池加入内部标签列。
   obtain_dep ⟨N, E, names, seq, prod⟩ := pool
-  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
-  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i j : φ.denote ρ i j ↔ j = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨e, fn, column⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
-    (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
-    (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
-    (fun i j hi hj => ((sat i j).mp hj).symm ▸ (names i).mpr (Or.inl hi))
-  have col i j : M.PairMember I i j e ↔ M.mem i n ∧ j = i := (column i j).trans (and_congr Iff.rfl (sat i j))
+  obtainₛ e, fn, column := ⟪i ∈ n ↦ j ∈ N | j = i⟫ using I
+  case bound => exact fun i j hi hj => hj.symm ▸ (names i).mpr (Or.inl hi)
+  have col i j : M.PairMember I i j e ↔ M.mem i n ∧ j = i := column i j
   obtain_dep ⟨a, m, G, u, form, guard⟩ := tr_roles_build_l I hZF hω (hω.transitive (ZF.modelsKP hZF) n hn k hk)
   obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
   obtain_dep ⟨p, hp⟩ := (I).total z e

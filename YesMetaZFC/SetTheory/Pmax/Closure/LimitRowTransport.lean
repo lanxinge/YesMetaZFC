@@ -12,8 +12,8 @@ local_alias "I" => kp_pair_l K
 
 /-- 大行的极限腿把原小行的成员关系、理想迹、计数图和档案一同送入传递极限。
     小行的理想像由两腿在原小行上的逐点一致性确定。 -/
-theorem Cl_limit_row_table_d.limit_link_l
-    {ω Ω z δ a E F N J X i l Y W L U β a' Y' W' d V g f : M.Domain}
+theoremₛ Cl_limit_row_table_d.limit_link_l
+    {ω Ω z δ a E F N J X i l Y W L U β a' Y' W' d V g f}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (il : M.mem i l) (iy : Rd_entry_d i Y N) (iL : Rd_entry_d i L J)

@@ -22,23 +22,20 @@ structure Rq_proj_pool_d (ω A P Q U D G V : M.Domain) : Prop where
   row : ∀ k E, Rd_entry_d k E G → Rq_proj_row_d ω A P Q U k E
 
 /-- 将所有有限见证词和同维原超滤配对，在地面一次构造其实际推前图。 -/
-theorem rq_proj_pool_l (CM : M.Models ZFC)
-    {ω A P Q U : M.Domain} (hw : M.IsOmega ω) (smallA : M.CardinalLessOrEqual I A ω)
+theoremₛ rq_proj_pool_l (CM : M.Models ZFC)
+    {ω A P Q U} (hw : M.IsOmega ω) (smallA : M.CardinalLessOrEqual I A ω)
     (smallU : M.CardinalLessOrEqual I U ω) :
     ∃ D G V, Rq_proj_pool_d ω A P Q U D G V ∧ M.CardinalLessOrEqual I V ω := by
   obtain_dep ⟨L,space⟩ := ZF.fseq_space_exists_l I Z hw A
-  obtain_dep ⟨B,prod⟩ := ZF.exists_cartesianProduct Z I L U
+  obtainₛ B, prod := ⟪L × U⟫ using I
   have smallB := ZF.countable_product_l I Z hw (ZF.countable_fseq_l I Z hw smallA space) smallU prod
   let ρ : Env M 5 := ⟨fun i => [U,Q,P,A,ω].get i,fun _ => ω⟩
   let φ : BinarySchema 5 := {
     code := closedₛ rq_proj_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ψ : UnarySchema 5 := {code := .existsE φ.code}
   have sat k E : φ.denote ρ k E ↔ Rq_proj_row_d ω A P Q U k E := readₛ rq_proj_row_sat_l Z.1 ..
-  have ask k : ψ.denote ρ k ↔ ∃ E, Rq_proj_row_d ω A P Q U k E :=
-    exists_congr (sat k)
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ρ B
+  obtainₛ D, sep := ⟪k ∈ B | ∃ E, Rq_proj_row_d(ω, A, P, Q, U, k, E)⟫
   have domain k : M.mem k D ↔ ∃ E, Rq_proj_row_d ω A P Q U k E := by
-    refine (sep k).trans ((and_congr_right fun _ => ask k).trans ⟨And.right,?_⟩)
+    refine (sep k).trans (⟨And.right,?_⟩)
     intro h
     obtain_dep ⟨E,n,nw,t,μ,X,Y,f,kt,tU,ft,rest⟩ := h
     exact_pack ⟨(prod k).mpr ⟨t,(space t).mpr ⟨n,nw,fn0_function_l K ft⟩,μ,tU,kt⟩,
@@ -46,27 +43,27 @@ theorem rq_proj_pool_l (CM : M.Models ZFC)
   obtain_dep ⟨J,G,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ D (fun k dk => by
     obtain_dep ⟨E,h⟩ := (domain k).mp dk
     exact ⟨E,(sat k E).mpr h⟩)
-  obtain_dep ⟨V,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
+  obtainₛ V, range := ⟪ranₛ(G)⟫
   have F : M.IsSetFunctionFromTo I G D V :=
     ⟨fn.1,fn.2.1,fun k hk => (fn.2.2 k hk).imp fun E h => ⟨(range E).mpr ⟨k,h.2⟩,h.2⟩⟩
   have sur : M.IsSetSurjectiveOnto I G D V := fun E h => ((range E).mp h).imp fun k hk =>
     ⟨F.input_mem_of_pairMember hk,hk⟩
   obtain_dep ⟨a,ai⟩ := ZFC.surjection_bound_l I CM F sur
-  obtain_dep ⟨b,bi⟩ := ZF.exists_inclusionInjection Z I (source := D) (target := B) (fun k dk => ((sep k).mp dk).1)
+  obtainₛ b, bi := ⟪D ↪ B⟫ using I via (fun k dk => ((sep k).mp dk).1)
   obtain_dep ⟨c,ci⟩ := smallB
-  obtain_dep ⟨d,di⟩ := ZF.exists_compositionInjection Z I bi ci
+  obtainₛ d, di := ⟪c ∘ b⟫ via bi, ci
   have count := ZF.exists_compositionInjection Z I ai di
   exact ⟨D,G,V,⟨domain,fn0_of_function_l K F,range,fun k E h => (sat k E).mp (read k E h)⟩,count⟩
 
 /-- 在指定有限见证词上读取原超滤的唯一维数，并得到同一来源的实际推前。 -/
-theorem Rq_proj_pool_d.tag_l {ω A P Q U D G V n t μ X k : M.Domain}
+theoremₛ Rq_proj_pool_d.tag_l {ω A P Q U D G V n t μ X k}
     (p : Rq_proj_pool_d ω A P Q U D G V) (prod : M.IsCartesianProduct I Q A P)
     (nw : M.mem n ω) (tag : Fn0_d n A t) (μU : M.mem μ U)
     (words : M.IsFunctionSpace I X n P) (ultra : FilterZF.Maximal_d (ℳ := M) X μ)
     (key : KPair_d M k t μ) :
     ∃ E Y f, Rd_entry_d k E G ∧ M.IsFunctionSpace I Y n Q ∧
       Td_tag_map_d t n Q X Y f ∧ Ed_push_d X Y μ f E := by
-  obtain_dep ⟨Y,yY⟩ := ZF.exists_functionSpace Z I n Q
+  obtainₛ Y, yY := ⟪n ⟶ Q⟫ using I
   obtain_dep ⟨f,hf⟩ := td_tag_map_l Z prod tag words yY
   obtain_dep ⟨E,he,_⟩ := ed_push_measure_l Z ultra hf.2
   have kD := (p.domain k).mpr ⟨E,n,nw,t,μ,X,Y,f,key,μU,tag,(rq_words_l Z).mpr words,
@@ -83,8 +80,8 @@ theorem Rq_proj_pool_d.tag_l {ω A P Q U D G V n t μ X k : M.Domain}
 
 include Z in
 /-- 推前池中没有额外的维数或额外的完备度要求。 -/
-theorem Rq_proj_pool_d.complete_l {ω A P Q U D G V κ : M.Domain}
-    (p : Rq_proj_pool_d ω A P Q U D G V) (pool : Rq_complete_pool_d ω P κ U) :
+theoremₛ Rq_proj_pool_d.complete_l {ω A P Q U D G V κ}
+    (p) (pool : Rq_complete_pool_d ω P κ U) :
     Rq_complete_pool_d ω Q κ V := by
   intro E eV
   obtain_dep ⟨k,kE⟩ := (p.range E).mp eV
@@ -125,7 +122,7 @@ private set_predicate Rq_proj_test_d / rq_proj_test_m (A t N G L E P Q n B) in M
 
 /-- 用同一个池按见证实数的逐层前缀推前。
     原塔的前缀律直接给新塔的前缀律，任意新测试列沿同一标签映射拉回。 -/
-theorem Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t : M.Domain}
+theoremₛ Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t}
     (pool : Rq_proj_pool_d ω A P Q U D G V) (prod : M.IsCartesianProduct I Q A P)
     (hw : M.IsOmega ω) (ft : Fn0_d ω A t) (old : Fn0_d ω U N)
     (arity : ∀ n μ, Rd_entry_d n μ N → ∃ X, Rq_words_d n P X ∧ FilterZF.Maximal_d (ℳ := M) X μ)
@@ -144,28 +141,28 @@ theorem Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t : M.Dom
         ∃ a, Fn0_d ω Q a ∧ ∀ n B, Rd_entry_d n B E →
           ∃ r, M.mem r B ∧ Fn0_d n Q r ∧ M.MemberSubset r a := by
   let tf := fn0_function_l K ft
-  let ρ : Env M 4 := ⟨fun i => [G,N,t,A].get i,fun _ => t⟩
-  let φ : BinarySchema 4 := {code := closedₛ rq_proj_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat n E : φ.denote ρ n E ↔ Rq_proj_at_d A t N G n E := readₛ rq_proj_at_sat_l Z.1 ..
-  obtain_dep ⟨L,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := V)
-    (fun n nw => by
-      obtain_dep ⟨s,fs,st,_⟩ := ds_prefix_l I Z hw tf nw
-      obtain_dep ⟨μ,μU,nμ⟩ := old.2.1 n nw
-      obtain_dep ⟨X,wX,uX⟩ := arity n μ nμ
-      obtain_dep ⟨k,key⟩ := (I).total s μ
-      obtain_dep ⟨E,_,_,kE,_,_,_⟩ := pool.tag_l Z prod nw (fn0_of_function_l K fs) μU ((rq_words_l Z).mp wX) uX key
-      exact ⟨E,(sat n E).mpr ⟨s,μ,k,fn0_of_function_l K fs,(ds_restrict_iff_l I fs tf.1).mp st,nμ,key,kE⟩⟩)
-    (fun n _ E F e f => by
-      obtain_dep ⟨s,μ,k,fs,st,nμ,key,kE⟩ := (sat n E).mp e
-      obtain_dep ⟨s',μ',k',fs',st',nμ',key',kF⟩ := (sat n F).mp f
-      obtain rfl := ((ds_restrict_iff_l I (fn0_function_l K fs') tf.1).mpr st').eq Z.1
-        ((ds_restrict_iff_l I (fn0_function_l K fs) tf.1).mpr st)
-      obtain rfl := (fn0_function_l K old).1.2 n μ μ' nμ nμ'
-      exact (fn0_function_l K pool.function).1.2 k E F kE (kpair_unique_l M Z.1 key' key ▸ kF))
-    (fun n E _ h => by
-      obtain_dep ⟨_,_,k,_,_,_,_,kE⟩ := (sat n E).mp h
-      exact (pool.range E).mpr ⟨k,kE⟩)
-  have read n E (nE : Rd_entry_d n E L) := (sat n E).mp ((graph n E).mp nE).2
+  obtainₛ L, fn, graph := ⟪n ∈ ω ↦ E ∈ V | Rq_proj_at_d(A, t, N, G, n, E)⟫ using I
+  case total =>
+    intro n nw
+    obtain_dep ⟨s,fs,st,_⟩ := ds_prefix_l I Z hw tf nw
+    obtain_dep ⟨μ,μU,nμ⟩ := old.2.1 n nw
+    obtain_dep ⟨X,wX,uX⟩ := arity n μ nμ
+    obtain_dep ⟨k,key⟩ := (I).total s μ
+    obtain_dep ⟨E,_,_,kE,_,_,_⟩ := pool.tag_l Z prod nw (fn0_of_function_l K fs) μU ((rq_words_l Z).mp wX) uX key
+    exact ⟨E,⟨s,μ,k,fn0_of_function_l K fs,(ds_restrict_iff_l I fs tf.1).mp st,nμ,key,kE⟩⟩
+  case unique =>
+    intro n _ E F e f
+    obtain_dep ⟨s,μ,k,fs,st,nμ,key,kE⟩ := e
+    obtain_dep ⟨s',μ',k',fs',st',nμ',key',kF⟩ := f
+    obtain rfl := ((ds_restrict_iff_l I (fn0_function_l K fs') tf.1).mpr st').eq Z.1
+      ((ds_restrict_iff_l I (fn0_function_l K fs) tf.1).mpr st)
+    obtain rfl := (fn0_function_l K old).1.2 n μ μ' nμ nμ'
+    exact (fn0_function_l K pool.function).1.2 k E F kE (kpair_unique_l M Z.1 key' key ▸ kF)
+  case bound =>
+    intro n E _ h
+    obtain_dep ⟨_,_,k,_,_,_,_,kE⟩ := h
+    exact (pool.range E).mpr ⟨k,kE⟩
+  have read n E (nE : Rd_entry_d n E L) := ((graph n E).mp nE).2
   have data n E (nE : Rd_entry_d n E L) :
       ∃ s μ X Y f, Fn0_d n A s ∧ M.MemberSubset s t ∧ Rd_entry_d n μ N ∧ Rq_words_d n P X ∧
         Rq_words_d n Q Y ∧ Td_tag_map_d s n Q X Y f ∧ Ed_push_d X Y μ f E := by

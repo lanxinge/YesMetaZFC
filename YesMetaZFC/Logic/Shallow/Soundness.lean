@@ -13,36 +13,34 @@ universe u v w x
 
 open _root_.YesMetaZFC.Logic.FirstOrder
 
-theorem term_value_eval_m {σ : Signature.{u, v, w}}
+theoremₛ term_value_eval_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (view : TermView M bound free sort) :
     ∀ env, view.value env = view.deep.eval env :=
   view.sound
 
-theorem formula_sat_iff_m {σ : Signature.{u, v, w}}
+theoremₛ formula_sat_iff_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ}
     {bound free : SortContext σ} (view : FormulaView M bound free) :
     ∀ env, view.prop env ↔ Formula.satisfies env view.deep :=
   view.sound
 
-theorem bridge_sound_m {σ : Signature.{u, v, w}}
+theoremₛ bridge_sound_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
     (result : BridgeResult M free) :
     ∀ env, result.prop env ↔ Formula.satisfies env result.deep :=
   result.sound
 
-theorem deep_valid_of_shallow_m {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (result : BridgeResult M free)
+theoremₛ deep_valid_of_shallow_m ..
+    (result)
     (hValid : ∀ env, result.prop env) :
     ∀ env : Env M [] free, Formula.satisfies env result.deep := by
   intro env
   balance [Iff.mp, result.sound, hValid]
 
-theorem shallow_valid_of_deep_m {σ : Signature.{u, v, w}}
-    {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
-    (result : BridgeResult M free)
+theoremₛ shallow_valid_of_deep_m ..
+    (result)
     (hValid : ∀ env : Env M [] free,
       Formula.satisfies env result.deep) :
     ∀ env : Env M [] free, result.prop env := by

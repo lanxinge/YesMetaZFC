@@ -18,11 +18,11 @@ set_predicate Dj_stage0_d / dj_stage_m (D X U) in M using k, k.1 :=
     sf_ultra_sat_l(X, D, U) ∧ Dj_press_down_d(X, D, U) ∧
     (∀ x ∈ D, ∃ A, A ∈ U ∧ (∀ i ∈ A, x ∈ i))⟫
 
-theorem dj_stage0_iff_l {D X U : M.Domain} : Dj_stage0_d D X U ↔ Dj_stage_d D X U := by
+theoremₛ dj_stage0_iff_l {D X U : M.Domain} : Dj_stage0_d D X U ↔ Dj_stage_d D X U := by
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩,
     fun h => ⟨h.level, h.ordinal, h.index, h.ultra, h.normal, h.tails⟩⟩
 
-theorem dj_stage_read_l (k : M.Models KP) {n} (ρ : Env M n) (D X U : Term n) :
+theoremₛ dj_stage_read_l (k : M.Models KP) {n} (ρ : Env M n) (D X U : Term n) :
     Formula.satisfies ρ (dj_stage_m D X U) ↔ Dj_stage_d (D.eval ρ) (X.eval ρ) (U.eval ρ) :=
   (dj_stage_sat_l k ρ D X U).trans dj_stage0_iff_l
 
@@ -30,14 +30,14 @@ variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) in
 set_predicate Dj_stage_model_d / dj_stage_model_m (X U c A R) in M using I :=
   ⟪Ra_cut_d(U, X, A) ∧ Spred_d(c, X, A, R)⟫
 
-theorem dj_stage_model_exists_l (Z : M.Models ZF) {D X U : M.Domain} (h : Dj_stage_d D X U) :
+theoremₛ dj_stage_model_exists_l (Z : M.Models ZF) {D X U} (h : Dj_stage_d D X U) :
     ∃ c A R, Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨A, cut⟩ := ra_cut_exists_l k U X
   obtain_dep ⟨c, R, model⟩ := spred_exists_l (kp_pair_l k) Z ⟨D, h.index⟩ (fun x hx => (cut.1 x hx).1)
   exact ⟨c, A, R, cut, model⟩
 
-theorem Dj_stage_model_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M} (hE : Extensional M)
+theoremₛ Dj_stage_model_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M} (hE : Extensional M)
     {X U c A R d B S : M.Domain} (s : Dj_stage_model_d I X U c A R) (t : Dj_stage_model_d I X U d B S) :
     c = d ∧ A = B ∧ R = S := by
   have eq := ra_cut_unique_l hE s.1 t.1
@@ -51,7 +51,7 @@ set_predicate Dj_succ_d / dj_succ_m (D X U b Y V j) in M using hE :=
     Dj_collapse_pred_d(U, p, F, Y, V) ∧ Fn0_d(X, Y, j) ∧ rd_entry0_sat_l(D, b, j) ∧
     (∀ x y, rd_entry0_sat_l(x, y, j) ↔ x ∈ X ∧ Dj_real_const_d(D, p, F, x, y))⟫
 
-theorem Dj_succ_d.unique_l (Z : M.Models ZF) {D X U b Y V j b' Y' V' j' : M.Domain}
+theoremₛ Dj_succ_d.unique_l (Z) {D X U b Y V j b' Y' V' j' : M.Domain}
     (s : Dj_succ_d D X U b Y V j) (t : Dj_succ_d D X U b' Y' V' j') :
     b = b' ∧ Y = Y' ∧ V = V' ∧ j = j' := by
   let k := ZF.modelsKP Z
@@ -69,7 +69,7 @@ theorem Dj_succ_d.unique_l (Z : M.Models ZF) {D X U b Y V j b' Y' V' j' : M.Doma
   exact ⟨(fn0_function_l k fn).1.2 D b b' db db', rfl, eV, rfl⟩
 
 /-- 良基原商的唯一后继同时提供带谓词初等映射。 -/
-theorem dj_succ_of_wf_l (Z : M.Models ZF) {D X U R c G p C T : M.Domain} (s : Dj_stage_d D X U)
+theoremₛ dj_succ_of_wf_l (Z) {D X U R c G p C T} (s : Dj_stage_d D X U)
     (raw : Dj_raw_d D X U R c G p C T) (wf : Wf_rel_d C T) :
     ∃ b Y V j, Dj_succ_d D X U b Y V j ∧ Dj_stage_d b Y V ∧ M.mem D b ∧
       (∀ x, M.mem x D → Rd_entry_d x x j) ∧
@@ -82,7 +82,7 @@ theorem dj_succ_of_wf_l (Z : M.Models ZF) {D X U R c G p C T : M.Domain} (s : Dj
     exact fn0_of_function_l k m.inject.1
   exact ⟨b, Y, V, j, ⟨R, G, c, p, C, T, F, raw, iso, pred, fn, db, graph⟩, stage, lt, fixed, A, cut, emb⟩
 
-theorem dj_succ_stage_l (Z : M.Models ZF) {D X U b Y V j : M.Domain}
+theoremₛ dj_succ_stage_l (Z) {D X U b Y V j}
     (s : Dj_stage_d D X U) (succ : Dj_succ_d D X U b Y V j) :
     Dj_stage_d b Y V ∧ M.mem D b ∧ (∀ x, M.mem x D → Rd_entry_d x x j) ∧
       ∃ A, Ra_cut_d U X A ∧ Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by
@@ -93,7 +93,7 @@ theorem dj_succ_stage_l (Z : M.Models ZF) {D X U b Y V j : M.Domain}
   exact props
 
 /-- 规范后继的坍塌前后，源临界点的实际子集完全相同。 -/
-theorem Dj_succ_d.subsets_l (Z : M.Models ZF) {D X U b Y V j A : M.Domain}
+theoremₛ Dj_succ_d.subsets_l (Z) {D X U b Y V j A}
     (next : Dj_succ_d D X U b Y V j) (stage : Dj_stage_d D X U)
     (sub : M.MemberSubset A D) : M.mem A X ↔ M.mem A Y := by
   obtain_dep ⟨a, oa, hX⟩ := stage.level
@@ -101,8 +101,8 @@ theorem Dj_succ_d.subsets_l (Z : M.Models ZF) {D X U b Y V j A : M.Domain}
   exact dj_preserve_subsets_l Z oa hX stage.ordinal stage.index stage.ultra stage.normal stage.tails
     raw.2.1 raw.2.2.1 ((rp_model0_iff_l (ZF.modelsKP Z)).mp raw.2.2.2) iso sub
 
-theorem dj_succ_arrow_l (Z : M.Models ZF) {D X U b Y V j c A R d B S : M.Domain}
-    (s : Dj_stage_d D X U) (succ : Dj_succ_d D X U b Y V j)
+theoremₛ dj_succ_arrow_l (Z) {D X U b Y V j c A R d B S}
+    (s : Dj_stage_d D X U) (succ)
     (src : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (dst : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y V d B S) :
     Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j src.2.1 dst.2.1 := by
@@ -121,8 +121,8 @@ variable (hE : Extensional M) in
 set_predicate Dj_succ_fail_d / dj_succ_fail_m (D X U) in M using hE :=
   ⟪∃ R G c p C T, Dj_raw_d(D, X, U, R, c, G, p, C, T) ∧ ¬ wf_rel_sat_l(C, T)⟫
 
-theorem dj_succ_disjoint_l (k : M.Models KP) {D X U b Y V j : M.Domain}
-    (succ : Dj_succ_d D X U b Y V j) (fail : Dj_succ_fail_d D X U) : False := by
+theoremₛ dj_succ_disjoint_l (k) ..
+    (succ) (fail : Dj_succ_fail_d D X U) : False := by
   obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := succ
   obtain_dep ⟨R', G', c', p', C', T', raw', n⟩ := fail
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := raw.unique_l k raw'
@@ -133,7 +133,7 @@ set_predicate Dj_succ_out_d / dj_succ_out_m (D X U r) in M using hE :=
   ⟪(∃ b Y V j t, Rd_triple_d(t, b, Y, V) ∧ kpair_sat_l(r, t, j) ∧ Dj_succ_d(D, X, U, b, Y, V, j)) ∨
     (Formula.satisfies_isEmpty_iff(r) ∧ Dj_succ_fail_d(D, X, U))⟫
 
-theorem Dj_succ_out_d.unique_l (Z : M.Models ZF) {D X U r s : M.Domain}
+theoremₛ Dj_succ_out_d.unique_l (Z) {D X U r s : M.Domain}
     (hr : Dj_succ_out_d D X U r) (hs : Dj_succ_out_d D X U s) : r = s := by
   let k := ZF.modelsKP Z
   rcases hr with ⟨b, Y, V, j, t, ht, rt, next⟩ | ⟨empty, fail⟩ <;>
@@ -146,7 +146,7 @@ theorem Dj_succ_out_d.unique_l (Z : M.Models ZF) {D X U r s : M.Domain}
   · exact Z.1.eq_of_same_members _ _ fun x => iff_of_false (empty x) (empty' x)
 
 /-- 每个实际单测度层都有唯一的后继结果。空记录精确表示原关系商不良基。 -/
-theorem dj_succ_out_total_l (Z : M.Models ZF) {D X U : M.Domain} (stage : Dj_stage_d D X U) :
+theoremₛ dj_succ_out_total_l (Z) .. (stage) :
     ∃ r, Dj_succ_out_d D X U r ∧ ∀ s, Dj_succ_out_d D X U s → s = r := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -162,7 +162,7 @@ theorem dj_succ_out_total_l (Z : M.Models ZF) {D X U : M.Domain} (stage : Dj_sta
     obtain ⟨t, ht⟩ := I.total b u
     obtain ⟨r, hr⟩ := I.total t j
     exact ⟨r, Or.inl ⟨b, Y, V, j, t, ⟨u, hu, ht⟩, hr, succ⟩⟩
-  · obtain ⟨e, he⟩ := KP.exists_empty k
+  · obtainₛ e, he := ⟪∅[M]⟫
     exact ⟨e, Or.inr ⟨he, R, G, c, p, C, T, raw, wf⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

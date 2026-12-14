@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 投影高度的层确实是原宏层的初段，允许投影等于原层的序数高度。 -/
-theorem ja_pr1_layer_l (Z : M.Models ZF) {ω A α c C ρ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ja_pr1_layer_l (Z : M.Models ZF) {ω A α c C ρ} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) :
     ∃ β B, M.IsOrdinal β ∧ M.MemberSubset β α ∧ M.MemberSubset B C ∧
@@ -47,13 +47,13 @@ def Ra_column_amen_d (B Q ρ : M.Domain) : Prop :=
   ∀ ξ, M.mem ξ ρ → ∀ t, M.mem t B → ∀ U W,
     Rd_fun_d .pair t t t U → Rd_fun_d .prod ξ U ξ W → ∀ V, Ra_cut_d Q W V → M.mem V B
 
-theorem Ra_closed_d.column_amen_l {B Q ρ : M.Domain}
+theoremₛ Ra_closed_d.column_amen_l {B Q ρ}
     (h : Ra_closed_d Q B) (low : M.MemberSubset ρ B) : Ra_column_amen_d B Q ρ := by
   intro ξ hξ t ht U W pair prod V cut
   balance [h.2, h.1, low]
 
-private theorem ra_r1_query_mem_l (Z : M.Models ZF) {ω A β B ρ x t j s b q : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B)
+private theoremₛ ra_r1_query_mem_l (Z) {ω A β B ρ x t j s b q}
+    (hw) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B)
     (xr : M.mem x ρ) (jw : M.mem j ω) (bw : M.mem b ω)
     (hs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ)
     (key : KPair_d M t j s) (tag : KPair_d M q x t) : M.mem q B := by
@@ -68,9 +68,7 @@ private theorem ra_r1_query_mem_l (Z : M.Models ZF) {ω A β B ρ x t j s b q : 
   have sb := rd_finite_seq_mem_l Z hw cl xb bw (hs.mono_target_l I sub)
   balance [cl .opair, rd_opair_value_l, Z.1, cl]
 
-theorem ra_r1_exists_l (Z : M.Models ZF) {ω A α c C ρ p Q : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (hQ : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q) :
+theoremₛ ra_r1_exists_l (Z) {ω A α c C ρ p Q} (hw oa hC sub hρ) (hQ : Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q) :
     ∃ β B d R, Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -85,10 +83,9 @@ theorem ra_r1_exists_l (Z : M.Models ZF) {ω A α c C ρ p Q : M.Domain} (hw : M
   exact ⟨β, B, d, R, ⟨ob, le, mul⟩, bc, hB, height, hQ, hs⟩
 
 /-- 归约结构中的实际对角边等价于原层中的 Σ₁ 查询。即使查询为假，其记录仍在载体内。 -/
-theorem Ra_r1_d.query_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R q t j s b a n F r i z x : M.Domain}
-    (hw : M.IsOmega ω) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
-    (xr : M.mem x ρ) (key : KPair_d M t j s) (tag : KPair_d M q x t)
-    (bw : M.mem b ω) (hs : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s b ρ)
+theoremₛ Ra_r1_d.query_l (Z) {ω A α c C ρ p β B Q d R q t j s b a n F r i z x}
+    (hw) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
+    (xr key tag bw hs)
     (iw : M.mem i ω) (idx : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) z i j)
     (num : Sc_num_d (kp_pair_l (ZF.modelsKP Z)) ω a z)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) :
@@ -102,8 +99,7 @@ theorem Ra_r1_d.query_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R q t j s b
   exact ((spred_read_l I k h.model q q).1.trans row).trans
     ((h.code.section_l Z hw key bw hs iw idx num ha).trans (and_iff_right xr))
 
-theorem Ra_p1_d.reduct_l (Z : M.Models ZF) {ω A α c C ρ p : M.Domain} (hw : M.IsOmega ω)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
+theoremₛ Ra_p1_d.reduct_l (Z) {ω A α c C ρ p} (hw oa hC sub)
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) :
     ∃ β B Q d S, Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S ∧ ¬ M.mem Q C := by
   obtain_dep ⟨Q, hQ, no⟩ := h.master_l Z hw oa hC sub

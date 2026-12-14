@@ -17,7 +17,7 @@ private set_predicate Ev_scale_next_d / ev_scale_next_m (ω N S R g) in M using 
       Ev_le_d(ω,f,g)⟫
 
 /-- 取严格递增的自然数函数。新行同时最终支配此前所有行与给定无界族的当前项。 -/
-theorem ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
+theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
     (kc : M.IsOrdinal κ) (hN : M.IsFunctionSpace I N ω ω) (hb : Ev_b_d I ω N κ) :
     ∃ F, M.IsSetFunctionFromTo I F κ N ∧
       (∀ i f, M.PairMember I i f F → Ev_incr_d I f) ∧
@@ -27,7 +27,7 @@ theorem ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
   let kp := ZF.modelsKP h
   obtain ⟨H,hN',unb,U,ui⟩ := hb.1
   obtain ⟨p,hp⟩ : ∃ p, M.mem p H := Classical.byContradiction (fun empty => by
-    obtain ⟨e,ee⟩ := ZF.exists_identityBijection h I ω
+    obtainₛ e, ee := ⟪idₛ(ω)⟫ using I
     exact unb ⟨e,(hN e).mpr ee.1.1,fun f hf => (empty ⟨f,hf⟩).elim⟩)
   obtain ⟨S,ss,back⟩ := ZF.injection_retract_l I h ui (fun _ => id) hp
   have wk := ev_b_gt_omega_l I h hw hN kc hb
@@ -40,15 +40,15 @@ theorem ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
     obtain ⟨p,ph,ip⟩ := ss.2.2 i ik
     have rf : M.IsSetFunctionFromTo I R i N := ⟨rs.1.2.1,rs.1.2.2,fun j hj =>
       ((rs.1.2.2 j).mp hj).imp (fun f jf => ⟨(rs.2 j hj f jf).elim fun r hf => ((sat r f).mp hf.2).1,jf⟩)⟩
-    obtain ⟨A,a⟩ := ZF.exists_range_of_setFunction h I rf.1 rf.2.1
+    obtainₛ A, a := ⟪ranₛ(R)⟫
     have ar : M.IsSetFunctionFromTo I R i A := ⟨rf.1,rf.2.1,fun j hj =>
       (rf.2.2 j hj).imp fun f jf => ⟨(a f).mpr ⟨j,jf.2⟩,jf.2⟩⟩
     have size := ZF.ordinal_image_bound_l I h (kc.mem ik)
       (ZF.exists_inclusionInjection h I (fun _ => id)) ar (fun f fa =>
         ((a f).mp fa).imp fun j jf => ⟨rf.input_mem_of_pairMember jf,jf⟩)
     obtain ⟨ℓ,lk,inf,_,il⟩ := ZF.common_cardinal_l I h kc wk wk ik
-    obtain ⟨V,v⟩ := KP.exists_singleton kp p
-    obtain ⟨B,b⟩ := KP.exists_unionOfTwo kp A V
+    obtainₛ V, v := ⟪{p}⟫
+    obtainₛ B, b := ⟪A ∪ V⟫
     have bs : M.CardinalLessOrEqual I B ℓ := by
       obtain ⟨f,fi⟩ := size
       obtain ⟨g,gi⟩ := il
@@ -95,8 +95,7 @@ theorem ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
 private set_predicate Ev_later_index_d / ev_later_index_m (i j) in M := ⟪i ∈ j⟫
 
 /-- 严格递增无界列在任意给定无限指标集上仍有一行共尾地超过给定界。 -/
-theorem ev_scale_on_l (Z : M.Models ZFC) {ω N κ F R h₀} (hw : M.IsOmega ω)
-    (hN : M.IsFunctionSpace I N ω ω) (ff : M.IsSetFunctionFromTo I F κ N)
+theoremₛ ev_scale_on_l (Z) {ω N κ F R h₀} (hw hN) (ff : M.IsSetFunctionFromTo I F κ N)
     (inc : ∀ ξ f, M.PairMember I ξ f F → Ev_incr_d I f)
     (unb : ∀ g, M.mem g N → ∃ ξ f, M.PairMember I ξ f F ∧ ¬ Ev_le_d I ω f g)
     (rw : M.MemberSubset R ω) (ri : ¬ Finite_d I ω R) (hf : M.IsSetFunctionFromTo I h₀ R ω) :
@@ -117,7 +116,7 @@ theorem ev_scale_on_l (Z : M.Models ZFC) {ω N κ F R h₀} (hw : M.IsOmega ω)
     exact nk (fun j jr => (wo.compare_eq_l h.1 iw (rw j jr)).elim
       (fun e => e ▸ ki.predecessor_mem) (fun a => a.elim
         (fun ij => (no ⟨j,jr,(sat i j).mpr ij⟩).elim) (fun ji => (ki j).mpr (Or.inl ji)))))
-  obtain ⟨g,gf,gr⟩ := ZF.exists_compositionFunction h I tf hf
+  obtainₛ g, gf, gr := ⟪h₀ ∘ T⟫ via tf, hf
   obtain ⟨ξ,f,ξf,ng⟩ := unb g ((hN g).mpr gf)
   have fω := (hN f).mp (ff.output_mem_of_pairMember ξf)
   refine ⟨ξ,f,ξf,fun k kw => ?_⟩

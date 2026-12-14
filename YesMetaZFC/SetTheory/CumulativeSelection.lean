@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.CumulativeRank
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 可定义非空类的最早层候选集合
 
@@ -21,7 +21,7 @@ set_predicate V_hits_d / v_hits_m[𝒞] (e:assign[k] α) in M using I, hE, φ :=
 
 end
 
-@[simp] theorem v_hits_closed_l (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α : Term n)
+@[simp] theoremₛ v_hits_closed_l (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α : Term n)
     (he : ∀ i, (e i).freeSupport = []) (hα : α.freeSupport = []) : (v_hits_m 𝒞 φ e α).FreeClosed := by
   simp -implicitDefEqProofs [v_hits_m, Definitional.Formula.FreeClosed, he, hα]
 
@@ -33,13 +33,13 @@ set_predicate V_min_d / v_min_m[𝒞] (e:assign[k] α S) in M using I, hE, φ :=
     ∀ β, v_hits_sat_l(e, β) → α ⊆ β⟫
 
 end
-@[simp] theorem v_min_closed_l (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α S : Term n)
-    (he : ∀ i, (e i).freeSupport = []) (hα : α.freeSupport = []) (hS : S.freeSupport = []) :
+@[simp] theoremₛ v_min_closed_l (𝒞 : OrderedPairConvention) .. (φ e) (α S : Term n)
+    (he hα) (hS : S.freeSupport = []) :
     (v_min_m 𝒞 φ e α S).FreeClosed := by
   simp -implicitDefEqProofs [v_min_m, Definitional.Formula.FreeClosed, he, hα, hS]
 
-theorem v_min_congr_l {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env M n} {η : Env M m}
-    (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) (α S) : V_min_d I φ ρ α S ↔ V_min_d I ψ η α S := by
+theoremₛ v_min_congr_l {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env M n} {η : Env M m}
+    (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) α S : V_min_d I φ ρ α S ↔ V_min_d I ψ η α S := by
   have go {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env M n} {η : Env M m}
       (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) (hs : V_min_d I φ ρ α S) : V_min_d I ψ η α S := by
     obtain_dep ⟨V, hV, hn, hS, hl⟩ := hs
@@ -50,22 +50,13 @@ theorem v_min_congr_l {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env 
 
 namespace ZF
 
-theorem v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n)
     (hne : ∃ x, φ.denote ρ x) : ∃ α S, V_min_d I φ ρ α S := by
   obtain_dep ⟨x, hx⟩ := hne
   obtain_dep ⟨γ, V, hV, hxV⟩ := v_cover_l I hZF x
-  obtain ⟨δ, hδ⟩ := KP.exists_successor (modelsKP hZF) γ
+  obtainₛ δ, hδ := ⟪succₛ(γ)⟫
   have hδo := KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hV) hδ
-  let e : Fin n → Term (n+1) := fun i => .bound ⟨i.val+1, by omega⟩
-  let θ : UnarySchema n := {
-    code := closedₛ[v_hits_closed_l _ _ _ _ (fun _ => rfl) rfl] v_hits_m 𝒞 φ e .newest }
-  have hθ β : θ.denote ρ β ↔ V_hits_d I φ ρ β := by
-    have he : (⟨fun i => (e i).eval (ρ.push β), (ρ.push β).free⟩ : Env M n) = ρ := by cases ρ; rfl
-    simp only [schema_read, θ, v_hits_sat_l I hZF.1, he]
-    rfl
-  obtain_dep ⟨A, hA'⟩ := separation_exists_d hZF θ ρ δ
-  have hA β : M.mem β A ↔ M.mem β δ ∧ V_hits_d I φ ρ β :=
-    (hA' β).trans (and_congr_right fun _ => hθ β)
+  obtainₛ A, hA := ⟪β ∈ δ | V_hits_d[φ] (ρ, β)⟫ using I
   obtain_dep ⟨α, hα, hLeast⟩ := hδo.wellOrder.least A (fun β hβ => ((hA β).mp hβ).1)
     ⟨γ, (hA γ).mpr ⟨hδ.predecessor_mem, V, hV, x, hxV, hx⟩⟩
   obtain_dep ⟨W, hW, y, hyW, hy⟩ := ((hA α).mp hα).2
@@ -82,7 +73,7 @@ theorem v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M 
   · exact of_le (Or.inr he)
   · exact of_le (hLeast β ((hA β).mpr ⟨hδo.transitive α ((hA α).mp hα).1 β he, U, hU, z, hzU, hz⟩))
 
-theorem v_min_unique_l (hZF : M.Models ZF) {n} {φ : UnarySchema n} {ρ : Env M n} {α S β T}
+theoremₛ v_min_unique_l (hZF) {n} {φ : UnarySchema n} {ρ : Env M n} {α S β T}
     (h : V_min_d I φ ρ α S) (h' : V_min_d I φ ρ β T) : α = β ∧ S = T := by
   obtain_dep ⟨V, hV, ⟨x, hx⟩, hS, hα⟩ := h
   obtain_dep ⟨W, hW, ⟨y, hy⟩, hT, hβ⟩ := h'

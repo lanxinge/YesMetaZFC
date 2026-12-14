@@ -14,13 +14,13 @@ set_predicate Cl_task_d / cl_task_m (X κ a p) in M using (Extensional M) :=
       (∀ x ∈ A, ∀ y ∈ κ, rd_entry0_sat_l(x,y,a) → y ∈ x) →
       ((∀ x ∈ p, x ∉ A) ∨ ∃ y ∈ κ, ∀ x ∈ p, x ∈ A ∧ rd_entry0_sat_l(x,y,a))⟫
 
-theorem cl_task_delta_l {n} (X κ a p : Term n) : (cl_task_m X κ a p).IsDelta0 :=
+theoremₛ cl_task_delta_l {n} (X κ a p : Term n) : (cl_task_m X κ a p).IsDelta0 :=
   .conj (.imp (.atom ..) (.disj (.atom ..) (.forallMem _ (.neg (.mem ..))))) <|
     .forallMem _ <| .imp (.atom ..) <| .imp (fn0_delta_l ..) <|
     .imp (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)))) <|
       .disj (.forallMem _ (.neg (.mem ..))) (.existsMem _ (.forallMem _ (.conj (.mem ..) (rd_entry0_delta_l ..))))
 
-private theorem cl_source_restrict_l (K : M.Models KP) {X A B κ f : M.Domain}
+private theoremₛ cl_source_restrict_l (K : M.Models KP) {X A B κ f}
     (closed : Rd_closed_d X) (aX : M.mem A X) (kX : M.mem κ X) (fX : M.mem f X)
     (sub : M.MemberSubset A B) (fn : Fn0_d B κ f) :
     ∃ r, M.mem r X ∧ Fn0_d A κ r ∧
@@ -57,7 +57,7 @@ private theorem cl_source_restrict_l (K : M.Models KP) {X A B κ f : M.Domain}
   · intro a _ y _ z _ ay az
     exact (fn0_function_l K fn).1.2 a y z ((exactRead a y).mp ay).2 ((exactRead a z).mp az).2
 
-private theorem cl_positive_split_l {X κ J P p A : M.Domain}
+private theoremₛ cl_positive_split_l {X κ J P p A}
     (id : Cl_union_ideal_d X κ J) (power : Source_d X κ P) (field : Field_d κ P)
     (pP : M.mem p P) (pos : ¬ M.mem p J) (aP : M.mem A P) :
     ∃ q, M.mem q P ∧ ¬ M.mem q J ∧ M.MemberSubset q p ∧
@@ -79,9 +79,8 @@ private theorem cl_positive_split_l {X κ J P p A : M.Domain}
 
 /-- 对枚举中的一个对象，先决定它代表的布尔子集，再处理它可能代表的回归函数。
     每一步仍给出原并模型中的实际正集。 -/
-theorem cl_common_task_refine_l (K : M.Models KP) {X κ J P p a : M.Domain}
-    (id : Cl_union_ideal_d X κ J) (power : Source_d X κ P) (field : Field_d κ P)
-    (pP : M.mem p P) (pos : ¬ M.mem p J) (aX : M.mem a X) :
+theoremₛ cl_common_task_refine_l (K) {X κ J P p a}
+    (id power field pP pos) (aX : M.mem a X) :
     ∃ q, M.mem q P ∧ ¬ M.mem q J ∧ M.MemberSubset q p ∧ Cl_task_d X κ a q := by
   classical
   obtain_dep ⟨p',p'P,nj,sub,dec⟩ : ∃ p', M.mem p' P ∧ ¬ M.mem p' J ∧ M.MemberSubset p' p ∧
@@ -133,7 +132,7 @@ private set_predicate Cl_run_pick_d / cl_run_pick_m (ω X Q κ e s n) in M using
   ⟪∃ i ∈ ω, ∃ p ∈ Q, ∃ a ∈ X, ∃ q ∈ Q,
     kpair0_sat_l(s,i,p) ∧ rd_entry0_sat_l(i,a,e) ∧ rd_entry0_sat_l(n,q,e) ∧ q ⊆ p ∧ Cl_task_d(X,κ,a,q)⟫
 
-private theorem cl_run_pick_delta_l {r} (ω X Q κ e s n : Term r) :
+private theoremₛ cl_run_pick_delta_l {r} (ω X Q κ e s n : Term r) :
     (cl_run_pick_m ω X Q κ e s n).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
@@ -145,7 +144,7 @@ private set_predicate Cl_run_next_d / cl_run_next_m (ω Q e G s t) in M using K,
     kpair0_sat_l(s,i,p) ∧ kpair0_sat_l(t,j,q) ∧ KP.succ0_sat_l(j,i) ∧
     rd_entry0_sat_l(s,n,G) ∧ rd_entry0_sat_l(n,q,e)⟫
 
-private theorem cl_run_next_delta_l {r} (ω Q e G s t : Term r) :
+private theoremₛ cl_run_next_delta_l {r} (ω Q e G s t : Term r) :
     (cl_run_next_m ω Q e G s t).IsDelta0 := by
   iterate 5 apply Formula.IsDelta0.existsMem
   exact .conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (KP.succ0_delta_l ..)
@@ -153,7 +152,7 @@ private theorem cl_run_next_delta_l {r} (ω Q e G s t : Term r) :
 
 /-- 每轮取枚举中首个满足任务的加强。自然数时钟和条件图都由原集合迭代给出，
     内部归纳验证时钟与索引一致。 -/
-theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q e p₀ : M.Domain}
+theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q e p₀}
     (hw : M.IsOmega ω) (id : Cl_union_ideal_d X κ J) (power : Source_d X κ P)
     (field : Field_d κ P) (pos : ∀ p, M.mem p Q ↔ M.mem p P ∧ ¬ M.mem p J)
     (ef : Fn0_d ω X e) (onto : ∀ a, M.mem a X → ∃ n, Rd_entry_d n a e) (pQ : M.mem p₀ Q) :
@@ -161,7 +160,7 @@ theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q 
       ∀ i j p q, M.SuccessorOf j i → Rd_entry_d i p f → Rd_entry_d j q f →
         M.MemberSubset q p ∧ ∀ a, Rd_entry_d i a e → Cl_task_d X κ a q := by
   let I := kp_pair_l K
-  obtain_dep ⟨S,prod⟩ := KP.kprod_exists_l K ω Q
+  obtainₛ S, prod := ⟪ω ×ₖ Q⟫
   let φ : Delta0BinarySchema 5 := {
     code := closedₛ cl_run_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
     delta0 := deltaₛ cl_run_pick_delta_l .. }
@@ -224,17 +223,10 @@ theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q 
     exact qQ
   have clock i (iw : M.mem i ω) : ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ i p := by
     refine hw.induction (fun i => ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ i p) ?_ ?_ ?_ i iw
-    · let φ : Delta0UnarySchema 3 := {
-        code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-          (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (kpair0_m .newest (.bound 2) (.bound 1))))
-        delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))) }
-      let ρ : Env M 3 := ξ.push Q
-      have sat j : φ.toUnarySchema.denote ρ j ↔ ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ j p := by
-        simp only [φ,χ,schema_eval,schema_eval,Formula.satisfies_existsMem_iff,
-          Formula.satisfies_conj_iff,rd_entry0_sat_l K.1,kpair0_sat_l K.1]
-        rfl
-      obtain_dep ⟨A,cut⟩ := KP.separation_exists_d K φ ρ ω
-      exact ⟨A,fun j => (cut j).trans (and_congr_right fun _ => sat j)⟩
+    · obtainₛ A, cut := ⟪j ∈ ω |
+        ∃ y ∈ Q, ∃ z ∈ S, rd_entry0_sat_l(j, z, h) ∧ kpair0_sat_l(z, j, y)⟫ via₀ K
+      exact ⟨A,fun j => (cut j).trans (and_congr_right fun _ =>
+        exists_congr fun p => and_congr_right fun _ => (atStage j p).symm)⟩
     · intro w ew
       have eq := K.1.eq_of_same_members w z (fun x => iff_of_false (ew x) (empty x))
       exact ⟨p₀,pQ,eq.symm ▸ (atStage z p₀).mpr ⟨s₀,(hf.bound_l zero).2,zero,tag₀⟩⟩

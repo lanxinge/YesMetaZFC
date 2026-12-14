@@ -15,7 +15,7 @@ set_option autoImplicit false
 attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 
-theorem provable_satisfies {𝒩 : Structure.{0,0,0,x} signature} (formula : SetSentence) :
+theoremₛ provable_satisfies {𝒩 : Structure.{0,0,0,x} signature} (formula : SetSentence) :
     (provable formula).TrueIn 𝒩 ↔ ∃ code, mem 𝒩 code (w 𝒩) ∧ Proof 𝒩 code formula := by
   change ((NaturalProofPresentation.graph ReducedProofPresentation.presentation.graph).provability
     (IntrinsicQuotation.quote formula)).satisfies (Env.empty : Env 𝒩 [] []) ↔ _
@@ -25,7 +25,7 @@ theorem provable_satisfies {𝒩 : Structure.{0,0,0,x} signature} (formula : Set
   balance [natural_graph_satisfies]
 
 /-- D2：实际普通可证明性在理论内部保持蕴涵。 -/
-theorem distribution (φ ψ : SetSentence) :
+theoremₛ distribution (φ ψ : SetSentence) :
     Derives intrinsic_zfc_theory []
       (Formula.imp (provable (Formula.imp φ ψ)) (Formula.imp (provable φ) (provable ψ))) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
@@ -38,7 +38,7 @@ theorem distribution (φ ψ : SetSentence) :
     by balance [ReducedProofComposition.modus_ponens]⟩
 
 /-- 联合 D1、D2，把已有蕴涵推导提升为可证明性之间的蕴涵。 -/
-theorem preserves_implication {φ ψ : SetSentence}
+theoremₛ preserves_implication {φ ψ : SetSentence}
     (h : Derives intrinsic_zfc_theory [] (Formula.imp φ ψ)) :
     Derives intrinsic_zfc_theory [] (Formula.imp (provable φ) (provable ψ)) :=
   Derives.imp_elim (distribution φ ψ) (necessitation h)

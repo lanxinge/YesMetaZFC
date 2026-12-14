@@ -17,7 +17,7 @@ local_alias "τ" => Logic.Arithmetic.Z2.signature_m
 local_alias "N" => Logic.Arithmetic.sort_m.num
 variable {𝒩 : Structure.{0,0,0,u} τ}
 
-theorem definable_iff_m :
+theoremₛ definable_iff_m :
     (∀ (P : SortContext σ) (φ : OpenFormula σ (N :: P)),
       (Metatheory.Formula.forall_close (Logic.Arithmetic.Z2.comprehension_m (image_m φ))).TrueIn 𝒩) ↔
     ∀ X : Z2.num_l 𝒩 → Prop, Def_d (Z2.reduct_m 𝒩) X →
@@ -37,7 +37,7 @@ theorem definable_iff_m :
     exact ⟨Y, fun n => (hY n).trans (Z2.image_section_m φ ν n).symm⟩
 
 /-- 任意 ACA₀ 集域都唯一表示可定义集扩张中的每个集合。 -/
-theorem least_m (h : Theory.Models 𝒩 theory_m) (X : Z2.set_l (expansion_l (Z2.reduct_m 𝒩))) :
+theoremₛ least_m (h : Theory.Models 𝒩 theory_m) (X : Z2.set_l (expansion_l (Z2.reduct_m 𝒩))) :
     ∃ Y : Z2.set_l 𝒩, (∀ n, Z2.mem_l n Y ↔ X.val n) ∧
       ∀ Z : Z2.set_l 𝒩, (∀ n, Z2.mem_l n Z ↔ X.val n) → Z = Y := by
   obtain ⟨Y, hY⟩ := definable_iff_m.mp

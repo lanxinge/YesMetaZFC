@@ -24,19 +24,19 @@ variable (hM : Extensional M) (hN : Extensional N)
 local_alias "e" => j
 include hM hN hj
 
-theorem em_name_l {P t : M.Domain} : Name_d M P t ↔ Name_d N (e P) (e t) := by
+theoremₛ em_name_l {P t} : Name_d M P t ↔ Name_d N (e P) (e t) := by
   let ρ : Env M 2 := ⟨Fin.cases t (fun _ => P), fun _ => P⟩
   exact (name_sat_l M hM ρ (.bound 1) .newest).symm.trans
     ((hj (name_m (.bound 1) .newest) (by simp -implicitDefEqProofs) ρ).trans
       (name_sat_l N hN (image_env_l e ρ) (.bound 1) .newest))
 
-theorem em_check_l {p a t : M.Domain} : Check_d M p a t ↔ Check_d N (e p) (e a) (e t) := by
+theoremₛ em_check_l {p a t} : Check_d M p a t ↔ Check_d N (e p) (e a) (e t) := by
   let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases a (fun _ => p)), fun _ => p⟩
   exact (check_sat_l M hM ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((hj (check_m (.bound 2) (.bound 1) .newest)
       (by simp -implicitDefEqProofs) ρ).trans (check_sat_l N hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest))
 
-theorem em_eq_force_l {P R z p s t : M.Domain} :
+theoremₛ em_eq_force_l {P R z p s t} :
     Eq_force_d M P R z p s t ↔ Eq_force_d N (e P) (e R) (e z) (e p) (e s) (e t) := by
   let ρ : Env M 6 := ⟨fun i => [t,s,p,z,R,P].get i, fun _ => P⟩
   exact (eq_force_sat_l M hM ρ (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
@@ -45,7 +45,7 @@ theorem em_eq_force_l {P R z p s t : M.Domain} :
       (eq_force_sat_l N hN (image_env_l e ρ) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))
 
 omit hM hN in
-theorem em_forces_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env M n) (P R z p : M.Domain) :
+theoremₛ em_forces_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env M n) (P R z p : M.Domain) :
     Forces_d M P R z φ ρ p ↔ Forces_d N (e P) (e R) (e z) φ (image_env_l e ρ) (e p) := by
   have tr := hj (force_code_m φ) (force_code_closed_l φ hc) (fenv_l ρ P R z p)
   have env : @image_env_l M N e (n + 4) (fenv_l ρ P R z p) =
@@ -54,7 +54,7 @@ theorem em_forces_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env M n) (
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))
   exact tr.trans (iff_of_eq (congrArg (fun η : Env N (n + 4) => Formula.satisfies η (force_code_m φ)) env))
 
-theorem em_order_l {P R z : M.Domain} (O : Cond_order_d M P R z) : Cond_order_d N (e P) (e R) (e z) := by
+theoremₛ em_order_l {P R z} (O : Cond_order_d M P R z) : Cond_order_d N (e P) (e R) (e z) := by
   let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases R (fun _ => P)), fun _ => P⟩
   exact (cond_order_sat_l hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest).mp
     ((hj (cond_order_m (.bound 2) (.bound 1) .newest)
@@ -85,7 +85,7 @@ noncomputable def em_lift_l : Name_quot_l M P R z U → Name_quot_l N (e P) (e R
     rintro s t ⟨p, hp, eq⟩
     exact Quot.sound ⟨e p, accepted p hp, (em_eq_force_l hM hN j hj).mp eq⟩)
 
-theorem em_lift_value_l {t x} (value : Qval_d M P R z U t x) :
+theoremₛ em_lift_value_l {t x} (value : Qval_d M P R z U t x) :
     Qval_d N (e P) (e R) (e z) V (e t) (em_lift_l hM hN j hj accepted x) := by
   obtain ⟨ht, rfl⟩ := value
   exact ⟨(em_name_l hM hN j hj).mp ht, rfl⟩
@@ -102,7 +102,7 @@ local_alias "E" => extension_l M hM P R z U
 local_alias "D" => extension_l N hN (e P) (e R) (e z) V
 include O hU hV
 
-theorem em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env E n) :
+theoremₛ em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env E n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies
       (@image_env_l E D (em_lift_l hM.1 hN.1 j hj accepted (P := P) (R := R) (z := z)) n ρ) φ := by
   let f : (E).Domain → (D).Domain := em_lift_l hM.1 hN.1 j hj accepted
@@ -121,7 +121,7 @@ theorem em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : E
   refine ⟨forward φ hc, fun h => Classical.byContradiction (fun no => ?_)⟩
   exact forward (.neg φ) hc no h
 
-theorem em_lift_injective_l : Function.Injective (em_lift_l hM.1 hN.1 j hj accepted (P := P) (R := R) (z := z)) := by
+theoremₛ em_lift_injective_l : Function.Injective (em_lift_l hM.1 hN.1 j hj accepted (P := P) (R := R) (z := z)) := by
   intro x y eq
   let ρ : Env E 2 := ⟨Fin.cases y (fun _ => x), fun _ => x⟩
   have tr := em_lift_elementary_l hM hN j hj accepted O hU hV
@@ -132,7 +132,7 @@ theorem em_lift_injective_l : Function.Injective (em_lift_l hM.1 hN.1 j hj accep
         (.bound 1) .newest).mpr eq))
 
 /-- 自动构造两侧规范地嵌入，并验证提升与原嵌入的交换方块。 -/
-theorem em_lift_ground_l {p : M.Domain} (hp : U p) :
+theoremₛ em_lift_ground_l {p} (hp : U p) :
     ∃ a : M.Domain → (E).Domain, ∃ b : N.Domain → (D).Domain,
       (∀ x t, Check_d M p x t → Qval_d M P R z U t (a x)) ∧
       (∀ y t, Check_d N (e p) y t → Qval_d N (e P) (e R) (e z) V t (b y)) ∧
@@ -163,19 +163,19 @@ local_alias "e" => j
 include hM hN hj
 
 omit hM hN in
-theorem em_member_l (a b : M.Domain) : M.mem a b ↔ N.mem (e a) (e b) := by
+theoremₛ em_member_l (a b : M.Domain) : M.mem a b ↔ N.mem (e a) (e b) := by
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => a), fun _ => a⟩
   let φ : Formula 1 2 := .mem (.bound 1) .newest
   have hc : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]
   balance [hj]
 
-theorem em_entry_l (a b R : M.Domain) : Entry_d M a b R ↔ Entry_d N (e a) (e b) (e R) := by
+theoremₛ em_entry_l (a b R : M.Domain) : Entry_d M a b R ↔ Entry_d N (e a) (e b) (e R) := by
   let ρ : Env M 3 := ⟨Fin.cases R (Fin.cases b (fun _ => a)), fun _ => a⟩
   exact (entry_sat_l M hM ρ (.bound 2) (.bound 1) .newest).symm.trans
     ((hj (entry_m (.bound 2) (.bound 1) .newest)
       (by simp -implicitDefEqProofs) ρ).trans (entry_sat_l N hN (image_env_l e ρ) (.bound 2) (.bound 1) .newest))
 
-theorem em_below_l (P R z q p : M.Domain) :
+theoremₛ em_below_l (P R z q p : M.Domain) :
     Below_d M P R z q p ↔ Below_d N (e P) (e R) (e z) (e q) (e p) :=
   and_congr (em_member_l j hj q P) (and_congr
     (not_congr ⟨congrArg e, fun h => hj.injective_l hM hN h⟩) (em_entry_l hM hN j hj q p R))
@@ -191,7 +191,7 @@ variable (hM : Extensional M) (hN : N.Models KP) (j : M.Domain → N.Domain) (hj
 local_alias "e" => j
 include hM hN hj
 
-theorem em_generic_l {P R z : M.Domain} {U : M.Domain → Prop}
+theoremₛ em_generic_l {P R z} {U}
     (hU : Generic_d M P R z U)
     (conditions : ∀ q, N.mem q (e P) → ∃ p, M.mem p P ∧ e p = q)
     (subsets : ∀ D, N.MemberSubset D (e P) → ∃ C, e C = D) :
@@ -209,7 +209,7 @@ theorem em_generic_l {P R z : M.Domain} {U : M.Domain → Prop}
     obtain_dep ⟨c, hc, ca, cb⟩ := hU.directed a b ha hb
     exact ⟨e c, ⟨c, hc, rfl⟩, (em_entry_l hM hN.1 j hj c a R).mp ca, (em_entry_l hM hN.1 j hj c b R).mp cb⟩
   · rintro p ⟨a, ha, rfl⟩ D dense
-    obtain_dep ⟨K, inter⟩ := KP.intersection_exists_d hN D (e P)
+    obtainₛ K, inter := ⟪z ∈ D | z ∈ ⌜(e P)⌝ₛ⟫
     obtain_dep ⟨C, eq⟩ := subsets K (fun q hq => ((inter q).mp hq).2)
     have dense' : Dense_d M P R z (fun q => M.mem q C) a := by
       intro b hb
@@ -227,7 +227,7 @@ local_alias "e" => j
 include hj
 
 /-- 完整条件像及子集像已经足够，目标泛型性在此实际证明。 -/
-theorem em_small_lift_l {P R z : M.Domain} {U : M.Domain → Prop}
+theoremₛ em_small_lift_l {P R z} {U}
     (O : Cond_order_d M P R z) (hU : Generic_d M P R z U)
     (conditions : ∀ q, N.mem q (e P) → ∃ p, M.mem p P ∧ e p = q)
     (subsets : ∀ D, N.MemberSubset D (e P) → ∃ C, e C = D) :
@@ -254,9 +254,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u v k
 variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
 
-theorem iso_extension_l (e : M.Domain → N.Domain)
+theoremₛ iso_extension_l (e : M.Domain → N.Domain)
     (onto : Function.Surjective e) (mem : ∀ x y, M.mem x y ↔ N.mem (e x) (e y))
-    {B R z : M.Domain} (O : Cond_order_d M B R z) {G : M.Domain → Prop}
+    {B R z} (O : Cond_order_d M B R z) {G}
     (generic : Generic_d M B R z G) :
     Generic_d N (e B) (e R) (e z) (Em_generic_d e G) ∧
       Miso_over_d (extension_l M hM B R z G) (extension_l N hN (e B) (e R) (e z) (Em_generic_d e G))
@@ -293,7 +293,7 @@ theorem iso_extension_l (e : M.Domain → N.Domain)
   exact fi ((forward x v hv).unique_l target hN moved hy) ▸ hv
 
 /-- 保持同一地参数的中间同构，把同一个外部滤子继续提升到两侧第二步扩张。 -/
-theorem Miso_over_d.iterate_l {A : Structure.{k}} {j : A.Domain → M.Domain} {k : A.Domain → N.Domain}
+theoremₛ Miso_over_d.iterate_l {A : Structure.{k}} {j : A.Domain → M.Domain} {k : A.Domain → N.Domain}
     (iso : Miso_over_d M N (fun x y => j x = y) (fun x y => k x = y))
     {B R z : A.Domain} (O : Cond_order_d M (j B) (j R) (j z)) {G : A.Domain → Prop}
     (generic : Generic_d M (j B) (j R) (j z) (Em_generic_d j G)) :
@@ -331,7 +331,7 @@ variable {M : Structure.{u}} {N : Structure.{v}}
 variable (hM : Extensional M) (hN : N.Models ZF) (j : M.Domain → N.Domain) (elem : Pe_d j)
 include hM hN elem
 
-theorem em_global_generic_l {P R z : M.Domain} {G : M.Domain → Prop}
+theoremₛ em_global_generic_l {P R z} {G}
     (O : Cond_order_d M P R z) (generic : Generic_d M P R z G)
     (conditions : ∀ q, N.mem q (j P) → ∃ p, M.mem p P ∧ j p = q)
     (globals : ∀ D, Dense_set_d N (j P) (j R) (j z) D → ∃ C, j C = D) :
@@ -368,8 +368,8 @@ theorem em_global_generic_l {P R z : M.Domain} {G : M.Domain → Prop}
     · exact ⟨j q,⟨q,hq,rfl⟩,hit.2⟩
 
 omit hM hN elem in
-theorem em_dense_family_l (hM : Extensional M) (hN : Extensional N)
-    (elem : Pe_d j) {P R z E : M.Domain}
+theoremₛ em_dense_family_l (hM : Extensional M) (hN : Extensional N)
+    (elem : Pe_d j) {P R z E}
     (family : ∀ D, M.mem D E ↔ Dense_set_d M P R z D) :
     ∀ D, N.mem D (j E) ↔ Dense_set_d N (j P) (j R) (j z) D := by
   let φ : Formula 1 4 := set[4] ⟪∀ D,
@@ -399,7 +399,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 namespace Internal
 open YesMetaZFC.Model.Forcing.Internal
 
-theorem Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V : M.Domain}
+theoremₛ Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V}
     (hw : M.IsOmega ω) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (hκ : Rd_entry_d κ ℓ j) (fixed : ∀ β, M.mem β κ → Rd_entry_d β β j)

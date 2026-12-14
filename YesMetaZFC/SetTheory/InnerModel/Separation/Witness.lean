@@ -16,20 +16,20 @@ variable {M : Structure.{u}}
 noncomputable def Si_cert_d {n} (C : M.Domain) (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) : Prop :=
   ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) B
 
-theorem Si_cert_d.sound_l {n} {C : M.Domain} {φ : S1_binary n} {ρ : Env M n} {x y}
+theoremₛ Si_cert_d.sound_l {n} {C : M.Domain} {φ : S1_binary n} {ρ : Env M n} {x y}
     (h : Si_cert_d C φ ρ x y) : φ.schema.denote ρ x y :=
   h.elim fun B h => (φ.sat_l ρ x y).mpr ⟨B, h.2.2.2⟩
-theorem Si_cert_d.enclosed_l {n} {C : M.Domain} {φ : S1_binary n} {ρ : Env M n} {x y}
-    (h : Si_cert_d C φ ρ x y) : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B :=
+theoremₛ Si_cert_d.enclosed_l ..
+    (h) : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B :=
   h.imp fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩
 
-theorem si_delta_l {n} {C x y : M.Domain} (φ : Delta0BinarySchema n) (ρ : Env M n)
+theoremₛ si_delta_l {n} {C x y} (φ : Delta0BinarySchema n) (ρ : Env M n)
     (hy : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B) (h : φ.toBinarySchema.denote ρ x y) :
     Si_cert_d C (S1_binary.of_delta0 φ) ρ x y := by
   obtain_dep ⟨B, hBC, hb, hy⟩ := hy
   exact ⟨B, hBC, hb, hy, (S1_binary.of_delta0_matrix_l φ ρ x y B).mpr h⟩
 
-theorem si_comp_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
+theoremₛ si_comp_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
     {φ ψ : S1_binary n} {ρ : Env M n} {x z y} (h : Si_cert_d C φ ρ x z) (g : Si_cert_d C ψ ρ z y) :
     Si_cert_d C (φ.comp ψ) ρ x y := by
   obtain_dep ⟨B, hBC, hb, hz, h⟩ := h
@@ -41,7 +41,7 @@ theorem si_comp_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
   exact ⟨T, hTC, ht, ht D (hL D (by simp)) y hy, (S1_binary.comp_matrix_l φ ψ ρ x y T).mpr
     ⟨z, ht B (hL B (by simp)) z hz, B, hL B (by simp), D, hL D (by simp), h, g⟩⟩
 
-theorem si_pair_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
+theoremₛ si_pair_l (hKP) {C : M.Domain} (hC) {n}
     {φ ψ : S1_binary n} {ρ : Env M n} {x a b p} (h : Si_cert_d C φ ρ x a) (g : Si_cert_d C ψ ρ x b)
     (hp : KPair_d M p a b) : Si_cert_d C (φ.pair ψ) ρ x p := by
   have hpC := rd_fun_enclosed_l hKP hC h.enclosed_l g.enclosed_l h.enclosed_l (rd_opair_value_l hKP.1 hp)
@@ -55,9 +55,9 @@ theorem si_pair_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
     ⟨a, ht B (hL B (by simp)) a ha, b, ht D (hL D (by simp)) b hbD,
       B, hL B (by simp), D, hL D (by simp), h, g, hp⟩⟩
 
-theorem si_image_l (hKP : M.Models KP) {C B X Y : M.Domain} (hC : Rd_closed_d C)
+theoremₛ si_image_l (hKP) {C B X Y} (hC)
     (hBC : M.mem B C) (hb : M.TransitiveSet B) (hY : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Y T)
-    {n} (φ : S1_binary n) (ρ : Env M n)
+    {n} (φ : S1_binary n) (ρ)
     (h : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w)
     (g : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w) :
     Si_cert_d C φ.image ρ X Y := by
@@ -67,8 +67,8 @@ theorem si_image_l (hKP : M.Models KP) {C B X Y : M.Domain} (hC : Rd_closed_d C)
   · intro x hx; obtain_dep ⟨y, hy, w, hw, hm⟩ := h x hx; exact ⟨y, hy, w, bt w hw, hm⟩
   · intro y hy; obtain_dep ⟨x, hx, w, hw, hm⟩ := g y hy; exact ⟨x, hx, w, bt w hw, hm⟩
 
-theorem si_bounded_image_l (hKP : M.Models KP) {C B X : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hBC : M.mem B C) (hb : M.TransitiveSet B) (hXC : M.mem X C)
+theoremₛ si_bounded_image_l (hKP) {C B X} (hC)
+    (hc : M.TransitiveSet C) (hBC hb) (hXC : M.mem X C)
     (hx : M.MemberSubset X B) (φ : S1_binary 0) (ρ : Env M 0) :
     ∃ Y, M.mem Y C ∧ ∀ y, M.mem y Y ↔ M.mem y B ∧
       ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by

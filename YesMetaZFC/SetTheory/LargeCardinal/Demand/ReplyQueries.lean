@@ -16,8 +16,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 读取已经取定的三条查询；尤其适用于原 Q 表中的同一组码。 -/
-theorem Tg_low_d.demand_reply_members_l
-    {ω e δ S ν A k d q n m η Y c R r V D w a b pending z U₁ U₂ pp pb ph : M.Domain}
+theoremₛ Tg_low_d.demand_reply_members_l
+    {ω e δ S ν A k d q n m η Y c R r V D w a b pending z U₁ U₂ pp pb ph}
     (low : Tg_low_d hZF ω e δ S ν) (hδ : M.IsOrdinal δ)
     (rank : V_d I η Y) (model : Smem_d I c Y R)
     (type : Tt_realized_d I ω c Y R m r δ V D w)
@@ -37,14 +37,9 @@ theorem Tg_low_d.demand_reply_members_l
     by balance [Iff.mpr, heightQuery.2, record.height]⟩
 
 /-- 所需常量只有 ω、A、k 的实际成员性；弹性语言和一步证书由调用端保留。 -/
-theorem Tg_low_d.demand_reply_queries_l
-    {ω e δ S ν A k d q n m η Y c R r V D w a b pending z U₁ U₂ : M.Domain}
-    (low : Tg_low_d hZF ω e δ S ν) (hw : M.IsOmega ω) (hδ : M.IsOrdinal δ)
-    (rank : V_d I η Y) (model : Smem_d I c Y R)
-    (type : Tt_realized_d I ω c Y R m r δ V D w)
-    (record : Td_record_d I ω e k Y S a b pending ν d q n m r)
-    (height : Tg_height_d ν η) (tree : Td_tree_d I ω A S)
-    (alphabet : Td_alphabet_d S U₁ U₂) (chosen : M.mem z U₁) (pair : KPair_d M pending k z)
+theoremₛ Tg_low_d.demand_reply_queries_l
+    ..
+    (low) (hw : M.IsOmega ω) (hδ rank model type record height tree alphabet chosen pair)
     (hwV : M.mem ω V) (hAV : M.mem A V) (hkV : M.mem k V) :
     ∃ pp pb ph,
       Td_pending_query_d I ω A e m q V D k pp ∧

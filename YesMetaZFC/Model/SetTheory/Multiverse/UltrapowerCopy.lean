@@ -15,19 +15,19 @@ open Definitional.Project InnerModel Internal LargeCardinal Model.Forcing.Intern
 universe u
 
 /-- 函数域给定时，原模型中的函数图都有原模型中的值域界。 -/
-theorem gh_rep_bound_l {M : Structure.{u}} (Z : M.Models ZF) (D F : M.Domain) :
+theoremₛ gh_rep_bound_l {M : Structure.{u}} (Z : M.Models ZF) (D F : M.Domain) :
     let I := kp_pair_l (ZF.modelsKP Z)
     (∃ C, Fn0_d D C F) ↔ M.IsSetFunction I F ∧ M.IsDomainOf I D F := by
   let I := kp_pair_l (ZF.modelsKP Z)
   refine ⟨fun ⟨_,g⟩ => ⟨(fn0_function_l (ZF.modelsKP Z) g).1,(fn0_function_l (ZF.modelsKP Z) g).2.1⟩,?_⟩
   rintro ⟨f,df⟩
-  obtain_dep ⟨C,hC⟩ := ZF.exists_range_of_setFunction Z I f df
+  obtainₛ C, hC := ⟪ranₛ(F)⟫
   have fC : M.IsSetFunctionFromTo I F D C := ⟨f,df,fun x hx => by
     obtain_dep ⟨y,xy⟩ := (df x).mp hx
     exact ⟨y,(hC y).mpr ⟨x,xy⟩,xy⟩⟩
   exact ⟨C,by balance [fn0_of_function_l]⟩
 
-theorem gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
+theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
     (tr : V.model.TransitiveSet K.carrier) (sm : Smem_d V.pair_l K.code K.carrier K.rel)
     (D U : K.native_l.Domain) (hU : FilterZF.IsFilter_d (ℳ := K.native_l) D U) :
     ∃ (Q : V.world_m) (q : V.model.Domain),
@@ -63,12 +63,10 @@ theorem gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF
     exact (fn0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
       ((delta0_image_l e ei full (show ψ.IsDelta0 from fn0_delta_l ..) ρ).trans
         (fn0_sat_l V.zf.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
-  let ρ : Env V.model 2 := ⟨fun i => [K.carrier,D.val].get i,fun _ => D.val⟩
-  let ψ : UnarySchema 2 := {code := closedₛ sfun_m (.bound 1) (.bound 2) .newest}
-  obtain_dep ⟨G,hG⟩ := ZF.separation_exists_d V.zf ψ ρ K.carrier
-  have rows t : V.model.mem t G ↔ Sfun_d K.carrier D.val t := by
-    have read : ψ.denote ρ t ↔ Sfun_d K.carrier D.val t := readₛ sfun_sat_l V.zf.1 ..
-    exact (hG t).trans ⟨fun h => read.mp h.2,fun h => ⟨h.1,read.mpr h⟩⟩
+  have zV := V.zf
+  obtainₛ G, hG := ⟪t ∈ K.carrier | Sfun_d(⌜K.carrier⌝ₛ, ⌜D.val⌝ₛ, t)⟫
+  have rows t : V.model.mem t G ↔ Sfun_d K.carrier D.val t :=
+    (hG t).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   have reps t : V.model.mem t G ↔ ∃ f : Nu_rep_m I D, f.graph.val = t := by
     rw [rows]
     constructor
@@ -124,7 +122,7 @@ theorem gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF
       exact_pack ⟨x.val,x.property,y.val,y.property,(pair t x f.graph).mp fx,(pair t y g.graph).mp gy,xy⟩
 
 /-- 任意实际超幂图读出的结构与原类超幂同构。 -/
-theorem gh_nu_iso_l {V : Mv_bg_m.{u}} (Q : V.world_m) {M : Structure.{u}} (Z : M.Models ZF)
+theoremₛ gh_nu_iso_l {V : Mv_bg_m.{u}} (Q : V.world_m) {M : Structure.{u}} (Z)
     {D U : M.Domain} (s : FilterZF.IsFilter_d (ℳ := M) D U) {q : V.model.Domain}
     {key : Nu_rep_m (kp_pair_l (ZF.modelsKP Z)) D → V.model.Domain}
     (h : Mv_quotient_d Q q key (Nu_eq_d _ U) (Nu_mem_d _ U)) :

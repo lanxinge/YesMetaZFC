@@ -16,7 +16,7 @@ set_predicate Cl_name_height_at_d / cl_name_height_at_m (ω F i κ) in M using k
   ⟪∃ p e D J a, Cl_name_read_d(F,i,p,e) ∧ Cl_name_coords_d(ω,p,D,J,a,κ)⟫
 
 /-- 同一条件码的两份原生坐标记录确定同一个内部高度。 -/
-theorem Co_prepared_q_d.name_height_unique_l {ω Ω A z X p₀ u x : M.Domain}
+theoremₛ Co_prepared_q_d.name_height_unique_l {ω Ω A z X p₀ u x : M.Domain}
     {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     {w p D J a η D' J' a' η' : W[Q.src,Q.R].Domain}
     (h : Cl_name_coords_d w p D J a η) (h' : Cl_name_coords_d w p D' J' a' η') :
@@ -31,8 +31,8 @@ theorem Co_prepared_q_d.name_height_unique_l {ω Ω A z X p₀ u x : M.Domain}
   exact ei (cl_upper_height_unique_l Z height h₁.2)
 
 /-- 从原生运行的实值收集实际高度图。每个高度低于准备行的 Hartogs 高度。 -/
-theorem Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
+    {v₀ : Fin 29 → M.Domain} (Q)
     {ρ : Env W[Q.src,Q.R] 10} (ew : ρ.bound 0 = Q.w)
     {F : W[Q.src,Q.R].Domain}
     (run : W[Q.src,Q.R].IsRecursiveSequence (kp_pair_l Q.kpD) (cl_name_run_schema_l.denote ρ) F Q.k) :
@@ -88,11 +88,11 @@ theorem Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
 
 /-- V4 在原准备行内形成实际闭无界集。该集合上的到期判据使用 β 自身，
     并从同一运行的保存档案中读出指定旧正集的末像。 -/
-theorem Co_prepared_q_d.name_run_club_l {ω Ω A z X p₀ u x : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (hw : M.IsOmega ω) {ρ : Env W[Q.src,Q.R] 10}
-    (ew : ρ.bound 0 = Q.w) {F : W[Q.src,Q.R].Domain}
-    (run : W[Q.src,Q.R].IsRecursiveSequence (kp_pair_l Q.kpD) (cl_name_run_schema_l.denote ρ) F Q.k) :
+theoremₛ Co_prepared_q_d.name_run_club_l ..
+    {v₀} (Q)
+    (hw : M.IsOmega ω) {ρ}
+    (ew) {F}
+    (run) :
     ∃ B C : W[Q.src,Q.R].Domain, Fn0_d Q.k Q.k B ∧
       (∀ i η, Rd_entry_d i η B ↔ W[Q.src,Q.R].mem i Q.k ∧ Cl_name_height_at_d Q.w F i η) ∧
       (∀ i η, Rd_entry_d i η B → W[Q.src,Q.R].mem i η) ∧ Oc_club_d Q.k C ∧
@@ -153,11 +153,11 @@ theorem Co_prepared_q_d.name_run_club_l {ω Ω A z X p₀ u x : M.Domain}
   exact hit
 
 /-- 在工作模型内从实际俱乐部截取指定界以上的俱乐部尾段。 -/
-theorem cl_name_tail_club_l (k : M.Models KP) {κ C γ : M.Domain}
+theoremₛ cl_name_tail_club_l (k : M.Models KP) {κ C γ}
     (lim : M.IsLimitOrdinal κ) (club : Oc_club_d κ C) (γκ : M.mem γ κ) :
     ∃ D, Oc_club_d κ D ∧ ∀ β, M.mem β D ↔ M.mem β C ∧ M.mem γ β := by
   obtain_dep ⟨T,_,tail⟩ := oc_tail_club_l k lim γκ
-  obtain_dep ⟨D,cap⟩ := KP.intersection_exists_d k C T
+  obtainₛ D, cap := ⟪z ∈ C | z ∈ T⟫
   have hD : Oc_club_d κ D := by
     refine ⟨⟨fun β h => club.1.1 β ((cap β).mp h).1,?_⟩,?_⟩
     · intro β βκ acc
@@ -183,9 +183,9 @@ theorem cl_name_tail_club_l (k : M.Models KP) {κ C γ : M.Domain}
     fun ⟨bC,gb⟩ => ⟨bC,(tail β).mpr ⟨club.1.1 β bC,gb⟩⟩⟩⟩
 
 /-- 截去一个有界初段后，平稳集在给定俱乐部上仍有命中。 -/
-theorem cl_name_stationary_above_l (k : M.Models KP) {κ C U γ : M.Domain}
-    (lim : M.IsLimitOrdinal κ) (club : Oc_club_d κ C) (stat : Oc_stationary_d κ U)
-    (γκ : M.mem γ κ) : ∃ β, M.mem β C ∧ M.mem β U ∧ M.mem γ β := by
+theoremₛ cl_name_stationary_above_l (k) {κ C U γ}
+    (lim club) (stat : Oc_stationary_d κ U)
+    (γκ) : ∃ β, M.mem β C ∧ M.mem β U ∧ M.mem γ β := by
   obtain_dep ⟨D,hD,cap⟩ := cl_name_tail_club_l k lim club γκ
   obtain_dep ⟨β,βU,βD⟩ := stat.2 D hD
   obtain ⟨βC,gβ⟩ := (cap β).mp βD
@@ -193,11 +193,10 @@ theorem cl_name_stationary_above_l (k : M.Models KP) {κ C U γ : M.Domain}
 
 /-- 对该运行中任意旧枚举项，同一准备行中的每个有界初段之后都有 V4 命中见证。
     命中读出的像使用当时条件保存的实际原根腿。 -/
-theorem Co_prepared_q_d.name_run_appointment_l {ω Ω A z X p₀ u x : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (hw : M.IsOmega ω) {ρ : Env W[Q.src,Q.R] 10}
-    (ew : ρ.bound 0 = Q.w) {F L T : W[Q.src,Q.R].Domain}
-    (run : W[Q.src,Q.R].IsRecursiveSequence (kp_pair_l Q.kpD) (cl_name_run_schema_l.denote ρ) F Q.k)
+theoremₛ Co_prepared_q_d.name_run_appointment_l ..
+    {v₀} (Q hw) {ρ}
+    (ew) {F L T}
+    (run)
     (prod : M.IsCartesianProduct I L.val Q.k.val ω) (sched : Fn0_d L T (ρ.bound 8))
     (stat : ∀ j U, Rd_entry_d j U (ρ.bound 8) → Oc_stationary_d Q.k U) :
     ∃ B C : W[Q.src,Q.R].Domain, Fn0_d Q.k Q.k B ∧

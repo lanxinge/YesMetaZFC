@@ -11,8 +11,8 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem Dj_copy_record_d.restrict_l (k : M.Models KP)
-    {α β Q₀ G₀ K₀ U₀ Q G K U init J J' : M.Domain}
+theoremₛ Dj_copy_record_d.restrict_l (k : M.Models KP)
+    {α β Q₀ G₀ K₀ U₀ Q G K U init J J'}
     (r : Dj_copy_record_d k α Q₀ G₀ K₀ U₀ Q G K U init J) (ob : M.IsOrdinal β)
     (sub : M.MemberSubset β α) (h : Dj_restr_d J β J') :
     Dj_copy_record_d k β Q₀ G₀ K₀ U₀ Q G K U init J' := by
@@ -36,9 +36,9 @@ theorem Dj_copy_record_d.restrict_l (k : M.Models KP)
       ((h.2 j g).trans (and_iff_right (ob.transitive i hi j hj))).symm)⟩,p₀,p₁,copy⟩
 
 /-- 固定定义域时，用大历史或它的规范前缀读取复制记录得到同一条件。 -/
-theorem dj_copy_record_prefix_iff_l (k : M.Models KP)
-    {β L₀ Q₀ G₀ K₀ U₀ L Q G K U l₀ q₀ g₀ k₀ u₀ l q g a u init J : M.Domain}
-    (ob : M.IsOrdinal β) (p₀ : Dj_prefix_d β L₀ Q₀ G₀ K₀ U₀ l₀ q₀ g₀ k₀ u₀)
+theoremₛ dj_copy_record_prefix_iff_l (k)
+    {β L₀ Q₀ G₀ K₀ U₀ L Q G K U l₀ q₀ g₀ k₀ u₀ l q g a u init J}
+    (ob) (p₀ : Dj_prefix_d β L₀ Q₀ G₀ K₀ U₀ l₀ q₀ g₀ k₀ u₀)
     (p : Dj_prefix_d β L Q G K U l q g a u)
     (m₀ : M.IsDomainOf (kp_pair_l k) L₀ G₀) (m : M.IsDomainOf (kp_pair_l k) L G) :
     Dj_copy_record_d k β q₀ g₀ k₀ u₀ q g a u init J ↔ Dj_copy_record_d k β Q₀ G₀ K₀ U₀ Q G K U init J := by
@@ -85,10 +85,10 @@ variable (e : Extensional M) in
 private set_predicate Dj_copy_row_eq_d / dj_copy_row_eq_m (J J' i) in M using e :=
   ⟪∀ f, rd_entry0_sat_l(i,f,J) ↔ rd_entry0_sat_l(i,f,J')⟫
 
-theorem Dj_copy_record_d.unique_l (Z : M.Models ZF)
-    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β init J J' : M.Domain}
+theoremₛ Dj_copy_record_d.unique_l (Z : M.Models ZF)
+    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β init J J'}
     (s : Dj_history_d (ZF.modelsKP Z) D₀ X₀ V₀ α L₀ Q₀ G₀ K₀ U₀)
-    (t : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U) (ob : M.IsOrdinal β)
+    (t : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U) (ob)
     (r : Dj_copy_record_d (ZF.modelsKP Z) β Q₀ G₀ K₀ U₀ Q G K U init J)
     (r' : Dj_copy_record_d (ZF.modelsKP Z) β Q₀ G₀ K₀ U₀ Q G K U init J') : J = J' := by
   let k := ZF.modelsKP Z
@@ -96,9 +96,7 @@ theorem Dj_copy_record_d.unique_l (Z : M.Models ZF)
   let ρ : Env M 2 := ⟨Fin.cases J (fun _ => J'),fun _ => J⟩
   have sat i : φ.denote ρ i ↔ Dj_copy_row_eq_d J J' i := by
     simp only [φ,schema_read,dj_copy_row_eq_sat_l Z.1]; rfl
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ.neg ρ β
-  have bad i : M.mem i B ↔ M.mem i β ∧ ¬ Dj_copy_row_eq_d J J' i := by
-    rw [sep,UnarySchema.denote_neg,sat]
+  obtainₛ B, bad := ⟪i ∈ β | ¬ Dj_copy_row_eq_d(J, J', i)⟫
   have all i (hi : M.mem i β) : Dj_copy_row_eq_d J J' i := by
     apply Classical.byContradiction
     intro failed
@@ -120,14 +118,13 @@ theorem Dj_copy_record_d.unique_l (Z : M.Models ZF)
   exact Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := kp_pair_l k) Z.1 r.1.1.1 r'.1.1.1 fun i x =>
     ⟨fun ix => (all i ((r.1.2.1 i).mpr ⟨x,ix⟩) x).mp ix,fun ix => (all i ((r'.1.2.1 i).mpr ⟨x,ix⟩) x).mpr ix⟩
 
-theorem Dj_copy_record_d.compare_prefix_l (Z : M.Models ZF)
-    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β γ init J J' : M.Domain}
-    (s : Dj_history_d (ZF.modelsKP Z) D₀ X₀ V₀ α L₀ Q₀ G₀ K₀ U₀)
-    (t : Dj_history_d (ZF.modelsKP Z) D X V α L Q G K U) (ob : M.IsOrdinal β) (sub : M.MemberSubset β γ)
-    (r : Dj_copy_record_d (ZF.modelsKP Z) β Q₀ G₀ K₀ U₀ Q G K U init J)
+theoremₛ Dj_copy_record_d.compare_prefix_l (Z)
+    {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U β γ init J J'}
+    (s t ob) (sub : M.MemberSubset β γ)
+    (r)
     (r' : Dj_copy_record_d (ZF.modelsKP Z) γ Q₀ G₀ K₀ U₀ Q G K U init J') : Dj_restr_d J' β J := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨C,p⟩ := ZF.exists_restriction Z (kp_pair_l k) J' β
+  obtainₛ C, p := ⟪J' ↾ β⟫ using (kp_pair_l k)
   have q := r'.restrict_l k ob sub p
   exact q.unique_l Z s t ob r ▸ p
 

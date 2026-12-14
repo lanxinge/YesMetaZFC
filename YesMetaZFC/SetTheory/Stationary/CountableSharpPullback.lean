@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 先固定实数 sharp 的同一对测度树和测度池，再对任意相对可构造实数集
     仅用其有限前缀图拉回。两侧都给出通常树投影及完整测度塔判据。 -/
-theorem cr_lr_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
+theoremₛ cr_lr_measured_trees_l {ω η o κ δ ζ m β}
     (hw : M.IsOmega ω) (seq : Wd_sequence_d I ω η) (empty : ∀ x, ¬ M.mem x o)
     (row : Rd_entry_d o κ η) (under : ∀ i a, Rd_entry_d i a η → M.mem a m)
     (meas : Measurable_d I m) (acc : Acc M.mem m)

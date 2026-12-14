@@ -17,14 +17,14 @@ universe u
 noncomputable def rk_constructible : SetTheory.Structure.{u+1} :=
   InnerModel.l_model_l (ZF.models_kpi_l rk_ground_zf.{u})
 
-theorem rk_constructible_zfc : rk_constructible.{u}.Models SetTheory.ZFC :=
+theoremₛ rk_constructible_zfc : rk_constructible.{u}.Models SetTheory.ZFC :=
   InnerModel.l_model_zfc_l rk_ground_zf
 
 /-- 新的纯隶属语言 ZFC 模型。 -/
 noncomputable def rk_zfc_model : Logic.FirstOrder.Structure.{0,0,0,u+1} ℒ :=
   FirstOrderSemantics.model_l rk_constructible
 
-theorem rk_models_zfc : Theory.Models rk_zfc_model.{u} PureModel.theory :=
+theoremₛ rk_models_zfc : Theory.Models rk_zfc_model.{u} PureModel.theory :=
   FirstOrderSemantics.model_models_l rk_constructible_zfc
 
 end YesMetaZFC.Model.RankModel

@@ -47,24 +47,24 @@ noncomputable def Expr.var : Nat → Expr
   | 0 => .head
   | i+1 => .shift (.var i)
 
-@[simp] theorem Expr.var_val (i : Nat) (ρ : Nat → num_l A) (y : num_l A) :
+@[simp] theoremₛ Expr.var_val (i : Nat) (ρ : Nat → num_l A) (y : num_l A) :
     (Expr.var i).value ρ y ↔ y = ρ i := by
   induction i generalizing ρ with
   | zero => rfl
   | succ i ih => exact ih _
 
-private theorem bit_exists (p : Prop) : ∃ v : num_l A, bit p v := by
+private theoremₛ bit_exists (p : Prop) : ∃ v : num_l A, bit p v := by
   classical
   by_cases e : p
   · exact ⟨O,.inl ⟨e,rfl⟩⟩
   · exact ⟨Z,.inr ⟨e,rfl⟩⟩
 
-private theorem bit_unique {p : Prop} {x y : num_l A} (a : bit p x) (b : bit p y) : x = y := by
+private theoremₛ bit_unique {p : Prop} {x y : num_l A} (a : bit p x) (b : bit p y) : x = y := by
   rcases a with ⟨e,rfl⟩ | ⟨e,rfl⟩
   · exact ((b.resolve_right (fun v => v.1 e)).2).symm
   · exact ((b.resolve_left (fun v => e v.1)).2).symm
 
-theorem Expr.total (p : Expr) (ρ : Nat → num_l A) : ∃ v, p.value ρ v := by
+theoremₛ Expr.total (p : Expr) (ρ) : ∃ v, p.value ρ v := by
   induction p generalizing ρ with
   | zero => exact ⟨Z,rfl⟩
   | head => exact ⟨ρ 0,rfl⟩
@@ -80,7 +80,7 @@ theorem Expr.total (p : Expr) (ρ : Nat → num_l A) : ∃ v, p.value ρ v := by
     obtain_dep ⟨n,hn⟩ := hb ρ
     exact (bit_exists _).imp (fun _ hv => ⟨n,hn,hv⟩)
 
-theorem Expr.unique (p : Expr) (ρ : Nat → num_l A) {u v : num_l A} (hu : p.value ρ u) (hv : p.value ρ v) : u=v := by
+theoremₛ Expr.unique (p ρ) {u v} (hu : p.value ρ u) (hv : p.value ρ v) : u=v := by
   induction p generalizing ρ u v with
   | zero => exact hu.trans hv.symm
   | head => exact hu.trans hv.symm
@@ -107,17 +107,17 @@ noncomputable def stack : List (num_l A) → num_l A
   | [] => Z
   | a::xs => pair a (stack xs)
 
-theorem read_cons (a : num_l A) (l : List (num_l A)) : read (a::l) = push (read l) a := by
+theoremₛ read_cons (a : num_l A) (l : List (num_l A)) : read (a::l) = push (read l) a := by
   funext i; cases i <;> rfl
 
-private theorem stack_split (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (l : List (num_l A)) :
+private theoremₛ stack_split (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (l) :
     stack l = pair (read l 0) (stack l.tail) := by
   cases l with
   | nil => simp only [stack,read,List.getElem?_nil,Option.getD_none,List.tail_nil,pair,Q.add_zero_m (q_models_m h),Q.mul_zero_m (q_models_m h)]
   | cons => rfl
 
 private noncomputable def pn (a b : Nat) := (a+b)*(a+b)+a
-private theorem pn_num (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (a b : Nat) :
+private theoremₛ pn_num (h) (a b : Nat) :
     N (pn a b) = pair (N a) (N b) := by simp only [pn,pair,Numeral.add_m (PA.q_models_m h),Numeral.mul_m (PA.q_models_m h)]
 
 private noncomputable def Op.tag : Op → Nat
@@ -157,7 +157,7 @@ private noncomputable def Op.form (o : Op) {Δ : SortContext signature_m} (x y z
   | .and => bit_m (.conj (.equal x (succ_m zero_m)) (.equal y (succ_m zero_m))) z
   | .or => bit_m (.disj (.equal x (succ_m zero_m)) (.equal y (succ_m zero_m))) z
 
-private theorem Op.form_sat (o : Op) {Δ : SortContext signature_m} (x y z : T Δ) (η : Env A [] Δ) :
+private theoremₛ Op.form_sat (o : Op) {Δ} (x y z : T Δ) (η : Env A [] Δ) :
     (o.form x y z).satisfies η ↔ o.value (x.eval η) (y.eval η) (z.eval η) := by
   cases o <;> simp only [Op.form,Op.value,bit_m,bit,Formula.satisfies,lt_sat_m] <;> rfl
 
@@ -211,8 +211,8 @@ private noncomputable def check_m : F [s] := eval_m dispatch
 private noncomputable def frame (q d t a v : num_l A) : Env A [] (ctx 5) :=
   ((((Env.empty.pushFree q).pushFree d).pushFree t).pushFree a).pushFree v
 
-private theorem selected_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
-    (l : List (Nat × R 5)) (q d a y : num_l A) (i : Nat) :
+private theoremₛ selected_m (h)
+    (l : List (Nat × R 5)) (q d a y : num_l A) (i) :
     (select l).sat (Check (A := A)) (frame q d (N i) a y) ↔
       ∃ p, (i,p) ∈ l ∧ p.sat (Check (A := A)) (frame q d (N i) a y) := by
   induction l with
@@ -231,7 +231,7 @@ private theorem selected_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
       · exact .inl ⟨eq,ht⟩
       · exact .inr ⟨u,hu,ht⟩
 
-private theorem check_cases_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (c a y : num_l A) :
+private theoremₛ check_cases_m (h) (c a y : num_l A) :
     Check (key c a y) ↔ ∃ d t, c = pair t d ∧ (select table).sat Check (frame (key c a y) d t a y) := by
   refine (eval_iff h dispatch (key c a y)).trans ?_
   simp only [dispatch, Rule.sat, Formula.satisfies]
@@ -245,7 +245,7 @@ private theorem check_cases_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   · rintro ⟨d,t,e,r⟩
     exact_pack ⟨d,t,a,y,congrArg (fun z => key z a y) e,r⟩
 
-private theorem row_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (i : Nat) (d a y : num_l A) :
+private theoremₛ row_m (h i d a y) :
     Check (key (pair (N i) d) a y) ↔ ∃ r, (i,r) ∈ table ∧
       r.sat (Check (A := A)) (frame (key (pair (N i) d) a y) d (N i) a y) := by
   refine (check_cases_m h _ a y).trans (Iff.trans ?_ (selected_m h table _ _ _ _ _))
@@ -256,7 +256,7 @@ private theorem row_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (i : Na
   · exact fun r => ⟨d,N i,rfl,r⟩
 
 /-- 标准公式码的值在任意模型赋值上正确，栈和结果都允许非标准。 -/
-theorem correct_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (p : Expr) (xs : List (num_l A)) (y : num_l A) :
+theoremₛ correct_m (h p) (xs : List (num_l A)) (y) :
     Eval_d (N p.code) (stack xs) y ↔ p.value (read xs) y := by
   unfold Eval_d
   induction p generalizing xs y with
@@ -334,30 +334,30 @@ theorem correct_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (p : Expr) 
 /-- 在任意上下文中使用统一求值公式。 -/
 noncomputable def value_m {Δ : SortContext signature_m} (c a y : T Δ) : F Δ := app₁ check_m (key_m c a y)
 
-theorem value_sat_m {Δ : SortContext signature_m} (c a y : T Δ) (η : Env A [] Δ) :
+theoremₛ value_sat_m .. (c a y : T Δ) (η) :
     (value_m c a y).satisfies η ↔ Eval_d (c.eval η) (a.eval η) (y.eval η) := by
   rw [value_m,app₁_sat]
   rfl
 
-private theorem unpack_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (n : Nat)
-    {x y : num_l A} (e : N n = pair x y) : ∃ i j, x = N i ∧ y = N j ∧ n = pn i j := by
+private theoremₛ unpack_m (h) (n : Nat)
+    {x y} (e : N n = pair x y) : ∃ i j, x = N i ∧ y = N j ∧ n = pn i j := by
   obtain_dep ⟨i,hi⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_left h x y)
   obtain_dep ⟨j,hj⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_right h x y)
   rw [hi,hj,← pn_num h] at e
   exact ⟨i,j,hi,hj,Numeral.injective_m (PA.q_models_m h) e⟩
 
-private theorem pn_le (i j : Nat) : i ≤ pn i j ∧ j ≤ pn i j := by
+private theoremₛ pn_le (i j : Nat) : i ≤ pn i j ∧ j ≤ pn i j := by
   have t := Nat.le_mul_self (n := i+j)
   unfold pn
   omega
 
-private theorem pn_lt (i j : Nat) (h : 0 < i) : j < pn i j := by
+private theoremₛ pn_lt (i j) (h : 0 < i) : j < pn i j := by
   have t := Nat.le_mul_self (n := i+j)
   unfold pn
   omega
 
 /-- 有内部计算证书的标准数码一定是实际的表达式码。 -/
-theorem code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (n : Nat) (a y : num_l A)
+theoremₛ code_m (h n a y)
     (e : Eval_d (N n) a y) : ∃ p : Expr, p.code = n := by
   induction n using Nat.strongRecOn generalizing a y with
   | ind n ih =>

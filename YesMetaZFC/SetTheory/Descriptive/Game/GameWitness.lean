@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.FunctionCode
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.Model.SetTheory.Truth.SetTruthReals
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 全部有限局面的规范自然数编号
 
@@ -20,7 +20,7 @@ structure Gs_number_d (ω T E : M.Domain) : Prop where
   function : M.IsSetInjectionFromTo I E T ω
   codes : ∀ s n, M.PairMember I s n E ↔ M.mem s T ∧ Oc_seq_d I ω s n
 
-theorem gs_number_exists_l (hZF : M.Models ZF) {ω T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ gs_number_exists_l (hZF : M.Models ZF) {ω T} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω ω T) : ∃ E, Gs_number_d I ω T E := by
   obtain_dep ⟨C,E,_,_,bij,_,codes,_⟩ := oc_seq_tables_l I hZF hw (hw.isOrdinal (ZF.modelsKP hZF)) space
   refine ⟨E,⟨⟨bij.1.1.1,bij.1.1.2.1,?_⟩,bij.1.2⟩,codes⟩
@@ -29,16 +29,16 @@ theorem gs_number_exists_l (hZF : M.Models ZF) {ω T : M.Domain} (hw : M.IsOmega
   obtain_dep ⟨k,hk,fn⟩ := (space s).mp hs
   exact ⟨n,oc_seq_natural_l I hZF hw fn ((codes s n).mp sn).2,sn⟩
 
-theorem Gs_number_d.unique_l (hE : Extensional M) {ω T E F : M.Domain}
+theoremₛ Gs_number_d.unique_l (hE : Extensional M) {ω T E F}
     (left : Gs_number_d I ω T E) (right : Gs_number_d I ω T F) : E = F :=
   left.function.1.1.1.eq_of_pairMember_iff hE right.function.1.1.1
     (fun s n => (left.codes s n).trans (right.codes s n).symm)
 
 omit I in
-theorem Gs_number_d.image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
+theoremₛ Gs_number_d.image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
-    {ω T E : M.Domain} (hw : M.IsOmega ω) (number : Gs_number_d (kp_pair_l (ZF.modelsKP hM)) ω T E) :
+    {ω T E : M.Domain} (hw) (number : Gs_number_d (kp_pair_l (ZF.modelsKP hM)) ω T E) :
     Gs_number_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e T) (e E) := by
   have fn := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e ei ef number.function
   refine ⟨fn,fun s n => ⟨?_,?_⟩⟩
@@ -69,14 +69,14 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 noncomputable def Gs_decode_d (ω T E r σ : M.Domain) : Prop := M.IsSetFunctionFromTo I σ T ω ∧
   ∀ s v, M.mem s T → (Nv_d I E r s v ↔ M.PairMember I s v σ)
 
-theorem gs_decode_l (hZF : M.Models ZF) {ω T E r : M.Domain}
+theoremₛ gs_decode_l (hZF : M.Models ZF) {ω T E r}
     (index : M.IsSetFunctionFromTo I E T ω) (real : M.IsSetFunctionFromTo I r ω ω) :
     ∃ σ, Gs_decode_d I ω T E r σ := by
-  obtain_dep ⟨σ,fn,edges⟩ := ZF.exists_compositionFunction hZF I index real
+  obtainₛ σ, fn, edges := ⟪r ∘ E⟫ via index, real
   exact ⟨σ,fn,fun s v hs =>
     ⟨fun h => (edges s v).mpr ⟨hs,h⟩,fun h => ((edges s v).mp h).2⟩⟩
 
-theorem gs_encode_l (hZF : M.Models ZF) {ω B T E σ : M.Domain} (space : Baire_d I ω B)
+theoremₛ gs_encode_l (hZF) {ω B T E σ} (space : Baire_d I ω B)
     (index : M.IsSetInjectionFromTo I E T ω) (strategy : M.IsSetFunctionFromTo I σ T ω) :
     ∃ r, M.mem r B ∧ Gs_decode_d I ω T E r σ := by
   obtain_dep ⟨z,_,hz⟩ := space.1.1.1
@@ -84,16 +84,12 @@ theorem gs_encode_l (hZF : M.Models ZF) {ω B T E σ : M.Domain} (space : Baire_
   exact ⟨r,(space.2 r).mpr real,strategy,read⟩
 
 /-- 两份编码基础数据均由原博弈空间自动构造。 -/
-theorem gs_setup_l (hZF : M.Models ZF) {ω T : M.Domain} (hw : M.IsOmega ω)
+theoremₛ gs_setup_l (hZF) {ω T} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω ω T) :
     ∃ E V, Gs_number_d I ω T E ∧ M.MemberSubset V ω ∧
       ∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d I ω n) := by
   obtain_dep ⟨E,index⟩ := gs_number_exists_l I hZF hw space
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := 𝒞) (.bound 1) .newest }
-  obtain_dep ⟨V,sep⟩ := ZF.separation_exists_d hZF φ ρ ω
-  have read n : M.mem n V ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (sep n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 _ _ _)
+  obtainₛ V, read := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
   exact ⟨E,V,index,fun n hn => ((read n).mp hn).1,fun n hn => (read n).trans (and_iff_right hn)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -112,11 +108,11 @@ variable {M : Structure.{u}}
 set_predicate Gs_space_d / gs_space_m (ω B T) in M :=
   ⟪(∀ t ∈ T, ∃ n ∈ ω, Fn0_d(n, ω, t)) ∧ (∀ r ∈ B, ∀ n ∈ ω, ∃ t ∈ T, Fn0_d(n, ω, t) ∧ t ⊆ r)⟫
 
-theorem gs_space_delta_l {d} (ω B T : Term d) : (gs_space_m ω B T).IsDelta0 :=
+theoremₛ gs_space_delta_l {d} (ω B T : Term d) : (gs_space_m ω B T).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (fn0_delta_l ..)))
     (.forallMem _ (.forallMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.atom _ _ _)))))
 
-theorem gs_space_iff_l (hZF : M.Models ZF) {ω B T : M.Domain}
+theoremₛ gs_space_iff_l (hZF : M.Models ZF) {ω B T}
     (space : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B) :
     Gs_space_d ω B T ↔ Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T := by
   let I := kp_pair_l (ZF.modelsKP hZF)
@@ -143,11 +139,11 @@ set_predicate Gs_index_d / gs_index_m (ω T E) in M :=
   ⟪Fn0_d(T, ω, E) ∧ (∀ s ∈ T, ∀ t ∈ T, ∀ i ∈ ω, rd_entry0_sat_l(s, i, E) → rd_entry0_sat_l(t, i, E) →
     Formula.satisfies_extensionalEq_iff_eq(s, t))⟫
 
-theorem gs_index_delta_l {d} (ω T E : Term d) : (gs_index_m ω T E).IsDelta0 :=
+theoremₛ gs_index_delta_l {d} (ω T E : Term d) : (gs_index_m ω T E).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.forallMem _
     (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom _ _ _))))))
 
-theorem gs_index_iff_l (hKP : M.Models KP) {ω T E : M.Domain} :
+theoremₛ gs_index_iff_l (hKP : M.Models KP) {ω T E} :
     Gs_index_d ω T E ↔ M.IsSetInjectionFromTo (kp_pair_l hKP) E T ω :=
   ⟨fun h => ⟨fn0_function_l hKP h.1,fun s t i si ti =>
     h.2 s (h.1.bound_l si).1 t (h.1.bound_l ti).1 i (h.1.bound_l si).2 si ti⟩,
@@ -156,23 +152,18 @@ theorem gs_index_iff_l (hKP : M.Models KP) {ω T E : M.Domain} :
 set_predicate Gs_parity_d / gs_parity_m (ω V) in M :=
   ⟪(∀ n ∈ ω, (∀ x ∈ n, ⊥) → n ∈ V) ∧ (∀ n ∈ ω, ∀ m ∈ ω, KP.succ0_sat_l(m, n) → (m ∈ V ↔ ¬ n ∈ V))⟫
 
-theorem gs_parity_delta_l {d} (ω V : Term d) : (gs_parity_m ω V).IsDelta0 :=
+theoremₛ gs_parity_delta_l {d} (ω V : Term d) : (gs_parity_m ω V).IsDelta0 :=
   .conj (.forallMem _ (.imp (.forallMem _ .falsum) (.mem _ _)))
     (.forallMem _ (.forallMem _ (.imp (KP.succ0_delta_l ..) (.iff (.mem _ _) (.neg (.mem _ _))))))
 
 /-- 原自然数上的可定义归纳把局部翻转条件识别为原加法定义的偶数。 -/
-theorem gs_parity_iff_l (hZF : M.Models ZF) {ω V : M.Domain} (hw : M.IsOmega ω) :
+theoremₛ gs_parity_iff_l (hZF) {ω V} (hw : M.IsOmega ω) :
     Gs_parity_d ω V ↔ ∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d (kp_pair_l (ZF.modelsKP hZF)) ω n) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   constructor
   · intro h
-    let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => V),fun _ => ω⟩
-    let φ : UnarySchema 2 := { code := closedₛ (.iff (.mem .newest (.bound 2))
-      (gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest)) }
-    have sat n : φ.denote ρ n ↔ (M.mem n V ↔ Gm_even_d I ω n) := by
-      simp only [φ,schema_eval,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,gm_even_sat_l I hZF.1]; rfl
-    obtain_dep ⟨A,ha⟩ := ZF.separation_exists_d hZF φ ρ ω
-    apply hw.induction _ ⟨A,fun n => (ha n).trans (and_congr_right fun _ => sat n)⟩
+    obtainₛ A, ha := ⟪n ∈ ω | (n ∈ V ↔ Gm_even_d(ω, n))⟫ using I
+    apply hw.induction _ ⟨A,ha⟩
     · intro z hz
       obtain_dep ⟨e,he,heω⟩ := hw.1.1
       have eq := hZF.1.eq_of_same_members e z (fun a => iff_of_false (he a) (hz a))
@@ -188,10 +179,10 @@ theorem gs_parity_iff_l (hZF : M.Models ZF) {ω V : M.Domain} (hw : M.IsOmega ω
 set_predicate Gs_base_d / gs_base_m (ω B T E V) in M :=
   ⟪Gs_space_d(ω, B, T) ∧ Gs_index_d(ω, T, E) ∧ Gs_parity_d(ω, V)⟫
 
-theorem gs_base_delta_l {d} (ω B T E V : Term d) : (gs_base_m ω B T E V).IsDelta0 :=
+theoremₛ gs_base_delta_l .. (ω B T E V) : (gs_base_m ω B T E V).IsDelta0 :=
   .conj (gs_space_delta_l ..) (.conj (gs_index_delta_l ..) (gs_parity_delta_l ..))
 
-theorem gs_base_iff_l (hZF : M.Models ZF) {ω B T E V : M.Domain} (space : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B) :
+theoremₛ gs_base_iff_l (hZF) {ω B T E V} (space) :
     Gs_base_d ω B T E V ↔ Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T ∧
       M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) E T ω ∧
       ∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d (kp_pair_l (ZF.modelsKP hZF)) ω n) :=
@@ -214,11 +205,11 @@ variable (p : Bool) in
 set_predicate Gs_turn_d / gs_turn_m (V n) in M :=
   ⟪if p then n ∈ V else n ∉ V⟫
 
-@[simp] theorem gs_turn_closed_l {d} (p : Bool) (V n : Term d)
+@[simp] theoremₛ gs_turn_closed_l {d} (p : Bool) (V n : Term d)
     (hv : V.freeSupport = []) (hn : n.freeSupport = []) : (gs_turn_m p V n).FreeClosed := by
   cases p <;> exact ⟨hn,hv⟩
 
-theorem gs_turn_delta_l {d} (p : Bool) (V n : Term d) : (gs_turn_m p V n).IsDelta0 := by
+theoremₛ gs_turn_delta_l .. (p V n) : (gs_turn_m p V n).IsDelta0 := by
   cases p
   · exact .neg (.mem _ _)
   · exact .mem _ _
@@ -229,19 +220,19 @@ set_predicate Gs_follows_d / gs_follows_m (ω T E V r x) in M using hE :=
     (∀ s ∈ T, Fn0_d(n, ω, s) → s ⊆ x →
       (∀ a ∈ ω, rd_entry0_sat_l(n, a, x) → ∃ i ∈ ω, rd_entry0_sat_l(s, i, E) ∧ rd_entry0_sat_l(i, a, r)))⟫
 
-@[simp] theorem gs_follows_closed_l {d} (p : Bool) (ω T E V r x : Term d)
+@[simp] theoremₛ gs_follows_closed_l .. (p) (ω T E V r x : Term d)
     (hw : ω.freeSupport = []) (ht : T.freeSupport = []) (he : E.freeSupport = [])
-    (hv : V.freeSupport = []) (hr : r.freeSupport = []) (hx : x.freeSupport = []) :
+    (hv) (hr : r.freeSupport = []) (hx : x.freeSupport = []) :
     (gs_follows_m p ω T E V r x).FreeClosed := by
   simp -implicitDefEqProofs [gs_follows_m,Definitional.Formula.FreeClosed,hw,ht,he,hv,hr,hx]
 
-theorem gs_follows_delta_l {d} (p : Bool) (ω T E V r x : Term d) :
+theoremₛ gs_follows_delta_l .. (p ω T E V r x) :
     (gs_follows_m p ω T E V r x).IsDelta0 :=
   .forallMem _ (.imp (gs_turn_delta_l ..) (.forallMem _ (.imp (fn0_delta_l ..)
     (.imp (.atom _ _ _) (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))))))
 
-theorem gs_follows_iff_l (hKP : M.Models KP) {ω T E V r σ x : M.Domain} (p : Bool)
+theoremₛ gs_follows_iff_l (hKP : M.Models KP) {ω T E V r σ x} (p)
     (hw : M.IsOmega ω) (space : Fseq_space_d (kp_pair_l hKP) ω ω T)
     (index : M.IsSetFunctionFromTo (kp_pair_l hKP) E T ω)
     (parity : ∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d (kp_pair_l hKP) ω n))
@@ -268,13 +259,12 @@ variable (hE : Extensional M) (p : Bool) in
 set_predicate Gs_win_d / gs_win_m (ω B T E V A r) in M using hE :=
   ⟪∀ x ∈ B, Gs_follows_d[p] (ω, T, E, V, r, x) → (if p then x ∈ A else x ∉ A)⟫
 
-@[simp] theorem gs_win_closed_l {d} (p : Bool) (ω B T E V A r : Term d)
-    (hw : ω.freeSupport = []) (hb : B.freeSupport = []) (ht : T.freeSupport = [])
-    (he : E.freeSupport = []) (hv : V.freeSupport = []) (ha : A.freeSupport = []) (hr : r.freeSupport = []) :
+@[simp] theoremₛ gs_win_closed_l {d} (p) (ω B T E V A r : Term d)
+    (hw) (hb : B.freeSupport = []) (ht he hv) (ha : A.freeSupport = []) (hr) :
     (gs_win_m p ω B T E V A r).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [gs_win_m,Definitional.Formula.FreeClosed,hw,hb,ht,he,hv,ha,hr]
 
-theorem gs_win_delta_l {d} (p : Bool) (ω B T E V A r : Term d) : (gs_win_m p ω B T E V A r).IsDelta0 := by
+theoremₛ gs_win_delta_l .. (p ω B T E V A r) : (gs_win_m p ω B T E V A r).IsDelta0 := by
   cases p
   · exact .forallMem _ (.imp (gs_follows_delta_l ..) (.neg (.mem _ _)))
   · exact .forallMem _ (.imp (gs_follows_delta_l ..) (.mem _ _))
@@ -282,10 +272,10 @@ theorem gs_win_delta_l {d} (p : Bool) (ω B T E V A r : Term d) : (gs_win_m p ω
 set_predicate Gs_det_d / gs_det_m (ω B T E V A) in M :=
   ⟪(∃ r ∈ B, gs_win_sat_l[true] (ω, B, T, E, V, A, r)) ∨ (∃ r ∈ B, gs_win_sat_l[false] (ω, B, T, E, V, A, r))⟫
 
-theorem gs_det_delta_l {d} (ω B T E V A : Term d) : (gs_det_m ω B T E V A).IsDelta0 :=
+theoremₛ gs_det_delta_l .. (ω B T E V A) : (gs_det_m ω B T E V A).IsDelta0 :=
   .disj (.existsMem _ (gs_win_delta_l ..)) (.existsMem _ (gs_win_delta_l ..))
 
-theorem gs_det_iff_l (hZF : M.Models ZF) {ω B T E V A : M.Domain}
+theoremₛ gs_det_iff_l (hZF : M.Models ZF) {ω B T E V A}
     (space : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
     (finite : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T)
     (index : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) E T ω)
@@ -317,7 +307,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem gs_witness_l {ω B T : M.Domain} (space : Baire_d I ω B) (finite : Fseq_space_d I ω ω T) :
+theoremₛ gs_witness_l {ω B T} (space : Baire_d I ω B) (finite : Fseq_space_d I ω ω T) :
     ∃ E V, M.IsSetInjectionFromTo I E T ω ∧ M.MemberSubset V ω ∧
       (∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d I ω n)) ∧
       ∀ A Q, M.TransitiveSet Q → (∀ x ∈ [ω,B,T,E,V,A], M.mem x Q) →

@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b g D Q E H : M.Domain}
+theoremₛ eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b g D Q E H}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (hB : M.MemberSubset B X) (measures : ∀ a U, Rd_entry_d a U F → M.mem U V)
@@ -85,7 +85,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R : M.Domain}
+theoremₛ Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (pool : Eb_pool_d ω κ L X B J K P G A)
     (hL : M.mem L X) (hB : M.mem B X) (hF : M.mem F X) (hR : M.mem R X) : ∃ V Q,
       M.mem V X ∧ M.mem Q X ∧ M.IsRangeOf I V F ∧ M.IsSetRelationOn I Q A ∧
@@ -108,36 +108,35 @@ theorem Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R : M.Domain}
 set_predicate Eb_value_d / eb_value_m (q u E) in M :=
   ⟪∃ a f, eb_pair(u, a, f) ∧ Ep_repr_d(q, a, f, E)⟫
 
-theorem eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (family : Em_source_d ω κ L X F)
+theoremₛ eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D}
+    (source) (family : Em_source_d ω κ L X F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (hB : M.MemberSubset B X) (nodes : ∀ u, M.mem u D → Eb_node_d ω κ L K B J X X u) : ∃ e, Fn0_d D C e ∧
       ∀ u E, Rd_entry_d u E e ↔ M.mem u D ∧ Eb_value_d q u E := by
-  let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
-  let φ : BinarySchema 1 := { code := closedₛ eb_value_m (.bound 2) (.bound 1) .newest }
-  have sat u E : φ.denote ρ u E ↔ Eb_value_d q u E := readₛ eb_value_sat_l hZF.1 ..
-  have total u (hu : M.mem u D) : ∃ E, φ.denote ρ u E := by
+  obtainₛ e, he, spec := ⟪u ∈ D ↦ E ∈ C | Eb_value_d(q, u, E)⟫ using I
+  case total =>
+    intro u hu
     obtain_dep ⟨a, ha, f, hf, pair, n, hn, Y, _, hna, space, fn⟩ := nodes u hu
     obtain_dep ⟨E, _, value⟩ := ep_repr_exists_l hZF family system limit ha hna
       ((eb_space_iff_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn).mp space) hf (fn.mono_target_l hB)
-    exact ⟨E, (sat u E).mpr ⟨a, f, pair, value⟩⟩
-  have unique u (_ : M.mem u D) E H (he : φ.denote ρ u E) (hh : φ.denote ρ u H) : E = H := by
-    obtain_dep ⟨a, f, pair, fv⟩ := (sat u E).mp he
-    obtain_dep ⟨b, g, pair', gv⟩ := (sat u H).mp hh
+    exact ⟨E, ⟨a, f, pair, value⟩⟩
+  case unique =>
+    intro u _ E H he hh
+    obtain_dep ⟨a, f, pair, fv⟩ := he
+    obtain_dep ⟨b, g, pair', gv⟩ := hh
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
     obtain_dep ⟨_, n, hn, ha, Y, hy, fn⟩ := fv.source_l hZF family system limit
     obtain_dep ⟨U, haU⟩ := family.total n a hn ha
     exact (ep_repr_atoms_l hZF family system limit haU fv gv).1.mpr (rp_eq_refl_l (family.at_l hZF.1 haU ha hy).base fn)
-  have bounded u E (_ : M.mem u D) (he : φ.denote ρ u E) : M.mem E C := by
-    obtain_dep ⟨_, _, _, v, _, _, _, hvE⟩ := (sat u E).mp he
+  case bound =>
+    intro u E _ he
+    obtain_dep ⟨_, _, _, v, _, _, _, hvE⟩ := he
     exact (limit.projection.bound_l hvE).2
-  obtain_dep ⟨e, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique bounded
-  exact ⟨e, by balance [fn0_of_function_l] , fun u E => (spec u E).trans (and_congr_right fun _ => sat u E)⟩
+  exact ⟨e, by balance [fn0_of_function_l] , spec⟩
 
 /-- 给定实际节点池的投影覆盖全部 B 值代表，并精确读取原极限关系。 -/
-theorem Eb_pool_d.projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B R' P G D V Q : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (family : Em_source_d ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
+theoremₛ Eb_pool_d.projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B R' P G D V Q}
+    (source family system limit)
     (pool : Eb_pool_d ω κ L X B J K P G D) (hB : M.MemberSubset B X)
     (range : M.IsRangeOf I V F) (relation : ∀ x y, M.mem x B → M.mem y B → (Rd_entry_d x y R' ↔ Rd_entry_d x y R))
     (edges : ∀ u v, Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L B J K V R' F G u v) :
@@ -172,11 +171,9 @@ theorem Eb_pool_d.projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B R' P 
     exact ⟨u, hd, (values u E).mpr ⟨hd, a, f, hu, value⟩⟩
 
 /-- 分离构造源内有界代表图，再使用它在同一极限中的原投影。 -/
-theorem eb_graph_l {ω κ K X R₀ R L F J O Z A p T S q C W B R' : M.Domain}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (power : Sc_power_d X) (family : Em_source_d ω κ L X F)
-    (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
-    (hL : M.mem L X) (hF : M.mem F X) (hB : M.mem B X) (hR : M.mem R' X)
-    (relation : ∀ x y, M.mem x B → M.mem y B → (Rd_entry_d x y R' ↔ Rd_entry_d x y R)) :
+theoremₛ eb_graph_l ..
+    (source) (power : Sc_power_d X) (family system limit hL hF) (hB : M.mem B X) (hR : M.mem R' X)
+    (relation) :
     ∃ P G D V Q e, Eb_pool_d ω κ L X B J K P G D ∧ M.mem V X ∧ M.mem Q X ∧ M.IsRangeOf I V F ∧
       M.IsSetRelationOn I Q D ∧ Fn0_d D C e ∧ (∀ u E, Rd_entry_d u E e ↔ M.mem u D ∧ Eb_value_d q u E) ∧
       (∀ u v, Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L B J K V R' F G u v) ∧

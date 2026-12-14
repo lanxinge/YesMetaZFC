@@ -20,7 +20,7 @@ private set_predicate Mh_enum_data_d / mh_enum_data_m (A ν F) in M using kp, kp
 
 end
 
-private theorem mh_enum_delta_l {n} (A ν F : Term n) : (mh_enum_data_m A ν F).IsDelta0 :=
+private theoremₛ mh_enum_delta_l {n} (A ν F : Term n) : (mh_enum_data_m A ν F).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..) (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))))
 
 /-- 有界下降秩所需的三项地面闭性。 -/
@@ -30,7 +30,7 @@ structure Mh_weak_ground_d (kp : M.Models KP) : Prop where
   enum : ∀ A, ∃ ν F, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) F ν A ∧
     M.IsSetSurjectiveOnto (kp_pair_l kp) F ν A
 
-private theorem mh_power_truth_l (ρ : Env M 0) : Formula.satisfies ρ sc_power_m ↔
+private theoremₛ mh_power_truth_l (ρ : Env M 0) : Formula.satisfies ρ sc_power_m ↔
     ∀ x, ∃ P, M.IsPowerSetOf P x := by
   simp only [sc_power_m,Formula.satisfies_forall_iff,Formula.satisfies_exists_iff,Formula.satisfies_isPowerSet_iff]
   rfl
@@ -38,10 +38,10 @@ private theorem mh_power_truth_l (ρ : Env M 0) : Formula.satisfies ρ sc_power_
 noncomputable abbrev mh_enum_m : Formula 1 0 :=
   .forallE (.existsE (.existsE (mh_enum_data_m (.bound (2 : Fin 3)) (.bound 1) .newest)))
 
-theorem mh_enum_closed_l : mh_enum_m.FreeClosed := mh_enum_data_m_freeClosed _ _ _ rfl rfl rfl
+theoremₛ mh_enum_closed_l : mh_enum_m.FreeClosed := mh_enum_data_m_freeClosed _ _ _ rfl rfl rfl
 
 /-- 每个集合的序数枚举在原语言中是一个全称句。 -/
-theorem mh_enum_sat_l (kp : M.Models KP) (ρ : Env M 0) :
+theoremₛ mh_enum_sat_l (kp : M.Models KP) (ρ) :
     Formula.satisfies ρ mh_enum_m ↔ ∀ a : M.Domain, ∃ ν f, M.IsOrdinal ν ∧
       M.IsSetFunctionFromTo (kp_pair_l kp) f ν a ∧ M.IsSetSurjectiveOnto (kp_pair_l kp) f ν a := by
   simp only [mh_enum_m,Formula.satisfies_forall_iff,Formula.satisfies_exists_iff,mh_enum_data_sat_l kp]
@@ -54,7 +54,7 @@ theorem mh_enum_sat_l (kp : M.Models KP) (ρ : Env M 0) :
     exact ⟨ν,f,o,fn0_of_function_l kp fn,onto⟩
 
 /-- 弱地面的三项闭性逐式保持。分离按原模式处理，幂集及枚举各用单个全称句。 -/
-theorem Mh_weak_ground_d.transfer_l {A : Structure.{u}} {B : Structure.{v}} {kp : A.Models KP} {kB : B.Models KP}
+theoremₛ Mh_weak_ground_d.transfer_l {A : Structure.{u}} {B : Structure.{v}} {kp : A.Models KP} {kB : B.Models KP}
     (ground : Mh_weak_ground_d kp) (ρ : Env A 0) (σ : Env B 0)
     (move : ∀ φ : Formula 1 0, φ.FreeClosed → (Formula.satisfies ρ φ → Formula.satisfies σ φ)) :
     Mh_weak_ground_d kB := by
@@ -84,7 +84,7 @@ theorem Mh_weak_ground_d.transfer_l {A : Structure.{u}} {B : Structure.{v}} {kp 
   · exact (mh_enum_sat_l kB σ).mp (move mh_enum_m mh_enum_closed_l ((mh_enum_sat_l kp ρ).mpr ground.enum))
 
 /-- 原初等箭头把三项闭性的全称断言送到整个目标行，覆盖目标新增参数。 -/
-theorem mh_weak_ground_image_l (Z₀ : M.Models ZF) {ω c X R d Y S j : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_weak_ground_image_l (Z₀ : M.Models ZF) {ω c X R d Y S j} (hw : M.IsOmega ω)
     (src : Smdl_d (kp_pair_l (ZF.modelsKP Z₀)) c X R) (dst : Smdl_d (kp_pair_l (ZF.modelsKP Z₀)) d Y S)
     (map : Smap_d (kp_pair_l (ZF.modelsKP Z₀)) ω c d X Y j)
     (kp : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z₀)) (R := R) src.2.1).Models KP)
@@ -99,7 +99,7 @@ local_alias "Z" => ZFC.models_zf_l CM
 local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 取背景基数代表并将双射图界在实际的小直积内，得到原片段的序数双射。 -/
-theorem mh_h_ordinal_bijection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
+theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (d : Smem_d I c K R)
     (A : (smdl_structure_l I (R := R) d.1.2.1).Domain) :
     let L := smdl_structure_l I (R := R) d.1.2.1
@@ -117,7 +117,7 @@ theorem mh_h_ordinal_bijection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     · balance [lim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z card gt (ZF.exists_compositionInjection Z I bf.1 ig)).elim
   have νK := ZF.h_ordinal_l I Z lim hK νθ
-  obtain_dep ⟨P,hP⟩ := ZF.exists_cartesianProduct Z I ν A.val
+  obtainₛ P, hP := ⟪ν × A.val⟫ using I
   have pK := ZF.h_product_limit_l Z hw lim wθ hK νK A.property hP
   have fK := ZF.h_subsets_l I Z lim hK pK f (fun p hp => by
     obtain_dep ⟨i,a,ia⟩ := bf.1.1.1.1 p hp
@@ -135,8 +135,7 @@ theorem mh_h_ordinal_bijection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
         ((sh_bijection_sat_l kp η (.bound 2) (.bound 1) (.bound 0)).mpr bf))⟩
 
 /-- 整个极限遗传片段的序数枚举句，包括任意迫后对象。 -/
-theorem mh_h_enum_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (src : Smem_d I c K R)
+theoremₛ mh_h_enum_l {ω θ K c R} (hw lim wθ hK) (src : Smem_d I c K R)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 0) : Formula.satisfies ρ mh_enum_m := by
   let kp := mh_h_kp_l CM hw lim wθ hK src
   apply (mh_enum_sat_l kp ρ).mpr
@@ -145,9 +144,7 @@ theorem mh_h_enum_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
   exact ⟨ν,f,o,bij.1.1,bij.2⟩
 
 /-- 反射给定对象的实际枚举，原遗传片段只需极限高度。 -/
-private theorem mh_collapse_enum_data_l {ω θ K c R N d S j : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ)
-    (hK : H_d I θ K) (dst : Smem_d I c K R) (src : Smem_d I d N S)
+private theoremₛ mh_collapse_enum_data_l {ω θ K c R N d S j} (hw lim wθ hK) (dst : Smem_d I c K R) (src : Smem_d I d N S)
     (map : Smap_d I ω d c N K j) (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP)
     (A : (smdl_structure_l I (R := S) src.1.2.1).Domain) :
     ∃ ν f, Mh_enum_data_d A ν f := by
@@ -169,10 +166,8 @@ private theorem mh_collapse_enum_data_l {ω θ K c R N d S j : M.Domain} (hw : M
   exact ⟨ν,t,by balance [Iff.mp _ h, mh_enum_data_sat_l]⟩
 
 /-- 原坍塌中的任意字母集在背景中都有一个属于该坍塌的序数基数界。 -/
-theorem mh_collapse_ordinal_bound_l {ω θ K c R N d S j A : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ)
-    (hK : H_d I θ K) (dst : Smem_d I c K R) (src : Smem_d I d N S) (tr : M.TransitiveSet N)
-    (map : Smap_d I ω d c N K j) (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP)
+theoremₛ mh_collapse_ordinal_bound_l {ω θ K c R N d S j A} (hw lim wθ hK dst) (src : Smem_d I d N S) (tr : M.TransitiveSet N)
+    (map) (kp : (smdl_structure_l I (R := S) src.1.2.1).Models KP)
     (aN : M.mem A N) : ∃ ν, M.mem ν N ∧ M.IsOrdinal ν ∧ M.CardinalLessOrEqual I A ν := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let a : L.Domain := ⟨A,aN⟩
@@ -184,15 +179,13 @@ theorem mh_collapse_ordinal_bound_l {ω θ K c R N d S j A : M.Domain} (hw : M.I
     (.bound 0) (.bound 1) (.bound 2)).mp
     ((smem_delta_image_l I src tr (mh_enum_delta_l ..) ρ (φ := φ)).mp native)
   obtain_dep ⟨ord,fn,onto⟩ := data
-  obtain_dep ⟨id,b⟩ := ZF.exists_identityBijection Z I ν.val
+  obtainₛ id, b := ⟪idₛ(ν.val)⟫ using I
   exact ⟨ν.val,ν.property,ord,ZF.ordinal_image_bound_l I Z ord
     ⟨id,b.1⟩ (fn0_function_l (ZF.modelsKP Z) fn) onto⟩
 
 /-- 在遗传片段上取得弱地面理论，沿实际坍塌的逆初等图反射。 -/
-theorem mh_collapse_weak_ground_l {ω θ K c R N d S j : M.Domain} (hw : M.IsOmega ω)
-    (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (strong : M.IsStrongLimitCardinal I θ)
-    (hK : H_d I θ K) (dst : Smem_d I c K R) (src : Smem_d I d N S) (tr : M.TransitiveSet N)
-    (map : Smap_d I ω d c N K j) :
+theoremₛ mh_collapse_weak_ground_l {ω θ K c R N d S j} (hw lim wθ) (strong : M.IsStrongLimitCardinal I θ)
+    (hK dst src tr map) :
     let kp := mh_collapse_kp_l CM hw lim wθ hK dst src tr map
     Mh_weak_ground_d kp := by
   dsimp only

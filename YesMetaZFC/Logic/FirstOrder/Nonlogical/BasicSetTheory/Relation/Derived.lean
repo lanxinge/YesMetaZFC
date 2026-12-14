@@ -18,8 +18,8 @@ open scoped Symbols
 /-! ## 定义公理实例化 -/
 
 /-- 关系谓词定义公理可在任意集合项处实例化。 -/
-theorem is_relation_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_relation_definition_instance_derives
+    {free} {Γ}
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[relation_predicate_theory]
       is_relation_definition_instance relation := by
@@ -34,8 +34,8 @@ theorem is_relation_definition_instance_derives
     is_relation_condition] using hInstance
 
 /-- 定义域定义公理可在任意关系与候选项处实例化。 -/
-theorem domain_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ domain_definition_instance_derives
+    {free} {Γ}
     (relation candidate : SetOpenTerm free) :
     Γ ⊢ₘ[relation_domain_operator_theory]
       domain_definition_instance relation candidate := by
@@ -53,9 +53,9 @@ theorem domain_definition_instance_derives
     relation_coordinate_projection_term] using hInstance
 
 /-- 值域定义公理可在任意关系与候选项处实例化。 -/
-theorem range_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (relation candidate : SetOpenTerm free) :
+theoremₛ range_definition_instance_derives
+    .. {Γ}
+    (relation candidate) :
     Γ ⊢ₘ[relation_range_operator_theory]
       range_definition_instance relation candidate := by
   have hInstance := Metatheory.Derives.forall_close_ax_args_m
@@ -74,19 +74,19 @@ theorem range_definition_instance_derives
 /-! ## 关系谓词 -/
 
 /-- 关系谓词等价于“每个成员都是有序对”。 -/
-theorem is_relation_iff_condition
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_iff_condition
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_predicate_theory]
       is_relation_formula relation ↔ₘ is_relation_condition relation := by
   balance [is_relation_definition_instance_derives]
 
 /-- 若规范 fresh 成员都是有序对，则该集合满足关系谓词。 -/
-theorem is_relation_intro
+theoremₛ is_relation_intro
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (hRelationTheory : ∀ {sentence : SetSentence},
       relation_predicate_theory sentence → T sentence)
-    (relation : SetOpenTerm free)
+    (relation)
     (hPoint : FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
       (FreshVariable.newest
           (σ := signature) (free := free) SetSort.set ∈ₘ
@@ -102,8 +102,8 @@ theorem is_relation_intro
     is_relation_definition_instance_derives]
 
 /-- 关系的任意成员都满足有序对谓词。 -/
-theorem is_relation_member_is_ordered_pair
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_relation_member_is_ordered_pair
+    {free} {Γ}
     (relation member : SetOpenTerm free) :
     Γ ⊢ₘ[relation_predicate_theory]
       is_relation_formula relation ⟶ₘ
@@ -134,9 +134,9 @@ theorem is_relation_member_is_ordered_pair
 /-! ## 双重并集 -/
 
 /-- 双重并集项满足外层一元并集规格。 -/
-theorem double_union_term_spec_derives
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ double_union_term_spec_derives
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_base_theory]
       union_spec (⋃ₘ relation) (double_union_term relation) :=
   FirstOrder.Derives.theory_weaken
@@ -144,8 +144,8 @@ theorem double_union_term_spec_derives
     (union_term_spec_derives (Γ := Γ) (⋃ₘ relation))
 
 /-- 双重并集成员关系等价于外层并集的存在见证规格。 -/
-theorem double_union_member_iff
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ double_union_member_iff
+    {free} {Γ}
     (relation element : SetOpenTerm free) :
     Γ ⊢ₘ[relation_base_theory]
       (element ∈ₘ double_union_term relation) ↔ₘ
@@ -155,10 +155,10 @@ theorem double_union_member_iff
 /-! ## 坐标分离与唯一性 -/
 
 /-- 坐标规格在任意元素处的点态实例。 -/
-theorem relation_coordinate_spec_membership_iff
+theoremₛ relation_coordinate_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (coordinate : RelationCoordinate)
-    (relation candidate element : SetOpenTerm free)
+    (relation candidate element)
     (hSpec : Γ ⊢ₘ[T]
       relation_coordinate_spec coordinate relation candidate) :
     Γ ⊢ₘ[T]
@@ -174,8 +174,8 @@ theorem relation_coordinate_spec_membership_iff
       relation_coordinate_projection_term] using hAt
 
 /-- 定义域分离 schema 可直接消费任意关系参数与母集。 -/
-theorem relation_domain_separation_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ relation_domain_separation_instance_derives
+    {free} {Γ}
     (relation source : SetOpenTerm free) :
     Γ ⊢ₘ[relation_domain_theory]
       relation_coordinate_separation_exists
@@ -205,9 +205,9 @@ theorem relation_domain_separation_instance_derives
     FreshVariable.newest] using! hLifted
 
 /-- 值域分离 schema 可直接消费任意关系参数与母集。 -/
-theorem relation_range_separation_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (relation source : SetOpenTerm free) :
+theoremₛ relation_range_separation_instance_derives
+    .. {Γ}
+    (relation source) :
     Γ ⊢ₘ[relation_range_theory]
       relation_coordinate_separation_exists
         RelationCoordinate.range relation source := by
@@ -236,9 +236,9 @@ theorem relation_range_separation_instance_derives
     FreshVariable.newest] using! hLifted
 
 /-- 同一关系的同一坐标规格具有唯一结果。 -/
-theorem relation_coordinate_unique
-    {free : SetContext} {Γ : Context signature free}
-    (coordinate : RelationCoordinate)
+theoremₛ relation_coordinate_unique
+    {free} {Γ}
+    (coordinate)
     (relation first second : SetOpenTerm free) :
     Γ ⊢ₘ[relation_base_theory]
       relation_coordinate_spec coordinate relation first ⟶ₘ
@@ -256,9 +256,9 @@ theorem relation_coordinate_unique
 
 /-! ## 定义域 -/
 
-theorem relation_domain_spec_membership_iff
+theoremₛ relation_domain_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (relation candidate element : SetOpenTerm free)
+    (relation candidate element)
     (hSpec : Γ ⊢ₘ[T] relation_domain_spec relation candidate) :
     Γ ⊢ₘ[T]
       (element ∈ₘ candidate) ↔ₘ
@@ -267,9 +267,9 @@ theorem relation_domain_spec_membership_iff
   balance [relation_coordinate_spec_membership_iff]
 
 /-- 任意集合都有按左投影筛选得到的定义域候选。 -/
-theorem relation_domain_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ relation_domain_exists_derives
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_domain_theory] relation_domain_exists relation := by
   simpa [relation_domain_exists, relation_coordinate_exists,
     relation_coordinate_separation_exists,
@@ -278,26 +278,26 @@ theorem relation_domain_exists_derives
       (Γ := Γ) relation (double_union_term relation))
 
 /-- 若给定集合是关系，则其定义域存在。 -/
-theorem is_relation_implies_domain_exists
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_implies_domain_exists
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_domain_theory]
       is_relation_formula relation ⟶ₘ relation_domain_exists relation := by
   balance [FirstOrder.Derives.imp_intro, relation_domain_exists_derives]
 
 /-- 同一关系的两个定义域候选必相等。 -/
-theorem relation_domain_unique
-    {free : SetContext} {Γ : Context signature free}
-    (relation first second : SetOpenTerm free) :
+theoremₛ relation_domain_unique
+    .. {Γ}
+    (relation first second) :
     Γ ⊢ₘ[relation_base_theory]
       relation_domain_spec relation first ⟶ₘ
         relation_domain_spec relation second ⟶ₘ (first ≐ₘ second) := by
   balance [relation_coordinate_unique]
 
 /-- 关系谓词背景下定义域规格保持唯一。 -/
-theorem is_relation_domain_unique
-    {free : SetContext} {Γ : Context signature free}
-    (relation first second : SetOpenTerm free) :
+theoremₛ is_relation_domain_unique
+    .. {Γ}
+    (relation first second) :
     Γ ⊢ₘ[relation_domain_theory]
       is_relation_formula relation ⟶ₘ
         relation_domain_spec relation first ⟶ₘ
@@ -309,18 +309,18 @@ theorem is_relation_domain_unique
       (relation_domain_unique (Γ := Γ) relation first second))
 
 /-- 候选项等于 `dom`，当且仅当它满足定义域规格。 -/
-theorem domain_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (relation candidate : SetOpenTerm free) :
+theoremₛ domain_eq_iff_spec
+    .. {Γ}
+    (relation candidate) :
     Γ ⊢ₘ[relation_domain_operator_theory]
       is_relation_formula relation ⟶ₘ
         ((candidate ≐ₘ domₘ(relation)) ↔ₘ
           relation_domain_spec relation candidate) := by balance [domain_definition_instance_derives]
 
 /-- 关系谓词背景下，规范定义域项满足定义域规格。 -/
-theorem is_relation_domain_term_spec
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_domain_term_spec
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_domain_operator_theory]
       is_relation_formula relation ⟶ₘ
         relation_domain_spec relation (domₘ(relation)) := by
@@ -338,9 +338,9 @@ theorem is_relation_domain_term_spec
     FirstOrder.Derives.imp_elim]
 
 /-- 关系谓词背景下，`dom` 的成员关系满足定义域规格。 -/
-theorem is_relation_domain_member_iff
-    {free : SetContext} {Γ : Context signature free}
-    (relation element : SetOpenTerm free) :
+theoremₛ is_relation_domain_member_iff
+    .. {Γ}
+    (relation element) :
     Γ ⊢ₘ[relation_domain_operator_theory]
       is_relation_formula relation ⟶ₘ
         ((element ∈ₘ domₘ(relation)) ↔ₘ
@@ -358,9 +358,9 @@ theorem is_relation_domain_member_iff
 
 /-! ## 值域 -/
 
-theorem relation_range_spec_membership_iff
+theoremₛ relation_range_spec_membership_iff
     {T : SetTheory} {free : SetContext} {Γ : Context signature free}
-    (relation candidate element : SetOpenTerm free)
+    (relation candidate element)
     (hSpec : Γ ⊢ₘ[T] relation_range_spec relation candidate) :
     Γ ⊢ₘ[T]
       (element ∈ₘ candidate) ↔ₘ
@@ -369,9 +369,9 @@ theorem relation_range_spec_membership_iff
   balance [relation_coordinate_spec_membership_iff]
 
 /-- 任意集合都有按右投影筛选得到的值域候选。 -/
-theorem relation_range_exists_derives
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ relation_range_exists_derives
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_range_theory] relation_range_exists relation := by
   simpa [relation_range_exists, relation_coordinate_exists,
     relation_coordinate_separation_exists,
@@ -380,26 +380,26 @@ theorem relation_range_exists_derives
       (Γ := Γ) relation (double_union_term relation))
 
 /-- 若给定集合是关系，则其值域存在。 -/
-theorem is_relation_implies_range_exists
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_implies_range_exists
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_range_theory]
       is_relation_formula relation ⟶ₘ relation_range_exists relation := by
   balance [FirstOrder.Derives.imp_intro, relation_range_exists_derives]
 
 /-- 同一关系的两个值域候选必相等。 -/
-theorem relation_range_unique
-    {free : SetContext} {Γ : Context signature free}
-    (relation first second : SetOpenTerm free) :
+theoremₛ relation_range_unique
+    .. {Γ}
+    (relation first second) :
     Γ ⊢ₘ[relation_base_theory]
       relation_range_spec relation first ⟶ₘ
         relation_range_spec relation second ⟶ₘ (first ≐ₘ second) := by
   balance [relation_coordinate_unique]
 
 /-- 关系谓词背景下值域规格保持唯一。 -/
-theorem is_relation_range_unique
-    {free : SetContext} {Γ : Context signature free}
-    (relation first second : SetOpenTerm free) :
+theoremₛ is_relation_range_unique
+    .. {Γ}
+    (relation first second) :
     Γ ⊢ₘ[relation_range_theory]
       is_relation_formula relation ⟶ₘ
         relation_range_spec relation first ⟶ₘ
@@ -411,18 +411,18 @@ theorem is_relation_range_unique
       (relation_range_unique (Γ := Γ) relation first second))
 
 /-- 候选项等于 `range`，当且仅当它满足值域规格。 -/
-theorem range_eq_iff_spec
-    {free : SetContext} {Γ : Context signature free}
-    (relation candidate : SetOpenTerm free) :
+theoremₛ range_eq_iff_spec
+    .. {Γ}
+    (relation candidate) :
     Γ ⊢ₘ[relation_range_operator_theory]
       is_relation_formula relation ⟶ₘ
         ((candidate ≐ₘ ranₘ(relation)) ↔ₘ
           relation_range_spec relation candidate) := by balance [range_definition_instance_derives]
 
 /-- 关系谓词背景下，规范值域项满足值域规格。 -/
-theorem is_relation_range_term_spec
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_range_term_spec
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_range_operator_theory]
       is_relation_formula relation ⟶ₘ
         relation_range_spec relation (ranₘ(relation)) := by
@@ -440,9 +440,9 @@ theorem is_relation_range_term_spec
     FirstOrder.Derives.imp_elim]
 
 /-- 关系谓词背景下，`range` 的成员关系满足值域规格。 -/
-theorem is_relation_range_member_iff
-    {free : SetContext} {Γ : Context signature free}
-    (relation element : SetOpenTerm free) :
+theoremₛ is_relation_range_member_iff
+    .. {Γ}
+    (relation element) :
     Γ ⊢ₘ[relation_range_operator_theory]
       is_relation_formula relation ⟶ₘ
         ((element ∈ₘ ranₘ(relation)) ↔ₘ

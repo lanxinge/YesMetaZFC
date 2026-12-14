@@ -14,7 +14,7 @@ local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 源分量先限制到同一个相对子集代数，再经返回种子实际嵌入。 -/
-private theorem ep_return_component_l {ω κ K L F c P R d Y S π a a' D D' U n G b p C T : M.Domain}
+private theoremₛ ep_return_component_l {ω κ K L F c P R d Y S π a a' D D' U n G b p C T}
     (source : Ep_source_d I ω κ K P R) (mx : Smem_d I c P R)
     (yt : M.TransitiveSet Y) (my : Smem_d I d Y S) (map : Smap_d I ω c d P Y π)
     (family : Em_source_d ω κ L P F)
@@ -69,7 +69,7 @@ private theorem ep_return_component_l {ω κ K L F c P R d Y S π a a' D D' U n 
 set_predicate Ep_return_node_d / ep_return_node_m (π η u y) in M :=
   ⟪∃ a b C f, jf_pair(u,a,C) ∧ f ∈ C ∧ jf_entry(a,b,η) ∧ ee_value_sat_l(π,b,f,y)⟫
 
-private theorem ep_return_node_pair_l {π η u a C y : M.Domain} (hu : KPair_d M u a C) :
+private theoremₛ ep_return_node_pair_l {π η u a C y} (hu : KPair_d M u a C) :
     Ep_return_node_d π η u y ↔ ∃ b f, M.mem f C ∧ Rd_entry_d a b η ∧ Ee_value_d π b f y := by
   refine ⟨?_,fun ⟨b,f,hf,ab,v⟩ => ⟨a,b,C,f,hu,hf,ab,v⟩⟩
   rintro ⟨a',b,C',f,p,hf,ab,v⟩
@@ -78,13 +78,13 @@ private theorem ep_return_node_pair_l {π η u a C y : M.Domain} (hu : KPair_d M
 
 
 /-- 代表的重编号在同一个高层返回目标中逐点交换。 -/
-private theorem ep_return_pull_l {ω κ κ' K P R c Y S d π m n r r' D E D' E' a b f g x y : M.Domain}
-    (source : Ep_source_d I ω κ K P R) (mp : Smem_d I c P R)
-    (yt : M.TransitiveSet Y) (my : Smem_d I d Y S) (map : Smap_d I ω c d P Y π)
-    (hm : M.mem m ω) (hn : M.mem n ω) (hr : Fn0_d m n r)
+private theoremₛ ep_return_pull_l {ω κ κ' K P R c Y S d π m n r r' D E D' E' a b f g x y}
+    (source) (mp : Smem_d I c P R)
+    (yt my map)
+    (hm : M.mem m ω) (hn) (hr : Fn0_d m n r)
     (kk : Rd_entry_d κ κ' π) (rr : Rd_entry_d r r' π)
     (hD : Ep_space_d κ m D) (hE : Ep_space_d κ n E)
-    (dd : Rd_entry_d D D' π) (ee : Rd_entry_d E E' π)
+    (dd) (ee : Rd_entry_d E E' π)
     (ha : M.mem a D') (hb : M.mem b E') (cp : Cp0_d m n κ' r' b a)
     (hf : M.mem f P) (pull : Ep_pull_d κ P m n r f g)
     (ex : Ee_value_d π a f x) (ey : Ee_value_d π b g y) : x = y := by
@@ -141,8 +141,8 @@ set_predicate Nm_seed_image_d / nm_seed_image_m (ω κ L P σ η y) in M :=
 
 /-- 从一条已有低层返回的活动边构造高层超幂及其返回。两个图使用
 同一有限支撑，整个高层商的良基性由到同一传递目标的图回拉。 -/
-theorem It_ultra_d.high_return_l
-    {ω κ K L X R F c d j N S k P R₀ c₀ π η σ e Y W V W₀ v K₀ : M.Domain}
+theoremₛ It_ultra_d.high_return_l
+    {ω κ K L X R F c d j N S k P R₀ c₀ π η σ e Y W V W₀ v K₀}
     (low : It_ultra_d I ω κ L F c d j) (source : Ep_source_d I ω κ K X R)
     (mx : Smem_d I c X R) (mn : Smem_d I d N S)
     (family : Em_source_d ω κ L X F) (coherent : Ec_source_d I ω κ L X F)
@@ -150,7 +150,7 @@ theorem It_ultra_d.high_return_l
     (hκ : M.IsOrdinal κ) (hL : M.IsOrdinal L)
     (high : Ep_source_d I ω κ K₀ P R₀) (mp : Smem_d I c₀ P R₀)
     (xP : M.mem X P) (rank : Vr_d P k X) (hk : M.IsLimitOrdinal k)
-    (my : Smem_d I e Y W) (yt : M.TransitiveSet Y) (map : Smap_d I ω c₀ e P Y σ)
+    (my : Smem_d I e Y W) (yt) (map : Smap_d I ω c₀ e P Y σ)
     (mv : Smem_d I v V W₀) (vt : M.TransitiveSet V) (ret : Smap_d I ω d v N V η)
     (comp : It_comp_d j η π) (cut : M.IsRestrictionOf I π σ X) :
     ∃ l U S₀ i τ, Smem_d I l U S₀ ∧ M.TransitiveSet U ∧
@@ -196,21 +196,20 @@ theorem It_ultra_d.high_return_l
     obtain_dep ⟨D₀,R',f,mc,ef,fs,_⟩ := into a o ao
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I mc mm
     exact_pack ⟨a,B,o,D₀,f,up,hB,ef,fun y => (fs u B y up).trans (and_iff_right hB)⟩
-  let ρ : Env M 2 := ⟨Fin.cases η (fun _ => σ),fun _ => σ⟩
-  let φ : BinarySchema 2 := {code := closedₛ ep_return_node_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat u y : φ.denote ρ u y ↔ Ep_return_node_d σ η u y := readₛ ep_return_node_sat_l Z.1 .. 
-  obtain_dep ⟨f,hf,fs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := A) (target := Y)
-    (fun u hu => by
-      obtain_dep ⟨_,B,_,_,g,_,hB,eg,gs⟩ := atNode u hu
-      obtain_dep ⟨y,_,by'⟩ := eg.1.1.2.2 B hB
-      exact ⟨y,(sat u y).mpr ((gs y).mp by')⟩)
-    (fun u hu x y hx hy => by
-      obtain_dep ⟨_,B,_,_,g,_,_,eg,gs⟩ := atNode u hu
-      exact eg.1.1.1.2 B x y ((gs x).mpr ((sat u x).mp hx)) ((gs y).mpr ((sat u y).mp hy)))
-    (fun u y hu hy => by
-      obtain_dep ⟨_,_,_,_,g,_,_,eg,gs⟩ := atNode u hu
-      exact eg.1.1.output_mem_of_pairMember ((gs y).mpr ((sat u y).mp hy)))
-  have spec u y := (fs u y).trans (and_congr_right fun _ => sat u y)
+  obtainₛ f, hf, spec := ⟪u ∈ A ↦ y ∈ Y | Ep_return_node_d(σ, η, u, y)⟫ using I
+  case total =>
+    intro u hu
+    obtain_dep ⟨_,B,_,_,g,_,hB,eg,gs⟩ := atNode u hu
+    obtain_dep ⟨y,_,by'⟩ := eg.1.1.2.2 B hB
+    exact ⟨y,((gs y).mp by')⟩
+  case unique =>
+    intro u hu x y hx hy
+    obtain_dep ⟨_,B,_,_,g,_,_,eg,gs⟩ := atNode u hu
+    exact eg.1.1.1.2 B x y ((gs x).mpr hx) ((gs y).mpr hy)
+  case bound =>
+    intro u y hu hy
+    obtain_dep ⟨_,_,_,_,g,_,_,eg,gs⟩ := atNode u hu
+    exact eg.1.1.output_mem_of_pairMember ((gs y).mpr hy)
   have any {u a B x g} (up : KPair_d M u a B) (ux : Rd_entry_d u x f)
       (h : M.mem g B) : ∃ a', Rd_entry_d a a' η ∧ Ee_value_d σ a' g x := by
     obtain_dep ⟨o,D,R,ao,_,mm,hB⟩ := ep_at_model_l Z models

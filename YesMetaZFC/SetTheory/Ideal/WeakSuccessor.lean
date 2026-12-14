@@ -27,27 +27,27 @@ set_predicate Il_pick_d / il_pick_m (Q R b τ T ν L f g p) in M using hE :=
 
 end
 
-private theorem il_desc_lower_l {Q R T f g : M.Domain} (O : Cond_order_d M Q R Q) :
+private theoremₛ il_desc_lower_l {Q R T f g} (O : Cond_order_d M Q R Q) :
     Lower_d M Q R Q (Il_desc_condition_d Q R T f g) := by
   rintro p r hp rp ⟨q,hq,pq,h⟩
   exact ⟨q,hq,O.trans r p q rp.1 hp hq rp.2.2 pq,h⟩
 
-private theorem il_hit_lower_l {Q R b τ T L f i : M.Domain} (O : Cond_order_d M Q R Q) :
+private theoremₛ il_hit_lower_l {Q R b τ T L f i} (O) :
     Lower_d M Q R Q (Il_step_index_d Q R b τ T L i f) := by
   rintro p q hp qp ⟨g,ig,h,k⟩
   exact ⟨g,ig,named_mem_lower_l O p q hp qp h,by balance [il_desc_lower_l]⟩
 
-theorem il_pick_lower_l {Q R b τ T ν L f g : M.Domain} (O : Cond_order_d M Q R Q) :
+theoremₛ il_pick_lower_l {Q R b τ T ν L f g} (O) :
     Lower_d M Q R Q (Il_pick_d Q R b τ T ν L f g) := by
   rintro p q hp qp ⟨i,hi,ig,h,k,least⟩
   exact_pack ⟨i,hi,ig,named_mem_lower_l O p q hp qp h,il_desc_lower_l O p q hp qp k,
     fun r rq => least r (below_trans_l O hp rq qp)⟩
 
 /-- 次值资格和点态下降见证读自被接受的同一选择条件。 -/
-theorem il_pick_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_pick_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
  (wf : _root_.WellFounded M.mem)
-    {Q R b τ T ν L f g : M.Domain} (O : Cond_order_d M Q R Q) {U : M.Domain → Prop}
-    (gen : Generic_d M Q R Q U) (gb : U b) {Y : SG_set.{u}} (val : Val_d M Q U τ Y)
+    {Q R b τ T ν L f g} (O) {U}
+    (gen : Generic_d M Q R Q U) (gb : U b) {Y} (val : Val_d M Q U τ Y)
     (hit : ∃ p, U p ∧ Il_pick_d Q R b τ T ν L f g p) :
     ground_map_l M wf g ∈ Y ∧
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T := by
@@ -55,10 +55,9 @@ theorem il_pick_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
   exact ⟨(named_mem_val_l kp sep wf O gen gb val g).mp ⟨p,hp,hy⟩,q,gen.upward p q hp hq pq,d⟩
 
 /-- 先在外部取首个合格的旧序数下标，再由一个泛型条件统一排除所有更早下标。 -/
-theorem il_pick_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
- (wf : _root_.WellFounded M.mem)
-    {Q R b τ T ν L C f : M.Domain} (O : Cond_order_d M Q R Q) {U : M.Domain → Prop}
-    (gen : Generic_d M Q R Q U) (gb : U b) {Y : SG_set.{u}} (val : Val_d M Q U τ Y)
+theoremₛ il_pick_exists_l (kp sep wf)
+    {Q R b τ T ν L C f} (O) {U}
+    (gen gb) {Y} (val)
     (o : M.IsOrdinal ν) (fo : M.IsSetSurjectiveOnto (kp_pair_l kp) L ν C)
     (next : ∃ g, M.mem g C ∧ ground_map_l M wf g ∈ Y ∧
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T) :
@@ -101,10 +100,10 @@ theorem il_pick_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
     il_desc_lower_l O p r (gen.proper p hp).1 rp' d,
     fun q qr => neg q (below_trans_l O (gen.proper s hs).1 qr ⟨rQ.1,rQ.2,rs⟩)⟩
 
-theorem il_pick_unique_l (kp : M.Models KP) {Q R b τ T ν L C f g h : M.Domain}
-    (O : Cond_order_d M Q R Q) (o : M.IsOrdinal ν)
+theoremₛ il_pick_unique_l (kp) {Q R b τ T ν L C f g h}
+    (O o)
     (fn : M.IsSetFunctionFromTo (kp_pair_l kp) L ν C)
-    {U : M.Domain → Prop} (gen : Generic_d M Q R Q U)
+    {U} (gen)
     (gg : ∃ p, U p ∧ Il_pick_d Q R b τ T ν L f g p)
     (hh : ∃ p, U p ∧ Il_pick_d Q R b τ T ν L f h p) : g = h := by
   obtain_dep ⟨p,hp,i,hi,ig,pg,dg,li⟩ := gg
@@ -128,11 +127,11 @@ open Definitional.Project InnerModel Model.Forcing.Internal Model.SmallGraph
 universe u
 variable {M : Structure.{u}}
 
-private theorem il_append_l (kp : M.Models KP) {n m C F a : M.Domain}
+private theoremₛ il_append_l (kp : M.Models KP) {n m C F a}
     (s : M.SuccessorOf m n) (f : Fn0_d n C F) (aC : M.mem a C) :
     ∃ G, Fn0_d m C G ∧ ∀ i x, Rd_entry_d i x G ↔ Rd_entry_d i x F ∨ i = n ∧ x = a := by
   obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total n a
-  obtain_dep ⟨G,hG⟩ := KP.exists_insert kp F p
+  obtainₛ G, hG := ⟪F ∪ {p}⟫
   have read i x : Rd_entry_d i x G ↔ Rd_entry_d i x F ∨ i = n ∧ x = a := by
     constructor
     · rintro ⟨q,code,h⟩
@@ -177,13 +176,13 @@ private set_predicate Il_trace_pair_d / il_trace_pair_m (Q R b τ T ν L ω C z 
 end
 
 /-- 有界的旧代表关系在命名子集上逐点有下降后继时，产生整个下降列的实际名称。 -/
-theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
  (wf : _root_.WellFounded M.mem)
-    {Q R b τ T ω C ν L a : M.Domain} (hw : M.IsOmega ω) (O : Cond_order_d M Q R Q)
+    {Q R b τ T ω C ν L a} (hw : M.IsOmega ω) (O : Cond_order_d M Q R Q)
     (o : M.IsOrdinal ν) (fn : M.IsSetFunctionFromTo (kp_pair_l kp) L ν C)
     (onto : M.IsSetSurjectiveOnto (kp_pair_l kp) L ν C)
-    {U : M.Domain → Prop} (gen : Generic_d M Q R Q U) (gb : U b)
-    {Y : SG_set.{u}} (val : Val_d M Q U τ Y) (aC : M.mem a C) (aY : ground_map_l M wf a ∈ Y)
+    {U} (gen : Generic_d M Q R Q U) (gb : U b)
+    {Y} (val : Val_d M Q U τ Y) (aC) (aY : ground_map_l M wf a ∈ Y)
     (next : ∀ f, M.mem f C → ground_map_l M wf f ∈ Y → ∃ g, M.mem g C ∧ ground_map_l M wf g ∈ Y ∧
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T) :
     let E := sg_structure.{u}
@@ -209,7 +208,7 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
       rcases pred n hn with eq | ⟨k,hk,sk⟩
       · subst n
-        obtain_dep ⟨e,he⟩ := KP.exists_empty kp
+        obtainₛ e, he := ⟪∅[M]⟫
         have f₀ : Fn0_d z C e := ⟨fun q h => (he q h).elim,fun q h => (hz q h).elim,
           fun q h => (hz q h).elim⟩
         obtain_dep ⟨F,ff,read⟩ := il_append_l kp sm f₀ aC
@@ -265,7 +264,7 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
         have e := ih k s.predecessor_mem _ _ kx ky
         subst y
         exact il_pick_unique_l kp O o fn gen ⟨p,hp,sF k n x f s kx nf⟩ ⟨q,hq,sG k n x g s ky ng⟩
-  obtain_dep ⟨P,hP⟩ := KP.kprod_exists_l kp ω C
+  obtainₛ P, hP := ⟪ω ×ₖ C⟫
   let ρ : Env M 11 := ⟨fun n => [Q,R,b,τ,T,ν,L,ω,C,z,a].get n,fun _ => Q⟩
   let φ : BinarySchema 11 := {
     code := closedₛ il_trace_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
@@ -316,17 +315,17 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact (il_pick_read_l kp sep wf O gen gb val ⟨q,hq,sG n m f g s ny mg⟩).2
 
 /-- 弱扩张中的任何实际命名非空子集都有模泛型理想的极小代表。 -/
-theorem id_named_subset_min_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ id_named_subset_min_l (kp sep)
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
     (enum : ∀ A, ∃ ν t, M.IsOrdinal ν ∧ M.IsSetFunctionFromTo (kp_pair_l kp) t ν A ∧
       M.IsSetSurjectiveOnto (kp_pair_l kp) t ν A)
-    (wf : _root_.WellFounded M.mem) {ω D J Q R b τ X T C : M.Domain}
-    (hw : M.IsOmega ω) (ideal : Id_ideal_d D J) (prec : Id_precipitous_d ω D J)
-    (O : Cond_order_d M Q R Q) (pos : Id_pos_carrier_d D J Q)
+    (wf) {ω D J Q R b τ X T C}
+    (hw) (ideal : Id_ideal_d D J) (prec : Id_precipitous_d ω D J)
+    (O) (pos : Id_pos_carrier_d D J Q)
     (order : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
-    {U : M.Domain → Prop} (gen : Generic_d M Q R Q U) (hb : U b)
+    {U} (gen) (hb : U b)
     (well : Wf_rel_d X T) (pool : ∀ f, M.mem f C → Fn0_d D X f)
-    {Y : SG_set.{u}} (val : Val_d M Q U τ Y) :
+    {Y} (val) :
     let i := ground_map_l M wf
     (∀ y, y ∈ Y → y ∈ i C) → (∃ y, y ∈ Y) →
     ∃ f, M.mem f C ∧ i f ∈ Y ∧ ¬ ∃ g, M.mem g C ∧ i g ∈ Y ∧

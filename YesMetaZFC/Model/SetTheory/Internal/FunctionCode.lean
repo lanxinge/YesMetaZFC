@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 传递集合上的有界公式程序
 
@@ -13,7 +13,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem Scompile_d.delta_l {d ω n F k v X R E c f} {φ : Formula 1 d}
+theoremₛ Scompile_d.delta_l {d ω n F k v X R E c f} {φ}
     (h : Scompile_d I ω n F k v φ) (hφ : φ.FreeClosed) (hd : φ.IsDelta0) (ρ : Env M d)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (hE : M.IsFunctionSpace I E ω X)
     (hf : M.mem f E) (hp : ∀ i, M.PairMember I (v i) (ρ.bound i) f) :
@@ -28,8 +28,8 @@ theorem Scompile_d.delta_l {d ω n F k v X R E c f} {φ : Formula 1 d}
   exact (h X R hm.1.2.1 E hE f hf θ hp).trans hh
 
 /-- 固定模板的原关系语义；传递性只在下方读取背景 Δ₀ 公式时使用。 -/
-theorem sfm_template_l (hZF : M.Models ZF) {ω n F σ} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) {d} (φ : Formula 1 d) (hφ : φ.FreeClosed)
+theoremₛ sfm_template_l (hZF : M.Models ZF) {ω n F σ} (hω : M.IsOmega ω)
+    (hF : Sfm_d I ω n F) {d} (φ : Formula 1 d) (hφ)
     (v : Fin d → M.Domain) (hσ : M.mem σ ω) (hv : ∀ i, M.mem (v i) σ) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ Scompile_d I ω m G k v φ := by
   obtain_dep ⟨m, G, k, hg, hc⟩ := source_compile_core_l I hZF hω (source_core_l φ) (source_core_closed_l φ hφ) v hσ hv hF
@@ -37,9 +37,7 @@ theorem sfm_template_l (hZF : M.Models ZF) {ω n F σ} (hω : M.IsOmega ω)
     (hc X R hX E hE f hf ρ hp).trans (source_core_sat_l φ ρ)
   exact ⟨m, G, k, hg, sem⟩
 
-theorem sfm_delta_l (hZF : M.Models ZF) {ω n F σ} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) {d} (φ : Formula 1 d) (hφ : φ.FreeClosed) (hd : φ.IsDelta0)
-    (v : Fin d → M.Domain) (hσ : M.mem σ ω) (hv : ∀ i, M.mem (v i) σ) : ∃ m G k,
+theoremₛ sfm_delta_l (hZF) .. (hω hF) (φ hφ hd v hσ hv) : ∃ m G k,
     Sbuild_d I ω n F m G k ∧ ∀ X R E c f (ρ : Env M d), M.TransitiveSet X → Smem_d I c X R →
       M.IsFunctionSpace I E ω X → M.mem f E → (∀ i, M.PairMember I (v i) (ρ.bound i) f) →
       (Ssat_d I X R E G m k f ↔ Formula.satisfies ρ φ) := by
@@ -62,10 +60,10 @@ set_predicate Sfun_d / sfun_m (X D f) in M :=
   ⟪f ∈ X ∧ (∃ C ∈ X, fn0_sat_l(D, C, f))⟫
 
 
-theorem Sfun_d.function_l {X D f : M.Domain} (h : Sfun_d X D f) (hX : M.TransitiveSet X) : Fn0_d D X f :=
+theoremₛ Sfun_d.function_l {X D f} (h : Sfun_d X D f) (hX : M.TransitiveSet X) : Fn0_d D X f :=
   h.2.elim fun C hC => hC.2.mono_target_l (hX C hC.1)
 
-theorem sfm_function_l (hZF : M.Models ZF) {ω n F i s u σ} (hω : M.IsOmega ω)
+theoremₛ sfm_function_l (hZF : M.Models ZF) {ω n F i s u σ} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hσ : M.mem σ ω) (hi : M.mem i σ) (hs : M.mem s σ) (hu : M.mem u σ)
     (hus : u ≠ s) (hui : u ≠ i) : ∃ m G k, Sbuild_d I ω n F m G k ∧ ∀ X R E c f B D,
       M.TransitiveSet X → Smem_d I c X R → M.IsFunctionSpace I E ω X → M.mem f E →

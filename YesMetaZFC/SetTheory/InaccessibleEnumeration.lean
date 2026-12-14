@@ -10,13 +10,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B : M.Domain}
+theoremₛ inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B}
     (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hr : M.IsRegularCardinal I κ)
     (hs : M.IsStrongLimitCardinal I κ) (hB : V_d I κ B) : ∃ f, M.IsSetBijectionFromTo I f κ B := by
   let hZF := models_zf_l hZFC
   obtain_dep ⟨F, hf, step⟩ := hB
   have hB : V_d I κ B := ⟨F, hf, step⟩
-  obtain ⟨A, hA⟩ := ZF.exists_range_of_setFunction hZF I hf.1.2.1 hf.1.2.2
+  obtainₛ A, hA := ⟪ranₛ(F)⟫ via hf.1.2
   have fn : M.IsSetFunctionFromTo I F κ A := ⟨hf.1.2.1, hf.1.2.2, fun α hα =>
     ((hf.1.2.2 α).mp hα).imp fun V hv => ⟨(hA V).mpr ⟨α, hv⟩, hv⟩⟩
   have onto : M.IsSetSurjectiveOnto I F κ A := fun V hv => ((hA V).mp hv).imp fun α ha =>
@@ -35,7 +35,7 @@ theorem inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B : M.Domain}
     ⟨hr.isCardinal, ZF.exists_inclusionInjection hZF I (hr.isCardinal.1.transitive ω hωκ)⟩ hAκ union (fun V hv => by
       obtain_dep ⟨α, hα, hαV⟩ := onto V hv
       obtain_dep ⟨μ, hμ, g, hg⟩ := inaccessible_level_small_l I hZFC hω hωκ hr hs hα (history α V hαV)
-      obtain ⟨r, hr'⟩ := ZF.exists_inclusionInjection hZF I (hr.isCardinal.1.transitive μ hμ)
+      obtainₛ r, hr' := ⟪μ ↪ κ⟫ using I via (hr.isCardinal.1.transitive μ hμ)
       balance [ZF.exists_compositionInjection])
   balance [ZF.equinumerous_of_cardinalLessOrEqual, ZF.exists_inclusionInjection, ZF.v_ordinal_subset_l]
 

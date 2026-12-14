@@ -8,7 +8,7 @@ open Definitional.Project FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem ev_push_image_mem_l (h : M.Models ZF) {ω f U V A T} (ff : M.IsSetFunctionFromTo I f ω ω)
+private theoremₛ ev_push_image_mem_l (h : M.Models ZF) {ω f U V A T} (ff : M.IsSetFunctionFromTo I f ω ω)
     (hu : IsFilter_d ω U) (push : Fi_push_d I ω f U V) (au : M.mem A U) (im : Ev_image_d I f A T) : M.mem T V := by
   obtain ⟨B, hb⟩ := fe_pull_exists_l I h ff T
   have ab i (hi : M.mem i A) : M.mem i B := by
@@ -17,10 +17,10 @@ private theorem ev_push_image_mem_l (h : M.Models ZF) {ω f U V A T} (ff : M.IsS
   exact (push T).mpr ⟨fun j hj => ((im j).mp hj).elim fun i ⟨_, ij⟩ => ff.output_mem_of_pairMember ij,
     B, hu.2.2.1 A B au ab (fun i hi => ((hb i).mp hi).elim fun j ⟨_, ij⟩ => ff.input_mem_of_pairMember ij), hb⟩
 
-private theorem ev_round_witness_l (h : M.Models ZF) {ω P U V f Q h₀ p q n} (hw : M.IsOmega ω)
+private theoremₛ ev_round_witness_l (h) {ω P U V f Q h₀ p q n} (hw : M.IsOmega ω)
     (hP : M.IsPowerSetOf P ω) (hu : Maximal_d ω U) (hv : Maximal_d ω V)
     (uf : Ev_free_d I ω U) (vf : Ev_free_d I ω V)
-    (ff : M.IsSetFunctionFromTo I f ω ω) (fu : Fi_push_d I ω f U Q) (fv : Fi_push_d I ω f V Q)
+    (ff) (fu : Fi_push_d I ω f U Q) (fv : Fi_push_d I ω f V Q)
     (rounds : Ev_adjacent_rounds_d I ω h₀ p q) (nw : M.mem n ω)
     (fiber : ∀ x y j b, M.mem x ω → ¬ M.mem x n → M.PairMember I x j f → M.PairMember I y j f →
       M.PairMember I x b h₀ → Ev_ord_le_d y b)
@@ -39,7 +39,7 @@ private theorem ev_round_witness_l (h : M.Models ZF) {ω P U V f Q h₀ p q n} (
   · exact Or.inr ⟨qf, fq, Q₁, qq₁, eq.symm ▸ qq₂⟩
   obtain ⟨A, B, au, bv, psep⟩ := ev_push_separate_l I h hP pp₁ pp₂ pu pv ep pf pf
   obtain ⟨A', B', au', bv', qsep⟩ := ev_push_separate_l I h hP qq₁ qq₂ qu qv eq qf qf
-  obtain ⟨Tail, hTail⟩ := KP.difference_exists_d K n ω
+  obtainₛ Tail, hTail := ⟪z ∈ ω | z ∉ n⟫
   have nf : Finite_d I ω n := ⟨n, nw, ZF.exists_inclusionInjection h I (fun _ h => h)⟩
   have twU := (maximal_decides_d K hP hu (hw.transitive K n nw) hTail).resolve_left (uf n nf)
   have twV := (maximal_decides_d K hP hv (hw.transitive K n nw) hTail).resolve_left (vf n nf)
@@ -98,8 +98,7 @@ private set_predicate Ev_round_pick_d / ev_round_pick_m (R z i t) in M using I :
     (¬ Formula.satisfies_extensionalEq_iff_eq(b, z) ∧ Formula.satisfies_extensionalEq_iff_eq(t, q)))⟫
 
 /-- 一个支配族的两种取整像足以见证所有近相干的超滤子对。 -/
-theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
-    (hP : M.IsPowerSetOf P ω) (hN : M.IsFunctionSpace I N ω ω)
+theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.IsFunctionSpace I N ω ω)
     (di : M.IsInfiniteCardinal I ω d) (dom : Ev_dom_d I ω N D) (ds : M.CardinalLessOrEqual I D d) :
     ∃ L, M.CardinalLessOrEqual I L d ∧ (∀ t, M.mem t L → M.IsSetFunctionFromTo I t ω ω ∧ Fi_finite_to_one_d I ω t) ∧
       ∀ U V f, Maximal_d ω U → Maximal_d ω V → Ev_free_d I ω U → Ev_free_d I ω V → Ev_common_push_d I ω U V f →
@@ -113,12 +112,10 @@ theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
     obtain ⟨p, q, rounds⟩ := ev_adjacent_rounds_l I Z hw ((hN f).mp (dom.1 f hf))
     obtain ⟨r, hr⟩ := I.total p q
     exact ⟨r, (sat f r).mpr ⟨p, q, hr, rounds⟩⟩)
-  let ψ : UnarySchema 1 := {code := closedₛ (ev_round_map_m (𝒞 := 𝒞) (.bound 1) .newest)}
   let η : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  obtain ⟨L, hL⟩ := ZF.separation_exists_d h ψ η N
+  obtainₛ L, hL := ⟪t ∈ N | Ev_round_map_d(R, t)⟫ using I
   have maps t : M.mem t L ↔ Ev_round_map_d I R t := by
-    have decode : ψ.denote η t ↔ Ev_round_map_d I R t := readₛ ev_round_map_sat_l I h.1 ..
-    refine (hL t).trans ((and_congr_right fun _ => decode).trans ⟨And.right, fun data => ⟨?_, data⟩⟩)
+    refine (hL t).trans ⟨And.right, fun data => ⟨?_, data⟩⟩
     obtain ⟨f, r, p, q, fr, code, eq⟩ := data
     obtain ⟨p', q', code', props⟩ := (sat f r).mp (read f r fr)
     obtain ⟨rfl, rfl⟩ := I.injective code code'
@@ -126,11 +123,11 @@ theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
   obtain ⟨z, hz, zw⟩ := hw.1.1
   obtain ⟨o, zo, ow⟩ := hw.1.2 z zw
   have zo' : z ≠ o := fun e => hz z (e.symm ▸ zo.predecessor_mem)
-  obtain ⟨B, hB⟩ := KP.exists_pair K z o
-  obtain ⟨E, hE⟩ := ZF.exists_cartesianProduct h I D B
+  obtainₛ B, hB := ⟪{z, o}⟫
+  obtainₛ E, hE := ⟪D × B⟫ using I
   have eSize := ZF.infinite_product_l I h hw di ds (by
     obtain ⟨g, hg⟩ := di.2
-    obtain ⟨u, hu⟩ := ZF.exists_inclusionInjection h I (source := B) (target := ω)
+    obtainₛ u, hu := ⟪B ↪ ω⟫ using I via
       (fun x hx => ((hB x).mp hx).elim (fun e => e.symm ▸ zw) (fun e => e.symm ▸ ow))
     balance [ZF.exists_compositionInjection]) hE
   let θ : BinarySchema 2 := {code := closedₛ (ev_round_pick_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -173,15 +170,9 @@ theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
     obtain ⟨rfl, rfl⟩ := I.injective code code'
     exact eq.elim (fun e => e.symm ▸ ⟨props.1, props.2.1⟩) (fun e => e.symm ▸ ⟨props.2.2.1, props.2.2.2.1⟩)
   · intro U V f hu hv uf vf ⟨ff, ft, Q, fu, fv⟩
-    let ident := Definitional.Project.BinarySchema.identityValue
-    let τ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-    have idspec x y : ident.denote τ x y ↔ x = y := Formula.denote_identityValue_iff h.1 τ x y
-    obtain ⟨idω, idf, idread⟩ := ZF.exists_setFunctionFromTo_of_denote h I ident τ (source := ω) (target := ω)
-      (fun x _ => ⟨x, (idspec x x).mpr rfl⟩)
-      (fun x _ y z hy hz => ((idspec x y).mp hy).symm.trans ((idspec x z).mp hz))
-      (fun x y hx hy => (idspec x y).mp hy ▸ hx)
+    obtainₛ idω, idf, idread := ⟪x ∈ ω ↦ y ∈ ω | x = y⟫ using I
     obtain ⟨m, mf, bounds⟩ := ev_fiber_upper_l I h hw ff idf ft
-    obtain ⟨g, gf, comp⟩ := ZF.exists_compositionFunction h I ff mf
+    obtainₛ g, gf, comp := ⟪m ∘ f⟫ via ff, mf
     obtain ⟨h₀, hd, n, nw, eventually⟩ := dom.2 g ((hN g).mpr gf)
     have hfn := (hN h₀).mp (dom.1 h₀ hd)
     obtain ⟨r, _, fr⟩ := rf.2.2 h₀ hd
@@ -189,7 +180,7 @@ theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
     have cap x y j b (xw : M.mem x ω) (xn : ¬ M.mem x n) (xj : M.PairMember I x j f) (yj : M.PairMember I y j f)
         (xb : M.PairMember I x b h₀) : Ev_ord_le_d y b := by
       obtain ⟨a, _, ja⟩ := mf.2.2 j (ff.output_mem_of_pairMember xj)
-      have yy := (idread y y).mpr ⟨ff.input_mem_of_pairMember yj, (idspec y y).mpr rfl⟩
+      have yy := (idread y y).mpr ⟨ff.input_mem_of_pairMember yj, rfl⟩
       have ya := bounds y j y a yj yy ja
       have xa := (comp x a).mpr ⟨xw, j, xj, ja⟩
       have ab := eventually x xw xn a b xa xb

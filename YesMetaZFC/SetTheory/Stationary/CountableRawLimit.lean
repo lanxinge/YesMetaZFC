@@ -44,7 +44,7 @@ variable {ω m W P R a U K η L ρ : M.Domain} {G : M.Domain → Prop}
   (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
 
 include h in
-theorem Cr_context_d.stage_l (i : M.Domain) (hi : M.mem i ω) :
+theoremₛ Cr_context_d.stage_l (i : M.Domain) (hi : M.mem i ω) :
     ∃ s : Cr_stage_m Z ω η, s.index = i := by
   obtain_dep ⟨δ,_,edge⟩ := h.heights.2.2 i hi
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ((v_ordinal_l I h.boundRank).mem (h.bound i δ edge))
@@ -53,7 +53,7 @@ theorem Cr_context_d.stage_l (i : M.Domain) (hi : M.mem i ω) :
   exact ⟨⟨i,δ,V,Q,S,edge,rank,carrier,order⟩,rfl⟩
 
 include h in
-theorem Cr_context_d.low_generic_l (s : Cr_stage_m Z ω η) :
+theoremₛ Cr_context_d.low_generic_l (s : Cr_stage_m Z ω η) :
     Generic_d M s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p) := by
   have δρ := h.bound _ _ s.edge
   have δm := (v_ordinal_l I h.rank).transitive ρ h.below s.height δρ
@@ -64,7 +64,7 @@ theorem Cr_context_d.low_generic_l (s : Cr_stage_m Z ω η) :
     (ZF.v_mono_l I Z s.rank h.rank ((v_ordinal_l I h.rank).transitive s.height δm))
     s.carrier s.order
 
-theorem Cr_stage_m.compare_l (hZF : M.Models ZF) (s t : Cr_stage_m hZF ω η) :
+theoremₛ Cr_stage_m.compare_l (hZF : M.Models ZF) (s t : Cr_stage_m hZF ω η) :
     M.MemberSubset s.conditions t.conditions ∨ M.MemberSubset t.conditions s.conditions := by
   let J := kp_pair_l (ZF.modelsKP hZF)
   have δ := v_ordinal_l J s.rank
@@ -107,7 +107,7 @@ noncomputable def cr_member_d (q p : Cr_raw_m hZF upperOrder upperGeneric ω η)
   Quotient.liftOn₂ q p (fun r s => Ft_mem_d I r.val s.val)
     (fun _ _ _ _ e f => propext (ft_atom_congr_l hZF upperOrder upperGeneric e f))
 
-theorem cr_to_high_injective_l : Function.Injective (cr_to_high_l hZF upperOrder upperGeneric ω η) := by
+theoremₛ cr_to_high_injective_l : Function.Injective (cr_to_high_l hZF upperOrder upperGeneric ω η) := by
   intro q p
   induction q using Quotient.inductionOn with
   | h r =>
@@ -115,7 +115,7 @@ theorem cr_to_high_injective_l : Function.Injective (cr_to_high_l hZF upperOrder
     | h s =>
       exact fun eq => Quotient.sound ((ft_class_eq_l hZF upperOrder upperGeneric r.val s.val).mp eq)
 
-theorem cr_to_high_member_l (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) :
+theoremₛ cr_to_high_member_l (q p : Cr_raw_m hZF upperOrder upperGeneric ω η) :
     ft_member_d hZF upperOrder upperGeneric (cr_to_high_l hZF upperOrder upperGeneric ω η q) (cr_to_high_l hZF upperOrder upperGeneric ω η p) ↔
       cr_member_d hZF upperOrder upperGeneric ω η q p := by
   induction q using Quotient.inductionOn with
@@ -147,14 +147,14 @@ noncomputable def cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_generic_
       exact Quotient.sound (show Ft_eq_d I (ct_factor_rep_l Z r) (ct_factor_rep_l Z t) from
         ⟨b,hb.2,hr,ht,comp⟩))
 
-theorem cr_stage_high_l (s : S₀) (q : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
+theoremₛ cr_stage_high_l (s : S₀) (q : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
     cr_to_high_l Z h.order h.generic ω η (cr_stage_map_l hZFC h s q) =
       ct_factor_l Z s.order (h.low_generic_l hZFC s) h.order h.generic q := by
   induction q using Quotient.inductionOn with
   | h r => rfl
 
-theorem cr_stage_transition_l (s t : S₀) (sub : M.MemberSubset s.conditions t.conditions)
-    (q : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
+theoremₛ cr_stage_transition_l (s t : S₀) (sub : M.MemberSubset s.conditions t.conditions)
+    (q) :
     cr_stage_map_l hZFC h t
       (ct_transition_l Z s.order (h.low_generic_l hZFC s) t.order (h.low_generic_l hZFC t) sub q) =
       cr_stage_map_l hZFC h s q := by
@@ -162,7 +162,7 @@ theorem cr_stage_transition_l (s t : S₀) (sub : M.MemberSubset s.conditions t.
   rw [cr_stage_high_l,cr_stage_high_l]
   balance [ct_transition_comm_l]
 
-theorem cr_stage_eq_l (s : S₀) (q p : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
+theoremₛ cr_stage_eq_l (s) (q p : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
     cr_stage_map_l hZFC h s q = cr_stage_map_l hZFC h s p ↔ q = p := by
   refine ⟨fun eq => ?_,congrArg (cr_stage_map_l hZFC h s)⟩
   have eq' := congrArg (cr_to_high_l Z h.order h.generic ω η) eq
@@ -170,14 +170,14 @@ theorem cr_stage_eq_l (s : S₀) (q p : Ft_raw_m Z s.order (h.low_generic_l hZFC
   exact ct_factor_injective_l Z s.order (h.low_generic_l hZFC s) h.order h.generic
     h.omega s.rank s.carrier h.carrier eq'
 
-theorem cr_stage_mem_l (s : S₀) (q p : Ft_raw_m Z s.order (h.low_generic_l hZFC s)) :
+theoremₛ cr_stage_mem_l (s q p) :
     cr_member_d Z h.order h.generic ω η (cr_stage_map_l hZFC h s q) (cr_stage_map_l hZFC h s p) ↔
       ft_member_d Z s.order (h.low_generic_l hZFC s) q p := by
   rw [← cr_to_high_member_l,cr_stage_high_l,cr_stage_high_l]
   exact ct_factor_member_l Z s.order (h.low_generic_l hZFC s) h.order h.generic
     h.omega s.rank s.carrier h.carrier q p
 
-theorem cr_stage_cover_l (q : C₀) :
+theoremₛ cr_stage_cover_l (q : C₀) :
     ∃ s : S₀, ∃ p : Ft_raw_m Z s.order (h.low_generic_l hZFC s), cr_stage_map_l hZFC h s p = q := by
   induction q using Quotient.inductionOn with
   | h r =>
@@ -192,7 +192,7 @@ theorem cr_stage_cover_l (q : C₀) :
     cases r
     rfl
 
-theorem cr_stage_common_l (hZF : M.Models ZF) (s t : Cr_stage_m hZF ω η) :
+theoremₛ cr_stage_common_l (hZF : M.Models ZF) (s t : Cr_stage_m hZF ω η) :
     ∃ k : Cr_stage_m hZF ω η,
     M.MemberSubset s.conditions k.conditions ∧ M.MemberSubset t.conditions k.conditions := by
   rcases s.compare_l hZF t with sub | sub
@@ -200,7 +200,7 @@ theorem cr_stage_common_l (hZF : M.Models ZF) (s t : Cr_stage_m hZF ω η) :
   · exact ⟨s,fun _ hx => hx,sub⟩
 
 /-- 有限多个极限元素在同一个真实低塔阶段已有代表。 -/
-theorem cr_stage_params_l {n : Nat} (q : Fin n → C₀) :
+theoremₛ cr_stage_params_l {n} (q : Fin n → C₀) :
     ∃ s : S₀, ∃ p : Fin n → Ft_raw_m Z s.order (h.low_generic_l hZFC s),
       ∀ i, cr_stage_map_l hZFC h s (p i) = q i := by
   induction n with
@@ -219,7 +219,7 @@ theorem cr_stage_params_l {n : Nat} (q : Fin n → C₀) :
       (fun i => (cr_stage_transition_l hZFC h t k tk (y i)).trans (ey i))
 
 /-- 相等及成员在共同低阶段已有同一判别。 -/
-theorem cr_pair_stage_l (q p : C₀) :
+theoremₛ cr_pair_stage_l (q p : C₀) :
     ∃ s : S₀, ∃ x y : Ft_raw_m Z s.order (h.low_generic_l hZFC s),
       cr_stage_map_l hZFC h s x = q ∧ cr_stage_map_l hZFC h s y = p ∧
       (q = p ↔ x = y) ∧
@@ -234,11 +234,11 @@ theorem cr_pair_stage_l (q p : C₀) :
     balance [cr_stage_mem_l]
 
 /-- 相容锥在每个极限点有唯一值；无需选择宿主代表或阶段。 -/
-theorem cr_cocone_l {T : Type v}
+theoremₛ cr_cocone_l {T : Type v}
     (f : ∀ s : S₀, Ft_raw_m Z s.order (h.low_generic_l hZFC s) → T)
     (comm : ∀ (s t : S₀) (sub : M.MemberSubset s.conditions t.conditions) x,
       f t (ct_transition_l Z s.order (h.low_generic_l hZFC s) t.order (h.low_generic_l hZFC t) sub x) = f s x)
-    (q : C₀) :
+    (q) :
     let P (y : T) := ∃ s : S₀, ∃ x : Ft_raw_m Z s.order (h.low_generic_l hZFC s),
       cr_stage_map_l hZFC h s x = q ∧ f s x = y
     ∃ y, P y ∧ ∀ y', P y' → y' = y := by
@@ -267,7 +267,7 @@ local_alias "N₁" => ft_structure_l (ZFC.models_zf_l hZFC) h.order h.generic
 local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 
 /-- 有限参数先集中到一个低阶段，上商的见证在那里已有实际函数图。 -/
-theorem cr_witness_l {n : Nat} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
+theoremₛ cr_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
     (ξ : Env (N₀) n) (ν : Env (N₁) n) (map : ∀ i, ν.bound i = (k) (ξ.bound i))
     (truth : ∃ x, Definitional.Semantics.satisfies Semantics.interpretation (ν.push x) φ) :
     ∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ν.push ((k) y)) φ := by
@@ -281,8 +281,8 @@ theorem cr_witness_l {n : Nat} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
     s.order gen h.order h.generic φ closed τ ν read truth
   exact ⟨cr_stage_map_l hZFC h s y,(cr_stage_high_l hZFC h s y).symm ▸ hy⟩
 
-theorem cr_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
-    (ξ : Env (N₀) n) (ν : Env (N₁) n) (map : ∀ i, ν.bound i = (k) (ξ.bound i)) :
+theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
+    (ξ ν map) :
     Definitional.Semantics.satisfies Semantics.interpretation ν φ ↔
       Definitional.Semantics.satisfies Semantics.interpretation ξ φ := by
   induction φ <;> simp only [Definitional.Formula.FreeClosed] at closed
@@ -329,15 +329,15 @@ theorem cr_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
       obtain_dep ⟨y,hy⟩ := cr_witness_l hZFC h (.neg φ) closed ξ ν map ex
       exact hy ((ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mpr (truth y))
 
-theorem cr_project_elementary_l {n : Nat} (φ : Formula 1 n) (closed : φ.FreeClosed)
-    (ξ : Env (N₀) n) (ν : Env (N₁) n) (map : ∀ i, ν.bound i = (k) (ξ.bound i)) :
+theoremₛ cr_project_elementary_l .. (φ : Formula 1 n) (closed : φ.FreeClosed)
+    (ξ ν map) :
     Formula.satisfies ν φ ↔ Formula.satisfies ξ φ :=
   (source_core_sat_l φ ν).symm.trans
     ((cr_elementary_l hZFC h (source_core_l φ) (source_core_closed_l φ closed) ξ ν map).trans
       (source_core_sat_l φ ξ))
 
 /-- 同前驱公式传到上商，再由实际因子的单射性读回等号。 -/
-theorem cr_extensional_l : Extensional (N₀) := by
+theoremₛ cr_extensional_l : Extensional (N₀) := by
   refine ⟨fun q p same => ?_⟩
   let ξ : Env (N₀) 2 := ⟨fun i => [q,p].get i,fun _ => q⟩
   let ν : Env (N₁) 2 := ⟨fun i => (k) (ξ.bound i),fun _ => (k) q⟩
@@ -349,7 +349,7 @@ theorem cr_extensional_l : Extensional (N₀) := by
   balance [cr_to_high_injective_l, Iff.mp, Formula.satisfies_extensionalEq_iff_eq]
 
 /-- 未截断原始极限实际满足 ZFC，逐条公理经同一初等因子读回。 -/
-theorem cr_models_zfc_l : (N₀).Models ZFC := by
+theoremₛ cr_models_zfc_l : (N₀).Models ZFC := by
   refine ⟨cr_extensional_l hZFC h,fun sentence hs free => ?_⟩
   let ξ : Env (N₀) 0 := ⟨Fin.elim0,free⟩
   let ν : Env (N₁) 0 := ⟨Fin.elim0,fun i => (k) (free i)⟩

@@ -13,36 +13,36 @@ set_predicate Kc_cover_d / kc_cover_m (ω T h x) in M :=
     ∀ a ∈ T, ∀ c ∈ T, ∀ i ∈ ω, rd_entry0_sat_l(a,i,h) → rd_entry0_sat_l(c,i,h) →
       Formula.satisfies_extensionalEq_iff_eq(a,c)⟫
 
-theorem kc_cover_delta_l {n} (ω T h x : Term n) : (kc_cover_m ω T h x).IsDelta0 :=
+theoremₛ kc_cover_delta_l {n} (ω T h x : Term n) : (kc_cover_m ω T h x).IsDelta0 :=
   .conj (.forallMem _ (.forallMem _ (.mem _ _))) (.conj (.mem _ _) (.conj (fn0_delta_l ..)
     (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.imp (rd_entry0_delta_l ..) (.atom _ _ _))))))))
 
-theorem Kc_iso_d.fn_l {ω z f g b D Y F x : M.Domain} (h : Kc_iso_d ω z f g b D Y F x) :
+theoremₛ Kc_iso_d.fn_l {ω z f g b D Y F x : M.Domain} (h : Kc_iso_d ω z f g b D Y F x) :
     Fn0_d D Y F := h.2.2.2.2.1
 
-theorem Kc_iso_d.root_l {ω z f g b D Y F x : M.Domain} (h : Kc_iso_d ω z f g b D Y F x) :
+theoremₛ Kc_iso_d.root_l {ω z f g b D Y F x} (h) :
     Rd_entry_d z x F := h.2.2.2.2.2.2.2.1
 
-theorem Kc_iso_d.inj_l {ω z f g b D Y F x i j a : M.Domain}
-    (h : Kc_iso_d ω z f g b D Y F x) (ia : Rd_entry_d i a F) (ja : Rd_entry_d j a F) : i = j :=
+theoremₛ Kc_iso_d.inj_l {ω z f g b D Y F x i j a}
+    (h) (ia : Rd_entry_d i a F) (ja : Rd_entry_d j a F) : i = j :=
   h.2.2.2.2.2.2.1 i (h.fn_l.bound_l ia).1 j (h.fn_l.bound_l ja).1 a (h.fn_l.bound_l ia).2 ia ja
 
-theorem Kc_iso_d.edge_l {ω z f g b D Y F x i j a c : M.Domain}
-    (h : Kc_iso_d ω z f g b D Y F x) (ia : Rd_entry_d i a F) (jc : Rd_entry_d j c F) :
+theoremₛ Kc_iso_d.edge_l {ω z f g b D Y F x i j a c}
+    (h ia) (jc : Rd_entry_d j c F) :
     Kc_edge_d f g b i j ↔ M.mem a c :=
   h.2.2.2.2.2.2.2.2 i (h.fn_l.bound_l ia).1 j (h.fn_l.bound_l jc).1
     a (h.fn_l.bound_l ia).2 c (h.fn_l.bound_l jc).2 ia jc
 
-theorem Kc_iso_d.child_l {ω z f g b D Y F x j c a : M.Domain}
-    (h : Kc_iso_d ω z f g b D Y F x) (jc : Rd_entry_d j c F) (ac : M.mem a c) :
+theoremₛ Kc_iso_d.child_l {ω z f g b D Y F x j c a}
+    (h jc) (ac : M.mem a c) :
     ∃ i, M.mem i ω ∧ Rd_entry_d i a F ∧ Kc_edge_d f g b i j := by
   have aY := h.2.2.2.1 c (h.fn_l.bound_l jc).2 a ac
   obtain_dep ⟨i,iD,ia⟩ := h.2.2.2.2.2.1 a aY
   exact ⟨i,h.1 i iD,ia,(h.edge_l ia jc).mpr ac⟩
 
 /-- KP 已足以反转同构图，把实际坍塌值域计数到原 ω 中。 -/
-theorem Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain}
+theoremₛ Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain}
     (h : Kc_iso_d ω z f g b D T F x) : ∃ e, Kc_cover_d ω T e x := by
   let δ : Delta0BinarySchema 1 := {
     code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
@@ -68,17 +68,17 @@ set_predicate Kc_swap_d / kc_swap_m (z t i j) in M :=
     (¬ Formula.satisfies_extensionalEq_iff_eq(i,t) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(i,z) ∧
       Formula.satisfies_extensionalEq_iff_eq(j,i))⟫
 
-theorem kc_swap_delta_l {n} (z t i j : Term n) : (kc_swap_m z t i j).IsDelta0 :=
+theoremₛ kc_swap_delta_l {n} (z t i j : Term n) : (kc_swap_m z t i j).IsDelta0 :=
   .disj (.conj (.atom ..) (.atom ..)) (.disj (.conj (.atom ..) (.atom ..))
     (.conj (.neg (.atom ..)) (.conj (.neg (.atom ..)) (.atom ..))))
 
-private theorem kc_swap_symm_l {z t i j : M.Domain} (h : Kc_swap_d z t i j) : Kc_swap_d z t j i := by
+private theoremₛ kc_swap_symm_l {z t i j : M.Domain} (h : Kc_swap_d z t i j) : Kc_swap_d z t j i := by
   rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨ht,hz,rfl⟩
   · exact .inr (.inl ⟨rfl,rfl⟩)
   · exact .inl ⟨rfl,rfl⟩
   · exact .inr (.inr ⟨ht,hz,rfl⟩)
 
-private theorem kc_swap_unique_l {z t i j k : M.Domain} (h : Kc_swap_d z t i j) (g : Kc_swap_d z t i k) :
+private theoremₛ kc_swap_unique_l {z t i j k} (h) (g : Kc_swap_d z t i k) :
     j = k := by
   rcases h with ⟨ht,rfl⟩ | ⟨hz,rfl⟩ | ⟨ht,hz,rfl⟩ <;>
     rcases g with ⟨ht',rfl⟩ | ⟨hz',rfl⟩ | ⟨ht',hz',rfl⟩
@@ -97,7 +97,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 可数传递覆盖的存在与原 H(ω₁) 定义等价。 -/
-theorem kc_cover_hmem_l {ω ν x : M.Domain} (hν : M.IsHartogsNumber I ν ω) (wν : M.mem ω ν) :
+theoremₛ kc_cover_hmem_l {ω ν x} (hν : M.IsHartogsNumber I ν ω) (wν : M.mem ω ν) :
     (∃ T h, Kc_cover_d ω T h x) ↔ Hmem_d I ν x := by
   constructor
   · rintro ⟨T,h,cover⟩
@@ -113,50 +113,45 @@ theorem kc_cover_hmem_l {ω ν x : M.Domain} (hν : M.IsHartogsNumber I ν ω) (
     exact_pack ⟨T,k,t.1,t.2.1,fn0_of_function_l kp kf,fun a _ c _ i _ => ki a c i⟩
 
 /-- 将基点原编号与零交换，其余图条目保持不变。 -/
-theorem kc_root_index_l {ω z T h x : M.Domain} (zw : M.mem z ω) (cover : Kc_cover_d ω T h x) :
+theoremₛ kc_root_index_l {ω z T h x} (zw : M.mem z ω) (cover : Kc_cover_d ω T h x) :
     ∃ t D F, M.mem t ω ∧ M.MemberSubset D ω ∧ M.IsSetBijectionFromTo I F D T ∧ Rd_entry_d z x F ∧
       ∀ i a, Rd_entry_d i a F ↔ M.mem a T ∧ ∃ j, M.mem j ω ∧ Rd_entry_d a j h ∧ Kc_swap_d z t j i := by
   classical
   obtain_dep ⟨t,tw,xt⟩ := cover.2.2.1.2.1 x cover.2.1
-  let ρ : Env M 4 := ⟨fun i => [ω,z,t,h].get i,fun _ => z⟩
   let body : Formula 1 6 := Formula.existsMem (.bound 2)
     (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
       (kc_swap_m (.bound 4) (.bound 5) .newest (.bound 1)))
-  let φ : BinarySchema 4 := {
-    code := closedₛ[by simp -implicitDefEqProofs [body,kc_swap_m,Definitional.Formula.FreeClosed]] body}
-  have sat a i : φ.denote ρ a i ↔ ∃ j, M.mem j ω ∧ Rd_entry_d a j h ∧ Kc_swap_d z t j i := by
-    apply (BinarySchema.read_open _ _ ρ a i).trans
-    simp only [body, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1,kc_swap_sat_l Z.1]
-    rfl
   have fn := fn0_function_l kp cover.2.2.1
-  obtain_dep ⟨e,ef,edge⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := T) (target := ω)
-    (fun a aT => by
-      obtain_dep ⟨j,jw,aj⟩ := cover.2.2.1.2.1 a aT
-      by_cases jt : j = t
-      · exact ⟨z,(sat a z).mpr ⟨j,jw,aj,.inl ⟨jt,rfl⟩⟩⟩
-      by_cases jz : j = z
-      · exact ⟨t,(sat a t).mpr ⟨j,jw,aj,.inr (.inl ⟨jz,rfl⟩)⟩⟩
-      · exact ⟨j,(sat a j).mpr ⟨j,jw,aj,.inr (.inr ⟨jt,jz,rfl⟩)⟩⟩)
-    (fun a _ i k hi hk => by
-      obtain_dep ⟨j,_,aj,ji⟩ := (sat a i).mp hi
-      obtain_dep ⟨l,_,al,lk⟩ := (sat a k).mp hk
-      have eq : j = l := fn.1.2 a j l aj al
-      subst l
-      balance [kc_swap_unique_l])
-    (fun a i _ h => by
-      obtain_dep ⟨j,jw,_,⟨_,rfl⟩ | ⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := (sat a i).mp h
-      · exact zw
-      · exact tw
-      · exact jw)
+  obtainₛ e, ef, edge := ⟪a ∈ T ↦ i ∈ ω | ∃ j ∈ ω, Rd_entry_d(a, j, h) ∧ Kc_swap_d(z, t, j, i)⟫ using I
+  case total =>
+    intro a aT
+    obtain_dep ⟨j,jw,aj⟩ := cover.2.2.1.2.1 a aT
+    by_cases jt : j = t
+    · exact ⟨z,⟨j,jw,aj,.inl ⟨jt,rfl⟩⟩⟩
+    by_cases jz : j = z
+    · exact ⟨t,⟨j,jw,aj,.inr (.inl ⟨jz,rfl⟩)⟩⟩
+    · exact ⟨j,⟨j,jw,aj,.inr (.inr ⟨jt,jz,rfl⟩)⟩⟩
+  case unique =>
+    intro a _ i k hi hk
+    obtain_dep ⟨j,_,aj,ji⟩ := hi
+    obtain_dep ⟨l,_,al,lk⟩ := hk
+    have eq : j = l := fn.1.2 a j l aj al
+    subst l
+    balance [kc_swap_unique_l]
+  case bound =>
+    intro a i _ h
+    obtain_dep ⟨j,jw,_,⟨_,rfl⟩ | ⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := h
+    · exact zw
+    · exact tw
+    · exact jw
   have inj : M.IsSetInjective I e := by
     intro a c i ai ci
-    obtain_dep ⟨j,jw,aj,ji⟩ := (sat a i).mp ((edge a i).mp ai).2
-    obtain_dep ⟨k,kw,ck,ki⟩ := (sat c i).mp ((edge c i).mp ci).2
+    obtain_dep ⟨j,jw,aj,ji⟩ := ((edge a i).mp ai).2
+    obtain_dep ⟨k,kw,ck,ki⟩ := ((edge c i).mp ci).2
     have eq := kc_swap_unique_l (kc_swap_symm_l ji) (kc_swap_symm_l ki)
     subst k
     balance [cover.2.2.2, ef.input_mem_of_pairMember]
-  obtain_dep ⟨D,range⟩ := ZF.exists_range_of_setFunction Z I ef.1 ef.2.1
+  obtainₛ D, range := ⟪ranₛ(e)⟫
   have sub : M.MemberSubset D ω := fun i hi => ((range i).mp hi).elim fun a ai => ef.output_mem_of_pairMember ai
   have bij : M.IsSetBijectionFromTo I e T D := by
     refine ⟨⟨⟨ef.1,ef.2.1,?_⟩,inj⟩,fun i hi => ?_⟩
@@ -165,33 +160,26 @@ theorem kc_root_index_l {ω z T h x : M.Domain} (zw : M.mem z ω) (cover : Kc_co
       exact ⟨i,(range i).mpr ⟨a,ai⟩,ai⟩
     · obtain_dep ⟨a,ai⟩ := (range i).mp hi
       exact ⟨a,ef.input_mem_of_pairMember ai,ai⟩
-  obtain_dep ⟨F,inv,read⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
-  exact_pack ⟨t,D,F,tw,sub,inv,(read z x).mpr ((edge x z).mpr ⟨cover.2.1,(sat x z).mpr ⟨t,tw,xt,.inl ⟨rfl,rfl⟩⟩⟩),
-    fun i a => (read i a).trans ((edge a i).trans (and_congr_right fun _ => sat a i))⟩
+  obtainₛ F, inv, read := ⟪invₛ(e)⟫ via bij
+  exact_pack ⟨t,D,F,tw,sub,inv,(read z x).mpr ((edge x z).mpr ⟨cover.2.1,⟨t,tw,xt,.inl ⟨rfl,rfl⟩⟩⟩),
+    fun i a => (read i a).trans (edge a i)⟩
 
 /-- 从任意可数传递覆盖构造根值恰为 x 的实际二值实数码。 -/
-theorem kc_object_encode_l {ω z f g T h x : M.Domain} (hw : M.IsOmega ω) (zw : M.mem z ω)
-    (index : Kc_index_d I ω f g) (cover : Kc_cover_d ω T h x) :
+theoremₛ kc_object_encode_l {ω z f g T h x} (hw : M.IsOmega ω) (zw)
+    (index : Kc_index_d I ω f g) (cover) :
     ∃ b D F, Bc_binary_d ω b ∧ Kc_iso_d ω z f g b D T F x := by
   obtain_dep ⟨_,D,F,_,sub,bij,zx,_⟩ := kc_root_index_l Z zw cover
-  let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
-    (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (.mem (.bound 1) .newest))))}
-  have sat i j : φ.denote ρ i j ↔ ∃ a c, Rd_entry_d i a F ∧ Rd_entry_d j c F ∧ M.mem a c := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1,Formula.satisfies_mem_iff]
-    rfl
-  obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
+  obtainₛ R, rel, read := ⟪i, j ∈ D | ∃ a c, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, c, F) ∧ a ∈ c⟫ using I
   have edge {i j a c} (ia : Rd_entry_d i a F) (jc : Rd_entry_d j c F) : Rd_entry_d i j R ↔ M.mem a c := by
     constructor
     · intro ij
-      obtain_dep ⟨a',c',ia',jc',ac⟩ := (sat i j).mp ((read i j).mp ij).2.2
+      obtain_dep ⟨a',c',ia',jc',ac⟩ := ((read i j).mp ij).2.2
       have ea : a' = a := by balance [bij.1.1.1.2]
       have ec : c' = c := by balance [bij.1.1.1.2]
       exact ea ▸ ec ▸ ac
     · intro ac
       exact (read i j).mpr ⟨bij.1.1.input_mem_of_pairMember ia,bij.1.1.input_mem_of_pairMember jc,
-        (sat i j).mpr ⟨a,c,ia,jc,ac⟩⟩
+        ⟨a,c,ia,jc,ac⟩⟩
   obtain_dep ⟨b,bin,code⟩ := kc_relation_encode_l Z hw index sub rel (fun i iD ii => by
     obtain_dep ⟨a,_,ia⟩ := bij.1.1.2.2 i iD
     exact KP.mem_irrefl_d kp a ((edge ia ia).mp ii))
@@ -200,9 +188,9 @@ theorem kc_object_encode_l {ω z f g T h x : M.Domain} (hw : M.IsOmega ω) (zw :
     fun _ _ _ _ _ _ _ _ ia jc => (code.edges _ _).symm.trans (edge ia jc)⟩
 
 /-- 每个实际坍塌都推出背景合法性。良基性沿到传递值域的实际图回拉。 -/
-theorem Kc_iso_d.valid_l {ω z A B f g b D T F x : M.Domain} (hw : M.IsOmega ω)
-    (hz : ∀ t, ¬ M.mem t z) (zw : M.mem z ω) (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
-    (index : Kc_index_d I ω f g) (bf : Fn0_d ω ω b) (cert : Kc_iso_d ω z f g b D T F x) :
+theoremₛ Kc_iso_d.valid_l {ω z A B f g b D T F x} (hw)
+    (hz : ∀ t, ¬ M.mem t z) (zw) (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
+    (index) (bf : Fn0_d ω ω b) (cert : Kc_iso_d ω z f g b D T F x) :
     Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) := by
   obtain_dep ⟨E,R,_,sub,read⟩ := kc_relation_decode_l Z hw index bf
   have eq : E = D := Z.1.eq_of_same_members E D fun i => ⟨fun iE =>

@@ -8,24 +8,24 @@ set_option autoImplicit false
 namespace Rec_d
 variable {f g h a b : Nat → Nat}
 
-theorem id_m : Rec_d id := .prim_m primitive_l.id_m
-theorem const_m (n : Nat) : Rec_d (fun _ => n) := .prim_m (primitive_l.const_m n)
-theorem fst_m (hf : Rec_d f) : Rec_d (fun x => fst_l (f x)) := (prim_m .left).comp_m hf
-theorem snd_m (hf : Rec_d f) : Rec_d (fun x => snd_l (f x)) := (prim_m .right).comp_m hf
-theorem add_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => f x + g x) := by
+theoremₛ id_m : Rec_d id := .prim_m primitive_l.id_m
+theoremₛ const_m (n : Nat) : Rec_d (fun _ => n) := .prim_m (primitive_l.const_m n)
+theoremₛ fst_m (hf : Rec_d f) : Rec_d (fun x => fst_l (f x)) := (prim_m .left).comp_m hf
+theoremₛ snd_m (hf) : Rec_d (fun x => snd_l (f x)) := (prim_m .right).comp_m hf
+theoremₛ add_m (hf) (hg : Rec_d g) : Rec_d (fun x => f x + g x) := by
   simpa using (Rec_d.prim_m (primitive_l.add_m .left .right)).comp_m (hf.pair_m hg)
-theorem sub_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => f x - g x) := by
+theoremₛ sub_m (hf hg) : Rec_d (fun x => f x - g x) := by
   simpa using (Rec_d.prim_m (primitive_l.sub_m .left .right)).comp_m (hf.pair_m hg)
-theorem mul_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => f x * g x) := by
+theoremₛ mul_m (hf hg) : Rec_d (fun x => f x * g x) := by
   simpa using (Rec_d.prim_m (primitive_l.mul_m .left .right)).comp_m (hf.pair_m hg)
-theorem entry_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => entry_l (f x) (g x)) := by
+theoremₛ entry_m (hf hg) : Rec_d (fun x => entry_l (f x) (g x)) := by
   simpa using (Rec_d.prim_m (primitive_l.entry_m .left .right)).comp_m (hf.pair_m hg)
-theorem eq_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => if f x = g x then 1 else 0) := by
+theoremₛ eq_m (hf hg) : Rec_d (fun x => if f x = g x then 1 else 0) := by
   simpa using (Rec_d.prim_m (primitive_l.eq_test_m .left .right)).comp_m (hf.pair_m hg)
-theorem lt_m (hf : Rec_d f) (hg : Rec_d g) : Rec_d (fun x => if f x < g x then 1 else 0) := by
+theoremₛ lt_m (hf hg) : Rec_d (fun x => if f x < g x then 1 else 0) := by
   simpa using (Rec_d.prim_m (primitive_l.lt_test_m .left .right)).comp_m (hf.pair_m hg)
 
-theorem if_eq_m (hf : Rec_d f) (hg : Rec_d g) (ha : Rec_d a) (hb : Rec_d b) :
+theoremₛ if_eq_m (hf hg) (ha : Rec_d a) (hb : Rec_d b) :
     Rec_d (fun x => if f x = g x then a x else b x) := by
   let p (x : Nat) := if f x = g x then 1 else 0
   have hp : Rec_d p := eq_m hf hg
@@ -33,7 +33,7 @@ theorem if_eq_m (hf : Rec_d f) (hg : Rec_d g) (ha : Rec_d a) (hb : Rec_d b) :
     by_cases h : f x = g x <;> simp [p,h]
   simpa only [e] using (hp.mul_m ha).add_m (((const_m 1).sub_m hp).mul_m hb)
 
-theorem if_lt_m (hf : Rec_d f) (hg : Rec_d g) (ha : Rec_d a) (hb : Rec_d b) :
+theoremₛ if_lt_m (hf hg ha hb) :
     Rec_d (fun x => if f x < g x then a x else b x) := by
   let p (x : Nat) := if f x < g x then 1 else 0
   have hp : Rec_d p := lt_m hf hg
@@ -41,7 +41,7 @@ theorem if_lt_m (hf : Rec_d f) (hg : Rec_d g) (ha : Rec_d a) (hb : Rec_d b) :
     by_cases h : f x < g x <;> simp [p,h]
   simpa only [e] using if_eq_m hp (const_m 1) ha hb
 
-theorem all_m (hf : Rec_d f) (ha : Rec_d a) (hb : Rec_d b) :
+theoremₛ all_m (hf ha hb) :
     Rec_d (fun x => all_l f (a x) (b x)) := by
   let g (z : Nat) := snd_l (snd_l z) * f (pair_l (fst_l z) (fst_l (snd_l z)))
   have hg : Rec_d g := (snd_m (snd_m id_m)).mul_m (hf.comp_m ((fst_m id_m).pair_m (fst_m (snd_m id_m))))
@@ -51,7 +51,7 @@ theorem all_m (hf : Rec_d f) (ha : Rec_d a) (hb : Rec_d b) :
     | succ n ih => simp [run_l,all_l,g,ih]
   simpa only [eq] using run_m (const_m 1) hg ha hb
 
-theorem pack_m (hf : Rec_d f) (ha : Rec_d a) (hb : Rec_d b) :
+theoremₛ pack_m (hf ha hb) :
     Rec_d (fun x => pack_l (fun j => f (pair_l (a x) j)) (b x)) := by
   let g (z : Nat) := pair_l (f (pair_l (fst_l (fst_l z))
     (snd_l (fst_l z) - (fst_l (snd_l z)+1)))) (snd_l (snd_l z))
@@ -69,11 +69,11 @@ noncomputable def rounds_l (f : Nat → Nat) (init a b : Nat) : Nat → Nat
   | 0 => pack_l (fun _ => init) b
   | k+1 => pack_l (fun j => f (pair_l a (pair_l (rounds_l f init a b k) j))) b
 
-theorem rounds_entry_m (f : Nat → Nat) (init a b k i : Nat) (h : i < b) :
+theoremₛ rounds_entry_m (f : Nat → Nat) (init a b k i : Nat) (h : i < b) :
     entry_l (rounds_l f init a b (k+1)) i = f (pair_l a (pair_l (rounds_l f init a b k) i)) :=
   entry_pack_l _ h
 
-theorem Rec_d.rounds_m {f a b k : Nat → Nat} (init : Nat) (hf : Rec_d f) (ha : Rec_d a) (hb : Rec_d b) (hk : Rec_d k) :
+theoremₛ Rec_d.rounds_m {f a b k} (init) (hf : Rec_d f) (ha : Rec_d a) (hb : Rec_d b) (hk : Rec_d k) :
     Rec_d (fun x => rounds_l f init (a x) (b x) (k x)) := by
   open Rec_d in
   let g (z : Nat) := pack_l (fun i => f (pair_l (fst_l (fst_l z)) (pair_l (snd_l (snd_l z)) i))) (snd_l (fst_l z))

@@ -22,7 +22,7 @@ set_predicate Pn_rank_native_d / pn_rank_m (X α V) in M using hKP satisfies pn_
 
 end
 
-theorem pn_rank_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X α V : Term d) :
+theoremₛ pn_rank_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X α V : Term d) :
     Formula.satisfies ρ (pn_rank_m X α V) ↔ Vr_d (X.eval ρ) (α.eval ρ) (V.eval ρ) := by
   simp (disch := assumption) only [pn_rank_read_l, Pn_rank_native_d]
   exact ⟨fun ⟨B, hB, F, hF, h⟩ => ⟨B, F, hB, hF, h⟩,
@@ -41,7 +41,7 @@ set_predicate Pn_agree_native_d / pn_agree_m (X Y π N Z σ ρ φ) in M using hK
 
 end
 
-theorem pn_agree_sat_l (hKP : M.Models KP) {d} (η : Env M d) (X Y π N Z σ ρ φ : Term d) :
+theoremₛ pn_agree_sat_l (hKP) {d} (η : Env M d) (X Y π N Z σ ρ φ : Term d) :
     Formula.satisfies η (pn_agree_m X Y π N Z σ ρ φ) ↔
       Pn_agree_d (X.eval η) (Y.eval η) (π.eval η) (N.eval η) (Z.eval η) (σ.eval η) (ρ.eval η) (φ.eval η) := by
   simp (disch := first | assumption | exact hKP.1) only [pn_agree_read_l, Pn_agree_native_d]
@@ -73,7 +73,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem pn_initial_row_l {ω β P a X R b S π η : M.Domain}
+theoremₛ pn_initial_row_l {ω β P a X R b S π η}
     (hω : M.IsOmega ω) (above : M.mem ω β) (regular : M.IsRegularCardinal I β)
     (rank : V_d I β P) (hX : M.TransitiveSet X) (hm : Smem_d I a X R) (hn : Smem_d I b P S)
     (embed : Smap_d I ω a b X P π) (countable : M.IsSetInjectionFromTo I η X ω) :
@@ -107,7 +107,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem pn_initial_pull_l {ω B R b K U S u J π a d β V P : M.Domain}
+theoremₛ pn_initial_pull_l {ω B R b K U S u J π a d β V P}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (count : M.CardinalLessOrEqual I B ω) (had : Rd_entry_d a d π) (md : Smem_d I d V P)
@@ -119,7 +119,7 @@ theorem pn_initial_pull_l {ω B R b K U S u J π a d β V P : M.Domain}
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 md' md
   obtain_dep ⟨X, Q, _, p, mx, sx, hXV, restriction, hp⟩ := ep_set_source_pull_l hZF source target mb mu hj had md child
   obtain ⟨η, inj⟩ := count
-  obtain ⟨η', res⟩ := ZF.exists_restriction hZF I η X
+  obtainₛ η', res := ⟪η ↾ X⟫ using I
   have index : M.IsSetInjectionFromTo I η' X ω :=
     ⟨res.isSetFunctionFromTo inj.1 (source.transitive X (hj.1.1.input_mem_of_pairMember hXV)),
       fun x y n hx hy => inj.2 x y n ((res.2 x n).mp hx).2 ((res.2 y n).mp hy).2⟩

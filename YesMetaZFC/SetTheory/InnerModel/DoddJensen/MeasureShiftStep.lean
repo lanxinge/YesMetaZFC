@@ -16,7 +16,7 @@ local_alias "I" => kp_pair_l k
 local_alias "K₀" => ZF.models_kpi_l Z
 
 include Z in
-private theorem Dj_succ_d.representative_l {b Y V b' Y' V' g y : M.Domain}
+private theoremₛ Dj_succ_d.representative_l {b Y V b' Y' V' g y}
     (n : Dj_succ_d b Y V b' Y' V' g) (hy : M.mem y Y') :
     ∃ H, M.mem H Y ∧ Fn0_d b Y H ∧ ∀ p F, Dj_succ_rep_d b Y V Y' p F → Dj_real_rep_d p F H y := by
   obtain_dep ⟨_, _, _, _, _, _, _, raw, iso, _⟩ := n
@@ -32,7 +32,7 @@ namespace Dj_shift_d
 variable {γ a X U b Y V f a' X' U' b' Y' V' g h : M.Domain}
 
 /-- 有界初等性足以反射代表函数的定义域。 -/
-theorem function_l {F H : M.Domain} (p : Dj_shift_d Z γ a X U b Y V f)
+theoremₛ function_l {F H} (p : Dj_shift_d Z γ a X U b Y V f)
     (x : Dj_stage_d a X U) (y : Dj_stage_d b Y V)
     (ux : M.MemberSubset U X) (vy : M.MemberSubset V Y)
     (fh : Rd_entry_d F H f) (fn : Fn0_d b Y H) : Fn0_d a X F := by
@@ -56,8 +56,8 @@ theorem function_l {F H : M.Domain} (p : Dj_shift_d Z γ a X U b Y V f)
   exact ((read a T F).mp (test.mpr ((read b D H).mpr short))).mono_target_l (tx T xt)
 
 /-- 为目标后继中的指定点给出一个旧层参数。任意覆盖该参数的移位都能提升。 -/
-theorem lift_l {y : M.Domain} (sy : Dj_stage_d b Y V) (vy : M.MemberSubset V Y)
-    (ny : Dj_succ_d b Y V b' Y' V' h) (qh : Dj_shift_d Z γ b Y V b' Y' V' h) (hy : M.mem y Y') :
+theoremₛ lift_l .. (sy : Dj_stage_d b Y V) (vy)
+    (ny : Dj_succ_d b Y V b' Y' V' h) (qh : Dj_shift_d Z γ b Y V b' Y' V' h) (hy) :
     ∃ H, M.mem H Y ∧ ∀ a X U f a' X' U' g, Dj_stage_d a X U → M.MemberSubset U X →
       Dj_shift_d Z γ a X U b Y V f → (∃ F, Rd_entry_d F H f) → Dj_succ_d a X U a' X' U' g →
       ∃ q, Dj_shift_d Z γ a' X' U' b' Y' V' q ∧ ∃ x, Rd_entry_d x y q := by

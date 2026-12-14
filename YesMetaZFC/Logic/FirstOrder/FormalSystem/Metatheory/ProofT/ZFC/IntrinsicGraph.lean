@@ -34,7 +34,7 @@ set_option autoImplicit false
 /-! ## 内在对象算术核 -/
 
 /-- ZFC 新理论上的有限 numeral 消去核心。 -/
-theorem intrinsic_zfc_finite_core :
+theoremₛ intrinsic_zfc_finite_core :
     FiniteCore intrinsic_zfc_theory :=
   intrinsic_zfc_proof_support.certificate_core.toFiniteCore
 
@@ -45,7 +45,7 @@ noncomputable def intrinsic_zfc_core :
     (intrinsic_zfc_proof_support.row_support.toFiniteSequenceSpaceSupport.toArithmeticSupport).contains_successor
 
 /-- 每个外部标准 numeral 都属于内在后继链码域。 -/
-theorem intrinsic_zfc_numeral_mem_code_domain
+theoremₛ intrinsic_zfc_numeral_mem_code_domain
     (number : Nat) :
     Derives intrinsic_zfc_theory ([] : Context signature [])
       (intrinsic_zfc_core.code_domain.condition (numₘ(number))) := by
@@ -61,8 +61,8 @@ ZFC 图层只暴露结构码序列入口。序列元素是宿主列表中的对�
 结构码递归构造，不再先套一层自然数序列图。
 -/
 
-theorem intrinsic_zfc_object_sequence_code_condition
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ intrinsic_zfc_object_sequence_code_condition
+    {free} {Γ}
     (source : SetOpenTerm free)
     (elements : List (SetOpenTerm free))
     (hSourceNonempty : Γ ⊢ₘ[intrinsic_zfc_theory]
@@ -77,9 +77,9 @@ theorem intrinsic_zfc_object_sequence_code_condition
         (object_sequence_code_value elements) := by
   balance [object_sequence_code_condition_intro_standard intrinsic_zfc_structural_sequence_support]
 
-theorem intrinsic_zfc_logical_transcript_formula_sequence_code_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
+theoremₛ intrinsic_zfc_logical_transcript_formula_sequence_code_condition
+    {σ} [QuotationNumbering σ]
+    {sort} {free}
     (rows : List (LogicalTranscriptRow σ sort free)) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       object_sequence_code_condition syntax_formula_code_set_term
@@ -112,10 +112,10 @@ theorem intrinsic_zfc_logical_transcript_formula_sequence_code_condition
       (source := (syntax_formula_code_set_term : SetOpenTerm []))
       elements hSourceNonempty hElementMember hElementOmega
 
-theorem intrinsic_zfc_logical_transcript_certificate_sequence_code_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol} {free : SortContext σ}
-    (rows : List (LogicalTranscriptRow σ sort free)) :
+theoremₛ intrinsic_zfc_logical_transcript_certificate_sequence_code_condition
+    .. [QuotationNumbering σ]
+    {sort} {free}
+    (rows) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       object_sequence_code_condition ωₘ
         (standard_sequence (rows.map logical_transcript_row_certificate_code))
@@ -150,22 +150,22 @@ theorem intrinsic_zfc_logical_transcript_certificate_sequence_code_condition
 noncomputable def intrinsic_zfc_graph : Delta0ProofGraph :=
   IntrinsicVerifier.delta0_checked_verifier.proof_graph
 
-theorem intrinsic_zfc_graph_condition_delta0
-    {bound free : SetContext}
+theoremₛ intrinsic_zfc_graph_condition_delta0
+    {bound free}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (intrinsic_zfc_graph.condition proofCode conclusion) := by balance [intrinsic_zfc_graph.delta0]
 
-theorem intrinsic_zfc_graph_condition_sigma1
-    {bound free : SetContext}
-    (proofCode conclusion : SetTerm bound free) :
+theoremₛ intrinsic_zfc_graph_condition_sigma1
+    ..
+    (proofCode conclusion) :
     Formula.IsSigma1 set_levy_bound
       (intrinsic_zfc_graph.condition proofCode conclusion) := by
   balance [intrinsic_zfc_graph.condition_sigma1]
 
-theorem intrinsic_zfc_graph_condition_pi1
-    {bound free : SetContext}
-    (proofCode conclusion : SetTerm bound free) :
+theoremₛ intrinsic_zfc_graph_condition_pi1
+    ..
+    (proofCode conclusion) :
     Formula.IsPi1 set_levy_bound
       (intrinsic_zfc_graph.condition proofCode conclusion) := by
   balance [intrinsic_zfc_graph.condition_pi1]
@@ -173,7 +173,7 @@ theorem intrinsic_zfc_graph_condition_pi1
 /-! ## 固定表实例 -/
 
 /-- ZFC 固定公理表直接满足内在 checked 序列条件。 -/
-theorem intrinsic_zfc_fixed_sequence_condition :
+theoremₛ intrinsic_zfc_fixed_sequence_condition :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       IntrinsicVerifier.checked_verifier.sequence_condition
         fixed_formula_sequence fixed_certificate_sequence :=
@@ -182,11 +182,11 @@ theorem intrinsic_zfc_fixed_sequence_condition :
 /-! ## 逻辑 transcript 公共入口 -/
 
 /-- ZFC 证明图直接消费已迁移的异构逻辑 transcript。 -/
-theorem intrinsic_zfc_graph_logical_transcript_condition
-    {σ : Signature} [QuotationNumbering σ]
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
-    (rows : List (LogicalTranscriptRow σ sort free))
+theoremₛ intrinsic_zfc_graph_logical_transcript_condition
+    .. [QuotationNumbering σ]
+    {sort}
+    {free}
+    (rows)
     (hNonempty : rows ≠ []) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       IntrinsicVerifier.checked_verifier.sequence_condition
@@ -198,7 +198,7 @@ theorem intrinsic_zfc_graph_logical_transcript_condition
 noncomputable def intrinsic_zfc_provability (formula : SetSentence) : SetSentence :=
   intrinsic_zfc_graph.provability (QuineEncoding.quote formula)
 
-theorem intrinsic_zfc_provability_sigma1
+theoremₛ intrinsic_zfc_provability_sigma1
     (formula : SetSentence) :
     Formula.IsSigma1 set_levy_bound
       (intrinsic_zfc_provability formula) := by
@@ -206,8 +206,8 @@ theorem intrinsic_zfc_provability_sigma1
     intrinsic_zfc_graph.provability_sigma1
       (QuineEncoding.quote formula)
 
-theorem intrinsic_zfc_neg_provability_pi1
-    (formula : SetSentence) :
+theoremₛ intrinsic_zfc_neg_provability_pi1
+    (formula) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ intrinsic_zfc_provability formula) := by
   simpa [intrinsic_zfc_provability] using
@@ -217,7 +217,7 @@ theorem intrinsic_zfc_neg_provability_pi1
 /-! ## 内在 Rosser 谓词 -/
 
 /-- ZFC 内在证明图的完整 Rosser 有限比较装配。 -/
-theorem intrinsic_zfc_rosser_assembly :
+theoremₛ intrinsic_zfc_rosser_assembly :
     RosserAssembly intrinsic_zfc_theory
       intrinsic_zfc_graph intrinsic_zfc_core :=
   rosser_assembly_of_core
@@ -230,7 +230,7 @@ noncomputable def intrinsic_zfc_rosser_predicate
   intrinsic_zfc_graph.rosser_provability
     intrinsic_zfc_core.code_domain code
 
-theorem intrinsic_zfc_rosser_predicate_sigma1
+theoremₛ intrinsic_zfc_rosser_predicate_sigma1
     (code : QuineEncoding.Code) :
     Formula.IsSigma1 set_levy_bound
       (intrinsic_zfc_rosser_predicate code) := by
@@ -238,8 +238,8 @@ theorem intrinsic_zfc_rosser_predicate_sigma1
     intrinsic_zfc_graph.rosser_provability_sigma1
       intrinsic_zfc_core.code_domain code
 
-theorem intrinsic_zfc_neg_rosser_predicate_pi1
-    (code : QuineEncoding.Code) :
+theoremₛ intrinsic_zfc_neg_rosser_predicate_pi1
+    (code) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ intrinsic_zfc_rosser_predicate code) := by
   simpa [intrinsic_zfc_rosser_predicate] using

@@ -14,8 +14,8 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 有限个代表可一同移到指定阶段以后的同一分量。 -/
-theorem Di_system_d.finite_future_l {J L A p T R : M.Domain} (h : Di_system_d J L A p T R)
-    {i : M.Domain} (hi : M.mem i J) {n} (u : Fin n → M.Domain) (hu : ∀ j, M.mem (u j) A) :
+theoremₛ Di_system_d.finite_future_l {J L A p T R} (h : Di_system_d J L A p T R)
+    {i} (hi : M.mem i J) {n} (u : Fin n → M.Domain) (hu : ∀ j, M.mem (u j) A) :
     ∃ k, M.mem k J ∧ Rd_entry_d i k L ∧ ∃ v : Fin n → M.Domain,
       ∀ j, Rd_entry_d (v j) k p ∧ Rd_entry_d (u j) (v j) T := by
   induction n with
@@ -36,7 +36,7 @@ set_predicate Di_mem_d / di_mem_m (C S E) in M :=
     (∀ x y, rd_entry_sat_l(x, y, E) ↔ x ∈ C ∧ y ∈ C ∧ rd_entry_sat_l(x, y, S) ∧
       ¬ Formula.satisfies_extensionalEq_iff_eq(x, y))⟫
 
-theorem di_mem_exists_l (k : M.Models KP) (C S : M.Domain) : ∃ E, Di_mem_d C S E := by
+theoremₛ di_mem_exists_l (k : M.Models KP) (C S : M.Domain) : ∃ E, Di_mem_d C S E := by
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ .conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.extensionalNe (.bound 1) .newest)
     delta0 := deltaₛ .conj (rd_entry0_delta_l ..) (.neg (.atom ..)) }
@@ -48,7 +48,7 @@ theorem di_mem_exists_l (k : M.Models KP) (C S : M.Domain) : ∃ E, Di_mem_d C S
   obtain_dep ⟨x, _, y, _, pair, _⟩ := (e p).mp hp
   exact ⟨x, y, pair⟩
 
-theorem Di_mem_d.unique_l (k : M.Models KP) {C S E F : M.Domain}
+theoremₛ Di_mem_d.unique_l (k) {C S E F : M.Domain}
     (e : Di_mem_d C S E) (f : Di_mem_d C S F) : E = F := by
   have sub {E F} (a : Di_mem_d C S E) (b : Di_mem_d C S F) : M.MemberSubset E F := by
     intro p hp
@@ -58,8 +58,8 @@ theorem Di_mem_d.unique_l (k : M.Models KP) {C S E F : M.Domain}
   exact k.1.eq_of_same_members _ _ fun p => ⟨sub e f p, sub f e p⟩
 
 /-- 任意两个已移至同一分量的代表可在那里读取商的真隶属。 -/
-theorem di_mem_at_l {J L A p T R q C S E x y u v B D i : M.Domain}
-    (h : Di_system_d J L A p T R) (lim : Di_limit_d A p T R q C S) (mem : Di_mem_d C S E)
+theoremₛ di_mem_at_l {J L A p T R q C S E x y u v B D i}
+    (h) (lim : Di_limit_d A p T R q C S) (mem : Di_mem_d C S E)
     (hx : Rd_entry_d x B q) (hy : Rd_entry_d y D q) (hu : Rd_entry_d u i p) (hv : Rd_entry_d v i p)
     (hxu : Rd_entry_d x u T) (hyv : Rd_entry_d y v T) :
     Rd_entry_d B D E ↔ Rd_entry_d u v R ∧ u ≠ v := by
@@ -73,8 +73,8 @@ theorem di_mem_at_l {J L A p T R q C S E x y u v B D i : M.Domain}
       (and_congr ((lim.relation x y B D hx hy).trans (h.rel_at_l hu hv hxu hyv))
         (not_congr ((lim.kernel u v B D uq vq).trans (h.eq_at_l hu hv))))))
 
-theorem di_mem_ext_l {J L A p T R q C S E : M.Domain}
-    (h : Di_system_d J L A p T R) (lim : Di_limit_d A p T R q C S) (mem : Di_mem_d C S E)
+theoremₛ di_mem_ext_l ..
+    (h lim mem)
     (ext : ∀ i u v, Rd_entry_d u i p → Rd_entry_d v i p →
       (∀ w, Rd_entry_d w i p → ((Rd_entry_d w u R ∧ w ≠ u) ↔ (Rd_entry_d w v R ∧ w ≠ v))) → u = v) :
     Wc_ext_d C E := by
@@ -92,14 +92,11 @@ theorem di_mem_ext_l {J L A p T R q C S E : M.Domain}
 set_predicate Di_mark_d / di_mark_m (S Y F V) in M :=
   ⟪∀ y, y ∈ V ↔ y ∈ Y ∧ ∃ B, rd_entry_sat_l(B, y, F) ∧ rd_entry_sat_l(B, B, S)⟫
 
-theorem di_mark_exists_l (Z : M.Models ZF) (S Y F : M.Domain) : ∃ V, Di_mark_d S Y F V := by
-  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
-    (rd_entry_m .newest (.bound 1) (.bound 2)) (rd_entry_m .newest .newest (.bound 3))) }
-  obtain_dep ⟨V, h⟩ := ZF.separation_exists_d Z φ ⟨Fin.cases F (fun _ => S), fun _ => Y⟩ Y
-  exact ⟨V, fun y => (h y).trans (and_congr_right fun _ => by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry_sat_l Z.1]; rfl)⟩
+theoremₛ di_mark_exists_l (Z : M.Models ZF) (S Y F : M.Domain) : ∃ V, Di_mark_d S Y F V := by
+  obtainₛ V, h := ⟪y ∈ Y | ∃ z, Rd_entry_d(z, y, F) ∧ Rd_entry_d(z, z, S)⟫
+  exact ⟨V, h⟩
 
-theorem di_mark_read_l {C S E Y F V B y : M.Domain} (hF : Wc_iso_d C E Y F)
+theoremₛ di_mark_read_l {C S E Y F V B y} (hF : Wc_iso_d C E Y F)
     (mark : Di_mark_d S Y F V) (b : Rd_entry_d B y F) : M.mem y V ↔ Rd_entry_d B B S := by
   have hy := (hF.function.bound_l b).2
   refine ⟨fun hv => ?_, fun hb => (mark y).mpr ⟨hy, B, b, hb⟩⟩
@@ -107,8 +104,8 @@ theorem di_mark_read_l {C S E Y F V B y : M.Domain} (hF : Wc_iso_d C E Y F)
   exact hF.injective a (hF.function.bound_l ha).1 B (hF.function.bound_l b).1 y hy ha b ▸ diag
 
 /-- 坍塌后的带谓词结构与原商的带对角关系同构。 -/
-theorem di_pred_collapse_l (Z : M.Models ZF) {C S E : M.Domain}
-    (ne : ∃ x, M.mem x C) (mem : Di_mem_d C S E) (ext : Wc_ext_d C E) (wf : Wf_rel_d C E) :
+theoremₛ di_pred_collapse_l (Z) ..
+    (ne : ∃ x, M.mem x C) (mem) (ext : Wc_ext_d C E) (wf : Wf_rel_d C E) :
     ∃ Y F V c R, Wc_iso_d C E Y F ∧ Di_mark_d S Y F V ∧ Spred_d (kp_pair_l (ZF.modelsKP Z)) c Y V R ∧
       ∀ a b x y, Rd_entry_d a x F → Rd_entry_d b y F → (Rd_entry_d a b S ↔ Rd_entry_d x y R) := by
   let k := ZF.modelsKP Z

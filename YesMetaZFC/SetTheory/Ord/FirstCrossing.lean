@@ -16,13 +16,13 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (modelsKP hZF))
 
 /-- 任意已给定有限轮以前的全部编号都有一个内部自然数严格上界。 -/
-theorem omega_prefix_bound_l {ω E ℓ : M.Domain} (hw : M.IsOmega ω)
+theoremₛ omega_prefix_bound_l {ω E ℓ} (hw : M.IsOmega ω)
     (fn : M.IsSetFunctionFromTo I E ω ω) (hℓ : M.mem ℓ ω) :
     ∃ B, M.mem B ω ∧ ∀ n v, (M.mem n ℓ ∨ n = ℓ) → Rd_entry_d n v E → M.mem v B := by
   obtain_dep ⟨m, succ, hm⟩ := hw.1.2 ℓ hℓ
-  obtain_dep ⟨F, cut⟩ := exists_restriction hZF I E m
+  obtainₛ F, cut := ⟪E ↾ m⟫ using I
   have ff := cut.isSetFunctionFromTo fn (hw.transitive (ZF.modelsKP hZF) m hm)
-  obtain_dep ⟨R, range⟩ := exists_range_of_setFunction hZF I ff.1 ff.2.1
+  obtainₛ R, range := ⟪ranₛ(F)⟫
   have fr : M.IsSetFunctionFromTo I F m R := ⟨ff.1, ff.2.1,
     fun n hn => (ff.2.2 n hn).imp fun v hv => ⟨(range v).mpr ⟨n, hv.2⟩, hv.2⟩⟩
   have finite : Finite_d I ω R := ⟨m, hm, ordinal_image_bound_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
@@ -38,7 +38,7 @@ theorem omega_prefix_bound_l {ω E ℓ : M.Domain} (hw : M.IsOmega ω)
   have hv := max v ((range v).mpr ⟨n, (cut.2 n v).mpr ⟨nm, nv⟩⟩)
   exact hv.elim (fun h => (next v).mpr (Or.inl h)) (fun eq => eq.symm ▸ next.predecessor_mem)
 
-theorem omega_first_crossing_l {ω E i : M.Domain} (hw : M.IsOmega ω)
+theoremₛ omega_first_crossing_l {ω E i} (hw)
     (f : M.IsSetInjectionFromTo I E ω ω) (hi : M.mem i ω) :
     ∃ n v, M.mem n ω ∧ Rd_entry_d n v E ∧ ¬ M.mem v i ∧
       ∀ m w, M.mem m n → Rd_entry_d m w E → M.mem w i := by

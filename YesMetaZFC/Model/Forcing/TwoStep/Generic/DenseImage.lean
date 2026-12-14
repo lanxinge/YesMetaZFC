@@ -14,7 +14,7 @@ variable (M : SetTheory.Structure.{u})
 noncomputable def Proj_below_d (C S D x p : M.Domain) : Prop :=
   ∃ y s, M.mem y C ∧ M.mem y D ∧ KPair_d M y p s ∧ Entry_d M y x S
 
-theorem proj_below_defined_l (hE : Extensional M) (C S D x : M.Domain) :
+theoremₛ proj_below_defined_l (hE : Extensional M) (C S D x : M.Domain) :
     Defined_d M (Proj_below_d M C S D x) := by
   let ρ : Env M 4 := (((⟨fun _ => C, fun _ => C⟩ : Env M 1).push S).push D).push x
   let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE
@@ -29,7 +29,7 @@ variable {M} {B R z b A T W C S : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
-theorem two_step_projection_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_projection_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {D x p s} (hx : M.mem x C) (hxp : KPair_d M x p s)
     (hd : Dense_d M C S C (fun y => M.mem y D) x) :
     Dense_d M B R z (Proj_below_d M C S D x) p := by
@@ -45,7 +45,7 @@ include hU
 local_alias "E" => extension_l M hZF B R z U
 
 /-- 任意地模型二步集合都有实际第二坐标名称像，系数保留其首坐标条件。 -/
-theorem two_step_image_l (h : Two_step_d M B R z b A T W C S) (D : M.Domain) :
+theoremₛ two_step_image_l (h D) :
     ∃ F : (E).Domain, ∀ a : (E).Domain, a ∈ F ↔
       ∃ x p s, M.mem x C ∧ M.mem x D ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s a := by
   let ρ : Env M 2 := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push D
@@ -70,12 +70,12 @@ theorem two_step_image_l (h : Two_step_d M B R z b A T W C S) (D : M.Domain) :
         (hφ s p).mpr ⟨x, hxC, hxD, hxp⟩⟩, hp, hs⟩
 
 /-- 二步稠密集合的名称像在每个已接受第二坐标以下稠密。 -/
-theorem two_step_image_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+theoremₛ two_step_image_dense_l (h L)
     {Q J F : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T J)
     {D : M.Domain} (hF : ∀ a : (E).Domain, a ∈ F ↔
       ∃ x p s, M.mem x C ∧ M.mem x D ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s a)
-    {x p s a} (hx : M.mem x C) (hxp : KPair_d M x p s) (hp : U p) (hs : Qval_d M B R z U s a)
-    (hd : Dense_d M C S C (fun y => M.mem y D) x) : Stage_dense_d E Q J F a := by
+    {x p s a} (hx hxp) (hp : U p) (hs : Qval_d M B R z U s a)
+    (hd) : Stage_dense_d E Q J F a := by
   have hb := hU.upward p b hp h.base ((two_step_mem_l h hxp).mp hx).2.1.2.2
   rintro v ⟨hv, hva⟩
   obtain_dep ⟨y, q, t, hy, hq, hyq, ht⟩ := (two_step_fiber_l O hZF hU h hb hA v).mp hv

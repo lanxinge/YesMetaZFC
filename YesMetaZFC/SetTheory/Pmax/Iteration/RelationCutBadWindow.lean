@@ -14,7 +14,7 @@ noncomputable def Il_window_wf_d (b : M.Domain) : Prop :=
   WellFounded (fun a d : {y // M.mem y b} => M.mem a.val d.val)
 
 /- 局部秩上的外部归纳只访问同一个有界窗口。传递性保证每个前驱仍可在原图上求秩。 -/
-private theorem il_rank_acc_l {x A β F b : M.Domain}
+private theoremₛ il_rank_acc_l {x A β F b}
     (rank : Il_rank_window_d x A β F) (inside : M.MemberSubset β b)
     (wf : Il_window_wf_d b) : Acc M.mem x := by
   obtain_dep ⟨xa,tr,_,fn,down⟩ := rank
@@ -36,7 +36,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任一大行若外部不良基，已有某个原根序数的像，其严格成员关系不良基。 -/
-theorem il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S : M.Domain}
+theoremₛ il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S}
     (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (d : It_diagram_d I ω α T Q G) (zc : Rd_entry_d z c Q)
     (steps : Il_input_successors_d Z ω α Q G z κ J V) (limits : Il_input_limits_d Z α Q G)
@@ -78,7 +78,7 @@ theorem il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S : M.Domain
   exact il_rank_acc_l ρ (ob.transitive.memberSubset (show K.mem β b₀ from βb)) wf
 
 /-- 若序数成员关系不良基，则某个严格更小的初段已不良基。 -/
-private theorem il_bad_shrink_l {b : M.Domain} (ob : M.IsOrdinal b) (bad : ¬ Il_window_wf_d b) :
+private theoremₛ il_bad_shrink_l {b} (ob : M.IsOrdinal b) (bad : ¬ Il_window_wf_d b) :
     ∃ x, M.mem x b ∧ ¬ Il_window_wf_d x := by
   classical
   apply Classical.byContradiction
@@ -102,11 +102,11 @@ private theorem il_bad_shrink_l {b : M.Domain} (ob : M.IsOrdinal b) (bad : ¬ Il
 
 /-- 在极限的大行中，把坏窗口缩到来自某个较早阶段的序数。
     该序数严格低于根参数在较早阶段的像，原极限腿将其送入仍然不良基的窗口。 -/
-theorem il_lifted_limit_bad_shrink_l {ω z κ J V c m D N R i f b C T η β : M.Domain} {v : Fin 8 → M.Domain}
-    (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
+theoremₛ il_lifted_limit_bad_shrink_l {ω z κ J V c m D N R i f b C T η β : M.Domain} {v : Fin 8 → M.Domain}
+    (hw hz)
     (h : Il_lifted_d Z ω z κ J V c m D v)
     (linear : ∀ j k, M.mem k (v 0) → M.mem j k → Rd_entry_d j k (v 1))
-    (src : Smdl_d I c N R) (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
+    (src kp)
     (lim : M.IsLimitOrdinal i) (zi : It_map_d (v 5) z i f) (ib : Rd_entry_d i b (v 4))
     (dst : Smdl_d I b C T) (ee : Rd_entry_d η β f) :
     let K := smdl_structure_l I (R := T) dst.2.1
@@ -161,7 +161,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 若根截面包含坏窗口的原参数，则原大史在该行截断后给出同长度的小坏史。
     下降关系反射到同一个窗口，所有后继继续用原大泛型。 -/
-theorem il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η i b C W p a β : M.Domain}
+theoremₛ il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η i b C W p a β}
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (diag : It_diagram_d I ω α T Q G) (zc : Rd_entry_d z c Q)
     (filters : Il_input_successors_d Z ω α Q G z κ J H) (cover : Il_input_limits_d Z α Q G)

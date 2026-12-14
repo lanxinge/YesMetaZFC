@@ -26,7 +26,7 @@ private set_predicate Trace_union_d / trace_union_m (J X F) in M :=
     ∃ B ∈ J, ∀ x ∈ X, (∃ A ∈ F, x ∈ A) → x ∈ B⟫
 
 /-- 逐项模理想小的有限并仍然模理想小。 -/
-theorem id_trace_fin_l (Z : M.Models ZF) {ω D J X F} (hω : M.IsOmega ω)
+theoremₛ id_trace_fin_l (Z : M.Models ZF) {ω D J X F} (hω : M.IsOmega ω)
     (hJ : Id_base_d D J) (hF : Finite_d I ω F)
     (h : ∀ A, M.mem A F → Id_trace_small_d J X A) :
     ∃ B, M.mem B J ∧ ∀ x, M.mem x X → (∃ A, M.mem A F ∧ M.mem x A) → M.mem x B := by
@@ -49,19 +49,13 @@ theorem id_trace_fin_l (Z : M.Models ZF) {ω D J X F} (hω : M.IsOmega ω)
     · exact Or.inr (hc x hx hxa)
 
 /-- 有限扩张的成员由相对幂集分离；容许整个载体落入扩张。 -/
-theorem id_fin_extend_exists_l (Z : M.Models ZF) {ω D J E} (hω : M.IsOmega ω)
-    (hJ : Id_base_d D J) : ∃ L, Id_base_d D L ∧
+theoremₛ id_fin_extend_exists_l (Z) {ω D J E} (hω hJ) : ∃ L, Id_base_d D L ∧
     ∀ X, M.mem X L ↔ Id_fin_extend_d I ω D J E X := by
   let K := ZF.modelsKP Z
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet Z D
-  let φ : UnarySchema 4 := {code := closedₛ
-    (id_fin_extend_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push D).push J).push E
-  obtain ⟨L, hL⟩ := ZF.separation_exists_d Z φ ρ P
-  have read X : M.mem X L ↔ Id_fin_extend_d I ω D J E X := by
-    have r : φ.denote ρ X ↔ Id_fin_extend_d I ω D J E X :=
-      readₛ id_fin_extend_sat_l I Z.1 _ _ _ _ _ _
-    exact (hL X).trans ⟨fun h => r.mp h.2, fun h => ⟨(hP X).mpr h.1, r.mpr h⟩⟩
+  obtainₛ P, hP := ⟪𝒫(D)⟫
+  obtainₛ L, hL := ⟪X ∈ P | Id_fin_extend_d(ω, D, J, E, X)⟫ using I
+  have read X : M.mem X L ↔ Id_fin_extend_d I ω D J E X :=
+    (hL X).trans ⟨And.right, fun h => ⟨(hP X).mpr h.1, h⟩⟩
   refine ⟨L, ⟨fun X hX => ((read X).mp hX).1, ?_, ?_, ?_⟩, read⟩
   · obtain ⟨O, ho, hO⟩ := hJ.2.1
     refine ⟨O, ho, (read O).mpr ⟨hJ.1 O hO, O, ZF.finite_empty_l I Z hω ho,
@@ -72,8 +66,8 @@ theorem id_fin_extend_exists_l (Z : M.Models ZF) {ω D J E} (hω : M.IsOmega ω)
   · intro X Y hX hY
     obtain ⟨hXD, F, hF, hFE, B, hB, hb⟩ := (read X).mp hX
     obtain ⟨hYD, G, hG, hGE, C, hC, hc⟩ := (read Y).mp hY
-    obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K X Y
-    obtain ⟨H, hH⟩ := KP.exists_unionOfTwo K F G
+    obtainₛ U, hU := ⟪X ∪ Y⟫
+    obtainₛ H, hH := ⟪F ∪ G⟫
     obtain ⟨V, hV, hv⟩ := hJ.2.2.2 B C hB hC
     refine ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hXD x) (hYD x),
       H, by balance [ZF.finite_union_l] , fun a ha => ((hH a).mp ha).elim (hFE a) (hGE a),
@@ -85,8 +79,7 @@ theorem id_fin_extend_exists_l (Z : M.Models ZF) {ω D J E} (hω : M.IsOmega ω)
         (fun ⟨a, ha, h⟩ => Or.inr ⟨a, (hH a).mpr (Or.inr ha), h⟩)
 
 /-- 支撑包含于任一有限覆盖证书，并且本身仍覆盖掉全部正迹。 -/
-theorem id_fin_support_l (Z : M.Models ZF) {ω D J E X F} (hω : M.IsOmega ω)
-    (hJ : Id_base_d D J) (hX : M.MemberSubset X D) (hF : Finite_d I ω F)
+theoremₛ id_fin_support_l (Z) {ω D J E X F} (hω hJ) (hX : M.MemberSubset X D) (hF)
     (hFE : M.MemberSubset F E) (hc : Id_cover_d J F X)
     (had : ∀ A B, M.mem A E → M.mem B E → A ≠ B →
       ∃ R, M.mem R J ∧ ∀ x, M.mem x D → M.mem x A → M.mem x B → M.mem x R) :
@@ -94,20 +87,14 @@ theorem id_fin_support_l (Z : M.Models ZF) {ω D J E X F} (hω : M.IsOmega ω)
       M.MemberSubset S F ∧ Finite_d I ω S ∧ Id_cover_d J S X := by
   classical
   let K := ZF.modelsKP Z
-  let φ : UnarySchema 2 := {code := closedₛ .neg (id_trace_small_m (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => J, fun _ => J⟩ : Env M 1).push X
-  obtain ⟨S, hS'⟩ := ZF.separation_exists_d Z φ ρ E
-  have hS A : M.mem A S ↔ M.mem A E ∧ ¬ Id_trace_small_d J X A := by
-    refine (hS' A).trans (and_congr_right fun _ => ?_)
-    simp only [φ, schema_eval, Formula.satisfies_neg_iff, id_trace_small_sat_l]
-    rfl
+  obtainₛ S, hS := ⟪A ∈ E | ¬ Id_trace_small_d(J, X, A)⟫
   obtain ⟨B, hB, hb⟩ := hc
   have hsF : M.MemberSubset S F := by
     intro A hA
     obtain ⟨ha, hp⟩ := (hS A).mp hA
     apply Classical.byContradiction
     intro hn
-    obtain ⟨Y, hY⟩ := KP.intersection_exists_d K X A
+    obtainₛ Y, hY := ⟪z ∈ X | z ∈ A⟫
     obtain ⟨C, hC, hc⟩ := id_trace_fin_l I Z hω hJ hF (X := Y) (by
       intro a hf
       obtain ⟨R, hR, hr⟩ := had A a ha (hFE a hf) (fun he => hn (he.symm ▸ hf))
@@ -115,8 +102,8 @@ theorem id_fin_support_l (Z : M.Models ZF) {ω D J E X F} (hω : M.IsOmega ω)
     obtain ⟨U, hU, hu⟩ := hJ.2.2.2 B C hB hC
     exact hp ⟨U, hU, fun x hx hxa => (hu x).mpr ((hb x hx).imp_right
       (hc x ((hY x).mpr ⟨hx, hxa⟩)))⟩
-  obtain ⟨V, hV⟩ := KP.exists_union K S
-  obtain ⟨Y, hY⟩ := KP.difference_exists_d K V X
+  obtainₛ V, hV := ⟪⋃S⟫
+  obtainₛ Y, hY := ⟪z ∈ X | z ∉ V⟫
   obtain ⟨C, hC, hc⟩ := id_trace_fin_l I Z hω hJ hF (X := Y) (by
     intro A ha
     by_cases h : Id_trace_small_d J X A

@@ -26,7 +26,7 @@ universe u
 variable {M : Structure.{0, 0, 0, u} ℒ}
 
 /-- 非标准长度的后继轨迹在每个标准位置读出相应的有限次后继，终点位于这些读数之外。 -/
-theorem ns_trace_m (hM : Theory.Models M theory) {a d : Carrier M} :
+theoremₛ ns_trace_m (hM : Theory.Models M theory) {a d : Carrier M} :
     let N := (E hM).model
     mem N a (w N) → mem N d (w N) → (∀ k, d ≠ numeral N k) →
       ∃ f, Iteration N d a (suc N) f (sum N d a) ∧
@@ -69,7 +69,7 @@ theorem ns_trace_m (hM : Theory.Models M theory) {a d : Carrier M} :
   exact hnonstandard ⟨k, (ns_steps_iff_l Z _ (hω.members_areOrdinals K a ha) hadd k).mp (he ▸ hsteps k)⟩
 
 /-- 在相信 ZFC 有矛盾证明的模型中，原检查器接受的证明码可作为实际轨迹的终点。 -/
-theorem ns_proof_trace_m :
+theoremₛ ns_proof_trace_m :
     ∃ (M : Structure.{0, 0, 0, 0} ℒ) (hM : Theory.Models M theory),
       (.neg consistency_m : Sentence ℒ).TrueIn M ∧
         let N := (E hM).model

@@ -16,16 +16,11 @@ variable (e : Extensional M) in
 private set_predicate Rk_cut_d / rk_cut_m (D f x a) in M using e :=
   ⟪∃ y ∈ x, ∃ s ∈ D, rd_entry0_sat_l(y,s,f) ∧ (a ∈ s ∨ Formula.satisfies_extensionalEq_iff_eq(a,s))⟫
 
-private theorem rk_label_exists_l (Z : M.Models ZF) {T D f x E : M.Domain}
+private theoremₛ rk_label_exists_l (Z : M.Models ZF) {T D f x E}
     (h : Rk_table_d T D f) (suc : M.SuccessorOf E D) :
     ∃ r, M.mem r E ∧ Rk_label_d D f x r := by
   let k := ZF.modelsKP Z
-  let ρ : Env M 3 := ⟨fun i => [D,f,x].get i, fun _ => x⟩
-  let φ : UnarySchema 3 := ⟨closedₛ rk_cut_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
-  have sat a : φ.denote ρ a ↔ Rk_cut_d D f x a := by
-    simp only [φ, schema_eval, rk_cut_sat_l Z.1]; rfl
-  obtain_dep ⟨r, hr⟩ := ZF.separation_exists_d Z φ ρ D
-  have read a : M.mem a r ↔ M.mem a D ∧ Rk_cut_d D f x a := (hr a).trans (and_congr_right fun _ => sat a)
+  obtainₛ r, read := ⟪a ∈ D | Rk_cut_d(D, f, x, a)⟫
   have rd : M.MemberSubset r D := fun a ha => ((read a).mp ha).1
   have or : M.IsOrdinal r := h.2.1.of_transitive_subset rd (by
     intro a ar b ba
@@ -45,8 +40,8 @@ private set_predicate Rk_pair_d / rk_pair_m (Y E D f p) in M using e :=
   ⟪∃ x ∈ Y, ∃ r ∈ E, kpair0_sat_l(p,x,r) ∧ Rk_label_d(D,f,x,r)⟫
 
 /-- 每个新增集合的成员都已标号时，向同一 Jensen 层内扩张整个秩表。 -/
-theorem Rk_table_d.extend_l (Z : M.Models ZF) {P a C T D f Y : M.Domain}
-    (oa : M.IsOrdinal a) (lev : Ja_value_d P a C) (h : Rk_table_d T D f)
+theoremₛ Rk_table_d.extend_l (Z) {P a C T D f Y}
+    (oa : M.IsOrdinal a) (lev : Ja_value_d P a C) (h)
     (hD : M.mem D C) (hf : M.mem f C) (hY : M.mem Y C)
     (ty : M.MemberSubset T Y) (down : ∀ x, M.mem x Y → M.MemberSubset x T) :
     ∃ E g, M.mem E C ∧ M.mem g C ∧ Rk_table_d Y E g := by
@@ -96,11 +91,10 @@ theorem Rk_table_d.extend_l (Z : M.Models ZF) {P a C T D f Y : M.Domain}
     exact ⟨y, hy, s, (suc s).mpr (.inl sd), keep ys, l⟩
 
 /-- 通过相继的幂集迹覆盖有限成员深度，并在每一步延长秩表。 -/
-theorem Rk_table_d.extend_depth_l (Z : M.Models ZF) {P a C T D f Y : M.Domain}
-    (oa : M.IsOrdinal a) (lev : Ja_value_d P a C) (h : Rk_table_d T D f)
-    (hT : M.mem T C) (hD : M.mem D C) (hf : M.mem f C) (hY : M.mem Y C)
-    (ty : M.MemberSubset T Y) (tr : M.TransitiveSet Y)
-    {n : Nat} (depth : ∀ x, M.mem x Y → Rd_depth_d T n x) :
+theoremₛ Rk_table_d.extend_depth_l (Z) ..
+    (oa lev h)
+    (hT : M.mem T C) (hD hf hY ty) (tr : M.TransitiveSet Y)
+    {n} (depth : ∀ x, M.mem x Y → Rd_depth_d T n x) :
     ∃ E g, M.mem E C ∧ M.mem g C ∧ Rk_table_d Y E g := by
   have levels (m : Nat) : ∃ S E g, M.mem S C ∧ M.mem E C ∧ M.mem g C ∧ Rk_table_d S E g ∧
       ∀ x, M.mem x S ↔ M.mem x Y ∧ Rd_depth_d T m x := by

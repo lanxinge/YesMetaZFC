@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.EM.FiniteTerm
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
@@ -20,8 +20,8 @@ noncomputable def St_code_d {n : Nat} (ω : M.Domain) (φ : Formula 0 (n+1)) (a 
     (∀ j, Num_d j.val (v j)) ∧ Num_d n i ∧ Scompile_d I ω l F r v φ
 
 /-- 编译标签是实际存在的内部对象，不从存在证明中提取宿主标签函数。 -/
-theorem st_code_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
-    {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : ∃ a i, St_code_d I ω φ a i := by
+theoremₛ st_code_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
+    {n} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : ∃ a i, St_code_d I ω φ a i := by
   obtain_dep ⟨a, l, F, r, v, ha, hv, compile⟩ := source_compile_l I hZF hω φ hφ
   exact_pack ⟨a, v (Fin.last n), l, F, r, v, ha, hv, hv (Fin.last n), compile⟩
 
@@ -45,7 +45,7 @@ noncomputable def St_value_d {N : Structure.{u}} {n : Nat} (φ : Formula 0 (n+1)
 noncomputable def St_pad_m {α : Type u} {n m : Nat} (u : α) (w : Fin m → α) : Fin n → α :=
   fun j => if h : j.val < m then w ⟨j.val, h⟩ else u
 
-theorem st_pad_self_l {α : Type u} {n : Nat} (u : α) (w : Fin n → α) : St_pad_m u w = w := by
+theoremₛ st_pad_self_l {α : Type u} {n : Nat} (u : α) (w : Fin n → α) : St_pad_m u w = w := by
   funext j
   simp [St_pad_m, j.isLt]
 
@@ -55,7 +55,7 @@ local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hZF hω
 
 /-- 固定末槽的实际内部见证关系与标准原公式逐项一致。 -/
-theorem St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
+theoremₛ St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
     (code : St_code_d I ω φ a i) (u x : (N).Domain) (w : Fin m → (N).Domain)
     (e : FreeVarId → (N).Domain) (seq : Wt_seq_d I (fun j => (w j).val) s) :
     Ssk_wit_d I ω c X u.val a i s x.val ↔ St_pred_d φ e (St_pad_m u w) x := by
@@ -64,7 +64,7 @@ theorem St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain
   have hs := seq.function_l I (ZF.modelsKP hZF) hb (fun j => (w j).property)
   obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs u.property
   obtain_dep ⟨g, hg, hgg⟩ := senv_update_exists_l I hZF hff (num_mem_l hZF.1 hω hi) x.property
-  obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
+  obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   have params : ∀ j, M.PairMember I (v j) ((St_env_m e (St_pad_m u w) x).bound j).val g := by
     refine Fin.lastCases ?_ (fun j => ?_)
     · have he := num_unique_l hZF.1 (hv (Fin.last n)) hi
@@ -86,9 +86,8 @@ theorem St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain
     ((satisfies_decode_l I hZF.1 hM ha hE).trans
       (compile X R hM.2.1 E hE g ((hE g).mpr hgg) (St_env_m e (St_pad_m u w) x) params))
 
-theorem St_code_d.unique_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
-    (code : St_code_d I ω φ a i) (u x : (N).Domain) (w : Fin m → (N).Domain)
-    (e : FreeVarId → (N).Domain) (seq : Wt_seq_d I (fun j => (w j).val) s) :
+theoremₛ St_code_d.unique_l ..
+    (code u x w e seq) :
     Wsk_unique_d I ω c X u.val a i s x.val ↔ St_unique_d φ e (St_pad_m u w) x := by
   constructor
   · intro hx
@@ -100,9 +99,8 @@ theorem St_code_d.unique_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
     intro y hy ht
     exact congrArg Subtype.val (hx.2 ⟨y, hy⟩ ((code.witness_l I hZF hω hM u ⟨y, hy⟩ w e seq).mp ht))
 
-theorem St_code_d.value_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
-    (code : St_code_d I ω φ a i) (u x : (N).Domain) (w : Fin m → (N).Domain)
-    (e : FreeVarId → (N).Domain) (seq : Wt_seq_d I (fun j => (w j).val) s) :
+theoremₛ St_code_d.value_l ..
+    (code u x w e seq) :
     Wsk_value_d I ω c X u.val a i s x.val ↔ St_value_d φ e (St_pad_m u w) u x := by
   have exists_unique : (∃ y, Wsk_unique_d I ω c X u.val a i s y) ↔ ∃ y, St_unique_d φ e (St_pad_m u w) y := by
     constructor
@@ -118,18 +116,18 @@ end Model
 /-- 真正的源语言等号正文；外延性只在语义定理中使用。 -/
 noncomputable def st_eq_m {d} (x y : Term d) : Formula 0 d := source_core_l (Formula.extensionalEq x y)
 
-theorem st_eq_closed_l {d} (x y : Term d) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
+theoremₛ st_eq_closed_l {d} (x y : Term d) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
     (st_eq_m x y).FreeClosed := source_core_closed_l _ (by simp -implicitDefEqProofs [hx, hy])
 
-theorem st_eq_sat_l {N : Structure.{u}} (hE : Extensional N) {d} (ρ : Env N d) (x y : Term d) :
+theoremₛ st_eq_sat_l {N : Structure.{u}} (hE : Extensional N) {d} (ρ : Env N d) (x y) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_eq_m x y) ↔ x.eval ρ = y.eval ρ :=
   (source_core_sat_l _ ρ).trans (Formula.satisfies_extensionalEq_iff_eq hE ρ x y)
 
 noncomputable def st_apply_m {n d} (φ : Formula 0 (n+1)) (v : Fin n → Term d) (x : Term d) : Formula 0 d :=
   φ.bind (Fin.lastCases x v)
 
-theorem st_apply_closed_l {n d} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (v : Fin n → Term d) (hv : ∀ i, (v i).freeSupport = []) (x : Term d) (hx : x.freeSupport = []) :
+theoremₛ st_apply_closed_l .. (φ hφ)
+    (v : Fin n → Term d) (hv : ∀ i, (v i).freeSupport = []) (x hx) :
     (st_apply_m φ v x).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ φ).mpr hφ
   intro j
@@ -137,8 +135,7 @@ theorem st_apply_closed_l {n d} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
   · simpa using hx
   · simpa using hv i
 
-theorem st_apply_sat_l {N : Structure.{u}} {n d} (ρ : Env N d) (φ : Formula 0 (n+1))
-    (v : Fin n → Term d) (x : Term d) :
+theoremₛ st_apply_sat_l .. (ρ φ v x) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_apply_m φ v x) ↔
       St_pred_d φ ρ.free (fun i => (v i).eval ρ) (x.eval ρ) := by
   rw [st_apply_m, Definitional.Semantics.satisfies_bind]
@@ -164,30 +161,26 @@ set_predicate St_value_formula_d / st_value_m (v:assign[n] u x) in N at_stage 0
 
 end
 
-theorem st_unique_closed_l {n d} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (v : Fin n → Term d) (hv : ∀ i, (v i).freeSupport = []) (x : Term d) (hx : x.freeSupport = []) :
+theoremₛ st_unique_closed_l .. (φ hφ v hv x hx) :
     (st_unique_m φ v x).FreeClosed := by
   exact ⟨by balance [st_apply_closed_l] ,
     st_apply_closed_l φ hφ _ (fun i => (Definitional.Term.freeSupport_weaken _).trans (hv i)) _ rfl,
     st_eq_closed_l _ _ rfl ((Definitional.Term.freeSupport_weaken _).trans hx)⟩
 
-theorem st_value_closed_l {n d} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
-    (v : Fin n → Term d) (hv : ∀ i, (v i).freeSupport = []) (u x : Term d)
-    (hu : u.freeSupport = []) (hx : x.freeSupport = []) : (st_value_m φ v u x).FreeClosed :=
+theoremₛ st_value_closed_l .. (φ hφ v hv) (u x : Term d)
+    (hu : u.freeSupport = []) (hx) : (st_value_m φ v u x).FreeClosed :=
   ⟨st_unique_closed_l φ hφ v hv x hx,
     st_unique_closed_l φ hφ _ (fun i => (Definitional.Term.freeSupport_weaken _).trans (hv i)) _ rfl,
     st_eq_closed_l _ _ hx hu⟩
 
-theorem st_unique_sat_l {N : Structure.{u}} (hE : Extensional N) {n d} (ρ : Env N d)
-    (φ : Formula 0 (n+1)) (v : Fin n → Term d) (x : Term d) :
+theoremₛ st_unique_sat_l .. (hE) {n d} (ρ φ v x) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_unique_m φ v x) ↔
       St_unique_d φ ρ.free (fun i => (v i).eval ρ) (x.eval ρ) := by
   simp only [st_unique_m, Definitional.Semantics.satisfies, st_apply_sat_l, st_eq_sat_l hE,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   rfl
 
-theorem st_value_sat_l {N : Structure.{u}} (hE : Extensional N) {n d} (ρ : Env N d)
-    (φ : Formula 0 (n+1)) (v : Fin n → Term d) (u x : Term d) :
+theoremₛ st_value_sat_l {N} (hE) {n d} (ρ φ v u x) :
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_value_m φ v u x) ↔
       St_value_d φ ρ.free (fun i => (v i).eval ρ) (u.eval ρ) (x.eval ρ) := by
   simp only [st_value_m, Definitional.Semantics.satisfies, st_unique_sat_l hE, st_eq_sat_l hE,

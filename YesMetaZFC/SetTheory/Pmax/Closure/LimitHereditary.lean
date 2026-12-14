@@ -10,7 +10,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- KP 中的恒等图已足以证明自然数的 Hartogs 高度严格超过自然数集。 -/
-theorem cl_omega_below_hartogs_l (kp : M.Models KP) {ω k : M.Domain}
+theoremₛ cl_omega_below_hartogs_l (kp : M.Models KP) {ω k}
     (hw : M.IsOmega ω) (height : M.IsHartogsNumber (kp_pair_l kp) k ω) : M.mem ω k := by
   let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq .newest (.bound 1),delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
@@ -23,8 +23,8 @@ theorem cl_omega_below_hartogs_l (kp : M.Models KP) {ω k : M.Domain}
 
 /-- 同一实际极限锥的初等腿搬运内部可数秩断言。
     精确临界初段的良基性足以一次坍塌原始极限行的整个内部 HC。 -/
-theorem cl_simultaneous_limit_hc_l {ω α T Q G H : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal α)
+theoremₛ cl_simultaneous_limit_hc_l {ω α T Q G H}
+    (wf : WellFounded M.mem) (hw) (lim : M.IsLimitOrdinal α)
     (diag : It_diagram_d I ω α T Q G)
     (lin : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (dom : M.IsDomainOf I α H)

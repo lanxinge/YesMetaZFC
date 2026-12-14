@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Closure
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_Shift
 /-! # 平坦配对所用的自然数平移
@@ -15,16 +15,16 @@ variable {M : Structure.{u}}
 set_predicate Fp_shift_d / fp_shift0_m (ω x y) in M :=
   ⟪x ∈ ω ∧ KP.succ0_sat_l(y, x) ∨ ¬ x ∈ ω ∧ Formula.satisfies_extensionalEq_iff_eq(y, x)⟫
 
-theorem fp_shift0_delta_l {d} (ω x y : Term d) : Formula.IsDelta0 (fp_shift0_m ω x y) :=
+theoremₛ fp_shift0_delta_l {d} (ω x y : Term d) : Formula.IsDelta0 (fp_shift0_m ω x y) :=
   .disj (.conj (.mem _ _) (KP.succ0_delta_l ..)) (.conj (.neg (.mem _ _)) (.atom _ _ _))
 
-theorem fp_shift_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω x y : Term d) :
+theoremₛ fp_shift_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω x y) :
     Formula.satisfies ρ (FlatPairing.isShift y x ω) ↔ Fp_shift_d (ω.eval ρ) (x.eval ρ) (y.eval ρ) := by
   simp only [FlatPairing.isShift, Fp_shift_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff, Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hE]
 
-theorem fp_shift_exists_l {ω : M.Domain} (hω : M.IsInductive ω) (x : M.Domain) :
+theoremₛ fp_shift_exists_l {ω} (hω : M.IsInductive ω) (x : M.Domain) :
     ∃ y, Fp_shift_d ω x y := by
   classical
   by_cases hx : M.mem x ω
@@ -32,7 +32,7 @@ theorem fp_shift_exists_l {ω : M.Domain} (hω : M.IsInductive ω) (x : M.Domain
     exact ⟨y, Or.inl ⟨hx, hy⟩⟩
   · exact ⟨x, Or.inr ⟨hx, rfl⟩⟩
 
-theorem Fp_shift_d.unique_l (hE : Extensional M) {ω x y z : M.Domain}
+theoremₛ Fp_shift_d.unique_l (hE) {ω x y z : M.Domain}
     (h : Fp_shift_d ω x y) (k : Fp_shift_d ω x z) : y = z := by
   rcases h with ⟨hx, hy⟩ | ⟨hx, rfl⟩ <;> rcases k with ⟨hx', hz⟩ | ⟨hx', rfl⟩
   · balance [Structure.SuccessorOf.eq]
@@ -40,31 +40,31 @@ theorem Fp_shift_d.unique_l (hE : Extensional M) {ω x y z : M.Domain}
   · exact (hx hx').elim
   · rfl
 
-theorem Fp_shift_d.natural_l (hE : Extensional M) {ω x y : M.Domain}
-    (hω : M.IsInductive ω) (h : Fp_shift_d ω x y) : M.mem y ω ↔ M.mem x ω := by
+theoremₛ Fp_shift_d.natural_l (hE) ..
+    (hω h) : M.mem y ω ↔ M.mem x ω := by
   rcases h with ⟨hx, hy⟩ | ⟨_, rfl⟩
   · obtain_dep ⟨z, hz, hzω⟩ := hω.2 x hx
     exact ⟨fun _ => hx, fun _ => Structure.SuccessorOf.eq hE hz hy ▸ hzω⟩
   · rfl
 
-theorem Fp_shift_d.mem_l {ω x y T : M.Domain} (hT : M.TransitiveSet T)
-    (hy : M.mem y T) (h : Fp_shift_d ω x y) : M.mem x T := by
+theoremₛ Fp_shift_d.mem_l {ω x y T} (hT : M.TransitiveSet T)
+    (hy : M.mem y T) (h) : M.mem x T := by
   rcases h with ⟨_, succ⟩ | ⟨_, rfl⟩
   · balance [hT, succ.predecessor_mem]
   · exact hy
 
 /-- 平移没有零值，为左右标签保留一个可判别的位置。 -/
-theorem Fp_shift_d.not_empty_l (hE : Extensional M) {ω x y : M.Domain}
-    (hω : M.IsInductive ω) (h : Fp_shift_d ω x y) : ¬ (∀ z, ¬ M.mem z y) := by
+theoremₛ Fp_shift_d.not_empty_l (hE) ..
+    (hω h) : ¬ (∀ z, ¬ M.mem z y) := by
   intro empty
   rcases h with ⟨_, hy⟩ | ⟨hx, rfl⟩
   · exact empty x hy.predecessor_mem
   · obtain_dep ⟨e, he, heω⟩ := hω.1
     exact hx (hE.eq_of_same_members e y (fun z => iff_of_false (he z) (empty z)) ▸ heω)
 
-theorem Fp_shift_d.injective_l (hE : Extensional M) {ω x u y : M.Domain}
-    (hω : M.IsInductive ω) (ordinals : ∀ n, M.mem n ω → M.IsOrdinal n)
-    (h : Fp_shift_d ω x y) (k : Fp_shift_d ω u y) : x = u := by
+theoremₛ Fp_shift_d.injective_l (hE) {ω x u y}
+    (hω) (ordinals : ∀ n, M.mem n ω → M.IsOrdinal n)
+    (h) (k : Fp_shift_d ω u y) : x = u := by
   have nat := (h.natural_l hE hω).symm.trans (k.natural_l hE hω)
   rcases h with ⟨hx, hy⟩ | ⟨hx, rfl⟩ <;> rcases k with ⟨hu, hy'⟩ | ⟨hu, he⟩
   · balance [Structure.SuccessorOf.predecessor_eq, ordinals]
@@ -94,7 +94,7 @@ set_predicate Fp_bounded_tag_d / fp_tag0_m (ω x y) in M using b satisfies fp_ta
   ⟪(∀ z ∈ y, (if b then (∀ a ∈ z, ⊥) else ⊥) ∨ ∃ a ∈ x, Fp_shift_d(ω, a, z)) ∧
     (∀ a ∈ x, ∃ z ∈ y, Fp_shift_d(ω, a, z)) ∧ (if b then (∃ e ∈ y, ∀ a ∈ e, ⊥) else ⊤)⟫
 
-theorem fp_tag0_delta_l {d} (b : Bool) (ω x y : Term d) : (fp_tag0_m b ω x y).IsDelta0 := by
+theoremₛ fp_tag0_delta_l {d} (b : Bool) (ω x y : Term d) : (fp_tag0_m b ω x y).IsDelta0 := by
   cases b
   · exact .conj (.forallMem _ (.disj .falsum (.existsMem _ (fp_shift0_delta_l ..))))
       (.conj (.forallMem _ (.existsMem _ (fp_shift0_delta_l ..))) .truth)
@@ -102,7 +102,7 @@ theorem fp_tag0_delta_l {d} (b : Bool) (ω x y : Term d) : (fp_tag0_m b ω x y).
       (.conj (.forallMem _ (.existsMem _ (fp_shift0_delta_l ..))) (.existsMem _ (.forallMem _ .falsum)))
 
 /-- 原有左右标签公式直接解释为同一语义关系。 -/
-theorem fp_tag_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b : Bool) (ω x y : Term d) :
+theoremₛ fp_tag_sat_l (hE : Extensional M) .. (ρ : Env M d) (b ω x y) :
     Formula.satisfies ρ (if b then FlatPairing.isRightTag y x ω else FlatPairing.isLeftTag y x ω) ↔
       Fp_tag_d b (ω.eval ρ) (x.eval ρ) (y.eval ρ) := by
   cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, FlatPairing.isLeftTag, FlatPairing.isRightTag,
@@ -112,7 +112,7 @@ theorem fp_tag_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b : Bool) (ω x y 
   all_goals rfl
 
 /-- 有界矩阵与原标签完全等价，不要求所在传递模型满足 ZF。 -/
-theorem fp_tag0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b : Bool) (ω x y : Term d)
+theoremₛ fp_tag0_sat_l (hE) .. (ρ b ω x y)
     (hω : M.IsInductive (ω.eval ρ)) :
     Formula.satisfies ρ (fp_tag0_m b ω x y) ↔ Fp_tag_d b (ω.eval ρ) (x.eval ρ) (y.eval ρ) := by
   have shape : Formula.satisfies ρ (fp_tag0_m b ω x y) ↔
@@ -141,11 +141,11 @@ theorem fp_tag0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b : Bool) (ω x y
     · obtain_dep ⟨e, he, _⟩ := hω.1
       exact ⟨e, (tag e).mpr (Or.inl ⟨hb, he⟩), he⟩
 
-theorem Fp_tag_d.unique_l (hE : Extensional M) {b : Bool} {ω x y z : M.Domain}
+theoremₛ Fp_tag_d.unique_l (hE) {b : Bool} {ω x y z : M.Domain}
     (h : Fp_tag_d b ω x y) (k : Fp_tag_d b ω x z) : y = z :=
   hE.eq_of_same_members y z (fun a => (h a).trans (k a).symm)
 
-theorem fp_tag_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsInductive ω) (b : Bool) (x : M.Domain) :
+theoremₛ fp_tag_exists_l (hKP : M.Models KP) {ω} (hω : M.IsInductive ω) (b) (x : M.Domain) :
     ∃ y, Fp_tag_d b ω x y := by
   let φ : Delta0BinarySchema 1 := { code := closedₛ fp_shift0_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ fp_shift0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
@@ -158,21 +158,21 @@ theorem fp_tag_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsInductive
   cases b
   · exact ⟨Y, fun z => (spec z).trans (by simp)⟩
   · obtain_dep ⟨e, he, _⟩ := hω.1
-    obtain_dep ⟨y, hy⟩ := KP.exists_insert hKP Y e
+    obtainₛ y, hy := ⟪Y ∪ {e}⟫
     refine ⟨y, fun z => (hy z).trans ?_⟩
     simp only [true_and]
     exact ⟨fun hh => hh.elim (fun hz => Or.inr ((spec z).mp hz)) (fun hz => Or.inl (hz ▸ he)),
       fun hh => hh.elim (fun hz => Or.inr (hKP.1.eq_of_same_members z e (fun t => iff_of_false (hz t) (he t))))
         (fun hz => Or.inl ((spec z).mpr hz))⟩
 
-theorem Fp_tag_d.marker_l (hE : Extensional M) {b : Bool} {ω x y e : M.Domain}
-    (hω : M.IsInductive ω) (he : ∀ a, ¬ M.mem a e) (h : Fp_tag_d b ω x y) : M.mem e y ↔ b = true :=
+theoremₛ Fp_tag_d.marker_l (hE) .. {ω x y e}
+    (hω) (he : ∀ a, ¬ M.mem a e) (h) : M.mem e y ↔ b = true :=
   (h e).trans ⟨fun hh => hh.elim And.left (fun ⟨_, _, shift⟩ => (shift.not_empty_l hE hω he).elim),
     fun hb => Or.inl ⟨hb, he⟩⟩
 
 /-- 标签同时唯一确定左右标志和原集合。 -/
-theorem Fp_tag_d.injective_l (hE : Extensional M) {b c : Bool} {ω x y t : M.Domain}
-    (hω : M.IsInductive ω) (ordinals : ∀ n, M.mem n ω → M.IsOrdinal n)
+theoremₛ Fp_tag_d.injective_l (hE) {b c} {ω x y t}
+    (hω) (ordinals : ∀ n, M.mem n ω → M.IsOrdinal n)
     (h : Fp_tag_d b ω x t) (k : Fp_tag_d c ω y t) : b = c ∧ x = y := by
   obtain_dep ⟨e, he, _⟩ := hω.1
   have bits := (h.marker_l hE hω he).symm.trans (k.marker_l hE hω he)

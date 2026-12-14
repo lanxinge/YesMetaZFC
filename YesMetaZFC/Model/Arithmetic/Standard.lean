@@ -20,13 +20,13 @@ noncomputable abbrev standard_m : Structure.{0, 0, 0, 0} signature_m where
     | .mul, .cons m (.cons n .nil) => m * n
   relInterp r := nomatch r
 
-theorem numeral_eval_m {Γ Δ : SortContext signature_m} (η : Env standard_m Γ Δ)
+theoremₛ numeral_eval_m {Γ Δ} (η : Env standard_m Γ Δ)
     (n : Nat) : (numeral_m n).eval η = n := by
   induction n with
   | zero => rfl
   | succ n h => exact congrArg Nat.succ h
 
-theorem q_models_m : Theory.Models standard_m Q.theory_m := by
+theoremₛ q_models_m : Theory.Models standard_m Q.theory_m := by
   intro φ h
   cases h with
   | base k =>
@@ -46,7 +46,7 @@ theorem q_models_m : Theory.Models standard_m Q.theory_m := by
     · exact Nat.mul_zero _
     · exact Nat.mul_succ _ _
 
-theorem pa_models_m : Theory.Models standard_m PA.theory_m := by
+theoremₛ pa_models_m : Theory.Models standard_m PA.theory_m := by
   intro φ h
   cases h with
   | robinson h => exact q_models_m _ h
@@ -57,11 +57,11 @@ theorem pa_models_m : Theory.Models standard_m PA.theory_m := by
     intro h n
     exact Nat.rec h.1 (fun n hn => h.2 n hn) n
 
-theorem q_consistent_m : ¬Derives Q.theory_m [] (.falsum : Sentence signature_m) := by
+theoremₛ q_consistent_m : ¬Derives Q.theory_m [] (.falsum : Sentence signature_m) := by
   intro h
   exact h.sound q_models_m Env.empty (by intro φ hφ; cases hφ)
 
-theorem pa_consistent_m : ¬Derives PA.theory_m [] (.falsum : Sentence signature_m) := by
+theoremₛ pa_consistent_m : ¬Derives PA.theory_m [] (.falsum : Sentence signature_m) := by
   intro h
   exact h.sound pa_models_m Env.empty (by intro φ hφ; cases hφ)
 

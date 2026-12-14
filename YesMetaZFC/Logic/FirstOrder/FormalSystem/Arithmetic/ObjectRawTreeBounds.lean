@@ -21,7 +21,7 @@ noncomputable def forestCost : List Tree → Nat
 end
 
 mutual
-theorem cost_lt_tokens (input : Tree) : cost input < (treeTokens input).length := by
+theoremₛ cost_lt_tokens (input : Tree) : cost input < (treeTokens input).length := by
   cases input with
   | node tag children =>
     have h := forestCost_le_tokens children
@@ -29,7 +29,7 @@ theorem cost_lt_tokens (input : Tree) : cost input < (treeTokens input).length :
     omega
 termination_by sizeOf input
 
-theorem forestCost_le_tokens (input : List Tree) : forestCost input ≤ (input.flatMap treeTokens).length := by
+theoremₛ forestCost_le_tokens (input : List Tree) : forestCost input ≤ (input.flatMap treeTokens).length := by
   cases input with
   | nil => simp [forestCost]
   | cons head tail =>
@@ -41,7 +41,7 @@ termination_by sizeOf input
 end
 
 mutual
-theorem tree_bound (base : Nat) (hBase : 2 ≤ base) (input : Tree)
+theoremₛ tree_bound (base : Nat) (hBase : 2 ≤ base) (input)
     (hTokens : ∀ n, n ∈ treeTokens input → n ≤ base) : treeValue input ≤ base ^ (16 ^ cost input) := by
   cases input with
   | node tag children =>
@@ -59,7 +59,7 @@ theorem tree_bound (base : Nat) (hBase : 2 ≤ base) (input : Tree)
       _ = _ := by rw [← Nat.pow_mul]; simp only [Nat.pow_succ]
 termination_by sizeOf input
 
-theorem forest_bound (base : Nat) (hBase : 2 ≤ base) (input : List Tree)
+theoremₛ forest_bound (base hBase input)
     (hTokens : ∀ n, n ∈ input.flatMap treeTokens → n ≤ base) :
     forestValue input ≤ base ^ (16 ^ forestCost input) := by
   cases input with
@@ -90,15 +90,15 @@ end
 
 noncomputable def tokens (input : List Nat) (tail : Nat) : Nat := input.foldr ObjectPacket.token tail
 
-@[simp] theorem tokens_nil (tail : Nat) : tokens [] tail = tail := rfl
-@[simp] theorem tokens_cons (head : Nat) (rest : List Nat) (tail : Nat) :
+@[simp] theoremₛ tokens_nil (tail : Nat) : tokens [] tail = tail := rfl
+@[simp] theoremₛ tokens_cons (head : Nat) (rest : List Nat) (tail) :
     tokens (head :: rest) tail = ObjectPacket.token head (tokens rest tail) := rfl
 
-theorem tokens_bytes (input : List Nat) (tail : Nat) :
+theoremₛ tokens_bytes (input : List Nat) (tail) :
     tokens input tail = ObjectPacket.bytes (input.flatMap varint) tail := by
   induction input <;> simp_all [tokens_cons, ObjectPacket.token, ObjectPacket.bytes]
 
-theorem token_strict (n tail : Nat) (hTail : 0 < tail) : tail < ObjectPacket.token n tail := by
+theoremₛ token_strict (n tail : Nat) (hTail : 0 < tail) : tail < ObjectPacket.token n tail := by
   rw [ObjectPacket.token, varint.eq_def]
   split
   · change tail < n + 256 * tail
@@ -107,12 +107,12 @@ theorem token_strict (n tail : Nat) (hTail : 0 < tail) : tail < ObjectPacket.tok
     have h := ObjectPacket.bytes_tail_le (varint (n / 128)) tail
     omega
 
-theorem tokens_tail_le (input : List Nat) (tail : Nat) : tail ≤ tokens input tail := by
+theoremₛ tokens_tail_le (input tail) : tail ≤ tokens input tail := by
   induction input with
   | nil => exact Nat.le_refl _
   | cons head rest ih => balance [Nat.le_trans, ObjectPacket.token_tail_le]
 
-theorem tokens_length (input : List Nat) : input.length < tokens input 1 := by
+theoremₛ tokens_length (input) : input.length < tokens input 1 := by
   induction input with
   | nil => decide
   | cons head rest ih =>
@@ -120,7 +120,7 @@ theorem tokens_length (input : List Nat) : input.length < tokens input 1 := by
     simp only [List.length_cons, tokens_cons]
     omega
 
-theorem tokens_member (input : List Nat) (n : Nat) (h : n ∈ input) : n ≤ tokens input 1 := by
+theoremₛ tokens_member (input n) (h : n ∈ input) : n ≤ tokens input 1 := by
   induction input with
   | nil => cases h
   | cons head rest ih =>
@@ -129,7 +129,7 @@ theorem tokens_member (input : List Nat) (n : Nat) (h : n ∈ input) : n ≤ tok
     · balance [Nat.le_trans, (ih h), ObjectPacket.token_tail_le]
 
 /-- 任意成功包的原始树码都低于由包本身计算的固定项。 -/
-theorem packet_bound (input : Tree) : treeValue input ≤ tableBoundValue (NatPacket.encode input) := by
+theoremₛ packet_bound (input) : treeValue input ≤ tableBoundValue (NatPacket.encode input) := by
   have hCode : tokens (1 :: treeTokens input) 1 = NatPacket.encode input := tokens_bytes _ _
   have hLength := tokens_length (1 :: treeTokens input)
   have hCost := cost_lt_tokens input

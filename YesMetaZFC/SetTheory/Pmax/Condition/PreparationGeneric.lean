@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l kp
 
 /-- 外壳全局稠密集都是准备偏序的子集，沿实际回嵌回到小壳。
     因此枚举小壳产生的原滤子已经对外壳泛型。 -/
-theorem co_preparation_generic_l {ω χ H d S N c R j C a b P Q T p : M.Domain}
+theoremₛ co_preparation_generic_l {ω χ H d S N c R j C a b P Q T p}
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (lim : M.IsLimitOrdinal χ) (hC : H_d I χ C)
     (outer : Smem_d I d H S) (trH : M.TransitiveSet H)
     (src : Smem_d I c N R) (trN : M.TransitiveSet N) (map : Smap_d I ω c d N H j)

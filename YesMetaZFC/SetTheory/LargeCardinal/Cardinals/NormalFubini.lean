@@ -19,29 +19,21 @@ set_predicate Nm_section_d / nm_section_m (κ n R U s) in M using Z, Z.1 :=
 
 noncomputable def Nm_large_d (n R U : M.Domain) : Prop := ∃ H, M.mem H U ∧ Mh_positive_d I n H R
 
-theorem nm_fiber_exists_l {κ n s R : M.Domain} : ∃ D, Nm_fiber_d Z κ n s R D := by
-  let ρ : Env M 3 := ⟨fun i => [n,s,R].get i,fun _ => κ⟩
-  let φ : UnarySchema 3 := {code := closedₛ .existsE (.conj
-    (nm_append_m (.bound 2) (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 4)))}
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ κ
-  refine ⟨D,fun a => (sep a).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,nm_append_sat_l Z]
-  rfl
+theoremₛ nm_fiber_exists_l {κ n s R} : ∃ D, Nm_fiber_d Z κ n s R D := by
+  obtainₛ D, sep := ⟪a ∈ κ | ∃ y, Nm_append_d(n, s, a, y) ∧ y ∈ R⟫
+  exact ⟨D,sep⟩
 
-theorem nm_section_exists_l {κ n R U S : M.Domain} :
+theoremₛ nm_section_exists_l {κ n R U S} :
     ∃ B, ∀ s, M.mem s B ↔ M.mem s S ∧ Nm_section_d Z κ n R U s := by
-  let ρ : Env M 4 := ⟨fun i => [κ,n,R,U].get i,fun _ => κ⟩
-  let φ : UnarySchema 4 := {code := closedₛ nm_section_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest}
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ S
-  exact ⟨B,fun s => (sep s).trans (and_congr_right fun _ => readₛ nm_section_sat_l Z ..)⟩
+  obtainₛ B, sep := ⟪s ∈ S | Nm_section_d(κ, n, R, U, s)⟫
+  exact ⟨B,sep⟩
 
-theorem Nm_append_d.unique_l {n s a t u : M.Domain} (h : Nm_append_d Z n s a t)
+theoremₛ Nm_append_d.unique_l {n s a t u} (h : Nm_append_d Z n s a t)
     (g : Nm_append_d Z n s a u) : t = u :=
   h.1.1.eq_of_pairMember_iff Z.1 g.1.1 (fun i x => (h.2 i x).trans (g.2 i x).symm)
 
 /-- 后继坐标图截去末坐标后，在同一旧坐标上逐项复合。 -/
-theorem nm_append_prefix_l {n m X a s t u : M.Domain} (hm : M.SuccessorOf m n)
+theoremₛ nm_append_prefix_l {n m X a s t u} (hm : M.SuccessorOf m n)
     (id : ∀ i j, Rd_entry_d i j u ↔ M.mem i n ∧ i = j)
     (fs : Fn0_d n X s) (append : Nm_append_d Z n s a t) : Cp0_d n m X u t s := by
   refine ⟨fs,fun i hi => ?_⟩
@@ -49,7 +41,7 @@ theorem nm_append_prefix_l {n m X a s t u : M.Domain} (hm : M.SuccessorOf m n)
   exact_pack ⟨i,(hm i).mpr (Or.inl hi),x,hx,(id i i).mpr ⟨hi,rfl⟩,(append.2 i x).mpr (Or.inl ix),ix⟩
 
 /-- 追加一个坐标，得到实际后继长度函数图。 -/
-theorem nm_append_full_l {n m H s a : M.Domain} (hn : M.IsOrdinal n) (hm : M.SuccessorOf m n)
+theoremₛ nm_append_full_l {n m H s a} (hn : M.IsOrdinal n) (hm)
     (hs : Fn0_d n H s) (ha : M.mem a H) : ∃ t, Nm_append_d Z n s a t ∧ Fn0_d m H t := by
   let kp := ZF.modelsKP Z
   have fn := fn0_function_l kp hs
@@ -64,9 +56,8 @@ theorem nm_append_full_l {n m H s a : M.Domain} (hn : M.IsOrdinal n) (hm : M.Suc
   exact ⟨t,⟨seq.2.1,graph⟩,fn0_of_function_l kp ft⟩
 
 /-- 末坐标超过旧值时，追加后的列仍递增。 -/
-theorem nm_append_l {n m H s a : M.Domain} (hn : M.IsOrdinal n) (hm : M.SuccessorOf m n)
-    (hs : Fn0_d n H s) (hi : M.IsIncreasingOrdinalSequence I s n)
-    (ha : M.mem a H) (oa : M.IsOrdinal a) (last : ∀ i x, Rd_entry_d i x s → M.mem x a) :
+theoremₛ nm_append_l {n m H s a} (hn hm hs) (hi : M.IsIncreasingOrdinalSequence I s n)
+    (ha) (oa : M.IsOrdinal a) (last : ∀ i x, Rd_entry_d i x s → M.mem x a) :
     ∃ t, Nm_append_d Z n s a t ∧ Fn0_d m H t ∧ M.IsIncreasingOrdinalSequence I t m := by
   let kp := ZF.modelsKP Z
   have fn := fn0_function_l kp hs
@@ -88,13 +79,13 @@ theorem nm_append_l {n m H s a : M.Domain} (hn : M.IsOrdinal n) (hm : M.Successo
       · exact ey.symm ▸ last i x ix
       · exact (KP.mem_irrefl_d kp n (by simpa only [ei,ej] using ij)).elim
 
-theorem nm_append_split_l {n m H t : M.Domain} (hm : M.SuccessorOf m n) (ht : Fn0_d m H t) :
+theoremₛ nm_append_split_l {n m H t} (hm) (ht : Fn0_d m H t) :
     ∃ s a, Fn0_d n H s ∧ M.mem a H ∧ Nm_append_d Z n s a t := by
   let kp := ZF.modelsKP Z
   have fn := fn0_function_l kp ht
   have sub : M.MemberSubset n m := fun i hi => (hm i).mpr (Or.inl hi)
   obtain_dep ⟨a,ha,na⟩ := fn.2.2 n hm.predecessor_mem
-  obtain_dep ⟨s,cut⟩ := ZF.exists_restriction Z I t n
+  obtainₛ s, cut := ⟪t ↾ n⟫ using I
   refine_pack ⟨s,a,fn0_of_function_l kp (cut.isSetFunctionFromTo fn sub),ha,fn.1,?_⟩
   intro i x
   constructor
@@ -109,8 +100,7 @@ theorem nm_append_split_l {n m H t : M.Domain} (hm : M.SuccessorOf m n) (ht : Fn
     · exact na
 
 /-- 递增后继列取原前缀，末值严格超过前缀的全部值。 -/
-theorem nm_append_read_l {n m H t : M.Domain} (hn : M.IsOrdinal n) (hm : M.SuccessorOf m n)
-    (ht : Fn0_d m H t) (inc : M.IsIncreasingOrdinalSequence I t m) :
+theoremₛ nm_append_read_l .. (hn hm ht) (inc : M.IsIncreasingOrdinalSequence I t m) :
     ∃ s a, Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n ∧ M.mem a H ∧
       (∀ i x, Rd_entry_d i x s → M.mem x a) ∧ Nm_append_d Z n s a t := by
   let kp := ZF.modelsKP Z
@@ -125,7 +115,7 @@ theorem nm_append_read_l {n m H t : M.Domain} (hn : M.IsOrdinal n) (hm : M.Succe
 
 /-- 测度一集内任意内部有限长度的递增列，均可再选择一个更大的测度一集。
 空列直接使用原大集，非空列只需排除最后一项以下的初段。 -/
-theorem nm_above_l {ω κ U n H s : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
+theoremₛ nm_above_l {ω κ U n H s} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     (measure : Nm_measure_d κ U) (hn : M.mem n ω) (hH : M.mem H U)
     (fn : Fn0_d n H s) (inc : M.IsIncreasingOrdinalSequence I s n) :
     ∃ A, M.mem A U ∧ M.MemberSubset A H ∧ ∀ a, M.mem a A → ∀ i x, Rd_entry_d i x s → M.mem x a := by
@@ -146,13 +136,13 @@ theorem nm_above_l {ω κ U n H s : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsOrd
       exact e.symm ▸ hba
 
 /-- 任一测度一集都含每个内部有限元数的递增列。 -/
-theorem nm_large_tuple_l {ω κ U n H : M.Domain} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
-    (wκ : M.mem ω κ) (measure : Nm_measure_d κ U) (hn : M.mem n ω) (hH : M.mem H U) :
+theoremₛ nm_large_tuple_l {ω κ U n H} (hw hκ)
+    (wκ : M.mem ω κ) (measure) (hn : M.mem n ω) (hH) :
     ∃ s, Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨e,bij,inc⟩ := nm_large_enumeration_l I Z hκ measure.ultra measure.nonprincipal measure.complete hH
   have sub := hκ.transitive n (hκ.transitive ω wκ n hn)
-  obtain_dep ⟨s,cut⟩ := ZF.exists_restriction Z I e n
+  obtainₛ s, cut := ⟪e ↾ n⟫ using I
   have fs := cut.isSetFunctionFromTo bij.1.1 sub
   exact ⟨s,fn0_of_function_l kp fs,
     ⟨⟨⟨hw.members_areOrdinals kp n hn,fs.1,fs.2.1⟩,fun i hi x ix => inc.1.2 i (sub i hi) x ((cut.2 i x).mp ix).2⟩,
@@ -161,9 +151,8 @@ theorem nm_large_tuple_l {ω κ U n H : M.Domain} (hw : M.IsOmega ω) (hκ : M.I
 
 /-- 对正规有限幂的最后一个坐标作超滤量化，恰得旧坐标上的齐性量词。
 逆向用同一真测度的齐化，排除后继关系为负色。 -/
-theorem nm_fubini_l {ω κ U n m S R B : M.Domain} (hw : M.IsOmega ω)
-    (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (measure : Nm_measure_d κ U)
-    (hn : M.mem n ω) (hm : M.SuccessorOf m n) (space : Fseq_space_d I ω κ S)
+theoremₛ nm_fubini_l {ω κ U n m S R B} (hw hκ wκ measure)
+    (hn : M.mem n ω) (hm) (space : Fseq_space_d I ω κ S)
     (sections : ∀ s, M.mem s B ↔ M.mem s S ∧ Nm_section_d Z κ n R U s) :
     Nm_large_d Z m R U ↔ Nm_large_d Z n B U := by
   let kp := ZF.modelsKP Z

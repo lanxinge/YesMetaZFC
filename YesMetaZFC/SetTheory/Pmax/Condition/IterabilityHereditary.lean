@@ -15,7 +15,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 在指定序数处限制原阶段、模型、箭头及滤子四张表。 -/
-theorem il_input_prefix_l {ω α β T Q G z c κ J H : M.Domain}
+theoremₛ il_input_prefix_l {ω α β T Q G z c κ J H}
     (diag : It_diagram_d I ω α T Q G) (linear : ∀ i j, M.mem j α → M.mem i j → Rd_entry_d i j T)
     (root : Rd_entry_d z c Q) (steps : Il_input_successors_d Z ω α Q G z κ J H)
     (limits : Il_input_limits_d Z α Q G) (ord : M.IsOrdinal β) (sub : M.MemberSubset β α) (zβ : M.mem z β) :
@@ -27,13 +27,13 @@ theorem il_input_prefix_l {ω α β T Q G z c κ J H : M.Domain}
       (∀ i h, Rd_entry_d i h H' ↔ M.mem i β ∧ Rd_entry_d i h H) := by
   obtain_dep ⟨T',order,inc,tt⟩ := il_order_prefix_l Z diag.order ord sub
   obtain_dep ⟨Q',G',pre,_,_,qq,gg⟩ := il_diagram_prefix_l Z diag sub order inc tt
-  obtain_dep ⟨H',rel,hh⟩ := ZF.exists_restriction Z I H β
-  have hf : M.IsSetFunction I H' := ⟨rel,fun i a b ia ib => steps.1.2 i a b ((hh i a).mp ia).2 ((hh i b).mp ib).2⟩
+  obtainₛ H', hh := ⟪H ↾ β⟫ using I
+  have hf : M.IsSetFunction I H' := ⟨hh.1,fun i a b ia ib => steps.1.2 i a b ((hh.2 i a).mp ia).2 ((hh.2 i b).mp ib).2⟩
   refine_pack ⟨T',Q',G',H',pre,fun i j jβ ij => (tt i j).mpr ⟨linear i j (sub j jβ) ij,jβ⟩,
-    (qq z c).mpr ⟨zβ,root⟩,⟨hf,?_⟩,?_,qq,gg,hh⟩
+    (qq z c).mpr ⟨zβ,root⟩,⟨hf,?_⟩,?_,qq,gg,hh.2⟩
   · intro j k jβ sj
     obtain_dep ⟨u,ju,read⟩ := steps.2 j k (sub j jβ) sj
-    exact ⟨u,(hh j u).mpr ⟨jβ,ju⟩,fun p a B b X R d Y S f zp kpa jpb kb src jd dst kf =>
+    exact ⟨u,(hh.2 j u).mpr ⟨jβ,ju⟩,fun p a B b X R d Y S f zp kpa jpb kb src jd dst kf =>
       read p a B b X R d Y S f ((gg z k p).mp zp).2 kpa jpb ((qq k b).mp kb).2 src
         ((qq j d).mp jd).2 dst ((gg k j f).mp kf).2⟩
   · intro i b X R iβ li ib dst x hx
@@ -53,7 +53,7 @@ local_alias "K₀" => ZF.modelsKP Z₀
 local_alias "I₀" => kp_pair_l K₀
 
 /-- 若坏行在 Ω，先沿真正的极限入腿把下降列拉回一个严格早期行，再取原前缀。 -/
-theorem co_short_bad_iff_l {ω Ω z c κ J : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
+theoremₛ co_short_bad_iff_l {ω Ω z c κ J} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     (empty : ∀ a, ¬ M.mem a z) (hΩ : M.IsHartogsNumber I₀ Ω ω) :
     Co_short_bad_d Z₀ ω Ω z c κ J ↔ ¬ Co_iterable_d Z₀ ω Ω z c κ J := by
   constructor
@@ -67,7 +67,7 @@ theorem co_short_bad_iff_l {ω Ω z c κ J : M.Domain} (wf : WellFounded M.mem) 
     intro α T Q G H bound diag lin root steps limits i b B S ib dst
     apply Classical.byContradiction
     intro bad
-    obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z₀ I₀ ω
+    obtainₛ e, id := ⟪idₛ(ω)⟫ using I₀
     have wΩ := (hΩ.2 ω (hw.isOrdinal K₀)).mpr ⟨e,id.1⟩
     have reg := ZFC.hartogs_regular_l I₀ CM hw ⟨ZF.omega_cardinal_l I₀ Z₀ hw,e,id.1⟩ hΩ
     obtain_dep ⟨f,down⟩ := il_external_relation_descent_l Z₀ hw (ZFC.dc_l I₀ CM hw) wf bad
@@ -111,7 +111,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 根保留字面值，其他行重编号。阶段、行、箭头、滤子和末行下降列同时进入 HC。 -/
-theorem co_hc_short_bad_l {ω Ω z c X R κ J HC : M.Domain}
+theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
     (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumber I Ω ω) (hc : H_d I Ω HC)
     (zero : ∀ x, ¬ M.mem x z) (src : Smdl_d I c X R) (tr : M.TransitiveSet X)
     (sizeX : M.CardinalLessOrEqual I X ω) (κX : M.mem κ X) (JX : M.mem J X)
@@ -124,7 +124,7 @@ theorem co_hc_short_bad_l {ω Ω z c X R κ J HC : M.Domain}
       Rd_entry_d i b Q ∧ Smdl_d I b B S ∧ Il_descent_d ω B S f ∧
       ∀ t : Fin 10, M.mem ([α,T,Q,G,H,i,b,B,S,f].get t) HC := by
   obtain_dep ⟨α,T,Q,G,H,i,b,B,S,f,aΩ,last,diag,lin,root,steps,limits,ib,dst,down⟩ := bad
-  obtain ⟨e,idω⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, idω := ⟪idₛ(ω)⟫ using I
   have ow := hw.isOrdinal kp
   have wΩ := (hΩ.2 ω ow).mpr ⟨e,idω.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,idω.1⟩ hΩ
@@ -145,7 +145,7 @@ theorem co_hc_short_bad_l {ω Ω z c X R κ J HC : M.Domain}
   obtain_dep ⟨H',root',steps',hread⟩ := il_recode_successors_l CM hw diag recode arrows root src src base.archive base.code
     κX JX (fix κ κX) (fix J JX) kx th un steps
   have limits' := il_recode_limits_l Z diag recode arrows limits
-  obtain_dep ⟨C,cu⟩ := KP.exists_unionOfTwo kp X ω
+  obtainₛ C, cu := ⟪X ∪ ω⟫
   have xC : M.MemberSubset X C := fun x hx => (cu x).mpr (.inl hx)
   have wC : M.MemberSubset ω C := fun x hx => (cu x).mpr (.inr hx)
   have ct : M.TransitiveSet C := fun x hx y hy => ((cu x).mp hx).elim
@@ -178,14 +178,8 @@ theorem co_hc_short_bad_l {ω Ω z c X R κ J HC : M.Domain}
     obtain_dep ⟨b,Y,W,kb,mb⟩ := new.model_l Z hk
     have f := new.elementary j k g a U V b Y W ⟨p,jk,pg⟩ ja kb ma mb
     exact ⟨g,rel (cap ja ma) (cap kb mb) f.1.1,pg⟩⟩
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  let ρ : Env M 1 := ⟨fun _ => H',fun _ => H'⟩
-  have hf j : φ.denote ρ j ↔ ∃ u, Rd_entry_d j u H' := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨D,dr⟩ := ZF.separation_exists_d Z φ ρ α
-  have dom : M.IsDomainOf I D H' := fun j => (dr j).trans ((and_congr_right fun _ => hf j).trans
-    ⟨And.right,fun ⟨u,ju⟩ => ⟨(hread j u ju).1,u,ju⟩⟩)
+  obtainₛ D, dr := ⟪j ∈ α | ∃ u, rd_entry0_sat_l(j, u, H')⟫
+  have dom : M.IsDomainOf I D H' := fun j => (dr j).trans (⟨And.right,fun ⟨u,ju⟩ => ⟨(hread j u ju).1,u,ju⟩⟩)
   have DH := ZF.h_subsets_l I Z reg.isLimitOrdinal hc αH D (fun j hj => ((dr j).mp hj).1)
   have HH := ZFC.h_function_l CM hw reg wΩ hc DH (F := H') ⟨steps'.1,dom,fun j hj => by
     obtain_dep ⟨u,ju⟩ := (dom j).mp hj
@@ -205,7 +199,7 @@ theorem co_hc_short_bad_l {ω Ω z c X R κ J HC : M.Domain}
   subst m
   obtain_dep ⟨ey,er⟩ := smdl_unique_l I row.old_model dst
   subst A V
-  obtain_dep ⟨f',fn,read⟩ := ZF.exists_compositionFunction Z I (fn0_function_l kp down.1) row.bij.1.1
+  obtainₛ f', fn, read := ⟪π ∘ f⟫ via (fn0_function_l kp down.1), row.bij.1.1
   have descent : Il_descent_d ω B' S' f' := by
     refine ⟨fn0_of_function_l kp fn,?_⟩
     intro j jw k kw jk x xB y yB jx ky

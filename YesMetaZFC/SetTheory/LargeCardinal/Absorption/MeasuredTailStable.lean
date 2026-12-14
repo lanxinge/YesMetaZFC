@@ -15,7 +15,7 @@ set_predicate Nm_small_fibers_d / nm_small_fibers_m (D U V) in M :=
 
 /-- 在真实秩层内，临界点下每个集合中的测度一值域可缩为单个值。
 全部纤维见证从同一个原正规测度中取得。 -/
-theorem nm_fibers_ground_l (hZFC : M.Models ZFC)
+theoremₛ nm_fibers_ground_l (hZFC : M.Models ZFC)
     {ω κ U V Y c R : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ) (oκ : M.IsOrdinal κ)
     (rank : V_d I κ V) (measure : Nm_measure_d κ U)
     (ty : M.TransitiveSet Y) (src : Smem_d I c Y R)
@@ -54,8 +54,8 @@ theorem nm_fibers_ground_l (hZFC : M.Models ZFC)
   balance [Iff.mpr, rd]
 
 /-- 低秩纤维性质是原成员语言的全称句，沿同一正规序数图的常值映射传递。 -/
-theorem nm_fibers_map_l {ω c d X R Y S j : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
+theoremₛ nm_fibers_map_l {ω c d X R Y S j : M.Domain}
+    (hw) (tx : M.TransitiveSet X) (ty)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S)
     (map : Smap_d I ω c d X Y j)
     {D U V : (smdl_structure_l I (R := R) src.1.2.1).Domain}
@@ -73,7 +73,7 @@ theorem nm_fibers_map_l {ω c d X R Y S j : M.Domain}
       (nm_small_fibers_sat_l (smem_ext_l I dst.1 dst.2 ty Z.1) η _ _ _))
 
 /-- 在传递源中直接使用已经搬运的低秩纤维性质。 -/
-theorem nm_fibers_use_l {c X R f x B : M.Domain} (tx : M.TransitiveSet X) (src : Smem_d I c X R)
+theoremₛ nm_fibers_use_l {c X R f x B : M.Domain} (tx src)
     {D U V : (smdl_structure_l I (R := R) src.1.2.1).Domain}
     (fibers : Nm_small_fibers_d D U V) (hf : Sfun_d X D.val f) (hx : M.mem x V.val) (hB : M.mem B U.val)
     (pred : ∀ a, M.mem a B → ∃ y, M.mem y x ∧ Rd_entry_d a y f) :
@@ -96,9 +96,9 @@ theorem nm_fibers_use_l {c X R f x B : M.Domain} (tx : M.TransitiveSet X) (src :
     exact (rd a₀ y g).mp (eq a₀ ((mem a₀ A).mpr ha))⟩
 
 /-- 若种子的函数值属于某旧集合的像，旧模型中实际存在取值落在该集合的测度一集。 -/
-theorem nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
+theoremₛ nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y}
+    (hw tx ty)
+    (src : Smem_d I c X R) (dst map)
     (theory : Sc_theory_d I ω X R) (dd : Rd_entry_d D D' j) (ad : M.mem a D')
     (trace : Ed_filter_d I j a D u) (ff : Rd_entry_d f f' j) (xx : Rd_entry_d x x' j)
     (ay : Rd_entry_d a y f') (yx : M.mem y x') :
@@ -130,10 +130,9 @@ theorem nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y : M.Domain}
     fun v hv => (sat v).mp ((read v).mp hv).2⟩
 
 /-- 旧函数在测度一集上的常值等式，经同一个派生种子读取。 -/
-theorem nm_seed_fiber_value_l {ω c d X R Y S j D u a f f' x x' C : M.Domain}
-    (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
-    (src : Smem_d I c X R) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
-    (trace : Ed_filter_d I j a D u) (ff : Rd_entry_d f f' j) (xx : Rd_entry_d x x' j)
+theoremₛ nm_seed_fiber_value_l {ω c d X R Y S j D u a f f' x x' C}
+    (hw tx ty)
+    (src : Smem_d I c X R) (dst map trace ff xx)
     (hC : M.mem C u) (fiber : ∀ v, M.mem v C → Rd_entry_d v x f) :
     Rd_entry_d a x' f' := by
   obtain_dep ⟨_,C',cc,ac⟩ := (trace C).mp hC
@@ -156,7 +155,7 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 原低秩对象的一个成员若在下一返回像出现，已由上一步的常值给出。 -/
-theorem nm_tail_low_step_l
+theoremₛ nm_tail_low_step_l
     {ω κ ℓ U c Y R L B p G V g W T A d J i j K U₀ V₀ a P Q x y : M.Domain}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ) (oκ : M.IsOrdinal κ)
     (src : Smem_d I c Y R) (ty : M.TransitiveSet Y)
@@ -205,7 +204,7 @@ theorem nm_tail_low_step_l
   have xV₀ := (eπ.member_l I Z hw mX m₀ xx₀ vV').mpr
     ((el₀.member_l I Z hw m₀ target.terminal xx₁ vV).mpr xV)
   obtain_dep ⟨tr,D₂,d₂,ad,_⟩ := normal
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty kp
+  obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω Y₀ o Y₁ o k := ⟨c₀,R₀,c₁,R₁,m₀.empty_pred_l I empty,m₁.empty_pred_l I empty,ek⟩
   obtain_dep ⟨y₁,hy₁,fv,_⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
   obtain_dep ⟨f₂,fk,sy⟩ := fv
@@ -237,14 +236,11 @@ private set_predicate Nm_tail_low_d / nm_tail_low_m (F H₀ V₀ i) in M :=
   ⟪∀ P, esp_entry(i,P,F) → ∀ x ∈ H₀, x ∈ V₀ → ∀ y ∈ P, y ∈ x → y ∈ H₀⟫
 
 /-- 沿已构造的源迭代表，原低秩对象的全部前驱保持在原返回像内。 -/
-theorem nm_tail_predecessors_l
-    {ω κ ℓ U c Y R L B p G V g W T A d J β F H₀ K U₀ V₀ : M.Domain}
-    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ℓ) (oκ : M.IsOrdinal κ)
-    (src : Smem_d I c Y R) (ty : M.TransitiveSet Y) (target : Nm_tail_frame_d Z ω κ ℓ U c Y L B p G V g W T A d J)
-    {Dₛ Uₛ Vₛ : (smdl_structure_l I (R := R) src.1.2.1).Domain}
-    (dκ : Dₛ.val = κ) (uU : Uₛ.val = U) (vf : Rd_entry_d Vₛ.val V₀ J)
-    (small : Nm_small_fibers_d Dₛ Uₛ Vₛ) (th : Sc_theory_d I ω Y R)
-    (kJ : Rd_entry_d κ K J) (uJ : Rd_entry_d U U₀ J) (vH : M.mem V₀ H₀)
+theoremₛ nm_tail_predecessors_l
+    {ω κ ℓ U c Y R L B p G V g W T A d J β F H₀ K U₀ V₀}
+    (hw lim oκ src ty target)
+    {Dₛ Uₛ Vₛ}
+    (dκ uU vf small th kJ uJ) (vH : M.mem V₀ H₀)
     (succ : M.SuccessorOf β ℓ) (seq : M.IsSequenceOfLength I F β)
     (base : ∀ o H, (∀ x, ¬ M.mem x o) → Rd_entry_d o H F → H = H₀)
     (next : ∀ i j a P H, M.SuccessorOf j i → Rd_entry_d i a A → Rd_entry_d i P F → Rd_entry_d j H F →
@@ -264,16 +260,11 @@ theorem nm_tail_predecessors_l
     · have ei := base i P (fun z hz => ne ⟨z,hz⟩) iP
       exact ei ▸ fun _ h => h
   let Q i := Nm_tail_low_d F H₀ V₀ i
-  let ρ : Env M 3 := ⟨fun i => [F,H₀,V₀].get i, fun _ => F⟩
-  let φ : UnarySchema 3 := {code := closedₛ nm_tail_low_m (.bound 1) (.bound 2) (.bound 3) .newest}
-  have sat i : φ.denote ρ i ↔ Q i := readₛ nm_tail_low_sat_l Z.1 ..
   have all b (hb : M.mem b β) : Q b := by
     suffices M.mem b β → Q b from this hb
     apply Structure.IsOrdinal.induction (seq.1.mem hb) (fun i => M.mem i β → Q i)
-    · obtain_dep ⟨C,sep⟩ := ZF.separation_exists_d Z φ.neg ρ b
-      exact ⟨C,fun i => (sep i).trans (and_congr_right fun hi =>
-        (UnarySchema.denote_neg φ ρ i).trans ((not_congr (sat i)).trans
-          ⟨fun hn h => hn (h (seq.1.transitive b hb i hi)),fun hn h => hn (fun _ => h)⟩))⟩
+    · obtainₛ C, sep := ⟪i ∈ b | ¬ (i ∈ β → Nm_tail_low_d(F, H₀, V₀, i))⟫
+      exact ⟨C, sep⟩
     · intro j oj ih jb P jP x xH xV y yP yx
       have ih i hi := ih i hi (seq.1.transitive j jb i hi)
       rcases js_ordinal_cases_l Z.1 oj with e | ⟨i,hi,hs⟩ | la
@@ -294,8 +285,8 @@ theorem nm_tail_predecessors_l
   exact fun i P iP => all i ((seq.2.2 i).mpr ⟨P,iP⟩) P iP
 
 /-- 前驱像已经闭合时，两个返回图之间的实际尾映射逐点固定原低秩段。 -/
-theorem nm_tail_fixed_l {ω c X R b Y S d W T N H₀ H V₀ root r i : M.Domain}
-    (hw : M.IsOmega ω) (mX : Smem_d I c X R) (mY : Smem_d I b Y S) (mW : Smem_d I d W T)
+theoremₛ nm_tail_fixed_l {ω c X R b Y S d W T N H₀ H V₀ root r i}
+    (hw) (mX : Smem_d I c X R) (mY : Smem_d I b Y S) (mW : Smem_d I d W T)
     (tX : M.TransitiveSet X) (tY : M.TransitiveSet Y) (tN : M.TransitiveSet N) (nX : M.mem N X)
     (e₀ : Smap_d I ω c d X W root) (e : Smap_d I ω b d Y W r) (ei : Smap_d I ω c b X Y i)
     (h₀ : M.IsRangeOf I H₀ root) (h : M.IsRangeOf I H r) (nV : Rd_entry_d N V₀ root)

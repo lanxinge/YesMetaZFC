@@ -31,7 +31,7 @@ noncomputable def complexity {σ : Signature.{u, v, w}}
   | .existsE _ body => complexity body + 1
 
 /-- 任意类型化重命名保持公式复杂度。 -/
-@[simp] theorem complexity_rename {σ : Signature.{u, v, w}}
+@[simp] theoremₛ complexity_rename {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (ρ : Renaming σ sourceBound sourceFree targetBound targetFree)
     (formula : Formula σ sourceBound sourceFree) :
@@ -71,10 +71,10 @@ noncomputable def complexity {σ : Signature.{u, v, w}}
           rw [ih (ρ.liftBound sort)]
 
 /-- 任意类型化替换保持公式复杂度。 -/
-@[simp] theorem complexity_substitute {σ : Signature.{u, v, w}}
+@[simp] theoremₛ complexity_substitute {σ : Signature.{u, v, w}}
     {sourceBound sourceFree targetBound targetFree : SortContext σ}
     (τ : Substitution σ sourceBound sourceFree targetBound targetFree)
-    (formula : Formula σ sourceBound sourceFree) :
+    (formula) :
     complexity (formula.substitute τ) = complexity formula := by
   induction formula generalizing targetBound targetFree with
   | falsum => cases τ <;> rfl
@@ -111,7 +111,7 @@ noncomputable def complexity {σ : Signature.{u, v, w}}
           rw [ih (τ.liftBound sort)]
 
 /-- 实例化最外层 binder 不改变公式构造树复杂度。 -/
-@[simp] theorem complexity_instantiateTop
+@[simp] theoremₛ complexity_instantiateTop
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (replacement : Term σ bound free sort)
@@ -120,34 +120,32 @@ noncomputable def complexity {σ : Signature.{u, v, w}}
   balance [complexity_substitute]
 
 /-- fresh free 变量抽象为 binder 不改变复杂度。 -/
-@[simp] theorem complexity_abstractFreeTop
+@[simp] theoremₛ complexity_abstractFreeTop
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} {sort : σ.SortSymbol}
     (formula : Formula σ bound (sort :: free)) :
     complexity formula.abstractFreeTop = complexity formula := by balance [complexity_substitute]
 
 /-- 实例化 free 上下文顶部变量不改变复杂度。 -/
-@[simp] theorem complexity_instantiateFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (replacement : Term σ bound free sort)
-    (formula : Formula σ bound (sort :: free)) :
+@[simp] theoremₛ complexity_instantiateFreeTop
+    {σ}
+    {bound free} {sort}
+    (replacement formula) :
     complexity (formula.instantiateFreeTop replacement) = complexity formula := by
   balance [complexity_substitute]
 
 /-- 量化 fresh free 顶部变量增加一层复杂度。 -/
-@[simp] theorem complexity_forallFreeTop
+@[simp] theoremₛ complexity_forallFreeTop
     {σ : Signature.{u, v, w}}
     {bound free : SortContext σ} (sort : σ.SortSymbol)
-    (formula : Formula σ bound (sort :: free)) :
+    (formula) :
     complexity (formula.forallFreeTop sort) = complexity formula + 1 := by
   simp [Formula.forallFreeTop, complexity]
 
 /-- 存在量化 fresh free 顶部变量增加一层复杂度。 -/
-@[simp] theorem complexity_existsFreeTop
-    {σ : Signature.{u, v, w}}
-    {bound free : SortContext σ} (sort : σ.SortSymbol)
-    (formula : Formula σ bound (sort :: free)) :
+@[simp] theoremₛ complexity_existsFreeTop
+    {σ}
+    {bound free} (sort formula) :
     complexity (formula.existsFreeTop sort) = complexity formula + 1 := by
   simp [Formula.existsFreeTop, complexity]
 

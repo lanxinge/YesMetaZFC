@@ -18,7 +18,7 @@ private set_predicate Dj_color_d / dj_color_m (κ l n m q r P D F G A B t) in M 
     Cp0_d(n,l,κ,q,t,s) ∧ Cp0_d(m,l,κ,r,t,v) ∧
     rd_entry0_sat_l(s,x,F) ∧ rd_entry0_sat_l(v,y,G) ∧ x ∈ y⟫
 
-private theorem dj_color_delta_l {d} (κ l n m q r P D F G A B t : Term d) :
+private theoremₛ dj_color_delta_l {d} (κ l n m q r P D F G A B t : Term d) :
     (dj_color_m κ l n m q r P D F G A B t).IsDelta0 :=
   .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (cp0_delta_l ..) <| .conj (cp0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
@@ -30,7 +30,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 /-- 支撑并集的递增枚举及两张原位投影。 -/
-theorem Dj_seeds_d.merge_l {ω K j b n m s v : M.Domain}
+theoremₛ Dj_seeds_d.merge_l {ω K j b n m s v}
     (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (hn : M.mem n ω) (hm : M.mem m ω)
     (ss : Dj_seeds_d Z K j b n s) (vv : Dj_seeds_d Z K j b m v) :
     ∃ l e q r, M.mem l ω ∧ Dj_seeds_d Z K j b l e ∧ Fn0_d n l q ∧ Fn0_d m l r ∧
@@ -42,10 +42,10 @@ theorem Dj_seeds_d.merge_l {ω K j b n m s v : M.Domain}
     exact nm_term_support_l Z (G := ω) hw ⟨n, s, n, tag, hn, hn, seeds.1, seeds.2.1⟩ tag
   obtain_dep ⟨C, fc, cb, rc⟩ := support hn ss
   obtain_dep ⟨D, fd, db, rd⟩ := support hm vv
-  obtain_dep ⟨A, un⟩ := KP.exists_unionOfTwo k C D
+  obtainₛ A, un := ⟪C ∪ D⟫
   have sub : M.MemberSubset A b := fun a ha => ((un a).mp ha).elim (cb a) (db a)
   obtain_dep ⟨l, e, hl, bij, inc⟩ := nm_support_order_l Z hw ob (ZF.finite_union_l I Z hw fc fd un) sub
-  obtain_dep ⟨g, inv, rev⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ g, inv, rev := ⟪invₛ(e)⟫ via bij
   have project {n s} (fs : Fn0_d n b s) (bound : ∀ i a, Rd_entry_d i a s → M.mem a A) :
       ∃ q, Fn0_d n l q ∧ Cp0_d n l b q e s := by
     have src := fs.retarget_l bound
@@ -62,7 +62,7 @@ theorem Dj_seeds_d.merge_l {ω K j b n m s v : M.Domain}
     fun i a ia => (cover i a ia).elim (fun ⟨u, ua⟩ => ss.2.2 u a ua) (fun ⟨u, ua⟩ => vv.2.2 u a ua)⟩,
     fq, fr, cs, cv, cover⟩
 
-private theorem dj_project_value_l {κ l n q e s P F t p u x y b r : M.Domain}
+private theoremₛ dj_project_value_l {κ l n q e s P F t p u x y b r}
     (space : M.IsFunctionSpace I P n κ) {X} (ff : Fn0_d P X F) (pair : KPair_d M t F s)
     (fq : Fn0_d n l q) (fe : Fn0_d l b e) (cs : Cp0_d n l b q e s)
     (fu : Fn0_d l κ u) (read : ∀ i z, Rd_entry_d i z u ↔ ∃ a, Rd_entry_d i a e ∧ Rd_entry_d a z p)
@@ -86,18 +86,52 @@ local_alias "z" => ZFC.models_zf_l Z
 local_alias "k" => ZF.modelsKP z
 local_alias "I" => kp_pair_l k
 
-theorem Dj_history_d.measure_edge_l
-    {ω κ X U α L Q G K V o c R j b Y W d S f ℓ l n m q r P D F J F' J' e s v t u : M.Domain}
+/-- 把同一支撑上的逐点比较送到外部安放得到的两个值，允许代表函数的
+值域超出原测度层。 -/
+theoremₛ dj_merge_eval_l (z : M.Models ZF)
+    {κ H X ℓ l n m q r P D F J e s v t u}
+    (ok : M.IsOrdinal κ) (hk : M.MemberSubset H κ)
+    (sp : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP z)) P n κ)
+    (sd : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP z)) D m κ)
+    (ff : Fn0_d P X F) (fj : Fn0_d D X J) (ts : KPair_d M t F s) (uv : KPair_d M u J v)
+    (fe : Fn0_d l ℓ e) (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) e l)
+    (fq : Fn0_d n l q) (fr : Fn0_d m l r) (cs : Cp0_d n l ℓ q e s) (cv : Cp0_d m l ℓ r e v)
+    (cover : ∀ i a, Rd_entry_d i a e → (∃ w, Rd_entry_d w a s) ∨ ∃ w, Rd_entry_d w a v)
+    (pos : ∀ w, Fn0_d l H w → M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP z)) w l →
+      ∃ s' v' x y, Cp0_d n l κ q w s' ∧ Cp0_d m l κ r w v' ∧
+        Rd_entry_d s' x F ∧ Rd_entry_d v' y J ∧ M.mem x y) :
+    Nm_edge_d z H t u := by
+  refine ⟨F, s, J, v, ts, uv, ?_⟩
+  rintro p ⟨⟨A₀, fp⟩, ip⟩ cp dp x y ex ey
+  have fe' := fe.retarget_l (C := A₀) fun i a ia => by
+    obtain_dep ⟨_, ax⟩ := (cover i a ia).elim (fun ⟨w, wa⟩ => cp w a wa) (fun ⟨w, wa⟩ => dp w a wa)
+    exact fp.input_mem_of_pairMember ax
+  have fk := fn0_of_function_l (ZF.modelsKP z) fp
+  obtain_dep ⟨w, comp⟩ := cp0_exists_l (ZF.modelsKP z) fe' fk
+  have val := fun i a => comp.entry_l (x := i) (z := a) fe' fk
+  have fw := comp.1.mono_target_l (hk)
+  have iw : M.IsIncreasingOrdinalSequence I w l := by
+    have funw := fn0_function_l (ZF.modelsKP z) fw
+    refine ⟨⟨⟨inc.1.1.1, funw.1, funw.2.1⟩, fun _ _ _ ia => ok.mem (fw.bound_l ia).2⟩, ?_⟩
+    intro i hi j hj ij a b ia jb
+    obtain_dep ⟨c, ic, ca⟩ := (val i a).mp ia
+    obtain_dep ⟨d, jd, db⟩ := (val j b).mp jb
+    balance [ip, inc.2]
+  obtain_dep ⟨w₁, w₂, x', y', cq, cr, wx, wy, xy⟩ :=
+    pos w comp.1 iw
+  have eqx := dj_project_value_l z sp ff ts fq fe cs fw val cq wx ex
+  have eqy := dj_project_value_l z sd fj uv fr fe cv fw val cr wy ey
+  exact eqx ▸ eqy ▸ xy
+
+theoremₛ Dj_history_d.measure_edge_l
+    {ω κ X U α L Q G K V o c R j b Y W d S f ℓ l n m q r P D F J F' J' e s v t u}
     (h : Dj_history_d k κ X U α L Q G K V)
     (hw : M.IsOmega ω) (sample : Nm_sample_d I ω κ U) (zero : ∀ x, ¬ M.mem x o)
     (so : Dj_at_d Q K V o κ X U c R) (sj : Dj_at_d Q K V j b Y W d S) (oj : It_map_d G o j f)
     (hl : M.mem l ω) (hn : M.mem n ω) (hm : M.mem m ω)
     (sp : M.IsFunctionSpace I P n κ) (sd : M.IsFunctionSpace I D m κ)
-    (px : M.mem P X) (dx : M.mem D X) (ff : Fn0_d P X F) (fj : Fn0_d D X J)
-    (ff' : Rd_entry_d F F' f) (jj' : Rd_entry_d J J' f) (ts : KPair_d M t F s) (uv : KPair_d M u J v)
-    (fe : Fn0_d l ℓ e) (inc : M.IsIncreasingOrdinalSequence I e l) (fq : Fn0_d n l q) (fr : Fn0_d m l r)
-    (cs : Cp0_d n l ℓ q e s) (cv : Cp0_d m l ℓ r e v)
-    (cover : ∀ i a, Rd_entry_d i a e → (∃ w, Rd_entry_d w a s) ∨ ∃ w, Rd_entry_d w a v)
+    (px : M.mem P X) (dx : M.mem D X) (ff fj)
+    (ff' : Rd_entry_d F F' f) (jj' : Rd_entry_d J J' f) (ts uv fe) (inc : M.IsIncreasingOrdinalSequence I e l) (fq fr cs cv cover)
     (test : Dj_probe_d z K j b W l (fun w => Fn0_d l b w →
       ∃ s' v' x y, Cp0_d n l b q w s' ∧ Cp0_d m l b r w v' ∧
         Rd_entry_d s' x F' ∧ Rd_entry_d v' y J' ∧ M.mem x y)) :
@@ -140,26 +174,10 @@ theorem Dj_history_d.measure_edge_l
     rcases test with ⟨w, seeds, hit⟩ | ⟨i, w, E, succ, seeds, ew, hit⟩
     · exact .inl ⟨w, seeds, read w hit⟩
     · exact .inr ⟨i, w, E, succ, seeds, ew, fun a ha t app => read t (hit a ha t app)⟩)
-  refine ⟨H, hc, F, s, J, v, ts, uv, ?_⟩
-  rintro p ⟨⟨A₀, fp⟩, ip⟩ cp dp x y ex ey
-  have fe' := fe.retarget_l (C := A₀) fun i a ia => by
-    obtain_dep ⟨_, ax⟩ := (cover i a ia).elim (fun ⟨w, wa⟩ => cp w a wa) (fun ⟨w, wa⟩ => dp w a wa)
-    exact fp.input_mem_of_pairMember ax
-  have fk := fn0_of_function_l k fp
-  obtain_dep ⟨w, comp⟩ := cp0_exists_l k fe' fk
-  have val := fun i a => comp.entry_l (x := i) (z := a) fe' fk
-  have fw := comp.1.mono_target_l (st.ultra.base.bounds H hc)
-  have iw : M.IsIncreasingOrdinalSequence I w l := by
-    have funw := fn0_function_l k fw
-    refine ⟨⟨⟨inc.1.1.1, funw.1, funw.2.1⟩, fun _ _ _ ia => st.ordinal.mem (fw.bound_l ia).2⟩, ?_⟩
-    intro i hi j hj ij a b ia jb
-    obtain_dep ⟨c, ic, ca⟩ := (val i a).mp ia
-    obtain_dep ⟨d, jd, db⟩ := (val j b).mp jb
-    balance [ip, inc.2]
-  obtain_dep ⟨w₁, _, w₂, _, x', _, y', _, cq, cr, wx, wy, xy⟩ :=
-    (sat κ P D F J A B w).mp (pos w comp.1 iw)
-  have eqx := dj_project_value_l z sp ff ts fq fe cs fw val cq wx ex
-  have eqy := dj_project_value_l z sd fj uv fr fe cv fw val cr wy ey
-  exact eqx ▸ eqy ▸ xy
+  refine ⟨H, hc, dj_merge_eval_l z st.ordinal (st.ultra.base.bounds H hc) sp sd ff fj ts uv
+    fe inc fq fr cs cv cover ?_⟩
+  intro w fw iw
+  obtain_dep ⟨w₁, _, w₂, _, x, _, y, _, edge⟩ := (sat κ P D F J A B w).mp (pos w fw iw)
+  exact ⟨w₁, w₂, x, y, edge⟩
 
 end YesMetaZFC.SetTheory.InnerModel

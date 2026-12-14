@@ -26,7 +26,7 @@ noncomputable def Monotone (step : FormulaTemplate.Binary) : Prop :=
     ∀ row, step.body.satisfies (templateEnv (.cons row (.cons left .nil))) →
       step.body.satisfies (templateEnv (.cons row (.cons right .nil)))
 
-theorem horn_monotone (rules : List ObjectHorn.Rule) :
+theoremₛ horn_monotone (rules : List ObjectHorn.Rule) :
     Monotone (𝒩 := 𝒩) (ObjectHorn.step rules) := by
   intro left right hSubset row hRow
   obtain_dep ⟨rule, hRule, hStep⟩ := (ObjectHornSemantics.step_satisfies rules row left).mp hRow
@@ -36,7 +36,7 @@ theorem horn_monotone (rules : List ObjectHorn.Rule) :
     ⟨rule, hRule, (ObjectHornSemantics.rule_satisfies rule row right).mpr
       ⟨values, hBound, hHead, hGuard, fun premise h => hSubset _ (hPremise premise h)⟩⟩
 
-theorem checked_monotone (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary) :
+theoremₛ checked_monotone (rules) (localCondition : FormulaTemplate.Unary) :
     Monotone (𝒩 := 𝒩) (ObjectCheckedTrace.step rules localCondition) := by
   intro left right hSubset row hRow
   change ((ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons left .nil))) ∧
@@ -48,8 +48,8 @@ theorem checked_monotone (rules : List ObjectHorn.Rule) (localCondition : Formul
       (.fvar .here)).mp hRow.2)
 
 /-- 并集保留两侧的闭包。 -/
-theorem closed_union (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
-    {left right joined : 𝒩.Carrier .set}
+theoremₛ closed_union (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
+    {left right joined}
     (hJoined : ∀ row, mem 𝒩 row joined ↔ mem 𝒩 row left ∨ mem 𝒩 row right)
     (hLeft : Closed step left) (hRight : Closed step right) : Closed step joined := by
   intro row hRow
@@ -58,8 +58,8 @@ theorem closed_union (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 
   · exact hMono (fun point hp => (hJoined point).mpr (Or.inr hp)) row (hRight row h)
 
 /-- 新行已经满足规则时，插入该行保留闭包。 -/
-theorem closed_insert (step : FormulaTemplate.Binary) (hMono : Monotone (𝒩 := 𝒩) step)
-    {trace row extended : 𝒩.Carrier .set}
+theoremₛ closed_insert (step hMono)
+    {trace row extended}
     (hExtended : ∀ point, mem 𝒩 point extended ↔ point = row ∨ mem 𝒩 point trace)
     (hTrace : Closed step trace)
     (hRow : step.body.satisfies (templateEnv (.cons row (.cons trace .nil)))) :
@@ -75,7 +75,7 @@ end YesMetaZFC.Automation.ObjectTrace
 namespace YesMetaZFC.Automation.ObjectHorn.Expr
 set_option autoImplicit false
 
-@[simp] theorem list_variables {n : Nat} (fields : List (ObjectHorn.Expr n)) :
+@[simp] theoremₛ list_variables {n} (fields : List (ObjectHorn.Expr n)) :
     (.list fields : ObjectHorn.Expr n).variables = fields.flatMap ObjectHorn.Expr.variables := by
   induction fields with
   | nil => rfl

@@ -80,7 +80,7 @@ noncomputable abbrev equality_reflexivity_certificate_code_term
     {free : SetContext} (term : SetOpenTerm free) : SetOpenTerm free :=
   godel_pairₘ(numₘ(11), term)
 
-private theorem lift_expression_derives
+private theoremₛ lift_expression_derives
     {T : SetTheory}
     (hExpression : Theory.Extends T expression_encoding_theory)
     {Γ : Context signature []}
@@ -91,9 +91,9 @@ private theorem lift_expression_derives
     (Γ := ([] : Context signature [])) (Δ := Γ) (by intro φ hφ; cases hφ)
     (FirstOrder.Derives.theory_weaken hExpression hφ)
 
-private theorem lift_formal_derives
+private theoremₛ lift_formal_derives
     {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory)
+    (hExpression)
     {Γ : Context signature []}
     {φ : SetOpenFormula []}
     (hφ : ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory] φ) :
@@ -102,15 +102,15 @@ private theorem lift_formal_derives
     (FirstOrder.Derives.theory_weaken
       formal_language_encoding_theory_subset_expression_encoding_theory hφ)
 
-private theorem expression_pairing_extends
-    {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory) :
+private theoremₛ expression_pairing_extends
+    ..
+    (hExpression) :
     Theory.Extends T godel_pairing_core_theory :=
   fun hSentence => hExpression
     (godel_pairing_core_theory_subset_expression_encoding_theory hSentence)
 
 /-- 任一已登记逻辑分支直接生成统一 checked 行。 -/
-theorem logical_branch_line_intro
+theoremₛ logical_branch_line_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -144,7 +144,7 @@ theorem logical_branch_line_intro
   balance [IntrinsicLogicalLine.line_instance_intro]
 
 /-- 四个类型化见证直接生成 specialization 分支。 -/
-theorem specialization_branch_intro
+theoremₛ specialization_branch_intro
     {T : SetTheory}
     {free : SetContext}
     {Γ : Context signature free}
@@ -211,31 +211,11 @@ theorem specialization_branch_intro
     bounded_witness_closure_intro_assignment assignment _ hMatrix
 
 /-- specialization 分支直接进入统一逻辑证书表并生成 checked 行。 -/
-theorem specialization_line_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (sequence certificates certificate payload body replacement result :
-      SetOpenTerm free)
-    (index : Nat)
-    (hPayloadBound : Γ ⊢ₘ[T]
-      certificate_payload_bound certificates (numₘ(index)) certificate)
-    (hLogicalCertificate : Γ ⊢ₘ[T]
-      (certificates ·ₘ numₘ(index)) ≐ₘ
-        logical_certificate_code certificate)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
-    (hBody : Γ ⊢ₘ[T] body ∈ₘ ωₘ)
-    (hReplacement : Γ ⊢ₘ[T] replacement ∈ₘ ωₘ)
-    (hResult : Γ ⊢ₘ[T] result ∈ₘ ωₘ)
-    (hCertificate : Γ ⊢ₘ[T]
-      certificate ≐ₘ godel_pairₘ(numₘ(7), payload))
-    (hPayloadCode : Γ ⊢ₘ[T]
-      payload ≐ₘ godel_pairₘ(body, godel_pairₘ(replacement, result)))
-    (hBodyCode : Γ ⊢ₘ[T] formula_code_atₘ(numₘ(1), body))
-    (hReplacementCode : Γ ⊢ₘ[T] term_code_atₘ(numₘ(0), replacement))
-    (hResultCode : Γ ⊢ₘ[T] formula_code_atₘ(numₘ(0), result))
-    (hOpen : Γ ⊢ₘ[T]
-      formula_open_bound_condition replacement body result)
+theoremₛ specialization_line_intro
+    ..
+    (sequence certificates certificate payload body replacement result index)
+    (hPayloadBound hLogicalCertificate hPayload hBody hReplacement hResult)
+    (hCertificate hPayloadCode hBodyCode hReplacementCode hResultCode hOpen)
     (hFormula : Γ ⊢ₘ[T]
       (sequence ·ₘ numₘ(index)) ≐ₘ
         specialization_axiom_code_term body result) :
@@ -257,17 +237,17 @@ theorem specialization_line_intro
 宿主内在语法的 Quine quotation 直接生成 specialization checked 行。公式码、项码、
 码域成员与 bound 顶槽打开正确性全部由语法核自动提供。
 -/
-theorem quote_specialization_line_intro
-    {σ : Signature} [QuineEncoding.QuotationNumbering σ]
-    {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory)
-    {Γ : Context signature []}
+theoremₛ quote_specialization_line_intro
+    {σ} [QuineEncoding.QuotationNumbering σ]
+    {T}
+    (hExpression)
+    {Γ}
     (sequence certificates : SetOpenTerm [])
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+    {sort}
+    {free}
     (body : Formula σ [sort] free)
     (replacement : Term σ [] free sort)
-    (index : Nat)
+    (index)
     (hPayloadBound : Γ ⊢ₘ[T]
       certificate_payload_bound certificates (numₘ(index))
         (specialization_certificate_code_term
@@ -371,12 +351,10 @@ theorem quote_specialization_line_intro
   · simpa [bodyCode, resultCode] using hCurrent
 
 /-- 三个类型化见证直接生成全称分配分支。 -/
-theorem forall_distribution_branch_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ forall_distribution_branch_intro
+    ..
     (formula certificate payload antecedent consequent : SetOpenTerm free)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
+    (hPayload)
     (hAntecedent : Γ ⊢ₘ[T] antecedent ∈ₘ ωₘ)
     (hConsequent : Γ ⊢ₘ[T] consequent ∈ₘ ωₘ)
     (hCertificate : Γ ⊢ₘ[T]
@@ -433,30 +411,14 @@ theorem forall_distribution_branch_intro
     bounded_witness_closure_intro_assignment assignment _ hMatrix
 
 /-- 全称分配分支直接进入统一逻辑证书表并生成 checked 行。 -/
-theorem forall_distribution_line_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ forall_distribution_line_intro
+    ..
     (sequence certificates certificate payload antecedent consequent :
       SetOpenTerm free)
-    (index : Nat)
-    (hPayloadBound : Γ ⊢ₘ[T]
-      certificate_payload_bound certificates (numₘ(index)) certificate)
-    (hLogicalCertificate : Γ ⊢ₘ[T]
-      (certificates ·ₘ numₘ(index)) ≐ₘ
-        logical_certificate_code certificate)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
-    (hAntecedent : Γ ⊢ₘ[T] antecedent ∈ₘ ωₘ)
-    (hConsequent : Γ ⊢ₘ[T] consequent ∈ₘ ωₘ)
+    (index hPayloadBound hLogicalCertificate hPayload hAntecedent hConsequent)
     (hCertificate : Γ ⊢ₘ[T]
       certificate ≐ₘ godel_pairₘ(numₘ(8), payload))
-    (hPayloadCode : Γ ⊢ₘ[T]
-      payload ≐ₘ forall_distribution_payload_code_term
-        antecedent consequent)
-    (hAntecedentCode : Γ ⊢ₘ[T]
-      formula_code_atₘ(numₘ(1), antecedent))
-    (hConsequentCode : Γ ⊢ₘ[T]
-      formula_code_atₘ(numₘ(1), consequent))
+    (hPayloadCode hAntecedentCode hConsequentCode)
     (hFormula : Γ ⊢ₘ[T]
       (sequence ·ₘ numₘ(index)) ≐ₘ
         quantifier_distribution_axiom_code_term antecedent consequent) :
@@ -475,16 +437,16 @@ theorem forall_distribution_line_intro
     sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
 
 /-- 宿主内在语法的 Quine quotation 直接生成全称分配 checked 行。 -/
-theorem quote_forall_distribution_line_intro
-    {σ : Signature} [QuineEncoding.QuotationNumbering σ]
-    {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory)
-    {Γ : Context signature []}
-    (sequence certificates : SetOpenTerm [])
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ quote_forall_distribution_line_intro
+    {σ} [QuineEncoding.QuotationNumbering σ]
+    {T}
+    (hExpression)
+    {Γ}
+    (sequence certificates)
+    {sort}
+    {free}
     (antecedent consequent : Formula σ [sort] free)
-    (index : Nat)
+    (index)
     (hPayloadBound : Γ ⊢ₘ[T]
       certificate_payload_bound certificates (numₘ(index))
         (forall_distribution_certificate_code_term
@@ -555,12 +517,11 @@ theorem quote_forall_distribution_line_intro
   · simpa [antecedentCode, consequentCode] using hCurrent
 
 /-- 一个类型化见证直接生成空泛全称分支。 -/
-theorem vacuous_forall_branch_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
-    (formula certificate body : SetOpenTerm free)
-    (hBody : Γ ⊢ₘ[T] body ∈ₘ ωₘ)
+theoremₛ vacuous_forall_branch_intro
+    {T}
+    {free}
+    {Γ}
+    (formula certificate body hBody)
     (hCertificate : Γ ⊢ₘ[T]
       certificate ≐ₘ godel_pairₘ(numₘ(9), body))
     (hBodyCode : Γ ⊢ₘ[T] formula_code_atₘ(numₘ(0), body))
@@ -601,20 +562,10 @@ theorem vacuous_forall_branch_intro
     bounded_witness_closure_intro_assignment assignment _ hMatrix
 
 /-- 空泛全称分支直接进入统一逻辑证书表并生成 checked 行。 -/
-theorem vacuous_forall_line_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ vacuous_forall_line_intro
+    ..
     (sequence certificates certificate body : SetOpenTerm free)
-    (index : Nat)
-    (hPayloadBound : Γ ⊢ₘ[T]
-      certificate_payload_bound certificates (numₘ(index)) certificate)
-    (hLogicalCertificate : Γ ⊢ₘ[T]
-      (certificates ·ₘ numₘ(index)) ≐ₘ
-        logical_certificate_code certificate)
-    (hBody : Γ ⊢ₘ[T] body ∈ₘ ωₘ)
-    (hCertificate : Γ ⊢ₘ[T]
-      certificate ≐ₘ godel_pairₘ(numₘ(9), body))
+    (index hPayloadBound hLogicalCertificate hBody hCertificate)
     (hBodyCode : Γ ⊢ₘ[T] formula_code_atₘ(numₘ(0), body))
     (hFormula : Γ ⊢ₘ[T]
       (sequence ·ₘ numₘ(index)) ≐ₘ
@@ -633,15 +584,15 @@ theorem vacuous_forall_line_intro
     sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
 
 /-- 宿主内在语法的 Quine quotation 直接生成空泛全称 checked 行。 -/
-theorem quote_vacuous_forall_line_intro
-    {σ : Signature} [QuineEncoding.QuotationNumbering σ]
-    {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory)
-    {Γ : Context signature []}
-    (sequence certificates : SetOpenTerm [])
-    {free : SortContext σ}
+theoremₛ quote_vacuous_forall_line_intro
+    {σ} [QuineEncoding.QuotationNumbering σ]
+    {T}
+    (hExpression)
+    {Γ}
+    (sequence certificates)
+    {free}
     (body : Formula σ [] free)
-    (index : Nat)
+    (index)
     (hPayloadBound : Γ ⊢ₘ[T]
       certificate_payload_bound certificates (numₘ(index))
         (vacuous_forall_certificate_code_term
@@ -684,16 +635,14 @@ theorem quote_vacuous_forall_line_intro
   · simpa [bodyCode] using hCurrent
 
 /-- 六个类型化见证直接生成等式替换分支。 -/
-theorem equality_substitution_branch_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ equality_substitution_branch_intro
+    ..
     (formula certificate payload left right body leftResult rightResult :
       SetOpenTerm free)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
+    (hPayload)
     (hLeft : Γ ⊢ₘ[T] left ∈ₘ ωₘ)
     (hRight : Γ ⊢ₘ[T] right ∈ₘ ωₘ)
-    (hBody : Γ ⊢ₘ[T] body ∈ₘ ωₘ)
+    (hBody)
     (hLeftResult : Γ ⊢ₘ[T] leftResult ∈ₘ ωₘ)
     (hRightResult : Γ ⊢ₘ[T] rightResult ∈ₘ ωₘ)
     (hCertificate : Γ ⊢ₘ[T]
@@ -759,33 +708,15 @@ theorem equality_substitution_branch_intro
     bounded_witness_closure_intro_assignment assignment _ hMatrix
 
 /-- 等式替换分支直接进入统一逻辑证书表并生成 checked 行。 -/
-theorem equality_substitution_line_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ equality_substitution_line_intro
+    ..
     (sequence certificates certificate payload left right body
       leftResult rightResult : SetOpenTerm free)
-    (index : Nat)
-    (hPayloadBound : Γ ⊢ₘ[T]
-      certificate_payload_bound certificates (numₘ(index)) certificate)
-    (hLogicalCertificate : Γ ⊢ₘ[T]
-      (certificates ·ₘ numₘ(index)) ≐ₘ
-        logical_certificate_code certificate)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
-    (hLeft : Γ ⊢ₘ[T] left ∈ₘ ωₘ)
-    (hRight : Γ ⊢ₘ[T] right ∈ₘ ωₘ)
-    (hBody : Γ ⊢ₘ[T] body ∈ₘ ωₘ)
-    (hLeftResult : Γ ⊢ₘ[T] leftResult ∈ₘ ωₘ)
-    (hRightResult : Γ ⊢ₘ[T] rightResult ∈ₘ ωₘ)
+    (index hPayloadBound hLogicalCertificate hPayload hLeft hRight hBody)
+    (hLeftResult hRightResult)
     (hCertificate : Γ ⊢ₘ[T]
       certificate ≐ₘ godel_pairₘ(numₘ(10), payload))
-    (hPayloadCode : Γ ⊢ₘ[T]
-      payload ≐ₘ equality_substitution_payload_code_term
-        left right body leftResult rightResult)
-    (hOpenLeft : Γ ⊢ₘ[T]
-      formula_open_bound_condition left body leftResult)
-    (hOpenRight : Γ ⊢ₘ[T]
-      formula_open_bound_condition right body rightResult)
+    (hPayloadCode hOpenLeft hOpenRight)
     (hFormula : Γ ⊢ₘ[T]
       (sequence ·ₘ numₘ(index)) ≐ₘ
         intrinsic_equality_substitution_axiom_code_term
@@ -808,17 +739,16 @@ theorem equality_substitution_line_intro
 宿主内在语法的 Quine quotation 直接生成等式替换 checked 行。两次 bound 顶槽打开、
 全部码域成员与嵌套配对闭包均由语法核和配对核自动提供。
 -/
-theorem quote_equality_substitution_line_intro
-    {σ : Signature} [QuineEncoding.QuotationNumbering σ]
-    {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory)
-    {Γ : Context signature []}
-    (sequence certificates : SetOpenTerm [])
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ quote_equality_substitution_line_intro
+    {σ} [QuineEncoding.QuotationNumbering σ]
+    {T}
+    (hExpression)
+    {Γ}
+    (sequence certificates)
+    {sort}
+    {free}
     (left right : Term σ [] free sort)
-    (body : Formula σ [sort] free)
-    (index : Nat)
+    (body index)
     (hPayloadBound : Γ ⊢ₘ[T]
       certificate_payload_bound certificates (numₘ(index))
         (equality_substitution_certificate_code_term
@@ -971,12 +901,10 @@ theorem quote_equality_substitution_line_intro
   · simpa [leftCode, rightCode, leftResultCode, rightResultCode] using hCurrent
 
 /-- 两个类型化见证直接生成等式自反分支。 -/
-theorem equality_reflexivity_branch_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ equality_reflexivity_branch_intro
+    ..
     (formula certificate payload term : SetOpenTerm free)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
+    (hPayload)
     (hTerm : Γ ⊢ₘ[T] term ∈ₘ ωₘ)
     (hCertificate : Γ ⊢ₘ[T]
       certificate ≐ₘ godel_pairₘ(numₘ(11), payload))
@@ -1021,23 +949,13 @@ theorem equality_reflexivity_branch_intro
     bounded_witness_closure_intro_assignment assignment _ hMatrix
 
 /-- 等式自反分支直接进入统一逻辑证书表并生成 checked 行。 -/
-theorem equality_reflexivity_line_intro
-    {T : SetTheory}
-    {free : SetContext}
-    {Γ : Context signature free}
+theoremₛ equality_reflexivity_line_intro
+    ..
     (sequence certificates certificate payload term : SetOpenTerm free)
-    (index : Nat)
-    (hPayloadBound : Γ ⊢ₘ[T]
-      certificate_payload_bound certificates (numₘ(index)) certificate)
-    (hLogicalCertificate : Γ ⊢ₘ[T]
-      (certificates ·ₘ numₘ(index)) ≐ₘ
-        logical_certificate_code certificate)
-    (hPayload : Γ ⊢ₘ[T] payload ∈ₘ ωₘ)
-    (hTerm : Γ ⊢ₘ[T] term ∈ₘ ωₘ)
+    (index hPayloadBound hLogicalCertificate hPayload hTerm)
     (hCertificate : Γ ⊢ₘ[T]
       certificate ≐ₘ godel_pairₘ(numₘ(11), payload))
-    (hPayloadCode : Γ ⊢ₘ[T] payload ≐ₘ term)
-    (hTermCode : Γ ⊢ₘ[T] term_code_atₘ(numₘ(0), term))
+    (hPayloadCode hTermCode)
     (hFormula : Γ ⊢ₘ[T]
       (sequence ·ₘ numₘ(index)) ≐ₘ
         equality_reflexivity_axiom_code_term term) :
@@ -1055,16 +973,16 @@ theorem equality_reflexivity_line_intro
     sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
 
 /-- 宿主内在语法的 Quine quotation 直接生成等式自反 checked 行。 -/
-theorem quote_equality_reflexivity_line_intro
-    {σ : Signature} [QuineEncoding.QuotationNumbering σ]
-    {T : SetTheory}
-    (hExpression : Theory.Extends T expression_encoding_theory)
-    {Γ : Context signature []}
-    (sequence certificates : SetOpenTerm [])
-    {sort : σ.SortSymbol}
-    {free : SortContext σ}
+theoremₛ quote_equality_reflexivity_line_intro
+    {σ} [QuineEncoding.QuotationNumbering σ]
+    {T}
+    (hExpression)
+    {Γ}
+    (sequence certificates)
+    {sort}
+    {free}
     (term : Term σ [] free sort)
-    (index : Nat)
+    (index)
     (hPayloadBound : Γ ⊢ₘ[T]
       certificate_payload_bound certificates (numₘ(index))
         (equality_reflexivity_certificate_code_term

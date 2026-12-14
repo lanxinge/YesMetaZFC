@@ -13,7 +13,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 
 /-- 同一任意可数地模型的两侧力迫模型；允许外部非良基与非标准内部 ω。 -/
-theorem ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
+theoremₛ ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ N₀ N₁ : SetTheory.Structure.{u}, N₀.Models (ZFC_CH kpair_convention_l) ∧
       N₁.Models (ZFC_not_CH kpair_convention_l) := by
@@ -23,13 +23,13 @@ theorem ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
     extension_l M (ZFC.models_zf_l hZFC) C S C V, hCH, hnCH⟩
 
 /-- 原 ZFC 加 CH 与加 ¬CH 都一致；实际两侧模型无需额外模型存在前提。 -/
-theorem ch_consistency_l : Consistent (ZFC_CH kpair_convention_l) ∧ Consistent (ZFC_not_CH kpair_convention_l) := by
+theoremₛ ch_consistency_l : Consistent (ZFC_CH kpair_convention_l) ∧ Consistent (ZFC_not_CH kpair_convention_l) := by
   obtain ⟨M, hM⟩ := ch_model_l
   obtain ⟨N, hN⟩ := not_ch_model_l
   exact ⟨FirstOrderSemantics.consistent_l hM, FirstOrderSemantics.consistent_l hN⟩
 
 /-- 在原 Project／纯隶属 Derives 核中，ZFC 既不证明 CH，也不证明其否定。 -/
-theorem ch_independent_l : ¬ Derives ZFC (ch_sentence_l kpair_convention_l) ∧
+theoremₛ ch_independent_l : ¬ Derives ZFC (ch_sentence_l kpair_convention_l) ∧
     ¬ Derives ZFC (not_ch_sentence_l kpair_convention_l) := by
   have incompatible {M : SetTheory.Structure.{1}} (hc : M.SatisfiesSentence (ch_sentence_l kpair_convention_l))
       (hn : M.SatisfiesSentence (not_ch_sentence_l kpair_convention_l)) : False := by

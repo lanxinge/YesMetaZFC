@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include trans
 
 /-- 原四列历史、全部早晚相容及完整内部模型图与返回列均不要求测试模型满足 ZF。 -/
-theorem ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
+theoremₛ ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
     (hΩ : M.IsOmega ω.val) (run : Ab_run_d I P ω.val cY.val Y.val S.val F) :
     ∃ D H, Wi_history_d hZF ω.val cY.val Y.val S.val ω.val D H ∧
       ∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r →
@@ -54,9 +54,8 @@ theorem ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
   obtain_dep ⟨_,v,_,_,quad,stage,state⟩ := read hs
   exact_pack ⟨v 7,v 22,v 23,v 24,v 25,stage,quad,state⟩
 
-theorem ab_outer_history_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).Domain} {F : M.Domain}
-    (hΩ : M.IsOmega ω.val)
-    (run : Ab_run_d I P ω.val cY.val Y.val S.val F) :
+theoremₛ ab_outer_history_l ..
+    (hΩ run) :
     ∃ D H T Q G U, Wi_history_d hZF ω.val cY.val Y.val S.val ω.val D H ∧
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val ω.val T Q G cY.val Y.val S.val U ∧
       (∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r →
@@ -122,7 +121,7 @@ variable {c P R : M.Domain}
   (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c P R) (trans : M.TransitiveSet P)
 include trans
 
-theorem Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
+theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     {F T₀ Q₀ G₀ U₀ : M.Domain}
     (hΩ : M.IsOmega ω.val)
     (run : Ab_run_d I P ω.val cY.val Y.val S.val F) (ctx : Ab_return_order_d F C.val U.val)

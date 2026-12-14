@@ -18,7 +18,7 @@ local_alias "l" => ZF.modelsKP W
 local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 include hw
 
-theorem Dj_core_d.sep_l {A : M.Domain} (a : Dj_core_d k ω A)
+theoremₛ Dj_core_d.sep_l {A} (a : Dj_core_d k ω A)
     {n} (φ : Delta0UnarySchema n) (ρ : Env M n) (par : ∀ i, Dj_core_d k ω (ρ.bound i)) :
     ∃ Y, Dj_core_d k ω Y ∧ ∀ x, M.mem x Y ↔ M.mem x A ∧ φ.toUnarySchema.denote ρ x := by
   let t : D.Domain := ⟨A, a⟩
@@ -27,13 +27,13 @@ theorem Dj_core_d.sep_l {A : M.Domain} (a : Dj_core_d k ω A)
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     exact (delta0_image_l e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z) φ.delta0 (η.push x)).trans
       (Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
-  obtain_dep ⟨Y, sep⟩ := KP.separation_exists_d l φ η t
+  obtainₛ Y, sep := ⟪x ∈ t | sat(x)⟫ via₀ l
   have read (x : D.Domain) : M.mem x.val Y.val ↔ M.mem x.val A ∧ φ.toUnarySchema.denote ρ x.val :=
-    (sep x).trans (and_congr Iff.rfl (sat x))
+    sep x
   exact ⟨Y.val, Y.property, fun x => ⟨fun h => (read ⟨x, Y.property.transitive_l Z h⟩).mp h,
     fun h => (read ⟨x, a.transitive_l Z h.1⟩).mpr h⟩⟩
 
-theorem Dj_core_d.product_l {A B P : M.Domain} (a : Dj_core_d k ω A) (b : Dj_core_d k ω B)
+theoremₛ Dj_core_d.product_l {A B P} (a) (b : Dj_core_d k ω B)
     (prod : M.IsCartesianProduct I P A B) : Dj_core_d k ω P := by
   obtain_dep ⟨Q, p⟩ := KP.kprod_exists_l l ⟨A, a⟩ ⟨B, b⟩
   have q := image_product_l (hEM := l.1) (hPM := KP.exists_pair l) (hEN := Z.1) (hPN := KP.exists_pair k)
@@ -46,13 +46,13 @@ variable (kp : M.Models KP) in
 set_predicate Dj_small_d / dj_core_small_m (ω κ A) in M using (kp_pair_l kp), kp, kp.1 satisfies dj_core_small_sat_l :=
   ⟪Dj_core_d(ω,A) ∧ ∃ f, Dj_core_d(ω,f) ∧ Formula.satisfies_isInjectionFromTo_iff(f,A,κ)⟫
 
-theorem dj_core_small_l {a d : D.Domain}
+theoremₛ dj_core_small_l {a d}
     (h : D.CardinalLessOrEqual (kp_pair_l l) a d) : Dj_small_d k ω d.val a.val := by
   obtain_dep ⟨f, ff⟩ := h
   exact ⟨a.property, f.val, f.property,
     KP.kp_injection_image_l l k e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z) ff⟩
 
-theorem dj_small_core_l {a d : D.Domain} (h : Dj_small_d k ω d.val a.val) :
+theoremₛ dj_small_core_l {a d} (h : Dj_small_d k ω d.val a.val) :
     D.CardinalLessOrEqual (kp_pair_l l) a d := by
   obtain_dep ⟨_, f, hf, ff⟩ := h
   let g : D.Domain := ⟨f, hf⟩

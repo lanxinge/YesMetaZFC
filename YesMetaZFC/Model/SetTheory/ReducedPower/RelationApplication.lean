@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 坐标图由当前源中的恒等函数实现，故确实属于原代表族。 -/
-theorem rc_coordinate_l {ω c' Y S D t G : M.Domain}
+theoremₛ rc_coordinate_l {ω c' Y S D t G}
     (hω : M.IsOmega ω) (source : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I ω Y S)
     (d : (smdl_structure_l I (R := S) source.2.1).Domain)
@@ -35,13 +35,11 @@ theorem rc_coordinate_l {ω c' Y S D t G : M.Domain}
     have eq := ((rf_fun_native_l I source.2.1 en d f).mpr ⟨d, ff⟩).unique_l I ext val fx
     exact eq.symm ▸ hsx
 
-theorem rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v F : M.Domain}
-    (hω : M.IsOmega ω) (source : Smdl_d I c' Y S) (ext : Rf_ext_d I Y S)
-    (theory : Sc_theory_d I ω Y S)
-    (d : (smdl_structure_l I (R := S) source.2.1).Domain) (uniform : Sc_uniform_d I ω Y S d.val)
-    (ft : Fn0_d D Y t) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
+theoremₛ rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v F}
+    (hω source ext theory d) (uniform : Sc_uniform_d I ω Y S d.val)
+    (ft domain)
     (hP : Rt_source_d I Y S D t P) (hU : FilterZF.Rel_ultra_d D P U)
-    (family : Rc_family_d I Y S D d.val t G) (model : Rp_model_d I D Y U S o G p C T)
+    (family) (model : Rp_model_d I D Y U S o G p C T)
     (target : Smdl_d I b V W) (hj : Smap_d I ω o b C V j)
     (ff : Rf_fun_d I Y S d.val f) (graph : Rc_graph_d I Y S t f g) (constant : Rs_const_d D f k)
     (htA : Rd_entry_d t A p) (hgB : Rd_entry_d g B p) (hkK : Rd_entry_d k K p)

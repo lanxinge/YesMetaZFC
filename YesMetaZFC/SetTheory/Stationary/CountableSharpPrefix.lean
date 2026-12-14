@@ -24,11 +24,11 @@ noncomputable def Cr_prefix_images_d (i : M.Domain → N.Domain) (ω η P R o : 
         ∃ σ, Qval_d N (i C) (i S) (i C) L σ (j a) ∧ Qval_d N (i P) (i R) (i P) K σ (f u)
 
 /-- 长度零的名字实际补长到长度一，保留原全扩张中的值并反射实数性质。 -/
-private theorem rp_positive_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
+private theoremₛ rp_positive_l {ω η P R W o one} (hw : M.IsOmega ω)
     (ho : ∀ x, ¬ M.mem x o) (h₁ : M.mem one ω) (ne : one ≠ o)
     (fa : M.IsSetFunctionFromTo I η ω W) (p : Fp_product_d z ω η P R)
-    {G : M.Domain → Prop} (g : Generic_d M P R P G)
-    {x : (extension_l M z P R P G).Domain} (real : Rp_value_d z ω η P R G x) :
+    {G} (g : Generic_d M P R P G)
+    {x} (real : Rp_value_d z ω η P R G x) :
     ∃ n C S b, M.mem n ω ∧ n ≠ o ∧ Fp_stage_d z ω η n C S b ∧
       let H := fun p => M.mem p C ∧ G p
       let X := extension_l M z C S C H
@@ -61,14 +61,13 @@ private theorem rp_positive_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
   · exact_pack ⟨n,C,S,b,hn,e,stage,k,kg,τ,a,vτ,vx,fn⟩
 
 /-- 每个有限前缀都在同一全扩张图中按原名字取值时，实数并逐点得到精确对应。 -/
-theorem cr_prefix_reals_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
-    (empty : ∀ x, ¬ M.mem x o) (h₁ : M.mem one ω) (ne : one ≠ o)
-    (fa : M.IsSetFunctionFromTo I η ω W) (p : Fp_product_d z ω η P R)
+theoremₛ cr_prefix_reals_l .. (hw)
+    (empty : ∀ x, ¬ M.mem x o) (h₁ ne fa p)
     (i : M.Domain → N.Domain) (ii : Function.Injective i)
     (ifull : ∀ a x, N.mem x (i a) ↔ ∃ b, M.mem b a ∧ i b = x)
     (hiω : N.IsOmega (i ω))
-    {G : M.Domain → Prop} {K : N.Domain → Prop}
-    (g : Generic_d M P R P G) (k : Generic_d N (i P) (i R) (i P) K)
+    {G} {K}
+    (g) (k : Generic_d N (i P) (i R) (i P) K)
     (f : (extension_l M z P R P G).Domain → (extension_l N z' (i P) (i R) (i P) K).Domain)
     (fi : Function.Injective f) (onto : Function.Surjective f) (matchPrefix : Cr_prefix_images_d z z' i ω η P R o G K f) :
     ∀ y, Rp_value_d z' (i ω) (i η) (i P) (i R) K y ↔
@@ -152,18 +151,17 @@ local_alias "J" => kp_pair_l (ZF.modelsKP Z)
 local_alias "ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 
 /-- 对给定小泛型和其后的全乘积泛型，构造地面的全乘积泛型及逐前缀相同的实数并。 -/
-theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
-    (hw : M.IsOmega ω) (ho : M.mem o ω) (empty : ∀ x, ¬ M.mem x o)
-    (h₁ : M.mem one ω) (succ : M.SuccessorOf one o)
+theoremₛ cr_small_common_l {ω η P R W o one κ Q T b}
+    (hw) (ho : M.mem o ω) (empty h₁) (succ : M.SuccessorOf one o)
     (fa : M.IsSetFunctionFromTo J η ω W) (row : Entry_d M o κ η)
     (card : M.IsUncountableCardinal J ω κ) (size : M.CardinalLessOrEqual J Q κ)
     (p : Fp_product_d Z ω η P R) (O : Cond_order_d M Q T Q)
     (top : ∀ q, M.mem q Q → Entry_d M q b T)
-    {S : M.Domain → Prop} (g : Generic_d M Q T Q S) (hb : S b)
+    {S} (g : Generic_d M Q T Q S) (hb : S b)
     (i : M.Domain → (ext M Z Q T Q S).Domain) (ii : Function.Injective i)
     (ifull : ∀ a x, (ext M Z Q T Q S).mem x (i a) ↔ ∃ y, M.mem y a ∧ i y = x)
     (checks : ∀ a t, Check_d M b a t → Qval_d M Q T Q S t (i a))
-    {K : (ext M Z Q T Q S).Domain → Prop}
+    {K}
     (k : Generic_d (ext M Z Q T Q S) (i P) (i R) (i P) K) :
     let E := ext M Z Q T Q S
     let ZE := preserves_zf_l O Z g

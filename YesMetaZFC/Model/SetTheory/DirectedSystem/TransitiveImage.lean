@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {N : Structure.{v}} (k : M.Models KP) (l : N.Models
   (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
 include k l ei full
 
-theorem Di_order_d.image_l {J L : M.Domain} (h : Di_order_d J L) : Di_order_d (e J) (e L) := by
+theoremₛ Di_order_d.image_l {J L} (h : Di_order_d J L) : Di_order_d (e J) (e L) := by
   have edge {i j : M.Domain} : Rd_entry_d i j L ↔ Rd_entry_d (e i) (e j) (e L) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 i j L
   have mem {i : M.Domain} := image_member_l e ei full (a := i) (b := J)
@@ -38,7 +38,7 @@ theorem Di_order_d.image_l {J L : M.Domain} (h : Di_order_d J L) : Di_order_d (e
     obtain_dep ⟨c, hc, ac, bc⟩ := h.directed a b ha hb
     exact ⟨e c, mem.mpr hc, edge.mp ac, edge.mp bc⟩
 
-theorem Di_system_d.image_l {J L A p T R : M.Domain} (h : Di_system_d J L A p T R) :
+theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
     Di_system_d (e J) (e L) (e A) (e p) (e T) (e R) := by
   have read {x y F : M.Domain} : Rd_entry_d x y F ↔ Rd_entry_d (e x) (e y) (e F) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 x y F
@@ -94,14 +94,14 @@ theorem Di_system_d.image_l {J L A p T R : M.Domain} (h : Di_system_d J L A p T 
     exact read.symm.trans ((h.relation a b i₀ c d j₀ (read.mpr xi) (read.mpr yi) (read.mpr uj)
       (read.mpr vj) (read.mpr xu) (read.mpr yv)).trans read)
 
-theorem di_eq_image_l {T x y : M.Domain} : Di_eq_d T x y ↔ Di_eq_d (e T) (e x) (e y) := by
+theoremₛ di_eq_image_l {T x y} : Di_eq_d T x y ↔ Di_eq_d (e T) (e x) (e y) := by
   have edge a b := image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b T
   refine ⟨fun ⟨z, xz, yz⟩ => ⟨e z, (edge x z).mp xz, (edge y z).mp yz⟩, ?_⟩
   rintro ⟨v, xv, yv⟩
   obtain_dep ⟨_, z, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full xv
   exact ⟨z, (edge x z).mpr xv, (edge y z).mpr yv⟩
 
-theorem di_rel_image_l {p T R x y : M.Domain} : Di_rel_d p T R x y ↔ Di_rel_d (e p) (e T) (e R) (e x) (e y) := by
+theoremₛ di_rel_image_l {p T R x y} : Di_rel_d p T R x y ↔ Di_rel_d (e p) (e T) (e R) (e x) (e y) := by
   have edge a b F := image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b F
   refine ⟨fun ⟨i, a, b, ai, bi, xa, yb, ab⟩ => ⟨e i, e a, e b, (edge a i p).mp ai, (edge b i p).mp bi,
       (edge x a T).mp xa, (edge y b T).mp yb, (edge a b R).mp ab⟩, ?_⟩
@@ -110,7 +110,7 @@ theorem di_rel_image_l {p T R x y : M.Domain} : Di_rel_d p T R x y ↔ Di_rel_d 
   obtain_dep ⟨b, _, _, rfl, _⟩ := image_entry_pull_l k l.1 e ei full vj
   exact ⟨i, a, b, (edge a i p).mpr uj, (edge b i p).mpr vj, (edge x a T).mpr xu, (edge y b T).mpr yv, (edge a b R).mpr uv⟩
 
-theorem Di_limit_d.image_l {A p T R q C S : M.Domain} (h : Di_limit_d A p T R q C S) :
+theoremₛ Di_limit_d.image_l {A p T R q C S} (h : Di_limit_d A p T R q C S) :
     Di_limit_d (e A) (e p) (e T) (e R) (e q) (e C) (e S) := by
   have fn := fn0_function_l k h.projection
   have read {x y F : M.Domain} : Rd_entry_d x y F ↔ Rd_entry_d (e x) (e y) (e F) :=
@@ -142,7 +142,7 @@ theorem Di_limit_d.image_l {A p T R q C S : M.Domain} (h : Di_limit_d A p T R q 
     obtain_dep ⟨B, D, pair⟩ := h.graph r hr
     exact ⟨e B, e D, image_kpair_l e full pair⟩
 
-theorem Di_classes_d.image_l {A p T R q C S : M.Domain} (lim : Di_limit_d A p T R q C S)
+theoremₛ Di_classes_d.image_l {A p T R q C S} (lim : Di_limit_d A p T R q C S)
     (h : Di_classes_d A T q) : Di_classes_d (e A) (e T) (e q) := by
   have fn := fn0_function_l k lim.projection
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
@@ -166,7 +166,7 @@ theorem Di_classes_d.image_l {A p T R q C S : M.Domain} (lim : Di_limit_d A p T 
   have eq : e b = B := l.1.eq_of_same_members _ _ (fun y => ((cls eab).2 y).trans (read y).symm)
   exact eq ▸ eab
 
-theorem Di_mem_d.image_l {C S E : M.Domain} (h : Di_mem_d C S E) : Di_mem_d (e C) (e S) (e E) := by
+theoremₛ Di_mem_d.image_l {C S E} (h : Di_mem_d C S E) : Di_mem_d (e C) (e S) (e E) := by
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have read {x y F : M.Domain} : Rd_entry_d x y F ↔ Rd_entry_d (e x) (e y) (e F) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 x y F

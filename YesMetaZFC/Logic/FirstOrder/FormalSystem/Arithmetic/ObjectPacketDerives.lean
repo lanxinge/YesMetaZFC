@@ -12,16 +12,16 @@ set_option autoImplicit false
 noncomputable def template : FormulaTemplate.Binary where
   body := condition (.fvar .here) (.fvar (.there .here))
 
-theorem template_apply {bound free : SetContext} (packet treeCode : SetTerm bound free) :
+theoremₛ template_apply {bound free} (packet treeCode : SetTerm bound free) :
     template packet treeCode = condition packet treeCode := by
   simp [template, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     condition, ObjectHorn.condition, IntrinsicQuotation.node, structural_list_code_term, structural_raw_node_code_term,
     structural_code_tag, Term.substituteMapped, Arguments.substituteMapped,
     VariableSubstitution.cons]
 
-theorem template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _
+theoremₛ template_delta0 : Formula.IsDelta0 set_levy_bound template.body := condition_delta0 _ _
 
-theorem packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPacket.encode input, treeValue input]) := by
+theoremₛ packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPacket.encode input, treeValue input]) := by
   let root := nodeValue 5 [NatPacket.encode input, treeValue input]
   have hPacket : NatPacket.encode input ≤ root := field_le 5 (by simp)
   have hInput : treeValue input ≤ root := field_le 5 (by simp)
@@ -47,7 +47,7 @@ theorem packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPacket.
         exact tree_accept input 1)
   exact h
 
-theorem packet_reject (packet : Nat) (input : Tree) (hBad : NatPacket.encode input ≠ packet) :
+theoremₛ packet_reject (packet : Nat) (input) (hBad : NatPacket.encode input ≠ packet) :
     Rejection rules (nodeValue 5 [packet, treeValue input]) := by
   refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
@@ -69,10 +69,10 @@ theorem packet_reject (packet : Nat) (input : Tree) (hBad : NatPacket.encode inp
     rw [← h.2]
     balance [tree_reject]
 
-theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
+    (packet input) (h : NatPacket.decode packet = some input) :
     Derives T [] (condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
   have hCode := NatPacket.encode_of_decode h
   obtain_dep ⟨rows, hRoot, hRows⟩ := hCode ▸ packet_accept input
@@ -81,24 +81,20 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
 
 /-- 失败包和成功包的错误候选树使用同一个否定出口，无规范性前提。 -/
-theorem negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (packet : Nat) (input : Tree) (h : NatPacket.decode packet ≠ some input) :
+theoremₛ negative {T} (C) (A : ArithmeticSupport T)
+    (packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives T [] (¬ₘ condition (numₘ(packet)) (numₘ(treeValue input) : Code)) :=
   ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 5 [packet, treeValue input]))
     (ObjectHorn.negative C A (packet_reject packet input
       (fun hCode => h ((NatPacket.decode_eq_some_iff packet input).mpr hCode))))
 
-theorem positive_at_tree {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
-    (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
-    (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
+theoremₛ positive_at_tree {T} (C S hPower hInfinity packet input) (h : NatPacket.decode packet = some input) :
     Derives T [] (condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport rules (node_congr 5 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil)))
     (positive C S hPower hInfinity packet input h)
 
-theorem negative_at_tree {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (packet : Nat) (input : Tree) (h : NatPacket.decode packet ≠ some input) :
+theoremₛ negative_at_tree {T} (C A packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives T [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
   ObjectHorn.transport_negative rules (node_congr 5 (.cons (Metatheory.Derives.equality_refl _)
     (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil))) (negative C A packet input h)

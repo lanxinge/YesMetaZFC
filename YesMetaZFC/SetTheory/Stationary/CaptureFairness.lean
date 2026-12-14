@@ -20,7 +20,7 @@ structure Cs_run_d (ω V H F g Q : M.Domain) : Prop where
     M.PairMember I i r g → Rt_tuple_d v r → M.SuccessorOf (v 0) i
 
 /-- 第 i 个记录恰有 i+1 行，归纳性质由实际函数图及记录公式分离。 -/
-theorem Cs_run_d.depth_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
+theoremₛ Cs_run_d.depth_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
     (hω : M.IsOmega ω) (run : Cs_run_d I ω V H F g Q)
     {i r : M.Domain} {v : Fin 4 → M.Domain} (hi : M.PairMember I i r g) (rv : Rt_tuple_d v r) :
     M.SuccessorOf (v 0) i := by
@@ -40,8 +40,8 @@ theorem Cs_run_d.depth_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
     rfl
   have depths : ∀ j, M.mem j ω → P j := by
     apply hω.induction P
-    · obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨S,fun j => (sep j).trans (and_congr_right fun _ => sat j)⟩
+    · obtainₛ S, sep := ⟪j ∈ ω | sat(j)⟫
+      exact ⟨S,sep⟩
     · intro o empty s hs
       obtain_dep ⟨w,ws,_⟩ := run.state o s hs
       exact ⟨w,ws,by balance [run.first]⟩
@@ -61,15 +61,15 @@ private set_predicate Cs_keep_d / cs_keep_m (ω v:4 w:4) in M using I :=
     (∀ p i j y, OrderedPairConvention.Interpretation.satisfies_code_iff(p, i, j) → i ∈ v[0] → j ∈ ω →
     (Formula.satisfies_orderedPairMem_iff(p, y, w[3]) ↔ Formula.satisfies_orderedPairMem_iff(p, y, v[3])))⟫
 
-@[simp] private theorem cs_keep_closed_l {n} (ω : Term n) (v w : Fin 4 → Term n)
+@[simp] private theoremₛ cs_keep_closed_l {n} (ω : Term n) (v w : Fin 4 → Term n)
     (hw : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hz : ∀ i, (w i).freeSupport = []) :
     (cs_keep_m (𝒞 := 𝒞) ω v w).FreeClosed := by
   simp -implicitDefEqProofs [cs_keep_m,Definitional.Formula.FreeClosed,hw,hv,hz]
 
-theorem Cs_run_d.keep_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
-    (hω : M.IsOmega ω) (run : Cs_run_d I ω V H F g Q) {i j r s : M.Domain}
+theoremₛ Cs_run_d.keep_l (hZF) {ω V H F g Q : M.Domain}
+    (hω run) {i j r s : M.Domain}
     {v w : Fin 4 → M.Domain} (ij : M.mem i j) (hr : M.PairMember I i r g)
-    (hs : M.PairMember I j s g) (rv : Rt_tuple_d v r) (sw : Rt_tuple_d w s) : Cs_keep_d I ω v w := by
+    (hs : M.PairMember I j s g) (rv) (sw : Rt_tuple_d w s) : Cs_keep_d I ω v w := by
   let v₀ : Fin 4 → Term 11 := fun k => .bound (Fin.natAdd 4 (k.castAdd 3))
   let w₀ : Fin 4 → Term 11 := fun k => .bound (k.castAdd 7)
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
@@ -106,10 +106,10 @@ theorem Cs_run_d.keep_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
   exact keep
 
 /-- 出生壳中的每个预稠密任务在其内部配对编码轮获得捕获。 -/
-theorem Cs_run_d.hit_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
-    (hω : M.IsOmega ω) (run : Cs_run_d I ω V H F g Q)
-    {i r D : M.Domain} {v : Fin 4 → M.Domain}
-    (hr : M.PairMember I i r g) (rv : Rt_tuple_d v r) (inside : M.mem D (v 1))
+theoremₛ Cs_run_d.hit_l (hZF) ..
+    (hω run)
+    {i r D} {v}
+    (hr rv) (inside : M.mem D (v 1))
     (sub : M.MemberSubset D V) (dense : Ct_predense_d I ω V D) :
     ∃ (e n j s t : M.Domain) (u w : Fin 4 → M.Domain), M.mem e ω ∧ Oc_pair_d I i e n ∧
       M.SuccessorOf j n ∧ M.PairMember I n s g ∧ M.PairMember I j t g ∧
@@ -142,8 +142,8 @@ theorem Cs_run_d.hit_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
   exact_pack ⟨e,n,j,s,t,u,w,he,code,succ,hs,ht,su,tw,done sub dense⟩
 
 /-- 由实际运行图分离状态坐标的值域，随后取内部并集。 -/
-theorem Cs_run_d.union_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
-    (run : Cs_run_d I ω V H F g Q) (k : Fin 4) :
+theoremₛ Cs_run_d.union_l (hZF) ..
+    (run) (k : Fin 4) :
     ∃ A U, M.IsUnionOf U A ∧
       ∀ X, M.mem X A ↔ ∃ (i r : M.Domain) (v : Fin 4 → M.Domain),
         M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v k = X := by
@@ -164,20 +164,20 @@ theorem Cs_run_d.union_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
       exact_pack ⟨i,r,v,hr,rv,hv⟩
     · rintro ⟨i,r,v,hr,rv,hv⟩
       exact_pack ⟨i,r,hr,v,rv,hv⟩
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ T
-  obtain_dep ⟨U,union⟩ := KP.exists_union (ZF.modelsKP hZF) A
-  refine ⟨A,U,union,fun X => (sep X).trans ((and_congr_right fun _ => sat X).trans ?_)⟩
+  obtainₛ A, sep := ⟪X ∈ T | sat(X)⟫
+  obtainₛ U, union := ⟪⋃A⟫
+  refine ⟨A,U,union,fun X => (sep X).trans (?_)⟩
   refine ⟨And.right,fun h => ⟨?_,h⟩⟩
   obtain_dep ⟨i,r,v,hr,rv,rfl⟩ := h
   balance [Internal.Rt_tuple_d.members_l, trans, run.function.output_mem_of_pairMember]
 
 /-- 每个旧阶段的保护交迹与最终并壳的交迹完全相等。 -/
-theorem Cs_run_d.protect_l (hZF : M.Models ZF) {ω V H F g Q A U : M.Domain}
-    (hω : M.IsOmega ω) (run : Cs_run_d I ω V H F g Q) (union : M.IsUnionOf U A)
+theoremₛ Cs_run_d.protect_l (hZF) {ω V H F g Q A U}
+    (hω run) (union : M.IsUnionOf U A)
     (read : ∀ X, M.mem X A ↔ ∃ (i r : M.Domain) (v : Fin 4 → M.Domain),
       M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v 1 = X)
-    {i r : M.Domain} {v : Fin 4 → M.Domain}
-    (hr : M.PairMember I i r g) (rv : Rt_tuple_d v r) :
+    {i r} {v}
+    (hr rv) :
     M.MemberSubset (v 1) U ∧ ∀ x, M.mem x (v 2) → (M.mem x U ↔ M.mem x (v 1)) := by
   have into : M.MemberSubset (v 1) U :=
     fun x hx => (union x).mpr ⟨v 1,(read (v 1)).mpr ⟨i,r,v,hr,rv,rfl⟩,hx⟩
@@ -196,15 +196,13 @@ theorem Cs_run_d.protect_l (hZF : M.Models ZF) {ω V H F g Q A U : M.Domain}
   · exact (run.keep_l I hZF hω ji hs hr sw rv).2.1 x hxY
 
 /-- 保护范围包括整个捕获支撑，所以原见证在最终并壳上仍给同一精确迹。 -/
-theorem Cs_run_d.done_union_l (hZF : M.Models ZF) {ω V H F g Q A U B a : M.Domain}
-    (hω : M.IsOmega ω) (run : Cs_run_d I ω V H F g Q) (union : M.IsUnionOf U A)
-    (read : ∀ X, M.mem X A ↔ ∃ (i r : M.Domain) (v : Fin 4 → M.Domain),
-      M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v 1 = X)
+theoremₛ Cs_run_d.done_union_l (hZF) {ω V H F g Q A U B a}
+    (hω run union read)
     (unionₐ : M.IsUnionOf a B)
     (readₐ : ∀ X, M.mem X B ↔ ∃ (i r : M.Domain) (v : Fin 4 → M.Domain),
       M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v 2 = X)
-    {i r D : M.Domain} {v : Fin 4 → M.Domain}
-    (hr : M.PairMember I i r g) (rv : Rt_tuple_d v r) (done : Cs_done_d D (v 1) (v 2)) :
+    {i r D} {v}
+    (hr rv) (done : Cs_done_d D (v 1) (v 2)) :
     Cs_done_d D U a := by
   obtain_dep ⟨sub,trace⟩ := run.protect_l I hZF hω union read hr rv
   have into : M.MemberSubset (v 2) a :=

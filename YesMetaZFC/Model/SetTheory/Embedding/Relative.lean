@@ -14,7 +14,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 两个完整低层经同一原关系根交换原公式；三个高模型均使用自己的关系。 -/
-theorem smap_peer_l {ω b B R x X S y Y T π σ C₀ C D H K f g : M.Domain}
+theoremₛ smap_peer_l {ω b B R x X S y Y T π σ C₀ C D H K f g}
     (hω : M.IsOmega ω) (mb : Smdl_d I b B R) (mx : Smdl_d I x X S) (my : Smdl_d I y Y T)
     (j : Smap_d I ω b x B X π) (k : Smap_d I ω b y B Y σ)
     (left : Rr_layer_d I C X S H f) (right : Rr_layer_d I D Y T K g)
@@ -40,15 +40,15 @@ theorem smap_peer_l {ω b B R x X S y Y T π σ C₀ C D H K f g : M.Domain}
   exact l.trans (jφ.symm.trans (kφ.trans r.symm))
 
 /-- 全部背景内部自然数的原像由同一数字图给出，两侧程序使用相同数值。 -/
-theorem smap_numeric_peer_l {ω b B R w z x X S y Y T π σ C₀ C D : M.Domain}
-    (hω : M.IsOmega ω) (numbers : Rr_layer_d I ω B R w z) (ext : Rf_ext_d I B R)
+theoremₛ smap_numeric_peer_l {ω b B R w z x X S y Y T π σ C₀ C D}
+    (hω) (numbers : Rr_layer_d I ω B R w z) (ext : Rf_ext_d I B R)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
-    (mb : Smdl_d I b B R) (mx : Smem_d I x X S) (my : Smem_d I y Y T)
-    (j : Smap_d I ω b x B X π) (k : Smap_d I ω b y B Y σ)
+    (mb) (mx : Smem_d I x X S) (my : Smem_d I y Y T)
+    (j k)
     (iC : Rd_entry_d C₀ C π) (iD : Rd_entry_d C₀ D σ)
     (ct : M.TransitiveSet C) (dt : M.TransitiveSet D)
-    (nc : Nonempty {a // M.mem a C}) (nd : Nonempty {a // M.mem a D})
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : Env (rt_model_l C nc) n) (η : Env (rt_model_l D nd) n)
+    (nc nd)
+    {n} (φ hc ρ η)
     (same : ∀ i, (ρ.bound i).val = (η.bound i).val) (low : ∀ i, (ρ.bound i).val = ω ∨ M.mem (ρ.bound i).val ω) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   have jn := numbers.omega_image_mem_l I hZF hω ext mb mx xt j
@@ -69,42 +69,40 @@ theorem smap_numeric_peer_l {ω b B R w z x X S y Y T π σ C₀ C D : M.Domain}
     (fun i => (dg _ _).mpr ⟨(η.bound i).property, rfl⟩)
 
 /-- 两个完整低层实现之间的实际图，由同一原关系边唯一确定。 -/
-theorem Smap_d.layer_map_l {ω b B R u U S π C V H K f g : M.Domain}
-    (hω : M.IsOmega ω) (mb : Smdl_d I b B R) (mu : Smdl_d I u U S)
+theoremₛ Smap_d.layer_map_l {ω b B R u U S π C V H K f g}
+    (hω mb) (mu : Smdl_d I u U S)
     (hj : Smap_d I ω b u B U π) (left : Rr_layer_d I C B R H f) (right : Rr_layer_d I V U S K g)
     (hHK : Rd_entry_d H K π) : ∃ t, M.IsSetInjectionFromTo I t C V ∧ ∀ x y,
       Rd_entry_d x y t ↔ M.mem x C ∧ ∃ a b, Rd_entry_d x a f ∧ Rd_entry_d a b π ∧ Rd_entry_d y b g := by
-  let ρ : Env M 3 := ⟨Fin.cases π (Fin.cases g (fun _ => f)), fun _ => C⟩
-  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE
-    (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))
-      (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 5))))) }
-  have read x y : φ.denote ρ x y ↔ ∃ a b, Rd_entry_d x a f ∧ Rd_entry_d a b π ∧ Rd_entry_d y b g := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  have unique x y z (hy : φ.denote ρ x y) (hz : φ.denote ρ x z) : y = z := by
-    obtain_dep ⟨a, b, ha, hab, hb⟩ := (read x y).mp hy
-    obtain_dep ⟨a', b', ha', hab', hb'⟩ := (read x z).mp hz
-    have ea := left.injection.1.1.2 x a a' ha ha'
-    have eb := hj.1.1.1.2 a b b' hab (ea.symm ▸ hab')
-    exact right.injection.2 y z b hb (eb.symm ▸ hb')
-  obtain_dep ⟨t, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := V) (by
+  obtainₛ t, fn, spec := ⟪x ∈ C ↦ y ∈ V |
+    ∃ a b, Rd_entry_d(x, a, f) ∧ Rd_entry_d(a, b, π) ∧ Rd_entry_d(y, b, g)⟫ using I
+  case total =>
     intro x hx
     obtain_dep ⟨a, ha, hxa⟩ := left.injection.1.2.2 x hx
     obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a ha
     have hb := (hj.relation_l I hZF hω mb mu hab hHK).mp ((left.image a).mpr ⟨x, hx, hxa⟩)
     obtain_dep ⟨y, _, hyb⟩ := (right.image b).mp hb
-    exact ⟨y, (read x y).mpr ⟨a, b, hxa, hab, hyb⟩⟩)
-    (fun x _ y z => unique x y z) (fun x y _ hy =>
-      ((read x y).mp hy).elim fun a ha => ha.elim fun b hb => right.injection.1.input_mem_of_pairMember hb.2.2)
-  refine ⟨t, ⟨fn, ?_⟩, fun x y => (spec x y).trans (and_congr Iff.rfl (read x y))⟩
+    exact ⟨y, ⟨a, b, hxa, hab, hyb⟩⟩
+  case unique =>
+    intro x _ y z hy hz
+    obtain_dep ⟨a, b, ha, hab, hb⟩ := hy
+    obtain_dep ⟨a', b', ha', hab', hb'⟩ := hz
+    have ea := left.injection.1.1.2 x a a' ha ha'
+    have eb := hj.1.1.1.2 a b b' hab (ea.symm ▸ hab')
+    exact right.injection.2 y z b hb (eb.symm ▸ hb')
+  case bound =>
+    exact fun x y _ hy =>
+      hy.elim fun a ha => ha.elim fun b hb => right.injection.1.input_mem_of_pairMember hb.2.2
+  refine ⟨t, ⟨fn, ?_⟩, spec⟩
   intro x y z hx hy
-  obtain_dep ⟨a, b, ha, hab, hb⟩ := (read x z).mp ((spec x z).mp hx).2
-  obtain_dep ⟨a', b', ha', hab', hb'⟩ := (read y z).mp ((spec y z).mp hy).2
+  obtain_dep ⟨a, b, ha, hab, hb⟩ := ((spec x z).mp hx).2
+  obtain_dep ⟨a', b', ha', hab', hb'⟩ := ((spec y z).mp hy).2
   have eb := right.injection.1.1.2 z b b' hb hb'
   have ea := hj.1.2 a a' b hab (eb.symm ▸ hab')
   exact left.injection.2 x y a ha (ea.symm ▸ ha')
 
 /-- 原关系边把完整低层记录传到下一实际低层；两侧高模型都无需传递。 -/
-theorem Smap_d.relative_image_l {ω b B R u U S π C V H K f g : M.Domain}
+theoremₛ Smap_d.relative_image_l {ω b B R u U S π C V H K f g}
     (hω : M.IsOmega ω) (mb : Smdl_d I b B R) (mu : Smdl_d I u U S)
     (hj : Smap_d I ω b u B U π) (left : Rr_layer_d I C B R H f) (right : Rr_layer_d I V U S K g)
     (nc : Nonempty {x // M.mem x C}) (nv : Nonempty {x // M.mem x V}) (hHK : Rd_entry_d H K π)
@@ -136,12 +134,11 @@ theorem Smap_d.relative_image_l {ω b B R u U S π C V H K f g : M.Domain}
     (Fin.cases hHK (fun i => (hv i).2.1))
   exact ⟨η, fun i => ⟨(v i).1.val, (v i).2.1.val, hv i⟩, old.trans (moved.trans new.symm)⟩
 
-theorem Smap_d.reflected_l {ω b B R u U S π C V : M.Domain}
-    (hω : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
-    (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
-    (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) (hCV : Rd_entry_d C V π)
-    {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (reflect : Lr_reflect_d φ V)
-    (ρ : Env (rt_model_l C nc) n) (η : Env M n)
+theoremₛ Smap_d.reflected_l {ω b B R u U S π C V}
+    (hω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
+    (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj ct) (nc : Nonempty {x // M.mem x C}) (hCV : Rd_entry_d C V π)
+    {n} (φ hc) (reflect : Lr_reflect_d φ V)
+    (ρ) (η : Env M n)
     (images : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i) π) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let σ : Env M n := ⟨fun i => (ρ.bound i).val, fun i => (ρ.free i).val⟩

@@ -15,7 +15,7 @@ private set_predicate Cl_prefix_select_d / cl_prefix_select_m (ω β z t C T d E
     (∀ i ∈ ω, ∃ a ∈ β, ∃ p ∈ T, rd_entry0_sat_l(i,a,d) ∧
       rd_entry0_sat_l(a,p,C) ∧ rd_entry0_sat_l(i,p,E))⟫
 
-private theorem cl_prefix_select_delta_l {n} (ω β z t C T d E : Term n) :
+private theoremₛ cl_prefix_select_delta_l {n} (ω β z t C T d E : Term n) :
     (cl_prefix_select_m ω β z t C T d E).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj
     (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
@@ -27,13 +27,13 @@ private theorem cl_prefix_select_delta_l {n} (ω β z t C T d E : Term n) :
 private noncomputable def cl_prefix_select_body_l : Formula 1 8 :=
   cl_prefix_select_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest
 
-private theorem cl_prefix_select_closed_l : cl_prefix_select_body_l.FreeClosed := by
+private theoremₛ cl_prefix_select_closed_l : cl_prefix_select_body_l.FreeClosed := by
   balance [cl_prefix_select_m_freeClosed, Eq.refl]
 
 private noncomputable def cl_prefix_select_form_l : Kh_form_m 5 :=
   .existsE (.existsE (.existsE (Kh_form_m.of_formula_l cl_prefix_select_body_l cl_prefix_select_closed_l)))
 
-private theorem cl_prefix_select_truth_l (ext : Extensional M) {P : M.Domain → Prop} (A : M.Domain)
+private theoremₛ cl_prefix_select_truth_l (ext : Extensional M) {P} (A : M.Domain)
     (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (v : Fin 5 → M.Domain) (own : ∀ j, P (v j)) :
     Kh_truth_d A P cl_prefix_select_form_l v ↔
       ∃ T, P T ∧ ∃ d, P d ∧ ∃ E, P E ∧ Cl_prefix_select_d (v 0) (v 1) (v 2) (v 3) (v 4) T d E := by
@@ -55,8 +55,8 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 任意指定的旧阶段成为子链首项。索引图和条件图同时在原准备行内遗传可数。 -/
-theorem Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
+theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
+    {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
     (limβ : M.IsLimitOrdinal β) (tβ : M.mem t β) (βκ : M.mem β Q.k.val)
     (cH : Kh_counted_in_d Q.D ω C) (cf : M.IsSetFunction I C) (cd : M.IsDomainOf I β C) :
@@ -100,7 +100,7 @@ theorem Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H : M.D
   have cofβ : M.IsCofinalSubset β β := ⟨limβ,fun _ h => h,fun a =>
     ⟨limβ.2.2 a,fun ⟨b,hb,ab⟩ => limβ.1.transitive b hb a ab⟩⟩
   obtain_dep ⟨d,df,dc,dz⟩ := ZF.cc_strict_cofinal_from_l I Z hw cofβ ((hΩ.2 β limβ.1).mp βΩ) tβ
-  obtain_dep ⟨E,ef,er⟩ := ZF.exists_compositionFunction Z I df cf'
+  obtainₛ E, ef, er := ⟪C ∘ d⟫ via df, cf'
   have hdf := kq_function_hmem_l Z hw limΩ wΩ hH (ZF.h_ordinal_l I Z limΩ hH wΩ)
     (ZF.h_ordinal_l I Z limΩ hH βΩ) df
   have hef := kq_function_hmem_l Z hw limΩ wΩ hH (ZF.h_ordinal_l I Z limΩ hH wΩ) hT ef
@@ -151,7 +151,7 @@ private set_predicate Cl_prefix_coord_d / cl_prefix_coord_m (ω E T i h a) in M 
   ⟪∃ p ∈ T, ∃ D ∈ T, ∃ J ∈ T, rd_entry0_sat_l(i,p,E) ∧ rt_tuple0_sat_l(consₛ(D,consₛ(J,constₛ(1,a))),p)
     ∧ Cl_upper_height_d(D,ω,h)⟫
 
-private theorem cl_prefix_coord_delta_l {n} (ω E T i h a : Term n) :
+private theoremₛ cl_prefix_coord_delta_l {n} (ω E T i h a : Term n) :
     (cl_prefix_coord_m ω E T i h a).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
     (.conj (rt_tuple0_delta_l ..) (cl_height0_delta_l ..)))))
@@ -162,7 +162,7 @@ private set_predicate Cl_prefix_unions_d / cl_prefix_unions_m (ω E T δ b) in M
     (∀ x ∈ δ, ∃ i ∈ ω, ∃ h ∈ δ, ∃ a ∈ T, Cl_prefix_coord_d(ω,E,T,i,h,a) ∧ x ∈ h) ∧
     (∀ x ∈ b, ∃ i ∈ ω, ∃ h ∈ δ, ∃ a ∈ T, Cl_prefix_coord_d(ω,E,T,i,h,a) ∧ x ∈ a)⟫
 
-private theorem cl_prefix_unions_delta_l {n} (ω E T δ b : Term n) :
+private theoremₛ cl_prefix_unions_delta_l {n} (ω E T δ b : Term n) :
     (cl_prefix_unions_m ω E T δ b).IsDelta0 :=
   .conj (KP.ord0_delta_l _) <|
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (.conj (cl_prefix_coord_delta_l ..) (.atom ..)))))
@@ -172,14 +172,13 @@ private theorem cl_prefix_unions_delta_l {n} (ω E T δ b : Term n) :
 private noncomputable def cl_prefix_unions_body_l : Formula 1 5 :=
   cl_prefix_unions_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest
 
-private theorem cl_prefix_unions_closed_l : cl_prefix_unions_body_l.FreeClosed := by
+private theoremₛ cl_prefix_unions_closed_l : cl_prefix_unions_body_l.FreeClosed := by
   balance [cl_prefix_unions_m_freeClosed, Eq.refl]
 
 private noncomputable def cl_prefix_unions_form_l : Kh_form_m 2 :=
   .existsE (.existsE (.existsE (Kh_form_m.of_formula_l cl_prefix_unions_body_l cl_prefix_unions_closed_l)))
 
-private theorem cl_prefix_unions_truth_l (k : M.Models KP) {P : M.Domain → Prop} (A : M.Domain)
-    (tr : ∀ x, P x → ∀ y, M.mem y x → P y) (v : Fin 2 → M.Domain) (own : ∀ j, P (v j)) :
+private theoremₛ cl_prefix_unions_truth_l (k : M.Models KP) .. (A tr) (v : Fin 2 → M.Domain) (own : ∀ j, P (v j)) :
     Kh_truth_d A P cl_prefix_unions_form_l v ↔
       ∃ T, P T ∧ ∃ δ, P δ ∧ ∃ b, P b ∧ Cl_prefix_unions_d (v 0) (v 1) T δ b := by
   change (∃ T, P T ∧ ∃ δ, P δ ∧ ∃ b, P b ∧
@@ -194,10 +193,9 @@ private theorem cl_prefix_unions_truth_l (k : M.Models KP) {P : M.Domain → Pro
       (cl_prefix_unions_sat_l k ρ (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest)
 
 /-- 原准备行读回极限行表的精确高度与参数。反射出的坐标由实际根逐项唯一确定。 -/
-theorem Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H)
+theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
+    {v₀} (Q)
+    (wf : WellFounded M.mem) (hw zero hΩ hH)
     (eH : Kh_counted_in_d Q.D ω E) (ef : M.IsSetFunction I E) (ed : M.IsDomainOf I ω E)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (R : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P R) :
@@ -308,12 +306,10 @@ theorem Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H : M.Domain
   exact_pack ⟨δ,b,F,N,J,V,lim,co_counted_below_height_l CM P lim.1 γH,γH,cH,rows,hu,au,archives⟩
 
 /-- 实际原偏序上的任意遗传可数极限初段给出两份精确并。每个未选旧根都有较晚的子链成员。 -/
-theorem Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B R : M.Domain}
-    {v₀ : Fin 29 → M.Domain} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (hH : H_d I Ω H) (ord : Co_pmax_poset_d Z ω Ω z B R)
-    (limβ : M.IsLimitOrdinal β) (βκ : M.mem β Q.k.val) (tp : Rd_entry_d t p C)
-    (cH : Kh_counted_in_d Q.D ω C) (cf : M.IsSetFunction I C) (cd : M.IsDomainOf I β C)
+theoremₛ Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B R}
+    {v₀} (Q wf hw zero hΩ hH) (ord : Co_pmax_poset_d Z ω Ω z B R)
+    (limβ βκ) (tp : Rd_entry_d t p C)
+    (cH cf cd)
     (desc : ∀ {i j p q}, M.mem i j → Rd_entry_d i p C → Rd_entry_d j q C →
       p ≠ q ∧ Rd_entry_d q p R) :
     ∃ E δ a F N J V, Kh_counted_in_d Q.D ω E ∧ M.IsSetFunction I E ∧ M.IsDomainOf I ω E ∧ Rd_entry_d z p E ∧

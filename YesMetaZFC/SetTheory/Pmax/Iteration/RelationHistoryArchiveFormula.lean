@@ -15,7 +15,7 @@ private noncomputable def il_archive_slot_d (H a x : M.Domain) : Option (M.Domai
   | none => Rd_entry_d a x H
   | some (E,k) => ∃ i, M.mem i E ∧ Rd_entry_d i a k ∧ Rd_entry_d i x H
 
-private theorem il_archive_slot_closed_l {d} (H a x : Term d) (c : Option (Term d × Term d))
+private theoremₛ il_archive_slot_closed_l {d} (H a x : Term d) (c : Option (Term d × Term d))
     (hH : H.freeSupport = []) (ha : a.freeSupport = []) (hx : x.freeSupport = [])
     (hc : ∀ E k, c = some (E,k) → E.freeSupport = [] ∧ k.freeSupport = []) :
     (il_archive_slot_m H a x c).FreeClosed := by
@@ -25,8 +25,7 @@ private theorem il_archive_slot_closed_l {d} (H a x : Term d) (c : Option (Term 
     exact ⟨⟨rfl,by simpa using hE⟩,rd_entry0_m_freeClosed _ _ _ rfl (by simpa using ha) (by simpa using hk),
       rd_entry0_m_freeClosed _ _ _ rfl (by simpa using hx) (by simpa using hH)⟩
 
-private theorem il_archive_slot_sat_l (ext : Extensional M) {d} (ρ : Env M d) (H a x : Term d)
-    (c : Option (Term d × Term d)) :
+private theoremₛ il_archive_slot_sat_l (ext : Extensional M) .. (ρ : Env M d) (H a x c) :
     Formula.satisfies ρ (il_archive_slot_m H a x c) ↔
       il_archive_slot_d (H.eval ρ) (a.eval ρ) (x.eval ρ) (c.map (Prod.map (·.eval ρ) (·.eval ρ))) := by
   rcases c with _ | ⟨E,k⟩
@@ -40,9 +39,8 @@ private noncomputable def il_archive_slots_m {d} (H : Term d) (v : Fin 22 → Te
   | [] => .truth
   | q :: qs => .conj (il_archive_slot_m H q.2 (v q.1) c) (il_archive_slots_m H v c qs)
 
-private theorem il_archive_slots_closed_l {d} (H : Term d) (v : Fin 22 → Term d) (c : Option (Term d × Term d))
-    (hH : H.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (qs : List (Fin 22 × Term d))
-    (hc : ∀ E k, c = some (E,k) → E.freeSupport = [] ∧ k.freeSupport = [])
+private theoremₛ il_archive_slots_closed_l .. (H) (v : Fin 22 → Term d) (c hH) (hv : ∀ i, (v i).freeSupport = []) (qs : List (Fin 22 × Term d))
+    (hc)
     (hq : ∀ q ∈ qs, q.2.freeSupport = []) : (il_archive_slots_m H v c qs).FreeClosed := by
   induction qs with
   | nil => trivial
@@ -50,8 +48,7 @@ private theorem il_archive_slots_closed_l {d} (H : Term d) (v : Fin 22 → Term 
     exact ⟨il_archive_slot_closed_l H q.2 (v q.1) c hH (hq q (.head _)) (hv q.1) hc,
       ih (fun q h => hq q (.tail _ h))⟩
 
-private theorem il_archive_slots_sat_l (ext : Extensional M) {d} (ρ : Env M d) (H : Term d)
-    (v : Fin 22 → Term d) (c : Option (Term d × Term d)) (qs : List (Fin 22 × Term d)) :
+private theoremₛ il_archive_slots_sat_l (ext) .. (ρ H v c qs) :
     Formula.satisfies ρ (il_archive_slots_m H v c qs) ↔
       ∀ q ∈ qs, il_archive_slot_d (H.eval ρ) (q.2.eval ρ) ((v q.1).eval ρ)
         (c.map (Prod.map (·.eval ρ) (·.eval ρ))) := by
@@ -68,8 +65,8 @@ private noncomputable def il_archive_values_m {d} (D R H : Term d) (c : Option (
       (c.map (Prod.map (rt_lift_m 23) (rt_lift_m 23)))
       (fixed.map (fun q => (q.1,rt_lift_m 23 q.2)))))
 
-private theorem il_archive_values_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpretation M)
-    {d} (ρ : Env M d) (D R H : Term d) (c : Option (Term d × Term d)) (fixed : List (Fin 22 × Term d)) :
+private theoremₛ il_archive_values_sat_l (ext) (K : kpair_convention_l.Interpretation M)
+    .. (ρ) (D R H : Term d) (c) (fixed : List (Fin 22 × Term d)) :
     Formula.satisfies ρ (il_archive_values_m D R H c fixed) ↔
       ∃ v : Fin 23 → M.Domain, (∀ i, M.mem (v i) (D.eval ρ)) ∧
         Il_bad_number_d K (D.eval ρ) (R.eval ρ) (v (Fin.last 22)) (fun i => v i.castSucc) ∧
@@ -97,7 +94,7 @@ private noncomputable def il_archive_core_m {d} (ω P I J E S : Term d) (fixed :
     (rt_lift_m 4 E) (rt_lift_m 4 S) (.bound 0) (.bound 1) (.bound 2) (.bound 3) none
     (fixed.map (fun q => (q.1,rt_lift_m 4 q.2))))
 
-private theorem il_archive_core_closed_l {d} (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d))
+private theoremₛ il_archive_core_closed_l .. (ω P I J E S : Term d) (fixed)
     (w0 : ω.freeSupport = []) (p0 : P.freeSupport = []) (i0 : I.freeSupport = [])
     (j0 : J.freeSupport = []) (e0 : E.freeSupport = []) (s0 : S.freeSupport = [])
     (atFixed : ∀ q ∈ fixed, q.2.freeSupport = []) : (il_archive_core_m ω P I J E S fixed).FreeClosed := by
@@ -114,8 +111,8 @@ private theorem il_archive_core_closed_l {d} (ω P I J E S : Term d) (fixed : Li
   obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hp
   balance [lift, atFixed]
 
-private theorem il_archive_core_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpretation M)
-    {d} (ρ : Env M d) (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d))
+private theoremₛ il_archive_core_sat_l (ext K)
+    .. (ρ ω P I J E S fixed)
     (inh : ∃ z, M.mem z (ω.eval ρ)) (typed : ∀ q ∈ fixed, M.mem (q.2.eval ρ) (E.eval ρ)) :
     Formula.satisfies ρ (il_archive_core_m ω P I J E S fixed) ↔
       Il_bad_archive_d K (ω.eval ρ) (P.eval ρ) (I.eval ρ) (J.eval ρ) (E.eval ρ) (S.eval ρ)
@@ -159,16 +156,14 @@ private noncomputable def il_archive_inputs_m {d} (E : Term d) : List (Fin 22 ×
   | [] => .truth
   | q :: qs => .conj (.mem q.2 E) (il_archive_inputs_m E qs)
 
-private theorem il_archive_inputs_closed_l {d} (E : Term d) (e0 : E.freeSupport = [])
-    (fixed : List (Fin 22 × Term d)) (atFixed : ∀ q ∈ fixed, q.2.freeSupport = []) :
+private theoremₛ il_archive_inputs_closed_l .. (E e0 fixed atFixed) :
     (il_archive_inputs_m E fixed).FreeClosed := by
   induction fixed with
   | nil => trivial
   | cons q qs ih =>
     exact ⟨⟨atFixed q (.head _),e0⟩,ih (fun q h => atFixed q (.tail _ h))⟩
 
-private theorem il_archive_inputs_sat_l {d} (ρ : Env M d) (E : Term d)
-    (fixed : List (Fin 22 × Term d)) :
+private theoremₛ il_archive_inputs_sat_l .. (ρ E fixed) :
     Formula.satisfies ρ (il_archive_inputs_m E fixed) ↔ ∀ q ∈ fixed, M.mem (q.2.eval ρ) (E.eval ρ) := by
   induction fixed with
   | nil => simp only [il_archive_inputs_m,Formula.satisfies_truth_iff,List.not_mem_nil,forall_false,implies_true]
@@ -181,15 +176,12 @@ noncomputable def il_archive_m {d} (ω P I J E S : Term d) (fixed : List (Fin 22
   .conj (Formula.existsMem ω .truth) (.conj (il_archive_inputs_m E fixed)
     (il_archive_core_m ω P I J E S fixed))
 
-theorem il_archive_closed_l {d} (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d))
-    (w0 : ω.freeSupport = []) (p0 : P.freeSupport = []) (i0 : I.freeSupport = [])
-    (j0 : J.freeSupport = []) (e0 : E.freeSupport = []) (s0 : S.freeSupport = [])
-    (atFixed : ∀ q ∈ fixed, q.2.freeSupport = []) : (il_archive_m ω P I J E S fixed).FreeClosed :=
+theoremₛ il_archive_closed_l .. (ω P I J E S fixed w0 p0 i0 j0 e0 s0 atFixed) : (il_archive_m ω P I J E S fixed).FreeClosed :=
   ⟨⟨⟨rfl,by simpa using w0⟩,trivial⟩,il_archive_inputs_closed_l E e0 fixed atFixed,
     il_archive_core_closed_l ω P I J E S fixed w0 p0 i0 j0 e0 s0 atFixed⟩
 
-theorem il_archive_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpretation M)
-    {d} (ρ : Env M d) (ω P I J E S : Term d) (fixed : List (Fin 22 × Term d)) :
+theoremₛ il_archive_sat_l (ext K)
+    .. (ρ ω P I J E S fixed) :
     Formula.satisfies ρ (il_archive_m ω P I J E S fixed) ↔
       (∃ z, M.mem z (ω.eval ρ)) ∧
         ∃ typed : ∀ q ∈ fixed, M.mem (q.2.eval ρ) (E.eval ρ),
@@ -222,7 +214,7 @@ private noncomputable def il_param_body_m {d} (ω P θ A : Term d) (want : List 
 noncomputable def il_param_archive_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d)) : Formula 1 d :=
   .conj (Formula.existsMem ω .truth) (rt_exists_m 10 (il_param_body_m ω P θ A want))
 
-theorem il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d))
+theoremₛ il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d))
     (hw : ω.freeSupport = []) (hp : P.freeSupport = []) (ht : θ.freeSupport = [])
     (ha : A.freeSupport = []) (fixed : ∀ q ∈ want, q.2.freeSupport = []) :
     (il_param_archive_m ω P θ A want).FreeClosed := by
@@ -243,8 +235,8 @@ theorem il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 
   obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hx
   balance [lift, fixed]
 
-theorem il_param_archive_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpretation M)
-    {d} (ρ : Env M d) (ω P θ A : Term d) (want : List (Fin 22 × Term d)) :
+theoremₛ il_param_archive_sat_l (ext K)
+    .. (ρ ω P θ A want) :
     Formula.satisfies ρ (il_param_archive_m ω P θ A want) ↔
       (∃ z, M.mem z (ω.eval ρ)) ∧
         Il_param_archive_d K (ω.eval ρ) (P.eval ρ) (θ.eval ρ) (A.eval ρ)

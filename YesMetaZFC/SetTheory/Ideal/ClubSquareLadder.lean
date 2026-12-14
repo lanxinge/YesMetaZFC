@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- 在极限序数处，小共尾性与共尾度严格小于指定基数一致。 -/
-theorem oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
+theoremₛ oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
     (ko : M.IsOrdinal κ) (cf : M.IsCofinality I η α) :
     Oc_short_ordinal_d I κ α ↔ M.mem η κ := by
   let h := ZFC.models_zf_l Z
@@ -33,7 +33,7 @@ theorem oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
         ⟨lim.2.1.imp fun _ h => ⟨h,h⟩,fun x hx => (lim.2.2 x hx).imp fun _ h => ⟨h.1,h.2,h.1⟩⟩).elim
     · obtain ⟨δ,dc,g,gb⟩ := ZFC.cardinal_rep_l I Z U
       obtain ⟨j,ji⟩ := count
-      obtain ⟨k,ki⟩ := ZF.exists_compositionInjection h I gb.1 ji
+      obtainₛ k, ki := ⟪j ∘ g⟫ via gb.1, ji
       have d_a : δ = a ∨ M.mem δ a :=
         (KP.ordinal_trichotomy_l kp dc.1 (ko.mem ak)).elim Or.inl (fun hb =>
           Or.inr (hb.resolve_right (fun ad => ZF.cardinal_not_le_member_l I h dc ad ⟨k,ki⟩)))
@@ -46,7 +46,7 @@ theorem oc_short_limit_cf_l (Z : M.Models ZFC) {κ α η}
       exact (cf.eq_or_mem_of_cofinalFunctionRange h I dc ga rr co).elim (fun eq => eq.symm ▸ dk)
         (ko.transitive δ dk η)
   · intro hη
-    obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction h I fc.isSetFunctionFromTo.1 fc.isSetFunctionFromTo.2.1
+    obtainₛ R, rr := ⟪ranₛ(f)⟫ via fc.isSetFunctionFromTo
     have co := fc.range_isCofinalSubset h.1 rr
     exact Or.inr (Or.inr ⟨R,co.2.1,(fun x hx => (co.2.2 x).mp hx),η,hη,
       range_size fc.isSetFunctionFromTo rr cf.isCardinal.1⟩)
@@ -55,9 +55,9 @@ private set_predicate Oc_has_omega_cf_d / oc_has_omega_cf_m (ω W x) in M using 
   ⟪x ∈ W ∧ Formula.satisfies_isCofinality_iff(ω,x)⟫
 
 /-- 取非极限项共尾度为 ω 的正规列。极限项的值也在 T 内。 -/
-theorem oc_shelah_ladder_l (Z : M.Models ZFC) {ω κ ν α η T W}
-    (hw : M.IsOmega ω) (wk : M.mem ω κ) (ko : M.IsOrdinal κ) (no : M.IsOrdinal ν) (αν : M.mem α ν)
-    (cf : M.IsCofinality I η α) (hk : M.MemberSubset η κ) (Tt : Oc_small_ordinals_d I κ ν T)
+theoremₛ oc_shelah_ladder_l (Z) {ω κ ν α η T W}
+    (hw : M.IsOmega ω) (wk : M.mem ω κ) (ko) (no : M.IsOrdinal ν) (αν : M.mem α ν)
+    (cf) (hk : M.MemberSubset η κ) (Tt : Oc_small_ordinals_d I κ ν T)
     (closed : Oc_closed_d α W)
     (dense : ∀ x, M.mem x α → ∃ y, M.mem y W ∧ M.mem x y ∧ M.IsCofinality I ω y) :
     ∃ f R, M.IsCofinalOrdinalSequence I f η α ∧ M.IsContinuousOrdinalSequence I f η ∧
@@ -68,15 +68,11 @@ theorem oc_shelah_ladder_l (Z : M.Models ZFC) {ω κ ν α η T W}
         (χ = η ∨ ¬ M.IsLimitOrdinal j) → ¬ Oc_shelah_exception_d I ω χ b := by
   let h := ZFC.models_zf_l Z
   let ao := no.mem αν
-  let φ : UnarySchema 2 := {code := closedₛ (oc_has_omega_cf_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push W
-  have sat x : φ.denote ρ x ↔ Oc_has_omega_cf_d I ω W x := readₛ oc_has_omega_cf_sat_l I h.1 ..
-  obtain ⟨S,ss⟩ := ZF.separation_exists_d h φ ρ α
-  have view x := (ss x).trans (and_congr_right fun _ => sat x)
+  obtainₛ S, view := ⟪x ∈ α | Oc_has_omega_cf_d(ω, W, x)⟫ using I
   obtain ⟨f,fc,norm,select⟩ := ZF.cf_normal_cofinal_l I h cf (fun x hx => ((view x).mp hx).1)
     (fun x xa => (dense x xa).imp fun y hy => ⟨(view y).mpr ⟨closed.1 y hy.1,hy.1,hy.2.2⟩,hy.2.1⟩)
   let ff := fc.isSetFunctionFromTo
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction h I ff.1 ff.2.1
+  obtainₛ R, rr := ⟪ranₛ(f)⟫
   have cb := oc_normal_range_club_l I h fc norm rr
   refine ⟨f,R,fc,norm,rr,cb,?_,oc_normal_range_subset_l I h fc norm rr closed
     (fun i x ix non => ((view x).mp (select i x ix non)).2.1),?_,

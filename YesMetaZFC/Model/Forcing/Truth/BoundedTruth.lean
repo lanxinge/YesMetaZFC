@@ -20,22 +20,22 @@ variable (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep_schema_d M)
 variable (g : Generic_d M B R z U)
 local_alias "W" => Fb_code_d M B R z S F
 
-private theorem fb_defined_l {n} (C : Formula 1 (n+6)) (c : C.FreeClosed) (ρ : Env M n) :
+private theoremₛ fb_defined_l {n} (C : Formula 1 (n+6)) (c : C.FreeClosed) (ρ : Env M n) :
     Defined_d M (W C ρ) :=
   let η := ((((ρ.push S).push F).push B).push R).push z
   ⟨n+5, ⟨closedₛ[c] C⟩, η, fun p => UnarySchema.read_open C c η p⟩
 
 include O kp sep g in
-private theorem fb_eval_neg_l {n} {C : Formula 1 (n+6)} {ρ : Env M n} {A : Prop}
-    (c : C.FreeClosed) (h : Eval_d M B R z U (W C ρ) A) :
+private theoremₛ fb_eval_neg_l .. {C} {ρ} {A}
+    (c) (h : Eval_d M B R z U (W C ρ) A) :
     Eval_d M B R z U (W (fb_neg_m C) ρ) (¬ A) := by
   have e := funext fun p => propext (fb_code_neg_l kp.1 C ρ (p := p) (B := B) (R := R) (z := z) (S := S) (F := F))
   rw [e]
   balance [eval_neg_sep_l, fb_defined_l, kp.1]
 
 include g in
-private theorem fb_eval_conj_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T : Prop}
-    (h : Eval_d M B R z U (W C ρ) A) (k : Eval_d M B R z U (W D ρ) T) :
+private theoremₛ fb_eval_conj_l .. {C D} {ρ} {A T}
+    (h) (k : Eval_d M B R z U (W D ρ) T) :
     Eval_d M B R z U (W (.conj C D) ρ) (A ∧ T) := by
   have e : W (.conj C D) ρ = fun p => W C ρ p ∧ W D ρ p :=
     funext fun _ => propext (Formula.satisfies_conj_iff _ _ _)
@@ -43,9 +43,9 @@ private theorem fb_eval_conj_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T :
   balance [eval_conj_l]
 
 include O kp sep g in
-private theorem fb_eval_imp_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T : Prop}
-    (c : C.FreeClosed) (d : D.FreeClosed)
-    (h : Eval_d M B R z U (W C ρ) A) (k : Eval_d M B R z U (W D ρ) T) :
+private theoremₛ fb_eval_imp_l .. {C D} {ρ} {A T}
+    (c) (d : D.FreeClosed)
+    (h k) :
     Eval_d M B R z U (W (fb_imp_m C D) ρ) (A → T) := by
   have cd : (Definitional.Formula.conj C (fb_neg_m D)).FreeClosed := ⟨c,fb_neg_m_freeClosed _ d⟩
   apply eval_congr_l (fb_eval_neg_l O kp sep g cd
@@ -63,7 +63,7 @@ private noncomputable def fb_value_l (t : M.Domain) (x : (E).Domain) : Prop :=
 local_alias "V" => fb_value_l avail
 
 include O kp sep g wf like supp in
-private theorem fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (E).Domain → Prop}
+private theoremₛ fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (E).Domain → Prop}
     (c : C.FreeClosed)
     (h : ∀ t (x : (E).Domain), V t x → Eval_d M B R z U (W C (ρ.push t)) (A x)) :
     Eval_d M B R z U (W (fb_all_m C) ρ) (∀ x, A x) := by
@@ -100,7 +100,7 @@ private theorem fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (E).
     exact ⟨x,vx,h x⟩
 
 include O kp sep g wf supp table in
-private theorem fb_eval_mem_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n} (v : Val_env_d V ρ η) :
+private theoremₛ fb_eval_mem_l {n} (s t : Term n) {ρ} {η} (v : Val_env_d V ρ η) :
     Eval_d M B R z U (W (fb_atom_mem_m s t) ρ) ((E).mem (s.eval η) (t.eval η)) := by
   have e p := (fb_code_mem_l kp.1 (B := B) (R := R) (z := z) (S := S) (F := F) (p := p) ρ s t).trans
     (fb_mem_read_l M kp sep wf supp table (v s).1 (v t).1)
@@ -108,7 +108,7 @@ private theorem fb_eval_mem_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n} (
   exact ⟨regular_mem_l O _ _,val_mem_forcing_l O kp sep g (v s).2 (v t).2⟩
 
 include O kp sep g wf supp table in
-private theorem fb_eval_eq_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n} (v : Val_env_d V ρ η) :
+private theoremₛ fb_eval_eq_l .. (s t) (v) :
     Eval_d M B R z U (W (fb_atom_eq_m s t) ρ) (s.eval η = t.eval η) := by
   have e p := (fb_code_eq_l kp.1 (B := B) (R := R) (z := z) (S := S) (F := F) (p := p) ρ s t).trans
     ((and_congr_right fun pB => fb_eq_table_read_l M kp sep wf supp table (v s).1 (v t).1 pB).trans
@@ -117,16 +117,16 @@ private theorem fb_eval_eq_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n} (v
   exact ⟨regular_eq_weak_l O kp sep ⟨S,(v s).1,supp⟩ ⟨S,(v t).1,supp⟩,
     (val_eq_forcing_l O kp sep g (v s).2 (v t).2).trans ⟨Subtype.ext,congrArg Subtype.val⟩⟩
 
-private theorem fb_push_l {n} {ρ : Env M n} {η : Env E n} (v : Val_env_d V ρ η)
-    {s : M.Domain} {x : (E).Domain} (sx : V s x) : Val_env_d V (ρ.push s) (η.push x) := by
+private theoremₛ fb_push_l .. {ρ} {η} (v)
+    {s} {x} (sx : V s x) : Val_env_d V (ρ.push s) (η.push x) := by
   intro t
   cases t with
   | bound i => exact Fin.cases sx (fun i => v (.bound i)) i
   | free i => exact v (.free i)
 
 include O kp sep g wf like supp table in
-private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.FreeClosed)
-    (ρ : Env M n) (η : Env E n) (v : Val_env_d V ρ η) :
+private theoremₛ fb_eval_l (ext : Extensional E) .. (C : Formula 1 n) (c : C.FreeClosed)
+    (ρ) (η : Env E n) (v) :
     Eval_d M B R z U (W (fb_code_m C) ρ) (Formula.satisfies η C) := by
   induction C <;> simp only [Definitional.Formula.FreeClosed] at c
   case falsum =>
@@ -196,7 +196,7 @@ private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.Fre
 end Eval
 
 /-- 支撑对取值传递封闭，故同一个有界真值证书可在全部实际名称的扩张中求值。 -/
-theorem fb_delta_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ fb_delta_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep_schema_d M)
     (g : Generic_d M B R z U) (wf : _root_.WellFounded M.mem) (like : Setlike_d.{u,v} M)
     (empty : ∃ t, Name_d M B t) (supp : Supp_d M B S) (tab : Fb_eq_table_d M B R z S F)
     {n} (C : Formula 1 n) (c : C.FreeClosed) (d : C.IsDelta0)

@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 传递种子中的低秩集合可以同时保留在一个受种子大小控制的可迭代低部中。 -/
-theorem Dj_iterable_d.lower_hull_l (Z : M.Models ZFC) {ω μ D X U S r V : M.Domain}
+theoremₛ Dj_iterable_d.lower_hull_l (Z : M.Models ZFC) {ω μ D X U S r V}
     (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω μ)
     (it : Dj_iterable_d (ZF.modelsKP (ZFC.models_zf_l Z)) D X U)
     (tr : M.TransitiveSet S) (sub : M.MemberSubset S X)

@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
-private theorem td_recode_inverse_l {n P Q f g b q : M.Domain}
+private theoremₛ td_recode_inverse_l {n P Q f g b q}
     (ff : M.IsSetInjectionFromTo I f P Q)
     (inv : ∀ v u, Rd_entry_d v u g ↔ Rd_entry_d u v f)
     (fb : M.IsSetFunctionFromTo I b n P) (fq : M.IsSetFunctionFromTo I q n Q)
@@ -23,11 +23,11 @@ private theorem td_recode_inverse_l {n P Q f g b q : M.Domain}
     exact ff.2 u' u v uv ((inv v u).mp vu) ▸ iu'
 
 /-- 沿实际字母双射取树的像，在原词域上给出精确回拉方程。 -/
-theorem td_fiber_tree_image_l {ω P Q f H J T : M.Domain}
+theoremₛ td_fiber_tree_image_l {ω P Q f H J T}
     (space : Fseq_space_d I ω P H) (words : Fseq_space_d I ω Q J) (tree : Tree_d H T)
     (bij : M.IsSetBijectionFromTo I f P Q) :
     ∃ S, Tree_d J S ∧ Tr_pull_d I f H S T := by
-  obtain_dep ⟨g,ig,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  obtainₛ g, ig, inv := ⟪invₛ(f)⟫ via bij
   obtain_dep ⟨S,pull⟩ := tr_pull_exists_l I Z g J T
   refine ⟨S,pull.tree_l I Z ig.1.1 words space tree,fun b => ⟨?_,?_⟩⟩
   · intro bt
@@ -44,12 +44,12 @@ theorem td_fiber_tree_image_l {ω P Q f H J T : M.Domain}
     exact qb'.unique_l I Z.1 qb ▸ bt
 
 /-- 字母重括号保留同步词的实数列。 -/
-private theorem td_fiber_left_l {ω L V Y Q f b q w a x h k : M.Domain}
+private theoremₛ td_fiber_left_l {ω L V Y Q f b q w a x h k}
     (read : ∀ u v, Rd_entry_d u v f → ∃ i j c l r,
       KPair_d M l i j ∧ KPair_d M u l c ∧ KPair_d M r j c ∧ KPair_d M v i r)
     (fq : M.IsSetFunctionFromTo I q ω Q) (fw : M.IsSetFunctionFromTo I w ω V)
     (aux : M.IsCartesianProduct I Y L ω) (letters : M.IsCartesianProduct I V ω Y)
-    (rec : Fseq_recode_d I f b q) (zip : Td_zip_d w a b)
+    (rec) (zip : Td_zip_d w a b)
     (cols : Td_sync_columns_d Z ω L w x h k) :
     M.IsLeftFunctionProjection I x q ω ω := by
   have left {n p} (np : Rd_entry_d n p q) : ∃ i j, Rd_entry_d n i x ∧ KPair_d M p i j := by
@@ -72,15 +72,13 @@ private theorem td_fiber_left_l {ω L V Y Q f b q w a x h k : M.Domain}
 
 /-- 把同一实际纤维积重括号，得到以实数为第一坐标的通常投影。
     该投影等价于存在原同步枝，其标记所选的下降塔可数完备。 -/
-theorem Td_fiber_product_d.projection_l
-    {ω o V Y H F₀ T G Gₘ U₀ P H' T' A Q J S f x : M.Domain}
-    {μ : Td_mark_context_m M} {p : Td_sync_tables_m M}
+theoremₛ Td_fiber_product_d.projection_l
+    {ω o V Y H F₀ T G Gₘ U₀ P H' T' A Q J S f x}
+    {μ} {p}
     (prod : Td_fiber_product_d Z ω o μ.Y V Y H F₀ T G Gₘ U₀ P H' T')
     (sync : Td_sync_tree_d Z ω μ p A V F₀ T) (hw : M.IsOmega ω)
     (pair : M.IsCartesianProduct I P V Y) (space : Fseq_space_d I ω P H')
-    (words : Fseq_space_d I ω Q J) (bij : M.IsSetBijectionFromTo I f P Q)
-    (read : ∀ u v, Rd_entry_d u v f → ∃ i j c l r,
-      KPair_d M l i j ∧ KPair_d M u l c ∧ KPair_d M r j c ∧ KPair_d M v i r)
+    (words bij read)
     (pull : Tr_pull_d I f H' S T')
     : Tp_projection_d I ω ω Q J S x ↔
       ∃ w h k, M.IsSetFunctionFromTo I w ω V ∧ Branch_d F₀ T w ∧
@@ -88,7 +86,7 @@ theorem Td_fiber_product_d.projection_l
   let kp := ZF.modelsKP Z
   constructor
   · rintro ⟨q,fq,path,real⟩
-    obtain_dep ⟨g,ig,inverse⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+    obtainₛ g, ig, inverse := ⟪invₛ(f)⟫ via bij
     obtain_dep ⟨b,fb,qb⟩ := ZF.fseq_compose_l I Z ig.1.1 fq
     have bq := td_recode_inverse_l Z ig.1 (fun u v => (inverse v u).symm) fq fb qb
     have bp := (pull.branch_l I Z hw bij.1.1 space words fb bq).mpr path

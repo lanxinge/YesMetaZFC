@@ -20,7 +20,7 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
-private theorem formula_open_bound_scope
+private theoremₛ formula_open_bound_scope
     (depth replacement source target : SetOpenTerm [])
     (hReplacement : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_codeₘ(replacement))
@@ -35,9 +35,9 @@ private theorem formula_open_bound_scope
         depth (numₘ(0)) replacement source target := by
   derive_prop
 
-private theorem quote_hilbert_open_bound_last_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ} {introduced : σ.SortSymbol}
+private theoremₛ quote_hilbert_open_bound_last_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext} {introduced}
     (replacement : Term σ [] free introduced)
     (formula : Formula σ (prefixContext ++ [introduced]) free)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -78,10 +78,10 @@ private theorem quote_hilbert_open_bound_last_of_shape
   · balance [formula_open_bound_scope]
   · exact hShape
 
-private theorem quote_hilbert_neg_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ} {introduced : σ.SortSymbol}
-    (replacement : Term σ [] free introduced)
+private theoremₛ quote_hilbert_neg_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free prefixContext} {introduced}
+    (replacement)
     (body : Formula σ (prefixContext ++ [introduced]) free)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -114,10 +114,10 @@ private theorem quote_hilbert_neg_open_bound_last
         (Formula.instantiateLastBound prefixContext replacement body) :
         SetOpenTerm []) hBody
 
-private theorem quote_hilbert_imp_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ} {introduced : σ.SortSymbol}
-    (replacement : Term σ [] free introduced)
+private theoremₛ quote_hilbert_imp_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free prefixContext} {introduced}
+    (replacement)
     (left right : Formula σ (prefixContext ++ [introduced]) free)
     (hLeft : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -164,11 +164,11 @@ private theorem quote_hilbert_imp_open_bound_last
         (Formula.instantiateLastBound prefixContext replacement right) :
         SetOpenTerm []) hLeft hRight
 
-private theorem quote_hilbert_all_open_bound_last
+private theoremₛ quote_hilbert_all_open_bound_last
     {σ : Signature} [QuotationNumbering σ]
     {free prefixContext : SortContext σ}
     {introduced quantified : σ.SortSymbol}
-    (replacement : Term σ [] free introduced)
+    (replacement)
     (body : Formula σ
       (quantified :: (prefixContext ++ [introduced])) free)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -205,10 +205,10 @@ private theorem quote_hilbert_all_open_bound_last
           (quantified :: prefixContext) replacement body) :
         SetOpenTerm []) hBody
 
-private theorem quote_hilbert_relation_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ} {introduced : σ.SortSymbol}
-    (replacement : Term σ [] free introduced)
+private theoremₛ quote_hilbert_relation_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free prefixContext} {introduced}
+    (replacement)
     (relation : σ.RelSymbol)
     (arguments : Arguments σ (prefixContext ++ [introduced]) free
       (σ.relDomain relation)) :
@@ -341,11 +341,11 @@ private theorem quote_hilbert_relation_open_bound_last
           (QuotationNumbering.relation_number relation))
         (quote_arguments_open_bound_last replacement arguments)
 
-private theorem quote_hilbert_equality_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {introduced sort : σ.SortSymbol}
-    (replacement : Term σ [] free introduced)
+private theoremₛ quote_hilbert_equality_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {introduced sort}
+    (replacement)
     (left right : Term σ (prefixContext ++ [introduced]) free sort) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -379,11 +379,10 @@ private theorem quote_hilbert_equality_open_bound_last
       (quote_term_open_bound_last replacement right)
 
 /-- Hilbert 公式 quotation 与 bound 尾槽闭项实例化交换。 -/
-theorem quote_hilbert_open_bound_last
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ} {introduced : σ.SortSymbol}
-    (replacement : Term σ [] free introduced)
-    (formula : Formula σ (prefixContext ++ [introduced]) free) :
+theoremₛ quote_hilbert_open_bound_last
+    {σ} [QuotationNumbering σ]
+    {free prefixContext} {introduced}
+    (replacement formula) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,
@@ -433,9 +432,9 @@ theorem quote_hilbert_open_bound_last
   simpa only [Formula.instantiateLastBound, ← Formula.hilbertize_substitute, quote_hilbert_hilbertize] using h
 
 /-- 公共公式 quotation 实现规范的 bound 顶槽打开。 -/
-theorem quote_formula_open_bound
-    {σ : Signature} [QuotationNumbering σ]
-    {free : SortContext σ} {sort : σ.SortSymbol}
+theoremₛ quote_formula_open_bound
+    {σ} [QuotationNumbering σ]
+    {free} {sort}
     (replacement : Term σ [] free sort)
     (formula : Formula σ [sort] free) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]

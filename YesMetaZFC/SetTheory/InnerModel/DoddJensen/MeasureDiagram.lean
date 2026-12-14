@@ -10,7 +10,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_diagram_root_l (Z : M.Models ZF) {z D X U : M.Domain}
+theoremₛ dj_diagram_root_l (Z : M.Models ZF) {z D X U}
     (zero : ∀ x, ¬ M.mem x z) (stage : Dj_stage_d D X U) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ β L Q G K c A R e, M.SuccessorOf β z ∧ Dj_lim_diagram_d I β L Q G K ∧
@@ -43,7 +43,7 @@ theorem dj_diagram_root_l (Z : M.Models ZF) {z D X U : M.Domain}
   exact ⟨β, L, Q, G, K, c, A, R, e, hb, chart, model, (qs z c).mpr (.inr ⟨rfl, rfl⟩),
     (ks z D).mpr (.inr ⟨rfl, rfl⟩), (gs z z e).mpr (.inr ⟨rfl, .inl ⟨rfl, rfl⟩⟩), es⟩
 
-theorem dj_diagram_successor_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y V e : M.Domain}
+theoremₛ dj_diagram_successor_l (Z) {α L Q G K ξ a X U c A R b Y V e}
     (old : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K) (hα : M.SuccessorOf α ξ)
     (ia : Rd_entry_d ξ a K) (ic : Rd_entry_d ξ c Q) (src : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R)
     (stage : Dj_stage_d a X U) (succ : Dj_succ_d a X U b Y V e) :
@@ -65,8 +65,8 @@ theorem dj_diagram_successor_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y 
   obtain_dep ⟨β, L', Q', G', K', j, hβ, chart, qs, ks, gs, _⟩ := dj_diagram_append_l Z old st cut target col
   exact ⟨β, L', Q', G', K', P, d, S, j, hβ, chart, st, ⟨cut, target⟩, last, qs, ks, gs⟩
 
-theorem dj_diagram_limit_l (Z : M.Models ZF) {α L Q G K b Y V P : M.Domain}
-    (old : Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K) (lim : M.IsLimitOrdinal α)
+theoremₛ dj_diagram_limit_l (Z) {α L Q G K b Y V P}
+    (old) (lim : M.IsLimitOrdinal α)
     (succ : Dj_limit_succ_d α L Q G K b Y V P) :
     let I := kp_pair_l (ZF.modelsKP Z)
     ∃ β L' Q' G' K' d S e, M.SuccessorOf β α ∧ Dj_lim_diagram_d I β L' Q' G' K' ∧

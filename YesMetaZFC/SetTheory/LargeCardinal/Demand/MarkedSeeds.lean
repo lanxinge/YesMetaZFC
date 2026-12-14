@@ -36,33 +36,21 @@ structure Td_seed_table_d (D e F θ S A J : M.Domain) (μ : Td_mark_context_m M)
     ∃ n l B f, M.SuccessorOf l n ∧ Fn0_d l μ.Y s ∧ KPair_d M w B f ∧ Td_seed_fiber_d D e F θ s n B f
 
 /-- 一次在所有非空合法词上生成真实种子函数表，空纤维也由精确分离给出。 -/
-theorem Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D A' F θ e P : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
+    {ω o c X C V A π z W α t L' D A' F θ e P} {μ}
     (d : Td_bad_descents_d Z ω L' D A' F θ μ) (bad : Td_bad_marks_d Z ω L' D μ)
     (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
     (empty : ∀ x, ¬ M.mem x o) (code : M.IsSetInjectionFromTo I e D P) :
     ∃ S A₀ J, Td_seed_table_d Z D e F θ S A₀ J μ := by
   let kp := ZF.modelsKP Z
-  let ρ : Env M 1 := ⟨fun _ => μ.Y, fun _ => μ.Y⟩
-  let φ : UnarySchema 1 := { code := closedₛ td_seed_word_m (.bound 1) .newest }
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d Z φ ρ μ.T
-  have domain s : M.mem s S ↔ M.mem s μ.T ∧
-      ∃ n l, M.SuccessorOf l n ∧ Fn0_d l μ.Y s :=
-    (sep s).trans (and_congr_right (fun _ => readₛ td_seed_word_sat_l Z ..))
+  obtainₛ S, domain := ⟪s ∈ μ.T | ∃ n l, Formula.satisfies_isSuccessor_iff(l, n) ∧ Fn0_d(l, ⌜μ.Y⌝ₛ, s)⟫
   have fiber (s n l : M.Domain) (hf : Fn0_d l μ.Y s) (nl : M.SuccessorOf l n) :
       ∃ B f, Td_seed_fiber_d D e F θ s n B f := by
     let fs := fn0_function_l kp hf
-    let ψ : UnarySchema 3 := { code := closedₛ td_fiber_index_m (.bound 3) (.bound 2) (.bound 1) .newest }
-    let η : Env M 3 := ⟨fun i => [s,e,D].get i,fun _ => s⟩
-    obtain_dep ⟨B,split⟩ := ZF.separation_exists_d Z ψ η P
+    obtainₛ B, split := ⟪r ∈ P | Td_fiber_index_d(D, e, s, r)⟫
     have idx r : M.mem r B ↔ Td_fiber_index_d D e s r := by
-      have sat : ψ.denote η r ↔ Td_fiber_index_d D e s r := readₛ td_fiber_index_sat_l Z ..
-      exact ((split r).trans (and_congr_right fun _ => sat)).trans
+      exact (split r).trans
         ⟨And.right,fun h => h.elim fun k hk => ⟨code.1.output_mem_of_pairMember hk.2.2,h⟩⟩
-    let χ : BinarySchema 5 := { code := closedₛ (td_fiber_value_m
-      (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
-    let ξ : Env M 5 := ⟨fun i => [n,s,F,e,D].get i,fun _ => s⟩
-    have sat r x : χ.denote ξ r x ↔ Td_fiber_value_d D e F s n r x := readₛ td_fiber_value_sat_l Z ..
     have value {h a v q i : M.Domain} (hh : M.mem h D) (sh : M.MemberSubset s h)
         (ha : Rd_entry_d h a F) (nv : Rd_entry_d n v s) (vi : KPair_d M v q i) :
         M.IsSetFunction I a ∧ (∃ x, Rd_entry_d i x a) ∧ ∀ x, Rd_entry_d i x a → M.mem x θ := by
@@ -77,28 +65,31 @@ theorem Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
       obtain_dep ⟨A,g⟩ := desc.1
       let fn := fn0_function_l kp g
       exact ⟨fn.1,(fn.2.2 i ib).imp fun x hx => hx.2,bound i⟩
-    obtain_dep ⟨f,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I χ ξ (source := B) (target := θ)
-      (fun r hr => by
-        obtain_dep ⟨h,hh,sh,hr'⟩ := (idx r).mp hr
-        obtain_dep ⟨a,_,ha⟩ := d.function.2.2 h hh
-        obtain_dep ⟨v,hv,nv⟩ := fs.2.2 n nl.predecessor_mem
-        have alphabet : M.IsCartesianProduct I μ.Y μ.F ω := p.time ▸ p.tree.alphabet
-        obtain_dep ⟨q,_,i,_,vi⟩ := (alphabet v).mp hv
-        obtain_dep ⟨x,ix⟩ := (value hh sh ha nv vi).2.1
-        exact ⟨x,(sat r x).mpr ⟨h,a,v,q,i,hh,sh,hr',ha,nv,vi,ix⟩⟩)
-      (fun r _ x y hx hy => by
-        obtain_dep ⟨h,a,v,q,i,hh,sh,hr,ha,nv,vi,ix⟩ := (sat r x).mp hx
-        obtain_dep ⟨h',a',v',q',i',_,_,hr',ha',nv',vi',iy⟩ := (sat r y).mp hy
-        obtain rfl := code.2 h h' r hr hr'
-        obtain rfl := d.function.1.2 h a a' ha ha'
-        obtain rfl := fs.1.2 n v v' nv nv'
-        obtain ⟨rfl,rfl⟩ := kpair_injective_l M vi vi'
-        exact (value hh sh ha nv vi).1.2 i x y ix iy)
-      (fun r x _ hx => by
-        obtain_dep ⟨h,a,v,q,i,hh,sh,_,ha,nv,vi,ix⟩ := (sat r x).mp hx
-        exact (value hh sh ha nv vi).2.2 x ix)
+    obtainₛ f, fn, rows := ⟪r ∈ B ↦ x ∈ θ | Td_fiber_value_d(D, e, F, s, n, r, x)⟫ using I
+    case total =>
+      intro r hr
+      obtain_dep ⟨h,hh,sh,hr'⟩ := (idx r).mp hr
+      obtain_dep ⟨a,_,ha⟩ := d.function.2.2 h hh
+      obtain_dep ⟨v,hv,nv⟩ := fs.2.2 n nl.predecessor_mem
+      have alphabet : M.IsCartesianProduct I μ.Y μ.F ω := p.time ▸ p.tree.alphabet
+      obtain_dep ⟨q,_,i,_,vi⟩ := (alphabet v).mp hv
+      obtain_dep ⟨x,ix⟩ := (value hh sh ha nv vi).2.1
+      exact ⟨x,⟨h,a,v,q,i,hh,sh,hr',ha,nv,vi,ix⟩⟩
+    case unique =>
+      intro r _ x y hx hy
+      obtain_dep ⟨h,a,v,q,i,hh,sh,hr,ha,nv,vi,ix⟩ := hx
+      obtain_dep ⟨h',a',v',q',i',_,_,hr',ha',nv',vi',iy⟩ := hy
+      obtain rfl := code.2 h h' r hr hr'
+      obtain rfl := d.function.1.2 h a a' ha ha'
+      obtain rfl := fs.1.2 n v v' nv nv'
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M vi vi'
+      exact (value hh sh ha nv vi).1.2 i x y ix iy
+    case bound =>
+      intro r x _ hx
+      obtain_dep ⟨h,a,v,q,i,hh,sh,_,ha,nv,vi,ix⟩ := hx
+      exact (value hh sh ha nv vi).2.2 x ix
     refine ⟨B,f,idx,fn0_of_function_l kp fn,fun r x => (rows r x).trans ?_⟩
-    refine ⟨fun h => (sat r x).mp h.2,fun h => ⟨?_,(sat r x).mpr h⟩⟩
+    refine ⟨fun h => h.2,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨h,a,v,q,i,hh,sh,hr,_,_,_,_⟩ := h
     exact (idx r).mpr ⟨h,hh,sh,hr⟩
   let χ : BinarySchema 5 := { code := closedₛ (td_seed_row_m
@@ -126,26 +117,23 @@ structure Td_seed_alphabet_d (ω J γ W U H : M.Domain) : Prop where
 
 /-- 共用支撑是各真实有限纤维上的 γ 值函数之并。整个支撑、有限词域和
     各纤维的函数空间都已属于共同根秩层。 -/
-theorem Td_seed_table_d.support_l
-    {ω D e F θ S A J P η W γ : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.support_l
+    {ω D e F θ S A J P η W γ} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A J μ) (hw : M.IsOmega ω)
-    (code : M.IsSetInjectionFromTo I e D P) (rank : V_d I η W)
+    (code) (rank : V_d I η W)
     (lim : M.IsLimitOrdinal η) (wη : M.mem ω η) (power : M.IsPowerSetOf P ω) (γη : M.mem γ η) :
     ∃ U H, Td_seed_alphabet_d Z ω J γ W U H := by
   let kp := ZF.modelsKP Z
   have wW := ZF.v_ordinal_mem_l I Z rank wη
   have pW := v_power_mem_l I rank lim wW power
   have γW := ZF.v_ordinal_mem_l I Z rank γη
-  obtain_dep ⟨K,pk⟩ := ZF.exists_cartesianProduct Z I P γ
+  obtainₛ K, pk := ⟪P × γ⟫ using I
   have kW := ZF.v_product_mem_l I Z rank lim pW γW pk
-  obtain_dep ⟨V,pV⟩ := ZF.exists_powerSet Z K
+  obtainₛ V, pV := ⟪𝒫(K)⟫
   have vW := v_power_mem_l I rank lim kW pV
-  let ρ : Env M 2 := ⟨Fin.cases γ (fun _ => J), fun _ => γ⟩
-  let φ : UnarySchema 2 := {code := closedₛ td_seed_support_m (.bound 2) (.bound 1) .newest}
-  have sat x : φ.denote ρ x ↔ Td_seed_support_d J γ x := readₛ td_seed_support_sat_l Z ..
-  obtain_dep ⟨U,sep⟩ := ZF.separation_exists_d Z φ ρ V
+  obtainₛ U, sep := ⟪x ∈ V | Td_seed_support_d(J, γ, x)⟫
   have read x : M.mem x U ↔ Td_seed_support_d J γ x := by
-    refine ((sep x).trans (and_congr_right fun _ => sat x)).trans ⟨And.right,?_⟩
+    refine (sep x).trans ⟨And.right,?_⟩
     intro hx
     obtain_dep ⟨s,w,B,f,sw,pair,fn⟩ := hx
     obtain_dep ⟨n,l,B',f',_,_,pair',fiber⟩ := seeds.read s w sw
@@ -161,25 +149,25 @@ theorem Td_seed_table_d.support_l
   have hW := ZF.v_fseq_mem_l I Z rank lim hw wW uW space
   refine ⟨U,H,⟨uW,hW,space,read,?_⟩⟩
   intro s w B f sw pair
-  obtain ⟨A₀,space⟩ := ZF.exists_functionSpace Z I B γ
+  obtainₛ A₀, space := ⟪B ⟶ γ⟫ using I
   have sub : M.MemberSubset A₀ U := fun x hx => (read x).mpr
     ⟨s,w,B,f,sw,pair,fn0_of_function_l kp ((space x).mp hx)⟩
   exact ⟨A₀,v_subset_mem_l I rank uW sub,space,sub⟩
 
 /-- 任意无枝检验树的最小序数秩仍在同一个根秩层。
     先用实码域上的局部函数估出有限词域大小，再用实际秩函数的满射控制其序数域。 -/
-theorem Td_seed_table_d.rank_tests_l (CM : M.Models ZFC)
-    {ω D e F θ S A J P τ η W γ U H : M.Domain} {μ : Td_mark_context_m M}
-    (seeds : Td_seed_table_d Z D e F θ S A J μ) (letters : Td_seed_alphabet_d Z ω J γ W U H)
-    (hw : M.IsOmega ω) (code : M.IsSetInjectionFromTo I e D P)
-    (budget : Ic_rank_budget_d Z ω P τ η W) (γη : M.mem γ η) :
+theoremₛ Td_seed_table_d.rank_tests_l (CM)
+    {ω D e F θ S A J P τ η W γ U H} {μ}
+    (seeds) (letters : Td_seed_alphabet_d Z ω J γ W U H)
+    (hw code)
+    (budget : Ic_rank_budget_d Z ω P τ η W) (γη) :
     ∀ T, Tree_d H T → (∀ f, M.IsSetFunctionFromTo I f ω U → ¬ Branch_d H T f) →
       ∃ α R, M.mem T W ∧ M.mem α W ∧ M.mem R W ∧ Cg_rank_d ω U T α R := by
   let kp := ZF.modelsKP Z
   have lim := budget.regular.isLimitOrdinal
   obtain_dep ⟨κ,Pκ,ν,kinf,τκ,powκ,inf,card,har⟩ := budget.cover
   obtain_dep ⟨a,aa⟩ := budget.cardinal.2.symm Z I
-  obtain_dep ⟨b,bb⟩ := ZF.exists_inclusionInjection Z I (kinf.1.1.transitive.memberSubset τκ)
+  obtainₛ b, bb := ⟪τ ↪ κ⟫ using I via (kinf.1.1.transitive.memberSubset τκ)
   have pκ := ZF.exists_compositionInjection Z I aa.1 bb
   have uν : M.CardinalLessOrEqual I U ν := it_partial_function_size_l Z hw γη lim kinf powκ card har pκ (by
     intro u hu
@@ -193,8 +181,8 @@ theorem Td_seed_table_d.rank_tests_l (CM : M.Models ZFC)
   obtain_dep ⟨α,R,oα,fn,onto,rank⟩ := wr_exists_l I Z
     (tree_wf_dc_l I Z hw (ZFC.dc_l I CM hw) letters.words tree edges no)
   obtain_dep ⟨u,uu⟩ := ZFC.surjection_bound_l I CM fn onto
-  obtain_dep ⟨t,tt⟩ := ZF.exists_inclusionInjection Z I tree.1
-  obtain_dep ⟨v,vv⟩ := ZF.exists_compositionInjection Z I uu tt
+  obtainₛ t, tt := ⟪T ↪ H⟫ using I via tree.1
+  obtainₛ v, vv := ⟪t ∘ u⟫ via uu, tt
   have αη := (har.2 α oα).mpr (ZF.exists_compositionInjection Z I vv cc)
   have αW := ZF.v_ordinal_mem_l I Z budget.rank αη
   have tW := v_subset_mem_l I budget.rank letters.words_mem tree.1
@@ -213,10 +201,9 @@ theorem Td_seed_table_d.rank_tests_l (CM : M.Models ZFC)
 
 /-- 纤维空间属于根模型。把它的相对函数空间公式送到目标后，
     目标已有的真实函数属于共用字母表的像。 -/
-theorem Td_seed_alphabet_d.image_mem_l
-    {ω J γ W U H c d R V S g s w B f B' β U' x : M.Domain}
-    (letters : Td_seed_alphabet_d Z ω J γ W U H)
-    (hw : M.IsOmega ω) (tr : M.TransitiveSet W) (tv : M.TransitiveSet V)
+theoremₛ Td_seed_alphabet_d.image_mem_l
+    {ω J γ W U H c d R V S g s w B f B' β U' x}
+    (letters hw) (tr : M.TransitiveSet W) (tv : M.TransitiveSet V)
     (source : Smem_d I c W R) (target : Smem_d I d V S) (map : Smap_d I ω c d W V g)
     (sw : Rd_entry_d s w J) (pair : KPair_d M w B f)
     (BB' : Rd_entry_d B B' g) (γβ : Rd_entry_d γ β g) (UU' : Rd_entry_d U U' g)
@@ -236,20 +223,16 @@ theorem Td_seed_alphabet_d.image_mem_l
 
 /-- 同一有限词的下降函数确实属于末标记的工作模型。
     值域用共用根序数在该结点的像界定。 -/
-theorem Td_seed_table_d.capture_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D F θ e P τ γ S A₀ J Y Y₀ s w h
-      T Q G E Λ H Q' G' : M.Domain} {μ : Td_mark_context_m M}
+theoremₛ Td_seed_table_d.capture_l (CM)
+    {ω o c X C V A π z W α t L' D F θ e P τ γ S A₀ J Y Y₀ s w h T Q G E Λ H Q' G'} {μ}
     (seeds : Td_seed_table_d Z D e F θ S A₀ J μ)
     (letters : Td_seed_alphabet_d Z ω J γ W Y Y₀)
-    (bad : Td_bad_marks_d Z ω L' D μ)
-    (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
-    (empty : ∀ x, ¬ M.mem x o) (code : M.IsSetInjectionFromTo I e D P)
-    (power : M.IsPowerSetOf P ω) (card : M.IsCardinalOf I τ P)
+    (bad p work empty code power) (card : M.IsCardinalOf I τ P)
     (closed₀ : Ec_closed_d τ W) (γW : M.mem γ W)
     (bound : Td_root_bound_d Z ω o L' F γ X A π z W α μ)
     (tree : It_tree_d Z ω c ω T Q G E) (hist : Ic_history_d Z ω T Q G E Λ ω H T Q' G')
     (root : Ic_at_d H o X A π z W α) (cut : Td_mark_work_d L' h H Q' G' T Q G E)
-    (sh : M.MemberSubset s h) (sw : Rd_entry_d s w J) :
+    (sh : M.MemberSubset s h) (sw) :
     ∃ n l B φ u a i X₁ A₁ π₁ z₁ W₁ α₁ g β,
       M.SuccessorOf l n ∧ Fn0_d l μ.Y s ∧ KPair_d M w B φ ∧ Td_seed_fiber_d D e F θ s n B φ ∧
       Rd_entry_d n u s ∧ KPair_d M u a i ∧ Ic_at_d H i X₁ A₁ π₁ z₁ W₁ α₁ ∧ Rd_entry_d i z₁ Q' ∧
@@ -292,7 +275,7 @@ theorem Td_seed_table_d.capture_l (CM : M.Models ZFC)
   have small : M.MemberSubset B P := fun r hr => by
     obtain_dep ⟨k,_,_,kr⟩ := (fiber.1 r).mp hr
     exact code.1.output_mem_of_pairMember kr
-  obtain_dep ⟨b,bi⟩ := ZF.exists_inclusionInjection Z I small
+  obtainₛ b, bi := ⟪B ↪ P⟫ using I via small
   obtain_dep ⟨j,ji⟩ := card.2.symm Z I
   have size := ZF.exists_compositionInjection Z I bi ji.1
   have keys : M.MemberSubset B W₁ := fun r hr =>
@@ -313,21 +296,16 @@ theorem Td_seed_table_d.capture_l (CM : M.Models ZFC)
 
 /-- 延长有限标记词缩小其坏枝纤维。沿同一复制边搬运早期函数后，
     后期函数在整个较小定义域上逐点严格下降。 -/
-theorem Td_seed_fiber_d.transport_l (CM : M.Models ZFC)
-    {ω o c X C V A π z W α t L' D A' F θ e P τ h
-      T Q G E H Q' G' s s' n m B B' φ φ' u v a b i j g
-      c₀ c₁ U R U' R' κ K β : M.Domain} {μ : Td_mark_context_m M}
-    (d : Td_bad_descents_d Z ω L' D A' F θ μ) (bad : Td_bad_marks_d Z ω L' D μ)
-    (p : Td_mark_pool_d Z ω o c X C V μ) (work : Td_work_pool_d Z μ o X A π z W α t L')
-    (empty : ∀ x, ¬ M.mem x o) (code : M.IsSetInjectionFromTo I e D P)
-    (cut : Td_mark_work_d L' h H Q' G' T Q G E)
+theoremₛ Td_seed_fiber_d.transport_l (CM)
+    {ω o c X C V A π z W α t L' D A' F θ e P τ h T Q G E H Q' G' s s' n m B B' φ φ' u v a b i j g c₀ c₁ U R U' R' κ K β} {μ}
+    (d bad p work empty code cut)
     (early : Td_seed_fiber_d D e F θ s n B φ) (late : Td_seed_fiber_d D e F θ s' m B' φ')
     (sub : M.MemberSubset s s') (incl : M.MemberSubset s' h)
     (nu : Rd_entry_d n u s) (mv : Rd_entry_d m v s') (ui : KPair_d M u a i) (vj : KPair_d M v b j)
     (ij : M.mem i j) (hg : It_map_d G' i j g)
     (mx : Smem_d I c₀ U R) (my : Smem_d I c₁ U' R') (hy : M.TransitiveSet U')
     (map : Smap_d I ω c₀ c₁ U U' g) (source : Ep_source_d I ω κ K U R) (closed : Ec_closed_d τ U)
-    (power : M.IsPowerSetOf P ω) (size : M.CardinalLessOrEqual I P τ)
+    (power) (size : M.CardinalLessOrEqual I P τ)
     (φU : M.mem φ U) (βU : M.mem β U) (fn : Fn0_d B β φ) :
     Rd_entry_d B B g ∧ M.MemberSubset B' B ∧
     ∃ f β', M.mem f U' ∧ M.mem β' U' ∧ Rd_entry_d φ f g ∧ Rd_entry_d β β' g ∧ Fn0_d B β' f ∧

@@ -18,21 +18,21 @@ private noncomputable def af_reads_m {n d} (v : Fin n → Term d) (f : Term d) :
   | [] => .truth
   | r :: rs => .conj (rd_entry0_m (v r.1) (v r.2) f) (af_reads_m v f rs)
 
-private theorem af_reads_delta_l {n d} (v : Fin n → Term d) (f : Term d)
+private theoremₛ af_reads_delta_l {n d} (v : Fin n → Term d) (f : Term d)
     (q : List (Fin n × Fin n)) : (af_reads_m v f q).IsDelta0 := by
   induction q with
   | nil => exact .truth
   | cons _ _ ih => exact .conj (rd_entry0_delta_l ..) ih
 
-private theorem af_reads_closed_l {n d} (v : Fin n → Term d) (f : Term d)
+private theoremₛ af_reads_closed_l .. (v f)
     (v0 : ∀ i, (v i).freeSupport = []) (f0 : f.freeSupport = [])
-    (q : List (Fin n × Fin n)) : (af_reads_m v f q).FreeClosed := by
+    (q) : (af_reads_m v f q).FreeClosed := by
   induction q with
   | nil => trivial
   | cons r _ ih => exact ⟨rd_entry0_m_freeClosed _ _ _ (v0 r.1) (v0 r.2) f0,ih⟩
 
-private theorem af_reads_sat_l (ext : Extensional M) {n d} (ρ : Env M d)
-    (v : Fin n → Term d) (f : Term d) (q : List (Fin n × Fin n)) :
+private theoremₛ af_reads_sat_l (ext : Extensional M) .. (ρ : Env M d)
+    (v f q) :
     Formula.satisfies ρ (af_reads_m v f q) ↔
       ∀ r ∈ q, Rd_entry_d ((v r.1).eval ρ) ((v r.2).eval ρ) (f.eval ρ) := by
   induction q with
@@ -42,7 +42,7 @@ private theorem af_reads_sat_l (ext : Extensional M) {n d} (ρ : Env M d)
     exact ⟨fun ⟨h,hs⟩ s hmem => (List.mem_cons.mp hmem).elim (fun eq => eq.symm ▸ h) (hs s),
       fun h => ⟨h r (.head _),fun s hs => h s (.tail _ hs)⟩⟩
 
-private theorem af_reject_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
+private theoremₛ af_reject_prefix_l (ext) (sep : Sep0_schema_d M)
     {n m} {ω L U f : M.Domain} {a : Fin m → M.Domain} {φ : Formula 1 (n+m)}
     {q : List (Fin n × Fin n)} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
     (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
@@ -77,11 +77,10 @@ private theorem af_reject_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
 
 /-- 把一条实际有界守卫及其有限查读分离成禁止词。
     守卫可以核对由先前读取值决定的坐标。所有读取都在当前词内才拒绝。 -/
-theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {n m} {ω L U : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
-    (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
+theoremₛ af_rule_forbidden_l (ext sep)
+    {n m} {ω L U} (hw ord space)
     (a : Fin m → M.Domain) (φ : Formula 1 (n+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
-    (q : List (Fin n × Fin n)) :
+    (q) :
     ∃ B, (∀ s, M.mem s B ↔ M.mem s L ∧ Af_reject_d U a φ q s) ∧
       ∀ f, Fn0_d ω ω f → (Af_avoid_d B f ↔ ¬ Af_reject_d U a φ q f) := by
   let ρ : Env M (m+1) := ⟨Fin.cases U a,fun _ => U⟩
@@ -115,9 +114,7 @@ theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · exact (Formula.satisfies_bind_closed_l ⟨φ,hc⟩ η (rt_lift_m n (.bound 1)) t).trans
         (Formula.closed_env_l φ hc idx)
     · simpa only [fresh,sf] using af_reads_sat_l ext η v f q
-  obtain_dep ⟨B,hB⟩ := sep χ ρ L
-  have spec s : M.mem s B ↔ M.mem s L ∧ Af_reject_d U a φ q s :=
-    (hB s).trans (and_congr_right fun _ => read s)
+  obtainₛ B, spec := ⟪s ∈ L | read(s)⟫ via₀ sep
   refine ⟨B,spec,fun f fn => ⟨?_,?_⟩⟩
   · intro avoid bad
     obtain_dep ⟨s,sL,sf,h⟩ := af_reject_prefix_l ext sep hw ord space fn bad
@@ -141,12 +138,11 @@ structure Af_rule (M : Structure.{u}) where
 noncomputable abbrev Af_rule.reject_d (r : Af_rule M) (f : M.Domain) : Prop :=
   Af_reject_d r.carrier r.args r.guard r.queries f
 
-theorem af_rules_avoid_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {ω L B f : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
-    (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
+theoremₛ af_rules_avoid_l (ext sep)
+    {ω L B f : M.Domain} (hw ord space)
     {rules : List (Af_rule M)}
     (spec : ∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s)
-    (fn : Fn0_d ω ω f) :
+    (fn) :
     Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f := by
   constructor
   · intro avoid r hr fails
@@ -157,9 +153,8 @@ theorem af_rules_avoid_l (ext : Extensional M) (sep : Sep0_schema_d M)
     exact pass r hr ⟨v,vu,g,fun q hq => (reads q hq).elim fun p ⟨c,hp⟩ => ⟨p,c,sf p hp⟩⟩
 
 /-- 禁止词由词本身的有限读数决定，成员判据也适用于共用词空间的外层。 -/
-theorem af_rules_forbidden_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {ω L : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
-    (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
+theoremₛ af_rules_forbidden_exact_l (ext sep)
+    .. (hw ord space)
     (rules : List (Af_rule M)) :
     ∃ B, (∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s) ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f) := by
@@ -178,17 +173,9 @@ theorem af_rules_forbidden_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
       r.args r.guard r.closed r.bounded r.queries
     obtain_dep ⟨C,hC⟩ := ih
-    let ρ : Env M 2 := ⟨Fin.cases B (fun _ => C),fun _ => L⟩
-    let φ : Delta0UnarySchema 2 := {
-      code := closedₛ .disj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))
-      delta0 := deltaₛ .disj (.mem ..) (.mem ..) }
-    obtain_dep ⟨T,hT⟩ := sep φ ρ L
+    obtainₛ T, hT := ⟪s ∈ L | s ∈ B ∨ s ∈ C⟫ via₀ sep
     have row s : M.mem s T ↔ M.mem s B ∨ M.mem s C := by
-      have sat : Formula.satisfies (ρ.push s) φ.code.erase ↔ M.mem s B ∨ M.mem s C := by
-        simp only [schema_read, φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff]
-        rfl
-      exact (hT s).trans ((and_congr_right fun _ => sat).trans
-        ⟨And.right,fun h => ⟨h.elim (fun hb => ((hB s).mp hb).1) (fun hc => ((hC s).mp hc).1),h⟩⟩)
+      exact (hT s).trans ⟨And.right,fun h => ⟨h.elim (fun hb => ((hB s).mp hb).1) (fun hc => ((hC s).mp hc).1),h⟩⟩
     refine ⟨T,fun s => (row s).trans ?_⟩
     rw [hB s,hC s]
     refine ⟨?_,?_⟩
@@ -200,10 +187,8 @@ theorem af_rules_forbidden_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · exact .inl ⟨sL,eq ▸ bad⟩
       · exact .inr ⟨sL,t,ht,bad⟩
 
-theorem af_rules_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
-    {ω L : M.Domain} (hw : M.IsOmega ω) (ord : M.IsOrdinal ω)
-    (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
-    (rules : List (Af_rule M)) :
+theoremₛ af_rules_forbidden_l (ext sep)
+    .. (hw ord space rules) :
     ∃ B, M.MemberSubset B L ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f) := by
   obtain_dep ⟨B,mem,pass⟩ := af_rules_forbidden_exact_l ext sep hw ord space rules

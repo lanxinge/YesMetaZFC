@@ -20,19 +20,17 @@ set_predicate Fi_free_centered_d / fi_free_centered_m (ω D S) in M using I :=
 private set_predicate Fi_meet_at_d / fi_meet_at_m (H x) in M :=
   ⟪∀ T ∈ H, x ∈ T⟫
 
-theorem fi_meet_l (h : M.Models ZF) (D H : M.Domain) : ∃ U, Fi_meet_d D H U := by
-  let φ : UnarySchema 1 := {code := closedₛ (fi_meet_at_m (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
-  obtain ⟨U, hU⟩ := ZF.separation_exists_d h φ ρ D
-  exact ⟨U, fun x => (hU x).trans (and_congr_right fun _ => by exact readₛ fi_meet_at_sat_l ..)⟩
+theoremₛ fi_meet_l (h : M.Models ZF) (D H : M.Domain) : ∃ U, Fi_meet_d D H U := by
+  obtainₛ U, hU := ⟪x ∈ D | Fi_meet_at_d(H, x)⟫
+  exact ⟨U, hU⟩
 
 /-- 两个有限交基元的交仍由实际有限子族给出。 -/
-theorem fi_finite_base_inter_l (h : M.Models ZF) {ω D S A B U} (hw : M.IsOmega ω)
+theoremₛ fi_finite_base_inter_l (h) {ω D S A B U} (hw : M.IsOmega ω)
     (aa : Fi_finite_base_d I ω D S A) (bb : Fi_finite_base_d I ω D S B)
     (uu : ∀ x, M.mem x U ↔ M.mem x A ∧ M.mem x B) : Fi_finite_base_d I ω D S U := by
   obtain ⟨E, es, ef, ae⟩ := aa
   obtain ⟨F, fs, ff, bf⟩ := bb
-  obtain ⟨H, hh⟩ := KP.exists_unionOfTwo (ZF.modelsKP h) E F
+  obtainₛ H, hh := ⟪E ∪ F⟫
   exact ⟨H, fun T ht => ((hh T).mp ht).elim (es T) (fs T), by balance [ZF.finite_union_l] ,
     fun x => (uu x).trans ⟨fun ⟨xa, xb⟩ => ⟨((ae x).mp xa).1, fun T ht =>
       ((hh T).mp ht).elim (((ae x).mp xa).2 T) (((bf x).mp xb).2 T)⟩,
@@ -43,7 +41,7 @@ private set_predicate Fi_meet_mem_d / fi_meet_mem_m (D p H) in M :=
   ⟪H ⊆ p → ∀ U, Fi_meet_d(D, H, U) → U ∈ p⟫
 
 /-- 模型内任意有限滤子成员的实际交仍在滤子中。 -/
-theorem fi_filter_finite_meet_l (h : M.Models ZF) {ω D p H} (hw : M.IsOmega ω) (hp : IsFilter_d D p)
+theoremₛ fi_filter_finite_meet_l (h) {ω D p H} (hw) (hp : IsFilter_d D p)
     (fin : Finite_d I ω H) (sub : M.MemberSubset H p) {T} (meet : Fi_meet_d D H T) : M.mem T p := by
   let φ : UnarySchema 2 := {code := closedₛ (fi_meet_mem_m (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => D, fun _ => D⟩ : Env M 1).push p
@@ -64,48 +62,35 @@ theorem fi_filter_finite_meet_l (h : M.Models ZF) {ω D p H} (hw : M.IsOmega ω)
       fun ⟨hx, ha⟩ => ⟨((hv x).mp hx).1, fun t ht => ((add t).mp ht).elim (((hv x).mp hx).2 t) (fun e => e.symm ▸ ha)⟩⟩)
 
 /-- 有限交由有限子集确定，取交闭包保持无限基数界。 -/
-theorem fi_finite_base_l (h : M.Models ZF) {ω D μ S} (hw : M.IsOmega ω)
+theoremₛ fi_finite_base_l (h) {ω D μ S} (hw)
     (μi : M.IsInfiniteCardinal I ω μ) (size : M.CardinalLessOrEqual I S μ) :
     ∃ B, (∀ U, M.mem U B ↔ Fi_finite_base_d I ω D S U) ∧ M.CardinalLessOrEqual I B μ := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h D
-  let φ : UnarySchema 3 := {code := closedₛ (fi_finite_base_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push D |>.push S
-  obtain ⟨B, hB⟩ := ZF.separation_exists_d h φ ρ P
+  obtainₛ P, hP := ⟪𝒫(D)⟫
+  obtainₛ B, hB := ⟪U ∈ P | Fi_finite_base_d(ω, D, S, U)⟫ using I
   have base U : M.mem U B ↔ Fi_finite_base_d I ω D S U := by
-    have sat : φ.denote ρ U ↔ Fi_finite_base_d I ω D S U := readₛ fi_finite_base_sat_l I h.1 ..
-    exact (hB U).trans ((and_congr (hP U) sat).trans ⟨And.right, fun hu =>
+    exact (hB U).trans ((and_congr (hP U) Iff.rfl).trans ⟨And.right, fun hu =>
       ⟨fun x hx => (hu.elim fun H h => ((h.2.2 x).mp hx).1), hu⟩⟩)
   obtain ⟨W, hW, ws⟩ := ZF.finite_family_space_l I h hw μi size
-  let ψ : BinarySchema 1 := {code := closedₛ (fi_meet_m (.bound 2) (.bound 1) .newest)}
-  let η : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-  have sat H U : ψ.denote η H U ↔ Fi_meet_d D H U := readₛ fi_meet_sat_l ..
-  obtain ⟨g, hg, read⟩ := ZF.exists_setFunctionFromTo_of_denote h I ψ η (source := W) (target := B)
-    (fun H _ => (fi_meet_l h D H).imp fun U hu => (sat H U).mpr hu)
-    (fun H _ U V hu hv => h.1.eq_of_same_members U V (fun x => ((sat H U).mp hu x).trans ((sat H V).mp hv x).symm))
-    (fun H U hh hu => (base U).mpr ⟨H, (hW H).mp hh |>.1, (hW H).mp hh |>.2, (sat H U).mp hu⟩)
+  obtainₛ g, hg, read := ⟪H ∈ W ↦ U ∈ B | Fi_meet_d(D, H, U)⟫ using I
+  case total => exact fun H _ => fi_meet_l h D H
+  case unique => exact fun H _ U V hu hv => h.1.eq_of_same_members U V (fun x => (hu x).trans (hv x).symm)
+  case bound => exact fun H U hh hu => (base U).mpr ⟨H, (hW H).mp hh |>.1, (hW H).mp hh |>.2, hu⟩
   have onto : M.IsSetSurjectiveOnto I g W B := by
     intro U hu
     obtain ⟨H, hs, fin, meet⟩ := (base U).mp hu
     have hw := (hW H).mpr ⟨hs, fin⟩
-    exact ⟨H, hw, (read H U).mpr ⟨hw, (sat H U).mpr meet⟩⟩
+    exact ⟨H, hw, (read H U).mpr ⟨hw, meet⟩⟩
   exact ⟨B, base, by balance [ZF.ordinal_image_bound_l, μi.1.1]⟩
 
 /-- 有限交闭包生成真滤子，其每个成员都包含一个内部无限基元。 -/
-theorem fi_centered_filter_l (h : M.Models ZF) {ω D S B} (hw : M.IsOmega ω)
+theoremₛ fi_centered_filter_l (h) {ω D S B} (hw)
     (sd : ∀ T, M.mem T S → M.MemberSubset T D) (center : Fi_free_centered_d I ω D S)
     (base : ∀ U, M.mem U B ↔ Fi_finite_base_d I ω D S U) :
     ∃ p, IsFilter_d D p ∧ Proper_d p ∧ M.MemberSubset S p ∧ (∀ U, Finite_d I ω U → ¬ M.mem U p) ∧
       ∀ U, M.mem U p ↔ M.MemberSubset U D ∧ ∃ T, M.mem T B ∧ M.MemberSubset T U := by
   let K := ZF.modelsKP h
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet h D
-  let φ : UnarySchema 1 := {code := closedₛ (Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1)))}
-  let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  obtain ⟨p, hp⟩ := ZF.separation_exists_d h φ ρ P
-  have read U : M.mem U p ↔ M.MemberSubset U D ∧ ∃ T, M.mem T B ∧ M.MemberSubset T U := by
-    refine (hp U).trans (and_congr (hP U) ?_)
-    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff]
-    rfl
-  obtain ⟨O, hO⟩ := KP.exists_empty K
+  obtainₛ p, read := ⟪U ∈ 𝒫(D) | ∃ T ∈ B, T ⊆ U⟫
+  obtainₛ O, hO := ⟪∅[M]⟫
   have ob := ZF.finite_empty_l I h hw hO
   have empty : M.mem D B := (base D).mpr ⟨O, fun x hx => (hO x hx).elim, ob,
     fun x => ⟨fun hx => ⟨hx, fun T ht => (hO T ht).elim⟩, And.left⟩⟩
@@ -122,7 +107,7 @@ theorem fi_centered_filter_l (h : M.Models ZF) {ω D S B} (hw : M.IsOmega ω)
     obtain ⟨_, C, hc, cv⟩ := (read V).mp hv
     obtain ⟨H, hs, hf, meet⟩ := (base A).mp ha
     obtain ⟨J, js, jf, meet'⟩ := (base C).mp hc
-    obtain ⟨L, hL⟩ := KP.exists_unionOfTwo K H J
+    obtainₛ L, hL := ⟪H ∪ J⟫
     obtain ⟨T, ht⟩ := fi_meet_l h D L
     have tb := (base T).mpr ⟨L, fun x hx => ((hL x).mp hx).elim (hs x) (js x), by balance [ZF.finite_union_l] , ht⟩
     have td x (hx : M.mem x T) := ((ht x).mp hx).1
@@ -134,7 +119,7 @@ theorem fi_centered_filter_l (h : M.Models ZF) {ω D S B} (hw : M.IsOmega ω)
     intro no
     exact free U (ZF.finite_empty_l I h hw (fun x hx => no ⟨x, hx⟩)) up
   · intro T ts
-    obtain ⟨J, hj⟩ := KP.exists_singleton K T
+    obtainₛ J, hj := ⟪{T}⟫
     have jf := ZF.finite_insert_l I h hw ob (fun x => (hj x).trans ⟨Or.inr, fun h => h.elim (fun h => (hO x h).elim) id⟩)
     have baseT : Fi_meet_d D J T := fun x => ⟨fun hx => ⟨sd T ts x hx, fun j hj' => ((hj j).mp hj').symm ▸ hx⟩,
       fun hx => hx.2 T ((hj T).mpr rfl)⟩

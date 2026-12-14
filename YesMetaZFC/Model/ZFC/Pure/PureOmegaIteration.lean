@@ -33,8 +33,8 @@ noncomputable def Represents (step : Project.BinarySchema 0) (relation : Carrier
   ∀ (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 0) input output,
     step.denote env input output ↔ relation input output
 
-theorem history_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchema 0}
-    {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep : Represents step relation)
+theoremₛ history_correct (hℳ : Theory.Models ℳ theory) {step}
+    {relation} (hRep : Represents step relation)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (sequence output : Carrier ℳ) :
     (history step).denote env sequence output ↔ Operator hℳ relation (env.bound 0) sequence output := by
   change (history step).denote env sequence output ↔ _
@@ -56,14 +56,13 @@ noncomputable def sequenceBody (step : Project.BinarySchema 0) : Project.Formula
   Project.Formula.isRecursiveSequence PureKuratowskiProject.convention (history step)
     (TermVector.boundParameters 1 2) (.bound 0) (.bound 1)
 
-theorem sequenceBody_closed (step : Project.BinarySchema 0) : (sequenceBody step).FreeClosed := by
+theoremₛ sequenceBody_closed (step : Project.BinarySchema 0) : (sequenceBody step).FreeClosed := by
   balance [Project.Formula.isRecursiveSequence_freeClosed, TermVector.boundParameters_freeClosed, Eq.refl]
 
 noncomputable def sequencePure (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort,setSort] :=
   PureProjectTemplate.toPure (sequenceBody step) (sequenceBody_closed step)
 
-theorem sequencePure_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchema 0}
-    {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep : Represents step relation) (sequence length seed : Carrier ℳ) :
+theoremₛ sequencePure_correct (hℳ) .. (hRep) (sequence length seed : Carrier ℳ) :
     (sequencePure step).satisfies (templateEnv (.cons sequence (.cons length (.cons seed .nil)))) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsRecursiveSequence (PureKuratowskiProject.interpretation hℳ)
         (Operator hℳ relation seed) sequence length := by
@@ -82,8 +81,7 @@ noncomputable def graph (step : Project.BinarySchema 0) : Formula ℒ [] [setSor
   .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons (.bvar .here) .nil))
     (applyTemplate (sequencePure step) (.cons (.fvar .here) (.cons (.bvar .here) (.cons (.fvar (.there .here)) .nil))))
 
-theorem graph_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchema 0}
-    {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep : Represents step relation) (sequence seed : Carrier ℳ) :
+theoremₛ graph_correct (hℳ) .. (hRep sequence seed) :
     (graph step).satisfies (templateEnv (.cons sequence (.cons seed .nil))) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsRecursiveSequence (PureKuratowskiProject.interpretation hℳ)
         (Operator hℳ relation seed) sequence (omega hℳ) := by
@@ -99,17 +97,15 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySc
     exact ⟨omega hℳ,((PureDifferenceStage.realizes hℳ).function .omega .nil _).mpr rfl,
       by balance [Iff.mpr, sequencePure_correct, omega]⟩
 
-theorem operator_functional (hℳ : Theory.Models ℳ theory) {relation : Carrier ℳ → Carrier ℳ → Prop}
-    (hTotal : ∀ input, ∃ output, relation input output ∧ ∀ other, relation input other → other = output) (seed : Carrier ℳ) :
+theoremₛ operator_functional (hℳ) {relation}
+    (hTotal : ∀ input, ∃ output, relation input output ∧ ∀ other, relation input other → other = output) (seed) :
     (Project.FirstOrderSemantics.reduct ℳ).IsClassFunctionOnTransfiniteSequences (PureKuratowskiProject.interpretation hℳ)
       (Operator hℳ relation seed) :=
   _root_.YesMetaZFC.SetTheory.ZF.zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) _ _ ⟨seed,rfl,fun _ h => h⟩ hTotal
 
 /-- 给定全定义单值步的纯图在任意初值上都有唯一 ω 长输出。 -/
-theorem functional (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchema 0}
-    {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep : Represents step relation)
-    (hTotal : ∀ input, ∃ output, relation input output ∧ ∀ other, relation input other → other = output) (seed : Carrier ℳ) :
+theoremₛ functional (hℳ) .. (hRep hTotal seed) :
     ∃ sequence, (graph step).satisfies (templateEnv (.cons sequence (.cons seed .nil))) ∧
       ∀ other, (graph step).satisfies (templateEnv (.cons other (.cons seed .nil))) → other = sequence := by
   let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 := {bound := fun _ => seed,free := fun _ => seed}
@@ -135,9 +131,8 @@ noncomputable def Iterates (hℳ : Theory.Models ℳ theory) (relation : Carrier
       value hℳ sequence (zero hℳ) = seed ∧
         ∀ input, membership ℳ input (omega hℳ) → relation (value hℳ sequence input) (value hℳ sequence (succ hℳ input))
 
-theorem iterates_of_graph (hℳ : Theory.Models ℳ theory) {step : Project.BinarySchema 0}
-    {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep : Represents step relation)
-    (hTotal : ∀ input, ∃ output, relation input output ∧ ∀ other, relation input other → other = output)
+theoremₛ iterates_of_graph (hℳ) {step : Project.BinarySchema 0}
+    {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep hTotal)
     {sequence seed : Carrier ℳ} (hGraph : (graph step).satisfies (templateEnv (.cons sequence (.cons seed .nil)))) :
     Iterates hℳ relation sequence seed := by
   have hSequence := (graph_correct hℳ hRep sequence seed).mp hGraph

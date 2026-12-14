@@ -16,8 +16,8 @@ variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 include trans native
 
-theorem real_values_background_l
-    {ω B T : (smdl_structure_l I (R := R) source.1.2.1).Domain} {H : M.Domain}
+theoremₛ real_values_background_l
+    {ω B T} {H}
     (O : Cond_order_d (smdl_structure_l I (R := R) source.1.2.1) B T B)
     (generic : Gset_d B.val T.val B.val X H) :
     let N := smdl_structure_l I (R := R) source.1.2.1

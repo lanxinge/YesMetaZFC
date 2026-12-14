@@ -61,7 +61,7 @@ noncomputable def renaming_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming 
     | _ :: _, .here => variable_m (ρ .here)
     | _ :: _, .there v => renaming_m (fun v => ρ (.there v)) v
 
-@[simp] theorem renaming_variable_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming Γ Δ)
+@[simp] theoremₛ renaming_variable_m {Γ Δ : SortContext σ₀} (ρ : VariableRenaming Γ Δ)
     {s : Arithmetic.sort_m} (v : Variable Γ s) :
     renaming_m ρ (variable_m v) = variable_m (ρ v) := by
   induction v with
@@ -75,8 +75,8 @@ noncomputable def substitution_m {Γ Θ Ξ : SortContext σ₀} (ρ : VariableSu
     | _ :: _, .here => term_m (ρ .here)
     | _ :: _, .there v => substitution_m (fun v => ρ (.there v)) v
 
-@[simp] theorem substitution_variable_m {Γ Θ Ξ : SortContext σ₀}
-    (ρ : VariableSubstitution σ₀ Γ Θ Ξ) {s : Arithmetic.sort_m} (v : Variable Γ s) :
+@[simp] theoremₛ substitution_variable_m {Γ Θ Ξ}
+    (ρ : VariableSubstitution σ₀ Γ Θ Ξ) {s} (v) :
     substitution_m ρ (variable_m v) = term_m (ρ v) := by
   induction v with
   | here => rfl
@@ -85,7 +85,7 @@ noncomputable def substitution_m {Γ Θ Ξ : SortContext σ₀} (ρ : VariableSu
 universe u
 
 /-- 映射后的上下文只有源变量；逐源变量相等足以得到映射相等。 -/
-theorem variable_ext_m {Γ : SortContext σ₀} {C : Z2.sort_m → Sort u}
+theoremₛ variable_ext_m {Γ : SortContext σ₀} {C : Z2.sort_m → Sort u}
     {f g : {s : Z2.sort_m} → Variable (context_m Γ) s → C s}
     (h : ∀ {s : Arithmetic.sort_m} (v : Variable Γ s), f (variable_m v) = g (variable_m v)) :
     @f = @g := by
@@ -99,22 +99,21 @@ theorem variable_ext_m {Γ : SortContext σ₀} {C : Z2.sort_m → Sort u}
       exact congrFun (congrFun (variable_ext_m (Γ := Γ) (f := fun v => f (.there v))
         (g := fun v => g (.there v)) (fun v => h (.there v))) _) v
 
-@[simp] theorem renaming_id_m {Γ : SortContext σ₀} :
+@[simp] theoremₛ renaming_id_m {Γ} :
     @Eq (VariableRenaming (context_m Γ) (context_m Γ))
       (renaming_m VariableRenaming.id) VariableRenaming.id := by
   apply variable_ext_m
   intro s v
   exact renaming_variable_m _ v
 
-@[simp] theorem renaming_weaken_m {Γ : SortContext σ₀} (s : Arithmetic.sort_m) :
+@[simp] theoremₛ renaming_weaken_m {Γ} (s : Arithmetic.sort_m) :
     @Eq (VariableRenaming (context_m Γ) (context_m (s :: Γ)))
       (renaming_m (VariableRenaming.weaken s)) (VariableRenaming.weaken Z2.sort_m.num) := by
   apply variable_ext_m
   intro t v
   exact renaming_variable_m _ v
 
-@[simp] theorem renaming_lift_m {Γ Δ : SortContext σ₀} (s : Arithmetic.sort_m)
-    (ρ : VariableRenaming Γ Δ) :
+@[simp] theoremₛ renaming_lift_m {Γ Δ} (s ρ) :
     @Eq (VariableRenaming (context_m (s :: Γ)) (context_m (s :: Δ)))
       (renaming_m (VariableRenaming.lift (introduced := s) ρ))
       (VariableRenaming.lift (introduced := Z2.sort_m.num) (renaming_m ρ)) := by
@@ -126,7 +125,7 @@ theorem variable_ext_m {Γ : SortContext σ₀} {C : Z2.sort_m → Sort u}
   | there v => exact congrArg Variable.there (renaming_variable_m ρ v).symm
 
 mutual
-theorem term_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenaming Γ Θ)
+theoremₛ term_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenaming Γ Θ)
     (υ : VariableRenaming Δ Ξ) {s : Arithmetic.sort_m} (t : Term σ₀ Γ Δ s) :
     term_m (t.renameMapped ρ υ) = (term_m t).renameMapped (renaming_m ρ) (renaming_m υ) := by
   match t with
@@ -136,8 +135,7 @@ theorem term_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenaming �
     have h := congrArg (app (Γ := Θ) (Δ := Ξ) f) (arguments_rename_m ρ υ a)
     cases f <;> exact h
 
-theorem arguments_rename_m {Γ Δ Θ Ξ Λ : SortContext σ₀} (ρ : VariableRenaming Γ Θ)
-    (υ : VariableRenaming Δ Ξ) (a : Arguments σ₀ Γ Δ Λ) :
+theoremₛ arguments_rename_m {Γ Δ Θ Ξ Λ : SortContext σ₀} (ρ υ) (a : Arguments σ₀ Γ Δ Λ) :
     arguments_m (a.renameMapped ρ υ) =
       (arguments_m a).renameMapped (renaming_m ρ) (renaming_m υ) := by
   match a with
@@ -147,8 +145,7 @@ theorem arguments_rename_m {Γ Δ Θ Ξ Λ : SortContext σ₀} (ρ : VariableRe
     rfl
 end
 
-theorem formula_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenaming Γ Θ)
-    (υ : VariableRenaming Δ Ξ) (φ : Formula σ₀ Γ Δ) :
+theoremₛ formula_rename_m {Γ Δ Θ Ξ} (ρ υ) (φ : Formula σ₀ Γ Δ) :
     formula_m (φ.renameMapped ρ υ) =
       (formula_m φ).renameMapped (renaming_m ρ) (renaming_m υ) := by
   match φ with
@@ -162,22 +159,20 @@ theorem formula_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenamin
     simp only [Formula.renameMapped, formula_m, formula_rename_m, renaming_lift_m]
     rfl
 
-@[simp] theorem term_weaken_bound_m {Γ Δ : SortContext σ₀} (s : Arithmetic.sort_m)
+@[simp] theoremₛ term_weaken_bound_m {Γ Δ : SortContext σ₀} (s)
     {t : Arithmetic.sort_m} (a : Term σ₀ Γ Δ t) :
     term_m (a.weakenBound s) = (term_m a).weakenBound Z2.sort_m.num := by
   change term_m (a.renameMapped _ _) = _
   rw [term_rename_m, renaming_weaken_m, renaming_id_m]
   rfl
 
-@[simp] theorem formula_weaken_free_m {Γ Δ : SortContext σ₀} (s : Arithmetic.sort_m)
-    (φ : Formula σ₀ Γ Δ) :
+@[simp] theoremₛ formula_weaken_free_m .. (s φ) :
     formula_m (φ.weakenFree s) = (formula_m φ).weakenFree Z2.sort_m.num := by
   change formula_m (φ.renameMapped _ _) = _
   rw [formula_rename_m, renaming_id_m, renaming_weaken_m]
   rfl
 
-@[simp] theorem substitution_weaken_m {Γ Θ Ξ : SortContext σ₀} (s : Arithmetic.sort_m)
-    (ρ : VariableSubstitution σ₀ Γ Θ Ξ) :
+@[simp] theoremₛ substitution_weaken_m {Γ Θ Ξ} (s ρ) :
     @Eq (VariableSubstitution τ (context_m Γ) (context_m (s :: Θ)) (context_m Ξ))
       (substitution_m (VariableSubstitution.weakenBound s ρ))
       (VariableSubstitution.weakenBound Z2.sort_m.num (substitution_m ρ)) := by
@@ -186,8 +181,7 @@ theorem formula_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenamin
   simp only [substitution_variable_m, VariableSubstitution.weakenBound, term_weaken_bound_m]
   rfl
 
-@[simp] theorem substitution_lift_m {Γ Θ Ξ : SortContext σ₀} (s : Arithmetic.sort_m)
-    (ρ : VariableSubstitution σ₀ Γ Θ Ξ) :
+@[simp] theoremₛ substitution_lift_m {Γ Θ Ξ} (s ρ) :
     @Eq (VariableSubstitution τ (context_m (s :: Γ)) (context_m (s :: Θ)) (context_m Ξ))
       (substitution_m (VariableSubstitution.liftBound s ρ))
       (VariableSubstitution.liftBound (σ := τ) Z2.sort_m.num (substitution_m ρ)) := by
@@ -201,8 +195,8 @@ theorem formula_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenamin
     rw [term_weaken_bound_m, substitution_variable_m]
 
 mutual
-theorem term_subst_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableSubstitution σ₀ Γ Θ Ξ)
-    (υ : VariableSubstitution σ₀ Δ Θ Ξ) {s : Arithmetic.sort_m} (t : Term σ₀ Γ Δ s) :
+theoremₛ term_subst_m {Γ Δ Θ Ξ} (ρ)
+    (υ : VariableSubstitution σ₀ Δ Θ Ξ) {s} (t) :
     term_m (t.substituteMapped ρ υ) =
       (term_m t).substituteMapped (substitution_m ρ) (substitution_m υ) := by
   match t with
@@ -212,8 +206,7 @@ theorem term_subst_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableSubstitutio
     have h := congrArg (app (Γ := Θ) (Δ := Ξ) f) (arguments_subst_m ρ υ a)
     cases f <;> exact h
 
-theorem arguments_subst_m {Γ Δ Θ Ξ Λ : SortContext σ₀} (ρ : VariableSubstitution σ₀ Γ Θ Ξ)
-    (υ : VariableSubstitution σ₀ Δ Θ Ξ) (a : Arguments σ₀ Γ Δ Λ) :
+theoremₛ arguments_subst_m {Γ Δ Θ Ξ Λ} (ρ υ a) :
     arguments_m (a.substituteMapped ρ υ) =
       (arguments_m a).substituteMapped (substitution_m ρ) (substitution_m υ) := by
   match a with
@@ -223,8 +216,7 @@ theorem arguments_subst_m {Γ Δ Θ Ξ Λ : SortContext σ₀} (ρ : VariableSub
     rfl
 end
 
-theorem formula_subst_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableSubstitution σ₀ Γ Θ Ξ)
-    (υ : VariableSubstitution σ₀ Δ Θ Ξ) (φ : Formula σ₀ Γ Δ) :
+theoremₛ formula_subst_m {Γ Δ Θ Ξ} (ρ υ φ) :
     formula_m (φ.substituteMapped ρ υ) =
       (formula_m φ).substituteMapped (substitution_m ρ) (substitution_m υ) := by
   match φ with

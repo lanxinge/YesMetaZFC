@@ -12,7 +12,7 @@ open SetTheory
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S : M.Domain} {U : M.Domain → Prop}
 
-theorem flat_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
+theoremₛ flat_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
     (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C) (hb : U b)
     {Q D J : (extension_l M hZF B R z U).Domain} {H : (extension_l M hZF B R z U).Domain → Prop}
     (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)

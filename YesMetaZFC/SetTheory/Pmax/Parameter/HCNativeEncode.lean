@@ -14,7 +14,7 @@ private set_predicate Kc_number_pair_d / kc_number_pair_m (ω o t T h p) in M :=
     rd_entry0_sat_l(a,j,h) ∧ Kc_swap_d(o,t,j,i)⟫
 
 /-- 根编号交换在 ω×T 中有界执行，实际编号域随后从 ω 分离。 -/
-private theorem kc_number_native_l {X c R ω o T h x : M.Domain}
+private theoremₛ kc_number_native_l {X c R ω o T h x}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) (alg : Sc_algebra_d X)
     (wX : M.mem ω X) (tX : M.mem T X) (hX : M.mem h X) (ow : M.mem o ω)
@@ -74,7 +74,7 @@ private set_predicate Kc_body_bit_d / kc_body_bit_m (D T F i j) in M :=
 private set_predicate Kc_body_active_d / kc_body_active_m (ω D T F f g k) in M :=
   ⟪∃ i ∈ ω, ∃ j ∈ ω, rd_entry0_sat_l(k,i,f) ∧ rd_entry0_sat_l(k,j,g) ∧ Kc_body_bit_d(D,T,F,i,j)⟫
 
-private theorem kc_body_active_delta_l {n} (ω D T F f g k : Term n) :
+private theoremₛ kc_body_active_delta_l {n} (ω D T F f g k : Term n) :
     (kc_body_active_m ω D T F f g k).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
     (.disj (.conj (.mem ..) (.atom ..)) (.existsMem _ (.existsMem _
@@ -86,13 +86,11 @@ private set_predicate Kc_body_pair_d / kc_body_pair_m (ω o D T F f g p) in M :=
       (Formula.satisfies_extensionalEq_iff_eq(e,o) ∧ ¬ Kc_body_active_d(ω,D,T,F,f,g,k)))⟫
 
 /-- 给定模型内的可数传递覆盖，模型直接分离出同一规范二值实数及其有根坍塌证书。 -/
-theorem kc_encode_native_l {X c R ω o L f g T h x : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) (alg : Sc_algebra_d X)
-    (hw : M.IsOmega ω) (hz : ∀ a, ¬ M.mem a o) (ow : M.mem o ω)
-    (wX : M.mem ω X) (lX : M.mem L X) (fX : M.mem f X) (gX : M.mem g X)
-    (tX : M.mem T X) (hX : M.mem h X) (prod : M.IsCartesianProduct I L ω ω)
-    (index : Kc_index_d I ω f g) (cover : Kc_cover_d ω T h x) :
+theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
+    (src tr sep alg)
+    (hw : M.IsOmega ω) (hz : ∀ a, ¬ M.mem a o) (ow wX) (lX : M.mem L X) (fX : M.mem f X) (gX : M.mem g X)
+    (tX hX) (prod : M.IsCartesianProduct I L ω ω)
+    (index : Kc_index_d I ω f g) (cover) :
     ∃ b, M.mem b X ∧ Fn0_d ω ω b ∧ ∃ D F, M.mem D X ∧ M.mem F X ∧ Kc_iso_d ω o f g b D T F x := by
   classical
   obtain_dep ⟨D,F,dX,hF,sub,bij,root⟩ := kc_number_native_l Z src tr sep alg wX tX hX ow cover

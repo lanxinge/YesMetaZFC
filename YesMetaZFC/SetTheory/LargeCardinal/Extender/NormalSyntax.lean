@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 set_predicate En_graph_d / en_graph_m (n κ D f s) in M :=
   ⟪∃ t ∈ D, t ⊆ s ∧ ∃ x ∈ κ, esp_entry(t, x, f) ∧ esp_entry(n, x, s)⟫
 
-theorem en_graph_delta_l {d} (n κ D f s : Term d) : Formula.IsDelta0 (en_graph_m n κ D f s) :=
+theoremₛ en_graph_delta_l {d} (n κ D f s : Term d) : Formula.IsDelta0 (en_graph_m n κ D f s) :=
   .existsMem _ (.conj (.atom _ _ _) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
 
 /-- 正规性允许在原坐标列末尾加入一个较小坐标；原列中的重复与排列均保留。 -/

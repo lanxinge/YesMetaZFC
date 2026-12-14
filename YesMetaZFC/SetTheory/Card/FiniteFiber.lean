@@ -14,7 +14,7 @@ private set_predicate Ff_union_d / ff_union_m (ω F) in M using I :=
   ⟪(∀ V ∈ F, finite_sat_l(ω,V)) →
     ∀ U, Formula.satisfies_isUnion_iff(U,F) → finite_sat_l(ω,U)⟫
 
-theorem ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
+theoremₛ ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
     (ff : Finite_d I ω F) (f : ∀ V, M.mem V F → Finite_d I ω V) (u : M.IsUnionOf U F) :
     Finite_d I ω U := by
   let kp := ZF.modelsKP Z
@@ -29,7 +29,7 @@ theorem ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
     balance [empty]
   · intro A a B _ ih ins
     refine (sat B).mpr (fun f U u => ?_)
-    obtain ⟨V,v⟩ := KP.exists_union kp A
+    obtainₛ V, v := ⟪⋃A⟫
     have vf := (sat A).mp ih (fun S hs => f S ((ins S).mpr (.inl hs))) V v
     refine ZF.finite_union_l I Z hω vf (f a ((ins a).mpr (.inr rfl))) ?_
     intro x
@@ -44,7 +44,7 @@ theorem ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
       · exact ⟨a,(ins a).mpr (.inr rfl),xa⟩
 
 /-- 从实际满射和实际纤维读出基数相等，包括可数情形。 -/
-theorem ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω : M.IsOmega ω)
+theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
     (inf : ¬ Finite_d I ω X) (fn : M.IsSetFunctionFromTo I f X Y)
     (onto : M.IsSetSurjectiveOnto I f X Y)
     (small : ∀ y V, M.mem y Y →
@@ -56,7 +56,7 @@ theorem ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω : M.IsOmega �
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : φ.denote ρ y x ↔ M.PairMember I x y f := readₛ Formula.satisfies_orderedPairMem_iff I ..
   obtain ⟨_,_,G,g,ok⟩ := ZF.fiber_function_l I h φ ρ Y X
-  obtain ⟨D,d⟩ := ZF.exists_range_of_setFunction h I g.1 g.2.1
+  obtainₛ D, d := ⟪ranₛ(G)⟫
   have fiber {y V} (yv : M.PairMember I y V G) : ∀ x, M.mem x V ↔ M.mem x X ∧ M.PairMember I x y f :=
     fun x => (((ok y V).mp yv).2 x).trans (and_congr_right fun _ => sat y x)
   have gf : M.IsSetFunctionFromTo I G Y D :=

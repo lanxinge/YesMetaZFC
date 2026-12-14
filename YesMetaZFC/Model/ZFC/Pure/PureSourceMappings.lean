@@ -24,7 +24,7 @@ noncomputable abbrev domain (𝒩 : Structure.{0,0,0,x} signature) (f : 𝒩.Car
 noncomputable abbrev Mapping (𝒩 : Structure.{0,0,0,x} signature) (f a b : 𝒩.Carrier .set) :=
   𝒩.relInterp .isMapping (.cons f (.cons a (.cons b .nil)))
 
-theorem ordered_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : 𝒩.Carrier .set) :
+theoremₛ ordered_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : 𝒩.Carrier .set) :
     PureKuratowski.Code (PureProjectEmbedding.reduct 𝒩) (ordered 𝒩 a b) a b := by
   have hSingle := (Derives.theory_weaken
     (fun h => intrinsic_zfc_arithmetic_support.contains_ordered_pair
@@ -47,16 +47,16 @@ theorem ordered_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : �
   exact ⟨𝒩.funcInterp .singleton (.cons a .nil),
     𝒩.funcInterp .unorderedPair (.cons a (.cons b .nil)), hSingle, hPair, hOrdered⟩
 
-theorem ordered_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : 𝒩.Carrier .set) :
+theoremₛ ordered_agrees (h𝒩 a b) :
     ordered 𝒩 a b = ordered (canonical h𝒩) a b := by
   balance [Iff.mpr, PureFinalPairs.ordered_value, PureZFCModels.reduct_models, ordered_code]
 
-theorem pair_member (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b f : 𝒩.Carrier .set) :
+theoremₛ pair_member (h𝒩) (a b f : 𝒩.Carrier .set) :
     mem 𝒩 (ordered 𝒩 a b) f ↔ PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) a b f := by
   rw [ordered_agrees h𝒩]
   balance [PureFinalPairs.pair_member, PureZFCModels.reduct_models]
 
-theorem ordered_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a : 𝒩.Carrier .set) :
+theoremₛ ordered_predicate (h𝒩 a) :
     𝒩.relInterp .isOrderedPair (.cons a .nil) ↔
       ∃ left right, PureKuratowski.Code (PureProjectEmbedding.reduct 𝒩) a left right := by
   have h := (Derives.theory_weaken
@@ -73,7 +73,7 @@ theorem ordered_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a :
   rw [ordered_agrees h𝒩]
   balance [PureFinalPairs.ordered_value, PureZFCModels.reduct_models]
 
-theorem relation_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f : 𝒩.Carrier .set) :
+theoremₛ relation_predicate (h𝒩 f) :
     𝒩.relInterp .isRelation (.cons f .nil) ↔
       PureKuratowski.IsRelation (PureProjectEmbedding.reduct 𝒩) f := by
   have h := (Derives.theory_weaken
@@ -86,7 +86,7 @@ theorem relation_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f 
   exact h.trans ((PureFinalPairs.relation_condition_semantics 𝒩 f).trans
     (forall_congr' (fun element => imp_congr Iff.rfl (ordered_predicate h𝒩 element))))
 
-theorem function_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f : 𝒩.Carrier .set) :
+theoremₛ function_predicate (h𝒩 f) :
     𝒩.relInterp .isFunction (.cons f .nil) ↔
       PureKuratowski.IsFunction (PureProjectEmbedding.reduct 𝒩) f := by
   have h := (Derives.theory_weaken intrinsic_zfc_arithmetic_support.contains_function_predicate
@@ -101,7 +101,7 @@ theorem function_predicate (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f 
     exact ⟨(relation_predicate h𝒩 f).mpr hRel, fun input left right hs =>
       hUnique input left right ((pair_member h𝒩 _ _ _).mp hs.1) ((pair_member h𝒩 _ _ _).mp hs.2)⟩
 
-theorem application_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ application_graph (h𝒩)
     {f input : 𝒩.Carrier .set} (hFunction : 𝒩.relInterp .isFunction (.cons f .nil))
     (hInput : mem 𝒩 input (domain 𝒩 f)) :
     PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) input (value 𝒩 f input) f := by
@@ -111,8 +111,8 @@ theorem application_graph (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       h𝒩 (templateEnv (.cons (value 𝒩 f input) (.cons input (.cons f .nil)))) (by intro φ h; cases h)
   exact (pair_member h𝒩 _ _ _).mp ((h ⟨hFunction, hInput⟩).mp rfl)
 
-theorem domain_member (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {f : 𝒩.Carrier .set} (hFunction : 𝒩.relInterp .isFunction (.cons f .nil)) (input : 𝒩.Carrier .set) :
+theoremₛ domain_member (h𝒩)
+    .. (hFunction) (input : 𝒩.Carrier .set) :
     mem 𝒩 input (domain 𝒩 f) ↔
       ∃ output, PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) input output f := by
   constructor
@@ -125,7 +125,7 @@ theorem domain_member (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     exact h ((relation_predicate h𝒩 f).mpr ((function_predicate h𝒩 f).mp hFunction).1)
       ((pair_member h𝒩 _ _ _).mpr hGraph)
 
-theorem mapping_condition (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f source target : 𝒩.Carrier .set) :
+theoremₛ mapping_condition (h𝒩) (f source target : 𝒩.Carrier .set) :
     Mapping 𝒩 f source target ↔ 𝒩.relInterp .isFunction (.cons f .nil) ∧
       source = domain 𝒩 f ∧ 𝒩.relInterp .subset
         (.cons (𝒩.funcInterp .range (.cons f .nil)) (.cons target .nil)) := by
@@ -137,8 +137,8 @@ theorem mapping_condition (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (f s
       h𝒩 (templateEnv (.cons target (.cons source (.cons f .nil)))) (by intro φ h; cases h)
 
 /-- 原映射在同一个纯隶属模型中确为具有精确定义域的集合函数。 -/
-theorem mapping_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {f source target : 𝒩.Carrier .set} (hMapping : Mapping 𝒩 f source target) :
+theoremₛ mapping_project (h𝒩)
+    {f source target} (hMapping : Mapping 𝒩 f source target) :
     PureMappingDefinitions.IsMapping (PureProjectEmbedding.reduct 𝒩) f source target := by
   obtain_dep ⟨hFunction, hSource, _⟩ := (mapping_condition h𝒩 f source target).mp hMapping
   refine ⟨(function_predicate h𝒩 f).mp hFunction, ?_, ?_⟩
@@ -152,8 +152,8 @@ theorem mapping_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         h𝒩 (templateEnv (.cons input (.cons target (.cons source (.cons f .nil))))) (by intro φ h; cases h)
     exact ⟨_, h hMapping hDomain, by balance [application_graph]⟩
 
-theorem application_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {f source target input : 𝒩.Carrier .set} (hMapping : Mapping 𝒩 f source target)
+theoremₛ application_value (h𝒩)
+    {f source target input : 𝒩.Carrier .set} (hMapping)
     (hInput : mem 𝒩 input source) :
     value 𝒩 f input = PureNaturalInduction.value (PureZFCModels.reduct_models h𝒩) f input := by
   have hCondition := (mapping_condition h𝒩 f source target).mp hMapping
@@ -161,8 +161,8 @@ theorem application_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact hPure.1.2 input _ _ (application_graph h𝒩 hCondition.1 (hCondition.2.1 ▸ hInput))
     (PureNaturalInduction.application_member (PureZFCModels.reduct_models h𝒩) hPure hInput)
 
-theorem application_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {f source target input : 𝒩.Carrier .set} (hMapping : Mapping 𝒩 f source target)
+theoremₛ application_agrees (h𝒩)
+    {f source target input : 𝒩.Carrier .set} (hMapping)
     (hInput : mem 𝒩 input source) : value 𝒩 f input = value (canonical h𝒩) f input := by
   rw [application_value h𝒩 hMapping hInput]
   exact ((PureFinalTransfer.fromDifferenceStage (PureZFCModels.reduct_models h𝒩)).value .application rfl _).symm

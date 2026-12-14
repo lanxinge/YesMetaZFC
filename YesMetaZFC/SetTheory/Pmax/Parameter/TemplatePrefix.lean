@@ -15,7 +15,7 @@ private set_predicate Kq_prefix_bit_d / kq_prefix_bit_m (ω B L J o a s u k) in 
       ∃ i ∈ a, ∃ h ∈ ω, ∃ r ∈ B, KP.succ0_sat_l(h,i) ∧ Kq_pair_d(L,J,h,l,k) ∧
         rd_entry0_sat_l(i,r,s) ∧ rd_entry0_sat_l(j,y,r))⟫
 
-private theorem kq_prefix_bit_delta_l {n} (ω B L J o a s u k : Term n) :
+private theoremₛ kq_prefix_bit_delta_l {n} (ω B L J o a s u k : Term n) :
     (kq_prefix_bit_m ω B L J o a s u k).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (kq_pair_delta_l ..)
     (.disj (.conj (kq_pair_delta_l ..) (rd_entry0_delta_l ..))
@@ -27,7 +27,7 @@ set_predicate Kq_prefix_d / kq_prefix_m (ω B L J o a s n u v) in M using (Exten
     rd_entry0_sat_l(k,e,v) ↔ (KP.succ0_sat_l(e,k) ∧ Kq_prefix_bit_d(ω,B,L,J,o,a,s,u,k)) ∨
       (Formula.satisfies_extensionalEq_iff_eq(e,o) ∧ ¬ Kq_prefix_bit_d(ω,B,L,J,o,a,s,u,k))⟫
 
-theorem kq_prefix_delta_l {d} (ω B L J o a s n u v : Term d) :
+theoremₛ kq_prefix_delta_l {d} (ω B L J o a s n u v : Term d) :
     (kq_prefix_m ω B L J o a s n u v).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.forallMem _ (.forallMem _
     (.iff (rd_entry0_delta_l ..) (.disj (.conj (KP.succ0_delta_l ..) (kq_prefix_bit_delta_l ..))
@@ -38,7 +38,7 @@ local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
 /-- 在传递工作模型中对一个实际集合分离有界公式，结果按母背景的同一公式读取。 -/
-theorem kq_separate_delta_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
+theoremₛ kq_separate_delta_l {X c R} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
     {n} (φ : UnarySchema n) (δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (A : (smdl_structure_l I (R := R) src.1.2.1).Domain) :
@@ -61,7 +61,7 @@ theorem kq_separate_delta_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.Tr
       ((hD x).mpr ⟨(smem_member_l I src.1 src.2 x A).mpr h,(read x).mpr b⟩)
 
 /-- 核对有限输入词上的直接位计算，输出是同一份规范载荷的前缀。 -/
-theorem kq_prefix_read_l {ω B L J o a s n u v x t z : M.Domain}
+theoremₛ kq_prefix_read_l {ω B L J o a s n u v x t z}
     (hw : M.IsOmega ω) (hz : ∀ y, ¬ M.mem y o) (ow : M.mem o ω)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
     (fs : Fn0_d a B s) (reals : ∀ r, M.mem r B → Fn0_d ω ω r)
@@ -120,7 +120,7 @@ private set_predicate Kq_prefix_entry_d / kq_prefix_entry_m (ω B L J o a s F p)
   ⟪∃ u ∈ F, ∃ v ∈ F, kpair0_sat_l(p,u,v) ∧ ∃ n ∈ ω, Kq_prefix_d(ω,B,L,J,o,a,s,n,u,v)⟫
 
 /-- 绝对的逐位检验在实际有限词积上分离出整个规约图。给定尾列可以是准备后才出现的实参数列。 -/
-theorem kq_prefix_graph_l {X c R ω B B₀ L J o a s F : M.Domain}
+theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
     (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) (alg : Sc_algebra_d X)
     (hw : M.IsOmega ω) (hz : ∀ u, ¬ M.mem u o) (ow : M.mem o ω) (aw : M.mem a ω)

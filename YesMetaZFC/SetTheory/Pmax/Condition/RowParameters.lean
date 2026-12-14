@@ -26,12 +26,12 @@ structure Co_row_d (ω c X R κ J P : M.Domain) : Prop where
   ideal : Id_ideal_d (M := smdl_structure_l I (R := R) model.1.2.1) ⟨κ,kappa_mem⟩ ⟨J,ideal_mem⟩
   normal : Id_normal_d (M := smdl_structure_l I (R := R) model.1.2.1) ⟨κ,kappa_mem⟩ ⟨J,ideal_mem⟩
 
-theorem Co_row_d.proper_l {ω c X R κ J P : M.Domain} (src : Co_row_d Z ω c X R κ J P) : ¬ M.mem κ J :=
+theoremₛ Co_row_d.proper_l {ω c X R κ J P} (src : Co_row_d Z ω c X R κ J P) : ¬ M.mem κ J :=
   fun kj => src.ideal.2 ((src.model.2 κ J).mpr ⟨src.kappa_mem,src.ideal_mem,kj⟩)
 
 /-- 给定传递目标，根箭头运送实际参数，目标的相对幂集覆盖目标内全部 κ 子集。 -/
-theorem Co_row_d.image_l {ω c X R κ J P d Y S f : M.Domain}
-    (hw : M.IsOmega ω) (src : Co_row_d Z ω c X R κ J P)
+theoremₛ Co_row_d.image_l {ω c X R κ J P d Y S f}
+    (hw : M.IsOmega ω) (src)
     (trans : M.TransitiveSet Y) (dst : Smem_d I d Y S) (map : Smap_d I ω c d X Y f) :
     ∃ a B C, Rd_entry_d κ a f ∧ Rd_entry_d J B f ∧ Rd_entry_d P C f ∧ Co_row_d Z ω d Y S a B C := by
   obtain_dep ⟨a,aY,ka⟩ := map.1.1.2.2 κ src.kappa_mem

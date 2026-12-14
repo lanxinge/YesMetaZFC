@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable def unary (rules : List Rule) : FormulaTemplate.Unary where
   body := condition rules (.fvar .here)
 
-@[simp] theorem unary_apply (rules : List Rule) {bound free : SetContext} (root : SetTerm bound free) :
+@[simp] theoremₛ unary_apply (rules : List Rule) {bound free} (root : SetTerm bound free) :
     unary rules root = condition rules root := by
   simp [unary, FormulaTemplate.apply_one, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]

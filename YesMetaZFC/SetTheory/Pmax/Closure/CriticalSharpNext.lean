@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 
 /-- 较短的极限初段有统一计数界。连续性把第一个不可数指标送到它自身，
     而同一坍塌中下一点以下的序数由 Ω+ω 长的项初段编号。 -/
-theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Acc M.mem ω)
+theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x)
     (tc : Tc_d B S) (meas : Measurable_d I κ) :
     ∃ Δ K j θ γ π ℓ η X,
@@ -34,14 +34,14 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
   obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
   have wEq := hw₀.eq_l Z.1 hw
   have ωκ : M.mem ω κ := wEq ▸ wκ
-  obtain_dep ⟨id,hid⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
   have infω : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨id,hid.1⟩⟩
   have regΩ := ZFC.hartogs_regular_l I CM hw infω hΩ
   have ωΩ := cl_omega_below_hartogs_l kp hw hΩ
   have Ωκ : M.mem Ω κ := by
     rcases hΩ.1.trichotomy Z.1 ok (KP.difference_exists_d kp) (KP.intersection_exists_d kp Ω κ) with eq | lt | gt
     · have e := Z.1.eq_of_same_members Ω κ eq
-      obtain_dep ⟨A,pA⟩ := ZF.exists_powerSet Z ω
+      obtainₛ A, pA := ⟪𝒫(ω)⟫
       have strong := meas.strong_limit_l I CM
       obtain_dep ⟨b,bκ,i,ib⟩ := ZF.ordinal_small_bound_l I Z ok (strong.2 ω ωκ A pA)
       obtain_dep ⟨f,fb⟩ := (hΩ.2 b (ok.mem bκ)).mp (e.symm ▸ bκ)
@@ -95,7 +95,7 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
   have short₀ := short ℓ η ll (ll.1.transitive ω (ll.1.transitive Ω Ωℓ ω ωΩ)) ℓη
   have big := budget ℓ η Ω ll ℓη infΩ ℓΩ
   obtain_dep ⟨f,ff⟩ := big
-  obtain_dep ⟨g,gg⟩ := ZF.exists_inclusionInjection Z I ((ok.mem (club.1.1 η ηK)).transitive γ γη)
+  obtainₛ g, gg := ⟪γ ↪ η⟫ using I via ((ok.mem (club.1.1 η ηK)).transitive γ γη)
   have sz : M.CardinalLessOrEqual I γ Ω := ZF.exists_compositionInjection Z I gg ff
   obtain ⟨π,bij⟩ := ZF.equinumerous_of_cardinalLessOrEqual Z I (ZF.exists_inclusionInjection Z I
     ((inc.1.2 θ θκ γ θγ).transitive Ω Ωγ)) sz
@@ -108,7 +108,7 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
     · exact (KP.mem_irrefl_d kp Ω ((jf.1.2 Ω a Ω ((Z.1.eq_of_same_members i Ω eq) ▸ ia) ΩΩ) ▸ aΩ)).elim
     · exact ⟨i,lt,ia⟩
     · exact (KP.mem_irrefl_d kp Ω (hΩ.1.transitive a aΩ Ω (inc.2 Ω Ωκ i iκ gt Ω a ΩΩ ia))).elim
-  · obtain_dep ⟨C,c⟩ := KP.intersection_exists_d kp K Ω
+  · obtainₛ C, c := ⟪z ∈ K | z ∈ Ω⟫
     refine ⟨C,⟨⟨fun x hx => ((c x).mp hx).2,?_⟩,?_⟩,c⟩
     · intro x xΩ h
       have acc : Oc_acc_d K x := ⟨h.1.imp (fun t ht => ⟨ht.1,((c t).mp ht.2).1⟩),

@@ -16,35 +16,27 @@ structure Rs_cons_map_d (I : kpair_convention_l.Interpretation M) (ω B o t f : 
     ∀ i, M.mem i d → ∀ v, Rd_entry_d i v b ↔ Rd_entry_d i v c
 
 /-- 用有限首项拼接及规范二值编码在原实数域中分离出函数图。 -/
-theorem rs_cons_map_l (z : M.Models ZF) {ω B o n t : M.Domain}
+theoremₛ rs_cons_map_l (z : M.Models ZF) {ω B o n t}
     (space : Baire_d (kp_pair_l (ZF.modelsKP z)) ω B) (empty : ∀ v, ¬ M.mem v o)
     (nw : M.mem n ω) (tail : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) t n B) :
     ∃ f, Rs_cons_map_d (kp_pair_l (ZF.modelsKP z)) ω B o t f := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  let ρ : Env M 3 := ⟨fun i => [ω,o,t].get i,fun _ => o⟩
-  let φ : BinarySchema 3 := {code := closedₛ .existsE (.conj (cons_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 2) (.bound 5) .newest)
-    (rs_pack_m (.bound 3) .newest (.bound 1)))}
-  have sat x b : φ.denote ρ x b ↔ ∃ q, Cons_d I o x t q ∧ Rs_pack_d I ω q b := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      cons_sat_l I z.1,rs_pack_sat_l I z.1]
-    rfl
-  obtain_dep ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)
-    (by
-      intro x hx
-      obtain_dep ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
-      obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
-      exact ⟨b,(sat x b).mpr ⟨q,cons,pack⟩⟩)
-    (by
-      intro x _ b c hb hc
-      obtain_dep ⟨q,cq,pb⟩ := (sat x b).mp hb
-      obtain_dep ⟨s,cs,pc⟩ := (sat x c).mp hc
-      exact rs_pack_unique_l z (cons_unique_l I z.1 cq cs ▸ pb) pc)
-    (by
-      intro x b _ hb
-      obtain_dep ⟨_,_,pack⟩ := (sat x b).mp hb
-      exact (space.2 b).mpr (fn0_function_l kp pack.1.1))
-  have read x b := (graph x b).trans (and_congr_right fun _ => sat x b)
+  obtainₛ f, fn, read := ⟪x ∈ B ↦ b ∈ B | ∃ q, Cons_d(o, x, t, q) ∧ Rs_pack_d(ω, q, b)⟫ using I
+  case total =>
+    intro x hx
+    obtain_dep ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
+    obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
+    exact ⟨b,⟨q,cons,pack⟩⟩
+  case unique =>
+    intro x _ b c hb hc
+    obtain_dep ⟨q,cq,pb⟩ := hb
+    obtain_dep ⟨s,cs,pc⟩ := hc
+    exact rs_pack_unique_l z (cons_unique_l I z.1 cq cs ▸ pb) pc
+  case bound =>
+    intro x b _ hb
+    obtain_dep ⟨_,_,pack⟩ := hb
+    exact (space.2 b).mpr (fn0_function_l kp pack.1.1)
   refine ⟨f,fn,read,?_⟩
   intro x y b c fb fc d dw xy
   obtain_dep ⟨hx,q,cq,pq⟩ := (read x b).mp fb

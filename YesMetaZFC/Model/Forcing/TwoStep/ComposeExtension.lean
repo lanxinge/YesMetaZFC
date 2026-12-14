@@ -13,14 +13,14 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-private theorem positive_extension_l (Z : M.Models ZF) {B R z : M.Domain} (O : Cond_order_d M B R z)
+private theoremₛ positive_extension_l (Z : M.Models ZF) {B R z} (O : Cond_order_d M B R z)
     {G} (gen : Generic_d M B R z G) : ∃ P S H,
     Cond_order_d M P S P ∧ Generic_d M P S P H ∧
     Miso_over_d (extension_l M Z P S P H) (extension_l M Z B R z G)
       (Gval_d M P S P H) (Gval_d M B R z G) := by
   let K := ZF.modelsKP Z
-  obtain ⟨Z₀, hZ₀⟩ := KP.exists_singleton K z
-  obtain ⟨P, hP⟩ := KP.difference_exists_d K Z₀ B
+  obtainₛ Z₀, hZ₀ := ⟪{z}⟫
+  obtainₛ P, hP := ⟪z ∈ B | z ∉ Z₀⟫
   have pos p : M.mem p P ↔ M.mem p B ∧ p ≠ z := (hP p).trans (and_congr_right fun _ => not_congr (hZ₀ p))
   have pre : Preord_d M P R := ⟨fun p hp => O.refl p ((pos p).mp hp).1,
     fun p q r hp hq hr => O.trans p q r ((pos p).mp hp).1 ((pos q).mp hq).1 ((pos r).mp hr).1⟩
@@ -44,11 +44,11 @@ private theorem positive_extension_l (Z : M.Models ZF) {B R z : M.Domain} (O : C
   exact_pack ⟨P, S, Pull_generic_d M F G, L, small, map.ground_l Z L O gen⟩
 
 /-- 将同一地模型上的两次实际泛型扩张装配为一次集合力迫扩张。 -/
-theorem two_step_extension_over_l (Z : M.Models ZF) {B R z : M.Domain} (O : Cond_order_d M B R z)
-    {G} (gen : Generic_d M B R z G) {b} (hb : G b)
+theoremₛ two_step_extension_over_l (Z) .. (O)
+    {G} (gen) {b} (hb : G b)
     (j : M.Domain → (extension_l M Z B R z G).Domain)
     (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a))
-    {D J w : (extension_l M Z B R z G).Domain}
+    {D J w}
     (L : Cond_order_d (extension_l M Z B R z G) D J w)
     {H} (small : Generic_d (extension_l M Z B R z G) D J w H) :
     ∃ C S V, Cond_order_d M C S C ∧ Generic_d M C S C V ∧

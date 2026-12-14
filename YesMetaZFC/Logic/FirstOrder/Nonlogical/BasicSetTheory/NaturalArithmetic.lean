@@ -468,14 +468,14 @@ noncomputable def natural_arithmetic_theory : SetTheory :=
 
 /-! ## 算术定义合同 -/
 
-private theorem natural_addition_axiom_derives :
+private theoremₛ natural_addition_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_addition_theory]
       Formula.fromSentence natural_addition_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
 /-- 加法定义可在任意开放上下文中直接实例化。 -/
-theorem natural_addition_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ natural_addition_definition_instance_derives
+    {free} {Γ}
     (left right result : SetOpenTerm free) :
     Γ ⊢ₘ[natural_addition_theory]
       natural_addition_definition_instance left right result := by
@@ -492,15 +492,15 @@ theorem natural_addition_definition_instance_derives
     natural_addition_spec, natural_addition_bound_graph_condition,
     natural_addition_graph_condition] using hInstance
 
-private theorem natural_multiplication_axiom_derives :
+private theoremₛ natural_multiplication_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_multiplication_theory]
       Formula.fromSentence natural_multiplication_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
 /-- 乘法定义可在任意开放上下文中直接实例化。 -/
-theorem natural_multiplication_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
-    (left right result : SetOpenTerm free) :
+theoremₛ natural_multiplication_definition_instance_derives
+    .. {Γ}
+    (left right result) :
     Γ ⊢ₘ[natural_multiplication_theory]
       natural_multiplication_definition_instance left right result := by
   let body : SetOpenFormula
@@ -517,14 +517,14 @@ theorem natural_multiplication_definition_instance_derives
     natural_multiplication_bound_graph_condition,
     natural_multiplication_graph_condition] using hInstance
 
-private theorem natural_exponentiation_axiom_derives :
+private theoremₛ natural_exponentiation_axiom_derives :
     ([] : Context signature []) ⊢ₘ[natural_exponentiation_theory]
       Formula.fromSentence natural_exponentiation_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
 /-- 幂定义可在任意开放上下文中直接实例化。 -/
-theorem natural_exponentiation_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ natural_exponentiation_definition_instance_derives
+    {free} {Γ}
     (base exponent result : SetOpenTerm free) :
     Γ ⊢ₘ[natural_exponentiation_theory]
       natural_exponentiation_definition_instance base exponent result := by
@@ -544,14 +544,14 @@ theorem natural_exponentiation_definition_instance_derives
 
 /-! ## Gödel 配数定义合同 -/
 
-private theorem godel_pairing_core_axiom_derives :
+private theoremₛ godel_pairing_core_axiom_derives :
     ([] : Context signature []) ⊢ₘ[godel_pairing_core_theory]
       Formula.fromSentence godel_pairing_definition_axiom :=
   FirstOrder.Derives.theory_axiom (by exact Or.inl rfl)
 
 /-- 配数定义可在任意开放上下文中直接实例化。 -/
-theorem godel_pairing_definition_instance_derives
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ godel_pairing_definition_instance_derives
+    {free} {Γ}
     (left right candidate : SetOpenTerm free) :
     Γ ⊢ₘ[godel_pairing_core_theory]
       godel_pairing_definition_instance left right candidate := by
@@ -568,9 +568,9 @@ theorem godel_pairing_definition_instance_derives
     godel_pairing_condition, natural_leq_condition] using hInstance
 
 /-- 两个自然数的配数仍属于 `ω`。 -/
-theorem godel_pairing_mem_omega
-    {free : SetContext} {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+theoremₛ godel_pairing_mem_omega
+    .. {Γ}
+    (left right)
     (hLeft : Γ ⊢ₘ[godel_pairing_core_theory] left ∈ₘ ωₘ)
     (hRight : Γ ⊢ₘ[godel_pairing_core_theory] right ∈ₘ ωₘ) :
     Γ ⊢ₘ[godel_pairing_core_theory] godel_pairₘ(left, right) ∈ₘ ωₘ := by
@@ -582,12 +582,12 @@ theorem godel_pairing_mem_omega
     Metatheory.Derives.equality_refl]
 
 /-- 任意包含配数核心公理的理论都保持自然数对配数封闭。 -/
-theorem godel_pairing_mem_omega_of_extends
+theoremₛ godel_pairing_mem_omega_of_extends
     {T : SetTheory}
     (hT : Theory.Extends T godel_pairing_core_theory)
     {free : SetContext}
     {Γ : Context signature free}
-    (left right : SetOpenTerm free)
+    (left right)
     (hLeft : Γ ⊢ₘ[T] left ∈ₘ ωₘ)
     (hRight : Γ ⊢ₘ[T] right ∈ₘ ωₘ) :
     Γ ⊢ₘ[T] godel_pairₘ(left, right) ∈ₘ ωₘ := by

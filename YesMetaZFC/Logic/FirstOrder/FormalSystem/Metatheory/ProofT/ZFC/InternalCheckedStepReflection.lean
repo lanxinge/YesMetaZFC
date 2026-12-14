@@ -15,11 +15,11 @@ universe x
 variable {𝒩 : Structure.{0,0,0,x} signature} {free : SetContext}
 
 /-- 实际 step 的 Horn 部分与局部部分合并，不改写检查器正文。 -/
-theorem checked_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ checked_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
     (hLocal : InternalPositiveFormula.Positive 𝒩 localCondition.body)
     (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {row : SetOpenTerm free} (hr : TermEvaluates env values row) (trace : SetOpenTerm free)
+    {row} (hr : TermEvaluates env values row) (trace : SetOpenTerm free)
     (hLinks : ProvableCode 𝒩 (formula 𝒩 values (ObjectHorn.step rules row trace)))
     (hQuery : (localCondition row).satisfies env) :
     ProvableCode 𝒩 (formula 𝒩 values (ObjectCheckedTrace.step rules localCondition row trace)) := by
@@ -29,9 +29,8 @@ theorem checked_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (reflection_rule h𝒩 values hv (boolean_rule_derives .conj true true _ _) hLinks)
 
 /-- 当前 verifier 的单行装配已不接收局部查询反射假设。 -/
-theorem proof_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    {row : SetOpenTerm free} (hr : TermEvaluates env values row) (trace : SetOpenTerm free)
+theoremₛ proof_step_values (h𝒩 env values hv)
+    .. (hr trace)
     (hLinks : ProvableCode 𝒩 (formula 𝒩 values (ObjectHorn.step ObjectProofTree.rules row trace)))
     (hQuery : (ReducedProofPresentation.rowTest.condition row).satisfies env) :
     ProvableCode 𝒩 (formula 𝒩 values
@@ -39,8 +38,8 @@ theorem proof_step_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   balance [checked_step_values, InternalProofQueryReflection.currentRow]
 
 /-- 已有有限骨架入口只需连边证明和局部真值，局部证明义务全部消去。 -/
-theorem finite_verification_of_links (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (env : Env 𝒩 [] [.set]) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
+theoremₛ finite_verification_of_links (h𝒩)
+    (env : Env 𝒩 [] [.set]) (values hv)
     (φ : SetSentence) (rows : List (SetOpenTerm [.set])) (hRoot : verificationRoot φ ∈ rows)
     (hRows : ∀ row ∈ rows, TermEvaluates env values row)
     (hLinks : ∀ row ∈ rows, ProvableCode 𝒩 (formula 𝒩 values

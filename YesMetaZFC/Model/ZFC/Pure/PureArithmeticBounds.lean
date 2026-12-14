@@ -22,12 +22,12 @@ noncomputable abbrev power (hℳ : Theory.Models ℳ theory) := arithmetic hℳ 
 
 noncomputable def Le (left right : Carrier ℳ) : Prop := left = right ∨ membership ℳ left right
 
-theorem ordinal (hℳ : Theory.Models ℳ theory) {value : Carrier ℳ}
+theoremₛ ordinal (hℳ : Theory.Models ℳ theory) {value}
     (hValue : membership ℳ value (omega hℳ)) :
     (Project.FirstOrderSemantics.reduct ℳ).IsOrdinal value :=
   (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) value hValue
 
-theorem lt_le (hℳ : Theory.Models ℳ theory) {point middle upper : Carrier ℳ}
+theoremₛ lt_le (hℳ) {point middle upper}
     (hUpper : membership ℳ upper (omega hℳ))
     (hPoint : membership ℳ point middle) (hOrder : Le middle upper) :
     membership ℳ point upper := by
@@ -35,42 +35,42 @@ theorem lt_le (hℳ : Theory.Models ℳ theory) {point middle upper : Carrier �
   · exact hPoint
   · exact (ordinal hℳ hUpper).transitive middle hLess point hPoint
 
-theorem le_lt (hℳ : Theory.Models ℳ theory) {point middle upper : Carrier ℳ}
-    (hUpper : membership ℳ upper (omega hℳ))
+theoremₛ le_lt (hℳ) {point middle upper}
+    (hUpper)
     (hOrder : Le point middle) (hMiddle : membership ℳ middle upper) :
     membership ℳ point upper := by
   rcases hOrder with rfl | hLess
   · exact hMiddle
   · exact (ordinal hℳ hUpper).transitive middle hMiddle point hLess
 
-theorem le_trans (hℳ : Theory.Models ℳ theory) {point middle upper : Carrier ℳ}
-    (hUpper : membership ℳ upper (omega hℳ))
+theoremₛ le_trans (hℳ) {point middle upper}
+    (hUpper)
     (hFirst : Le point middle) (hSecond : Le middle upper) : Le point upper := by
   rcases hFirst with rfl | hLess
   · exact hSecond
   · exact Or.inr (lt_le hℳ hUpper hLess hSecond)
 
-theorem le_iff_succ (hℳ : Theory.Models ℳ theory) (point upper : Carrier ℳ) :
+theoremₛ le_iff_succ (hℳ) (point upper : Carrier ℳ) :
     Le point upper ↔ membership ℳ point (succ hℳ upper) := by
   rw [succ_spec]
   exact or_comm
 
-theorem add_left (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
+theoremₛ add_left (hℳ) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     Le left (add hℳ left right) :=
   _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_left_eq_or_mem (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hRight)
     (arithmetic_correct hℳ .addition hLeft hRight)
 
-theorem add_right (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
+theoremₛ add_right (hℳ) ..
+    (hLeft hRight) :
     Le right (add hℳ left right) :=
   _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_right_eq_or_mem (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hLeft) (ordinal hℳ hRight)
     (arithmetic_correct hℳ .addition hLeft hRight)
 
-theorem addition_upper_bound (hℳ : Theory.Models ℳ theory) {point left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ addition_upper_bound (hℳ) {point left right}
+    (hLeft hRight)
     (hPoint : membership ℳ point (succ hℳ left) ∨ membership ℳ point (succ hℳ right)) :
     membership ℳ point (succ hℳ (add hℳ left right)) := by
   apply (le_iff_succ hℳ _ _).mp
@@ -80,8 +80,8 @@ theorem addition_upper_bound (hℳ : Theory.Models ℳ theory) {point left right
   · exact le_trans hℳ (arithmetic_closed hℳ .addition hLeft hRight)
       ((le_iff_succ hℳ _ _).mpr h) (add_right hℳ hLeft hRight)
 
-theorem positive_left_addition (hℳ : Theory.Models ℳ theory) {point left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ positive_left_addition (hℳ) {point left right}
+    (hLeft hRight)
     (hPositive : membership ℳ (zero hℳ) left) (hPoint : membership ℳ point (succ hℳ right)) :
     membership ℳ point (add hℳ left right) := by
   have hComm := _root_.YesMetaZFC.SetTheory.Structure.natural_add_comm (project_modelsZF hℳ)
@@ -98,12 +98,12 @@ theorem positive_left_addition (hℳ : Theory.Models ℳ theory) {point left rig
   rw [hComm]
   balance [le_lt, arithmetic_closed, Iff.mpr, le_iff_succ]
 
-theorem le_lt_transitivity (hℳ : Theory.Models ℳ theory) {point middle upper : Carrier ℳ}
-    (hUpper : membership ℳ upper (omega hℳ))
-    (hPoint : membership ℳ point (succ hℳ middle)) (hMiddle : membership ℳ middle upper) :
+theoremₛ le_lt_transitivity (hℳ) {point middle upper}
+    (hUpper)
+    (hPoint : membership ℳ point (succ hℳ middle)) (hMiddle) :
     membership ℳ point upper := by balance [le_lt, Iff.mpr, le_iff_succ]
 
-theorem exponent_index (hℳ : Theory.Models ℳ theory) {base index : Carrier ℳ}
+theoremₛ exponent_index (hℳ) {base index}
     (hBase : membership ℳ base (omega hℳ)) (hIndex : membership ℳ index (omega hℳ))
     (hBaseLarge : membership ℳ (succ hℳ (zero hℳ)) base) :
     membership ℳ index (power hℳ base (succ hℳ index)) := by
@@ -115,15 +115,15 @@ theorem exponent_index (hℳ : Theory.Models ℳ theory) {base index : Carrier �
   balance [lt_le, (arithmetic_closed hℳ .exponentiation hBase (succ_mem hℳ hIndex)),
     ((succ_spec hℳ index index).mpr (Or.inr rfl))]
 
-theorem mul_right (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ mul_right (hℳ) ..
+    (hLeft hRight)
     (hPositive : ∃ element, membership ℳ element left) : Le right (mul hℳ left right) :=
   _root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_right_eq_or_mem (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hLeft) hPositive (ordinal hℳ hRight)
     (arithmetic_correct hℳ .multiplication hLeft hRight)
 
-theorem mul_left (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ mul_left (hℳ) ..
+    (hLeft hRight)
     (hPositive : ∃ element, membership ℳ element right) : Le left (mul hℳ left right) := by
   have hComm := _root_.YesMetaZFC.SetTheory.Structure.natural_mul_comm (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (omega_project hℳ) hLeft hRight
@@ -132,8 +132,8 @@ theorem mul_left (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
   rw [hComm]
   balance [mul_right]
 
-theorem exponent_product_indices (hℳ : Theory.Models ℳ theory)
-    {leftBase leftIndex rightBase rightIndex : Carrier ℳ}
+theoremₛ exponent_product_indices (hℳ)
+    {leftBase leftIndex rightBase rightIndex}
     (hLeftBase : membership ℳ leftBase (omega hℳ)) (hLeftIndex : membership ℳ leftIndex (omega hℳ))
     (hLeftLarge : membership ℳ (succ hℳ (zero hℳ)) leftBase)
     (hRightBase : membership ℳ rightBase (omega hℳ)) (hRightIndex : membership ℳ rightIndex (omega hℳ))
@@ -148,8 +148,8 @@ theorem exponent_product_indices (hℳ : Theory.Models ℳ theory)
   exact ⟨lt_le hℳ hProduct hLeft (mul_left hℳ hLeftPower hRightPower ⟨rightIndex, hRight⟩),
     lt_le hℳ hProduct hRight (mul_right hℳ hLeftPower hRightPower ⟨leftIndex, hLeft⟩)⟩
 
-theorem positive_square_bound (hℳ : Theory.Models ℳ theory) {base : Carrier ℳ}
-    (hBase : membership ℳ base (omega hℳ)) (hPositive : ∃ element, membership ℳ element base) :
+theoremₛ positive_square_bound (hℳ) ..
+    (hBase) (hPositive : ∃ element, membership ℳ element base) :
     Le base (power hℳ base (PureGodelPairing.two hℳ)) := by
   have hOne := succ_mem hℳ (zero_mem hℳ)
   have hPrevious := arithmetic_correct hℳ .exponentiation hBase hOne
@@ -166,8 +166,8 @@ theorem positive_square_bound (hℳ : Theory.Models ℳ theory) {base : Carrier 
     (PureKuratowskiProject.interpretation hℳ)
     (ordinal hℳ (arithmetic_closed hℳ .exponentiation hBase hOne)) hNonempty (ordinal hℳ hBase) hProduct
 
-theorem pairing_coordinates (hℳ : Theory.Models ℳ theory) {left right output : Carrier ℳ}
-    (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
+theoremₛ pairing_coordinates (hℳ) {left right output : Carrier ℳ}
+    (hLeft hRight)
     (hGraph : PureGodelPairing.graph.satisfies
       (_root_.YesMetaZFC.Automation.RelationalTranslation.templateEnv (.cons output (.cons left (.cons right .nil))))) :
     membership ℳ left (succ hℳ output) ∧ membership ℳ right (succ hℳ output) := by

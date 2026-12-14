@@ -11,7 +11,7 @@ local_alias "K" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l K
 
 /-- 把实际可数行表以及所用原链、档案、理想和计数图编码到同一个有根实数。 -/
-theorem Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X : M.Domain}
+theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
     (rows : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
     (hΩ : M.IsHartogsNumber I Ω ω) (δΩ : M.mem δ Ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
@@ -20,7 +20,7 @@ theorem Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X : M.Domain}
       M.IsSetInjectionFromTo I g X ω ∧ Rt_tuple_d (fun i : Fin 10 => [ω,z,δ,a,E,F,N,J,X,g].get i) p ∧
       Kc_index_d I ω f₀ f₁ ∧ Bc_binary_d ω b ∧ Kc_iso_d ω z f₀ f₁ b D T k p := by
   obtain_dep ⟨g,inj⟩ := rows.count
-  obtain_dep ⟨e,ei⟩ := ZF.exists_identityBijection Z I ω
+  obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,ei.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ hΩ
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
@@ -79,9 +79,8 @@ theorem Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X : M.Domain}
   exact_pack ⟨g,p,f₀,f₁,b,D,T,k,inj,code,index,bin,iso⟩
 
 /-- 从原严格下降链构造并编码初始行表。 -/
-theorem cl_descending_table_real_l {ω Ω z E : M.Domain}
-    (wf : WellFounded M.mem) (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z)
-    (hΩ : M.IsHartogsNumber I Ω ω) (chain : M.IsSetFunction I E) (dom : M.IsDomainOf I ω E)
+theoremₛ cl_descending_table_real_l ..
+    (wf hw zero hΩ chain dom)
     (step : ∀ {i j p q}, M.SuccessorOf j i → Rd_entry_d i p E → Rd_entry_d j q E →
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
     ∃ δ a F N J X g p f₀ f₁ b D T k,

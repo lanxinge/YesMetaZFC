@@ -16,7 +16,7 @@ variable {c H T : M.Domain} (hM : Smdl_d I c H T)
 local_alias "L" => smdl_structure_l I (R := T) (And.left (And.right hM))
 include hT hH
 
-theorem smem_row_append_l (α t p s q : (L).Domain) :
+theoremₛ smem_row_append_l (α t p s q : (L).Domain) :
     Row_append_d L α t p s q ↔ Row_append_d M α.val t.val p.val s.val q.val := by
   constructor
   · rintro (⟨hs, hq⟩ | ⟨hs, v, hv, hq⟩)
@@ -38,7 +38,7 @@ theorem smem_row_append_l (α t p s q : (L).Domain) :
       rw [smem_member_l I hM hT w q, smem_member_l I hM hT w p, hq w.val]
       exact or_congr Iff.rfl ⟨fun he => Subtype.ext he, fun he => congrArg Subtype.val he⟩
 
-theorem smem_row_code_l (α t a q : (L).Domain) :
+theoremₛ smem_row_code_l (α t a q : (L).Domain) :
     Row_code_d L α t a q ↔ Row_code_d M α.val t.val a.val q.val := by
   constructor
   · rintro ⟨p, s, hps, hq⟩

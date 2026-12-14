@@ -14,7 +14,7 @@ variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem _root_.YesMetaZFC.SetTheory.Rr_d.image_l {ω c d X R Y S j A A' E E' η η' F F' : M.Domain}
+theoremₛ _root_.YesMetaZFC.SetTheory.Rr_d.image_l {ω c d X R Y S j A A' E E' η η' F F'}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (algebra : Sc_algebra_d X) (aa : Rd_entry_d A A' j) (ee : Rd_entry_d E E' j)

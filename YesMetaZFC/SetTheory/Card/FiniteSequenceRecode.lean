@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceLift
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 字母双射诱导有限序列的序同构
 
@@ -16,7 +16,7 @@ set_predicate Fseq_recode_d / fseq_recode_m (f p q) in M using I :=
     ∀ i y, Formula.satisfies_orderedPairMem_iff(i, y, q) ↔
       ∃ x, Formula.satisfies_orderedPairMem_iff(i, x, p) ∧ Formula.satisfies_orderedPairMem_iff(x, y, f)⟫
 
-theorem Fseq_recode_d.unique_l (hE : Extensional M) {f p q r : M.Domain}
+theoremₛ Fseq_recode_d.unique_l (hE : Extensional M) {f p q r}
     (hq : Fseq_recode_d I f p q) (hr : Fseq_recode_d I f p r) : q = r := by
   have sub {q r} (hq : Fseq_recode_d I f p q) (hr : Fseq_recode_d I f p r) z (hz : M.mem z q) : M.mem z r := by
     obtain_dep ⟨i, y, c⟩ := hq.1 z hz
@@ -25,20 +25,20 @@ theorem Fseq_recode_d.unique_l (hE : Extensional M) {f p q r : M.Domain}
   exact hE.eq_of_same_members q r fun z => ⟨sub hq hr z, sub hr hq z⟩
 
 /-- 逐项复合同时适用于内部有限列及任意集合长度的列。 -/
-theorem ZF.fseq_compose_l (hZF : M.Models ZF) {f X Y n p : M.Domain}
+theoremₛ ZF.fseq_compose_l (hZF : M.Models ZF) {f X Y n p}
     (ff : M.IsSetFunctionFromTo I f X Y) (fp : M.IsSetFunctionFromTo I p n X) :
     ∃ q, M.IsSetFunctionFromTo I q n Y ∧ Fseq_recode_d I f p q := by
-  obtain_dep ⟨q, fq, graph⟩ := ZF.exists_compositionFunction hZF I fp ff
+  obtainₛ q, fq, graph := ⟪f ∘ p⟫ via fp, ff
   exact ⟨q, fq, fq.1.1, fun i y => (graph i y).trans
     ⟨And.right, fun h => ⟨h.elim fun _ hx => fp.input_mem_of_pairMember hx.1, h⟩⟩⟩
 
-theorem Fseq_recode_d.function_l (hZF : M.Models ZF) {f X Y n p q : M.Domain}
-    (ff : M.IsSetFunctionFromTo I f X Y) (fp : M.IsSetFunctionFromTo I p n X)
+theoremₛ Fseq_recode_d.function_l (hZF) {f X Y n p q}
+    (ff fp)
     (h : Fseq_recode_d I f p q) : M.IsSetFunctionFromTo I q n Y := by
   obtain_dep ⟨r, fr, hr⟩ := ZF.fseq_compose_l I hZF ff fp
   exact hr.unique_l I hZF.1 h ▸ fr
 
-theorem Fseq_recode_d.mono_l {f p q r s : M.Domain} (pr : Fseq_recode_d I f p r)
+theoremₛ Fseq_recode_d.mono_l {f p q r s} (pr : Fseq_recode_d I f p r)
     (qs : Fseq_recode_d I f q s) (sub : M.MemberSubset p q) : M.MemberSubset r s := by
   intro z hz
   obtain_dep ⟨i, y, c⟩ := pr.1 z hz
@@ -46,9 +46,8 @@ theorem Fseq_recode_d.mono_l {f p q r s : M.Domain} (pr : Fseq_recode_d I f p r)
   obtain_dep ⟨w, cw, hw⟩ := (qs.2 i y).mpr ⟨x, ⟨v, cv, sub v hv⟩, xy⟩
   exact I.unique cw c ▸ hw
 
-theorem Fseq_recode_d.subset_l {f X Y n p q r s : M.Domain}
-    (hf : M.IsSetInjectionFromTo I f X Y) (fp : M.IsSetFunctionFromTo I p n X)
-    (pr : Fseq_recode_d I f p r) (qs : Fseq_recode_d I f q s) :
+theoremₛ Fseq_recode_d.subset_l {f X Y n p q r s}
+    (hf : M.IsSetInjectionFromTo I f X Y) (fp pr qs) :
     M.MemberSubset p q ↔ M.MemberSubset r s := by
   constructor
   · balance [pr.mono_l]
@@ -63,28 +62,24 @@ theorem Fseq_recode_d.subset_l {f X Y n p q r s : M.Domain}
     exact I.unique cw c ▸ hw
 
 /-- 每个字母双射自动给出全部内部有限序列的实际双射和逐项复合图。 -/
-theorem ZF.fseq_recode_l (hZF : M.Models ZF) {ω X Y A B f : M.Domain} (hw : M.IsOmega ω)
+theoremₛ ZF.fseq_recode_l (hZF) {ω X Y A B f} (hw : M.IsOmega ω)
     (sa : Fseq_space_d I ω X A) (sb : Fseq_space_d I ω Y B) (hf : M.IsSetBijectionFromTo I f X Y) :
     ∃ F, M.IsSetBijectionFromTo I F A B ∧
       (∀ p q, M.PairMember I p q F ↔ M.mem p A ∧ Fseq_recode_d I f p q) ∧
       ∀ p q r s, M.PairMember I p r F → M.PairMember I q s F → (M.MemberSubset p q ↔ M.MemberSubset r s) := by
-  let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  let φ : BinarySchema 1 := { code := closedₛ fseq_recode_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  have sat p q : φ.denote ρ p q ↔ Fseq_recode_d I f p q := readₛ fseq_recode_sat_l I ..
   have compose := fun {n p} (fp : M.IsSetFunctionFromTo I p n X) => ZF.fseq_compose_l I hZF hf.1.1 fp
-  obtain_dep ⟨F, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (source := A) (target := B) (by
-      intro p hp
-      obtain_dep ⟨n, _, fp⟩ := (sa p).mp hp
-      obtain_dep ⟨q, _, pq⟩ := compose fp
-      exact ⟨q, (sat p q).mpr pq⟩)
-    (fun _ _ _ _ hq hr => ((sat ..).mp hq).unique_l I hZF.1 ((sat ..).mp hr)) (by
-      intro p q hp pq
-      obtain_dep ⟨n, hn, fp⟩ := (sa p).mp hp
-      obtain_dep ⟨r, fr, pr⟩ := compose fp
-      exact pr.unique_l I hZF.1 ((sat ..).mp pq) ▸ (sb r).mpr ⟨n, hn, fr⟩)
-  have gr p q : M.PairMember I p q F ↔ M.mem p A ∧ Fseq_recode_d I f p q :=
-    (graph p q).trans (and_congr_right fun _ => sat p q)
+  obtainₛ F, fn, gr := ⟪p ∈ A ↦ q ∈ B | Fseq_recode_d(f, p, q)⟫ using I
+  case total =>
+    intro p hp
+    obtain_dep ⟨n, _, fp⟩ := (sa p).mp hp
+    obtain_dep ⟨q, _, pq⟩ := compose fp
+    exact ⟨q, pq⟩
+  case unique => exact fun _ _ _ _ hq hr => hq.unique_l I hZF.1 hr
+  case bound =>
+    intro p q hp pq
+    obtain_dep ⟨n, hn, fp⟩ := (sa p).mp hp
+    obtain_dep ⟨r, fr, pr⟩ := compose fp
+    exact pr.unique_l I hZF.1 pq ▸ (sb r).mpr ⟨n, hn, fr⟩
   have order p q r s (pr : M.PairMember I p r F) (qs : M.PairMember I q s F) :
       M.MemberSubset p q ↔ M.MemberSubset r s := by
     obtain_dep ⟨n, _, fp⟩ := (sa p).mp ((gr p r).mp pr).1

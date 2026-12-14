@@ -32,7 +32,7 @@ structure Cl_union_ideal_d (X κ J : M.Domain) : Prop where
     ∃ y B, M.mem y κ ∧ M.mem B X ∧ Id_pos_d κ J B ∧
       ∀ x, M.mem x B ↔ M.mem x A ∧ Rd_entry_d x y f
 
-private theorem cl_union_ideal_cover_l {X κ J : M.Domain} (js : M.MemberSubset J X)
+private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
     (cover : ∀ v : List M.Domain, (∀ a, a ∈ v → M.mem a X) →
       ∃ D U, M.MemberSubset D X ∧ (∀ a, a ∈ v → M.mem a D) ∧
         Cl_ideal_row_d K κ D U ∧ ∀ a, M.mem a D → (M.mem a J ↔ M.mem a U)) :
@@ -128,7 +128,7 @@ private theorem cl_union_ideal_cover_l {X κ J : M.Domain} (js : M.MemberSubset 
       exact (mem' u B).mp ((fiber u).mpr ⟨(mem' u a).mpr xa,(edge u y g).mpr xy⟩)
 
 /-- 从实际行表和理想表形成原理想诸值的并，并恢复它在每一行上的精确限制。 -/
-theorem cl_chain_union_ideal_l {α T G X κ : M.Domain}
+theoremₛ cl_chain_union_ideal_l {α T G X κ}
     (oa : M.IsOrdinal α) (ne : ∃ i, M.mem i α) (fn : M.IsSetFunction I T) (dom : M.IsDomainOf I α T)
     (ig : M.IsSetFunction I G) (gd : M.IsDomainOf I α G)
     (union : ∀ x, M.mem x X ↔ ∃ i, M.mem i α ∧ ∃ D, Rd_entry_d i D T ∧ M.mem x D)
@@ -140,7 +140,7 @@ theorem cl_chain_union_ideal_l {α T G X κ : M.Domain}
       (∀ A, M.mem A J ↔ ∃ i U, Rd_entry_d i U G ∧ M.mem A U) ∧
       ∀ i D U A, Rd_entry_d i D T → Rd_entry_d i U G → M.mem A D → (M.mem A J ↔ M.mem A U) := by
   obtain_dep ⟨Y,range⟩ := rd_fun_exists_l K .range G G G
-  obtain_dep ⟨J,un⟩ := KP.exists_union K Y
+  obtainₛ J, un := ⟪⋃Y⟫
   have read A : M.mem A J ↔ ∃ i U, Rd_entry_d i U G ∧ M.mem A U := by
     constructor
     · intro h

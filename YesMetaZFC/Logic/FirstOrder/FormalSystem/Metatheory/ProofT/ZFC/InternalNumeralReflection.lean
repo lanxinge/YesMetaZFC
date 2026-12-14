@@ -16,7 +16,7 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem atNumber_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
+theoremₛ atNumber_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (body : SetOpenFormula [.set]) (input : SetTerm bound free) :
     (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body input).satisfies env ↔
       ∀ named, mem 𝒩 named (w 𝒩) → PureSourceNumeralSyntax.Graph 𝒩 (input.eval env) named →
@@ -26,8 +26,8 @@ theorem atNumber_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     formula_eval, Term.eval_weakenFree, and_imp]
   rfl
 
-theorem atNumber_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    (body : SetOpenFormula [.set]) {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
+theoremₛ atNumber_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    (body) {input : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) :
     (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body (.fvar .here)).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
     (ObjectNumeralReflection.atNumber ReducedProofPresentation.presentation.graph body (.fvar .here)).satisfies
@@ -44,12 +44,12 @@ theorem atNumber_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact PureSourceLocalTests.provableCode_agreement h𝒩 (formula_natural h𝒩 (fun _ => hNamed) body)
 
 /-- 已给出证明码构造的零／后继步骤可推广到所有内部自然数。 -/
-theorem numeral_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (body : SetOpenFormula [.set])
+theoremₛ numeral_induction (h𝒩 body)
     (hZero : ProvableCode 𝒩 (formula 𝒩 (fun _ => numeral 𝒩 ObjectNumeralSyntax.zeroCode) body))
     (hStep : ∀ input named, mem 𝒩 input (w 𝒩) → mem 𝒩 named (w 𝒩) →
       PureSourceNumeralSyntax.Graph 𝒩 input named → ProvableCode 𝒩 (formula 𝒩 (fun _ => named) body) →
       ProvableCode 𝒩 (formula 𝒩 (fun _ => PureSourceNumeralSyntax.next 𝒩 named) body))
-    {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed : mem 𝒩 named (w 𝒩))
+    {input named : 𝒩.Carrier .set} (hInput) (hNamed : mem 𝒩 named (w 𝒩))
     (hGraph : PureSourceNumeralSyntax.Graph 𝒩 input named) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) body) := by
   have hAll := PureSourceInduction.induction h𝒩

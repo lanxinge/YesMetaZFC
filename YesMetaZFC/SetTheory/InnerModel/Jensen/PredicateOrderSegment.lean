@@ -17,7 +17,7 @@ variable (k : M.Models KP) in
 set_predicate Ra_osc_d / ra_osc_m (D b p T U S) in M using k, k.1 :=
   ⟪KP.ord0_sat_l(b) ∧ kpair0_sat_l(p, U, S) ∧ Ra_order_wit_d(D, b, p, T)⟫
 
-theorem ra_osc_delta_l {n} (D b p T U S : Term n) : (ra_osc_m D b p T U S).IsDelta0 :=
+theoremₛ ra_osc_delta_l {n} (D b p T U S : Term n) : (ra_osc_m D b p T U S).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (ra_order_wit_delta_l ..))
 
 noncomputable def pr_osc_m {n} (D b p T U S : Term n) : Formula 1 n :=
@@ -25,13 +25,13 @@ noncomputable def pr_osc_m {n} (D b p T U S : Term n) : Formula 1 n :=
 
 derive_free_closed pr_osc_m
 
-theorem pr_osc_delta_l {n} (D b p T U S : Term n) : Pr_delta_d (pr_osc_m D b p T U S) :=
+theoremₛ pr_osc_delta_l .. (D b p T U S) : Pr_delta_d (pr_osc_m D b p T U S) :=
   .conj (.cut ..) (.pure (ra_osc_delta_l ..))
 
 set_option backward.isDefEq.respectTransparency false in
-theorem pr_osc_sat_l (k : M.Models KP) {c C B R : M.Domain}
+theoremₛ pr_osc_sat_l (k : M.Models KP) {c C B R}
     (hs : Spred_d (kp_pair_l k) c C B R) (tr : M.TransitiveSet C) {n}
-    (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) n) (D b p T U S : Term n) :
+    (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) n) (D b p T U S) :
     Formula.satisfies ρ (pr_osc_m D b p T U S) ↔ Ra_cut_d B (T.eval ρ).val (D.eval ρ).val ∧
       Ra_osc_d (D.eval ρ).val (b.eval ρ).val (p.eval ρ).val (T.eval ρ).val (U.eval ρ).val (S.eval ρ).val := by
   rw [pr_osc_m, Formula.satisfies_conj_iff, pr_cut_term_sat_l _ k hs tr,
@@ -43,13 +43,13 @@ theorem pr_osc_sat_l (k : M.Models KP) {c C B R : M.Domain}
 noncomputable def pr_order_seg_m : Formula 1 2 :=
   .existsE (.existsE (.existsE (.existsE (pr_osc_m .newest (.bound 3) (.bound 2) (.bound 1) (.bound 4) (.bound 5)))))
 
-theorem pr_order_seg_closed_l : pr_order_seg_m.FreeClosed :=
+theoremₛ pr_order_seg_closed_l : pr_order_seg_m.FreeClosed :=
   pr_osc_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl
 
-theorem pr_order_seg_sigma1_l : Pr_sigma1_d pr_order_seg_m :=
+theoremₛ pr_order_seg_sigma1_l : Pr_sigma1_d pr_order_seg_m :=
   .existsE <| .existsE <| .existsE <| .existsE <| .bounded (pr_osc_delta_l ..)
 
-theorem ja_order_seg_cert_l (Z : M.Models ZF) {A B α C U S : M.Domain}
+theoremₛ ja_order_seg_cert_l (Z : M.Models ZF) {A B α C U S}
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (uC : M.mem U C)
     (same : ∀ x, M.mem x C → (M.mem x A ↔ M.mem x B))
     : (∃ b p T D : {x // M.mem x C}, Ra_cut_d B T.val D.val ∧ Ra_osc_d D.val b.val p.val T.val U S) ↔
@@ -84,9 +84,9 @@ theorem ja_order_seg_cert_l (Z : M.Models ZF) {A B α C U S : M.Domain}
     exact ⟨⟨b, bC⟩, ⟨p, tr T tC p hpT⟩, ⟨T, tC⟩, ⟨D, cl.2 T tC D hD⟩,
       hD', ob, tag, (trace tC hD').mp ((ra_order_wit_read_l η b p T).mpr mat)⟩
 
-theorem pr_order_seg_read_l (Z : M.Models ZF) {A B α c C R : M.Domain}
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
-    (same : ∀ x, M.mem x C → (M.mem x A ↔ M.mem x B))
+theoremₛ pr_order_seg_read_l (Z) {A B α c C R}
+    (oa hC) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R)
+    (same)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 2)
     : Formula.satisfies ρ pr_order_seg_m ↔
         ∃ b, M.IsOrdinal b ∧ Ra_order_value_d A b (ρ.bound 0).val (ρ.bound 1).val := by

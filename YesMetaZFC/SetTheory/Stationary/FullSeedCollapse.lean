@@ -29,11 +29,11 @@ variable (refines : Ft_refines_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 include refines
 
 omit hω hV order in
-private theorem ft_points_l (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
+private theoremₛ ft_points_l (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
   obtain_dep ⟨_,_,_,_,stat⟩ := refines.valid a (generic.proper a ha).1
   exact stat.2.2.1
 
-theorem ft_seed_extensional_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
+theoremₛ ft_seed_extensional_l {X} {s} (seed : Ft_seed_d I X s)
     (transitive : M.TransitiveSet X) :
     Mc_ext_d (M := ft_structure_l Z order generic) (ft_class_l Z order generic s) := by
   intro a ha b hb same
@@ -57,8 +57,8 @@ noncomputable def Ft_copy_d (F : Ft_raw_m Z order generic) (x : M.Domain)
   ∃ p, Ft_image_d Z order generic x p ∧ Rd_entry_d (M := N) p q F
 
 /-- 实际种子同构的地面读取；用于原商及其真实秩子模型中构造的坍塌。 -/
-theorem ft_seed_iso_copy_l {X : M.Domain} {s : Ft_rep_m I G} {B F : (N).Domain}
-    (seed : Ft_seed_d I X s) (trans : (N).TransitiveSet B)
+theoremₛ ft_seed_iso_copy_l .. {s} {B F}
+    (seed) (trans : (N).TransitiveSet B)
     (iso : Mc_iso_d (M := N) (ft_class_l Z order generic s) B F) :
     (∀ x, M.mem x X → ∃ q, (N).mem q B ∧ Ft_copy_d hZFC order generic F x q) ∧
     (∀ q, (N).mem q B → ∃ x, M.mem x X ∧ Ft_copy_d hZFC order generic F x q) ∧
@@ -90,8 +90,7 @@ theorem ft_seed_iso_copy_l {X : M.Domain} {s : Ft_rep_m I G} {B F : (N).Domain}
       balance [Iff.mp, iso.member, Iff.mpr, ft_image_member_l]
 
 /-- 真正执行种子坍塌；副本的所有前驱都由地面成员穷尽。 -/
-theorem ft_seed_copy_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
-    (transitive : M.TransitiveSet X) : ∃ B F : (N).Domain,
+theoremₛ ft_seed_copy_l .. (seed transitive) : ∃ B F : (N).Domain,
     (N).TransitiveSet B ∧ Mc_iso_d (M := N) (ft_class_l Z order generic s) B F ∧
     (∀ x, M.mem x X → ∃ q, (N).mem q B ∧ Ft_copy_d hZFC order generic F x q) ∧
     (∀ q, (N).mem q B → ∃ x, M.mem x X ∧ Ft_copy_d hZFC order generic F x q) ∧
@@ -107,7 +106,7 @@ end Refine
 include carrier
 
 /-- 每个低秩传递地面集合都有实际内部传递副本，不再输入坍塌存在性。 -/
-theorem ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain}
+theoremₛ ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X}
     (hX : M.mem X V) (transitive : M.TransitiveSet X) : ∃ B F : (N).Domain,
     (N).TransitiveSet B ∧
     (∀ x, M.mem x X → ∃ q, (N).mem q B ∧ Ft_copy_d hZFC order generic F x q) ∧

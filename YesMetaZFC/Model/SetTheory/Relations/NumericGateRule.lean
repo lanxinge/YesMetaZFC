@@ -22,19 +22,19 @@ private noncomputable def nr_coord_all_m {r d} (φ : Fin r → Formula 1 d) : Li
   | [] => .truth
   | j :: js => .conj (φ j) (nr_coord_all_m φ js)
 
-private theorem nr_coord_all_delta_l {r d} {φ : Fin r → Formula 1 d}
+private theoremₛ nr_coord_all_delta_l {r d} {φ : Fin r → Formula 1 d}
     (all : ∀ j, (φ j).IsDelta0) (js : List (Fin r)) : (nr_coord_all_m φ js).IsDelta0 := by
   induction js with
   | nil => exact .truth
   | cons j _ ih => exact .conj (all j) ih
 
-private theorem nr_coord_all_closed_l {r d} {φ : Fin r → Formula 1 d}
-    (all : ∀ j, (φ j).FreeClosed) (js : List (Fin r)) : (nr_coord_all_m φ js).FreeClosed := by
+private theoremₛ nr_coord_all_closed_l {r d} {φ : Fin r → Formula 1 d}
+    (all : ∀ j, (φ j).FreeClosed) (js) : (nr_coord_all_m φ js).FreeClosed := by
   induction js with
   | nil => trivial
   | cons j _ ih => exact ⟨all j,ih⟩
 
-private theorem nr_coord_all_sat_l {r d} (ρ : Env M d) (φ : Fin r → Formula 1 d) (js : List (Fin r)) :
+private theoremₛ nr_coord_all_sat_l {r d} (ρ : Env M d) (φ : Fin r → Formula 1 d) (js) :
     Formula.satisfies ρ (nr_coord_all_m φ js) ↔ ∀ j ∈ js, Formula.satisfies ρ (φ j) := by
   induction js with
   | nil => simp only [nr_coord_all_m,Formula.satisfies_truth_iff,List.not_mem_nil,false_implies,implies_true]
@@ -81,8 +81,8 @@ noncomputable def Nr_tpl.reject_d {n m r} (g : Nr_tpl n m r) (A k f : M.Domain) 
     ∀ j, Nr_tag_value_d A k f (Fin.addCases v a (g.tag j)) (Fin.addCases v a (g.key j)) (v (g.value j))
 
 /-- 编译后的规则保留恰好同一组失败。新增坐标来自被读实数的实际定义域。 -/
-theorem Nr_tpl.rule_l (ext : Extensional M) {n m r} (g : Nr_tpl n m r)
-    {ω A k f : M.Domain} (ωA : M.MemberSubset ω A) (ff : Fn0_d ω ω f)
+theoremₛ Nr_tpl.rule_l (ext : Extensional M) {n m r} (g : Nr_tpl n m r)
+    {ω A k f} (ωA : M.MemberSubset ω A) (ff : Fn0_d ω ω f)
     (a : Fin m → M.Domain) :
     (g.rule_m A k a).reject_d f ↔ g.reject_d A k f a := by
   let a' : Fin (m+2) → M.Domain := Fin.cases A (Fin.cases k a)
@@ -172,14 +172,14 @@ private noncomputable def Nr_gate.form_m {d} (g : Nr_gate) (p q : Formula 1 d) :
   | .neg => .neg p
   | .bin b => b.form_m p q
 
-private theorem Nr_gate.form_closed_l {d} (g : Nr_gate) {p q : Formula 1 d}
+private theoremₛ Nr_gate.form_closed_l {d} (g : Nr_gate) {p q : Formula 1 d}
     (hp : p.FreeClosed) (hq : q.FreeClosed) : (g.form_m p q).FreeClosed := by
   cases g with
   | bot | top => trivial
   | copy | neg => exact hp
   | bin b => balance [b.form_closed_l]
 
-private theorem Nr_gate.form_delta_l {d} (g : Nr_gate) {p q : Formula 1 d}
+private theoremₛ Nr_gate.form_delta_l {d} (g) {p q : Formula 1 d}
     (hp : p.IsDelta0) (hq : q.IsDelta0) : (g.form_m p q).IsDelta0 := by
   cases g with
   | bot => exact .falsum
@@ -188,7 +188,7 @@ private theorem Nr_gate.form_delta_l {d} (g : Nr_gate) {p q : Formula 1 d}
   | neg => exact .neg hp
   | bin b => balance [b.form_delta_l]
 
-private theorem Nr_gate.form_sat_l {d} (g : Nr_gate) (ρ : Env M d) (p q : Formula 1 d) :
+private theoremₛ Nr_gate.form_sat_l {d} (g) (ρ : Env M d) (p q : Formula 1 d) :
     Formula.satisfies ρ (g.form_m p q) ↔ g.denote (Formula.satisfies ρ p) (Formula.satisfies ρ q) := by
   cases g with
   | bot => exact Formula.satisfies_falsum_iff ..
@@ -234,10 +234,10 @@ noncomputable abbrev Nr_gate_task_d {m} (A : M.Domain) (a : Fin m → M.Domain) 
   (∀ i, M.mem (u i) A) ∧ Formula.satisfies ⟨Fin.addCases u a,fun _ => A⟩ φ
 
 /-- 实际查读同一行总是得到同一真值。有限查读规则恰好检验守卫指定的真值等式。 -/
-theorem nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
-    {ω A E S k f one : M.Domain} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
+theoremₛ nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p x y)
+    {ω A E S k f one} (ew : M.MemberSubset E ω) (ref : Wc_iso_d E S A k)
     (ωA : M.MemberSubset ω A) (ff : Fn0_d ω ω f) {m}
-    (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain) (g : Nr_gate)
+    (tags : Fin 3 → M.Domain) (a : Fin m → M.Domain) (g)
     (φ : Formula 1 (3+m)) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
     (keys : ∀ u, Nr_gate_task_d A a φ u →
       ∀ i p, KPair_d M p (tags i) (u i) → M.mem p A) :

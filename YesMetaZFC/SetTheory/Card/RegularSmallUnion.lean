@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
 import YesMetaZFC.SetTheory.Card.SmallBound
 import YesMetaZFC.SetTheory.Card.SmallEnumeration
 import YesMetaZFC.SetTheory.CollectionChoice
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 正则基数以下的小并 -/
 
@@ -19,7 +19,7 @@ private set_predicate Cr_size_below_d / cr_size_below_m (κ f A i a) in M using 
     Formula.satisfies_cardinalLessOrEqual_iff(X,a)⟫
 
 /-- 小族的各成员若都小于不可数正则基数，其实际并仍严格小于该基数。 -/
-theorem regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
+theoremₛ regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
     (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (mk : M.mem μ κ) (size : M.CardinalLessOrEqual I A μ) (un : M.IsUnionOf U A)
     (small : ∀ X, M.mem X A → ∃ a, M.mem a κ ∧ M.CardinalLessOrEqual I X a) :
@@ -39,7 +39,7 @@ theorem regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
   have gk : M.IsSetFunctionFromTo I g δ κ :=
     ⟨gf.1,gf.2.1,fun i id => (gf.2.2 i id).imp fun a h =>
       ⟨((sat i a).mp (gr i a h.2)).elim (fun _ h => h.2.2.1),h.2⟩⟩
-  obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction h I gk.1 gk.2.1
+  obtainₛ R, rr := ⟪ranₛ(g)⟫
   obtain ⟨b,bk,bound⟩ := (reg.range_bounded_of_domain_mem h I dk gk rr).exists_bound
   obtain ⟨a,ak,ai,ma,ba⟩ := ZF.common_cardinal_l I h ko wk mk bk
   obtain ⟨i,ii⟩ := size
@@ -54,10 +54,10 @@ theorem regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
   subst Y
   have cb : M.MemberSubset c b := (bound c ((rr c).mpr ⟨i,ic⟩)).elim
     (fun e => e.symm ▸ fun _ => id) ((ko.mem bk).transitive c)
-  obtain ⟨j,jj⟩ := ZF.exists_inclusionInjection h I cb
+  obtainₛ j, jj := ⟪c ↪ b⟫ using I via cb
   obtain ⟨k,kk⟩ := ba
   obtain ⟨p,pp⟩ := ya
-  obtain ⟨q,qq⟩ := ZF.exists_compositionInjection h I pp jj
+  obtainₛ q, qq := ⟪j ∘ p⟫ via pp, jj
   balance [ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.ZFC

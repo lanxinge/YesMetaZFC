@@ -21,33 +21,27 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
-theorem ra_part_l (Z : M.Models ZF) (κ B : M.Domain) : ∃ H, Ra_part_d (ZF.modelsKP Z) κ B H := by
+theoremₛ ra_part_l (Z : M.Models ZF) (κ B : M.Domain) : ∃ H, Ra_part_d (ZF.modelsKP Z) κ B H := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  let φ : UnarySchema 2 := ⟨closedₛ Formula.existsMem (.bound 1) (.conj (Formula.isTransitive .newest)
-    (.conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 3)) (Formula.subset (.bound 1) .newest)))⟩
-  let ρ : Env M 2 := ⟨Fin.cases B (fun _ => κ), fun _ => B⟩
-  obtain_dep ⟨H, sep⟩ := ZF.separation_exists_d Z φ ρ B
-  refine ⟨H, fun x => (sep x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_cardinalLessOrEqual_iff I Z.1,
-    Formula.satisfies_subset_iff]
-  rfl
+  obtainₛ H, sep := ⟪x ∈ B |
+    ∃ y ∈ B, Trans(y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(y, κ) ∧ x ⊆ y⟫ using I
+  exact ⟨H, sep⟩
 
 namespace Ra_part_d
 variable (p : Ra_part_d k κ B H)
 include p
 
-theorem trans_l (tr : M.TransitiveSet B) : M.TransitiveSet H := by
+theoremₛ trans_l (tr : M.TransitiveSet B) : M.TransitiveSet H := by
   intro x xh y yx
   obtain_dep ⟨xb, T, tb, tt, sm, sub⟩ := (p x).mp xh
   exact (p y).mpr ⟨tr x xb y yx, T, tb, tt, sm, tt y (sub y yx)⟩
 
-theorem size_l (xh : M.mem X H) : M.CardinalLessOrEqual I X κ := by
+theoremₛ size_l (xh : M.mem X H) : M.CardinalLessOrEqual I X κ := by
   obtain_dep ⟨_, T, _, _, ⟨_, g⟩, sub⟩ := (p X).mp xh
-  obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection Z I sub
+  obtainₛ _, f := ⟪X ↪ T⟫ using I via sub
   balance [ZF.exists_compositionInjection Z]
 
-theorem subset_l {Y : M.Domain} (xh : M.mem X H) (yb : M.mem Y B) (sub : M.MemberSubset Y X) : M.mem Y H := by
+theoremₛ subset_l {Y} (xh) (yb : M.mem Y B) (sub : M.MemberSubset Y X) : M.mem Y H := by
   obtain_dep ⟨_, T, tb, tt, sm, xt⟩ := (p X).mp xh
   exact (p Y).mpr ⟨yb, T, tb, tt, sm, fun y hy => xt y (sub y hy)⟩
 
@@ -55,7 +49,7 @@ variable {ω : M.Domain} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ
   (h : Ra_high_d k κ F b B)
 include hw inf h
 
-theorem enclose_l (xh : M.mem X H) :
+theoremₛ enclose_l (xh) :
     ∃ T, M.mem T B ∧ M.TransitiveSet T ∧ M.CardinalLessOrEqual I T κ ∧ M.mem X T := by
   obtain_dep ⟨xb, L, lb, tr, sm, sub⟩ := (p X).mp xh
   obtain_dep ⟨T, tb, add⟩ := rd_insert_closed_l k (ja_value_closed_l K h.limit.1 h.level).1 lb xb
@@ -64,7 +58,7 @@ theorem enclose_l (xh : M.mem X H) :
   refine (add y).mpr (.inl ?_)
   exact ((add x).mp xt).elim (fun xl => tr x xl y yx) (fun eq => sub y (eq ▸ yx))
 
-theorem pair_l {x y : M.Domain} (xh : M.mem x H) (yh : M.mem y H) :
+theoremₛ pair_l {x y} (xh : M.mem x H) (yh : M.mem y H) :
     ∃ z, M.mem z H ∧ ∀ u, M.mem u z ↔ u = x ∨ u = y := by
   obtain_dep ⟨T, tb, tt, tk, xt⟩ := p.enclose_l C hw inf h xh
   obtain_dep ⟨S, sb, ts, sk, ys⟩ := p.enclose_l C hw inf h yh
@@ -80,12 +74,12 @@ theorem pair_l {x y : M.Domain} (xh : M.mem x H) (yh : M.mem y H) :
   · exact (un u).mpr (.inl xt)
   · exact (un u).mpr (.inr ys)
 
-theorem collect_l (next : M.IsHartogsNumber I θ κ) (tb : M.mem θ B) (xh : M.mem X H)
+theoremₛ collect_l (next : M.IsHartogsNumber I θ κ) (tb : M.mem θ B)
+    (xb : M.mem X B) (sm : M.CardinalLessOrEqual I X κ)
     {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (par : ∀ i, M.mem (ρ.bound i) B)
     (total : ∀ x, M.mem x X → ∃ y, M.mem y H ∧ φ.toBinarySchema.denote ρ x y) :
     ∃ Y, M.mem Y H ∧ ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
   have cl := (ja_value_closed_l K h.limit.1 h.level).1
-  have sm := p.size_l C xh
   let e (i : Fin n) : Term (n+5) := .bound i.succ.succ.succ.succ.succ
   let ψ : BinarySchema (n+1) := ⟨closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e]]
     Formula.existsMem .newest (.conj (Formula.isTransitive .newest) (.conj
@@ -116,7 +110,7 @@ theorem collect_l (next : M.IsHartogsNumber I θ κ) (tb : M.mem θ B) (xh : M.m
     simp only [schema_read, χ, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
       ra_indexed_sat_l k, Formula.satisfies_existsMem_iff, binary_pred_sat_l]
     rfl
-  obtain_dep ⟨f, fb, fn, sel⟩ := ja_uniform_l Z h.limit.1 h.level ((p X).mp xh).1 eb χ η
+  obtain_dep ⟨f, fb, fn, sel⟩ := ja_uniform_l Z h.limit.1 h.level xb eb χ η
     (Fin.cases eb (Fin.cases tb par)) (by
       intro x hx
       obtain_dep ⟨v, ve, ok⟩ := cover x hx
@@ -138,6 +132,20 @@ theorem collect_l (next : M.IsHartogsNumber I θ κ) (tb : M.mem θ B) (xh : M.m
   intro x hx
   obtain_dep ⟨T, _, xt⟩ := fn.2.1 x hx
   exact ((test T x).mp (sel x T xt)).2.2.imp fun y hy => ⟨(un y).mpr ⟨T, (ran T).mpr ⟨x, xt⟩, hy.1⟩, hy.2⟩
+
+/-- 成员逐个有小容器且本身大小有界时，收集可合成同一个小容器。 -/
+theoremₛ family_l (next tb xb sm) (sub : M.MemberSubset X H) : M.mem X H := by
+  let φ : Delta0BinarySchema 0 := {
+    code := closedₛ Formula.extensionalEq (.bound 1) .newest
+    delta0 := deltaₛ .atom .. }
+  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
+  have eq x y : φ.toBinarySchema.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
+  obtain_dep ⟨Y, yh, all⟩ := p.collect_l C hw inf h next tb xb sm φ ρ (fun i => i.elim0)
+    (fun x hx => ⟨x, sub x hx, (eq x x).mpr rfl⟩)
+  apply p.subset_l C yh xb
+  intro x hx
+  obtain_dep ⟨y, hy, same⟩ := all x hx
+  exact ((eq x y).mp same).symm ▸ hy
 
 end Ra_part_d
 

@@ -11,7 +11,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory
 universe u v k
 
-theorem Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Models ZF)
+theoremₛ Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Models ZF)
     {B R z : M.Domain} (O : Cond_order_d M B R z) {U : M.Domain → Prop}
     (generic : Generic_d M B R z U) {N : Structure.{v}} (hN : Extensional N)
     {l : A → N.Domain → Prop} {j : A → M.Domain}
@@ -39,7 +39,7 @@ theorem Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Models Z
   have fixed x y : l x y ↔ e (j x) = y := by
     obtain ⟨a,rfl⟩ := onto y
     exact (over x a).symm.trans (ground (j x) a)
-  obtain ⟨𝒟,power⟩ := ZF.exists_powerSet hZF B
+  obtainₛ 𝒟, power := ⟪𝒫(B)⟫
   obtain ⟨γ,name⟩ := gname_exists_l hZF (generic.proper b hb).1
   obtain ⟨G,value⟩ := name_value_l (R := R) (z := z) (U := U) name.1
   have filter y : N.mem y (f G) ↔ ∃ p, U p ∧ e p = y := by

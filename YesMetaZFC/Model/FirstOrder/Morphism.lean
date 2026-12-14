@@ -19,21 +19,21 @@ noncomputable def map (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f} (ρ : 
   boundVal i := e _ (ρ.boundVal i)
   freeVal i := e _ (ρ.freeVal i)
 
-theorem map_pushBound (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f s}
+theoremₛ map_pushBound (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f s}
     (ρ : Env ℳ b f) (a : ℳ.Carrier s) :
     (ρ.pushBound a).map e = (ρ.map e).pushBound (e s a) := by
   apply Env.ext
   · intro s i; cases i <;> rfl
   · intro s i; rfl
 
-theorem map_pushFree (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f s}
-    (ρ : Env ℳ b f) (a : ℳ.Carrier s) :
+theoremₛ map_pushFree (e) ..
+    (ρ a) :
     (ρ.pushFree a).map e = (ρ.map e).pushFree (e s a) := by
   apply Env.ext
   · intro s i; rfl
   · intro s i; cases i <;> rfl
 
-theorem map_empty (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) :
+theoremₛ map_empty (e) :
     (Env.empty : Env ℳ [] []).map e = Env.empty := by
   apply Env.ext <;> intro s i <;> cases i
 
@@ -50,7 +50,7 @@ variable {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
 
 mutual
 /-- 项解释的保持仅使用函数保持。 -/
-theorem term_eval_eq (e : Fn_map ℳ 𝒩) {b f} (ρ : Env ℳ b f) :
+theoremₛ term_eval_eq (e : Fn_map ℳ 𝒩) {b f} (ρ : Env ℳ b f) :
     {s : σ.SortSymbol} → (t : Term σ b f s) →
       e.map s (t.eval ρ) = t.eval (ρ.map e.map)
   | _, .bvar _ => rfl
@@ -60,7 +60,7 @@ theorem term_eval_eq (e : Fn_map ℳ 𝒩) {b f} (ρ : Env ℳ b f) :
       exact congrArg (𝒩.funcInterp a) (e.arguments_eval_eq ρ ts)
 
 /-- 异质参数列沿函数保持映射逐项传输。 -/
-theorem arguments_eval_eq (e : Fn_map ℳ 𝒩) {b f} (ρ : Env ℳ b f) :
+theoremₛ arguments_eval_eq (e) {b f} (ρ) :
     {ss : List σ.SortSymbol} → (ts : Arguments σ b f ss) →
       (ts.eval ρ).map e.map = ts.eval (ρ.map e.map)
   | _, .nil => rfl
@@ -103,7 +103,7 @@ noncomputable def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱
     simpa only [Fn_map.comp, Values.map_comp] using (e.relation_iff r ts).trans (g.relation_iff r _)
 
 /-- 嵌入保持指定片段时，只对允许量化的排序要求满射。 -/
-theorem formula_iff_on_m (e : Str_emb ℳ 𝒩) {allow : σ.SortSymbol → Bool}
+theoremₛ formula_iff_on_m (e : Str_emb ℳ 𝒩) {allow}
     (h : ∀ s, allow s = true → Function.Surjective (e.map s))
     {b f} (φ : Formula σ b f) (ok : φ.quantifier_sorts_m allow) (ρ : Env ℳ b f) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (ρ.map e.map) φ := by
@@ -139,13 +139,13 @@ theorem formula_iff_on_m (e : Str_emb ℳ 𝒩) {allow : σ.SortSymbol → Bool}
         exact ⟨a, (ih (Bool.and_eq_true_iff.mp ok).2 (ρ.pushBound a)).mpr (by simpa only [Env.map_pushBound] using hp)⟩
 
 /-- 满嵌入保持全部一阶公式。 -/
-theorem formula_iff (e : Str_emb ℳ 𝒩) (h : ∀ s, Function.Surjective (e.map s))
-    {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
+theoremₛ formula_iff (e) (h : ∀ s, Function.Surjective (e.map s))
+    .. (φ ρ) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (ρ.map e.map) φ :=
   e.formula_iff_on_m (fun s _ => h s) φ φ.all_sorts_m ρ
 
 /-- 理论模型性在满嵌入两侧一致。 -/
-theorem models_iff (e : Str_emb ℳ 𝒩) (h : ∀ s, Function.Surjective (e.map s))
+theoremₛ models_iff (e h)
     (T : Theory σ) : Theory.Models ℳ T ↔ Theory.Models 𝒩 T := by
   have k (φ : Sentence σ) : φ.TrueIn ℳ ↔ φ.TrueIn 𝒩 := by
     simpa only [Formula.TrueIn, Env.map_empty] using e.formula_iff h φ Env.empty
@@ -168,7 +168,7 @@ noncomputable def refl (ℳ : Structure.{u, v, w, x} σ) : Str_iso ℳ ℳ where
   left_inv _ _ := rfl
   right_inv _ _ := rfl
 
-theorem surjective {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
+theoremₛ surjective {ℳ : Structure.{u, v, w, x} σ} {𝒩 : Structure.{u, v, w, y} σ}
     (e : Str_iso ℳ 𝒩) (s : σ.SortSymbol) : Function.Surjective (e.map s) :=
   fun a => ⟨e.inverse s a, e.right_inv s a⟩
 

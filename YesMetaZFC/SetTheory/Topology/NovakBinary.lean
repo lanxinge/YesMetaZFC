@@ -31,7 +31,7 @@ private set_predicate Nv_binary_next_d / nv_binary_next_m (ω X D T H p) in M us
     ∀ k q, Formula.satisfies_orderedPairMem_iff(k, q, H) → Nv_binary_refines_d(ω, k, q, p)⟫
 
 /-- 在内部 ω 上迭代二叉分叉。每一层同时记录对于整个前缀的细化关系。 -/
-theorem nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
+theoremₛ nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ) (wk : M.mem ω κ)
     (mat : Nv_refining_matrix_d I ω κ T) (xi : Sp_inf_d I ω X)
     (zo : z ≠ o) (letters : ∀ x, M.mem x D ↔ x = z ∨ x = o)
@@ -54,12 +54,12 @@ theorem nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
   obtain ⟨E, es, ew⟩ := ZF.fseq_countable_space_l I h hw dw
   obtain ⟨H, hr⟩ := ZFC.transfinite_dependent_choice_l I Z hw wo φ ρ (by
     intro n R nw hist
-    obtain ⟨S, ss⟩ := ZF.exists_functionSpace h I n D
+    obtainₛ S, ss := ⟪n ⟶ D⟫ using I
     rcases Internal.omega_cases_l K hw nw with empty | ⟨m, mw, nm⟩
     · have nk := reg.isCardinal.1.transitive ω wk n nw
       obtain ⟨A, na⟩ := (mat.sequence.2.2 n).mp nk
       obtain ⟨B, ba, xb⟩ := (mat.level n A na).2 X xi
-      obtain ⟨f, ff, value⟩ := ZF.exists_constantFunction h I (source := S) ba
+      obtainₛ f, ff, value := ⟪S ↦ B⟫ using I via ba
       have inj : M.IsSetInjectionFromTo I f S A := ⟨ff, fun s t C sc tc =>
         (((ss s).mp (ff.input_mem_of_pairMember sc)).1.1.eq_of_pairMember_iff h.1
           ((ss t).mp (ff.input_mem_of_pairMember tc)).1.1 (fun i b =>
@@ -73,7 +73,7 @@ theorem nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
     · obtain ⟨p, mp⟩ := (hist.1.2.2 m).mp nm.predecessor_mem
       obtain ⟨i, f, A, P, pp, ia, ps, ff, hits⟩ := (read hist mp).1
       have pw : M.CardinalLessOrEqual I P ω := by
-        obtain ⟨g, gg⟩ := ZF.exists_inclusionInjection h I (fun s sp => (es s).mpr ⟨m, mw, (ps s).mp sp⟩)
+        obtainₛ g, gg := ⟪P ↪ E⟫ using I via (fun s sp => (es s).mpr ⟨m, mw, (ps s).mp sp⟩)
         obtain ⟨a, aa⟩ := ew
         balance [ZF.exists_compositionInjection]
       obtain ⟨j, L, g, ij, jl, gg, hit, sub⟩ := nv_binary_step_l I Z hw reg wk mat xi ia pw nm zo letters ps ss ff hits
@@ -87,7 +87,7 @@ theorem nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
         subst g'
         refine ⟨a, f', j, g, ra, qq, (mat.sequence.1.mem ((mat.sequence.2.2 j).mpr ⟨L, jl⟩)).transitive i ij a ab, ?_⟩
         intro s B t C sb tc st
-        obtain ⟨u, ut⟩ := ZF.exists_restriction h I t m
+        obtainₛ u, ut := ⟪t ↾ m⟫ using I
         have uf := ut.isSetFunctionFromTo ((ss t).mp (gg.1.input_mem_of_pairMember tc))
           (fun x hx => (nm x).mpr (Or.inl hx))
         obtain ⟨U, _, uu⟩ := ff.1.2.2 u ((ps u).mpr uf)

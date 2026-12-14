@@ -22,15 +22,15 @@ private set_predicate Ki_value_d / ki_value_m (X F a z n v) in M using K, K.1 :=
 
 end Syntax
 
-private theorem ki_run_delta_l {n} (X F a z d H : Term n) :
+private theoremₛ ki_run_delta_l {n} (X F a z d H : Term n) :
     (ki_run_m X F a z d H).IsDelta0 :=
   .conj (KP.ord0_delta_l _) <| .conj (fn0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
     .forallMem _ <| .forallMem _ <| .imp (KP.succ0_delta_l ..) <| .forallMem _ <|
       .forallMem _ <| .imp (rd_entry0_delta_l ..) <| .imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)
 
 /-- 用内部自然数归纳延伸有限轨迹并比较任意两段轨迹，再用 Σ₁ 收集形成整条函数图。 -/
-theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {ω X F a z : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
+theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
+    {ω X F a z} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (ha : M.mem a X) (fn : Fn0_d X X F) :
     ∃ H, Fn0_d ω X H ∧ Rd_entry_d z a H ∧
       ∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x H → Rd_entry_d j y H → Rd_entry_d x y F := by

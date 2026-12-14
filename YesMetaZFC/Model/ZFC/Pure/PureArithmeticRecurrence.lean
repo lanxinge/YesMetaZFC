@@ -51,14 +51,14 @@ noncomputable def Iteration (hℳ : Theory.Models ℳ theory) (length seed : Car
       (∀ input, membership ℳ input length → value hℳ sequence (succ hℳ input) = step (value hℳ sequence input)) ∧
         value hℳ sequence length = output
 
-theorem mapping_correct (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
+theoremₛ mapping_correct (hℳ : Theory.Models ℳ theory) (function source target : Carrier ℳ) :
     (PureDifferenceStage.expansion hℳ).relation .isMapping (.cons function (.cons source (.cons target .nil))) ↔
       PureMappingDefinitions.IsMapping ℳ function source target :=
   ((PureDifferenceStage.realizes hℳ).relation .isMapping (.cons function (.cons source (.cons target .nil)))).symm.trans
     (PureMappingDefinitions.isMapping_correct function source target)
 
 /-- 原加、乘、幂正文与迭代序列的实际语义逐参数一致。 -/
-theorem specification_correct (hℳ : Theory.Models ℳ theory) (operation : Operation)
+theoremₛ specification_correct (hℳ) (operation : Operation)
     (left right output : Carrier ℳ) :
     (specification operation).satisfies
         (templateEnv (.cons output (.cons left (.cons right .nil))) : Env (PureDifferenceStage.expansion hℳ).model [] [s,s,s]) ↔
@@ -82,8 +82,8 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) (operation : Ope
     exact and_congr (mapping_correct hℳ _ _ _) Iff.rfl
 
 /-- 相同有限迭代的两个见证图及其最后输出都相等。 -/
-theorem iteration_unique (hℳ : Theory.Models ℳ theory)
-    {length seed first second left right : Carrier ℳ} {step : Carrier ℳ → Carrier ℳ}
+theoremₛ iteration_unique (hℳ)
+    {length seed first second left right} {step}
     (hLength : membership ℳ length (omega hℳ))
     (hFirst : Iteration hℳ length seed step first left)
     (hSecond : Iteration hℳ length seed step second right) : first = second ∧ left = right := by
@@ -94,7 +94,7 @@ theorem iteration_unique (hℳ : Theory.Models ℳ theory)
   exact (congrArg (fun sequence => value hℳ sequence length) hEqual).trans hSecond.2.2.2
 
 /-- 原自然数 guard 下，三种原算术规格的输出唯一。 -/
-theorem specification_unique (hℳ : Theory.Models ℳ theory) (operation : Operation)
+theoremₛ specification_unique (hℳ operation)
     {left right first second : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
     (hFirst : (specification operation).satisfies

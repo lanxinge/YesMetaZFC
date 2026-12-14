@@ -13,7 +13,7 @@ open Definitional.Project InnerModel FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem sc_member_trace_l (hZF : M.Models ZF) {ω c X R D f g : M.Domain}
+theoremₛ sc_member_trace_l (hZF : M.Models ZF) {ω c X R D f g}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
     (hD : M.mem D X) (hf : Sfun_d X D f) (hg : Sfun_d X D g) : ∃ A, M.mem A X ∧
@@ -41,7 +41,7 @@ theorem sc_member_trace_l (hZF : M.Models ZF) {ω c X R D f g : M.Domain}
   · rintro ⟨x, _, y, _, hfx, hgy, hxy⟩
     exact_pack ⟨x, (hFB.bound_l hfx).2, y, (hGC.bound_l hgy).2, hfx, hgy, ((hm.2 x y).mp hxy).2.2⟩
 
-theorem rp_change_filter_l (I : kpair_convention_l.Interpretation M) {D X U V R c G p C T : M.Domain}
+theoremₛ rp_change_filter_l (I : kpair_convention_l.Interpretation M) {D X U V R c G p C T}
     (h : Rp_model_d I D X U R c G p C T)
     (eq : ∀ f g, M.mem f G → M.mem g G → (Rp_eq_d X U f g ↔ Rp_eq_d X V f g))
     (rel : ∀ f g, M.mem f G → M.mem g G → (Rp_rel_d I X U R f g ↔ Rp_rel_d I X V R f g)) :
@@ -51,10 +51,8 @@ theorem rp_change_filter_l (I : kpair_convention_l.Interpretation M) {D X U V R 
   refine (h.map.classes f B).trans (and_congr_right fun hf => forall_congr' fun g => iff_congr Iff.rfl ?_)
   exact and_congr_right fun hg => eq f g hf hg
 
-theorem rs_restrict_model_l (hZF : M.Models ZF) {ω c X R D U o G p C T : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
-    (hD : M.mem D X) (hU : Sf_ultra_d X D U)
+theoremₛ rs_restrict_model_l (hZF) {ω c X R D U o G p C T}
+    (hω hX hm theory hD) (hU : Sf_ultra_d X D U)
     (hG : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f)
     (model : Rp_model_d (kp_pair_l (ZF.modelsKP hZF)) D X U R o G p C T) :
     ∃ P V, Source_d X D P ∧ Rel_ultra_d D P V ∧ (∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U) ∧

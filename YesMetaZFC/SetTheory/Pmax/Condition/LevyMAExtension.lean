@@ -51,7 +51,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- Coll(ω₁,<η) 在原地面有一个实际名称，表示 §7.6 的整个尾项。
     同一顶条件强迫该名称实现四项性质。 -/
-theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
     (wη : M.mem ω η) (hκ : M.IsHartogsNumber I κ ω) (κη : M.mem κ η)
     (reg : M.IsRegularCardinal I η) (strong : M.IsStrongLimitCardinal I η)
     (rank : V_d I η V) (coll : Lcoll_d I ω κ η B R)
@@ -86,7 +86,7 @@ theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨CE,wE,kE,_,aE,power,_⟩ := lcoll_cardinals_l CN hw wη hκ κη reg strong rank coll O close g bg e ei ef ev
     let zE := ZFC.models_zf_l CE
     let IE := kp_pair_l (ZF.modelsKP zE)
-    obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet zE (e (σ.bound 1))
+    obtainₛ P, hP := ⟪𝒫((e (σ.bound 1)))⟫ via zE
     obtain_dep ⟨T,hT⟩ := ma_prep_rel_exists_l CE wE kE aE hP (power P hP)
     obtain_dep ⟨O₁,_,ccc,top,_⟩ := ma_prep_rel_forcing_l CE wE kE aE hT
     have xw : ξ.bound 0 = e (σ.bound 0) := qval_unique_l (vx 0) (ev _ _ cw)
@@ -142,7 +142,7 @@ theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
   exact_pack ⟨w,k,a,t,T,cw,ck,ca,ct,na,nt,nT,(spec b bB bz).mp ex'⟩
 
 /-- 同一个尾项的预序、链条件及顶条件，取二步构造直接使用的参数顺序。 -/
-theorem co_ma_tail_structure_l {B R b w k a t T : M.Domain} (hE : Extensional M)
+theoremₛ co_ma_tail_structure_l {B R b w k a t T} (hE : Extensional M)
     (h : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b) :
     Forces_d M B R B (preord_m .newest (.bound 1)) (ord_env_l M a T) b ∧
     Forces_d M B R B (ccc_exists_m .newest (.bound 1)) (ord_env_l M a T) b ∧
@@ -190,14 +190,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 任意实际二步滤子到达 §7.6 构造的尾项。
     在两次求值中均使用原地面的检查值，沿具体商同构把 MA 运回原二步扩张。 -/
-theorem co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t : M.Domain} (hw : M.IsOmega ω)
+theoremₛ co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t} (hw : M.IsOmega ω)
     (wη : M.mem ω η) (hκ : M.IsHartogsNumber I κ ω) (κη : M.mem κ η)
     (reg : M.IsRegularCardinal I η) (strong : M.IsStrongLimitCardinal I η)
     (rank : V_d I η V) (coll : Lcoll_d I ω κ η B R)
     (cw : Check_d M b ω w) (ck : Check_d M b κ k) (ca : Check_d M b η a) (ct : Check_d M b b t)
     (step : Two_step_d M B R B b a T W C S) (L : Cond_order_d M C S C) (nT : Name_d M B T)
     (force : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b)
-    {U : M.Domain → Prop} (g : Generic_d M C S C U) :
+    {U} (g : Generic_d M C S C U) :
     let E := extension_l M Z C S C U
     let K := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l L CM g)))
     ∃ ω' κ' η' : E.Domain, Gval_d M C S C U ω ω' ∧ Gval_d M C S C U κ κ' ∧ Gval_d M C S C U η η' ∧
@@ -246,8 +246,8 @@ theorem co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t : M.Domain} (hw
     (over η _).mp (ground η),res⟩
 
 /-- 紧凑的地面证书恢复相同的二步扩张及其三个检查坐标。 -/
-theorem co_levy_ma_order_extension_l {ω κ η C S : M.Domain} (data : Co_levy_ma_order_d I ω κ η C S)
-    (O : Cond_order_d M C S C) {U} (g : Generic_d M C S C U) :
+theoremₛ co_levy_ma_order_extension_l {ω κ η C S} (data : Co_levy_ma_order_d I ω κ η C S)
+    (O : Cond_order_d M C S C) {U} (g) :
     let E := extension_l M Z C S C U
     let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l O CM g)))
     ∃ w k a : E.Domain, Gval_d M C S C U ω w ∧ Gval_d M C S C U κ k ∧ Gval_d M C S C U η a ∧

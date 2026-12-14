@@ -17,20 +17,20 @@ variable {c X R : M.Domain} (hM : Smdl_d I c X R)
 local_alias "L" => smdl_structure_l I (R := R) (And.left (And.right hM))
 include hR hX
 
-private theorem lr_subset_decode_l (a b : (L).Domain) : M.MemberSubset a.val b.val ↔ (L).MemberSubset a b := by
+private theoremₛ lr_subset_decode_l (a b : (L).Domain) : M.MemberSubset a.val b.val ↔ (L).MemberSubset a b := by
   constructor
   · exact fun h x hx => (smem_member_l I hM hR x b).mpr (h x.val ((smem_member_l I hM hR x a).mp hx))
   · intro h x hx
     let y : (L).Domain := ⟨x, hX a.val a.property x hx⟩
     balance [Iff.mp, smem_member_l, (h y ((smem_member_l I hM hR y a).mpr hx))]
 
-private theorem lr_equal_decode_l (a b : (L).Domain) : M.SameMembers a.val b.val ↔ (L).SameMembers a b := by
+private theoremₛ lr_equal_decode_l (a b) : M.SameMembers a.val b.val ↔ (L).SameMembers a b := by
   have split (K : Structure) (a b : K.Domain) : K.SameMembers a b ↔ K.MemberSubset a b ∧ K.MemberSubset b a :=
     ⟨fun h => ⟨fun x => (h x).mp, fun x => (h x).mpr⟩, fun h x => ⟨h.1 x, h.2 x⟩⟩
   exact (split M a.val b.val).trans ((and_congr (lr_subset_decode_l I hM hR hX a b)
     (lr_subset_decode_l I hM hR hX b a)).trans (split L a b).symm)
 
-theorem lr_rel_decode_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+theoremₛ lr_rel_decode_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (η : Env L n) (θ : Env M d) (T : Term d) (e : Fin n → Term d)
     (hT : T.eval θ = X) (he : ∀ i, (e i).eval θ = (η.bound i).val) :
     Formula.satisfies θ (lr_rel_m φ T e) ↔ Formula.satisfies η φ := by
@@ -71,8 +71,8 @@ theorem lr_rel_decode_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
       exact ⟨fun h x => (tr x).mp (h x.val x.property), fun h x hx => (tr ⟨x, hx⟩).mpr (h ⟨x, hx⟩)⟩
 
 /-- 反射层的原真值与其实际内部结构的原真值一致，参数可任意变化。 -/
-theorem lr_model_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (h : Lr_reflect_d φ X)
-    (ρ : Env M n) (η : Env L n) (he : ∀ i, ρ.bound i = (η.bound i).val) :
+theoremₛ lr_model_l .. (φ hφ) (h : Lr_reflect_d φ X)
+    (ρ : Env M n) (η) (he : ∀ i, ρ.bound i = (η.bound i).val) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ :=
   (h ρ (fun i => (he i).symm ▸ (η.bound i).property)).trans
     (lr_rel_decode_l I hM hR hX φ hφ η (ρ.push X) .newest (fun i => .bound i.succ) rfl he)

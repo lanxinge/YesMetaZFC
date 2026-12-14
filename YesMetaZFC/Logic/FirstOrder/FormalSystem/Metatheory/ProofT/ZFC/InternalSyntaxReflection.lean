@@ -23,7 +23,7 @@ noncomputable def SyntaxAt (𝒩 : Structure.{0,0,0,x} signature) (input : 𝒩.
     Witness (ObjectHorn.step ObjectFormulaSyntax.rules) (Value 𝒩 row) →
       HornProv 𝒩 ObjectFormulaSyntax.rules (Value 𝒩 row)
 
-theorem syntaxAt_satisfies (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ syntaxAt_satisfies (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {bound free : SetContext} (env : Env 𝒩 bound free) (input : SetTerm bound free)
     (hi : mem 𝒩 (input.eval env) (w 𝒩)) :
     (ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph input).satisfies env ↔
@@ -62,7 +62,7 @@ theorem syntaxAt_satisfies (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       h (.arguments b f c (input.eval env)) (by simpa [Natural, Row.fields] using And.intro hb (And.intro hf (And.intro hc hi))) rfl,
       h (.formula b f (input.eval env)) (by simpa [Natural, Row.fields] using And.intro hb (And.intro hf hi)) rfl⟩
 
-theorem syntaxAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ syntaxAt_agrees (h𝒩)
     {input : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) :
     (ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)).satisfies
       (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) ↔
@@ -90,7 +90,7 @@ theorem syntaxAt_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hp.trans (iff_of_eq (congrArg (HornProv (canonical h𝒩) ObjectFormulaSyntax.rules) he)))
 
 /-- 规则装配只消费严格较小语法输入的反射结果。 -/
-theorem syntax_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ syntax_step (h𝒩)
     {input : 𝒩.Carrier .set}
     (hLower : ∀ previous, mem 𝒩 previous input → SyntaxAt 𝒩 previous) : SyntaxAt 𝒩 input := by
   intro row hr he hg
@@ -106,8 +106,8 @@ theorem syntax_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [← hChild]
   exact hLower child.input hLess child hc rfl (hChild.symm ▸ hPremises premise hp)
 
-theorem syntax_at_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {input : 𝒩.Carrier .set} (hi : mem 𝒩 input (w 𝒩)) : SyntaxAt 𝒩 input := by
+theoremₛ syntax_at_positive (h𝒩)
+    .. (hi) : SyntaxAt 𝒩 input := by
   let property : SetOpenFormula [.set] :=
     ObjectSyntaxReflection.atInput ReducedProofPresentation.presentation.graph (.fvar .here)
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) →
@@ -122,7 +122,7 @@ theorem syntax_at_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   balance [Iff.mp, syntaxAt_satisfies, templateEnv, hAll]
 
 /-- 原一般语法图的任意内部根行，包括全部项、参数列和公式规则。 -/
-theorem syntax_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ syntax_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectFormulaSyntax.rules) root) :
     HornProv 𝒩 ObjectFormulaSyntax.rules root := by
@@ -132,7 +132,7 @@ theorem syntax_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [hRoot] at hg ⊢
   balance [syntax_at_positive, input_natural, Eq.refl]
 
-theorem syntax_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ syntax_term_positive (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (root : SetOpenTerm free) (hr : TermEvaluates env values root)
     (hg : (ObjectHorn.condition ObjectFormulaSyntax.rules root).satisfies env) :
@@ -140,7 +140,7 @@ theorem syntax_term_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   (horn_term_transfer h𝒩 env values hv ObjectFormulaSyntax.rules root hr).mpr
     (syntax_positive h𝒩 hr.1 ((horn_satisfies env ObjectFormulaSyntax.rules root).mp hg))
 
-theorem syntax_positive_derives : Derives intrinsic_zfc_theory []
+theoremₛ syntax_positive_derives : Derives intrinsic_zfc_theory []
     (ObjectHornReflection.onNaturals ReducedProofPresentation.presentation.graph ObjectFormulaSyntax.rules) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩

@@ -10,7 +10,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem ordinal_min_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n)
+theoremₛ ordinal_min_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n)
     {a} (ha : M.IsOrdinal a) (h : φ.denote ρ a) :
     ∃ b, M.IsOrdinal b ∧ φ.denote ρ b ∧ ∀ c, M.mem c b → ¬ φ.denote ρ c := by
   obtain_dep ⟨s, hs, has⟩ := KP.ordinal_successor_l (modelsKP hZF) ha

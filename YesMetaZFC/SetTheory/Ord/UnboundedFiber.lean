@@ -14,8 +14,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
 /-- 原公式定义的集合值关系覆盖序数尾段时，某个实际颜色出现于无界多个高度。 -/
-theorem ordinal_unbounded_fiber_l {k} (φ : BinarySchema k) (ρ : Env M k)
-    {γ P : M.Domain} (hγ : M.IsOrdinal γ)
+theoremₛ ordinal_unbounded_fiber_l {k} (φ : BinarySchema k) (ρ : Env M k)
+    {γ P} (hγ : M.IsOrdinal γ)
     (total : ∀ ν, M.IsOrdinal ν → M.mem γ ν → ∃ t, M.mem t P ∧ φ.denote ρ ν t) :
     ∃ t, M.mem t P ∧ ∀ β, M.IsOrdinal β →
       ∃ ν, M.IsOrdinal ν ∧ M.mem γ ν ∧ M.mem β ν ∧ φ.denote ρ ν t := by
@@ -43,7 +43,7 @@ theorem ordinal_unbounded_fiber_l {k} (φ : BinarySchema k) (ρ : Env M k)
     exact noBound ⟨β, (read t β).mpr ⟨hβ, fun ν hν hγν hβν h => noPoint ⟨ν, hν, hγν, hβν, h⟩⟩⟩)
   -- 包含 C 与 γ 的秩层同时严格越过所有收集到的序数界。
   let I := kp_pair_l (modelsKP hZF)
-  obtain ⟨B, pair⟩ := KP.exists_pair (modelsKP hZF) C γ
+  obtainₛ B, pair := ⟪{C, γ}⟫
   obtain_dep ⟨ν, V, hV, hBV⟩ := v_cover_l I hZF B
   have tr := v_transitive_l I hV
   have hγν := v_ordinal_height_l hZF hV hγ (tr B hBV γ ((pair γ).mpr (Or.inr rfl)))

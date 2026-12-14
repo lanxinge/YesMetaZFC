@@ -12,14 +12,14 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem si_pair_inside_l {T p a b : M.Domain} (tr : M.TransitiveSet T) (hp : M.mem p T)
+private theoremₛ si_pair_inside_l {T p a b} (tr : M.TransitiveSet T) (hp : M.mem p T)
     (code : KPair_d M p a b) : M.mem a T ∧ M.mem b T := by
   obtain_dep ⟨x, hx, ha⟩ := (kpair_union_l M code a).mpr (.inl rfl)
   obtain_dep ⟨y, hy, hb⟩ := (kpair_union_l M code b).mpr (.inr rfl)
   exact ⟨tr x (tr p hp x hx) a ha, tr y (tr p hp y hy) b hb⟩
 
 /-- 容纳所有内部自然数的 rudimentary 闭包也容纳原生内部公式码。 -/
-theorem rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r : M.Domain}
+theoremₛ rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r}
     (hw : M.IsOmega ω) (cl : Rd_closed_d C) (nt : M.MemberSubset ω C)
     (ha : Sformula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) : M.mem a C := by
   let k := ZF.modelsKP Z
@@ -44,9 +44,9 @@ theorem rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r : M.Domain}
   balance [cl, nt, ow.transitive, hF.1, ha.2.2, rd_opair_value_l, Z.1, ha.1]
 
 /-- 合法的原内部有限公式码本身属于每个非空相对层。 -/
-theorem ja_sformula_mem_l (Z : M.Models ZF) {ω A α C x a n F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem x C)
-    (ha : Sformula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r) : M.mem a C := by
+theoremₛ ja_sformula_mem_l (Z) {ω A α C x a n F r}
+    (hw) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem x C)
+    (ha) : M.mem a C := by
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   exact rd_sformula_mem_l Z hw (ja_value_closed_l K oa hC).1
@@ -58,7 +58,7 @@ private set_predicate Ra_skp_check_d / ra_skp_check_m (T z U D S W x) in M using
     ∃ a ∈ T, ∃ p ∈ T, ∃ i ∈ T, ∃ s ∈ T, ∃ u ∈ U,
       kpair0_sat_l(z, a, p) ∧ rd_triple0_sat_l(p, i, s, u) ∧ Ra_fw_local_d(W, U, S, u, a, i, s, x)⟫
 
-private theorem ra_skp_check_delta_l {n} (T z U D S W x : Term n) : (ra_skp_check_m T z U D S W x).IsDelta0 :=
+private theoremₛ ra_skp_check_delta_l {n} (T z U D S W x : Term n) : (ra_skp_check_m T z U D S W x).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) <| .conj (.mem ..) <| .conj (ra_rel_delta_l ..) <|
     .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
     .conj (kpair0_delta_l ..) <| .conj (rd_triple0_delta_l ..) (ra_fw_local_delta_l ..)
@@ -71,16 +71,16 @@ private noncomputable def pr_skp_mat_m : Formula 1 10 :=
 noncomputable def pr_skp_m : Formula 1 2 :=
   .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE pr_skp_mat_m)))))))
 
-theorem pr_skp_closed_l : pr_skp_m.FreeClosed :=
+theoremₛ pr_skp_closed_l : pr_skp_m.FreeClosed :=
   ⟨pr_cut_closed_l _ _ rfl rfl, pr_cut_closed_l _ _ rfl rfl,
     pr_base_closed_l _ ⟨ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
       ra_skp_check_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl⟩⟩
 
-theorem pr_skp_sigma1_l : Pr_sigma1_d pr_skp_m :=
+theoremₛ pr_skp_sigma1_l : Pr_sigma1_d pr_skp_m :=
   .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .bounded (.conj (.cut ..) (.conj (.cut ..) (.pure (.conj (ra_si_name_delta_l ..) (ra_skp_check_delta_l ..)))))
 
-private theorem pr_skp_mat_sat_l (Z : M.Models ZF) {e C B R : M.Domain}
+private theoremₛ pr_skp_mat_sat_l (Z) {e C B R}
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e C B R) (tr : M.TransitiveSet C)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 10) :
     Formula.satisfies ρ pr_skp_mat_m ↔
@@ -95,8 +95,8 @@ private theorem pr_skp_mat_sat_l (Z : M.Models ZF) {e C B R : M.Domain}
   rfl
 
 /-- 任何原生 Σ₁ 见证公式的所有集合参数都可用单个有限序数集替换。 -/
-theorem ja_skp_ordinal_l (Z : M.Models ZF) {ω A B α C d R u a i s l F r : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+theoremₛ ja_skp_ordinal_l (Z) {ω A B α C d R u a i s l F r}
+    (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) d C B R)
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a l F r)

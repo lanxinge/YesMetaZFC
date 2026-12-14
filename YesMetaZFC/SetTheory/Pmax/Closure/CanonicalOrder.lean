@@ -14,15 +14,15 @@ set_predicate Cl_slice0_d / cl_slice0_m (i β p A R θ F) in M using K, K.1 :=
   ⟪A ⊆ β ∧ (∀ a ∈ β, a ∈ A ↔ ∃ j ∈ i, rd_entry0_sat_l(j,a,p)) ∧
     rd_graph_sat_l[.mem] (A,A,A,R) ∧ wc_iso_sat_l(A,R,θ,F)⟫
 
-theorem cl_slice0_delta_l {n} (i β p A R θ F : Term n) : (cl_slice0_m i β p A R θ F).IsDelta0 :=
+theoremₛ cl_slice0_delta_l {n} (i β p A R θ F : Term n) : (cl_slice0_m i β p A R θ F).IsDelta0 :=
   .conj (.atom ..) (.conj (.forallMem _ (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))
     (.conj (rd_graph_delta_l .mem ..) (wc_iso_delta_l ..)))
 
-theorem Cl_slice0_d.carrier_l {i β p A R θ F x : M.Domain} (h : Cl_slice0_d i β p A R θ F) :
+theoremₛ Cl_slice0_d.carrier_l {i β p A R θ F x} (h : Cl_slice0_d i β p A R θ F) :
     M.mem x A ↔ M.mem x β ∧ ∃ j, M.mem j i ∧ Rd_entry_d j x p :=
   ⟨fun hx => ⟨h.1 x hx,(h.2.1 x (h.1 x hx)).mp hx⟩,fun ⟨xb,hx⟩ => (h.2.1 x xb).mpr hx⟩
 
-theorem cl_mem_graph_l (K : M.Models KP) {A R x y : M.Domain} (h : Rd_fun_d .mem A A A R) :
+theoremₛ cl_mem_graph_l (K : M.Models KP) {A R x y} (h : Rd_fun_d .mem A A A R) :
     Rd_entry_d x y R ↔ M.mem x A ∧ M.mem y A ∧ M.mem x y := by
   constructor
   · rintro ⟨t,tag,ht⟩
@@ -34,17 +34,9 @@ theorem cl_mem_graph_l (K : M.Models KP) {A R x y : M.Domain} (h : Rd_fun_d .mem
     exact ⟨t,tag,(h t).mpr ⟨x,y,hx,hy,xy,tag⟩⟩
 
 /-- 在同一个 KP 加分离模型中对 π``i∩β 取实际传递坍塌。 -/
-theorem cl_slice_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {i β p : M.Domain}
+theoremₛ cl_slice_exists_l (K) (sep : Sep_schema_d M) {i β p}
     (o : M.IsOrdinal β) : ∃ A R θ F, Cl_slice0_d i β p A R θ F := by
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ρ : Env M 2 := ⟨Fin.cases i (fun _ => p),fun _ => p⟩
-  have read x : φ.toUnarySchema.denote ρ x ↔ ∃ j, M.mem j i ∧ Rd_entry_d j x p := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
-    rfl
-  obtain_dep ⟨A,hA⟩ := KP.separation_exists_d K φ ρ β
-  have cut x := (hA x).trans (and_congr_right (fun _ => read x))
+  obtainₛ A, cut := ⟪x ∈ β | ∃ j ∈ i, rd_entry0_sat_l(j, x, p)⟫ via₀ K
   have sub : M.MemberSubset A β := fun x hx => ((cut x).mp hx).1
   obtain_dep ⟨R,hR⟩ := rd_fun_exists_l K .mem A A A
   have edge {x y} := cl_mem_graph_l (x := x) (y := y) K hR
@@ -62,8 +54,8 @@ theorem cl_slice_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {i β p : M.D
   exact_pack ⟨A,R,θ,F,sub,fun x xb => (cut x).trans (and_iff_right xb),hR,iso⟩
 
 /-- 从原序数的隶属传递性读出坍塌像仍是序数。 -/
-theorem cl_slice_ordinal_l (K : M.Models KP) {i β p A R θ F : M.Domain}
-    (o : M.IsOrdinal β) (h : Cl_slice0_d i β p A R θ F) : M.IsOrdinal θ := by
+theoremₛ cl_slice_ordinal_l (K) {i β p A R θ F}
+    (o) (h : Cl_slice0_d i β p A R θ F) : M.IsOrdinal θ := by
   have iso := h.2.2.2
   have move {a b x y} (ax : Rd_entry_d a x F) (by₀ : Rd_entry_d b y F) : M.mem a b ↔ M.mem x y := by
     have p := iso.function.bound_l ax
@@ -94,7 +86,7 @@ theorem cl_slice_ordinal_l (K : M.Models KP) {i β p A R θ F : M.Domain}
       (fun h => h.elim Or.inr (fun yx => (min y hy yx).elim))⟩
 
 /-- 同一有界初段的序型唯一。只在实际良基关系上调用坍塌值唯一性。 -/
-theorem cl_slice_unique_l (K : M.Models KP) (sep : Sep_schema_d M) {i β p A R θ F A' R' θ' F' : M.Domain}
+theoremₛ cl_slice_unique_l (K sep) {i β p A R θ F A' R' θ' F' : M.Domain}
     (h : Cl_slice0_d i β p A R θ F) (g : Cl_slice0_d i β p A' R' θ' F') : θ = θ' := by
   have eq := K.1.eq_of_same_members A A' fun x => h.carrier_l.trans g.carrier_l.symm
   subst A'
@@ -111,8 +103,8 @@ theorem cl_slice_unique_l (K : M.Models KP) (sep : Sep_schema_d M) {i β p A R �
   exact K.1.eq_of_same_members θ θ' fun x => ⟨sub f f' x,sub f' f x⟩
 
 /-- 对较大初段的塌缩图作实际限制。旧元素的前驱没有变化，故塌缩值相同。 -/
-theorem cl_initial_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {A R θ F B S τ G a x y : M.Domain} (nested : M.MemberSubset A B)
+theoremₛ cl_initial_rank_l (K sep)
+    {A R θ F B S τ G a x y} (nested : M.MemberSubset A B)
     (down : ∀ b, M.mem b A → ∀ c, M.mem c B → Rd_entry_d c b S → M.mem c A)
     (same : ∀ c b, M.mem c A → M.mem b A → (Rd_entry_d c b R ↔ Rd_entry_d c b S))
     (lo : Wc_iso_d A R θ F) (hi : Wc_iso_d B S τ G)
@@ -138,11 +130,11 @@ theorem cl_initial_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
     ⟨L,graph,read.mpr ⟨(lo.function.bound_l ax).1,ay⟩⟩
 
 /-- 大截面的塌缩图在小截面上给出原来的序位。 -/
-theorem cl_slice_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {i β γ p A R θ F B S τ G a x y : M.Domain}
-    (o : M.IsOrdinal β) (sub : M.MemberSubset β γ)
+theoremₛ cl_slice_rank_l (K sep)
+    {i β γ p A R θ F B S τ G a x y}
+    (o) (sub : M.MemberSubset β γ)
     (h : Cl_slice0_d i β p A R θ F) (g : Cl_slice0_d i γ p B S τ G)
-    (ax : Rd_entry_d a x F) (ay : Rd_entry_d a y G) : x = y := by
+    (ax ay) : x = y := by
   have nested : M.MemberSubset A B := fun b hb =>
     g.carrier_l.mpr ⟨sub b (h.1 b hb),(h.carrier_l.mp hb).2⟩
   refine cl_initial_rank_l K sep nested (fun b hb c hc cb => ?_)
@@ -154,9 +146,9 @@ theorem cl_slice_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
       fun e => (cl_mem_graph_l K h.2.2.1).mpr ⟨hc,hb,((cl_mem_graph_l K g.2.2.1).mp e).2.2⟩⟩
 
 /-- 较小截面的序型恰是分界点在大截面中的序位。 -/
-theorem cl_slice_point_l (K : M.Models KP) (sep : Sep_schema_d M)
-    {i β γ p A R θ F B S τ G y : M.Domain}
-    (o : M.IsOrdinal γ) (h : Cl_slice0_d i β p A R θ F) (g : Cl_slice0_d i γ p B S τ G)
+theoremₛ cl_slice_point_l (K sep)
+    {i β γ p A R θ F B S τ G y}
+    (o : M.IsOrdinal γ) (h : Cl_slice0_d i β p A R θ F) (g)
     (by₀ : Rd_entry_d β y G) : θ = y := by
   have lo := h.2.2.2
   have hi := g.2.2.2

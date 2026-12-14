@@ -15,13 +15,13 @@ attribute [local irreducible] ReducedProofPresentation.presentation
 universe x
 variable {𝒩 : Structure.{0,0,0,x} signature}
 
-theorem payload_variables (shape : ObjectProofTree.Shape) (i : Fin (shape.extra + 2)) :
+theoremₛ payload_variables (shape : ObjectProofTree.Shape) (i : Fin (shape.extra + 2)) :
     i ∈ (ObjectProofTree.payload shape).variables := by
   simp only [ObjectProofTree.payload, ObjectHorn.Expr.node, ObjectHorn.Expr.variables,
     List.nil_append, ObjectHorn.Expr.list_variables, List.mem_flatMap]
   exact ⟨.var i, List.mem_ofFn.mpr ⟨i,rfl⟩, List.mem_cons_self⟩
 
-theorem payload_value (shape : ObjectProofTree.Shape) (values : Fin (shape.extra + 2) → 𝒩.Carrier .set) :
+theoremₛ payload_value (shape) (values : Fin (shape.extra + 2) → 𝒩.Carrier .set) :
     exprValue 𝒩 values (ObjectProofTree.payload shape) = node 𝒩 shape.tag (List.ofFn values) := by
   simp [ObjectProofTree.payload, expr_node, List.map_ofFn, Function.comp_def, exprValue]
 
@@ -30,7 +30,7 @@ noncomputable def Header (code conclusion : 𝒩.Carrier .set) : Prop :=
     (∀ value ∈ tail, mem 𝒩 value (w 𝒩)) ∧ code = node 𝒩 tag (z 𝒩 :: conclusion :: tail)
 
 /-- 根行同时给出原节点行、真实头字段和结论的编码上界。 -/
-theorem root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+theoremₛ root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {code trace conclusion : 𝒩.Carrier .set} (hCode : mem 𝒩 code (w 𝒩))
     (hConclusion : mem 𝒩 conclusion (w 𝒩))
     (hRow : Row 𝒩 (node 𝒩 1 [code, conclusion]) trace) :
@@ -97,8 +97,8 @@ theorem root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · simpa only [← hParts.1, ← hParts.2] using hConclusionBound
 
 /-- 外部闭句入口保留，内部结论由一般根反演处理。 -/
-theorem root_header (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {code trace : 𝒩.Carrier .set} (hCode : mem 𝒩 code (w 𝒩)) (formula : SetSentence)
+theoremₛ root_header (h𝒩)
+    {code trace} (hCode) (formula : SetSentence)
     (hRow : Row 𝒩 (root 𝒩 code formula) trace) :
     Header code ((IntrinsicQuotation.quote formula).eval (Env.empty : Env 𝒩 [] [])) ∧
       mem 𝒩 (node 𝒩 0 [code]) trace ∧

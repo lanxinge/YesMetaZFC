@@ -16,7 +16,7 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "K₀" => ZF.models_kpi_l Z
 
-theorem Dj_origin_d.exists_l {ω b Y V γ ρ q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Dj_origin_d.exists_l {ω b Y V γ ρ q} (hw : M.IsOmega ω)
     (it : Dj_iterable_d k b Y V) (sub : M.MemberSubset V Y) (bg : M.mem γ b)
     (step : M.SuccessorOf ρ γ) (qy : M.mem q Y) (fin : Finite_d I ω q)
     (ord : ∀ x, M.mem x q → M.IsOrdinal x) :
@@ -32,7 +32,7 @@ theorem Dj_origin_d.exists_l {ω b Y V γ ρ q : M.Domain} (hw : M.IsOmega ω)
     mouse.2.2.1, gen, ⟨d, S, c, R, sx.2, m, f⟩, ab, pq, fix⟩
 
 /-- 有限序数参数沿移位取原像，有限性使用实际坍塌图。 -/
-theorem Spred_s1_emb_d.parameter_l {ω X A Y B j p q : M.Domain} (hw : M.IsOmega ω)
+theoremₛ Spred_s1_emb_d.parameter_l {ω X A Y B j p q} (hw : M.IsOmega ω)
     (hx : M.TransitiveSet X) (emb : Spred_s1_emb_d I X A Y B j) (pq : Rd_entry_d p q j)
     (fin : Finite_d I ω q) (ord : ∀ i, M.mem i q → M.IsOrdinal i) :
     Finite_d I ω p ∧ ∀ i, M.mem i p → M.IsOrdinal i := by
@@ -41,7 +41,7 @@ theorem Spred_s1_emb_d.parameter_l {ω X A Y B j p q : M.Domain} (hw : M.IsOmega
   obtain ⟨fp, op, _⟩ := iso.ordinal_parameter_l Z hw hx ((inv p q).mpr pq) fin ord
   exact ⟨fp, op⟩
 
-theorem Dj_shift_d.elementary_l {γ a X U b Y V f : M.Domain}
+theoremₛ Dj_shift_d.elementary_l {γ a X U b Y V f}
     (x : Dj_stage_d a X U) (y : Dj_stage_d b Y V)
     (ux : M.MemberSubset U X) (vy : M.MemberSubset V Y)
     (h : Dj_shift_d Z γ a X U b Y V f) : Spred_s1_emb_d I X U Y V f := by
@@ -51,10 +51,8 @@ theorem Dj_shift_d.elementary_l {γ a X U b Y V f : M.Domain}
 
 /-- 在高层的比较像中读到一个初段及其参数，也能在低层同时读到二者。
     真初段本身是目标的元素，因而可和参数合成一个有序对。 -/
-theorem Dj_shift_d.initial_l {γ a X U b Y V f B W q z w : M.Domain}
-    (x : Dj_stage_d a X U) (y : Dj_stage_d b Y V)
-    (ux : M.MemberSubset U X) (vy : M.MemberSubset V Y)
-    (h : Dj_shift_d Z γ a X U b Y V f) (init : Dj_initial_d B W Y V)
+theoremₛ Dj_shift_d.initial_l {γ a X U b Y V f B W q z w}
+    (x y ux vy h) (init : Dj_initial_d B W Y V)
     (bb : M.mem b B) (qb : M.mem q B) (pair : KPair_d M z B q) (wz : Rd_entry_d w z f) :
     ∃ A P g p, Dj_initial_d A P X U ∧ M.mem a A ∧ M.mem p A ∧
       Spred_s1_emb_d I A P B W g ∧ Rd_entry_d a b g ∧ Rd_entry_d p q g ∧
@@ -84,10 +82,10 @@ theorem Dj_shift_d.initial_l {γ a X U b Y V f B W q z w : M.Domain}
   exact fun i hi => (res.2 i i).mpr ⟨ta a aa i (h.2.2.2.1 i hi), h.2.2.2.2.2 i hi⟩
 
 /-- 回拉后的参数在可迭代源层内生成一只鼠模型。复合到原目标后由壳的唯一性认回 s。 -/
-theorem Dj_origin_d.pull_l {ω γ ρ a X U b Y V f p q s : M.Domain}
-    (hw : M.IsOmega ω) (it : Dj_iterable_d k a X U) (sub : M.MemberSubset U X)
+theoremₛ Dj_origin_d.pull_l {ω γ ρ a X U b Y V f p q s}
+    (hw) (it : Dj_iterable_d k a X U) (sub : M.MemberSubset U X)
     (st : Dj_stage_d b Y V) (gen : Dj_origin_d k ω b Y V ρ q s)
-    (step : M.SuccessorOf ρ γ) (fin : Finite_d I ω q) (ord : ∀ i, M.mem i q → M.IsOrdinal i)
+    (step fin) (ord : ∀ i, M.mem i q → M.IsOrdinal i)
     (emb : Spred_s1_emb_d I X U Y V f) (ab : Rd_entry_d a b f) (pq : Rd_entry_d p q f)
     (fix : ∀ i, M.mem i ρ → Rd_entry_d i i f) :
     M.mem γ a ∧ M.mem p X ∧ Finite_d I ω p ∧ (∀ i, M.mem i p → M.IsOrdinal i) ∧

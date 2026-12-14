@@ -22,7 +22,7 @@ noncomputable def forestValue : List Tree → Nat
 end
 
 mutual
-private theorem treeValue_eq (left right : Tree) (h : treeValue left = treeValue right) : left = right := by
+private theoremₛ treeValue_eq (left right : Tree) (h : treeValue left = treeValue right) : left = right := by
   cases left with
   | node a xs =>
     cases right with
@@ -34,7 +34,7 @@ private theorem treeValue_eq (left right : Tree) (h : treeValue left = treeValue
       rfl
 termination_by sizeOf left
 
-private theorem forestValue_eq (left right : List Tree) (h : forestValue left = forestValue right) : left = right := by
+private theoremₛ forestValue_eq (left right : List Tree) (h : forestValue left = forestValue right) : left = right := by
   cases left with
   | nil =>
     cases right with
@@ -59,40 +59,40 @@ termination_by sizeOf left
 end
 
 /-- 原始树数值码的单射；供尚未解析为类型化语法的识别器反演。 -/
-theorem treeValue_injective : Function.Injective treeValue := fun _ _ h => treeValue_eq _ _ h
+theoremₛ treeValue_injective : Function.Injective treeValue := fun _ _ h => treeValue_eq _ _ h
 
 /-- 该数值只用于求值证明；对象 quotation 本身仍保留紧凑的结构项。 -/
 noncomputable def value {bound free : SetContext} (formula : SetFormula bound free) : Nat :=
   treeValue (SyntaxEncode.formula formula)
 
-theorem value_injective {bound free : SetContext} : Function.Injective (@value bound free) := by
+theoremₛ value_injective {bound free} : Function.Injective (@value bound free) := by
   intro left right h
   have hTree := treeValue_eq (SyntaxEncode.formula left) (SyntaxEncode.formula right) h
   have hDecoded := congrArg (SyntaxDecode.formula bound free) hTree
   simpa only [SyntaxEncode.formula_roundtrip, Option.some.injEq] using hDecoded
 
-private theorem pair_evaluate {T : SetTheory} (C : CertificateCore T)
+private theoremₛ pair_evaluate {T} (C : CertificateCore T)
     (left right : Code) (a b : Nat)
     (hLeft : Derives T [] (left ≐ₘ numₘ(a)))
     (hRight : Derives T [] (right ≐ₘ numₘ(b))) :
     Derives T [] (godel_pairₘ(left, right) ≐ₘ numₘ(godel_pair_value a b)) := by
   balance [Metatheory.Derives.equality_trans, IntrinsicPairing.pair_congr_of_equalities, C.pair_value]
 
-private theorem node_evaluate {T : SetTheory} (C : CertificateCore T)
+private theoremₛ node_evaluate .. (C)
     (tag : Nat) (payload : Code) (n : Nat)
     (hPayload : Derives T [] (payload ≐ₘ numₘ(n))) :
     Derives T [] (Sₘ(godel_pairₘ(numₘ(tag), payload)) ≐ₘ numₘ(godel_pair_value tag n + 1)) := by
   balance [successor_term_congr_of_equality, pair_evaluate, Metatheory.Derives.equality_refl]
 
 mutual
-theorem tree_evaluate {T : SetTheory} (C : CertificateCore T) (input : Tree) :
+theoremₛ tree_evaluate .. (C) (input : Tree) :
     Derives T [] (tree input ≐ₘ numₘ(treeValue input)) := by
   cases input with
   | node tag children =>
       balance [node_evaluate, forest_evaluate]
 termination_by sizeOf input
 
-theorem forest_evaluate {T : SetTheory} (C : CertificateCore T) (input : List Tree) :
+theoremₛ forest_evaluate .. (C) (input : List Tree) :
     Derives T [] (structural_list_code_term (forest input) ≐ₘ numₘ(forestValue input)) := by
   cases input with
   | nil => balance [node_evaluate, Metatheory.Derives.equality_refl]
@@ -101,12 +101,12 @@ theorem forest_evaluate {T : SetTheory} (C : CertificateCore T) (input : List Tr
 termination_by sizeOf input
 end
 
-theorem quote_evaluate {T : SetTheory} (C : CertificateCore T)
-    {bound free : SetContext} (formula : SetFormula bound free) :
+theoremₛ quote_evaluate .. (C)
+    {bound free} (formula : SetFormula bound free) :
     Derives T [] (quote formula ≐ₘ numₘ(value formula)) := by balance [tree_evaluate]
 
 /-- 不同公式的 quotation 在对象理论中可证明不等。 -/
-theorem quote_ne {T : SetTheory} (C : CertificateCore T)
+theoremₛ quote_ne {T : SetTheory} (C)
     {bound free : SetContext} {left right : SetFormula bound free} (h : left ≠ right) :
     Derives T [] (¬ₘ (quote left ≐ₘ quote right)) := by
   have hValues : value left ≠ value right := fun hEq => h (value_injective hEq)

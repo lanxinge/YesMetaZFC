@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Names.Realization
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 输入名称的唯一最小闭名称库
 
@@ -22,7 +22,7 @@ structure Name_hull_d (B s t W : M.Domain) : Prop where
 set_predicate Name_hull_formula_d / name_hull_m (B s t W) in M satisfies name_hull_formula_l :=
   ⟪s ∈ W ∧ t ∈ W ∧ supp_sat_l(B, W) ∧ (∀ x, s ∈ x → t ∈ x → supp_sat_l(B, x) → W ⊆ x)⟫
 
-theorem name_hull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B s t W : Term n) :
+theoremₛ name_hull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B s t W : Term n) :
     Formula.satisfies ρ (name_hull_m B s t W) ↔
       Name_hull_d M (B.eval ρ) (s.eval ρ) (t.eval ρ) (W.eval ρ) := by
   simp only [name_hull_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -31,23 +31,13 @@ theorem name_hull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B s t W : Term 
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.left, h.right, h.closed, h.least⟩⟩
 
 /-- 最小闭库在原 ZF 内存在；没有选定泛型，也不沿外部良基关系递归。 -/
-theorem name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht : Name_d M B t) :
+theoremₛ name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht : Name_d M B t) :
     ∃ W, Name_hull_d M B s t W := by
   obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
-  let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push s).push t
-  let φ : UnarySchema 3 := {
-    code := closedₛ .forallE (.imp (.mem (.bound 3) .newest) (.imp (.mem (.bound 2) .newest)
-      (.imp (supp_m (.bound 4) .newest) (.mem (.bound 1) .newest)))) }
-  have hφ x : φ.denote ρ x ↔ ∀ U, M.mem s U → M.mem t U → Supp_d M B U → M.mem x U := by
-    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_mem_iff, supp_sat_l M hZF.1]
-    rfl
-  obtain_dep ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ S
+  obtainₛ W, hW' := ⟪x ∈ S | ∀ U, s ∈ U → t ∈ U → Supp_d(B, U) → x ∈ U⟫
   have hW x : M.mem x W ↔ ∀ U, M.mem s U → M.mem t U → Supp_d M B U → M.mem x U := by
     refine (hW' x).trans ?_
-    change (M.mem x S ∧ φ.denote ρ x) ↔ _
-    rw [hφ x]
     exact ⟨And.right, fun hx => ⟨hx S hsS htS hS, hx⟩⟩
   refine ⟨W, ⟨(hW s).mpr (fun _ hs _ _ => hs), (hW t).mpr (fun _ _ ht _ => ht), ?_, ?_⟩⟩
   · intro x hx v hv
@@ -56,7 +46,7 @@ theorem name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht :
       (supp_entry_l M hU ((hW x).mp hx U hsU htU hU) ⟨v, hab, hv⟩).1), hb⟩
   · exact fun U hsU htU hU x hx => (hW x).mp hx U hsU htU hU
 
-theorem name_hull_unique_l (hE : Extensional M) {B s t W W'}
+theoremₛ name_hull_unique_l (hE) {B s t W W'}
     (h : Name_hull_d M B s t W) (h' : Name_hull_d M B s t W') : W = W' :=
   hE.eq_of_same_members W W' (fun x =>
     ⟨h.least W' h'.left h'.right h'.closed x, h'.least W h.left h.right h.closed x⟩)
@@ -77,7 +67,7 @@ variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
 /-- 在条件交叠处相容的可定义名称选择具有实际混合名称。 -/
-theorem mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M B W)
+theoremₛ mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M B W)
     (hc : ∀ p q s t r, M.mem p B → M.mem q B → M.mem s W → M.mem t W →
       φ.denote ρ s p → φ.denote ρ t q → Below_d M B R z r p → Below_d M B R z r q →
       Eq_force_d M B R z r s t) :
@@ -146,12 +136,12 @@ set_predicate Name_pool_d / name_pool_m (B s t W) in M :=
   ⟪∃ S, name_hull_sat_l(B, s, t, S) ∧ (∀ a, a ∈ W ↔ name_bound_sat_l(B, S, a))⟫
 
 
-theorem name_pool_exists_l (hZF : M.Models ZF) {B s t}
+theoremₛ name_pool_exists_l (hZF : M.Models ZF) {B s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : ∃ W, Name_pool_d M B s t W := by
   obtain_dep ⟨S, hS⟩ := name_hull_exists_l M hZF hs ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨X, hX⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain_dep ⟨W, hW⟩ := ZF.exists_powerSet hZF X
+  obtainₛ X, hX := ⟪S × B⟫ using I
+  obtainₛ W, hW := ⟪𝒫(X)⟫
   refine ⟨W, S, hS, fun a => (hW a).trans ?_⟩
   exact ⟨fun h v hv => by
     obtain_dep ⟨s, hs, b, hb, hp⟩ := (hX v).mp (h v hv)
@@ -159,7 +149,7 @@ theorem name_pool_exists_l (hZF : M.Models ZF) {B s t}
     obtain_dep ⟨s, b, hp, hs, hb⟩ := h v hv
     exact (hX v).mpr ⟨s, hs, b, hb, hp⟩⟩
 
-theorem name_pool_unique_l (hE : Extensional M) {B s t W V}
+theoremₛ name_pool_unique_l (hE : Extensional M) {B s t W V}
     (h : Name_pool_d M B s t W) (k : Name_pool_d M B s t V) : W = V := by
   obtain_dep ⟨S, hS, hW⟩ := h
   obtain_dep ⟨T, hT, hV⟩ := k
@@ -169,22 +159,22 @@ theorem name_pool_unique_l (hE : Extensional M) {B s t W V}
 
 variable {M} {B s t W : M.Domain}
 
-theorem Name_pool_d.left (h : Name_pool_d M B s t W) : M.mem s W := by
+theoremₛ Name_pool_d.left (h) : M.mem s W := by
   obtain_dep ⟨S, hS, hW⟩ := h
   exact (hW s).mpr (hS.closed s hS.left)
 
-theorem Name_pool_d.right (h : Name_pool_d M B s t W) : M.mem t W := by
+theoremₛ Name_pool_d.right (h) : M.mem t W := by
   obtain_dep ⟨S, hS, hW⟩ := h
   exact (hW t).mpr (hS.closed t hS.right)
 
-theorem Name_pool_d.closed (h : Name_pool_d M B s t W) : Supp_d M B W := by
+theoremₛ Name_pool_d.closed (h) : Supp_d M B W := by
   obtain_dep ⟨S, hS, hW⟩ := h
   intro a ha v hv
   obtain_dep ⟨c, b, hc, hcS, hb⟩ := (hW a).mp ha v hv
   exact ⟨c, b, hc, (hW c).mpr (hS.closed c hcS), hb⟩
 
 /-- 任意名称只要其直接子名称来自库中名称的直接子名称，就仍在同一库中。 -/
-theorem Name_pool_d.mem_of_entries (h : Name_pool_d M B s t W) {q}
+theoremₛ Name_pool_d.mem_of_entries (h) {q}
     (hq : Name_d M B q)
     (hb : ∀ a d, Entry_d M a d q → ∃ r b, M.mem r W ∧ Entry_d M a b r) : M.mem q W := by
   obtain_dep ⟨S, hS, hW⟩ := h
@@ -198,8 +188,7 @@ theorem Name_pool_d.mem_of_entries (h : Name_pool_d M B s t W) {q}
   exact ⟨a, d, hvad, ha, hd⟩
 
 /-- 给定实际公式的相容选择族，其混合名称不离开已装配的名称库。 -/
-theorem name_pool_mix_l {R z} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    (h : Name_pool_d M B s t W) {n} (φ : BinarySchema n) (ρ : Env M n)
+theoremₛ name_pool_mix_l {R z} (O : Cond_order_d M B R z) (hZF h) {n} (φ : BinarySchema n) (ρ : Env M n)
     (hc : ∀ p q a b r, M.mem p B → M.mem q B → M.mem a W → M.mem b W →
       φ.denote ρ a p → φ.denote ρ b q → Below_d M B R z r p → Below_d M B R z r q →
       Eq_force_d M B R z r a b) :
@@ -208,8 +197,7 @@ theorem name_pool_mix_l {R z} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   exact ⟨a, h.mem_of_entries ha hb, hm⟩
 
 /-- 被迫属于目标集的任意名称，在同一条件上有库内等值代表；只需 ZF。 -/
-theorem name_pool_represent_l {R z v} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
-    (h : Name_pool_d M B s t W) (hv : Name_d M B v) :
+theoremₛ name_pool_represent_l {R z v} (O hZF h) (hv : Name_d M B v) :
     ∃ a, M.mem a W ∧ ∀ p, Mem_force_d M B R z p v s → Eq_force_d M B R z p a v := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push v
   let φ : BinarySchema 4 := {
@@ -244,7 +232,7 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} {B R z s t W : M.Domain}
 
-theorem name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theoremₛ name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     {n} (φ : UnarySchema n) (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i))
     {v w} (pool : Name_pool_d M B v w W) (hs : M.mem s W) (ht : M.mem t W)
     (fallback : ∀ p, M.mem p B → p ≠ z → Forces_d M B R z φ.code.erase (ρ.push t) p) :
@@ -329,10 +317,10 @@ set_predicate unique_native_d / unique_m (e:assign[n]) bound in M satisfies uniq
   ⟪∀ x y, pred_sat_l[φ] (e, x) → pred_sat_l[φ] (e, y) → Formula.satisfies_extensionalEq_iff_eq(x, y)⟫
 
 end
-@[simp] theorem unique_closed_l {n} (φ : UnarySchema n) : (unique_m φ).FreeClosed := by
+@[simp] theoremₛ unique_closed_l {n} (φ : UnarySchema n) : (unique_m φ).FreeClosed := by
   simp -implicitDefEqProofs [unique_m, Definitional.Formula.FreeClosed]
 
-theorem unique_sat_l (hE : Extensional M) {n} (φ : UnarySchema n) (ρ : Env M n) :
+theoremₛ unique_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) :
     Formula.satisfies ρ (unique_m φ) ↔ ∀ s t, φ.denote ρ s → φ.denote ρ t → s = t := by
   have he s t : (⟨fun i : Fin n => (Term.bound ⟨i.val+2, by omega⟩ : Term (n+2)).eval ((ρ.push s).push t),
       ((ρ.push s).push t).free⟩ : Env M n) = ρ := by cases ρ; rfl
@@ -340,8 +328,8 @@ theorem unique_sat_l (hE : Extensional M) {n} (φ : UnarySchema n) (ρ : Env M n
     Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_newest]
   rfl
 
-theorem forced_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p s t}
-    (φ : UnarySchema n) (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i))
+theoremₛ forced_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p s t}
+    (φ ρ) (hρ : ∀ i, Name_d M B (ρ.bound i))
     (hs : Name_d M B s) (ht : Name_d M B t) (hp : M.mem p B) (hz : p ≠ z)
     (hU : Forces_d M B R z (unique_m φ) ρ p)
     (hsφ : Forces_d M B R z φ.code.erase (ρ.push s) p) (htφ : Forces_d M B R z φ.code.erase (ρ.push t) p) :

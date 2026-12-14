@@ -14,7 +14,7 @@ universe u
 variable {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_total_l {k ω δ F G b β D V γ P T F' G' N A E X Q q α B R τ p j x₀ γ₀ R₀ p₀}
+theoremₛ row_pr_total_l {k ω δ F G b β D V γ P T F' G' N A E X Q q α B R τ p j x₀ γ₀ R₀ p₀}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hD : Entry_d M β D F) (hV : Entry_d M β V G) (hP : Entry_d M γ P F) (hT : Entry_d M γ T G)
     (hγβ : M.MemberSubset γ β) (hF : M.IsRestrictionOf I F' F γ) (hG : M.IsRestrictionOf I G' G γ)
@@ -77,7 +77,7 @@ section
 variable (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
+theoremₛ row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hD : Entry_d M β D F) (hV : Entry_d M β V G) (hP : Entry_d M γ P F) (hT : Entry_d M γ T G)
     (hγβ : M.MemberSubset γ β) (hF : M.IsRestrictionOf I F' F γ) (hG : M.IsRestrictionOf I G' G γ)
@@ -147,7 +147,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
 /-- 从实际递归图直接构造主融合；精确保留每个内部阶段的前缀。 -/
-theorem row_pr_master_fusion_l {ω δ F G b β D V γ P T F' G' N A E X Q}
+theoremₛ row_pr_master_fusion_l {ω δ F G b β D V γ P T F' G' N A E X Q}
     (hω : M.IsOmega ω) (h : Row_system_d I δ F G b)
     (hD : Entry_d M β D F) (hV : Entry_d M β V G) (hP : Entry_d M γ P F) (hT : Entry_d M γ T G)
     (hγβ : M.MemberSubset γ β) (hF : M.IsRestrictionOf I F' F γ) (hG : M.IsRestrictionOf I G' G γ)

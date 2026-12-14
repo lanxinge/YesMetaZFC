@@ -29,7 +29,7 @@ noncomputable abbrev stepRule_m (step : Expr 2) : Rule where
 noncomputable def rules_m (seed : Nat) (step : Expr 2) := [seedRule_m seed, stepRule_m step]
 noncomputable def rank_m (row : Nat) := field row 0
 
-theorem descending_m (seed : Nat) (step : Expr 2) : Descending (rules_m seed step) rank_m := by
+theoremₛ descending_m (seed : Nat) (step : Expr 2) : Descending (rules_m seed step) rank_m := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules_m, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl
@@ -37,7 +37,7 @@ theorem descending_m (seed : Nat) (step : Expr 2) : Descending (rules_m seed ste
   · obtain rfl := List.mem_singleton.mp hPremise
     simp [rank_m, Expr.eval]
 
-private theorem accept_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables) (number : Nat) :
+private theoremₛ accept_m (seed step) (hStep : 1 ∈ step.variables) (number : Nat) :
     Acceptance (rules_m seed step) (nodeValue 0 [number, value_m seed step number]) := by
   induction number with
   | zero =>
@@ -57,7 +57,7 @@ private theorem accept_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variab
 private noncomputable def Meaning_m (seed : Nat) (step : Expr 2) (row : Nat) :=
   value_m seed step (field row 0) = field row 1
 
-private theorem sound_m (seed : Nat) (step : Expr 2) (rule : Rule)
+private theoremₛ sound_m (seed step) (rule : Rule)
     (hRule : rule ∈ rules_m seed step) (values : Fin rule.arity → Nat)
     (hPremises : ∀ p, p ∈ rule.premises → Meaning_m seed step (p.eval values)) :
     Meaning_m seed step (rule.head.eval values) := by
@@ -75,7 +75,7 @@ private theorem sound_m (seed : Nat) (step : Expr 2) (rule : Rule)
 noncomputable def checked_m (seed : Nat) (step : Expr 2) (number output : Nat) :=
   check (rules_m seed step) rank_m (nodeValue 0 [number, output])
 
-theorem checked_iff_m (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables)
+theoremₛ checked_iff_m (seed step hStep)
     (number output : Nat) : checked_m seed step number output = true ↔ value_m seed step number = output := by
   constructor
   · intro h
@@ -90,24 +90,24 @@ noncomputable def condition_m (seed : Nat) (step : Expr 2) {bound free : SetCont
     (number output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules_m seed step) (IntrinsicQuotation.node 0 [number, output])
 
-@[simp] theorem condition_substituteMapped_m (seed : Nat) (step : Expr 2)
+@[simp] theoremₛ condition_substituteMapped_m (seed step)
     {sb sf tb tf : SetContext} (number output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition_m seed step number output).substituteMapped bs fs =
       condition_m seed step (number.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [condition_m]
 
-theorem positive_m {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
+theoremₛ positive_m {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables) (number : Nat) :
+    (seed step hStep number) :
     Derives T [] (condition_m seed step (numₘ(number)) (numₘ(value_m seed step number) : Code)) := by
   obtain_dep ⟨rows, hRoot, hRows⟩ := accept_m seed step hStep number
   exact ObjectHorn.transport _ (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, value_m seed step number]))
     (ObjectHorn.positive C S hPower hInfinity _ _ rows hRoot hRows)
 
-theorem negative_m {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
-    (seed : Nat) (step : Expr 2) (hStep : 1 ∈ step.variables) (number output : Nat)
+theoremₛ negative_m {T} (C) (A : ArithmeticSupport T)
+    (seed step hStep number output)
     (h : value_m seed step number ≠ output) :
     Derives T [] (¬ₘ condition_m seed step (numₘ(number)) (numₘ(output) : Code)) := by
   have hc : checked_m seed step number output = false :=

@@ -36,7 +36,7 @@ noncomputable def Tg_params_d.map_l {α : Type u} {β : Type v} (p : Tg_params_d
 noncomputable def Tg_params_d.values_l {α : Type u} (p : Tg_params_d α) : Fin 12 → α :=
   fun i => [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q].get i
 
-theorem Tg_params_d.values_map_l {α : Type u} {β : Type v} (p : Tg_params_d α) (f : α → β) :
+theoremₛ Tg_params_d.values_map_l {α : Type u} {β : Type v} (p : Tg_params_d α) (f : α → β) :
     (p.map_l f).values_l = fun i => f (p.values_l i) := by
   funext i
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))))))))) i
@@ -45,7 +45,7 @@ theorem Tg_params_d.values_map_l {α : Type u} {β : Type v} (p : Tg_params_d α
 noncomputable def tg_move_args_l {α : Type u} (p : Fin 12 → α) (n h v : α) (i : Fin 15) : α :=
   [p 0,p 1,p 2,p 3,p 4,p 5,p 6,p 7,p 8,p 9,p 10,p 11,n,h,v].get i
 
-theorem tg_move_args_closed_l {d} (p : Fin 12 → Term d) (n h v : Term d)
+theoremₛ tg_move_args_closed_l {d} (p : Fin 12 → Term d) (n h v : Term d)
     (hp : ∀ i, (p i).freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
     (hv : v.freeSupport = []) : ∀ i, (tg_move_args_l p n h v i).freeSupport = [] := by
   simp only [Fin.forall_fin_succ]
@@ -57,12 +57,12 @@ noncomputable def Tg_params_d.closed_l {d} (p : Tg_params_d (Term d)) : Prop :=
   p.ν.freeSupport = [] ∧ p.E.freeSupport = [] ∧ p.P.freeSupport = [] ∧ p.Q.freeSupport = []
 
 /-- 记录的闭合性逐字段传给统一有限行。 -/
-theorem Tg_params_d.values_closed_l {d} (p : Tg_params_d (Term d)) (h : p.closed_l) :
+theoremₛ Tg_params_d.values_closed_l {d} (p : Tg_params_d (Term d)) (h : p.closed_l) :
     ∀ i, (p.values_l i).freeSupport = [] := by
   rcases h with ⟨hω, he, ha, hb, hc, hδ, hA, hS, hν, hE, hP, hQ⟩
   exact Fin.cases hω (Fin.cases he (Fin.cases ha (Fin.cases hb (Fin.cases hc (Fin.cases hδ (Fin.cases hA (Fin.cases hS (Fin.cases hν (Fin.cases hE (Fin.cases hP (Fin.cases hQ (fun i => i.elim0))))))))))))
 
-@[simp] theorem Tg_params_d.weaken_closed_l {d} (p : Tg_params_d (Term d)) (h : p.closed_l) :
+@[simp] theoremₛ Tg_params_d.weaken_closed_l {d} (p : Tg_params_d (Term d)) (h : p.closed_l) :
     (p.map_l Term.weaken).closed_l := by
   simpa only [Tg_params_d.closed_l, Tg_params_d.map_l, Definitional.Term.freeSupport_weaken] using h
 
@@ -102,12 +102,12 @@ set_predicate Tg_continue_d / tg_continue0_m (ω e a c δ n h ℓ t κ k N U D u
     v_sigma_sat_l(τ, B) ∧ tt_constants0_sat_l(τ, B, V) ∧ tt_pool_sat_l(ω, m, V, W) ∧
     tx_exceeds_sat_l(ω, δ, τ, m, V, W, T, κ, N, U, D, u))⟫
 
-theorem tg_continue0_closed_l : tg_continue0_m.FreeClosed := tg_continue0_m_freeClosed
+theoremₛ tg_continue0_closed_l : tg_continue0_m.FreeClosed := tg_continue0_m_freeClosed
 
 noncomputable def tg_continue_m {d} (ω e a c δ n h ℓ t κ k N U D u : Term d) : Formula 1 d :=
   tg_continue0_m.bind (fun i => [ω, e, a, c, δ, n, h, ℓ, t, κ, k, N, U, D, u].get i)
 
-@[simp] theorem tg_continue_m_freeClosed {d} (ω e a c δ n h ℓ t κ k N U D u : Term d)
+@[simp] theoremₛ tg_continue_m_freeClosed {d} (ω e a c δ n h ℓ t κ k N U D u : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (ha : a.freeSupport = [])
     (hc : c.freeSupport = []) (hd : δ.freeSupport = []) (hn : n.freeSupport = [])
     (hh : h.freeSupport = []) (hl : ℓ.freeSupport = []) (ht : t.freeSupport = [])
@@ -118,7 +118,7 @@ noncomputable def tg_continue_m {d} (ω e a c δ n h ℓ t κ k N U D u : Term d
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, he, ha, hc, hd, hn, hh, hl, ht, hk, hj, hN, hU, hD, hu, fun i => Fin.elim0 i⟩
 
-theorem tg_continue_sat_l {d} (ρ : Env M d) (ω e a c δ n h ℓ t κ k N U D u : Term d) :
+theoremₛ tg_continue_sat_l .. (ρ : Env M d) (ω e a c δ n h ℓ t κ k N U D u) :
     Formula.satisfies ρ (tg_continue_m ω e a c δ n h ℓ t κ k N U D u) ↔ Tg_continue_d hZF
       (ω.eval ρ) (e.eval ρ) (a.eval ρ) (c.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ) (ℓ.eval ρ) (t.eval ρ)
       (κ.eval ρ) (k.eval ρ) (N.eval ρ) (U.eval ρ) (D.eval ρ) (u.eval ρ) := by
@@ -155,17 +155,17 @@ set_predicate Tg_aux_slots_d / tg_aux0_m (ω₀ e₀ a₀ b₀ c₀ δ₀ A₀ S
 noncomputable def Tg_aux_fields_d (p : Fin 12 → M.Domain) (n h v : M.Domain) : Prop :=
   Tg_aux_slots_d hZF (p 0) (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) (p 7) (p 8) (p 9) (p 10) (p 11) n h v
 
-theorem tg_aux0_closed_l : tg_aux0_m.FreeClosed := tg_aux0_m_freeClosed
+theoremₛ tg_aux0_closed_l : tg_aux0_m.FreeClosed := tg_aux0_m_freeClosed
 
 noncomputable def tg_aux_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) : Formula 1 d :=
   tg_aux0_m.bind (tg_move_args_l p n h v)
 
-@[simp] theorem tg_aux_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
+@[simp] theoremₛ tg_aux_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
     (hp : ∀ i, (p i).freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
     (hv : v.freeSupport = []) : (tg_aux_fields_m p n h v).FreeClosed := by
   balance [Iff.mpr, Definitional.Formula.freeClosed_bind_iff_of_closed, tg_move_args_closed_l, tg_aux0_closed_l]
 
-theorem tg_aux_fields_sat_l {d} (ρ : Env M d) (p : Fin 12 → Term d) (n h v : Term d) :
+theoremₛ tg_aux_fields_sat_l .. (ρ : Env M d) (p n h v) :
     Formula.satisfies ρ (tg_aux_fields_m p n h v) ↔
       Tg_aux_fields_d hZF (fun i => (p i).eval ρ) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
   exact (Formula.satisfies_bind ρ _ tg_aux0_m).trans (tg_aux0_fields_l hZF _)
@@ -176,14 +176,14 @@ noncomputable def Tg_aux_d (p : Tg_params_d M.Domain) (n h v : M.Domain) : Prop 
 noncomputable def tg_aux_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : Formula 1 d :=
   tg_aux_fields_m p.values_l n h v
 
-theorem tg_aux_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (n h v : Term d) :
+theoremₛ tg_aux_sat_l .. (ρ) (p : Tg_params_d (Term d)) (n h v) :
     Formula.satisfies ρ (tg_aux_m p n h v) ↔ Tg_aux_d hZF (p.map_l (fun t => t.eval ρ)) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
   simpa only [tg_aux_m, Tg_aux_d, Tg_params_d.values_map_l] using
     (tg_aux_fields_sat_l hZF ρ p.values_l n h v)
 
 
 
-@[simp] theorem tg_aux_closed_l {d} (p : Tg_params_d (Term d)) (n h v : Term d)
+@[simp] theoremₛ tg_aux_closed_l .. (p n h v)
     (hp : p.closed_l) (h0 : n.freeSupport = []) (h1 : h.freeSupport = []) (h2 : v.freeSupport = []) : (tg_aux_m p n h v).FreeClosed := by
   simp -implicitDefEqProofs [tg_aux_m, p.values_closed_l hp, h0, h1, h2]
 
@@ -213,14 +213,14 @@ end
 
 noncomputable def tg_reply0_m : Formula 1 22 := tg_reply0_fields_m Term.bound
 
-theorem tg_reply0_closed_l : tg_reply0_m.FreeClosed :=
+theoremₛ tg_reply0_closed_l : tg_reply0_m.FreeClosed :=
   tg_reply0_fields_m_freeClosed _ (fun _ => rfl)
 
 noncomputable def tg_reply_m {d} (ω l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
   tg_reply0_m.bind (fun i => [ω, l, n, κ, τ, U, D, W, u, w, b, z, r, q, h,
     σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
 
-@[simp] theorem tg_reply_closed_l {d} (ω l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d)
+@[simp] theoremₛ tg_reply_closed_l {d} (ω l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hl : l.freeSupport = []) (hn : n.freeSupport = []) (hk : κ.freeSupport = [])
     (ht : τ.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hW : W.freeSupport = [])
     (hu : u.freeSupport = []) (hv : w.freeSupport = []) (hb : b.freeSupport = []) (hz : z.freeSupport = [])
@@ -235,7 +235,7 @@ section ReplyRead
 variable (hKP : M.Models KP)
 local_alias "J" => kp_pair_l hKP
 
-theorem tg_reply_sat_l {d} (ρ : Env M d) (ω l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d) :
+theoremₛ tg_reply_sat_l .. (ρ : Env M d) (ω l n κ τ U D W u w b z r q h σ) :
     Formula.satisfies ρ (tg_reply_m ω l n κ τ U D W u w b z r q h σ) ↔ Tg_reply_d J
       (ω.eval ρ) (l.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (U.eval ρ) (D.eval ρ) (W.eval ρ)
       (u.eval ρ) (w.eval ρ) (b.eval ρ) (fun j => (σ j).eval ρ) (z.eval ρ) ⟨r.eval ρ, q.eval ρ, h.eval ρ⟩ := by
@@ -266,17 +266,17 @@ set_predicate Tg_answer_slots_d / tg_answer0_m (ω₀ e₀ a₀ b₀ c₀ δ₀ 
 noncomputable def Tg_answer_fields_d (p : Fin 12 → M.Domain) (n h v : M.Domain) : Prop :=
   Tg_answer_slots_d hZF (p 0) (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) (p 7) (p 8) (p 9) (p 10) (p 11) n h v
 
-theorem tg_answer0_closed_l : tg_answer0_m.FreeClosed := tg_answer0_m_freeClosed
+theoremₛ tg_answer0_closed_l : tg_answer0_m.FreeClosed := tg_answer0_m_freeClosed
 
 noncomputable def tg_answer_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) : Formula 1 d :=
   tg_answer0_m.bind (tg_move_args_l p n h v)
 
-@[simp] theorem tg_answer_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
-    (hp : ∀ i, (p i).freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
+@[simp] theoremₛ tg_answer_fields_m_freeClosed .. (p : Fin 12 → Term d) (n h v : Term d)
+    (hp : ∀ i, (p i).freeSupport = []) (hn hh)
     (hv : v.freeSupport = []) : (tg_answer_fields_m p n h v).FreeClosed := by
   balance [Iff.mpr, Definitional.Formula.freeClosed_bind_iff_of_closed, tg_move_args_closed_l, tg_answer0_closed_l]
 
-theorem tg_answer_fields_sat_l {d} (ρ : Env M d) (p : Fin 12 → Term d) (n h v : Term d) :
+theoremₛ tg_answer_fields_sat_l .. (ρ : Env M d) (p n h v) :
     Formula.satisfies ρ (tg_answer_fields_m p n h v) ↔
       Tg_answer_fields_d hZF (fun i => (p i).eval ρ) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
   exact (Formula.satisfies_bind ρ _ tg_answer0_m).trans (tg_answer0_fields_l hZF _)
@@ -287,14 +287,14 @@ noncomputable def Tg_answer_d (p : Tg_params_d M.Domain) (n h v : M.Domain) : Pr
 noncomputable def tg_answer_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : Formula 1 d :=
   tg_answer_fields_m p.values_l n h v
 
-theorem tg_answer_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (n h v : Term d) :
+theoremₛ tg_answer_sat_l .. (ρ) (p : Tg_params_d (Term d)) (n h v) :
     Formula.satisfies ρ (tg_answer_m p n h v) ↔ Tg_answer_d hZF (p.map_l (fun t => t.eval ρ)) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
   simpa only [tg_answer_m, Tg_answer_d, Tg_params_d.values_map_l] using
     (tg_answer_fields_sat_l hZF ρ p.values_l n h v)
 
 
 
-@[simp] theorem tg_answer_closed_l {d} (p : Tg_params_d (Term d)) (n h v : Term d)
+@[simp] theoremₛ tg_answer_closed_l .. (p n h v)
     (hp : p.closed_l) (h0 : n.freeSupport = []) (h1 : h.freeSupport = []) (h2 : v.freeSupport = []) : (tg_answer_m p n h v).FreeClosed := by
   simp -implicitDefEqProofs [tg_answer_m, p.values_closed_l hp, h0, h1, h2]
 
@@ -314,7 +314,7 @@ variable {M : Structure.{u}} (hKP : M.Models KP) {X : M.Domain} (hX : M.Transiti
 local_alias "N" => rt_model_l X nx
 include hX pair
 
-theorem tg_reply_source_l {d} (ρ : Env N d) (ω l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d)
+theoremₛ tg_reply_source_l {d} (ρ : Env N d) (ω l n κ τ U D W u w b z r q h : Term d) (σ : Fin 7 → Term d)
     (valid : Formula.satisfies ρ (tg_reply_m ω l n κ τ U D W u w b z r q h σ)) :
     Tg_reply_d (kp_pair_l hKP) (ω.eval ρ).val (l.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
       (U.eval ρ).val (D.eval ρ).val (W.eval ρ).val (u.eval ρ).val (w.eval ρ).val (b.eval ρ).val
@@ -357,7 +357,7 @@ noncomputable def Tg_reply_link_d {α β : Type u} (r : α → β → Prop) (v :
   ∀ i : Fin 16, r (v ([0,27,28,24,30,31,25,36,37,38,39,40,41,42,43,44].get i))
     (p ([0,1,2,3,5,6,8,10,11,15,16,17,18,19,20,21].get i))
 
-theorem tg_reply_raw_image_l {N R P S Γ t : M.Domain}
+theoremₛ tg_reply_raw_image_l {N R P S Γ t}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
     (hP : (smdl_structure_l I (R := S) ny).Models KP)
     (B : (smdl_structure_l I (R := R) nx).Domain)

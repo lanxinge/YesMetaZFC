@@ -19,7 +19,7 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 noncomputable def Bounded (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) : Prop :=
   ∃ bound, membership ℳ bound (omega hℳ) ∧ ∀ input, membership ℳ input subset → membership ℳ input bound
 
-theorem bounded_correct (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
+theoremₛ bounded_correct (hℳ : Theory.Models ℳ theory) {subset}
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) :
     (E hℳ).relation .isBoundedSubset (.cons subset (.cons (epsilon hℳ (omega hℳ)) (.cons (omega hℳ) .nil))) ↔ Bounded hℳ subset := by
   rw [PureNaturalDifferenceStage.round_one_definition_correct hℳ .isBoundedSubset]
@@ -44,8 +44,8 @@ noncomputable def Spec (hℳ : Theory.Models ℳ theory) (subset output : Carrie
     (Bounded hℳ subset → membership ℳ output (omega hℳ) ∧ ∃ function, Iso hℳ (epsilon hℳ subset) subset output function) ∧
       (¬ Bounded hℳ subset → output = omega hℳ)
 
-theorem specification_correct (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
-    (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) (output : Carrier ℳ) :
+theoremₛ specification_correct (hℳ) ..
+    (hSubset) (output : Carrier ℳ) :
     specification.satisfies (templateEnv (.cons output (.cons subset .nil)) : Env (E hℳ).model [] [s,s]) ↔ Spec hℳ subset output := by
   change (membership ℳ output ((E hℳ).function .successor (.cons ((E hℳ).function .omega .nil) .nil)) ∧
     (((E hℳ).relation .isBoundedSubset (.cons subset (.cons (epsilon hℳ ((E hℳ).function .omega .nil)) (.cons ((E hℳ).function .omega .nil) .nil))) →
@@ -69,7 +69,7 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) {subset : Carrie
 noncomputable def body : Formula ℒ [] [setSort,setSort] := openFormula PureNaturalDifferenceStage.interpretation (.conj guard specification)
 noncomputable def graph : Formula ℒ [] [setSort,setSort] := _root_.YesMetaZFC.Automation.TotalizedGraph.formula body PureRelationFunctions.emptyFallback
 
-theorem body_correct (hℳ : Theory.Models ℳ theory) (subset output : Carrier ℳ) :
+theoremₛ body_correct (hℳ) (subset output : Carrier ℳ) :
     body.satisfies (templateEnv (.cons output (.cons subset .nil))) ↔
       (∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) ∧ Spec hℳ subset output := by
   apply (openFormula_correct (E hℳ) (PureNaturalDifferenceStage.realizes hℳ) (.conj guard specification) (.cons output (.cons subset .nil))).trans
@@ -84,8 +84,8 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (subset output : Carrier 
   · rintro ⟨hSubset,hSpec⟩
     exact ⟨hGuard.mpr hSubset,by balance [Iff.mpr, specification_correct]⟩
 
-theorem exists_body (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
-    (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) :
+theoremₛ exists_body (hℳ) ..
+    (hSubset) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons subset .nil))) := by
   classical
   by_cases hBounded : Bounded hℳ subset
@@ -97,7 +97,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
   · exact ⟨omega hℳ,(body_correct hℳ subset (omega hℳ)).mpr ⟨hSubset,(succ_spec hℳ (omega hℳ) _).mpr (Or.inr rfl),
       fun hB => False.elim (hBounded hB),fun _ => rfl⟩⟩
 
-theorem functional (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) :
+theoremₛ functional (hℳ subset) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons subset .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons subset .nil))) → other = output := by
   classical
@@ -112,13 +112,13 @@ theorem functional (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) :
       (PureBoundedNaturalOrder.least_on_subset hℳ hF.1) hFirst hSecond hFIso hGIso
   · balance [Eq.trans, hF.2.2.2, (hS.2.2.2 hBounded).symm]
 
-theorem agrees (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
-    (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) (output : Carrier ℳ) :
+theoremₛ agrees (hℳ) ..
+    (hSubset output) :
     graph.satisfies (templateEnv (.cons output (.cons subset .nil))) ↔
       specification.satisfies (templateEnv (.cons output (.cons subset .nil)) : Env (E hℳ).model [] [s,s]) :=
   (PureRelationFunctions.totalized_agrees body (.cons subset .nil) (exists_body hℳ hSubset) output).trans
     ((body_correct hℳ subset output).trans (Iff.trans ⟨And.right,fun h => ⟨hSubset,h⟩⟩ (specification_correct hℳ hSubset output).symm))
 
-theorem dependencies_covered : formulaCovered PureNaturalDifferenceStage.functionCovered PureNaturalDifferenceStage.relationCovered (.conj guard specification) = true := rfl
+theoremₛ dependencies_covered : formulaCovered PureNaturalDifferenceStage.functionCovered PureNaturalDifferenceStage.relationCovered (.conj guard specification) = true := rfl
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureNaturalSubsetType

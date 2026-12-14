@@ -8,7 +8,7 @@ namespace SetTheory
 universe u
 namespace Structure.IsCardinalMultiplication
 /-- 固定两个输入基数时，基数乘法的结果唯一。 -/
-theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {first second left right : ℳ.Domain} (hFirst :
       ℳ.IsCardinalMultiplication 𝕀 first left right) (hSecond :
@@ -37,10 +37,9 @@ theorem eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hProductEquinumerous.trans hZF 𝕀 <|
       hSecondCardinal.2.symm hZF 𝕀
 /-- 基数乘法满足交换律。 -/
-theorem commutative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second left right : ℳ.Domain} (hFirst :
-      ℳ.IsCardinalMultiplication 𝕀 first left right) (hSecond :
+theoremₛ commutative .. (hZF)
+    {𝒞} (𝕀)
+    {first second left right} (hFirst) (hSecond :
       ℳ.IsCardinalMultiplication 𝕀 second right left) :
     first = second := by
   rcases hFirst with
@@ -66,10 +65,9 @@ theorem commutative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hProductEquinumerous.trans hZF 𝕀 <|
       hSecondCardinal.2.symm hZF 𝕀
 /-- `(3.4)`：基数乘法满足结合律。 -/
-theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second third firstSecond secondThird
-      leftAssociated rightAssociated : ℳ.Domain} (hFirstSecond :
+theoremₛ associative .. (hZF)
+    {𝒞} (𝕀)
+    {first second third firstSecond secondThird leftAssociated rightAssociated} (hFirstSecond :
       ℳ.IsCardinalMultiplication 𝕀 firstSecond first second) (hLeftAssociated :
       ℳ.IsCardinalMultiplication 𝕀
         leftAssociated firstSecond third) (hSecondThird :
@@ -89,9 +87,7 @@ theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
   rcases hRightAssociated with
     ⟨firstSet', secondThirdSet, rightProduct,
       hFirstSet', hSecondThirdSet, hRightProduct, hRightCardinal⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀
-      firstProduct thirdSet with
-    ⟨normalizedLeft, hNormalizedLeft⟩
+  obtainₛ normalizedLeft, hNormalizedLeft := ⟪firstProduct × thirdSet⟫ using 𝕀
   have hFirstSecondEquinumerous :
       ℳ.Equinumerous 𝕀 firstSecondSet firstProduct :=
     hFirstSecondSet.2.symm hZF 𝕀 |>.trans hZF 𝕀
@@ -104,12 +100,8 @@ theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ZF.equinumerous_cartesianProduct hZF 𝕀
       hLeftProduct hNormalizedLeft
       hFirstSecondMap hThirdIdentity
-  rcases ZF.exists_cartesianProduct hZF 𝕀
-      secondSet thirdSet with
-    ⟨normalizedSecondThird, hNormalizedSecondThird⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀
-      firstSet normalizedSecondThird with
-    ⟨normalizedRight, hNormalizedRight⟩
+  obtainₛ normalizedSecondThird, hNormalizedSecondThird := ⟪secondSet × thirdSet⟫ using 𝕀
+  obtainₛ normalizedRight, hNormalizedRight := ⟪firstSet × normalizedSecondThird⟫ using 𝕀
   have hAssociate :=
     ZF.equinumerous_associatedCartesianProduct hZF 𝕀
       hFirstProduct hNormalizedLeft
@@ -152,14 +144,12 @@ theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
         hRightNormalized.trans hZF 𝕀 <|
           hRightCardinal.2.symm hZF 𝕀
 /-- 基数乘法对基数加法满足左分配律。 -/
-theorem leftDistributive {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {first second third secondThird firstSecond firstThird
-      leftDistributed rightDistributed : ℳ.Domain} (hSecondThird :
+theoremₛ leftDistributive .. (hZF)
+    {𝒞} (𝕀)
+    {first second third secondThird firstSecond firstThird leftDistributed rightDistributed} (hSecondThird :
       ℳ.IsCardinalAddition 𝕀 secondThird second third) (hLeftDistributed :
       ℳ.IsCardinalMultiplication 𝕀
-        leftDistributed first secondThird) (hFirstSecond :
-      ℳ.IsCardinalMultiplication 𝕀 firstSecond first second) (hFirstThird :
+        leftDistributed first secondThird) (hFirstSecond) (hFirstThird :
       ℳ.IsCardinalMultiplication 𝕀 firstThird first third) (hRightDistributed :
       ℳ.IsCardinalAddition 𝕀
         rightDistributed firstSecond firstThird) :
@@ -184,10 +174,8 @@ theorem leftDistributive {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     ⟨firstSecondSet, firstThirdSet, rightUnion,
       hFirstSecondSet, hFirstThirdSet, hRightDisjoint,
       hRightUnion, hRightCardinal⟩
-  rcases KP.exists_empty (ZF.modelsKP hZF) with
-    ⟨leftTag, hLeftTag⟩
-  rcases KP.exists_singleton (ZF.modelsKP hZF) leftTag with
-    ⟨rightTag, hRightTag⟩
+  obtainₛ leftTag, hLeftTag := ⟪∅[ℳ]⟫
+  obtainₛ rightTag, hRightTag := ⟪{leftTag}⟫
   have hTags : leftTag ≠ rightTag := by
     intro hEq
     have hMember : ℳ.mem leftTag rightTag := (hRightTag leftTag).mpr rfl
@@ -195,12 +183,9 @@ theorem leftDistributive {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     balance [hLeftTag]
   rcases ZF.tagged_union_exists_d hZF 𝕀 hTags secondSet thirdSet with
     ⟨normalizedSum, hNormalizedSum⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀 leftSet normalizedSum with
-    ⟨normalizedLeft, hNormalizedLeft⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀 leftSet secondSet with
-    ⟨normalizedFirstProduct, hNormalizedFirstProduct⟩
-  rcases ZF.exists_cartesianProduct hZF 𝕀 leftSet thirdSet with
-    ⟨normalizedThirdProduct, hNormalizedThirdProduct⟩
+  obtainₛ normalizedLeft, hNormalizedLeft := ⟪leftSet × normalizedSum⟫ using 𝕀
+  obtainₛ normalizedFirstProduct, hNormalizedFirstProduct := ⟪leftSet × secondSet⟫ using 𝕀
+  obtainₛ normalizedThirdProduct, hNormalizedThirdProduct := ⟪leftSet × thirdSet⟫ using 𝕀
   rcases ZF.tagged_union_exists_d hZF 𝕀 hTags
       normalizedFirstProduct normalizedThirdProduct with
     ⟨normalizedRight, hNormalizedRight⟩

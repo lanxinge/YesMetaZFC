@@ -12,16 +12,16 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTransitiveKP
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal Model.Forcing.Internal
 universe u
-variable {M : Structure.{u}} {ω κ θ F b B H X V ρ q s : M.Domain}
+variable {M : Structure.{u}} {ω κ ζ θ F b B H X V ρ q s : M.Domain}
   (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 local_alias "K" => ZF.models_kpi_l Z
 
-theorem Dj_result_d.inside_l {D : M.Domain} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
-    (next : M.IsHartogsNumber I θ κ) (high : Ra_high_d k κ F b B) (part : Ra_part_d k κ B H)
-    (tb : M.mem θ B) (vb : M.mem V B) (db : M.mem D B) (size : M.CardinalLessOrEqual I D κ)
+theoremₛ Dj_result_d.inside_l {D} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
+    (next : M.IsHartogsNumber I ζ κ) (high : Ra_high_d k κ F b B) (part : Ra_part_d k κ B H)
+    (tb : M.mem ζ B) (vb : M.mem V B) (db : M.mem D B) (size : M.CardinalLessOrEqual I D κ)
     (res : Dj_result_d θ V D s) : M.mem s H := by
   obtain_dep ⟨d, Y, W, g, code, ty, fn, onto, rel, td, read⟩ := res
   obtain ⟨yb, gb⟩ := high.mostowski_l C inf.1.1 db size ty (f := g) ⟨fn, onto, rel⟩
@@ -46,13 +46,15 @@ theorem Dj_result_d.inside_l {D : M.Domain} (hw : M.IsOmega ω) (inf : M.IsInfin
   have cl := rt_rd_closed_l tr ne (KPi.models_iff_l.mp (part.model_l C high next tb hw inf ne)).1 k
   balance [cl .triple, rd_triple_value_l, Z.1]
 
-theorem Dj_origin_d.inside_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)
-    (next : M.IsHartogsNumber I θ κ) (high : Ra_high_d k κ F b B) (part : Ra_part_d k κ B H)
-    (st : Dj_stage_d θ X V) (xb : M.mem X B) (vb : M.mem V B)
-    (rt : M.mem ρ θ) (orig : Dj_origin_d k ω θ X V ρ q s) : M.mem s H := by
+theoremₛ Dj_origin_d.hull_l (hw inf next)
+    (zt : M.MemberSubset ζ θ) (sm : Hmem_d I ζ s) (high)
+    (st : Dj_stage_d θ X V) (xb : M.mem X B) (vb)
+    (rt : M.mem ρ θ) (orig : Dj_origin_d k ω θ X V ρ q s) :
+    ∃ T α L D, M.mem T B ∧ M.mem D B ∧ M.CardinalLessOrEqual I D κ ∧
+      (∀ t, M.mem t T ↔ M.mem t ρ ∨ t = q) ∧ M.IsOrdinal α ∧
+      Ra_order_value_d V α X L ∧ Ra_sw_hull_d k ω V X L T D := by
   have tr := ja_value_trans_l K high.level
-  have tb := tr X xb θ st.index
-  have wt := (next.2 ω (hw.isOrdinal k)).mpr inf.2
+  have wt := zt ω ((next.2 ω (hw.isOrdinal k)).mpr inf.2)
   obtain_dep ⟨r, or', lev⟩ := st.level
   have wx := ja_value_trans_l K lev θ st.index ω wt
   have rx := ja_value_trans_l K lev θ st.index ρ rt
@@ -64,9 +66,23 @@ theorem Dj_origin_d.inside_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I �
   obtain_dep ⟨E, eb, join⟩ := rd_insert_closed_l k (ja_value_closed_l K high.limit.1 high.level).1
     (tr X xb ρ rx) (tr X xb q qx)
   have eq : E = T := Z.1.eq_of_same_members _ _ fun t => (join t).trans (add t).symm
-  have tm := ZF.infinite_insert_l I Z hw inf ((next.2 ρ (st.ordinal.mem rt)).mp rt) add
+  have bound : M.CardinalLessOrEqual I ρ κ := by
+    obtain_dep ⟨S, i, tc, iz, _, f⟩ := sm
+    obtain_dep ⟨d, P, U, _, _, ⟨_, _, tag⟩, _, _, gen, _⟩ := orig
+    have ds := (po_pair_bound_l tc.1 tc.2.1 tag).1
+    obtainₛ _, inc := ⟪ρ ↪ S⟫ using I via (tc.1 ρ (tc.1 d ds ρ gen.1))
+    obtain_dep ⟨_, ik⟩ := (next.2 i (next.1.mem iz)).mp iz
+    obtain_dep ⟨_, fi⟩ := ZF.exists_compositionInjection Z I f ik
+    exact ZF.exists_compositionInjection Z I inc fi
+  have tm := ZF.infinite_insert_l I Z hw inf bound add
   obtain ⟨db, sm⟩ := high.hull_l C hw inf (tr X xb ω wx) vb xb (eq ▸ eb) or' lev
     (ja_value_trans_l K lev ω wx) oa order tm hull
+  exact ⟨T, α, L, D, eq ▸ eb, db, sm, add, oa, order, hull⟩
+
+theoremₛ Dj_origin_d.inside_l (hw inf next zt sm high part st xb vb rt orig) : M.mem s H := by
+  have tr := ja_value_trans_l K high.level
+  have tb := KP.ordinal_mem_transitive_of_subset_l k next.1 st.ordinal zt tr (tr X xb θ st.index)
+  obtain_dep ⟨T, α, L, D, _, db, sm, add, oa, order, hull⟩ := orig.hull_l C hw inf next zt sm high st xb vb rt
   exact (orig.collapse_l Z hw st oa order add hull).inside_l C hw inf next high part tb vb db sm
 
 end YesMetaZFC.SetTheory.InnerModel

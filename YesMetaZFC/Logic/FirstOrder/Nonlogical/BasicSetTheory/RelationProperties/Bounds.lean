@@ -19,8 +19,8 @@ open scoped Symbols
 /-! ## 关系的平方界 -/
 
 /-- 关系成员可重构为其两个规范投影组成的有序对。 -/
-theorem is_relation_member_eq_ordered_pair_projections
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ is_relation_member_eq_ordered_pair_projections
+    {free} {Γ}
     (relation member : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula relation ⟶ₘ
@@ -46,9 +46,9 @@ theorem is_relation_member_eq_ordered_pair_projections
     hOrdered
 
 /-- 关系的任意成员属于其双重并集的平方。 -/
-theorem is_relation_member_mem_double_union_square
-    {free : SetContext} {Γ : Context signature free}
-    (relation member : SetOpenTerm free) :
+theoremₛ is_relation_member_mem_double_union_square
+    .. {Γ}
+    (relation member) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula relation ⟶ₘ
         ((member ∈ₘ relation) ⟶ₘ
@@ -100,9 +100,9 @@ theorem is_relation_member_mem_double_union_square
   balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
 
 /-- 任意关系包含于其双重并集的平方。 -/
-theorem is_relation_subset_double_union_square
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_subset_double_union_square
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula relation ⟶ₘ
         (relation ⊆ₘ
@@ -151,9 +151,9 @@ noncomputable def relation_square_witnesses {bound free : SetContext}
     |>.existsFreeTop SetSort.set
 
 /-- 关系由双重并集平方所界定，两个规范项提供存在见证。 -/
-theorem is_relation_implies_relation_square_witnesses
-    {free : SetContext} {Γ : Context signature free}
-    (relation : SetOpenTerm free) :
+theoremₛ is_relation_implies_relation_square_witnesses
+    .. {Γ}
+    (relation) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula relation ⟶ₘ
         relation_square_witnesses relation := by
@@ -186,9 +186,9 @@ theorem is_relation_implies_relation_square_witnesses
 /-! ## 关系成员反转 -/
 
 /-- 关系成员反转后仍落在同一双重并集平方中。 -/
-theorem is_relation_member_reverse_mem_double_union_square
-    {free : SetContext} {Γ : Context signature free}
-    (relation member : SetOpenTerm free) :
+theoremₛ is_relation_member_reverse_mem_double_union_square
+    .. {Γ}
+    (relation member) :
     Γ ⊢ₘ[relation_plane_theory]
       is_relation_formula relation ⟶ₘ
         ((member ∈ₘ relation) ⟶ₘ
@@ -256,8 +256,8 @@ theorem is_relation_member_reverse_mem_double_union_square
 /-! ## 有序对反转的结构性质 -/
 
 /-- 反转函数项始终是由原项两个投影交换后组成的规范有序对。 -/
-theorem ordered_pair_reverse_is_ordered_pair
-    {free : SetContext} {Γ : Context signature free}
+theoremₛ ordered_pair_reverse_is_ordered_pair
+    {free} {Γ}
     (pair : SetOpenTerm free) :
     Γ ⊢ₘ[relation_plane_theory]
       is_ordered_pair_formula pair⁻¹ₘ := by
@@ -282,9 +282,9 @@ theorem ordered_pair_reverse_is_ordered_pair
     is_ordered_pair_definition_instance_derives]
 
 /-- 有序对与其反转具有相同的一元并集。 -/
-theorem is_ordered_pair_implies_union_reverse_eq_union
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_implies_union_reverse_eq_union
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[relation_plane_theory]
       is_ordered_pair_formula pair ⟶ₘ
         ((⋃ₘ pair) ≐ₘ (⋃ₘ pair⁻¹ₘ)) := by
@@ -349,9 +349,9 @@ theorem is_ordered_pair_implies_union_reverse_eq_union
   simpa [reverse] using hToReverse
 
 /-- 有序对反转后仍是有序对，且一元并集保持不变。 -/
-theorem is_ordered_pair_reverse_and_union_invariant
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_reverse_and_union_invariant
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[relation_plane_theory]
       is_ordered_pair_formula pair ⟶ₘ
         (is_ordered_pair_formula pair⁻¹ₘ ∧ₘ
@@ -369,9 +369,9 @@ theorem is_ordered_pair_reverse_and_union_invariant
 /-! ## 有序对刻画 -/
 
 /-- 有序对谓词等价于存在两个坐标使其等于规范有序对。 -/
-theorem is_ordered_pair_iff_exists_coordinates
-    {free : SetContext} {Γ : Context signature free}
-    (pair : SetOpenTerm free) :
+theoremₛ is_ordered_pair_iff_exists_coordinates
+    .. {Γ}
+    (pair) :
     Γ ⊢ₘ[relation_plane_theory]
       is_ordered_pair_formula pair ↔ₘ
         is_ordered_pair_condition pair :=

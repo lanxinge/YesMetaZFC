@@ -13,14 +13,14 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 闭推导可在任意自由上下文及局部假设下使用。 -/
-theorem closed {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ closed {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formula : SetSentence} (h : Derives T [] formula) :
     Derives T Γ (formula.substituteFree (VariableSubstitution.empty : VariableSubstitution signature [] [] free)) := by
   apply FirstOrder.Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)
   balance [FirstOrder.Derives.free_substitution]
 
 /-- 只消费有限个负实例，排除码域内的全部错误最小见证。 -/
-theorem unique {T : SetTheory} (C : Core T) {free : SetContext} {Γ : Context signature free}
+theoremₛ unique {T} (C : Core T) {free} {Γ}
     (body : SetFormula [SetSort.set] free) (value : Nat) (point : SetOpenTerm free)
     (hDomain : Derives T Γ (C.code_domain.condition point))
     (hPoint : Derives T Γ (body.instantiateTop point))
@@ -67,7 +67,7 @@ noncomputable def condition (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary)
     set_levy_bound.boundedForall output
       (¬ₘ R (input.weakenBound SetSort.set) (parameter.weakenBound SetSort.set) (.bvar .here)))
 
-@[simp] theorem condition_substituteMapped (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary)
+@[simp] theoremₛ condition_substituteMapped (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary)
     {sb sf tb tf : SetContext} (input parameter output : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition D R input parameter output).substituteMapped bs fs =
@@ -79,13 +79,13 @@ noncomputable def condition (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary)
 noncomputable def template (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary) : FormulaTemplate.Ternary where
   body := condition D R (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 
-@[simp] theorem template_apply (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary)
-    {bound free : SetContext} (input parameter output : SetTerm bound free) :
+@[simp] theoremₛ template_apply (D R)
+    {bound free} (input parameter output : SetTerm bound free) :
     template D R input parameter output = condition D R input parameter output := by
   simp [template, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-@[simp] theorem body_at (R : FormulaTemplate.Ternary) {free : SetContext}
+@[simp] theoremₛ body_at (R) {free}
     (input parameter output : SetOpenTerm free) :
     (R (input.weakenBound SetSort.set) (parameter.weakenBound SetSort.set)
       (.bvar .here)).instantiateTop output = R input parameter output := by
@@ -93,9 +93,9 @@ noncomputable def template (D : Delta0CodeDomain) (R : FormulaTemplate.Ternary) 
     Term.instantiateTop_weakenBound, Term.instantiateTop_weakenBound]
   rfl
 
-theorem positive {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
-    {free : SetContext} {Γ : Context signature free}
-    (input parameter : SetOpenTerm free) (value : Nat)
+theoremₛ positive {T} (C : Core T) (R)
+    {free} {Γ}
+    (input parameter) (value : Nat)
     (hDomain : Derives T Γ (C.code_domain.condition (numₘ(value))))
     (hValue : Derives T Γ (R input parameter (numₘ(value))))
     (hEarlier : ∀ index, index < value → Derives T Γ (¬ₘ R input parameter (numₘ(index)))) :
@@ -108,11 +108,10 @@ theorem positive {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
   rw [Formula.instantiateTop_neg, body_at R input parameter (numₘ(index))]
   balance [hEarlier]
 
-theorem unique {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
-    {free : SetContext} {Γ : Context signature free}
-    (input parameter point : SetOpenTerm free) (value : Nat)
+theoremₛ unique .. (C R)
+    (input parameter point : SetOpenTerm free) (value)
     (hMinimum : Derives T Γ (template C.code_domain R input parameter point))
-    (hValue : Derives T Γ (R input parameter (numₘ(value))))
+    (hValue)
     (hWrong : ∀ index, index ≤ value → index ≠ value → Derives T Γ (¬ₘ R input parameter (numₘ(index)))) :
     Derives T Γ (point ≐ₘ numₘ(value)) := by
   rw [template_apply, condition] at hMinimum
@@ -144,7 +143,7 @@ open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 /-- 对原始 bound 正文使用规范 fresh 存在消去。 -/
-theorem eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+theoremₛ eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (body : SetFormula [SetSort.set] free) {conclusion : SetOpenFormula free}
     (h : Derives T Γ (.existsE SetSort.set body))
     (hCase : Derives T (body.openBoundTop SetSort.set :: FreshVariable.extendContext SetSort.set Γ)
@@ -153,7 +152,7 @@ theorem eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature fr
   simpa only [Formula.existsFreeTop_openBoundTop] using h
 
 /-- 三元模板与 fresh 自由扩张交换。 -/
-@[simp] theorem weaken_three (R : FormulaTemplate.Ternary) {bound free : SetContext}
+@[simp] theoremₛ weaken_three (R : FormulaTemplate.Ternary) {bound free}
     (first second third : SetTerm bound free) :
     (R first second third).weakenFree SetSort.set =
       R (first.weakenFree SetSort.set) (second.weakenFree SetSort.set) (third.weakenFree SetSort.set) := by
@@ -164,12 +163,12 @@ theorem eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature fr
   · balance [Term.substituteMapped_of_renaming]
   · balance [Term.substituteMapped_of_renaming]
 
-@[simp] theorem numeral_at {bound free : SetContext} (number : Nat) (point : SetTerm bound free) :
+@[simp] theoremₛ numeral_at {bound free} (number : Nat) (point : SetTerm bound free) :
     (numₘ(number) : SetTerm (SetSort.set :: bound) free).instantiateTop point = numₘ(number) := by
   simp only [Term.instantiateTop, Term.substitute, Substitution.instantiateTop, finite_numeral_term_substituteMapped]
 
 /-- 二元模板的第二槽由顶部 bound 变量填充。 -/
-theorem second_at (R : FormulaTemplate.Binary) {free : SetContext}
+theoremₛ second_at (R : FormulaTemplate.Binary) {free}
     (left point : SetOpenTerm free) :
     (R (left.weakenBound SetSort.set) (.bvar .here)).instantiateTop point = R left point := by
   change (R.instantiate (VariableSubstitution.cons (left.weakenBound SetSort.set)
@@ -186,7 +185,7 @@ theorem second_at (R : FormulaTemplate.Binary) {free : SetContext}
     | there impossible => exact nomatch impossible
 
 /-- 标准参数处的闭三元事实可用于任意自由及局部上下文。 -/
-theorem closed_three {T : SetTheory} (R : FormulaTemplate.Ternary) {free : SetContext}
+theoremₛ closed_three {T : SetTheory} (R) {free : SetContext}
     {Γ : Context signature free} (first second third : Nat)
     (h : Derives T [] (R (numₘ(first)) (numₘ(second)) (numₘ(third) : SetOpenTerm []))) :
     Derives T Γ (R (numₘ(first)) (numₘ(second)) (numₘ(third))) := by
@@ -194,8 +193,8 @@ theorem closed_three {T : SetTheory} (R : FormulaTemplate.Ternary) {free : SetCo
     FormulaTemplate.apply_three_substituteMapped, finite_numeral_term_substituteMapped]
     using ObjectLeastWitness.closed (free := free) (Γ := Γ) h
 
-theorem closed_three_negative {T : SetTheory} (R : FormulaTemplate.Ternary) {free : SetContext}
-    {Γ : Context signature free} (first second third : Nat)
+theoremₛ closed_three_negative {T : SetTheory} (R) {free : SetContext}
+    {Γ : Context signature free} (first second third)
     (h : Derives T [] (¬ₘ R (numₘ(first)) (numₘ(second)) (numₘ(third) : SetOpenTerm []))) :
     Derives T Γ (¬ₘ R (numₘ(first)) (numₘ(second)) (numₘ(third))) := by
   simpa only [Formula.substituteFree, Formula.substitute, Substitution.free_map,

@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Types.SubtypeWitness
 import YesMetaZFC.Model.SetTheory.Types.Embedding
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 原子类型输入元组的实际重排传输
 
@@ -15,39 +15,32 @@ local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 任意子域上的双射在其外取恒等；不需要域是外部有限集。 -/
-theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
+theoremₛ tp_extend_l {n m ψ} (included : M.MemberSubset n m)
     (bij : M.IsSetBijectionFromTo Q ψ n n) :
     ∃ θ, M.IsSetBijectionFromTo Q θ m m ∧
       ∀ i j, Rd_entry_d i j θ ↔ Rd_entry_d i j ψ ∨ (M.mem i m ∧ ¬ M.mem i n ∧ j = i) := by
   classical
-  let ρ : Env M 2 := ⟨Fin.cases n (fun _ => ψ),fun _ => n⟩
-  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ) ∨
-      (¬ (⌜(.bound 1 : Term 4)⌝ₛ ∈ ⌜(.bound 2 : Term 4)⌝ₛ) ∧
-        ⌜(.newest : Term 4)⌝ₛ = ⌜(.bound 1 : Term 4)⌝ₛ)⟫ }
-  have sat i j : φ.denote ρ i j ↔ Rd_entry_d i j ψ ∨ (¬ M.mem i n ∧ j = i) := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,rd_entry0_sat_l hZF.1,
-      Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1]
-    rfl
-  obtain_dep ⟨θ,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := m) (target := m)
-    (fun i _ => by
-      by_cases hi : M.mem i n
-      · obtain_dep ⟨j,_,ij⟩ := bij.1.1.2.2 i hi
-        exact ⟨j,(sat i j).mpr (Or.inl ij)⟩
-      · exact ⟨i,(sat i i).mpr (Or.inr ⟨hi,rfl⟩)⟩)
-    (fun i _ x y hx hy => by
-      rcases (sat i x).mp hx with hx | ⟨hi,ex⟩ <;> rcases (sat i y).mp hy with hy | ⟨hj,ey⟩
-      · balance [bij.1.1.1.2]
-      · exact (hj (bij.1.1.input_mem_of_pairMember hx)).elim
-      · exact (hi (bij.1.1.input_mem_of_pairMember hy)).elim
-      · exact ex.trans ey.symm)
-    (fun i j hi hj => ((sat i j).mp hj).elim
-      (fun h => included j (bij.1.1.output_mem_of_pairMember h)) (fun h => h.2.symm ▸ hi))
+  obtainₛ θ, fn, graph := ⟪i ∈ m ↦ j ∈ m | Rd_entry_d(i, j, ψ) ∨ (i ∉ n ∧ j = i)⟫ using Q
+  case total =>
+    intro i _
+    by_cases hi : M.mem i n
+    · obtain_dep ⟨j,_,ij⟩ := bij.1.1.2.2 i hi
+      exact ⟨j,(Or.inl ij)⟩
+    · exact ⟨i,(Or.inr ⟨hi,rfl⟩)⟩
+  case unique =>
+    intro i _ x y hx hy
+    rcases hx with hx | ⟨hi,ex⟩ <;> rcases hy with hy | ⟨hj,ey⟩
+    · balance [bij.1.1.1.2]
+    · exact (hj (bij.1.1.input_mem_of_pairMember hx)).elim
+    · exact (hi (bij.1.1.input_mem_of_pairMember hy)).elim
+    · exact ex.trans ey.symm
+  case bound =>
+    exact fun i j hi hj => hj.elim
+      (fun h => included j (bij.1.1.output_mem_of_pairMember h)) (fun h => h.2.symm ▸ hi)
   have entries i j : Rd_entry_d i j θ ↔ Rd_entry_d i j ψ ∨ (M.mem i m ∧ ¬ M.mem i n ∧ j = i) :=
-    (graph i j).trans ⟨fun ⟨hi,h⟩ => ((sat i j).mp h).elim Or.inl (fun h => Or.inr ⟨hi,h⟩),
-      fun h => h.elim (fun h => ⟨included i (bij.1.1.input_mem_of_pairMember h),(sat i j).mpr (Or.inl h)⟩)
-        (fun ⟨hi,h⟩ => ⟨hi,(sat i j).mpr (Or.inr h)⟩)⟩
+    (graph i j).trans ⟨fun ⟨hi,h⟩ => h.elim Or.inl (fun h => Or.inr ⟨hi,h⟩),
+      fun h => h.elim (fun h => ⟨included i (bij.1.1.input_mem_of_pairMember h),(Or.inl h)⟩)
+        (fun ⟨hi,h⟩ => ⟨hi,(Or.inr h)⟩)⟩
   refine ⟨θ,⟨⟨fn,?_⟩,?_⟩,entries⟩
   · intro i j x hx hy
     rcases (entries i x).mp hx with hx | ⟨_,hi,ex⟩ <;>
@@ -63,14 +56,14 @@ theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
     · exact ⟨j,hj,(entries j j).mpr (Or.inr ⟨hj,hn,rfl⟩)⟩
 
 /-- 输入元组改变排列，目标 w 和同一实现见证保持不变。 -/
-theorem Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ : M.Domain}
+theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
     (witness : Ts_at_d hZF ω δ n s m U D w ν) (hw : M.IsOmega ω)
-    (included : M.MemberSubset n m) (bij : M.IsSetBijectionFromTo Q ψ n n)
+    (included bij)
     (points : ∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x r ↔ Rd_entry_d j x s)) :
     Ts_at_d hZF ω δ n r m U D w ν := by
   obtain_dep ⟨A,c,R,t,g,h,π,rank,model,type,fg,fh,realized,original,bijπ,perm⟩ := witness
   obtain_dep ⟨θ,bijθ,extend⟩ := tp_extend_l hZF included bij
-  obtain ⟨g₀,cut⟩ := ZF.exists_restriction hZF K g m
+  obtainₛ g₀, cut := ⟪g ↾ m⟫ using K
   have fm := hw.transitive (ZF.modelsKP hZF) m type.finite
   have fg₀ := cut.isSetFunctionFromTo fg fm
   obtain_dep ⟨θK,fθK,recode⟩ := fn_recode_l Q K hZF bijθ.1.1
@@ -93,8 +86,8 @@ theorem Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ : M.Domain}
     obtain_dep ⟨j,hj,ij⟩ := bij.1.1.2.2 i hi
     exact (points i j x ij).trans ((original j x hj).trans
       (renamed i j x ((extend i j).mpr (Or.inl ij))).symm)
-  obtain_dep ⟨θi,inverse,back⟩ := ZF.exists_inverseBijectionWithPairs hZF Q bijθ
-  obtain_dep ⟨π',fπ',composed⟩ := ZF.exists_compositionFunction hZF Q bijπ.1.1 inverse.1.1
+  obtainₛ θi, inverse, back := ⟪invₛ(θ)⟫ via bijθ
+  obtainₛ π', fπ', composed := ⟪θi ∘ π⟫ via bijπ.1.1, inverse.1.1
   have bijπ' : M.IsSetBijectionFromTo Q π' m m := by
     refine ⟨⟨fπ',?_⟩,?_⟩
     · intro i j x hx hy
@@ -130,7 +123,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ts_at_prefix_l {ω ν A c R q m s r δ U D w : M.Domain}
+theoremₛ ts_at_prefix_l {ω ν A c R q m s r δ U D w}
     (hw : M.IsOmega ω) (rank : V_d I ν A) (model : Smem_d I c A R)
     (type : Tt_realized_d I ω c A R m r δ U D w) (sub : M.MemberSubset q m)
     (kept : ∀ i x, M.mem i q → (Rd_entry_d i x s ↔ Rd_entry_d i x r)) :
@@ -160,7 +153,7 @@ noncomputable def Tx_exceeds_d (hZF : M.Models ZF) (ω δ κ n U D u τ m V W w 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem tx_exceeds_same_l {ω δ κ n U D u τ V W w η Y c R ν A d S μ s : M.Domain}
+theoremₛ tx_exceeds_same_l {ω δ κ n U D u τ V W w η Y c R ν A d S μ s}
     (hω : M.IsOmega ω) (hκτ : M.mem κ τ) (hY : V_d I η Y) (upper : Smem_d I c Y R)
     (hu : Tt_realized_d I ω c Y R n s δ U D u) (hA : V_d I ν A) (lower : Smem_d I d A S)
     (hw : Tt_realized_d I ω d A S n s δ V W w) (hs : M.SuccessorOf μ ν) (hμη : M.mem μ η) :
@@ -185,7 +178,7 @@ set_predicate Tp_perm_raw_formula_d / tp_perm_raw_m (m A π g h) in M using K, h
   ⟪∀ i ∈ m, ∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(i, x, h) ↔ (∃ j ∈ m, rd_entry0_sat_l(i, j, π) ∧
     Formula.satisfies_orderedPairMem_iff(j, x, g))⟫
 
-theorem tp_perm_raw_sat_l {d} (ρ : Env M d) (m A π g h : Term d) :
+theoremₛ tp_perm_raw_sat_l {d} (ρ : Env M d) (m A π g h : Term d) :
     Formula.satisfies ρ (tp_perm_raw_m m A π g h) ↔ Tp_perm_d K
       (m.eval ρ) (A.eval ρ) (π.eval ρ) (g.eval ρ) (h.eval ρ) := by
   simp only [tp_perm_raw_m, Tp_perm_d, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
@@ -206,12 +199,12 @@ set_predicate Ts_at0_formula_d / ts_at0_m (ω δ n s m U D w ν) bound in M
     Formula.satisfies_isBijectionFromTo_iff[kpair_convention_l, I] (π, m, m) ∧
     tp_perm_raw_sat_l(m, A, π, g, h)⟫
 
-theorem ts_at0_closed_l : ts_at0_m.FreeClosed := ts_at0_m_freeClosed
+theoremₛ ts_at0_closed_l : ts_at0_m.FreeClosed := ts_at0_m_freeClosed
 
 noncomputable def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
   ts_at0_m.bind (fun i => [ω, δ, n, s, m, U, D, w, ν].get i)
 
-@[simp] theorem ts_at_closed_l {d} (ω δ n s m U D w ν : Term d)
+@[simp] theoremₛ ts_at_closed_l {d} (ω δ n s m U D w ν : Term d)
     (hw : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hn : n.freeSupport = []) (hs : s.freeSupport = [])
     (hm : m.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hu : w.freeSupport = [])
     (hν : ν.freeSupport = []) : (ts_at_m ω δ n s m U D w ν).FreeClosed := by
@@ -219,7 +212,7 @@ noncomputable def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hw, hδ, hn, hs, hm, hU, hD, hu, hν, fun i => Fin.elim0 i⟩
 
-theorem ts_at_sat_l {d} (ρ : Env M d) (ω δ n s m U D w ν : Term d) :
+theoremₛ ts_at_sat_l .. (ρ ω δ n s m U D w ν) :
     Formula.satisfies ρ (ts_at_m ω δ n s m U D w ν) ↔ Ts_at_d hZF
       (ω.eval ρ) (δ.eval ρ) (n.eval ρ) (s.eval ρ) (m.eval ρ) (U.eval ρ) (D.eval ρ) (w.eval ρ) (ν.eval ρ) := by
   simp only [ts_at_m, Formula.satisfies_bind, ts_at0_m, Ts_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -235,22 +228,21 @@ set_predicate Tx_exceeds0_formula_d / tx_exceeds0_m (ω δ κ n U D u τ m V W w
     tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, u) ∧ (∃ ν μ, Formula.satisfies_isSuccessor_iff(μ, ν) ∧
     μ ∈ η ∧ ts_at_sat_l(ω, δ, n, s, m, V, W, w, ν)))⟫
 
-theorem tx_exceeds0_closed_l : tx_exceeds0_m.FreeClosed := by
+theoremₛ tx_exceeds0_closed_l : tx_exceeds0_m.FreeClosed := by
   simp -implicitDefEqProofs [tx_exceeds0_m, Definitional.Formula.FreeClosed]
 
 noncomputable def tx_exceeds_m {d} (ω δ κ n U D u τ m V W w : Term d) : Formula 1 d :=
   tx_exceeds0_m.bind (fun i => [ω, δ, κ, n, U, D, u, τ, m, V, W, w].get i)
 
-@[simp] theorem tx_exceeds_closed_l {d} (ω δ κ n U D u τ m V W w : Term d)
-    (hω : ω.freeSupport = []) (hδ : δ.freeSupport = []) (hκ : κ.freeSupport = []) (hn : n.freeSupport = [])
-    (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hu : u.freeSupport = []) (hτ : τ.freeSupport = [])
-    (hm : m.freeSupport = []) (hV : V.freeSupport = []) (hW : W.freeSupport = []) (hw : w.freeSupport = []) :
+@[simp] theoremₛ tx_exceeds_closed_l .. (ω δ κ n U D u τ m V W w : Term d)
+    (hω : ω.freeSupport = []) (hδ) (hκ : κ.freeSupport = []) (hn hU hD) (hu : u.freeSupport = []) (hτ : τ.freeSupport = [])
+    (hm) (hV : V.freeSupport = []) (hW : W.freeSupport = []) (hw : w.freeSupport = []) :
     (tx_exceeds_m ω δ κ n U D u τ m V W w).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tx_exceeds0_closed_l
   simp only [Fin.forall_fin_succ]
   exact_pack ⟨hω, hδ, hκ, hn, hU, hD, hu, hτ, hm, hV, hW, hw, fun i => Fin.elim0 i⟩
 
-theorem tx_exceeds_sat_l {d} (ρ : Env M d) (ω δ κ n U D u τ m V W w : Term d) :
+theoremₛ tx_exceeds_sat_l .. (ρ ω δ κ n U D u τ m V W w) :
     Formula.satisfies ρ (tx_exceeds_m ω δ κ n U D u τ m V W w) ↔ Tx_exceeds_d hZF
       (ω.eval ρ) (δ.eval ρ) (κ.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (u.eval ρ)
       (τ.eval ρ) (m.eval ρ) (V.eval ρ) (W.eval ρ) (w.eval ρ) := by

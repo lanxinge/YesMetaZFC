@@ -32,7 +32,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 /-- 在反坍塌的像内反射整个成对后继。先取壳内见证，再将同一见证的
 矩阵送回背景，得到原机器边与其高层复制。 -/
-theorem ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ α S i j a p x : M.Domain}
+theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ α S i j a p x : M.Domain}
     {n} {v : Fin n → M.Domain} {Φ : List Lr_formula}
     (test : Rf_hull_d Z ω T (Φ ++ ab_measured_queries_l) v β V₀ d₀ S₀ P c₀ R₀ π)
     (hw : M.IsOmega ω) (hω : M.mem ω P)
@@ -89,16 +89,12 @@ theorem ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU
 
 /-- 对测试壳中全部实数的满枚举逐轮反射成对后继。所有实际背景记录
 始终有同一反坍塌图下的原像。 -/
-theorem ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ α S o p E B : M.Domain}
-    {n} {v : Fin n → M.Domain} {Φ : List Lr_formula}
-    (test : Rf_hull_d Z ω T (Φ ++ ab_measured_queries_l) v β V₀ d₀ S₀ P c₀ R₀ π)
-    (hw : M.IsOmega ω) (hω : M.mem ω P) (ho : ∀ y, ¬ M.mem y o)
-    (mv : Smem_d I cV V W) (rankV : V_d I κ V) (regκ : M.IsRegularCardinal I κ)
-    (mt : Smem_d I cU U S) (rankU : V_d I α U) (regU : M.IsRegularCardinal I α)
-    (measure : Nm_measure_d κ μ)
-    (params : ∀ k : Fin 7, ∃ z, Rd_entry_d z ([cV,V,W,cU,U,κ,μ].get k) π)
+theoremₛ ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ α S o p E B}
+    {n} {v} {Φ}
+    (test hw hω) (ho : ∀ y, ¬ M.mem y o)
+    (mv rankV regκ mt rankU regU measure params)
     (space : Rb_reals_d P ω B) (enum : M.IsSetFunctionFromTo I E ω B)
-    (hp : ∃ z, Rd_entry_d z p π)
+    (hp)
     (root : ∃ x, Rd_entry_d o x E ∧ Ab_measured_record_d Z ω cV V W cU U κ μ o x p) :
     ∃ D F, M.IsSetFunctionFromTo I F ω D ∧ Rd_entry_d o p F ∧
       (∀ i r, Rd_entry_d i r F → (∃ z, Rd_entry_d z r π) ∧ ∃ x, Rd_entry_d i x E ∧
@@ -144,14 +140,14 @@ theorem ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU 
 
 /-- 把每个成对背景记录沿同一反坍塌取原像，再取原低层坐标。
 这样得到的相对记录和边恰好是该测度运行的低层数据。 -/
-theorem ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ F E B D : M.Domain}
+theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U κ μ F E B D : M.Domain}
     {n m} {v : Fin m → M.Domain} {φ : Formula 1 n} {hc : φ.FreeClosed}
     (test : Rf_hull_d Z ω T (ab_test_queries_l φ hc ++ ab_measured_queries_l) v β V₀ d₀ S₀ P c₀ R₀ π)
-    (hw : M.IsOmega ω) (hω : M.mem ω P)
+    (hw hω)
     {C Y S : (smdl_structure_l I (R := R₀) test.model.1.2.1).Domain}
     {θ : M.Domain} (rank : V_d I θ V) (target : Smem_d I cV V W)
     (cC : Rd_entry_d C.val cV π) (yV : Rd_entry_d Y.val V π) (sW : Rd_entry_d S.val W π)
-    (space : Rb_reals_d P ω B) (enum : M.IsSetFunctionFromTo I E ω B) (onto : M.IsSetSurjectiveOnto I E ω B)
+    (space enum) (onto : M.IsSetSurjectiveOnto I E ω B)
     (fn : M.IsSetFunctionFromTo I F ω D)
     (rows : ∀ i r, Rd_entry_d i r F → (∃ z, Rd_entry_d z r π) ∧ ∃ x, Rd_entry_d i x E ∧
       Ab_measured_record_d Z ω cV V W cU U κ μ i x r)
@@ -160,28 +156,29 @@ theorem ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU U
     ∃ H, Ab_run_d I P ω C.val Y.val S.val H ∧
       ∀ i r, Rd_entry_d i r H ↔ M.mem i ω ∧ Ab_measured_low_d F π i r := by
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => π),fun _ => ω⟩
-  let ψ : BinarySchema 2 := { code := closedₛ ab_measured_low_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat i r : ψ.denote ρ i r ↔ Ab_measured_low_d F π i r := readₛ ab_measured_low_sat_l Z.1 ..
   have vt := v_transitive_l I test.rank
   have pre {p q r s : M.Domain} (qp : Rd_entry_d q p π) (ps : KPair_d M p r s) :=
     test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target qp ps
-  have total i (hi : M.mem i ω) : ∃ r, ψ.denote ρ i r := by
+  obtainₛ H, fnH, read := ⟪i ∈ ω ↦ r ∈ P | Ab_measured_low_d(F, π, i, r)⟫ using I
+  case total =>
+    intro i hi
     obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
     obtain_dep ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
     obtain_dep ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
-    exact ⟨a,(sat i a).mpr ⟨p,q,b,ip,qp,ab⟩⟩
-  have unique i (_ : M.mem i ω) r s (hr : ψ.denote ρ i r) (hs : ψ.denote ρ i s) : r = s := by
-    obtain_dep ⟨p,q,a,ip,qp,qa⟩ := (sat i r).mp hr
-    obtain_dep ⟨p',q',b,ip',qp',qb⟩ := (sat i s).mp hs
+    exact ⟨a,⟨p,q,b,ip,qp,ab⟩⟩
+  case unique =>
+    intro i _ r s hr hs
+    obtain_dep ⟨p,q,a,ip,qp,qa⟩ := hr
+    obtain_dep ⟨p',q',b,ip',qp',qb⟩ := hs
     have ep := fn.1.2 i p p' ip ip'
     subst p'
     have eq := test.map.1.2 q q' p qp qp'
     subst q'
     exact (kpair_injective_l M qa qb).1
-  obtain_dep ⟨H,fnH,hs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ total unique (fun i r _ hr => by
-    obtain_dep ⟨p,q,_,_,qp,pair⟩ := (sat i r).mp hr
-    exact (pair.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1)
-  have read i r := (hs i r).trans (and_congr_right fun _ => sat i r)
+  case bound =>
+    intro i r _ hr
+    obtain_dep ⟨p,q,_,_,qp,pair⟩ := hr
+    exact (pair.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1
   let N := smdl_structure_l I (R := R₀) test.model.1.2.1
   let w : N.Domain := ⟨ω,hω⟩
   have fw := test.map.omega_l I Z hw test.transitive vt test.model test.target hω

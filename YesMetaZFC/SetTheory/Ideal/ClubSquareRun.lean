@@ -23,7 +23,7 @@ set_predicate Oc_shelah_candidate_d / oc_shelah_candidate_m (ω χ ν T G i H) i
     ∀ α C, Formula.satisfies_orderedPairMem_iff(α,C,H) → Oc_shelah_value_d(ω,χ,T,G,i,H,α,C)⟫
 
 /-- 固定层 i，沿 α 递归执行原文的两种候选闭集定义。 -/
-theorem oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
+theoremₛ oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
     (hw : M.IsOmega ω) (no : M.IsOrdinal ν) (ik : M.mem i κ)
     (Tt : Oc_small_ordinals_d I κ ν T)
     (gf : M.IsSetFunctionFromTo I G ν R) (gd : ∀ α F, M.PairMember I α F G → Oc_shelah_series_d I κ z α F) :
@@ -34,7 +34,7 @@ theorem oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push χ |>.push T |>.push G |>.push i
   have sat F C : φ.denote ρ F C ↔ Oc_shelah_next_d I ω χ T G i F C := readₛ oc_shelah_next_sat_l I Z.1 ..
-  obtain ⟨P,pp⟩ := ZF.exists_powerSet Z ν
+  obtainₛ P, pp := ⟪𝒫(ν)⟫
   have small {F α C} (data : Oc_shelah_value_d I ω χ T G i F α C) : M.MemberSubset C α := by
     rcases data with ⟨_,empty⟩ | ⟨at',⟨b,_,_,bl⟩ | ⟨_,H,D,ah,id,di⟩⟩
     · exact fun x xc => (empty x xc).elim
@@ -81,7 +81,7 @@ theorem oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
           have e := series.1.2 i D D' id id'
           subst D'
           exact Z.1.eq_of_same_members C' C (fun x => (cd' x).trans (cd x).symm)
-    · obtain ⟨C,empty⟩ := KP.exists_empty kp
+    · obtainₛ C, empty := ⟪∅[M]⟫
       refine finish (Or.inl ⟨at',empty⟩) ?_
       rintro D (⟨_,de⟩ | ⟨yes,_⟩)
       · balance [Z.1.eq_of_empty_l]

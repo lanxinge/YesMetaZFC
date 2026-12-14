@@ -31,7 +31,7 @@ noncomputable def atomicBody {bound free : SetContext} (membership : Bool) (left
 noncomputable def liftTwo {free : SetContext} (input : SetOpenTerm free) : SetOpenTerm (.set :: .set :: free) :=
   (input.weakenFree SetSort.set).weakenFree SetSort.set
 
-theorem liftTwo_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
+theoremₛ liftTwo_code {free} (values : Nat → 𝒩.Carrier .set)
     (first second : 𝒩.Carrier .set) (input : SetOpenTerm free) :
     term 𝒩 (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)) (liftTwo input) =
       term 𝒩 values input := by
@@ -46,7 +46,7 @@ noncomputable def atomicPremise {free : SetContext} (membership positive : Bool)
 noncomputable def atomicResult {free : SetContext} (membership positive : Bool) (left right : SetOpenTerm free) : SetOpenFormula (.set :: .set :: free) :=
   polarity positive (atomicBody membership (liftTwo left) (liftTwo right))
 
-theorem atomic_transport_derives {free : SetContext} (membership positive : Bool) (left right : SetOpenTerm free) :
+theoremₛ atomic_transport_derives {free} (membership positive : Bool) (left right : SetOpenTerm free) :
     Derives intrinsic_zfc_theory [] (.imp (atomicLeft left) (.imp (atomicRight right)
       (.imp (atomicPremise membership positive) (atomicResult membership positive left right)))) := by
   apply Derives.imp_intro
@@ -85,17 +85,16 @@ theorem atomic_transport_derives {free : SetContext} (membership positive : Bool
       Term.instantiateTop_bvar_here, Term.instantiateTop_fvar,
       Term.instantiateTop_weakenBound] using! hResult
 
-theorem atomic_code {free : SetContext} (values : Nat → 𝒩.Carrier .set)
-    (membership positive : Bool) (left right : SetOpenTerm free) :
+theoremₛ atomic_code .. (values membership positive left right) :
     formula 𝒩 values (polarity positive (atomicBody membership left right)) =
       (if positive then id else fun code => node 𝒩 4 [code])
         (if membership then node 𝒩 2 [(node 𝒩 RelationSymbol.membership.ctorIdx []), term 𝒩 values left, term 𝒩 values right]
           else node 𝒩 3 [term 𝒩 values left, term 𝒩 values right]) := by
   cases membership <;> cases positive <;> rfl
 
-theorem atomic_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (membership positive : Bool) (left right : SetOpenTerm free)
+theoremₛ atomic_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
+    {free : SetContext} (env : Env 𝒩 [] free) (values) (hv : NumeralValues 𝒩 values)
+    (membership positive left right)
     (hl : TermEvaluates env values left) (hr : TermEvaluates env values right)
     {first second : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩)) (hs : mem 𝒩 second (w 𝒩))
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 (left.eval env) first)
@@ -125,10 +124,9 @@ theorem atomic_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rwa [hC] at h
 
 /-- 等式与成员原子共享子项求值和同余传输，包含各自的否定方向。 -/
-theorem atomic_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
-    {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
-    (membership : Bool) {left right : SetOpenTerm free}
-    (hl : TermEvaluates env values left) (hr : TermEvaluates env values right) :
+theoremₛ atomic_reflection (h𝒩)
+    .. (env values hv membership) {left right}
+    (hl hr) :
     FormulaReflects env values (atomicBody membership left right) := by
   obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
   obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1

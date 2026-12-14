@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.Replacement
 import YesMetaZFC.SetTheory.SetConstruction
+import YesMetaZFC.Tactic.Witness
 /-!
 # Cantor 定理
 本文件在模型内部构造对角集与单元素函数图，证明任意集合的基数严格小于其幂集的
@@ -20,7 +21,7 @@ private noncomputable def singletonGraphSchema (𝒞 : Definitional.Project.Orde
     Definitional.Project.BinarySchema 0 where
   code := closedₛ .existsE <| .conj (Definitional.Project.Formula.isSingleton (.bound 0) (.bound 2)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 /-- 对角模式恰好表达 `x ∉ f(x)`。 -/
-private theorem satisfies_cantorDiagonalSchema_iff
+private theoremₛ satisfies_cantorDiagonalSchema_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (value : ℳ.Domain) :
     (cantorDiagonalSchema 𝒞).denote env value ↔
@@ -38,9 +39,8 @@ private theorem satisfies_cantorDiagonalSchema_iff
     Definitional.Project.Term.eval_bound_two_push]
   rfl
 /-- 单元素函数图模式恰好生成编码对 `⟨x, {x}⟩`。 -/
-private theorem denote_singletonGraphSchema_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 0) (input pair : ℳ.Domain) :
+private theoremₛ denote_singletonGraphSchema_iff
+    .. (𝕀) (hExt : Extensional ℳ) (env : Env ℳ 0) (input pair : ℳ.Domain) :
     (singletonGraphSchema 𝒞).denote env input pair ↔
       ∃ singleton,
         ℳ.IsSingletonOf singleton input ∧
@@ -59,26 +59,14 @@ private theorem denote_singletonGraphSchema_iff
 证明使用分离公理构造 `D = {x ∈ X | x ∉ f(x)}`，再令满射原像为 `d`，从
 `d ∈ D ↔ d ∉ D` 得到矛盾。
 -/
-theorem not_surjectiveOnto_powerSet
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {function source power : ℳ.Domain} (hFunction :
+theoremₛ not_surjectiveOnto_powerSet
+    .. (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞} (𝕀)
+    {function source power} (hFunction :
       ℳ.IsSetFunctionFromTo 𝕀 function source power) (hPower : ℳ.IsPowerSetOf power source) :
     ¬ ℳ.IsSetSurjectiveOnto 𝕀 function source power := by
-  let env : Env ℳ 1 := {
-    bound := fun _ => function
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (cantorDiagonalSchema 𝒞) env source with
-    ⟨diagonal, hDiagonalMembers⟩
-  have hDiagonal (value : ℳ.Domain) :
-      ℳ.mem value diagonal ↔
-        ℳ.mem value source ∧
-          ¬ ∃ output,
-            ℳ.PairMember 𝕀 value output function ∧
-              ℳ.mem value output := by
-    rw [hDiagonalMembers value,
-      satisfies_cantorDiagonalSchema_iff 𝕀 env value]
+  obtainₛ diagonal, hDiagonal := ⟪value ∈ source |
+    ¬ ∃ output, ⟨value, output⟩[_] ∈ function ∧ value ∈ output⟫ using 𝕀
   have hDiagonalPower : ℳ.mem diagonal power := (hPower diagonal).mpr fun value hValue =>
       (hDiagonal value).mp hValue |>.1
   intro hSurjective
@@ -97,10 +85,10 @@ theorem not_surjectiveOnto_powerSet
     subst output
     balance [hMember]
 /-- 单元素映射 `x ↦ {x}` 给出从任意集合到其幂集的模型内部单射。 -/
-theorem exists_singletonInjectionToPowerSet
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source power : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) :
+theoremₛ exists_singletonInjectionToPowerSet
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source power} (hPower) :
     ∃ function,
       ℳ.IsSetInjectionFromTo 𝕀 function source power := by
   let env : Env ℳ 0 := {
@@ -111,8 +99,7 @@ theorem exists_singletonInjectionToPowerSet
       ∃ pair, (singletonGraphSchema 𝒞).denote
           env input pair := by
     intro input _
-    rcases KP.exists_singleton (modelsKP hZF) input with
-      ⟨singleton, hSingleton⟩
+    obtainₛ singleton, hSingleton := ⟪{input}⟫
     rcases 𝕀.total input singleton with
       ⟨pair, hPair⟩
     refine ⟨pair, ?_⟩
@@ -180,8 +167,7 @@ theorem exists_singletonInjectionToPowerSet
     intro input
     constructor
     · intro hInput
-      rcases KP.exists_singleton (modelsKP hZF) input with
-        ⟨singleton, hSingleton⟩
+      obtainₛ singleton, hSingleton := ⟪{input}⟫
       exact
         ⟨singleton, (hPairMember input singleton).mpr
           ⟨hInput, hSingleton⟩⟩
@@ -192,8 +178,7 @@ theorem exists_singletonInjectionToPowerSet
         ∃ output, ℳ.mem output power ∧
           ℳ.PairMember 𝕀 input output function := by
     intro input hInput
-    rcases KP.exists_singleton (modelsKP hZF) input with
-      ⟨singleton, hSingleton⟩
+    obtainₛ singleton, hSingleton := ⟪{input}⟫
     have hSingletonPower : ℳ.mem singleton power := by
       apply (hPower singleton).mpr
       intro member hMember
@@ -212,24 +197,23 @@ theorem exists_singletonInjectionToPowerSet
       ⟨⟨hSetFunction, hDomain, hIntoPower⟩,
         hInjective⟩⟩
 /-- Cantor 定理：任意集合的基数严格小于其幂集的基数。 -/
-theorem cardinalLess_powerSet
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {source power : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) :
+theoremₛ cardinalLess_powerSet
+    .. (hZF)
+    {𝒞} (𝕀)
+    {source power} (hPower) :
     ℳ.CardinalLess 𝕀 source power := by
   constructor
   · balance [exists_singletonInjectionToPowerSet]
   · rintro ⟨function, hBijection⟩
     balance [not_surjectiveOnto_powerSet, hBijection.1.1, hBijection.2]
 /-- 每个集合都有一个基数严格更大的幂集见证。 -/
-theorem exists_powerSet_cardinalLess
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (source : ℳ.Domain) :
+theoremₛ exists_powerSet_cardinalLess
+    .. (hZF)
+    {𝒞} (𝕀) (source : ℳ.Domain) :
     ∃ power,
       ℳ.IsPowerSetOf power source ∧
         ℳ.CardinalLess 𝕀 source power := by
-  rcases exists_powerSet hZF source with
-    ⟨power, hPower⟩
+  obtainₛ power, hPower := ⟪𝒫(source)⟫
   exact
     ⟨power, hPower,
       cardinalLess_powerSet hZF 𝕀 hPower⟩

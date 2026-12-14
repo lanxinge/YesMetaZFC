@@ -4,7 +4,7 @@ import YesMetaZFC.SetTheory.FlatPairing.RankObjects
 import YesMetaZFC.SetTheory.FlatPairing.Functions
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.FlatPairing.AssignmentSource
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 以有限前缀为坐标的平坦真值表
 
@@ -33,13 +33,13 @@ private set_predicate Ft_case_d / ft_case_m (ω X R b T c f p) in M using I, k :
 set_predicate Ft_node_check_d / ft_node_m (ω X R b T c f p) in M using I satisfies ft_node_read_l :=
   ⟪ft_case_sat_l[0] (ω, X, R, b, T, c, f, p) ∨ ft_case_sat_l[1] (ω, X, R, b, T, c, f, p) ∨ ft_case_sat_l[2] (ω, X, R, b, T, c, f, p) ∨ ft_case_sat_l[3] (ω, X, R, b, T, c, f, p)⟫
 
-theorem ft_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R b T c f p : Term d) :
+theoremₛ ft_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R b T c f p : Term d) :
     Formula.satisfies ρ (ft_node_m (𝒞 := 𝒞) ω X R b T c f p) ↔
       Ft_node_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (b.eval ρ) (T.eval ρ) (c.eval ρ) (f.eval ρ) (p.eval ρ) := by
   simp only [ft_node_read_l I hE, Ft_node_check_d, Ft_case_d, Ft_node_d,
     Fin.exists_fin_succ, Fin.exists_fin_zero, or_false] <;> rfl
 
-theorem ft_node_decode_l (hKP : M.Models KP) {ω X R b T c f p i j} (k : Fin 4) (hs : Sop_d I k.val c i j) :
+theoremₛ ft_node_decode_l (hKP : M.Models KP) {ω X R b T c f p i j} (k : Fin 4) (hs : Sop_d I k.val c i j) :
     Ft_node_d I ω X R b T c f p ↔ Ft_arg_d I k.val ω X R b T f p i j := by
   refine ⟨?_, fun h => ⟨k, i, j, hs, h⟩⟩
   rintro ⟨l, a, d, ht, h⟩
@@ -73,7 +73,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 local_alias "J" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
 /-- 对严格较早行的一次语义归纳步，供存在性和正确性两处共用。 -/
-theorem ft_step_l {ω ν X R E F n b H T r c f p : M.Domain} (hω : M.IsOmega ω)
+theoremₛ ft_step_l {ω ν X R E F n b H T r c f p} (hω : M.IsOmega ω)
     (hV : V_d I ν X) (hων : M.MemberSubset ω ν) (hF : Sfm_d J ω n F)
     (hE : M.IsFunctionSpace J E ω X) (hH : Seval_d J X R E F n H)
     (hc : M.PairMember J r c F) (hf : M.mem f E) (hp : Fs_code_d J ω X f b p)
@@ -99,10 +99,8 @@ theorem ft_step_l {ω ν X R E F n b H T r c f p : M.Domain} (hω : M.IsOmega ω
       exact_pack ⟨x, g, q, hx, update, cq, (read j hj g q ((hE g).mpr hg) cq).mpr truth⟩
 
 /-- 任意满足四条平坦方程的实际表，都等于原内部满足关系。 -/
-theorem Ft_eval_d.correct_l {ω ν X R E F n b T r f p : M.Domain} (hω : M.IsOmega ω)
-    (hV : V_d I ν X) (hων : M.MemberSubset ω ν) (hF : Sfm_d J ω n F)
-    (hE : M.IsFunctionSpace J E ω X) (h : Ft_eval_d J ω X R b F n T)
-    (hr : M.mem r n) (hf : M.mem f E) (hp : Fs_code_d J ω X f b p) :
+theoremₛ Ft_eval_d.correct_l {ω ν X R E F n b T r f p} (hω hV hων hF hE) (h : Ft_eval_d J ω X R b F n T)
+    (hr : M.mem r n) (hf hp) :
     M.PairMember J r p T ↔ Ssat_d J X R E F n r f := by
   obtain_dep ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
   let ρ : Env M 8 := ⟨Fin.cases T (Fin.cases b (Fin.cases n (Fin.cases F
@@ -125,29 +123,18 @@ theorem Ft_eval_d.correct_l {ω ν X R E F n b T r f p : M.Domain} (hω : M.IsOm
     (ft_step_l I hZF hω hV hων hF hE hH hc hg cq (fun t ht => (sat t).mp (ih t ht)))
 
 /-- 平坦表由原满足关系分离得到，且整个表只占用一个后继秩层。 -/
-theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
-    (hV : V_d I ν X) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
-    (hF : Sfm_d J ω n F) (hb : Sbound_d J F b) (hE : M.IsFunctionSpace J E ω X) :
+theoremₛ ft_eval_rank_l {ω ν μ X Y R E F n b} (hω hV) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων hF) (hb : Sbound_d J F b) (hE) :
     ∃ T, M.mem T Y ∧ Ft_eval_d J ω X R b F n T := by
   obtain_dep ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
-  let ρ : Env M 7 := ⟨Fin.cases b (Fin.cases n (Fin.cases F (Fin.cases E
-    (Fin.cases R (Fin.cases X (fun _ => ω)))))), fun _ => X⟩
-  let φ : BinarySchema 7 := { code := closedₛ .conj (.mem (.bound 1) (.bound 3)) (.existsE (.conj
-    (.mem .newest (.bound 6)) (.conj
-    (fs_code_m (𝒞 := FlatPairing.convention) (.bound 9) (.bound 8) .newest (.bound 3) (.bound 1))
-    (ssat_m (𝒞 := FlatPairing.convention) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)))) }
-  have sat r p : φ.denote ρ r p ↔ M.mem r n ∧
-      ∃ f, M.mem f E ∧ Fs_code_d J ω X f b p ∧ Ssat_d J X R E F n r f := by
-    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff, fs_code_sat_l J hZF.1, ssat_sat_l J hZF.1]; rfl
-  obtain_dep ⟨T, hT, val⟩ := ZF.exists_setRelationOn_of_denote hZF J φ ρ X
+  let J₀ : FlatPairing.convention.Interpretation M := J
+  obtainₛ T, hT, val := ⟪r, p ∈ X | r ∈ n ∧ ∃ f ∈ E, Fs_code_d[J₀] (ω, X, f, b, p) ∧ Ssat_d[J₀] (X, R, E, F, n, r, f)⟫ using J₀
   have read r p : M.PairMember J r p T ↔ M.mem r n ∧
       ∃ f, M.mem f E ∧ Fs_code_d J ω X f b p ∧ Ssat_d J X R E F n r f := by
-    refine (val r p).trans ⟨fun h => (sat r p).mp h.2.2, ?_⟩
+    refine (val r p).trans ⟨fun h => h.2.2, ?_⟩
     intro h
     obtain_dep ⟨hr, f, hf, cp, ht⟩ := h
     have hrω := (hω.isOrdinal (ZF.modelsKP hZF)).transitive n hF.1 r hr
-    exact ⟨by balance [ZF.v_ordinal_mem_l, hων] , (cp.bound_l J).2, (sat r p).mpr ⟨hr, f, hf, cp, ht⟩⟩
+    exact ⟨by balance [ZF.v_ordinal_mem_l, hων] , (cp.bound_l J).2, ⟨hr, f, hf, cp, ht⟩⟩
   have truth r (hr : M.mem r n) f p (hf : M.mem f E) (cp : Fs_code_d J ω X f b p) :
       M.PairMember J r p T ↔ Ssat_d J X R E F n r f := by
     refine (read r p).trans ⟨?_, fun h => ⟨hr, f, hf, cp, h⟩⟩
@@ -177,7 +164,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem sfm_node_naturals_l (hZF : M.Models ZF) {ω r c i j : M.Domain} {k : Nat}
+theoremₛ sfm_node_naturals_l (hZF : M.Models ZF) {ω r c i j} {k}
     (hω : M.IsOmega ω) (hr : M.mem r ω) (h : Sfm_node_d I ω r c) (hs : Sop_d I k c i j) :
     M.mem i ω ∧ M.mem j ω := by
   rcases h with ⟨a, b, ht, ha, hb⟩ | ⟨a, b, ht, ha, hb⟩ | ⟨a, b, ht, ha, hb⟩ | ⟨a, b, ht, ha, hb⟩ <;>
@@ -188,8 +175,8 @@ theorem sfm_node_naturals_l (hZF : M.Models ZF) {ω r c i j : M.Domain} {k : Nat
   · exact ⟨ha, by balance [hω.transitive, ZF.modelsKP]⟩
 
 /-- 任一合法指令的三项坐标均为自然数，结论与配对约定无关。 -/
-theorem sfm_node_components_l (hZF : M.Models ZF) {ω r c k p i j : M.Domain}
-    (hω : M.IsOmega ω) (hr : M.mem r ω) (h : Sfm_node_d I ω r c)
+theoremₛ sfm_node_components_l (hZF) {ω r c k p i j}
+    (hω hr h)
     (hc : I.Codes c k p) (hp : I.Codes p i j) : M.mem k ω ∧ M.mem i ω ∧ M.mem j ω := by
   have read {l a b} (hs : Sop_d I l c a b) : M.mem k ω ∧ M.mem i ω ∧ M.mem j ω := by
     have ij := sfm_node_naturals_l I hZF hω hr h hs
@@ -202,7 +189,7 @@ theorem sfm_node_components_l (hZF : M.Models ZF) {ω r c k p i j : M.Domain}
 variable (hZF : M.Models ZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-theorem fp_program_rank_l {ω ν X n F : M.Domain} (hω : M.IsOmega ω)
+theoremₛ fp_program_rank_l {ω ν X n F} (hω)
     (hV : V_d I ν X) (hων : M.MemberSubset ω ν) (hF : Sfm_d K ω n F) : M.MemberSubset F X := by
   have natural x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I hZF hV (hων x hx)
   have pair {p x y} (h : (K).Codes p x y) (hx : M.mem x X) (hy : M.mem y X) :=
@@ -219,14 +206,14 @@ theorem fp_program_rank_l {ω ν X n F : M.Domain} (hω : M.IsOmega ω)
   rcases hF.2.2 r c hc with ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ <;> exact op h
 
 /-- 包含 ω 的秩层已经容纳全部平坦程序，不要求该层为极限层。 -/
-theorem fp_program_mem_l {ω μ Y n F : M.Domain} (hω : M.IsOmega ω)
+theoremₛ fp_program_mem_l {ω μ Y n F} (hω)
     (hW : V_d I μ Y) (hωY : M.mem ω Y) (hf : Sfm_d K ω n F) : M.mem F Y := by
   obtain_dep ⟨W, hw⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
   exact v_subset_mem_l I hW
     (ZF.v_mem_l I hZF hw hW (ZF.v_ordinal_height_l hZF hW (hω.isOrdinal (ZF.modelsKP hZF)) hωY))
     (fp_program_rank_l I hZF hω hw (fun _ h => h) hf)
 
-theorem rt_num_l {Y : M.Domain} (hY : M.TransitiveSet Y) (ny : Nonempty {y // M.mem y Y})
+theoremₛ rt_num_l {Y} (hY : M.TransitiveSet Y) (ny : Nonempty {y // M.mem y Y})
     (hE : Extensional M) (k : Nat) (x : (rt_model_l Y ny).Domain) :
     Num_d (M := rt_model_l Y ny) k x ↔ Num_d k x.val := by
   induction k generalizing x with
@@ -244,13 +231,13 @@ local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 include hω hW
 
-theorem fp_sop_coordinates_l {c i j : M.Domain} {k : Nat} (hc : M.mem c Y) (h : Sop_d K k c i j) :
+theoremₛ fp_sop_coordinates_l {c i j} {k} (hc : M.mem c Y) (h : Sop_d K k c i j) :
     M.mem i Y ∧ M.mem j Y := by
   obtain_dep ⟨a, o, _, ha, ht⟩ := h
   have oa := ((fp_fixed_l hZF.1 hω).mp ht).inverse_rank_l I hZF hω.1 hW hc
   exact ((fp_fixed_l hZF.1 hω).mp ha).inverse_rank_l I hZF hω.1 hW oa.2
 
-theorem rt_fp_sop_l (k : Nat) (c i j : (N).Domain) :
+theoremₛ rt_fp_sop_l (k) (c i j : (N).Domain) :
     Sop_d J k c i j ↔ Sop_d K k c.val i.val j.val := by
   have num := rt_num_l (v_transitive_l I hW) (Nonempty.intro (Subtype.mk ω hωY)) hZF.1 k
   constructor
@@ -278,7 +265,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
-theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
+theoremₛ rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν}
     (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
     (hf : M.IsSetFunctionFromTo K f.val ω A.val) (hi : M.mem i.val ω) :
     Ft_arg_d J k ⟨ω, hωY⟩ A R b T f p i j ↔
@@ -311,9 +298,8 @@ theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
       exact_pack ⟨x', g', q', hx, by balance [Iff.mpr, rt_fp_update_l] ,
         by balance [Iff.mpr, rt_fs_code_l] , (entry j q' T).mpr truth⟩
 
-theorem rt_ft_node_l (A R b T c f p : (N).Domain) {ν r : M.Domain}
-    (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
-    (hf : M.IsSetFunctionFromTo K f.val ω A.val) (hr : M.mem r ω) (hc : Sfm_node_d K ω r c.val) :
+theoremₛ rt_ft_node_l (A R b T c f p : (N).Domain) {ν r}
+    (hV hs hων hf) (hr : M.mem r ω) (hc : Sfm_node_d K ω r c.val) :
     Ft_node_d J ⟨ω, hωY⟩ A R b T c f p ↔ Ft_node_d K ω A.val R.val b.val T.val c.val f.val p.val := by
   constructor
   · rintro ⟨k, i, j, code, arg⟩
@@ -328,8 +314,8 @@ theorem rt_ft_node_l (A R b T c f p : (N).Domain) {ν r : M.Domain}
     exact ⟨k, i', j', by balance [Iff.mpr, rt_fp_sop_l, k.val] ,
       by balance [Iff.mpr, rt_ft_arg_l, k.val]⟩
 
-theorem rt_ft_eval_l (A R b F n T : (N).Domain) {ν : M.Domain}
-    (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
+theoremₛ rt_ft_eval_l (A R b F n T : (N).Domain) ..
+    (hV hs hων)
     (hF : Sfm_d K ω n.val F.val) :
     Ft_eval_d J ⟨ω, hωY⟩ A R b F n T ↔ Ft_eval_d K ω A.val R.val b.val F.val n.val T.val := by
   have entry := rt_fp_entry_l I hZF hω hW hωY
@@ -393,7 +379,7 @@ local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l I hZF hω hW hωY
 
-theorem ft_sat_source_l (A R F n r f : (N).Domain) {ν E : M.Domain}
+theoremₛ ft_sat_source_l (A R F n r f : (N).Domain) {ν E}
     (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
     (hF : Sfm_d K ω n.val F.val) (hr : M.mem r.val n.val)
     (hE : M.IsFunctionSpace K E ω A.val) (hf : M.IsSetFunctionFromTo K f.val ω A.val) :
@@ -418,10 +404,10 @@ theorem ft_sat_source_l (A R F n r f : (N).Domain) {ν E : M.Domain}
       (entry r p' T').mpr ((eval.correct_l I hZF hω hV hων hF hE hr ((hE f.val).mpr hf) code).mpr truth)⟩
 
 /-- 自动构造赋值空间，并把源内单一原公式接回已有统一满足关系。 -/
-theorem ft_source_satisfaction_l (A R F n r f : (N).Domain) {ν c a : M.Domain}
-    (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
+theoremₛ ft_source_satisfaction_l (A R F n r f) {ν c a}
+    (hV hs hων)
     (hc : Smdl_d K c A.val R.val) (ha : Sformula_d K ω a n.val F.val r.val)
-    (hf : M.IsSetFunctionFromTo K f.val ω A.val) :
+    (hf) :
     Ft_sat_d J ⟨ω, hωY⟩ A R F n r f ↔ Satisfies_d K ω c a f.val := by
   obtain_dep ⟨E, hE, _⟩ := senv_space_l K hZF ω hc.2.1
   exact (ft_sat_source_l I hZF hω hW hωY A R F n r f hV hs hων ha.2.1 ha.2.2 hE hf).trans

@@ -12,7 +12,7 @@ noncomputable def il_archive_test_m {n} (ω P θ A : Fin n) (want : List (Fin 22
   il_param_archive_m (.bound ω) (.bound P) (.bound θ) (.bound A)
     (want.map (fun q => (q.1,.bound q.2)))
 
-theorem il_archive_test_closed_l {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) :
+theoremₛ il_archive_test_closed_l {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) :
     (il_archive_test_m ω P θ A want).FreeClosed := by
   refine_balance [il_param_archive_closed_l, Eq.refl]
   intro q hq
@@ -23,26 +23,25 @@ noncomputable def il_ground_archive_m {n d} (ω P θ A : Fin n) (want : List (Fi
     (a : Fin n → Term d) (B R z : Term d) : Formula 1 d :=
   some_check_forces_m (il_archive_test_m ω P θ A want) a B R z
 
-theorem il_ground_archive_closed_l {n d} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
+theoremₛ il_ground_archive_closed_l {n d} (ω P θ A want)
     (a : Fin n → Term d) (B R z : Term d) (ha : ∀ i, (a i).freeSupport = [])
     (hb : B.freeSupport = []) (hr : R.freeSupport = []) (hz : z.freeSupport = []) :
     (il_ground_archive_m ω P θ A want a B R z).FreeClosed := by
   balance [some_check_forces_closed_l, il_archive_test_closed_l]
 
-theorem il_ground_archive_sat_l (ext : Extensional M) {n d}
-    (ρ : Env M d) (ω P θ A : Fin n) (want : List (Fin 22 × Fin n))
-    (a : Fin n → Term d) (B R z : Term d) :
+theoremₛ il_ground_archive_sat_l (ext : Extensional M) ..
+    (ρ : Env M d) (ω P θ A want a B R z) :
     Formula.satisfies ρ (il_ground_archive_m ω P θ A want a B R z) ↔
       Some_check_forces_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (il_archive_test_m ω P θ A want)
         (fun i => (a i).eval ρ) := by balance [some_check_forces_sat_l, il_archive_test_closed_l]
 
 /-- 任何真实滤子接受地面见证时，其解释扩张出现对应档案。反向从档案取得
     滤子内的实际地面见证。原参数按检查像读出，副本及坐标在正文内量化。 -/
-theorem il_ground_archive_generic_l (kp : M.Models KP) (sep : Sep_schema_d M)
+theoremₛ il_ground_archive_generic_l (kp : M.Models KP) (sep : Sep_schema_d M)
  (wf : _root_.WellFounded M.mem)
-    {B R z : M.Domain} (O : Cond_order_d M B R z) (empty : ∃ t, Name_d M B t)
-    {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) (a : Fin n → M.Domain)
-    (hw : M.IsOmega (a ω)) {U : M.Domain → Prop} (g : Generic_d M B R z U) :
+    {B R z} (O : Cond_order_d M B R z) (empty : ∃ t, Name_d M B t)
+    {n} (ω P θ A want) (a : Fin n → M.Domain)
+    (hw : M.IsOmega (a ω)) {U} (g : Generic_d M B R z U) :
     let W := name_domain_l M wf (ground_setlike_l M) B empty
     let E := ext_structure_l W U
     ∀ (e : M.Domain → E.Domain), (∀ x, (e x).val = ground_map_l M wf x) →

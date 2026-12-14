@@ -9,28 +9,25 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem fe_orth_almost_left_l (h : M.Models ZF) {ω X Y A} (hw : M.IsOmega ω)
+theoremₛ fe_orth_almost_left_l (h : M.Models ZF) {ω X Y A} (hw : M.IsOmega ω)
     (xy : Fe_subset_d I ω X Y) (ya : Fe_orth_d I ω Y A) : Fe_orth_d I ω X A := by
   obtain ⟨F, ff, sub⟩ := xy
   obtain ⟨G, gg, orth⟩ := ya
-  obtain ⟨U, un⟩ := KP.exists_unionOfTwo (ZF.modelsKP h) F G
+  obtainₛ U, un := ⟪F ∪ G⟫
   exact ⟨U, by balance [ZF.finite_union_l] , fun x hx ha =>
     (un x).mpr ((sub x hx).elim (fun hy => Or.inr (orth x hy ha)) Or.inl)⟩
 
 /-- 每个容许无限集都与极大族中的某一成员有无限交。 -/
-theorem fe_ad_max_in_l (Z : M.Models ZFC) {ω X}
+theoremₛ fe_ad_max_in_l (Z : M.Models ZFC) {ω X}
     (sets : ∀ a, M.mem a X → M.MemberSubset a ω ∧ ¬ Finite_d I ω a) :
     ∃ R, M.MemberSubset R X ∧ Fe_ad_d I ω R ∧
       ∀ A, M.mem A X → ∃ B, M.mem B R ∧ ¬ Fe_orth_d I ω A B := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtain ⟨P, pp⟩ := ZF.exists_powerSet h X
-  let φ : UnarySchema 1 := {code := closedₛ (fe_ad_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  have sat A : φ.denote ρ A ↔ Fe_ad_d I ω A := readₛ fe_ad_sat_l I h.1 ..
-  obtain ⟨Q, qq⟩ := ZF.separation_exists_d h φ ρ P
+  obtainₛ P, pp := ⟪𝒫(X)⟫
+  obtainₛ Q, qq := ⟪A ∈ P | Fe_ad_d(ω, A)⟫ using I
   have ad A : M.mem A Q ↔ M.MemberSubset A X ∧ Fe_ad_d I ω A :=
-    (qq A).trans (and_congr (pp A) (sat A))
+    (qq A).trans (and_congr (pp A) Iff.rfl)
   obtain ⟨R, hr, max⟩ := ZFC.ch_max_subset_l I Z (X := X) (Q := Q)
     (fun A B hb sub => (ad A).mpr ⟨fun x hx => ((ad B).mp hb).1 x (sub x hx),
       fun x hx => ((ad B).mp hb).2.1 x (sub x hx),
@@ -52,7 +49,7 @@ theorem fe_ad_max_in_l (Z : M.Models ZFC) {ω X}
   apply Classical.byContradiction
   intro no
   have orth B (br : M.mem B R) : Fe_orth_d I ω A B := Classical.byContradiction (fun h => no ⟨B, br, h⟩)
-  obtain ⟨T, tt⟩ := KP.exists_insert K R A
+  obtainₛ T, tt := ⟪R ∪ {A}⟫
   have tq : M.mem T Q := by
     have tx B (bt : M.mem B T) := ((tt B).mp bt).elim (sub B) (fun e => e.symm ▸ ax)
     refine (ad T).mpr ⟨tx, fun B bt => sets B (tx B bt), ?_⟩

@@ -29,7 +29,7 @@ structure Dj_break_d (k : M.Models KP) (ω κ Q U a X V : M.Domain) : Prop where
 variable (hw : M.IsOmega ω)
 include hw
 
-theorem Dj_lift_d.break_l (inf : M.IsInfiniteCardinal I ω μ)
+theoremₛ Dj_lift_d.break_l (inf : M.IsInfiniteCardinal I ω μ)
     (h : Dj_lift_d k ω μ δ κ τ η B j A Φ) (u : Ed_filter_d I j κ κ U)
     (sq : M.IsCartesianProduct I Q κ κ) (agree : Dj_agree_d k ω κ Q A) (no : ¬ Im_measurable_d Z) :
     ∃ a X V, Dj_break_d k ω κ Q U a X V := by
@@ -56,8 +56,8 @@ theorem Dj_lift_d.break_l (inf : M.IsInfiniteCardinal I ω μ)
   exact ⟨a, X, V, oa, lx, cut, (stage kx).restrict_l Z oa lx (fun _ h => h) kx cut,
     fun x xx kind => h.level.transitive_l Z (low x xx kind), large, Y, R, s, step, ry, rel, fresh, ks, gen⟩
 
-theorem Dj_break_d.earlier_l (wk : M.mem ω κ) (sq : M.IsCartesianProduct I Q κ κ)
-    (br : Dj_break_d k ω κ Q U a X V) (cc : Dj_cc_d ω κ V) {p : M.Domain} (px : M.mem p X)
+theoremₛ Dj_break_d.earlier_l (wk : M.mem ω κ) (sq)
+    (br : Dj_break_d k ω κ Q U a X V) (cc : Dj_cc_d ω κ V) {p} (px : M.mem p X)
     (rel : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
     ∃ b Y T, M.mem b a ∧ Ja_value_d U b Y ∧ Ra_cut_d U Y T ∧ M.mem κ Y ∧ M.mem p Y ∧
       Dj_small_d k ω κ Y ∧ Dj_core_d k ω T := by

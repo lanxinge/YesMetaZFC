@@ -17,10 +17,10 @@ noncomputable def ra_nr_m {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term 
   rt_bexists_m 2 B (.conj (ra_np_m (.bound 0) (rt_lift_m 2 P) (rt_lift_m 2 N) (.bound 1))
     (ra_fq_rel_m o (rt_lift_m 2 B) (rt_lift_m 2 Q) (.bound 1) (fun j => rt_lift_m 2 (v j))))
 
-theorem ra_nr_delta_l {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d) : (ra_nr_m o B Q P N v).IsDelta0 :=
+theoremₛ ra_nr_delta_l {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d) : (ra_nr_m o B Q P N v).IsDelta0 :=
   rt_bexists_delta_l _ (.conj (ra_np_delta_l ..) (ra_fq_rel_delta_l ..))
 
-@[simp] theorem ra_nr_m_freeClosed {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d)
+@[simp] theoremₛ ra_nr_m_freeClosed .. (o B Q P N v)
     (hB : B.freeSupport = []) (hQ : Q.freeSupport = []) (hP : P.freeSupport = []) (hN : N.freeSupport = [])
     (hv : ∀ j, (v j).freeSupport = []) : (ra_nr_m o B Q P N v).FreeClosed := by
   apply rt_bexists_closed_l _ _ hB
@@ -29,7 +29,7 @@ theorem ra_nr_delta_l {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d) :
   exact ⟨by balance [ra_np_m_freeClosed, Eq.refl, lift] ,
     ra_fq_rel_m_freeClosed o _ _ _ _ (lift B hB) (lift Q hQ) rfl (fun j => lift _ (hv j))⟩
 
-theorem ra_nr_sat_l (k : M.Models KP) (o : Bool) {d} (η : Env M d) (B Q P N : Term d) (v : Fin 7 → Term d) :
+theoremₛ ra_nr_sat_l (k : M.Models KP) (o) .. (η : Env M d) (B Q P N v) :
     Formula.satisfies η (ra_nr_m o B Q P N v) ↔
       Ra_nr_d k o (B.eval η) (Q.eval η) (P.eval η) (N.eval η) (fun j => (v j).eval η) := by
   rw [ra_nr_m,rt_bexists_sat_l]
@@ -47,7 +47,7 @@ set_predicate_rule Ra_nr_d := ra_nr_sat_l
 attribute [local irreducible] pr_fq_m pr_nv_body_m Ra_fq_sign_d
 
 /-- 三种固定查询读取原生名字在规范壳上的原子关系。 -/
-theorem Ra_r1_d.support_queries_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d S T γ L H : M.Domain}
+theoremₛ Ra_r1_d.support_queries_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d S T γ L H}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
@@ -81,10 +81,10 @@ theorem Ra_r1_d.support_queries_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q d
     exact ⟨U,uB,F,fB,pair,test.mpr rel⟩
 
 /-- 低层构造合并支持，主码谓词决定查询的正反方向。 -/
-theorem ja_nr_decide_l (Z : M.Models ZF) {ω A β B ρ Q P N : M.Domain}
-    (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B)
+theoremₛ ja_nr_decide_l (Z) {ω A β B ρ Q P N}
+    (hw) (ob : M.IsOrdinal β) (hB : Ja_value_d A β B)
     (lim : M.IsLimitOrdinal ρ) (nat : M.MemberSubset ω B) (low : M.MemberSubset ρ B)
-    {v : Fin 7 → M.Domain} (params : Ra_fq_params_d (ZF.modelsKP Z) ω v)
+    {v} (params : Ra_fq_params_d (ZF.modelsKP Z) ω v)
     (pB : M.mem P B) (nB : M.mem N B) (fp : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P)
     (fn : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω N) (pr : M.MemberSubset P ρ) (nr : M.MemberSubset N ρ) :
     ∃ o : Bool, Ra_nr_d (ZF.modelsKP Z) o B Q P N v := by

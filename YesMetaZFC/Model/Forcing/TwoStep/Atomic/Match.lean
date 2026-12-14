@@ -16,7 +16,7 @@ local_alias "E" => extension_l M hZF B R z U
 include O hZF hU
 
 /-- 首阶段真值定理精确解释并反射第二阶段的内部等号力迫。 -/
-theorem iter_eq_truth_l {s u v} {Q D q a d : (E).Domain}
+theoremₛ iter_eq_truth_l {s u v} {Q D q a d : (E).Domain}
     (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
     (hs : Qval_d M B R z U s q) (hu : Qval_d M B R z U u a) (hv : Qval_d M B R z U v d) :
     (∃ p, U p ∧ Iter_eq_d M B R z A T p s u v) ↔ Eq_force_d E Q D Q q a d := by
@@ -31,8 +31,8 @@ theorem iter_eq_truth_l {s u v} {Q D q a d : (E).Domain}
     (eq_force_sat_l E (extension_ext_l O hZF hU) η _ _ _ _ _ _)
 
 /-- 两个方向共用同一匹配构造；k 指定内部归纳假设位于源侧还是目标侧。 -/
-theorem curry_eq_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
-    (k : Bool) {Q D : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
+theoremₛ curry_eq_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
+    (k : Bool) {Q D : (E).Domain} (hA hT)
     {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y) (he : Eq_force_d M C S C c x y)
     (hcp : KPair_d M c p s) (hp : U p) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v)
     {q a d : (E).Domain} (hsq : Qval_d M B R z U s q)
@@ -74,12 +74,10 @@ theorem curry_eq_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d 
           ⟨haN, hvl, by balance [eq_force_symm_l] , hdv, hau⟩⟩
 
 /-- 内部条目归纳的一步：两侧匹配只使用同一个源名称的子名称归纳假设。 -/
-theorem curry_eq_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
-    {Q D : (E).Domain} (hA : Qval_d M B R z U A Q) (hT : Qval_d M B R z U T D)
-    {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y) (he : Eq_force_d M C S C c x y)
-    (hcp : KPair_d M c p s) (hp : U p) (hu : Curry_d M B C x u) (hv : Curry_d M B C y v)
-    {q a d : (E).Domain} (hsq : Qval_d M B R z U s q)
-    (hua : Qval_d M B R z U u a) (hvd : Qval_d M B R z U v d)
+theoremₛ curry_eq_step_l (h L)
+    {Q D} (hA hT)
+    {x y c p s u v} (hx hy he hcp hp hu hv)
+    {q a d} (hsq hua hvd)
     (ih : ∀ e f, Entry_d M e f x → Curry_eq_d M B R z A T C S e) : Eq_force_d E Q D Q q a d := by
   apply (eq_force_unfold_l E (preserves_zf_l O hZF hU)
     (curry_second_name_l O hZF hU h hx hu hA hua) (curry_second_name_l O hZF hU h hy hv hA hvd)).mpr

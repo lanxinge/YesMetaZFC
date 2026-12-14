@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.Model.Forcing.Stage.Transport
 import YesMetaZFC.Model.Forcing.TwoStep.Order
-import YesMetaZFC.SetTheory.Notation.Predicate
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 /-! # 任意名称后继步的部分函数条件实现
 
@@ -19,7 +19,7 @@ set_predicate Row_code_d[M] / row_code_m (α t c q) in M :=
 
 
 /-- 一次重编码全部二步条件，返回实际偏序、模型内双射、限制和支撑保持。 -/
-theorem two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
+theoremₛ two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
     {B R z b A T W C S α β t : M.Domain} (h : Two_step_d M B R z b A T W C S)
     (L : Cond_order_d M C S C) (hβ : M.SuccessorOf β α) (hrow : ∀ p, M.mem p B → Row_d M α p) :
     ∃ D V F, (∀ q, M.mem q D ↔ ∃ c, M.mem c C ∧ Row_code_d M α t c q) ∧

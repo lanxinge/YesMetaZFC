@@ -12,8 +12,8 @@ local_alias "I" => kp_pair_l kp
 
 /-- 三个节点各换成其指定坍塌。扩展器载荷沿所属图搬运，商按同一
 有限支撑及源内代表复制，给出的常值图与原边及两端坍塌逐点交换。 -/
-theorem It_active_d.collapse_l
-    {ω c d b j p X R Y S N T c' X' R' d' Y' S' b' N' T' σ π ν : M.Domain}
+theoremₛ It_active_d.collapse_l
+    {ω c d b j p X R Y S N T c' X' R' d' Y' S' b' N' T' σ π ν}
     (sx : It_source_d Z ω c) (sy : It_source_d Z ω d)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (mn : Smdl_d I b N T)
     (mx' : Smem_d I c' X' R') (my' : Smem_d I d' Y' S') (mn' : Smem_d I b' N' T')
@@ -116,7 +116,7 @@ theorem It_active_d.collapse_l
       ⟨w,hwX⟩ ⟨κ,hκ⟩ ⟨ℓ,hℓ⟩ ⟨F,hF⟩ ⟨ω,owner.omega_mem⟩ ⟨κ',hκ'⟩ ⟨ℓ',hℓ'⟩ ⟨F',hF'⟩
       kκ lℓ fF numbers numbers' length length' loc (fun _ D _ _ => hp D) my my'.1 fy
       core.ext core.theory core.collection agreement agreement' maps small raw' diagram system.diagram limit mn lim mb
-  obtain_dep ⟨t,bt,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (onto bx by₀)
+  obtainₛ t, bt, inv := ⟪invₛ(s)⟫ via (onto bx by₀)
   have et := smap_of_iso_l I Z hw mb mn bt (fun x y x₀ y₀ h₁ h₂ =>
     (es.relation_l I Z hw mn mb ((inv x x₀).mp h₁) ((inv y y₀).mp h₂)).symm)
   obtain_dep ⟨e,ee,ec⟩ := smap_comp_l I Z et fn

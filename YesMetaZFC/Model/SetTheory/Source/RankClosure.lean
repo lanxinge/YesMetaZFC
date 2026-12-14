@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 include hZF
 
-theorem Sc_algebra_d.rank_l {Z α V : M.Domain} (h : Sc_algebra_d Z) (hZ : M.TransitiveSet Z)
+theoremₛ Sc_algebra_d.rank_l {Z α V} (h : Sc_algebra_d Z) (hZ : M.TransitiveSet Z)
     (hV : M.mem V Z) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) : Sc_algebra_d V := by
   have vz := hZ V hV
   refine ⟨fun a b ha hb => ?_, fun a ha => ?_, fun a b ha hb => ?_, fun A B R hA hB hR total => ?_, fun R B hR hB => ?_⟩
@@ -36,8 +36,7 @@ theorem Sc_algebra_d.rank_l {Z α V : M.Domain} (h : Sc_algebra_d Z) (hZ : M.Tra
     exact (uw x).mpr ⟨t, (ru t).mpr ⟨p, hpr, ht⟩, hxt⟩
 
 /-- 较早层及其整张历史同时进入严格极限秩段。 -/
-theorem Sc_hierarchy_d.rank_l {Z α V : M.Domain} (h : Sc_hierarchy_d Z) (hZ : M.TransitiveSet Z)
-    (hV : M.mem V Z) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α) : Sc_hierarchy_d V := by
+theoremₛ Sc_hierarchy_d.rank_l .. (h : Sc_hierarchy_d Z) (hZ hV hv hα) : Sc_hierarchy_d V := by
   intro β hβ ho
   obtain_dep ⟨W, hW, hw⟩ := h β (hZ V hV β hβ) ho
   exact ⟨W, by balance [hv.rank_l]⟩

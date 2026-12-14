@@ -25,7 +25,7 @@ def Ra_r1_gen_d (k : M.Models KP) (ω e Y ρ u : M.Domain) : Prop :=
     ∀ z, M.mem z Y → (Ssk_wit_d (kp_pair_l k) ω e Y u a i s z ↔ z = y)
 
 /-- 唯一生成的元素有一份可在原层核验的有限序数名字。 -/
-theorem Ra_r1_gen_d.name_l (Z : M.Models ZF) {ω A α e Y R ρ u y γ L : M.Domain}
+theoremₛ Ra_r1_gen_d.name_l (Z : M.Models ZF) {ω A α e Y R ρ u y γ L}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R) (og : M.IsOrdinal γ)
     (hL : Ra_order_value_d A γ Y L) (lim : M.IsLimitOrdinal ρ) (low : M.MemberSubset ρ Y)
@@ -46,9 +46,9 @@ theorem Ra_r1_gen_d.name_l (Z : M.Models ZF) {ω A α e Y R ρ u y γ L : M.Doma
   exact ⟨P,pY,fin,small,W,wY,a,i,s,name,eq ▸ val⟩
 
 /-- 有界图搬运自然数编号和有限赋值所在的有序对；原主码谓词读回该行的真值。 -/
-theorem Ra_r1_d.pullback_section_l (Z : M.Models ZF)
-    {ω A α c C ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j x y s s' m a n F r i z l t q : M.Domain}
-    (hw : M.IsOmega ω) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
+theoremₛ Ra_r1_d.pullback_section_l (Z)
+    {ω A α c C ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j x y s s' m a n F r i z l t q}
+    (hw) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
     (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀) (low₀ : M.MemberSubset ρ₀ B₀)
     (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
@@ -78,13 +78,13 @@ theorem Ra_r1_d.pullback_section_l (Z : M.Models ZF)
   have read := (h.query_l Z hw yr key' tag' mw fn iw idx num ha).2
   exact (f.mark_l k s₀ h.model qq).trans (((spred_read_l I k h.model q' q').1).symm.trans read)
 
-private theorem ra_r1_pullback_sequence_l (Z : M.Models ZF)
-    {ω A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j s s' m : M.Domain}
-    (hw : M.IsOmega ω) (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
+private theoremₛ ra_r1_pullback_sequence_l (Z)
+    {ω A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j s s' m}
+    (hw h₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀)
     (hρ : M.IsOrdinal ρ) (tr : M.TransitiveSet B)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀) (s₁ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₁ B Q R₁)
+    (s₀) (s₁ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₁ B Q R₁)
     (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ c₁ R₁ j s₀.1 s₁.1)
-    (ss : Rd_entry_d s s' j) (mw : M.mem m ω) (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s' m ρ) :
+    (ss mw fn) :
     M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s m ρ₀ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
@@ -119,12 +119,9 @@ private theorem ra_r1_pullback_sequence_l (Z : M.Models ZF)
     (f.ordinal_l k s₀ s₁ tr₀ tr xx).mpr (hρ.mem (fn.output_mem_of_pairMember ix'))⟩
 
 /-- 回拉谓词与坍塌层在源投影高度上、用参数原像解释的整张原生 Σ₁ 主码相等。 -/
-theorem Ra_r1_d.pullback_master_l (Z : M.Models ZF)
-    {ω A α c C ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j e Y j' u : M.Domain}
-    (hw : M.IsOmega ω) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S)
-    (h₀ : Ja_value_d A₀ β₀ B₀) (ht₀ : Ra_height_d ρ₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
+theoremₛ Ra_r1_d.pullback_master_l (Z)
+    {ω A α c C ρ p β B Q d S A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j e Y j' u}
+    (hw h h₀ ht₀ lim₀ s₀ f)
     (read : Ra_r1_read_d (ZF.modelsKP Z) ω ρ₀ Q₀ e Y p j j') (up : Rd_entry_d u p j') :
     Ra_mc_d (ZF.modelsKP Z) ω e Y ρ₀ u Q₀ := by
   let k := ZF.modelsKP Z
@@ -154,17 +151,15 @@ theorem Ra_r1_d.pullback_master_l (Z : M.Models ZF)
     balance [read.mpr]
 
 /-- 源序数与参数原像足以唯一地生成坍塌层的每个元素。 -/
-theorem Ra_r1_d.pullback_generate_l (Z : M.Models ZF)
-    {ω A α c C R ρ p β B Q d S L γ A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j A' b e Y R' j' u : M.Domain}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
-    (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
-    (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S) (pc : M.mem p C)
-    (ob₀ : M.IsOrdinal β₀) (h₀ : Ja_value_d A₀ β₀ B₀) (lim₀ : M.IsLimitOrdinal ρ₀) (low₀ : M.MemberSubset ρ₀ B₀)
-    (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)
-    (f : Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c₀ R₀ d S j s₀.1 h.model.1)
+theoremₛ Ra_r1_d.pullback_generate_l (Z)
+    {ω A α c C R ρ p β B Q d S L γ A₀ β₀ B₀ Q₀ ρ₀ c₀ R₀ j A' b e Y R' j' u}
+    (hw oa) (hC : Ja_value_d A α C) (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
+    (og) (hL : Ra_order_value_d A γ C L)
+    (h) (pc : M.mem p C)
+    (ob₀ h₀ lim₀ low₀ s₀ f)
     (ob : M.IsOrdinal b) (hY : Ja_value_d A' b Y) (hs' : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A' R')
     (lift : Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) e R' c R j' hs'.1 hs.1)
-    (inc : M.MemberSubset ρ₀ Y) (up : Rd_entry_d u p j')
+    (inc : M.MemberSubset ρ₀ Y) (up)
     (names : ∀ {y x}, Rd_entry_d y x j' → ∃ P P', Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P ∧ M.MemberSubset P ρ₀ ∧
       Rd_entry_d P P' j ∧ Ra_nv_val_d (ZF.modelsKP Z) A C L p P' x)
     (sequence : ∀ {s m}, M.mem m ω → M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s m ρ₀ →

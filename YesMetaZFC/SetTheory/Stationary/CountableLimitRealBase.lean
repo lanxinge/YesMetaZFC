@@ -16,8 +16,8 @@ local_alias "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local_alias "I₁" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
 /-- 实数函数的有序对编码只需四次取前驱。相对层级的基因此在真实扩张中仍是实际 TC({A})。 -/
-theorem cr_rank_real_tc_l {e : M.Domain → E.Domain} {q j f D A S : E.Domain}
-    {b s r w : (N).Domain} (rel : Cr_rank_iso_d hZFC h e q j f D b)
+theoremₛ cr_rank_real_tc_l {e} {q j f D A S}
+    {b s r w} (rel : Cr_rank_iso_d hZFC h e q j f D b)
     (tb : (N).TransitiveSet b) (td : E.TransitiveSet D) (space : Baire_d I₁ w r)
     (tc : Tc_d (M := N) r s) (rA : Cr_rank_copy_d hZFC h e q j f r A)
     (sS : Cr_rank_copy_d hZFC h e q j f s S) : Tc_d (M := E) A S := by

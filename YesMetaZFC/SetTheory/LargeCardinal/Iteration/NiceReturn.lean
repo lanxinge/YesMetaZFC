@@ -37,7 +37,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem It_local_d.pull_l {Ω ω ω' X R Y S c d σ κ κ' L L' F F' : M.Domain}
+theoremₛ It_local_d.pull_l {Ω ω ω' X R Y S c d σ κ κ' L L' F F'}
     (hΩ : M.IsOmega Ω) (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (hs : Smap_d I Ω c d X Y σ)
     (hw : Rd_entry_d ω ω' σ) (hk : Rd_entry_d κ κ' σ) (hl : Rd_entry_d L L' σ) (hf : Rd_entry_d F F' σ)
     (loc : It_local_d I ω' Y S κ' L' F') : It_local_d I ω X R κ L F := by
@@ -52,10 +52,10 @@ theorem It_local_d.pull_l {Ω ω ω' X R Y S c d σ κ κ' L L' F F' : M.Domain}
     ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (Fin.cases hf (Fin.cases hl (Fin.cases hk (fun _ => hw))))
   exact ⟨owned hw, owned hk, owned hl, owned hf, tr.mpr loc⟩
 
-theorem _root_.YesMetaZFC.SetTheory.Internal.Sc_inaccessible_d.pull_l
-    {ω X R Y S c d σ κ κ' : M.Domain} (hω : M.IsOmega ω)
+theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Sc_inaccessible_d.pull_l
+    {ω X R Y S c d σ κ κ'} (hω : M.IsOmega ω)
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (hs : Smap_d I ω c d X Y σ)
-    (hw : Rd_entry_d ω ω σ) (hk : Rd_entry_d κ κ' σ)
+    (hw : Rd_entry_d ω ω σ) (hk)
     (big : Sc_inaccessible_d ω Y κ') : Sc_inaccessible_d ω X κ := by
   have hωX := hs.1.1.input_mem_of_pairMember hw
   have hκX := hs.1.1.input_mem_of_pairMember hk
@@ -67,8 +67,8 @@ theorem _root_.YesMetaZFC.SetTheory.Internal.Sc_inaccessible_d.pull_l
     ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (Fin.cases hk (fun _ => hw))
   exact ⟨hωX, hκX, (smem_formula_l I mx _ φ ρ).mpr (tr.mpr ((smem_formula_l I my _ φ η).mp h))⟩
 
-theorem Ea_agree_d.pull_l {ω B R b U S u π κ κ' X X' Y Y' : M.Domain}
-    (hω : M.IsOmega ω) (ambient : Fs_read_d ω B) (target : Fs_read_d ω U)
+theoremₛ Ea_agree_d.pull_l {ω B R b U S u π κ κ' X X' Y Y'}
+    (hω) (ambient : Fs_read_d ω B) (target : Fs_read_d ω U)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hk : Rd_entry_d κ κ' π) (hx : Rd_entry_d X X' π) (hy : Rd_entry_d Y Y' π)
     (big : Ea_agree_d ω κ' X' Y') : Ea_agree_d ω κ X Y := by
@@ -108,7 +108,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Smap_d.partial_column_l {ω B R b U S u π C V f g : M.Domain}
+theoremₛ Smap_d.partial_column_l {ω B R b U S u π C V f g}
     (hω : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U) (vt : M.TransitiveSet V)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hCV : Rd_entry_d C V π) (hw : Rd_entry_d ω ω π) (hfg : Rd_entry_d f g π)
@@ -140,11 +140,8 @@ theorem Smap_d.partial_column_l {ω B R b U S u π C V f g : M.Domain}
     ((hj.entry_l hZF hω bt ut mb mu hi' hy' hfg).mp hy)
   exact hj.1.2 x y y' (eq ▸ hx') hy'
 
-theorem Smap_d.partial_entry_preimage_l {ω B R b U S u π C V f g i i' y : M.Domain}
-    (hω : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U) (vt : M.TransitiveSet V)
-    (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
-    (hCV : Rd_entry_d C V π) (hf : M.mem f C) (gf : M.IsSetFunction I g)
-    (hfg : Rd_entry_d f g π) (hi : Rd_entry_d i i' π) (hy : Rd_entry_d i' y g) :
+theoremₛ Smap_d.partial_entry_preimage_l {ω B R b U S u π C V f g i i' y}
+    (hω bt ut vt mb mu hj hCV hf gf hfg) (hi : Rd_entry_d i i' π) (hy : Rd_entry_d i' y g) :
     ∃ x, M.mem x C ∧ Rd_entry_d i x f ∧ Rd_entry_d x y π := by
   have tr := hj.exists_delta_l hZF hω bt ut mb mu
     (.conj (.mem (.newest : Term 4) (.bound 3)) (rd_entry0_m (.bound 2) .newest (.bound 1)))
@@ -170,7 +167,7 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private theorem rt_it_comp_l (hKP : M.Models KP) {V : M.Domain} (hv : M.TransitiveSet V)
+private theoremₛ rt_it_comp_l (hKP : M.Models KP) {V} (hv : M.TransitiveSet V)
     (nv : Nonempty {x // M.mem x V})
     (pair : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b)
     (f g j : (rt_model_l V nv).Domain) (h : It_comp_d f g j) : It_comp_d f.val g.val j.val := by
@@ -185,9 +182,7 @@ private theorem rt_it_comp_l (hKP : M.Models KP) {V : M.Domain} (hv : M.Transiti
     have yz := rd_entry_transitive_l hv g.property hyz
     exact (ent ..).mp ((h.2 ⟨x, xy.1⟩ ⟨z, yz.2⟩).mpr ⟨⟨y, xy.2⟩, (ent ..).mpr hxy, (ent ..).mpr hyz⟩)
 
-private theorem rt_ep_constants_l (hKP : M.Models KP) {V : M.Domain} (hv : M.TransitiveSet V)
-    (nv : Nonempty {x // M.mem x V})
-    (pair : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b)
+private theoremₛ rt_ep_constants_l (hKP) .. (hv nv pair)
     (X q i : (rt_model_l V nv).Domain) (h : Ep_constants_d X q i) : Ep_constants_d X.val q.val i.val := by
   have ent := rt_entry_l hv nv hKP.1
   intro x E hxE
@@ -198,8 +193,8 @@ private theorem rt_ep_constants_l (hKP : M.Models KP) {V : M.Domain} (hv : M.Tra
     fun v hvD => (ent ..).mp (constant ⟨v, hv D.val D.property v hvD⟩ hvD), hfb,
     (rt_kpair_l hKP.1 (KP.exists_pair hKP) hv nv pair ..).mp hp, (ent ..).mp huE⟩
 
-theorem it_ultra_read_l (hZFC : M.Models ZFC) {ω V X R K' : M.Domain}
-    (ambient : Fs_read_d ω V) (nv : Nonempty {x // M.mem x V})
+theoremₛ it_ultra_read_l (hZFC : M.Models ZFC) {ω V X R K'}
+    (ambient : Fs_read_d ω V) (nv)
     {n} (η : Env (rt_model_l V nv) n) (w μ L F c d j : Term n) (hw : (w.eval η).val = ω)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω (μ.eval η).val K' X R)
     (mx : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (c.eval η).val X R)
@@ -250,7 +245,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_ultra_pull_l {ω B R b U S u C V π X P K : M.Domain}
+theoremₛ it_ultra_pull_l {ω B R b U S u C V π X P K}
     (bt : M.TransitiveSet B) (ut : M.TransitiveSet U)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (ambient : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C}) (hCV : Rd_entry_d C V π)
@@ -281,7 +276,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_diagram_hull_l {ω T Q G : M.Domain} (hω : M.IsOmega ω)
+theoremₛ it_diagram_hull_l {ω T Q G} (hω : M.IsOmega ω)
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (sources : ∀ i c, Rd_entry_d i c Q → It_source_d hZF ω c)
     {n} (v : Fin n → M.Domain) : ∃ B R b K U S u J C V π Q₀ G₀,
       Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S ∧ Smem_d I b B R ∧ Smem_d I u U S ∧
@@ -319,7 +314,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L' : M.Domain}
+theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'}
     (sb : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K B R) (su : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω J U S)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hC : M.mem C B) (fs : Fs_read_d ω C) (vt : M.TransitiveSet V) (hCV : Rd_entry_d C V π)
@@ -518,8 +513,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.attempt_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀
-    a₀ S₀ B R i X A π z Z α : M.Domain}
+theoremₛ Ic_history_d.attempt_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R i X A π z Z α}
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G')
     (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I ω ω Q U)
     (start : Ic_at_d H o X₀ A₀ π₀ z₀ Z₀ α₀) (ho : ∀ x, ¬ M.mem x o)
@@ -606,8 +600,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.attempt_extend_l {ω T Q G E L H Q' G' U Q₀ G₀ U₀ Q₁ G₁ U₁ k l X A π z Z α Y B σ v V β
-    S W o q q' D D' F P P' s t g : M.Domain}
+theoremₛ Ic_history_d.attempt_extend_l {ω T Q G E L H Q' G' U Q₀ G₀ U₀ Q₁ G₁ U₁ k l X A π z Z α Y B σ v V β S W o q q' D D' F P P' s t g}
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G')
     (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
     (image₀ : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q₀ G₀) (enum₀ : Ja_enum_d I ω ω Q₀ U₀)
@@ -698,7 +691,7 @@ set_predicate Jr_value_d / jr_value_m (H G' T G U o F i δ) in M using I :=
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.embedding_l {ω T Q G E L H Q' G' i X A π z Z α k Y B σ v V β g : M.Domain}
+theoremₛ Ic_history_d.embedding_l {ω T Q G E L H Q' G' i X A π z Z α k Y B σ v V β g}
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G') (left : Ic_at_d H i X A π z Z α)
     (right : Ic_at_d H k Y B σ v V β) (edge : It_map_d G' i k g) :
     ∃ R S K K', Smem_d J z Z R ∧ Smem_d J v V S ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K Z R ∧
@@ -723,7 +716,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R η F : M.Domain}
+theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R η F}
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G')
     (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I ω ω Q U)
     (start : Ic_at_d H o X₀ A₀ π₀ z₀ Z₀ α₀) (ho : ∀ x, ¬ M.mem x o)
@@ -778,23 +771,11 @@ theorem Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ 
     subst s₁
     obtain_dep ⟨_, _, _, _, _, _, fn, _⟩ := image here hg ff
     balance [fn.2]
-  let ρ : Env M 7 := ⟨Fin.cases F (Fin.cases o (Fin.cases U (Fin.cases G
-    (Fin.cases T (Fin.cases G' (fun _ => H)))))), fun _ => F⟩
-  let φ : BinarySchema 7 := {
-    code := closedₛ jr_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read i δ : φ.denote ρ i δ ↔ Jr_value_d I H G' T G U o F i δ := readₛ jr_value_sat_l I hZF.1 ..
-  obtain_dep ⟨V, vs⟩ := ZF.exists_functionalImage hZF φ ρ ω
-    (fun i hi => (total i hi).imp fun δ hd => (read i δ).mpr hd)
-    (fun i δ ε hd he => unique i δ ε ((read i δ).mp hd) ((read i ε).mp he))
-  obtain_dep ⟨D, df, ds⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
-    (fun i hi => (total i hi).imp fun δ hd => (read i δ).mpr hd)
-    (fun i _ δ ε hd he => unique i δ ε ((read i δ).mp hd) ((read i ε).mp he))
-    (fun i δ hi hd => (vs δ).mpr ⟨i, hi, hd⟩)
+  obtainₛ V, vs, D, df, ds := ⟪i ∈ ω ↦ δ | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I
   have spec i δ : Rd_entry_d i δ D ↔ Jr_value_d I H G' T G U o F i δ := (ds i δ).trans
-    ⟨fun h => (read i δ).mp h.2, fun h => ⟨by
+    ⟨fun h => h.2, fun h => ⟨by
       obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, ⟨r, hr, _⟩, _⟩ := h
-      exact (hist.domain i).mpr ⟨r, hr⟩, (read i δ).mpr h⟩⟩
+      exact (hist.domain i).mpr ⟨r, hr⟩, h⟩⟩
   refine_pack ⟨D, df.1, df.2.1, spec, ?_, ?_⟩
   · intro i X A π z Z α δ here hd
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, g, F', P, s, here₁, hg, ff, _, _, value⟩ := (spec i δ).mp hd
@@ -864,7 +845,7 @@ end
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R F : M.Domain}
+theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R F}
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G')
     (tree : It_tree_d hZF ω c ω T Q G E)
     (levels : ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F)
@@ -914,17 +895,8 @@ theorem Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z₀
     have eq := rv₁.unique_l hZF full.source.transitive hV₁ hV rv
     subst V₁
     exact (smem_unique_l J hZF.1 ma mb).1
-  let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases H (fun _ => ω)), fun _ => ω⟩
-  let φ : BinarySchema 3 := { code := closedₛ jr_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read i a : φ.denote ρ i a ↔ Jr_cut_d J ω H D i a := readₛ jr_cut_sat_l J (ZF.modelsKP hZF) ..
-  obtain_dep ⟨V, vs⟩ := ZF.exists_functionalImage hZF φ ρ ω
-    (fun i hi => (total i hi).imp fun a ha => (read i a).mpr ha)
-    (fun i a b ha hb => unique i a b ((read i a).mp ha) ((read i b).mp hb))
-  obtain_dep ⟨N, nf, ns⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φ ρ
-    (fun i hi => (total i hi).imp fun a ha => (read i a).mpr ha)
-    (fun i _ a b ha hb => unique i a b ((read i a).mp ha) ((read i b).mp hb))
-    (fun i a hi ha => (vs a).mpr ⟨i, hi, ha⟩)
-  have cut i a (ha : Rd_entry_d i a N) := (read i a).mp ((ns i a).mp ha).2
+  obtainₛ V, vs, N, nf, ns := ⟪i ∈ ω ↦ a | Jr_cut_d(ω, H, D, i, a)⟫ using J
+  have cut i a (ha : Rd_entry_d i a N) := ((ns i a).mp ha).2
   refine_pack ⟨E', L', D, N, copied, ⟨df, dom, nf.1, nf.2.1, ?_, ?_, ?_, ?_⟩, ?_, ?_, drop⟩
   · intro i z hz
     obtain_dep ⟨_,X,A,π,z₁,Z,α,_,_,hz₁,row⟩ :=
@@ -996,7 +968,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_copyable_failure_l {ω c X R T Q G E o θ A a S π : M.Domain}
+theoremₛ it_copyable_failure_l {ω c X R T Q G E o θ A a S π}
     (tree : It_tree_d hZF ω c ω T Q G E) (copyable : It_copyable_d hZF ω c T Q G E)
     (mx : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X ω) (ho : ∀ x, ¬ M.mem x o)
@@ -1066,7 +1038,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定可数根到真实秩层的初等图，可复制原关系树有共尾良基枝及同一根图的返回因子。 -/
-theorem it_copyable_return_l {ω c X R T Q G E o θ A a S π : M.Domain}
+theoremₛ it_copyable_return_l {ω c X R T Q G E o θ A a S π}
     (tree : It_tree_d hZF ω c ω T Q G E) (copyable : It_copyable_d hZF ω c T Q G E)
     (mx : Smem_d I c X R) (xt : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X ω) (ho : ∀ x, ¬ M.mem x o)

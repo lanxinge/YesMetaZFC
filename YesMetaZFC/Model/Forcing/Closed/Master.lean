@@ -21,7 +21,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 include O
 
 /-- 对稠密见证闭合的实际可数 N 中，每个正条件都有 N 主加强。 -/
-theorem closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
+theoremₛ closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
     (hN : M.CardinalLessOrEqual I N ω) (hpN : M.mem p N) (hp : M.mem p B) (hz : p ≠ z)
     (hcl : ∀ D r, M.mem D N → M.mem r N → Dense_set_d M B R z D → M.mem r B → r ≠ z →
       ∃ q, M.mem q N ∧ M.mem q D ∧ Below_d M B R z q r) :
@@ -30,12 +30,7 @@ theorem closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
   obtain_dep ⟨G, hG⟩ := hN
   obtain_dep ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) hpN
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
-  let θ : UnarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 3)) (.neg (Formula.extensionalEq .newest (.bound 1))) }
-  obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF θ ρ N
-  have hA r : M.mem r A ↔ M.mem r N ∧ M.mem r B ∧ r ≠ z := by
-    simpa only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZFC.1] using! hA r
+  obtainₛ A, hA := ⟪r ∈ N | r ∈ B ∧ r ≠ z⟫
   let φ : UnarySchema 6 := {
     code := closedₛ .conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))
       (.forallE (.imp (entry_m (.bound 3) .newest (.bound 4))

@@ -21,7 +21,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B : M.Domain}
+theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
     (hΩ : M.IsOmega Ω) (model : Smdl_d I c Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I Ω Y S)
     (ground : (smdl_structure_l I (R := S) model.2.1).Models ZFC)
@@ -67,14 +67,14 @@ theorem Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B : M.Domain}
   let d' : Yn.Domain := ⟨y,fk.1.output_mem_of_pairMember dy⟩
   have member : Yn.mem d' H := (image y).mpr ⟨d.val,(carrier d.val).mpr ⟨d.property,hd⟩,dy⟩
   have sub : Yn.MemberSubset d' H := v_transitive_l J rank d' member
-  obtain_dep ⟨i,hi⟩ := ZF.exists_inclusionInjection native J sub
+  obtainₛ i, hi := ⟪d' ↪ H⟫ using J via sub
   obtain ⟨Vδ,rankV⟩ := ZF.v_exists_l J native regular.isCardinal.1
   obtain_dep ⟨e,he⟩ := ZFC.inaccessible_enumeration_l J ground hω above regular strong rankV
-  obtain_dep ⟨v,hv⟩ := ZF.exists_inverseBijection native J he
-  obtain_dep ⟨j,hj⟩ := ZF.exists_inclusionInjection native J (KP.v_compare_l (ZF.modelsKP native) rank rankV below).1
-  obtain_dep ⟨j,hj⟩ := ZF.exists_compositionInjection native J hj hv.1
+  obtainₛ v, hv := ⟪invₛ(e)⟫ via he
+  obtainₛ j, hj := ⟪H ↪ Vδ⟫ using J via (KP.v_compare_l (ZF.modelsKP native) rank rankV below).1
+  obtainₛ j, hj := ⟪v ∘ j⟫ via hj, hv.1
   have small := ZF.exists_compositionInjection native J hi hj
-  obtain_dep ⟨v,hv⟩ := ZF.exists_inclusionInjection native J (regular.isCardinal.1.transitive ω above)
+  obtainₛ v, hv := ⟪ω ↪ δ⟫ using J via (regular.isCardinal.1.transitive ω above)
   have infinite : Yn.IsInfiniteCardinal J ω δ := ⟨regular.isCardinal,v,hv⟩
   have domain s x (sx : Rd_entry_d s x t) : Rd_entry_d x d'.val S :=
     (pred d.val y dy x).mpr ⟨s,((dc s).mp ((rt.2 s x).mp sx).1).2,((rt.2 s x).mp sx).2⟩
@@ -109,8 +109,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_graph_d.power_count_l
-    {Ω c Y S Γ k N T z L J O Z A p V W r c' C R j P' B : M.Domain}
+theoremₛ Er_graph_d.power_count_l
+    {Ω c Y S Γ k N T z L J O Z A p V W r c' C R j P' B}
     (hΩ : M.IsOmega Ω) (model : Smdl_d I c Y S) (ext : Rf_ext_d I Y S)
     (theory : Sc_theory_d I Ω Y S)
     (ground : (smdl_structure_l I (R := S) model.2.1).Models ZFC)
@@ -145,15 +145,12 @@ theorem Er_graph_d.power_count_l
     ∃ K, (∀ x, M.mem x K ↔ M.mem x C ∧ Rd_entry_d x P' R) ∧ M.CardinalLessOrEqual I K Ω := by
   obtain_dep ⟨a₀,D₀,g₀,fg₀,fixed₀,repr₀⟩ := constants P.val P' point
   obtain_dep ⟨F,seq,countF⟩ := ZF.fseq_countable_space_l I hZF hΩ supports
-  obtain ⟨i,hi⟩ := ZF.exists_inclusionInjection hZF I (fun a ha => by
+  obtainₛ i, hi := ⟪J ↪ F⟫ using I via (fun a ha => by
     obtain_dep ⟨n,hn,fn,_⟩ := (graph.indices a).mp ha
     exact (seq a).mpr ⟨n,hn,by balance [fn0_function_l]⟩)
   obtain_dep ⟨s,hs⟩ := countF
   have countJ := ZF.exists_compositionInjection hZF I hi hs
-  let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
-  obtain_dep ⟨K,hK⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases P' (fun _ => R),fun _ => C⟩ C
-  have members x : M.mem x K ↔ M.mem x C ∧ Rd_entry_d x P' R :=
-    (hK x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  obtainₛ K, members := ⟪x ∈ C | rd_entry0_sat_l(x, P', R)⟫
   let ρ : Env M 2 := ⟨Fin.cases p (fun _ => r),fun _ => C⟩
   let φ : BinarySchema 2 := {
     code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
@@ -179,7 +176,7 @@ theorem Er_graph_d.power_count_l
     have eq := graph.constant_l hZF nx (kp_pair_l hN) hN.1 w ξ ℓ f numbers length loc diagram limit
       (quotient.map.functions g hg) fg₀ fixed fixed₀ repr repr₀
     have PP : Rd_entry_d Pₐ P' q := eq ▸ PE
-    obtain_dep ⟨v,restriction⟩ := ZF.exists_restriction hZF I q Kₐ
+    obtainₛ v, restriction := ⟪q ↾ Kₐ⟫ using I
     have fn := fn0_of_function_l (ZF.modelsKP hZF) (restriction.isSetFunctionFromTo map.1.1
       (fun x hx => ((memberₐ x).mp hx).1))
     have bound x y (xy : Rd_entry_d x y v) : M.mem y Q := by
@@ -219,8 +216,8 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Er_rank_cut_at_d.power_l
-    {Ω c X R cA A S q Γ k N T z cN Ls Js Os Zs Ds ps Vs Ws rs cP P Rp j q' p₀ : M.Domain}
+theoremₛ Er_rank_cut_at_d.power_l
+    {Ω c X R cA A S q Γ k N T z cN Ls Js Os Zs Ds ps Vs Ws rs cP P Rp j q' p₀}
     (hΩ : M.IsOmega Ω) (root : Zc_model_d I Ω c X R)
     (ma : Smdl_d I cA A S) (fromA : Smap_d I Ω c cA X A q)
     (nx : ∃ x, M.mem x N) (native : (smdl_structure_l I (R := T) nx).Models ZF)

@@ -20,7 +20,7 @@ structure Il_recode_node_d (J : kpair_convention_l.Interpretation M)
   bij : M.IsSetBijectionFromTo J π X Y
   elem : Smap_d J ω c d X Y π
 
-theorem Il_recode_rows_d.node_l {ω α T Q G E N i : M.Domain}
+theoremₛ Il_recode_rows_d.node_l {ω α T Q G E N i}
     (rows : Il_recode_rows_d I ω α Q E N) (diag : It_diagram_d I ω α T Q G) (iα : M.mem i α) :
     ∃ c X R p d Y S π, Il_recode_node_d I ω Q E N i c X R p d Y S π := by
   obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
@@ -28,29 +28,28 @@ theorem Il_recode_rows_d.node_l {ω α T Q G E N i : M.Domain}
   obtain_dep ⟨d,Y,S,π,code,dst,bij,elem⟩ := rows.read i p c X R ip ic src
   exact_pack ⟨c,X,R,p,d,Y,S,π,ic,src,ip,code,(rows.read_model i d).mpr ⟨p,π,ip,code⟩,dst,bij,elem⟩
 
-theorem Il_recode_arrows_d.edges_l {ω α T Q G E K i j l : M.Domain}
-    (arrows : Il_recode_arrows_d I T E G K) (diag : It_diagram_d I ω α T Q G)
+theoremₛ Il_recode_arrows_d.edges_l {ω α T Q G E K i j l}
+    (arrows : Il_recode_arrows_d I T E G K) (diag)
     (edge : It_map_d K i j l) : M.mem i α ∧ M.mem j α ∧ ∃ f, It_map_d G i j f := by
   obtain_dep ⟨r,pair,rl⟩ := edge
   have rT := (arrows.domain r).mpr ⟨l,rl⟩
   exact ⟨(diag.order.bound i j ⟨r,pair,rT⟩).1,(diag.order.bound i j ⟨r,pair,rT⟩).2,
     ((diag.map_domain r).mp rT).imp fun _ h => ⟨r,pair,h⟩⟩
 
-theorem Il_recode_arrows_d.image_edge_l {T E G K i j f : M.Domain}
-    (arrows : Il_recode_arrows_d I T E G K)
+theoremₛ Il_recode_arrows_d.image_edge_l {T E G K i j f}
+    (arrows)
     (dom : M.IsDomainOf I T G) (edge : It_map_d G i j f) : ∃ l, It_map_d K i j l := by
   obtain_dep ⟨r,pair,rf⟩ := edge
   exact ((arrows.domain r).mp ((dom r).mpr ⟨f,rf⟩)).imp fun _ h => ⟨r,pair,h⟩
 
 include Z in
-theorem Il_arrow_copy_d.unique_l {π f σ u v : M.Domain}
+theoremₛ Il_arrow_copy_d.unique_l {π f σ u v : M.Domain}
     (h : Il_arrow_copy_d π f σ u) (k : Il_arrow_copy_d π f σ v) : u = v :=
   (show M.IsSetRelation I u from h.1).eq_of_pairMember_iff Z.1 k.1 (fun x y => (h.2 x y).trans (k.2 x y).symm)
 
 /-- 实际数值过渡图继承原图的全部初等性、恒等与合成律。 -/
-theorem il_recode_diagram_l {ω α T Q G E N K : M.Domain}
-    (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
-    (rows : Il_recode_rows_d I ω α Q E N) (arrows : Il_recode_arrows_d I T E G K) :
+theoremₛ il_recode_diagram_l ..
+    (hw : M.IsOmega ω) (diag rows arrows) :
     It_diagram_d I ω α T N K := by
   refine_pack ⟨diag.order,rows.models,rows.model_domain,?_,arrows.function,arrows.domain,?_,?_,?_⟩
   · intro i d id
@@ -89,9 +88,8 @@ theorem il_recode_diagram_l {ω α T Q G E N K : M.Domain}
     exact (h₂.2 x z).mpr ⟨a₀,c₀,ax,diag.comp i j k f₀ g₀ h₀ f₁ g₁ h₁ a₀ b₀ c₀ ab (eq ▸ bc),cz⟩
 
 /-- 同一极限的原腿覆盖在各端双射下仍覆盖全部新值。 -/
-theorem il_recode_limits_l {ω α T Q G E N K : M.Domain}
-    (diag : It_diagram_d I ω α T Q G)
-    (rows : Il_recode_rows_d I ω α Q E N) (arrows : Il_recode_arrows_d I T E G K)
+theoremₛ il_recode_limits_l ..
+    (diag rows arrows)
     (limits : Il_input_limits_d Z α Q G) : Il_input_limits_d Z α N K := by
   intro i d P S iα lim id dst y yP
   obtain_dep ⟨c,X,R,p,d',P',S',π,row⟩ := rows.node_l Z diag iα
@@ -129,7 +127,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))
 
 /-- 沿新原图一次收集原泛型像。新根到每行的箭头给出确切的临界元素与理想，
     每个后继仍由原滤子产生，换码得到的箭头与已选定的新边完全一致。 -/
-theorem il_recode_successors_l {ω α T Q G z E N K κ J H c X R c' X' V r ι κ' J' : M.Domain}
+theoremₛ il_recode_successors_l {ω α T Q G z E N K κ J H c X R c' X' V r ι κ' J'}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (rows : Il_recode_rows_d I ω α Q E N) (arrows : Il_recode_arrows_d I T E G K)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c X R) (dst : Smdl_d I c' X' V)
@@ -143,13 +141,7 @@ theorem il_recode_successors_l {ω α T Q G z E N K κ J H c X R c' X' V r ι κ
         KPair_d M p d π ∧ Rd_entry_d i h H ∧ ∀ y, M.mem y u ↔ ∃ x, M.mem x h ∧ Rd_entry_d x y π := by
   have new := il_recode_diagram_l Z hw diag rows arrows
   have start := (rows.read_model z c').mpr ⟨r,ι,zr,pack⟩
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  let φ : UnarySchema 0 := {code := closedₛ .existsE (KP.succ0_m (.bound 1) .newest)}
-  obtain_dep ⟨D,dom⟩ := ZF.separation_exists_d Z φ ρ α
-  have sdom i : M.mem i D ↔ M.mem i α ∧ ∃ k, M.SuccessorOf i k :=
-    (dom i).trans (and_congr_right fun _ => by
-      simp only [schema_read, φ, Formula.satisfies_exists_iff, KP.succ0_sat_l Z.1]
-      rfl)
+  obtainₛ D, sdom := ⟪i ∈ α | ∃ k, Formula.satisfies_isSuccessor_iff(i, k)⟫
   let η : Env M 2 := ⟨Fin.cases E (fun _ => H),fun _ => z⟩
   let ψ : BinarySchema 2 := {code := closedₛ il_recode_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have spec i l : ψ.denote η i l ↔ Il_recode_filter_d E H i l := readₛ il_recode_filter_sat_l Z.1 ..
@@ -158,15 +150,9 @@ theorem il_recode_successors_l {ω α T Q G z E N K κ J H c X R c' X' V r ι κ
     have kα := diag.order.ordinal.transitive i iα k s.predecessor_mem
     obtain_dep ⟨m,Y,S,p,d,Y',S',π,row⟩ := rows.node_l Z diag kα
     obtain_dep ⟨h,ih,read⟩ := steps.2 i k iα s
-    let ζ : Env M 2 := ⟨Fin.cases h (fun _ => π),fun _ => z⟩
-    let χ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))}
-    have r₀ y : χ.denote ζ y ↔ ∃ x, M.mem x h ∧ Rd_entry_d x y π := by
-      simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-      rfl
-    obtain_dep ⟨l,sep⟩ := ZF.separation_exists_d Z χ ζ Y'
+    obtainₛ l, sep := ⟪y ∈ Y' | ∃ x ∈ h, rd_entry0_sat_l(x, y, π)⟫
     have rs y : M.mem y l ↔ ∃ x, M.mem x h ∧ Rd_entry_d x y π :=
-      (sep y).trans ((and_congr_right fun _ => r₀ y).trans
-        ⟨And.right,fun ⟨x,xh,xy⟩ => ⟨row.bij.1.1.output_mem_of_pairMember xy,x,xh,xy⟩⟩)
+      (sep y).trans (⟨And.right,fun ⟨x,xh,xy⟩ => ⟨row.bij.1.1.output_mem_of_pairMember xy,x,xh,xy⟩⟩)
     exact ⟨l,(spec i l).mpr ⟨k,p,d,π,h,s,row.archive,row.code,ih,rs⟩⟩
   obtain_dep ⟨A,collect⟩ := ZF.collection_exists_d Z ψ η D total
   obtain_dep ⟨H',fn,selected⟩ := ZFC.uniformize_formula_l I ZC ψ η (X := D) (Y := A) collect

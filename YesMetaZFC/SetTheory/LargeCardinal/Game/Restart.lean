@@ -24,7 +24,7 @@ noncomputable def tg_restart_env_d (ρ : Env M 54) (χ : Env M 12) (ε : Env M 2
     π.bound 5, π.bound 6, π.bound 7, π.bound 8, π.bound 9, π.bound 10, π.bound 11].get i, ρ.free⟩
 
 /-- 一张图的实际恢复记录给出下一次更新的完整输入。 -/
-theorem tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M 12)
+theoremₛ tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M 12)
     (old : Formula.satisfies ρ tg_round0_m) (candidate : Formula.satisfies χ tg_candidate0_m)
     (recovered : Formula.satisfies ε tc_recovered0_m) (program : Formula.satisfies π ts_program0_m)
     (labels : Formula.satisfies ε (fn0_m (.bound 10) (.bound 7) (.bound 16)))
@@ -161,17 +161,12 @@ theorem tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M
     exact Fin.cases (same 2) (Fin.cases (same 0) (Fin.cases rfl (fun j => Fin.elim0 j))) i
 
 /-- 完整数值程序恢复文本后，同一反射核立即产生下一轮回答。 -/
-theorem tg_restart_read_l (kernel : Tg_kernel_d M)
-    (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (μ : Env M 11)
-    (old : Formula.satisfies ρ tg_round0_m) (candidate : Formula.satisfies χ tg_candidate0_m)
-    (recovered : Formula.satisfies ε tc_recovered0_m) (numeric : Formula.satisfies μ ts_numeric0_m)
-    (labels : Formula.satisfies ε (fn0_m (.bound 10) (.bound 7) (.bound 16)))
-    (same : ∀ i : Fin 10, ε.bound ([7,8,10,11,12,13,23,24,25,28].get i) =
-      [ρ.bound 16,ρ.bound 17,ρ.bound 23,ρ.bound 24,χ.bound 1,χ.bound 6,
-        ρ.bound 18,ρ.bound 19,ρ.bound 20,χ.bound 0].get i)
-    (hw : χ.bound 2 = ρ.bound 16) (hl : χ.bound 4 = ρ.bound 24)
+theoremₛ tg_restart_read_l (kernel : Tg_kernel_d M)
+    (ρ χ ε) (μ : Env M 11)
+    (old candidate recovered) (numeric : Formula.satisfies μ ts_numeric0_m)
+    (labels same hw hl)
     (pw : μ.bound 0 = ρ.bound 16) (pn : μ.bound 1 = ρ.bound 24)
-    (below : M.mem (χ.bound 3) (ρ.bound 15)) :
+    (below) :
     ∃ π : Env M 12,
       (∀ i : Fin 11, π.bound ([0,1,2,4,5,6,7,8,9,10,11].get i) = μ.bound i) ∧
       ∃ v : M.Domain, Formula.satisfies (tg_restart_env_d ρ χ ε π v) tg_seed0_m ∧
@@ -192,8 +187,8 @@ theorem tg_restart_read_l (kernel : Tg_kernel_d M)
       (Fin.cases rfl (fun j => Fin.elim0 j))))))))))) i
 
 /-- 标签值域来自实际请求，恢复节点的函数域唯一性确定同一个元数。 -/
-theorem tg_restart_labels_l (hK : M.Models KP) {C : M.Domain} (hC : M.TransitiveSet C)
-    (nc : Nonempty {x // M.mem x C}) (ε : Env (rt_model_l C nc) 29) {k : M.Domain}
+theoremₛ tg_restart_labels_l (hK : M.Models KP) {C} (hC : M.TransitiveSet C)
+    (nc : Nonempty {x // M.mem x C}) (ε : Env (rt_model_l C nc) 29) {k}
     (recovered : Formula.satisfies ε tc_recovered0_m)
     (labels : Fn0_d k (ε.bound 7).val (ε.bound 16).val) :
     k = (ε.bound 10).val ∧ Formula.satisfies ε (fn0_m (.bound 10) (.bound 7) (.bound 16)) := by

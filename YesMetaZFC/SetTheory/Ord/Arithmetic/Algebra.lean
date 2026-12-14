@@ -18,7 +18,7 @@ private noncomputable def ordinalAdditionLeftAssociated (𝒞 : OrderedPairConve
 private noncomputable def ordinalAdditionRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalAddition 𝒞 (.bound 1) Term.newest (.bound 2))
-private theorem denote_ordinalAdditionLeftAssociated_iff
+private theoremₛ denote_ordinalAdditionLeftAssociated_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
     (ordinalAdditionLeftAssociated 𝒞).denote env right result ↔
       ∃ middleRight,
@@ -33,8 +33,8 @@ private theorem denote_ordinalAdditionLeftAssociated_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
     Term.eval_bound_four_push, Definitional.Term.eval_newest]
   rfl
-private theorem denote_ordinalAdditionRightAssociated_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
+private theoremₛ denote_ordinalAdditionRightAssociated_iff
+    .. (𝕀 hExt env right result) :
     (ordinalAdditionRightAssociated 𝒞).denote env right result ↔
       ∃ leftMiddle,
         ℳ.IsOrdinalAddition 𝕀
@@ -58,8 +58,8 @@ private noncomputable def ordinalMultiplicationAdditionRight (𝒞 : OrderedPair
       Term.newest (.bound 3) (.bound 4)) <|
     .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
         Term.newest (.bound 4) (.bound 3)) (Formula.isOrdinalAddition 𝒞 (.bound 2) (.bound 1) Term.newest)
-private theorem denote_ordinalMultiplicationAdditionLeft_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
+private theoremₛ denote_ordinalMultiplicationAdditionLeft_iff
+    .. (𝕀 hExt env right result) :
     (ordinalMultiplicationAdditionLeft 𝒞).denote
         env right result ↔
       ∃ middleRight,
@@ -76,8 +76,8 @@ private theorem denote_ordinalMultiplicationAdditionLeft_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
     Term.eval_bound_four_push, Definitional.Term.eval_newest]
   rfl
-private theorem denote_ordinalMultiplicationAdditionRight_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
+private theoremₛ denote_ordinalMultiplicationAdditionRight_iff
+    .. (𝕀 hExt env right result) :
     (ordinalMultiplicationAdditionRight 𝒞).denote
         env right result ↔
       ∃ leftMiddle,
@@ -105,8 +105,8 @@ private noncomputable def ordinalMultiplicationLeftAssociated (𝒞 : OrderedPai
 private noncomputable def ordinalMultiplicationRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) Term.newest (.bound 2))
-private theorem denote_ordinalMultiplicationLeftAssociated_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
+private theoremₛ denote_ordinalMultiplicationLeftAssociated_iff
+    .. (𝕀 hExt env right result) :
     (ordinalMultiplicationLeftAssociated 𝒞).denote
         env right result ↔
       ∃ middleRight,
@@ -122,8 +122,8 @@ private theorem denote_ordinalMultiplicationLeftAssociated_iff
     Term.eval_bound_two_push, Term.eval_bound_three_push,
     Term.eval_bound_four_push, Definitional.Term.eval_newest]
   rfl
-private theorem denote_ordinalMultiplicationRightAssociated_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
+private theoremₛ denote_ordinalMultiplicationRightAssociated_iff
+    .. (𝕀 hExt env right result) :
     (ordinalMultiplicationRightAssociated 𝒞).denote
         env right result ↔
       ∃ leftMiddle,
@@ -144,7 +144,7 @@ end Project
 end Definitional
 namespace ZF
 /-- 空序数作为左因子时，任意序数乘法值仍为空。 -/
-theorem ordinalMultiplication_empty_left
+theoremₛ ordinalMultiplication_empty_left
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {left : ℳ.Domain} (hLeftEmpty : ∀ value, ¬ ℳ.mem value left) :
@@ -199,11 +199,10 @@ theorem ordinalMultiplication_empty_left
   rw [hRelation] at hEmptyValues
   balance [hEmptyValues]
 /-- 序数加法满足结合律。 -/
-theorem ordinalAddition_assoc
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left middle right leftMiddle middleRight
-      leftAssociated rightAssociated : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hMiddle : ℳ.IsOrdinal middle) (hRight : ℳ.IsOrdinal right) (hLeftMiddle :
+theoremₛ ordinalAddition_assoc
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left middle right leftMiddle middleRight leftAssociated rightAssociated} (hLeft : ℳ.IsOrdinal left) (hMiddle : ℳ.IsOrdinal middle) (hRight : ℳ.IsOrdinal right) (hLeftMiddle :
       ℳ.IsOrdinalAddition 𝕀 leftMiddle left middle) (hMiddleRight :
       ℳ.IsOrdinalAddition 𝕀 middleRight middle right) (hLeftAssociated :
       ℳ.IsOrdinalAddition 𝕀
@@ -331,13 +330,10 @@ theorem ordinalAddition_assoc
       𝕀 hZF.1 env right rightAssociated).mpr
       ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
 /-- 序数乘法对右侧序数加法满足左分配律。 -/
-theorem ordinalMultiplication_add
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left middle right middleRight
-      leftMiddle leftRight leftResult rightResult : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hMiddle : ℳ.IsOrdinal middle) (hRight : ℳ.IsOrdinal right)
-    (hMiddleRight :
-      ℳ.IsOrdinalAddition 𝕀 middleRight middle right) (hLeftResult :
+theoremₛ ordinalMultiplication_add
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left middle right middleRight leftMiddle leftRight leftResult rightResult} (hLeft hMiddle hRight hMiddleRight) (hLeftResult :
       ℳ.IsOrdinalMultiplication 𝕀
         leftResult left middleRight) (hLeftMiddle :
       ℳ.IsOrdinalMultiplication 𝕀
@@ -487,11 +483,10 @@ theorem ordinalMultiplication_add
     subst rightResult
     balance [hZF.1.eq_of_empty_l]
 /-- 序数乘法满足结合律。 -/
-theorem ordinalMultiplication_assoc
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left middle right leftMiddle middleRight
-      leftAssociated rightAssociated : ℳ.Domain} (hLeft : ℳ.IsOrdinal left) (hMiddle : ℳ.IsOrdinal middle) (hRight : ℳ.IsOrdinal right) (hLeftMiddle :
+theoremₛ ordinalMultiplication_assoc
+    .. (hZF)
+    {𝒞} (𝕀)
+    {left middle right leftMiddle middleRight leftAssociated rightAssociated} (hLeft hMiddle hRight) (hLeftMiddle :
       ℳ.IsOrdinalMultiplication 𝕀
         leftMiddle left middle) (hMiddleRight :
       ℳ.IsOrdinalMultiplication 𝕀

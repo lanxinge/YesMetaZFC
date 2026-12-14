@@ -12,18 +12,18 @@ noncomputable def shift {bound free : SetContext} : Nat → SetTerm bound free �
   | 0, input => input
   | n + 1, input => Sₘ(shift n input)
 
-@[simp] theorem shift_numeral {bound free : SetContext} (k n : Nat) :
+@[simp] theoremₛ shift_numeral {bound free} (k n : Nat) :
     shift k (numₘ(n) : SetTerm bound free) = numₘ(n + k) := by
   induction k <;> simp_all [shift, finite_numeral_term]
 
-@[simp] theorem shift_substituteMapped {sb sf tb tf : SetContext} (k : Nat) (input : SetTerm sb sf)
+@[simp] theoremₛ shift_substituteMapped {sb sf tb tf : SetContext} (k) (input : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (shift k input).substituteMapped bs fs = shift k (input.substituteMapped bs fs) := by
   induction k with
   | zero => rfl
   | succ _ ih => exact congrArg successor_term ih
 
-theorem power_congr {T : SetTheory} {left right a b : Code}
+theoremₛ power_congr {T : SetTheory} {left right a b : Code}
     (ha : Derives T [] (left ≐ₘ a)) (hb : Derives T [] (right ≐ₘ b)) :
     Derives T [] ((left ^ₘ right) ≐ₘ (a ^ₘ b)) := by
   have hl := Metatheory.Derives.term_context_congr_of_equality
@@ -40,7 +40,7 @@ noncomputable def tableBound {bound free : SetContext} (n : SetTerm bound free) 
 
 noncomputable def tableBoundValue (n : Nat) : Nat := (n + 8) ^ (16 ^ (n + 2))
 
-theorem tableBound_evaluate {T : SetTheory} (S : ArithmeticEvaluationSupport T) (n : Nat) :
+theoremₛ tableBound_evaluate {T} (S : ArithmeticEvaluationSupport T) (n) :
     Derives T [] ((tableBound (numₘ(n)) : Code) ≐ₘ numₘ(tableBoundValue n)) := by
   unfold tableBound tableBoundValue
   rw [shift_numeral, shift_numeral]

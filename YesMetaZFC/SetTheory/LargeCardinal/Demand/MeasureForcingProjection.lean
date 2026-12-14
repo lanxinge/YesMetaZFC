@@ -17,11 +17,11 @@ private set_predicate Rq_lifted_quotient_row_d / rq_lifted_quotient_row_m (θ V 
 
 /-- 在实际小扩张中，全部新增代表仍可使用原序型的序数标签。
     旧代表的标签逐点等于规范名称的像。 -/
-theorem rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
-    (hb : G b) {e : M.Domain → (E).Domain} (ei : Function.Injective e)
+theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
+    (hb : G b) {e} (ei : Function.Injective e)
     (ef : ∀ a x, (E).mem x (e a) ↔ ∃ c, M.mem c a ∧ e c = x)
     (ec : ∀ a t, Check_d M b a t → Qval_d M B R B G t (e a))
-    {D θ A δ q μ k : M.Domain} (hμ : M.mem μ κ) (size : M.IsSetInjectionFromTo I k B μ)
+    {D θ A δ q μ k} (hμ : M.mem μ κ) (size : M.IsSetInjectionFromTo I k B μ)
     (ultra : FilterZF.Maximal_d (ℳ := M) D U) (complete : Ed_complete_d κ D U)
     (h : Rq_ordinal_quotient_d Z D θ U A δ q) :
     let ZE := preserves_zf_l O Z gen
@@ -41,7 +41,7 @@ theorem rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B R 
   obtain_dep ⟨V,v,comp,basis,trace⟩ := sm_complete_l CM O gen hb ei ef ec hμ size ultra complete
   have base := v.1.base_l
   have oq := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z gen) h.ordinal
-  obtain_dep ⟨A',space⟩ := ZF.exists_functionSpace ZE J (e D) (e θ)
+  obtainₛ A', space := ⟪(e D) ⟶ (e θ)⟫ using J
   have large {P : M.Domain → Prop} {P' : XE.Domain → Prop} (p : ∀ i, P i ↔ P' (e i)) :
       (∃ C, M.mem C U ∧ ∀ i, M.mem i C → P i) ↔ ∃ C, XE.mem C V ∧ ∀ i, XE.mem i C → P' i := by
     constructor
@@ -75,35 +75,31 @@ theorem rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B R 
     obtain ⟨a,ac,rfl⟩ := (ef C i).mp ic
     obtain_dep ⟨b,bθ,ab⟩ := gg.2.2 a (ultra.1.1 C cU a ac)
     exact ⟨e b,mem.mpr bθ,read a b ac ab,(entry a b g).mp ab⟩
-  let ρ : Env XE 4 := ⟨fun i => [e q,e A,V,e θ].get i,fun _ => e θ⟩
-  let φ : BinarySchema 4 := {code := closedₛ (rq_lifted_quotient_row_m (.bound 5) (.bound 4) (.bound 3)
-    (.bound 2) (.bound 1) .newest)}
-  have sat f a : φ.denote ρ f a ↔ Rq_lifted_quotient_row_d (e θ) V (e A) (e q) f a :=
-    readₛ rq_lifted_quotient_row_sat_l ZE.1 ..
-  obtain_dep ⟨q',qf,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := A') (target := e δ)
-    (fun f fA => by
-      obtain_dep ⟨g,gA,eq⟩ := normal ((space f).mp fA)
-      obtain_dep ⟨a,_,ga⟩ := h.function.2.2 g gA
-      exact ⟨e a,(sat f (e a)).mpr ⟨e g,mem.mpr gA,(entry g a q).mp ga,eq⟩⟩)
-    (fun f fA a b fa fb => by
-      obtain_dep ⟨g,gA,ga,fg⟩ := (sat f a).mp fa
-      obtain_dep ⟨j,jA,jb,fj⟩ := (sat f b).mp fb
-      obtain ⟨g,gA,rfl⟩ := (ef A g).mp gA
-      obtain ⟨j,jA,rfl⟩ := (ef A j).mp jA
-      obtain ⟨a,aδ,rfl⟩ := (ef δ a).mp ((moved h.function).output_mem_of_pairMember ga)
-      obtain ⟨b,bδ,rfl⟩ := (ef δ b).mp ((moved h.function).output_mem_of_pairMember jb)
-      have eq := fg.symm_l.trans_l base (fn0_of_function_l ke ((space f).mp fA)) fj
-      exact congrArg e (((h.read g j a b ((entry g a q).mpr ga) ((entry j b q).mpr jb)).1).mpr
-        ((eq_read g j).mpr eq)))
-    (fun f a _ fa => (fa |> (sat f a).mp).elim fun _ row => (moved h.function).output_mem_of_pairMember row.2.1)
+  obtainₛ q', qf, law := ⟪f ∈ A' ↦ a ∈ (e δ) | Rq_lifted_quotient_row_d(⌜e θ⌝ₛ, V, ⌜e A⌝ₛ, ⌜e q⌝ₛ, f, a)⟫ using J
+  case total =>
+    intro f fA
+    obtain_dep ⟨g,gA,eq⟩ := normal ((space f).mp fA)
+    obtain_dep ⟨a,_,ga⟩ := h.function.2.2 g gA
+    exact ⟨e a,⟨e g,mem.mpr gA,(entry g a q).mp ga,eq⟩⟩
+  case unique =>
+    intro f fA a b fa fb
+    obtain_dep ⟨g,gA,ga,fg⟩ := fa
+    obtain_dep ⟨j,jA,jb,fj⟩ := fb
+    obtain ⟨g,gA,rfl⟩ := (ef A g).mp gA
+    obtain ⟨j,jA,rfl⟩ := (ef A j).mp jA
+    obtain ⟨a,aδ,rfl⟩ := (ef δ a).mp ((moved h.function).output_mem_of_pairMember ga)
+    obtain ⟨b,bδ,rfl⟩ := (ef δ b).mp ((moved h.function).output_mem_of_pairMember jb)
+    have eq := fg.symm_l.trans_l base (fn0_of_function_l ke ((space f).mp fA)) fj
+    exact congrArg e (((h.read g j a b ((entry g a q).mpr ga) ((entry j b q).mpr jb)).1).mpr
+      ((eq_read g j).mpr eq))
+  case bound => exact fun f a _ fa => fa.elim fun _ row => (moved h.function).output_mem_of_pairMember row.2.1
   have old {g a} (ga : Rd_entry_d g a q) : Rd_entry_d (e g) (e a) q' := by
     have gA := h.function.input_mem_of_pairMember ga
     have fn := moved ((h.space g).mp gA)
-    exact (law (e g) (e a)).mpr ⟨(space (e g)).mpr fn,(sat (e g) (e a)).mpr
-      ⟨e g,mem.mpr gA,(entry g a q).mp ga,rp_eq_refl_l base (fn0_of_function_l ke fn)⟩⟩
+    exact (law (e g) (e a)).mpr ⟨(space (e g)).mpr fn,⟨e g,mem.mpr gA,(entry g a q).mp ga,rp_eq_refl_l base (fn0_of_function_l ke fn)⟩⟩
   have from_row {f a} (fa : Rd_entry_d f a q') :
       ∃ g b, Rd_entry_d g b q ∧ e b = a ∧ Rp_eq_d (e θ) V f (e g) := by
-    obtain_dep ⟨g,gA,ga,eq⟩ := (sat f a).mp ((law f a).mp fa).2
+    obtain_dep ⟨g,gA,ga,eq⟩ := ((law f a).mp fa).2
     obtain ⟨g,gA,rfl⟩ := (ef A g).mp gA
     obtain ⟨b,bδ,rfl⟩ := (ef δ a).mp ((moved h.function).output_mem_of_pairMember ga)
     exact ⟨g,b,(entry g b q).mpr ga,rfl,eq⟩
@@ -161,7 +157,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include ei ef in
 /-- 由原测度一集生成的提升在每个旧集合上给出原判定。 -/
-theorem rq_basis_image_mem_l {X U B : M.Domain} {U' : N.Domain}
+theoremₛ rq_basis_image_mem_l {X U B} {U'}
     (u : FilterZF.IsFilter_d (ℳ := M) X U)
     (base : ∀ C, N.mem C U' ↔ N.MemberSubset C (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) C) :
     M.mem B U ↔ N.mem (e B) U' := by
@@ -172,7 +168,7 @@ theorem rq_basis_image_mem_l {X U B : M.Domain} {U' : N.Domain}
 
 include Z ZN ei ef in
 /-- 原坐标图上的实际逆像逐点保持。 -/
-theorem rq_pull_image_l {X t A C : M.Domain} (pull : FilterZF.Pull_d X t A C) :
+theoremₛ rq_pull_image_l {X t A C} (pull : FilterZF.Pull_d X t A C) :
     FilterZF.Pull_d (e X) (e t) (e A) (e C) := by
   have edge i a := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZN.1 i a t
   intro x
@@ -188,7 +184,7 @@ theorem rq_pull_image_l {X t A C : M.Domain} (pull : FilterZF.Pull_d X t A C) :
 
 include Z ZN ei ef in
 /-- 两个由地面测度一集生成的提升沿同一原坐标图协调。 -/
-theorem rq_push_image_l {X Y U V t : M.Domain} {U' V' : N.Domain}
+theoremₛ rq_push_image_l {X Y U V t} {U' V'}
     (ft : Fn0_d X Y t) (push : Ed_push_d X Y U t V)
     (u : FilterZF.Maximal_d (ℳ := N) (e X) U') (v : FilterZF.Maximal_d (ℳ := N) (e Y) V')
     (ub : ∀ B, N.mem B U' ↔ N.MemberSubset B (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) B)
@@ -212,10 +208,9 @@ theorem rq_push_image_l {X Y U V t : M.Domain} {U' V' : N.Domain}
 
 include Z ZN ei ef in
 /-- 旧载体的前缀协调也能从提升后的协调检验反射回地面。 -/
-theorem rq_push_reflect_l {X Y U V t : M.Domain} {U' V' : N.Domain}
+theoremₛ rq_push_reflect_l {X Y U V t} {U' V'}
     (u : FilterZF.IsFilter_d (ℳ := M) X U) (v : FilterZF.IsFilter_d (ℳ := M) Y V)
-    (ub : ∀ B, N.mem B U' ↔ N.MemberSubset B (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) B)
-    (vb : ∀ B, N.mem B V' ↔ N.MemberSubset B (e Y) ∧ ∃ A, M.mem A V ∧ N.MemberSubset (e A) B)
+    (ub vb)
     (push : Ed_push_d (e X) (e Y) U' (e t) V') :
     Ed_push_d X Y U t V := by
   intro A
@@ -233,9 +228,9 @@ theorem rq_push_reflect_l {X Y U V t : M.Domain} {U' V' : N.Domain}
 
 include ei ef in
 /-- 在规范提升商里，沿原坐标逆像求出的序数仍是同一个地面序数。 -/
-theorem rq_lift_value_image_l {X Y θ U V t A B α β q r : M.Domain}
-    {U' V' A' B' q' r' : N.Domain}
-    (ft : Fn0_d X Y t) (push : Ed_push_d X Y U t V)
+theoremₛ rq_lift_value_image_l {X Y θ U V t A B α β q r}
+    {U' V' A' B' q' r'}
+    (ft) (push : Ed_push_d X Y U t V)
     (p : Rq_ordinal_quotient_d Z Y θ V A α q) (p' : Rq_ordinal_quotient_d Z X θ U B β r)
     (q₀ : Rq_ordinal_quotient_d ZN (e Y) (e θ) V' A' (e α) q')
     (r₀ : Rq_ordinal_quotient_d ZN (e X) (e θ) U' B' (e β) r')

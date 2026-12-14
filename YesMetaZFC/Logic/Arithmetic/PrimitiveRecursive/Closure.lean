@@ -18,7 +18,7 @@ inductive primitive_l : (Nat → Nat) → Prop where
   | prec {f g} : primitive_l f → primitive_l g →
       primitive_l (fun n => run_l f g (NatPairing.unpair_l n).1 (NatPairing.unpair_l n).2)
 
-theorem primitive_m (c : code_m) : primitive_l (eval_l c) := by
+theoremₛ primitive_m (c : code_m) : primitive_l (eval_l c) := by
   induction c with
   | zero => exact .zero
   | succ => exact .succ
@@ -28,7 +28,7 @@ theorem primitive_m (c : code_m) : primitive_l (eval_l c) := by
   | comp c d hc hd => balance [primitive_l.comp (f := eval_l c) (g := eval_l d)]
   | prec c d hc hd => exact .prec hc hd
 
-theorem complete_m {f : Nat → Nat} (h : primitive_l f) : ∃ c, eval_l c = f := by
+theoremₛ complete_m {f} (h : primitive_l f) : ∃ c, eval_l c = f := by
   induction h with
   | zero => exact ⟨.zero, rfl⟩
   | succ => exact ⟨.succ, rfl⟩

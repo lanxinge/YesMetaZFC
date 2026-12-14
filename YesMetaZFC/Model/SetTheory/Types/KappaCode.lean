@@ -18,7 +18,7 @@ noncomputable def tf_kappa_s : UnarySchema 5 where
       ⌜(.bound 2 : Term 6)⌝ₛ, A, ⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫
 noncomputable def tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
   pred_m tf_kappa_s (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω))))) t
-@[simp] theorem tf_kappa_closed_l {d} (ω κ δ n h t : Term d)
+@[simp] theoremₛ tf_kappa_closed_l {d} (ω κ δ n h t : Term d)
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hd : δ.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (ht : t.freeSupport = []) :
     (tf_kappa_m ω κ δ n h t).FreeClosed :=
@@ -33,7 +33,7 @@ local_alias "N₀" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
 local_alias "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 
 include hω hV hW hs in
-private theorem tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R s : M.Domain}
+private theoremₛ tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R s}
     (hZ : V_d Q δ.val Z) (hδ : M.IsLimitOrdinal δ.val) (hωδ : M.mem ω δ.val) (hκδ : M.mem κ.val δ.val)
     (hB : V_d Q κ.val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ.val)
     (pool : Tt_pool_d Q ω n.val U D) (hm : Smem_d Q c X R) (hn : M.mem n.val ω)
@@ -64,11 +64,11 @@ private theorem tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R s :
     let C : (N₀).Domain := ⟨Z, ZF.v_mem_l Q hZF hZ hW ((hs δ.val).mpr (Or.inl hδν))⟩
     exact ⟨A, C, rfl, (rt_fp_v_l Q hZF hω hW hωY δ C).mpr hZ, (types A C rfl hZ).mpr truth⟩
 include hω hV hW hs in
-theorem tf_kappa_source_l {d} (ρ : Env N₀ d) (w κ δ n h t : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
-    {Z B U D c R s : M.Domain} (hZ : V_d Q (δ.eval ρ).val Z) (hδ : M.IsLimitOrdinal (δ.eval ρ).val)
+theoremₛ tf_kappa_source_l {d} (ρ : Env N₀ d) (w κ δ n h t : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)
+    {Z B U D c R s} (hZ : V_d Q (δ.eval ρ).val Z) (hδ : M.IsLimitOrdinal (δ.eval ρ).val)
     (hωδ : M.mem ω (δ.eval ρ).val) (hκδ : M.mem (κ.eval ρ).val (δ.eval ρ).val)
     (hB : V_d Q (κ.eval ρ).val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = (κ.eval ρ).val)
-    (pool : Tt_pool_d Q ω (n.eval ρ).val U D) (hm : Smem_d Q c X R) (hn : M.mem (n.eval ρ).val ω)
+    (pool : Tt_pool_d Q ω (n.eval ρ).val U D) (hm) (hn : M.mem (n.eval ρ).val ω)
     (tuple : Fn0_d (n.eval ρ).val X s) (point : M.mem (δ.eval ρ).val X)
     (agree : Sx_graph_d Q K s (h.eval ρ).val) : Formula.satisfies ρ (tf_kappa_m w κ δ n h t) ↔
       Tt_truth_d Q ω c (n.eval ρ).val s (δ.eval ρ).val D (t.eval ρ).val := by
@@ -95,7 +95,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "Q" => kp_pair_l (ZF.modelsKP hZF)
 local_alias "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-private theorem st_kappa_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b ω)
+private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (hw : M.mem w b) (hv : M.mem v b) (hd : M.mem d b) (he : M.mem e b) (ht : M.mem t b)
     (hn : M.mem n ω) (hnb : M.MemberSubset n b) :
     ∃ a m G u, Sformula_d Q ω a m G u ∧ ∀ ν μ X Y Z c R c' R' κ δ B U D s f z,
@@ -141,7 +141,7 @@ private theorem st_kappa_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega 
     exact ⟨⟨h, hHY⟩, hh, fun i x hi => (same i x).trans (orig i x hi), (atom ⟨h, hHY⟩ same).mpr truth⟩
 
 /-- 只输入内部元数便实际构造程序及参数槽；无需把查询域当成公式参数。 -/
-theorem st_kappa_build_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
+theoremₛ st_kappa_build_l .. (hω hn) :
     ∃ v d e t a m G u, M.SuccessorOf v n ∧ M.SuccessorOf d v ∧ M.SuccessorOf e d ∧ M.SuccessorOf t e ∧
       Sformula_d Q ω a m G u ∧ ∀ ν μ X Y Z c R c' R' κ δ B U D s f z,
       V_d Q ν X → V_d Q μ Y → M.SuccessorOf μ ν → V_d Q δ Z → M.IsLimitOrdinal δ →

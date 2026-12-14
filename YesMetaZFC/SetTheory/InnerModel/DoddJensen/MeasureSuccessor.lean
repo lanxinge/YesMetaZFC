@@ -11,7 +11,7 @@ open Definitional.Project Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-theorem dj_measure_successor_l (Z : M.Models ZF) {U a X D R c G p C T : M.Domain}
+theoremₛ dj_measure_successor_l (Z : M.Models ZF) {U a X D R c G p C T}
     (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (oD : M.IsOrdinal D) (hD : M.mem D X)
     (hU : Sf_ultra_d X D U) (hn : Dj_press_down_d X D U)
     (tails : ∀ x, M.mem x D → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i)

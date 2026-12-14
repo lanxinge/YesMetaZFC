@@ -15,8 +15,8 @@ open scoped FormalSystem.Symbols
 
 set_option autoImplicit false
 
-private theorem finite_numeral_ne_expression
-    {left right : Nat} (hNe : left ≠ right) :
+private theoremₛ finite_numeral_ne_expression
+    {left right} (hNe : left ≠ right) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       ¬ₘ (numₘ(left) ≐ₘ numₘ(right)) := by
   exact ProofT.numeral_ne
@@ -27,7 +27,7 @@ private theorem finite_numeral_ne_expression
         (successor_operator_theory_subset_formal_language_encoding_theory hFormula))
     hNe
 
-private theorem term_swap_bound_scope
+private theoremₛ term_swap_bound_scope
     (depth variableIndex source target : SetOpenTerm [])
     (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       variableIndex ∈ₘ depth)
@@ -44,12 +44,8 @@ private theorem term_swap_bound_scope
         depth variableIndex (numₘ(0)) source target := by
   derive_prop
 
-private theorem formula_swap_bound_scope
-    (depth variableIndex source target : SetOpenTerm [])
-    (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      variableIndex ∈ₘ depth)
-    (hSuccessor : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      Sₘ(variableIndex) ∈ₘ depth)
+private theoremₛ formula_swap_bound_scope
+    (depth variableIndex source target hVariable hSuccessor)
     (hSource : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       formula_code_atₘ(depth, source))
     (hTarget : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -61,14 +57,11 @@ private theorem formula_swap_bound_scope
         depth variableIndex (numₘ(0)) source target := by
   derive_prop
 
-private theorem term_list_swap_bound_scope
+private theoremₛ term_list_swap_bound_scope
     (depth length variableIndex source target : SetOpenTerm [])
     (hLength : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       length ∈ₘ ωₘ)
-    (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      variableIndex ∈ₘ depth)
-    (hSuccessor : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      Sₘ(variableIndex) ∈ₘ depth)
+    (hVariable hSuccessor)
     (hSource : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_list_code_atₘ(depth, length, source))
     (hTarget : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -92,8 +85,8 @@ private theorem term_list_swap_bound_scope
   derive_prop
 
 
-private theorem term_swap_bound_free_shape
-    (depth variableIndex : SetOpenTerm []) (index : Nat) :
+private theoremₛ term_swap_bound_free_shape
+    (depth variableIndex) (index : Nat) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
         (syntax_code_kind_term .term)
@@ -117,10 +110,8 @@ private theorem term_swap_bound_free_shape
     derive_prop
 
 
-private theorem term_swap_bound_first_shape
-    (depth variableIndex : SetOpenTerm [])
-    (hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      variableIndex ∈ₘ depth)
+private theoremₛ term_swap_bound_first_shape
+    (depth variableIndex hVariable)
     (_hSuccessor : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       Sₘ(variableIndex) ∈ₘ depth) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -165,12 +156,11 @@ private theorem term_swap_bound_first_shape
                         (bound_var_codeₘ(Sₘ(variableIndex)) :
                           SetOpenTerm [])))))))))
 
-private theorem term_swap_bound_second_shape
-    (depth variableIndex : SetOpenTerm [])
+private theoremₛ term_swap_bound_second_shape
+    (depth variableIndex)
     (_hVariable : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       variableIndex ∈ₘ depth)
-    (hSuccessor : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      Sₘ(variableIndex) ∈ₘ depth) :
+    (hSuccessor) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
         (syntax_code_kind_term .term)
@@ -215,8 +205,8 @@ private theorem term_swap_bound_second_shape
                           (bound_var_codeₘ(variableIndex) :
                             SetOpenTerm []))))))))))
 
-private theorem term_swap_bound_preserve_shape
-    (depth variableIndex : SetOpenTerm []) (index : Nat)
+private theoremₛ term_swap_bound_preserve_shape
+    (depth variableIndex index)
     (hIndexDepth : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       (numₘ(index) : SetOpenTerm []) ∈ₘ depth)
     (hIndexNe : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -244,7 +234,7 @@ private theorem term_swap_bound_preserve_shape
     derive_prop
 
 
-private theorem bound_variable_swap_bound_shape
+private theoremₛ bound_variable_swap_bound_shape
     {σ : Signature} [QuotationNumbering σ]
     (offset : Nat) (prefixContext : SortContext σ)
     {first second resultSort : σ.SortSymbol}
@@ -307,10 +297,10 @@ private theorem bound_variable_swap_bound_shape
             Nat.add_left_comm, Nat.add_comm] using
             ih (offset := offset + 1) previous
 
-private theorem quote_term_swap_bound_at_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second resultSort : σ.SortSymbol}
+private theoremₛ quote_term_swap_bound_at_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second resultSort}
     (term : Term σ (prefixContext ++ [first, second]) free resultSort)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -358,10 +348,10 @@ private theorem quote_term_swap_bound_at_of_shape
   · balance [term_swap_bound_scope]
   · exact hShape
 
-private theorem quote_arguments_swap_bound_at_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol} {sorts : List σ.SortSymbol}
+private theoremₛ quote_arguments_swap_bound_at_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second} {sorts}
     (arguments : Arguments σ (prefixContext ++ [first, second]) free sorts)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -412,11 +402,11 @@ private theorem quote_arguments_swap_bound_at_of_shape
   · balance [term_list_swap_bound_scope, finite_numeral_mem_expression, sorts.length]
   · exact hShape
 
-private theorem quote_bound_variable_swap_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second resultSort : σ.SortSymbol}
-    (entry : Variable (prefixContext ++ [first, second]) resultSort) :
+private theoremₛ quote_bound_variable_swap_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext}
+    {first second resultSort}
+    (entry) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -435,7 +425,7 @@ private theorem quote_bound_variable_swap_bound_at
     VariableRenaming.swapAt, Variable.index] using
     bound_variable_swap_bound_shape (offset := 0) prefixContext entry
 
-private theorem quote_free_variable_swap_bound_at
+private theoremₛ quote_free_variable_swap_bound_at
     {σ : Signature} [QuotationNumbering σ]
     {free prefixContext : SortContext σ}
     {first second resultSort : σ.SortSymbol}
@@ -461,11 +451,11 @@ private theorem quote_free_variable_swap_bound_at
 
 mutual
 
-theorem quote_term_swap_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second resultSort : σ.SortSymbol}
-    (term : Term σ (prefixContext ++ [first, second]) free resultSort) :
+theoremₛ quote_term_swap_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext}
+    {first second resultSort}
+    (term) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .term,
@@ -511,11 +501,11 @@ theorem quote_term_swap_bound_at
                 (QuotationNumbering.function_number function))
               ih
 
-theorem quote_arguments_swap_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol} {sorts : List σ.SortSymbol}
-    (arguments : Arguments σ (prefixContext ++ [first, second]) free sorts) :
+theoremₛ quote_arguments_swap_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext}
+    {first second} {sorts}
+    (arguments) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .termList,
@@ -552,10 +542,10 @@ theorem quote_arguments_swap_bound_at
 
 end
 
-private theorem quote_hilbert_swap_bound_at_of_shape
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol}
+private theoremₛ quote_hilbert_swap_bound_at_of_shape
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second}
     (formula : Formula σ (prefixContext ++ [first, second]) free)
     (hShape : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transform_shape_condition
@@ -606,10 +596,10 @@ private theorem quote_hilbert_swap_bound_at_of_shape
   · balance [formula_swap_bound_scope]
   · exact hShape
 
-private theorem quote_hilbert_neg_swap_bound
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol}
+private theoremₛ quote_hilbert_neg_swap_bound
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second}
     (body : Formula σ (prefixContext ++ [first, second]) free)
     (hBody : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -638,10 +628,10 @@ private theorem quote_hilbert_neg_swap_bound
       (quote_hilbert
         (Formula.swapBoundAt prefixContext body) : SetOpenTerm []) hBody
 
-private theorem quote_hilbert_imp_swap_bound
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol}
+private theoremₛ quote_hilbert_imp_swap_bound
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second}
     (left right : Formula σ (prefixContext ++ [first, second]) free)
     (hLeft : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -683,7 +673,7 @@ private theorem quote_hilbert_imp_swap_bound
       (quote_hilbert
         (Formula.swapBoundAt prefixContext right) : SetOpenTerm []) hLeft hRight
 
-private theorem quote_hilbert_all_swap_bound
+private theoremₛ quote_hilbert_all_swap_bound
     {σ : Signature} [QuotationNumbering σ]
     {free prefixContext : SortContext σ}
     {first second quantified : σ.SortSymbol}
@@ -721,10 +711,10 @@ private theorem quote_hilbert_all_swap_bound
         (Formula.swapBoundAt (quantified :: prefixContext) body) :
         SetOpenTerm []) hBody
 
-private theorem quote_hilbert_equality_swap_bound
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second sort : σ.SortSymbol}
+private theoremₛ quote_hilbert_equality_swap_bound
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second sort}
     (left right : Term σ (prefixContext ++ [first, second]) free sort) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
@@ -749,7 +739,7 @@ private theorem quote_hilbert_equality_swap_bound
       (quote_term_swap_bound_at left)
       (quote_term_swap_bound_at right)
 
-private theorem arguments_swap_bound_at_cast
+private theoremₛ arguments_swap_bound_at_cast
     {σ : Signature} {free prefixContext rest : SortContext σ}
     {first second : σ.SortSymbol}
     {sourceSorts targetSorts : List σ.SortSymbol}
@@ -761,10 +751,10 @@ private theorem arguments_swap_bound_at_cast
   cases hSorts
   rfl
 
-private theorem quote_hilbert_relation_swap_bound
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol}
+private theoremₛ quote_hilbert_relation_swap_bound
+    {σ} [QuotationNumbering σ]
+    {free prefixContext}
+    {first second}
     (relation : σ.RelSymbol)
     (arguments : Arguments σ (prefixContext ++ [first, second]) free
       (σ.relDomain relation)) :
@@ -880,11 +870,11 @@ private theorem quote_hilbert_relation_swap_bound
           (QuotationNumbering.relation_number relation))
         (quote_arguments_swap_bound_at arguments)
 
-theorem quote_hilbert_formula_swap_bound_at
-    {σ : Signature} [QuotationNumbering σ]
-    {free prefixContext : SortContext σ}
-    {first second : σ.SortSymbol}
-    (formula : Formula σ (prefixContext ++ [first, second]) free) :
+theoremₛ quote_hilbert_formula_swap_bound_at
+    .. [QuotationNumbering σ]
+    {free prefixContext}
+    {first second}
+    (formula) :
     ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       syntax_transformₘ(
         syntax_code_kind_term .formula,

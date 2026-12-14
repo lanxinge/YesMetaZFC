@@ -24,7 +24,7 @@ variable (k : M.Models KP) in
 private set_predicate Ra_si_least_d / ra_si_least_m (T F R L m ω i z) in M using k :=
   ⟪z ∈ ω ∧ Ra_si_instr_d(T, F, R, L, m, ω, i, z) ∧ ∀ b ∈ z, ¬ Ra_si_instr_d(T, F, R, L, m, ω, i, b)⟫
 
-private theorem ra_si_instr_exists_l (Z : M.Models ZF) {ω A n m P T F R L i : M.Domain}
+private theoremₛ ra_si_instr_exists_l (Z : M.Models ZF) {ω A n m P T F R L i}
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω)
     (cert : Ra_pc_cert_d A F T) (r : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) R n F)
     (s : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) L m P)
@@ -60,9 +60,8 @@ private theorem ra_si_instr_exists_l (Z : M.Models ZF) {ω A n m P T F R L i : M
     obtain_dep ⟨d, dw, hd⟩ := child wread
     exact pack (num_mem_l Z.1 hw hq) aw bw dw (.inr (.inr ⟨f, hf, hq, u, hu, v, hv, w, hw', head, ha, hb, hd⟩))
 
-private theorem ra_si_instr_graph_l (Z : M.Models ZF) {ω A n m B T F R L : M.Domain}
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω)
-    (cert : Ra_pc_cert_d A F T) (r : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) R n F)
+private theoremₛ ra_si_instr_graph_l (Z) {ω A n m B T F R L}
+    (hw hn hm cert r)
     (s : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) L m B)
     (leaf : Ra_pc_leaves_d T F B) :
     ∃ S, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) S n ω ∧
@@ -70,48 +69,38 @@ private theorem ra_si_instr_graph_l (Z : M.Models ZF) {ω A n m B T F R L : M.Do
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  let ρ : Env M 6 := ⟨fun i => [ω, m, L, R, F, T].get i, fun _ => T⟩
-  let φ : BinarySchema 6 := {
-    code := closedₛ ra_si_least_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat i z : φ.denote ρ i z ↔ Ra_si_least_d k T F R L m ω i z := by
-    simp only [φ, schema_read, ra_si_least_sat_l k]; rfl
-  have total i (hi : M.mem i n) : ∃ z, φ.denote ρ i z := by
-    let ψ : UnarySchema 7 := {
-      code := closedₛ ra_si_instr_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-    have read b : ψ.denote (ρ.push i) b ↔ Ra_si_instr_d k T F R L m ω i b := by
-      simp only [ψ, schema_read]
-      balance [ra_si_instr_sat_l]
-    obtain_dep ⟨B, hB⟩ := ZF.separation_exists_d Z ψ (ρ.push i) ω
-    have mem b := (hB b).trans (and_congr_right fun _ => read b)
+  obtainₛ S, hS, sr := ⟪i ∈ n ↦ z ∈ ω | Ra_si_least_d(T, F, R, L, m, ω, i, z)⟫ using I
+  case total =>
+    intro i hi
+    obtainₛ B, mem := ⟪b ∈ ω | Ra_si_instr_d(T, F, R, L, m, ω, i, b)⟫
     obtain_dep ⟨z, zw, hz⟩ := ra_si_instr_exists_l Z hw hn hm cert r s leaf hi
     obtain_dep ⟨q, hq, least⟩ := ow.least_eq_l Z.1 (fun q hq => ((mem q).mp hq).1) ⟨z, (mem z).mpr ⟨zw, hz⟩⟩
     have hq' := (mem q).mp hq
-    refine ⟨q, (sat i q).mpr ⟨hq'.1, hq'.2, fun b bq hb => ?_⟩⟩
+    refine ⟨q, ⟨hq'.1, hq'.2, fun b bq hb => ?_⟩⟩
     rcases least b ((mem b).mpr ⟨ow.transitive q hq'.1 b bq, hb⟩) with eq | qb
     · exact KP.mem_irrefl_d k b (eq ▸ bq)
     · exact KP.mem_irrefl_d k b ((ow.mem (ow.transitive q hq'.1 b bq)).transitive q qb b bq)
-  have unique i (_ : M.mem i n) a b (ha : φ.denote ρ i a) (hb : φ.denote ρ i b) : a = b := by
-    have sa := (sat i a).mp ha
-    have sb := (sat i b).mp hb
+  case unique =>
+    intro i _ a b ha hb
+    have sa := ha
+    have sb := hb
     rcases ow.compare_eq_l Z.1 sa.1 sb.1 with eq | ab | ba
     · exact eq
     · exact (sb.2.2 a ab sa.2.1).elim
     · exact (sa.2.2 b ba sb.2.1).elim
-  obtain_dep ⟨S, hS, sr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total unique (fun i z _ h => ((sat i z).mp h).1)
-  exact ⟨S, hS, fun i z h => ((sat i z).mp ((sr i z).mp h).2).2.1⟩
+  case bound => exact fun i z _ h => h.1
+  exact ⟨S, hS, fun i z h => (((sr i z).mp h).2).2.1⟩
 
 /-- 任意内部有限的真实推导都能提取实际自然数规则列和相应的有界核验证书。 -/
-theorem ra_si_trace_exists_l (Z : M.Models ZF) {ω A n m B T F R L : M.Domain}
-    (hw : M.IsOmega ω) (hn : M.mem n ω) (hm : M.mem m ω)
-    (cert : Ra_pc_cert_d A F T) (r : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) R n F)
-    (s : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) L m B) (leaf : Ra_pc_leaves_d T F B) :
+theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
+    (hw hn hm cert r s leaf) :
     ∃ S t X η Q, M.mem t ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) S n ω ∧
       Ra_si_trace_d A n m S L T F R t X η Q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨S, fn, read⟩ := ra_si_instr_graph_l Z hw hn hm cert r s leaf
   obtain_dep ⟨t, tw, bound⟩ := oc_range_nat_bound_l Z hw hn fn
-  obtain_dep ⟨X, prod⟩ := ZF.exists_cartesianProduct Z I t t
+  obtainₛ X, prod := ⟪t × t⟫ using I
   obtain_dep ⟨η, Q, sq⟩ := oc_square_exists_l Z ((hw.isOrdinal k).mem tw) prod
   have target : M.IsSetFunctionFromTo I S n t := ⟨fn.1, fn.2.1, fun i hi => by
     obtain_dep ⟨z, _, iz⟩ := fn.2.2 i hi
